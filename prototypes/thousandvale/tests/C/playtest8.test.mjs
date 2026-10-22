@@ -419,20 +419,13 @@ test('W23: the measure is read off the real items — it tells a hatchet pair fr
   assert.equal(sabre.sig.tempo, 'quick'); assert.equal(sabre.items[0].baseKey, 'militia_sabre');
 });
 
-test('W23: the three armour sets of a class differ in STATS — each has its own lean, on the sheet, and every pack and set can be worn by its class', () => {
+// Owner 2026-10-22: no armour choice — one set per class, so there are no sets left to tell apart; the set still carries
+// its lean (real properties on the chest piece) and every pack can still be worn by its class.
+test('W23: the one armour set of a class carries its lean on the chest piece, and every pack can be worn by its class', () => {
   const bad = [];
   for (const c of engine.classes) {
     const k = kitsFor(c.id);
-    const leans = k.armour.map(a => a.lean);
-    if (new Set(leans).size !== 3 || leans.some(l => !l)) bad.push(`${c.id}: leans ${leans}`);
-    const first = k.weapons[0].id;
-    const sheets = k.armour.map(a => {
-      const ch = createCharacter(engine, { id: 1, classId: c.id, level: 1, name: 'x', gear: { equipment: starterGear(c.id, { armour: a.id, weapons: first }) } });
-      const d = ch.derived;
-      return { id: a.id, lean: a.lean, props: a.props, armor: d.armor, hp: ch.maxHp, mp: ch.maxMp, dodge: d.dodge, crit: d.critChance, sp: d.spellPower, mres: d.magicResist };
-    });
-    const key = s => [s.hp, s.mp, s.dodge, s.crit, s.sp, s.mres].join('|');
-    if (new Set(sheets.map(key)).size !== 3) bad.push(`${c.id}: two sets give the same sheet apart from armour (${sheets.map(key).join('  ')})`);
+    if (k.armour.length !== 1 || !k.armour[0].lean) bad.push(`${c.id}: ${k.armour.length} sets, lean ${k.armour[0]?.lean}`);
     for (const a of k.armour) { if (!a.role || !a.diff) bad.push(`${c.id}/${a.id}: no role / diff`); if (!a.items.some(i => i.slot === 'chest' && i.lean === a.lean && i.affixes.some(x => x.starterLean))) bad.push(`${c.id}/${a.id}: the lean is not on the chest piece`); }
     for (const p of k.weapons) {
       const ch = createCharacter(engine, { id: 1, classId: c.id, level: 1, name: 'x' });

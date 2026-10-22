@@ -278,7 +278,7 @@ test('T23 (E\'s ask): every base injected from F\'s REAL catalog is in the drop 
 test('T5: kitsFor / validKit / starterGear from the booted rules; applyKit dresses a new character in exactly that', () => {
   for (const cls of CLASSES) {
     const k = kitsFor(cls);
-    assert.equal(k.armour.length, 3, cls);
+    assert.equal(k.armour.length, 1, cls);      // owner 2026-10-22: one armour set per class
     assert.ok(k.weapons.length >= 4 && k.weapons.length <= 7, cls);
     for (const pack of k.weapons) for (const it of pack.items) {
       assert.ok(it.starter && it.name, `${cls}/${pack.id}`);
@@ -289,7 +289,7 @@ test('T5: kitsFor / validKit / starterGear from the booted rules; applyKit dress
   assert.deepEqual(validKit('mage', { armour: 'nope', weapons: 'wand_burst' }), { ok: true, armour: kitsFor('mage').armour[0].id, weapons: 'wand_burst', fell: ['armour'] });
   const w = world();
   const me = w.add('mage', 1);
-  const pick = { armour: kitsFor('mage').armour[2].id, weapons: 'wand_burst' };
+  const pick = { armour: kitsFor('mage').armour[0].id, weapons: 'wand_burst' };
   const r = w.room.rules.applyKit(me, pick);
   assert.ok(r.ok);
   assert.deepEqual(r.kit, pick);

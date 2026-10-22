@@ -21,13 +21,13 @@ const isCaster = c => c.primaryAttr === 'INT' && (c.weapons || []).some(w => w =
 /** The heaviest armour a class wears: its armorTier, or its own Farhold starting armour when that is heavier. */
 const maxTier = c => Math.max(TIER.indexOf(c.armorTier), ...(c.startingArmour || []).filter(k => KIT_ARMOUR_BASES.includes(k)).map(tierOf));
 
-test('every class has 3 armour sets and 3-6 weapon packs, built only from bases that exist', () => {
+test('every class has ONE armour set and 4-7 weapon packs, built only from bases that exist', () => {
   assert.equal(engine.classes.length, 32);      // Farhold's thirty and Thousandvale's own Starcaller (owner feedback 10, Y32) and Star Blade (round 11, #53)
   assert.deepEqual(Object.keys(json.classes).sort(), engine.classes.map(c => c.id).sort());
   const bad = [];
   for (const c of engine.classes) {
     const p = kitPlan(c.id);
-    if (p.armour.length !== 3) bad.push(`${c.id}: ${p.armour.length} armour sets`);
+    if (p.armour.length !== 1) bad.push(`${c.id}: ${p.armour.length} armour sets`);      // owner 2026-10-22: no armour choice
     if (p.weapons.length < 4 || p.weapons.length > 7) bad.push(`${c.id}: ${p.weapons.length} weapon packs`);   // owner feedback 6 (U15): more packs
     for (const list of [p.armour, p.weapons]) {
       const ids = list.map(x => x.id);
@@ -61,7 +61,6 @@ test('armour is budget gear: three pieces a set, one per body slot, never heavie
       }
       shapes.add([...a.pieces].sort().join('+'));
     }
-    if (shapes.size !== 3) bad.push(`${c.id}: two armour sets are the same pieces`);
     // the first set holds the old Farhold starting armour
     const first = kitPlan(c.id).armour[0].pieces;
     for (const k of (c.startingArmour || []).filter(x => KIT_ARMOUR_BASES.includes(x))) if (!first.includes(k)) bad.push(`${c.id}: the first set lost its old ${k}`);
@@ -117,6 +116,25 @@ test('casters choose from at least five packs: two wand styles, two staves and a
   assert.deepEqual(STYLES.filter(s => !seen.has(s)), []);
 });
 
+// Owner 2026-10-22: "Some classes will see Fire wand + Tome listed TWICE as two weapon sets, though they are identical."
+// Two packs of one class differed only in a spell style the list never showed: the player saw "Flame Staff" twice,
+// "Flame Wand" twice, a grimoire in two packs, and an icicle wand with a flame orb. Asserted on what the player READS.
+test('no two packs of one class look the same: weapon names, focus kinds and caster elements', () => {
+  const bad = [];
+  for (const c of engine.classes) {
+    const k = kitsFor(c.id);
+    const mains = k.weapons.map(w => w.items[0].name);
+    mains.forEach((n, i) => { if (mains.indexOf(n) !== i) bad.push(`${c.id}: two packs show "${n}"`); });
+    const foci = k.weapons.map(w => w.off).filter(o => FOCI.includes(o));
+    foci.forEach((n, i) => { if (foci.indexOf(n) !== i) bad.push(`${c.id}: two packs hold a ${n}`); });
+    for (const w of k.weapons) {
+      const [m, o] = w.items;
+      if (m.castElement && o && o.castElement && o.castElement !== m.castElement) bad.push(`${c.id}/${w.id}: a ${m.castElement} weapon with a ${o.castElement} ${o.name}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
 test('names are unique across the file and nothing uses a banned word', () => {
   const names = [], text = [];
   for (const k of Object.values(json.classes)) for (const x of [...k.armour, ...k.weapons]) { names.push(x.name); text.push(`${x.id} ${x.name} ${x.blurb}`); }
@@ -152,14 +170,14 @@ test('kitsFor hands back real, equal items every time', () => {
   }
   // with no engine the rows still list (names, blurbs, base keys), with no items
   const bare = kitsFor('warrior', json, null);
-  assert.equal(bare.armour.length, 3);
+  assert.equal(bare.armour.length, 1);
 });
 
 test('starterGear is worn exactly as given, for every class and every choice', () => {
   for (const c of engine.classes) {
     const plan = kitPlan(c.id);
     for (const [i, pack] of plan.weapons.entries()) {
-      const set = plan.armour[i % 3];
+      const set = plan.armour[0];
       const equipment = starterGear(c.id, { armour: set.id, weapons: pack.id });
       assert.equal(Object.keys(equipment)[0], 'weapon', 'the main hand is restored first');
       assert.equal(!!equipment.offhand, !!pack.off, `${c.id}/${pack.id}: off hand`);
@@ -177,7 +195,7 @@ test('starterGear is worn exactly as given, for every class and every choice', (
 test('validKit: a missing or unknown id is the first of each, an unknown class is refused', () => {
   const p = kitPlan('mage');
   assert.deepEqual(validKit('mage'), { ok: true, armour: p.armour[0].id, weapons: p.weapons[0].id });
-  assert.deepEqual(validKit('mage', { armour: p.armour[2].id, weapons: p.weapons[3].id }), { ok: true, armour: p.armour[2].id, weapons: p.weapons[3].id });
+  assert.deepEqual(validKit('mage', { armour: p.armour[0].id, weapons: p.weapons[3].id }), { ok: true, armour: p.armour[0].id, weapons: p.weapons[3].id });
   assert.deepEqual(validKit('mage', { armour: 'nope', weapons: p.weapons[1].id }), { ok: true, armour: p.armour[0].id, weapons: p.weapons[1].id, fell: ['armour'] });
   assert.equal(validKit('no_such_class', {}).ok, false);
   assert.equal(starterGear('no_such_class', {}), null);

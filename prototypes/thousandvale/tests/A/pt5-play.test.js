@@ -27,12 +27,12 @@ test('T5: the kit screen\'s data (kits), a picked kit is validated at create and
   const kr = on(c, 'kitsR');
   c.kits('warrior'); await until(clock, () => kr.length);
   const kits = kr[0].kits;
-  assert.ok(kits && kits.armour.length === 3 && kits.weapons.length >= 2, 'three armour sets, several weapon packs: ' + JSON.stringify(kits && { a: kits.armour.length, w: kits.weapons.length }));
+  assert.ok(kits && kits.armour.length === 1 && kits.weapons.length >= 2, 'one armour set (owner 2026-10-22), several weapon packs: ' + JSON.stringify(kits && { a: kits.armour.length, w: kits.weapons.length }));
   assert.ok(kits.weapons.every(w => w.items.length >= 1 && w.items[0].name) && kits.armour.every(a => a.items.length >= 2), 'real items to draw');
   // an id that is not this class's
   await assert.rejects(waitP(clock, c.createChar({ name: 'Badkit', cls: 'warrior', kit: { armour: 'nope', weapons: kits.weapons[0].id } })), e => e.code === 'kit');
-  // the LAST armour set and a weapon pack that is not the first
-  const armour = kits.armour[2], pack = kits.weapons.find(w => w.items.length === 2) || kits.weapons[1];
+  // the class's armour set and a weapon pack that is not the first
+  const armour = kits.armour[0], pack = kits.weapons.find(w => w.items.length === 2) || kits.weapons[1];
   const ch = await waitP(clock, c.createChar({ name: 'Kitted', cls: 'warrior', kit: { armour: armour.id, weapons: pack.id } }));
   await waitP(clock, c.play(ch.id));
   await until(clock, () => !!c.joined, 5000);

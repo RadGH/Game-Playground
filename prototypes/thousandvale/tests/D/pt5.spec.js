@@ -77,14 +77,14 @@ const fails = [];
 const soft = (name, fn) => test(name, async ({ browser }) => { try { await fn({ browser }); } catch (e) { fails.push(`${name.slice(0, 60)} :: ${String(e.message).slice(0, 900)}`); console.log('[pt5 FAIL]', name.slice(0, 60), '\n', String(e.message).slice(0, 900)); } });
 test.afterAll(async () => { try { bot?.close(); } catch {} await ctx?.close(); srv?.kill('SIGTERM'); });
 
-test('T5: after name + appearance comes "starting equipment" — three armour sets, weapon packs, worn by the 3D figure; the choice rides in create', async () => {
+test('T5: after name + appearance comes "starting equipment" — the class armour (2026-10-22), weapon packs, worn by the 3D figure; the choice rides in create', async () => {
   test.setTimeout(420000);
   await page.goto(base + '?quality=low&fresh=1&tod=0.45');
   await page.waitForSelector('#loading.done', { timeout: 120000 });
   await page.click('#new-char');      // play-test 10 (Y29): the title opens on the front card
   await page.fill('#name', 'Wren');
-  await page.click('#classes [data-cls="cleric"]');
-  await page.click('#enter');                                   // step 1 -> step 2
+  await page.click('#calling-open'); await page.click('#classes [data-cls="cleric"]'); await page.click('#calling-done');      // feedback #98: the calling picker
+  await page.click('#enter');                                  // step 1 -> step 2
   await expect(page.locator('#panel-appearance')).toBeVisible();
   await expect(page.locator('#panel-appearance [data-act="save"]')).toHaveText(/Next: equipment/);
   // real kits when the server has them (stream C through A's `kits`); the sample ones otherwise, so the screen is always checked
@@ -95,7 +95,11 @@ test('T5: after name + appearance comes "starting equipment" — three armour se
   await page.click('#panel-appearance [data-act="save"]');     // step 2 -> step 3
   await expect(page.locator('#panel-kits')).toBeVisible({ timeout: 15000 });
   await expect(page.locator('#panel-appearance')).toBeHidden();
-  expect(await page.locator('#panel-kits [data-group="armour"]').count()).toBe(3);
+  // owner 2026-10-22: a class starts in its own armour — one set, shown with its pieces, not a choice
+  const sets = await page.evaluate(() => tvui5.state().kits.sets);
+  if (real) expect(sets).toBe(1);
+  if (sets === 1) { await expect(page.locator('#panel-kits [data-group="armour-fixed"] .kit-item').first()).toBeVisible(); expect(await page.locator('#panel-kits [data-group="armour"]').count()).toBe(0); }
+  else expect(await page.locator('#panel-kits [data-group="armour"]').count()).toBe(sets);
   expect(await page.locator('#panel-kits [data-group="weapons"]').count()).toBeGreaterThanOrEqual(2);
   // the first of each is chosen and worn by the figure
   await expect.poll(() => page.evaluate(() => Object.keys(thousandvale.actors.get('preview')?.look?.gear || {})), { timeout: 10000 }).toContain('weapon');
@@ -106,10 +110,10 @@ test('T5: after name + appearance comes "starting equipment" — three armour se
   expect(facts.join(' | ')).toMatch(/\d+ armour/); expect(facts.join(' | ')).toMatch(/\d+–\d+ damage/);
   await page.waitForTimeout(5000);
   await shot('t5-kits-first');
-  // pick the last weapon pack and the second armour set: the figure changes
+  // pick the last weapon pack (and, with sample kits, the second armour set): the figure changes
   const packs = page.locator('#panel-kits [data-group="weapons"]');
   await packs.last().click();
-  await page.locator('#panel-kits [data-group="armour"]').nth(1).click();
+  if (sets > 1) await page.locator('#panel-kits [data-group="armour"]').nth(1).click();
   const st = await page.evaluate(() => tvui5.state().kits);
   const worn = await page.evaluate(() => { const g = thousandvale.actors.get('preview')?.look?.gear || {}; return Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.name])); });
   expect(worn).toEqual(st.gear);

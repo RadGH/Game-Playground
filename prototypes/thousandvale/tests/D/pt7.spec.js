@@ -140,7 +140,7 @@ soft('§23.1: split a stack (Shift-click, a number box), join two by dropping on
   await page.click('#new-char');      // play-test 10 (Y29)
   await page.fill('#name', 'Splitta');
   const loaded = await page.evaluate(async () => { const real = await thousandvale.ui5.kits.load('warrior'); const none = await thousandvale.ui5.kits.load('no_such_calling'); return { sets: real ? real.armour.length : 0, items: real ? real.armour[0].items.length : 0, none, why: thousandvale.ui5.kits.why, rules: performance.getEntriesByType('resource').some(r => /js\/rules\/index\.js/.test(r.name)) }; });
-  expect(loaded.sets).toBe(3); expect(loaded.items).toBeGreaterThan(0);
+  expect(loaded.sets).toBe(1); expect(loaded.items).toBeGreaterThan(0);
   expect(loaded.none).toBe(null); expect(loaded.why).toMatch(/no starting kits|could not|did not answer/);
   expect(loaded.rules, 'the rules engine is not loaded into the page for kits').toBe(false);
   // into the world

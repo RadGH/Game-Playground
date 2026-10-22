@@ -1,6 +1,6 @@
 // Play-test 12, stream UI — the interface fixes, in a real browser:
 //   A. the real game on a real server (tests/D/m3-server.mjs): #64 step 1 fits / scrolls on short screens, #65 the
-//      appearance step hides the logo on a phone, #73 the sign-in QR code signs a second (phone) browser in, #71 a bug
+//      appearance step hides the logo on a phone, a signed-out PC is signed in from a phone (QR code + password manager, owner 2026-10-22), #71 a bug
 //      report goes with a screenshot that the server keeps.
 //   B. the interface gallery (recorded data, no server): #85 "Remember for this transaction" on the rare-sale question,
 //      #67 a tap on a perk shows its card on a phone.
@@ -85,7 +85,7 @@ test.describe('real game', () => {
     await ctx.close();
   });
 
-  test('#73 + #71: the QR code signs a phone in to the same account; a bug report carries a screenshot', async ({ browser }) => {
+  test('phone sign-in + #71: a phone signs a PC in to the same account; a bug report carries a screenshot', async ({ browser }) => {
     test.setTimeout(420000);
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const page = await ctx.newPage();
@@ -95,32 +95,53 @@ test.describe('real game', () => {
     const user = 'quill' + Date.now().toString(36).slice(-5);
     await page.evaluate(u => thousandvale.S.net.claim(u, 'longenough1'), user);
     await page.waitForFunction(() => thousandvale.S.net.claimed, null, { timeout: 20000 });
-    // ---- #73 ----
-    await page.waitForTimeout(2200);                     // (the account message is rate limited)
-    await page.evaluate(() => thousandvale.account.qr.open());
-    await expect(page.locator('#panel-qr-signin .qr-code svg')).toBeVisible({ timeout: 10000 });
-    const url = await page.evaluate(() => thousandvale.account.qr.state.url);
-    expect(url).toMatch(/\?signin=[0-9a-f]{32}$/);
-    await page.screenshot({ path: join(SHOTS, '73-qr-desktop.png') });
+    // ---- phone sign-in (owner 2026-10-22, replaced #73): a signed-out PC shows a QR, the phone logs in + confirms ----
+    const pcCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const pc = await pcCtx.newPage();
+    await pc.goto(base + '?tod=0.45');
+    await pc.waitForSelector('#loading.done', { timeout: 240000 });
+    await pc.evaluate(() => thousandvale.account.tab('login'));
+    await pc.locator('#signin-phone').click();
+    await expect(pc.locator('#panel-pair-signin .qr-code svg')).toBeVisible({ timeout: 15000 });
+    const pst = await pc.evaluate(() => thousandvale.account.pair.state);
+    expect(pst.url).toMatch(/pair\.html\?(.*&)?pair=[0-9a-f]{32}$/);
+    expect(pst.check).toMatch(/^[A-Z0-9]{4}$/);
+    await expect(pc.locator('#panel-pair-signin .pair-check')).toContainText(pst.check);
+    await pc.screenshot({ path: join(SHOTS, 'pair-pc-qr.png') });
     const phone = await browser.newContext(PHONE);
     const pp = await phone.newPage();
-    await pp.goto(url);
-    await pp.waitForSelector('#loading.done', { timeout: 240000 });
-    await pp.waitForFunction(() => thousandvale.S.net?.claimed, null, { timeout: 30000 });
-    expect(await pp.evaluate(() => thousandvale.S.net.username)).toBe(user);
-    expect(await pp.evaluate(() => location.search), 'the code leaves the address bar').not.toMatch(/signin/);
-    await expect(pp.locator('#char-chips .chip').first()).toBeVisible({ timeout: 20000 });
-    await pp.screenshot({ path: join(SHOTS, '73-phone-signed-in.png') });
-    await phone.close();
+    await pp.goto(pst.url);
+    await pp.bringToFront();
+    await expect(pp.locator('#pair-form')).toBeVisible({ timeout: 20000 });
+    await expect(pp.locator('#pair-word')).toHaveText(pst.check);
+    expect(await pp.locator('#pair-user').getAttribute('autocomplete')).toBe('username');
+    expect(await pp.locator('#pair-pass').getAttribute('autocomplete')).toBe('current-password');
+    await pp.screenshot({ path: join(SHOTS, 'pair-phone-login.png') }).catch(e => console.warn('[shot] pair-phone-login:', e.message));      // a second headless context sometimes cannot capture; the asserts are what count
+    await pp.locator('#pair-user').fill(user);
+    await pp.locator('#pair-pass').fill('wrong-password');
+    await pp.locator('#pair-go').click();
+    await expect(pp.locator('#pair-note')).toContainText(/Wrong/, { timeout: 15000 });
+    await pp.waitForTimeout(2200);                       // (the account message is rate limited)
+    await pp.locator('#pair-pass').fill('longenough1');
+    await pp.locator('#pair-go').click();
+    await expect(pp.locator('#pair-confirm')).toBeVisible({ timeout: 15000 });
+    await expect(pp.locator('#pair-who')).toHaveText(user);
+    await pp.screenshot({ path: join(SHOTS, 'pair-phone-confirm.png') }).catch(e => console.warn('[shot] pair-phone-confirm:', e.message));      // a second headless context sometimes cannot capture; the asserts are what count
+    expect(await pc.evaluate(() => !!thousandvale.S.net?.claimed), 'logging in on the phone alone signs nothing in').toBe(false);
+    await pp.waitForTimeout(2200);
+    await pp.locator('#pair-yes').click();
+    await expect(pp.locator('#pair-lede')).toContainText(/signing in/, { timeout: 15000 });
+    await pp.screenshot({ path: join(SHOTS, 'pair-phone-done.png') }).catch(e => console.warn('[shot] pair-phone-done:', e.message));      // a second headless context sometimes cannot capture; the asserts are what count
+    await pc.bringToFront();
+    await pc.waitForFunction(u => thousandvale.S.net?.claimed && thousandvale.S.net.username === u, user, { timeout: 30000 });
+    await expect(pc.locator('#panel-pair-signin')).toBeHidden();
+    await expect(pc.locator('#char-chips .chip').first()).toBeVisible({ timeout: 20000 });
+    await pc.screenshot({ path: join(SHOTS, 'pair-pc-signed-in.png') });
     // the same code a second time: refused
-    const again = await browser.newContext(PHONE);
-    const ap = await again.newPage();
-    await ap.goto(url);
-    await ap.waitForSelector('#loading.done', { timeout: 240000 });
-    await expect(ap.locator('#signin-note')).toContainText(/used|run out/, { timeout: 70000 });
-    await ap.screenshot({ path: join(SHOTS, '73-phone-code-used.png') });
-    await again.close();
-    await page.evaluate(() => thousandvale.account.qr.panel.close());
+    const again = await phone.newPage();
+    await again.goto(pst.url);
+    await expect(again.locator('#pair-lede')).toContainText(/used|run out/, { timeout: 20000 });
+    await phone.close(); await pcCtx.close();
 
     // ---- #71 ----
     await page.evaluate(() => tvui5.feedback('bug'));

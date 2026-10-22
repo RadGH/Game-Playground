@@ -73,7 +73,7 @@ async function rawGateway(port) {
   await wait(m => m.t === 'welcome');
   return { ws, got, wait };
 }
-const complete = k => k && k.armour.length === 3 && k.weapons.length >= 2 && [...k.armour, ...k.weapons].every(x => x.id && x.name && x.items.length && x.items.every(i => i.name && i.slot && i.rarity))
+const complete = k => k && k.armour.length === 1 && k.weapons.length >= 2 && [...k.armour, ...k.weapons].every(x => x.id && x.name && x.items.length && x.items.every(i => i.name && i.slot && i.rarity))
   && k.armour.every(a => a.items.reduce((s, i) => s + (i.armor || 0), 0) > 0) && k.weapons.every(w => w.items.some(i => i.type === 'weapon'));
 
 test('kitsR through the REAL gateway socket, BEFORE signing in: every calling answers three armour sets and its weapon packs with real items (armour numbers, weapons)', async () => {

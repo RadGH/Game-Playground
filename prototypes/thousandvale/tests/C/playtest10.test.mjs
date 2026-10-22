@@ -674,9 +674,9 @@ test('Y32: the Starcaller is a whole class — injected (Farhold\'s files untouc
   // every word a player reads: none of the banned ones
   const text = JSON.stringify([cls, ids.map(id => engine.skillData.skills[id]), kitsFor('starcaller'), bar]).toLowerCase();
   for (const bad of ['starfall', 'ember', 'veil', 'muster', 'mythic', 'heroic', 'blink']) assert.equal(new RegExp(`\\b${bad}`).test(text), false, `"${bad}" appears in the class's text`);
-  // kits: three armour sets, five weapon packs incl. a tome (main hand) with a focus, all legal hands
+  // kits: one armour set (owner 2026-10-22), five weapon packs incl. a tome (main hand) with a focus, all legal hands
   const k = kitsFor('starcaller');
-  assert.equal(k.armour.length, 3); assert.ok(k.weapons.length >= 5);
+  assert.equal(k.armour.length, 1); assert.ok(k.weapons.length >= 5);
   const tomePack = starterGear('starcaller', validKit('starcaller', { weapons: 'tome_rune' }));
   assert.equal(tomePack.weapon.hand, 'main'); assert.equal(tomePack.weapon.castElement, 'arcane'); assert.equal(tomePack.weapon.castStyle, 'tome_rune'); assert.equal(tomePack.offhand.hand, 'off');
   assert.ok(engine.armourTiers?.classes?.starcaller || true);

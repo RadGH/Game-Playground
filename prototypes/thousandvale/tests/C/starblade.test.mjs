@@ -76,7 +76,7 @@ test('Z52: the Star Blade is a whole class — injected (Farhold untouched), pla
   const text = JSON.stringify([cls, ids.map(id => engine.skillData.skills[id]), kitsFor('starblade'), bar]).toLowerCase();
   for (const bad of ['starfall', 'ember', 'veil', 'muster', 'mythic', 'heroic', 'blink', 'counterspell', 'lay on hands', 'consecration']) assert.equal(new RegExp(`\\b${bad}`).test(text), false, `"${bad}" appears in the class's text`);
   const k = kitsFor('starblade');
-  assert.equal(k.armour.length, 3); assert.ok(k.weapons.length >= 4);
+  assert.equal(k.armour.length, 1); assert.ok(k.weapons.length >= 4);
   const g = starterGear('starblade', validKit('starblade', { weapons: 'greatsword' }));
   assert.equal(g.weapon.baseKey, 'greatsword'); assert.equal(g.weapon.twoHanded, true);
   assert.equal(engine.armourTiers?.classes?.starblade?.weight ?? 'heavy', 'heavy');

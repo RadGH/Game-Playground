@@ -51,13 +51,26 @@ test('lobby: two phones join by code, seats in colour order, QR drawn', async ()
   await host.waitForFunction(() => tumblefair.S.room?.code);
   const code = await S(host, () => tumblefair.S.room.code);
   expect(code).toMatch(/^[A-HJ-NP-Z]{4}$/);
-  for (let i = 0; i < 2; i++) { const p = await page(true); await p.goto(url('code=' + code)); await p.waitForFunction(() => window.tumblefair?.S.room, null, { timeout: 60000 }); phones.push(p); }
+  for (let i = 0; i < 2; i++) { const p = await page(true); await p.goto(url('code=' + code));
+    // since 2026-10-20 a first-time phone on an invite link names its character first, then one tap joins
+    await p.waitForSelector('.invite [data-act=join], .lobby-main', { timeout: 60000 });
+    if (await p.locator('.invite [data-act=join]').count()) { await p.fill('#name', 'Phone' + (i + 1)); await p.click('.invite [data-act=join]'); }
+    await p.waitForFunction(() => window.tumblefair?.S.room, null, { timeout: 60000 }); phones.push(p); }
   await expect.poll(() => S(host, () => tumblefair.S.room.members.map(m => m.seat).join(','))).toBe('0,1,2');
   await expect(host.locator('.lobby-main .chip')).toHaveCount(3);
   await expect(host.locator('#qr svg')).toBeVisible();
   await expect(phones[0].locator('.lobby-main')).toContainText('Waiting for the host');
   await expect.poll(() => S(host, () => tumblefair.lineup.actors.size), { timeout: 30000 }).toBe(3);
   await host.screenshot({ path: join(SHOTS, 'spec-lobby-host.png') });
+  // owner 2026-10-22: a big QR code to join from (for a TV): the corner button opens it full screen, any tap closes it
+  await expect(host.locator('.qr-btn')).toBeVisible({ timeout: 5000 });
+  await expect(phones[0].locator('.qr-btn')).toBeVisible({ timeout: 5000 });      // in the lobby a phone can show it too
+  await host.click('.qr-btn');
+  await expect(host.locator('.qr-big .qr-pic svg')).toBeVisible({ timeout: 10000 });
+  await expect(host.locator('.qr-big .qr-code')).toHaveText(code);
+  await host.screenshot({ path: join(SHOTS, 'spec-big-qr.png') });
+  await host.click('.qr-big');
+  await expect(host.locator('.qr-big')).toHaveCount(0);
   await phones[0].screenshot({ path: join(SHOTS, 'spec-lobby-phone.png') });
   expect(errors).toEqual([]);
 });

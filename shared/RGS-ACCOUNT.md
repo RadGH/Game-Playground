@@ -111,3 +111,14 @@ Off the real host the QR link the dev API hands out points at the dev API itself
   dev: `node tests/support/rgs-mock-api.mjs --port 8609 --site ~/claude/rads-game-server/site` (accounts `radley`
   (admin), `tvhero` (Thousandvale), `plain`; password `password123`), then set `localStorage['rgs.api']` to
   `http://<host>:8609/api`.
+
+## Cloud saves for browser-only games (`shared/rgs-cloudsave.js`)
+
+`cloudSave({ game, keys, prefixes, canRestore, onRestore, onConflict })` copies named localStorage keys to the account
+(table `playground.saves`, one row per game + slot) and back; full notes in the file's header. Used by Farhold
+(`farhold`) and Emberveil 2 (`emberveil2`). Added 2026-10-23 with those two: `prefixes` (every key starting with a
+prefix travels as one slot), `canRestore` (false during a run: downloads and conflict questions wait, and uploads are
+held while the account is ahead), an `onConflict` answer other than 'cloud'/'local' means "decide later", times taken
+from the server's `updated_at` (a device with a wrong clock no longer mistakes its own upload for a newer save), and
+`statusLine(status)` / `agoText(iso)` for the one-line status. Test helpers for the real dev API:
+`tests/support/rgs-dev-api.mjs` (reuses named test accounts — the API allows 6 sign-ups an hour per address).

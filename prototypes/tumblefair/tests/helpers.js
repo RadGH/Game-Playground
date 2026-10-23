@@ -16,10 +16,10 @@ import { appleX as abX, settle as abSettle, bite as abBite, newLane as abLane } 
 const json = p => JSON.parse(readFileSync(fileURLToPath(new URL('../' + p, import.meta.url)), 'utf8'));
 export const DATA = { boards: { fairground: json('data/boards/fairground.json'), pier: json('data/boards/pier.json') }, chance: json('data/chance.json'), cosmetics: json('data/cosmetics.json') };
 
-export function world({ seed = 7 } = {}) {
+export function world({ seed = 7, report = () => {} } = {}) {
   let t = 1000, n = 0;
   const profiles = createProfiles({ cosmetics: DATA.cosmetics, cleanLook, randomToken: () => 'tok' + (++n), now: () => t });
-  const hub = createHub({ now: () => t, data: DATA, profiles, seed });
+  const hub = createHub({ now: () => t, data: DATA, profiles, seed, report });
   const phones = [];
   /** A fake phone. `bot: true` makes it play: it rolls, votes and presses things so a match can run to the end. */
   function phone({ token = null, bot = true } = {}) {

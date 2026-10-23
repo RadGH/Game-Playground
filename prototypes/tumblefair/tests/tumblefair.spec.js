@@ -126,6 +126,39 @@ test('arena: Paint Panic — your character moves the moment you press, the serv
   await host.waitForFunction(() => tumblefair.S.phase === 'results', null, { timeout: 90000 });
   await expect(host.locator('.results-card .places li')).toHaveCount(3);
   await host.screenshot({ path: join(SHOTS, 'spec-paint-results.png') });
+  // round 7: rate it — 👍/👎 on the results card, then reasons; the server keeps it in the insights log
+  await expect(phones[0].locator('.results-card .rate .thumb.down')).toBeVisible();
+  await phones[0].click('.results-card .rate .thumb.down');
+  await expect(phones[0].locator('.results-card .rate.done .why .pill')).toHaveCount(8);
+  await phones[0].click('.results-card .rate.done [data-k="confusing"]');
+  await expect(phones[0].locator('.results-card .rate.done [data-k="confusing"]')).toHaveClass(/on/);
+  await phones[0].screenshot({ path: join(SHOTS, 'spec-rate-phone.png') });
+  await expect.poll(() => { try { return readFileSync(join(dataDir, 'insights', new Date().toISOString().slice(0, 7) + '.jsonl'), 'utf8'); } catch { return ''; } }, { timeout: 10000 })
+    .toMatch(/"kind":"rate","game":"paint-panic","v":-1,"why":\["confusing"\]/);
+  // "Tell us more" opens the ! form as a suggestion about this game
+  await phones[0].click('.results-card .rate [data-act=tellmore]');
+  await expect(phones[0].locator('.fb-modal #fb-text')).toHaveValue(/^About Paint Panic \(👎 confusing\): /);
+  await phones[0].locator('.fb-modal [data-x]').first().click();
+  expect(errors).toEqual([]);
+});
+
+test('Find a game: a public lobby is listed for a stranger, who joins it in one tap', async () => {
+  test.setTimeout(120000);
+  await S(host, () => tumblefair.net.send({ t: 'end' }));
+  await host.waitForFunction(() => tumblefair.S.phase === 'lobby', null, { timeout: 30000 });
+  await host.click('[data-act=opt][data-key=public][data-bool="1"]');
+  await expect(host.locator('[data-act=opt][data-key=public][data-bool="1"]')).toHaveClass(/on/);
+  // a 4th seat is free: a stranger on a computer finds the game
+  const stranger = await page(false);
+  await stranger.goto(url());
+  await stranger.waitForFunction(() => window.tumblefair?.S.me, null, { timeout: 60000 });
+  await stranger.click('[data-act=find]');
+  const code = await S(host, () => tumblefair.S.room.code);
+  await expect(stranger.locator(`.modal.find [data-pub="${code}"]`)).toBeVisible({ timeout: 10000 });
+  await expect(stranger.locator('.modal.find .pub-list li').first()).toContainText('3/4');
+  await stranger.screenshot({ path: join(SHOTS, 'spec-find.png') });
+  await stranger.click(`.modal.find [data-pub="${code}"]`);
+  await expect.poll(() => S(host, () => tumblefair.S.room.members.filter(m => m.seat != null).length), { timeout: 15000 }).toBe(4);
   expect(errors).toEqual([]);
 });
 

@@ -16,6 +16,9 @@ import * as snow from '../js/games/snowball-showdown/sim.js';
 import * as paint from '../js/games/paint-panic/sim.js';
 import * as heist from '../js/games/memory-heist/sim.js';
 import * as trap from '../js/games/trapdoor-treasury/sim.js';
+import * as reel from '../js/games/reel-rumble/sim.js';
+import * as pier from '../js/games/pier-pressure/sim.js';
+import * as glim from '../js/games/glimmer-ice/sim.js';
 import { svg, layout } from '../js/games/jellybean-jar/jar-art.js';
 
 const players = n => Array.from({ length: n }, (_, i) => ({ pid: i + 1, seat: i, name: 'P' + i }));
@@ -36,7 +39,7 @@ function shape(r, n) {
   assert.equal(seen.length, n, 'every player once'); assert.deepEqual([...seen].sort((a, b) => a - b), players(n).map(p => p.pid));
 }
 
-for (const [name, mod] of Object.entries({ balloon, cannon, jelly, lantern, mole, sheep, coin, snow, paint, heist, trap })) {
+for (const [name, mod] of Object.entries({ balloon, cannon, jelly, lantern, mole, sheep, coin, snow, paint, heist, trap, reel, pier, glim })) {
   test(`${mod.meta.id}: the Halloween version runs 1-4 players and plays exactly like the plain one`, () => {
     for (let n = mod.meta.min; n <= mod.meta.max; n++) {
       const hw = play(mod, n, 'halloween'), plain = play(mod, n, null);

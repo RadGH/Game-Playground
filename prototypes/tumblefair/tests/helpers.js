@@ -62,6 +62,10 @@ export function world({ seed = 7, report = () => {} } = {}) {
 const DT_TABLE = {};   // defuse-together bots: room code:round:module -> the rule lines read out so far
 /** Presses that make sense in each non-arena game, so bots can finish them. One entry per game id. */
 export const UI_BOTS = {
+  // pier-pressure (fishing): cast when idle, tap tap a snag, tap a fish once its bite time has come, dodge junk once it shows
+  'pier-pressure': P => { const g = P.last.s?.g; if (!g || g.phase !== 'play') return; const row = g.l?.[P.pid]; if (!row) return; P.ppT = (P.ppT || 0) + 1; const [st, , , , , , v] = row;
+    if (st === 0 || (st === 2 && P.ppT % 3 === 0)) { P.send({ t: 'act', a: 'tap' }); return; }
+    if (st === 1 && v && P.ppV !== v[0]) { const junk = ['soggy-boot', 'rusty-kettle', 'weed-tangle'].includes(v[1]); if (g.el >= (junk ? v[2] : v[5])) { P.ppV = v[0]; P.send({ t: 'act', a: 'tap' }); } } },
   // long-drive (golf, port 8476): swings whenever its ball is down — a strong, slightly different strike per player
   'long-drive': P => { const g = P.last.s?.g; if (!g?.go || g.busy?.[P.pid] || (g.n?.[P.pid] ?? 3) >= 3) return; P.ldT = (P.ldT || 0) + 1; if (P.ldT % 6) return; P.send({ t: 'act', a: 'swing', d: { p: 0.8 + (P.pid % 3) * 0.05, a: ((P.pid % 3) - 1) * 0.1, aim: 0 } }); },
   // ---- round 8 (port 8486): odd-one-out, crow-count, higher-or-lower, shape-sorter, number-climb, potion-mixer, mummy-wrap ----

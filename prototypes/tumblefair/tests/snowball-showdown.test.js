@@ -104,3 +104,13 @@ test('state is small and rounded', () => {
   const g = make(4, 2); run(g, 5, i => Object.fromEntries([...g.bodies.keys()].map(p => [p, { mx: 0, mz: 0, b: i % 2 ? IN.A : 0 }])));
   const s = JSON.stringify(g.state()); assert.ok(s.length < 400, `${s.length} bytes`); assert.ok(!/\d\.\d{3,}/.test(s));
 });
+
+test('aim help: a throw a little off still turns onto the target; one far off goes straight (owner: "very hard to aim")', () => {
+  for (const [off, hits] of [[0.35, true], [1.2, false]]) {
+    const g = make(2, 4), [a, b] = [...g.bodies.keys()];
+    run(g, 2.2, {});                                          // past the start
+    place(g.bodies.get(a), -3, 0, Math.PI / 2 + off); place(g.bodies.get(b), 3, 0);
+    const ev = [...tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } }), ...run(g, 0.6, {})];
+    assert.equal(ev.some(e => e.e === 'hit' && e.pid === b), hits, `off by ${off} rad`);
+  }
+});

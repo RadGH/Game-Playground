@@ -70,7 +70,7 @@ test('1v1: perfect rhythm beats wild mashing (extra taps per beat do nothing)', 
 test('2v2: the team that pulls wins together; teammates share a place', () => {
   const g = make(4), [a, b, c, d] = [...g.bodies.keys()];
   play(g, pid => (pid === c || pid === d ? 2 : pid === a ? 1 : 0));
-  const r = checkResult(g, 4); assert.deepEqual(r.order.map(x => x.sort()), [[c, d], [a, b]]); assert.equal(r.scores[c], 2);
+  const r = checkResult(g, 4); assert.deepEqual(r.order.map(x => x.sort()), [[c, d], [a], [b]]); assert.equal(r.scores[c], 2);   // b never pulled: last on his own
 });
 
 test('3-way star: the strongest puller wins; a tie on pulls goes to whoever heaved harder', () => {
@@ -107,4 +107,15 @@ test('same seed, same taps: the same match; state is small', () => {
   const x = make(3, 9), y = make(3, 9), who = (pid, nb) => ((pid + nb) % 3 ? 2 : 1);
   play(x, who, 20); play(y, who, 20);
   assert.deepEqual(x.state(), y.state()); assert.ok(JSON.stringify(x.state()).length < 300);
+});
+
+test('doing nothing never wins: an idle player is last, even when the other one barely pulls (owner 2026-10-22)', () => {
+  const g = make(2), [a, b] = [...g.bodies.keys()];
+  play(g, (pid, nb) => (pid === b && nb === 6 ? 1 : 0));
+  const r = checkResult(g, 2);
+  assert.deepEqual(r.order, [[b], [a]]); assert.equal(r.scores[a], 0);
+  const g2 = make(4), ids = [...g2.bodies.keys()];
+  play(g2, (pid) => (pid === ids[0] ? 2 : 0));          // one team wins on one player's pulling; the idle teammate drops to last
+  const r2 = checkResult(g2, 4);
+  assert.deepEqual(r2.order[0], [ids[0]]); assert.ok(r2.order.at(-1).includes(ids[1]));
 });

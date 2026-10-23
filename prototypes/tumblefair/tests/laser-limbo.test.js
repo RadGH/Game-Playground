@@ -85,7 +85,7 @@ test('a hop clears a low beam; a crouch clears a high beam and slows you', () =>
 test('last one standing wins early; the zapped are ranked by when they were zapped', () => {
   for (const seed of [11, 12, 13]) {
     const g = make(4, seed); let steps = 0; const at = new Map();
-    while (!g.over && steps < 1300) { steps++; for (const e of tick(g)) if (e.e === 'zap') at.set(e.pid, steps); }
+    while (!g.over && steps < 1300) { steps++; for (const e of tick(g)) if (e.e === 'zap' && e.lv === 0) at.set(e.pid, steps); }   // lv 0 = the zap that took the last life
     assert.ok(g.over);
     const r = checkResult(g, 4);
     const key = pid => at.get(pid) ?? Infinity;
@@ -119,4 +119,13 @@ test('state is small and rounded', () => {
   const s = JSON.stringify(g.state());
   assert.ok(s.length < 400, `${s.length} bytes`);
   assert.ok(!/\d\.\d{4,}/.test(s), 'three decimals at most');
+});
+
+test('three lives: a zap costs one and gives a blink of safety; only the third puts you out (owner: "short")', () => {
+  const g = make(2, 31); let steps = 0; const zaps = [];
+  while (!g.over && steps++ < 1300) for (const e of tick(g)) if (e.e === 'zap') zaps.push(e);
+  const first = zaps.filter(e => e.pid === zaps[0]?.pid);
+  assert.ok(first.length >= 1);
+  assert.deepEqual(first.map(e => e.lv).slice(0, 3), [2, 1, 0].slice(0, first.length));
+  assert.ok(steps * DT > 6, 'a 2-player game no longer ends on the first zap');
 });

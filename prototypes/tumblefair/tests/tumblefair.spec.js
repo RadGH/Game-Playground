@@ -64,7 +64,7 @@ test('lobby: two phones join by code, seats in colour order, QR drawn', async ()
   await host.screenshot({ path: join(SHOTS, 'spec-lobby-host.png') });
   // owner 2026-10-22: a big QR code to join from (for a TV): the corner button opens it full screen, any tap closes it
   await expect(host.locator('.qr-btn')).toBeVisible({ timeout: 5000 });
-  await expect(phones[0].locator('.qr-btn')).toBeVisible({ timeout: 5000 });      // in the lobby a phone can show it too
+  await expect(phones[0].locator('.lobby-code [data-act=bigqr]')).toBeVisible({ timeout: 5000 });      // a phone's lobby has its own Big QR button (round 8)
   await host.click('.qr-btn');
   await expect(host.locator('.qr-big .qr-pic svg')).toBeVisible({ timeout: 10000 });
   await expect(host.locator('.qr-big .qr-code')).toHaveText(code);
@@ -177,5 +177,31 @@ test('the ! button sends a bug report with a picture of the game and the debug d
   expect(rec.debug.log.length).toBeGreaterThan(0);
   expect(existsSync(join(dataDir, 'feedback', rec.shot)), 'the picture was saved').toBe(true);
   await phone.screenshot({ path: join(SHOTS, 'spec-feedback.png') });
+  expect(errors).toEqual([]);
+});
+
+// round 8 (2026-10-22, live reports): "a reliable menu button to get back to the main menu" and "instead of 'this is a big
+// screen' … people choose to be spectators, with a popup to confirm explaining they can't participate"
+test('☰ menu: back to the main menu from a room; Just watch asks first, then Play instead takes a seat again', async () => {
+  test.setTimeout(120000);
+  const phone = phones[1], code = await S(host, () => tumblefair.S.room.code);
+  await expect(phone.locator('.menu-btn')).toBeVisible({ timeout: 5000 });
+  await phone.click('.menu-btn');
+  await expect(phone.locator('.menu-sheet [data-m=qr]')).toBeVisible();
+  await phone.screenshot({ path: join(SHOTS, 'spec-menu.png') });
+  await phone.click('.menu-sheet [data-m=home]');
+  await expect(phone.locator('.title-panel [data-act=host]')).toBeVisible({ timeout: 15000 });
+  await expect(phone.locator('.menu-btn')).toBeHidden({ timeout: 5000 });                     // the title IS the main menu
+  // Just watch: the popup says you won't play, then joins as a watcher
+  await phone.click('[data-act=watch]');
+  await expect(phone.locator('.modal.watch')).toContainText("won't play");
+  await phone.fill('#watch-code', code);
+  await phone.screenshot({ path: join(SHOTS, 'spec-watch.png') });
+  await phone.click('#watch-go');
+  await expect.poll(() => S(host, () => tumblefair.S.room.members.filter(m => m.display).length), { timeout: 15000 }).toBe(1);
+  await expect(phone.locator('[data-act=swap][data-to=play]')).toBeVisible({ timeout: 10000 });
+  await phone.click('[data-act=swap][data-to=play]');
+  await expect.poll(() => S(host, () => tumblefair.S.room.members.filter(m => m.display).length), { timeout: 15000 }).toBe(0);
+  await expect.poll(() => S(phone, () => tumblefair.S.room?.members.find(m => m.pid === tumblefair.S.room.you)?.seat ?? null), { timeout: 15000 }).not.toBe(null);
   expect(errors).toEqual([]);
 });

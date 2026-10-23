@@ -11,6 +11,7 @@ import { RULE as wrRule } from '../js/games/word-relay/sim.js';
 import { WORDS as wrWords } from '../js/games/word-relay/words.js';
 import { score as scScore } from '../js/games/safecracker/sim.js';
 import { solve as dtSolve } from '../js/games/defuse-together/sim.js';
+import { createSpinner as mwSpinner, angleAt as mwAngle, judge as mwJudge, LEVEL as mwLevel } from '../js/games/mummy-wrap/sim.js';
 import { appleX as abX, settle as abSettle, bite as abBite, newLane as abLane } from '../js/games/apple-bobbing/sim.js';
 
 const json = p => JSON.parse(readFileSync(fileURLToPath(new URL('../' + p, import.meta.url)), 'utf8'));
@@ -61,6 +62,62 @@ export function world({ seed = 7, report = () => {} } = {}) {
 const DT_TABLE = {};   // defuse-together bots: room code:round:module -> the rule lines read out so far
 /** Presses that make sense in each non-arena game, so bots can finish them. One entry per game id. */
 export const UI_BOTS = {
+  // ---- round 8 (port 8486): odd-one-out, crow-count, higher-or-lower, shape-sorter, number-climb, potion-mixer, mummy-wrap ----
+  // odd-one-out: finds the odd one every half second or so (a different pace per player), now and then taps a wrong cell
+  'odd-one-out': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'play' || !k) return;
+    const init = k.ooInit || (k.ooInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    k.ooT = (k.ooT || 0) + 1; if (k.ooT % (8 + P.pid % 4 * 3)) return;
+    const at = g.at[P.pid], Q = init.puzzles[at]; if (!Q) return;
+    k.ooN = (k.ooN || 0) + 1; P.send({ t: 'act', a: 'tap', d: { k: at, i: k.ooN % 7 === 0 ? (Q.o + 1) % (Q.n * Q.n) : Q.o } });
+  },
+  // crow-count: counts the crows from the script while watching, guesses that (off by one for every other player)
+  'crow-count': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (!g || !k) return;
+    if (g.phase === 'watch' && g.script) { const sc = g.script; k.ccN = sc.start.length + sc.ev.filter(e => e[1] === 'i').length - sc.ev.filter(e => e[1] === 'o').length; }
+    if (g.phase === 'guess' && k.ccR !== g.round && k.ccN != null) { k.ccR = g.round; P.send({ t: 'act', a: 'guess', d: { n: k.ccN + (P.pid % 2), ok: true } }); }
+  },
+  // higher-or-lower: low card -> higher, high card -> lower, a middle card banks (once a flip)
+  'higher-or-lower': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'pick' || !k || k.hlF === g.flip) return;
+    k.hlF = g.flip; P.send({ t: 'act', a: 'pick', d: g.card <= 6 ? 'hi' : g.card >= 8 ? 'lo' : 'bank' });
+  },
+  // shape-sorter: sorts the toy it is on every few ticks (a different pace per player), now and then into the wrong bin
+  'shape-sorter': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'play' || !k) return;
+    const init = k.ssInit || (k.ssInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    k.ssT = (k.ssT || 0) + 1; if (k.ssT % (9 + P.pid % 4 * 2)) return;
+    const at = Math.max(g.at[P.pid], k.ssAt ?? 0), b = init.toys[at]; if (b == null) return;
+    k.ssAt = at + 1; P.send({ t: 'act', a: 'sort', d: { k: at, b: at % 11 === 10 ? (b + 1) % init.bins.length : b } });
+  },
+  // number-climb: taps its next number every few ticks
+  'number-climb': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'climb' || !k) return;
+    k.ncT = (k.ncT || 0) + 1; if (k.ncT % (4 + P.pid % 4)) return;
+    if (k.ncR !== g.round) { k.ncR = g.round; k.ncN = 1; }
+    k.ncN = Math.max(k.ncN, g.next[P.pid]); if (k.ncN > g.n * g.n) return;
+    P.send({ t: 'act', a: 'tap', d: { r: g.round, n: k.ncN++ } });
+  },
+  // potion-mixer: adds the next ingredient of its recipe every few ticks (keeps its own place, like a phone does)
+  'potion-mixer': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'play' || !k) return;
+    const init = k.pmInit || (k.pmInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    k.pmT = (k.pmT || 0) + 1; if (k.pmT % (6 + P.pid % 4 * 2)) return;
+    if (!k.pmL) k.pmL = { at: g.at[P.pid], prog: g.prog[P.pid] };
+    const L = k.pmL, r = init.recipes[L.at]; if (!r) return;
+    P.send({ t: 'act', a: 'add', d: { k: L.at, s: L.prog, i: r[L.prog] } });
+    if (++L.prog === r.length) { L.at++; L.prog = 0; }
+  },
+  // mummy-wrap: counts its own song clock from the first 'play' state, taps when the bandage is in its gap (by the same
+  // rules the server uses), late every few gaps so it is not perfect
+  'mummy-wrap': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'play' || !k) return;
+    const init = k.mwInit || (k.mwInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    const L = mwLevel[init.diff], S = k.mwS || (k.mwS = mwSpinner(L, init.offsets));
+    k.mwT = (k.mwT ?? -0.05) + 0.05; const t = k.mwT; if (t > init.play || t < S.fumble) return;
+    const q = mwJudge(mwAngle(t, L), S.gap, L.half); if (!q || (S.k + P.pid) % 4 === 0 && q === 2) return;
+    S.tap(t); P.send({ t: 'act', a: 'tap', d: { t: Math.round(t * 1000) / 1000 } });
+  },
   // pumpkin-carve-off: carves two eyes and a smile, says done; then votes for the next lantern along that is not its own
   'pumpkin-carve-off': P => {
     const g = P.last.s?.g, k = P.last.phase, me = P.last.gp?.d; if (!g?.judge || !k) return;

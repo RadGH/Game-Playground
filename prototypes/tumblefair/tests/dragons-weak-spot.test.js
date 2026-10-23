@@ -92,11 +92,12 @@ test('solo: the phone shows only the step the player is on, and it follows the h
   pv = g.priv(pid); assert.equal(pv.pat[0][0], 1);
 });
 
-test('the wrong scale: no damage, knocked back, the window loses time; strikes outside a window just clang', () => {
+test('the wrong scale: no damage, knocked back, the window loses time; strikes outside a window chip a little (never "blocked")', () => {
   const g = make(2, 6), [a] = [...g.bodies.keys()];
   let ev = []; while (!ev.some(e => e.e === 'attack')) ev = tick(g);
   const b = g.bodies.get(a); b.x = padAt(0).x; b.z = padAt(0).z;
-  ev = tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } }); assert.ok(ev.some(e => e.e === 'clang'));
+  const hp0 = g.state().hp;
+  ev = tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } }); assert.ok(ev.some(e => e.e === 'chip')); assert.equal(g.state().hp, hp0 - RULES.chip);
   toWindow(g);
   const want = teamKnows(g)[0], wrong = (want + 1) % 4, hp = g.state().hp, wl = g.state().wl;
   b.x = padAt(wrong).x; b.z = padAt(wrong).z; b.flags &= ~F.STUN;

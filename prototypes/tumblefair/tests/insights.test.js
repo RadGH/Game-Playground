@@ -87,6 +87,8 @@ test('Find a game: only public rooms are listed, open lobbies first; the list ca
 test('reasons: every id is short and plain; cleanReasons keeps only the right side', () => {
   for (const [k, t] of [...RATE_REASONS.up, ...RATE_REASONS.down]) { assert.match(k, /^[a-z]{2,12}$/); assert.ok(t.length <= 16, t); }
   assert.deepEqual(cleanReasons(1, 'fun,boring,funny'), ['fun', 'funny']);
+  assert.deepEqual(cleanReasons(1, 'fun,buggy,unfair'), ['fun', 'buggy', 'unfair'], 'a game you liked can still be buggy or unfair (owner 2026-10-22)');
+  assert.deepEqual(cleanReasons(-1, 'buggy,unfair'), ['buggy', 'unfair']);
   assert.deepEqual(cleanReasons(-1, 'hard,long,laggy,unfair,boring'), ['hard', 'long', 'laggy', 'unfair'], 'at most four');
 });
 

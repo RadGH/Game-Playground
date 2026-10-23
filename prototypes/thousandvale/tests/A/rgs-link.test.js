@@ -129,3 +129,24 @@ test('"Continue as": a games.radgh.com ticket signs in — a new account for an 
   const x = await viaTicket('T-clash');
   assert.notEqual(x.d.status, 'select'); x.d.close();
 });
+
+test('an email address in the username box asks games.radgh.com: a linked account signs in to its Thousandvale account; one with no username is told to pick one', async () => {
+  const rgs = fakeRgs();
+  const { srv, clock } = m3Server({ worldOpts: { rgs } });
+  await srv.ready;
+  const tvUser = await joinAs(srv, clock, 'Owner');
+  const ar = []; tvUser.on('accountR', m => ar.push(m));
+  tvUser.claim('owner_tv', 'longenough'); await settle(clock, () => ar.length);
+  const home = tvUser.account; tvUser.close();
+  rgs.verify = async (login, pass) => login === 'me@example.com' && pass === 'tv pass 123' ? { id: 'rid', username: 'owner_tv', linkedHere: true }
+    : login === 'old@example.com' && pass === 'old pass 123' ? { id: 'rid2', username: null, linkedHere: false } : null;
+  await run(clock, 2500);
+  const a = await signIn(srv, clock, 'me@example.com', 'tv pass 123');
+  assert.equal(a.d.status, 'select', JSON.stringify(a.rs)); assert.equal(a.d.account, home); a.d.close();
+  await run(clock, 2500);
+  const b = await signIn(srv, clock, 'old@example.com', 'old pass 123');
+  assert.notEqual(b.d.status, 'select'); assert.match(b.rs.at(-1).msg, /no username yet/); b.d.close();
+  await run(clock, 2500);
+  const c = await signIn(srv, clock, 'me@example.com', 'wrong pass 1');
+  assert.notEqual(c.d.status, 'select'); assert.match(c.rs.at(-1).msg, /Wrong email or password/); c.d.close();
+});

@@ -62,6 +62,8 @@ export function world({ seed = 7, report = () => {} } = {}) {
 const DT_TABLE = {};   // defuse-together bots: room code:round:module -> the rule lines read out so far
 /** Presses that make sense in each non-arena game, so bots can finish them. One entry per game id. */
 export const UI_BOTS = {
+  // long-drive (golf, port 8476): swings whenever its ball is down — a strong, slightly different strike per player
+  'long-drive': P => { const g = P.last.s?.g; if (!g?.go || g.busy?.[P.pid] || (g.n?.[P.pid] ?? 3) >= 3) return; P.ldT = (P.ldT || 0) + 1; if (P.ldT % 6) return; P.send({ t: 'act', a: 'swing', d: { p: 0.8 + (P.pid % 3) * 0.05, a: ((P.pid % 3) - 1) * 0.1, aim: 0 } }); },
   // ---- round 8 (port 8486): odd-one-out, crow-count, higher-or-lower, shape-sorter, number-climb, potion-mixer, mummy-wrap ----
   // odd-one-out: finds the odd one every half second or so (a different pace per player), now and then taps a wrong cell
   'odd-one-out': P => {

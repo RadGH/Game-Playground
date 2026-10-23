@@ -129,7 +129,7 @@ test('arena: Paint Panic — your character moves the moment you press, the serv
   // round 7: rate it — 👍/👎 on the results card, then reasons; the server keeps it in the insights log
   await expect(phones[0].locator('.results-card .rate .thumb.down')).toBeVisible();
   await phones[0].click('.results-card .rate .thumb.down');
-  await expect(phones[0].locator('.results-card .rate.done .why .pill')).toHaveCount(8);
+  await expect(phones[0].locator('.results-card .rate.done .why .pill')).toHaveCount(10);
   await phones[0].click('.results-card .rate.done [data-k="confusing"]');
   await expect(phones[0].locator('.results-card .rate.done [data-k="confusing"]')).toHaveClass(/on/);
   await phones[0].screenshot({ path: join(SHOTS, 'spec-rate-phone.png') });

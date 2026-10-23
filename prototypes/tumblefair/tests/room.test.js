@@ -84,7 +84,19 @@ test('the host leaving hands the room to someone else; an empty room is closed',
   assert.deepEqual(rest[0].room.members.map(m => m.seat), [1, 2]);
   rest[0].close(); rest[1].close();
   w.run(120000);
+  assert.equal(w.hub.rooms.size, 1, 'report #13: a lobby whose phones all slept is kept for five minutes');
+  w.run(200000);
   assert.equal(w.hub.rooms.size, 0);
+});
+
+test('report #13: a phone gone for four minutes comes back to the same lobby and seat', () => {
+  const { w, host, rest, code } = party(2);
+  const seat = rest[0].room.members.find(m => m.pid === rest[0].pid).seat, token = rest[0].token;
+  rest[0].close(); host.close();
+  w.run(240000);
+  assert.equal(w.hub.rooms.size, 1);
+  const back = w.phone({ token }); back.send({ t: 'join', code });
+  assert.equal(back.room.code, code); assert.equal(back.room.members.find(m => m.pid === back.pid).seat, seat);
 });
 
 test('the shop: coins buy a costume once, and only owned costumes can be worn', () => {

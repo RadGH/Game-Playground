@@ -104,3 +104,31 @@ test('bonus ribbons: given to the leader of a stat, ties share, everyone tied = 
   const aw = B.bonus({});
   assert.equal(aw.length, 1); assert.deepEqual(aw[0].pids, [1, 2]); assert.equal(B.S.ribbons[1], 1); assert.equal(B.S.ribbons[3], 0);
 });
+
+// ---- round 9: move cards (live report #16)
+function cardMatch(n = 3, seed = 4) {
+  const evs = [];
+  const B = createBoardMatch({ def, chance, order: Array.from({ length: n }, (_, i) => i + 1), rng: makeRng(seed), names: { 1: 'A', 2: 'B', 3: 'C', 4: 'D' }, emit: e => evs.push(e), moves: 'cards' });
+  return { B, evs };
+}
+test('move cards: everyone holds a full hand; playing a card walks exactly that and deals a fresh one', () => {
+  const { B, evs } = cardMatch(3, 9);
+  for (const p of [1, 2, 3]) { assert.equal(B.S.hands[p].length, BOARD.HAND); assert.ok(B.S.hands[p].every(n => n >= 1 && n <= 6)); }
+  B.beginRound(0); assert.equal(B.S.pid, 1);
+  assert.equal(B.roll(1, 0), false, 'no dice in card mode');
+  const want = B.S.hands[1][2];
+  assert.ok(B.playCard(1, 2, 0));
+  const ev = evs.find(e => e.ev === 'rolled'); assert.equal(ev.card, want); assert.equal(ev.n, want); assert.equal(B.S.hands[1].length, BOARD.HAND);
+  assert.equal(B.playCard(1, 0, 0), false, 'one card a turn');
+});
+test('move cards: a mystery card comes out of a rival\'s hand, who draws a new one', () => {
+  const { B, evs } = cardMatch(2, 3);
+  B.beginRound(0); const before = B.S.hands[2].slice();
+  assert.ok(B.playCard(1, -1, 0));
+  const ev = evs.find(e => e.ev === 'rolled'); assert.equal(ev.from, 2); assert.ok(before.includes(ev.card)); assert.equal(B.S.hands[2].length, BOARD.HAND);
+  const solo = cardMatch(1, 3).B; solo.beginRound(0); assert.equal(solo.playCard(1, -1, 0), false, 'nobody to draw from');
+});
+test('move cards: the timer plays your first card; whole matches finish; dice mode deals no hands', () => {
+  for (let n = 1; n <= 4; n++) for (let seed = 1; seed <= 8; seed++) { const { B, evs } = cardMatch(n, seed); playRounds(B, 4); assert.ok(evs.some(e => e.ev === 'rolled' && e.card >= 1)); }
+  const { B } = match(2, 1); assert.deepEqual(B.S.hands, {}); assert.equal(B.view().hands, undefined);
+});

@@ -36,7 +36,7 @@ for (const n of [1, 2, 3, 4]) test(`${n} player(s): a team that dodges and smash
   for (const seed of [1, 2, 3, 4]) {
     const g = makeGame(G, n, seed * 7 + n), steps = play(g, meta, team(g));
     const r = checkCoop(g, meta, n);
-    if (r.coop.success) { wins++; assert.ok(steps < meta.seconds / DT, 'ended early'); assert.equal(g.state().hp, 0); assert.equal(Object.values(r.scores).reduce((a, b) => a + b, 0), g.init().hpMax, 'every hit counted'); }
+    if (r.coop.success) { wins++; assert.ok(steps < meta.seconds / DT, 'ended early'); assert.equal(g.state().hp, 0); assert.ok(Object.values(r.scores).reduce((a, b) => a + b, 0) >= g.init().hpMax, 'every crack hit counted (rubblings smashed count too)'); }
   }
   assert.ok(wins >= 3, `${wins}/4 won`);
 });
@@ -87,6 +87,45 @@ test('same seed, same inputs, same fight', () => {
   const a = makeGame(G, 3, 77), b = makeGame(G, 3, 77), ba = team(a), bb = team(b);
   for (let i = 0; i < 600; i++) { tick(a, ba()); tick(b, bb()); }
   assert.deepEqual(a.state(), b.state());
+});
+
+test('round 9: a slam shakes rubblings loose; they chase and bonk; a swing near one smashes it', () => {
+  const g = makeGame(G, 2, 11), [a, b] = [...g.bodies.keys()];
+  let guard = 0; while (!(g.state().mn || []).length && guard++ < 600) tick(g);
+  const mn = g.state().mn; assert.ok(mn.length >= 1, 'rubblings after the first slam');
+  assert.equal(mn.length, G.RULES.adds.normal(2));
+  // stand still next to one: once it wakes it bonks
+  const first = mn[0], pb = g.bodies.get(a); pb.x = first[1] + 0.3; pb.z = first[2]; pb.flags &= ~F.STUN;
+  let bonk = false; for (let i = 0; i < 60 && !bonk; i++) bonk = tick(g).some(e => e.e === 'hurt' && e.why === 'add');
+  assert.ok(bonk, 'a rubbling bonked the player standing beside it');
+  // a swing in reach smashes the nearest
+  for (let i = 0; i < 40; i++) tick(g);
+  const pb2 = g.bodies.get(b), m2 = g.state().mn[0]; assert.ok(m2);
+  pb2.x = m2[1] + 0.5; pb2.z = m2[2]; pb2.flags &= ~F.STUN; G.RULES && 0;
+  const n0 = g.state().mn.length, sc0 = g.state().sc[b];
+  const ev = tick(g, { [b]: { mx: 0, mz: 0, b: IN.A } });
+  assert.ok(ev.some(e => e.e === 'addDie' && e.pid === b), 'smashed');
+  assert.equal(g.state().mn.length, n0 - 1); assert.equal(g.state().sc[b], sc0 + 1);
+});
+
+test('round 9: never more rubblings than the cap, and an idle team still loses', () => {
+  for (const n of [1, 4]) {
+    const g = makeGame(G, n, 3, 'hard'); let most = 0;
+    while (!g.over) { tick(g); most = Math.max(most, g.state().mn.length); }
+    assert.ok(most <= G.RULES.addsMax(n)); assert.equal(g.result().coop.success, false);
+  }
+});
+
+test('round 9: B jumps; landing on a team-mate stuns them and bounces you', () => {
+  const g = makeGame(G, 2, 5), [a, b] = [...g.bodies.keys()], A = g.bodies.get(a), B = g.bodies.get(b);
+  for (let i = 0; i < 5; i++) tick(g);
+  A.x = 6; A.z = 4; B.x = 6.3; B.z = 4; A.vx = A.vz = B.vx = B.vz = 0;
+  let ev = tick(g, { [a]: { mx: 0, mz: 0, b: IN.B } });
+  assert.ok(ev.some(e => e.e === 'jump' && e.pid === a)); assert.ok(A.flags & F.AIR);
+  let stomp = null, peak = 0;
+  for (let i = 0; i < 20 && !stomp; i++) { ev = tick(g); peak = Math.max(peak, A.y); B.x = A.x; B.z = A.z; stomp = ev.find(e => e.e === 'stomp'); }
+  assert.ok(peak > 0.8, 'off the ground'); assert.ok(stomp && stomp.pid === a && stomp.on === b);
+  assert.ok(B.flags & F.STUN, 'they see stars'); assert.ok(A.flags & F.AIR, 'you bounce');
 });
 
 test('balance (BAL=1 prints it)', { skip: !process.env.BAL }, () => balance(G, team));

@@ -7,6 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import http from 'node:http';
 import { createAccounts } from '../server/accounts.js';
 
@@ -40,6 +41,8 @@ test('a used, unknown or missing ticket is refused; a user id from the browser i
 
 // ---- a real server: /account with a pretend rgs-api, and the admin feed -----------------------------------------
 const HERE = dirname(fileURLToPath(import.meta.url));
+// the server needs its own `ws` install; a bare checkout (the publish gate's `git archive` copy) has none — skip there
+const NO_WS = (() => { try { createRequire(join(HERE, '../server/main.mjs')).resolve('ws'); return false; } catch { return 'no node_modules/ws in this copy'; } })();
 async function server(env, fn) {
   const dir = mkdtempSync(join(tmpdir(), 'ka-acct-'));
   mkdirSync(join(dir, 'feedback'), { recursive: true });
@@ -50,7 +53,7 @@ async function server(env, fn) {
   try { await fn(`http://127.0.0.1:${port}`, dir); } finally { const gone = new Promise(r => p.once('exit', r)); p.kill('SIGTERM'); await gone; rmSync(dir, { recursive: true, force: true }); }
 }
 
-test('server: the admin feed is off without RGS_ADMIN_SECRET, locked with it, and marks reports', async () => {
+test('server: the admin feed is off without RGS_ADMIN_SECRET, locked with it, and marks reports', { skip: NO_WS }, async () => {
   await server({ RGS_ADMIN_SECRET: '' }, async base => {
     assert.equal((await fetch(base + '/internal/admin/feed', { headers: { 'x-rgs-admin': 'x' } })).status, 404);
   });
@@ -67,7 +70,7 @@ test('server: the admin feed is off without RGS_ADMIN_SECRET, locked with it, an
   });
 });
 
-test('server: POST /account redeems the ticket with RGS_API and keeps the fighter', async () => {
+test('server: POST /account redeems the ticket with RGS_API and keeps the fighter', { skip: NO_WS }, async () => {
   const api = http.createServer((req, res) => { let b = ''; req.on('data', c => { b += c; }); req.on('end', () => {
     const { ticket } = JSON.parse(b || '{}');
     if (req.url === '/api/auth/redeem' && ticket === 'good') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ user: { id: 'u-5', username: 'zed' }, game: 'knockabout' })); return; }

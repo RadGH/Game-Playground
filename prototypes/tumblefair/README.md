@@ -383,6 +383,47 @@ Twelve reports from the live server, all fixed:
   is solid now and only the host's Start button stays stuck to the bottom), and the board's top bar ran under the
   ☰ button (it stops 92 px from the edge now).
 
+## Accounts (2026-10-23)
+
+The owner: "sign in optional. QR code to sign in using your phone on all games … I'd like to use my TV account for the
+other games — same password, different saves." One games.radgh.com account works in every game (Thousandvale usernames
+and passwords included); each game keeps its own save on it.
+
+- **For players.** "Sign in" sits on the title screen, in the ☰ menu and at the bottom of the look editor. It opens the
+  shared sign-in box (`shared/rgs-signin.js`: a QR code to approve from a phone that is already signed in, username +
+  password, or make an account). It is optional — guests play exactly as before. Signed in, your character, coins and
+  costumes are kept on the account, so the same ones turn up on any phone or PC you sign in on. Your in-game name stays
+  whatever you typed; the account name only shows on the account button.
+- **How the server learns who you are.** The page asks rgs-api for a one-time **ticket** (`account.ticket('tumblefair')`,
+  shared/rgs-account.js) and sends it in `hello` (every connect, so a reconnect is still you) or in `account { ticket }`
+  (signing in without reconnecting; `account {}` signs out). `js/sim/hub.js` hands it to `redeem` —
+  `server/rgs.mjs` `createRedeemer`, which calls `POST <RGS_API>/auth/redeem` (works once, lasts 2 minutes, must be a
+  ticket made for this game). Only that answer is believed; a user id from a browser is never used. While a ticket is
+  being redeemed, that socket's other messages wait in a short queue. If redeem fails (bad ticket, API down) the player
+  carries on as the guest, it is logged (`account.redeem_failed`) and the page says so in a small message.
+- **Profile keys** (`js/sim/profiles.js`, `<data>/profiles.json`): a guest is keyed by its random token (the one in the
+  browser's localStorage, as before); an account by **`acct:<user id>`**. `profiles.guest(token)` refuses any `acct:` key, so a
+  browser can never name one. First sign-in on a device: if the account has no profile yet, the guest profile
+  **becomes** the account's (moved, not copied — no coins counted twice; note `moved`); if it has one, the account's is
+  used and the guest profile is left alone (note `kept`, and the page says so). Signing out goes back to the device's
+  guest profile — a fresh one if it was moved. Signing in while in a room keeps your seat and moves it onto the account
+  (the match's coins go to the account). Server answers: `welcome`/`acct` carry `account: { id, name, username } | null`,
+  `note`, and the device's guest `token` (omitted when it became the account's).
+- **The admin feed** for games.radgh.com/admin/ (`server/rgs.mjs` `createAdminFeed`, also used by Knockabout):
+  `GET /internal/admin/feed` -> `{ game, build, uptime_s, online: { rooms, players }, reports (newest 300, no addresses),
+  ratings (per minigame: up, down, plays, score, offered, picked, reasons), insights (30-day totals), counts (day by
+  day + totals) }`; `POST /internal/admin/action { action: 'report', ids, state: 'done'|'declined'|'new', note }` ->
+  `{ ok, changed }` — the same as `tools/feedback-report.mjs --mark` (both use `markReports` in `server/feedback.mjs`).
+  Off (404) unless `RGS_ADMIN_SECRET` is set; the request needs header `x-rgs-admin: <secret>` (constant-time compare,
+  403 otherwise).
+- **Env vars:** `RGS_API` (default `https://games.radgh.com/api`; the droplet and the VM dev unit use
+  `http://127.0.0.1:8600/api`) and `RGS_ADMIN_SECRET`. The dev unit gets them from a local drop-in,
+  `~/.config/systemd/user/tumblefair-dev.service.d/rgs.conf` (not in git); the droplet unit reads
+  `EnvironmentFile=-/etc/tumblefair/env`.
+- Tests: `tests/accounts.test.js` (redeem against a pretend rgs-api, the move / keep rules, signing in and out on one
+  socket and in a room, the admin feed's lock and the report action) and `tests/accounts.spec.js` (Playwright against the
+  dev server + the VM's real rgs-api: the button shows, a guest can host, sign-up / out / in swaps the character).
+
 ## What worked / what didn't
 
 - **Round 4 (2026-10-21):** the lobby on a phone could not reach "Change look"/"Costumes" — the join-code box was pinned
@@ -416,8 +457,7 @@ From the design document, deliberately left for a later round:
 - **Host settings in the lobby:** choosing the minigame pool (the server already accepts `opt pool`), vote shortlist
   size and difficulty are not on the lobby screen yet; only mode, rounds and teams are.
 - **Accessibility options:** low motion, adjustable timers, larger text.
-- **Accounts:** a player is a token in that browser's storage; a new phone or a cleared browser starts fresh (coins
-  and costumes included). No account linking yet.
+- ~~Accounts~~ — built 2026-10-23, see "Accounts (2026-10-23)".
 - **Bots** to fill empty seats for one- or two-player groups.
 - **More boards** (one starter board), seasonal costumes, achievements.
 - Tuning after real play: Cannonball Catch's difficulty, Meteor Dash's pace, ticket and coin amounts.

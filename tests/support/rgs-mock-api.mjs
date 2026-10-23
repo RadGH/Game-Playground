@@ -94,6 +94,7 @@ export async function startMock({ port = 8609, site = null, playground = PLAYGRO
     }
     if (p === '/auth/username') { const nm = (url.searchParams.get('name') || '').trim(); return send(res, 200, { name: nm, free: ![...users.values()].some(u => u.username?.toLowerCase() === nm.toLowerCase()) }); }
     if (p === '/auth/user') return me ? send(res, 200, { user: pub(me) }) : err(res, 401, 'bad_jwt');
+    if (p === '/auth/session') return send(res, 200, { user: me ? pub(me) : null });
     if (p === '/auth/logout' && m === 'POST') { res.setHeader('set-cookie', 'rgs_session=; Path=/; Max-Age=0'); return send(res, 200, {}); }
     if (p === '/auth/password' && m === 'POST') {
       if (!me) return err(res, 401, 'bad_jwt');

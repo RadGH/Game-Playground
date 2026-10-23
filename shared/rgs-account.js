@@ -97,7 +97,7 @@ function fail(code, status, serverMessage) {
 
 // ---------- state ----------
 let current;          // undefined = not asked yet, null = signed out, object = signed in
-let asking = null;    // the in-flight GET /auth/user, shared by everyone who asks at once
+let asking = null;    // the in-flight GET /auth/session, shared by everyone who asks at once
 const listeners = new Set();
 
 function setUser(u, { tell = true } = {}) {
@@ -117,8 +117,11 @@ if (typeof window !== 'undefined') {
 }
 
 async function fetchUser() {
-  try { return (await call('/auth/user')).user || null; }
-  catch (e) {
+  try {
+    const u = (await call('/auth/session')).user || null;      // always 200: a signed-out page logs no error
+    if (!u) ls.set(TOKEN_KEY, null);
+    return u;
+  } catch (e) {
     if (e.status === 401) { ls.set(TOKEN_KEY, null); return null; }
     return current || null;   // offline or server down: keep what we knew, never throw at a game
   }

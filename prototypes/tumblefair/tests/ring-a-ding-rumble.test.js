@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
 import { F, DT } from '../js/shared/arena.js';
 import { IN } from '../js/shared/protocol.js';
-import { meta, create, RULES, MODE } from '../js/games/ring-a-ding-rumble/sim.js';
+import { meta, create, RULES, MODE, VENUE_COUNT } from '../js/games/ring-a-ding-rumble/sim.js';
 
 const make = (n, seed = 3, difficulty = 'normal') => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: 40 + i, seat: i, name: 'P' + i })), difficulty });
 function tick(g, inputs = {}) {
@@ -174,4 +174,14 @@ test('state is small and rounded; same seed, same fight', () => {
   const g = sim(), s = JSON.stringify(g.state());
   assert.ok(s.length < 300, `${s.length} bytes`); assert.ok(!/\d\.\d{3,}/.test(s));
   assert.equal(JSON.stringify([...sim().bodies.values()]), JSON.stringify([...g.bodies.values()]));
+});
+
+test('round 12: the hall (venue) comes from the seed, every one is reached, and it changes nothing about the bout', () => {
+  const seen = new Set();
+  for (let s = 0; s < VENUE_COUNT * 2; s++) { const v = make(2, s).init().venue; assert.ok(Number.isInteger(v) && v >= 0 && v < VENUE_COUNT); seen.add(v); }
+  assert.equal(seen.size, VENUE_COUNT);
+  // same rng, different venue: the same fight
+  const play = venueSeed => { const g = create({ seed: venueSeed, rng: makeRng(11), players: [{ pid: 1, seat: 0, name: 'A' }, { pid: 2, seat: 1, name: 'B' }], difficulty: 'normal' }); let i = 0;
+    while (!g.over && i++ < (meta.seconds + 4) / DT) { for (const pid of g.bodies.keys()) g.input(pid, { mx: pid === 1 ? 1 : -1, mz: 0, b: i % 6 < 2 ? IN.A : 0 }); g.step(DT); g.events.length = 0; } return g.result(); };
+  assert.deepEqual(play(0), play(3));
 });

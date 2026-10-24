@@ -15,6 +15,7 @@ import { createSpinner as mwSpinner, angleAt as mwAngle, judge as mwJudge, LEVEL
 import { SPOTS as hfSpots, PLAY as hfPlay } from '../js/games/hoop-frenzy/sim.js';
 import { SPOTS as lsSpots, PH as lsPH } from '../js/games/letter-shot/sim.js';
 import { idealPower as hkIdeal } from '../js/games/hoops-kit.js';
+import { balloonAt as bdAt, FLY_S as bdFly } from '../js/games/balloon-darts/sim.js';
 import { appleX as abX, settle as abSettle, bite as abBite, newLane as abLane } from '../js/games/apple-bobbing/sim.js';
 
 const json = p => JSON.parse(readFileSync(fileURLToPath(new URL('../' + p, import.meta.url)), 'utf8'));
@@ -65,6 +66,23 @@ export function world({ seed = 7, report = () => {}, start = 1000, ratings = und
 const DT_TABLE = {};   // defuse-together bots: room code:round:module -> the rule lines read out so far
 /** Presses that make sense in each non-arena game, so bots can finish them. One entry per game id. */
 export const UI_BOTS = {
+  // ---- round 11 silly games (balloon-darts, photo-booth, duck-derby, sketchy-copy; water-balloon-ambush is arena) ----
+  // balloon-darts: a dart about every 0.7 s at a balloon that is not BOOM, aimed where it will be when the dart lands
+  'balloon-darts': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'play' || !k) return;
+    const init = k.bdInit || (k.bdInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    if (g.el < (k.bdNext ?? 0)) return; k.bdNext = g.el + 0.6 + (P.pid % 3) * 0.1;
+    const gone = new Set(g.p.map(([id]) => id)), at = g.el + bdFly, b = init.balloons.find(x => !gone.has(x.id) && x.c !== 'boom' && bdAt(x, at) && bdAt(x, at)[1] < init.bh - 6);
+    if (b) { const [x, y] = bdAt(b, at); P.send({ t: 'act', a: 'throw', d: { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, t: g.el } }); }
+  },
+  // photo-booth: strikes the card's pose once a photo (every third photo, odd players get it a little wrong)
+  'photo-booth': P => { const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'pose' || !k || k.pbR === g.round) return; k.pbR = g.round; P.send({ t: 'act', a: 'set', d: { m: (g.round % 3 === 0 && P.pid % 2) ? (g.card ^ 8) : g.card, t: g.el } }); },
+  // duck-derby: a steady stroke every 0.35 s (left, right, left…), steering back when the current carries it off
+  'duck-derby': P => { const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'play' || !k) return; if (g.el < (k.ddNext ?? 0)) return; k.ddNext = g.el + 0.33 + (P.pid % 3) * 0.03;
+    const x = g.d?.[P.pid]?.[1] ?? 0; let s = k.ddSide || 'L'; if (Math.abs(x) > 0.3) s = x > 0 ? 'L' : 'R'; else k.ddSide = s === 'L' ? 'R' : 'L'; P.send({ t: 'act', a: 'p', d: { s, t: g.el } }); },
+  // sketchy-copy: draws a circle (a bigger one for each player) and says done, once a doodle
+  'sketchy-copy': P => { const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'draw' || !k || k.skR === g.round) return; k.skR = g.round;
+    const r = 40 + (P.pid % 4) * 15, hx = v => Math.round(v).toString(16).padStart(2, '0'); P.send({ t: 'act', a: 'ink', d: { s: 0, p: Array.from({ length: 24 }, (_, i) => hx(128 + Math.cos(i / 23 * 6.283) * r) + hx(128 + Math.sin(i / 23 * 6.283) * r)).join('') } }); P.send({ t: 'act', a: 'done', d: true }); },
   // letter-shot (basketball): the setter picks a mark by seat, anyone whose shot it is shoots near the ideal power
   'letter-shot': P => { const g = P.last.s?.g; if (!g || !g.r) return; const intro = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro'); if (P.lsFor !== intro) { P.lsFor = intro; P.lsI = intro?.init?.who?.findIndex(w => w.pid === P.pid); } const i = P.lsI; if (i == null || i < 0 || g.r[i][1]) return; P.lsT = (P.lsT || 0) + 1; if (P.lsT % 8) return;
     if (g.ph === lsPH.PICK && g.s === i) P.send({ t: 'act', a: 'pick', d: (P.pid + g.left) % lsSpots.length });

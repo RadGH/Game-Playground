@@ -3053,6 +3053,154 @@ export const GAMES = Object.freeze({
    "card": "card-court-clash",
    "css": true
   }
+ },
+ "balloon-darts": {
+  "meta": {
+   "id": "balloon-darts",
+   "title": "Balloon Darts",
+   "blurb": "Pop the drifting balloons, chain the colours, and never hit the BOOM!",
+   "how": [
+    "Drag on the board to aim, let go to throw a dart.",
+    "Red 1, blue 2, green 3, gold 5. Same colour again = a chain (x2, x3, x4)!",
+    "The black BOOM balloon costs 5 points."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 56,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-balloon-darts",
+   "css": true,
+   "controls": {
+    "a": "Throw"
+   }
+  }
+ },
+ "photo-booth": {
+  "meta": {
+   "id": "photo-booth",
+   "title": "Photo Booth",
+   "blurb": "Strike the pose on the card before the flash. Say cheese!",
+   "how": [
+    "A pose card flashes up: hit its buttons before the camera FLASHES!",
+    "Tap a button to switch it on, tap again for off.",
+    "Right pose = 3 points (2 if you were slow). Wrong = a very silly photo."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 50,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-photo-booth",
+   "css": true,
+   "controls": {
+    "a": "Pose"
+   }
+  }
+ },
+ "duck-derby": {
+  "meta": {
+   "id": "duck-derby",
+   "title": "Duck Derby",
+   "blurb": "Paddle your rubber duck down the stream: a steady beat beats mashing!",
+   "how": [
+    "Tap LEFT, RIGHT, LEFT, RIGHT in a steady beat to paddle.",
+    "Rapids push you sideways: an extra tap on one side steers.",
+    "Both buttons at once = SPLASH the duck just ahead!"
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 62,
+   "scoring": "points",
+   "unit": "m",
+   "tags": [
+    "action"
+   ],
+   "card": "card-duck-derby",
+   "css": true,
+   "controls": {
+    "a": "Left paddle",
+    "b": "Right paddle"
+   }
+  }
+ },
+ "water-balloon-ambush": {
+  "meta": {
+   "id": "water-balloon-ambush",
+   "title": "Water Balloon Ambush",
+   "blurb": "Grab balloons, hide behind the hay, and soak everybody!",
+   "how": [
+    "Walk into a bucket (or stand in a puddle) to grab water balloons.",
+    "HOLD A to wind up, let go to throw: longer = further.",
+    "A soaking is a point. Hay bales block balloons: hide! B = dodge."
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 64,
+   "scoring": "points",
+   "unit": "soaks",
+   "tags": [
+    "action"
+   ],
+   "card": "card-water-balloon-ambush",
+   "css": true,
+   "controls": {
+    "stick": true,
+    "a": "Throw (hold)",
+    "b": "Dodge"
+   },
+   "move": {
+    "speed": 5.6,
+    "accel": 30,
+    "carryMul": 0.75,
+    "slowMul": 0.5,
+    "stunDrag": 3
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 9,
+    "hd": 7,
+    "wall": true
+   },
+   "pitch": 58
+  }
+ },
+ "sketchy-copy": {
+  "meta": {
+   "id": "sketchy-copy",
+   "title": "Sketchy Copy",
+   "blurb": "Look at the doodle, then draw it from memory. How close can you get?",
+   "how": [
+    "A doodle shows for a few seconds. Remember it!",
+    "Then draw it from memory with your finger.",
+    "The closer your copy, the more points. Size and place don't matter."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 74,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "puzzle",
+    "social"
+   ],
+   "card": "card-sketchy-copy",
+   "css": true,
+   "controls": {
+    "a": "Done"
+   }
+  }
  }
 });
 export const gameIds = () => Object.keys(GAMES);

@@ -524,6 +524,53 @@ player gets in five seconds — HOLD a button and let go while the meter is in t
   even when only one had that reason); it now draws only from games that have it (`room.js` `topRated`).
 - Card art: Codex (`assets/art/card-{hoop-frenzy,court-clash,letter-shot}.webp`).
 
+### Silly games
+
+Owner: "Generate … 10 other minigames based on feedback." The live ratings say players love SHORT, physical, FUNNY
+games with one timing or aim skill (Pin the Tail 9👍/0, Apple Bobbing 9/1, Pumpkin Carve-Off 7/1, Costume Catwalk,
+Snowball Showdown, Size Up) and dislike long talk/co-op puzzles (Defuse Together 0/3, Two Truths 1/2). Five of the ten,
+each one verb, 40-70 s, 2-3 lines of how-text, built for a 402x684 phone:
+- **Balloon Darts** (`balloon-darts`, screen, 1-4, ~51 s): one tall cork board, balloons drifting up it, everyone
+  throwing at the SAME balloons. Drag to aim (the crosshair sits above your finger on touch), let go to throw; a dart
+  takes 0.25 s to land, so lead the balloon. Red 1 / blue 2 / green 3 / gold 5; the same colour again chains x2, x3,
+  x4; the black BOOM balloon costs 5 and breaks the chain. Balloon paths are fixed functions of the clock (in init),
+  the phone sends `throw { x, y, t }` and the server lands it at t + 0.25 where the balloons were then (Apple Bobbing's
+  timing rule), first dart to land wins the balloon. Difficulty: rise speed, spawn rate, boom share, hit radius.
+  Solo medals 25 / 50 / 80.
+- **Photo Booth** (`photo-booth`, screen + 3D, 1-4, 37-46 s): everyone's Chibi character stands in a curtained booth.
+  A pose card flashes ("Arms up!", "Royal bow!" = crouch + wave, "Party time!" = arms up + silly…) and you switch on
+  its buttons (Arms up / Crouch / Wave / Silly face, tap = on/off) before the FLASH (2.2 / 1.6 / 1.25 s). Exactly the
+  card = 3 points (2 if you got there in the second half), anything else 0 — and each character plays the pose its
+  player actually held (every one of the 16 masks has a Chibi 2 emote clip in `POSES`), so wrong answers are the funny
+  part. Ten photos, then the strip flips through them all with a ✓/✗ film strip per player. `set { m, t }`; the
+  server judges LAG_S after the flash with the last change stamped at or before it. Solo medals 12 / 21 / 27.
+- **Duck Derby** (`duck-derby`, screen, 1-4, ~35-52 s): rubber ducks down a 100 m stream, a lane each. LEFT / RIGHT
+  alternately in a steady beat (strokes 0.26-0.5 s apart are full power; mashing under 0.16 s is 10%; the same side
+  twice is a half stroke that steers). Rapids push you sideways toward rocks (a bonk stops you 0.6 s and bounces you
+  to the middle). Both buttons within 0.1 s = SPLASH: the nearest duck just ahead paddles at half power for 1 s (4 s
+  cooldown). A stroke carries the phone's own time, so the rhythm is measured as tapped. A bar across the top shows
+  everyone's duck. First across wins (scores are metres). Solo: race Puddles, a CPU duck (steadier on hard).
+- **Water Balloon Ambush** (`water-balloon-ambush`, arena, 1-4, 60 s): a fenced farmyard with eight mirrored hay
+  bales. Walk into one of four buckets for balloons (carry 3; a bucket refills one every 2.4 s), HOLD A to wind up (a
+  ring shows where it lands, 2.5-10 m), let go to throw. It bursts on landing or on the first bale in its way
+  (`baleHit`), soaking anyone in the splash: a point to the thrower, half speed (F.SLOW) for 1.6 s, 1.4 s before you
+  can be soaked again. Every burst leaves a puddle; stand in one to scoop a balloon. B = dodge. Difficulty = the aim
+  help's cone. Solo: soak the scarecrows. Ties go to whoever was soaked less.
+- **Sketchy Copy** (`sketchy-copy`, screen, 1-4, ~60-72 s): a doodle shows for 4 / 3 / 2.2 s, then you draw it from
+  memory (10-12 s, one pencil, Clear, Done). No voting: `likeness()` fits both outlines into a 200 box (size and place
+  don't matter), lays them on a 48x48 grid with a one-cell allowance and takes F1 of "your ink near the doodle" and
+  "the doodle near your ink", with a penalty for ink far beyond the doodle's length; 30% raw is the zero (a wrong
+  shape lands about there), so a careful copy reads ~80%, a sloppy one ~40%, a scribble 0. Up to 10 points a doodle,
+  three doodles getting harder (24 in `shapes.js`, levels 1-3). The gallery shows each original beside everyone's
+  copies. Strokes travel like Draw the Disaster's (hex points in chunks).
+- Halloween (looks only, same rules; all five are in `tests/halloween-reskins.test.js`): night board + pumpkin-faced
+  balloons, a purple booth with bats, a moonlit stream and ducks in witch hats, slime balloons + pumpkin buckets and
+  scarecrows, and Sketchy Copy swaps to 12 spooky doodles (`SHAPES_HW`, same levels in the same order, so the same
+  rng picks).
+- Tests: `tests/{balloon-darts,photo-booth,duck-derby,water-balloon-ambush,sketchy-copy}.test.js` (whole bot games
+  for 1-4 players, a good player beats a sloppy one at every difficulty, determinism, small state); UI bots for the
+  four screen games in `tests/helpers.js`. Card art: Codex (`assets/art/card-<id>.webp`).
+
 ## Accounts (2026-10-23)
 
 The owner: "sign in optional. QR code to sign in using your phone on all games … I'd like to use my TV account for the

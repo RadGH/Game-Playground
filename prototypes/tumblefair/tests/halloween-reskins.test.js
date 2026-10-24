@@ -22,6 +22,11 @@ import * as glim from '../js/games/glimmer-ice/sim.js';
 import * as hoopf from '../js/games/hoop-frenzy/sim.js';
 import * as court from '../js/games/court-clash/sim.js';
 import * as letter from '../js/games/letter-shot/sim.js';
+import * as darts from '../js/games/balloon-darts/sim.js';
+import * as booth from '../js/games/photo-booth/sim.js';
+import * as duck from '../js/games/duck-derby/sim.js';
+import * as wballoon from '../js/games/water-balloon-ambush/sim.js';
+import * as sketch from '../js/games/sketchy-copy/sim.js';
 import { svg, layout } from '../js/games/jellybean-jar/jar-art.js';
 
 const players = n => Array.from({ length: n }, (_, i) => ({ pid: i + 1, seat: i, name: 'P' + i }));
@@ -42,7 +47,7 @@ function shape(r, n) {
   assert.equal(seen.length, n, 'every player once'); assert.deepEqual([...seen].sort((a, b) => a - b), players(n).map(p => p.pid));
 }
 
-for (const [name, mod] of Object.entries({ balloon, cannon, jelly, lantern, mole, sheep, coin, snow, paint, heist, trap, reel, pier, glim, hoopf, court, letter })) {
+for (const [name, mod] of Object.entries({ balloon, cannon, jelly, lantern, mole, sheep, coin, snow, paint, heist, trap, reel, pier, glim, darts, booth, duck, wballoon, sketch, hoopf, court, letter })) {
   test(`${mod.meta.id}: the Halloween version runs 1-4 players and plays exactly like the plain one`, () => {
     for (let n = mod.meta.min; n <= mod.meta.max; n++) {
       const hw = play(mod, n, 'halloween'), plain = play(mod, n, null);

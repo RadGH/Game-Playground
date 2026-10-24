@@ -104,3 +104,23 @@ test('state is small and rounded', () => {
   const g = make(4, 2); run(g, 12, () => Object.fromEntries([...g.bodies.keys()].map(p => [p, collector(g, p)])));
   const s = JSON.stringify(g.state()); assert.ok(s.length < 1200, `${s.length} bytes`); assert.ok(!/\d\.\d{3,}/.test(s));
 });
+
+test('round 12: every formation on every difficulty turns up, stays inside the courtyard, and never flies more bats than the view draws (140)', () => {
+  for (const d of ['easy', 'normal', 'hard']) {
+    const seen = new Set();
+    for (let seed = 1; seed < 40 && seen.size < RULES.kinds[d].length; seed++) for (const n of [1, 2, 3, 4]) {
+      const g = make(n, seed * 7 + n, d); let i = 0;
+      while (!g.over && i++ < meta.seconds / DT + 5) {
+        const inp = {}; for (const pid of g.bodies.keys()) inp[pid] = collector(g, pid);
+        for (const e of tick(g, inp)) if (e.e === 'warn') {
+          seen.add(e.kind); const w = g.waves.find(x => x.id === e.id);
+          for (const [rx, rz, rw, rd] of w.rects) { assert.ok(Math.abs(rx) + rw <= meta.arena.hw + 1e-6 && Math.abs(rz) + rd <= meta.arena.hd + 1e-6, `${e.kind} rect inside`); assert.ok(rw > 0 && rd > 0); }
+          assert.ok(w.bats.length > 0 && w.bats.length <= 60, `${e.kind}: ${w.bats.length} bats`);
+        }
+        assert.ok(g.bats.length <= 140, `${g.bats.length} bats at once`);
+      }
+      checkResult(g, n);
+    }
+    assert.deepEqual([...seen].sort(), [...RULES.kinds[d]].sort(), d);
+  }
+});

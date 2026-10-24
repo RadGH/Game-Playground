@@ -33,7 +33,8 @@ test('a tail point sits on the animal and flips with it', () => {
     const A = ANIMALS[k], a = { k, x: 10, y: 20, s: 1, f: false }, b = { ...a, f: true };
     assert.deepEqual(tailOf(a), [10 + A.tail[0], 20 + A.tail[1]]);
     assert.deepEqual(tailOf(b), [10 + A.w - A.tail[0], 20 + A.tail[1]]);
-    assert.ok(A.tail[0] < A.w / 3, `${k}: the tail is at the back`);
+    if (A.part === 'tail') assert.ok(A.tail[0] < A.w / 3, `${k}: the tail is at the back`);
+    assert.ok(A.tail[0] > 0 && A.tail[0] < A.w && A.tail[1] > 0 && A.tail[1] < A.h, `${k}: the spot is inside the picture`);
   }
 });
 
@@ -97,4 +98,17 @@ test('whole games for 1-4 players: in time, perfect pinner wins, result shape', 
 test('nobody pins: ends by itself, all tied on 0', () => {
   const g = mk(4); until(g, () => false);
   assert.ok(g.over); assert.deepEqual(g.result().order, [[1, 2, 3, 4]]);
+});
+
+test('round 12 variety: a different starred picture every round, a scene each round, parts other than tails', async () => {
+  const { SCENES, SCENE_IDS } = await import('../js/games/pin-the-tail/sim.js');
+  const parts = new Set(), scenes = new Set();
+  for (let seed = 1; seed <= 60; seed++) {
+    const g = mk(2, seed), seen = [];
+    let r = -1;
+    while (!g.over) { const s = g.state(); if (s.phase === 'show' && s.round !== r) { r = s.round; seen.push(s.animals[0].k); assert.ok(SCENE_IDS.includes(s.scene)); scenes.add(s.scene); parts.add(s.part); assert.equal(s.part, ANIMALS[s.animals[0].k].part); for (const d of s.deco) assert.ok(SCENES[s.scene].includes(d.k)); } g.step(0.05); }
+    assert.equal(new Set(seen).size, ROUNDS, `seed ${seed}: the starred picture repeats: ${seen}`);
+  }
+  assert.deepEqual([...scenes].sort(), [...SCENE_IDS].sort());
+  for (const p of ['tail', 'horn', 'nose', 'candle', 'stem']) assert.ok(parts.has(p), p);
 });

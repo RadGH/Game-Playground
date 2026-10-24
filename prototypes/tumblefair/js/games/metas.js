@@ -1321,8 +1321,8 @@ export const GAMES = Object.freeze({
    "title": "Pin the Tail",
    "blurb": "Remember where the tail goes, then pin it with your eyes shut!",
    "how": [
-    "An animal shows where its tail goes (the glowing star). Remember it!",
-    "Then it hides. Tap where the tail goes. You can tap again to move your pin.",
+    "A picture shows where its tail goes (the glowing star) — or its horn, its nose, the candle… Remember it!",
+    "Then it hides. Tap where it goes. You can tap again to move your pin.",
     "Closest pin wins the round. Each round has a trick: slides, spins and swaps!",
     "Five rounds."
    ],

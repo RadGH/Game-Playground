@@ -94,3 +94,8 @@ test('everyone gets the same wind on the same drive; harder levels blow harder; 
   const run = () => { const g = make(3, 9); playAll(g, pidsOf(3), { p: 0.8, a: 0.1 }); return JSON.stringify(g.result()); };
   assert.equal(run(), run());
 });
+
+test('round 12: the Halloween edition is looks only — same seed and swings give the same drives and result', () => {
+  const run = season => { const g = game.create({ seed: 9, rng: makeRng(9), players: pidsOf(3).map((pid, i) => ({ pid, seat: i, name: 'P' + i })), difficulty: 'normal', season }); const ev = playAll(g, pidsOf(3)); return { init: g.init(), ev, r: g.result() }; };
+  assert.deepEqual(run('halloween'), run(null));
+});

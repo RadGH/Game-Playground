@@ -683,7 +683,8 @@ function openMenu() {
     <button class="btn big" data-m="mygames">My games</button>
     <button class="btn big" data-m="fb">Report a bug or idea</button>
     ${account.known ? `<button class="btn big" data-m="signout">Sign out (${esc(account.known.username || account.known.name || 'account')})</button>` : '<button class="btn big" data-m="signin">Sign in (optional)</button>'}
-    <button class="btn big danger" data-m="home">${inRoom ? 'Leave to the main menu' : 'Main menu'}</button></div>`;
+    <button class="btn big danger" data-m="home">${inRoom ? 'Leave to the main menu' : 'Main menu'}</button>
+    ${inRoom && net.status === 'online' ? `<p class="menu-net"><i class="netq ${netq.className.split(' ')[1] || 'good'}"></i>Connection: ${netText()} round trip</p>` : ''}</div>`;
   el.addEventListener('click', e => {
     if (e.target === el) { closeModal(); return; }
     const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return;
@@ -742,14 +743,21 @@ window.tumblefairQr = { show: () => showBigQr(), close: () => closeBigQr(), get 
 let lastT = performance.now(), lastCount = -1, netAt = 0, qrAt = 0;
 // The connection readout (round 4): the round trip to the server and how uneven it is, in the corner during a match,
 // so "it lags" can be told apart from "this phone's line is bad". Green under 80 ms, amber under 160, red above.
-const netq = h('div', 'netq'); document.body.append(netq);
+// Round 12 (owner's phone screenshots): the "● 33 ms" pill sat ON the rightmost player card of every game's score bar.
+// It is now only a coloured dot on the ☰ button's corner (green / amber / red, so a bad line still shows at a glance);
+// the numbers are inside the ☰ menu (netText()).
+const netq = h('i', 'netq'); netq.setAttribute('aria-hidden', 'true'); menuBtn.append(netq);
+function netText() {
+  const j = S.play?.net?.().jitter ?? 0;
+  return `${net.ping} ms${j > 25 ? ` ±${Math.round(j)}` : ''}`;
+}
 function drawNet(t) {
   if (t - netAt < 1000) return; netAt = t;
   const on = !!S.room && S.phase && S.phase !== 'lobby' && net.status === 'online';
   netq.hidden = !on; if (!on) return;
   const j = S.play?.net?.().jitter ?? 0, ms = net.ping + Math.round(j), q = ms < 80 ? 'good' : ms < 160 ? 'ok' : 'bad';
-  netq.className = 'netq ' + q; netq.textContent = `${net.ping} ms${j > 25 ? ` ±${Math.round(j)}` : ''}`;
-  netq.title = 'Round trip to the server (± how uneven it is)';
+  netq.className = 'netq ' + q; netq.textContent = '';
+  menuBtn.title = `Menu · connection ${netText()}`;
 }
 function frame(t) {
   const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;

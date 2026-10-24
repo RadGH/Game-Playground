@@ -12,6 +12,9 @@ import { WORDS as wrWords } from '../js/games/word-relay/words.js';
 import { score as scScore } from '../js/games/safecracker/sim.js';
 import { solve as dtSolve } from '../js/games/defuse-together/sim.js';
 import { createSpinner as mwSpinner, angleAt as mwAngle, judge as mwJudge, LEVEL as mwLevel } from '../js/games/mummy-wrap/sim.js';
+import { SPOTS as hfSpots, PLAY as hfPlay } from '../js/games/hoop-frenzy/sim.js';
+import { SPOTS as lsSpots, PH as lsPH } from '../js/games/letter-shot/sim.js';
+import { idealPower as hkIdeal } from '../js/games/hoops-kit.js';
 import { appleX as abX, settle as abSettle, bite as abBite, newLane as abLane } from '../js/games/apple-bobbing/sim.js';
 
 const json = p => JSON.parse(readFileSync(fileURLToPath(new URL('../' + p, import.meta.url)), 'utf8'));
@@ -62,6 +65,12 @@ export function world({ seed = 7, report = () => {}, start = 1000, ratings = und
 const DT_TABLE = {};   // defuse-together bots: room code:round:module -> the rule lines read out so far
 /** Presses that make sense in each non-arena game, so bots can finish them. One entry per game id. */
 export const UI_BOTS = {
+  // letter-shot (basketball): the setter picks a mark by seat, anyone whose shot it is shoots near the ideal power
+  'letter-shot': P => { const g = P.last.s?.g; if (!g || !g.r) return; const intro = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro'); if (P.lsFor !== intro) { P.lsFor = intro; P.lsI = intro?.init?.who?.findIndex(w => w.pid === P.pid); } const i = P.lsI; if (i == null || i < 0 || g.r[i][1]) return; P.lsT = (P.lsT || 0) + 1; if (P.lsT % 8) return;
+    if (g.ph === lsPH.PICK && g.s === i) P.send({ t: 'act', a: 'pick', d: (P.pid + g.left) % lsSpots.length });
+    else if ((g.ph === lsPH.SET && g.s === i) || (g.ph === lsPH.COPY && g.s !== i && !g.r[i][2])) P.send({ t: 'act', a: 'shoot', d: { p: Math.min(1, hkIdeal(lsSpots[g.sp].d) + ((P.pid % 3) - 1) * 0.05) } }); },
+  // hoop-frenzy (basketball): shoot whenever the ball is back, close to this mark's ideal power (a little off per player)
+  'hoop-frenzy': P => { const g = P.last.s?.g; if (!g?.go) return; const row = g.st?.[P.pid]; if (!row || row[2]) return; P.hfT = (P.hfT || 0) + 1; if (P.hfT % 4) return; P.send({ t: 'act', a: 'shoot', d: { p: Math.min(1, hkIdeal(hfSpots[row[0] % hfSpots.length]) + ((P.pid % 3) - 1) * 0.03), ht: Math.max(0, hfPlay - g.left) } }); },
   // pier-pressure (fishing): cast when idle, tap tap a snag, tap a fish once its bite time has come, dodge junk once it shows
   'pier-pressure': P => { const g = P.last.s?.g; if (!g || g.phase !== 'play') return; const row = g.l?.[P.pid]; if (!row) return; P.ppT = (P.ppT || 0) + 1; const [st, , , , , , v] = row;
     if (st === 0 || (st === 2 && P.ppT % 3 === 0)) { P.send({ t: 'act', a: 'tap' }); return; }

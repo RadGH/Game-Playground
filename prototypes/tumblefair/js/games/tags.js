@@ -5,7 +5,7 @@
 export const KINDS = Object.freeze({
   memory: 'Memory', reaction: 'Quick reactions', aim: 'Aim & timing', race: 'Racing', brawl: 'Brawling', dodge: 'Dodging',
   collect: 'Grab & collect', rhythm: 'Rhythm', create: 'Draw & dress up', words: 'Words & talking', bluff: 'Bluffing',
-  guess: 'Guessing', logic: 'Logic', boss: 'Boss fights', golf: 'Golf', fishing: 'Fishing',
+  guess: 'Guessing', logic: 'Logic', boss: 'Boss fights', golf: 'Golf', fishing: 'Fishing', basketball: 'Basketball',
 });
 
 export const GAME_KINDS = Object.freeze({
@@ -28,6 +28,7 @@ export const GAME_KINDS = Object.freeze({
   'mummy-wrap': ['reaction'], 'firefly-catch': ['collect'], 'spotlight-dance': ['dodge'], 'bat-swarm': ['collect'], 'skeleton-stack': ['collect'],
   'putt-party': ['golf', 'aim'], 'haunted-hole': ['golf', 'aim'], 'chip-in': ['golf', 'aim'], 'long-drive': ['golf', 'aim'],
   'reel-rumble': ['fishing'], 'pier-pressure': ['fishing', 'reaction'], 'net-gains': ['fishing'], 'glimmer-ice': ['fishing'],
+  'hoop-frenzy': ['basketball', 'aim'], 'letter-shot': ['basketball', 'aim'], 'court-clash': ['basketball', 'brawl'],
 });
 
 export const kindsOf = id => GAME_KINDS[id] || [];

@@ -193,7 +193,9 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     if (!rated.length) return [];
     const key = id => { const r = R[id]; if (!opts.favour) return r.score; const n = r.reasons?.['+' + opts.favour] || 0; return n / (r.up + r.down + 2) * 100 + r.score / 1000; };
     const best = rated.sort((a, b) => key(b) - key(a));
-    const lead = best.slice(0, Math.min(4, best.length)), first = lead[Math.floor(rng() * lead.length)];
+    // with Favour set, only games someone actually gave that 👍 reason can be the special pick (if there are any)
+    const named = opts.favour ? best.filter(id => (R[id].reasons?.['+' + opts.favour] || 0) > 0) : best;
+    const lead = (named.length ? named : best).slice(0, Math.min(4, (named.length ? named : best).length)), first = lead[Math.floor(rng() * lead.length)];
     return [first, ...best.filter(id => id !== first)];
   }
   /** "First to X tickets": what a player is worth toward the goal — tickets in hand plus every ribbon at its price. */

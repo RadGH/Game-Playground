@@ -482,6 +482,48 @@ The owner's own asks and the rest of the reports (`js/sim/room.js`, `js/games/ta
   ready" ("Starts when everyone is ready (or in 24) · 1/2 ready").
 - **My games** is also on the title screen.
 
+## Round 11 (2026-10-24)
+
+### Basketball
+
+Owner: "Generate a few basketball themed minigames". Three games that play differently, all with one skill a new
+player gets in five seconds — HOLD a button and let go while the meter is in the green band:
+- **Hoop Frenzy** (`hoop-frenzy`, screen, 1-4, 45 s): a fairground hoops booth, one lane + hoop each, everyone at
+  once. After every shot you step to the next mark (close / middle / far = 3 points / middle), so the green band moves.
+  3 makes in a row = ON FIRE (double until you miss); halfway the hoops start to slide (the ball leads a moving hoop
+  only partly, so let go as it slows at the end of its slide); the last 10 s are gold money balls (double again). The
+  meter runs on the phone; it sends `shoot { p, ht }` (power + the hoop clock it saw) and the server flies the shot.
+  Solo: medal scores 40 / 80 / 130.
+- **Court Clash** (`court-clash`, arena, 1-4, 75 s): two-hoop basketball. Teams by seat like Net Gains (red + green
+  shoot right, blue + pink left). With the ball: HOLD A + let go in the green (a meter floats by your head; outside
+  the arc is 3), TAP A = pass, near the rim any press is a layup. B = jump (a jumping defender near a shooter can swat
+  it) and steal (from behind nearly always works; from the front you may whiff and stumble). Just got the ball = 1 s
+  nobody can steal it. A lone player against two gets a CPU teammate (Dunk / Swish) — so 3 players play 2v2, not the
+  1v2 in the brief; solo is 1v1 against Hopper. A without the ball while your CPU teammate has it = "pass it here".
+  The tip-off bounces toward a random side (the first version always gave red the first ball: a 13-7 edge over 24
+  bot games).
+- **Letter Shot** (`letter-shot`, screen, 1-4, 90 s): call-your-shot. The setter taps one of 7 marks on a little
+  court map, then shoots; if it drops, EVERYONE ELSE shoots that mark at the same moment (no queue — this is what
+  keeps the dead time short) and each miss earns the next letter of F-A-I-R; 4 letters = out, last one in wins.
+  Setter misses = nothing, the next player sets. Timers: 5 s to pick, 6 s to shoot (then the clock throws a bad one
+  for you). In the second half a missed copy costs TWO letters, so most games finish with one player left; at the bell
+  the fewest letters wins. Solo: you against Rimsby (CPU). Scores are letters (`scoring: 'survival'`, fewer = better).
+- **`js/games/hoops-kit.js`** (pure, sim + view): a real ball flight — gravity, a rim you can bounce off, a backboard
+  you can bank off (both faces: a ball over the top lands behind it), the floor, walls; `flyShot` returns the path
+  every 0.05 s, which the server sends so every phone draws exactly the flight that was judged (no `Math.sin`
+  differences between browsers). The meter is forgiving on purpose: `q = (p - idealPower(d)) / tolFor(d, tol)` and
+  the release speed is the ideal one nudged by q, so |q| <= ~0.8 drops from any distance and the green band is what
+  the rules judge. A fairground hoop is roomy (r 0.3 m), the rim is soft (e 0.2) and a ball dropping onto it is drawn
+  in a little. `hoops-view.js` (hoop / ball / flame meshes, the HOLD panel) and `hoops.css` are the browser side.
+- Lobby difficulty: meter speed, band width, how far the Frenzy hoops slide, how good the CPUs are. Halloween:
+  pumpkin balls, purple court / booth, a slime-green net, Letter Shot spells B-O-O-! (looks only; all three are in
+  `tests/halloween-reskins.test.js`).
+- Tests: `tests/{hoop-frenzy,court-clash,letter-shot}.test.js` (whole bot games for 1-4 players, a good shooter beats a
+  sloppy one at every difficulty, determinism, small state); UI bots for Hoop Frenzy and Letter Shot in `tests/helpers.js`.
+- Also fixed: the vote's "Favour: Funny" slot could pick a game nobody had called funny (it drew from the top four
+  even when only one had that reason); it now draws only from games that have it (`room.js` `topRated`).
+- Card art: Codex (`assets/art/card-{hoop-frenzy,court-clash,letter-shot}.webp`).
+
 ## Accounts (2026-10-23)
 
 The owner: "sign in optional. QR code to sign in using your phone on all games … I'd like to use my TV account for the

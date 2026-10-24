@@ -2964,6 +2964,95 @@ export const GAMES = Object.freeze({
    "card": "card-glimmer-ice",
    "css": true
   }
+ },
+ "hoop-frenzy": {
+  "meta": {
+   "id": "hoop-frenzy",
+   "title": "Hoop Frenzy",
+   "blurb": "Hold, let go in the green, sink it — three in a row and your ball catches fire!",
+   "how": [
+    "HOLD the button, let go when the meter is in the GREEN.",
+    "Every shot moves you to a new mark: further back needs more power.",
+    "3 in a row = ON FIRE (double points). Last 10 s: gold money balls!"
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 45,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-hoop-frenzy",
+   "css": true
+  }
+ },
+ "letter-shot": {
+  "meta": {
+   "id": "letter-shot",
+   "title": "Letter Shot",
+   "blurb": "Call your shot — if it drops, everyone must copy it or take a letter!",
+   "how": [
+    "The setter taps a mark, then HOLDS and lets go in the green.",
+    "If it goes in, everyone else shoots that mark. Miss = a letter of FAIR.",
+    "Spell FAIR and you are out. Last one in wins!",
+    "Second half: a missed copy costs TWO letters."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 90,
+   "scoring": "survival",
+   "unit": "letters",
+   "tags": [
+    "action"
+   ],
+   "card": "card-letter-shot",
+   "css": true
+  }
+ },
+ "court-clash": {
+  "meta": {
+   "id": "court-clash",
+   "title": "Court Clash",
+   "blurb": "Two hoops, one ball, 75 seconds — shoot, pass, steal and swat!",
+   "how": [
+    "Red + green shoot right, blue + pink shoot left.",
+    "With the ball: HOLD A, let go in the green to shoot. Tap A to pass.",
+    "B = jump and steal. Outside the arc is worth 3!"
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 75,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action",
+    "coop"
+   ],
+   "controls": {
+    "stick": true,
+    "a": "Shoot / pass",
+    "b": "Steal / jump"
+   },
+   "move": {
+    "speed": 5.4,
+    "accel": 24,
+    "carryMul": 0.45,
+    "stunDrag": 2.2
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 9,
+    "hd": 5.2,
+    "wall": true
+   },
+   "pitch": 42,
+   "card": "card-court-clash",
+   "css": true
+  }
  }
 });
 export const gameIds = () => Object.keys(GAMES);

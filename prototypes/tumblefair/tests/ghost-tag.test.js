@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
 import { F, DT, stepBody } from '../js/shared/arena.js';
 import { IN } from '../js/shared/protocol.js';
-import { meta, create, RULES, makeLayout } from '../js/games/ghost-tag/sim.js';
+import { meta, create, RULES, makeLayout, PATCH_IDS, patchFor } from '../js/games/ghost-tag/sim.js';
 import { eligible } from '../js/games/index.js';
 
 const make = (n, seed = 3) => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: 40 + i, seat: i, name: 'P' + i })), difficulty: 'normal', season: 'halloween' });
@@ -159,4 +159,26 @@ test('solo: running away survives longer than standing still', () => {
 test('same seed, same inputs: same game', () => {
   const play = () => { const g = make(4, 12); let i = 0; while (!g.over) { const inp = {}; for (const pid of g.bodies.keys()) inp[pid] = { mx: Math.sin(i * 0.03 + pid), mz: Math.cos(i * 0.05 + pid), b: i % 13 === 0 ? IN.A : 0 }; tick(g, inp); i++; } return JSON.stringify(g.result()); };
   assert.equal(play(), play());
+});
+
+test('round 12: three kinds of patch from the seed (graveyard, pumpkin field…), each mirrored with the middle clear; bots play each to the end', () => {
+  const seen = new Set();
+  for (let seed = 1; seed < 40; seed++) for (const style of PATCH_IDS) {
+    const L = makeLayout(makeRng(seed), style);
+    assert.ok(L.blocks.length >= 2 && L.posts.length >= 3, `${style} ${seed}: something to hide behind`);
+    for (const b of L.blocks) assert.ok(L.blocks.some(c => c.x === -b.x && c.z === b.z), 'mirrored block');
+    for (const p of L.posts.slice(0, -1)) assert.ok(L.posts.some(c => c.x === -p.x && c.z === p.z && c.r === p.r), 'mirrored pumpkin');
+    for (const o of [...L.blocks, ...L.posts]) assert.ok(Math.hypot(o.x, o.z) > 2.2 && Math.abs(o.x) < meta.arena.hw && Math.abs(o.z) < meta.arena.hd);
+  }
+  for (let seed = 0; seed < PATCH_IDS.length; seed++) for (const n of [1, 2, 3, 4]) {
+    const g = make(n, seed), init = g.init(); seen.add(init.patch); assert.equal(init.patch, patchFor(seed)); assert.ok(init.patchName);
+    let steps = 0;
+    while (!g.over) {
+      const inp = {}; for (const [pid, b] of g.bodies) inp[pid] = { mx: Math.sin(steps * 0.05 + pid), mz: Math.cos(steps * 0.07 + pid), b: steps % 29 === 0 ? IN.A : 0 };
+      tick(g, inp); steps++; assert.ok(steps < meta.seconds / DT + 2, 'ends by itself');
+      for (const b of g.bodies.values()) assert.ok(Math.abs(b.x) <= meta.arena.hw && Math.abs(b.z) <= meta.arena.hd);
+    }
+    const r = g.result(); assert.equal(r.order.flat().length, n);
+  }
+  assert.equal(seen.size, PATCH_IDS.length);
 });

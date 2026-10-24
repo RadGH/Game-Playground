@@ -141,3 +141,10 @@ test('the room plays whole matches of it with bots (Halloween forced on)', () =>
     assert.ok(Object.values(res.scores).every(v => v >= 8), `bots bit plenty of apples: ${JSON.stringify(res.scores)}`);
   }
 });
+
+test('round 12: zig and dart apples turn up after the first six, and stay inside the lane', () => {
+  let zig = 0, dart = 0;
+  for (let seed = 1; seed <= 20; seed++) { const a = makeApples(makeRng(seed)); assert.ok(a.slice(0, 6).every(x => !x.p), 'the first six are plain');
+    for (const ap of a) { if (ap.p === 'zig') zig++; if (ap.p === 'dart') dart++; if (ap.p) for (let s = 0; s < 6; s += 0.05) { const x = appleX(ap, s); assert.ok(x >= -1 && x <= 1); } } }
+  assert.ok(zig > 100 && dart > 50, `zig ${zig}, dart ${dart}`);
+});

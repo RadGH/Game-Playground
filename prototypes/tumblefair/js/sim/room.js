@@ -46,7 +46,7 @@ export const PAYOUT = Object.freeze({ base: 10, perRibbon: 5, perPoint: 1, winne
 // `report(kind, data)` (round 7) is how a room tells the server what happened, for the insights log the owner reads to
 // find the unfun minigames: 'rate' (a player's 👍/👎 + reasons), 'played' (a minigame ran: how long, who dropped out),
 // 'vote' (which minigames were offered and which won), 'match' / 'final'. Never a name, a token or an address.
-export function createRoom({ code, now, seed = 1, data, profiles = null, log = () => {}, report = () => {}, ratings: allRatings = () => ({}) }) {
+export function createRoom({ code, now, seed = 1, data, profiles = null, log = () => {}, report = () => {}, ratings: allRatings = () => ({}), fresh: freshNow = () => ({}) }) {
   const rng = makeRng(seed);
   const members = new Map();          // pid -> member
   let nextPid = 1, hostPid = null, phase = 'lobby', until = 0, emptySince = null;
@@ -78,7 +78,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   const send = (m, obj) => { if (m.connected && m.send) m.send(JSON.stringify(obj)); };
   const cast = obj => { const s = JSON.stringify(obj); for (const m of members.values()) if (m.connected && m.send) m.send(s); };
   function roomMsg(m) {
-    return { t: 'room', code, phase, host: hostPid, you: m.pid, opts, season: season(), dateSeason: seasonByDate(date()), members: [...members.values()].map(pub),
+    return { t: 'room', code, phase, host: hostPid, you: m.pid, opts, fresh: freshNow() || {}, season: season(), dateSeason: seasonByDate(date()), members: [...members.values()].map(pub),
       kickVote: kickVote ? { target: kickVote.target, yes: [...kickVote.by], need: kickNeed() } : null,
       match: match ? { mode: match.mode, round: match.round, rounds: match.rounds, goal: match.goal || 0, ribbonWorth: match.goal ? ribbonWorth() : 0, points: match.points, wins: match.wins, board: match.board ? match.board.view() : null, boardId: match.boardId || null } : null };
   }
@@ -221,7 +221,8 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     options = rng.shuffle(options);                 // the special slot isn't always the first card
     const rating = Object.fromEntries(options.filter(id => R[id] && R[id].up + R[id].down >= RATED_MIN).map(id => [id, Math.round(100 * R[id].up / (R[id].up + R[id].down))]));
     vote = { options, votes: {} };
-    setPhase('vote', { options, labels, rating, round: match.round, rounds: match.rounds }, TIMES.VOTE_MS);
+    const F = freshNow() || {}, badges = Object.fromEntries(options.filter(id => F[id]).map(id => [id, F[id]]));
+    setPhase('vote', { options, labels, rating, fresh: badges, round: match.round, rounds: match.rounds }, TIMES.VOTE_MS);
   }
   function endVote() {
     const tally = vote.options.map(() => 0);

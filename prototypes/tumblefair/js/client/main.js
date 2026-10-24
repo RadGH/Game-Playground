@@ -294,7 +294,7 @@ function showPick() {
   const kinds = Object.keys(KINDS).filter(k => pm.options.some(id => hasKind(id, k)));
   setScreen('vote pick', `<h1 class="shout">${host ? 'Pick the next game' : 'The host is picking…'}</h1>
     ${host ? `<div class="row kind-chips"><button class="pill${by ? '' : ' on'}" data-act="pickkind" data-k="">All</button>${kinds.map(k => `<button class="pill${by === k ? ' on' : ''}" data-act="pickkind" data-k="${k}">${esc(KINDS[k])}</button>`).join('')}</div>` : ''}
-    <div class="pool-grid pick-grid">${list.map(id => { const m = GAMES[id].meta, again = S.room.match?.played?.includes?.(id); return `<button class="pool-g${again ? ' asleep' : ''}" data-act="pickgame" data-id="${id}" ${host ? '' : 'disabled'}><img src="${ART}${m.card}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>${esc(m.title)}</b><small>${esc(kindsOf(id).map(k => KINDS[k]).join(' · ') || (m.tags || []).join(', '))}</small></button>`; }).join('')}</div>
+    <div class="pool-grid pick-grid">${list.map(id => { const m = GAMES[id].meta, again = S.room.match?.played?.includes?.(id); return `<button class="pool-g${again ? ' asleep' : ''}" data-act="pickgame" data-id="${id}" ${host ? '' : 'disabled'}><img src="${ART}${m.card}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>${esc(m.title)}</b><small>${esc(kindsOf(id).map(k => KINDS[k]).join(' · ') || (m.tags || []).join(', '))}</small>${freshTag(S.room?.fresh?.[id])}</button>`; }).join('')}</div>
     ${host ? `<div class="row"><button class="btn big" data-act="pickgame" data-id="finish">Finish and see who won</button></div>` : '<p class="note">Get ready — any moment now.</p>'}
     ${S.lastGame && !S.rated[S.lastGame] ? rateBox(S.lastGame, true) : ''}`);
   drawHud();
@@ -303,8 +303,10 @@ function showPick() {
 const BADGE = { top: '⭐ Top rated', funny: '😂 Funniest', close: '🔥 Most competitive', teamwork: '🤝 Best teamwork', skill: '🎯 Most skillful', chill: '🌿 Most relaxing' };
 function voteBadge(pm, id) {
   const b = pm.labels?.[id], pct = pm.rating?.[id];
-  return `${b ? `<em class="vote-badge">${esc(BADGE[b] || BADGE.top)}</em>` : ''}${pct != null ? `<small class="vote-pct">👍 ${pct}%</small>` : ''}`;
+  return `${b ? `<em class="vote-badge">${esc(BADGE[b] || BADGE.top)}</em>` : ''}${pct != null ? `<small class="vote-pct">👍 ${pct}%</small>` : ''}${freshTag(pm.fresh?.[id] || S.room?.fresh?.[id])}`;
 }
+/** Round 12: ✨ New / 🔧 Updated for a game that just arrived or changed (js/games/fresh.js; the server decides). */
+const freshTag = f => f ? `<em class="fresh-tag ${f}">${f === 'new' ? '✨ New' : '🔧 Updated'}</em>` : '';
 function showContinue() {
   setSafe('title'); const me = mine(), can = me?.seat != null, mineV = S.votes[S.room.you];
   const count = i => Object.values(S.votes).filter(v => v === i).length;
@@ -590,7 +592,7 @@ function openPool() {
       ${host && kind ? `<div class="row"><button class="btn small" data-only-kind="${kind}">Tick only ${esc(KINDS[kind])}</button><button class="btn small" data-add-kind="${kind}">Tick all ${esc(KINDS[kind])} too</button></div>` : ''}
       <p class="note">${host ? 'Untick the games you do not want tonight. The vote only offers ticked games that fit the number of players.' : 'Only the host can change this.'}</p>
       ${host ? `<div class="row"><button class="btn small" data-all="1">All</button><button class="btn small" data-all="0">None</button>${Object.entries(TAG_NAMES).map(([t, n]) => `<button class="btn small" data-tag="${t}">Only ${n}</button>`).join('')}</div>` : ''}
-      ${Object.entries(groups).map(([t, list]) => `<h3>${esc(TAG_NAMES[t] || t)}</h3>${t === 'holiday' ? `<p class="note">${season ? `On now: ${esc(seasonName(season))}.` : 'Off right now.'} Holiday games only come up while their holiday is on. Tick the holiday mode box in the lobby to play nothing else.</p>` : ''}<div class="pool-grid">${list.sort((a, b) => a[1].title.localeCompare(b[1].title)).map(([id, m]) => `<button class="pool-g${pick.has(id) ? ' on' : ''}${m.season && m.season !== season ? ' asleep' : ''}" data-id="${id}" ${host ? '' : 'disabled'}><img src="${ART}${m.card}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>${esc(m.title)}</b><small>${m.season && m.season !== season ? `${esc(seasonName(m.season))} only` : `${m.min === m.max ? m.min : `${m.min}–${m.max}`} players`}</small><i class="tick">${pick.has(id) ? '✓' : ''}</i></button>`).join('')}</div>`).join('')}
+      ${Object.entries(groups).map(([t, list]) => `<h3>${esc(TAG_NAMES[t] || t)}</h3>${t === 'holiday' ? `<p class="note">${season ? `On now: ${esc(seasonName(season))}.` : 'Off right now.'} Holiday games only come up while their holiday is on. Tick the holiday mode box in the lobby to play nothing else.</p>` : ''}<div class="pool-grid">${list.sort((a, b) => a[1].title.localeCompare(b[1].title)).map(([id, m]) => `<button class="pool-g${pick.has(id) ? ' on' : ''}${m.season && m.season !== season ? ' asleep' : ''}" data-id="${id}" ${host ? '' : 'disabled'}><img src="${ART}${m.card}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>${esc(m.title)}</b><small>${m.season && m.season !== season ? `${esc(seasonName(m.season))} only` : `${m.min === m.max ? m.min : `${m.min}–${m.max}`} players`}</small><i class="tick">${pick.has(id) ? '✓' : ''}</i>${freshTag(S.room?.fresh?.[id])}</button>`).join('')}</div>`).join('')}
       <button class="btn big primary" data-close="1">Done</button></div>`;
   };
   el.addEventListener('click', e => {

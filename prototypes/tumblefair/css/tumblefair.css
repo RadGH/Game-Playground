@@ -381,3 +381,9 @@ body[data-phase=game] .qr-btn { right: calc(var(--sr) + 76px); }
 .title-extras .btn { font-size: 15px; padding-top: 10px; padding-bottom: 10px; }
 .title-panel .err:empty { display: none; }
 .foot:has(.net:empty) { display: none; }
+/* round 12: ✨ New / 🔧 Updated */
+.fresh-tag { position: absolute; left: 8px; bottom: 8px; z-index: 2; font-style: normal; font-weight: 800; font-size: 12px; border-radius: 999px; padding: 2px 8px; border: 2px solid var(--ink); box-shadow: 0 2px 5px rgba(0,0,0,.2); }
+.fresh-tag.new { background: #7cf0b0; color: #08361d; }
+.fresh-tag.updated { background: #9cc8ff; color: #0b2b55; }
+.pool-g .fresh-tag { left: 4px; top: 4px; bottom: auto; font-size: 11px; }
+.vote-card .fresh-tag { top: 40px; bottom: auto; }

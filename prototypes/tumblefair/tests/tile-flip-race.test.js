@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
-import { meta, create, makeBoard, scoreOf, settleFlip, cpuPick, neighbours, W, H, FLIPS, TICK_S, START_S, END_S } from '../js/games/tile-flip-race/sim.js';
+import { meta, create, makeBoard, scoreOf, settleFlip, cpuPick, stepToward, neighbours, W, H, FLIPS, TICK_S, START_S, END_S } from '../js/games/tile-flip-race/sim.js';
 
 const mk = (n, seed = 3, difficulty = 'normal') => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: i + 1, seat: i, name: 'P' + i })), difficulty });
 const run = (g, s) => { for (let t = 0; t < s && !g.over; t += 0.05) g.step(0.05); };
@@ -44,7 +44,7 @@ test('the picks land together every 2 seconds; 20 flips; ends by itself inside t
   const k = canPick(g, 0); g.act(1, 'pick', k); assert.equal(g.priv(1).pick, k);
   assert.ok(!JSON.stringify(g.state()).includes(`"pick"`), 'picks are private');
   assert.deepEqual(g.state().in, [1]);
-  toFlip(g); assert.equal(g.state().o[k], '0'); assert.equal(g.priv(1).pick, null, 'picks reset each flip');
+  toFlip(g); assert.equal(g.state().o[k], '0'); assert.equal(g.priv(1).pick, null, 'a reached target is cleared');
   run(g, meta.seconds + 1); assert.ok(g.over);
   assert.ok(START_S + FLIPS * TICK_S + END_S <= meta.seconds);
 });
@@ -52,7 +52,7 @@ test('the picks land together every 2 seconds; 20 flips; ends by itself inside t
 test('bad picks are refused', () => {
   const g = mk(2); g.act(1, 'pick', 1); assert.equal(g.priv(1).pick, null, 'not before play');
   toPlay(g);
-  for (const d of [-5, 999, 1.5, '1', null, { i: 1 }, 0, 24]) { g.act(1, 'pick', d); assert.equal(g.priv(1).pick, null, JSON.stringify(d)); }
+  for (const d of [-5, 999, 1.5, '1', null, { i: 1 }, 0, 48]) { g.act(1, 'pick', d); assert.equal(g.priv(1).pick, null, JSON.stringify(d)); }
   g.act(99, 'pick', 1); assert.equal(g.state().in.length, 0, 'a stranger cannot pick');
 });
 
@@ -90,4 +90,32 @@ for (const n of [1, 2, 3, 4]) test(`${n} player(s): every pid placed once, best 
 test('a tie on score shares first place', () => {
   const g = mk(2); run(g, 60);                      // nobody picks: both keep only their home corner
   assert.deepEqual(g.result().order, [[1, 2]]);
+});
+
+test('round 12: a pick is a TARGET — one tap grows your land one tile a flip toward it until you own it', () => {
+  const g = mk(2, 5); toPlay(g);
+  const init = g.init(), mid = 24;
+  assert.ok(init.values[mid] > 0);
+  g.act(1, 'pick', mid); assert.equal(g.priv(1).pick, mid, 'a far tile is a fine target');
+  let flips = 0;
+  while (g.state().o[mid] !== '0' && flips < 12) {
+    const before = g.state().o.split('').filter(c => c === '0').length;
+    toFlip(g); flips++;
+    const after = g.state().o.split('').filter(c => c === '0').length;
+    assert.equal(after, before + 1, 'one tile a flip, with no new tap');
+  }
+  assert.equal(g.state().o[mid], '0', 'reached the middle gem'); assert.ok(flips >= 3 && flips <= 7, `${flips} flips`);
+  assert.equal(g.priv(1).pick, null, 'then the target clears');
+});
+
+test('round 12: stepToward goes round rocks, never onto a home corner, and agrees with what a flip takes', () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const values = makeBoard(makeRng(seed)), owner = new Array(W * H).fill(-1), homes = [0, W * H - 1]; owner[0] = 0; owner[W * H - 1] = 1;
+    for (let t = 0; t < W * H; t++) {
+      const s = stepToward(values, owner, homes, 0, t);
+      if (values[t] < 0 || homes.includes(t)) { assert.equal(s, null); continue; }
+      assert.ok(s != null, `seed ${seed}: every open tile can be reached`);
+      assert.ok(values[s] > 0 && !homes.includes(s) && neighbours(s).some(j => owner[j] === 0), 'the step is a legal pick');
+    }
+  }
 });

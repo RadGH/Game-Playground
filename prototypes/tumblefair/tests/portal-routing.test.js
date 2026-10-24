@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
-import { meta, create, makeStage, runBall, exitOf, STAGES, TARGET, GAME_S, W, H } from '../js/games/portal-routing/sim.js';
+import { meta, create, makeStage, runBall, trace, exitOf, STAGES, TARGET, GAME_S, W, H } from '../js/games/portal-routing/sim.js';
 
 const mk = (n, seed = 6, difficulty = 'normal') => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: 10 + i, seat: i, name: 'P' + i })), difficulty });
 const pidOfSeat = seat => 10 + seat;
@@ -118,4 +118,32 @@ test('goal per difficulty, one less alone; meta is sane', () => {
 test('same seed, same stages', () => {
   assert.deepEqual(mk(3, 42).init(), mk(3, 42).init());
   assert.notDeepEqual(mk(3, 42).init(), mk(3, 43).init());
+});
+
+test('round 12: the "where it goes now" trail ends exactly where the marble really goes, for every setting', () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const rng = makeRng(seed), s = makeStage(rng, STAGES[seed % STAGES.length], [0, 1]), n = s.gates.length;
+    for (let m = 0; m < 1 << n; m++) {
+      const st = [...Array(n).keys()].map(i => (m >> i) & 1), t = trace(s, st);
+      assert.equal(t.end, runBall(s, st), `seed ${seed} setting ${st}`);
+      assert.equal(t.path[0][0], s.start);
+      if (t.end === 'goal') assert.equal(t.path[t.path.length - 1][0], s.goal);
+    }
+  }
+});
+
+test('round 12: it is a race — a quick team reaches the goal, a slow one does not, and the goal grows with difficulty', () => {
+  assert.ok(TARGET.easy < TARGET.normal && TARGET.normal < TARGET.hard && TARGET.hard <= STAGES.length);
+  const play = (n, seed, delay) => {
+    const g = mk(n, seed); let last = -1, t0 = 0, t = 0, done = false;
+    while (!g.over) {
+      const s = g.state(); if (s.stage !== last) { last = s.stage; t0 = t; done = false; }
+      if (!done && t - t0 >= delay) { done = true; solveStage(g); }
+      g.step(0.05); t += 0.05;
+    }
+    return g.state().cleared;
+  };
+  let quick = 0, slow = 0;
+  for (let seed = 1; seed <= 12; seed++) { quick += play(2, seed, 2) >= TARGET.normal; slow += play(2, seed, 7) >= TARGET.normal; }
+  assert.ok(quick >= 10, `quick team reached the goal ${quick}/12`); assert.ok(slow <= 2, `slow team reached it ${slow}/12`);
 });

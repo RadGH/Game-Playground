@@ -392,3 +392,15 @@ body[data-phase=game] .qr-btn { right: calc(var(--sr) + 76px); }
 .fresh-tag.updated { background: #9cc8ff; color: #0b2b55; }
 .pool-g .fresh-tag { left: 4px; top: 4px; bottom: auto; font-size: 11px; }
 .vote-card .fresh-tag { top: 40px; bottom: auto; }
+
+/* round 12 sweep: on the results card the fair's own top bar (round + points) is drawn, and the minigame's score bar,
+   clock and pills were still there underneath it, so two rows of chips sat on top of each other. The finished game's
+   screen bits step aside (its background and 3D view stay, so a golf course can still be seen whole behind the card). */
+body[data-phase=results] #game-ui > .game > * { visibility: hidden; }
+/* round 12 sweep: on a phone the ☰ and ! buttons sit in the top-right corner, and many screen games' title row
+   (".xx-top": the title and the clock, centred) ran under them (Pattern Impostor, Circuit Scramble, Going Going Gone,
+   Draw the Disaster…; some games had their own 36 px gap, some 96). One rule for all of them: the row keeps clear of
+   the corner and wraps rather than running under it. */
+@media (max-width: 600px) {
+  #game-ui .game.kind-ui > [class$="-top"] { padding-right: 88px; padding-left: 8px; flex-wrap: wrap; row-gap: 4px; box-sizing: border-box; max-width: 100%; }
+}

@@ -620,6 +620,59 @@ phone portrait first:
   players, a good player beats a sloppy one at every difficulty, determinism, small state, the rules one by one); UI
   bots for the three screen games in `tests/helpers.js`. Card art: Codex (`assets/art/card-<id>.webp`).
 
+## Round 12 (2026-10-24)
+
+### Screen fixes and reports
+
+From the owner's phone screenshots (portrait, about 402x780) and live reports #30-#32:
+- **Odd One Out, every odd picture can be seen:** a 5x5 grid of bees all looked the same, because the Font Awesome bee
+  is drawn from the front. A mirrored bee is the same bee, and its outline style is nearly as solid as the filled one.
+  `js/shared/svg-raster.js` is a small pure-JS SVG path rasterizer. `tests/odd-one-out-looks.test.js` uses it to draw the
+  normal and the odd picture of every generated grid (3 difficulties x 30 seeds), the way the view does at the size a
+  402 px phone draws that grid. It fails any odd picture that differs by less than a quarter of its ink.
+  `TOO_ALIKE` / `alike()` in `sim.js` is the list it found (mirror: + bee, apple; outline: bee, kite, anchor, spider;
+  turned 180: lemon, spider; turned 25: lemon). The look-alike pairs that read as the same picture (smile/frown,
+  heart/cracked heart, star/half-stroke star, full/half battery) are now sunglasses face, half star, half heart and empty
+  battery (`tools/build-fa-icons.mjs`).
+- **The ping badge no longer covers the score bar:** it is a green / amber / red dot on the corner of the ☰ button. The
+  numbers ("Connection: 33 ms ±38 round trip") are inside the ☰ menu (`js/client/main.js` `netText`, `.netq` / `.menu-net`).
+- **Name tags never sit on each other (every arena game):** `js/client/declutter.js` (pure, `tests/declutter.test.js`)
+  runs from `stage.js` every frame. The tag nearest the bottom of the screen keeps its place, a tag that would cover
+  another is lifted just above it (the lift eases in, so two players walking past each other do not flicker), and every
+  tag is kept on screen sideways. `stage.tag(obj, { declutter: false })` opts a tag out. Long names are cut with an
+  ellipsis (`.tag > span`, 8.5em). Your own tag was already the only one that says YOU, so there was nothing to merge.
+- **Kitchen Catastrophe:** the orders are one block under the score bar: "Served 0/8", then the waiting orders as small
+  pills ("Then Corn Dog 27s"), then the front order's card. The camera frames the stall below that block
+  (`stage.setSafe`), so no card sits over a counter. Counter tags are just the ingredient, and yours are white with a ★.
+  "Spoiled! It needed Ice", "served!" and "Too slow!" are a line above your job. They used to float up from the tray,
+  BEHIND the order cards.
+- **Report #30, see the whole course in Haunted Hole:** on an upright phone (which follows your own ball), the camera
+  pulls back to the whole hole once your ball is in or picked up, between holes, and at the end (and stays that way under
+  the results card). `golf-view.js` `view.overview()`. It applies to Putt Party too. In Haunted Hole a soft moonlight
+  comes up at the same moments (a light that is always there, only its strength changes).
+- **Report #31, Long Drive's Halloween edition is a night course:** a starry night sky band with a moon across the top of
+  the screen, purple-dark grounds and trees, smiling tombstones down both edges, jack-o'-lantern yardage boards (orange
+  tags), jack-o'-lanterns by the tees, pumpkin balls with a band and trail in the player's colour, bats and ghosts. Looks
+  only: `tests/long-drive.test.js` plays the same seed and swings with and without the season and gets the same result.
+- **Report #32, more Pin the Tail:** 14 pictures (donkey, pony, goat, pig, cow, sheep, cat, dog, bunny, and also a
+  unicorn's HORN, a clown's and a snowman's NOSE, the CANDLE on a cake, a pumpkin's STEM). Each round is in its own
+  scene (paddock, beach, circus ring, moonlit garden, snowy field) with its own things lying about, and the starred
+  picture is a new one every round. The rounds, tricks, timings and points are exactly as before; a picture's `tail` is
+  just "the spot" and `part` names what goes there (the words on screen follow it).
+- **Results card:** the fair's own top bar (round + points) is drawn on the results card, and the finished minigame's
+  score bar, clock and pills were still drawn under it, so there were two rows of chips on top of each other (Cannonball
+  Catch, Laser Limbo and others). The game's screen bits are hidden while the results card is up, but its background and
+  3D view stay (`css/tumblefair.css`).
+- **Phone sweep (402x780, 3 phones, every minigame, 4 s and 9 s into play, an automatic check for tags covering tags
+  and the ☰ / ! corner covering game text):** the corner was the common fault. Many screen games put their title and
+  clock in a centred `.xx-top` row that ran under ☰ / ! (Pattern Impostor, Circuit Scramble, Going Going Gone, Draw the
+  Disaster, Number Climb, Pin the Tail…). Some games had their own gap and some did not. One rule in
+  `css/tumblefair.css` now keeps every screen game's `-top` row clear of the corner on a phone, and the row wraps rather
+  than running under it. After the fixes, the only overlaps left were short-lived: a tag still easing up, or a game's
+  own big banner ("SPLAT!", "New clue!", "It's after YOU") drawn over the arena on purpose. Games that other round-12
+  work was changing at the same time (Laser Limbo, Golem Smash, Bat Swarm, Fizzpop Pass and others) were checked but not
+  edited here.
+
 ## Accounts (2026-10-23)
 
 The owner: "sign in optional. QR code to sign in using your phone on all games … I'd like to use my TV account for the

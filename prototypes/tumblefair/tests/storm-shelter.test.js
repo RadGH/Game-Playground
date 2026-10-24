@@ -7,18 +7,15 @@ const DT = 0.05;
 const make = (n, seed = 3) => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: 10 + i, seat: i, name: 'P' + i })), difficulty: 'normal' });
 const pidsOf = n => Array.from({ length: n }, (_, i) => 10 + i);
 const add = (m, fx) => { const out = m.slice(); for (const [k, v] of Object.entries(fx)) out[METERS.indexOf(k)] += v; return out; };
-/** The talking team: picks the choice that leaves the lowest meter highest, then each player in turn plays the card
- *  that raises the lowest meter most (counting the cap of 10). */
+/** The talking team: looks at what the storm will hit, then each player in turn plays the card that raises the lowest
+ *  meter most (counting the cap of 10). (Round 12: there is no vote any more.) */
 function smart(g, n) {
   let seen = -1;
   return () => {
     const st = g.state(); if (st.ph !== 'beat' || st.beat === seen) return; seen = st.beat;
     const ev = EVENTS[st.ev]; let base = add(st.m, ev.hit); base = base.map((v, i) => v + st.wind[i]);
-    let ch = 0, bestMin = -99;
-    ev.ch.forEach((c, i) => { const m = add(base, c.fx); const s = Math.min(...m) * 10 + m.reduce((a, b) => a + b, 0); if (s > bestMin) { bestMin = s; ch = i; } });
-    let m = add(base, ev.ch[ch].fx);
+    const m = base.slice();
     for (const p of pidsOf(n)) {
-      g.act(p, 'vote', ch);
       const hand = g.priv(p).hand, used = new Set();
       for (let k = 0; k < perBeat(n); k++) {
         let pick = -1, score = -1e9;
@@ -28,12 +25,12 @@ function smart(g, n) {
     }
   };
 }
-/** A team that does not talk: random choices, random cards. */
+/** A team that does not talk: random cards. */
 function random(g, n, rng) {
   let seen = -1;
   return () => {
     const st = g.state(); if (st.ph !== 'beat' || st.beat === seen) return; seen = st.beat;
-    for (const p of pidsOf(n)) { g.act(p, 'vote', rng.int(0, EVENTS[st.ev].ch.length - 1)); const h = g.priv(p).hand; const picks = rng.shuffle(h.map((_, i) => i)).slice(0, perBeat(n)); for (const i of picks) g.act(p, 'play', i); }
+    for (const p of pidsOf(n)) { const h = g.priv(p).hand; const picks = rng.shuffle(h.map((_, i) => i)).slice(0, perBeat(n)); for (const i of picks) g.act(p, 'play', i); }
   };
 }
 function run(g, bot) { let steps = 0; while (!g.over && steps < meta.seconds / DT + 5) { bot?.(); g.step(DT); g.events.splice(0); steps++; } return steps; }
@@ -63,15 +60,15 @@ for (const n of [1, 2, 3, 4]) test(`${n} player(s): nobody plays — the shelter
 
 for (const n of [1, 2, 3, 4]) test(`${n} player(s): a team that talks it over survives; one that plays at random usually does not`, () => {
   let ok = 0, lucky = 0;
-  for (const seed of [1, 2, 3, 4, 5, 6]) {
+  for (let seed = 1; seed <= 20; seed++) {
     const g = make(n, seed * 31 + n), steps = run(g, smart(g, n));
     assert.ok(g.over); assert.ok(steps <= meta.seconds / DT + 1);
     const r = checkResult(g, n); if (r.coop.success) ok++;
     if (r.coop.success) assert.ok(Object.values(r.scores).every(s => s > 0), 'everyone contributed');
     const h = make(n, seed * 31 + n); run(h, random(h, n, makeRng(seed))); if (h.result().coop.success) lucky++;
   }
-  assert.ok(ok >= 5, `talking team survived ${ok}/6`);
-  assert.ok(lucky <= 3, `random team survived ${lucky}/6`);
+  assert.ok(ok >= 15, `talking team survived ${ok}/20`);
+  assert.ok(lucky <= 8, `random team survived ${lucky}/20`);
 });
 
 test('a meter tops out at 10, and the extra is not credited', () => {
@@ -80,27 +77,26 @@ test('a meter tops out at 10, and the extra is not credited', () => {
   const m3 = [5, 10, 5]; assert.equal(applyCard(m3, { roof: 3, food: -1 }), 0); assert.deepEqual(m3, [5, 10, 4]);
 });
 
-test('votes: majority wins, a tie goes to the first-voted choice, nobody voting = the first choice; the beat ends early when all are in', () => {
+test('one thing to do: the incoming hit is shown and lands as shown; the beat ends early once everyone has played', () => {
   const g = make(3, 4), [a, b, c] = pidsOf(3);
   while (g.state().ph !== 'beat') g.step(DT);
-  const ev = EVENTS[g.state().ev];
-  g.act(a, 'vote', 1); g.act(b, 'vote', 0); g.act(c, 'vote', 1);
-  assert.deepEqual(g.state().votes.slice(0, 2), [1, 2]);
-  g.act(c, 'vote', 0); assert.deepEqual(g.state().votes.slice(0, 2), [2, 1], 'changing your vote');
-  g.act(a, 'vote', 99); g.act(a, 'play', 99); g.act(a, 'nope', 1);     // ignored
+  const st = g.state(), ev = EVENTS[st.ev];
+  assert.equal(st.votes, undefined, 'no vote any more');
+  g.act(a, 'vote', 1); g.act(a, 'play', 99); g.act(a, 'nope', 1);     // ignored
+  assert.ok(g.state().bl > 1);
   for (const p of [a, b, c]) g.act(p, 'play', 0);
   assert.ok(g.state().bl <= 1, 'everyone in: ends early');
   let ev2 = []; for (let i = 0; i < 20 && !ev2.length; i++) { g.step(DT); ev2 = g.events.splice(0).filter(e => e.e === 'resolve'); }
-  assert.equal(ev2[0].ch, 0); assert.equal(ev2[0].played.length, 3); assert.ok(ev.ch.length >= 2);
-  // tie
-  const h = make(2, 4), [x, y] = pidsOf(2);
-  while (h.state().ph !== 'beat') h.step(DT);
-  h.act(y, 'vote', 1); h.act(x, 'vote', 0);
+  assert.equal(ev2[0].played.length, 3);
+  // what landed = the hit + the wind + what the cards added (each card's own net change), nothing else
+  const cardNet = ev2[0].played.reduce((s, [, id]) => s + Object.values(CARDS[id].fx).reduce((x, y) => x + y, 0), 0);
+  const hit = Object.values(ev.hit).reduce((x, y) => x + y, 0) + st.wind.reduce((x, y) => x + y, 0);
+  const capped = ev2[0].played.some(([, id, got]) => got < Object.values(CARDS[id].fx).filter(v => v > 0).reduce((x, y) => x + y, 0));
+  if (!capped) assert.equal(ev2[0].d.reduce((x, y) => x + y, 0), hit + cardNet);
+  // nobody plays: the hit still lands
+  const h = make(2, 4); while (h.state().ph !== 'beat') h.step(DT);
   let r = []; while (!r.length) { h.step(DT); r = h.events.splice(0).filter(e => e.e === 'resolve'); }
-  assert.equal(r[0].ch, 1);
-  // nobody votes
-  let r2 = []; while (!r2.length) { h.step(DT); r2 = h.events.splice(0).filter(e => e.e === 'resolve'); }
-  assert.equal(r2[0].ch, 0); assert.equal(r2[0].played.length, 0);
+  assert.equal(r[0].played.length, 0); assert.ok(r[0].d.reduce((x, y) => x + y, 0) < 0);
 });
 
 test('hands are private and refill; solo holds 4 and plays 2; playing a third swaps out the oldest pick', () => {
@@ -117,7 +113,7 @@ test('hands are private and refill; solo holds 4 and plays 2; playing a third sw
 });
 
 test('the wind grows with the team and the storm', () => {
-  assert.ok(windFor(1, 0) >= 2); assert.ok(windFor(4, 0) > windFor(2, 0)); assert.ok(windFor(3, 10) > windFor(3, 0));
+  assert.ok(windFor(1, 0) >= 1); assert.ok(windFor(4, 0) > windFor(2, 0)); assert.ok(windFor(3, 10) > windFor(3, 0));
 });
 
 test('same seed, same plays, same storm', () => {

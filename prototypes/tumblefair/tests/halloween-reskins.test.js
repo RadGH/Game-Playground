@@ -67,7 +67,7 @@ test('memory-heist: Halloween swaps the twelve treasures for spooky ones, the pl
   const mk = season => heist.create({ seed: 5, rng: makeRng(5), players: players(2), difficulty: 'normal', season });
   const a = mk(null), b = mk('halloween'), c = heist.create({ seed: 5, rng: makeRng(5), players: players(2), difficulty: 'normal' });
   assert.deepEqual(a.init(), c.init(), 'season null is the plain game');
-  assert.equal(a.init().treasures, heist.TREASURES);
+  assert.ok(heist.THEMES.some(t => t.set === a.init().treasures), 'a plain vault uses one of the plain themes (round 12)');
   assert.equal(b.init().treasures, heist.TREASURES_HW);
   assert.deepEqual(a.init().vault, b.init().vault, 'same vault layout, only the pictures and names differ');
   assert.equal(heist.TREASURES_HW.length, heist.TREASURES.length);

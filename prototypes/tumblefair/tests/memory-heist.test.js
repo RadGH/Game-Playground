@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
-import { meta, create, makeVault, makeQuestions, TREASURES, COLOURS, SIZES, QUESTIONS, STUDY_S, Q_S, BASE, SPEED } from '../js/games/memory-heist/sim.js';
+import { meta, create, makeVault, makeQuestions, TREASURES, THEMES, themeFor, COLOURS, SIZES, QUESTIONS, STUDY_S, Q_S, BASE, SPEED } from '../js/games/memory-heist/sim.js';
 
 const mk = (n, seed = 4, difficulty = 'normal') => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: i + 1, seat: i, name: 'P' + i })), difficulty });
 const run = (g, s) => { for (let t = 0; t < s && !g.over; t += 0.05) g.step(0.05); };
@@ -24,6 +24,7 @@ test('every vault and question set is well formed and answerable from the vault 
       if (q.kind === 'count') { assert.equal(right.n, count(q.k)); assert.ok(right.n >= 1); }
       if (q.kind === 'colour') { assert.equal(count(q.k), 1, 'colour questions only ask about a single item'); assert.equal(right.c, v.find(c => c[0] === q.k)[1]); }
       if (q.kind === 'missing') { assert.equal(count(right.k), 0); for (const o of q.opts) if (o !== right) assert.ok(count(o.k) > 0); }
+      if (q.kind === 'beside') { assert.equal(count(q.k), 1, 'beside asks about a single item'); assert.equal(right.k, v[q.spot][0]); const i = v.findIndex(c => c[0] === q.k); assert.equal(Math.abs(q.spot - i), 1); assert.equal(Math.floor(q.spot / w), Math.floor(i / w), 'same row'); assert.ok(!q.opts.some(o => o.k === q.k)); }
       if (q.kind === 'most') { const top = Math.max(...TREASURES.map((_, k) => count(k))); assert.equal(count(right.k), top); assert.equal(TREASURES.filter((_, k) => count(k) === top).length, 1); }
     }
   }
@@ -106,4 +107,13 @@ test('state only changes when something changes and stays small', () => {
   const g = mk(4); toQ(g);
   const s0 = JSON.stringify(g.state()); g.step(0.05); assert.equal(JSON.stringify(g.state()), s0);
   assert.ok(s0.length < 600, s0.length);
+});
+
+test('round 12: three plain themes picked from the seed, each a full set of twelve; beside questions turn up', () => {
+  const seen = new Set(); let beside = 0;
+  for (let seed = 1; seed <= 200; seed++) { const t = themeFor(seed); seen.add(t.id); const g = mk(2, seed); assert.equal(g.init().treasures, t.set); assert.equal(g.init().theme.id, t.id);
+    const rng = makeRng(seed); const v = makeVault(rng, 4, 3); beside += makeQuestions(rng, v, 4, 3).filter(q => q.kind === 'beside').length; }
+  assert.deepEqual([...seen].sort(), THEMES.map(t => t.id).sort());
+  for (const t of THEMES) { assert.equal(t.set.length, TREASURES.length); assert.equal(new Set(t.set.map(x => x.id)).size, 12); }
+  assert.ok(beside > 40, `beside questions: ${beside}`);
 });

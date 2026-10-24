@@ -33,13 +33,13 @@ test('ratings: only someone who played a minigame may rate it; reasons are clean
   host.send({ t: 'rate', game: 'not_a_game', v: 1 });
   host.send({ t: 'rate', game, v: 2 });
   assert.equal(reports.filter(r => r.kind === 'rate').length, 0, 'nothing counted from a non-player, an unplayed game or a bad vote');
-  host.send({ t: 'rate', game, v: -1, why: 'boring,fun,boring,hacked' });
+  host.send({ t: 'rate', game, v: -1, why: 'onesided,funny,onesided,hacked' });
   const r1 = reports.filter(r => r.kind === 'rate');
-  assert.equal(r1.length, 1); assert.equal(r1[0].game, game); assert.equal(r1[0].v, -1); assert.deepEqual(r1[0].why, ['boring'], '"fun" is not a 👎 reason, junk dropped, no repeats');
-  assert.deepEqual(host.last.rated, { t: 'rated', game, v: -1, why: ['boring'] });
-  host.send({ t: 'rate', game, v: -1, why: 'boring' });
+  assert.equal(r1.length, 1); assert.equal(r1[0].game, game); assert.equal(r1[0].v, -1); assert.deepEqual(r1[0].why, ['onesided'], '"funny" is not a 👎 reason, junk dropped, no repeats');
+  assert.deepEqual(host.last.rated, { t: 'rated', game, v: -1, why: ['onesided'] });
+  host.send({ t: 'rate', game, v: -1, why: 'onesided' });
   assert.equal(reports.filter(r => r.kind === 'rate').length, 1, 'the same rating again is not a new one');
-  w.advance(2000); host.send({ t: 'rate', game, v: 1, why: 'fun,again' });
+  w.advance(2000); host.send({ t: 'rate', game, v: 1, why: 'funny,again' });
   const last = reports.filter(r => r.kind === 'rate').at(-1);
   assert.equal(last.v, 1); assert.equal(last.change, true); assert.equal(last.voter, r1[0].voter, 'same voter id: the report tool keeps only the latest');
   rest[0].send({ t: 'rate', game, v: 1 });
@@ -86,10 +86,10 @@ test('Find a game: only public rooms are listed, open lobbies first; the list ca
 
 test('reasons: every id is short and plain; cleanReasons keeps only the right side', () => {
   for (const [k, t] of [...RATE_REASONS.up, ...RATE_REASONS.down]) { assert.match(k, /^[a-z]{2,12}$/); assert.ok(t.length <= 16, t); }
-  assert.deepEqual(cleanReasons(1, 'fun,boring,funny'), ['fun', 'funny']);
-  assert.deepEqual(cleanReasons(1, 'fun,buggy,unfair'), ['fun', 'buggy', 'unfair'], 'a game you liked can still be buggy or unfair (owner 2026-10-22)');
-  assert.deepEqual(cleanReasons(-1, 'buggy,unfair'), ['buggy', 'unfair']);
-  assert.deepEqual(cleanReasons(-1, 'hard,long,laggy,unfair,boring'), ['hard', 'long', 'laggy', 'unfair'], 'at most four');
+  assert.deepEqual(cleanReasons(1, 'funny,onesided,close'), ['funny', 'close']);
+  assert.deepEqual(cleanReasons(1, 'funny,buggy,confusing'), ['funny', 'buggy', 'confusing'], 'a game you liked can still be buggy or confusing (owner 2026-10-22)');
+  assert.deepEqual(cleanReasons(-1, 'buggy,random'), ['buggy', 'random']);
+  assert.deepEqual(cleanReasons(-1, 'random,long,short,onesided,buggy'), ['random', 'long', 'short', 'onesided'], 'at most four');
 });
 
 /** A fake POST body for insights.handle. */

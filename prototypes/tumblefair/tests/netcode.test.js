@@ -16,7 +16,7 @@ function soloArena(game) {
   room.message(m, { t: 'opt', key: 'pool', value: [game] });
   room.message(m, { t: 'start' });
   const tick = (n = 1) => { for (let i = 0; i < n; i++) { t += 50; room.tick(); } };
-  for (let i = 0; i < 400 && room.phase !== 'game'; i++) tick();
+  for (let i = 0; i < 1200 && room.phase !== 'game'; i++) tick();
   return { room, m, got, tick };
 }
 

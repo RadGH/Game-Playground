@@ -49,9 +49,9 @@ test('every safe can be cracked within its tries by reasoning from the answers a
   }
 });
 
-test('pay: base + 1 a try left - 3 a listen (never under 3) + 5 for the first to open', () => {
+test('pay: base + 1 a try left - LISTEN_COST a listen (never under 3) + 5 for the first to open', () => {
   assert.equal(payOf(LEVELS[0], 4, 0, true), LEVELS[0].pts + 4 + FIRST_BONUS);
-  assert.equal(payOf(LEVELS[0], 0, 2, false), LEVELS[0].pts - 2 * LISTEN_COST);
+  assert.equal(payOf(LEVELS[1], 0, 1, false), LEVELS[1].pts - LISTEN_COST);
   assert.equal(payOf({ pts: 2 }, 0, 3, false), MIN_PAY);
   const g = mk(2, 7), n = { 1: 0, 2: 0 };
   while (g.priv(2).lvl === 0) { g.act(2, 'guess', nextGuess(g, 2)); n[2]++; }
@@ -64,19 +64,22 @@ test('pay: base + 1 a try left - 3 a listen (never under 3) + 5 for the first to
   assert.equal(g.state().p[2].pts, ev[0].pay);
 });
 
-test('listening shows one number in its place, locks you out, costs points; at most len-1 a safe', () => {
+test('round 10 (#24): listening is ONCE a safe, only after two guesses, and costs 6 points + 4 s', () => {
   const g = mk(1, 5);
+  g.act(1, 'listen'); assert.deepEqual(g.priv(1).seen, {}, 'not before you have guessed');
+  g.act(1, 'guess', nextGuess(g, 1)); if (g.priv(1).lvl) return;
+  g.act(1, 'listen'); assert.deepEqual(g.priv(1).seen, {}, 'one guess is not enough');
+  g.act(1, 'guess', nextGuess(g, 1)); if (g.priv(1).lvl) return;
   g.act(1, 'listen');
   const p = g.priv(1); const [[i, v]] = Object.entries(p.seen);
   assert.ok(p.lock); assert.equal(g.state().p[1].listens, 1);
-  g.act(1, 'guess', [1, 2, 3]); assert.equal(g.priv(1).guesses.length, 0, 'no guessing while listening');
-  run(g, LISTEN_S + 0.1); assert.ok(!g.priv(1).lock);
-  g.act(1, 'listen'); run(g, LISTEN_S + 0.1); g.act(1, 'listen'); run(g, LISTEN_S + 0.1);
-  assert.equal(Object.keys(g.priv(1).seen).length, LEVELS[0].len - 1, 'never the whole code');
-  let tries = 0; while (g.priv(1).lvl === 0) { g.act(1, 'guess', nextGuess(g, 1)); tries++; }
+  g.act(1, 'guess', [1, 2, 3]); assert.equal(g.priv(1).guesses.length, 2, 'no guessing while listening');
+  run(g, LISTEN_S - 0.2); assert.ok(g.priv(1).lock, 'still listening'); run(g, 0.4); assert.ok(!g.priv(1).lock);
+  g.act(1, 'listen'); assert.equal(Object.keys(g.priv(1).seen).length, 1, 'only once a safe');
+  let tries = 2; while (g.priv(1).lvl === 0) { g.act(1, 'guess', nextGuess(g, 1)); tries++; }
   const ev = g.events.find(e => e.e === 'open');
-  assert.equal(ev.pay, payOf(LEVELS[0], LEVELS[0].tries - tries, 2, ev.first));
-  assert.ok(+i >= 0 && v >= 1);
+  assert.equal(ev.pay, payOf(LEVELS[0], LEVELS[0].tries - tries, 1, ev.first));
+  assert.equal(LISTEN_COST, 6); assert.ok(+i >= 0 && v >= 1);
 });
 
 test('out of tries: the safe jams, a lockout, then a fresh code for the same safe', () => {

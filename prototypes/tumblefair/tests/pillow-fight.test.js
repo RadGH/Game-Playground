@@ -43,7 +43,7 @@ test('a bop pushes, stuns and raises wobble; more wobble = a bigger push', () =>
   assert.ok(Math.hypot(B.vx, B.vz) > v1 * 1.25, 'flies further with more wobble');
 });
 
-test('knocking someone off: +1 to the bopper, -1 (not below 0) to the faller; they come back on the bed at 0 wobble', () => {
+test('knocking someone off: +1 to the bopper, the faller loses nothing; they come back on the bed at 0 wobble', () => {
   const g = make(2), [a, b] = [...g.bodies.keys()], A = g.bodies.get(a), B = g.bodies.get(b);
   place(A, 4.6, 0, Math.PI / 2); place(B, 5.8, 0);
   assert.ok(tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } }).some(e => e.e === 'bop'));
@@ -55,10 +55,15 @@ test('knocking someone off: +1 to the bopper, -1 (not below 0) to the faller; th
   assert.equal(B.y, 0); assert.ok(Math.abs(B.x) < 4); assert.equal(g.state().wb[b], 0); assert.ok(B.flags & F.GHOST);
 });
 
-test('falling with nobody to blame: nobody scores; a hop slides you without steering', () => {
-  const g = make(2), [a, b] = [...g.bodies.keys()];
-  place(g.bodies.get(a), 7, 0); const ev = tick(g);
-  assert.equal(ev.find(e => e.e === 'fall').by, -1); assert.equal(g.state().sc[b], 0);
+test('nobody to blame: you teeter on the edge instead of falling; a hop slides you without steering', () => {
+  const g = make(2), [a, b] = [...g.bodies.keys()], A = g.bodies.get(a);
+  place(A, 7, 0); const ev = tick(g);
+  assert.ok(!ev.some(e => e.e === 'fall'), 'walking off on your own is not a fall'); assert.ok(ev.some(e => e.e === 'teeter' && e.pid === a));
+  assert.equal(A.x, RULES.edgeX); assert.equal(A.y, 0);
+  // walk off the edge for two seconds, and hop off it: still on the bed
+  const ev1 = run(g, 2, i => ({ [a]: { mx: 1, mz: 0.3, b: i === 5 ? IN.B : 0 } }));
+  assert.ok(!ev1.some(e => e.e === 'fall')); assert.ok(Math.abs(A.x) <= RULES.edgeX && A.y === 0);
+  assert.equal(g.state().sc[b], 0);
   const B = g.bodies.get(b); place(B, -2, 0, Math.PI / 2);
   const ev2 = tick(g, { [b]: { mx: 1, mz: 0, b: IN.B } });
   assert.ok(ev2.some(e => e.e === 'hop')); assert.ok(B.flags & F.STUN); assert.ok(B.vx > 8);

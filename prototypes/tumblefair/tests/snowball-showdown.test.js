@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
 import { F, DT } from '../js/shared/arena.js';
 import { IN } from '../js/shared/protocol.js';
-import { meta, create, RULES } from '../js/games/snowball-showdown/sim.js';
+import { meta, create, RULES, RINKS, rinkFor } from '../js/games/snowball-showdown/sim.js';
 
-const make = (n, seed = 3) => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: 20 + i, seat: i, name: 'P' + i })), difficulty: 'normal' });
+const make = (n, seed = 3, rink = 0) => create({ seed: rink, rng:      // rink 0 = Open Ice (the seed picks the rink)
+   makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: 20 + i, seat: i, name: 'P' + i })), difficulty: 'normal' });
 function tick(g, inputs = {}) {
   for (const pid of g.bodies.keys()) g.input(pid, inputs[pid] ?? { mx: 0, mz: 0, b: 0 });
   g.step(DT); return g.events.splice(0);
@@ -113,4 +114,31 @@ test('aim help: a throw a little off still turns onto the target; one far off go
     const ev = [...tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } }), ...run(g, 0.6, {})];
     assert.equal(ev.some(e => e.e === 'hit' && e.pid === b), hits, `off by ${off} rad`);
   }
+});
+
+// round 12: rinks with forts / an igloo / pillars
+let botT = 0;
+const towardNearest = (g, pid) => { botT++; const me = g.bodies.get(pid); let t = null, bd = 99; for (const [q, b] of g.bodies) { if (q === pid || b.flags & F.OUT) continue; const d = Math.hypot(b.x - me.x, b.z - me.z); if (d < bd) { bd = d; t = b; } }
+  if (!t) return { mx: -me.x / 8, mz: -me.z / 8, b: 0 }; const dx = t.x - me.x, dz = t.z - me.z, d = Math.hypot(dx, dz) || 1; return { mx: dx / d, mz: dz / d, b: (botT % 7 === 0 ? IN.A : 0) | (botT % 31 === 0 ? IN.B : 0) }; };
+test('round 12: every rink is picked by a seed and sent in init; bots play every rink to the end, nobody inside a post', () => {
+  for (const [k, rink] of RINKS.entries()) {
+    assert.equal(rinkFor(k).id, rink.id); assert.equal(rinkFor(k + RINKS.length).id, rink.id);
+    for (const n of [1, 2, 3, 4]) {
+      const g = make(n, 7 + n, k), init = g.init(); assert.equal(init.rink, rink.id);
+      if (rink.posts.length) assert.equal(init.arena.posts.length, rink.posts.length); else assert.equal(init.arena, undefined);
+      let i = 0, thuds = 0;
+      while (!g.over && i++ < (meta.seconds + 5) / DT) {
+        const inp = {}; for (const pid of g.bodies.keys()) inp[pid] = towardNearest(g, pid);
+        thuds += tick(g, inp).filter(e => e.e === 'thud').length;
+        for (const b of g.bodies.values()) if (!(b.flags & F.OUT) && b.y === 0) for (const o of rink.posts) assert.ok(Math.hypot(b.x - o.x, b.z - o.z) > o.r + 0.3, `${rink.id} ${n}p: inside a post`);
+        for (const sm of g.state().sm || []) for (const o of rink.posts) assert.ok(Math.hypot(sm[1] - o.x, sm[2] - o.z) > o.r + 0.3, 'a snowman inside a post');
+      }
+      assert.ok(g.over); checkResult(g, n);
+      if (!rink.posts.length) assert.equal(thuds, 0);
+    }
+  }
+  // a snowball thrown straight at a fort bursts on it
+  const g = make(2, 3, 1), [a] = [...g.bodies.keys()], A = g.bodies.get(a); place(A, 0, 5.5, Math.PI);
+  const ev = run(g, 0.6, i => ({ [a]: { mx: 0, mz: 0, b: i === 0 ? IN.A : 0 } }));
+  assert.ok(ev.some(e => e.e === 'thud'), 'burst on the fort');
 });

@@ -24,13 +24,13 @@ function checkResult(g, n) {
 test('decks are data: at least three, each a floor the sim understands', () => {
   assert.ok(DECKS.length >= 3);
   for (const d of DECKS) { assert.ok(d.id && d.name && d.theme); assert.ok(d.shape === 'circle' ? d.r > 3 : d.hw > 3 && d.hd > 3); }
-  const seen = new Set(); for (let s = 1; s <= 6; s++) seen.add(make(2, s).debug.deck);
+  const seen = new Set(); for (let s = 1; s <= DECKS.length * 2; s++) seen.add(make(2, s).debug.deck);
   assert.equal(seen.size, DECKS.length, 'the seed reaches every deck');
   const gi = make(2, seedFor('gaps')).init();
   assert.equal(gi.arena.shape, 'rect'); assert.ok(gi.arena.holes.length); assert.equal(gi.arena.wall, false);
 });
 
-for (const n of [1, 2, 3, 4]) for (const id of ['raft', 'carousel', 'gaps']) test(`${n} player(s) on ${id}: the clock (or the deck) ends it; nobody starts in a hole; result well formed`, () => {
+for (const n of [1, 2, 3, 4]) for (const id of DECKS.map(d => d.id)) test(`${n} player(s) on ${id}: the clock (or the deck) ends it; nobody starts in a hole; result well formed`, () => {
   const g = make(n, seedFor(id));
   const inHole = (x, z) => (g.init().arena.holes || []).some(h => Math.abs(x - h.x) < h.hw + 0.3 && Math.abs(z - h.z) < h.hd + 0.3);
   for (const b of g.bodies.values()) assert.ok(!inHole(b.x, b.z), `start (${b.x}, ${b.z}) clear of the gaps`);
@@ -144,4 +144,24 @@ test('last one standing ends it; ranks: standing first, then knock-outs; ties sh
 test('same seed, same inputs, same game', () => {
   const play = () => { const g = make(4, 11); run(g, 20, i => Object.fromEntries([...g.bodies.keys()].map((p, k) => [p, { mx: Math.sin(i * 0.1 + k), mz: Math.cos(i * 0.07 + k), b: (i + k) % 9 < 4 ? IN.A : (i + k) % 13 === 0 ? IN.B : 0 }]))); return JSON.stringify(g.state()); };
   assert.equal(play(), play());
+});
+
+// round 12: seven decks; brawling bots on every one of them, 1-4 players
+for (const id of DECKS.map(d => d.id)) test(`round 12: brawling bots on ${id} (1-4 players) — falls and KOs happen, the game ends, result well formed`, () => {
+  let falls = 0;
+  for (const n of [1, 2, 3, 4]) {
+    const g = make(n, seedFor(id)); let i = 0;
+    while (!g.over && i++ < (meta.seconds + 5) / DT) {
+      const inp = {};
+      for (const [pid, me] of g.bodies) {
+        let t = null, bd = 99; for (const [q, b] of g.bodies) { if (q === pid || b.flags & F.OUT) continue; const d = Math.hypot(b.x - me.x, b.z - me.z); if (d < bd) { bd = d; t = b; } }
+        const dx = t ? t.x - me.x : -me.x, dz = t ? t.z - me.z : -me.z, d = Math.hypot(dx, dz) || 1;
+        inp[pid] = { mx: dx / d, mz: dz / d, b: (i + pid) % 24 < 14 ? IN.A : (i % 37 === 0 ? IN.B : 0) };
+      }
+      falls += tick(g, inp).filter(e => e.e === 'fall').length;
+      for (const b of g.bodies.values()) assert.ok(Number.isFinite(b.x) && Number.isFinite(b.z));
+    }
+    assert.ok(g.over); checkResult(g, n);
+  }
+  assert.ok(falls > 0, `${id}: somebody went in the water`);
 });

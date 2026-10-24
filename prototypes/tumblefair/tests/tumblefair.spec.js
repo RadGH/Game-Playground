@@ -88,7 +88,7 @@ test('board: the player whose turn it is rolls, their token walks, the bar shows
   for (const p of all) if (p !== roller) await expect(p.locator('[data-act=roll]')).toHaveCount(0);
   const before = await S(host, () => JSON.stringify(tumblefair.S.room.match.board.pos));
   await roller.click('[data-act=roll]');
-  await expect(roller.locator('.die')).toBeVisible();
+  await expect(roller.locator('.bdie')).toBeVisible();                     // round 12: the die tumbles into the corner
   await host.waitForFunction(b => JSON.stringify(tumblefair.S.room.match.board.pos) !== b || tumblefair.S.bd.pid !== tumblefair.S.room.match.board.order[0], before, { timeout: 30000 });
   await host.waitForTimeout(1500);
   await host.screenshot({ path: join(SHOTS, 'spec-board-host.png') });

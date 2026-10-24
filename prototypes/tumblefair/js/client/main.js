@@ -50,7 +50,7 @@ window.gameEye = { state() {
   return { phase: S.phase, me: S.me?.name, room: r ? { code: r.code, you: r.you, host: r.host, opts: r.opts, season: r.season, members: r.members.map(m => ({ pid: m.pid, name: m.name, seat: m.seat, display: !!m.display, on: m.on })) } : null,
     match: r?.match ? { mode: r.match.mode, round: r.match.round, rounds: r.match.rounds, points: r.match.points } : null,
     minigame: S.pm?.game || null, controls: S.pm?.game ? GAMES[S.pm.game]?.meta.controls || GAMES[S.pm.game]?.meta.kind : null,
-    board: S.phase === 'board' ? { turn: S.bd.pid, sub: S.bd.sub, ask: S.bd.ask, tickets: S.bd.tickets, ribbons: S.bd.ribbons, bulletin: S.bd.mods } : null,
+    board: S.phase === 'board' ? { turn: S.bd.pid, sub: S.bd.sub, ask: S.bd.ask, tickets: S.bd.tickets, ribbons: S.bd.ribbons, bulletin: S.bd.mods, event: dock.kind, eventPlayers: dock.active && !dock.done ? dock.pids : [], cards: S.bd.items || {} } : null,
     gameState: game, modal: S.modal ? (S.modal.el?.className || 'modal') : null, err: S.err || null };
 } };
 /** The holiday look of the menus (round 6): body[data-season], plus a few bats crossing the sky at Halloween. */
@@ -260,13 +260,13 @@ function showBoard() {
   else if (b.ask) body = `<div class="turnline">${face(turn)}<b>${esc(turn?.name || '')}</b> is choosing a way…</div>`;
   else if (b.sub === 'roll' && my && S.bd.hands) { const hand = S.bd.hands[S.room.you] || []; body = `<div class="panel ask hand cta"><h3>Your turn! Play a move card</h3>${items ? `<div class="row pcards">${items}</div>` : ''}<div class="row cards">${hand.map((n, i) => `<button class="mcard" data-act="card" data-i="${i}" aria-label="Move ${n}"><b>${n}</b><small>${n === 1 ? 'space' : 'spaces'}</small></button>`).join('')}<button class="mcard mystery" data-act="card" data-i="-1" aria-label="A mystery card from a rival"><b>?</b><small>a rival's</small></button></div></div>`; }
   else if (b.sub === 'roll' && my) body = `<div class="cta">${items ? `<div class="row pcards"><span>Play a card first?</span>${items}</div>` : ''}<button class="btn huge primary roll" data-act="roll">Your turn! ROLL</button></div>`;
-  else if (b.sub === 'roll') body = `<div class="turnline">${face(turn)}<b>${esc(turn?.name || '')}</b>'s turn</div>`;
+  else if (b.sub === 'roll') body = `<div class="turnline">${face(turn)}<b>${esc(turn?.name || '')}'s turn</b></div>`;
   const dice = b.dice ? `<div class="bdie two">${b.dice.map(n => `<i class="${b.boost === 'gold' ? 'gold' : 'sticky'}">${n}</i>`).join('')}</div>` : b.rolled ? `<div class="bdie"><i>${b.rolled}</i></div>` : '';
   const bull = b.bulletin ? `<div class="bulletin"><small>FAIR BULLETIN · Round ${b.bulletin.round}</small><h2>${esc(b.bulletin.short || b.bulletin.title)}</h2><p><b>${esc(b.bulletin.title)}</b> ${esc(b.bulletin.text)}</p></div>` : '';
   const round = r ? `<span class="round">Round ${r.round}${r.rounds ? '/' + r.rounds : ''}${r.goal ? ` · first to ${r.goal}` : ''}</span>` : '';
   const mod = b.mods ? `<button class="mods" data-act="bulletin" title="What this round's bulletin does">${esc(b.mods)} <i>ⓘ</i></button>` : '';
   const tick = (b.feed || []).map((f, i, all) => `<p class="${f.cls}${i === all.length - 1 ? ' new' : ''}" data-n="${f.n}">${f.pid != null ? face(members().find(m => m.pid === f.pid)) : ''}<span>${esc(f.text)}</span></p>`).join('');
-  setScreen('board', `<div class="board-sub">${round}${mod}</div>${dice}${bull}<div class="board-foot">${tick ? `<div class="ticker">${tick}</div>` : ''}<div class="foot-main">${body}</div></div>`);
+  setScreen('board', `<div class="board-sub">${round}${mod}</div>${dice}${bull}<div class="board-foot">${tick && !dock.active ? `<div class="ticker">${tick}</div>` : ''}<div class="foot-main">${body}</div></div>`);
   if (dock.active) screen.querySelector('.foot-main').append(dock.el);
   // the camera frames the board in whatever the foot leaves free (it grows for an event, shrinks for a banner)
   const foot = screen.querySelector('.board-foot'), top = 0.1;

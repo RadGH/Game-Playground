@@ -1041,6 +1041,80 @@ Halloween lobby. Every one can be played alone (medals or CPU riders) and the di
   played these for real yet. Knobs likely to need a tweak: Slime Slingers' wash time, Witch's Sweep's broom speed, and
   Coffin Cart Rally's lap count (5-8 short laps).
 
+### Board game
+
+Owner (phone screenshots): "make the board game more interactive with event cards being just the dice duel, also with
+better presentation and pacing. Experiment with some more events and board mechanics that would fit nicely." The only
+space where anyone did anything was the Dice Duel, and even that was a text box over the middle of the board.
+
+**Presentation** (`js/client/main.js` board functions, `css/board.css`, `js/client/boardview.js`):
+- The score strip is ONE row that never wraps: face, tickets over ribbons, a purple badge for prize cards held, the
+  current player lit up and scrolled into view; it scrolls sideways before it would wrap. The round number moved down
+  to a second row with the bulletin tag, so neither can sit on a chip.
+- Nothing covers the middle of the board any more. Results go to a two-line **ticker** docked at the bottom, and pop
+  up as "+3" / "−4" / "SPLAT" / "BOOM" over the piece (boardview `pop()`, a name tag that floats away). The ticker and
+  the score strip change when the board PLAYS the result (boardview `onPlay`), not when the message arrives, so a "+3"
+  never shows before the piece gets there.
+- The die tumbles into the top-right corner (52 px) instead of a 110 px card in the middle.
+- The camera fits a tall phone: a portrait follow view (it was a landscape one with a band of nothing under it), kept
+  on the board near the edges, both players framed in a two-player event, everyone's pieces (not the whole
+  landscape-shaped board) in a wide shot. `main.js` measures the bottom panel and frames the board in what is left.
+- Your turn: a big "Your turn! ROLL" button (plus your prize cards); everyone else sees whose turn it is.
+- The Fair Bulletin is one big line you read in a second (`short`: "Puddles −5", "Striker ×2") with the details small
+  under it, shown 2.5 s, then folded into the tag (tap it to read it again).
+
+**Live events** (`js/sim/board.js` `openEvent` / `evInput` / `evTimeout` / `evResolve`, drawn by
+`js/client/boardevents.js` as a card docked at the bottom of every phone). Everyone watches the same thing as it
+happens; the players it is waiting for get the buttons; a timer answers for anyone who doesn't, so a sleeping phone
+never holds the board up. All inputs are `choose { i }` (no new message types). The timing games send how many ms after
+the event opened the finger landed; the server turns that into a result with the pure functions in
+`js/shared/board-rules.js` (also used to draw the bar and the wheel), clamped so nobody can tap "in the future".
+- **Dice Duel** (reworked): you and a random rival each tap ROLL; each die tumbles until its owner taps and is shown to
+  everyone as it lands (the dice are rolled when the event opens and never sent early). Higher takes 4.
+- **High Striker** (new space): a power bar runs 0→100→0 every 1.3 s; tap at the top. 95+ rings the bell: +8 and a
+  prize card; 75+ +5, 45+ +3, else +1 (`chance.json` `board.striker`).
+- **Wheel of Whatever** (reworked): eight results drawn from the event list are painted on a wheel that spins on every
+  phone; the lander taps STOP and it eases onto the segment under the pointer, which is what happens. Each event now
+  has a `short` label for its segment.
+- **Shell Game** (new): the lander hides the pea, everyone watches five swaps, a random rival guesses. Right: the
+  rival takes 3 from the lander; wrong: the other way round.
+- **Steal or Share** (new): you and a rival pick in secret (only "locked in" is broadcast); both share 3 each, one
+  steals 6, both steal −2 each.
+- **Tomato Toss** (new): everyone votes (live, on screen) who gets a tomato; the most-hit goes back 3 spaces (ties all
+  go back), the lander gets +2. No vote = the richest player who isn't you.
+- **Fortune Teller** (new): pick one of three face-down cards: a prize card or tickets; all three turn over.
+- **Duck Pond**: the same rules, drawn in the event card with the three prizes revealed.
+- `botChoice(pid, now)` says what a bot would press in any of them (tests drive whole matches with it).
+
+**Board mechanics** (data in `data/chance.json` `board` and the board tables in `tools/build-board.mjs`):
+- **Prize cards** (hold 2; a third pushes out the oldest): **Double Die** (two dice this turn), **Whoopee Cushion**
+  (left on your space; the next rival who STOPS there pays you 4, before the space's own effect), **Express Pass**
+  (instead of rolling, ride to the next Prize Booth and buy a ribbon if you can). Played before rolling by tapping the
+  card (`choose { i }` during `roll`), one a turn. From the Fortune Teller, the High Striker bell, two Wheel results
+  ("Prize card", "Double Die") and the Prize Card Party bulletin.
+- **Shortcut toll**: the shortcut costs 3 tickets (`toll: [0, 3]` on the crossroads). Too poor = no question, you go
+  the long way at once.
+- **Cannon** (one per board, one way): fires you through the air over the gate (+5) to its landing pad (Fairground:
+  last puddle -> the High Striker; Pier: -> the Duck Pond). A dashed arc on the board shows where it goes.
+- **Prize booths buy by themselves** when you pass or stop with enough tickets (the question had one sensible answer
+  and was a stop on every lap).
+- New bulletins: Free Shortcut (no toll), Strongman Day (striker ×2), Prize Card Party (everyone draws a card), Big
+  Pot Night (Steal or Share pot 12). New bonus ribbon: Bell Ringer.
+- Both boards: five passive spaces each became the new events (Fairground: High Striker, Fortune Teller, Shell Game,
+  Steal or Share, Tomato Toss, Cannon; Pier the same with a Strongman Bell and Pier Cannon). Positions are unchanged
+  (the fit files are keyed by space id), so the painted backdrops and the Halloween repaint still line up.
+
+**Pacing** (sim time per turn, 4 players, 40 seeds x 5 rounds; "quick" = players tap within about a second):
+ROLL 12 → 9 s, dice 1.1 → 0.7 s, a step 330 → 270 ms, ask 8 → 6 s, a plain result 1.7 → 1.3 s, an empty space 0.5 →
+0.3 s, bulletin 4.2 → 2.6 s, no booth question. Quick players: **4.7 s → 4.1 s a turn** on average (longest 8.6 → 9.0 s,
+now with a live event on most special spaces); nobody tapping at all: **19.5 s → 15.7 s**. The client catches up when
+it falls behind (a queue of more than 2 animations plays 1.6x, more than 4 plays 3x), and several pieces move at once
+(Tomato Toss, the Parade, the carousel).
+
+Tests: `tests/board.test.js` (+12: the shared timing rules, each event with real taps and with nobody tapping, every
+prize card, the trap, the toll, the cannon, a player leaving mid-event, and 48 whole 4-player matches on both boards
+in dice and card modes with bots tapping, every event and card seen, no turn longer than 9.5 s).
+
 ## Accounts (2026-10-23)
 
 The owner: "sign in optional. QR code to sign in using your phone on all games … I'd like to use my TV account for the

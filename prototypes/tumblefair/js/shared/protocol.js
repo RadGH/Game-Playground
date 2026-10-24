@@ -67,6 +67,7 @@ export const CLIENT_MSGS = Object.freeze({
   ping:    { fields: { at: 'num' }, rate: 2, burst: 6 },
   rate:    { fields: { game: 'str:40', v: 'int', why: '?str:120' }, rate: 2, burst: 10 },   // round 7: 👍/👎 a minigame you played (+ reasons)
   rooms:   { fields: {}, rate: 1, burst: 4 },                         // round 7: the public games list
+  mygames: { fields: {}, rate: 1, burst: 4 },                         // round 10 (#28/#29): my play counts + ratings
 });
 
 function typeOk(v, type) {

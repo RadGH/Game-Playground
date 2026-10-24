@@ -289,6 +289,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     report('played', { game: game.id, mode, players: game.players.length, difficulty: game.difficulty, season: season(), seconds: Math.round(((now() - (game.startedAt || now())) / 1000) * 10) / 10, limit: game.def.meta.seconds,
       endedEarly: !!game.inst.over, dropped: game.gone.size + game.players.filter(pid => !members.get(pid)?.connected).length, coop: res.coop ? !!res.coop.success : null, allTied: !res.coop && (res.order?.length || 0) <= 1 && game.players.length > 1,
       scoreSpread: scores.length > 1 ? Math.max(...scores) - Math.min(...scores) : null });
+    for (const pid of game.players) { const m = members.get(pid); if (m?.token) profiles?.played?.(m.token, game.id); }   // round 10 (#28/#29): the "My games" play count
     game = null;
     for (const m of members.values()) m.skip = false;
     setPhase('results', msg, TIMES.RESULTS_MS);
@@ -398,6 +399,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
         const key = `${msg.game}:${m.pid}`, why = cleanReasons(msg.v, msg.why), prev = ratings.get(key);
         if (prev && prev.v === msg.v && prev.why.join() === why.join()) return;
         ratings.set(key, { v: msg.v, why });
+        if (m.token) profiles?.rated?.(m.token, msg.game, msg.v, why);              // round 10 (#28): the "My games" like history
         report('rate', { game: msg.game, v: msg.v, why, change: !!prev, players: playedBy.get(msg.game).size, difficulty: opts.difficulty, mode: match?.mode || null, voter: `${code}:${m.pid}` });
         return send(m, { t: 'rated', game: msg.game, v: msg.v, why });
       }

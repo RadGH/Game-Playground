@@ -141,7 +141,7 @@ export const GAMES = Object.freeze({
    "blurb": "Grab, carry, and stack blocks to build the tallest tower!",
    "how": [
     "GRAB a block in the middle, carry it to your pad, press GRAB again to stack it.",
-    "Gold blocks count double.",
+    "Each block is 1 point, gold blocks 2.",
     "SHOVE a carrier to make them drop it. Grab from a rival pad to steal their top block!"
    ],
    "kind": "arena",
@@ -149,7 +149,7 @@ export const GAMES = Object.freeze({
    "max": 4,
    "seconds": 60,
    "scoring": "points",
-   "unit": "blocks",
+   "unit": "points",
    "tags": [
     "action"
    ],

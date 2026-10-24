@@ -93,6 +93,7 @@ export function createHub({ now = () => Date.now(), data, profiles, build = 'dev
         }
         case 'leave': leave(); return send({ t: 'left' });
         case 'rooms': return send({ t: 'rooms', list: publicList() });
+        case 'mygames': return send({ t: 'mygames', list: profiles.history(S.profile.token) });   // round 10 (#28/#29)
         case 'profile': {
           const out = profiles.update(S.profile.token, msg);
           send(me());

@@ -369,3 +369,7 @@ body[data-phase=game] .qr-btn { right: calc(var(--sr) + 76px); }
 .vote-card { position: relative; }
 /* Custom mode's list is taller than a phone: start at the top (a centred column can't scroll to its own top) */
 #screen.vote.pick { align-content: start; }
+/* round 10 (report #21): the minigame's own score reads first on the results card, and each card says what its numbers count */
+.results-card .places .score { font-size: 16px; font-weight: 900; color: var(--ink); }
+.places-key { margin: 0; font-size: 12px; }
+@media (max-width: 520px) { .results-card .places .score { font-size: 15px; } }

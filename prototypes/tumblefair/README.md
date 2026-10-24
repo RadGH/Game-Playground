@@ -407,6 +407,45 @@ visible when they glimmer, holes freeze over, B chips ice). Shared pieces:
   is solid now and only the host's Start button stays stuck to the bottom), and the board's top bar ran under the
   ☰ button (it stops 92 px from the edge now).
 
+## Round 10 (2026-10-24)
+
+Live reports #19-#29 (owner and a friend, phones at 402x684). These items were fixed in one batch:
+- **Long Drive is less busy (#19):** a phone that plays keeps the wind and its last drive ("211 yards!", "Pond! —
+  doesn't count") INSIDE its swing panel, so nothing floats over the fairway where the balls land. An upright phone
+  shows three small yardage boards instead of five, pin labels are short ("211"), and someone else's fades to just the
+  flag after 2.5 s. The floating wind badge is now only on a watching screen.
+- **Secret Architect says what to do (#20):** a headline for who you are this round ("You are the ARCHITECT", "Copy
+  Pip's secret picture") and a numbered "do this now" box for each role and phase. There is a caption on the Architect's
+  picture ("Only you can see this… tap to drop your pin/cross"), a pin/cross key over the builder's grid, and the grid
+  is greyed out while you wait. The how-text was rewritten. On short phones the Architect's picture is smaller, so the
+  tools and the first hints fit without scrolling.
+- **The results and final cards say what their numbers mean (#21):** the bot-played check
+  (`tests/score-agree.test.js`: 73 games through a real room) found NO game whose top bar and results disagree. The
+  report fits the cards instead: the minigame score was the small grey line and the bold gold number was the prize,
+  and the final card showed bare 🎀/🎟 numbers. A player can win the fair on a bonus ribbon with the same tickets as
+  you. Now (`js/client/scoretext.js`) the results card's minigame score reads first ("5 points"), a key line says
+  "Score in this game · prize for the whole fair", the final rows read "1 ribbon · 18 tickets", and a line says how the
+  fair is won. Stack Attack counts **points** now (a gold block is 2). It used to say "blocks", and its tower label
+  said "5 high" over a tower three blocks tall.
+- **Two Truths, One Goblin makes sense (#22):** the claims used to be a deck of silly stories, and which ones were
+  "true" was picked at random, so there was nothing to go on. Now every claim is a real fact about the Teller
+  (`cards.js` `factsAbout`). Some you can check on their chip ("My colour is Red.", "My name has 4 letters.", "I have 2
+  points right now.") and some you have to remember ("Last round I caught the Goblin.", "This is my second turn as the
+  Teller."). A Goblin is the same kind of fact with one thing changed, and each deal mixes one you can check with one
+  you have to remember. The Teller's real choice is now the sneakier Goblin. There is about half as long again to read
+  (guess 14-16 s, prep 10-12 s, reveal 5-6 s; `meta.seconds` 120), and a "do this now" line at the top.
+- **Safecracker: Listen is a choice, not the way to play (#24):** it used to work up to len-1 times a safe from the
+  first second, for 3 points each. Now it is once a safe, only after 2 guesses of your own, costs 6 points and 4 s.
+  The button says when it unlocks. The bots and Nimble Nell never listened, so they are unchanged.
+- **My games (#28, #29):** ☰ → **My games** (`js/client/mygames.js` + `css/mygames.css`) lists every minigame you have
+  played: how many times, when, and your latest 👍/👎 with its reasons. You can filter it (all / liked / not for me /
+  not rated) and sort it (recent / most played / A-Z), and the totals sit at the top. It is kept in your profile
+  (`profiles.played / rated / history`, `p.games`, at most 300 ids), so a signed-in player's list follows the account.
+  The room records it: `profiles?.played?.(m.token, game.id)` for each player when a minigame ends (`endGame`), and
+  `profiles?.rated?.(m.token, game, v, why)` when a rating is accepted. Message `mygames {}` → `{ t: 'mygames',
+  list: [{ id, n, last, v, why }] }`. A reason id that is no longer in `RATE_REASONS` is not shown. Tests:
+  `tests/mygames.test.js`.
+
 ## Accounts (2026-10-23)
 
 The owner: "sign in optional. QR code to sign in using your phone on all games … I'd like to use my TV account for the

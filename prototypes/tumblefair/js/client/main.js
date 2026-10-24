@@ -16,6 +16,8 @@ import { btnText } from './buttons.js';
 import { createPadNav } from './padnav.js';
 import { createSounds } from './sounds.js';
 import { installFeedback } from './feedback.js';
+import { createMyGames } from './mygames.js';              // round 10 (#28/#29): ☰ → My games
+import { gameScoreText, awardText, finalScoreText, finalHowText, resultsKeyText } from './scoretext.js';   // round 10 (#21): what each number on the cards counts
 import { SEATS, cleanCode, CODE_LENGTH, RATE_REASONS, FAVOUR } from '../shared/protocol.js';
 import { tally, deviceKind } from './tally.js';
 import { account } from '../../../../shared/rgs-account.js';          // games.radgh.com accounts (2026-10-23): optional
@@ -57,6 +59,7 @@ function setSeason(id) {
   if (id === 'halloween') { const b = document.createElement('div'); b.className = 'bats'; b.innerHTML = '<i></i><i></i><i></i>'; document.body.append(b); }
 }
 setSeason(seasonByDate());
+const myGames = createMyGames({ net, games: GAMES, reasons: RATE_REASONS, sfx: n => sfx(n) });
 const fb = installFeedback({ stage, net, getS: () => S });            // for tests and the console; fb.open() = the form (round 7: "Tell us more")
 tally('page_view', { device: deviceKind(), invite: !!q.get('code'), display: q.get('display') === '1' });
 
@@ -325,11 +328,11 @@ function showIntro() {
 function showResults() {
   const pm = S.pm, m = GAMES[pm.game].meta, me = mine();
   let place = 0; const rows = [];
-  for (const g of pm.result.order) { for (const pid of g) { const mem = members().find(x => x.pid === pid); if (mem) rows.push(`<li class="p${place + 1}"><span class="pl">${pm.result.coop ? '' : ['1st', '2nd', '3rd', '4th'][place]}</span>${chipOf(mem)}<span class="score">${pm.result.scores?.[pid] ?? ''} ${esc(pm.result.scores?.[pid] === 1 ? String(pm.result.unit || '').replace(/s$/, '') : pm.result.unit || '')}</span><span class="award">+${pm.award[pid] ?? 0} ${pm.unit === 'tickets' ? ICON.ticket : ''}${pm.unit}</span></li>`); } place += g.length; }
+  for (const g of pm.result.order) { for (const pid of g) { const mem = members().find(x => x.pid === pid); if (mem) rows.push(`<li class="p${place + 1}"><span class="pl">${pm.result.coop ? '' : ['1st', '2nd', '3rd', '4th'][place]}</span>${chipOf(mem)}<span class="score">${esc(gameScoreText(pm.result.scores?.[pid], pm.result.unit))}</span><span class="award">${pm.unit === 'tickets' ? ICON.ticket : ''}${esc(awardText(pm.award[pid], pm.unit))}</span></li>`); } place += g.length; }
   setScreen('results', `<div class="panel results-card"><h1 class="shout">${esc(m.title)}</h1>
     ${pm.result.coop ? `<p class="blurb">${pm.result.coop.success ? 'You did it together!' : 'So close. Better luck next time!'}</p>` : ''}
     ${pm.mul > 1 ? `<p class="blurb double">Double Prize Day: tickets x${pm.mul}!</p>` : ''}
-    <ol class="places">${rows.join('')}</ol>
+    <p class="note places-key">${esc(resultsKeyText(pm.unit))}</p><ol class="places">${rows.join('')}</ol>
     ${pm.teams ? `<p class="team-line">${pm.teams.map(t => `<b class="team t${t.team}">${esc(t.name)} ${pm.unit === 'tickets' ? t.tickets + ' tickets' : t.points + ' pts'}</b>`).join(' ')}</p>` : ''}
     ${rateBox(pm.game)}
     ${me?.seat != null ? `<button class="btn big primary" data-act="skip">${S.skips.includes(me.pid) ? 'Ready ✓' : 'Continue'}</button>` : ''}<p class="note">Next in <b class="count">${left()}</b></p></div>`);
@@ -375,7 +378,8 @@ function showFinal() {
   const head = teamWin ? (teamWin.length > 1 ? "It's a draw!" : `Team ${teamWin[0].name} wins!`) : pm.standings.length > 1 ? `${win.join(' & ')} win${win.length > 1 ? '' : 's'}!` : 'Nice run!';
   setScreen('final', `<div class="panel final-card"><h1 class="shout">${esc(head)}</h1>
     ${pm.teams ? `<p class="team-line">${pm.teams.map(t => `<b class="team t${t.team}">${esc(t.name)} ${pm.mode === 'board' ? `${t.ribbons} ribbons · ${t.tickets} tickets` : `${t.points} pts`}</b>`).join(' ')}</p>` : ''}
-    <ol class="places">${pm.standings.map(r => { const mem = members().find(m => m.pid === r.pid); return mem ? `<li class="p${r.place}"><span class="pl">${['1st', '2nd', '3rd', '4th'][r.place - 1]}</span>${chipOf(mem)}<span class="score">${pm.mode === 'board' ? `${ICON.ribbon}${r.ribbons} ${ICON.ticket}${r.tickets}` : `${r.points} pts`}</span><span class="award">+${pm.payout[r.pid] ?? 0} ${ICON.coin}coins</span></li>` : ''; }).join('')}</ol>
+    <ol class="places">${pm.standings.map(r => { const mem = members().find(m => m.pid === r.pid); return mem ? `<li class="p${r.place}"><span class="pl">${['1st', '2nd', '3rd', '4th'][r.place - 1]}</span>${chipOf(mem)}<span class="score">${esc(finalScoreText(r, pm.mode))}</span><span class="award">+${pm.payout[r.pid] ?? 0} ${ICON.coin}coins</span></li>` : ''; }).join('')}</ol>
+    <p class="note places-key">${esc(finalHowText(pm.mode, S.room?.match?.goal || 0))}</p>
     <p class="note">Coins buy costumes. They never help you win.</p>
     ${me?.seat != null ? `<button class="btn big primary" data-act="skip">${S.skips.includes(me.pid) ? 'Ready ✓' : 'Back to the lobby'}</button>` : ''}<p class="note">Lobby in <b class="count">${left()}</b></p></div>`);
   hud.innerHTML = ''; sfx('win');
@@ -674,6 +678,7 @@ function openMenu() {
   el.innerHTML = `<div class="panel"><h2>Menu</h2>
     <button class="btn big primary" data-m="close">Back to ${playing ? 'the game' : inRoom ? 'the lobby' : 'the fair'}</button>
     ${inRoom ? '<button class="btn big" data-m="qr">Invite people (QR code)</button>' : ''}
+    <button class="btn big" data-m="mygames">My games</button>
     <button class="btn big" data-m="fb">Report a bug or idea</button>
     ${account.known ? `<button class="btn big" data-m="signout">Sign out (${esc(account.known.username || account.known.name || 'account')})</button>` : '<button class="btn big" data-m="signin">Sign in (optional)</button>'}
     <button class="btn big danger" data-m="home">${inRoom ? 'Leave to the main menu' : 'Main menu'}</button></div>`;
@@ -684,6 +689,7 @@ function openMenu() {
     if (m === 'close') closeModal();
     else if (m === 'qr') { closeModal(); showBigQr(); }
     else if (m === 'fb') { closeModal(); fb.open({ kind: 'idea' }); }
+    else if (m === 'mygames') { closeModal(); myGames.open(); }
     else if (m === 'signin') { closeModal(); openSignIn(ACCT); }
     else if (m === 'signout') { closeModal(); account.signOut(); }
     else if (m === 'home') {

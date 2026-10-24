@@ -25,9 +25,21 @@ export const RULES = {
   target: { speedMul: 0.5, names: ['Bonk-o', 'Dizzy', 'Wobbles'] },
 };
 const r2 = v => Math.round(v * 100) / 100;
+// Round 12: the rink is picked from the seed (same rules, same walls; the posts in the middle change, and so does the
+// floor). Sent in init() as `arena` so a phone predicts its own bumps off the posts. Post spots keep clear of the four
+// starting corners (±5.4) and the solo target cars' starts.
+export const RINKS = [
+  { id: 'pole', name: 'The Big Top', floor: '#2f4c8f', posts: [{ x: 0, z: 0, r: 0.75 }] },
+  { id: 'twin', name: 'Twin Poles', floor: '#6b2f8f', posts: [{ x: -3, z: 0.6, r: 0.7 }, { x: 3, z: -0.6, r: 0.7 }] },
+  { id: 'bumpers', name: 'Four Bumpers', floor: '#1f7a6b', posts: [{ x: -3.2, z: 2.6, r: 0.6 }, { x: 3.2, z: 2.6, r: 0.6 }, { x: -2.6, z: -2.2, r: 0.6 }, { x: 2.6, z: -2.2, r: 0.6 }] },
+  { id: 'drum', name: 'Bandstand', floor: '#8f3a2f', posts: [{ x: 0, z: 0.4, r: 1.6 }] },
+  { id: 'diamond', name: 'Diamond Posts', floor: '#2f6f8f', posts: [{ x: 0, z: 3, r: 0.55 }, { x: 0, z: -2.4, r: 0.55 }, { x: -3.6, z: 0.3, r: 0.55 }, { x: 3.6, z: 0.3, r: 0.55 }] },
+];
+export const rinkFor = seed => RINKS[Math.abs(Math.floor(seed || 0)) % RINKS.length];
 
-export function create({ rng, players }) {
-  const n = players.length, solo = n === 1, A = meta.arena, bodies = new Map();
+export function create({ seed = 0, rng, players }) {
+  const rink = rinkFor(seed), A = { ...meta.arena, posts: rink.posts.map(p => ({ ...p })) };       // the rink, from the seed (not the rng: the rest of the game rolls exactly as before)
+  const n = players.length, solo = n === 1, bodies = new Map();
   const corners = [[-5.4, 5.4], [5.4, -5.4], [5.4, 5.4], [-5.4, -5.4]];
   const cars = new Map();          // id -> car (players by pid, targets by negative id)
   players.forEach((p, i) => { const [x, z] = corners[i], b = makeBody(x, z, r2(Math.atan2(-x, -z))); b.flags = F.FROZEN; bodies.set(p.pid, b); cars.set(p.pid, { id: p.pid, b, target: false, pts: 0, spin: 0, immune: 0, turbo: 0 }); });
@@ -80,7 +92,7 @@ export function create({ rng, players }) {
   }
   return {
     bodies, events,
-    init: () => ({ solo, targets: [...cars.values()].filter(c => c.target).map(c => ({ id: c.id, name: c.name })), left: Math.ceil(time) }),
+    init: () => ({ arena: A, rink: rink.id, rinkName: rink.name, floor: rink.floor, solo, targets: [...cars.values()].filter(c => c.target).map(c => ({ id: c.id, name: c.name })), left: Math.ceil(time) }),
     input(pid, inp) {
       const c = cars.get(pid); if (!c || over) return;
       if (!live()) { stepBody(c.b, null, meta.move, A); return; }
@@ -119,7 +131,7 @@ export function create({ rng, players }) {
         nextPick = rng.range(RULES.pickEvery[0], RULES.pickEvery[1]);
         if (picks.length < RULES.pickMax) for (let k = 0; k < 12; k++) {
           const x = r2(rng.range(-6.4, 6.4)), z = r2(rng.range(-6.4, 6.4));
-          if (Math.hypot(x, z) < 2) continue;
+          if (A.posts.some(o => Math.hypot(x - o.x, z - o.z) < o.r + 1.2)) continue;
           if ([...cars.values()].some(c => Math.hypot(c.b.x - x, c.b.z - z) < 2.5) && k < 11) continue;
           picks.push({ id: ++pid0, x, z, kind: rng.chance(0.55) ? 'star' : 'zap' }); break;
         }

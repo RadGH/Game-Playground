@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
 import { F, DT } from '../js/shared/arena.js';
-import { meta, create, RULES } from '../js/games/bumper-bash/sim.js';
+import { meta, create, RULES, RINKS, rinkFor } from '../js/games/bumper-bash/sim.js';
 
 const make = (n, seed = 3) => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: 60 + i, seat: i, name: 'P' + i })), difficulty: 'normal' });
 function tick(g, inputs = {}) {
@@ -43,7 +43,7 @@ test('nobody moves during the countdown', () => {
 });
 
 for (const [zone, yaw, pts] of [['rear', Math.PI / 2, 3], ['side', 0, 2], ['front', -Math.PI / 2, 1]]) test(`a ${zone} hit scores ${pts} and spins the victim out (immune for a moment)`, () => {
-  const g = make(3, 4), [a, b] = g.bodies.keys(); toGo(g);
+  const g = make(3, 5), [a, b] = g.bodies.keys(); toGo(g);      // seed 5 = the one-pole rink, nothing at (0, 3)
   const A = g.bodies.get(a), B = g.bodies.get(b);
   set(A, -1.2, 3, Math.PI / 2, 6); set(B, 0, 3, yaw, 0);
   const ev = tick(g, { [a]: { mx: 1, mz: 0, b: 0 } });
@@ -88,4 +88,25 @@ test('equal scores tie; same seed same match', () => {
   const r = checkResult(g, 4); assert.equal(r.order.length, 1, 'nobody moved: one shared place');
   const run = () => { const g2 = make(3, 8); const ev = []; let i = 0; while (!g2.over && i++ < 3000) ev.push(...tick(g2, pid => chase(g2, pid))); return JSON.stringify(ev); };
   assert.equal(run(), run());
+});
+
+test('round 12: every rink is picked by some seed, is sent in init, and bots play it to the end out of the posts', () => {
+  assert.equal(rinkFor(5).id, 'pole');
+  const seen = new Set();
+  for (const [k, rink] of RINKS.entries()) for (const n of [1, 2, 3, 4]) {
+    const g = make(n, k + 5 * n); assert.equal(rinkFor(k + 5 * n).id, rink.id); seen.add(rink.id);
+    const init = g.init(); assert.equal(init.rink, rink.id); assert.deepEqual(init.arena.posts, rink.posts);
+    toGo(g); let i = 0, bashes = 0;
+    while (!g.over && i++ < (meta.seconds + 5) / DT) {
+      bashes += tick(g, pid => chase(g, pid)).filter(e => e.e === 'bash').length;
+      for (const b of g.bodies.values()) {
+        assert.ok(Math.abs(b.x) <= meta.arena.hw && Math.abs(b.z) <= meta.arena.hd);
+        for (const o of rink.posts) assert.ok(Math.hypot(b.x - o.x, b.z - o.z) > o.r + 0.2, `${rink.id}: a car inside a post`);
+      }
+      for (const p of g.picks) for (const o of rink.posts) assert.ok(Math.hypot(p.x - o.x, p.z - o.z) >= o.r + 1.2, 'a pickup on a post');
+    }
+    assert.ok(g.over); checkResult(g, n);
+    if (n > 1) assert.ok(bashes > 0, `${rink.id} ${n}p: somebody got bashed`);
+  }
+  assert.equal(seen.size, RINKS.length);
 });

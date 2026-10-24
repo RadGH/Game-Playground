@@ -571,6 +571,55 @@ each one verb, 40-70 s, 2-3 lines of how-text, built for a 402x684 phone:
   for 1-4 players, a good player beats a sloppy one at every difficulty, determinism, small state); UI bots for the
   four screen games in `tests/helpers.js`. Card art: Codex (`assets/art/card-<id>.webp`).
 
+### Fair games
+
+The other five of the owner's ten ("Generate … 10 other minigames based on feedback"), built from the same ratings:
+one clear verb, short, physical or memory, close funny results. Five classic fair stalls, 45-70 s, 3 lines of how-text,
+phone portrait first:
+- **Bumper Boats** (`bumper-boats`, arena, 1-4, 64 s): round tub boats on a round pond (drifty water: `move.accel`
+  2.4), the stick paddles and A squirts a water cannon the way you point — it shoves any boat in the jet away (a short
+  stun so the push carries), nudges you back, and marks you as the last one to touch it. Points come from sending
+  OTHER boats into trouble within 4 s of touching them: the whirlpool in the middle pulls boats in (down the drain =
+  +3 to the pusher, -1 to the boat, which pops up at the rim 1.6 s later); three fountains glide round the rim,
+  bubble, then spout and fling anyone on them (+2 to the pusher); rubber ducks are +1. Bumps also give the credit (the
+  boat that was driving harder). Solo: three CPU duck boats (one with two players). Difficulty: whirlpool pull and
+  fountain pace.
+- **Downhill Derby** (`downhill-derby`, arena, 1-4, 64 s): soapbox carts down a 284 m hill (`move.mode: 'car'`; down
+  the hill is up the screen). Hold A to TUCK (F.BOOST, x1.42) — but a tucked cart turning faster than 0.55 rad/s builds
+  wobble and tips over at 1 (1.3 s on its side). Hay bales are `arena.blocks` (sent in init, so the phone predicts its
+  own crash; a crash is a sudden loss of speed next to one); puddles are F.SLOW; a ramp at speed is 0.6-1 s of air
+  over the puddle behind it and a landing boost. First down wins; once someone finishes the rest have 12 s; scores are
+  metres down the hill (finish order first). The camera follows your own cart on an upright phone and the pack on a
+  TV; a strip on the right shows everyone's place. Solo: race Pip Pedalwell and Granny Gearbox (faster on hard).
+  `driver()` in the sim is the CPU and the tests' bot.
+- **Carousel Recall** (`carousel-recall`, screen, 1-4, 84 s): a merry-go-round lights its animals in order, each with
+  its own note, then everyone taps them back at once on a big 3x2 (or 4x2) grid of animal buttons. The SAME tune every
+  round with one more animal on the end (start 2 / 3 / 3). A slip = out for that round only; 1 point a right tap, +2 for
+  the whole tune, +1 to the first to finish. Rounds stop when the next one would not fit the clock. Easy 5 animals and
+  a slower show, hard 8 and quicker. Solo medals 20 / 36 / 52.
+- **Pie Toss** (`pie-toss`, screen, 1-4, 54 s): painted face cut-outs slide along three rails of a pie booth (back
+  small and quick, front big and slow) or pop up from behind the counter; tap the booth to throw a pie there. It lands
+  0.42-0.56 s later, so you lead the face. Plain 1, the gold face 3 (quicker), Granny's cut-out -3 (never below 0).
+  Everyone throws at the same faces, so a splat can be stolen. One pie per 0.5-0.65 s. Timing like Apple Bobbing: the
+  whole show is a fixed function of the clock (in init), the phone sends `throw { x, y, t }` and the server lands the
+  pie at t + flight against where the faces were then. Solo medals 12 / 22 / 32.
+- **Ring Toss** (`ring-toss`, screen, 1-4, 66 s): a table of 18 bottles in three rows slides side to side. Two taps
+  (Long Drive's meters): the AIM needle sweeps, then the POWER bar runs while a marker slides up your dashed aim line;
+  the ring flies 0.8 s while the table keeps moving, so lead it. Ringer = front 1 / middle 2 / back 3 / the gold bottle
+  8; a near miss clinks off the rim and about one rim hit in ten bounces onto the next neck (a lucky ringer). Wind from
+  ring 5, the same for everyone, shown as an arrow. Eight rings each; it ends when everyone has thrown. Rings stack on
+  the necks in seat colours. Solo medals 8 / 16 / 24.
+- **`js/games/toss-kit.js`** (pure, sim + view): `pingPong` / `sweep` meters, `arcY`, `phoneTime` (checks the time a
+  phone says it threw at — not ahead, not too old, not before its last throw + a gap), `placeOrder` and the browser's
+  `createPhoneClock` (counts from when it saw play start, catches up on the server's half-second clock).
+- Halloween (looks only; all five are in `tests/halloween-reskins.test.js`): a night pond with a green-glowing swirl
+  and orange/purple tubes, pumpkins down the hill, a spooky carousel (bat, black cat, pumpkin, Frankie, ghost, owl,
+  spider, mummy), spooky pie faces (Granny keeps her glasses and gets an orange bow; the witch has the hat), potion
+  bottles and a pumpkin for the gold one.
+- Tests: `tests/{bumper-boats,downhill-derby,carousel-recall,pie-toss,ring-toss}.test.js` (whole bot games for 1-4
+  players, a good player beats a sloppy one at every difficulty, determinism, small state, the rules one by one); UI
+  bots for the three screen games in `tests/helpers.js`. Card art: Codex (`assets/art/card-<id>.webp`).
+
 ## Accounts (2026-10-23)
 
 The owner: "sign in optional. QR code to sign in using your phone on all games … I'd like to use my TV account for the

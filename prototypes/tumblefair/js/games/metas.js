@@ -3201,6 +3201,157 @@ export const GAMES = Object.freeze({
     "a": "Done"
    }
   }
+ },
+ "bumper-boats": {
+  "meta": {
+   "id": "bumper-boats",
+   "title": "Bumper Boats",
+   "blurb": "Squirt the other boats down the whirlpool and onto the fountains!",
+   "how": [
+    "Paddle with the stick. A squirts water the way you point.",
+    "Push a boat down the whirlpool for 3, onto a spouting fountain for 2.",
+    "Grab rubber ducks for 1. Do not go down the drain yourself!"
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 64,
+   "scoring": "points",
+   "unit": "pts",
+   "tags": [
+    "action"
+   ],
+   "controls": {
+    "stick": true,
+    "a": "Squirt"
+   },
+   "move": {
+    "speed": 4.4,
+    "accel": 2.4,
+    "stunDrag": 1.1
+   },
+   "arena": {
+    "shape": "circle",
+    "r": 8.6,
+    "wall": true
+   },
+   "pitch": 62,
+   "card": "card-bumper-boats",
+   "css": true
+  }
+ },
+ "downhill-derby": {
+  "meta": {
+   "id": "downhill-derby",
+   "title": "Downhill Derby",
+   "blurb": "Race your soapbox cart to the bottom of the hill!",
+   "how": [
+    "Point the stick where you want to go. Down the hill is up the screen.",
+    "Hold A to tuck for speed, but a tucked cart wobbles in turns!",
+    "Dodge hay bales and puddles. Ramps make you fly."
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 64,
+   "scoring": "points",
+   "unit": "metres",
+   "tags": [
+    "action"
+   ],
+   "controls": {
+    "stick": true,
+    "a": "Tuck"
+   },
+   "move": {
+    "mode": "car",
+    "speed": 7.2,
+    "accel": 2.4,
+    "turn": 3,
+    "grip": 6.5,
+    "boostMul": 1.42,
+    "slowMul": 0.5,
+    "stunDrag": 2.2
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 6.5,
+    "hd": 150,
+    "wall": true
+   },
+   "pitch": 46,
+   "card": "card-downhill-derby",
+   "css": true
+  }
+ },
+ "carousel-recall": {
+  "meta": {
+   "id": "carousel-recall",
+   "title": "Carousel Recall",
+   "blurb": "Watch the carousel light up, then tap the animals back in order!",
+   "how": [
+    "Watch which animals light up, in order.",
+    "Then tap them back in the same order. A slip and you sit out the round.",
+    "Each round adds one more animal to the end."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 84,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "puzzle"
+   ],
+   "card": "card-carousel-recall",
+   "css": true
+  }
+ },
+ "pie-toss": {
+  "meta": {
+   "id": "pie-toss",
+   "title": "Pie Toss",
+   "blurb": "Splat the sliding faces with cream pies, but never Granny!",
+   "how": [
+    "Tap the booth to throw a pie there. It takes half a second to land!",
+    "Throw where a face is GOING. Gold faces are worth 3.",
+    "Splat Granny and you lose 3 points."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 54,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-pie-toss",
+   "css": true
+  }
+ },
+ "ring-toss": {
+  "meta": {
+   "id": "ring-toss",
+   "title": "Ring Toss",
+   "blurb": "Land rings round the bottle necks on a sliding table!",
+   "how": [
+    "Tap to set your AIM, then tap again to throw when the marker is far enough.",
+    "The table slides while the ring flies, so throw a little ahead.",
+    "Back bottles score more. A ringer on the GOLD bottle is 8! Watch the wind later on."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 66,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-ring-toss",
+   "css": true
+  }
  }
 });
 export const gameIds = () => Object.keys(GAMES);

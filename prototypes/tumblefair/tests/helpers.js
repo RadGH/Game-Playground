@@ -16,6 +16,8 @@ import { SPOTS as hfSpots, PLAY as hfPlay } from '../js/games/hoop-frenzy/sim.js
 import { SPOTS as lsSpots, PH as lsPH } from '../js/games/letter-shot/sim.js';
 import { idealPower as hkIdeal } from '../js/games/hoops-kit.js';
 import { balloonAt as bdAt, FLY_S as bdFly } from '../js/games/balloon-darts/sim.js';
+import { targetAt as ptAt } from '../js/games/pie-toss/sim.js';
+import { shift as rtShift, TW as rtTW, AIM_X as rtAimX } from '../js/games/ring-toss/sim.js';
 import { appleX as abX, settle as abSettle, bite as abBite, newLane as abLane } from '../js/games/apple-bobbing/sim.js';
 
 const json = p => JSON.parse(readFileSync(fileURLToPath(new URL('../' + p, import.meta.url)), 'utf8'));
@@ -66,6 +68,34 @@ export function world({ seed = 7, report = () => {}, start = 1000, ratings = und
 const DT_TABLE = {};   // defuse-together bots: room code:round:module -> the rule lines read out so far
 /** Presses that make sense in each non-arena game, so bots can finish them. One entry per game id. */
 export const UI_BOTS = {
+  // ---- round 11 fair games (bumper-boats + downhill-derby are arena games; these three are screens) ----
+  // carousel-recall: writes down each lit animal during the show, then taps them back (every second player slips at 5)
+  'carousel-recall': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (!g || !k) return; const seen = k.crSeen || (k.crSeen = []);
+    if (g.phase === 'show' && g.lit >= 0) seen[g.k] = g.lit;
+    if (g.phase !== 'go' || g.out.includes(P.pid) || g.done.includes(P.pid)) return;
+    P.crT = (P.crT || 0) + 1; if (P.crT % 5) return;
+    const i = g.prog[P.pid], slip = P.pid % 2 === 0 && i >= 4, n = (k.crInit || (k.crInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init))?.animals || 5;
+    P.send({ t: 'act', a: 'tap', d: { r: g.round, i: slip ? ((seen[i] ?? 0) + 1) % n : seen[i] ?? 0 } });
+  },
+  // pie-toss: about once a second, throws where a face that is up WILL be when the pie lands (never at Granny)
+  'pie-toss': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'play' || !k) return;
+    const init = k.ptInit || (k.ptInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    if (k.ptLast != null && g.el - k.ptLast < 1) return;
+    const t = g.el, T = t + init.flight;
+    const c = init.targets.map(c2 => [c2, ptAt(c2, T)]).find(([c2, p]) => p && p.up >= 1 && c2.kind !== 'granny' && p.x > 6 && p.x < init.bw - 6); if (!c) return;
+    k.ptLast = t; P.send({ t: 'act', a: 'throw', d: { x: c[1].x + (P.pid % 3) * 3, y: c[1].y, t } });
+  },
+  // ring-toss: aims for a bottle where it will be when the ring lands; one ring a second and a half
+  'ring-toss': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'play' || !k || (g.n?.[P.pid] ?? 0) >= 8) return;
+    const init = k.rtInit || (k.rtInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    if (k.rtLast != null && g.el - k.rtLast < 1.5) return;
+    const t = g.el, n = g.n?.[P.pid] ?? 0, b = init.bottles[(P.pid * 3 + n * 5) % init.bottles.length];
+    const x = b.x + rtShift(init.table, t + init.flight) - (init.winds[n] || 0) * (0.4 + 0.6 * (b.d + 8) / 72);
+    k.rtLast = t; P.send({ t: 'act', a: 'toss', d: { aim: Math.max(-1, Math.min(1, (x - rtTW / 2) / rtAimX)), p: (b.d + 8) / 72, t } });
+  },
   // ---- round 11 silly games (balloon-darts, photo-booth, duck-derby, sketchy-copy; water-balloon-ambush is arena) ----
   // balloon-darts: a dart about every 0.7 s at a balloon that is not BOOM, aimed where it will be when the dart lands
   'balloon-darts': P => {

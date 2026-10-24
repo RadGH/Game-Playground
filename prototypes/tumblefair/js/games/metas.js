@@ -251,8 +251,8 @@ export const GAMES = Object.freeze({
    "title": "Laser Limbo",
    "blurb": "Jump and duck the sweeping lasers — last one standing!",
    "how": [
-    "Orange beams are LOW: press HOP to jump them.",
-    "Purple beams are HIGH: hold DUCK to crouch under them.",
+    "Lasers sweep the stage: press DODGE just before one reaches you.",
+    "You hop the orange low beams and duck the purple high ones by yourself.",
     "You have 3 lives. Last one standing wins!"
    ],
    "kind": "arena",
@@ -266,8 +266,7 @@ export const GAMES = Object.freeze({
    ],
    "controls": {
     "stick": true,
-    "a": "Hop",
-    "b": "Duck"
+    "a": "Dodge"
    },
    "move": {
     "speed": 5.6,
@@ -688,7 +687,7 @@ export const GAMES = Object.freeze({
    "title": "Tile Flip Race",
    "blurb": "Grab the tiles next to yours, every two seconds, before your rivals do!",
    "how": [
-    "Tap a tile next to your land. Every 2 seconds everyone's pick flips together.",
+    "Tap any tile: every 2 seconds your land grows one tile toward it.",
     "Stars are worth 2, gems 3. You can steal a rival's tile too.",
     "Pick the same tile as someone else and you both bounce off.",
     "Your biggest joined-up patch scores a bonus point per tile."
@@ -862,8 +861,8 @@ export const GAMES = Object.freeze({
    "blurb": "Flip your gates to roll the marble through the portals to the goal!",
    "how": [
     "A marble rolls by itself. Gates with your colour and shape are yours: tap to flip them.",
-    "Portals with the same letter are joined: in one, out the other.",
-    "Set every gate so the marble reaches the flag. Clear enough stages together to win!"
+    "The glowing trail shows where it will go: flip until it reaches the flag ✓.",
+    "Each stage is faster. Clear the goal number of stages together in time!"
    ],
    "kind": "ui",
    "min": 1,
@@ -1177,16 +1176,16 @@ export const GAMES = Object.freeze({
   "meta": {
    "id": "defuse-together",
    "title": "Defuse Together",
-   "blurb": "One holds the confetti cannon, the others hold the rule book — talk it out before it blows!",
+   "blurb": "One holds the confetti cannon, the others hold the rule book — shout out the right wire before it blows!",
    "how": [
-    "The DEVICE moves round the team: its holder describes it and taps.",
-    "Everyone else has a few torn pages of the RULE BOOK: read them out!",
-    "Mistakes burn the fuse. Defuse every module in time!"
+    "The DEVICE moves round the team: its holder says the CLUE out loud.",
+    "The others hold the RULE BOOK: \"clue → cut the RED wire\". Shout it!",
+    "A wrong wire burns the fuse. Cut all 5 in time!"
    ],
    "kind": "ui",
    "min": 1,
    "max": 4,
-   "seconds": 90,
+   "seconds": 80,
    "scoring": "coop",
    "unit": "points",
    "tags": [
@@ -1247,8 +1246,8 @@ export const GAMES = Object.freeze({
    "title": "Storm Shelter",
    "blurb": "Keep the shelter warm, dry and fed until the storm passes!",
    "how": [
-    "Every few seconds the storm throws an event: vote how to handle it.",
-    "Play one action card from your hand each beat.",
+    "Each beat the storm shows what it will hit: \"−2 Roof\".",
+    "Play ONE card from your hand to cover it before the beat ends.",
     "Talk it over: a meter tops out at 10, and if any hits 0 you lose!",
     "Survive all 13 beats."
    ],
@@ -1474,10 +1473,10 @@ export const GAMES = Object.freeze({
    "title": "Fizzpop Pass",
    "blurb": "Pass the fizzing pie before it pops — don’t be holding it when it goes SPLAT!",
    "how": [
-    "Got the pie? Bump into someone to pass it (or press A next to them).",
-    "It fizzes faster near the end — but nobody knows exactly when!",
-    "You cannot pass it straight back to who gave it to you.",
-    "Splatted = lose a life. Last one standing wins!"
+    "Got the pie? Bump into someone (or press PASS near them) to hand it over.",
+    "It fizzes faster near the end — nobody knows exactly when it pops.",
+    "No passing straight back: the giver wears a 🚫 for a moment.",
+    "Holding it at SPLAT = lose a life; everyone else gets +1."
    ],
    "kind": "arena",
    "min": 1,
@@ -1625,7 +1624,7 @@ export const GAMES = Object.freeze({
    "title": "Mole Mallet",
    "blurb": "Bonk the moles as they pop up — but not the bombs!",
    "how": [
-    "Moles pop out of the holes: run onto one and press BONK!",
+    "Moles pop out of the holes: run up to one and press BONK!",
     "Golden moles are worth 3, but they are quick.",
     "A mole in a black helmet is a BOMB — bonk it and you get dizzy.",
     "Bonk a player to make them dizzy too. Most bonks wins!"
@@ -2286,7 +2285,7 @@ export const GAMES = Object.freeze({
    "how": [
     "A swings your pillow at whoever is in front.",
     "Every bop raises their wobble %: they fly further.",
-    "Knock someone off the bed: +1. Fall off: -1.",
+    "Bop someone off the bed: +1. Only a bop sends you over.",
     "B hops out of the way."
    ],
    "kind": "arena",

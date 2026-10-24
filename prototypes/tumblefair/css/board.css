@@ -23,7 +23,7 @@
 .board-sub > * { pointer-events: auto; }
 .board-sub .round { background: var(--ink); color: #fff; border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 800; }
 #screen.board .mods { position: static; font-size: 12px; padding: 3px 9px; border-width: 2px; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bdie { position: absolute; top: calc(var(--st) + 50px); right: 10px; display: flex; gap: 4px; pointer-events: none; }
+.bdie { position: absolute; top: calc(var(--st) + 96px); right: 12px;   /* below the score strip and the ☰ / ! corner */ display: flex; gap: 4px; pointer-events: none; }
 .bdie i { width: 52px; height: 52px; display: grid; place-items: center; background: #fff; border: 4px solid var(--ink); border-radius: 13px; box-shadow: 0 4px 0 var(--ink); font: 900 34px/1 var(--font); font-style: normal; animation: btumble .55s cubic-bezier(.2, 1.4, .4, 1); }
 .bdie i.gold { background: linear-gradient(160deg, #fff6b0, #f2b600); } .bdie i.sticky { background: #ffd0ec; }
 @keyframes btumble { from { transform: translate(-40vw, 30vh) rotate(-720deg) scale(1.6); } }

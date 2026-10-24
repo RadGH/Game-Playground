@@ -1115,6 +1115,59 @@ Tests: `tests/board.test.js` (+12: the shared timing rules, each event with real
 prize card, the trap, the toll, the cannon, a player leaving mid-event, and 48 whole 4-player matches on both boards
 in dice and card modes with bots tapping, every event and card seen, no turn longer than 9.5 s).
 
+### Memory games
+
+The owner (2026-10-24): "Create a few more memory minigames." The memory games players already rate highly are Pin
+the Tail (9/0, look and then act from memory), Memory Heist (5/0, remember a vault) and the new Carousel Recall (repeat
+a growing tune). Each new game tests a DIFFERENT kind of memory from those and from Crow Count, Potion Mixer, Sketchy
+Copy, Monster Forecast and Shifty Portraits. All three are screen games for 1-4 players, use the lobby difficulty, can
+be played alone for medals, and draw from one new picture module, `js/games/memory-icons.js` (24 fair prizes, 24
+Halloween prizes, 8 foods, 8 Halloween treats, 10 customers with their own hats or monster looks; every picture has
+its own shape, so colour is never the only clue).
+- **Gone Missing!** (`prize-shelf`, screen, 1-4, 78 s): RECALL — which things were there? A prize stall's shelves
+  are shown for a few seconds. Then a shutter rattles down, and when it goes up some prizes have vanished in a puff of
+  sparkles. Tap the missing ones in a tray that also holds look-alike prizes that were never on the shelf. You get as
+  many taps as there are missing prizes, and every tap is final. Right = 3, and +1 for the first player to find that
+  prize. Five shelves. Family: 6-8 prizes, 1-2 gone, 4.6 s to look, and the gaps stay in place. Normal: 6-9 prizes,
+  1-3 gone, and the prizes that are left are SHUFFLED round the shelf, so the gaps give nothing away. Tricky: 8-12
+  prizes, 2-4 gone, a tray of 8. Solo medals at 50 / 75 / 95% of the most you could score. Which prizes went is never in
+  the state before the reveal. Keys 1-8.
+- **Pair Panic** (`pair-panic`, screen, 1-4, 62 s): WHERE things are, on one shared table. It is the pairs game with
+  no turns: everybody flips cards on the same table at once. Each table is shown face up for a PEEK, then everything
+  turns over. A flipped card turns over on every phone with the flipper's colour and initial, so you learn from the
+  others' flips too. A pair is 2 points, a streak adds +1 on the 2nd pair and +2 from the 3rd, and the last pair of a
+  table is +1. A miss stays up for about a second (everyone sees it) while you wait. A lone card flips back after a few
+  seconds. **SNATCH**: your second card may be one a rival is holding up on its own, and if it matches yours the pair
+  is yours. This came out of the bot games: with 3-4 players, the last few cards jammed with everybody holding one up
+  and no face-down card left to flip. The snatch makes that end the most exciting part instead. A cleared table deals
+  a new one. Family 4x4 with a 3 s peek; Normal 4x5 with 2.2 s; Tricky 4x6 with 1.4 s and shorter misses. Solo medals
+  20 / 40 / 64.
+- **Order Up!** (`order-up`, screen, 1-4, 76 s): WHO wanted WHAT. A line of customers at a food stand, each with a
+  different hat, shows their orders in speech bubbles. Then the bubbles pop and the customers come to the counter one
+  at a time. Tap the foods that customer wanted onto your tray, then SERVE. Each order scores 1 a right food and -1 a
+  wrong one (never below 0), +2 when it is exactly right, and +1 goes to the first player to serve the whole line. One
+  more customer joins the line every round (2, 3, 4…). Family: 5 foods and orders of 1-2. Normal: 6 foods and 1-3.
+  Tricky: 8 foods, 2-3 items, and the customers come back to the counter in a NEW order, so you must know them by their
+  hats. The tray is built on the phone and sent as one `serve`, so it needs one message per order. The tally shows
+  every real order next to what you served (wrong foods marked ✗). Unit: tips. Solo medals by difficulty
+  (14/22/30, 16/26/34, 16/26/38). Keys 1-8 + Enter.
+- Halloween (looks only; all three are in `tests/halloween-reskins.test.js`): Gone Ghostly! is a haunted stall with
+  purple stripes, a cobweb, a moon and a ghost on the shutter, selling Halloween prizes. Spooky Pairs has purple card
+  backs with a moon and a bat, and Halloween pictures. Monster Snacks has little monster customers (horns, bolts,
+  antennae, a ghost hood…) ordering candy apples, witch's brew, eyeball gum and gummy worms. The sims never see the
+  season: they send indices, and the view picks the plain or the Halloween picture.
+- Tests: `tests/{prize-shelf,pair-panic,order-up}.test.js`. They cover whole bot games for 1-4 players inside the
+  clock, a sharp memory beating a sloppy one at every difficulty (same speed, 5 seeds), the rules one by one (taps are
+  final, snatch, last pair, served in turn, no answers in the state early, nonsense ignored), determinism, small state
+  (< 400 chars), and a real room match with the UI bots, plain and Halloween. Bots exported from the sims
+  (`shelfBot`, `pairBot`, `orderBot`) know only what they saw in the public state, each with its own rng. UI bots for
+  all three are in `tests/helpers.js`. Kinds in `tags.js`: Gone Missing memory, Pair Panic memory + reaction, Order Up
+  memory. Card art: Codex (`assets/inbox/mem12` -> `assets/art/card-<id>.webp`). Codex could not write the files
+  itself (its shell transfer failed), so the pictures were picked up from its own output folder.
+- Checked in a browser on two 402x780 phones, plain and Halloween, at Family, Normal and Tricky, with no console
+  errors. Real players have not tried them yet. Likely knobs after a play-test: Pair Panic's peek length and how long a
+  lone card stays up, Gone Missing's study time, and how fast Order Up's line grows.
+
 ## Accounts (2026-10-23)
 
 The owner: "sign in optional. QR code to sign in using your phone on all games … I'd like to use my TV account for the

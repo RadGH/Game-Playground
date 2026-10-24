@@ -38,6 +38,7 @@ export const GAME_KINDS = Object.freeze({
   'patchwork-pal': ['memory', 'aim'], 'cauldron-bobbing': ['reaction'], 'shifty-portraits': ['memory'],
   'pumpkin-fling': ['aim'], 'monster-line-up': ['reaction', 'guess'], 'monster-makeover': ['create'],
   'broomstick-bumpers': ['brawl'], 'witchs-sweep': ['collect', 'dodge'], 'slime-slingers': ['aim', 'brawl'],
+  'prize-shelf': ['memory'], 'pair-panic': ['memory', 'reaction'], 'order-up': ['memory'],
 });
 
 export const kindsOf = id => GAME_KINDS[id] || [];

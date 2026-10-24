@@ -4193,6 +4193,85 @@ export const GAMES = Object.freeze({
    "card": "card-shifty-portraits",
    "css": true
   }
+ },
+ "prize-shelf": {
+  "meta": {
+   "id": "prize-shelf",
+   "title": "Gone Missing!",
+   "blurb": "Remember the prize shelf — then spot which prizes vanished!",
+   "how": [
+    "Look at the prize shelf. Remember every prize!",
+    "The shutter drops, and some prizes vanish.",
+    "Tap the missing ones in the tray. Right = 3, first to find it +1."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 78,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "puzzle"
+   ],
+   "card": "card-prize-shelf",
+   "css": true,
+   "controls": {
+    "a": "Pick"
+   }
+  }
+ },
+ "pair-panic": {
+  "meta": {
+   "id": "pair-panic",
+   "title": "Pair Panic",
+   "blurb": "Everyone flips at once — find the matching pairs before your friends do!",
+   "how": [
+    "Peek at the table, then every card turns face down.",
+    "Tap two cards: a match is yours, a miss flips back.",
+    "No turns! Watch the others' flips — and SNATCH a card a friend holds up."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 62,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "puzzle"
+   ],
+   "card": "card-pair-panic",
+   "css": true,
+   "controls": {
+    "a": "Flip"
+   }
+  }
+ },
+ "order-up": {
+  "meta": {
+   "id": "order-up",
+   "title": "Order Up!",
+   "blurb": "Remember who ordered what — then serve every customer right!",
+   "how": [
+    "Read every order while the bubbles are up.",
+    "Then serve each customer: tap their food, then SERVE.",
+    "Exactly right = +2 bonus. One more customer every round!"
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 76,
+   "scoring": "points",
+   "unit": "tips",
+   "tags": [
+    "puzzle"
+   ],
+   "card": "card-order-up",
+   "css": true,
+   "controls": {
+    "a": "Add food",
+    "b": "Serve"
+   }
+  }
  }
 });
 export const gameIds = () => Object.keys(GAMES);

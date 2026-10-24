@@ -82,6 +82,48 @@ export function world({ seed = 7, report = () => {}, start = 1000, ratings = und
 const DT_TABLE = {};   // defuse-together bots: room code:round:module -> the rule lines read out so far
 /** Presses that make sense in each non-arena game, so bots can finish them. One entry per game id. */
 export const UI_BOTS = {
+  // ---- round 12 memory games ----
+  // prize-shelf: writes down the shelf while it is shown, then taps the tray prizes it saw (even players get one wrong
+  // first whenever two or more are missing, so the scores differ)
+  'prize-shelf': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (!g || !k) return;
+    if (g.phase === 'study' && g.shelf) { k.psMem = g.shelf; k.psR = g.round; }
+    if (g.phase !== 'pick' || !g.tray || k.psDone === g.round) return; k.psDone = g.round;
+    const saw = k.psR === g.round ? k.psMem : [], right = g.tray.map((p, i) => (saw.includes(p) ? i : -1)).filter(i => i >= 0);
+    const wrong = g.tray.findIndex(p => !saw.includes(p)), picks = P.pid % 2 === 0 && g.need > 1 && wrong >= 0 ? [wrong, ...right] : right;
+    for (const i of picks.slice(0, g.need)) P.send({ t: 'act', a: 'pick', d: i });
+  },
+  // pair-panic: remembers every card it has seen face up (the peek and every flip); flips a known pair, else a card it
+  // has not seen, about every 0.4 s (odd players remember only half the peek)
+  'pair-panic': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (!g || !k) return;
+    const mem = k.ppMem || (k.ppMem = new Map());
+    if (g.b !== k.ppB) { k.ppB = g.b; mem.clear(); }
+    if (g.phase === 'peek' && g.peek) g.peek.forEach((p, i) => { if (P.pid % 2 === 0 || i % 2 === 0) mem.set(i, p); });
+    if (g.phase !== 'play' || !g.up) return;
+    for (const [i, p] of g.up) mem.set(i, p); for (const i of g.gone) mem.delete(i);
+    k.ppT = (k.ppT || 0) + 1; if (k.ppT % 8 || g.lock.includes(P.pid)) return;
+    const init = k.ppInit || (k.ppInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    const busy = new Set(g.up.map(u => u[0])), gone = new Set(g.gone), free = [...Array(init.cols * init.rows).keys()].filter(i => !busy.has(i) && !gone.has(i));
+    if (!free.length) return;
+    const mine = g.up.filter(u => u[2] === P.pid), unk = free.filter(i => !mem.has(i)), any = (unk.length ? unk : free)[(k.ppT + P.pid) % (unk.length || free.length)];
+    let pick = any;
+    if (mine.length === 1) pick = free.find(i => mem.get(i) === mine[0][1]) ?? any;
+    else if (!mine.length) { const seen = new Map(); for (const i of free) if (mem.has(i)) { if (seen.has(mem.get(i))) { pick = seen.get(mem.get(i)); break; } seen.set(mem.get(i), i); } }
+    else return;
+    P.send({ t: 'act', a: 'flip', d: pick });
+  },
+  // order-up: reads every bubble while they are up, then serves each customer at the counter what it read, one order
+  // a second (even players forget the last item of every third order)
+  'order-up': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (!g || !k) return;
+    if (g.phase === 'show' && g.orders) { k.ouMem = new Map(g.who.map((c, i) => [c, g.orders[i]])); k.ouR = g.round; }
+    if (g.phase !== 'serve' || !g.k || k.ouR !== g.round) return;
+    const kk = g.k[P.pid]; if (kk >= g.n || k.ouSent === g.round + ':' + kk) return;
+    k.ouT = (k.ouT || 0) + 1; if (k.ouT % 20) return; k.ouSent = g.round + ':' + kk;
+    let items = k.ouMem.get(g.who[g.queue[kk]]) || [0]; if (P.pid % 2 === 0 && kk % 3 === 2 && items.length > 1) items = items.slice(0, -1);
+    P.send({ t: 'act', a: 'serve', d: { r: g.round, k: kk, items } });
+  },
   // ---- round 12 Halloween games (fork A) ----
   // cauldron-bobbing: counts its own clock from 'play', bites when its eyeball is under its face AND up (every fourth
   // eyeball it ignores the bob, so it gets a "too deep" now and then), and leaves the toad alone

@@ -152,6 +152,7 @@ function showTitle() {
       <div class="join-row"><input id="code" maxlength="${CODE_LENGTH}" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${code}"><button class="btn big" data-act="join">Join</button></div>
       <input type="checkbox" id="as-display" hidden ${S.asDisplay ? 'checked' : ''}>
       <button class="btn small ghost watch-btn" data-act="watch">👀 Just watch a game (TV or sitting out)</button>
+      <button class="btn small ghost" data-act="mygames">My games: plays and likes</button>
       <div class="acct-slot"><span>Optional: sign in to keep your coins and costumes on every device</span></div>
       <p class="err">${esc(S.err)}</p>
     </div>
@@ -494,6 +495,7 @@ screen.addEventListener('click', e => {
     case 'start': net.send({ t: 'start' }); tally('start_match', { mode: S.room?.opts.mode, players: seated().length, public: !!S.room?.opts.public }); break;
     case 'kick': net.send({ t: 'kick', pid: +b.dataset.pid }); break;
     case 'votekick': net.send({ t: 'votekick', pid: +b.dataset.pid }); break;
+    case 'mygames': myGames.open(); break;
     case 'holidaymode': net.send({ t: 'opt', key: 'holidayMode', value: !!b.checked }); break;
     case 'pickgame': net.send({ t: 'pick', id: b.dataset.id }); break;
     case 'pickkind': S.pickKind = b.dataset.k; showPick(); break;

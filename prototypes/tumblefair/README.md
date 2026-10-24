@@ -446,6 +446,42 @@ Live reports #19-#29 (owner and a friend, phones at 402x684). These items were f
   list: [{ id, n, last, v, why }] }`. A reason id that is no longer in `RATE_REASONS` is not shown. Tests:
   `tests/mygames.test.js`.
 
+The owner's own asks and the rest of the reports (`js/sim/room.js`, `js/games/tags.js`, `tests/round10.test.js`):
+- **Halloween mode (owner):** the old Holidays row (Auto / Halloween / Holiday games only / Off) is gone. During a
+  holiday the lobby shows ONE box, "Halloween mode": ticked, the vote (or Custom's list) offers only Halloween
+  minigames; unticked, Halloween games are mixed into normal play — but only while it is October. Out of season the
+  box isn't shown and holiday games never come up. (`opts.holiday` still exists for tests and dev forcing a season.)
+- **Custom mode (owner, #28):** no board and no vote. After each minigame the host gets the whole list (phase `pick`,
+  filter chips by kind, games already played look faded) and taps the next one, or "Finish and see who won". Scores
+  like the Marathon. At most `LIMITS.CUSTOM_MAX` (40) games. Others see "The host is picking…".
+- **Golf mode (owner, #23):** a course of holes — the golf minigames (`kind` golf in tags.js: Putt Party, Chip-In,
+  Long Drive, and Haunted Hole in October), every hole once before any repeat, never the same twice running. Holes:
+  3 / 4 / 6 / 9.
+- **First to X tickets (owner):** board mode's "Win by" row: Rounds, or First to 60 / 100 / 150 / 200. A player's
+  total toward the goal is tickets in hand plus each ribbon at its price (10), so buying a ribbon never sets you back.
+  Checked after each minigame; no bonus-ribbon ceremony (it would move the goal after the fact); final rows sorted by
+  that total; never more than 30 rounds.
+- **Vote: a top-rated slot (owner, mid-round):** lobby "Vote offers": *One top-rated pick* (default: one card is the
+  best-rated unplayed game, drawn from the top four so it varies, ribboned "⭐ Top rated"), *Top rated only*, or
+  *Anything*. "Favour" ranks the special slot by one 👍 reason instead (Funny / Competitive / Teamwork / Skill /
+  Relaxing). Every card with 3+ ratings shows its 👍 share. Ratings are everyone's, last 90 days, recounted every
+  10 minutes by `server/main.mjs` from the insights log (`summarizeRatings`, Wilson lower bound).
+- **New 👍/👎 reasons (owner, mid-round):** of the first 211 live ratings, "Fun" was picked most and said nothing a 👍
+  doesn't, and Too hard / Too long / Laggy / Boring / Unfair (👎) were never picked. 👍 now says what KIND of good:
+  Made us laugh, Close match, Good teamwork, Rewards skill, Relaxing, Looks great, Play it again!, plus "But
+  confusing" / "But buggy". 👎 says what went wrong: Didn't get it, Awkward controls, Too random, One-sided, Dragged
+  on, Over too fast, Broken / buggy. Old ids in old ratings are simply ignored. (Knockabout keeps its own list.)
+- **Minigame kinds + filter (#25):** `js/games/tags.js` gives every game one or two kinds (Memory, Quick reactions,
+  Aim & timing, Racing, Brawling, Dodging, Grab & collect, Rhythm, Draw & dress up, Words & talking, Bluffing,
+  Guessing, Logic, Boss fights, Golf, Fishing); a test fails if a game is missing. The host's minigame list has a
+  "Show:" chip row plus "Tick only X" / "Tick all X too".
+- **Kicking (#26):** the host's × now keeps that phone out of the room (its token is banned for the room's life). Any
+  other seated player gets a × that starts a **vote-kick**: a bar on everyone else's screen, passes with more than half
+  of the other players, runs out after 45 s.
+- **Time to read the rules (#27):** the intro card waits up to 25 s (was 7) and starts as soon as everyone taps "I'm
+  ready" ("Starts when everyone is ready (or in 24) · 1/2 ready").
+- **My games** is also on the title screen.
+
 ## Accounts (2026-10-23)
 
 The owner: "sign in optional. QR code to sign in using your phone on all games … I'd like to use my TV account for the

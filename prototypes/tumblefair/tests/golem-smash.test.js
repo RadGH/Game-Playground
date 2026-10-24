@@ -96,10 +96,12 @@ test('round 9: a slam shakes rubblings loose; they chase and bonk; a swing near 
   assert.equal(mn.length, G.RULES.adds.normal(2));
   // stand still next to one: once it wakes it bonks
   const first = mn[0], pb = g.bodies.get(a); pb.x = first[1] + 0.3; pb.z = first[2]; pb.flags &= ~F.STUN;
-  let bonk = false; for (let i = 0; i < 60 && !bonk; i++) bonk = tick(g).some(e => e.e === 'hurt' && e.why === 'add');
+  let bonk = false, popped = false; for (let i = 0; i < 60 && !bonk; i++) { const ev = tick(g); bonk = ev.some(e => e.e === 'hurt' && e.why === 'add'); popped = popped || ev.some(e => e.e === 'addPop'); }
   assert.ok(bonk, 'a rubbling bonked the player standing beside it');
-  // a swing in reach smashes the nearest
+  assert.ok(popped, 'round 12: and crumbled (one bonk each)');
+  // a swing in reach smashes the nearest (wait for one to be about)
   for (let i = 0; i < 40; i++) tick(g);
+  guard = 0; while (!(g.state().mn || []).length && guard++ < 600) tick(g);
   const pb2 = g.bodies.get(b), m2 = g.state().mn[0]; assert.ok(m2);
   pb2.x = m2[1] + 0.5; pb2.z = m2[2]; pb2.flags &= ~F.STUN; G.RULES && 0;
   const n0 = g.state().mn.length, sc0 = g.state().sc[b];
@@ -126,6 +128,14 @@ test('round 9: B jumps; landing on a team-mate stuns them and bounces you', () =
   for (let i = 0; i < 20 && !stomp; i++) { ev = tick(g); peak = Math.max(peak, A.y); B.x = A.x; B.z = A.z; stomp = ev.find(e => e.e === 'stomp'); }
   assert.ok(peak > 0.8, 'off the ground'); assert.ok(stomp && stomp.pid === a && stomp.on === b);
   assert.ok(B.flags & F.STUN, 'they see stars'); assert.ok(A.flags & F.AIR, 'you bounce');
+});
+
+test('round 12: a team that dodges slams but ignores the rubblings is not stun-locked', () => {
+  for (const n of [2, 4]) {
+    const g = makeGame(G, n, 7), bot = team(g); let hurts = 0;
+    while (!g.over) { const I = bot(); for (const pid of g.bodies.keys()) g.input(pid, I[pid] ?? { mx: 0, mz: 0, b: 0 }); g.step(DT); hurts += g.events.filter(e => e.e === 'hurt').length; g.events.length = 0; g.state(); }
+    assert.ok(hurts <= 8 * n, `${hurts} bonks for ${n} players`);
+  }
 });
 
 test('balance (BAL=1 prints it)', { skip: !process.env.BAL }, () => balance(G, team));

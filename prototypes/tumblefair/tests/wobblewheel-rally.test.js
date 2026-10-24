@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
 import { F, DT, BODY_R, stepBody } from '../js/shared/arena.js';
 import { IN } from '../js/shared/protocol.js';
-import { meta, create, makeTrack, RULES, TRACKS } from '../js/games/wobblewheel-rally/sim.js';
+import { meta, create, makeTrack, RULES, TRACKS, VARIANTS } from '../js/games/wobblewheel-rally/sim.js';
 
 const make = (n, seed = 3, difficulty = 'normal') => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: 30 + i, seat: i, name: 'P' + i })), difficulty });
 function tick(g, inputs = {}) {
@@ -24,9 +24,10 @@ const skipCountdown = g => run(g, RULES.countdown + 0.05);
 /** Move a racer somewhere on the track by hand (and tell its lap tracker where it is now). */
 function put(g, id, x, z) { const r = g.racers.get(id), { cx, cz, N } = g.track.loop; let k = 0, d = 1e9; for (let i = 0; i < N; i++) { const e = Math.hypot(cx[i] - x, cz[i] - z); if (e < d) { d = e; k = i; } } r.b.x = x; r.b.z = z; r.b.vx = r.b.vz = 0; r.k = k; }
 
-test('all 16 track variants: corridors never overlap, walls sit W from the centre line, laps in range', () => {
+test('every track variant (7 layouts x mirror x direction = 28): corridors never overlap, walls sit W from the centre line, laps in range', () => {
   const seen = new Set();
-  for (let v = 0; v < 16; v++) {
+  assert.equal(VARIANTS, TRACKS.length * 4);
+  for (let v = 0; v < VARIANTS; v++) {
     const t = makeTrack(v), { cx, cz, N, L } = t.loop; seen.add(t.id);
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
       let d = Math.abs(i - j); d = Math.min(d, N - d); if (d * L / N < 9) continue;
@@ -192,4 +193,17 @@ test('state is small and rounded; same seed, same race', () => {
   const s = JSON.stringify(g.state()); assert.ok(s.length < 500, `${s.length} bytes`); assert.ok(!/\d\.\d{3,}/.test(s));
   const sim = () => { const h = make(3, 33); run(h, 30, allDrive(h, i => (i % 25 === 0 ? IN.A : i % 40 === 0 ? IN.B : 0))); return JSON.stringify([h.state(), [...h.bodies.values()]]); };
   assert.equal(sim(), sim());
+});
+
+test('round 12: every layout (old and new) is raced to the flag by good drivers, 1-4 players, and its init stays small', () => {
+  for (const T of TRACKS) for (const n of [1, 2, 3, 4]) {
+    let s = 1; while (make(n, s).track.id !== T.id) { s++; assert.ok(s < 2000, `no seed picks ${T.id}`); }
+    const g = make(n, s), ev = []; let steps = 0;
+    assert.ok(JSON.stringify(g.init()).length < 12000, `${T.id}: init too big`);
+    while (!g.over && steps < meta.seconds / DT + 5) { ev.push(...tick(g, allDrive(g, i => (i % 40 === 0 ? IN.A : 0))(steps))); steps++; }
+    assert.ok(g.over, `${T.id} ${n}p ended`);
+    assert.equal(ev.filter(e => e.e === 'fin' && e.id >= 0).length, n, `${T.id} ${n}p: everyone finished`);
+    for (const b of g.bodies.values()) assert.ok(Math.abs(b.x) <= g.track.hw && Math.abs(b.z) <= g.track.hd);
+    checkResult(g, n);
+  }
 });

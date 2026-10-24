@@ -3351,6 +3351,159 @@ export const GAMES = Object.freeze({
    "card": "card-ring-toss",
    "css": true
   }
+ },
+ "pizza-chef": {
+  "meta": {
+   "id": "pizza-chef",
+   "title": "Pizza Pronto",
+   "blurb": "Build the pizza on the ticket, bake it golden, and serve it fast!",
+   "how": [
+    "Copy the ticket: tap the sauce and cheese, pick a topping, tap the pizza.",
+    "Slide it INTO THE OVEN, then PULL IT OUT when the bar is golden.",
+    "Right toppings + golden bake + speed = points. Then the next order!"
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 80,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-pizza-chef",
+   "css": true
+  }
+ },
+ "wagon-trail": {
+  "meta": {
+   "id": "wagon-trail",
+   "title": "Wagon Trail",
+   "blurb": "Roll the party's wagon across the frontier — ford rivers, fix wheels and ride out the storm together!",
+   "how": [
+    "Your wagon meets a quick challenge every few seconds. Everyone plays it at once.",
+    "Read the big card: it says what to tap. Food and the wagon are shared.",
+    "The best at each challenge scores the most points!"
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 78,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-wagon-trail",
+   "css": true
+  }
+ },
+ "hide-and-seek": {
+  "meta": {
+   "id": "hide-and-seek",
+   "title": "Hide & Peek",
+   "blurb": "Climb into a barrel and stay hidden — or carry the lantern and find everyone!",
+   "how": [
+    "Hiders: run to a barrel, crate or stall and press A to climb in.",
+    "B peeks out for +1 — if the lantern does not catch you.",
+    "Seeker: the lantern spots anyone out in the open. A looks inside a spot.",
+    "Found: +2 to the seeker. Hidden at the bell: +3."
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 86,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-hide-and-seek",
+   "css": true,
+   "controls": {
+    "stick": true,
+    "a": "Hide / Look",
+    "b": "Peek"
+   },
+   "move": {
+    "speed": 5.4,
+    "accel": 30,
+    "stunDrag": 4
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 9,
+    "hd": 7,
+    "wall": true
+   },
+   "pitch": 60
+  }
+ },
+ "jousting": {
+  "meta": {
+   "id": "jousting",
+   "title": "Tilt & Lance",
+   "blurb": "Steady your wobbling lance, strike as you cross, and knock the other knight off their horse!",
+   "how": [
+    "HOLD to steady your wobbling lance on the target shield.",
+    "LET GO right at the NOW mark as the knights cross.",
+    "A crack (3) while they only glance UNHORSES them!",
+    "Not riding? Cheer for a knight before the charge: right = +2."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 78,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-jousting",
+   "css": true
+  }
+ },
+ "floor-is-lava": {
+  "meta": {
+   "id": "floor-is-lava",
+   "title": "Floor Is Lava",
+   "blurb": "The floor turns to lava in waves — jump between the cushions and rocks and be the last one standing!",
+   "how": [
+    "When the floor GLOWS, get up on something: lava is coming!",
+    "Press A to hop. Keep A held to jump FAR. B shoves.",
+    "Things you stand on crumble while it is hot: keep hopping.",
+    "Touch the lava and you are out. Last one standing wins!"
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 72,
+   "scoring": "survival",
+   "unit": "s",
+   "tags": [
+    "action"
+   ],
+   "card": "card-floor-is-lava",
+   "css": true,
+   "controls": {
+    "stick": true,
+    "a": "Jump",
+    "b": "Shove"
+   },
+   "move": {
+    "speed": 5.2,
+    "accel": 26,
+    "stunDrag": 2.6,
+    "boostMul": 1.6
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 8.5,
+    "hd": 6.5,
+    "wall": true
+   },
+   "pitch": 58
+  }
  }
 });
 export const gameIds = () => Object.keys(GAMES);

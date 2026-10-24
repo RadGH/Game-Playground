@@ -19,6 +19,8 @@ import { balloonAt as bdAt, FLY_S as bdFly } from '../js/games/balloon-darts/sim
 import { targetAt as ptAt } from '../js/games/pie-toss/sim.js';
 import { shift as rtShift, TW as rtTW, AIM_X as rtAimX } from '../js/games/ring-toss/sim.js';
 import { appleX as abX, settle as abSettle, bite as abBite, newLane as abLane } from '../js/games/apple-bobbing/sim.js';
+import { perfectPizza as pzPerfect } from '../js/games/pizza-chef/sim.js';
+import { critterAt as wtCritter } from '../js/games/wagon-trail/sim.js';
 
 const json = p => JSON.parse(readFileSync(fileURLToPath(new URL('../' + p, import.meta.url)), 'utf8'));
 export const DATA = { boards: { fairground: json('data/boards/fairground.json'), pier: json('data/boards/pier.json') }, chance: json('data/chance.json'), cosmetics: json('data/cosmetics.json') };
@@ -366,6 +368,33 @@ export const UI_BOTS = {
     const seat = String(P.room.members.find(m => m.pid === P.pid)?.seat);
     const i = [...g.o].findIndex((o, j) => o === seat && P.csPlan && +g.r[j] !== P.csPlan[j]);
     if (i >= 0) P.send({ t: 'act', a: 'rot', d: i });
+  },
+  // ---- round 12 new games, batch 2 (hide-and-seek + floor-is-lava are arena games; these three are screens) ----
+  // pizza-chef: slides the ticket's pizza in at once, pulls it out in the golden band (every second cook a little late)
+  'pizza-chef': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'play' || !k) return;
+    const init = k.pzInit || (k.pzInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    const n = g.k?.[P.pid], ov = g.ov?.[P.pid]; if (n == null || n >= init.orders.length) return;
+    if (ov == null && k.pzOven !== n) { k.pzOven = n; P.send({ t: 'act', a: 'oven', d: { p: pzPerfect(init.orders[n]), t: g.el } }); }
+    else if (ov != null && k.pzPull !== n && g.el >= ov + init.bakeT * (P.pid % 2 ? 0.7 : 0.82)) { k.pzPull = n; P.send({ t: 'act', a: 'pull', d: { t: Math.max(ov + 0.05, g.el) } }); }
+  },
+  // wagon-trail: plays whichever challenge is on (the safe crossing, the first critter, the lit bolt, a vote, the flash, a food sack)
+  'wagon-trail': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.ph !== 'go' || !k) return;
+    const init = k.wtInit || (k.wtInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    const t = g.el - g.t0, done = g.dn?.includes(P.pid); P.wtT = (P.wtT || 0) + 1;
+    if (g.c === 'river' && !done && t >= 1) P.send({ t: 'act', a: 'ford', d: { c: 0, t: g.el } });
+    else if (g.c === 'hunt' && P.wtT % 8 === 0) { const c = init.critters.find(c2 => !g.hit?.includes(c2.i) && wtCritter(c2, t)?.x > 5 && wtCritter(c2, t)?.x < 95); if (c) { const p = wtCritter(c, t); P.send({ t: 'act', a: 'shot', d: { x: p.x, y: p.y, t: g.el } }); } }
+    else if (g.c === 'wheel' && P.wtT % 4 === 0 && g.pr?.[P.pid] < init.seq.length) P.send({ t: 'act', a: 'bolt', d: { i: init.seq[g.pr[P.pid]] } });
+    else if (g.c === 'storm' && !g.rt && g.vt?.[P.pid] == null && k.wtV !== g.ci) { k.wtV = g.ci; P.send({ t: 'act', a: 'vote', d: { r: P.pid % 2 } }); }
+    else if (g.c === 'storm' && g.rt) { const fl = init.flashes[g.rt], j = fl.findIndex(f => t >= f && t - f <= 0.7); if (j >= 0 && k['wtG' + g.ci + ':' + j] !== 1) { k['wtG' + g.ci + ':' + j] = 1; P.send({ t: 'act', a: 'grab', d: { t: g.el } }); } }
+    else if (g.c === 'post' && !done && t >= 1) P.send({ t: 'act', a: 'buy', d: { it: 1, t: g.el } });
+  },
+  // jousting: cheers for a knight before the charge; riding, steadies 1.2 s early and lets go at the crossing
+  jousting: P => {
+    const g = P.last.s?.g, k = P.last.phase; if (!g || !k || !g.rd) return;
+    if (g.ph === 'intro' && !g.rd.includes(P.pid) && g.ch?.[P.pid] == null && k.jtC !== g.b) { k.jtC = g.b; P.send({ t: 'act', a: 'cheer', d: P.pid % 2 }); }
+    if ((g.ph === 'charge' || g.ph === 'ready') && g.rd.includes(P.pid) && !g.sn?.includes(P.pid) && g.el >= g.cr - 0.1 && k.jtL !== g.b + ':' + g.k) { k.jtL = g.b + ':' + g.k; P.send({ t: 'act', a: 'lance', d: { h: Math.round((g.cr - 1.2) * 100) / 100, t: Math.max(g.t0, Math.min(g.el, g.cr + 0.3)) } }); }
   },
 };
 /** Test-bot helper: turns (0-3) for every Circuit Scramble tile so every wire end meets another and none leaves the board. */

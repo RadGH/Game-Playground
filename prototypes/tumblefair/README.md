@@ -778,6 +778,78 @@ for 1-4 players in that game's tests. The edge flash, shake and banner card come
 - Not done: the new Memory Heist themes have no Halloween versions (Halloween keeps its one spooky set, as its test
   requires), and Pillow Fight's wobble % tags can still overlap when players stand close.
 
+### New games (batch 2)
+
+The owner (2026-10-24): "Create a pizza chef game. Create a game something like [a frontier trail game] with challenges
+to try overcome. Create a hide and seek game. Create a jousting game based on accuracy and timing. Create a floor is lava
+minigame where you have to platform jump over and dodge lava." Five more, built to the same ratings (short, one clear
+verb, close and funny results, a big "do this now" line, phone portrait 402x780 first):
+- **Pizza Pronto** (`pizza-chef`, screen, 1-4, 78 s): a ticket asks for a sauce, cheese (or NO cheese) and topping lines
+  with amounts and places ("3 peppers · LEFT half", "4 pepperoni · anywhere"); everyone gets the same 14 tickets in the
+  same order. Tap a sauce and the cheese, pick a topping and tap the pizza (drag sprinkles one every few centimetres;
+  Undo / Redo), then INTO THE OVEN, and PULL IT OUT while the bake bar is in the golden band. Each pizza: match 0-10
+  (sauce 2, cheese 2, per line exact count 2 / one off 1 + right place 1, minus 1 per topping nobody ordered, scaled),
+  bake 0-4 (golden 4, pale/dark 2, raw/burnt 0; left in it burns by itself), speed 0-2 against a par of 5 s + 2.2 s a
+  line. The ticket's pills turn green as you match them, the tray buttons count what you dropped, and the half the
+  selected topping belongs on is lit. At the bell a gallery shows each cook's best pizza and their funniest one with its
+  name (Charcoal Surprise, Doughy Disaster, Topping Avalanche, Mystery Pie, Naked Pizza, Lonely Crust). The phone sends
+  the whole pizza with WHEN it went in, then WHEN it came out (`phoneTime`); the server judges. Difficulty: bake time
+  4.4 / 3.7 / 3.1 s, topping amounts and lines. Solo medals 25 / 45 / 65.
+- **Wagon Trail** (`wagon-trail`, screen, 1-4, ~70 s): the party rides one wagon to Fairhaven Valley through five
+  challenges everyone plays at the same moment, each 7-10 s with a 2.6 s "Next:" card before it and a 2 s outcome
+  card after. River (always first): pick Shallow ford 1 / Rope ferry 2 / Deep swim 3, then GO while the bobbing marker
+  is in the CALM patch (deeper = smaller patch; a miss costs a food barrel). Hunt: tap the critters hopping across the
+  meadow (+1, the gold one +3; shared targets, first tap wins). Wheel: tap the glowing bolt, then the next (six; a wrong
+  one jams you 0.6 s); first fixed 3, second 2, the rest 1, nobody = the wagon takes a knock. Storm: a 4 s vote (RIDGE
+  quick but stormy / VALLEY costs 2 food), then HOLD ON: tap the moment lightning flashes (+1, the quickest +1 more; a
+  ridge the party mostly fails tears the canvas). Trading post (always last): a price needle swings over 4-2-1-3-5;
+  tap Spare wheel (+1 heart) or Food sack (+4 food) on a low price (1 = 3 points, 2 = 2, 3 = 1; it costs the party
+  that much food). Food and the wagon's three hearts are shared; points are yours; arriving pays everyone a bonus for
+  the food left. Never a long vote: the only vote is the 4 s route. Difficulty: marker and needle speed, calm-patch
+  size, hit radius, starting food.
+- **Hide & Peek** (`hide-and-seek`, arena, 1-4, 54-84 s): a fairground after dark with 12-14 hiding places from the seed
+  (barrels, crates, curtained stalls, hay stacks — solid, sent as `arena.posts` / `blocks`). Rounds: 3 for 3-4 players
+  (the seeker is whoever has sought least, then has the fewest points), 2 for two; solo = hide from Lamplighter Lou,
+  then find three Peekers (CPU stand-ins in the state, drawn with `createActor`). Hide 6 s (the seeker's phone goes
+  dark: "Eyes shut!"), seek 17 s. A at a spot climbs in (one hider a spot; A again climbs out), B peeks out for 1.2 s:
+  +1 if the lantern does not catch you at it. The seeker's lantern (a fan on the ground; 4.2 / 5 / 5.8 m by difficulty)
+  spots anyone in the open in 0.35 s (a peeker in 0.2 s); touching finds them too; A at a spot looks inside (empty = 1 s
+  lost). Found = +2 to the seeker, hidden at the bell = +3. A hidden hider is not drawn on any screen (your own spot
+  wears a "🙈 You" tag); a peeker is drawn standing in the spot, head out, with a "!" over it.
+- **Tilt & Lance** (`jousting`, screen, 1-4, 37-73 s): two knights at a time on hobby horses, three passes a bout.
+  Bracket: 2 players three bouts swapping sides; 3 = A v B then the winner v C; 4 = two semi-finals and a final; solo =
+  Sir Wobbleton then Dame Clatter (CPU knights, skill by difficulty). The rider's panel: the other knight's target
+  shield with your WOBBLING aim dot, a strip where both knights close in on NOW, and one HOLD button. Holding steadies
+  the dot (amplitude 1.25 → 0.2-0.32 of the shield over 0.9 s, then it tires and grows again after 1.9 s); letting go
+  strikes. q = sqrt(aim x timing) (aim full inside a quarter of the shield, timing full within 0.08 s of the crossing,
+  nothing past 0.5 s or off the shield): crack 3 / solid 2 / glance 1 / miss 0; a crack while the other only glances
+  or misses UNHORSES them (+3, the bout ends). Bout win +3. Riders not in the bout tap the knight they cheer for before
+  the first charge: right = +2. The phone sends only WHEN it pressed and WHEN it let go (`lance { h, t }`); the server
+  works the dot out with the same `wobble()` from phases drawn in init, so an aim cannot be made up. Solo medals 8 / 14
+  / 20.
+- **Floor Is Lava** (`floor-is-lava`, arena, 1-4, up to 70 s): a toy-room floor with 9-12 things to stand on from the
+  seed (cushions, footstools, toy boxes, flat rocks — never touching, each within a long jump of another). The floor
+  glows for 1.8 s (WARNING), then it is lava for 4-8 s, then cools for 2-3 s; five waves, each longer, then it stays. On
+  the floor when it is hot = hot-foot, you are out. A hops (0.42 s); A still held 0.12 s into the hop makes it a LONG
+  jump (0.72 s, `F.BOOST` x1.6, so about 6 m). B shoves whoever is in front (a short stun: they can slide off their
+  cushion). Whatever you stand on while it is hot wears out (cushion 3.2 s, stool 2.4, box 4.2, rock 6.5; faster with
+  two on it; slowly on its own once the lava stays), darkens, shivers and sinks; while it is cool a fresh one rises if
+  the floor is getting bare. Last one standing wins; scores are seconds survived (`scoring: 'survival'`). Solo medals
+  30 / 45 / 60 s. A pill under the score bar counts down ("LAVA in 2", "Cools in 4").
+- Halloween (looks only; all five are in `tests/halloween-reskins.test.js`): Fright Pizza (pumpkin and ghost sauces,
+  cobweb cheese, pumpkin coins, toadstools, spooky olives, slime peppers, candy corn), Moonlit Trail (night prairie,
+  pumpkin critters), Hide & Peek in the dusk dressing with pumpkin barrels, purple stalls and a green lantern glow,
+  Moonlit Joust (moon, purple stands, pumpkin shields), and green slime instead of lava with pumpkins for cushions and
+  toadstools for stools.
+- Tests: `tests/{pizza-chef,wagon-trail,hide-and-seek,jousting,floor-is-lava}.test.js` (whole bot games for 1-4
+  players, a good player beats a sloppy one at every difficulty, determinism, small state, the rules one by one; each
+  sim exports its own sensible bot: `perfectPizza`, `trailBot`, `hideBot`, `bestLance`, `lavaBot`). UI bots for the
+  three screen games in `tests/helpers.js`. Kinds in `tags.js`: Pizza Pronto reaction + create, Wagon Trail reaction +
+  aim, Hide & Peek dodge + guess, Tilt & Lance aim, Floor Is Lava dodge. Card art: Codex (`assets/art/card-<id>.webp`).
+- Checked in a browser on two 402x780 phones (plain and Halloween): no console errors. Not tried by real players yet;
+  likely knobs after a play-test: Hide & Peek's seek time and beam size, Floor Is Lava's wave lengths, Pizza Pronto's
+  par times.
+
 ## Accounts (2026-10-23)
 
 The owner: "sign in optional. QR code to sign in using your phone on all games … I'd like to use my TV account for the

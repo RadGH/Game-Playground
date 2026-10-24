@@ -9,14 +9,14 @@ import { makeBody, stepBody, separate, clampToArena, collideObstacles, F } from 
 export const meta = {
   id: 'bumper-bash', title: 'Bumper Bash', blurb: 'Bash the other bumper cars — hits from behind score the most!',
   how: ['Point the stick where you want to drive.', 'Ram a car: from behind 3, side 2, nose to nose 1.', 'Grab ★ stars for points and ⚡ bolts for a turbo.', 'The walls are bouncy!'],
-  kind: 'arena', min: 1, max: 4, seconds: 70, scoring: 'points', unit: 'pts', tags: ['action'],
+  kind: 'arena', min: 1, max: 4, seconds: 75,   // 70 s of play + the 3 s countdown + the end pause (the room cuts off at seconds + 3) scoring: 'points', unit: 'pts', tags: ['action'],
   controls: { stick: true },
   move: { mode: 'car', speed: 6.3, accel: 3.6, turn: 3.9, grip: 4.5, boostMul: 1.5, stunDrag: 1.7 },
   arena: { shape: 'rect', hw: 8, hd: 8, wall: true, posts: [{ x: 0, z: 0, r: 0.75 }] }, pitch: 64, card: 'card-bumper-bash', css: true,
 };
 
 export const RULES = {
-  countdown: 3, endPause: 1.8,
+  countdown: 3, endPause: 1.8, play: 70,
   carR: 0.62, hitR: 1.3, minClose: 1.4,
   pts: { rear: 3, side: 2, front: 1, turbo: 1 },
   spin: 0.95, immune: 1.25, pairCool: 0.6, pushMin: 4, pushMax: 9.5,
@@ -50,7 +50,7 @@ export function create({ seed = 0, rng, players }) {
   }
   const tMove = { ...meta.move, speed: meta.move.speed * RULES.target.speedMul };
   const pairCool = new Map();
-  let picks = [], pid0 = 0, nextPick = 2.5, countdown = RULES.countdown, lastCount = 4, time = meta.seconds, over = false, endIn = -1;
+  let picks = [], pid0 = 0, nextPick = 2.5, countdown = RULES.countdown, lastCount = 4, time = RULES.play, over = false, endIn = -1;
   const events = [];
   const live = () => countdown <= 0 && endIn < 0;
 

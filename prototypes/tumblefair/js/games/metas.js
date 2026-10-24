@@ -1542,12 +1542,7 @@ export const GAMES = Object.freeze({
    "kind": "arena",
    "min": 1,
    "max": 4,
-   "seconds": 70,
-   "scoring": "points",
-   "unit": "pts",
-   "tags": [
-    "action"
-   ],
+   "seconds": 75,
    "controls": {
     "stick": true
    },

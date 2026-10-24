@@ -778,6 +778,57 @@ for 1-4 players in that game's tests. The edge flash, shake and banner card come
 - Not done: the new Memory Heist themes have no Halloween versions (Halloween keeps its one spooky set, as its test
   requires), and Pillow Fight's wobble % tags can still overlap when players stand close.
 
+### New games (batch 1)
+
+The owner (2026-10-24): "Add a side scrolling dirtbike minigame … a wizard battle game … a jenga type minigame … a game
+where you work together to defend a castle by clicking to shoot arrows at an arc … create a darts game." Five games,
+built to what the ratings say players like (short, physical, one verb you get in five seconds, close results):
+- **Dirt Dash** (`dirt-dash`, screen, 1-4, 62 s): a side-on dirt-bike race on one seeded track (kickers, big jumps,
+  whoops, hills; 500 m). Hold GAS (right button) to go — speeding up lifts the front wheel and too far loops you over,
+  so tap LEAN (left button) to keep it down (a held wheelie scores). In the air GAS spins you back and LEAN forward;
+  land level with the ground or crash for 1.2 s. Score = 1 point per 10 m + flips (10, front 12) + big air / perfect
+  landings + a finish bonus 12/7/4/2. Everyone rides their own lane, the others are see-through ghosts in yours, a
+  strip on top shows the race; a watching screen stacks one lane each. Netcode is different from the other screen
+  games: one pure `stepBike` runs in fixed 50 ms ticks on the server AND the rider's phone; the phone sends its
+  buttons per tick (`in { k, g, l }`), the server only simulates a bike up to the newest tick it has heard (a quiet
+  phone is carried on after 24 ticks), and the phone rolls back to the server's exact bike (`priv`) if they ever
+  differ — so a press lands on exactly the tick it was made. Keys → / ← (Space / Shift), a controller's A / B or the
+  triggers.
+- **Wizard Duel** (`wizard-duel`, arena, 1-4, 75 s): a round floating platform with no railing. Six spells, each with
+  its own cool-down: Zip Spark, Big Ember (bursts), Frost Puff (slowing cone), Bubble Ward (spells bounce back), Hop
+  Step (a short jump — mind the edge), Homing Wisp. A casts, B picks the next; a bar under the score bar shows the six
+  and their cool-downs, and an orb circling each wizard is the colour of the spell in hand. Hits fill the ZAP meter
+  and the fuller it is the further you fly; off the edge, or a full meter, costs a heart (credited to the last hitter).
+  Three hearts; +1 a heart taken, +2 the last one, +3 still standing. **Teams:** the room now passes `teams` to every
+  game's `create` (`js/sim/room.js`, one key); Wizard Duel then puts seats 0+2 against 1+3 (the room's red + green vs
+  blue + pink) with no hitting your own side. Solo: straw practice wizards.
+- **Tower Pull** (`tower-pull`, screen, 1-4, 82 s): a 13-layer wooden block tower, turns of at most 8 s. Tap a block
+  (a tap snaps to the nearest block that may be pulled), then tap PULL while the marker is in the green — a clean pull
+  barely shakes the shared WOBBLE meter, a clumsy one adds a lot; the block goes on top. The physics-lite risk table:
+  middle of a full layer 8, edge 13, leaving a lone middle 20, leaving a lone edge 34, +0.5 per layer above, +2.5 per
+  lone-middle layer and +6 per lone-edge layer in the tower; the green zone narrows with risk; the meter settles a bit
+  each turn. Past 100 it crashes: the puller -4 (never below 0), everyone else +2, and a new tower goes up. +1 a clean
+  pull, +2 for a risky block. From 50 s, SUDDEN WOBBLE (x1.5). Out of time = a fumbled pull. Arrow keys + Space work.
+- **Castle Archers** (`castle-archers`, screen, co-op, 1-4, 80 s): everyone on one castle wall, seen from the side.
+  Drag BACK anywhere and let go (a bow string): the direction is the angle, the length the power, a dotted arc shows
+  the start of the flight with the wind (a flag on the tower). One pure `stepArrow` flies arrows on the server and
+  the phones. Three waves of goblins — Grunt, Runner, Shield (the first hit knocks the shield off), Kite (flies high),
+  Bruiser (4 hits) — and the team wins if the gate (100) holds. More archers = more goblins. Points for each goblin
+  you finish (1-4).
+- **Fair Darts** (`fair-darts`, screen, 1-4, 54 s): your own dartboard; the aim ring wanders on its own and
+  "breathes" — it swings wide, then drifts in near the gold bullseye for a moment. Tap THROW at the calm moment.
+  Rings 10 / 5 / 3 / 2 / 1, nine darts in three sets, the last three count DOUBLE. Like Ring Toss, the paths are a fixed
+  function of the clock in init and the phone sends only WHEN it threw. A watching screen shows every board.
+- Halloween (looks only; all five are in `tests/halloween-reskins.test.js`): Night Ride (moon, purple dirt, pumpkins
+  by the markers, headlamps), a purple platform with orange runes where the Ember is a pumpkin and the Wisp a ghost,
+  Bone Tower (bone-white and orange blocks, cobwebs), Pumpkin Patrol (night sky, pumpkin helmets, bat-wing gliders,
+  jack-o'-lanterns on the battlements), Spooky Darts (orange and purple board, a bat for the aim, a jack-o'-lantern
+  bullseye).
+- Tests: `tests/{dirt-dash,wizard-duel,tower-pull,castle-archers,fair-darts}.test.js` (whole bot games for 1-4
+  players, a good player beats a sloppy one at every difficulty, determinism, small state, the rules one by one;
+  Dirt Dash also replays a phone's presses and must match the server to the centimetre). UI bots for the four screen
+  games in `tests/helpers.js`. Card art: Codex (`assets/art/card-<id>.webp`).
+
 ### New games (batch 2)
 
 The owner (2026-10-24): "Create a pizza chef game. Create a game something like [a frontier trail game] with challenges

@@ -22,6 +22,10 @@ import { appleX as abX, settle as abSettle, bite as abBite, newLane as abLane } 
 import { perfectPizza as pzPerfect } from '../js/games/pizza-chef/sim.js';
 import { critterAt as wtCritter } from '../js/games/wagon-trail/sim.js';
 
+import { bestTime as fdBest } from '../js/games/fair-darts/sim.js';
+import { legal as tpLegal } from '../js/games/tower-pull/sim.js';
+import { aimAt as caAim, goblinAt as caAt } from '../js/games/castle-archers/sim.js';
+import { buildTrack as ddTrack, slopeAt as ddSlope } from '../js/games/dirt-dash/sim.js';
 const json = p => JSON.parse(readFileSync(fileURLToPath(new URL('../' + p, import.meta.url)), 'utf8'));
 export const DATA = { boards: { fairground: json('data/boards/fairground.json'), pier: json('data/boards/pier.json') }, chance: json('data/chance.json'), cosmetics: json('data/cosmetics.json') };
 
@@ -70,6 +74,42 @@ export function world({ seed = 7, report = () => {}, start = 1000, ratings = und
 const DT_TABLE = {};   // defuse-together bots: room code:round:module -> the rule lines read out so far
 /** Presses that make sense in each non-arena game, so bots can finish them. One entry per game id. */
 export const UI_BOTS = {
+  // ---- round 12 new games, batch 1 (wizard-duel is an arena game) ----
+  // fair-darts: throws at the moment (in the last half second) its aim ring was closest to the bull, every 1.2 s or so
+  'fair-darts': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'play' || !k) return;
+    const init = k.fdInit || (k.fdInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    const n = g.n?.[P.pid] ?? 0; if (n >= init.darts || g.el < (k.fdNext ?? 0.5)) return;
+    const path = init.paths[init.order.indexOf(P.pid)]?.[n]; if (!path) return;
+    const t = fdBest(path, Math.max(0, g.el - 0.4, (k.fdLast ?? -9) + init.cool + 0.02), g.el);
+    k.fdLast = t; k.fdNext = g.el + 1 + (P.pid % 3) * 0.2; P.send({ t: 'act', a: 'throw', d: { t: Math.round(t * 1000) / 1000 } });
+  },
+  // tower-pull: on its turn grabs the safest block, then pulls with the marker in the middle (a quarter period later)
+  'tower-pull': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'turn' || g.who !== P.pid || !k) return;
+    const init = k.tpInit || (k.tpInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    if (!g.pk && k.tpTurn !== g.k) { const o = tpLegal(g.tw.split('').map(Number))[P.pid % 2]; if (!o) return; k.tpTurn = g.k; P.send({ t: 'act', a: 'pick', d: { lv: o[0], s: o[1], t: g.el } }); return; }
+    if (g.pk && k.tpPulled !== g.k && g.el >= g.pk[2] + 0.5) { k.tpPulled = g.k; P.send({ t: 'act', a: 'pull', d: { t: Math.round((g.pk[2] + init.level.period / 4) * 1000) / 1000 } }); }
+  },
+  // castle-archers: about once a second, a solved arc at the goblin nearest the gate (a different one per player)
+  'castle-archers': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'play' || !k || !g.gb?.length || g.el < (k.caNext ?? 0)) return;
+    const init = k.caInit || (k.caInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    k.caNext = g.el + 0.9 + (P.pid % 3) * 0.15;
+    const list = g.gb.map(r => init.goblins[r[0]]).sort((a, b) => caAt(a, g.el, init.level).x - caAt(b, g.el, init.level).x), gb = list[P.pid % Math.min(2, list.length)];
+    const aim = caAim(gb, init.archers[P.pid], g.el, init.winds[g.w] || 0, init.level);
+    if (aim) P.send({ t: 'act', a: 'shoot', d: { a: aim.a, p: aim.p } });
+  },
+  // dirt-dash: gas all the way, LEAN when the front lifts, in the air spins back to level with the ground
+  'dirt-dash': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'play' || !k) return;
+    const init = k.ddInit || (k.ddInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    const H = k.ddH || (k.ddH = ddTrack(init.features)), row = g.bk?.[P.pid]; if (!row) return;
+    k.ddT = (k.ddT || 0) + 1; if (k.ddT % 2) return;
+    const [x, , ang, flags] = row, d = Math.atan2(Math.sin(ang - ddSlope(H, x)), Math.cos(ang - ddSlope(H, x)));
+    const inp = flags & 1 ? { g: d < -0.25 ? 1 : 0, l: d > 0.25 ? 1 : 0 } : { g: 1, l: flags & 8 ? 1 : 0 };
+    P.send({ t: 'act', a: 'in', d: { k: Math.round(g.el / 0.05), ...inp } });
+  },
   // ---- round 11 fair games (bumper-boats + downhill-derby are arena games; these three are screens) ----
   // carousel-recall: writes down each lit animal during the show, then taps them back (every second player slips at 5)
   'carousel-recall': P => {

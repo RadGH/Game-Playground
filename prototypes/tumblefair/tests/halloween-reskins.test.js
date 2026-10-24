@@ -37,6 +37,11 @@ import * as wagon from '../js/games/wagon-trail/sim.js';
 import * as hideSeek from '../js/games/hide-and-seek/sim.js';
 import * as joust from '../js/games/jousting/sim.js';
 import * as lava from '../js/games/floor-is-lava/sim.js';
+import * as dirt from '../js/games/dirt-dash/sim.js';
+import * as wizard from '../js/games/wizard-duel/sim.js';
+import * as towerp from '../js/games/tower-pull/sim.js';
+import * as archers from '../js/games/castle-archers/sim.js';
+import * as fdarts from '../js/games/fair-darts/sim.js';
 import { svg, layout } from '../js/games/jellybean-jar/jar-art.js';
 
 const players = n => Array.from({ length: n }, (_, i) => ({ pid: i + 1, seat: i, name: 'P' + i }));
@@ -57,7 +62,7 @@ function shape(r, n) {
   assert.equal(seen.length, n, 'every player once'); assert.deepEqual([...seen].sort((a, b) => a - b), players(n).map(p => p.pid));
 }
 
-for (const [name, mod] of Object.entries({ balloon, cannon, jelly, lantern, mole, sheep, coin, snow, paint, heist, trap, reel, pier, glim, darts, booth, duck, wballoon, sketch, bboats, derby, carousel, pies, rings, hoopf, court, letter, pizza, wagon, hideSeek, joust, lava })) {
+for (const [name, mod] of Object.entries({ dirt, wizard, towerp, archers, fdarts, balloon, cannon, jelly, lantern, mole, sheep, coin, snow, paint, heist, trap, reel, pier, glim, darts, booth, duck, wballoon, sketch, bboats, derby, carousel, pies, rings, hoopf, court, letter, pizza, wagon, hideSeek, joust, lava })) {
   test(`${mod.meta.id}: the Halloween version runs 1-4 players and plays exactly like the plain one`, () => {
     for (let n = mod.meta.min; n <= mod.meta.max; n++) {
       const hw = play(mod, n, 'halloween'), plain = play(mod, n, null);

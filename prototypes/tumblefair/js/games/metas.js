@@ -3504,6 +3504,152 @@ export const GAMES = Object.freeze({
    },
    "pitch": 58
   }
+ },
+ "dirt-dash": {
+  "meta": {
+   "id": "dirt-dash",
+   "title": "Dirt Dash",
+   "blurb": "Race your dirt bike over the jumps, flip in the air and land it!",
+   "how": [
+    "Hold GAS to go. The front lifts as you speed up: tap LEAN to keep it down.",
+    "In the air, GAS flips you back and LEAN flips you forward.",
+    "Land level with the ground or you crash! Flips, wheelies and distance all score."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 62,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-dirt-dash",
+   "css": true,
+   "controls": {
+    "a": "Gas",
+    "b": "Lean"
+   }
+  }
+ },
+ "wizard-duel": {
+  "meta": {
+   "id": "wizard-duel",
+   "title": "Wizard Duel",
+   "blurb": "Pick your spell, blast your rivals and knock them off the platform!",
+   "how": [
+    "A casts your spell. B picks the next of six (each has its own cool-down).",
+    "Hits fill their ZAP meter: the fuller it is, the further they fly.",
+    "Knock them off the edge (or fill the meter) to take a heart. Three each!"
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 75,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-wizard-duel",
+   "css": true,
+   "controls": {
+    "stick": true,
+    "a": "Cast",
+    "b": "Next spell"
+   },
+   "move": {
+    "speed": 5.6,
+    "accel": 16,
+    "stunDrag": 1.4,
+    "slowMul": 0.45
+   },
+   "arena": {
+    "shape": "circle",
+    "r": 8.5,
+    "wall": false
+   },
+   "pitch": 58
+  }
+ },
+ "tower-pull": {
+  "meta": {
+   "id": "tower-pull",
+   "title": "Tower Pull",
+   "blurb": "Pull a block, stack it on top, and don't be the one who topples the tower!",
+   "how": [
+    "On your turn, tap a block, then tap PULL while the marker is in the green.",
+    "Middle blocks are safest. A clumsy pull makes the tower wobble.",
+    "Topple it and you lose 4 points. Everyone else gets 2!"
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 82,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-tower-pull",
+   "css": true,
+   "controls": {
+    "a": "Pull"
+   }
+  }
+ },
+ "castle-archers": {
+  "meta": {
+   "id": "castle-archers",
+   "title": "Castle Archers",
+   "blurb": "Fire arrows over the wall together and keep the goblins from the gate!",
+   "how": [
+    "Drag BACK from anywhere and let go to shoot, like a bow string.",
+    "Further back = more power. The arrow flies in an arc and the wind pushes it.",
+    "Stop the goblins reaching the gate. Bruisers take 4 arrows!"
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 80,
+   "scoring": "coop",
+   "unit": "points",
+   "tags": [
+    "coop",
+    "action"
+   ],
+   "card": "card-castle-archers",
+   "css": true,
+   "controls": {
+    "a": "Shoot"
+   }
+  }
+ },
+ "fair-darts": {
+  "meta": {
+   "id": "fair-darts",
+   "title": "Fair Darts",
+   "blurb": "Steady your wobbly aim and land darts on the bullseye!",
+   "how": [
+    "Your aim ring wanders and breathes in and out.",
+    "Tap THROW when it drifts in close to the gold bullseye.",
+    "Bullseye 10, then 5, 3, 2, 1. The last three darts count DOUBLE!"
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 54,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-fair-darts",
+   "css": true,
+   "controls": {
+    "a": "Throw"
+   }
+  }
  }
 });
 export const gameIds = () => Object.keys(GAMES);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
 import { F, DT } from '../js/shared/arena.js';
 import { IN } from '../js/shared/protocol.js';
-import { meta, create, RULES, LOW, HIGH, SWEEP, SPIN, beamDist, catches, pace } from '../js/games/laser-limbo/sim.js';
+import { meta, create, RULES, LOW, HIGH, SWEEP, SPIN, beamDist, catches, pace, incoming } from '../js/games/laser-limbo/sim.js';
 
 const make = (n, seed = 3, difficulty = 'normal') => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: 10 + i, seat: i, name: 'P' + i })), difficulty });
 function tick(g, inputs = {}) {
@@ -128,4 +128,41 @@ test('three lives: a zap costs one and gives a blink of safety; only the third p
   assert.ok(first.length >= 1);
   assert.deepEqual(first.map(e => e.lv).slice(0, 3), [2, 1, 0].slice(0, first.length));
   assert.ok(steps * DT > 6, 'a 2-player game no longer ends on the first zap');
+});
+
+test('round 12: incoming() finds the beam that reaches you first (sweeps and spinners)', () => {
+  const sw = { k: SWEEP, h: LOW, a: 0, s: -3, v: 4, warn: 0 };
+  assert.ok(Math.abs(incoming([sw], 0, 0).t - (3 - RULES.beamW) / 4) < 1e-9);
+  assert.equal(incoming([{ ...sw, s: 1 }], 0, 0), null, 'already past');
+  const sp = { k: SPIN, h: HIGH, a: -0.5, s: 0, v: 1, warn: 0, left: 3 };
+  const t = incoming([sp], 3, 0).t; assert.ok(Math.abs(t - (0.5 - Math.asin(RULES.beamW / 3))) < 1e-9, `spinner ${t}`);
+  // check by stepping the line round: it really touches at about that time
+  let hit = null; for (let k = 0; k < 100 && hit == null; k++) { const a = sp.a + sp.v * k * 0.01; if (Math.abs(beamDist({ k: SPIN, a }, 3, 0)) <= RULES.beamW) hit = k * 0.01; }
+  assert.ok(Math.abs(hit - t) < 0.02);
+  assert.equal(incoming([{ ...sp, warn: 2 }], 3, 0), null, 'a warming spinner further than the look-ahead');
+  assert.equal(incoming([sw, sp], 3, 0).beam, sp);
+});
+
+test('round 12: one DODGE button hops a low beam and ducks a high one (nothing coming: a hop)', () => {
+  const g0 = make(1, 2), [a0] = g0.bodies.keys();
+  g0._setBeams([]); assert.ok(tick(g0, { [a0]: { mx: 0, mz: 0, b: IN.A } }).some(e => e.e === 'hop'));
+  for (const [h, want] of [[LOW, 'hop'], [HIGH, 'duck']]) {
+    const g = make(1, 5), [a] = g.bodies.keys(), body = g.bodies.get(a);
+    body.x = 0; body.z = 0;
+    g._setBeams([{ id: 99, k: SWEEP, h, a: 0, s: -(RULES.beamW + 0.4 * 4), v: 4, warn: 0, left: 99 }]);     // 0.4 s away
+    const ev = tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } });
+    assert.ok(ev.some(e => e.e === want), `${want} for ${h === LOW ? 'low' : 'high'}`);
+    assert.equal(run(g, 1.0).filter(e => e.e === 'zap').length, 0, 'cleared it');
+  }
+});
+
+test('round 12: a one-button player (press DODGE 0.25 s before each beam) outlives an idle one', () => {
+  let idleT = 0, oneT = 0;
+  for (const seed of [8, 9, 10, 12]) {
+    const idle = make(1, seed), [i] = idle.bodies.keys(); run(idle, 61); idleT += idle.result().scores[i];
+    const g = make(1, seed), [p] = g.bodies.keys(); let held = 0;
+    run(g, 61, () => { const b = g.bodies.get(p), nx = g._incoming(b.x, b.z); const press = nx && nx.t < 0.25 && !held; held = nx && nx.t < 0.25 ? 1 : 0; return { [p]: { mx: 0, mz: 0, b: press ? IN.A : 0 } }; });
+    oneT += g.result().scores[p];
+  }
+  assert.ok(oneT > idleT * 1.8 + 8, `one button ${oneT}s vs idle ${idleT}s`);
 });

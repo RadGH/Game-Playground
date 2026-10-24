@@ -405,3 +405,9 @@ body[data-phase=results] #game-ui > .game > * { visibility: hidden; }
 @media (max-width: 600px) {
   #game-ui .game.kind-ui > [class$="-top"] { padding-right: 88px; padding-left: 8px; flex-wrap: wrap; row-gap: 4px; box-sizing: border-box; max-width: 100%; }
 }
+/* round 12: the score bar is ONE row on every screen (it wrapped into two rows with just two players on a phone):
+   it scrolls sideways if it must, and the chips shrink a little first */
+.match-bar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding-bottom: 2px; }
+.match-bar::-webkit-scrollbar { display: none; }
+.match-bar > * { flex: 0 0 auto; }
+@media (max-width: 480px) { .match-bar .chip { font-size: 12px; } .match-bar .chip img, .match-bar .chip .face { width: 26px; height: 26px; } .match-bar .round { font-size: 12px; padding: 3px 8px; } }

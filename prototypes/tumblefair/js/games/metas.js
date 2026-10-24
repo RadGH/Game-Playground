@@ -3852,6 +3852,347 @@ export const GAMES = Object.freeze({
    },
    "pitch": 60
   }
+ },
+ "broomstick-bumpers": {
+  "meta": {
+   "id": "broomstick-bumpers",
+   "title": "Broomstick Bumpers",
+   "blurb": "Bash the other brooms — and knock them into the open graves!",
+   "how": [
+    "Point the stick to fly your broom. A = a quick boost.",
+    "Ram a broom: from behind 3, side 2, nose to nose 1.",
+    "Graves glow green, then open: bash someone in for +3!",
+    "Fly into an open grave yourself and you lose a point."
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 66,
+   "scoring": "points",
+   "unit": "pts",
+   "tags": [
+    "action",
+    "holiday"
+   ],
+   "season": "halloween",
+   "controls": {
+    "stick": true,
+    "a": "Boost"
+   },
+   "move": {
+    "mode": "car",
+    "speed": 6.2,
+    "accel": 3.8,
+    "turn": 4,
+    "grip": 4.2,
+    "boostMul": 1.55,
+    "stunDrag": 1.7
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 8,
+    "hd": 8,
+    "wall": true
+   },
+   "pitch": 64,
+   "card": "card-broomstick-bumpers",
+   "css": true
+  }
+ },
+ "coffin-cart-rally": {
+  "meta": {
+   "id": "coffin-cart-rally",
+   "title": "Coffin Cart Rally",
+   "blurb": "Race coffin carts round the crypt — hop the skeleton hands!",
+   "how": [
+    "Point the stick where you want to go — your cart turns that way.",
+    "A purple crack = a hand is coming. Press A to HOP over it!",
+    "Roll through a candle gate while it is lit for a burst of speed.",
+    "B = lid slam: BOO the carts right beside you."
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 75,
+   "scoring": "points",
+   "unit": "laps",
+   "tags": [
+    "action",
+    "holiday"
+   ],
+   "season": "halloween",
+   "controls": {
+    "stick": true,
+    "a": "Hop",
+    "b": "Lid slam"
+   },
+   "move": {
+    "mode": "car",
+    "speed": 7,
+    "accel": 3.2,
+    "turn": 3.7,
+    "grip": 7,
+    "boostMul": 1.5,
+    "slowMul": 0.55,
+    "stunDrag": 2.4
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 11,
+    "hd": 10,
+    "wall": true
+   },
+   "pitch": 70,
+   "card": "card-coffin-cart-rally",
+   "css": true
+  }
+ },
+ "witchs-sweep": {
+  "meta": {
+   "id": "witchs-sweep",
+   "title": "Witch's Sweep",
+   "blurb": "Grab the candy and JUMP the giant sweeping broom!",
+   "how": [
+    "Walk over candy to grab it. Lollipops are worth 3!",
+    "The witch's broom sweeps round and round. Press A to JUMP it!",
+    "Swept up? You drop candy. It can swing back the other way!"
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 62,
+   "scoring": "points",
+   "unit": "candy",
+   "tags": [
+    "action",
+    "holiday"
+   ],
+   "season": "halloween",
+   "controls": {
+    "stick": true,
+    "a": "Jump"
+   },
+   "move": {
+    "speed": 5.4,
+    "accel": 24,
+    "stunDrag": 2.2
+   },
+   "arena": {
+    "shape": "circle",
+    "r": 8,
+    "wall": true,
+    "posts": [
+     {
+      "x": 0,
+      "z": 0,
+      "r": 1.1
+     }
+    ]
+   },
+   "pitch": 60,
+   "card": "card-witchs-sweep",
+   "css": true
+  }
+ },
+ "pumpkin-fling": {
+  "meta": {
+   "id": "pumpkin-fling",
+   "title": "Pumpkin Fling",
+   "blurb": "Catapult your pumpkin down the patch — but not over the graveyard wall!",
+   "how": [
+    "Tap to stop the POWER bar, then tap to LET GO as the arm swings up.",
+    "Halfway up throws furthest. Over the wall at the end = lost!",
+    "Land in the scarecrow's bucket for +20. Best of three flings."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 66,
+   "scoring": "points",
+   "unit": "metres",
+   "tags": [
+    "action",
+    "holiday"
+   ],
+   "season": "halloween",
+   "card": "card-pumpkin-fling",
+   "css": true
+  }
+ },
+ "monster-line-up": {
+  "meta": {
+   "id": "monster-line-up",
+   "title": "Monster Line-Up",
+   "blurb": "Count the eyes, legs and spots — tap the right monster, quick!",
+   "how": [
+    "Monsters line up with a question: MOST EYES? FEWEST LEGS? BIGGEST?",
+    "Count and tap the right monster. Your first tap counts!",
+    "Right = 5 points, plus up to 5 more for being quick."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 75,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "puzzle",
+    "action",
+    "holiday"
+   ],
+   "season": "halloween",
+   "card": "card-monster-line-up",
+   "css": true
+  }
+ },
+ "monster-makeover": {
+  "meta": {
+   "id": "monster-makeover",
+   "title": "Monster Makeover",
+   "blurb": "Give the monster the makeover it asked for — then vote for the best look!",
+   "how": [
+    "A monster wants a makeover: read its request card.",
+    "Tap parts onto it: fur, eyes, horns, hat, mouth and more.",
+    "It gives a star for each wish, and more for its style.",
+    "Then vote for your favourite look (not your own!)."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 72,
+   "scoring": "vote",
+   "unit": "points",
+   "tags": [
+    "social",
+    "holiday"
+   ],
+   "season": "halloween",
+   "card": "card-monster-makeover",
+   "css": true
+  }
+ },
+ "slime-slingers": {
+  "meta": {
+   "id": "slime-slingers",
+   "title": "Slime Slingers",
+   "blurb": "Fling sticky slime — three globs and they are stuck fast!",
+   "how": [
+    "A throws a glob of slime where you face. A hit is a point.",
+    "Slimed? You get slower. Three globs = stuck! (+2 to the thrower)",
+    "Wash it off at the pump in the middle. B = dodge."
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 64,
+   "scoring": "points",
+   "unit": "splats",
+   "tags": [
+    "action",
+    "holiday"
+   ],
+   "season": "halloween",
+   "controls": {
+    "stick": true,
+    "a": "Throw",
+    "b": "Dodge"
+   },
+   "move": {
+    "speed": 6,
+    "accel": 22,
+    "stunDrag": 2.4,
+    "slowMul": 0.62,
+    "carryMul": 0.62
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 8,
+    "hd": 7,
+    "wall": true
+   },
+   "pitch": 58,
+   "card": "card-slime-slingers",
+   "css": true
+  }
+ },
+ "patchwork-pal": {
+  "meta": {
+   "id": "patchwork-pal",
+   "title": "Patchwork Pal",
+   "blurb": "Remember the monster's face, then stitch every part back on!",
+   "how": [
+    "Look closely: the monster's eyes, nose, grin and hat are all in place.",
+    "Then they pop off! Each part comes back one at a time.",
+    "Tap ONCE where it goes. Closer = more points.",
+    "Then see everyone's silly monsters side by side!"
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 76,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "puzzle",
+    "action",
+    "holiday"
+   ],
+   "season": "halloween",
+   "card": "card-patchwork-pal",
+   "css": true
+  }
+ },
+ "cauldron-bobbing": {
+  "meta": {
+   "id": "cauldron-bobbing",
+   "title": "Cauldron Bobbing",
+   "blurb": "Bite the gummy eyeballs when they pop up under your face!",
+   "how": [
+    "Gummy eyeballs drift side to side and duck under the bubbles.",
+    "BITE when one is under your face AND up at the top.",
+    "Gold ones are worth 3. Three in a row is a bonus!",
+    "Leave the crowned toad alone: biting him loses a point."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 50,
+   "scoring": "points",
+   "unit": "eyeballs",
+   "tags": [
+    "action",
+    "holiday"
+   ],
+   "season": "halloween",
+   "card": "card-cauldron-bobbing",
+   "css": true
+  }
+ },
+ "shifty-portraits": {
+  "meta": {
+   "id": "shifty-portraits",
+   "title": "Shifty Portraits",
+   "blurb": "The ghost is changing the portraits — spot what moved!",
+   "how": [
+    "The lights are on: remember the portraits on the wall.",
+    "Lights out! A ghost changes some of them.",
+    "Tap the portraits that changed. Right +3, wrong -1.",
+    "Find one first for +1. Five rounds!"
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 74,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "puzzle",
+    "holiday"
+   ],
+   "season": "halloween",
+   "card": "card-shifty-portraits",
+   "css": true
+  }
  }
 });
 export const gameIds = () => Object.keys(GAMES);

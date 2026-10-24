@@ -29,6 +29,11 @@ import { buildTrack as ddTrack, slopeAt as ddSlope } from '../js/games/dirt-dash
 import { bestTarget as ccBest } from '../js/games/crane-claw/sim.js';
 import { ballAfter as cbBall } from '../js/games/cups-and-ball/sim.js';
 import { buildPath as ptrBuild, newTracer as ptrNew, traceStep as ptrStep, advance as ptrAdv } from '../js/games/path-trace/sim.js';
+import { bestFor as pfBest } from '../js/games/pumpkin-fling/sim.js';
+import { answerOf as mlAnswer, LEVELS as mlLevels } from '../js/games/monster-line-up/sim.js';
+import { bestOutfit as mmBest, SLOTS as mmSlots } from '../js/games/monster-makeover/sim.js';
+import { eyeX as cbEyeX, eyeD as cbEyeD, settle as cbSettle, bite as cbBite, newLane as cbLane } from '../js/games/cauldron-bobbing/sim.js';
+import { moved as pwMoved } from '../js/games/patchwork-pal/sim.js';
 const json = p => JSON.parse(readFileSync(fileURLToPath(new URL('../' + p, import.meta.url)), 'utf8'));
 export const DATA = { boards: { fairground: json('data/boards/fairground.json'), pier: json('data/boards/pier.json') }, chance: json('data/chance.json'), cosmetics: json('data/cosmetics.json') };
 
@@ -77,6 +82,61 @@ export function world({ seed = 7, report = () => {}, start = 1000, ratings = und
 const DT_TABLE = {};   // defuse-together bots: room code:round:module -> the rule lines read out so far
 /** Presses that make sense in each non-arena game, so bots can finish them. One entry per game id. */
 export const UI_BOTS = {
+  // ---- round 12 Halloween games (fork A) ----
+  // cauldron-bobbing: counts its own clock from 'play', bites when its eyeball is under its face AND up (every fourth
+  // eyeball it ignores the bob, so it gets a "too deep" now and then), and leaves the toad alone
+  'cauldron-bobbing': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (!g || g.phase === 'count' || !k) return;
+    const init = k.cbInit || (k.cbInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    k.cbT = (k.cbT ?? -0.05) + 0.05; const t = Math.max(0, k.cbT - 0.05); if (t > init.play) return;
+    const L = k.cbLane || (k.cbLane = cbLane()); cbSettle(L, init.eyes, t);
+    const e = init.eyes[L.k]; if (!e || e.kind === 'toad' || t < L.from || t < L.stun) return;
+    const s = t - L.from, x = Math.abs(cbEyeX(e, s)), d = cbEyeD(e, s), z = init.zone[e.kind], sloppy = (L.k + P.pid) % 4 === 0 && L.deep < 5;
+    if (x > z * 0.8 || (!sloppy && d < init.surface[e.kind] + 0.08)) return;
+    const kk = L.k; cbBite(L, init.eyes, t, init.zone); P.send({ t: 'act', a: 'bite', d: { k: kk, t } });
+  },
+  // shifty-portraits: remembers the wall it studied, then taps the portraits that differ (player 2 of every pair
+  // taps one wrong portrait on two-change rounds, so the scores are not all equal)
+  'shifty-portraits': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (!g || !k) return;
+    if (g.phase === 'study' && g.wall) k.spMem = g.wall;
+    if (g.phase !== 'guess' || !g.wall || !k.spMem || k.spR === g.round) return; k.spR = g.round;
+    const d = g.wall.map((p, i) => p.join() !== k.spMem[i].join() ? i : -1).filter(i => i >= 0);
+    const picks = P.pid % 2 === 0 && g.need > 1 ? [d[0], g.wall.findIndex((_, i) => !d.includes(i))] : d;
+    for (const i of picks.slice(0, g.need)) P.send({ t: 'act', a: 'tap', d: i });
+  },
+  // patchwork-pal: remembers where each part was shown, then pins it there (on the face as it now hangs), a few units
+  // off (more off for some players)
+  'patchwork-pal': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (!g || !k) return;
+    if (g.phase === 'show' && g.parts) k.pwMem = g.parts;
+    if (g.phase !== 'place' || !k.pwMem || k.pwN === `${g.round}:${g.n}`) return; k.pwN = `${g.round}:${g.n}`;
+    const q = k.pwMem.find(x => x.k === g.cur); if (!q) return;
+    const t = pwMoved([q.x, q.y], g.hang), off = 1 + (P.pid % 4) * 2.5;
+    P.send({ t: 'act', a: 'pin', d: { n: g.n, p: [Math.min(159, t[0] + off), Math.max(1, t[1] - off / 2)] } });
+  },
+  // ---- round 12 Halloween games (fork B) ----
+  // pumpkin-fling: aims a little short of the wall (or at the bucket), with this fling's wind, once its pumpkin has landed
+  'pumpkin-fling': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (!g?.go || g.busy?.[P.pid] || (g.n?.[P.pid] ?? 3) >= 3 || !k) return;
+    const init = k.pfInit || (k.pfInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    P.pfT = (P.pfT || 0) + 1; if (P.pfT % 5) return;
+    const n = g.n[P.pid], target = (P.pid + n) % 3 === 0 ? init.buckets[n] : init.wall - 6 - (P.pid % 3) * 4, b = pfBest(target, init.winds[n]);
+    P.send({ t: 'act', a: 'fling', d: { p: b.p, a: b.a } });
+  },
+  // monster-line-up: counts (reads the monsters in the state) and taps the answer, wrong about one time in four
+  'monster-line-up': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'q' || !k || k.mlR === g.round) return; k.mlR = g.round;
+    const a = mlAnswer(g.ms, g.q, 1, 0.01), i = (P.pid + g.round) % 4 === 0 ? (a + 1) % g.ms.length : a;
+    P.send({ t: 'act', a: 'pick', d: { i: Math.max(0, i), ms: 1200 + (P.pid % 3) * 500 } });
+  },
+  // monster-makeover: dresses the best its tray allows (or a slot short), says done, then votes for the next look along
+  'monster-makeover': P => {
+    const g = P.last.s?.g, k = P.last.phase, me = P.last.gp?.d; if (!g || !k || !me?.tray) return;
+    const init = k.mmInit || (k.mmInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    if (g.phase === 'dress' && !k.mmDressed) { k.mmDressed = true; const o = mmBest(me.tray, init.req); mmSlots.forEach((s, j) => { if (o[s] >= 0 && (j + P.pid) % 5) P.send({ t: 'act', a: 'wear', d: { s, i: o[s] } }); }); P.send({ t: 'act', a: 'done', d: true }); }
+    if (g.phase === 'vote' && !k.mmVoted && me.mine != null && me.mine >= 0) { k.mmVoted = true; P.send({ t: 'act', a: 'vote', d: (me.mine + 1) % g.show.length }); }
+  },
   // ---- round 12 new games, batch 3 (flood-rush, monster-rampage, zombie-survival are arena games) ----
   // crane-claw: when its claw is free, drops on the middle of the best prize (every other bot a little off centre)
   'crane-claw': P => {

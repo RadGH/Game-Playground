@@ -34,6 +34,10 @@ export const GAME_KINDS = Object.freeze({
   'pizza-chef': ['reaction', 'create'], 'wagon-trail': ['reaction', 'aim'], 'hide-and-seek': ['dodge', 'guess'], jousting: ['aim'], 'floor-is-lava': ['dodge'],
   'dirt-dash': ['race'], 'wizard-duel': ['brawl', 'aim'], 'tower-pull': ['reaction'], 'castle-archers': ['aim'], 'fair-darts': ['aim'],
   'flood-rush': ['race', 'dodge'], 'crane-claw': ['aim'], 'path-trace': ['aim', 'reaction'], 'cups-and-ball': ['memory', 'guess'], 'monster-rampage': ['brawl', 'collect'], 'zombie-survival': ['brawl', 'dodge'],
+  'coffin-cart-rally': ['race', 'dodge'],
+  'patchwork-pal': ['memory', 'aim'], 'cauldron-bobbing': ['reaction'], 'shifty-portraits': ['memory'],
+  'pumpkin-fling': ['aim'], 'monster-line-up': ['reaction', 'guess'], 'monster-makeover': ['create'],
+  'broomstick-bumpers': ['brawl'], 'witchs-sweep': ['collect', 'dodge'], 'slime-slingers': ['aim', 'brawl'],
 });
 
 export const kindsOf = id => GAME_KINDS[id] || [];

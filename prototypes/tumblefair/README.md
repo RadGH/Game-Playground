@@ -114,7 +114,7 @@ lobby -> [ board -> vote -> intro -> game -> results ] x rounds -> final -> lobb
 
 ## Minigames
 
-85 games (12 of them Halloween-only, see "Holidays"). Fishing (2026-10-23) added 4 — Reel Rumble, Pier Pressure, Net Gains and Glimmer Ice (see "Fishing" below). Golf (2026-10-23) added 4 — Putt Party, Long Drive, Chip-In Challenge and Halloween's Haunted Hole — with shared ball physics in `js/games/golf-kit.js` (a small same-input-same-output 2D rolling model: friction, wall/bumper/ball bounces, ramps, slope patches, windmill paddles, cup capture under a speed, aim help), the putting match flow in `js/games/golf-putt.js`, and the putting view + HUD in `js/games/golf-view.js` / `golf.css`. Round 8 (2026-10-22) added 20: six boss fights in the spirit of Dragon's Weak Spot (Golem Smash, Kraken Cove, Sky Serpent, Goblin King's Crown, and Halloween's Pumpkin Knight and Witch's Tower — shared helpers in `js/games/boss-kit*.js`), seven arena games (Hilltop Hold, Thin Ice, Pillow Fight, Firefly Catch, Spotlight Dance, and Halloween's Bat Swarm and Skeleton Stack) and seven tap games (Odd One Out, Crow Count, Higher or Lower, Shape Sorter, Number Climb, and Halloween's Potion Mixer and Mummy Wrap; `tools/build-fa-icons.mjs` copies in the Font Awesome Pro icons they use). Round 5 (2026-10-22) added 12 (Tiptoe Tiger, Hay Bale Scramble, Fizzpop Pass, Bumper Bash, Sheep Shuffle, Mole Mallet, Rope Rumble, Lantern Leap, Jellybean Jar, Quick Draw, Pin the Tail, Size Up — Size Up draws 153 Font Awesome Pro icons, copied in by `tools/build-size-up-icons.mjs`). Round 4 (2026-10-21) added 26: the owner's five (Wobblewheel Rally — racing, Boardwalk Brawl — side-scrolling
+85 games (12 of them Halloween-only, see "Holidays"; round 12 added ten more Halloween games, see "Halloween games"). Fishing (2026-10-23) added 4 — Reel Rumble, Pier Pressure, Net Gains and Glimmer Ice (see "Fishing" below). Golf (2026-10-23) added 4 — Putt Party, Long Drive, Chip-In Challenge and Halloween's Haunted Hole — with shared ball physics in `js/games/golf-kit.js` (a small same-input-same-output 2D rolling model: friction, wall/bumper/ball bounces, ramps, slope patches, windmill paddles, cup capture under a speed, aim help), the putting match flow in `js/games/golf-putt.js`, and the putting view + HUD in `js/games/golf-view.js` / `golf.css`. Round 8 (2026-10-22) added 20: six boss fights in the spirit of Dragon's Weak Spot (Golem Smash, Kraken Cove, Sky Serpent, Goblin King's Crown, and Halloween's Pumpkin Knight and Witch's Tower — shared helpers in `js/games/boss-kit*.js`), seven arena games (Hilltop Hold, Thin Ice, Pillow Fight, Firefly Catch, Spotlight Dance, and Halloween's Bat Swarm and Skeleton Stack) and seven tap games (Odd One Out, Crow Count, Higher or Lower, Shape Sorter, Number Climb, and Halloween's Potion Mixer and Mummy Wrap; `tools/build-fa-icons.mjs` copies in the Font Awesome Pro icons they use). Round 5 (2026-10-22) added 12 (Tiptoe Tiger, Hay Bale Scramble, Fizzpop Pass, Bumper Bash, Sheep Shuffle, Mole Mallet, Rope Rumble, Lantern Leap, Jellybean Jar, Quick Draw, Pin the Tail, Size Up — Size Up draws 153 Font Awesome Pro icons, copied in by `tools/build-size-up-icons.mjs`). Round 4 (2026-10-21) added 26: the owner's five (Wobblewheel Rally — racing, Boardwalk Brawl — side-scrolling
 brawler, Fling Ring — toss-out, Ring-a-Ding Rumble — boxing, Costume Catwalk — dress-up runway) and every unbuilt game
 of the design document's 30-game list. Several were tuned against perfect bots (Kitchen Catastrophe targets, Castle
 Defense waves, Dragon's Weak Spot): ease them after a real play-test if they feel hard. Round 5 (2026-10-22) eased those three by about one step
@@ -976,6 +976,70 @@ five seconds, close results, a big "do this now" line, phone portrait 402x780 fi
 - Checked in a browser on two 402x780 phones (plain and Halloween), with no console errors. Real players have not
   tried them yet. Likely knobs after a play-test: Steady Hand's path widths, the claw's swing, and the Shamblers' size
   and the camera framing on a phone.
+
+### Halloween games
+
+The owner (2026-10-24): "Create 10 more halloween minigames based on the highest rated ones." The live ratings at the
+time: Pin the Tail 9/0, Apple Bobbing 9/1, Pumpkin Carve-Off 7/1, Bumper Bash 6/0, Long Drive 5/0, Memory Heist 5/0,
+Wobblewheel Rally, Size Up, Bat Swarm, Costume Catwalk and Snowball Showdown 4/0. Each new game keeps what is liked
+about one of them (its verb, its timing or memory skill) and gives it a new Halloween rule. They are not reskins: those
+already exist. All ten have `season: 'halloween'` and the `holiday` tag, so they only come up in October or in a
+Halloween lobby. Every one can be played alone (medals or CPU riders) and the difficulty changes a real rule.
+- **Patchwork Pal** (`patchwork-pal`, screen, 1-4, 76 s; from Pin the Tail): a stitched monster's face is shown with
+  all its parts on (googly eyes, button nose, grin, hat, neck bolt, heart patch, bow). Then the parts pop off and come
+  back one at a time ("Pin the HAT!"). Tap once where each one goes. You see only your own pieces. Up to 5 points a part
+  for closeness, +1 within 3 units. A gallery puts "The real pal" next to every player's monster. Three monsters. Tricky:
+  4 parts, and from the second monster the bare face is hung a little higher, lower, bigger or smaller than it was shown.
+- **Cauldron Bobbing** (`cauldron-bobbing`, screen, 1-4, 50 s; from Apple Bobbing): gummy candy eyeballs drift side to
+  side AND bob up and down under the bubbles. Bite when one is under your face and at the top. If it is too deep or off
+  to the side you get a splash and a pause. Gold eyeballs are 3, three good bites in a row +1, and the crowned toad costs
+  a point. The phone sends WHEN it bit and the server judges, as in Apple Bobbing.
+- **Shifty Portraits** (`shifty-portraits`, screen, 1-4, 74 s; from Memory Heist): a hall of friendly monster portraits.
+  Lights out, a ghost floats by, and some change: a new face, a hat swap, a repainted frame, one turned round, or two
+  swapped. The game says how many changed. Tap them: right +3 (+1 for the first to find it), wrong -1. The reveal shows
+  a small "was" picture. The hall keeps its changes into the next round. Five rounds. Easy is a 3x2 wall; Tricky is 4x2
+  with up to 3 changes.
+- **Pumpkin Fling** (`pumpkin-fling`, screen, 1-4; from Long Drive): three flings from a catapult. Tap to stop POWER,
+  then tap to LET GO as the arm swings (about halfway up goes furthest). Bats blow a wind. The twist is the graveyard
+  wall at 120 m: over it the pumpkin is lost and scores nothing, so the best throw is the longest one that stays in. The
+  scarecrow's bucket is +20. Your best fling counts. The phone sends what it locked and the server works out the flight.
+- **Monster Line-Up** (`monster-line-up`, screen, 1-4; from Size Up): seven quick questions about 2-4 cartoon monsters:
+  MOST EYES? FEWEST LEGS? MOST SPOTS? MOST HORNS? BIGGEST? The answer can always be counted in the picture
+  (`js/games/monster-svg.js` draws them; a test counts the drawn shapes against the state). Right 5, +up to 5 for speed.
+  Your first tap is final. Tricky: up to 4 monsters, close counts, less time.
+- **Monster Makeover** (`monster-makeover`, screen, 1-4, 72 s; from Costume Catwalk): everyone dresses the same monster
+  client, which brings a request card: two or three wishes ("3 EYES", "PINK fur", "NO horns") and a style (CUTE / SPOOKY
+  / FANCY). Fill six slots from your own tray; the wishes tick green as you meet them. The mirror reveal shows each look,
+  and the client gives a star per wish met plus up to 2 for its style. With 3+ players everyone votes (not for their
+  own). Score = stars + votes, +1 for the client's favourite. Every wish can be met from every tray.
+- **Broomstick Bumpers** (`broomstick-bumpers`, arena, 1-4, 66 s; from Bumper Bash): bumper brooms in a graveyard ring
+  with tombstones (or a crypt) from the seed. Ram for 3 / 2 / 1 (behind / side / nose), A = a short boost (+1 on a hit).
+  Graves glow green, then open one at a time: bash someone into an open grave for +3, but fly in yourself and you lose 1.
+  Pumpkins +2. Alone: three scarecrow riders and medals.
+- **Witch's Sweep** (`witchs-sweep`, arena, 1-4, 62 s; from Bat Swarm): a cauldron in the middle of a round courtyard
+  spits candy corn (1) and lollipops (3) while the witch's giant broom sweeps round like a clock hand. A = JUMP it; caught
+  on the ground and you are swept along and drop sweets. It speeds up, sometimes swings back the other way (with a
+  warning), and a second broom joins later. The broom follows a fixed plan from the seed and the clock, so every phone
+  draws the same broom.
+- **Slime Slingers** (`slime-slingers`, arena, 1-4, 64 s; from Snowball Showdown): nobody is knocked out, because the
+  slime is sticky. A throws a glob (1 point a hit). One glob slows you, two slow you more, and the third sticks you for
+  2 s (+2 to the thrower). The slowing goes through body flags (SLOW, then SLOW + CARRY), so the phone's own prediction
+  agrees. Wash at the pump in the middle (no throwing while you wash). Missed globs leave puddles that slow anyone for
+  6 s. B = dodge. Alone: jelly ghosts and medals.
+- **Coffin Cart Rally** (`coffin-cart-rally`, arena, 1-4, 75 s; from Wobblewheel Rally): coffin carts on 4 crypt
+  layouts (x mirror x direction). No item boxes. Cracks in the floor glow purple, then a friendly bony hand pops up and
+  HOLDS any cart on the ground for a second (A = hop over it). Candle gates flicker on their own beat, and rolling
+  through one while it is lit gives a burst of speed. B = lid slam: BOO the carts right beside you (a cool-down). Easy has
+  4 cracks on a slow beat, Tricky 6 on a quick one. Lesson: the first version gave the boost to the FIRST cart through,
+  and the leader took every gate, so the race was decided on lap 1. A gate on a beat gives close finishes (often 0.1 s
+  apart in the bot races).
+- Tests: `tests/<id>.test.js` for all ten (only offered in season; whole bot games for 1-4 players at every difficulty;
+  a good player beats a sloppy one at each difficulty; same seed = same game; small state; the rules one by one; a room
+  match with Halloween forced on). UI bots for the six screen games are in `tests/helpers.js`. Kinds are in `tags.js`.
+  Card art: Codex (`assets/art/card-<id>.webp`).
+- Checked in a browser on two phones at 402x780 (three phones for the voting games): no console errors. Nobody has
+  played these for real yet. Knobs likely to need a tweak: Slime Slingers' wash time, Witch's Sweep's broom speed, and
+  Coffin Cart Rally's lap count (5-8 short laps).
 
 ## Accounts (2026-10-23)
 

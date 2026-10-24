@@ -100,3 +100,20 @@ test('same seed, same inputs: the same match; state is small', () => {
   run(x, 20, () => bot(x)); run(y, 20, () => bot(y));
   assert.deepEqual(x.state(), y.state()); assert.ok(JSON.stringify(x.state()).length < 600);
 });
+
+test('aim help (round 12): a mole beside or behind you within reach is hit; a bomb beside you is never turned to', () => {
+  const g = make(1), [a] = [...g.bodies.keys()], A = g.bodies.get(a);
+  g._moles.length = 0;
+  g._moles.push({ id: 1, hole: 6, kind: KIND.MOLE, age: 0.5, life: 3, st: 'up', by: -1 });
+  place(A, HOLES[6].x + 1.4, HOLES[6].z + 0.3, 0);          // to its right, facing away
+  let ev = tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } });
+  assert.ok(ev.some(e => e.e === 'bonk' && e.id === 1), 'turned and bonked it');
+  run(g, 0.5); g._moles.length = 0;
+  g._moles.push({ id: 2, hole: 8, kind: KIND.BOMB, age: 0.5, life: 3, st: 'up', by: -1 });
+  place(A, HOLES[8].x + 1.4, HOLES[8].z, 0);
+  ev = tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } });
+  assert.ok(!ev.some(e => e.e === 'boom'), 'a bomb to the side is left alone'); assert.equal(A.flags & F.STUN, 0);
+  run(g, 0.5); standAt(A, 8);
+  ev = tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } });
+  assert.ok(ev.some(e => e.e === 'boom'), 'a bomb right in front still goes BOOM');
+});

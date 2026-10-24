@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
 import { DT, F } from '../js/shared/arena.js';
 import { IN } from '../js/shared/protocol.js';
-import { meta, create, RULES, sidesFor, CPU } from '../js/games/rope-rumble/sim.js';
+import { meta, create, RULES, sidesFor, CPU, GROUND_COUNT } from '../js/games/rope-rumble/sim.js';
 
 const make = (n, seed = 3, difficulty = 'normal') => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: 60 + i, seat: i, name: 'P' + i })), difficulty });
 function tick(g, inputs = {}) { for (const pid of g.bodies.keys()) g.input(pid, inputs[pid] ?? { mx: 0, mz: 0, b: 0 }); g.step(DT); return g.events.splice(0); }
@@ -118,4 +118,10 @@ test('doing nothing never wins: an idle player is last, even when the other one 
   play(g2, (pid) => (pid === ids[0] ? 2 : 0));          // one team wins on one player's pulling; the idle teammate drops to last
   const r2 = checkResult(g2, 4);
   assert.deepEqual(r2.order[0], [ids[0]]); assert.ok(r2.order.at(-1).includes(ids[1]));
+});
+
+test('round 12: the ground (green, beach, snow…) comes from the seed and every one is reached', () => {
+  const seen = new Set();
+  for (let s = 0; s < GROUND_COUNT * 2; s++) for (const n of [1, 2, 3, 4]) { const v = make(n, s).init().ground; assert.ok(Number.isInteger(v) && v >= 0 && v < GROUND_COUNT); seen.add(v); }
+  assert.equal(seen.size, GROUND_COUNT);
 });

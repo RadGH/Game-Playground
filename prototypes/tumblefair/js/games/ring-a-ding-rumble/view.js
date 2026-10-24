@@ -15,7 +15,7 @@ const POW = ['POW!', 'BAM!', 'WHAM!', 'BOP!'];
 // Round 12: five halls (sim.js VENUE_COUNT), picked from the seed — the same ring, dressed differently each bout.
 export const VENUES = [
   { name: 'The Big Top', floor: '#3a2448', deck: '#2b2f6e', skirt: ['#ffd23f', '#e8394a'], mat: '#3d8bff', words: ['RING-A', 'DING!'], ropes: ['#e8394a', '#ffffff', '#3d8bff'] },
-  { name: 'Harbour Ring', floor: '#2f4a58', deck: '#1f3a5a', skirt: ['#ffffff', '#2b5fb8'], mat: '#2fa88a', words: ['HARBOUR', 'BOUT!'], ropes: ['#ffd23f', '#ffffff', '#ffd23f'] },
+  { name: 'Harbour Ring', floor: '#2f4a58', deck: '#1f3a5a', skirt: ['#ffffff', '#2b5fb8'], mat: '#2fa88a', words: ['DOCK', 'SIDE!'], ropes: ['#ffd23f', '#ffffff', '#ffd23f'] },
   { name: 'Barn Brawl', floor: '#5a3a20', deck: '#6e4424', skirt: ['#ffd23f', '#8a5a32'], mat: '#c84a2a', words: ['BARN', 'BRAWL!'], ropes: ['#e8d8a8', '#e8d8a8', '#e8d8a8'] },
   { name: 'Moonlight Match', floor: '#1f1838', deck: '#2a2058', skirt: ['#c8a8ff', '#3a2466'], mat: '#6a3fbf', words: ['MOON', 'MATCH!'], ropes: ['#ffd23f', '#c8a8ff', '#ffd23f'] },
   { name: 'Title Fight', floor: '#3a1a1a', deck: '#5a1a1a', skirt: ['#ffd23f', '#1d1f24'], mat: '#d89a1a', words: ['TITLE', 'FIGHT!'], ropes: ['#e8394a', '#ffd23f', '#e8394a'] },

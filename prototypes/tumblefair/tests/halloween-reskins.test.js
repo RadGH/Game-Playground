@@ -42,6 +42,12 @@ import * as wizard from '../js/games/wizard-duel/sim.js';
 import * as towerp from '../js/games/tower-pull/sim.js';
 import * as archers from '../js/games/castle-archers/sim.js';
 import * as fdarts from '../js/games/fair-darts/sim.js';
+import * as flood from '../js/games/flood-rush/sim.js';
+import * as claw from '../js/games/crane-claw/sim.js';
+import * as trace from '../js/games/path-trace/sim.js';
+import * as rampage from '../js/games/monster-rampage/sim.js';
+import * as zombies from '../js/games/zombie-survival/sim.js';
+import * as shells from '../js/games/cups-and-ball/sim.js';
 import { svg, layout } from '../js/games/jellybean-jar/jar-art.js';
 
 const players = n => Array.from({ length: n }, (_, i) => ({ pid: i + 1, seat: i, name: 'P' + i }));
@@ -62,7 +68,7 @@ function shape(r, n) {
   assert.equal(seen.length, n, 'every player once'); assert.deepEqual([...seen].sort((a, b) => a - b), players(n).map(p => p.pid));
 }
 
-for (const [name, mod] of Object.entries({ dirt, wizard, towerp, archers, fdarts, balloon, cannon, jelly, lantern, mole, sheep, coin, snow, paint, heist, trap, reel, pier, glim, darts, booth, duck, wballoon, sketch, bboats, derby, carousel, pies, rings, hoopf, court, letter, pizza, wagon, hideSeek, joust, lava })) {
+for (const [name, mod] of Object.entries({ flood, claw, trace, rampage, zombies, shells, dirt, wizard, towerp, archers, fdarts, balloon, cannon, jelly, lantern, mole, sheep, coin, snow, paint, heist, trap, reel, pier, glim, darts, booth, duck, wballoon, sketch, bboats, derby, carousel, pies, rings, hoopf, court, letter, pizza, wagon, hideSeek, joust, lava })) {
   test(`${mod.meta.id}: the Halloween version runs 1-4 players and plays exactly like the plain one`, () => {
     for (let n = mod.meta.min; n <= mod.meta.max; n++) {
       const hw = play(mod, n, 'halloween'), plain = play(mod, n, null);

@@ -901,6 +901,82 @@ verb, close and funny results, a big "do this now" line, phone portrait 402x780 
   likely knobs after a play-test: Hide & Peek's seek time and beam size, Floor Is Lava's wave lengths, Pizza Pronto's
   par times.
 
+### New games (batch 3)
+
+The owner (2026-10-24): "Create a flood minigame where you have to race to high ground and thwart each other. Create a
+crane machine minigame. Create a path tracing minigame. ... Create a cups and ball moving game. ... Create a monster
+rampage minigame. Create a zombie survival game." Six more, to the same ratings (short, physical, one verb you get in
+five seconds, close results, a big "do this now" line, phone portrait 402x780 first):
+- **Flood Rush** (`flood-rush`, arena, 1-4, 74 s): a hilly fairground from the seed (5 flat-topped hills, striped
+  stalls on the three biggest with a crate beside each, loose crates, up to 3 plank bridges between hilltops). The
+  water rises in 6 stages (2.5 s warning, 2.2 s rise, then a hold of 6.5 / 5.6 / 4.8 s by difficulty); the last level
+  is above every hilltop, so only crates and stall roofs stay dry. A jumps about 1 m (crate, then roof; a box too tall
+  for your feet is a wall). B at the end of a plank knocks the bridge down, anywhere else it shoves whoever is in front.
+  Water over your feet slows you; over your knees you are swept off in a rubber-duck ring. 1 point a second dry, +10
+  for the last one dry, +3 per metre above the water at the bell. Solo medals 45 / 60 / 72. A pill says "Water rising
+  in 3!". The crates and stalls are solid: `init().arena.blocks`, and the view rewrites `ctx.arena.blocks` from the
+  state so a phone predicts against the boxes too tall for its own feet.
+- **Monster Rampage** (`monster-rampage`, arena, 1-4, 64 s): everyone is a horned, tailed monster in a toy town of about
+  24 buildings on a street grid (houses, shops, towers, a Clock Tower and a Windmill). A punches the building in reach
+  (with a little aim help); B stomps (a hop: 1 hit to every building nearby, houses 2, and nearby monsters go dizzy and
+  are pushed back; 2.2 s cool-down). 1 point a hit, plus house 2 / shop 4 / tower 6 / landmark 12 when it goes flat.
+  Flat buildings burst into toy blocks and are rebuilt after 9 s if the lot is empty. Toy tanks fire slow foam shells and
+  helicopters drop a bonk inside a shrinking red ring: dizzy and -2 (never below 0); punch or stomp a tank to flip it
+  (+3). Difficulty: building hit points x0.8 / 1 / 1.2, tanks 1 / 2 / 3, helicopters 1 / 1 / 2. Solo medals 90 / 160
+  / 230. Not built: grab-and-throw between monsters (the stomp's dizzy push does that job more simply).
+- **Claw Machine** (`crane-claw`, screen, 1-4, ~45 s): everyone has their own prize machine with the same heap of
+  14 plush prizes from the seed, seen from above through the glass. Drag ANYWHERE to move the claw (like a trackpad,
+  so your finger never covers it), tap DROP. The claw hangs on a cable and SWINGS when it stops (a damped spring in the
+  pure `stepClaw`, run on the phone), so let it settle over the middle of a prize. Grip chance = how centred you were
+  x the prize's grip (`gripChance`; the dice for every grab are rolled up front from the seed). A weak grip often
+  slips on the way up and drops the prize somewhere else, and every grab nudges the prizes round it (it is a slippery
+  heap; balls roll furthest). Ball 1, duck 2, heart 2, bear 3 (big but heavy), star 4 (small), one golden egg 8 (small
+  and slippery, far from the chute). 5 grabs each (4 on hard); difficulty also sets the grip, the claw's speed and
+  how much it swings. A grab plays out on the server's clock: down 0.7 s, close, up, over to the chute, let go. The
+  others' machines are small windows under yours; a watching screen shows them all. Solo medals 7 / 12 / 18.
+- **Steady Hand** (`path-trace`, screen, 1-4, ~65 s): three glowing paths up a tall board, each narrower, longer and
+  wigglier (more wiggle stretches and pinches; hard also narrows them). Everyone races the SAME path at once on their
+  own phone; the others' dots are see-through ghosts with their initial. Drag anywhere: the dot moves with your
+  finger (trackpad again), capped at a top speed. Touch the edge = BZZT: sent back a few steps and frozen for about
+  half a second. Each round: first to the top 5 points, then 3 / 2 / 1, +2 for a clean run, +1 for every 3 s left;
+  anyone still going at the bell gets up to 3 for how far they got. Netcode is the Dirt Dash way: one pure `advance`
+  moves a dot one 50 ms tick on the server AND the phone, the phone sends each tick's finger movement (`tr` { k, d }),
+  the server plays them in tick order, and the phone rolls back to the server's dot (`priv`) if they ever disagree.
+  A dot only looks for the path near where it already is, so it cannot cut across to a neighbouring bend. Solo medals
+  15 / 22 / 28.
+- **Shell Shuffle** (`cups-and-ball`, screen, 1-4, ~65 s): a round showman with a curly moustache lifts one cup to show
+  the red ball, then shuffles; everyone watches the same shuffle on their own phone and taps a cup at once. 7 rounds of
+  3, 3, 4, 4, 5, 5, 5 cups, 4 to 12 moves, quicker each round. Fake-outs from round 2 (a swap that goes half way and
+  back, a nudge, an empty cup lifted a crack) and double swaps from 4 cups. Right = 3, +1 for a tap in the first 1.2 s,
+  +1 / +2 for a 2nd / 3rd right in a row; your first tap is your answer. Nobody sees anyone's pick until the reveal
+  (chips show only "✓ picked"); then every face pops up over the cup it chose. Guess window 5 / 4.2 / 3.6 s (ends early
+  once everyone has picked); difficulty also sets swap speed, fake-outs and double swaps. Solo medals 20 / 30 / 38. Keys
+  1-5, or arrows + Space.
+- **Night of the Shamblers** (`zombie-survival`, arena, co-op, 1-4, 74 s, sunrise at 66 s): after closing time goofy
+  green Shamblers in paper party hats waddle in from the fence (a steady stream that speeds up, bursts at 20 / 40 / 56
+  s, a Big Shambler in a bow tie now and then). A swings a foam bat (turns you to the nearest one in front, knocks it
+  back; two bonks flop a walker, four a Big one). B plants a fence (3 carried, one back every 15 s; they stop and chew
+  through it). A Shambler that reaches you starts a hug and slows you; half a second of hug and you are DOWN. A friend
+  standing by you for 2 s picks you up (+3 to them) and shoos nearby Shamblers back. Everyone down at once = the night
+  is lost; lasting to sunrise wins it. Solo: three hugs to spare, and you get up by yourself after 2.5 / 3.5 / 4.5 s.
+  Personal score: 1 a bonk, +1 a flop (+2 a Big one), +3 a revive. Difficulty: pace 1.05 / 1.3 / 1.45 m/s (+35% by the
+  end), how often and how many. Not gory: round faces, droopy eyes, smiles, no teeth.
+- Halloween (looks only; all six are in `tests/halloween-reskins.test.js`): Flood Rush gets murky glowing swamp water
+  with foam and bubbles, purple hills and pumpkins on the crates; Monster Rampage a moonlit haunted town with pumpkin
+  houses and little ghost helicopters; Spooky Claw a purple and orange machine full of candy, bats, ghosts, pumpkins,
+  witch hats and a golden pumpkin; Steady Hand a night board with a slime-green path and a ghost over the flag; Shell
+  Shuffle smiling skull cups, an eyeball ball and a showman in a witch's hat; the Shamblers pumpkin heads, witch hats
+  and candy-corn fences.
+- Tests: `tests/{flood-rush,monster-rampage,crane-claw,path-trace,cups-and-ball,zombie-survival}.test.js` (whole bot
+  games for 1-4 players, a good player beats a sloppy one at every difficulty, determinism, small state, the rules one
+  by one; bots exported from the sims: `floodBot`, `rampageBot`, `shamblerBot`, `bestTarget` + `stepClaw`, `traceStep` +
+  `advance`, `ballAfter`). UI bots for the three screen games in `tests/helpers.js`. Kinds in `tags.js`: Flood Rush race
+  + dodge, Claw Machine aim, Steady Hand aim + reaction, Shell Shuffle memory + guess, Monster Rampage brawl + collect,
+  Night of the Shamblers brawl + dodge. Card art: Codex (`assets/inbox/new12c` -> `assets/art/card-<id>.webp`).
+- Checked in a browser on two 402x780 phones (plain and Halloween), with no console errors. Real players have not
+  tried them yet. Likely knobs after a play-test: Steady Hand's path widths, the claw's swing, and the Shamblers' size
+  and the camera framing on a phone.
+
 ## Accounts (2026-10-23)
 
 The owner: "sign in optional. QR code to sign in using your phone on all games … I'd like to use my TV account for the

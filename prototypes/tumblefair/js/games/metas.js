@@ -3650,6 +3650,208 @@ export const GAMES = Object.freeze({
     "a": "Throw"
    }
   }
+ },
+ "flood-rush": {
+  "meta": {
+   "id": "flood-rush",
+   "title": "Flood Rush",
+   "blurb": "The water is rising — race to higher ground, climb the crates and keep the others off your hill!",
+   "how": [
+    "The water rises in stages: get to HIGH ground before it comes.",
+    "A jumps up onto crates and stall roofs.",
+    "B shoves — or, at the end of a plank bridge, knocks it down behind you.",
+    "Water over your knees = swept away. Last one dry wins!"
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 74,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-flood-rush",
+   "css": true,
+   "controls": {
+    "stick": true,
+    "a": "Jump",
+    "b": "Shove"
+   },
+   "move": {
+    "speed": 5.2,
+    "accel": 26,
+    "stunDrag": 2.6,
+    "slowMul": 0.55
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 10,
+    "hd": 7.5,
+    "wall": true
+   },
+   "pitch": 56
+  }
+ },
+ "crane-claw": {
+  "meta": {
+   "id": "crane-claw",
+   "title": "Claw Machine",
+   "blurb": "Steer the claw over a prize, let the swing settle and DROP — grab the most points!",
+   "how": [
+    "Drag anywhere to move the claw, then tap DROP.",
+    "The claw swings: let it settle over the MIDDLE of a prize for a strong grip.",
+    "Ball 1 · duck 2 · bear 3 · star 4 · golden egg 8. Five grabs each!"
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 52,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-crane-claw",
+   "css": true,
+   "controls": {
+    "a": "Drop"
+   }
+  }
+ },
+ "path-trace": {
+  "meta": {
+   "id": "path-trace",
+   "title": "Steady Hand",
+   "blurb": "Guide your dot up the winding path without touching the edge — fastest steady hand wins!",
+   "how": [
+    "Drag anywhere: your dot moves with your finger.",
+    "Stay on the glowing path to the top. Touch the edge = BZZT, sent back!",
+    "First up wins the round. Three paths, each one trickier."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 70,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-path-trace",
+   "css": true,
+   "controls": {
+    "a": "Trace"
+   }
+  }
+ },
+ "cups-and-ball": {
+  "meta": {
+   "id": "cups-and-ball",
+   "title": "Shell Shuffle",
+   "blurb": "Keep your eye on the ball while the cups shuffle — then tap the right cup!",
+   "how": [
+    "Watch the ball go under a cup, then follow that cup!",
+    "When the shuffle stops, TAP the cup with the ball.",
+    "Quick taps and streaks score more. Beware fake-outs!"
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 88,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "puzzle"
+   ],
+   "card": "card-cups-and-ball",
+   "css": true,
+   "controls": {
+    "a": "Pick"
+   }
+  }
+ },
+ "monster-rampage": {
+  "meta": {
+   "id": "monster-rampage",
+   "title": "Monster Rampage",
+   "blurb": "You are a giant monster in a toy town — smash the most buildings before time runs out!",
+   "how": [
+    "A punches the building in front of you. B stomps everything round you.",
+    "Big landmarks are worth the most. Every hit scores!",
+    "Tanks and helicopters bonk you: dodge the red rings."
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 64,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action"
+   ],
+   "card": "card-monster-rampage",
+   "css": true,
+   "controls": {
+    "stick": true,
+    "a": "Punch",
+    "b": "Stomp"
+   },
+   "move": {
+    "speed": 5,
+    "accel": 24,
+    "stunDrag": 3
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 11,
+    "hd": 8,
+    "wall": true
+   },
+   "pitch": 56
+  }
+ },
+ "zombie-survival": {
+  "meta": {
+   "id": "zombie-survival",
+   "title": "Night of the Shamblers",
+   "blurb": "Bonk the goofy Shamblers, pick your friends back up and last until sunrise together!",
+   "how": [
+    "Shamblers want a hug: a hug knocks you DOWN.",
+    "A swings your foam bat (two bonks flop one). B plants a fence.",
+    "Stand by a downed friend to pick them up. Last until sunrise!"
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 74,
+   "scoring": "coop",
+   "unit": "points",
+   "tags": [
+    "coop",
+    "action"
+   ],
+   "card": "card-zombie-survival",
+   "css": true,
+   "controls": {
+    "stick": true,
+    "a": "Bonk",
+    "b": "Fence"
+   },
+   "move": {
+    "speed": 5,
+    "accel": 30,
+    "stunDrag": 3,
+    "slowMul": 0.55
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 9,
+    "hd": 7,
+    "wall": true
+   },
+   "pitch": 60
+  }
  }
 });
 export const gameIds = () => Object.keys(GAMES);

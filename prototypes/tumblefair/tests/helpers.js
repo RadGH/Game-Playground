@@ -26,6 +26,9 @@ import { bestTime as fdBest } from '../js/games/fair-darts/sim.js';
 import { legal as tpLegal } from '../js/games/tower-pull/sim.js';
 import { aimAt as caAim, goblinAt as caAt } from '../js/games/castle-archers/sim.js';
 import { buildTrack as ddTrack, slopeAt as ddSlope } from '../js/games/dirt-dash/sim.js';
+import { bestTarget as ccBest } from '../js/games/crane-claw/sim.js';
+import { ballAfter as cbBall } from '../js/games/cups-and-ball/sim.js';
+import { buildPath as ptrBuild, newTracer as ptrNew, traceStep as ptrStep, advance as ptrAdv } from '../js/games/path-trace/sim.js';
 const json = p => JSON.parse(readFileSync(fileURLToPath(new URL('../' + p, import.meta.url)), 'utf8'));
 export const DATA = { boards: { fairground: json('data/boards/fairground.json'), pier: json('data/boards/pier.json') }, chance: json('data/chance.json'), cosmetics: json('data/cosmetics.json') };
 
@@ -74,6 +77,30 @@ export function world({ seed = 7, report = () => {}, start = 1000, ratings = und
 const DT_TABLE = {};   // defuse-together bots: room code:round:module -> the rule lines read out so far
 /** Presses that make sense in each non-arena game, so bots can finish them. One entry per game id. */
 export const UI_BOTS = {
+  // ---- round 12 new games, batch 3 (flood-rush, monster-rampage, zombie-survival are arena games) ----
+  // crane-claw: when its claw is free, drops on the middle of the best prize (every other bot a little off centre)
+  'crane-claw': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'play' || !k || (g.gl?.[P.pid] ?? 0) <= 0 || g.gr?.[P.pid] || g.el < (k.ccNext ?? 0.8)) return;
+    const heap = g.hp?.[P.pid]; if (!heap?.length) return;
+    const best = ccBest(heap.map(([id, kk, x, y]) => ({ id, k: kk, x, y }))); if (!best) return;
+    k.ccNext = g.el + 1.4 + (P.pid % 3) * 0.3; P.send({ t: 'act', a: 'drop', d: { x: best.x + (P.pid % 2) * 2.5, y: best.y } });
+  },
+  // cups-and-ball: follows the ball through the moves in the state and taps that cup; even pids slip every third round
+  'cups-and-ball': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.ph !== 'guess' || !k || k.cbDone === g.r) return;
+    P.cbT = (P.cbT || 0) + 1; if (P.cbT % (4 + P.pid)) return;
+    const right = cbBall({ n: g.n, start: g.st, mv: g.mv }), slip = P.pid % 2 === 0 && g.r % 3 === 2;
+    k.cbDone = g.r; P.send({ t: 'act', a: 'pick', d: { i: slip ? (right + 1) % g.n : right, r: g.r } });
+  },
+  // path-trace: steers its own dot (the sim's advance, as a phone does) up the middle of the path, a tick at a time
+  'path-trace': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'go' || !k) return;
+    const init = k.ptrInit || (k.ptrInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    if (k.ptrR !== g.r) { k.ptrR = g.r; k.ptrP = ptrBuild(init.specs[g.r], init.level); k.ptrT = ptrNew(k.ptrP); k.ptrK = 0; }
+    const out = [], k0 = k.ptrK;
+    while (k.ptrK <= g.tick && out.length < 6) { const d = ptrStep(k.ptrP, k.ptrT, { speed: 40 + (P.pid % 3) * 5, rnd: () => 0.5 }); ptrAdv(k.ptrT, d[0], d[1], k.ptrP, init.level); out.push(d); k.ptrK++; }
+    if (out.length) P.send({ t: 'act', a: 'tr', d: { k: k0, d: out } });
+  },
   // ---- round 12 new games, batch 1 (wizard-duel is an arena game) ----
   // fair-darts: throws at the moment (in the last half second) its aim ring was closest to the bull, every 1.2 s or so
   'fair-darts': P => {

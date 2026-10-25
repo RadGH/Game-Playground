@@ -79,7 +79,7 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
   const pairs = [];   // anti-roll: wheels on the same axle
   for (const a of wheels) for (const b of wheels) if (a.i < b.i && a.axle === b.axle && a.side !== b.side) pairs.push([a, b]);
 
-  const input = { throttle: 0, brake: 0, steer: 0, handbrake: false, boost: false, pitch: 0, lean: 0, flip: false, jump: false, lift: 0 };
+  const input = { throttle: 0, brake: 0, steer: 0, handbrake: false, boost: false, pitch: 0, lean: 0, flip: false, jump: false, lift: 0, pedalTap: false };
   self.input = input;
   self.wheels = wheels;
   self.colliders = colliders;
@@ -93,8 +93,15 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
   let vPrev = null, remote = null;
   self.airTime = 0;
 
+  // pedal power (bicycle): each fresh press of the gas adds a burst that fades; holding it pedals at an easy cruise
+  self.pedal = 0;
   function engineForce(vf) {
     const e = def.engine;
+    if (def.pedal) {
+      if (vf > e.top) return 0;
+      const cruise = input.throttle > 0.01 ? (def.pedal.cruise ?? 0.35) : 0;
+      return e.force * Math.max(cruise, self.pedal) * (1 - 0.7 * clamp(vf / e.top, 0, 1) ** 2);
+    }
     const top = e.top * (input.boost && self.boostFuel > 0 && e.boost ? 1.25 : 1);
     if (input.throttle > 0.01) {
       if (vf > top) return 0;
@@ -123,6 +130,10 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
     const speed = len(lv);
     const vfBody = dot(lv, fwd);
 
+    if (def.pedal) {
+      if (input.pedalTap) self.pedal = Math.min(def.pedal.max ?? 1.6, self.pedal + (def.pedal.tap ?? 0.45));
+      self.pedal = Math.max(0, self.pedal - self.pedal * (def.pedal.decay ?? 2.5) * dt);
+    }
     // steering: smaller lock at speed so a flick at 25 m/s doesn't spin you
     const st = def.steer;
     const target = def.type === 'tank' ? 0 : -input.steer * st.max * (1 - (st.speedFalloff ?? 0.6) * clamp(Math.abs(vfBody) / def.engine.top, 0, 1));
@@ -486,6 +497,8 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
     const t = rb.translation(), q = rb.rotation(), lv = rb.linvel(), av = rb.angvel();
     const x = [r3(self.steer)];
     for (const w of wheels) x.push(r3(w.comp), r3(w.spin % (Math.PI * 2)));
+    // then always four extras, in this order (EXTRAS): fork height, rotor 0..1, throttle lever 0..1, boost flame 0..1
+    x.push(r3(self.forkHeight()), r3(self.rotor || 0), r3(self.lever || 0), input.boost && self.boostFuel > 0 ? 1 : 0);
     return { p: [r3(t.x), r3(t.y), r3(t.z)], q: [r4(q.x), r4(q.y), r4(q.z), r4(q.w)], v: [r3(lv.x), r3(lv.y), r3(lv.z)], w: [r3(av.x), r3(av.y), r3(av.z)], x };
   };
   /** A remote body's extras (steer, suspension, spin) so its wheels draw right. */
@@ -493,7 +506,15 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
     if (!x) return;
     self.steer = x[0] || 0;
     wheels.forEach((w, i) => { w.comp = x[1 + i * 2] ?? w.comp; w.spin = x[2 + i * 2] ?? w.spin; w.steer = w.def.steer ? self.steer * w.def.steer : 0; });
+    const e = 1 + wheels.length * 2;
+    self.remoteForks = x[e] ?? 0; self.rotor = x[e + 1] ?? self.rotor; self.lever = x[e + 2] ?? self.lever; self.flame = x[e + 3] ?? 0;
   };
+  /** Index in state().x where anything the session appends (turret aim) starts. */
+  self.extrasEnd = () => 1 + wheels.length * 2 + 4;
+  /** What a model's update() reads: the same whether this body is local or remote. */
+  self.look = () => ({ steer: self.steer, wheels: wheels.map(w => ({ comp: w.comp, spin: w.spin, steer: w.steer })),
+    forks: self.local ? self.forkHeight() : (self.remoteForks || 0), rotor: self.rotor || 0, lever: self.lever || 0,
+    boost: self.local ? (input.boost && self.boostFuel > 0 ? 1 : 0) : (self.flame || 0) });
   self.wake = () => rb.wakeUp();
 
   // --- towing: a ball joint from my tow point (def.tow, at the back) to a trailer's tongue (def.hitch, at its front).

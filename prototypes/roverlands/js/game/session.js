@@ -423,6 +423,7 @@ export async function createSession(o) {
         const d = E.def, jumpEdge = s.jump && !frame.jumpWas;
         const inp = { throttle: s.gas, brake: s.brake, steer, handbrake: s.jump, boost: s.boost, pitch: 0, lean: 0, flip: s.jump, jump: false, lift: 0 };
         if (d.type === 'bike') { inp.pitch = s.boost ? 1 : 0; inp.lean = s.mx; }
+        if (d.pedal) { inp.pedalTap = s.gas > 0.5 && !(frame.gasWas > 0.5); inp.pitch = 0; }
         if (d.rocket) { inp.jump = jumpEdge; inp.handbrake = false; inp.flip = false; inp.lean = s.mx; }
         if (d.forks) { inp.lift = (s.jump ? 1 : 0) - (s.boost ? 1 : 0); inp.handbrake = false; inp.boost = false; inp.flip = false; }
         if (d.type === 'heli' || d.type === 'plane') inp.flip = false;
@@ -488,10 +489,11 @@ export async function createSession(o) {
       const t = X.veh.rb.translation(), q = X.veh.rb.rotation();
       X.model.group.position.set(t.x, t.y, t.z);
       X.model.group.quaternion.set(q.x, q.y, q.z, q.w);
-      X.model.update({ steer: X.veh.steer, wheels: X.veh.wheels.map(w => ({ comp: w.comp + (w.surface?.sink || 0) * 0, spin: w.spin, steer: w.steer })) });
+      X.model.update(X.veh.look());
+      if (X.model.forks && X.def.forks) X.model.forks.position.y = X.def.forks.anchor[1] + X.veh.look().forks;
       if (!X.veh.local && X.model.turret && !(mySeat && mySeat[0] === X.id)) {
         const last = X.buf[X.buf.length - 1];
-        const k = 1 + X.def.wheels.length * 2;
+        const k = X.veh.extrasEnd();
         if (last?.x?.length > k) { X.model.turret.yaw.rotation.y = last.x[k]; X.model.turret.pitch.rotation.x = last.x[k + 1]; }
       }
       setDetail(X.model.group, camera.position.distanceToSquared(X.model.group.position) < 45 * 45);
@@ -557,6 +559,7 @@ export async function createSession(o) {
     }
     view?.update?.(dt, camera);
     frame.jumpWas = jumpWasNow;
+    frame.gasWas = s.gas;
     if (s.map) o.onMap?.();
     if (s.menu) o.onMenu?.();
   }

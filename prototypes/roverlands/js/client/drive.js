@@ -19,22 +19,26 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 1600);
 await RAPIER.init();
-const seed = +(Q.get('seed') || 7);
+let seed = +(Q.get('seed') || 7);
 const defs = (await (await fetch('data/vehicles.json')).json()).vehicles;
-const world = generateWorld({ seed, vehicles: defs.map(d => d.id) });
+await loadLookData();
+const look = randomLook();
+const online = Q.get('online') === '1';
+const code = Q.get('code');
+// solo: the world first (the in-page referee needs its sites); online: the room first (the world comes from its seed)
+let world = online ? null : generateWorld({ seed, vehicles: defs.map(d => d.id) });
+const net = await connect({ online, ...(code ? { code } : { create: { mode: Q.get('mode') || 'flag', seed, start: true } }), name: Q.get('name') || 'Tester', look, sites: world?.sites, vehicles: defs });
+if (online) { seed = net.room.seed; world = generateWorld({ seed, vehicles: defs.map(d => d.id) }); }
 let view;
 if (Q.get('view') === 'full') { try { view = await (await import('./world-view/index.js')).createWorldView({ THREE, renderer, scene, camera, world, quality: Q.get('q') || 'medium' }); } catch (e) { console.warn('full view failed', e); } }
 view ||= createSimpleView({ THREE, renderer, scene, camera, world });
-await loadLookData();
-const look = randomLook();
-const net = await connect({ online: false, create: { mode: Q.get('mode') || 'flag', seed, start: true }, name: 'Tester', look, sites: world.sites, vehicles: defs });
 const input = createInput(canvas);
 input.inGame = true;
 const session = await createSession({ THREE, RAPIER, renderer, scene, camera, world, view, net, defs, input });
-window.rover = { ready: true, session, world, net, debug: () => session.debug(), hud: () => session.hud() };
-const clock = new THREE.Clock();
+window.rover = { ready: true, code: net.code, session, world, net, debug: () => session.debug(), hud: () => session.hud() };
+let lastT = performance.now();
 function loop() {
-  const dt = clock.getDelta();
+  const tNow = performance.now(), dt = (tNow - lastT) / 1000; lastT = tNow;
   const w = innerWidth, h = innerHeight;
   if (canvas.width !== Math.round(w * renderer.getPixelRatio())) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   session.frame(dt);

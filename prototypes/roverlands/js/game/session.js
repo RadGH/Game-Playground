@@ -39,7 +39,7 @@ export async function createSession(o) {
   let walker = spectate ? null : createWalker(phys, { p: startSpot() });
   let mySeat = null;             // [entId, seatIdx]
   let pendingSeat = null, sendT = 0, flag = null, run = null, lastCrash = 0, resetHold = 0, bumpT = new Map(), lastDrive = null;
-  let hostPid = net.room?.host;
+  let hostPid = net.room?.host, lastDev = 'keys';
   const brokenSet = new Set();
   const stat = { ticks: 0, sent: 0 };
 
@@ -155,6 +155,8 @@ export async function createSession(o) {
     mySeat = [id, i];
     walker?.disable();
     cam.idle = 0;
+    cam.yaw = yawOf(E.veh.rb.rotation()) + (E.def.seats[i].yaw || 0);   // sit down looking the way the seat faces
+    cam.pitch = 0.22;
     if (i === 0) { lastDrive = { kind: E.kind, from: performance.now() }; }
   }
   function standUp(tell = true, thrown = null) {
@@ -280,6 +282,8 @@ export async function createSession(o) {
   net.on('flag', m => {
     const was = flag?.state;
     flag = m;
+    if (m.state === 'carried' && was !== 'carried') sounds?.play('flag');
+    if (m.state === 'captured' && was !== 'captured') sounds?.play('capture');
     if (m.state === 'carried' && was !== 'carried') toast(m.by === me ? 'You have the flag — bring it home!' : `${nameOf(m.by)} has the flag!`);
     if (m.state === 'dropped' && was === 'carried') toast('The flag was dropped!');
     if (m.state === 'captured') toast('Flag home!');
@@ -373,6 +377,7 @@ export async function createSession(o) {
   function frame(dt) {
     dt = Math.min(dt, 0.1);
     const s = input.read(dt);
+    lastDev = s.device;
     const now = net.serverNow();
     const E = mySeat ? ents.get(mySeat[0]) : null;
     const seat = E ? E.def.seats[mySeat[1]] : null;
@@ -534,6 +539,17 @@ export async function createSession(o) {
       cam.update(dt, { target: tgt ? [tgt.x, tgt.y, tgt.z] : [0, world.heightAt(0, 0), 0], height: 2, dist: 9, look: { x: s.lookX, y: s.lookY, active: s.lookActive } });
     }
     drawFlag(dt);
+    if (sounds) {
+      const list = [];
+      for (const X of ents.values()) {
+        if (X.seats[0] == null) continue;          // nobody at the wheel: the engine is off
+        const fs = Math.abs(X.veh.forwardSpeed());
+        list.push({ id: X.id, kind: X.def.type, voice: X.def.voice, rpm: Math.min(1, fs / X.def.engine.top), load: X.veh.local ? Math.max(X.veh.input.throttle, 0.15) : Math.min(1, 0.3 + fs / X.def.engine.top * 0.5),
+          slide: Math.max(0, ...X.veh.wheels.map(w => (w.ground ? w.slide : 0))), at: X.veh.rb.translation(), mine: !!(mySeat && mySeat[0] === X.id) });
+      }
+      const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+      sounds.engines(list, { x: camera.position.x, y: camera.position.y, z: camera.position.z, rx: fwd.z >= 0 ? -1 : 1 });
+    }
     view?.update?.(dt, camera);
     if (s.map) o.onMap?.();
     if (s.menu) o.onMenu?.();
@@ -644,7 +660,7 @@ export async function createSession(o) {
       vehicle: E?.def.name || null, role: seat?.role || null, boost: E?.def.engine.boost ? E.veh.boostFuel : null,
       hint, flag, run, runClock: run?.phase === 'go' && run.startedAt ? (net.serverNow() - run.startedAt) : run?.time ?? null,
       markers, toasts: toasts.filter(t => performance.now() - t.at < 4000).map(t => t.text),
-      camYaw: cam.yaw, me: walker ? walker.feet : null, mode: net.room?.mode, carrying: flag?.state === 'carried' && flag.by === me,
+      camYaw: cam.yaw, me: walker ? walker.feet : null, device: lastDev, mode: net.room?.mode, carrying: flag?.state === 'carried' && flag.by === me,
       biome: world.biomeAt?.(...(E ? [E.veh.rb.translation().x, E.veh.rb.translation().z] : walker ? [walker.feet[0], walker.feet[2]] : [0, 0])),
     };
   }

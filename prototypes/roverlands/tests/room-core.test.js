@@ -335,3 +335,19 @@ test('a home-pad vehicle whose first reported pose is already outside the ring s
   S.R.drive(S.a, 3, 210, 200);
   assert.equal(S.R.core.run.phase, 'pick');
 });
+
+test('act: a seated rider flips a vehicle switch, everyone hears it, newcomers get the state in ents', () => {
+  const { R, a } = started();
+  const b = R.join('Bo');
+  const e = R.ent(1), pad = SITES.pads[e.pad ?? 0];
+  R.at(a, pad.x, pad.z); R.at(b, pad.x + 1, pad.z);
+  R.core.message(a, { t: 'seat', id: 1, seat: 0 });
+  R.clear();
+  R.core.message(b, { t: 'act', id: 1, what: 'siren' });
+  assert.equal(R.msgs(a, 'act').length, 0, 'not seated in it: ignored');
+  R.core.message(a, { t: 'act', id: 1, what: 'siren', on: true });
+  assert.equal(R.last(b, 'act').on, true, 'relayed to the others');
+  assert.equal(R.last(a, 'act').what, 'siren', 'and back to the one who flipped it');
+  const c = R.join('Cy');
+  assert.equal(R.last(c, 'ents').list.find(x => x.id === 1).acts.siren, true, 'a newcomer sees it on');
+});

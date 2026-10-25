@@ -11,7 +11,7 @@ const GOOD = {
   pos: { me: { p: [1, 2, 3], yaw: 1.2, a: 3, on: 4, rel: [0, 1, 0], ryaw: 0.3, seat: [4, 0], rag: 1 }, ents: [ENT] },
   seat: { id: 1, seat: 0 }, unseat: { thrown: 1 }, spawn: { kind: 'trail_jeep', p: [0, 1, 0], yaw: 0 }, own: { id: 1 }, give: { id: 1, to: 2 },
   bump: { id: 1, j: [100, 0, 0], at: [1, 1, 1] }, break: { obj: 99, dir: [1, 0, 0], speed: 12 }, flag: { act: 'take', p: [0, 0, 0] },
-  fire: { id: 1, p: [0, 0, 0], d: [0, 0, 1], kind: 'turret_light' }, horn: { id: 1 }, crash: { id: 1, v: [12, -3, 0] }, pin: { p: [10, -20] }, rate: { what: 'trail_jeep', up: true, reasons: ['grippy'], note: 'nice' },
+  fire: { id: 1, p: [0, 0, 0], d: [0, 0, 1], kind: 'turret_light' }, horn: { id: 1 }, act: { id: 1, what: 'siren', on: true }, crash: { id: 1, v: [12, -3, 0] }, pin: { p: [10, -20] }, rate: { what: 'trail_jeep', up: true, reasons: ['grippy'], note: 'nice' },
   reset: {}, ping: { c: 123 },
 };
 

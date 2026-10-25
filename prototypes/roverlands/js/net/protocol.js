@@ -126,6 +126,7 @@ export const CLIENT_MSGS = Object.freeze({
   flag:    { fields: { act: 'str:6', p: 'v3' }, rate: 3, burst: 6 },
   fire:    { fields: { id: 'id', p: 'v3', d: 'v3', kind: '?str:24' }, rate: 12, burst: 20 },
   horn:    { fields: { id: 'id' }, rate: 2, burst: 4 },
+  act:     { fields: { id: 'id', what: 'str:16', on: '?bool' }, rate: 6, burst: 12 },   // a seat's switch: siren, lights, ladder…
   crash:   { fields: { id: 'id', v: 'v3' }, rate: 2, burst: 3 },                         // owner: my open vehicle crashed hard (riders react)
   pin:     { fields: { p: '?v2' }, rate: 2, burst: 5 },                                  // my map pin (null clears it)
   rate:    { fields: { what: 'str:32', up: 'bool', reasons: '?list:8', note: '?str:400' }, rate: 0.5, burst: 4 },

@@ -64,7 +64,7 @@ export async function createSession(o) {
   async function addEnt(row) {
     const def = defOf[row.kind];
     if (!def) return;
-    const E = { id: row.id, kind: row.kind, def, owner: row.owner, seats: row.seats.slice(), idle: row.idle, pad: row.pad, buf: [], model: null, veh: null };
+    const E = { id: row.id, kind: row.kind, def, owner: row.owner, seats: row.seats.slice(), idle: row.idle, pad: row.pad, buf: [], model: null, veh: null, acts: { ...(row.acts || {}) } };
     ents.set(row.id, E);
     const start = row.pose ? { p: row.pose.p, yaw: yawOf({ x: row.pose.q[0], y: row.pose.q[1], z: row.pose.q[2], w: row.pose.q[3] }) } : placeForPad(def, row.pad);
     if (isPropDef(def)) {
@@ -95,6 +95,7 @@ export async function createSession(o) {
       let E = ents.get(row.id);
       if (!E) { addEnt(row); continue; }
       E.seats = row.seats.slice(); E.idle = row.idle;
+      if (row.acts) { if (!!row.acts.siren !== !!E.acts.siren) sounds?.siren?.(E.id, !!row.acts.siren); E.acts = { ...row.acts }; }
       if (E.owner !== row.owner) {
         E.owner = row.owner;
         const last = E.buf[E.buf.length - 1];
@@ -332,6 +333,7 @@ export async function createSession(o) {
   net.on('run', m => { run = m; });
   net.on('fire', m => { if (m.pid !== me) spawnShot(m.p, m.d, false); });
   net.on('horn', m => { const E = ents.get(m.id); if (E) sounds?.play('horn', { at: E.veh.rb.translation() }); });
+  net.on('act', m => { const E = ents.get(m.id); if (E) { E.acts[m.what] = m.on; if (m.what === 'siren') sounds?.siren?.(E.id, m.on); } });
   net.on('toast', m => toast(m.text));
   net.on('deny', m => { if (m.what === 'seat') { pendingSeat = null; toast(m.why || 'That seat is taken.'); } });
   const nameOf = pid => people.get(pid)?.name || net.room?.players?.find(p => p.pid === pid)?.name || 'Someone';
@@ -496,6 +498,10 @@ export async function createSession(o) {
     stat.ticks += n;
     if (n) bumpRemotes();
 
+    // ---- a seat's switch (siren, light bar…): the fire button flips it
+    if (E && seat?.act && !seat.gun && s.fire && !frame.fireWas) net.send({ t: 'act', id: E.id, what: seat.act, on: !E.acts[seat.act] });
+    frame.fireWas = s.fire;
+
     // ---- turret + shooting (gunner)
     fireCd -= dt;
     if (E && seat?.gun && E.model?.turret) {
@@ -537,7 +543,7 @@ export async function createSession(o) {
       const t = X.veh.rb.translation(), q = X.veh.rb.rotation();
       X.model.group.position.set(t.x, t.y, t.z);
       X.model.group.quaternion.set(q.x, q.y, q.z, q.w);
-      X.model.update(X.veh.look ? X.veh.look() : { flame: X.veh.flame });
+      X.model.update(X.veh.look ? { ...X.veh.look(), acts: X.acts, t: performance.now() / 1000 } : { flame: X.veh.flame });
       if (X.model.forks && X.def.forks) X.model.forks.position.y = X.def.forks.anchor[1] + X.veh.look().forks;
       if (!X.veh.local && X.model.turret && !(mySeat && mySeat[0] === X.id)) {
         const last = X.buf[X.buf.length - 1];
@@ -603,6 +609,7 @@ export async function createSession(o) {
           slide: Math.max(0, ...X.veh.wheels.map(w => (w.ground ? w.slide : 0))), at: X.veh.rb.translation(), mine: !!(mySeat && mySeat[0] === X.id) });
       }
       const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+      for (const X of ents.values()) if (X.acts?.siren) sounds.sirenAt?.(X.id, X.veh.rb.translation());
       sounds.engines(list, { x: camera.position.x, y: camera.position.y, z: camera.position.z, rx: fwd.z >= 0 ? -1 : 1 });
     }
     view?.update?.(dt, camera);
@@ -708,7 +715,7 @@ export async function createSession(o) {
       if (ns) hint = `Get in ${ns.E.def.name} (${ns.E.def.seats[ns.i].role})`;
       else if (carrying) hint = carrying.def.jetpack ? 'Take off the jetpack' : `Put down the ${carrying.def.name} (Shift: throw)`;
       else { const np = nearestProp(walker.feet); if (np) hint = np.def.jetpack ? 'Put on the jetpack' : `Pick up the ${np.def.name}`; }
-    } else if (E) hint = mySeat[1] === 0 ? null : seat.gun ? 'Gunner — aim and fire' : 'Passenger — look around';
+    } else if (E) hint = seat.act ? `Fire: ${seat.act === 'siren' ? 'siren and lights' : seat.act} ${E.acts[seat.act] ? 'off' : 'on'}` : mySeat[1] === 0 ? null : seat.gun ? 'Gunner — aim and fire' : 'Passenger — look around';
     const markers = [];
     for (const P of people.values()) if (P.rider) { const g = P.rider.group.position; markers.push({ kind: P.pid === me ? 'me' : 'player', x: g.x, z: g.z, label: P.name, yaw: P.pid === me ? cam.yaw : 0 }); }
     for (const X of ents.values()) { if (X.isProp) continue; const t = X.veh.rb.translation(); markers.push({ kind: 'vehicle', vehicle: X.kind, x: t.x, z: t.z, label: X.def.name, busy: X.seats.some(p => p != null) }); }

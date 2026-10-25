@@ -64,7 +64,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
       players: [...players.values()].map(pubPlayer), sites: { flags: flagSites.map(f => ({ id: f.id, name: f.name })) } };
   }
   const syncRoom = () => { for (const p of players.values()) if (p.connected) send(p.pid, roomMsg(p.pid)); };
-  const entRow = e => ({ id: e.id, kind: e.kind, owner: e.owner, seats: e.seats.slice(), idle: e.idle, ...(e.pad != null ? { pad: e.pad } : {}) });
+  const entRow = e => ({ id: e.id, kind: e.kind, owner: e.owner, seats: e.seats.slice(), idle: e.idle, ...(e.pad != null ? { pad: e.pad } : {}), ...(e.acts ? { acts: { ...e.acts } } : {}) });
   const entsMsg = () => ({ t: 'ents', list: [...ents.values()].map(entRow) });
   const syncEnts = () => cast(entsMsg());
   const flagMsg = () => flag ? { t: 'flag', state: flag.state, site: flag.site, ...(flag.by != null ? { by: flag.by } : {}), ...(flag.p ? { p: flag.p.slice() } : {}), ...(flag.time != null ? { time: flag.time } : {}) } : null;
@@ -382,6 +382,17 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
       case 'horn': {
         if (!p.seat || p.seat[0] !== msg.id) return;
         return cast({ t: 'horn', id: msg.id, by: pid }, pid);
+      }
+      case 'act': {
+        // a switch on a vehicle (siren, light bar, work lights): anyone seated in it may flip it; the room remembers
+        // the state so a newcomer sees the lights already going
+        const e = ents.get(msg.id);
+        if (!e || !p.seat || p.seat[0] !== msg.id || !/^[a-z]{2,16}$/.test(msg.what)) return;
+        e.acts ||= {};
+        const on = msg.on ?? !e.acts[msg.what];
+        if (Object.keys(e.acts).length >= 8 && !(msg.what in e.acts)) return;
+        e.acts[msg.what] = !!on;
+        return cast({ t: 'act', id: e.id, what: msg.what, on: !!on, by: pid });
       }
       case 'crash': {
         // only the body's owner says it crashed; everyone hears it (each rider throws themselves out, then sends unseat thrown)

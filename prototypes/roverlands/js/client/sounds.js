@@ -17,7 +17,7 @@ const VOICE = { car: { base: 42, span: 110, gears: 5, gain: 0.32, cut: 900 }, bi
 
 export async function createSounds({ volume = 0.8 } = {}) {
   let sfx = null, ctx = null, master = null, unlocked = false, vol = volume;
-  const voices = new Map();
+  const voices = new Map(), sirens = new Map();
   let listener = { x: 0, y: 0, z: 0 };
   const self = {
     async unlock() {
@@ -68,7 +68,27 @@ export async function createSounds({ volume = 0.8 } = {}) {
       }
       for (const [id, v] of voices) if (!keep.has(id)) { v.g.gain.setTargetAtTime(0, ctx.currentTime, 0.1); v.skid.gain.setTargetAtTime(0, ctx.currentTime, 0.1); if (!v.dying) { v.dying = setTimeout(() => { v.stop(); voices.delete(id); }, 600); } }
     },
-    stopAll() { for (const v of voices.values()) v.stop(); voices.clear(); },
+    /** A two-tone siren loop on vehicle `id`, panned / faded by distance each frame through sirenAt(). */
+    siren(id, on) {
+      if (!ctx || !master) return;
+      const old = sirens.get(id);
+      if (!on) { if (old) { old.g.gain.setTargetAtTime(0, ctx.currentTime, 0.1); setTimeout(() => old.stop(), 400); sirens.delete(id); } return; }
+      if (old) return;
+      const o = ctx.createOscillator(); o.type = 'sawtooth';
+      const lfo = ctx.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 0.9;
+      const depth = ctx.createGain(); depth.gain.value = 180;
+      lfo.connect(depth).connect(o.frequency); o.frequency.value = 760;
+      const lp = ctx.createBiquadFilter(); lp.frequency.value = 2200;
+      const g = ctx.createGain(); g.gain.value = 0;
+      o.connect(lp).connect(g).connect(master); o.start(); lfo.start();
+      sirens.set(id, { g, stop() { try { o.stop(); lfo.stop(); } catch { /* done */ } } });
+    },
+    sirenAt(id, at) {
+      const v = sirens.get(id); if (!v || !ctx) return;
+      const d = Math.hypot(at.x - listener.x, at.z - listener.z);
+      v.g.gain.setTargetAtTime(0.12 * Math.max(0, 1 - d / 150), ctx.currentTime, 0.1);
+    },
+    stopAll() { for (const v of sirens.values()) v.stop(); sirens.clear(); for (const v of voices.values()) v.stop(); voices.clear(); },
   };
   function noiseBuffer() {
     if (noiseBuffer.b) return noiseBuffer.b;

@@ -19,7 +19,7 @@ export function createView(ctx) {
   /** The felt in the hole's shape (an outer outline with its counters cut out); Island Green gets its pond. */
   function decorate(H, g) {
     const flat = g.children[0]; if (flat) flat.visible = false;                  // golf-view's rectangle of felt: the shape is the point here
-    const tee = g.children[g.children.length - 1]; if (tee && H.teeYaw != null) tee.rotation.y = H.teeYaw;       // the tee mat lies across the way the hole starts
+    const tee = g.children[g.children.length - 1]; if (tee && H.teeYaw != null) { tee.rotation.y = H.teeYaw; tee.scale.x = 0.72; }       // the tee mat lies across the way the hole starts
     for (const A of H.areas || []) {
       const S = new THREE.Shape(A.outer.map(([x, z]) => new THREE.Vector2(x, -z)));
       for (const L of A.holes) S.holes.push(new THREE.Path(L.map(([x, z]) => new THREE.Vector2(x, -z))));
@@ -36,7 +36,7 @@ export function createView(ctx) {
 
   // the whole hole is the shot: never let golf-view zoom a tall phone onto the ball (play.js already framed init.arena)
   const view = createPuttView({ ...ctx, camera: () => {} }, {
-    theme: { field: '#d9c89c', felt: '#35b04f', rail: '#ffffff', railTop: '#e8434f', bumper: '#ff5a7a', bumperTop: '#fff3e0', block: '#8e6b4a', ramp: '#7fd36b', tee: '#1f7a35', flag: '#ffd23f' },
+    theme: { field: '#d9c89c', felt: '#35b04f', rail: '#ffffff', railTop: '#e8434f', bumper: '#ff5a7a', bumperTop: '#ff8fb0', block: '#8e6b4a', ramp: '#7fd36b', tee: '#1f7a35', flag: '#ffd23f' },
     decorate,
     onState: g => {
       const pill = ctx.ui.querySelector('.gp-pill'); if (!pill) return;

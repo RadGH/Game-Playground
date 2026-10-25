@@ -728,7 +728,10 @@ export async function createSession(o) {
           if (!b || b.local || b === X.veh) return;
           const key = X.id + '>' + b.id, t = performance.now();
           // a loose prop touching a vehicle I drive becomes mine, so the two are simulated together (trunk cargo)
-          if (b.prop || ents.get(b.id)?.isProp) { if (t - (bumpT.get(key) || 0) > 1000) { bumpT.set(key, t); net.send({ t: 'own', id: b.id }); } return; }
+          // a loose prop, or a vehicle nobody is driving (a car on my forks, a quad on my flatbed, a parked car I
+          // shove), touching a vehicle I drive becomes mine, so the two are simulated together on this machine
+          const oe = ents.get(b.id);
+          if (oe && (oe.isProp || oe.seats[0] == null)) { if (t - (bumpT.get(key) || 0) > 1000) { bumpT.set(key, t); net.send({ t: 'own', id: b.id }); } return; }
           if (t - (bumpT.get(key) || 0) < 250) return;
           bumpT.set(key, t);
           const v = X.veh.rb.linvel(), ov = b.rb.linvel?.() || { x: 0, y: 0, z: 0 };

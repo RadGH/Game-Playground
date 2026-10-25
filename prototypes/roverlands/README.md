@@ -83,6 +83,40 @@ Check it in `garage.html?v=<id>` against `assets/ref/<id>.webp`, then drive it i
   `simple-view.js` the plain world renderer (fallback, `?view=simple`, and the "Simple" graphics setting).
 * `world-view/` (world agent) — the full highdef-style world view; `ui/` (net/UI agent) — every screen and the HUD.
 
+## Controls by vehicle
+
+Space and Shift mean different things in each vehicle (`js/game/session.js`, driver block). W/S and A/D are always
+gas/brake and steer unless noted. Fire = left click / RT; F = Y on a controller.
+
+| type | W / S | A / D | Space | Shift | fire | notes |
+|---|---|---|---|---|---|---|
+| car (jeep, sedan, trucks…) | gas / brake, then reverse | steer (or point the camera: look-to-steer) | handbrake (drift) / flip back when upside down | boost if it has one | — | hold R to sit it back on its wheels |
+| bike (dirtbike, motorcycle) | gas / brake | steer (it leans itself) | rear brake | lean back (wheelie) | — | falls over if it goes too far over |
+| bicycle | **tap** gas to sprint (hold = cruise) | steer | brake | — | — | `pedal` in its data |
+| tank | both tracks | turn (on the spot with no gas) | — | — | gun (the driver aims with the camera) | no look-to-steer |
+| hover | thrust / reverse | turn | — | boost | gun | floats over water |
+| helicopter | tip forward / back | turn | climb | sink | — | rotor spins up when someone takes the seat |
+| plane | throttle lever up / down (it stays) | roll + turn | pull up | push down | — | needs ~27 m/s to lift off (the runway) |
+| rocket car | gas / brake | steer; in the air A/D roll | jump, again in the air = dodge / flip | boost (also in the air) | — | |
+| forklift | gas / brake | steer (rear wheels) | forks up | forks down | — | the forks really lift a vehicle |
+| seat switches | | | | | fire flips the seat's switch (siren and lights) | `act` in the seat's data |
+| on foot | walk | walk | jump (jetpack: hold to fly) | run | — | E: get in / pick up / put down (Shift+E throws); F: open or close doors |
+
+## Systems added after the demo plan
+
+* **Props** (`js/phys/props.js`, type `prop` in vehicles.json: crate, bag, barrel, big ball, jetpack): CCD bodies you
+  carry, drop or throw; a vehicle claims (`own`) any prop that touches it, so trunk cargo is simulated with the car.
+  Soft-CCD prediction was tried and REMOVED: it shot squeezed crates out of a trunk at 50 m/s.
+* **Doors** (`parts[].door` + `open` shape): closed = solid wall, open = its ramp / lid shape. Box trailer, ambulance,
+  sedan / patrol car trunk. Opened with F on foot via the `act` message (`door_<name>`), the room remembers the state.
+* **Towing** (`tow` on the puller, `hitch` on the trailer; ball joint): semi trailers (`fifthWheel: true`) don't
+  collide with their tractor, and no wheel stands on the thing it is hitched to. Every trailer has a rear `tow` too.
+* **Seat switches** (`seats[].act`, `act` message): siren and light bars; the siren is a two-tone voice.
+* **Shots by kind** (pellet, bolt, shell with a blast radius, water spray that arcs) — `SHOT` in session.js.
+* **Wheat** (`js/game/wheat.js`): grows on every farm sample; the harvester's `harvest` header cuts it; `cut` message.
+* **Next-batch vehicles** live in `data/vehicles-next.json` with physics tests in `tests/phys-next.test.js` until their
+  model exists; then they move to vehicles.json and get pads in the world.
+
 ## Online + screens
 
 (net/UI agent.) Contracts: `docs/PLAN.md` "Net contract" + "Net contract additions" — that is the spec; this is the map.

@@ -96,6 +96,8 @@ function frame() {
     else session.frame(dt);
     const hd = session.hud();
     ui.hud.speed(hd.kmh);
+    if (hd.grain != null) ui.hud.flagText?.(`Grain cut: ${Math.round(hd.grain * 4)} m²`); else if (frame.grainShown) ui.hud.flagText?.(null);
+    frame.grainShown = hd.grain != null;
     // a hint that names its own key ("F — Open the back doors") gets that key for this device instead of E
     const ownKey = hd.hint && /^F — /.test(hd.hint);
     ui.hud.seatHint(hd.hint ? (ownKey ? `${SWAPNAME[hd.device] || 'F'} — ${hd.hint.slice(4)}` : `${KEYNAME[hd.device] || 'E'} — ${hd.hint}`) : null);

@@ -20,6 +20,7 @@ import { buildModel } from '../client/models/index.js';
 import { setDetail } from '../client/models/kit.js';
 import { createRider } from '../client/riders.js';
 import { createCamera } from './camera.js';
+import { createWheat } from './wheat.js';
 import { avatarOf } from '../../../knockabout/js/client/look.js';
 
 const INTERP_MS = 120;
@@ -44,6 +45,10 @@ export async function createSession(o) {
   let pendingSeat = null, sendT = 0, flag = null, run = null, lastCrash = 0, resetHold = 0, bumpT = new Map(), lastDrive = null;
   let hostPid = net.room?.host, lastDev = 'keys';
   const brokenSet = new Set();
+  // tall wheat on the farm fields (drawn near the camera; the harvester cuts it, the room remembers the cut)
+  let wheat = null;
+  try { if (world.surface && o.wheat !== false) wheat = createWheat({ THREE, scene, world, enhance, quality: settings().quality || 'medium' }); } catch (e) { console.warn('[roverlands] wheat', e); }
+  let cutQueue = [], cutT = 0, grain = 0;
   const stat = { ticks: 0, sent: 0 };
 
   function startSpot() {
@@ -346,11 +351,12 @@ export async function createSession(o) {
     // the screens (js/client/ui) announce flag news themselves; the session only plays the sounds
   });
   net.on('run', m => { run = m; });
-  net.on('fire', m => { if (m.pid !== me) spawnShot(m.p, m.d, false); });
+  net.on('fire', m => { if (m.by !== me) spawnShot(m.p, m.d, false, m.kind || 'pellet'); });
   net.on('horn', m => { const E = ents.get(m.id); if (E) sounds?.play('horn', { at: E.veh.rb.translation() }); });
   net.on('act', m => { const E = ents.get(m.id); if (E) { E.acts[m.what] = m.on; applyActs(E); if (m.what === 'siren') sounds?.siren?.(E.id, m.on); } });
   /** Switches that change the physics: doors and lids (`door_<name>` -> vehicle.setDoor(name)). */
   function applyActs(E) { for (const [k, on] of Object.entries(E.acts || {})) if (k.startsWith('door_')) E.veh.setDoor?.(k.slice(5), on); }
+  net.on('cut', m => wheat?.cut(m.cells));
   net.on('toast', m => toast(m.text));
   net.on('deny', m => { if (m.what === 'seat') { pendingSeat = null; toast(m.why || 'That seat is taken.'); } });
   const nameOf = pid => people.get(pid)?.name || net.room?.players?.find(p => p.pid === pid)?.name || 'Someone';
@@ -362,6 +368,7 @@ export async function createSession(o) {
   if (L.ents) syncEnts(L.ents.list);
   if (L.state) for (const [id, st] of Object.entries(L.state.ents || {})) { const E = ents.get(+id); if (E && E.owner !== me) E.buf.push({ t: L.state.s, ...st }); }
   if (L.broken?.objs?.length) for (const id of L.broken.objs) if (!brokenSet.has(id)) { brokenSet.add(id); phys.removeObject(id); breakLocal(id, [0, 0, 1], 0, true); }
+  if (L.cut?.cells) wheat?.cut(L.cut.cells);
   if (L.flag) flag = L.flag;
   if (L.run) run = L.run;
   await personFor(me);
@@ -391,43 +398,78 @@ export async function createSession(o) {
   const lerpAng = (a = 0, b = 0, k) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * k; };
 
   // ---------------------------------------------------------------------------------------------- shooting
-  function spawnShot(p, d, mine) {
-    const geo = spawnShot.geo || (spawnShot.geo = new THREE.CylinderGeometry(0.035, 0.035, 0.9, 5).rotateX(Math.PI / 2));
-    const mat = spawnShot.mat || (spawnShot.mat = new THREE.MeshBasicMaterial({ color: '#ffd27a' }));
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(...p); m.lookAt(p[0] + d[0], p[1] + d[1], p[2] + d[2]);
-    scene.add(m);
-    shots.push({ p: [...p], d, m, life: 1.2, mine });
+  // Shots by kind: speed (m/s), gravity, life, what a hit does. `push` = impulse on a body hit (N·s), `blast` = radius of a
+  // burst that shoves and breaks things around the hit point, `breakMax` = the strongest object a direct hit breaks.
+  const SHOT = {
+    pellet: { speed: 90, gravity: 0, life: 1.2, push: 900, breakMax: 4500, col: '#ffd27a', r: 0.035, len: 0.9 },
+    bolt:   { speed: 120, gravity: 0, life: 1.4, push: 6000, breakMax: 9000, col: '#7fe8ff', r: 0.07, len: 1.6 },
+    shell:  { speed: 140, gravity: 9.8, life: 3, push: 18000, blast: 6, breakMax: 20000, col: '#ffe0a0', r: 0.1, len: 0.6 },
+    water:  { speed: 32, gravity: 9.8, life: 1.6, push: 260, breakMax: 0, col: '#bfe6ff', r: 0.09, len: 0.35, spray: 5, wet: true },
+  };
+  const shotGeo = new Map(), shotMat = new Map();
+  function spawnShot(p, d, mine, kind = 'pellet') {
+    const K = SHOT[kind] || SHOT.pellet;
+    const n = K.spray || 1;
+    for (let i = 0; i < n; i++) {
+      const jit = n > 1 ? 0.05 : 0;
+      const dd = [d[0] + (Math.random() - 0.5) * jit, d[1] + (Math.random() - 0.5) * jit, d[2] + (Math.random() - 0.5) * jit];
+      const key = kind;
+      if (!shotGeo.has(key)) { shotGeo.set(key, new THREE.CylinderGeometry(K.r, K.r, K.len, 5).rotateX(Math.PI / 2)); shotMat.set(key, new THREE.MeshBasicMaterial({ color: K.col, transparent: !!K.wet, opacity: K.wet ? 0.7 : 1 })); }
+      const m = new THREE.Mesh(shotGeo.get(key), shotMat.get(key));
+      m.position.set(...p);
+      scene.add(m);
+      const sp = K.speed * (1 - Math.random() * (n > 1 ? 0.15 : 0));
+      shots.push({ p: [...p], v: [dd[0] * sp, dd[1] * sp, dd[2] * sp], m, life: K.life, mine, K, kind });
+    }
   }
   function stepShots(dt) {
+    const myE = mySeat ? ents.get(mySeat[0]) : null;
     for (let i = shots.length - 1; i >= 0; i--) {
       const s = shots[i];
-      const step = 90 * dt;
-      const myE = mySeat ? ents.get(mySeat[0]) : null;
-      const hit = phys.raycast(s.p, s.d, step, { exclude: myE?.veh.rb });
-      if (hit || (s.life -= dt) <= 0) {
-        if (hit && s.mine) shotHit(hit, s.d);
-        if (hit) view?.dust?.(hit.point[0], hit.point[1], hit.point[2], world.surfaceAt?.(hit.point[0], hit.point[2])?.id ?? 1, 0.6);
+      s.v[1] -= s.K.gravity * dt;
+      const sp = Math.hypot(...s.v), step = sp * dt, d = [s.v[0] / sp, s.v[1] / sp, s.v[2] / sp];
+      const hit = phys.raycast(s.p, d, step, { exclude: myE?.veh.rb });
+      const water = !hit && world.waterAt?.(s.p[0], s.p[2]);
+      if (hit || (s.life -= dt) <= 0 || (water != null && s.p[1] < water)) {
+        if (hit && s.mine) shotHit(hit, d, s.K);
+        if (hit) view?.[s.K.wet ? 'splash' : 'dust']?.(hit.point[0], hit.point[1], hit.point[2], s.K.wet ? 0.3 : (world.surfaceAt?.(hit.point[0], hit.point[2])?.id ?? 1), s.K.blast ? 1 : 0.6);
+        if (hit && s.K.blast) { sounds?.play('crash', { at: { x: hit.point[0], y: hit.point[1], z: hit.point[2] } }); for (let k = 0; k < 6; k++) view?.dust?.(hit.point[0] + (Math.random() - 0.5) * 3, hit.point[1], hit.point[2] + (Math.random() - 0.5) * 3, 1, 1); }
         s.m.removeFromParent(); shots.splice(i, 1); continue;
       }
-      s.p = [s.p[0] + s.d[0] * step, s.p[1] + s.d[1] * step, s.p[2] + s.d[2] * step];
+      s.p = [s.p[0] + s.v[0] * dt, s.p[1] + s.v[1] * dt, s.p[2] + s.v[2] * dt];
       s.m.position.set(...s.p);
+      s.m.lookAt(s.p[0] + d[0], s.p[1] + d[1], s.p[2] + d[2]);
     }
   }
-  function shotHit(hit, d) {
-    const push = 900;
-    const j = [d[0] * push, d[1] * push, d[2] * push];
+  function pushBody(b, j, at) {
+    if (b.local) b.rb.applyImpulseAtPoint({ x: j[0], y: j[1], z: j[2] }, { x: at[0], y: at[1], z: at[2] }, true);
+    else net.send({ t: 'bump', id: b.id, j: j.map(r2), at: at.map(r2) });
+  }
+  function breakObj(obj, d, speed) {
+    if (!obj || obj.breakAt == null || brokenSet.has(obj.id)) return;
+    phys.removeObject(obj.id); brokenSet.add(obj.id);
+    net.send({ t: 'break', obj: obj.id, dir: d.map(r2), speed });
+    breakLocal(obj.id, d, speed);
+  }
+  function shotHit(hit, d, K = SHOT.pellet) {
     const b = hit.info?.body;
-    if (b) {
-      if (b.local) b.rb.applyImpulseAtPoint({ x: j[0], y: j[1], z: j[2] }, { x: hit.point[0], y: hit.point[1], z: hit.point[2] }, true);
-      else net.send({ t: 'bump', id: b.id, j: j.map(r2), at: hit.point.map(r2) });
-    }
+    if (b) pushBody(b, [d[0] * K.push, d[1] * K.push, d[2] * K.push], hit.point);
     const obj = hit.info?.obj;
-    if (obj && obj.breakAt != null && obj.breakAt <= 4500 && !brokenSet.has(obj.id)) {
-      phys.removeObject(obj.id);
-      brokenSet.add(obj.id);
-      net.send({ t: 'break', obj: obj.id, dir: d.map(r2), speed: 8 });
-      breakLocal(obj.id, d, 8);
+    if (obj && obj.breakAt != null && obj.breakAt <= K.breakMax) breakObj(obj, d, 8);
+    if (K.blast) {
+      // a shell's burst: everything near the hit gets shoved outward; small things break
+      const c = hit.point;
+      for (const X of ents.values()) {
+        const t = X.veh.rb.translation(), dx = t.x - c[0], dy = t.y - c[1], dz = t.z - c[2], dd = Math.hypot(dx, dy, dz);
+        if (dd > K.blast || dd < 0.01) continue;
+        const k = K.push * 0.6 * (1 - dd / K.blast);
+        pushBody(X.veh, [dx / dd * k, (dy / dd + 0.6) * k, dz / dd * k], [t.x, t.y, t.z]);
+      }
+      for (const o of world.objects || []) {
+        if (o.breakAt == null || o.breakAt > K.breakMax || brokenSet.has(o.id)) continue;
+        const dx = o.x - c[0], dz = o.z - c[2];
+        if (dx * dx + dz * dz < K.blast * K.blast * 0.5) breakObj(o, [dx, 0.3, dz].map(v => v / (Math.hypot(dx, dz) || 1)), 10);
+      }
     }
   }
 
@@ -532,13 +574,28 @@ export async function createSession(o) {
         E.model.turret.muzzle.updateMatrixWorld(true);
         const mp = new THREE.Vector3().setFromMatrixPosition(E.model.turret.muzzle.matrixWorld);
         const d = target.clone().sub(mp).normalize();
-        spawnShot(mp.toArray(), d.toArray(), true);
-        net.send({ t: 'fire', id: E.id, p: mp.toArray().map(r2), d: d.toArray().map(v => Math.round(v * 1000) / 1000), kind: 'pellet' });
-        sounds?.play('shot', { at: mp });
+        const kind = seat.gun.kind || 'pellet';
+        spawnShot(mp.toArray(), d.toArray(), true, kind);
+        net.send({ t: 'fire', id: E.id, p: mp.toArray().map(r2), d: d.toArray().map(v => Math.round(v * 1000) / 1000), kind });
+        if (kind !== 'water' || Math.random() < 0.2) sounds?.play(kind === 'water' ? 'splash' : kind === 'shell' ? 'crash' : 'shot', { at: mp, gain: kind === 'water' ? 0.3 : 1 });
+        // a tank shell kicks the tank back
+        if (kind === 'shell' && E.veh.local) E.veh.rb.applyImpulse({ x: -d.x * 4000, y: 0, z: -d.z * 4000 }, true);
       }
       E.turretAim = [E.model.turret.yaw.rotation.y, E.model.turret.pitch.rotation.x];
     }
     stepShots(dt);
+
+    // ---- the harvester's header cuts standing wheat under it
+    if (wheat && E?.def.harvest && mySeat[1] === 0 && E.veh.local && Math.abs(E.veh.forwardSpeed()) > 0.5) {
+      const cells = wheat.harvest(E.veh, E.def);
+      if (cells.length) {
+        wheat.cut(cells); grain += cells.length; cutQueue.push(...cells);
+        const hp = E.veh.toWorld({ x: 0, y: E.def.harvest.p[1] + 1, z: E.def.harvest.p[2] - 1.5 });
+        if (Math.random() < 0.5) view?.dust?.(hp.x, hp.y, hp.z, 9, 0.8);
+      }
+    }
+    cutT += dt;
+    if (cutQueue.length && (cutT > 0.3 || cutQueue.length >= 380)) { cutT = 0; while (cutQueue.length) net.send({ t: 'cut', cells: cutQueue.splice(0, 400) }); }
 
     // ---- send what I own, 20 times a second
     sendT += dt;
@@ -631,6 +688,7 @@ export async function createSession(o) {
       sounds.engines(list, { x: camera.position.x, y: camera.position.y, z: camera.position.z, rx: fwd.z >= 0 ? -1 : 1 });
     }
     view?.update?.(dt, camera);
+    wheat?.update(camera.position);
     frame.jumpWas = jumpWasNow;
     frame.gasWas = s.gas;
     if (s.map) o.onMap?.();
@@ -745,7 +803,7 @@ export async function createSession(o) {
       speed: E ? Math.abs(E.veh.forwardSpeed()) : walker ? Math.hypot(walker.vel[0], walker.vel[2]) : 0,
       kmh: E ? Math.round(Math.abs(E.veh.forwardSpeed()) * 3.6) : null,
       vehicle: E?.def.name || null, role: seat?.role || null, boost: E?.def.engine.boost ? E.veh.boostFuel : null,
-      hint, flag, run, runClock: run?.phase === 'go' && run.startedAt ? (net.serverNow() - run.startedAt) : run?.time ?? null,
+      hint, flag, run, grain: E?.def.harvest ? grain : null, runClock: run?.phase === 'go' && run.startedAt ? (net.serverNow() - run.startedAt) : run?.time ?? null,
       markers, toasts: toasts.filter(t => performance.now() - t.at < 4000).map(t => t.text),
       camYaw: cam.yaw, me: walker ? walker.feet : null, device: lastDev, mode: net.room?.mode, carrying: flag?.state === 'carried' && flag.by === me,
       biome: world.biomeAt?.(...(E ? [E.veh.rb.translation().x, E.veh.rb.translation().z] : walker ? [walker.feet[0], walker.feet[2]] : [0, 0])),
@@ -762,6 +820,7 @@ export async function createSession(o) {
     for (const pc of pieces) dropPiece(pc);
     flagMesh?.removeFromParent();
     walker?.dispose();
+    wheat?.dispose();
   }
   /** Tests / debug: put me (on foot) somewhere. */
   function teleport(x, z) { if (mySeat) standUp(true); walker?.enable([x, world.heightAt(x, z) + 0.2, z]); }

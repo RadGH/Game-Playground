@@ -61,8 +61,8 @@ export function connect({ online = true, url = null, code = null, create = null,
   // up (net.last.ents, net.last.flag…; `broken` accumulates; the last FULL state is kept as net.last.state)
   const KEEP = new Set(['ents', 'flag', 'run', 'room']);
   // pins accumulate too: net.last.pins = { pid: [x, z] }
-  net.last = { broken: { t: 'broken', objs: [] }, pins: {} };
-  const keep = m => { if (KEEP.has(m.t)) net.last[m.t] = m; else if (m.t === 'broken') net.last.broken.objs.push(...(m.objs || [])); else if (m.t === 'state' && m.full) net.last.state = m; else if (m.t === 'pin') { if (m.p) net.last.pins[m.pid] = m.p; else delete net.last.pins[m.pid]; } };
+  net.last = { broken: { t: 'broken', objs: [] }, cut: { t: 'cut', cells: [] }, pins: {} };
+  const keep = m => { if (KEEP.has(m.t)) net.last[m.t] = m; else if (m.t === 'broken') net.last.broken.objs.push(...(m.objs || [])); else if (m.t === 'cut') { for (const c of m.cells || []) net.last.cut.cells.push(c); } else if (m.t === 'state' && m.full) net.last.state = m; else if (m.t === 'pin') { if (m.p) net.last.pins[m.pid] = m.p; else delete net.last.pins[m.pid]; } };
   const fire = (t, m) => { for (const fn of (handlers.get(t) || []).slice()) { try { fn(m); } catch (e) { console.error('[roverlands] net handler', t, e); } } };
   net.on = (t, fn) => { if (!handlers.has(t)) handlers.set(t, []); handlers.get(t).push(fn); return net; };
   net.off = (t, fn) => { const L = handlers.get(t); if (L) { const i = L.indexOf(fn); if (i >= 0) L.splice(i, 1); } return net; };

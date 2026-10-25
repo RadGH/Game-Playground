@@ -178,3 +178,17 @@ test('box trailer: closed doors are a wall; opened, they become a ramp you walk 
   const open = walkIn();
   assert.ok(open.y > -0.2 && open.z > -1, `doors open: walked up the ramp and inside: ${JSON.stringify(open)}`);
 });
+
+for (const id of ['fire_truck', 'ambulance', 'police_car', 'harvester']) {
+  test(`${id}: settles on its wheels, drives to about its top speed, turns without rolling`, () => {
+    const phys = makePhys();
+    const v = createVehicle(phys, def(id), { p: [0, 2, -150] });
+    v.driver = true; run(phys, 2);
+    assert.ok(up(v) > 0.97 && v.wheels.every(w => w.ground), 'settled');
+    v.input.throttle = 1; run(phys, 14);
+    const top = def(id).engine.top;
+    assert.ok(v.forwardSpeed() > top * 0.75 && v.forwardSpeed() < top * 1.2, `top ${v.forwardSpeed()} vs ${top}`);
+    v.input.throttle = 0.6; v.input.steer = 0.8; run(phys, 3);
+    assert.ok(up(v) > 0.6, `stays on its wheels in a turn: ${up(v)}`);
+  });
+}

@@ -26,6 +26,7 @@ import { avatarOf } from '../../../knockabout/js/client/look.js';
 const INTERP_MS = 120;
 const SEND_EVERY = 1 / 20;
 const ENTER_RANGE = 3.6;
+const MAX_SEND = 20;          // bodies per `pos` message (js/net/protocol.js allows 24)
 
 export async function createSession(o) {
   const { THREE, RAPIER, scene, camera, world, view, net, defs, input, settings = () => ({}), spectate = false, sounds = null } = o;
@@ -43,7 +44,7 @@ export async function createSession(o) {
   let mySeat = null;             // [entId, seatIdx]
   let carrying = null, pendingPick = null;
   let pendingSeat = null, sendT = 0, flag = null, run = null, lastCrash = 0, resetHold = 0, bumpT = new Map(), lastDrive = null;
-  let hostPid = net.room?.host, lastDev = 'keys';
+  let hostPid = net.room?.host, lastDev = 'keys', sleepCursor = 0;
   const brokenSet = new Set();
   // tall wheat on the farm fields (drawn near the camera; the harvester cuts it, the room remembers the cut)
   let wheat = null;
@@ -601,8 +602,15 @@ export async function createSession(o) {
     sendT += dt;
     if (sendT >= SEND_EVERY) {
       sendT = 0;
+      // at most MAX_SEND bodies a message (the room refuses bigger ones): everything awake first (the one I'm in
+      // before the rest), then parked, sleeping ones a few at a time in turn — they are not changing anyway
+      const awake = [], asleep = [];
+      for (const X of ents.values()) if (X.veh.local) (X.veh.rb.isSleeping() && !X.veh.carriedBy ? asleep : awake).push(X);
+      if (E) awake.sort((a, b) => (b === E) - (a === E));
+      const pick = awake.slice(0, MAX_SEND);
+      for (let k = 0; k < Math.min(asleep.length, MAX_SEND - pick.length, 4); k++) pick.push(asleep[(sleepCursor++) % asleep.length]);
       const owned = [];
-      for (const X of ents.values()) if (X.veh.local) {
+      for (const X of pick) {
         const st = X.veh.state();
         if (X.turretAim) st.x.push(r2(X.turretAim[0]), r2(X.turretAim[1]));
         owned.push({ id: X.id, ...st });

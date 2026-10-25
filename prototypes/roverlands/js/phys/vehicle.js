@@ -104,8 +104,18 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
     return 0;
   }
 
+  // a parked vehicle that has settled goes to sleep: no casts, no forces, until someone gets in or something hits it
+  // (Rapier wakes a sleeping body on contact by itself)
+  let still = 0;
   function tick(dt) {
     if (!self.local) { tickRemote(dt); return; }
+    if (!self.driver && self.crashed <= 0) {
+      if (rb.isSleeping()) return;
+      const lv0 = rb.linvel(), av0 = rb.angvel();
+      if (Math.hypot(lv0.x, lv0.z) < 0.05 && Math.abs(lv0.y) < 0.12 && Math.hypot(av0.x, av0.y, av0.z) < 0.05 && wheels.every(w => w.ground)) {
+        if ((still += dt) > 1.5) { rb.sleep(); still = 0; return; }
+      } else still = 0;
+    } else still = 0;
     const t = rb.translation(), q = rb.rotation();
     const lv = rb.linvel(), av = rb.angvel();
     const up = qrot(q, UP), fwd = qrot(q, { x: 0, y: 0, z: 1 });
@@ -346,6 +356,7 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
     self.steer = x[0] || 0;
     wheels.forEach((w, i) => { w.comp = x[1 + i * 2] ?? w.comp; w.spin = x[2 + i * 2] ?? w.spin; w.steer = w.def.steer ? self.steer * w.def.steer : 0; });
   };
+  self.wake = () => rb.wakeUp();
   self.applyBump = (j, at) => { if (self.local) rb.applyImpulseAtPoint({ x: j[0], y: j[1], z: j[2] }, { x: at[0], y: at[1], z: at[2] }, true); };
   self.teleport = (p, yaw = 0) => {
     rb.setTranslation({ x: p[0], y: p[1], z: p[2] }, true);

@@ -138,3 +138,32 @@ test('breakable objects break when hit hard and stay when brushed', () => {
   assert.deepEqual(broke, [0]);
   assert.ok(v.forwardSpeed() > 10, `kept going: ${v.forwardSpeed()}`);
 });
+
+test('crashes: hitting a wall fast reports a big impact (riders get thrown out); a gentle bump does not', () => {
+  for (const [id, speed, want] of [['trail_jeep', 1, 'hard'], ['dirtbike', 1, 'hard'], ['trail_jeep', 0.18, 'soft']]) {
+    const objects = [{ id: 0, kind: 'boulder', x: 0, y: 0, z: -100, yaw: 0, shape: { t: 'box', hx: 6, hy: 2, hz: 1 }, breakAt: null }];
+    const phys = makePhys({ objects });
+    const v = createVehicle(phys, vdef(id), { p: [0, 1.5, -170] });
+    v.driver = true;
+    let maxDv = 0;
+    v.onImpact = dv => { maxDv = Math.max(maxDv, dv === 99 ? 0 : dv); };
+    run(phys, 1);
+    v.input.throttle = speed;
+    run(phys, 10);
+    const thr = vdef(id).eject.threshold;
+    if (want === 'hard') assert.ok(maxDv > thr, `${id} into a wall: dv ${maxDv} > ${thr}`);
+    else assert.ok(maxDv < thr, `${id} creeping into a wall: dv ${maxDv} < ${thr}`);
+  }
+});
+
+test('a parked vehicle goes to sleep once settled, and wakes when driven', () => {
+  const phys = makePhys();
+  const v = createVehicle(phys, vdef('trail_jeep'), { p: [0, 1.5, 0] });
+  run(phys, 5);
+  assert.ok(v.rb.isSleeping(), 'asleep after settling');
+  const y = v.rb.translation().y;
+  v.driver = true; v.wake(); v.input.throttle = 1;
+  run(phys, 2);
+  assert.ok(v.speed() > 3, 'drives off');
+  assert.ok(y > 0.45 && y < 0.75, `slept at ride height: ${y}`);
+});

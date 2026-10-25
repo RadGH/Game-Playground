@@ -96,7 +96,7 @@ export async function createSession(o) {
     if (mine && (!mySeat || mine[0] !== mySeat[0] || mine[1] !== mySeat[1])) sitDown(mine);
     else if (!mine && mySeat && !pendingSeat) standUp(false);
     pendingSeat = null;
-    for (const E of ents.values()) E.veh.driver = E.seats[0] != null;
+    for (const E of ents.values()) { const d = E.seats[0] != null; if (d && !E.veh.driver) E.veh.wake?.(); E.veh.driver = d; }
   }
 
   // ---------------------------------------------------------------------------------------------- people
@@ -284,11 +284,9 @@ export async function createSession(o) {
     flag = m;
     if (m.state === 'carried' && was !== 'carried') sounds?.play('flag');
     if (m.state === 'captured' && was !== 'captured') sounds?.play('capture');
-    if (m.state === 'carried' && was !== 'carried') toast(m.by === me ? 'You have the flag — bring it home!' : `${nameOf(m.by)} has the flag!`);
-    if (m.state === 'dropped' && was === 'carried') toast('The flag was dropped!');
-    if (m.state === 'captured') toast('Flag home!');
+    // the screens (js/client/ui) announce flag news themselves; the session only plays the sounds
   });
-  net.on('run', m => { run = m; if (m.phase === 'done' && m.time != null) toast(`Run time ${fmtTime(m.time)}${m.best === m.time ? ' — a new best!' : ''}`); });
+  net.on('run', m => { run = m; });
   net.on('fire', m => { if (m.pid !== me) spawnShot(m.p, m.d, false); });
   net.on('horn', m => { const E = ents.get(m.id); if (E) sounds?.play('horn', { at: E.veh.rb.translation() }); });
   net.on('toast', m => toast(m.text));
@@ -399,9 +397,11 @@ export async function createSession(o) {
       // the flag: walk up to it
       if (flag && (flag.state === 'site' || flag.state === 'dropped') && !walker.isRag()) {
         const fp = flagPos();
+        // ask once I have stood there long enough for the room to have my position (it checks the range too)
         if (fp && Math.hypot(fp[0] - walker.feet[0], fp[2] - walker.feet[2]) < 2.6 && Math.abs(fp[1] - walker.feet[1]) < 3) {
-          if (!frame.flagAsk || performance.now() - frame.flagAsk > 600) { frame.flagAsk = performance.now(); net.send({ t: 'flag', act: 'take', p: walker.feet.map(r2) }); }
-        }
+          frame.atFlag = (frame.atFlag || 0) + dt;
+          if (frame.atFlag > 0.25 && (!frame.flagAsk || performance.now() - frame.flagAsk > 1000)) { frame.flagAsk = performance.now(); net.send({ t: 'flag', act: 'take', p: walker.feet.map(r2) }); }
+        } else frame.atFlag = 0;
       }
     } else if (E && seat) {
       if (s.use) standUp(true);

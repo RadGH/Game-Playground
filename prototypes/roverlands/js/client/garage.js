@@ -24,7 +24,7 @@ floor.receiveShadow = true; scene.add(floor);
 
 const defs = [...(await (await fetch('data/vehicles.json')).json()).vehicles, ...(Q.get('next') === '0' ? [] : (await (await fetch('data/vehicles-next.json')).json()).vehicles.filter(v => v.id === Q.get('v') || Q.get('next') === '1'))];
 const pick = document.getElementById('pick');
-for (const d of defs) pick.add(new Option(d.name, d.id));
+for (const d of defs) if (d.type !== 'prop') pick.add(new Option(d.name, d.id));
 pick.value = Q.get('v') || defs[0].id;
 let showRiders = Q.get('riders') !== '0', spin = Q.get('spin') !== '0';
 document.getElementById('cam').value = Q.get('cam') || '34';

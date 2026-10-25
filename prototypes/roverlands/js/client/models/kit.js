@@ -198,7 +198,20 @@ export const PALETTE = {
   engine: ['#7b8088', 0.4, 0.7], darkMetal: ['#34373c', 0.45, 0.7],
   sand: ['#c2a878', 0.75, 0.05], sandDark: ['#9c8458', 0.75, 0.05], track: ['#4a3a2c', 0.9, 0.1], gunDark: ['#4b3a2e', 0.6, 0.3],
   hullWhite: ['#e8ecf0', 0.5, 0.1], navy: ['#28365c', 0.55, 0.2],
+  crateWood: ['#b0844e', 0.85, 0], crateDark: ['#7a5630', 0.85, 0], canvas: ['#8a8a5a', 0.95, 0], barrelRed: ['#a83a2a', 0.6, 0.2],
+  ballWhite: ['#f2f2ee', 0.45, 0], ballBlue: ['#2f6fd0', 0.45, 0], jetSilver: ['#b9c0c8', 0.3, 0.8],
+  flame: ['#ffb040', 0.2, 0, { emissive: '#ff8a20', emissiveIntensity: 2.2, transparent: true, opacity: 0.85 }],
   glow: ['#5fe0ff', 0.3, 0, { emissive: '#3fd0ff', emissiveIntensity: 1.6 }], glowSoft: ['#7fe8ff', 0.3, 0, { emissive: '#3fd0ff', emissiveIntensity: 0.8, transparent: true, opacity: 0.55 }],
+  // batch 2 (helicopter, plane, rocket car, forklift, trailer, sedan, quad, buggy, bikes, army truck)
+  yellow: ['#f2c21b', 0.5, 0.05], yellowDark: ['#c99a10', 0.55, 0.05],
+  blue: ['#1f5fd8', 0.4, 0.1], blueDark: ['#163f96', 0.45, 0.1],
+  red: ['#c8372d', 0.45, 0.05], redDark: ['#8e2620', 0.5, 0.05], cream: ['#efe6d2', 0.6, 0.02],
+  teal: ['#2f8f8a', 0.5, 0.05], tealDark: ['#216662', 0.55, 0.05],
+  wood: ['#a8784a', 0.85, 0], woodDark: ['#6e4c2e', 0.9, 0], deck: ['#3a3330', 0.9, 0],
+  tarp: ['#6b7550', 0.95, 0], tarpDark: ['#555e3e', 0.95, 0],
+  lime: ['#8cc63f', 0.5, 0.05], limeDark: ['#5f8c27', 0.55, 0.05],
+  flameCore: ['#fff2b0', 0.4, 0, { emissive: '#ffe080', emissiveIntensity: 2.6 }],
+  blur: ['#2a2c2f', 0.6, 0.1, { transparent: true, opacity: 0.28, depthWrite: false }],
 };
 
 /**

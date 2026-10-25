@@ -13,6 +13,8 @@
 import { createPhysics, GROUPS, DT } from '../phys/physics.js';
 import { createVehicle } from '../phys/vehicle.js';
 import { createWalker } from '../phys/walker.js';
+import { createProp } from '../phys/props.js';
+import { buildProp } from '../client/models/props.js';
 import { qrot, qslerp, yawOf } from '../phys/vmath.js';
 import { buildModel } from '../client/models/index.js';
 import { setDetail } from '../client/models/kit.js';
@@ -38,6 +40,7 @@ export async function createSession(o) {
   const toasts = [];
   let walker = spectate ? null : createWalker(phys, { p: startSpot() });
   let mySeat = null;             // [entId, seatIdx]
+  let carrying = null, pendingPick = null;
   let pendingSeat = null, sendT = 0, flag = null, run = null, lastCrash = 0, resetHold = 0, bumpT = new Map(), lastDrive = null;
   let hostPid = net.room?.host, lastDev = 'keys';
   const brokenSet = new Set();
@@ -49,7 +52,8 @@ export async function createSession(o) {
     const x = h.x + Math.cos(a) * r, z = h.z + Math.sin(a) * r;
     return [x, world.heightAt(x, z) + 0.3, z];
   }
-  const restLift = def => Math.max(...def.wheels.map(w => w.r - w.p[1] - 0.06 + 0.05)) + 0.1;
+  const isPropDef = def => def.type === 'prop';
+  const restLift = def => isPropDef(def) ? (def.shape?.hy ?? def.shape?.r ?? def.shape?.h / 2 ?? 0.3) + 0.08 : Math.max(...def.wheels.map(w => w.r - w.p[1] - 0.06 + 0.05)) + 0.1;
 
   // ---------------------------------------------------------------------------------------------- bodies
   function placeForPad(def, pad) {
@@ -63,6 +67,15 @@ export async function createSession(o) {
     const E = { id: row.id, kind: row.kind, def, owner: row.owner, seats: row.seats.slice(), idle: row.idle, pad: row.pad, buf: [], model: null, veh: null };
     ents.set(row.id, E);
     const start = row.pose ? { p: row.pose.p, yaw: yawOf({ x: row.pose.q[0], y: row.pose.q[1], z: row.pose.q[2], w: row.pose.q[3] }) } : placeForPad(def, row.pad);
+    if (isPropDef(def)) {
+      // a loose prop (crate, bag, barrel, ball) or something you wear (the jetpack)
+      E.isProp = true;
+      E.veh = createProp(phys, { kind: def.kind || def.id, shape: def.shape, mass: def.mass, friction: def.friction, restitution: def.restitution }, { id: row.id, p: start.p, local: row.owner === me });
+      E.model = buildProp(THREE, { kind: def.kind || def.id, shape: def.shape }, { enhance });
+      if (!ents.has(row.id)) return;
+      scene.add(E.model.group);
+      return;
+    }
     E.veh = createVehicle(phys, def, { id: row.id, p: start.p, yaw: start.yaw, local: row.owner === me });
     E.veh.onImpact = (dv, info) => onImpact(E, dv, info);
     E.veh.onWheelContact = (w, pt, n, surf, slide, dir, speed) => onWheel(E, w, pt, n, surf, slide, dir, speed);
@@ -96,7 +109,9 @@ export async function createSession(o) {
     if (mine && (!mySeat || mine[0] !== mySeat[0] || mine[1] !== mySeat[1])) sitDown(mine);
     else if (!mine && mySeat && !pendingSeat) standUp(false);
     pendingSeat = null;
-    for (const E of ents.values()) { const d = E.seats[0] != null; if (d && !E.veh.driver) E.veh.wake?.(); E.veh.driver = d; }
+    for (const E of ents.values()) { if (E.isProp) continue; const d = E.seats[0] != null; if (d && !E.veh.driver) E.veh.wake?.(); E.veh.driver = d; }
+    // a prop I asked for is mine now: pick it up
+    if (pendingPick != null) { const P = ents.get(pendingPick); if (P?.owner === me) { pendingPick = null; pickUp(P); } }
   }
 
   // ---------------------------------------------------------------------------------------------- people
@@ -138,6 +153,7 @@ export async function createSession(o) {
   function nearestSeat(feet) {
     let best = null;
     for (const E of ents.values()) {
+      if (E.isProp) continue;
       const t = E.veh.rb.translation();
       if (Math.hypot(t.x - feet[0], t.z - feet[2]) > ENTER_RANGE + E.def.chassis.hz) continue;
       E.def.seats.forEach((s, i) => {
@@ -152,6 +168,7 @@ export async function createSession(o) {
   }
   function sitDown([id, i]) {
     const E = ents.get(id); if (!E) return;
+    if (carrying) putDown(false);
     mySeat = [id, i];
     walker?.disable();
     cam.idle = 0;
@@ -179,6 +196,32 @@ export async function createSession(o) {
     if (thrown) walker?.throwOut(thrown.v, thrown.spin, [seatPos[0], seatPos[1] + 0.6, seatPos[2]]);
     if (tell) net.send(thrown ? { t: 'unseat', thrown: 1 } : { t: 'unseat' });
     pendingSeat = 'out';
+  }
+
+  // ---------------------------------------------------------------------------------------------- carrying things
+  function nearestProp(feet) {
+    let best = null;
+    for (const E of ents.values()) {
+      if (!E.isProp || E.veh.carriedBy || E.veh.remoteCarried) continue;
+      const t = E.veh.rb.translation();
+      const d = Math.hypot(t.x - feet[0], t.z - feet[2]);
+      if (d < 2.2 && Math.abs(t.y - feet[1] - 0.5) < 1.8 && (!best || d < best.d)) best = { E, d };
+    }
+    return best?.E || null;
+  }
+  function pickUp(E) {
+    if (!walker || carrying) return;
+    carrying = E;
+    const wear = !!E.def.jetpack;
+    E.veh.carry(walker, { wear });
+    if (wear) { walker.jetpack = { fuel: 1, ...E.def.jetpack }; toast('Jetpack on — hold jump in the air to fly'); }
+  }
+  function putDown(throwIt = false) {
+    const E = carrying; if (!E) return;
+    carrying = null;
+    if (E.def.jetpack) walker.jetpack = null;
+    const f = [Math.sin(walker.yaw), Math.cos(walker.yaw)], k = throwIt ? 7 : 1.5;
+    E.veh.drop([walker.vel[0] + f[0] * k, (throwIt ? 3 : 1), walker.vel[2] + f[1] * k]);
   }
 
   // ---------------------------------------------------------------------------------------------- crashes
@@ -392,9 +435,14 @@ export async function createSession(o) {
       walker.input.run = s.boost;
       walker.input.jump = s.jump;
       if (s.use && !pendingSeat && !walker.isRag()) {
-        const ns = nearestSeat(walker.feet);
-        if (ns) { pendingSeat = [ns.E.id, ns.i]; net.send({ t: 'seat', id: ns.E.id, seat: ns.i }); }
+        if (carrying) putDown(s.boost);
+        else {
+          const ns = nearestSeat(walker.feet);
+          if (ns) { pendingSeat = [ns.E.id, ns.i]; net.send({ t: 'seat', id: ns.E.id, seat: ns.i }); }
+          else { const np = nearestProp(walker.feet); if (np) { if (np.owner === me) pickUp(np); else { pendingPick = np.id; net.send({ t: 'own', id: np.id }); } } }
+        }
       }
+      if (carrying?.def.jetpack) carrying.veh.flame = walker.thrusting;
       // the flag: walk up to it
       if (flag && (flag.state === 'site' || flag.state === 'dropped') && !walker.isRag()) {
         const fp = flagPos();
@@ -440,7 +488,7 @@ export async function createSession(o) {
     for (const X of ents.values()) {
       if (X.veh.local) continue;
       const smp = sample(X.buf, rt);
-      if (smp?.q) { X.veh.setRemote(smp.p, smp.q, smp.v, smp.w); X.veh.applyExtras(smp.x); }
+      if (smp?.q) { X.veh.setRemote(smp.p, smp.q, smp.v, smp.w); X.veh.applyExtras?.(smp.x); }
     }
 
     // ---- physics
@@ -489,7 +537,7 @@ export async function createSession(o) {
       const t = X.veh.rb.translation(), q = X.veh.rb.rotation();
       X.model.group.position.set(t.x, t.y, t.z);
       X.model.group.quaternion.set(q.x, q.y, q.z, q.w);
-      X.model.update(X.veh.look());
+      X.model.update(X.veh.look ? X.veh.look() : { flame: X.veh.flame });
       if (X.model.forks && X.def.forks) X.model.forks.position.y = X.def.forks.anchor[1] + X.veh.look().forks;
       if (!X.veh.local && X.model.turret && !(mySeat && mySeat[0] === X.id)) {
         const last = X.buf[X.buf.length - 1];
@@ -589,13 +637,15 @@ export async function createSession(o) {
   // two machines' bodies touching: I tell the other owner how hard my body hit theirs
   function bumpRemotes() {
     for (const X of ents.values()) {
-      if (!X.veh.local || X.veh.speed() < 1) continue;
+      if (!X.veh.local || X.isProp || X.veh.speed() < 0.3) continue;
       for (const c of X.veh.colliders) {
         phys.rw.contactPairsWith(c, other => {
           const inf = phys.infoOf(other);
           const b = inf?.body;
           if (!b || b.local || b === X.veh) return;
           const key = X.id + '>' + b.id, t = performance.now();
+          // a loose prop touching a vehicle I drive becomes mine, so the two are simulated together (trunk cargo)
+          if (b.prop || ents.get(b.id)?.isProp) { if (t - (bumpT.get(key) || 0) > 1000) { bumpT.set(key, t); net.send({ t: 'own', id: b.id }); } return; }
           if (t - (bumpT.get(key) || 0) < 250) return;
           bumpT.set(key, t);
           const v = X.veh.rb.linvel(), ov = b.rb.linvel?.() || { x: 0, y: 0, z: 0 };
@@ -656,10 +706,12 @@ export async function createSession(o) {
     if (!E && walker && !walker.isRag()) {
       const ns = nearestSeat(walker.feet);
       if (ns) hint = `Get in ${ns.E.def.name} (${ns.E.def.seats[ns.i].role})`;
+      else if (carrying) hint = carrying.def.jetpack ? 'Take off the jetpack' : `Put down the ${carrying.def.name} (Shift: throw)`;
+      else { const np = nearestProp(walker.feet); if (np) hint = np.def.jetpack ? 'Put on the jetpack' : `Pick up the ${np.def.name}`; }
     } else if (E) hint = mySeat[1] === 0 ? null : seat.gun ? 'Gunner — aim and fire' : 'Passenger — look around';
     const markers = [];
     for (const P of people.values()) if (P.rider) { const g = P.rider.group.position; markers.push({ kind: P.pid === me ? 'me' : 'player', x: g.x, z: g.z, label: P.name, yaw: P.pid === me ? cam.yaw : 0 }); }
-    for (const X of ents.values()) { const t = X.veh.rb.translation(); markers.push({ kind: 'vehicle', vehicle: X.kind, x: t.x, z: t.z, label: X.def.name, busy: X.seats.some(p => p != null) }); }
+    for (const X of ents.values()) { if (X.isProp) continue; const t = X.veh.rb.translation(); markers.push({ kind: 'vehicle', vehicle: X.kind, x: t.x, z: t.z, label: X.def.name, busy: X.seats.some(p => p != null) }); }
     const fp = flagPos(); if (fp) markers.push({ kind: 'flag', x: fp[0], z: fp[2], label: 'Flag' });
     const home = world.sites?.home; if (home) markers.push({ kind: 'home', x: home.x, z: home.z, label: 'Home' });
     if (flag && flag.state !== 'carried') { const site = world.sites?.flags?.find(f => String(f.id) === String(flag.site)); if (site) markers.push({ kind: 'site', x: site.x, z: site.z, label: site.name }); }

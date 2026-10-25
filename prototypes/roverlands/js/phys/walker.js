@@ -69,10 +69,26 @@ export function createWalker(phys, { p = [0, 2, 0], yaw = 0 } = {}) {
     // in the air you keep most of what you had and steer a little
     let vx, vz;
     if (self.grounded || swim) { vx = mx * speed; vz = mz * speed; }
+    else if (self.jetpack?.fuel > 0 && inp.jump) { vx = self.vel[0]; vz = self.vel[2]; }
     else { vx = self.vel[0] + (mx * speed - self.vel[0]) * WALK.airControl * dt * 4; vz = self.vel[2] + (mz * speed - self.vel[2]) * WALK.airControl * dt * 4; }
     if (ml > 0.1) self.yaw = Math.atan2(mx, mz);
 
-    if (swim) {
+    // jetpack (worn): hold jump in the air to thrust up; burns fuel, refills on the ground; steer harder while flying
+    const jp = self.jetpack;
+    let thrusting = false;
+    if (jp) {
+      if (self.grounded) jp.fuel = Math.min(1, jp.fuel + dt / (jp.refill ?? 3));
+      if (inp.jump && !self.grounded && !swim && jp.fuel > 0 && (jp.armed || self.vy < 2)) {
+        thrusting = true; jp.armed = true;
+        jp.fuel = Math.max(0, jp.fuel - dt / (jp.secs ?? 4));
+        self.vy = Math.min(jp.maxUp ?? 7, self.vy + (jp.thrust ?? 30) * dt);
+        vx = self.vel[0] + (mx * (jp.speed ?? 9) - self.vel[0]) * dt * 2.5; vz = self.vel[2] + (mz * (jp.speed ?? 9) - self.vel[2]) * dt * 2.5;
+      }
+      if (!inp.jump) jp.armed = false;
+    }
+    self.thrusting = thrusting;
+    if (thrusting) { /* the jetpack owns vy this tick */ }
+    else if (swim) {
       const target = water - 1.15;   // float with the head out
       self.vy = (target - feetY) * 4;
       if (inp.jump && !jumpHeld) self.vy = 3;
@@ -116,7 +132,7 @@ export function createWalker(phys, { p = [0, 2, 0], yaw = 0 } = {}) {
     self.vel = [mv.x / dt, mv.y / dt, mv.z / dt];
     self.feet = [next.x, next.y - lift, next.z];
     const hs = Math.hypot(vx, vz);
-    self.anim = swim ? 'swim' : !self.grounded ? (self.vy > 0 ? 'jump' : 'fall') : hs > WALK.run * 0.75 ? 'run' : hs > 0.3 ? 'walk' : 'idle';
+    self.anim = swim ? 'swim' : thrusting ? 'fly' : !self.grounded ? (self.vy > 0 ? 'jump' : 'fall') : hs > WALK.run * 0.75 ? 'run' : hs > 0.3 ? 'walk' : 'idle';
   }
 
   // --- thrown out of a vehicle ------------------------------------------------------------------------------------

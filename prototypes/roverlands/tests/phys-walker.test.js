@@ -54,3 +54,19 @@ test('thrown out: tumbles with the crash speed, then stands back up', () => {
   me.input.mz = 1; const z = me.feet[2]; run(phys, 1);
   assert.ok(me.feet[2] > z + 1, 'walks again');
 });
+
+test('jetpack: hold jump to fly up, steer across, run out of fuel, refill on the ground', () => {
+  const phys = makePhys();
+  const me = createWalker(phys, { p: [0, 0.5, 0] });
+  me.jetpack = { fuel: 1, secs: 3, refill: 2 };
+  run(phys, 1);
+  me.input.jump = true;
+  let top = 0; run(phys, 2.5, () => { top = Math.max(top, me.feet[1]); });
+  assert.ok(top > 8, `flew up ${top} m`);
+  me.input.mz = 1; run(phys, 1);
+  assert.ok(me.feet[2] > 3, `flew forward: ${me.feet[2]}`);
+  let low = 1; run(phys, 4, () => { low = Math.min(low, me.jetpack.fuel); });
+  assert.ok(low < 0.01, `ran out of fuel: ${low}`);
+  me.input.jump = false; me.input.mz = 0; run(phys, 6);
+  assert.ok(me.grounded && me.jetpack.fuel > 0.9, `landed and refilled: ${me.jetpack.fuel}`);
+});

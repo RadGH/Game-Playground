@@ -5,7 +5,7 @@
 //   const crate = createProp(phys, PROP_KINDS.crate, { id, p: [x,y,z], local: true });
 //   crate.carry(walker) / crate.drop([vx,vy,vz])     // held in front of the walker's hands
 //   crate.setLocal(bool) / crate.setRemote(p, q, v, w) / crate.state()   // same network shape as a vehicle
-import { GROUPS } from './physics.js';
+import { GROUPS, G } from './physics.js';
 import { qrot, add, fromArr } from './vmath.js';
 
 export const PROP_KINDS = {
@@ -31,7 +31,9 @@ export function createProp(phys, def, { id = 0, p = [0, 1, 0], local = true } = 
     if (self.carriedBy) {
       // held in front of the hands, at chest height; a kinematic body still pushes things it is swung into
       const w = self.carriedBy, y = w.yaw;
-      const hold = { x: w.feet[0] + Math.sin(y) * 0.6, y: w.feet[1] + 0.95 + (sh.hy ?? sh.r ?? 0.3), z: w.feet[2] + Math.cos(y) * 0.6 };
+      // carried in front of the hands at chest height — or, worn (a jetpack), on the back
+      const back = self.worn ? -0.32 : 0.6, up = self.worn ? 0.95 : 0.95 + (sh.hy ?? sh.r ?? 0.3);
+      const hold = { x: w.feet[0] + Math.sin(y) * back, y: w.feet[1] + up, z: w.feet[2] + Math.cos(y) * back };
       rb.setNextKinematicTranslation(hold);
       rb.setNextKinematicRotation({ x: 0, y: Math.sin(y / 2), z: 0, w: Math.cos(y / 2) });
       return;
@@ -39,13 +41,13 @@ export function createProp(phys, def, { id = 0, p = [0, 1, 0], local = true } = 
     if (!self.local && remote) { rb.setNextKinematicTranslation(remote.p); rb.setNextKinematicRotation(remote.q); }
   };
   const off = phys.onTick(tick);
-  self.carry = (walker) => {
-    self.carriedBy = walker;
+  self.carry = (walker, { wear = false } = {}) => {
+    self.carriedBy = walker; self.worn = wear;
     rb.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased, true);
-    col.setCollisionGroups(GROUPS.prop & ~(8 << 16) | 0);       // carried: does not bump the carrier's own capsule
+    col.setCollisionGroups(GROUPS.prop & ~G.WALKER & ~G.RAGDOLL);   // carried: never bumps people (the carrier's own capsule)
   };
   self.drop = (vel = [0, 0, 0]) => {
-    self.carriedBy = null;
+    self.carriedBy = null; self.worn = false;
     col.setCollisionGroups(GROUPS.prop);
     if (self.local) { rb.setBodyType(RAPIER.RigidBodyType.Dynamic, true); rb.setLinvel({ x: vel[0], y: vel[1], z: vel[2] }, true); }
   };
@@ -60,8 +62,9 @@ export function createProp(phys, def, { id = 0, p = [0, 1, 0], local = true } = 
   self.state = () => {
     const t = rb.translation(), q = rb.rotation(), v = rb.linvel(), w = rb.angvel();
     const r = n => Math.round(n * 1000) / 1000;
-    return { p: [r(t.x), r(t.y), r(t.z)], q: [q.x, q.y, q.z, q.w].map(n => Math.round(n * 1e4) / 1e4), v: [r(v.x), r(v.y), r(v.z)], w: [r(w.x), r(w.y), r(w.z)], x: [self.carriedBy ? 1 : 0] };
+    return { p: [r(t.x), r(t.y), r(t.z)], q: [q.x, q.y, q.z, q.w].map(n => Math.round(n * 1e4) / 1e4), v: [r(v.x), r(v.y), r(v.z)], w: [r(w.x), r(w.y), r(w.z)], x: [self.carriedBy ? (self.worn ? 2 : 1) : 0, self.flame ? 1 : 0] };
   };
+  self.applyExtras = x => { self.remoteCarried = x?.[0] || 0; self.flame = !!x?.[1]; };
   self.speed = () => { const v = rb.linvel(); return Math.hypot(v.x, v.y, v.z); };
   self.toWorld = lp => add(rb.translation(), qrot(rb.rotation(), lp));
   self.dispose = () => { off(); phys.untagCollider(col); rw.removeRigidBody(rb); };

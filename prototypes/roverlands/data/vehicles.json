@@ -49,6 +49,11 @@
       ],
       "eject": { "threshold": 9, "upsideDown": true },
       "camera": { "dist": 5.2, "height": 1.8 }
-    }
+    },
+    {"id": "crate", "name": "crate", "type": "prop", "kind": "crate", "mass": 25, "shape": {"t": "box", "hx": 0.3, "hy": 0.25, "hz": 0.3}, "seats": [], "blurb": "A wooden crate. Pick it up with E; it fits in a trunk."},
+    {"id": "bag", "name": "bag", "type": "prop", "kind": "bag", "mass": 8, "shape": {"t": "box", "hx": 0.25, "hy": 0.15, "hz": 0.18}, "seats": [], "blurb": "A canvas kit bag."},
+    {"id": "barrel", "name": "barrel", "type": "prop", "kind": "barrel", "mass": 40, "shape": {"t": "cyl", "r": 0.28, "h": 0.85}, "seats": [], "blurb": "A fuel barrel. Heavy."},
+    {"id": "ball", "name": "big ball", "type": "prop", "kind": "ball", "mass": 30, "restitution": 0.75, "friction": 0.5, "shape": {"t": "ball", "r": 0.9}, "seats": [], "blurb": "A huge bouncy ball. Push it around with a car."},
+    {"id": "jetpack", "name": "Jetpack", "type": "prop", "kind": "jetpack", "mass": 12, "shape": {"t": "box", "hx": 0.22, "hy": 0.3, "hz": 0.15}, "seats": [], "jetpack": {"secs": 4, "refill": 3, "thrust": 30, "maxUp": 7, "speed": 9}, "blurb": "Strap it on (E), then hold jump in the air to fly."}
   ]
 }

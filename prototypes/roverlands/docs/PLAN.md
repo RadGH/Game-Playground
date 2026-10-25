@@ -250,3 +250,49 @@ away from the body's driver; sandbox `spawn`: within 40 m of you, at most 4 each
 the one it drives waits for it (90 s in play, 5 min in the lobby), then everything goes to the host. An empty room
 closes after 5 minutes. A drive of 5 s or more is logged to insights as `played` (key `vehicle`) — the admin feed's ratings
 key is `vehicle`. HTTP: `GET /rooms` (the public list), `/status`, `/healthz`.
+
+## World contract additions (2026-10-25, world agent) — nothing above changes meaning
+Full detail in `js/world/README-world.md`; the header of `js/world/worldgen.js` is the reference.
+* **`y` is the BASE** of every object (where it meets the ground). The collider centre is `y + lift`, with
+  `lift = shape.lift ?? (cyl: h/2, box: hy, ball: r, wedge: 0)`. **Shape sizes already include `s`** — never scale a
+  shape by `s` again; `s` is only for the renderer's model.
+* `yaw` is three.js `rotation.y`: local +z points at world (sin yaw, 0, cos yaw).
+* `{ t:'wedge', hx, hy, hz }`: flat bottom 2hx × 2hz, top rising from 0 at local z = −hz to 2hy at z = +hz, vertical back
+  face at +hz. Drive along local +z to go up it.
+* Logs are `box` shapes with `round: 'z'` (really a cylinder of radius hy lying along local z) and their own `lift`
+  (sunk 20 %). Everything works as a box.
+* `objectHeight(o)` (exported from worldgen.js): how tall an object LOOKS from its base — size a falling piece with it
+  (a tree's collider `shape.h` is only its trunk).
+* Objects also carry `look` (the model the renderer draws) and maybe `tint` ([r,g,b], rocks). Kinds added:
+  `bridge_deck`, `bridge_rail`, `bridge_pier`, `shed` (all indestructible).
+* World fields added: `biome` (Uint8 per sample), `water` (Float32 per sample: water surface height, NaN = dry),
+  `roadDist` (Float32: metres past the nearest road's driving edge, ≤ 0 = on it), `decor` (drawn, never simulated),
+  `roads` (polylines `[[x,z,y]...]` every 2 m with `cls` road | gravel | track), `roadGraph` `{nodes, edges}`, `river`,
+  `lakes`, `icePond`, `mudPit`, `loopTrack`, `labels` (= `sites.labels`), `stats`. Accessors added: `biomeIdAt`,
+  `surfaceIdAt`, `slopeAt`, `roadDistAt`. `sites.flags[]` carry `y`, `r`, `note`; `sites.pads[]` carry `y`, `area`;
+  `sites.ramps[]` / `sites.bridges[]` carry the object `id`; bridge `y` = deck top.
+* `world.waterLevel` is −50: there is no sea. Use `world.waterAt(x, z)`.
+* **Prop pads** (2026-10-25, for vehicles.json `type: 'prop'`): `sites.pads` lists the 24 vehicle pads FIRST, then the
+  prop pads, same shape plus `prop: true`: home — 6 `crate`, 4 `bag`, 3 `barrel`, 2 `jetpack` (a row 18 m north of
+  the pad centre, clear of the garage rows); sandbox — 2 `ball` (12 m apart, ≥ 3 m clear of anything), 4 `crate`;
+  one `crate` at each flag (4.5 m east of it, `area: 'flag_<id>'`). 49 pads in all. A test checks no object or other
+  pad overlaps any of them.
+* **Runway**: `sites.runway = { x0, z0, x1, z1, w, y }` — 300 m x 20 m east-west strip in open meadow between Glassmere
+  and home (x −230..70, z 525), flat to ±0.35 m, surface `road`, no objects within 5 m, easing back into the land over
+  45 m at both ends. Roads may cross it (they follow its height).
+* `generateWorldSteps(opts)` yields `{progress, label}` then `{progress: 1, world}`. `worldHash(world)` for "same map?" checks.
+* Data lives in `js/world/world-data.js` (a plain module, so the generator stays synchronous in Node and the browser),
+  not `data/world.json`.
+
+## Client world view contract additions (2026-10-25, world agent)
+* `createWorldView` also takes `hour`, `weather`, and `onProgress` / `progress` ((fraction, label)).
+* `view.render(dt)` draws the frame through the post chain (bloom, light shafts, grade). Calling `renderer.render`
+  yourself also works but skips the look. `view.resize(w, h)` after resizing the renderer. `view.setCamera(cam)`.
+* `view.enhance(material)` → the material with the cascaded shadows + height fog chain. `view.csm` (or null).
+* `view.breakObject(id, { dir, speed, instant })` → `'gone' | 'flat' | null`. `instant` (joining mid-game) hides with no
+  piece; a `flatten` object is squashed in place either way.
+* `view.objectPiece(id)`: origin = the object's base point (x, y, z), `rotation.y = yaw`; already in the scene. null for
+  `flatten` kinds.
+* `view.preload(pos)` builds ground + objects around a point now (after a teleport). `view.pushGrass([{x,y,z,r}])` up to
+  4 things that bend grass. `view.worldToMap(x, z, size)`. `view.setTime(h)` / `view.setWeather(name)`. `view.debug()`.
+* The view sets the renderer's tone mapping (ACES), sRGB output and shadow map type.

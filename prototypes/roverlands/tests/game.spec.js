@@ -93,23 +93,34 @@ test.describe('phone', () => {
 
 // Every released vehicle: walk up, get in behind the controls, drive (or lift off), get out — no console errors.
 test('every released vehicle can be entered and driven', async ({ page }) => {
-  test.setTimeout(400_000);
+  test.setTimeout(1_200_000);    // 19 vehicles on a software renderer
   const errors = await boot(page);
   await playSolo(page);
   const kinds = await page.evaluate(async () => { const d = (await (await fetch('data/vehicles.json')).json()).vehicles; return d.filter(v => v.seats?.length).map(v => v.id); });
   const report = {};
   for (const kind of kinds) {
-    const placed = await page.evaluate(k => {
-      const s = roverlands.session, E = s.debug().ents.find(e => e.kind === k && e.seats.every(x => x == null)); if (!E) return false;
-      // stand at the driver's own exit point (vehicle frame: +z forward, +x = left)
-      const seat = s.ents.get(E.id).def.seats[0], ex = seat.exit || [2.5, 0, 0], c = Math.cos(E.yaw), sn = Math.sin(E.yaw);
-      s.teleport(E.p[0] + ex[0] * c + ex[2] * sn, E.p[2] - ex[0] * sn + ex[2] * c); return E.id;
-    }, kind);
+    // up to three tries: an earlier test drive can nudge a parked vehicle, and a key press can land mid-teleport
+    let placed = null, hint = null;
+    for (let tryN = 0; tryN < 3 && !(placed && await page.evaluate(id => roverlands.session.mySeat?.[0] === id && roverlands.session.mySeat?.[1] === 0, placed)); tryN++) {
+      if (await page.evaluate(() => !!roverlands.session.mySeat)) { await page.keyboard.press('KeyE'); await page.waitForTimeout(800); }
+      placed = await page.evaluate(k => {
+        const s = roverlands.session, E = s.debug().ents.find(e => e.kind === k && e.seats.every(x => x == null) && e.up > 0.7); if (!E) return false;
+        // stand at the driver's own exit point (vehicle frame: +z forward, +x = left)
+        const seat = s.ents.get(E.id).def.seats[0], ex = seat.exit || [2.5, 0, 0], c = Math.cos(E.yaw), sn = Math.sin(E.yaw);
+        s.teleport(E.p[0] + ex[0] * c + ex[2] * sn, E.p[2] - ex[0] * sn + ex[2] * c); return E.id;
+      }, kind);
+      if (!placed) break;
+      await page.waitForFunction(() => /Get in/.test(window.gameEye.state().hud.hint || ''), null, { timeout: 8_000 }).catch(() => {});
+      hint = await page.evaluate(() => window.gameEye.state().hud.hint);
+      await page.keyboard.press('KeyE');
+      await page.waitForFunction(id => window.roverlands.session.mySeat?.[0] === id, placed, { timeout: 8_000 }).catch(() => {});
+    }
     if (!placed) { report[kind] = 'no pad'; continue; }
-    await page.waitForTimeout(700);
-    await page.keyboard.press('KeyE');
-    try { await page.waitForFunction(id => window.roverlands.session.mySeat?.[0] === id && window.roverlands.session.mySeat?.[1] === 0, placed, { timeout: 8_000 }); }
-    catch { report[kind] = 'could not get in'; continue; }
+    if (!await page.evaluate(id => roverlands.session.mySeat?.[0] === id && roverlands.session.mySeat?.[1] === 0, placed)) {
+      report[kind] = 'could not get in (hint: ' + hint + ', seat: ' + JSON.stringify(await page.evaluate(() => roverlands.session.mySeat)) + ')';
+      if (await page.evaluate(() => !!roverlands.session.mySeat)) await page.keyboard.press('KeyE');
+      continue;
+    }
     const p0 = await page.evaluate(id => roverlands.session.debug().ents.find(e => e.id === id).p, placed);
     // heli: Space climbs; everything else: W
     const keys = kind === 'helicopter' ? ['Space', 'KeyW'] : ['KeyW'];
@@ -120,6 +131,8 @@ test('every released vehicle can be entered and driven', async ({ page }) => {
     const p1 = await page.evaluate(id => roverlands.session.debug().ents.find(e => e.id === id).p, placed);
     const moved = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
     report[kind] = moved > 3 ? 'ok' : 'moved ' + moved.toFixed(1) + ' m';
+    // the harvester parks at the farm in the wheat: driving off must cut some
+    if (kind === 'harvester' && report[kind] === 'ok') { const g = await page.evaluate(() => gameEye.state().hud.grain); if (!(g > 0)) report[kind] = 'cut no wheat (grain ' + g + ')'; }
     await page.screenshot({ path: `prototypes/roverlands/tests/shots/drive-${kind}.png` });
     await page.keyboard.press('KeyE');
     await page.waitForFunction(() => !window.roverlands.session.mySeat, null, { timeout: 10_000 }).catch(() => {});

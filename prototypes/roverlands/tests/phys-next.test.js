@@ -6,7 +6,8 @@ import { makePhys, run, RAPIER } from './phys-helpers.js';
 import { createPhysics } from '../js/phys/physics.js';
 import { createVehicle } from '../js/phys/vehicle.js';
 import { qrot, yawOf } from '../js/phys/vmath.js';
-const NEXT = JSON.parse(readFileSync(new URL('../data/vehicles-next.json', import.meta.url))).vehicles;
+// vehicles still being built AND the released ones (a vehicle keeps its test when it moves to vehicles.json)
+const NEXT = [...JSON.parse(readFileSync(new URL('../data/vehicles-next.json', import.meta.url))).vehicles, ...JSON.parse(readFileSync(new URL('../data/vehicles.json', import.meta.url))).vehicles];
 const def = id => NEXT.find(v => v.id === id);
 const up = v => qrot(v.rb.rotation(), { x: 0, y: 1, z: 0 }).y;
 
@@ -192,3 +193,241 @@ for (const id of ['fire_truck', 'ambulance', 'police_car', 'harvester']) {
     assert.ok(up(v) > 0.6, `stays on its wheels in a turn: ${up(v)}`);
   });
 }
+
+// ---- road + off-road batch: sedan, quad, dune buggy, motorcycle, bicycle, army truck
+// rolling bumps from z -60 to 0 (up to ±0.17 m, 5-8 m apart: the heightmap has a 2 m cell, so no sharper)
+const bumpy = (x, z) => (z > -60 && z < 0 ? 0.1 * Math.sin(z * 1.2) + 0.07 * Math.sin(z * 0.8 + x * 0.5) : 0);
+const RAMP = z => [{ id: 0, kind: 'ramp', x: 0, y: 0, z, yaw: 0, shape: { t: 'wedge', hx: 2.5, hy: 0.8, hz: 4 }, breakAt: null }];
+// gas held, or tapped (a bicycle): down for 0.1 s out of every 0.3 s, the session's pedalTap edge on each press
+function gas(v, t, tap) {
+  if (!tap) { v.input.throttle = 1; return; }
+  const ph = t % 0.3, down = ph < 0.1;
+  v.input.pedalTap = down && ph < 1 / 60;
+  v.input.throttle = down ? 1 : 0;
+}
+const ROAD = [
+  { id: 'sedan', spin: 2.5, ramp: true },
+  { id: 'quad', spin: 2.5, ramp: true },
+  { id: 'dune_buggy', spin: 2.5, ramp: true },
+  { id: 'motorcycle', spin: 2.5, ramp: true },
+  { id: 'bicycle', spin: 3, ramp: false, tap: true },
+  { id: 'army_truck', spin: 3, ramp: false },
+];
+for (const { id, spin, ramp, tap } of ROAD) {
+  test(`${id}: settles on its wheels, drives to about its top speed, turns the right way without rolling`, () => {
+    const phys = makePhys({ size: 1536 });
+    const v = createVehicle(phys, def(id), { p: [0, 1.6, -680] });
+    v.driver = true; run(phys, 2.5);
+    assert.ok(up(v) > 0.97 && v.wheels.every(w => w.ground), `settled: up ${up(v)}`);
+    run(phys, 16, t => gas(v, t, tap));
+    const top = def(id).engine.top;
+    assert.ok(v.forwardSpeed() > top * 0.75 && v.forwardSpeed() < top * 1.15, `top ${v.forwardSpeed()} vs ${top}`);
+    assert.ok(up(v) > 0.9, 'upright at speed');
+    // slow to a cornering speed, then steer right (−x)
+    v.input.throttle = 0; v.input.pedalTap = false; v.input.brake = 1;
+    run(phys, 6, () => { if (v.forwardSpeed() < top * 0.45) v.input.brake = 0; });
+    v.input.brake = 0;
+    let turned = 0;
+    run(phys, spin, t => { gas(v, t, tap); v.input.throttle *= tap ? 1 : 0.6; v.input.steer = 1; turned += v.rb.angvel().y / 60; });
+    assert.ok(turned < -1.2, `turned right (yaw goes negative): ${turned} rad`);
+    assert.ok(up(v) > 0.6, `stays on its wheels in a turn: ${up(v)}`);
+    if (def(id).type === 'bike') assert.ok(!(v.crashed > 0), 'the rider did not fall off');
+  });
+
+  test(`${id}: stays upright over rough ground${ramp ? ' and lands a ramp jump' : ''}`, () => {
+    const phys = makePhys({ hill: bumpy, objects: ramp ? RAMP(60) : [] });
+    const v = createVehicle(phys, def(id), { p: [0, 1.8, -100] });
+    v.driver = true; run(phys, 2);
+    let minUp = 1, maxAir = 0, fell = false;
+    run(phys, ramp ? 15 : 13, t => {
+      gas(v, t, tap);
+      v.input.steer = Math.max(-1, Math.min(1, 0.25 * v.rb.translation().x + 2 * yawOf(v.rb.rotation())));   // hold the line like a driver would
+      // slow over the rough part (as anyone would), then up to speed for the ramp
+      if (v.forwardSpeed() > Math.min(def(id).engine.top, v.rb.translation().z < 0 ? 14 : 20)) v.input.throttle = 0;
+      minUp = Math.min(minUp, up(v)); maxAir = Math.max(maxAir, v.airTime); fell ||= v.crashed > 0;
+    });
+    v.input.throttle = 0; run(phys, 2);
+    assert.ok(v.rb.translation().z > (ramp ? 66 : -5), `got through: z ${v.rb.translation().z}`);
+    assert.ok(minUp > 0.55 && up(v) > 0.9, `upright: min ${minUp}, end ${up(v)}`);
+    assert.ok(!fell, 'did not fall over');
+    if (ramp) assert.ok(maxAir > 0.25, `jumped: airborne ${maxAir} s`);
+  });
+}
+
+test('dune buggy: far longer suspension travel than the jeep, and it lands a big jump soft enough to keep its riders', () => {
+  const JEEP = def('trail_jeep'), BUG = def('dune_buggy');
+  assert.ok(BUG.susp.travel > JEEP.susp.travel * 1.6, `travel ${BUG.susp.travel} vs jeep ${JEEP.susp.travel}`);
+  const jump = d => {
+    const phys = makePhys({ objects: RAMP(-100) });
+    const v = createVehicle(phys, d, { p: [0, 1.6, -170] });
+    v.driver = true; run(phys, 1);
+    // the landing jolt: the biggest upward acceleration (in g) in the second after a real flight, i.e. what the
+    // riders feel; and how far the springs squash
+    let maxComp = 0, flew = 0, peakG = 0, vy0 = v.rb.linvel().y, air = 0;
+    run(phys, 10, () => {
+      v.input.throttle = v.forwardSpeed() < 22 ? 1 : 0;
+      const vy = v.rb.linvel().y;
+      air = Math.max(air, v.airTime);
+      if (v.airTime > 0.3) flew = 60;
+      else if (flew > 0) { flew--; peakG = Math.max(peakG, ((vy - vy0) * 60 + 9.81) / 9.81); maxComp = Math.max(maxComp, ...v.wheels.map(w => w.comp)); }
+      vy0 = vy;
+    });
+    return { peakG, maxComp, air, up: up(v) };
+  };
+  const b = jump(BUG), j = jump(JEEP);
+  assert.ok(b.maxComp > 0.5, `the buggy uses its travel: ${b.maxComp} m`);
+  assert.ok(b.maxComp > j.maxComp + 0.12, `squashes much further: ${b.maxComp} vs ${j.maxComp}`);
+  assert.ok(j.maxComp > JEEP.susp.travel * 0.92 && b.maxComp < BUG.susp.travel * 0.92, `the jeep hits its bump stops, the buggy does not: ${j.maxComp} / ${b.maxComp}`);
+  assert.ok(b.air > 0.6 && j.air > 0.6, `both flew: ${b.air} / ${j.air} s`);
+  assert.ok(b.peakG < j.peakG * 0.75, `softer landing than the jeep: ${b.peakG.toFixed(1)} g vs ${j.peakG.toFixed(1)} g`);
+  assert.ok(b.up > 0.9, 'lands upright');
+});
+
+test('motorcycle vs dirtbike: the road bike is faster, sits lower and has less travel', () => {
+  const M = def('motorcycle'), D = def('dirtbike');
+  assert.ok(M.engine.top > D.engine.top && M.susp.travel < D.susp.travel);
+  const ride = d => {
+    const phys = makePhys({ size: 1536 });
+    const v = createVehicle(phys, d, { p: [0, 1.4, -680] });
+    v.driver = true; run(phys, 2);
+    const seatY = v.toWorld({ x: 0, y: d.seats[0].p[1], z: 0 }).y;
+    v.input.throttle = 1; run(phys, 14);
+    return { seatY, top: v.forwardSpeed(), up: up(v) };
+  };
+  const m = ride(M), d = ride(D);
+  assert.ok(m.top > d.top + 4, `faster: ${m.top} vs ${d.top}`);
+  assert.ok(m.seatY < d.seatY - 0.03, `lower seat: ${m.seatY} vs ${d.seatY}`);
+  assert.ok(m.up > 0.9 && d.up > 0.9);
+});
+
+test('bicycle: holding the gas only cruises, tapping it pedals up to sprint speed; it balances while ridden', () => {
+  const B = def('bicycle');
+  assert.ok(B.pedal, 'has pedal power');
+  const ride = tap => {
+    const phys = makePhys();
+    const v = createVehicle(phys, B, { p: [0, 1.2, -100] });
+    v.driver = true; run(phys, 2);
+    run(phys, 12, t => gas(v, t, tap));
+    return { speed: v.forwardSpeed(), up: up(v), crashed: v.crashed };
+  };
+  const hold = ride(false), taps = ride(true);
+  assert.ok(hold.speed > 3 && hold.speed < B.engine.top * 0.7, `holding cruises: ${hold.speed}`);
+  assert.ok(taps.speed > B.engine.top * 0.85, `tapping sprints: ${taps.speed}`);
+  assert.ok(taps.speed > hold.speed * 1.35, `taps beat holding: ${taps.speed} vs ${hold.speed}`);
+  assert.ok(hold.up > 0.9 && taps.up > 0.9 && !(hold.crashed > 0) && !(taps.crashed > 0), 'upright, still riding');
+  assert.ok(B.engine.top < def('dirtbike').engine.top / 2, 'slow');
+  assert.ok(B.eject.threshold < def('dirtbike').eject.threshold, 'easier to come off than a dirtbike');
+});
+
+test('bicycle: a knock that a dirtbike shrugs off throws the cyclist off', () => {
+  const hit = d => {
+    const objects = [{ id: 0, kind: 'boulder', x: 0, y: 0, z: -80, yaw: 0, shape: { t: 'box', hx: 6, hy: 2, hz: 1 }, breakAt: null }];
+    const phys = makePhys({ objects });
+    const v = createVehicle(phys, d, { p: [0, 1.3, -100] });
+    v.driver = true; run(phys, 1);
+    let maxDv = 0; v.onImpact = dv => { maxDv = Math.max(maxDv, dv === 99 ? 0 : dv); };
+    run(phys, 8, () => { v.input.throttle = v.forwardSpeed() < 7.5 ? 1 : 0; v.input.pedalTap = v.forwardSpeed() < 7.5; });
+    return maxDv;
+  };
+  const b = hit(def('bicycle')), d = hit(def('dirtbike'));
+  assert.ok(b > def('bicycle').eject.threshold, `cyclist thrown: dv ${b} > ${def('bicycle').eject.threshold}`);
+  assert.ok(d < def('dirtbike').eject.threshold, `dirtbike rider holds on at the same speed: dv ${d} < ${def('dirtbike').eject.threshold}`);
+});
+
+test('quad: open, so a hard crash throws the riders; the sedan is enclosed and keeps them', () => {
+  assert.equal(def('quad').enclosed, false);
+  assert.equal(def('sedan').enclosed, true);
+  const objects = [{ id: 0, kind: 'boulder', x: 0, y: 0, z: -100, yaw: 0, shape: { t: 'box', hx: 6, hy: 2, hz: 1 }, breakAt: null }];
+  const phys = makePhys({ objects });
+  const v = createVehicle(phys, def('quad'), { p: [0, 1.5, -170] });
+  v.driver = true; run(phys, 1);
+  let maxDv = 0; v.onImpact = dv => { maxDv = Math.max(maxDv, dv === 99 ? 0 : dv); };
+  v.input.throttle = 1; run(phys, 8);
+  assert.ok(maxDv > def('quad').eject.threshold, `quad into a wall: dv ${maxDv}`);
+});
+
+test('army truck: people standing in the open bed and a crate on its floor ride along through driving and turning', async () => {
+  const { createWalker } = await import('../js/phys/walker.js');
+  const { createProp, PROP_KINDS } = await import('../js/phys/props.js');
+  const T = def('army_truck');
+  assert.equal(T.wheels.length, 6);
+  const phys = makePhys();
+  const tr = createVehicle(phys, T, { id: 7, p: [0, 1.8, -150] });
+  tr.driver = true; run(phys, 2);
+  const floor = T.chassis.p[1] + T.chassis.hy;
+  const at = tr.toWorld({ x: 0, y: floor + 0.05, z: -2.2 });
+  const me = createWalker(phys, { p: [at.x, at.y, at.z] });
+  const cw = tr.toWorld({ x: 0.2, y: floor + 0.3, z: -0.6 });
+  const crate = createProp(phys, PROP_KINDS.crate, { id: 20, p: [cw.x, cw.y, cw.z] });
+  run(phys, 1);
+  assert.equal(me.platform, tr, 'standing on the truck bed');
+  const inBed = lp => Math.abs(lp.x) < 1.1 && lp.z > -3.5 && lp.z < 1.6 && lp.y > floor - 0.1 && lp.y < floor + 1.2;
+  let ok = true, crateOk = true;
+  const check = () => { ok &&= me.platform === tr && inBed(tr.toLocal({ x: me.feet[0], y: me.feet[1], z: me.feet[2] })); crateOk &&= inBed(tr.toLocal(crate.rb.translation())); };
+  tr.input.throttle = 1; run(phys, 7, check);
+  assert.ok(tr.forwardSpeed() > 14, `truck moving: ${tr.forwardSpeed()}`);
+  tr.input.throttle = 0.5; tr.input.steer = 0.6; run(phys, 4, check);
+  tr.input.steer = 0; tr.input.throttle = 0; tr.input.brake = 1; run(phys, 4, check);
+  assert.ok(ok, 'the standing rider stayed aboard');
+  assert.ok(crateOk, 'the crate stayed in the bed');
+  assert.ok(up(tr) > 0.9);
+  const seats = T.seats.filter(s => s.role === 'passenger');
+  assert.ok(seats.length >= 8 && seats.some(s => s.stand), 'bench seats and a standing spot');
+});
+
+test('army truck: the tailgate shut keeps you out; dropped, it is a ramp you walk up into the bed', async () => {
+  const { createWalker } = await import('../js/phys/walker.js');
+  const phys = makePhys();
+  const tr = createVehicle(phys, def('army_truck'), { id: 2, p: [0, 1.8, -100] });
+  run(phys, 3);
+  const walkIn = () => {
+    const foot = tr.toWorld({ x: 0, y: 0, z: -6.6 });
+    const me = createWalker(phys, { p: [foot.x, phys.world.heightAt(foot.x, foot.z) + 0.1, foot.z] });
+    run(phys, 0.5);
+    const into = tr.toWorld({ x: 0, y: 0, z: -1 });
+    for (let i = 0; i < 60 * 6; i++) { const dx = into.x - me.feet[0], dz = into.z - me.feet[2], l = Math.hypot(dx, dz) || 1; me.input.mx = dx / l; me.input.mz = dz / l; phys.tick(); }
+    const l = tr.toLocal({ x: me.feet[0], y: me.feet[1], z: me.feet[2] });
+    me.dispose();
+    return l;
+  };
+  const shut = walkIn();
+  assert.ok(shut.z < -3.5, `tailgate shut: stopped outside (${shut.z.toFixed(2)})`);
+  tr.setDoor('tailgate', true); run(phys, 0.5);
+  const open = walkIn();
+  assert.ok(open.y > 0.3 && open.z > -3, `tailgate down: walked up into the bed: ${JSON.stringify(open)}`);
+});
+
+test('sedan trunk: shut, a crate inside stays inside through hard driving; open, a dropped bag falls in, shut it lands on the lid', async () => {
+  const { createProp, PROP_KINDS } = await import('../js/phys/props.js');
+  const S = def('sedan');
+  const phys = makePhys({ size: 1024 });
+  const car = createVehicle(phys, S, { id: 3, p: [0, 1.4, -400] });
+  car.driver = true; run(phys, 2);
+  // load it with the lid up (the way the player does), then shut it
+  car.setDoor('trunk', true);
+  const c = car.toWorld({ x: 0.25, y: 0.55, z: -1.65 });
+  const crate = createProp(phys, PROP_KINDS.crate, { id: 30, p: [c.x, c.y, c.z] });
+  run(phys, 1);
+  car.setDoor('trunk', false);
+  const inside = () => { const l = car.toLocal(crate.rb.translation()); return Math.abs(l.x) < 0.8 && l.y > 0.15 && l.y < 0.8 && l.z > -2.1 && l.z < -1.15; };
+  assert.ok(inside(), 'loaded');
+  let ok = true;
+  car.input.throttle = 1; run(phys, 9, () => { ok &&= inside(); });
+  assert.ok(car.forwardSpeed() > 22, `sedan at speed: ${car.forwardSpeed()}`);
+  car.input.throttle = 0; car.input.brake = 1; run(phys, 3, () => { ok &&= inside(); });
+  car.input.brake = 0; car.input.throttle = 0.7; car.input.steer = -0.8; run(phys, 3, () => { ok &&= inside(); });
+  car.input.steer = 0.8; run(phys, 3, () => { ok &&= inside(); });
+  assert.ok(ok, 'the crate stayed in the trunk');
+  car.input.throttle = 0; car.input.steer = 0; car.input.brake = 1;
+  run(phys, 5, () => { if (car.speed() < 0.5) { car.input.brake = 0; car.input.handbrake = true; } });   // stop (brake held would reverse)
+  // drop a bag from above the trunk: lid shut → it rests on the lid; lid open → it falls inside
+  const drop = () => { const p = car.toWorld({ x: -0.35, y: 1.6, z: -1.75 }); return createProp(phys, PROP_KINDS.bag, { id: 31, p: [p.x, p.y, p.z] }); };
+  const a = drop(); run(phys, 2);
+  const la = car.toLocal(a.rb.translation());
+  assert.ok(la.y > 0.82 && la.z < -1.2, `shut: the bag sits on the lid (${JSON.stringify(la)})`);
+  a.dispose();
+  car.setDoor('trunk', true); run(phys, 0.3);
+  const b = drop(); run(phys, 2);
+  const lb = car.toLocal(b.rb.translation());
+  assert.ok(lb.y < 0.75 && lb.z < -1.2, `open: the bag fell into the trunk (${JSON.stringify(lb)})`);
+});

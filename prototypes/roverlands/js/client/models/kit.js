@@ -196,6 +196,9 @@ export const PALETTE = {
   tail: ['#d0201a', 0.3, 0, { emissive: '#a01010', emissiveIntensity: 0.5 }],
   amber: ['#ffae1a', 0.3, 0, { emissive: '#c07010', emissiveIntensity: 0.4 }],
   engine: ['#7b8088', 0.4, 0.7], darkMetal: ['#34373c', 0.45, 0.7],
+  sand: ['#c2a878', 0.75, 0.05], sandDark: ['#9c8458', 0.75, 0.05], track: ['#4a3a2c', 0.9, 0.1], gunDark: ['#4b3a2e', 0.6, 0.3],
+  hullWhite: ['#e8ecf0', 0.5, 0.1], navy: ['#28365c', 0.55, 0.2],
+  glow: ['#5fe0ff', 0.3, 0, { emissive: '#3fd0ff', emissiveIntensity: 1.6 }], glowSoft: ['#7fe8ff', 0.3, 0, { emissive: '#3fd0ff', emissiveIntensity: 0.8, transparent: true, opacity: 0.55 }],
 };
 
 /**

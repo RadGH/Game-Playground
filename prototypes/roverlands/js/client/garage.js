@@ -22,7 +22,7 @@ scene.add(sun);
 const floor = new THREE.Mesh(new THREE.CircleGeometry(8, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#b6bab2', roughness: 1 }));
 floor.receiveShadow = true; scene.add(floor);
 
-const defs = (await (await fetch('data/vehicles.json')).json()).vehicles;
+const defs = [...(await (await fetch('data/vehicles.json')).json()).vehicles, ...(Q.get('next') === '0' ? [] : (await (await fetch('data/vehicles-next.json')).json()).vehicles.filter(v => v.id === Q.get('v') || Q.get('next') === '1'))];
 const pick = document.getElementById('pick');
 for (const d of defs) pick.add(new Option(d.name, d.id));
 pick.value = Q.get('v') || defs[0].id;

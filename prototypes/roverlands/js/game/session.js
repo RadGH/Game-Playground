@@ -376,6 +376,7 @@ export async function createSession(o) {
     dt = Math.min(dt, 0.1);
     const s = input.read(dt);
     lastDev = s.device;
+    const jumpWasNow = s.jump;
     const now = net.serverNow();
     const E = mySeat ? ents.get(mySeat[0]) : null;
     const seat = E ? E.def.seats[mySeat[1]] : null;
@@ -413,15 +414,19 @@ export async function createSession(o) {
         const st = settings();
         let steer = s.steer;
         // look-to-steer (the old jeep shooter way): with no steering key held, turn toward where the camera points
-        if (st.lookSteer !== false && Math.abs(steer) < 0.05 && s.device !== 'touch' && E.def.type !== 'bike' && cam.idle < 1.2) {
+        if (st.lookSteer !== false && !seat.gun && Math.abs(steer) < 0.05 && s.device !== 'touch' && (E.def.type === 'car') && cam.idle < 1.2) {
           let d = cam.yaw - yawOf(E.veh.rb.rotation()); d = Math.atan2(Math.sin(d), Math.cos(d));
           const fwd = E.veh.forwardSpeed();
           if (s.gas > 0.1 || fwd > 2) steer = Math.max(-1, Math.min(1, -d * 1.6));
         }
-        Object.assign(E.veh.input, {
-          throttle: s.gas, brake: s.brake, steer, handbrake: s.jump, boost: s.boost,
-          pitch: E.def.type === 'bike' && s.boost ? 1 : 0, lean: E.def.type === 'bike' ? s.mx : 0, flip: s.jump,
-        });
+        // Space and Shift mean different things per vehicle (README "Controls by vehicle")
+        const d = E.def, jumpEdge = s.jump && !frame.jumpWas;
+        const inp = { throttle: s.gas, brake: s.brake, steer, handbrake: s.jump, boost: s.boost, pitch: 0, lean: 0, flip: s.jump, jump: false, lift: 0 };
+        if (d.type === 'bike') { inp.pitch = s.boost ? 1 : 0; inp.lean = s.mx; }
+        if (d.rocket) { inp.jump = jumpEdge; inp.handbrake = false; inp.flip = false; inp.lean = s.mx; }
+        if (d.forks) { inp.lift = (s.jump ? 1 : 0) - (s.boost ? 1 : 0); inp.handbrake = false; inp.boost = false; inp.flip = false; }
+        if (d.type === 'heli' || d.type === 'plane') inp.flip = false;
+        Object.assign(E.veh.input, inp);
         if (s.horn) { net.send({ t: 'horn', id: E.id }); sounds?.play('horn', { at: E.veh.rb.translation() }); }
         // stuck? hold R for a second to sit it back on its wheels where it is
         if (input.keys.has('KeyR')) { resetHold += dt; if (resetHold > 0.8) { const t = E.veh.rb.translation(); E.veh.teleport([t.x, world.heightAt(t.x, t.z) + restLift(E.def) + 0.6, t.z], yawOf(E.veh.rb.rotation())); resetHold = 0; toast('Back on its wheels'); } }
@@ -528,7 +533,7 @@ export async function createSession(o) {
     if (E) {
       const t = E.veh.rb.translation(), v = E.veh.rb.linvel();
       const cd = E.def.camera || { dist: 6, height: 2 };
-      cam.update(dt, { target: [t.x, t.y, t.z], height: seat?.gun ? cd.height + 0.5 : cd.height, dist: cd.dist, vel: [v.x, v.y, v.z], look: { x: s.lookX, y: s.lookY, active: s.lookActive || Math.abs(s.mx) > 0 && E.def.type === 'bike' && false }, follow: mySeat?.[1] === 0, exclude: E.veh.rb });
+      cam.update(dt, { target: [t.x, t.y, t.z], height: seat?.gun ? cd.height + 0.5 : cd.height, dist: cd.dist, vel: [v.x, v.y, v.z], look: { x: s.lookX, y: s.lookY, active: s.lookActive || Math.abs(s.mx) > 0 && E.def.type === 'bike' && false }, follow: mySeat?.[1] === 0 && !seat?.gun, exclude: E.veh.rb });
     } else if (walker) {
       const f = walker.feet;
       cam.update(dt, { target: f, height: 1.55, dist: 4.6, look: { x: s.lookX, y: s.lookY, active: s.lookActive }, exclude: null });
@@ -551,6 +556,7 @@ export async function createSession(o) {
       sounds.engines(list, { x: camera.position.x, y: camera.position.y, z: camera.position.z, rx: fwd.z >= 0 ? -1 : 1 });
     }
     view?.update?.(dt, camera);
+    frame.jumpWas = jumpWasNow;
     if (s.map) o.onMap?.();
     if (s.menu) o.onMenu?.();
   }

@@ -204,3 +204,49 @@ to the host (or the next player); idle unowned vehicles stay where they were lef
 | swap seat | F | Y (Triangle) | SEAT |
 | camera distance | wheel / V | d-pad up/down | pinch |
 | map / menu | M / Esc | Back / Start | ☰ |
+
+## Net contract additions (2026-10-25, net/UI agent) — nothing above changes meaning
+Code: `js/net/protocol.js` (`CLIENT_MSGS` is the full list, with rates), `js/net/room-core.js`, tests in `tests/room-core.test.js`.
+
+**connect()** also takes `spectate` (join with no seat), and for SOLO only `sites` (= `world.sites`) + `vehicles`
+(= data/vehicles.json) — the server builds its own from the seed + the file. `create` also takes `start: true` (skip
+the lobby: solo always does). Extras on `net`: `net.on('<type>', fn)` for one message type (`'msg'` still gets every
+one except `room`), `net.off`, `net.on('status', s)` ('online' | 'reconnecting' | 'closed'), `net.status`, `net.online`,
+`net.code`, `net.ping` (ms), `net.serverNow()` (the room's clock — `run.startedAt` is on it), `net.stats()`,
+`net.drop()` (tests: drop the line without leaving), `net.last` (lead's addition: the newest `ents` / `flag` / `run` / `room`, the last FULL `state`, all `broken` ids and `pins` { pid: [x,z] } — so code that starts listening after connect() resolves can catch up). Also exported: `serverAvailable()`, `listRooms()`, `lastRoom()`.
+Default world seed is **7** when `create.seed` is left out.
+
+**Rooms have a phase**: `room.phase` = `'lobby'` (waiting; nothing may be driven) | `'play'`. `room` message =
+`{ t:'room', code, mode, seed, host, public, flagId, flagPick ('random'|id), phase, you, players: [{ pid, name, look, spec?, on, kick? }], sites: { flags: [{ id, name }] } }`.
+
+Client → server, added:
+* front desk: `{ t:'hello', v, token?, ticket? }` → `{ t:'welcome', token, build }`; `{ t:'create', mode, public?, seed?, flagId?, start?, name?, look? }`;
+  `{ t:'join', code, spectate?, name?, look? }`; `{ t:'leave' }` → `{ t:'left' }`. Errors: `{ t:'err', code: 'noroom'|'full'|'kicked'|'busy'|'version', msg }`.
+* `{ t:'me', name?, look? }` my name / look changed. `{ t:'opt', key: 'mode'|'public'|'flagId', value }` host (mode only in the lobby;
+  flagId during play = a reset to that site). `{ t:'start' }` host: lobby → play. `{ t:'reset', flagId? }` host (flagId optional).
+* `{ t:'kick', pid }` host removes a player (banned from the room). `{ t:'votekick', pid, on? }` anyone: a majority of the others removes them.
+* `{ t:'pin', p: [x, z] | null }` my map pin, shared with the room.
+* `{ t:'crash', id, v:[x,y,z] }` (lead, 2026-10-25) sent only by the OWNER of body `id` when it crashes hard; the server checks
+  ownership (2/s) and relays `{ t:'crash', id, v }` to EVERYONE (owner too). Each rider reacts on their own machine (throws
+  themselves out, then sends `{ t:'unseat', thrown: 1 }`; a thrown flag carrier drops the flag where they are).
+
+Server → client, added:
+* `{ t:'deny', what: 'seat'|'own'|'give'|'spawn'|'flag'|'opt'|'start'|'reset'|'kick', why, id? }` — `why` is a player-facing sentence (show it as a toast).
+* `{ t:'reset', flagId }` a new run: everybody is out of their seats, spawned vehicles are gone, parked ones are back on
+  their pads (pose forgotten, owner = host): the client puts its bodies back on the pads and its player at home.
+* `{ t:'pin', pid, p }`; `{ t:'crash', id, v }`; `{ t:'kicked', by: 'host'|'vote' }`; `{ t:'pong', c, s }` (s = server time).
+* `broken` from a live break also carries `hits: [{ obj, dir, speed, by }]` (the fall direction for the piece); on join it is just `objs`.
+* `bump`, `fire`, `horn` carry `by` (pid). `state` on join carries `full: 1` (every known pose); later `state`s carry only
+  what changed since the last one. `ents` rows of parked vehicles carry `pad` (index into `world.sites.pads`, id = pad + 1).
+* `run` also carries `time` when done (left out when the run does not count). **Run rules (lead, 2026-10-25)**: the clock
+  starts when a DRIVEN vehicle that was ever inside the home ring (a home pad counts from the start) is outside it; if
+  the clock still has not started when the flag is taken, it starts then; a capture less than 10 s after the start
+  (`MIN_RUN_MS`) brings the flag home but records no time and no best. `flag` state `'home'` is not used (a new run starts at `'site'`).
+
+Rules, added: a seat swap inside the same vehicle needs no distance check; a spectator never gets a seat / the flag / a pose;
+`own` is granted for a body nobody drives that is idle or whose owner is offline; `give` only by the owner, and never
+away from the body's driver; sandbox `spawn`: within 40 m of you, at most 4 each (the oldest empty one of yours goes),
+64 bodies a room; Flag Run refuses `spawn`. A dropped line: bodies it owned that nobody drives go to the host at once,
+the one it drives waits for it (90 s in play, 5 min in the lobby), then everything goes to the host. An empty room
+closes after 5 minutes. A drive of 5 s or more is logged to insights as `played` (key `vehicle`) — the admin feed's ratings
+key is `vehicle`. HTTP: `GET /rooms` (the public list), `/status`, `/healthz`.

@@ -18,12 +18,13 @@ function party(n, opts = {}) {
 }
 const played = p => p.got.filter(m => m.t === 'phase' && m.phase === 'intro').map(m => m.game);
 
-test('every minigame has a kind, every kind is used, and the golf kind is the four golf games', () => {
+test('every minigame has a kind, every kind is used, and the golf kind is the four golf minigames (+ the Golf mode courses)', () => {
   for (const id of Object.keys(GAMES)) assert.ok(GAME_KINDS[id]?.length, `${id} has no kind in js/games/tags.js`);
   for (const id of Object.keys(GAME_KINDS)) assert.ok(GAMES[id], `tags.js names a game that does not exist: ${id}`);
   for (const k of Object.keys(KINDS)) assert.ok(Object.keys(GAMES).some(id => hasKind(id, k)), `nobody is ${k}`);
   for (const ks of Object.values(GAME_KINDS)) for (const k of ks) assert.ok(KINDS[k], `unknown kind ${k}`);
-  assert.deepEqual(Object.keys(GAMES).filter(id => hasKind(id, 'golf')).sort(), ['chip-in', 'haunted-hole', 'long-drive', 'putt-party']);
+  assert.deepEqual(Object.keys(GAMES).filter(id => hasKind(id, 'golf') && GAMES[id].meta.mode !== 'golf').sort(), ['chip-in', 'haunted-hole', 'long-drive', 'putt-party']);
+  assert.ok(hasKind('mini-golf', 'golf'), 'the Mini golf course is golf too');
 });
 
 test('Halloween mode: in October only Halloween games; unticked, Halloween games are mixed in; out of season it does nothing', () => {
@@ -74,17 +75,21 @@ test('Custom mode: no vote; the host picks each minigame (only the host), and Fi
   assert.ok(LIMITS.CUSTOM_MAX >= 20);
 });
 
-test('Golf mode: only golf games, every hole once before a repeat, never the same hole twice running', () => {
+test('Golf mode (2026-10-24): Mini golf by default — one course hole per round, every hole different, no vote, no board, no Halloween', () => {
   const { w, host } = party(2, { seed: 4, start: OCT });
   host.send({ t: 'opt', key: 'mode', value: 'golf' }); host.send({ t: 'opt', key: 'rounds', value: 6 });
+  assert.equal(host.room.opts.golf, 'mini');
   host.send({ t: 'start' });
   assert.ok(w.run(60 * 60e3, () => host.phase === 'final'), `stuck in ${host.phase}`);
-  const holes = played(host);
-  assert.equal(holes.length, 6);
-  assert.ok(holes.every(id => hasKind(id, 'golf')), holes.join());
-  assert.equal(new Set(holes.slice(0, 4)).size, 4, 'all four October holes before any repeat');
-  for (let i = 1; i < holes.length; i++) assert.notEqual(holes[i], holes[i - 1]);
+  const intros = host.got.filter(m => m.t === 'phase' && m.phase === 'intro');
+  assert.deepEqual(intros.map(m => m.game), Array(6).fill('mini-golf'));
+  assert.ok(intros.every(m => m.season == null), 'no Halloween in Golf mode, even in October');
+  const holes = intros.map(m => m.init.holes[0].n);
+  assert.equal(new Set(holes).size, 6, holes.join());
+  intros.forEach((m, i) => { assert.equal(m.init.round.at, i); assert.equal(m.init.round.of, 6); });
   assert.equal(host.got.filter(m => m.t === 'phase' && (m.phase === 'vote' || m.phase === 'board')).length, 0);
+  const res = host.got.filter(m => m.t === 'phase' && m.phase === 'results').pop();
+  assert.equal(res.golf.holes, 6); for (const c of Object.values(res.golf.card)) assert.equal(c.length, 6);
 });
 
 test('First to X tickets: the board runs until someone is worth the goal (ribbons at their price), no fixed rounds', () => {

@@ -620,6 +620,48 @@ phone portrait first:
   players, a good player beats a sloppy one at every difficulty, determinism, small state, the rules one by one); UI
   bots for the three screen games in `tests/helpers.js`. Card art: Codex (`assets/art/card-<id>.webp`).
 
+## Golf mode: Mini golf (2026-10-24)
+
+Owner: "change golf mode so you pick mini golf or fairway. For mini golf create a 18 course mini game where some of the
+levels are shaped like the outlines of numbers or letters, and other are distinct … the shape and path of the course
+is more important than graphics or props." `js/games/mini-golf/` is that course; Fairway is `js/games/fairway-golf/`.
+
+- **How the room plays it:** Golf mode → Course: Mini golf → Holes 3 / 6 / 9 / 18. ONE hole per room round: the room
+  calls `create({ …, hole, holes, course, card })` (`hole` = 0-based place in the round, `course` = a number fixed for
+  the whole round, `card` = strokes so far). `meta.mode: 'golf'` keeps it out of votes, Custom lists and the picker;
+  no `season` and no Halloween dressing (`view.halloween = false`, and the room hands Golf mode `season: null`).
+- **Which holes:** `pickHoles(holes, course)` (holes.js). 18 = holes 1-18 in order; 9 = the front or back nine
+  (`course` odd/even); fewer = an even spread round the course from a start `course` picks (3 = e.g. holes 1, 8 and 13; 6 =
+  every third hole), always mixing letter/number holes with designs, played in course order.
+- **The eighteen** (odd course numbers are designs, even ones glyphs): 1 The Funnel (2), 2 Letter L (3), 3 Bumper Maze
+  (3), 4 Number 2 (4), 5 The Windmill (3), 6 Letter U (3), 7 Switchbacks (4), 8 Letter S (4), 9 The Spiral (4),
+  10 Number 7 (3), 11 Hump Jump (3), 12 Letter Z (3), 13 Island Green (3), 14 Number 3 (4), 15 Split Decision (3),
+  16 The Big O (4, a ring with one side shut and the cup in a pocket), 17 Spinner Gauntlet (4), 18 Figure Eight (4,
+  each ring has one side shut so the way round really is an 8). Par 61.
+- **Holes are drawn as pieces, not walls** (`shape.js`): thick strokes along a glyph's centre-line, rectangles,
+  circles, polygons, minus cut-outs. They are added into one signed distance field, its edge is traced with marching
+  squares on a 5 cm grid and simplified to straight wall pieces (2.5 cm tolerance). The loops close by construction,
+  so no gaps, every corner meets, and a counter (the hole in an O or 8) is its own inner loop. Hand-offsetting each
+  stroke into two walls breaks wherever strokes cross (the 8's waist, the 3's middle). Gotcha: inside the course the
+  field's VALUE is not the distance to the edge where two pieces overlap (a seam reads as "almost at the edge"); the
+  tests measure depth against the traced walls instead.
+- **A hole has up to ~130 wall pieces**, so `golf-kit.js` got an opt-in `course.near(x, z)` lookup (a 1 m grid,
+  `shape.js nearGrid`) that stepBalls and clearLine use when it is there; every other golf game is unchanged.
+- **Plays like Putt Party** (`golf-putt.js` with one hole): stick to aim, hold A, let go; everyone at once; par + 3 =
+  picked up. Balls tee side by side ACROSS the way the hole starts (`teeYaw`), not across the line to the cup (which on
+  a letter points at a wall). Time per hole: `holeSeconds(par, difficulty)` = 50 + 11 x par, +8 easy / -8 hard (72-97
+  s; `meta.seconds` 100). Spinners turn 0.75x / 1x / 1.35x by difficulty; cup size and aim help are Putt Party's levels.
+- **View:** the felt is the hole's own outline on a sandy plaza (Island Green sits in a pond); the camera always shows
+  the whole hole, phones included (golf-view's portrait close-up is switched off by handing it a no-op camera); the
+  pill reads "Hole 2/3 · name · Par"; the scorecard holds the whole round, nine holes a row, with totals, shown between
+  holes (from the second hole, until the putting starts) and when the hole ends.
+- **Tests:** `tests/mini-golf.test.js` — a look-ahead bot that knows the way round (a grid walk to the cup along the
+  course) holes every hole within par + 2 at easy, normal and hard; 2,880 random putts of four balls at once (full
+  power included) never leave the felt; tees; hole picking for every round length; init/state size; 1-4 player
+  holes; standing still never beats trying; determinism; whole 3- and 18-hole rounds (1-4 players) and a 9-hole round
+  at easy and hard through a real room with phone bots that read only the room's messages. `MG=1` prints the bot's
+  strokes per hole.
+
 ## Host on a TV (2026-10-24)
 
 Owner: "Allow spectate button to host local or host public. It should be a lobby that stays open, the first user to join

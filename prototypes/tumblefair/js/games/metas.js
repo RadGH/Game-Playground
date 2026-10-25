@@ -4267,6 +4267,45 @@ export const GAMES = Object.freeze({
     "b": "Serve"
    }
   }
+ },
+ "mini-golf": {
+  "meta": {
+   "id": "mini-golf",
+   "title": "Mini Golf",
+   "blurb": "Eighteen holes shaped like letters, numbers and wild designs — fewest strokes wins!",
+   "how": [
+    "Point the stick to aim. Hold A to charge, let go to putt.",
+    "Everyone putts at the same time. Bump other balls away!",
+    "Follow the shape to the cup. Par + 3 picks you up."
+   ],
+   "kind": "arena",
+   "mode": "golf",
+   "min": 1,
+   "max": 4,
+   "seconds": 100,
+   "scoring": "points",
+   "unit": "strokes",
+   "tags": [
+    "action"
+   ],
+   "controls": {
+    "stick": true,
+    "a": "Putt (hold)"
+   },
+   "move": {
+    "speed": 0.01,
+    "accel": 40
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 5,
+    "hd": 7,
+    "wall": false
+   },
+   "pitch": 64,
+   "css": true,
+   "card": "card-putt-party"
+  }
  }
 });
 export const gameIds = () => Object.keys(GAMES);

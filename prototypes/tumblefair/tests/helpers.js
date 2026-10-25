@@ -34,6 +34,8 @@ import { answerOf as mlAnswer, LEVELS as mlLevels } from '../js/games/monster-li
 import { bestOutfit as mmBest, SLOTS as mmSlots } from '../js/games/monster-makeover/sim.js';
 import { eyeX as cbEyeX, eyeD as cbEyeD, settle as cbSettle, bite as cbBite, newLane as cbLane } from '../js/games/cauldron-bobbing/sim.js';
 import { moved as pwMoved } from '../js/games/patchwork-pal/sim.js';
+import { planShot as fgPlan } from '../js/games/fairway-golf/sim.js';
+import { hydrate as fgHydrate, LIES as fgLies } from '../js/games/fairway-golf/course.js';
 const json = p => JSON.parse(readFileSync(fileURLToPath(new URL('../' + p, import.meta.url)), 'utf8'));
 export const DATA = { boards: { fairground: json('data/boards/fairground.json'), pier: json('data/boards/pier.json') }, chance: json('data/chance.json'), cosmetics: json('data/cosmetics.json') };
 
@@ -295,6 +297,21 @@ export const UI_BOTS = {
     if (st === 0 || (st === 2 && P.ppT % 3 === 0)) { P.send({ t: 'act', a: 'tap' }); return; }
     if (st === 1 && v && P.ppV !== v[0]) { const junk = ['soggy-boot', 'rusty-kettle', 'weed-tangle'].includes(v[1]); if (g.el >= (junk ? v[2] : v[5])) { P.ppV = v[0]; P.send({ t: 'act', a: 'tap' }); } } },
   // long-drive (golf, port 8476): swings whenever its ball is down — a strong, slightly different strike per player
+  // fairway-golf (Golf mode, 'fairway'): plans each shot with the real physics (planShot) and swings it a little
+  // off, like a decent player: power within ~2%, the needle near the middle, the aim a hair out
+  'fairway-golf': P => {
+    const g = P.last.s?.g; if (!g?.go) return;
+    const row = g.b?.find(r => r[0] === P.pid); if (!row || row[3] !== 0) return;
+    if (P.fgSent === row[4] && (P.fgWait = (P.fgWait || 0) + 1) < 60) return;
+    let m = null; for (let j = P.got.length - 1; j >= 0 && !m; j--) if (P.got[j].t === 'phase' && P.got[j].phase === 'intro') m = P.got[j];
+    if (!m || m.game !== 'fairway-golf') return;
+    if (P.fgIntro?.m !== m) P.fgIntro = { m, init: m.init, H: fgHydrate(m.init.layout) };
+    const intro = P.fgIntro;
+    const i = intro.init, k = (P.fgK = (P.fgK || 0) + 1), wob = j => Math.sin(k * 12.9898 + P.pid * 78.233 + j) * 0.5;
+    const plan = fgPlan(intro.H, { x: row[1], y: row[2] }, fgLies[row[5]], i.wind, i.level);
+    P.fgSent = row[4]; P.fgWait = 0;
+    P.send({ t: 'act', a: 'swing', d: { c: plan.c, p: Math.max(0, Math.min(1, Math.round((plan.p + wob(1) * 0.03) * 1000) / 1000)), a: Math.round(wob(2) * 0.08 * 100) / 100, aim: Math.round((plan.aim + wob(3) * 0.004) * 10000) / 10000 } });
+  },
   'long-drive': P => { const g = P.last.s?.g; if (!g?.go || g.busy?.[P.pid] || (g.n?.[P.pid] ?? 3) >= 3) return; P.ldT = (P.ldT || 0) + 1; if (P.ldT % 6) return; P.send({ t: 'act', a: 'swing', d: { p: 0.8 + (P.pid % 3) * 0.05, a: ((P.pid % 3) - 1) * 0.1, aim: 0 } }); },
   // ---- round 8 (port 8486): odd-one-out, crow-count, higher-or-lower, shape-sorter, number-climb, potion-mixer, mummy-wrap ----
   // odd-one-out: finds the odd one every half second or so (a different pace per player), now and then taps a wrong cell

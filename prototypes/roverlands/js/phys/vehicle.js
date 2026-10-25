@@ -52,6 +52,9 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
     .setMassProperties(mass, com, { x: ix, y: iy, z: iz }, { x: 0, y: 0, z: 0, w: 1 })
     .setCollisionGroups(GROUPS.body).setFriction(0.5).setRestitution(0.05), rb);
   colliders.push(main);
+  // doors: a part with `door: '<name>'` is solid while closed; its `open` shape (a ramp, a lid swung up) is solid
+  // while open. setDoor(name, open) swaps which of the two collides.
+  const doors = new Map();     // name -> { closed: [colliders], open: [colliders], isOpen }
   for (const part of def.parts || []) {
     let d;
     if (part.box) d = RAPIER.ColliderDesc.cuboid(...part.box);
@@ -60,7 +63,20 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
     if (!d) continue;
     d.setTranslation(...(part.p || [0, 0, 0])).setDensity(0).setCollisionGroups(GROUPS.body).setFriction(part.friction ?? 0.6);
     if (part.rot) d.setRotation(eulerQ(part.rot));
-    colliders.push(rw.createCollider(d, rb));
+    const c = rw.createCollider(d, rb);
+    colliders.push(c);
+    if (part.door) {
+      if (!doors.has(part.door)) doors.set(part.door, { closed: [], open: [], isOpen: false });
+      const D = doors.get(part.door);
+      D.closed.push(c);
+      if (part.open) {
+        const o = part.open;
+        const od = RAPIER.ColliderDesc.cuboid(...o.box).setTranslation(...(o.p || [0, 0, 0])).setDensity(0).setCollisionGroups(GROUPS.body).setFriction(o.friction ?? 0.9);
+        if (o.rot) od.setRotation(eulerQ(o.rot));
+        const oc = rw.createCollider(od, rb); oc.setEnabled(false);
+        colliders.push(oc); D.open.push(oc);
+      }
+    }
   }
   for (const c of colliders) phys.tagCollider(c, info);
   // the space swept for smashable things ahead (physics.js smashAhead): the chassis box plus the wheels' reach
@@ -114,6 +130,8 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
   // a parked vehicle that has settled goes to sleep: no casts, no forces, until someone gets in or something hits it
   // (Rapier wakes a sleeping body on contact by itself)
   let still = 0;
+  // a wheel never stands on the thing it is hitched to (a trailer's nose sits right over the tractor's back wheels)
+  const notHitched = c => { const b = phys.infoOf(c)?.body; return !b || (b !== self.towing?.trailer && b !== self.towedBy); };
   function tick(dt) {
     if (!self.local) { tickRemote(dt); return; }
     if (!self.driver && self.crashed <= 0) {
@@ -144,7 +162,7 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
     for (const w of wheels) {
       const anchor = add(t, qrot(q, { x: w.p.x, y: w.p.y + travel, z: w.p.z }));
       const down = scale(up, -1);
-      const hit = rw.castShape(anchor, q, down, w.shape, 0, travel + 0.05, true, undefined, GROUPS.wheel, undefined, rb);
+      const hit = rw.castShape(anchor, q, down, w.shape, 0, travel + 0.05, true, undefined, GROUPS.wheel, undefined, rb, (self.towing || self.towedBy) ? notHitched : undefined);
       w.compPrev = w.comp;
       let hitT = hit ? (hit.time_of_impact ?? hit.timeOfImpact) : Infinity, onWater = false;
       if (def.type === 'hover' && world.waterAt) {          // a hover pad stands on water like on ground
@@ -516,6 +534,15 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
     forks: self.local ? self.forkHeight() : (self.remoteForks || 0), rotor: self.rotor || 0, lever: self.lever || 0,
     boost: self.local ? (input.boost && self.boostFuel > 0 ? 1 : 0) : (self.flame || 0) });
   self.wake = () => rb.wakeUp();
+  self.doorNames = () => [...doors.keys()];
+  self.isDoorOpen = name => !!doors.get(name)?.isOpen;
+  self.setDoor = (name, open) => {
+    const D = doors.get(name); if (!D || D.isOpen === !!open) return;
+    D.isOpen = !!open;
+    for (const c of D.closed) c.setEnabled(!open);
+    for (const c of D.open) c.setEnabled(!!open);
+    rb.wakeUp();
+  };
 
   // --- towing: a ball joint from my tow point (def.tow, at the back) to a trailer's tongue (def.hitch, at its front).
   // Both bodies must be simulated on this machine (the session asks the room to hand the trailer to the tow owner).
@@ -525,7 +552,9 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
   self.hitch = (trailer) => {
     if (!def.tow || !trailer?.def.hitch || self.towing || trailer.towedBy) return false;
     const jd = RAPIER.JointData.spherical(fromArr(def.tow), fromArr(trailer.def.hitch));
-    self.towing = { trailer, joint: rw.createImpulseJoint(jd, rb, trailer.rb, true) };
+    const joint = rw.createImpulseJoint(jd, rb, trailer.rb, true);
+    if (trailer.def.fifthWheel) joint.setContactsEnabled(false);   // a semi-trailer's nose rides over the tractor's back: those two never collide
+    self.towing = { trailer, joint };
     trailer.towedBy = self;
     trailer.driver = true;        // a hitched trailer never parks itself to sleep
     trailer.wake(); rb.wakeUp();

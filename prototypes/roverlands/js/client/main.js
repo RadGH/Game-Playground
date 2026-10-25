@@ -96,7 +96,9 @@ function frame() {
     else session.frame(dt);
     const hd = session.hud();
     ui.hud.speed(hd.kmh);
-    ui.hud.seatHint(hd.hint ? `${KEYNAME[hd.device] || 'E'} — ${hd.hint}` : null);
+    // a hint that names its own key ("F — Open the back doors") gets that key for this device instead of E
+    const ownKey = hd.hint && /^F — /.test(hd.hint);
+    ui.hud.seatHint(hd.hint ? (ownKey ? `${SWAPNAME[hd.device] || 'F'} — ${hd.hint.slice(4)}` : `${KEYNAME[hd.device] || 'E'} — ${hd.hint}`) : null);
     ui.touch.mode(hd.role === 'driver' ? 'drive' : hd.role === 'gunner' ? 'gunner' : hd.role ? 'passenger' : 'foot');
     const meM = hd.markers.find(m => m.kind === 'me');
     ui.markers({
@@ -119,7 +121,7 @@ function frame() {
   if (world) render();
   requestAnimationFrame(frame);
 }
-const KEYNAME = { keys: 'E', pad: 'X', touch: 'ENTER' };
+const KEYNAME = { keys: 'E', pad: 'X', touch: 'ENTER' }, SWAPNAME = { keys: 'F', pad: 'Y', touch: 'SEAT' };
 frame();
 
 window.roverlands = { get session() { return session; }, get world() { return world; }, ui, renderer, scene: () => scene, camera };

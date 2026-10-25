@@ -79,6 +79,7 @@ export async function createSession(o) {
     E.veh = createVehicle(phys, def, { id: row.id, p: start.p, yaw: start.yaw, local: row.owner === me });
     E.veh.onImpact = (dv, info) => onImpact(E, dv, info);
     E.veh.onWheelContact = (w, pt, n, surf, slide, dir, speed) => onWheel(E, w, pt, n, surf, slide, dir, speed);
+    applyActs(E);
     E.model = await buildModel(THREE, def, { enhance });
     if (!ents.has(row.id)) return;
     scene.add(E.model.group);
@@ -95,7 +96,7 @@ export async function createSession(o) {
       let E = ents.get(row.id);
       if (!E) { addEnt(row); continue; }
       E.seats = row.seats.slice(); E.idle = row.idle;
-      if (row.acts) { if (!!row.acts.siren !== !!E.acts.siren) sounds?.siren?.(E.id, !!row.acts.siren); E.acts = { ...row.acts }; }
+      if (row.acts) { if (!!row.acts.siren !== !!E.acts.siren) sounds?.siren?.(E.id, !!row.acts.siren); E.acts = { ...row.acts }; applyActs(E); }
       if (E.owner !== row.owner) {
         E.owner = row.owner;
         const last = E.buf[E.buf.length - 1];
@@ -209,6 +210,20 @@ export async function createSession(o) {
       if (d < 2.2 && Math.abs(t.y - feet[1] - 0.5) < 1.8 && (!best || d < best.d)) best = { E, d };
     }
     return best?.E || null;
+  }
+  /** A door within reach of my feet: a vehicle part with `door` (its closed box's centre, in the vehicle's frame). */
+  function nearestDoor(feet) {
+    let best = null;
+    for (const E of ents.values()) {
+      if (E.isProp || !E.def.parts) continue;
+      for (const part of E.def.parts) {
+        if (!part.door) continue;
+        const w = E.veh.toWorld({ x: part.p[0], y: part.p[1], z: part.p[2] });
+        const d = Math.hypot(w.x - feet[0], w.z - feet[2]);
+        if (d < 3.2 && (!best || d < best.d)) best = { E, name: part.door, d };
+      }
+    }
+    return best;
   }
   function pickUp(E) {
     if (!walker || carrying) return;
@@ -333,7 +348,9 @@ export async function createSession(o) {
   net.on('run', m => { run = m; });
   net.on('fire', m => { if (m.pid !== me) spawnShot(m.p, m.d, false); });
   net.on('horn', m => { const E = ents.get(m.id); if (E) sounds?.play('horn', { at: E.veh.rb.translation() }); });
-  net.on('act', m => { const E = ents.get(m.id); if (E) { E.acts[m.what] = m.on; if (m.what === 'siren') sounds?.siren?.(E.id, m.on); } });
+  net.on('act', m => { const E = ents.get(m.id); if (E) { E.acts[m.what] = m.on; applyActs(E); if (m.what === 'siren') sounds?.siren?.(E.id, m.on); } });
+  /** Switches that change the physics: doors and lids (`door_<name>` -> vehicle.setDoor(name)). */
+  function applyActs(E) { for (const [k, on] of Object.entries(E.acts || {})) if (k.startsWith('door_')) E.veh.setDoor?.(k.slice(5), on); }
   net.on('toast', m => toast(m.text));
   net.on('deny', m => { if (m.what === 'seat') { pendingSeat = null; toast(m.why || 'That seat is taken.'); } });
   const nameOf = pid => people.get(pid)?.name || net.room?.players?.find(p => p.pid === pid)?.name || 'Someone';
@@ -429,7 +446,7 @@ export async function createSession(o) {
     // ---- controls
     if (s.camNear) cam.distScale = Math.max(0.55, cam.distScale - 0.12);
     if (s.camFar) cam.distScale = Math.min(1.8, cam.distScale + 0.12);
-    for (const X of ents.values()) if (X.veh.local && !(E === X && mySeat[1] === 0)) Object.assign(X.veh.input, { throttle: 0, brake: 0, steer: 0, handbrake: X.seats[0] == null, boost: false, pitch: 0, lean: 0, flip: false });
+    for (const X of ents.values()) if (X.veh.local && !X.isProp && !(E === X && mySeat[1] === 0)) Object.assign(X.veh.input, { throttle: 0, brake: 0, steer: 0, handbrake: X.seats[0] == null, boost: false, pitch: 0, lean: 0, flip: false });
     if (walker && !mySeat) {
       const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw);
       walker.input.mx = fx * s.my - fz * s.mx;
@@ -445,6 +462,7 @@ export async function createSession(o) {
         }
       }
       if (carrying?.def.jetpack) carrying.veh.flame = walker.thrusting;
+      if (s.swap && !walker.isRag()) { const nd = nearestDoor(walker.feet); if (nd) net.send({ t: 'act', id: nd.E.id, what: 'door_' + nd.name, on: !nd.E.acts['door_' + nd.name] }); }
       // the flag: walk up to it
       if (flag && (flag.state === 'site' || flag.state === 'dropped') && !walker.isRag()) {
         const fp = flagPos();
@@ -715,6 +733,7 @@ export async function createSession(o) {
       if (ns) hint = `Get in ${ns.E.def.name} (${ns.E.def.seats[ns.i].role})`;
       else if (carrying) hint = carrying.def.jetpack ? 'Take off the jetpack' : `Put down the ${carrying.def.name} (Shift: throw)`;
       else { const np = nearestProp(walker.feet); if (np) hint = np.def.jetpack ? 'Put on the jetpack' : `Pick up the ${np.def.name}`; }
+      if (!hint) { const nd = nearestDoor(walker.feet); if (nd) hint = `F — ${nd.E.acts['door_' + nd.name] ? 'Close' : 'Open'} the ${nd.name === 'rear' ? 'back doors' : nd.name}`; }
     } else if (E) hint = seat.act ? `Fire: ${seat.act === 'siren' ? 'siren and lights' : seat.act} ${E.acts[seat.act] ? 'off' : 'on'}` : mySeat[1] === 0 ? null : seat.gun ? 'Gunner — aim and fire' : 'Passenger — look around';
     const markers = [];
     for (const P of people.values()) if (P.rider) { const g = P.rider.group.position; markers.push({ kind: P.pid === me ? 'me' : 'player', x: g.x, z: g.z, label: P.name, yaw: P.pid === me ? cam.yaw : 0 }); }

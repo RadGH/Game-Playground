@@ -86,9 +86,10 @@ export function isMe(m) {
   if (m.ryaw != null && !num(m.ryaw)) return false;
   if (m.seat != null && !(Array.isArray(m.seat) && m.seat.length === 2 && isId(m.seat[0]) && Number.isInteger(m.seat[1]) && m.seat[1] >= 0 && m.seat[1] < 16)) return false;
   if (m.rag != null && m.rag !== 1 && m.rag !== 0) return false;
+  if (m.rq != null && !isQ(m.rq)) return false;           // a tumbling body's rotation (thrown out of a vehicle)
   return true;
 }
-const ME_KEYS = new Set(['p', 'yaw', 'a', 'on', 'rel', 'ryaw', 'seat', 'rag']);
+const ME_KEYS = new Set(['p', 'yaw', 'a', 'on', 'rel', 'ryaw', 'seat', 'rag', 'rq']);
 const ENT_KEYS = new Set(['id', 'p', 'q', 'v', 'w', 'x']);
 /** Ent = { id, p:[x,y,z], q:[x,y,z,w], v:[x,y,z], w:[x,y,z], x?: [numbers] } */
 export function isEnt(e) {
@@ -126,6 +127,7 @@ export const CLIENT_MSGS = Object.freeze({
   flag:    { fields: { act: 'str:6', p: 'v3' }, rate: 3, burst: 6 },
   fire:    { fields: { id: 'id', p: 'v3', d: 'v3', kind: '?str:24' }, rate: 12, burst: 20 },
   horn:    { fields: { id: 'id' }, rate: 2, burst: 4 },
+  cut:     { fields: { cells: 'ids:400' }, rate: 6, burst: 12 },   // wheat the harvester cut (world sample indexes)
   act:     { fields: { id: 'id', what: 'str:16', on: '?bool' }, rate: 6, burst: 12 },   // a seat's switch: siren, lights, ladder…
   crash:   { fields: { id: 'id', v: 'v3' }, rate: 2, burst: 3 },                         // owner: my open vehicle crashed hard (riders react)
   pin:     { fields: { p: '?v2' }, rate: 2, burst: 5 },                                  // my map pin (null clears it)
@@ -145,6 +147,7 @@ function typeOk(v, type) {
     if (t === 'me' && isMe(v)) return true;
     if (t === 'ents' && Array.isArray(v) && v.length <= 24 && v.every(isEnt)) return true;
     if (t === 'look' && v && typeof v === 'object' && !Array.isArray(v) && JSON.stringify(v).length <= 4096) return true;
+    if (t.startsWith('ids:') && Array.isArray(v) && v.length <= +t.slice(4) && v.every(isId)) return true;
     if (t.startsWith('list:') && Array.isArray(v) && v.length <= +t.slice(5) && v.every(s => typeof s === 'string' && s.length <= 24)) return true;
     if (t.startsWith('str:') && typeof v === 'string' && v.length <= +t.slice(4)) return true;
   }

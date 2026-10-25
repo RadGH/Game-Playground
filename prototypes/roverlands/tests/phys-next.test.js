@@ -131,3 +131,50 @@ test('forklift: forks go up and down on their slide, and lift a 600 kg crate sit
   f.input.lift = -1; run(phys, 4);
   assert.ok(f.forkHeight() < 0.3, `forks back down: ${f.forkHeight()}`);
 });
+
+test('semi + box trailer: hitched it follows; crates inside stay inside through hard driving; open doors make a ramp you can walk up', async () => {
+  const { createWalker } = await import('../js/phys/walker.js');
+  const { createProp, PROP_KINDS } = await import('../js/phys/props.js');
+  const phys = makePhys();
+  const semi = createVehicle(phys, def('semi_truck'), { id: 1, p: [0, 1.5, -100] });
+  const sd = def('semi_truck'), td = def('trailer_box');
+  const tz = -100 + sd.tow[2] - td.hitch[2];
+  const tr = createVehicle(phys, td, { id: 2, p: [0, 1.6, tz] });
+  semi.driver = true; run(phys, 2);
+  assert.ok(semi.hitch(tr), 'hitched');
+  run(phys, 1);
+  // three crates on the trailer floor, near the back
+  const crates = [-0.6, 0, 0.6].map((x, i) => { const w = tr.toWorld({ x, y: 0.4, z: -2.5 }); return createProp(phys, PROP_KINDS.crate, { id: 10 + i, p: [w.x, w.y, w.z] }); });
+  run(phys, 1);
+  const inside = () => crates.every(c => { const l = tr.toLocal(c.rb.translation()); return Math.abs(l.x) < 1.15 && l.y > 0 && l.y < 2.35 && l.z > -4.55 && l.z < 4.45; });
+  assert.ok(inside(), 'loaded');
+  let ok = true;
+  semi.input.throttle = 1; run(phys, 8, () => { ok &&= inside(); });
+  assert.ok(semi.forwardSpeed() > 12, `semi pulls the load: ${semi.forwardSpeed()}`);
+  semi.input.throttle = 0; semi.input.brake = 1; run(phys, 3, () => { ok &&= inside(); });
+  semi.input.brake = 0; semi.input.throttle = 0.6; semi.input.steer = 0.7; run(phys, 4, () => { ok &&= inside(); });
+  assert.ok(ok, 'the load stayed in the box');
+});
+
+test('box trailer: closed doors are a wall; opened, they become a ramp you walk up into the trailer', async () => {
+  const { createWalker } = await import('../js/phys/walker.js');
+  const phys = makePhys();
+  const tr = createVehicle(phys, def('trailer_box'), { id: 2, p: [0, 1.6, -100] });
+  run(phys, 3);
+  const walkIn = () => {
+    const foot = tr.toWorld({ x: 0, y: 0, z: -7.2 });
+    const me = createWalker(phys, { p: [foot.x, phys.world.heightAt(foot.x, foot.z) + 0.1, foot.z] });
+    run(phys, 0.5);
+    const into = tr.toWorld({ x: 0, y: 0, z: 0 });
+    for (let i = 0; i < 60 * 6; i++) { const dx = into.x - me.feet[0], dz = into.z - me.feet[2], l = Math.hypot(dx, dz) || 1; me.input.mx = dx / l; me.input.mz = dz / l; phys.tick(); }
+    const l = tr.toLocal({ x: me.feet[0], y: me.feet[1], z: me.feet[2] });
+    me.dispose();
+    return l;
+  };
+  const shut = walkIn();
+  assert.ok(shut.z < -4.5, `doors shut: stopped outside (${shut.z.toFixed(2)})`);
+  tr.setDoor('rear', true);
+  run(phys, 0.5);
+  const open = walkIn();
+  assert.ok(open.y > -0.2 && open.z > -1, `doors open: walked up the ramp and inside: ${JSON.stringify(open)}`);
+});

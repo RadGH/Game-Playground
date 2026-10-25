@@ -47,6 +47,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
   const players = new Map();          // pid -> { pid, token, name, look, spec, connected, goneAt, me, meAt, fresh, seat: [id, i] | null, joinedAt }
   const ents = new Map();             // id -> { id, kind, owner, seats, idle, pose, fresh, pad, spawnedBy, inHome, driveFrom }
   const broken = new Set();
+  const cut = new Set();              // wheat cells cut (world sample indexes)
   const pins = new Map();             // pid -> [x, z]
   const banned = new Set();           // tokens removed from this room
   const kickVotes = new Map();        // target pid -> Set(voter pid)
@@ -134,6 +135,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     for (const e of ents.values()) if (e.pose) es[e.id] = e.pose;
     to(pid, { t: 'state', s: now(), players: ps, ents: es, full: 1 });
     to(pid, { t: 'broken', objs: [...broken] });
+    if (cut.size) { const all = [...cut]; for (let i = 0; i < all.length; i += 4000) to(pid, { t: 'cut', cells: all.slice(i, i + 4000), full: 1 }); }
     if (flag) to(pid, flagMsg());
     if (phase === 'play' && opts.mode === 'flag') to(pid, runMsg());
     for (const [who, p] of pins) to(pid, { t: 'pin', pid: who, p });
@@ -383,11 +385,22 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
         if (!p.seat || p.seat[0] !== msg.id) return;
         return cast({ t: 'horn', id: msg.id, by: pid }, pid);
       }
+      case 'cut': {
+        if (p.spec || phase !== 'play' || cut.size >= 200000) return;
+        const fresh = msg.cells.filter(c => !cut.has(c));
+        if (!fresh.length) return;
+        for (const c of fresh) cut.add(c);
+        return cast({ t: 'cut', cells: fresh, by: pid }, pid);
+      }
       case 'act': {
         // a switch on a vehicle (siren, light bar, work lights): anyone seated in it may flip it; the room remembers
         // the state so a newcomer sees the lights already going
         const e = ents.get(msg.id);
-        if (!e || !p.seat || p.seat[0] !== msg.id || !/^[a-z]{2,16}$/.test(msg.what)) return;
+        if (!e || !/^[a-z_]{2,16}$/.test(msg.what)) return;
+        // seated in it — or, for doors and lids (door_rear, trunk…), standing next to it
+        const seated = p.seat && p.seat[0] === msg.id;
+        const near = /^(door_|trunk)/.test(msg.what) && p.me && e.pose && dist(p.me.p, e.pose.p) <= SEAT_RANGE + 4;
+        if (!seated && !near) return;
         e.acts ||= {};
         const on = msg.on ?? !e.acts[msg.what];
         if (Object.keys(e.acts).length >= 8 && !(msg.what in e.acts)) return;

@@ -351,3 +351,33 @@ test('act: a seated rider flips a vehicle switch, everyone hears it, newcomers g
   const c = R.join('Cy');
   assert.equal(R.last(c, 'ents').list.find(x => x.id === 1).acts.siren, true, 'a newcomer sees it on');
 });
+
+test('cut: wheat cells are kept once, relayed to the others, and a newcomer gets the whole field state', () => {
+  const { R, a } = started();
+  const b = R.join('Bo');
+  R.clear();
+  R.core.message(a, { t: 'cut', cells: [10, 11, 12] });
+  R.core.message(a, { t: 'cut', cells: [12, 13] });
+  assert.deepEqual(R.msgs(b, 'cut').map(m => m.cells), [[10, 11, 12], [13]], 'only new cells go out');
+  assert.equal(R.msgs(a, 'cut').length, 0, 'not echoed to the cutter');
+  const c = R.join('Cy');
+  assert.deepEqual(R.last(c, 'cut').cells.sort((x, y) => x - y), [10, 11, 12, 13]);
+});
+test('a tumbling rider\'s rotation (rq) is a valid part of my position', async () => {
+  const { isMe } = await import('../js/net/protocol.js');
+  assert.ok(isMe({ p: [1, 2, 3], yaw: 0, a: 'rag', rq: [0, 0, 0, 1] }));
+  assert.ok(!isMe({ p: [1, 2, 3], yaw: 0, rq: [0, 0, 5, 1] }));
+});
+
+test('act: a door can be opened by someone standing next to the vehicle, not from across the map', () => {
+  const { R, a } = started();
+  const b = R.join('Bo');
+  R.core.message(a, { t: 'pos', me: { p: [5, 0, 0], yaw: 0 }, ents: [{ id: 1, p: [5, 0, 0], q: Q }] });
+  R.at(b, 300, 300);
+  R.clear();
+  R.core.message(b, { t: 'act', id: 1, what: 'door_rear', on: true });
+  assert.equal(R.msgs(a, 'act').length, 0, 'too far away');
+  R.at(b, 7, 1);
+  R.core.message(b, { t: 'act', id: 1, what: 'door_rear', on: true });
+  assert.equal(R.last(a, 'act')?.on, true, 'standing by it: opens');
+});

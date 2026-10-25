@@ -139,4 +139,5 @@ export const metaOf = id => GAMES[id]?.meta || null;
 export const loadView = id => import(`./${id}/view.js`);
 /** Games that can be played by `n` players, from `pool` (empty = every game). */
 /** Games that fit n players, from the host's pool (empty = all), in season (a holiday game only while its season is on). */
-export const eligible = (n, pool = [], season = null) => gameIds().filter(id => (!pool.length || pool.includes(id)) && GAMES[id].meta.min <= n && GAMES[id].meta.max >= n && (!GAMES[id].meta.season || GAMES[id].meta.season === season));
+// meta.mode 'golf': a whole-course game only Golf mode plays (mini-golf, fairway-golf), never in votes or lists
+export const eligible = (n, pool = [], season = null) => gameIds().filter(id => GAMES[id].meta.mode !== 'golf' && (!pool.length || pool.includes(id)) && GAMES[id].meta.min <= n && GAMES[id].meta.max >= n && (!GAMES[id].meta.season || GAMES[id].meta.season === season));

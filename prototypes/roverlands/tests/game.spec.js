@@ -101,8 +101,9 @@ test('every released vehicle can be entered and driven', async ({ page }) => {
   for (const kind of kinds) {
     const placed = await page.evaluate(k => {
       const s = roverlands.session, E = s.debug().ents.find(e => e.kind === k && e.seats.every(x => x == null)); if (!E) return false;
-      const side = 3.0, c = Math.cos(E.yaw), sn = Math.sin(E.yaw);
-      s.teleport(E.p[0] + side * c, E.p[2] - side * sn); return E.id;
+      // stand at the driver's own exit point (vehicle frame: +z forward, +x = left)
+      const seat = s.ents.get(E.id).def.seats[0], ex = seat.exit || [2.5, 0, 0], c = Math.cos(E.yaw), sn = Math.sin(E.yaw);
+      s.teleport(E.p[0] + ex[0] * c + ex[2] * sn, E.p[2] - ex[0] * sn + ex[2] * c); return E.id;
     }, kind);
     if (!placed) { report[kind] = 'no pad'; continue; }
     await page.waitForTimeout(700);

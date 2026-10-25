@@ -53,7 +53,7 @@ test('helicopter: sits on its skids, climbs with Space, holds its height, flies 
   h.driver = true; h.wake();
   h.input.handbrake = true; run(phys, 5);
   const y1 = h.rb.translation().y;
-  assert.ok(y1 > y0 + 8, `climbed: ${y0} -> ${y1}`);
+  assert.ok(y1 > y0 + 25, `climbs fast: ${y0} -> ${y1}`);
   h.input.handbrake = false; run(phys, 3);
   const y2 = h.rb.translation().y; run(phys, 2);
   assert.ok(Math.abs(h.rb.translation().y - y2) < 1.5, `holds height: ${y2} -> ${h.rb.translation().y}`);
@@ -432,4 +432,54 @@ test('sedan trunk: shut, a crate inside stays inside through hard driving; open,
   const b = drop(); run(phys, 2);
   const lb = car.toLocal(b.rb.translation());
   assert.ok(lb.y < 0.75 && lb.z < -1.2, `open: the bag fell into the trunk (${JSON.stringify(lb)})`);
+});
+
+test('forklift (and the other new tow points) pull the utility trailer', () => {
+  const phys = makePhys();
+  const fd = def('forklift'), td = def('trailer_utility');
+  const fl = createVehicle(phys, fd, { id: 1, p: [0, 1.2, -100] });
+  const tr = createVehicle(phys, td, { id: 2, p: [0, 1.2, -100 + fd.tow[2] - td.hitch[2] - 0.1] });
+  fl.driver = true; run(phys, 1.5);
+  assert.ok(fl.hitch(tr), 'hitched');
+  fl.input.throttle = 0.8; run(phys, 5);
+  assert.ok(tr.speed() > 2, `trailer follows: ${tr.speed()}`);
+  for (const id of ['tank', 'quad', 'sedan', 'army_truck', 'police_car', 'fire_truck', 'ambulance', 'rocket_car', 'dune_buggy', 'forklift', 'trail_jeep'])
+    assert.ok(Array.isArray(def(id).tow) && def(id).tow[2] < 0, `${id} has a tow point at the back`);
+});
+
+test('dirtbike: in the air, leaning back lifts the nose and leaning forward drops it', () => {
+  const pitchAfter = (lean) => {
+    const phys = makePhys();
+    const b = createVehicle(phys, def('dirtbike'), { p: [0, 30, 0] });
+    b.driver = true; b.wake(); b.input.pitch = lean; run(phys, 0.6);
+    const f = qrot(b.rb.rotation(), { x: 0, y: 0, z: 1 });
+    return f.y;          // + = nose up
+  };
+  const back = pitchAfter(1), fwd = pitchAfter(-1);
+  assert.ok(back > 0.1 && fwd < -0.1, `nose up ${back.toFixed(2)}, nose down ${fwd.toFixed(2)}`);
+});
+
+test('bikes on the ground: leaning back lifts the front (a wheelie that holds, never loops), forward drops it', () => {
+  for (const id of ['dirtbike', 'motorcycle']) {
+    const nose = (lean) => {
+      const phys = makePhys();
+      const b = createVehicle(phys, def(id), { p: [0, 1.5, 0] });
+      b.driver = true; b.wake(); run(phys, 1); b.input.throttle = 0.6; run(phys, 2); b.input.pitch = lean;
+      let mx = -9, mn = 9; for (let i = 0; i < 60; i++) { run(phys, 0.05); const y = qrot(b.rb.rotation(), { x: 0, y: 0, z: 1 }).y; mx = Math.max(mx, y); mn = Math.min(mn, y); }
+      return { mx, mn, up: up(b) };
+    };
+    const back = nose(1), fwd = nose(-1);
+    assert.ok(back.mx > 0.15 && back.mx < 0.6 && back.up > 0.5, `${id} wheelie: nose up to ${back.mx.toFixed(2)}`);
+    assert.ok(fwd.mn < -0.08, `${id} lean forward: nose down to ${fwd.mn.toFixed(2)}`);
+  }
+});
+
+test('cars in the air: pitch tips the nose up / down (stick lean on a controller)', () => {
+  const nose = (lean) => {
+    const phys = makePhys();
+    const c = createVehicle(phys, def('trail_jeep'), { p: [0, 40, 0] });
+    c.driver = true; c.wake(); c.input.pitch = lean; run(phys, 0.8);
+    return qrot(c.rb.rotation(), { x: 0, y: 0, z: 1 }).y;
+  };
+  assert.ok(nose(1) > 0.1 && nose(-1) < -0.1, `jeep nose ${nose(1).toFixed(2)} / ${nose(-1).toFixed(2)}`);
 });

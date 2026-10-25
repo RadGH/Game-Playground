@@ -140,10 +140,12 @@ test('semi + box trailer: hitched it follows; crates inside stay inside through 
   const semi = createVehicle(phys, def('semi_truck'), { id: 1, p: [0, 1.5, -100] });
   const sd = def('semi_truck'), td = def('trailer_box');
   const tz = -100 + sd.tow[2] - td.hitch[2];
-  const tr = createVehicle(phys, td, { id: 2, p: [0, 1.6, tz] });
-  semi.driver = true; run(phys, 2);
+  // spawned lined up at hitch height and hitched before the first step (spawning it overlapping the semi's back and
+  // letting the two shove apart made the result swing on small changes)
+  const tr = createVehicle(phys, td, { id: 2, p: [0, 2.1, tz] });
+  semi.driver = true;
   assert.ok(semi.hitch(tr), 'hitched');
-  run(phys, 1);
+  run(phys, 3);
   // three crates on the trailer floor, near the back
   const crates = [-0.6, 0, 0.6].map((x, i) => { const w = tr.toWorld({ x, y: 0.4, z: -2.5 }); return createProp(phys, PROP_KINDS.crate, { id: 10 + i, p: [w.x, w.y, w.z] }); });
   run(phys, 1);

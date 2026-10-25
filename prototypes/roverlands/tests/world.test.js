@@ -166,7 +166,7 @@ for (const seed of SEEDS) {
 test('prop pads come after the vehicle pads, on clear ground; the runway is long, flat, paved and empty', () => {
   const w = W(7);
   const pads = w.sites.pads;
-  assert.ok(pads.length <= 50, `${pads.length} pads`);
+  assert.ok(pads.length <= 72, `${pads.length} pads`);      // room cap is MAX_ENTS = 96: keep room for spawns
   const first = pads.findIndex(p => p.prop);
   assert.ok(first > 0 && pads.slice(first).every(p => p.prop), 'every prop pad is after every vehicle pad');
   const count = (id, area) => pads.filter(p => p.vehicle === id && (!area || p.area === area)).length;

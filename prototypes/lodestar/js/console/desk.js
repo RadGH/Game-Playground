@@ -129,7 +129,7 @@ export async function mountDesk(C, root) {
     page('log', M.radio.el, M.teletype.el),
     page('tools', M.toolbank.el),
     page('dials', M.range.el, M.filter.el),
-    page('time', M.timedial.el, M.alarms.klaxon.el),
+    page('time', M.timedial.el),
     page('more', bay.el),
     strip, handles, drawer);
   showPage('tools');

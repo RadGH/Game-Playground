@@ -79,7 +79,23 @@
     { "id": "lamp_post", "name": "Lamp post", "tag": "town", "size": [2, 2], "cost": { "timber": 4 }, "work": 30, "start": true,
       "jobs": 0, "door": "s",
       "about": "Lights the street at night. Houses in the dark are less happy.",
-      "look": [["lamp", 0, 0, 1, 1]] }
+      "look": [["lamp", 0, 0, 1, 1]] },
+    { "id": "watch_post", "name": "Watch post", "tag": "military", "size": [6, 6], "cost": { "timber": 14 }, "work": 140, "start": true, "tower": true,
+      "sight": 90, "jobs": 0, "door": "s", "_m4": "fighting numbers in towers.json",
+      "about": "A lookout with a lamp and a crossbow. Sees a long way and lights the ground round it at night.",
+      "look": [["tower_base", 0, 0, 6, 6], ["roof_timber", 1, 1, 4, 4], ["yard_lamp", 2, 2, 2, 2]] },
+    { "id": "bolt_thrower", "name": "Bolt thrower", "tag": "military", "size": [8, 8], "cost": { "timber": 20, "stone": 12 }, "work": 200, "unlock": "fortify", "tower": true,
+      "sight": 30, "jobs": 0, "door": "s", "_m4": "fighting numbers in towers.json",
+      "about": "A heavy crossbow on a turntable. One big hit at a time, a long way out. Needs something to see by.",
+      "look": [["tower_base", 0, 0, 8, 8], ["roof_timber", 1, 1, 6, 6], ["log", 2, 4, 4, 1], ["log", 4, 2, 1, 4]] },
+    { "id": "gun_nest", "name": "Gun nest", "tag": "military", "size": [8, 8], "cost": { "stone": 16, "iron_bar": 10 }, "work": 220, "unlock": "gunnery", "tower": true,
+      "sight": 26, "jobs": 0, "door": "s", "_m4": "fighting numbers in towers.json",
+      "about": "Sandbags and a rattling gun. Shreds a swarm up close. Loud — it draws them in.",
+      "look": [["tower_base", 0, 0, 8, 8], ["sandbag", 1, 1, 6, 6], ["roof_metal", 3, 3, 2, 2]] },
+    { "id": "mortar_pit", "name": "Mortar pit", "tag": "military", "size": [10, 10], "cost": { "block": 12, "iron_bar": 14, "copper_bar": 8 }, "work": 260, "unlock": "mortars", "tower": true,
+      "sight": 20, "jobs": 0, "door": "s", "_m4": "fighting numbers in towers.json",
+      "about": "Lobs shells over your own walls. Breaks the ground and sets it alight where they land. Needs watch posts to see for it.",
+      "look": [["tower_base", 0, 0, 10, 10], ["sandbag", 1, 1, 8, 8], ["roof_metal", 4, 4, 2, 2]] }
   ],
   "vectors": {
     "_doc": "Drawn lines (§3.2). ONE road kind (owner): a road over shallow water is a bridge. `width` is the stamp radius in cells and must match js/world/vectors.js. Global levels (§3.2 `levels`) decide what a road may cross: `reach[bridge level]` lists the water/lava kinds a bridge spans; `stairsAt` is the Road level that lets a road climb a cliff. `joinCells` = an end that comes within this distance of another road (or a building) joins it. Roads cost nothing to lay; bridges cost `bridgeCost` per cell of span. `layTicks` = builder-ticks per cell of road. M4 adds a `wall` row here; M10 a `rail` row.",
@@ -89,6 +105,11 @@
       "reach": { "1": ["shallow"], "2": ["shallow", "deep"], "3": ["shallow", "deep", "lava"] },
       "reachNames": { "deep": "Long Spans (Bridge level II)", "lava": "Heat-proof Spans (Bridge level III)" },
       "stairsAt": 4, "stairsName": "Road stairs (Road level IV)"
+    },
+    "wall": {
+      "_doc": "M4. ONE wall kind (owner): a wall is drawn as a smooth line and SIMULATED as cells (`width` = the stamp radius, must match js/world/vectors.js widths.wall). Easy to draw (PLAN §0.8): an end within `joinCells` (3 m) of another wall joins it, an end within `snapCells` of a cliff or deep water/lava runs on to it, the blueprint goes down at once. A drag is simplified with tolerance `simplify` cells (a roughly straight drag becomes straight, corners stay) and smoothed like a road; Shift = ruler straight. `sectionCells` = one section (4 m) with its own hit points (upgrades.json wall levels). `cost` per cell of wall; `layTicks` builder-ticks per cell. Broken sections are rebuilt and worn ones patched (below `patchBelow` of full) once no enemy has been within `quietCells` for `quietTicks`. A road crossing a wall gets a gate in that section by itself (the gate offer is taken; CLEAR the gate to seal it).",
+      "width": 1.6, "joinCells": 6, "snapCells": 6, "sectionCells": 8, "simplify": 1.6, "smoothPasses": 2, "resample": 3, "minLen": 6, "maxLen": 900,
+      "cost": { "timber": 0.25 }, "layTicks": 3, "patchBelow": 0.7, "quietCells": 80, "quietTicks": 400, "fireDamage": 1.4, "ringMax": 360000
     }
   }
 }

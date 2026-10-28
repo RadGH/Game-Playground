@@ -378,6 +378,25 @@ first seen (and `amt`), `depleted` with `what: 'outcrop'|'deposit'|'reach'`, and
 and `unlock` for a road.
 | `gameOver` | `why` | ending screen |
 
+**M4 contract notes** (walls, raids). Commands: `drawWall { pts, straight? }` answers `{ ok, id }`; `addGate { wallId, at }
+| { x, y }`; `demolish {x, y}` on a gate seals it, on a wall clears one section; `undo` takes a whole wall back; dev /
+tests only: `dev.raid { x, y, stage, warn, atHq? | nest, target }`, `dev.build`, `dev.wallNow`, `dev.level { kind, level }`.
+A hook in `sim.hooks.commands` may answer a string (refused), null (done) or `{ ok, id }` / `{ why }`. Wall vector
+(§3.2): `{ kind: 'wall', pts, closed, len, sections: [{ i, a, b, state: 'plan'|'up'|'broken'|'gone', hp, gate, need,
+delivered, builder, patch }] }`; frames send `[a, b, state 0-3, hpShare, gate, patch, builder]` per section. Enemy entity:
+`{ type, family, raid, nest, state: 'guard'|'march'|'attack', hp, team: 1 }`; nest entity: `{ stage, fed, grow,
+budTimer, raidTimer, r, hp, seen }`. Raids live in `sim.defence.raids.list()` (JSON-safe, their fields kept apart).
+Events added: `wallPlanned`, `gateSet` / `gateSealed`, `wallRepair`, `raidWithdrew`, `raidCancelled`, `raidOver`,
+`hqHit`, `crippled`, `hqPatched`, `nestSeen`, `enemyDied`, `shot { k: bolt|round|shell, x, y, x2, y2, ticks }`, `hit`,
+`spit`; `damaged` also for wall sections (`section`) and nests; `destroyed.by` = 'raid' | the damage kind;
+`explosion.by` = 'shell' | 'ruin' | 'enemy' | 'blast'. Hooks: `sim.hooks.noise` / `sim.hooks.glow` ([fn() → [{x, y,
+level}]]), `sim.defence.pulse(kind, x, y, level, ticks)`, `sim.hooks.unitHurt` (M5), `sim.hooks.placeOn` (fn(def, cell)
+→ may this building stand on this cell anyway). Vehicle rows may carry `protected: 'moving'` (M10 trains). Building
+entities carry real `hp` / `hpMax` from M4 (towers.json, `balance.defence.hp`). Frames add `foes` (Float32Array [id, x, y,
+type, hpShare, state], live sight only), `defence` (seen nests, raids with predicted paths, towers) and `threat`
+(quarter-res Noise and Glow).
+
+
 ### 3.5 Save document
 
 ```json

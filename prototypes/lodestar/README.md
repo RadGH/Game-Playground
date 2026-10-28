@@ -9,6 +9,140 @@ Run: dev server `tools/serve-both.sh` at the playground root, then `http://<LAN 
 
 ---
 
+## M4 — Walls, towers and raids
+
+**What it is.** The defence half: the home world is a survival game. Skitterkin nests in the woods grow, feed on the
+noise your camps and machines make, and send raiding parties at the loudest thing in reach. You draw walls (one wall
+kind, global levels), put towers behind them, and lose if the headquarters falls.
+
+Play it: NEW GAME, then raise **WALL (2)** and drag a line on the scope. The pen shows the wall the sim will build —
+smoothed, its length, its sections and its (small) timber price; amber rings where it joins another wall, blue rings
+where it runs on to a cliff or deep water; red with the reason if it cannot stand. Let go and the blueprint is down at
+once; builders carry the timber and lay it a few sections a trip. Hold **Shift** for a ruler-straight wall. A **tap**
+with WALL up on a wall puts a gate there; CLEAR on a gate seals it, CLEAR on a wall takes that 4 m section away; Z undoes
+the whole wall (30 s). Towers are on the Build Ledger (watch post from the start; the others on the unlock list). The
+**THREAT** filter shows Noise (amber) and Glow (violet) contours, seen nests with their stage, tower ranges and enemy
+blips; every raid's **predicted path** is a red arrow on every filter from the moment it forms, with how long until it
+leaves the nest. RAID / HQ / CONVOY lamps blink (the klaxon sounds on RAID and HQ); the radio tells the story.
+
+### The rules, as the owner asked for them
+
+- **One wall, global levels** (`data/upgrades.json`): I timber (burns), II stone (fireproof), III steel-banded
+  (towers may stand on walls), IV poured (acid does a quarter), V runed (mends itself, gives off Glow). A level-up
+  re-stamps EVERY wall cell with that level's material and scales every section's hit points to the new top — walls
+  drawn before it included. One look change per level: Wall I is a palisade of stakes; II and up are coursed blocks,
+  with the level's trim paint on both edges.
+- **Easy to draw** (§0.8): an end within 3 m of another wall joins it; an end near a cliff, deep water or lava runs on
+  to it; a drag that comes back to its start is a ring; a near-straight drag comes out straight (Douglas-Peucker, then
+  the road's smoothing); cheap (0.25 timber a cell) and fast.
+- **Gates**: a road across a wall gets a gate in that section by itself (the gate offer M3 left a hook for is taken —
+  a road walled off would quietly break the porters); our porters and carts walk through, enemies treat a gate as wall.
+- **Broken sections** turn to rubble (or back to the ford they stood in); once no enemy has been near for a while
+  the blueprint brings the builders back to rebuild them and patch worn ones. **RING CLOSED** when a wall seals a
+  pocket with other walls, cliffs and water (a bounded flood of the ground an enemy could walk).
+- **THE damage rule** is one module, `js/sim/defence/targets.js` (`canDamage`, `hurt`, the `RULE` table). Enemies hit
+  only production and military buildings (towers, masts, the HQ), walls and gates, fighting units (M5) and porters /
+  carts **while they travel**; never roads, bridges, rails, depots, huts, sheds, houses, town services, builders,
+  settlers or piles. A vehicle row with `protected: 'moving'` (M10's trains) is the other way round. Our own fire and
+  blasts follow the physics on the same set, never on infrastructure; our mortar shells are fuzed for our side.
+- **Nests** (`data/nests.json`): 6–10 on a Normal map (scaled by area), far from the HQ, in or by the woods; stages
+  1–5 grow over time and faster when Noise reaches them; from stage 4 they bud new nests; destroyed, they leave a core
+  sample (`sim.samples`, for M9). Their guards come out for a tower that shells them.
+- **Noise and Glow** (`js/sim/defence/fields.js`): quarter-res, max-spread from every running machine (idle ones hum at
+  a quarter), the HQ, gunfire, blasts and the town (`sim.hooks.noise`, M7); forest soaks it up. Glow comes from
+  `sim.hooks.glow` (M6) and Wall V. Nests feed on both by their family's weights.
+- **Raids** (`js/sim/defence/raids.js`, `js/world/flow.js`): a fed nest raids often, an unfed one rarely, none before
+  the difficulty's grace time. The target is the loudest damageable building in reach (else the nearest; a hungry nest
+  sends its party out to 1.8× its reach). The flow field is Dijkstra from the target's footprint over the box round
+  nest and target (the whole map if that box cannot reach), built a few thousand cells a tick while the raid forms:
+  shallow water is a wade, deep water / lava / cliffs are impassable, roads are ×1.2, and a wall section or a building
+  they may attack is a **blocker** whose price is its hit points — so they walk round a short wall and chew through
+  the weakest section of a long one. The same field gives the predicted path the scope draws.
+- **Towers** (`data/towers.json`): watch post (sight + lamp + crossbow), bolt thrower (big single bolts, shells nests),
+  gun nest (bursts with tracers, loud), mortar pit (shells on an arc that land as real blasts: rubble, fire, debris,
+  splash). They shoot only what is on LIVE sight — not into the dark, not through smoke — and over our own walls.
+  Global level per kind (`tower.<id>` in `sim.levels`).
+- **The HQ falls = game over** (Standard, Grim); on **Calm** it is crippled for a day (towers at half rate, it cannot
+  fall further) and then patched to half.
+
+### Files
+
+| File | Job |
+|---|---|
+| `js/sim/defence/index.js` | wires it all; building hit points, ruins (rubble, fire, a blast, half the store as salvage), carriers lost on the road (load dropped as a pile, replaced at home), every `world.blast` → damage by the rule, the commands `drawWall` / `addGate` (+ `dev.raid`, `dev.build`, `dev.wallNow`, `dev.level` for tests), the global levels from the unlock list, the hud block |
+| `js/sim/defence/targets.js` | THE damage rule |
+| `js/sim/defence/walls.js` | wall records, sections, exact cell ownership, stamping by level, damage and breaches, gates, CLEAR / undo / erase, builders' wall tasks, the ring check, fire on timber walls, Wall V mending, the rebuild after a raid |
+| `js/sim/defence/fields.js` | Noise and Glow |
+| `js/sim/defence/nests.js` | layout, growth, feeding, budding, guards, raid timers, core samples |
+| `js/sim/defence/raids.js` | targets, flow fields, spawning, spotted / at the wall / beaten / withdrawn |
+| `js/sim/defence/enemies.js` | walking the field, biting, spitting acid, chasing carriers, dying (husk stains, chitin debris, a burst for the big ones) |
+| `js/sim/defence/towers.js` | acquiring on live sight, bolts, bursts, shells |
+| `js/world/flow.js` | the incremental flow field (BLOCK = a blocker; diagonals need both sides open) |
+| `js/world/vectors.js` | (wall part) `planWall`, `simplifyLine`, `crossings`, `canHoldWall`, walls over shallow water |
+| `js/render/vectors.js` | the wall field (distance + section info) the shader draws the smooth band from |
+| `js/render/foes.js` | enemies, bolts, tracers, shells on their arc, spit, sparks, splats (a scope painter) |
+| `js/console/defence.js` | WALL on the pen, the glass overlay (blueprints, breaches, gates, raid arrows, THREAT), events → radio / teletype / lamps, the last screen |
+| `data/towers.json enemies.json nests.json upgrades.json radio.json`, `balance.json defence`, `buildings.json vectors.wall` + tower rows, `research.json` M4 rows, materials (wall levels, gate, tower footing, sandbags, husk, nest) | every number |
+
+Shared files touched (append-only or a line each): `js/sim/index.js` (createDefence), `systems.js` (8 rows),
+`commands.js` (CLEAR / undo / erase reach walls; hooks may answer `{ ok, id }`), `economy/construction.js` (wall sites
+go to walls.js), `economy/buildings.js` (`ghostCheck allow`, `hooks.placeOn`), `logistics/dispatcher.js` (`release`
+exported), `world/blast.js` (wall cells only heat — the section takes the damage), `js/world/vectors.js` (planRoad lets
+a road cross a wall), the worker (walls, `foes`, `defence`, `threat`), `world-link.js`, `render/scope.js` +
+`cells.glsl.js` (wall texture + `wallLook`), `main.js` (frame hook, walls apart from roads, RAID/HQ/CONVOY lamps left
+to M4, `C.keyDown`), `pen.js` (a tap with a line tool), `scope-bezel.js` (THREAT stamp, `tap:` tools).
+
+### Owner feedback fixed in M4 (2026-10-28)
+
+- The THREAT filter's "NO CONTACTS" stamp stayed on after turning back to SIGHT — `setFilter` reset the stamp memory
+  to `null`, which is exactly SIGHT's "no stamp", so the clear was skipped. Test: `tests/m4-feedback.spec.js`.
+- The KLAXON panel is gone: MUTE sits at the end of the alarm lamp strip; hold it (or right-click) for the lamp test.
+
+### Measured (2026-10-28)
+
+Raid bot match (`node tools/raid-match.mjs`, written to `research/balance-m4.md`): 6 seeds, small map, 60 game
+minutes, Standard, the bot defending through ordinary commands (`tools/bot-defence.mjs`: watch posts by the HQ and
+loud worksites, bolt throwers by whatever was raided, gun nests and a mortar once unlocked, a wall across each raid's
+predicted path): **18 raids, 228 raiders killed, the HQ stood on 6 of 6**; 2–4 raids a game-hour per seed; 18 buildings
+lost (camps, lumber camps, watch posts, bolt throwers) and 4 carriers. M3's economy bot still reaches 500 copper bars
+on all 20 seeds with raids on. Cost: a bot game of 72,000 ticks with raids takes 30–60 s of wall clock in node (about
+0.4–0.8 ms a tick on average, the world and economy included); a raid's flow field is built at up to 60,000 cells a
+tick while it forms. The 100-raid stress test runs in ~30 s.
+
+### Tests
+
+```
+node --test --test-concurrency=1 prototypes/lodestar/tests/m4-*.test.js
+flock /tmp/claude-1000/farhold-pw.lock node_modules/.bin/playwright test prototypes/lodestar/tests/m4-
+```
+
+`m4-damage` (the rule table for every buildings.json row by tag and every entity kind; 60 s of enemies beside roads,
+a bridge, a depot, a hut, a house and a pile = zero damage, beside a watch post = hit; moving porters bitten, parked
+ones not, the load dropped, a replacement sent; our blasts hurt military, never infrastructure; shells are fuzed),
+`m4-walls` (join at 2.9 m not 3.1 m, odd knob 5 m; snaps; rings; straightening; builders lay; global level raises the
+hit points of earlier walls and re-stamps every cell; the unlock row raises it; Wall I burns, Wall II does not; gates
+and the road gate; RING CLOSED; undo / CLEAR; Wall III towers on walls; **drawn == measured**: the wall field the shader
+draws is exactly the sim's wall cells and exactly the raid field's blockers), `m4-raids` (loudest target with an odd-knob
+swap; no target → no raid; bud only from stage 4 with an odd knob; fed nests grow faster; forest soaks Noise; the field
+wades a ford, never deep water, round a cliff; walks round a short wall, chews the weakest section of a long one; the
+predicted path is where they walk; **100 raids** on walled and open bases with fords, cliffs, lakes, gates and towers —
+every raid over within the time cap, none stuck; HQ loss = game over, Calm = crippled), `m4-towers` (live sight only,
+over our wall; level × damage odd knob; mortar = real blast, splash, our wall untouched; nest killed → core sample, the
+guards came out), `m4-bot` (the raid bot match, determinism with raids, M4 data names and references). Playwright:
+`m4-defence.spec.js` (desktop mouse + phone touch: WALL drawn → laid; drawn == measured on the renderer's own copies
+plus a wall pixel differs from grass; a raid with its path and the RAID lamp; THREAT), `m4-showcase.spec.js` (a walled
+base takes a raid by day and by night; screenshots), `m4-feedback.spec.js`. Screenshots: `shots/m4/`.
+
+### Not in M4 (by plan, or parked)
+
+Squads, floodlights and the radar mast (M5 — `hooks.unitHurt` is ready); spells feeding Glow (M6 — `hooks.glow` and
+`sim.defence.pulse('glow', …)` are ready); the Calculator replacing the unlock rows for levels (M9); trains'
+protection (M10 — `protected: 'moving'` is in the rule); a CURVE switch for touch (a touch drag already follows the
+finger; only Shift gives a ruler line, so on a phone a wall is as straight as the drag, cleaned up by the simplifier);
+summary-sim raids at unwatched bases (M14b). The "gate offer" is taken automatically rather than asked.
+
+---
+
 ## M7 — The town
 
 **What it is.** A town grows round the HQ and works the industry. The landing party (20 people) sleeps in the HQ's

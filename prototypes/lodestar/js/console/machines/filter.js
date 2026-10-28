@@ -1,5 +1,6 @@
-// Filter selector: what the scope paints. SIGHT is the true picture. ORE, FLOW and THREAT show their layer's look
-// with nothing in it yet (M3 fills ORE and FLOW, M4 fills THREAT — they ADD to this file). Key F / Select steps it.
+// Filter selector: what the scope paints. SIGHT is the true picture. ORE and FLOW are drawn by the scope overlay
+// (M3, js/console/machines/scope-bezel.js); THREAT — Noise / Glow contours, nests, raid arrows, tower ranges, enemy
+// blips — by js/console/defence.js (M4). An empty layer stamps its plate ("NO CONTACTS"). Key F / Select steps it.
 import { machinePanel } from './panel.js';
 import { createKnob } from '../knob.js';
 

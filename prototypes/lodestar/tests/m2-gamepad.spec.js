@@ -38,7 +38,7 @@ test.describe('gamepad, desktop', () => {
     await page.waitForFunction(() => window.gameEye?.state().screen === 'game', null, { timeout: 30000 });
     await page.waitForTimeout(800);
     const want = await machinesWithControls(page);
-    expect(want).toEqual(expect.arrayContaining(['alarms', 'bay', 'filter', 'klaxon', 'menu', 'range', 'scope', 'teletype', 'timedial', 'toolbank']));
+    expect(want).toEqual(expect.arrayContaining(['alarms', 'bay', 'filter', 'menu', 'range', 'scope', 'teletype', 'timedial', 'toolbank']));
     // walk to every machine with the d-pad only, steering toward it (the way a player would)
     const seen = new Set();
     await padPress(page, PAD.DOWN, 40);
@@ -124,7 +124,7 @@ test.describe('gamepad, phone', () => {
     await installFakePad(page);
     const { startGame } = await import('./m2-helpers.js');
     await startGame(page);
-    const pages = { tools: 'toolbank', dials: ['range', 'filter'], time: ['timedial', 'klaxon'], log: 'teletype', more: 'bay' };
+    const pages = { tools: 'toolbank', dials: ['range', 'filter'], time: 'timedial', log: 'teletype', more: 'bay' };
     const order = Object.keys(pages).map(p => p.toUpperCase());
     async function toHandle(label) {
       await pressUntil(page, PAD.DOWN, f => f.handle, 14);

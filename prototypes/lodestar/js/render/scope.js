@@ -18,6 +18,7 @@ import { createLight } from './light.js';
 import { createBloom } from './bloom.js';
 import { createCrt } from './crt.js';
 import { stampRoads, roadBox, FAR } from './roads.js';
+import { stampWalls, wallBox, FAR as WALL_FAR } from './vectors.js'; // M4
 
 export const QUALITY = {
   low: { dpr: 1, lightDiv: 4, levels: 4, bloom: false, afterglow: 0 },
@@ -68,7 +69,8 @@ export function createScope(canvas, { materials }) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
 
   let W = 0, H = 0, CW = 0, QW = 0, QH = 0;
-  let cellTex = null, gasTex = null, fogTex = null, roadTex = null;
+  let cellTex = null, gasTex = null, fogTex = null, roadTex = null, wallTex = null, wallField = null, wallInfo = null, wallRG = null;
+  const walls = new Map(); // id → wall record (M4)
   let cells = null, gas = null, fog = null, roadField = null;
   const roads = new Map(); // id → road record { pts, laid } (M3)
   const have = new Set();
@@ -106,6 +108,20 @@ export function createScope(canvas, { materials }) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    // M4: the wall field (RG8: distance, section info)
+    wallField = new Uint8Array(W * H).fill(WALL_FAR); wallInfo = new Uint8Array(W * H); walls.clear();
+    if (wallTex) gl.deleteTexture(wallTex);
+    wallTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, wallTex);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    wallRG = new Uint8Array(W * H * 2);
+    for (let k = 0; k < W * H; k++) wallRG[k * 2] = WALL_FAR;
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, W, H, 0, gl.RG, gl.UNSIGNED_BYTE, wallRG);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    wallRG = null;
     if (fogTex) gl.deleteTexture(fogTex);
     fogTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, fogTex);
@@ -164,6 +180,25 @@ export function createScope(canvas, { materials }) {
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
   }
 
+  /** Wall records changed (M4): rebuild the wall field where they are (js/render/vectors.js). */
+  function putWalls(list = [], gone = []) {
+    let box = null;
+    const grow = (b) => { if (!b) return; box = box ? [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])] : b.slice(); };
+    for (const id of gone) { const v = walls.get(id); if (v) grow(wallBox(v)); walls.delete(id); }
+    for (const v of list) { const old = walls.get(v.id); if (old) grow(wallBox(old)); walls.set(v.id, v); grow(wallBox(v)); }
+    if (!box) return;
+    box = [Math.max(0, box[0]), Math.max(0, box[1]), Math.min(W - 1, box[2]), Math.min(H - 1, box[3])];
+    stampWalls(wallField, wallInfo, W, H, [...walls.values()], box);
+    const [x0, y0, x1, y1] = box, w = x1 - x0 + 1, h = y1 - y0 + 1;
+    const sub = new Uint8Array(w * h * 2);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = (y0 + y) * W + x0 + x, o = (y * w + x) * 2; sub[o] = wallField[k]; sub[o + 1] = wallInfo[k]; }
+    gl.activeTexture(gl.TEXTURE7);
+    gl.bindTexture(gl.TEXTURE_2D, wallTex);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, w, h, gl.RG, gl.UNSIGNED_BYTE, sub);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+  }
+
   // ---- people and carts (M3): positions arrive each frame; drawn interpolated between the last two snapshots
   let movers = new Float32Array(0), moversPrev = new Map(), moversAt = 0, moversDt = 50;
   const RES_COL = [];
@@ -182,6 +217,7 @@ export function createScope(canvas, { materials }) {
   const fx = [];      // { kind: 'fireball'|'ring'|'splash', x, y, r, born, life, seed }
   const bolts = [];   // { pts: [[x,y]], flood: Int32Array, born }
   let shakeAmp = 0, flashAmp = 0;
+  const painters = []; // addPainter(fn): M6 spell effects (and later milestones) draw lit points each frame
   const pts = { light: new Float32Array(8 * 4096), scene: new Float32Array(8 * 4096), glow: new Float32Array(8 * 4096) };
   const pointVao = gl.createVertexArray();
   const pointBuf = gl.createBuffer();
@@ -228,7 +264,7 @@ export function createScope(canvas, { materials }) {
 
   // ---- view
   const view = { cx: 0, cy: 0, zoom: 2 };
-  const opts = { quality: 'standard', crt: true, time: 0.42, fog: false, tps: 20, exposure: 1, bloom: null, wind: [0, 0], fxSlow: 1, filter: 0, roadW: 2.2, roadLv: 1 };
+  const opts = { quality: 'standard', crt: true, time: 0.42, fog: false, tps: 20, exposure: 1, bloom: null, wind: [0, 0], fxSlow: 1, filter: 0, roadW: 2.2, roadLv: 1, wallW: 1.6, wallLv: 1, wallTrim: [0.54, 0.42, 0.26] };
   let dpr = 1, rw = 1, rh = 1;
   let scene = null;
   const stats = { fps: 0, frameMs: 0, frames: 0 };
@@ -415,6 +451,9 @@ export function createScope(canvas, { materials }) {
       }
     }
 
+    // extra lit things from later milestones (M6 spells: js/render/spellfx.js) — fn({ nowMs, pushL, pushS, pushG, vr, S, shake })
+    for (const p of painters) p({ nowMs, pushL, pushS, pushG, vr, S, shake: (a) => { shakeAmp = Math.min(14, shakeAmp + a); }, flash: (a) => { flashAmp = Math.min(0.3, flashAmp + a); } });
+
     lamps.push(vr, pushL, nowMs);
 
     // ---- light buffer
@@ -432,9 +471,11 @@ export function createScope(canvas, { materials }) {
     bindTex(gl, 3, lb.tex);
     bindTex(gl, 4, fogTex);
     bindTex(gl, 5, roadTex);
+    bindTex(gl, 6, wallTex);
     const u = cellProg.u;
     gl.uniform1i(u.uCells, 0); gl.uniform1i(u.uMat, 1); gl.uniform1i(u.uGas, 2); gl.uniform1i(u.uLight, 3); gl.uniform1i(u.uFog, 4); gl.uniform1i(u.uRoad, 5);
     gl.uniform1f(u.uRoadW, opts.roadW); gl.uniform1f(u.uRoadLv, opts.roadLv); gl.uniform1i(u.uFilter, opts.filter | 0);
+    gl.uniform1i(u.uWall, 6); gl.uniform1f(u.uWallW, opts.wallW); gl.uniform1f(u.uWallLv, opts.wallLv); gl.uniform3f(u.uWallTrim, ...opts.wallTrim);
     gl.uniform2f(u.uWorld, W, H);
     gl.uniform1f(u.uTime, time);
     const cpp = 1 / (view.zoom * dpr);
@@ -513,7 +554,9 @@ export function createScope(canvas, { materials }) {
 
   return {
     gl, hdr, view, opts, stats,
-    setWorld, putChunk, putGas, putFog, setDebris, event, render, readAt, putRoads, setMovers, setResourceColours,
+    setWorld, putChunk, putGas, putFog, setDebris, event, render, readAt, putRoads, setMovers, setResourceColours, putWalls,
+    wallAt: (x, y) => wallField ? [wallField[y * W + x], wallInfo[y * W + x]] : [WALL_FAR, 0],
+    addPainter: (fn) => { painters.push(fn); return () => { const i = painters.indexOf(fn); if (i >= 0) painters.splice(i, 1); }; },
     roadAt: (x, y) => roadField ? roadField[y * W + x] : FAR,
     /** Where the people and carts are drawn right now: [[x, y, kind, cargoRes]] (cells). */
     moversNow() { const out = []; const a = Math.min(1, (performance.now() - moversAt) / moversDt); for (let k = 0; k < movers.length; k += 6) { const p = moversPrev.get(movers[k]); const x = p ? p[0] + (movers[k + 1] - p[0]) * a : movers[k + 1], y = p ? p[1] + (movers[k + 2] - p[1]) * a : movers[k + 2]; out.push([x, y, movers[k + 3], movers[k + 4]]); } return out; },

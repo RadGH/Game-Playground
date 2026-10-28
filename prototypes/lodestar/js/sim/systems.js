@@ -19,4 +19,12 @@ export const SYSTEMS = [
   { name: 'outcrops', every: 100, phase: 11, run: (s) => s.survey.recount() },
   // ---- append new systems below (M4, M5, M6, M7 ...) ----
   { name: 'town', every: 1, run: (s) => ensureTown(s).tick() },       // M7: settlers walk; homes, meals, jobs, morale, farms, chimneys every balance.town.every
+  { name: 'defence.levels', every: 20, phase: 1, run: (s) => s.defence.levelsStep() },   // M4: global Wall / tower levels from the unlock list
+  { name: 'defence.walls', every: 20, phase: 4, run: (s) => s.defence.walls.step() },    // M4: fire on timber walls, Wall V mending, rebuild after a raid
+  { name: 'defence.fields', every: 20, phase: 6, run: (s) => s.defence.fields.step() },  // M4: the Noise and Glow fields
+  { name: 'defence.nests', every: 20, phase: 8, run: (s) => s.defence.nests.step() },    // M4: nests feed, grow, bud, send raids
+  { name: 'defence.raids', every: 1, run: (s) => s.defence.raids.step() },               // M4: raid flow fields, spawning, beaten / withdrawn
+  { name: 'defence.enemies', every: 1, run: (s) => s.defence.enemies.step() },           // M4: enemies walk, bite, spit
+  { name: 'defence.towers', every: 1, run: (s) => s.defence.towers.step() },             // M4: towers shoot, shots land
+  { name: 'defence.damage', every: 20, phase: 10, run: (s) => s.defence.slowStep() },    // M4: fire on buildings, lost carriers replaced, the crippled HQ
 ];

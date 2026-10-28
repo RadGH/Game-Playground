@@ -22,15 +22,16 @@
 
   .machine { padding: 20px 8px 8px; }
   .machine-strip { padding: 4px 6px; }
-  .m-alarms .machine-plate, .m-klaxon .machine-plate { display: none; }
-  .lamp-row { padding-top: 0; gap: 6px; justify-content: space-between; }
+  .m-alarms .machine-plate { display: none; }
+  .lamp-row { padding-top: 0; gap: 0; justify-content: space-between; } /* six 44 px targets (5 lamps + MUTE) in one slim strip */
+  .m-alarms.machine-strip { padding: 4px 3px; }
   .lamp { flex-direction: column; justify-content: center; gap: 1px; width: 44px; padding: 0; border-radius: 8px; }
   .lamp-bezel { width: 28px; height: 28px; } .lamp-jewel { width: 20px; height: 20px; }
   .lamp-label { font-size: 7.5px; letter-spacing: .08em; }
   .topright { gap: 6px; }
-  .m-dayclock { padding: 4px 6px; }
+  .m-dayclock { padding: 4px 2px; }
   .m-dayclock .machine-body { flex-direction: column; gap: 2px; }
-  .dc-window { width: 52px; height: 24px; border-radius: 26px 26px 3px 3px; }
+  .dc-window { width: 46px; height: 24px; border-radius: 23px 23px 3px 3px; }
   .dc-disc { top: 24px; width: 46px; height: 46px; margin: -23px 0 0 -23px; }
   .dc-sun, .dc-moon { width: 10px; height: 10px; margin-left: -5px; } .dc-sun { top: 3px; } .dc-moon { bottom: 3px; }
   .dc-day { display: none; } .dc-time { font-size: 12px; }
@@ -56,9 +57,9 @@
   .knob { --kc: 64px; --kr: 66px; }
   .m-range, .m-filter, .m-timedial { padding-left: 6px; padding-right: 6px; }
   .page[data-page="time"] .m-timedial { flex: 1.3; }
-  .klaxon-row { flex-direction: column; gap: 8px; padding-top: 0; }
-  .m-klaxon { padding-top: 20px; }
-  .m-klaxon .machine-plate { display: flex; }
+  .mute-strip { min-width: 44px; width: 44px; padding: 0; flex-direction: column; justify-content: center; gap: 1px; border-radius: 8px; }
+  .mute-strip .mute-guard { width: 14px; height: 18px; }
+  .mute-strip .mute-label { font-size: 7.5px; letter-spacing: .08em; }
   .m-teletype .machine-body { grid-template-columns: minmax(0, 1fr) 52px; grid-template-rows: 44px minmax(0, 1fr) minmax(0, 1fr); gap: 4px;
     grid-template-areas: "pin pinbtn" "paper older" "paper newer"; }
   .page[data-page="log"] .m-radio { flex: 0 0 62px; padding-top: 8px; }

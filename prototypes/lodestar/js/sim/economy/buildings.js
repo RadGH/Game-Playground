@@ -31,13 +31,13 @@ export function cellRefusalOf(M, c) {
 }
 
 /** The console's quick check for the BUILD ghost: footprint on the map, on seen ground, every cell buildable. */
-export function ghostCheck({ def, x, y, cellAt, M, W, H, fogAt }) {
+export function ghostCheck({ def, x, y, cellAt, M, W, H, fogAt, allow = null }) {
   const fp = footprint(def, x, y);
   if (fp.x0 < 1 || fp.y0 < 1 || fp.x0 + fp.w > W - 1 || fp.y0 + fp.h > H - 1) return { ok: false, why: 'off the map', fp };
   if (fogAt && fogAt(Math.floor(fp.cx), Math.floor(fp.cy)) === 0) return { ok: false, why: 'never seen', fp };
   for (let yy = fp.y0; yy < fp.y0 + fp.h; yy++) for (let xx = fp.x0; xx < fp.x0 + fp.w; xx++) {
-    const why = cellRefusalOf(M, cellAt(xx, yy));
-    if (why) return { ok: false, why, fp, at: [xx, yy] };
+    const c = cellAt(xx, yy), why = cellRefusalOf(M, c);
+    if (why && !(allow && allow(c))) return { ok: false, why, fp, at: [xx, yy] }; // allow: M4 (a tower on a wall from Wall III)
   }
   return { ok: true, why: '', fp };
 }
@@ -101,7 +101,8 @@ export function createBuildings(sim) {
     if (!free && g.fog[g.qIdx(Math.floor(fp.cx), Math.floor(fp.cy))] === 0) return { ok: false, why: 'The crews will not build where the scope has never seen.', fp };
     if (type !== 'hq') {
       for (let yy = fp.y0; yy < fp.y0 + fp.h; yy++) for (let xx = fp.x0; xx < fp.x0 + fp.w; xx++) {
-        const why = cellRefusal(g.cells[g.idx(xx, yy)]);
+        const c = g.cells[g.idx(xx, yy)], why = cellRefusal(c);
+        if (why && (sim.hooks.placeOn || []).some((f) => f(def, c))) continue; // M4: a tower may stand on a wall from Wall III
         if (why) return { ok: false, why: `The ${def.name.toLowerCase()} would stand on ${why}.`, fp, at: [xx, yy] };
       }
     }

@@ -1,5 +1,5 @@
 // Alarm panel: jewel lamps RAID, FIRE, CONVOY, HQ, BASE + the klaxon (sounds while RAID or HQ blinks) with a guarded
-// MUTE toggle, and a press-to-test button that lights every lamp. Pressing a lit lamp swings the scope to whatever lit
+// MUTE toggle at the end of the strip (hold it for a lamp test that lights every lamp). Pressing a lit lamp swings the scope to whatever lit
 // it. Events light the lamps (§3.4: fire → FIRE, raidForming → RAID blink, convoyHit → CONVOY, baseAlarm → BASE…);
 // M4 extends this file with the raid lamps' full behaviour.
 import { machinePanel } from './panel.js';
@@ -17,29 +17,33 @@ export function mountAlarms(C) {
     } });
     lamps.set(L.id, lamp); row.append(lamp.el);
   }
-  // the klaxon's own small panel (mute + lamp test): beside the lamps on a desk, in the TIME drawer on a phone
-  const klax = machinePanel({ id: 'klaxon', title: 'KLAXON', cls: 'machine-strip' });
+  // MUTE sits at the end of the lamp strip (owner: one slim top row). Hold it (or right-click it) for a LAMP TEST.
   const mute = document.createElement('button');
-  mute.type = 'button'; mute.className = 'mute'; mute.setAttribute('aria-pressed', 'false'); mute.setAttribute('aria-label', 'Klaxon mute');
+  mute.type = 'button'; mute.className = 'mute mute-strip'; mute.setAttribute('aria-pressed', 'false'); mute.setAttribute('aria-label', 'Klaxon mute (hold for a lamp test)');
+  mute.title = 'Klaxon mute — hold for a lamp test';
   mute.innerHTML = '<span class="mute-guard"></span><span class="mute-label">MUTE</span>';
-  const test = document.createElement('button');
-  test.type = 'button'; test.className = 'lamptest'; test.innerHTML = 'LAMP<br>TEST'; test.setAttribute('aria-label', 'Lamp test');
-  const krow = document.createElement('div'); krow.className = 'klaxon-row';
-  krow.append(mute, test); klax.body.append(krow);
+  row.append(mute);
   body.append(row);
-  let muted = false, testing = false;
+  let muted = false, testing = false, holdT = 0, held = false;
   function klaxonCheck() {
     const loud = !muted && [...lamps.values()].some(l => (l.id === 'raid' || l.id === 'hq') && l.state === 'blink');
     C.room.klaxon(loud);
-    el.classList.toggle('klaxon', loud); klax.el.classList.toggle('klaxon', loud);
+    el.classList.toggle('klaxon', loud);
   }
-  mute.addEventListener('click', () => { muted = !muted; mute.setAttribute('aria-pressed', String(muted)); mute.classList.toggle('on', muted); C.room.play('slap'); klaxonCheck(); });
-  test.addEventListener('pointerdown', () => { testing = true; el.classList.add('testing'); C.room.play('press'); });
-  const endTest = () => { if (testing) { testing = false; el.classList.remove('testing'); } };
-  test.addEventListener('pointerup', endTest); test.addEventListener('pointerleave', endTest);
-  test.addEventListener('click', e => { if (e.detail === 0) { el.classList.add('testing'); setTimeout(() => el.classList.remove('testing'), 900); } });
+  function lampTest(ms = 900) {
+    testing = true; el.classList.add('testing'); C.room.play('press');
+    setTimeout(() => { testing = false; el.classList.remove('testing'); }, ms);
+  }
+  mute.addEventListener('pointerdown', () => { held = false; clearTimeout(holdT); holdT = setTimeout(() => { held = true; lampTest(); }, 550); });
+  const cancelHold = () => clearTimeout(holdT);
+  mute.addEventListener('pointerup', cancelHold); mute.addEventListener('pointerleave', cancelHold); mute.addEventListener('pointercancel', cancelHold);
+  mute.addEventListener('contextmenu', e => { e.preventDefault(); held = true; lampTest(); });
+  mute.addEventListener('click', () => {
+    if (held) { held = false; return; }
+    muted = !muted; mute.setAttribute('aria-pressed', String(muted)); mute.classList.toggle('on', muted); C.room.play('slap'); klaxonCheck();
+  });
   return {
-    el, klaxon: klax, lamps, get muted() { return muted; },
+    el, lamps, mute, lampTest, get muted() { return muted; }, get testing() { return testing; },
     set(id, st, at) { const l = lamps.get(id); if (!l || l.state === st) return; l.set(st, at); if (st !== 'off') C.room.play('lamp'); klaxonCheck(); },
     states: () => Object.fromEntries([...lamps].map(([k, l]) => [k, l.state])),
   };

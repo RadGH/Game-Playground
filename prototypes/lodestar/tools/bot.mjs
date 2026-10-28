@@ -15,10 +15,11 @@ import { loadData } from './lib-data.mjs';
 import { createSim } from '../js/sim/index.js';
 import { SUB } from '../js/sim/entities.js';
 import { createTownBot } from './bot-town.mjs'; // M7
+import { createDefenceBot } from './bot-defence.mjs'; // M4
 
 const TAU = 6.283185307179586;
 
-export function createBot(sim, { goal = 500, log = null } = {}) {
+export function createBot(sim, { goal = 500, log = null, defend = true } = {}) {
   const D = sim.data;
   const notes = [];
   const say = (s) => { notes.push(`${sim.tick}: ${s}`); if (log) log(`[${sim.tick}] ${s}`); };
@@ -102,9 +103,11 @@ export function createBot(sim, { goal = 500, log = null } = {}) {
   }
 
   const townBot = createTownBot({ sim, spot, tryBuild, mine, hq, send, say }); // M7
+  const defenceBot = defend ? createDefenceBot(sim, { say }) : null; // M4: towers by what is loud, walls across raid paths
   let lastMast = -1e9;
-  function step() {
+  function step(events = []) {
     const h = hq(); if (!h) return;
+    defenceBot?.step(events); // M4
     const hud = sim.hud();
     const stock = hud.stock;
     const sites = hud.sites;
@@ -165,13 +168,14 @@ export function createBot(sim, { goal = 500, log = null } = {}) {
     void goal;
   }
 
-  return { step, notes };
+  return { step, notes, get defence() { return defenceBot?.stats || null; } };
 }
 
 /** Play one game headless until the goal or the time cap. Returns a summary (and the sim, for tests). */
-export function runBot({ seed = 7, size = 'small', minutes = 90, goal = 500, every = 100, data = loadData(), log = null, sample = 0 } = {}) {
-  const sim = createSim(data, { seed, size });
-  const bot = createBot(sim, { goal, log });
+export function runBot({ seed = 7, size = 'small', minutes = 90, goal = 500, every = 100, data = loadData(), log = null, sample = 0, difficulty = 'standard', defend = true, untilGoal = true } = {}) {
+  const sim = createSim(data, { seed, size, difficulty });
+  const bot = createBot(sim, { goal, log, defend });
+  const fights = { raids: 0, beaten: 0, breaches: 0, lost: {}, convoys: 0, atWall: 0 };
   const cap = minutes * 60 * 20;
   let reached = null;
   const curve = [];
@@ -180,13 +184,23 @@ export function runBot({ seed = 7, size = 'small', minutes = 90, goal = 500, eve
   while (sim.tick < cap) {
     sim.step();
     if (sim.tick % every === 0) {
-      bot.step();
-      for (const e of sim.drainEvents()) if (e.e === 'jam') jams[`${e.type}:${e.lamp}`] = (jams[`${e.type}:${e.lamp}`] || 0) + 1;
+      const evs = sim.drainEvents();
+      bot.step(evs);
+      for (const e of evs) {
+        if (e.e === 'jam') jams[`${e.type}:${e.lamp}`] = (jams[`${e.type}:${e.lamp}`] || 0) + 1;
+        else if (e.e === 'raidForming' && !e.guards) fights.raids++;
+        else if (e.e === 'raidBeaten') fights.beaten++;
+        else if (e.e === 'wallBreached') fights.breaches++;
+        else if (e.e === 'raidAtWall') fights.atWall++;
+        else if (e.e === 'vehicleLost') fights.convoys++;
+        else if (e.e === 'destroyed' && e.by === 'raid') fights.lost[e.type] = (fights.lost[e.type] || 0) + 1;
+      }
       const vs = sim.ents.list('vehicle');
       if (vs.length) { busySum += vs.filter((v) => v.job).length / vs.length; busyN++; }
       if (sample && sim.tick % sample === 0) curve.push({ min: +(sim.tick / 1200).toFixed(1), bars: sim.produced.copper_bar || 0, ore: sim.produced.copper_ore || 0 });
     }
-    if (!reached && (sim.produced.copper_bar || 0) >= goal) { reached = sim.tick; break; }
+    if (!reached && (sim.produced.copper_bar || 0) >= goal) { reached = sim.tick; if (untilGoal) break; }
+    if (sim.defence.over) break;
   }
   const hud = sim.hud();
   return {
@@ -198,6 +212,7 @@ export function runBot({ seed = 7, size = 'small', minutes = 90, goal = 500, eve
     jams, unlocked: sim.research.done.slice(), notes: bot.notes, curve, hash: sim.hash(), sim,
     deliveries: sim.deliveries.length, paths: { ...sim.paths.stats },
     workedOut: sim.survey.outcrops.filter((o) => o.worked && o.remaining === 0).length,
+    defence: { ...fights, kills: sim.defence.kills, over: !!sim.defence.over, overAt: sim.defence.over?.tick ?? null, nests: sim.ents.list('nest').length, bot: bot.defence, walls: sim.defence.walls.list().length, towers: sim.ents.list('building').filter((b) => sim.data.B[b.type].tower).length }, // M4
   };
 }
 

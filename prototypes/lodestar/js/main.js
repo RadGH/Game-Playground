@@ -12,6 +12,7 @@ import { installEye } from './eye.js';
 import { createWhatsNew } from '../../../shared/whats-new.js';
 import { compileData } from './sim/data.js';
 import { gridRef } from './console/view.js';
+import { installDefence } from './console/defence.js'; // M4: walls on the pen, raids, THREAT, alarms + radio story
 
 const data = await (await fetch(new URL('../data/console.json', import.meta.url))).json();
 const settings = loadSettings();
@@ -63,14 +64,15 @@ async function startGame(g) {
   await new Promise(r => setTimeout(r, 30));
   // the world is the real sim in its worker (js/console/world-link.js)
   let link;
-  try { link = await createWorldLink({ seed: g.seed, mapSize: g.mapSize }); }
+  try { link = await createWorldLink({ seed: g.seed, mapSize: g.mapSize, difficulty: g.difficulty }); }
   catch (e) { showFailure(e); return; }
-  C.econ = { data: compileData(link.data), buildings: new Map(), roads: new Map(), survey: null, hud: null };
+  C.econ = { data: compileData(link.data), buildings: new Map(), roads: new Map(), walls: new Map(), survey: null, hud: null };
   const view = createView({ size: link.size, ppc: data.range.detents[state.get('range')] });
   C.view = view;
   C.game = { link, view, game: g, anchor: null, desk: null, scope: null };
   const desk = await mountDesk(C, app);
   C.game.desk = desk; C.game.scope = desk.M.scope;
+  await installDefence(C); // M4
   const hq = link.debug.map.hq; view.centre(hq.x, hq.y);
   desk.M.scope.setRange(state.get('range')); desk.M.scope.setFilter(state.get('filter'));
   link.setRate(data.time.detents[state.get('rate')]);
@@ -111,7 +113,7 @@ state.on('rate', i => { const g = C.game; if (!g) return; g.link.setRate(data.ti
 state.on('tool', t => { document.body.dataset.tool = t || ''; if (t !== 'build') state.set('buildType', null); });
 
 // ---- events → machines ----
-const EVENT_LAMPS = { fire: ['fire', 'on'], raidForming: ['raid', 'blink'], raidSpotted: ['raid', 'blink'], raidBeaten: ['raid', 'off'], convoyHit: ['convoy', 'blink'], vehicleLost: ['convoy', 'on'], baseAlarm: ['base', 'blink'] };
+const EVENT_LAMPS = { fire: ['fire', 'on'], baseAlarm: ['base', 'blink'] }; // RAID / HQ / CONVOY belong to M4 (js/console/defence.js)
 const where = (ev) => ev.x != null ? ` AT ${gridRef(ev.x, ev.y)}` : '';
 const resName = (r) => C.econ?.data.R[r]?.name.toUpperCase() || String(r).toUpperCase();
 /** Plain words for the economy's events (the teletype's lines). */
@@ -120,7 +122,8 @@ function econLine(ev) {
     case 'built': return ev.type === 'road' ? { who: 'Works', text: `${ev.name.toUpperCase()} LAID${where(ev)} — ${Math.round(ev.len / 2)} M.` } : ev.type === 'hq' ? null : { who: 'Works', text: `${ev.name.toUpperCase()} RAISED${where(ev)}.` };
     case 'placed': return { who: 'Works', text: `${C.econ.data.B[ev.type].name.toUpperCase()} STAKED OUT${where(ev)} — BUILDERS ON THEIR WAY.` };
     case 'roadPlanned': { const c = Object.entries(ev.cost || {}).map(([r, n]) => `${n} ${resName(r)}`).join(', '); return { who: 'Works', text: `ROAD MARKED: ${Math.round(ev.len / 2)} M${ev.bridge > 0 ? `, ${Math.round(ev.bridge / 2)} M OF IT BRIDGE (${c})` : ''}. CREWS LAYING IT.` }; }
-    case 'destroyed': return { who: 'Works', text: `${String(ev.name || ev.type).toUpperCase()} ${ev.by === 'clear' ? 'CLEARED' : 'PULLED DOWN'}${where(ev)}.` };
+    case 'destroyed': if ((ev.by && ev.by !== 'demolish' && ev.by !== 'clear') || ev.type === 'wall' || ev.type === 'gate') return null; return { // M4 tells raid losses and wall clears itself
+       who: 'Works', text: `${String(ev.name || ev.type).toUpperCase()} ${ev.by === 'clear' ? 'CLEARED' : 'PULLED DOWN'}${where(ev)}.` };
     case 'jam': return { who: 'Foreman', text: `${C.econ.data.B[ev.type]?.name.toUpperCase() || ev.type}${where(ev)} — ${ev.lamp.toUpperCase()}: ${String(ev.why).toUpperCase()}.`, red: ev.lamp !== 'output' };
     case 'depleted': return ev.what === 'reach' ? null : { who: 'Survey', text: `${resName(ev.res)} ${ev.what === 'deposit' ? 'DEPOSIT' : 'OUTCROP'}${where(ev)} IS WORKED OUT.`, red: true };
     case 'deposit': return ev.layer === 'surface' ? null : { who: 'Survey', text: `THUMPER: ${resName(ev.res)} DEPOSIT FOUND${where(ev)} — ABOUT ${Math.round(ev.amt / 100) * 100} UNITS.`, red: true };
@@ -133,6 +136,7 @@ function onEvents(evs) {
   const M = C.game.desk.M;
   let surfaceSeen = 0;
   for (const ev of evs) {
+    for (const f of C.eventHooks || []) f(ev); // later milestones' consoles (M6: spells)
     if (ev.e === 'refused') { M.teletype.print({ who: 'Quartermaster', text: String(ev.why).toUpperCase() }); C.game.scope.refused(ev.cmd); room.play('locked'); }
     else if (ev.e === 'radio') M.radio.say(ev);
     else if (ev.e === 'teletype') M.teletype.print(ev);
@@ -150,8 +154,8 @@ function ingestEcon(fr) {
   let changed = false;
   for (const b of fr.buildings || []) { E.buildings.set(b.id, b); changed = true; }
   for (const id of fr.gone || []) { if (E.buildings.delete(id)) changed = true; if (state.get('inspect') === id) state.set('inspect', null); }
-  for (const v of fr.vectors || []) { E.roads.set(v.id, v); changed = true; }
-  for (const id of fr.vectorsGone || []) { E.roads.delete(id); changed = true; }
+  for (const v of fr.vectors || []) { (v.kind === 'wall' ? E.walls : E.roads).set(v.id, v); changed = true; } // M4: walls apart from roads
+  for (const id of fr.vectorsGone || []) { E.roads.delete(id); E.walls?.delete(id); changed = true; }
   if (fr.survey) { E.survey = fr.survey; changed = true; }
   if (fr.hud) { E.hud = fr.hud; changed = true; }
   if (changed) for (const f of C.onEcon) f();
@@ -159,6 +163,7 @@ function ingestEcon(fr) {
 
 // ---- keyboard ----
 const keys = new Set();
+C.keyDown = (k) => keys.has(k); // M4: Shift = a ruler-straight wall
 const typingInto = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) || e.target?.getAttribute?.('role') === 'slider';
 addEventListener('keydown', e => {
   room.unlock();
@@ -221,6 +226,7 @@ function loop(t) {
   const fr = g.link.pump(dt);
   if (fr) {
     ingestEcon(fr);
+    for (const f of C.frameHooks || []) f(fr); // later milestones' consoles (M4: the defence picture)
     g.scope.ingest(fr);
     if (fr.hud) { C.hud = fr.hud; g.desk.M.dayclock.set(fr.hud.day, fr.hud.hour); }
     if (fr.events?.length) onEvents(fr.events);

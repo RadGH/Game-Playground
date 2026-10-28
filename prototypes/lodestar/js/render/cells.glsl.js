@@ -117,9 +117,74 @@ uniform sampler2D uRoad;   // road distance field (js/render/roads.js): distance
 uniform float uRoadW;      // road half-width in cells (= the sim's stamp radius)
 uniform float uRoadLv;     // global Road level (§0.5: one subtle look change on every road)
 uniform int uFilter;       // 0 SIGHT, 1 ORE, 2 FLOW, 3 THREAT
+uniform sampler2D uWall;   // M4 wall field (js/render/vectors.js): R distance to a standing wall's line (1/40 cell), G 0 none / 255 gate / 1+200×hp
+uniform float uWallW;      // wall half-width in cells (= the sim's stamp radius)
+uniform float uWallLv;     // global Wall level (§0.5: one subtle look change on every wall: the trim paint)
+uniform vec3 uWallTrim;
 out vec4 outColor;
 
 float roadDist(vec2 w) { return texture(uRoad, w / uWorld).r * 6.375; }
+float wallDist(vec2 w) { return texture(uWall, w / uWorld).r * 6.375; }
+// Is this cell part of a standing wall (or gate)? The field only holds standing sections; the cell must be wall too.
+bool wallCellAt(uint c, ivec2 p, float sh, out float info) {
+  vec4 t = texelFetch(uWall, p, 0);
+  info = t.g * 255.0;
+  if (info < 0.5 || t.r * 6.375 > uWallW + 0.05) return false; // only cells inside a standing wall's band (not a roof beside it)
+  return sh == SH_WALL || (info > 250.0 && sh == SH_GROUND);
+}
+
+// The wall look (M4): a smooth band from the distance field, drawn only on the cells the sim really holds as wall —
+// stone or timber courses running along the line, a lit ridge on top, the global level's trim paint on both edges,
+// darker and cracked as a section loses hit points; a gate is planks in a frame. Ground beside it gets a contact shadow.
+vec3 wallLook(vec3 col, uint c, ivec2 p, vec2 w, float sh) {
+  float info;
+  bool on = wallCellAt(c, p, sh, info);
+  float d = wallDist(w);
+  if (!on) {
+    if (d < uWallW + 1.6 && d > uWallW - 0.4 && sh != SH_WALL) col *= 1.0 - 0.32 * (1.0 - smoothstep(uWallW, uWallW + 1.5, d));
+    return col;
+  }
+  bool gate = info > 250.0;
+  float hp = clamp((info - 1.0) / 200.0, 0.0, 1.0);
+  float aa = max(0.22, uCpp * 0.9);
+  float cov = 1.0 - smoothstep(uWallW - aa, uWallW + aa * 0.4, d);
+  vec3 wc = col;
+  // along the wall: the field's gradient points across it, so the tangent gives a coordinate along the line
+  vec2 gr = vec2(wallDist(w + vec2(0.35, 0.0)) - wallDist(w - vec2(0.35, 0.0)), wallDist(w + vec2(0.0, 0.35)) - wallDist(w - vec2(0.0, 0.35)));
+  vec2 tang = normalize(vec2(-gr.y, gr.x) + vec2(1e-4, 0.0));
+  float u = dot(w, tang);
+  float trim = smoothstep(uWallW - 0.62, uWallW - 0.36, d) * (1.0 - smoothstep(uWallW - 0.3, uWallW - 0.04, d));
+  if (gate) {
+    // planks running across the opening, in a dark iron frame
+    float pl = step(0.18, fract(u * 1.3));
+    wc = mix(vec3(0.2, 0.13, 0.07), vec3(0.46, 0.32, 0.18), pl) * (0.9 + 0.2 * h21(ivec2(int(floor(u * 1.3)), 3), 74u));
+    wc = mix(wc, vec3(0.13, 0.13, 0.14), trim);
+  } else if (uWallLv < 1.5) {
+    // Wall I: a timber palisade — upright stakes along the line, each its own shade, dark gaps, pointed heads on top
+    float k = floor(u * 1.25), f = fract(u * 1.25);
+    float stake = smoothstep(0.0, 0.14, f) * smoothstep(1.0, 0.86, f);
+    float shadeK = 0.78 + 0.36 * h21(ivec2(int(k), 9), 73u);
+    wc = vec3(0.42, 0.29, 0.16) * shadeK;
+    wc = mix(wc * 0.35, wc, stake);
+    wc *= 1.0 + 0.25 * (1.0 - smoothstep(0.0, 0.5, d)) * stake;       // the sharpened heads catch the light
+    wc = mix(wc, wc * 0.6, smoothstep(uWallW - 0.5, uWallW, d));       // lashed base in shadow
+  } else {
+    // Wall II+: dressed blocks — courses by distance, staggered joints along the line
+    float row = floor(d * 1.4);
+    float f = fract(u * 0.8 + row * 0.5);
+    float joint = smoothstep(0.0, 0.08, f) * smoothstep(1.0, 0.92, f) * smoothstep(0.0, 0.12, fract(d * 1.4));
+    wc *= 0.82 + 0.22 * h21(ivec2(int(floor(u * 0.8 + row * 0.5)), int(row)), 75u);
+    wc = mix(wc * 0.55, wc, joint);
+    wc *= 1.0 + 0.12 * (1.0 - smoothstep(0.0, 0.7, d));
+  }
+  if (!gate) {
+    float cr = vnoise(w * 0.9, 71u) * 0.7 + h21(p, 72u) * 0.3;
+    wc *= mix(0.6, 1.0, hp);
+    wc = mix(wc, wc * 0.35, step(0.9 - (1.0 - hp) * 0.4, cr) * (1.0 - hp));
+  }
+  if (uWallLv > 1.5) wc = mix(wc, uWallTrim, trim * 0.8);
+  return mix(col * 0.42, wc, cov);
+}
 
 // The road look: a smooth band from the distance field, only on cells the sim really treats as road or bridge
 // (never on a cliff, a roof, or water no bridge spans) — so what is drawn as road is what is walked as road.
@@ -215,7 +280,7 @@ vec3 baseColor(uint c, ivec2 p, vec2 w, out float sh, out float emitBoost) {
     col = mix(col, col * vec3(0.55, 0.7, 0.85), 0.35 * vnoise(w * 0.07, 45u));
     col = mix(col, vec3(0.42, 0.58, 0.7), crack * 0.6);
   }
-  return roadLook(col, c, p, w, sh);
+  return wallLook(roadLook(col, c, p, w, sh), c, p, w, sh);
 }
 
 void main() {
@@ -248,6 +313,14 @@ void main() {
     float rS = reliefOf(cellAt(p + ivec2(0, 1)), p + ivec2(0, 1));
     float rN = reliefOf(cellAt(p - ivec2(0, 1)), p - ivec2(0, 1));
     vec3 n = normalize(vec3((rW - rE) * 2.4, (rN - rS) * 2.4, 1.0));
+    // a wall is a smooth raised band: its normal comes from the wall field, not from the stair-stepped cells
+    float wInfo;
+    if (wallCellAt(c, p, sh, wInfo)) {
+      float d0 = wallDist(w);
+      vec2 gr = vec2(wallDist(w + vec2(0.35, 0.0)) - wallDist(w - vec2(0.35, 0.0)), wallDist(w + vec2(0.0, 0.35)) - wallDist(w - vec2(0.0, 0.35)));
+      float sl = smoothstep(uWallW * 0.3, uWallW, d0) * (wInfo > 250.0 ? 0.6 : 2.2);
+      n = normalize(vec3(gr * sl * 1.4, 1.0));
+    }
     // short soft shadow: is the ground toward the sun higher than the line to it?
     float shadow = 1.0, occl = 0.0;
     if (uSunDir.z > 0.02) {

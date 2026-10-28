@@ -29,7 +29,7 @@ import { gasAwakeCount } from '../world/gas.js';
 let world = null, g = null, sim = null;
 let sentFog = -1, sentSurvey = -1, lastHud = -999, lastStores = -999;
 const MOVER = { porter: 0, cart: 1, builder: 2, migrant: 3 }; // M7: settlers walking in (3)
-const FILES = ['materials', 'mapgen', 'resources', 'recipes', 'buildings', 'research', 'vehicles', 'balance'];
+const FILES = ['materials', 'mapgen', 'resources', 'recipes', 'buildings', 'research', 'vehicles', 'balance', 'towers', 'enemies', 'nests', 'upgrades', 'radio'];
 let sentVer = null, sentGas = null;
 let view = { x0: 0, y0: 0, x1: 0, y1: 0 };
 let tps = 20;
@@ -51,7 +51,7 @@ async function init(msg) {
   } else {
     const raw = {};
     await Promise.all(FILES.map(async (f) => { raw[f] = await fetch(new URL(`data/${f}.json`, base)).then((r) => r.json()); }));
-    sim = createSim(raw, { seed: msg.seed, size: msg.size });
+    sim = createSim(raw, { seed: msg.seed, size: msg.size, difficulty: msg.difficulty }); // M4: difficulty sets raids and what losing the HQ means
     world = sim.world;
   }
   g = world.g;
@@ -221,6 +221,8 @@ function simParts(msg, transfer) {
   if (sim.vectorsDirty.size) {
     const vs = [], gone = [];
     for (const id of sim.vectorsDirty) {
+      const wall = sim.defence?.walls.get(id); // M4
+      if (wall) { vs.push(sim.defence.walls.publicRecord(wall)); continue; }
       const v = sim.roads.get(id);
       if (!v) { gone.push(id); continue; }
       vs.push({ id: v.id, kind: v.kind, pts: v.pts, laid: v.laid, len: v.len, bridge: v.bridge, spans: v.spans.map((s) => [s.a, s.b, s.done ? 1 : 0, s.builder ? 1 : 0]) });
@@ -229,6 +231,35 @@ function simParts(msg, transfer) {
     msg.vectors = vs; msg.vectorsGone = gone;
   }
   if (sim.surveyVer !== sentSurvey) { sentSurvey = sim.surveyVer; msg.survey = sim.survey.known(); }
+  if (sim.defence) defenceParts(msg, transfer); // M4
+}
+
+/** M4: the enemies the scope can see, the defence picture (seen nests, raids with their predicted paths, towers) and
+ *  the Noise / Glow fields for the THREAT filter. Only what is on LIVE sight is sent as an enemy (fog 2). */
+let lastDefence = -999, sentThreat = -1;
+const FOE = { skitter: 0, gnasher: 1, spitter: 2, carapace: 3 };
+function defenceParts(msg, transfer) {
+  const D = sim.defence, en = sim.ents.list('enemy');
+  const live = [];
+  for (const e of en) { const x = e.x / 256, y = e.y / 256; if (g.fog[g.qIdx(x | 0, y | 0)] === 2) live.push(e); }
+  const fa = new Float32Array(live.length * 6);
+  live.forEach((e, i) => { const o = i * 6; fa[o] = e.id; fa[o + 1] = e.x / 256; fa[o + 2] = e.y / 256; fa[o + 3] = FOE[e.type] ?? 0; fa[o + 4] = e.hp / e.hpMax; fa[o + 5] = e.state === 'attack' ? 2 : e.raid ? 1 : 0; });
+  msg.foes = fa.buffer; transfer.push(fa.buffer);
+  if (sim.tick - lastDefence >= 10) {
+    lastDefence = sim.tick;
+    msg.defence = {
+      nests: sim.ents.list('nest').filter((n) => n.seen).map((n) => ({ id: n.id, x: n.x / 256, y: n.y / 256, r: n.r, stage: n.stage, hp: n.hp / n.hpMax, fed: +n.fed.toFixed(2) })),
+      raids: D.raids.list().map((r) => { const t = D.raids.targetOf(r); return { id: r.id, state: r.state, n: r.members.length + r.toSpawn.length, path: r.path, leaveIn: Math.max(0, r.leaveAt - sim.tick), guards: r.guards, atWall: r.atWall, hits: r.hits, target: r.target, tx: t?.fp.cx, ty: t?.fp.cy, what: t ? sim.data.B[t.type].name : null }; }),
+      towers: sim.ents.list('building').filter((b) => D.DD.T[b.type] && b.built >= 1).map((b) => { const st = D.towers.stats(b.type); return { id: b.id, type: b.type, x: b.fp.cx, y: b.fp.cy, range: st.range, minRange: st.minRange || 0, level: sim.levels['tower.' + b.type] || 1 }; }),
+      enemies: en.length, live: live.length, over: D.over, crippledUntil: D.crippledUntil, wallLevel: sim.levels.wall, wallTrim: D.DD.wallLevel(sim.levels.wall).trim,
+    };
+  }
+  if (D.fields.ver !== sentThreat && sim.tick % D.DD.bal.threat.fieldEvery === 0) {
+    sentThreat = D.fields.ver;
+    const n = g.noise.slice(), gl = g.glow.slice();
+    msg.threat = { qw: g.QW, qh: g.QH, noise: n.buffer, glow: gl.buffer };
+    transfer.push(n.buffer, gl.buffer);
+  }
 }
 
 function publicBuilding(b) {
@@ -239,6 +270,7 @@ function publicBuilding(b) {
     built: b.built, work: b.work, workNeed: def?.work || 0, need: b.need, delivered: b.delivered, recipe: b.recipe, keep: b.keep, keepHere: b.keepHere || null,
     lamps: b.lamps, store: b.store || null, cap: b.cap || 0, pool: p ? p.id : null, poolHq: !!p?.hq, ring: def?.ring || 0,
     batch: b.batch ? { left: b.batch.left } : null, running: !!b.running, made: b.made || 0,
+    hp: b.hp, hpMax: b.hpMax, tower: !!def?.tower, // M4
     jobs: b.jobs || 0, workers: b.workers ?? null, residents: b.residents ?? null, beds: sim.town && b.kind === 'building' ? sim.town.people.bedsOf(b) : 0, cropShare: b.cropShare ?? null, // M7
   };
 }
@@ -252,5 +284,5 @@ onmessage = (e) => {
   else if (m.type === 'cmd') { command(m.cmd); forceFrame = true; lastHud = -999; }
   else if (m.type === 'step') { for (let i = 0; i < (m.n || 1); i++) stepOnce(); forceFrame = true; }
   else if (m.type === 'flush') { forceFrame = true; lastFlush = m.id | 0; }
-  else if (m.type === 'resend') { sentVer.fill(0xffffffff); sentGas.fill(0xffffffff); sentFog = -1; sentSurvey = -1; if (sim) { for (const b of sim.ents.list('building')) sim.dirty.add(b.id); for (const v of sim.roads.list()) sim.vectorsDirty.add(v.id); } forceFrame = true; }
+  else if (m.type === 'resend') { sentVer.fill(0xffffffff); sentGas.fill(0xffffffff); sentFog = -1; sentSurvey = -1; if (sim) { for (const b of sim.ents.list('building')) sim.dirty.add(b.id); for (const v of sim.roads.list()) sim.vectorsDirty.add(v.id); for (const v of sim.defence?.walls.list() || []) sim.vectorsDirty.add(v.id); sentThreat = -1; lastDefence = -999; } forceFrame = true; }
 };

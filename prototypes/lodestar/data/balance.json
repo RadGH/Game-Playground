@@ -24,5 +24,24 @@
     },
     "farm": { "stages": [0.3, 0.65], "replant": 6 },
     "noisePerPerson": 0.6, "noiseMax": 160
+  },
+  "defence": {
+    "_doc": "M4 (js/sim/defence/). `difficulty`: `raid` scales every raid's size, `grace` = ticks before any nest may send its first raid, `hqLoss` = what losing the home HQ means (end = game over; cripple = the HQ is crippled for `crippleTicks`: half sight and half speed, then it is patched back to `crippleHp` of full). `hp`: hit points of a building that is not a tower = footprint cells x `perCell` (at least `min`), the HQ `hq`. `noise`: what each running building puts into the Noise field (quarter-res, 0-255), falling by `fall` a quarter-cell and by `forest` more through woods (forest soaks it up); a blast adds `blast` x power for `blastTicks`; the town adds town.noisePerPerson a person (M7). `glow`: the same for the Glow field (M6 feeds it: spells, the refinery, batteries; Wall V adds its own). `raid`: `warn` = ticks between a raid forming and it leaving the nest (the predicted path is drawn all that time); `giveUp` = a raid that has not reached anything in this many ticks goes home; `fieldBudget` = flow-field cells settled a tick; `margin` = cells round the nest-to-target box the field covers; `refresh` = ticks between field rebuilds while anything blocking changed; `aggro` = cells an enemy turns aside for a damageable thing; `chew` = what one hit point of wall or building costs in the field, in cells of walking (so a raid goes round a wall when the way round is shorter than chewing through); `farReach` = with nothing in reach, a raid goes for the nearest thing it may damage out to this many times its reach; `maxEnemies` caps the map. `fire`: hit points a building or section loses each `every` ticks for every burning cell of it. `blast`: damage at the centre of a blast per unit of power (falls to zero at the edge), `enemy` multiplies it for enemies. `crew`: a porter or cart has `hp` hit points; a lost one is replaced at its home after `respawn` ticks. `threat`: the Noise/Glow fields are sent to the scope every `fieldEvery` ticks.",
+    "difficulty": {
+      "calm": { "raid": 0.6, "grace": 19200, "hqLoss": "cripple", "crippleTicks": 9600, "crippleHp": 0.5 },
+      "standard": { "raid": 1, "grace": 9600, "hqLoss": "end" },
+      "grim": { "raid": 1.45, "grace": 4800, "hqLoss": "end" }
+    },
+    "hp": { "perCell": 3, "min": 120, "hq": 6000 },
+    "noise": {
+      "every": 20, "fall": 2, "forest": 6, "blast": 140, "blastTicks": 200, "shot": 1,
+      "byType": { "hq": 30, "camp": 70, "lumber": 55, "drill": 110, "smelter": 80, "sawmill": 70, "stonecutter": 70, "generator": 90, "thumper": 130, "harvester": 60, "mana_refinery": 60 }
+    },
+    "glow": { "fall": 3, "forest": 2 },
+    "raid": { "warn": [1200, 2400], "giveUp": 7200, "chew": 0.2, "farReach": 1.8, "fieldBudget": 60000, "margin": 140, "refresh": 120, "aggro": 5, "maxEnemies": 700, "spawnEvery": 3 },
+    "fire": { "every": 20 },
+    "blast": { "damage": 160, "enemy": 1.6 },
+    "crew": { "respawn": 1200, "hp": { "porter": 24, "cart": 70 } },
+    "threat": { "fieldEvery": 40 }
   }
 }

@@ -1,4 +1,4 @@
-/* Alarm jewel lamps, klaxon mute, lamp test, and the day clock dial. */
+/* Alarm jewel lamps, the klaxon MUTE at the end of their strip (hold it = lamp test), and the day clock dial. */
 .machine-strip { padding: 8px 14px; }
 .m-alarms .machine-plate { left: 14px; transform: none; }
 .lamp-row { display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; padding-top: 10px; }
@@ -18,14 +18,13 @@
 @keyframes lamp-blink { 50% { background: radial-gradient(circle at 50% 55%, var(--dk), #0b0806 80%); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.7); } }
 .lamp-label { font: 700 12px var(--font-stencil); letter-spacing: .2em; color: rgba(236,226,196,0.75); }
 .lamp[data-state="on"] .lamp-label, .lamp[data-state="blink"] .lamp-label { color: #fff3d6; }
-.klaxon-row { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 100%; padding-top: 10px; }
-.m-klaxon .machine-plate { left: 14px; transform: none; }
 .mute { position: relative; display: flex; align-items: center; gap: 8px; min-height: var(--tap); min-width: 82px; padding: 0 10px; border: 0; border-radius: 6px; cursor: pointer;
   background: linear-gradient(180deg, #2b2f30, #191c1d); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.7), 0 3px 0 #0b0d0e; }
 .mute-guard { width: 18px; height: 26px; border-radius: 4px; background: linear-gradient(180deg, #d6c06a, #8a7020); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.5); transform-origin: 50% 0; transition: transform .1s; }
 .mute.on .mute-guard { transform: scaleY(-0.5); background: linear-gradient(180deg, #ff6a50, #9a1c0c); }
 .mute-label { font: 700 11px var(--font-stencil); letter-spacing: .18em; }
 .mute.on .mute-label { color: var(--red); }
+.mute-strip { margin-left: auto; flex: none; }
 .lamptest { min-height: var(--tap); min-width: 60px; padding: 2px 10px; border: 0; border-radius: 50% / 30%; cursor: pointer; font: 700 9px/1.15 var(--font-stencil); letter-spacing: .16em; color: #1e1a12;
   background: radial-gradient(circle at 50% 30%, #f2ead2, #b4a988 75%); box-shadow: inset 0 0 0 2px rgba(0,0,0,0.25), 0 3px 0 #0b0d0e; }
 .lamptest:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px rgba(0,0,0,0.25), 0 1px 0 #0b0d0e; }

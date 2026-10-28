@@ -93,7 +93,7 @@
     { "id": "rubble", "name": "Rubble", "colors": ["#6e655a", "#7a7064", "#5f574d"], "relief": 95, "walk": 60, "vehicle": false, "shade": "rubble", "regrow": "gravel", "regrowTicks": 60000 },
     { "id": "mud", "name": "Mud", "colors": ["#4a3a28", "#433423", "#52412d"], "relief": 10, "walk": 40, "vehicle": false, "shade": "mud", "dry": "soil" },
     { "id": "log", "name": "Fallen log", "colors": ["#5c3f24", "#6b4a2b", "#4e351e"], "relief": 70, "walk": 50, "vehicle": false, "shade": "rubble", "ignite": 40, "fuel": 180, "burnsTo": "ash", "smoke": 2 },
-    { "id": "wall", "name": "Wall", "colors": ["#8a6a42", "#7d5f3a", "#96754a"], "relief": 200, "walk": 0, "vehicle": false, "shade": "wall", "ignite": 160, "fuel": 200, "burnsTo": "rubble", "smoke": 3 },
+    { "id": "wall", "name": "Wall", "colors": ["#8a6a42", "#7d5f3a", "#96754a"], "relief": 200, "walk": 0, "vehicle": false, "shade": "wall", "ignite": 160, "fuel": 200, "burnsTo": "rubble", "smoke": 3, "wallPart": true },
     { "id": "cliff", "name": "Cliff", "colors": ["#2c303a", "#343845", "#262a33"], "relief": 230, "walk": 0, "vehicle": false, "shade": "cliff" },
     { "id": "lamp", "name": "Lamp post", "colors": ["#fff2c8", "#ffe9b0", "#fff6da"], "relief": 160, "walk": 0, "vehicle": false, "shade": "lamp", "emit": [1.0, 0.86, 0.6, 1.0], "emitBoost": 12, "light": { "r": 32, "i": 2.0 } },
     { "id": "scar", "name": "Worked-out ground", "colors": ["#5b5248", "#524a41", "#655b50"], "relief": 28, "walk": 95, "vehicle": true, "shade": "rubble", "regrow": "grass", "regrowTicks": 144000 },
@@ -116,6 +116,16 @@
     { "id": "roof_house", "name": "Tiled roof", "colors": ["#9a4f36", "#8a4630", "#a85a3e"], "relief": 170, "walk": 0, "vehicle": false, "shade": "wall" },
     { "id": "chimney", "name": "Chimney", "colors": ["#4a4440", "#423c39", "#524b47"], "relief": 205, "walk": 0, "vehicle": false, "shade": "wall" },
     { "id": "well_water", "name": "Well", "colors": ["#2d6a86", "#2a6480", "#33728e"], "relief": 0, "walk": 0, "vehicle": false, "shade": "shallow" },
-    { "id": "plaza", "name": "Commons paving", "colors": ["#857c6f", "#8d8476", "#7b7366"], "relief": 10, "walk": 100, "vehicle": true, "shade": "ground" }
+    { "id": "plaza", "name": "Commons paving", "colors": ["#857c6f", "#8d8476", "#7b7366"], "relief": 10, "walk": 100, "vehicle": true, "shade": "ground" },
+    { "id": "wall_stone", "name": "Stone wall", "colors": ["#8d877c", "#837d72", "#979186"], "relief": 205, "walk": 0, "vehicle": false, "shade": "wall", "wallPart": true, "_m4": "Wall level II: every wall cell becomes this (fireproof)" },
+    { "id": "wall_steel", "name": "Steel-banded wall", "colors": ["#7d7f7c", "#737572", "#878986"], "relief": 210, "walk": 0, "vehicle": false, "shade": "wall", "wallPart": true },
+    { "id": "wall_concrete", "name": "Poured wall", "colors": ["#a19d93", "#97938a", "#aba79d"], "relief": 212, "walk": 0, "vehicle": false, "shade": "wall", "wallPart": true },
+    { "id": "wall_runed", "name": "Runed wall", "colors": ["#8a8496", "#80798d", "#948ea0"], "relief": 214, "walk": 0, "vehicle": false, "shade": "wall", "wallPart": true, "emit": [0.62, 0.48, 1.0, 0.25], "emitBoost": 2 },
+    { "id": "gate", "name": "Gate", "colors": ["#6e5434", "#644b2e", "#785c3a"], "relief": 60, "walk": 100, "vehicle": true, "shade": "ground", "wallPart": true, "_m4": "a gate in a wall: own people and carts walk through, enemies treat it as wall" },
+    { "id": "tower_base", "name": "Tower footing", "colors": ["#6b665c", "#615c53", "#757065"], "relief": 190, "walk": 0, "vehicle": false, "shade": "wall" },
+    { "id": "sandbag", "name": "Sandbags", "colors": ["#a89a72", "#9c8f69", "#b3a57c"], "relief": 150, "walk": 0, "vehicle": false, "shade": "wall" },
+    { "id": "husk", "name": "Husk", "colors": ["#4f5a2a", "#465026", "#58632f"], "relief": 26, "walk": 95, "vehicle": true, "shade": "ground", "regrow": "grass", "regrowTicks": 9000, "_m4": "what a dead Skitterkin leaves" },
+    { "id": "nest", "name": "Nest", "colors": ["#3b3a22", "#34331e", "#44422a"], "relief": 160, "walk": 0, "vehicle": false, "shade": "rubble", "_m4": "a Skitterkin nest mound (hit points live on the nest record)" },
+    { "id": "nest_pore", "name": "Nest pore", "colors": ["#9fbf3a", "#8faf32", "#afcf44"], "relief": 90, "walk": 0, "vehicle": false, "shade": "lamp", "emit": [0.7, 1.0, 0.3, 0.45], "emitBoost": 2 }
   ]
 }

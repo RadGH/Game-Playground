@@ -18,6 +18,7 @@ import { hash2, isqrt } from '../sim/rng.js';
 export function createBlast(g, M, fire, debris, rng, events) {
   const R = M.rules.blast;
   const wallId = M.id.wall;
+  const wallPart = new Uint8Array(256); M.list.forEach((m, i) => { if (m.wallPart || i === wallId) wallPart[i] = 1; });
   const rubble = M.id.rubble;
 
   /** Detonate at (x, y) with radius r cells and power (1 = a standard charge). */
@@ -55,10 +56,9 @@ export function createBlast(g, M, fire, debris, rng, events) {
           continue;
         }
         let nm = m;
-        if (m === wallId) {
-          const hp = ((c >>> 16) & 255) - Math.round(R.wallDamage * power * (1 - dist));
-          if (hp <= 0) { nm = rubble; c = (c & ~0xff0000 & ~BURN) >>> 0; }
-          else c = ((c & ~0xff0000) | (hp << 16)) >>> 0;
+        if (wallPart[m]) {
+          // M4: a wall's hit points live on its 4 m sections (js/sim/defence/walls.js takes the blast there); the
+          // cell itself only gets hot (a timber wall can catch)
         } else if (d < R.rubbleCore && M.blast[m] !== 255) {
           nm = M.blast[m];
         } else if (d < R.scorchRing && M.blastRing[m] !== 255) {

@@ -231,5 +231,5 @@ export function createDispatcher(sim) {
     }
   }
 
-  return { dispatch, stepVehicles, wants, reserve, avail, inbound, outbound };
+  return { dispatch, stepVehicles, wants, reserve, avail, inbound, outbound, release }; // release: M4 (a carrier lost on the road gives its bookings back)
 }

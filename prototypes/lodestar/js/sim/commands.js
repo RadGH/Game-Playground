@@ -32,6 +32,11 @@ export function applyCommand(sim, cmd) {
       let b = cmd.id ? sim.ents.get(cmd.id) : null;
       if (!b && cmd.x != null) b = sim.buildings.at(Math.round(cmd.x), Math.round(cmd.y));
       if (b && b.kind === 'building') { const r = sim.buildings.demolish(b); return r.ok ? ok() : refuse(r.why); }
+      if (cmd.x != null && sim.defence) {
+        // M4: CLEAR on a gate seals it; on a wall takes that 4 m section away
+        const w = sim.defence.walls.clearAt(cmd.x, cmd.y);
+        if (w) { sim.events.push({ e: 'destroyed', tick: sim.tick, base: sim.base, type: w === 'sealed' ? 'gate' : 'wall', name: w === 'sealed' ? 'Gate' : 'Wall section', x: Math.round(cmd.x), y: Math.round(cmd.y), by: 'clear' }); return ok(); }
+      }
       if (cmd.x != null) {
         const n = sim.roads.near(cmd.x, cmd.y, 4);
         if (n) { sim.roads.erase(n.v.id, n.at - 10, n.at + 10); sim.events.push({ e: 'destroyed', tick: sim.tick, base: sim.base, id: n.v.id, type: 'road', name: 'Road', x: Math.round(cmd.x), y: Math.round(cmd.y), by: 'clear' }); return ok(); }
@@ -50,6 +55,7 @@ export function applyCommand(sim, cmd) {
     }
     case 'eraseVector': {
       const v = sim.roads.get(cmd.id);
+      if (!v && sim.defence?.walls.get(cmd.id)) { sim.defence.walls.erase(cmd.id, cmd.from ?? 0, cmd.to ?? Infinity); return ok(); } // M4
       if (!v) return refuse('There is no such road.');
       sim.roads.erase(cmd.id, cmd.from ?? 0, cmd.to ?? Infinity);
       return ok();
@@ -59,6 +65,7 @@ export function applyCommand(sim, cmd) {
       if (!last || sim.tick - last.tick > sim.data.econ.undoTicks) return refuse('There is nothing recent to take back.');
       sim.history.pop();
       if (last.kind === 'building') { const b = sim.ents.get(last.id); if (b) sim.buildings.demolish(b, { undo: true }); }
+      else if (last.kind === 'wall') sim.defence.walls.undo(last.id); // M4
       else if (last.kind === 'road') {
         const v = sim.roads.get(last.id);
         if (v) {
@@ -103,7 +110,12 @@ export function applyCommand(sim, cmd) {
     case 'dev.give': { const hq = sim.stores.hqPool(); if (hq) sim.stores.put(hq, cmd.res, cmd.n | 0); return ok(); }
     default: {
       const h = sim.hooks.commands[cmd.t];
-      if (h) { const why = h(sim, cmd); return why ? refuse(why) : ok(); }
+      if (h) {
+        const r = h(sim, cmd);
+        // a hook answers with a refusal string, null (done), or { ok, id, ... } / { why, ...extra }
+        if (r && typeof r === 'object') return r.why ? refuse(r.why, r.extra || {}) : ok(r);
+        return r ? refuse(r) : ok();
+      }
       if (LATER[cmd.t]) return refuse(LATER[cmd.t]);
       return refuse(`Unknown order "${cmd.t}".`);
     }

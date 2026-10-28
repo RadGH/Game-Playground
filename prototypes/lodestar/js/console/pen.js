@@ -40,6 +40,7 @@ export function createPen({ glass, view, data, getTool, getSettings, onStroke, o
     const p = cellNow(), last = s.pts[s.pts.length - 1];
     if (p[0] !== last[0] || p[1] !== last[1]) s.pts.push(p);
     if (s.pts.length >= 2) onStroke(s.tool, s.pts);
+    else onClick('tap:' + s.tool, s.pts[0]); // a tap with a line tool (M4: WALL tap on a wall = a gate)
   }
   function clickHere() { const tool = getTool(); if (tool && !LINE_TOOLS.has(tool)) onClick(tool, cellNow()); }
 

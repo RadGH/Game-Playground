@@ -26,11 +26,12 @@ export function createConstruction(sim) {
     const out = [];
     for (const s of sim.sites) {
       if (s.kind === 'building') { const b = sim.ents.get(s.id); if (b && b.built < 1) out.push({ kind: 'building', b }); }
+      else if (s.kind === 'wall') { const v = sim.defence?.walls.get(s.id); if (v && sim.defence.walls.sites().includes(v)) out.push({ kind: 'wall', v }); } // M4
       else { const v = sim.roads.get(s.id); if (v && v.spans.some((p) => !p.done)) out.push({ kind: 'road', v }); }
     }
     return out;
   }
-  function prune() { sim.sites = sim.sites.filter((s) => s.kind === 'building' ? sim.ents.get(s.id)?.built < 1 : sim.roads.get(s.id)?.spans.some((p) => !p.done)); }
+  function prune() { sim.sites = sim.sites.filter((s) => s.kind === 'building' ? sim.ents.get(s.id)?.built < 1 : s.kind === 'wall' ? sim.defence?.walls.sites().some((v) => v.id === s.id) : sim.roads.get(s.id)?.spans.some((p) => !p.done)); }
 
   const remaining = (need, delivered, incoming, r) => (need[r] || 0) - (delivered[r] || 0) - (incoming[r] || 0);
 
@@ -68,6 +69,7 @@ export function createConstruction(sim) {
   /** Give an idle builder something to do. */
   function pickTask(w) {
     for (const s of siteList()) {
+      if (s.kind === 'wall') { if (sim.defence.walls.claim(w, s.v)) return true; continue; } // M4: walls lay themselves through js/sim/defence/walls.js
       if (s.kind === 'building') {
         const b = s.b, def = D.B[b.type];
         for (const r of Object.keys(b.need)) {
@@ -136,6 +138,7 @@ export function createConstruction(sim) {
   }
 
   function stepWorker(w) {
+    if (w.task?.kind === 'wall') { if (!w.route) sim.defence.walls.workerStep(w); return; } // M4
     if (w.blocked) { w.blocked = false; const t = w.task; w.task = null; w.phase = null; release(w, t); return; }
     if (w.phase === 'lay') return layStep(w);
     if (w.route) return;

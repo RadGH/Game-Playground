@@ -36,6 +36,7 @@ import { createPaths } from './logistics/paths.js';
 import { createMovers } from './logistics/movers.js';
 import { createDispatcher } from './logistics/dispatcher.js';
 import { applyCommand } from './commands.js';
+import { createDefence } from './defence/index.js'; // M4
 import { puff, GAS_SMOKE } from '../world/gas.js';
 
 export function createSim(raw, opts = {}) {
@@ -77,6 +78,7 @@ export function createSim(raw, opts = {}) {
   sim.roads = createRoads(sim);
   sim.dispatcher = createDispatcher(sim);
   sim.unlocks = createUnlocks(sim);
+  createDefence(sim, { nests: !opts.blank && !opts.noNests, difficulty: opts.difficulty }); // M4: walls, towers, nests, raids (sim.defence)
 
   // ---- helpers the systems share
   sim.made = (r, n) => { sim.produced[r] = (sim.produced[r] || 0) + n; };

@@ -9,13 +9,13 @@
 // createWorldRenderer — wraps js/render/scope.js (createScope) in the interface the Tactical Scope uses
 //   (ingest / resize / render / fogAt / gasAt / lightAt / cellAt / pixelAt / roadAt).
 
-export async function createWorldLink({ seed, mapSize = 'normal' }) {
+export async function createWorldLink({ seed, mapSize = 'normal', difficulty = 'standard' }) {
   const worker = new Worker(new URL('../worker/sim-worker.js', import.meta.url), { type: 'module' });
   const base = new URL('../../', import.meta.url).href;
   const ready = await new Promise((resolve, reject) => {
     worker.onmessage = (e) => { if (e.data?.type === 'ready') resolve(e.data); };
     worker.onerror = (e) => reject(new Error(e.message || 'the world could not start'));
-    worker.postMessage({ type: 'init', base, seed, size: mapSize });
+    worker.postMessage({ type: 'init', base, seed, size: mapSize, difficulty });
   });
   const W = ready.W, H = ready.H, QW = W >> 2, QH = H >> 2, CW = W >> 6;
   const meta = ready.meta;
@@ -62,6 +62,9 @@ export async function createWorldLink({ seed, mapSize = 'normal' }) {
         if (f.ents) { frame.buildings = (frame.buildings || []).concat(f.ents); frame.gone.push(...f.gone); }
         if (f.vectors) { frame.vectors = (frame.vectors || []).concat(f.vectors); frame.vectorsGone.push(...f.vectorsGone); }
         if (f.survey) frame.survey = f.survey;
+        if (f.foes) frame.foes = new Float32Array(f.foes);          // M4: enemies on live sight
+        if (f.defence) frame.defence = f.defence;                  // M4: seen nests, raids + predicted paths, towers
+        if (f.threat) frame.threat = { qw: f.threat.qw, qh: f.threat.qh, noise: new Uint8Array(f.threat.noise), glow: new Uint8Array(f.threat.glow) };
       }
       frame.tick = tick;
       if (!frame.fields && got.some((f) => f.gas.length)) frame.fields = { qw: QW, qh: QH, gas };
@@ -73,11 +76,14 @@ export async function createWorldLink({ seed, mapSize = 'normal' }) {
 
 export async function createWorldRenderer({ canvas, materials, size, data }) {
   const { createScope } = await import('../render/scope.js');
+  const { createFoePainter } = await import('../render/foes.js'); // M4
   const s = createScope(canvas, { materials });
   s.setWorld(size[0], size[1]);
   s.opts.fog = true;
   if (data?.resources) s.setResourceColours(data.resources.list);
   if (data?.buildings?.vectors?.road) s.opts.roadW = data.buildings.vectors.road.width;
+  if (data?.buildings?.vectors?.wall) s.opts.wallW = data.buildings.vectors.wall.width;
+  const foes = createFoePainter(); s.addPainter(foes.paint); // M4: enemies, shots, splats
   let fog = null, gasF = null, lightF = null;
   const qn = size[0] >> 2;
   return {
@@ -88,12 +94,17 @@ export async function createWorldRenderer({ canvas, materials, size, data }) {
         for (let k = 0; k < m.chunks.length; k += 2) s.putChunk(m.chunks[k], new Uint32Array(m.chunks[k + 1]));
         for (let k = 0; k < m.gas.length; k += 2) s.putGas(m.gas[k], new Uint8Array(m.gas[k + 1]));
         if (m.debris) s.setDebris(new Float32Array(m.debris), performance.now());
-        const now = performance.now(); for (const ev of m.events) s.event(ev, now);
+        const now = performance.now(); for (const ev of m.events) { s.event(ev, now); foes.event(ev, now); }
       }
       if (frame.fields?.fog) { fog = frame.fields.fog; s.putFog(fog); }
       if (frame.fields?.gas) gasF = frame.fields.gas;
       if (frame.fields?.light) lightF = frame.fields.light;
-      if (frame.vectors || frame.vectorsGone?.length) s.putRoads((frame.vectors || []).filter((v) => v.kind === 'road'), frame.vectorsGone || []);
+      if (frame.vectors || frame.vectorsGone?.length) {
+        s.putRoads((frame.vectors || []).filter((v) => v.kind === 'road'), frame.vectorsGone || []);
+        s.putWalls((frame.vectors || []).filter((v) => v.kind === 'wall'), frame.vectorsGone || []); // M4
+      }
+      if (frame.foes) foes.setFoes(frame.foes, performance.now());
+      if (frame.defence) { s.opts.wallLv = frame.defence.wallLevel || 1; const t = frame.defence.wallTrim; if (t) s.opts.wallTrim = [1, 3, 5].map((i) => parseInt(t.slice(i, i + 2), 16) / 255); }
       if (frame.movers) s.setMovers(frame.movers, performance.now());
       if (frame.hud) { s.opts.time = frame.hud.hour / 24; s.opts.roadLv = frame.hud.levels?.road || 1; }
     },
@@ -109,6 +120,7 @@ export async function createWorldRenderer({ canvas, materials, size, data }) {
     lightAt: (x, y) => lightF ? lightF[(y >> 2) * qn + (x >> 2)] : 0,
     cellAt: (x, y) => s.cellAt(x, y),
     roadAt: (x, y) => s.roadAt(x, y),
+    wallAt: (x, y) => s.wallAt(x, y), foesNow: () => foes.now(), // M4
     moversNow: () => s.moversNow(),
     pixelAt: (sx, sy) => s.readAt([[sx, sy]])[0],
     setQuality(q) { s.opts.quality = q; }, setCrt(v) { s.opts.crt = v; },

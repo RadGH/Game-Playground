@@ -62,11 +62,14 @@ export async function mountScope(C) {
     sound: (id, o) => C.room.play(id, o),
     onZoom: (d, sx, sy) => C.rangeStep(d, sx, sy),
     onStroke: (tool, pts) => {
+      if (C.penTools?.[tool]?.stroke) return C.penTools[tool].stroke(pts); // pen tools added by later milestones (M6: aiming a line spell)
       const cmd = { wall: 'drawWall', road: 'drawRoad', rail: 'drawRail', order: 'setOrder' }[tool];
       blueprints.push({ kind: tool, pts, state: 'placed', at: performance.now() });
       C.send(tool === 'order' ? { t: cmd, squad: null, order: { type: 'patrol', path: pts } } : { t: cmd, pts, closed: false });
     },
     onClick: (tool, [x, y]) => {
+      if (C.penTools?.[tool]?.click) return C.penTools[tool].click([x, y]); // M6: aiming a spell
+      if (tool.startsWith('tap:')) return; // a tap with a line tool nobody listens for
       if (tool === 'build') {
         const type = state.get('buildType');
         if (!type) { C.openLedger('cards'); C.print({ who: 'Quartermaster', text: 'PICK A CARD IN THE BUILD LEDGER, THEN A SPOT ON THE SCOPE.' }); return; }
@@ -186,6 +189,7 @@ export async function mountScope(C) {
     }
     // road blueprints: the part not laid yet is a dashed line
     for (const v of E.roads.values()) {
+      if (v.kind !== 'road') continue;
       const L = v.len;
       const holes = []; let at = 0;
       for (const [a, b] of v.laid) { if (a > at + 0.5) holes.push([at, a]); at = Math.max(at, b); }
@@ -206,6 +210,7 @@ export async function mountScope(C) {
       if (s.tool === 'road') roadPrice(pts);
     }
     if (state.get('tool') === 'build' && !s) ghost(t);
+    for (const f of C.overlays || []) f(octx, { view, W, H, t, now, toS, ppc, pen, renderer }); // later milestones draw on the glass (M6: spell targets)
     markers = markers.filter(m => now - m.at < 2400);
     for (const m of markers) drawMarker(octx, ...toS(m.x, m.y), now - m.at, m.colour);
     const p = pen.pen;
@@ -236,7 +241,7 @@ export async function mountScope(C) {
     if (!def) return;
     const link = C.game.link, p = pen.pen;
     const x = Math.round(p.x), y = Math.round(p.y);
-    const g = ghostCheck({ def, x, y, cellAt: (a, b) => renderer.cellAt(a, b), M, W: link.size[0], H: link.size[1], fogAt: (a, b) => renderer.fogAt(a, b) });
+    const g = ghostCheck({ def, x, y, cellAt: (a, b) => renderer.cellAt(a, b), M, W: link.size[0], H: link.size[1], fogAt: (a, b) => renderer.fogAt(a, b), allow: (c) => !!C.defence?.mayStandOn?.(def, c) });
     const stock = E.hud?.stock || {}, com = E.hud?.committed || {};
     const short = Object.entries(def.cost || {}).filter(([r, n]) => (stock[r] || 0) - (com[r] || 0) < n).map(([r, n]) => `${n} ${resName(r)}`);
     const ok = g.ok && !short.length;
@@ -251,11 +256,12 @@ export async function mountScope(C) {
   }
 
   // the filter stamp says when its layer is empty (ORE: nothing surveyed yet; FLOW: nobody carrying anything)
-  let lastStamp = null;
+  let lastStamp;
   function stamps() {
     const f = state.get('filter'), row = data.filters.find(x => x.id === f);
     let empty = row.empty;
     if (f === 'ore' && (E.survey?.outcrops.length || E.survey?.deposits.length)) empty = null;
+    if (f === 'threat' && C.defence?.contacts()) empty = null; // M4
     if (f === 'flow' && ((E.hud?.crew?.porter?.busy || 0) + (E.hud?.crew?.cart?.busy || 0) > 0 || [...E.buildings.values()].some((b) => b.ring && b.type !== 'hq'))) empty = null;
     if (empty === lastStamp) return;
     lastStamp = empty;
@@ -296,7 +302,7 @@ export async function mountScope(C) {
       const row = data.filters.find(x => x.id === f);
       ro.filter.textContent = row.label;
       el.dataset.filter = f;
-      lastStamp = null; stamps();
+      lastStamp = undefined; stamps(); // undefined, not null: SIGHT's "no stamp" is null and must still clear the last one
     },
     setPaused(p) { el.classList.toggle('paused', p); },
     centreOn(x, y, colour) { view.centre(x, y); pen.follow(); markers.push({ x, y, at: performance.now(), colour: colour || PHOSPHOR.amber }); },

@@ -39,15 +39,21 @@ export function createLampLights(list) {
     byChunk.set(ci, out);
   }
 
-  /** Push the lights of chunks overlapping the view (plus their radius) through `pushL(x, y, size, r, g, b, i)`. */
-  function push(vr, pushL, timeMs) {
+  /**
+   * Push the lights of chunks overlapping the view (plus their radius) through `pushL(x, y, size, r, g, b, i)`.
+   * `night` 0 (noon) … 1 (midnight): a lamp's pool comes up through dusk and is off in daylight (it washed the roofs
+   * beside every lamp post out to white by day). Its own glowing cells still glow (the emitter pass).
+   */
+  function push(vr, pushL, timeMs, night = 1) {
     if (!byChunk.size) return 0;
+    const dark = Math.max(0, Math.min(1, (night - 0.15) / 0.55));
+    if (dark <= 0.001) return 0;
     let n = 0;
     for (const arr of byChunk.values()) {
       for (let o = 0; o < arr.length; o += 8) {
         const x = arr[o], y = arr[o + 1], r = arr[o + 2];
         if (x + r < vr.x0 - 40 || x - r > vr.x1 + 40 || y + r < vr.y0 - 40 || y - r > vr.y1 + 40) continue;
-        let i = arr[o + 6];
+        let i = arr[o + 6] * dark * dark * (3 - 2 * dark);
         const f = arr[o + 7];
         if (f) i *= 1 - f * (0.5 + 0.5 * Math.sin(timeMs * 0.011 + x * 1.7) * Math.sin(timeMs * 0.0067 + y * 2.3));
         pushL(x, y, r * 2, arr[o + 3], arr[o + 4], arr[o + 5], i);

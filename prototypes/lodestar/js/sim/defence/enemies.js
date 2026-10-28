@@ -92,7 +92,9 @@ export function createEnemies(sim, DD) {
     let x = e.x / SUB, y = e.y / SUB;
     const c = g.cells[g.idx(Math.floor(x), Math.floor(y))];
     const f = Math.max(0.2, factor(c) || 0.5);
-    const sp = ((row.speed * 2) / 20) * f;
+    // M6 frost snap: slowed by `slowBy` until `slowUntil`
+    const chill = e.slowUntil > sim.tick ? 1 - (e.slowBy || 0) : 1;
+    const sp = ((row.speed * 2) / 20) * f * chill;
     const dx = tx + 0.5 - x, dy = ty + 0.5 - y, d = hyp(dx, dy);
     if (d <= sp) { x = tx + 0.5; y = ty + 0.5; }
     else { x += (dx / d) * sp; y += (dy / d) * sp; }

@@ -454,7 +454,7 @@ export function createScope(canvas, { materials }) {
     // extra lit things from later milestones (M6 spells: js/render/spellfx.js) — fn({ nowMs, pushL, pushS, pushG, vr, S, shake })
     for (const p of painters) p({ nowMs, pushL, pushS, pushG, vr, S, shake: (a) => { shakeAmp = Math.min(14, shakeAmp + a); }, flash: (a) => { flashAmp = Math.min(0.3, flashAmp + a); } });
 
-    lamps.push(vr, pushL, nowMs);
+    lamps.push(vr, pushL, nowMs, S.night);
 
     // ---- light buffer
     gl.disable(gl.DEPTH_TEST);

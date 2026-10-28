@@ -194,3 +194,22 @@ test('losing the HQ ends the game (Standard); on Calm the HQ is crippled for a d
     void r;
   }
 });
+
+test('a frost-snapped raider (M6 slowUntil/slowBy) walks slower than the same raid unfrozen (odd knob: slowBy 0.7)', () => {
+  const walked = (slowBy) => {
+    const sim = flat({ size: 768, stock: { timber: 900, stone: 300 } });
+    put(sim, 'sensor_mast', 300, 380, { instant: true });
+    run(sim, 21);
+    const { n } = raidFrom(sim, 300, 600, { stage: 2, warn: 5 });
+    run(sim, 10);
+    const es = sim.ents.list('enemy').filter((e) => e.nest === n.id);
+    assert.ok(es.length > 0, 'the raid has members');
+    const y0 = es.map((e) => e.y / SUB);
+    if (slowBy) for (const e of es) { e.slowUntil = sim.tick + 1e6; e.slowBy = slowBy; }
+    run(sim, 200);
+    return es.reduce((a, e, i) => a + Math.abs(e.y / SUB - y0[i]), 0) / es.length;
+  };
+  const free = walked(0), cold = walked(0.7);
+  assert.ok(free > 5, `the unfrozen raid walks (${free.toFixed(1)} cells)`);
+  assert.ok(cold < free * 0.5, `frozen ${cold.toFixed(1)} vs free ${free.toFixed(1)} cells`);
+});

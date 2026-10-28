@@ -11,6 +11,7 @@ const KNOBS = [
 const idx = (page, id) => page.$eval(`[data-knob=${id}]`, el => +el.dataset.index);
 
 test.describe('desktop knobs', () => {
+  test.setTimeout(150_000); // every knob × five inputs: ~66 s once the real sim (M4–M7) runs behind the desk
   test.use({ viewport: { width: 1280, height: 800 } });
   test('tap, drag, wheel, key and pad each reach every detent of every knob', async ({ page }) => {
     const errors = watchErrors(page);

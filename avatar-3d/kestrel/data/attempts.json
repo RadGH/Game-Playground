@@ -1,0 +1,8 @@
+{
+  "about": "Every Kestrel attempt the review page shows. The lead adds a row once an attempt builds; module paths are relative to avatar-3d/kestrel/. kind 'code' = a module implementing CONTRACT.md.",
+  "attempts": [
+    { "id": "opus", "title": "Hand-coded by Opus", "by": "Claude Opus 5.5", "kind": "code", "module": "opus/js/kestrel.js", "page": "opus/index.html", "readme": "opus/README.md" },
+    { "id": "fable", "title": "Hand-coded by Fable", "by": "Claude Fable 5.1", "kind": "code", "module": "fable/js/kestrel.js", "page": "fable/index.html", "readme": "fable/README.md" }
+  ],
+  "scores": ["Looks like the reference", "Face", "Body and proportions", "Hands and feet", "Hair", "Animation", "Expressions", "Modular (outfit swap)", "Phone cost"]
+}

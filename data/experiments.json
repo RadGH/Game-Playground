@@ -97,6 +97,29 @@
     }
    ]
   },
+{
+  "id": "kestrel",
+  "group": "characters",
+  "title": "Kestrel",
+  "href": "avatar-3d/kestrel/",
+  "folder": "avatar-3d",
+  "summary": "The next character system, as a trial: realistic proportions (about seven heads tall), more detail than Chibi 2.5, still light enough for phones, built from swappable pieces, and a drop-in for games that use Chibi 2 today. Several attempts build the same male and female base bodies to one contract: hand-coded by Opus, hand-coded by Fable, and later AI 3D services, side by side with the Codex reference pictures, with numbers, a crowd test and a score sheet.",
+  "status": "prototype",
+  "statusNote": "test 1 (hand-coded) 2026-10-27",
+  "date": "2026-10-27",
+  "isNew": true,
+  "tags": [
+   "3d",
+   "character",
+   "three.js"
+  ],
+  "links": [
+   {
+    "label": "Reference pictures",
+    "href": "avatar-3d/kestrel/ref/"
+   }
+  ]
+ },
   {
    "id": "chibi4",
    "group": "characters",

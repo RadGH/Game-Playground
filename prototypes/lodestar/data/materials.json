@@ -95,7 +95,7 @@
     { "id": "log", "name": "Fallen log", "colors": ["#5c3f24", "#6b4a2b", "#4e351e"], "relief": 70, "walk": 50, "vehicle": false, "shade": "rubble", "ignite": 40, "fuel": 180, "burnsTo": "ash", "smoke": 2 },
     { "id": "wall", "name": "Wall", "colors": ["#8a6a42", "#7d5f3a", "#96754a"], "relief": 200, "walk": 0, "vehicle": false, "shade": "wall", "ignite": 160, "fuel": 200, "burnsTo": "rubble", "smoke": 3 },
     { "id": "cliff", "name": "Cliff", "colors": ["#2c303a", "#343845", "#262a33"], "relief": 230, "walk": 0, "vehicle": false, "shade": "cliff" },
-    { "id": "lamp", "name": "Lamp post", "colors": ["#fff2c8", "#ffe9b0", "#fff6da"], "relief": 160, "walk": 0, "vehicle": false, "shade": "lamp", "emit": [1.0, 0.86, 0.6, 1.0], "emitBoost": 24 },
+    { "id": "lamp", "name": "Lamp post", "colors": ["#fff2c8", "#ffe9b0", "#fff6da"], "relief": 160, "walk": 0, "vehicle": false, "shade": "lamp", "emit": [1.0, 0.86, 0.6, 1.0], "emitBoost": 12, "light": { "r": 32, "i": 2.0 } },
     { "id": "scar", "name": "Worked-out ground", "colors": ["#5b5248", "#524a41", "#655b50"], "relief": 28, "walk": 95, "vehicle": true, "shade": "rubble", "regrow": "grass", "regrowTicks": 144000 },
     { "id": "stumps", "name": "Cut stumps", "colors": ["#5d5a33", "#6a5a35", "#54502e"], "relief": 36, "walk": 90, "vehicle": true, "shade": "plant", "regrow": "grass", "regrowTicks": 48000 },
     { "id": "site", "name": "Building site", "colors": ["#8b7a5a", "#7f6f51", "#968563"], "relief": 14, "walk": 100, "vehicle": true, "shade": "ground" },
@@ -106,9 +106,9 @@
     { "id": "roof_hq", "name": "Bunker roof", "colors": ["#4a5246", "#424a3f", "#525b4d"], "relief": 215, "walk": 0, "vehicle": false, "shade": "wall" },
     { "id": "canvas", "name": "Tent canvas", "colors": ["#c9b98f", "#bdad84", "#d4c59b"], "relief": 120, "walk": 0, "vehicle": false, "shade": "wall" },
     { "id": "crate", "name": "Crates", "colors": ["#9a6e3a", "#8a6234", "#a87a42"], "relief": 110, "walk": 0, "vehicle": false, "shade": "wall" },
-    { "id": "furnace", "name": "Furnace mouth", "colors": ["#3a2418", "#311e14", "#432a1c"], "relief": 150, "walk": 0, "vehicle": false, "shade": "lamp", "emit": [1.0, 0.45, 0.12, 0.7], "emitBoost": 4 },
+    { "id": "furnace", "name": "Furnace mouth", "colors": ["#3a2418", "#311e14", "#432a1c"], "relief": 150, "walk": 0, "vehicle": false, "shade": "lamp", "emit": [1.0, 0.45, 0.12, 0.7], "emitBoost": 4, "light": { "r": 10, "i": 0.7, "flicker": 0.2 } },
     { "id": "mast", "name": "Sensor mast", "colors": ["#c8cfcc", "#b9c0bd", "#d6dcd9"], "relief": 240, "walk": 0, "vehicle": false, "shade": "wall", "emit": [1.0, 0.25, 0.18, 0.5], "emitBoost": 4 },
-    { "id": "yard_lamp", "name": "Yard lamp", "colors": ["#ffe9b8", "#fff0c8", "#ffe2a8"], "relief": 140, "walk": 0, "vehicle": false, "shade": "lamp", "emit": [1.0, 0.82, 0.55, 0.9], "emitBoost": 14 },
-    { "id": "campfire", "name": "Camp fire", "colors": ["#3a2014", "#2e1a10", "#4a2818"], "relief": 60, "walk": 0, "vehicle": false, "shade": "lamp", "emit": [1.0, 0.5, 0.15, 0.9], "emitBoost": 5 }
+    { "id": "yard_lamp", "name": "Yard lamp", "colors": ["#ffe9b8", "#fff0c8", "#ffe2a8"], "relief": 140, "walk": 0, "vehicle": false, "shade": "lamp", "emit": [1.0, 0.82, 0.55, 0.9], "emitBoost": 8, "light": { "r": 24, "i": 1.7 } },
+    { "id": "campfire", "name": "Camp fire", "colors": ["#3a2014", "#2e1a10", "#4a2818"], "relief": 60, "walk": 0, "vehicle": false, "shade": "lamp", "emit": [1.0, 0.5, 0.15, 0.9], "emitBoost": 5, "light": { "r": 18, "i": 1.5, "flicker": 0.35 } }
   ]
 }

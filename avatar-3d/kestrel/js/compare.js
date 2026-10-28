@@ -46,7 +46,7 @@ function placeCamera(cam, view, h, yaw) {
   } else {
     let [x, z] = dirs[view] || dirs.front;
     if (yaw && view !== 'free') { const c = Math.cos(yaw), s = Math.sin(yaw); [x, z] = [x * c + z * s, -x * s + z * c]; }
-    const d = h * 2.55;
+    const d = h * 2.05;
     cam.fov = 30; cam.position.set(x * d, h * 0.52, z * d); cam.lookAt(0, h * 0.5, 0);
   }
   cam.updateProjectionMatrix();

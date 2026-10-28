@@ -6,15 +6,17 @@ import { loadSettings, saveSettings, volumeOf } from './console/settings.js';
 import { createRoom } from './audio/room.js';
 import { mountTitle } from './console/title.js';
 import { mountDesk } from './console/desk.js';
-import { createLink } from './console/link.js';
+import { createWorldLink } from './console/link.js';
 import { createPadNav } from './console/padnav.js';
 import { installEye } from './eye.js';
 import { createWhatsNew } from '../../../shared/whats-new.js';
+import { compileData } from './sim/data.js';
+import { gridRef } from './console/view.js';
 
 const data = await (await fetch(new URL('../data/console.json', import.meta.url))).json();
 const settings = loadSettings();
 const room = createRoom({ volume: volumeOf(settings), enabled: settings.volume > 0 });
-const state = createState({ tool: null, range: data.range.default, filter: 'sight', rate: data.time.default, drawer: null, page: 'tools' });
+const state = createState({ tool: null, range: data.range.default, filter: 'sight', rate: data.time.default, drawer: null, page: 'tools', buildType: null, inspect: null });
 const news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'lodestar', title: "WHAT'S NEW" });
 const app = document.getElementById('app');
 
@@ -27,6 +29,22 @@ const C = {
   print: () => {},
   send: cmd => C.game?.link.send(cmd),
   rangeStep(d, sx, sy) { if (!C.game) return; C.game.anchor = sx != null ? [sx, sy] : null; C.game.desk.M.range.knob.step(d, 'code'); },
+  // ---- the economy as the console knows it (M3): kept from the frames, read by the scope overlay and the ledger
+  econ: null, onEcon: [],
+  /** Load a ledger card into the BUILD switch: the ghost follows the pen until you place it or drop the switch. */
+  armBuild(type) {
+    if (!C.game) return;
+    state.set('buildType', type);
+    C.game.desk.M.toolbank.bank.set('build', 'code');
+    if (matchMedia('(min-width: 900px) and (min-height: 560px)').matches) C.game.desk.closeDrawer();
+    C.room.play('press');
+    C.print({ who: 'Quartermaster', text: `${C.econ.data.B[type].name.toUpperCase()} LOADED — PICK A SPOT ON THE SCOPE.` });
+  },
+  openLedger(tab) {
+    const d = C.game?.desk; if (!d || !d.unlocked.has('ledger')) return;
+    Promise.resolve(d.openDrawer('ledger')).then(() => d.machine?.('ledger')?.show(tab));
+  },
+  inspect(id) { state.set('inspect', id); C.openLedger('inspect'); },
 };
 
 function applySettings() {
@@ -43,13 +61,11 @@ const title = mountTitle(C, app, { onStart: g => startGame(g) });
 async function startGame(g) {
   // generate while the hatch swings open
   await new Promise(r => setTimeout(r, 30));
-  // ?world=m1 runs M1's real cell world in its worker (js/console/m1-bridge.js); otherwise the stand-in world
-  let link = null;
-  if (new URLSearchParams(location.search).get('world') === 'm1') {
-    try { const { createM1Link } = await import('./console/m1-bridge.js'); link = await createM1Link({ seed: g.seed, mapSize: g.mapSize, consoleData: data }); }
-    catch (e) { console.warn('M1 world not usable yet; using the stand-in world', e); }
-  }
-  link ||= createLink({ seed: g.seed, cells: g.cells, consoleData: data });
+  // the world is the real sim in its worker (js/console/world-link.js)
+  let link;
+  try { link = await createWorldLink({ seed: g.seed, mapSize: g.mapSize }); }
+  catch (e) { showFailure(e); return; }
+  C.econ = { data: compileData(link.data), buildings: new Map(), roads: new Map(), survey: null, hud: null };
   const view = createView({ size: link.size, ppc: data.range.detents[state.get('range')] });
   C.view = view;
   C.game = { link, view, game: g, anchor: null, desk: null, scope: null };
@@ -64,12 +80,22 @@ async function startGame(g) {
   C.print({ who: 'Quartermaster', text: `POSTING CONFIRMED. SEED ${g.seed} · ${g.mapSize.toUpperCase()} MAP · ${g.difficulty.toUpperCase()}.` });
 }
 
+function showFailure(e) {
+  console.warn('the world could not start', e);
+  title.show();
+  const m = document.createElement('div');
+  m.className = 'modal boot-fail'; m.setAttribute('aria-label', 'The world could not start');
+  m.innerHTML = `<div class="modal-panel"><p class="placeholder-note">THE SCOPE WILL NOT WARM UP: ${String(e.message || e).toUpperCase()}</p><button type="button" class="push" data-close>CLOSE</button></div>`;
+  m.querySelector('[data-close]').addEventListener('click', () => m.remove());
+  document.body.append(m);
+}
+
 function quit() {
   if (!C.game) return;
-  C.game.desk.el.remove(); C.game = null; C.hud = null;
+  C.game.desk.el.remove(); C.game.link.close?.(); C.game = null; C.hud = null;
   room.klaxon(false);
   document.body.classList.remove('in-game');
-  state.set('tool', null); state.set('drawer', null);
+  state.set('tool', null); state.set('drawer', null); state.set('buildType', null); state.set('inspect', null);
   title.show();
 }
 
@@ -82,20 +108,53 @@ state.on('range', i => {
 });
 state.on('filter', f => C.game?.scope.setFilter(f));
 state.on('rate', i => { const g = C.game; if (!g) return; g.link.setRate(data.time.detents[i]); g.scope.setPaused(data.time.detents[i] === 0); });
-state.on('tool', t => { document.body.dataset.tool = t || ''; });
+state.on('tool', t => { document.body.dataset.tool = t || ''; if (t !== 'build') state.set('buildType', null); });
 
 // ---- events → machines ----
 const EVENT_LAMPS = { fire: ['fire', 'on'], raidForming: ['raid', 'blink'], raidSpotted: ['raid', 'blink'], raidBeaten: ['raid', 'off'], convoyHit: ['convoy', 'blink'], vehicleLost: ['convoy', 'on'], baseAlarm: ['base', 'blink'] };
+const where = (ev) => ev.x != null ? ` AT ${gridRef(ev.x, ev.y)}` : '';
+const resName = (r) => C.econ?.data.R[r]?.name.toUpperCase() || String(r).toUpperCase();
+/** Plain words for the economy's events (the teletype's lines). */
+function econLine(ev) {
+  switch (ev.e) {
+    case 'built': return ev.type === 'road' ? { who: 'Works', text: `${ev.name.toUpperCase()} LAID${where(ev)} — ${Math.round(ev.len / 2)} M.` } : ev.type === 'hq' ? null : { who: 'Works', text: `${ev.name.toUpperCase()} RAISED${where(ev)}.` };
+    case 'placed': return { who: 'Works', text: `${C.econ.data.B[ev.type].name.toUpperCase()} STAKED OUT${where(ev)} — BUILDERS ON THEIR WAY.` };
+    case 'roadPlanned': { const c = Object.entries(ev.cost || {}).map(([r, n]) => `${n} ${resName(r)}`).join(', '); return { who: 'Works', text: `ROAD MARKED: ${Math.round(ev.len / 2)} M${ev.bridge > 0 ? `, ${Math.round(ev.bridge / 2)} M OF IT BRIDGE (${c})` : ''}. CREWS LAYING IT.` }; }
+    case 'destroyed': return { who: 'Works', text: `${String(ev.name || ev.type).toUpperCase()} ${ev.by === 'clear' ? 'CLEARED' : 'PULLED DOWN'}${where(ev)}.` };
+    case 'jam': return { who: 'Foreman', text: `${C.econ.data.B[ev.type]?.name.toUpperCase() || ev.type}${where(ev)} — ${ev.lamp.toUpperCase()}: ${String(ev.why).toUpperCase()}.`, red: ev.lamp !== 'output' };
+    case 'depleted': return ev.what === 'reach' ? null : { who: 'Survey', text: `${resName(ev.res)} ${ev.what === 'deposit' ? 'DEPOSIT' : 'OUTCROP'}${where(ev)} IS WORKED OUT.`, red: true };
+    case 'deposit': return ev.layer === 'surface' ? null : { who: 'Survey', text: `THUMPER: ${resName(ev.res)} DEPOSIT FOUND${where(ev)} — ABOUT ${Math.round(ev.amt / 100) * 100} UNITS.`, red: true };
+    case 'researchDone': return { who: 'Quartermaster', text: `NEW PLANS (${ev.name.toUpperCase()}): ${ev.unlocks.map((u) => C.econ.data.B[u].name.toUpperCase()).join(', ')} — ADDED TO THE BUILD LEDGER.`, red: true };
+    case 'undone': return { who: 'Works', text: 'TAKEN BACK — EVERYTHING RETURNED TO THE STORES.' };
+    default: return null;
+  }
+}
 function onEvents(evs) {
   const M = C.game.desk.M;
+  let surfaceSeen = 0;
   for (const ev of evs) {
-    if (ev.e === 'refused') { M.teletype.print({ who: 'Quartermaster', text: ev.why }); C.game.scope.refused(ev.cmd); room.play('locked'); }
+    if (ev.e === 'refused') { M.teletype.print({ who: 'Quartermaster', text: String(ev.why).toUpperCase() }); C.game.scope.refused(ev.cmd); room.play('locked'); }
     else if (ev.e === 'radio') M.radio.say(ev);
     else if (ev.e === 'teletype') M.teletype.print(ev);
     else if (ev.e === 'machineUnlocked') C.game.desk.deliver(ev.machine);
-    else if (ev.e === 'built' || ev.e === 'destroyed') M.teletype.print({ who: 'Signals', text: `${ev.type} ${ev.e}` });
+    else if (ev.e === 'deposit' && ev.layer === 'surface') surfaceSeen++;
+    else if (ev.e === 'placed' && state.get('tool') === 'build' && !keys.has('shift')) { M.teletype.print(econLine(ev)); M.toolbank.bank.set(null, 'code'); } // one placement per card (hold Shift to keep placing)
+    else { const l = econLine(ev); if (l) M.teletype.print(l); }
     if (EVENT_LAMPS[ev.e]) { const [lamp, st] = EVENT_LAMPS[ev.e]; M.alarms.set(lamp, st, ev.x != null ? { x: ev.x, y: ev.y } : null); }
   }
+  if (surfaceSeen && C.game.tickSeen > 40) M.teletype.print({ who: 'Survey', text: `${surfaceSeen} NEW OUTCROP${surfaceSeen > 1 ? 'S' : ''} ON THE ORE CHART.` });
+}
+/** Keep the console's copy of the economy from a frame. */
+function ingestEcon(fr) {
+  const E = C.econ;
+  let changed = false;
+  for (const b of fr.buildings || []) { E.buildings.set(b.id, b); changed = true; }
+  for (const id of fr.gone || []) { if (E.buildings.delete(id)) changed = true; if (state.get('inspect') === id) state.set('inspect', null); }
+  for (const v of fr.vectors || []) { E.roads.set(v.id, v); changed = true; }
+  for (const id of fr.vectorsGone || []) { E.roads.delete(id); changed = true; }
+  if (fr.survey) { E.survey = fr.survey; changed = true; }
+  if (fr.hud) { E.hud = fr.hud; changed = true; }
+  if (changed) for (const f of C.onEcon) f();
 }
 
 // ---- keyboard ----
@@ -106,6 +165,7 @@ addEventListener('keydown', e => {
   if (!C.game || document.querySelector('.modal')) { if (e.key === 'Escape' && !document.querySelector('.modal') && C.game) C.game.desk.M.menu.open(); return; }
   if (typingInto(e)) return;
   const k = e.key.toLowerCase(), M = C.game.desk.M;
+  if (k === 'shift') { keys.add(k); return; }
   if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { keys.add(k); e.preventDefault(); return; }
   if (e.repeat && !['q', 'e', '-', '=', '+'].includes(k)) return;
   if (k === 'q' || k === '-') C.rangeStep(-1);
@@ -116,6 +176,7 @@ addEventListener('keydown', e => {
   else if (k === ',') M.timedial.knob.step(-1, 'key');
   else if (k === '.') M.timedial.knob.step(1, 'key');
   else if (k === 'g') M.scope.degauss();
+  else if (k === 'z' && (e.ctrlKey || e.metaKey || !e.shiftKey)) { C.send({ t: 'undo' }); }
   else if (k === 'escape') { if (C.game.scope.pen.back()) return; if (C.game.desk.closeDrawer()) return; if (state.get('tool')) { M.toolbank.bank.set(null, 'key'); return; } M.menu.open(); }
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
@@ -159,9 +220,11 @@ function loop(t) {
   const g = C.game; if (!g || !g.scope) return;
   const fr = g.link.pump(dt);
   if (fr) {
+    ingestEcon(fr);
     g.scope.ingest(fr);
     if (fr.hud) { C.hud = fr.hud; g.desk.M.dayclock.set(fr.hud.day, fr.hud.hour); }
     if (fr.events?.length) onEvents(fr.events);
+    g.tickSeen = fr.tick;
   }
   // held keys pan the scope: W / up = screen north
   if (keys.size) {

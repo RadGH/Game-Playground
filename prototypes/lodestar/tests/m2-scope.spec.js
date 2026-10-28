@@ -31,7 +31,8 @@ test('fog: never live outside the sensor radius, live and in colour inside it (b
       const p = await probe(page, x, y);
       if (!p.px || p.fog !== 2 || p.gas > 4 || (p.cell & (1 << 24))) continue;
       const mat = p.cell & 0xff;
-      if (![0, 1, 2, 3, 4].includes(mat)) continue;           // grass, dry grass, forest, sand, soil: colourful ground
+      if (![0, 1, 2, 4].includes(mat)) continue;              // soil, grass, dry grass, shrub: colourful ground (M3: the real
+                                                              // renderer shades deep forest canopy almost black, so trees are left out)
       inside++;
       expect(spread(p.px), `live pixel at ${x | 0},${y | 0} should be in colour ${p.px}`).toBeGreaterThan(20);
     }
@@ -45,7 +46,8 @@ test('fog: smoke over a lit cell hides it; at night only the lit spots stay live
   await startGame(page, { seed: 4242 });
   await page.click('[data-knob=range] .knob-detent[data-detent="4"]');     // 4 px per cell: close in on the HQ
   const hq = await page.evaluate(() => window.gameEye.act('hq'));
-  const lit = [hq.x + 14, hq.y + 14];
+  // M3: the HQ is a real building now — sample lamp-lit grass just outside its footprint (its lamps are at the corners)
+  const lit = [hq.x + 27, hq.y + 20];
   const before = await probe(page, ...lit);
   expect(before.fog).toBe(2); expect(before.light).toBeGreaterThan(70); expect(spread(before.px)).toBeGreaterThan(20);
   await page.evaluate(([x, y]) => window.gameEye.act('smoke', x, y), lit);
@@ -60,7 +62,7 @@ test('fog: smoke over a lit cell hides it; at night only the lit spots stay live
   await page.waitForTimeout(900);
   const s = await eye(page);
   expect(s.needles.daylight).toBeLessThan(70);
-  const near = await probe(page, hq.x - 12, hq.y - 12), far = await probe(page, hq.x - 110, hq.y + 20);
+  const near = await probe(page, hq.x - 27, hq.y - 20), far = await probe(page, hq.x - 110, hq.y + 20);
   expect(near.fog, 'lamp-lit ground by the HQ is live at night').toBe(2);
   expect(spread(near.px)).toBeGreaterThan(14);
   expect(far.fog, 'dark ground inside the sensor circle is not').not.toBe(2);
@@ -100,18 +102,20 @@ test('W and up pan north (the picture slides down); S, A, D the other ways; whee
 test('the console grows: reserved plates, then a crate delivers a machine into its bay', async ({ page }) => {
   const errors = watchErrors(page);
   await startGame(page);
-  await expect(page.locator('.bay-slot.reserved')).toHaveCount(2);           // FRONT: Ledger + Garrison
+  // M3: the Build Ledger arrives by crate the moment the HQ is raised (tick 0), so FRONT holds one reserved plate
+  await expect(page.locator('.bay-slot.live[data-slot=ledger]')).toHaveCount(1, { timeout: 4000 });
+  await expect(page.locator('.bay-slot.reserved')).toHaveCount(1);           // FRONT: Garrison
   await page.click('.bay-tab[data-group=space]');
   await expect(page.locator('.bay-slot.reserved')).toHaveCount(3);
   await page.click('.bay-tab[data-group=front]');
-  await page.evaluate(() => window.gameEye.act('unlock', 'ledger'));
+  await page.evaluate(() => window.gameEye.act('unlock', 'garrison'));
   await expect(page.locator('.crate')).toHaveCount(1, { timeout: 3000 });
-  await expect(page.locator('.bay-slot.live[data-slot=ledger]')).toHaveCount(1, { timeout: 4000 });
-  expect((await eye(page)).machines).toContain('ledger');
+  await expect(page.locator('.bay-slot.live[data-slot=garrison]')).toHaveCount(1, { timeout: 4000 });
+  expect((await eye(page)).machines).toContain('garrison');
   await page.evaluate(() => window.gameEye.act('flush'));
-  await expect(page.locator('.tty-line').last()).toContainText('BUILD LEDGER');
-  await page.click('.bay-slot[data-slot=ledger]');
-  await expect(page.locator('.drawer [data-machine=ledger]')).toHaveCount(1);
+  await expect(page.locator('.tty-line').last()).toContainText('GARRISON BOARD');
+  await page.click('.bay-slot[data-slot=garrison]');
+  await expect(page.locator('.drawer [data-machine=garrison]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

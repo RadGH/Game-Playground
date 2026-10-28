@@ -1,39 +1,55 @@
-// Fog of war is sensor range (PLAN §0.10, §3.1). PURE.
+// Fog of war is sensor range (PLAN §0.10, §3.1). PURE. Since M3 this is THE fog rule: the sim works the field out
+// in the worker (js/sim/index.js, every balance.sight.every ticks) and frames carry it to the scope.
 //
-// The quarter-res `fog` field holds 0 = never seen, 1 = seen before (the scope shows the last
-// picture, greyed), 2 = live. update() makes every quarter cell inside a sensor circle live unless
-//   * gas there is at or above `gas.blindAt` (smoke, steam and ash blind optical sensors), or
-//   * it is night and the coarse `light` field there is below `darkBelow` (dark ground is not seen),
-// except that a sensor always sees its own close ring (`close` × r). Cells that were live and are
-// not any more drop to 1. M2 (the bunker) decides how often to call it and how to draw each state.
+// The quarter-res `fog` field holds 0 = never seen (static on the scope), 1 = seen before (the last picture, grey),
+// 2 = live. A quarter cell is LIVE when its middle is inside a sensor circle AND
+//   * the gas there is below `smokeBlocks` (smoke, steam and ash blind the sensors), AND
+//   * it is day (daylight at or above `darkBelow`) or the coarse `light` field there is at least `litAbove`,
+// except that a sensor always sees its own close ring (`close` × r). Live never drops to 0: seen stays seen.
+
+export const FOG_NEVER = 0, FOG_SEEN = 1, FOG_LIVE = 2;
+
+/** The rule for one quarter cell (shared with tests). */
+export function sightAt({ inSensor, close = false, gas, light, daylight }, sight) {
+  if (!inSensor) return false;
+  if (close) return true;
+  if (gas >= sight.smokeBlocks) return false;
+  if (daylight < sight.darkBelow && light < sight.litAbove) return false;
+  return true;
+}
 
 export function createFog(g, M) {
-  const blindAt = M.rules.gas.blindAt;
-  const darkBelow = 40;
-  const close = 0.12;
+  const defaults = { smokeBlocks: M.rules.gas.blindAt, darkBelow: 70, litAbove: 70, close: 0.12 };
 
-  /** sensors: [{ x, y, r }] in cells. night: true when the sun is down. Returns live count. */
-  function update(sensors, night = false) {
+  /**
+   * sensors: [{ x, y, r }] in cells. o: { daylight 0..255 (or night: bool), sight: balance.json sight block }.
+   * Returns { live, changed } (quarter cells live now, quarter cells whose state changed).
+   */
+  function update(sensors, o = {}) {
+    const sight = { ...defaults, ...(o.sight || {}) };
+    const daylight = o.daylight ?? (o.night === true ? 0 : 255);
     const QW = g.QW, QH = g.QH, fog = g.fog;
+    const was = fog.slice();
     for (let i = 0; i < fog.length; i++) if (fog[i] === 2) fog[i] = 1;
     let live = 0;
     for (const s of sensors) {
-      const qx = s.x >> 2, qy = s.y >> 2, qr = Math.ceil(s.r / 4), qr2 = (s.r / 4) * (s.r / 4);
-      const cr2 = qr2 * close * close;
-      for (let y = Math.max(0, qy - qr); y <= Math.min(QH - 1, qy + qr); y++) {
-        for (let x = Math.max(0, qx - qr); x <= Math.min(QW - 1, qx + qr); x++) {
-          const d2 = (x - qx) * (x - qx) + (y - qy) * (y - qy);
-          if (d2 > qr2) continue;
-          const q = y * QW + x;
-          if (d2 > cr2) {
-            if (g.gasDensity[q] >= blindAt) continue;
-            if (night && g.light[q] < darkBelow) continue;
-          }
-          if (fog[q] !== 2) { fog[q] = 2; live++; }
+      const r2 = s.r * s.r, c2 = r2 * sight.close * sight.close;
+      const qx0 = Math.max(0, Math.floor((s.x - s.r) / 4)), qx1 = Math.min(QW - 1, Math.floor((s.x + s.r) / 4));
+      const qy0 = Math.max(0, Math.floor((s.y - s.r) / 4)), qy1 = Math.min(QH - 1, Math.floor((s.y + s.r) / 4));
+      for (let qy = qy0; qy <= qy1; qy++) {
+        const dy = qy * 4 + 2 - s.y;
+        for (let qx = qx0; qx <= qx1; qx++) {
+          const dx = qx * 4 + 2 - s.x, d2 = dx * dx + dy * dy;
+          if (d2 > r2) continue;
+          const q = qy * QW + qx;
+          if (fog[q] === 2) continue;
+          if (sightAt({ inSensor: true, close: d2 <= c2, gas: g.gasDensity[q], light: g.light[q], daylight }, sight)) { fog[q] = 2; live++; }
         }
       }
     }
-    return live;
+    let changed = 0;
+    for (let i = 0; i < fog.length; i++) if (fog[i] !== was[i]) changed++;
+    return { live, changed };
   }
 
   /** Is world cell (x, y) seen live right now? */

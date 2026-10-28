@@ -76,3 +76,61 @@ export function drawMarker(ctx, sx, sy, t, colour = PHOSPHOR.amber) {
   ctx.globalAlpha = 1 - ((t / 40) % 14) / 14;
   ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
 }
+
+// ---- M3: the economy on the overlay (labels, lamps, sites, rings, survey marks, the BUILD ghost, road price) ----
+
+/** A stencilled label on a dark tab (screen px). */
+export function drawLabel(ctx, sx, sy, text, { colour = PHOSPHOR.green, align = 'center', size = 10, bg = 'rgba(4,10,6,0.72)' } = {}) {
+  ctx.save();
+  ctx.font = `700 ${size}px ui-monospace, monospace`;
+  const w = ctx.measureText(text).width + 8, h = size + 5;
+  const x = align === 'center' ? sx - w / 2 : align === 'right' ? sx - w : sx;
+  ctx.fillStyle = bg; ctx.fillRect(Math.round(x), Math.round(sy - h + 2), Math.round(w), h);
+  ctx.fillStyle = colour; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(text, Math.round(x + 4), Math.round(sy - 1));
+  ctx.restore();
+  return w;
+}
+
+/** Three jam lamps (POWER, INPUT, OUTPUT): lit red when that lamp is on, else a dull green pip. */
+export function drawLamps(ctx, sx, sy, lamps, t) {
+  const blink = Math.floor(t / 350) % 2 === 0;
+  ['power', 'input', 'output'].forEach((k, i) => {
+    const on = !!lamps?.[k];
+    ctx.save();
+    ctx.fillStyle = on ? (blink ? PHOSPHOR.red : '#7a2018') : 'rgba(140,255,176,0.35)';
+    if (on) glow(ctx, PHOSPHOR.red, 8);
+    ctx.beginPath(); ctx.arc(sx + i * 7, sy, on ? 3 : 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+}
+
+/** A footprint rectangle (screen px). state: 'ok' | 'bad' | 'site' | 'sel'. */
+export function drawFootprint(ctx, x0, y0, w, h, state = 'ok', frac = null) {
+  ctx.save();
+  const c = state === 'bad' ? PHOSPHOR.red : state === 'sel' ? PHOSPHOR.blue : PHOSPHOR.amber;
+  glow(ctx, c, 6); ctx.strokeStyle = c; ctx.lineWidth = state === 'sel' ? 2 : 1.5;
+  ctx.setLineDash(state === 'site' ? [5, 4] : state === 'sel' ? [] : [8, 4]);
+  ctx.strokeRect(Math.round(x0) + 0.5, Math.round(y0) + 0.5, Math.round(w), Math.round(h));
+  if (state === 'ok' || state === 'bad') { ctx.globalAlpha = 0.14; ctx.fillStyle = c; ctx.fillRect(x0, y0, w, h); }
+  if (frac !== null) {
+    ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(x0, y0 + h + 3, w, 4);
+    ctx.fillStyle = PHOSPHOR.amber; ctx.fillRect(x0, y0 + h + 3, w * Math.max(0, Math.min(1, frac)), 4);
+  }
+  ctx.restore();
+}
+
+/** A dashed screen-space polyline (the unlaid part of a road blueprint, a red gap). */
+export function drawDashed(ctx, pts, colour = PHOSPHOR.blue, width = 2, dash = [6, 5]) {
+  if (pts.length < 2) return;
+  ctx.save(); glow(ctx, colour, 6); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.setLineDash(dash); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke();
+  ctx.restore();
+}
+
+/** An expanding survey pulse ring. */
+export function drawPulse(ctx, sx, sy, rPx, k) {
+  ctx.save(); glow(ctx, PHOSPHOR.green, 10); ctx.strokeStyle = PHOSPHOR.green; ctx.globalAlpha = Math.max(0, 1 - k); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(sx, sy, rPx * Math.min(1, k * 1.1), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+}

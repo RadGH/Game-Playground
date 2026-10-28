@@ -9,6 +9,137 @@ Run: dev server `tools/serve-both.sh` at the playground root, then `http://<LAN 
 
 ---
 
+## M3 — The economy core
+
+**What it is.** The first real loop: the HQ stands where you land, camps dig the outcrops you can see, porters and
+mule carts carry everything home, refiners make bars and planks, and a bot plays it to 500 copper bars. The desk now
+always runs the REAL sim in its worker (the M2 stand-in world is retired), the fog comes from the sim, and so does the
+day clock.
+
+Play it: `http://<LAN IP>:8401/prototypes/lodestar/` → NEW GAME. The Build Ledger crate arrives the moment the HQ is
+raised. Open it (drawer bay / phone MORE page), press PLACE on a card, and the BUILD switch goes up with a ghost on the
+pen: green where it can stand, red with the reason where it cannot. Raise ROAD (3) and drag a line: the road is
+smoothed, joins anything within 3 m, the price and length ride on the pen, and red gaps show what it cannot cross.
+Tap a building with no switch up to read its card (lamps, recipe, keep-in-stock knob, PULL DOWN). Z = undo (30 s, all
+of it back). CLEAR (6) clicks a building or a stretch of road away.
+
+### How the sim is built (`js/sim/`, PURE — runs the same in node and the worker)
+
+| File | Job |
+|---|---|
+| `index.js` | `createSim(data, { seed, size, noHq? })` → `send(cmd)`, `step()`, `drainEvents()`, `hud()`, `hash()`. Lands the HQ at the surveyed spot (the bunker you sit in). Lists the **extension points** M4/M6/M7 use: `hooks.workFactor(b)` (M7 staffing × morale), `hooks.built`, `hooks.roadPlanned` (M4 gate offers), `hooks.commands` (drawWall, setOrder…), `hooks.sensors`, `hooks.hud`, `hooks.systems` |
+| `systems.js` | the ordered system list (append only): world → events → fog → survey → production → dispatch → vehicles → builders → movers → unlocks → outcrops |
+| `entities.js` | the §3.2 store (ids never reused, id order, 1/256-cell integer positions) |
+| `commands.js` | every §3.3 command, checked, refused in plain words (not-yet-built ones say what is missing) |
+| `clock.js` | the day clock (`balance.json day`); `dev.hour` shifts it for tests |
+| `data.js` | compiles the data files and fails at load on any broken cross-reference |
+| `economy/buildings.js` | placement (on the map, seen ground, buildable cells, not on a door, beside ground to work, affordable after what sites are waiting for), the SITE stamp, the finished LOOK (cells: floor paving, roofs, crates, furnaces, lamps — pixels with light, roofs really block walking), doors, pull down (half back as a salvage pile, all of it within the undo window) |
+| `economy/stores.js` | stores and POOLS: HQ + depot yard rings, overlapping rings join (union-find), a building inside a ring uses the pool, one outside is a pool of its own |
+| `economy/production.js` | camps / drills / refiners / generators; keep-in-stock; power as one number (supply ÷ demand slows every powered machine evenly); the POWER / INPUT / OUTPUT jam lamps with the reason |
+| `economy/survey.js` | outcrops (cells; known once seen; recounted from cells), shallow deposits (records, laid from the seed), thumper pulses |
+| `economy/construction.js` | builders: fetch the cost from the nearest pool, carry it, work the site; roads as 24-cell SPANS laid as the builder walks them; a bridge span needs its timber first |
+| `economy/roads.js` | drawRoad → plan → blueprint → laid ranges; erase (CLEAR / undo) |
+| `economy/unlocks.js` | the simple unlock list (`research.json`): a row is done once the base has PRODUCED its totals |
+| `logistics/paths.js` | A* on the full cell grid; the step cost IS the travel time for that carrier (walk %, road bonus, wheels only on `vehicle` cells or roads); found routes are kept 2 game minutes, failed ones 30 s, anything that blocks a cell clears them |
+| `logistics/movers.js` | everything with a route spends one tick of travel time a tick — so nothing can arrive sooner than distance ÷ top speed |
+| `logistics/dispatcher.js` | the automatic dispatcher: the HQ wants everything, other pools offer what they don't need, producers pull their inputs, depots "keep here"; jobs go to the nearest idle carrier, a cart when it moves the load faster per unit |
+
+`js/world/vectors.js` gained the road geometry (`smoothLine` — Chaikin, resampled to whole cells; `planRoad` — join,
+price, refuse with gaps; `applyPart` — lay a stretch). `js/world/fog.js` is now THE fog rule (M2's, thresholds from
+`balance.json sight`), worked out in the worker every 20 ticks.
+
+### The rules, as the owner asked for them
+
+- **Nothing teleports.** Between pools, goods move only on a porter or a cart that walks the route (they are on its
+  `cargo` the whole way, ready for M4's raiders). Inside one yard ring, buildings share the store. Builders carry their
+  sites' costs too. A refund outside a ring is a pile the porters fetch.
+- **Limited outcrops, only the surface ones known.** An outcrop's total is the sum of its cells (`amt` × 8 units);
+  worked out, the cells turn to scar that slowly greens. A new game knows the outcrops inside the HQ's sensor circle;
+  a sensor mast pushes sight out; a survey thumper's pulse ring finds shallow deposits (4–12 k units) for drills.
+- **Automatable, not tedious.** Every producer has a keep-in-stock default; camps pick their ore; the smelter burns
+  coal, or timber when there is none; carts are chosen by themselves; lamps say exactly what is wrong. The only
+  per-building settings are the recipe, the keep knob and a depot's keep-here.
+- **One road, a path.** Roads cost nothing; a road over shallow water is a bridge (timber per cell of span); deep water
+  and lava are refused with the global Bridge level that would span them, cliffs with Road stairs. Drawn look: a smooth
+  band from a distance field (`js/render/roads.js`) whose edge is exactly the cells the sim walks as road — wheel ruts,
+  verges, a plank deck with rails over water and its shadow on the water.
+- **The lumber camp costs nothing**, so a base can never run out of wood for good.
+
+### Data (every number)
+
+`data/resources.json` (11 resources, where each raw comes from, deposits) · `recipes.json` (14 recipes, `fuel`
+alternatives, default `keep`) · `buildings.json` (13 kinds with size, tag, cost, work, ring, store, sight, power,
+crew, jobs, look; `vectors.road`) · `research.json` (6 unlock rows) · `vehicles.json` (porter, mule cart, builders) ·
+`balance.json` (day, sight, start stock, economy). `materials.json` gained 14 building/ground materials (appended) and
+smaller ore amounts (limited outcrops: ~300–3,000 units each).
+
+### Console additions
+
+Build Ledger (`js/console/machines/ledger.js`, `css/machines/ledger.css`): CARDS (rolodex, cost stamped in ink,
+locked cards say which plans and how far along), STORES (nixie tally + power / porters / carts / builders / sites),
+INSPECT (lamps with reasons, recipe buttons, KEEP mini knob OFF–∞, a depot's KEEP HERE, PULL DOWN with a second press).
+The scope overlay (`scope-bezel.js`, glyphs in `js/render/sprites.js`) draws sites with progress, names and jam lamps,
+the ghost with its yard ring / reach / survey circle, unlaid road as a dashed line, the road price, red gaps, survey
+pulses; the ORE filter lifts ore out of a grey world and rings every known outcrop and deposit with what is left; FLOW
+greys the world, lights the roads and draws the yard rings and what each outlying store holds. Porters, carts and
+builders are drawn by the WebGL scope as lit pixels with a dot of their load's colour, interpolated between frames.
+`js/console/world-link.js` replaced `m1-bridge.js` and the `stub/` folder.
+
+### The bot and the balance run
+
+`node tools/bot.mjs --seed 7 [--log]` plays one game; `node tools/balance.mjs --seeds 20` writes
+`research/balance-m3.md`. Bot v1 plans: lumber camp first (a sensor mast if no wood is in sight), camps on the nearest
+copper / coal / stone, porters' huts, roads to every camp outside the yard, the smelter with keep-in-stock off the
+limit, sawmill (keeping 50 planks), cart shed, more smelters when ore piles up, a mast when copper runs low, thumper
+and drills when they arrive.
+
+Measured 2026-10-28, 20 seeds, small map: **20 / 20 reach 500 copper bars; 15.9 / 17.7 / 40.3 game minutes (min /
+median / max)**; carriers busy 79% of the time; ~140 m of road a game; about 2 s of wall clock a game. The lamp that
+lights most is a camp's OUTPUT (its 40-unit store fills faster than porters empty it) — the cue to build a depot beside a
+far camp or another porters' hut; the slow seeds are the ones whose only wood is across a river.
+
+Same seed + same orders = same game, across engines too: the showcase shots (`shots/m3/desktop-base-*.png`) were made by
+replaying the bot's 23 orders for seed 7 into the browser's worker at the same ticks, and after 9,000 ticks the
+browser's stores matched node's to the unit (280 timber, 192 copper ore, 216 coal, 116 stone, 39 planks, 42 bars).
+
+Cost of the economy (node, Normal map, the bot playing, 12,000 ticks, fires not burning): **median 0.01 ms a tick,
+p95 0.8 ms, worst 38 ms** — the worst ticks are one long route search (A* round a river to a far ford). Route results are
+cached, so it is rare; if it ever shows as a stutter the next step is a coarse region graph in front of the search.
+Memory: the route search keeps four arrays a cell (16 bytes × 2.4 M cells ≈ 38 MB on a Normal map).
+
+### Tests
+
+```
+node --test --test-concurrency=1 prototypes/lodestar/tests/*.test.js        # all node tests (M1 + M2 + M3), ~2 min
+flock /tmp/claude-1000/farhold-pw.lock node_modules/.bin/playwright test prototypes/lodestar/tests/   # browser
+```
+
+M3 node tests: `m3-transport` (every haul took at least distance ÷ top speed; conservation of units; yard ring sharing
+inside vs outside; overlapping rings join with an odd-knob ring of 41; keep-here), `m3-outcrops` (drawn == measured:
+an outcrop's total is its cells and they sit inside the drawn ring; only seen outcrops known; worked out = zero for
+good, scar; odd-knob units per lump), `m3-production` (keep-in-stock odd knob 37; OFF and ∞; INPUT names coal, OUTPUT
+when full; power factor = supply ÷ demand with an odd HQ supply of 7; generators burn only when needed; unlock at an
+odd 9), `m3-roads` (smoothing; laying; shallow → bridge, deep refused with the unlock and the red gap where the water is,
+then built at Bridge II; bridge timber carried; cliffs; join at joinCells 9; cart on/off road time ratio = the data's;
+drawn == measured road field vs cells, junction and bridge included), `m3-survey` (pulse every 137 ticks, radius 51:
+inside found, 52 not; drills drill the deposit record), `m3-contracts` (entity fields, every command answers, system
+order, every cost is producible, every building unlocked once, no banned names), `m3-bot` (20 seeds reach 500 bars;
+same seed = same hash after 20 bot minutes). `m2-fog.test.js` now tests the sim's fog. Playwright `m3-economy.spec.js`
+(desktop + phone: ledger → ghost → camp → road by mouse / touch → copper at the HQ, drawn == measured road pixels,
+ORE / FLOW, inspect, stores, refusal over deep water, undo; zero console errors). M2's specs run on the real world now
+(fog samples moved off the HQ, which is a real building; the ledger crate arrives at tick 0).
+
+Screenshots: `shots/m3/`.
+
+### Not in M3 (by plan, or parked)
+
+Gates where a road meets a wall (M4 — the `roadPlanned` hook is there), the damage rule (M4 reads `tag`), squads (M5),
+the mana refinery (M6), houses and workers from the town (M7 — `jobs` / `workers` are on every building, all filled),
+saves (M8), the Calculator (M9 — it replaces `research.json`'s rows), trucks / trains / barges / the Dispatch Board
+(M10), building rotation (every building is square-on), deep deposits.
+
+---
+
 ## M2 — The bunker (the console)
 
 **What it is.** The whole interface is a desk of physical machines round a CRT, and every machine is also a fast

@@ -265,7 +265,9 @@ are **integers in 1/256 of a cell** (`x`, `y`). Common fields: `{ id, kind, type
 | `depot` | `ring` (cells), `keep: {res: n}` (optional override) |
 | `squad` | `unit` (type), `count`, `order` (order id), `str` (0–1) |
 | `enemy` | `family`, `raid` (raid id or null), `target` (entity id) |
-| `vehicle` | `line`, `cargo: {res: n}`, `pathPos`, `state: 'moving'|'loading'|'waiting'` |
+| `vehicle` | `line`, `cargo: {res: n}`, `pathPos`, `state: 'moving'|'loading'|'waiting'` — M3 adds `home` (building id), `job: {from, to, res, n} \| null`, `phase` |
+| `worker` | **(M3)** builders: `type: 'builder'`, `home`, `task \| null`, `cargo`, `state`, `phase`. Not delivery vehicles (they carry only for their own sites); the damage rule (M4) decides whether they can be hurt |
+| `pile` | **(M3)** salvage left on the ground (a demolish refund outside a yard ring, a load nobody could take): `store`, `door`; porters bring it home; never attacked |
 | `nest` | `stage` (1–5), `fed`, `budTimer` |
 | `deposit` | as 3.1 |
 | `crystal` | `amt`, `regrow` |
@@ -275,6 +277,10 @@ are **integers in 1/256 of a cell** (`x`, `y`). Common fields: `{ id, kind, type
 
 **Vectors** (`vectors.js`): `{ id, kind: 'wall'|'road'|'rail'|'cliff', base, pts: [[x,y],...] (cells, integers),
 closed, sections?: [{ hp }] (walls only, one per 4 m), gates?: [{ at (distance along), id }] }`.
+**(M3) Roads** also carry `len`, `bridge` (cells of span), `spans: [{ a, b, done, builder, need, delivered }]` (the
+blueprint builders lay, 24 cells each) and `laid: [[a, b]]` (distance ranges that are cells now). Only the laid part is
+road; the scope draws exactly `laid` (js/render/roads.js). A road is laid through `vectors.applyPart(v, a, b, { reach })`
+where `reach` is the set of water/lava materials the global Bridge level spans.
 
 **Orders**: `{ id, type: 'post'|'patrol'|'response', base, at?: [x,y], r?, path?: [[x,y]...], loop?, range? }`.
 A post whose circle contains a nest attacks it, then holds the ground. A patrol whose path follows a road or rail
@@ -314,6 +320,12 @@ command and answers a refused one with a `refused` event that says why in plain 
 | `warp` | `station, system` |
 | `tradeRoute` | line fields with `mode: 'ferry'` across systems |
 | `setSetting` | sim-relevant settings only (difficulty is fixed at New game) |
+| `dev.*` | **(M3)** dev / test only, never from a machine: `dev.paint/ignite/blast/frost/lightning/rain/rainAll/wind` (the bench), `dev.hour {hour}`, `dev.smoke {x, y, r}`, `dev.give {res, n}` |
+
+M3 notes: `build` takes the type id from `data/buildings.json` (`type: null` is refused with "pick a building");
+`demolish` takes `id` or `x, y` (a building there, else the road within 4 cells — a 10-cell piece of it is cleared);
+`setKeep` on a producer is keep-in-stock (`n: null` = no limit, `0` = off), on a depot it is "keep here". Every
+command returns `{ ok, why?, id? }` to node callers (the bot, tests) as well as answering with events.
 
 Not commands (main thread only): pan, zoom, filter, open drawer, time dial (the worker is told the rate, it is not
 saved as an action), channel selector (tells the worker which base is watched).
@@ -352,6 +364,15 @@ so.
 | `baseAlarm` | `base, raid, eta` | BASE lamp, radio |
 | `landed` / `warped` | `planet` / `system` | channel selector gains a position |
 | `beaconLit` | — | ending |
+| `placed` | **(M3)** `id, type, x, y` | teletype ("staked out") |
+| `roadPlanned` | **(M3)** `id, len, bridge, cost, joins` | teletype |
+| `pulse` | **(M3)** `id, x, y, r` (a thumper's survey ring) | expanding ring on the scope |
+| `undone` | **(M3)** `kind, id` | teletype |
+| `pools` | **(M3)** `n` (yard rings were rebuilt) | — |
+
+M3 also uses `built` / `destroyed` for roads (`type: 'road'`), `deposit` with `layer: 'surface'` when an outcrop is
+first seen (and `amt`), `depleted` with `what: 'outcrop'|'deposit'|'reach'`, and `refused` with `gaps: [[x0,y0,x1,y1]]`
+and `unlock` for a road.
 | `gameOver` | `why` | ending screen |
 
 ### 3.5 Save document

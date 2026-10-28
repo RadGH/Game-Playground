@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "_doc": "M3's simple unlock list (PLAN M3): each row is unlocked the moment the base has PRODUCED `needs.produced` in total (dug, cut or made — not stock, so spending it does not undo it). `unlocks` names buildings.json rows. M9's Calculator replaces this list with the research tree; these ids stay so its rows can say they replace them. Other milestones add rows; never edit another milestone's rows.",
+  "list": [
+    { "id": "smelting", "era": 1, "name": "Smelting", "needs": { "produced": { "copper_ore": 24 } }, "unlocks": ["smelter"], "milestone": "M3" },
+    { "id": "stonework", "era": 1, "name": "Stonework", "needs": { "produced": { "stone": 40 } }, "unlocks": ["stonecutter"], "milestone": "M3" },
+    { "id": "carts", "era": 1, "name": "Mule carts", "needs": { "produced": { "planks": 30 } }, "unlocks": ["cart_shed"], "milestone": "M3" },
+    { "id": "power", "era": 1, "name": "Steam power", "needs": { "produced": { "coal": 40 } }, "unlocks": ["generator"], "milestone": "M3" },
+    { "id": "survey", "era": 2, "name": "Ground survey", "needs": { "produced": { "copper_bar": 30 } }, "unlocks": ["thumper"], "milestone": "M3" },
+    { "id": "drills", "era": 2, "name": "Drilling", "needs": { "produced": { "iron_bar": 16 } }, "unlocks": ["drill"], "milestone": "M3" }
+  ]
+}

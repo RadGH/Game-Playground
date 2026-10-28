@@ -1,6 +1,9 @@
 // window.gameEye — what Claude's game-eye MCP (and the Playwright specs) read and poke. Grows each milestone.
 //   gameEye.state() → { screen, modal, drawer, page, tool, range, filter, pen, tick, rate, needles, lamps, view, focus }
 //   gameEye.act('probe', x, y) · act('unlock', machineId) · act('hour', h) · act('smoke', x, y) · act('centre', x, y)
+//   M3: state().econ = { stock, power, crew, buildings: [{id, type, built, lamps, recipe}], roads, known outcrops/deposits,
+//   buildType, inspect }; act('step', n) runs n ticks now · act('cmd', {t, ...}) sends any §3.3 command ·
+//   act('econ') the full console copy (buildings, roads, survey, hud) · act('build', type, x, y) · act('road', pts)
 import { gridRef } from './console/view.js';
 
 export function installEye(C) {
@@ -8,7 +11,7 @@ export function installEye(C) {
   const eye = {
     state() {
       const g = C.game;
-      const base = { screen: g ? 'game' : 'title', modal: topModal()?.getAttribute('aria-label') || null, build: 'm2' };
+      const base = { screen: g ? 'game' : 'title', modal: topModal()?.getAttribute('aria-label') || null, build: 'm3' };
       if (!g || !g.scope) return { ...base, screen: g ? 'loading' : 'title' };
       const p = g.scope.pen.pen, v = g.view;
       const f = C.padnav?.current;
@@ -25,6 +28,7 @@ export function installEye(C) {
         focus: f ? { machine: f.closest('[data-machine]')?.dataset.machine || f.closest('.modal')?.getAttribute('aria-label') || null, label: f.getAttribute('aria-label') || f.textContent.trim().slice(0, 30), grabbed: C.padnav.grabbed === f } : null,
         machines: [...g.desk.unlocked], world: g.link.kind, renderer: g.scope.renderer.kind,
         seed: g.game.seed, size: g.link.size,
+        econ: econ(C),
       };
     },
     act(name, ...a) {
@@ -39,10 +43,27 @@ export function installEye(C) {
         case 'hq': { const m = g.link.debug?.map; return m ? { ...m.hq, fire: m.fire, outcrops: m.outcrops, lava: m.lava, lake: m.lake } : null; }
         case 'padMark': { const el = document.querySelector(a[0]); C.padnav.mark(el); return !!el; }
         case 'flush': g.desk.M.teletype.flush(); return true;
+        case 'step': g.link.step(a[0] | 0); return true;
+        case 'cmd': g.link.send(a[0]); return true;
+        case 'build': g.link.send({ t: 'build', type: a[0], x: a[1], y: a[2], rot: 0 }); return true;
+        case 'road': g.link.send({ t: 'drawRoad', pts: a[0], closed: false }); return true;
+        case 'econ': { const E = C.econ; return { hud: E.hud, buildings: [...E.buildings.values()], roads: [...E.roads.values()], survey: E.survey }; }
+        case 'roadAt': return g.scope.renderer.roadAt(a[0], a[1]);
         default: return null;
       }
     },
   };
   window.gameEye = eye;
+  function econ(C) {
+    const E = C.econ; if (!E) return null;
+    const h = E.hud || {};
+    return {
+      stock: h.stock || {}, produced: h.produced || {}, power: h.power || null, crew: h.crew || null, sites: h.sites ?? 0,
+      buildings: [...E.buildings.values()].filter((b) => b.kind === 'building').map((b) => ({ id: b.id, type: b.type, built: b.built, x: Math.round(b.x), y: Math.round(b.y), lamps: b.lamps, recipe: b.recipe })),
+      roads: [...E.roads.values()].map((v) => ({ id: v.id, len: Math.round(v.len), laid: Math.round(v.laid.reduce((a, [x, y]) => a + y - x, 0)), bridge: v.bridge })),
+      outcrops: E.survey?.outcrops.length ?? 0, deposits: E.survey?.deposits.length ?? 0,
+      buildType: C.state.get('buildType'), inspect: C.state.get('inspect'),
+    };
+  }
   return eye;
 }

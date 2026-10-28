@@ -123,7 +123,7 @@ function start(seed, size) {
   worker = new Worker(new URL('../js/worker/sim-worker.js', import.meta.url), { type: 'module' });
   worker.onmessage = onMessage;
   worker.onerror = (e) => { $('readout').textContent = 'worker error: ' + (e.message || e); console.error('worker error', e.message || e); };
-  worker.postMessage({ type: 'init', base, seed, size });
+  worker.postMessage({ type: 'init', base, seed, size, bare: true });
   $('readout').textContent = 'building map…';
 }
 

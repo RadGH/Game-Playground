@@ -1,5 +1,5 @@
-// M2 ↔ M1: with ?world=m1 the desk runs M1's real cell world (its worker) on M1's WebGL scope through
-// js/console/m1-bridge.js. The console must not care which world is behind the glass.
+// M2 ↔ M1 (since M3: always): the desk runs the real sim in its worker on M1's WebGL scope through
+// js/console/world-link.js. The old ?world=m1 switch is ignored — there is no other world any more.
 import { test, expect } from '@playwright/test';
 import { watchErrors, eye } from './m2-helpers.js';
 
@@ -13,7 +13,7 @@ test('the desk drives M1\'s world: picture, range, pan and pause go through the 
   await page.click('[data-act=start]');
   await page.waitForFunction(() => window.gameEye?.state().screen === 'game' && window.gameEye.state().tick > 20, null, { timeout: 60000 });
   const s = await eye(page);
-  expect(s.world).toBe('m1'); expect(s.renderer).toBe('m1-webgl');
+  expect(s.world).toBe('sim'); expect(s.renderer).toBe('webgl');
   await page.click('[data-knob=range] .knob-detent[data-detent="4"]');
   expect((await eye(page)).range.ppc).toBe(4);
   await page.keyboard.down('w'); await page.waitForTimeout(250); await page.keyboard.up('w');

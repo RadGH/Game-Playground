@@ -11,4 +11,5 @@ export const MACHINES = {
   radio: () => import('./radio.js').then(m => m.mountRadio),
   alarms: () => import('./alarms.js').then(m => m.mountAlarms),
   dayclock: () => import('./dayclock.js').then(m => m.mountDayClock),
+  ledger: () => import('./ledger.js').then(m => m.mountLedger),
 };

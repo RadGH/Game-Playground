@@ -113,7 +113,55 @@ uniform float uNight;
 uniform int uFogOn;
 uniform vec2 uWind;
 uniform float uFlash;
+uniform sampler2D uRoad;   // road distance field (js/render/roads.js): distance to the nearest laid road, 1/40 cell
+uniform float uRoadW;      // road half-width in cells (= the sim's stamp radius)
+uniform float uRoadLv;     // global Road level (§0.5: one subtle look change on every road)
+uniform int uFilter;       // 0 SIGHT, 1 ORE, 2 FLOW, 3 THREAT
 out vec4 outColor;
+
+float roadDist(vec2 w) { return texture(uRoad, w / uWorld).r * 6.375; }
+
+// The road look: a smooth band from the distance field, only on cells the sim really treats as road or bridge
+// (never on a cliff, a roof, or water no bridge spans) — so what is drawn as road is what is walked as road.
+vec3 roadLook(vec3 col, uint c, ivec2 p, vec2 w, float sh) {
+  uint fl = c >> 24u;
+  float d = roadDist(w);
+  bool water = sh == SH_SHALLOW || sh == SH_DEEP || sh == SH_LAVA;
+  if (d > uRoadW + 1.2) {
+    // road flags painted without a drawn road (the bench's paint tool): the old per-cell look
+    if ((fl & F_ROAD) != 0u) col = mix(col, vec3(0.56, 0.48, 0.36) * (0.92 + 0.12 * h21(p, 2u)), 0.88);
+    if ((fl & F_BRIDGE) != 0u) { float plank = step(0.18, fract(w.x * 0.5 + w.y * 0.5)); col = mix(vec3(0.28, 0.19, 0.11), vec3(0.52, 0.37, 0.22), plank); }
+    return col;
+  }
+  if ((fl & F_EDGE) != 0u || sh == SH_WALL || sh == SH_CLIFF || sh == SH_LAMP) return col;
+  float aa = max(0.28, uCpp * 0.9);
+  float cov = 1.0 - smoothstep(uRoadW - aa, uRoadW + aa, d);
+  if (water && (fl & F_BRIDGE) == 0u) {
+    // the deck's shadow on the water beside it
+    return col * (1.0 - 0.35 * (1.0 - smoothstep(uRoadW, uRoadW + 1.4, d)));
+  }
+  if (cov <= 0.001) return col;
+  float hv = h21(p, 61u);
+  vec3 road;
+  if (water) {
+    vec2 gr = vec2(roadDist(w + vec2(0.4, 0.0)) - roadDist(w - vec2(0.4, 0.0)), roadDist(w + vec2(0.0, 0.4)) - roadDist(w - vec2(0.0, 0.4)));
+    vec2 along = normalize(vec2(-gr.y, gr.x) + vec2(1e-4, 0.0));
+    float u = dot(w, along) * 1.6;
+    float seam = fract(u);
+    float pick = h21(ivec2(int(floor(u)), 7), 63u);
+    road = vec3(0.50, 0.35, 0.21) * (0.8 + 0.35 * pick) * (0.75 + 0.25 * smoothstep(0.0, 0.12, seam) * smoothstep(1.0, 0.88, seam));
+    float rail = smoothstep(uRoadW - 0.75, uRoadW - 0.35, d);
+    road = mix(road, vec3(0.2, 0.13, 0.08), rail * 0.85);
+  } else {
+    float grain = vnoise(w * 0.9, 62u) * 0.5 + hv * 0.5;
+    road = vec3(0.57, 0.49, 0.36) * (0.86 + 0.18 * grain);
+    road *= 1.0 - 0.16 * smoothstep(0.34, 0.0, abs(d - 0.95));            // two wheel ruts
+    road = mix(road, road * 0.76, smoothstep(uRoadW - 0.95, uRoadW - 0.15, d)); // soft verge
+    // the global Road level shows as a pale edge stone on every road at once
+    if (uRoadLv > 1.5) road = mix(road, vec3(0.78, 0.74, 0.64), smoothstep(uRoadW - 0.5, uRoadW - 0.2, d) * (1.0 - smoothstep(uRoadW - 0.2, uRoadW, d)) * 0.7);
+  }
+  return mix(col, road, cov);
+}
 
 float reliefOf(uint c, ivec2 p) {
   uint m = c & 255u;
@@ -152,11 +200,6 @@ vec3 baseColor(uint c, ivec2 p, vec2 w, out float sh, out float emitBoost) {
   float t = float((c >> 8u) & 255u);
   if ((fl & F_SCORCH) != 0u && sh != SH_RUBBLE) col *= 0.62;
   if ((fl & F_WET) != 0u && sh != SH_SHALLOW && sh != SH_DEEP) col *= 0.72;
-  if ((fl & F_ROAD) != 0u) col = mix(col, vec3(0.56, 0.48, 0.36) * (0.92 + 0.12 * hv), 0.88);
-  if ((fl & F_BRIDGE) != 0u) {
-    float plank = step(0.18, fract(w.x * 0.5 + w.y * 0.5));
-    col = mix(vec3(0.28, 0.19, 0.11), vec3(0.52, 0.37, 0.22) * (0.9 + 0.2 * hv), plank);
-  }
   if ((fl & F_EDGE) != 0u) col = mix(vec3(0.15, 0.16, 0.2), vec3(0.23, 0.24, 0.3), hv); // cold slate: a cliff reads as a drop, never as rock
   if (t < 44.0 && sh != SH_ICE && sh != SH_SHALLOW && sh != SH_DEEP) {
     // rime: patchy frost that shrinks back as the ground warms
@@ -172,7 +215,7 @@ vec3 baseColor(uint c, ivec2 p, vec2 w, out float sh, out float emitBoost) {
     col = mix(col, col * vec3(0.55, 0.7, 0.85), 0.35 * vnoise(w * 0.07, 45u));
     col = mix(col, vec3(0.42, 0.58, 0.7), crack * 0.6);
   }
-  return col;
+  return roadLook(col, c, p, w, sh);
 }
 
 void main() {
@@ -235,8 +278,9 @@ void main() {
     float tall = 0.75 + 0.6 * r0;
     vec3 emitLight = L * tall * (0.8 + 1.9 * facing * min(1.0, length(n.xy) * 2.5));
     vec3 light = (uAmb * ao + uSunCol * lam * shadow) * (1.0 - occl) + max(emitLight, vec3(0.0));
-    // water
-    if (sh == SH_SHALLOW || sh == SH_DEEP) {
+    // water (a bridge deck over it is lit like ground)
+    bool deck = (fl & F_BRIDGE) != 0u && roadDist(w) < uRoadW + 0.3;
+    if (!deck && (sh == SH_SHALLOW || sh == SH_DEEP)) {
       // slow swell + fine ripples; glints are thin bands, not foam
       float swell = vnoise(w * 0.05 + vec2(uTime * 0.06, uTime * 0.03), 21u);
       float rip = vnoise(vec2(w.x * 0.35 + uTime * 0.5, w.y * 0.9 - uTime * 0.2), 22u);
@@ -268,6 +312,24 @@ void main() {
     float a = 1.0 - exp(-gd * (kind == 2u ? 2.6 : 2.4) * wisp);
     vec3 glit = gc * (uAmb * 1.1 + uSunCol * max(uSunDir.z, 0.0) * 0.9 + L * 1.4);
     lit = mix(lit, glit, clamp(a, 0.0, 0.96));
+  }
+  // filters (the Filter selector): ORE lifts ore out of a dimmed grey world; FLOW greys the world under the
+  // logistics layer the overlay draws (roads stay bright); THREAT dims it for M4's contours
+  if (uFilter != 0) {
+    float l = dot(lit, vec3(0.3, 0.59, 0.11));
+    vec3 grey = vec3(l) * vec3(0.62, 0.7, 0.66);
+    uint m0 = c & 255u;
+    float shm = shadeOf(m0);
+    if (uFilter == 1) {
+      bool ore = shm == SH_ORE || shm == SH_CRYSTAL;
+      lit = ore ? lit * 1.35 + matRow(m0, 0).rgb * 0.35 : grey * 0.62;
+    } else if (uFilter == 2) {
+      float rd = roadDist(w);
+      float rc = 1.0 - smoothstep(uRoadW - 0.4, uRoadW + 0.4, rd);
+      lit = mix(grey * 0.62, vec3(1.0, 0.78, 0.42) * (0.55 + 0.45 * l), rc * 0.85);
+    } else {
+      lit = grey * 0.55;
+    }
   }
   if (uFogOn == 1) {
     float f = texture(uFog, guv).r * 255.0;

@@ -8,7 +8,7 @@
 
 export const LINE_TOOLS = new Set(['wall', 'road', 'rail', 'order']);
 
-export function createPen({ glass, view, data, getTool, getSettings, onStroke, onClick, onZoom, onMove = () => {}, snapTargets = () => [], sound = () => {} }) {
+export function createPen({ glass, view, data, getTool, getSettings, onStroke, onClick, onZoom, onTap = () => {}, onMove = () => {}, snapTargets = () => [], sound = () => {} }) {
   const P = data.pen;
   const pen = { x: view.cx, y: view.cy, sx: 0, sy: 0, finger: null, over: false, src: 'none' };
   let stroke = null, drag = null, touches = new Map(), pinch = null, padHeld = false;
@@ -88,6 +88,7 @@ export function createPen({ glass, view, data, getTool, getSettings, onStroke, o
     glass.classList.remove('panning');
     if (stroke) finish();
     else if (drag?.kind === 'click' && drag.moved < 12) clickHere();
+    else if (drag?.kind === 'pan' && drag.moved < 6 && !getTool() && (e.pointerType !== 'mouse' || e.button === 0)) onTap(cellNow());
     drag = null;
   };
   glass.addEventListener('pointerup', up);
@@ -140,7 +141,7 @@ export function createPen({ glass, view, data, getTool, getSettings, onStroke, o
     pen, follow,
     get stroke() { return stroke; },
     get busy() { return !!stroke || !!pinch || !!drag; },
-    padDown() { padHeld = true; if (pen.src === 'none') { const [W, H] = view.screen; placeAt(W / 2, H / 2, 'pad'); } if (!begin()) clickHere(); },
+    padDown() { padHeld = true; if (pen.src === 'none') { const [W, H] = view.screen; placeAt(W / 2, H / 2, 'pad'); } if (!begin()) { if (getTool()) clickHere(); else onTap(cellNow()); } },
     padUp() { if (!padHeld) return; padHeld = false; finish(); },
     /** B while drawing: take back the last point (true if it did something). */
     back() { if (!stroke) return false; if (stroke.pts.length > 1) stroke.pts.pop(); else stroke = null; sound('stop'); return true; },

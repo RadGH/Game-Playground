@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "_doc": "Tuning that is not a row of another file (PLAN §1.6). One top-level block per system; a milestone adds its own block and never edits another's (M4 raids, M6 mana regen, M7 town). Times in ticks (20 a second).",
+  "day": { "_doc": "The day clock lives in the sim (M3). daylight is 20 at night and 255 by day, ramping over two hours at dawn (5-7) and dusk (18-20).", "ticks": 9600, "startHour": 9 },
+  "sight": { "_doc": "Fog of war (§0.10), worked out in the worker every `every` ticks (js/world/fog.js). Quarter-res values: smoke at or above `smokeBlocks` hides a spot; at night (daylight below `darkBelow`) only spots with light at or above `litAbove` are seen; a sensor always sees its own `close` share of its radius.", "every": 20, "smokeBlocks": 90, "darkBelow": 70, "litAbove": 70, "close": 0.06 },
+  "start": { "_doc": "What the landing brings (the HQ starts nearly empty, ROAST 2.5).", "stock": { "timber": 90, "stone": 30 } },
+  "economy": {
+    "_doc": "M3. The dispatcher and producers run every `every` ticks. A carrier leaves only with at least `minLoad` (or everything there is, when a camp is full). `inputBatches` = how many batches of input a producer keeps in its pool. Idle carriers walk home after `idleHome` ticks. `pathBudget` caps the cells one route search may open. `refund` = share of the cost left as a pile when you demolish (undo within `undoTicks` refunds everything). Camps stop when their own store is full (OUTPUT lamp). A lamp must stay lit `jamDebounce` ticks before the teletype hears of it, and the same lamp for the same reason is not reported again within `jamRepeat` ticks.",
+    "every": 5, "minLoad": 6, "inputBatches": 2, "idleHome": 400, "pathBudget": 400000, "refund": 0.5, "undoTicks": 600,
+    "jamDebounce": 40, "jamRepeat": 2400, "outcropRescan": 100
+  }
+}

@@ -169,7 +169,7 @@ test('changelog.json is a valid What\'s new file (newest first, ids unique)', ()
 
 test('no banned or third-party names in the console data or player-facing console text', () => {
   const banned = /\b(heroic|mythic|keystone|war mode|horde|alliance|hearthstone|delve|renown|rested|honored|revered|exalted|garrote|prowl|barkskin|blink|counterspell|consecration|hellfire|starfall|soulbound|flight path|attunement|muster)\b|ember|veil/i;
-  const files = ['data/console.json', 'data/changelog.json', ...readdirSync(new URL('js/console/machines/', root)).map(f => `js/console/machines/${f}`), 'js/console/title.js', 'js/console/desk.js', 'js/console/stub/world.js'];
+  const files = ['data/console.json', 'data/changelog.json', ...readdirSync(new URL('js/console/machines/', root)).map(f => `js/console/machines/${f}`), 'js/console/title.js', 'js/console/desk.js', 'js/main.js'];
   for (const f of files) {
     let txt = readFileSync(new URL(f, root), 'utf8');
     // a lamp that blinks is a lamp state in code, not a name; data files are checked for the word as well

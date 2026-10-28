@@ -151,5 +151,5 @@ export async function mountDesk(C, root) {
     return true;
   }
 
-  return { el: desk, M, showPage, openDrawer, closeDrawer, deliver, unlocked, showGroup, get group() { return group; }, drawer };
+  return { el: desk, M, showPage, openDrawer, closeDrawer, deliver, unlocked, showGroup, get group() { return group; }, drawer, machine: (id) => drawerMachines.get(id) || null };
 }

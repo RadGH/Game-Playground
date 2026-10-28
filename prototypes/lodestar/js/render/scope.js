@@ -16,6 +16,7 @@ import { CELL_FS, POINT_VS, POINT_FS } from './cells.glsl.js';
 import { createLight } from './light.js';
 import { createBloom } from './bloom.js';
 import { createCrt } from './crt.js';
+import { stampRoads, roadBox, FAR } from './roads.js';
 
 export const QUALITY = {
   low: { dpr: 1, lightDiv: 4, levels: 4, bloom: false, afterglow: 0 },
@@ -65,8 +66,9 @@ export function createScope(canvas, { materials }) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
 
   let W = 0, H = 0, CW = 0, QW = 0, QH = 0;
-  let cellTex = null, gasTex = null, fogTex = null;
-  let cells = null, gas = null, fog = null;
+  let cellTex = null, gasTex = null, fogTex = null, roadTex = null;
+  let cells = null, gas = null, fog = null, roadField = null;
+  const roads = new Map(); // id → road record { pts, laid } (M3)
   const have = new Set();
 
   function setWorld(w, h) {
@@ -87,6 +89,17 @@ export function createScope(canvas, { materials }) {
     gl.bindTexture(gl.TEXTURE_2D, gasTex);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, QW, QH, 0, gl.RG, gl.UNSIGNED_BYTE, gas);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    roadField = new Uint8Array(W * H).fill(FAR);
+    roads.clear();
+    if (roadTex) gl.deleteTexture(roadTex);
+    roadTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, roadTex);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, W, H, 0, gl.RED, gl.UNSIGNED_BYTE, roadField);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -127,6 +140,37 @@ export function createScope(canvas, { materials }) {
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, QW, QH, gl.RED, gl.UNSIGNED_BYTE, fog);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+  }
+
+  /** Road records changed (M3): `list` = [{ id, pts, laid }], `gone` = [ids]. Rebuilds the distance field there. */
+  function putRoads(list = [], gone = []) {
+    let box = null;
+    const grow = (b) => { if (!b) return; box = box ? [Math.min(box[0], b[0]), Math.min(box[1], b[1]), Math.max(box[2], b[2]), Math.max(box[3], b[3])] : b.slice(); };
+    for (const id of gone) { const v = roads.get(id); if (v) grow(roadBox(v)); roads.delete(id); }
+    for (const v of list) { const old = roads.get(v.id); if (old) grow(roadBox(old)); roads.set(v.id, v); grow(roadBox(v)); }
+    if (!box) return;
+    box = [Math.max(0, box[0]), Math.max(0, box[1]), Math.min(W - 1, box[2]), Math.min(H - 1, box[3])];
+    stampRoads(roadField, W, H, [...roads.values()], box);
+    const [x0, y0, x1, y1] = box, w = x1 - x0 + 1, h = y1 - y0 + 1;
+    const sub = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) sub.set(roadField.subarray((y0 + y) * W + x0, (y0 + y) * W + x0 + w), y * w);
+    gl.activeTexture(gl.TEXTURE7);
+    gl.bindTexture(gl.TEXTURE_2D, roadTex);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, w, h, gl.RED, gl.UNSIGNED_BYTE, sub);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+  }
+
+  // ---- people and carts (M3): positions arrive each frame; drawn interpolated between the last two snapshots
+  let movers = new Float32Array(0), moversPrev = new Map(), moversAt = 0, moversDt = 50;
+  const RES_COL = [];
+  function setResourceColours(list) { list.forEach((r, i) => { RES_COL[i + 1] = hexRgb(r.colour).map((x) => x / 255); }); }
+  function setMovers(arr, nowMs) {
+    const prev = new Map();
+    for (let k = 0; k < movers.length; k += 6) prev.set(movers[k], [movers[k + 1], movers[k + 2]]);
+    moversPrev = prev;
+    if (moversAt) moversDt = Math.max(16, Math.min(250, nowMs - moversAt));
+    movers = arr; moversAt = nowMs;
   }
 
   // ---- debris and transient lights
@@ -181,7 +225,7 @@ export function createScope(canvas, { materials }) {
 
   // ---- view
   const view = { cx: 0, cy: 0, zoom: 2 };
-  const opts = { quality: 'standard', crt: true, time: 0.42, fog: false, tps: 20, exposure: 1, bloom: null, wind: [0, 0], fxSlow: 1 };
+  const opts = { quality: 'standard', crt: true, time: 0.42, fog: false, tps: 20, exposure: 1, bloom: null, wind: [0, 0], fxSlow: 1, filter: 0, roadW: 2.2, roadLv: 1 };
   let dpr = 1, rw = 1, rh = 1;
   let scene = null;
   const stats = { fps: 0, frameMs: 0, frames: 0 };
@@ -335,6 +379,31 @@ export function createScope(canvas, { materials }) {
       }
     }
 
+    // people and carts: a shadow, a body and (when carrying) a dot of the load's colour
+    if (movers.length) {
+      const a = Math.min(1, (nowMs - moversAt) / moversDt);
+      const li = S.amb[0] + S.sunCol[0] * 0.9 + 0.15;
+      for (let k = 0; k < movers.length; k += 6) {
+        const id = movers[k], p = moversPrev.get(id);
+        let x = movers[k + 1], y = movers[k + 2];
+        if (p) { x = p[0] + (x - p[0]) * a; y = p[1] + (y - p[1]) * a; }
+        const kind = movers[k + 3], res = movers[k + 4];
+        if (kind === 1) {                      // mule cart: a 3-cell bed and the mule ahead of it
+          pushS(x + 0.4, y + 0.6, 3.2, 0, 0, 0, 0.35);
+          pushS(x, y, 3, 0.36 * li, 0.25 * li, 0.15 * li, 1);
+          if (res) { const c = RES_COL[res] || [1, 1, 1]; pushS(x, y - 0.2, 1.8, c[0] * li * 1.2, c[1] * li * 1.2, c[2] * li * 1.2, 1); }
+        } else {                               // a person: 2-cell body, head colour by job
+          pushS(x + 0.3, y + 0.5, 2, 0, 0, 0, 0.35);
+          const b = kind === 2 ? [0.95, 0.72, 0.18] : [0.82, 0.74, 0.6];
+          pushS(x, y, 1.6, 0.2 * li, 0.18 * li, 0.16 * li, 1);
+          pushS(x, y - 0.6, 1, b[0] * li, b[1] * li, b[2] * li, 1);
+          if (res) { const c = RES_COL[res] || [1, 1, 1]; pushS(x + 0.6, y + 0.1, 1, c[0] * li * 1.2, c[1] * li * 1.2, c[2] * li * 1.2, 1); }
+        }
+        // a lamp each at night, so the scope can follow them in the dark
+        if (S.night > 0.5) pushL(x, y, 7, 1, 0.8, 0.5, 0.35 * S.night);
+      }
+    }
+
     // ---- light buffer
     gl.disable(gl.DEPTH_TEST);
     bindTex(gl, 0, cellTex);
@@ -349,8 +418,10 @@ export function createScope(canvas, { materials }) {
     bindTex(gl, 2, gasTex);
     bindTex(gl, 3, lb.tex);
     bindTex(gl, 4, fogTex);
+    bindTex(gl, 5, roadTex);
     const u = cellProg.u;
-    gl.uniform1i(u.uCells, 0); gl.uniform1i(u.uMat, 1); gl.uniform1i(u.uGas, 2); gl.uniform1i(u.uLight, 3); gl.uniform1i(u.uFog, 4);
+    gl.uniform1i(u.uCells, 0); gl.uniform1i(u.uMat, 1); gl.uniform1i(u.uGas, 2); gl.uniform1i(u.uLight, 3); gl.uniform1i(u.uFog, 4); gl.uniform1i(u.uRoad, 5);
+    gl.uniform1f(u.uRoadW, opts.roadW); gl.uniform1f(u.uRoadLv, opts.roadLv); gl.uniform1i(u.uFilter, opts.filter | 0);
     gl.uniform2f(u.uWorld, W, H);
     gl.uniform1f(u.uTime, time);
     const cpp = 1 / (view.zoom * dpr);
@@ -429,7 +500,10 @@ export function createScope(canvas, { materials }) {
 
   return {
     gl, hdr, view, opts, stats,
-    setWorld, putChunk, putGas, putFog, setDebris, event, render, readAt,
+    setWorld, putChunk, putGas, putFog, setDebris, event, render, readAt, putRoads, setMovers, setResourceColours,
+    roadAt: (x, y) => roadField ? roadField[y * W + x] : FAR,
+    /** Where the people and carts are drawn right now: [[x, y, kind, cargoRes]] (cells). */
+    moversNow() { const out = []; const a = Math.min(1, (performance.now() - moversAt) / moversDt); for (let k = 0; k < movers.length; k += 6) { const p = moversPrev.get(movers[k]); const x = p ? p[0] + (movers[k + 1] - p[0]) * a : movers[k + 1], y = p ? p[1] + (movers[k + 2] - p[1]) * a : movers[k + 2]; out.push([x, y, movers[k + 3], movers[k + 4]]); } return out; },
     viewRect, worldToScreen, screenToWorld, cellAt,
     get size() { return [W, H]; },
     get chunksHeld() { return have.size; },

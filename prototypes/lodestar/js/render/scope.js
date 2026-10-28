@@ -11,6 +11,7 @@
 // js/world/grid.js) so tests and the console can read what is drawn without asking the worker.
 // The view is { cx, cy, zoom }: the world cell at the centre and CSS pixels per cell (the Range knob).
 
+import { createLampLights } from './lamplight.js';
 import { program, floatSupport, target, freeTarget, bindTarget, bindTex, fullscreen, FULLSCREEN_VS } from './gl.js';
 import { CELL_FS, POINT_VS, POINT_FS } from './cells.glsl.js';
 import { createLight } from './light.js';
@@ -36,6 +37,7 @@ export function createScope(canvas, { materials }) {
   const cellProg = program(gl, FULLSCREEN_VS, CELL_FS);
   const pointProg = program(gl, POINT_VS, POINT_FS);
   const light = createLight(gl, hdr);
+  const lamps = createLampLights(materials.list);   // lamp pools: a real radius of light on the ground (lamplight.js)
   const bloom = createBloom(gl, hdr);
   const crt = createCrt(gl);
 
@@ -121,6 +123,7 @@ export function createScope(canvas, { materials }) {
     const cx = (ci % CW) << 6, cy = ((ci / CW) | 0) << 6;
     gl.bindTexture(gl.TEXTURE_2D, cellTex);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, cx, cy, 64, 64, gl.RED_INTEGER, gl.UNSIGNED_INT, data);
+    lamps.scan(ci, data, cx, cy);
   }
   /** Gas for one chunk: Uint8Array 512 = 16x16 x (density, kind). */
   function putGas(ci, data) {
@@ -403,6 +406,8 @@ export function createScope(canvas, { materials }) {
         if (S.night > 0.5) pushL(x, y, 7, 1, 0.8, 0.5, 0.35 * S.night);
       }
     }
+
+    lamps.push(vr, pushL, nowMs);
 
     // ---- light buffer
     gl.disable(gl.DEPTH_TEST);

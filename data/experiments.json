@@ -672,6 +672,22 @@
     "pixel physics",
     "spellcrafting"
    ]
+  },
+  {
+   "id": "lodestar",
+   "group": "prototypes",
+   "title": "Lodestar",
+   "href": "prototypes/lodestar/",
+   "folder": "prototypes/lodestar",
+   "summary": "A top-down pixel-physics strategy game played from a commander's bunker: screens, knobs and switches. Mine and refine, draw walls and roads, hold off raids from growing nests, cast spells on mana from crystals, and later take it to space.",
+   "status": "prototype",
+   "statusNote": "being built in milestones",
+   "date": "2026-10-28",
+   "tags": [
+    "rts",
+    "city-building",
+    "pixel physics"
+   ]
   }
  ]
 }

@@ -28,12 +28,17 @@ export function kestrelRate(asked, anim, dist) {
 const FIRST = new Set(['idle', 'walk', 'run', 'ready']);
 export async function createKestrelTvBody(avatar, opts = {}) {
   const look = kestrelLookFromChibi(avatar);
-  const anims = opts.anims || ['idle', 'walk', 'run'];
+  // batch 5: the gear icons' shop mannequin (ui/item-icons.js) — one colour, a carved face with no eyes; it only stands
+  if (opts.mannequin) look.mannequin = true;
+  const anims = opts.mannequin ? ['idle'] : opts.anims || ['idle', 'walk', 'run'];
   // the body and the clips it shows first, in slices; every other clip is baked the first time it plays (~2 ms, and
   // shared by every body of the same build and hold)
   const first = anims.filter(n => FIRST.has(n));
-  if (opts.slice) { try { await prepareKestrel(look, { anims: first, slice: opts.slice, budget: opts.budget ?? 10 }); } catch (e) { console.warn('[kestrel] prepare failed', e); } }
-  const body = await createKestrelCharacter(look, { anims });
+  // batch 5: `lod` 0 | 1 — a body built far from the camera starts as the low-detail one (actors.js kestrelLodFor);
+  // body.wantLod(l, { slice }) switches later, building the other one in slices
+  const lod = opts.mannequin ? 0 : (opts.lod ? 1 : 0);
+  if (opts.slice) { try { await prepareKestrel(look, { anims: first, slice: opts.slice, budget: opts.budget ?? 10, lod }); } catch (e) { console.warn('[kestrel] prepare failed', e); } }
+  const body = await createKestrelCharacter(look, { anims, lod });
   const raw = body.setRate;
   let asked = 1;
   body.setRate = k => { asked = Number(k) || 1; raw(kestrelRate(asked, body.anim, body.gaitDistance(body.anim))); };

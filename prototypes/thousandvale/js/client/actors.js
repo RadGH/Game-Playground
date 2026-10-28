@@ -63,6 +63,19 @@ export const MOUNT_SCALE = 1.38;
 /** …and for a Kestrel rider (`?chars=kestrel`, batch 1): a real-proportioned 1.78 m body needs a horse only a little bigger
  *  than the shared table's (its back ~1.5 m), not one sized against a big chibi head. */
 export const KESTREL_MOUNT_SCALE = 1.12;
+/**
+ * Kestrel batch 5 (`?chars=kestrel` only): a full body this far from the camera (m) shows the low-detail mesh (LOD 1,
+ * ≤ 4,000 triangles against ≤ 15,000), and comes back to LOD 0 only inside `near` — the 3 m between is so a body walking
+ * at the line does not flicker. At 16 m a 1.78 m body is ~11 % of the screen's height under the 55° camera.
+ */
+export const KESTREL_LOD = { far: 16, near: 13 };
+/** Which LOD a Kestrel body at `d` m should show, given the one it shows now (null = not built yet). Pure — exported for tests. */
+export function kestrelLodFor(cur, d, { far = KESTREL_LOD.far, near = KESTREL_LOD.near } = {}) {
+  if (!Number.isFinite(d)) return cur ?? 0;
+  if (cur == null) return d > (far + near) / 2 ? 1 : 0;
+  return cur ? (d < near ? 0 : 1) : (d > far ? 1 : 0);
+}
+const kBreathe = () => new Promise(r => setTimeout(r, 0));
 /** The shared table's spec for a mount id or the server's mount look, at Thousandvale's size. Pure — exported for tests. */
 export function tvMountSpec(want) {
   const look = want && typeof want === 'object' ? want : { id: want };
@@ -295,6 +308,8 @@ export function createActors(scene, { plateLayer, camera, quality = 'high', rend
   }
   function pick(i) { return { name: i.name, level: i.level, hp: i.hp, hpMax: i.hpMax, hostile: !!i.hostile, look: i.look, creature: i.creature, family: i.family, rank: i.rank || null, pet: !!i.pet, role: i.role || null, mods: Array.isArray(i.mods) ? i.mods : null, sc: Number.isFinite(i.sc) && i.sc > 0 ? i.sc : null }; }
 
+  /** Kestrel batch 5: a body built far from the camera starts at LOD 1 (createTvBody passes `lod` to kestrel-body.js). */
+  const kestrelBuildLod = a => (KESTREL && !a.self ? { lod: kestrelLodFor(null, camera.position.distanceTo(a.pos) / (a.kind === 'monster' ? bodyScale(a.sc, a.rank, a.mods) : 1)) } : {});
   async function build(a) {
     a.building = true; lodStats.built++;
     const t0 = performance.now();
@@ -312,7 +327,7 @@ export function createActors(scene, { plateLayer, camera, quality = 'high', rend
           body = createDummyBody(); a.fixed = true; a.flying = false;
         } else if (look?.avatar) {
           // A humanoid monster (brigand, cultist, knight): a Chibi 2 body, scaled up when it is an elite or boss.
-          body = await createTvBody(normalizeAvatar(look.avatar), { anims: CHIBI_ANIMS });
+          body = await createTvBody(normalizeAvatar(look.avatar), { anims: CHIBI_ANIMS, ...kestrelBuildLod(a) });
           a.humanoid = true; a.heldId = look.avatar.held?.id || null;      // Z26: the bow a brigand archer looses arrows from (projectiles.js heldOf)
           body.group.scale.setScalar(big); a.builtBig = 1;
         } else {
@@ -322,7 +337,7 @@ export function createActors(scene, { plateLayer, camera, quality = 'high', rend
         // One draw call per moving part instead of one per eye and toe (Farhold R27 M8).
         if (!body.isProp) try { compactCreature(body); } catch (e) { console.warn('[actors] compact failed', e); }
       } else {
-        body = await createTvBody(await avatarFor(a.look), { anims: CHIBI_ANIMS });
+        body = await createTvBody(await avatarFor(a.look), { anims: CHIBI_ANIMS, ...kestrelBuildLod(a) });
       }
       lodStats.buildMs = Math.max(lodStats.buildMs || 0, Math.round(performance.now() - t0));   // wall time, awaits included
       if (!actors.has(a.id) || a.body) { body.dispose?.(); return; }
@@ -583,9 +598,16 @@ export function createActors(scene, { plateLayer, camera, quality = 'high', rend
       for (const a of actors.values()) {
         const full = fullSet.has(a.id) || a.id === 'preview';
         if (a.lod === undefined || full !== (a.lod === 'full')) { a.lod = full ? 'full' : 'far'; a.lodSince = now; }
+        // Kestrel batch 5: a full body switches between its two meshes by camera distance (the other one is built in
+        // slices the first time it is needed; the body keeps the one it has meanwhile)
+        if (KESTREL && full && a.body?.wantLod && !a.lodBusy) {
+          const want = a.self ? 0 : kestrelLodFor(a.body.lod, camera.position.distanceTo(a.pos) / (a.humanoid ? (a.big || 1) : 1));   // (a giant reads big further off)
+          if (want !== a.body.lod) { a.lodBusy = true; const b = a.body; b.wantLod(want, { slice: kBreathe }).catch(() => {}).finally(() => { a.lodBusy = false; }); }
+        }
         // a body far away for half a minute is let go
         if (a.lod === 'far' && a.body && now - a.lodSince > 30000) { dropMount(a); dropShape(a); a.group.remove(a.model); a.body.dispose?.(); a.body = null; a.model = null; a.building = false; a.group.add(a.standin); }
       }
+      if (KESTREL) { let low = 0; for (const a of actors.values()) if (a.body?.kestrel && a.body.lod === 1) low++; lodStats.kestrelLow = low; }   // Kestrel batch 5
     }
     // build the nearest full actor still waiting for a body (one a frame)
     if (queue.length) {

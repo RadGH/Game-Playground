@@ -72,3 +72,38 @@ test('the game on Kestrel bodies: walk, swing, sit, ride, fish, work', async ({ 
   await page.waitForTimeout(1500);
   expect(errors, errors.join('\n')).toEqual([]);
 });
+
+// Kestrel batch 5 (2026-10-28): a far body is the low-detail one and comes back to full detail close up, without the
+// stand-in ever coming back; the gear icons are drawn on the Kestrel mannequin (their own cache version).
+test('batch 5: LOD by camera distance, the Kestrel icon mannequin', async ({ page }) => {
+  test.setTimeout(420000);
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  await page.goto(base + '?autoplay=1&name=Lodtest&cls=mage&quality=high&tod=0.45&chars=kestrel');
+  await page.waitForFunction(() => { const T = window.thousandvale; return T?.S?.selfId != null && T.actors.get(T.S.selfId)?.body; }, null, { timeout: 240000 });
+  // a body 30 m from the camera is built as LOD 1
+  const id = await page.evaluate(() => { const T = window.thousandvale, c = T.camera?.position || T.S.predictor.pos, p = T.S.predictor.pos; const x = p.x + 20, z = p.z + 14; const a = T.actors.add({ id: 'k-far', kind: 'player', name: 'Far', level: 3, hp: 1, hpMax: 1, hostile: false, look: { race: 'human', cls: 'mage', seed: 11 }, x, y: p.y, z, yaw: 0 }); a.still = { x, y: p.y, z, yaw: 0, speed: 0 }; void c; return a.id; });
+  await page.waitForFunction(id => window.thousandvale.actors.get(id)?.body, id, { timeout: 180000 });
+  const far = await page.evaluate(id => { const b = window.thousandvale.actors.get(id).body; return { lod: b.lod, tris: b.stats().triangles }; }, id);
+  expect(far.lod, 'built far away = LOD 1').toBe(1);
+  expect(far.tris).toBeLessThanOrEqual(4000);
+  // brought next to you it switches to LOD 0 (built in slices; the body never leaves meanwhile)
+  await page.evaluate(id => { const T = window.thousandvale, a = T.actors.get(id), p = T.S.predictor.pos; a.still = { x: p.x + 1.5, y: p.y, z: p.z + 1.5, yaw: 0, speed: 0 }; }, id);
+  await expect.poll(() => page.evaluate(id => window.thousandvale.actors.get(id).body?.lod, id), { timeout: 60000 }).toBe(0);
+  const near = await page.evaluate(id => { const b = window.thousandvale.actors.get(id).body; return { tris: b.stats().triangles, low: window.thousandvale.actors.lodStats.kestrelLow }; }, id);
+  expect(near.tris).toBeGreaterThan(4000);
+  // the gear icons: drawn on the Kestrel mannequin
+  const icon = await page.evaluate(async () => {
+    const ic = await import('./js/client/ui/item-icons.js');
+    ic.iconsActive(true, 'spec'); await ic.loadLooks();
+    const helm = { uid: 'kh1', name: 'War Helm', baseKey: 'war_helm', slot: 'head', type: 'armor', tier: 'heavy', rarity: 'normal' };
+    const spec = ic.specFor(helm);
+    for (let i = 0; i < 240; i++) { const u = ic.iconFor(helm); if (u) return { url: u.slice(0, 5), kind: spec.kind, frame: spec.frame }; await new Promise(r => setTimeout(r, 500)); }
+    return { url: null, kind: spec.kind };
+  });
+  expect(icon.kind).toBe('worn');
+  expect(icon.url, 'the helm icon was drawn').toBe('blob:');
+  await page.waitForTimeout(1000);
+  expect(errors, errors.join('\n')).toEqual([]);
+});

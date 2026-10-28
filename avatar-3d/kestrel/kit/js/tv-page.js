@@ -6,7 +6,8 @@ import { createKestrelTvBody } from '../../../../prototypes/thousandvale/js/clie
 import { createTvBody } from '../../../../prototypes/thousandvale/js/client/chibi-version.js';
 import { CHIBI2_MOUNT_ANIMS } from '../../../js/chibi2-motion.js';
 import { CHIBI2_DUAL_ANIMS, CHIBI2_ANGLE_ANIMS, CHIBI2_REVIVE_ANIMS } from '../../../js/chibi2-motion-dual.js';
-import { CHIBI2_PROF_ANIMS } from '../../../js/chibi2-motion-prof.js';
+import { CHIBI2_PROF_ANIMS, PROF_CLIP, PROF_TOOL, PROF_TOOL_MOUNT } from '../../../js/chibi2-motion-prof.js';
+import { toolGeometry } from '../../../../prototypes/thousandvale/js/client/prof-models.js';   // batch 5: the game's tools
 import { CHIBI2_REST_ANIMS } from '../../../js/chibi2-motion-rest.js';
 
 // Thousandvale's own list (js/client/actors.js CHIBI_ANIMS)
@@ -36,7 +37,21 @@ const SETS = {
     { cls: 'warrior', held: W('fh_greatsword'), offhand: W('none') },
   ],
   monsters: [],
+  // batch 5: capes on seated clips (cape.js), and the work loops with the game's own tools in hand
+  capes: [
+    { cls: 'warrior', seed: 3, cape: W('cape', '#7a2a2a') },
+    { cls: 'ranger', race: 'elf', seed: 9, cape: W('travel_cloak', '#3a5a3a') },
+    { cls: 'mage', seed: 7, cape: W('long_cloak', '#2a3a7a') },
+    { cls: 'rogue', race: 'halfling', seed: 5, cape: W('tattered_cape', '#4a4a4a') },
+    { cls: 'knight', race: 'dwarf', seed: 4, cape: W('g5_swallowtail', '#6a2a5a') },
+    { cls: 'cleric', seed: 12, cape: W('half_cape', '#c8b070') },
+  ],
+  work: [
+    { cls: 'warrior', seed: 3 }, { cls: 'ranger', race: 'elf', seed: 9 }, { cls: 'mage', race: 'dwarf', seed: 7 },
+    { cls: 'rogue', race: 'halfling', seed: 5 }, { cls: 'cleric', seed: 12 },
+  ],
 };
+const TOOL_OF = Object.fromEntries(Object.entries(PROF_CLIP).map(([prof, clip]) => [clip, PROF_TOOL[prof]]));
 const params = new URLSearchParams(location.search);
 const PICK = params.get('pick') ? params.get('pick').split(',').map(Number) : null;
 const state = { clip: params.get('clip') || 'idle', t: params.has('t') ? +params.get('t') : null, set: params.get('set') || 'weapons', view: params.get('view') || 'three', chibi: params.get('chibi') === '1' };
@@ -85,8 +100,15 @@ async function build() {
   document.getElementById('stats').textContent = `${bodies.length} bodies, ${Math.round(buildMs)} ms, ${st.map(s => s.triangles).join(' / ')} triangles`;
   frame();
 }
+const toolMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 });
 function play() {
-  for (const b of bodies) { b.setAnim(state.clip, 0, true); b.update(0.0001); if (state.t != null) b.freeze?.(state.t); }
+  for (const b of bodies) {
+    b.setAnim(state.clip, 0, true); b.update(0.0001); if (state.t != null) b.freeze?.(state.t);
+    // batch 5: a work loop holds the game's tool on the hand frame, as prof-view.js mounts it
+    if (b.tool) { b.tool.parent?.remove(b.tool); b.tool = null; }
+    const tool = TOOL_OF[state.clip];
+    if (tool && b.parts?.handR) { const M = PROF_TOOL_MOUNT[tool], m = new THREE.Mesh(toolGeometry(tool), toolMat); m.position.set(...M.position); m.rotation.set(...M.rotation); m.castShadow = true; b.parts[M.bone].add(m); b.tool = m; }
+  }
 }
 const clock = new THREE.Clock();
 function loop() {

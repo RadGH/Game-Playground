@@ -122,12 +122,14 @@ const SC = {
   },
   async crowd() {
     const t0 = Date.now();
-    await page.evaluate(() => window.thousandvale.tv.crowd(30, 10));
+    // batch 5: CROWD_N / CROWD_R pick the crowd (default the batch-1 one: 30 within 10 m)
+    const N = +(process.env.CROWD_N || 30), RAD = +(process.env.CROWD_R || 10);
+    await page.evaluate(([n, r]) => window.thousandvale.tv.crowd(n, r), [N, RAD]);
     // time until every crowd body near enough for a full body has one, then the frame rate with them walking
     await page.waitForFunction(() => { const A = window.thousandvale.actors; const c = [...A.actors.values()].filter(a => String(a.id).startsWith('crowd-') && a.lod !== 'far'); return c.length && c.every(a => a.body); }, null, { timeout: 300000, polling: 500 }).catch(() => {});
     const builtS = (Date.now() - t0) / 1000;
     const fps = await page.evaluate(() => new Promise(r => { let n = 0; const t = performance.now(); const f = () => { n++; if (performance.now() - t < 5000) requestAnimationFrame(f); else r(n / ((performance.now() - t) / 1000)); }; requestAnimationFrame(f); }));
-    console.log('CROWD', JSON.stringify({ builtS, fps: +fps.toFixed(1), lod: await page.evaluate(() => window.thousandvale.actors.lodStats) }));
+    console.log('CROWD', JSON.stringify({ n: N, radius: RAD, builtS, fps: +fps.toFixed(1), lod: await page.evaluate(() => window.thousandvale.actors.lodStats), kestrelLow: await page.evaluate(() => [...window.thousandvale.actors.actors.values()].filter(a => String(a.id).startsWith('crowd-') && a.body?.lod === 1).length) }));
     await cam([0, 6, -9], [0, 0.8, 4]); await shot('crowd');
     await page.evaluate(() => window.thousandvale.tv.crowd(0));
   },

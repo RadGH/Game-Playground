@@ -49,7 +49,7 @@ function vertexInfo(geometry) {
 }
 
 /** CPU skinning of every vertex for the current pose (mesh-local = bind space × holder). */
-function skin(mesh, out) {
+export function skin(mesh, out) {
   const sk = mesh.skeleton; sk.update();
   const M = sk.boneMatrices, g = mesh.geometry, p = g.attributes.position.array, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array;
   const n = p.length / 3;

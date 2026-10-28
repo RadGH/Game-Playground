@@ -32,12 +32,15 @@ import { retargetMap } from './retarget.js';
 // batch 4: tier-2 armour kits and the class emblem on chest and back (the hat's brow emblem is hat-build.js's)
 import { buildArmour2 } from '../../../js/chibi2-armour2.js';
 import { itemRule, stretchPoint, stretchScale } from './hold-scale.js';
+import { capeWeights } from './cape.js';   // batch 5
+import { skirtWeights } from './skirt.js';   // batch 5
 
 const sphere = () => new THREE.SphereGeometry(1, 10, 6);
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 const TRIM = '#d9b477', LEATHER = '#493c36', STEEL = '#c4d4d6', DARK_STEEL = '#536a73';
 
+const COLLECTED = new WeakMap();      // batch 5: the Chibi look record (kestrel.js n.chibi) → its collected pieces
 /** The gear-relevant part of a Chibi look (what makes two looks' gear the same — the template cache key uses it). */
 export function gearSubset(a) {
   if (!a) return null;
@@ -100,11 +103,12 @@ function collectChibiGear(a, race) {
     if (isG5(a.hat.id)) G5_HAT_BUILDERS[a.hat.id]?.(a, c, a.hat);
     else buildChibiHat(a, { add, head, H, W: rig.wide, T: rig.torso, trim: TRIM, leather: LEATHER, steel: STEEL, darkSteel: DARK_STEEL });
   }
-  C.phase = 'gear';
+  C.phase = 'cape';      // batch 5: the cape's pieces are told apart (its tail rides the cape bones; cape.js)
   buildCape(a, c);
+  C.phase = 'gear';
   buildDecor(a, c);
   // (the accessory slot — glasses, masks, scarves, torcs — is built by the face, kit/js/face-acc.js: not here, or twice)
-  if (g5) { (G5_CAPE_BUILDERS[a.cape?.id] || G5_PACK_BUILDERS[a.cape?.id])?.(a, c, a.cape); G5_DECOR_BUILDERS[a.decor?.id]?.(a, c, a.decor); }
+  if (g5) { C.phase = 'cape'; (G5_CAPE_BUILDERS[a.cape?.id] || G5_PACK_BUILDERS[a.cape?.id])?.(a, c, a.cape); C.phase = 'gear'; G5_DECOR_BUILDERS[a.decor?.id]?.(a, c, a.decor); }
   const ring = a.accessory?.ring, ring2 = a.accessory?.ring2;
   buildArmour2({ ...a, hat: { id: 'none' } }, c);      // batch 4: t2_* kits + emblems (nothing for a look naming neither)
   if (ring) G5_RING_BUILDERS[ring.id]?.(a, c, ring, 'R');
@@ -158,10 +162,15 @@ const pw = (pairs) => y => {
  * `parts` = the kit's body parts (torso, armL/R, legL/R), `P` = proportions, `worn` = garmentIds, `hairStyle`.
  * Returns { geometry, triangles } or null.
  */
-export function buildGearGeometry({ chibi, krig, parts, P, worn = {}, hairStyle = 'short' }) {
+export function buildGearGeometry({ chibi, krig, parts, P, worn = {}, hairStyle = 'short', cacheKey = chibi }) {
   const a = chibi?.look;
   if (!a || !gearSubset(a)) return null;
-  const { C, rig, body } = collectChibiGear(a, chibi.race || null);
+  // batch 5: the Chibi-space pieces depend only on the Chibi look, so a look's second LOD (a far body coming close, or
+  // the other way) reuses them instead of running every builder again (the pieces are only read, never changed)
+  const sig = JSON.stringify([a, chibi.race?.id ?? chibi.race ?? null]);
+  let got = COLLECTED.get(cacheKey);
+  if (!got || got.sig !== sig) { got = { sig, ...collectChibiGear(a, chibi.race || null) }; COLLECTED.set(cacheKey, got); }
+  const { C, rig, body } = got;
   if (!C.pieces.length) return null;
   const M = retargetMap(krig), KB = krig.byName, hold = chibi.hold || {};
   const cw = n => rig.byName[n].getWorldPosition(new THREE.Vector3());
@@ -192,7 +201,7 @@ export function buildGearGeometry({ chibi, krig, parts, P, worn = {}, hairStyle 
     leg: (kw('kneeR').distanceTo(kw('legR'))) / rig.byName.kneeR.position.length(),
     knee: (kw('footR').distanceTo(kw('kneeR'))) / rig.byName.footR.position.length(),
   };
-  const out = { pos: [], nor: [], col: [], si: [], sw: [], surf: [] };
+  const out = { pos: [], nor: [], col: [], si: [], sw: [], surf: [], cape: [] };
   const v = new THREE.Vector3(), nv = new THREE.Vector3(), tq = new THREE.Quaternion();
   const push = (p, n, c, w, metal) => {
     out.pos.push(p[0], p[1], p[2]); out.nor.push(n[0], n[1], n[2]); out.col.push(c[0], c[1], c[2]);
@@ -256,11 +265,17 @@ export function buildGearGeometry({ chibi, krig, parts, P, worn = {}, hairStyle 
         // batch 4: over a skirt, it moves as the skirt does (the skirt bones keep the legs inside it)
         const skW = skR != null ? outer.weights?.(yk, th) : null;
         if (skW) w = skW;
+        // batch 5: a cape's tail below a SHORT skirt (a tunic to the seat) rides the skirt bones too, as it would over a
+        // robe — so the seated clips' seat rule (cape.js), which lifts the skirt bones, lifts it with them
+        else if (pc.phase === 'cape' && KB.skirt0 && yk < P.hipY && Math.cos(th) < -0.2) w = skirtWeights(th, P.hipY - yk, w, P.k);
         // a cape's tail behind the legs follows the thigh a little (a run would drive the legs through it)
         else if (yk < P.hipY && Math.cos(th) < -0.2 && l2 > 0.03) {
           const wl = 0.5 * smooth(P.hipY, P.kneeY, yk) * smooth(-0.2, -0.7, Math.cos(th));
           w = [...w.map(([b, x]) => [b, x * (1 - wl)]), [q[0] >= 0 ? 'legR' : 'legL', wl * 0.5], [q[0] >= 0 ? 'legL' : 'legR', wl * 0.2], ['hips', wl * 0.3]];
         }
+        // batch 5: below the small of the back a long cape's tail hands over to the cape bones (cape.js drives them in
+        // seated clips, so the tail lies back over the seat instead of going through it or into the ground)
+        if (pc.phase === 'cape' && KB.capeA) w = capeWeights(w, yk, th, P);
       } else {
         // ---- on a limb: along the Kestrel segment, thinned
         const bn = pc.bone, s = bn.slice(-1), base = bn.slice(0, -1);
@@ -273,9 +288,9 @@ export function buildGearGeometry({ chibi, krig, parts, P, worn = {}, hairStyle 
         q = lp.add(bk).toArray();
         if (off) nn = nv.set(...n).applyQuaternion(tq).toArray();
       }
+      if (pc.phase === 'cape') out.cape.push(out.pos.length / 3);   // batch 5: which vertices are the cape's
       push(q, nn, col, w, pc.metal);
     }
-    pc.g.dispose();
   }
   const n = out.pos.length / 3;
   const g = new THREE.BufferGeometry();
@@ -285,7 +300,9 @@ export function buildGearGeometry({ chibi, krig, parts, P, worn = {}, hairStyle 
   g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(out.si, 4));
   g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(out.sw, 4));
   g.setAttribute('kestrelSurf', new THREE.Float32BufferAttribute(out.surf, 2));
-  return { geometry: weld(g), triangles: n / 3 };
+  const geo = weld(g);
+  if (out.cape.length) geo.userData.capeVerts = Uint32Array.from(out.cape);   // batch 5 (cape.js, tests)
+  return { geometry: geo, triangles: n / 3 };
 }
 
 /** The 2.5 colour grade, mildly (the kit's own palette is richer than Chibi 2's raw colours). */
@@ -320,6 +337,11 @@ export function mergeInto(a, b) {
   for (let i = 0; i < ib.length; i++) idx[ia.length + i] = ib[i] + na;
   out.setIndex(new THREE.BufferAttribute(idx, 1));
   if (a.userData.kestrelGrid) out.userData.kestrelGrid = { ...a.userData.kestrelGrid, bodyVertices: na };   // batch 4: tests (the body's vertices come first)
+  for (const G of [a, b]) if (G.userData.capeVerts) {     // batch 5: the cape's vertices, renumbered
+    const off = G === a ? 0 : na, prev = out.userData.capeVerts || new Uint32Array(0), cur = G.userData.capeVerts;
+    const all = new Uint32Array(prev.length + cur.length); all.set(prev, 0); for (let i = 0; i < cur.length; i++) all[prev.length + i] = cur[i] + off;
+    out.userData.capeVerts = all;
+  }
   return out;
 }
 
@@ -346,5 +368,6 @@ export function simplifyGear(geometry, cell) {
     g.setAttribute(name, new THREE.BufferAttribute(arr, k, S.normalized));
   }
   g.setIndex(new THREE.BufferAttribute(keepV.length > 65535 ? new Uint32Array(tris) : new Uint16Array(tris), 1));
+  if (geometry.userData.capeVerts) g.userData.capeVerts = Uint32Array.from(new Set(Array.from(geometry.userData.capeVerts, v => map[v])));   // batch 5
   return { geometry: g, triangles: tris.length / 3 };
 }

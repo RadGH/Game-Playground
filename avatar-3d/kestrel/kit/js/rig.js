@@ -124,6 +124,9 @@ export function createRig(P, face, hands) {
   // batch 4: skirt bones (skirt.js) for a look that hangs cloth below the crotch — appended last, at the hip joint, so
   // every other bone keeps its index and a look without them keeps 64 bones
   if (P.skirtBones) for (let i = 0; i < 6; i++) bone('skirt' + i, 'hips', [0, P.hipY, 0]);
+  // batch 5: two cape bones for a look with a long cape and no skirt bones (64 + 2): capeA at the small of the back, capeB
+  // at the seat, so a seated clip can lay the cape's tail back over the seat instead of through it (cape.js)
+  if (P.capeBones && !P.skirtBones) { const zb = -0.11 * P.k * Math.sqrt(P.W); bone('capeA', 'hips', [0, P.hipsY, zb]); bone('capeB', 'capeA', [0, P.crotchY - 0.03 * P.k, zb - 0.02 * P.k]); }
   const root = byName.root;
   root.updateMatrixWorld(true);
   const index = Object.fromEntries(bones.map((b, i) => [b.name, i]));

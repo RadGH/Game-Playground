@@ -225,10 +225,8 @@ incl. 1,998 of gear — the clothes hide more skin than the gear adds), 1 draw c
 112 ms p90 (first in a process ~300 ms); a clip ~2 ms. In the game under SwiftShader (no GPU) a 30-body crowd took 108 s
 to be all built against Chibi 2.5's 71 s in the same harness, both at the same (SwiftShader-bound) frame rate.
 
-**Stand-ins / later batches**: hats are Chibi's on the Kestrel skull (batch 3: real hats and hair under them); clothes
-are the one shirt/trousers/boots (batch 4); the icon mannequin is Chibi; Chibi's work loops hold the pick/axe in one hand
-with the free hand up (as Chibi does) — a real two-handed tool swing needs new clips; Kestrel has no LOD 1 in the game
-yet (lod 0 only; the kit's LOD 1 would need the gear merged into it too).
+**Stand-ins / later batches**: all done — hats (batch 3), clothes (batch 4), the icon mannequin, two-handed tool swings
+and LOD 1 in the game (batch 5).
 
 **Tools**: `tv.html` (+ `js/tv-page.js`, `tools/tv-pose-shots.mjs`): real Thousandvale looks in any game clip, Kestrel
 or Chibi side by side, frozen at a time — against 8401. `tools/tv-shots.mjs`: screenshots in the real game (its test
@@ -580,11 +578,90 @@ apart from one allowed case (below); **one look per long garment (34 tops / skir
   but it is not cloth. More bones (a second ring at the knee) would bend it.
 * A **dwarf sitting cross-legged** tucks a shin up under the thigh inside a seat-length skirt's hem (≤ 3.5 cm, out of sight
   under the thigh): the race test allows exactly that and nothing else.
-* Chibi's `sitGround` crosses the Kestrel thighs (the left knee ends up right of centre) — a retarget issue, not clothing;
-  Chibi capes (gear bridge) go into the ground when seated.
+* ~~Chibi's `sitGround` crosses the Kestrel thighs; Chibi capes go into the ground when seated~~ — fixed in batch 5.
 * Relief is paint: mail is a grain + courses, not rings; quilting and scales are colour, plate lames are bands; the fur
   collar is a smooth roll. Hoods (worn up) are the hat slot's (batch 3); `hoodDown` is a roll behind the neck.
 * Ragged / torn hems on trousers are mostly inside boots; a bell sleeve is a widening tube (it does not hang).
+
+## Batch 5 (2026-10-28): icon mannequin, two-handed tools, LOD 1 in the game, cross-legged sit, capes off the seat
+
+All behind `?chars=kestrel`; without it Thousandvale is unchanged (Chibi icons keep cache version `v6`; Chibi 2.5 byte
+identity test green). Test: **`tests/batch5.test.js`** (8 tests, ~10 s) + `prototypes/thousandvale/tests/D/kestrel.spec.js`
+"batch 5" (the real game). Screenshots `shots/batch5/`.
+
+### 1. Gear icons on a Kestrel mannequin
+* `look.mannequin` (kestrel.js normalize → template key): `palette` paints everything the skin colour (eyes, lips, brows,
+  teeth, hair), `face-build.js` leaves out every face piece but the ears — a carved head, as Chibi's `mannequin` is.
+* Thousandvale: `chibi-version.js createTvBody` now sends `{ mannequin: true }` to `kestrel-body.js` under the switch
+  (only `idle` is baked for it). `ui/item-icons.js`: the frames come from **`js/icon-frames.js` `KESTREL_ICON_FRAMES`**
+  (loaded only under the switch; new `fwd` field = forward offset), the IndexedDB cache key is `v6k1` (`CACHE_V`).
+  Held weapons are still drawn on their own (no body), as before.
+* Measured (`iconFill`: the item's own vertices — the ones the plain mannequin does not have, by place and colour — CPU
+  skinned and projected through the icon camera): 16 items over every frame fill 52–100 % of the icon, centred within
+  0.37 of the middle, ≤ 4 % cut off (a hood's mantle and a floor-length robe 25–26 %, by design: they hang out of a head /
+  chest frame). Review page **`icons.html`** (`?chars=kestrel` vs Chibi), `tools/icons-shot.mjs`.
+
+### 2. Two-handed pick and hatchet (`profMine`, `profChop`)
+`retarget.js` `TOOL_SWING` + `toolSwing`: after the Chibi clip is retargeted (legs, hips, trunk fold and twist kept), both
+arms are re-solved. The right fist carries the game's tool (prof-view.js mounts it on the right hand frame) along a swing
+path (four keys per clip, Catmull-Rom; the pick's in the chest's frame so the fold carries the blow, the axe's in the
+root's heading), rolled so the tool's edge / point leads the down-swing; the LEFT fist goes on the haft at `s` (tool
+units up the haft): high at the top of the back-swing and sliding down to the right fist as the blow lands. If the left
+arm cannot reach that far up it takes the furthest point it can reach; if it cannot reach the haft at all the tool comes
+nearer (both arms checked, a few rounds). Both hands use the grip finger preset. Timing is Chibi's (`PROF_BEAT` unchanged).
+Measured on 5 bodies at every baked frame: left fist ≤ 1.5 cm off the haft, slides ≥ 7 cm, tool never under the ground,
+edge·velocity > 0.5 on the blow.
+
+### 3. LOD 1 in the game
+* `actors.js` (switch only): `KESTREL_LOD = { far: 16, near: 13 }`, pure `kestrelLodFor(cur, d)` (hysteresis: out past 16 m,
+  back inside 13 m; a new body starts at LOD 1 past 14.5 m). A body is BUILT at its LOD (`createTvBody(…, { lod })`); every
+  LOD pass (4×/s) asks `body.wantLod(l, { slice })`. Your own body is always LOD 0; a big humanoid monster's distance is
+  divided by its size. `lodStats.kestrelLow` counts low bodies.
+* `kestrel.js`: `wantLod(l, { slice, budget })` builds the missing LOD in slices (`buildLodSliced`, shared with
+  `prepareKestrel`) while the body keeps showing the one it has, then swaps; `lodPending`; a template another body already
+  built gets its own mesh (`showLod` fixed); new LOD meshes cast shadows.
+* LOD 1 builds in about half the time (node, class wardrobe: median 75 ms vs 137 ms).
+* Build-time wins looked for: (a) **kept** — the Chibi-space gear pieces are collected once per look (`gear-bridge.js`
+  `COLLECTED`), so a look's second LOD skips Chibi's builders (~8 ms of a ~140 ms build); output bit-identical (48 crowd
+  looks × 2 LODs hashed). (b) **tried and removed** — remembering the body surfaces' radius + muscle relief per body
+  across looks (exact, hash-checked) gained nothing measurable: a 60-body crowd built in 8.6 s either way (only ~8 % of a
+  build is that sampling and crowd bodies differ).
+* Crowd numbers, honestly: in the real game under SwiftShader (no GPU, this VM; `tools/tv-shots.mjs crowd`, `CROWD_R`
+  = the crowd's radius; before = commit aa680aab in a worktree, same harness, one run each, so ±10 % noise): `tv.crowd(30, 10)`
+  (everyone near) every body built in 140 s before → 120 s after; `tv.crowd(30, 45)` 171 s → 153 s, the slowest single
+  build 85 s → 41 s wall time, 22 of the 30 built at LOD 1. Frame rate 0.6 fps both times — SwiftShader-bound, says nothing
+  about a real GPU. In node (CPU only, the same 30 crowd looks): `crowd(30, 45)` 4.7 s → 2.9 s (28 of 30 at LOD 1); a
+  crowd within 10 m is unchanged (4.5 s), as it should be.
+
+### 4. Sitting cross-legged (`sitGround`, `sitHold`)
+`retarget.js` `CROSS_SIT` / `crossLegs`: Chibi's sit swings the thighs inward (on Kestrel's narrow hips and long thighs
+the left knee crossed to the right of centre). The legs are re-solved: knees out to the sides, the shins crossed in
+front with the right ankle in front of (and resting a little above) the left one, each foot on its outer edge pointing
+across; forward first and across later on the way down, toes never under the floor. `fitCross` picks this body's ankle
+targets once (a small search on the clip's seated frame, cached per rig) — the nearest to the nominal sit for which every
+pair of leg segments is a limb radius apart (thicker for a dwarf's girth). Measured (`legsThrough`: every leg vertex
+against the other leg's posed segments and bind radii) on 8 bodies × trousers / greaves over the whole of both clips:
+knees 0.33–0.38 m out on their own side, ≤ 1.3 cm of soft contact (dwarves; 0 elsewhere). The old pose: up to 9.9 cm
+through, 8,658 vertices, left knee 8 cm right of centre.
+
+### 5. Capes off the ground and the seat (`sit`, `sitGround`, `sitHold`, `ride`, `rideGallop`, `boat`)
+**`js/cape.js`**: a look with a long cape (kestrel.js `longCape`) and no skirt gets two **cape bones** (`capeA` at the
+small of the back, `capeB` at the seat; 66 bones); below the waist the cape's torso share hands over to them
+(`capeWeights`, back panel only). Over a skirt (robe, tunic to the seat) the cape already rides the skirt bones (now also
+below a short skirt's hem), so the skirt bones are what moves (70-bone ceiling). `driveSeatClip` runs on each seated clip
+after the skirt drive: per frame it poses a private rig, CPU-skins a sample of the vertices on those bones and turns them
+out by the smallest angle for which the sample is above the ground and, behind the body, above the seat (bottom of the
+buttocks; only once the hips are down — `seatedness`). Cape bones are keyed at rest in every other clip; the clip cache
+key carries the cape. Measured on 6 capes × tshirt / tunic / robe (+ dwarf, halfling): lowest cape vertex ≥ 0.7 cm over the
+ground, ≥ −1.8 cm against the seat plane (the cloth on the thigh just under the hip). Before: a travel cloak 26 cm into
+the ground on `sitGround`, 45 cm under the seat on `sit`.
+
+### Approximate / not done
+* Robes when seated are still a spread cone (batch 4's six skirt bones), now lifted off the ground behind.
+* The seated cape lies flat behind as a folded sheet (two bones), not draped cloth; on a horse it lies along the rump at
+  saddle height.
+* The icon mannequin is always the masc body (bald, no beard — the form rule reads it so).
+* Real-GPU performance still not measured (software rendering here).
 
 # Version 1 notes (still true unless the table above says otherwise)
 

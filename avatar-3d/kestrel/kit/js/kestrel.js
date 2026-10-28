@@ -33,6 +33,8 @@ import { hexLin, cmul, cmix, clamp, smooth, gauss, adiff } from './kmath.js';
 import { clothesLook, skirtOf, strideOf } from './clothes-catalog.js';
 import { planClothes } from './clothes.js';
 import { driveSkirtClip, legsOf } from './skirt.js';
+// batch 5: cape bones (a long cape folds back over the seat in seated clips)
+import { driveSeatClip, seatSampleOf, CAPE_DRIVEN } from './cape.js';
 import { TOP_STYLES, BOTTOM_STYLES, SHOE_STYLES } from '../../../js/chibi2-body.js';
 const CHIBI_STYLES = { top: TOP_STYLES, bottom: BOTTOM_STYLES, shoes: SHOE_STYLES };
 
@@ -61,6 +63,7 @@ function normalize(look = {}) {
   out.worn = { shirt: out.clothes.top && !out.clothes.top.row.bare ? 'shirt' : null, pants: out.clothes.bottom ? 'pants' : null, boots: out.clothes.shoes && !['sandal', 'bare'].includes(out.clothes.shoes.row.foot) ? 'boots' : null };
   out.skirtKey = skirtOf(out.clothes) ? ['top', 'bottom', 'shoes'].map(k => out.clothes[k]?.id || '-').join('|') : 0;
   out.hat = hatLookOf(L);   // batch 3: the hat (look.hat, or the Chibi look's) — null for none
+  if (L.mannequin) out.mannequin = true;   // batch 5: a shop dummy (Thousandvale's gear icons): one colour, a carved face
   if (body.grade && typeof body.grade === 'object') out.grade = { skin: +body.grade.skin || 1.4, skinLift: +body.grade.skinLift || 1.06, hair: +body.grade.hair || 1.3, hairLift: +body.grade.hairLift || 1.85 };
   // race proportions (from-chibi.js raceK): girth, head and hand size here, overall height as the holder's scale
   const rk = body.raceK;
@@ -76,10 +79,16 @@ function normalize(look = {}) {
     // what of the Chibi body its clips depend on: roundness (arm spread) and race (posture); its height and width only
     // move the hips, and the retarget rescales those by the leg ratio — so they are left out and similar looks share clips
     out.chibiBody = [Math.round((cb.round ?? 0) * 4) / 4, cb.race || 'human'];
+    // batch 5: a cape that hangs below the waist gets two cape bones (no skirt) — and its seated clips are its own
+    const capeId = L.chibi.look.cape?.id;
+    if (capeId && longCape(capeId)) out.capeKey = capeId;
   }
   return out;
 }
 const keyOf = (n, lod) => JSON.stringify([n, lod]);
+/** batch 5: a cape-slot id that hangs below the waist (not a capelet, mantle, shawl, scarf or pack). */
+const SHORT_CAPES = /^(none|shoulder_cape|fur_mantle|feather_mantle|shawl|scarf.*|neckerchief|g5_pack_.*)$/;
+export const longCape = id => !!id && !SHORT_CAPES.test(String(id));
 
 /** Richer colour: push away from grey (the review lighting is bright and washes pale skin out). */
 function warm(c, sat) {
@@ -91,6 +100,12 @@ function palette(n) {
   const G = n.grade || { skin: 1.4, skinLift: 1.06, hair: 1.3, hairLift: 1.85 };
   const skin = cmul(warm(hexLin(n.skin), G.skin), G.skinLift), hair = cmul(warm(hexLin(n.hairColor), G.hair), G.hairLift);
   const lipBase = hexLin(n.mouth);
+  // batch 5: a mannequin is all one colour — the face keeps its carved shape (nose, lips, brow ridge, ears) but no paint
+  if (n.mannequin) {
+    const c = skin;
+    return { skin: c, skinDark: cmul(c, 0.82), blush: c, lip: c, mouth: cmul(c, 0.7), teeth: c, white: c, iris: c, lash: c, brow: c, hair: c, tie: c,
+      under: c, underBand: c, shirt: hexLin(n.colors.shirt), pants: hexLin(n.colors.pants), boots: hexLin(n.colors.boots), sole: cmul(c, 0.8) };
+  }
   return {
     skin, skinDark: cmix(cmul(skin, 0.62), [skin[0] * 0.6, skin[1] * 0.38, skin[2] * 0.32], 0.4),
     blush: [Math.min(1, skin[0] * 1.06), skin[1] * 0.74, skin[2] * 0.7],
@@ -139,6 +154,7 @@ function layout(n) {
   const P = proportions({ form: n.form, height: n.height, width: n.width, raceK: n.raceK });
   P.face = n.face;   // batch 2: the face settings every face / hair builder reads
   P.skirtBones = !!skirtOf(n.clothes); P.stride = strideOf(n.clothes);   // batch 4: skirt bones (rig.js) and a robe's stride (clips.js)
+  P.capeBones = !!n.capeKey && !P.skirtBones;   // batch 5: cape bones (rig.js, cape.js) for a long cape over no skirt
   const face = faceLandmarks(P);
   const hands = { L: handLayout(P, 'L'), R: handLayout(P, 'R') };
   return { P, face, hands };
@@ -205,7 +221,7 @@ function* templateSteps(n, lod, trace) {
   // Thousandvale: Chibi 2's held items, cape, pack, belt and hat, moved onto this body (merged below: still one draw call).
   // batch 4: built BEFORE the hat, so the hat can leave room for it at LOD 1 (and simplified, if need be, after)
   const tG = now();
-  const gear = n.chibi && !skip ? buildGearGeometry({ chibi: hatP ? { ...n.chibi, look: { ...n.chibi.look, hat: { id: 'none' } } } : n.chibi, krig: rig, parts, P, worn: { ...worn, outer: CL.outer }, hairStyle: n.hair }) : null;   // batch 3: no stand-in hat; batch 4: on the outermost layer
+  const gear = n.chibi && !skip ? buildGearGeometry({ chibi: hatP ? { ...n.chibi, look: { ...n.chibi.look, hat: { id: 'none' } } } : n.chibi, krig: rig, parts, P, worn: { ...worn, outer: CL.outer }, hairStyle: n.hair, cacheKey: n.chibi }) : null;   // batch 3: no stand-in hat; batch 4: on the outermost layer
   if (globalThis.__kestrelProf) globalThis.__kestrelProf['(gear)'] = now() - tG;   // batch 4: profiling (tools)
   const gearFloor = lod && gear ? Math.min(gear.triangles, Math.round(gear.triangles * 0.55) + 120) : 0;   // what clustering can bring it down to
   // batch 3: the hat, in the same mesh — last, so it can count everything else that will be drawn and fit the budget
@@ -241,7 +257,9 @@ const KIT_NAMES = new Set(KESTREL_ANIMS);
 const viaChibi = (n, name) => !KIT_ONLY.has(name) && (!!n.chibi || !KIT_NAMES.has(name));
 function clipFor(n, rig, name) {
   const chibi = viaChibi(n, name);
-  const key = JSON.stringify([n.form, n.height, n.width, n.raceK || 0, chibi ? [n.hold, n.chibiBody, n.hold?.twoHand ? n.chibi?.look.held?.id : 0] : 0, name, n.skirtKey || 0]);   // batch 4: + the skirt
+  // batch 5: + the cape bones (a rig with them keys two more bones; a seated clip drives them for this cape on this top)
+  const capeK = rig.byName.capeA ? (CAPE_DRIVEN.has(name) ? [n.capeKey, n.clothes?.top?.id || '-'] : 1) : rig.byName.skirt0 && CAPE_DRIVEN.has(name) ? [n.capeKey || 0] : 0;
+  const key = JSON.stringify([n.form, n.height, n.width, n.raceK || 0, chibi ? [n.hold, n.chibiBody, n.hold?.twoHand ? n.chibi?.look.held?.id : 0] : 0, name, n.skirtKey || 0, capeK]);   // batch 4: + the skirt
   let c = clipCache.get(key);
   if (!c) {
     if (chibi) {
@@ -249,12 +267,20 @@ function clipFor(n, rig, name) {
       c = n.chibi ? gameClip(rig, crig, name) : retargetClip(rig, crig, name);
     } else c = createClips(rig, [name])[0];
     if (rig.byName.skirt0 && rig.P.skirtProfile) c = driveSkirtClip(c, rig, rig.P.skirtProfile);   // batch 4: the skirt bones off the legs
+    if (rig.seatSample && !globalThis.__kestrelNoSeatDrive) c = driveSeatClip(c, rig, rig.seatSample);       // batch 5: the cape / hem off the seat and the ground
     if (clipCache.size > 4000) clipCache.delete(clipCache.keys().next().value);
     clipCache.set(key, c);
   }
   return c;
 }
 function clipsFor(n, rig, anims) { return anims.map(a => clipFor(n, rig, a)); }
+/** The rig for a template (batch 5: with the cape / skirt sample the seated clips are driven from). */
+function rigOf(T) {
+  const L0 = T.lods[0] || T.lods[1];
+  const rig = createRig(L0.P, L0.face, L0.hands);
+  if (rig.byName.capeA || rig.byName.skirt0) { if (L0.seatSample === undefined) L0.seatSample = seatSampleOf(L0.geometry, rig); rig.seatSample = L0.seatSample; }
+  return rig;
+}
 
 function getTemplate(n, lod, opts) {
   const key = keyOf(n, 0);
@@ -275,12 +301,22 @@ export function kestrelCacheStats() { return { templates: templates.size, refere
  * slice between them, so a new look never holds the main thread in one long task (Thousandvale builds one per frame).
  */
 const pendingBuilds = new Map();
+/** batch 5: build LOD `l` of template T in steps of ~`budget` ms with `slice()` between them (shared by every caller). */
+function buildLodSliced(T, l, slice, budget = 8) {
+  if (T.lods[l]) return Promise.resolve();
+  const pk = T.key + '|' + l;
+  if (!pendingBuilds.has(pk)) pendingBuilds.set(pk, (async () => {
+    let t0 = now();
+    const it = templateSteps(T.n, l);
+    for (;;) { const r = it.next(); if (r.done) { T.lods[l] ||= r.value; return; } if (now() - t0 >= budget) { await slice(); t0 = now(); } }
+  })().finally(() => pendingBuilds.delete(pk)));
+  return pendingBuilds.get(pk);
+}
 export async function prepareKestrel(look, opts = {}) {
   const n = normalize(look);
   if (!opts.slice) {
     const T = getTemplate(n, opts.lod ?? 0, opts);
-    const { P, face, hands } = T.lods[0] || T.lods[1];
-    clipsFor(n, createRig(P, face, hands), opts.anims || KESTREL_ANIMS);
+    clipsFor(n, rigOf(T), opts.anims || KESTREL_ANIMS);
     return true;
   }
   const budget = opts.budget ?? 8;
@@ -290,17 +326,8 @@ export async function prepareKestrel(look, opts = {}) {
   let T = templates.get(key);
   if (!T) { T = { key, n, lods: {}, refs: 0 }; templates.set(key, T); }
   const lod = opts.lod ?? 0;
-  for (const l of lod === 'auto' ? [0, 1] : [lod ? 1 : 0]) {
-    if (T.lods[l]) continue;
-    const pk = key + '|' + l;
-    if (!pendingBuilds.has(pk)) pendingBuilds.set(pk, (async () => {
-      const it = templateSteps(n, l);
-      for (;;) { const r = it.next(); if (r.done) { T.lods[l] ||= r.value; return; } await pause(); }
-    })().finally(() => pendingBuilds.delete(pk)));
-    await pendingBuilds.get(pk);
-  }
-  const { P, face, hands } = T.lods[0] || T.lods[1];
-  const rig = createRig(P, face, hands);
+  for (const l of lod === 'auto' ? [0, 1] : [lod ? 1 : 0]) await buildLodSliced(T, l, opts.slice, budget);
+  const rig = rigOf(T);
   for (const a of opts.anims || ['idle']) { clipFor(n, rig, a); await pause(); }
   return true;
 }
@@ -312,7 +339,7 @@ export async function createKestrelCharacter(look, opts = {}) {
   if (!anims.includes('idle')) anims.unshift('idle');
   const group = new THREE.Group(); group.userData.character = true; group.name = 'kestrel';
   let asset = null, action = null, anim = 'idle', disposed = false, handsFree = false, rate = 1, lodMode = opts.lod ?? 0, lodNow = lodMode === 'auto' ? 0 : (lodMode ? 1 : 0);
-  let lastCam = null, frozen = null;
+  let lastCam = null, frozen = null, lodPending = null;
   const twist = { yaw: 0, side: 0, fwd: 0, on: false, q: new THREE.Quaternion(), inv: new THREE.Quaternion(), e: new THREE.Euler(0, 0, 0, 'YXZ') };
 
   function install(look) {
@@ -322,7 +349,7 @@ export async function createKestrelCharacter(look, opts = {}) {
     const T = getTemplate(n, lodMode === 'auto' ? 'auto' : lodNow, opts);
     const built = buildCount - before;
     const L0 = T.lods[0] || T.lods[1];
-    const rig = createRig(L0.P, L0.face, L0.hands);
+    const rig = rigOf(T);
     const playing = anims.includes(anim) ? anim : 'idle';
     const holder = new THREE.Group(); holder.name = 'kestrel-body';
     const scale = (opts.height ? opts.height / L0.P.T : 1) * (n.raceK?.scale || 1);
@@ -379,9 +406,27 @@ export async function createKestrelCharacter(look, opts = {}) {
     }
   }
   function showLod(l) {
-    if (!asset.T.lods[l]) { asset.T.lods[l] = buildTemplate(asset.n, l); const m = new THREE.SkinnedMesh(asset.T.lods[l].geometry, material()); m.name = 'kestrel-lod' + l; m.bind(asset.skeleton, new THREE.Matrix4()); m.onBeforeRender = (r, s, cam) => { lastCam = cam; }; asset.holder.add(m); asset.meshes[l] = m; }
+    if (!asset.T.lods[l]) asset.T.lods[l] = buildTemplate(asset.n, l);
+    // batch 5: a template another body already built this LOD for still needs a mesh of its own here
+    if (!asset.meshes[l]) { const m = new THREE.SkinnedMesh(asset.T.lods[l].geometry, material()); m.name = 'kestrel-lod' + l; m.castShadow = true; m.bind(asset.skeleton, new THREE.Matrix4()); m.onBeforeRender = (r, s, cam) => { lastCam = cam; }; asset.holder.add(m); asset.meshes[l] = m; }
     lodNow = l;
     for (const [k, m] of Object.entries(asset.meshes)) m.visible = +k === l;
+  }
+  /**
+   * batch 5: switch to LOD `l` without a hitch — if this look's template has no such LOD yet it is built in slices
+   * (`slice()` between ~`budget` ms steps; the body keeps showing the LOD it has meanwhile). Resolves with the LOD shown.
+   */
+  async function wantLod(l, { slice = null, budget = 8 } = {}) {
+    l = l ? 1 : 0;
+    if (disposed) return lodNow;
+    lodMode = l;
+    if (asset.T.lods[l] || !slice) { if (lodNow !== l || !asset.meshes[l]) showLod(l); return lodNow; }
+    const T = asset.T;
+    lodPending = l;
+    try { await buildLodSliced(T, l, slice, budget); } finally { if (lodPending === l) lodPending = null; }
+    if (disposed || asset.T !== T || lodMode !== l) return lodNow;
+    showLod(l);
+    return lodNow;
   }
   function play(name, fade = 0.12, restart = false) {
     if (disposed) return;
@@ -414,6 +459,10 @@ export async function createKestrelCharacter(look, opts = {}) {
     get twist() { return { yaw: twist.yaw, side: twist.side, fwd: twist.fwd }; },
     get handsFree() { return handsFree; },
     get lod() { return lodNow; },
+    /** batch 5 (tools, tests): the body's proportions (rig.js), at rig scale. */
+    get proportions() { return (asset.T.lods[0] || asset.T.lods[1]).P; },
+    /** batch 5: the LOD being built in the background (wantLod), or null. */
+    get lodPending() { return lodPending; },
     metrics() { const h = asset.T.lods[0]?.P.T ?? asset.T.lods[1].P.T; return { totalHeight: h * asset.scale, height: h * asset.scale }; },
     stats() {
       const L = asset.T.lods[lodNow];
@@ -424,6 +473,8 @@ export async function createKestrelCharacter(look, opts = {}) {
     freeze(t) { frozen = t == null ? null : Math.max(0, +t || 0); },
     /** batch 4: the playing clip's length in seconds (tests sample clips through it). */
     clipDuration() { return action ? action.getClip().duration : 0; },
+    /** batch 5: the playing clip's key times (tests sample exactly where it was baked). */
+    clipTimes() { return action ? Array.from(action.getClip().tracks[0]?.times || []) : []; },
     /** How far one cycle of `walk` / `run` carries the body, in metres (a game sets the clip rate from its speed). */
     gaitDistance(name) { return gaitDistance(asset.rig, name) * asset.scale; },
     /** Portrait framing: the face's centre this far above the head bone, and the radius to frame (metres). */
@@ -433,6 +484,7 @@ export async function createKestrelCharacter(look, opts = {}) {
     setTwist(yaw = 0, side = 0, fwd = 0) { twist.yaw = +yaw || 0; twist.side = +side || 0; twist.fwd = +fwd || 0; },
     setExpression(name, weight = 1, fade = 0.2) { asset.face.setExpression(EXPRESSIONS.includes(name) ? name : 'neutral', weight, fade); },
     setLod(l) { lodMode = l === 'auto' ? 'auto' : (l ? 1 : 0); showLod(lodMode === 'auto' ? lodNow : lodMode); },
+    wantLod,
     update(dt) {
       if (disposed) return;
       const d = Math.min(0.1, Math.max(0, Number(dt) || 0));

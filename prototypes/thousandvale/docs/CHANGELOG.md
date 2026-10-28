@@ -1699,3 +1699,14 @@ Owner: "stuttering … usually smooth exploring, and once I start getting target
   hang on skirt bones the legs push (and take a shorter step), so no leg comes through a robe; measured over every class's
   tier-1 and tier-2 outfit in the game's clips (avatar-3d/kestrel/kit/README.md "Clothing (batch 4)",
   `avatar-3d/kestrel/kit/tests/clothes.test.js`). Without the switch nothing changes.
+
+## 2026-10-28 — Kestrel bodies, batch 5 (behind `?chars=kestrel` only)
+- Gear icons (armour, cloaks, packs, belts) are drawn on a plain Kestrel mannequin — one ash colour, a carved face with no
+  eyes — framed by its own table so each piece fills the icon (`ui/item-icons.js`, cache version `v6k1`; Chibi icons stay `v6`).
+- Mining and woodcutting swing the pick / hatchet with BOTH hands on the haft; the off hand slides down it into the blow
+  and the edge leads.
+- Far bodies use the low-detail mesh: built at LOD 1 past ~15 m, switching at 16 m out / 13 m in (the other mesh is
+  built in slices in the background; `actors.js` `KESTREL_LOD`, `kestrelLodFor`).
+- Sitting on the ground is a real cross-legged sit (the knees no longer cross); long capes (and robes' hems) fold back
+  over the seat or the grass instead of going through them when sitting or riding. avatar-3d/kestrel/kit/README.md
+  "Batch 5"; `avatar-3d/kestrel/kit/tests/batch5.test.js`, `tests/D/kestrel.spec.js`. Without the switch nothing changes.

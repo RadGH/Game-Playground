@@ -58,7 +58,8 @@ export function buildFace({ P, n, colors, lod = 0, parts = {}, add, hatFit = nul
   const S = COVER.SCALP, J = FACE_COVER.JAW, LF = FACE_COVER.LOWFACE;
   const mask = (y, th, hp) => (hair.scalp && hair.covers(y, th) ? S : 0) | (beard.covers(hp) ? J : 0) | (acc.covers(hp) ? LF : 0) | (hat ? hat.headMask(y, th, hp) : 0);   // batch 3: + the hat
   add(headPart(P, null, colors, { paint: [...beard.paint, ...marks.paint], mask }), { shade: 0.42 });
-  if (!hat || hat.face) for (const fp of faceParts(P, null, colors, null, { lod })) { if (hat && ((hat.ears === 'hide' && /^ear/.test(fp.name)) || (fp.name === 'animalEar' && hat.underHat))) continue; add(fp); }   // batch 3: not inside a closed helm; ears inside a helm / hood
+  // batch 5: a mannequin (n.mannequin, Thousandvale's gear icons) has no eyes, brows, lashes or teeth — only its ears
+  if (!hat || hat.face) for (const fp of faceParts(P, null, colors, null, { lod })) { if (n.mannequin && !/^ear/.test(fp.name)) continue; if (hat && ((hat.ears === 'hide' && /^ear/.test(fp.name)) || (fp.name === 'animalEar' && hat.underHat))) continue; add(fp); }   // batch 3: not inside a closed helm; ears inside a helm / hood
   for (const hp of hair.parts) add(hp);
   for (const bp of beard.parts) add(bp);
   for (const mp of marks.parts) add(mp);

@@ -23,7 +23,7 @@ import { makeHeadSurface, headToWorld, headWarp } from './face.js';
 const PI = Math.PI;
 const CROWN = 0.2415;
 
-export function hairKit(P, colors, { lod = 0, body = null, ears = 'free', earsShown = true, underHat = null, seed = 1, color2 = null } = {}) {
+export function hairKit(P, colors, { lod = 0, body = null, ears = 'free', earsShown = true, underHat = null, seed = 1, color2 = null, bodyPad = 0, belt = null } = {}) {
   const H = makeHeadSurface(P);
   const parts = [];
   const R = rng(seed);
@@ -40,6 +40,39 @@ export function hairKit(P, colors, { lod = 0, body = null, ears = 'free', earsSh
   // batch 3: a hat may give its own brim line `underHat.at(θ)` (hat-catalog.js: a helm's cheek guards, a hood's face
   // opening) instead of the cosine blend between the face and the nape
   const brim = underHat ? (typeof underHat.at === 'function' ? underHat.at : (th => lerp(underHat.front, underHat.back, (1 - Math.cos(th)) / 2))) : null;
+  // batch 3: a band round the hair (a circlet, a headband, a crown: hat-build.js bandFit) cinches it — within the band's
+  // height the hair is drawn in to just inside it (`belt` = { y(θ), lo, hi, r(θ) } head space), easing off over 3 cm
+  const cinch = belt ? (q => {
+    const th = Math.atan2(q[0], q[2]), y0 = belt.y(th), dy = q[1] < y0 + belt.lo ? y0 + belt.lo - q[1] : q[1] > y0 + belt.hi ? q[1] - y0 - belt.hi : 0;
+    if (dy > 0.03) return q;
+    const r = Math.hypot(q[0], q[2]), rm = belt.r(th) + 0.06 * smooth(0, 0.03, dy) ** 2;      // eased off over 3 cm
+    return r > rm ? [q[0] * rm / r, q[1], q[2] * rm / r] : q;
+  }) : (q => q);
+  /** batch 3: extra rows where a piece passes a band (its rows can be centimetres apart; the cinch needs vertices there) —
+   *  rows = the piece's rows, yOf(t) = its centre point (head space) at row t. */
+  const beltRows = (rows, at, dense = 0) => {
+    if (!belt) return rows;
+    // only where the piece passes the band AND stands out past it (what the cinch moves): the entry, the exit and the
+    // middle of each such stretch (a piece that stays under the band gets nothing)
+    const N = 32, extra = [];
+    let start = -1;
+    for (let i = 0; i <= N + 1; i++) {
+      let hit = false;
+      if (i <= N) {
+        const t = i / N, q = at(t), th = Math.atan2(q[0], q[2]), y0 = belt.y(th);
+        hit = q[1] > y0 + belt.lo - 0.026 && q[1] < y0 + belt.hi + 0.026 && Math.hypot(q[0], q[2]) > belt.r(th) - 0.001;
+      }
+      if (hit && start < 0) start = i;
+      if (!hit && start >= 0) {
+        const a = Math.max(0, start - 0.5) / N, b = Math.min(N, i - 0.5) / N; extra.push(a, b);
+        const k = dense ? Math.min(10, Math.ceil((b - a) / dense)) : (b - a > 0.08 ? 2 : 1);   // a cap (the hair's volume) gets rows every `dense`
+        for (let j = 1; j < k; j++) extra.push(a + (b - a) * j / k);
+        start = -1;
+      }
+    }
+    if (!extra.length) return rows;
+    return [...new Set([...rows, ...extra].map(t => Math.round(t * 1e4) / 1e4))].sort((a, b) => a - b);
+  };
 
   // ---- the skull and what a lock must stay outside of
   const headR = (y, th) => { const p = H.at(clamp(y, 0, CROWN - 0.001), th, { noFeatures: true }); return Math.hypot(p[0], p[2]); };
@@ -81,19 +114,19 @@ export function hairKit(P, colors, { lod = 0, body = null, ears = 'free', earsSh
     const nk = body.neck;
     if (nk && p[1] < P.headY + 0.02 && p[1] > nk.us[0]) {
       const cz = neckCZ(p[1]), th = Math.atan2(p[0], p[2] - cz), s = nk.at(p[1], th).p;
-      const need = Math.hypot(s[0], s[2] - cz) + off, r = Math.hypot(p[0], p[2] - cz);
+      const need = Math.hypot(s[0], s[2] - cz) + off + bodyPad * smooth(0.92, 0.62, Math.cos(th)), r = Math.hypot(p[0], p[2] - cz);   // batch 3: + bodyPad behind (hair over a fallen hood)
       if (r < need) { const k = need / (r || 1e-6); p = [p[0] * k, p[1], cz + (p[2] - cz) * k]; }
     }
     const T = body.torso;
     if (T && p[1] < T.yTop + 0.01 && p[1] > T.yBot) {
       const y = Math.min(p[1], T.yTop), cz = T.centreZ(y), th = Math.atan2(p[0], p[2] - cz), Rr = T.radiusAt(y, th);
       if (Rr) {
-        const need = Rr.r + off, r = Math.hypot(p[0], p[2] - Rr.cz);
+        const need = Rr.r + off + bodyPad * smooth(0.92, 0.62, Math.cos(th)) * (1 - smooth(T.yTop - 0.3, T.yTop - 0.4, y)), r = Math.hypot(p[0], p[2] - Rr.cz);
         if (r < need) { const k = need / (r || 1e-6); p = [p[0] * k, p[1], Rr.cz + (p[2] - Rr.cz) * k]; }
       }
     }
     for (const sg of [-1, 1]) {   // the deltoids (the arm's top in the A-pose)
-      const c = [sg * P.arm.sh[0], P.arm.sh[1] + 0.01, P.arm.sh[2]], need = 0.068 * Math.sqrt(P.W) + off;
+      const c = [sg * P.arm.sh[0], P.arm.sh[1] + 0.01, P.arm.sh[2]], need = 0.068 * Math.sqrt(P.W) + off + bodyPad;   // batch 3: + bodyPad (over a fallen hood's cowl)
       const d = sub(p, c), r = len(d);
       if (r < need) p = add(c, mul(d, need / (r || 1e-6)));
     }
@@ -143,6 +176,9 @@ export function hairKit(P, colors, { lod = 0, body = null, ears = 'free', earsSh
     const th = Math.atan2(q[0], q[2]), yp = Math.min(q[1], brim(th) + 0.004), y = Math.min(yp, CROWN - 0.002), r = headR(y, th) + 0.0035;
     return [Math.sin(th) * r, yp, Math.cos(th) * r];
   };
+  /** batch 3: a vertex of a piece that comes out from under a hat never stands above the rim's lip: it is tucked down
+   *  under it (pressing it in, as batch 2 did, stretched the piece's triangles through the lip). */
+  const tuck = (q) => { if (!brim) return q; const y = brim(Math.atan2(q[0], q[2])) - 0.0045; return q[1] > y ? [q[0], y, q[2]] : q; };
   /**
    * batch 3: a lock / tube that starts under the hat comes out FROM UNDER THE BRIM. The part above the brim is cut off
    * and the piece is re-rooted on the skull just under the brim where it crosses it, then resampled to the same number
@@ -150,13 +186,24 @@ export function hairKit(P, colors, { lod = 0, body = null, ears = 'free', earsSh
    * unpressed point standing 4-7 cm out through any hat: hats.test.js measures it.) Returns null for a piece too short
    * to keep; points further down that rise above the brim again are pressed as before.
    */
+  /** batch 3: a zone a hat keeps clear (a war helm's nasal: `underHat.avoid` = [{ t0, t1, y0, y1 }] in head space) */
+  const avoided = (pts) => underHat?.avoid?.some(z => pts.some(q => { const t = Math.atan2(q[0], q[2]); return t > z.t0 && t < z.t1 && q[1] > z.y0 && q[1] < z.y1; }));
   const reroot = (pts) => {
-    let k = 0; while (k < pts.length - 1 && above(pts[k], -0.004)) k++;
-    if (k === 0) return { pts: pts.map(press) };
-    const q = pts[k], th = Math.atan2(q[0], q[2]), yb = brim(th) - 0.005;
+    if (avoided(pts)) return null;
+    // the first point clearly under the rim (below its rolled lip), and where the piece goes back up under the hat
+    const below = q => !above(q, 0.006);
+    let k = 0; while (k < pts.length && !below(pts[k])) k++;
+    if (k >= pts.length) return null;
+    // (`underHat.floor(θ)`: a hood keeps the hair in its face opening above the jaw — below it, it is tucked in)
+    const fl = typeof underHat.floor === 'function' ? underHat.floor : null, sunk = q => fl && q[1] < fl(Math.atan2(q[0], q[2]));
+    let m = k + 1; while (m < pts.length && !above(pts[m], 0.006) && !sunk(pts[m])) m++;
+    if (k === 0 && m >= pts.length) return { pts };             // nothing under the hat
+    const q = pts[k], th = Math.atan2(q[0], q[2]), yb = brim(th) - 0.006;
     let root = q, n = null;
-    if (yb > 0.04 && yb < CROWN - 0.01) { const s = scalp(th, Math.min(yb, Math.max(q[1], yb - 0.03)), 0.004); root = s.p; n = s.n; }
-    const poly = [root, ...pts.slice(k).map(press)];
+    if (k > 0 && yb > 0.04 && yb < CROWN - 0.01) { const s = scalp(th, Math.min(yb, Math.max(q[1], yb - 0.03)), 0.004); root = s.p; n = s.n; }
+    // a piece that curls back up under the hat is tucked in: it stops at the rim
+    const poly = [root, ...pts.slice(k + 1, m)];
+    if (m < pts.length) { const a = pts[m - 1], b = pts[m], ya = sunk(b) ? fl(Math.atan2(b[0], b[2])) : brim(Math.atan2(a[0], a[2])) - 0.004, t = clamp((ya - a[1]) / ((b[1] - a[1]) || 1e-6), 0, 1); poly.push(add(mul(a, 1 - t), mul(b, t))); }
     const L = [0]; for (let i = 1; i < poly.length; i++) L.push(L[i - 1] + len(sub(poly[i], poly[i - 1])));
     const tot = L[L.length - 1];
     if (tot < 0.006) return null;
@@ -192,7 +239,7 @@ export function hairKit(P, colors, { lod = 0, body = null, ears = 'free', earsSh
         let o = offF(v, th, y) * (0.35 + 0.65 * smooth(0, 0.25, v)) + (v > 0.97 && crownEnd ? 0.001 : 0);
         if (pressed) o = Math.min(o, 0.003);
         if (lod) o = Math.max(o + 0.0015, 0.0035);        // the far head is coarser: stand a little further off it
-        return { p: W(add(p, mul(n, o))), w: [['head', 1]], v, th };
+        return { p: W(add(p, mul(n, o))), w: [['head', 1]], v, th };     // (a band sits ON the cap — the hair's volume — and is never cinched into it)
       },
       out: (p) => [p[0], p[1] - (P.chinY + 0.12 * P.HS), p[2] - P.headZ],
       color: (v, th, p, s) => {
@@ -248,7 +295,7 @@ export function hairKit(P, colors, { lod = 0, body = null, ears = 'free', earsSh
     let across = acrossIn ? norm(cross(acrossIn, t0)) : norm(cross(n, t0));     // `across` given = the blade's flat faces look that way (a crest)
     if (!Number.isFinite(across[0]) || len(acrossIn ? cross(acrossIn, t0) : cross(n, t0)) < 1e-4) across = [1, 0, 0];
     const shadeK = shade * (0.94 + R() * 0.12);
-    const rows = []; for (let i = 0; i <= steps; i++) rows.push(i / steps);
+    let rows = []; for (let i = 0; i <= steps; i++) rows.push(i / steps);
     const CR = (t) => {                // Catmull-Rom along the points
       const f = t * steps, i = Math.min(steps - 1, Math.floor(f)), u = f - i, q = P2pts;
       const p0 = q[Math.max(0, i - 1)], p1 = q[i], p2 = q[i + 1], p3 = q[Math.min(steps, i + 2)];
@@ -256,6 +303,7 @@ export function hairKit(P, colors, { lod = 0, body = null, ears = 'free', earsSh
       return [0, 1, 2].map(k => 0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * u + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * u3));
     };
     const bw = bones || ((q, t) => bodyW(q));
+    rows = beltRows(rows, CR);     // batch 3
     parts.push({
       name, us: rows, segs: sides, capEnd: true,
       theta: (j, k) => j / k * PI * 2 + (k === 3 ? PI / 2 : 0),
@@ -268,7 +316,7 @@ export function hairKit(P, colors, { lod = 0, body = null, ears = 'free', earsSh
         const ca = Math.cos(a), sa = Math.sin(a);
         const q = sides === 3 ? add(c, add(mul(A, ca * ww * 1.15), mul(O, sa * tt * (sa > 0 ? 1 : flat))))
           : add(c, add(mul(A, ca * ww), mul(O, sa * ww * (sa > 0 ? 1 : flat) * (th / Math.max(w, 1e-4)))));
-        return { p: W(brim ? press(q) : q), w: bw(c, t), t, a };     // batch 3: a blade's width / thickness never stands above the brim
+        return { p: W(cinch(brim ? tuck(q) : q)), w: bw(c, t), t, a };     // batch 3: a blade's width / thickness never stands above the rim
       },
       color(t, a, p, s) {
         let base = color ? color(s.t, s.a) : cmul(col, shadeK * lerp(0.7, 1.12, smooth(0, 0.75, s.t)));
@@ -300,6 +348,7 @@ export function hairKit(P, colors, { lod = 0, body = null, ears = 'free', earsSh
     let L = 0; for (let i = 1; i <= rows; i++) L += len(sub(samp[i], samp[i - 1]));
     const us = []; const nRows = braid ? Math.max(rows, Math.min(Math.round(L * braid * 2) + 2, rows * 2)) : rows;
     for (let i = 0; i <= nRows; i++) us.push(i / nRows);
+    const usB = beltRows(us, at); us.length = 0; us.push(...usB);     // batch 3: rows where it passes a band
     const bw = bones || ((q) => bodyW(q));
     parts.push({
       name, us, segs: sides, capStart, capEnd,
@@ -316,7 +365,7 @@ export function hairKit(P, colors, { lod = 0, body = null, ears = 'free', earsSh
         }
         const rx = Array.isArray(rr) ? rr[0] : rr, ry = Array.isArray(rr) ? rr[1] : rr * flat;
         const q = add(c, add(mul(A, Math.cos(aa) * rx), mul(B, Math.sin(aa) * ry)));
-        return { p: W(brim ? press(q) : q), w: bw(c, t), t, a: aa };     // batch 3: nor a tube's section
+        return { p: W(cinch(brim ? tuck(q) : q)), w: bw(c, t), t, a: aa };     // batch 3: nor a tube's section
       },
       color(t, a, p, s) {
         let base = color ? color(s.t, s.a) : cmul(col, 0.92 + 0.1 * Math.sin(s.a));
@@ -331,7 +380,7 @@ export function hairKit(P, colors, { lod = 0, body = null, ears = 'free', earsSh
     if (lod && minor) return;
     if (lod) { rows = Math.max(4, Math.round(rows * 0.6)); segs = Math.max(6, Math.round(segs * 0.6)); }
     if (brim && c[1] - r[1] > brim(Math.atan2(c[0], c[2])) - 0.004) return;
-    const us = Array.from({ length: rows + 1 }, (_, i) => i / rows);
+    const us = beltRows(Array.from({ length: rows + 1 }, (_, i) => i / rows), v => add(c, tilt ? tilt([0, Math.cos(PI * v) * r[1], Math.sin(PI * v) * r[2]]) : [0, Math.cos(PI * v) * r[1], Math.sin(PI * v) * r[2]]));   // batch 3
     const bw = bones || (() => [['head', 1]]);
     parts.push({
       name, us, segs, capStart: true, capEnd: true,
@@ -341,7 +390,7 @@ export function hairKit(P, colors, { lod = 0, body = null, ears = 'free', earsSh
         let d = [Math.cos(a) * sp * r[0] * k, cp * r[1] * k, Math.sin(a) * sp * r[2] * k];
         if (tilt) d = tilt(d);
         const q = add(c, d);
-        return { p: W(brim ? press(q) : q), w: bw(q, v), v, a };
+        return { p: W(cinch(brim ? tuck(q) : q)), w: bw(q, v), v, a };     // batch 3: tucked under the rim (was: pressed)
       },
       color: (v, a, p, s) => {
         let base = color ? color(s.v, s.a) : cmul(col, 0.9 + 0.15 * (1 - s.v));

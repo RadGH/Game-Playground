@@ -121,8 +121,11 @@ export function createRig(P, face, hands) {
   bone('hairA', 'head', face.hairA);
   bone('hairB', 'hairA', face.hairB);
   bone('hairC', 'hairB', face.hairC);
+  // batch 4: skirt bones (skirt.js) for a look that hangs cloth below the crotch — appended last, at the hip joint, so
+  // every other bone keeps its index and a look without them keeps 64 bones
+  if (P.skirtBones) for (let i = 0; i < 6; i++) bone('skirt' + i, 'hips', [0, P.hipY, 0]);
   const root = byName.root;
   root.updateMatrixWorld(true);
   const index = Object.fromEntries(bones.map((b, i) => [b.name, i]));
-  return { root, bones, byName, index, P, hands, face, height: P.T };
+  return { root, bones, byName, index, P, hands, face, height: P.T, stride: P.stride || null };   // batch 4: stride (clips.js gaits)
 }

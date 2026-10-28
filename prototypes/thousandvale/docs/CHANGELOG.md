@@ -1691,3 +1691,11 @@ Owner: "stuttering … usually smooth exploring, and once I start getting target
   the Kestrel stride. The editor gets a Body pick (masc / fem) first, and the server keeps `body.form` in a custom look.
 - Tests: `tests/D/kestrel.spec.js` (walk, swing, sit, fish, work, ride under the switch);
   `avatar-3d/kestrel/kit/tests/tv.test.js`. Item icons' shop mannequin stays Chibi.
+
+## 2026-10-28 — Kestrel bodies, batch 4: clothing (behind `?chars=kestrel` only)
+- Every top, bottom, pair of shoes and pair of gloves a look can name (27 / 12 / 12 / 4 reachable; 41 / 17 / 17 / 5 rows) is
+  built for the Kestrel body — robes, gowns, coats, mail, plate with pauldrons and tassets, kilts, greaves, sandals,
+  gauntlets — in its colour, trim, quality and tier-2 emblem; the stand-in shirt / trousers / boots are gone. Long garments
+  hang on skirt bones the legs push (and take a shorter step), so no leg comes through a robe; measured over every class's
+  tier-1 and tier-2 outfit in the game's clips (avatar-3d/kestrel/kit/README.md "Clothing (batch 4)",
+  `avatar-3d/kestrel/kit/tests/clothes.test.js`). Without the switch nothing changes.

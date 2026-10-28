@@ -72,7 +72,12 @@ async function cellsFor(mode) {
   return out;
 }
 
-function frameCamera(actor, view, frame, aspect) {
+function frameCamera(actor, view, frame, aspect, anim) {
+  if (anim === 'dead') {
+    // lying down: framed from above the head, on the head
+    const hb = new THREE.Vector3(); actor.parts.head.getWorldPosition(hb); const ch = new THREE.Vector3(); actor.parts.chest.getWorldPosition(ch);
+    const c = hb.clone().lerp(ch, 0.35); cam.aspect = aspect; cam.fov = 24; cam.position.set(c.x + 0.6, c.y + 1.3, c.z + 0.9); cam.lookAt(c); cam.updateProjectionMatrix(); return;
+  }
   const eb = new THREE.Vector3(); actor.parts.eyeL.getWorldPosition(eb);
   const er = new THREE.Vector3(); actor.parts.eyeR.getWorldPosition(er);
   eb.add(er).multiplyScalar(0.5);
@@ -115,7 +120,7 @@ async function draw() {
       for (let t = 0; t < T; t += 0.05) actor.update(Math.min(0.05, T - t));
       actor.update(c.lookAt ? 1.2 : 0.3);
       if (c.blink) { actor.setBlink(1); actor.update(0.016); }
-      frameCamera(actor, c.view || 'three', c.frame || qs.get('frame'), r.width / r.height);
+      frameCamera(actor, c.view || 'three', c.frame || qs.get('frame'), r.width / r.height, anim);
       renderer.setViewport(x, y, r.width, r.height); renderer.setScissor(x, y, r.width, r.height);
       renderer.setClearColor(bg); renderer.clear();
       renderer.render(scene, cam);

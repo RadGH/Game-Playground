@@ -20,6 +20,8 @@ const rim3 = (front, side, back) => th => rimAt({ front, side, back }, th);
 /** bump of width w (radians) round bearing c, mirrored to both sides */
 const sides = (th, c, w) => smooth(c - w, c - w * 0.4, Math.abs(th)) * (1 - smooth(c + w * 0.4, c + w, Math.abs(th)));
 const rowIx = (u, n) => Math.round(u * n);
+/** A brim stays flat over the hair next to the head and droops beyond (s = share of the way out). */
+const droop = s => Math.pow(Math.max(0, s - 0.32) / 0.68, 2);
 
 // ------------------------------------------------------------------------------------------------ a hat's frame
 /**
@@ -35,8 +37,11 @@ function hatFrame(K, rim, clear = CLEAR + 0.003) {
   const tilt = Math.atan2(yF - yB, zF - zB);                  // > 0: the front is higher
   const up = [0, Math.cos(tilt), -Math.sin(tilt)];
   const base = th => K.atY(th, rim(th), clear);
-  const radial = th => { const b = base(th), d = sub(b, c); const along = mul(up, d[0] * up[0] + d[1] * up[1] + d[2] * up[2]); return sub(d, along); };
-  const at = (th, h, k = 1, out = 0, dz = 0) => { const r = radial(th), rl = Math.hypot(...r) || 1; return add(add(c, mul(up, h)), add(mul(r, k + out / rl), [0, 0, dz])); };
+  const alongOf = th => { const d = sub(base(th), c); return d[0] * up[0] + d[1] * up[1] + d[2] * up[2]; };
+  const radial = th => { const d = sub(base(th), c); return sub(d, mul(up, alongOf(th))); };
+  // the band keeps its own shape (a notch over the ears, a lower back): its height along the axis is kept at the band and
+  // fades out up the crown, so the top still closes in one point
+  const at = (th, h, k = 1, out = 0, dz = 0) => { const r = radial(th), rl = Math.hypot(...r) || 1, al = alongOf(th) * (1 - smooth(0.0, 0.035, h)); return add(add(c, mul(up, al + h)), add(mul(r, k + out / rl), [0, 0, dz])); };
   return { c, up, base, radial, at, tilt };
 }
 
@@ -45,7 +50,7 @@ function crownSurface(K, F, rows, { segs = 30, top = true, color, ...look } = {}
   // a lathe in the hat's frame: rows are indices into `rows`
   const spec = K.lathe({ rows: rows.map(r => [r[0], r[1], r[2] || 0, 0]), fitY: 0.18, segs, capEnd: top && rows[rows.length - 1][1] === 0, color, ...look });
   if (!spec) return null;
-  spec.at = (u, th) => { const [h, k, dz = 0] = rows[Math.round(u)]; const hp = F.at(th, h, k, 0, dz); return { p: K.W(hp), w: [['head', 1]], hp, u, th }; };
+  spec.at = (u, th) => { const [h, k, dz = 0] = rows[Math.round(u)]; const hp = K.keepOff(F.at(th, h, k, 0, dz)); return { p: K.W(hp), w: [['head', 1]], hp, u, th }; };
   spec.out = (p, u) => { const [h, k, dz = 0] = rows[Math.round(u)]; return sub(p, K.W(add(F.at(0, h, 0, 0, dz), [0, 0, 0]))); };
   return spec;
 }
@@ -57,7 +62,7 @@ function brimOn(K, F, { width, lift: up = null, thick = 0.0045, segs = 40, color
   spec.at = (u, th0) => {
     const th = from != null ? lerp(from, to, th0) : th0;
     const [s0, side] = S7[Math.round(u)], s = Math.min(1, s0), w = typeof width === 'function' ? width(th) : width;
-    const hp = add(F.at(th, 0, 1, w * s0), mul(F.up, (up ? up(s, th) : 0) + side * thick * 0.5));
+    const hp = K.keepOff(add(F.at(th, 0, 1, w * s0), mul(F.up, (up ? up(s, th) : 0) + side * thick * 0.5)));
     return { p: K.W(hp), w: [['head', 1]], hp, u, th };
   };
   if (from != null) { spec.wrap = false; spec.theta = (j, n) => j / n; }
@@ -105,7 +110,7 @@ function barrel(K, rows, { segs = 30, color, bottom = -0.035, ...look }) {
   const spec = K.shell({ rim: () => bottom, rows: 4, lip: 0, color, ...look });
   if (!spec) return null;
   spec.us = R.map((_, i) => i); spec.capEnd = R[R.length - 1][1] < 1e-3; spec.segs = K.nseg(segs, 12);
-  spec.at = (u, th) => { const r = at(u, th); return { p: K.W(r.hp), w: [['head', 1]], hp: r.hp, u, th }; };
+  spec.at = (u, th) => { const r = at(u, th); const hp = K.keepOff(r.hp); return { p: K.W(hp), w: [['head', 1]], hp, u, th }; };
   return { spec, at };
 }
 /** Barrel rows that clear the head with its nose and jaw (head space; the male face is the larger). */
@@ -134,11 +139,30 @@ function barrelBand(K, { y0, y1, t0, t1, out = 0.0015, color, segs = 18, glow = 
     at: (u, th) => {
       const y = u <= 1 ? lerp(y0, y1, u) : lerp(y1, y0, u - 2);
       const b = barrelPoint(th, y), n = norm([b[0], 0, b[2]]), o = u === 0 || u === 3 ? out * 0.2 : out - inset;
-      const hp = add(b, mul(n, o));
+      const hp = K.keepOff(add(b, mul(n, o)));
       return { p: K.W(hp), w: [['head', 1]], hp, u, th };
     },
   });
 }
+
+// ---- edges shared by a hat's pieces and its fit line (the hair is cut exactly where the cover ends)
+const WAR = { base: rim3(0.176, 0.16, 0.11) };
+// one lower edge from the guard's front (high at the eye's corner) to the jaw, along the jaw to the curtain, down the nape
+WAR.guard = th => { const a = Math.abs(th); return a >= 0.74 && a <= 1.62 ? lerp(0.13, 0.062, smooth(0.74, 1.02, a)) : 1; };
+/** the hair is cut to the guards from the temples back (it would otherwise hang across a guard's front edge) */
+WAR.hair = th => { const a = Math.abs(th); return a < 0.45 ? 1 : a < 0.74 ? lerp(0.15, 0.13, smooth(0.45, 0.74, a)) : WAR.guard(th); };
+WAR.curtain = th => (Math.abs(th) >= 1.55 ? lerp(0.062, 0.035, smooth(1.6, 2.0, Math.abs(th))) : 1);
+const KNIGHT = { base: rim3(0.176, 0.148, 0.1) };
+KNIGHT.tail = th => (Math.abs(th) >= 1.4 ? lerp(0.1, 0.03, smooth(1.4, 2.3, Math.abs(th))) : 1);
+// a hood's / coif's shell covers the head down to a GENTLE rim (a steep one makes long facets that cut into the temple);
+// the sides of the face opening are the drape's front edge, standing at bearing OPEN from the rim down to the jaw
+const COIF_RIM = th => 0.196 - 0.166 * smooth(0.5, 1.7, Math.abs(th)), HOOD_RIM = th => 0.215 - 0.185 * smooth(0.55, 1.7, Math.abs(th));
+const COIF_OPEN = 0.9, HOOD_OPEN = 0.95;
+/** the drape's top: the shell's rim behind the opening, level with the opening's top corner in front of it */
+const frontTop = (rim, open) => th => (Math.abs(th) < open ? rim(open) : rim(th)) + 0.004;
+/** the hair is kept in the face opening (under the shell's rim there) and cut everywhere the hood / coif covers */
+const hoodFit = (rim, open, hem) => th => lerp(rim(th), hem, smooth(open - 0.02, open + 0.08, Math.abs(th)));
+const MAILCAP = rim3(0.176, 0.165, 0.112), WOLF = rim3(0.19, 0.12, 0.06);
 
 // ================================================================================================ the hats
 export const HATS = {
@@ -146,12 +170,13 @@ export const HATS = {
   cap: {
     fit: rim3(0.178, 0.168, 0.112),
     build(K, h) {
-      const fit = this.fit;
+      const fit = h.fit;
       K.shell({ rim: fit, clear: CLEAR, bulge: v => 0.004 * Math.sin(PI * v) + 0.002 * v, rows: 7, segs: 30, color: (v, th) => cmul(h.c, 1 - 0.18 * Math.max(...[0, 1, 2, 3, 4, 5].map(k => gauss(adiff(th, k * PI / 3), 0.035))) * smooth(0.15, 0.4, v)), shade: 0.35, name: 'hatCap' });
       K.blob({ c: [0, CROWN + CLEAR + 0.006, -0.002], r: [0.008, 0.005, 0.008], rows: 3, segs: 6, color: tone(h.c, 0.8), name: 'hatButton', minor: true });
       // the short peak at the front, stiff and a little dipped
       const rin = th => K.ringR(th, fit(th), CLEAR + 0.0035);
-      K.brim({ y: th => fit(th) + 0.001, inner: rin, width: th => 0.052 * Math.pow(Math.max(0, Math.cos(th)), 1.6), lift: (s) => -0.012 * s * s, thick: 0.004, segs: 30, color: tone(h.c, 0.85), name: 'hatPeak' });
+      const pw = th => 0.052 * Math.pow(Math.max(0, Math.cos(th)), 1.6) * (1 - smooth(0.75, 1.05, Math.abs(th)));
+      K.brim({ y: th => fit(th) + 0.001, inner: rin, width: pw, lift: (s, th) => -0.012 * s * s * pw(th) / 0.052, thick: 0.004, segs: 16, from: -1.05, to: 1.05, color: tone(h.c, 0.85), name: 'hatPeak' });
       return { brow: { y: 0.195 } };
     },
   },
@@ -162,25 +187,26 @@ export const HATS = {
       K.shell({ rim: base, clear: CLEAR + 0.001, bulge: v => 0.003 * Math.sin(PI * v), rows: 7, segs: 30, color: (v, th) => cmul(h.c, 1 - 0.3 * (gauss(th, 0.025) + gauss(adiff(th, PI / 2), 0.025) + gauss(adiff(th, -PI / 2), 0.025) + gauss(adiff(th, PI), 0.025)) * smooth(0.2, 0.5, v)), rough: 0.5, name: 'hatCap' });
       // ear flaps, laced at the bottom
       for (const sg of [-1, 1]) K.plate({ t0: sg > 0 ? PI / 2 - 0.62 : -PI / 2 - 0.62, t1: sg > 0 ? PI / 2 + 0.62 : -PI / 2 + 0.62, top: th => base(th) + 0.012, bot: th => lerp(base(th), 0.092, sides(th, PI / 2, 0.75)), clear: (s) => CLEAR + 0.001 + 0.016 * smooth(0, 0.6, s), thick: 0.004, rows: 4, segs: 7, color: (u) => (u > 5 ? tone(h.c, 0.6) : h.c), rough: 0.5, name: 'hatFlap' });
-      for (const sg of [-1, 1]) K.tube({ path: t => add(K.atY(sg * PI / 2, 0.096, CLEAR + 0.019), [0, -0.035 * t, 0.004 * t]), r: 0.0018, rows: 3, sides: 3, color: tone(h.c, 0.5), name: 'hatTie', minor: true });
+      for (const sg of [-1, 1]) if (!h.hairHangs(sg * PI / 2)) K.tube({ path: t => add(K.atY(sg * PI / 2, 0.096, CLEAR + 0.019), [0, -0.035 * t, 0.004 * t]), r: 0.0018, rows: 3, sides: 3, color: tone(h.c, 0.5), name: 'hatTie', minor: true });
       return { brow: { y: 0.192 } };
     },
   },
   bandana: {
     fit: rim3(0.18, 0.165, 0.11),
     build(K, h) {
-      const fit = this.fit, dot = lift(h.c, 0.7);
+      const fit = h.fit, dot = lift(h.c, 0.7);
       K.shell({ rim: fit, clear: CLEAR - 0.0012, bulge: v => 0.0015 * Math.sin(PI * v), rows: 7, segs: 30, ease: 0.8, color: (v, th) => { const a = (th / TAU) * 22, b = v * 9; const d = Math.hypot(a - Math.round(a), (b - Math.round(b)) * 0.8); return d < 0.17 ? dot : h.c; }, rough: 0.7, name: 'hatCloth' });
       const knot = K.atY(PI, fit(PI) + 0.012, CLEAR + 0.008);
       K.blob({ c: knot, r: [0.014, 0.011, 0.01], rows: 4, segs: 7, color: tone(h.c, 0.85), name: 'hatKnot' });
-      for (const sg of [-1, 1]) K.tube({ path: t => add(knot, [sg * (0.006 + 0.012 * t), -0.004 - 0.05 * t, -0.006 - 0.012 * t * t]), r: t => [0.011 * (1 - 0.7 * t), 0.0016], rows: 5, sides: 4, up: [0, 0, 1], color: h.c, rough: 0.7, name: 'hatTail' });
+      // the tails hang down the back of the head — unless hair does (a ponytail, long hair): then the knot alone
+      if (!h.hairHangs(PI)) for (const sg of [-1, 1]) K.tube({ path: t => add(knot, [sg * (0.006 + 0.012 * t), -0.004 - 0.05 * t, -0.006 - 0.012 * t * t]), r: t => [0.011 * (1 - 0.7 * t), 0.0016], rows: 5, sides: 4, up: [0, 0, 1], color: h.c, rough: 0.7, name: 'hatTail' });
       return { brow: { y: 0.195 } };
     },
   },
   feather_cap: {
     fit: rim3(0.182, 0.17, 0.122),
     build(K, h) {
-      const fit = this.fit;
+      const fit = h.fit;
       // a soft felt crown that leans back, a turned band, a feather tucked in on the +x side
       K.shell({ rim: fit, clear: CLEAR + 0.003, bulge: (v, th) => 0.011 * Math.sin(PI * Math.min(1, v * 1.2)) * (0.7 + 0.5 * Math.max(0, -Math.cos(th))) + 0.006 * v * Math.max(0, -Math.cos(th)), rows: 8, segs: 30, color: h.c, rough: 0.75, name: 'hatFelt' });
       K.loop({ y: th => fit(th) + 0.007, off: CLEAR + 0.0065, r: [0.0045, 0.0065], segs: 32, sides: 4, color: tone(h.c, 0.78), rough: 0.7, name: 'hatBand' });
@@ -210,13 +236,16 @@ export const HATS = {
   bolt_crown: {
     fit: rim3(0.19, 0.165, 0.105),
     build(K, h) {
-      const fit = this.fit, F = hatFrame(K, fit, CLEAR);
+      const fit = h.fit, F = hatFrame(K, fit, CLEAR);
       // a tall flat-top of dark hair: a squared block standing up off the skull, a straight fringe, a stitched brow
       crownSurface(K, F, [[0, 1.0], [0.03, 1.04], [0.07, 1.06], [0.1, 1.05], [0.104, 0.9], [0.106, 0.5], [0.107, 0]], { segs: 32, color: (u, th) => cmul(h.c, 0.85 + 0.15 * Math.abs(Math.sin(th * 9))), rough: 0.8, name: 'hatFlatTop' });
       K.plate({ t0: -0.8, t1: 0.8, top: 0.205, bot: 0.183, clear: CLEAR + 0.004, thick: 0.006, rows: 2, segs: 10, color: tone(h.c, 0.75), rough: 0.8, name: 'hatFringe' });
       const m = h.c2;
-      K.tube({ path: t => K.atY(lerp(-0.25, 0.3, t), 0.168, 0.0012), r: [0.0012, 0.0012], rows: 5, sides: 3, color: [0.2, 0.08, 0.08], name: 'hatScar', minor: true });
-      for (let k = 0; k < 5; k++) { const th = -0.2 + k * 0.11; K.tube({ path: t => K.atY(th, lerp(0.161, 0.175, t), 0.0014), r: 0.0009, rows: 1, sides: 3, color: [0.18, 0.08, 0.08], name: 'hatStitch', minor: true }); }
+      // a stitched scar across the brow (not under a fringe: the hair would hang through it)
+      if (!h.hairHangs(0)) {
+        K.tube({ path: t => K.atY(lerp(-0.25, 0.3, t), 0.168, 0.0012), r: [0.0012, 0.0012], rows: 5, sides: 3, color: [0.2, 0.08, 0.08], name: 'hatScar', minor: true });
+        for (let k = 0; k < 5; k++) { const th = -0.2 + k * 0.11; K.tube({ path: t => K.atY(th, lerp(0.161, 0.175, t), 0.0014), r: 0.0009, rows: 1, sides: 3, color: [0.18, 0.08, 0.08], name: 'hatStitch', minor: true }); }
+      }
       // the bolts, on the NECK (its own skin weights: they turn with it)
       for (const sg of [-1, 1]) {
         const yW = K.W([0, -0.035, 0])[1], az = K.axisZ(yW), sk = K.skinAround(yW, sg * PI / 2, az), w = sk.w;
@@ -231,7 +260,7 @@ export const HATS = {
   toadstool_cap: {
     fit: rim3(0.19, 0.175, 0.13),
     build(K, h) {
-      const fit = this.fit, F = hatFrame(K, fit, CLEAR);
+      const fit = h.fit, F = hatFrame(K, fit, CLEAR);
       const spots = [[0, 0.07], [0.9, 0.055], [-0.95, 0.06], [2.2, 0.06], [-2.1, 0.055], [1.6, 0.035], [-1.6, 0.03], [3.0, 0.05], [0.45, 0.025], [-0.4, 0.03]];
       const spot = (th, hh) => spots.some(([a, b]) => Math.hypot(adiff(th, a) * 0.11, hh - b) < 0.0135);
       const rows = [[-0.002, 1.0], [0.012, 1.7], [0.018, 1.95], [0.032, 1.95], [0.055, 1.72], [0.075, 1.32], [0.088, 0.82], [0.094, 0.35], [0.096, 0]];
@@ -244,47 +273,48 @@ export const HATS = {
   g5_cloth_wrap: {
     fit: rim3(0.176, 0.165, 0.105),
     build(K, h) {
-      const fit = this.fit;
+      const fit = h.fit;
       // a tall wound dome, three crossing turns, a jewel where they cross, a loose end down the back
       K.shell({ rim: fit, clear: CLEAR + 0.004, bulge: (v) => 0.016 * Math.sin(PI * Math.min(1, v * 1.15)) + 0.022 * v * v, rows: 8, segs: 30, color: (v, th) => cmul(h.c, 0.9 + 0.12 * Math.sin(v * 22 + th * 2)), rough: 0.75, name: 'hatWrap' });
       const turns = [[0.006, 0.0, 0.85], [0.022, 0.06, 0.6], [0.04, -0.07, 0.4]];
-      turns.forEach(([dy, tlt, k], i) => K.loop({ y: th => fit(th) + dy + tlt * Math.sin(th) * 0.05 + 0.02 * (1 - k) * Math.max(0, -Math.cos(th)), off: CLEAR + 0.0075 + 0.013 * (1 - k), r: [0.0065, 0.0075], segs: 32, sides: 5, color: i % 2 ? lift(h.c, 0.16) : tone(h.c, 0.86), rough: 0.75, name: 'hatTurn' }));
+      turns.forEach(([dy, tlt, k], i) => K.loop({ y: th => fit(th) + dy + tlt * Math.sin(th) * 0.05 + 0.02 * (1 - k) * Math.max(0, -Math.cos(th)), off: CLEAR + 0.0075 + 0.013 * (1 - k), r: [0.0065, 0.0075], segs: 30, sides: 4, color: i % 2 ? lift(h.c, 0.16) : tone(h.c, 0.86), rough: 0.75, name: 'hatTurn' }));
       const c = K.atY(0, fit(0) + 0.022, CLEAR + 0.017), n = K.normalY(0, fit(0) + 0.022);
       K.blob({ c, r: [0.011, 0.011, 0.003], ax: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], rows: 3, segs: 8, color: h.c2, metal: true, name: 'hatPlate' });
       gem(K, add(c, mul(n, 0.003)), n, 0.006, [0.6, 0.06, 0.08], 0.3);
       feather(K, [add(c, [0, 0.008, 0.002]), add(c, [0.004, 0.03, -0.004]), add(c, [0.01, 0.05, -0.016])], 0.006, lift(h.c2, 0.3));
-      const t0 = K.atY(-2.6, fit(-2.6) + 0.006, CLEAR + 0.012);
-      K.tube({ path: t => add(t0, [-0.012 * t, -0.006 - 0.1 * t, -0.016 * t * (1 - t) - 0.012 * t]), r: t => [0.018 * (1 - 0.5 * t), 0.003], rows: 6, sides: 4, up: [0, 0, 1], color: tone(h.c, 0.9), rough: 0.75, name: 'hatTail' });
+      const t0 = K.atY(-2.6, fit(-2.6) + 0.006, CLEAR + 0.012), nb = norm([Math.sin(-2.6), 0, Math.cos(-2.6)]);
+      // the loose end stands off the hair below the wrap; over hair that hangs there (long, a tail) it is tucked in
+      if (!h.hairHangs(-2.6)) K.tube({ path: t => add(add(t0, mul(nb, 0.03 * Math.sqrt(t))), [-0.012 * t, -0.006 - 0.1 * t, -0.012 * t]), r: t => [0.018 * (1 - 0.5 * t), 0.003], rows: 6, sides: 4, up: [0, 0, 1], color: tone(h.c, 0.9), rough: 0.75, name: 'hatTail' });
       return { brow: { p: add(c, mul(n, 0.004)), n, skip: true } };
     },
   },
 
   // ------------------------------------------------------------------ brimmed hats
   wide_brim: {
-    fit: rim3(0.183, 0.172, 0.122),
+    fit: rim3(0.183, 0.172, 0.142),
     build(K, h) {
-      const F = hatFrame(K, this.fit);
+      const F = hatFrame(K, h.fit);
       crownSurface(K, F, [[-0.003, 1.0], [0.03, 1.02], [0.06, 0.98], [0.08, 0.86], [0.088, 0.55], [0.09, 0]], { segs: 32, color: (u, th) => cmul(h.c, 1 - 0.25 * gauss(th, 0.18) * (u >= 3 ? 1 : 0)), rough: 0.75, name: 'hatCrown' });
       crownSurface(K, F, [[0.002, 1.012], [0.016, 1.018]], { segs: 32, top: false, color: tone(h.c, 0.55), rough: 0.6, name: 'hatBand' });
-      brimOn(K, F, { width: th => 0.072 + 0.01 * Math.cos(th), lift: (s, th) => -0.016 * s * s * (0.5 + 0.5 * Math.abs(Math.cos(th))) + 0.012 * s * s * Math.sin(th) ** 2, segs: 40, color: h.c, rough: 0.75, name: 'hatBrim' });
+      brimOn(K, F, { width: th => 0.072 + 0.01 * Math.cos(th), lift: (s, th) => -0.02 * droop(s) * (0.5 + 0.5 * Math.abs(Math.cos(th))) + 0.012 * droop(s) * Math.sin(th) ** 2, segs: 40, color: h.c, rough: 0.75, name: 'hatBrim' });
       return { brow: { p: F.at(0, 0.03, 1.02, 0.001), n: [0, 0.1, 1] } };
     },
   },
   straw: {
-    fit: rim3(0.183, 0.172, 0.122),
+    fit: rim3(0.183, 0.172, 0.142),
     build(K, h) {
-      const F = hatFrame(K, this.fit);
+      const F = hatFrame(K, h.fit);
       const weave = (u, th, s) => cmul(h.c, 0.86 + 0.16 * Math.abs(Math.sin(th * 40 + (s || u) * 30)));
-      crownSurface(K, F, [[-0.003, 1.0], [0.035, 0.99], [0.058, 0.93], [0.066, 0.62], [0.068, 0]], { segs: 32, color: (u, th) => weave(u, th), rough: 0.85, name: 'hatCrown' });
+      crownSurface(K, F, [[-0.003, 1.0], [0.04, 0.99], [0.075, 0.95], [0.088, 0.7], [0.091, 0]], { segs: 32, color: (u, th) => weave(u, th), rough: 0.85, name: 'hatCrown' });
       crownSurface(K, F, [[0.002, 1.012], [0.017, 1.016]], { segs: 32, top: false, color: h.c2, rough: 0.7, name: 'hatBand' });
-      brimOn(K, F, { width: 0.105, lift: (s, th) => -0.022 * s * s * (0.6 + 0.4 * Math.abs(Math.cos(th))), segs: 44, color: (u, th) => weave(u, th, u * 0.7), rough: 0.85, name: 'hatBrim' });
+      brimOn(K, F, { width: 0.105, lift: (s, th) => -0.026 * droop(s) * (0.6 + 0.4 * Math.abs(Math.cos(th))), segs: 44, color: (u, th) => weave(u, th, u * 0.7), rough: 0.85, name: 'hatBrim' });
       return { brow: { p: F.at(0, 0.03, 1.0, 0.002), n: [0, 0.1, 1] } };
     },
   },
   top_hat: {
     fit: rim3(0.188, 0.177, 0.13),
     build(K, h) {
-      const F = hatFrame(K, this.fit);
+      const F = hatFrame(K, h.fit);
       crownSurface(K, F, [[-0.003, 1.0], [0.02, 1.0], [0.08, 1.04], [0.15, 1.08], [0.158, 1.07], [0.16, 0.7], [0.1605, 0]], { segs: 32, color: h.c, rough: 0.4, name: 'hatCrown' });
       crownSurface(K, F, [[0.002, 1.006], [0.032, 1.009]], { segs: 32, top: false, color: h.c2, rough: 0.5, name: 'hatBand' });
       brimOn(K, F, { width: th => 0.034 + 0.006 * Math.abs(Math.cos(th)), lift: (s, th) => 0.018 * s * s * Math.sin(th) ** 2 - 0.004 * s * Math.cos(th) ** 2, segs: 36, color: h.c, rough: 0.4, name: 'hatBrim' });
@@ -292,10 +322,10 @@ export const HATS = {
     },
   },
   tricorn: {
-    fit: rim3(0.183, 0.172, 0.122),
+    fit: rim3(0.183, 0.172, 0.142),
     build(K, h) {
-      const F = hatFrame(K, this.fit);
-      crownSurface(K, F, [[-0.003, 1.0], [0.03, 0.99], [0.058, 0.93], [0.068, 0.7], [0.071, 0]], { segs: 30, color: h.c, rough: 0.7, name: 'hatCrown' });
+      const F = hatFrame(K, h.fit);
+      crownSurface(K, F, [[-0.003, 1.0], [0.04, 0.99], [0.075, 0.94], [0.089, 0.7], [0.092, 0]], { segs: 30, color: h.c, rough: 0.7, name: 'hatCrown' });
       // the brim turned up into three walls that meet in points at the front and the two back corners
       const corner = th => Math.max(gauss(adiff(th, 0), 0.32), gauss(adiff(th, 2.1), 0.32), gauss(adiff(th, -2.1), 0.32));
       brimOn(K, F, { width: th => 0.05 + 0.03 * corner(th), lift: (s, th) => (0.012 * s + 0.05 * s * s) * (1 - 0.82 * corner(th)), segs: 48, color: (u, th) => (u >= 2 && u <= 4 ? h.c2 : h.c), rough: 0.7, name: 'hatBrim' });
@@ -307,23 +337,23 @@ export const HATS = {
     },
   },
   wizard: {
-    fit: rim3(0.183, 0.172, 0.122),
+    fit: rim3(0.183, 0.172, 0.142),
     build(K, h) {
-      const F = hatFrame(K, this.fit), under = tone(h.c, 0.72);
+      const F = hatFrame(K, h.fit), under = tone(h.c, 0.72);
       crownSurface(K, F, [[-0.003, 1.0], [0.03, 0.9], [0.07, 0.7, -0.004], [0.12, 0.47, -0.012], [0.17, 0.27, -0.03], [0.21, 0.12, -0.06], [0.232, 0.04, -0.09], [0.238, 0, -0.105]], { segs: 30, color: (u, th) => cmul(h.c, 0.95 + 0.08 * Math.sin(th * 3 + u)), rough: 0.7, name: 'hatCone' });
       crownSurface(K, F, [[0.0, 1.01], [0.014, 0.97]], { segs: 30, top: false, color: tone(h.c, 0.6), rough: 0.6, name: 'hatBand' });
-      brimOn(K, F, { width: th => 0.085 + 0.008 * Math.cos(th), lift: (s, th) => -0.012 * s * s + 0.004 * Math.sin(th * 3) * s, segs: 40, color: h.c, under, rough: 0.7, name: 'hatBrim' });
+      brimOn(K, F, { width: th => 0.085 + 0.008 * Math.cos(th), lift: (s, th) => -0.014 * droop(s) + 0.004 * Math.sin(th * 3) * droop(s), segs: 40, color: h.c, under, rough: 0.7, name: 'hatBrim' });
       return { brow: { p: F.at(0, 0.03, 0.9, 0.002), n: norm([0, 0.3, 1]) } };
     },
   },
   witch_hat: {
-    fit: rim3(0.183, 0.172, 0.122),
+    fit: rim3(0.183, 0.172, 0.142),
     build(K, h) {
-      const F = hatFrame(K, this.fit);
+      const F = hatFrame(K, h.fit);
       // a tall crooked cone that bends back, then hooks its tip
       crownSurface(K, F, [[-0.003, 1.0], [0.035, 0.86], [0.08, 0.66, -0.006], [0.13, 0.46, -0.02], [0.18, 0.3, -0.05], [0.215, 0.18, -0.09], [0.235, 0.09, -0.13], [0.24, 0.035, -0.165], [0.236, 0, -0.19]], { segs: 30, color: h.c, rough: 0.75, name: 'hatCone' });
       crownSurface(K, F, [[0.002, 1.006], [0.022, 0.95]], { segs: 30, top: false, color: h.c2, rough: 0.6, name: 'hatBand' });
-      brimOn(K, F, { width: th => 0.105 + 0.012 * Math.cos(th), lift: (s, th) => -0.016 * s * s + 0.008 * s * s * Math.sin(th * 4) + 0.01 * s * s * Math.max(0, Math.cos(th)), segs: 44, color: h.c, rough: 0.75, name: 'hatBrim' });
+      brimOn(K, F, { width: th => 0.105 + 0.012 * Math.cos(th), lift: (s, th) => -0.018 * droop(s) + 0.008 * droop(s) * Math.sin(th * 4) + 0.01 * droop(s) * Math.max(0, Math.cos(th)), segs: 44, color: h.c, rough: 0.75, name: 'hatBrim' });
       const b = F.at(0, 0.012, 1.006, 0.002);
       K.blob({ c: b, r: [0.012, 0.009, 0.0025], rows: 2, segs: 4, color: [0.85, 0.66, 0.2], metal: true, name: 'hatBuckle' });
       K.blob({ c: add(b, [0, 0, 0.0018]), r: [0.007, 0.0045, 0.002], rows: 2, segs: 4, color: h.c2, name: 'hatBuckle', minor: true });
@@ -331,26 +361,26 @@ export const HATS = {
     },
   },
   candy_corn_hat: {
-    fit: rim3(0.183, 0.172, 0.122),
+    fit: rim3(0.183, 0.172, 0.142),
     build(K, h) {
-      const F = hatFrame(K, this.fit), white = [0.95, 0.9, 0.78];
-      const rows = [[-0.003, 1.0], [0.04, 0.84], [0.08, 0.66, -0.004], [0.12, 0.48, -0.01], [0.16, 0.3, -0.018], [0.2, 0.13, -0.028], [0.222, 0.03, -0.034], [0.226, 0, -0.035]];
+      const F = hatFrame(K, h.fit), white = [0.95, 0.9, 0.78];
+      const rows = [[-0.003, 1.0], [0.02, 0.98], [0.045, 0.9], [0.08, 0.72, -0.004], [0.12, 0.52, -0.01], [0.16, 0.32, -0.018], [0.2, 0.14, -0.028], [0.222, 0.03, -0.034], [0.226, 0, -0.035]];
       crownSurface(K, F, rows, { segs: 26, color: (u) => { const hh = rows[Math.round(u)][0]; return hh < 0.085 ? h.c2 : hh < 0.165 ? h.c : white; }, rough: 0.45, name: 'hatCone' });
-      K.loop({ y: th => this.fit(th) + 0.004, off: CLEAR + 0.005, r: [0.008, 0.008], segs: 30, sides: 6, color: h.c2, rough: 0.45, name: 'hatRoll' });
+      K.loop({ y: th => h.fit(th) + 0.004, off: CLEAR + 0.005, r: [0.008, 0.008], segs: 30, sides: 6, color: h.c2, rough: 0.45, name: 'hatRoll' });
       return { brow: null };
     },
   },
   g5_leather_slouch: {
-    fit: rim3(0.183, 0.172, 0.122),
+    fit: rim3(0.183, 0.172, 0.142),
     build(K, h) {
-      const F = hatFrame(K, this.fit);
+      const F = hatFrame(K, h.fit);
       // a soft dented crown (pinched at the front), a wide brim pinned up flat against the crown on the +x side
       const dent = th => 0.12 * gauss(th, 0.5);
-      const crownSpec = crownSurface(K, F, [[-0.003, 1.0], [0.035, 1.0], [0.065, 0.95], [0.082, 0.78], [0.086, 0.45], [0.084, 0]], { segs: 30, color: h.c, rough: 0.7, name: 'hatCrown' });
+      const crownSpec = crownSurface(K, F, [[-0.003, 1.0], [0.04, 1.0], [0.074, 0.95], [0.09, 0.78], [0.095, 0.45], [0.094, 0]], { segs: 30, color: h.c, rough: 0.7, name: 'hatCrown' });
       if (crownSpec) { const at = crownSpec.at; crownSpec.at = (u, th) => { const r = at(u, th); if (u >= 2) { const k = dent(th) * smooth(1, 4, u); r.hp = add(r.hp, mul(norm(F.radial(th)), -k * 0.06)); r.p = K.W(r.hp); } return r; }; }
       crownSurface(K, F, [[0.002, 1.012], [0.02, 1.014]], { segs: 30, top: false, color: tone(h.c, 0.55), rough: 0.6, name: 'hatBand' });
       const pin = th => Math.pow(Math.max(0, Math.sin(th)), 2);
-      brimOn(K, F, { width: th => 0.09 - 0.035 * pin(th), lift: (s, th) => lerp(-0.018 * s * s * (0.4 + Math.abs(Math.cos(th))), 0.09 * s, pin(th)), segs: 40, color: h.c, rough: 0.7, name: 'hatBrim' });
+      brimOn(K, F, { width: th => 0.09 - 0.035 * pin(th), lift: (s, th) => lerp(-0.02 * droop(s) * (0.4 + Math.abs(Math.cos(th))), 0.09 * s, pin(th)), segs: 40, color: h.c, rough: 0.7, name: 'hatBrim' });
       for (let k = 0; k < 5; k++) { const th = -0.6 + k * 0.3, p = F.at(th, 0.022, 1.014, 0.001); K.tube({ path: t => add(p, mul(F.up, 0.012 * t)), r: t => 0.0035 * (1 - t) + 0.0004, rows: 2, sides: 4, color: h.c2, name: 'hatTooth', minor: true }); }
       const pp = F.at(PI / 2, 0.05, 1.0, 0.012);
       gem(K, pp, [1, 0, 0], 0.006, [0.85, 0.66, 0.2], 0);
@@ -361,13 +391,13 @@ export const HATS = {
 
   // ------------------------------------------------------------------ open-faced helms
   helmet: {
-    fit: rim3(0.172, 0.163, 0.1),
-    build(K, h) { helmBase(K, h, this.fit); return { brow: { y: 0.19, off: 0.011 } }; },
+    fit: rim3(0.176, 0.163, 0.1),
+    build(K, h) { helmBase(K, h, h.fit); return { brow: { y: 0.19, off: 0.011 } }; },
   },
   horned_helm: {
-    fit: rim3(0.172, 0.163, 0.1),
+    fit: rim3(0.176, 0.163, 0.1),
     build(K, h) {
-      helmBase(K, h, this.fit);
+      helmBase(K, h, h.fit);
       for (const sg of [-1, 1]) {
         const r0 = K.atY(sg * 1.45, 0.2, CLEAR + 0.006);
         horn(K, [r0, add(r0, [sg * 0.03, 0.012, 0.004]), add(r0, [sg * 0.058, 0.04, 0.0]), add(r0, [sg * 0.066, 0.08, -0.012]), add(r0, [sg * 0.058, 0.11, -0.028])], 0.014, [0.82, 0.76, 0.6]);
@@ -376,9 +406,9 @@ export const HATS = {
     },
   },
   rune_helm: {
-    fit: rim3(0.17, 0.158, 0.098),
+    fit: rim3(0.175, 0.158, 0.098),
     build(K, h) {
-      const fit = this.fit, st = h.c, glow = h.c2;
+      const fit = h.fit, st = h.c, glow = h.c2;
       K.shell({ rim: fit, clear: CLEAR + 0.0045, bulge: v => 0.002 * Math.sin(PI * v), rows: 7, segs: 30, color: st, metal: true, lip: 0.006, name: 'hatHelm' });
       K.loop({ y: th => fit(th) + 0.006, off: CLEAR + 0.01, r: [0.008, 0.009], segs: 32, sides: 6, color: tone(st, 0.75), metal: true, name: 'hatRoll' });
       K.loop({ y: th => fit(th) + 0.028, off: CLEAR + 0.0058, r: [0.0016, 0.006], segs: 32, sides: 4, color: tone(st, 0.5), metal: true, name: 'hatRuneBand' });
@@ -394,9 +424,10 @@ export const HATS = {
     },
   },
   war_helm: {
-    fit: th => Math.min(rim3(0.172, 0.16, 0.11)(th), lerp(0.2, 0.06, sides(th, 1.15, 0.42)), lerp(0.2, 0.035, smooth(1.5, 1.9, Math.abs(th)))),
+    fit: th => Math.min(WAR.base(th), WAR.hair(th), WAR.curtain(th)),
+    avoid: [{ t0: -0.24, t1: 0.24, y0: 0.1, y1: 0.19 }],     // the nasal runs down the middle of the fringe
     build(K, h) {
-      const base = rim3(0.172, 0.16, 0.11), st = h.c, dk = tone(st, 0.62);
+      const base = WAR.base, st = h.c, dk = tone(st, 0.62);
       K.shell({ rim: base, clear: CLEAR + 0.0035, bulge: v => 0.002 * Math.sin(PI * v), rows: 7, segs: 30, color: st, metal: true, name: 'hatHelm' });
       K.loop({ y: th => base(th) + 0.004, off: CLEAR + 0.0065, r: [0.003, 0.006], segs: 32, color: dk, metal: true, name: 'hatBrow' });
       K.tube({ path: t => K.onRay(0, lerp(0.6, PI - 0.7, t), CLEAR + 0.006), r: [0.003, 0.004], rows: 8, sides: 4, color: dk, metal: true, name: 'hatRidge' });
@@ -404,21 +435,21 @@ export const HATS = {
       K.plate({ t0: -0.075, t1: 0.075, top: 0.18, bot: 0.112, clear: s => CLEAR + 0.004 + 0.004 * s, thick: 0.003, rows: 3, segs: 2, color: st, metal: true, name: 'hatNasal' });
       // cheek guards hung from the brim down the cheeks, a mail curtain at the back of the neck
       for (const sg of [-1, 1]) {
-        K.plate({ t0: sg > 0 ? 0.74 : -1.56, t1: sg > 0 ? 1.56 : -0.74, top: th => base(th) + 0.01, bot: th => lerp(0.13, 0.062, Math.pow(sides(th, 1.15, 0.42), 0.7)), clear: s => CLEAR + 0.0045 + 0.0035 * s, thick: 0.004, rows: 4, segs: 8, color: (u) => (u === 5 ? dk : st), metal: true, name: 'hatCheek' });
+        K.plate({ t0: sg > 0 ? 0.74 : -1.62, t1: sg > 0 ? 1.62 : -0.74, top: th => base(th) + 0.01, bot: WAR.guard, clear: s => CLEAR + 0.0045 + 0.0035 * s, thick: 0.004, rows: 4, segs: 8, color: (u) => (u === 5 ? dk : st), metal: true, name: 'hatCheek' });
         for (const [y, th] of [[0.15, sg * 1.3], [0.09, sg * 1.18]]) stud(K, K.atY(th, y, CLEAR + 0.009 + (y < 0.1 ? 0.003 : 0)), [Math.sin(th), 0, Math.cos(th)], 0.003, h.trim);
       }
       const rows = 6;
-      K.plate({ t0: 1.5, t1: TAU - 1.5, top: th => base(th) + 0.01, bot: th => lerp(0.11, 0.035, smooth(1.5, 1.9, Math.abs(Math.atan2(Math.sin(th), Math.cos(th))))), clear: s => CLEAR + 0.004 + 0.008 * s, thick: 0.004, rows, segs: 12, color: (u, th) => (Math.round(u) % 2 ? lift(h.dark, 0.25) : tone(h.dark, 0.7)), metal: true, name: 'hatCurtain' });
+      K.plate({ t0: 1.55, t1: TAU - 1.55, top: th => base(th) + 0.01, bot: WAR.curtain, clear: s => CLEAR + 0.004 + 0.008 * s, thick: 0.004, rows, segs: 12, color: (u, th) => (Math.round(u) % 2 ? lift(h.dark, 0.25) : tone(h.dark, 0.7)), metal: true, name: 'hatCurtain' });
       return { brow: { y: 0.19, off: 0.012 } };
     },
   },
   plate_helm: {
-    fit: th => Math.min(rim3(0.172, 0.148, 0.1)(th), lerp(0.2, 0.03, smooth(1.4, 2.3, Math.abs(th)))),
+    fit: th => Math.min(KNIGHT.base(th), KNIGHT.tail(th)),
     build(K, h) {
-      const base = rim3(0.172, 0.148, 0.1), st = h.c, dk = tone(st, 0.6);
+      const base = KNIGHT.base, st = h.c, dk = tone(st, 0.6);
       K.shell({ rim: base, clear: CLEAR + 0.004, bulge: (v, th) => 0.004 * Math.sin(PI * v) + 0.006 * v * v * Math.max(0, -Math.cos(th)), rows: 8, segs: 30, color: st, metal: true, name: 'hatHelm' });
       // the sallet's tail flaring out over the nape
-      K.plate({ t0: 1.4, t1: TAU - 1.4, top: th => base(th) + 0.012, bot: th => lerp(0.1, 0.03, smooth(1.4, 2.3, Math.abs(Math.atan2(Math.sin(th), Math.cos(th))))), clear: s => CLEAR + 0.004 + 0.022 * s * s, thick: 0.004, rows: 4, segs: 12, color: st, metal: true, name: 'hatTail' });
+      K.plate({ t0: 1.4, t1: TAU - 1.4, top: th => base(th) + 0.012, bot: KNIGHT.tail, clear: s => CLEAR + 0.004 + 0.022 * s * s, thick: 0.004, rows: 4, segs: 12, color: st, metal: true, name: 'hatTail' });
       // the visor, pushed up: a curved plate standing proud of the brow, pierced with a dark slit
       K.plate({ t0: -1.05, t1: 1.05, top: 0.236, bot: 0.188, clear: s => 0.018 + 0.004 * s, thick: 0.004, rows: 3, segs: 12, color: (u) => (u === 2 ? [0.03, 0.03, 0.035] : st), metal: true, name: 'hatVisor' });
       for (const sg of [-1, 1]) stud(K, K.atY(sg * 1.35, 0.2, CLEAR + 0.008), [Math.sin(sg * 1.35), 0, Math.cos(sg * 1.35)], 0.006, h.trim);
@@ -429,9 +460,9 @@ export const HATS = {
     },
   },
   g5_mail_cap: {
-    fit: opening(0.215, 0.95, 1.2, -0.17),
+    fit: th => lerp(MAILCAP(th), -0.17, smooth(0.95, 1.2, Math.abs(th))),
     build(K, h) {
-      const base = rim3(0.172, 0.165, 0.112), st = h.c, mail = h.c2;
+      const base = MAILCAP, st = h.c, mail = h.c2;
       // a segmented conical cap, four ribs to a finial, a riveted brow band
       const cone = (v) => 0.03 * v * v;
       K.shell({ rim: base, clear: CLEAR + 0.0035, bulge: cone, rows: 7, segs: 28, color: st, metal: true, name: 'hatHelm' });
@@ -446,9 +477,9 @@ export const HATS = {
     },
   },
   wolf_helm: {
-    fit: th => Math.min(rim3(0.19, 0.12, 0.06)(th), lerp(0.25, -0.2, smooth(2.0, 2.6, Math.abs(th)))),
+    fit: th => lerp(WOLF(th), -0.34, smooth(1.82, 1.92, Math.abs(th))),
     build(K, h) {
-      const base = rim3(0.19, 0.12, 0.06), fur = h.c, belly = lift(fur, 0.35), dk = tone(fur, 0.55);
+      const base = WOLF, fur = h.c, belly = lift(fur, 0.35), dk = tone(fur, 0.55);
       const furC = (v, th) => cmul(fur, 0.86 + 0.18 * Math.abs(Math.sin(th * 11 + v * 7)));
       K.shell({ rim: base, clear: CLEAR + 0.006, bulge: v => 0.006 * Math.sin(PI * v), rows: 8, segs: 30, color: furC, rough: 0.9, name: 'hatPelt' });
       // the wolf's head over the brow: a muzzle, a nose, amber eyes, two upright ears
@@ -466,9 +497,13 @@ export const HATS = {
       // the pelt down the back, and its forelegs knotted over the shoulders
       K.drape({ top: th => base(th) + 0.01, hem: th => -0.33 - 0.12 * gauss(adiff(th, PI), 0.5), gap: s => CLEAR + 0.007 + 0.006 * s, from: 1.9, to: 1.9, rows: 7, segs: 16, color: (u, th) => furC(u, th), rough: 0.9, name: 'hatPelt' });
       for (const sg of [-1, 1]) {
-        const pts = [-0.1, -0.15, -0.2, -0.25].map((y, i) => { const yW = K.W([0, y, 0])[1], th = sg * lerp(1.7, 0.6, i / 3), az = K.axisZ(yW), sk = K.skinAround(yW, th, az); return { q: K.toHead([Math.sin(th) * (sk.r + 0.02), yW, az + Math.cos(th) * (sk.r + 0.02)]), w: sk.w }; });
-        const leg = K.tube({ path: t => { const f = t * 3, i = Math.min(2, Math.floor(f)), u = f - i; return add(mul(pts[i].q, 1 - u), mul(pts[i + 1].q, u)); }, r: t => 0.014 * (1 - 0.35 * t), rows: 6, sides: 6, color: furC(0.5, 1), rough: 0.9, name: 'hatLeg' });
-        if (leg) { const at = leg.at; leg.at = (u, th) => { const r = at(u, th), i = Math.min(3, Math.round(u * 3)); return { ...r, w: pts[i].w }; }; }
+        // the pelt's forelegs: thick, lying on the collarbone and knotted at the breastbone, each ending in a paw
+        const pts = [-0.11, -0.16, -0.2, -0.235].map((y, i) => { const yW = K.W([0, y, 0])[1], th = sg * lerp(1.65, 0.32, i / 3), az = K.axisZ(yW), sk = K.skinAround(yW, th, az), rr = sk.r + 0.024; return { q: K.toHead([Math.sin(th) * rr, yW, az + Math.cos(th) * rr]), w: sk.w }; });
+        const along = t => { const f = t * 3, i = Math.min(2, Math.floor(f)), u = f - i; return add(mul(pts[i].q, 1 - u), mul(pts[i + 1].q, u)); };
+        const legW = (u) => pts[Math.min(3, Math.round(u * 3))].w;
+        const leg = K.tube({ path: along, r: t => [0.022 * (1 - 0.25 * t), 0.014], rows: 6, sides: 6, up: [0, 0, 1], color: (t, a) => (Math.sin(a) > 0.2 ? furC(t, a) : tone(fur, 0.75)), rough: 0.9, name: 'hatLeg' });
+        const paw = K.blob({ c: pts[3].q, r: [0.017, 0.013, 0.015], rows: 4, segs: 7, color: dk, rough: 0.9, name: 'hatLeg' });
+        for (const s of [leg, paw]) if (s) { const at = s.at; s.at = (u, th) => ({ ...at(u, th), w: s === leg ? legW(u) : pts[3].w }); }
       }
       return { brow: { p: add(m0, [0, 0.022, 0.012]), n: norm([0, 0.7, 0.7]) } };
     },
@@ -563,38 +598,49 @@ export const HATS = {
     build(K, h) {
       const sheet = h.c, hole = [0.06, 0.06, 0.09];
       const eyes = (th, y) => [-1, 1].some(sg => Math.hypot(adiff(th, sg * 0.42) * 0.11, (y - 0.13) * 0.8) < 0.016) || Math.hypot(th * 0.1, y - 0.075) < 0.008;
-      K.shell({ rim: () => 0.03, clear: 0.017, bulge: (v, th, e) => 0.006 * Math.max(0, Math.cos(th)) * (1 - v), rows: 8, segs: 30, lip: 0, color: (v, th, hp) => (hp && Math.cos(th) > 0.5 && eyes(th, hp[1]) ? hole : sheet), rough: 0.8, name: 'hatSheet' });
-      K.drape({ top: 0.03, hem: th => -0.42 + 0.03 * Math.sin(th * 6) - 0.05 * Math.cos(th) ** 2, gap: s => 0.017 + 0.02 * s, rows: 7, segs: 32, color: (u, th) => cmul(sheet, 0.93 + 0.07 * Math.cos(th * 6)), rough: 0.8, name: 'hatSheet' });
+      K.shell({ rim: () => 0.03, clear: 0.017, bulge: (v, th, e) => 0.006 * Math.max(0, Math.cos(th)) * (1 - v), rows: 8, segs: 30, lip: 0, color: sheet, rough: 0.8, name: 'hatSheet' });
+      // the eye holes and the little 'oo' mouth: dark ovals laid just proud of the sheet (vertex colour alone smeared)
+      for (const [th, y, rx, ry] of [[-0.42, 0.135, 0.016, 0.022], [0.42, 0.135, 0.016, 0.022], [0, 0.075, 0.011, 0.009]]) {
+        const p = K.atY(th, y, 0.017 + 0.006 * Math.cos(th) * 0.6 + 0.0015), n = K.normalY(th, y), X = norm(cross([0, 1, 0], n)), Y = cross(n, X);
+        K.blob({ c: p, r: [rx, ry, 0.0018], ax: [X, Y, n], rows: 3, segs: 12, color: hole, rough: 0.9, name: 'hatHole' });
+      }
+      void eyes;
+      // a poncho's hem: short over the arms (they come out under it in every clip), long in front and behind, wavy
+      K.drape({ top: 0.03, hem: th => -0.17 - 0.27 * Math.cos(th) ** 2 + 0.025 * Math.sin(th * 6), gap: s => 0.019 + 0.022 * s, rows: 11, segs: 32, color: (u, th) => cmul(sheet, 0.93 + 0.07 * Math.cos(th * 6)), rough: 0.8, name: 'hatSheet' });
       return { brow: null };
     },
   },
 
   // ------------------------------------------------------------------ hoods
   chain_coif: {
-    fit: opening(0.212, 0.88, 1.15, -0.2),
+    fit: hoodFit(COIF_RIM, COIF_OPEN, -0.2),
     build(K, h) {
-      const st = h.c, R = 16, rim = opening(0.196, 0.9, 1.15, 0.03);
+      const st = h.c, R = 16, rim = COIF_RIM;
       const M = MAIL(K, h, R);
-      K.shell({ rim, clear: CLEAR + 0.0055, bulge: M.bulge, rows: R, segs: 28, color: M.color, metal: true, lip: 0.004, name: 'hatCoif' });
+      K.shell({ rim, clear: CLEAR + 0.0055, bulge: M.bulge, rows: R, segs: 34, color: M.color, metal: true, lip: 0.004, lipIn: 0.009, name: 'hatCoif' });
       // a leather binding round the face opening only (from jaw to jaw over the brow)
-      K.tube({ path: t => { const th = lerp(-1.12, 1.12, t); return K.atY(th, rim(th) + 0.003, CLEAR + 0.0075); }, r: [0.0032, 0.0038], rows: 16, sides: 4, color: [0.16, 0.11, 0.08], rough: 0.6, name: 'hatBinding' });
+      K.tube({ path: t => { const th = lerp(-COIF_OPEN, COIF_OPEN, t); return K.atY(th, rim(th) + 0.003, CLEAR + 0.0075); }, r: [0.0032, 0.0038], rows: 16, sides: 4, color: [0.16, 0.11, 0.08], rough: 0.6, name: 'hatBinding' });
       const D = 10;
-      K.drape({ top: th => rim(th) + 0.004, hem: th => -0.2 - 0.04 * Math.cos(th) ** 2, gap: (s, th) => CLEAR + 0.0055 + 0.006 * s + (rowIx(s, D) % 2 ? 0.0016 : 0), from: s => 0.9 * (1 - smooth(0.05, 0.4, s)), to: s => 0.9 * (1 - smooth(0.05, 0.4, s)), rows: D, segs: 30, color: (u) => (rowIx(u, D) % 2 ? lift(st, 0.22) : tone(st, 0.62)), metal: true, name: 'hatMantle' });
+      // the mantle and the cheeks' sides; the opening closes under the chin (the first rows reach the jaw at s ≈ 0.45)
+      const close = s => COIF_OPEN * (1 - smooth(0.42, 0.58, s));
+      K.drape({ top: frontTop(rim, COIF_OPEN), hem: th => -0.2 - 0.04 * Math.cos(th) ** 2, gap: (s, th) => CLEAR + 0.0055 + 0.006 * s + (rowIx(s, D) % 2 ? 0.0016 : 0), from: close, to: close, rows: D, segs: 30, color: (u) => (rowIx(u, D) % 2 ? lift(st, 0.22) : tone(st, 0.62)), metal: true, name: 'hatMantle' });
       return { brow: { y: 0.215, off: 0.014 } };
     },
   },
   hood: {
-    fit: opening(0.222, 0.9, 1.2, -0.21),
+    fit: hoodFit(HOOD_RIM, HOOD_OPEN, -0.21),
     build(K, h) {
       const cloth = h.c, lining = tone(h.c, 0.5), edge = h.own2 ? h.c2 : lift(h.c, 0.14 + (1 - Math.max(...h.c)) * 0.2);
-      const rim = opening(0.215, 0.95, 1.22, 0.03);
+      const rim = HOOD_RIM;
       // the cowl: loose over the head with a soft point at the back of the crown; the edge round the face turned back
       const peak = (v, th) => 0.012 * smooth(0.3, 1, v) * Math.max(0, -Math.cos(th)) + 0.006 * Math.sin(PI * v);
-      K.shell({ rim, clear: 0.019, bulge: (v, th) => peak(v, th) + 0.006 * (1 - v) * smooth(0.8, 1.1, Math.abs(th)), rows: 8, segs: 32, color: (v, th) => (v < 0.12 && Math.abs(th) < 1.25 ? edge : cmul(cloth, 1 - 0.12 * smooth(1.6, 2.6, Math.abs(th)) - 0.25 * gauss(adiff(th, PI), 0.03))), rough: 0.85, lip: 0.006, lipIn: 0.008, name: 'hatHood' });
+      K.shell({ rim, clear: 0.019, bulge: (v, th) => peak(v, th) + 0.006 * (1 - v) * smooth(0.8, 1.1, Math.abs(th)), rows: 8, segs: 32, color: (v, th) => (v < 0.12 && Math.abs(th) < 1.25 ? edge : cmul(cloth, 1 - 0.12 * smooth(1.6, 2.6, Math.abs(th)) - 0.25 * gauss(adiff(th, PI), 0.03))), rough: 0.85, lip: 0.006, lipIn: 0.01, name: 'hatHood' });
       // the lining inside the face opening
-      K.shell({ rim: th => rim(th) + 0.002, clear: 0.0105, rows: 3, segs: 18, from: -1.4, to: 1.4, top: 0.75, lip: 0, color: lining, rough: 0.9, name: 'hatLining' });
+      K.shell({ rim: th => rim(th) + 0.002, clear: 0.0105, rows: 5, segs: 16, from: -1.15, to: 1.15, top: 1.3, lip: 0, color: lining, rough: 0.9, name: 'hatLining' });
       // the mantle on the shoulders, open in a V at the throat
-      K.drape({ top: th => rim(th) + 0.006, hem: th => -0.22 - 0.07 * Math.cos(th) ** 2, gap: (s, th) => 0.02 + 0.006 * s + 0.004 * smooth(0.9, 1.3, Math.abs(Math.atan2(Math.sin(th), Math.cos(th)))), from: s => lerp(0.95, 0.42, s), to: s => lerp(0.95, 0.42, s), rows: 7, segs: 30, color: (u, th) => (Math.abs(Math.atan2(Math.sin(th), Math.cos(th))) < lerp(0.95, 0.42, u) + 0.09 ? edge : cmul(cloth, 1 - 0.1 * u)), rough: 0.85, name: 'hatMantle' });
+      // the sides of the face and the mantle: straight down from the opening's corner to the jaw, then a V to the hem
+      const vee = s => lerp(HOOD_OPEN, 0.42, smooth(0.4, 1, s));
+      K.drape({ top: frontTop(rim, HOOD_OPEN), hem: th => -0.22 - 0.07 * Math.cos(th) ** 2, gap: (s, th) => 0.02 + 0.006 * s, from: vee, to: vee, rows: 10, segs: 30, color: (u, th) => (Math.abs(th) < vee(u) + 0.09 ? edge : cmul(cloth, 1 - 0.1 * u)), rough: 0.85, name: 'hatMantle' });
       return { brow: { y: 0.232, off: 0.024 } };
     },
   },
@@ -612,8 +658,9 @@ export const HATS = {
   // ------------------------------------------------------------------ bands and crowns (on the hair)
   crown: {
     fit: null,
+    band: { y: th => 0.205 - 0.012 * (1 - Math.cos(th)) / 2, lo: -0.017, hi: 0.06, min: 0.007, max: 0.035 },
     build(K, h) {
-      const gold = h.c, y = th => 0.205 - 0.012 * (1 - Math.cos(th)) / 2, R = th => h.hairR(th, y(th)) + 0.003;
+      const gold = h.c, y = this.band.y, R = th => h.bandR(th) + 0.0005;
       const ring = (k, dy) => th => R(th) * k + dy;
       void ring;
       K.loop({ y, around: th => R(th) + 0.003, r: [0.003, 0.016], segs: 40, sides: 4, color: (t, a) => (Math.abs(Math.sin(a)) > 0.9 ? lift(gold, 0.15) : gold), metal: true, name: 'hatCrown' });
@@ -628,8 +675,9 @@ export const HATS = {
   },
   circlet: {
     fit: null,
+    band: { y: th => 0.182 + 0.03 * (1 - Math.cos(th)) / 2, lo: -0.006, hi: 0.006, min: 0.003, max: 0.032 },
     build(K, h) {
-      const y = th => 0.182 + 0.03 * (1 - Math.cos(th)) / 2, R = th => h.hairR(th, y(th)) + 0.0025;
+      const y = this.band.y, R = th => h.bandR(th) + 0.0018;
       K.loop({ y, around: R, r: [0.0016, 0.0024], segs: 40, sides: 4, color: h.c, metal: true, name: 'hatCirclet' });
       gem(K, [0, y(0) - 0.001, R(0) + 0.0025], [0, 0, 1], 0.0065, h.c2, 0.4 + 0.15 * h.q);
       return { brow: null };
@@ -637,20 +685,22 @@ export const HATS = {
   },
   headband: {
     fit: null,
+    band: { y: th => 0.18 + 0.02 * (1 - Math.cos(th)) / 2, lo: -0.009, hi: 0.009, min: 0.003, max: 0.032 },
     build(K, h) {
-      const y = th => 0.18 + 0.02 * (1 - Math.cos(th)) / 2, R = th => h.hairR(th, y(th)) + 0.003;
+      const y = this.band.y, R = th => h.bandR(th) + 0.0028;
       K.loop({ y, around: R, r: [0.0025, 0.0065], segs: 40, sides: 4, color: h.c, rough: 0.7, name: 'hatHeadband' });
-      const k0 = [Math.sin(PI) * R(PI), y(PI), Math.cos(PI) * R(PI)];
-      for (const sg of [-1, 1]) K.tube({ path: t => add(k0, [sg * (0.004 + 0.012 * t), -0.05 * t, -0.008 * t]), r: t => [0.006 * (1 - 0.6 * t), 0.0012], rows: 4, sides: 4, up: [0, 0, 1], color: h.c, rough: 0.7, name: 'hatTie' });
+      // the ties at the back lie over the hair there (laid on its measured outer face), not through it
+      if (!h.hairHangs(PI)) for (const sg of [-1, 1]) K.tube({ path: t => { const th = PI + sg * (0.03 + 0.1 * t), yy = y(PI) - 0.05 * t, rr = Math.max(R(th) + 0.004 * (1 - t), h.hairR(th, yy, 0.06) + 0.004) + 0.008 * t; return [Math.sin(th) * rr, yy, Math.cos(th) * rr]; }, r: t => [0.006 * (1 - 0.6 * t), 0.0012], rows: 6, sides: 4, up: [0, 0, 1], color: h.c, rough: 0.7, name: 'hatTie' });
       return { brow: null };
     },
   },
   feather_band: {
     fit: null,
+    band: { y: th => 0.185 + 0.02 * (1 - Math.cos(th)) / 2, lo: -0.009, hi: 0.03, min: 0.003, max: 0.032 },
     build(K, h) {
-      const y = th => 0.185 + 0.02 * (1 - Math.cos(th)) / 2, R = th => h.hairR(th, y(th)) + 0.003;
+      const y = this.band.y, R = th => h.bandR(th) + 0.0028;
       K.loop({ y, around: R, r: [0.0025, 0.0065], segs: 40, sides: 4, color: h.c, rough: 0.7, name: 'hatHeadband' });
-      for (const [th, col] of [[1.0, [0.86, 0.84, 0.78]], [1.3, lift(h.c, 0.5)]]) {
+      for (const [th, col] of [[1.0, [0.86, 0.84, 0.78]], [1.3, lift(h.c, 0.5)]].slice(0, K.lean >= 3 ? 1 : 2)) {
         const b = [Math.sin(th) * (R(th) + 0.002), y(th), Math.cos(th) * (R(th) + 0.002)];
         feather(K, [b, add(b, [0.01, 0.035, -0.012]), add(b, [0.012, 0.07, -0.03]), add(b, [0.006, 0.095, -0.05])], 0.01, col);
       }
@@ -659,28 +709,31 @@ export const HATS = {
   },
   flower: {
     fit: null,
+    band: { y: () => 0.2, lo: -0.03, hi: 0.03, min: 0.003, max: 0.04 },
     build(K, h) {
-      const th = 1.0, y = 0.2, b = [Math.sin(th) * (h.hairR(th, y) + 0.004), y, Math.cos(th) * (h.hairR(th, y) + 0.004)], n = norm([Math.sin(th), 0.25, Math.cos(th)]);
+      const th = 1.0, y = 0.2, b = [Math.sin(th) * (h.bandR(th) + 0.0035), y, Math.cos(th) * (h.bandR(th) + 0.0035)], n = norm([Math.sin(th), 0.25, Math.cos(th)]);
       const up = [0, 1, 0], X = norm(cross(up, n)), Y = cross(n, X);
-      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; K.blob({ c: add(b, add(mul(X, Math.cos(a) * 0.0105), mul(Y, Math.sin(a) * 0.0105))), r: [0.0085, 0.0085, 0.0028], ax: [X, Y, n], rows: 3, segs: 7, color: h.c, rough: 0.6, name: 'hatPetal' }); }
-      K.blob({ c: add(b, mul(n, 0.003)), r: [0.0055, 0.0055, 0.0035], ax: [X, Y, n], rows: 3, segs: 7, color: h.c2, rough: 0.6, name: 'hatPetal' });
-      for (const s of [-1, 1]) K.blob({ c: add(b, add(mul(X, s * 0.018), mul(Y, -0.012))), r: [0.012, 0.005, 0.0018], ax: [norm(add(X, mul(Y, s * 0.4))), Y, n], rows: 2, segs: 6, color: [0.18, 0.42, 0.16], rough: 0.6, name: 'hatLeaf', minor: true });
+      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; K.blob({ c: add(b, add(mul(X, Math.cos(a) * 0.015), mul(Y, Math.sin(a) * 0.015))), r: [0.012, 0.0115, 0.0032], ax: [norm(add(mul(X, Math.cos(a)), mul(Y, Math.sin(a)))), norm(add(mul(X, -Math.sin(a)), mul(Y, Math.cos(a)))), n], rows: 3, segs: 8, color: (v) => cmix(h.c, [1, 1, 1], 0.25 * v), rough: 0.6, name: 'hatPetal' }); }
+      K.blob({ c: add(b, mul(n, 0.004)), r: [0.0075, 0.0075, 0.0045], ax: [X, Y, n], rows: 3, segs: 8, color: h.c2, rough: 0.6, name: 'hatPetal' });
+      for (const s of [-1, 1]) K.blob({ c: add(b, add(mul(X, s * 0.026), mul(Y, -0.016))), r: [0.016, 0.006, 0.0018], ax: [norm(add(X, mul(Y, s * 0.4))), Y, n], rows: 2, segs: 6, color: [0.18, 0.42, 0.16], rough: 0.6, name: 'hatLeaf', minor: true });
       return { brow: null };
     },
   },
   bone_headdress: {
     fit: null,
+    band: { y: th => 0.188 + 0.02 * (1 - Math.cos(th)) / 2, lo: -0.012, hi: 0.05, min: 0.004, max: 0.034 },
     build(K, h) {
-      const y = th => 0.188 + 0.02 * (1 - Math.cos(th)) / 2, R = th => h.hairR(th, y(th)) + 0.003, band = h.c, fc = h.c2;
+      const y = this.band.y, R = th => h.bandR(th) + 0.0045, band = h.c, fc = h.c2;
       K.loop({ y, around: R, r: [0.004, 0.009], segs: 40, sides: 5, color: band, rough: 0.8, name: 'hatHeadband' });
       for (let k = 0; k < 7; k++) { const th = -0.9 + k * 0.3, rr = R(th) + 0.004; K.blob({ c: [Math.sin(th) * rr, y(th), Math.cos(th) * rr], r: [0.0035, 0.0035, 0.0035], rows: 3, segs: 5, color: k % 2 ? [0.9, 0.86, 0.76] : [0.13, 0.55, 0.6], name: 'hatBead', minor: true }); }
-      for (let k = 0; k < 7; k++) {
-        const th = PI + (k - 3) * 0.3, rr = R(th) + 0.002, b = [Math.sin(th) * rr, y(th) + 0.004, Math.cos(th) * rr];
+      const NF = K.lean >= 3 ? 3 : K.lean >= 2 ? 5 : 7;        // a heavy look (the budget) gets a smaller fan
+      for (let k0 = 0; k0 < NF; k0++) {
+        const k = NF === 7 ? k0 : k0 + 1, th = PI + (k - 3) * 0.3, rr = R(th) + 0.002, b = [Math.sin(th) * rr, y(th) + 0.004, Math.cos(th) * rr];
         const col = k % 2 ? fc : k === 3 ? [0.92, 0.9, 0.84] : [0.14, 0.12, 0.11];
         const out = [Math.sin(th) * 0.018, 0, Math.cos(th) * 0.018];
         feather(K, [b, add(b, add(mul(out, 0.6), [0, 0.04, 0])), add(b, add(mul(out, 1.1), [0, 0.085 - Math.abs(k - 3) * 0.008, 0])), add(b, add(mul(out, 1.5), [0, 0.12 - Math.abs(k - 3) * 0.016, 0]))], 0.011, col);
       }
-      for (const sg of [-1, 1]) { const r0 = [Math.sin(sg * 0.95) * (R(sg * 0.95) + 0.003), y(sg * 0.95) + 0.004, Math.cos(sg * 0.95) * (R(sg * 0.95) + 0.003)]; horn(K, [r0, add(r0, [sg * 0.012, 0.016, -0.004]), add(r0, [sg * 0.016, 0.034, -0.014])], 0.006, [0.9, 0.86, 0.74]); }
+      if (K.lean < 3) for (const sg of [-1, 1]) { const r0 = [Math.sin(sg * 0.95) * (R(sg * 0.95) + 0.003), y(sg * 0.95) + 0.004, Math.cos(sg * 0.95) * (R(sg * 0.95) + 0.003)]; horn(K, [r0, add(r0, [sg * 0.012, 0.016, -0.004]), add(r0, [sg * 0.016, 0.034, -0.014])], 0.006, [0.9, 0.86, 0.74]); }
       return { brow: null };
     },
   },

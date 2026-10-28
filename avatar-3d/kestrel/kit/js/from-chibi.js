@@ -12,10 +12,9 @@
 //   * race: proportions, not a different body — RACE_K below (overall height, girth, head and hand size). A dwarf is
 //     1.36 m and broad with big hands, a halfling 1.2 m, an elf a little taller and slimmer.
 //   * dials: Chibi's 0..1 height / width move Kestrel's own (±4.5 % height) mildly; roundness adds girth.
-//   * clothes (stand-ins until batch 4): any top -> the kit shirt in the top's colour, any bottom -> trousers, any shoes
-//     -> boots; a robe or a dress (no separate bottom) -> shirt + trousers both in the robe's colour; shorts and wraps ->
-//     trousers. So nobody is ever in their underwear in town.
-//   * hair under a hat: the kit's shortest cut, so the stand-in hat (Chibi's own, on the Kestrel skull) fits over it.
+//   * clothes (batch 4): every top / bottom / shoe / glove id passes through to clothes-catalog.js (the stand-in shirt,
+//     trousers and boots of batch 1 are gone).
+//   * hair under a hat: kept as it is — batch 3 (hat-build.js) cuts it to the hat.
 import { normalizeAvatar } from '../../../../avatar-2d/js/render.js';
 import { raceOf } from '../../../js/chibi2-races.js';
 import { holdFor, applyHandsRule } from '../../../js/chibi2-weapon-ids.js';
@@ -44,18 +43,19 @@ export function formForChibi(a) {
   return LONG_HAIR.test(String(a?.hair?.id || '')) ? 'fem' : 'masc';
 }
 
-const ROBE = /robe|gown|dress|cassock|vestment|habit|kaftan|caftan/;
 const NONE = v => !v || v === 'none' || v === 'bare' || v === 'nothing';
-/** The kit garments a Chibi outfit becomes (pure). */
+const pass = p => { const o = { id: p.id }; for (const k of ['color', 'color2', 'quality', 'emblem', 'emblemColor', 'emblemBack', 'gloves']) if (p[k] != null) o[k] = p[k]; return o; };
+/**
+ * The garments a Chibi outfit becomes (pure). Batch 4: every id passes through as it is — clothes-catalog.js knows
+ * each one (or maps it to the nearest row of its kind) and clothes.js builds it for this body; colours, trim (color2),
+ * quality, emblems and the gloves (`top.gloves`) ride along. (Batch 1 turned every top into the kit shirt, every bottom
+ * into trousers and every pair of shoes into boots.)
+ */
 export function garmentsForChibi(a) {
-  const top = a?.top || {}, bottom = a?.bottom || {}, shoes = a?.shoes || {};
-  const robe = !NONE(top.id) && ROBE.test(String(top.id));
   const out = {};
-  if (!NONE(top.id)) out.top = { id: 'shirt', color: top.color || '#6a6458' };
-  if (!NONE(bottom.id)) out.bottom = { id: 'pants', color: bottom.color || '#3e3a33' };
-  if (robe) out.bottom = { id: 'pants', color: (NONE(bottom.id) ? top.color : bottom.color) || top.color || '#3e3a33' };
-  if (!out.bottom && !NONE(top.id)) out.bottom = { id: 'pants', color: '#3e3a33' };
-  if (!NONE(shoes.id) && !/barefoot|feet|none/.test(String(shoes.id))) out.shoes = { id: 'boots', color: shoes.color || '#5b3b24' };
+  for (const slot of ['top', 'bottom', 'shoes']) { const p = a?.[slot]; if (p && !NONE(p.id)) out[slot] = pass(p); }
+  // gloves on a look with no top (a bare-chested look still wears its gloves)
+  if (!out.top && a?.top?.gloves && !NONE(a.top.gloves.id)) out.gloves = pass(a.top.gloves);
   return out;
 }
 
@@ -73,7 +73,6 @@ export function kestrelLookFromChibi(avatar) {
   // an explicit Body pick (form-pick.js; the 2D normaliser does not know the field) wins over the guess
   const picked = avatar?.body?.form === 'masc' || avatar?.body?.form === 'fem' ? avatar.body.form : null;
   const num = (v, d = 0.5) => (Number.isFinite(+v) ? +v : d);
-  const hat = a.hat?.id && a.hat.id !== 'none';
   const hairId = a.hair?.id || 'short';
   const look = {
     body: {
@@ -87,7 +86,7 @@ export function kestrelLookFromChibi(avatar) {
       race,
     },
     // the face and hair fields pass through whole (batch 2's faceLook in kestrel.js reads them)
-    hair: { ...(avatar?.hair || {}), ...(a.hair || {}), id: hat && !/bald|none/.test(hairId) ? 'short' : hairId, color: a.hair?.color || '#3a2417' },
+    hair: { ...(avatar?.hair || {}), ...(a.hair || {}), id: hairId, color: a.hair?.color || '#3a2417' },   // (batch 3 cuts the hair to the hat)
     eyes: { ...(avatar?.eyes || {}), ...(a.eyes || {}), color: a.eyes?.color || '#4a2a16' },
     facialHair: a.facialHair, headShape: a.headShape,
     ...Object.fromEntries(['brows', 'nose', 'mouth', 'ears', 'accessory', 'extras'].filter(k => a[k] || avatar?.[k]).map(k => [k, { ...(avatar?.[k] || {}), ...(a[k] || {}) }])),

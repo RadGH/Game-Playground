@@ -147,7 +147,10 @@ function clipFns(rig) {
     for (const s of ['L', 'R']) { const g = h.sgn[s]; Q.r('arm' + s, 0.04 * amt, 0, -g * 0.08 * amt).r('elbow' + s, -0.22 * amt, 0, 0).r('hand' + s, 0, 0, g * 0.06 * amt); fingers(Q, s, 'relaxed'); }
   };
   // a walking / running gait. o: { len, stance, stride, lift, bob, lean, arm, elbow, drop }
-  const gait = (o) => (t, Q) => {
+  // batch 4: a look in a long skirt takes a shorter step (rig.stride, clothes-catalog.js strideOf)
+  const RS = rig.stride || null;
+  const gait = (o0) => (t, Q) => {
+    const o = RS ? { ...o0, stride: o0.stride * RS.swing, lift: o0.lift * RS.lift, kick: o0.kick * RS.kick } : o0;
     const ph = t / o.len;
     const lean = o.lean;
     Q.hips(0, -o.drop - o.bob * Math.cos(ph * TAU * 2) * 0.5 - o.bob * 0.5, 0);

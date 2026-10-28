@@ -46,6 +46,12 @@ export function fitOf(P, parts) {
 export function coverOf(part, u, th, fit) {
   const m = fit.m;
   let c = 0;
+  // batch 4: clothes.js says what the clothes cover (`fit.extra`); only the underwear's own bits stay here
+  if (fit.extra) {
+    if (part === 'torso') { if (u < fit.briefTop - m) c |= COVER.BRIEFS; if (fit.fem && u > fit.braBot + m && u < fit.braTop(th) - m) c |= COVER.BRA; }
+    else if (part === 'leg' && u < fit.briefLeg - m) c |= COVER.BRIEFS;
+    return c | fit.extra(part, u, th);
+  }
   if (part === 'torso') {
     if (u < fit.briefTop - m) c |= COVER.BRIEFS;
     if (fit.fem && u > fit.braBot + m && u < fit.braTop(th) - m) c |= COVER.BRA;
@@ -141,6 +147,8 @@ export function garmentParts(P, parts, fit, worn, colors, lod = 0) {
       });
     }
   }
+  // batch 4: with clothes.js in charge (`fit.extra`), the underwear says what covers it, and the test outfit is not built here
+  if (fit.extra) { for (const g of out) g.mask = (u, th, p) => fit.extra(g.name, u, th, p); return out; }
   // ------------------------------------------------------------------ shirt
   if (worn.shirt) {
     const c = colors.shirt;

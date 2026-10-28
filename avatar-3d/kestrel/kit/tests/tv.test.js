@@ -36,7 +36,8 @@ test('look rules: form, clothes, races', () => {
   assert.equal(formForChibi({ body: { form: 'fem' }, facialHair: { id: 'full' } }), 'fem');
   assert.equal(formForChibi({ hair: { id: 'short' } }), 'masc');
   const robe = garmentsForChibi({ top: { id: 'trim_robe', color: '#2a3a8a' }, bottom: { id: 'none' }, shoes: { id: 'slippers', color: '#222' } });
-  assert.deepEqual([robe.top.id, robe.bottom.id, robe.bottom.color, robe.shoes.id], ['shirt', 'pants', '#2a3a8a', 'boots']);
+  // batch 4: every id passes through to the clothes catalogue (no stand-in shirt / trousers / boots)
+  assert.deepEqual([robe.top.id, robe.top.color, robe.bottom, robe.shoes.id], ['trim_robe', '#2a3a8a', undefined, 'slippers']);
   for (const r of ['human', 'elf', 'dwarf', 'halfling']) assert.ok(RACE_K[r], r);
   assert.ok(look({ body: { ...base.body, race: 'dwarf' } }).body.raceK.scale < 0.8);
 });

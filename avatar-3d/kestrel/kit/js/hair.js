@@ -76,7 +76,7 @@ export function hairParts(P, look, colors, id, opts = {}) {
   if (id === 'bald') return { parts: [], scalp: false, covers: () => false, ears: 'free', lineOf: hairlineY };
   const info = STYLE_INFO[id] || {};
   let seed = 7; for (const ch of id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
-  const K = hairKit(P, colors, { lod: opts.lod || 0, body: opts.body, ears: info.ears || 'free', earsShown: opts.earsShown !== false, underHat: opts.underHat, seed, color2: colors.hair2 });
+  const K = hairKit(P, colors, { lod: opts.lod || 0, body: opts.body, ears: info.ears || 'free', earsShown: opts.earsShown !== false, underHat: opts.underHat, seed, color2: colors.hair2, bodyPad: opts.bodyPad || 0, belt: opts.belt || null });   // batch 3: bodyPad (a fallen hood), belt (a band)
   const out = (STYLES[id] || STYLES.short)(K, P) || {};
   const line = out.line || hairlineY, top = out.top ?? 1;
   return {

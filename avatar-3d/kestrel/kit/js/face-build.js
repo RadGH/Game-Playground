@@ -15,6 +15,7 @@ import { beardParts } from './face-beard.js';
 import { markParts } from './face-marks.js';
 import { accParts } from './face-acc.js';
 import { EAR_SHAPES } from './face-catalog.js';
+import { bandFit } from './hat-build.js';   // batch 3
 
 /** Hair-like colour grading (the same push as kestrel.js palette's hair: richer, brighter under the review lights). */
 function gradeHair(hex) {
@@ -43,8 +44,15 @@ export function buildFace({ P, n, colors, lod = 0, parts = {}, add, hatFit = nul
   const UH = F.hair.underHat;
   if (!hatFit && UH) hatFit = hairUnderHat(n.hair, UH === true ? (F.hat || {}) : UH).underHat;
   const NONE = { parts: [], paint: [], covers: () => false };
-  const hair = hat && hat.hair === 'none' ? { parts: [], scalp: false, covers: () => false, ears: 'free' } : hairParts(P, null, colors, n.hair, { lod, body, underHat: hatFit, earsShown: sideEars });
+  let hair = hat && hat.hair === 'none' ? { parts: [], scalp: false, covers: () => false, ears: 'free' } : hairParts(P, null, colors, n.hair, { lod, body, underHat: hatFit, earsShown: sideEars, bodyPad: hat?.bodyPad || 0 });
+  if (hat?.band && hair.parts.length) {
+    // batch 3: a band on the hair — measured on the hair as built, then the hair is rebuilt cinched just inside it
+    const fit = bandFit(P, hair.parts, hat.band);
+    hat.bandR = fit.r;
+    hair = hairParts(P, null, colors, n.hair, { lod, body, earsShown: sideEars, belt: fit.belt });
+  }
   const beard = hat && !hat.beard ? NONE : beardParts(P, colors, F.beard, { lod, body });
+  if (hat?.beardShell) beard.parts = beard.parts.filter(p => /^(beard|stache|stacheTip)$/.test(p.name));   // batch 3: a coif / hood keeps what lies on the face
   const marks = hat && !hat.face ? NONE : markParts(P, colors, F.marks, { lod });
   const acc = hat && !hat.accOk(F.acc.id) ? NONE : accParts(P, colors, F.acc, { lod, body, worn: worn || n.worn || {} });
   const S = COVER.SCALP, J = FACE_COVER.JAW, LF = FACE_COVER.LOWFACE;

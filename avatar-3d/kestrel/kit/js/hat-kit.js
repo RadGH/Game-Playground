@@ -23,6 +23,8 @@ const PI = Math.PI, TAU = PI * 2;
 export const CROWN = 0.2415;
 export const HAT_C0 = [0, 0.118, 0];
 export const CLEAR = 0.0075;
+/** No hat vertex comes nearer the skin than this along its ray (the hair under a hat reaches ~5.5 mm at the nape). */
+export const KEEP_OFF = 0.0062;
 const NO_OFF = () => 0;
 
 /** linear colour from hex, a little richer (the kit's palette is graded; Chibi's raw hat colours read flat on it) */
@@ -41,8 +43,8 @@ export function hatKit(P, { lod = 0, body = null, lean = 0 } = {}) {
   const headW = () => [['head', 1]];
   const lodK = lod ? 0.6 : 1;
   // lean (hat-build.js budget): 1 = fewer columns and no small pieces, 2 = fewer still
-  const LK = [1, 0.75, 0.56][lean] || 0.56;
-  const nseg = (n, min = 6) => Math.max(min, Math.round(n * (lod ? 0.75 : 1) * LK));
+  const LK = [1, 0.75, 0.56, 0.42][lean] || 0.42;
+  const nseg = (n, min = 6) => Math.max(lean >= 3 ? Math.round(min * 0.7) : min, Math.round(n * (lod ? 0.75 : 1) * LK));
   const dirOf = (th, e) => { const ce = Math.cos(e); return [ce * Math.sin(th), Math.sin(e), ce * Math.cos(th)]; };
 
   // ---- the skull, asked along rays from C0 (features on the front of the face: brow ridge, cheekbones)
@@ -68,8 +70,17 @@ export function hatKit(P, { lod = 0, body = null, lean = 0 } = {}) {
   const eAt = (th, y) => Math.atan2(y - C[1], skullHR(y, th));
   /** A point `off` outside the skin on the ray (θ, e). */
   const onRay = (th, e, off) => { const d = dirOf(th, e), t = tSkull(th, e) + off; return [C[0] + d[0] * t, C[1] + d[1] * t, C[2] + d[2] * t]; };
-  /** A point `off` outside the skin at head height y on bearing θ. */
-  const atY = (th, y, off) => onRay(th, eAt(th, y), off);
+  /**
+   * The elevation whose ray point `off` outside the skin is at head height y (a ray from C0 slopes, steeply at the back
+   * and the nape: moving 3 cm out along it also drops 2 cm — so the elevation is corrected until the point is at y).
+   */
+  const eOff = (th, y, off) => {
+    let e = eAt(th, y);
+    if (off) for (let i = 0; i < 4; i++) { const t = tSkull(th, e) + off, py = C[1] + Math.sin(e) * t; e = clamp(e + (y - py) / (t * Math.max(0.2, Math.cos(e))), -1.45, PI / 2); }
+    return e;
+  };
+  /** A point `off` outside the skin at head height y on bearing θ (at that height). */
+  const atY = (th, y, off) => onRay(th, eOff(th, y, off), off);
   /** Outward unit vector of the skin at (θ, y) (finite differences on the ray surface). */
   const normalY = (th, y) => {
     const e = 0.004, a = atY(th, y + e, 0), b = atY(th, y - e, 0), c = atY(th + 0.03, y, 0), d = atY(th - 0.03, y, 0);
@@ -79,7 +90,14 @@ export function hatKit(P, { lod = 0, body = null, lean = 0 } = {}) {
   };
 
   // ---- common surface settings
-  const finish = (spec, { color, rough = 0.6, metal = false, glow = 0, shade = 0.3, ao = 0.4, weights = headW, name = 'hat', minor = false }) => {
+  /** Push a head-space point out along its ray from C0 until it is KEEP_OFF past the skin (above the jaw line only). */
+  const keepOff = hp => {
+    if (hp[1] < 0.03) return hp;
+    const v = sub(hp, C), L = len(v); if (L < 1e-6) return hp;
+    const th = Math.atan2(v[0], v[2]), e = Math.asin(clamp(v[1] / L, -1, 1)), t = tSkull(th, e) + KEEP_OFF;
+    return L >= t ? hp : add(C, mul(v, t / L));
+  };
+  const finish = (spec, { color, rough = 0.6, metal = false, glow = 0, shade = 0.3, ao = 0.4, weights = headW, name = 'hat', minor = false, free = false }) => {
     if ((lod || lean) && minor) return null;
     const col = typeof color === 'function' ? color : () => color;
     const s = {
@@ -89,7 +107,9 @@ export function hatKit(P, { lod = 0, body = null, lean = 0 } = {}) {
       rough: metal ? 0.34 : rough, glow: metal ? -0.55 : glow, shade, ao, aoScale: 0.012,
     };
     const at = spec.at;
-    s.at = (u, th) => { const r = at(u, th); return { p: r.p || W(r.hp), w: r.w || weights(r.hp, u, th), hp: r.hp, u, th: r.th ?? th }; };
+    // every vertex is kept KEEP_OFF outside the skin (a crown leaning with its hat, a feather's root, a horn's base);
+    // drapes (which carry the neck's / chest's weights and lie below the jaw) are laid off the skin by their own gap
+    s.at = (u, th) => { const r = at(u, th); if (!free && !r.p) { const k = keepOff(r.hp); if (k !== r.hp) { r.hp = k; } } return { p: r.p || W(r.hp), w: r.w || weights(r.hp, u, th), hp: r.hp, u, th: r.th ?? th }; };
     parts.push(s);
     return s;
   };
@@ -100,7 +120,7 @@ export function hatKit(P, { lod = 0, body = null, lean = 0 } = {}) {
    * an open band). clear(v, θ) / bulge(v, θ, e) = how far off the skin (v = 0 at the rim … 1 at the top). `lip` gives the
    * edge a rolled, turned-under thickness (so nobody sees a paper edge or into the hat). rowsV = the v rows.
    */
-  function shell({ rim, top = PI / 2, clear = CLEAR, bulge = null, rowsV = null, rows = 8, segs = 30, lip = 0.005, lipIn = 0.0048, ease = 0.9, from = null, to = null, ...look }) {
+  function shell({ rim, top = PI / 2, clear = CLEAR, bulge = null, rowsV = null, rows = 8, segs = 30, lip = 0.005, lipIn = 0.0066, ease = 0.9, from = null, to = null, ...look }) {
     const vs = rowsV || Array.from({ length: rows + 1 }, (_, i) => i / rows);
     const pole = top >= PI / 2 - 1e-4;
     const us = lip ? [-1, -0.5, ...vs] : vs;
@@ -111,7 +131,7 @@ export function hatKit(P, { lod = 0, body = null, lean = 0 } = {}) {
       theta: open ? undefined : (j, n) => j / n * TAU - PI,
       out: (p) => sub(p, W([0, C[1] * 0.6, 0])),
       at(u, th) {
-        const y0 = rim(th), eR = eAt(th, y0);
+        const y0 = rim(th), eR = eOff(th, y0, off(0, th, eAt(th, y0)));   // the outer edge sits AT the rim height
         if (u < 0) {
           // the turned edge: the bottom of the roll, then back in under the hat to just outside the hair
           if (u === -0.5) return { hp: atY(th, y0 - lip * 0.45, (off(0, th, eR) + lipIn) * 0.5 + lip * 0.2) };
@@ -129,6 +149,7 @@ export function hatKit(P, { lod = 0, body = null, lean = 0 } = {}) {
    * (clear(s, θ) may vary down the plate), `thick` thick with a turned lower edge (outer face, the edge, inner face).
    */
   function plate({ t0, t1, top, bot, clear = CLEAR, thick = 0.004, rows = 5, segs = 6, flare = null, ...look }) {
+    segs = Math.round(segs * 1.5);       // a plate's lower edge follows a curve: enough columns that the chords stay on it
     const cl = typeof clear === 'function' ? clear : () => clear;
     // rows by index: 0..n the outer face top → bottom, n+1 the turned edge, n+2..2n+2 the inner face bottom → top
     const n = Math.min(rows, 5), us = Array.from({ length: 2 * n + 3 }, (_, i) => i);
@@ -176,16 +197,17 @@ export function hatKit(P, { lod = 0, body = null, lean = 0 } = {}) {
    * inner(θ) = inner radius (default: the skull oval at y + clear), width(θ) = how far out, lift(s, θ) = how far the
    * brim rises (+) or droops (−) at a share s of the way out, thick = thickness.
    */
-  function brim({ y, inner = null, width, lift: up = null, thick = 0.004, segs = 36, under = null, ...look }) {
+  function brim({ y, inner = null, width, lift: up = null, thick = 0.004, segs = 36, under = null, from = null, to = null, ...look }) {
     const S7 = [[0, 1], [0.5, 1], [1, 1], [1.04, 0], [1, -1], [0.5, -1], [0, -1]];     // [share out, top (1) / edge (0) / under (-1)]
     const yb = th => (typeof y === 'function' ? y(th) : y);
     const rin = th => (inner ? inner(th) : ringR(th, yb(th), CLEAR + 0.002));
     const col = look.color, cf = typeof col === 'function' ? col : () => col;
     const uf = under ? (typeof under === 'function' ? under : () => under) : (u, th) => cmul(cf(u, th), 0.62);
     const bc = (u, th) => (S7[Math.round(u)][1] < 0 ? uf(u, th) : cf(u, th));
+    const part = from != null;
     return finish({
-      us: S7.map((_, i) => i), segs: nseg(segs, 14),
-      theta: (j, n) => j / n * TAU - PI,
+      us: S7.map((_, i) => i), segs: nseg(segs, part ? 6 : 14), wrap: !part,
+      theta: part ? (j, n) => lerp(from, to, j / n) : (j, n) => j / n * TAU - PI,
       out: (p, u, th) => { const k = S7[Math.round(u)][1]; return k > 0 ? [0, 1, 0] : k < 0 ? [0, -1, 0] : [Math.sin(th), 0, Math.cos(th)]; },
       at(u, th) {
         const [s0, side] = S7[Math.round(u)], s = Math.min(1, s0);
@@ -204,7 +226,7 @@ export function hatKit(P, { lod = 0, body = null, lean = 0 } = {}) {
     const nr = Math.max(2, Math.round(rows * (lod ? 0.7 : 1) * (lean ? 0.75 : 1)));
     const us = Array.from({ length: nr + 1 }, (_, i) => i / nr);
     return finish({
-      us, segs: Math.max(3, sides - (lod && sides > 4 ? 1 : 0)), capStart: closed ? false : capStart, capEnd: closed ? false : capEnd,
+      us, segs: Math.max(3, sides - ((lod || lean >= 3) && sides > 3 ? 1 : 0)), capStart: closed ? false : capStart, capEnd: closed ? false : capEnd,
       out: (p, u) => sub(p, W(path(u))),
       at(t, a) {
         const c = path(t), T = norm(sub(path(Math.min(1, t + 0.01)), path(Math.max(0, t - 0.01))));
@@ -221,7 +243,7 @@ export function hatKit(P, { lod = 0, body = null, lean = 0 } = {}) {
     const [X, Y, Z] = ax || [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
     const us = Array.from({ length: rows + 1 }, (_, i) => i / rows);
     return finish({
-      us, segs: lod && segs > 6 ? Math.round(segs * 0.7) : segs, capStart: true, capEnd: true,
+      us, segs: (lod || lean >= 2) && segs > 6 ? Math.max(5, Math.round(segs * (lean >= 3 ? 0.6 : 0.75))) : segs, capStart: true, capEnd: true,
       out: (p) => sub(p, W(c)),
       at(v, a) {
         const ph = PI * v, sp = Math.sin(ph), cp = Math.cos(ph), k = 1 + (bumps ? bumps(a, v) : 0);
@@ -232,6 +254,7 @@ export function hatKit(P, { lod = 0, body = null, lean = 0 } = {}) {
   }
   /** A band round the head at height y(θ), on the skull (or on `around(θ)` = a radius), with a [depth, height] section. */
   function loop({ y, around = null, off = CLEAR + 0.002, r = [0.004, 0.006], segs = 32, sides = 4, ...look }) {
+    if (lean >= 2 && sides > 4) sides = 4;
     const yb = th => (typeof y === 'function' ? y(th) : y);
     const R = th => (around ? around(th) : ringR(th, yb(th), off));
     return tube({ path: t => { const th = t * TAU - PI; const rr = R(th); return [Math.sin(th) * rr, yb(th), Math.cos(th) * rr]; }, r: () => r, rows: nseg(segs, 14), sides, up: [0, 1, 0], closed: true, ...look });
@@ -330,6 +353,6 @@ export function hatKit(P, { lod = 0, body = null, lean = 0 } = {}) {
   /** Raw triangles (head space), for the emblem pictures (hat-build.js writes them with MeshBuilder.v / .t). */
   function raw(tris) { raws.push(tris); }
 
-  return { P, H, S, W, C, lod, lodK, parts, raws, headW, tSkull, eAt, onRay, atY, normalY, skullHR, ringR, toHead, skinAround, axisZ, neckAround,
+  return { P, H, S, W, C, lod, lean, lodK, parts, raws, headW, keepOff, tSkull, eAt, eOff, onRay, atY, normalY, skullHR, ringR, toHead, skinAround, axisZ, neckAround,
     shell, plate, lathe, brim, tube, blob, loop, drape, raw, nseg, smooth, lerp, clamp, gauss };
 }

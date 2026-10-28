@@ -46,8 +46,9 @@ export const chibiClipNames = () => Object.keys(CHIBI2_CLIP_SECONDS);
 export const chibiClipSeconds = name => CHIBI2_CLIP_SECONDS[name];
 
 /** A Chibi 2 rig for a look (only for baking its clips: proportions, race posture, roundness, hold). */
-export function chibiRigFor({ body = {}, race = null, hold = null, heldId = null } = {}) {
+export function chibiRigFor({ body = {}, race = null, hold = null, heldId = null, stride = null } = {}) {
   const rig = createChibiRig(body, race);
+  if (stride) rig.stride = { swing: stride.swing, kick: stride.kick, lift: stride.lift };   // batch 4: Chibi's gaits read it (a robe's shorter step)
   rig.hold = hold || { right: 'none', left: 'none', twoHand: false, dualTwo: false, dual: false };
   rig.heldId = heldId;       // which two-hander it is (a sword's hands meet at the hilt, an axe's spread up the haft)
   rig.v25 = true;            // the 2.5 arm placements (held a little off the chest: Kestrel's ribs are deeper than Chibi 2's)
@@ -276,8 +277,8 @@ const ARM_BONES = /^(clav|arm|elbow|hand|grip|thumb|index|middle|ring|pinky)/;
 const HYBRID = { idle: 'idle', walk: 'walkTV', run: 'runTV' };
 /** How far one cycle of the hybrid gait carries the body (m), for a game that sets the rate from its speed. */
 export function gaitDistance(krig, name) {
-  const k = krig.P.k;
-  return name === 'walk' ? 0.84 * k / 0.6 : name === 'run' ? 1.3 * k / 0.36 : 0;
+  const k = krig.P.k, sw = krig.stride?.swing || 1;     // batch 4: a robe's shorter step covers less ground per cycle
+  return name === 'walk' ? 0.84 * k * sw / 0.6 : name === 'run' ? 1.3 * k * sw / 0.36 : 0;
 }
 /** The angle a leg points forward at, per frame, for phase matching. */
 function legForward(clip, legName, rest) {

@@ -17,10 +17,13 @@ export class MeshBuilder {
     this.P = []; this.C = []; this.SI = []; this.SW = []; this.I = [];
     this.M = []; this.R = []; this.G = []; this.A = []; this.K = [];   // cover mask, roughness, glow, occlusion strength
     this.count = 0;
+    if (globalThis.__kestrelGrid) this.grids = [];   // batch 4: tests read the sampled grids back (clothes.test.js)
   }
   /** Add a vertex. w = [[boneName, weight], ...] (normalised here, top 4 kept). */
   v(p, c, w, mask = 0, rough = 0.6, glow = 0, ao = 0, conc = 0) {
     let ws = w && w.length ? w : [['root', 1]];
+    // batch 4: the same bone named twice (a garment's own share + the skin's) is ONE influence, or it takes two of the four slots
+    if (ws.length > 2) { let dup = false; for (let i = 1; i < ws.length && !dup; i++) for (let j = 0; j < i; j++) if (ws[i][0] === ws[j][0]) { dup = true; break; } if (dup) { const m = new Map(); for (const [b, x] of ws) m.set(b, (m.get(b) || 0) + x); ws = [...m]; } }
     if (ws.length > 4 || ws.some(e => e[1] <= 1e-4)) ws = ws.filter(e => e[1] > 1e-4).sort((a, b) => b[1] - a[1]).slice(0, 4);
     let tot = 0; for (const e of ws) tot += e[1]; tot = tot || 1;
     for (let k = 0; k < 4; k++) {
@@ -95,7 +98,7 @@ export class MeshBuilder {
       }
     }
     // 3. emit vertices (offset along the normal for garments)
-    const fn = (f, u, t, p, d) => typeof f === 'function' ? f(u, t, p) : (f ?? d);
+    const fn = (f, u, t, p, d, smp) => typeof f === 'function' ? f(u, t, p, smp) : (f ?? d);   // batch 4: the sample rides along (garments read their own fields)
     const idx = new Array(nu);
     const emit = (i, j, pOverride) => {
       const s = S[i][j], u = us[i], t = Math.atan2(Math.sin(th[j]), Math.cos(th[j]));   // colour/mask see -π..π
@@ -109,7 +112,9 @@ export class MeshBuilder {
         const f = 1 - spec.shade * (1 - k) * 0.5 + spec.shade * 0.06;
         c = [c[0] * f, c[1] * (f * 0.985 + 0.015 * (f > 1 ? 1 : f)), c[2] * f * (f < 1 ? 0.97 : 1)];
       }
-      return this.v(p, c, s.w, fn(spec.mask, u, t, s.p, 0), fn(spec.rough, u, t, s.p, 0.6), fn(spec.glow, u, t, s.p, 0), fn(spec.ao, u, t, s.p, 0), K[i][j]);
+      const vi = this.v(p, c, s.w, fn(spec.mask, u, t, s.p, 0, s), fn(spec.rough, u, t, s.p, 0.6, s), fn(spec.glow, u, t, s.p, 0, s), fn(spec.ao, u, t, s.p, 0, s), K[i][j]);
+      if (this.grids) (this.vmeta ||= [])[vi] = { name: spec.name, u, t, i, j, part: spec.part || null };   // batch 4: tests (globalThis.__kestrelGrid)
+      return vi;
     };
     for (let i = 0; i < nu; i++) {
       const pole = (i === 0 && spec.capStart) || (i === nu - 1 && spec.capEnd);
@@ -138,6 +143,7 @@ export class MeshBuilder {
       const tri = (x, y, z) => { if (x === y || y === z || x === z) return; if (facing(x, y, z, nn) >= 0) this.t(x, y, z); else this.t(x, z, y); };
       tri(a, b, d); tri(a, d, c);
     }
+    if (this.grids) this.grids.push({ name: spec.name, idx, us, th, wrap, part: spec.part || null });
     const key = (spec.name || '?').replace(/[LR0-9]+$/, '');
     (this.tally ||= {})[key] = (this.tally[key] || 0) + (this.I.length - t0) / 3;
     return idx;
@@ -202,6 +208,8 @@ export class MeshBuilder {
     g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
     g.setAttribute('kestrelSurf', new THREE.BufferAttribute(ex, 2));       // x = roughness, y = glow (see material.js)
     g.setIndex(new THREE.BufferAttribute(index, 1));
+    // batch 4 (tests): where every builder vertex went (−1 = dropped), and what it was
+    if (this.grids) g.userData.kestrelGrid = { remap, grids: this.grids, meta: this.vmeta || [], masks: this.M, hide };
     return { geometry: g, triangles: keep.length / 3, vertices: n };
   }
 }

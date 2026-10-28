@@ -5,11 +5,12 @@
 // what each one does to the head under it:
 //
 //   kind    cap | brimmed | helm | closed | hood | coif | band | down | whole   (how hat-build.js treats it)
-//   rim     { front, side, back } the hat's lower edge in head space (metres for a 0.24 m head, y up from the chin) —
-//           the hat is built down to this line and the hair is cropped to it (hair-kit.js re-roots locks just under it)
+//   (the hat's lower edge — where the hair is cut — is each builder's own `fit(θ)` in hats.js, beside the pieces it
+//    describes, so the two can never disagree)
 //   hair    'crop' (cut at the rim) | 'none' (no hair at all: a closed helm, a pumpkin) | 'keep' (a band: on the hair)
 //   ears    'show' | 'hide' (inside the hat) | 'tips' (a soft cap: pointed ears come out under / past it)
-//   beard   false = no facial hair is built (it could only come out through the hat)
+//   beard   false = no facial hair is built (it could only come out through the hat); 'shell' = only what lies on the face
+//           (the beard shell and the moustache: a braid or a long hanging beard would go through the throat cover)
 //   face    false = the face pieces are not built and the face skin is dropped (a closed helm is all there is to see)
 //   acc     which accessories stay: 'all' | 'face' (no neck pieces / earrings) | 'none'
 //   neck    true = the hat reaches the neck / shoulders (a hood's mantle, a coif, an aventail): neck skin under it drops
@@ -17,7 +18,7 @@
 //   hatIdOf(id)        → a known id (unknown → the nearest by its words, then by kind; never throws)
 //   hatLookOf(look)    → { id, color, color2, emblem, emblemColor, quality } | null — from `look.hat`, or the Chibi look a
 //                        Thousandvale look carries (`look.chibi.look.hat`)
-//   HAT_IDS, HAT_INFO, rimAt(info, θ)
+//   HAT_IDS, HAT_INFO, rimAt({ front, side, back }, θ)
 
 const PI = Math.PI;
 
@@ -34,11 +35,6 @@ const KIND = {
   down:    { hair: 'keep', ears: 'show', beard: true, face: true, acc: 'face', neck: false },
 };
 
-const CAP_RIM = { front: 0.178, side: 0.168, back: 0.112 };
-const BRIM_RIM = { front: 0.183, side: 0.172, back: 0.122 };
-const HELM_RIM = { front: 0.172, side: 0.163, back: 0.1 };
-/** A helm with guards over the cheeks / ears and down the nape: the hair is cut to this, the steel goes lower still. */
-const GUARD_RIM = { front: 0.172, side: 0.07, back: 0.035 };
 
 /**
  * The table. `color` / `color2` are the defaults when a look names none (Chibi 2's own defaults, so a look keeps its
@@ -46,32 +42,32 @@ const GUARD_RIM = { front: 0.172, side: 0.07, back: 0.035 };
  */
 export const HAT_INFO = {
   // ---- soft caps
-  cap:            { kind: 'cap', name: 'Cloth cap', color: '#6a4a2a', rim: CAP_RIM },
-  leather_cap:    { kind: 'cap', name: 'Leather cap', color: '#6a4a2a', rim: { front: 0.178, side: 0.1, back: 0.09 }, ears: 'hide' },   // ear flaps
-  bandana:        { kind: 'cap', name: 'Bandana', color: '#8a2a2a', rim: { front: 0.18, side: 0.165, back: 0.11 } },
-  feather_cap:    { kind: 'cap', name: 'Feathered cap', color: '#b02020', color2: '#3aa65a', rim: { front: 0.182, side: 0.17, back: 0.122 } },
+  cap:            { kind: 'cap', name: 'Cloth cap', color: '#6a4a2a' },
+  leather_cap:    { kind: 'cap', name: 'Leather cap', color: '#6a4a2a', ears: 'hide' },   // ear flaps
+  bandana:        { kind: 'cap', name: 'Bandana', color: '#8a2a2a' },
+  feather_cap:    { kind: 'cap', name: 'Feathered cap', color: '#b02020', color2: '#3aa65a' },
   bard_red_feather: { alias: 'feather_cap' },
-  goggles_up:     { kind: 'cap', name: 'Aviator cap and goggles', color: '#6a4a2a', rim: { front: 0.183, side: 0.095, back: 0.085 }, ears: 'hide' },
-  bolt_crown:     { kind: 'cap', name: 'Flat-top with neck bolts', color: '#1a1a20', color2: '#9aa0a8', rim: { front: 0.19, side: 0.165, back: 0.105 } },
-  toadstool_cap:  { kind: 'cap', name: 'Toadstool cap', color: '#d02a2a', color2: '#ffffff', rim: { front: 0.19, side: 0.175, back: 0.13 } },
-  g5_cloth_wrap:  { kind: 'cap', name: "Scholar's headwrap", color: '#7a6a8a', color2: '#d8b040', rim: { front: 0.176, side: 0.165, back: 0.105 } },
+  goggles_up:     { kind: 'cap', name: 'Aviator cap and goggles', color: '#6a4a2a', ears: 'hide' },
+  bolt_crown:     { kind: 'cap', name: 'Flat-top with neck bolts', color: '#1a1a20', color2: '#9aa0a8' },
+  toadstool_cap:  { kind: 'cap', name: 'Toadstool cap', color: '#d02a2a', color2: '#ffffff' },
+  g5_cloth_wrap:  { kind: 'cap', name: "Scholar's headwrap", color: '#7a6a8a', color2: '#d8b040' },
   // ---- brimmed hats
-  wide_brim:      { kind: 'brimmed', name: 'Wide-brimmed hat', color: '#40352f', rim: BRIM_RIM },
-  straw:          { kind: 'brimmed', name: 'Straw hat', color: '#d8c078', color2: '#8a3a2a', rim: BRIM_RIM },
-  top_hat:        { kind: 'brimmed', name: 'Top hat', color: '#1e1e24', color2: '#6a2a3a', rim: { front: 0.188, side: 0.177, back: 0.13 } },
-  tricorn:        { kind: 'brimmed', name: 'Tricorn', color: '#1e2436', color2: '#d8b040', rim: BRIM_RIM },
-  wizard:         { kind: 'brimmed', name: 'Wizard hat', color: '#3a3a8a', rim: BRIM_RIM },
-  witch_hat:      { kind: 'brimmed', name: "Witch's hat", color: '#2a1a3a', color2: '#8a3ad8', rim: BRIM_RIM },
-  candy_corn_hat: { kind: 'brimmed', name: 'Candy corn hat', color: '#ff8a1a', color2: '#ffd23f', rim: BRIM_RIM },
-  g5_leather_slouch: { kind: 'brimmed', name: 'Pinned slouch hat', color: '#6a4a30', color2: '#c8b890', rim: BRIM_RIM },
+  wide_brim:      { kind: 'brimmed', name: 'Wide-brimmed hat', color: '#40352f' },
+  straw:          { kind: 'brimmed', name: 'Straw hat', color: '#d8c078', color2: '#8a3a2a' },
+  top_hat:        { kind: 'brimmed', name: 'Top hat', color: '#1e1e24', color2: '#6a2a3a' },
+  tricorn:        { kind: 'brimmed', name: 'Tricorn', color: '#1e2436', color2: '#d8b040' },
+  wizard:         { kind: 'brimmed', name: 'Wizard hat', color: '#3a3a8a' },
+  witch_hat:      { kind: 'brimmed', name: "Witch's hat", color: '#2a1a3a', color2: '#8a3ad8' },
+  candy_corn_hat: { kind: 'brimmed', name: 'Candy corn hat', color: '#ff8a1a', color2: '#ffd23f' },
+  g5_leather_slouch: { kind: 'brimmed', name: 'Pinned slouch hat', color: '#6a4a30', color2: '#c8b890' },
   // ---- open-faced helms
-  helmet:         { kind: 'helm', name: 'Helmet', color: '#9aa2ac', rim: HELM_RIM, ears: 'tips' },
-  horned_helm:    { kind: 'helm', name: 'Horned helm', color: '#9aa2ac', rim: HELM_RIM, ears: 'tips' },
-  rune_helm:      { kind: 'helm', name: "Runesmith's helm", color: '#6a6258', color2: '#58d8f0', rim: { front: 0.17, side: 0.158, back: 0.098 }, ears: 'tips' },
-  war_helm:       { kind: 'helm', name: "Warrior's helm", color: '#8a9098', rim: GUARD_RIM },
-  plate_helm:     { kind: 'helm', name: "Knight's helm", color: '#b8c0cc', color2: '#c8323a', rim: { front: 0.172, side: 0.09, back: 0.03 } },
-  g5_mail_cap:    { kind: 'helm', name: 'Banded cap and aventail', color: '#8a9098', color2: '#536a73', rim: { front: 0.172, side: 0.04, back: 0.02 }, neck: true },
-  wolf_helm:      { kind: 'helm', name: 'Wolf helm', color: '#7a7068', rim: { front: 0.19, side: 0.11, back: 0.04 }, neck: true },
+  helmet:         { kind: 'helm', name: 'Helmet', color: '#9aa2ac', ears: 'tips' },
+  horned_helm:    { kind: 'helm', name: 'Horned helm', color: '#9aa2ac', ears: 'tips' },
+  rune_helm:      { kind: 'helm', name: "Runesmith's helm", color: '#6a6258', color2: '#58d8f0', ears: 'tips' },
+  war_helm:       { kind: 'helm', name: "Warrior's helm", color: '#8a9098' },
+  plate_helm:     { kind: 'helm', name: "Knight's helm", color: '#b8c0cc', color2: '#c8323a' },
+  g5_mail_cap:    { kind: 'helm', name: 'Banded cap and aventail', color: '#8a9098', color2: '#536a73', neck: true },
+  wolf_helm:      { kind: 'helm', name: 'Wolf helm', color: '#7a7068', neck: true },
   // ---- closed helms and whole-head pieces
   great_helm:     { kind: 'closed', name: 'Great helm', color: '#d8dce4', color2: '#d8b040' },
   dragon_helm:    { kind: 'closed', name: 'Dragon helm', color: '#2a5a2a' },
@@ -79,8 +75,8 @@ export const HAT_INFO = {
   pumpkin_head:   { kind: 'whole', name: 'Pumpkin head', color: '#ff8a1a', color2: '#4a7a2a' },
   ghost_sheet:    { kind: 'whole', name: 'Ghost sheet', color: '#f8f8ff', neck: true },
   // ---- mail and cloth hoods
-  chain_coif:     { kind: 'coif', name: 'Mail coif', color: '#9aa2ac' },
-  hood:           { kind: 'hood', name: 'Hood', color: '#4b536c' },
+  chain_coif:     { kind: 'coif', name: 'Mail coif', color: '#9aa2ac', beard: 'shell' },
+  hood:           { kind: 'hood', name: 'Hood', color: '#4b536c', beard: 'shell' },
   hood_down:      { kind: 'down', name: 'Hood (down)', color: '#4b536c' },
   // ---- bands, crowns and things on the hair
   crown:          { kind: 'band', name: 'Crown', color: '#d8b040' },

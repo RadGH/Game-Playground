@@ -29,6 +29,8 @@ import { HELD_WEAPON_IDS, offhandAllowed } from '../../../js/chibi2-weapon-ids.j
 import { isG5, G5_HELD, G5_OFFHAND } from '../../../js/chibi2-gear5-ids.js';
 import { G5_WEAPON_BUILDERS, G5_HAT_BUILDERS, G5_PACK_BUILDERS, G5_OFFHAND_BUILDERS, G5_CAPE_BUILDERS, G5_DECOR_BUILDERS, G5_RING_BUILDERS } from '../../../js/chibi2-gear5.js';
 import { retargetMap } from './retarget.js';
+// batch 4: tier-2 armour kits and the class emblem on chest and back (the hat's brow emblem is hat-build.js's)
+import { buildArmour2 } from '../../../js/chibi2-armour2.js';
 import { itemRule, stretchPoint, stretchScale } from './hold-scale.js';
 
 const sphere = () => new THREE.SphereGeometry(1, 10, 6);
@@ -104,6 +106,7 @@ function collectChibiGear(a, race) {
   // (the accessory slot — glasses, masks, scarves, torcs — is built by the face, kit/js/face-acc.js: not here, or twice)
   if (g5) { (G5_CAPE_BUILDERS[a.cape?.id] || G5_PACK_BUILDERS[a.cape?.id])?.(a, c, a.cape); G5_DECOR_BUILDERS[a.decor?.id]?.(a, c, a.decor); }
   const ring = a.accessory?.ring, ring2 = a.accessory?.ring2;
+  buildArmour2({ ...a, hat: { id: 'none' } }, c);      // batch 4: t2_* kits + emblems (nothing for a look naming neither)
   if (ring) G5_RING_BUILDERS[ring.id]?.(a, c, ring, 'R');
   if (ring2) G5_RING_BUILDERS[ring2.id]?.(a, c, ring2, 'L');
   // in the hands, exactly as chibi2-gear.js buildGear / chibi2-gear5.js buildGear5 do it
@@ -167,7 +170,10 @@ export function buildGearGeometry({ chibi, krig, parts, P, worn = {}, hairStyle 
   // landmark heights, Chibi -> Kestrel
   const footC = CT.hipsY - rig.leg, kneeC = CT.hipsY - rig.leg * 0.51, shC = cw('armR').y, neckC = CT.chestY + 0.3 * rig.torso, headC = cw('head').y;
   const yOf = pw([[footC, P.ankleY], [kneeC, P.kneeY], [CT.hipsY, P.hipsY - 0.01 * k], [CT.chestY, P.spineY + 0.02 * k], [shC, P.shoulderY], [neckC, P.neckY + 0.04 * k], [headC, P.headY]]);
-  const clothes = worn.shirt ? 0.022 : 0.008;
+  // batch 4: how far out the outermost garment is (clothes.js plan.outer), so a belt, a cape or a pack lies on top of it
+  const outer = worn.outer || null;
+  const clothes = outer ? outer.off(P.chestY, 0) : worn.shirt ? 0.022 : 0.008;
+  const clothesAt = outer ? (y, th) => outer.off(y, th) : () => clothes;
   // the shoulders: Chibi's are balls on the ends of its chest (chibi2-body.js shoulderBalls); Kestrel's the deltoid
   const ballR = 0.092 * Math.pow(rig.wide, 0.65) + (rig.round || 0) * 0.016;
   const balls = ['L', 'R'].map(s => ({ s, c: cw('arm' + s).add(new THREE.Vector3(0, -0.005, 0)), k: kw('arm' + s).add(new THREE.Vector3(0, 0.012, 0.004)), rk: 0.056 * Math.sqrt(P.W) + clothes * 0.7 }));
@@ -224,8 +230,12 @@ export function buildGearGeometry({ chibi, krig, parts, P, worn = {}, hairStyle 
         const ring = CT.ringAt(p[1]), th = Math.atan2(p[0], p[2] - ring[3]), rho = Math.hypot(p[0], p[2] - ring[3]);
         const lift = rho - ellipseR(ring[1], ring[2], th);
         const yk = yOf(p[1]), R = rad(yk, th);
-        const l2 = lift > -0.03 ? Math.max(lift, 0) * 0.9 + clothes + Math.min(lift, 0) * 0.5 : lift + clothes;
-        const rr = Math.max(0.02, R.r + l2);
+        const cl = clothesAt(yk, th);
+        const l2 = lift > -0.03 ? Math.max(lift, 0) * 0.9 + cl + Math.min(lift, 0) * 0.5 : lift + cl;
+        let rr = Math.max(0.02, R.r + l2);
+        // batch 4: below the torso, over a skirt (a cape's tail on a robe): outside the skirt by as much as it was out of Chibi's
+        const skR = outer?.radius?.(yk, th);
+        if (skR != null) rr = Math.max(rr, skR + 0.008 + Math.max(lift, 0) * 0.5);
         q = [Math.sin(th) * rr, yk, R.cz + Math.cos(th) * rr];
         // closer to a shoulder ball than to the chest? (a mantle, a strap over the top, a pauldron) — then by the ball
         const B = balls[p[0] >= 0 ? 1 : 0], dv = new THREE.Vector3(p[0] - B.c.x, p[1] - B.c.y, p[2] - B.c.z), dl = dv.length(), lb = dl - ballR;
@@ -243,8 +253,11 @@ export function buildGearGeometry({ chibi, krig, parts, P, worn = {}, hairStyle 
           const sw = torso.weightsAt(Math.max(torso.yBot, yk), q[0], q[2]);
           w = [...sw.map(([b, x]) => [b, x * near]), ...w.map(([b, x]) => [b, x * (1 - near)])];
         }
+        // batch 4: over a skirt, it moves as the skirt does (the skirt bones keep the legs inside it)
+        const skW = skR != null ? outer.weights?.(yk, th) : null;
+        if (skW) w = skW;
         // a cape's tail behind the legs follows the thigh a little (a run would drive the legs through it)
-        if (yk < P.hipY && Math.cos(th) < -0.2 && l2 > 0.03) {
+        else if (yk < P.hipY && Math.cos(th) < -0.2 && l2 > 0.03) {
           const wl = 0.5 * smooth(P.hipY, P.kneeY, yk) * smooth(-0.2, -0.7, Math.cos(th));
           w = [...w.map(([b, x]) => [b, x * (1 - wl)]), [q[0] >= 0 ? 'legR' : 'legL', wl * 0.5], [q[0] >= 0 ? 'legL' : 'legR', wl * 0.2], ['hips', wl * 0.3]];
         }
@@ -306,5 +319,32 @@ export function mergeInto(a, b) {
   idx.set(ia, 0);
   for (let i = 0; i < ib.length; i++) idx[ia.length + i] = ib[i] + na;
   out.setIndex(new THREE.BufferAttribute(idx, 1));
+  if (a.userData.kestrelGrid) out.userData.kestrelGrid = { ...a.userData.kestrelGrid, bodyVertices: na };   // batch 4: tests (the body's vertices come first)
   return out;
+}
+
+/**
+ * Batch 4: a cheaper copy of a gear geometry (vertex clustering): vertices in the same `cell` (m) that hang on the same
+ * main bone become one, triangles that collapse are dropped. kestrel.js uses it only when the outfit budget needs it
+ * (a tier-2 kit, a cape and a two-hander on a plate body; and always on LOD 1). Returns { geometry, triangles }.
+ */
+export function simplifyGear(geometry, cell) {
+  const A = geometry.attributes, pos = A.position.array, si = A.skinIndex.array, sw = A.skinWeight.array, idx = geometry.index.array, n = pos.length / 3;
+  const map = new Int32Array(n), keyOf = new Map(), keepV = [];
+  for (let v = 0; v < n; v++) {
+    let bk = 0, bw = -1; for (let k = 0; k < 4; k++) if (sw[v * 4 + k] > bw) { bw = sw[v * 4 + k]; bk = si[v * 4 + k]; }
+    const key = `${Math.round(pos[v * 3] / cell)},${Math.round(pos[v * 3 + 1] / cell)},${Math.round(pos[v * 3 + 2] / cell)},${bk}`;
+    let r = keyOf.get(key); if (r === undefined) { r = keepV.length; keyOf.set(key, r); keepV.push(v); }
+    map[v] = r;
+  }
+  const tris = [];
+  for (let t = 0; t < idx.length; t += 3) { const a = map[idx[t]], b = map[idx[t + 1]], c = map[idx[t + 2]]; if (a !== b && b !== c && a !== c) tris.push(a, b, c); }
+  const g = new THREE.BufferGeometry();
+  for (const name of Object.keys(A)) {
+    const S = A[name], k = S.itemSize, arr = new S.array.constructor(keepV.length * k);
+    keepV.forEach((v, i) => { for (let c = 0; c < k; c++) arr[i * k + c] = S.array[v * k + c]; });
+    g.setAttribute(name, new THREE.BufferAttribute(arr, k, S.normalized));
+  }
+  g.setIndex(new THREE.BufferAttribute(keepV.length > 65535 ? new Uint32Array(tris) : new Uint16Array(tris), 1));
+  return { geometry: g, triangles: tris.length / 3 };
 }

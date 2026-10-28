@@ -23,12 +23,18 @@ import { kestrelMaterial } from './material.js';
 import { createClips, KESTREL_ANIMS, ONE_SHOTS } from './clips.js';
 import { FaceDriver, EXPRESSIONS } from './expressions.js';
 // Thousandvale (batch 1): Chibi 2 looks — their gear on this body, their clips on this rig (README "Thousandvale")
-import { buildGearGeometry, mergeInto, gearSubset } from './gear-bridge.js';
+import { buildGearGeometry, mergeInto, gearSubset, simplifyGear } from './gear-bridge.js';   // batch 4: simplifyGear
 import { gameClip, retargetClip, chibiRigFor, chibiClipNames, isOneShot, retargetMap, gaitDistance } from './retarget.js';
 import { TOOL_SCALE } from './hold-scale.js';
 // batch 3: hats (hat-build.js — the hat, and what it does to the hair / ears / face under it)
 import { hatLookOf, planHat, buildHat } from './hat-build.js';
 import { hexLin, cmul, cmix, clamp, smooth, gauss, adiff } from './kmath.js';
+// batch 4: clothing (clothes-catalog.js what each id covers, clothes.js the surfaces, skirt.js the skirt bones)
+import { clothesLook, skirtOf, strideOf } from './clothes-catalog.js';
+import { planClothes } from './clothes.js';
+import { driveSkirtClip, legsOf } from './skirt.js';
+import { TOP_STYLES, BOTTOM_STYLES, SHOE_STYLES } from '../../../js/chibi2-body.js';
+const CHIBI_STYLES = { top: TOP_STYLES, bottom: BOTTOM_STYLES, shoes: SHOE_STYLES };
 
 export { KESTREL_ANIMS, EXPRESSIONS };
 export const KESTREL_INFO = { attempt: 'kit', by: 'Claude Opus 5.5', version: '1.0.0-dev' };
@@ -50,6 +56,10 @@ function normalize(look = {}) {
     colors: { shirt: L.top?.color || '#56708c', pants: L.bottom?.color || '#3e3a33', boots: L.shoes?.color || '#5b3b24' },
   };
   { const ms = markSkin(out.face.marks.id, out.skin); if (ms) out.skin = ms; }   // batch 2: undead / pale skin
+  // batch 4: the clothes (rows ride along off the key); `worn` keeps the old flags for face-acc's neck pieces
+  out.clothes = clothesLook(L, CHIBI_STYLES);
+  out.worn = { shirt: out.clothes.top && !out.clothes.top.row.bare ? 'shirt' : null, pants: out.clothes.bottom ? 'pants' : null, boots: out.clothes.shoes && !['sandal', 'bare'].includes(out.clothes.shoes.row.foot) ? 'boots' : null };
+  out.skirtKey = skirtOf(out.clothes) ? ['top', 'bottom', 'shoes'].map(k => out.clothes[k]?.id || '-').join('|') : 0;
   out.hat = hatLookOf(L);   // batch 3: the hat (look.hat, or the Chibi look's) — null for none
   if (body.grade && typeof body.grade === 'object') out.grade = { skin: +body.grade.skin || 1.4, skinLift: +body.grade.skinLift || 1.06, hair: +body.grade.hair || 1.3, hairLift: +body.grade.hairLift || 1.85 };
   // race proportions (from-chibi.js raceK): girth, head and hand size here, overall height as the holder's scale
@@ -116,9 +126,10 @@ function lodSpec(spec, lod) {
   if (!lod) return spec;
   const us = spec.us, keep = [];
   const garment = !!spec.offset;
-  const stride = garment && us.length < 14 ? 1 : us.length >= 5 ? 2 : 1;   // garments keep their rows: bands and cuffs are rows
+  const thin = !!spec.lodThin;   // batch 4: small pieces (shoes, greaves, cuffs, caps, gloves) thin out like the body
+  const stride = garment && us.length < 14 && !thin ? 1 : us.length >= 5 ? 2 : 1;   // garments keep their rows: bands and cuffs are rows
   for (let i = 0; i < us.length; i++) if (i === 0 || i === us.length - 1 || i % stride === 0) keep.push(us[i]);
-  const segs = spec.wrap === false ? Math.max(1, Math.round(spec.segs * 0.6)) : Math.max(3, Math.round(spec.segs * (garment ? 0.6 : 0.5)));
+  const segs = spec.wrap === false ? Math.max(1, Math.round(spec.segs * 0.6)) : Math.max(3, Math.round(spec.segs * (garment && !thin ? 0.6 : 0.5)));
   // coarser garments sit a little further out, so the coarser skin under them cannot show between their facets
   const offset = spec.offset ? (u, t, p) => spec.offset(u, t, p) + 0.0045 : undefined;
   return { ...spec, us: keep, segs, ...(offset ? { offset } : {}) };
@@ -127,6 +138,7 @@ function lodSpec(spec, lod) {
 function layout(n) {
   const P = proportions({ form: n.form, height: n.height, width: n.width, raceK: n.raceK });
   P.face = n.face;   // batch 2: the face settings every face / hair builder reads
+  P.skirtBones = !!skirtOf(n.clothes); P.stride = strideOf(n.clothes);   // batch 4: skirt bones (rig.js) and a robe's stride (clips.js)
   const face = faceLandmarks(P);
   const hands = { L: handLayout(P, 'L'), R: handLayout(P, 'R') };
   return { P, face, hands };
@@ -149,6 +161,10 @@ function* templateSteps(n, lod, trace) {
   const torso = torsoPart(P);
   const parts = { torso, neck: neckPart(P, torso), armL: armPart(P, -1, torso), armR: armPart(P, 1, torso), legL: legPart(P, -1, footParts(P, -1), torso), legR: legPart(P, 1, footParts(P, 1), torso) };
   const fit = fitOf(P, parts);
+  const tC = now(), CL = planClothes({ P, parts, fit, clothes: n.clothes, hands, lod });   // batch 4: the clothes, and what they cover
+  fit.extra = CL.cover;
+  P.skirtProfile = CL.skirt ? { ...CL.skirt, legs: legsOf(rig, parts, P, CL.legPads) } : null;
+  if (globalThis.__kestrelProf) globalThis.__kestrelProf['(plan clothes)'] = now() - tC;   // batch 4: profiling (tools)
   parts.torso.nip = 1.3 * P.k; parts.torso.fem = P.fem;
   const skip = globalThis.__kestrelSkip ? new RegExp(globalThis.__kestrelSkip) : null;
   const prof = globalThis.__kestrelProf;
@@ -156,7 +172,7 @@ function* templateSteps(n, lod, trace) {
   // body
   const underPatch = p => parts.armL.patchHit(p) || parts.armR.patchHit(p);
   add(parts.torso, { color: skinColor(colors, 'torso', parts.torso), mask: (y, th, p) => coverOf('torso', y, th, fit) | (underPatch(p) ? COVER.PATCH : 0), ao: 1.25, aoScale: 0.016, rough: 0.6, shade: 0.4 });
-  const hatP = planHat(n.hat);   // batch 3
+  const hatP = planHat(n.hat, n.face);   // batch 3
   add(parts.neck, { color: () => colors.skin, mask: hatP ? (y, th) => hatP.neckMask(y, th) : 0, ao: 0.7, aoScale: 0.012, rough: 0.6, shade: 0.4 });   // batch 3: neck under a mantle
   yield;
   for (const s of ['L', 'R']) {
@@ -165,7 +181,7 @@ function* templateSteps(n, lod, trace) {
     add(leg, { color: skinColor(colors, 'leg', leg), mask: (u, th) => coverOf('leg', u, th, fit), ao: 1.2, aoScale: 0.015, rough: 0.6, shade: 0.4 });
     for (const hp of handParts(P, s, hands[s])) {
       if (lod && hp.name.startsWith('pinky')) { /* keep every finger: a mitten reads badly even far away */ }
-      add(hp, { color: skinColor(colors, hp.name.startsWith('palm') ? 'palm' : 'finger', hp), ao: hp.name.startsWith('palm') ? 0.8 : 0.4, rough: 0.6, shade: 0.4 });   // v2: shaded like the arm (no lighter band at the wrist)
+      add(hp, { mask: CL.handMask(hp.name), /* batch 4: under a glove */ color: skinColor(colors, hp.name.startsWith('palm') ? 'palm' : 'finger', hp), ao: hp.name.startsWith('palm') ? 0.8 : 0.4, rough: 0.6, shade: 0.4 });   // v2: shaded like the arm (no lighter band at the wrist)
     }
     for (const fp of footParts(P, s === 'L' ? -1 : 1)) {
       if (lod && fp.name.startsWith('toe') && !fp.name.startsWith('toe0')) continue;
@@ -179,21 +195,32 @@ function* templateSteps(n, lod, trace) {
   // garments
   const worn = n.worn;
   for (const g of garmentParts(P, parts, fit, worn, colors, lod)) add(g);
+  for (const g of CL.parts) add(g);   // batch 4: every top / bottom / shoe / glove
   yield;
   let hide = COVER.BRIEFS | COVER.PATCH | (P.fem ? COVER.BRA : 0) | faceB.hide;   // batch 2: scalp / ears / skin under beard or mask
   if (worn.shirt) hide |= COVER.SHIRT;
   if (worn.pants) hide |= COVER.PANTS;
   if (worn.boots) hide |= COVER.BOOTS;
+  hide |= CL.hide;   // batch 4
+  // Thousandvale: Chibi 2's held items, cape, pack, belt and hat, moved onto this body (merged below: still one draw call).
+  // batch 4: built BEFORE the hat, so the hat can leave room for it at LOD 1 (and simplified, if need be, after)
+  const tG = now();
+  const gear = n.chibi && !skip ? buildGearGeometry({ chibi: hatP ? { ...n.chibi, look: { ...n.chibi.look, hat: { id: 'none' } } } : n.chibi, krig: rig, parts, P, worn: { ...worn, outer: CL.outer }, hairStyle: n.hair }) : null;   // batch 3: no stand-in hat; batch 4: on the outermost layer
+  if (globalThis.__kestrelProf) globalThis.__kestrelProf['(gear)'] = now() - tG;   // batch 4: profiling (tools)
+  const gearFloor = lod && gear ? Math.min(gear.triangles, Math.round(gear.triangles * 0.55) + 120) : 0;   // what clustering can bring it down to
   // batch 3: the hat, in the same mesh — last, so it can count everything else that will be drawn and fit the budget
-  if (hatP) hide |= buildHat(hatP, { P, n, colors, lod, parts, add, MB, hair: faceB.hair, hide }).hide;
+  if (hatP) hide |= buildHat(hatP, { P, n, colors, lod, parts, add, MB, hair: faceB.hair, hide, ...(lod ? { budget: 3950 - gearFloor } : {}) }).hide;   // batch 4: at LOD 1 the hat leaves room for the gear
+  const tF = now();
   let { geometry, triangles } = MB.finish(hide, { occlusion: globalThis.__kestrelNoAO ? 0 : 1 });
+  if (globalThis.__kestrelProf) globalThis.__kestrelProf['(finish)'] = now() - tF;   // batch 4: profiling (tools)
   yield;
-  // Thousandvale: Chibi 2's held items, cape, pack, belt and hat, moved onto this body and merged (still one draw call)
   let gearTris = 0;
-  if (n.chibi && !skip) {
-    // batch 3: the hat is built above — the gear bridge must not add Chibi's stand-in as well
-    const gear = buildGearGeometry({ chibi: hatP ? { ...n.chibi, look: { ...n.chibi.look, hat: { id: 'none' } } } : n.chibi, krig: rig, parts, P, worn, hairStyle: n.hair });
-    if (gear) { const merged = mergeInto(geometry, gear.geometry); geometry.dispose(); gear.geometry.dispose(); geometry = merged; triangles += gear.triangles; gearTris = gear.triangles; }
+  if (gear) {
+    // batch 4: gear is simplified (vertex clustering) only as far as the outfit budget needs — LOD 0 ≤ 15,000, LOD 1 ≤ 4,000
+    const room = (lod ? 3950 : 14900) - triangles;
+    let g = gear.geometry, gt = gear.triangles;
+    for (const cell of lod ? [0.012, 0.02, 0.03, 0.045, 0.07, 0.1, 0.14, 0.2] : [0.004, 0.007, 0.012, 0.02]) { if (gt <= room) break; const sg = simplifyGear(gear.geometry, cell); if (g !== gear.geometry) g.dispose(); g = sg.geometry; gt = sg.triangles; }
+    const merged = mergeInto(geometry, g); geometry.dispose(); if (g !== gear.geometry) g.dispose(); gear.geometry.dispose(); geometry = merged; triangles += gt; gearTris = gt;
   }
   // conservative bounds: covers raised arms, the jump and lying dead without scanning skinned vertices
   geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, P.T * 0.45, 0), P.T * 1.1);
@@ -214,13 +241,14 @@ const KIT_NAMES = new Set(KESTREL_ANIMS);
 const viaChibi = (n, name) => !KIT_ONLY.has(name) && (!!n.chibi || !KIT_NAMES.has(name));
 function clipFor(n, rig, name) {
   const chibi = viaChibi(n, name);
-  const key = JSON.stringify([n.form, n.height, n.width, n.raceK || 0, chibi ? [n.hold, n.chibiBody, n.hold?.twoHand ? n.chibi?.look.held?.id : 0] : 0, name]);
+  const key = JSON.stringify([n.form, n.height, n.width, n.raceK || 0, chibi ? [n.hold, n.chibiBody, n.hold?.twoHand ? n.chibi?.look.held?.id : 0] : 0, name, n.skirtKey || 0]);   // batch 4: + the skirt
   let c = clipCache.get(key);
   if (!c) {
     if (chibi) {
-      const crig = chibiRigFor(n.chibi ? { body: { height: 0.5, width: 0.5, round: n.chibiBody[0], race: n.chibiBody[1] }, race: n.chibi.race, hold: n.hold, heldId: n.chibi.look.held?.id } : {});
+      const crig = chibiRigFor(n.chibi ? { body: { height: 0.5, width: 0.5, round: n.chibiBody[0], race: n.chibiBody[1] }, race: n.chibi.race, hold: n.hold, heldId: n.chibi.look.held?.id, stride: rig.stride } : { stride: rig.stride });   // batch 4: stride
       c = n.chibi ? gameClip(rig, crig, name) : retargetClip(rig, crig, name);
     } else c = createClips(rig, [name])[0];
+    if (rig.byName.skirt0 && rig.P.skirtProfile) c = driveSkirtClip(c, rig, rig.P.skirtProfile);   // batch 4: the skirt bones off the legs
     if (clipCache.size > 4000) clipCache.delete(clipCache.keys().next().value);
     clipCache.set(key, c);
   }
@@ -394,6 +422,8 @@ export async function createKestrelCharacter(look, opts = {}) {
     setAnim: play,
     /** Hold the current clip at `t` seconds (screenshots, tests); null lets it run again. */
     freeze(t) { frozen = t == null ? null : Math.max(0, +t || 0); },
+    /** batch 4: the playing clip's length in seconds (tests sample clips through it). */
+    clipDuration() { return action ? action.getClip().duration : 0; },
     /** How far one cycle of `walk` / `run` carries the body, in metres (a game sets the clip rate from its speed). */
     gaitDistance(name) { return gaitDistance(asset.rig, name) * asset.scale; },
     /** Portrait framing: the face's centre this far above the head bone, and the radius to frame (metres). */

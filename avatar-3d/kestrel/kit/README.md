@@ -177,9 +177,7 @@ loads and the game is byte-for-byte Chibi 2.5). The shop mannequin for item icon
   (`P.W`), head size (`P.headH`/`P.HS`) and hand size (`P.handK`, in handLayout). Dials: Chibi height/width move
   Kestrel's mildly (±4.5 % height), roundness adds girth; both quantised to eighths so similar bodies share clips.
 * **colours** from the look with a light grade (`body.grade`; the review page keeps its strong one).
-* **clothes (stand-in until batch 4)**: any top → shirt, any bottom → trousers, any shoes → boots, each in its colour;
-  a robe/dress → shirt + trousers in the robe's colour; a top with no bottom still gets trousers. Garments hide the skin
-  under them as before.
+* **clothes**: batch 4 — every id passes through to `clothes-catalog.js` (README "Clothing (batch 4)").
 * face/hair fields pass through whole for batch 2's `faceLook` (eyes, brows, nose, mouth, ears, accessory, extras,
   hair.color2). Under a hat the hair is forced to `short` so the stand-in hat fits over it.
 
@@ -321,6 +319,8 @@ Budgets unchanged (re-spent, not raised): worst single id 11,994 at LOD 0, LOD 1
 
 ### The hat API (for batch 3)
 
+*(Superseded by "Hats (batch 3)" below: `buildFace({ …, hat: planHat(…) })` carries the cut line, and hair-kit.js re-roots / tucks rather than presses.)*
+
 ```js
 import { hairUnderHat } from './hair.js';
 const { underHat } = hairUnderHat(look.hair.id, hatId | { front, back });   // brim height in head space at the face / nape
@@ -343,6 +343,248 @@ built over `makeHeadSurface(P).at(y, θ, { noFeatures: true })` + ~6 mm to clear
 * `tests/faces.test.js` builds every id of every slot on both bodies at LOD 0 and 1 against the budgets, the heaviest
   hair × beard combinations, dressed characters with everything on, nearest-id mapping, the wink / blink / expressions
   with a beard and glasses, a resting mouth, under-hat cropping and build time.
+
+## Hats (batch 3, 2026-10-28)
+
+Every hat a Chibi 2 / 2.5 / Thousandvale look can name — the 2D catalogue's **37 hats** (`partIds('hat')`), which covers
+the **24 Thousandvale's data reaches** (class outfits, tier-2 outfits, `gear-look.js` ARMOUR_LOOK / ARMOUR_BY_BASE, monster
+looks) — rebuilt at realistic proportions around the Kestrel head and every hairstyle. Not a scaled Chibi part: the
+Chibi builders were only read for what each hat IS. Review sheet **`hats.html`** (`?mode=grid|turn|clips|expr|classes`,
+`&body=both|male|female`, `&hairs=short,long,ponytail`, `&ids=`, `&views=front,three`, `&beard=`, `&ears=`, `&emblem=`,
+`&quality=`, `&lod=1`); screenshots in `shots/batch3/` (`tools/hats-shot.mjs`). Test: `tests/hats.test.js`.
+
+### Files
+
+| file | what it does |
+|---|---|
+| `js/hat-catalog.js` | pure data: `HAT_IDS`, `HAT_INFO` (kind, default colours, what the hat does to the head: hair `crop`/`none`/`keep`, ears `show`/`hide`/`tips`, beard, face, accessories, neck), `hatIdOf` (unknown → nearest by its words, then `cap`; never throws), `hatLookOf(look)` (from `look.hat` or the Chibi look a Thousandvale look carries; colours checked, quality 0–3, emblem) |
+| `js/hat-kit.js` | the toolkit, head space, every piece a parametric surface (geo.js): `shell` (a dome fitted to the skull from a rim line to the crown, with a rolled, turned-under edge), `plate` (cheek guards, visors, tails — outer face, turned edge, inner face), `lathe`, `brim` (a ring with real thickness and a rolled edge), `tube`, `blob`, `loop`, `drape` (cloth / mail on the head, neck and shoulders carrying THE SKIN'S OWN WEIGHTS — the face's at the jaw, the neck's, the chest's — with the deltoids kept out). Distances are measured along rays from `HAT_C0`; `atY` corrects the ray's slope so "height y, this far off the skin" lands at height y; `keepOff` keeps every hat vertex ≥ 6.2 mm off the skin |
+| `js/hats.js` | one entry per id: `fit(θ)` (the lowest edge of what covers the skull on bearing θ — the hair is cut to it), `build(K, h)`, and for bands `band` (where they sit on the hair) / for the war helm `avoid` (the nasal) |
+| `js/hat-build.js` | **the one entry point**: `planHat(hat, face)` (what the hat does to the head), `buildHat(plan, ctx)` (the hat into the same mesh, inside the budget), `hatFitFor(look)`, `bandFit` (face-build's helper for bands), `HAT_COVER` bits (SCALP 1<<28, FACE 1<<29, NECK 1<<30, LEAN 1<<23) |
+| `hats.html`, `js/hats-page.js`, `tools/hats-shot.mjs` | the review sheet and its screenshot tool |
+
+### Wiring (kestrel.js — done, every line marked `// batch 3:`)
+
+```js
+import { hatLookOf, planHat, buildHat } from './hat-build.js';
+// normalize(look): a Chibi look under a hat keeps its own hair (from-chibi.js swaps it for 'short' for the stand-in),
+out.hat = hatLookOf(L);                                      // and the hat is part of the template cache key
+// templateSteps:
+const hatP = planHat(n.hat, n.face);
+add(parts.neck, { …, mask: hatP ? (y, th) => hatP.neckMask(y, th) : 0 });
+const faceB = buildFace({ P, n, colors, lod, parts, add, hat: hatP });
+…garments…, hide assembled…
+if (hatP) hide |= buildHat(hatP, { P, n, colors, lod, parts, add, MB, hair: faceB.hair, hide }).hide;   // LAST: it counts what is drawn
+buildGearGeometry({ chibi: hatP ? { ...n.chibi, look: { ...n.chibi.look, hat: { id: 'none' } } } : n.chibi, … });   // no stand-in hat
+```
+
+The gear bridge needs no edit (it is handed the Chibi look with the hat taken off). **For batch 1:** `from-chibi.js`
+can drop its "hair under a hat → 'short'" line now (kestrel.js already undoes it), and the hat branch of
+`gear-bridge.js collectChibiGear` (`C.phase = 'hat'`) is dead code for Kestrel bodies.
+
+### What a hat does to the head
+
+| | how |
+|---|---|
+| hair under it | cut at the hat's edge (`fit`, the lowest edge within ±14° — a hair blade is up to 5 cm wide — less 2 mm). hair-kit.js (batch 3 edits, marked): a piece wholly under the hat is not built; one that comes out from under it is **re-rooted** on the skull just under the rim and resampled; one that curls back up under the hat is **tucked** in at the rim; any vertex of a kept piece above the lip is tucked down under it; under a hood, coif, aventail or pelt (`drop`) hair rooted under the cloth is left out and hair in the face opening stops at the jaw (`floor`); a war helm keeps its nasal clear (`avoid`). The hair cap under a hat is pressed to 3 mm and its part more than 1.2 cm above the edge is dropped with the scalp |
+| bands (circlet, headband, feather band, flower, crown, headdress) | sit ON the hair: face-build builds the hair once, `bandFit` measures it (the hair cap — the volume — over the band's whole height; locks up to the median round the head), then the hair is rebuilt **cinched** just inside the band over its height, easing off over 3 cm, with extra rows where a lock passes it |
+| ears | `hide` (helms with guards, hoods, coifs, closed helms: not built), `tips` (caps, brimmed hats, open helms: shown; the hat's edge lifts over tall ears — a notch sized from the ear shape: pointed, long, big, fins) |
+| face | closed helms and whole-head pieces (great helm, dragon helm, armet, pumpkin, ghost sheet): no face pieces, no hair, no beard, no accessories, all head skin dropped — the helm is all there is to see (re-spent on the helm) |
+| beard | closed: none; hood / coif: the shell and moustache only (a braid or a long hanging beard would go through the throat); otherwise all |
+| accessories | `face` kinds (helms, hoods): neck pieces and earrings go; closed: none |
+| neck skin | under a mantle / aventail / pelt / sheet the back half of the neck is dropped |
+| skin weights | covering pieces ride the head bone alone (checked); drapes take the weights of the skin under them (the jaw's, the neck's, the chest's, a share of clavicle / arm at the deltoid) |
+| fallen hood | hanging hair lies over it (`bodyPad`: hair-kit keeps it 5 cm further off the back and shoulders) |
+
+### Budget
+
+`buildHat` runs last and counts the triangles already in the mesh that will be drawn; if the hat does not fit
+under 12,000 (LOD 1: 4,000) it steps down: fewer columns (lean 1, 2), then no emblem, then fewer still (lean 3; small
+studs, gems, beads and the headdress's outer feathers go), then the hair's minor locks (the ones LOD 1 never builds:
+`HAT_COVER.LEAN`). Under a covering hat most of the hair and scalp is gone, so a helm usually spends what it frees.
+
+### The ids
+
+| kind | ids | built as |
+|---|---|---|
+| soft caps | cap, leather_cap, bandana, feather_cap (bard_red_feather), goggles_up, bolt_crown, toadstool_cap, g5_cloth_wrap | fitted shells with a rolled edge; a peak, ear flaps + ties, a knot + tails (left off when hair hangs there), a turned band + feather, an aviator cap with goggles on a strap, a flat-top + neck bolts on the NECK's weights (+ a stitched scar when no fringe covers it), a mushroom cap with gills and spots, a wound headwrap with three turns, a jewel and a loose end |
+| brimmed | wide_brim, straw, top_hat, tricorn, wizard, witch_hat, candy_corn_hat, g5_leather_slouch | a band ring on the skull (leaning with the head), a crown lathed off it, a brim that stays flat over the hair next to the head and droops beyond; tricorn walls with three points + cockade, bent cones, candy bands, a slouch pinned up on one side with a pin and feather |
+| open helms | helmet, horned_helm, rune_helm, war_helm, plate_helm, g5_mail_cap, wolf_helm | steel shells with a rolled rim, ridge, studs; horns; a rolled rim + glowing rune band; a nasal, cheek guards and a mail curtain on one continuous lower edge; a bascinet with a raised visor, a sallet tail and a plume; a conical cap with ribs, finial and a mail aventail drape; a wolf's head (muzzle, eyes, ears) with the pelt down the back and its forelegs knotted on the chest |
+| closed | great_helm, dragon_helm, g5_plate_armet, pumpkin_head, ghost_sheet | a barrel of its own shape (nose and jaw room), eye slit, trims, breaths, crest / horns / snout / plume, a dark underside 1.4 cm off the real neck; a ribbed pumpkin with a lit carved face and stem; a sheet over the head with a poncho hem and dark eye holes |
+| hoods | chain_coif, hood, hood_down | a shell with a gentle rim + a drape whose front edge is the face opening (down the cheeks, then closing under the chin / a V at the throat), mail rows / a lining and a turned edge; the fallen hood is a cowl round the neck and the empty hood on the back |
+| bands | crown, circlet, headband, feather_band, flower, bone_headdress | rings at the measured hair face with points and gems, a gem, ties at the back laid over the hair, two feathers, a five-petal flower with leaves at the temple, a beaded band with a fan of feathers and small horns |
+
+Colours: `color` / `color2` as Chibi (each id's Chibi default when unset); `emblem` / `emblemColor` (tier-2 armour)
+put chibi2-armour2.js's picture on the brow on a disc; `quality` lifts the trim and the gems' glow.
+
+### Measured (tests/hats.test.js)
+
+All 11 pass (`node --import ./avatar-3d/tests/three-register.mjs --test avatar-3d/kestrel/kit/tests/hats.test.js`, ~3.5 min):
+
+* every id on both bodies × short / long / ponytail / spiky / bald at LOD 0 and 1: ≤ 12,000 / ≤ 4,000, one draw call
+  (sheets: max 11,986 at LOD 0; LOD 1 sheet max 3,216); unknown and odd values never throw;
+* the heaviest hair (spiky, braids, long, locs, twin tails, warrior braids) × beard (long, braided) × every hat with an
+  emblem and quality 3, both bodies (888 builds): all ≤ 12,000 / 4,000 (the budget steps above did the fitting);
+* **no hair vertex outside a covering hat** (every covering hat × 16 hairstyles × both bodies: each hair vertex above
+  the cut line is inside the hat's inner face on its ray) and **no hat vertex nearer the skin than 6 mm**;
+* **no hair triangle crosses a hat triangle** — exact triangle/triangle intersection, all 37 × 6 hairstyles × both
+  bodies (bands included: the cinch keeps the hair inside them);
+* covering pieces and the hair under them ride the head bone alone, so the bind-pose checks hold in every clip,
+  expression, blink and head turn; drapes carry the skin's weights;
+* the most any expression raises a brow (measured in the head bone's frame), on the bushiest brows: never reaches a hat;
+* no ear triangle (normal, pointed, long pointed, big, fins) crosses any hat that lets the ears show;
+* the plan (closed helms, hoods, bands), colours / emblem / cache keys, the Thousandvale path (Kestrel hat, no stand-in,
+  own hair kept), a new hatted look built in < 150 ms warm (40–120 ms seen; ~160 ms for the first build in a process).
+
+Batch 2's `tests/faces.test.js` still runs against the changed hair-kit.js / face-build.js.
+
+### Approximate / not done
+
+* **Clips are checked by argument plus pictures, not by skinning every frame**: the head-rigid check covers hats and the
+  hair under them; drapes (hood mantle, coif, aventail, pelt, sheet) follow the skin they lie on but are not
+  intersection-tested per pose — `shots/batch3/clips-*.png` show walk / attack / cast / hit / dead; a raised arm can
+  still meet a mantle's hem at the deltoid.
+* **An afro under a covering hat is pressed flat** (its volume is its hair cap); under a band it wears the band on its
+  surface.
+* **Bands cinch the hair**: long or spiky hair is drawn in at the band, a visible change in the hair's shape.
+* Under hoods / coifs / aventails long hair is tucked in (left out behind, stopped at the jaw in front); a fallen hood
+  pushes hanging hair 5 cm off the back.
+* A Thousandvale character's totals include batch 1's held gear (staves, capes) merged after this budget is counted:
+  the class-look sheet reaches 12,805.
+* The notch over tall ears is sized from a table of ear heights (`EAR_TOP`); a new ear shape needs a row there.
+* Mail is alternating rows of colour and relief, not modelled rings; the ghost sheet and pumpkin carvings are dark /
+  lit shapes laid on the surface, not holes.
+
+## Clothing (batch 4, 2026-10-28)
+
+Every top, bottom, pair of shoes and pair of gloves a Thousandvale look can name is built for the realistic body — the
+batch-1 stand-in (any top → the kit shirt, any bottom → trousers, any shoes → boots) is gone. Review sheet:
+**`clothes.html`** (`?slot=top|bottom|shoes|gloves|wardrobe|wardrobe2|clips`, `&body=both|male|female`,
+`&view=front|three|side|back`, `&views=front,side,back`, `&ids=a,b`, `&race=dwarf`, `&anim=walk&t=0.3`, `&frame=body|legs|bust|hands`,
+`&clips=run:0.2,sitGround:1.2` for the `clips` sheet); screenshots in `shots/batch4/` (`tools/clothes-shot.mjs`), in-game ones
+in `shots/batch4/game/` (`tools/tv-shots.mjs --out …`). Tests: `tests/clothes.test.js`; no-clip report: `tools/clothes-clip.mjs`.
+
+### Counts
+
+| | catalogue rows | reachable from Thousandvale | where they come from |
+|---|---|---|---|
+| tops | 41 | 27 | class outfits t1 / t2, `class-outfits-tv` wear, PLAIN (`tshirt`), ARMOUR_LOOK / ARMOUR_BY_BASE, the g5 sets, humanoid monsters; plus every Chibi 2 / 2.5 style id and the kit's own `shirt` |
+| bottoms | 17 | 12 | (same) — trousers, leggings, breeches + stockings, baggy (bloused), shorts, ragged (torn), greaves (+ knee cops), skirts, kilt (pleats), loincloth (two flaps), the g5 pleats / chaps / chausses / cuisses, long / pleated skirts, wide trousers |
+| shoes | 17 | 12 | boots, heavy, shoes, sneakers, slippers, sandals (sole + straps, the foot stays skin), barefoot / hooves (nothing), pointed, foot wraps, curl-toes, cuff boots, splints, sabatons, knee / ankle / soft boots |
+| gloves | 5 | 4 | cloth hand wraps (palm + finger bases), leather gloves, mail mitts, plate gauntlets (flared cuff), plain `gloves` |
+
+`tests/clothes.test.js` fails if any reachable id has no row of its own. An unknown id goes to the nearest row of its kind
+(`clothesLook`: Chibi 2's style table first — its sleeve / hem / armour words — then word rules, then tunic / trousers /
+boots); `barefoot` / `hooves` are no shoes.
+
+### Files
+
+| file | what it does |
+|---|---|
+| `js/clothes-catalog.js` | **the catalogue** (pure data): per id the layer (1 shirt · 2 tunic · 3 mail / coat / robe · 4 plate → `LAYER_OFFSET`), material (cloth, linen, silk, leather, fur, quilt, mail, scale, plate, brigandine), sleeve (`to` none / cap / short / elbow / forearm / wrist, `shape` fit / bell / puff / rolled / wide / mail, `under` = the shirt under a vest), neckline, hem (waist / hip / seat / thigh / aboveKnee / knee / calf / floor; `open` = split up the front), flare, front detail, belt, extras (pauldrons, tassets, fauld, flutes, gauntlet cuffs, bracers, cuffs, collar rim, fur trim, hood down, lapels, tabard, peplum, apron, jagged hem, mail skirt, hem trim, stole, yoke, studs, shirt front, wraps). Bottoms: fit, how far down, extras, `skirt` (hem, flare, pleats, `arcs` for flaps). Shoes: shaft height, foot kind, cuff. Gloves: cover, cuff length. `clothesLook(look)` → the rows + colours (color, color2 = trim, quality ≥ 2 = gold trim, emblem); `skirtOf` / `strideOf`. |
+| `js/clothes.js` | `planClothes(...)`: the surfaces, the cover bits, what is hidden, the hand masks, the skirt profile and `outer` (for the gear bridge). |
+| `js/skirt.js` | skirt bones: weights, the per-clip drive, the leg description. |
+| `tests/clothes-check.js`, `tests/clothes-looks.js` | the no-clip measurement and the Thousandvale looks it dresses (class wardrobe, in-world gear looks, one look per long garment, races). |
+| `clothes.html`, `js/clothes-page.js`, `tools/clothes-shot.mjs`, `tools/clothes-clip.mjs` | review sheet, its screenshots, the no-clip report (`node --import ./avatar-3d/tests/three-register.mjs avatar-3d/kestrel/kit/tools/clothes-clip.mjs wardrobe|worn|long|races [clips=core|game|a,b] [only=…]`). |
+
+### How a garment is built
+
+* **One shell per top, hem to collar.** Rows run in real height. Above the hip joint (+6 cm) a point is the torso skin
+  point (relief smoothed by `bump`) pushed out along the grid's own normal by the layer's thickness (+ a little more over
+  the shoulders, where the skin turns with the clavicle and arm, + 6 mm where trousers are under it). Below it the shell
+  is a **skirt**: in each direction its radius is the larger of the torso's (plus the layer) and the **support function of
+  both legs** (with whatever is on them: trousers, boot shafts, greaves) plus a clearance — so it encloses them — it never
+  narrows on the way down, and `flare` bells it toward the hem. One surface from hem to collar: no ledge where a robe's
+  body meets its skirt. Split coats (`open`) open from the waist down (the columns' angles close up toward the waist).
+* **Sleeves** are the arm re-sampled (with the arm's own shoulder-patch rows, winding and normals, as the shirt did); a
+  sleeve to the wrist stops 2 cm short of the wrist's own bend, and a bell sleeve that hangs past it never takes the hand's
+  weight (`wristCap`). Elbow sleeves stop above the elbow's bend. Collars (high, gorget, fur, hood down) are the neck
+  re-sampled; pauldrons the arm's patch from half way up (over the top and outside only — clear of the front / back folds).
+* **Trousers, stockings, greaves, knee cops, cuisses, boot shafts** are the leg re-sampled on its own rows; shafts use the
+  trousers' own relief smoothing so the same relief is under both; trousers under a low shoe end just inside its top.
+* **Shoes** are a foot shell per kind (boot, heavy, slipper, pointed, curl-toe, sabaton, wrap) on the foot / toe bones;
+  sandals are a sole and straps over the bare foot. **Gloves** are every hand piece (palm, four fingers, thumb) sampled
+  again a few millimetres out with the finger bones' weights, so a fist curls the glove; a cuff runs up the forearm (a
+  gauntlet's flares).
+* **Belts, sashes, straps, wraps** are laid on the OUTERMOST garment at their height (`outerAt`), with its weights; a
+  sash's tails sit on the garment's own rows and columns (one facet of it pushed out), so they bend exactly where it does.
+* **Relief** is vertex colour (seams, quilting, mail grain and courses, scales, plate highlight and lames, rivets, laces,
+  buttons, fur, patches) plus pads where the rows are dense enough (breastplate ridge, flutes, lapels, straps, quilting).
+  Metal is a negative glow (material.js → metalness). Still ONE draw call, no textures.
+* **Tier 2**: colour2 is the trim (hems, cuffs, bands, lapels, collar rims); the class emblem on chest and back and the
+  `t2_*` kits (pauldrons, mantle, harness, vestments, wild mantle) are Chibi's own builders (`buildArmour2`) moved by the
+  gear bridge onto the outermost layer.
+
+### Layers and what is hidden
+
+skin < underwear < trousers / bottom skirt < boot shaft < shirt / tunic < mail / coat / robe < plate < greaves < collars,
+pauldrons, cuffs, bracers < belts, sash tails, apron < gear (capes, packs, belts, quivers). Each is thicker than the one
+under it wherever they meet. What a garment fully covers is tagged (`CLOTH_COVER`: TOP, BOT, SHOE, GLOVE, ROBE, TOPOVER,
+SHAFT, GREAVE, CUFF; geo.js COVER keeps the underwear's) and dropped at `finish` — the skin under a shirt, the briefs under
+trousers, the trousers' waist under a tunic or robe (and under a split coat, all but the slit), the thighs (skin, briefs,
+trousers) inside a closed knee-or-longer skirt, the trousers inside a boot, a sleeve's end inside a glove, a boot shaft
+under a greave, the neckline under a collar, the hand under a glove. That is what pays for the clothes.
+
+### Long garments: skirt bones
+
+A look that hangs cloth below the crotch (robes, gowns, dresses, long coats, tunics to the seat, tassets, mail skirts,
+kilts, skirts, loincloths, aprons) gets **6 skirt bones** (rig.js, appended after every other bone at the hip joint: 70
+bones, the ceiling; every other look keeps 64). Skirt weights (`skirtWeights`): a **thigh share** — the cloth just under
+the hip on each side follows that thigh, as trousers do (62 %; 85 % on a short skirt; nothing above the hip joint, where
+cloth would swing back into the body) — then the two skirt bones nearest its direction, handed over from the hips by
+depth, then the hips. On every baked clip (kestrel.js `clipFor`), `driveSkirtClip` reads the clip's own leg quaternions,
+puts points on the legs' surfaces (thigh and shin rings, the foot, with what is worn on them) in hips space, and for each
+bone finds the smallest tilt for which the cloth — the exact blend skinning will draw — is not crossed by any leg's path
+out of the skirt (point → its knee → its hip, in the half-plane at its angle); where no tilt can do it, the bone spreads
+the cloth. A leg leaving under the hem is fine; a leg in a coat's split or beside a flap pushes nothing; a static pose
+reuses the last frame's answer. The **stride** (`strideOf` → `rig.stride`, read by the kit's gaits and Chibi's
+walk / run / jump) is shorter under a floor-length skirt (swing 0.62, kick 0.45, knee lift 0.42) or a calf-length one,
+as a person in a robe walks; `gaitDistance` reports the shorter step so the game's rate rule still plants the feet.
+
+### No clipping, measured (`tests/clothes-check.js`)
+
+Built with `globalThis.__kestrelGrid`, so geo.js remembers which surface and grid cell each vertex came from; the mesh is
+skinned on the CPU at four points through each clip:
+
+* **Layers**: every drawn vertex of a lower layer of the same body part that lies under a garment in the bind pose (its
+  nearest garment triangle within 6 cm, the foot of the perpendicular well inside it, the vertex 1.5 mm or more under it,
+  and either tagged as covered or 3 mm deep) must stay on the inner side of that triangle (≤ 2.5 mm) in every frame —
+  unless the garment has lifted away from it (the projection has left the triangle: uncovered, not clipped).
+* **Skirts**: for every drawn leg / foot vertex below the hip joint, the segment from it to its own bone (bind-height
+  chooses thigh / shin / foot) and the bones themselves (toe → ankle → knee → groin) must not cross the skirt's posed
+  triangles. Allowed: the groin (the first 0.22 m along the thigh, scaled to the body, where the leg comes out of the body — it
+  crosses the torso's own skin there in a seated pose) and crossings at the waist (a knee raised above the
+  hip, seated cross-legged, leaves the cloth where no skirt hangs).
+
+Results (all at ≤ 2.5 mm): **the class wardrobe, tiers 1 and 2, both bodies — 128 looks × 14 core clips (idle walk run
+attack cast hit jump sitGround ride rideGallop dead cheer profMine dualFlurry): 0 through**; in-world gear looks (PLAIN,
+every armour weight, the four g5 sets with gloves) 24 × 14: 0; elves, dwarves and halflings in eight classes, 96 × 14: 0
+apart from one allowed case (below); **one look per long garment (34 tops / skirts × 2 bodies) in every one of the game's
+62 clips: 0**. Gloves: each glove finger's tip rides its finger bone, and no finger skin is drawn under a full glove.
+
+### Numbers (node, this VM)
+
+* LOD 0: class wardrobe, gear + hats + tier-2 kits on, max **14,884** (≤ 15,000; the outfit allowance); every catalogue id
+  on its own ≤ 12,400. LOD 1: max **3,950** (≤ 4,000) — garments thin out like the body there (`lodThin`), the hat leaves
+  room for the gear, and the gear is simplified (vertex clustering, `simplifyGear`) only as far as the budget needs (LOD 0
+  never in the wardrobe but at 4–20 mm for the heaviest tier-2 plate).
+* Bones 64, or 70 with skirt bones. 1 draw call, no textures.
+* Build: a new class-wardrobe look (faces, hats, gear, t2 kits and clothes) ~136–140 ms median (p90 ~170) warm; the same
+  looks in plain clothes ~109 ms (batch 1's 93 ms was before faces and hats). A skirt's drive adds ~2–10 ms to a clip
+  the first time it is baked (static frames reuse the last answer).
+
+### Approximate / not done
+
+* **Six skirt bones** (the 70-bone ceiling) make a long robe a cone that tilts: at a run a floor-length robe's front flies
+  forward as a panel rather than draping over the knee, and riding or sitting spreads it like a disc — no leg comes through,
+  but it is not cloth. More bones (a second ring at the knee) would bend it.
+* A **dwarf sitting cross-legged** tucks a shin up under the thigh inside a seat-length skirt's hem (≤ 3.5 cm, out of sight
+  under the thigh): the race test allows exactly that and nothing else.
+* Chibi's `sitGround` crosses the Kestrel thighs (the left knee ends up right of centre) — a retarget issue, not clothing;
+  Chibi capes (gear bridge) go into the ground when seated.
+* Relief is paint: mail is a grain + courses, not rings; quilting and scales are colour, plate lames are bands; the fur
+  collar is a smooth roll. Hoods (worn up) are the hat slot's (batch 3); `hoodDown` is a roll behind the neck.
+* Ragged / torn hems on trousers are mostly inside boots; a bell sleeve is a widening tube (it does not hang).
 
 # Version 1 notes (still true unless the table above says otherwise)
 

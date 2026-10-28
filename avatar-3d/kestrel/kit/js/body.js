@@ -491,8 +491,8 @@ export function handLayout(P, s) {
   let n = rot([-sg, 0, 0], d, sg * 0.32);
   n = norm(sub(n, mul(d, dot(n, d))));
   let t = norm(sub(sub([0, 0, 1], mul(d, d[2])), mul(n, dot([0, 0, 1], n))));
-  const H = fem ? 1.08 : 1.22;
-  const palm = P.palm;
+  const H = (fem ? 1.08 : 1.22) * (P.handK || 1);
+  const palm = P.palm * (P.handK || 1);
   const L = (a, b, c) => add(wr, add(mul(d, a), add(mul(t, b), mul(n, -c))));   // c > 0 = back of the hand
   const fingers = {
     index: { b: 0.026 * H, len: 0.074 * H, r: 0.0094 * H, splay: 0.06, a: palm * 0.97 },

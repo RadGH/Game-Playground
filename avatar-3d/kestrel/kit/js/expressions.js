@@ -92,6 +92,17 @@ export class FaceDriver {
     }
     const dead = anim === 'dead';
     if (dead) jaw += 0.12;
+    // batch 2: the mouth's resting shape (face-catalog.js MOUTH_SHAPES rest) sits under every expression
+    const MR = this.eye.mouthRest;
+    if (MR) {
+      for (const s of ['L', 'R']) {
+        const src = { ...MR, ...(MR.side?.[s] || {}) };
+        for (const key of ['mouthC', 'cheek']) if (src[key]) addV(key + s, [src[key][0] * (s === 'L' ? -1 : 1), src[key][1], src[key][2]], 1 / AMP);
+      }
+      if (MR.lipU) addV('lipU', MR.lipU, 1 / AMP);
+      if (MR.lipD) addV('lipD', MR.lipD, 1 / AMP);
+      jaw += MR.jaw || 0;
+    }
     for (const name of ['browInL', 'browInR', 'browOutL', 'browOutR', 'mouthCL', 'mouthCR', 'cheekL', 'cheekR', 'lipU', 'lipD']) {
       const b = B[name], o = off[name] || [0, 0, 0], r = b.userData.rest;
       b.position.set(r.x + o[0] * HS, r.y + o[1] * HS, r.z + o[2] * HS);
@@ -126,7 +137,7 @@ export class FaceDriver {
     const kg = 1 - Math.exp(-d * 16);
     this.g[0] += (gx - this.g[0]) * kg; this.g[1] += (gy - this.g[1]) * kg;
     // ---- blink
-    if (this.blinkT < 0 && this.t >= this.nextBlink) this.blinkT = 0;
+    if (this.blinkT < 0 && this.t >= this.nextBlink && this.eye.blinks !== false) this.blinkT = 0;
     let lid = 0;
     if (this.blinkT >= 0) {
       lid = closure(this.blinkT); this.blinkT += d;
@@ -143,12 +154,14 @@ export class FaceDriver {
     // ---- the eyes: squash between the lid lines
     const E = this.eye;
     const top0 = E.top - lidTop * HS, bot0 = E.bot + lidBot * HS;
-    let top = lerp(top0, E.line, lid), bot = lerp(bot0, E.line, lid);
-    if (bot > top - 0.00005) { const m = (top + bot) / 2; top = m + 0.00003; bot = m - 0.00003; }
-    const sy = Math.max(0.006, (top - bot) / (E.top - E.bot));
-    const cy = bot - E.bot * sy;          // where the bone must sit so the rest bottom lands on `bot`
-    const lash = smooth(0.55, 0.92, 1 - (top - bot) / (E.top - E.bot));
     for (const s of ['L', 'R']) {
+      // batch 2: a wink keeps one eye shut whatever else the face does
+      const lidS = E.closed?.[s] ? 1 : lid;
+      let top = lerp(top0, E.line, lidS), bot = lerp(bot0, E.line, lidS);
+      if (bot > top - 0.00005) { const m = (top + bot) / 2; top = m + 0.00003; bot = m - 0.00003; }
+      const sy = Math.max(0.006, (top - bot) / (E.top - E.bot));
+      const cy = bot - E.bot * sy;          // where the bone must sit so the rest bottom lands on `bot`
+      const lash = smooth(0.55, 0.92, 1 - (top - bot) / (E.top - E.bot));
       const e = B['eye' + s], r = e.userData.rest;
       e.scale.set(1, sy, 1); e.position.set(r.x, r.y + cy, r.z);
       const p = B['pupil' + s];
@@ -177,6 +190,8 @@ export class FaceDriver {
     const st = 60, dm = 9, D = Math.min(d, 0.05);
     this.hairV[0] += ((tx - this.hairA[0]) * st - this.hairV[0] * dm) * D; this.hairA[0] += this.hairV[0] * D;
     this.hairV[1] += ((tz - this.hairA[1]) * st - this.hairV[1] * dm) * D; this.hairA[1] += this.hairV[1] * D;
+    // batch 2: loose hair down the back (long, wavy, locs…) may swing back and sideways, never forward into the back
+    if (this.eye.swing === 'loose') { this.hairA[0] = Math.max(this.hairA[0], -0.02); if (this.hairV[0] < 0 && this.hairA[0] <= -0.02) this.hairV[0] = 0; }
     B.hairA.rotation.set(this.hairA[0] * 0.35, 0, this.hairA[1] * 0.35);
     B.hairB.rotation.set(this.hairA[0] * 0.4, 0, this.hairA[1] * 0.4);
     B.hairC.rotation.set(this.hairA[0] * 0.3, 0, this.hairA[1] * 0.3);

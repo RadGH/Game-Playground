@@ -9,7 +9,7 @@ import { clamp, lerp, smooth } from './kmath.js';
 
 export const KESTREL_ANIMS = ['idle', 'ready', 'walk', 'run', 'sprint', 'attack', 'cast', 'hit', 'guard', 'wave', 'talk', 'jump', 'dead', 'crouch', 'aim', 'interact'];
 export const ONE_SHOTS = new Set(['attack', 'cast', 'hit', 'jump', 'wave', 'interact', 'dead']);
-const LENGTHS = { idle: 3.2, ready: 1.6, walk: 1.05, run: 0.66, sprint: 0.52, attack: 0.85, cast: 1.25, hit: 0.5, guard: 2.0, wave: 2.0, talk: 2.5, jump: 1.0, dead: 1.2, crouch: 2.4, aim: 1.8, interact: 1.3 };
+const LENGTHS = { walkTV: 1.05, runTV: 0.62, idle: 3.2, ready: 1.6, walk: 1.05, run: 0.66, sprint: 0.52, attack: 0.85, cast: 1.25, hit: 0.5, guard: 2.0, wave: 2.0, talk: 2.5, jump: 1.0, dead: 1.2, crouch: 2.4, aim: 1.8, interact: 1.3 };
 
 const PI = Math.PI, TAU = PI * 2;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -24,7 +24,7 @@ function keyedBones(rig) {
 }
 
 // --------------------------------------------------------------------------------------------- pose builder
-class Pose {
+export class Pose {
   constructor(rig) {
     this.rig = rig; this.B = rig.byName; this.q = new Map(); this.hipOff = V();
     this.e = new THREE.Euler(); this.tq = new THREE.Quaternion();
@@ -85,7 +85,7 @@ class Pose {
 }
 
 // --------------------------------------------------------------------------------------------- helpers per rig
-function helpers(rig) {
+export function helpers(rig) {
   const B = rig.byName, P = rig.P, H = rig.hands;
   const W = n => V(...B[n].userData.world);
   const fq = (x = 0, y = 0, z = 0) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, 'YXZ'));
@@ -199,6 +199,10 @@ function clipFns(rig) {
     },
     walk: gait({ len: LENGTHS.walk, stance: 0.6, stride: 0.66 * k, lift: 0.085 * k, bob: 0.018, lean: 0.04, arm: 0.5, elbow: 0.25, elbowSw: 0.15, armIn: 0.0, drop: 0.012, twist: 1, heel: 1, toe: 1, kick: 0, fist: 0 }),
     run: gait({ len: LENGTHS.run, stance: 0.36, stride: 1.08 * k, lift: 0.24 * k, bob: 0.035, lean: 0.26, arm: 0.8, elbow: 1.3, elbowSw: 0.2, armIn: -0.14, drop: 0.05, twist: 1.3, heel: 0.5, toe: 1, kick: 0.6, fist: 0.8 }),
+    // Thousandvale (batch 1): the same gait with a longer step, so a body moving 1.5 / 5 m/s keeps a believable cadence.
+    // Distance per cycle = stride / stance (walk 1.4 m, run 3.6 m); the game sets the rate from its speed (tv-rate in retarget.js).
+    walkTV: gait({ len: LENGTHS.walkTV, stance: 0.6, stride: 0.84 * k, lift: 0.09 * k, bob: 0.02, lean: 0.05, arm: 0.5, elbow: 0.25, elbowSw: 0.15, armIn: 0.0, drop: 0.014, twist: 1, heel: 1, toe: 1, kick: 0, fist: 0 }),
+    runTV: gait({ len: LENGTHS.runTV, stance: 0.36, stride: 1.3 * k, lift: 0.26 * k, bob: 0.035, lean: 0.3, arm: 0.85, elbow: 1.3, elbowSw: 0.2, armIn: -0.14, drop: 0.055, twist: 1.3, heel: 0.45, toe: 1.05, kick: 0.7, fist: 0.8 }),
     sprint: gait({ len: LENGTHS.sprint, stance: 0.32, stride: 1.38 * k, lift: 0.3 * k, bob: 0.04, lean: 0.48, arm: 1.15, elbow: 1.35, elbowSw: 0.25, armIn: -0.16, drop: 0.07, twist: 1.5, heel: 0.2, toe: 1.2, kick: 0.9, fist: 1 }),
     attack(t, Q) {
       // a one-handed swing with the right hand: wind up high and back, cut down across, lunge, recover
@@ -369,6 +373,11 @@ export function createClips(rig, names = KESTREL_ANIMS) {
     for (const arr of qv) for (let i = 4; i < arr.length; i += 4) { if (arr[i] * arr[i - 4] + arr[i + 1] * arr[i - 3] + arr[i + 2] * arr[i - 2] + arr[i + 3] * arr[i - 1] < 0) for (let c = 0; c < 4; c++) arr[i + c] = -arr[i + c]; }
     const tracks = keyed.map((b, j) => new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', times, qv[j]));
     tracks.push(new THREE.VectorKeyframeTrack('hips.position', times, hv));
+    // the root rests at the origin in every kit clip (Chibi 2's clips move it: a jump, lying dead), keyed so a cross-fade
+    // from a retargeted clip brings it home (retarget.js)
+    tracks.push(new THREE.QuaternionKeyframeTrack('root.quaternion', [0, L], [0, 0, 0, 1, 0, 0, 0, 1]));
+    tracks.push(new THREE.VectorKeyframeTrack('root.position', [0, L], [0, 0, 0, 0, 0, 0]));
+    for (const s of ['L', 'R']) tracks.push(new THREE.VectorKeyframeTrack('grip' + s + '.scale', [0, L], [1, 1, 1, 1, 1, 1]));
     clips.push(new THREE.AnimationClip(name, L, tracks));
   }
   return clips;

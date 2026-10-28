@@ -17,7 +17,9 @@ export function proportions(body = {}) {
   const base = fem ? 1.68 : 1.78;
   const T = base * (0.955 + 0.09 * h);     // 0..1 height → ±4.5 %
   const k = T / base;                      // vertical scale
-  const W = 0.9 + 0.2 * w;                 // girth
+  // race proportions (Thousandvale: from-chibi.js RACE_K) — girth, head and hand size; height is the holder's scale
+  const RK = body.raceK || {};
+  const W = (0.9 + 0.2 * w) * (RK.girth || 1);                 // girth
   // v2: landmarks refitted to the Codex pictures (pixel-measured, ref/*-front.png at the stated heights) and the Meshy
   // model's numbers (opus2-kit/meshy-*.json, tools/fit.py). Shoulders, chest and head sit lower than v1; arms shorter;
   // ankles behind the hips (a standing plumb line), knees just behind them.
@@ -46,6 +48,8 @@ export function proportions(body = {}) {
   P.yInv = y => invT(y / k)[0] * k;
   for (const key of ['ankleY', 'kneeY', 'hipY', 'crotchY', 'hipsY', 'spineY', 'chestY', 'neckY', 'headY', 'chinY', 'shoulderY', 'clavY', 'headH', 'upperArm', 'foreArm', 'palm', 'footLen'])
     P[key] *= k;
+  P.headH *= RK.head || 1;
+  P.handK = RK.hand || 1;
   P.shoulderX *= Math.sqrt(W) * (fem ? 1 : 1); P.hipX *= W;
   P.HS = P.headH / 0.24;   // head-space scale: face numbers are written for a 0.24 m head
   // the arm chain in bind space (an A-pose, the forearm a little forward of the upper arm: a relaxed elbow)

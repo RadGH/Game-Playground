@@ -11,13 +11,23 @@
 import * as THREE from 'three';
 import { proportions, createRig } from './rig.js';
 import { torsoPart, neckPart, armPart, legPart, handLayout, handParts, footParts } from './body.js';
-import { faceLandmarks, headPart, faceParts, eyeMetrics } from './face.js';
-import { hairParts, hairStyleFor, hairlineY } from './hair.js';
+import { faceLandmarks, eyeMetrics } from './face.js';
+import { hairStyleFor } from './hair.js';
+// batch 2: every face part and hairstyle (face-catalog.js reads the look, face-build.js builds the head)
+import { faceLook } from './face-catalog.js';
+import { buildFace } from './face-build.js';
+import { markSkin } from './face-marks.js';
 import { garmentIds, fitOf, coverOf, garmentParts } from './garments.js';
 import { MeshBuilder, COVER } from './geo.js';
 import { kestrelMaterial } from './material.js';
 import { createClips, KESTREL_ANIMS, ONE_SHOTS } from './clips.js';
 import { FaceDriver, EXPRESSIONS } from './expressions.js';
+// Thousandvale (batch 1): Chibi 2 looks — their gear on this body, their clips on this rig (README "Thousandvale")
+import { buildGearGeometry, mergeInto, gearSubset } from './gear-bridge.js';
+import { gameClip, retargetClip, chibiRigFor, chibiClipNames, isOneShot, retargetMap, gaitDistance } from './retarget.js';
+import { TOOL_SCALE } from './hold-scale.js';
+// batch 3: hats (hat-build.js — the hat, and what it does to the hair / ears / face under it)
+import { hatLookOf, planHat, buildHat } from './hat-build.js';
 import { hexLin, cmul, cmix, clamp, smooth, gauss, adiff } from './kmath.js';
 
 export { KESTREL_ANIMS, EXPRESSIONS };
@@ -25,7 +35,9 @@ export const KESTREL_INFO = { attempt: 'kit', by: 'Claude Opus 5.5', version: '1
 
 // ------------------------------------------------------------------------------------------------ look → settings
 function normalize(look = {}) {
-  const L = look || {};
+  let L = look || {};
+  // batch 3: a Chibi look under a hat keeps its own hair, cut to the hat (from-chibi.js swaps it for 'short' for the stand-in)
+  if (L.chibi?.look?.hat?.id && L.chibi.look.hat.id !== 'none' && L.hair?.id === 'short' && L.chibi.look.hair?.id) L = { ...L, hair: { ...L.hair, id: L.chibi.look.hair.id } };
   const body = L.body || {};
   const form = body.form === 'fem' || /^f/i.test(String(body.form || L.gender || '')) ? 'fem' : 'masc';
   const num = (v, d) => Number.isFinite(+v) && v !== null && v !== '' ? clamp(+v, 0, 1) : d;
@@ -34,9 +46,27 @@ function normalize(look = {}) {
     form, height: num(body.height, 0.5), width: num(body.width, 0.5), skin: body.skin || (form === 'fem' ? '#dea67f' : '#dba27a'),
     hair: hairStyleFor(hairId), hairColor: L.hair?.color || '#3a2417',
     eyes: L.eyes?.color || '#4a2a16', brows: L.brows?.color || null, mouth: L.mouth?.color || (form === 'fem' ? '#c0716a' : '#b06a5e'),
-    worn: garmentIds(L),
+    worn: garmentIds(L), face: faceLook(L),   // batch 2: face
     colors: { shirt: L.top?.color || '#56708c', pants: L.bottom?.color || '#3e3a33', boots: L.shoes?.color || '#5b3b24' },
   };
+  { const ms = markSkin(out.face.marks.id, out.skin); if (ms) out.skin = ms; }   // batch 2: undead / pale skin
+  out.hat = hatLookOf(L);   // batch 3: the hat (look.hat, or the Chibi look's) — null for none
+  if (body.grade && typeof body.grade === 'object') out.grade = { skin: +body.grade.skin || 1.4, skinLift: +body.grade.skinLift || 1.06, hair: +body.grade.hair || 1.3, hairLift: +body.grade.hairLift || 1.85 };
+  // race proportions (from-chibi.js raceK): girth, head and hand size here, overall height as the holder's scale
+  const rk = body.raceK;
+  if (rk && typeof rk === 'object') out.raceK = { scale: +rk.scale || 1, girth: +rk.girth || 1, head: +rk.head || 1, hand: +rk.hand || 1 };
+  // a look converted from Chibi 2 (from-chibi.js) carries the Chibi look it came from: its gear is built onto this body
+  // (gear-bridge.js) and its clips are Chibi's, retargeted (retarget.js). The Chibi look itself is kept off the cache key
+  // (gearKey / hold / chibiBody are on it).
+  if (L.chibi?.look) {
+    Object.defineProperty(out, 'chibi', { value: L.chibi, enumerable: false });
+    out.gearKey = JSON.stringify(gearSubset(L.chibi.look));
+    out.hold = L.chibi.hold || null;
+    const cb = L.chibi.look.body || {};
+    // what of the Chibi body its clips depend on: roundness (arm spread) and race (posture); its height and width only
+    // move the hips, and the retarget rescales those by the leg ratio — so they are left out and similar looks share clips
+    out.chibiBody = [Math.round((cb.round ?? 0) * 4) / 4, cb.race || 'human'];
+  }
   return out;
 }
 const keyOf = (n, lod) => JSON.stringify([n, lod]);
@@ -47,7 +77,9 @@ function warm(c, sat) {
   return [Math.max(0, L + (c[0] - L) * sat) * 1.02, Math.max(0, L + (c[1] - L) * sat), Math.max(0, L + (c[2] - L) * sat) * 0.96];
 }
 function palette(n) {
-  const skin = cmul(warm(hexLin(n.skin), 1.4), 1.06), hair = cmul(warm(hexLin(n.hairColor), 1.3), 1.85);
+  // the review page's grade by default; a game passes its own (`body.grade`: Thousandvale's colours are already rich)
+  const G = n.grade || { skin: 1.4, skinLift: 1.06, hair: 1.3, hairLift: 1.85 };
+  const skin = cmul(warm(hexLin(n.skin), G.skin), G.skinLift), hair = cmul(warm(hexLin(n.hairColor), G.hair), G.hairLift);
   const lipBase = hexLin(n.mouth);
   return {
     skin, skinDark: cmix(cmul(skin, 0.62), [skin[0] * 0.6, skin[1] * 0.38, skin[2] * 0.32], 0.4),
@@ -93,14 +125,21 @@ function lodSpec(spec, lod) {
 }
 
 function layout(n) {
-  const P = proportions({ form: n.form, height: n.height, width: n.width });
+  const P = proportions({ form: n.form, height: n.height, width: n.width, raceK: n.raceK });
+  P.face = n.face;   // batch 2: the face settings every face / hair builder reads
   const face = faceLandmarks(P);
   const hands = { L: handLayout(P, 'L'), R: handLayout(P, 'R') };
   return { P, face, hands };
 }
 
 let buildCount = 0;
+/** The template, built in one go. */
 function buildTemplate(n, lod, trace) {
+  const it = templateSteps(n, lod, trace);
+  for (;;) { const r = it.next(); if (r.done) return r.value; }
+}
+/** …and as steps (Thousandvale: prepareKestrel gives the thread back between them — a new look is ~100-250 ms). */
+function* templateSteps(n, lod, trace) {
   buildCount++;
   const t0 = now();
   const { P, face, hands } = layout(n);
@@ -117,7 +156,9 @@ function buildTemplate(n, lod, trace) {
   // body
   const underPatch = p => parts.armL.patchHit(p) || parts.armR.patchHit(p);
   add(parts.torso, { color: skinColor(colors, 'torso', parts.torso), mask: (y, th, p) => coverOf('torso', y, th, fit) | (underPatch(p) ? COVER.PATCH : 0), ao: 1.25, aoScale: 0.016, rough: 0.6, shade: 0.4 });
-  add(parts.neck, { color: () => colors.skin, mask: 0, ao: 0.7, aoScale: 0.012, rough: 0.6, shade: 0.4 });
+  const hatP = planHat(n.hat);   // batch 3
+  add(parts.neck, { color: () => colors.skin, mask: hatP ? (y, th) => hatP.neckMask(y, th) : 0, ao: 0.7, aoScale: 0.012, rough: 0.6, shade: 0.4 });   // batch 3: neck under a mantle
+  yield;
   for (const s of ['L', 'R']) {
     const arm = parts['arm' + s], leg = parts['leg' + s];
     add(arm, { color: skinColor(colors, 'arm', arm), mask: (u, th) => coverOf('arm', u, th, fit), ao: 1.2, aoScale: 0.015, rough: 0.6, shade: 0.4 });
@@ -130,27 +171,33 @@ function buildTemplate(n, lod, trace) {
       if (lod && fp.name.startsWith('toe') && !fp.name.startsWith('toe0')) continue;
       add(fp, { color: skinColor(colors, fp.name.startsWith('foot') ? 'foot' : 'toe', fp), mask: COVER.BOOTS, ao: 0.6, rough: 0.6, shade: 0.4 });
     }
+    yield;
   }
-  // head + face
-  const hair = hairParts(P, null, colors, n.hair);
-  const head = headPart(P, null, colors);
-  add(head, { mask: (y, th) => (hair.scalp && y > hair.lineOf(th) + 0.012) ? COVER.SCALP : 0, shade: 0.42 });
-  for (const fp of faceParts(P, null, colors, face)) {
-    if (lod && /^(catch|lowLash|teeth)/.test(fp.name)) continue;
-    add(fp);
-  }
-  for (const hp of hair.parts) add(hp);
+  // head + face (batch 2: face-build.js — head, face parts, hair, beard, marks, accessory)
+  const faceB = buildFace({ P, n, colors, lod, parts, add, hat: hatP });
+  yield;
   // garments
   const worn = n.worn;
   for (const g of garmentParts(P, parts, fit, worn, colors, lod)) add(g);
-  let hide = COVER.BRIEFS | COVER.PATCH | (P.fem ? COVER.BRA : 0) | (hair.scalp ? COVER.SCALP : 0);
+  yield;
+  let hide = COVER.BRIEFS | COVER.PATCH | (P.fem ? COVER.BRA : 0) | faceB.hide;   // batch 2: scalp / ears / skin under beard or mask
   if (worn.shirt) hide |= COVER.SHIRT;
   if (worn.pants) hide |= COVER.PANTS;
   if (worn.boots) hide |= COVER.BOOTS;
-  const { geometry, triangles } = MB.finish(hide, { occlusion: globalThis.__kestrelNoAO ? 0 : 1 });
+  // batch 3: the hat, in the same mesh — last, so it can count everything else that will be drawn and fit the budget
+  if (hatP) hide |= buildHat(hatP, { P, n, colors, lod, parts, add, MB, hair: faceB.hair, hide }).hide;
+  let { geometry, triangles } = MB.finish(hide, { occlusion: globalThis.__kestrelNoAO ? 0 : 1 });
+  yield;
+  // Thousandvale: Chibi 2's held items, cape, pack, belt and hat, moved onto this body and merged (still one draw call)
+  let gearTris = 0;
+  if (n.chibi && !skip) {
+    // batch 3: the hat is built above — the gear bridge must not add Chibi's stand-in as well
+    const gear = buildGearGeometry({ chibi: hatP ? { ...n.chibi, look: { ...n.chibi.look, hat: { id: 'none' } } } : n.chibi, krig: rig, parts, P, worn, hairStyle: n.hair });
+    if (gear) { const merged = mergeInto(geometry, gear.geometry); geometry.dispose(); gear.geometry.dispose(); geometry = merged; triangles += gear.triangles; gearTris = gear.triangles; }
+  }
   // conservative bounds: covers raised arms, the jump and lying dead without scanning skinned vertices
   geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, P.T * 0.45, 0), P.T * 1.1);
-  return { geometry, triangles, P, face, hands, buildMs: now() - t0, tally: MB.tally };
+  return { geometry, triangles, gearTris, P, face, hands, buildMs: now() - t0, tally: MB.tally };
 }
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
@@ -161,10 +208,22 @@ let sharedMaterial = null;
 const material = () => (sharedMaterial ||= kestrelMaterial());
 
 /** One clip for one body, sampled the first time anything asks for it (so a new look only pays for `idle` up front). */
+const KIT_ONLY = new Set(['sprint', 'crouch', 'aim', 'interact']);      // names only the kit has (everything else: Chibi's)
+const KIT_NAMES = new Set(KESTREL_ANIMS);
+/** Does this look play Chibi 2's version of `name` (retargeted) rather than the kit's own? */
+const viaChibi = (n, name) => !KIT_ONLY.has(name) && (!!n.chibi || !KIT_NAMES.has(name));
 function clipFor(n, rig, name) {
-  const key = JSON.stringify([n.form, n.height, n.width, name]);
+  const chibi = viaChibi(n, name);
+  const key = JSON.stringify([n.form, n.height, n.width, n.raceK || 0, chibi ? [n.hold, n.chibiBody, n.hold?.twoHand ? n.chibi?.look.held?.id : 0] : 0, name]);
   let c = clipCache.get(key);
-  if (!c) { c = createClips(rig, [name])[0]; clipCache.set(key, c); }
+  if (!c) {
+    if (chibi) {
+      const crig = chibiRigFor(n.chibi ? { body: { height: 0.5, width: 0.5, round: n.chibiBody[0], race: n.chibiBody[1] }, race: n.chibi.race, hold: n.hold, heldId: n.chibi.look.held?.id } : {});
+      c = n.chibi ? gameClip(rig, crig, name) : retargetClip(rig, crig, name);
+    } else c = createClips(rig, [name])[0];
+    if (clipCache.size > 4000) clipCache.delete(clipCache.keys().next().value);
+    clipCache.set(key, c);
+  }
   return c;
 }
 function clipsFor(n, rig, anims) { return anims.map(a => clipFor(n, rig, a)); }
@@ -182,21 +241,50 @@ function getTemplate(n, lod, opts) {
 
 export function kestrelCacheStats() { return { templates: templates.size, references: [...templates.values()].reduce((s, t) => s + t.refs, 0) }; }
 
+/**
+ * Build a look's template (and bake its clips) ahead of `createKestrelCharacter`. With `opts.slice` (a function returning
+ * a promise: the caller's "give the thread back") the work is done in steps of about `opts.budget` ms (default 8) with a
+ * slice between them, so a new look never holds the main thread in one long task (Thousandvale builds one per frame).
+ */
+const pendingBuilds = new Map();
 export async function prepareKestrel(look, opts = {}) {
   const n = normalize(look);
-  const T = getTemplate(n, opts.lod ?? 0, opts);
+  if (!opts.slice) {
+    const T = getTemplate(n, opts.lod ?? 0, opts);
+    const { P, face, hands } = T.lods[0] || T.lods[1];
+    clipsFor(n, createRig(P, face, hands), opts.anims || KESTREL_ANIMS);
+    return true;
+  }
+  const budget = opts.budget ?? 8;
+  let t0 = now();
+  const pause = async () => { if (now() - t0 >= budget) { await opts.slice(); t0 = now(); } };
+  const key = keyOf(n, 0);
+  let T = templates.get(key);
+  if (!T) { T = { key, n, lods: {}, refs: 0 }; templates.set(key, T); }
+  const lod = opts.lod ?? 0;
+  for (const l of lod === 'auto' ? [0, 1] : [lod ? 1 : 0]) {
+    if (T.lods[l]) continue;
+    const pk = key + '|' + l;
+    if (!pendingBuilds.has(pk)) pendingBuilds.set(pk, (async () => {
+      const it = templateSteps(n, l);
+      for (;;) { const r = it.next(); if (r.done) { T.lods[l] ||= r.value; return; } await pause(); }
+    })().finally(() => pendingBuilds.delete(pk)));
+    await pendingBuilds.get(pk);
+  }
   const { P, face, hands } = T.lods[0] || T.lods[1];
-  clipsFor(n, createRig(P, face, hands), opts.anims || KESTREL_ANIMS);
+  const rig = createRig(P, face, hands);
+  for (const a of opts.anims || ['idle']) { clipFor(n, rig, a); await pause(); }
   return true;
 }
 
 // ------------------------------------------------------------------------------------------------ the actor
 export async function createKestrelCharacter(look, opts = {}) {
-  const anims = (opts.anims || KESTREL_ANIMS).filter(a => KESTREL_ANIMS.includes(a));
+  const CHIBI_NAMES = new Set(chibiClipNames());
+  const anims = (opts.anims || KESTREL_ANIMS).filter(a => KESTREL_ANIMS.includes(a) || CHIBI_NAMES.has(a));
   if (!anims.includes('idle')) anims.unshift('idle');
   const group = new THREE.Group(); group.userData.character = true; group.name = 'kestrel';
   let asset = null, action = null, anim = 'idle', disposed = false, handsFree = false, rate = 1, lodMode = opts.lod ?? 0, lodNow = lodMode === 'auto' ? 0 : (lodMode ? 1 : 0);
-  let lastCam = null;
+  let lastCam = null, frozen = null;
   const twist = { yaw: 0, side: 0, fwd: 0, on: false, q: new THREE.Quaternion(), inv: new THREE.Quaternion(), e: new THREE.Euler(0, 0, 0, 'YXZ') };
 
   function install(look) {
@@ -209,7 +297,7 @@ export async function createKestrelCharacter(look, opts = {}) {
     const rig = createRig(L0.P, L0.face, L0.hands);
     const playing = anims.includes(anim) ? anim : 'idle';
     const holder = new THREE.Group(); holder.name = 'kestrel-body';
-    const scale = opts.height ? opts.height / L0.P.T : 1;
+    const scale = (opts.height ? opts.height / L0.P.T : 1) * (n.raceK?.scale || 1);
     holder.scale.setScalar(scale);
     holder.add(rig.root);
     rig.root.updateMatrixWorld(true);
@@ -227,11 +315,27 @@ export async function createKestrelCharacter(look, opts = {}) {
     const actions = { idle: mixer.clipAction(clipFor(n, rig, 'idle')) };
     if (playing !== 'idle') actions[playing] = mixer.clipAction(clipFor(n, rig, playing));
     mixer.addEventListener('finished', e => { if (e.action === action && anim !== 'dead') play('idle'); });
+    // a Chibi look: the game hangs tools on handR and reads gripR's -Y as the blade, both in CHIBI hand space — so its
+    // `parts` hand and grip are frames riding the bones with Chibi's axes (the bones themselves keep their names)
+    let frames = null;
+    if (n.chibi) {
+      const M = retargetMap(rig), gC = new THREE.Vector3(0, -0.035, 0.055);
+      frames = { ...rig.byName };
+      for (const s of ['L', 'R']) {
+        const hf = new THREE.Object3D(); hf.name = 'hand' + s + '-frame';
+        hf.quaternion.copy(M.qB[s]); hf.scale.setScalar(TOOL_SCALE);
+        hf.position.copy(rig.byName['grip' + s].userData.rest).sub(gC.clone().multiplyScalar(TOOL_SCALE).applyQuaternion(M.qB[s]));
+        rig.byName['hand' + s].add(hf);
+        const gf = new THREE.Object3D(); gf.name = 'grip' + s + '-frame'; gf.quaternion.copy(M.qB[s]);
+        rig.byName['grip' + s].add(gf);
+        frames['hand' + s] = hf; frames['grip' + s] = gf;
+      }
+    }
     const faceDrv = new FaceDriver(rig, eyeMetrics(L0.P));
     if (asset) { faceDrv.setExpression(asset.face.name, asset.face.target[asset.face.name] || 1, 0.001); faceDrv.w = { ...faceDrv.target }; }
     const prev = asset;
     T.refs++;
-    asset = { T, rig, holder, skeleton, meshes, mixer, actions, face: faceDrv, scale, buildMs: now() - t0, cached: built === 0, n };
+    asset = { T, rig, holder, skeleton, meshes, mixer, actions, face: faceDrv, scale, buildMs: now() - t0, cached: built === 0, n, frames };
     group.add(holder);
     if (prev) release(prev);
     group.userData.fxHeight = L0.P.T * scale;
@@ -256,7 +360,7 @@ export async function createKestrelCharacter(look, opts = {}) {
     if (!anims.includes(name)) name = 'idle';
     if (!asset.actions[name]) asset.actions[name] = asset.mixer.clipAction(clipFor(asset.n, asset.rig, name));
     const next = asset.actions[name];
-    const one = ONE_SHOTS.has(name);
+    const one = viaChibi(asset.n, name) ? isOneShot(name) : ONE_SHOTS.has(name);
     if (next === action && !one) return;
     if (next === action && one && !restart && next.isRunning()) return;
     const previous = action;
@@ -273,11 +377,11 @@ export async function createKestrelCharacter(look, opts = {}) {
   return {
     group,
     get anim() { return anim; },
-    get parts() { return asset.rig.byName; },
+    get parts() { return asset.frames || asset.rig.byName; },
     get skeleton() { return asset.skeleton; },
     get expression() { return asset.face.name; },
     get eyes() { const f = asset.face, E = f.eye; return { blink: f.k, gaze: [...f.g], looking: f.looking, limits: [E.limX, E.limY] }; },
-    get hold() { return null; },
+    get hold() { return asset.n.hold || null; },
     get rate() { return rate; },
     get twist() { return { yaw: twist.yaw, side: twist.side, fwd: twist.fwd }; },
     get handsFree() { return handsFree; },
@@ -285,9 +389,15 @@ export async function createKestrelCharacter(look, opts = {}) {
     metrics() { const h = asset.T.lods[0]?.P.T ?? asset.T.lods[1].P.T; return { totalHeight: h * asset.scale, height: h * asset.scale }; },
     stats() {
       const L = asset.T.lods[lodNow];
-      return { meshes: 1, bones: asset.rig.bones.length, triangles: L.triangles, drawCalls: 1, textures: 0, buildMs: Math.round(asset.buildMs * 10) / 10, cacheHit: asset.cached, lod: lodNow, lodTriangles: Object.fromEntries(Object.entries(asset.T.lods).map(([k, l]) => [k, l.triangles])), pieces: L.tally };
+      return { meshes: 1, bones: asset.rig.bones.length, triangles: L.triangles, gearTriangles: L.gearTris || 0, drawCalls: 1, textures: 0, buildMs: Math.round(asset.buildMs * 10) / 10, cacheHit: asset.cached, lod: lodNow, lodTriangles: Object.fromEntries(Object.entries(asset.T.lods).map(([k, l]) => [k, l.triangles])), pieces: L.tally };
     },
     setAnim: play,
+    /** Hold the current clip at `t` seconds (screenshots, tests); null lets it run again. */
+    freeze(t) { frozen = t == null ? null : Math.max(0, +t || 0); },
+    /** How far one cycle of `walk` / `run` carries the body, in metres (a game sets the clip rate from its speed). */
+    gaitDistance(name) { return gaitDistance(asset.rig, name) * asset.scale; },
+    /** Portrait framing: the face's centre this far above the head bone, and the radius to frame (metres). */
+    faceFrame() { const P = (asset.T.lods[0] || asset.T.lods[1]).P, s = asset.scale; return { up: (P.chinY + 0.11 * P.HS - P.headY) * s, r: 0.15 * P.HS * s }; },
     async setAvatar(look) { if (!disposed) install(look); },
     setRate(k) { rate = Math.max(0.15, Math.min(3.5, Number(k) || 1)); },
     setTwist(yaw = 0, side = 0, fwd = 0) { twist.yaw = +yaw || 0; twist.side = +side || 0; twist.fwd = +fwd || 0; },
@@ -297,11 +407,12 @@ export async function createKestrelCharacter(look, opts = {}) {
       if (disposed) return;
       const d = Math.min(0.1, Math.max(0, Number(dt) || 0));
       const B = asset.rig.byName, chest = B.chest;
-      asset.mixer.update(d * rate);
+      if (frozen != null && action) { action.time = Math.min(frozen, action.getClip().duration); asset.mixer.update(0); }
+      else asset.mixer.update(d * rate);
       if (twist.yaw || twist.side || twist.fwd) { twist.q.setFromEuler(twist.e.set(twist.fwd, twist.yaw, twist.side)); chest.quaternion.multiply(twist.q); }
       asset.face.update(d, anim);
       asset.face.hair(d);
-      for (const s of ['L', 'R']) B['grip' + s].scale.setScalar(handsFree ? 0.001 : 1);
+      if (handsFree) for (const s of ['L', 'R']) B['grip' + s].scale.setScalar(0.001);   // (the clips key the grips' scale: hands-free clips)
       // LOD by how tall the character is on screen (one frame behind: the camera seen at the last render)
       if (lodMode === 'auto' && lastCam && lastCam.isPerspectiveCamera) {
         group.getWorldPosition(v); cv.setFromMatrixPosition(lastCam.matrixWorld);

@@ -162,6 +162,81 @@ the Codex pictures (tables + `ov-<body>.png`, an orthographic overlay: Meshy red
 * Joint heights differ from Meshy's bones by design (its auto-rig places them for its mesh, e.g. the hip 5 cm low);
   the silhouette is what was fitted.
 
+## Thousandvale (batch 1, 2026-10-27) — the body in the game, behind `?chars=kestrel`
+
+**The switch.** `prototypes/thousandvale/js/client/chars-mode.js` reads `?chars=kestrel`; `chibi-version.js createTvBody`
+then hands the Chibi avatar to `kestrel-body.js createKestrelTvBody` (a dynamic import: without the flag nothing here
+loads and the game is byte-for-byte Chibi 2.5). The shop mannequin for item icons stays Chibi in batch 1.
+
+**Look → body** (`js/from-chibi.js kestrelLookFromChibi`): the normalised Chibi look rides along as `look.chibi`
+(`{ look, race, hold }`) and is kept OFF the template cache key (`gearKey`, `hold`, `chibiBody` are on it).
+* **form**: an explicit `body.form` (the editor's Body pick, `js/form-pick.js`, wired first in Thousandvale's
+  `BODY_PICKS` under the switch; the server's `cleanBody` keeps it) wins; else any facial hair → masc; else long hair
+  styles → fem (swap.js's rule); else masc.
+* **race** = proportions (`RACE_K`): overall scale on the holder (dwarf 0.77, halfling 0.68, elf 1.03), girth
+  (`P.W`), head size (`P.headH`/`P.HS`) and hand size (`P.handK`, in handLayout). Dials: Chibi height/width move
+  Kestrel's mildly (±4.5 % height), roundness adds girth; both quantised to eighths so similar bodies share clips.
+* **colours** from the look with a light grade (`body.grade`; the review page keeps its strong one).
+* **clothes (stand-in until batch 4)**: any top → shirt, any bottom → trousers, any shoes → boots, each in its colour;
+  a robe/dress → shirt + trousers in the robe's colour; a top with no bottom still gets trousers. Garments hide the skin
+  under them as before.
+* face/hair fields pass through whole for batch 2's `faceLook` (eyes, brows, nose, mouth, ears, accessory, extras,
+  hair.color2). Under a hat the hair is forced to `short` so the stand-in hat fits over it.
+
+**Clips** (`js/retarget.js`): every clip the game asks for is baked by Chibi 2's own `createClips` for a Chibi rig with
+the same hold, race and roundness (`chibiRigFor`, with the dual/angling/rest/prof clip files registered), then converted
+pose by pose: `W_kestrel(b) = W_chibi(b) · off(b)`. Arms: `off` turns the A-pose segments onto "straight down, 0.12 rad
+out" (`ABDUCT`, so hands clear the hips). Hands: `off(hand) = B⁻¹` where `B` puts Chibi's hand axes (+y up the forearm,
++z thumb side) on the real hand (`handLayout` d/t); the grip gets `B · q · B⁻¹`, so a weapon AIMED by a Chibi clip
+points the same way, hilt through the Kestrel fist. Spine/chest and neck/head share Chibi's chest/head turn half and half;
+the clavicle rides up as the arm rises; hips/root move by the leg ratio. Fix-ups per frame: **two-handers** — the left
+fist is put ON the haft (a sword's at the pommel end, an axe's/halberd's further up), and if the left arm can't reach the
+item is brought nearer (right arm IK); the **lute's** left hand keeps Chibi's place on the neck; **feet never below the
+ground** (leg IK: Chibi's sitting shins went through the floor); **swimming** lifts the body so its neck is where Chibi's
+head is (the game puts the feet a fixed depth under the surface). Fingers: a grip preset round anything held or any game
+tool, bow grip, relaxed otherwise. `idle`/`walk`/`run` are hybrids: the kit's own legs, hips and spine (feet planted by
+IK; `walkTV` 1.4 m and `runTV` 3.6 m per cycle) with Chibi's arms. The game's rate rule assumes Chibi's strides
+(walk 2.0 m / 1.05 s, run 3.4 m / 0.65 s); `kestrel-body.js kestrelRate` converts it with `actor.gaitDistance()`.
+Clips are cached by body build + hold (+ the two-hander's id); only idle/walk/run/ready are baked up front (in slices),
+the rest the first time they play (~2 ms each). One-shot / hands-free meanings are Chibi's (`isOneShot`, grip-scale
+tracks); `setHandsFree` still forces the grips to nothing.
+
+**Gear** (`js/gear-bridge.js`): Chibi 2's builders (`buildCape`, `buildDecor`, `buildHeld`/`buildOffhand` + the fh_/tv_
+weapons, the g5_ capes/packs/decor/rings/held/offhand, and `buildChibiHat` — a byte-identical extraction from
+chibi2.js) run against a collector whose `add` keeps pieces in Chibi bind space; each vertex then moves by what it hangs
+on: **grip** → resized (`js/hold-scale.js`: the fist zone keeps a hand's size, the rest stretches — sword ~0.9 m,
+staff ~1.6 m; bows/books/shields scale uniformly) and turned by `B`; **torso** (chest/hips) → by surface: same landmark
+height, same angle, same distance out of Chibi's torso put that far out of Kestrel's (plus the shirt), shoulder-ball
+pieces (mantles, straps over the top, pauldrons) onto the deltoid; near the skin it takes the skin's weights, a cape's
+tail behind the legs follows the thighs a little; **head** (hats) → Chibi's skull box onto Kestrel's (stand-in until
+batch 3); **limb** → along the Kestrel segment, thinned. Merged into the body geometry: still ONE draw call; metal is a
+negative glow in `kestrelSurf` (material.js reads it as metalness). The accessory slot (glasses, masks, scarves, torcs)
+is the face's (`face-acc.js`), not the bridge's; rings stay here.
+
+**The actor** in "Chibi mode" also has: `hold` (Chibi's `{right,left,twoHand,dualTwo,dual}`), `parts.handR/L` and
+`parts.gripR/L` as frames with Chibi's hand axes riding the bones (the game hangs tools/rods/fish there and reads gripR's
+-Y as the blade; the bones keep their names for `getObjectByName`), `gaitDistance(name)`, `faceFrame()` (portraits),
+`freeze(t)` (screenshots/tests).
+
+**In the game (under the switch only)**: `KESTREL_MOUNT_SCALE` 1.12 (actors.js; the 1.38 was for a chibi head), the far
+instanced crowd at real proportions, portraits framed by `faceFrame` and cached as their own version (`p2…k`). Name
+plates, the click volume, camera focus and carts read the body's own height/bounds and needed nothing.
+
+**Numbers** (node, this VM): with gear 10.3k–11.4k triangles over 128 class×race×seed looks (worst: an elf druid, 11,409
+incl. 1,998 of gear — the clothes hide more skin than the gear adds), 1 draw call, 64 bones; a new look 93 ms median /
+112 ms p90 (first in a process ~300 ms); a clip ~2 ms. In the game under SwiftShader (no GPU) a 30-body crowd took 108 s
+to be all built against Chibi 2.5's 71 s in the same harness, both at the same (SwiftShader-bound) frame rate.
+
+**Stand-ins / later batches**: hats are Chibi's on the Kestrel skull (batch 3: real hats and hair under them); clothes
+are the one shirt/trousers/boots (batch 4); the icon mannequin is Chibi; Chibi's work loops hold the pick/axe in one hand
+with the free hand up (as Chibi does) — a real two-handed tool swing needs new clips; Kestrel has no LOD 1 in the game
+yet (lod 0 only; the kit's LOD 1 would need the gear merged into it too).
+
+**Tools**: `tv.html` (+ `js/tv-page.js`, `tools/tv-pose-shots.mjs`): real Thousandvale looks in any game clip, Kestrel
+or Chibi side by side, frozen at a time — against 8401. `tools/tv-shots.mjs`: screenshots in the real game (its test
+server, `?chars=kestrel`, lined-up client-only characters, `--chibi` to compare); the set is in `shots/tv-batch1/`.
+Tests: `tests/tv.test.js` (node), `prototypes/thousandvale/tests/D/kestrel.spec.js` (Playwright).
+
 ## The surface API (for whoever refits hair, hats, faces and clothes next — e.g. Thousandvale)
 
 Every piece is a **parametric surface spec** handed to `MeshBuilder.surface(spec)` (`js/geo.js`):
@@ -188,6 +263,86 @@ sleeve; hair and hats are built in head space on `makeHeadSurface(P).at(..., { n
 under them is hidden with `COVER.SCALP`.
 
 ---
+
+## Faces and hair (batch 2, 2026-10-27)
+
+Every face part and hairstyle a Chibi 2 / 2.5 / Thousandvale look can name is built here at realistic proportions
+(not a scaled chibi part). Review sheet: **`faces.html`** (`?slot=hair|headShape|eyes|pupil|iris|brows|nose|mouth|ears|
+facialHair|accessory|extras|expressions|combos|clips`, `&body=both|male|female`, `&view=front|three|side|back`,
+`&frame=head|face|bust`, `&ids=a,b`, `&views=front,side,back`); screenshots in `shots/batch2/` (19 sheets, incl. `polish-long-hair.png`)
+(`tools/faces-shot.mjs`). Test: `tests/faces.test.js`.
+
+### Files
+
+| file | what it does |
+|---|---|
+| `js/face-catalog.js` | **the catalogue**: `FACE_IDS` (every id per slot), what each id means as numbers (`HEAD_SHAPES`, `EYE_SHAPES`, `BROW_SHAPES`, `NOSE_SHAPES`, `MOUTH_SHAPES`, `EAR_SHAPES`, `RACE_EARS`), and `faceLook(look)` — the one normaliser (ids → valid ids, unknown → nearest by alias table then word rules, numbers clamped, colours checked). Pure data, no Three.js. kestrel.js puts its result on `n.face` (cache key) and `P.face` (what every builder reads). |
+| `js/face.js` | the head surface + face pieces, now reading `P.face`: head shapes reshape the row table (width by chin / jaw / cheekbone height, squareness, face length through `headWarp`), noses and mouths reshape the features (tip, ridge, wings, ball, hook, upturn, a snout pad; lip width / fullness, the lip line for cat / wavy mouths), eyes reshape the almond (`eyeOutline`), and `faceParts` builds eyes / pupils / catchlights / lashes / brows / mouth / teeth / fangs / tusks / tongue / stitches / ears. `eyeMetrics(P)` also hands the face driver the wink, never-blink, mouth rest pose and hair swing. |
+| `js/face-beard.js` | facial hair: a **shell** = the face sampled again and pushed out by a coverage map, diving under the skin where the beard stops (no rim) and carrying the face's own skin weights (so it opens with the jaw and moves with the lips and cheeks); triangles where nothing grows are dropped (`FACE_COVER.UNUSED`) and the skin under a thick beard is not drawn (`FACE_COVER.JAW`). Moustache strip on the lip / corner bones; handlebar tips; long / forked locks, a van Dyke point and a braid hang from the chin on the jaw bone; stubble is paint only. |
+| `js/face-marks.js` | the `extras` slot: soft areas as head **paint** (vertex colour layers under the eyes and brows: blush, burn, dirt, mud, eye black, war mask, rot) and crisp marks as **decals** (strips and discs laid 0.5–1.2 mm on the face with its skin weights: scars, stripes, glyphs, freckles, dots, star, moon, tear, brand, stitches, wrinkles, the third eye). `markSkin` turns the skin colour for `undead_skin` / `pale` (applied in kestrel.js normalize, before the body is built). |
+| `js/face-acc.js` | the `accessory` slot: frames 11 mm in front of the eyes (lids, lashes and brows move behind them), temples along the skull; sunglasses / goggle lenses; monocle + chain; eyepatch + strap; blindfold; cloth masks (the face sampled again, draped from the nose, skin under it dropped: `FACE_COVER.LOWFACE`); earrings at the lobes; a nose ring; and the neck pieces laid on body.js's neck / torso surfaces with their weights, outside a shirt when one is worn (torc, scarf, striped / trailing scarf, cowl, neckerchief, pendant, prayer beads). |
+| `js/hair-kit.js` | the **hair toolkit**: `cap` (the shell on the skull: hairline → crown; shaved, puffed, bumpy, a tonsure ring), `lock` (the opus2 blade, plus colour-2 tips, round locs, spiral curls, waves, LOD-minor), `tube` (braids with alternating lobes, rolls, ties, horns, cornrows), `blob` (buns, puffs, beads). Every point is asked of the skull; every lock is pushed out of the head, the ears it goes round and the body (neck, torso, deltoids) at every step; hanging hair is skinned head → neck → chest by height (`bodyW`), tails and braids ride `hairA/B/C` (`springW`), loose backs get a spring share at the tips (`looseW`). |
+| `js/hair.js` | **44 styles**, one function each in `STYLES` (`spiky` and `high_ponytail` are opus2's approved hair, unchanged), `STYLE_INFO` (ears over / free, swing, where the spring bones sit), `hairChain(P)` (faceLandmarks places hairA/B/C for the style), `hairSwing`, `hairUnderHat`. |
+| `js/face-build.js` | builds the head for one look (head skin with paint + cover mask, face parts, hair, beard, marks, accessory) and returns the cover bits to drop. kestrel.js calls this one function. |
+| `js/form-pick.js` | the "Body" pick (masc / fem → `avatar.body.form`) for a character editor, shaped like Thousandvale's `BODY_PICKS` entries. **Not wired** (batch 2 does not edit Thousandvale): add `BODY_FORM_PICK` as the first entry of `BODY_PICKS` in `prototypes/thousandvale/js/client/ui/appearance-core.js`. |
+
+### Slots (ids → how each is built)
+
+| slot | ids | built as |
+|---|---|---|
+| headShape (7) | oval (= opus2) round square heart long wide chiseled | row-table widths at chin / jaw / cheekbone, squareness of the lower face, cheekbone + jaw-edge strength, face length |
+| hair (44) | see `hair.js` STYLES; `bald` = none | cap + locks / tubes / blobs; `color2` = tip colour (twin_tails, locs, long_braid) |
+| eyes (24) | almond (= opus2) round narrow wide sleepy angry dot anime happy wink hollow slit tired glow cat doe droopy sharp button sparkle hooded lashes heart storybook | the almond's width / top / bottom / tilt / inner drop / lower-lid arch, iris size, lash thickness + flick, lower lashes, catchlights 1–3, lid crease (hooded), bags (tired); wink = left eye held shut by the driver; hollow = dark socket + a faint lit point; glow = the eye colour at full brightness, lit; dot / button / storybook = all-iris |
+| pupil (8) / iris (5) | round slit dot star heart cross ring none / normal large small ring none | the pupil is its own outline on top of the iris (polar shapes, the heart curve); iris size and ring colouring; `colorR` = the other eye's colour, `white` = eye white, `height` scales the eye, `blink: false` = never blinks |
+| brows (16) | straight arched angry worried thick thin none raised bushy unibrow slanted soft split dots curved bold | one tapered strip between browIn/browOut (arch, slant, lift, thickness, taper, length); bushy = ragged top edge; split = two strips; dots = one oval; unibrow = a bridge strip on both inner bones; `thick` multiplies |
+| nose (12) | small (= opus2) dot button long wide hook upturned none snout pointed round flat | head-surface features: tip, ridge width, wings, bridge, tip ball, hook bump, upturn; snout = a flat forward pad with forward nostrils |
+| mouth (20) | neutral (= opus2) smile frown open grin smirk o tongue fangs sad_open stitched tusks laugh cat pout gritted wavy buck fang shark | a **resting pose** of the mouth bones under every expression (MOUTH_SHAPES.rest, read by expressions.js) + lip width / fullness + geometry: upper / lower teeth rows behind the lips (shark = sawtooth), fangs / buck teeth from the upper lip, tusks from the jaw, a tongue tip on the lower lip, stitches across the lips |
+| ears (11) | normal small big pointed long_pointed swept notched fins none cat_ears wolf_ears | the rim outline with a sharpened tip (length, angle up → back), V notches, a ribbed fin; cat / wolf ears stand on the head (over the hair); `scale` multiplies; no ears named → the people's first (RACE_EARS: elf → pointed, halfling → pointed, orc → notched …). Plain ears under hair that covers them are not drawn; pointed ones poke through |
+| facialHair (15) | none stubble goatee mustache full long chinstrap soul_patch braided_beard mutton_chops handlebar van_dyke short_beard forked_beard sideburns | `face-beard.js` BEARDS: zones (full, goatee, point, chops, strap, patch, burns) + thickness + moustache + hanging pieces; `color` (default the hair colour) |
+| accessory (20) | none glasses round_glasses monocle eyepatch mask scarf_mask goggles earrings nose_ring blindfold sunglasses g5_torc scarf_trailing scarf_cowl scarf_striped neckerchief scarf pendant prayer_beads | `face-acc.js`; `color` / `color2` |
+| extras (31) | none freckles freckles_heavy freckles_nose blush blush_soft scar scar_cheek scar_brow scar_lip burn_scar warpaint war_stripe war_mask cheek_stripes eye_black face_glyphs paint_dots third_eye wrinkles dirt mud blood brand undead_skin pale beauty_mark chin_lines tear_mark star_mark moon_mark | `face-marks.js`; `color` overrides the ink |
+
+### Polish pass (2026-10-28, after the coordinator's review)
+
+| item | before | after |
+|---|---|---|
+| neck pieces | torc buried in the trapezius (invisible); scarves projected onto the torso, so they sat as a wide ring on the collarbones | `ringAt` lays a ring round the OUTSIDE of the neck and the trapezius at that height: the torc sits mid-neck (visible gold ring), scarves wrap the neck's base and rest on the trapezius, ends hang from it |
+| open-mouth teeth | one white band (7 columns), filling the opening | 21 columns per row, a dark gap between each two teeth, gum-edge shadow, darker at the sides, 18% shorter rows; the mouth interior is darker (0.55 → 0.16 of the mouth colour), so it reads between the rows |
+| default eye colour | `#4a2a16` rendered near black | a dark iris is lifted to a readable mid tone (hue kept, luminance ≥ ~0.045 linear) |
+| default beard colour | the hair colour, then shaded to 0.78 → very dark | 1.45 × the graded hair colour, clump shading 0.8–1.08 |
+| glow eye with brown | peach (the hue normalised then mixed toward white) | the hue normalised and pushed away from grey ×1.9 (brown → amber), a hot pale core, a saturated rim |
+| long / wavy | flat dark slabs beside the face | `layeredLong`: a parted cap, a 14-lock crown layer standing off the skull, 3 face-framing locks a side swept from the part past the temple to the jaw, layered sides and back with ragged ends; wavy = an off-centre part and real waves (`lock({ wave })`: the path swings side to side, growing to ~1.6 cm at the tips) |
+| side_part, feathered, bangs, bob, half_up, wolf_cut, court_cut | wide flat sheet locks | `curtain` locks 14% narrower and 40% thicker (a ridge, the cap showing between them), ragged lengths; bob / court_cut get the crown layer; half_up combs thinner strands to its knot; thicker swept locks on side_part / feathered |
+| ponytail hairline | jagged roots at the hairline | the combed strands start 1 cm above the cap's own smooth hairline, which carries combed grooves to the tie |
+| beard top edge (full, short_beard, braided_beard, all `full` zone beards) | a hard stepped line on the cheek | a ragged (hair-like) cheek line, a 2 cm fade, more rows through it, the shell thinning to the skin, the edge stubble-toned, and stubble paint ~1 cm above the edge |
+| beard mass | a flat dark shell | lock relief: thickness and colour vary in clumps running down the jaw |
+
+Budgets unchanged (re-spent, not raised): worst single id 11,994 at LOD 0, LOD 1 ≤ 3,468, the heaviest hair × beard pairs ≤ 12,000 (the braided beard's braid went 5 → 4 sides to pay for the denser beard rows).
+
+### The hat API (for batch 3)
+
+```js
+import { hairUnderHat } from './hair.js';
+const { underHat } = hairUnderHat(look.hair.id, hatId | { front, back });   // brim height in head space at the face / nape
+buildFace({ P, n, colors, lod, parts, add, hatFit: underHat });            // face-build.js: the hair is cropped to fit
+```
+
+Under a hat the cap lies 3 mm off the skull, every lock / tube / blob wholly above the brim is dropped, and the parts
+of hanging pieces above it are pressed inside the hat's reach (tails, braids, long backs and side curtains below the
+brim stay). Defaults: a cap / hat brim at y 0.178 front, 0.11 nape; helms / hoods / coifs 0.15 / 0.06. A hat should be
+built over `makeHeadSurface(P).at(y, θ, { noFeatures: true })` + ~6 mm to clear the cropped hair.
+
+### Rules that keep it working
+
+* Head space is metres for a 0.24 m head, y up from the chin, +z forward, θ = 0 at the nose; `headToWorld(P, p)` maps
+  it (with the head shape's length warp). Put anything new on the face with `makeHeadSurface(P).onFace(x, y, off)` and
+  skin it with `headWeights(p, S)` — then it moves with the jaw, lips and cheeks for free.
+* New cover bits live in the high bits (`FACE_COVER`, 1<<24 up) so garments can keep adding low bits in geo.js COVER.
+* A look with nothing set builds the opus2 face and hair exactly (oval, almond, straight / arched, small, neutral,
+  normal; spiky / high_ponytail with their original cap).
+* `tests/faces.test.js` builds every id of every slot on both bodies at LOD 0 and 1 against the budgets, the heaviest
+  hair × beard combinations, dressed characters with everything on, nearest-id mapping, the wink / blink / expressions
+  with a beard and glasses, a resting mouth, under-hat cropping and build time.
 
 # Version 1 notes (still true unless the table above says otherwise)
 

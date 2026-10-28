@@ -315,6 +315,7 @@ command and answers a refused one with a `refused` event that says why in plain 
 | `setOrder` | `squad, order` (order object) · `clearOrder` `squad` |
 | `queueResearch` / `unqueueResearch` | `node` |
 | `cast` | `spell, x, y, x2?, y2?` (line spells) |
+| `arm` / `disarm` | **(M6)** `spell` — pull a Spell Board cartridge (the key turns itself in `mana.json arm.ticks`) / put it back. `cast` is refused unless that spell is armed and its key has turned: a fire mission is two separate actions |
 | `launch` | `pad, payload: 'cargo'|'satellite'|'station-part'|'lander', probe?, incl?, cargo?` |
 | `buildModule` | `station, module` |
 | `land` | `planet, x, y` (landing kit) |
@@ -372,6 +373,9 @@ so.
 | `undone` | **(M3)** `kind, id` | teletype |
 | `pools` | **(M3)** `n` (yard rings were rebuilt) | — |
 | `teletype` | **(M7)** `who, text, red?` — a plain line for the teletype (settlers moved in, someone left hungry, Housing level) | teletype |
+| `spellArmed` / `spellDisarmed` / `spellEnded` | **(M6)** `spell, ready?` / `spell` / `spell, id` | Spell Board key and lamps |
+| `batteryBurst` | **(M6)** `id, x, y, r, power, charge` | teletype, bunker shake |
+| `clusterStripped` | **(M6)** `id, x, y` (a crystal cluster with no crystal left: it will not grow back) | teletype |
 
 M3 also uses `built` / `destroyed` for roads (`type: 'road'`), `deposit` with `layer: 'surface'` when an outcrop is
 first seen (and `amt`), `depleted` with `what: 'outcrop'|'deposit'|'reach'`, and `refused` with `gaps: [[x0,y0,x1,y1]]`
@@ -396,6 +400,21 @@ entities carry real `hp` / `hpMax` from M4 (towers.json, `balance.defence.hp`). 
 type, hpShare, state], live sight only), `defence` (seen nests, raids with predicted paths, towers) and `threat`
 (quarter-res Noise and Glow).
 
+**M6 contract notes** (mana and spells). `spellCast { spell, id, x, y, x2?, y2?, landAt, eta, cost }`; `spellLanded`
+adds what happened (`chain` [[x, y]…] and `hits`, `water` for lightning; `r`; `shake: 1` for a meteor); `combo { id, name,
+text }` once per combo (spells.json `combos`). The hud carries `mana: { store, cap, regenTo, tier, tiers, batteries,
+refinery, refining, jars, armed: { spell, ready } | null, cooling: { spell: ticks }, combos, active: [{ id, spell, x, y,
+x2?, y2?, castAt, landAt, landed, until?, r?, prog?, phase?, len? }] }`. Dev / tests only: `dev.mana { n }`,
+`dev.raise { type, x, y }` (placed and built at once), `dev.wild { x, y, hp, type? }` (a creature that stands still),
+`dev.hp { id, hp }`. Hooks M6 offers: `sim.mana.spend(n)` / `canSpend(n)` (empowered units, M12), `sim.mana.inShield(x,
+y)` and `sim.mana.shotBlocked(x0, y0, x1, y1)` (M4's walking and shots should respect shield bubbles), enemy fields
+`slowUntil` / `slowBy` (frost snap: walk at × (1 − slowBy) until then). M6 hurts things only through
+`sim.defence.hurt` (js/sim/mana/harm.js), feeds Glow only through `sim.hooks.glow` + `sim.defence.pulse('glow', …)`, and
+passes its meteor's damage on the blast (`world.blast(…, { by: 'spell', damage, splash })`). A destroyed battery (hp 0)
+bursts; one pulled down does not. Materials appended: `ridge_stone`, `mana_glass`. Console hooks added for every later
+milestone: `C.penTools[tool] = { click, stroke }`, `C.overlays` (fn(ctx, { view, toS, ppc, … }) on the scope glass),
+`C.eventHooks` (fn(ev) for every frame event), and `scope.addPainter(fn)` in js/render/scope.js (lit points in the
+WebGL scope each frame).
 
 ### 3.5 Save document
 

@@ -15,7 +15,8 @@
     { "id": "copper_bar", "name": "Copper bar", "short": "CU BAR", "kind": "refined", "colour": "#e08a4a" },
     { "id": "iron_bar", "name": "Iron bar", "short": "FE BAR", "kind": "refined", "colour": "#9fa8ad" },
     { "id": "food", "name": "Food", "short": "FOOD", "kind": "town", "colour": "#d9b45a", "_note": "M7: farms and fisheries make it, houses eat it" },
-    { "id": "water", "name": "Water", "short": "H2O", "kind": "town", "colour": "#5aa6d0", "_note": "M7: wells draw it, houses drink it" }
+    { "id": "water", "name": "Water", "short": "H2O", "kind": "town", "colour": "#5aa6d0", "_note": "M7: wells draw it, houses drink it" },
+    { "id": "mana", "name": "Refined mana", "short": "MANA", "kind": "arcane", "colour": "#c29cff", "_m6": "made by the mana refinery inside the HQ yard ring; js/sim/mana pours it into the HQ mana store while there is room (it waits in jars when the store is full)" }
   ],
   "sources": {
     "timber": { "mats": ["tree"], "yield": 6, "becomes": "stumps", "tool": "lumber" },
@@ -23,7 +24,8 @@
     "copper_ore": { "mats": ["ore_copper"], "becomes": "scar", "tool": "camp" },
     "iron_ore": { "mats": ["ore_iron"], "becomes": "scar", "tool": "camp" },
     "coal": { "mats": ["ore_coal"], "becomes": "scar", "tool": "camp" },
-    "sand": { "mats": ["ore_sand"], "becomes": "sand", "tool": "camp" }
+    "sand": { "mats": ["ore_sand"], "becomes": "sand", "tool": "camp" },
+    "crystal": { "mats": ["crystal"], "becomes": "scar", "tool": "harvester", "_m6": "crystal clusters grow back while any crystal cell is left (js/sim/mana/crystals.js)" }
   },
   "deposits": {
     "_doc": "Shallow deposits under the ground (§3.1 records, not cells). Counts are for a Normal map and scale with map area. Revealed only by a survey thumper pulse. `amt` is units.",

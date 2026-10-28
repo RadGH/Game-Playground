@@ -29,7 +29,7 @@ import { gasAwakeCount } from '../world/gas.js';
 let world = null, g = null, sim = null;
 let sentFog = -1, sentSurvey = -1, lastHud = -999, lastStores = -999;
 const MOVER = { porter: 0, cart: 1, builder: 2, migrant: 3 }; // M7: settlers walking in (3)
-const FILES = ['materials', 'mapgen', 'resources', 'recipes', 'buildings', 'research', 'vehicles', 'balance', 'towers', 'enemies', 'nests', 'upgrades', 'radio'];
+const FILES = ['materials', 'mapgen', 'resources', 'recipes', 'buildings', 'research', 'vehicles', 'balance', 'mana', 'spells', 'towers', 'enemies', 'nests', 'upgrades', 'radio'];
 let sentVer = null, sentGas = null;
 let view = { x0: 0, y0: 0, x1: 0, y1: 0 };
 let tps = 20;

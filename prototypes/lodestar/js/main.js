@@ -12,6 +12,7 @@ import { installEye } from './eye.js';
 import { createWhatsNew } from '../../../shared/whats-new.js';
 import { compileData } from './sim/data.js';
 import { gridRef } from './console/view.js';
+import { installArcane } from './console/arcane.js'; // M6: spell aiming, spell effects, mana events
 import { installDefence } from './console/defence.js'; // M4: walls on the pen, raids, THREAT, alarms + radio story
 
 const data = await (await fetch(new URL('../data/console.json', import.meta.url))).json();
@@ -72,6 +73,7 @@ async function startGame(g) {
   C.game = { link, view, game: g, anchor: null, desk: null, scope: null };
   const desk = await mountDesk(C, app);
   C.game.desk = desk; C.game.scope = desk.M.scope;
+  await installArcane(C); // M6
   await installDefence(C); // M4
   const hq = link.debug.map.hq; view.centre(hq.x, hq.y);
   desk.M.scope.setRange(state.get('range')); desk.M.scope.setFilter(state.get('filter'));

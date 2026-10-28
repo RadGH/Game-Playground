@@ -9,6 +9,8 @@
     { "id": "survey", "era": 2, "name": "Ground survey", "needs": { "produced": { "copper_bar": 30 } }, "unlocks": ["thumper"], "milestone": "M3" },
     { "id": "drills", "era": 2, "name": "Drilling", "needs": { "produced": { "iron_bar": 16 } }, "unlocks": ["drill"], "milestone": "M3" },
     { "id": "town_charter", "era": 1, "name": "Town charter", "needs": { "produced": { "food": 150 } }, "unlocks": ["commons"], "levels": { "house": 2 }, "milestone": "M7" },
+    { "id": "arcana", "era": 1, "name": "Crystal lore", "needs": { "produced": { "copper_bar": 12 } }, "unlocks": ["harvester", "mana_refinery"], "milestone": "M6" },
+    { "id": "mana_storage", "era": 2, "name": "Mana storage", "needs": { "produced": { "mana": 120 } }, "unlocks": ["battery"], "milestone": "M6" },
     { "id": "fortify", "era": 1, "name": "Fortification", "needs": { "produced": { "timber": 240 } }, "unlocks": ["bolt_thrower"], "milestone": "M4" },
     { "id": "gunnery", "era": 2, "name": "Gunnery", "needs": { "produced": { "iron_bar": 24 } }, "unlocks": ["gun_nest"], "milestone": "M4" },
     { "id": "mortars", "era": 2, "name": "Mortars", "needs": { "produced": { "iron_bar": 50, "block": 30 } }, "unlocks": ["mortar_pit"], "milestone": "M4" },

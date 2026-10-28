@@ -4,6 +4,7 @@
 // Later milestones append their rows below the marker (M4 defence, M5 units, M6 mana, M7 town ...).
 
 import { ensureTown } from './town/index.js'; // M7
+import { installMana } from './mana/index.js'; // M6
 
 export const SYSTEMS = [
   { name: 'world', every: 1, run: (s) => s.world.step() },            // M1 cell rules (fire, gas, debris, slow pass)
@@ -19,6 +20,7 @@ export const SYSTEMS = [
   { name: 'outcrops', every: 100, phase: 11, run: (s) => s.survey.recount() },
   // ---- append new systems below (M4, M5, M6, M7 ...) ----
   { name: 'town', every: 1, run: (s) => ensureTown(s).tick() },       // M7: settlers walk; homes, meals, jobs, morale, farms, chimneys every balance.town.every
+  { name: 'mana', every: 1, run: (s) => installMana(s).step() },     // M6: regen, refined jars → store, batteries, spells in flight and standing, Glow, crystal regrowth
   { name: 'defence.levels', every: 20, phase: 1, run: (s) => s.defence.levelsStep() },   // M4: global Wall / tower levels from the unlock list
   { name: 'defence.walls', every: 20, phase: 4, run: (s) => s.defence.walls.step() },    // M4: fire on timber walls, Wall V mending, rebuild after a raid
   { name: 'defence.fields', every: 20, phase: 6, run: (s) => s.defence.fields.step() },  // M4: the Noise and Glow fields

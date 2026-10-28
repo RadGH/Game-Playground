@@ -18,6 +18,8 @@
     { "id": "iron_bar", "name": "Smelt iron bars", "in": { "iron_ore": 4 }, "fuel": { "coal": 1, "timber": 2 }, "out": { "iron_bar": 4 }, "ticks": 280, "keep": 200 },
     { "id": "grow_food", "name": "Grow food", "out": { "food": 8 }, "ticks": 600, "keep": 400, "_m7": "a farm field: output scales with the share of its field that is crop (fire burns it, the farm replants)" },
     { "id": "fish", "name": "Fish", "out": { "food": 4 }, "ticks": 300, "keep": 400 },
-    { "id": "draw_water", "name": "Draw water", "out": { "water": 4 }, "ticks": 160, "keep": 300 }
+    { "id": "draw_water", "name": "Draw water", "out": { "water": 4 }, "ticks": 160, "keep": 300 },
+    { "id": "harvest_crystal", "name": "Harvest crystal shards", "dig": "crystal", "out": { "crystal": 8 }, "ticks": 260, "keep": 300, "_m6": "harvester" },
+    { "id": "refine_mana", "name": "Refine mana", "in": { "crystal": 4 }, "out": { "mana": 6 }, "ticks": 160, "keep": 30, "_m6": "mana refinery; a keep of 30 jars means it stops once the mana store is full and the jars pile up" }
   ]
 }

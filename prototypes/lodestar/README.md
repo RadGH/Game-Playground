@@ -9,6 +9,118 @@ Run: dev server `tools/serve-both.sh` at the playground root, then `http://<LAN 
 
 ---
 
+## M6 — Mana and spells
+
+**What it is.** The commander's magic, as fire missions with physics. Mana crystal is cut from crystal clusters,
+carried home like any ore, boiled down to mana in a refinery that stands inside the HQ's yard ring, and kept in the
+HQ's mana store. From the bunker you pull a cartridge on the Spell Board, mark the target on the Tactical Scope with
+the light pen, and press FIRE. Every spell is made of the world's own rules, so it does what the world does.
+
+Play it: build a Crystal harvester beside a mana crystal cluster and a Mana refinery inside the HQ ring (both arrive
+with **Crystal lore** — 12 copper bars made). The refinery delivers two crates to the ARCANE bay: the **Mana Gauge**
+and the **Spell Board**. Batteries arrive with **Mana storage** (120 mana refined) and open the tier II spells.
+Keys: Enter = FIRE, Esc = put the cartridge back.
+
+### The store (`js/sim/mana/index.js`, PURE)
+
+- One store per base (mana never moves between planets), kept in thousandths so the slow regen is exact.
+- **Regen** 0.5 a second, but only up to 25% of the cap (`mana.json store`). Past that line the store fills only from
+  refined crystal: the refinery's jars of mana land in the HQ's own store (it stands in the HQ ring, so nothing
+  teleports) and are poured into the gauge while there is room; when the gauge is full the jars pile up and the
+  refinery's keep-in-stock (30) stops it.
+- **Cap** = 100 + every battery's `capByLevel[global Battery level]` (one kind, global level, §0.5). Tiers open by cap:
+  I 100 · II 400 · III 1,500 · IV 5,000.
+- **Batteries burst** when destroyed (hp 0): radius = 4 + 0.9 × √(the charge it held), capped at 30. Pulled down, its crew
+  bleeds it safely; the store spills down to the new cap either way.
+- **Crystal clusters grow back** (`crystals.js`): every 30 s a cluster with any crystal left grows a crystal or sprouts
+  one on worked-out ground beside a living one. Strip it bare and it never comes back.
+- **Glow** (`glow.js`): every landed spell leaves a pulse, the refinery and each battery are steady sources — handed to
+  M4's field through `sim.hooks.glow` / `sim.defence.pulse` (M4 rebuilds the field; M6 never writes it while M4 is
+  there; a bare test sim falls back to writing and fading it itself).
+- **Crafting hooks** for M12: `sim.mana.spend(n)` / `canSpend(n)` for empowered units, any recipe may take `crystal`,
+  and a building with `power.fuel: { crystal }` is already a crystal-burning power source (`mana.json crafting`).
+
+### The spells (`js/sim/mana/spells.js` casting, `effects.js` what they do, `data/spells.json` every number)
+
+A cast is **two separate actions**: `arm` (the key turns itself, half a second) then `cast` with the pen's target. The
+cost leaves the store at once, the key springs back, the cartridge recharges, and the spell **travels**: it lands
+`base + perCell × distance from the HQ` ticks later. **The sight rule**: it lands only on a cell the scope sees LIVE
+(inside a sensor circle, not hidden by smoke, lit or daylight) — refused in plain words otherwise ("Smoke hides the
+target", "Too dark to see the target — light it, or send a sensor flare first"). The flare needs only a sensor circle.
+
+| Spell | Tier | What it does in the world |
+|---|---|---|
+| Lightning | I | `world.lightning`: in water the charge runs through everything connected (every creature standing in it is hit, none on dry land); on land it jumps from creature to creature, each jump a little weaker, each hop a real dry strike that scorches and lights the spot |
+| Shield bubble | I | a dome for 30 s: creatures inside are put back outside the skin, nothing inside may burn or warm toward burning (a fire front stops at the edge), the smoke is kept out, and `shotBlocked()` tells M4's shots it is there |
+| Line of fire | I | a streak races along the drawn line lighting everything that burns and scorching bare ground glowing hot; water steams, roads and cliffs never burn; creatures in it keep burning |
+| Sensor flare | I | a star on a parachute: a sensor circle that LIGHTS the ground (the night sight rule reads the light) for 45 s |
+| Meteor | II | falls in from the north-west for ~3 s (warning ring with a countdown), then a power-2.2 blast: a crater ringed in rubble (rubble slows walkers to its walk %), white-hot core, 26 burning blobs on debris arcs that set fires where they land, the bunker shakes |
+| Frost snap | II | `world.frost`: water freezes into walkable ice, fires go out, creatures caught are stiffened (`slowUntil` / `slowBy`) |
+| Call rain | II | `world.rain` over 40 cells for 45 s: wet ground, drowned fires, mud |
+| Stone ridge | II | a line of `ridge_stone` cells nothing walks through for a minute, then crumbles to rubble; it leaves gaps over roads (your carts still pass), never covers buildings, water or ore |
+| Mend | II | heals your buildings, wall sections and squads in a circle, puts their fires out, greens burnt ground |
+
+**The damage rule**: every hit goes through `js/sim/mana/harm.js`, which hands it to M4's `sim.defence.hurt` (THE rule,
+§0.7) — spells follow the physics and may hurt our own production and military buildings, never infrastructure,
+houses or carriers. The meteor's damage rides on its blast (`world.blast(…, { by: 'spell', damage, splash })`), which
+M4's blast hook applies. With no defence module the same table is applied locally.
+
+**Combos** (first time each, a commendation from High Command on the teletype): charged water, chain lightning, steam
+bath (meteor into water), hard-light firebreak, doused, ice trap, kindling, night strike (by flare light), chain
+reaction (a blast set off a battery).
+
+### Console (`js/console/arcane.js`, `machines/gauge.js`, `machines/spellboard.js`, `js/render/spellfx.js`)
+
+- **Spell Board**: nine bakelite cartridges (colour band, cost stamped, tier plate; tier II behind a striped shutter
+  stamped with the cap it needs; a draining amber bar while recharging), the arming key with ARMED / TARGET lamps, a
+  repeater of the gauge with its **ghost needle** (where the store drops if you fire), a red FIRE button under a guard
+  that flips up only when the key has turned and a target is marked, SAFE. A status strip says what to do next, the
+  ETA, or why not. Phone: three-wide rack, FIRE + SAFE column, no repeater.
+- **Mana Gauge**: log-scale face (0 … 5,000) with a black store needle, a thin brass cap needle, the red reserve band
+  that refills by itself, engraved tier marks, nixie readout, REFINING / REGEN / JARS / BATTERIES lamps and tier lamps.
+- **Aiming**: pulling a cartridge turns the light pen into `aim` (tap) or `aimline` (drag) — new pen tools through
+  `C.penTools`; the glass shows the area, cost and ETA, red with the reason when the target is not in sight
+  (`C.overlays`).
+- **Looks**: `spellfx.js` paints into the WebGL scope (`scope.addPainter`) so the light is real: the meteor's head and
+  trail and the light it throws on the field before it hits, the shield's shimmering skin and the cool light under it,
+  the fire line's racing head, the flare hanging and swaying, rain streaks, ridge dust, chain arcs between hops, frost
+  and mend bursts. The world's own renderer draws the rest from the cells (fire, blasts, debris, ice, the flooded
+  water). Meteors and battery bursts shake the bunker (`#app.shake-big`) with room sounds.
+- `window.gameEye.arcane()` → `{ aim, mana, tool }`; `window.gameEye.fxSlow(k)` stretches every effect for screenshots.
+
+### Shared files M6 touched (appended only)
+
+`data/buildings.json` (harvester, mana_refinery, battery), `resources.json` (mana, `sources.crystal`), `recipes.json`
+(harvest_crystal, refine_mana), `research.json` (arcana, mana_storage), `materials.json` (ridge_stone, mana_glass with a
+`light` row), `js/sim/systems.js` (the `mana` row), worker FILES + `tools/lib-data.mjs` DATA_FILES (`mana`, `spells`),
+`js/console/machines/index.js` (2 rows), `index.html` (2 CSS links), `js/main.js` (installArcane + the event-hook loop),
+`js/console/machines/scope-bezel.js` (penTools / overlays hooks), `js/render/scope.js` (`addPainter`), PLAN §3 rows.
+
+### Tests
+
+`node --test prototypes/lodestar/tests/m6-*.test.js`: `m6-mana` (regen stops at an odd 37% share and refined crystal
+passes it; regen rate odd knob; refinery only inside the HQ ring; the crates arrive with the first refinery; battery cap
+follows the global level for batteries built before the level-up; burst radius grows with charge, a pulled-down
+battery does not burst; clusters regrow unless stripped; shards are carried home no faster than the walk and refined;
+gauge face; data shape and names), `m6-spells` (two actions; cost, travel and cooldown; tier II refused below 400,
+allowed at 400 with a battery, odd tier mark; the sight rule for never seen / outside sensors / smoke / dark, and a
+flare making a dark spot live; lightning through a ford hits everything wading and nothing on dry land; the dry chain
+weakens; a shield stops a fire front at its edge and puts creatures outside; drawn == measured shield skin; meteor
+rubble slows walkers by the rubble walk %; infrastructure untouched by a meteor while production is hurt; fire line
+stops at water and never burns a road; frost and rain; ridge blocks then crumbles, gap over a road; mend; Glow;
+combos once; meteor pose; same seed + same orders = same hash with spells). Playwright `m6-spells.spec.js` (desktop +
+phone touch: refinery → crates → arm → pen target → FIRE → the bolt lands, board and gauge fit the drawer with 44 px
+targets and nothing scrolling, tier II shuttered, a target in smoke refused, Esc puts the cartridge back; zero console
+errors). Screenshots: `node prototypes/lodestar/tools/shots-m6.mjs [desktop|phone] [scene]` → `shots/m6/`.
+
+### Not in M6 (by plan)
+
+Chain storm (tier 3) and the crystal crafting rows — mana cell, crystal lens, battlemage, crystal golem (M12, hooks in
+place); per-planet mana colour and schools (M14b); the ward pylon / shield emitter towers (M12); saves of the store
+(M8 — `sim.mana.save()` / `load()` are ready).
+
+---
+
 ## M4 — Walls, towers and raids
 
 **What it is.** The defence half: the home world is a survival game. Skitterkin nests in the woods grow, feed on the

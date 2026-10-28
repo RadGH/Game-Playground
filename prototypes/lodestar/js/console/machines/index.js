@@ -13,4 +13,6 @@ export const MACHINES = {
   dayclock: () => import('./dayclock.js').then(m => m.mountDayClock),
   ledger: () => import('./ledger.js').then(m => m.mountLedger),
   town: () => import('./town.js').then(m => m.mountTown), // M7
+  gauge: () => import('./gauge.js').then(m => m.mountGauge), // M6
+  spellboard: () => import('./spellboard.js').then(m => m.mountSpellBoard), // M6
 };

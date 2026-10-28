@@ -13,7 +13,9 @@
     { "id": "planks", "name": "Planks", "short": "PLNK", "kind": "refined", "colour": "#c49a5a" },
     { "id": "block", "name": "Stone block", "short": "BLCK", "kind": "refined", "colour": "#cfcac0" },
     { "id": "copper_bar", "name": "Copper bar", "short": "CU BAR", "kind": "refined", "colour": "#e08a4a" },
-    { "id": "iron_bar", "name": "Iron bar", "short": "FE BAR", "kind": "refined", "colour": "#9fa8ad" }
+    { "id": "iron_bar", "name": "Iron bar", "short": "FE BAR", "kind": "refined", "colour": "#9fa8ad" },
+    { "id": "food", "name": "Food", "short": "FOOD", "kind": "town", "colour": "#d9b45a", "_note": "M7: farms and fisheries make it, houses eat it" },
+    { "id": "water", "name": "Water", "short": "H2O", "kind": "town", "colour": "#5aa6d0", "_note": "M7: wells draw it, houses drink it" }
   ],
   "sources": {
     "timber": { "mats": ["tree"], "yield": 6, "becomes": "stumps", "tool": "lumber" },

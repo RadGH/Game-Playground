@@ -268,6 +268,7 @@ are **integers in 1/256 of a cell** (`x`, `y`). Common fields: `{ id, kind, type
 | `vehicle` | `line`, `cargo: {res: n}`, `pathPos`, `state: 'moving'|'loading'|'waiting'` — M3 adds `home` (building id), `job: {from, to, res, n} \| null`, `phase` |
 | `worker` | **(M3)** builders: `type: 'builder'`, `home`, `task \| null`, `cargo`, `state`, `phase`. Not delivery vehicles (they carry only for their own sites); the damage rule (M4) decides whether they can be hurt |
 | `pile` | **(M3)** salvage left on the ground (a demolish refund outside a yard ring, a load nobody could take): `store`, `door`; porters bring it home; never attacked |
+| `migrant` | **(M7)** a group of settlers walking in from the map edge to a free bed (or out again): `n` (people), `dir: 'in'\|'out'`, `house` (building id \| null); moves like a porter on the same route search; never attacked (no class in the damage rule). Homes (`house` rows and the HQ) carry `residents`; every building with `jobs` carries `workers` (filled by the town, js/sim/town/jobs.js) |
 | `nest` | `stage` (1–5), `fed`, `budTimer` |
 | `deposit` | as 3.1 |
 | `crystal` | `amt`, `regrow` |
@@ -320,6 +321,7 @@ command and answers a refused one with a `refused` event that says why in plain 
 | `warp` | `station, system` |
 | `tradeRoute` | line fields with `mode: 'ferry'` across systems |
 | `setSetting` | sim-relevant settings only (difficulty is fixed at New game) |
+| `setTown` | **(M7)** `settlers: bool` — the Town Board's SETTLERS switch (the only town order; nobody assigns a worker) |
 | `dev.*` | **(M3)** dev / test only, never from a machine: `dev.paint/ignite/blast/frost/lightning/rain/rainAll/wind` (the bench), `dev.hour {hour}`, `dev.smoke {x, y, r}`, `dev.give {res, n}` |
 
 M3 notes: `build` takes the type id from `data/buildings.json` (`type: null` is refused with "pick a building");
@@ -369,6 +371,7 @@ so.
 | `pulse` | **(M3)** `id, x, y, r` (a thumper's survey ring) | expanding ring on the scope |
 | `undone` | **(M3)** `kind, id` | teletype |
 | `pools` | **(M3)** `n` (yard rings were rebuilt) | — |
+| `teletype` | **(M7)** `who, text, red?` — a plain line for the teletype (settlers moved in, someone left hungry, Housing level) | teletype |
 
 M3 also uses `built` / `destroyed` for roads (`type: 'road'`), `deposit` with `layer: 'surface'` when an outcrop is
 first seen (and `amt`), `depleted` with `what: 'outcrop'|'deposit'|'reach'`, and `refused` with `gaps: [[x0,y0,x1,y1]]`

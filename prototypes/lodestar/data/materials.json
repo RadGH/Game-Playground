@@ -109,6 +109,13 @@
     { "id": "furnace", "name": "Furnace mouth", "colors": ["#3a2418", "#311e14", "#432a1c"], "relief": 150, "walk": 0, "vehicle": false, "shade": "lamp", "emit": [1.0, 0.45, 0.12, 0.7], "emitBoost": 4, "light": { "r": 10, "i": 0.7, "flicker": 0.2 } },
     { "id": "mast", "name": "Sensor mast", "colors": ["#c8cfcc", "#b9c0bd", "#d6dcd9"], "relief": 240, "walk": 0, "vehicle": false, "shade": "wall", "emit": [1.0, 0.25, 0.18, 0.5], "emitBoost": 4 },
     { "id": "yard_lamp", "name": "Yard lamp", "colors": ["#ffe9b8", "#fff0c8", "#ffe2a8"], "relief": 140, "walk": 0, "vehicle": false, "shade": "lamp", "emit": [1.0, 0.82, 0.55, 0.9], "emitBoost": 8, "light": { "r": 24, "i": 1.7 } },
-    { "id": "campfire", "name": "Camp fire", "colors": ["#3a2014", "#2e1a10", "#4a2818"], "relief": 60, "walk": 0, "vehicle": false, "shade": "lamp", "emit": [1.0, 0.5, 0.15, 0.9], "emitBoost": 5, "light": { "r": 18, "i": 1.5, "flicker": 0.35 } }
+    { "id": "campfire", "name": "Camp fire", "colors": ["#3a2014", "#2e1a10", "#4a2818"], "relief": 60, "walk": 0, "vehicle": false, "shade": "lamp", "emit": [1.0, 0.5, 0.15, 0.9], "emitBoost": 5, "light": { "r": 18, "i": 1.5, "flicker": 0.35 } },
+    { "id": "field", "name": "Tilled field", "colors": ["#5e4630", "#6a5036", "#54402c"], "relief": 22, "walk": 90, "vehicle": true, "shade": "ground", "_m7": "farm ground between crops; the farm replants burnt cells back to this" },
+    { "id": "crop_young", "name": "Young crop", "colors": ["#6f9a3a", "#7aa843", "#62893a"], "relief": 46, "walk": 80, "vehicle": false, "shade": "plant", "ignite": 30, "fuel": 30, "burnsTo": "scorched", "smoke": 2, "blast": "rubble", "blastRing": "scorched" },
+    { "id": "crop_ripe", "name": "Ripe crop", "colors": ["#c9a548", "#d6b350", "#b8943f"], "relief": 58, "walk": 80, "vehicle": false, "shade": "plant", "ignite": 10, "fuel": 30, "burnsTo": "scorched", "smoke": 3, "blast": "rubble", "blastRing": "scorched" },
+    { "id": "roof_house", "name": "Tiled roof", "colors": ["#9a4f36", "#8a4630", "#a85a3e"], "relief": 170, "walk": 0, "vehicle": false, "shade": "wall" },
+    { "id": "chimney", "name": "Chimney", "colors": ["#4a4440", "#423c39", "#524b47"], "relief": 205, "walk": 0, "vehicle": false, "shade": "wall" },
+    { "id": "well_water", "name": "Well", "colors": ["#2d6a86", "#2a6480", "#33728e"], "relief": 0, "walk": 0, "vehicle": false, "shade": "shallow" },
+    { "id": "plaza", "name": "Commons paving", "colors": ["#857c6f", "#8d8476", "#7b7366"], "relief": 10, "walk": 100, "vehicle": true, "shade": "ground" }
   ]
 }

@@ -28,7 +28,7 @@ import { gasAwakeCount } from '../world/gas.js';
 
 let world = null, g = null, sim = null;
 let sentFog = -1, sentSurvey = -1, lastHud = -999, lastStores = -999;
-const MOVER = { porter: 0, cart: 1, builder: 2 };
+const MOVER = { porter: 0, cart: 1, builder: 2, migrant: 3 }; // M7: settlers walking in (3)
 const FILES = ['materials', 'mapgen', 'resources', 'recipes', 'buildings', 'research', 'vehicles', 'balance'];
 let sentVer = null, sentGas = null;
 let view = { x0: 0, y0: 0, x1: 0, y1: 0 };
@@ -196,12 +196,13 @@ function simParts(msg, transfer) {
     transfer.push(f.buffer, l.buffer);
   }
   if (sim.tick - lastHud >= 5 || msg.fields) { lastHud = sim.tick; msg.hud = sim.hud(); }
-  const ms = [...sim.ents.list('vehicle'), ...sim.ents.list('worker')];
+  const ms = [...sim.ents.list('vehicle'), ...sim.ents.list('worker'), ...sim.ents.list('migrant')];
   const mv = new Float32Array(ms.length * 6);
   ms.forEach((e, i) => {
     const o = i * 6, cargo = Object.keys(e.cargo || {})[0];
     mv[o] = e.id; mv[o + 1] = e.x / 256; mv[o + 2] = e.y / 256; mv[o + 3] = MOVER[e.type] ?? 0;
-    mv[o + 4] = cargo ? sim.data.resIndex[cargo] + 1 : 0; mv[o + 5] = e.route ? 1 : e.phase === 'lay' || e.phase === 'work' ? 2 : 0;
+    // (M7: a settler group carries its head count in the cargo slot)
+    mv[o + 4] = e.kind === 'migrant' ? e.n : cargo ? sim.data.resIndex[cargo] + 1 : 0; mv[o + 5] = e.route ? 1 : e.phase === 'lay' || e.phase === 'work' ? 2 : 0;
   });
   msg.movers = mv.buffer; transfer.push(mv.buffer);
   // stores change all the time without anything marking the building: re-send the ones with a store twice a second
@@ -238,6 +239,7 @@ function publicBuilding(b) {
     built: b.built, work: b.work, workNeed: def?.work || 0, need: b.need, delivered: b.delivered, recipe: b.recipe, keep: b.keep, keepHere: b.keepHere || null,
     lamps: b.lamps, store: b.store || null, cap: b.cap || 0, pool: p ? p.id : null, poolHq: !!p?.hq, ring: def?.ring || 0,
     batch: b.batch ? { left: b.batch.left } : null, running: !!b.running, made: b.made || 0,
+    jobs: b.jobs || 0, workers: b.workers ?? null, residents: b.residents ?? null, beds: sim.town && b.kind === 'building' ? sim.town.people.bedsOf(b) : 0, cropShare: b.cropShare ?? null, // M7
   };
 }
 

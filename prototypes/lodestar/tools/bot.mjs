@@ -14,6 +14,7 @@
 import { loadData } from './lib-data.mjs';
 import { createSim } from '../js/sim/index.js';
 import { SUB } from '../js/sim/entities.js';
+import { createTownBot } from './bot-town.mjs'; // M7
 
 const TAU = 6.283185307179586;
 
@@ -100,6 +101,7 @@ export function createBot(sim, { goal = 500, log = null } = {}) {
     return null;
   }
 
+  const townBot = createTownBot({ sim, spot, tryBuild, mine, hq, send, say }); // M7
   let lastMast = -1e9;
   function step() {
     const h = hq(); if (!h) return;
@@ -120,6 +122,7 @@ export function createBot(sim, { goal = 500, log = null } = {}) {
     }
     if (sites > 3) return; // let the builders catch up
     if (!mine('lumber').length) return; // wood first: every other build costs timber
+    townBot.step(hud); // M7: wells, farms, houses, lamps, Commons
     // 2. camps on copper, coal, stone
     for (const res of ['copper_ore', 'coal', 'stone']) campOn(res);
     // 3. a porters' hut once the camps are going

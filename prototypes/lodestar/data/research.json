@@ -7,6 +7,7 @@
     { "id": "carts", "era": 1, "name": "Mule carts", "needs": { "produced": { "planks": 30 } }, "unlocks": ["cart_shed"], "milestone": "M3" },
     { "id": "power", "era": 1, "name": "Steam power", "needs": { "produced": { "coal": 40 } }, "unlocks": ["generator"], "milestone": "M3" },
     { "id": "survey", "era": 2, "name": "Ground survey", "needs": { "produced": { "copper_bar": 30 } }, "unlocks": ["thumper"], "milestone": "M3" },
-    { "id": "drills", "era": 2, "name": "Drilling", "needs": { "produced": { "iron_bar": 16 } }, "unlocks": ["drill"], "milestone": "M3" }
+    { "id": "drills", "era": 2, "name": "Drilling", "needs": { "produced": { "iron_bar": 16 } }, "unlocks": ["drill"], "milestone": "M3" },
+    { "id": "town_charter", "era": 1, "name": "Town charter", "needs": { "produced": { "food": 150 } }, "unlocks": ["commons"], "levels": { "house": 2 }, "milestone": "M7" }
   ]
 }

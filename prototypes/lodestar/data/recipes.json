@@ -15,6 +15,9 @@
     { "id": "planks", "name": "Saw planks", "in": { "timber": 2 }, "out": { "planks": 3 }, "ticks": 100, "keep": 200 },
     { "id": "block", "name": "Cut stone block", "in": { "stone": 2 }, "out": { "block": 1 }, "ticks": 100, "keep": 200 },
     { "id": "copper_bar", "name": "Smelt copper bars", "in": { "copper_ore": 4 }, "fuel": { "coal": 1, "timber": 2 }, "out": { "copper_bar": 4 }, "ticks": 240, "keep": 200 },
-    { "id": "iron_bar", "name": "Smelt iron bars", "in": { "iron_ore": 4 }, "fuel": { "coal": 1, "timber": 2 }, "out": { "iron_bar": 4 }, "ticks": 280, "keep": 200 }
+    { "id": "iron_bar", "name": "Smelt iron bars", "in": { "iron_ore": 4 }, "fuel": { "coal": 1, "timber": 2 }, "out": { "iron_bar": 4 }, "ticks": 280, "keep": 200 },
+    { "id": "grow_food", "name": "Grow food", "out": { "food": 8 }, "ticks": 600, "keep": 400, "_m7": "a farm field: output scales with the share of its field that is crop (fire burns it, the farm replants)" },
+    { "id": "fish", "name": "Fish", "out": { "food": 4 }, "ticks": 300, "keep": 400 },
+    { "id": "draw_water", "name": "Draw water", "out": { "water": 4 }, "ticks": 160, "keep": 300 }
   ]
 }

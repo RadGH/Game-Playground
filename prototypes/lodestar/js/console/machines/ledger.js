@@ -130,9 +130,11 @@ export function mountLedger(C) {
     if (!def) { insp.innerHTML = `<p class="lg-empty">A PILE OF SALVAGE — THE PORTERS WILL TAKE IT IN.</p>`; return; }
     const lamps = ['power', 'input', 'output'].map((k) => `<span class="lg-lamp${b.lamps?.[k] ? ' lit' : ''}" title="${esc(b.lamps?.[k] || '')}"><i></i>${k.toUpperCase()}</span>`).join('');
     const status = statusLine(b, D);
+    // M7: who works or lives here (the town staffs itself — this is a readout, not a control)
+    const town = b.beds ? ` · ${b.residents || 0}/${b.beds} LIVE HERE` : b.jobs ? ` · CREW ${b.workers ?? b.jobs}/${b.jobs}` : '';
     const ihead = `<div class="lg-ihead"><b>${esc(def.name.toUpperCase())}</b><i>${gridRef(Math.round(b.fp.cx), Math.round(b.fp.cy))}</i>${lamps}</div>`;
-    const head = `${ihead}<div class="lg-status">${esc(status)}</div>`;
-    if (!full && keepFor === b.id && insp.querySelector('.lg-ihead')) { insp.querySelector('.lg-ihead').outerHTML = ihead; insp.querySelector('.lg-status').textContent = status; paintStore(b); return; }
+    const head = `${ihead}<div class="lg-status">${esc(status + town)}</div>`;
+    if (!full && keepFor === b.id && insp.querySelector('.lg-ihead')) { insp.querySelector('.lg-ihead').outerHTML = ihead; insp.querySelector('.lg-status').textContent = status + town; paintStore(b); return; }
     keepFor = b.id; armed = false;
     const recipes = (def.recipes || []).map((rid) => `<button type="button" class="lg-recipe${b.recipe === rid ? ' on' : ''}" data-recipe="${rid}">${esc(D.RECIPE[rid].name.toUpperCase())}</button>`).join('');
     insp.innerHTML = `${head}<div class="lg-irow">${b.built >= 1 && def.recipes?.length > 1 && !def.autoRecipe ? `<div class="lg-recipes">${recipes}</div>` : ''}<div class="lg-keep"></div><div class="lg-istore"></div>${b.type === 'hq' ? '' : '<button type="button" class="lg-pull" data-pull>PULL DOWN</button>'}</div>`;

@@ -110,6 +110,8 @@ export function createBuildings(sim) {
       const d = o.door;
       if (d && d[0] >= fp.x0 - 1 && d[0] <= fp.x0 + fp.w && d[1] >= fp.y0 - 1 && d[1] <= fp.y0 + fp.h) return { ok: false, why: `The ${def.name.toLowerCase()} would block the door of the ${D.B[o.type].name.toLowerCase()}.`, fp };
     }
+    // extra placement rules from later milestones (M7: a fishery must stand on a bank): fn(def, fp) → why | null
+    for (const f of sim.hooks.place || []) { const why = f(def, fp); if (why) return { ok: false, why, fp }; }
     let dig = null;
     if (def.reach) {
       const opts = digOptions(def, fp);

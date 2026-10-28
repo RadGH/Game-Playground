@@ -395,6 +395,14 @@ export function createScope(canvas, { materials }) {
           pushS(x + 0.4, y + 0.6, 3.2, 0, 0, 0, 0.35);
           pushS(x, y, 3, 0.36 * li, 0.25 * li, 0.15 * li, 1);
           if (res) { const c = RES_COL[res] || [1, 1, 1]; pushS(x, y - 0.2, 1.8, c[0] * li * 1.2, c[1] * li * 1.2, c[2] * li * 1.2, 1); }
+        } else if (kind === 3) {               // M7: a group of settlers walking in, bundles on their backs
+          for (let j = 0; j < Math.min(3, res || 1); j++) {
+            const ox = (j - 1) * 1.6, oy = (j & 1) * 0.9;
+            pushS(x + ox + 0.3, y + oy + 0.5, 2, 0, 0, 0, 0.35);
+            pushS(x + ox, y + oy, 1.6, 0.22 * li, 0.3 * li, 0.42 * li, 1);
+            pushS(x + ox, y + oy - 0.6, 1, 0.86 * li, 0.72 * li, 0.58 * li, 1);
+            pushS(x + ox + 0.7, y + oy - 0.1, 1, 0.62 * li, 0.48 * li, 0.3 * li, 1);
+          }
         } else {                               // a person: 2-cell body, head colour by job
           pushS(x + 0.3, y + 0.5, 2, 0, 0, 0, 0.35);
           const b = kind === 2 ? [0.95, 0.72, 0.18] : [0.82, 0.74, 0.6];

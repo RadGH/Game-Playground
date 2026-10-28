@@ -24,7 +24,8 @@
     { "id": "spellboard", "name": "Spell Board", "group": "arcane", "place": "drawer", "unlock": "mana-refinery", "arrives": "with the mana refinery", "milestone": "M6" },
     { "id": "orrery", "name": "Orrery", "group": "space", "place": "drawer", "unlock": "rocketry", "arrives": "with rocketry", "milestone": "M13" },
     { "id": "orbital-scope", "name": "Orbital Scope", "group": "space", "place": "drawer", "unlock": "satellite", "arrives": "with the first satellite", "milestone": "M13" },
-    { "id": "channel", "name": "Channel Selector", "group": "space", "place": "drawer", "unlock": "second-base", "arrives": "with a second base", "milestone": "M14b" }
+    { "id": "channel", "name": "Channel Selector", "group": "space", "place": "drawer", "unlock": "second-base", "arrives": "with a second base", "milestone": "M14b" },
+    { "id": "town", "name": "Town Board", "group": "front", "place": "drawer", "unlock": "hq", "arrives": "when the HQ is raised", "milestone": "M7" }
   ],
   "range": { "detents": [0.25, 0.5, 1, 2, 4, 8], "labels": ["¼", "½", "1", "2", "4", "8"], "default": 3, "chartBelow": 1, "_chartBelow": "pixels per cell under this draw the downsampled chart instead of cells" },
   "filters": [

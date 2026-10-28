@@ -3,6 +3,8 @@
 // `every` may name a data value ('economy' = balance.economy.every, 'sight' = balance.sight.every).
 // Later milestones append their rows below the marker (M4 defence, M5 units, M6 mana, M7 town ...).
 
+import { ensureTown } from './town/index.js'; // M7
+
 export const SYSTEMS = [
   { name: 'world', every: 1, run: (s) => s.world.step() },            // M1 cell rules (fire, gas, debris, slow pass)
   { name: 'events', every: 1, run: (s) => s.drainWorld() },           // world events → sim events
@@ -16,4 +18,5 @@ export const SYSTEMS = [
   { name: 'unlocks', every: 20, phase: 7, run: (s) => s.unlocks.step() },
   { name: 'outcrops', every: 100, phase: 11, run: (s) => s.survey.recount() },
   // ---- append new systems below (M4, M5, M6, M7 ...) ----
+  { name: 'town', every: 1, run: (s) => ensureTown(s).tick() },       // M7: settlers walk; homes, meals, jobs, morale, farms, chimneys every balance.town.every
 ];

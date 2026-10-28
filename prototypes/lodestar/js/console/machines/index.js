@@ -12,4 +12,5 @@ export const MACHINES = {
   alarms: () => import('./alarms.js').then(m => m.mountAlarms),
   dayclock: () => import('./dayclock.js').then(m => m.mountDayClock),
   ledger: () => import('./ledger.js').then(m => m.mountLedger),
+  town: () => import('./town.js').then(m => m.mountTown), // M7
 };

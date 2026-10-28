@@ -9,6 +9,104 @@ Run: dev server `tools/serve-both.sh` at the playground root, then `http://<LAN 
 
 ---
 
+## M7 — The town
+
+**What it is.** A town grows round the HQ and works the industry. The landing party (20 people) sleeps in the HQ's
+bunks; settlers walk in from the edge of the map whenever there is a free bed, food and water in the stores, morale is
+not low and no enemy is near the homes. Every building with jobs is staffed by the town itself — food and water first,
+then nearest a home — and everything works at the speed the **morale needle** says (×0.6 … ×1.2). Nobody is ever
+assigned by hand: the player places houses, farms, wells, a Commons and lamps, and has one town switch (SETTLERS).
+
+Play it: NEW GAME → the **Town Board** crate arrives with the HQ (drawer bay, FRONT; phone: MORE). The Build Ledger
+has six new cards: House, Farm field, Fishery, Well, Lamp post and (after the Town charter) Commons.
+
+### How it is built (`js/sim/town/`, PURE)
+
+| File | Job |
+|---|---|
+| `index.js` | `ensureTown(sim)` — started by the `town` row of `js/sim/systems.js` on the first tick; installs `hooks.workFactor` (workers ÷ jobs × the crop share of a farm × the morale factor; builders and road crews get the morale factor), `hooks.place` (the fishery's bank rule), `hooks.hud` (`hud.town`), `hooks.commands.setTown`, `hooks.noise` (M4's Noise field). Puts the landing party in the HQ and its food and water in the store. Applies global levels from research rows that carry `levels`. API for M5: `town.draft(n)` / `town.release(n)` (squads come out of the labour, keep their beds) |
+| `people.js` | homes and beds (House `beds` list indexed by the global Housing level, so a level-up gives EVERY house more beds at once; HQ bunks), meals from each home's own pool, pantries for homes outside a yard ring, settler groups walking in from map-edge gates and people walking out, rehoming when a house comes down |
+| `jobs.js` | `assignJobs` — staff-first rows, then nearest a home, ties by id; the INPUT lamp "no workers" |
+| `morale.js` | the pure morale rule: five weighted inputs minus smoke, residents' average, needle step, factor |
+| `fields.js` | farm crops drawn from the batch (tilled → young → ripe → harvest), burnt crop cuts output, the farm replants; the fishery's bank check; chimney smoke from running smelters and generators and lived-in houses |
+
+### The rules, as the owner asked for them
+
+- **Nothing teleports.** Food and water are resources like ore: a farm or fishery outside the yard ring is its own
+  store and porters carry the food to the HQ; a house outside every ring keeps a **pantry** (a few meals) that it asks
+  the dispatcher for, so porters walk the food and water out to it. Inside a ring, homes eat from the shared store.
+  Settlers are entities that walk the same routes as porters (`migrant` kind, §3.2).
+- **No micromanagement.** Jobs fill themselves. The only town order is the SETTLERS switch (close the road when food is
+  short). Every staffing and morale reason is on a lamp.
+- **Damage rule (§0.7).** Every M7 building is tagged `town` (house, farm, fishery, well, Commons, lamp post) and
+  settlers have no class in M4's `targets.js`, so enemies never damage them (tested against `canDamage`). The farm's
+  crop BURNS — fire follows the physics.
+- **Population** never exceeds the beds. No food or no water → nobody new comes, and a home that misses
+  `leaveAfterMeals` meals in a row loses a person (they walk off the map).
+- **Morale inputs** (Town Board lamps): FOOD (last meal had food), WATER, COMMONS (within a Commons' 40 m), LIGHT (the
+  coarse light field over the home is bright — the HQ yard, a lamp post, a fire), SAFETY (no enemy within 30 m of a
+  home: a raid inside the walls). SMOKE: chimney smoke over a home costs `smokePenalty`; it is real gas that drifts
+  with the wind, so a smelter upwind of the houses smokes them out and the same smelter downwind does not.
+- **Town size feeds Noise**: one source at the middle of the homes, 0.6 a person (M4 spreads it).
+- **Housing level**: the Town charter row (150 food made) raises it to II and unlocks the Commons; M9 takes over.
+
+### Data
+
+`buildings.json` 6 rows tagged `town` · `resources.json` food, water · `recipes.json` grow_food, fish, draw_water ·
+`vehicles.json` migrant (settlers walk at 1.8 m/s) · `research.json` town_charter · `materials.json` field,
+crop_young, crop_ripe, roof_house, chimney, well_water, plaza · `balance.json` `town` block (every number above) ·
+`console.json` the Town Board row.
+
+### Console
+
+**Town Board** (`js/console/machines/town.js`, `css/machines/town.css`): a brass-rimmed MORALE gauge whose needle sits on
+the work-speed scale (red below ×0.8) with a dashed ghost needle for where it is heading, nixie counters (PEOPLE/BEDS,
+JOBS FILLED/JOBS, ON ROAD, days of FOOD and WATER), six input jewels (amber = some people, red = half or more), the
+SETTLERS bat switch and a paper strip saying why nobody is coming. The Build Ledger's inspect line reads `CREW 3/4` or
+`5/6 LIVE HERE`. Settler groups are drawn on the scope as people with bundles (mover kind 3). `gameEye.state().econ.town`
+and `act('movers')`.
+
+Small hooks added to other milestones' files (each one line or a few, marked M7): `buildings.js` canPlace runs
+`sim.hooks.place`; `sim-worker.js` sends settlers as movers and `jobs/workers/residents/beds/cropShare` on buildings;
+`scope.js` draws kind 3; `eye.js`; `ledger.js` inspect line; `bot.mjs` calls `tools/bot-town.mjs`.
+
+### Bot and balance
+
+`tools/bot-town.mjs` is bot v1's town part (one call from `tools/bot.mjs`): a well, a farm per ~45 people, houses
+whenever the jobs outnumber the people (spare beds only once timber is plentiful), a lamp by any dark home, a Commons
+when the Town charter arrives. `node tools/balance.mjs --seeds 20 --out research/balance-m7.md`.
+
+Adding workers to M3's buildings means the economy now waits on people, food and water. Measured 2026-10-28, 20 seeds,
+small map (with M4's and M6's work in progress in the same tree): **20 / 20 reach 500 copper bars; 15.9 / 18.4 / 46.1
+game minutes (min / median / max)** against M3's 15.9 / 17.7 / 40.3. The median barely moves because a staffed,
+fed town runs at about ×1.1 to ×1.17 (morale above the middle of the needle) while it waits for hands; the slow seeds
+are the timber-starved ones M3 already had (wood across a river), where every house competes with the industry for
+timber. A typical bot town at the goal: 15–23 houses, 3 farms, 2 wells, a Commons, ~100 people. Wall clock rose from
+~2 s to ~6 s a game (the bot plays more game minutes and M4's raids run in the same tree); the town itself costs
+0.025 ms a tick on average (p99 0.18 ms; the worst tick, 11 ms, is one settler group's route search from the map edge),
+about 14% of the sim's time with 127 people (seed 209, 20 game minutes).
+
+### Tests
+
+`node --test prototypes/lodestar/tests/m7-town.test.js` — population never over the beds (also when a house comes
+down); no food → stops growing then falls, and grows again when fed; Housing level raises beds of houses built before
+it (and the Town charter row does it); damage rule (M4's `canDamage`) for every town row and walking settlers; smoke
+from an upwind smelter lowers morale, downwind does not; work speed = morale factor with odd knobs 0.37 / 1.43; each
+input's weight; jobs: food first, then nearest, draft frees a job and lights "no workers"; settlers start at the map
+edge and never arrive sooner than distance ÷ walking speed; a pantry outside the ring is filled by a porter walking
+there; fire in the crop cuts the share and the farm replants; fishery bank rule; SETTLERS switch; determinism.
+Playwright `m7-town.spec.js` — desktop: the crate, settlers walking on the scope (drawn == sim), the board's counters,
+needle angle (drawn == measured) and lamps against the sim, the switch; a showcase town by day, dusk and night; phone:
+the board fits its drawer, nothing scrolls, the switch ≥ 44 px. Zero console errors. Screenshots: `shots/m7/`.
+
+### Not in M7 (by plan, or parked)
+
+Squads drawing people (M5 calls `town.draft`), Housing levels III–V (M9's Calculator), a raid that is "inside the
+walls" in M4's sense (M7 counts an enemy within 30 m of a home), commuting people drawn walking to work (workers are
+counted, not drawn), lit windows (the LIGHT input uses the light field, so windows would light themselves).
+
+---
+
 ## M3 — The economy core
 
 **What it is.** The first real loop: the HQ stands where you land, camps dig the outcrops you can see, porters and

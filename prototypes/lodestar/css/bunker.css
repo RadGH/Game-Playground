@@ -35,9 +35,9 @@ button { font: inherit; color: inherit; }
   position: absolute; inset: 0; display: grid; gap: var(--gap);
   padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right)) max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
   grid-template-columns: minmax(240px, 290px) 184px 184px minmax(0, 1fr) minmax(210px, 240px);
-  grid-template-rows: 70px minmax(0, 1fr) 156px 196px;
+  grid-template-rows: 54px minmax(0, 1fr) 156px 196px;
   grid-template-areas:
-    "alarms alarms alarms klaxon top"
+    "alarms alarms alarms alarms top"
     "tele   scope  scope  scope  bay"
     "radio  scope  scope  scope  bay"
     "time   range  filter tools  tools";
@@ -45,10 +45,17 @@ button { font: inherit; color: inherit; }
 }
 @keyframes desk-in { from { opacity: 0; transform: scale(1.02); } }
 .desk .page { display: contents; }
-/* a drawer pulled out takes the lower part of the scope's bay: the scope shrinks above it, nothing is covered */
+/* a drawer pulled out (owner 2026-10-28: "the build ledger should replace the tool bank so the game screen can remain
+   larger") takes the bottom row where the range/filter knobs and the tool bank sit; the scope keeps its size. The time
+   dial stays, so you can still pause while shopping. The klaxon panel is gone from the top row (MUTE lives on the
+   alarm strip), which gives the scope that height back too. */
 @media (min-width: 900px) and (min-height: 560px) {
-.desk.drawer-open { grid-template-rows: 70px minmax(0, 1fr) minmax(0, 1.15fr) 196px;
-  grid-template-areas: "alarms alarms alarms klaxon top" "tele scope scope scope bay" "radio drawer drawer drawer bay" "time range filter tools tools"; }
+.desk.drawer-open { grid-template-rows: 54px minmax(0, 1fr) 156px 236px;
+  grid-template-areas: "alarms alarms alarms alarms top" "tele scope scope scope bay" "radio scope scope scope bay" "time drawer drawer drawer drawer"; }
+.desk.drawer-open > .m-range, .desk.drawer-open > .m-filter, .desk.drawer-open > .m-toolbank,
+.desk.drawer-open .page > .m-range, .desk.drawer-open .page > .m-filter, .desk.drawer-open .page > .m-toolbank { display: none; }
+.desk .m-klaxon { display: none; }
+.desk .m-alarms .machine-plate { display: none; }   /* the slim strip: the lamps are labelled, the brass plate only overlapped RAID */
 }
 .desk-lamp { position: absolute; left: 50%; top: -40px; width: 70vw; height: 160px; transform: translateX(-50%); pointer-events: none;
   background: radial-gradient(50% 50% at 50% 30%, rgba(255, 210, 140, 0.10), transparent 70%); z-index: 0; }
@@ -123,6 +130,6 @@ body.no-crt .glass { border-radius: 4px; }
 
 /* large desktop: more room for the scope's neighbours */
 @media (min-width: 1600px) and (min-height: 900px) {
-  .desk { grid-template-columns: 330px 200px 200px minmax(0, 1fr) 280px; grid-template-rows: 78px minmax(0, 1fr) 180px 220px; }
-  .desk.drawer-open { grid-template-rows: 78px minmax(0, 1fr) minmax(0, 1.15fr) 220px; }
+  .desk { grid-template-columns: 330px 200px 200px minmax(0, 1fr) 280px; grid-template-rows: 60px minmax(0, 1fr) 180px 220px; }
+  .desk.drawer-open { grid-template-rows: 60px minmax(0, 1fr) 180px 256px; }
 }

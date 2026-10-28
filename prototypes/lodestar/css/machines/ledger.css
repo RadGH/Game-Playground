@@ -14,10 +14,6 @@
 .lg-pageno { position: absolute; right: 2px; bottom: -2px; font: 700 9px var(--font-type); color: rgba(240,230,200,0.5); pointer-events: none; }
 .drawer .machine-ledger { padding: 4px 6px 6px; }
 .drawer .machine-ledger > .machine-plate { display: none; }
-/* desktop: the ledger drawer is short and fixed, so the scope keeps most of its height while you shop */
-@media (min-width: 900px) and (min-height: 560px) {
-  .desk.drawer-open:has(.drawer[data-machine=ledger]) { grid-template-rows: 70px minmax(0, 1fr) 214px 196px; }
-}
 .lg-card { position: relative; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto auto; column-gap: 8px; row-gap: 2px; padding: 6px 8px; border-radius: 3px; overflow: hidden;
   background: linear-gradient(180deg, #f1e9d2, #ddd2b2); color: var(--ink); box-shadow: 0 2px 4px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(80,60,30,0.25);
   background-image: repeating-linear-gradient(180deg, transparent 0 15px, rgba(90,120,160,0.16) 15px 16px), linear-gradient(180deg, #f1e9d2, #ddd2b2); }

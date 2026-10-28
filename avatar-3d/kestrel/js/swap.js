@@ -15,6 +15,7 @@
 export const KESTREL_ATTEMPTS = {
   opus: 'opus/js/kestrel.js',
   opus2: 'opus2/js/kestrel.js',        // ?chars=kestrel-opus2: the Opus body refined against the Meshy model
+  kit: 'kit/js/kestrel.js',            // the game version (opus2 + every Thousandvale part); ?chars=kestrel-kit
   fable: 'fable/js/kestrel.js',
   // AI-service attempts: rigged GLBs run by js/glb-attempt.js (?chars=kestrel-meshy for the 4-picture one)
   meshy: { module: 'js/glb-attempt.js', files: { male: 'meshy/models/multi-male.glb', female: 'meshy/models/multi-female.glb' } },

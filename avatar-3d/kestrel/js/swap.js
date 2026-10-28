@@ -6,13 +6,20 @@
 //   const make = await kestrelFactory({ attempt: 'opus', height: 1.45 });   // 1.45 m ≈ Chibi 2, so cameras/bars still fit
 //   const actor = await make(hero.avatar, { anims });
 //
-//   // or opt in from the page address: ?chars=kestrel (default attempt) / ?chars=kestrel-fable
+//   // or opt in from the page address: ?chars=kestrel (default attempt) / ?chars=kestrel-fable / ?chars=kestrel-meshy
 //   const make = await kestrelFromUrl();   // null when the address does not ask for it
 //
 // Old looks have no `body.form`; it is taken from `formOf(look)` if given, then `look.gender`, then guessed from the
 // hair (long styles read as 'fem'). The look itself is never changed (it is copied).
 
-export const KESTREL_ATTEMPTS = { opus: 'opus/js/kestrel.js', fable: 'fable/js/kestrel.js' };
+export const KESTREL_ATTEMPTS = {
+  opus: 'opus/js/kestrel.js',
+  fable: 'fable/js/kestrel.js',
+  // AI-service attempts: rigged GLBs run by js/glb-attempt.js (?chars=kestrel-meshy for the 4-picture one)
+  meshy: { module: 'js/glb-attempt.js', files: { male: 'meshy/models/multi-male.glb', female: 'meshy/models/multi-female.glb' } },
+  'meshy-single': { module: 'js/glb-attempt.js', files: { male: 'meshy/models/single-male.glb', female: 'meshy/models/single-female.glb' } },
+  'meshy-lowpoly': { module: 'js/glb-attempt.js', files: { male: 'meshy/models/lowpoly-male.glb', female: 'meshy/models/lowpoly-female.glb' } },
+};
 export const DEFAULT_ATTEMPT = 'opus';
 
 const LONG_HAIR = /pony|tail|long|braid|bun|bob|wavy|curly_bob|half_up|ribbon|crown|rolled|twin|pixie/;
@@ -26,21 +33,22 @@ export function formFor(look, formOf) {
 
 /** Load an attempt and return a createChibi2Character-shaped factory. */
 export async function kestrelFactory({ attempt = DEFAULT_ATTEMPT, height = null, formOf = null } = {}) {
-  const path = KESTREL_ATTEMPTS[attempt] || KESTREL_ATTEMPTS[DEFAULT_ATTEMPT];
+  const entry = KESTREL_ATTEMPTS[attempt] || KESTREL_ATTEMPTS[DEFAULT_ATTEMPT];
+  const { module: path, files } = typeof entry === 'string' ? { module: entry } : entry;
   const mod = await import(new URL('../' + path, import.meta.url).href);
   const factory = async (look, opts = {}) => {
     const a = structuredClone(look || {});
     a.body = { ...(a.body || {}), form: formFor(look, formOf) };
-    return mod.createKestrelCharacter(a, { ...opts, ...(height && opts.height == null ? { height } : {}) });
+    return mod.createKestrelCharacter(a, { ...opts, ...(files ? { files } : {}), ...(height && opts.height == null ? { height } : {}) });
   };
-  factory.prepare = (look, opts = {}) => mod.prepareKestrel?.(look, opts);
+  factory.prepare = (look, opts = {}) => mod.prepareKestrel?.(look, { ...opts, ...(files ? { files } : {}) });
   factory.info = mod.KESTREL_INFO;
   return factory;
 }
 
 /** `?chars=kestrel` or `?chars=kestrel-<attempt>` in `search` → a factory; anything else → null. */
 export async function kestrelFromUrl(search = (typeof location !== 'undefined' ? location.search : ''), opts = {}) {
-  const m = /[?&]chars=kestrel(?:-([a-z0-9]+))?(?:&|$)/.exec(String(search || ''));
+  const m = /[?&]chars=kestrel(?:-([a-z0-9-]+))?(?:&|$)/.exec(String(search || ''));
   if (!m) return null;
   return kestrelFactory({ ...opts, attempt: m[1] || DEFAULT_ATTEMPT });
 }

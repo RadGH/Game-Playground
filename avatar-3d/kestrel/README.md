@@ -12,7 +12,8 @@ It is run as a set of **attempts**, each building the same thing in a different 
 |---|---|---|
 | `opus` | hand-coded procedural Three.js (the Chibi 2.5 technique) by Claude Opus 5.5 | `opus/` |
 | `fable` | the same brief, independently, by Claude Fable 5.1 | `fable/` |
-| later | AI 3D services (Tripo, Meshy, Rodin, Hunyuan3D, TRELLIS) fed the same pictures, put through the same runtime | `<service>/` |
+| `meshy-multi`, `meshy-single`, `meshy-lowpoly` | Meshy API from the same pictures (4 views / 1 view / clean low-poly), auto-rigged, 16 library clips, packed by `tools/pack-glb.py`, run by `js/glb-attempt.js` | `meshy/` |
+| later | Tripo (key added; its API account has no credits yet, `tools/tripo.mjs` is ready), Rodin, Hunyuan3D, TRELLIS | `<service>/` |
 
 ## Files
 
@@ -24,12 +25,14 @@ It is run as a set of **attempts**, each building the same thing in a different 
 | `data/attempts.json` | which attempts the page and the contract test load, and the score rows |
 | `js/looks.js` | the two test looks (male, female) + the proof-of-slots outfit (shirt, trousers, boots) |
 | `js/swap.js` | **the switch an old game uses**: `kestrelFactory({ attempt, height })` returns a `createChibi2Character`-shaped factory; `kestrelFromUrl()` reads `?chars=kestrel` / `?chars=kestrel-fable`; `formFor()` guesses masc/fem for old looks (look.body.form → look.gender → hair) |
+| `js/glb-attempt.js` | runs any rigged GLB (an AI service's output) to the contract; the page passes `files` from attempts.json |
+| `tools/meshy.mjs`, `tools/tripo.mjs`, `tools/pack-glb.py` | service API helpers (keys read from `~/claude/secrets/.env`, never printed) and the GLB packer |
 | `tests/contract.test.js` | builds every attempt headless and checks the contract (in `npm run test:unit`) |
 | `ref/` | the Codex pictures — see `ref/README.md` |
 
 ## Trying it in an old game
 
-Emberveil 2 takes `?chars=kestrel` (or `?chars=kestrel-fable`) and draws its people with Kestrel at 1.45 m, about Chibi 2's
+Emberveil 2 takes `?chars=kestrel` (or `?chars=kestrel-fable`, `?chars=kestrel-meshy`) and draws its people with Kestrel at 1.45 m, about Chibi 2's
 height, so its camera and health bars still line up. Creatures stay as they are, and so does the game without the
 flag. Any other game does the same thing in one place, wherever it calls `createChibi2Character`:
 

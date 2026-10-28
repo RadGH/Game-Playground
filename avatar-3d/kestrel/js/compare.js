@@ -105,7 +105,8 @@ async function attemptColumn(a) {
   try {
     col.mod = await import('../' + a.module);
     const t0 = performance.now();
-    col.actor = await col.mod.createKestrelCharacter(lookFor(state.body, state.outfit));
+    col.opts = a.files ? { files: a.files } : {};
+    col.actor = await col.mod.createKestrelCharacter(lookFor(state.body, state.outfit), col.opts);
     col.buildMs = performance.now() - t0;
     col.scene.add(col.actor.group);
     col.ok = rec.ok = true;
@@ -191,7 +192,7 @@ async function crowd(col, n = 30) {
   const actors = [];
   const looks = [lookFor('male', false), lookFor('female', false), lookFor('male', true), lookFor('female', true)];
   for (let i = 0; i < n; i++) {
-    const a = await col.mod.createKestrelCharacter(looks[i % 4], { lod: 'auto' });
+    const a = await col.mod.createKestrelCharacter(looks[i % 4], { ...col.opts, lod: 'auto' });
     a.group.position.set((i % 6 - 2.5) * 1.6, 0, (Math.floor(i / 6) - 2) * 1.6);
     a.setAnim(i % 3 ? 'walk' : 'run'); scene.add(a.group); actors.push(a);
   }

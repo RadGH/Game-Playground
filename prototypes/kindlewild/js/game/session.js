@@ -100,9 +100,11 @@ export function createSession(rawData, cfg = {}) {
 
   // ---------- level setup ----------
   if (level) {
-    s.mana.cur = level.mana?.start ?? 60;
-    s.mana.max = level.mana?.max ?? 100;
-    s.mana.regen = level.mana?.regen ?? 1;
+    // mana is tight to begin with; the Deeper Well and Quicker Flow boons widen it (cfg.manaScale)
+    const ms = cfg.manaScale ?? 0.75, rs = cfg.regenScale ?? 0.75;
+    s.mana.max = Math.round((level.mana?.max ?? 100) * ms);
+    s.mana.cur = Math.min(s.mana.max, Math.round((level.mana?.start ?? 60) * ms));
+    s.mana.regen = +((level.mana?.regen ?? 1) * rs).toFixed(2);
     s.unlocked = new Set([...(level.loadout || []), ...(cfg.extraTools || [])]);
     for (const sp of level.spawns || []) if (!sp.time && !sp.every) spawnGroup(sp);
     s.objectives = createObjectives(s, level);
@@ -268,12 +270,14 @@ export function createSession(rawData, cfg = {}) {
         const opts = {};
         if (sp.kind === 'person') {
           let v = sim.village.nearestVillage(x, y);
-          if (!v || Math.hypot(v.x - x, v.y - y) > 45) v = sim.village.found(x | 0, y | 0, { people: 0, prebuilt: ['cottage'], food: 30, wood: 16, stone: 4 });
-          opts.village = v.id;
+          const soldier = sp.attack || sp.ranged || sp.guard;
+          // soldiers serve the nearest village (or none); ordinary folk far from any village found one
+          if (!soldier && (!v || Math.hypot(v.x - x, v.y - y) > 45)) v = sim.village.found(x | 0, y | 0, { people: 0, prebuilt: ['cottage'], food: 30, wood: 16, stone: 4 });
+          if (v && (!soldier || Math.hypot(v.x - x, v.y - y) < 90)) opts.village = v.id;
         }
         const c = sim.creatures.add(id, (x + (n > 1 ? (rng() - 0.5) * 4 : 0)) | 0, (y + (n > 1 ? (rng() - 0.5) * 4 : 0)) | 0, opts);
         if (c && !first) first = c;
-        if (c && sp.kind === 'person' && sim.village) { const v = sim.village.list[c.village]; if (v) { v.pop++; v.beds = Math.max(v.beds, v.pop); } }
+        if (c && sp.kind === 'person' && sim.village && !(sp.attack || sp.ranged || sp.guard)) { const v = sim.village.list[c.village]; if (v) { v.pop++; v.beds = Math.max(v.beds, v.pop); } }
       }
       sim.fire('placed', { species: id, x, y });
       return { ok: !!first, cost, creature: first };

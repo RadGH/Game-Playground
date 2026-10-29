@@ -7,5 +7,8 @@ export async function loadData() {
     if (!r.ok) throw new Error('Could not load ' + f);
     return [f, await r.json()];
   }));
-  return Object.fromEntries(parts);
+  const out = Object.fromEntries(parts);
+  // the acts each have their own file
+  out.levels = { ...out.levels, acts: await Promise.all(out.levels.acts.map(async (id) => (await fetch(new URL('acts/' + id + '.json', base), { cache: 'no-cache' })).json())) };
+  return out;
 }

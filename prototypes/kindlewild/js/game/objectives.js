@@ -62,6 +62,14 @@ export function createObjectives(s, level) {
   }
 
   const O = { goals, deaths };
+  const startCount = {};   // for 'destroy': how much of the material was in the zone at the start
+  const countIn = (mat, [zx, zy, zr]) => {
+    const m = M.id[mat]; let n = 0;
+    for (let y = Math.max(0, zy - zr); y <= Math.min(w.H - 1, zy + zr); y++) for (let x = Math.max(0, zx - zr); x <= Math.min(w.W - 1, zx + zr); x++) {
+      if ((x - zx) ** 2 + (y - zy) ** 2 <= zr * zr && w.mat[y * w.W + x] === m) n++;
+    }
+    return n;
+  };
   O.peopleLost = () => peopleLost;
   O.housesLost = () => Math.max(0, (housesAtStart ?? 0) - sim.village.housesStanding());
 
@@ -120,6 +128,39 @@ export function createObjectives(s, level) {
           g.progress = g.failed ? 0 : 1;
           g.label = g.failed ? 'breached' : 'safe';
           break;
+        case 'reach': {
+          // travellers (spawned with this tag) who get inside the zone are safe and leave the map
+          g.arrived = g.arrived || 0;
+          const [zx, zy, zr] = g.zone;
+          let left = 0;
+          for (const c of sim.creatures.list) {
+            if (!c.alive || c.tag !== g.tag) continue;
+            if ((c.x - zx) ** 2 + (c.y - zy) ** 2 < zr * zr) { c.alive = false; sim.creatures.counts[c.sp.id]--; g.arrived++; sim.fire('arrived', { c, x: c.x, y: c.y }); }
+            else left++;
+          }
+          g.progress = Math.min(1, g.arrived / g.count);
+          g.label = `${g.arrived}/${g.count}`;
+          if (g.arrived >= g.count) g.done = true;
+          else if (t > 2 && left + g.arrived < g.count && !g.waiting) g.failed = true;
+          break;
+        }
+        case 'guard': {
+          let n = 0;
+          for (const c of sim.creatures.list) if (c.alive && matches(g, c.sp.id, c.sp.tags, c.team) && (!g.tag || c.tag === g.tag)) n++;
+          g.progress = Math.min(1, n / Math.max(1, g.min));
+          g.label = `${n} left`;
+          if (n < g.min && t > 1) g.failed = true;
+          break;
+        }
+        case 'destroy': {
+          const key = g.material + g.zone.join(',');
+          if (startCount[key] == null) startCount[key] = countIn(g.material, g.zone);
+          const now = countIn(g.material, g.zone), was = Math.max(1, startCount[key]);
+          g.progress = Math.min(1, (was - now) / (was * (g.pct ?? 0.8)));
+          g.label = `${Math.round(100 * (was - now) / was)}%`;
+          if (g.progress >= 1) g.done = true;
+          break;
+        }
         case 'extinguish':
           g.progress = t < (g.secs ?? 0) ? 0 : w.stats.burning === 0 ? 1 : 0;
           if (t >= (g.secs ?? 0) && w.stats.burning === 0) g.done = true;
@@ -127,7 +168,7 @@ export function createObjectives(s, level) {
           break;
       }
     }
-    const win = goals.filter(g => ['kill', 'grow', 'survive', 'dragon', 'extinguish'].includes(g.type));
+    const win = goals.filter(g => ['kill', 'grow', 'survive', 'dragon', 'extinguish', 'reach', 'destroy'].includes(g.type));
     const failed = goals.find(g => g.failed);
     if (failed) { finish(false, failed.failText || 'Failed: ' + failed.text); return; }
     if (level.timeLimit && t >= level.timeLimit && !win.every(g => g.done)) { finish(false, level.failText || 'Out of time'); return; }
@@ -156,13 +197,14 @@ export function createObjectives(s, level) {
       case 'timeMax': return t <= st.secs;
       case 'castsMax': return (s.stats.casts[st.spell] || 0) <= st.n;
       case 'killedBy': { const g = { ...st, by: st.by }; return killsOf(g) >= (st.count ?? 1); }
+      case 'reachedMin': return (goals.find(g => g.type === 'reach')?.arrived || 0) >= st.n;
       case 'aliveMin': return (sim.creatures.counts[st.species] || 0) >= st.n;
       default: return false;
     }
   }
 
   O.status = function () {
-    return goals.map(g => ({ text: g.text, short: g.short, type: g.type, done: g.done, failed: g.failed, progress: g.progress, label: g.label, keep: ['protect', 'people', 'contain'].includes(g.type) }));
+    return goals.map(g => ({ text: g.text, short: g.short, type: g.type, done: g.done, failed: g.failed, progress: g.progress, label: g.label, keep: ['protect', 'people', 'contain', 'guard'].includes(g.type) }));
   };
   O.starsPreview = () => (level.stars || []).map(st => ({ text: st.text, met: s.result ? null : starMet(st) }));
   return O;

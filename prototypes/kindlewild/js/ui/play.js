@@ -541,12 +541,13 @@ export function createPlay(app) {
     if (gained.essence) body.push(el('div', { class: 'essence-gain', text: `+${gained.essence} ✦ Essence` }));
     if (gained.reward) body.push(el('p', { class: 'tip', text: `📖 New Grimoire page: ${pageInfo(data, gained.reward).name}` }));
     body.push(rating(L));
-    const acts = data.levels.acts[0].levels;
-    const idx = acts.findIndex(l => l.id === L.id);
-    const next = idx >= 0 ? acts[idx + 1] : null;
+    const all = data.levels.acts.flatMap(a => a.levels);
+    const idx = all.findIndex(l => l.id === L.id);
+    const next = idx >= 0 ? all[idx + 1] : null;
+    const actOf = (l) => data.levels.acts.find(a => a.levels.includes(l));
     const buttons = [];
-    if (r.won && next) buttons.push({ label: `Next: ${next.name}`, cls: 'big go', onClick: () => app.startLevel(next) });
-    if (r.won && !next && idx >= 0) buttons.push({ label: 'Act I complete! 🎉', cls: 'big go', onClick: () => app.exitTo('challenges') });
+    if (r.won && next) buttons.push({ label: actOf(next) !== actOf(L) ? `On to ${actOf(next).name.split(' — ')[0]}` : `Next: ${next.name}`, cls: 'big go', onClick: () => app.startLevel(next) });
+    if (r.won && !next && idx >= 0) buttons.push({ label: 'Every act complete!', cls: 'big go', onClick: () => app.exitTo('challenges') });
     if (r.won && L.trial) buttons.push({ label: 'Come back tomorrow for a new trial', cls: 'big go', onClick: () => app.exitTo('challenges') });
     buttons.push({ label: '↻ Try again', cls: r.won ? 'big' : 'big go', onClick: () => app.restart() }, { label: 'Levels', cls: 'small-btn', onClick: () => app.exitTo('challenges') });
     modal({ title: r.won ? (r.starCount === 3 ? 'Perfect!' : 'Well done!') : 'Not this time', body, buttons, cls: 'sticky' });

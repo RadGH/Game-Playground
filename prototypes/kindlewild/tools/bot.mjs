@@ -5,7 +5,7 @@ import { createSession, prepareData } from '../js/game/session.js';
 import { makeTrial } from '../js/game/trials.js';
 
 const data = prepareData(loadData());
-const levels = data.levels.acts[0].levels;
+const levels = data.levels.acts.flatMap(a => a.levels);
 const want = process.argv[2] || 'all';
 const seeds = +(process.argv[3] || 1);
 
@@ -73,11 +73,15 @@ const STRATS = {
     if (sheep && t % 120 === 60) s.use('spell:growth', sheep.x, sheep.y);
   },
   '1-5'(s, t) {
-    const d = s.sim.creatures.list.find(c => c.alive && c.sp.id === 'dragon');
+    const v = s.sim.village.list[0];
+    const d = s.sim.creatures.list.find(c => c.alive && (c.sp.id === 'dragon' || c.sp.id === 'wyrmling'));
+    if (t === 2) for (let k = 0; k < 4; k++) s.use('creature:archer', v.x - 6 + k * 4, v.y + 6);
     if (!d) return;
-    if (t % 25 === 0 && s.mana.cur > 30) s.use('spell:frost', d.x + d.vx * 10, d.y + d.vy * 10);
-    if (t % 6 === 0) s.use('spell:lightning', d.x + d.vx * 3, d.y + d.vy * 3);
-    if (t % 90 === 0 && s.sim.world.stats.burning > 5) { const v = s.sim.village.list[0]; s.use('spell:rain', v.x, v.y); }
+    const w = s.sim.world;
+    if (Math.hypot(d.x - v.x, d.y - v.y) < 45 && !(w.barriers && w.barriers.length) && s.mana.cur > 30) s.use('spell:barrier', v.x, v.y);
+    if (t % 7 === 0 && s.mana.cur > 20) s.use('spell:missiles', d.x, d.y);
+    else if (t % 5 === 0 && s.mana.cur > 40) s.use('spell:lightning', d.x + d.vx * 3, d.y + d.vy * 3);
+    if (t % 90 === 0 && w.stats.burning > 5) s.use('spell:rain', v.x, v.y);
   },
   '1-6'(s, t) {
     const v = s.sim.village.list[0];

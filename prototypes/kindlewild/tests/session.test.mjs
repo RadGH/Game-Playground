@@ -5,7 +5,7 @@ import { createSession } from '../js/game/session.js';
 import { setCell } from '../js/sim/world.js';
 import { data, steps } from './helpers.mjs';
 
-const levelById = (id) => data().levels.acts[0].levels.find(l => l.id === id);
+const levelById = (id) => data().levels.acts.flatMap(a => a.levels).find(l => l.id === id);
 const challenge = (level, extra = {}) => createSession(data(), { mode: 'challenge', level, ...extra });
 
 /** A tiny made-up level on the blank field, so goals can be tested one at a time. */
@@ -108,8 +108,18 @@ test('a level\'s mana numbers are read from levels.json (start 13 in a copy)', (
   const lv = structuredClone(levelById('1-1'));
   lv.mana.start = 13; lv.mana.max = 77;
   const s = challenge(lv);
-  assert.equal(s.mana.cur, 13);
-  assert.equal(s.mana.max, 77);
+  // a player with no boons gets 75% of the written numbers
+  assert.equal(s.mana.cur, Math.round(13 * 0.75));
+  assert.equal(s.mana.max, Math.round(77 * 0.75));
+});
+
+test('mana boons widen a level\'s pool and flow (cfg.manaScale / regenScale)', () => {
+  const lv = structuredClone(levelById('1-1'));
+  lv.mana = { start: 40, max: 100, regen: 2 };
+  const s = createSession(data(), { mode: 'challenge', level: lv, manaScale: 1.25, regenScale: 1.15 });
+  assert.equal(s.mana.max, 125);
+  assert.equal(s.mana.cur, 50);
+  assert.equal(s.mana.regen, 2.3);
 });
 
 test('placing a creature costs its mana and puts it there', () => {
@@ -260,7 +270,7 @@ test('timed spawns arrive on time', () => {
 });
 
 test('every real challenge level builds and runs 5 seconds without throwing', () => {
-  for (const lv of data().levels.acts[0].levels) {
+  for (const lv of data().levels.acts.flatMap(a => a.levels)) {
     const s = challenge(lv);
     assert.ok(s.objectives, lv.id);
     assert.equal(s.objectives.status().length, lv.goals.length);

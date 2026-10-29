@@ -123,6 +123,17 @@ export function createStage(canvas, opts = {}) {
           }
           api.px(wr.x, wr.y, 255, 230, 120, 1);
         }
+        // barrier domes: a shimmering ring and a faint skin
+        if (w.barriers) for (const b of w.barriers) {
+          const fade = Math.min(1, b.ttl / 60);
+          const n = Math.ceil(b.r * 6.3);
+          for (let k = 0; k < n; k++) {
+            const a = k / n * Math.PI * 2 + st.time * 0.4;
+            if ((k + (st.frameNo >> 3)) % 4 === 0) continue;
+            api.px(b.x + Math.cos(a) * b.r, b.y + Math.sin(a) * b.r, 150, 230, 255, 0.7 * fade);
+          }
+          for (let k = 0; k < 10; k++) { const a = Math.random() * 6.28, rr = Math.sqrt(Math.random()) * b.r; api.glow(b.x + Math.cos(a) * rr, b.y + Math.sin(a) * rr, 30 * fade, 70 * fade, 110 * fade); }
+        }
         // shockwave rings
         if (w.rings) for (const ring of w.rings) {
           const t = 1 - ring.ttl / ring.life;

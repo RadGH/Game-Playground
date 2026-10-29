@@ -138,15 +138,24 @@ export function recordLevel(save, level, result) {
 }
 
 /** Is a level open? The first is; each later one opens when the one before is cleared. */
-export function levelOpen(save, act, index) {
-  if (index === 0) return true;
-  return !!save.levels[act.levels[index - 1].id]?.cleared;
+export function levelOpen(save, act, index, acts) {
+  if (index > 0) return !!save.levels[act.levels[index - 1].id]?.cleared;
+  // the first level of an act opens when the act before it is finished
+  const k = acts ? acts.indexOf(act) : 0;
+  if (k <= 0) return true;
+  const prev = acts[k - 1];
+  return !!save.levels[prev.levels[prev.levels.length - 1].id]?.cleared;
 }
 
 export function starTotal(save) {
   let n = 0;
   for (const [id, r] of Object.entries(save.levels)) if (!id.startsWith('trial-')) n += r.stars.filter(Boolean).length;
   return n;
+}
+
+/** How much of a level's written mana you get: 75% at first, +10% a boon level (both pool and flow). */
+export function challengeMana(save) {
+  return { manaScale: 0.75 + 0.1 * (save.boons.manaCap || 0), regenScale: 0.75 + 0.1 * (save.boons.manaRegen || 0) };
 }
 
 /** Mana numbers for the Realm from boons. */

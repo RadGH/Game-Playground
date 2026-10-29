@@ -1,0 +1,18 @@
+You are making small GAME ICONS for an original pixel-art fantasy god game. Use your image generation tool to create the images listed below. For EACH line create ONE separate square image (1024x1024 PNG) and save it in the current working directory with exactly the given file name. Do nothing else (no code, no other files).
+
+Style for every icon (keep them consistent as a set):
+- True PIXEL ART: chunky square pixels, as if drawn on a 32x32 grid and scaled up with no smoothing; crisp hard pixel edges, no anti-aliasing, no gradients except pixel dithering.
+- Medieval fantasy and magic theme, rich saturated colours with glowing highlights (fire orange, arcane violet, frost cyan, gold).
+- ONE simple, bold, abstract emblem centred, filling about 70% of the square, readable at a tiny size.
+- Plain flat background of solid dark purple #1e1630 filling the whole square, no border, no frame, no scenery beyond what is described.
+- ABSOLUTELY NO PEOPLE, no human figures, no faces of people, no hands of people. No text, no letters, no numbers, no logos.
+
+The icons (file name, then what it shows):
+- lvl-5-1.png: a field of grave markers and bones under a pale moon with green ghost lights
+- lvl-5-2.png: a purple bog slime blob splitting into two smaller blobs, with bubbles
+- lvl-5-3.png: a dark marsh pool with a skeletal hand of bones rising and purple goo
+- lvl-5-4.png: a black void orb with violet swirl sucking in fragments of land
+- lvl-5-5.png: a pale ghostly flame wraith shape made only of flames, hollow glowing eyes, no body
+- lvl-5-6.png: a broken bone crown on a dark throne of rubble with violet mist
+- lvl-6-1.png: a smoking volcano with a small green wyrm circling the plume
+- lvl-6-2.png: two dragon heads facing each other, one red one black, breathing fire between them

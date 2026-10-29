@@ -144,7 +144,7 @@
    }
   },
   "mage": {
-   "name": "Hedge mage",
+   "name": "Mage",
    "kind": "person",
    "team": "village",
    "tags": [
@@ -152,7 +152,7 @@
     "mage",
     "prey-big"
    ],
-   "hp": 26,
+   "hp": 30,
    "speed": 0.1,
    "life": 700,
    "adultAt": 0,
@@ -162,21 +162,17 @@
     "dragon"
    ],
    "burns": true,
-   "cost": 18,
+   "cost": 14,
    "ranged": {
-    "dmg": 10,
-    "range": 30,
-    "rate": 2.4,
-    "kind": "bolt",
-    "color": "#7fd4ff",
+    "dmg": 6,
+    "range": 34,
+    "rate": 2.2,
+    "kind": "missile",
+    "count": 3,
+    "color": "#c27aff",
     "targets": [
      "monster"
     ]
-   },
-   "heal": {
-    "amt": 6,
-    "range": 10,
-    "rate": 3
    },
    "sprite": {
     "w": 3,
@@ -185,7 +181,7 @@
      "h": "#3b2f8f",
      "s": "#e8b48a",
      "b": "#5b3fb8",
-     "o": "#7fd4ff",
+     "o": "#c27aff",
      "l": "#2c2440"
     },
     "glow": {
@@ -205,7 +201,8 @@
      ".b.",
      ".l."
     ]
-   }
+   },
+   "guard": true
   },
   "sheep": {
    "name": "Sheep",
@@ -1090,7 +1087,7 @@
     "dragon",
     "big"
    ],
-   "hp": 650,
+   "hp": 800,
    "speed": 0.26,
    "life": 99999,
    "adultAt": 0,
@@ -2022,6 +2019,66 @@
      "wwwmw",
      "wwww.",
      ".ll.."
+    ]
+   }
+  },
+  "archer": {
+   "name": "Archer",
+   "kind": "person",
+   "team": "village",
+   "tags": [
+    "person",
+    "warden",
+    "prey-big"
+   ],
+   "hp": 32,
+   "speed": 0.11,
+   "life": 700,
+   "adultAt": 0,
+   "diet": "village",
+   "hunger": 0.00045,
+   "fears": [
+    "dragon"
+   ],
+   "burns": true,
+   "cost": 8,
+   "guard": true,
+   "attack": {
+    "dmg": 2,
+    "range": 1.5,
+    "rate": 1.2,
+    "kind": "melee"
+   },
+   "ranged": {
+    "dmg": 7,
+    "range": 38,
+    "rate": 1.1,
+    "kind": "arrow"
+   },
+   "sprite": {
+    "w": 4,
+    "h": 5,
+    "palette": {
+     "h": "#3f7a3a",
+     "s": "#e8b48a",
+     "b": "#5a7a3a",
+     "w": "#8a5a2a",
+     "q": "#c8a050",
+     "l": "#2c2c2c"
+    },
+    "walk": [
+     ".hw.",
+     "sbqw",
+     ".b.w",
+     ".b..",
+     "l.l."
+    ],
+    "walk2": [
+     ".hw.",
+     "sbqw",
+     ".b.w",
+     ".b..",
+     ".l.."
     ]
    }
   }

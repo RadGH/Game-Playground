@@ -29,6 +29,7 @@ export function createBlast(w, ps, rng, api) {
         const d2 = dx * dx + dy * dy;
         if (d2 > r2) continue;
         const i = yy * W + xx;
+        if (w.shield && w.shield[i] && !opts.ignoreShield) continue;
         const f = 1 - Math.sqrt(d2) / r;
         const push = power * f * 70 + 10;
         const m = w.mat[i];

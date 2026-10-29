@@ -38,6 +38,8 @@ const CHECKS = {
   frost: { secs: 0.1, ok: ({ w, gob }) => w.temp[Y * w.W + X] < w.M.ambient && gob.frozen > 0 },
   growth: { secs: 0.1, ok: ({ w }) => count(w, 'seed', [X - 12, Y - 12, X + 12, Y + 12]) + count(w, 'flowers', [X - 12, Y - 12, X + 12, Y + 12]) + count(w, 'tallgrass', [X - 12, Y - 12, X + 12, Y + 12]) > 3 },
   heal: { secs: 0.1, ok: ({ sheep }) => sheep.hp > 3 },
+  barrier: { secs: 0.2, ok: ({ w }) => w.barriers.length === 1 && w.shield[Y * w.W + X] === 1 },
+  missiles: { secs: 3, ok: ({ gob }) => gob.hp < 400 },
   gale: { secs: 0.1, ok: ({ w }) => w.windLocked && w.wind.strength > 1 && w.wind.x > 0.9 },
   bless: { secs: 0.1, ok: ({ s }) => s.sim.spells.blessAt(X, Y) && !s.sim.spells.blessAt(0, 0) },
   quake: { secs: 0.2, ok: ({ e, gob }) => gob.hp < 400 && e.sound > 0 },

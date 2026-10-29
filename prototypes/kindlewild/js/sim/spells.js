@@ -249,6 +249,27 @@ export function createSpells(sim, json) {
       w.lights.push({ x, y, r: 120, g: 40, b: 255, rad: 30, ttl: 40, max: 40 });
       return true;
     },
+    barrier(x, y, d, o) {
+      w.barriers = w.barriers || [];
+      w.barriers.push({ x, y, r: d.radius * lv(o), ttl: d.secs * TPS, max: d.secs * TPS });
+      rebuildShield();
+      burst(sim.ps, rng, x, y, 40, { kind: P.mote, speed: 0.7, life: 24, palette: [[140, 220, 255], [220, 250, 255]], glow: 1.2, spread: 2 });
+      sim.fire('sound', { id: 'chime', x, y });
+      return true;
+    },
+    missiles(x, y, d, o) {
+      const n = d.count + (o?.level || 0);
+      const foes = [];
+      sim.creatures.near(x, y, d.radius, (c) => { if (sim.creatures.enemyOf('player')(c)) foes.push(c); });
+      foes.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
+      for (let k = 0; k < n; k++) {
+        const t = foes.length ? foes[k % foes.length] : null;
+        sim.creatures.missile(x + (rng() - 0.5) * 6, y - 14 + (rng() - 0.5) * 4, 8, t, d.power * lv(o), 'player', [200, 130, 255], k * 2);
+      }
+      w.lights.push({ x, y: y - 10, r: 190, g: 120, b: 255, rad: 18, ttl: 12, max: 12 });
+      if (!foes.length) sim.fire('nofoes', { x, y });
+      return true;
+    },
     fireflies(x, y) {
       for (let k = 0; k < 6; k++) sim.creatures.add('wisp', (x + (rng() - 0.5) * 8) | 0, (y + (rng() - 0.5) * 8) | 0);
       return true;
@@ -356,6 +377,23 @@ export function createSpells(sim, json) {
       }
       if (a.ttl <= 0) active.splice(k, 1);
     }
+    // barriers fade
+    if (w.barriers && w.barriers.length) {
+      let gone = false;
+      for (let k = w.barriers.length - 1; k >= 0; k--) {
+        const b = w.barriers[k];
+        if (--b.ttl <= 0) { w.barriers.splice(k, 1); gone = true; continue; }
+        // put out anything that was burning under it
+        if (sim.tick % 10 === 0) for (let q = 0; q < 30; q++) {
+          const a = rng() * 6.28, rr = Math.sqrt(rng()) * b.r, xx = (b.x + Math.cos(a) * rr) | 0, yy = (b.y + Math.sin(a) * rr) | 0;
+          if (!w.inside(xx, yy)) continue;
+          const i = yy * W + xx;
+          if (w.flag[i] & BURN) { w.flag[i] &= ~BURN; if (w.mat[i] === ID.fire) setCell(w, i, 0); }
+          if (w.temp[i] > M.ambient + 30) w.temp[i] = M.ambient + 30;
+        }
+      }
+      if (gone) rebuildShield();
+    }
     // warnings (meteor rings)
     if (w.warnings) for (let k = w.warnings.length - 1; k >= 0; k--) if (--w.warnings[k].ttl <= 0) w.warnings.splice(k, 1);
   };
@@ -401,6 +439,17 @@ export function createSpells(sim, json) {
     if (a.fire > 0) { sim.api.discover('fire-twister', a.x, a.y); w.lights.push({ x: a.x, y: a.y, r: 255, g: 130, b: 40, rad: 24, ttl: 2, max: 2 }); }
   }
 
+  // the cells under every barrier dome, for the cell rules (fire, lava, blasts stop at the skin)
+  function rebuildShield() {
+    w.shield = w.shield || new Uint8Array(w.N);
+    w.shield.fill(0);
+    for (const b of w.barriers || []) {
+      for (let yy = Math.max(0, Math.floor(b.y - b.r)); yy <= Math.min(H - 1, b.y + b.r); yy++) for (let xx = Math.max(0, Math.floor(b.x - b.r)); xx <= Math.min(W - 1, b.x + b.r); xx++) {
+        if ((xx - b.x) ** 2 + (yy - b.y) ** 2 <= b.r * b.r) w.shield[yy * W + xx] = 1;
+      }
+    }
+  }
+  S.rebuildShield = rebuildShield;
   S.blessAt = (x, y) => active.some(a => a.kind === 'bless' && Math.hypot(a.x - x, a.y - y) < a.r);
   w.blessAt = S.blessAt;
   return S;

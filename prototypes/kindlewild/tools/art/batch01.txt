@@ -1,0 +1,18 @@
+You are making small GAME ICONS for an original pixel-art fantasy god game. Use your image generation tool to create the images listed below. For EACH line create ONE separate square image (1024x1024 PNG) and save it in the current working directory with exactly the given file name. Do nothing else (no code, no other files).
+
+Style for every icon (keep them consistent as a set):
+- True PIXEL ART: chunky square pixels, as if drawn on a 32x32 grid and scaled up with no smoothing; crisp hard pixel edges, no anti-aliasing, no gradients except pixel dithering.
+- Medieval fantasy and magic theme, rich saturated colours with glowing highlights (fire orange, arcane violet, frost cyan, gold).
+- ONE simple, bold, abstract emblem centred, filling about 70% of the square, readable at a tiny size.
+- Plain flat background of solid dark purple #1e1630 filling the whole square, no border, no frame, no scenery beyond what is described.
+- ABSOLUTELY NO PEOPLE, no human figures, no faces of people, no hands of people. No text, no letters, no numbers, no logos.
+
+The icons (file name, then what it shows):
+- lvl-1-1.png: a single blazing meteor streaking diagonally down toward a cluster of tiny red dots
+- lvl-1-2.png: a cracked volcano cone with a bright orange lava river flowing down and a grey stone wall across it
+- lvl-1-3.png: a wall of orange flames driven by curved wind lines, with a bare brown strip of earth before it
+- lvl-1-4.png: a white woolly fleece shape with a crescent of yellow wolf eyes glowing in the dark around it
+- lvl-1-5.png: a red dragon wing silhouette spread over a small thatched rooftop with flame licks
+- lvl-1-6.png: a crescent moon over a ring of tiny lantern lights, with many small red eyes in darkness
+- lvl-2-1.png: a longbow drawn with a glowing arrow, over a wooden palisade of stakes
+- lvl-2-2.png: a round shield with a sheep-fleece emblem, crossed with a shepherd's crook

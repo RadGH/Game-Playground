@@ -78,6 +78,8 @@ export function stepParticles(ps, w, rng, hooks) {
           w.touch(cell);
         }
         if (M.solid[m] && ps.z[i] < 4) { ps.life[i] = 0; }
+        // dragon breath splashes on a barrier dome
+        if (w.shield && w.shield[cell]) { ps.life[i] = 0; }
       }
       if (hooks && hooks.fly) hooks.fly(i, x, y);
       if (k === P.bolt && M.solid[m] && ps.z[i] < 3) { if (hooks && hooks.land) hooks.land(i, x, y); kill(ps, i); continue; }

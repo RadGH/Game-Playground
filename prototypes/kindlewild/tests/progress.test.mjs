@@ -124,7 +124,7 @@ test('a lost level pays nothing and opens nothing', () => {
 });
 
 test('every level reward is a grimoire page', () => {
-  for (const lv of raw.levels.acts[0].levels) if (lv.reward) assert.ok(G.pages.some(p => p.id === lv.reward), lv.reward);
+  for (const lv of raw.levels.acts.flatMap(a => a.levels)) if (lv.reward) assert.ok(G.pages.some(p => p.id === lv.reward), lv.reward);
 });
 
 test('discover pays its essence once; unknown ids pay nothing', () => {

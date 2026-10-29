@@ -1,0 +1,18 @@
+You are making small GAME ICONS for an original pixel-art fantasy god game. Use your image generation tool to create the images listed below. For EACH line create ONE separate square image (1024x1024 PNG) and save it in the current working directory with exactly the given file name. Do nothing else (no code, no other files).
+
+Style for every icon (keep them consistent as a set):
+- True PIXEL ART: chunky square pixels, as if drawn on a 32x32 grid and scaled up with no smoothing; crisp hard pixel edges, no anti-aliasing, no gradients except pixel dithering.
+- Medieval fantasy and magic theme, rich saturated colours with glowing highlights (fire orange, arcane violet, frost cyan, gold).
+- ONE simple, bold, abstract emblem centred, filling about 70% of the square, readable at a tiny size.
+- Plain flat background of solid dark purple #1e1630 filling the whole square, no border, no frame, no scenery beyond what is described.
+- ABSOLUTELY NO PEOPLE, no human figures, no faces of people, no hands of people. No text, no letters, no numbers, no logos.
+
+The icons (file name, then what it shows):
+- spell-firewall.png: a horizontal line of tall orange flames
+- spell-tornado.png: a grey twister funnel
+- spell-smite.png: a beam of golden sunlight striking down from above
+- spell-chain.png: a lightning bolt that forks between three small glowing points
+- spell-shower.png: several small falling stars with golden trails
+- spell-volcano.png: a small erupting volcano cone
+- spell-acidrain.png: a green cloud dripping bright green drops
+- spell-void.png: a black orb with a violet ring

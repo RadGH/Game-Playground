@@ -149,7 +149,7 @@ function drawChallenges() {
     const stars = act.levels.reduce((a, l) => a + (save.levels[l.id]?.stars.filter(Boolean).length || 0), 0);
     const list = el('div', { class: 'levels' });
     act.levels.forEach((L, i) => {
-      const open = PR.levelOpen(save, act, i);
+      const open = PR.levelOpen(save, act, i, data.levels.acts);
       const rec = save.levels[L.id];
       const b = el('button', { class: 'level' + (open ? '' : ' locked') + (rec?.cleared ? ' done' : ''), disabled: !open },
         el('div', { class: 'ico', text: open ? L.icon : '🔒' }),
@@ -166,7 +166,7 @@ function drawChallenges() {
 
 app.startLevel = (L) => {
   closeModals();
-  const cfg = { mode: 'challenge', level: L, spellLevels: save.spellLevels, discovered: save.discoveries };
+  const cfg = { mode: 'challenge', level: L, spellLevels: save.spellLevels, discovered: save.discoveries, ...PR.challengeMana(save) };
   begin('challenge', cfg, L);
 };
 app.restart = () => {
@@ -219,7 +219,7 @@ $('#start-sandbox').addEventListener('click', () => {
   save.settings.everything = $('#everything').checked;
   app.saveNow();
   const size = { small: [160, 160], medium: [224, 224], large: [288, 288] }[sbSize];
-  const cfg = { mode: 'sandbox', recipe: sbLand, W: size[0], H: size[1], seed: (Math.random() * 1e9) | 0, endlessMana: save.settings.endless, everything: save.settings.everything, manaMax: 150, manaRegen: 3, unlocked: save.pages, spellLevels: save.spellLevels, discovered: save.discoveries, villages: sbLand === 'blank' ? false : undefined };
+  const cfg = { mode: 'sandbox', recipe: sbLand, W: size[0], H: size[1], seed: (Math.random() * 1e9) | 0, endlessMana: save.settings.endless, everything: save.settings.everything, manaMax: Math.round(150 * PR.challengeMana(save).manaScale), manaRegen: +(3 * PR.challengeMana(save).regenScale).toFixed(2), unlocked: save.pages, spellLevels: save.spellLevels, discovered: save.discoveries, villages: sbLand === 'blank' ? false : undefined };
   begin('sandbox', cfg, null);
 });
 
@@ -319,7 +319,7 @@ function drawGrimoire() {
       box.append(el('div', { class: 'row-item' }, el('div', { class: 'art', text: d.icon }), el('div', { class: 'txt' }, el('b', { text: d.name }), el('span', { class: 'pips', text: '◆'.repeat(lv) + '◇'.repeat(G.upgrades.max - lv) })), btn));
     }
   } else if (grimTab === 'boons') {
-    box.append(el('p', { class: 'tip', text: 'Boons grow your power in the Realm.' }));
+    box.append(el('p', { class: 'tip', text: `Boons grow your mana in every mode. Right now a challenge gives you ${Math.round(PR.challengeMana(save).manaScale * 100)}% of its mana pool and ${Math.round(PR.challengeMana(save).regenScale * 100)}% of its flow.` }));
     for (const [id, b] of Object.entries(G.boons)) {
       const lv = save.boons[id] || 0;
       const c = PR.boonCost(save, G, id);
@@ -373,7 +373,7 @@ window.gameEye = {
   state: () => ({ screen: SCREENS.find(s => !$('#' + s).classList.contains('hidden')) || (app.current ? 'game' : null), current: app.current ? { kind: app.current.kind, level: app.current.level?.id } : null, essence: save.essence, game: play.s?.state?.() || null, tool: play.page, tab: play.tab }),
   use: (page, x, y, o) => play.s?.use(page, x, y, o),
   select: (page) => play.select(page),
-  startLevel: (id) => app.startLevel(id === 'trial' ? makeTrial(dayKey(), save.pages) : data.levels.acts[0].levels.find(l => l.id === id)),
+  startLevel: (id) => app.startLevel(id === 'trial' ? makeTrial(dayKey(), save.pages) : data.levels.acts.flatMap(a => a.levels).find(l => l.id === id)),
   sandbox: (recipe = 'greenvale') => { sbLand = recipe; $('#start-sandbox').click(); },
   step: (n = 30) => { for (let k = 0; k < n; k++) play.s?.step(); },
   save, app,

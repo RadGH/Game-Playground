@@ -7,7 +7,7 @@ import { createSession, prepareData } from '../js/game/session.js';
 import { createFrame, buildFrame } from '../js/render/frame.js';
 const data = prepareData(loadData());
 const [id = '1-1', secsS = '10', out = 'snap.png', scaleS = '2', recipe = 'greenvale'] = process.argv.slice(2);
-const level = id === 'sandbox' ? null : data.levels.acts[0].levels.find(l => l.id === id);
+const level = id === 'sandbox' ? null : data.levels.acts.flatMap(a => a.levels).find(l => l.id === id);
 const s = createSession(data, level ? { mode: 'challenge', level } : { mode: 'sandbox', recipe, seed: 7, W: 224, H: 224 });
 for (let k = 0; k < +secsS * 30; k++) s.step();
 const f = createFrame(s.sim.world);

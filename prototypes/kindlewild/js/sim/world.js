@@ -83,6 +83,7 @@ export function setGround(w, i, g) {
 /** Light a cell if it can burn. Returns true if it caught. */
 export function ignite(w, i, force = false) {
   const M = w.M, m = w.mat[i];
+  if (w.shield && w.shield[i]) return false;
   if (w.flag[i] & BURN) return false;
   if (m === 0 || !M.ignite[m]) {
     // nothing burnable standing here: a burnable floor can carry a quick flame

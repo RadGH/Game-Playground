@@ -128,13 +128,37 @@ export function createCreatures(sim, species) {
   // ---------- harm ----------
   function hurt(c, dmg, cause, by) {
     if (!c.alive || dmg <= 0) return;
-    if (c.sp.boss && cause === 'fire') dmg *= 0.1;
+    if (c.sp.boss) {
+      // a dragon shrugs off fire, and lightning only half bites through its scales
+      if (cause === 'fire' || cause === 'lava') dmg *= 0.1;
+      if (cause === 'lightning' || cause === 'shock') dmg *= 0.5;
+      if (cause === 'frost') dmg *= 0.3;
+      if (cause === 'magic') dmg *= 0.55;
+      if (!c.enraged && c.hp - dmg < c.maxHp * 0.6 && c.hp - dmg > c.maxHp * 0.25) enrage(c);
+    }
+    if (inBarrier(c.x, c.y) && c.team !== 'monster' && cause !== 'hunger' && cause !== 'age') return;
     c.hp -= dmg;
     c.hurtFlash = 4;
     if (by) c.lastHurtBy = by;
     if (c.hp <= 0) die(c, cause, by);
   }
   C.hurt = hurt;
+  function enrage(c) {
+    c.enraged = true;
+    c.frozen = 0;
+    sim.fire('dragon-enrage', { c, x: c.x, y: c.y });
+    for (let k = 0; k < 2; k++) add('wyrmling', (c.x + (k ? 6 : -6)) | 0, (c.y - 4) | 0, { goal: c.goal });
+    sim.blast(c.x, c.y, 6, 0.6, { by: 'roar', quiet: true, fire: false, color: [255, 120, 40] });
+  }
+  // barrier domes (spells.js keeps the list on the world)
+  function inBarrier(x, y) {
+    const b = w.barriers;
+    if (!b || !b.length) return false;
+    for (const d of b) if ((x - d.x) ** 2 + (y - d.y) ** 2 < d.r * d.r) return true;
+    return false;
+  }
+  C.inBarrier = inBarrier;
+  const hostileToBarrier = (c) => c.team === 'monster' || c.sp.diet === 'hunt' && c.team === 'wild';
 
   function die(c, cause, by) {
     if (!c.alive) return;
@@ -186,9 +210,10 @@ export function createCreatures(sim, species) {
       const d = Math.sqrt(d2);
       const f = Math.max(0, 1 - d / (e.r * 1.2));
       if (c.sp.flies && c.z > 6 && e.by !== 'meteor') return;
+      if (inBarrier(c.x, c.y) && !inBarrier(e.x, e.y)) return;
       const dmg = e.power * 26 * f * (e.frost ? 0.4 : 1);
       hurt(c, dmg, e.frost ? 'frost' : 'blast', e.by);
-      if (e.frost) c.frozen = Math.max(c.frozen, 120 * f + 30);
+      if (e.frost) c.frozen = Math.max(c.frozen, c.sp.boss ? 30 : 120 * f + 30);
       const kick = e.power * 0.5 * f / (c.sp.boss ? 6 : c.sp.tags.has('big') ? 3 : 1);
       if (d > 0.01) { c.kx += (c.x - e.x) / d * kick; c.ky += (c.y - e.y) / d * kick; }
       if (!c.sp.flies && kick > 0.25) c.vz = Math.max(c.vz || 0, kick * 1.2);
@@ -276,6 +301,7 @@ export function createCreatures(sim, species) {
 
   function walkable(c, x, y) {
     if (x < 0 || y < 0 || x >= W || y >= H) return false;
+    if (w.barriers && w.barriers.length && hostileToBarrier(c) && !c.sp.flies && inBarrier(x, y) && !inBarrier(c.x, c.y)) return false;
     const i = (y | 0) * W + (x | 0);
     const m = w.mat[i];
     if (c.sp.flies) return true;
@@ -302,7 +328,7 @@ export function createCreatures(sim, species) {
   function stepOne(c) {
     const sp = c.sp;
     c.age++;
-    c.hunger += sp.hunger;
+    if (!(sp.diet === 'village' && (c.village == null || !sim.village?.list[c.village]?.alive) && (sp.attack || sp.ranged))) c.hunger += sp.hunger;
     if (c.cool > 0) c.cool -= w.blessAt ? (w.blessAt(c.x, c.y) ? 4 : 1) : 1;
     if (c.atkCd > 0) c.atkCd--;
     if (c.rngCd > 0) c.rngCd--;
@@ -401,6 +427,10 @@ export function createCreatures(sim, species) {
       }
     }
     if (c.fleeT > 0) return;
+    // travellers walk to their goal (a caravan, settlers heading for a gate)
+    if (c.goal && c.team !== 'monster' && !sp.attack && !sp.ranged && !sp.guard) {
+      c.state = 'travel'; c.tx = c.goal.x + (rng() - 0.5) * 4; c.ty = c.goal.y + (rng() - 0.5) * 4; return;
+    }
     // villagers: the village decides
     if (sp.kind === 'person' && sim.village && c.village != null && !sp.attack && !sp.ranged && !sp.heal) {
       if (sim.village.think(c)) return;
@@ -586,6 +616,12 @@ export function createCreatures(sim, species) {
 
   function shoot(c, t) {
     const sp = c.sp, R = sp.ranged;
+    if (R.kind === 'missile') {
+      const col = R.color ? hexRgb(R.color) : [200, 120, 255];
+      for (let k = 0; k < (R.count || 3); k++) missile(c.x + (rng() - 0.5) * 2, c.y - 3, 2 + k, t, R.dmg, c.team, col, k * 3);
+      sim.fire('shoot', { c, kind: 'missile' });
+      return;
+    }
     const dist = Math.hypot(t.x - c.x, t.y - c.y);
     const speed = R.kind === 'bolt' ? 0.9 : 0.7;
     const T = Math.max(4, dist / speed);
@@ -627,6 +663,10 @@ export function createCreatures(sim, species) {
       c.kx *= 0.8; c.ky *= 0.8;
     }
     if (c.fleeT > 0) c.fleeT--;
+    if (w.barriers && w.barriers.length && hostileToBarrier(c) && !sp.flies) for (const b of w.barriers) {
+      const bx = c.x - b.x, by = c.y - b.y, bd = Math.hypot(bx, by);
+      if (bd < b.r) { c.kx += bx / (bd || 1) * 0.35; c.ky += by / (bd || 1) * 0.35; }
+    }
     const dx = c.tx - c.x, dy = c.ty - c.y;
     const d = Math.hypot(dx, dy);
     c.moving = false;
@@ -697,7 +737,7 @@ export function createCreatures(sim, species) {
       // fly over the target, breathing
       const ax = (t.x - c.x) / (d || 1), ay = (t.y - c.y) / (d || 1);
       c.tx = t.x + ax * 22; c.ty = t.y + ay * 22;
-      if (d < sp.breath.range) { c.breathT = sp.breath.duration * TPS; c.breathCd = sp.breath.rate * TPS; sim.fire('roar', { c }); }
+      if (d < sp.breath.range) { c.breathT = sp.breath.duration * TPS; c.breathCd = sp.breath.rate * TPS * (c.enraged ? 0.6 : 1); sim.fire('roar', { c }); }
     } else {
       c.dragonPhase = 'circle';
       c.orbitA += 0.5;
@@ -710,13 +750,13 @@ export function createCreatures(sim, species) {
     if (c.breathCd > 0) c.breathCd--;
     // flying with momentum: steer toward the target point
     const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy) || 1;
-    const sp0 = sp.speed * (c.frozen > 0 ? 0.4 : 1);
+    const sp0 = sp.speed * (c.frozen > 0 ? 0.55 : 1) * (c.enraged ? 1.3 : 1);
     c.vx += (dx / d * sp0 - c.vx) * 0.06;
     c.vy += (dy / d * sp0 - c.vy) * 0.06;
     c.x += c.vx; c.y += c.vy;
     if (Math.abs(c.vx) > 0.03) c.dir = c.vx < 0 ? -1 : 1;
     c.moving = true;
-    const alt = (sp.altitude ?? 10) * (c.frozen > 0 ? 0.4 : 1) * (c.breathT > 0 ? 0.7 : 1);
+    const alt = (sp.altitude ?? 10) * (c.frozen > 0 ? (sp.boss ? 0.75 : 0.4) : 1) * (c.breathT > 0 ? 0.7 : 1);
     c.z += (alt - c.z) * 0.05;
     if (c.dragonPhase === 'flee' && (c.x < -20 || c.x > W + 20 || c.y < -20 || c.y > H + 20)) {
       remove(c);
@@ -743,9 +783,43 @@ export function createCreatures(sim, species) {
   // flames from breath that land heat the ground (particles.js handles cells); hits on flyers:
   sim.particleHooks.fly = null;
 
+  // ---------- homing missiles (mages, the Arcane Missiles spell) ----------
+  const missiles = [];
+  C.missiles = missiles;
+  const enemyOf = (team) => (o) => o.alive && (team === 'monster' ? (o.team === 'village' || o.sp.tags.has('livestock')) : (o.team === 'monster' || (o.team === 'wild' && o.sp.diet === 'hunt')));
+  function missile(x, y, z, target, dmg, team, rgb, delay = 0) {
+    const a = rng() * Math.PI * 2;
+    missiles.push({ x, y, z, vx: Math.cos(a) * 0.5, vy: Math.sin(a) * 0.5 - 0.3, target, dmg, team, rgb, ttl: 150, delay });
+  }
+  C.missile = missile;
+  C.enemyOf = enemyOf;
+  function stepMissiles() {
+    for (let k = missiles.length - 1; k >= 0; k--) {
+      const m = missiles[k];
+      if (m.delay > 0) { m.delay--; continue; }
+      if (--m.ttl <= 0) { missiles.splice(k, 1); continue; }
+      if (!m.target || !m.target.alive) m.target = nearest(m.x, m.y, 30, enemyOf(m.team));
+      let tx = m.x + m.vx * 5, ty = m.y + m.vy * 5, tz = 2;
+      if (m.target) { tx = m.target.x; ty = m.target.y - 1; tz = m.target.sp.flies ? m.target.z : 1; }
+      const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy) || 1;
+      // steer: a curving dart that speeds up as it closes in
+      const sp = Math.min(1.4, 0.55 + (150 - m.ttl) * 0.012);
+      m.vx += (dx / d * sp - m.vx) * 0.22; m.vy += (dy / d * sp - m.vy) * 0.22;
+      m.x += m.vx; m.y += m.vy; m.z += (tz - m.z) * 0.15;
+      spawn(sim.ps, { kind: P.mote, x: m.x, y: m.y, z: m.z, life: 7, rgb: m.rgb, glow: 1.2 });
+      if (m.target && Math.hypot(m.target.x - m.x, m.target.y - 1 - m.y) < 1.3 + m.target.sp.radius * 0.4) {
+        hurt(m.target, m.dmg, 'magic', m.team === 'village' || m.team === 'player' ? 'missiles' : 'monster');
+        burst(sim.ps, rng, m.x, m.y, 6, { kind: P.spark, life: 10, rgb: m.rgb, glow: 1.2, speed: 0.5 });
+        w.lights.push({ x: m.x, y: m.y, r: m.rgb[0], g: m.rgb[1], b: m.rgb[2], rad: 8, ttl: 5, max: 5 });
+        missiles.splice(k, 1);
+      }
+    }
+  }
+
   // ---------- the tick ----------
   C.step = function () {
     rebuild();
+    stepMissiles();
     for (let k = 0; k < list.length; k++) {
       const c = list[k];
       if (!c.alive) continue;

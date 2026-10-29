@@ -3,7 +3,7 @@ import { loadData } from '../tests/load.mjs';
 import { createSession, prepareData } from '../js/game/session.js';
 const data = prepareData(loadData());
 const id = process.argv[2] || '1-1', secs = +(process.argv[3] || 30);
-const level = id === 'sandbox' ? null : data.levels.acts[0].levels.find(l => l.id === id);
+const level = id === 'sandbox' ? null : data.levels.acts.flatMap(a => a.levels).find(l => l.id === id);
 const s = createSession(data, level ? { mode: 'challenge', level } : { mode: 'sandbox', recipe: process.argv[4] || 'greenvale', seed: 7, W: 224, H: 224 });
 const evs = {};
 s.sim.on('*', (t) => { evs[t] = (evs[t] || 0) + 1; });

@@ -96,11 +96,13 @@ export function createCellRules(w, R, ps, rng, api) {
       }
     }
     const heatAmt = M.fire.heatBase + M.fuel[m] * M.fire.heatPerFuel + (M.flag.heatBoost[m] ? 4 : 0) + (m === ID.fire ? M.fuel[ground[i]] * M.fire.heatPerFuel : 0);
+    const sh = w.shield;
     for (let d = 0; d < 8; d++) {
       const nx = x + DX[d], ny = y + DY[d];
       if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
       const j = ny * W + nx;
       if (flag[j] & BURN) continue;
+      if (sh && sh[j]) continue;
       const add = heatAmt * wind8[d];
       const t = temp[j] + add * (flag[j] & WET ? 0.35 : 1) * (0.5 + rng());
       temp[j] = t > 255 ? 255 : t;
@@ -160,6 +162,7 @@ export function createCellRules(w, R, ps, rng, api) {
         const nx = x + DX[d], ny = y + DY[d];
         if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
         const j = ny * W + nx, n = mat[j];
+        if (m === ID.lava && w.shield && w.shield[j]) continue;
         if (height[j] < bh && (n === 0 || n === m || (!M.blocksLiquid[n] && !M.liquid[n]))) { bh = height[j]; best = j; }
       }
       if (best < 0) { flag[i] |= STILL; return; }
@@ -200,6 +203,7 @@ export function createCellRules(w, R, ps, rng, api) {
     for (let k = 0; k < nc; k++) {
       const j = candJ[k], n = candN[k];
       if (mat[j] !== n) continue;
+      if (m === ID.lava && w.shield && w.shield[j]) continue;
       const ns = n === m ? height[j] * LEVEL + life[j] : height[j] * LEVEL;
       const diff = height[i] * LEVEL + life[i] - ns;
       if (diff <= 1) continue;

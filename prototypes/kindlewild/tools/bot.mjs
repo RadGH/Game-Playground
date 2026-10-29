@@ -49,6 +49,19 @@ const STRATS = {
       s.use('spell:earth', 50, 178, { x2: 110, y2: 178 });
     }
   },
+  defenders(s, t) {
+    const v = s.sim.village.list[0];
+    if (!v) return;
+    if (t === 1) for (let k = 0; k < 5; k++) s.use('creature:archer', v.x - 16 + k * 8, v.y - 18);
+    if (t % 24 === 0 && s.mana.cur > 40) s.use(t % 48 ? 'creature:knight' : 'creature:mage', v.x + (t % 5 - 2) * 6, v.y - 14);
+    const near = s.sim.creatures.list.filter(c => c.alive && c.team === 'monster' && Math.hypot(c.x - v.x, c.y - v.y) < 22);
+    if (near.length > 4 && !(s.sim.world.barriers && s.sim.world.barriers.length) && s.mana.cur > 25) s.use('spell:barrier', v.x, v.y);
+    if (t % 30 === 15 && s.sim.world.stats.burning > 20) {
+      const w = s.sim.world; let best = null, bd = 1e9;
+      for (let k = 0; k < 500; k++) { const x = (Math.random() * w.W) | 0, y = (Math.random() * w.H) | 0; if (w.flag[y * w.W + x] & 1) { const d = Math.hypot(x - v.x, y - v.y); if (d < bd) { bd = d; best = [x, y]; } } }
+      if (best && bd < 60) s.use('spell:rain', best[0], best[1]);
+    }
+  },
   lava(s, t) {
     // general: every 2 s find the lava front and push up a ridge across it, rain on it
     if (t % 12 !== 0) return;
@@ -119,7 +132,7 @@ function run(L, withBot, seedOff) {
   return { result: s.result, state: s.state() };
 }
 
-const KIND = { swarm: '1-1', lava: 'lava', fire: '1-3', flock: '1-4', wyrm: '1-5', siege: '1-6' };
+const KIND = { swarm: '1-1', lava: 'lava', fire: '1-3', flock: '1-4', wyrm: '1-5', siege: '1-6', defenders: 'defenders' };
 if (want === 'trials') {
   const start = new Date('2026-10-26T12:00:00');
   for (let d = 0; d < seeds; d++) {

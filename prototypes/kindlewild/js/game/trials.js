@@ -10,7 +10,7 @@
 
 import { makeRng, seedOf } from '../sim/rng.js';
 
-const LANDS = { swarm: ['greenvale', 'isles', 'pinewood'], lava: ['greenvale', 'pinewood'], fire: ['greenvale', 'dunesea'], flock: ['greenvale', 'isles'], wyrm: ['greenvale', 'pinewood', 'fenmoor'], siege: ['greenvale', 'fenmoor', 'pinewood'] };
+const LANDS = { swarm: ['greenvale', 'isles', 'pinewood'], lava: ['greenvale', 'pinewood'], fire: ['greenvale', 'dunesea'], flock: ['greenvale', 'isles'], wyrm: ['greenvale', 'pinewood', 'fenmoor'], siege: ['greenvale', 'fenmoor', 'pinewood'], defenders: ['greenvale', 'pinewood', 'isles'] };
 const NAMES = {
   swarm: ['The Pink Tide', 'Crawling Hills', 'A Thousand Legs', 'Swarm Season'],
   lava: ['Rivers of Fire', 'The Mountain Wakes', 'Cinder Spring', 'Red Flood'],
@@ -18,8 +18,9 @@ const NAMES = {
   flock: ['Lambing Time', 'Wolf Winter', 'The Long Grazing', 'Shepherd\'s Luck'],
   wyrm: ['Shadow at Noon', 'Scales over the Roofs', 'The Hungry Sky', 'Wings of Ash'],
   siege: ['Moonless', 'Lanterns Out', 'Night of Knives', 'The Dark Road'],
+  defenders: ['Call to Arms', 'Bows at Dawn', 'The Shield Line', 'Hold the Hill'],
 };
-const ICONS = { swarm: 'trial-swarm', lava: 'trial-lava', fire: 'trial-fire', flock: 'trial-flock', wyrm: 'trial-wyrm', siege: 'trial-siege' };
+const ICONS = { swarm: 'trial-swarm', lava: 'trial-lava', fire: 'trial-fire', flock: 'trial-flock', wyrm: 'trial-wyrm', siege: 'trial-siege', defenders: 'lvl-2-1' };
 
 export function dayKey(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -57,7 +58,7 @@ export function makeTrial(day = dayKey(), owned = []) {
       L.spawns.push({ species: 'mite', count: a, at: [fx(60 + ((rng() * 40) | 0)), 40], spread: 12, goal: 'village' });
       L.spawns.push({ species: rng() < 0.5 ? 'goblin' : 'imp', count: b, at: [fx(150), 80], spread: 6, goal: 'village', time: 10, announce: 'More from the east!' });
       L.spawns.push({ species: 'mite', count: c, at: [fx(10), 120], spread: 8, goal: 'village', time: 24, announce: 'And from the west woods!' });
-      L.mana = { start: 70, max: 110, regen: 2.6 };
+      L.mana = { start: 130, max: 140, regen: 3.6 };
       L.loadout.push('spell:meteor', 'spell:fireball', 'spell:lightning');
       L.goals.push({ type: 'kill', team: 'monster', count: Math.round((a + b + c) * 0.9), text: 'Wipe out the swarms' }, { type: 'people', min: 4, text: 'Keep 4 villagers alive', failText: 'The swarm overran the village' });
       L.stars.push({ type: 'win', text: 'Stop the swarms' }, { type: 'killedBy', team: 'monster', by: ['meteor'], count: Math.round(a * 0.8), text: `Catch ${Math.round(a * 0.8)} in meteors` }, { type: 'peopleLostMax', n: 0, text: 'Nobody lost' });
@@ -108,21 +109,32 @@ export function makeTrial(day = dayKey(), owned = []) {
       L.villages.push(village({ people: 8, wardens: 3, prebuilt: ['cottage', 'cottage', 'cottage', 'cottage', 'stonehouse', 'farm', 'well', 'tower'] }));
       L.spawns.push({ species: 'dragon', count: 1, at: [fx(88), 10], spread: 0, goal: 'village', time: 4, hp: diff, announce: 'A shadow crosses the sun…' });
       if (diff > 1.05) L.spawns.push({ species: 'wyrmling', count: 2, at: 'north', time: 30, goal: 'village', announce: 'It brought its young!' });
-      L.mana = { start: 90, max: 160, regen: 4 };
-      L.loadout.push('spell:lightning', 'spell:frost', 'spell:rain', 'spell:heal', 'creature:warden');
+      L.mana = { start: 120, max: 180, regen: 5 };
+      L.loadout.push('spell:lightning', 'spell:missiles', 'spell:barrier', 'spell:frost', 'spell:rain', 'creature:archer', 'creature:warden');
       L.goals.push({ type: 'dragon', text: 'Drive off or bring down the dragon' }, { type: 'protect', what: 'houses', min: 3, text: 'Keep 3 houses standing', failText: 'The village burned' });
       L.stars.push({ type: 'win', text: 'Clear skies' }, { type: 'housesLostMax', n: 1, text: 'Lose one house at most' }, { type: 'killedBy', species: 'dragon', count: 1, text: 'Bring it down for good' });
+      break;
+    }
+    case 'defenders': {
+      L.intro = ['A raiding band is on its way, and there are no walls.', 'Call archers, knights and mages to the village and let them fight.'];
+      L.villages.push(village({ people: 8 }));
+      const waves = [['goblin', 10, 'north', 8], ['torchgob', 4, 'west', 30], ['goblin', 12, 'east', 50], ['troll', 1, 'north', 75], ['imp', 6, 'north', 95], ['goblin', 14, 'north', 110]];
+      for (const [sp, c, at, t] of waves) L.spawns.push({ species: sp, count: Math.max(1, Math.round(c * diff)), at, time: t, goal: 'village' });
+      L.mana = { start: 150, max: 190, regen: 4.6 };
+      L.loadout.push('creature:archer', 'creature:knight', 'creature:mage', 'spell:barrier', 'spell:rain', 'spell:heal');
+      L.goals.push({ type: 'survive', secs: 140, text: 'Hold until the raid breaks', short: 'Hold' }, { type: 'protect', what: 'houses', min: 2, text: 'Keep 2 cottages standing', failText: 'The raiders burned the village', short: 'Houses' });
+      L.stars.push({ type: 'win', text: 'The village stands' }, { type: 'housesLostMax', n: 0, text: 'No cottage lost' }, { type: 'killedBy', team: 'monster', by: ['village'], count: 25, text: 'Your defenders fell 25' });
       break;
     }
     default: { // siege
       L.intro = ['The sun is going down, and the woods are full of eyes.', 'Keep the people alive until dawn.'];
       L.map.clock = 0.8; L.map.freezeTime = false; L.map.dayLength = 10200;
-      L.villages.push(village({ people: 10, wardens: 3, mages: 2, prebuilt: ['cottage', 'cottage', 'cottage', 'cottage', 'cottage', 'farm', 'farm', 'well', 'lamppost', 'lamppost'] }));
+      L.villages.push(village({ people: 10, wardens: 3, mages: 1, prebuilt: ['cottage', 'cottage', 'cottage', 'cottage', 'cottage', 'farm', 'farm', 'well', 'lamppost', 'lamppost'] }));
       const waves = [['goblin', 10, 'west', 8], ['mite', 40, 'north', 30], ['torchgob', 5, 'east', 50], ['troll', 1, 'south', 70], ['goblin', 12, 'north', 95], ['skeleton', 8, 'east', 115]];
       for (const [sp, c, at, t] of waves) L.spawns.push({ species: sp, count: Math.max(1, Math.round(c * (diff + 0.25))), at, time: t, goal: 'village' });
       L.mana = { start: 100, max: 200, regen: 4.5 };
       L.loadout.push('spell:fireball', 'spell:lightning', 'spell:meteor', 'spell:frost', 'spell:rain', 'spell:earth', 'spell:heal', 'material:wall_stone', 'creature:warden');
-      L.goals.push({ type: 'survive', secs: 150, text: 'Survive until dawn' }, { type: 'people', min: 7, text: 'Keep 7 people alive', failText: 'Too many lost in the night' });
+      L.goals.push({ type: 'survive', secs: 150, text: 'Survive until dawn' }, { type: 'people', min: 8, text: 'Keep 8 people alive', failText: 'Too many lost in the night' });
       L.stars.push({ type: 'win', text: 'See the dawn' }, { type: 'peopleLostMax', n: 2, text: 'Lose 2 people at most' }, { type: 'housesLostMax', n: 0, text: 'Every house standing' });
     }
   }

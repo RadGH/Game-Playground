@@ -223,3 +223,5 @@ textarea { width: 100%; min-height: 90px; border-radius: 12px; background: #120d
 @keyframes hintglow { 50% { box-shadow: 0 4px 0 #0c0814, 0 0 22px rgba(255, 170, 70, 0.7); } }
 .level.trial { width: 100%; min-height: 96px; border-color: var(--ember); background: linear-gradient(180deg, #4a2a3a, #2a1830); }
 .level small { color: var(--dim); font-size: 13px; }
+.edge-arrow { position: absolute; left: 0; top: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #ff6a4a; text-shadow: 0 0 10px rgba(255, 80, 40, 0.9), 0 2px 0 #000; pointer-events: none !important; animation: arrowpulse 0.7s ease-in-out infinite alternate; }
+@keyframes arrowpulse { to { opacity: 0.55; } }

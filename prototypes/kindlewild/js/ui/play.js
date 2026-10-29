@@ -44,11 +44,33 @@ export function createPlay(app) {
     $('#inspect').classList.add('hidden');
   };
 
+  // arrows at the screen edge pointing at trouble that is off screen
+  const arrows = [];
+  function pointAt(x, y, secs) { arrows.push({ x, y, until: performance.now() + secs * 1000, el: null }); }
+  function drawArrows() {
+    const now = performance.now();
+    for (let k = arrows.length - 1; k >= 0; k--) {
+      const a = arrows[k];
+      if (now > a.until || !P.s) { a.el?.remove(); arrows.splice(k, 1); continue; }
+      const [sx, sy] = app.stage.toScreen(a.x, a.y);
+      const m = 34, top = 70, bottom = P.collapsed ? 60 : 250;
+      const inside = sx > m && sx < innerWidth - m && sy > top && sy < innerHeight - bottom;
+      if (!a.el) { a.el = el('div', { class: 'edge-arrow', text: '➤' }); document.getElementById('hud').append(a.el); }
+      a.el.classList.toggle('hidden', inside);
+      if (inside) continue;
+      const cx = innerWidth / 2, cy = (top + innerHeight - bottom) / 2;
+      const ang = Math.atan2(sy - cy, sx - cx);
+      const ex = Math.max(m, Math.min(innerWidth - m, sx)), ey = Math.max(top, Math.min(innerHeight - bottom, sy));
+      a.el.style.transform = `translate(${ex - 16}px, ${ey - 16}px) rotate(${ang}rad)`;
+    }
+  }
   function buzz(ms) { if (app.save.settings.shake && navigator.vibrate) try { navigator.vibrate(ms); } catch { /* not allowed */ } }
   function wireSession(s) {
     const sim = s.sim;
     sim.on('discover', (e) => app.onDiscover(e.id));
-    sim.on('announce', (e) => { toast(e.text, 'warn', 3200); });
+    sim.on('announce', (e) => { toast(e.text, 'warn', 3200); if (e.x != null) pointAt(e.x, e.y, 6); });
+    sim.on('omen', (e) => { if (e.start && e.x != null) pointAt(e.x, e.y, 8); });
+    sim.on('omen-fire', (e) => pointAt(e.x, e.y, 8));
     sim.on('omen', (e) => { if (e.warn) { banner('Omen: ' + e.name); toast(e.text, 'warn', 4000); sound('bell.toll', {}, 1000); } });
     sim.on('omen-end', (e) => toast(`${e.name} is over — +${e.essence} ✦`, 'good', 3000));
     sim.on('milestone', (e) => toast(`🏆 ${e.text} — +${e.essence} ✦`, 'disc', 3600));
@@ -335,6 +357,7 @@ export function createPlay(app) {
     if (g?.kind === 'brush' && !g.started && performance.now() - g.t0 > 90 && P.pointers.size === 1) { g.started = true; use(g.lx, g.ly); }
     const now = performance.now();
     if (now - P.hudT > 100) { P.hudT = now; hud(); }
+    if (arrows.length) drawArrows();
   };
 
   /** What the shader should draw at the cursor (brush size / spell radius / line preview). */

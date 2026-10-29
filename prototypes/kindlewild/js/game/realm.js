@@ -108,7 +108,8 @@ export function createRealm(data, cfg) {
       sim.fire('omen-fire', { x, y });
       s.terrainOp({ op: 'paint', at: [x | 0, y | 0], r: 3, mat: 'fire' });
     }
-    sim.fire('omen', { text: o.name + '!', name: o.name, start: true });
+    const first = o.creatures[0];
+    sim.fire('omen', { text: o.name + '!', name: o.name, start: true, x: first?.x, y: first?.y });
   }
   function endOmen(o) {
     R.handled++;

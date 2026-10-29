@@ -16,7 +16,7 @@ do something dramatic.
 
 | Mode | What it is |
 |---|---|
-| **Challenges** | Act I "The First Kindling", 6 levels (`data/levels.json`). Each gives its own tools (loadout), a mana pool that regenerates, goals (`js/game/objectives.js`) and three stars. A first clear unlocks its reward page. |
+| **Challenges** | Six acts × 6 levels, one file each in `data/acts/act1..6.json` (listed in `data/levels.json`): I The First Kindling, II The Gathering (creatures first), III The Alchemist's Road (reactions), IV Stormcrown (sky and weather), V The Hollow Dark (undead, slimes, void), VI Wyrmfall (dragons, volcanoes, the Elder Wyrm). An act opens when the last level of the one before is cleared. Each gives its own tools (loadout), a mana pool that regenerates, goals (`js/game/objectives.js`) and three stars. A first clear unlocks its reward page. |
 | **Daily Trial** | `js/game/trials.js`: a GENERATED challenge per day (same date = same trial everywhere): threat archetype (swarm, molten tide, wildfire, flock, wyrm, siege night) → land + side (mirrored) → numbers scaled Mon 0.75× … Sun 1.29× → loadout (archetype tools + 2 spells the player owns) → goals and stars. Saved as level id `trial-YYYY-MM-DD`; stars pay Essence like any level. `node tools/bot.mjs trials 14` checks two weeks (lose idle, win with the bot). |
 | **Sandbox** | Seven lands (`data/biomes.json` recipes) in three sizes. Endless mana by default; "Use everything" ignores what is unlocked. |
 | **Realm** | A saved world (`js/game/realm.js`, localStorage `kindlewild.realm.v1`, RLE + base64). People's **faith** speeds mana and pays Essence; **omens** (raids, swarms, wolves, dry spells, trolls, imps, slimes, the dead, a dragon from day 4) arrive every ~2-3 minutes, announced 12 s ahead; milestones pay once. |
@@ -89,3 +89,21 @@ the cloud save. There is no reports feed for static games on games.radgh.com yet
 - Liquids must try the steepest neighbour first, and thin lava must roll, or a slope floods as a puddle.
 - A creature that re-thinks every ~13 ticks can never finish a 20-tick meal — finish what you started.
 - `flatten` must loop over its blend radius, not its core radius, or it leaves a square seam (dark lines).
+
+## Round 2 (2026-10-29)
+
+- **Icons, no emoji**: every level, trial, spell and tool has a Codex pixel-art icon (`tools/art/icons.tsv` = the prompts,
+  `tools/art/run.sh` runs the batches one at a time, `tools/art/convert.sh` makes 128px nearest-neighbour webp in
+  `assets/icons/` and `data/icons.json`). `icons.js iconUrl()`; a plain letter badge stands in until an icon exists.
+  Emoji remain only on the title menu; ✦ is the currency.
+- **Mana**: a challenge gives 75% of its written pool/flow; each Deeper Well / Quicker Flow boon adds 10%
+  (`progress.challengeMana`, `session cfg.manaScale/regenScale`). Sandbox with mana uses the same scale.
+- **New**: Archer, Mage (homing `missile` shots — `creatures.missile()`), Barrier (`w.barriers` + `w.shield` cell mask:
+  hostile walkers kept out, fire/heat, lava, blasts and breath stop at the skin, folk inside unhurt), Arcane Missiles.
+- **Dragon**: resists fire/lightning/frost/magic, short frost, enrages at 60% (faster, calls wyrmlings). Species can
+  carry their own `resist` table and fury settings (elder wyrm).
+- **Goals**: `reach` (escort travellers with a `tag` to a zone), `guard` (keep N of a species/tag), `destroy` (knock down
+  a material in a zone); star `reachedMin`.
+- **Behaviour**: raiders go for roofs instead of chasing fleeing folk across the map; monsters and hunters step aside
+  when stuck; soldiers do not found villages and do not starve away from one; trolls petrify only at sunrise.
+- **Bots**: `tools/bots/act<N>.mjs` hold each act's strategies; `node tools/bot.mjs act3 2` plays an act file directly.

@@ -66,14 +66,17 @@ test('sandbox: tap casts, drag paints, two fingers do not cast', async ({ page }
   expect(errors).toEqual([]);
 });
 
-test('every Act I level opens, plays a few seconds and can be finished', async ({ page }) => {
+test('every level of every act opens, plays a moment and can be finished', async ({ page }) => {
+  test.setTimeout(400_000);
   const errors = watch(page);
   await boot(page);
-  for (const id of ['1-1', '1-2', '1-3', '1-4', '1-5', '1-6']) {
+  const ids = await page.evaluate(() => window.gameEye.app.data.levels.acts.flatMap(a => a.levels.map(l => l.id)));
+  expect(ids.length).toBe(36);
+  for (const id of ids) {
     await page.evaluate((id) => window.gameEye.startLevel(id), id);
     await expect(page.locator('.modal h2')).toContainText(' ');
     await page.locator('.modal .big.go').tap();
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(700);
     const st = await page.evaluate(() => window.gameEye.state());
     expect(st.current.level).toBe(id);
     expect(st.game.goals.length).toBeGreaterThan(0);
@@ -83,7 +86,7 @@ test('every Act I level opens, plays a few seconds and can be finished', async (
     await expect(page.locator('#challenges')).toBeVisible();
   }
   const save = await page.evaluate(() => window.gameEye.save);
-  expect(save.levels['1-6'].cleared).toBe(true);
+  expect(save.levels['6-6'].cleared).toBe(true);
   expect(save.essence).toBeGreaterThan(100);
   expect(errors).toEqual([]);
 });

@@ -58,6 +58,9 @@ export function createPlay(app) {
     sim.on('death', (e) => { if (e.species === 'dragon') banner('The dragon falls!', 2400); if (e.species === 'troll' && e.cause === 'sunlight') toast('The troll turned to stone in the sunrise!', 'good'); });
     sim.on('built', (e) => { if (P.kind !== 'challenge' && e.kind !== 'lamppost' && e.kind !== 'farm') toast(`${e.v.name} built a ${e.kind === 'stonehouse' ? 'stone house' : e.kind}`, '', 2000); });
     sim.on('meteor', () => { app.stats.meteors = (app.stats.meteors || 0) + 1; });
+    sim.on('blast', (e) => { if (!e.quiet) app.stats.blasts = (app.stats.blasts || 0) + 1; });
+    sim.on('birth', () => { app.stats.born = (app.stats.born || 0) + 1; });
+    sim.on('building-lost', () => { app.stats.burned = (app.stats.burned || 0) + 1; });
     sim.on('result', (r) => setTimeout(() => showResult(r), 1300));
   }
 
@@ -104,7 +107,8 @@ export function createPlay(app) {
   function tileFor(page) {
     const info = pageInfo(data, page);
     const art = pageArt(data, page, 32);
-    const t = el('button', { class: 'tile' + (page === P.page ? ' sel' : ''), 'data-page': page, 'aria-label': info.name });
+    const fresh = P.kind !== 'challenge' && app.save.seenPages && !app.save.seenPages.includes(page);
+    const t = el('button', { class: 'tile' + (page === P.page ? ' sel' : '') + (fresh ? ' new' : ''), 'data-page': page, 'aria-label': info.name });
     if (art) t.append(el('div', { class: 'art', style: { backgroundImage: `url(${art})` } }));
     else t.append(el('div', { class: 'emoji', style: { '--glow': info.color }, text: info.emoji }));
     t.append(el('div', { class: 'name', text: info.name }));
@@ -123,7 +127,8 @@ export function createPlay(app) {
   function select(page) {
     if (P.page === page) { infoCard(page); return; }
     P.page = page;
-    for (const t of document.querySelectorAll('#tiles .tile')) t.classList.toggle('sel', t.dataset.page === page);
+    if (app.save.seenPages && !app.save.seenPages.includes(page)) { app.save.seenPages.push(page); app.saveNow(); }
+    for (const t of document.querySelectorAll('#tiles .tile')) { t.classList.toggle('sel', t.dataset.page === page); if (t.dataset.page === page) t.classList.remove('new'); }
     renderSel();
     sound('ui.click', {}, 30);
   }

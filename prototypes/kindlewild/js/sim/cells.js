@@ -8,6 +8,13 @@ import { spawn, P } from './particles.js';
 import { hexRgb } from './materials.js';
 
 const DX = [1, 0, -1, 0, 1, -1, -1, 1];
+const FIREWORKS = [
+  [[255, 80, 160], [255, 160, 220], [255, 255, 255]],
+  [[90, 200, 255], [160, 240, 255], [255, 255, 255]],
+  [[120, 255, 120], [220, 255, 140], [255, 255, 255]],
+  [[255, 210, 60], [255, 140, 40], [255, 255, 220]],
+  [[190, 120, 255], [255, 120, 255], [140, 200, 255]],
+];
 const DY = [0, 1, 0, -1, 1, 1, -1, -1];
 
 /** Compile reactions.json against the material table. */
@@ -113,8 +120,14 @@ export function createCellRules(w, R, ps, rng, api) {
     const g = ground[i];
     if (M.explode[m] > 0) {
       setCell(w, i, 0);
-      api.blast(x, y, M.explode[m] * 2.2, M.explode[m], { by: 'powder', fire: true });
-      api.discover('chain-blast', x, y, true);
+      if (M.flag.fireworks[m]) {
+        const pal = FIREWORKS[(rng() * FIREWORKS.length) | 0];
+        api.blast(x, y, M.explode[m] * 1.6, M.explode[m] * 0.6, { by: 'powder', fire: false, color: pal[0], palette: pal, sparkScale: 3 });
+        api.discover('fireworks', x, y, true);
+      } else {
+        api.blast(x, y, M.explode[m] * 2.2, M.explode[m], { by: 'powder', fire: true });
+        api.discover('chain-blast', x, y, true);
+      }
       return;
     }
     const to = M.burnsTo[m];

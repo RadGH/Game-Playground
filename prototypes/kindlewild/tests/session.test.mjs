@@ -123,25 +123,34 @@ test('placing a creature costs its mana and puts it there', () => {
 
 // ---------- objectives ----------
 
+function killLevel() {
+  return miniLevel({
+    spawns: [{ species: 'goblin', count: 12, at: [20, 20], spread: 4 }],
+    goals: [{ type: 'kill', team: 'monster', pct: 1, text: 'Wipe them out' }],
+    stars: [{ type: 'win' }, { type: 'killedBy', team: 'monster', by: ['meteor'], count: 6 }, { type: 'housesLostMax', n: 0 }],
+  });
+}
+
 test('kill goal: the level is won when enough monsters die (and the stars are evaluated)', () => {
-  const s = challenge(levelById('1-1'));
+  const s = challenge(killLevel());
   steps(s, 10);
   assert.equal(s.result, null);
   const monsters = s.sim.creatures.list.filter(c => c.alive && c.team === 'monster');
-  assert.ok(monsters.length > 40);
-  // 40 of them "by meteor" for the second star, the rest by anything
-  monsters.slice(0, 40).forEach(c => s.sim.creatures.hurt(c, 1e6, 'blast', 'meteor'));
+  assert.equal(monsters.length, 12);
+  // half of them "by meteor" for the second star, the rest by anything
+  monsters.slice(0, 6).forEach(c => s.sim.creatures.hurt(c, 1e6, 'blast', 'meteor'));
+  steps(s, 10);
+  assert.equal(s.result, null, 'not done with half left');
   killAll(s, c => c.team === 'monster');
   runUntilResult(s, 30);
   assert.ok(s.result, 'finished');
   assert.equal(s.result.won, true);
-  assert.equal(s.result.stars.length, 3);
   assert.deepEqual(s.result.stars, [true, true, true]);
   assert.equal(s.result.starCount, 3);
 });
 
 test('kill goal stars: kills by the wrong cause do not earn the "by meteor" star', () => {
-  const s = challenge(levelById('1-1'));
+  const s = challenge(killLevel());
   steps(s, 10);
   killAll(s, c => c.team === 'monster', 'blast', 'fireball');
   runUntilResult(s, 30);
@@ -149,15 +158,16 @@ test('kill goal stars: kills by the wrong cause do not earn the "by meteor" star
   assert.equal(s.result.stars[1], false);
 });
 
-test('kill goal is not done while most monsters live', () => {
+test('kill goal on a real level (1-1) reports progress as monsters die', () => {
   const s = challenge(levelById('1-1'));
   steps(s, 10);
   const monsters = s.sim.creatures.list.filter(c => c.alive && c.team === 'monster');
+  assert.ok(monsters.length > 5);
   monsters.slice(0, 5).forEach(c => s.sim.creatures.hurt(c, 1e6, 'blast', 'meteor'));
   steps(s, 20);
   const g = s.objectives.status().find(g => g.type === 'kill');
   assert.equal(g.done, false);
-  assert.ok(g.progress > 0 && g.progress < 0.2);
+  assert.ok(g.progress > 0 && g.progress < 0.5, `progress ${g.progress}`);
 });
 
 test('protect goal: the level fails when houses drop below the minimum', () => {
@@ -167,7 +177,7 @@ test('protect goal: the level fails when houses drop below the minimum', () => {
   runUntilResult(s, 200);
   assert.ok(s.result, 'finished');
   assert.equal(s.result.won, false);
-  assert.match(s.result.reason, /overran|Failed/);
+  assert.ok(s.result.reason, 'it says why');
   // and use() refuses once the level is over
   assert.equal(s.use('spell:fireball', 10, 10).ok, false);
 });

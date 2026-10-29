@@ -204,6 +204,12 @@
    "essence": 5,
    "text": "You picked something up and threw it.",
    "hint": "Try the Grab tool."
+  },
+  "fireworks": {
+   "name": "Fireworks",
+   "essence": 10,
+   "text": "Starpowder burst into coloured stars.",
+   "hint": "Light some starpowder."
   }
  }
 }

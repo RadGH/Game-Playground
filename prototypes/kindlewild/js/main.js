@@ -22,6 +22,7 @@ const data = prepareData(raw);
 const save = PR.loadSave(data.grimoire);
 const stage = createStage(document.getElementById('world'), { quality: save.settings.quality });
 stage.shakeOn = save.settings.shake;
+stage.onAutoLow = () => { save.settings.quality = 'low'; PR.writeSave(save); toast('Switched to the Fast picture to keep things smooth (Settings to change).', '', 3600); };
 
 const app = {
   data, save, stage, stats: save.stats,
@@ -40,7 +41,7 @@ app.onDiscover = (id) => {
   const got = PR.discover(save, data.discoveries, id);
   if (!got) return;
   const d = data.discoveries.list[id];
-  toast(`✦ Discovery: <b>${d.name}</b> — ${d.text} <b>+${got}</b>`, 'disc', 4200);
+  toast(`✦ <b>${d.name}</b> +${got}<small>${d.text}</small>`, 'disc', 3400);
   app.saveNow();
 };
 app.recordLevel = (level, result) => { const g = PR.recordLevel(save, level, result); app.saveNow(); return g; };
@@ -71,6 +72,20 @@ $('#go-sandbox').addEventListener('click', () => screen('sandbox-setup'));
 $('#go-realm').addEventListener('click', () => screen('realm-setup'));
 $('#go-grimoire').addEventListener('click', () => screen('grimoire'));
 $('#go-settings').addEventListener('click', () => app.settings());
+$('#go-journal').addEventListener('click', () => {
+  const st = save.stats;
+  const mins = Math.round((st.playSecs || 0) / 60);
+  const rows = [
+    ['✦ Essence earned', save.essenceTotal], ['📖 Grimoire pages', `${save.pages.length} / ${data.grimoire.pages.length}`],
+    ['★ Stars', `${PR.starTotal(save)} / ${data.levels.acts.reduce((a, x) => a + x.levels.length * 3, 0)}`], ['🔍 Discoveries', `${save.discoveries.length} / ${Object.keys(data.discoveries.list).length}`],
+    ['☄️ Meteors dropped', st.meteors || 0], ['💥 Explosions', st.blasts || 0], ['✨ Spells cast', st.casts || 0], ['🍼 Births seen', st.born || 0],
+    ['🏚 Buildings lost', st.burned || 0], ['🏆 Levels cleared', st.levelsWon || 0], ['⏳ Time played', mins < 60 ? `${mins} min` : `${(mins / 60).toFixed(1)} h`],
+  ];
+  const list = el('ul', { class: 'goal-list' }, ...rows.map(([a, b]) => el('li', {}, el('span', { text: a }), el('b', { text: String(b) }))));
+  const rated = Object.entries(save.ratings).filter(([, r]) => r.vote);
+  const rl = rated.length ? el('p', { class: 'tip', text: 'Your ratings: ' + rated.map(([id, r]) => `${id} ${r.vote > 0 ? '👍' : '👎'}`).join('  ') }) : null;
+  modal({ title: 'Journal', body: [list, rl], buttons: [{ label: 'Close', cls: 'big go' }] });
+});
 $('#news-slot').append(app.news.button({ label: "✨ What's new" }));
 for (const b of document.querySelectorAll('.whatsnew-btn, #news-slot button')) b.classList.add('small-btn');
 

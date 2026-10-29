@@ -8,12 +8,12 @@ export const GAS_NAMES = ['none', 'smoke', 'steam', 'poison', 'spores', 'marshga
 export const GAS_LOOK = [
   [0, 0, 0, 0, 0],
   [40, 36, 38, 0.75, 0],
-  [235, 240, 245, 0.55, 0],
+  [235, 240, 245, 0.32, 0],
   [120, 220, 60, 0.55, 0.25],
   [210, 120, 255, 0.5, 0.45],
   [140, 170, 90, 0.35, 0],
 ];
-const FADE = [0, 3, 6, 4, 5, 2];
+const FADE = [0, 3, 9, 4, 5, 2];
 export const FLAMMABLE_GAS = [0, 0, 0, 0, 1, 1];
 
 export function addGas(w, x, y, kind, amount) {

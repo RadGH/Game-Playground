@@ -64,6 +64,7 @@
     { "id": "fire", "name": "Flame", "layer": "cell", "color": "#ff8a1e", "var": 40, "walk": 70, "hard": 0, "ignite": 1, "fuel": 18, "burnsTo": "empty", "burnGround": "scorched", "smoke": 1, "flame": true, "flyOver": true },
     { "id": "frostfire", "name": "Frostfire", "layer": "cell", "color": "#7ff0ff", "var": 30, "walk": 70, "hard": 0, "emit": "#38d8ff", "emitStr": 1.4, "chill": true, "lifeTicks": 60, "flyOver": true },
     { "id": "blackpowder", "name": "Blackpowder", "layer": "cell", "color": "#3b3536", "var": 26, "walk": 90, "hard": 4, "ignite": 70, "fuel": 1, "burnsTo": "empty", "explode": 4.5, "flyOver": true },
+    { "id": "starpowder", "name": "Starpowder", "layer": "cell", "color": "#c8a0ff", "var": 70, "walk": 90, "hard": 4, "ignite": 65, "fuel": 1, "burnsTo": "empty", "explode": 3.2, "emit": "#b07aff", "emitStr": 0.35, "fireworks": true, "flyOver": true },
     { "id": "runestone", "name": "Runestone", "layer": "cell", "color": "#4a3f78", "var": 16, "walk": 0, "hard": 160, "emit": "#c06bff", "emitStr": 0.9, "solid": true, "arcane": 26, "conducts": true },
     { "id": "void", "name": "Voidseed", "layer": "cell", "color": "#120a1c", "var": 6, "walk": 0, "hard": 255, "emit": "#5a1aff", "emitStr": 0.8, "devours": true, "lifeTicks": 220 },
     { "id": "ashpile", "name": "Ash heap", "layer": "cell", "color": "#8c8580", "var": 24, "walk": 85, "hard": 2, "flyOver": true, "dust": true },

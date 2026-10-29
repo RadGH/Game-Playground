@@ -10,7 +10,7 @@ export function createStage(canvas, opts = {}) {
   const st = {
     renderer, session: null, frame: null,
     cam: { x: 0, y: 0, zoom: 3 },
-    frameNo: 0, time: 0,
+    frameNo: 0, time: 0, slow: 1 / 60, autoDropped: false,
     controller: null,        // { speed(), frame(), cursorView() }
     quality: opts.quality || 'high',
     shakeOn: true,
@@ -75,6 +75,9 @@ export function createStage(canvas, opts = {}) {
     requestAnimationFrame(loop);
     const dt = Math.min(0.25, (now - last) / 1000);
     last = now;
+    // a phone that cannot keep up drops to the fast picture by itself (once)
+    st.slow = st.slow * 0.97 + dt * 0.03;
+    if (st.quality === 'high' && !st.autoDropped && st.frameNo > 120 && st.slow > 0.045) { st.autoDropped = true; st.setQuality('low'); st.onAutoLow?.(); }
     st.time += dt;
     st.frameNo++;
     const s = st.session;

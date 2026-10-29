@@ -10,6 +10,7 @@ export function freshSave(grimoire) {
     essence: 0,
     essenceTotal: 0,
     pages: grimoire.pages.filter(p => p.free).map(p => p.id),
+    seenPages: grimoire.pages.filter(p => p.free).map(p => p.id),
     levels: {},          // id -> { stars: [bool,bool,bool], best, cleared, plays }
     discoveries: [],
     spellLevels: {},
@@ -17,7 +18,7 @@ export function freshSave(grimoire) {
     ratings: {},
     seenIntro: {},
     settings: { volume: 0.7, quality: 'high', tips: true, everything: false, endless: true, shake: true },
-    stats: { meteors: 0, casts: 0, born: 0, playSecs: 0 },
+    stats: { meteors: 0, casts: 0, born: 0, playSecs: 0, blasts: 0, burned: 0, levelsWon: 0 },
     realm: null,          // the realm's own small record (the world itself is saved separately)
   };
 }
@@ -36,6 +37,7 @@ export function loadSave(grimoire) {
     const out = { ...base, ...s, settings: { ...base.settings, ...(s.settings || {}) }, stats: { ...base.stats, ...(s.stats || {}) } };
     // free pages added in a later version
     for (const p of grimoire.pages) if (p.free && !out.pages.includes(p.id)) out.pages.push(p.id);
+    if (!out.seenPages) out.seenPages = out.pages.slice();
     return out;
   } catch { return base; }
 }
@@ -127,7 +129,7 @@ export function recordLevel(save, level, result) {
   rec.plays++;
   const gained = { essence: 0, newStars: 0, firstClear: false, reward: null };
   if (result.won) {
-    if (!rec.cleared) { rec.cleared = true; gained.firstClear = true; gained.essence += earn(save, 20); if (level.reward && !save.pages.includes(level.reward)) { save.pages.push(level.reward); gained.reward = level.reward; } }
+    if (!rec.cleared) { rec.cleared = true; gained.firstClear = true; save.stats.levelsWon = (save.stats.levelsWon || 0) + 1; gained.essence += earn(save, 20); if (level.reward && !save.pages.includes(level.reward)) { save.pages.push(level.reward); gained.reward = level.reward; } }
     result.stars.forEach((st, k) => { if (st && !rec.stars[k]) { rec.stars[k] = true; gained.newStars++; gained.essence += earn(save, 10); } });
     rec.best = rec.best == null ? result.secs : Math.min(rec.best, result.secs);
   }

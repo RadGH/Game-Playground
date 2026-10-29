@@ -56,8 +56,9 @@ export function toast(text, kind = '', ms = 2600) {
   toastBox ||= document.getElementById('toasts');
   if (!toastBox) return;
   const t = el('div', { class: 'toast ' + kind, html: text });
+  t.addEventListener('pointerdown', () => t.remove());
   toastBox.append(t);
-  while (toastBox.children.length > 4) toastBox.firstChild.remove();
+  while (toastBox.children.length > 2) toastBox.firstChild.remove();
   setTimeout(() => t.classList.add('out'), ms);
   setTimeout(() => t.remove(), ms + 450);
 }

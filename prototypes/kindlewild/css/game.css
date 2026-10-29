@@ -54,8 +54,9 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .realm-strip { position: absolute; top: calc(var(--safe-t) + 58px); left: calc(var(--safe-l) + 8px); right: calc(var(--safe-r) + 8px); display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; font-size: 13px; pointer-events: none !important; }
 .realm-strip span { background: rgba(14, 10, 24, 0.75); border: 1px solid var(--edge); border-radius: 10px; padding: 3px 8px; }
 .realm-strip .omen { border-color: var(--bad); color: #ffc0c0; }
-#toasts { position: absolute; top: calc(var(--safe-t) + 90px); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none !important; }
-.toast { max-width: 86%; padding: 8px 14px; border-radius: 12px; background: rgba(20, 14, 34, 0.92); border: 1px solid var(--edge); font-size: 15px; text-align: center; animation: toastin 0.25s ease-out; }
+#toasts { position: absolute; top: calc(var(--safe-t) + 62px); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none !important; }
+.toast { max-width: 86%; padding: 6px 12px; border-radius: 12px; background: rgba(20, 14, 34, 0.9); border: 1px solid var(--edge); font-size: 14px; line-height: 1.25; text-align: center; animation: toastin 0.25s ease-out; pointer-events: auto; }
+.toast small { display: block; font-size: 12px; color: var(--dim); }
 .toast.disc { border-color: var(--gold); color: var(--gold2); box-shadow: 0 0 16px rgba(232, 184, 96, 0.35); }
 .toast.warn { border-color: var(--bad); color: #ffd0d0; }
 .toast.good { border-color: var(--good); color: #d0ffd8; }

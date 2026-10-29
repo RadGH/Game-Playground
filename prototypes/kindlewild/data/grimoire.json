@@ -380,6 +380,21 @@
    "cost": 20
   },
   {
+   "id": "creature:cow",
+   "tier": 1,
+   "cost": 12
+  },
+  {
+   "id": "creature:boar",
+   "tier": 1,
+   "cost": 14
+  },
+  {
+   "id": "creature:bee",
+   "tier": 1,
+   "cost": 10
+  },
+  {
    "id": "spell:bless",
    "tier": 2,
    "cost": 50
@@ -510,6 +525,26 @@
    "cost": 70
   },
   {
+   "id": "creature:knight",
+   "tier": 2,
+   "cost": 45
+  },
+  {
+   "id": "creature:druid",
+   "tier": 2,
+   "cost": 45
+  },
+  {
+   "id": "creature:flamewraith",
+   "tier": 2,
+   "cost": 55
+  },
+  {
+   "id": "creature:rimeling",
+   "tier": 2,
+   "cost": 40
+  },
+  {
    "id": "spell:tornado",
    "tier": 3,
    "cost": 110
@@ -579,6 +614,16 @@
    "id": "creature:wisp",
    "tier": 3,
    "cost": 50
+  },
+  {
+   "id": "creature:serpent",
+   "tier": 3,
+   "cost": 90
+  },
+  {
+   "id": "creature:unicorn",
+   "tier": 3,
+   "cost": 100
   },
   {
    "id": "spell:shower",

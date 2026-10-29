@@ -343,6 +343,19 @@ export function createCreatures(sim, species) {
       if (rng() < 0.3) spawn(sim.ps, { kind: P.ember, x: c.x, y: c.y - 1, z: 1, vz: 0.15, grav: 0.01, life: 20, rgb: [255, 140 + (rng() * 80 | 0), 30], glow: 1 });
     }
     if (sp.ignites && rng() < sp.ignites && low) ignite(w, i);
+    // bees leave flowers behind; a rimeling freezes what it floats over
+    if (sp.blooms && rng() < sp.blooms && m === 0 && (w.ground[i] === ID.grass || w.ground[i] === ID.meadow)) setCell(w, i, ID.flowers);
+    if (sp.freezes) {
+      w.temp[i] = Math.max(0, w.temp[i] - 20);
+      if (w.flag[i] & BURN) { w.flag[i] &= ~BURN; if (m === ID.fire) setCell(w, i, 0); }
+      if (m === ID.water && rng() < 0.05) setCell(w, i, ID.ice);
+      w.touch(i);
+    }
+    // guards and fighters of a village eat from its store without walking home
+    if (sp.diet === 'village' && (sp.attack || sp.ranged || sp.heal) && c.hunger > 0.6 && sim.village) {
+      const v = sim.village.list[c.village];
+      if (v && v.food > 0) { v.food -= 1; c.hunger = Math.max(0, c.hunger - 0.7); }
+    }
     if (c.frozen > 0) c.frozen--;
     // a troll caught in daylight turns to stone
     if (sp.stoneAtDawn && sim.daylight() > 0.55 && rng() < 0.01) {
@@ -389,7 +402,7 @@ export function createCreatures(sim, species) {
     }
     if (c.fleeT > 0) return;
     // villagers: the village decides
-    if (sp.kind === 'person' && sim.village && c.village != null && !sp.attack && !sp.ranged) {
+    if (sp.kind === 'person' && sim.village && c.village != null && !sp.attack && !sp.ranged && !sp.heal) {
       if (sim.village.think(c)) return;
     }
     // fighters: anything hostile nearby

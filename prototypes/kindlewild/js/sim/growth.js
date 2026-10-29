@@ -33,7 +33,7 @@ export function createGrowth(w, rng, opts = {}) {
           continue;
         }
         if (M.dryTo[g] !== 255 && !(flag[i] & WET) && rng() < 0.3) { ground[i] = M.dryTo[g]; continue; }
-        if ((g === ID.grass || g === ID.meadow) && rng() < 0.012) {
+        if ((g === ID.grass || g === ID.meadow) && rng() < 0.006) {
           // a wild meadow fills itself in
           const r = rng();
           if (g === ID.meadow && r < 0.4) setCell(w, i, ID.flowers);

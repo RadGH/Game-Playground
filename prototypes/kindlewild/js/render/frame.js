@@ -167,8 +167,9 @@ export function buildFrame(f, w, ps, extra) {
       r = r * (1 - c * 0.4) + 200 * c * 0.4; gg = gg * (1 - c * 0.3) + 235 * c * 0.3; b = b * (1 - c * 0.2) + 255 * c * 0.4;
     }
     if (er + eg + eb > 180) {
-      const k = (((y >> 3) * BW) + (x >> 3)) * 6, e = er + eg + eb;
-      lb[k] += er; lb[k + 1] += eg; lb[k + 2] += eb; lb[k + 3] += x * e; lb[k + 4] += y * e; lb[k + 5] += e;
+      // a lava sea counts for little each cell, or a flood becomes a sun
+      const k = (((y >> 3) * BW) + (x >> 3)) * 6, e = (er + eg + eb) * (cls === CLS.hot && M.liquid[m] ? 0.12 : 1);
+      const q = e / (er + eg + eb); lb[k] += er * q; lb[k + 1] += eg * q; lb[k + 2] += eb * q; lb[k + 3] += x * e; lb[k + 4] += y * e; lb[k + 5] += e;
     }
     color[o] = clamp(r); color[o + 1] = clamp(gg); color[o + 2] = clamp(b); color[o + 3] = cls * 40;
     emit[o] = clamp(er * 0.25); emit[o + 1] = clamp(eg * 0.25); emit[o + 2] = clamp(eb * 0.25); emit[o + 3] = 255;
@@ -235,15 +236,33 @@ export function buildFrame(f, w, ps, extra) {
   // lightning bolts
   if (w.bolts) for (const bolt of w.bolts) {
     const a = bolt.ttl / 8;
-    for (let s = 1; s < bolt.pts.length; s++) line(bolt.pts[s - 1], bolt.pts[s], bolt.color, a);
+    for (let s = 1; s < bolt.pts.length; s++) {
+      const p0 = bolt.pts[s - 1], p1 = bolt.pts[s];
+      line([p0[0] - 1, p0[1]], [p1[0] - 1, p1[1]], bolt.color, a * 0.6, true);
+      line([p0[0] + 1, p0[1]], [p1[0] + 1, p1[1]], bolt.color, a * 0.6, true);
+      line(p0, p1, bolt.color, a);
+      // a fork now and then
+      if ((s * 7 + bolt.pts.length) % 4 === 0 && s < bolt.pts.length - 2) line(p1, [p1[0] + ((s & 1) ? 6 : -6), p1[1] + 5], bolt.color, a * 0.7);
+    }
   }
-  function line(p0, p1, c, a) {
+  // rain clouds throw a soft shadow on the land under them
+  for (const c of w.rain) {
+    const r = c.r * 1.1, r2 = r * r;
+    for (let y = Math.max(0, (c.y - r) | 0); y < Math.min(H, c.y + r); y++) for (let x = Math.max(0, (c.x - r) | 0); x < Math.min(W, c.x + r); x++) {
+      const d2 = (x - c.x) ** 2 + (y - c.y) ** 2;
+      if (d2 > r2) continue;
+      const o = (y * W + x) * 4, k = 1 - 0.32 * (1 - d2 / r2) * (c.storm ? 1.3 : 1);
+      color[o] *= k; color[o + 1] *= k; color[o + 2] *= k * 1.05;
+    }
+  }
+  function line(p0, p1, c, a, edge) {
     const n = Math.ceil(Math.max(Math.abs(p1[0] - p0[0]), Math.abs(p1[1] - p0[1])));
     for (let s = 0; s <= n; s++) {
       const x = (p0[0] + (p1[0] - p0[0]) * s / n) | 0, y = (p0[1] + (p1[1] - p0[1]) * s / n) | 0;
       if (x < 0 || y < 0 || x >= W || y >= H) continue;
       const o = (y * W + x) * 4;
-      color[o] = 255; color[o + 1] = 255; color[o + 2] = 255; color[o + 3] = CLS.glow * 40;
+      if (edge) { color[o] = c[0]; color[o + 1] = c[1]; color[o + 2] = c[2]; } else { color[o] = 255; color[o + 1] = 255; color[o + 2] = 255; }
+      color[o + 3] = CLS.glow * 40;
       emit[o] = clamp(emit[o] + c[0] * a * 0.5); emit[o + 1] = clamp(emit[o + 1] + c[1] * a * 0.5); emit[o + 2] = clamp(emit[o + 2] + c[2] * a * 0.5);
     }
   }

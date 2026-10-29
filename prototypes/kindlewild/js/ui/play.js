@@ -28,8 +28,10 @@ export function createPlay(app) {
     P.speedIdx = 0; P.gesture = null; P.held = null;
     app.stage.setSession(session);
     const v0 = session.sim.village.list.find(v => v.alive);
+    app.stage.wholeMap = kind === 'challenge';
     app.stage.fit(level?.focus || (kind !== 'challenge' && v0 ? [v0.x, v0.y + 10] : null));
     show('hud'); show('dock'); show('dock-open', false); P.collapsed = false;
+    document.body.classList.add('playing'); dispatchEvent(new Event('resize'));
     $('#realm-strip').classList.toggle('hidden', kind !== 'realm');
     $('#hud').classList.toggle('realm', kind === 'realm');
     // first page that exists in the first tab that has one
@@ -37,12 +39,14 @@ export function createPlay(app) {
     P.page = pagesOf(P.tab)[0] || null;
     for (const t of TABS) P.pageIdx[t] = 0;
     renderTabs(); renderTiles(); renderSel();
+    setTimeout(dockH, 30);
     wireSession(session);
     if (level) showIntro(); else if (kind === 'sandbox') toast('Tap a tile, then touch the land. Two fingers move the view.', '', 4200);
   };
   P.stop = function () {
     P.s = null;
     P.amb = null; stopAmbience();
+    document.body.classList.remove('playing'); dispatchEvent(new Event('resize'));
     show('hud', false); show('dock', false); show('dock-open', false);
     $('#inspect').classList.add('hidden');
   };
@@ -92,9 +96,35 @@ export function createPlay(app) {
   }
 
   // ---------- pages / tabs / tiles ----------
-  function pagesOf(tab) {
+  const CHIPS = [['all', 'All'], ['land', 'Land'], ['liquid', 'Liquids'], ['build', 'Build'], ['glow', 'Glow'], ['wild', 'Wild']];
+  P.chip = 'all';
+  function chipOf(page) {
+    const m = data.materials.list.find(x => x.id === page.slice(9));
+    if (!m) return 'wild';
+    if (m.layer === 'ground') return 'land';
+    if (m.liquid || m.source) return 'liquid';
+    if (m.built || m.id === 'boulder' || m.id === 'obsidian' || m.id === 'glass') return 'build';
+    if (m.emit) return 'glow';
+    return 'wild';
+  }
+  function renderChips() {
+    const box = $('#chips');
+    const on = P.tab === 'material' && pagesOf('material', true).length > 10;
+    box.classList.toggle('hidden', !on);
+    if (!on) return;
+    box.innerHTML = '';
+    const all = pagesOf('material', true);
+    for (const [id, label] of CHIPS) {
+      if (id !== 'all' && !all.some(p => chipOf(p) === id)) continue;
+      const b = el('button', { class: P.chip === id ? 'on' : '', text: label });
+      b.addEventListener('click', () => { P.chip = id; P.pageIdx.material = 0; renderChips(); renderTiles(); });
+      box.append(b);
+    }
+  }
+  function pagesOf(tab, unfiltered) {
     const s = P.s;
     if (!s) return [];
+    if (tab === 'material' && !unfiltered && P.chip !== 'all') return pagesOf(tab, true).filter(p => chipOf(p) === P.chip);
     if (s.level) return s.level.loadout.filter(p => p.startsWith(tab + ':'));
     const src = s.cfg.everything ? data.grimoire.pages.map(p => p.id) : app.save.pages;
     const order = data.grimoire.pages.map(p => p.id);
@@ -105,7 +135,11 @@ export function createPlay(app) {
     const wpx = tiles.clientWidth || (innerWidth - 80);
     const tileW = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tile')) || 64;
     const cols = Math.max(3, Math.floor((wpx + 6) / (tileW + 6)));
-    const rows = innerHeight < 520 ? 1 : 2;
+    const land = innerWidth > innerHeight && innerHeight < 520;
+    // one row is enough when this session's biggest tab fits in one (a challenge with few tools)
+    const most = Math.max(...TABS.map(t => pagesOf(t, true).length));
+    const rows = land ? Math.max(2, Math.floor((innerHeight - 230) / (tileW + 6))) : most <= cols ? 1 : 2;
+    document.getElementById('tiles').style.minHeight = rows === 1 ? 'var(--tile)' : '';
     return { cols, rows, per: cols * rows };
   }
   function renderTabs() {
@@ -116,6 +150,7 @@ export function createPlay(app) {
     }
   }
   function renderTiles() {
+    renderChips();
     const box = $('#tiles');
     box.innerHTML = '';
     const list = pagesOf(P.tab);
@@ -140,7 +175,7 @@ export function createPlay(app) {
     else t.append(el('div', { class: 'emoji', style: { '--glow': info.color }, text: info.emoji }));
     t.append(el('div', { class: 'name', text: info.name }));
     const cost = P.s.costOf(page, 0, 0, {});
-    if (cost && !P.s.endless) t.append(el('div', { class: 'cost', text: page.startsWith('material:') ? `${cost < 0.1 ? '·' : cost}/px` : Math.ceil(cost) }));
+    if (cost && !P.s.endless) t.append(el('div', { class: 'cost', text: page.startsWith('material:') ? `${+cost.toFixed(2)}` : Math.ceil(cost) }));
     t.append(el('div', { class: 'cd', style: { transform: 'scaleY(0)' } }));
     // tap selects; long press shows the card
     let lp = 0, longDone = false;
@@ -178,7 +213,7 @@ export function createPlay(app) {
       if (!P.s.endless) sub += d.aim === 'line' && !d.flat ? ` · ${cost}/cell` : ` · ${cost} mana`;
       const lv = P.s.spellLevels[page.slice(6)];
       if (lv) sub += ` · power ${'+'.repeat(lv)}`;
-    } else if (page.startsWith('material:')) sub = 'Drag to paint';
+    } else if (page.startsWith('material:')) sub = 'Drag to paint' + (!P.s.endless ? ` · ${+cost.toFixed(2)} mana a cell (brush ${P.brush}: ~${Math.max(1, Math.round(Math.PI * P.brush * P.brush * cost))})` : '');
     else if (page.startsWith('creature:')) sub = 'Tap to place' + (!P.s.endless ? ` · ${cost} mana` : '');
     else sub = pageInfo(data, page).desc;
     $('#sel-sub').textContent = sub;
@@ -190,7 +225,7 @@ export function createPlay(app) {
     const art = pageArt(data, page, 48);
     const pic = art ? el('div', { style: { width: '72px', height: '72px', margin: '0 auto', backgroundImage: `url(${art})`, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', imageRendering: 'pixelated' } }) : el('div', { style: { fontSize: '54px', textAlign: 'center', fontFamily: 'system-ui' }, text: info.emoji });
     const cost = P.s.costOf(page, 0, 0, {});
-    modal({ title: info.name, body: [pic, el('p', { text: info.desc || '' }), !P.s.endless && cost ? el('p', { class: 'tip', text: page.startsWith('material:') ? `${cost} mana a cell` : `${Math.ceil(cost)} mana` }) : null], buttons: [{ label: 'Use it', cls: 'big go', onClick: () => select(page) }, { label: 'Close', cls: 'small-btn' }] });
+    modal({ title: info.name, body: [pic, el('p', { text: info.desc || '' }), cost ? el('p', { class: 'tip', text: (page.startsWith('material:') ? `${+cost.toFixed(2)} mana a cell` : `${Math.ceil(cost)} mana`) + (P.s.endless ? ' (free here: endless mana)' : '') }) : null], buttons: [{ label: 'Use it', cls: 'big go', onClick: () => select(page) }, { label: 'Close', cls: 'small-btn' }] });
   }
 
   // dock buttons
@@ -203,7 +238,9 @@ export function createPlay(app) {
   $('#btn-collapse').addEventListener('click', () => setCollapsed(true));
   $('#dock-open').addEventListener('click', () => setCollapsed(false));
   $('#sel-name').parentElement.addEventListener('click', () => P.page && infoCard(P.page));
-  function setCollapsed(c) { P.collapsed = c; show('dock', !c); show('dock-open', c); }
+  function setCollapsed(c) { P.collapsed = c; show('dock', !c); show('dock-open', c); dockH(); }
+  function dockH() { const d = document.getElementById('dock'); const land = innerWidth > innerHeight && innerHeight < 520; document.documentElement.style.setProperty('--dock-h', (P.collapsed || land ? 70 : (d.offsetHeight || 200) + 8) + 'px'); }
+  addEventListener('resize', () => setTimeout(dockH, 50));
   // swipe the tile grid to change page
   { let sx = null; const tiles = $('#tiles');
     tiles.addEventListener('pointerdown', (e) => { sx = e.clientX; });
@@ -398,7 +435,7 @@ export function createPlay(app) {
     if (s.objectives) {
       const st = s.objectives.status();
       const main = st.find(g => !g.keep && !g.done) || st[0];
-      text = main ? `🎯 ${main.label || main.text}` : '';
+      text = main ? `${main.short || main.text}${main.label ? ' ' + main.label : ''}` : '';
       const keep = st.find(g => g.keep && g.progress < 0.75);
       if (keep && !keep.failed) text += ' ⚠';
     }
@@ -411,6 +448,8 @@ export function createPlay(app) {
       if (got) app.earn(got);
     }
     $('#goal-text').textContent = text;
+    { const w = s.sim.world; const a = Math.atan2(w.wind.y, w.wind.x); const st = w.wind.strength;
+      const ar = $('#wind-arrow'); ar.style.transform = `rotate(${a}rad)`; ar.style.opacity = String(0.45 + Math.min(1, st / 2.5) * 0.55); ar.style.fontSize = (12 + Math.min(3, st) * 4) + 'px'; }
     // ambience follows the world: a blaze crackles, rain patters, nights are windy, days are birdsong
     const w = s.sim.world;
     const want = w.stats.burning > 80 ? 'ambience.fire' : w.rain.length ? 'ambience.rain.light' : s.sim.daylight() < 0.25 ? 'ambience.wind' : 'ambience.forest';
@@ -480,7 +519,7 @@ export function createPlay(app) {
     const was = P.s.paused; P.s.paused = true;
     const buttons = [{ label: '▶ Resume', cls: 'big go' }];
     if (P.kind === 'challenge') buttons.push({ label: '↻ Restart', onClick: () => app.restart() }, { label: '🎯 Goals', onClick: () => setTimeout(showGoals, 50) });
-    if (P.kind === 'sandbox') buttons.push({ label: '🌗 Day / night', onClick: () => { const w = P.s.sim.world; w.clock = (w.clock + 0.5) % 1; } }, { label: '↻ New land', onClick: () => app.restart() });
+    if (P.kind === 'sandbox') buttons.push({ label: '🌗 Day / night', onClick: () => { const w = P.s.sim.world; w.clock = P.s.sim.daylight() > 0.4 ? 0.9 : 0.42; } }, { label: '↻ New land', onClick: () => app.restart() });
     if (P.kind === 'realm') buttons.push({ label: '📜 Realm', onClick: () => setTimeout(realmPanel, 50) });
     if (P.kind !== 'challenge') buttons.push({ label: '📖 Grimoire', onClick: () => setTimeout(() => app.openGrimoire(), 50) });
     buttons.push({ label: '⚙ Settings', onClick: () => setTimeout(() => app.settings(), 50) }, { label: "✨ What's new", onClick: () => app.news.open() }, { label: '! Report a problem', onClick: () => setTimeout(() => app.report(), 50) }, { label: P.kind === 'realm' ? '💾 Save and leave' : '⌂ Leave', cls: 'small-btn', onClick: () => app.quit() });

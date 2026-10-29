@@ -31,7 +31,7 @@ export function createWeather(w, ps, rng, api) {
         const a = rng() * Math.PI * 2, rr = Math.sqrt(rng()) * c.r;
         const x = c.x + Math.cos(a) * rr, y = c.y + Math.sin(a) * rr;
         if (x < 0 || y < 0 || x >= W || y >= H) continue;
-        spawn(ps, { kind: P.drop, mat: c.acid ? ID.acid : c.holy ? ID.holy : ID.water, x, y: y - 6, z: 6, vx: w.wind.x * 0.1, vy: 1, vz: -0.4, grav: 0.05, life: 30, rgb: c.acid ? [160, 255, 60] : c.holy ? [255, 230, 150] : [150, 190, 255], glow: c.acid || c.holy ? 0.4 : 0 });
+        spawn(ps, { kind: P.drop, mat: c.acid ? ID.acid : c.holy ? ID.holy : ID.water, x, y: y - 6, z: 6, vx: w.wind.x * 0.1, vy: 1, vz: -0.4, grav: 0.05, life: 30, rgb: c.acid ? [160, 255, 60] : c.holy ? [255, 230, 150] : [190, 220, 255], glow: c.acid || c.holy ? 0.4 : 0.15 });
       }
       // under the cloud: everything gets wet, fires drown
       for (let d = 0; d < drops * 3; d++) {

@@ -118,7 +118,8 @@ void main() {
     col += light * 0.25;
   } else if (cls == 2.0) {
     float pulse = vnoise(wp * 0.35 + vec2(time * 0.8, -time * 0.5));
-    col = albedo * (0.75 + pulse * 0.6) + light * 0.2;
+    col = albedo * (0.55 + pulse * 0.45) + light * 0.08;
+    self *= 0.35;   // lava lights its banks, not itself into a white sheet
   } else if (cls == 3.0) {
     col += vec3(1.0) * step(0.97, hash(cell + floor(time * 1.5))) * 0.4;
   } else if (cls == 6.0) {

@@ -40,6 +40,7 @@ export function createRealm(data, cfg) {
   const s = createSession(data, { mode: 'realm', W: cfg.W ?? 256, H: cfg.H ?? 256, seed: cfg.seed, recipe: cfg.recipe || 'greenvale', unlocked: cfg.unlocked, spellLevels: cfg.spellLevels, manaMax: cfg.mana.max, manaRegen: 1, manaStart: cfg.mana.max * 0.6, discovered: cfg.discovered });
   const sim = s.sim, w = sim.world;
   w.dayLength = 3600 * 2; // a realm day = 4 minutes
+  w.popScale = 0.6;       // a realm runs for hours: keep the herds modest
   const R = s.realm = {
     day: 0, faith: 0, faithTotal: 0, essenceOwed: 0, omen: null, nextOmen: 90 * TPS, milestones: cfg.milestones || [], handled: 0,
     mana: cfg.mana, log: [],

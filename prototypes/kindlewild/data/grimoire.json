@@ -219,6 +219,24 @@
    "free": true
   },
   {
+   "id": "material:lava",
+   "tier": 0,
+   "mana": 0.6,
+   "free": true
+  },
+  {
+   "id": "material:oil",
+   "tier": 0,
+   "mana": 0.3,
+   "free": true
+  },
+  {
+   "id": "material:blackpowder",
+   "tier": 0,
+   "mana": 0.5,
+   "free": true
+  },
+  {
    "id": "spell:meteor",
    "tier": 1,
    "cost": 30
@@ -249,28 +267,10 @@
    "cost": 10
   },
   {
-   "id": "material:lava",
-   "tier": 1,
-   "cost": 25,
-   "mana": 0.6
-  },
-  {
-   "id": "material:oil",
-   "tier": 1,
-   "cost": 15,
-   "mana": 0.3
-  },
-  {
    "id": "material:ice",
    "tier": 1,
    "cost": 15,
    "mana": 0.2
-  },
-  {
-   "id": "material:blackpowder",
-   "tier": 1,
-   "cost": 30,
-   "mana": 0.5
   },
   {
    "id": "material:starpowder",

@@ -75,7 +75,7 @@ export function createSession(rawData, cfg = {}) {
       const at = vc.at ? { x: vc.at[0], y: vc.at[1] } : sites[k];
       if (!at) return;
       if (vc.at) clearArea(at.x, at.y, 13);
-      sim.village.found(at.x, at.y, { people: vc.people ?? 5, prebuilt: vc.prebuilt, wardens: vc.wardens, mages: vc.mages, food: vc.food, wood: vc.wood, stone: vc.stone });
+      sim.village.found(at.x, at.y, { name: vc.name, people: vc.people ?? 5, prebuilt: vc.prebuilt, wardens: vc.wardens, mages: vc.mages, food: vc.food, wood: vc.wood, stone: vc.stone });
     });
   }
   const herds = level?.herds ?? s.info.recipe.herds ?? [];

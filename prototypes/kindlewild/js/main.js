@@ -142,7 +142,9 @@ function drawChallenges() {
     el('small', { text: `${['', 'Gentle', 'Fair', 'Tough', 'Fierce'][Math.min(4, Math.max(1, Math.round((T.difficulty - 0.6) * 6)))]} · a new one every day` }),
     el('div', { class: 'stars' }, ...[0, 1, 2].map(k => el('i', { class: trec?.stars[k] ? 'on' : '', text: '★' }))));
   tb.addEventListener('click', () => app.startLevel(T));
-  box.append(el('div', { class: 'act' }, el('h3', { text: '🎲 Daily Trial' }), tb));
+  const trialBox = el('div', { class: 'act' }, el('h3', { text: '🎲 Daily Trial' }), tb);
+  const newcomer = !save.levels['1-1']?.cleared;
+  if (!newcomer) box.append(trialBox);
   for (const act of data.levels.acts) {
     const stars = act.levels.reduce((a, l) => a + (save.levels[l.id]?.stars.filter(Boolean).length || 0), 0);
     const list = el('div', { class: 'levels' });
@@ -158,6 +160,7 @@ function drawChallenges() {
     });
     box.append(el('div', { class: 'act' }, el('h3', { text: act.name }), el('p', { text: `${act.blurb}  ★ ${stars}/${act.levels.length * 3}` }), list));
   }
+  if (newcomer) { trialBox.classList.add('dim'); box.append(trialBox); }
   box.append(el('p', { class: 'tip', text: 'More acts are coming. Stars and first clears pay Essence — spend it in the Grimoire.' }));
 }
 
@@ -278,7 +281,10 @@ function drawGrimoire() {
     for (let t = 0; t <= tiers; t++) {
       const open = PR.tierOpen(save, G, t);
       const pages = el('div', { class: 'pages' });
-      for (const p of G.pages.filter(q => q.tier === t)) {
+      const ownedBox = el('div', { class: 'pages' });
+      const inTier = G.pages.filter(q => q.tier === t);
+      const notOwned = inTier.filter(q => !save.pages.includes(q.id)).sort((a, b) => (PR.pageRefusal(save, G, a.id) ? 1 : 0) - (PR.pageRefusal(save, G, b.id) ? 1 : 0) || a.cost - b.cost);
+      for (const p of [...notOwned, ...inTier.filter(q => save.pages.includes(q.id))]) {
         const owned = save.pages.includes(p.id);
         const why = owned ? null : PR.pageRefusal(save, G, p.id);
         const info = pageInfo(data, p.id);
@@ -294,9 +300,12 @@ function drawGrimoire() {
           buttons.push({ label: 'Close', cls: 'small-btn' });
           modal({ title: info.name, body, buttons });
         });
-        pages.append(b);
+        (owned ? ownedBox : pages).append(b);
       }
-      box.append(el('div', { class: 'tier' }, el('h3', {}, `${G.tierNames[t]}`, el('small', { text: open ? '' : `opens after ${G.opensAt[t]} ${G.tierNames[t - 1]} pages` })), pages));
+      const nOwned = ownedBox.children.length;
+      const fold = nOwned ? el('details', { class: 'owned' }, el('summary', { text: `✓ ${nOwned} page${nOwned > 1 ? 's' : ''} you own` }), ownedBox) : null;
+      const tierBox = el('div', { class: 'tier' }, el('h3', {}, `${G.tierNames[t]}`, el('small', { text: open ? `${notOwned.length} to learn` : `opens after ${G.opensAt[t]} ${G.tierNames[t - 1]} pages` })), notOwned.length ? pages : null, fold);
+      if (notOwned.length && open) box.insertBefore(tierBox, box.querySelector('.tier.done') || null); else { tierBox.classList.add(notOwned.length ? 'later' : 'done'); box.append(tierBox); }
     }
   } else if (grimTab === 'upgrades') {
     box.append(el('p', { class: 'tip', text: 'Empower a spell you know: each level makes it 20% bigger and stronger.' }));

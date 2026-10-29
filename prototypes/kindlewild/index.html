@@ -25,6 +25,7 @@
       <span class="mana-text"><b id="mana-num">0</b><small id="mana-regen"></small></span>
     </div>
     <button class="goal-chip" id="goal-chip" aria-label="Goals"><span id="goal-text">Sandbox</span></button>
+    <div class="wind" id="wind" title="Wind"><span id="wind-arrow">➤</span></div>
     <button class="icon-btn" id="btn-speed" aria-label="Speed">▶</button>
     <button class="icon-btn report" id="btn-report" aria-label="Report a problem">!</button>
   </div>
@@ -46,6 +47,7 @@
     <button class="icon-btn small" id="btn-hand" aria-label="Move the view" title="Move the view with one finger">✋</button>
     <button class="icon-btn small" id="btn-collapse" aria-label="Hide the tools">▾</button>
   </div>
+  <div class="chips hidden" id="chips"></div>
   <div class="dock-tiles">
     <button class="page-arrow" id="page-prev" aria-label="Previous page">‹</button>
     <div class="tiles" id="tiles"></div>
@@ -95,7 +97,7 @@
     <h3>Size</h3>
     <div class="seg" id="size-seg"><button data-v="small">Small</button><button data-v="medium" class="on">Medium</button><button data-v="large">Large</button></div>
     <label class="toggle"><input type="checkbox" id="endless" checked> Endless mana</label>
-    <label class="toggle"><input type="checkbox" id="everything"> Use everything (even pages you have not unlocked)</label>
+    <label class="toggle"><input type="checkbox" id="everything"> Unlock every page here (try anything; your Grimoire is not changed)</label>
     <button class="big go" id="start-sandbox">Begin</button>
   </div>
 </section>

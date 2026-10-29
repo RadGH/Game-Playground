@@ -75,7 +75,7 @@ export function createObjectives(s, level) {
           const killed = killsOf(g);
           const total = g.count ?? Math.max(1, Math.ceil((countAlive(g) + allDeathsOf(g)) * (g.pct ?? 1)));
           g.progress = Math.min(1, killed / total);
-          g.label = `${killed} / ${total}`;
+          g.label = `${Math.min(killed, total)}/${total}`;
           if (killed >= total) g.done = true;
           break;
         }
@@ -118,6 +118,7 @@ export function createObjectives(s, level) {
         case 'contain':
           if (s.stats.ticks % 30 === 0 && zoneHas(g.material, g.zone)) g.failed = true;
           g.progress = g.failed ? 0 : 1;
+          g.label = g.failed ? 'breached' : 'safe';
           break;
         case 'extinguish':
           g.progress = t < (g.secs ?? 0) ? 0 : w.stats.burning === 0 ? 1 : 0;
@@ -161,7 +162,7 @@ export function createObjectives(s, level) {
   }
 
   O.status = function () {
-    return goals.map(g => ({ text: g.text, type: g.type, done: g.done, failed: g.failed, progress: g.progress, label: g.label, keep: ['protect', 'people', 'contain'].includes(g.type) }));
+    return goals.map(g => ({ text: g.text, short: g.short, type: g.type, done: g.done, failed: g.failed, progress: g.progress, label: g.label, keep: ['protect', 'people', 'contain'].includes(g.type) }));
   };
   O.starsPreview = () => (level.stars || []).map(st => ({ text: st.text, met: s.result ? null : starMet(st) }));
   return O;

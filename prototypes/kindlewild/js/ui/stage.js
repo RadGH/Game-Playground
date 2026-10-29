@@ -17,9 +17,11 @@ export function createStage(canvas, opts = {}) {
     onFrame: null,
   };
   let dpr = 1;
+  // the view is the canvas, which in landscape stops where the tool column starts
+  const VW = () => canvas.clientWidth || innerWidth;
   function resize() {
     dpr = st.quality === 'low' ? 1 : Math.min(2, window.devicePixelRatio || 1);
-    renderer.resize(Math.round(innerWidth * dpr), Math.round(innerHeight * dpr));
+    renderer.resize(Math.round(VW() * dpr), Math.round(innerHeight * dpr));
     st.clamp();
   }
   addEventListener('resize', resize);
@@ -32,10 +34,11 @@ export function createStage(canvas, opts = {}) {
   /** Frame the world: fill the width on a phone, or the height on a wide screen. */
   st.fit = function (focus) {
     const w = st.session.sim.world;
-    const top = 60, bottom = innerHeight > 520 ? 230 : 120;
-    const avW = innerWidth, avH = Math.max(200, innerHeight - top - bottom);
+    const land = innerWidth > innerHeight && innerHeight < 520;
+    const top = 60, bottom = land ? 10 : 230;
+    const avW = VW(), avH = Math.max(200, innerHeight - top - bottom);
     st.cam.zoom = Math.max(1.2, Math.min(avW / w.W, avH / w.H) * 1.0);
-    if (innerWidth < 600) st.cam.zoom = Math.max(st.cam.zoom, avW / w.W, Math.min(3, avW / 120));
+    if (VW() < 600 && !st.wholeMap) st.cam.zoom = Math.max(st.cam.zoom, avW / w.W, Math.min(3, avW / 120));
     st.cam.x = focus ? focus[0] : w.W / 2;
     st.cam.y = focus ? focus[1] : w.H / 2 + (bottom - top) / 2 / st.cam.zoom;
     st.minZoom = Math.min(avW / w.W, avH / w.H) * 0.8;
@@ -46,17 +49,17 @@ export function createStage(canvas, opts = {}) {
     const w = st.session.sim.world;
     st.cam.zoom = Math.max(st.minZoom || 0.8, Math.min(24, st.cam.zoom));
     const z = st.cam.zoom;
-    const hw = innerWidth / 2 / z, hh = innerHeight / 2 / z;
+    const hw = VW() / 2 / z, hh = innerHeight / 2 / z;
     // the view may show a little of the dark beyond the edge, never mostly dark; the bottom
     // allows for the dock and the top for the bar
     const out = Math.min(hw, hh) * 0.3;
-    const top = 60 / z, bottom = (innerHeight > 520 ? 230 : 120) / z;
+    const top = 60 / z, bottom = (innerWidth > innerHeight && innerHeight < 520 ? 10 : 230) / z;
     const fit = (c, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, c)));
     st.cam.x = fit(st.cam.x, hw - out, w.W - hw + out);
     st.cam.y = fit(st.cam.y, hh - out - top, w.H - hh + out + bottom);
   };
-  st.toWorld = (cx, cy) => [st.cam.x + (cx - innerWidth / 2) / st.cam.zoom, st.cam.y + (cy - innerHeight / 2) / st.cam.zoom];
-  st.toScreen = (wx, wy) => [(wx - st.cam.x) * st.cam.zoom + innerWidth / 2, (wy - st.cam.y) * st.cam.zoom + innerHeight / 2];
+  st.toWorld = (cx, cy) => [st.cam.x + (cx - VW() / 2) / st.cam.zoom, st.cam.y + (cy - innerHeight / 2) / st.cam.zoom];
+  st.toScreen = (wx, wy) => [(wx - st.cam.x) * st.cam.zoom + VW() / 2, (wy - st.cam.y) * st.cam.zoom + innerHeight / 2];
   st.panFrom = (cam, dx, dy) => { st.cam.x = cam.x - dx / st.cam.zoom; st.cam.y = cam.y - dy / st.cam.zoom; st.clamp(); };
   st.zoomAt = (cx, cy, k) => {
     const [wx, wy] = st.toWorld(cx, cy);
@@ -68,8 +71,8 @@ export function createStage(canvas, opts = {}) {
     st.cam.zoom = cam0.zoom * k;
     st.clamp();
     // keep the world point that was under the fingers' midpoint under it
-    const wx = cam0.x + (mx0 - innerWidth / 2) / cam0.zoom, wy = cam0.y + (my0 - innerHeight / 2) / cam0.zoom;
-    st.cam.x = wx - (mx - innerWidth / 2) / st.cam.zoom;
+    const wx = cam0.x + (mx0 - VW() / 2) / cam0.zoom, wy = cam0.y + (my0 - innerHeight / 2) / cam0.zoom;
+    st.cam.x = wx - (mx - VW() / 2) / st.cam.zoom;
     st.cam.y = wy - (my - innerHeight / 2) / st.cam.zoom;
     st.clamp();
   };
@@ -143,7 +146,7 @@ export function createStage(canvas, opts = {}) {
     const t = w.clock;
     const a = (t - 0.25) * Math.PI * 2;
     const warm = Math.max(0, 1 - Math.abs(day - 0.35) / 0.35) * (day < 0.98 ? 1 : 0);
-    const night = [0.34, 0.37, 0.64], noon = [1.12, 1.1, 1.04], dusk = [1.1, 0.68, 0.46];
+    const night = [0.3, 0.33, 0.72], noon = [1.12, 1.1, 1.04], dusk = [1.1, 0.68, 0.46];
     const amb = [0, 1, 2].map(k => night[k] + (noon[k] - night[k]) * day + (dusk[k] - noon[k]) * warm * 0.55 * day);
     const sunUp = Math.sin(a);
     const sun = sunUp > -0.05 ? [Math.cos(a) * 0.9, 0.45, Math.max(0.18, sunUp)] : [-Math.cos(a) * 0.6, -0.3, 0.6];
@@ -161,3 +164,4 @@ export function createStage(canvas, opts = {}) {
   resize();
   return st;
 }
+

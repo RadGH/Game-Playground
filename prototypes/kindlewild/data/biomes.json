@@ -1,7 +1,7 @@
 {
   "about": "Biomes for the map generator (js/sim/mapgen.js). ground = the floor; scatter = cells sprinkled on it with a chance each; a biome is picked per cell from height, moisture and the recipe's climate.",
   "biomes": {
-    "meadow":  { "ground": "meadow", "scatter": [["flowers", 0.05], ["tallgrass", 0.07], ["tree", 0.006], ["bush", 0.01]] },
+    "meadow":  { "ground": "meadow", "scatter": [["flowers", 0.02], ["tallgrass", 0.07], ["tree", 0.006], ["bush", 0.01]] },
     "grass":   { "ground": "grass", "scatter": [["tallgrass", 0.08], ["tree", 0.012], ["bush", 0.015], ["boulder", 0.002]] },
     "forest":  { "ground": "grass", "scatter": [["tree", 0.42], ["bush", 0.05], ["mushroom", 0.004]] },
     "pines":   { "ground": "snow", "scatter": [["pine", 0.3], ["boulder", 0.004]] },

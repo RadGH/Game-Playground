@@ -43,18 +43,18 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 #hud > * { pointer-events: auto; }
 .topbar { position: absolute; top: calc(var(--safe-t) + 8px); left: calc(var(--safe-l) + 8px); right: calc(var(--safe-r) + 8px); display: flex; gap: 6px; align-items: center; }
-.mana { position: relative; flex: 1 1 auto; min-width: 118px; height: 32px; border-radius: 16px; background: rgba(14, 10, 24, 0.85); border: 1px solid #5a4a8a; overflow: hidden; }
+.mana { position: relative; flex: 1 1 auto; min-width: 104px; height: 32px; border-radius: 16px; background: rgba(14, 10, 24, 0.85); border: 1px solid #5a4a8a; overflow: hidden; }
 .mana-fill { position: absolute; inset: 0; width: 50%; background: linear-gradient(90deg, var(--mana1), var(--mana2)); box-shadow: 0 0 12px var(--mana2); transition: width 0.15s; }
 .mana-ghost { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: rgba(255, 255, 255, 0.35); }
 .mana-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 16px; text-shadow: 0 1px 2px #000; }
 .mana-text small { color: #d8c8ff; font-size: 12px; }
 .mana.flash { animation: manaflash 0.4s; }
 @keyframes manaflash { 0%, 100% { border-color: #5a4a8a; } 50% { border-color: var(--bad); box-shadow: 0 0 14px var(--bad); } }
-.goal-chip { flex: 0 1 auto; min-width: 0; max-width: 38%; height: 44px; padding: 0 12px; border-radius: 12px; background: rgba(30, 22, 48, 0.85); border: 1px solid var(--gold); color: var(--gold2); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.goal-chip { flex: 0 1 auto; min-width: 0; max-width: 40%; height: 44px; padding: 0 8px; font-size: 14px !important; border-radius: 12px; background: rgba(30, 22, 48, 0.85); border: 1px solid var(--gold); color: var(--gold2); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .realm-strip { position: absolute; top: calc(var(--safe-t) + 58px); left: calc(var(--safe-l) + 8px); right: calc(var(--safe-r) + 8px); display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; font-size: 13px; pointer-events: none !important; }
 .realm-strip span { background: rgba(14, 10, 24, 0.75); border: 1px solid var(--edge); border-radius: 10px; padding: 3px 8px; }
 .realm-strip .omen { border-color: var(--bad); color: #ffc0c0; }
-#toasts { position: absolute; top: calc(var(--safe-t) + 62px); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none !important; }
+#toasts { position: absolute; top: auto; bottom: calc(var(--safe-b) + var(--dock-h, 210px)); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none !important; }
 .toast { max-width: 86%; padding: 6px 12px; border-radius: 12px; background: rgba(20, 14, 34, 0.9); border: 1px solid var(--edge); font-size: 14px; line-height: 1.25; text-align: center; animation: toastin 0.25s ease-out; pointer-events: auto; }
 .toast small { display: block; font-size: 12px; color: var(--dim); }
 .toast.disc { border-color: var(--gold); color: var(--gold2); box-shadow: 0 0 16px rgba(232, 184, 96, 0.35); }
@@ -225,4 +225,39 @@ textarea { width: 100%; min-height: 90px; border-radius: 12px; background: #120d
 .level small { color: var(--dim); font-size: 13px; }
 .edge-arrow { position: absolute; left: 0; top: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #ff6a4a; text-shadow: 0 0 10px rgba(255, 80, 40, 0.9), 0 2px 0 #000; pointer-events: none !important; animation: arrowpulse 0.7s ease-in-out infinite alternate; }
 @keyframes arrowpulse { to { opacity: 0.55; } }
-#hud.realm #toasts { top: calc(var(--safe-t) + 96px); }
+
+/* review fixes */
+body, button { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.num, .mana-text, .tile .cost, .essence-pill, .goal-chip, .level b, .star-row, .essence-gain, .pips, .page .price, .row-item button, .goal-list small, .goal-list b, .realm-strip, #brush-size { font-family: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; font-weight: 700; }
+.wind { width: 36px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: rgba(30, 22, 48, 0.82); border: 1px solid var(--edge); color: #cfe8ff; }
+.wind span { display: inline-block; transition: transform 0.4s; }
+.page-arrow { width: 36px; }
+.icon-btn.small { min-width: 44px; height: 44px; }
+.tiles { min-height: calc(var(--tile) * 2 + 6px); align-content: start; }
+#title { overflow-y: auto; justify-content: flex-start; }
+#title .title-card { margin: auto 0; padding: 12px 0; }
+details.owned summary { cursor: pointer; color: var(--dim); min-height: 44px; display: flex; align-items: center; }
+/* landscape phone: the tools become a column on the right */
+@media (orientation: landscape) and (max-height: 520px) {
+  :root { --tile: 52px; }
+  #dock { left: auto; right: 0; top: 0; bottom: 0; width: min(46vw, 330px); transform: none; border-top: 0; border-left: 1px solid rgba(232, 184, 96, 0.35); display: flex; flex-direction: column; padding-top: calc(var(--safe-t) + 6px); }
+  #dock .dock-tiles { flex: 1 1 auto; }
+  #dock .tiles { min-height: 0; }
+  .dock-tabs button { min-height: 44px; }
+  .topbar { right: calc(min(46vw, 330px) + 8px); }
+  #toasts { right: min(46vw, 330px); }
+  .dock-open { left: auto; right: 12px; transform: none; }
+  body.playing #world { width: calc(100% - min(46vw, 330px)); }
+}
+.act.dim { opacity: 0.7; }
+.act.dim .level.trial { border-color: #4a3a6a; background: #241a3a; }
+/* What's new in the game's own colours */
+.wn-modal .wn-panel { background: linear-gradient(180deg, #2a1f44, #1a1330) !important; color: var(--text) !important; border: 2px solid var(--gold) !important; font-family: var(--font); }
+.wn-modal .wn-head h2, .wn-modal .wn-entry h3 { color: var(--gold2) !important; font-family: var(--font); }
+.wn-modal .wn-sub, .wn-modal time { color: var(--dim) !important; }
+.wn-modal .wn-entry { background: rgba(10, 8, 20, 0.45) !important; border-color: var(--edge) !important; color: var(--text) !important; }
+.wn-modal .wn-x { color: var(--gold2) !important; border-color: var(--gold) !important; background: transparent !important; min-width: 44px; min-height: 44px; }
+.wn-modal .wn-new { background: var(--ember) !important; color: #2a0f00 !important; }
+.chips { display: flex; gap: 6px; overflow: hidden; flex-wrap: wrap; margin: 4px 0 0; }
+.chips button { min-height: 40px; padding: 0 12px; border-radius: 17px; background: #1e1630; border: 1px solid #3a2d58; font-size: 13px; color: var(--dim); }
+.chips button.on { border-color: var(--gold); color: var(--gold2); }

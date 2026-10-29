@@ -250,7 +250,7 @@ export function createPlay(app) {
   addEventListener('resize', () => { if (P.s) renderTiles(); });
 
   $('#btn-speed').addEventListener('click', () => { P.speedIdx = (P.speedIdx + 1) % SPEEDS.length; updateSpeed(); });
-  function updateSpeed() { const v = SPEEDS[P.speedIdx]; $('#btn-speed').textContent = v === 0 ? '⏸' : v === 1 ? '▶' : v === 2 ? '▶▶' : '▶▶▶'; $('#btn-speed').classList.toggle('on', v !== 1); }
+  function updateSpeed() { const v = SPEEDS[P.speedIdx]; $('#btn-speed').textContent = v === 0 ? 'II' : v + '×'; $('#btn-speed').classList.toggle('on', v !== 1); }
   P.speed = () => (P.s && !P.s.paused ? SPEEDS[P.speedIdx] : 0);
   P.togglePause = () => { P.speedIdx = SPEEDS[P.speedIdx] === 0 ? 0 : SPEEDS.length - 1; updateSpeed(); };
   $('#btn-menu').addEventListener('click', () => openMenu());
@@ -523,7 +523,7 @@ export function createPlay(app) {
   function openMenu() {
     if (!P.s) return;
     const was = P.s.paused; P.s.paused = true;
-    const buttons = [{ label: '▶ Resume', cls: 'big go' }];
+    const buttons = [{ label: 'Resume', cls: 'big go' }];
     if (P.kind === 'challenge') buttons.push({ label: '↻ Restart', onClick: () => app.restart() }, { label: 'Goals', onClick: () => setTimeout(showGoals, 50) });
     if (P.kind === 'sandbox') buttons.push({ label: 'Day / night', onClick: () => { const w = P.s.sim.world; w.clock = P.s.sim.daylight() > 0.4 ? 0.9 : 0.42; } }, { label: '↻ New land', onClick: () => app.restart() });
     if (P.kind === 'realm') buttons.push({ label: 'Realm', onClick: () => setTimeout(realmPanel, 50) });

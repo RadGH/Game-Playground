@@ -8,7 +8,6 @@ Style for every icon (keep them consistent as a set):
 - ABSOLUTELY NO PEOPLE, no human figures, no faces of people, no hands of people. No text, no letters, no numbers, no logos.
 
 The icons (file name, then what it shows):
-- tool-erase.png: a straw broom sweeping dust
-- tool-grab.png: an open glowing magical gauntlet glove, no arm, no person
-- tool-inspect.png: a brass magnifying lens with a glint
-- tool-torch.png: a wooden torch with a bright flame
+- spell-growth.png: a green sprout with two leaves and sparkles
+- spell-heal.png: a soft golden glow orb with light rays
+- spell-sinkhole.png: a dark round pit in brown earth with crumbling edges

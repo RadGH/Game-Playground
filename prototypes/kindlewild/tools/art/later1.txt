@@ -8,8 +8,6 @@ Style for every icon (keep them consistent as a set):
 - ABSOLUTELY NO PEOPLE, no human figures, no faces of people, no hands of people. No text, no letters, no numbers, no logos.
 
 The icons (file name, then what it shows):
-- spell-barrier.png: a translucent glowing blue dome shield with a hexagon pattern
-- spell-fireflies.png: a cluster of small glowing yellow-green lights
-- spell-holyrain.png: a pale gold cloud with glowing golden drops
-- spell-missiles.png: three violet magic darts with spiral trails
-- spell-firewall.png: a horizontal line of tall orange flames
+- trial-lava.png: a single lava drop falling into a crater glowing orange
+- trial-fire.png: a single tall flame with wind streaks
+- trial-flock.png: a woolly fleece with a small golden bell

@@ -9,7 +9,7 @@ for f in out/*.png; do
   n="$(basename "$f" .png)"; o="../../assets/icons/$n.webp"
   [[ -e "$o" && "$o" -nt "$f" ]] && continue
   [[ -s "$f" ]] || continue
-  convert "$f" -filter point -resize 128x128 -quality 92 "$o"
+  convert "$f" -filter point -resize 128x128 -quality 92 "$o" || { echo "skip $f"; rm -f "$o"; }
 done
 ls ../../assets/icons/*.webp | xargs -n1 basename | sed 's/\.webp$//' | python3 -c "import sys,json; print(json.dumps({'icons': sorted(l.strip() for l in sys.stdin if l.strip())}, indent=1))" > ../../data/icons.json
 echo "$(ls ../../assets/icons | wc -l) icons"

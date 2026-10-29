@@ -55,7 +55,7 @@
     { "id": "verdstone", "name": "Verdstone", "layer": "cell", "color": "#7fffa0", "var": 18, "walk": 0, "hard": 80, "emit": "#2fff7a", "emitStr": 1.3, "solid": true },
 
     { "id": "water", "name": "Water", "layer": "cell", "color": "#2f7fd0", "var": 8, "liquid": true, "flow": 1.0, "walk": 30, "swim": true, "boil": 130, "boilTo": "steam", "freeze": 15, "freezeTo": "ice", "douses": true, "conducts": true, "wets": true },
-    { "id": "lava", "name": "Lava", "layer": "cell", "color": "#ff5a14", "var": 30, "liquid": true, "flow": 0.2, "minFlow": 3, "walk": 0, "hot": 235, "emit": "#ff5a10", "emitStr": 1.6, "coolTo": "crust", "coolTicks": 0, "burnsCreatures": true, "deadly": true },
+    { "id": "lava", "name": "Lava", "layer": "cell", "color": "#ff5a14", "var": 30, "liquid": true, "flow": 0.26, "minFlow": 3, "walk": 0, "hot": 235, "emit": "#ff5a10", "emitStr": 1.6, "coolTo": "crust", "coolTicks": 0, "burnsCreatures": true, "deadly": true },
     { "id": "oil", "name": "Pitch", "layer": "cell", "color": "#2a2018", "var": 6, "liquid": true, "flow": 0.6, "walk": 40, "ignite": 75, "fuel": 60, "burnsTo": "empty", "burnGround": "scorched", "smoke": 4, "heatBoost": 2, "slippery": true },
     { "id": "acid", "name": "Wyrmbile", "layer": "cell", "color": "#9cff2a", "var": 20, "liquid": true, "flow": 0.8, "walk": 40, "emit": "#7aff10", "emitStr": 0.6, "corrodes": true, "hurts": 6, "gas": "poison" },
     { "id": "holy", "name": "Blessed water", "layer": "cell", "color": "#ffe9a8", "var": 14, "liquid": true, "flow": 0.9, "walk": 35, "swim": true, "emit": "#ffd86a", "emitStr": 0.7, "douses": true, "heals": 3, "wets": true },
@@ -69,6 +69,6 @@
     { "id": "ashpile", "name": "Ash heap", "layer": "cell", "color": "#8c8580", "var": 24, "walk": 85, "hard": 2, "flyOver": true, "dust": true },
     { "id": "bones", "name": "Bones", "layer": "cell", "color": "#e8e0c8", "var": 16, "walk": 90, "hard": 6, "flyOver": true },
     { "id": "spring", "name": "Wellspring", "layer": "cell", "color": "#5fb8ff", "var": 10, "walk": 0, "hard": 200, "emit": "#4fb2ff", "emitStr": 0.6, "source": "water", "solid": true },
-    { "id": "vent", "name": "Lava vent", "layer": "cell", "color": "#ffb02a", "var": 20, "walk": 0, "hard": 255, "hot": 245, "emit": "#ff6a10", "emitStr": 2.0, "source": "lava", "sourceRate": 0.75, "solid": true }
+    { "id": "vent", "name": "Lava vent", "layer": "cell", "color": "#ffb02a", "var": 20, "walk": 0, "hard": 255, "hot": 245, "emit": "#ff6a10", "emitStr": 2.0, "source": "lava", "sourceRate": 1, "sourceAmt": 10, "solid": true }
   ]
 }

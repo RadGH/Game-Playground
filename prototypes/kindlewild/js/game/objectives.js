@@ -44,6 +44,7 @@ export function createObjectives(s, level) {
     let n = 0;
     for (const d of deaths) {
       if (!matches(g, d.species, d.tags, d.team)) continue;
+      if (d.cause === 'age' || d.cause === 'dawn') continue;
       if (g.by && !g.by.includes(d.by) && !g.by.includes(d.cause)) continue;
       if (g.within && d.t > g.within * TPS) continue;
       n++;

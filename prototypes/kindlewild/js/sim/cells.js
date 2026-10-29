@@ -381,8 +381,9 @@ export function createCellRules(w, R, ps, rng, api) {
     if (nx < 0 || ny < 0 || nx >= W || ny >= H) return;
     const j = ny * W + nx;
     const n = mat[j];
-    if (n === liq) { if (life[j] < 200) { life[j] += 4; w.touch(j); } }
-    else if (n === 0 || (!M.blocksLiquid[n] && !M.liquid[n])) { setCell(w, j, liq, 6); if (liq === ID.lava) temp[j] = 240; }
+    const amt = M.sourceAmt[mat[i]];
+    if (n === liq) { if (life[j] < 250 - amt) { life[j] += amt; w.touch(j); } }
+    else if (n === 0 || (!M.blocksLiquid[n] && !M.liquid[n])) { setCell(w, j, liq, amt + 2); if (liq === ID.lava) temp[j] = 240; }
     if (liq === ID.lava && rng() < 0.04) {
       spawn(ps, { kind: P.ember, x: x + 0.5, y: y + 0.5, z: 1, vx: (rng() - 0.5) * 0.6, vy: (rng() - 0.5) * 0.6, vz: 0.6 + rng() * 0.6, grav: 0.03, life: 90, rgb: [255, 120, 30], glow: 1 });
     }

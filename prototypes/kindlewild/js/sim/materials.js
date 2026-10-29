@@ -50,6 +50,7 @@ export function compileMaterials(json) {
     flow: new Float32Array(n),
     minFlow: new Uint8Array(n),
     sourceRate: new Float32Array(n),
+    sourceAmt: new Uint8Array(n),
     douses: new Uint8Array(n),
     wets: new Uint8Array(n),
     conducts: new Uint8Array(n),
@@ -108,6 +109,7 @@ export function compileMaterials(json) {
     T.flow[i] = m.flow ?? 0;
     T.minFlow[i] = m.minFlow ?? 1;
     T.sourceRate[i] = m.sourceRate ?? 0.6;
+    T.sourceAmt[i] = m.sourceAmt ?? 4;
     T.douses[i] = m.douses ? 1 : 0;
     T.wets[i] = m.wets ? 1 : 0;
     T.conducts[i] = m.conducts ? 1 : 0;

@@ -191,7 +191,7 @@ export function createSession(rawData, cfg = {}) {
     for (let k = 0; k < (g.count ?? 1); k++) {
       const a = rng() * Math.PI * 2, r = Math.sqrt(rng()) * spread;
       const c = sim.creatures.add(g.species, (x + Math.cos(a) * r) | 0, (y + Math.sin(a) * r) | 0, { goal, team: g.team, hpScale: g.hp });
-      if (c) { if (g.tag) c.tag = g.tag; out.push(c); }
+      if (c) { if (g.tag) c.tag = g.tag; if (g.hunger != null) c.hunger = g.hunger; out.push(c); }
     }
     if (g.announce) sim.fire('announce', { text: g.announce, x, y });
     return out;

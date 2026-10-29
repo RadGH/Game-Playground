@@ -1,0 +1,90 @@
+# Kindlewild
+
+A pixel god-game sandbox in a medieval fantasy realm (independent project by Radley Sustaire, sandbox). You are the
+sky above a small realm: paint the land, drop creatures into it, and cast spells the world answers with real physics —
+fire that runs with the wind, lava that floods downhill and cools to stone, water that pools in craters, blasts that
+throw burning debris. Little people farm, chop, build cottages, put out fires with buckets and raise families until you
+do something dramatic.
+
+- Owner brief (verbatim): `docs/OWNER-BRIEF.md`. Design: `docs/PLAN.md` (§0 = rules it never breaks).
+- Reference: Lodestar M1's cell world. Ideas reused, code is new — nothing here imports Lodestar.
+- Serve: playground servers — dev `http://<LAN>:8401/prototypes/kindlewild/`, stable `:8400` after
+  `tools/publish-stable.sh` (https `:8442` for a controller).
+- No build step: plain ES modules, standalone CSS, data in `data/*.json`.
+
+## Modes
+
+| Mode | What it is |
+|---|---|
+| **Challenges** | Act I "The First Kindling", 6 levels (`data/levels.json`). Each gives its own tools (loadout), a mana pool that regenerates, goals (`js/game/objectives.js`) and three stars. A first clear unlocks its reward page. |
+| **Sandbox** | Seven lands (`data/biomes.json` recipes) in three sizes. Endless mana by default; "Use everything" ignores what is unlocked. |
+| **Realm** | A saved world (`js/game/realm.js`, localStorage `kindlewild.realm.v1`, RLE + base64). People's **faith** speeds mana and pays Essence; **omens** (raids, swarms, wolves, dry spells, trolls, imps, slimes, the dead, a dragon from day 4) arrive every ~2-3 minutes, announced 12 s ahead; milestones pay once. |
+
+Progress (`js/game/progress.js`, localStorage `kindlewild.save.v1`, cloud-synced through `shared/rgs-cloudsave.js`
+when signed in): **Essence ✦** from stars (10 each, first time), first clears (20), discoveries (5-20 each, first time),
+Realm faith, omens and milestones. Spent in the **Grimoire** (`data/grimoire.json`): pages in 6 tiers — a tier opens when
+you own `opensAt[t]` bought/won pages of the tier below — plus spell **Empower** levels (+20% size and power each, max 3)
+and Realm **Boons** (mana cap, regen, faith, fertility).
+
+## The world (`js/sim/`, all PURE — node tests play it in memory)
+
+Top-down. Per-cell typed arrays (`world.js`): `mat` (what stands there), `ground` (the floor), `height`, `temp` (byte,
+ambient 40), `life` (fuel / liquid amount / ticks), `flag` (BURN, WET, OWNED, CHARGED, STILL). 16×16 chunks sleep when
+nothing changes (`touch(i)` wakes one). Half-res gas field (smoke, steam, poison, spores, marsh gas).
+
+| File | Rule |
+|---|---|
+| `materials.js` + `data/materials.json` | ~60 materials compiled to typed arrays; every rule reads them. Fire tuning lives in the file's `fire` block (`heatBase`, `heatPerFuel`, `wind`, `burnRate`). |
+| `cells.js` | One pass over awake chunks: burning (fuel, heat downwind, smoke, embers from big fuel only), ignition/melt/freeze/boil thresholds, timed cells (frostfire chills and creeps over plants; voidseed devours), sources (spring, vent: `sourceRate`, `sourceAmt`), liquids, reactions with one random neighbour, heat sharing (`>>5`, burning cells excluded — the generic diffusion was what made fire run 12 cells a second). |
+| liquids (in `cells.js`) | Surface = `height*LEVEL + amount`. Flow goes to the **steepest** neighbour first (otherwise liquid on a slope spreads as a disc). A cell thinner than `minFlow` (lava: 3) **rolls** downhill whole, leaving a cooling crust trail; still thin lava crusts over. Map edge is a wall. |
+| `reactions.js` data | `data/reactions.json`: a + b → c (+ d), with gas, heat, blast, light, spawn and a discovery id. |
+| `blast.js` | `blast(x, y, r, power, opts)`: breaks cells by hardness into DEBRIS particles on arcs (burning debris lights where it lands), splashes liquids, scorches, digs craters, heats, chains (mana crystal, runestone, blackpowder), `'blast'` event for creatures. `lightning()`: bolt, ignition, glass from sand, charge through connected water (`'shock'`). |
+| `particles.js` | SoA pool (9,000): sparks, embers, debris, drops, motes, breath flames, bolts. `z` = height, landing = an action. |
+| `growth.js` | Random sampling: grass spreads, scorched earth heals, trees seed, crops ripen, glowcaps creep at night, thorns spread. |
+| `weather.js` | Day clock, wandering wind, rain clouds (wet, douse, crust lava; storms throw bolts; acid; blessed), lights, bolts, shake. |
+| `mapgen.js` + `data/biomes.json` | Height (fbm + ridges, shaped: plain/valley/basin/island/volcano/flat) → moisture/temperature → biome → rivers carved below the sea line (still water, free) → vents, glades → village sites. Deterministic per seed. |
+| `creatures.js` + `data/creatures.json` | 27 species, sprites as palette-letter rows (tints per individual), 1×1 mites to a 15×11 dragon. Life sim: hunger, grazing (finish the meal — re-picking food every think starved them), hunting, fleeing fire and feared tags, breeding (cooldown, litter, cap; people need beds), ageing, burning (panic, spreads fire), drowning, lava, acid, frost, poison gas. Raiders, guards, healers, ranged shots (a shot at a flyer resolves on arrival), slimes split, trolls turn to stone at dawn, phoenix rebirth, dragon AI (circle, dive, breath cone, flee at 25%). |
+| `village.js` + `data/buildings.json` | Villages as real cells (cottage, longhouse, stone house, field, well, shrine, watchtower, lamp). Jobs by need: fight fires with water, eat, sleep at night, harvest, chop, quarry, build cell by cell. Faith per person (+50% per shrine). Windows (glass, OWNED) glow at night. |
+| `spells.js` + `data/spells.json` | 24 spells built from the rules (meteor = faller + blast + crater + molten core + embers; tornado = wandering entity that rips cells into debris and catches fire; void orb = devouring cells + pull). |
+| `index.js` | `createSim(data, opts)`: event bus (`on`, `fire`), `later()` queue (chain reactions), systems list. |
+
+## Game layer (`js/game/`)
+
+- `session.js` — `createSession(data, cfg)`: sim + creatures + villages + spells + mapgen + level setup (`map.ops`
+  terrain edits: flatten, slope, paint, vent, drain, dry...), mana, `use(page, x, y, opts)` = the one entry for the
+  player's hand, cooldowns, spawns and timed events, `state()` for tests and game-eye.
+- `objectives.js` — WIN goals (kill, grow, survive, dragon, extinguish) and KEEP goals (protect houses, people,
+  contain a material out of a zone); stars. Deaths by old age never count as kills.
+- `realm.js`, `progress.js`, `data.js` (fetch).
+
+## Interface (`js/ui/`, `css/game.css`)
+
+Phone portrait first. `stage.js` (camera, loop, sim at 30 ticks/s × speed), `render/frame.js` (CPU colours, glow,
+relief height incl. tall things, edge shading for roofs/canopies, gas, particles, creatures) + `render/gl.js` (WebGL2:
+emission blurred twice into a coloured light field, relief lit by a sun that moves with the clock, water ripples, lava
+pulse, cloud shadows, bloom, shake, cursor ring; Canvas2D fallback). `play.js`: one finger = tool (tap, drag line, paint,
+grab-and-fling), two fingers = pan/pinch, ✋ toggles one-finger pan, the dock (4 tabs, paged tiles — swipe or arrows,
+never a scrolling panel over the canvas), long-press a tile for its card, HUD (mana bar with a ghost of the cost, goal
+chip, speed, ☰, !). `pad.js`: controller in menus and in the world. `audio.js`: the playground sound library (`sfx/`)
+driven by world events. Keyboard: WASD pan, wheel/± zoom, Q/E tabs, 1-9 tiles, [ ] brush, Space pause, Esc menu.
+
+Reports ("!"): saved in localStorage `kindlewild.reports` (text, screenshot, state) and carried to the account with
+the cloud save. There is no reports feed for static games on games.radgh.com yet.
+
+## Tools and tests
+
+- `node tools/run-level.mjs <level|sandbox> <secs>` — headless run with progress lines.
+- `node tools/bot.mjs [level|all] [seeds]` — each level played idle and by a simple bot: every level must be LOST idle
+  and WON by the bot (checked 2026-10-28).
+- `node tools/snap.mjs <level> <secs> <out.png> [scale]` — PNG of the CPU frame without a browser.
+- `node tools/shot.mjs <outprefix> title|sandbox|level:1-1` — Playwright at phone size (`KW_SIZES=phone,desktop`),
+  prints console errors.
+- `node --test prototypes/kindlewild/tests/` — unit tests.
+
+## Gotchas found while building
+
+- Generic heat diffusion at `>>3` spread fire faster than the fire rule itself; burning cells must not use it.
+- Embers from every burning cell (grass included) made fire leap ahead exponentially; only big fuel throws embers.
+- Liquids must try the steepest neighbour first, and thin lava must roll, or a slope floods as a puddle.
+- A creature that re-thinks every ~13 ticks can never finish a 20-tick meal — finish what you started.
+- `flatten` must loop over its blend radius, not its core radius, or it leaves a square seam (dark lines).

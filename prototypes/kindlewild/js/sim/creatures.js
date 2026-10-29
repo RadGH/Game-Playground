@@ -356,6 +356,8 @@ export function createCreatures(sim, species) {
 
   function think(c) {
     const sp = c.sp;
+    // in the middle of a meal: finish it
+    if (c.state === 'eat' && c.eatCell != null && c.eatT > 0 && !c.burning) { c.think = 6; return; }
     if (sp.flies && (sp.boss || sp.breath)) { dragonThink(c); return; }
     // burning: run about wildly (people head for water if they know some)
     if (c.burning) {
@@ -381,7 +383,7 @@ export function createCreatures(sim, species) {
     }
     // fighters: anything hostile nearby
     if (sp.attack || sp.ranged) {
-      const range = sp.guard || c.team === 'village' ? 34 : sp.raider ? 60 : 30;
+      const range = sp.guard || c.team === 'village' ? 34 : sp.raider ? 60 : c.hunger > 0.7 ? 110 : 40;
       const hungry = sp.diet !== 'hunt' || c.hunger > 0.35;
       if (hungry) {
         const prey = nearest(c.x, c.y, range, (o) => huntable(c, o));
@@ -488,7 +490,7 @@ export function createCreatures(sim, species) {
         if (M.food[m] || (m === 0 && (w.ground[c.eatCell] === ID.grass || w.ground[c.eatCell] === ID.meadow))) {
           if (++c.eatT > 20) {
             c.eatT = 0;
-            c.hunger = Math.max(0, c.hunger - 0.15 * Math.max(1, M.food[m]));
+            c.hunger = Math.max(0, c.hunger - 0.3 * Math.max(1, M.food[m]));
             if (m) setCell(w, c.eatCell, m === ID.bush && rng() < 0.7 ? ID.bush : 0);
             else if (rng() < 0.3) { w.ground[c.eatCell] = ID.dirt; w.touch(c.eatCell); }
             if (sp.swarm || m === ID.crop) sim.fire('eaten', { x: ex, y: ey, by: sp.id, crop: m === ID.crop });

@@ -688,6 +688,22 @@
     "city-building",
     "pixel physics"
    ]
+  },
+  {
+   "id": "kindlewild",
+   "group": "prototypes",
+   "title": "Kindlewild",
+   "href": "prototypes/kindlewild/",
+   "folder": "prototypes/kindlewild",
+   "summary": "A pixel god-game sandbox in a medieval fantasy realm: wildfires that run with the wind, lava floods, meteors, dragons and little villagers who farm, build and raise families. Sandbox, six challenge levels and a Realm whose people's faith feeds your mana.",
+   "status": "prototype",
+   "statusNote": "Act I playable",
+   "date": "2026-10-28",
+   "tags": [
+    "god game",
+    "pixel physics",
+    "sandbox"
+   ]
   }
  ]
 }

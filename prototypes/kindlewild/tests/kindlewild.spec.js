@@ -46,6 +46,13 @@ test('sandbox: tap casts, drag paints, two fingers do not cast', async ({ page }
   await page.waitForTimeout(1500);
   const after = await page.evaluate(() => window.gameEye.app.stage.session.stats.casts.fireball || 0);
   expect(after).toBe(before + 1);
+  // press, drag the aiming circle, lift: the spell lands where the finger lifted, not where it went down
+  await page.evaluate(() => { window.__casts = []; window.gameEye.app.stage.session.sim.on('cast', (e) => window.__casts.push([e.x, e.y])); });
+  await page.mouse.move(120, 300); await page.mouse.down(); await page.mouse.move(280, 440, { steps: 10 }); await page.mouse.up();
+  await page.waitForTimeout(300);
+  const aim = await page.evaluate(() => ({ cast: window.__casts.at(-1), start: window.gameEye.app.stage.toWorld(120, 300), end: window.gameEye.app.stage.toWorld(280, 440) }));
+  expect(aim.cast).toBeTruthy();
+  expect(Math.hypot(aim.cast[0] - aim.end[0], aim.cast[1] - aim.end[1])).toBeLessThan(2);
   // paint water with a drag (mouse pointer events drive the same gesture code)
   await page.tap('#tabs [data-tab="material"]');
   await page.locator('#tiles .tile[data-page="material:water"]').tap();

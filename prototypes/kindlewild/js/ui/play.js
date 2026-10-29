@@ -370,8 +370,9 @@ export function createPlay(app) {
     if (g.kind === 'dead' || g.kind === 'pan') return;
     const [wx, wy] = worldAt(e.clientX, e.clientY);
     if (g.kind === 'tap') {
-      const moved = p ? Math.hypot(e.clientX - p.sx, e.clientY - p.sy) : 0;
-      if (moved < 18 || e.type === 'pointerup') use(g.x, g.y);
+      // cast where the finger LIFTS: the aiming circle follows a press-and-drag, so that is where the
+      // player is looking (it used to cast back at the first touch). A cancelled touch casts nothing.
+      if (e.type === 'pointerup') use(wx, wy);
     } else if (g.kind === 'brush') {
       if (!g.started) use(wx, wy);
     } else if (g.kind === 'line') {

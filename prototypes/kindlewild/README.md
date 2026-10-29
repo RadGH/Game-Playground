@@ -124,3 +124,4 @@ the cloud save. There is no reports feed for static games on games.radgh.com yet
   fizz asking for an id that never existed).
 - Speed button: a new level reset the speed to 1x but left the button saying 3x (`play.js` `P.start`).
 - Credits: `shared/credits.js` window from the title screen and the ☰ menu (`app.credits`).
+- Aiming: a press-drag-release casts where the finger lifts (the circle follows the drag); it used to cast at the first touch.

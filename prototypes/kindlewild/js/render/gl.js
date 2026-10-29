@@ -99,12 +99,13 @@ void main() {
 
   vec3 la = texture(lightA, uv).rgb;
   vec3 lb = texture(lightB, uv).rgb;
-  vec3 light = la * 7.2 + lb * 12.0;
+  vec3 light = (la * 7.2 + lb * 12.0) * mix(1.0, 0.45, day);
+  float pday = mix(1.0, 0.4, day);
   for (int k = 0; k < 40; k++) {
     if (k >= nLights) break;
     vec2 d = wp - lights[k].xy;
     float f = max(0.0, 1.0 - length(d) / lights[k].z);
-    light += lightCol[k] * f * f * lights[k].w;
+    light += lightCol[k] * f * f * lights[k].w * pday;
   }
   vec3 self = texture(emitT, cuv).rgb;
   vec3 col = albedo * (ambient * relief + light);
@@ -123,8 +124,8 @@ void main() {
   } else if (cls == 6.0) {
     col = max(col, albedo * 0.9);
   }
-  col += self * 3.2;
-  col += lb * 4.4 + la * 2.2;            // bloom
+  col += self * mix(2.6, 1.1, day);
+  col += (lb * 4.4 + la * 2.2) * mix(1.0, 0.3, day);   // bloom
   col += flash * vec3(0.55, 0.6, 0.75);
   // cursor ring
   if (cursor.w > 0.0) {
@@ -133,7 +134,7 @@ void main() {
     col = mix(col, cursorCol, ring * 0.8 * cursor.w);
   }
   // tone curve + vignette
-  col = col / (1.0 + col * 0.35) * 1.18;
+  col = vec3(1.0) - exp(-col * 1.55);     // exposure: bright things keep their colour instead of going white
   vec2 q = fc / screen - 0.5;
   col *= 1.0 - dot(q, q) * 0.55;
   o = vec4(pow(clamp(col, 0.0, 1.0), vec3(0.95)), 1.0);

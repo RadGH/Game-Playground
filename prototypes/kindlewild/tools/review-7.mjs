@@ -8,9 +8,10 @@ const cam = await page.evaluate(() => window.gameEye.app.stage.cam);
 const W = (dx, dy) => toScreen(cam.x + dx, cam.y + dy);
 const pick = async (tab, name) => {
   await tapSel(`#tabs [data-tab=${tab}]`);
+  for (let p = 0; p < 10; p++) { if (await page.locator('#page-prev').isDisabled()) break; await page.locator('#page-prev').tap(); await page.waitForTimeout(100); }
   for (let p = 0; p < 12; p++) {
-    const t = page.locator('#tiles > *', { hasText: new RegExp('^\\s*' + name) });
-    if (await t.count()) { await t.first().tap(); await page.waitForTimeout(150); return true; }
+    const idx = await page.evaluate((n) => [...document.querySelectorAll('#tiles > *')].findIndex(t => t.innerText.trim().split('\n').pop().trim() === n), name);
+    if (idx >= 0) { await page.locator('#tiles > *').nth(idx).tap(); await page.waitForTimeout(150); return true; }
     if (await page.locator('#page-next').isDisabled()) break; await page.locator('#page-next').tap(); await page.waitForTimeout(150);
   }
   console.log('NOT FOUND', tab, name); return false;
@@ -34,7 +35,7 @@ await pick('tool', 'Torch'); await touchDrag(page, [await W(-25, 15), await W(0,
 await pick('spell', 'Meteor'); { const p = await W(15, 15); await page.touchscreen.tap(p.x, p.y); await page.waitForTimeout(700); await shot('47-meteor-fall'); await page.waitForTimeout(1300); await shot('47b-meteor-hit'); await page.waitForTimeout(2000); await shot('47c-meteor-after'); }
 await pick('spell', 'Lightning'); { const p = await W(0, -30); await page.touchscreen.tap(p.x, p.y); await page.waitForTimeout(150); await shot('48-lightning'); }
 await pick('tool', 'Clear'); await touchDrag(page, [await W(-20, -10), await W(0, -15)], 8, 150); await page.waitForTimeout(300); await shot('49-clear');
-await tapSel('#brush-minus'); await tapSel('#brush-minus'); console.log('brush', await page.locator('#brush-size').innerText());
+await pick('material', 'Sand'); await tapSel('#brush-minus'); await tapSel('#brush-minus'); console.log('brush', await page.locator('#brush-size').innerText());
 // menu
 await tapSel('#btn-menu'); await shot('50-menu'); console.log('MENU:', await page.locator('#modal-root').innerText());
 console.log(g.errors.join('\n'));

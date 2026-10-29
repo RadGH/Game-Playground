@@ -72,7 +72,8 @@ export function buildFrame(f, w, ps, extra) {
           if (flag[i] & CHARGED) { r = 190; gg = 240; b = 255; cls = CLS.charged; er = 80; eg = 160; eb = 255; }
         } else if (m === ID.lava) {
           const fl = ((hv[(i + fr * 7) % w.N] >> 3) + (fr >> 1)) & 31;
-          r = 255; gg = 70 + (v >> 2) + fl * 2 + Math.min(80, a); b = 10 + fl;
+          r = 255; gg = 40 + (v >> 2) + fl * 2 + Math.min(40, a >> 1); b = 8 + (fl >> 1);
+          if (fl > 27) { gg += 70; b += 30; }   // hot flecks
           cls = CLS.hot;
         } else {
           r = M.r[m] + k; gg = M.g[m] + k; b = M.b[m] + k;
@@ -185,7 +186,7 @@ export function buildFrame(f, w, ps, extra) {
   for (let q = 0; q < pts.length; q++) {
     const k = pts[q] * 6, e = lb[k + 5];
     const m = Math.max(lb[k], lb[k + 1], lb[k + 2]) || 1;
-    pts[q] = { x: lb[k + 3] / e + 0.5, y: lb[k + 4] / e + 0.5, r: 255 * lb[k] / m, g: 255 * lb[k + 1] / m, b: 255 * lb[k + 2] / m, rad: 9 + Math.min(16, Math.sqrt(e) / 9), ttl: 1, max: 1, power: Math.min(1.3, 0.35 + e / 6000) };
+    pts[q] = { x: lb[k + 3] / e + 0.5, y: lb[k + 4] / e + 0.5, r: 255 * lb[k] / m, g: 255 * lb[k + 1] / m, b: 255 * lb[k + 2] / m, rad: 9 + Math.min(16, Math.sqrt(e) / 9), ttl: 1, max: 1, power: Math.min(0.9, 0.25 + e / 10000) };
   }
   // gas: blend over the cells
   if (w.gasTotal) {

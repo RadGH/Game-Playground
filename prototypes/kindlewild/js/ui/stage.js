@@ -82,7 +82,7 @@ export function createStage(canvas, opts = {}) {
     last = now;
     // a phone that cannot keep up drops to the fast picture by itself (once)
     st.slow = st.slow * 0.97 + dt * 0.03;
-    if (st.quality === 'high' && !st.autoDropped && st.frameNo > 120 && st.slow > 0.045) { st.autoDropped = true; st.setQuality('low'); st.onAutoLow?.(); }
+    if (st.quality === 'high' && !st.autoDropped && st.controller && st.frameNo > 240 && st.slow > 0.05) { st.autoDropped = true; st.setQuality('low'); st.onAutoLow?.(); }
     st.time += dt;
     st.frameNo++;
     const s = st.session;
@@ -143,7 +143,7 @@ export function createStage(canvas, opts = {}) {
     const t = w.clock;
     const a = (t - 0.25) * Math.PI * 2;
     const warm = Math.max(0, 1 - Math.abs(day - 0.35) / 0.35) * (day < 0.98 ? 1 : 0);
-    const night = [0.3, 0.33, 0.58], noon = [1.0, 0.98, 0.93], dusk = [1.0, 0.62, 0.42];
+    const night = [0.34, 0.37, 0.64], noon = [1.12, 1.1, 1.04], dusk = [1.1, 0.68, 0.46];
     const amb = [0, 1, 2].map(k => night[k] + (noon[k] - night[k]) * day + (dusk[k] - noon[k]) * warm * 0.55 * day);
     const sunUp = Math.sin(a);
     const sun = sunUp > -0.05 ? [Math.cos(a) * 0.9, 0.45, Math.max(0.18, sunUp)] : [-Math.cos(a) * 0.6, -0.3, 0.6];

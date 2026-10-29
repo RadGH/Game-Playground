@@ -2,6 +2,7 @@
 // to check every level can be won and can be lost. node tools/bot.mjs [levelId|all] [seeds]
 import { loadData } from '../tests/load.mjs';
 import { createSession, prepareData } from '../js/game/session.js';
+import { makeTrial } from '../js/game/trials.js';
 
 const data = prepareData(loadData());
 const levels = data.levels.acts[0].levels;
@@ -38,6 +39,18 @@ const STRATS = {
       }
       s.use('spell:earth', 50, 178, { x2: 110, y2: 178 });
     }
+  },
+  lava(s, t) {
+    // general: every 2 s find the lava front and push up a ridge across it, rain on it
+    if (t % 12 !== 0) return;
+    const w = s.sim.world, ID = s.sim.M.id;
+    let maxY = 0, minX = 1e9, maxX = 0;
+    for (let i = 0; i < w.N; i++) if (w.mat[i] === ID.lava) { const y = (i / w.W) | 0, x = i % w.W; if (y > maxY) maxY = y; }
+    for (let i = (maxY - 6) * w.W; i < (maxY + 1) * w.W; i++) if (i >= 0 && w.mat[i] === ID.lava) { const x = i % w.W; minX = Math.min(minX, x); maxX = Math.max(maxX, x); }
+    if (maxY < 30 || minX > maxX) return;
+    const y = maxY + 5;
+    s.use('spell:earth', Math.max(1, minX - 12), y, { x2: Math.min(w.W - 2, maxX + 12), y2: y });
+    if (s.mana.cur > 60) s.use('spell:rain', (minX + maxX) / 2, maxY);
   },
   '1-3'(s, t) {
     if (t === 5) for (let x = 2; x < 160; x += 4) s.use('material:dirt', x, 150, { brush: 3 });
@@ -92,6 +105,20 @@ function run(L, withBot, seedOff) {
   return { result: s.result, state: s.state() };
 }
 
+const KIND = { swarm: '1-1', lava: 'lava', fire: '1-3', flock: '1-4', wyrm: '1-5', siege: '1-6' };
+if (want === 'trials') {
+  const start = new Date('2026-10-26T12:00:00');
+  for (let d = 0; d < seeds; d++) {
+    const day = new Date(start.getTime() + d * 86400000);
+    const key = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+    const L = makeTrial(key, []);
+    STRATS[L.id] = STRATS[KIND[L.kind]];
+    const idle = run(L, false, 0), bot = run(L, true, 0);
+    const fmt = (r) => r.result ? `${r.result.won ? 'WON ' : 'LOST'} ${Math.round(r.result.secs)}s stars ${r.result.starCount} ${r.result.won ? '' : '(' + r.result.reason + ')'}` : 'no result';
+    console.log(`${key} ${L.kind.padEnd(6)} x${L.difficulty.toFixed(2)} "${L.name}"  idle: ${fmt(idle)}  |  bot: ${fmt(bot)}`);
+  }
+  process.exit(0);
+}
 for (const L of levels) {
   if (want !== 'all' && L.id !== want) continue;
   for (let sd = 0; sd < seeds; sd++) {

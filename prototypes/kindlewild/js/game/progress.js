@@ -145,7 +145,7 @@ export function levelOpen(save, act, index) {
 
 export function starTotal(save) {
   let n = 0;
-  for (const r of Object.values(save.levels)) n += r.stars.filter(Boolean).length;
+  for (const [id, r] of Object.entries(save.levels)) if (!id.startsWith('trial-')) n += r.stars.filter(Boolean).length;
   return n;
 }
 

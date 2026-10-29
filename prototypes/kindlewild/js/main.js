@@ -4,6 +4,7 @@
 import { loadData } from './game/data.js';
 import { createSession, prepareData } from './game/session.js';
 import { createRealm, saveRealm, loadRealm } from './game/realm.js';
+import { makeTrial, dayKey } from './game/trials.js';
 import * as PR from './game/progress.js';
 import { createStage } from './ui/stage.js';
 import { createPlay } from './ui/play.js';
@@ -79,7 +80,7 @@ $('#go-journal').addEventListener('click', () => {
   const mins = Math.round((st.playSecs || 0) / 60);
   const rows = [
     ['✦ Essence earned', save.essenceTotal], ['📖 Grimoire pages', `${save.pages.length} / ${data.grimoire.pages.length}`],
-    ['★ Stars', `${PR.starTotal(save)} / ${data.levels.acts.reduce((a, x) => a + x.levels.length * 3, 0)}`], ['🔍 Discoveries', `${save.discoveries.length} / ${Object.keys(data.discoveries.list).length}`],
+    ['★ Stars', `${data.levels.acts.reduce((a, x) => a + x.levels.reduce((b, l) => b + (save.levels[l.id]?.stars.filter(Boolean).length || 0), 0), 0)} / ${data.levels.acts.reduce((a, x) => a + x.levels.length * 3, 0)}`], ['🎲 Trials cleared', Object.entries(save.levels).filter(([id, r]) => id.startsWith('trial-') && r.cleared).length], ['🔍 Discoveries', `${save.discoveries.length} / ${Object.keys(data.discoveries.list).length}`],
     ['☄️ Meteors dropped', st.meteors || 0], ['💥 Explosions', st.blasts || 0], ['✨ Spells cast', st.casts || 0], ['🍼 Births seen', st.born || 0],
     ['🏚 Buildings lost', st.burned || 0], ['🏆 Levels cleared', st.levelsWon || 0], ['⏳ Time played', mins < 60 ? `${mins} min` : `${(mins / 60).toFixed(1)} h`],
   ];
@@ -119,6 +120,16 @@ function startDemo() {
 function drawChallenges() {
   const box = $('#act-list');
   box.innerHTML = '';
+  // today's generated trial
+  const T = makeTrial(dayKey(), save.pages);
+  const trec = save.levels[T.id];
+  const tb = el('button', { class: 'level trial' + (trec?.cleared ? ' done' : '') },
+    el('div', { class: 'ico', text: T.icon }),
+    el('b', { text: `Today's Trial: ${T.name}` }),
+    el('small', { text: `${['', 'Gentle', 'Fair', 'Tough', 'Fierce'][Math.min(4, Math.max(1, Math.round((T.difficulty - 0.6) * 6)))]} · a new one every day` }),
+    el('div', { class: 'stars' }, ...[0, 1, 2].map(k => el('i', { class: trec?.stars[k] ? 'on' : '', text: '★' }))));
+  tb.addEventListener('click', () => app.startLevel(T));
+  box.append(el('div', { class: 'act' }, el('h3', { text: '🎲 Daily Trial' }), tb));
   for (const act of data.levels.acts) {
     const stars = act.levels.reduce((a, l) => a + (save.levels[l.id]?.stars.filter(Boolean).length || 0), 0);
     const list = el('div', { class: 'levels' });
@@ -341,7 +352,7 @@ window.gameEye = {
   state: () => ({ screen: SCREENS.find(s => !$('#' + s).classList.contains('hidden')) || (app.current ? 'game' : null), current: app.current ? { kind: app.current.kind, level: app.current.level?.id } : null, essence: save.essence, game: play.s?.state?.() || null, tool: play.page, tab: play.tab }),
   use: (page, x, y, o) => play.s?.use(page, x, y, o),
   select: (page) => play.select(page),
-  startLevel: (id) => app.startLevel(data.levels.acts[0].levels.find(l => l.id === id)),
+  startLevel: (id) => app.startLevel(id === 'trial' ? makeTrial(dayKey(), save.pages) : data.levels.acts[0].levels.find(l => l.id === id)),
   sandbox: (recipe = 'greenvale') => { sbLand = recipe; $('#start-sandbox').click(); },
   step: (n = 30) => { for (let k = 0; k < n; k++) play.s?.step(); },
   save, app,

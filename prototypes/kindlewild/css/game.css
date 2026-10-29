@@ -221,3 +221,5 @@ textarea { width: 100%; min-height: 90px; border-radius: 12px; background: #120d
 
 .big.hint { border-color: var(--gold); animation: hintglow 1.6s ease-in-out infinite; }
 @keyframes hintglow { 50% { box-shadow: 0 4px 0 #0c0814, 0 0 22px rgba(255, 170, 70, 0.7); } }
+.level.trial { width: 100%; min-height: 96px; border-color: var(--ember); background: linear-gradient(180deg, #4a2a3a, #2a1830); }
+.level small { color: var(--dim); font-size: 13px; }

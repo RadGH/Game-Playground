@@ -17,6 +17,7 @@ do something dramatic.
 | Mode | What it is |
 |---|---|
 | **Challenges** | Act I "The First Kindling", 6 levels (`data/levels.json`). Each gives its own tools (loadout), a mana pool that regenerates, goals (`js/game/objectives.js`) and three stars. A first clear unlocks its reward page. |
+| **Daily Trial** | `js/game/trials.js`: a GENERATED challenge per day (same date = same trial everywhere): threat archetype (swarm, molten tide, wildfire, flock, wyrm, siege night) → land + side (mirrored) → numbers scaled Mon 0.75× … Sun 1.29× → loadout (archetype tools + 2 spells the player owns) → goals and stars. Saved as level id `trial-YYYY-MM-DD`; stars pay Essence like any level. `node tools/bot.mjs trials 14` checks two weeks (lose idle, win with the bot). |
 | **Sandbox** | Seven lands (`data/biomes.json` recipes) in three sizes. Endless mana by default; "Use everything" ignores what is unlocked. |
 | **Realm** | A saved world (`js/game/realm.js`, localStorage `kindlewild.realm.v1`, RLE + base64). People's **faith** speeds mana and pays Essence; **omens** (raids, swarms, wolves, dry spells, trolls, imps, slimes, the dead, a dragon from day 4) arrive every ~2-3 minutes, announced 12 s ahead; milestones pay once. |
 

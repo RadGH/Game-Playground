@@ -261,3 +261,17 @@ details.owned summary { cursor: pointer; color: var(--dim); min-height: 44px; di
 .chips { display: flex; gap: 6px; overflow: hidden; flex-wrap: wrap; margin: 4px 0 0; }
 .chips button { min-height: 40px; padding: 0 12px; border-radius: 17px; background: #1e1630; border: 1px solid #3a2d58; font-size: 13px; color: var(--dim); }
 .chips button.on { border-color: var(--gold); color: var(--gold2); }
+
+/* pictures instead of emoji */
+.tab-ico { display: block; width: 24px; height: 24px; background-size: contain; background-position: center; background-repeat: no-repeat; image-rendering: pixelated; border-radius: 6px; }
+.dock-tabs button:not(.on) .tab-ico { opacity: 0.75; }
+.level .ico { width: 64px; height: 64px; border-radius: 12px; background-color: #1e1630; background-size: cover; image-rendering: pixelated; position: relative; box-shadow: 0 0 0 2px rgba(0,0,0,0.3); }
+.level .ico.locked { filter: grayscale(1) brightness(0.45); }
+.level .ico .lock { position: absolute; inset: auto 0 4px 0; font-size: 11px; color: #fff; filter: none; }
+.level.trial .ico { width: 72px; height: 72px; }
+.level-pic { width: 112px; height: 112px; margin: 0 auto 4px; border-radius: 16px; background-size: cover; image-rendering: pixelated; box-shadow: 0 0 24px rgba(194, 107, 255, 0.35), 0 0 0 2px var(--gold); }
+.goal-list .gw::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+.goal-list .gk::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; background: #6aa0ff; box-shadow: 0 0 6px #6aa0ff; }
+.page .art { background-size: contain; }
+.row-item .art { background-size: contain; background-repeat: no-repeat; border-radius: 8px; }
+.rate .thumbs button { min-width: 110px; font-size: 16px; }

@@ -7,17 +7,17 @@ const cache = new Map();
 
 export function pageInfo(data, page) {
   const [kind, id] = page.split(':');
-  if (kind === 'spell') { const d = data.spells.spells[id]; return { kind, id, name: d?.name || id, desc: d?.desc || '', emoji: d?.icon || '✦', color: d?.color || '#c26bff' }; }
+  if (kind === 'spell') { const d = data.spells.spells[id]; return { kind, id, name: d?.name || id, desc: d?.desc || '', color: d?.color || '#c26bff' }; }
   if (kind === 'material') { const m = data.compiled.list[data.compiled.id[id]]; return { kind, id, name: m?.name || id, desc: matDesc(data, id), color: m?.color }; }
   if (kind === 'creature') { const s = data.species[id]; return { kind, id, name: s?.name || id, desc: creatureDesc(s), color: '#7cf09a' }; }
-  return { kind, id, ...(TOOLS[id] || { name: id, emoji: '?', desc: '' }) };
+  return { kind, id, ...(TOOLS[id] || { name: id, desc: '' }) };
 }
 
 export const TOOLS = {
-  erase: { name: 'Clear', emoji: '🧹', desc: 'Sweep away whatever stands on the ground.', color: '#a0b0c0' },
-  torch: { name: 'Torch', emoji: '🕯️', desc: 'Light a fire wherever you touch.', color: '#ff9a3a' },
-  grab: { name: 'Grab', emoji: '🫳', desc: 'Pick a creature up, carry it, and fling it.', color: '#ffd0a0' },
-  inspect: { name: 'Look', emoji: '🔍', desc: 'Touch anything to see what it is and how it is doing.', color: '#a0d8ff' },
+  erase: { name: 'Clear', desc: 'Sweep away whatever stands on the ground.', color: '#a0b0c0' },
+  torch: { name: 'Torch', desc: 'Light a fire wherever you touch.', color: '#ff9a3a' },
+  grab: { name: 'Grab', desc: 'Pick a creature up, carry it, and fling it.', color: '#ffd0a0' },
+  inspect: { name: 'Look', desc: 'Touch anything to see what it is and how it is doing.', color: '#a0d8ff' },
 };
 
 function matDesc(data, id) {
@@ -66,8 +66,27 @@ export function pageArt(data, page, size = 32) {
   let url = null;
   if (kind === 'material') url = materialArt(data, id, size);
   else if (kind === 'creature') url = creatureArt(data, id, size);
+  else url = iconUrl(data, kind + '-' + id) || badgeArt(pageInfo(data, page), size);
   cache.set(key, url);
   return url;
+}
+
+/** The URL of a drawn icon (assets/icons/<id>.webp), or null if it has not been made yet. */
+export function iconUrl(data, id) {
+  if (!id || !data.icons?.icons?.includes(id)) return null;
+  return new URL('../../assets/icons/' + id + '.webp', import.meta.url).href;
+}
+
+/** Stand-in until an icon exists: a coloured rune disc with the first letter. */
+function badgeArt(info, n) {
+  const c = canvas(n), g = c.getContext('2d');
+  const col = info.color || '#c26bff';
+  g.fillStyle = '#1e1630'; g.fillRect(0, 0, n, n);
+  g.fillStyle = col; g.globalAlpha = 0.35; g.beginPath(); g.arc(n / 2, n / 2, n * 0.42, 0, 7); g.fill(); g.globalAlpha = 1;
+  g.strokeStyle = col; g.lineWidth = Math.max(1, n / 16); g.beginPath(); g.arc(n / 2, n / 2, n * 0.42, 0, 7); g.stroke();
+  g.fillStyle = '#fff'; g.font = `bold ${Math.round(n * 0.5)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText((info.name || '?')[0].toUpperCase(), n / 2, n / 2 + 1);
+  return c.toDataURL();
 }
 
 function canvas(n) {

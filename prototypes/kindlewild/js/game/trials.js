@@ -19,7 +19,7 @@ const NAMES = {
   wyrm: ['Shadow at Noon', 'Scales over the Roofs', 'The Hungry Sky', 'Wings of Ash'],
   siege: ['Moonless', 'Lanterns Out', 'Night of Knives', 'The Dark Road'],
 };
-const ICONS = { swarm: '🪲', lava: '🌋', fire: '🔥', flock: '🐑', wyrm: '🐉', siege: '🌙' };
+const ICONS = { swarm: 'trial-swarm', lava: 'trial-lava', fire: 'trial-fire', flock: 'trial-flock', wyrm: 'trial-wyrm', siege: 'trial-siege' };
 
 export function dayKey(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

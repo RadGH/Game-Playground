@@ -4,7 +4,7 @@
 // app = { data, save, stage, saveNow(), onDiscover(id), exitTo(screen), ... } (see main.js)
 
 import { el, modal, toast, banner, show, $ } from './ui.js';
-import { pageInfo, pageArt } from './icons.js';
+import { pageInfo, pageArt, iconUrl } from './icons.js';
 import { play as sound, ambience, stopAmbience } from './audio.js';
 
 const TABS = ['spell', 'material', 'creature', 'tool'];
@@ -80,7 +80,7 @@ export function createPlay(app) {
     sim.on('omen-fire', (e) => pointAt(e.x, e.y, 8));
     sim.on('omen', (e) => { if (e.warn) { banner('Omen: ' + e.name); toast(e.text, 'warn', 4000); sound('bell.toll', {}, 1000); } });
     sim.on('omen-end', (e) => toast(`${e.name} is over — +${e.essence} ✦`, 'good', 3000));
-    sim.on('milestone', (e) => toast(`🏆 ${e.text} — +${e.essence} ✦`, 'disc', 3600));
+    sim.on('milestone', (e) => toast(`<b>${e.text}</b>${e.essence ? ' +' + e.essence + ' ✦' : ''}`, 'disc', 3600));
     sim.on('building-lost', (e) => { if (P.kind !== 'sandbox' && e.b.beds) toast(`A ${e.kind === 'stonehouse' ? 'stone house' : e.kind} in ${e.v.name} is lost`, 'warn'); });
     sim.on('village-lost', (e) => toast(`${e.v.name} is gone…`, 'warn', 4000));
     sim.on('dragon-flee', () => { banner('The dragon flees!'); });
@@ -142,9 +142,12 @@ export function createPlay(app) {
     document.getElementById('tiles').style.minHeight = rows === 1 ? 'var(--tile)' : '';
     return { cols, rows, per: cols * rows };
   }
+  const TAB_PIC = { spell: 'spell:missiles', material: 'material:lava', creature: 'creature:sheep', tool: 'tool:inspect' };
   function renderTabs() {
     for (const b of document.querySelectorAll('#tabs button')) {
       const t = b.dataset.tab;
+      const ico = b.querySelector('.tab-ico');
+      if (ico && !ico.style.backgroundImage) ico.style.backgroundImage = `url(${pageArt(data, TAB_PIC[t], 32)})`;
       b.classList.toggle('on', t === P.tab);
       b.disabled = pagesOf(t).length === 0;
     }
@@ -172,7 +175,6 @@ export function createPlay(app) {
     const fresh = P.kind !== 'challenge' && app.save.seenPages && !app.save.seenPages.includes(page);
     const t = el('button', { class: 'tile' + (page === P.page ? ' sel' : '') + (fresh ? ' new' : ''), 'data-page': page, 'aria-label': info.name });
     if (art) t.append(el('div', { class: 'art', style: { backgroundImage: `url(${art})` } }));
-    else t.append(el('div', { class: 'emoji', style: { '--glow': info.color }, text: info.emoji }));
     t.append(el('div', { class: 'name', text: info.name }));
     const cost = P.s.costOf(page, 0, 0, {});
     if (cost && !P.s.endless) t.append(el('div', { class: 'cost', text: page.startsWith('material:') ? `${+cost.toFixed(2)}` : Math.ceil(cost) }));
@@ -202,7 +204,7 @@ export function createPlay(app) {
     const info = pageInfo(data, page);
     const art = pageArt(data, page, 32);
     box.style.backgroundImage = art ? `url(${art})` : 'none';
-    box.textContent = art ? '' : info.emoji;
+    box.textContent = '';
     box.style.fontSize = '24px'; box.style.display = 'flex'; box.style.alignItems = 'center'; box.style.justifyContent = 'center';
     $('#sel-name').textContent = info.name;
     const cost = P.s.costOf(page, 0, 0, {});
@@ -223,7 +225,7 @@ export function createPlay(app) {
   function infoCard(page) {
     const info = pageInfo(data, page);
     const art = pageArt(data, page, 48);
-    const pic = art ? el('div', { style: { width: '72px', height: '72px', margin: '0 auto', backgroundImage: `url(${art})`, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', imageRendering: 'pixelated' } }) : el('div', { style: { fontSize: '54px', textAlign: 'center', fontFamily: 'system-ui' }, text: info.emoji });
+    const pic = art ? el('div', { style: { width: '72px', height: '72px', margin: '0 auto', backgroundImage: `url(${art})`, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', imageRendering: 'pixelated' } }) : null;
     const cost = P.s.costOf(page, 0, 0, {});
     modal({ title: info.name, body: [pic, el('p', { text: info.desc || '' }), cost ? el('p', { class: 'tip', text: (page.startsWith('material:') ? `${+cost.toFixed(2)} mana a cell` : `${Math.ceil(cost)} mana`) + (P.s.endless ? ' (free here: endless mana)' : '') }) : null], buttons: [{ label: 'Use it', cls: 'big go', onClick: () => select(page) }, { label: 'Close', cls: 'small-btn' }] });
   }
@@ -431,19 +433,19 @@ export function createPlay(app) {
       $('#mana-ghost').style.width = (100 * Math.min(cost, m.cur) / m.max).toFixed(1) + '%';
     }
     // goal chip
-    let text = P.kind === 'sandbox' ? '🌋 Sandbox' : '';
+    let text = P.kind === 'sandbox' ? 'Sandbox' : '';
     if (s.objectives) {
       const st = s.objectives.status();
       const main = st.find(g => !g.keep && !g.done) || st[0];
       text = main ? `${main.short || main.text}${main.label ? ' ' + main.label : ''}` : '';
       const keep = st.find(g => g.keep && g.progress < 0.75);
-      if (keep && !keep.failed) text += ' ⚠';
+      if (keep && !keep.failed) text += ' !';
     }
     if (P.kind === 'realm') {
       const R = s.realm, sum = R.summary();
-      text = `☀ Day ${R.day + 1}`;
+      text = `Day ${R.day + 1}`;
       const o = R.omen;
-      $('#realm-strip').innerHTML = `<span>👥 ${sum.people}</span><span>🐑 ${sum.animals}</span><span>🏘 ${sum.villages}</span><span>🙏 ${sum.faithRate.toFixed(0)} faith</span>` + (o ? `<span class="omen">${o.started ? `⚔ ${o.name}${o.left ? ' — ' + o.left + ' left' : ''}` : `⚠ ${o.name} in ${Math.max(0, Math.ceil((o.at - s.sim.tick) / 30))}s`}</span>` : `<span>next omen ${Math.max(0, Math.ceil((R.nextOmen - s.sim.tick) / 30))}s</span>`);
+      $('#realm-strip').innerHTML = `<span>People ${sum.people}</span><span>Animals ${sum.animals}</span><span>Villages ${sum.villages}</span><span>Faith ${sum.faithRate.toFixed(0)}</span>` + (o ? `<span class="omen">${o.started ? `${o.name}${o.left ? ' — ' + o.left + ' left' : ''}` : `${o.name} in ${Math.max(0, Math.ceil((o.at - s.sim.tick) / 30))}s`}</span>` : `<span>next omen ${Math.max(0, Math.ceil((R.nextOmen - s.sim.tick) / 30))}s</span>`);
       const got = R.collect();
       if (got) app.earn(got);
     }
@@ -472,7 +474,7 @@ export function createPlay(app) {
     const ul = el('ul', { class: 'goal-list' });
     for (const g of s.objectives.status()) {
       ul.append(el('li', { class: (g.keep ? 'keep ' : '') + (g.done ? 'done' : g.failed ? 'failed' : '') },
-        el('span', { text: (g.keep ? '🛡 ' : '🎯 ') + g.text }),
+        el('span', { class: g.keep ? 'gk' : 'gw', text: g.text }),
         g.label ? el('small', { text: g.label }) : null,
         el('div', { class: 'bar' }, el('i', { style: { width: (g.progress * 100).toFixed(0) + '%' } }))));
     }
@@ -484,12 +486,16 @@ export function createPlay(app) {
     }
     return [ul];
   }
+  function levelPic(L) {
+    const u = iconUrl(data, L.icon);
+    return u ? el('div', { class: 'level-pic', style: { backgroundImage: `url(${u})` } }) : null;
+  }
   function showIntro() {
     const L = P.level;
     P.s.paused = true;
     modal({
-      title: `${L.icon} ${L.name}`, cls: 'sticky',
-      body: [...L.intro.map(t => el('p', { text: t })), ...goalList(true), L.tip && app.save.settings.tips ? el('p', { class: 'tip', text: '💡 ' + L.tip }) : null],
+      title: L.name, cls: 'sticky',
+      body: [levelPic(L), ...L.intro.map(t => el('p', { text: t })), ...goalList(true), L.tip && app.save.settings.tips ? el('p', { class: 'tip', text: 'Tip: ' + L.tip }) : null],
       buttons: [{ label: 'Begin', cls: 'big go', onClick: () => { P.s.paused = false; } }],
       onClose: () => { if (P.s) P.s.paused = false; },
     });
@@ -502,14 +508,14 @@ export function createPlay(app) {
       return;
     }
     const was = P.s.paused; P.s.paused = true;
-    modal({ title: 'Goals', body: [...goalList(true), P.level.tip ? el('p', { class: 'tip', text: '💡 ' + P.level.tip }) : null], buttons: [{ label: 'Back to it', cls: 'big go' }], onClose: () => { if (P.s) P.s.paused = was; } });
+    modal({ title: 'Goals', body: [...goalList(true), P.level.tip ? el('p', { class: 'tip', text: 'Tip: ' + P.level.tip }) : null], buttons: [{ label: 'Back to it', cls: 'big go' }], onClose: () => { if (P.s) P.s.paused = was; } });
   }
   function realmPanel() {
     const R = P.s.realm, sum = R.summary();
     const log = el('ul', { class: 'goal-list' });
     for (const l of R.log.slice(0, 5)) log.append(el('li', {}, el('span', { text: `Day ${l.day + 1}: ${l.name}` }), el('small', { text: `+${l.essence} ✦` })));
     modal({ title: `Day ${R.day + 1}`, body: [
-      el('p', { html: `👥 ${sum.people} people in ${sum.villages} villages · 🐑 ${sum.animals} animals<br>🙏 Faith ${sum.faithRate.toFixed(1)} — it speeds your mana and pays Essence.<br>⛩ Shrines: ${sum.shrines}` }),
+      el('p', { html: `${sum.people} people in ${sum.villages} villages · ${sum.animals} animals<br>Faith ${sum.faithRate.toFixed(1)} — it speeds your mana and pays Essence.<br>Shrines: ${sum.shrines}` }),
       el('p', { class: 'tip', text: 'Omens come every few minutes. Protect your people and they will thank you with faith. Buy Boons in the Grimoire to grow your mana.' }),
       R.log.length ? log : null,
     ], buttons: [{ label: 'Back to it', cls: 'big go' }] });
@@ -518,11 +524,11 @@ export function createPlay(app) {
     if (!P.s) return;
     const was = P.s.paused; P.s.paused = true;
     const buttons = [{ label: '▶ Resume', cls: 'big go' }];
-    if (P.kind === 'challenge') buttons.push({ label: '↻ Restart', onClick: () => app.restart() }, { label: '🎯 Goals', onClick: () => setTimeout(showGoals, 50) });
-    if (P.kind === 'sandbox') buttons.push({ label: '🌗 Day / night', onClick: () => { const w = P.s.sim.world; w.clock = P.s.sim.daylight() > 0.4 ? 0.9 : 0.42; } }, { label: '↻ New land', onClick: () => app.restart() });
-    if (P.kind === 'realm') buttons.push({ label: '📜 Realm', onClick: () => setTimeout(realmPanel, 50) });
-    if (P.kind !== 'challenge') buttons.push({ label: '📖 Grimoire', onClick: () => setTimeout(() => app.openGrimoire(), 50) });
-    buttons.push({ label: '⚙ Settings', onClick: () => setTimeout(() => app.settings(), 50) }, { label: "✨ What's new", onClick: () => app.news.open() }, { label: '! Report a problem', onClick: () => setTimeout(() => app.report(), 50) }, { label: P.kind === 'realm' ? '💾 Save and leave' : '⌂ Leave', cls: 'small-btn', onClick: () => app.quit() });
+    if (P.kind === 'challenge') buttons.push({ label: '↻ Restart', onClick: () => app.restart() }, { label: 'Goals', onClick: () => setTimeout(showGoals, 50) });
+    if (P.kind === 'sandbox') buttons.push({ label: 'Day / night', onClick: () => { const w = P.s.sim.world; w.clock = P.s.sim.daylight() > 0.4 ? 0.9 : 0.42; } }, { label: '↻ New land', onClick: () => app.restart() });
+    if (P.kind === 'realm') buttons.push({ label: 'Realm', onClick: () => setTimeout(realmPanel, 50) });
+    if (P.kind !== 'challenge') buttons.push({ label: 'Grimoire', onClick: () => setTimeout(() => app.openGrimoire(), 50) });
+    buttons.push({ label: 'Settings', onClick: () => setTimeout(() => app.settings(), 50) }, { label: "What's new", onClick: () => app.news.open() }, { label: '! Report a problem', onClick: () => setTimeout(() => app.report(), 50) }, { label: P.kind === 'realm' ? 'Save and leave' : 'Leave', cls: 'small-btn', onClick: () => app.quit() });
     modal({ title: 'Paused', body: [], buttons, onClose: () => { if (P.s) P.s.paused = was; } });
   }
   P.openMenu = openMenu;
@@ -539,7 +545,7 @@ export function createPlay(app) {
     else body.push(el('p', { style: { textAlign: 'center' }, text: r.reason }));
     body.push(el('p', { style: { textAlign: 'center', color: '#a897c8' }, text: `${Math.round(r.secs)}s · ${r.manaUsed} mana used` }));
     if (gained.essence) body.push(el('div', { class: 'essence-gain', text: `+${gained.essence} ✦ Essence` }));
-    if (gained.reward) body.push(el('p', { class: 'tip', text: `📖 New Grimoire page: ${pageInfo(data, gained.reward).name}` }));
+    if (gained.reward) body.push(el('p', { class: 'tip', text: `New Grimoire page: ${pageInfo(data, gained.reward).name}` }));
     body.push(rating(L));
     const all = data.levels.acts.flatMap(a => a.levels);
     const idx = all.findIndex(l => l.id === L.id);
@@ -572,7 +578,7 @@ export function createPlay(app) {
       }
     };
     const save = () => { app.save.ratings[L.id] = { vote: cur.vote, reasons: [...cur.reasons], at: Date.now() }; app.saveNow(); };
-    for (const [v, t] of [[1, '👍'], [-1, '👎']]) {
+    for (const [v, t] of [[1, 'Liked it'], [-1, 'Not for me']]) {
       const b = el('button', { 'data-v': v, text: t });
       b.addEventListener('click', () => { cur.vote = cur.vote === v ? 0 : v; cur.reasons.clear(); save(); draw(); });
       thumbs.append(b);

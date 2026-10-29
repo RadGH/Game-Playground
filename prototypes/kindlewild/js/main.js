@@ -9,7 +9,8 @@ import * as PR from './game/progress.js';
 import { createStage } from './ui/stage.js';
 import { createPlay } from './ui/play.js';
 import { el, $, modal, toast, show, anyModal } from './ui/ui.js';
-import { pageInfo, pageArt } from './ui/icons.js';
+import { pageInfo, pageArt, iconUrl } from './ui/icons.js';
+const picStyle = (id) => { const u = iconUrl(data, id); return u ? { backgroundImage: `url(${u})` } : {}; };
 import { initAudio, setVolume, wireSounds, play as sound } from './ui/audio.js';
 import { createPad } from './ui/pad.js';
 import { createWhatsNew } from '../../../shared/whats-new.js';
@@ -92,14 +93,14 @@ $('#go-journal').addEventListener('click', () => {
   const st = save.stats;
   const mins = Math.round((st.playSecs || 0) / 60);
   const rows = [
-    ['✦ Essence earned', save.essenceTotal], ['📖 Grimoire pages', `${save.pages.length} / ${data.grimoire.pages.length}`],
-    ['★ Stars', `${data.levels.acts.reduce((a, x) => a + x.levels.reduce((b, l) => b + (save.levels[l.id]?.stars.filter(Boolean).length || 0), 0), 0)} / ${data.levels.acts.reduce((a, x) => a + x.levels.length * 3, 0)}`], ['🎲 Trials cleared', Object.entries(save.levels).filter(([id, r]) => id.startsWith('trial-') && r.cleared).length], ['🔍 Discoveries', `${save.discoveries.length} / ${Object.keys(data.discoveries.list).length}`],
-    ['☄️ Meteors dropped', st.meteors || 0], ['💥 Explosions', st.blasts || 0], ['✨ Spells cast', st.casts || 0], ['🍼 Births seen', st.born || 0],
-    ['🏚 Buildings lost', st.burned || 0], ['🏆 Levels cleared', st.levelsWon || 0], ['⏳ Time played', mins < 60 ? `${mins} min` : `${(mins / 60).toFixed(1)} h`],
+    ['✦ Essence earned', save.essenceTotal], ['Grimoire pages', `${save.pages.length} / ${data.grimoire.pages.length}`],
+    ['★ Stars', `${data.levels.acts.reduce((a, x) => a + x.levels.reduce((b, l) => b + (save.levels[l.id]?.stars.filter(Boolean).length || 0), 0), 0)} / ${data.levels.acts.reduce((a, x) => a + x.levels.length * 3, 0)}`], ['Trials cleared', Object.entries(save.levels).filter(([id, r]) => id.startsWith('trial-') && r.cleared).length], ['Discoveries', `${save.discoveries.length} / ${Object.keys(data.discoveries.list).length}`],
+    ['Meteors dropped', st.meteors || 0], ['Explosions', st.blasts || 0], ['Spells cast', st.casts || 0], ['Births seen', st.born || 0],
+    ['Buildings lost', st.burned || 0], ['Levels cleared', st.levelsWon || 0], ['Time played', mins < 60 ? `${mins} min` : `${(mins / 60).toFixed(1)} h`],
   ];
   const list = el('ul', { class: 'goal-list' }, ...rows.map(([a, b]) => el('li', {}, el('span', { text: a }), el('b', { text: String(b) }))));
   const rated = Object.entries(save.ratings).filter(([, r]) => r.vote);
-  const rl = rated.length ? el('p', { class: 'tip', text: 'Your ratings: ' + rated.map(([id, r]) => `${id} ${r.vote > 0 ? '👍' : '👎'}`).join('  ') }) : null;
+  const rl = rated.length ? el('p', { class: 'tip', text: 'Your ratings: ' + rated.map(([id, r]) => `${id} ${r.vote > 0 ? 'liked' : 'not for you'}`).join(', ') }) : null;
   modal({ title: 'Journal', body: [list, rl], buttons: [{ label: 'Close', cls: 'big go' }] });
 });
 $('#news-slot').append(app.news.button({ label: "✨ What's new" }));
@@ -137,12 +138,12 @@ function drawChallenges() {
   const T = makeTrial(dayKey(), save.pages);
   const trec = save.levels[T.id];
   const tb = el('button', { class: 'level trial' + (trec?.cleared ? ' done' : '') },
-    el('div', { class: 'ico', text: T.icon }),
+    el('div', { class: 'ico', style: picStyle(T.icon) }),
     el('b', { text: `Today's Trial: ${T.name}` }),
     el('small', { text: `${['', 'Gentle', 'Fair', 'Tough', 'Fierce'][Math.min(4, Math.max(1, Math.round((T.difficulty - 0.6) * 6)))]} · a new one every day` }),
     el('div', { class: 'stars' }, ...[0, 1, 2].map(k => el('i', { class: trec?.stars[k] ? 'on' : '', text: '★' }))));
   tb.addEventListener('click', () => app.startLevel(T));
-  const trialBox = el('div', { class: 'act' }, el('h3', { text: '🎲 Daily Trial' }), tb);
+  const trialBox = el('div', { class: 'act' }, el('h3', { text: 'Daily Trial' }), tb);
   const newcomer = !save.levels['1-1']?.cleared;
   if (!newcomer) box.append(trialBox);
   for (const act of data.levels.acts) {
@@ -152,7 +153,7 @@ function drawChallenges() {
       const open = PR.levelOpen(save, act, i, data.levels.acts);
       const rec = save.levels[L.id];
       const b = el('button', { class: 'level' + (open ? '' : ' locked') + (rec?.cleared ? ' done' : ''), disabled: !open },
-        el('div', { class: 'ico', text: open ? L.icon : '🔒' }),
+        el('div', { class: 'ico' + (open ? '' : ' locked'), style: picStyle(L.icon) }, open ? null : el('span', { class: 'lock', text: 'Locked' })),
         el('b', { text: `${L.id}  ${L.name}` }),
         el('div', { class: 'stars' }, ...[0, 1, 2].map(k => el('i', { class: rec?.stars[k] ? 'on' : '', text: '★' }))));
       b.addEventListener('click', () => app.startLevel(L));
@@ -290,13 +291,13 @@ function drawGrimoire() {
         const info = pageInfo(data, p.id);
         const art = pageArt(data, p.id, 32);
         const b = el('button', { class: 'page' + (owned ? ' owned' : !open ? ' locked' : !why ? ' afford' : '') },
-          el('div', { class: 'art', style: art ? { backgroundImage: `url(${art})` } : {}, text: art ? '' : info.emoji }),
+          el('div', { class: 'art', style: { backgroundImage: `url(${art})` } }),
           el('b', { text: info.name }),
           el('span', { class: 'price', text: owned ? '✓' : `${p.cost} ✦` }));
         b.addEventListener('click', () => {
           const body = [el('p', { text: info.desc || '' }), el('p', { class: 'tip', text: p.id.split(':')[0] === 'spell' ? `${data.spells.spells[info.id].cost} mana` : p.id.startsWith('creature:') ? `${data.species[info.id].cost} mana each` : `${p.mana ?? 0.2} mana a cell` })];
           const buttons = [];
-          if (!owned) buttons.push({ label: why ? why : `Learn for ${p.cost} ✦`, cls: why ? 'big' : 'big go', onClick: () => { const r = PR.buyPage(save, G, p.id); if (r.ok) { toast(`📖 Learned ${info.name}!`, 'disc'); sound('loot.epic', {}, 200); app.saveNow(); drawGrimoire(); } else { toast(r.reason, 'warn'); return false; } } });
+          if (!owned) buttons.push({ label: why ? why : `Learn for ${p.cost} ✦`, cls: why ? 'big' : 'big go', onClick: () => { const r = PR.buyPage(save, G, p.id); if (r.ok) { toast(`Learned <b>${info.name}</b>`, 'disc'); sound('loot.epic', {}, 200); app.saveNow(); drawGrimoire(); } else { toast(r.reason, 'warn'); return false; } } });
           buttons.push({ label: 'Close', cls: 'small-btn' });
           modal({ title: info.name, body, buttons });
         });
@@ -316,7 +317,7 @@ function drawGrimoire() {
       const c = PR.upgradeCost(save, G, id);
       const btn = el('button', { text: c == null ? 'Max' : `${c} ✦`, disabled: c == null || save.essence < c });
       btn.addEventListener('click', () => { const r = PR.buyUpgrade(save, G, id); if (r.ok) { sound('levelup', {}, 100); app.saveNow(); drawGrimoire(); } else toast(r.reason, 'warn'); });
-      box.append(el('div', { class: 'row-item' }, el('div', { class: 'art', text: d.icon }), el('div', { class: 'txt' }, el('b', { text: d.name }), el('span', { class: 'pips', text: '◆'.repeat(lv) + '◇'.repeat(G.upgrades.max - lv) })), btn));
+      box.append(el('div', { class: 'row-item' }, el('div', { class: 'art', style: { backgroundImage: `url(${pageArt(data, 'spell:' + id, 32)})` } }), el('div', { class: 'txt' }, el('b', { text: d.name }), el('span', { class: 'pips', text: '◆'.repeat(lv) + '◇'.repeat(G.upgrades.max - lv) })), btn));
     }
   } else if (grimTab === 'boons') {
     box.append(el('p', { class: 'tip', text: `Boons grow your mana in every mode. Right now a challenge gives you ${Math.round(PR.challengeMana(save).manaScale * 100)}% of its mana pool and ${Math.round(PR.challengeMana(save).regenScale * 100)}% of its flow.` }));
@@ -325,7 +326,7 @@ function drawGrimoire() {
       const c = PR.boonCost(save, G, id);
       const btn = el('button', { text: c == null ? 'Max' : `${c} ✦`, disabled: c == null || save.essence < c });
       btn.addEventListener('click', () => { const r = PR.buyBoon(save, G, id); if (r.ok) { sound('levelup', {}, 100); app.saveNow(); drawGrimoire(); } else toast(r.reason, 'warn'); });
-      box.append(el('div', { class: 'row-item' }, el('div', { class: 'art', text: { manaCap: '🔮', manaRegen: '💧', faith: '🙏', fertility: '🌾' }[id] }), el('div', { class: 'txt' }, el('b', { text: b.name }), el('small', { text: b.text }), el('span', { class: 'pips', text: '◆'.repeat(lv) + '◇'.repeat(b.cost.length - lv) })), btn));
+      box.append(el('div', { class: 'row-item' }, el('div', { class: 'art', style: picStyle({ manaCap: 'spell-barrier', manaRegen: 'spell-spring', faith: 'spell-heal', fertility: 'spell-growth' }[id]) }), el('div', { class: 'txt' }, el('b', { text: b.name }), el('small', { text: b.text }), el('span', { class: 'pips', text: '◆'.repeat(lv) + '◇'.repeat(b.cost.length - lv) })), btn));
     }
   } else {
     const all = Object.entries(data.discoveries.list);

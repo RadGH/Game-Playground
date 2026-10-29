@@ -1,9 +1,8 @@
 {
- "about": "Spells. aim: point (tap), line (drag; cost is per cell), drag (tap and hold to keep casting). cost = mana; cd = seconds before it can be cast again; tier = where it sits in the Grimoire (0 = known from the start). power grows with the spell's level (upgrades): radius and strength x (1 + 0.2 per level). icon is shown on the tile; color tints it. Read by js/sim/spells.js.",
+ "about": "Spells. aim: point (tap), line (drag; cost is per cell), drag (tap and hold to keep casting). cost = mana; cd = seconds before it can be cast again; tier = where it sits in the Grimoire (0 = known from the start). power grows with the spell's level (upgrades): radius and strength x (1 + 0.2 per level). color tints it. Read by js/sim/spells.js.",
  "spells": {
   "fireball": {
    "name": "Fireball",
-   "icon": "🔥",
    "color": "#ff7a20",
    "aim": "point",
    "cost": 6,
@@ -15,7 +14,6 @@
   },
   "rain": {
    "name": "Rain Cloud",
-   "icon": "🌧️",
    "color": "#5fa8ff",
    "aim": "point",
    "cost": 10,
@@ -27,7 +25,6 @@
   },
   "earth": {
    "name": "Raise Earth",
-   "icon": "⛰️",
    "color": "#b89a6a",
    "aim": "line",
    "cost": 0.6,
@@ -37,7 +34,6 @@
   },
   "lightning": {
    "name": "Lightning",
-   "icon": "⚡",
    "color": "#bfe0ff",
    "aim": "point",
    "cost": 8,
@@ -48,7 +44,6 @@
   },
   "meteor": {
    "name": "Meteor",
-   "icon": "☄️",
    "color": "#ffb04a",
    "aim": "point",
    "cost": 40,
@@ -61,7 +56,6 @@
   },
   "frost": {
    "name": "Frost Nova",
-   "icon": "❄️",
    "color": "#9ff0ff",
    "aim": "point",
    "cost": 16,
@@ -73,7 +67,6 @@
   },
   "growth": {
    "name": "Growth",
-   "icon": "🌱",
    "color": "#7aff6a",
    "aim": "point",
    "cost": 10,
@@ -84,7 +77,6 @@
   },
   "heal": {
    "name": "Healing Light",
-   "icon": "✨",
    "color": "#ffe9a8",
    "aim": "point",
    "cost": 14,
@@ -96,7 +88,6 @@
   },
   "gale": {
    "name": "Gale",
-   "icon": "🌬️",
    "color": "#d0f0ff",
    "aim": "line",
    "cost": 6,
@@ -108,7 +99,6 @@
   },
   "bless": {
    "name": "Blessing",
-   "icon": "💞",
    "color": "#ff8ad0",
    "aim": "point",
    "cost": 18,
@@ -120,7 +110,6 @@
   },
   "quake": {
    "name": "Quake",
-   "icon": "🌋",
    "color": "#c89060",
    "aim": "point",
    "cost": 28,
@@ -132,7 +121,6 @@
   },
   "storm": {
    "name": "Thunderstorm",
-   "icon": "⛈️",
    "color": "#8f8fff",
    "aim": "point",
    "cost": 34,
@@ -144,7 +132,6 @@
   },
   "spring": {
    "name": "Wellspring",
-   "icon": "💧",
    "color": "#4fb2ff",
    "aim": "point",
    "cost": 18,
@@ -154,7 +141,6 @@
   },
   "sinkhole": {
    "name": "Sinkhole",
-   "icon": "🕳️",
    "color": "#8a7a6a",
    "aim": "point",
    "cost": 14,
@@ -166,7 +152,6 @@
   },
   "firewall": {
    "name": "Wall of Fire",
-   "icon": "🔥",
    "color": "#ff4a10",
    "aim": "line",
    "cost": 0.5,
@@ -176,7 +161,6 @@
   },
   "tornado": {
    "name": "Whirlwind",
-   "icon": "🌪️",
    "color": "#c8d8e8",
    "aim": "point",
    "cost": 35,
@@ -188,7 +172,6 @@
   },
   "smite": {
    "name": "Sunlance",
-   "icon": "🌟",
    "color": "#ffe14a",
    "aim": "point",
    "cost": 22,
@@ -200,7 +183,6 @@
   },
   "chain": {
    "name": "Chain Lightning",
-   "icon": "🌩️",
    "color": "#9fd0ff",
    "aim": "point",
    "cost": 26,
@@ -212,7 +194,6 @@
   },
   "shower": {
    "name": "Meteor Shower",
-   "icon": "🌠",
    "color": "#ffcf6a",
    "aim": "point",
    "cost": 80,
@@ -224,7 +205,6 @@
   },
   "volcano": {
    "name": "Raise Volcano",
-   "icon": "🌋",
    "color": "#ff5a14",
    "aim": "point",
    "cost": 70,
@@ -235,7 +215,6 @@
   },
   "acidrain": {
    "name": "Bile Rain",
-   "icon": "☣️",
    "color": "#9cff2a",
    "aim": "point",
    "cost": 30,
@@ -247,7 +226,6 @@
   },
   "void": {
    "name": "Void Orb",
-   "icon": "🌑",
    "color": "#7a3aff",
    "aim": "point",
    "cost": 60,
@@ -259,7 +237,6 @@
   },
   "fireflies": {
    "name": "Fireflies",
-   "icon": "🪲",
    "color": "#c8ff6a",
    "aim": "point",
    "cost": 3,
@@ -269,7 +246,6 @@
   },
   "holyrain": {
    "name": "Blessed Rain",
-   "icon": "🌦️",
    "color": "#ffe9a8",
    "aim": "point",
    "cost": 26,
@@ -281,7 +257,6 @@
   },
   "barrier": {
    "name": "Barrier",
-   "icon": "",
    "color": "#7fd8ff",
    "aim": "point",
    "cost": 22,
@@ -293,7 +268,6 @@
   },
   "missiles": {
    "name": "Arcane Missiles",
-   "icon": "",
    "color": "#c27aff",
    "aim": "point",
    "cost": 14,

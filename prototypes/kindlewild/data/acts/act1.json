@@ -6,7 +6,7 @@
   {
    "id": "1-1",
    "name": "Falling Star",
-   "icon": "☄️",
+   "icon": "lvl-1-1",
    "intro": [
     "A swarm is pouring out of the northern hills — and more will follow.",
     "Drop meteors right into the middle of them before they reach the village."
@@ -177,7 +177,7 @@
   {
    "id": "1-2",
    "name": "The Molten Tide",
-   "icon": "🌋",
+   "icon": "lvl-1-2",
    "intro": [
     "The mountain above Cinderford has woken.",
     "Raise walls of earth to turn the lava aside until it cools."
@@ -353,7 +353,7 @@
   {
    "id": "1-3",
    "name": "Dry Season",
-   "icon": "🔥",
+   "icon": "lvl-1-3",
    "intro": [
     "No rain for a month, and the wind is up.",
     "Fires have started in the north woods. Keep the cottages standing."
@@ -554,7 +554,7 @@
   {
    "id": "1-4",
    "name": "Shepherd's Watch",
-   "icon": "🐑",
+   "icon": "lvl-1-4",
    "intro": [
     "Old Meg's flock is all that is left after a hard winter.",
     "Help it grow to thirty — the wolves are hungry too."
@@ -730,7 +730,7 @@
   {
    "id": "1-5",
    "name": "Wings over Thornby",
-   "icon": "🐉",
+   "icon": "lvl-1-5",
    "intro": [
     "An ashwing dragon has found Thornby.",
     "Bring it down — or hurt it enough that it flies home."
@@ -867,7 +867,7 @@
   {
    "id": "1-6",
    "name": "The Long Night",
-   "icon": "🌙",
+   "icon": "lvl-1-6",
    "intro": [
     "Night falls on Brackwell, and everything comes at once.",
     "Keep the people alive until the sun comes up."

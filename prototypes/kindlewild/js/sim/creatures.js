@@ -221,6 +221,14 @@ export function createCreatures(sim, species) {
   }
 
   // world events -> creatures
+  // a reaction that makes a creature (bones + bog goo -> restless bones); monsters head for the nearest village
+  sim.on('spawn', (e) => {
+    const sp = species[e.species];
+    if (!sp) return;
+    const goal = sp.team === 'monster' && sim.village ? sim.village.nearestVillage(e.x, e.y) : null;
+    const c = add(e.species, e.x | 0, e.y | 0, { goal });
+    if (c) sim.fire('risen', { c, x: e.x, y: e.y });
+  });
   sim.on('blast', (e) => {
     near(e.x, e.y, e.r * 1.2, (c, d2) => {
       const d = Math.sqrt(d2);
@@ -396,6 +404,16 @@ export function createCreatures(sim, species) {
       if (w.flag[i] & BURN) { w.flag[i] &= ~BURN; if (m === ID.fire) setCell(w, i, 0); }
       if (m === ID.water && rng() < 0.05) setCell(w, i, ID.ice);
       w.touch(i);
+    }
+    // a hollow orb leaves seeds of nothing behind it (voids: chance a tick)
+    if (sp.voids && rng() < sp.voids && m !== ID.vent && m !== ID.void) {
+      const vx = (c.x + (rng() - 0.5) * 3) | 0, vy = (c.y + (rng() - 0.5) * 3) | 0;
+      if (w.inside(vx, vy) && w.mat[vy * W + vx] !== ID.vent && !M.liquid[w.mat[vy * W + vx]]) setCell(w, vy * W + vx, ID.void);
+    }
+    // creatures of living flame (waterHurts: harm a tick) are hurt by water and by rain-soaked ground
+    if (sp.waterHurts && low && ((M.liquid[m] && M.douses[m]) || (w.flag[i] & WET))) {
+      hurt(c, sp.waterHurts, 'water', 'rain');
+      if (rng() < 0.1) addGas(w, xi, yi, GAS.steam, 20);
     }
     // guards and fighters of a village eat from its store without walking home
     if (sp.diet === 'village' && (sp.attack || sp.ranged || sp.heal) && c.hunger > 0.6 && sim.village) {
@@ -699,7 +717,7 @@ export function createCreatures(sim, species) {
     let nx = c.x + ux * s, ny = c.y + uy * s;
     // stuck against something for a second: step aside for a while, then try again
     if ((sim.tick + c.id) % 30 === 0) {
-      if (c.lastX != null && Math.hypot(c.x - c.lastX, c.y - c.lastY) < 0.6 && d > 4 && c.state !== 'eat' && c.state !== 'sleep') {
+      if ((c.team === 'monster' || sp.diet === 'hunt') && c.lastX != null && Math.hypot(c.x - c.lastX, c.y - c.lastY) < 0.6 && d > 4 && c.state !== 'eat' && c.state !== 'sleep') {
         const a = Math.atan2(dy, dx) + (rng() < 0.5 ? 1.6 : -1.6);
         c.tx = c.x + Math.cos(a) * 10; c.ty = c.y + Math.sin(a) * 10; c.think = 30; c.detourT = 0;
       }

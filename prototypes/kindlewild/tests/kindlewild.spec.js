@@ -105,3 +105,37 @@ test('realm starts, runs and saves', async ({ page }) => {
   await expect(page.locator('#realm-strip')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('a controller walks the menus and casts in the world', async ({ page }) => {
+  const errors = watch(page);
+  // a fake pad the test can press
+  await page.addInitScript(() => {
+    const pad = { id: 'test pad', index: 0, connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+    window.__pad = pad;
+    navigator.getGamepads = () => [pad];
+    window.__press = async (b, ms = 120) => { pad.buttons[b].pressed = true; pad.buttons[b].value = 1; await new Promise(r => setTimeout(r, ms)); pad.buttons[b].pressed = false; pad.buttons[b].value = 0; await new Promise(r => setTimeout(r, ms)); };
+  });
+  await boot(page);
+  // d-pad down highlights a title button, A presses it, B comes back
+  await page.evaluate(() => window.__press(13));
+  const first = await page.evaluate(() => document.querySelector('.pad-focus')?.id || '');
+  expect(first).toBe('go-challenges');
+  await page.evaluate(() => window.__press(0));
+  await expect(page.locator('#challenges')).toBeVisible();
+  await page.evaluate(() => window.__press(1));
+  await expect(page.locator('#title')).toBeVisible();
+  // into a sandbox, then A casts the selected spell where the cursor is
+  await page.tap('#go-sandbox');
+  await page.tap('#start-sandbox');
+  await page.waitForTimeout(500);
+  const before = await page.evaluate(() => window.gameEye.app.stage.session.stats.casts.fireball || 0);
+  await page.evaluate(() => window.__press(0, 200));
+  const after = await page.evaluate(() => window.gameEye.app.stage.session.stats.casts.fireball || 0);
+  expect(after).toBe(before + 1);
+  // RB changes tab
+  const tab0 = await page.evaluate(() => window.gameEye.state().tab);
+  await page.evaluate(() => window.__press(5));
+  const tab1 = await page.evaluate(() => window.gameEye.state().tab);
+  expect(tab1).not.toBe(tab0);
+  expect(errors).toEqual([]);
+});

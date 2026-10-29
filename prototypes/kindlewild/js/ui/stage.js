@@ -25,6 +25,7 @@ export function createStage(canvas, opts = {}) {
   function resize() {
     dpr = st.quality === 'low' ? 1 : Math.min(2, window.devicePixelRatio || 1);
     renderer.resize(Math.round(VW() * dpr), Math.round(innerHeight * dpr));
+    st.redraw = true;   // a resized canvas is blank: draw once even under a window
     st.clamp();
   }
   addEventListener('resize', resize);
@@ -112,6 +113,10 @@ export function createStage(canvas, opts = {}) {
     st.onFrame?.(dt);
     // the world only changes when the sim stepped (30 a second); between steps the GPU just
     // redraws the same textures under the moving camera, which halves the work at 60 Hz
+    // a window over the world (menu, report, goals): keep the last picture and draw nothing, so a
+    // slow phone's GPU is not fighting the typing (owner's iPhone lagged while writing a report)
+    if (st.covered?.() && st.frame.built && !st.redraw) return;
+    st.redraw = false;
     draw(steps > 0 || (speed === 0 && st.frameNo % 3 === 0) || !st.frame.built);
   }
   requestAnimationFrame(loop);

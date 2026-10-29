@@ -138,3 +138,4 @@ the cloud save. There is no reports feed for static games on games.radgh.com yet
   things headless. The auto-drop to the Fast picture now waits 2.5 s of slow frames (it waited 240
   FRAMES — eight minutes at 0.5 fps), Fast caps point lights at 12, and the canvas no longer keeps
   every frame (`preserveDrawingBuffer` off; `stage.capture()` draws and reads back for screenshots).
+- A window over the world (`stage.covered`: menus, report, What's new, Credits) stops drawing — the last picture stays (owner's report: typing lagged in the report box on the dragon level). The report window pauses the game and takes its picture + speed numbers before it opens.

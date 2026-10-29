@@ -17,5 +17,5 @@ await p.locator('.modal textarea').fill('test report from tools/perf-hud.mjs');
 await p.locator('.modal .big.go').tap();
 await p.waitForTimeout(1500);
 const rep = await p.evaluate(() => JSON.parse(localStorage.getItem('kindlewild.reports')).at(-1));
-console.log(JSON.stringify({ sent: rep.sent, shot: !!rep.shot, perf: rep.perf }, null, 1), errs);
+console.log(JSON.stringify({ sent: rep.sent, shot: !!rep.shot, shotKB: Math.round((rep.shot || "").length * 0.75 / 1024), perf: rep.perf }, null, 1), errs);
 await b.close();

@@ -25,6 +25,7 @@ const data = prepareData(raw);
 const save = PR.loadSave(data.grimoire);
 const stage = createStage(document.getElementById('world'), { quality: save.settings.quality });
 stage.shakeOn = save.settings.shake;
+stage.covered = () => !!document.querySelector('#modal-root .modal-back, .wn-modal, .cr-modal');
 stage.onAutoLow = () => { save.settings.quality = 'low'; PR.writeSave(save); toast('Switched to the Fast picture to keep things smooth (Settings to change).', '', 3600); };
 
 const app = {
@@ -391,11 +392,14 @@ setTimeout(sendReports, 4000);
 
 app.report = () => {
   const text = el('textarea', { placeholder: 'What went wrong, or what would you like? (Plain words are perfect.)' });
+  // the picture and the speed numbers are taken NOW, before the window covers the world
+  const shot = stage.capture(), perf = stage.perfReport();
+  const was = play.s?.paused; if (play.s) play.s.paused = true;     // the game waits while you write
   modal({
+    onClose: () => { if (play.s) play.s.paused = was; },
     title: 'Report a problem', body: [text, el('p', { class: 'tip', text: 'Your note, a picture of the screen and a few details about the game are saved and sent with your next cloud save.' })],
     buttons: [{ label: 'Send', cls: 'big go', onClick: () => {
-      const shot = stage.capture();
-      const rep = { at: new Date().toISOString(), text: text.value, screen: app.current?.kind || 'title', level: app.current?.level?.id || null, state: play.s?.state?.() || null, perf: stage.perfReport(), ua: navigator.userAgent, size: [innerWidth, innerHeight], build: BUILD, shot: shot && shot.length < 180000 ? shot : null };
+      const rep = { at: new Date().toISOString(), text: text.value, screen: app.current?.kind || 'title', level: app.current?.level?.id || null, state: play.s?.state?.() || null, perf, ua: navigator.userAgent, size: [innerWidth, innerHeight], build: BUILD, shot: shot && shot.length < 180000 ? shot : null };
       const list = JSON.parse(ls.get('kindlewild.reports') || '[]');
       list.push(rep);
       while (JSON.stringify(list).length > 600000) list.shift();

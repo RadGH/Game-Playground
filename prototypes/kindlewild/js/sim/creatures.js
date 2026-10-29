@@ -83,6 +83,7 @@ export function createCreatures(sim, species) {
       breathT: 0, breathCd: 60 + rng() * 120, dragonPhase: 'circle', orbitA: rng() * 6.28,
       team: opts.team || sp.team, lastHurtBy: null, born: sim.tick, reborn: 0, tag: opts.tag || null,
       fleeT: 0, eatT: 0, goal: opts.goal || null,
+      leash: opts.leash || null,   // { x, y, r }: a nest guard only chases what comes inside r
     };
     for (const [k, l] of Object.entries(sp.tintRgb)) c.tint[k] = l[(rng() * l.length) | 0];
     list.push(c);
@@ -128,13 +129,18 @@ export function createCreatures(sim, species) {
   // ---------- harm ----------
   function hurt(c, dmg, cause, by) {
     if (!c.alive || dmg <= 0) return;
+    // per-species hide: resist { cause: multiplier } (0 = immune, 2 = takes double)
+    if (c.sp.resist && c.sp.resist[cause] != null) { dmg *= c.sp.resist[cause]; if (dmg <= 0) return; }
     if (c.sp.boss) {
       // a dragon shrugs off fire, and lightning only half bites through its scales
       if (cause === 'fire' || cause === 'lava') dmg *= 0.1;
       if (cause === 'lightning' || cause === 'shock') dmg *= 0.5;
       if (cause === 'frost') dmg *= 0.3;
       if (cause === 'magic') dmg *= 0.55;
-      if (!c.enraged && c.hp - dmg < c.maxHp * 0.6 && c.hp - dmg > c.maxHp * 0.25) enrage(c);
+      const at = c.sp.enrageAt ?? 0.6, low = c.sp.noFlee ? 0 : 0.25;
+      if (!c.enraged && c.hp - dmg < c.maxHp * at && c.hp - dmg > c.maxHp * low) enrage(c);
+      // an elder wyrm has a second, worse fury (enrage2: { at, calls, firefall })
+      else if (c.sp.enrage2 && c.enraged && !c.enraged2 && c.hp - dmg < c.maxHp * c.sp.enrage2.at && c.hp - dmg > 0) enrage(c, c.sp.enrage2);
     }
     if (inBarrier(c.x, c.y) && c.team !== 'monster' && cause !== 'hunger' && cause !== 'age') return;
     c.hp -= dmg;
@@ -143,11 +149,20 @@ export function createCreatures(sim, species) {
     if (c.hp <= 0) die(c, cause, by);
   }
   C.hurt = hurt;
-  function enrage(c) {
-    c.enraged = true;
+  function enrage(c, second) {
+    if (second) c.enraged2 = true; else c.enraged = true;
     c.frozen = 0;
-    sim.fire('dragon-enrage', { c, x: c.x, y: c.y });
-    for (let k = 0; k < 2; k++) add('wyrmling', (c.x + (k ? 6 : -6)) | 0, (c.y - 4) | 0, { goal: c.goal });
+    c.leash = null;   // a hurt nest-guard leaves the nest and goes for the village
+    sim.fire('dragon-enrage', { c, x: c.x, y: c.y, second: !!second });
+    const [spId, n] = (second ? second.calls : c.sp.calls) || ['wyrmling', 2];
+    // the call comes from inside the map even when the dragon is out over the edge
+    // (the plain ashwing keeps its old two-at-its-flanks call, so Act I/II levels play as tuned)
+    if (!second && !c.sp.calls) for (let k = 0; k < 2; k++) add('wyrmling', (c.x + (k ? 6 : -6)) | 0, (c.y - 4) | 0, { goal: c.goal });
+    else {
+      const cx = Math.max(8, Math.min(W - 9, c.x)), cy = Math.max(8, Math.min(H - 9, c.y));
+      for (let k = 0; k < n; k++) add(spId, (cx + Math.cos(k * 6.28 / n) * 7) | 0, (cy + Math.sin(k * 6.28 / n) * 5) | 0, { goal: c.goal });
+    }
+    if (second?.firefall) c.firefallT = 30;
     sim.blast(c.x, c.y, 6, 0.6, { by: 'roar', quiet: true, fire: false, color: [255, 120, 40] });
   }
   // barrier domes (spells.js keeps the list on the world)
@@ -185,10 +200,11 @@ export function createCreatures(sim, species) {
       burst(sim.ps, rng, c.x, c.y, 10, { kind: P.spark, life: 14, palette: [[180, 120, 255], [220, 190, 255]], glow: 0.6, speed: 0.4 });
       return;
     }
-    if (c.sp.reborn && !c.tag) {
-      // a phoenix burns down to an egg of flame and comes back
+    if (c.sp.reborn && !c.tag && c.lives !== 0) {
+      // a phoenix burns down to an egg of flame and comes back (as often as `lives` allows; unset = forever)
       sim.blast(x, y, 6, 1.4, { by: 'phoenix', fire: true, color: [255, 170, 60] });
-      sim.api.later(() => { const p = add('phoenix', x, y, { tag: 'reborn' }); if (p) p.tag = null; sim.api.discover('rebirth', x, y); }, 150);
+      const team = c.team, hpScale = c.maxHp / c.sp.hp, lives = c.lives == null ? null : c.lives - 1;
+      sim.api.later(() => { const p = add(c.sp.id, x, y, { team, hpScale }); if (p && lives != null) p.lives = lives; sim.api.discover('rebirth', x, y); sim.fire('reborn', { c: p, x, y }); }, 150);
       return;
     }
     if (c.sp.boss) {
@@ -328,7 +344,7 @@ export function createCreatures(sim, species) {
   function stepOne(c) {
     const sp = c.sp;
     c.age++;
-    if (!(sp.diet === 'village' && (c.village == null || !sim.village?.list[c.village]?.alive) && (sp.attack || sp.ranged))) c.hunger += sp.hunger;
+    if (!(sp.diet === 'village' && (c.village == null || !sim.village?.list[c.village]?.alive) && (sp.attack || sp.ranged || c.goal))) c.hunger += sp.hunger;
     if (c.cool > 0) c.cool -= w.blessAt ? (w.blessAt(c.x, c.y) ? 4 : 1) : 1;
     if (c.atkCd > 0) c.atkCd--;
     if (c.rngCd > 0) c.rngCd--;
@@ -357,7 +373,7 @@ export function createCreatures(sim, species) {
         hurt(c, 0.4, 'dry');
       }
       if (m === ID.thorns) hurt(c, 0.08, 'thorns');
-      if (m === ID.frostfire || w.temp[i] < 12) { if (!sp.fireproof || sp.id === 'imp') c.frozen = Math.max(c.frozen, 40); if (sp.id === 'imp') hurt(c, 0.5, 'frost'); }
+      if (m === ID.frostfire || w.temp[i] < 12) { const fiery = sp.tags.has('fiery'); if (!sp.fireproof || fiery) c.frozen = Math.max(c.frozen, 40); if (fiery) hurt(c, 0.5, 'frost'); }
       const gd = w.gasDens[(yi >> 1) * w.GW + (xi >> 1)];
       if (gd > 40 && w.gasKind[(yi >> 1) * w.GW + (xi >> 1)] === GAS.poison && !sp.undead) hurt(c, gd / 900, 'poison');
     }
@@ -368,7 +384,11 @@ export function createCreatures(sim, species) {
       if (rng() < 0.1 && low) ignite(w, i);
       if (rng() < 0.3) spawn(sim.ps, { kind: P.ember, x: c.x, y: c.y - 1, z: 1, vz: 0.15, grav: 0.01, life: 20, rgb: [255, 140 + (rng() * 80 | 0), 30], glow: 1 });
     }
-    if (sp.ignites && rng() < sp.ignites && low) ignite(w, i);
+    if (sp.ignites && rng() < sp.ignites) {
+      if (low) ignite(w, i);
+      // a burning flyer (a phoenix) drops sparks that light what they land on
+      else if (sp.flies && !sp.breath) spawn(sim.ps, { kind: P.ember, x: c.x, y: c.y, z: c.z, vx: (rng() - 0.5) * 0.3, vy: (rng() - 0.5) * 0.3, vz: 0, grav: 0.03, life: 90, rgb: [255, 170, 50], glow: 1 });
+    }
     // bees leave flowers behind; a rimeling freezes what it floats over
     if (sp.blooms && rng() < sp.blooms && m === 0 && (w.ground[i] === ID.grass || w.ground[i] === ID.meadow)) setCell(w, i, ID.flowers);
     if (sp.freezes) {
@@ -440,7 +460,9 @@ export function createCreatures(sim, species) {
       const range = sp.guard || c.team === 'village' ? 34 : sp.raider ? 60 : c.hunger > 0.7 ? 110 : 40;
       const hungry = sp.diet !== 'hunt' || c.hunger > 0.35;
       if (hungry) {
-        const prey = nearest(c.x, c.y, range, (o) => huntable(c, o));
+        // raiders go for people close by, but do not chase fleeing folk across the map when there are roofs to burn
+        const r = sp.raider && sp.hunts.has('building') && sim.village?.nearestVillage(c.x, c.y) ? 14 : range;
+        const prey = nearest(c.x, c.y, r, (o) => huntable(c, o));
         if (prey) { c.state = 'attack'; c.target = prey; return; }
       }
       if (sp.hunts.has('building') && sim.village) {
@@ -675,6 +697,14 @@ export function createCreatures(sim, species) {
     let ux = dx / d, uy = dy / d;
     if (sp.hops && (sim.tick + c.id) % 12 > 6) return;
     let nx = c.x + ux * s, ny = c.y + uy * s;
+    // stuck against something for a second: step aside for a while, then try again
+    if ((sim.tick + c.id) % 30 === 0) {
+      if (c.lastX != null && Math.hypot(c.x - c.lastX, c.y - c.lastY) < 0.6 && d > 4 && c.state !== 'eat' && c.state !== 'sleep') {
+        const a = Math.atan2(dy, dx) + (rng() < 0.5 ? 1.6 : -1.6);
+        c.tx = c.x + Math.cos(a) * 10; c.ty = c.y + Math.sin(a) * 10; c.think = 30; c.detourT = 0;
+      }
+      c.lastX = c.x; c.lastY = c.y;
+    }
     if (c.detourT > 0) c.detourT--;
     if (!walkable(c, nx, ny) || c.detourT > 0) {
       // go round: keep turning to ONE side (remembered for a while) until the way is clear —
@@ -808,7 +838,7 @@ export function createCreatures(sim, species) {
       m.x += m.vx; m.y += m.vy; m.z += (tz - m.z) * 0.15;
       spawn(sim.ps, { kind: P.mote, x: m.x, y: m.y, z: m.z, life: 7, rgb: m.rgb, glow: 1.2 });
       if (m.target && Math.hypot(m.target.x - m.x, m.target.y - 1 - m.y) < 1.3 + m.target.sp.radius * 0.4) {
-        hurt(m.target, m.dmg, 'magic', m.team === 'village' || m.team === 'player' ? 'missiles' : 'monster');
+        hurt(m.target, m.dmg, 'magic', m.team === 'village' ? 'village' : m.team === 'player' ? 'missiles' : 'monster');
         burst(sim.ps, rng, m.x, m.y, 6, { kind: P.spark, life: 10, rgb: m.rgb, glow: 1.2, speed: 0.5 });
         w.lights.push({ x: m.x, y: m.y, r: m.rgb[0], g: m.rgb[1], b: m.rgb[2], rad: 8, ttl: 5, max: 5 });
         missiles.splice(k, 1);

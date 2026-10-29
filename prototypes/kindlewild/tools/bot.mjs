@@ -4,9 +4,18 @@ import { loadData } from '../tests/load.mjs';
 import { createSession, prepareData } from '../js/game/session.js';
 import { makeTrial } from '../js/game/trials.js';
 
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url));
 const data = prepareData(loadData());
-const levels = data.levels.acts.flatMap(a => a.levels);
 const want = process.argv[2] || 'all';
+// `node tools/bot.mjs act3` plays data/acts/act3.json even before it is listed in levels.json
+let levels = data.levels.acts.flatMap(a => a.levels);
+if (/^act\d+$/.test(want)) levels = JSON.parse(fs.readFileSync(path.join(here, '..', 'data', 'acts', want + '.json'), 'utf8')).levels;
+// per-act strategies live in tools/bots/<act>.mjs: export default { '3-1'(s, t) {...}, ... }
+const extraStrats = {};
+for (const f of fs.readdirSync(path.join(here, 'bots')).filter(f => f.endsWith('.mjs'))) Object.assign(extraStrats, (await import(path.join(here, 'bots', f))).default);
 const seeds = +(process.argv[3] || 1);
 
 function centroid(s, pred) {
@@ -96,6 +105,7 @@ const STRATS = {
   },
 };
 
+Object.assign(STRATS, extraStrats);
 function run(L, withBot, seedOff) {
   const level = structuredClone(L);
   if (seedOff) level.map.seed += seedOff;
@@ -124,7 +134,7 @@ if (want === 'trials') {
   process.exit(0);
 }
 for (const L of levels) {
-  if (want !== 'all' && L.id !== want) continue;
+  if (want !== 'all' && !/^act\d+$/.test(want) && L.id !== want) continue;
   for (let sd = 0; sd < seeds; sd++) {
     const idle = run(L, false, sd * 17);
     const bot = run(L, true, sd * 17);

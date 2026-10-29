@@ -100,7 +100,7 @@
      ],
      "spread": 6,
      "goal": "village",
-     "time": 9,
+     "time": 14,
      "announce": "Goblins from the east!"
     },
     {
@@ -112,14 +112,14 @@
      ],
      "spread": 8,
      "goal": "village",
-     "time": 20,
+     "time": 28,
      "announce": "More from the west woods!"
     }
    ],
    "mana": {
-    "start": 100,
-    "max": 120,
-    "regen": 3.4
+    "start": 130,
+    "max": 140,
+    "regen": 3.6
    },
    "loadout": [
     "spell:meteor",
@@ -931,7 +931,7 @@
      ],
      "people": 10,
      "wardens": 3,
-     "mages": 2,
+     "mages": 1,
      "prebuilt": [
       "cottage",
       "cottage",
@@ -986,7 +986,7 @@
     },
     {
      "species": "troll",
-     "count": 1,
+     "count": 2,
      "at": "south",
      "time": 70,
      "goal": "village",
@@ -1016,6 +1016,13 @@
      "time": 125,
      "goal": "village",
      "spread": 10
+    },
+    {
+     "species": "torchgob",
+     "count": 6,
+     "at": "west",
+     "time": 135,
+     "goal": "village"
     }
    ],
    "events": [
@@ -1066,8 +1073,8 @@
     },
     {
      "type": "people",
-     "min": 7,
-     "text": "Keep 7 people alive",
+     "min": 8,
+     "text": "Keep 8 people alive",
      "failText": "Too many lost in the night",
      "short": "People"
     },

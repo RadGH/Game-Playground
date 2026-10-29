@@ -43,8 +43,8 @@ uniform float time;
 uniform float flash;
 uniform float day;
 uniform vec2 shakeOff;
-uniform vec4 lights[24]; // x, y, radius, intensity
-uniform vec3 lightCol[24];
+uniform vec4 lights[40]; // x, y, radius, intensity
+uniform vec3 lightCol[40];
 uniform int nLights;
 uniform vec4 cursor;      // x, y, radius, show
 uniform vec3 cursorCol;
@@ -99,8 +99,8 @@ void main() {
 
   vec3 la = texture(lightA, uv).rgb;
   vec3 lb = texture(lightB, uv).rgb;
-  vec3 light = la * 3.6 + lb * 6.0;
-  for (int k = 0; k < 24; k++) {
+  vec3 light = la * 7.2 + lb * 12.0;
+  for (int k = 0; k < 40; k++) {
     if (k >= nLights) break;
     vec2 d = wp - lights[k].xy;
     float f = max(0.0, 1.0 - length(d) / lights[k].z);
@@ -123,8 +123,8 @@ void main() {
   } else if (cls == 6.0) {
     col = max(col, albedo * 0.9);
   }
-  col += self * 1.6;
-  col += lb * 2.2 + la * 1.1;            // bloom
+  col += self * 3.2;
+  col += lb * 4.4 + la * 2.2;            // bloom
   col += flash * vec3(0.55, 0.6, 0.75);
   // cursor ring
   if (cursor.w > 0.0) {
@@ -191,7 +191,7 @@ export function createRenderer(canvas) {
   const blur = program(gl, BLUR);
   const fin = program(gl, FINAL);
   const vao = gl.createVertexArray();
-  const lightBuf = new Float32Array(24 * 4), lightColBuf = new Float32Array(24 * 3);
+  const lightBuf = new Float32Array(40 * 4), lightColBuf = new Float32Array(40 * 3);
 
   function pass(target, src, dx, dy, gain) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb);
@@ -249,7 +249,7 @@ export function createRenderer(canvas) {
       gl.uniform1f(U.day, view.day);
       gl.uniform2f(U.shakeOff, view.shakeX || 0, view.shakeY || 0);
       const L = view.lights || [];
-      const n = Math.min(24, L.length);
+      const n = Math.min(40, L.length);
       for (let k = 0; k < n; k++) {
         const l = L[k];
         const a = l.ttl / l.max;

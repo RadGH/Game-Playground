@@ -33,6 +33,11 @@ export function buildFrame(f, w, ps, extra) {
   const amb = M.ambient;
   f.frame++;
   const fr = f.frame;
+  // light buckets (8x8 cells): bright clusters become point lights for the shader
+  const BW = Math.ceil(W / 8), BH = Math.ceil(H / 8);
+  if (!f.lb || f.lb.length !== BW * BH * 6) f.lb = new Float32Array(BW * BH * 6);
+  const lb = f.lb;
+  lb.fill(0);
   const night = extra.daylight < 0.5;
   for (let i = 0, o = 0; i < w.N; i++, o += 4) {
     const m = mat[i];
@@ -160,9 +165,27 @@ export function buildFrame(f, w, ps, extra) {
       const c = (20 - t) / 20;
       r = r * (1 - c * 0.4) + 200 * c * 0.4; gg = gg * (1 - c * 0.3) + 235 * c * 0.3; b = b * (1 - c * 0.2) + 255 * c * 0.4;
     }
+    if (er + eg + eb > 180) {
+      const k = (((y >> 3) * BW) + (x >> 3)) * 6, e = er + eg + eb;
+      lb[k] += er; lb[k + 1] += eg; lb[k + 2] += eb; lb[k + 3] += x * e; lb[k + 4] += y * e; lb[k + 5] += e;
+    }
     color[o] = clamp(r); color[o + 1] = clamp(gg); color[o + 2] = clamp(b); color[o + 3] = cls * 40;
-    emit[o] = clamp(er * 0.5); emit[o + 1] = clamp(eg * 0.5); emit[o + 2] = clamp(eb * 0.5); emit[o + 3] = 255;
+    emit[o] = clamp(er * 0.25); emit[o + 1] = clamp(eg * 0.25); emit[o + 2] = clamp(eb * 0.25); emit[o + 3] = 255;
     relief[i] = rh > 255 ? 255 : rh;
+  }
+  // the brightest buckets become point lights (colour = what glows there)
+  const pts = f.pointLights || (f.pointLights = []);
+  pts.length = 0;
+  for (let k = 0; k < BW * BH; k++) {
+    const e = lb[k * 6 + 5];
+    if (e < 900) continue;
+    if (pts.length < 20) pts.push(k);
+    else { let mi = 0; for (let q = 1; q < pts.length; q++) if (lb[pts[q] * 6 + 5] < lb[pts[mi] * 6 + 5]) mi = q; if (lb[pts[mi] * 6 + 5] < e) pts[mi] = k; }
+  }
+  for (let q = 0; q < pts.length; q++) {
+    const k = pts[q] * 6, e = lb[k + 5];
+    const m = Math.max(lb[k], lb[k + 1], lb[k + 2]) || 1;
+    pts[q] = { x: lb[k + 3] / e + 0.5, y: lb[k + 4] / e + 0.5, r: 255 * lb[k] / m, g: 255 * lb[k + 1] / m, b: 255 * lb[k + 2] / m, rad: 9 + Math.min(16, Math.sqrt(e) / 9), ttl: 1, max: 1, power: Math.min(1.3, 0.35 + e / 6000) };
   }
   // gas: blend over the cells
   if (w.gasTotal) {
@@ -181,7 +204,7 @@ export function buildFrame(f, w, ps, extra) {
         color[o] = color[o] * (1 - aa) + L[0] * aa;
         color[o + 1] = color[o + 1] * (1 - aa) + L[1] * aa;
         color[o + 2] = color[o + 2] * (1 - aa) + L[2] * aa;
-        if (L[4]) { emit[o] = clamp(emit[o] + L[0] * aa * L[4]); emit[o + 1] = clamp(emit[o + 1] + L[1] * aa * L[4]); emit[o + 2] = clamp(emit[o + 2] + L[2] * aa * L[4]); }
+        if (L[4]) { emit[o] = clamp(emit[o] + L[0] * aa * L[4] * 0.5); emit[o + 1] = clamp(emit[o + 1] + L[1] * aa * L[4] * 0.5); emit[o + 2] = clamp(emit[o + 2] + L[2] * aa * L[4] * 0.5); }
       }
     }
   }
@@ -204,7 +227,7 @@ export function buildFrame(f, w, ps, extra) {
     color[o + 2] = clamp(color[o + 2] * (1 - fade) + ps.b[k] * fade);
     const gl = ps.glow[k] * fade;
     if (gl > 0) {
-      emit[o] = clamp(emit[o] + ps.r[k] * gl * 0.8); emit[o + 1] = clamp(emit[o + 1] + ps.g[k] * gl * 0.8); emit[o + 2] = clamp(emit[o + 2] + ps.b[k] * gl * 0.8);
+      emit[o] = clamp(emit[o] + ps.r[k] * gl * 0.4); emit[o + 1] = clamp(emit[o + 1] + ps.g[k] * gl * 0.4); emit[o + 2] = clamp(emit[o + 2] + ps.b[k] * gl * 0.4);
       color[o + 3] = CLS.glow * 40;
     }
   }
@@ -220,7 +243,7 @@ export function buildFrame(f, w, ps, extra) {
       if (x < 0 || y < 0 || x >= W || y >= H) continue;
       const o = (y * W + x) * 4;
       color[o] = 255; color[o + 1] = 255; color[o + 2] = 255; color[o + 3] = CLS.glow * 40;
-      emit[o] = clamp(emit[o] + c[0] * a); emit[o + 1] = clamp(emit[o + 1] + c[1] * a); emit[o + 2] = clamp(emit[o + 2] + c[2] * a);
+      emit[o] = clamp(emit[o] + c[0] * a * 0.5); emit[o + 1] = clamp(emit[o + 1] + c[1] * a * 0.5); emit[o + 2] = clamp(emit[o + 2] + c[2] * a * 0.5);
     }
   }
 }
@@ -235,7 +258,7 @@ export function makeDrawApi(f, w) {
       if (x < 0 || y < 0 || x >= W || y >= H) return;
       const o = (y * W + x) * 4;
       f.color[o] = r; f.color[o + 1] = g; f.color[o + 2] = b; f.color[o + 3] = glow > 0 ? CLS.glow * 40 : 0;
-      if (glow > 0) { f.emit[o] = clamp(f.emit[o] + r * glow); f.emit[o + 1] = clamp(f.emit[o + 1] + g * glow); f.emit[o + 2] = clamp(f.emit[o + 2] + b * glow); }
+      if (glow > 0) { f.emit[o] = clamp(f.emit[o] + r * glow * 0.5); f.emit[o + 1] = clamp(f.emit[o + 1] + g * glow * 0.5); f.emit[o + 2] = clamp(f.emit[o + 2] + b * glow * 0.5); }
     },
     shade(x, y, k) {
       x |= 0; y |= 0;
@@ -247,7 +270,7 @@ export function makeDrawApi(f, w) {
       x |= 0; y |= 0;
       if (x < 0 || y < 0 || x >= W || y >= H) return;
       const o = (y * W + x) * 4;
-      f.emit[o] = clamp(f.emit[o] + r); f.emit[o + 1] = clamp(f.emit[o + 1] + g); f.emit[o + 2] = clamp(f.emit[o + 2] + b);
+      f.emit[o] = clamp(f.emit[o] + r * 0.5); f.emit[o + 1] = clamp(f.emit[o + 1] + g * 0.5); f.emit[o + 2] = clamp(f.emit[o + 2] + b * 0.5);
     },
     lift(x, y, h) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return; const i = y * W + x; f.relief[i] = Math.min(255, f.relief[i] + h); },
   };

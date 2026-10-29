@@ -152,7 +152,7 @@ export function createStage(canvas, opts = {}) {
       x: st.cam.x, y: st.cam.y, zoom: st.cam.zoom * dpr,
       ambient: amb, sun, sunAmt: 0.9, time: st.time, flash: Math.min(0.8, w.flashSky || 0), day,
       shakeX: (Math.random() - 0.5) * sh * 0.12, shakeY: (Math.random() - 0.5) * sh * 0.12,
-      lights: w.lights,
+      lights: st.frame.pointLights ? w.lights.slice(-20).concat(st.frame.pointLights) : w.lights,
       cursor: cursor && !cursor.line ? cursor : cursor?.line ? { x: cursor.x, y: cursor.y, r: 1.5, color: cursor.color } : null,
     });
   }

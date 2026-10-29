@@ -75,8 +75,9 @@ export function createBlast(w, ps, rng, api) {
       }
     }
     if (crater) w.heightVer++;
-    // the flash and the sparks
+    // the flash, a shockwave ring and the sparks
     const big = Math.min(1, power / 6);
+    if (!opts.quiet && power >= 1) { w.rings = w.rings || []; w.rings.push({ x, y, max: r * 1.7 + 3, ttl: 14, life: 14, color: opts.color || [255, 210, 140] }); }
     w.lights.push({ x, y, r: opts.color?.[0] ?? 255, g: opts.color?.[1] ?? 170, b: opts.color?.[2] ?? 70, rad: r * 3.5, ttl: 10 + big * 14, max: 10 + big * 14 });
     if (!opts.quiet) {
       burst(ps, rng, x, y, Math.round(10 + r * 5), { kind: P.spark, speed: 0.6 + power * 0.25, life: 18, palette: opts.palette || [[255, 230, 120], [255, 140, 40], [255, 90, 20], [255, 255, 220]], glow: 1, spread: r * 0.5 });

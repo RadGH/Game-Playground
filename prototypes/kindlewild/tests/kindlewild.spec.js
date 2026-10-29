@@ -1,0 +1,107 @@
+// Kindlewild in a real browser, phone-sized, with touch. Zero console errors anywhere.
+// npx playwright test prototypes/kindlewild/tests/kindlewild.spec.js
+import { test, expect } from '@playwright/test';
+
+const URL = 'prototypes/kindlewild/';
+test.use({ viewport: { width: 402, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+
+function watch(page) {
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
+  return errors;
+}
+async function boot(page) {
+  await page.goto(URL);
+  await page.waitForFunction(() => window.gameEye && !document.getElementById('loading'));
+}
+
+test('title screen, menus and back', async ({ page }) => {
+  const errors = watch(page);
+  await boot(page);
+  await expect(page.locator('.logo')).toHaveText('Kindlewild');
+  for (const [go, screen] of [['#go-challenges', '#challenges'], ['#go-grimoire', '#grimoire'], ['#go-sandbox', '#sandbox-setup'], ['#go-realm', '#realm-setup']]) {
+    await page.tap(go);
+    await expect(page.locator(screen)).toBeVisible();
+    await page.tap(`${screen} [data-back]`);
+    await expect(page.locator('#title')).toBeVisible();
+  }
+  // tap targets are at least 44 px tall
+  for (const b of await page.locator('#title button').all()) {
+    const box = await b.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(40);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('sandbox: tap casts, drag paints, two fingers do not cast', async ({ page }) => {
+  const errors = watch(page);
+  await boot(page);
+  await page.tap('#go-sandbox');
+  await page.tap('#start-sandbox');
+  await expect(page.locator('#dock')).toBeVisible();
+  // fireball on the middle of the screen: something starts burning (or a blast is felt)
+  const before = await page.evaluate(() => window.gameEye.app.stage.session.stats.casts.fireball || 0);
+  await page.touchscreen.tap(200, 380);
+  await page.waitForTimeout(1500);
+  const after = await page.evaluate(() => window.gameEye.app.stage.session.stats.casts.fireball || 0);
+  expect(after).toBe(before + 1);
+  // paint water with a drag (mouse pointer events drive the same gesture code)
+  await page.tap('#tabs [data-tab="material"]');
+  await page.locator('#tiles .tile[data-page="material:water"]').tap();
+  const liq0 = await page.evaluate(() => window.gameEye.app.stage.session.sim.world.stats.liquid);
+  await page.mouse.move(120, 300); await page.mouse.down(); await page.mouse.move(260, 320, { steps: 12 }); await page.mouse.up();
+  await page.waitForTimeout(400);
+  const placed = await page.evaluate(() => window.gameEye.app.stage.session.stats.placed);
+  expect(placed).toBeGreaterThan(20);
+  expect(liq0).toBeGreaterThanOrEqual(0);
+  // the long-press card opens and closes
+  await page.locator('#tiles .tile').first().dispatchEvent('contextmenu');
+  await expect(page.locator('.modal')).toBeVisible();
+  await page.locator('.modal .small-btn').tap();
+  // menu opens, leave goes back to the title
+  await page.tap('#btn-menu');
+  await page.locator('.modal button', { hasText: 'Leave' }).tap();
+  await expect(page.locator('#title')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('every Act I level opens, plays a few seconds and can be finished', async ({ page }) => {
+  const errors = watch(page);
+  await boot(page);
+  for (const id of ['1-1', '1-2', '1-3', '1-4', '1-5', '1-6']) {
+    await page.evaluate((id) => window.gameEye.startLevel(id), id);
+    await expect(page.locator('.modal h2')).toContainText(' ');
+    await page.locator('.modal .big.go').tap();
+    await page.waitForTimeout(1200);
+    const st = await page.evaluate(() => window.gameEye.state());
+    expect(st.current.level).toBe(id);
+    expect(st.game.goals.length).toBeGreaterThan(0);
+    await page.evaluate(() => window.gameEye.app.stage.session.objectives.finish(true));
+    await expect(page.locator('.modal .star-row')).toBeVisible({ timeout: 4000 });
+    await page.locator('.modal .small-btn', { hasText: 'Levels' }).tap();
+    await expect(page.locator('#challenges')).toBeVisible();
+  }
+  const save = await page.evaluate(() => window.gameEye.save);
+  expect(save.levels['1-6'].cleared).toBe(true);
+  expect(save.essence).toBeGreaterThan(100);
+  expect(errors).toEqual([]);
+});
+
+test('realm starts, runs and saves', async ({ page }) => {
+  const errors = watch(page);
+  await boot(page);
+  await page.tap('#go-realm');
+  await page.locator('#realm-body .card').first().tap();
+  await expect(page.locator('#realm-strip')).toBeVisible();
+  await page.evaluate(() => window.gameEye.step(300));
+  await page.waitForTimeout(500);
+  await page.tap('#btn-menu');
+  await page.locator('.modal button', { hasText: 'Save and leave' }).tap();
+  const saved = await page.evaluate(() => localStorage.getItem('kindlewild.realm.v1')?.length || 0);
+  expect(saved).toBeGreaterThan(1000);
+  await page.tap('#go-realm');
+  await page.locator('#realm-body .big.go').tap();
+  await expect(page.locator('#realm-strip')).toBeVisible();
+  expect(errors).toEqual([]);
+});

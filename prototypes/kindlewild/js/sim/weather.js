@@ -54,6 +54,7 @@ export function createWeather(w, ps, rng, api) {
     }
     for (let k = w.lights.length - 1; k >= 0; k--) if (--w.lights[k].ttl <= 0) w.lights.splice(k, 1);
     if (w.bolts) for (let k = w.bolts.length - 1; k >= 0; k--) if (--w.bolts[k].ttl <= 0) w.bolts.splice(k, 1);
+    if (w.rings) for (let k = w.rings.length - 1; k >= 0; k--) if (--w.rings[k].ttl <= 0) w.rings.splice(k, 1);
     w.shake *= 0.86;
     if (w.flashSky) w.flashSky *= 0.8;
   }

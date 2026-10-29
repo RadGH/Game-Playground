@@ -110,6 +110,17 @@ export function createStage(canvas, opts = {}) {
           }
           api.px(wr.x, wr.y, 255, 230, 120, 1);
         }
+        // shockwave rings
+        if (w.rings) for (const ring of w.rings) {
+          const t = 1 - ring.ttl / ring.life;
+          const rr = ring.max * (0.25 + t * 0.75);
+          const n = Math.ceil(rr * 6.3);
+          const k2 = (1 - t) * 0.9;
+          for (let k = 0; k < n; k++) {
+            const a = k / n * Math.PI * 2;
+            api.px(ring.x + Math.cos(a) * rr, ring.y + Math.sin(a) * rr, ring.color[0], ring.color[1], ring.color[2], k2);
+          }
+        }
         // line tool preview
         if (cursor?.line) {
           const [x0, y0, x1, y1] = cursor.line;

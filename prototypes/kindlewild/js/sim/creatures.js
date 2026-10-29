@@ -145,6 +145,16 @@ export function createCreatures(sim, species) {
     if (by) C.killsBy[by] = (C.killsBy[by] || 0) + 1;
     sim.fire('death', ev);
     const i = y * W + x;
+    // a little puff of the creature's own pixels
+    if (!c.sp.boss) {
+      const px = (c.sp.frames.walk || c.sp.frames.fly).px;
+      const n = Math.min(10, px.length);
+      for (let k = 0; k < n; k++) {
+        const p = px[(rng() * px.length) | 0];
+        const rgb = cause === 'fire' || cause === 'lava' ? [255, 120 + (rng() * 80 | 0), 30] : p.tint ? (c.tint[p.tint] || [200, 200, 200]) : p.rgb;
+        spawn(sim.ps, { kind: P.spark, x: c.x + p.x, y: c.y + p.y, z: 1 + c.z, vx: (rng() - 0.5) * 0.6, vy: (rng() - 0.5) * 0.6, vz: 0.4 + rng() * 0.5, grav: 0.05, life: 26, rgb, glow: p.glow || (cause === 'fire' ? 0.8 : 0) });
+      }
+    }
     // the body: burnt ones leave ash, the rest bones (a big beast leaves a pile)
     if (c.sp.splits && c.maxHp > 8 && cause !== 'fire' && cause !== 'lava') {
       for (let k = 0; k < 2; k++) { const s = add(c.sp.id, x + (k ? 1 : -1), y, { hpScale: (c.maxHp / c.sp.hp) * 0.5 }); if (s) { s.kx = (k ? 0.4 : -0.4); } }
@@ -181,6 +191,7 @@ export function createCreatures(sim, species) {
       if (e.frost) c.frozen = Math.max(c.frozen, 120 * f + 30);
       const kick = e.power * 0.5 * f / (c.sp.boss ? 6 : c.sp.tags.has('big') ? 3 : 1);
       if (d > 0.01) { c.kx += (c.x - e.x) / d * kick; c.ky += (c.y - e.y) / d * kick; }
+      if (!c.sp.flies && kick > 0.25) c.vz = Math.max(c.vz || 0, kick * 1.2);
       if (!c.sp.fireproof && c.sp.burns && !e.frost && f > 0.3 && rng() < 0.5) c.burning = 120;
     });
   });
@@ -590,6 +601,10 @@ export function createCreatures(sim, species) {
 
   function move(c) {
     const sp = c.sp;
+    if (!sp.flies && (c.z > 0 || c.vz)) {
+      c.z = Math.max(0, c.z + (c.vz || 0)); c.vz = (c.vz || 0) - 0.08;
+      if (c.z === 0) { if (c.vz < -1.2) hurt(c, -c.vz * 4, 'fall', c.lastHurtBy); c.vz = 0; }
+    }
     let speed = sp.speed * (c.frozen > 0 ? 0.3 : 1) * (c.state === 'flee' || c.state === 'panic' ? 1.35 : 1) * (c.state === 'wander' ? 0.6 : 1);
     if (c.age < sp.adultAt * TPS) speed *= 0.8;
     // knock-back first

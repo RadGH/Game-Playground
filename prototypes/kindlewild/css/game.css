@@ -207,9 +207,13 @@ textarea { width: 100%; min-height: 90px; border-radius: 12px; background: #120d
 /* bigger screens: the dock sits as a wide bar, tiles a bit bigger */
 @media (min-width: 760px) {
   :root { --tile: 72px; }
+  .mana { max-width: 460px; }
   #dock { left: 50%; right: auto; transform: translateX(-50%); width: min(900px, 100%); border-radius: 16px 16px 0 0; border: 1px solid rgba(232, 184, 96, 0.35); border-bottom: 0; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   :root { --tile: 52px; }
   .dock-tabs button { min-height: 40px; }
 }
+
+/* shared widgets on the title: keep them finger-sized */
+#account-slot button, #news-slot button { min-height: 44px; font-family: var(--font); }

@@ -141,6 +141,18 @@
    "mana": 0.5
   },
   {
+   "id": "material:boulder",
+   "tier": 0,
+   "free": true,
+   "mana": 0.4
+  },
+  {
+   "id": "material:cobble",
+   "tier": 0,
+   "free": true,
+   "mana": 0.05
+  },
+  {
    "id": "material:fire",
    "tier": 0,
    "free": true,
@@ -297,6 +309,18 @@
    "mana": 0.4
   },
   {
+   "id": "material:planks",
+   "tier": 1,
+   "cost": 10,
+   "mana": 0.1
+  },
+  {
+   "id": "material:roof_thatch",
+   "tier": 1,
+   "cost": 12,
+   "mana": 0.3
+  },
+  {
    "id": "material:meadow",
    "tier": 1,
    "cost": 8,
@@ -414,6 +438,12 @@
    "tier": 2,
    "cost": 40,
    "mana": 0.8
+  },
+  {
+   "id": "material:roof_slate",
+   "tier": 2,
+   "cost": 25,
+   "mana": 0.5
   },
   {
    "id": "material:obsidian",

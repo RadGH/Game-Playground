@@ -69,7 +69,20 @@ function screen(id) {
   refreshEssence();
   pad.refocus();
 }
-for (const b of document.querySelectorAll('[data-back]')) b.addEventListener('click', () => { sound('ui.close', {}, 50); screen('title'); });
+let grimFromGame = false;
+for (const b of document.querySelectorAll('[data-back]')) b.addEventListener('click', () => {
+  sound('ui.close', {}, 50);
+  if (grimFromGame && app.current) {
+    // back into the running game, with whatever was just learned in the dock
+    grimFromGame = false;
+    for (const s of SCREENS) show(s, false);
+    if (play.s) { play.s.paused = false; for (const p of save.pages) play.s.unlocked.add(p); play.s.spellLevels = save.spellLevels; }
+    play.refreshTiles();
+    return;
+  }
+  screen('title');
+});
+app.openGrimoire = () => { grimFromGame = true; if (play.s) play.s.paused = true; screen('grimoire'); };
 $('#go-challenges').addEventListener('click', () => screen('challenges'));
 $('#go-sandbox').addEventListener('click', () => screen('sandbox-setup'));
 $('#go-realm').addEventListener('click', () => screen('realm-setup'));

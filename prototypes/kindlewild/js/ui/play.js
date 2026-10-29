@@ -452,6 +452,7 @@ export function createPlay(app) {
     if (P.kind === 'challenge') buttons.push({ label: '↻ Restart', onClick: () => app.restart() }, { label: '🎯 Goals', onClick: () => setTimeout(showGoals, 50) });
     if (P.kind === 'sandbox') buttons.push({ label: '🌗 Day / night', onClick: () => { const w = P.s.sim.world; w.clock = (w.clock + 0.5) % 1; } }, { label: '↻ New land', onClick: () => app.restart() });
     if (P.kind === 'realm') buttons.push({ label: '📜 Realm', onClick: () => setTimeout(realmPanel, 50) });
+    if (P.kind !== 'challenge') buttons.push({ label: '📖 Grimoire', onClick: () => setTimeout(() => app.openGrimoire(), 50) });
     buttons.push({ label: '⚙ Settings', onClick: () => setTimeout(() => app.settings(), 50) }, { label: "✨ What's new", onClick: () => app.news.open() }, { label: '! Report a problem', onClick: () => setTimeout(() => app.report(), 50) }, { label: P.kind === 'realm' ? '💾 Save and leave' : '⌂ Leave', cls: 'small-btn', onClick: () => app.quit() });
     modal({ title: 'Paused', body: [], buttons, onClose: () => { if (P.s) P.s.paused = was; } });
   }

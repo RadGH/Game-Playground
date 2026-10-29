@@ -622,15 +622,26 @@ export function createCreatures(sim, species) {
     let ux = dx / d, uy = dy / d;
     if (sp.hops && (sim.tick + c.id) % 12 > 6) return;
     let nx = c.x + ux * s, ny = c.y + uy * s;
-    if (!walkable(c, nx, ny)) {
-      // try to slide round: +-45, +-90 degrees
+    if (c.detourT > 0) c.detourT--;
+    if (!walkable(c, nx, ny) || c.detourT > 0) {
+      // go round: keep turning to ONE side (remembered for a while) until the way is clear —
+      // a wall-follower, so a villager behind a cottage walks round it instead of pushing on it
+      if (!c.detourT) { c.detour = (c.id & 1) ? 1 : -1; }
       let ok = false;
-      for (const turn of [0.785, -0.785, 1.57, -1.57, 2.3, -2.3]) {
-        const a = Math.atan2(uy, ux) + turn * (c.id & 1 ? 1 : -1);
+      const base = Math.atan2(uy, ux);
+      for (let k = c.detourT > 0 ? 0 : 1; k <= 8; k++) {
+        const a = base + c.detour * k * 0.393;
         const tx = c.x + Math.cos(a) * s, ty = c.y + Math.sin(a) * s;
-        if (walkable(c, tx, ty)) { nx = tx; ny = ty; ux = Math.cos(a); uy = Math.sin(a); ok = true; break; }
+        if (walkable(c, tx, ty)) {
+          nx = tx; ny = ty; ux = Math.cos(a); uy = Math.sin(a); ok = true;
+          if (k > 0) c.detourT = Math.max(c.detourT, 24);
+          break;
+        }
       }
-      if (!ok) { c.think = Math.min(c.think, 3); c.tx = c.x + (rng() - 0.5) * 8; c.ty = c.y + (rng() - 0.5) * 8; return; }
+      if (!ok) {
+        c.detour = -c.detour; c.detourT = 0;
+        c.think = Math.min(c.think, 3); c.tx = c.x + (rng() - 0.5) * 8; c.ty = c.y + (rng() - 0.5) * 8; return;
+      }
     }
     c.vx = nx - c.x; c.vy = ny - c.y;
     c.x = Math.max(0.5, Math.min(W - 0.5, nx));

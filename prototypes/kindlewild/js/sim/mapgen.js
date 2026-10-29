@@ -212,6 +212,14 @@ export function generate(w, biomesJson, recipeId, seed, opts = {}) {
 /** Pick a random open spot of a biome kind ('land', 'water', or a biome id) — for herds and dens. */
 export function findSpot(w, info, rng, want = 'land', avoid = []) {
   const M = w.M;
+  if (want === 'water') {
+    // deep water can be rare: look at every cell, then pick one at random
+    const deep = [];
+    for (let i = 0; i < w.N; i += 3) if (w.mat[i] === M.id.water && w.life[i] > 12) deep.push(i);
+    if (!deep.length) return null;
+    const i = deep[(rng() * deep.length) | 0];
+    return { x: i % w.W, y: (i / w.W) | 0 };
+  }
   for (let t = 0; t < 300; t++) {
     const x = 6 + rng.int(w.W - 12), y = 6 + rng.int(w.H - 12);
     const i = y * w.W + x;
@@ -222,5 +230,5 @@ export function findSpot(w, info, rng, want = 'land', avoid = []) {
     if (want !== 'land' && info.biomeOf[i] !== want) continue;
     return { x, y };
   }
-  return { x: w.W >> 1, y: w.H >> 1 };
+  return null;
 }

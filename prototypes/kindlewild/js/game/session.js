@@ -83,6 +83,7 @@ export function createSession(rawData, cfg = {}) {
     for (let g = 0; g < groups; g++) {
       const want = data.species[sp]?.aquatic ? 'water' : 'land';
       const at = findSpot(w, s.info, rng, want, sites.map(v => ({ x: v.x, y: v.y, r: 22 })));
+      if (!at) continue;
       for (let k = 0; k < size; k++) {
         const x = at.x + ((rng() * 6) | 0) - 3, y = at.y + ((rng() * 6) | 0) - 3;
         if (want === 'water' ? M.liquid[w.mat[y * W + x]] : !M.solid[w.mat[y * W + x]] && !M.liquid[w.mat[y * W + x]]) sim.creatures.add(sp, x, y);
@@ -90,7 +91,11 @@ export function createSession(rawData, cfg = {}) {
     }
   }
   if (cfg.fish !== false && !level) {
-    for (let k = 0; k < 4; k++) { const at = findSpot(w, s.info, rng, 'water'); for (let n = 0; n < 4; n++) sim.creatures.add('fish', at.x + n % 2, at.y + (n >> 1)); }
+    for (let k = 0; k < 4; k++) {
+      const at = findSpot(w, s.info, rng, 'water');
+      if (!at) break;
+      for (let n = 0; n < 4; n++) { const x = at.x + n % 2, y = at.y + (n >> 1); if (w.inside(x, y) && M.liquid[w.mat[y * W + x]]) sim.creatures.add('fish', x, y); }
+    }
   }
 
   // ---------- level setup ----------

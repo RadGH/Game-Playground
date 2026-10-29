@@ -260,7 +260,9 @@ export function createVillages(sim, json) {
     const v = villages[c.village];
     if (!v) return;
     const d = Math.hypot(c.tx - c.x, c.ty - c.y);
-    if (d > 1.6) return;
+    // eating and handing in loads happen anywhere around the square, not on one exact spot
+    const home = Math.hypot(v.x - c.x, v.y - c.y) < 7;
+    if (d > 1.6 && !((c.job === 'eat' || c.job === 'deliver') && home)) return;
     const gi = c.goalCell;
     switch (c.job) {
       case 'fetch':
@@ -315,7 +317,7 @@ export function createVillages(sim, json) {
         } else c.think = 0;
         break;
       case 'deliver':
-        if (Math.hypot(v.x - c.x, v.y - c.y) < 4) {
+        if (home) {
           if (c.carry === 'wood') v.wood += 4;
           if (c.carry === 'stone') v.stone += 3;
           c.carry = null; c.think = 0;

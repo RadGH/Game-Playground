@@ -80,7 +80,7 @@ test('vents appear on volcanic recipes and not where asked to stay dormant', () 
   assert.ok(![...w.mat].some(m => m === ID.vent));
 });
 
-test('findSpot finds water when asked for water (the map has some)', { todo: 'findSpot samples 300 random cells and, finding none, returns the map centre whatever is there (mapgen.js:632); greenvale seed 5 has 18 deep-water cells and gets dry land' }, () => {
+test('findSpot finds water when asked for water (the map has some)', () => {
   const { w, info } = gen('greenvale', 5, 224, 224);
   const M = data().compiled;
   assert.ok([...w.mat].some((m, i) => m === M.id.water && w.life[i] > 12), 'there is deep water on this map');
@@ -91,7 +91,7 @@ test('findSpot finds water when asked for water (the map has some)', { todo: 'fi
   }
 });
 
-test('sandbox fish are placed in water', { todo: 'findSpot() falls back to the map centre (mapgen.js:632) when it finds no deep water, and session.js:93 puts the fish there anyway; on greenvale seed 3 twelve fish land on dry grass and die of "dry" in seconds' }, () => {
+test('sandbox fish are placed in water', () => {
   const s = createSession(data(), { mode: 'sandbox', recipe: 'greenvale', seed: 3, W: 224, H: 224 });
   const w = s.sim.world, M = s.sim.M;
   const fish = s.sim.creatures.list.filter(c => c.sp.id === 'fish');

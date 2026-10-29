@@ -140,10 +140,10 @@
           "herds": [["sheep", 1, 4], ["deer", 1, 3]],
           "spawns": [
             { "species": "goblin", "count": 10, "at": "west", "time": 8, "goal": "village", "announce": "Goblins from the west!" },
-            { "species": "mite", "count": 30, "at": "north", "time": 30, "goal": "village", "spread": 8 },
+            { "species": "mite", "count": 45, "at": "north", "time": 30, "goal": "village", "spread": 8 },
             { "species": "torchgob", "count": 5, "at": "east", "time": 50, "goal": "village", "announce": "Firebrands from the east!" },
             { "species": "troll", "count": 1, "at": "south", "time": 70, "goal": "village", "announce": "Something big is coming up from the south..." },
-            { "species": "goblin", "count": 10, "at": "north", "time": 95, "goal": "village" },
+            { "species": "goblin", "count": 14, "at": "north", "time": 95, "goal": "village" },
             { "species": "imp", "count": 6, "at": [150, 30], "time": 110, "goal": "village" },
             { "species": "mite", "count": 60, "at": "west", "time": 125, "goal": "village", "spread": 10 }
           ],
@@ -155,7 +155,7 @@
           "loadout": ["spell:fireball", "spell:lightning", "spell:meteor", "spell:frost", "spell:rain", "spell:earth", "spell:heal", "material:wall_stone", "material:water", "creature:warden", "tool:grab", "tool:inspect"],
           "goals": [
             { "type": "survive", "secs": 150, "text": "Survive until dawn" },
-            { "type": "people", "min": 5, "text": "Keep 5 people alive", "failText": "Too many lost in the night" },
+            { "type": "people", "min": 7, "text": "Keep 7 people alive", "failText": "Too many lost in the night" },
             { "type": "protect", "what": "houses", "min": 3, "text": "Keep 3 houses standing", "failText": "Brackwell fell" }
           ],
           "stars": [

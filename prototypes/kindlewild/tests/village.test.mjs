@@ -95,7 +95,7 @@ test('a village with spare wood plans and builds something new', () => {
   assert.ok(v.buildings.length > kinds0);
 });
 
-test('villagers with food in the store do not starve', { todo: 'villagers stuck behind a cottage never reach the square to eat (creatures.js move() has no way round a wall) and starve with food in the store' }, () => {
+test('villagers with food in the store do not starve', () => {
   const s = blankSession();
   woods(s);
   const v = s.sim.village.found(48, 48, { people: 6, wood: 5, food: 40 });

@@ -107,3 +107,20 @@ the cloud save. There is no reports feed for static games on games.radgh.com yet
 - **Behaviour**: raiders go for roofs instead of chasing fleeing folk across the map; monsters and hunters step aside
   when stuck; soldiers do not found villages and do not starve away from one; trolls petrify only at sunrise.
 - **Bots**: `tools/bots/act<N>.mjs` hold each act's strategies; `node tools/bot.mjs act3 2` plays an act file directly.
+
+## Round 3 (2026-10-29): real sounds and credits
+
+- Sound goes through the shared `sfx/` library, which now has a real CC0 recording for every id
+  (`sfx/README.md` "Recordings"). `js/ui/audio.js` maps spells (`CAST_SOUNDS`), reaction sounds
+  (`EVENT_SOUNDS`) and world events to ids, and picks the ambience bed (`ambienceFor`: fire, storm,
+  rain, night, forest). New ids made for this game: `explosion.small/large`, `meteor.fall`,
+  `thunder`, `tornado`, `quake.rumble`, `dragon.roar`, `arrow.shot`, `magic.missile`,
+  `ambience.night`, `ambience.storm` (and a few spare: `beast.growl`, `wolf.howl`, `lava.bubble`,
+  `crowd.cheer`).
+- **The stuck sounds**: the meteor played `spell.fire.travel` and Blessed Rain `spell.holy.travel`,
+  which the catalog marked as loops, and nothing ever stopped them. `play()` now always passes
+  `loop: false`, the catalog no longer marks flights as loops, and only `ambience()` starts a loop.
+  `tests/audio.test.mjs` checks every id exists and nothing one-shot loops (it also caught the acid
+  fizz asking for an id that never existed).
+- Speed button: a new level reset the speed to 1x but left the button saying 3x (`play.js` `P.start`).
+- Credits: `shared/credits.js` window from the title screen and the ☰ menu (`app.credits`).

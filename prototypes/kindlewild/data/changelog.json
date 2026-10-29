@@ -1,6 +1,18 @@
 {
  "entries": [
   {
+   "id": "2026-10-29b",
+   "date": "2026-10-29",
+   "title": "Real sounds",
+   "items": [
+    "Every sound is now a real recording: crackling fire, thunder, rain, roaring dragons, explosions, birdsong by day and crickets at night.",
+    "Meteors whistle down and land with a boom, whirlwinds howl, archers' bows twang and the Mage's darts zip.",
+    "Fixed: the meteor and whirlwind sounds no longer keep playing forever.",
+    "Fixed: after a level played at 3x, the next level's speed button now says 1x, which is the speed it really runs at.",
+    "New Credits page (title screen and the in-game menu) naming everyone whose sounds and fonts the game uses."
+   ]
+  },
+  {
    "id": "2026-10-29",
    "date": "2026-10-29",
    "title": "Five new acts and the creatures you call",

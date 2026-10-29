@@ -14,7 +14,7 @@ import { gzipSync } from 'node:zlib';
 /** Playground folders and root files a browser may load. Anything not under one of these is refused. */
 export const ALLOW = Object.freeze([
   // the home page
-  'index.html', 'GAME-GUIDE.md', 'js', 'css', 'data',
+  'index.html', 'credits.html', 'GAME-GUIDE.md', 'js', 'css', 'data',
   // shared code and art
   'shared', 'vendor', 'assets',
   // experiments

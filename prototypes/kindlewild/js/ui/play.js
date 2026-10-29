@@ -5,7 +5,7 @@
 
 import { el, modal, toast, banner, show, $ } from './ui.js';
 import { pageInfo, pageArt, iconUrl } from './icons.js';
-import { play as sound, ambience, stopAmbience } from './audio.js';
+import { play as sound, ambience, stopAmbience, ambienceFor } from './audio.js';
 
 const TABS = ['spell', 'material', 'creature', 'tool'];
 const BRUSHED = (page) => page.startsWith('material:') || page === 'tool:erase' || page === 'tool:torch';
@@ -26,6 +26,7 @@ export function createPlay(app) {
   P.start = function (session, kind, level) {
     P.s = session; P.kind = kind; P.level = level;
     P.speedIdx = 0; P.gesture = null; P.held = null;
+    updateSpeed();   // a new level starts at 1x, and the button must say so (it kept showing the old 3x)
     app.stage.setSession(session);
     const v0 = session.sim.village.list.find(v => v.alive);
     app.stage.wholeMap = kind === 'challenge';
@@ -454,7 +455,7 @@ export function createPlay(app) {
       const ar = $('#wind-arrow'); ar.style.transform = `rotate(${a}rad)`; ar.style.opacity = String(0.45 + Math.min(1, st / 2.5) * 0.55); ar.style.fontSize = (12 + Math.min(3, st) * 4) + 'px'; }
     // ambience follows the world: a blaze crackles, rain patters, nights are windy, days are birdsong
     const w = s.sim.world;
-    const want = w.stats.burning > 80 ? 'ambience.fire' : w.rain.length ? 'ambience.rain.light' : s.sim.daylight() < 0.25 ? 'ambience.wind' : 'ambience.forest';
+    const want = ambienceFor(w, s.sim.daylight());
     if (want !== P.amb) { P.amb = want; ambience(want); }
     // tile states: cooldown sweep, too poor
     for (const t of document.querySelectorAll('#tiles .tile')) {
@@ -528,7 +529,7 @@ export function createPlay(app) {
     if (P.kind === 'sandbox') buttons.push({ label: 'Day / night', onClick: () => { const w = P.s.sim.world; w.clock = P.s.sim.daylight() > 0.4 ? 0.9 : 0.42; } }, { label: '↻ New land', onClick: () => app.restart() });
     if (P.kind === 'realm') buttons.push({ label: 'Realm', onClick: () => setTimeout(realmPanel, 50) });
     if (P.kind !== 'challenge') buttons.push({ label: 'Grimoire', onClick: () => setTimeout(() => app.openGrimoire(), 50) });
-    buttons.push({ label: 'Settings', onClick: () => setTimeout(() => app.settings(), 50) }, { label: "What's new", onClick: () => app.news.open() }, { label: '! Report a problem', onClick: () => setTimeout(() => app.report(), 50) }, { label: P.kind === 'realm' ? 'Save and leave' : 'Leave', cls: 'small-btn', onClick: () => app.quit() });
+    buttons.push({ label: 'Settings', onClick: () => setTimeout(() => app.settings(), 50) }, { label: "What's new", onClick: () => app.news.open() }, { label: 'Credits', onClick: () => setTimeout(() => app.credits.open(), 50) }, { label: '! Report a problem', onClick: () => setTimeout(() => app.report(), 50) }, { label: P.kind === 'realm' ? 'Save and leave' : 'Leave', cls: 'small-btn', onClick: () => app.quit() });
     modal({ title: 'Paused', body: [], buttons, onClose: () => { if (P.s) P.s.paused = was; } });
   }
   P.openMenu = openMenu;

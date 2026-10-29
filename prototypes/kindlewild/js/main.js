@@ -14,6 +14,7 @@ const picStyle = (id) => { const u = iconUrl(data, id); return u ? { backgroundI
 import { initAudio, setVolume, wireSounds, play as sound } from './ui/audio.js';
 import { createPad } from './ui/pad.js';
 import { createWhatsNew } from '../../../shared/whats-new.js';
+import { createCredits } from '../../../shared/credits.js';
 
 const REALM_KEY = 'kindlewild.realm.v1';
 const SCREENS = ['title', 'challenges', 'sandbox-setup', 'realm-setup', 'grimoire'];
@@ -28,6 +29,7 @@ stage.onAutoLow = () => { save.settings.quality = 'low'; PR.writeSave(save); toa
 
 const app = {
   data, save, stage, stats: save.stats,
+  credits: createCredits({ game: 'kindlewild', title: 'Credits', made: 'Kindlewild — made by Radley Sustaire with Claude. Level and spell pictures drawn for this game.' }),
   news: createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'kindlewild', title: "What's new" }),
   current: null,     // { kind, level, cfg }
 };
@@ -103,6 +105,7 @@ $('#go-journal').addEventListener('click', () => {
   const rl = rated.length ? el('p', { class: 'tip', text: 'Your ratings: ' + rated.map(([id, r]) => `${id} ${r.vote > 0 ? 'liked' : 'not for you'}`).join(', ') }) : null;
   modal({ title: 'Journal', body: [list, rl], buttons: [{ label: 'Close', cls: 'big go' }] });
 });
+$('#go-credits').addEventListener('click', () => app.credits.open());
 $('#news-slot').append(app.news.button({ label: "✨ What's new" }));
 for (const b of document.querySelectorAll('.whatsnew-btn, #news-slot button')) b.classList.add('small-btn');
 

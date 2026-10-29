@@ -17,3 +17,16 @@ export async function open(vp = { width: 402, height: 780 }, phone = true) {
   const drag = async (pts, steps = 8) => { await page.mouse.move(pts[0].x, pts[0].y); await page.mouse.down(); for (let i = 1; i < pts.length; i++) await page.mouse.move(pts[i].x, pts[i].y, { steps }); await page.mouse.up(); };
   return { browser, ctx, page, errors, shot, tapSel, st, toScreen, drag };
 }
+export async function touchDrag(page, pts, perSeg = 12, hold = 150) {
+  const cdp = await page.context().newCDPSession(page);
+  const tp = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  await tp('touchStart', pts[0].x, pts[0].y); await page.waitForTimeout(hold);
+  for (let i = 1; i < pts.length; i++) for (let k = 1; k <= perSeg; k++) { await tp('touchMove', pts[i-1].x + (pts[i].x - pts[i-1].x) * k / perSeg, pts[i-1].y + (pts[i].y - pts[i-1].y) * k / perSeg); await page.waitForTimeout(25); }
+  await tp('touchEnd');
+}
+export async function longPress(page, x, y, ms = 700) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await page.waitForTimeout(ms);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}

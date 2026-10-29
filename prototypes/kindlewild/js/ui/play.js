@@ -5,7 +5,7 @@
 
 import { el, modal, toast, banner, show, $ } from './ui.js';
 import { pageInfo, pageArt } from './icons.js';
-import { play as sound } from './audio.js';
+import { play as sound, ambience, stopAmbience } from './audio.js';
 
 const TABS = ['spell', 'material', 'creature', 'tool'];
 const BRUSHED = (page) => page.startsWith('material:') || page === 'tool:erase' || page === 'tool:torch';
@@ -40,6 +40,7 @@ export function createPlay(app) {
   };
   P.stop = function () {
     P.s = null;
+    P.amb = null; stopAmbience();
     show('hud', false); show('dock', false); show('dock-open', false);
     $('#inspect').classList.add('hidden');
   };
@@ -408,6 +409,10 @@ export function createPlay(app) {
       if (got) app.earn(got);
     }
     $('#goal-text').textContent = text;
+    // ambience follows the world: a blaze crackles, rain patters, nights are windy, days are birdsong
+    const w = s.sim.world;
+    const want = w.stats.burning > 80 ? 'ambience.fire' : w.rain.length ? 'ambience.rain.light' : s.sim.daylight() < 0.25 ? 'ambience.wind' : 'ambience.forest';
+    if (want !== P.amb) { P.amb = want; ambience(want); }
     // tile states: cooldown sweep, too poor
     for (const t of document.querySelectorAll('#tiles .tile')) {
       const page = t.dataset.page;

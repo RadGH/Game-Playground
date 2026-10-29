@@ -98,6 +98,37 @@ test('every level of every act opens, plays a moment and can be finished', async
   expect(errors).toEqual([]);
 });
 
+test('Upgrades opens on Boosts; Tell us more after a thumb sends feedback with the rating (owner 2026-10-29)', async ({ page }) => {
+  const errors = watch(page);
+  const sent = [];
+  await page.route('**/api/inbox/kindlewild-report', (r) => { sent.push(JSON.parse(r.request().postData())); r.fulfill({ status: 200, body: '{"ok":true}' }); });
+  await boot(page);
+  await page.tap('#go-grimoire');
+  await expect(page.locator('#grimoire h2')).toHaveText('Upgrades');
+  await expect(page.locator('#grim-tabs button')).toHaveText(['Boosts', 'Spell levels', 'Unlocks', 'Discoveries']);
+  await expect(page.locator('#grim-body .tip')).toContainText('Boosts grow your mana');
+  await page.tap('#grimoire [data-back]');
+  await page.evaluate(() => window.gameEye.startLevel('1-1'));
+  await page.locator('.modal .big.go').tap();
+  await page.waitForTimeout(500);
+  await page.evaluate(() => window.gameEye.app.stage.session.objectives.finish(true));
+  await expect(page.locator('.modal .rate')).toBeVisible({ timeout: 4000 });
+  await expect(page.locator('.rate .tell-more')).toBeHidden();
+  await page.locator('.rate .thumbs button', { hasText: 'Not for me' }).tap();
+  await page.locator('.rate .reasons button', { hasText: 'Too hard' }).tap();
+  await page.locator('.rate .tell-more').tap();
+  await expect(page.locator('.modal h2').last()).toContainText('Tell us more about');
+  await page.locator('.modal textarea').fill('The wolves were too quick for me');
+  await page.locator('.modal .big.go', { hasText: 'Send' }).tap();
+  await expect.poll(() => sent.length).toBeGreaterThan(0);
+  const rep = sent.at(-1);
+  expect(rep.kind).toBe('feedback');
+  expect(rep.rating).toEqual({ level: '1-1', vote: -1, reasons: ['Too hard'] });
+  expect(rep.text).toContain('wolves');
+  await expect(page.locator('.modal .star-row')).toBeVisible();   // the result window is still there underneath
+  expect(errors).toEqual([]);
+});
+
 test('realm starts, runs and saves', async ({ page }) => {
   const errors = watch(page);
   await boot(page);

@@ -77,9 +77,10 @@ void main() {
   float cls = floor(c.a * 255.0 / 40.0 + 0.5);
   // relief (smooth, so slopes read as hills; tall things get a crisp edge from the nearest sample)
   vec2 tx = 1.0 / world;
-  float hC = texture(reliefT, uv).r;
-  float hL = texture(reliefT, uv - vec2(tx.x, 0.0)).r, hR = texture(reliefT, uv + vec2(tx.x, 0.0)).r;
-  float hU = texture(reliefT, uv - vec2(0.0, tx.y)).r, hD = texture(reliefT, uv + vec2(0.0, tx.y)).r;
+  // lighting per CELL (sampled at cell centres): crisp pixel shading instead of a soft blur
+  float hC = texture(reliefT, cuv).r;
+  float hL = texture(reliefT, cuv - vec2(tx.x, 0.0)).r, hR = texture(reliefT, cuv + vec2(tx.x, 0.0)).r;
+  float hU = texture(reliefT, cuv - vec2(0.0, tx.y)).r, hD = texture(reliefT, cuv + vec2(0.0, tx.y)).r;
   vec3 n = normalize(vec3((hL - hR) * 60.0, (hU - hD) * 60.0, 1.0));
   float lit = max(0.0, dot(n, normalize(sun)));
   float relief = mix(1.0, 0.45 + lit * 0.85, sunAmt);
@@ -87,13 +88,14 @@ void main() {
   float sh = 0.0;
   vec2 sdir = normalize(sun.xy + 1e-4) * tx;
   for (int k = 1; k <= 4; k++) {
-    float hs = texture(reliefT, uv + sdir * float(k) * 1.5).r;
+    vec2 sc = (floor(wp + normalize(sun.xy + 1e-4) * float(k) * 1.4) + 0.5) / world;
+    float hs = texture(reliefT, sc).r;
     sh = max(sh, (hs - hC) * 255.0 - float(k) * 1.3);
   }
   relief *= 1.0 - clamp(sh * 0.12, 0.0, 0.45) * sunAmt;
   // cloud shadows by day
-  float cl = vnoise(wp * 0.025 + vec2(time * 0.012, time * 0.006));
-  relief *= 1.0 - smoothstep(0.55, 0.8, cl) * 0.22 * day;
+  float cl = vnoise(cell * 0.025 + vec2(time * 0.012, time * 0.006));
+  relief *= 1.0 - smoothstep(0.58, 0.8, cl) * 0.12 * day;
 
   vec3 la = texture(lightA, uv).rgb;
   vec3 lb = texture(lightB, uv).rgb;

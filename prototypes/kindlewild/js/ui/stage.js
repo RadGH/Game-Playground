@@ -45,10 +45,15 @@ export function createStage(canvas, opts = {}) {
     if (!st.session) return;
     const w = st.session.sim.world;
     st.cam.zoom = Math.max(st.minZoom || 0.8, Math.min(24, st.cam.zoom));
-    const hw = innerWidth / 2 / st.cam.zoom, hh = innerHeight / 2 / st.cam.zoom;
-    const mx = Math.max(0, hw - 30), my = Math.max(0, hh - 30);
-    st.cam.x = Math.max(Math.min(w.W / 2, hw - mx * 0.6), Math.min(Math.max(w.W / 2, w.W - hw + mx * 0.6), st.cam.x));
-    st.cam.y = Math.max(Math.min(w.H / 2, hh - 60 / st.cam.zoom), Math.min(Math.max(w.H / 2, w.H - hh + 220 / st.cam.zoom), st.cam.y));
+    const z = st.cam.zoom;
+    const hw = innerWidth / 2 / z, hh = innerHeight / 2 / z;
+    // the view may show a little of the dark beyond the edge, never mostly dark; the bottom
+    // allows for the dock and the top for the bar
+    const out = Math.min(hw, hh) * 0.3;
+    const top = 60 / z, bottom = (innerHeight > 520 ? 230 : 120) / z;
+    const fit = (c, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, c)));
+    st.cam.x = fit(st.cam.x, hw - out, w.W - hw + out);
+    st.cam.y = fit(st.cam.y, hh - out - top, w.H - hh + out + bottom);
   };
   st.toWorld = (cx, cy) => [st.cam.x + (cx - innerWidth / 2) / st.cam.zoom, st.cam.y + (cy - innerHeight / 2) / st.cam.zoom];
   st.toScreen = (wx, wy) => [(wx - st.cam.x) * st.cam.zoom + innerWidth / 2, (wy - st.cam.y) * st.cam.zoom + innerHeight / 2];

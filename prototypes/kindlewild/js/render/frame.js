@@ -79,9 +79,11 @@ export function buildFrame(f, w, ps, extra) {
         const k = (v * M.vary[m]) >> 7;
         r = M.r[m] + k; gg = M.g[m] + k; b = M.b[m] + k;
         if (M.tree[m]) {
-          // canopy: clumps, darker underside toward south-east
+          // canopy: 2x2 clumps, each lit top-left and shaded bottom-right, so a wood reads as trees
           const c = hash2(x >> 1, y >> 1) - 128;
           r += c >> 4; gg += c >> 3; b += c >> 4;
+          const lx = x & 1, ly = y & 1;
+          if (!lx && !ly) { r += 18; gg += 24; b += 10; } else if (lx && ly) { r -= 16; gg -= 18; b -= 10; }
           cls = CLS.leaf;
           rh += 6 + (hv[i] & 3);
         } else if (M.built[m]) {

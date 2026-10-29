@@ -145,6 +145,12 @@ export function createSession(rawData, cfg = {}) {
         w.heightVer++; break;
       }
       case 'raise': raise(w, x, y, r, op.h ?? 20); break;
+      case 'ridge': {
+        // raise (h > 0) or dig (h < 0) along a line: a dyke, a trench, a river bed
+        const [x2, y2] = op.to, n = Math.max(1, Math.ceil(Math.hypot(x2 - x, y2 - y) / Math.max(1, r / 2)));
+        for (let k = 0; k <= n; k++) raise(w, x + (x2 - x) * k / n, y + (y2 - y) * k / n, r, (op.h ?? 20) / 2);   // steps of r/2 overlap about twice
+        break;
+      }
       case 'clear': clearArea(x, y, r); break;
       case 'paint': paint(w, x, y, r, ID[op.mat], { density: op.density ?? 1, amount: op.amount, rng }); break;
       case 'ground': paint(w, x, y, r, ID[op.mat], { clear: op.clearCells, rng }); break;
@@ -163,7 +169,7 @@ export function createSession(rawData, cfg = {}) {
       case 'line': {
         const [x2, y2] = op.to;
         const n = Math.ceil(Math.hypot(x2 - x, y2 - y));
-        for (let k = 0; k <= n; k++) paint(w, x + (x2 - x) * k / n, y + (y2 - y) * k / n, r, ID[op.mat], { density: op.density ?? 1, rng });
+        for (let k = 0; k <= n; k++) paint(w, x + (x2 - x) * k / n, y + (y2 - y) * k / n, r, ID[op.mat], { density: op.density ?? 1, amount: op.amount, rng });
         break;
       }
       case 'drain': {
@@ -197,8 +203,8 @@ export function createSession(rawData, cfg = {}) {
     const out = [];
     for (let k = 0; k < (g.count ?? 1); k++) {
       const a = rng() * Math.PI * 2, r = Math.sqrt(rng()) * spread;
-      const c = sim.creatures.add(g.species, (x + Math.cos(a) * r) | 0, (y + Math.sin(a) * r) | 0, { goal, team: g.team, hpScale: g.hp });
-      if (c) { if (g.tag) c.tag = g.tag; if (g.hunger != null) c.hunger = g.hunger; out.push(c); }
+      const c = sim.creatures.add(g.species, (x + Math.cos(a) * r) | 0, (y + Math.sin(a) * r) | 0, { goal, team: g.team, hpScale: g.hp, leash: g.leash ? { x: g.leash[0], y: g.leash[1], r: g.leash[2] } : null });
+      if (c) { if (g.tag) c.tag = g.tag; if (g.hunger != null) c.hunger = g.hunger; if (g.lives != null) c.lives = g.lives; out.push(c); }
     }
     if (g.announce) sim.fire('announce', { text: g.announce, x, y });
     return out;

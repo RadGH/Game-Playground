@@ -6,7 +6,7 @@
 //   kill    { tags|team|species, pct|count, by: [causes], within: secs }
 //   grow    { species, count }
 //   survive { secs }
-//   dragon  { }                       the dragon is dead or has fled
+//   dragon  { species? }              the dragon (or every one of `species`) is dead or has fled
 //   protect { what: 'houses', min }   keep at least `min` houses standing
 //   people  { min }                   keep at least `min` people alive
 //   contain { material, zone: [x, y, r] }   none of that material may enter the zone
@@ -100,12 +100,16 @@ export function createObjectives(s, level) {
           if (t >= g.secs) g.done = true;
           break;
         case 'dragon': {
-          const alive = (sim.creatures.counts.dragon || 0) > 0;
-          const seen = deaths.some(d => d.species === 'dragon') || g.fled;
+          // species: which boss (default the ashwing); two of them = both must be gone
+          const sp = g.species || 'dragon';
+          const alive = (sim.creatures.counts[sp] || 0) > 0;
+          const seen = deaths.some(d => d.species === sp) || g.fled;
           g.done = !alive && (seen || g.fled);
-          const d = sim.creatures.list.find(c => c.alive && c.sp.id === 'dragon');
-          g.progress = d ? 1 - d.hp / d.maxHp : g.done ? 1 : 0;
-          g.label = d ? `${Math.round(g.progress * 100)}%` : g.done ? 'gone' : '';
+          let hp = 0, max = 0;
+          for (const c of sim.creatures.list) if (c.alive && c.sp.id === sp) { hp += c.hp; max += c.maxHp; }
+          g.pool = Math.max(g.pool || 0, max);
+          g.progress = max ? 1 - hp / g.pool : g.done ? 1 : 0;
+          g.label = max ? `${Math.round(g.progress * 100)}%` : g.done ? 'gone' : '';
           break;
         }
         case 'protect': {
@@ -175,7 +179,7 @@ export function createObjectives(s, level) {
     if (win.length && win.every(g => g.done)) finish(true);
   };
 
-  sim.on('fled', (e) => { for (const g of goals) if (g.type === 'dragon') g.fled = true; });
+  sim.on('fled', (e) => { for (const g of goals) if (g.type === 'dragon' && (e.species || 'dragon') === (g.species || 'dragon') && !(sim.creatures.counts[g.species || 'dragon'] > 0)) g.fled = true; });
 
   function finish(won, reason) {
     const stars = [];

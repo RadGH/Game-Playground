@@ -88,7 +88,7 @@ export function createSpells(sim, json) {
       }
       burst(sim.ps, rng, x, y, 60, { kind: P.frost, speed: 0.9 * lv(o), life: 22, palette: [[200, 245, 255], [140, 220, 255], [255, 255, 255]], glow: 0.8, spread: 2 });
       w.lights.push({ x, y, r: 120, g: 220, b: 255, rad: r * 3, ttl: 16, max: 16 });
-      sim.creatures.near(x, y, r, (c) => { c.frozen = 160; c.burning = 0; sim.creatures.hurt(c, c.sp.id === 'imp' ? 30 : 4, 'frost', 'frost'); });
+      sim.creatures.near(x, y, r, (c) => { c.frozen = 160; c.burning = 0; sim.creatures.hurt(c, c.sp.tags.has('fiery') ? 30 : 4, 'frost', 'frost'); });
       sim.fire('sound', { id: 'frost', x, y });
       return true;
     },

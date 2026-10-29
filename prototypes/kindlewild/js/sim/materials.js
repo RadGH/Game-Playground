@@ -141,6 +141,7 @@ export function compileMaterials(json) {
   });
   // liquids and solids block liquids; low cells (grass tufts, flame) do not block a liquid, it replaces them
   T.blocksLiquid = new Uint8Array(n);
-  for (let i = 1; i < n; i++) T.blocksLiquid[i] = T.solid[i] || T.tree[i] || T.built[i] ? 1 : 0;
+  // (`floats: true` marks a low cell a liquid laps round instead of washing away — bones in a bog)
+  for (let i = 1; i < n; i++) T.blocksLiquid[i] = T.solid[i] || T.tree[i] || T.built[i] || list[i].floats ? 1 : 0;
   return { list, id, count: n, ambient: json.ambient, fireTemp: json.fireTemp, fire: json.fire || { heatBase: 2, heatPerFuel: 0.035, wind: 0.55, burnRate: 0.7 }, ...T };
 }

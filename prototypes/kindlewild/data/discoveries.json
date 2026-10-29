@@ -210,6 +210,12 @@
    "essence": 10,
    "text": "Starpowder burst into coloured stars.",
    "hint": "Light some starpowder."
+  },
+  "hatchling": {
+   "name": "Hatchling",
+   "essence": 15,
+   "text": "A wyrm egg kept warm in lava cracked open.",
+   "hint": "Eggs like it hot."
   }
  }
 }

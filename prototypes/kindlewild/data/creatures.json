@@ -929,9 +929,12 @@
    "hunger": 0,
    "hunts": [
     "person",
-    "livestock"
+    "livestock",
+    "building"
    ],
-   "burns": false,
+   "raider": true,
+   "smashes": 32,
+   "burns": true,
    "cost": 3,
    "splits": true,
    "glows": "#9b3fff",
@@ -1230,7 +1233,7 @@
    "fireproof": true,
    "cost": 30,
    "altitude": 10,
-   "ignites": 0.02,
+   "ignites": 0.04,
    "reborn": true,
    "glows": "#ff9a2a",
    "sprite": {
@@ -1828,6 +1831,7 @@
     "livestock"
    ],
    "fireproof": true,
+   "waterHurts": 0.12,
    "cost": 16,
    "ignites": 0.09,
    "raider": true,
@@ -2080,6 +2084,181 @@
      ".b.w",
      ".b..",
      ".l.."
+    ]
+   }
+  },
+  "elderwyrm": {
+   "name": "Elder wyrm",
+   "kind": "monster",
+   "team": "monster",
+   "tags": [
+    "monster",
+    "dragon",
+    "big"
+   ],
+   "hp": 3200,
+   "speed": 0.24,
+   "life": 99999,
+   "adultAt": 0,
+   "diet": "none",
+   "hunger": 0,
+   "hunts": [
+    "person",
+    "building",
+    "livestock"
+   ],
+   "flies": true,
+   "fireproof": true,
+   "cost": 120,
+   "boss": true,
+   "noFlee": true,
+   "altitude": 17,
+   "enrageAt": 0.65,
+   "calls": [
+    "wyrmling",
+    3
+   ],
+   "enrage2": {
+    "at": 0.3,
+    "calls": [
+     "wyrmling",
+     4
+    ],
+    "firefall": {
+     "every": 11,
+     "count": 4,
+     "radius": 22
+    }
+   },
+   "breath": {
+    "range": 32,
+    "cone": 0.5,
+    "rate": 5.5,
+    "duration": 2.6,
+    "power": 1.3
+   },
+   "sprite": {
+    "w": 21,
+    "h": 15,
+    "palette": {
+     "r": "#6e1712",
+     "m": "#a8321e",
+     "b": "#3e0c08",
+     "h": "#8a2414",
+     "e": "#ff9a1a",
+     "s": "#ead2a0",
+     "t": "#2e0806",
+     "g": "#d8a040"
+    },
+    "glow": {
+     "e": 1.6,
+     "g": 0.3
+    },
+    "fly": [
+     "m...................m",
+     "mm.......s.s.......mm",
+     "mmm......hhh......mmm",
+     "rmmm.....heh.....mmmr",
+     "rrmmm....sbs....mmmrr",
+     ".rrmmmmm.gbg.mmmmmrr.",
+     "..rrrmmmmbbbmmmmrrr..",
+     "....rrrrrbbbrrrrr....",
+     ".......rrbgbrr.......",
+     "........rbbbr........",
+     ".........bgb.........",
+     "..........b..........",
+     "..........t..........",
+     "...........t.........",
+     "..........t.........."
+    ],
+    "fly2": [
+     ".....................",
+     ".........s.s.........",
+     ".........hhh.........",
+     ".........heh.........",
+     ".........sbs.........",
+     "....mmmm.gbg.mmmm....",
+     "..mmmmmmmbbbmmmmmmm..",
+     ".mmrrrrrrbbbrrrrrrmm.",
+     "mmr....rrbgbrr....rmm",
+     "mr......rbbbr......rm",
+     "r........bgb........r",
+     "..........b..........",
+     "...........t.........",
+     "..........t..........",
+     ".........t..........."
+    ]
+   }
+  },
+  "hollow": {
+   "name": "Hollow orb",
+   "kind": "monster",
+   "team": "monster",
+   "tags": [
+    "monster",
+    "void"
+   ],
+   "hp": 70,
+   "speed": 0.055,
+   "life": 99999,
+   "adultAt": 0,
+   "diet": "none",
+   "hunger": 0,
+   "hunts": [
+    "building"
+   ],
+   "flies": true,
+   "fireproof": true,
+   "burns": false,
+   "undead": true,
+   "cost": 20,
+   "altitude": 3,
+   "raider": true,
+   "smashes": 60,
+   "voids": 0.035,
+   "glows": "#6a2aff",
+   "resist": {
+    "fire": 0,
+    "lava": 0,
+    "blast": 0.35,
+    "lightning": 0.3,
+    "shock": 0.3,
+    "frost": 0.3,
+    "arrow": 0.25,
+    "bite": 0.4,
+    "magic": 0.5,
+    "void": 0
+   },
+   "attack": {
+    "dmg": 4,
+    "range": 2,
+    "rate": 1.5,
+    "kind": "melee"
+   },
+   "sprite": {
+    "w": 5,
+    "h": 5,
+    "palette": {
+     "k": "#07040e",
+     "v": "#7a3aff",
+     "p": "#2a0e4a"
+    },
+    "glow": {
+     "v": 1.2
+    },
+    "fly": [
+     ".pvp.",
+     "pkkkv",
+     "vkkkp",
+     "pkkkv",
+     ".pvp."
+    ],
+    "fly2": [
+     ".vpv.",
+     "vkkkp",
+     "pkkkv",
+     "vkkkp",
+     ".vpv."
     ]
    }
   }

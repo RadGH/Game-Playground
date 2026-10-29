@@ -46,6 +46,12 @@ export function createWeather(w, ps, rng, api) {
           api.discover('rain-quench', x, y);
         }
         if (c.acid && w.mat[i] && !M.liquid[w.mat[i]] && rng() < 0.01 && M.hard[w.mat[i]] < 160) setCell(w, i, 0);
+        // blessed rain cleans what it falls on: bog goo turns to water (or flowers), voidseed is unmade
+        if (c.holy && (w.mat[i] === ID.goo || w.mat[i] === ID.void) && rng() < 0.035) {
+          const was = w.mat[i];
+          setCell(w, i, was === ID.void ? 0 : rng() < 0.3 ? ID.flowers : ID.water, was === ID.goo ? w.life[i] : undefined);
+          api.discover(was === ID.void ? 'unmaking' : 'purified', x, y);
+        }
         if (w.temp[i] > M.ambient) w.temp[i] -= Math.min(w.temp[i] - M.ambient, 20);
         if (w.mat[i] === ID.lava && rng() < 0.05) { setCell(w, i, ID.crust); api.discover('steam', x, y); }
         w.touch(i);

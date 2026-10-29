@@ -27,6 +27,7 @@
     { "a": "ice", "b": "acid", "chance": 0.2, "aTo": "water", "bTo": "keep", "gas": "poison", "gasAmt": 20 },
     { "a": "mushroom", "b": "fire", "chance": 0.4, "aTo": "empty", "bTo": "keep", "gas": "spores", "gasAmt": 160, "light": "#29ffd0", "discover": "spore-cloud" },
     { "a": "blackpowder", "b": "lava", "chance": 0.9, "aTo": "fire", "bTo": "keep", "heat": 200 },
-    { "a": "bones", "b": "goo", "chance": 0.02, "aTo": "empty", "bTo": "keep", "spawn": "skeleton", "light": "#9b3fff", "discover": "restless-bones" }
+    { "a": "bones", "b": "goo", "chance": 0.02, "aTo": "empty", "bTo": "keep", "spawn": "skeleton", "light": "#9b3fff", "discover": "restless-bones" },
+    { "a": "dragonegg", "b": "lava", "chance": 0.00006, "aTo": "keep", "bTo": "keep", "spawn": "wyrmling", "light": "#ffb04a", "discover": "hatchling" }
   ]
 }

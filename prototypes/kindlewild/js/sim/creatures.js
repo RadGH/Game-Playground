@@ -422,7 +422,7 @@ export function createCreatures(sim, species) {
     }
     if (c.frozen > 0) c.frozen--;
     // a troll caught in daylight turns to stone
-    if (sp.stoneAtDawn && sim.daylight() > 0.55 && rng() < 0.01) {
+    if (sp.stoneAtDawn && w.clock > 0.22 && w.clock < 0.36 && sim.daylight() > 0.4 && rng() < 0.01) {
       remove(c);
       for (let dy = -2; dy <= 0; dy++) for (let dx = -1; dx <= 1; dx++) if (w.inside(xi + dx, yi + dy)) setCell(w, (yi + dy) * W + xi + dx, ID.boulder);
       sim.fire('death', { c, species: sp.id, cause: 'sunlight', x: xi, y: yi, team: c.team, tags: sp.tags });
@@ -754,15 +754,22 @@ export function createCreatures(sim, species) {
   // ---------- dragons and other fire-breathing flyers ----------
   function dragonThink(c) {
     const sp = c.sp;
-    if (c.hp < c.maxHp * 0.25 && sp.boss) {
+    if (c.hp < c.maxHp * 0.25 && sp.boss && !sp.noFlee) {
       if (c.dragonPhase !== 'flee') { c.dragonPhase = 'flee'; sim.fire('dragon-flee', { c }); }
       const ex = c.x < W / 2 ? -30 : W + 30;
       c.tx = ex; c.ty = c.y - 20;
       return;
     }
     if (c.dragonPhase === 'flee') return;
+    // a nest guard (leash) circles its nest and only goes for what comes close to it
+    const L = c.leash;
+    if (L) {
+      if (c.target && (!c.target.alive || Math.hypot(c.target.x - L.x, c.target.y - L.y) > L.r)) c.target = null;
+      if (!c.target || rng() < 0.08) c.target = nearest(L.x, L.y, L.r, (o) => huntable(c, o)) || null;
+      if (!c.target) { c.orbitA += 0.4; c.dragonPhase = 'circle'; c.tx = L.x + Math.cos(c.orbitA) * 22; c.ty = L.y + Math.sin(c.orbitA) * 16; return; }
+    }
     // pick something to burn
-    if (!c.target || !c.target.alive || rng() < 0.08) {
+    if (!L && (!c.target || !c.target.alive || rng() < 0.08)) {
       let best = null;
       const v = sim.village ? sim.village.nearestVillage(c.x, c.y) : null;
       if (v && (rng() < 0.5 || sp.boss)) {
@@ -791,6 +798,18 @@ export function createCreatures(sim, species) {
       c.orbitA += 0.5;
       c.tx = t.x + Math.cos(c.orbitA) * 34; c.ty = t.y + Math.sin(c.orbitA) * 26;
     }
+  }
+
+  // an elder wyrm in its second fury calls burning stones down around what it hunts
+  // (enrage2.firefall: { every: secs, count, radius }) — a short meteor shower from the spells
+  function firefall(c) {
+    const ff = c.sp.enrage2?.firefall;
+    if (!ff || !sim.spells || --c.firefallT > 0) return;
+    c.firefallT = ff.every * TPS;
+    const t = c.target && c.target.alive ? c.target : { x: c.x, y: c.y };
+    const x = Math.max(10, Math.min(W - 11, t.x)), y = Math.max(10, Math.min(H - 11, t.y));
+    sim.spells.active.push({ kind: 'shower', x, y, r: ff.radius ?? 24, left: ff.count ?? 4, next: 20, level: 0 });
+    sim.fire('firefall', { c, x, y });
   }
 
   function dragonStep(c) {
@@ -879,6 +898,7 @@ export function createCreatures(sim, species) {
         if (c.burning) c.burning--;
         if (--c.think <= 0) { c.think = 15; dragonThink(c); }
         dragonStep(c);
+        if (c.alive && c.enraged2) firefall(c);
         continue;
       }
       if (c.sp.flies && !c.sp.breath) {

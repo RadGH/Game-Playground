@@ -1,8 +1,8 @@
 // Turn on the speed readout, start a level, send a report; prints the report's perf block.
 // node prototypes/kindlewild/tools/perf-hud.mjs [level] [outdir]
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 const id = process.argv[2] || '1-5', out = process.argv[3] || '/tmp';
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = process.env.WEBKIT ? await webkit.launch() : await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await (await b.newContext({ viewport: { width: 402, height: 780 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true })).newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
 await p.goto('http://localhost:8401/prototypes/kindlewild/');

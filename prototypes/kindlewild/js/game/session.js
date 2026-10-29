@@ -280,6 +280,8 @@ export function createSession(rawData, cfg = {}) {
           // soldiers serve the nearest village (or none); ordinary folk far from any village found one
           if (!soldier && (!v || Math.hypot(v.x - x, v.y - y) > 45)) v = sim.village.found(x | 0, y | 0, { people: 0, prebuilt: ['cottage'], food: 30, wood: 16, stone: 4 });
           if (v && (!soldier || Math.hypot(v.x - x, v.y - y) < 90)) opts.village = v.id;
+          // a soldier holds the spot it was set down (and drifts with any flock it was set beside)
+          if (soldier) opts.post = { x, y };
         }
         const c = sim.creatures.add(id, (x + (n > 1 ? (rng() - 0.5) * 4 : 0)) | 0, (y + (n > 1 ? (rng() - 0.5) * 4 : 0)) | 0, opts);
         if (c && !first) first = c;

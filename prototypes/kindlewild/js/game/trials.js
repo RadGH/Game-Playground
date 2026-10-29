@@ -85,6 +85,7 @@ export function makeTrial(day = dayKey(), owned = []) {
       L.map.ops.push({ op: 'drain' }, { op: 'dry', p: 0.16 }, { op: 'paint', at: [80, 70], r: 40, mat: 'tree', density: 0.35 }, { op: 'paint', at: [fx(140), 200], r: 8, mat: 'water', amount: 40 });
       L.villages.push(village({ people: 8, prebuilt: ['cottage', 'cottage', 'cottage', 'cottage', 'cottage', 'farm', 'well'] }));
       L.events.push({ time: 3, ignite: [[fx(50), 30, 4], [fx(110), 40, 4]], say: 'Smoke in the north!' }, { time: Math.round(50 / diff), ignite: [[fx(15), 110, 3]], say: 'Sparks have jumped west!' });
+      L.mana = { start: 100, max: 150, regen: 3.5 };
       L.loadout.push('spell:rain', 'spell:earth', 'material:dirt', 'material:water', 'tool:erase');
       L.goals.push({ type: 'survive', secs: Math.round(95 * diff), text: 'Last until the fire burns out' }, { type: 'protect', what: 'houses', min: 3, text: 'Keep 3 cottages standing', failText: 'Too many cottages burned' });
       L.stars.push({ type: 'win', text: 'Survive the fire' }, { type: 'housesLostMax', n: 0, text: 'Every cottage standing' }, { type: 'peopleLostMax', n: 0, text: 'Nobody lost' });
@@ -109,7 +110,7 @@ export function makeTrial(day = dayKey(), owned = []) {
       L.villages.push(village({ people: 8, wardens: 3, prebuilt: ['cottage', 'cottage', 'cottage', 'cottage', 'stonehouse', 'farm', 'well', 'tower'] }));
       L.spawns.push({ species: 'dragon', count: 1, at: [fx(88), 10], spread: 0, goal: 'village', time: 4, hp: diff, announce: 'A shadow crosses the sun…' });
       if (diff > 1.05) L.spawns.push({ species: 'wyrmling', count: 2, at: 'north', time: 30, goal: 'village', announce: 'It brought its young!' });
-      L.mana = { start: 120, max: 180, regen: 5 };
+      L.mana = { start: 150, max: 180, regen: 5 };
       L.loadout.push('spell:lightning', 'spell:missiles', 'spell:barrier', 'spell:frost', 'spell:rain', 'creature:archer', 'creature:warden');
       L.goals.push({ type: 'dragon', text: 'Drive off or bring down the dragon' }, { type: 'protect', what: 'houses', min: 3, text: 'Keep 3 houses standing', failText: 'The village burned' });
       L.stars.push({ type: 'win', text: 'Clear skies' }, { type: 'housesLostMax', n: 1, text: 'Lose one house at most' }, { type: 'killedBy', species: 'dragon', count: 1, text: 'Bring it down for good' });

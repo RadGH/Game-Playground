@@ -139,3 +139,15 @@ the cloud save. There is no reports feed for static games on games.radgh.com yet
   FRAMES — eight minutes at 0.5 fps), Fast caps point lights at 12, and the canvas no longer keeps
   every frame (`preserveDrawingBuffer` off; `stage.capture()` draws and reads back for screenshots).
 - A window over the world (`stage.covered`: menus, report, What's new, Credits) stops drawing — the last picture stays (owner's report: typing lagged in the report box on the dragon level). The report window pauses the game and takes its picture + speed numbers before it opens.
+- **The 50 ms tick (owner's iPhone, 1-5)**: heat sharing used `(t - tj) >> 5`, which floors, so a cell
+  colder than ambient pulled at least a degree out of AMBIENT neighbours — one Frost Nova's chill crept
+  over the whole map and every chunk stayed awake for good (0.2 → 5.4 ms a tick here, ~50 ms on the
+  phone). Into ground at/under ambient it now rounds toward zero; next to a fire the old flooring stays,
+  because the fire levels are balanced on it (removing it everywhere made villages burn and the bots
+  lose). Freezing ground (<12) thaws at 0.06/tick so a Frost Nova patch stays icy ~4 s — 5-2's balance
+  had leaned on the bug (mana raised 90→120, regen 4.5→5.5). `tools/awake.mjs` watches awake chunks.
+- Village fighters now hunt wild predators (`huntable`), and a placed soldier holds a `post` that drifts
+  toward livestock within 18 cells (not villagers — that dragged 2-1's archers off the palisade).
+- Healing Light douses burning cells in its circle. Fire and dragon trials got more starting mana.
+- WebKit (the iPhone's engine) runs here now: `WEBKIT=1 node tools/perf-hud.mjs 1-5` (system deps
+  installed 2026-10-29).

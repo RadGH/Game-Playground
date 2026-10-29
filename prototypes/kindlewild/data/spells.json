@@ -84,7 +84,7 @@
    "tier": 1,
    "radius": 12,
    "power": 30,
-   "desc": "Mends every creature in the light and puts out those on fire."
+   "desc": "Mends every creature in the light and puts out any fire it touches."
   },
   "gale": {
    "name": "Gale",

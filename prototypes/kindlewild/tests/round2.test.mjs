@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSession } from '../js/game/session.js';
-import { data, steps, blankSession } from './helpers.mjs';
+import { data, steps, blankSession, put } from './helpers.mjs';
+import { ignite } from '../js/sim/world.js';
 
 function field() {
   const s = createSession(data(), { mode: 'sandbox', recipe: 'blank', W: 96, H: 96, seed: 2, everything: true, endlessMana: true, villages: false, fish: false });
@@ -89,4 +90,36 @@ test('soldiers placed far from a village do not found one', () => {
   s.use('creature:archer', 10, 10);
   s.use('creature:knight', 12, 10);
   assert.equal(s.sim.village.list.length, n0);
+});
+
+test('a Frost Nova chills its spot and the map goes back to sleep (cold used to spread to every chunk)', () => {
+  const s = createSession(data(), { mode: 'challenge', level: data().levels.acts[0].levels.find(l => l.id === '1-5') });
+  for (let k = 0; k < 100; k++) s.step();
+  s.use('spell:frost', 88, 120);
+  for (let k = 0; k < 600; k++) s.step();
+  const w = s.sim.world, awake = w.awake.reduce((a, b) => a + b, 0);
+  assert.ok(awake < w.awake.length / 4, `${awake} of ${w.awake.length} chunks still awake 20 s after a frost nova`);
+});
+
+test('knights you place fight wolves, and hold the spot they were placed (owner: 2-2 knights walked home)', () => {
+  const s = blankSession();
+  const C = s.sim.creatures;
+  for (let k = 0; k < 3; k++) s.use('creature:knight', 48 + k * 2, 48);
+  for (let k = 0; k < 6; k++) s.use('creature:sheep', 46 + k, 52);
+  const wolves = [C.add('wolf', 62, 48), C.add('wolf', 34, 50)];
+  for (const wf of wolves) wf.hunger = 1;
+  steps(s, 30 * 30);
+  assert.ok(wolves.every(wf => !wf.alive), 'the knights did not kill the wolves');
+  for (const k of C.list.filter(c => c.alive && c.sp.id === 'knight')) assert.ok(Math.hypot(k.x - 50, k.y - 48) < 20, `a knight wandered to ${k.x | 0},${k.y | 0}`);
+});
+
+test('Healing Light puts out fire on the ground as well as on creatures', () => {
+  const s = blankSession();
+  const w = s.sim.world;
+  for (let k = 0; k < 8; k++) put(w, 44 + k, 48, 'tree');
+  for (let k = 0; k < 8; k++) ignite(w, 48 * w.W + 44 + k, true);
+  steps(s, 3);
+  s.use('spell:heal', 48, 48);
+  let burning = 0; for (let k = 0; k < 8; k++) if (w.flag[48 * w.W + 44 + k] & 1) burning++;
+  assert.equal(burning, 0);
 });

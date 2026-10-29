@@ -5,6 +5,10 @@
    "date": "2026-10-29",
    "title": "Real sounds",
    "items": [
+    "Fixed: the big slowdown after casting Frost Nova. Its chill used to creep across the whole map and kept every corner of the world busy, which on phones dropped the game to a few frames a second.",
+    "Knights, archers, mages and wardens now fight wolves and bears, and soldiers you place guard that spot (following the flock they were set beside) instead of walking back to the village. Wolves at Bay can be defended now.",
+    "Healing Light now puts out fires on the ground too.",
+    "Frost Nova leaves its patch icy for a few seconds, so slimes and imps that walk in still freeze. The Splitting Bog starts with a little more mana, and so do dragon and wildfire Daily Trials.",
     "Every sound is now a real recording: crackling fire, thunder, rain, roaring dragons, explosions, birdsong by day and crickets at night.",
     "Meteors whistle down and land with a boom, whirlwinds howl, archers' bows twang and the Mage's darts zip.",
     "Fixed: the meteor and whirlwind sounds no longer keep playing forever.",

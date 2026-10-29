@@ -342,13 +342,21 @@ export function createCellRules(w, R, ps, rng, api) {
                 if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
                 const j = ny * W + nx;
                 const tj = temp[j];
-                const diff = (t - tj) >> 5;
+                // `>> 5` floors, so a colder cell takes at least a whole degree from a warmer neighbour.
+                // Near a fire that is a damper the levels are balanced on, so it stays; but pulling
+                // AMBIENT ground below ambient spread one Frost Nova's chill over the whole map and woke
+                // every chunk for good (the owner's iPhone: 50 ms a tick on the dragon level). Into
+                // ground at or under ambient, round toward zero instead.
+                const dd = t - tj;
+                const diff = dd < 0 && tj <= amb ? (dd / 32) | 0 : dd >> 5;
                 if (diff > 0 && !(flag[j] & BURN)) { temp[j] = tj + diff; sum += diff; w.touch(j); }
                 else if (diff < 0) { temp[j] = tj + diff; sum += diff; w.touch(j); }
               }
               let nt = t - sum;
               if (nt > amb) nt -= nt > amb + 60 ? 2 : 1;
-              else if (nt < amb && rng() < 0.3) nt += 1;
+              // freezing ground (under 12 stiffens whatever walks on it) thaws slowly: a Frost Nova's
+              // patch stays icy for ~4 s, then warms back to ambient quickly
+              else if (nt < amb && rng() < (nt < 12 ? 0.06 : 0.3)) nt += 1;
               temp[i] = nt < 0 ? 0 : nt > 255 ? 255 : nt;
             }
             if (f & WET && rng() < 0.0015 && !M.liquid[m]) flag[i] &= ~WET;

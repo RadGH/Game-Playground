@@ -84,6 +84,7 @@ export function createCreatures(sim, species) {
       team: opts.team || sp.team, lastHurtBy: null, born: sim.tick, reborn: 0, tag: opts.tag || null,
       fleeT: 0, eatT: 0, goal: opts.goal || null,
       leash: opts.leash || null,   // { x, y, r }: a nest guard only chases what comes inside r
+      post: opts.post || null,     // { x, y }: a placed defender guards here (session.use creature:*)
     };
     for (const [k, l] of Object.entries(sp.tintRgb)) c.tint[k] = l[(rng() * l.length) | 0];
     list.push(c);
@@ -300,7 +301,9 @@ export function createCreatures(sim, species) {
     if (o === c || !o.alive || o.team === c.team && c.team !== 'wild') return false;
     if (o.sp.id === c.sp.id) return false;
     if (o.sp.aquatic && !c.sp.flies && c.sp.id !== 'bear') return false;
-    if (c.team === 'village') return o.team === 'monster';
+    // village fighters take on monsters AND wild predators (wolves, bears) — they ignored wolves until
+    // 2026-10-29, so Wolves at Bay could not be defended by the knights it hands you
+    if (c.team === 'village') return o.team === 'monster' || (o.team === 'wild' && o.sp.diet === 'hunt');
     if (c.team === 'monster' && o.team === 'monster') return false;
     for (const t of c.sp.hunts) if (o.sp.tags.has(t)) return true;
     if (c.sp.hunts.has('person') && o.sp.kind === 'person') return true;
@@ -498,6 +501,18 @@ export function createCreatures(sim, species) {
         if (v) { c.state = 'raid'; c.tx = v.x + (rng() - 0.5) * 10; c.ty = v.y + (rng() - 0.5) * 10; return; }
       }
       if (c.goal) { c.state = 'raid'; c.tx = c.goal.x + (rng() - 0.5) * 8; c.ty = c.goal.y + (rng() - 0.5) * 8; return; }
+      // a defender the player set down holds that spot instead of walking home to the village
+      if (c.post) {
+        // guarding a flock: the post drifts with it, so a wandering flock keeps its guards (not villagers —
+        // that pulled archers off a palisade into the cottages)
+        if (rng() < 0.25) {
+          let x = 0, y = 0, n = 0;
+          near(c.post.x, c.post.y, 18, (o) => { if (o.alive && !o.sp.attack && !o.sp.ranged && o.sp.tags.has('livestock')) { x += o.x; y += o.y; n++; } });
+          if (n >= 2) { c.post.x += (x / n - c.post.x) * 0.5; c.post.y += (y / n - c.post.y) * 0.5; }
+        }
+        if (Math.hypot(c.post.x - c.x, c.post.y - c.y) > 6 || rng() < 0.3) { c.state = 'patrol'; c.tx = c.post.x + (rng() - 0.5) * 8; c.ty = c.post.y + (rng() - 0.5) * 8; }
+        return;
+      }
       if (sp.guard && c.team === 'village' && sim.village) {
         const v = sim.village.nearestVillage(c.x, c.y);
         if (v && Math.hypot(v.x - c.x, v.y - c.y) > 16) { c.state = 'patrol'; c.tx = v.x + (rng() - 0.5) * 20; c.ty = v.y + (rng() - 0.5) * 20; return; }

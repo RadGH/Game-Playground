@@ -116,6 +116,14 @@ export function createSpells(sim, json) {
         if (c.team === 'monster') return;
         c.hp = Math.min(c.maxHp, c.hp + d.power * lv(o)); c.burning = 0; c.hunger = Math.max(0, c.hunger - 0.3);
       });
+      // and the light puts out fires on the ground too (the owner read "puts out those on fire" that way)
+      for (let yy = Math.floor(y - r); yy <= y + r; yy++) for (let xx = Math.floor(x - r); xx <= x + r; xx++) {
+        if (!w.inside(xx, yy) || Math.hypot(xx - x, yy - y) > r) continue;
+        const i = yy * W + xx;
+        if (w.mat[i] === ID.fire) setCell(w, i, 0);
+        else if (w.flag[i] & BURN) { w.flag[i] &= ~BURN; w.touch(i); }
+        if (w.temp[i] > M.ambient + 20) w.temp[i] = M.ambient + 20;
+      }
       fx(x, y, '#ffe9a8', 40, { speed: 0.5 });
       w.lights.push({ x, y, r: 255, g: 230, b: 150, rad: r * 2.5, ttl: 24, max: 24 });
       return true;

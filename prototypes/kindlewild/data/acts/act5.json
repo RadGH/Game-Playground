@@ -70,7 +70,7 @@
     { "species": "slime", "count": 2, "at": [146, 110], "spread": 6, "goal": "village", "time": 94, "hp": 2.3 },
     { "species": "slime", "count": 4, "at": [80, 116], "spread": 16, "goal": "village", "time": 112, "hp": 2.3, "announce": "One last swell from the bog." }
    ],
-   "mana": { "start": 90, "max": 160, "regen": 4.5 },
+   "mana": { "start": 120, "max": 160, "regen": 5.5 },
    "loadout": ["spell:fireball", "spell:firewall", "spell:frost", "material:oil", "creature:archer", "tool:inspect"],
    "goals": [
     { "type": "survive", "secs": 155, "text": "Hold until the bog sleeps", "short": "Hold" },

@@ -420,15 +420,7 @@ export function createCreatures(sim, species) {
       const prey = nearest(c.x, c.y, 50, (o) => huntable(c, o));
       if (prey) { c.state = 'attack'; c.target = prey; return; }
     }
-    // breed
-    if (sp.breed && c.cool <= 0 && c.hunger < 0.55 && c.age > sp.adultAt * TPS && canBreed(c)) {
-      if (sp.breed.solo) { breed(c, c); return; }
-      const mate = nearest(c.x, c.y, 18, (o) => o.sp === sp && o !== c && o.sex !== c.sex && o.cool <= 0 && o.age > sp.adultAt * TPS && o.hunger < 0.6);
-      if (mate) {
-        if (Math.hypot(mate.x - c.x, mate.y - c.y) < 2.2) { breed(c, mate); return; }
-        c.state = 'mate'; c.tx = mate.x; c.ty = mate.y; return;
-      }
-    }
+    if (tryBreed(c)) return;
     // herd: stay with your own kind
     if (sp.herd || sp.pack || sp.swarm) {
       let sx = 0, sy = 0, n = 0;
@@ -448,6 +440,19 @@ export function createCreatures(sim, species) {
       c.tx = Math.max(2, Math.min(W - 3, c.tx)); c.ty = Math.max(2, Math.min(H - 3, c.ty));
     }
   }
+
+  /** Look for a mate (or breed with one close by). True if that is what the creature is doing now. */
+  function tryBreed(c) {
+    const sp = c.sp;
+    if (!sp.breed || c.cool > 0 || c.hunger >= 0.55 || c.age <= sp.adultAt * TPS || !canBreed(c)) return false;
+    if (sp.breed.solo) { breed(c, c); return true; }
+    const mate = nearest(c.x, c.y, sp.kind === 'person' ? 30 : 18, (o) => o.sp === sp && o !== c && o.sex !== c.sex && o.cool <= 0 && o.age > sp.adultAt * TPS && o.hunger < 0.6 && o.village === c.village);
+    if (!mate) return false;
+    if (Math.hypot(mate.x - c.x, mate.y - c.y) < 2.2) { breed(c, mate); return true; }
+    c.state = 'mate'; c.job = 'mate'; c.tx = mate.x; c.ty = mate.y;
+    return true;
+  }
+  C.tryBreed = tryBreed;
 
   function canBreed(c) {
     const b = c.sp.breed;

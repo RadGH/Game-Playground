@@ -45,7 +45,7 @@ export function createGrowth(w, rng, opts = {}) {
         if (g === ID.marsh && night && j >= 0 && mat[j] === ID.mushroom && rng() < 0.2) { setCell(w, i, ID.mushroom); continue; }
         continue;
       }
-      if (m === ID.crop) { if (life[i] < 255) life[i] = Math.min(255, life[i] + 3 + (flag[i] & WET ? 4 : 0)); continue; }
+      if (m === ID.crop) { if (life[i] < 255) life[i] = Math.min(255, life[i] + Math.round((12 + (flag[i] & WET ? 8 : 0)) * (w.cropScale ?? 1))); continue; }
       if (m === ID.seed) {
         life[i] = Math.min(255, life[i] + 4 + (flag[i] & WET ? 10 : 0));
         if (life[i] >= 255) setCell(w, i, ground[i] === ID.snow ? ID.pine : rng() < 0.8 ? ID.tree : ID.bush);

@@ -33,7 +33,7 @@ export function createVillages(sim, json) {
       id: villages.length, x, y, name: opts.name || nameOf(),
       food: opts.food ?? 40, wood: opts.wood ?? 20, stone: opts.stone ?? 10,
       faith: 0, faithTotal: 0, level: 1, buildings: [], plan: null, alive: true, pop: 0, beds: 0,
-      peak: 0, built: 0, lost: 0, born: 0,
+      peak: 0, built: 0, lost: 0, born: 0, foundedAt: sim.tick,
     };
     villages.push(v);
     const pre = opts.prebuilt ?? ['cottage', 'cottage', 'farm', 'well'];
@@ -127,7 +127,7 @@ export function createVillages(sim, json) {
     for (const c of sim.creatures.list) if (c.alive && c.village === v.id && c.sp.kind === 'person') v.pop++;
     v.peak = Math.max(v.peak, v.pop);
     v.level = v.buildings.filter(b => b.alive && b.done).length >= 6 || v.pop >= 10 ? 2 : 1;
-    if (v.pop === 0 && v.alive && sim.tick > 60) { v.alive = false; sim.fire('village-lost', { v }); }
+    if (v.pop === 0 && v.alive && sim.tick - (v.foundedAt ?? 0) > 90) { v.alive = false; sim.fire('village-lost', { v }); }
   }
 
   function choosePlan(v) {
@@ -231,6 +231,8 @@ export function createVillages(sim, json) {
       if (home) { c.tx = home.x + home.w / 2; c.ty = home.y + home.h + 0.5; } else { c.tx = v.x; c.ty = v.y; }
       return true;
     }
+    // a family: a free bed and a full store mean children
+    if (day > 0.15 && sim.creatures.tryBreed(c)) return true;
     if (c.carry) { c.job = 'deliver'; c.tx = v.x + (rng() - 0.5) * 3; c.ty = v.y + (rng() - 0.5) * 3; return true; }
     if (c.age < c.sp.adultAt * TPS) { c.job = 'play'; c.tx = v.x + (rng() - 0.5) * 16; c.ty = v.y + (rng() - 0.5) * 16; return true; }
     // pick a job by need (a little randomness keeps a crowd from doing one thing)

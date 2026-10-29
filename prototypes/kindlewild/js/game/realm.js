@@ -11,8 +11,8 @@ import { createSession } from './session.js';
 const TPS = 30;
 
 export const OMENS = [
-  { id: 'raid', name: 'Goblin raid', minDay: 0, weight: 3, text: 'Goblins are gathering to the {dir}!', spawn: (d) => [{ species: 'goblin', count: 6 + d * 3 }, d >= 2 ? { species: 'torchgob', count: Math.min(8, d) } : null] },
-  { id: 'swarm', name: 'Mite swarm', minDay: 0, weight: 2, text: 'A swarm is boiling up in the {dir}!', spawn: (d) => [{ species: 'mite', count: 40 + d * 15, spread: 10 }] },
+  { id: 'raid', name: 'Goblin raid', minDay: 0, weight: 3, text: 'Goblins are gathering to the {dir}!', spawn: (d) => [{ species: 'goblin', count: 5 + d * 3 }, d >= 2 ? { species: 'torchgob', count: Math.min(8, d) } : null] },
+  { id: 'swarm', name: 'Mite swarm', minDay: 0, weight: 2, text: 'A swarm is boiling up in the {dir}!', spawn: (d) => [{ species: 'mite', count: 22 + d * 14, spread: 10 }] },
   { id: 'wolves', name: 'Hungry pack', minDay: 0, weight: 2, text: 'Wolves howl in the {dir}.', spawn: (d) => [{ species: 'wolf', count: 3 + d }] },
   { id: 'dry', name: 'Dry spell', minDay: 1, weight: 2, text: 'A hot wind from the {dir}. The grass is tinder-dry...', fire: true },
   { id: 'troll', name: 'Troll', minDay: 1, weight: 1, night: true, text: 'Heavy footsteps in the {dir}...', spawn: (d) => [{ species: 'troll', count: 1 + (d > 4 ? 1 : 0) }] },
@@ -49,7 +49,7 @@ export function createRealm(data, cfg) {
     if (w.clock < lastClock) R.day++;
     lastClock = w.clock;
     const faithRate = sim.village.faithRate() * (cfg.mana.faithScale ?? 1);   // people, shrines count more
-    s.mana.regen = (0.8 + faithRate * 0.04) * (cfg.mana.regenScale ?? 1);
+    s.mana.regen = (1.2 + faithRate * 0.05) * (cfg.mana.regenScale ?? 1);
     s.mana.max = cfg.mana.max;
     if (sim.tick % TPS === 0) {
       const f = faithRate * 0.012;
@@ -67,6 +67,18 @@ export function createRealm(data, cfg) {
       }
     } else if (sim.tick >= R.nextOmen) planOmen();
     if (sim.tick % (5 * TPS) === 0) checkMilestones();
+    // settlers: a realm that is nearly empty draws newcomers looking for land
+    if (sim.tick % (90 * TPS) === 0 && sim.tick > 0) {
+      const sum = R.summary();
+      if (sum.people < 6) {
+        const v = sim.village.list.find(x => x.alive);
+        const edge = ['west', 'east', 'north', 'south'][(sim.rng() * 4) | 0];
+        const out = s.spawnGroup({ species: 'villager', count: 3, at: edge, spread: 3 });
+        if (v) for (const c of out) { c.village = v.id; }
+        else if (out[0]) { const nv = sim.village.found(out[0].x | 0, out[0].y | 0, { people: 0, prebuilt: ['cottage', 'farm'], food: 40, wood: 20, stone: 6 }); for (const c of out) c.village = nv.id; }
+        sim.fire('milestone', { text: 'Settlers have arrived', essence: 0 });
+      }
+    }
   };
 
   function planOmen() {

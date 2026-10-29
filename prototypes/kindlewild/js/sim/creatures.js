@@ -132,11 +132,13 @@ export function createCreatures(sim, species) {
     // per-species hide: resist { cause: multiplier } (0 = immune, 2 = takes double)
     if (c.sp.resist && c.sp.resist[cause] != null) { dmg *= c.sp.resist[cause]; if (dmg <= 0) return; }
     if (c.sp.boss) {
-      // a dragon shrugs off fire, and lightning only half bites through its scales
-      if (cause === 'fire' || cause === 'lava') dmg *= 0.1;
-      if (cause === 'lightning' || cause === 'shock') dmg *= 0.5;
-      if (cause === 'frost') dmg *= 0.3;
-      if (cause === 'magic') dmg *= 0.55;
+      // a dragon shrugs off fire and frost; lightning bites at full strength (owner 2026-10-29: the
+      // half-strength bolt made Wings over Thornby too hard). A species' own `resist` row replaces
+      // these defaults for that cause, so nothing is cut twice.
+      const own = c.sp.resist || {};
+      if ((cause === 'fire' || cause === 'lava') && own[cause] == null) dmg *= 0.1;
+      if (cause === 'frost' && own.frost == null) dmg *= 0.3;
+      if (cause === 'magic' && own.magic == null) dmg *= 0.55;
       const at = c.sp.enrageAt ?? 0.6, low = c.sp.noFlee ? 0 : 0.25;
       if (!c.enraged && c.hp - dmg < c.maxHp * at && c.hp - dmg > c.maxHp * low) enrage(c);
       // an elder wyrm has a second, worse fury (enrage2: { at, calls, firefall })

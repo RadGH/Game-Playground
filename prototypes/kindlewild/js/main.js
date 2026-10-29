@@ -347,30 +347,66 @@ app.settings = () => {
   const vol = el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: S.volume, style: { width: '100%' } });
   vol.addEventListener('input', () => { S.volume = +vol.value; setVolume(S.volume); app.saveNow(); });
   const q = el('div', { class: 'seg' }, ...['high', 'low'].map(v => { const b = el('button', { class: S.quality === v ? 'on' : '', text: v === 'high' ? 'Sharp' : 'Fast' }); b.addEventListener('click', () => { S.quality = v; stage.setQuality(v); app.saveNow(); q.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }); return b; }));
-  const tog = (key, label) => { const i = el('input', { type: 'checkbox' }); i.checked = !!S[key]; i.addEventListener('change', () => { S[key] = i.checked; if (key === 'shake') stage.shakeOn = i.checked; app.saveNow(); }); return el('label', { class: 'toggle' }, i, label); };
+  const tog = (key, label) => { const i = el('input', { type: 'checkbox' }); i.checked = !!S[key]; i.addEventListener('change', () => { S[key] = i.checked; if (key === 'shake') stage.shakeOn = i.checked; if (key === 'perfHud') perfHud(i.checked); app.saveNow(); }); return el('label', { class: 'toggle' }, i, label); };
   const reset = el('button', { class: 'small-btn', text: 'Reset all progress' });
   reset.addEventListener('click', () => modal({ title: 'Reset everything?', body: ['Essence, pages, stars, discoveries and your realm will be wiped.'], buttons: [{ label: 'Wipe it', cls: 'big', onClick: () => { ls.del(PR.SAVE_KEY); ls.del(REALM_KEY); location.reload(); } }, { label: 'Keep', cls: 'small-btn' }] }));
-  modal({ title: 'Settings', body: [el('p', { text: 'Sound' }), vol, el('p', { text: 'Picture' }), q, tog('shake', 'Screen shake'), tog('tips', 'Show tips'), reset], buttons: [{ label: 'Done', cls: 'big go' }] });
+  modal({ title: 'Settings', body: [el('p', { text: 'Sound' }), vol, el('p', { text: 'Picture' }), q, tog('shake', 'Screen shake'), tog('tips', 'Show tips'), tog('perfHud', 'Show speed numbers'), reset], buttons: [{ label: 'Done', cls: 'big go' }] });
 };
+
+// ---------- speed readout (Settings → Show speed numbers) ----------
+// fps and where each frame's time goes: sim (game rules), build (CPU picture), draw (sending it to
+// the GPU), gpu (waiting for the GPU to finish — only measured while this is on). A slow phone tells
+// us which of the four it is, and every bug report carries the same numbers.
+let perfTimer = null;
+function perfHud(on) {
+  stage.diag = !!on;
+  clearInterval(perfTimer); perfTimer = null;
+  document.getElementById('perf-hud')?.remove();
+  if (!on) return;
+  const box = el('div', { id: 'perf-hud' });
+  document.body.append(box);
+  perfTimer = setInterval(() => {
+    const r = stage.perfReport();
+    box.textContent = `${r.fps} fps (slowest ${r.frameMs.worst ?? '-'} ms)\nsim ${r.ms.sim}  build ${r.ms.build}\ndraw ${r.ms.draw}  gpu ${r.ms.gpu}\n${r.canvas.join('x')} @${r.dpr}x  lights ${r.lights}\n${r.quality}${r.autoDropped ? ' (auto)' : ''}  ${r.creatures ?? 0} creatures`;
+  }, 500);
+}
+if (save.settings.perfHud) setTimeout(() => perfHud(true), 0);
+
+// Reports go to the LAN server's inbox at once (served by tools/serve.py: POST /api/inbox/<name>), so
+// Claude can read them without the player signing in; they also stay in localStorage and ride the
+// cloud save. Unsent ones are retried at start-up.
+async function sendReports() {
+  const list = JSON.parse(ls.get('kindlewild.reports') || '[]');
+  let changed = false;
+  for (const rep of list) {
+    if (rep.sent) continue;
+    try {
+      const r = await fetch(new URL('../../../api/inbox/kindlewild-report', import.meta.url), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(rep) });
+      if (r.ok) { rep.sent = true; changed = true; } else break;
+    } catch { break; }
+  }
+  if (changed) ls.set('kindlewild.reports', JSON.stringify(list));
+}
+setTimeout(sendReports, 4000);
 
 app.report = () => {
   const text = el('textarea', { placeholder: 'What went wrong, or what would you like? (Plain words are perfect.)' });
   modal({
     title: 'Report a problem', body: [text, el('p', { class: 'tip', text: 'Your note, a picture of the screen and a few details about the game are saved and sent with your next cloud save.' })],
     buttons: [{ label: 'Send', cls: 'big go', onClick: () => {
-      let shot = null;
-      try { shot = document.getElementById('world').toDataURL('image/jpeg', 0.5); } catch { /* */ }
-      const rep = { at: new Date().toISOString(), text: text.value, screen: app.current?.kind || 'title', level: app.current?.level?.id || null, state: play.s?.state?.() || null, ua: navigator.userAgent, size: [innerWidth, innerHeight], build: BUILD, shot: shot && shot.length < 180000 ? shot : null };
+      const shot = stage.capture();
+      const rep = { at: new Date().toISOString(), text: text.value, screen: app.current?.kind || 'title', level: app.current?.level?.id || null, state: play.s?.state?.() || null, perf: stage.perfReport(), ua: navigator.userAgent, size: [innerWidth, innerHeight], build: BUILD, shot: shot && shot.length < 180000 ? shot : null };
       const list = JSON.parse(ls.get('kindlewild.reports') || '[]');
       list.push(rep);
       while (JSON.stringify(list).length > 600000) list.shift();
       ls.set('kindlewild.reports', JSON.stringify(list));
       cloud?.saveSoon?.();
-      toast('Thank you — report saved.', 'good');
+      sendReports();
+      toast('Thank you — report sent.', 'good');
     } }, { label: 'Cancel', cls: 'small-btn' }],
   });
 };
-const BUILD = '2026-10-28';
+const BUILD = '2026-10-29';
 
 // ---------- game-eye (Claude's own test hook) ----------
 window.gameEye = {

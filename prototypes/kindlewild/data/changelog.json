@@ -9,8 +9,11 @@
     "Meteors whistle down and land with a boom, whirlwinds howl, archers' bows twang and the Mage's darts zip.",
     "Fixed: the meteor and whirlwind sounds no longer keep playing forever.",
     "Fixed: press, drag the aiming circle and let go, and the spell now lands where you let go (it used to land where you first touched). Same with the mouse.",
+    "Lightning strikes dragons at full strength again.",
+    "Smoother on slow phones: the game switches to the Fast picture after a couple of slow seconds instead of minutes, and the Fast picture uses fewer lights.",
     "Fixed: after a level played at 3x, the next level's speed button now says 1x, which is the speed it really runs at.",
-    "New Credits page (title screen and the in-game menu) naming everyone whose sounds and fonts the game uses."
+    "New Credits page (title screen and the in-game menu) naming everyone whose sounds and fonts the game uses.",
+    "Settings has a new 'Show speed numbers' switch, and bug reports now include those numbers so slowdowns can be tracked down."
    ]
   },
   {

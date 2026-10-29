@@ -171,7 +171,7 @@ function tex(gl, w, h, fmt, filter, data) {
 }
 
 export function createRenderer(canvas) {
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
   if (!gl) return createFallback(canvas);
   const hdr = !!gl.getExtension('EXT_color_buffer_float');
   gl.getExtension('OES_texture_float_linear');
@@ -211,6 +211,12 @@ export function createRenderer(canvas) {
     kind: 'webgl2',
     gl,
     setWorld,
+    /** Wait until the GPU has finished the frame (a 1-pixel read back): the speed readout times it. */
+    sync() { const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); },
+    info() {
+      const d = gl.getExtension('WEBGL_debug_renderer_info');
+      return { kind: 'webgl2', gpu: d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), vendor: d ? gl.getParameter(d.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR), halfFloatLight: hdr, lost: gl.isContextLost() };
+    },
     draw(frame, view) {
       if (!W) return;
       gl.bindVertexArray(vao);

@@ -125,3 +125,16 @@ the cloud save. There is no reports feed for static games on games.radgh.com yet
 - Speed button: a new level reset the speed to 1x but left the button saying 3x (`play.js` `P.start`).
 - Credits: `shared/credits.js` window from the title screen and the ☰ menu (`app.credits`).
 - Aiming: a press-drag-release casts where the finger lifts (the circle follows the drag); it used to cast at the first touch.
+- Lightning hits bosses at full strength again (owner: 1-5 had become too hard); the boss defaults
+  (fire/lava 0.1, frost 0.3, magic 0.55) only apply to a cause the species' own `resist` row does not
+  name, so nothing is cut twice.
+- **Finding slowness** (owner: 1-5 at 0.5 fps on an iPhone): Settings → *Show speed numbers* draws
+  fps and the per-frame split — `sim` (rules), `build` (CPU picture), `draw` (GL calls), `gpu` (a
+  1-pixel read-back that waits for the GPU; measured only while the readout is on). `stage.perfReport()`
+  is the same data, and every bug report carries it plus the GPU name. Reports POST to the LAN
+  server's inbox (`/api/inbox/kindlewild-report` → `library/synced/inbox/` of whichever tree serves the
+  page: `~/claude/playground-stable` for 8400) and are retried at start-up; they still ride the cloud
+  save too. `tools/perf-hud.mjs`, `tools/fps-level.mjs`, `tools/frame-cost.mjs` measure the same
+  things headless. The auto-drop to the Fast picture now waits 2.5 s of slow frames (it waited 240
+  FRAMES — eight minutes at 0.5 fps), Fast caps point lights at 12, and the canvas no longer keeps
+  every frame (`preserveDrawingBuffer` off; `stage.capture()` draws and reads back for screenshots).

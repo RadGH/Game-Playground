@@ -10,7 +10,10 @@ export function createStage(canvas, opts = {}) {
   const st = {
     renderer, session: null, frame: null,
     cam: { x: 0, y: 0, zoom: 3 },
-    frameNo: 0, time: 0, slow: 1 / 60, autoDropped: false,
+    frameNo: 0, time: 0, slow: 1 / 60, autoDropped: false, slowSince: 0,
+    // speed numbers (ms, smoothed): the readout in Settings and every bug report carry these
+    perf: { frame: 16, sim: 0, build: 0, draw: 0, gpu: 0, lights: 0, worst: 0 },
+    frameTimes: new Float32Array(120), diag: false,   // diag: wait for the GPU each frame to time it (readout on only)
     controller: null,        // { speed(), frame(), cursorView() }
     quality: opts.quality || 'high',
     shakeOn: true,
@@ -78,14 +81,21 @@ export function createStage(canvas, opts = {}) {
   };
 
   // ---------- the loop ----------
-  let last = performance.now(), acc = 0;
+  let last = performance.now(), last0 = last, acc = 0;
+  const ema = (k, v) => { st.perf[k] = st.perf[k] * 0.9 + v * 0.1; };
   function loop(now) {
     requestAnimationFrame(loop);
     const dt = Math.min(0.25, (now - last) / 1000);
     last = now;
-    // a phone that cannot keep up drops to the fast picture by itself (once)
-    st.slow = st.slow * 0.97 + dt * 0.03;
-    if (st.quality === 'high' && !st.autoDropped && st.controller && st.frameNo > 240 && st.slow > 0.05) { st.autoDropped = true; st.setQuality('low'); st.onAutoLow?.(); }
+    // a phone that cannot keep up drops to the fast picture by itself (once). Measured in SECONDS of
+    // slowness, not frames: at 0.5 fps "after 240 frames" was eight minutes away.
+    st.slow = st.slow * 0.9 + dt * 0.1;
+    st.frameTimes[st.frameNo % 120] = now - last0; last0 = now;
+    st.perf.frame = st.perf.frame * 0.9 + dt * 1000 * 0.1;
+    if (st.quality === 'high' && !st.autoDropped && st.controller && st.session) {
+      if (st.slow > 0.05) { st.slowSince ||= now; if (now - st.slowSince > 2500) { st.autoDropped = true; st.setQuality('low'); st.onAutoLow?.(); } }
+      else st.slowSince = 0;
+    }
     st.time += dt;
     st.frameNo++;
     const s = st.session;
@@ -94,7 +104,9 @@ export function createStage(canvas, opts = {}) {
     acc += dt * 30 * speed;
     let steps = 0;
     const maxSteps = 3 * Math.max(1, speed);
+    const t0 = performance.now();
     while (acc >= 1 && steps < maxSteps) { s.step(); acc -= 1; steps++; }
+    if (steps) ema('sim', (performance.now() - t0) / steps);
     if (acc > 3) acc = 0;
     st.controller?.frame?.();
     st.onFrame?.(dt);
@@ -108,6 +120,7 @@ export function createStage(canvas, opts = {}) {
     const s = st.session, w = s.sim.world;
     const day = s.sim.daylight();
     const cursor = st.controller?.cursorView?.() || null;
+    const tb = performance.now();
     if (rebuild) { st.frame.built = true; st.frame.dirty = true; buildFrame(st.frame, w, s.sim.ps, {
       daylight: day,
       draw: (api) => {
@@ -162,16 +175,41 @@ export function createStage(canvas, opts = {}) {
     const sunUp = Math.sin(a);
     const sun = sunUp > -0.05 ? [Math.cos(a) * 0.9, 0.45, Math.max(0.18, sunUp)] : [-Math.cos(a) * 0.6, -0.3, 0.6];
     const sh = st.shakeOn ? w.shake : 0;
+    if (rebuild) ema('build', performance.now() - tb);
+    const lights = st.frame.pointLights ? w.lights.slice(-20).concat(st.frame.pointLights) : w.lights;
+    st.perf.lights = Math.min(st.quality === 'low' ? 12 : 40, lights.length);
+    const td = performance.now();
     renderer.draw(st.frame, {
       x: st.cam.x, y: st.cam.y, zoom: st.cam.zoom * dpr,
       ambient: amb, sun, sunAmt: 0.9, time: st.time, flash: Math.min(0.8, w.flashSky || 0), day,
       shakeX: (Math.random() - 0.5) * sh * 0.12, shakeY: (Math.random() - 0.5) * sh * 0.12,
-      lights: st.frame.pointLights ? w.lights.slice(-20).concat(st.frame.pointLights) : w.lights,
+      lights: st.quality === 'low' ? lights.slice(-12) : lights,
       cursor: cursor && !cursor.line ? cursor : cursor?.line ? { x: cursor.x, y: cursor.y, r: 1.5, color: cursor.color } : null,
     });
+    ema('draw', performance.now() - td);
+    // with the readout on, wait for the GPU to finish so its share can be seen (costs a little)
+    if (st.diag && renderer.sync) { const tg = performance.now(); renderer.sync(); ema('gpu', performance.now() - tg); }
   }
 
   st.setQuality = (q) => { st.quality = q; resize(); };
+  /** A picture of the world for a bug report. The canvas no longer keeps every frame (that costs a
+   *  copy per frame on iPhones), so draw one now and read it back in the same task. */
+  st.capture = (type = 'image/jpeg', q = 0.5) => { try { if (st.session) draw(true); return canvas.toDataURL(type, q); } catch { return null; } };
+  /** Everything a speed report needs, as plain data. */
+  st.perfReport = () => {
+    const ft = [...st.frameTimes].filter(x => x > 0).sort((a, b) => a - b);
+    const q = (p) => ft.length ? +ft[Math.min(ft.length - 1, Math.floor(ft.length * p))].toFixed(1) : null;
+    const w = st.session?.sim.world;
+    return {
+      fps: +(1000 / Math.max(1, st.perf.frame)).toFixed(1), frameMs: { median: q(0.5), p90: q(0.9), worst: q(1) },
+      ms: Object.fromEntries(['sim', 'build', 'draw', 'gpu'].map(k => [k, +st.perf[k].toFixed(2)])),
+      lights: st.perf.lights, quality: st.quality, autoDropped: st.autoDropped, dpr, devicePixelRatio: window.devicePixelRatio,
+      canvas: [canvas.width, canvas.height], world: w ? [w.W, w.H] : null, zoom: +st.cam.zoom.toFixed(2),
+      creatures: st.session?.sim.creatures.list.length ?? null, particles: st.session?.sim.ps.n ?? null,
+      awakeChunks: w ? w.awake.reduce((a, b) => a + b, 0) : null, burning: w?.stats.burning ?? null,
+      renderer: renderer.info?.() || { kind: renderer.kind },
+    };
+  };
   resize();
   return st;
 }

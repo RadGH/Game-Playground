@@ -55,14 +55,17 @@ test('archers and mages shoot goblins', () => {
   }
 });
 
-test('the dragon takes half from lightning and enrages, calling wyrmlings', () => {
+test('lightning hits the dragon at full strength, fire barely, and it enrages calling wyrmlings', () => {
   const s = field();
   const C = s.sim.creatures;
   const d = C.add('dragon', 48, 30);
   steps(s, 2);
   const hp0 = d.hp;
   C.hurt(d, 100, 'lightning', 'test');
-  assert.equal(hp0 - d.hp, 50);
+  assert.equal(hp0 - d.hp, 100);            // owner 2026-10-29: put lightning back to full power
+  const hp1 = d.hp;
+  C.hurt(d, 100, 'fire', 'test');
+  assert.ok(hp1 - d.hp <= 10);
   C.hurt(d, d.hp - d.maxHp * 0.5, 'blast', 'test');
   assert.ok(d.enraged);
   assert.ok((C.counts.wyrmling || 0) >= 2);

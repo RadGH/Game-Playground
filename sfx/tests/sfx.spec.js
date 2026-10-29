@@ -187,12 +187,9 @@ test.describe('sound lab', () => {
     // The target belongs to the catalog entry, so it is the same whichever method builds the sound.
     const targets = await page.evaluate(ids => ids.map(id => [id, window.sfxDemo.sfx.targetFor(id)]), BEDS);
     for (const [id, t] of targets) expect(t, `${id} is not on the ambience target`).toBe(-40);
-    // The sample pack ships no ambience at all, so a "library" player hears the synthesized bed —
-    // which is why only three methods actually render one.
-    const libraryHasBeds = await page.evaluate(ids => ids.some(id => window.sfxDemo.sfx.sourceOf(id, 'library')), BEDS);
-    expect(libraryHasBeds, 'if the pack ever gains ambience samples, measure them here too').toBe(false);
-
-    for (const method of ['synth', 'hybrid', 'retro']) {
+    // Since 2026-10-29 the recorded pack has every bed too, so all four methods render one. A quiet
+    // RECORDING is fixed in the file (sfx/README.md "Recordings"), because a loop is never boosted.
+    for (const method of ['synth', 'hybrid', 'retro', 'library']) {
       const rows = await page.evaluate(({ m, ids }) => window.sfxDemo.measure(ids, m), { m: method, ids: BEDS });
       for (const r of rows) {
         expect(r.target, `${method}/${r.id} is not on the ambience target`).toBe(-40);

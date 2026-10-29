@@ -98,8 +98,8 @@ test('every method either maps every id or falls back to one that does', () => {
     assert.equal(src, library.has(s) ? 'library' : 'synth');
   }
   const withSamples = catalog.sounds.filter(library.has);
-  assert.ok(withSamples.length >= 30, 'expected the sample pack to cover at least 30 ids, saw ' + withSamples.length);
-  assert.ok(withSamples.length < catalog.sounds.length, 'the sample pack should not claim to cover everything');
+  // since 2026-10-29 every id has a real recording (sfx/data/recordings/*.json)
+  assert.equal(withSamples.length, catalog.sounds.length, 'ids with no recording: ' + catalog.sounds.filter(s => !library.has(s)).map(s => s.id).join(', '));
 });
 
 test('every mapped sample file actually exists on disk', () => {
@@ -110,7 +110,7 @@ test('every mapped sample file actually exists on disk', () => {
       assert.ok(fs.existsSync(p), 'missing sample file ' + f + ' for ' + s.id);
     }
     const [lo, hi] = s.library.pitch;
-    assert.ok(lo > 0.5 && hi < 2 && lo < hi, s.id + ' pitch range looks wrong');
+    assert.ok(lo > 0.5 && hi < 2 && lo <= hi, s.id + ' pitch range looks wrong');   // a loop plays at [1, 1]
   }
 });
 

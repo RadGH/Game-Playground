@@ -95,6 +95,12 @@ use is fine and credit is optional, but every author is listed on the credits pa
   played one and never stopped it (Kindlewild's meteor, Bannerline's bolts) hung on forever; they
   are short one-shot whooshes now. `tests/recordings.test.js` keeps every rule above.
 
+- A loop is never boosted by the normalizer, so a quietly recorded bed would stay quiet: four beds
+  (forest, light rain, fire crackle, night) were raised 9-13 dB in the FILE (ffmpeg `volume` +
+  `alimiter`), as were `lamp.post` and `fragment.crash.small`, whose peaks capped the boost.
+  `node sfx/tools/measure.mjs hybrid` lists any id more than 2 dB off its target (none at 2026-10-29);
+  `node sfx/tools/decode-all.mjs` decodes every file in a browser (405 OK).
+
 To change a sound: search, fetch over the old file (same name), `python3 sfx/tools/build-catalog.py`,
 `node sfx/tools/build-credits.mjs`, `node --test sfx/tests/`.
 

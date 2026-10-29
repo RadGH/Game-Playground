@@ -9,7 +9,7 @@ import { buildCredits } from '../tools/build-credits.mjs';
 const ROOT = new URL('../', import.meta.url);
 const catalog = JSON.parse(readFileSync(new URL('data/catalog.json', ROOT), 'utf8'));
 
-test('every sound id has at least one recording', { todo: process.env.SFX_PACK_DONE ? false : 'recorded pack still being filled (2026-10-29) — remove this todo when it lands' }, () => {
+test('every sound id has at least one recording', () => {
   const none = catalog.sounds.filter(s => !s.library?.files?.length).map(s => s.id);
   assert.deepEqual(none, []);
 });

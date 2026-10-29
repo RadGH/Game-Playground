@@ -44,7 +44,7 @@ nothing changes (`touch(i)` wakes one). Half-res gas field (smoke, steam, poison
 | `growth.js` | Random sampling: grass spreads, scorched earth heals, trees seed, crops ripen, glowcaps creep at night, thorns spread. |
 | `weather.js` | Day clock, wandering wind, rain clouds (wet, douse, crust lava; storms throw bolts; acid; blessed), lights, bolts, shake. |
 | `mapgen.js` + `data/biomes.json` | Height (fbm + ridges, shaped: plain/valley/basin/island/volcano/flat) → moisture/temperature → biome → rivers carved below the sea line (still water, free) → vents, glades → village sites. Deterministic per seed. |
-| `creatures.js` + `data/creatures.json` | 27 species, sprites as palette-letter rows (tints per individual), 1×1 mites to a 15×11 dragon. Life sim: hunger, grazing (finish the meal — re-picking food every think starved them), hunting, fleeing fire and feared tags, breeding (cooldown, litter, cap; people need beds), ageing, burning (panic, spreads fire), drowning, lava, acid, frost, poison gas. Raiders, guards, healers, ranged shots (a shot at a flyer resolves on arrival), slimes split, trolls turn to stone at dawn, phoenix rebirth, dragon AI (circle, dive, breath cone, flee at 25%). |
+| `creatures.js` + `data/creatures.json` | 36 species, sprites as palette-letter rows (tints per individual), 1×1 mites to a 15×11 dragon. Life sim: hunger, grazing (finish the meal — re-picking food every think starved them), hunting, fleeing fire and feared tags, breeding (cooldown, litter, cap; people need beds), ageing, burning (panic, spreads fire), drowning, lava, acid, frost, poison gas. Raiders, guards, healers, ranged shots (a shot at a flyer resolves on arrival), slimes split, trolls turn to stone at dawn, phoenix rebirth, dragon AI (circle, dive, breath cone, flee at 25%). |
 | `village.js` + `data/buildings.json` | Villages as real cells (cottage, longhouse, stone house, field, well, shrine, watchtower, lamp). Jobs by need: fight fires with water, eat, sleep at night, harvest, chop, quarry, build cell by cell. Faith per person (+50% per shrine). Windows (glass, OWNED) glow at night. |
 | `spells.js` + `data/spells.json` | 24 spells built from the rules (meteor = faller + blast + crater + molten core + embers; tornado = wandering entity that rips cells into debris and catches fire; void orb = devouring cells + pull). |
 | `index.js` | `createSim(data, opts)`: event bus (`on`, `fire`), `later()` queue (chain reactions), systems list. |
@@ -60,7 +60,7 @@ nothing changes (`touch(i)` wakes one). Half-res gas field (smoke, steam, poison
 
 ## Interface (`js/ui/`, `css/game.css`)
 
-Phone portrait first. `stage.js` (camera, loop, sim at 30 ticks/s × speed), `render/frame.js` (CPU colours, glow,
+Phone portrait first. Edge arrows point at off-screen arrivals; ambience follows the world (fire, rain, night, forest); the frame is rebuilt only when the sim stepped (GPU redraws between) and a slow device drops itself to the Fast picture once. `stage.js` (camera, loop, sim at 30 ticks/s × speed), `render/frame.js` (CPU colours, glow,
 relief height incl. tall things, edge shading for roofs/canopies, gas, particles, creatures) + `render/gl.js` (WebGL2:
 emission blurred twice into a coloured light field, relief lit by a sun that moves with the clock, water ripples, lava
 pulse, cloud shadows, bloom, shake, cursor ring; Canvas2D fallback). `play.js`: one finger = tool (tap, drag line, paint,

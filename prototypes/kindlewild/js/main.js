@@ -46,6 +46,8 @@ app.onDiscover = (id) => {
 };
 app.recordLevel = (level, result) => { const g = PR.recordLevel(save, level, result); app.saveNow(); return g; };
 function refreshEssence() {
+  // a first-time player is pointed at the first challenge
+  $('#go-challenges').classList.toggle('hint', !save.levels['1-1']?.cleared);
   for (const e of document.querySelectorAll('[data-essence], #title-essence')) e.textContent = `✦ ${save.essence}`;
   $('#grim-dot').classList.toggle('hidden', !affordable());
 }

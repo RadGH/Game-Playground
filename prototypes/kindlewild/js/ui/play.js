@@ -44,6 +44,7 @@ export function createPlay(app) {
     $('#inspect').classList.add('hidden');
   };
 
+  function buzz(ms) { if (app.save.settings.shake && navigator.vibrate) try { navigator.vibrate(ms); } catch { /* not allowed */ } }
   function wireSession(s) {
     const sim = s.sim;
     sim.on('discover', (e) => app.onDiscover(e.id));
@@ -57,7 +58,8 @@ export function createPlay(app) {
     sim.on('fled', (e) => { if (e.species === 'dragon') toast('The dragon has flown away.', 'good'); });
     sim.on('death', (e) => { if (e.species === 'dragon') banner('The dragon falls!', 2400); if (e.species === 'troll' && e.cause === 'sunlight') toast('The troll turned to stone in the sunrise!', 'good'); });
     sim.on('built', (e) => { if (P.kind !== 'challenge' && e.kind !== 'lamppost' && e.kind !== 'farm') toast(`${e.v.name} built a ${e.kind === 'stonehouse' ? 'stone house' : e.kind}`, '', 2000); });
-    sim.on('meteor', () => { app.stats.meteors = (app.stats.meteors || 0) + 1; });
+    sim.on('meteor', () => { app.stats.meteors = (app.stats.meteors || 0) + 1; buzz(60); });
+    sim.on('lightning', () => buzz(25));
     sim.on('blast', (e) => { if (!e.quiet) app.stats.blasts = (app.stats.blasts || 0) + 1; });
     sim.on('birth', () => { app.stats.born = (app.stats.born || 0) + 1; });
     sim.on('building-lost', () => { app.stats.burned = (app.stats.burned || 0) + 1; });
@@ -198,7 +200,15 @@ export function createPlay(app) {
     const r = P.s.use(P.page, x, y, { brush: P.brush, ...o });
     if (!r.ok && r.reason) fail(r.reason);
     if (r.ok && P.page === 'tool:inspect' && r.info) showInspect(r.info);
-    if (r.ok && P.page.startsWith('spell:')) app.stats.casts = (app.stats.casts || 0) + 1;
+    if (r.ok && P.page.startsWith('spell:')) {
+      app.stats.casts = (app.stats.casts || 0) + 1;
+      // a quick ring where the finger touched, so a tap always answers
+      const w = P.s.sim.world;
+      w.rings = w.rings || [];
+      const col = pageInfo(data, P.page).color || '#ffffff';
+      const v = parseInt(col.slice(1), 16);
+      w.rings.push({ x, y, max: 5, ttl: 8, life: 8, color: [(v >> 16) & 255, (v >> 8) & 255, v & 255] });
+    }
     return r;
   }
   function fail(reason) {

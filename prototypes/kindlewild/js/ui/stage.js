@@ -90,15 +90,17 @@ export function createStage(canvas, opts = {}) {
     if (acc > 3) acc = 0;
     st.controller?.frame?.();
     st.onFrame?.(dt);
-    draw();
+    // the world only changes when the sim stepped (30 a second); between steps the GPU just
+    // redraws the same textures under the moving camera, which halves the work at 60 Hz
+    draw(steps > 0 || (speed === 0 && st.frameNo % 3 === 0) || !st.frame.built);
   }
   requestAnimationFrame(loop);
 
-  function draw() {
+  function draw(rebuild) {
     const s = st.session, w = s.sim.world;
     const day = s.sim.daylight();
     const cursor = st.controller?.cursorView?.() || null;
-    buildFrame(st.frame, w, s.sim.ps, {
+    if (rebuild) { st.frame.built = true; st.frame.dirty = true; buildFrame(st.frame, w, s.sim.ps, {
       daylight: day,
       draw: (api) => {
         s.sim.creatures.draw(api, s.sim.tick);
@@ -131,7 +133,7 @@ export function createStage(canvas, opts = {}) {
           for (let k = 0; k <= n; k += 1) if ((k + (st.frameNo >> 2)) % 3) api.px(x0 + (x1 - x0) * k / Math.max(1, n), y0 + (y1 - y0) * k / Math.max(1, n), 255, 220, 140, 0.6);
         }
       },
-    });
+    }); }
     // light and sky from the clock
     const t = w.clock;
     const a = (t - 0.25) * Math.PI * 2;

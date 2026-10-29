@@ -210,21 +210,24 @@ export function createRenderer(canvas) {
     draw(frame, view) {
       if (!W) return;
       gl.bindVertexArray(vao);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, colorT);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, frame.color);
-      gl.bindTexture(gl.TEXTURE_2D, emitT);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, frame.emit);
-      gl.bindTexture(gl.TEXTURE_2D, reliefT);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RED, gl.UNSIGNED_BYTE, frame.relief);
-      // light field: tight halo (half res), wide wash (eighth res)
-      pass(A1, emitT, 1 / W, 0, 1);
-      pass(A2, A1.t, 0, 1 / ah, 1);
-      pass(A1, A2.t, 2 / aw, 0, 1);
-      pass(A2, A1.t, 0, 2 / ah, 1);
-      pass(B1, A2.t, 1 / aw, 0, 1);
-      pass(B2, B1.t, 0, 1 / bh, 1);
-      pass(B1, B2.t, 2 / bw, 0, 1);
-      pass(B2, B1.t, 0, 2 / bh, 1);
+      if (frame.dirty !== false) {
+        frame.dirty = false;
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, colorT);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, frame.color);
+        gl.bindTexture(gl.TEXTURE_2D, emitT);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, frame.emit);
+        gl.bindTexture(gl.TEXTURE_2D, reliefT);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RED, gl.UNSIGNED_BYTE, frame.relief);
+        // light field: tight halo (half res), wide wash (eighth res)
+        pass(A1, emitT, 1 / W, 0, 1);
+        pass(A2, A1.t, 0, 1 / ah, 1);
+        pass(A1, A2.t, 2 / aw, 0, 1);
+        pass(A2, A1.t, 0, 2 / ah, 1);
+        pass(B1, A2.t, 1 / aw, 0, 1);
+        pass(B2, B1.t, 0, 1 / bh, 1);
+        pass(B1, B2.t, 2 / bw, 0, 1);
+        pass(B2, B1.t, 0, 2 / bh, 1);
+      }
       // final
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, canvas.width, canvas.height);

@@ -182,7 +182,6 @@ function begin(kind, cfg, level) {
   wireSounds(s.sim, (x) => Math.max(-1, Math.min(1, (x - stage.cam.x) / 60)));
   stage.controller = play;
   play.start(s, kind, level);
-  if (!level && kind === 'realm') stage.fit();
   pad.refocus();
 }
 app.quit = () => {

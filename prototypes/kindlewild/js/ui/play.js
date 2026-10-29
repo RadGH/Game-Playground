@@ -27,9 +27,11 @@ export function createPlay(app) {
     P.s = session; P.kind = kind; P.level = level;
     P.speedIdx = 0; P.gesture = null; P.held = null;
     app.stage.setSession(session);
-    app.stage.fit(level?.focus);
+    const v0 = session.sim.village.list.find(v => v.alive);
+    app.stage.fit(level?.focus || (kind !== 'challenge' && v0 ? [v0.x, v0.y + 10] : null));
     show('hud'); show('dock'); show('dock-open', false); P.collapsed = false;
     $('#realm-strip').classList.toggle('hidden', kind !== 'realm');
+    $('#hud').classList.toggle('realm', kind === 'realm');
     // first page that exists in the first tab that has one
     P.tab = TABS.find(t => pagesOf(t).length) || 'spell';
     P.page = pagesOf(P.tab)[0] || null;

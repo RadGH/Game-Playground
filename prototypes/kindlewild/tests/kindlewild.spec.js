@@ -98,15 +98,15 @@ test('every level of every act opens, plays a moment and can be finished', async
   expect(errors).toEqual([]);
 });
 
-test('Upgrades opens on Boosts; Tell us more after a thumb sends feedback with the rating (owner 2026-10-29)', async ({ page }) => {
+test('Upgrades opens on Spell levels; Tell us more after a thumb sends feedback with the rating (owner 2026-10-29)', async ({ page }) => {
   const errors = watch(page);
   const sent = [];
   await page.route('**/api/inbox/kindlewild-report', (r) => { sent.push(JSON.parse(r.request().postData())); r.fulfill({ status: 200, body: '{"ok":true}' }); });
   await boot(page);
   await page.tap('#go-grimoire');
   await expect(page.locator('#grimoire h2')).toHaveText('Upgrades');
-  await expect(page.locator('#grim-tabs button')).toHaveText(['Boosts', 'Spell levels', 'Unlocks', 'Discoveries']);
-  await expect(page.locator('#grim-body .tip')).toContainText('Boosts grow your mana');
+  await expect(page.locator('#grim-tabs button')).toHaveText(['Spell levels', 'Boosts', 'Unlocks', 'Discoveries']);
+  await expect(page.locator('#grim-body .tip')).toContainText('Level up a spell you know');
   await page.tap('#grimoire [data-back]');
   await page.evaluate(() => window.gameEye.startLevel('1-1'));
   await page.locator('.modal .big.go').tap();
@@ -127,6 +127,48 @@ test('Upgrades opens on Boosts; Tell us more after a thumb sends feedback with t
   expect(rep.text).toContain('wolves');
   await expect(page.locator('.modal .star-row')).toBeVisible();   // the result window is still there underneath
   expect(errors).toEqual([]);
+});
+
+test('signed in on a second device: its progress and the account\'s are combined, uploaded, no question asked (owner 2026-10-30)', async ({ page }) => {
+  const errors = watch(page);
+  let uploaded = null;
+  const phone = await (async () => {
+    await page.goto(URL); await page.waitForFunction(() => window.gameEye);
+    return page.evaluate(() => {
+      const d = window.gameEye.app.data, all = d.levels.acts.flatMap(a => a.levels);
+      const s = structuredClone(window.gameEye.save);
+      s.levels = {}; for (const l of all.slice(0, 21)) s.levels[l.id] = { stars: [true, true, true], cleared: true, plays: 1, best: 30 };
+      s.essence = 883; s.essenceTotal = 1200; s.boons = { manaCap: 2 };
+      return JSON.stringify(s);
+    });
+  })();
+  await page.route('**/api/auth/session', r => r.fulfill({ json: { user: { id: 'u-test', username: 'tester' } } }));
+  await page.route('**/api/db/playground', r => {
+    const b = JSON.parse(r.request().postData());
+    if (b.op === 'select') return r.fulfill({ json: { data: uploaded ? uploaded.map(x => ({ ...x, updated_at: '2026-10-30T16:00:00Z' })) : [{ slot: 'save', state: { v: phone }, updated_at: '2026-10-30T15:42:00Z', device: 'iPhone' }] } });
+    if (b.op === 'upsert') { uploaded = b.rows; return r.fulfill({ json: { data: [{ updated_at: '2026-10-30T16:00:00Z' }] } }); }
+    return r.fulfill({ json: { data: [] } });
+  });
+  // this device: one level the phone never cleared ... and its own picture setting
+  await page.evaluate(() => {
+    const d = window.gameEye.app.data, s = structuredClone(window.gameEye.save);
+    s.levels = { [d.levels.acts[5].levels[0].id]: { stars: [true, false, false], cleared: true, plays: 1, best: 40 } };
+    s.essence = 30; s.essenceTotal = 30; s.settings.quality = 'fast';
+    localStorage.setItem('kindlewild.save.v1', JSON.stringify(s));
+    Object.assign(window.gameEye.save, s);           // the page writes its own copy as it unloads
+    for (const k of Object.keys(localStorage)) if (k.startsWith('rgs.cloud.')) localStorage.removeItem(k);
+  });
+  page.on('dialog', d => { errors.push('a question was asked: ' + d.message()); d.dismiss(); });
+  await page.reload();
+  await page.waitForFunction(() => window.gameEye && Object.keys(window.gameEye.save.levels).length >= 22, null, { timeout: 15000 });
+  await expect(page.locator('#toasts')).toContainText('combined', { timeout: 5000 });
+  const s = await page.evaluate(() => window.gameEye.save);
+  expect(Object.values(s.levels).filter(l => l.cleared).length).toBe(22);
+  expect(s.boons.manaCap).toBe(2);
+  expect(s.essence).toBe(883 + 20 + 10);                 // the phone's balance + this device's extra clear and star
+  expect(s.settings.quality).toBe('fast');
+  expect(JSON.parse(uploaded.find(r => r.slot === 'save').state.v).levels).toEqual(s.levels);
+  expect(errors.filter(e => !/accounts unavailable|Failed to load resource/.test(e))).toEqual([]);
 });
 
 test('realm starts, runs and saves', async ({ page }) => {

@@ -11,7 +11,7 @@ import { createPlay } from './ui/play.js';
 import { el, $, modal, toast, show, anyModal } from './ui/ui.js';
 import { pageInfo, pageArt, iconUrl } from './ui/icons.js';
 const picStyle = (id) => { const u = iconUrl(data, id); return u ? { backgroundImage: `url(${u})` } : {}; };
-import { initAudio, setVolume, wireSounds, play as sound } from './ui/audio.js';
+import { initAudio, setVolume, wireSounds, play as sound, audioInfo } from './ui/audio.js';
 import { createPad } from './ui/pad.js';
 import { createWhatsNew } from '../../../shared/whats-new.js';
 import { createCredits } from '../../../shared/credits.js';
@@ -407,7 +407,7 @@ app.report = (o = {}) => {
     title: o.title || 'Report a problem', body: [text, el('p', { class: 'tip', text: fb ? 'Your note and your rating are sent to the developer.' : 'Your note, a picture of the screen and a few details about the game (speed, level, device) are sent to the developer.' })],
     buttons: [{ label: 'Send', cls: 'big go', onClick: () => {
       if (fb && !text.value.trim()) return toast('Write a few words first.', 'bad');
-      const rep = { at: new Date().toISOString(), kind: o.kind || 'report', rating: o.rating || null, text: text.value, screen: app.current?.kind || 'title', level: app.current?.level?.id || null, state: play.s?.state?.() || null, perf, ua: navigator.userAgent, size: [innerWidth, innerHeight], build: BUILD, shot: shot && shot.length < 180000 ? shot : null };
+      const rep = { at: new Date().toISOString(), kind: o.kind || 'report', rating: o.rating || null, text: text.value, screen: app.current?.kind || 'title', level: app.current?.level?.id || null, state: play.s?.state?.() || null, perf, audio: audioInfo(), ua: navigator.userAgent, size: [innerWidth, innerHeight], build: BUILD, shot: shot && shot.length < 180000 ? shot : null };
       const list = JSON.parse(ls.get('kindlewild.reports') || '[]');
       list.push(rep);
       while (JSON.stringify(list).length > 600000) list.shift();
@@ -418,7 +418,7 @@ app.report = (o = {}) => {
     } }, { label: 'Cancel', cls: 'small-btn' }],
   });
 };
-const BUILD = '2026-10-29';
+const BUILD = '2026-10-30';
 
 // ---------- game-eye (Claude's own test hook) ----------
 window.gameEye = {
@@ -428,7 +428,7 @@ window.gameEye = {
   startLevel: (id) => app.startLevel(id === 'trial' ? makeTrial(dayKey(), save.pages) : data.levels.acts.flatMap(a => a.levels).find(l => l.id === id)),
   sandbox: (recipe = 'greenvale') => { sbLand = recipe; $('#start-sandbox').click(); },
   step: (n = 30) => { for (let k = 0; k < n; k++) play.s?.step(); },
-  save, app,
+  save, app, audio: audioInfo,
 };
 
 // ---------- go ----------

@@ -230,4 +230,28 @@ test.describe('sound lab', () => {
     expect(texts).toMatch(/LUFS/);
     expect(errors).toEqual([]);
   });
+
+  // Kindlewild 2026-10-30: on an iPhone the sound stopped after a few levels until a refresh. iOS pauses a page's
+  // audio on any interruption and only lets it resume from a tap; the engine now checks on every tap.
+  test('a paused or closed sound engine comes back on the next tap, with its ambience bed', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto('sfx/');
+    await page.waitForFunction(() => !!window.sfxDemo);
+    await page.mouse.click(5, 5);
+    await page.evaluate(async () => { const s = window.sfxDemo.sfx; await s.play('ui.click'); await s.play('ambience.cave'); });
+    // interrupted: the context is suspended behind the page's back
+    await page.evaluate(() => window.sfxDemo.sfx._ctx.suspend());
+    expect(await page.evaluate(() => window.sfxDemo.sfx._ctx.state)).toBe('suspended');
+    await page.mouse.click(5, 5);
+    await expect.poll(() => page.evaluate(() => window.sfxDemo.sfx._ctx.state)).toBe('running');
+    // killed outright: a tap builds a new context, the bed starts again in it, and one-shots play
+    const first = await page.evaluate(async () => { const s = window.sfxDemo.sfx, c = s._ctx; await c.close(); window.__old = c; return c.state; });
+    expect(first).toBe('closed');
+    await page.mouse.click(5, 5);
+    await expect.poll(() => page.evaluate(() => { const s = window.sfxDemo.sfx; return s._ctx !== window.__old && s._ctx.state === 'running'; })).toBe(true);
+    await expect.poll(() => page.evaluate(() => window.sfxDemo.sfx.loopingIds())).toContain('ambience.cave');
+    expect(await page.evaluate(async () => !!(await window.sfxDemo.sfx.play('ui.click')))).toBe(true);
+    expect(errors).toEqual([]);
+  });
 });

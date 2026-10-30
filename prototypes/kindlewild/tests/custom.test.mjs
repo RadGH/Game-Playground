@@ -308,3 +308,42 @@ test('tuned challenge maps are not touched by the free-map options', () => {
   assert.equal(a.run, undefined);
   assert.ok(FAR > 60000);
 });
+
+test('a rock on a gate does not stop building anywhere else, and a new wave clears it', () => {
+  const s = td(), T = s.sim.td, w = s.sim.world;
+  T.gold = 1000;
+  const g = T.gates[0];
+  for (let y = g.y - 4; y <= g.y + 4; y++) for (let x = g.x - 4; x <= g.x + 4; x++) if (w.inside(x, y)) w.mat[y * w.W + x] = w.M.id.boulder;
+  w.mat[g.y * w.W + g.x] = w.M.id.boulder;
+  steps(s, 8);
+  const r = s.run.build('wall', T.keep.x + 30, T.keep.y + 30, {});
+  assert.ok(r.ok, r.reason);
+  T.until = 1; steps(s, 3);
+  assert.equal(w.mat[g.y * w.W + g.x], 0);
+});
+
+test('a wall cannot cover the ring the road is measured from', () => {
+  const s = td(), T = s.sim.td;
+  T.gold = 1000;
+  assert.match(s.run.build('wall', T.keep.x + 8, T.keep.y, {}).reason, /keep/);
+});
+
+test('a reach goal waits for the rest once enough have arrived', () => {
+  const lv = d.levels.acts.flatMap(a => a.levels).find(l => l.id === '2-5');
+  const s = createSession(d, { mode: 'challenge', level: lv });
+  const g = lv.goals?.find?.(q => q.type === 'reach');
+  assert.ok(g);
+  const goal = s.objectives.status().find(q => /settlers/.test(q.text));
+  assert.ok(goal);
+  const [zx, zy] = g.zone;
+  const all = s.sim.creatures.list.filter(c => c.tag === g.tag);
+  assert.ok(all.length > g.count, 'more walk than the goal needs');
+  steps(s, 4 * 30);
+  for (const c of all.slice(0, g.count)) { c.x = zx; c.y = zy; }
+  steps(s, 15);
+  assert.equal(s.result, null, 'the others are still walking');
+  for (const c of all.slice(g.count)) { c.x = zx; c.y = zy; }
+  steps(s, 15);
+  assert.equal(s.result?.won, true);
+  assert.equal(s.objectives.status().find(q => /settlers/.test(q.text)).label, `${all.length}/${g.count}`);
+});

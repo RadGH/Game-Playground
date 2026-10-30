@@ -196,6 +196,24 @@ test('custom game: realm starts, you choose the base, it saves, and it loads aga
   expect(errors).toEqual([]);
 });
 
+test('a finger the phone never reported lifting cannot leave the map stuck zooming (owner 2026-10-30)', async ({ page }) => {
+  await boot(page);
+  await page.evaluate(() => window.gameEye.custom({ type: 'td', recipe: 'blank', size: 'small', base: 'random' }));
+  await page.waitForTimeout(400);
+  const zoomed = await page.evaluate(() => {
+    const c = document.getElementById('world'), g = window.gameEye.app, k = g.stage.session.sim.td.keep;
+    const ev = (t, id, x, y, primary) => c.dispatchEvent(new PointerEvent(t, { pointerId: id, pointerType: 'touch', isPrimary: primary, clientX: x, clientY: y, bubbles: true }));
+    ev('pointerdown', 11, 100, 300, true); ev('pointerdown', 12, 220, 300, false);
+    ev('pointerup', 12, 220, 300, false);     // finger 11 never reports lifting
+    const [x, y] = g.stage.toScreen(k.x + 30, k.y + 30), z = g.stage.cam.zoom;
+    window.gameEye.select('structure:archer');
+    ev('pointerdown', 13, x, y, true); ev('pointerup', 13, x, y, true);
+    return { z0: z, z1: g.stage.cam.zoom, built: g.stage.session.sim.td.structures.length };
+  });
+  expect(zoomed.z1).toBe(zoomed.z0);
+  expect(zoomed.built).toBe(1);
+});
+
 test('an old realm moves into the saved games', async ({ page }) => {
   await boot(page);
   await page.evaluate(() => { window.gameEye.custom({ type: 'realm', recipe: 'greenvale', size: 'small', base: 'random' }); });
@@ -220,7 +238,16 @@ test('tower defense: Structures tab, tap builds a tower, tap it again to upgrade
   await expect(page.locator('[data-tab="structure"]')).toBeVisible();
   await expect(page.locator('[data-tab="material"]')).toBeHidden();
   await page.locator('.tile[data-page="structure:archer"]').tap();
-  const spot = await page.evaluate(() => { const g = window.gameEye.app; const k = g.stage.session.sim.td.keep; return g.stage.toScreen(k.x + 26, k.y - 4); });
+  // the map is random: find a buildable spot that is on screen, clear of the bars
+  const spot = await page.evaluate(() => {
+    const g = window.gameEye.app, s = g.stage.session, k = s.sim.td.keep;
+    for (let r = 20; r < 60; r += 3) for (let a = 0; a < 6.28; a += 0.5) {
+      const x = k.x + Math.cos(a) * r, y = k.y + Math.sin(a) * r, [sx, sy] = g.stage.toScreen(x, y);
+      if (sx > 30 && sx < 370 && sy > 190 && sy < 500 && s.run.canBuild('archer', x, y).ok) return [sx, sy];
+    }
+    return null;
+  });
+  expect(spot).not.toBeNull();
   await page.touchscreen.tap(spot[0], spot[1]);
   await page.waitForFunction(() => window.gameEye.state().game.run.structures === 1);
   await page.touchscreen.tap(spot[0], spot[1]);

@@ -20,10 +20,10 @@ test('title screen, menus and back', async ({ page }) => {
   const errors = watch(page);
   await boot(page);
   await expect(page.locator('.logo')).toHaveText('Kindlewild');
-  for (const [go, screen] of [['#go-challenges', '#challenges'], ['#go-grimoire', '#grimoire'], ['#go-sandbox', '#sandbox-setup'], ['#go-realm', '#realm-setup']]) {
+  for (const [go, screen] of [['#go-challenges', '#challenges'], ['#go-grimoire', '#grimoire'], ['#go-sandbox', '#custom-new'], ['#go-custom', '#custom-new']]) {
     await page.tap(go);
     await expect(page.locator(screen)).toBeVisible();
-    await page.tap(`${screen} [data-back]`);
+    await page.tap(`${screen} [data-back], ${screen} #custom-new-back`);
     await expect(page.locator('#title')).toBeVisible();
   }
   // tap targets are at least 44 px tall
@@ -38,7 +38,8 @@ test('sandbox: tap casts, drag paints, two fingers do not cast', async ({ page }
   const errors = watch(page);
   await boot(page);
   await page.tap('#go-sandbox');
-  await page.tap('#start-sandbox');
+  await page.tap('#start-custom');
+  await page.tap('#base-ok');
   await expect(page.locator('#dock')).toBeVisible();
   // fireball on the middle of the screen: something starts burning (or a blast is felt)
   const before = await page.evaluate(() => window.gameEye.app.stage.session.stats.casts.fireball || 0);
@@ -171,21 +172,62 @@ test('signed in on a second device: its progress and the account\'s are combined
   expect(errors.filter(e => !/accounts unavailable|Failed to load resource/.test(e))).toEqual([]);
 });
 
-test('realm starts, runs and saves', async ({ page }) => {
+test('custom game: realm starts, you choose the base, it saves, and it loads again', async ({ page }) => {
   const errors = watch(page);
   await boot(page);
-  await page.tap('#go-realm');
-  await page.locator('#realm-body .card').first().tap();
+  await page.tap('#go-custom');
+  await page.locator('#custom-form .seg button', { hasText: 'Peaceful' }).tap();
+  await page.tap('#start-custom');
+  await expect(page.locator('#base-pick')).toBeVisible();
+  await expect(page.locator('#dock')).toBeHidden();
+  await page.tap('#base-ok');
+  await expect(page.locator('#base-pick')).toBeHidden();
+  await expect(page.locator('#dock')).toBeVisible();
   await expect(page.locator('#realm-strip')).toBeVisible();
   await page.evaluate(() => window.gameEye.step(300));
-  await page.waitForTimeout(500);
-  await page.tap('#btn-menu');
-  await page.locator('.modal button', { hasText: 'Save and leave' }).tap();
-  const saved = await page.evaluate(() => localStorage.getItem('kindlewild.realm.v1')?.length || 0);
-  expect(saved).toBeGreaterThan(1000);
-  await page.tap('#go-realm');
-  await page.locator('#realm-body .big.go').tap();
+  await page.evaluate(() => window.gameEye.app.quit());
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('kindlewild.games')).length)).toBe(1);
+  await page.tap('#go-custom');
+  await expect(page.locator('#custom')).toBeVisible();
+  await page.locator('.save-open').first().tap();
   await expect(page.locator('#realm-strip')).toBeVisible();
+  const st = await page.evaluate(() => window.gameEye.app.stage.session.realm.events);
+  expect(st).toBe('peaceful');
+  expect(errors).toEqual([]);
+});
+
+test('an old realm moves into the saved games', async ({ page }) => {
+  await boot(page);
+  await page.evaluate(() => { window.gameEye.custom({ type: 'realm', recipe: 'greenvale', size: 'small', base: 'random' }); });
+  const old = await page.evaluate(() => JSON.stringify({ ...JSON.parse(localStorage.getItem('x') || '{}') }));
+  expect(old).toBe('{}');
+  await page.evaluate(() => { window.gameEye.step(30); window.gameEye.writeGame(); const g = JSON.parse(localStorage.getItem('kindlewild.games'))[0]; const o = JSON.parse(localStorage.getItem('kindlewild.game.' + g.id)); delete o.game; delete o.setup; localStorage.setItem('kindlewild.realm.v1', JSON.stringify(o)); localStorage.removeItem('kindlewild.game.' + g.id); localStorage.removeItem('kindlewild.games'); window.gameEye.app.current = null; });
+  await page.reload();
+  await page.waitForFunction(() => window.gameEye && !document.getElementById('loading'));
+  expect(await page.evaluate(() => localStorage.getItem('kindlewild.realm.v1'))).toBeNull();
+  await page.tap('#go-custom');
+  await page.locator('.save-open').first().tap();
+  await expect(page.locator('#realm-strip')).toBeVisible();
+});
+
+test('tower defense: Structures tab, tap builds a tower, tap it again to upgrade, next wave button', async ({ page }) => {
+  const errors = watch(page);
+  await boot(page);
+  await page.tap('#go-custom');
+  await page.locator('#custom-form .card[data-type="td"]').tap();
+  await page.tap('#start-custom');
+  await page.tap('#base-ok');
+  await expect(page.locator('[data-tab="structure"]')).toBeVisible();
+  await expect(page.locator('[data-tab="material"]')).toBeHidden();
+  await page.locator('.tile[data-page="structure:archer"]').tap();
+  const spot = await page.evaluate(() => { const g = window.gameEye.app; const k = g.stage.session.sim.td.keep; return g.stage.toScreen(k.x + 26, k.y - 4); });
+  await page.touchscreen.tap(spot[0], spot[1]);
+  await page.waitForFunction(() => window.gameEye.state().game.run.structures === 1);
+  await page.touchscreen.tap(spot[0], spot[1]);
+  await expect(page.locator('.modal h2')).toContainText('Archer');
+  await page.locator('.modal button', { hasText: 'Close' }).tap();
+  await page.tap('#run-action');
+  await page.waitForFunction(() => window.gameEye.state().game.run.wave === 1);
   expect(errors).toEqual([]);
 });
 
@@ -209,7 +251,8 @@ test('a controller walks the menus and casts in the world', async ({ page }) => 
   await expect(page.locator('#title')).toBeVisible();
   // into a sandbox, then A casts the selected spell where the cursor is
   await page.tap('#go-sandbox');
-  await page.tap('#start-sandbox');
+  await page.tap('#start-custom');
+  await page.tap('#base-ok');
   await page.waitForTimeout(500);
   const before = await page.evaluate(() => window.gameEye.app.stage.session.stats.casts.fireball || 0);
   await page.evaluate(() => window.__press(0, 200));

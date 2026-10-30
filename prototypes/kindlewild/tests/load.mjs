@@ -7,7 +7,7 @@ export const read = (f) => JSON.parse(fs.readFileSync(path.join(root, 'data', f 
 export function loadData() {
   return {
     materials: read('materials'), reactions: read('reactions'), creatures: read('creatures'), spells: read('spells'),
-    biomes: read('biomes'), buildings: read('buildings'), grimoire: read('grimoire'), discoveries: read('discoveries'), levels: levels(),
+    biomes: read('biomes'), buildings: read('buildings'), grimoire: read('grimoire'), discoveries: read('discoveries'), levels: levels(), structures: read('structures'), gamemodes: read('gamemodes'),
   };
 }
 function levels() {

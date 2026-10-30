@@ -207,7 +207,7 @@ test('a destroy goal rings each nest on the map, counts them, and nudges a playe
   const s = createSession(data(), { mode: 'challenge', level });
   const said = [];
   s.sim.on('announce', (e) => said.push(e));
-  for (let k = 0; k < 2; k++) s.step();
+  for (let k = 0; k < 40; k++) s.step();
   const g = s.objectives.goals[0];
   assert.equal(g.marks.length, 5);
   assert.match(g.label, /5 nests/);
@@ -219,7 +219,7 @@ test('a destroy goal rings each nest on the map, counts them, and nudges a playe
 test('a Meteor on a ring opens the nest', () => {
   const level = read('acts/act6').levels.find(l => l.id === '6-4');
   const s = createSession(data(), { mode: 'challenge', level });
-  for (let k = 0; k < 2; k++) s.step();
+  for (let k = 0; k < 40; k++) s.step();
   s.mana.cur = s.mana.max;
   const m = s.objectives.goals[0].marks[0];
   assert.ok(s.use('spell:meteor', m.x, m.y).ok);

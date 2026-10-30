@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   freshSave, buyPage, pageRefusal, tierOpen, recordLevel, discover, earn, levelOpen, starTotal,
-  buyUpgrade, upgradeCost, buyBoon, realmMana, loadSave,
+  buyUpgrade, upgradeCost, buyBoon, realmMana, loadSave, unitDamage,
 } from '../js/game/progress.js';
 import { rawCopy } from './helpers.mjs';
 
@@ -173,4 +173,10 @@ test('boons raise the realm mana numbers by their step', () => {
   assert.equal(realmMana(s, G).max, base.max + G.boons.manaCap.step);
   s.essence = 0;
   assert.equal(buyBoon(s, G, 'manaRegen').ok, false, 'too poor');
+});
+
+test('Sharper steel adds 10% a level', () => {
+  const g = raw.grimoire;
+  assert.equal(unitDamage({ boons: {} }, g), 1);
+  assert.ok(Math.abs(unitDamage({ boons: { unitDamage: 3 } }, g) - 1.3) < 1e-9);
 });

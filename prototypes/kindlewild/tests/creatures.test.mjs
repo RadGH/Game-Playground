@@ -142,3 +142,25 @@ test('creatures age and die of old age', () => {
   assert.equal(c.alive, false);
   assert.equal(deaths[0].cause, 'age');
 });
+
+test('an archer holds its ground between shots instead of walking into the enemy', () => {
+  const s = blankSession();
+  const a = s.sim.creatures.add('archer', 40, 50);
+  a.team = 'village';
+  const foe = s.sim.creatures.add('skeleton', 66, 50);
+  foe.hp = foe.maxHp = 500;
+  foe.speed = 0;
+  const x0 = a.x;
+  for (let k = 0; k < 60; k++) { foe.x = 66; steps(s.sim, 1); }
+  assert.ok(a.alive);
+  assert.ok(Math.abs(a.x - x0) < 3, `the archer moved ${Math.abs(a.x - x0)} cells`);
+});
+
+test('Sharper steel makes your people hit harder, and only them', () => {
+  const s = blankSession();
+  const hit = (by) => { const c = s.sim.creatures.add('sheep', 40, 50); c.hp = c.maxHp = 1000; s.sim.creatures.hurt(c, 10, 'bite', by); return 1000 - c.hp; };
+  const base = hit('village');
+  s.sim.unitDamage = 1.5;
+  assert.ok(Math.abs(hit('village') - base * 1.5) < 1e-6);
+  assert.equal(hit('wolf'), base);
+});

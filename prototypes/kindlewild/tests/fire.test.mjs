@@ -137,3 +137,13 @@ test('a burnt tree becomes what its row says (charwood, on ash floor)', () => {
   assert.equal(w.M.list[w.mat[8 * 16 + 8]].id, 'charwood');
   assert.equal(w.M.list[w.ground[8 * 16 + 8]].id, 'ashfloor');
 });
+
+test('burning pitch does not multiply as it flows (report: one patch burned the whole map)', () => {
+  const sim = flatSim({ W: 96, H: 96, ground: 'dirt' });
+  const w = sim.world;
+  for (let y = 40; y < 48; y++) for (let x = 40; x < 48; x++) put(w, x, y, 'oil', 24);
+  ignite(w, 44 * w.W + 44, true);
+  let most = 0;
+  for (let k = 0; k < 30; k++) { steps(sim, 10); most = Math.max(most, count(w, 'oil')); }
+  assert.ok(most < 400, `pitch reached ${most} cells from 64`);
+});

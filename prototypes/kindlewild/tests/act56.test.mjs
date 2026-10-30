@@ -201,3 +201,28 @@ test('Acts V and VI: six levels each, phone maps, words and pages all real', () 
     }
   }
 });
+
+test('a destroy goal rings each nest on the map, counts them, and nudges a player who has not touched them', () => {
+  const level = read('acts/act6').levels.find(l => l.id === '6-4');
+  const s = createSession(data(), { mode: 'challenge', level });
+  const said = [];
+  s.sim.on('announce', (e) => said.push(e));
+  for (let k = 0; k < 2; k++) s.step();
+  const g = s.objectives.goals[0];
+  assert.equal(g.marks.length, 5);
+  assert.match(g.label, /5 nests/);
+  for (let k = 0; k < 26 * 30; k++) s.step();
+  const nudge = said.find(e => /gold ring/.test(e.text));
+  assert.ok(nudge && nudge.x != null, 'the nudge points the camera at a nest');
+});
+
+test('a Meteor on a ring opens the nest', () => {
+  const level = read('acts/act6').levels.find(l => l.id === '6-4');
+  const s = createSession(data(), { mode: 'challenge', level });
+  for (let k = 0; k < 2; k++) s.step();
+  s.mana.cur = s.mana.max;
+  const m = s.objectives.goals[0].marks[0];
+  assert.ok(s.use('spell:meteor', m.x, m.y).ok);
+  for (let k = 0; k < 150; k++) s.step();
+  assert.equal(s.objectives.goals[0].marks.length, 4);
+});

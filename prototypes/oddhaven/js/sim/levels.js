@@ -1,0 +1,39 @@
+// Detail levels. L0 = near the camera or in the party, L1 = close, L2 = everyone else. A person's level is just a number
+// on their record: changing it moves nothing, because position is worked out from the trip they are already on. People
+// are ranked by distance from what the camera is centred on (roast risk 3), nearest first, up to the caps.
+
+export function positionOf(c, p) {
+  if (p.at >= 0) { const pl = c.places[p.at]; return { x: pl.x, z: pl.z, heading: 0 }; }
+  const trip = p.trip;
+  if (!trip) { const pl = c.places[p.home]; return { x: pl.x, z: pl.z, heading: 0 }; }
+  if (trip.mode === 'walk') {
+    const r = c.roads.byId(trip.route);
+    return c.roads.at(r, r.length * Math.min(1, (c.s.t - trip.start) / Math.max(1, trip.end - trip.start)));
+  }
+  const car = c.s.trips.find(x => x.id === trip.id);
+  return c.roads.at(c.roads.byId(car.route), car.s);
+}
+
+export function updateLevels(c) {
+  const s = c.s, k = c.k.levels, focus = s.focus, ppl = s.people;
+  if (!focus.points.length && !focus.party.length) {
+    for (const p of ppl) p.lv = 2;
+    return;
+  }
+  const near = [];
+  const party = new Set(focus.party);
+  for (const p of ppl) {
+    if (party.has(p.id)) { p.lv = 0; continue; }
+    const pos = positionOf(c, p);
+    let d = Infinity;
+    for (const f of focus.points) d = Math.min(d, Math.hypot(pos.x - f.x, pos.z - f.z));
+    if (d <= k.l1Radius) near.push({ p, d }); else p.lv = 2;
+  }
+  near.sort((a, b) => a.d - b.d || a.p.id - b.p.id);
+  let l0 = party.size, l1 = 0;
+  for (const { p, d } of near) {
+    if (d <= k.l0Radius && l0 < k.l0Cap) { p.lv = 0; l0++; }
+    else if (l1 < k.l1Cap) { p.lv = 1; l1++; }
+    else p.lv = 2;
+  }
+}

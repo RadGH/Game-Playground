@@ -1,0 +1,98 @@
+{
+  "_doc": "Every tuning number of the sim. tests/knobs.test.js fails if a number here is read by nothing. Rates are per game hour, money is whole coins.",
+  "clock": { "ticksPerSecond": 4, "realMinutesPerDay": 16, "startMinute": 360 },
+  "needs": {
+    "decayPerHour": { "food": 0.06, "sleep": 0.05, "fun": 0.03, "company": 0.025, "clean": 0.03, "comfort": 0.07 },
+    "critical": 0.12,
+    "startMin": 0.6,
+    "startMax": 0.95,
+    "urgencyPower": 2
+  },
+  "mood": { "lowestNeedWeight": 0.5, "moodletCap": 6 },
+  "autonomy": {
+    "default": "full",
+    "levels": {
+      "off": { "needThreshold": 0.12, "outingScale": 0 },
+      "essentials": { "needThreshold": 0.45, "outingScale": 0.3 },
+      "full": { "needThreshold": 1, "outingScale": 1 }
+    },
+    "topPicks": 3,
+    "noise": 0.04,
+    "travelPenaltyPerHour": 0.25,
+    "bedtimeBonus": 0.6,
+    "idleMinutes": 20
+  },
+  "schedule": {
+    "defaultWakeMinute": 450,
+    "sleepHours": 8,
+    "morningMinutes": 45,
+    "leaveBufferMinutes": 10,
+    "jitterMinutes": 20,
+    "outingChance": 0.14,
+    "lateGraceMinutes": 10,
+    "minShiftMinutes": 45,
+    "earlyMinutes": 60
+  },
+  "orders": { "max": 3, "chaseTries": 3 },
+  "travel": { "walkSpeed": 6, "walkPreferMeters": 130, "walkMaxMeters": 300, "minWalkMinutes": 2, "parkingMinutes": 5, "taxiWaitMinutes": 10, "taxiFare": 9 },
+  "levels": {
+    "everyTicks": 4,
+    "l0Radius": 120,
+    "l1Radius": 400,
+    "l0Cap": 70,
+    "l1Cap": 100,
+    "l0CheckTicks": 5,
+    "l1CheckTicks": 4
+  },
+  "traffic": {
+    "acceleration": 3,
+    "minGap": 3,
+    "headwaySeconds": 1.1,
+    "carLength": 5,
+    "blockedSpeed": 0.5,
+    "resetSeconds": 20,
+    "resetJumpMeters": 60,
+    "resetLookaheadMeters": 180,
+    "clearMeters": 12,
+    "ghostSeconds": 3,
+    "junctionHeadwaySeconds": 1.2,
+    "junctionGrantMeters": 6,
+    "junctionGrantSeconds": 1,
+    "junctionLookahead": 26,
+    "driveSlack": 1.25,
+    "invoice": { "flipped": 35, "blocked": 5 }
+  },
+  "economy": {
+    "startMoneyMin": 250,
+    "startMoneyMax": 900,
+    "billsEveryDays": 3,
+    "billsBase": 30,
+    "billsPerPerson": 12,
+    "billsMaxIncomeShare": 0.45,
+    "spendCushion": 60,
+    "pensionPerCycle": 170,
+    "rankXpPerHour": 1,
+    "rankXpStep": 240,
+    "rankPayStep": 0.08
+  },
+  "population": {
+    "people": 300,
+    "households": 100,
+    "sizeWeights": { "1": 14, "2": 24, "3": 30, "4": 22, "5": 7, "6": 3 },
+    "retiredShare": 0.14,
+    "crossTownShare": 0.08,
+    "carPerAdult": 0.55,
+    "maxCarsPerHousehold": 3
+  },
+  "feelings": {
+    "cap": 30,
+    "chatGain": 3,
+    "backgroundGain": 1,
+    "quarrelChance": 0.025,
+    "quarrelLoss": 6,
+    "friendsAt": 40,
+    "backgroundChance": 0.3
+  },
+  "log": { "cap": 400 },
+  "saves": { "catchUpDays": 7 }
+}

@@ -1,0 +1,47 @@
+// Runs a sim in real time. This is the one place speed lives: the sim only ever sees "one more tick" (PLAN rule 1), so
+// 3x is three times as many ticks and pause is none. Time comes in from outside (`pump(nowMs)`), which keeps this file
+// pure too: worker.js passes performance.now(), the tests pass made-up numbers.
+
+import { createSnapshotter, rosterOf, inspectPerson } from './snapshot.js';
+
+export const SPEEDS = [0, 1, 2, 3];
+
+export function createDriver({ sim, post, maxStepsPerPump = 16, timer = null }) {
+  const snaps = createSnapshotter(sim);
+  let speed = 1, controlled = false, last = null, acc = 0, queue = [];
+  const times = { count: 0, total: 0, max: 0 };
+
+  function step(n) {
+    for (let i = 0; i < n; i++) {
+      const start = timer ? timer() : 0;
+      sim.tick(queue);
+      queue = [];
+      if (timer) { const ms = timer() - start; times.count++; times.total += ms; if (ms > times.max) times.max = ms; }
+    }
+  }
+  function flush() { post(snaps.snapshot(sim.drainEvents())); }
+
+  return {
+    get speed() { return controlled ? Math.min(speed, 1) : speed; },
+    /** God view picks a speed; taking control holds it at 1x until handed back. */
+    setSpeed(x) { if (SPEEDS.includes(x)) speed = x; },
+    setControlled(on) { controlled = !!on; },
+    command(cmd) { queue.push(cmd); },
+    pump(nowMs) {
+      if (last === null) { last = nowMs; return 0; }
+      const dt = nowMs - last;
+      last = nowMs;
+      acc += dt / 1000 * sim.clock.tps * this.speed;
+      let n = Math.floor(acc);
+      acc -= n;
+      if (n > maxStepsPerPump) n = maxStepsPerPump; // a sleeping tab drops the backlog; the clock never jumps
+      if (n > 0) { step(n); flush(); }
+      return n;
+    },
+    stepNow(n) { step(n); flush(); },
+    stats() { const r = { ticks: times.count, avgMs: times.count ? times.total / times.count : 0, maxMs: times.max }; times.count = 0; times.total = 0; times.max = 0; return r; },
+    roster: () => rosterOf(sim.context),
+    inspect: id => inspectPerson(sim.context, id),
+    resend() { snaps.resend(); flush(); },
+  };
+}

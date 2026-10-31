@@ -1,0 +1,105 @@
+// What the client sees (protocol in worker.js). L0 people every tick, L1 once a second, L2 not at all, and only what
+// changed since the last snapshot. A person's action, place and trip are sent when they change; a car is its route id
+// plus metres, and the client walks its own rail. The sender's memory lives here, outside the state, so a snapshot can
+// never change the game: sending more or fewer of them does not move the state hash.
+
+import { positionOf } from './levels.js';
+import { peekNeeds } from './needs.js';
+
+const dp1 = v => Math.round(v * 10) / 10;
+const dp2 = v => Math.round(v * 100) / 100;
+
+function tripView(trip) {
+  if (!trip) return null;
+  return trip.mode === 'walk'
+    ? { mode: 'walk', route: trip.route, start: trip.start, end: trip.end, to: trip.to }
+    : { mode: 'drive', id: trip.id, to: trip.to };
+}
+
+export function createSnapshotter(sim) {
+  const c = sim.context, last = new Map(), sentRoutes = new Set();
+
+  function snapshot(events = []) {
+    const s = c.s, t = s.t, people = [], seen = new Set(), l1Beat = t % c.k.levels.everyTicks === 0;
+    for (const p of s.people) {
+      if (p.lv === 2) continue;
+      seen.add(p.id);
+      if (p.lv === 1 && !l1Beat) continue;
+      const pos = positionOf(c, p), was = last.get(p.id) || {}, row = { i: p.id }, a = p.act ? p.act.a : null, trip = tripView(p.trip);
+      const tripKey = trip ? JSON.stringify(trip) : null, x = dp1(pos.x), z = dp1(pos.z), mood = dp2(p.mood);
+      if (was.lv !== p.lv) row.lv = p.lv;
+      if (was.a !== a) row.a = a;
+      if (was.at !== p.at) row.at = p.at;
+      if (was.tripKey !== tripKey) { row.trip = trip; if (trip?.route) wantRoute(trip.route); }
+      if (was.x !== x || was.z !== z) { row.x = x; row.z = z; row.h = dp2(pos.heading); }
+      if (was.mood !== mood) row.mood = mood;
+      if (Object.keys(row).length > 1) people.push(row);
+      last.set(p.id, { lv: p.lv, a, at: p.at, tripKey, x, z, mood });
+    }
+    const gone = [];
+    for (const id of last.keys()) if (!seen.has(id)) { gone.push(id); last.delete(id); }
+    const cars = [], points = s.focus.points, r2 = c.k.levels.l1Radius;
+    for (const trip of s.trips) {
+      const route = c.roads.byId(trip.route), pos = c.roads.at(route, trip.s);
+      const near = points.some(f => Math.hypot(pos.x - f.x, pos.z - f.z) <= r2) || s.focus.party.includes(trip.driver);
+      if (!near) continue;
+      wantRoute(trip.route);
+      const model = trip.car >= 0 ? s.cars[trip.car].model : c.d.people.taxiModel;
+      cars.push([trip.id, model, trip.route, dp1(trip.s), dp1(trip.v), trip.state === 'flipped' ? 1 : trip.ghost > t ? 2 : 0]);
+    }
+    const snap = { type: 'snap', t, day: c.clock.day(t), minute: Math.floor(c.clock.minute(t)), people, gone, cars, events };
+    if (pending.size) { snap.routes = Object.fromEntries(pending); pending.clear(); }
+    return snap;
+  }
+  const pending = new Map();
+  function wantRoute(id) {
+    if (sentRoutes.has(id)) return;
+    sentRoutes.add(id);
+    const r = c.roads.byId(id);
+    pending.set(id, { points: r.points, length: r.length, cum: r.cum });
+  }
+  /** Forget what was sent: the next snapshot is whole (a new client, or a reconnect). */
+  const resend = () => { last.clear(); sentRoutes.clear(); pending.clear(); };
+  return { snapshot, resend };
+}
+
+/** The client's side: apply snapshots to a plain mirror of the visible town. */
+export function createMirror() {
+  const mirror = { t: 0, day: 0, minute: 0, people: new Map(), cars: [], routes: new Map() };
+  mirror.apply = snap => {
+    mirror.t = snap.t; mirror.day = snap.day; mirror.minute = snap.minute; mirror.cars = snap.cars;
+    for (const row of snap.people) mirror.people.set(row.i, { ...(mirror.people.get(row.i) || {}), ...row });
+    for (const id of snap.gone) mirror.people.delete(id);
+    for (const [id, r] of Object.entries(snap.routes || {})) mirror.routes.set(id, r);
+    return mirror;
+  };
+  return mirror;
+}
+
+/** Everything that doesn't change, sent once: who lives here and what the buildings and words are. */
+export function rosterOf(c) {
+  const s = c.s;
+  return {
+    townId: s.townId, seed: s.seed,
+    clock: { ticksPerSecond: c.clock.tps, ticksPerDay: c.clock.ticksPerDay, minutesPerTick: c.clock.minPerTick },
+    needs: c.needIds,
+    households: s.households.map(h => ({ id: h.id, name: h.name, home: h.home, members: h.members, ties: h.ties, cars: h.cars, autonomy: h.autonomy })),
+    people: s.people.map(p => ({ id: p.id, name: p.name, gender: p.gender, race: p.race, look: p.look, age: p.age, traits: p.traits, quirks: p.quirks, household: p.household, home: p.home, job: p.job, work: p.work, retired: p.retired, schedule: p.sch })),
+    places: c.places.map(p => ({ id: p.id, building: p.building, unit: p.unit, kind: p.kind, role: p.role, x: p.x, z: p.z, zone: p.zone, slots: p.caps, hours: p.hours })),
+    actions: Object.fromEntries(Object.values(c.actionById).map(a => [a.id, { label: a.label, tags: a.tags || [] }])),
+    jobs: Object.fromEntries(Object.values(c.jobById).map(j => [j.id, { title: j.title, skill: j.skill, physical: j.physical }])),
+    autonomyLevels: Object.keys(c.k.autonomy.levels),
+  };
+}
+
+/** The details panel for one person, on request. */
+export function inspectPerson(c, id) {
+  const s = c.s, p = s.people[id];
+  if (!p) return null;
+  const h = s.households[p.household], names = c.feelingIds;
+  const feelings = Object.entries(p.f).map(([o, row]) => ({ person: Number(o), ...Object.fromEntries(names.map((n, i) => [n, row[i]])) }));
+  return {
+    id, needs: Object.fromEntries(c.needIds.map((n, i) => [n, dp2(peekNeeds(c, p)[i])])), mood: dp2(p.mood), moodlets: p.moodlets, orders: p.orders,
+    act: p.act, at: p.at, trip: p.trip, level: p.lv, shifts: p.shifts, xp: p.xp, money: h.money, bill: h.bill, autonomy: h.autonomy, feelings,
+  };
+}

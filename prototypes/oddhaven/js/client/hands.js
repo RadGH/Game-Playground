@@ -128,7 +128,7 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
       town.cmd({ kind: 'summon', car: row.car, x: round(row.x), z: round(row.z), yaw: round(row.yaw) });
     },
     summon(carId) {
-      const seen = (x, z) => !!project(x, 1, z), spot = feet.kerb(self.pos.x, self.pos.z, { seen }) ?? feet.kerb(self.pos.x, self.pos.z, { max: 400, seen });
+      const seen = (x, z) => !!project(x, 1, z), spot = feet.kerb(self.pos.x, self.pos.z, { min: 7, max: 34, seen, hiddenWorth: 10 }) ?? feet.kerb(self.pos.x, self.pos.z, { max: 400, seen });
       if (!spot) { ui.say('No road near here.'); return; }
       town.cmd({ kind: 'summon', car: carId, x: round(spot.x), z: round(spot.z), yaw: round(spot.yaw) });
       self.lastKerb = spot;
@@ -198,6 +198,7 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
     /** Play a clip for a moment: a swing, a lever. */
     clip(name) { you.clip = name; you.clipT = SWING_CLIP_SECONDS; },
     syncNow() { sync(true); },
+    settleCars() { for (const r of recs.values()) carPose(r, 0); },
     /** Numbers for gameEye and the tests. */
     state: () => ({ lv: you.lv, riding: self.riding, inside: self.where()?.box.b.id ?? null, use: self.useLabel(), on: self.on, me: self.me, car: self.car?.id ?? null, model: self.car?.model ?? null, x: round(you.x), z: round(you.z), speed: round(self.speed), party: [...party.values()].map(f => ({ id: f.id, x: round(f.x), z: round(f.z), car: f.car, seat: f.seat, k: f.k })), cars: [...recs.keys()], hopMs: Math.round(self.hopMs), stats: self.stats, tapping: !!path }),
     reset() { self.on = false; self.me = -1; self.car = null; self.riding = null; stopping = false; asking = -1; for (const r of recs.values()) drive.drop(r.veh); recs.clear(); party.clear(); seats.clear(); trail.clear(); path = null; mark.visible = false; },
@@ -328,12 +329,12 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
   function summoned(e) {
     if (e.owner !== town.owner) return;
     const spot = self.lastKerb ?? { x: e.x, z: e.z, y: feet.ground(e.x, e.z), yaw: e.yaw }, lift = types.get(e.model)?.lift ?? 0.6, def = vdefs.get(e.model);
-    const veh = drive.spawn(def, { x: spot.x, y: spot.y + lift + 0.05, z: spot.z, yaw: spot.yaw, v: 0 });
+    const veh = drive.spawn(def, { x: spot.x, y: Math.max(spot.y, world.heightAt(spot.x, spot.z)) + lift + 0.3, z: spot.z, yaw: spot.yaw, v: 0 });
     const c = cars.addLive({ id: e.live, type: e.model, tint: e.car * 13 + 5, pose: { x: spot.x, y: spot.y, z: spot.z, yaw: spot.yaw, pitch: 0, roll: 0 }, fade: 0.02, mine: true });
     const rec = makeRec(e.live, e.model, c, veh, e.car);
     self.stats.summons++;
     if (spot.d === 0) { self.lastKerb = null; getIn(rec); ui.partyChanged(); return; }    // it was standing right there
-    ui.summoned(e.model, spot);
+    ui.summoned(e.model, spot, rec);
     ui.partyChanged();
   }
   function getIn(r) {

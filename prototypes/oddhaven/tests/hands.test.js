@@ -148,3 +148,26 @@ test('a car has as many seats as Roverlands says', () => {
   const v = read('../../roverlands/data/vehicles.json'), seats = read('../data/balance.json').control.carSeats, models = new Set(read('../data/people.json').cars);
   for (const m of models) assert.equal(seats[m], v.vehicles.find(x => x.id === m).seats.length, m);
 });
+
+// ---- the iPhone list: nobody at the pedals means nobody reversing
+import { restPedals, fitsGarage } from '../js/sim/parking.js';
+import { occludeK } from '../js/world/sightline.js';
+test('a car at rest gets no pedal: the brake pedal is reverse under 1 m/s', () => {
+  assert.deepEqual(restPedals(0), { gas: 0, brake: 0 });
+  assert.deepEqual(restPedals(0.9), { gas: 0, brake: 0 });
+  assert.equal(restPedals(-0.9).brake, 0);
+  assert.ok(restPedals(5).brake > 0);
+  assert.equal(restPedals(-3).brake, 0, 'rolling back is stopped with the gas, never the brake');
+  assert.ok(restPedals(-3).gas > 0);
+});
+test('a tall jeep fits the garage, a truck does not', () => {
+  assert.ok(fitsGarage({ width: 2.26, height: 2.25, len: 4.43 }));
+  assert.ok(!fitsGarage({ width: 2.86, height: 3.5, len: 6.3 }));
+});
+test('only a building between you and the camera comes down, and only as far as it must', () => {
+  const b = { x: 0, z: 0, y: 0, yaw: 0, w: 10, d: 10, h: 15, roof: 'flat' }, cam = { x: 0, y: 12, z: 12 };
+  assert.equal(occludeK(b, { x: 30, y: 0, z: 0 }, { x: 30, y: 12, z: 12 }), 0, 'off to one side');
+  const k = occludeK(b, { x: 0, y: 0, z: -7 }, cam);
+  assert.ok(k > 0.2 && k <= 0.9, String(k));
+  assert.equal(occludeK(b, { x: 0, y: 0, z: 7 }, cam), 0, 'you are in front of it');
+});

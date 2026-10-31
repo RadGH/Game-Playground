@@ -113,7 +113,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .od-hbar { position: fixed; top: calc(62px + var(--safe-t)); left: 10px; right: 10px; display: flex; gap: 6px; justify-content: center; z-index: 19; }
 .od-hbtn { min-width: 64px; height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: rgba(28,39,48,0.72); color: #fff; font-weight: 700; font-size: 14px; }
 .od-hbtn.go { background: rgba(62,148,84,0.92); }
-.od-hnote { position: fixed; top: calc(112px + var(--safe-t)); left: 10px; right: 10px; max-width: 420px; margin: 0 auto; padding: 8px 12px; border-radius: 12px; background: rgba(246,241,228,0.94); color: var(--ink); display: flex; flex-direction: column; font-size: 14px; z-index: 19; pointer-events: none; }
+.od-hnote { position: fixed; top: calc(196px + var(--safe-t)); left: 10px; right: 10px; max-width: 420px; margin: 0 auto; padding: 8px 12px; border-radius: 12px; background: rgba(246,241,228,0.94); color: var(--ink); display: flex; flex-direction: column; font-size: 14px; z-index: 19; pointer-events: none; }
 .od-hhint { position: fixed; top: calc(112px + var(--safe-t)); left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 10px; background: rgba(28,39,48,0.72); color: #fff; font-size: 13px; white-space: nowrap; z-index: 18; pointer-events: none; }
 .od-use { right: 14px; bottom: calc(26px + var(--safe-b)); width: 96px; height: 96px; background: rgba(232, 169, 60, 0.95); color: var(--ink); font-size: 15px; }
 .od-use[hidden] { display: none; }
@@ -136,7 +136,7 @@ body.od-playing .od-speedo { top: calc(112px + var(--safe-t)); left: 10px; right
 
 /* M4: the job on screen. The needle sits above the stick; nothing here takes a tap */
 .od-job[hidden], .od-meter[hidden], .od-now[hidden], .od-stirline[hidden] { display: none; }
-.od-job { position: fixed; left: 10px; right: 10px; bottom: calc(190px + var(--safe-b)); max-width: 420px; margin: 0 auto; padding: 6px 12px 8px; border-radius: 12px; background: rgba(28,39,48,0.82); color: #fff; font-size: 14px; line-height: 1.25; text-align: center; pointer-events: none; z-index: 9; }
+.od-job { position: fixed; left: 10px; right: 10px; bottom: calc(244px + var(--safe-b)); max-width: 420px; margin: 0 auto; padding: 6px 12px 8px; border-radius: 12px; background: rgba(28,39,48,0.82); color: #fff; font-size: 14px; line-height: 1.25; text-align: center; pointer-events: none; z-index: 9; }
 .od-job span { display: block; } .od-job small { display: block; opacity: 0.8; font-size: 12px; }
 .od-job small:empty { display: none; }
 .od-meter { position: relative; height: 16px; margin-top: 6px; border-radius: 8px; background: #46505a; overflow: hidden; }

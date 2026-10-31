@@ -5,6 +5,7 @@
 //
 //   drawBuilding(B, b, colours)     b = a world building, with b.use = its trade
 import { FLOOR_H, DOOR_H, FRONT_W } from '../sim/interior.js';
+import { GARAGE } from '../sim/parking.js';
 
 const FRAME = '#e9e4d6', GLASS = '#37495a', LIT = '#8fb6cf', DOOR = '#5b3b28', STEP = '#9c978c', ROOF_D = '#5b5e62', PARAPET = '#8a8a84', STEEL = '#aeb4b8', DARK = '#2f3338', PATH = '#c2bcae', LAWN = '#79a556', DRIVE = '#8c8a86', HEDGE = '#4f7c44', SHUT = '#7c8288', SIGN = '#f1ead8';
 const AWNINGS = ['#c2493d', '#3f78b5', '#4e9a6a', '#e0b93c'];
@@ -52,14 +53,14 @@ export function drawBuilding(B, b, rgb) {
     streetDoor();
     if (b.garage) {
       const gx = b.garage * (hx - 1.75);
-      onFront(gx, 2.95, 0, 2.35, trim, 0.03); onFront(gx, 2.7, 0, 2.2, rgb(SHUT), 0.05);
-      for (let i = 1; i < 4; i++) onFront(gx, 2.7, i * 0.55 - 0.02, i * 0.55 + 0.02, rgb(DARK), 0.06);
+      onFront(gx, GARAGE.doorW + 0.25, 0, GARAGE.doorH + 0.15, trim, 0.03); onFront(gx, GARAGE.doorW, 0, GARAGE.doorH, rgb(SHUT), 0.05);
+      for (let i = 1; i < 4; i++) onFront(gx, GARAGE.doorW, i * 0.62 - 0.02, i * 0.62 + 0.02, rgb(DARK), 0.06);
       const d = L(gx, hz + yard / 2); B.box(d[0], Y + 0.04, d[1], 1.45, 0.012, yard / 2, b.yaw, rgb(DRIVE));
     }
     // porch roof, and a hedge along the street where the yard is free
     const pr = L(b.doorX, hz + 0.7); B.box(pr[0], Y + 2.62, pr[1], 1.1, 0.07, 0.75, b.yaw, roofC);
     for (const sg of [-1, 1]) { const q = L(b.doorX + sg * 1, hz + 1.3); B.box(q[0], Y, q[1], 0.05, 1.3, 0.05, b.yaw, trim); }
-    const ridge = b.h + Y + Math.min(b.d, b.w) * 0.22, over = 0.4, A = L(-hx - over, hz + over), Bb = L(hx + over, hz + over), C = L(hx + over, -hz - over), D = L(-hx - over, -hz - over), R0 = L(-hx - over, 0), R1 = L(hx + over, 0), G0 = L(-hx, 0), G1 = L(hx, 0), a2 = L(-hx, hz), b2 = L(hx, hz), c2 = L(hx, -hz), d2 = L(-hx, -hz);
+    const ridge = b.h + Y + Math.min(b.d, b.w) * 0.42, over = 0.4, A = L(-hx - over, hz + over), Bb = L(hx + over, hz + over), C = L(hx + over, -hz - over), D = L(-hx - over, -hz - over), R0 = L(-hx - over, 0), R1 = L(hx + over, 0), G0 = L(-hx, 0), G1 = L(hx, 0), a2 = L(-hx, hz), b2 = L(hx, hz), c2 = L(hx, -hz), d2 = L(-hx, -hz);
     const v = (p, y) => [p[0], y, p[1]], low = eave - 0.1;
     B.quad(v(A, low), v(Bb, low), v(R1, ridge), v(R0, ridge), roofC);
     B.quad(v(C, low), v(D, low), v(R0, ridge), v(R1, ridge), roofC);

@@ -10,6 +10,8 @@ export function createSiren() {
     lfo = ctx.createOscillator(); lfo.frequency.value = 0.9; const depth = ctx.createGain(); depth.gain.value = 210; lfo.connect(depth); depth.connect(osc.frequency); lfo.start();
   }
   return {
+    /** The context died (audio-wake.js): the next siren builds a new one. */
+    reset() { ctx = null; gain = null; osc = null; lfo = null; },
     /** dist in metres, null when there is no siren. volume 0..1. */
     set(dist, volume) {
       if (dist == null || !volume) { if (gain) gain.gain.setTargetAtTime(0, ctx.currentTime, 0.2); return; }

@@ -114,13 +114,13 @@ export function createFeet(world, net, { plans = null, shut = null } = {}) {
       return { edge: N.road, fwd: N.id.endsWith(':f'), at: +((roadLen.get(N.road) - N.len) / 2).toFixed(1), d: Math.sqrt(d), lane: L.index, i: n };
     },
     /** A place at the kerb, between min and max metres away; out of sight if there is one (seen(x, z) says what the camera sees). */
-    kerb(x, z, { min = 16, max = 90, seen = () => false } = {}) {
+    kerb(x, z, { min = 16, max = 90, seen = () => false, hiddenWorth = 200 } = {}) {
       let best = null, score = Infinity;
       for (const L of net.roads) for (let i = 2; i + 2 < L.n; i += 3) {
         const d = Math.hypot(L.x[i] - x, L.z[i] - z);
         if (d < min || d > max) continue;
         const dx = L.x[i + 2] - L.x[i - 2], dz = L.z[i + 2] - L.z[i - 2], l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l;
-        const px = L.x[i] - uz * 1.7, pz = L.z[i] + ux * 1.7, hidden = !seen(px, pz), s = d + (hidden ? 0 : 200);
+        const px = L.x[i] - uz * 1.7, pz = L.z[i] + ux * 1.7, hidden = !seen(px, pz), s = d + (hidden ? 0 : hiddenWorth);
         if (s < score) { score = s; best = { x: px, z: pz, y: L.y[i], yaw: Math.atan2(ux, uz), hidden, d }; }
       }
       return best;

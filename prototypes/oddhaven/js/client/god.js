@@ -26,7 +26,9 @@ export function createGod({ THREE, camera, canvas, onTap, onGrab = null, limit =
   self.groundUnder = groundUnder;
   self.ray = (sx, sy) => { const r = canvas.getBoundingClientRect(); ndc.set((sx - r.left) / r.width * 2 - 1, -((sy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.ray; };
   const clamp = () => { self.target.x = Math.max(-limit, Math.min(limit, self.target.x)); self.target.z = Math.max(-limit, Math.min(limit, self.target.z)); };
-  const zoomBy = k => { self.dist = Math.max(MIN, Math.min(MAX, self.dist * k)); };
+  const zoomBy = k => { self.want = null; self.dist = Math.max(MIN, Math.min(MAX, self.dist * k)); };
+  /** A smooth move in, never out. Any zoom of your own takes over. */
+  self.zoomTo = d => { if (self.dist > d) self.want = d; };
 
   // ---- fingers and the mouse: the ground under the finger stays under the finger
   const fingers = new Map();
@@ -92,6 +94,7 @@ export function createGod({ THREE, camera, canvas, onTap, onGrab = null, limit =
   self.goTo = (x, z, dist = null) => { self.target.x = x; self.target.z = z; if (dist) self.dist = dist; clamp(); };
   self.update = (dt, s, active) => {
     self.active = active;
+    if (self.want != null) { self.dist += (self.want - self.dist) * Math.min(1, dt * 4); if (Math.abs(self.dist - self.want) < 0.2) { self.dist = self.want; self.want = null; } }
     if (active) {
       // keyboard and stick: my +1 is W is north is -z; speed grows with height, so high up you cross town in a moment
       const pan = self.dist * 1.1 * dt, mx = s?.mx || 0, my = s?.my || 0;

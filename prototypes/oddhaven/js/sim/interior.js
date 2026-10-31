@@ -18,6 +18,7 @@
 // Rule 5 of the plan, "a door you can see is a door you can use", is this file's job: every door joins two rooms the nav
 // grid can cross, and validate() is what the tests run over thousands of seeds.
 
+import { GARAGE } from './parking.js';
 import { canReach, outsideDoor } from './interior-nav.js';
 import { hashString } from './rng.js';
 
@@ -293,7 +294,7 @@ function home(P, x0, z0, x1, z1, { lv = 0, unit = null, entry, garage = 0, rng, 
   if (gar) link(P, gar, hall.x0 <= gar.x0 ? (shared(gar, hall) ? hall : K) : K);
   let front = null;
   if (entry.side === 'front') front = streetDoor(P, L, doorX);
-  if (gar) { P.garage = { door: streetDoor(P, gar, (gar.x0 + gar.x1) / 2, { w: 2.7, kind: 'garage', closed: true, h: 2.2 }).id, room: gar.id }; placeWall(P, gar, 'boxes', { sides: ['n', 'e', 'w'], rng, front: 0.2 }); placeWall(P, gar, 'washer', { sides: ['n', 'e', 'w'], rng, front: 0.5 }); }
+  if (gar) { P.garage = { door: streetDoor(P, gar, (gar.x0 + gar.x1) / 2, { w: GARAGE.doorW, kind: 'garage', closed: true, h: GARAGE.doorH }).id, room: gar.id }; placeWall(P, gar, 'boxes', { sides: ['n', 'e', 'w'], rng, front: 0.2 }); placeWall(P, gar, 'washer', { sides: ['n', 'e', 'w'], rng, front: 0.5 }); }
   return { hall, A, B, bath, L, K, front, beds, gar };
 }
 const splitX = ([a, b], z0, z1) => [a, z0, b, z1];

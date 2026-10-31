@@ -9,8 +9,11 @@ import { createVehicle } from '../../../roverlands/js/phys/vehicle.js';
 import { buildModel } from '../../../roverlands/js/client/models/index.js';
 import { createCamera } from '../../../roverlands/js/game/camera.js';
 import { qrot } from '../../../roverlands/js/phys/vmath.js';
+import { restPedals } from '../sim/parking.js';
 
 const SOLID_CARS = 6, SOLID_REACH = 34;
+/** Nobody at the wheel of a slow car, on a slope as much as on the flat: take the last of the speed off by hand, so it settles and sleeps where it stopped. */
+const calm = b => { const l = b.rb.linvel(); b.rb.setLinvel({ x: l.x * 0.5, y: l.y, z: l.z * 0.5 }, true); };
 const yawOf = q => Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.x * q.x));
 
 export async function createDrive({ THREE, RAPIER, scene, camera, world, def, net, enhance, restLift, busy = [] }) {
@@ -35,7 +38,7 @@ export async function createDrive({ THREE, RAPIER, scene, camera, world, def, ne
       return body;
     },
     /** The one in your hands, or null for none (the test car then sits braked). */
-    use(v) { veh.driver = false; if (veh === testCar) testCar.driver = true; veh = v ?? testCar; if (v) v.driver = true; },
+    use(v) { veh.driver = false; if (veh === testCar) testCar.driver = true; veh = v ?? testCar; if (v) { v.driver = true; v.restT = 0; v.rb.wakeUp(); } },
     drop(v) { if (veh === v) self.use(null); others.delete(v); v.dispose(); },
     /** The free test car exists only while it is being driven from town view. */
     testCarOn(on) { testCar.rb.setEnabled(on); model.group.visible = on; if (on) testCar.rb.wakeUp(); },
@@ -85,7 +88,7 @@ export async function createDrive({ THREE, RAPIER, scene, camera, world, def, ne
   self.frame = (dt, s, { traffic, poses, types, inMenu }) => {
     const t = veh.rb.translation(), yaw = yawOf(veh.rb.rotation()), speed = veh.forwardSpeed();
     let gas = s.gas, brake = s.brake, steer = s.steer;
-    if (inMenu) { gas = 0; brake = 0.4; steer = 0; }
+    if (inMenu) { ({ gas, brake } = restPedals(speed)); steer = 0; if (Math.abs(speed) < 1.2) calm(veh); }
     if (self.autopilot) {
       const a = self.autopilot.drive({ x: t.x, z: t.z, yaw, speed: Math.abs(speed) });
       gas = a.throttle; brake = a.brake; steer = a.steer;
@@ -102,8 +105,10 @@ export async function createDrive({ THREE, RAPIER, scene, camera, world, def, ne
     Object.assign(veh.input, { throttle: gas, brake, steer, handbrake: !inMenu && !!s.jump, boost: false, pitch: 0, lean: 0, flip: false, jump: false, lift: 0 });
     Object.assign(self.input, { gas, brake, steer });
     moveSolids(traffic, poses, types);
-    for (const b of others) if (b !== veh) Object.assign(b.input, { throttle: 0, brake: b.coast ? 0 : 0.8, steer: 0, handbrake: false, boost: false, pitch: 0, lean: 0, flip: false, jump: false, lift: 0 });
+    for (const b of others) if (b !== veh) { const r = b.coast ? { gas: 0, brake: 0 } : restPedals(b.forwardSpeed()); Object.assign(b.input, { throttle: r.gas, brake: r.brake, steer: 0, handbrake: false, boost: false, pitch: 0, lean: 0, flip: false, jump: false, lift: 0 }); if (!b.coast && !b.rb.isSleeping() && Math.abs(b.forwardSpeed()) < 1.2) { calm(b); b.restT = (b.restT || 0) + dt; if (b.restT > 2.5) { b.restT = 0; b.rb.sleep(); } } else b.restT = 0; }
     const n = phys.step(dt);
+    // the ground's 4 m grid and the height the page uses can differ by more than a car's clearance: anything that slipped under it is put back on top, never lost
+    for (const b of others) { const p = b.rb.translation(), g = world.heightAt(p.x, p.z); if (p.y < g - 1.5) { b.teleport([p.x, g + 1.2, p.z], yawOf(b.rb.rotation())); self.saved = (self.saved || 0) + 1; } }
     // on its side and not moving: put it back by itself (phones have no reset key)
     const up = qrot(veh.rb.rotation(), { x: 0, y: 1, z: 0 }).y;
     if (up < 0.55 && veh.speed() < 2) { self.stuck += dt; if (self.stuck > 3) { self.stuck = 0; self.rescue(); } } else self.stuck = 0;

@@ -20,33 +20,47 @@ const VERT = `
   attribute vec4 iMove;   // where it goes over a life, life in seconds
   attribute vec3 iData;   // kind, phase, heat
   uniform float uTime;
-  varying vec2 vUv; varying float vU; varying float vKind; varying float vHeat;
+  varying vec2 vUv; varying float vU; varying float vKind; varying float vHeat; varying float vSeed; varying float vNear;
   void main() {
     float u = fract(uTime / iMove.w + iData.y);
     vec3 p = iPos.xyz + iMove.xyz * u;
     float k = iData.x, size = iPos.w;
-    if (k < 0.5) { size *= 1.0 - u * 0.75; p.x += sin(uTime * 7.0 + iData.y * 40.0) * 0.08; }
+    if (k < 0.5) { size *= 1.0 - u * 0.6; p.x += sin(uTime * 7.0 + iData.y * 40.0) * 0.08; }
     else if (k < 1.5) { size *= 0.5 + u * 1.6; p.x += sin(uTime * 0.7 + iData.y * 20.0) * u * 0.7; }
     else if (k > 2.5) { p.y += 4.0 * u * (1.0 - u) * 1.6; size *= 0.7 + u; }
     vec4 mv = viewMatrix * vec4(p, 1.0);
-    mv.xy += (uv - 0.5) * size;
-    vUv = uv; vU = u; vKind = k; vHeat = iData.z;
+    // a flame is a tongue, not a ball: taller than wide, standing on its base. Close to, a quad would fill the screen, so anything that near thins out instead
+    if (k < 0.5) { mv.x += (uv.x - 0.5) * size * 0.8; mv.y += uv.y * size * 1.5 - size * 0.25; } else mv.xy += (uv - 0.5) * size;
+    vUv = uv; vU = u; vKind = k; vHeat = iData.z; vSeed = iData.y * 17.0 + uTime * (k < 0.5 ? 2.2 : 0.35);
+    vNear = clamp((-mv.z - 0.8) / 3.2, 0.0, 1.0);
     gl_Position = projectionMatrix * mv;
   }`;
 const FRAG = `
   precision mediump float;
-  varying vec2 vUv; varying float vU; varying float vKind; varying float vHeat;
+  varying vec2 vUv; varying float vU; varying float vKind; varying float vHeat; varying float vSeed; varying float vNear;
+  float wob(vec2 p) { return sin(p.x * 2.1 + sin(p.y * 1.7)) * sin(p.y * 2.9 + sin(p.x * 1.3)) * 0.5 + 0.5; }
+  float clouds(vec2 p) { return wob(p) * 0.6 + wob(p * 2.3 + 4.0) * 0.3 + wob(p * 4.7 + 9.0) * 0.1; }
   void main() {
+    if (vKind < 0.5) {            // a tongue of flame: narrow at the tip, licked sideways as it rises, white-hot low down, red at the edges. Adds light
+      float y = vUv.y, x = (vUv.x - 0.5) * 2.0;
+      x += (clouds(vec2(vUv.x * 2.0 + vSeed * 0.3, y * 3.0 - vSeed)) - 0.5) * (0.25 + y * 0.9);
+      float width = (1.0 - y) * (1.0 - y * 0.35) * smoothstep(0.0, 0.12, y) * 1.05;
+      float body = 1.0 - abs(x) / max(width, 0.001);
+      body += (clouds(vec2(vUv.x * 5.0, y * 5.0 - vSeed * 1.6)) - 0.5) * 0.5 * y;
+      if (body <= 0.0) discard;
+      float a = smoothstep(0.0, 0.32, body) * (1.0 - vU * vU), heat = smoothstep(0.1, 0.95, body * (1.05 - y * 0.75) * (1.0 - vU * 0.5));
+      vec3 col = mix(vec3(0.72, 0.1, 0.02), vec3(1.0, 0.45, 0.06), smoothstep(0.0, 0.45, heat));
+      col = mix(col, vec3(1.0, 0.9, 0.55), smoothstep(0.55, 1.0, heat));
+      a *= vNear;
+      gl_FragColor = vec4(col * a * (0.72 + vHeat * 0.5), a * 0.3);
+      return;
+    }
     vec2 c = vUv - 0.5; float r = length(c) * 2.0;
     if (r > 1.0) discard;
     float soft = 1.0 - r;
-    if (vKind < 0.5) {            // a tongue of flame: hot in the middle, adds light
-      float a = soft * soft * (1.0 - vU * vU), core = smoothstep(0.35, 0.9, soft * (1.0 - vU));
-      vec3 col = mix(vec3(0.95, 0.28, 0.04), vec3(1.0, 0.86, 0.42), core);
-      gl_FragColor = vec4(col * a * (0.7 + vHeat * 0.6), a * 0.12);
-    } else if (vKind < 1.5) {     // smoke covers what is behind it
-      float a = soft * (1.0 - vU) * 0.5 * vHeat;
-      gl_FragColor = vec4(vec3(0.16, 0.15, 0.15) * a, a);
+    if (vKind < 1.5) {            // smoke covers what is behind it: torn edges, thin close to
+      float n = clouds(c * 4.0 + vSeed), a = smoothstep(0.0, 0.75, soft + (n - 0.55) * 0.75) * (1.0 - vU) * 0.55 * vHeat * vNear;
+      gl_FragColor = vec4(mix(vec3(0.1, 0.095, 0.09), vec3(0.26, 0.25, 0.24), n) * a, a);
     } else if (vKind < 2.5) {     // a spark
       float a = smoothstep(0.5, 1.0, soft) * (1.0 - vU);
       gl_FragColor = vec4(vec3(1.0, 0.62, 0.2) * a, 0.0);
@@ -161,7 +175,7 @@ export function createFireView({ THREE, scene, world, town, plans, ground, tier 
     }
   }
   const self = {
-    group, stats: { flames: 0, quads: 0, props: 0, fires: 0 },
+    group, stats: { flames: 0, quads: 0, props: 0, fires: 0 }, lastLights: [],
     setTier(t) { tier = t; C = CAPS[t]; last = ''; },
     /** Build every program in the scene at boot, hidden pools included, with a quad in ours, so the first fire of a game does not hitch. */
     warm(renderer, camera) { const tool = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshLambertMaterial({ color: '#888888' })); tool.visible = false; group.add(tool);        /* the axe a crew member breaks a door with is a plain mesh, made on first swing: this builds its program now */
@@ -181,7 +195,7 @@ export function createFireView({ THREE, scene, world, town, plans, ground, tier 
         self.stats.flames = nf; self.stats.fires = fires.length;
       }
       np = seen;
-      lights(sirens, seconds);
+      lights(sirens, seconds); self.lastLights = sirens.map(q => ({ x: q.x, z: q.z }));
       if (streams.length || nf !== stream0 || key === last) drawStreams(streams);
       props.count = np; props.instanceMatrix.needsUpdate = true; if (props.instanceColor) props.instanceColor.needsUpdate = true;
       props.visible = np > 0; fx.visible = nf > 0;

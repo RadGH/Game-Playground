@@ -6,7 +6,9 @@ in it.** The spec is `docs/PLAN.md` (rules in §0, decisions in §2, milestones 
 
 Credit: Radley Sustaire (independent). Sandbox. Not listed on games.radgh.com until he says so.
 
-## Where it stands: M5 "Fire"
+## Where it stands: M5 "Fire", plus the iPhone fixes
+
+Radley has now played it on a real iPhone (2026-10-31, plain http on 8400). There are still no speed numbers from a phone: the soak link has not been run on one.
 
 300 people in 100 households live in two towns, whether you watch or not. Pick a household, watch from a god camera, tap
 anyone, give orders, or press **Take over** and be them: walk, drive their car, bring a party, summon a car, hand back and read
@@ -207,6 +209,7 @@ M4 and M5 on this VM: see `~/claude/docs/oddhaven.md` "Measured" (the same numbe
   smoke test and a real save moved Worker -> room -> Worker; starts its own server on 8561. **Every milestone from M2 runs it.** `tests/room.test.js`, `tests/hands.test.js`, `tests/sim/control.test.js` are the node half.
 * `tests/doors.spec.js`: M3 end to end, phone and desktop, a real old save, a drawn family day, the budget across every interior. `tests/doors.test.js` every race through every door; `tests/interior.test.js` plans over seeds; `tests/sim/indoors.test.js`, `tests/sim/wiring.test.js` the sim half.
 * `tests/wage.spec.js`: M4 end to end, a whole logging shift by bot on the real keys, the mill by touch, the Phone in portrait, Stir by drag, keys and controller, the budget at the site, a real v3 save. `tests/sim/wage.test.js` is the node half, and holds the 30-day rule 4 test. `tests/fixtures/save-v3.json.gz` is a real old save; never regenerate it.
+* `tests/iphone.spec.js`: what a real iPhone found: summoned cars stay put and the HUD is true, parked vehicles of every type, garages fit, select zooms, only what hides you comes down, sound after a tab change (context suspended on purpose; a real iPhone is the only full proof), no control over a prompt at 380, 402 and 430 wide.
 * `tests/fire.spec.js`: M5 end to end: the undrawn building, a whole fire by bot on the real keys and the same fire left to the crew, the budget with a real burning frame and a count of shader builds, Moments, a hose by thumb in portrait, a real v4 save. `tests/sim/fire.test.js` is the node half and prints family stories. `tests/fixtures/save-v4.json.gz` is a real old save; never regenerate it.
 * `window.gameEye`: M5 adds `fires()`, `burnt()`, `fireDrawn()`, `fireStats()`, `startFire(b, opts)`, `moment()`, `momentShow(m)`, `momentJump()`, `hydrants()`, `cmd(c)`, `printSheet()`, `news()`, `sweepFire(b)`, `routeMe(x, z)`, `spraying()`, `roadPath(...)`, `loadSaveBytes(u8)`. Also `state()` (with `sim`, `god`, `talk`, `hands`), `take(id)`, `handBack()`, `use()`, `partyAdd(id)`, `swap(id)`, `summon(id)`, `putMe(x, z)`, `sweepHands()`, `saveText()`, `plan(building)`, `buildings()`, `mech(building, target)`, `spots()`, `parkedCars()`, `sweepIndoors()`, `goFloor(lv)`, `owner()`, `health()` (the sim's audit), `begin(id)`, `speed(x)`, `turbo(x)` (tests
   only), `select(id, go)`, `goTo(x, z, dist)`, `who()`, `mirror()`, `roster()`, `screenOf(id)`, `tapThing(x, y)`, `save()`, `job()`, `site()`, `timber()`, `phone()`, `phoneApp(name)`, `now()`, `stir(a, b)`, `sweepTimber()`, `bark(id, intent)`,

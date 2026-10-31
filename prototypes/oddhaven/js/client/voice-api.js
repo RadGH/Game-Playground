@@ -57,6 +57,8 @@ export function createVoice({ max = 2, audioContext = null, volume = 0.8 } = {})
   const self = {
     get spoken() { return spoken; }, get rendered() { return rendered; }, get playing() { return active.length; },
     unlock() { context(); },
+    /** The context died (audio-wake.js): the next line builds a new one. */
+    reset() { active.length = 0; ctx = null; bus = null; },
     setVolume(v) { volume = v; if (bus) bus.gain.value = v; },
     speak(profile, text, { engine: id = 'formant', priority = 1, speaker = profile?.seed } = {}) {
       let cancelled = false, playing = null, finish;

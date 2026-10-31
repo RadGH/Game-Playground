@@ -142,6 +142,7 @@ test.describe('desktop', () => {
     await page.waitForFunction(id => gameEye.fires().find(f => f.b === id)?.down.length > 0, S.house.id, { timeout: 90000, polling: 100 });
     await page.evaluate(id => gameEye.cmd({ kind: 'ringNow', building: id }), S.house.id);
     const t0 = Date.now();
+    let lightGap = 0, lightSamples = 0;
     const held = new Set(), hold = async want => { for (const k of [...held]) if (!want.includes(k)) { await page.keyboard.up(k); held.delete(k); } for (const k of want) if (!held.has(k)) { await page.keyboard.down(k); held.add(k); } };
     const count = {}, once = k => { count[k] = (count[k] || 0) + 1; };
     let path = null, leg = 1, shots = 0, stuck = 0;
@@ -164,6 +165,7 @@ test.describe('desktop', () => {
         const tg = path[Math.min(leg, path.length - 1)] ?? door, dx = tg[0] - s.car.x, dz = tg[1] - s.car.z, want = Math.atan2(dx, dz), e = Math.atan2(Math.sin(want - s.car.yaw), Math.cos(want - s.car.yaw)), left = Math.hypot(door[0] - s.car.x, door[1] - s.car.z), keys = [];
         const fast = s.hands.speed > (left < 45 ? 3 : Math.abs(e) > 0.4 ? 4 : 9);
         if (left < 32 || (left < 70 && s.hands.speed > 4)) { keys.push('Space'); once('stopping'); } else if (!fast) keys.push('KeyW');
+        if (s.hands.speed > 3) { const gap = await page.evaluate(() => Math.max(0, ...gameEye.lightGap())); lightGap = Math.max(lightGap, gap); lightSamples++; }      // the blue lights stay on the truck at speed
         if (e > 0.08) keys.push('KeyA'); else if (e < -0.08) keys.push('KeyD');
         await hold(keys); await page.waitForTimeout(40);
         continue;
@@ -206,6 +208,7 @@ test.describe('desktop', () => {
     const sim = await simState(page), out = sim.log.filter(e => e.kind === 'fire.out' && e.b === S.house.id).at(-1), rescued = sim.log.filter(e => e.kind === 'rescued' && e.b === S.house.id);
     console.log('[oddhaven] bot fire:', JSON.stringify({ seconds, count, out: { rooms: out?.rooms, lost: out?.lost, all: out?.all, rescued: out?.rescued, hurt: out?.hurt, hands: out?.hands, simSeconds: out?.seconds }, rescuedBy: rescued.map(r => [r.who, r.held]) }));
     expect(out).toBeTruthy();
+    console.log(`[oddhaven] engine lights: worst gap ${lightGap.toFixed(3)} m over ${lightSamples} samples at speed`); expect(lightSamples).toBeGreaterThan(3); expect(lightGap).toBeLessThan(0.05);
     expect(count.engine).toBeGreaterThan(0); expect(count.driving).toBeGreaterThan(0); expect(count['TAKE HOSE']).toBeGreaterThan(0); expect(count.spraying).toBeGreaterThan(0);
     expect(rescued.some(r => r.who === S.fighter)).toBe(true);
     expect(sim.people[S.fighter].hold).toBeTruthy();

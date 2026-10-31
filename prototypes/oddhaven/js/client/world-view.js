@@ -216,6 +216,7 @@ export function createWorldView({ THREE, scene, world, tier = 'low', enhance = m
     setTier(t) { self.tier = t; clock = 1; lx = 1e9; },
     /** Town view looks down from the south, so a real five-storey block hides the street behind it: 1 = full height, less = cut down. */
     setBuildingHeight(k) {
+      self.buildingHeight = k;
       for (const m of buildingMeshes) {
         if (m.geometry.boundingBox === null) m.geometry.computeBoundingBox();
         const y0 = m.geometry.boundingBox.min.y;

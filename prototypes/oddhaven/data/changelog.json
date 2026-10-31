@@ -1,6 +1,23 @@
 {
  "entries": [
   {
+   "id": "iphone-fixes",
+   "date": "2026-10-31",
+   "title": "Fixes from a real iPhone",
+   "items": [
+    "On foot, buildings are their real height, with proper pitched roofs. Only a building standing between you and the camera dips out of the way.",
+    "Parked cars stay parked. They used to back slowly away, and that is also why a car you called never seemed to be there.",
+    "A called car now pulls up close by, and the distance on screen follows the car itself.",
+    "Garage doors are taller, so the Trail Jeep fits. Anything too big stands on the drive.",
+    "The lights on a moving fire engine stay on the engine.",
+    "Sound comes back after you switch tabs, and tapping the screen brings it back if it does not.",
+    "The engine hum that played all the time is gone. You only hear an engine when someone is driving.",
+    "Tapping a person zooms in so you can really see them.",
+    "Flames are tongues of fire now, and they look far better up close.",
+    "Buttons no longer cover the job instructions on a phone."
+   ]
+  },
+  {
    "id": "m5-fire",
    "date": "2026-10-31",
    "title": "Fire",

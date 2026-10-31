@@ -36,3 +36,13 @@ for (const game of ['tumblefair', 'knockabout', 'roverlands']) {
     assert.deepEqual(staticImports(`prototypes/${game}/index.html`), []);
   });
 }
+
+// The Vehicles page lives in avatar-3d, which every public copy holds. What it pulls from a game is imported dynamically
+// and a missing game only blanks that game's cards (js/vehicle-gallery.js), so the page itself and every model file must
+// still stay clear of the folders the copies leave out.
+const MODELS = 'prototypes/roverlands/js/client/models';
+for (const entry of ['avatar-3d/vehicles.html', ...fs.readdirSync(path.join(ROOT, MODELS)).map(f => `${MODELS}/${f}`)]) {
+  test(`${entry}: nothing it imports is left out of a public copy`, () => {
+    assert.deepEqual(staticImports(entry), []);
+  });
+}

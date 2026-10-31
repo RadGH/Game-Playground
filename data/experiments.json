@@ -690,6 +690,18 @@
    ]
   },
   {
+   "id": "oddhaven",
+   "group": "prototypes",
+   "title": "Oddhaven",
+   "href": "prototypes/oddhaven/",
+   "folder": "prototypes/oddhaven",
+   "summary": "A modern town that keeps living without you, and you can jump into anyone in it. So far (M0): a 3 km county with two towns, 40 cars on rails, people on the pavements and a car you can drive.",
+   "status": "prototype",
+   "statusNote": "M0 drive around",
+   "date": "2026-10-30",
+   "tags": ["life sim", "god game", "driving"]
+  },
+  {
    "id": "kindlewild",
    "group": "prototypes",
    "title": "Kindlewild",

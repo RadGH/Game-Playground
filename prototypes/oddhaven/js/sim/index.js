@@ -12,7 +12,7 @@ import { createRoads } from './roads.js';
 import { buildPlaces } from './places.js';
 import { generateResidents, indexStaff } from './residents.js';
 import { personRates, peekNeeds } from './needs.js';
-import { wakeUp, checkNeeds, orderArrived, canBeOrdered } from './people.js';
+import { wakeUp, checkNeeds, orderArrived, canBeOrdered, buildSchedule, nextShift, NEVER, finishAct, startAct } from './people.js';
 import { stepTraffic, flipCar, clearCar, buildObstacleIndex } from './traffic.js';
 import { updateLevels, positionOf } from './levels.js';
 import { runBills } from './economy.js';
@@ -21,14 +21,40 @@ import { controlCommand, releaseAll } from './control.js';
 import { rebuildSpots, freshOcc } from './spots.js';
 import { mechCommand, timers } from './wiring.js';
 import { hashString } from './rng.js';
+import { newSites, newTrucks, stepWork, workCommand, chainPlace, chainOf } from './work.js';
+import { setBill } from './economy.js';
+import { happening } from './happening.js';
+import { phoneOf } from './phone.js';
+import { stirOrder } from './stir.js';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** An older save: everything new starts empty. A v2 save's people are given their real spots when the sim is built (spots.js). */
 function upgrade(s) {
   if (s.v === 1) { s.v = 2; s.live = []; s.held = []; s.nextLive = 1; }
   if (s.v === 2) { s.v = 3; s.mech = {}; for (const row of s.slots) { row.fridge ??= []; row.chair ??= []; } }
+  if (s.v === 3) { s.v = 4; s.fromV3 = true; }
   return s;
+}
+
+/** A v3 save knows nothing of the timber site. The new places go on the end, so nobody's place id moves. Loggers and sawyers go to the real site, and two sawyers take the trucks. */
+function fitV3(c) {
+  const s = c.s;
+  delete s.fromV3;
+  while (s.slots.length < c.places.length) s.slots.push({});
+  s.sites = newSites(c); s.crew = [];
+  for (const h of s.households) { h.mail ??= []; h.book ??= []; }
+  let moved = 0;
+  for (const p of s.people) {
+    if (p.job !== 'logger' && p.job !== 'sawyer') continue;
+    if (p.act?.a === 'work') { finishAct(c, p); p.wake = s.t; }     // paid up to now, at the old desk
+    if (p.job === 'sawyer' && moved < 2) { p.job = 'timber_driver'; moved++; }
+    p.work = chainPlace(c, chainOf(c, p));
+    p.shift = Math.min(p.shift, c.jobById[p.job].shifts.length - 1);
+    buildSchedule(c, p);
+  }
+  newTrucks(c);
+  for (const h of s.households) setBill(c, h);
 }
 
 function buildContext(data, town) {
@@ -37,7 +63,7 @@ function buildContext(data, town) {
   const { places, byBuilding, byTag } = buildPlaces(town, data.buildings.kinds, roads, data.wiring);
   const actions = data.actions.actions.map(a => ({ ...a, refillArr: needIds.map(id => a.refill?.[id] || 0), interruptible: !!a.interruptible }));
   const c = {
-    k, d: data, town, roads, places, byBuilding, tags: byTag, needIds, mechRev: 0, occ: [],
+    k, d: data, town, roads, places, byBuilding, tags: byTag, needIds, mechRev: 0, siteRev: 0, occ: [], never: NEVER, finishAct, startAct, nextShift,
     buildingPlans: new Map(places.filter(p => p.plan && p === places.find(q => q.building === p.building)).map(p => [p.building, p.plan])),
     frames: new Map(places.filter(p => p.plan).map(p => [p.building, p.frame])),
     clock: createClock(k.clock),
@@ -74,11 +100,12 @@ function newState(c, seed) {
     v: SAVE_VERSION, townId: c.town.id, seed, rng: seed | 0, t: 0,
     people: [], households: [], cars: [], trips: [], nextTrip: 1,
     slots: c.places.map(() => ({})), obstacles: [], nextObstacle: 1, junctions: {},
-    live: [], held: [], nextLive: 1, mech: {},
+    live: [], held: [], nextLive: 1, mech: {}, crew: [], sites: null,
     focus: { points: [], party: [] },
     log: [], output: {}, visits: {}, stats: { trips: 0, resets: 0, billsRun: 0 },
   };
   c.s = s;
+  s.sites = newSites(c);
   freshOcc(c);
   generateResidents(c);
   timers(c, c.clock.minute(0));
@@ -93,10 +120,12 @@ export function createSim({ seed = 1, data, town, save = null }) {
     if (parsed.townId !== town.id) throw new Error(`save: made on town ${parsed.townId}, loaded on ${town.id}`);
     delete parsed.savedAt;
     c.s = parsed;
+    if (parsed.fromV3) { while (parsed.slots.length < c.places.length) parsed.slots.push({}); }
     rebuildSpots(c);
     timers(c, c.clock.minute(parsed.t));
   } else newState(c, seed);
   indexPeople(c);
+  if (c.s.fromV3) { fitV3(c); indexPeople(c); }
 
   const K = c.k, clock = c.clock;
 
@@ -113,12 +142,15 @@ export function createSim({ seed = 1, data, town, save = null }) {
         if (o.place !== undefined && !c.places[o.place]) return refuse('no such place');
         if (o.kind === 'go' && o.place === undefined) return refuse('no such place');
         if (o.kind === 'chat' && !person(o.person)) return refuse('no such person');
+        if (o.kind === 'stir' && !stirOrder(c, p, o)) return refuse('no such scene');
         if (o.kind === 'work' && !p.job) return refuse('no job');
         p.orders.push({ ...o });
         orderArrived(c, p);
         return;
       }
+      case 'work': workCommand(c, cmd, refuse); return;
       case 'cancelOrders': { const p = person(cmd.who); if (p) p.orders = []; return; }
+      case 'mailRead': { const h = s.households[cmd.household], m = h?.mail.find(x => x.i === cmd.id); if (m) m.read = 1; return; }
       case 'autonomy': {
         const h = s.households[cmd.household];
         if (!h || !K.autonomy.levels[cmd.level]) return refuse('no such household or level');
@@ -147,6 +179,7 @@ export function createSim({ seed = 1, data, town, save = null }) {
     for (const cmd of commands) command(cmd);
     if (t % K.levels.everyTicks === 0) updateLevels(c);
     stepTraffic(c);
+    stepWork(c);
     const l0 = K.levels.l0CheckTicks, l1 = K.levels.l1CheckTicks, people = s.people;
     for (let i = 0; i < people.length; i++) {
       const p = people[i];
@@ -180,6 +213,8 @@ export function createSim({ seed = 1, data, town, save = null }) {
       c.out = [];
       return n;
     },
+    happening: () => happening(c),
+    phone: (household, who) => phoneOf(c, household, who),
     positionOf: id => positionOf(c, c.s.people[id]),
     needsOf: id => peekNeeds(c, c.s.people[id]),
     routeById: id => c.roads.byId(id),

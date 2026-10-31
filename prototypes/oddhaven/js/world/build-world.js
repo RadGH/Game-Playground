@@ -47,7 +47,8 @@ function resample(pts, step) {
   return out;
 }
 
-export function buildWorld(map) {
+export function buildWorld(input) {
+  let map = input;
   const { size, cell, lane, river: R, seed } = map;
   const half = size / 2, dim = Math.round(size / cell) + 1, N = dim * dim;
   const rng = makeRng(seed * 2654435761 + 11);
@@ -67,7 +68,9 @@ export function buildWorld(map) {
   for (const [x, z] of riverPts) splat(riverGap, x, z, 210);
 
   // --- the bare land: broad rolling noise on a coarse grid, town pads, a valley for the river, hills at the map's edge
-  const pads = map.towns.map(t => ({ x: t.x, z: t.z, y: t.y, r: 190 }));
+  const T = map.timber;
+  const pads = map.towns.map(t => ({ x: t.x, z: t.z, y: t.y, r: 190, blend: 170 }));
+  if (T) for (const q of [[T.gate[0] + 10, -175], [T.forest.x, T.forest.z + 10]]) pads.push({ x: q[0], z: q[1], y: T.y, r: 88, blend: 70 });
   const COARSE = 4, cdim = Math.floor((dim - 1) / COARSE) + 1;
   const coarse = new Float32Array(cdim * cdim);
   const S = seed % 9973;
@@ -90,7 +93,7 @@ export function buildWorld(map) {
     if (g < 210) h = lerp(Math.min(h, R.level + 3.2), h, smoothstep(R.halfW + 20, 210, g));
     for (const p of pads) {
       const d = Math.hypot(x - p.x, z - p.z);
-      if (d < p.r + 170) h = lerp(p.y, h, smoothstep(p.r, p.r + 170, d));
+      if (d < p.r + p.blend) h = lerp(p.y, h, smoothstep(p.r, p.r + p.blend, d));
     }
     land[k] = h;
   }
@@ -121,6 +124,8 @@ export function buildWorld(map) {
     }
     towns.push({ id: t.id, name: t.name, x: t.x, z: t.z, y: t.y, turn: t.turn, radius: Math.max(...t.xs.map(Math.abs), ...t.zs.map(Math.abs)) + 30 });
   }
+
+  if (T) { addNode('timber:gate', T.gate[0], T.gate[1], T.y, null); map = { ...map, links: [...map.links, { ...T.link, to: 'timber:gate' }] }; }
 
   // --- the county road: its own height line, pinned at the towns and across the bridge ---------------------------------
   let bridge = null;
@@ -278,6 +283,27 @@ export function buildWorld(map) {
       }
     }
   }
+  // the timber site: two huts, the forest's trees (the sim fells these, so they are not in world.trees) and the layout the sim works to
+  let timber = null;
+  if (T) {
+    const here = { id: 'timber', x: 0, z: 0, y: T.y, turn: 0 }, n0 = buildings.length;
+    placeBuilding(here, 'camp', T.camp.x, T.camp.z, T.camp.w, T.camp.d, 0, 1, 'flat');
+    placeBuilding(here, 'mill', T.mill.x, T.mill.z, T.mill.w, T.mill.d, Math.PI / 2, 1, 'flat');
+    const [camp, mill] = buildings.slice(n0), F = T.forest, siteTrees = [];
+    camp.site = mill.site = true;
+    mill.parking = [{ x: T.truck.x, z: T.truck.z, yaw: T.truck.yaw, truck: true }];
+    for (let j = 0; j < F.rows; j++) for (let i = 0; i < F.cols; i++) {
+      const k = j * F.cols + i, x = F.x + (i - (F.cols - 1) / 2) * F.step + (hash01(k, 31, seed) - 0.5) * 2.6, z = F.z + (j - (F.rows - 1) / 2) * F.step + (hash01(k, 37, seed) - 0.5) * 2.6;
+      siteTrees.push({ x: +x.toFixed(2), z: +z.toFixed(2), y: T.y, s: +(0.92 + hash01(k, 41, seed) * 0.34).toFixed(2), tint: +hash01(k, 43, seed).toFixed(3) });
+    }
+    const X = T.benchX;
+    timber = {
+      name: T.name, y: T.y, centre: [(T.mill.x + T.camp.x) / 2 + 8, -225], radius: T.radius, camp: camp.id, mill: mill.id, node: 'timber:gate',
+      trees: siteTrees, landing: T.landing, lever: T.lever, deck: T.deck, rack: T.rack, truck: T.truck,
+      benches: T.benches.map(b => ({ infeed: [X.infeed, b.z], lever: [X.lever, b.z + 2.2], blade: [X.blade, b.z], out: [X.out, b.z] })),
+    };
+  }
+
   // the bridge: one deck box the wheels roll on, two rails to bounce off
   if (bridge) {
     const { cx, cz, yaw, len, deck, halfW } = bridge;
@@ -298,7 +324,7 @@ export function buildWorld(map) {
   for (let tries = 0; tries < map.trees.count * 6 && trees.length < map.trees.count; tries++) {
     const x = (hash01(tries, 3, seed) - 0.5) * (size - 40), z = (hash01(tries, 7, seed) - 0.5) * (size - 40);
     if (fbm(x * 0.004, z * 0.004, S + 5, 2) < 0.47) continue;
-    if (roadDistance(x, z) < 12 || riverDistance(x, z) < R.halfW + 9 || inTown(x, z, 6)) continue;
+    if (roadDistance(x, z) < 12 || riverDistance(x, z) < R.halfW + 9 || inTown(x, z, 6) || (timber && Math.hypot(x - timber.centre[0], z - timber.centre[1]) < timber.radius)) continue;
     const s = 0.8 + hash01(tries, 11, seed) * 0.7;
     trees.push({ x, z, y: heightAt(x, z), s, tint: hash01(tries, 13, seed) });
   }
@@ -317,7 +343,7 @@ export function buildWorld(map) {
     surface: null, objects, decor: [],
     roads: edges.map(e => ({ id: e.id, cls: e.cls, from: e.a, to: e.b, halfW: e.halfW, limit: e.limit, town: e.town, name: e.name, pts: e.pts })),
     roadGraph: { nodes: nodes.map(n => ({ id: n.id, x: n.x, z: n.z, y: n.y, town: n.town, edges: n.edges })), edges: edges.map((e, i) => ({ a: e.a, b: e.b, road: i })) },
-    towns, buildings, blocks, lamps, trees, bridge, footpaths,
+    towns, buildings, blocks, lamps, trees, bridge, footpaths, timber,
     river: { name: R.name, level: R.level, halfW: R.halfW, pts: riverPts },
     lane, speed: map.speed, sites: { labels: towns.map(t => ({ name: t.name, x: t.x, z: t.z })) },
   };

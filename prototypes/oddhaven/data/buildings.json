@@ -5,7 +5,9 @@
     "flats": ["apartment"],
     "park": ["park"],
     "shops": ["grocery", "cafe", "diner", "office", "bar", "boutique", "gym", "clinic", "garage", "fire_station", "police_station", "school", "cafe", "sawmill", "lumber_yard", "rift_lodge", "office", "town_hall", "grocery", "diner", "office"],
-    "civic": ["town_hall", "school"]
+    "civic": ["town_hall", "school"],
+    "camp": ["forest_camp"],
+    "mill": ["saw_mill"]
   },
   "kinds": {
     "house": { "role": "home", "slots": { "bed": 6, "stove": 1, "fridge": 1, "chair": 4, "shower": 1, "toilet": 1, "sofa": 3, "desk": 2, "work": 6 }, "rent": 60 },
@@ -23,8 +25,10 @@
     "fire_station": { "role": "work", "slots": { "work": 9 }, "jobs": { "firefighter": 9 } },
     "police_station": { "role": "work", "slots": { "work": 9 }, "jobs": { "officer": 9 } },
     "garage": { "role": "work", "slots": { "work": 5 }, "jobs": { "mechanic": 5 } },
-    "lumber_yard": { "role": "work", "slots": { "work": 10 }, "jobs": { "logger": 10 } },
-    "sawmill": { "role": "work", "slots": { "work": 9 }, "jobs": { "sawyer": 9 } },
+    "lumber_yard": { "role": "work", "slots": { "work": 4 }, "jobs": { "yard_clerk": 3 }, "tags": ["planks"] },
+    "sawmill": { "role": "work", "slots": { "work": 5 }, "jobs": { "office_clerk": 5 } },
+    "forest_camp": { "role": "work", "slots": { "work": 2 }, "jobs": { "logger": 8 } },
+    "saw_mill": { "role": "work", "slots": { "work": 2 }, "jobs": { "sawyer": 6, "timber_driver": 2 } },
     "town_hall": { "role": "work", "slots": { "work": 6 }, "jobs": { "town_clerk": 6 } },
     "rift_lodge": { "role": "work", "slots": { "work": 5 }, "jobs": { "rift_warden": 5 } }
   }

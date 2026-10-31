@@ -2,6 +2,7 @@
 // and the Worker's `health` message both run this one list, so a browser run is judged by the same rules as a node run.
 
 import { NEVER } from './people.js';
+import { chainProblems } from './work.js';
 
 const sum = list => list.reduce((a, b) => a + b, 0);
 
@@ -75,6 +76,7 @@ export function problems(sim) {
     if (!Number.isInteger(h.money)) fail(`household ${h.id} has fractional money`);
     if (h.start + sum(Object.values(h.ledger)) !== h.money) fail(`household ${h.id}: the books do not add up`);
   }
+  chainProblems(c, fail);
   if (s.people.length !== c.k.population.people) fail('the population changed');
   return bad;
 }

@@ -50,6 +50,7 @@ export function createDriver({ sim, post, maxStepsPerPump = 16, timer = null }) 
     stats() { const r = { ticks: times.count, avgMs: times.count ? times.total / times.count : 0, maxMs: times.max }; times.count = 0; times.total = 0; times.max = 0; return r; },
     roster: () => rosterOf(sim.context),
     inspect: id => inspectPerson(sim.context, id),
+    phone: (household, who) => sim.phone(household, who),
     resend() { snaps.resend(); flush(); },
     /** Another client of the same sim (js/sim/room.js). Their first snapshot is whole. */
     addClient(send) { clients.set(send, createSnapshotter(sim)); },

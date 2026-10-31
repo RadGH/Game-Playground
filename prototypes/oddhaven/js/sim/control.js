@@ -10,10 +10,12 @@
 // are plain data, so a room runs exactly this. Release is where the sim takes over again, from wherever they actually are.
 
 import { log, say } from './log.js';
-import { NEVER, finishAct, nextShift } from './people.js';
-import { charge } from './economy.js';
+import { NEVER, finishAct, nextShift, buildSchedule } from './people.js';
+import { charge, setBill } from './economy.js';
+import { openingFor } from './phone.js';
 import { settle } from './needs.js';
 import { spotInWorld } from './spots.js';
+import { pauseForTake, shiftSwitch, backToWork, clockOut, addTruck } from './work.js';
 
 const dist = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 
@@ -62,12 +64,15 @@ function take(c, cmd, refuse) {
     return;
   }
   settle(c, p);
+  shiftSwitch(c, p, false);
+  const onSite = p.act?.a === 'site_work' ? pauseForTake(c, p) : null;     // a worker stays where they are, with what they have in their arms
   let pos = null, to = -1, drive = null, inside = -1, ride = null;
   // indoors they stay where they are: in the room, on their floor, not on the doorstep
   const room = p.act ? spotInWorld(c.places[p.act.place], p.act.spot) : null;
   if (room) inside = p.act.place;
   if (p.act) finishAct(c, p);
-  if (room) pos = room;
+  if (onSite) pos = onSite;
+  else if (room) pos = room;
   else if (p.at >= 0) { const pl = c.places[p.at]; pos = { x: pl.x, z: pl.z, h: 0 }; } else if (p.trip?.mode === 'walk') {
     const r = c.roads.byId(p.trip.route), q = c.roads.at(r, r.length * Math.min(1, (t - p.trip.start) / Math.max(1, p.trip.end - p.trip.start)));
     pos = { x: q.x, z: q.z, h: q.heading };
@@ -133,7 +138,7 @@ function carFetched(c, row) {
   const s = c.s;
   if (row.car >= 0) {
     const car = s.cars[row.car], h = s.households[car.household];
-    car.at = h.home;
+    car.at = car.base ?? h.home;
     charge(c, h, c.k.control.carFetchInvoice, 'tow');
     log(c, 'fetched', { who: ownedBy(c, row.owner).find(p => p.hold.kind === 'you')?.id ?? car.driver, household: h.id, amount: c.k.control.carFetchInvoice });
   }
@@ -147,6 +152,7 @@ function letGo(c, p) {
   log(c, 'handed', { who: p.id, walked: Math.round(h.walked), drove: Math.round(h.drove) });
   say(c, 'recap', { who: p.id, owner: h.owner, since: h.since, walked: Math.round(h.walked), drove: Math.round(h.drove), rows: recap });
   s.held = s.held.filter(id => id !== p.id);
+  shiftSwitch(c, p, true);
   p.since = t;
   return h;
 }
@@ -156,6 +162,7 @@ function releaseOnFoot(c, p) {
   const h = letGo(c, p), t = c.s.t, tr = c.k.travel, near = nearestPlace(c, h.x, h.z);
   delete p.hold;
   p.goal = h.goal;
+  if (backToWork(c, p, h)) { p.goal = null; return; }     // on the site in shift time: straight back to it, from where they stand
   // still riding: back to being a passenger, and the car carries them on to wherever it was going
   if (h.ride >= 0) {
     const tr = c.s.trips.find(x => x.id === h.ride);
@@ -315,6 +322,21 @@ export function recapOf(c, who, since) {
   return rows.slice(-c.k.control.recapRows).map(e => ({ ...e }));
 }
 
+/** The Jobs app: a person takes an opening. Works the same in town view and while being played. */
+function setJob(c, cmd, refuse) {
+  const p = c.s.people[cmd.who], job = c.jobById[cmd.job];
+  if (!p || !job) return refuse('no such job');
+  const place = openingFor(c, p, cmd.job);
+  if (!place) return refuse('no opening');
+  if (p.sh) clockOut(c, p);
+  if (p.job && p.work >= 0) c.staff[p.work] = (c.staff[p.work] || []).filter(id => id !== p.id);
+  p.job = cmd.job; p.work = place.id; p.shift = 0; p.retired = false;
+  (c.staff[place.id] ||= []).push(p.id);
+  if (job.chain === 'haul' && !(p.van >= 0)) addTruck(c, p);
+  buildSchedule(c, p); setBill(c, c.s.households[p.household]);
+  log(c, 'newjob', { who: p.id, job: job.id, place: place.id });
+}
+
 /** Handles the commands above; false if it is none of them. */
 export function controlCommand(c, cmd) {
   const refuse = why => say(c, 'cmd.refused', { cmd: cmd.kind, why, who: cmd.who, owner: cmd.owner ?? 'solo' });
@@ -332,6 +354,7 @@ export function controlCommand(c, cmd) {
     case 'carIn': enterCar(c, cmd, refuse); return true;
     case 'carOut': { const p = c.s.people[cmd.who]; if (p?.hold?.owner === (cmd.owner ?? 'solo')) carExit(c, p); else refuse('cannot get out'); return true; }
     case 'summon': summon(c, cmd, refuse); return true;
+    case 'setJob': setJob(c, cmd, refuse); return true;
     case 'swap': swap(c, cmd, refuse); return true;
     case 'liveAdd': {     // the free test car from town view: it counts to traffic, nobody is in it
       const row = addLive(c, { model: cmd.model, seats: 0, owner: cmd.owner ?? 'solo' });

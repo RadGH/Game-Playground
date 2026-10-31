@@ -5,6 +5,7 @@ import { rand, randInt, pick, pickWeighted, shuffle } from './rng.js';
 import { buildSchedule } from './people.js';
 import { setBill } from './economy.js';
 import { nudge } from './feelings.js';
+import { newTrucks } from './work.js';
 
 function householdSizes(s, k, fixed = []) {
   const sizes = [], weights = Object.entries(k.sizeWeights).map(([n, w]) => ({ n: Number(n), w }));
@@ -100,6 +101,7 @@ export function generateResidents(c) {
     }
   });
   assignJobs(c);
+  newTrucks(c);
   for (const p of s.people) buildSchedule(c, p);
   for (const h of s.households) setBill(c, h);
 }
@@ -120,6 +122,15 @@ function assignJobs(c) {
     openings.forEach((o, i) => { if (o.job !== p.wantJob) return; const d = c.roads.distance(c.places[p.home].node, c.places[o.place].node); if (d < near) { near = d; at = i; } });
     if (at >= 0) { const o = openings.splice(at, 1)[0]; p.job = o.job; p.work = o.place; p.shift = randInt(s, 0, c.jobById[p.job].shifts.length - 1); }
     delete p.wantJob;
+  }
+  // The timber crew is filled first, from the nearest people with a car: the chain needs its hands, and a cross-town commute is hours of game time.
+  for (const o of openings.filter(x => c.jobById[x.job].chain)) {
+    let id, near = Infinity;
+    for (const i of order) { const q = s.people[i]; if (q.job || q.retired || q.car < 0) continue; const d = c.roads.distance(c.places[q.home].node, c.places[o.place].node); if (d < near) { near = d; id = i; } }
+    if (id === undefined) break;
+    const p = s.people[id];
+    p.job = o.job; p.work = o.place; p.shift = randInt(s, 0, c.jobById[p.job].shifts.length - 1);
+    openings.splice(openings.indexOf(o), 1);
   }
   for (const id of order) {
     const p = s.people[id], h = s.households[p.household];

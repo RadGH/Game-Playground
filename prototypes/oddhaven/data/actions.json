@@ -26,6 +26,8 @@
     { "id": "browse_shops", "verb": "Browse the shops", "label": "Browsing the shops", "site": "shop", "slot": "counter", "minutes": 40, "refill": { "fun": 0.5, "company": 0.1 }, "cost": 6, "auto": true, "outing": true, "tags": ["treat"] },
     { "id": "morning", "verb": "Get ready", "label": "Getting ready", "site": "home", "block": true, "minutes": 45, "refill": { "food": 0.7, "clean": 0.9, "comfort": 0.6 }, "cost": 2, "interruptible": false },
     { "id": "home_block", "verb": "Stay in", "label": "Home for the evening", "site": "home", "block": true, "minutes": 90, "refill": { "food": 0.32, "clean": 0.13, "comfort": 0.25, "fun": 0.25, "company": 0.22, "sleep": 0.02 }, "cost": 1, "interruptible": true },
+    { "id": "site_work", "verb": "Do some work", "label": "On the job", "site": "work", "outdoors": true, "minutes": 480, "refill": { "food": 0.04, "comfort": 0.05, "company": 0.05, "fun": 0.02 } },
+    { "id": "unload", "verb": "Unload the truck", "label": "Unloading the truck", "site": "here", "outdoors": true, "minutes": 20, "refill": {} },
     { "id": "work", "verb": "Do some work", "label": "At work", "site": "work", "slot": "work", "minutes": 480, "refill": { "food": 0.04, "comfort": 0.05, "company": 0.05, "fun": 0.02 } }
   ]
 }

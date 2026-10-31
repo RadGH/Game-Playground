@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { gunzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { loadData, problems, createStuckWatch } from './helpers.js';
+import { SAVE_VERSION } from '../../js/sim/index.js';
 import { createSim } from '../../js/sim/index.js';
 import { realTown } from '../door-list.js';
 import { solids } from '../../js/sim/interior-nav.js';
@@ -199,7 +200,7 @@ test('a real old save loads: written by the game before this milestone, every pe
   const text = gunzipSync(readFileSync(new URL('../fixtures/save-v2.json.gz', import.meta.url))).toString();
   assert.equal(JSON.parse(text).v, 2);
   const sim = createSim({ data, town: T.town, save: text }), s = sim.state, c = sim.context;
-  assert.equal(s.v, 3);
+  assert.equal(s.v, SAVE_VERSION);
   assert.deepEqual(problems(sim), []);
   let placed = 0;
   for (const p of s.people) if (p.act && c.places[p.act.place].plan && !c.actionById[p.act.a].outdoors) { assert.notEqual(p.act.spot, undefined); placed++; }

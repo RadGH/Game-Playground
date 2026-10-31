@@ -24,7 +24,7 @@ function roomLink(url) {
 
 export function createTown({ onEvent = () => {}, onError = e => console.error('[oddhaven sim]', e), room = null } = {}) {
   const worker = room ? roomLink(room) : workerLink();
-  const waits = { inspected: [], saved: [], savedText: [], health: [] };
+  const waits = { inspected: [], saved: [], savedText: [], health: [], phoned: [] };
   let ready = null, stats = { ticks: 0, avgMs: 0, maxMs: 0, speed: 1 }, snapAt = performance.now(), speed = 1, snaps = 0, listeners = [];
   const self = {
     mirror: createMirror(), roster: null, caughtUp: 0, owner: 'solo', inRoom: !!room, hash: null, get stats() { return stats; }, get speed() { return speed; }, get snaps() { return snaps; }, turbo: 0,
@@ -43,6 +43,7 @@ export function createTown({ onEvent = () => {}, onError = e => console.error('[
       return self.mirror.t + Math.min(ahead, 2 + k * 0.3);
     },
     inspect: id => new Promise(res => { waits.inspected.push(res); worker.post({ type: 'inspect', id }); }),
+    phone: (household, who) => new Promise(res => { waits.phoned.push(res); worker.post({ type: 'phone', household, who }); }),
     save: now => new Promise(res => { waits.saved.push(res); worker.post({ type: 'save', id: 1, now }); }),
     saveText: () => new Promise(res => { if (room) { waits.saved.push(res); worker.post({ type: 'save', id: 1 }); } else { waits.savedText.push(res); worker.post({ type: 'saveText', id: 1 }); } }),
     /** Someone is being played: the clock holds at 1x (PLAN rule 1). */
@@ -62,6 +63,7 @@ export function createTown({ onEvent = () => {}, onError = e => console.error('[
       ready?.(m.roster); ready = null;
     } else if (m.type === 'stats') stats = m;
     else if (m.type === 'inspected') waits.inspected.shift()?.(m.person);
+    else if (m.type === 'phoned') waits.phoned.shift()?.(m.phone);
     else if (m.type === 'saved') waits.saved.shift()?.(m);
     else if (m.type === 'savedText') waits.savedText.shift()?.(m);
     else if (m.type === 'health') waits.health.shift()?.(m);

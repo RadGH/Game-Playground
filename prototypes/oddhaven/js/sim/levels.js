@@ -2,7 +2,10 @@
 // on their record: changing it moves nothing, because position is worked out from the trip they are already on. People
 // are ranked by distance from what the camera is centred on (roast risk 3), nearest first, up to the caps.
 
+import { workerAt } from './work.js';
+
 export function positionOf(c, p) {
+  if (p.act?.a === 'site_work' && p.wpos) { const q = workerAt(c, p); return { x: q.x, z: q.z, heading: q.h }; }
   if (p.at >= 0) { const pl = c.places[p.at]; return { x: pl.x, z: pl.z, heading: 0 }; }
   const trip = p.trip;
   if (p.hold) return { x: p.hold.x, z: p.hold.z, heading: p.hold.h };

@@ -6,6 +6,7 @@
 //      { type:'speed', x }        0 1 2 4, solo god view only
 //      { type:'control', on }     someone took control: holds speed at 1x
 //      { type:'inspect', id }     details panel for one person
+//      { type:'phone', household, who }   the Phone's data for one household
 //      { type:'save', id, now? }  ask for a save
 //      { type:'saveText', id }    the plain text and hash of the state (moving a save to a room, tests)
 //      { type:'step', n }         run n ticks now, then a snapshot (tests)
@@ -58,6 +59,7 @@ self.addEventListener('message', async ({ data: msg }) => {
     else if (msg.type === 'speed') driver.setSpeed(msg.x);
     else if (msg.type === 'control') driver.setControlled(msg.on);
     else if (msg.type === 'inspect') post({ type: 'inspected', person: driver.inspect(msg.id) });
+    else if (msg.type === 'phone') post({ type: 'phoned', phone: driver.phone(msg.household, msg.who) });
     else if (msg.type === 'step') driver.stepNow(msg.n);
     else if (msg.type === 'resend') driver.resend();
     else if (msg.type === 'turbo') driver.setTestSpeed(msg.x);

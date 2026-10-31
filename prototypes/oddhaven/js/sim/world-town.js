@@ -16,18 +16,21 @@ export function townFromWorld(world, kindsData) {
     const list = map[shell], key = `${town}/${shell}`, i = counters[key] = (counters[key] ?? -1) + 1;
     return list[i % list.length];
   };
-  const buildings = world.buildings.map(b => {
+  const row = b => {
     const kind = nextKind(b.town, b.kind), [x, z] = b.door || [b.x, b.z];
-    const row = { id: b.id, kind, node: nearest(x, z), x, z, zone: b.town, cx: b.x, cz: b.z, yaw: b.yaw, w: b.w, d: b.d, floors: b.floors, doorX: b.doorX ?? 0, garage: b.garage ?? 0 };
-    if (kind === 'apartment') row.units = Math.max(2, (b.floors || 2) * 2);
+    const out = { id: b.id, kind, node: nearest(x, z), x, z, zone: b.town, cx: b.x, cz: b.z, yaw: b.yaw, w: b.w, d: b.d, floors: b.floors, doorX: b.doorX ?? 0, garage: b.garage ?? 0 };
+    if (kind === 'apartment') out.units = Math.max(2, (b.floors || 2) * 2);
     b.use = kind;
-    return row;
-  });
+    return out;
+  };
+  const buildings = world.buildings.filter(b => !b.site).map(row);
   // Parks have no building, but they are places: a walk in the park is the most visible thing anybody does.
   for (const block of world.blocks) {
     if (block.style !== 'park') continue;
     const [x, z] = block.loop[0];
     buildings.push({ id: block.id, kind: 'park', node: nearest(x, z), x, z, zone: block.town });
   }
-  return { id: world.id, nodes, edges, buildings };
+  // The timber site comes last of all: a save names places by position, so anything new goes on the end.
+  for (const b of world.buildings) if (b.site) buildings.push(row(b));
+  return { id: world.id, nodes, edges, buildings, timber: world.timber ?? null };
 }

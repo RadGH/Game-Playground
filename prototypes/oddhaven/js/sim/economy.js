@@ -5,12 +5,22 @@
 import { log } from './log.js';
 import { rand } from './rng.js';
 import { addMoodlet } from './needs.js';
+import { useRepairs } from './work.js';
+import { sendMail } from './mail.js';
 
 export function earn(c, h, amount, reason) {
   const a = Math.round(amount);
   if (a <= 0) return;
   h.money += a;
   h.ledger[reason] = (h.ledger[reason] || 0) + a;
+  book(c, h, a, reason);
+}
+/** The statement the Bank app reads: the last few movements. */
+function book(c, h, a, reason) {
+  const rows = (h.book ||= []), last = rows[rows.length - 1], day = c.clock.day(c.s.t);
+  if (last && last[0] === day && last[2] === reason) { last[1] += a; return; }
+  rows.push([day, a, reason]);
+  if (rows.length > c.k.mail.bookRows) rows.shift();
 }
 
 /** A charge that must be met (bills, invoices, meals). */
@@ -22,9 +32,11 @@ export function charge(c, h, amount, reason) {
     earn(c, h, gap, 'hardship');
     h.hardship = (h.hardship || 0) + 1;
     log(c, 'hardship', { household: h.id, amount: gap, reason });
+    sendMail(c, h, 'hardship', { amount: gap, reason });
   }
   h.money -= a;
   h.ledger[reason] = (h.ledger[reason] || 0) - a;
+  book(c, h, -a, reason);
 }
 
 /** Spending on a want: only with money to spare after the next bill. */
@@ -53,12 +65,14 @@ export function setBill(c, h) {
   h.bill = Math.round(Math.min(asked, e.billsMaxIncomeShare * expectedIncome(c, h)));
 }
 
-/** End of a shift: pay for the time actually on the job, grow the skill, and run the job's abstract result. */
-export function payShift(c, p, job, ticks) {
-  const hours = c.clock.hours(ticks);
-  if (hours <= 0) return;
-  const h = c.s.households[p.household];
-  earn(c, h, hours * payRate(c, job, p), 'pay');
+/** End of a shift: pay for the time actually on the job, grow the skill, and run the job's abstract result. `handsHours` were played, at `handsRate` (rule 3). */
+export function payShift(c, p, job, ticks, { handsHours = 0, handsRate = 1 } = {}) {
+  const simHours = c.clock.hours(ticks), hours = simHours + handsHours;
+  if (hours <= 0) return 0;
+  const h = c.s.households[p.household], rate = payRate(c, job, p), pay = Math.round(simHours * rate), played = Math.round(handsHours * rate * handsRate);
+  earn(c, h, pay, 'pay');
+  earn(c, h, played, 'handson');
+  p.pay = (p.pay || 0) + pay + played;
   p.shifts++;
   const before = rankOf(c, p, job);
   p.xp[job.skill] = (p.xp[job.skill] || 0) + hours * c.k.economy.rankXpPerHour;
@@ -67,14 +81,20 @@ export function payShift(c, p, job, ticks) {
   const a = job.abstract;
   c.s.output[a.good] = (c.s.output[a.good] || 0) + a.outputPerHour * hours;
   if (rand(c.s) < a.risk * hours) { log(c, 'mishap', { who: p.id, job: job.id }); addMoodlet(c, p, 'mishap', -0.08, 8); }
+  return pay + played;
 }
 
-/** Bills and pensions, every few days at midnight. */
+/** Bills and pensions, every few days at midnight. Homes get their repairs out of the lumber yards; a letter says how it went. */
 export function runBills(c) {
   let total = 0, count = 0;
   for (const h of c.s.households) {
-    for (const id of h.members) if (c.s.people[id].retired) earn(c, h, c.k.economy.pensionPerCycle, 'pension');
+    let pension = 0;
+    for (const id of h.members) if (c.s.people[id].retired) { earn(c, h, c.k.economy.pensionPerCycle, 'pension'); pension += c.k.economy.pensionPerCycle; }
+    const earned = (h.ledger.pay || 0) + (h.ledger.handson || 0), since = earned - (h.paidBefore || 0), rep = useRepairs(c, h);
+    h.paidBefore = earned;
     charge(c, h, h.bill, 'bills');
+    if (rep.short) charge(c, h, rep.short, 'repairs');
+    sendMail(c, h, 'statement', { bill: h.bill, pay: since, pension, planks: rep.used, short: rep.short, money: h.money });
     total += h.bill; count++;
   }
   log(c, 'bills', { households: count, total });

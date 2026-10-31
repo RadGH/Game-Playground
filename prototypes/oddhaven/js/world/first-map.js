@@ -39,4 +39,16 @@ export const FIRST_MAP = {
       via: [[-850, 40], [-640, 170], [-340, 60], [-130, -20], [270, -20], [560, -170], [800, -60]] },
   ],
   trees: { count: 2400, street: 40 },
+  // Timber Lane (M4): one lane off the north-east corner of Oddhaven to the mill and the wood behind it. Only added to, so every
+  // older road and building keeps its id. The layout is data, in world metres; the sim reads the same numbers (town.timber).
+  timber: {
+    name: 'Wend Wood', y: 11.5, gate: [-950, -120], radius: 165,
+    link: { id: 'timber-lane', name: 'Timber Lane', from: 'oddhaven:3,0', via: [[-1000, -66]] },
+    camp: { x: -893, z: -258, w: 13, d: 10 },      // the loggers' hut, on the forest's south edge
+    mill: { x: -985, z: -172, w: 16, d: 11 },      // the mill office, west of the saw benches
+    forest: { x: -928, z: -310, cols: 9, rows: 8, step: 6.4 },
+    landing: [-930, -263], lever: [-925.5, -263], deck: [-934, -219], rack: [-908, -160], truck: { x: -925, z: -136, yaw: 1.5708 },
+    benches: [{ z: -200 }, { z: -187 }, { z: -174 }],   // a saw bench each: logs feed in at the west end, boards come off the east end
+    benchX: { infeed: -945, lever: -936, blade: -934, out: -922 },
+  },
 };

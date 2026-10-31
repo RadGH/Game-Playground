@@ -57,6 +57,18 @@ test('every number in balance.json is read by the sim', () => {
   let tr = null;
   for (let i = 0; i < 3000 && !tr; i++) { sim.tick(); tr = sim.state.trips.find(t => t.v > 3); }
   if (tr) { const p = sim.state.people.find(q => q.at >= 0 && !q.hold), id = p.id; sim.tick([{ kind: 'take', who: id }]); p.hold.ride = tr.id; (tr.riders ||= []).push(id); sim.tick([{ kind: 'rideOut', who: id }]); for (let i = 0; i < 40; i++) sim.tick(); sim.tick([{ kind: 'release' }]); }
+  // M4: a player's hands on the timber chain
+  const T = sim.context.town.timber, onShift = () => sim.state.crew.map(id => sim.state.people[id]).find(p => p.job === 'logger' && p.act);
+  for (let i = 0; i < 4000 && !onShift(); i++) sim.tick();
+  const L = onShift();
+  assert.ok(L, 'nobody on shift');
+  {
+    const tree = sim.state.sites.trees.findIndex(x => x.st === 0), at = T.trees[tree];
+    sim.tick([{ kind: 'take', who: L.id }]);
+    sim.tick([{ kind: 'pos', people: [[L.id, at.x, at.z, 0]] }]);
+    for (const q of [1, 0.6, 0]) { sim.tick([{ kind: 'work', who: L.id, verb: 'swing', tree, q }]); sim.tick(); sim.tick(); }
+    sim.tick([{ kind: 'release' }]);
+  }
   sim.save();
   sim.catchUp(1000);
   const dead = want.filter(p => !reads.has(p));

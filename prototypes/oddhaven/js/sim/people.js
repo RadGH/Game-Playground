@@ -17,6 +17,8 @@ import { meet } from './feelings.js';
 import { startDrive } from './traffic.js';
 import { claimSlot, claimFloor, lineUp, releaseSpot, spotRow } from './spots.js';
 import { roomLight } from './wiring.js';
+import { clockIn, clockOut, chainOf, runWake } from './work.js';
+import { finishStir, stirStarted } from './stir.js';
 
 export const NEVER = 2147483647;
 
@@ -51,7 +53,7 @@ export function buildSchedule(c, p) {
   p.sch = { wake: w, bed: (w - k.sleepHours * 60 + 1440) % 1440 };
 }
 
-const isWorkDay = (job, p, day) => { const [on, off] = job.days; return ((day + p.dayOffset) % (on + off)) < on; };
+export const isWorkDay = (job, p, day) => { const [on, off] = job.days; return ((day + p.dayOffset) % (on + off)) < on; };
 
 /** The next shift this person can still usefully attend from where they are: { start, end, leave } in ticks, or null. */
 export function nextShift(c, p) {
@@ -124,7 +126,11 @@ export function finishAct(c, p) {
   } else if (a.id === 'home_block' || a.id === 'morning') {
     swapNumbers(c, p, c.s.households[p.household].members);
   }
-  if (a.id === 'chat' && act.with >= 0 && act.lead) {
+  if (a.id === 'site_work') {
+    if (p.sh?.keep) p.sh.keep = false; else clockOut(c, p);       // taken over or out on a run: the shift stays open
+  }
+  if (a.id === 'chat' && act.lead && act.stir) finishStir(c, p, act);
+  else if (a.id === 'chat' && act.with >= 0 && act.lead) {
     const other = c.s.people[act.with], tone = meet(c, p, other, c.k.feelings.chatGain);
     say(c, 'talk', { a: p.id, b: other.id, tone });
     if (tone === 'quarrel') log(c, 'quarrel', { a: p.id, b: other.id, place: act.place });
@@ -138,7 +144,7 @@ function swapNumbers(c, p, group) {
   if (other !== p.id) meet(c, p, c.s.people[other], c.k.feelings.backgroundGain);
 }
 
-function startAct(c, p, a, place, until, extra = null) {
+export function startAct(c, p, a, place, until, extra = null) {
   const t = c.s.t, placeRec = c.places[place];
   if (a.slot) slotUsers(c, place, a.slot).push(p.id);
   if (a.cost) { const h = c.s.households[p.household]; charge(c, h, a.cost, a.tags?.includes('treat') ? 'treats' : 'food'); }
@@ -192,6 +198,7 @@ function goToWork(c, p, shift) {
     addMoodlet(c, p, 'late', -0.06, 6);
   }
   if (t >= shift.end) return false;
+  if (chainOf(c, p)) { clockIn(c, p, shift); startAct(c, p, c.actionById.site_work, p.work, shift.end, null); p.act.start = Math.max(t, shift.start); p.wpos ??= [c.places[p.work].x, c.places[p.work].z]; return true; }
   startAct(c, p, a, p.work, shift.end, null);
   p.act.start = Math.max(t, shift.start);
   return true;
@@ -297,10 +304,10 @@ function runOrder(c, p) {
   if (o.kind === 'go') goal = { a: 'idle', place: o.place, until: c.s.t + travelTicks(c, p, p.at, o.place) + c.clock.ticks(c.k.autonomy.idleMinutes) };
   else if (o.kind === 'use') goal = { a: o.action, place: o.place ?? resolveSite(c, p, c.actionById[o.action], c.clock.minute(c.s.t))?.id };
   else if (o.kind === 'home') goal = { a: 'idle', place: p.home, until: c.s.t + travelTicks(c, p, p.at, p.home) + c.clock.ticks(c.k.autonomy.idleMinutes) };
-  else if (o.kind === 'chat') {
+  else if (o.kind === 'chat' || o.kind === 'stir') {
     const other = c.s.people[o.person];
     if (other.hold || other === p) { say(c, 'order.failed', { who: p.id, order: o }); return false; }   // somebody is playing them: they cannot be cornered
-    if (other.at === p.at) { joinChat(c, p, other); say(c, 'order.done', { who: p.id, kind: o.kind }); return true; }
+    if (other.at === p.at) { joinChat(c, p, other, o.stir); say(c, 'order.done', { who: p.id, kind: o.kind }); return true; }
     // They are elsewhere: go to them, and look again on arrival. They may have moved on, so give up after a few tries.
     o.tries = (o.tries || 0) + 1;
     if (o.tries <= c.k.orders.chaseTries) {
@@ -320,15 +327,16 @@ function runOrder(c, p) {
   return false;
 }
 
-function joinChat(c, p, other) {
-  const a = c.actionById.chat, until = c.s.t + c.clock.ticks(a.minutes);
+function joinChat(c, p, other, stir = null) {
+  const a = c.actionById.chat, until = c.s.t + c.clock.ticks(stir ? c.d.stir.minutes : a.minutes);
   finishAct(c, other);
   if (other.at < 0) return;
   // two people talking stand face to face, indoors or out, and go together
   const place = c.places[p.at], out = !place.plan || rand(c.s) < c.k.autonomy.outdoorChance;
   const pair = out ? null : claimFloor(c, p, place, other);
-  startAct(c, p, a, p.at, until, { with: other.id, lead: true, out: out || !pair, ...(pair ? { spot: pair[0] } : null) });
+  startAct(c, p, a, p.at, until, { with: other.id, lead: true, out: out || !pair, ...(stir ? { stir } : null), ...(pair ? { spot: pair[0] } : null) });
   startAct(c, other, a, p.at, until, { with: p.id, out: out || !pair, ...(pair ? { spot: pair[1] } : null) });
+  if (stir) stirStarted(c, p, other, stir);
 }
 
 // ---- the loop
@@ -354,6 +362,7 @@ export function wakeUp(c, p) {
     if (t < p.trip.end) { p.wake = p.trip.end; return; }
     endTrip(c, p);
   }
+  if (p.run && runWake(c, p)) return;
   if (p.goal) {
     const g = p.goal;
     p.goal = null;

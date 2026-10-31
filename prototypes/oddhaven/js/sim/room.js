@@ -58,6 +58,7 @@ export function createRoom({ data, town, seed = 1, save = null, paused = false }
         if (cmd.kind === 'focus') { cl.focus = { points: cmd.points || [], party: cmd.party || [] }; mergeFocus(); } else driver.command({ ...cmd, owner: id });
       } else if (msg.type === 'control') { cl.playing = !!msg.on; driver.setControlled([...clients.values()].some(x => x.playing)); }
       else if (msg.type === 'inspect') cl.send({ type: 'inspected', person: driver.inspect(msg.id) });
+      else if (msg.type === 'phone') cl.send({ type: 'phoned', phone: driver.phone(msg.household, msg.who) });
       else if (msg.type === 'health') cl.send(health(msg.id));
       else if (msg.type === 'save') cl.send({ type: 'saved', id: msg.id, text: sim.save(msg.now ?? null), hash: sim.hash() });
       else if (msg.type === 'resend') driver.resend();

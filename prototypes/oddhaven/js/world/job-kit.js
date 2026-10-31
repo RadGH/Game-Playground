@@ -109,6 +109,7 @@ export function promptFire({ me, lv, carry, F, doors, k, who, inCab, here, aim, 
     if (nearHydrant && !C.hooked) return { label: 'CONNECT', cmd: { verb: 'hook' }, target: C.hydrant, hint: 'Connect the hose to the hydrant' };
     if (!C.hooked && C.tank <= 0) return { target: C.hydrant, hint: 'The tank is dry. Connect to the hydrant' };
     if (aim) return { label: 'SPRAY', hold: true, room: aim, target: null, hint: `Hold the button and steer with the stick.${C.hooked ? '' : ` Tank: ${C.tank} s`}` };
+    if (doors.up) return { target: doors.up.at, up: doors.up.lv, hint: `The fire is on ${doors.up.lv ? `floor ${doors.up.lv}` : 'the ground floor'}. Take the lift` };
     return { target: doors.fire ?? door, hint: 'Get the hose on the fire' };
   }
   if (dist2(me, C.spot.x, C.spot.z) <= 6.5 && C.hose !== who) return { label: 'TAKE HOSE', cmd: { verb: 'hose' }, target: [C.spot.x, C.spot.z], hint: `Take the hose off the engine. Tank: ${C.tank} s of water` };

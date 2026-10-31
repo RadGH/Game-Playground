@@ -295,6 +295,7 @@ test('the prompts: the same words for every state of a fire, and the hose finds 
   assert.equal(promptFire({ ...base, me: [0, 39], carry: 'person' }).label, 'SET DOWN');
   assert.equal(promptFire({ ...base, me: [0, 28], doors: { ...doors, jam: [{ id: 'd0', x: 0, z: 29, lv: 0, hits: 1 }] } }).timed, 'swing');
   assert.equal(promptFire({ ...base, me: [5, 5], F: { ...F, call: { ...C, st: 'drive' } }, inCab: true }).label, undefined);
+  assert.match(promptFire({ ...base, me: [0, 28], carry: 'hose', doors: { ...doors, up: { lv: 2, at: [3, 30] } } }).hint, /floor 2/);
   const at = (x, z) => (z > 5 ? 'hot' : z > 2 ? 'cold' : null);
   assert.equal(aimedRoom({ me: [0, 0], yaw: 0, lv: 0, reach: 12, at, heat: id => (id === 'hot' ? 1 : 0) }), 'hot');
   assert.equal(aimedRoom({ me: [0, 0], yaw: Math.PI, lv: 0, reach: 12, at, heat: () => 1 }), null);

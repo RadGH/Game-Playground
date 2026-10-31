@@ -20,7 +20,7 @@ const STROLL_METRES_PER_TICK = 0.45;
 const FULL = 10, STAND = 60, WALK_CLIP_SPEED = 2.3, BODY_SCALE = 1.35;   // Chibi bodies are built a metre and a bit tall: next to a car and a door that reads as a toddler
 const CLOSED = new Set(['sedan', 'semi_truck']);                 // nobody can see in: a body would be wasted on the driver
 
-export function createPeopleView({ THREE, scene, world, town, looks, paths, cars, carTypes, vdefs, indoors = null, floorOf = null, fullMax = FULL, standInMax = STAND }) {
+export function createPeopleView({ THREE, scene, world, town, looks, paths, cars, carTypes, vdefs, indoors = null, floorOf = null, timber = null, fullMax = FULL, standInMax = STAND }) {
   const group = new THREE.Group(); group.name = 'people'; scene.add(group);
   const stand = createStandIns({ THREE, cap: standInMax }), marks = createMoodMarks({ THREE, cap: fullMax + standInMax });
   group.add(stand.mesh, marks.mesh);
@@ -46,8 +46,9 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
   // ---- where somebody is, right now. Returns false if they cannot be seen.
   const carByDriver = new Map();
   function locate(p, r, tick, out) {
-    out.walking = false; out.anim = 'idle'; out.car = null; out.seat = 0; out.k = 1; out.inside = false; out.lie = false; out.lv = 0;
+    out.walking = false; out.anim = 'idle'; out.car = null; out.seat = 0; out.k = 1; out.inside = false; out.lie = false; out.lv = 0; out.carry = null;
     const trip = p.trip, roster = town.roster;
+    if (p.a === 'site_work' && timber && p.at >= 0) return timber.place(p, tick, out);
     if (trip?.mode === 'held') {
       if (self.hands?.spot(p.i, out)) return true;
       // somebody else's: where their browser last said, smoothed
@@ -161,9 +162,19 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
     busy = false;
   }
 
+  // an axe in the hand while they chop: a child of the hand bone, so the body stays one template (recon "Tools in the hand")
+  const axeGeo = (() => { const haft = new THREE.BoxGeometry(0.05, 0.05, 0.85); haft.translate(0, 0, 0.32); const blade = new THREE.BoxGeometry(0.05, 0.26, 0.16); blade.translate(0, 0.1, 0.68); const g = new THREE.BufferGeometry(); const a = haft.toNonIndexed(), b = blade.toNonIndexed(); g.setAttribute('position', new THREE.Float32BufferAttribute([...a.attributes.position.array, ...b.attributes.position.array], 3)); g.computeVertexNormals(); return g; })();
+  const axeMat = new THREE.MeshLambertMaterial({ color: '#8a8f94' });
+  function toolFor(s, on) {
+    if (!on) { if (s.axe) s.axe.visible = false; return; }
+    const bone = s.actor.skeleton.bones.find(b => b.name === 'handR'); if (!bone) return;
+    if (!s.axe) { s.axe = new THREE.Mesh(axeGeo, axeMat); s.axe.scale.setScalar(1.5); }
+    if (s.axe.parent !== bone) bone.add(s.axe);
+    s.axe.visible = true;
+  }
   const box = new THREE.Box3();
   const stats = { bodies: 0, standIns: 0, outside: 0, visibleRows: 0, indoors: 0 };
-  const seenList = [], wanted = new Set(), spots = new Map();
+  const seenList = [], wanted = new Set(), spots = new Map(), carryList = [];
   let shown = [], standList = [], clock = 1, tSeconds = 0;
   const self = {
     hands: null, group, stats, slots, pile: false, get shown() { return shown; }, spots,
@@ -252,6 +263,7 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
           } else { g.rotation.order = 'YXZ'; g.rotation.set(0, q.yaw, 0); g.position.set(q.x, q.y, q.z); }
         }
         s.actor.setAnim(q.anim);
+        toolFor(s, q.anim === 'lifeChop');
         s.actor.setRate?.(q.walking ? Math.min(3.2, Math.max(0.7, (q.speed || 1.4) * simSpeed / WALK_CLIP_SPEED / BODY_SCALE)) : 1);
         const d = camera.position.distanceTo(g.position);
         s.tick += dt;
@@ -259,15 +271,20 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
         if (!q.car && !(self.hands?.on && s.pid === self.hands.me)) mark(q, p, 2.35);
         if (s.pid === self.selected) ringAt = q;
       }
+      carryList.length = 0;
+      const load = q => { if (q?.carry === 'log') carryList.push({ x: q.x + Math.cos(q.yaw) * 0.42, y: q.y + 2.05, z: q.z - Math.sin(q.yaw) * 0.42, yaw: q.yaw }); };
+      for (const s of slots) if (s.pid >= 0) load(spots.get(s.pid));
       let n = 0;
       for (const p of standList) {
         const q = spots.get(p.i);
         if (!q || !where(p, tick, q) || q.car) continue;
         const col = looks.colours(roster.people[p.i]);
+        load(q);
         stand.set(n++, q, col, (q.inside ? Math.min(1.05, DOOR_CLEAR / 1.6 / col.scale) : BODY_SCALE) * (q.k ?? 1));
         mark(q, p, 2.3 * col.scale);
         if (p.i === self.selected) ringAt = q;
       }
+      timber?.carrying(carryList);
       stand.commit(n, tSeconds); marks.commit(mn);
       if (ringAt) { ring.visible = true; ring.position.set(ringAt.x, ringAt.y + 0.04, ringAt.z); ring.scale.setScalar(Math.max(1, zoom * 0.018)); } else ring.visible = false;
       if (self.selected >= 0) { const q = spots.get(self.selected); self.selectedSpot = q && !q.hidden ? q : null; } else self.selectedSpot = null;

@@ -22,6 +22,16 @@ export const TOP25 = {
   sweater: { sleeve: 'long', collar: 'round', front: 'none', hem: 'none', cuffs: 'cuff', name: 'Sweater', alias2d: 'hoodie' },
   cardigan: { sleeve: 'long', collar: 'v', front: 'buttons', hem: 'short', belt: 'none', cuffs: 'cuff', name: 'Cardigan', alias2d: 'vest' },
   overalls: { sleeve: 'short', collar: 'round', front: 'apron', hem: 'none', shirt: true, under: true, name: 'Overalls', alias2d: 'apron' },
+  // Oddhaven M4, modern clothes batch 1: work clothes. `front: 'hivis'` is a new branch in chibi2-body.js that only these ids reach; color2 = the silver tape
+  hi_vis_vest: { sleeve: 'rolled', collar: 'v', front: 'hivis', hem: 'none', shirt: true, name: 'Hi-vis vest', alias2d: 'vest' },
+  hi_vis_jacket: { sleeve: 'long', collar: 'high', front: 'hivis', hem: 'none', cuffs: 'cuff', name: 'Hi-vis jacket', alias2d: 'hoodie' },
+  work_shirt: { sleeve: 'rolled', collar: 'lapels', front: 'buttons', hem: 'none', name: 'Work shirt', alias2d: 'tshirt' },
+  coveralls: { sleeve: 'long', collar: 'lapels', front: 'seam', hem: 'none', belt: 'plain', cuffs: 'cuff', name: 'Coveralls', alias2d: 'hoodie' },
+  scrubs: { sleeve: 'short', collar: 'v', front: 'pocket', hem: 'none', name: 'Scrubs', alias2d: 'tshirt' },
+  chef_jacket: { sleeve: 'long', collar: 'high', front: 'buttons', hem: 'none', cuffs: 'cuff', name: 'Chef jacket', alias2d: 'tshirt' },
+  shop_apron: { sleeve: 'short', collar: 'round', front: 'apron', hem: 'none', shirt: true, under: true, name: 'Shop apron', alias2d: 'apron' },
+  uniform_shirt: { sleeve: 'short', collar: 'lapels', front: 'buttons', hem: 'none', belt: 'wide', name: 'Uniform shirt', alias2d: 'tshirt' },
+  turnout_coat: { sleeve: 'long', collar: 'high', front: 'hivis', hem: 'short', belt: 'none', cuffs: 'cuff', name: 'Turnout coat', alias2d: 'open_coat' },
 };
 
 export const BOTTOM25 = {
@@ -32,6 +42,9 @@ export const BOTTOM25 = {
   cargo_pants: { leg: 1, belt: true, loose: true, name: 'Cargo trousers', alias2d: 'baggy' },
   joggers: { leg: 0.94, loose: true, name: 'Joggers', alias2d: 'leggings' },
   pencil_skirt: { leg: 0, belt: true, garment: 'skirt', length: 0.46, name: 'Pencil skirt', alias2d: 'skirt' },
+  // Oddhaven M4
+  work_trousers: { leg: 1, belt: true, loose: true, name: 'Work trousers', alias2d: 'baggy' },
+  scrub_trousers: { leg: 0.96, loose: true, name: 'Scrub trousers', alias2d: 'leggings' },
 };
 
 export const SHOE25 = {
@@ -40,6 +53,9 @@ export const SHOE25 = {
   soft_boots: { shaft: 0.6, foot: 'slipper', name: 'Soft boots (no sole)', alias2d: 'slippers' },
   dress_shoes: { shaft: 0.08, foot: 'pointed', name: 'Dress shoes', alias2d: 'shoes' },
   work_boots: { shaft: 0.34, foot: 'boot', cuff: true, name: 'Work boots', alias2d: 'boots' },
+  // Oddhaven M4
+  steel_toes: { shaft: 0.3, foot: 'boot', name: 'Steel-toe boots', alias2d: 'boots' },
+  kitchen_clogs: { shaft: 0.06, foot: 'pointed', name: 'Kitchen clogs', alias2d: 'shoes' },
 };
 
 /** Capes built in chibi2-gear.js buildCape for these ids. */

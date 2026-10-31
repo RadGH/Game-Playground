@@ -6,7 +6,7 @@
 //   god.update(dt, input, active)     god.target  god.dist    god.goTo(x, z)
 const PITCH = 1.2, MIN = 11, MAX = 330;   // steep: a five-storey block must not hide the street behind it
 
-export function createGod({ THREE, camera, canvas, onTap, limit = 1500, groundY = () => 8 }) {
+export function createGod({ THREE, camera, canvas, onTap, onGrab = null, limit = 1500, groundY = () => 8 }) {
   const self = { target: { x: 0, z: 0 }, dist: 26, yaw: 0, follow: null, active: false, moved: 0 };
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
   const place = () => {
@@ -30,15 +30,18 @@ export function createGod({ THREE, camera, canvas, onTap, limit = 1500, groundY 
 
   // ---- fingers and the mouse: the ground under the finger stays under the finger
   const fingers = new Map();
-  let down = null, pinch = null, tapOK = false;
+  let down = null, pinch = null, tapOK = false, grabbed = null;
   const pointerDown = e => {
     if (!self.active || e.button === 2) return;    // the right button turns the camera (main.js)
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { canvas.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
+    // a finger that lands on a person is dragging that person (Stir), not the town
+    if (fingers.size === 1 && onGrab?.down(e.clientX, e.clientY)) { grabbed = e.pointerId; down = null; return; }
     if (fingers.size === 1) down = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: 0, ground: groundUnder(e.clientX, e.clientY) };
     else { down = null; pinch = null; }
   };
   const pointerMove = e => {
+    if (grabbed === e.pointerId) { onGrab.move(e.clientX, e.clientY); return; }
     const f = fingers.get(e.pointerId); if (!f || !self.active) return;
     const dx = e.clientX - f.x, dy = e.clientY - f.y;
     f.x = e.clientX; f.y = e.clientY;
@@ -68,6 +71,7 @@ export function createGod({ THREE, camera, canvas, onTap, limit = 1500, groundY 
   const pointerUp = e => {
     if (!fingers.has(e.pointerId)) return;
     fingers.delete(e.pointerId);
+    if (grabbed === e.pointerId) { grabbed = null; tapOK = !onGrab.up(e.clientX, e.clientY, e.type === 'pointerup'); return; }
     if (fingers.size < 2) pinch = null;
     tapOK = !!(down && e.type === 'pointerup' && down.moved <= 9 && e.timeStamp - down.t < 500);
     if (!fingers.size) down = null;

@@ -8,7 +8,7 @@ import { peekNeeds } from './needs.js';
 import { happening } from './happening.js';
 
 /** The site as the page needs it: [st, cuts, logs, felled at, direction] a tree. */
-const siteView = (S, cars) => ({ trees: S.trees.map(tr => [tr.st, tr.cuts, tr.logs, tr.t, tr.dir]), landing: S.landing, cart: S.cart, deck: S.deck, benches: S.benches.map(b => [b.log, b.cuts, b.out, b.by]), rack: S.rack, yards: S.yards, made: S.made, truckLoad: cars.reduce((n, car) => n + (car.load || 0), 0) });
+const siteView = (S, cars) => ({ trees: S.trees.map(tr => [tr.st, tr.cuts, tr.logs, tr.t, tr.dir]), landing: S.landing, cart: S.cart, deck: S.deck, benches: S.benches.map(b => [b.log, b.cuts, b.out, b.by]), rack: S.rack, yards: S.yards, made: S.made, trucks: Object.fromEntries(cars.filter(car => car.company).map(car => [car.id, car.load])) });
 const dp1 = v => Math.round(v * 10) / 10;
 const dp2 = v => Math.round(v * 100) / 100;
 

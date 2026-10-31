@@ -54,6 +54,8 @@ M2, in `control.js` (every one takes `owner`, default `solo`; a room stamps it):
 
 M3, in `wiring.js`: `press` `{ who, building, thing }` and `plate` `{ who, building, thing, on }`, within `control.pressMeters` of the thing. `pos` rows gain `lv, inside` (floor, place id). `take` from a room puts them at their spot, with `lv`.
 
+M4: `work` `{ who, verb, tree?, bench?, cart?, q? }` is a player's hands on the timber chain (`swing pick drop pull load unload`, work.js). `setJob` `{ who, job }` takes an opening. `mailRead` `{ household, id }`. An `order` may be `{ kind:'stir', person, stir }` with `stir` one of `data/stir.json`'s kinds. Worker and room also answer `{ type:'phone', household, who }` with `{ type:'phoned', phone }`.
+
 A bad command never throws; it emits `cmd.refused`.
 
 ## Events
@@ -82,6 +84,12 @@ Wiring (`wiring.js`, `data/wiring.json`): a thing fires an event, a wire turns i
 
 Saves: v3 adds `s.mech` and act spots. A v1 or v2 save is upgraded on load and everyone indoors is given a spot (`tests/sim/indoors.test.js` loads a real one, `tests/fixtures/save-v2.json.gz`).
 
+## Jobs (M4)
+
+`work.js` runs a chain on `s.sites`; `c.town.timber` is the layout. A worker has `p.sh` (the open shift), `p.task`, `p.wpos`, `p.carry`. `p.sh` splits a shift into the sim's ticks and a player's, and clockOut pays each its own way. `site_work` is the outdoor action a chain worker holds; it has no slot, so a crew can be any size. `p.run` is a truck run: the shift stays open while the driver is off the site. `chainProblems` (in the audit) proves the books every check. A company truck is a car in `s.cars` with `company: true`, `base`, `load`; it is not on the household's list.
+
+Saves: v4 adds `s.sites`, `s.crew`, `h.mail`, `h.book`, and the two timber places on the END of the places list, so older ids keep their meaning. A v3 save moves its loggers and sawyers to the real site, and two sawyers become drivers (`fitV3`). `tests/sim/wage.test.js` loads a real one.
+
 ## How it works
 
 - **One record, three cadences.** A person holds where they are (`at` place, or a `trip`), what they do (`act`) and when they
@@ -99,4 +107,4 @@ Saves: v3 adds `s.mech` and act spots. A v1 or v2 save is upgraded on load and e
 
 ## Not here yet
 
-Buses, memories, relations beyond the six numbers. `job.physical` is data only until M4.
+Buses, memories, relations beyond the six numbers. `job.physical` is read only for the timber jobs (`job.chain`).

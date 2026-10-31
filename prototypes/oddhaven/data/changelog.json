@@ -1,6 +1,22 @@
 {
  "entries": [
   {
+   "id": "m4-first-wage",
+   "date": "2026-10-31",
+   "title": "First wage",
+   "items": [
+    "There is a timber yard now. Take Timber Lane out of the north-east corner of Oddhaven to Wend Wood and Wend Mill.",
+    "Take over a logger and do the job: walk up to a marked tree, swing with the needle in the middle until it comes down, carry the logs on your shoulder to the landing, and pull the lever to send the cart to the mill.",
+    "Take over a sawmill hand: carry a log to the bench, pull the lever as it lines up with the blade, stack the boards on the rack. A timber driver takes them to the lumber yard in the truck.",
+    "Nobody playing? The crew does the same work on the same trees. Take someone over in the middle of a cut and the half-cut tree is still half cut, and hand back and they carry on.",
+    "Doing the work yourself pays about a quarter more. Boards go to the lumber yards, and homes use them for repairs on bills day.",
+    "The Phone: bank, jobs, mail, map, calendar and what is going on right now. Bills, wages, promotions and tow gnome invoices all come as real letters. You can take a new job from it too.",
+    "Happening now shows the busiest things in town. Tap one to go and look.",
+    "Stir things up: drag one person onto another to introduce them, set up a date, start a row or patch it up.",
+    "New work clothes: hi-vis vests, hard hats, coveralls, scrubs, chef jackets, aprons and uniforms."
+   ]
+  },
+  {
    "id": "m3-doors-open",
    "date": "2026-10-30",
    "title": "Doors open",

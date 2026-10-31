@@ -6,12 +6,13 @@ in it.** The spec is `docs/PLAN.md` (rules in §0, decisions in §2, milestones 
 
 Credit: Radley Sustaire (independent). Sandbox. Not listed on games.radgh.com until he says so.
 
-## Where it stands: M3 "Doors open"
+## Where it stands: M4 "First wage"
 
 300 people in 100 households live in two towns, whether you watch or not. Pick a household, watch from a god camera, tap
 anyone, give orders, or press **Take over** and be them: walk, drive their car, bring a party, summon a car, hand back and read
 what you did. "Drive" in town view still hands you the free M0 test car, which now counts to traffic. Every building opens: walk in, or look down in town
 view and the shell drops away. People sleep in their own beds, queue for the shower, serve at tills; things can be pressed; the Rift Lodge has a test room.
+Timber Lane leads to Wend Mill and Wend Wood: trees fall, logs go to the mill, boards go to the lumber yards and into homes, and that chain runs the same whether a crew of sim workers does it or you do. Everyone has a Phone (bank, jobs, mail, map, calendar, Happening now), and in town view you can drag one person onto another to Stir.
 
 * Open: `prototypes/oddhaven/` on 8400 (stable) or 8401 (dev). `?play=1` skips the gallery (or `?play=<premade id>`),
   `?tier=low|high` forces the graphics tier, `?touch=1` shows the driving controls on a desktop.
@@ -57,9 +58,13 @@ js/client/       the page
   drive.js         the Rapier cars, the cameras, solid boxes that ride along with the nearest rail cars
   hands.js         the person you play: walking, tap to walk, cars live and back, party, summon, the camera; hands-hud.js its buttons
   recap.js         the "what did I just do?" card from the sim's log; keynav.js menus by keyboard
+  timber-view.js   the timber site you can see: merged rails, benches and racks, then six instanced pools (trees, stumps, logs, boards, the moving parts, the marker)
+  job-hands.js     a job in your hands: what the big button does, the needle, the marked target. ../world/job-kit.js is the pure half
+  phone.js         the Phone: apps on the same sheet as every list. phone-text.js the words of letters, the statement, Happening now (pure)
   touch.js, shell.js, perf.js, soak.js, gfx-tier.js
 js/sim/          the town: pure and seeded (README-sim.md). Runs in the Worker; the page holds only a mirror. control.js = being played; room.js = several clients;
                  interior.js = planInterior, interior-nav.js = the way round a plan, spots.js = who stands where, wiring.js = things that fire and wires that act
+                 work.js = the timber chain both ways, mail.js = letters, stir.js = scenes, phone.js = what the Phone reads, happening.js = the live list
 server/main.mjs  tiny dev room server, port 8561
 data/            sim data, premades.json (the gallery), changelog.json, vehicle-extra.json
 ../../lingo/data/packs/oddhaven.json   words and 177 lines
@@ -121,6 +126,26 @@ Wiring: `data/wiring.json`, by kind of building; `js/sim/wiring.js` runs it. Lig
 
 All doors: `data/doors.json`, written by `tools/list-doors.mjs`. Biggest body of each race, measured on the real model: `data/race-sizes.json`, `tools/measure-races.mjs`.
 
+### Jobs
+
+`js/sim/work.js` is the chain. A person on shift has a task, and a task is the same step whoever does it: the sim runs steps at a fixed pace, a player's `work` command runs the same step from where the browser says they stand. So a half-cut tree stays half cut, the log on a shoulder is still there at hand-back, and `audit.js` checks on every run that logs and boards add up. A log always makes `planksPerLog` boards; a bad timing costs time, never goods.
+
+Chain: tree -> log on the ground -> carried to the landing -> cart on rails to the mill deck -> carried to a saw bench -> lever pulls make boards -> bundle carried to the rack -> truck to a lumber yard -> homes use them on bills day. A full rack, deck or yard holds the chain up rather than losing anything. Felled stumps grow back after `regrowHours`.
+
+Pay: the sim pays by the hour. A step done by hand earns the seconds the sim would have spent on it, paid at `work.handsPay` (1.25), and credit can never pass the time you held the shift, so working faster than the sim does not pay more, and standing about pays nothing. Time with nothing to do counts as worked. Only the timber jobs are hands-on so far; everyone else still pays as before if taken over.
+
+`js/world/job-kit.js` is the reusable kit: swing, carry and lever. A later job adds a row to `promptFor`, not a game.
+
+Keys: E, X on a pad, or the big button does whatever it names. A log on your shoulder takes you down to 0.72 of your speed. Taking a hands-on worker before their shift, walk onto the site in shift time and you clock in.
+
+### The Phone, mail, Happening now, Stir
+
+Phone: the button in town view (under the !), Phone in the hands bar, P on keys, Back on a pad in town view, Y list on a pad when playing. The apps read `town.phone(household, who)` once as they open. Mail is facts from the sim (`h.mail`), worded by `phone-text.js`. Letters: statement every bills day, payslip for a shift worked by hand, promotion, mishap, tow, new job, friends, Stir.
+
+Happening now (`happening.js`) is worked out from what is live and the log's last two hours, sent every four seconds, never saved. The top row is the pill in town view; nothing pauses and nothing interrupts.
+
+Stir (`stir.js`, `data/stir.json`): drag a person onto a person in town view (zoomed in under 70 m), or tap someone with a person picked: the list has the same four scenes, so keys and pads reach them. A scene is an order and then a chat with a result.
+
 ### Vehicles and the budget
 
 A sedan is 17 draw calls as built, so traffic never draws one. `bakeVehicle` builds each type once at load and flattens it
@@ -150,6 +175,8 @@ rail -> live -> rail car, frame by frame: 26 m/s (no jump). Save moved Worker ->
 
 M3 on this VM: every interior (836 views: every floor of every building, four turns), low 28 draws / 105k triangles worst, high 33 / 152k. One open floor is about 3k triangles at most. 10 days at 40x clean, 200 hops median 250 ms, worst 319. A family's day: closest two bodies 0.62 m.
 
+M4 on this VM: see `docs/oddhaven.md` "Measured" (the same numbers, kept in one place).
+
 ## Tests
 
 * `node --test prototypes/oddhaven/tests/*.test.js prototypes/oddhaven/tests/sim/*.test.js` (also part of `npm run test:unit`).
@@ -162,11 +189,12 @@ M3 on this VM: every interior (836 views: every floor of every building, four tu
 * `tests/hands.spec.js`: M2 end to end, the 200-hop test, phone stick, keyboard and controller menus, budget with a party. `tests/coop.spec.js`: the two-tab
   smoke test and a real save moved Worker -> room -> Worker; starts its own server on 8561. **Every milestone from M2 runs it.** `tests/room.test.js`, `tests/hands.test.js`, `tests/sim/control.test.js` are the node half.
 * `tests/doors.spec.js`: M3 end to end, phone and desktop, a real old save, a drawn family day, the budget across every interior. `tests/doors.test.js` every race through every door; `tests/interior.test.js` plans over seeds; `tests/sim/indoors.test.js`, `tests/sim/wiring.test.js` the sim half.
+* `tests/wage.spec.js`: M4 end to end, a whole logging shift by bot on the real keys, the mill by touch, the Phone in portrait, Stir by drag, keys and controller, the budget at the site, a real v3 save. `tests/sim/wage.test.js` is the node half, and holds the 30-day rule 4 test. `tests/fixtures/save-v3.json.gz` is a real old save; never regenerate it.
 * `window.gameEye`: `state()` (with `sim`, `god`, `talk`, `hands`), `take(id)`, `handBack()`, `use()`, `partyAdd(id)`, `swap(id)`, `summon(id)`, `putMe(x, z)`, `sweepHands()`, `saveText()`, `plan(building)`, `buildings()`, `mech(building, target)`, `spots()`, `parkedCars()`, `sweepIndoors()`, `goFloor(lv)`, `owner()`, `health()` (the sim's audit), `begin(id)`, `speed(x)`, `turbo(x)` (tests
-  only), `select(id, go)`, `goTo(x, z, dist)`, `who()`, `mirror()`, `roster()`, `screenOf(id)`, `tapThing(x, y)`, `save()`, `bark(id, intent)`,
+  only), `select(id, go)`, `goTo(x, z, dist)`, `who()`, `mirror()`, `roster()`, `screenOf(id)`, `tapThing(x, y)`, `save()`, `job()`, `site()`, `timber()`, `phone()`, `phoneApp(name)`, `now()`, `stir(a, b)`, `sweepTimber()`, `bark(id, intent)`,
   `say(id, text, opts)`, `parkOnBridge()`, `toDrive()`, `toGod()`, `pile(on)`, `sweep()`, `perf()`, `teleport`, `view`, `autopilot`.
 
 ## Not in yet
 
-Stir, the Phone, Moments (M4, M5). A rail car you hit is not knocked (M11). Rooms: dev only, no permissions, no leader takeback, no saved rooms (M8). Co-op lines would need Lingo in the room (M8). Party overflow walks; no second car drives itself. A party member's catch-up is a quick shrink and grow, not a see-through fade: fading a body's material recompiles shaders mid-frame. Gallery faces are the 2D paper doll of the same avatar; bodies in town are real Chibi 2.5.
+Moments (M5). Uniform changes: work clothes are worn all day, because a change rebuilds a body and M3 said that waits for indoors. Other jobs are not hands-on yet (M5, M9, M10). Site trees have no car collider, so a car drives through them. A rail car you hit is not knocked (M11). Rooms: dev only, no permissions, no leader takeback, no saved rooms (M8). Co-op lines would need Lingo in the room (M8). Party overflow walks; no second car drives itself. A party member's catch-up is a quick shrink and grow, not a see-through fade: fading a body's material recompiles shaders mid-frame. Gallery faces are the 2D paper doll of the same avatar; bodies in town are real Chibi 2.5.
 Rail cars still end at the junction: a parked car stands at home and the moving one fades out at the corner, nothing drives up the last few metres. Trucks are not drawn parked at a house. Bodies pass through each other while walking indoors (where they stand and sit is checked, not their paths). Stairs: none, flats have a lift. Upper floors of shops and offices are not rooms. Giants stoop as a scale change at the step, there is no ducking clip. Sim people use doors but only near-camera people press light switches.

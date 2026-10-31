@@ -68,7 +68,7 @@ export function setBill(c, h) {
 /** End of a shift: pay for the time actually on the job, grow the skill, and run the job's abstract result. `handsHours` were played, at `handsRate` (rule 3). */
 export function payShift(c, p, job, ticks, { handsHours = 0, handsRate = 1 } = {}) {
   const simHours = c.clock.hours(ticks), hours = simHours + handsHours;
-  if (hours <= 0) return 0;
+  if (hours <= 0) return { pay: 0, played: 0 };
   const h = c.s.households[p.household], rate = payRate(c, job, p), pay = Math.round(simHours * rate), played = Math.round(handsHours * rate * handsRate);
   earn(c, h, pay, 'pay');
   earn(c, h, played, 'handson');
@@ -81,7 +81,7 @@ export function payShift(c, p, job, ticks, { handsHours = 0, handsRate = 1 } = {
   const a = job.abstract;
   c.s.output[a.good] = (c.s.output[a.good] || 0) + a.outputPerHour * hours;
   if (rand(c.s) < a.risk * hours) { log(c, 'mishap', { who: p.id, job: job.id }); addMoodlet(c, p, 'mishap', -0.08, 8); }
-  return pay + played;
+  return { pay: pay + played, played };
 }
 
 /** Bills and pensions, every few days at midnight. Homes get their repairs out of the lumber yards; a letter says how it went. */

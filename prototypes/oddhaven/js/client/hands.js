@@ -6,6 +6,7 @@
 // W and up always mean the top of the screen (game-standards): the stick is turned by the camera's yaw (moveFromInput).
 import { createFeet, createTrail, moveFromInput, pathStep, needsCatchUp, PACE } from '../world/walker.js';
 import { routeInside, outsideDoor } from '../sim/interior-nav.js';
+import { CARRY_PACE, SWING_CLIP_SECONDS } from './../world/job-kit.js';
 import { toWorld, toLocal, FLOOR_H } from '../sim/interior.js';
 import { qrot } from '../../../roverlands/js/phys/vmath.js';
 
@@ -22,7 +23,7 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
   let clock = 0, path = null, seats = new Map(), camX = 0, camZ = 0, camY = 0, askedAt = 0, asking = -1, stopping = false, camD = CAM.near;
 
   const self = {
-    on: false, me: -1, car: null, view: 'near', yaw: 0, feet, you, party, recs, stats: { catchUps: 0, tapWalks: 0, summons: 0 }, hopMs: 0, moved: 0,
+    jobs: null, on: false, me: -1, car: null, view: 'near', yaw: 0, feet, you, party, recs, stats: { catchUps: 0, tapWalks: 0, summons: 0 }, hopMs: 0, moved: 0,
     riding: null,
     get pos() { return self.car ? self.car.veh.rb.translation() : you; },
     /** The building you are in, if any, with your unit: { box, plan, place }. */
@@ -60,6 +61,7 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
     /** E, X on a controller, or the button: the nearest thing to use, your car, the lift. */
     use() {
       if (!self.on) return;
+      if (self.jobs?.use()) return;
       if (self.riding != null) { if (!stopping) { stopping = true; town.cmd({ kind: 'rideOut', who: self.me }); ui.say('They pull over to let you out.'); } return; }
       if (self.car) { if (self.speed > SLOW_ENOUGH) { ui.say('Slow down first.'); return; } getOut(); return; }
       const t = nearThing();
@@ -72,6 +74,8 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
     },
     useLabel() {
       if (!self.on) return null;
+      const job = self.jobs?.label();
+      if (job) return job;
       if (self.riding != null || self.car) return 'GET OUT';
       const t = nearThing();
       if (t) return t.thing.label.toUpperCase();
@@ -92,6 +96,11 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
     tap(sx, sy) {
       if (!self.on || self.car) return;
       const g = ground(sx, sy); if (!g) return;
+      self.routeTo(g);
+    },
+    /** Walk to a point: from a tap, or from the Phone's map. */
+    routeTo(g) {
+      if (!self.on || self.car) return;
       self.stats.tapWalks++;
       if (indoorWalk(g)) return;
       const a = nodeNear(you.x, you.z), b = nodeNear(g.x, g.z), direct = a === b || Math.hypot(g.x - you.x, g.z - you.z) < 26, r = direct ? null : roads.route(a.id, b.id);
@@ -125,7 +134,8 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
       if (id === self.me) {
         if (self.car) return seat(out, self.car, 0);
         if (self.riding != null) { const c = cars.byTrip.get(self.riding); if (c) { cars.pose(c, out); out.y += types.get(c.type)?.lift ?? 0; out.car = c; out.seat = 1; out.anim = 'sit'; out.walking = false; out.k = 1; return out; } }
-        out.x = you.x; out.y = feet.ground(you.x, you.z, you.lv); out.z = you.z; out.yaw = you.yaw; out.walking = you.speed > 0.1; out.anim = out.walking ? 'walk' : 'idle'; out.speed = you.speed; out.k = 1; out.car = null; out.lv = you.lv; out.inside = !!feet.inside(you.x, you.z); return out;
+        const row = town.mirror.people.get(id);
+        out.x = you.x; out.y = feet.ground(you.x, you.z, you.lv); out.z = you.z; out.yaw = you.yaw; out.walking = you.speed > 0.1; out.carry = row?.cy ?? null; out.anim = you.clipT > 0 ? you.clip : row?.cy ? (out.walking ? 'lifeCarry' : 'lifeLift') : out.walking ? 'walk' : 'idle'; out.speed = you.speed; out.k = 1; out.car = null; out.lv = you.lv; out.inside = !!feet.inside(you.x, you.z); return out;
       }
       const f = party.get(id); if (!f) return null;
       if (f.car >= 0 && recs.get(f.car)) return seat(out, recs.get(f.car), f.seat);
@@ -157,6 +167,7 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
         if (c) { const q = cars.pose(c, spotOut); you.x = q.x; you.z = q.z; you.yaw = q.yaw; } you.speed = 0;
       } else if (!modal) walk(dt, s); else you.speed = 0;
       you.y = feet.ground(you.x, you.z, you.lv);
+      you.clipT = Math.max(0, (you.clipT ?? 0) - dt);
       trail.push(you.x, you.z);
       if (!self.car && self.riding == null) plates();
       let i = 0;
@@ -179,6 +190,9 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
     },
     snapCamera() { camX = you.x; camZ = you.z; camY = you.y; },
     toggleView() { if (self.car) drive.setView(drive.view === 'top' ? 'chase' : 'top'); else self.view = self.view === 'near' ? 'far' : 'near'; },
+    /** Play a clip for a moment: a swing, a lever. */
+    clip(name) { you.clip = name; you.clipT = SWING_CLIP_SECONDS; },
+    syncNow() { sync(true); },
     /** Numbers for gameEye and the tests. */
     state: () => ({ lv: you.lv, riding: self.riding, inside: self.where()?.box.b.id ?? null, use: self.useLabel(), on: self.on, me: self.me, car: self.car?.id ?? null, model: self.car?.model ?? null, x: round(you.x), z: round(you.z), speed: round(self.speed), party: [...party.values()].map(f => ({ id: f.id, x: round(f.x), z: round(f.z), car: f.car, seat: f.seat, k: f.k })), cars: [...recs.keys()], hopMs: Math.round(self.hopMs), stats: self.stats, tapping: !!path }),
     reset() { self.on = false; self.me = -1; self.car = null; self.riding = null; stopping = false; asking = -1; for (const r of recs.values()) drive.drop(r.veh); recs.clear(); party.clear(); seats.clear(); trail.clear(); path = null; mark.visible = false; },
@@ -215,7 +229,7 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
   }
   /** Your household's car standing nearby: walk up to it and get in, no menu. */
   function nearParked() {
-    for (const row of ui.parkedNear?.() ?? []) if (row.mine && !row.inside && Math.hypot(row.x - you.x, row.z - you.z) < 3.4) return row;
+    for (const row of ui.parkedNear?.() ?? []) if ((row.mine || town.roster.people[self.me].van === row.car) && !row.inside && Math.hypot(row.x - you.x, row.z - you.z) < (row.truck ? 5 : 3.4)) return row;
     return null;
   }
   // a plate is stepped on: one message when you arrive, one when you leave
@@ -349,14 +363,14 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
     const m = Math.hypot(s.mx, s.my);
     if (m > 0.1) {
       path = null; mark.visible = false;
-      const d = moveFromInput(s.mx, s.my, self.yaw);
-      feet.step(you, d.x, d.z, (s.boost ? PACE.walk : PACE.run) * Math.min(1, m), dt);
+      const d = moveFromInput(s.mx, s.my, self.yaw), load = town.mirror.people.get(self.me)?.cy ? CARRY_PACE : 1;     // a log on your shoulder slows you down
+      feet.step(you, d.x, d.z, (s.boost ? PACE.walk : PACE.run) * Math.min(1, m) * load, dt);
       self.moved += you.speed * dt;
     } else if (path) {
       const d = pathStep(you, path);
       if (!d) { path = null; mark.visible = false; you.speed = 0; return; }
       const x0 = you.x, z0 = you.z;
-      feet.step(you, d.x, d.z, PACE.run, dt);
+      feet.step(you, d.x, d.z, PACE.run * (town.mirror.people.get(self.me)?.cy ? CARRY_PACE : 1), dt);
       self.moved += you.speed * dt;
       if (Math.hypot(you.x - x0, you.z - z0) < PACE.run * dt * 0.2) { self.tapStuck = (self.tapStuck || 0) + dt; if (self.tapStuck > 2) { path = null; mark.visible = false; self.tapStuck = 0; } } else self.tapStuck = 0;
     } else you.speed = 0;

@@ -316,6 +316,13 @@ export function buildBody(a, rig, c) {
   if (f === 'buttons') for (let i = 0; i < 4; i++) studChest(0, (0.2 - i * 0.075) * T, 0.012, trim);
   if (f === 'seam') onChest([[0, 0.26 * T], [0, waistY]], 0.005, lining);
   if (f === 'band') onChest([[0, 0.27 * T], [0, 0.1 * T], [0, waistY]], 0.018, cloth2, { lift: 0.004 });
+  if (f === 'hivis') {
+    // silver tape: two straps over the shoulders and a band round the middle (only the modern work clothes ask for this)
+    const tape = a.top.color2 || '#d9dee2';
+    for (const sx of [-1, 1]) onChest([[sx * 0.1 * W, 0.28 * T], [sx * 0.1 * W, waistY]], 0.012, tape, { lift: 0.006 });
+    bandChest(0.02 * T, 0.018, tape, 0.012);
+    bandChest(0.1 * T, 0.018, tape, 0.012);
+  }
   if (f === 'open') {
     // an open coat: the shirt shows in a V between the two fronts, which are edged in the lining
     chestPanel(y => (0.03 + Math.max(0, y / T) * 0.14) * W, 0.29 * T, waistY - 0.02, cloth2, 0.004);

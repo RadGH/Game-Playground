@@ -18,6 +18,8 @@ town = {
 }
 ```
 
+`town.timber` (optional) is the site `js/sim/work.js` works: trees, landing, lever, deck, rack, truck, benches, `camp` and `mill` building ids, `centre`, `radius`. No `timber`, no chain.
+
 Rules, each checked at load with a plain error message:
 - every edge names real nodes, every building a real kind and node;
 - every building can be reached by road from the first one;

@@ -110,7 +110,7 @@ test('a player car in the lane: rail cars brake behind it, and stopped for 20 s 
   let slowest = 99, resets0 = sim.state.stats.resets;
   for (let i = 0; i < sim.clock.seconds(16) && sim.state.trips.includes(tr); i++) { sim.tick(); slowest = Math.min(slowest, tr.v); assert.ok(tr.s - st.start < ahead, 'drove through the player'); }
   assert.ok(slowest < 0.5, `slowest ${slowest}`);
-  run(sim, sim.clock.seconds(10));
+  run(sim, sim.clock.seconds(34));   // a car may be queued in front: it resets first
   assert.ok(sim.state.stats.resets > resets0, 'the reset rule applied');
   assert.ok(!sim.state.trips.includes(tr) || tr.s - st.start > ahead, 'and it got past');
   assert.deepEqual(problems(sim), []);

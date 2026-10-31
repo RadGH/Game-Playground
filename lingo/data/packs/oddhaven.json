@@ -790,6 +790,138 @@
    {
     "t": "I found my keys! In the fridge. Now I have lost the fridge."
    }
+  ],
+  "od_stir_introduce": [
+   {
+    "t": "Have you two met? No? Well, now you have."
+   },
+   {
+    "t": "This is the one I told you about."
+   },
+   {
+    "t": "You should meet someone."
+   }
+  ],
+  "od_stir_introduce_ok": [
+   {
+    "t": "Nice to meet you. No, really."
+   },
+   {
+    "t": "Any friend of theirs."
+   },
+   {
+    "t": "We should do this again."
+   }
+  ],
+  "od_stir_introduce_bad": [
+   {
+    "t": "We have met. Twice. You forgot."
+   },
+   {
+    "t": "Oh. It is you."
+   },
+   {
+    "t": "I will be over there."
+   }
+  ],
+  "od_stir_date": [
+   {
+    "t": "Dinner? Just the two of us?"
+   },
+   {
+    "t": "I booked a table. Do not ask how."
+   },
+   {
+    "t": "You. Me. The good cafe."
+   }
+  ],
+  "od_stir_date_ok": [
+   {
+    "t": "Well, that went better than the last one."
+   },
+   {
+    "t": "Same time next week?"
+   },
+   {
+    "t": "I think I am smiling. Is that what this is?"
+   }
+  ],
+  "od_stir_date_bad": [
+   {
+    "t": "I have a thing. A long thing."
+   },
+   {
+    "t": "You talked about gravel for an hour."
+   },
+   {
+    "t": "I am going to walk home now."
+   }
+  ],
+  "od_stir_row": [
+   {
+    "t": "I know what you did with my hedge."
+   },
+   {
+    "t": "You have been parking in my spot."
+   },
+   {
+    "t": "Say that again. Slowly."
+   }
+  ],
+  "od_stir_row_ok": [
+   {
+    "t": "I will remember this!"
+   },
+   {
+    "t": "That is it. Hedge war."
+   },
+   {
+    "t": "You will hear from my lawyer. He is a goblin."
+   }
+  ],
+  "od_stir_row_bad": [
+   {
+    "t": "Ha. All right. It was a very bad hedge."
+   },
+   {
+    "t": "We are both too tired for this."
+   },
+   {
+    "t": "Fine. Pint?"
+   }
+  ],
+  "od_stir_patch": [
+   {
+    "t": "Look. About the other day."
+   },
+   {
+    "t": "I was out of line."
+   },
+   {
+    "t": "Can we start again?"
+   }
+  ],
+  "od_stir_patch_ok": [
+   {
+    "t": "Water under the bridge."
+   },
+   {
+    "t": "Come here, you."
+   },
+   {
+    "t": "I missed being annoyed by you."
+   }
+  ],
+  "od_stir_patch_bad": [
+   {
+    "t": "Not yet. Not today."
+   },
+   {
+    "t": "It was a very good hedge."
+   },
+   {
+    "t": "Sorry is a start. Only a start."
+   }
   ]
  }
 }

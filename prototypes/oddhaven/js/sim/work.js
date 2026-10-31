@@ -47,8 +47,9 @@ export function addTruck(c, p) {
 
 export function clockIn(c, p, shift) {
   const t = c.s.t;
-  if (p.sh && p.sh.e === shift.end) { p.sh.from = t; return; }     // back from a hand-back or a run: the same shift carries on
-  p.sh = { s: t, e: shift.end, from: t, sim: 0, heldT: 0, credit: 0, keep: false };
+  const from = Math.max(t, shift.start);     // early is not paid: the hours start when the shift does
+  if (p.sh && p.sh.e === shift.end) { p.sh.from = from; return; }     // back from a hand-back or a run: the same shift carries on
+  p.sh = { s: from, e: shift.end, from, sim: 0, heldT: 0, credit: 0, keep: false };
   c.s.crew.push(p.id);
   say(c, 'shift.in', { who: p.id });
 }
@@ -64,12 +65,12 @@ export function clockOut(c, p) {
   shiftSwitch(c, p, !!p.hold);
   const job = c.jobById[p.job], heldSeconds = sh.heldT / c.clock.tps, worked = Math.min(sh.credit, heldSeconds);
   const hands = c.clock.hours(c.clock.seconds(worked));
-  const pay = payShift(c, p, job, sh.sim, { handsHours: hands, handsRate: c.k.work.handsPay });
+  const { pay, played } = payShift(c, p, job, sh.sim, { handsHours: hands, handsRate: c.k.work.handsPay });
   putDown(c, p);
   releaseClaims(c, p);
   c.s.crew = c.s.crew.filter(id => id !== p.id);
   delete p.sh; p.task = null;
-  if (sh.heldT > 0) log(c, 'wage', { who: p.id, job: job.id, pay, hands: Math.round(hands * 10) / 10, heldHours: Math.round(c.clock.hours(sh.heldT) * 10) / 10 });
+  if (sh.heldT > 0) log(c, 'wage', { who: p.id, job: job.id, pay, played, hands: Math.round(hands * 10) / 10, heldHours: Math.round(c.clock.hours(sh.heldT) * 10) / 10 });
   say(c, 'shift.out', { who: p.id, pay, hands: hands > 0 });
 }
 function releaseClaims(c, p) {
@@ -375,8 +376,10 @@ export function workCommand(c, cmd, refuse) {
     case 'pull': {
       if (cmd.cart) { if (!near(T.lever) || !sendCart(c)) return answer(false); credit(k.pullSeconds); return answer(true); }
       const i = cmd.bench, B = T.benches[i];
-      if (!B || !near(B.lever) || s.t - (H.swung ?? -99) < k.minSwingTicks || !pullSaw(c, p, i)) return answer(false);
+      if (!B || !near(B.lever) || s.t - (H.swung ?? -99) < k.minSwingTicks) return answer(false);
       H.swung = s.t;
+      if ((Number(cmd.q) || 0) < k.okAt) return answer(false, { miss: true });     // the log was not lined up: the time is the cost
+      if (!pullSaw(c, p, i)) return answer(false);
       credit(k.pullSeconds);
       return answer(true, { bench: i });
     }

@@ -41,6 +41,8 @@ export function createWorldView({ THREE, scene, world, tier = 'low', enhance = m
     if (h > 40) c = HILL;
     const road = world.roadDistance(x, z);
     if (road < world.lane.halfW + 7 && r > 40) c = DIRT;
+    const T = world.timber;
+    if (T && ((x > T.deck[0] - 22 && x < T.rack[0] + 12 && z > T.deck[1] - 8 && z < T.truck.z + 12) || (Math.abs(x - T.landing[0]) < 14 && Math.abs(z - T.landing[1]) < 34))) c = DIRT;
     if (r < w + 18) c = SAND;
     if (r < w + 1) c = MUD;
     out[k] = c[0]; out[k + 1] = c[1]; out[k + 2] = c[2];

@@ -20,7 +20,7 @@ import { createPeopleView } from './people-view.js';
 import { createDrive, spawnSpot } from './drive.js';
 import { createGod } from './god.js';
 import { pick } from './picking.js';
-import { ordersFor, placeName } from './orders.js';
+import { ordersFor, placeName, stirRows } from './orders.js';
 import { createGodHud } from './god-hud.js';
 import { createGallery } from './gallery.js';
 import { createLooks } from './looks.js';
@@ -44,6 +44,11 @@ import { buildingPlan } from '../sim/places.js';
 import { toWorld, FLOOR_H } from '../sim/interior.js';
 import { createInteriorView, floorY } from './interior-view.js';
 import { createIndoors } from './indoors.js';
+import { createTimberView } from './timber-view.js';
+import { createJobHands } from './job-hands.js';
+import { createPhone } from './phone.js';
+import { happeningLine } from './phone-text.js';
+import { Sfx } from '../../../../sfx/js/sfx.js';
 
 const line = t => { const b = document.getElementById('boot-line'); if (b) b.textContent = t; };
 const breathe = () => new Promise(r => setTimeout(r, 0));
@@ -117,7 +122,8 @@ async function boot() {
   const interiors = createInteriorView({ THREE, scene, plans, mech });
   const openLv = new Map();          // building id -> the floor showing, for whoever is open this frame
   const indoors = createIndoors({ town, buildings: buildingById, plans, shut: doorShut, isOpen: id => openLv.get(id) ?? null });
-  const people = createPeopleView({ THREE, scene, world, town, looks, paths, cars, carTypes: types, vdefs, indoors, floorOf: (x, z, lv) => feet.ground(x, z, lv) });
+  const timber = createTimberView({ THREE, scene, world, town });
+  const people = createPeopleView({ THREE, scene, world, town, looks, paths, cars, carTypes: types, vdefs, indoors, timber, floorOf: (x, z, lv) => feet.ground(x, z, lv) });
   line('Finding the keys');
   const playerDef = defOf(extra.player), restLift = types.get(extra.player).lift;
   const drive = await createDrive({ THREE, RAPIER, scene, camera, world, def: playerDef, net, enhance, restLift });
@@ -131,7 +137,22 @@ async function boot() {
   const chatter = createChatter({ town, people, talk: () => talk, bubbles, voice, voiceOn: () => settings.voices !== 'off' && settings.sound > 0, profileFor, delivery });
   let viewFloor = 0;      // the floor the camera is looking at: a flat four storeys up is further from the ground, and the camera goes up with it
   const groundY = (x, z) => world.heightAt(x, z) + viewFloor * FLOOR_H;
-  const god = createGod({ THREE, camera, canvas, groundY, onTap: (x, y) => game.tap(x, y) });
+  // Stir: a finger on one person, dragged onto another
+  const STIR_REACH = 34;
+  const personNear = (x, y, not = -1) => { let best = null, d = STIR_REACH; for (const q of people.drawn()) { if (q.id === not || q.hidden) continue; const s = project(q.x, q.y + 0.9, q.z); if (!s) continue; const e = Math.hypot(s.x - x, s.y - y); if (e < d) { d = e; best = q; } } return best; };
+  let stirFrom = null;
+  const god = createGod({ THREE, camera, canvas, groundY, onTap: (x, y) => game.tap(x, y), onGrab: {
+    down(x, y) { if (document.querySelector('.modal') || god.dist > 70) return false; const q = personNear(x, y); if (!q) return false; stirFrom = { id: q.id, x, y, moved: 0 }; return true; },
+    move(x, y) { if (!stirFrom) return; stirFrom.moved = Math.max(stirFrom.moved, Math.hypot(x - stirFrom.x, y - stirFrom.y)); if (stirFrom.moved > 14) hud.stirLine(stirFrom, { x, y }); },
+    up(x, y, real) {
+      const from = stirFrom; stirFrom = null; hud.stirLine(null); if (!from) return false;
+      if (from.moved <= 14) return false;     // it was a tap
+      if (!real) return true;
+      const to = personNear(x, y, from.id);
+      if (to) stirMenu(from.id, to.id);
+      return true;
+    },
+  } });
   const portraits = new Map();
   const portraitOf = p => { let u = portraits.get(p.look); if (!u) portraits.set(p.look, u = svgPortrait(looks.avatarFor(p))); return u; };
   const premadePortrait = (h, m) => { const k = `${h.id}:${m}`; let u = portraits.get(k); if (!u) portraits.set(k, u = svgPortrait(looks.premadeAvatar(h, m))); return u; };
@@ -181,12 +202,14 @@ async function boot() {
       hands.take(id, q && !q.hidden && !q.car ? q : null);
     },
     handBack() { hands.handBack(); },
+    phoneOpen() { phone.open(); },
+    happeningOpen() { phone.app('happening'); },
     handsTap(x, y) { if (game.screen === 'hands' && !document.querySelector('.modal')) hands.tap(x, y); },
     partyMenu() { partyMenu(); },
     carMenu() { carMenu(); },
     handsMenu() {
       const box = shell.modal({ title: shortName(hands.me), body: [], buttons: [
-        { label: 'Hand back', onClick: () => game.handBack() }, { label: 'Party', onClick: () => partyMenu() }, { label: 'Summon a car', onClick: () => carMenu() }, { label: 'Keep going', quiet: true },
+        { label: 'Hand back', onClick: () => game.handBack() }, { label: 'Party', onClick: () => partyMenu() }, { label: 'Summon a car', onClick: () => carMenu() }, { label: 'Phone', onClick: () => game.phoneOpen() }, { label: 'Keep going', quiet: true },
       ] });
       return box;
     },
@@ -241,6 +264,11 @@ async function boot() {
     },
     simEvent(e) {
       if (HANDS_EVENTS.has(e.kind)) hands.event(e);
+      if (JOB_EVENTS.has(e.kind)) jobs.event(e);
+      siteSound(e);
+      if (e.kind === 'stir.start') chatter.bark(e.a, `od_stir_${e.stir}`);
+      else if (e.kind === 'stir.done') { chatter.bark(e.b, `od_stir_${e.stir}_${e.ok ? 'ok' : 'bad'}`); if (town.roster.households[town.roster.people[e.a].household].id === game.household?.id || town.roster.households[town.roster.people[e.b].household].id === game.household?.id) refreshDots(); }
+      else if (e.kind === 'newjob' && town.roster) town.roster.people[e.who].job = e.job;
       if (e.kind === 'car.back' || e.kind === 'car.gone') hands.carEvent(e);
       if (e.kind === 'live.added' && e.owner === town.owner) { testLive = e.live; return; }
       if (e.kind === 'order.failed' && e.who === game.selected) { shell.toast(`${shortName(e.who)} could not do that.`); chatter.bark(e.who, 'od_refuse'); }
@@ -254,6 +282,13 @@ async function boot() {
     },
   };
   const shortName = id => town.roster.people[id].name.split(' ')[0];
+  const refreshDots = () => {};
+  function stirMenu(a, b) {
+    if (a === b) return;
+    const A = town.roster.people[a], B = town.roster.people[b], list = el('div', { class: 'od-list' }), box = shell.modal({ title: `${shortName(a)} and ${shortName(b)}`, body: [list], buttons: [{ label: 'Never mind', quiet: true }] });
+    for (const row of stirRows({ id: b }, town.roster)) list.append(el('button', { class: 'od-big', type: 'button', text: row.label, on: { click: () => { box.close(); giveOrder(a, row.order); } } }));
+    void A; void B;
+  }
   async function startTown(opts) {
     cars.reset(); people.reset(); bubbles.clear(); hands.reset();
     await town.start({ townData, ...opts });
@@ -307,6 +342,7 @@ async function boot() {
   createKeyNav();
   const carName = m => extras.get(m)?.name ?? m;
   // ---- playing someone: everything main.js needs to know about it
+  const JOB_EVENTS = new Set(['work.done', 'shift.in', 'shift.out']);
   const HANDS_EVENTS = new Set(['took.done', 'car.summoned', 'car.seat', 'car.full', 'swapped', 'recap', 'cmd.refused', 'ride.out', 'mech.paid', 'mech.empty']);
   const hands = createHands({ THREE, scene, camera, town, world, net, drive, cars, types, vdefs, paths, roads, feetIn: feet, project, plans, shut: doorShut, ui: {
     liftMenu() { liftMenu(); },
@@ -333,6 +369,19 @@ async function boot() {
     partyChanged() {},
   } });
   people.hands = hands;
+  // sounds through the shared library: one-shots only, loaded on first use
+  let sfxLib = null, sfxAsked = false;
+  const sfx = id => { if (settings.sound === 0) return; if (!sfxAsked) { sfxAsked = true; Sfx.create({ method: 'hybrid', volume: settings.sound }).then(l => { sfxLib = l; }).catch(e => console.warn('[oddhaven] sfx', e)); } sfxLib?.cue?.(id); };
+  const siteSound = e => {
+    if (e.kind === 'tree.down' || e.kind === 'saw' || e.kind === 'cart.sent') {
+      const c = hands.on ? hands.pos : god.target, far = Math.hypot(c.x - timber.T.landing[0], c.z - timber.T.landing[1]);
+      if (far < 160) { if (e.kind === 'tree.down') sfx('wood.chop'); else if (e.kind === 'cart.sent') sfx('lever.pull'); }
+    }
+  };
+  const jobs = createJobHands({ town, hands, timber, hud: hhud, say: t => shell.toast(t), sfx, clip: n => hands.clip(n),
+    truckAt: me => { const car = me.van; const row = town.mirror.parked.get(car), live = town.mirror.live.find(r => r[7] === car), p = hands.pos, yard = town.roster.places.some(pl => pl.kind === 'lumber_yard' && Math.hypot(pl.x - p.x, pl.z - p.z) < 26); return { inCab: !!hands.car && hands.car.car === car, load: town.mirror.site?.trucks?.[car] ?? 0, nearYard: yard, parked: !!row, live: !!live }; } });
+  hands.jobs = jobs;
+  const phone = createPhone({ town, world, shell, el, hands, say: t => shell.toast(t), whose: () => { const id = hands.on ? hands.me : game.selected >= 0 ? game.selected : game.household?.members?.[0] ?? -1; return { who: id, household: id >= 0 ? town.roster.people[id].household : game.household?.id ?? 0 }; }, goTo: (x, z) => { if (hands.on) hands.routeTo({ x, z }); else { god.goTo(x, z, 60); } }, handsMenu: { party: () => partyMenu(), car: () => carMenu() } });
   let lastCard = null, carOut = null;
   function setDriving(on) {
     game.driving = on;
@@ -454,17 +503,17 @@ async function boot() {
     for (const [car, { at, model }] of town.mirror.parked) {
       const pl = town.roster.places[at], b = pl && buildingById.get(pl.building);
       if (!b?.parking?.length || (b.x - c.x) ** 2 + (b.z - c.z) ** 2 > R2) continue;
-      if ((types.get(model)?.len ?? 4.5) > 6.5) continue;      // an artic will not fit a front yard: it is kept at the yard behind the shops
+      if ((types.get(model)?.len ?? 4.5) > 6.5 && !b.parking[0].truck) continue;      // an artic will not fit a front yard: it is kept at the yard behind the shops
       const n = taken.get(b.id) ?? 0, spot = b.parking[n]; taken.set(b.id, n + 1);
       if (!spot || (spot.inside && !openLv.has(b.id))) continue;
-      rows.push({ car, type: model, x: spot.x, y: feet.ground(spot.x, spot.z), z: spot.z, yaw: spot.yaw, inside: !!spot.inside, mine: mine >= 0 && H[mine].cars.includes(car) });
+      rows.push({ truck: !!spot.truck, car, type: model, x: spot.x, y: feet.ground(spot.x, spot.z), z: spot.z, yaw: spot.yaw, inside: !!spot.inside, mine: mine >= 0 && H[mine].cars.includes(car) });
     }
     parkedRows = rows; cars.setParked(rows); feet.parked = rows;
     near = shutters.filter(b => !cuts.has(b.id) && (b.x - c.x) ** 2 + (b.z - c.z) ** 2 < 4900);
   }
 
   // ---- the frame
-  let wasModal = false, last = performance.now(), simTime = 0, slow = 0, pile = null, kmh = 0, frozen = false, wasJump = false, wasBoost = false, focusClock = 0, infoClock = 0, saveClock = 0, padUsed = false, parkClock = 0;
+  let siteClock = 0, wasModal = false, last = performance.now(), simTime = 0, slow = 0, pile = null, kmh = 0, frozen = false, wasJump = false, wasBoost = false, focusClock = 0, infoClock = 0, saveClock = 0, padUsed = false, parkClock = 0;
   const focus = new THREE.Vector3();
   // the free test car counts to traffic like any live car: rail cars brake behind it, and the reset rule still applies
   function reportTestCar(dt) {
@@ -503,6 +552,7 @@ async function boot() {
     }
     wasJump = s.jump; wasBoost = s.boost; wasModal = modal;
     if (inGod) hud.reticle(padUsed && s.device === 'pad');
+    if (inGod && s.map && !modal) game.phoneOpen();
     if (inGod && s.hitch && !modal) stepFloor(godLv + 1 >= (plans(godBuilding)?.levels ?? 1) ? -99 : 1);
     if (inGod) hud.floor(godBuilding ? plans(godBuilding)?.levels ?? 1 : 1, godLv);
     if (game.screen === 'title') { perf.frame(ms, { rules: t1 - t0, picture: 0, draw: 0 }); return; }  // nothing to draw behind the gallery
@@ -524,6 +574,7 @@ async function boot() {
     looksRound(focus, dt);
     if (town.roster && game.screen !== 'title' && doorsOpen(inGod, inHands, focus, dt)) hemi.intensity = Math.max(hemi.intensity, 1.3);     // people in a lit room are lit
     worldView.update(focus, dt, camera);
+    if (town.roster) { siteClock += dt; timber.update(dt, town.tick(), siteClock); jobs.frame(dt); if (inGod) { const n = town.mirror.now ?? []; hud.now(n[0] ? happeningLine(n[0], town.roster) : '', n.length); } }
     trafficView.update(camera, dt, tierName, pile);
     people.update(focus, camera, dt, inGod ? god.dist : openLv.size ? 24 : 40, simSpeed);    // close in a room: faces, not weather signs
     chatter.update(dt, inGod ? god.dist : 40, simSpeed);
@@ -650,6 +701,21 @@ async function boot() {
       out.sort((a, b) => b.draws - a.draws || b.tris - a.tris);
       return { worstDraws: out[0], worstTris: out.slice().sort((a, b) => b.tris - a.tris)[0], views: out.length };
     },
+    /** M4. */
+    job: () => jobs.state(), site: () => town.mirror.site, timber: () => world.timber, phone: () => phone.state(), phoneApp: n => phone.app(n), now: () => town.mirror.now, stir: (a, b) => stirMenu(a, b), timberStats: () => timber.stats, screenOfPerson: id => { const q = people.spots.get(id); return q && !q.hidden ? project(q.x, q.y + 0.9, q.z) : null; },
+    /** Draw calls and triangles at the forest and the mill, worst case: bodies at work, a tree coming down, logs everywhere. */
+    sweepTimber() {
+      frozen = true;
+      const out = [], T = world.timber, spots = [[T.landing[0], T.landing[1] - 26], [T.landing[0], T.landing[1]], [T.deck[0], T.deck[1]], [T.benches[1].blade[0], T.benches[1].blade[1]], [T.rack[0], T.rack[1]], [T.centre[0], T.centre[1]]];
+      for (const [x, z] of spots) for (const d of [26, 70]) for (let k = 0; k < 4; k++) {
+        god.goTo(x, z, d); god.yaw = k * Math.PI / 2; game.screen = 'god'; god.active = true;
+        frame(performance.now(), { fixedDt: 0.26 }); frame(performance.now(), { fixedDt: 0.26 });
+        out.push({ x, z, d, k, draws: renderer.info.render.calls, tris: renderer.info.render.triangles, bodies: people.stats.bodies, standIns: people.stats.standIns, logs: timber.stats.logs, falling: timber.stats.falling });
+      }
+      god.yaw = 0; frozen = false;
+      out.sort((a, b) => b.draws - a.draws || b.tris - a.tris);
+      return { worstDraws: out[0], worstTris: out.slice().sort((a, b) => b.tris - a.tris)[0], views: out.length };
+    },
     /** M3. */
     plan: id => { const p = plans(id); return p && { kind: p.kind, levels: p.levels, rooms: p.rooms.length, doors: p.doors.map(d => ({ id: d.id, lv: d.lv, kind: d.kind, a: d.a, x: d.x, z: d.z })), slots: p.slots.length, things: p.things.map(t => ({ id: t.id, kind: t.kind, lv: t.lv, x: t.x, z: t.z })) }; },
     buildings: () => world.buildings.map(b => ({ id: b.id, use: b.use, x: b.x, z: b.z, y: b.y, yaw: b.yaw, w: b.w, d: b.d, doorX: b.doorX, floors: b.floors, door: b.door, places: town.roster?.places.filter(p => p.building === b.id).map(p => p.id) })),
@@ -682,11 +748,13 @@ async function boot() {
   }
   const compass = (dx, dz) => ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][((Math.round(Math.atan2(dx, -dz) / (Math.PI / 4)) % 8) + 8) % 8];
   canvas.addEventListener('click', e => game.handsTap(e.clientX, e.clientY));
+  addEventListener('keydown', e => { if (e.code === 'KeyP' && game.screen === 'hands' && !/INPUT|TEXTAREA/.test(e.target?.tagName || '') && !e.repeat) game.phoneOpen(); });
   document.getElementById('boot')?.remove();
   addEventListener('pagehide', () => { game.saveNow(); });
   addEventListener('keydown', e => {
     if (game.screen !== 'god' || document.querySelector('.modal') || /INPUT|TEXTAREA/.test(e.target?.tagName || '')) return;
     if (e.code === 'KeyT') game.takeOver(game.selected);
+    else if (e.code === 'KeyP') game.phoneOpen();
     else if (e.code === 'Space') { e.preventDefault(); game.setSpeed(game.speed === 0 ? 1 : 0); }
     else if (e.code === 'Digit1') game.setSpeed(1); else if (e.code === 'Digit2') game.setSpeed(2); else if (e.code === 'Digit3') game.setSpeed(4);
     else if (e.code === 'Enter') game.tap(innerWidth / 2, innerHeight / 2);

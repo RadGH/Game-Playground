@@ -3,7 +3,7 @@
 // module's table and a clip is only ever built for a character whose `anims` list names it, so no other game changes (rule 9).
 import { registerClips, MOTION_KIT } from '../../../../avatar-3d/js/chibi2-motion.js';
 
-export const LIFE_ANIMS = ['lifeSleep', 'lifeSit', 'lifeEat', 'lifeCook', 'lifeWash', 'lifeToilet', 'lifeBrowse', 'lifeTill', 'lifeType', 'lifeLift'];
+export const LIFE_ANIMS = ['lifeSleep', 'lifeSit', 'lifeEat', 'lifeCook', 'lifeWash', 'lifeToilet', 'lifeBrowse', 'lifeTill', 'lifeType', 'lifeLift', 'lifeChop', 'lifeCarry', 'lifeLever'];
 const { sin, PI } = Math;
 void PI; void MOTION_KIT;
 
@@ -26,6 +26,10 @@ registerClips({
   lifeTill: { ...free, seconds: 2.2, pose(p, u, cy, ctx, o) { const k = Math.max(0, sin(cy * 2)); p.armL[0] = -0.85; p.elbowL[0] = -0.75; p.armR[0] = -0.95 + k * 0.2; p.elbowR[0] = -0.7; p.chest[0] = 0.1; p.head[0] = 0.14; p.chest[1] = sin(cy) * 0.1; return {}; } },
   lifeType: { ...free, seconds: 1.6, pose(p, u, cy, ctx, o) { seated(p, ctx, o); p.armL[0] = -1.1 + sin(cy * 3) * 0.05; p.armR[0] = -1.1 + sin(cy * 3 + 2) * 0.05; p.elbowL[0] = p.elbowR[0] = -0.75; p.chest[0] = 0.1; p.head[0] = 0.05; return {}; } },
   lifeLift: { ...free, seconds: 1.8, pose(p, u, cy, ctx, o) { const k = (sin(cy) + 1) / 2; p.armL[0] = p.armR[0] = -0.6 - k * 2.1; p.elbowL[0] = p.elbowR[0] = -1.5 + k * 1.3; p.armL[2] = -0.32; p.armR[2] = 0.32; o.bob = k * 0.012; return {}; } },
+  // M4, the job kit: an axe swung from over the shoulder into the trunk, a load on the right shoulder while walking, both hands on a lever
+  lifeChop: { ...free, seconds: 0.9, pose(p, u, cy, ctx, o) { const k = sin(cy), up = Math.max(0, k), down = Math.max(0, -k); p.armR[0] = -2.1 * up + (-0.9 * down) - 0.7; p.armL[0] = -1 * up - 0.7 - 0.5 * down; p.elbowR[0] = -0.7 * up - 0.3; p.elbowL[0] = -0.8; p.chest[0] = 0.32 * down - 0.2 * up; p.chest[1] = 0.35 * up - 0.25 * down; p.hips[1] = 0.1 * up; return {}; } },
+  lifeCarry: { ...free, seconds: 0.8, pose(p, u, cy, ctx, o) { const s = sin(cy); p.legL[0] = s * 0.55; p.legR[0] = -s * 0.55; p.kneeL[0] = Math.max(0, -s) * 0.7; p.kneeR[0] = Math.max(0, s) * 0.7; p.armR[0] = -2.6; p.elbowR[0] = -1.7; p.armR[2] = 0.2; p.armL[0] = -s * 0.3; p.chest[2] = -0.1; p.head[2] = 0.08; o.bob = Math.abs(s) * 0.012; return {}; } },
+  lifeLever: { ...free, seconds: 0.8, pose(p, u, cy, ctx, o) { const k = (sin(cy) + 1) / 2; p.armL[0] = p.armR[0] = -1.5 + k * 0.9; p.elbowL[0] = p.elbowR[0] = -0.4; p.armL[2] = -0.14; p.armR[2] = 0.14; p.chest[0] = 0.26 * k; return {}; } },
 });
 
 /** What a slot's `use` looks like. Everything not here is the plain standing idle. */

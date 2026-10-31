@@ -159,7 +159,7 @@ test('the sawmill and the truck both ways: a sawyer pulled by hand, a driver tak
   const madeBefore = sim.state.sites.made.planks;
   sim.tick([{ kind: 'take', who: S.id }]);
   sim.tick([{ kind: 'pos', people: [[S.id, T.benches[bi].lever[0], T.benches[bi].lever[1], 0]] }]);
-  sim.tick([{ kind: 'work', who: S.id, verb: 'pull', bench: bi }]);
+  sim.tick([{ kind: 'work', who: S.id, verb: 'pull', bench: bi, q: 0.9 }]);
   sim.tick(); sim.tick();
   assert.equal(sim.state.sites.made.planks, madeBefore + 1, 'the lever did nothing');
   sim.tick([{ kind: 'release' }]);
@@ -306,4 +306,32 @@ test('hands pay reads the data: an odd rate moves what a shift pays', () => {
     return h.ledger.handson || 0;
   };
   assert.ok(pay(3) > pay(1) * 2);
+});
+
+test('a timber driver by hand: load at the rack, into the truck, unload at the yard, and the books still add up', () => {
+  const sim = real(6), T = town.timber, c = sim.context;
+  let D = null;
+  for (let d = 1; d < 8 && !D; d++) { toMinute(sim, d, 8 * 60); D = crewOf(sim, 'timber_driver').find(p => p.sh && !p.run); }
+  assert.ok(D, 'no driver on shift');
+  sim.state.sites.rack += 0;
+  const need = c.k.work.truckLoad;
+  for (let i = 0; i < ticksFor(sim, 3) && (sim.state.sites.rack < need || !D.sh || D.run || sim.state.cars[D.van].at !== D.work); i++) { sim.tick(); sim.drainEvents(); }
+  sim.tick([{ kind: 'take', who: D.id }]);
+  sim.tick([{ kind: 'pos', people: [[D.id, T.rack[0] - 2, T.rack[1] + 2, 0]] }]);
+  sim.tick([{ kind: 'work', who: D.id, verb: 'load' }]);
+  assert.equal(sim.state.cars[D.van].load, need, 'the truck did not load');
+  sim.tick([{ kind: 'summon', car: D.van, x: T.truck.x, z: T.truck.z, yaw: 0 }]);
+  const live = sim.state.live.find(r => r.car === D.van);
+  assert.ok(live, 'the truck did not come out');
+  sim.tick([{ kind: 'carIn', who: D.id, car: live.id }]);
+  const yard = Number(Object.keys(sim.state.sites.yards)[0]), pl = c.places[yard];
+  const before = sim.state.sites.yards[yard];
+  sim.tick([{ kind: 'pos', people: [[D.id, pl.x + 4, pl.z, 0]], cars: [[live.id, pl.x + 4, pl.z, 0, 0]] }]);
+  sim.tick([{ kind: 'work', who: D.id, verb: 'unload' }]);
+  assert.equal(sim.state.sites.yards[yard], before + need);
+  assert.equal(sim.state.cars[D.van].load, 0);
+  assert.deepEqual(problems(sim), []);
+  sim.tick([{ kind: 'release' }]);
+  for (let i = 0; i < ticksFor(sim, 1); i++) { sim.tick(); sim.drainEvents(); }
+  assert.deepEqual(problems(sim), []);
 });

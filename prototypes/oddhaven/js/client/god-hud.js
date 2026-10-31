@@ -20,7 +20,10 @@ export function createGodHud({ parent, game, portrait }) {
   // the floors of a block that is open: up and down, for a thumb
   const floors = el('div', { class: 'od-floors', hidden: '' }), floorName = el('b', { text: '' });
   floors.append(el('button', { type: 'button', 'aria-label': 'Floor up', text: '▲', on: { click: () => game.stepFloor(1) } }), floorName, el('button', { type: 'button', 'aria-label': 'Floor down', text: '▼', on: { click: () => game.stepFloor(-1) } }));
-  root.append(top, family, hint, sheet, driveBtn, reticle, floors);
+  const phoneB = el('button', { class: 'od-phonebtn', type: 'button', 'aria-label': 'Phone', text: '📱', on: { click: () => game.phoneOpen() } });
+  const now = el('button', { class: 'od-now', type: 'button', hidden: '', on: { click: () => game.happeningOpen() } });
+  const stirLine = el('div', { class: 'od-stirline', hidden: '' });
+  root.append(top, family, hint, sheet, driveBtn, reticle, floors, phoneB, now, stirLine);
   parent.append(root);
 
   const pic = el('img', { class: 'od-face', alt: '' }), name = el('h3'), sub = el('small'), doing = el('p', { class: 'od-doing' }), mood = el('span', { class: 'od-mood' });
@@ -36,6 +39,9 @@ export function createGodHud({ parent, game, portrait }) {
   const self = {
     floor(n, lv) { floors.hidden = n < 2; if (n >= 2) { const t = lv ? `Floor ${lv}` : 'Ground'; if (floorName.textContent !== t) floorName.textContent = t; } },
     root, sheet,
+    /** The top of Happening now: it may catch your eye, nothing more. */
+    now(text, count) { now.hidden = !text; if (text) { const t = `📣 ${text}${count > 1 ? ` +${count - 1}` : ''}`; if (now.textContent !== t) now.textContent = t; } },
+    stirLine(a, b) { stirLine.hidden = !a; if (a) { const dx = b.x - a.x, dy = b.y - a.y; stirLine.style.cssText = `left:${a.x}px;top:${a.y}px;width:${Math.hypot(dx, dy)}px;transform:rotate(${Math.atan2(dy, dx)}rad)`; } },
     show(v) { root.hidden = !v; },
     time(minute, day) { clock.textContent = clockText(minute, day); },
     speed(x) { for (const b of speedBtns) b.classList.toggle('on', Number(b.dataset.speed) === x); },

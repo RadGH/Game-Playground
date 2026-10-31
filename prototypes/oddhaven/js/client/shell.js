@@ -12,7 +12,7 @@ export const el = (tag, props = {}, ...kids) => {
 };
 const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private window */ } } };
 
-export const BUILD = '2026-10-30-m2';
+export const BUILD = '2026-10-31-m4';
 const REPORT_LAN = /^(localhost|127\.|192\.168\.|10\.|100\.)/.test(location.hostname);
 const REPORT_URL = REPORT_LAN ? new URL('../../../../api/inbox/oddhaven-report', import.meta.url) : 'https://games.radgh.com/api/report/oddhaven';
 export const SOAK_URL = new URL('../../../../api/inbox/oddhaven-soak', import.meta.url);
@@ -57,6 +57,7 @@ export function createShell({ game }) {
       el('p', { class: 'od-tip', text: 'Town view: drag to move, pinch or wheel to zoom, tap a person or a place. W A S D or arrows move, Q E zoom, 1 2 3 speed, Space pause, Esc menu. Controller: left stick moves, right stick zooms, A taps the middle of the screen, B lets go, X gives an order, Y changes speed.' }),
       el('p', { class: 'od-tip', text: 'Driving: W A S D or arrows, Space handbrake, H horn, M view, R back on the road. Controller: stick, right trigger gas, left trigger brake, A handbrake, Back view, Start menu.' }),
       el('p', { class: 'od-tip', text: 'Playing someone: T takes over whoever you have picked. W is always the top of the screen, Shift walks, E gets in and out of cars, F opens Hand back, Party and Car. Click or tap the ground to walk there. Controller: stick moves, X gets in and out, Y opens the list. In any list: arrows and Enter, or d-pad and A.' }),
+      el('p', { class: 'od-tip', text: 'At work: E, X on a controller, or the big button does the job it names. Swing and pull with the needle in the middle. A log on your shoulder slows you down. P opens the Phone; a controller has it on the Y list, and Back in town view. To Stir, drag one person onto another, or tap someone with a person picked.' }),
     ], buttons: [{ label: 'Done' }] });
   }
   function report() {
@@ -86,6 +87,7 @@ export function createShell({ game }) {
     const hands = game.screen === 'hands', driving = game.driving && !hands;
     modal({ title: 'Menu', body: [], buttons: [
       { label: hands ? 'Keep going' : driving ? 'Back to the road' : 'Back to town' },
+      { label: 'Phone', onClick: () => game.phoneOpen() },
       ...(hands ? [{ label: 'Hand back', onClick: () => game.handBack() }, { label: 'Party', onClick: () => game.partyMenu() }, { label: 'Summon a car', onClick: () => game.carMenu() }, ...(game.driving ? [{ label: 'Put the car back on the road', onClick: () => game.rescue() }] : [])] : []),
       ...(driving ? [{ label: 'View: ' + (game.view === 'top' ? 'top-down' : 'behind the car'), onClick: () => game.toggleView() },
         { label: 'Put the car back on the road', onClick: () => game.rescue() }, { label: 'Back to town view', onClick: () => game.toGod() }] : []),

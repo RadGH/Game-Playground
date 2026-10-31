@@ -28,13 +28,13 @@
     "morningMinutes": 45,
     "leaveBufferMinutes": 10,
     "jitterMinutes": 20,
-    "outingChance": 0.14,
+    "outingChance": 0.42,
     "lateGraceMinutes": 10,
     "minShiftMinutes": 45,
     "earlyMinutes": 60
   },
   "orders": { "max": 3, "chaseTries": 3 },
-  "travel": { "walkSpeed": 6, "walkPreferMeters": 130, "walkMaxMeters": 300, "minWalkMinutes": 2, "parkingMinutes": 5, "taxiWaitMinutes": 10, "taxiFare": 9 },
+  "travel": { "walkSpeed": 2.6, "walkPreferMeters": 130, "walkMaxMeters": 300, "minWalkMinutes": 2, "parkingMinutes": 5, "taxiWaitMinutes": 10, "taxiFare": 9 },
   "levels": {
     "everyTicks": 4,
     "l0Radius": 120,

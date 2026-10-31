@@ -1,14 +1,14 @@
 // Runs a sim in real time. This is the one place speed lives: the sim only ever sees "one more tick" (PLAN rule 1), so
-// 3x is three times as many ticks and pause is none. Time comes in from outside (`pump(nowMs)`), which keeps this file
+// 4x is four times as many ticks and pause is none. Time comes in from outside (`pump(nowMs)`), which keeps this file
 // pure too: worker.js passes performance.now(), the tests pass made-up numbers.
 
 import { createSnapshotter, rosterOf, inspectPerson } from './snapshot.js';
 
-export const SPEEDS = [0, 1, 2, 3];
+export const SPEEDS = [0, 1, 2, 4];
 
 export function createDriver({ sim, post, maxStepsPerPump = 16, timer = null }) {
   const snaps = createSnapshotter(sim);
-  let speed = 1, controlled = false, last = null, acc = 0, queue = [];
+  let speed = 1, testSpeed = 0, controlled = false, last = null, acc = 0, queue = [];
   const times = { count: 0, total: 0, max: 0 };
 
   function step(n) {
@@ -22,10 +22,13 @@ export function createDriver({ sim, post, maxStepsPerPump = 16, timer = null }) 
   function flush() { post(snaps.snapshot(sim.drainEvents())); }
 
   return {
-    get speed() { return controlled ? Math.min(speed, 1) : speed; },
+    get speed() { return controlled ? Math.min(speed, 1) : testSpeed || speed; },
     /** God view picks a speed; taking control holds it at 1x until handed back. */
     setSpeed(x) { if (SPEEDS.includes(x)) speed = x; },
     setControlled(on) { controlled = !!on; },
+    /** Tests only (gameEye.turbo): any multiple, so a 10-day browser run does not take 40 minutes. 0 = back to normal. */
+    setTestSpeed(x) { testSpeed = Math.max(0, Number(x) || 0); },
+    get ticks() { return sim.t; },
     command(cmd) { queue.push(cmd); },
     pump(nowMs) {
       if (last === null) { last = nowMs; return 0; }

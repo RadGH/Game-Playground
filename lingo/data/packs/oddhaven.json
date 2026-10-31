@@ -1,0 +1,795 @@
+{
+ "_doc": "Oddhaven: modern words (entries) and the first pack of lines (symbols, read with lingo.grammar.add). Every line is checked for stray braces by prototypes/oddhaven/tests/talk.test.js.",
+ "version": 1,
+ "entries": [
+  {
+   "id": "bridge",
+   "type": "place",
+   "forms": {
+    "sg": "Wend Bridge"
+   },
+   "tags": [
+    "oddhaven",
+    "place",
+    "road"
+   ],
+   "proper": true,
+   "pron": {
+    "respell": "WEND BRIJ"
+   }
+  },
+  {
+   "id": "river",
+   "type": "place",
+   "forms": {
+    "sg": "River Wend"
+   },
+   "tags": [
+    "oddhaven",
+    "place",
+    "water"
+   ],
+   "proper": true
+  },
+  {
+   "id": "town_oddhaven",
+   "type": "place",
+   "forms": {
+    "sg": "Oddhaven"
+   },
+   "tags": [
+    "oddhaven",
+    "town"
+   ],
+   "proper": true
+  },
+  {
+   "id": "town_brackenford",
+   "type": "place",
+   "forms": {
+    "sg": "Brackenford"
+   },
+   "tags": [
+    "oddhaven",
+    "town"
+   ],
+   "proper": true
+  },
+  {
+   "id": "the_park",
+   "type": "place",
+   "forms": {
+    "sg": "park"
+   },
+   "tags": [
+    "oddhaven",
+    "place",
+    "outdoors"
+   ]
+  },
+  {
+   "id": "the_diner",
+   "type": "place",
+   "forms": {
+    "sg": "diner"
+   },
+   "tags": [
+    "oddhaven",
+    "place",
+    "food"
+   ]
+  },
+  {
+   "id": "the_cafe",
+   "type": "place",
+   "forms": {
+    "sg": "cafe"
+   },
+   "tags": [
+    "oddhaven",
+    "place",
+    "food"
+   ]
+  },
+  {
+   "id": "the_pub",
+   "type": "place",
+   "forms": {
+    "sg": "pub"
+   },
+   "tags": [
+    "oddhaven",
+    "place",
+    "fun"
+   ]
+  },
+  {
+   "id": "the_gym",
+   "type": "place",
+   "forms": {
+    "sg": "gym"
+   },
+   "tags": [
+    "oddhaven",
+    "place",
+    "fit"
+   ]
+  },
+  {
+   "id": "the_grocery",
+   "type": "place",
+   "forms": {
+    "sg": "grocery"
+   },
+   "tags": [
+    "oddhaven",
+    "place",
+    "shop"
+   ]
+  },
+  {
+   "id": "the_clinic",
+   "type": "place",
+   "forms": {
+    "sg": "clinic"
+   },
+   "tags": [
+    "oddhaven",
+    "place"
+   ]
+  },
+  {
+   "id": "the_town_hall",
+   "type": "place",
+   "forms": {
+    "sg": "town hall"
+   },
+   "tags": [
+    "oddhaven",
+    "place"
+   ]
+  },
+  {
+   "id": "the_garage",
+   "type": "place",
+   "forms": {
+    "sg": "garage"
+   },
+   "tags": [
+    "oddhaven",
+    "place"
+   ]
+  },
+  {
+   "id": "the_sawmill",
+   "type": "place",
+   "forms": {
+    "sg": "sawmill"
+   },
+   "tags": [
+    "oddhaven",
+    "place"
+   ]
+  },
+  {
+   "id": "the_school",
+   "type": "place",
+   "forms": {
+    "sg": "school"
+   },
+   "tags": [
+    "oddhaven",
+    "place"
+   ]
+  }
+ ],
+ "symbols": {
+  "od_greet": [
+   {
+    "t": "Morning, {listener.name}."
+   },
+   {
+    "t": "Hello, {listener.name}. Still alive, then?"
+   },
+   {
+    "t": "{listener.name}! Just the person."
+   },
+   {
+    "t": "Oh, hello. I did not see you there. Or I did, and I panicked."
+   },
+   {
+    "t": "There you are, {listener.name}."
+   },
+   {
+    "t": "Well, look who it is."
+   },
+   {
+    "t": "{listener.name}! You look different. Taller? No. Oh well."
+   },
+   {
+    "t": "Afternoon. Or morning. I have stopped checking."
+   },
+   {
+    "t": "Hi. Is it just me or is {town.name} loud today?"
+   },
+   {
+    "t": "Fancy meeting you outside {place.the}."
+   },
+   {
+    "t": "Hey, {listener.name}. Got a minute? Got two?"
+   },
+   {
+    "t": "Oh good, a person."
+   }
+  ],
+  "od_small": [
+   {
+    "t": "Traffic on {place.the} was murder this morning."
+   },
+   {
+    "t": "Somebody has been parking across two spaces again."
+   },
+   {
+    "t": "The tow gnome sent me another invoice. I was not even there."
+   },
+   {
+    "t": "Have you tried {place.the} lately? Same as ever. Reassuring, really."
+   },
+   {
+    "t": "They say it might rain. They always say that."
+   },
+   {
+    "t": "I walked past {place.the} and it smelled of toast. Nobody knows why."
+   },
+   {
+    "t": "My neighbour has started a podcast. About his hedge."
+   },
+   {
+    "t": "The bins went out on the wrong day. The whole street followed me."
+   },
+   {
+    "t": "I saw a pigeon carrying a chip the size of its head. Good for it."
+   },
+   {
+    "t": "Is it me, or does {town.name} have more roundabouts than last year?"
+   },
+   {
+    "t": "Bills again. I swear they breed."
+   },
+   {
+    "t": "I bought a plant. It looked at me funny."
+   },
+   {
+    "t": "Somebody at {place.the} asked if I was local. I have lived here for sixty years."
+   },
+   {
+    "t": "Fuel went up again. I blame the moon."
+   },
+   {
+    "t": "I found a coin in the sofa and honestly it made my week."
+   },
+   {
+    "t": "You heard about the bridge? No? Me neither. I just like saying that."
+   },
+   {
+    "t": "Apparently {town.name} is lovely this time of year. I would not know, I work."
+   },
+   {
+    "t": "The cafe got a new mug. People are taking sides."
+   },
+   {
+    "t": "I slept for eight hours and I feel worse. Explain that."
+   },
+   {
+    "t": "Nothing ever happens here. I find that very suspicious."
+   },
+   {
+    "t": "Saw a car go past with nobody laughing in it. Very odd."
+   },
+   {
+    "t": "I am thinking of taking up a hobby. Possibly sitting."
+   },
+   {
+    "t": "Everyone at {place.the} looks tired. Is it a uniform?"
+   },
+   {
+    "t": "The river looked at me. I looked at the river. We have an understanding."
+   }
+  ],
+  "od_warm": [
+   {
+    "t": "You always know how to cheer me up, {listener.name}."
+   },
+   {
+    "t": "We should do this more often."
+   },
+   {
+    "t": "Honestly, you are my favourite person on this street."
+   },
+   {
+    "t": "Come round for dinner. I will burn something for you."
+   },
+   {
+    "t": "I saved you the good biscuit. It is slightly sat on."
+   },
+   {
+    "t": "I told everyone at {place.the} how great you are. They were tired of hearing it."
+   },
+   {
+    "t": "You look well. Suspiciously well."
+   },
+   {
+    "t": "Do not ever move to {town.name}, all right? Promise me."
+   },
+   {
+    "t": "You make this town bearable, {listener.name}."
+   },
+   {
+    "t": "I laughed at what you said on Tuesday. Just now. In the shower."
+   },
+   {
+    "t": "I would help you move house. A small house."
+   },
+   {
+    "t": "You are the only one who gets my jokes. You are also the only one who hears them."
+   }
+  ],
+  "od_tense": [
+   {
+    "t": "We both know what you did, {listener.name}."
+   },
+   {
+    "t": "Oh. It's you."
+   },
+   {
+    "t": "I am not angry. I am just writing it all down."
+   },
+   {
+    "t": "Nice of you to return my ladder. Oh, wait."
+   },
+   {
+    "t": "Some of us park inside the lines, {listener.name}."
+   },
+   {
+    "t": "I heard what you told them at {place.the}."
+   },
+   {
+    "t": "Keep your voice down, people think we are friends."
+   },
+   {
+    "t": "You owe me a casserole dish. I have not forgotten."
+   },
+   {
+    "t": "That hedge of yours is on my side now."
+   },
+   {
+    "t": "I have no quarrel with you. I have several."
+   },
+   {
+    "t": "Lovely to see you. That is a lie, I am practising."
+   },
+   {
+    "t": "Do not start, {listener.name}. I will finish it, and then I will be late."
+   }
+  ],
+  "od_part": [
+   {
+    "t": "Right, I must get on."
+   },
+   {
+    "t": "Anyway. Things to do, and people to avoid."
+   },
+   {
+    "t": "See you around, {listener.name}."
+   },
+   {
+    "t": "Good talk. I kept none of it."
+   },
+   {
+    "t": "I should go before I say something honest."
+   },
+   {
+    "t": "Mind how you go."
+   },
+   {
+    "t": "Well. Onward, I suppose."
+   },
+   {
+    "t": "Say hello to {place.the} for me."
+   }
+  ],
+  "od_ack": [
+   {
+    "t": "Right you are."
+   },
+   {
+    "t": "Fine, fine. I was going to anyway."
+   },
+   {
+    "t": "Is that me? That's me. On my way."
+   },
+   {
+    "t": "All right. Why not."
+   },
+   {
+    "t": "Did I think of that? I must have."
+   },
+   {
+    "t": "Off I go, then."
+   },
+   {
+    "t": "Sure. It was my idea all along."
+   },
+   {
+    "t": "Yes. Yes, good plan, me."
+   }
+  ],
+  "od_refuse": [
+   {
+    "t": "I can't do that right now."
+   },
+   {
+    "t": "It's shut. I checked. I stood there like a fool."
+   },
+   {
+    "t": "Not today, I'm afraid."
+   },
+   {
+    "t": "Absolutely not. Well. Not yet."
+   }
+  ],
+  "od_tired": [
+   {
+    "t": "I could sleep on this pavement."
+   },
+   {
+    "t": "My eyes are closing by themselves."
+   },
+   {
+    "t": "Is it bedtime? It feels like bedtime."
+   },
+   {
+    "t": "I have stopped being a person and become a yawn."
+   }
+  ],
+  "od_hungry": [
+   {
+    "t": "I would eat that pigeon."
+   },
+   {
+    "t": "When did I last eat? Was it Tuesday?"
+   },
+   {
+    "t": "My stomach just said something rude."
+   },
+   {
+    "t": "Everything smells of food. Even the bus stop."
+   }
+  ],
+  "od_happy": [
+   {
+    "t": "What a day!"
+   },
+   {
+    "t": "I feel wonderful and I do not trust it."
+   },
+   {
+    "t": "Nothing can go wrong now. I said that out loud, didn't I."
+   },
+   {
+    "t": "I may hum. I may hum loudly."
+   }
+  ],
+  "od_sad": [
+   {
+    "t": "Don't look at me. I'm having a whole weather system."
+   },
+   {
+    "t": "Everything is fine. Everything. Fine."
+   },
+   {
+    "t": "I need a sit down and a different life."
+   },
+   {
+    "t": "Today has been a lot of today."
+   }
+  ],
+  "od_towed": [
+   {
+    "t": "All those coins! For a gnome!"
+   },
+   {
+    "t": "My car was fine until it was not."
+   },
+   {
+    "t": "The gnome said nothing. He just handed me the bill."
+   }
+  ],
+  "od_work": [
+   {
+    "t": "Another shift, another chair with a wobble."
+   },
+   {
+    "t": "The boss wants it done by yesterday."
+   },
+   {
+    "t": "I did something useful today, by accident."
+   },
+   {
+    "t": "My job is mostly pretending the printer is my friend."
+   },
+   {
+    "t": "Payday can't come soon enough."
+   },
+   {
+    "t": "Somebody at work labelled the milk. It has begun."
+   },
+   {
+    "t": "I have a meeting about the meeting."
+   },
+   {
+    "t": "I was promoted to the same desk."
+   },
+   {
+    "t": "Eight hours, and I learned one new sigh."
+   },
+   {
+    "t": "They gave me a lanyard. I think it means something."
+   }
+  ],
+  "od_race_human": [
+   {
+    "t": "I told them I'm from here. They asked which here."
+   },
+   {
+    "t": "Being the normal one is exhausting, you know."
+   },
+   {
+    "t": "I can't lift a car, I can't live for ever. I do have a loyalty card."
+   },
+   {
+    "t": "Everyone assumes humans are in charge. Have you seen us park?"
+   }
+  ],
+  "od_race_elf": [
+   {
+    "t": "I have owned this coat since the old king died. Which old king? Exactly."
+   },
+   {
+    "t": "Your century has been very loud."
+   },
+   {
+    "t": "I do not age. I do, however, get annoyed."
+   },
+   {
+    "t": "I can recall when this street was a tree."
+   }
+  ],
+  "od_race_dwarf": [
+   {
+    "t": "This pavement was laid by amateurs. I could cry."
+   },
+   {
+    "t": "Lovely day. Too much sky, mind."
+   },
+   {
+    "t": "I measure twice and complain three times."
+   },
+   {
+    "t": "You call that a basement?"
+   }
+  ],
+  "od_race_orc": [
+   {
+    "t": "I gave the barista a firm handshake. She is off work for a week."
+   },
+   {
+    "t": "Yes, I am tusked. No, you may not hang your keys on them."
+   },
+   {
+    "t": "My therapist says I must use my inside voice. THIS IS IT."
+   },
+   {
+    "t": "I cried at the advert with the dog. Tell no one."
+   }
+  ],
+  "od_race_giant": [
+   {
+    "t": "I said excuse me to a lamp post. It was a person."
+   },
+   {
+    "t": "Every door in this town is a personal insult."
+   },
+   {
+    "t": "I have not seen my own feet since Sunday."
+   },
+   {
+    "t": "Yes, the weather up here is the same. You are the eighteenth to ask today."
+   }
+  ],
+  "od_race_goblin": [
+   {
+    "t": "It fell off a lorry. Which I was on. Which I stopped."
+   },
+   {
+    "t": "That's not stolen, that's early inheritance."
+   },
+   {
+    "t": "I have a very small business, and a very large story."
+   },
+   {
+    "t": "Don't look in my bag. Don't weigh it either."
+   }
+  ],
+  "od_race_halfling": [
+   {
+    "t": "Second breakfast was fine. Third needs work."
+   },
+   {
+    "t": "I can reach everything. I own a stool and a grudge."
+   },
+   {
+    "t": "Is that a pie I smell? Be honest with me."
+   },
+   {
+    "t": "No, I do not know your cousin. Fine, I do."
+   }
+  ],
+  "od_race_undead": [
+   {
+    "t": "I am fine. It's just the smell of the good soap."
+   },
+   {
+    "t": "Please stop asking how I died. It was a Tuesday."
+   },
+   {
+    "t": "I had a heart once. It was a good one."
+   },
+   {
+    "t": "Dental plans are wasted on me, and yet I pay."
+   }
+  ],
+  "od_race_beast": [
+   {
+    "t": "I am not shedding. It is a seasonal statement."
+   },
+   {
+    "t": "Do not whistle at me, I will turn round. I hate that."
+   },
+   {
+    "t": "I chased a car today. I do not want to talk about it."
+   },
+   {
+    "t": "Yes, it's real. No, you may not pet it. All right, once."
+   }
+  ],
+  "od_quirk_narrates": [
+   {
+    "t": "She walked away slowly, unaware of the mistake she had made. Sorry. I do that."
+   },
+   {
+    "t": "He said, narrating, and then he sighed."
+   }
+  ],
+  "od_quirk_duck_fear": [
+   {
+    "t": "Do not go near the river. They have been watching."
+   },
+   {
+    "t": "It's not a phobia if they really are planning something."
+   }
+  ],
+  "od_quirk_overtips": [
+   {
+    "t": "I left a little something. Twenty. It was a glass of water."
+   },
+   {
+    "t": "He looked sad, so I tipped him. He was a statue."
+   }
+  ],
+  "od_quirk_names_car": [
+   {
+    "t": "Gerald is making a noise. I think he is upset with me."
+   },
+   {
+    "t": "I told Gerald about you. He says hello."
+   }
+  ],
+  "od_quirk_shower_singer": [
+   {
+    "t": "You could hear me on the third floor? Thank you."
+   },
+   {
+    "t": "I reached the high note. The neighbours reached the wall."
+   }
+  ],
+  "od_quirk_couch_nester": [
+   {
+    "t": "I have everything I need within arm's reach of the sofa."
+   },
+   {
+    "t": "The sofa and I are in a good place right now."
+   }
+  ],
+  "od_quirk_bad_spells": [
+   {
+    "t": "I meant to warm my tea. Does anyone need a hat that sings?"
+   },
+   {
+    "t": "Sorry about your shoes. They will stop croaking by Friday."
+   }
+  ],
+  "od_quirk_fridge_talker": [
+   {
+    "t": "I apologised to the fridge again. It knows what it did."
+   },
+   {
+    "t": "The fridge and I have reached an agreement about the cheese."
+   }
+  ],
+  "od_quirk_gym_evangelist": [
+   {
+    "t": "Speaking of tiredness, have you considered my gym?"
+   },
+   {
+    "t": "It's not a cult, it's leg day."
+   }
+  ],
+  "od_quirk_park_judge": [
+   {
+    "t": "That bench by the pond? A solid six. Poor lumbar work."
+   },
+   {
+    "t": "I gave the new bench a nine. I am not made of stone."
+   }
+  ],
+  "od_quirk_coupon_hoarder": [
+   {
+    "t": "This coupon is for a town that no longer exists. Still valid."
+   },
+   {
+    "t": "I saved nine coins on something I do not need."
+   }
+  ],
+  "od_quirk_gossip": [
+   {
+    "t": "You did not hear this from me. You did not hear it from anyone, in fact, but listen."
+   },
+   {
+    "t": "I know what your neighbour had for lunch, and why."
+   }
+  ],
+  "od_quirk_night_owl": [
+   {
+    "t": "Morning? Oh, is that what this light is?"
+   },
+   {
+    "t": "I do my best thinking at four. Nobody has complained. Nobody's awake."
+   }
+  ],
+  "od_quirk_plant_parent": [
+   {
+    "t": "Don't touch that one. She is going through something."
+   },
+   {
+    "t": "My fern has a better social life than I do."
+   }
+  ],
+  "od_quirk_pigeon_friend": [
+   {
+    "t": "Gerald the pigeon says hello. Different Gerald."
+   },
+   {
+    "t": "The pigeons are organising. I have said too much."
+   }
+  ],
+  "od_quirk_lost_keys": [
+   {
+    "t": "Have you seen my keys? They were in my hand."
+   },
+   {
+    "t": "I found my keys! In the fridge. Now I have lost the fridge."
+   }
+  ]
+ }
+}

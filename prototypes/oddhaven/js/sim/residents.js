@@ -6,13 +6,15 @@ import { buildSchedule } from './people.js';
 import { setBill } from './economy.js';
 import { nudge } from './feelings.js';
 
-function householdSizes(s, k) {
+function householdSizes(s, k, fixed = []) {
   const sizes = [], weights = Object.entries(k.sizeWeights).map(([n, w]) => ({ n: Number(n), w }));
   for (let i = 0; i < k.households; i++) sizes.push(pickWeighted(s, weights, x => x.w).n);
+  // The premade households keep the size they were written with; the rest of the town makes up the numbers.
+  fixed.forEach((h, i) => { sizes[i] = h.members.length; });
   let sum = sizes.reduce((a, b) => a + b, 0), guard = 100000;
   const max = Math.max(...weights.map(x => x.n));
   while (sum !== k.people && guard-- > 0) {
-    const i = Math.floor(rand(s) * sizes.length);
+    const i = fixed.length + Math.floor(rand(s) * (sizes.length - fixed.length));
     if (sum < k.people && sizes[i] < max) { sizes[i]++; sum++; }
     else if (sum > k.people && sizes[i] > 1) { sizes[i]--; sum--; }
   }
@@ -37,6 +39,18 @@ function makePerson(c, id, householdId, family, race) {
   };
 }
 
+/** A written character keeps their name, race, age and personality; the sim treats them like anybody else. */
+function applyPremade(p, pre, row, m) {
+  p.name = `${row.given} ${row.family || pre.family}`;
+  p.gender = row.gender; p.race = row.race; p.age = row.age;
+  if (row.traits) p.traits = [...row.traits];
+  if (row.quirk) p.quirks = [row.quirk];
+  p.look = `${row.race}-premade-${pre.id}-${m}`;
+  p.premade = pre.id;
+  if (row.job) p.wantJob = row.job;
+  if (row.age >= 63) p.wantRetired = true;
+}
+
 function uniqueName(c, p, seen) {
   let guard = 0;
   while (seen.has(p.name) && guard++ < 50) {
@@ -50,19 +64,23 @@ export function generateResidents(c) {
   const s = c.s, pop = c.k.population, d = c.d.people;
   const homes = shuffle(s, c.places.filter(p => p.role === 'home').map(p => p.id));
   if (homes.length < pop.households) throw new Error(`town: ${pop.households} households need ${pop.households} homes, the town has ${homes.length}`);
-  const sizes = householdSizes(s, pop), seen = new Set();
+  const premades = c.d.premades?.households || [];
+  const sizes = householdSizes(s, pop, premades), seen = new Set();
   let nextId = 0;
   // Family names run out before households do; a used name just means distant cousins.
   const families = shuffle(s, [...d.family]);
   sizes.forEach((size, i) => {
-    const family = families[i % families.length], race = pickWeighted(s, d.races, r => r.weight).id;
+    const pre = premades[i] || null;
+    const family = pre?.family || families[i % families.length], race = pickWeighted(s, d.races, r => r.weight).id;
     const h = { id: i, name: family, members: [], home: homes[i], money: randInt(s, c.k.economy.startMoneyMin, c.k.economy.startMoneyMax), start: 0, ledger: {}, bill: 0, cars: [], autonomy: c.k.autonomy.default, ties: size === 1 ? 'single' : size === 2 ? pick(s, ['couple', 'siblings', 'housemates']) : pick(s, ['family', 'housemates']) };
     h.start = h.money;
+    if (pre) { h.premade = pre.id; h.ties = pre.ties; }
     s.households.push(h);
     for (let m = 0; m < size; m++) {
       const mixed = h.ties === 'housemates' ? pickWeighted(s, d.races, r => r.weight).id : race;
       const fam = h.ties === 'housemates' ? pick(s, d.family) : family;
       const p = makePerson(c, nextId++, i, fam, mixed);
+      if (pre) applyPremade(p, pre, pre.members[m], m, i);
       uniqueName(c, p, seen);
       p.home = h.home; p.at = h.home; p.wake = randInt(s, 0, 7);
       s.people.push(p);
@@ -94,8 +112,18 @@ function assignJobs(c) {
   const fallback = c.d.jobs.jobs.find(j => j.fallback);
   // Everyone without a car first: they are the ones who need a job they can reach.
   const order = shuffle(s, s.people.map(p => p.id)).sort((a, b) => (s.people[a].car >= 0) - (s.people[b].car >= 0));
+  // Written characters first: they were promised a job in their story. They get the nearest one going.
+  for (const p of s.people) {
+    if (p.wantRetired) { p.retired = true; delete p.wantRetired; continue; }
+    if (!p.wantJob) continue;
+    let at = -1, near = Infinity;
+    openings.forEach((o, i) => { if (o.job !== p.wantJob) return; const d = c.roads.distance(c.places[p.home].node, c.places[o.place].node); if (d < near) { near = d; at = i; } });
+    if (at >= 0) { const o = openings.splice(at, 1)[0]; p.job = o.job; p.work = o.place; p.shift = randInt(s, 0, c.jobById[p.job].shifts.length - 1); }
+    delete p.wantJob;
+  }
   for (const id of order) {
     const p = s.people[id], h = s.households[p.household];
+    if (p.job || p.retired) continue;
     const hasEarner = h.members.some(m => s.people[m].job);
     if (hasEarner || h.members.length > 1) {
       if (rand(s) < pop.retiredShare && h.members.some(m => m !== id && !s.people[m].retired)) { p.retired = true; p.age = randInt(s, 63, 85); continue; }

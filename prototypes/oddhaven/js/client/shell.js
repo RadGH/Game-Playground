@@ -12,14 +12,14 @@ export const el = (tag, props = {}, ...kids) => {
 };
 const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private window */ } } };
 
-export const BUILD = '2026-10-30';
+export const BUILD = '2026-10-30-m1';
 const REPORT_LAN = /^(localhost|127\.|192\.168\.|10\.|100\.)/.test(location.hostname);
 const REPORT_URL = REPORT_LAN ? new URL('../../../../api/inbox/oddhaven-report', import.meta.url) : 'https://games.radgh.com/api/report/oddhaven';
 export const SOAK_URL = new URL('../../../../api/inbox/oddhaven-soak', import.meta.url);
 
 export function loadSettings() {
   let s = {}; try { s = JSON.parse(ls.get('oddhaven.settings') || '{}'); } catch { /* start fresh */ }
-  return { sound: 0.8, tier: 'auto', speed: false, ...s };
+  return { sound: 0.8, voices: 'on', tier: 'auto', speed: false, ...s };
 }
 export const saveSettings = s => ls.set('oddhaven.settings', JSON.stringify(s));
 
@@ -51,9 +51,11 @@ export function createShell({ game }) {
     const tierNote = el('small', { text: `Now: ${game.tier === 'low' ? 'Low' : 'High'}` });
     modal({ title: 'Settings', body: [
       seg('Sound', [[0, 'Off'], [0.4, 'Low'], [0.8, 'On']], S.sound, v => { S.sound = v; saveSettings(S); game.setVolume(v); }),
+      seg('Voices', [['on', 'On'], ['off', 'Off']], S.voices, v => { S.voices = v; saveSettings(S); }),
       seg('Graphics', [['auto', 'Auto'], ['low', 'Low'], ['high', 'High']], S.tier, v => { S.tier = v; saveSettings(S); game.setTierSetting(v); tierNote.textContent = `Now: ${game.tier === 'low' ? 'Low' : 'High'}`; }), tierNote,
       seg('Speed numbers', [[false, 'Hide'], [true, 'Show']], S.speed, v => { S.speed = v; saveSettings(S); readout(v); }),
-      el('p', { class: 'od-tip', text: 'Keyboard: W A S D or arrows, Space handbrake, H horn, M view, R back on the road, Esc menu. Controller: stick, right trigger gas, left trigger brake, A handbrake, Back view, Start menu.' }),
+      el('p', { class: 'od-tip', text: 'Town view: drag to move, pinch or wheel to zoom, tap a person or a place. W A S D or arrows move, Q E zoom, 1 2 3 speed, Space pause, Esc menu. Controller: left stick moves, right stick zooms, A taps the middle of the screen, B lets go, X gives an order, Y changes speed.' }),
+      el('p', { class: 'od-tip', text: 'Driving: W A S D or arrows, Space handbrake, H horn, M view, R back on the road. Controller: stick, right trigger gas, left trigger brake, A handbrake, Back view, Start menu.' }),
     ], buttons: [{ label: 'Done' }] });
   }
   function report() {
@@ -80,10 +82,11 @@ export function createShell({ game }) {
   setTimeout(sendReports, 4000);
 
   function menu() {
+    const driving = game.driving;
     modal({ title: 'Menu', body: [], buttons: [
-      { label: 'Back to the road' },
-      { label: 'View: ' + (game.view === 'top' ? 'top-down' : 'behind the car'), onClick: () => game.toggleView() },
-      { label: 'Put the car back on the road', onClick: () => game.rescue() },
+      { label: driving ? 'Back to the road' : 'Back to town' },
+      ...(driving ? [{ label: 'View: ' + (game.view === 'top' ? 'top-down' : 'behind the car'), onClick: () => game.toggleView() },
+        { label: 'Put the car back on the road', onClick: () => game.rescue() }, { label: 'Back to town view', onClick: () => game.toGod() }] : []),
       { label: 'Settings', onClick: settings }, { label: "What's new", onClick: () => news.open() }, { label: 'Credits', onClick: () => credits.open() },
       { label: 'Report a problem', onClick: report }, { label: 'Title screen', quiet: true, onClick: () => game.toTitle() },
     ] });
@@ -108,26 +111,29 @@ export function createShell({ game }) {
     box = el('pre', { class: 'od-numbers' }); root.append(box);
     timer = setInterval(() => {
       const r = game.perfReport(), g = game.state();
-      box.textContent = `${r.fps ?? '-'} fps  p95 ${r.p95 ?? '-'} ms\nrules ${r.ms.rules}  picture ${r.ms.picture}  draw ${r.ms.draw}\n${r.draws} draws  ${Math.round(r.tris / 1000)}k tris\ncars ${g.carsDrawn}  bodies ${g.bodies}  stand-ins ${g.standIns}\n${g.tier}  x${g.dpr}`;
+      box.textContent = `${r.fps ?? '-'} fps  p95 ${r.p95 ?? '-'} ms\nrules ${r.ms.rules}  picture ${r.ms.picture}  draw ${r.ms.draw}\n${r.draws} draws  ${Math.round(r.tris / 1000)}k tris\ncars ${g.carsDrawn}  bodies ${g.bodies}  stand-ins ${g.standIns}\n${g.tier}  x${g.dpr}\nsim ${g.sim.tickMs} ms a tick  day ${g.sim.day + 1}  ${g.sim.rows} near`;
     }, 500);
   }
   readout(S.speed);
 
   // ---- title
-  const title = el('div', { class: 'od-title' });
+  const title = el('div', { class: 'od-title' }), cont = el('div', { class: 'od-cont' }), gallerySlot = el('div', { class: 'od-gslot' });
   title.append(
-    el('h1', { text: 'Oddhaven' }), el('p', { text: 'A town that keeps going without you. For now: a car, a road and two towns.' }),
-    el('button', { class: 'od-big od-play', text: 'Drive', autofocus: '', on: { click: () => game.start() } }),
+    el('h1', { text: 'Oddhaven' }), el('p', { text: 'A town that keeps going without you. Pick a household and watch.' }),
+    cont, el('h2', { class: 'od-pick', text: 'Choose a household' }), gallerySlot,
     el('div', { class: 'od-small' }, news.button({ label: "What's new" }), credits.button({ label: 'Credits', className: 'od-link' }), el('button', { class: 'od-link', text: 'Settings', on: { click: settings } })));
   root.append(title);
   try { root.append(el('div', { class: 'od-account' }, accountButton({ game: 'oddhaven', gameName: 'Oddhaven' }))); } catch (e) { console.warn('[oddhaven] account', e); }
   news.ensure?.();
 
-  const nav = createPadNav({ busy: () => game.driving && !document.querySelector('.modal'), back: () => { const m = topModal(); if (m) { m.close(); return true; } return !!document.querySelector('.modal')?.querySelector('[data-close]')?.click(); } });
+  const nav = createPadNav({ busy: () => game.screen !== 'title' && !document.querySelector('.modal'), back: () => { const m = topModal(); if (m) { m.close(); return true; } return !!document.querySelector('.modal')?.querySelector('[data-close]')?.click(); } });
   nav.start?.();
 
   return {
     toast, showPlace, menu, toggleMenu: () => (topModal() ? topModal().close() : menu()), report, settings, modal, closeAll() { for (const m of document.querySelectorAll('.od-modal')) m.close(); },
+    root, gallerySlot,
+    /** The Continue button; `meta` null hides it. */
+    continueWith(meta, onClick) { cont.textContent = ''; if (meta) cont.append(el('button', { class: 'od-big od-play', text: 'Continue', on: { click: onClick } }), el('small', { text: `${meta.name}, day ${meta.day + 1}` })); },
     screen(name) { title.hidden = name !== 'title'; hud.hidden = name !== 'drive'; root.dataset.screen = name; root.querySelector('.od-account').hidden = name !== 'title'; },
     speed(kmh) { speed.textContent = kmh; },
     soakBanner() { const b = el('div', { class: 'od-soak' }); root.append(b); return b; },

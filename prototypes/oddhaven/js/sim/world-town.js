@@ -21,5 +21,11 @@ export function townFromWorld(world, kindsData) {
     if (kind === 'apartment') row.units = Math.max(2, (b.floors || 2) * 2);
     return row;
   });
+  // Parks have no building, but they are places: a walk in the park is the most visible thing anybody does.
+  for (const block of world.blocks) {
+    if (block.style !== 'park') continue;
+    const [x, z] = block.loop[0];
+    buildings.push({ id: block.id, kind: 'park', node: nearest(x, z), x, z, zone: block.town });
+  }
   return { id: world.id, nodes, edges, buildings };
 }

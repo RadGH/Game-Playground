@@ -1,15 +1,22 @@
-// Rails and cars: every lane joins up, no car ever sticks, and a blocked road does not stop the town.
+// Rails and the join: every lane joins up, every sim route lands on them, and the one traffic rule (the sim's) drives every car.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FIRST_MAP } from '../js/world/first-map.js';
 import { buildWorld } from '../js/world/build-world.js';
 import { buildNetwork, unreachable, pointAt } from '../js/world/routes.js';
-import { createTraffic, BLOCKED_SECS, GHOST_SECS } from '../js/world/traffic.js';
-import { createWalkers } from '../js/world/walkers.js';
+import { buildRail, createRails, railPose } from '../js/world/rails.js';
+import { createPaths, pathAt } from '../js/world/pavement.js';
+import { createSim } from '../js/sim/index.js';
+import { townFromWorld } from '../js/sim/world-town.js';
+import { createRoads } from '../js/sim/roads.js';
+import { problems, createStuckWatch } from '../js/sim/audit.js';
+import { DATA_FILES } from '../js/sim/data.js';
+import { readFileSync } from 'node:fs';
 
 const world = buildWorld(FIRST_MAP), net = buildNetwork(world);
-const TYPES = [{ id: 'sedan', len: 4.5, weight: 20 }, { id: 'truck', len: 8.2, weight: 6 }, { id: 'jeep', len: 3.9, weight: 7 }];
-const run = (t, secs, dt = 1 / 30, each = null) => { for (let i = 0; i < secs / dt; i++) { t.step(dt); each?.(i * dt); } };
+const data = Object.fromEntries(DATA_FILES.map(f => [f, JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'))]));
+const town = townFromWorld(world, data.buildings), roads = createRoads(town);
+const focusOn = t => ({ kind: 'focus', points: [{ x: t.x, z: t.z }], party: [] });
 
 test('every lane can reach every other lane', () => {
   assert.deepEqual(unreachable(net), []);
@@ -48,74 +55,92 @@ test('the bridge lanes run on the deck height', () => {
   assert.ok(hits > 40);
 });
 
-test('40 cars for 20 minutes: nobody stuck, nobody overlapping, nothing fades through', () => {
-  const t = createTraffic(net, { count: 40, seed: 11, types: TYPES });
-  assert.equal(t.cars.length, 40);
-  let mark = t.cars.map(c => c.moved), minutes = 0;
-  run(t, 1200, 1 / 30, s => {
-    if (Math.floor(s / 60) === minutes) return;
-    minutes = Math.floor(s / 60);
-    t.cars.forEach((c, i) => { assert.ok(c.moved - mark[i] > 40, `car ${c.id} moved ${c.moved - mark[i]} m in a minute`); });
-    mark = t.cars.map(c => c.moved);
-    const seen = new Map(); for (const c of t.cars) { const a = seen.get(c.lane) || []; for (const o of a) assert.ok(Math.abs(o.s - c.s) > 1, `cars ${c.id} and ${o.id} overlap`); a.push(c); seen.set(c.lane, a); }
-  });
-  assert.equal(t.stats().fades, 0, 'in free traffic nobody should need to fade through');
+test('there is one traffic model: nothing outside the sim counts seconds or blocks a car', () => {
+  const src = f => readFileSync(new URL(f, import.meta.url), 'utf8');
+  for (const f of ['../js/client/rail-cars.js', '../js/world/rails.js', '../js/client/traffic-view.js']) assert.ok(!/blocked|BLOCKED|queue|askJunction/.test(src(f)), `${f} has traffic rules of its own`);
+  assert.throws(() => src('../js/world/traffic.js'), 'the old rail traffic is gone');
 });
 
-test('it holds at 3x the cars too: a jammed town still flows, because a blocked car fades through', () => {
-  const t = createTraffic(net, { count: 120, seed: 4, types: TYPES });
-  const mark = t.cars.map(c => c.moved);
-  run(t, 600);
-  t.cars.forEach((c, i) => assert.ok(c.moved - mark[i] > 300, `car ${c.id} moved only ${c.moved - mark[i]} m in 10 minutes`));
-});
-
-test('cars visit both towns: the county road is really used', () => {
-  const t = createTraffic(net, { count: 40, seed: 7, types: TYPES }), seen = new Set();
-  run(t, 600, 1 / 30, () => { for (const c of t.cars) if (t.lanes[c.lane].kind === 'road') seen.add(t.lanes[c.lane].road?.split(':')[0]); });
-  assert.ok(seen.has('oddhaven') && seen.has('brackenford') && seen.has('county-road'), [...seen].join());
-});
-
-test('a truck parked on the bridge: traffic waits, then fades through and keeps going', () => {
-  const t = createTraffic(net, { count: 40, seed: 2, types: TYPES }), b = world.bridge;
-  const L = net.byId.get('county-road:f');
-  let i = 0, d = 1e9; for (let k = 0; k < L.n; k++) { const e = Math.hypot(L.x[k] - b.cx, L.z[k] - b.cz); if (e < d) { d = e; i = k; } }
-  t.setObstacles([{ x: L.x[i], z: L.z[i], r: 1.6 }]);
-  const crossed = new Set();
-  const near = c => c.lane === L.index;
-  let past = 0, lastS = new Map();
-  run(t, 400, 1 / 30, () => {
-    for (const c of t.cars) if (near(c)) { const was = lastS.get(c.id) ?? 0; if (was < L.cum[i] && c.s >= L.cum[i]) { past++; crossed.add(c.id); } lastS.set(c.id, c.s); } else lastS.delete(c.id);
-  });
-  assert.ok(past >= 3, `${past} cars got past the truck`);
-  assert.ok(t.stats().fades >= 3, 'they should have faded through it');
-  const mins = BLOCKED_SECS + GHOST_SECS;
-  assert.ok(mins < 60);
-});
-
-test('same seed, same cars', () => {
-  const a = createTraffic(net, { count: 40, seed: 5, types: TYPES }), b = createTraffic(net, { count: 40, seed: 5, types: TYPES });
-  run(a, 120); run(b, 120);
-  assert.deepEqual(a.cars.map(c => [c.lane, c.s]), b.cars.map(c => [c.lane, c.s]));
-});
-
-test('a car on a curve points along it, on a link too', () => {
-  const t = createTraffic(net, { count: 12, seed: 8, types: TYPES }), p = {}, q = {};
-  run(t, 200, 1 / 30, () => {
-    for (const c of t.cars) {
-      t.pose(c, p);
-      assert.ok(Number.isFinite(p.x + p.y + p.z + p.yaw + p.pitch));
-      assert.ok(world.roadDistance(p.x, p.z) < world.lane.halfW + 2, `car ${c.id} off the road`);
+test('every route the sim can make lands on the lanes, with no gap anywhere on it', () => {
+  const nodes = town.nodes.map(n => n.id);
+  let checked = 0;
+  for (let i = 0; i < nodes.length; i += 3) for (let j = 1; j < nodes.length; j += 4) {
+    if (i === j) continue;
+    const r = roads.route(nodes[i], nodes[j]); if (!r.steps.length) continue;
+    const rail = buildRail(net, r), p = {}, q = {};
+    railPose(rail, 0, 4.5, q);
+    for (let s = 2; s <= r.length; s += 2) {
+      railPose(rail, s, 4.5, p);
+      const hop = Math.hypot(p.x - q.x, p.z - q.z);
+      assert.ok(hop < 5, `${r.id} jumps ${hop.toFixed(1)} m at ${s}`);
+      assert.ok(world.roadDistance(p.x, p.z) < world.lane.halfW + 1.6, `${r.id} leaves the road at ${s}`);
+      Object.assign(q, p);
     }
-  });
-  void q;
+    checked++;
+  }
+  assert.ok(checked > 60, `only ${checked} routes`);
 });
 
-test('walkers stay on their pavement', () => {
-  const w = createWalkers(world, { perTown: 70, seed: 3 }), { halfW, pavement } = world.lane;
-  assert.equal(w.list.length, 140);
-  for (let i = 0; i < 600; i++) w.step(0.1);
-  for (const p of w.list) {
-    const d = world.roadDistance(p.x, p.z), path = Math.min(1e9, ...world.footpaths.map(f => { const dx = f.b[0] - f.a[0], dz = f.b[1] - f.a[1], t = Math.max(0, Math.min(1, ((p.x - f.a[0]) * dx + (p.z - f.a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(p.x - f.a[0] - dx * t, p.z - f.a[1] - dz * t); }));
-    assert.ok(d > halfW - 0.8 && (d < halfW + pavement + 1.2 || path < 1.3), `${p.id} is ${d} m from the road centre`);
+test('a car stays on the right of its road: the rail is the lane, not the middle of the road', () => {
+  const edge = town.edges.find(e => e.points.length > 20), r = roads.route(edge.a, edge.b), rail = buildRail(net, r);
+  const at = railPose(rail, r.length / 2, 4.5, {}), ctr = roads.at(r, r.length / 2);
+  void ctr; assert.ok(Math.abs(world.roadDistance(at.x, at.z) - world.lane.offset) < 0.7, String(world.roadDistance(at.x, at.z)));
+});
+
+test('five days of the sim drive the rail: every car on the road at every look, heading along it', () => {
+  const sim = createSim({ seed: 3, data, town }), rails = createRails(net), t0 = world.towns[0];
+  const p = {}, seen = new Set();
+  let looks = 0;
+  sim.tick([focusOn(t0)]);
+  for (let i = 0; i < sim.clock.ticksPerDay * 5; i++) {
+    sim.tick();
+    if (i % 37) continue;
+    for (const trip of sim.state.trips) {
+      const route = sim.routeById(trip.route); if (!route.steps.length) continue;
+      railPose(rails.of(trip.route, route), trip.s, 4.5, p); looks++;
+      assert.ok(world.roadDistance(p.x, p.z) < world.lane.halfW + 2, `trip ${trip.id} off the road`);
+      seen.add(trip.route);
+    }
   }
+  assert.ok(looks > 2000 && seen.size > 40, `${looks} looks, ${seen.size} routes`);
+  assert.deepEqual(problems(sim), []);
+});
+
+test('a truck parked on the bridge: both ways keep flowing, by the sim\'s one rule, and no car overlaps it for long', () => {
+  const sim = createSim({ seed: 2, data, town }), bridge = world.roads.find(r => r.id === world.bridge.road);
+  const mid = (world.bridge.from + world.bridge.to) * 2 / 2;
+  sim.tick([{ kind: 'placeObstacle', edge: bridge.id, pos: mid, len: 16, dir: 0 }]);
+  // send everyone with a car across the river, and let two days run
+  const c = sim.context, far = c.places.filter(pl => pl.role !== 'home' && pl.zone !== c.places[0].zone);
+  const before = sim.state.stats.resets;
+  const drivers = sim.state.people.filter(p => p.car >= 0).slice(0, 12);
+  const orders = drivers.map((p, i) => ({ kind: 'order', who: p.id, order: { kind: 'go', place: (c.places[p.home].zone === 'oddhaven' ? c.places.filter(x => x.zone === 'brackenford' && x.role !== 'home') : c.places.filter(x => x.zone === 'oddhaven' && x.role !== 'home'))[i % 5].id } }));
+  sim.tick(orders);
+  const watch = createStuckWatch(sim);
+  for (let i = 0; i < sim.clock.ticksPerDay * 2; i++) { sim.tick(); if (i % 160 === 0) watch.check(); }
+  assert.ok(sim.state.stats.resets > before, `only ${sim.state.stats.resets - before} resets`);
+  assert.deepEqual(watch.found, []);
+  assert.deepEqual(problems(sim), []);
+  assert.ok(sim.state.stats.trips > 60);
+  void far;
+});
+
+test('walkers keep to the pavement: door, kerb side, across at the junctions, door', () => {
+  const paths = createPaths(world), sim = createSim({ seed: 4, data, town }), c = sim.context;
+  const { halfW, pavement } = world.lane, homes = c.places.filter(p => p.zone === 'oddhaven');
+  let checked = 0, onPave = 0, onRoad = 0;
+  for (let i = 0; i < homes.length; i += 3) for (let j = 2; j < homes.length; j += 11) {
+    const a = homes[i], b = homes[j]; if (a === b) continue;
+    const route = c.roads.route(a.node, b.node), path = paths.of(route.id, route, a, b);
+    assert.ok(Math.hypot(path.pts[0][0] - a.x, path.pts[0][1] - a.z) < 0.01, 'it starts at the door');
+    assert.ok(Math.hypot(path.pts.at(-1)[0] - b.x, path.pts.at(-1)[1] - b.z) < 0.01, 'it ends at the door');
+    assert.ok(path.length < (route.length + 80) * 1.3, `a ${route.length} m road walk took ${path.length} m`);
+    for (let k = 0; k <= 40; k++) {
+      const p = pathAt(path, k / 40), d = world.roadDistance(p.x, p.z);
+      if (d >= halfW && d < halfW + pavement + 1.5) onPave++; else if (d < halfW) onRoad++;
+    }
+    checked++;
+  }
+  assert.ok(checked > 60);
+  assert.ok(onPave > onRoad * 3.5, `pavement ${onPave}, road ${onRoad}: people are walking down the road`);
 });

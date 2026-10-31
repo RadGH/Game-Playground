@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { createSim } from '../../js/sim/index.js';
 import { DATA_FILES } from '../../js/sim/data.js';
 import { fakeTown } from '../../js/sim/fake-town.js';
-import { NEVER } from '../../js/sim/people.js';
 
 export const dataDir = new URL('../../data/', import.meta.url);
 export function loadData() {
@@ -17,70 +16,4 @@ export function run(sim, ticks, each = null) {
 }
 export const sum = list => list.reduce((a, b) => a + b, 0);
 
-/** Everything that must hold at every moment of every run, at every detail level. Returns a list of what is wrong. */
-export function problems(sim) {
-  const c = sim.context, s = sim.state, bad = [], t = s.t;
-  const fail = text => { if (bad.length < 12) bad.push(text); };
-  const seat = new Map();
-  s.slots.forEach((slots, place) => {
-    for (const [slot, users] of Object.entries(slots)) {
-      if (users.length > (c.places[place].caps[slot] ?? 0)) fail(`place ${place} slot ${slot} over capacity: ${users.length}`);
-      for (const id of users) {
-        if (seat.has(id)) fail(`person ${id} is in two slots`);
-        seat.set(id, { place, slot });
-      }
-    }
-  });
-  const onTrip = new Map();
-  for (const tr of s.trips) {
-    if (onTrip.has(tr.driver)) fail(`person ${tr.driver} is driving two cars`);
-    onTrip.set(tr.driver, tr);
-    if (s.people[tr.driver].trip?.id !== tr.id) fail(`trip ${tr.id} has lost its driver`);
-    if (!Number.isFinite(tr.s) || !Number.isFinite(tr.v)) fail(`trip ${tr.id} has a bad number`);
-    if (!c.roads.byId(tr.route)) fail(`trip ${tr.id} is on a route that does not exist`);
-  }
-  for (const p of s.people) {
-    if ((p.at >= 0) === !!p.trip) fail(`person ${p.id}: at ${p.at} and trip ${JSON.stringify(p.trip)} disagree`);
-    if (p.act && p.at < 0) fail(`person ${p.id} is acting while travelling`);
-    if (p.trip?.mode === 'drive' && !onTrip.has(p.id)) fail(`person ${p.id} thinks they are driving but no car has them`);
-    if (!p.trip && p.wake === NEVER) fail(`person ${p.id} will never wake`);
-    if (p.wake < t - 1) fail(`person ${p.id} was due at ${p.wake}, now ${t}`);
-    const sat = seat.get(p.id);
-    if (p.act?.slot) { if (sat?.place !== p.act.place || sat?.slot !== p.act.slot) fail(`person ${p.id} acts in a slot they do not hold`); }
-    else if (sat) fail(`person ${p.id} holds a slot with nothing to do in it`);
-    if (p.orders.length > c.k.orders.max) fail(`person ${p.id} has ${p.orders.length} orders`);
-    if (Object.keys(p.f).length > c.k.feelings.cap) fail(`person ${p.id} remembers too many people`);
-    if (p.moodlets.length > c.k.mood.moodletCap) fail(`person ${p.id} has too many moodlets`);
-    for (const v of [...p.n, p.mood]) if (!(v >= 0 && v <= 1)) fail(`person ${p.id} has a need or mood of ${v}`);
-  }
-  const carTrips = new Map(s.trips.filter(x => x.car >= 0).map(x => [x.car, x]));
-  for (const car of s.cars) {
-    if ((car.at >= 0) === carTrips.has(car.id)) fail(`car ${car.id}: parked at ${car.at}, on a trip ${carTrips.has(car.id)}`);
-  }
-  for (const h of s.households) {
-    if (h.money < 0) fail(`household ${h.id} is in debt: ${h.money}`);
-    if (!Number.isInteger(h.money)) fail(`household ${h.id} has fractional money`);
-    if (h.start + sum(Object.values(h.ledger)) !== h.money) fail(`household ${h.id}: the books do not add up`);
-  }
-  if (s.people.length !== c.k.population.people) fail('the population changed');
-  return bad;
-}
-
-/** Watches for anyone who has stopped living: call hourly. */
-export function createStuckWatch(sim, { maxSameHours = 20, maxZeroHours = 30 } = {}) {
-  const c = sim.context, zero = new Map(), found = [];
-  return {
-    found,
-    check() {
-      const s = sim.state, t = s.t;
-      for (const p of s.people) {
-        const hours = c.clock.hours(t - p.since);
-        if (hours > maxSameHours) found.push(`person ${p.id} stuck ${hours.toFixed(1)}h on ${p.act?.a ?? JSON.stringify(p.trip)}`);
-        const empty = sim.needsOf(p.id).findIndex(v => v === 0);
-        if (empty < 0) zero.delete(p.id);
-        else if (!zero.has(p.id)) zero.set(p.id, t);
-        else if (c.clock.hours(t - zero.get(p.id)) > maxZeroHours) found.push(`person ${p.id} has had an empty ${c.needIds[empty]} for over ${maxZeroHours}h`);
-      }
-    },
-  };
-}
+export { problems, createStuckWatch } from '../../js/sim/audit.js';

@@ -24,7 +24,7 @@
     { "title": "QR Code Generator", "author": "Kazuhiko Arase", "license": "MIT", "licenseUrl": "https://github.com/kazuhikoarase/qrcode-generator/blob/master/LICENSE", "url": "https://github.com/kazuhikoarase/qrcode-generator", "games": ["*"] },
     { "title": "pluralize", "author": "Blake Embrey", "license": "MIT", "licenseUrl": "https://github.com/plurals/pluralize/blob/master/LICENSE", "url": "https://github.com/plurals/pluralize", "games": ["emberveil"] },
     { "title": "meSpeak.js (eSpeak)", "author": "Norbert Landsteiner; eSpeak by Jonathan Duddington", "license": "GPL 3.0", "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html", "url": "https://www.masswerk.at/mespeak/", "games": ["voice-lab"] },
-    { "title": "The CMU Pronouncing Dictionary", "author": "Carnegie Mellon University", "license": "BSD 2-Clause", "licenseUrl": "https://github.com/cmusphinx/cmudict/blob/master/LICENSE", "url": "https://github.com/cmusphinx/cmudict", "games": ["emberveil", "voice-lab"] }
+    { "title": "The CMU Pronouncing Dictionary", "author": "Carnegie Mellon University", "license": "BSD 2-Clause", "licenseUrl": "https://github.com/cmusphinx/cmudict/blob/master/LICENSE", "url": "https://github.com/cmusphinx/cmudict", "games": ["oddhaven", "emberveil", "voice-lab"] }
    ]
   }
  ]

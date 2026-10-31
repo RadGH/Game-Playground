@@ -11,7 +11,7 @@ const world = buildWorld(FIRST_MAP), data = loadData(), town = townFromWorld(wor
 
 test('the real map converts: every road, every building, and every shell has a job', () => {
   assert.equal(town.edges.length, world.roads.length);
-  assert.equal(town.buildings.length, world.buildings.length);
+  assert.equal(town.buildings.length, world.buildings.length + world.blocks.filter(b => b.style === 'park').length);
   for (const b of town.buildings) assert.ok(data.buildings.kinds[b.kind], b.kind);
 });
 

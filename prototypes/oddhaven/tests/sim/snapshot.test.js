@@ -74,13 +74,13 @@ test('inspect gives the details panel without moving anything', () => {
 test('the driver holds speed at 1x while someone has control, and pause runs nothing', () => {
   const sim = newSim(1), out = [], d = createDriver({ sim, post: m => out.push(m) });
   d.pump(0);
-  d.setSpeed(3);
+  d.setSpeed(4);
   d.pump(1000);
-  const threeX = sim.t;
-  assert.equal(threeX, 12);
+  const fourX = sim.t;
+  assert.equal(fourX, 16);
   d.setControlled(true);
   d.pump(2000);
-  assert.equal(sim.t - threeX, 4);
+  assert.equal(sim.t - fourX, 4);
   d.setControlled(false);
   d.setSpeed(0);
   const paused = sim.t;

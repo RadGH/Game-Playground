@@ -51,5 +51,5 @@ test('the state is plain data: a tick leaves nothing JSON would lose', async () 
 test('player-facing data uses no banned words', () => {
   const data = new URL('../../data/', import.meta.url);
   const text = DATA_FILES.map(f => readFileSync(new URL(`${f}.json`, data), 'utf8')).join('\n').toLowerCase();
-  for (const word of ['ember', 'veil', 'muster', 'mythic', 'horde', 'hearthstone']) assert.ok(!text.includes(word), word);
+  for (const word of ['ember', 'veil', 'muster', 'mythic', 'horde', 'hearthstone']) assert.ok(!new RegExp(`\\b${word}\\b`).test(text), word);   // whole words: 'members' is not a name
 });

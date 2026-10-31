@@ -14,18 +14,32 @@ export const TOP25 = {
   hauberk: { sleeve: 'mail', collar: 'round', front: 'none', hem: 'knee', belt: 'wide', armor: 'mail', name: 'Mail hauberk (to the knee)', alias2d: 'chainmail' },
   duster: { sleeve: 'long', collar: 'lapels', front: 'open', hem: 'trench', belt: 'none', shirt: true, cuffs: 'cuff', name: 'Open duster coat', alias2d: 'open_coat' },
   brigandine: { sleeve: 'long', collar: 'high', front: 'quilt', hem: 'mail', belt: 'wide', armor: 'scale', cuffs: 'bracers', name: 'Brigandine (studded plates)', alias2d: 'scale_plate' },
+  // modern everyday clothes (Oddhaven, 2026-10-30): same vocabulary, so no new geometry and no other game's look moves
+  polo: { sleeve: 'short', collar: 'round', front: 'buttons', hem: 'none', name: 'Polo shirt', alias2d: 'tshirt' },
+  button_shirt: { sleeve: 'rolled', collar: 'lapels', front: 'buttons', hem: 'none', name: 'Button shirt', alias2d: 'tshirt' },
+  blazer: { sleeve: 'long', collar: 'lapels', front: 'open', hem: 'short', belt: 'none', shirt: true, cuffs: 'cuff', name: 'Blazer', alias2d: 'open_coat' },
+  blouse: { sleeve: 'puff', collar: 'v', front: 'buttons', hem: 'none', name: 'Blouse', alias2d: 'tshirt' },
+  sweater: { sleeve: 'long', collar: 'round', front: 'none', hem: 'none', cuffs: 'cuff', name: 'Sweater', alias2d: 'hoodie' },
+  cardigan: { sleeve: 'long', collar: 'v', front: 'buttons', hem: 'short', belt: 'none', cuffs: 'cuff', name: 'Cardigan', alias2d: 'vest' },
+  overalls: { sleeve: 'short', collar: 'round', front: 'apron', hem: 'none', shirt: true, under: true, name: 'Overalls', alias2d: 'apron' },
 };
 
 export const BOTTOM25 = {
   long_skirt: { leg: 0, garment: 'skirt', length: 0.86, name: 'Long skirt (to the ankle)', alias2d: 'skirt' },
   pleated_skirt: { leg: 0, belt: true, garment: 'kilt', length: 0.62, name: 'Pleated skirt (below the knee)', alias2d: 'kilt' },
   wide_trousers: { leg: 1, belt: 'sash', loose: true, name: 'Wide trousers', alias2d: 'baggy' },
+  jeans: { leg: 1, belt: true, name: 'Jeans', alias2d: 'pants' },
+  cargo_pants: { leg: 1, belt: true, loose: true, name: 'Cargo trousers', alias2d: 'baggy' },
+  joggers: { leg: 0.94, loose: true, name: 'Joggers', alias2d: 'leggings' },
+  pencil_skirt: { leg: 0, belt: true, garment: 'skirt', length: 0.46, name: 'Pencil skirt', alias2d: 'skirt' },
 };
 
 export const SHOE25 = {
   knee_boots: { shaft: 0.92, foot: 'boot', cuff: true, name: 'Knee boots', alias2d: 'boots' },
   ankle_boots: { shaft: 0.22, foot: 'boot', name: 'Ankle boots', alias2d: 'boots' },
   soft_boots: { shaft: 0.6, foot: 'slipper', name: 'Soft boots (no sole)', alias2d: 'slippers' },
+  dress_shoes: { shaft: 0.08, foot: 'pointed', name: 'Dress shoes', alias2d: 'shoes' },
+  work_boots: { shaft: 0.34, foot: 'boot', cuff: true, name: 'Work boots', alias2d: 'boots' },
 };
 
 /** Capes built in chibi2-gear.js buildCape for these ids. */

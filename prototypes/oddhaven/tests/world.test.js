@@ -104,7 +104,7 @@ test('ids hold no coordinates, and the map carries a zone (the bigger map needs 
 
 test('the sim can read this without a browser, a canvas or three.js', async () => {
   const fs = await import('node:fs');
-  for (const f of ['first-map', 'build-world', 'routes', 'traffic', 'walkers', 'autopilot']) {
+  for (const f of ['first-map', 'build-world', 'routes', 'rails', 'pavement', 'autopilot']) {
     const src = fs.readFileSync(new URL(`../js/world/${f}.js`, import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
     assert.ok(!/from 'three'|document\.|window\.|Math\.random|Date\.now|performance\./.test(src), `${f}.js must stay pure`);
   }

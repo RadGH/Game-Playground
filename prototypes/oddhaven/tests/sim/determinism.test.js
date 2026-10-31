@@ -30,13 +30,13 @@ test('looking never changes anything: snapshots, needs and positions leave the h
   assert.equal(a.hash(), b.hash());
 });
 
-test('speed lives outside the sim: 3x reaches the same state as 1x', () => {
+test('speed lives outside the sim: 4x reaches the same state as 1x', () => {
   const one = newSim(4), three = newSim(4);
   const d1 = createDriver({ sim: one, post() {} }), d3 = createDriver({ sim: three, post() {} });
-  d3.setSpeed(3);
+  d3.setSpeed(4);
   d1.pump(0); d3.pump(0);
   for (let ms = 250; ms <= 30000; ms += 250) d1.pump(ms);
-  for (let ms = 250; ms <= 10000; ms += 250) d3.pump(ms);
+  for (let ms = 250; ms <= 7500; ms += 250) d3.pump(ms);
   assert.equal(one.t, three.t);
   assert.equal(one.hash(), three.hash());
 });

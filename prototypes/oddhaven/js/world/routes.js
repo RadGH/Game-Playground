@@ -4,7 +4,7 @@
 //
 //   const net = buildNetwork(world);
 //   net.lanes[i] = { id, kind:'road'|'link', node, from, to, next:[lane index...], prev:[...], limit, len, n,
-//                    x:Float32Array, y, z, cum:Float32Array, conflicts:[lane index...] (links only), county:bool }
+//                    x:Float32Array, y, z, cum:Float32Array, county:bool }
 //   pointAt(lane, s, out)        // { x, y, z, ux, uz } s metres along the lane, clamped to its ends
 
 const STEP = 1;                 // metres between stored rail points
@@ -39,7 +39,7 @@ function makeLane(base, pts) {
     x[i] = pts[i][0]; z[i] = pts[i][1]; y[i] = pts[i][2];
     if (i) c[i] = c[i - 1] + Math.hypot(x[i] - x[i - 1], z[i] - z[i - 1]);
   }
-  return { ...base, n, x, y, z, cum: c, len: c[n - 1], next: [], prev: [], conflicts: [] };
+  return { ...base, n, x, y, z, cum: c, len: c[n - 1], next: [], prev: [] };
 }
 /** Where lines (p, u) and (q, v) cross, or null if they are nearly parallel. */
 function cross(p, u, q, v) {
@@ -97,33 +97,20 @@ export function buildNetwork(world) {
   });
   // links through every node: from each lane in to each lane out; no turning back unless it is the only way on
   for (const [id] of nodes) {
-    const ins = inOf.get(id) || [], outs = outOf.get(id) || [], links = [];
+    const ins = inOf.get(id) || [], outs = outOf.get(id) || [];
     for (const a of ins) {
       const A = lanes[a], options = outs.filter(b => lanes[b].road !== A.road);
       for (const b of options.length ? options : outs) {
         const B = lanes[b];
         const L = makeLane({ id: `${A.id}>${B.id}`, kind: 'link', node: id, from: A.id, to: B.id, limit: speed.turn, county: false }, linkCurve(A, B));
         L.limit = turnLimit(L, Math.min(A.limit, B.limit));
-        L.index = lanes.length; lanes.push(L); links.push(L);
+        L.index = lanes.length; lanes.push(L);
         A.next.push(L.index); L.next.push(b); L.prev.push(a); B.prev.push(L.index);
       }
-    }
-    // two links clash if they come from different lanes and any part of them runs closer than a car's width
-    for (const P of links) for (const Q of links) {
-      if (P === Q || P.prev[0] === Q.prev[0] || !closeRun(P, Q)) continue;
-      P.conflicts.push(Q.index);
     }
   }
   return { lanes, byId: new Map(lanes.map(l => [l.id, l])), roads: lanes.filter(l => l.kind === 'road') };
 }
-function closeRun(P, Q) {
-  for (let i = 0; i < P.n; i += 2) for (let j = 0; j < Q.n; j += 2) {
-    const dx = P.x[i] - Q.x[j], dz = P.z[i] - Q.z[j];
-    if (dx * dx + dz * dz < 2.3 * 2.3) return true;
-  }
-  return false;
-}
-
 export function pointAt(L, s, out = {}) {
   const c = L.cum, n = L.n;
   if (s <= 0) { out.x = L.x[0]; out.y = L.y[0]; out.z = L.z[0]; return out; }

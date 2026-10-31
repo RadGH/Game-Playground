@@ -12,15 +12,17 @@ const dp2 = v => Math.round(v * 100) / 100;
 function tripView(trip) {
   if (!trip) return null;
   return trip.mode === 'walk'
-    ? { mode: 'walk', route: trip.route, start: trip.start, end: trip.end, to: trip.to }
+    ? { mode: 'walk', route: trip.route, start: trip.start, end: trip.end, from: trip.from, to: trip.to }
     : { mode: 'drive', id: trip.id, to: trip.to };
 }
 
 export function createSnapshotter(sim) {
   const c = sim.context, last = new Map(), sentRoutes = new Set();
+  let beat = -Infinity;
 
   function snapshot(events = []) {
-    const s = c.s, t = s.t, people = [], seen = new Set(), l1Beat = t % c.k.levels.everyTicks === 0;
+    const s = c.s, t = s.t, people = [], seen = new Set(), bucket = Math.floor(t / c.k.levels.everyTicks), l1Beat = bucket !== beat;   // not t % n: a fast run steps 16 ticks at once and could miss the beat for ever
+    beat = bucket;
     for (const p of s.people) {
       if (p.lv === 2) continue;
       seen.add(p.id);
@@ -28,13 +30,17 @@ export function createSnapshotter(sim) {
       const pos = positionOf(c, p), was = last.get(p.id) || {}, row = { i: p.id }, a = p.act ? p.act.a : null, trip = tripView(p.trip);
       const tripKey = trip ? JSON.stringify(trip) : null, x = dp1(pos.x), z = dp1(pos.z), mood = dp2(p.mood);
       if (was.lv !== p.lv) row.lv = p.lv;
-      if (was.a !== a) row.a = a;
+      if (was.a !== a) { row.a = a; row.st = p.act ? p.act.start : 0; row.un = p.act ? p.act.until : 0; }
       if (was.at !== p.at) row.at = p.at;
       if (was.tripKey !== tripKey) { row.trip = trip; if (trip?.route) wantRoute(trip.route); }
       if (was.x !== x || was.z !== z) { row.x = x; row.z = z; row.h = dp2(pos.heading); }
       if (was.mood !== mood) row.mood = mood;
+      const w = p.act?.with ?? null;     // who they are talking to, and how they get on (the client writes the words)
+      if (was.w !== w) { row.w = w; row.op = w === null ? 0 : p.f[w]?.[1] ?? 0; }
+      const ord = p.act?.ordered ? 1 : 0;
+      if (was.ord !== ord) row.ord = ord;
       if (Object.keys(row).length > 1) people.push(row);
-      last.set(p.id, { lv: p.lv, a, at: p.at, tripKey, x, z, mood });
+      last.set(p.id, { lv: p.lv, a, at: p.at, tripKey, x, z, mood, w, ord });
     }
     const gone = [];
     for (const id of last.keys()) if (!seen.has(id)) { gone.push(id); last.delete(id); }
@@ -45,7 +51,7 @@ export function createSnapshotter(sim) {
       if (!near) continue;
       wantRoute(trip.route);
       const model = trip.car >= 0 ? s.cars[trip.car].model : c.d.people.taxiModel;
-      cars.push([trip.id, model, trip.route, dp1(trip.s), dp1(trip.v), trip.state === 'flipped' ? 1 : trip.ghost > t ? 2 : 0]);
+      cars.push([trip.id, model, trip.route, dp1(trip.s), dp1(trip.v), trip.state === 'flipped' ? 1 : trip.ghost > t ? 2 : 0, trip.driver, trip.car]);
     }
     const snap = { type: 'snap', t, day: c.clock.day(t), minute: Math.floor(c.clock.minute(t)), people, gone, cars, events };
     if (pending.size) { snap.routes = Object.fromEntries(pending); pending.clear(); }
@@ -56,10 +62,10 @@ export function createSnapshotter(sim) {
     if (sentRoutes.has(id)) return;
     sentRoutes.add(id);
     const r = c.roads.byId(id);
-    pending.set(id, { points: r.points, length: r.length, cum: r.cum });
+    pending.set(id, { points: r.points, length: r.length, cum: r.cum, steps: r.steps.map(st => ({ edge: st.edge, fwd: st.fwd, start: st.start, len: st.len })) });
   }
   /** Forget what was sent: the next snapshot is whole (a new client, or a reconnect). */
-  const resend = () => { last.clear(); sentRoutes.clear(); pending.clear(); };
+  const resend = () => { last.clear(); sentRoutes.clear(); pending.clear(); beat = -Infinity; };
   return { snapshot, resend };
 }
 
@@ -68,7 +74,7 @@ export function createMirror() {
   const mirror = { t: 0, day: 0, minute: 0, people: new Map(), cars: [], routes: new Map() };
   mirror.apply = snap => {
     mirror.t = snap.t; mirror.day = snap.day; mirror.minute = snap.minute; mirror.cars = snap.cars;
-    for (const row of snap.people) mirror.people.set(row.i, { ...(mirror.people.get(row.i) || {}), ...row });
+    for (const row of snap.people) { const had = mirror.people.get(row.i); if (had) Object.assign(had, row); else mirror.people.set(row.i, { ...row }); }
     for (const id of snap.gone) mirror.people.delete(id);
     for (const [id, r] of Object.entries(snap.routes || {})) mirror.routes.set(id, r);
     return mirror;
@@ -83,10 +89,10 @@ export function rosterOf(c) {
     townId: s.townId, seed: s.seed,
     clock: { ticksPerSecond: c.clock.tps, ticksPerDay: c.clock.ticksPerDay, minutesPerTick: c.clock.minPerTick },
     needs: c.needIds,
-    households: s.households.map(h => ({ id: h.id, name: h.name, home: h.home, members: h.members, ties: h.ties, cars: h.cars, autonomy: h.autonomy })),
-    people: s.people.map(p => ({ id: p.id, name: p.name, gender: p.gender, race: p.race, look: p.look, age: p.age, traits: p.traits, quirks: p.quirks, household: p.household, home: p.home, job: p.job, work: p.work, retired: p.retired, schedule: p.sch })),
-    places: c.places.map(p => ({ id: p.id, building: p.building, unit: p.unit, kind: p.kind, role: p.role, x: p.x, z: p.z, zone: p.zone, slots: p.caps, hours: p.hours })),
-    actions: Object.fromEntries(Object.values(c.actionById).map(a => [a.id, { label: a.label, tags: a.tags || [] }])),
+    households: s.households.map(h => ({ id: h.id, name: h.name, home: h.home, members: h.members, ties: h.ties, cars: h.cars, autonomy: h.autonomy, premade: h.premade ?? null })),
+    people: s.people.map(p => ({ id: p.id, name: p.name, gender: p.gender, race: p.race, look: p.look, age: p.age, traits: p.traits, quirks: p.quirks, household: p.household, home: p.home, job: p.job, work: p.work, retired: p.retired, schedule: p.sch, premade: p.premade ?? null })),
+    places: c.places.map(p => ({ id: p.id, building: p.building, unit: p.unit, kind: p.kind, role: p.role, x: p.x, z: p.z, zone: p.zone, slots: p.caps, hours: p.hours, tags: p.tags, name: p.name })),
+    actions: Object.fromEntries(Object.values(c.actionById).map(a => [a.id, { label: a.label, verb: a.verb || a.label, tags: a.tags || [], site: a.site, minutes: a.minutes, cost: a.cost || 0, outdoors: !!a.outdoors }])),
     jobs: Object.fromEntries(Object.values(c.jobById).map(j => [j.id, { title: j.title, skill: j.skill, physical: j.physical }])),
     autonomyLevels: Object.keys(c.k.autonomy.levels),
   };

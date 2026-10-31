@@ -7,7 +7,7 @@ export function buildPlaces(town, kinds, roads) {
   const add = (b, unit, kind) => {
     const p = {
       id: places.length, building: b.id, unit, kind: b.kind, role: kind.role, x: b.x, z: b.z, node: b.node, zone: b.zone ?? 0,
-      caps: kind.slots || {}, hours: kind.hours || null, rent: kind.rent || 0, jobs: kind.jobs || null, name: b.name || null,
+      caps: kind.slots || {}, hours: kind.hours || null, rent: kind.rent || 0, jobs: kind.jobs || null, name: b.name || null, tags: kind.tags || [],
     };
     places.push(p);
     if (!byBuilding.has(b.id)) byBuilding.set(b.id, []);

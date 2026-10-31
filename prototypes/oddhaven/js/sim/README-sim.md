@@ -20,7 +20,9 @@ sim.save(nowMs); sim.catchUp(realMsAway);           // catch-up is background on
 sim.positionOf(id); sim.needsOf(id); sim.routeById(routeId);  // reading never changes the state
 ```
 
-In the page, use the Worker (`worker.js`, protocol at the top of the file); `driver.js` is what a Node room would use.
+`audit.js` has `problems(sim)` and `createStuckWatch(sim)`: the same health check in node tests and in the Worker (`health` message).
+
+Speeds are 0, 1, 2 and 4 (`driver.js`); `setTestSpeed` is any multiple, for tests. Premades (`data/premades.json`) take the first households in town. In the page, use the Worker (`worker.js`, protocol at the top of the file); `driver.js` is what a Node room would use.
 `snapshot.js` has `createMirror()`, the client half of the delta protocol, plus `rosterOf` and `inspectPerson`.
 
 ## Commands

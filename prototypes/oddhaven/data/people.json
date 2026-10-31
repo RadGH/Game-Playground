@@ -49,8 +49,8 @@
     { "id": "pigeon_friend", "label": "On first-name terms with the pigeons", "bias": { "outdoors": 0.05 } },
     { "id": "lost_keys", "label": "Has never once known where the keys are" }
   ],
-  "cars": ["rl_sedan", "gv_car", "rl_trail_jeep", "gv_truck", "rl_motorcycle", "rl_dune_buggy"],
-  "taxiModel": "rl_sedan",
+  "cars": ["sedan", "sedan", "sedan", "sedan", "trail_jeep", "trail_jeep", "motorcycle", "dune_buggy", "semi_truck"],
+  "taxiModel": "sedan",
   "feelings": ["known", "like", "trust", "love", "respect", "grudge"],
   "given": {
     "f": ["Ada", "Bea", "Cora", "Dara", "Edie", "Fern", "Greta", "Hana", "Ines", "June", "Kira", "Lena", "Mabel", "Nell", "Opal", "Priya", "Quinn", "Rosa", "Sana", "Tess", "Uma", "Vera", "Wren", "Yara", "Zoe", "Maren", "Isla", "Tova", "Nadia", "Sefa", "Ottilie", "Bryn", "Calla", "Dot", "Elsbeth", "Marlo"],

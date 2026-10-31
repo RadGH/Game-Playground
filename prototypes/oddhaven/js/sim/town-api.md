@@ -29,5 +29,5 @@ Routes are built by the sim from this graph. A route id is `${fromNode}>${toNode
 `steps` is the list of `{ edge, fwd, start, len, speed, endNode, junction }`, which is how a client maps a route onto
 its own lanes. An obstacle's `pos` is metres from node `a` along the edge.
 
-`world-town.js` stand-in: M0's box shells are `houses`, `flats`, `shops`, `civic`, `park`. Until M3 plans real buildings,
+`world-town.js` stand-in: M0's box shells are `houses`, `flats`, `shops`, `civic`, `park`. Each `park` block becomes a place too. Until M3 plans real buildings,
 `buildings.json` `worldKinds` deals each shell a kind in a fixed order, per town.

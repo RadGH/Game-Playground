@@ -30,6 +30,13 @@ export async function createDrive({ THREE, RAPIER, scene, camera, world, def, ne
     get yaw() { return yawOf(veh.rb.rotation()); },
     setView(v) { self.view = v; camera.up.set(0, v === 'top' ? 0 : 1, v === 'top' ? -1 : 0); if (v !== 'top') cam.snap(); },
     teleport(x, z, yaw = 0, y = null) { veh.teleport([x, (y ?? world.heightAt(x, z)) + restLift + 0.15, z], yaw); cam.yaw = yaw; cam.snap(); },
+    /** Put the car on the lane nearest a point (taking a car from town view). */
+    teleportToRoad(x, z) {
+      let best = null, d = 1e12;
+      for (const L of net.roads) for (let i = 0; i < L.n; i += 6) { const e = (L.x[i] - x) ** 2 + (L.z[i] - z) ** 2; if (e < d) { d = e; best = [L, i]; } }
+      const [L, i] = best, j = Math.min(L.n - 1, i + 2);
+      self.teleport(L.x[i], L.z[i], Math.atan2(L.x[j] - L.x[i], L.z[j] - L.z[i]), L.y[i]);
+    },
     /** Back on its wheels, on the nearest rail. */
     rescue() {
       const p = veh.rb.translation(); let best = null, d = 1e12;
@@ -48,7 +55,7 @@ export async function createDrive({ THREE, RAPIER, scene, camera, world, def, ne
   }
   function moveSolids(traffic, poses, types) {
     const p = veh.rb.translation(), list = [];
-    traffic.cars.forEach((c, i) => { const q = poses[i]; if (!q || c.ghost > 0) return; const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < SOLID_REACH * SOLID_REACH) list.push([d, i]); });
+    traffic.cars.forEach((c, i) => { const q = poses[i]; if (!q || c.ghost > 0 || c.gone) return; const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < SOLID_REACH * SOLID_REACH) list.push([d, i]); });
     list.sort((a, b) => a[0] - b[0]);
     solids.forEach((s, k) => {
       const hit = list[k];

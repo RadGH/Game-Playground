@@ -1,5 +1,14 @@
 {
  "entries": [
+  { "id": "2026-10-30-m1", "date": "2026-10-30", "title": "The street lives", "items": [
+    "Pick a household from the gallery: thirteen of them, all nine peoples, each with a small story of their own.",
+    "Three hundred people now live here. They sleep, eat, go to work, pay bills, drive, walk the pavements, sit on their steps and stop for a chat.",
+    "The town view: drag to move, pinch to zoom, and run time at 1x, 2x or 4x, or pause it. A little weather sign over each head shows how someone feels.",
+    "Tap anyone to see their name, mood, needs and what they are up to. Then tap a place or a person and pick what they should do next, up to three things in a row.",
+    "Conversations you can read, and short mutters you can hear. Your own household speaks in full.",
+    "Cars now carry real people to real places. Block a road and the tow gnome sorts it out, and sends the bill.",
+    "Your town saves itself. Press Continue to carry on, and sign in if you want it on your other devices too. It keeps going while you are away."
+  ] },
   { "id": "2026-10-30", "date": "2026-10-30", "title": "First drive", "items": [
     "A small county to drive around: the towns of Oddhaven and Brackenford, with a road and a bridge between them.",
     "Traffic on the roads and people on the pavements. They are stand-ins for now: the town starts living in the next update.",

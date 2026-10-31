@@ -29,8 +29,14 @@ import { stirOrder } from './stir.js';
 import { newFireState, refreshFire, stepFire, fireCommand, startFire, newEngines, ringNow } from './fire.js';
 import { stepSheet, printSheet } from './moments.js';
 import { stepStories } from './stories.js';
+import { newSocial, seedBonds, refreshSocial, stepSocial } from './social.js';
+import { stepThreads, stepMeets } from './threads.js';
+import { buildFx } from './quirks.js';
+import { stepSpells, spellCommand } from './spells.js';
+import { stepSky, talkFacts } from './gossip.js';
+import { travelTicks } from './people.js';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 /** An older save: everything new starts empty. A v2 save's people are given their real spots when the sim is built (spots.js). */
 function upgrade(s) {
@@ -38,6 +44,7 @@ function upgrade(s) {
   if (s.v === 2) { s.v = 3; s.mech = {}; for (const row of s.slots) { row.fridge ??= []; row.chair ??= []; } }
   if (s.v === 3) { s.v = 4; s.fromV3 = true; }
   if (s.v === 4) { s.v = 5; s.fromV4 = true; s.fire = newFireState(); s.moments = []; s.news = []; s.sheets = []; for (const h of s.households) h.story ??= []; }
+  if (s.v === 5) { s.v = 6; s.social = newSocial(); s.fromV5 = true; }
   return s;
 }
 
@@ -67,7 +74,7 @@ function buildContext(data, town) {
   const { places, byBuilding, byTag } = buildPlaces(town, data.buildings.kinds, roads, data.wiring);
   const actions = data.actions.actions.map(a => ({ ...a, refillArr: needIds.map(id => a.refill?.[id] || 0), interruptible: !!a.interruptible }));
   const c = {
-    k, d: data, town, roads, places, byBuilding, tags: byTag, needIds, mechRev: 0, siteRev: 0, occ: [], never: NEVER, finishAct, startAct, nextShift,
+    k, d: data, town, roads, places, byBuilding, tags: byTag, needIds, mechRev: 0, siteRev: 0, occ: [], never: NEVER, finishAct, startAct, nextShift, travelTicks, partner: new Map(), foes: new Map(), booked: new Set(), fx: [], signRev: 0,
     buildingPlans: new Map(places.filter(p => p.plan && p === places.find(q => q.building === p.building)).map(p => [p.building, p.plan])),
     frames: new Map(places.filter(p => p.plan).map(p => [p.building, p.frame])),
     clock: createClock(k.clock),
@@ -90,6 +97,7 @@ function buildContext(data, town) {
 /** Things worked out from a person and never saved: decay rates and personality biases. */
 function indexPeople(c) {
   c.rates = c.s.people.map(p => personRates(p, c));
+  c.fx = c.s.people.map(p => buildFx(c, p));
   c.bias = c.s.people.map(p => {
     const b = {};
     const rows = [...p.traits.map(t => c.traitById[t]), ...p.quirks.map(q => c.quirkById[q])];
@@ -104,7 +112,7 @@ function newState(c, seed) {
     v: SAVE_VERSION, townId: c.town.id, seed, rng: seed | 0, t: 0,
     people: [], households: [], cars: [], trips: [], nextTrip: 1,
     slots: c.places.map(() => ({})), obstacles: [], nextObstacle: 1, junctions: {},
-    live: [], held: [], nextLive: 1, mech: {}, crew: [], sites: null, fire: newFireState(), moments: [], news: [], sheets: [],
+    live: [], held: [], nextLive: 1, mech: {}, crew: [], sites: null, fire: newFireState(), moments: [], news: [], sheets: [], social: newSocial(),
     focus: { points: [], party: [] },
     log: [], output: {}, visits: {}, stats: { trips: 0, resets: 0, billsRun: 0 },
   };
@@ -112,6 +120,7 @@ function newState(c, seed) {
   s.sites = newSites(c);
   freshOcc(c);
   generateResidents(c);
+  seedBonds(c);
   timers(c, c.clock.minute(0));
   return s;
 }
@@ -129,6 +138,8 @@ export function createSim({ seed = 1, data, town, save = null }) {
     timers(c, c.clock.minute(parsed.t));
   } else newState(c, seed);
   indexPeople(c);
+  if (c.s.fromV5) { delete c.s.fromV5; seedBonds(c); for (const p of c.s.people) { if (p.couple >= 0 && p.couple > p.id) c.s.social.bonds.push({ a: p.id, b: p.couple, k: 'dating', t: c.s.t }); delete p.couple; } }
+  refreshSocial(c);
   if (c.s.fromV3) { fitV3(c); indexPeople(c); }
   if (c.s.fromV4) { delete c.s.fromV4; newEngines(c); }
   refreshFire(c);
@@ -150,12 +161,15 @@ export function createSim({ seed = 1, data, town, save = null }) {
         if (o.kind === 'chat' && !person(o.person)) return refuse('no such person');
         if (o.kind === 'stir' && !stirOrder(c, p, o)) return refuse('no such scene');
         if (o.kind === 'work' && !p.job) return refuse('no job');
+        if (o.kind === 'cast' && !c.d.social.spells[o.spell]) return refuse('no such spell');
+        if (o.kind === 'meet') return refuse('not an order you can give');
         p.orders.push({ ...o });
         orderArrived(c, p);
         return;
       }
       case 'work': workCommand(c, cmd, refuse); return;
       case 'fire': fireCommand(c, cmd, refuse); return;
+      case 'cast': spellCommand(c, cmd, refuse); return;
       case 'startFire': if (!startFire(c, cmd)) refuse('no fire'); return;        // tests, and the sim's own causes
       case 'printSheet': printSheet(c); return;
       case 'ringNow': if (!ringNow(c, cmd.building)) refuse('no fire'); return;
@@ -191,7 +205,12 @@ export function createSim({ seed = 1, data, town, save = null }) {
     stepTraffic(c);
     stepWork(c);
     stepFire(c);
+    stepSocial(c);
+    stepThreads(c);
+    stepMeets(c);
     stepStories(c);
+    stepSpells(c);
+    stepSky(c);
     stepSheet(c);
     const l0 = K.levels.l0CheckTicks, l1 = K.levels.l1CheckTicks, people = s.people;
     for (let i = 0; i < people.length; i++) {
@@ -229,6 +248,7 @@ export function createSim({ seed = 1, data, town, save = null }) {
     happening: () => happening(c),
     fires: () => c.s.fire,
     phone: (household, who) => phoneOf(c, household, who),
+    facts: (a, b) => talkFacts(c, a, b),
     positionOf: id => positionOf(c, c.s.people[id]),
     needsOf: id => peekNeeds(c, c.s.people[id]),
     routeById: id => c.roads.byId(id),

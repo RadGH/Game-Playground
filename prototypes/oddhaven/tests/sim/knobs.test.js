@@ -6,6 +6,9 @@ import { loadData, newSim, run, ticksFor, town } from './helpers.js';
 import { withKnobs } from '../../js/sim/data.js';
 import { createSim } from '../../js/sim/index.js';
 import { createClock } from '../../js/sim/clock.js';
+import { startFeud, threadsOnLog } from '../../js/sim/threads.js';
+import { castSpell } from '../../js/sim/spells.js';
+import { inspectPerson } from '../../js/sim/snapshot.js';
 
 function tracked(obj, path, reads) {
   return new Proxy(obj, {
@@ -97,20 +100,22 @@ test('every number in balance.json is read by the sim', () => {
     for (let i = 0; i < 5000; i++) sim.tick();
     for (let i = 0; i < sim.clock.ticksPerDay * 2; i++) { sim.tick(); sim.drainEvents(); }
     // a player on the crew: the engine waits for them, they drive it to the fire
-    for (let i = 0; i < 4000 && !sim.state.people.some(q => q.job === 'firefighter' && q.act?.a === 'work' && !q.call); i++) sim.tick();
-    const driver = sim.state.people.find(q => q.job === 'firefighter' && q.act?.a === 'work' && !q.call);
+    for (let i = 0; i < 14000 && !sim.state.people.some(q => q.job === 'firefighter' && q.act?.a === 'work' && !q.call && !q.hold); i++) sim.tick();
+    const driver = sim.state.people.find(q => q.job === 'firefighter' && q.act?.a === 'work' && !q.call && !q.hold);
+    assert.ok(driver, 'no firefighter at work');
     if (driver) {
       sim.tick([{ kind: 'take', who: driver.id }]);
       const near = fc.town.buildings.filter(b => fc.buildingPlans.has(b.id) && !sim.state.fire.burnt[b.id] && !fc.burning.has(b.id) && b.kind === 'house').sort((p, q) => fc.roads.distance(fc.places[driver.work].node, p.node) - fc.roads.distance(fc.places[driver.work].node, q.node))[0];
       sim.tick([{ kind: 'startFire', building: near.id, noCall: true }]);
       sim.tick([{ kind: 'ringNow', building: near.id }]);
-      for (let i = 0; i < 120; i++) sim.tick();
-      const C = sim.state.fire.calls.find(x => x.crew.includes(driver.id));
+      for (let i = 0; i < 12; i++) sim.tick();
+      let C = sim.state.fire.calls.find(x => x.crew.includes(driver.id));
+      if (!C) { C = sim.state.fire.calls.find(x => x.st === 'turnout'); assert.ok(C, 'no engine waiting'); sim.tick([{ kind: 'release', who: driver.id }, { kind: 'take', who: C.crew[0] }]); }
       if (C) {
         sim.tick([{ kind: 'summon', car: C.engine, x: C.spot.x, z: C.spot.z, yaw: 0 }]);
         sim.tick(); sim.tick(); sim.tick(); sim.tick(); sim.tick();
         const row = sim.state.live.find(r => r.car === C.engine);
-        if (row) { sim.tick([{ kind: 'carIn', who: driver.id, car: row.id }]); sim.tick([{ kind: 'pos', cars: [[row.id, C.spot.x, C.spot.z, 0, 0]] }]); for (let i = 0; i < 12; i++) sim.tick(); }
+        if (row) { sim.tick([{ kind: 'carIn', who: C.crew.includes(driver.id) ? driver.id : C.crew[0], car: row.id }]); sim.tick([{ kind: 'pos', cars: [[row.id, C.spot.x, C.spot.z, 0, 0]] }]); for (let i = 0; i < 12; i++) sim.tick(); }
       }
       sim.tick([{ kind: 'release' }]);
       for (let i = 0; i < 400; i++) sim.tick();
@@ -140,6 +145,17 @@ test('every number in balance.json is read by the sim', () => {
   }
   sim.save();
   sim.catchUp(1000);
+  // M6: a feud hushed, a spell that goes wrong, a promotion that rankles, a person looked at
+  {
+    const fc = sim.context, s = sim.state, [a, b] = s.people.filter(p => !p.hold && !fc.foes.has(p.id)).reduce((o, p) => (o[0] && p.household !== o[0].household ? [o[0], o[1] ?? p] : o[0] ? o : [p, null]), [null, null]);
+    const th = startFeud(fc, a, b, 'bins') ?? s.social.threads.find(x => x.k === 'feud');
+    castSpell(fc, s.people[th.a], 'hush', { target: th.b });
+    a.mood = 0; a.sp = 0; a.quirks = ['bad_spells']; fc.fx[a.id] = { wrong: 50 }; s.people[th.a].mood = 0; s.people[th.a].sp = 0; fc.fx[th.a] = { wrong: 50 };
+    castSpell(fc, s.people[th.a], 'hush', { target: th.b });
+    threadsOnLog(fc, { kind: 'promoted', who: s.people.find(p => p.work >= 0).id, t: s.t });
+    inspectPerson(fc, s.people.find(p => fc.partner.has(p.id)).id);
+  }
+
   const dead = want.filter(p => !reads.has(p));
   assert.deepEqual(dead, []);
 });

@@ -6,7 +6,9 @@ const first = (roster, id) => roster.people[id]?.name.split(' ')[0] ?? 'Someone'
 const coins = n => `${n} coin${n === 1 ? '' : 's'}`;
 const jobName = (roster, id) => roster.jobs[id]?.title ?? 'the job';
 const SCENE = { introduce: 'meeting', date: 'on a date', row: 'having a row', patch: 'patching it up' };
-const WHY = { pay: 'Wages', handson: 'Hands-on wages', pension: 'Pension', bills: 'Bills', repairs: 'Repairs', food: 'Food', treats: 'Treats', tow: 'Tow gnome', travel: 'Taxi', hardship: 'Hardship grant', found: 'Found', mech: 'Found', insurance: 'Insurance paid out', clinic: 'Clinic' };
+const PRANK = { gnome: 'has been moving your gnome', bins: 'put your bins out on the wrong day', hedge: 'trimmed your hedge into a rude shape', note: 'left you a very polite note', flyers: 'pinned up flyers about your manners', doorbell: 'taught your doorbell a new tune', cones: 'put traffic cones round your car' };
+const STAGE = { first_date: 'on a first date', second_date: 'on a second date', proposal: 'having a big talk', wedding: 'getting married', row: 'having a public row', showdown: 'at the town hall', thanks: 'saying thank you', housewarming: 'at a housewarming' };
+const WHY = { fine: 'Town hall fine', wedding: 'Wedding', joined: 'Joined accounts', pay: 'Wages', handson: 'Hands-on wages', pension: 'Pension', bills: 'Bills', repairs: 'Repairs', food: 'Food', treats: 'Treats', tow: 'Tow gnome', travel: 'Taxi', hardship: 'Hardship grant', found: 'Found', mech: 'Found', insurance: 'Insurance paid out', clinic: 'Clinic' };
 export const bookReason = r => WHY[r] ?? 'Other';
 
 /** { from, subject, lines } for one letter. */
@@ -24,6 +26,7 @@ export function letterOf(m, roster) {
     case 'friends': return { from: first(roster, m.a), subject: 'Good to see you', lines: [`${first(roster, m.a)} and ${first(roster, m.b)} are friends now. Nobody saw it coming.`] };
     case 'insurance': return { from: 'Wend Mutual Insurance', subject: `Your fire claim: ${coins(m.cost)}`, lines: [`We have paid for the repairs to ${m.rooms} room${m.rooms === 1 ? '' : 's'}: ${coins(m.cost)}.`, m.excess ? `Your share is ${coins(m.excess)}.` : 'There is nothing for you to pay.', ...(m.moved ? ['Your home cannot be lived in yet. The county has found you somewhere to stay, and you go back when the repairs are done.'] : ['The repair crew will be round once the boards come from the yard.'])] };
     case 'clinic': return { from: 'Wend Clinic', subject: `${who} is with us`, lines: [`${who} breathed in some smoke and we are keeping an eye on them. Your insurance has paid the ${coins(m.cost)}.`] };
+    case 'feud': return { from: 'A neighbour', subject: 'Regarding last night', lines: [`Somebody ${PRANK[m.prank] ?? 'did something unspeakable'}. ${first(roster, m.b)} knows who it was, and so does ${first(roster, m.a)}.`] };
     case 'sheet': return { from: 'The Odd Sheet', subject: `The Odd Sheet, issue ${m.no}, is out`, lines: ['The paper is out. Open the Paper app on your Phone to read it.'] };
     case 'rescued': return { from: 'Wend County Fire Service', subject: `${first(roster, m.person)} is out safe`, lines: [`${who} carried ${first(roster, m.person)} out of ${roster.places[m.place] ? placeName(roster.places[m.place]) : 'the fire'}. You may want to say thank you.`] };
     case 'discharged': return { from: 'Wend Clinic', subject: `${who} can go home`, lines: [`${who} has been sent home, and told to stop complaining about the food.`] };
@@ -42,6 +45,7 @@ export function happeningLine(r, roster, news = null) {
     case 'fire': return `Fire at ${roster.places[r.place] ? placeName(roster.places[r.place]) : 'a building'}: ${r.n} room${r.n === 1 ? '' : 's'} alight${r.down ? `, ${r.down} inside` : ''}`;
     case 'moment': return news ? news.line(r.m) : 'Something is going on';
     case 'scene': return `${first(roster, r.a)} and ${first(roster, r.b)}: ${SCENE[r.stir] ?? 'a scene'}`;
+    case 'stage': return `${first(roster, r.a)} and ${first(roster, r.b)}: ${STAGE[r.scene] ?? 'a scene'}`;
     case 'flipped': return `${who}'s car is on its roof`;
     case 'blocked': return 'Something is blocking a road';
     case 'felling': return `${r.n} felling in Wend Wood`;

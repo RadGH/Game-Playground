@@ -88,6 +88,7 @@ export function payShift(c, p, job, ticks, { handsHours = 0, handsRate = 1 } = {
 export function runBills(c) {
   let total = 0, count = 0;
   for (const h of c.s.households) {
+    if (!h.members.length) continue;      // everyone has married out: an empty home has no bills
     let pension = 0;
     for (const id of h.members) if (c.s.people[id].retired) { earn(c, h, c.k.economy.pensionPerCycle, 'pension'); pension += c.k.economy.pensionPerCycle; }
     const earned = (h.ledger.pay || 0) + (h.ledger.handson || 0), since = earned - (h.paidBefore || 0), rep = useRepairs(c, h);

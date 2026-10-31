@@ -98,6 +98,12 @@ Saves: v4 adds `s.sites`, `s.crew`, `h.mail`, `h.book`, and the two timber place
 
 Saves: v5 adds `s.fire`, `s.moments`, `s.news`, `s.sheets`, `h.story`, and the engines on the END of the cars list. A v4 save gets all of them on load (`tests/fixtures/save-v4.json.gz`).
 
+## People (M6)
+
+`s.social = { bonds, threads, done, meets, th, m }` (top of social.js and threads.js). `c.partner`, `c.foes`, `c.booked` are rebuilt by `refreshSocial`, never saved. `p.rl` = when the race's want was last met, `p.sp` = spell ready at, `p.hu` = hushed until. Rolls are hashes, so threads do not touch `s.rng`. An order may be `{ kind:'cast', spell, person? }`; `{ kind:'meet' }` is the sim's own. Command `cast` `{ who, spell, target?, near? }`. Worker and room answer `{ type:'facts', a, b }`. Events: `scene.start`, `scene.done`, `scene.off`, `spell`, `spell.wait`, `moved.in`, `recruited`. Snapshot rows gain `mw` (bits: 1 in love, 2 feud, 4 lonely, 8 worn out, 16 hushed) and `stage`; `snap.sky`, `snap.signs`.
+
+Saves: v6 adds `s.social`; a v5 save's couples become married bonds, and `p.couple` a dating bond (`tests/fixtures/save-v5.json.gz`). An empty household (everyone married out) stays in the list with no members and no bills.
+
 ## How it works
 
 - **One record, three cadences.** A person holds where they are (`at` place, or a `trip`), what they do (`act`) and when they

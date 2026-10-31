@@ -792,7 +792,7 @@ function fireOut(c, F) {
 
 /** Somewhere to stay until the repairs are done: the nearest empty home. Rent there is what the county charges anyway (rule 4). */
 function rehouse(c, h) {
-  const s = c.s, taken = new Set(); for (const q of s.households) { taken.add(q.home); if (q.homeWas !== undefined) taken.add(q.homeWas); }
+  const s = c.s, taken = new Set(); for (const q of s.households) { if (q.members.length) taken.add(q.home); if (q.homeWas !== undefined) taken.add(q.homeWas); }
   let best = null, d = Infinity;
   const was = c.places[h.home];
   for (const pl of c.places) { if (pl.role !== 'home' || taken.has(pl.id) || c.burning.has(pl.building) || s.fire.burnt[pl.building]) continue; const e = c.roads.distance(was.node, pl.node); if (e < d) { d = e; best = pl; } }
@@ -805,6 +805,22 @@ function rehouse(c, h) {
   say(c, 'home.moved', { household: h.id, home: best.id });
   return best;
 }
+/** Mend (spells.js): a room's scorch is knocked back. Scorch that goes takes that room's boards off the bill. False: nothing here to mend. */
+export function mendRoom(c, b, amount, room = null) {
+  const k = c.k.fire, S = c.s.fire, row = S.burnt[b]; if (!row) return null;
+  const list = Object.entries(row.r).filter(([, v]) => v < k.lostAt).sort((x, y) => y[1] - x[1]);
+  const pick = room !== null && row.r[room] !== undefined ? [room, row.r[room]] : list[0] ?? Object.entries(row.r)[0];
+  if (!pick) return null;
+  const [id, was] = pick, now = was - amount;
+  c.burnRev++;
+  if (now >= k.scorchAt) { row.r[id] = now; return { room: id, gone: false }; }
+  delete row.r[id];
+  for (const f of indexOf(c, b).plan.furn) if (f.room === id) delete row.f[f.id];
+  for (const j of S.repairs) { if (j.b !== b) continue; const i = j.rooms.indexOf(id); if (i >= j.done) { j.rooms.splice(i, 1); j.boards = Math.max(j.got, j.boards - k.boardsPerRoom); j.cost = 0; } }
+  return { room: id, gone: true };
+}
+export function moreBoards(c, b, n) { for (const j of c.s.fire.repairs) if (j.b === b) j.boards += n; }
+
 function moveHome(c, h, to) {
   const s = c.s, was = h.home;
   h.home = to.id;
@@ -881,6 +897,6 @@ export function fireProblems(c, fail) {
     if (p.call && !callOf(c, p.call.id)) fail(`person ${p.id} is on a call that has gone`);
     if (p.act?.a === 'fire_work' && !p.call && !p.hold) fail(`person ${p.id} is fighting no fire`);
   }
-  for (const h of s.households) if (s.people[h.members[0]].home !== h.home) fail(`household ${h.id} and its people disagree about home`);
+  for (const h of s.households) if (h.members.length && s.people[h.members[0]].home !== h.home) fail(`household ${h.id} and its people disagree about home`);
 }
 void settle; void lineUp; void claimFloor;

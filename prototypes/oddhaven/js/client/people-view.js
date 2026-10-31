@@ -9,21 +9,21 @@ import { createChibi2Character, prepareChibi2 } from '../../../../avatar-3d/js/c
 import { pathAt, parkAt } from '../world/pavement.js';
 import { moodIndex } from './mood.js';
 import { createStandIns } from './standin.js';
-import { createMoodMarks } from './mood-marks.js';
+import { createMoodMarks, SIGN } from './mood-marks.js';
 import { hashText } from './looks.js';
 import { LIFE_ANIMS } from './life-clips.js';
 import { indoorScale, DOOR_CLEAR } from '../sim/interior.js';
 
 const FIRE_CLIPS = { spray: 'lifeHose', force: 'lifeChop', hose: 'lifeLift', hook: 'lifeLift', lift: 'lifeLift', haul: 'lifeCarry', go: 'walk', wait: 'idle' };
 export const ANIMS = ['idle', 'walk', 'talk', 'wave', 'sit', 'drink', 'laugh', 'shrug', 'nod', 'crossArms', ...LIFE_ANIMS];
-const CLIPS = { chat: 'talk', phone_friend: 'talk', coffee: 'drink', browse_shops: 'idle', work: 'idle' };
+const CLIPS = { chat: 'talk', phone_friend: 'talk', coffee: 'drink', browse_shops: 'idle', work: 'idle', meet_wait: 'idle' };
 const STROLL_METRES_PER_TICK = 0.45;
-const FULL = 10, STAND = 60, WALK_CLIP_SPEED = 2.3, BODY_SCALE = 1.35;   // Chibi bodies are built a metre and a bit tall: next to a car and a door that reads as a toddler
+const SKY_MAX = 30, SKY_FROM = 150, FULL = 10, STAND = 60, WALK_CLIP_SPEED = 2.3, BODY_SCALE = 1.35;   // Chibi bodies are built a metre and a bit tall: next to a car and a door that reads as a toddler
 const CLOSED = new Set(['sedan', 'semi_truck']);                 // nobody can see in: a body would be wasted on the driver
 
 export function createPeopleView({ THREE, scene, world, town, looks, paths, cars, carTypes, vdefs, indoors = null, floorOf = null, timber = null, fullMax = FULL, standInMax = STAND }) {
   const group = new THREE.Group(); group.name = 'people'; scene.add(group);
-  const stand = createStandIns({ THREE, cap: standInMax }), marks = createMoodMarks({ THREE, cap: fullMax + standInMax });
+  const stand = createStandIns({ THREE, cap: standInMax }), marks = createMoodMarks({ THREE, cap: fullMax + standInMax + SKY_MAX });
   group.add(stand.mesh, marks.mesh);
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.78, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd23c', transparent: true, opacity: 0.95, depthWrite: false }));
   ring.visible = false; ring.renderOrder = 3; group.add(ring);
@@ -251,12 +251,15 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
       // ---- positions every frame, cheap: at most 70 people
       const mirror = town.mirror;
       let mn = 0, ringAt = null;
-      const iconSize = Math.max(0.6, zoom * 0.036);
+      const iconSize = Math.max(0.6, zoom * 0.036), far = zoom > SKY_FROM;
+      const pulse = 1 + Math.sin(performance.now() / 300) * 0.08;
+      const signOf = p => { const b = p.mw ?? 0, m = moodIndex(p.mood); return b & 16 ? SIGN.MUTE : b & 2 ? SIGN.BOLT : b & 1 ? SIGN.HEART : b & 8 ? SIGN.ZZZ : b & 4 ? SIGN.SNOW : (p.mood ?? 0) > 0.86 ? SIGN.GLOW : m; };
       const mark = (q, p, scaleY) => {
-        const icon = self.household.has(p.i) && zoom > 70 ? marks.HOME : moodIndex(p.mood);
-        // up close you can see their face: only a bad mood, or the person you have picked, still gets a sign
+        if (far) return;      // from up high the street has one sign, not seventy
+        const sign = signOf(p), icon = self.household.has(p.i) && zoom > 70 ? marks.HOME : sign, loud = icon > marks.HOME || icon >= 3 && icon < marks.HOME;
+        // up close you can see their face: only something worth saying, or the person you have picked, still gets a sign
         if (zoom < 34 && icon < 3 && p.i !== self.selected) return;
-        marks.set(mn++, q.x, q.y + scaleY, q.z, icon, iconSize);
+        marks.set(mn++, q.x, q.y + scaleY, q.z, icon, iconSize * (loud ? 1.3 * pulse : 1));
       };
       for (const s of slots) {
         if (s.pid < 0) continue;
@@ -282,6 +285,8 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
             g.position.set(q.x - hx * len * 0.5, q.y, q.z - hz * len * 0.5);
           } else { g.rotation.order = 'YXZ'; g.rotation.set(0, q.yaw, 0); g.position.set(q.x, q.y, q.z); }
         }
+        const staged = self.stage?.get(s.pid);
+        if (staged) { const o = spots.get(staged.face); if (o && !o.hidden) { q.yaw = Math.atan2(o.x - q.x, o.z - q.z); g.rotation.set(0, q.yaw, 0); } q.anim = staged.anim; }
         s.actor.setAnim(q.anim);
         toolFor(s, q.anim === 'lifeChop');
         s.actor.setRate?.(q.walking ? Math.min(3.2, Math.max(0.7, (q.speed || 1.4) * simSpeed / WALK_CLIP_SPEED / BODY_SCALE)) : 1);
@@ -305,6 +310,8 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
         if (p.i === self.selected) ringAt = q;
       }
       timber?.carrying(carryList);
+      // the view from high up: a block of town as one sign, big enough to read from the top of the sky
+      if (far) for (const [x, z, mood, foes, love] of (town.mirror.sky ?? []).slice(0, SKY_MAX)) marks.set(mn++, x, groundAt(x, z) + 14, z, foes >= 2 ? SIGN.BOLT : love >= 2 ? SIGN.HEART : moodIndex(mood), zoom * 0.09 * (foes >= 2 ? pulse : 1));
       stand.commit(n, tSeconds); marks.commit(mn);
       if (ringAt) { ring.visible = true; ring.position.set(ringAt.x, ringAt.y + 0.04, ringAt.z); ring.scale.setScalar(Math.max(1, zoom * 0.018)); } else ring.visible = false;
       if (self.selected >= 0) { const q = spots.get(self.selected); self.selectedSpot = q && !q.hidden ? q : null; } else self.selectedSpot = null;

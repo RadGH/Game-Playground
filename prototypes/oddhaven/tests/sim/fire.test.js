@@ -257,7 +257,7 @@ test('a mid-fire save round-trips: same fire, same crew, same town afterwards', 
 test('old saves load: a v4 save gets engines, a fire state and no fires; a v3 save still loads', () => {
   for (const f of ['save-v4', 'save-v3']) {
     const text = gunzipSync(readFileSync(new URL(`../fixtures/${f}.json.gz`, import.meta.url))).toString(), sim = createSim({ data, town, save: text });
-    assert.equal(sim.state.v, 5);
+    assert.equal(sim.state.v, 6);
     assert.equal(sim.state.cars.filter(x => x.engine).length, 3);
     assert.equal(sim.state.fire.fires.length, 0);
     ticks(sim, 2000);

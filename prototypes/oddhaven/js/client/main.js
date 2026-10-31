@@ -29,6 +29,7 @@ import { createTown } from './town-link.js';
 import { createTalk } from './talk.js';
 import { createBubbles } from './bubbles.js';
 import { createChatter } from './chatter.js';
+import { createStage } from './stage.js';
 import { createVoice, profileFor, delivery } from './voice-api.js';
 import { createSaves } from './saves.js';
 import { createTouch } from './touch.js';
@@ -144,7 +145,7 @@ async function boot() {
   const bubbles = createBubbles({ parent: bubbleLayer, project });
   const voice = createVoice({ volume: settings.sound });
   let talk = null;
-  const chatter = createChatter({ town, people, talk: () => talk, bubbles, voice, voiceOn: () => settings.voices !== 'off' && settings.sound > 0, profileFor, delivery });
+  const chatter = createChatter({ town, people, talk: () => talk, bubbles, voice, voiceOn: () => settings.voices !== 'off' && settings.sound > 0, profileFor, delivery, words: () => talkWords(), staged: id => !!stage?.stage.has(id), day: () => gameDay() });
   let viewFloor = 0;      // the floor the camera is looking at: a flat four storeys up is further from the ground, and the camera goes up with it
   const groundY = (x, z) => world.heightAt(x, z) + viewFloor * FLOOR_H;
   // Stir: a finger on one person, dragged onto another
@@ -195,7 +196,7 @@ async function boot() {
     async resume() {
       unlockSound();
       const meta = saves.meta();
-      await startTown({ save: saves.bytes(), awayMs: Math.max(0, Date.now() - (meta.at || Date.now())) });
+      await startTown({ lines: meta.lines ?? [], save: saves.bytes(), awayMs: Math.max(0, Date.now() - (meta.at || Date.now())) });
       town.cmd({ kind: 'releaseAll' });     // a save made mid-play: back in town view, they carry on by themselves
       enterGod(town.roster.households[meta.household] ?? town.roster.households[0]);
       const days = town.caughtUp / town.roster.clock.ticksPerDay;
@@ -220,7 +221,7 @@ async function boot() {
     carMenu() { carMenu(); },
     handsMenu() {
       const box = shell.modal({ title: shortName(hands.me), body: [], buttons: [
-        { label: 'Hand back', onClick: () => game.handBack() }, { label: 'Party', onClick: () => partyMenu() }, { label: 'Summon a car', onClick: () => carMenu() }, { label: 'Phone', onClick: () => game.phoneOpen() }, { label: 'Keep going', quiet: true },
+        { label: 'Hand back', onClick: () => game.handBack() }, { label: 'Party', onClick: () => partyMenu() }, { label: 'Summon a car', onClick: () => carMenu() }, { label: 'Spells', onClick: () => spellMenu() }, { label: 'Phone', onClick: () => game.phoneOpen() }, { label: 'Keep going', quiet: true },
       ] });
       return box;
     },
@@ -284,6 +285,13 @@ async function boot() {
       if (e.kind === 'mech.empty' && e.ext) { if (e.who === hands.me) shell.toast('Nothing left to do with that.'); return; }
       if (JOB_EVENTS.has(e.kind)) jobs.event(e);
       siteSound(e);
+      if (e.kind === 'moved.in') { movedIn(e); return; }
+      if (e.kind === 'spell') { magicAt(e); return; }
+      if (e.kind === 'spell.wait' && e.who === hands.me) { shell.toast('That spell needs a moment.'); return; }
+      if (e.kind === 'scene.start') { sceneOffer(e); return; }
+      if (e.kind === 'scene.done') { if (stage.on) stage.result(e.ok ? 'It went well.' : 'It did not go well.'); return; }
+      if (e.kind === 'stir.start' && game.screen === 'god' && !stage.on) stage.play({ scene: town.roster.stirScene[e.stir], a: e.a, b: e.b, place: town.mirror.people.get(e.a)?.at ?? -1 });
+      if (e.kind === 'stir.done' && stage.on) stage.result(e.ok ? 'It went well.' : 'It did not go well.');
       if (e.kind === 'stir.start') chatter.bark(e.a, `od_stir_${e.stir}`);
       else if (e.kind === 'stir.done') { chatter.bark(e.b, `od_stir_${e.stir}_${e.ok ? 'ok' : 'bad'}`); if (town.roster.households[town.roster.people[e.a].household].id === game.household?.id || town.roster.households[town.roster.people[e.b].household].id === game.household?.id) refreshDots(); }
       else if (e.kind === 'newjob' && town.roster) town.roster.people[e.who].job = e.job;
@@ -296,10 +304,41 @@ async function boot() {
     async saveNow() {
       if (!town.roster || game.household == null || town.inRoom) return false;
       const m = await town.save(Date.now());
-      return saves.write(new Uint8Array(m.bytes), { household: game.household.id, premade: game.household.premade, name: game.household.title, day: town.mirror.day, minute: town.mirror.minute });
+      return saves.write(new Uint8Array(m.bytes), { household: game.household.id, premade: game.household.premade, name: game.household.title, day: town.mirror.day, minute: town.mirror.minute, lines: talk?.dump?.() ?? [] });
     },
   };
   const shortName = id => town.roster.people[id].name.split(' ')[0];
+  const gameDay = () => { const c = town.roster?.clock; return c ? town.mirror.t / c.ticksPerDay : 0; };
+  function talkWords() { const n = newsText(), roster = town.roster; return { name: shortName, place: id => n.place(id), job: id => { const t = roster.jobs[id]?.title ?? 'in work'; return `${/^[aeiou]/i.test(t) ? 'an' : 'a'} ${t.toLowerCase()}`; }, cause: id => n.causeWord(id), prank: id => newsTable.pranks[id] ?? 'did something unspeakable', ago: d => (d <= 0 ? 'today' : d === 1 ? 'yesterday' : d < 7 ? `${d} days ago` : 'last week') }; }
+  /** A household changed: the page's roster keeps up. */
+  function movedIn(e) {
+    const r = town.roster, from = r.households[e.from], to = r.households[e.to], p = r.people[e.who];
+    from.members = from.members.filter(id => id !== e.who); to.members = [...to.members, e.who]; p.household = e.to; p.home = e.home;
+    for (const car of e.cars ?? []) { from.cars = from.cars.filter(id => id !== car); to.cars = [...to.cars, car]; }
+    if (game.household?.id === e.to || game.household?.id === e.from) { const h = r.households[game.household.id]; game.household.members = h.members; people.household = new Set(h.members); hud.family(h.members, town); }
+  }
+  /** Sparkles where a spell went off, for a second, and a word from whoever cast it. */
+  const magic = [];
+  function magicAt(e) {
+    const q = people.spots.get(e.target) ?? people.spots.get(e.who);
+    if (q && !q.hidden) { magic.push({ x: q.x, y: q.y, z: q.z, left: 1.2 }); if (magic.length > 3) magic.shift(); chatter.bark(e.who, `od_spell_${e.spell}_${e.ok ? 'ok' : 'bad'}`); }
+    if (e.who === hands.me) hands.clip('wave');
+  }
+  /** The sim has brought two people together. Near you, or yours: a card with a Watch button. Nothing interrupts by itself. */
+  function sceneOffer(e) {
+    if (stage.on || game.screen !== 'god' || !town.roster) return;
+    const mine = game.household?.members?.includes(e.a) || game.household?.members?.includes(e.b), pl = town.roster.places[e.place], near = pl && Math.hypot(pl.x - god.target.x, pl.z - god.target.z) < 160;
+    if (!mine && !near) return;
+    momentCard.offerWatch(`${shortName(e.a)} and ${shortName(e.b)}: ${town.roster.scenes[e.scene].label.toLowerCase()}`, () => stage.play({ ...e, scene: e.scene }));
+  }
+  async function spellMenu() {
+    const me = hands.me, info = await town.inspect(me), list = el('div', { class: 'od-list' }), box = shell.modal({ title: 'Spells', body: [list], buttons: [{ label: 'Not now', quiet: true }] });
+    if (info.wrong > 30) list.append(el('p', { class: 'od-tip', text: `In this mood, about ${info.wrong} in 100 of these will go wrong.` }));
+    for (const row of info.spells) {
+      const S = town.roster.spells[row.id], label = `${S.label}${row.target >= 0 && row.target !== me ? `: ${shortName(row.target)}` : ''}`;
+      list.append(el('button', { class: 'od-big', type: 'button', ...(row.off ? { disabled: '' } : {}), text: row.off ? `${label}: ${row.off}` : label, on: { click: () => { box.close(); hands.syncNow(); town.cmd({ kind: 'cast', who: me, spell: row.id, ...(row.target !== undefined ? { target: row.target } : null) }); chatter.bark(me, `od_spell_${row.id}_cast`); } } }));
+    }
+  }
   const refreshDots = () => {};
   function stirMenu(a, b) {
     if (a === b) return;
@@ -312,7 +351,7 @@ async function boot() {
     await town.start({ townData, ...opts });
     news = null; momentCard.hide();
     talk = null;
-    createTalk({ seed: town.roster.people.length * 7 + (opts.seed || 1) }).then(t => { talk = t; });
+    createTalk({ seed: town.roster.people.length * 7 + (opts.seed || 1), day: gameDay }).then(t => { talk = t; if (opts.lines) t.load?.(opts.lines); });
     game.setSpeed(1);
   }
   function enterGod(h) {
@@ -357,6 +396,9 @@ async function boot() {
   const wantsTouch = () => facts.mobile || matchMedia('(pointer: coarse)').matches || params.has('touch');
   const shell = createShell({ game });
   const hud = createGodHud({ parent: shell.root, game, portrait: portraitOf });
+  let stageSpeed = 1;
+  const stage = createStage({ camera, town, people, god, talk: () => talk, voice, voiceOn: () => settings.voices !== 'off' && settings.sound > 0, profileFor, bubbles, el, parent: shell.root, buildings: buildingById, words: () => talkWords(),
+    setHud: v => hud.show(v), onBegin() { stageSpeed = game.speed; if (game.speed !== 1) game.setSpeed(1); people.stage = stage.stage; }, onEnd() { if (game.speed !== stageSpeed) game.setSpeed(stageSpeed); people.stage = null; } });
   const hhud = createHandsHud({ parent: shell.root, game });
   createKeyNav();
   const carName = m => extras.get(m)?.name ?? m;
@@ -401,7 +443,7 @@ async function boot() {
   const jobs = createJobHands({ town, hands, timber, plans, buildings: buildingById, held: useHeld, placeWord: id => newsText().place(id), hud: hhud, say: t => shell.toast(t), sfx, clip: n => hands.clip(n),
     truckAt: me => { const car = me.van; const row = town.mirror.parked.get(car), live = town.mirror.live.find(r => r[7] === car), p = hands.pos, yard = town.roster.places.some(pl => pl.kind === 'lumber_yard' && Math.hypot(pl.x - p.x, pl.z - p.z) < 26); return { inCab: !!hands.car && hands.car.car === car, load: town.mirror.site?.trucks?.[car] ?? 0, nearYard: yard, parked: !!row, live: !!live }; } });
   hands.jobs = jobs;
-  const phone = createPhone({ town, world, shell, el, hands, say: t => shell.toast(t), whose: () => { const id = hands.on ? hands.me : game.selected >= 0 ? game.selected : game.household?.members?.[0] ?? -1; return { who: id, household: id >= 0 ? town.roster.people[id].household : game.household?.id ?? 0 }; }, goTo: (x, z) => { if (hands.on) hands.routeTo({ x, z }); else { god.goTo(x, z, 60); } }, handsMenu: { party: () => partyMenu(), car: () => carMenu() }, news: newsText, jumpTo: r => jumpInto(r.jump) });
+  const phone = createPhone({ showPerson: id => { if (!hands.on) game.select(id); }, patch: (a, b) => { if (!hands.on) stirMenu(a, b); }, watch: r => stage.play({ scene: r.scene, a: r.a, b: r.b, place: r.place }), town, world, shell, el, hands, say: t => shell.toast(t), whose: () => { const id = hands.on ? hands.me : game.selected >= 0 ? game.selected : game.household?.members?.[0] ?? -1; return { who: id, household: id >= 0 ? town.roster.people[id].household : game.household?.id ?? 0 }; }, goTo: (x, z) => { if (hands.on) hands.routeTo({ x, z }); else { god.goTo(x, z, 60); } }, handsMenu: { party: () => partyMenu(), car: () => carMenu(), spells: () => spellMenu() }, news: newsText, jumpTo: r => jumpInto(r.jump) });
   // ---- Moments: the sim notices, the page decides what may catch your eye. Nothing here pauses anything
   function newsText() { return (news ??= createNews(newsTable, town.roster)); }
   let news = null;
@@ -610,7 +652,8 @@ async function boot() {
     if (inGod) hud.floor(godBuilding ? plans(godBuilding)?.levels ?? 1 : 1, godLv);
     if (game.screen === 'title') { perf.frame(ms, { rules: t1 - t0, picture: 0, draw: 0 }); return; }  // nothing to draw behind the gallery
     if (!modal && (inGod || inHands)) turnCamera(dt, inHands);
-    if (inGod) god.update(dt, modal ? null : s, !modal);
+    if (inGod) god.update(dt, modal ? null : s, !modal && !stage.on);
+    if (inGod) { stage.frame(dt); stage.pad(s); stage.camera(dt); }
     else { god.active = false; if (game.driving || drive.autopilot) drive.camera(dt, s); else if (inHands) hands.camera(dt, modal ? {} : s); }
     camera.updateMatrixWorld();
     const p = inHands ? hands.pos : drive.pos, c = inGod ? { x: god.target.x, y: groundY(god.target.x, god.target.z), z: god.target.z } : p;
@@ -629,7 +672,7 @@ async function boot() {
     worldView.update(focus, dt, camera);
     if (town.roster) { siteClock += dt; timber.update(dt, town.tick(), siteClock); jobs.frame(dt); fireFrame(dt, focus); if (inGod) { const n = town.mirror.now ?? []; hud.now(n[0] ? happeningLine(n[0], town.roster, newsText()) : '', n.length); } }
     trafficView.update(camera, dt, tierName, pile);
-    people.update(focus, camera, dt, inGod ? god.dist : openLv.size ? 24 : 40, simSpeed);    // close in a room: faces, not weather signs
+    people.update(focus, camera, dt, stage.on ? 20 : inGod ? god.dist : openLv.size ? 24 : 40, simSpeed);    // close in a room: faces, not weather signs
     chatter.update(dt, inGod ? god.dist : 40, simSpeed);
     bubbles.update(dt, id => { const q = people.spots.get(id); return q && !q.hidden ? q : null; });
     if (town.roster) {
@@ -711,7 +754,8 @@ async function boot() {
     // a live engine: where the picture is this frame. The sim's copy of a live car is four updates a second behind, which is why the lights trailed the truck
     for (const r of town.mirror.live) if (r[1] === 'fire_truck' && (town.mirror.fires?.some(F => F.call?.engine === r[7]))) { const car = cars.byLive.get(r[0]), q = car ? cars.pose(car, {}) : { x: r[2], y: feet.ground(r[2], r[3]), z: r[3], yaw: r[4] }; sirenList.push(q); heard(q.x, q.z); }
     for (const F of town.mirror.fires ?? []) if (F.call?.st === 'scene' && F.call.live == null) sirenList.push({ x: F.call.spot.x, y: feet.ground(F.call.spot.x, F.call.spot.z), z: F.call.spot.z, yaw: F.call.spot.yaw });
-    fireView.update(dt, fireSeconds, c, openLv, streamList, sirenList);
+    for (let i = magic.length - 1; i >= 0; i--) { magic[i].left -= dt; if (magic[i].left <= 0) magic.splice(i, 1); }
+    fireView.update(dt, fireSeconds, c, openLv, streamList, sirenList, magic);
     siren.set(loud, settings.sound);
     // the crackle, and the hose
     const nearFire = (town.mirror.fires ?? []).some(F => { const b = buildingById.get(F.b); return b && Math.hypot(b.x - c.x, b.z - c.z) < 90; });
@@ -803,6 +847,8 @@ async function boot() {
       out.sort((a, b) => b.draws - a.draws || b.tris - a.tris);
       return { worstDraws: out[0], worstTris: out.slice().sort((a, b) => b.tris - a.tris)[0], views: out.length };
     },
+    /** M6. */
+    stage: () => stage.state(), stageSkip: () => stage.skip(), stageEnd: () => stage.end(), playScene: e => stage.play(e), watchNext: () => momentCard.jump(), talkStats: () => ({ ...(talk?.stats ?? {}), chatter: chatter.stats }), spellMenu: () => spellMenu(), cast: c => town.cmd({ kind: 'cast', ...c }), facts: (a, b) => town.facts(a, b), townSky: () => town.mirror.sky, signs: () => town.mirror.signs, sweepStage() { frozen = true; const out = []; for (let i = 0; i < 4; i++) { frame(performance.now(), { fixedDt: 0.26 }); out.push({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, bodies: people.stats.bodies, standIns: people.stats.standIns }); } frozen = false; return out; },
     /** The iPhone list. */
     garages: () => world.buildings.filter(b => b.garage).map(b => { const p = plans(b.id), r = p.rooms.find(q => q.kind === 'garage'), d = p.doors.find(q => q.kind === 'garage'); return { id: b.id, w: r.x1 - r.x0, d: r.z1 - r.z0, doorW: d.w, doorH: d.h }; }), parkedRows: () => parkedRows,
     audio: () => wake.contexts, audioStates: () => wake.states(), engineVoices: () => (game.driving ? 1 : 0), carHint: () => document.querySelector('.od-hhint')?.textContent ?? '', godDist: () => god.dist, selectedSeen: () => { const q = people.selectedSpot; return q ? project(q.x, q.y + 1, q.z) : null; }, carDims: () => Object.fromEntries([...types].map(([id, t]) => [id, { len: t.len, width: t.width, height: t.height }])), recSpot: () => { const r = [...hands.recs.values()].at(-1); if (!r) return null; const t = r.veh.rb.translation(); return { x: t.x, y: t.y, z: t.z, id: r.id, model: r.model, drawn: cars.byLive.get(r.id)?.fade, v: r.veh.forwardSpeed() }; }, veiled: () => [...veil.values()].map(r => ({ id: r.b.id, k: +r.k.toFixed(2) })), buildingHeight: () => worldView.buildingHeight, lightGap: () => { const out = []; for (const l of fireView.lastLights) { const r = [...hands.recs.values()].find(x => x.model === 'fire_truck'); if (r) { const t = r.veh.rb.translation(); out.push(Math.hypot(l.x - t.x, l.z - t.z)); } } return out; }, spawnParked: (model, x, z, yaw = 0) => { const def = vdefs.get(model), y = Math.max(feet.ground(x, z), world.heightAt(x, z)) + (types.get(model)?.lift ?? 0.6) + 0.1, veh = drive.spawn(def, { x, y, z, yaw, v: 0 }); parkedTests.push(veh); return parkedTests.length - 1; }, parkedSpot: i => { const b = parkedTests[i], t = b.rb.translation(), l = b.rb.linvel(); return { x: +t.x.toFixed(2), y: +t.y.toFixed(2), z: +t.z.toFixed(2), v: +b.forwardSpeed().toFixed(2), ly: +l.y.toFixed(2), sleep: b.rb.isSleeping() }; },
@@ -855,6 +901,7 @@ async function boot() {
   const compass = (dx, dz) => ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][((Math.round(Math.atan2(dx, -dz) / (Math.PI / 4)) % 8) + 8) % 8];
   canvas.addEventListener('click', e => game.handsTap(e.clientX, e.clientY));
   addEventListener('keydown', e => { if (e.code === 'KeyJ' && momentCard.open && !/INPUT|TEXTAREA/.test(e.target?.tagName || '')) momentCard.jump(); });
+  addEventListener('keydown', e => { if (e.code === 'KeyC' && game.screen === 'hands' && !document.querySelector('.modal') && !/INPUT|TEXTAREA/.test(e.target?.tagName || '') && !e.repeat) spellMenu(); });
   addEventListener('keydown', e => { if (e.code === 'KeyP' && game.screen === 'hands' && !/INPUT|TEXTAREA/.test(e.target?.tagName || '') && !e.repeat) game.phoneOpen(); });
   document.getElementById('boot')?.remove();
   addEventListener('pagehide', () => { game.saveNow(); });

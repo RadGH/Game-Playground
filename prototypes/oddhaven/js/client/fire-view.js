@@ -11,7 +11,7 @@
 import { toWorld, FLOOR_H, WALL_H } from '../sim/interior.js';
 
 const CAPS = { low: { fx: 150, flames: 3, smoke: 2 }, high: { fx: 360, flames: 6, smoke: 4 } }, PROPS = 240, RANGE = 340, HYDRANT_RANGE = 120;
-const FLAME = 0, SMOKE = 1, SPARK = 2, WATER = 3;
+const FLAME = 0, SMOKE = 1, SPARK = 2, WATER = 3, SIGN_PAINT = ['#f4e9c8', '#e6b84a', '#f0d0c0', '#d8e0d0', '#e8c8d8', '#f2f2e6', '#e0cfa8'];
 const fract = v => v - Math.floor(v);
 const hash = (a, b) => fract(Math.sin(a * 127.1 + b * 311.7) * 43758.5453);
 
@@ -63,7 +63,7 @@ const FRAG = `
       gl_FragColor = vec4(mix(vec3(0.1, 0.095, 0.09), vec3(0.26, 0.25, 0.24), n) * a, a);
     } else if (vKind < 2.5) {     // a spark
       float a = smoothstep(0.5, 1.0, soft) * (1.0 - vU);
-      gl_FragColor = vec4(vec3(1.0, 0.62, 0.2) * a, 0.0);
+      gl_FragColor = vec4(mix(vec3(0.72, 0.6, 1.0), vec3(1.0, 0.62, 0.2), vHeat) * a, 0.0);      // heat 0 = magic, lilac; 1 = a spark off a fire
     } else {                      // water
       float a = soft * (1.0 - vU * 0.6) * 0.8;
       gl_FragColor = vec4(vec3(0.72, 0.86, 0.98) * a, a);
@@ -142,6 +142,15 @@ export function createFireView({ THREE, scene, world, town, plans, ground, tier 
         if (r.x1 > w - 0.4) { toWorld(fr, w + 0.06, (r.z0 + r.z1) / 2, tmp); box(tmp.x, y, tmp.z, 0.08, h, (r.z1 - r.z0) * 0.86, b.yaw, hex); }
       }
     }
+    // a feud you can see from the road: a hand-painted sign on a post in the front yard
+    for (const [place, kind] of town.mirror.signs ?? []) {
+      const pl = town.roster?.places[place], b = pl && buildings.get(pl.building); if (!b) continue;
+      const dx = b.x - focus.x, dz = b.z - focus.z; if (dx * dx + dz * dz > RANGE * RANGE) continue;
+      const s = Math.sin(b.yaw), c = Math.cos(b.yaw), along = (kind % 3 - 1) * (b.w * 0.2), out = b.d / 2 + 1.6, x = b.x + along * c + out * s, z = b.z - along * s + out * c, y = ground(x, z);
+      box(x, y, z, 0.1, 1.3, 0.1, b.yaw, '#6a4a2c');
+      box(x, y + 0.95, z, 1.25, 0.72, 0.07, b.yaw, SIGN_PAINT[kind % SIGN_PAINT.length]);
+      box(x, y + 1.14, z + 0.02, 0.92, 0.07, 0.08, b.yaw, '#1c2730'); box(x, y + 1.0, z + 0.02, 0.7, 0.07, 0.08, b.yaw, '#1c2730');
+    }
     for (const F of town.mirror.fires ?? []) {
       const b = buildings.get(F.b), plan = plans(F.b); if (!b || !plan) continue;
       const fr = { cx: b.x, cz: b.z, yaw: b.yaw };
@@ -159,8 +168,9 @@ export function createFireView({ THREE, scene, world, town, plans, ground, tier 
     }
   }
   /** Water: one stream a hose. Rewritten as it moves, a few quads only. */
-  function drawStreams(list) {
+  function drawStreams(list, magic = []) {
     nf = stream0;
+    for (const m of magic) for (let i = 0; i < 10; i++) put(m.x + Math.sin(i * 2.4) * 0.55, m.y + 0.4, m.z + Math.cos(i * 2.4) * 0.55, 0.3, Math.sin(i * 2.4) * 0.5, 1.6, Math.cos(i * 2.4) * 0.5, 0.9, SPARK, i / 10, 0);
     const low = tier === 'low' ? 8 : 14;
     for (const s of list) for (let i = 0; i < low; i++) put(s.x, s.y, s.z, 0.62, s.tx - s.x, s.ty - s.y, s.tz - s.z, 0.75, WATER, i / low, 1);
     iPos.addUpdateRange?.(0, 0); iPos.needsUpdate = true; iMove.needsUpdate = true; iData.needsUpdate = true;
@@ -180,7 +190,7 @@ export function createFireView({ THREE, scene, world, town, plans, ground, tier 
     /** Build every program in the scene at boot, hidden pools included, with a quad in ours, so the first fire of a game does not hitch. */
     warm(renderer, camera) { const tool = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshLambertMaterial({ color: '#888888' })); tool.visible = false; group.add(tool);        /* the axe a crew member breaks a door with is a plain mesh, made on first swing: this builds its program now */
       put(0, -50, 0, 1, 0, 0, 0, 1, SMOKE, 0, 0); geo.instanceCount = 1; props.count = 1; const hidden = []; scene.traverse(o => { if (!o.visible) { hidden.push(o); o.visible = true; } }); try { renderer.compile(scene, camera); } catch { /* it will compile on first use */ } for (const o of hidden) o.visible = false; geo.instanceCount = 0; props.count = 0; nf = 0; },
-    update(dt, seconds, focus, openLv, streams, sirens) {
+    update(dt, seconds, focus, openLv, streams, sirens, magic = []) {
       uTime.value = seconds;
       const fires = (town.mirror.fires ?? []).filter(F => { const b = buildings.get(F.b); return b && (b.x - focus.x) ** 2 + (b.z - focus.z) ** 2 < RANGE * RANGE; });
       const key = `${town.mirror.t >> 3}|${[...openLv].join()}|${fires.length}`;
@@ -196,7 +206,7 @@ export function createFireView({ THREE, scene, world, town, plans, ground, tier 
       }
       np = seen;
       lights(sirens, seconds); self.lastLights = sirens.map(q => ({ x: q.x, z: q.z }));
-      if (streams.length || nf !== stream0 || key === last) drawStreams(streams);
+      if (streams.length || magic.length || nf !== stream0 || key === last) drawStreams(streams, magic);
       props.count = np; props.instanceMatrix.needsUpdate = true; if (props.instanceColor) props.instanceColor.needsUpdate = true;
       props.visible = np > 0; fx.visible = nf > 0;
       self.stats.quads = nf; self.stats.props = np;

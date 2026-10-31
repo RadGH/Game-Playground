@@ -9,7 +9,7 @@ const hhmm = h => `${String(h % 24).padStart(2, '0')}:00`;
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const SVG = 'http://www.w3.org/2000/svg';
 
-export function createPhone({ town, world, shell, el, whose, hands, goTo, say, onRead, handsMenu = {}, news = () => null, jumpTo = null }) {
+export function createPhone({ town, world, shell, el, whose, hands, goTo, say, onRead, handsMenu = {}, news = () => null, jumpTo = null, showPerson = null, patch = null, watch = null }) {
   let box = null, body = null, data = null, hold = null;
   const tile = (icon, label, run, dot = false) => el('button', { class: 'od-app', type: 'button', on: { click: run } }, el('i', { text: icon }), el('span', { text: label }), dot ? el('b', { class: 'od-dot' }) : null);
   const clear = () => { body.textContent = ''; };
@@ -23,8 +23,9 @@ export function createPhone({ town, world, shell, el, whose, hands, goTo, say, o
     const unread = data.mail.filter(m => !m.read).length, now = town.mirror.now?.length ?? 0;
     body.append(el('p', { class: 'od-phonetop', text: `${data.name} · ${data.money} coins` }));
     const grid = el('div', { class: 'od-apps' });
-    grid.append(tile('🏦', 'Bank', bank), tile('🪓', 'Jobs', jobs), tile('✉️', unread ? `Mail (${unread})` : 'Mail', mail, unread > 0), tile('🗺️', 'Map', map), tile('📅', 'Calendar', calendar), tile('📣', now ? `Now (${now})` : 'Now', happening), tile('📰', data.sheets.length ? `Paper (${data.sheets[0].no})` : 'Paper', paper), tile('📖', 'Story', story));
-    if (handsMenu.party && hands.on) grid.append(tile('🧑‍🤝‍🧑', 'Party', () => { box.close(); handsMenu.party(); }), tile('🚗', 'Call a car', () => { box.close(); handsMenu.car(); }));
+    grid.append(tile('🏦', 'Bank', bank), tile('🪓', 'Jobs', jobs), tile('✉️', unread ? `Mail (${unread})` : 'Mail', mail, unread > 0), tile('🗺️', 'Map', map), tile('📅', 'Calendar', calendar), tile('📣', now ? `Now (${now})` : 'Now', happening), tile('📰', data.sheets.length ? `Paper (${data.sheets[0].no})` : 'Paper', paper), tile('📖', 'Story', story), tile('🧑‍🤝‍🧑', "Who's Who", whoswho));
+    if (hands.on && handsMenu.spells) grid.append(tile('✨', 'Spells', () => { box.close(); handsMenu.spells(); }));
+    if (handsMenu.party && hands.on) grid.append(tile('🚶', 'Party', () => { box.close(); handsMenu.party(); }), tile('🚗', 'Call a car', () => { box.close(); handsMenu.car(); }));
     body.append(grid);
   }
   function bank() {
@@ -76,7 +77,7 @@ export function createPhone({ town, world, shell, el, whose, hands, goTo, say, o
     const rows = town.mirror.now ?? [];
     if (!rows.length) body.append(el('p', { class: 'od-tip', text: 'A quiet moment.' }));
     for (const r of rows) {
-      body.append(el('button', { class: 'od-big quiet', type: 'button', text: happeningLine(r, R(), news()), on: { click: () => { box.close(); if (r.at) goTo(r.at[0], r.at[1]); } } }));
+      body.append(el('button', { class: 'od-big quiet', type: 'button', text: happeningLine(r, R(), news()), on: { click: () => { box.close(); if (r.k === 'stage' && watch) watch(r); else if (r.at) goTo(r.at[0], r.at[1]); } } }));
       if (jumpTo && r.jump >= 0 && !hands.on) body.append(el('button', { class: 'od-big', type: 'button', text: `Jump in as ${R().people[r.jump].name.split(' ')[0]}`, on: { click: () => { box.close(); jumpTo(r); } } }));
     }
   }
@@ -84,6 +85,10 @@ export function createPhone({ town, world, shell, el, whose, hands, goTo, say, o
   function story() {
     head(`The ${data.name} story`);
     if (!data.story.length) body.append(el('p', { class: 'od-tip', text: 'Nothing yet. Give it a day or two.' }));
+    // what has been going on, as one thing each; then the days, for the small stuff
+    const long = data.threads.filter(th => th.beats.length >= 2).sort((a, b) => b.beats.at(-1)[0] - a.beats.at(-1)[0]);
+    for (const th of long) body.append(el('h4', { text: news().title(th) + (th.open ? ', and it is not over' : '') }), el('p', { class: 'od-para', text: news().tale(th) }));
+    if (long.length) body.append(el('h4', { text: 'Day by day' }));
     let day = null;
     for (const row of data.story) { const d = news().dayOf(row.t); if (d !== day) { day = d; body.append(el('h4', { text: `Day ${d + 1}` })); } body.append(el('p', { class: 'od-para', text: news().line(row) })); }
   }
@@ -93,10 +98,30 @@ export function createPhone({ town, world, shell, el, whose, hands, goTo, say, o
     if (!data.sheets.length) { body.append(el('p', { class: 'od-tip', text: 'The first issue comes out on day 4.' })); return; }
     const sh = news().sheet(data.sheets[i]);
     body.append(el('p', { class: 'od-tip', text: `Issue ${sh.no}, day ${sh.day + 1}` }), el('h3', { class: 'od-sheet-lead', text: sh.lead.head }), el('p', { class: 'od-para', text: sh.lead.body }));
-    for (const st of sh.stories) body.append(el('h4', { text: st.head }), el('p', { class: 'od-para', text: st.body }));
+    if (sh.lead.follow) body.append(el('p', { class: 'od-tip', text: sh.lead.follow }));
+    for (const st of sh.stories) { body.append(el('h4', { text: st.head }), el('p', { class: 'od-para', text: st.body })); if (st.follow) body.append(el('p', { class: 'od-tip', text: st.follow })); }
     if (sh.column.length) { body.append(el('h4', { text: `Over the fence, with ${sh.by}` })); for (const t of sh.column) body.append(el('p', { class: 'od-para', text: t })); body.append(el('p', { class: 'od-tip', text: sh.signoff })); }
     body.append(el('p', { class: 'od-tip', text: sh.tally }));
     if (data.sheets[i + 1]) body.append(el('button', { class: 'od-big quiet', type: 'button', text: 'The issue before', on: { click: () => paper(i + 1) } }));
+  }
+  /** Who's Who: how your people stand with each other, and the town's drama in red. Tap a name to go and look; a feud of yours has its own way to end. */
+  function whoswho() {
+    head("Who's Who");
+    const W = data.who, name = n => n.split(' ')[0], vs = (a, b) => (name(a) === name(b) ? [a, b] : [name(a), name(b)]), btn = (text, cls, run) => body.append(el('button', { class: `od-big quiet ${cls}`, type: 'button', text, on: { click: run } })), look = id => () => { box.close(); showPerson?.(id); };
+    for (const m of W.members) {
+      body.append(el('h4', { text: m.name }));
+      if (m.partner) btn(`❤️ ${m.partner.k === 'married' ? 'Married to' : m.partner.k === 'engaged' ? 'Engaged to' : 'Seeing'} ${m.partner.name}`, 'od-love', look(m.partner.id));
+      if (m.flame) btn(`💌 Something going on with ${m.flame.name}`, 'od-love', look(m.flame.id));
+      for (const f of m.feuds) { btn(`⚡ Feud with ${f.name}: ${news().causeWord(f.cause)}`, 'od-drama', look(f.id)); if (patch) btn(`Try to patch it up with ${name(f.name)}`, '', () => { box.close(); patch(m.id, f.id); }); }
+      for (const f of m.friends) btn(`🙂 Friends with ${f.name}`, '', look(f.id));
+      for (const f of m.sour) btn(`😒 Not getting on with ${f.name}`, '', look(f.id));
+      if (!m.partner && !m.flame && !m.feuds.length && !m.friends.length && !m.sour.length) body.append(el('p', { class: 'od-tip', text: 'Nobody in particular yet.' }));
+    }
+    body.append(el('h4', { text: 'The town' }));
+    for (const f of W.feuds) { const [a, b] = vs(f.an, f.bn); btn(`⚡ ${a} against ${b}: ${news().causeWord(f.cause)}`, 'od-drama', look(f.a)); }
+    for (const r of W.romances) { const [a, b] = vs(r.an, r.bn); btn(`❤️ ${a} and ${b}`, 'od-love', look(r.a)); }
+    for (const r of W.married) { const [a, b] = vs(r.an, r.bn); btn(`💍 ${a} and ${b}, newly married`, 'od-love', look(r.a)); }
+    if (!W.feuds.length && !W.romances.length && !W.married.length) body.append(el('p', { class: 'od-tip', text: 'A quiet town, for now.' }));
   }
   function map() {
     head('Map');
@@ -134,7 +159,7 @@ export function createPhone({ town, world, shell, el, whose, hands, goTo, say, o
     },
     state: () => ({ open: !!(box && document.body.contains(box)), data }),
     /** Straight to one app: gameEye and the tests. */
-    async app(name) { await self.open(); ({ bank, jobs, mail, map, calendar, happening, story, paper })[name]?.(); },
+    async app(name) { await self.open(); ({ bank, jobs, mail, map, calendar, happening, story, paper, whoswho })[name]?.(); },
   };
   return self;
 }

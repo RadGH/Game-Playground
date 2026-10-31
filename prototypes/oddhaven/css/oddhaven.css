@@ -180,3 +180,11 @@ body:not(.od-playing) .od-job { display: none; }
 .od-day { display: flex; flex-direction: column; padding: 8px 10px; margin-top: 6px; border-radius: 10px; background: #2f3f4b; font-size: 14px; }
 .od-day.today { box-shadow: inset 4px 0 0 var(--sun); } .od-day small { color: var(--sun); }
 .od-map { display: block; width: 100%; aspect-ratio: 1; border-radius: 12px; background: #b7cf9e; }
+/* M6: staged scenes, Who's Who, the quirk line */
+.od-lbox[hidden], .od-scenebar[hidden] { display: none; }
+.od-lbox { position: fixed; left: 0; right: 0; height: 9vh; background: #0d1216; z-index: 16; pointer-events: none; } .od-lbox.top { top: 0; } .od-lbox.bot { bottom: 0; }
+.od-scenebar { position: fixed; left: 10px; right: 10px; bottom: calc(10px + var(--safe-b)); max-width: 480px; margin: 0 auto; padding: 10px 14px 12px; border-radius: 16px; background: var(--paper); color: var(--ink); z-index: 24; box-shadow: 0 -2px 12px rgba(0,0,0,0.4); }
+.od-sname { display: block; font-size: 14px; opacity: 0.75; } .od-sline { margin: 2px 0 8px; font-size: 19px; line-height: 1.25; min-height: 2.5em; }
+.od-bubble.od-stagebub { display: none; }
+.od-quirk { margin: 6px 0 0; font-size: 12px; opacity: 0.75; line-height: 1.25; }
+.od-phone .od-big.quiet.od-drama { background: #7c2a22; } .od-phone .od-big.quiet.od-love { background: #6f3a58; }

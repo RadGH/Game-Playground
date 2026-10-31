@@ -20,7 +20,7 @@ export function createMomentCard({ parent, el, news, onJump, firstName, househol
   const text = el('span'), sub = el('small'), yes = el('button', { type: 'button', class: 'od-mjump', text: 'Jump in', on: { click: () => self.jump() } }), no = el('button', { type: 'button', class: 'od-mno', 'aria-label': 'Not now', text: 'Not now', on: { click: () => self.hide() } });
   const root = el('div', { class: 'od-moment', hidden: '', role: 'status' }, el('div', { class: 'od-mtext' }, text, sub), el('div', { class: 'od-mbtns' }, yes, no));
   parent.append(root);
-  let shown = null, timer = 0, today = -1, count = 0, lastT = -1e9;
+  let watching = null, shown = null, timer = 0, today = -1, count = 0, lastT = -1e9;
   const self = {
     get open() { return !!shown; },
     offer(m, tick, day) {
@@ -31,9 +31,11 @@ export function createMomentCard({ parent, el, news, onJump, firstName, househol
       self.show(m, stakeLine(m, members, firstName));
       return true;
     },
-    show(m, extra = '') { shown = m; text.textContent = news().line(m); sub.textContent = extra; sub.hidden = !extra; yes.hidden = !(m.jump >= 0); root.hidden = false; clearTimeout(timer); timer = setTimeout(() => self.hide(), seconds * 1000); },
+    /** A scene is starting that you may want to see. The same card, a different button. */
+    offerWatch(text0, run, extra = '') { watching = run; shown = { jump: -1 }; text.textContent = text0; sub.textContent = extra; sub.hidden = !extra; yes.textContent = 'Watch'; yes.hidden = false; root.hidden = false; clearTimeout(timer); timer = setTimeout(() => self.hide(), seconds * 1000); },
+    show(m, extra = '') { watching = null; yes.textContent = 'Jump in'; shown = m; text.textContent = news().line(m); sub.textContent = extra; sub.hidden = !extra; yes.hidden = !(m.jump >= 0); root.hidden = false; clearTimeout(timer); timer = setTimeout(() => self.hide(), seconds * 1000); },
     hide() { shown = null; root.hidden = true; clearTimeout(timer); },
-    jump() { const m = shown; self.hide(); if (m && m.jump >= 0) onJump(m); },
+    jump() { const m = shown, w = watching; self.hide(); if (w) { watching = null; w(); return; } if (m && m.jump >= 0) onJump(m); },
     state: () => ({ open: !!shown, count, text: shown ? text.textContent : null, sub: shown ? sub.textContent : null, jump: shown?.jump ?? -1 }),
   };
   return self;

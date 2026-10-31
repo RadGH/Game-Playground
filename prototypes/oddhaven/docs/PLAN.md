@@ -127,6 +127,8 @@ weddings gone wrong, potions, enchanted cars, photo album and museum, floods, po
 
 ## 6. Decisions made (change any of them by saying so)
 
+- **iPhone fixes (2026-10-31):** town view draws buildings at 0.55 height, not 0.38; on foot they are full height and only what stands between you and the camera comes down. Garage doors are 2.5 m high; a vehicle that does not fit parks on the drive. Selecting someone zooms in to 24 m and never out.
+- **M6:** "No line repeats in 5 days" is held strictly, town-wide: with nothing fresh a person says nothing. To keep that from going silent a chat spends from an allowance of 100 lines a day. The four spells are Tidy, Warm, Mend, Hush. Mend takes a scorched room off the repair bill but never replaces lost rooms, so boards still matter. Fires went from about 0.8 to about 0.4 a town-day: a fire is now a thread of several days, and at 0.8 the paper led on fire nearly every issue. A firefighter on shift waits longer for a call; a Moment still jumps you in. Most couples go steady; about 35% (more for a picked family) go on to ask. The whole date-to-wedding run is about 9 days. Marriage moves one person and their car; a picked household is never emptied, so two picked singles who marry keep two homes. Feuds do not pass down the family (roast).
 - **Killed the "house spirit" story**: god view and taking control are a plain camera and button.
 - **Adults only for now.** The brief says family; first version means couples, siblings and housemates. Children are on the later list.
 - **Day = 16 real minutes**, pay at end of shift, bills every 3 days, 300 residents.

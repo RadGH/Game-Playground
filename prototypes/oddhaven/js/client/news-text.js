@@ -8,7 +8,7 @@ const pickOf = (list, key) => (Array.isArray(list) ? list[hash(key) % list.lengt
 const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const tallyLine = c => `Since the last issue: ${plural(c.fires, 'fire')}, ${plural(c.rescues, 'rescue')}, ${plural(c.tows, 'tow')}, ${plural(c.friends, 'new friendship')}, ${plural(c.promoted, 'promotion')}.`;
+const tallyLine = c => `Since the last issue: ${plural(c.fires, 'fire')}, ${plural(c.rescues, 'rescue')}, ${plural(c.tows, 'tow')}, ${plural(c.friends, 'new friendship')}, ${plural(c.promoted, 'promotion')}, ${plural(c.weddings ?? 0, 'wedding')}, ${plural(c.feuds ?? 0, 'feud')} still going.`;
 
 export function createNews(T, roster) {
   const first = id => roster.people[id]?.name.split(' ')[0] ?? 'Someone', full = id => roster.people[id]?.name ?? 'Someone';
@@ -22,7 +22,9 @@ export function createNews(T, roster) {
     return `the ${name[0].toLowerCase() + name.slice(1)}${w ? ` in ${w}` : ''}`;
   };
   const entry = row => (row.k === 'story' ? T.stories[row.story] : T.beats[row.k]);
+  const pranked = id => T.pranks[id] ?? 'did something unspeakable';
   const vars = row => ({
+    prank: pranked(row.prank), prank2: pranked(row.prank), guests: row.guests ?? 0,
     who: first(row.who), full: full(row.who), person: first(row.person), other: first(row.other), a: first(row.a), b: first(row.b), place: place(row.place), cause: T.cause[row.cause] ?? 'nobody knows what',
     rooms: row.rooms ?? 0, roomcount: plural(row.rooms ?? 0, 'room'), amount: Math.abs(row.amount ?? 0), seconds: row.seconds ?? 0, boards: row.boards ?? 0, age: row.age ?? 0,
   });
@@ -31,10 +33,23 @@ export function createNews(T, roster) {
   const self = {
     place, line: row => word(row, 'line'), head: row => word(row, 'head'), body: row => word(row, 'body'),
     dayOf: t => Math.floor((t * roster.clock.minutesPerTick + 360) / 1440),
+    /** A thread as one thing you could retell: its steps in order, as a sentence or two. th = threadView. */
+    tale(th) {
+      const v = { a: first(th.a), b: first(th.b), cause: T.cause[th.cause] ?? 'something', place: place(th.place), rooms: plural(th.rooms ?? 0, 'room'), firecause: T.cause[th.fire] ?? 'nobody knows what' };
+      const bits = th.beats.map(b => T.tale[b[1]]).filter(Boolean).map(x => fill(x, v)), out = [...new Set(bits)];
+      if (!out.length) return '';
+      const text = out.reduce((s, x, i) => s + (i === 0 ? '' : /^(and|then|all)\b/.test(x) ? ', ' : i % 3 === 0 ? '. ' : ', ') + (i && i % 3 === 0 && !/^(and|then|all)\b/.test(x) ? cap(x) : x), '');
+      return `${cap(text)}.`;
+    },
+    causeWord: id => T.cause[id] ?? 'who knows',
+    /** A short heading for a thread. */
+    title(th) { const a = first(th.a), b = first(th.b); return th.k === 'romance' ? `${a} and ${b}` : th.k === 'feud' ? `${a} against ${b}: ${T.cause[th.cause] ?? 'the row'}` : `The fire at ${place(th.place)}`; },
     /** The Odd Sheet as a page: a lead, a few stories, the gossip column, the small print. */
     sheet(sh) {
       const S = T.sheet, lead = sh.lead ? { head: self.head(sh.lead), body: self.body(sh.lead) } : { head: pickOf(S.quiet.head, sh.no), body: pickOf(S.quiet.body, sh.no) };
-      const stories = sh.stories.map(r => ({ head: self.head(r), body: self.line(r) }));
+      const followed = r => (r.arc && r.part >= 2 ? `${fill(pickOf(S.part, `${r.i}`), { n: r.part })} ${fill(pickOf(S.sofar, `${r.i}s`), { tale: self.tale(r.arc) })}` : '');
+      if (sh.lead?.arc) lead.follow = followed(sh.lead);
+      const stories = sh.stories.map(r => ({ head: self.head(r), body: self.line(r), follow: followed(r) }));
       const column = sh.column.map((r, i) => fill(pickOf(S.column, `${sh.no}${i}`), { line: self.line(r) }));
       const by = first(sh.columnist);
       return { no: sh.no, day: sh.day, lead, stories, column, by, signoff: fill(pickOf(S.signoff, sh.no), { who: by }), tally: tallyLine(sh.tally) };

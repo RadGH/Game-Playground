@@ -3,15 +3,17 @@
 
 import { mailFromLog } from './mail.js';
 import { momentFromLog } from './moments.js';
+import { threadsOnLog } from './threads.js';
 
 export function say(c, kind, data = {}) { c.out.push({ kind, t: c.s.t, ...data }); }
 
 export function log(c, kind, data = {}) {
   const entry = { t: c.s.t, kind, ...data };
   const list = c.s.log;
+  threadsOnLog(c, entry);        // may number it as a step in a thread, so do this before anyone copies it
   list.push(entry);
   if (list.length > c.k.log.cap) list.splice(0, list.length - c.k.log.cap);
-  c.out.push({ kind, t: c.s.t, ...data });
+  c.out.push({ ...entry });
   mailFromLog(c, entry);
   momentFromLog(c, entry);
 }

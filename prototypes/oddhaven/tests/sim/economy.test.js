@@ -13,7 +13,7 @@ for (const seed of [1, 2, 3]) {
     }
     assert.ok(low >= 0);
     assert.deepEqual(problems(sim), []);
-    for (const h of sim.state.households) {
+    for (const h of sim.state.households.filter(x => x.members.length)) {
       assert.equal(h.hardship || 0, 0, `household ${h.id} needed help`);
       assert.ok(h.money > h.bill, `household ${h.id} ends with ${h.money} against a bill of ${h.bill}`);
     }

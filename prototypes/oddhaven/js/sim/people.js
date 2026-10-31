@@ -13,13 +13,18 @@ import { settle, addMoodlet } from './needs.js';
 import { isOpen, slotUsers, slotFree } from './places.js';
 import { rand, pick } from './rng.js';
 import { canSpend, charge, payShift } from './economy.js';
-import { meet } from './feelings.js';
+import { meet, nudge } from './feelings.js';
 import { startDrive } from './traffic.js';
 import { claimSlot, claimFloor, lineUp, releaseSpot, spotRow } from './spots.js';
 import { roomLight } from './wiring.js';
 import { clockIn, clockOut, chainOf, runWake } from './work.js';
 import { finishStir, stirStarted } from './stir.js';
 import { fireWake, fireThink } from './fire.js';
+import { fxOf, minutesFor, wontDo, costFor } from './quirks.js';
+import { raceTouch } from './racemood.js';
+import { foeAt, isFoe, h01 } from './social.js';
+import { meetDone } from './threads.js';
+import { spellOrder } from './spells.js';
 
 export const NEVER = 2147483647;
 
@@ -41,8 +46,8 @@ export function travelTicks(c, p, fromId, toId) {
 
 /** Wake, bed: worked back from the commute, so a far job means an earlier alarm. Run again whenever a job changes. */
 export function buildSchedule(c, p) {
-  const k = c.k.schedule, jitter = (rand(c.s) * 2 - 1) * k.jitterMinutes;
-  let wake = k.defaultWakeMinute + jitter;
+  const k = c.k.schedule, jitter = (rand(c.s) * 2 - 1) * k.jitterMinutes, late = fxOf(c, p).wakeShift ?? 0;
+  let wake = k.defaultWakeMinute + jitter + late;     // a night owl's whole day starts later, as far as the job lets it
   if (p.job && p.work >= 0) {
     const job = c.jobById[p.job], start = job.shifts[p.shift][0] * 60;
     const commute = travelTicks(c, p, p.home, p.work) * c.clock.minPerTick;
@@ -94,7 +99,7 @@ function travel(c, p, to, goal) {
   const car = c.s.cars[p.car];
   const carHere = car && car.at === from;
   // A car left somewhere that isn't home always comes back with its driver.
-  if (carHere && (metres > tr.walkPreferMeters || from !== h.home)) { car.at = -1; startDrive(c, p, a, b, from, to, car.id); p.wake = NEVER; return; }
+  if (carHere && (metres > tr.walkPreferMeters * (fxOf(c, p).walkPrefer ?? 1) || from !== h.home)) { car.at = -1; startDrive(c, p, a, b, from, to, car.id); p.wake = NEVER; return; }
   if (metres > tr.walkMaxMeters && h.money >= tr.taxiFare) {
     charge(c, h, tr.taxiFare, 'travel');
     startDrive(c, p, a, b, from, to, -1);
@@ -120,6 +125,7 @@ export function finishAct(c, p) {
   if (row && ![...c.occ[act.place].keys()].some(k => spotRow(placeRec, k)?.room === row.room)) roomLight(c, p, placeRec, row, false);   // last out turns the light off
   p.act = null;
   p.since = t;
+  afterAct(c, p, a, act);
   if (a.id === 'work') {
     const job = c.jobById[p.job], worked = Math.min(t, act.until) - act.start;
     payShift(c, p, job, worked);
@@ -130,12 +136,26 @@ export function finishAct(c, p) {
   if (a.id === 'site_work') {
     if (p.sh?.keep) p.sh.keep = false; else clockOut(c, p);       // taken over or out on a run: the shift stays open
   }
-  if (a.id === 'chat' && act.lead && act.stir) finishStir(c, p, act);
+  if (a.id === 'chat' && act.lead && act.meet !== undefined) meetDone(c, act.meet);
+  else if (a.id === 'chat' && act.lead && act.stir) finishStir(c, p, act);
   else if (a.id === 'chat' && act.with >= 0 && act.lead) {
     const other = c.s.people[act.with], tone = meet(c, p, other, c.k.feelings.chatGain);
     say(c, 'talk', { a: p.id, b: other.id, tone });
     if (tone === 'quarrel') log(c, 'quarrel', { a: p.id, b: other.id, place: act.place });
+    const fx = fxOf(c, p);
+    if (fx.recruit && canBeOrdered(c, other) && !other.orders.length && h01(`gym/${c.s.seed}/${p.id}/${other.id}/${c.clock.day(c.s.t)}`) < fx.recruit) { other.orders.push({ kind: 'use', action: 'gym' }); say(c, 'recruited', { who: p.id, other: other.id }); }
   }
+}
+
+/** What a quirk or a race makes of an action that just ended. */
+function afterAct(c, p, a, act) {
+  raceTouch(c, p, a.id);
+  const fx = c.fx[p.id]; if (!fx) return;
+  const more = fx.after?.[a.id];
+  if (more) for (const [need, v] of Object.entries(more)) { const i = c.needIds.indexOf(need); if (i >= 0) p.n[i] = Math.min(1, p.n[i] + v); }
+  const near = fx.housemate?.[a.id];
+  if (near) for (const id of c.s.households[p.household].members) if (id !== p.id && c.s.people[id].at === p.at) addMoodlet(c, c.s.people[id], `heard_${a.id}`, near[0], near[1]);
+  if (fx.tips && a.cost && c.staff[act.place]) for (const id of c.staff[act.place]) if (c.s.people[id].at === act.place) { nudge(c, c.s.people[id], p.id, 'like', fx.tips); nudge(c, c.s.people[id], p.id, 'known', 1); break; }
 }
 
 /** Background people trade small numbers rather than conversations. */
@@ -148,7 +168,7 @@ function swapNumbers(c, p, group) {
 export function startAct(c, p, a, place, until, extra = null) {
   const t = c.s.t, placeRec = c.places[place];
   if (a.slot) slotUsers(c, place, a.slot).push(p.id);
-  if (a.cost) { const h = c.s.households[p.household]; charge(c, h, a.cost, a.tags?.includes('treat') ? 'treats' : 'food'); }
+  if (a.cost) { const h = c.s.households[p.household]; charge(c, h, costFor(c, p, a.cost), a.tags?.includes('treat') ? 'treats' : 'food'); }
   // indoors or out: some things go either way (a chat on the step, a coffee on the terrace). A pair decided together comes in `extra`
   const out = a.outdoors || !placeRec.plan || (a.sometimes && (extra?.out ?? rand(c.s) < c.k.autonomy.outdoorChance));
   let spot = null, q;
@@ -185,7 +205,7 @@ function begin(c, p, goal) {
     p.goal = { ...goal, waited: (goal.waited ?? 0) + 1 };
     return true;
   }
-  const until = Math.max(t + 1, goal.until ?? t + c.clock.ticks(a.minutes));
+  const until = Math.max(t + 1, goal.until ?? t + c.clock.ticks(minutesFor(c, p, a)));
   const extra = goal.with !== undefined ? { with: goal.with, lead: true } : goal.order ? { ordered: true } : null;
   startAct(c, p, a, goal.place, until, extra);
   return true;
@@ -224,7 +244,7 @@ function resolveSite(c, p, a, m) {
 function findPartner(c, p) {
   const here = p.at;
   for (const o of c.s.people) {
-    if (o.id === p.id || o.at !== here || !o.act || o.act.with !== undefined) continue;
+    if (o.id === p.id || o.at !== here || !o.act || o.act.with !== undefined || isFoe(c, p.id, o.id)) continue;
     if (c.actionById[o.act.a].interruptible) return o;
   }
   return null;
@@ -238,9 +258,10 @@ function pickUtility(c, p, deadline) {
   const h = s.households[p.household], n = p.n, picks = [], power = c.k.needs.urgencyPower;
   const sleepy = inWindow(m, p.sch.bed, p.sch.wake);
   for (const a of c.autoActions) {
+    if (wontDo(c, p, a)) continue;
     const place = resolveSite(c, p, a, m);
     if (!place) continue;
-    if (a.cost && !(a.site === 'home' || canSpend(c, h, a.cost))) continue;
+    if (a.cost && !(a.site === 'home' || canSpend(c, h, costFor(c, p, a.cost)))) continue;
     if (a.slot && !slotFree(c, place, a.slot)) continue;
     const whole = a.minutes + (a.then ? c.actionById[a.then].minutes : 0);
     const trip = travelTicks(c, p, p.at, place.id), dur = c.clock.ticks(whole);
@@ -257,6 +278,7 @@ function pickUtility(c, p, deadline) {
     let score = gain - (a.site === 'home' ? 0 : au.travelPenaltyPerHour * c.clock.hours(trip));
     for (const tag of a.tags || []) score += (c.bias[p.id][tag] || 0);
     if (a.id === 'sleep' && sleepy) score += au.bedtimeBonus;
+    if (a.site !== 'home' && a.site !== 'here' && foeAt(c, p, place.id)) score -= au.foePenalty;      // they saw who was in there and kept walking
     if (a.needsPartner) { if (!findPartner(c, p)) continue; }
     if (a.id === p.last) score *= 0.5;
     score += rand(s) * au.noise;
@@ -284,12 +306,12 @@ function pickSchedule(c, p, deadline) {
   if (inWindow(m, sch.bed, sch.wake)) return { a: 'sleep', place: p.home, until: Math.min(nextClock(c.clock, t, sch.wake), deadline) };
   if (p.lastMorning !== day && inWindow(m, sch.wake, sch.wake + k.morningMinutes)) {
     p.lastMorning = day;
-    return { a: 'morning', place: p.home, until: Math.min(t + c.clock.ticks(k.morningMinutes), deadline) };
+    return { a: 'morning', place: p.home, until: Math.min(t + c.clock.ticks(minutesFor(c, p, c.actionById.morning, k.morningMinutes)), deadline) };
   }
   const scale = c.k.autonomy.levels[h.autonomy].outingScale;
   if (rand(s) < k.outingChance * scale) {
-    const a = pick(s, c.outings), place = resolveSite(c, p, a, m);
-    if (place && canSpend(c, h, a.cost || 0) && (!a.slot || slotFree(c, place, a.slot))) {
+    const a = pick(s, c.outings), place = wontDo(c, p, a) ? null : resolveSite(c, p, a, m);
+    if (place && !foeAt(c, p, place.id) && canSpend(c, h, a.cost || 0) && (!a.slot || slotFree(c, place, a.slot))) {
       const need = travelTicks(c, p, p.at, place.id) + c.clock.ticks(a.minutes);
       if (t + need < Math.min(deadline, bed)) return { a: a.id, place: place.id };
     }
@@ -306,7 +328,16 @@ function runOrder(c, p) {
   if (o.kind === 'go') goal = { a: 'idle', place: o.place, until: c.s.t + travelTicks(c, p, p.at, o.place) + c.clock.ticks(c.k.autonomy.idleMinutes) };
   else if (o.kind === 'use') goal = { a: o.action, place: o.place ?? resolveSite(c, p, c.actionById[o.action], c.clock.minute(c.s.t))?.id };
   else if (o.kind === 'home') goal = { a: 'idle', place: p.home, until: c.s.t + travelTicks(c, p, p.at, p.home) + c.clock.ticks(c.k.autonomy.idleMinutes) };
-  else if (o.kind === 'chat' || o.kind === 'stir') {
+  else if (o.kind === 'meet') {
+    const M = c.s.social.meets.find(x => x.i === o.i);
+    if (!M) return false;
+    goal = { a: 'meet_wait', place: M.place, until: M.by + c.clock.ticks(M.g.includes(p.id) ? c.d.social.scenes[M.k].minutes : 5) };
+  } else if (o.kind === 'cast') {
+    const other = o.person !== undefined ? c.s.people[o.person] : null;
+    if (other && other.at !== p.at) { o.tries = (o.tries || 0) + 1; if (o.tries <= c.k.orders.chaseTries && (other.at >= 0 || other.trip)) { p.orders.unshift(o); const to = other.at >= 0 ? other.at : other.trip.to; travel(c, p, to, { a: 'idle', place: to }); return true; } say(c, 'order.failed', { who: p.id, order: o }); return false; }
+    if (spellOrder(c, p, o)) say(c, 'order.done', { who: p.id, kind: o.kind }); else say(c, 'order.failed', { who: p.id, order: o });
+    return false;
+  } else if (o.kind === 'chat' || o.kind === 'stir') {
     const other = c.s.people[o.person];
     if (other.hold || other === p) { say(c, 'order.failed', { who: p.id, order: o }); return false; }   // somebody is playing them: they cannot be cornered
     if (other.at === p.at) { joinChat(c, p, other, o.stir); say(c, 'order.done', { who: p.id, kind: o.kind }); return true; }
@@ -329,15 +360,15 @@ function runOrder(c, p) {
   return false;
 }
 
-function joinChat(c, p, other, stir = null) {
-  const a = c.actionById.chat, until = c.s.t + c.clock.ticks(stir ? c.d.stir.minutes : a.minutes);
-  finishAct(c, other);
+export function joinChat(c, p, other, stir = null, stage = null) {
+  const a = c.actionById.chat, until = c.s.t + c.clock.ticks(stage ? stage.minutes : stir ? c.d.stir.minutes : minutesFor(c, p, a));
+  if (!other.hold) finishAct(c, other);
   if (other.at < 0) return;
   // two people talking stand face to face, indoors or out, and go together
   const place = c.places[p.at], out = !place.plan || rand(c.s) < c.k.autonomy.outdoorChance;
   const pair = out ? null : claimFloor(c, p, place, other);
-  startAct(c, p, a, p.at, until, { with: other.id, lead: true, out: out || !pair, ...(stir ? { stir } : null), ...(pair ? { spot: pair[0] } : null) });
-  startAct(c, other, a, p.at, until, { with: p.id, out: out || !pair, ...(pair ? { spot: pair[1] } : null) });
+  startAct(c, p, a, p.at, until, { with: other.id, lead: true, out: out || !pair, ...(stir ? { stir } : null), ...(stage ? { meet: stage.meet, stage: stage.stage } : null), ...(pair ? { spot: pair[0] } : null) });
+  if (!other.hold) startAct(c, other, a, p.at, until, { with: p.id, out: out || !pair, ...(stage ? { stage: stage.stage } : null), ...(pair ? { spot: pair[1] } : null) });
   if (stir) stirStarted(c, p, other, stir);
 }
 
@@ -349,8 +380,9 @@ function decide(c, p) {
   if (fireThink(c, p)) return;
   while (p.orders.length) if (runOrder(c, p)) return;
   const shift = nextShift(c, p);
-  if (shift && t >= shift.leave && t < shift.end && goToWork(c, p, shift)) return;
-  const deadline = shift ? Math.max(shift.leave, t + 1) : NEVER;
+  const slow = fxOf(c, p).leaveLate, lost = slow && p.at === p.home && h01(`keys/${c.s.seed}/${p.id}/${c.clock.day(t)}`) < slow.chance ? c.clock.ticks(slow.minutes) : 0;     // the keys were in the fridge
+  if (shift && t >= shift.leave + lost && t < shift.end && goToWork(c, p, shift)) return;
+  const deadline = shift ? Math.max(shift.leave + lost, t + 1) : NEVER;
   const goal = p.lv === 2 ? pickSchedule(c, p, deadline) : pickUtility(c, p, deadline);
   if (goal.with !== undefined && goal.place === p.at) { joinChat(c, p, c.s.people[goal.with]); if (p.act) return; }
   else if (begin(c, p, goal)) return;

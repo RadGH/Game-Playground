@@ -6,7 +6,7 @@ in it.** The spec is `docs/PLAN.md` (rules in §0, decisions in §2, milestones 
 
 Credit: Radley Sustaire (independent). Sandbox. Not listed on games.radgh.com until he says so.
 
-## Where it stands: M5 "Fire", plus the iPhone fixes
+## Where it stands: M6 "People are funny"
 
 Radley has now played it on a real iPhone (2026-10-31, plain http on 8400). There are still no speed numbers from a phone: the soak link has not been run on one.
 
@@ -15,7 +15,7 @@ anyone, give orders, or press **Take over** and be them: walk, drive their car, 
 what you did. "Drive" in town view still hands you the free M0 test car, which now counts to traffic. Every building opens: walk in, or look down in town
 view and the shell drops away. People sleep in their own beds, queue for the shower, serve at tills; things can be pressed; the Rift Lodge has a test room.
 Timber Lane leads to Wend Mill and Wend Wood: trees fall, logs go to the mill, boards go to the lumber yards and into homes, and that chain runs the same whether a crew of sim workers does it or you do. Everyone has a Phone (bank, jobs, mail, map, calendar, Happening now, the Paper, their household's Story), and in town view you can drag one person onto another to Stir.
-Buildings catch fire, room by room, whether or not anyone is looking. A crew drives a real engine there with a siren and fights it; or take a firefighter and do it yourself: engine, hose, hydrant, jammed doors, carrying people out. Burned rooms stay burned until boards from the mill mend them. Moments pop up and fade you in, and every three days the Odd Sheet prints what really happened.
+People now have real relations at every detail level: friends, dates, marriages that move someone house, feuds with a cause. Dates, rows and weddings happen at real places and play as staged scenes on a phone. Quirks change what people do, each race has a mood rule, four spells work both ways, the Phone has Who's Who, and the Story and the Odd Sheet follow threads that connect what happened. Buildings catch fire, room by room, whether or not anyone is looking. A crew drives a real engine there with a siren and fights it; or take a firefighter and do it yourself: engine, hose, hydrant, jammed doors, carrying people out. Burned rooms stay burned until boards from the mill mend them. Moments pop up and fade you in, and every three days the Odd Sheet prints what really happened.
 
 * Open: `prototypes/oddhaven/` on 8400 (stable) or 8401 (dev). `?play=1` skips the gallery (or `?play=<premade id>`),
   `?tier=low|high` forces the graphics tier, `?touch=1` shows the driving controls on a desktop.
@@ -72,7 +72,8 @@ js/sim/          the town: pure and seeded (README-sim.md). Runs in the Worker; 
                  work.js = the timber chain both ways, fire.js = fires, calls, the crew, repairs, moments.js = what is worth telling + the paper, stories.js = small things that happen to a household, mail.js = letters, stir.js = scenes, phone.js = what the Phone reads, happening.js = the live list
 server/main.mjs  tiny dev room server, port 8561
 data/            sim data, premades.json (the gallery), changelog.json, vehicle-extra.json
-../../lingo/data/packs/oddhaven.json   words and 177 lines
+data/lines/*.txt  the lines as plain text; tools/build-lines.mjs writes them into
+../../lingo/data/packs/oddhaven.json   words and 1,100+ lines
 ```
 
 **Imported from Roverlands, unchanged:** `js/phys/*`, `js/client/models/*`, `js/game/input.js`, `js/game/camera.js`,
@@ -165,6 +166,16 @@ Nobody dies: someone left inside too long gets out by the skin of their teeth an
 
 `moments.js` turns log entries into one record, used three ways: live on Happening now, in `h.story` for every household it touches, in `s.news` for the paper. Facts only; the words are `data/news.json`, read by `js/client/news-text.js`. The page decides what may interrupt: only your household's, or a town-stopper, four a day (`shouldPop`). Nothing pauses. The paper prints every 3 days at 07:00 and reaches every household's mail. `stories.js` rolls one small event a household a day (`data/stories.json`), off a hash, so a family left alone has things happen to it.
 
+### People (M6)
+
+`js/sim/social.js`: feelings stay the same small capped rows (`p.f`); a pass a day, off hashes, moves them for everyone, drawn or not. `s.social.bonds` are the few named relations (dating, engaged, married). `moveIn` moves one person and their car to the other's home; a premade household never empties, and two people who cannot share stay in two homes. `js/sim/threads.js` holds romance, feud and fire threads and meets: a meet is booked when both are free (`busyAt`), both really travel, and the scene is a chat with `act.stage`. Every step of a thread goes through `log()` as a `story` row with `thread` and `part`, so Moments, the Story and the paper read it with no extra plumbing. `js/sim/gossip.js` answers what two people could talk about, Who's Who and the street's weather. `js/sim/quirks.js` turns `data/people.json` `does` rows into effects read by people.js. `js/sim/racemood.js` is one rule per race, closed form. `js/sim/spells.js`: Tidy, Warm, Mend, Hush, by hash on the hour, by Direct order, or by the `cast` command; all end in `castSpell`.
+
+Lines: `data/lines/*.txt` (a `# pool tag` header, then a line per row), `tools/build-lines.mjs` writes the pack. Pools: `od_race_*`, `od_quirk_*`, `od_mood_*`, `od_need_*`, `od_rel_*`, `od_sit_*`, `od_fact_*`, `od_spell_*`, `od_scene_<scene>_<step>`. `{fact.x}` is filled from a sim topic by `talk.js` (place who with person a b by job cause rooms ago prank). `talk.js` keeps `used`: a line said by anyone is out for all for 5 game days, saved in the save's note. If nothing fresh is left the person says nothing, never a repeat. A chat also spends from an allowance (100 lines a day, `PER_DAY`), because a chat reaches about 500 of the lines; past it they chat on with no bubble. Scenes and spells do not spend it.
+
+`js/client/stage.js` plays a scene: letterbox, low side-on camera, one clip and line a beat, voices through voice-api, the words along the bottom. Stir plays one at once; a meet near you or yours offers a Watch card (J, Y on a pad, or the button) and sits on Happening now. Next and Leave are real buttons; E or Enter, Esc; A and B. Speed drops to 1x while it plays. Signs: `mood-marks.js` adds hearts, a red bolt, Zs, snow, hushed, a glow; above 150 m each block is one big sign (`stepSky`). Yard signs are boxes in fire-view's prop pool, so they cost no draw.
+
+Keys: C spells when playing. Pad: Y list, then Spells. Touch: Phone, then Spells. In town view spells are on the Direct list.
+
 ### Vehicles and the budget
 
 A sedan is 17 draw calls as built, so traffic never draws one. `bakeVehicle` builds each type once at load and flattens it
@@ -209,6 +220,7 @@ M4 and M5 on this VM: see `~/claude/docs/oddhaven.md` "Measured" (the same numbe
   smoke test and a real save moved Worker -> room -> Worker; starts its own server on 8561. **Every milestone from M2 runs it.** `tests/room.test.js`, `tests/hands.test.js`, `tests/sim/control.test.js` are the node half.
 * `tests/doors.spec.js`: M3 end to end, phone and desktop, a real old save, a drawn family day, the budget across every interior. `tests/doors.test.js` every race through every door; `tests/interior.test.js` plans over seeds; `tests/sim/indoors.test.js`, `tests/sim/wiring.test.js` the sim half.
 * `tests/wage.spec.js`: M4 end to end, a whole logging shift by bot on the real keys, the mill by touch, the Phone in portrait, Stir by drag, keys and controller, the budget at the site, a real v3 save. `tests/sim/wage.test.js` is the node half, and holds the 30-day rule 4 test. `tests/fixtures/save-v3.json.gz` is a real old save; never regenerate it.
+* `tests/people.spec.js`: M6 in a browser: a scene on a phone with its budget and the whole crowd piled round it, all 12 scene kinds, spells by touch keys and pad, Who's Who by controller, the view from high up, a real v5 save. `tests/sim/social.test.js` is the node half and prints family stories over four seeds. `tests/talk-run.test.js` is the five-day no-repeat run; `tests/talk.test.js` renders every line for every race. `tests/fixtures/save-v5.json.gz` is a real old save; never regenerate it.
 * `tests/iphone.spec.js`: what a real iPhone found: summoned cars stay put and the HUD is true, parked vehicles of every type, garages fit, select zooms, only what hides you comes down, sound after a tab change (context suspended on purpose; a real iPhone is the only full proof), no control over a prompt at 380, 402 and 430 wide.
 * `tests/fire.spec.js`: M5 end to end: the undrawn building, a whole fire by bot on the real keys and the same fire left to the crew, the budget with a real burning frame and a count of shader builds, Moments, a hose by thumb in portrait, a real v4 save. `tests/sim/fire.test.js` is the node half and prints family stories. `tests/fixtures/save-v4.json.gz` is a real old save; never regenerate it.
 * `window.gameEye`: M5 adds `fires()`, `burnt()`, `fireDrawn()`, `fireStats()`, `startFire(b, opts)`, `moment()`, `momentShow(m)`, `momentJump()`, `hydrants()`, `cmd(c)`, `printSheet()`, `news()`, `sweepFire(b)`, `routeMe(x, z)`, `spraying()`, `roadPath(...)`, `loadSaveBytes(u8)`. Also `state()` (with `sim`, `god`, `talk`, `hands`), `take(id)`, `handBack()`, `use()`, `partyAdd(id)`, `swap(id)`, `summon(id)`, `putMe(x, z)`, `sweepHands()`, `saveText()`, `plan(building)`, `buildings()`, `mech(building, target)`, `spots()`, `parkedCars()`, `sweepIndoors()`, `goFloor(lv)`, `owner()`, `health()` (the sim's audit), `begin(id)`, `speed(x)`, `turbo(x)` (tests

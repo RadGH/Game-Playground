@@ -14,6 +14,8 @@ const HOME_ACTIONS = ['eat_home', 'snack', 'nap', 'shower', 'watch_tv', 'read', 
 /** Stir (PLAN §1): the same scenes the drag offers, so touch, keys and a controller all reach them. */
 export const stirRows = (target, roster) => Object.entries(roster.stir || {}).map(([stir, label]) => ({ label, order: { kind: 'stir', person: target.id, stir } }));
 
+const spellRows = (target, roster) => ['warm', 'hush'].filter(s => roster.spells?.[s]).map(s => ({ label: `Spell: ${roster.spells[s].label}`, order: { kind: 'cast', spell: s, person: target.id } }));
+
 export function ordersFor({ who, target, roster, minute }) {
   const acts = roster.actions, out = [], use = (id, place) => ({ label: acts[id].verb, order: place === undefined ? { kind: 'use', action: id } : { kind: 'use', action: id, place } });
   if (target.kind === 'self') {
@@ -21,9 +23,10 @@ export function ordersFor({ who, target, roster, minute }) {
     if (who.job && who.work !== who.home) out.push({ label: 'Go to work', order: { kind: 'work' } });
     out.push(use('phone_friend'));
     for (const id of ['stroll', 'nap', 'eat_home', 'shower']) out.push(use(id));
+    for (const sp of ['tidy', 'warm', 'mend']) if (roster.spells?.[sp]) out.push({ label: `Spell: ${roster.spells[sp].label}`, order: { kind: 'cast', spell: sp } });
     return out;
   }
-  if (target.kind === 'person') return [{ label: `Have a chat with ${target.name.split(' ')[0]}`, order: { kind: 'chat', person: target.id } }, ...stirRows(target, roster)];
+  if (target.kind === 'person') return [{ label: `Have a chat with ${target.name.split(' ')[0]}`, order: { kind: 'chat', person: target.id } }, ...stirRows(target, roster), ...spellRows(target, roster)];
   const places = target.places, home = places.find(p => p.id === who.home), pl = home || places[0];
   if (home) { out.push({ label: 'Go home', order: { kind: 'home' } }); for (const id of HOME_ACTIONS) if (acts[id]) out.push(use(id)); return out; }
   const open = isOpenAt(pl, minute), why = open ? null : `opens ${hhmm(pl.hours[0])}`;

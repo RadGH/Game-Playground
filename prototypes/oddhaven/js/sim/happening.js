@@ -12,6 +12,7 @@ export function happening(c, max = 8) {
   for (const m of liveMoments(c)) { if (m.pri >= 4 && m.k !== 'fire.call') rows.push({ k: 'moment', m, pri: m.pri, t: m.t, at: m.at, jump: m.jump ?? -1 }); }
   const spot = id => { const p = s.people[id]; if (p.hold) return [p.hold.x, p.hold.z]; if (p.wpos && p.act?.a === 'site_work') return p.wpos; const pl = c.places[p.at >= 0 ? p.at : p.home]; return [pl.x, pl.z]; };
   for (const p of s.people) if (p.act?.stir) rows.push({ k: 'scene', pri: 8, a: p.id, b: p.act.with, stir: p.act.stir, at: spot(p.id) });
+  for (const M of s.social.meets) if (M.st === 2) rows.push({ k: 'stage', pri: M.k === 'wedding' ? 9 : 7.5, a: M.a, b: M.b, scene: M.k, place: M.place, at: [c.places[M.place].x, c.places[M.place].z], i: M.i });
   for (const tr of s.trips) if (tr.state === 'flipped') { const q = c.roads.at(c.roads.byId(tr.route), tr.s); rows.push({ k: 'flipped', pri: 7, who: tr.driver, at: [q.x, q.z] }); }
   if (s.obstacles.length) rows.push({ k: 'blocked', pri: 5, n: s.obstacles.length, at: null });
   if (s.sites) {

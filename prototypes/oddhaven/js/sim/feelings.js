@@ -43,8 +43,14 @@ export function meet(c, a, b, gain) {
     return 'quarrel';
   }
   const before = a.f[b.id]?.[feelingIndex(c, 'like')] ?? 0;
-  const after = nudge(c, a, b.id, 'like', gain);
+  nudge(c, a, b.id, 'like', gain);
   nudge(c, b, a.id, 'like', gain);
-  if (before < k.friendsAt && after >= k.friendsAt && a.household !== b.household) log(c, 'friends', { a: a.id, b: b.id });
+  friendsCheck(c, a, b, before);
   return 'warm';
+}
+
+/** They just crossed the line into friends: worth telling once. */
+export function friendsCheck(c, a, b, before) {
+  const k = c.k.feelings, after = a.f[b.id]?.[feelingIndex(c, 'like')] ?? 0;
+  if (before < k.friendsAt && after >= k.friendsAt && a.household !== b.household) log(c, 'friends', { a: a.id, b: b.id });
 }

@@ -221,6 +221,7 @@ test.describe('phone', () => {
     await page.evaluate(() => gameEye.turbo(8));
     await page.waitForFunction(() => (gameEye.now() ?? []).some(r => r.k === 'scene' || r.k === 'stir'), null, { timeout: 60000, polling: 100 });
     await page.evaluate(() => gameEye.turbo(0));
+    await page.evaluate(() => gameEye.stageEnd());        // a Stir plays as a staged scene now, with the town's screen furniture put away; leaving it brings them back
     await expect(page.locator('.od-now')).toBeVisible();
     await page.screenshot({ path: `${SHOTS}m4-phone-now.png` });
     await clean(page);

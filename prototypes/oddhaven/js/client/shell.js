@@ -12,7 +12,7 @@ export const el = (tag, props = {}, ...kids) => {
 };
 const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private window */ } } };
 
-export const BUILD = '2026-10-31-m5b';
+export const BUILD = '2026-10-31-m6';
 const REPORT_LAN = /^(localhost|127\.|192\.168\.|10\.|100\.)/.test(location.hostname);
 const REPORT_URL = REPORT_LAN ? new URL('../../../../api/inbox/oddhaven-report', import.meta.url) : 'https://games.radgh.com/api/report/oddhaven';
 export const SOAK_URL = new URL('../../../../api/inbox/oddhaven-soak', import.meta.url);

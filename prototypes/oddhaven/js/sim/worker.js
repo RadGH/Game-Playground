@@ -7,6 +7,7 @@
 //      { type:'control', on }     someone took control: holds speed at 1x
 //      { type:'inspect', id }     details panel for one person
 //      { type:'phone', household, who }   the Phone's data for one household
+//      { type:'facts', a, b }     what two people have to talk about (gossip.js); the answer is type facts
 //      { type:'save', id, now? }  ask for a save
 //      { type:'saveText', id }    the plain text and hash of the state (moving a save to a room, tests)
 //      { type:'step', n }         run n ticks now, then a snapshot (tests)
@@ -60,6 +61,7 @@ self.addEventListener('message', async ({ data: msg }) => {
     else if (msg.type === 'control') driver.setControlled(msg.on);
     else if (msg.type === 'inspect') post({ type: 'inspected', person: driver.inspect(msg.id) });
     else if (msg.type === 'phone') post({ type: 'phoned', phone: driver.phone(msg.household, msg.who) });
+    else if (msg.type === 'facts') post({ type: 'facts', facts: driver.facts(msg.a, msg.b) });
     else if (msg.type === 'step') driver.stepNow(msg.n);
     else if (msg.type === 'resend') driver.resend();
     else if (msg.type === 'turbo') driver.setTestSpeed(msg.x);

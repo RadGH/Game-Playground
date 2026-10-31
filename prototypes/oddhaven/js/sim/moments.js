@@ -4,6 +4,9 @@
 //
 //   s.moments = [{ i, t, k, pri, hh, who?, a?, b?, person?, place?, jump?, at? ... }], newest last, capped    h.story = same rows, per household    s.news = since the last paper
 import { sendMail } from './mail.js';
+import { threadOf } from './threads.js';
+import { threadView } from './gossip.js';
+import { raceTouch } from './racemood.js';
 
 /** What is worth telling, and how much. Anything not here stays in the log and is never told. */
 const BEATS = {
@@ -28,10 +31,11 @@ function jumpFor(c, e) {
 }
 
 export function momentFromLog(c, e) {
-  const pri = e.kind === 'story' ? c.d.stories.kinds[e.story]?.pri ?? (e.story === 'couple' ? 7 : e.story === 'birthday' ? 4 : 3) : BEATS[e.kind];
+  const pri = e.kind === 'story' ? c.d.stories.kinds[e.story]?.pri ?? c.d.stories.beats[e.story]?.pri ?? 3 : BEATS[e.kind];
   if (!pri) return;
   if (e.kind === 'fire.out' && !e.rooms && !e.rescued) return;
   if (e.kind === 'tow' && e.reason !== 'flipped') return;
+  if (e.kind === 'quarrel' && e.quiet) return;
   const s = c.s, k = c.k.moments, { kind, t, ...facts } = e, hh = e.hh ?? [...new Set(peopleOf(e).map(id => s.people[id]?.household).filter(h => h !== undefined))];
   const row = { i: (s.momentNext = (s.momentNext || 0) + 1), t, k: kind, pri, ...facts, hh, jump: jumpFor(c, e), at: whereIs(c, e) };
   s.moments.push(row);
@@ -49,22 +53,40 @@ export const liveMoments = c => { const since = c.s.t - c.clock.ticks(c.k.moment
 
 /** A fire makes one story: the end of it if it is over, its worst beat if not. */
 function pickStories(rows) {
-  const out = [], fires = new Map();
-  for (const r of rows) { if (r.fire === undefined) { out.push(r); continue; } const had = fires.get(r.fire); if (!had || r.k === 'fire.out' || (had.k !== 'fire.out' && r.pri > had.pri)) fires.set(r.fire, r); }
+  const out = [], fires = new Map(), threads = new Map();
+  for (const r of rows) {
+    if (r.thread) { const had = threads.get(r.thread); if (!had || r.pri >= had.pri) threads.set(r.thread, r); continue; }      // a thread makes one story, its biggest step since the last issue
+    if (r.fire === undefined) { out.push(r); continue; }
+    const had = fires.get(r.fire); if (!had || r.k === 'fire.out' || (had.k !== 'fire.out' && r.pri > had.pri)) fires.set(r.fire, r);
+  }
   for (const r of fires.values()) out.push(r);
+  for (const r of threads.values()) out.push(r);
   // a rescue is its own story, whatever else happened that night
   for (const r of rows) if (r.k === 'rescued' && !out.includes(r)) out.push(r);
-  return out.sort((a, b) => b.pri - a.pri || b.t - a.t);
+  // a story with a past beats a one-off of the same weight: this is what the town is following
+  const weight = r => r.pri + (r.part >= 2 ? Math.min(3, r.part * 0.5) : 0);
+  return out.sort((a, b) => weight(b) - weight(a) || b.t - a.t);
+}
+/** The row as it goes in the paper: a step in a thread carries the steps so far. */
+function inPaper(c, r) {
+  if (!r?.thread) return r;
+  const th = threadOf(c, r.thread);
+  return th ? { ...r, arc: threadView(c, th) } : r;
 }
 
 export function printSheet(c) {
   const s = c.s, k = c.k.moments, no = (s.sheetNo = (s.sheetNo || 0) + 1), rows = pickStories(s.news);
   const big = rows.filter(r => r.pri >= 4), small = rows.filter(r => r.pri < 4 && r.pri >= 2);
-  const lead = big[0] ?? small[0] ?? null, stories = (lead ? [...big, ...small].filter(r => r !== lead) : []).slice(0, k.storiesPerSheet);
-  const used = new Set([lead, ...stories]), column = rows.filter(r => !used.has(r) && r.pri < 5).slice(0, 3);
+  const lead = big[0] ?? small[0] ?? null, had = new Set([lead?.story ?? lead?.k]);
+  // no paper prints three weddings: one of a kind on a page, the rest go to the gossip column
+  const stories = (lead ? [...big, ...small].filter(r => r !== lead) : []).filter(r => { const id = r.story ?? r.k; if (had.has(id) && r.story) return false; had.add(id); return true; }).slice(0, k.storiesPerSheet);
+  const used = new Set([lead, ...stories]), left = rows.filter(r => !used.has(r) && r.pri < 5);
+  // the gossip column wants people, not cake: a birthday only if there is truly nothing else
+  const column = [...left.filter(r => r.story !== 'birthday'), ...left.filter(r => r.story === 'birthday').slice(0, 1)].slice(0, 3);
+  for (const r of [lead, ...stories]) for (const id of [r?.who, r?.other, r?.person, r?.a, r?.b]) { if (id !== undefined && id >= 0 && s.people[id]) raceTouch(c, s.people[id], 'mentioned'); }
   const count = kind => s.news.filter(r => r.k === kind).length;
   s.columnist ??= s.people.filter(p => p.retired)[0]?.id ?? s.people[0].id;
-  const sheet = { no, t: s.t, day: c.clock.day(s.t), lead, stories, column, columnist: s.columnist, tally: { fires: count('fire.out'), rescues: count('rescued'), tows: count('tow'), friends: count('friends'), promoted: count('promoted'), planks: s.sites?.made.delivered ?? 0 } };
+  const sheet = { no, t: s.t, day: c.clock.day(s.t), lead: inPaper(c, lead), stories: stories.map(r => inPaper(c, r)), column, columnist: s.columnist, tally: { fires: count('fire.out'), rescues: count('rescued'), tows: count('tow'), friends: count('friends'), promoted: count('promoted'), weddings: s.news.filter(r => r.story === 'rm_wedding').length, feuds: s.social.threads.filter(x => x.k === 'feud').length, planks: s.sites?.made.delivered ?? 0 } };
   s.sheets.push(sheet);
   if (s.sheets.length > k.sheetKeep) s.sheets.shift();
   s.news = [];

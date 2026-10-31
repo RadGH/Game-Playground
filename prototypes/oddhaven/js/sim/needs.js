@@ -36,6 +36,8 @@ export function peekNeeds(c, p) {
   return p.n.map((v, i) => Math.min(1, Math.max(0, v + (refill[i] - rate[i]) * hours)));
 }
 
+import { raceMood } from './racemood.js';
+
 export function moodOf(c, p, n) {
   let sum = 0, low = 1;
   for (let i = 0; i < n.length; i++) { sum += n[i]; if (n[i] < low) low = n[i]; }
@@ -43,6 +45,7 @@ export function moodOf(c, p, n) {
   let mood = (sum / n.length) * (1 - w) + low * w;
   for (const m of p.moodlets) mood += m.value;
   for (const tr of p.traits) mood += c.traitById[tr].moodShift || 0;
+  mood += raceMood(c, p);
   return mood < 0 ? 0 : mood > 1 ? 1 : mood;
 }
 

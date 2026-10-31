@@ -26,14 +26,14 @@ export function createGodHud({ parent, game, portrait }) {
   root.append(top, family, hint, sheet, driveBtn, reticle, floors, phoneB, now, stirLine);
   parent.append(root);
 
-  const pic = el('img', { class: 'od-face', alt: '' }), name = el('h3'), sub = el('small'), doing = el('p', { class: 'od-doing' }), mood = el('span', { class: 'od-mood' });
+  const quirk = el('p', { class: 'od-quirk' }), pic = el('img', { class: 'od-face', alt: '' }), name = el('h3'), sub = el('small'), doing = el('p', { class: 'od-doing' }), mood = el('span', { class: 'od-mood' });
   const bars = el('div', { class: 'od-needs' }), queue = el('div', { class: 'od-queue' });
   const barEls = {};
   const take = el('button', { type: 'button', class: 'od-sbtn go', text: 'Take over', on: { click: () => game.takeOver(game.selected) } });
   const tell = el('button', { type: 'button', class: 'od-sbtn', text: 'Tell them', on: { click: () => game.tellSelf() } });
   const follow = el('button', { type: 'button', class: 'od-sbtn', text: 'Follow', on: { click: () => game.toggleFollow() } });
   const closeB = el('button', { type: 'button', class: 'od-sbtn', text: 'Close', on: { click: () => game.deselect() } });
-  sheet.append(el('div', { class: 'od-shead' }, pic, el('div', { class: 'od-who' }, name, sub, mood)), doing, bars, queue, el('div', { class: 'od-sbtns' }, take, tell, follow, closeB));
+  sheet.append(el('div', { class: 'od-shead' }, pic, el('div', { class: 'od-who' }, name, sub, mood)), quirk, doing, bars, queue, el('div', { class: 'od-sbtns' }, take, tell, follow, closeB));
 
   let shownId = -1;
   const self = {
@@ -63,10 +63,12 @@ export function createGodHud({ parent, game, portrait }) {
         shownId = id; pic.src = portrait(p); name.textContent = p.name;
         const job = p.job ? town.roster.jobs[p.job]?.title : p.retired ? 'Retired' : 'Between jobs';
         sub.textContent = `${RACE_NAMES[p.race] || p.race}, ${p.age} · ${job}`;
+        quirk.textContent = [...(p.quirks ?? []).map(q => town.roster.quirkLabels?.[q]).filter(Boolean), town.roster.raceMoods?.[p.race]].filter(Boolean).join('. ');
       }
       if (!info) return;
       const m = moodOf(info.mood);
-      mood.textContent = `${m.icon} ${m.word}`;
+      const bits = info.bits ?? 0;
+      mood.textContent = `${bits & 16 ? '🤫 ' : bits & 2 ? '⚡ ' : bits & 1 ? '❤️ ' : ''}${m.icon} ${m.word}`;
       const places = town.roster.places;
       let text = 'Out of sight';
       if (info.trip) text = `${info.trip.mode === 'drive' ? 'Driving' : 'Walking'} to ${placeName(places[info.trip.to])}`;

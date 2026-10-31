@@ -51,6 +51,7 @@ export function createDriver({ sim, post, maxStepsPerPump = 16, timer = null }) 
     roster: () => rosterOf(sim.context),
     inspect: id => inspectPerson(sim.context, id),
     phone: (household, who) => sim.phone(household, who),
+    facts: (a, b) => sim.facts(a, b),
     resend() { snaps.resend(); flush(); },
     /** Another client of the same sim (js/sim/room.js). Their first snapshot is whole. */
     addClient(send) { clients.set(send, createSnapshotter(sim)); },

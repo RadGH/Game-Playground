@@ -1,0 +1,394 @@
+{
+  "_doc": "Every word of Moments, the family Story and the Odd Sheet. One row per kind of beat, or per story id. Each list is variants; the same beat always gets the same variant, picked by its number. head = a newspaper headline, line = a plain sentence for a Moment or a family's story, body = the paper's first paragraph. {who} {person} {other} {a} {b} = first names, {full} = whole name, {place} {cause} {rooms} {amount} {seconds}. Plain words, no real brands, no other game's names.",
+  "cause": {
+    "stove": "a stove left on",
+    "wiring": "old wiring",
+    "mishap": "an accident at work",
+    "spell": "a small spell gone wrong"
+  },
+  "beats": {
+    "fire.call": {
+      "line": [
+        "Fire at {place}. The engine is on its way.",
+        "Smoke over {place}. The crew are rolling."
+      ],
+      "head": [
+        "FIRE AT {PLACE}",
+        "{PLACE} ALIGHT"
+      ],
+      "body": [
+        "Crews were called to {place}, where {cause} is blamed."
+      ]
+    },
+    "trapped": {
+      "line": [
+        "{who} is trapped inside {place}.",
+        "{who} can't get out of {place}."
+      ],
+      "head": [
+        "{WHO} TRAPPED AT {PLACE}"
+      ],
+      "body": [
+        "{who} was cut off inside {place} as the smoke came down."
+      ]
+    },
+    "rescued": {
+      "line": [
+        "{who} carried {person} out of {place}.",
+        "{person} is out of {place}, over {who}'s shoulder."
+      ],
+      "head": [
+        "{WHO} CARRIES {PERSON} TO SAFETY",
+        "HERO OF {PLACE}: {WHO}",
+        "\"I JUST PICKED THEM UP,\" SAYS {WHO}"
+      ],
+      "body": [
+        "{who} went into the smoke at {place} and came out with {person} over one shoulder. {person} has promised to buy the drinks for a year.",
+        "Bystanders at {place} watched {who} carry {person} out of the front door. {who} would not be drawn on the subject of the wig."
+      ]
+    },
+    "fire.out": {
+      "line": [
+        "The fire at {place} is out. {roomcount} damaged.",
+        "Fire out at {place}, {roomcount} burned. It was {cause}, they say."
+      ],
+      "head": [
+        "{PLACE} GUTTED",
+        "FIRE TAKES {rooms} ROOMS AT {PLACE}",
+        "{CAUSE} BLAMED FOR {PLACE} BLAZE"
+      ],
+      "body": [
+        "{cause} started it. {roomcount} of {place} are burned, and {seconds} seconds of hard work put it out. The insurers have been told.",
+        "It took the crew {seconds} seconds to put out the fire at {place}. The cause, they say, was {cause}. Boards are on order."
+      ]
+    },
+    "injured": {
+      "line": [
+        "{who} has gone to the clinic from {place}."
+      ],
+      "head": [
+        "{WHO} TAKEN TO CLINIC"
+      ],
+      "body": [
+        "{who} was taken from {place} by ambulance, coughing, and asking who was feeding the cat."
+      ]
+    },
+    "discharged": {
+      "line": [
+        "{who} is out of the clinic and home."
+      ],
+      "head": [
+        "{WHO} HOME FROM CLINIC"
+      ],
+      "body": [
+        "{who} walked out of the clinic today. The nurses say they will miss the complaints."
+      ]
+    },
+    "rehoused": {
+      "line": [
+        "The family have moved out of {place} until the repairs are done.",
+        "Burned out of {place}. The county has found them somewhere to stay."
+      ],
+      "head": [
+        "FAMILY MOVED OUT OF {PLACE}"
+      ],
+      "body": [
+        "The household at {place} is sleeping somewhere else tonight. The county is covering it."
+      ]
+    },
+    "home.again": {
+      "line": [
+        "Home again: the repairs are done at {place} and they have moved back."
+      ],
+      "head": [
+        "BACK HOME AT LAST"
+      ],
+      "body": [
+        "The family from {place} have moved back in. It smells of new wood."
+      ]
+    },
+    "repaired": {
+      "line": [
+        "The repairs are done at {place}, with {boards} boards from the yard."
+      ],
+      "head": [
+        "{PLACE} REBUILT"
+      ],
+      "body": [
+        "{place} is back, with {boards} new boards from Wend Mill."
+      ]
+    },
+    "promoted": {
+      "line": [
+        "{who} got a promotion."
+      ],
+      "head": [
+        "{WHO} MOVES UP IN THE WORLD"
+      ],
+      "body": [
+        "{who} has been promoted. The office cake was, by all accounts, adequate."
+      ]
+    },
+    "friends": {
+      "line": [
+        "{a} and {b} are friends now."
+      ],
+      "head": [
+        "{A} AND {B}: IT'S OFFICIAL"
+      ],
+      "body": [
+        "{a} and {b} are now to be seen together. Nobody saw it coming."
+      ]
+    },
+    "quarrel": {
+      "line": [
+        "{a} and {b} had words."
+      ],
+      "head": [
+        "WORDS EXCHANGED"
+      ],
+      "body": [
+        "{a} and {b} had words. Witnesses report that some of the words were long."
+      ]
+    },
+    "stir": {
+      "line": [
+        "{a} and {b} made a scene."
+      ],
+      "head": [
+        "A SCENE"
+      ],
+      "body": [
+        "{a} and {b} made a scene in public, and the town would like to know more."
+      ]
+    },
+    "hardship": {
+      "line": [
+        "The county had to step in with a grant."
+      ],
+      "head": [
+        "COUNTY PAYS UP"
+      ],
+      "body": [
+        "A household was helped out by the county. This should not happen."
+      ]
+    },
+    "tow": {
+      "line": [
+        "{who}'s car ended up on its roof. The tow gnome came."
+      ],
+      "head": [
+        "GNOME RIGHTS CAR"
+      ],
+      "body": [
+        "{who}'s car was found upside down. The tow gnome declined to comment, and sent a bill."
+      ]
+    },
+    "mishap": {
+      "line": [
+        "{who} had a small mishap at work."
+      ],
+      "head": [
+        "PLASTER APPLIED"
+      ],
+      "body": [
+        "{who} had a mishap at work. A plaster was involved."
+      ]
+    },
+    "newjob": {
+      "line": [
+        "{who} has a new job."
+      ],
+      "head": [
+        "{WHO} STARTS MONDAY"
+      ],
+      "body": [
+        "{who} has taken a new job, and has been told not to be late."
+      ]
+    }
+  },
+  "stories": {
+    "birthday": {
+      "line": [
+        "It was {who}'s birthday.",
+        "{who} turned {age}. There was cake."
+      ],
+      "head": [
+        "MANY HAPPY RETURNS, {WHO}"
+      ],
+      "body": [
+        "{who} is {age} today, and has asked us not to mention it."
+      ]
+    },
+    "windfall": {
+      "line": [
+        "{who} found {amount} coins on the pavement."
+      ],
+      "head": [
+        "PAVEMENT PAYS OUT"
+      ],
+      "body": [
+        "{who} found {amount} coins on the pavement and has told everybody."
+      ]
+    },
+    "neighbour_row": {
+      "line": [
+        "{who} and {other} fell out over the fence.",
+        "{who} told {other} exactly what they think of the hedge."
+      ],
+      "head": [
+        "THE WAR OF THE HEDGE"
+      ],
+      "body": [
+        "{who} and {other} are no longer speaking. It is about the hedge, as it always is."
+      ]
+    },
+    "neighbour_kind": {
+      "line": [
+        "{other} brought {who} a plant.",
+        "{who} helped {other} carry the shopping in."
+      ],
+      "head": [
+        "GOOD NEIGHBOURS"
+      ],
+      "body": [
+        "{who} and {other} were seen being nice to each other. We will keep an eye on it."
+      ]
+    },
+    "first_date": {
+      "line": [
+        "{who} went on a date with {other}.",
+        "{who} met {other} for a coffee that lasted four hours."
+      ],
+      "head": [
+        "SEEN TOGETHER: {WHO} AND {OTHER}"
+      ],
+      "body": [
+        "{who} and {other} were seen sharing a table. Sources say there was laughing."
+      ]
+    },
+    "second_date": {
+      "line": [
+        "{who} and {other} went out again.",
+        "{who} is seeing {other} again. The family have noticed."
+      ],
+      "head": [
+        "{WHO} AND {OTHER}, AGAIN"
+      ],
+      "body": [
+        "That is twice now for {who} and {other}. The town has started a sweepstake."
+      ]
+    },
+    "couple": {
+      "line": [
+        "{who} and {other} are a couple now."
+      ],
+      "head": [
+        "IT'S LOVE: {WHO} AND {OTHER}"
+      ],
+      "body": [
+        "{who} and {other} have told their families. The sweepstake has paid out."
+      ]
+    },
+    "keys_lost": {
+      "line": [
+        "{who} lost the keys. They were in the fridge."
+      ],
+      "head": [
+        "KEYS FOUND IN FRIDGE"
+      ],
+      "body": [
+        "{who} spent the morning looking for the keys. They were in the fridge."
+      ]
+    },
+    "car_trouble": {
+      "line": [
+        "{who}'s car made a noise. {amount} coins later, it stopped."
+      ],
+      "head": [
+        "THAT NOISE"
+      ],
+      "body": [
+        "{who} paid to have a noise taken out of the car."
+      ]
+    },
+    "a_cold": {
+      "line": [
+        "{who} has a cold and wants everybody to know."
+      ],
+      "head": [
+        "COLD GOING ROUND"
+      ],
+      "body": [
+        "{who} has a cold. Please stand well back."
+      ]
+    },
+    "quiz_win": {
+      "line": [
+        "{who} won the pub quiz: {amount} coins."
+      ],
+      "head": [
+        "{WHO} KNOWS THE CAPITAL OF EVERYWHERE"
+      ],
+      "body": [
+        "{who} won the pub quiz and {amount} coins. There has been a complaint."
+      ]
+    },
+    "spell_wrong": {
+      "line": [
+        "A small spell of {who}'s went wrong. The kettle is now a very small horse.",
+        "{who} tried a small spell. Their eyebrows are blue."
+      ],
+      "head": [
+        "SPELL GOES SLIGHTLY WRONG"
+      ],
+      "body": [
+        "{who} attempted a small spell at home. The results are still in the kitchen."
+      ]
+    },
+    "duck": {
+      "line": [
+        "A duck followed {who} all the way to the shops.",
+        "{who} has been adopted by a duck."
+      ],
+      "head": [
+        "DUCK FOLLOWS RESIDENT"
+      ],
+      "body": [
+        "A duck has been following {who} around town. Neither party will explain."
+      ]
+    },
+    "pie": {
+      "line": [
+        "{other} brought {who} a pie after the fire."
+      ],
+      "head": [
+        "THE STREET LOOKS AFTER ITS OWN"
+      ],
+      "body": [
+        "{other} turned up at the door with a pie for {who}. It helped."
+      ]
+    }
+  },
+  "sheet": {
+    "quiet": {
+      "head": [
+        "NOTHING HAPPENS IN ODDHAVEN"
+      ],
+      "body": [
+        "A quiet few days. We have checked twice."
+      ]
+    },
+    "column": [
+      "This column has heard this much: {line}",
+      "A little bird tells us: {line}",
+      "We name no names, but: {line}",
+      "Not that we are one to talk, but: {line}"
+    ],
+    "signoff": [
+      "Yours, with a raised eyebrow, {who}.",
+      "That's all. I saw nothing. {who}.",
+      "{who}, from behind the curtains."
+    ]
+  }
+}

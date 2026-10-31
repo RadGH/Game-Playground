@@ -1,6 +1,23 @@
 {
  "entries": [
   {
+   "id": "m5-fire",
+   "date": "2026-10-31",
+   "title": "Fire",
+   "items": [
+    "Buildings can catch fire now: a stove left on, old wiring, an accident at work, a small spell gone wrong. Fire spreads room to room, smoke fills the place, and it happens whether or not you are looking.",
+    "Smoke alarms call the fire station, and an engine comes down the real road with its siren on. Other cars pull over. Some alarms have a flat battery, so somebody has to notice.",
+    "Be the firefighter. Take someone on shift, run to the engine and drive it, take the hose, connect to a hydrant or use the tank, hold the button and steer the water. Break down jammed doors. Lift people and carry them out.",
+    "Leave it alone and the crew does exactly the same work. Take over a firefighter in the middle of a fire and carry on from there.",
+    "Burned rooms stay burned until they are mended. Insurance pays, the repairs use boards from the yard, and a family with no home left is moved somewhere until theirs is ready.",
+    "Anyone hurt goes to the clinic by ambulance. Nobody dies. People you carry out will remember it.",
+    "Moments: when something big happens a card pops up. Press Jump in and you are there, or ignore it and the town deals with it. Nothing ever pauses. Happening now shows them too.",
+    "The Odd Sheet, the town paper, comes out every three days with what really happened, and a gossip column. Read it in the Paper app on your Phone.",
+    "The Story app on your Phone keeps your household's story so far. Birthdays, dates, rows over the hedge, a very small horse.",
+    "Some shops and offices now have extinguishers you can use, and big buildings have sprinklers."
+   ]
+  },
+  {
    "id": "m4-first-wage",
    "date": "2026-10-31",
    "title": "First wage",

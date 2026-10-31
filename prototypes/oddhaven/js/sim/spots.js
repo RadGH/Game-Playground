@@ -18,10 +18,10 @@ function take(c, place, key, p) { c.occ[place.id].set(key, p.id); return key; }
 
 /** The first free spot of a kind, or -1. Seeded by nothing: the first free one, so a save reloads to the same room. */
 export function claimSlot(c, p, place, kind) {
-  const list = place.spots[kind] || [], occ = c.occ[place.id];
+  const list = place.spots[kind] || [], occ = c.occ[place.id], gone = c.burntSlots?.get(place.building);
   // a person who sleeps in a bed sleeps in the same one: start from their own place in the household
   const start = kind === 'bed' ? Math.max(0, c.s.households[p.household].members.indexOf(p.id)) : 0;
-  for (let k = 0; k < list.length; k++) { const i = list[(start + k) % list.length]; if (!occ.has(i)) return take(c, place, i, p); }
+  for (let k = 0; k < list.length; k++) { const i = list[(start + k) % list.length]; if (!occ.has(i) && !gone?.has(i)) return take(c, place, i, p); }
   return -1;
 }
 

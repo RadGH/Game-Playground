@@ -8,11 +8,11 @@
 //
 //   const view = createInteriorView({ THREE, scene, plans, mech });
 //   view.show([{ b, lv, focus: { x, z } }], camera, day01, dt, bodies)     view.stats
-import { FLOOR_H, WALL_H, WALL_T, toWorld } from '../sim/interior.js';
+import { FLOOR_H, WALL_H, WALL_T, toWorld, furnChar } from '../sim/interior.js';
 
 import { FLOOR_LIFT } from '../world/walker.js';
 export const floorY = (b, lv) => b.y + FLOOR_LIFT + lv * FLOOR_H;
-const LOW = 0.3, MAX_ROOMS = 32, MAX_PARTS = 160;
+const LOW = 0.3, MAX_ROOMS = 32, MAX_PARTS = 230, WALL_CHAR = 0.16;
 const FLOORS = { living: '#b08a5c', bedroom: '#a9a0b4', kitchen: '#c9c2b0', bath: '#b9d0d6', wc: '#b9d0d6', hall: '#b89a70', lobby: '#b9b4a8', landing: '#a8a59e', garage: '#8d8d8a', floor: '#c7bfae', stock: '#a39b8c', bay: '#8f8f8c', room: '#b5a78e', testroom: '#6b6480', vault: '#55506a' };
 const PAINT = { living: '#e6dcc6', bedroom: '#d8d4e4', kitchen: '#e8e6d2', bath: '#d6e8ea', wc: '#d6e8ea', hall: '#e4dccb', lobby: '#dad6cc', landing: '#d2cfc6', garage: '#b7b7b2', floor: '#ece6d8', stock: '#c4bdae', bay: '#b8b8b2', room: '#e2dccb', testroom: '#8c84a4', vault: '#6e6888' };
 
@@ -20,8 +20,8 @@ function shadeOf(nx, ny, nz) { return 0.72 + 0.28 * Math.max(0, nx * 0.42 + ny *
 
 /** Triangles for one floor, in world space, with the extra numbers the shader wants. */
 class Room {
-  constructor(THREE, b, frame) { this.T = THREE; this.b = b; this.fr = frame; this.p = []; this.c = []; this.r = []; this.w = []; this.col = new THREE.Color(); this.q = {}; }
-  v(x, y, z, c, room, wall) { const q = toWorld(this.fr, x, z, this.q); this.p.push(q.x, y, q.z); this.c.push(c[0], c[1], c[2]); this.r.push(room); this.w.push(...wall); }
+  constructor(THREE, b, frame) { this.T = THREE; this.b = b; this.fr = frame; this.p = []; this.c = []; this.r = []; this.w = []; this.ch = []; this.char = WALL_CHAR; this.col = new THREE.Color(); this.q = {}; }
+  v(x, y, z, c, room, wall) { const q = toWorld(this.fr, x, z, this.q); this.p.push(q.x, y, q.z); this.c.push(c[0], c[1], c[2]); this.r.push(room); this.w.push(...wall); this.ch.push(this.char); }
   rgb(hex, k = 1) { this.col.set(hex); return [this.col.r * k, this.col.g * k, this.col.b * k]; }
   /** A box between two corners. faces(nx, nz) may answer a colour and room for that side; top = its top colour. */
   box(x0, z0, x1, z1, y0, y1, hex, { room = 0, wall = null, faces = null, top = true } = {}) {
@@ -42,7 +42,7 @@ class Room {
   geometry() {
     const T = this.T, g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
-    g.setAttribute('aRoom', new T.Float32BufferAttribute(this.r, 1)); g.setAttribute('aWall', new T.Float32BufferAttribute(this.w, 3));
+    g.setAttribute('aRoom', new T.Float32BufferAttribute(this.r, 1)); g.setAttribute('aChar', new T.Float32BufferAttribute(this.ch, 1)); g.setAttribute('aWall', new T.Float32BufferAttribute(this.w, 3));
     g.computeBoundingSphere();
     return g;
   }
@@ -131,7 +131,9 @@ function buildFloor(THREE, b, frame, plan, lv) {
     }
   }
   const tones = ['#5f7fa8', '#a2606a', '#5f9a7a', '#b08a4c', '#7a68a0'];
-  for (const f of plan.furn) if (f.lv === lv) drawFurn(M, f, roomIdx.get(f.room) ?? 0, tones[Math.abs(Math.round(f.x * 3 + f.z * 7)) % tones.length]);
+  // a piece of furniture chars at its own number, the same one the sim marks it burnt at
+  for (const f of plan.furn) if (f.lv === lv) { M.char = furnChar(b.id, f.id); drawFurn(M, f, roomIdx.get(f.room) ?? 0, tones[Math.abs(Math.round(f.x * 3 + f.z * 7)) % tones.length]); }
+  M.char = 0.4;
   // chairs: a seat and a back, where a slot says someone sits at a table or a desk
   for (const s of plan.slots) {
     if (s.lv !== lv || s.y < 0.4 || s.y > 0.5 || !['chair', 'counter', 'desk', 'work'].includes(s.kind)) continue;
@@ -145,20 +147,21 @@ function buildFloor(THREE, b, frame, plan, lv) {
 }
 const wallMid = (fr, q) => { const c = toWorld(fr, (q.x0 + q.x1) / 2, (q.z0 + q.z1) / 2, {}); return [c.x, c.z]; };
 
-export function createInteriorView({ THREE, scene, plans, mech }) {
+export function createInteriorView({ THREE, scene, plans, mech, burnt = () => null }) {
   const group = new THREE.Group(); group.name = 'interiors'; scene.add(group);
   const cache = new Map(), slots = [];
   const makeMat = () => {
-    const u = { uFocus: { value: new THREE.Vector2() }, uCam: { value: new THREE.Vector2(0, 1) }, uBase: { value: 0 }, uDim: { value: 1 }, uLit: { value: new Float32Array(MAX_ROOMS + 1) } };
+    const u = { uFocus: { value: new THREE.Vector2() }, uCam: { value: new THREE.Vector2(0, 1) }, uBase: { value: 0 }, uDim: { value: 1 }, uLit: { value: new Float32Array(MAX_ROOMS + 1) }, uBurn: { value: new Float32Array(MAX_ROOMS + 1) } };
     const m = new THREE.MeshBasicMaterial({ vertexColors: true });
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, u);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-        attribute float aRoom; attribute vec3 aWall; uniform vec2 uFocus; uniform vec2 uCam; uniform float uBase; uniform float uDim; uniform float uLit[${MAX_ROOMS + 1}]; varying float vLight;`)
+        attribute float aRoom; attribute float aChar; attribute vec3 aWall; uniform vec2 uFocus; uniform vec2 uCam; uniform float uBase; uniform float uDim; uniform float uLit[${MAX_ROOMS + 1}]; uniform float uBurn[${MAX_ROOMS + 1}]; varying float vLight; varying float vChar;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           if (aWall.z > 0.5 && dot(aWall.xy - uFocus, uCam) > 0.25) transformed.y = uBase + (transformed.y - uBase) * ${LOW.toFixed(2)};
-          vLight = mix(uDim, 1.0, uLit[int(aRoom + 0.5)]);`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLight;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vLight;');
+          vLight = mix(uDim, 1.0, uLit[int(aRoom + 0.5)]);
+          vChar = smoothstep(aChar, aChar + 0.12, uBurn[int(aRoom + 0.5)]);`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLight; varying float vChar;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.07, 0.06, 0.055) + diffuseColor.rgb * 0.06, vChar * 0.94) * vLight;');
     };
     m.customProgramCacheKey = () => 'oddhaven-room';
     return { m, u };
@@ -177,6 +180,8 @@ export function createInteriorView({ THREE, scene, plans, mech }) {
   const put = (x, y, z, sx, sy, sz, yaw, hex) => { if (n >= MAX_PARTS) return; m4.compose(p3.set(x, y, z), q4.setFromAxisAngle(Y, yaw), s3.set(sx, sy, sz)); parts.setMatrixAt(n, m4); parts.setColorAt(n, tc.set(hex)); n++; };
   const self = {
     stats: { open: 0, tris: 0, parts: 0 }, group,
+    /** What the open floors are really drawing, room by room: { 'b|lv': { room: burn } }. For the test that compares this to the sim. */
+    drawnBurn() { const out = {}; for (const s of slots) { if (!s.key || !s.floor) continue; out[s.key] = Object.fromEntries(s.floor.roomIds.map((id, k) => [id, s.u.uBurn.value[k + 1]])); } return out; },
     floorOf(b, lv) {
       const key = `${b.id}|${lv}`; let f = cache.get(key);
       if (!f) { f = buildFloor(THREE, b, { cx: b.x, cz: b.z, yaw: b.yaw }, plans(b.id), lv); cache.set(key, f); if (cache.size > 12) { const old = cache.keys().next().value; if (!slots.some(s => s.key === old)) { cache.get(old).geo.dispose(); cache.delete(old); } } }
@@ -197,6 +202,9 @@ export function createInteriorView({ THREE, scene, plans, mech }) {
         const lit = s.u.uLit.value; lit.fill(0);
         f.roomIds.forEach((id, k) => { lit[k + 1] = mech(row.b.id, `light:${id}`) ? 1 : 0; });
         lit[0] = 1;
+        // burned rooms stay burned until they are mended: a number in a uniform, so nothing is rebuilt and no shader is touched
+        const burn = s.u.uBurn.value, marks = burnt(row.b.id);
+        burn.fill(0); if (marks) f.roomIds.forEach((id, k) => { burn[k + 1] = marks.r[id] ?? 0; });
         s.mesh.visible = true; self.stats.open++; self.stats.tris += f.tris;
         drawParts(row, cx / l, cz / l, dt, people);
       });
@@ -231,6 +239,9 @@ export function createInteriorView({ THREE, scene, plans, mech }) {
       const c = toWorld(fr, t.x, t.z, tmp), on = mech(b.id, `thing:${t.id}`) ? 1 : 0;
       if (t.kind === 'switch') { put(c.x, base + 1.15, c.z, 0.13, 0.18, 0.13, b.yaw, mech(b.id, t.id.replace('sw:', 'light:')) ? '#ffe9a0' : '#f4f4f0'); }
       else if (t.kind === 'button') put(c.x, base + 1.1, c.z, 0.18, 0.18, 0.18, b.yaw, '#d0402f');
+      else if (t.kind === 'detector') put(c.x, base + 2.6, c.z, 0.16, 0.05, 0.16, b.yaw, '#f4f4f0');
+      else if (t.kind === 'sprinkler') put(c.x + 0.4, base + 2.62, c.z, 0.1, 0.06, 0.1, b.yaw, '#b8bcc0');
+      else if (t.kind === 'extinguisher') { put(c.x, base + 0.5, c.z, 0.2, 0.6, 0.2, b.yaw, '#d0402f'); put(c.x, base + 1.1, c.z, 0.1, 0.12, 0.1, b.yaw, '#30343a'); }
       else if (t.kind === 'lever') { put(c.x, base + 0.75, c.z, 0.26, 0.5, 0.2, b.yaw, '#3a3f46'); put(c.x, base + (on ? 1.3 : 0.95), c.z, 0.09, 0.42, 0.09, b.yaw, on ? '#66d07a' : '#e0b93c'); }
       else if (t.kind === 'plate') put(c.x, base + 0.01, c.z, 1.1, on ? 0.02 : 0.05, 1.1, b.yaw, on ? '#66d07a' : '#b48cff');
     }

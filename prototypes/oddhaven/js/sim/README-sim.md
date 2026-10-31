@@ -56,13 +56,15 @@ M3, in `wiring.js`: `press` `{ who, building, thing }` and `plate` `{ who, build
 
 M4: `work` `{ who, verb, tree?, bench?, cart?, q? }` is a player's hands on the timber chain (`swing pick drop pull load unload`, work.js). `setJob` `{ who, job }` takes an opening. `mailRead` `{ household, id }`. An `order` may be `{ kind:'stir', person, stir }` with `stir` one of `data/stir.json`'s kinds. Worker and room also answer `{ type:'phone', household, who }` with `{ type:'phoned', phone }`.
 
+M5: `fire` `{ who, verb, room?, secs?, door?, q?, person? }` is a player's hands on a fire (`hose hook spray force lift drop`, fire.js). `startFire` `{ building, room?, cause?, who?, noCall?, jam? }`, `ringNow` `{ building }` and `printSheet` are for tests. Things in the wiring gain `detector`, `sprinkler`, `extinguisher`; `press` works the extinguisher. A `take` works from every fire state.
+
 A bad command never throws; it emits `cmd.refused`.
 
 ## Events
 
 From `drainEvents()`, each `{ kind, t, ... }`. `act` (L0 only), `talk {a,b,tone}`, `car.reset {trip,reason,s}`, `order.done`,
 `order.failed`, `obstacle`, `cmd.refused`. These also go in the saved, capped log `state.log`: `tow`, `bills`, `late`,
-`promoted`, `mishap`, `quarrel`, `friends`, `hardship`.
+`promoted`, `mishap`, `quarrel`, `friends`, `hardship`, and from M5 `fire.start`, `fire.call`, `fire.out`, `engine.out`, `engine.there`, `trapped`, `rescued`, `injured`, `discharged`, `rehoused`, `home.again`, `repaired`, `story`. `moment { m }` and `sheet { no }` are only drained.
 
 ## Being played (M2)
 
@@ -90,6 +92,12 @@ Saves: v3 adds `s.mech` and act spots. A v1 or v2 save is upgraded on load and e
 
 Saves: v4 adds `s.sites`, `s.crew`, `h.mail`, `h.book`, and the two timber places on the END of the places list, so older ids keep their meaning. A v3 save moves its loggers and sawyers to the real site, and two sawyers become drivers (`fitV3`). `tests/sim/wage.test.js` loads a real one.
 
+## Fire (M5)
+
+`s.fire` holds fires, calls, the sparse burnt table and the repairs (top of fire.js). `c.burning`, `c.burntSlots` and `place.fireShut` are rebuilt by `refreshFire`, never saved. A person on a call has `p.call`; on the scene their act is `fire_work`, with `p.task`, `p.wpos`, `p.wlv`, `p.legs`, as a timber worker's. Trip mode `aboard` = riding in an engine a player drives. Fires roll hourly off a hash, so they never touch `s.rng`. Trips can carry `siren` and `model`; `trip.yield` is a car pulled over. `fireProblems` is in the audit.
+
+Saves: v5 adds `s.fire`, `s.moments`, `s.news`, `s.sheets`, `h.story`, and the engines on the END of the cars list. A v4 save gets all of them on load (`tests/fixtures/save-v4.json.gz`).
+
 ## How it works
 
 - **One record, three cadences.** A person holds where they are (`at` place, or a `trip`), what they do (`act`) and when they
@@ -107,4 +115,4 @@ Saves: v4 adds `s.sites`, `s.crew`, `h.mail`, `h.book`, and the two timber place
 
 ## Not here yet
 
-Buses, memories, relations beyond the six numbers. `job.physical` is read only for the timber jobs (`job.chain`).
+Buses, memories, relations beyond the six numbers. `job.physical` is read only for the timber jobs and the brigade.

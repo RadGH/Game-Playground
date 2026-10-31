@@ -69,6 +69,75 @@ test('every number in balance.json is read by the sim', () => {
     for (const q of [1, 0.6, 0]) { sim.tick([{ kind: 'work', who: L.id, verb: 'swing', tree, q }]); sim.tick(); sim.tick(); }
     sim.tick([{ kind: 'release' }]);
   }
+  // M5: a fire with a sprinkler, an extinguisher, a player's engine, a paged crew, and a Moment looked at
+  {
+    const fc = sim.context, id = sim.state.fire.calls.length;
+    void id;
+    const off = fc.town.buildings.find(b => b.kind === 'office').id;
+    sim.tick([{ kind: 'startFire', building: off }]);
+    sim.happening();
+    for (let i = 0; i < 400; i++) sim.tick();
+    for (let i = 0; i < 3000 && !sim.state.people.some(q => q.job === 'firefighter' && q.act?.a === 'work' && !q.call); i++) sim.tick();
+    const you = sim.state.people.find(q => q.job === 'firefighter' && q.act?.a === 'work' && !q.call) ?? sim.state.people.find(q => q.job === 'firefighter');
+    sim.tick([{ kind: 'take', who: you.id }]);
+    const shop = fc.town.buildings.find(b => b.kind === 'grocery' && !sim.context.burning.has(b.id));
+    sim.tick([{ kind: 'startFire', building: shop.id }]);
+    const plan = fc.buildingPlans.get(shop.id), t = plan.things.find(x => x.id === 'ext'), q = fc.frames.get(shop.id);
+    const at = { x: q.cx + t.x * Math.cos(q.yaw) + t.z * Math.sin(q.yaw), z: q.cz - t.x * Math.sin(q.yaw) + t.z * Math.cos(q.yaw) };
+    sim.tick([{ kind: 'pos', people: [[you.id, at.x, at.z, 0]] }]);
+    sim.tick([{ kind: 'press', who: you.id, building: shop.id, thing: 'ext' }]);
+    for (let i = 0; i < 200; i++) sim.tick();
+    for (const r of sim.state.fire.calls) { const car = sim.state.cars[r.engine]; if (car.at >= 0) sim.tick([{ kind: 'summon', car: r.engine, x: 0, z: 0, yaw: 0 }]); }
+    for (let i = 0; i < 1600; i++) sim.tick();
+    sim.tick([{ kind: 'release' }]);
+    // somebody asleep behind a jammed door: smoke wakes them, they cannot get out, the crew break in, the clinic takes them, the street brings a pie
+    for (let i = 0; i < 4000 && !sim.state.people.some(q => q.act?.a === 'sleep' && !q.hold && !sim.context.burning.has(fc.places[q.at].building) && !sim.state.fire.repairs.some(j => j.b === fc.places[q.at].building) && fc.places[q.at].role === 'home'); i++) sim.tick();
+    const sleeper = sim.state.people.find(q => q.act?.a === 'sleep' && !q.hold && !sim.state.fire.repairs.some(j => j.b === fc.places[q.at].building) && fc.places[q.at].role === 'home');
+    sim.tick([{ kind: 'startFire', building: fc.places[sleeper.at].building, jam: true }]);
+    for (let i = 0; i < 5000; i++) sim.tick();
+    for (let i = 0; i < sim.clock.ticksPerDay * 2; i++) { sim.tick(); sim.drainEvents(); }
+    // a player on the crew: the engine waits for them, they drive it to the fire
+    for (let i = 0; i < 4000 && !sim.state.people.some(q => q.job === 'firefighter' && q.act?.a === 'work' && !q.call); i++) sim.tick();
+    const driver = sim.state.people.find(q => q.job === 'firefighter' && q.act?.a === 'work' && !q.call);
+    if (driver) {
+      sim.tick([{ kind: 'take', who: driver.id }]);
+      const near = fc.town.buildings.filter(b => fc.buildingPlans.has(b.id) && !sim.state.fire.burnt[b.id] && !fc.burning.has(b.id) && b.kind === 'house').sort((p, q) => fc.roads.distance(fc.places[driver.work].node, p.node) - fc.roads.distance(fc.places[driver.work].node, q.node))[0];
+      sim.tick([{ kind: 'startFire', building: near.id, noCall: true }]);
+      sim.tick([{ kind: 'ringNow', building: near.id }]);
+      for (let i = 0; i < 120; i++) sim.tick();
+      const C = sim.state.fire.calls.find(x => x.crew.includes(driver.id));
+      if (C) {
+        sim.tick([{ kind: 'summon', car: C.engine, x: C.spot.x, z: C.spot.z, yaw: 0 }]);
+        sim.tick(); sim.tick(); sim.tick(); sim.tick(); sim.tick();
+        const row = sim.state.live.find(r => r.car === C.engine);
+        if (row) { sim.tick([{ kind: 'carIn', who: driver.id, car: row.id }]); sim.tick([{ kind: 'pos', cars: [[row.id, C.spot.x, C.spot.z, 0, 0]] }]); for (let i = 0; i < 12; i++) sim.tick(); }
+      }
+      sim.tick([{ kind: 'release' }]);
+      for (let i = 0; i < 400; i++) sim.tick();
+    }
+    // nobody on shift, and a player who never comes: the call waits, then it moves on
+    for (let i = 0; i < 4000 && !sim.state.people.some(q => q.job === 'firefighter' && q.act?.a === 'work' && !q.call); i++) sim.tick();
+    const lazy = sim.state.people.find(q => q.job === 'firefighter' && q.act?.a === 'work' && !q.call);
+    const free = fc.town.buildings.filter(b => b.kind === 'house' && !sim.state.fire.burnt[b.id] && !fc.burning.has(b.id)), far = lazy && free.sort((p, q) => fc.roads.distance(fc.places[lazy.work].node, p.node) - fc.roads.distance(fc.places[lazy.work].node, q.node))[0].id;
+    if (lazy) { sim.tick([{ kind: 'take', who: lazy.id }, { kind: 'startFire', building: far, jam: true }, { kind: 'ringNow', building: far }]); for (let i = 0; i < 1400; i++) sim.tick(); }
+    sim.tick([{ kind: 'release' }]);
+    // somebody inside, with a crew on the way, however long it takes to find them
+    for (let n = 0; n < 6 && !sim.state.fire.stats.rescues; n++) {
+      for (let i = 0; i < 3000 && !sim.state.people.some(q => q.act?.a === 'sleep'); i++) sim.tick();
+      const z = sim.state.people.find(q => q.act?.a === 'sleep' && !fc.burning.has(fc.places[q.at].building) && !sim.state.fire.repairs.some(j => j.b === fc.places[q.at].building));
+      if (z) sim.tick([{ kind: 'startFire', building: fc.places[z.at].building, jam: true }]);
+      for (let i = 0; i < 2600; i++) sim.tick();
+    }
+    assert.ok(sim.state.fire.stats.rescues > 0, 'no rescue in the audit run');
+    { const hurt = sim.state.people.find(q => q.at >= 0 && !q.hold && !q.call && q.act); hurt.hurt = 0.9; hurt.wake = sim.t + 1; }      // the clinic
+    for (let i = 0; i < 3000; i++) sim.tick();
+    // nobody on shift: the crew are paged in
+    for (const p of sim.state.people) if (p.job === 'firefighter') p.dayOffset = 0;
+    fc.jobById.firefighter = { ...fc.jobById.firefighter, days: [0, 7] };
+    const house = fc.town.buildings.filter(b => b.kind === 'house').at(-1).id;
+    sim.tick([{ kind: 'startFire', building: house }]);
+    for (let i = 0; i < 2600; i++) sim.tick();
+  }
   sim.save();
   sim.catchUp(1000);
   const dead = want.filter(p => !reads.has(p));

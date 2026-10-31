@@ -10,7 +10,7 @@ import { CARRY_PACE, SWING_CLIP_SECONDS } from './../world/job-kit.js';
 import { toWorld, toLocal, FLOOR_H } from '../sim/interior.js';
 import { qrot } from '../../../roverlands/js/phys/vmath.js';
 
-const SYNC = 0.25, GET_IN = 5.5, CALL_RANGE = 30, SLOW_ENOUGH = 4, CAM = { near: 14, far: 44, pitch: 1.02, indoor: 10.5 }, REACH = 1.5;
+const SPRAY_PACE = 0.3, SYNC = 0.25, GET_IN = 5.5, CALL_RANGE = 30, SLOW_ENOUGH = 4, CAM = { near: 14, far: 44, pitch: 1.02, indoor: 10.5 }, REACH = 1.5;
 const round = v => Math.round(v * 100) / 100;
 const yawOf = q => Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.x * q.x));
 
@@ -64,8 +64,10 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
       if (self.jobs?.use()) return;
       if (self.riding != null) { if (!stopping) { stopping = true; town.cmd({ kind: 'rideOut', who: self.me }); ui.say('They pull over to let you out.'); } return; }
       if (self.car) { if (self.speed > SLOW_ENOUGH) { ui.say('Slow down first.'); return; } getOut(); return; }
+      const cab = callEngine();
+      if (cab) { self.summonAt(cab); return; }      // a call is on: the engine comes before anything else in reach
       const t = nearThing();
-      if (t) { sync(true); town.cmd({ kind: 'press', who: self.me, building: t.b.id, thing: t.thing.id }); self.stats.presses = (self.stats.presses || 0) + 1; return; }
+      if (t) { sync(true); self.stats.lastPress = t.thing.kind; town.cmd({ kind: 'press', who: self.me, building: t.b.id, thing: t.thing.id }); self.stats.presses = (self.stats.presses || 0) + 1; return; }
       if (nearLift()) { ui.liftMenu(); return; }
       const r = nearestCar();
       if (r) { getIn(r); return; }
@@ -77,12 +79,15 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
       const job = self.jobs?.label();
       if (job) return job;
       if (self.riding != null || self.car) return 'GET OUT';
+      if (callEngine()) return 'GET IN';
       const t = nearThing();
       if (t) return t.thing.label.toUpperCase();
       if (nearLift()) return 'LIFT';
       return nearestCar() || nearParked() ? 'GET IN' : null;
     },
     nearCar: () => nearestCar(),
+    /** Where your engine is standing, for the marker. */
+    engineSpot() { const r = ui.parkedNear?.().find(q => q.car === town.roster.people[self.me]?.van); return r ? [r.x, r.z] : null; },
     /** The lift: to another floor. Followers come too. */
     toFloor(lv) {
       const box = feet.inside(you.x, you.z), plan = box && plans(box.b.id);
@@ -135,7 +140,7 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
         if (self.car) return seat(out, self.car, 0);
         if (self.riding != null) { const c = cars.byTrip.get(self.riding); if (c) { cars.pose(c, out); out.y += types.get(c.type)?.lift ?? 0; out.car = c; out.seat = 1; out.anim = 'sit'; out.walking = false; out.k = 1; return out; } }
         const row = town.mirror.people.get(id);
-        out.x = you.x; out.y = feet.ground(you.x, you.z, you.lv); out.z = you.z; out.yaw = you.yaw; out.walking = you.speed > 0.1; out.carry = row?.cy ?? null; out.anim = you.clipT > 0 ? you.clip : row?.cy ? (out.walking ? 'lifeCarry' : 'lifeLift') : out.walking ? 'walk' : 'idle'; out.speed = you.speed; out.k = 1; out.car = null; out.lv = you.lv; out.inside = !!feet.inside(you.x, you.z); return out;
+        out.x = you.x; out.y = feet.ground(you.x, you.z, you.lv); out.z = you.z; out.yaw = you.yaw; out.walking = you.speed > 0.1; out.carry = row?.cy ?? null; out.anim = you.clipT > 0 ? you.clip : self.jobs?.spraying ? 'lifeHose' : row?.cy && row.cy !== 'hose' ? (out.walking ? 'lifeCarry' : 'lifeLift') : out.walking ? 'walk' : 'idle'; out.speed = you.speed; out.k = 1; out.car = null; out.lv = you.lv; out.inside = !!feet.inside(you.x, you.z); return out;
       }
       const f = party.get(id); if (!f) return null;
       if (f.car >= 0 && recs.get(f.car)) return seat(out, recs.get(f.car), f.seat);
@@ -215,7 +220,7 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
     const plan = plans(box.b.id); if (!plan) return null;
     let best = null, d = REACH;
     for (const t of plan.things) {
-      if (t.lv !== you.lv || t.kind === 'plate' || t.kind === 'gate' || t.kind === 'timer') continue;
+      if (t.lv !== you.lv || t.kind === 'plate' || t.kind === 'gate' || t.kind === 'timer' || t.kind === 'detector' || t.kind === 'sprinkler') continue;
       const q = toWorld(box, t.x, t.z), e = Math.hypot(q.x - you.x, q.z - you.z);
       if (e < d) { d = e; best = { b: box.b, thing: t }; }
     }
@@ -227,6 +232,8 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
     const q = toWorld(box, plan.lift.x, plan.lift.z);
     return Math.hypot(q.x - you.x, q.z - you.z) < REACH;
   }
+  /** The engine, if you are on a call and standing by it. */
+  function callEngine() { const p = nearParked(); return p && p.car === town.roster.people[self.me].van && town.mirror.fires?.some(F => F.call?.crew.includes(self.me)) ? p : null; }
   /** Your household's car standing nearby: walk up to it and get in, no menu. */
   function nearParked() {
     for (const row of ui.parkedNear?.() ?? []) if ((row.mine || town.roster.people[self.me].van === row.car) && !row.inside && Math.hypot(row.x - you.x, row.z - you.z) < (row.truck ? 5 : 3.4)) return row;
@@ -279,6 +286,8 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
     return ray.ray.intersectPlane(plane, hit) ? { x: hit.x, z: hit.z } : null;
   }
   function nearestCar() {
+    const cy = town.mirror.people.get(self.me)?.cy;
+    if (cy === 'hose' || cy === 'person') return null;       // your arms are full
     let best = null, d = GET_IN;
     for (const r of recs.values()) { if (r.coast) continue; const p = r.veh.rb.translation(), e = Math.hypot(p.x - you.x, p.z - you.z); if (e < d) { d = e; best = r; } }
     return best;
@@ -363,8 +372,8 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
     const m = Math.hypot(s.mx, s.my);
     if (m > 0.1) {
       path = null; mark.visible = false;
-      const d = moveFromInput(s.mx, s.my, self.yaw), load = town.mirror.people.get(self.me)?.cy ? CARRY_PACE : 1;     // a log on your shoulder slows you down
-      feet.step(you, d.x, d.z, (s.boost ? PACE.walk : PACE.run) * Math.min(1, m) * load, dt);
+      const cy = town.mirror.people.get(self.me)?.cy, d = moveFromInput(s.mx, s.my, self.yaw), load = cy && cy !== 'hose' ? CARRY_PACE : 1, aim = self.jobs?.spraying ? SPRAY_PACE : 1;     // a log on your shoulder slows you down; a live hose all but stops you, and the stick steers it
+      feet.step(you, d.x, d.z, (s.boost ? PACE.walk : PACE.run) * Math.min(1, m) * load * aim, dt);
       self.moved += you.speed * dt;
     } else if (path) {
       const d = pathStep(you, path);
@@ -373,7 +382,11 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
       feet.step(you, d.x, d.z, PACE.run * (town.mirror.people.get(self.me)?.cy ? CARRY_PACE : 1), dt);
       self.moved += you.speed * dt;
       if (Math.hypot(you.x - x0, you.z - z0) < PACE.run * dt * 0.2) { self.tapStuck = (self.tapStuck || 0) + dt; if (self.tapStuck > 2) { path = null; mark.visible = false; self.tapStuck = 0; } } else self.tapStuck = 0;
-    } else you.speed = 0;
+    } else {
+      you.speed = 0;
+      // nobody steering: the hose drifts onto the fire, so a thumb on the button is enough to start with
+      if (self.jobs?.spraying && self.fireTurn) { const want = Math.atan2(self.fireTurn[0] - you.x, self.fireTurn[1] - you.z), e = Math.atan2(Math.sin(want - you.yaw), Math.cos(want - you.yaw)); you.yaw += Math.max(-dt * 2, Math.min(dt * 2, e)); }
+    }
   }
   function catchUp(f, i, now = false) {
     const q = trail.behind(3 + i * 1.6) ?? { x: you.x + 1.5, z: you.z + 1.5 };

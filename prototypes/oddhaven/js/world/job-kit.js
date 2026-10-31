@@ -78,5 +78,45 @@ function driver({ me, site, T, k, truck }) {
 
 const CHAINS = { forest: logger, saw: sawyer, haul: driver };
 
+/** The burning room your hose points at: a walk along the aim from where you stand. `at(x, z, lv)` = the room at a point, `heat(id)` = how hot. */
+export function aimedRoom({ me, yaw, lv, reach, at, heat }) {
+  const sx = Math.sin(yaw), cz = Math.cos(yaw);
+  let first = null;
+  for (let d = 1; d <= reach; d += 0.75) { const id = at(me[0] + sx * d, me[1] + cz * d, lv); if (id && !first) first = id; if (id && heat(id) > 0) return id; }
+  return first;
+}
+
+/** A firefighter on a call: the same shape as a chain's prompt. `F` is the sim's fire row, plan and frame are the building's, world(x, z) = a door's world spot. */
+export function promptFire({ me, lv, carry, F, doors, k, who, inCab, here, aim, outside }) {
+  const C = F.call, dist2 = (a, x, z) => Math.hypot(a[0] - x, a[1] - z), door = doors.street, name = here;
+  if (!C) return { hint: `Fire at ${name}. The engine has not been sent yet` };
+  if (C.st === 'turnout' || C.st === 'drive') {
+    if (inCab) return { target: door, hint: `Drive to ${name}, then stop near it. Everyone will get out of your way` };
+    if (C.live === null && C.st === 'turnout') return { target: doors.engine, hint: 'Get to the engine' };
+    return { target: door, hint: `The engine has left. Run to ${name}` };
+  }
+  if (inCab) return { hint: 'Get out and get to work' };
+  if (carry === 'person') {
+    if (outside && dist2(me, door[0], door[1]) >= 2.2) return { label: 'SET DOWN', cmd: { verb: 'drop' }, target: doors.safe, hint: 'Set them down clear of the building' };
+    return { target: doors.safe, hint: 'Carry them out of the door and clear of the building' };
+  }
+  let near = null;
+  for (const v of F.down) if (v.lv === lv && dist2(me, v.x, v.z) <= 2.4) near = v;
+  if (near) return { label: 'LIFT', cmd: { verb: 'lift', person: near.id }, target: [near.x, near.z], hint: 'Get them over your shoulder' };
+  for (const d of doors.jam) if (d.lv === lv && dist2(me, d.x, d.z) <= 2.8) return { label: 'FORCE', timed: 'swing', cmd: { verb: 'force', door: d.id }, target: [d.x, d.z], hint: `The door is jammed. Press in the middle. ${Math.max(1, Math.ceil(k.forceHits - (d.hits ?? 0)))} good hits to go` };
+  const nearHydrant = C.hydrant && dist2(me, C.hydrant[0], C.hydrant[1]) <= 3;
+  if (carry === 'hose') {
+    if (nearHydrant && !C.hooked) return { label: 'CONNECT', cmd: { verb: 'hook' }, target: C.hydrant, hint: 'Connect the hose to the hydrant' };
+    if (!C.hooked && C.tank <= 0) return { target: C.hydrant, hint: 'The tank is dry. Connect to the hydrant' };
+    if (aim) return { label: 'SPRAY', hold: true, room: aim, target: null, hint: `Hold the button and steer with the stick.${C.hooked ? '' : ` Tank: ${C.tank} s`}` };
+    return { target: doors.fire ?? door, hint: 'Get the hose on the fire' };
+  }
+  if (dist2(me, C.spot.x, C.spot.z) <= 6.5 && C.hose !== who) return { label: 'TAKE HOSE', cmd: { verb: 'hose' }, target: [C.spot.x, C.spot.z], hint: `Take the hose off the engine. Tank: ${C.tank} s of water` };
+  if (nearHydrant && !C.hooked) return { label: 'CONNECT', cmd: { verb: 'hook' }, target: C.hydrant, hint: 'Connect the engine to the hydrant' };
+  if (F.down.length) { const v = F.down[0], jam = doors.jam[0]; return jam ? { target: [jam.x, jam.z], hint: `${F.down.length} inside and the door is jammed. Force it` } : { target: [v.x, v.z], hint: 'Someone is inside. Go and get them' }; }
+  if (doors.jam.length) return { target: [doors.jam[0].x, doors.jam[0].z], hint: 'The way in is jammed. Force it' };
+  return { target: [C.spot.x, C.spot.z], hint: 'Take the hose off the engine' };
+}
+
 /** What a person on shift could do right now: { label?, cmd?, timed?, target?, hint }. `label` means the big button is live. */
 export function promptFor({ chain, ...rest }) { const f = CHAINS[chain]; return f && rest.site ? f(rest) : null; }

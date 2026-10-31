@@ -3,7 +3,7 @@
 // module's table and a clip is only ever built for a character whose `anims` list names it, so no other game changes (rule 9).
 import { registerClips, MOTION_KIT } from '../../../../avatar-3d/js/chibi2-motion.js';
 
-export const LIFE_ANIMS = ['lifeSleep', 'lifeSit', 'lifeEat', 'lifeCook', 'lifeWash', 'lifeToilet', 'lifeBrowse', 'lifeTill', 'lifeType', 'lifeLift', 'lifeChop', 'lifeCarry', 'lifeLever'];
+export const LIFE_ANIMS = ['lifeSleep', 'lifeSit', 'lifeEat', 'lifeCook', 'lifeWash', 'lifeToilet', 'lifeBrowse', 'lifeTill', 'lifeType', 'lifeLift', 'lifeChop', 'lifeCarry', 'lifeLever', 'lifeHose'];
 const { sin, PI } = Math;
 void PI; void MOTION_KIT;
 
@@ -29,11 +29,13 @@ registerClips({
   // M4, the job kit: an axe swung from over the shoulder into the trunk, a load on the right shoulder while walking, both hands on a lever
   lifeChop: { ...free, seconds: 0.9, pose(p, u, cy, ctx, o) { const k = sin(cy), up = Math.max(0, k), down = Math.max(0, -k); p.armR[0] = -2.1 * up + (-0.9 * down) - 0.7; p.armL[0] = -1 * up - 0.7 - 0.5 * down; p.elbowR[0] = -0.7 * up - 0.3; p.elbowL[0] = -0.8; p.chest[0] = 0.32 * down - 0.2 * up; p.chest[1] = 0.35 * up - 0.25 * down; p.hips[1] = 0.1 * up; return {}; } },
   lifeCarry: { ...free, seconds: 0.8, pose(p, u, cy, ctx, o) { const s = sin(cy); p.legL[0] = s * 0.55; p.legR[0] = -s * 0.55; p.kneeL[0] = Math.max(0, -s) * 0.7; p.kneeR[0] = Math.max(0, s) * 0.7; p.armR[0] = -2.6; p.elbowR[0] = -1.7; p.armR[2] = 0.2; p.armL[0] = -s * 0.3; p.chest[2] = -0.1; p.head[2] = 0.08; o.bob = Math.abs(s) * 0.012; return {}; } },
+  // M5: both hands on a hose, leaning into it
+  lifeHose: { ...free, seconds: 0.5, pose(p, u, cy, ctx, o) { const s = sin(cy); p.armL[0] = -1.35 + s * 0.03; p.armR[0] = -1.1 + s * 0.03; p.elbowL[0] = -0.25; p.elbowR[0] = -0.7; p.armL[2] = -0.12; p.armR[2] = 0.28; p.chest[0] = 0.16; p.chest[1] = 0.22; p.legL[0] = 0.35; p.legR[0] = -0.3; p.head[1] = -0.2; o.bob = s * 0.004; return {}; } },
   lifeLever: { ...free, seconds: 0.8, pose(p, u, cy, ctx, o) { const k = (sin(cy) + 1) / 2; p.armL[0] = p.armR[0] = -1.5 + k * 0.9; p.elbowL[0] = p.elbowR[0] = -0.4; p.armL[2] = -0.14; p.armR[2] = 0.14; p.chest[0] = 0.26 * k; return {}; } },
 });
 
 /** What a slot's `use` looks like. Everything not here is the plain standing idle. */
 export const USE_CLIP = { sleep: 'lifeSleep', sleepTop: 'lifeSleep', sit: 'lifeSit', eat: 'lifeEat', cook: 'lifeCook', wash: 'lifeWash', toilet: 'lifeToilet', browse: 'lifeBrowse', till: 'lifeTill', stack: 'lifeBrowse', type: 'lifeType', desk: 'lifeType', sitBar: 'lifeEat', exercise: 'lifeLift', snack: 'drink', work: 'lifeCook' };
 /** What they do on a standing spot, by what the sim says they are doing. */
-export const ACT_CLIP = { chat: 'talk', phone_friend: 'talk', coffee: 'drink', doze: 'lifeSleep' };
+export const ACT_CLIP = { chat: 'talk', phone_friend: 'talk', coffee: 'drink', doze: 'lifeSleep', down: 'lifeSleep', clinic_stay: 'lifeSleep' };
 export const LIES_DOWN = new Set(['sleep', 'sleepTop']);

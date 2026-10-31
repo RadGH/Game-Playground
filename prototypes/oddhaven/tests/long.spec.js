@@ -11,7 +11,7 @@ test(`${DAYS} days at ${SPEED}x in a real browser`, async ({ page }) => {
   const bad = [];
   page.on('console', m => { if (m.type() === 'error' || (m.type() === 'warning' && !/GL Driver Message|GPU stall|swiftshader|software|Sign in|WebGL/i.test(m.text()))) bad.push(m.text()); });
   page.on('pageerror', e => bad.push('page: ' + e.message));
-  await page.goto('/prototypes/oddhaven/?play=kettles&tier=low');
+  await page.goto('/prototypes/oddhaven/?play=kettles&seed=5&tier=low');
   await page.waitForFunction(() => window.gameEye?.state().screen === 'god', null, { timeout: 90000 });
   await page.evaluate(x => { const t = gameEye.world.towns[0]; gameEye.goTo(t.x, t.z, 90); if (x === 4) gameEye.speed(4); else gameEye.turbo(x); }, SPEED);
   const peak = { draws: 0, tris: 0, tick: 0, bodies: 0, standIns: 0, outside: 0, cars: 0 };

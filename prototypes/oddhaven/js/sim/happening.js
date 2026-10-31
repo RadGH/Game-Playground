@@ -1,11 +1,15 @@
 // The always-open "Happening now" list (PLAN §1). Worked out from what is live and from the shared log's last hours, never saved, and
 // reading it changes nothing. Facts only: the page writes the words. Sorted, most interesting first; only the top row may catch your eye.
 
+import { liveMoments } from './moments.js';
+
 const RECENT_HOURS = 2;
-const LOGGED = { stir: 6, quarrel: 5, friends: 4, promoted: 4, mishap: 4, wage: 3, tow: 3 };
+const LOGGED = { mishap: 2.5, wage: 3, tow: 3 };
 
 export function happening(c, max = 8) {
   const s = c.s, t = s.t, rows = [], T = c.town.timber;
+  for (const F of s.fire.fires) { const pl = c.places[F.place], C = s.fire.calls.find(x => x.id === F.call); rows.push({ k: 'fire', pri: 9.5, place: F.place, st: C?.st ?? 'none', n: Object.values(F.rooms).filter(R => R.h > 0).length, down: F.down?.length ?? 0, at: [pl.x, pl.z], jump: C?.crew[0] ?? -1 }); }
+  for (const m of liveMoments(c)) { if (m.pri >= 4 && m.k !== 'fire.call') rows.push({ k: 'moment', m, pri: m.pri, t: m.t, at: m.at, jump: m.jump ?? -1 }); }
   const spot = id => { const p = s.people[id]; if (p.hold) return [p.hold.x, p.hold.z]; if (p.wpos && p.act?.a === 'site_work') return p.wpos; const pl = c.places[p.at >= 0 ? p.at : p.home]; return [pl.x, pl.z]; };
   for (const p of s.people) if (p.act?.stir) rows.push({ k: 'scene', pri: 8, a: p.id, b: p.act.with, stir: p.act.stir, at: spot(p.id) });
   for (const tr of s.trips) if (tr.state === 'flipped') { const q = c.roads.at(c.roads.byId(tr.route), tr.s); rows.push({ k: 'flipped', pri: 7, who: tr.driver, at: [q.x, q.z] }); }

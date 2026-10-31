@@ -415,6 +415,17 @@ export function useRepairs(c, h) {
   return { used, short: need > 0 ? k.shortFee : 0 };
 }
 
+/** Boards for a repair: as many of `want` as the yards hold. Used boards are used boards, whoever used them. */
+export function useBoards(c, want) {
+  const S = c.s.sites;
+  if (!S) return 0;
+  let need = want, used = 0;
+  for (const id of Object.keys(S.yards)) { const n = Math.min(S.yards[id], need); S.yards[id] -= n; need -= n; used += n; if (!need) break; }
+  S.made.used += used;
+  if (used) c.siteRev++;
+  return used;
+}
+
 // ---- what the sim's own audit asks of the chain
 
 export function chainProblems(c, fail) {

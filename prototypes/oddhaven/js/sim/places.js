@@ -55,6 +55,7 @@ export function buildPlaces(town, kinds, roads, wiring = null) {
 
 /** Is this place open at minute `m`? Places with no hours are always open. */
 export function isOpen(place, m) {
+  if (place.fireShut) return false;
   if (!place.hours) return true;
   const [a, b] = place.hours, from = a * 60, to = b * 60;
   return from <= to ? (m >= from && m < to) : (m >= from || m < to);
@@ -64,5 +65,6 @@ export const slotUsers = (c, placeId, slot) => (c.s.slots[placeId][slot] ||= [])
 export const slotFree = (c, place, slot) => {
   const used = c.s.slots[place.id][slot];
   if ((used ? used.length : 0) >= (place.caps[slot] ?? 0)) return false;
-  return !place.plan || !place.spots[slot] || place.spots[slot].some(i => !c.occ[place.id].has(i));
+  const gone = c.burntSlots.get(place.building);
+  return !place.plan || !place.spots[slot] || place.spots[slot].some(i => !c.occ[place.id].has(i) && !gone?.has(i));
 };

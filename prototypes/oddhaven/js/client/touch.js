@@ -11,8 +11,11 @@ export function createTouch({ onView, onHorn, onTap }) {
   for (const b of [gas, brake, horn, view, use]) { b.type = 'button'; b.dataset.nonav = '1'; }
   use.hidden = true;
   root.append(look, zone, gas, brake, horn, view, use);
-  const st = { active: false, mx: 0, my: 0, lookX: 0, lookY: 0, gas: false, brake: false, use: false };
-  use.addEventListener('pointerdown', e => { e.preventDefault(); st.active = true; st.use = true; });
+  const st = { active: false, mx: 0, my: 0, lookX: 0, lookY: 0, gas: false, brake: false, use: false, useHeld: false };
+  // the big button is pressed once for most things and held down for a hose
+  use.addEventListener('pointerdown', e => { e.preventDefault(); st.active = true; st.use = true; st.useHeld = true; use.classList.add('down'); try { use.setPointerCapture?.(e.pointerId); } catch { /* not a live pointer */ } });
+  const useUp = () => { st.useHeld = false; use.classList.remove('down'); };
+  use.addEventListener('pointerup', useUp); use.addEventListener('pointercancel', useUp); use.addEventListener('lostpointercapture', useUp);
   const hold = (b, k) => {
     const down = e => { e.preventDefault(); try { b.setPointerCapture?.(e.pointerId); } catch { /* not a live pointer */ } b.classList.add('down'); st[k] = true; st.active = true; };
     const up = () => { b.classList.remove('down'); st[k] = false; };
@@ -44,10 +47,10 @@ export function createTouch({ onView, onHorn, onTap }) {
   const endLook = () => { lid = null; };
   look.addEventListener('pointerup', e => { if (lid === e.pointerId && travel < 10 && e.timeStamp - downAt < 450) onTap?.(e.clientX, e.clientY); endLook(); }); look.addEventListener('pointercancel', endLook);
   for (const n of [root, zone, look]) { n.addEventListener('contextmenu', e => e.preventDefault()); n.addEventListener('selectstart', e => e.preventDefault()); }
-  const letGo = () => { reset(); lid = null; st.gas = st.brake = false; gas.classList.remove('down'); brake.classList.remove('down'); };
+  const letGo = () => { reset(); lid = null; st.gas = st.brake = st.useHeld = false; gas.classList.remove('down'); brake.classList.remove('down'); };
   addEventListener('blur', letGo); addEventListener('orientationchange', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
   return {
-    el: root, letGo,
+    el: root, letGo, get useHeld() { return st.useHeld; },
     show(v) { root.classList.toggle('on', !!v); if (!v) letGo(); },
     /** 'car' shows the pedals; 'foot' only the stick and the use button. */
     mode(m) { root.dataset.mode = m; },

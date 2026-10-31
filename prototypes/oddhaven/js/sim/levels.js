@@ -4,10 +4,14 @@
 
 import { workerAt } from './work.js';
 
+const AT_WORK = new Set(['site_work', 'fire_work']);
+
 export function positionOf(c, p) {
-  if (p.act?.a === 'site_work' && p.wpos) { const q = workerAt(c, p); return { x: q.x, z: q.z, heading: q.h }; }
+  if (p.act?.a === 'carried') return positionOf(c, c.s.people[p.act.by]);
+  if (AT_WORK.has(p.act?.a) && p.wpos) { const q = workerAt(c, p); return { x: q.x, z: q.z, heading: q.h }; }
   if (p.at >= 0) { const pl = c.places[p.at]; return { x: pl.x, z: pl.z, heading: 0 }; }
   const trip = p.trip;
+  if (trip?.mode === 'aboard') { const r = c.s.live.find(q => q.id === trip.id); return r ? { x: r.x, z: r.z, heading: r.yaw } : { x: c.places[p.home].x, z: c.places[p.home].z, heading: 0 }; }
   if (p.hold) return { x: p.hold.x, z: p.hold.z, heading: p.hold.h };
   if (!trip) { const pl = c.places[p.home]; return { x: pl.x, z: pl.z, heading: 0 }; }
   if (trip.mode === 'walk') {

@@ -41,5 +41,6 @@ export function fakeTown({ size = 6, spacing = 56, gap = 2400 } = {}) {
   const bench = z => ({ infeed: [gx + 2, z], lever: [gx + 11, z + 2.2], blade: [gx + 13, z], out: [gx + 25, z] }), trees = [];
   for (let j = 0; j < 8; j++) for (let i = 0; i < 9; i++) trees.push(tree(i, j));
   const timber = { name: 'Test Wood', y: 0, centre: [gx - 10, gz - 40], radius: 110, camp: 'camp', mill: 'mill', node: 'timber:gate', trees, landing: [gx - 40, gz - 30], lever: [gx - 35.5, gz - 30], deck: [gx - 2, gz - 45], rack: [gx + 30, gz - 10], truck: { x: gx + 8, z: gz + 10, yaw: 0 }, benches: [bench(-40), bench(-30), bench(-20)] };
-  return { id: `fake-${size}-${spacing}-${gap}`, nodes, edges, buildings, timber };
+  const hydrants = nodes.filter(n => n.zone !== 2).map(n => [n.x + 3, n.z + 3]);
+  return { id: `fake-${size}-${spacing}-${gap}`, nodes, edges, buildings, timber, hydrants };
 }

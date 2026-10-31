@@ -75,7 +75,7 @@ function resetCar(c, trip, reason) {
   while (trip.e < r.steps.length - 1 && trip.s >= r.steps[trip.e].start + r.steps[trip.e].len) trip.e++;
   c.s.stats.resets++;
   say(c, 'car.reset', { trip: trip.id, reason, s: Math.min(next, r.length) });
-  if (trip.car >= 0) {
+  if (trip.car >= 0 && !c.s.cars[trip.car].engine) {
     const h = c.s.households[c.s.cars[trip.car].household], amount = k.invoice[reason];
     charge(c, h, amount, 'tow');
     log(c, 'tow', { who: trip.driver, household: h.id, reason, amount, trip: trip.id, route: trip.route });
@@ -105,6 +105,10 @@ export function stepTraffic(c) {
     list.sort((a, b) => b._p - a._p || a.id - b.id);
     for (let i = list.length - 1; i >= 0; i--) if (list[i].ghost <= t) { tail.set(key, list[i]._p); break; }
   }
+  // a siren on this road: everyone ahead of it pulls over and slows, and the junctions wave it through
+  const sirens = new Map(), noise = c.k.fire, pulledOver = noise.yieldSpeed;
+  for (const trip of trips) if (trip.siren && trip._p !== undefined) { const key = trip._r.steps[trip.e].key, l = sirens.get(key); if (l) l.push(trip._p); else sirens.set(key, [trip._p]); }
+  for (const row of s.live) if (row.siren && row.key >= 0) { const l = sirens.get(row.key); if (l) l.push(row.at); else sirens.set(row.key, [row.at]); }
   const obs = c.obstaclesByKey(s.obstacles), blockers = s.live.length || s.held.length ? blockersByKey(c) : null;
   for (const [key, list] of groups) {
     let ahead = -1;
@@ -117,8 +121,10 @@ export function stepTraffic(c) {
         continue;
       }
       let gap = Infinity;
+      const heard = !trip.siren && sirens.get(key)?.some(a => a < pos && pos - a < noise.sirenMeters);
+      if (heard) { if (!trip.yield) s.stats.yielded = (s.stats.yielded || 0) + 1; trip.yield = 1; } else if (trip.yield) trip.yield = 0;
       if (trip.ghost <= t) {
-        if (ahead >= 0) gap = ahead - pos - k.carLength;
+        if (ahead >= 0 && !trip.siren) gap = ahead - pos - k.carLength;
         for (const o of obs.get(key) || []) {
           const front = o.at - o.len / 2;
           if (front >= pos - k.carLength) gap = Math.min(gap, front - pos);
@@ -132,18 +138,21 @@ export function stepTraffic(c) {
         if (nextStep && toEnd < k.junctionLookahead) {
           if (st.junction && trip.token !== st.endNode) {
             const free = s.junctions[st.endNode] ?? 0;
-            if (t >= free && toEnd <= k.junctionGrantMeters + trip.v * k.junctionGrantSeconds) { s.junctions[st.endNode] = t + c.clock.seconds(k.junctionHeadwaySeconds); trip.token = st.endNode; }
+            if (trip.siren) { s.junctions[st.endNode] = t + c.clock.seconds(k.junctionHeadwaySeconds); trip.token = st.endNode; }
+            else if (t >= free && toEnd <= k.junctionGrantMeters + trip.v * k.junctionGrantSeconds) { s.junctions[st.endNode] = t + c.clock.seconds(k.junctionHeadwaySeconds); trip.token = st.endNode; }
             else gap = Math.min(gap, toEnd + k.minGap);
           }
           const room = tail.get(nextStep.key);
-          if (room !== undefined) gap = Math.min(gap, toEnd + room - k.carLength);
+          if (room !== undefined && !trip.siren) gap = Math.min(gap, toEnd + room - k.carLength);
           for (const o of obs.get(nextStep.key) || []) gap = Math.min(gap, toEnd + o.at - o.len / 2);
           for (const o of blockers?.get(nextStep.key) || []) gap = Math.min(gap, toEnd + o.at - o.len / 2);
         }
       }
-      const want = trip.halt !== undefined ? 0 : Math.min(st.speed, Math.max(0, (gap - k.minGap) / k.headwaySeconds));
+      const top = trip.siren ? st.speed * noise.sirenBoost : trip.yield ? Math.min(st.speed, pulledOver) : st.speed;
+      const want = trip.halt !== undefined ? 0 : Math.min(top, Math.max(0, (gap - k.minGap) / k.headwaySeconds));
       // a passenger asked to get out: it brakes harder than it pulls away, and lets them out when it has all but stopped
       trip.v = trip.halt !== undefined ? Math.max(0, trip.v - k.acceleration * 2 * dt) : Math.min(trip.v + k.acceleration * dt, want);
+      if (trip.yield) trip.stuck = 0;
       trip.s += trip.v * dt;
       if (trip.halt !== undefined && trip.v < c.k.control.rideOutSpeed) rideEnded(c, s.people[trip.halt], trip);
       if (trip.ghost <= t) ahead = pos;

@@ -2,6 +2,7 @@
 // saved, what a recap, the Odd Sheet or a memory reads later. Only things worth retelling go in the log.
 
 import { mailFromLog } from './mail.js';
+import { momentFromLog } from './moments.js';
 
 export function say(c, kind, data = {}) { c.out.push({ kind, t: c.s.t, ...data }); }
 
@@ -12,4 +13,5 @@ export function log(c, kind, data = {}) {
   if (list.length > c.k.log.cap) list.splice(0, list.length - c.k.log.cap);
   c.out.push({ kind, t: c.s.t, ...data });
   mailFromLog(c, entry);
+  momentFromLog(c, entry);
 }

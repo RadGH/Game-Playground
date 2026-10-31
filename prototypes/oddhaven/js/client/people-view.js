@@ -14,6 +14,7 @@ import { hashText } from './looks.js';
 import { LIFE_ANIMS } from './life-clips.js';
 import { indoorScale, DOOR_CLEAR } from '../sim/interior.js';
 
+const FIRE_CLIPS = { spray: 'lifeHose', force: 'lifeChop', hose: 'lifeLift', hook: 'lifeLift', lift: 'lifeLift', haul: 'lifeCarry', go: 'walk', wait: 'idle' };
 export const ANIMS = ['idle', 'walk', 'talk', 'wave', 'sit', 'drink', 'laugh', 'shrug', 'nod', 'crossArms', ...LIFE_ANIMS];
 const CLIPS = { chat: 'talk', phone_friend: 'talk', coffee: 'drink', browse_shops: 'idle', work: 'idle' };
 const STROLL_METRES_PER_TICK = 0.45;
@@ -49,6 +50,24 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
     out.walking = false; out.anim = 'idle'; out.car = null; out.seat = 0; out.k = 1; out.inside = false; out.lie = false; out.lv = 0; out.carry = null;
     const trip = p.trip, roster = town.roster;
     if (p.a === 'site_work' && timber && p.at >= 0) return timber.place(p, tick, out);
+    if (p.a === 'fire_work' && p.at >= 0) {       // on a fire: between the two ends of what they are doing, like a timber worker
+      const k = p.tk;
+      if (!k) { if (p.x == null) return false; out.x = p.x; out.z = p.z; out.lv = 0; } else {
+        const u = Math.max(0, Math.min(1, (tick - k.st) / Math.max(1, k.en - k.st))), mover = k.x0 !== k.x1 || k.z0 !== k.z1;
+        out.x = k.x0 + (k.x1 - k.x0) * u; out.z = k.z0 + (k.z1 - k.z0) * u; out.lv = k.lv ?? 0;
+        if (mover) { out.yaw = Math.atan2(k.x1 - k.x0, k.z1 - k.z0); out.walking = true; out.speed = 3.6; }
+        out.anim = FIRE_CLIPS[k.k] ?? 'idle'; if (p.cy === 'person' && mover) out.anim = 'lifeCarry';
+      }
+      out.y = floorOf ? floorOf(out.x, out.z, out.lv) : groundAt(out.x, out.z);
+      out.carry = p.cy ?? null;
+      return true;
+    }
+    if (p.a === 'carried' && p.by != null) {     // over someone's shoulder
+      const q = spots.get(p.by);
+      if (!q || q.hidden) return false;
+      out.x = q.x + Math.cos(q.yaw ?? 0) * 0.3; out.z = q.z - Math.sin(q.yaw ?? 0) * 0.3; out.y = q.y + 1.5; out.yaw = (q.yaw ?? 0) + Math.PI / 2; out.lie = true; out.anim = 'lifeSleep'; out.lv = q.lv ?? 0; out.inside = !!q.inside;
+      return true;
+    }
     if (trip?.mode === 'held') {
       if (self.hands?.spot(p.i, out)) return true;
       // somebody else's: where their browser last said, smoothed
@@ -105,18 +124,19 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
       }
     }
     p.exitTicks = 0;
+    if (p.a === 'watch_fire' && indoors?.leaving(p, { from: p.at }, tick, out)) return true;     // out of the door, not out of thin air
     const inside = indoors ? indoors.locate(p, pl, tick, out) : null;
     if (inside !== null) return inside;
     if (p.sp === -1) { out.y = groundAt(out.x, out.z); return true; }     // the line at the door (indoors.js stood them in it)
     // on the step, facing the street; a pair stands face to face
     const b = buildings.get(pl.building), yaw = b ? b.yaw : 0, fx = Math.sin(yaw), fz = Math.cos(yaw);
     const pair = p.w != null && p.w >= 0, key = pair ? Math.min(p.i, p.w) : p.i, h = hashText(`spot${key}`);
-    const side0 = b ? -(b.side ?? 1) : 1, along = side0 * ((h % 100) / 100) * Math.min(3.4, (b?.w ?? 6) * 0.3), out2 = 1.4 + ((h >> 8) % 10) * 0.07;   // on the door's far side from where the car stands
+    const side0 = b ? -(b.side ?? 1) : 1, along = side0 * ((h % 100) / 100) * Math.min(3.4, (b?.w ?? 6) * 0.3), out2 = 1.4 + ((h >> 8) % 10) * 0.07 + (p.a === 'watch_fire' ? 6 : 0);   // on the door's far side from where the car stands
     const side = pair ? (p.i < p.w ? -0.62 : 0.62) : 0;
     out.x = pl.x + fx * out2 + fz * (along + side); out.z = pl.z + fz * out2 - fx * (along + side);
     out.yaw = pair ? yaw + (p.i < p.w ? Math.PI / 2 : -Math.PI / 2) : yaw;
     out.y = groundAt(out.x, out.z);
-    out.anim = pair ? 'talk' : CLIPS[p.a] || 'idle';
+    out.anim = pair ? 'talk' : p.a === 'watch_fire' ? 'crossArms' : CLIPS[p.a] || 'idle';
     return true;
   }
 

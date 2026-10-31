@@ -43,6 +43,7 @@ export function phoneOf(c, household, who) {
   return {
     id: h.id, name: h.name, money: h.money, bill: h.bill, nextBills, today, days, every,
     book: (h.book || []).slice().reverse(), mail: (h.mail || []).slice().reverse(), members,
+    story: (h.story || []).slice().reverse(), sheets: s.sheets.slice().reverse(), homeWas: h.homeWas ?? null, home: h.home,
     openings: who >= 0 ? openings(c, who) : [],
     timber: S ? { standing: S.trees.filter(x => x.st === 0).length, landing: S.landing, deck: S.deck, rack: S.rack, yards: Object.values(S.yards).reduce((a, b) => a + b, 0), felled: S.made.felled, planks: S.made.planks } : null,
   };

@@ -19,6 +19,7 @@ import { claimSlot, claimFloor, lineUp, releaseSpot, spotRow } from './spots.js'
 import { roomLight } from './wiring.js';
 import { clockIn, clockOut, chainOf, runWake } from './work.js';
 import { finishStir, stirStarted } from './stir.js';
+import { fireWake, fireThink } from './fire.js';
 
 export const NEVER = 2147483647;
 
@@ -180,7 +181,7 @@ function begin(c, p, goal) {
     // somebody is in there: wait a little, standing, then try again
     if ((goal.waited ?? 0) >= c.k.autonomy.waitTries) return false;
     const wait = c.clock.ticks(c.k.autonomy.waitMinutes);
-    startAct(c, p, c.actionById.idle, p.at, Math.min(t + wait, goal.until ?? t + wait));
+    startAct(c, p, c.actionById.idle, p.at, Math.max(t + 1, Math.min(t + wait, goal.until ?? t + wait)));
     p.goal = { ...goal, waited: (goal.waited ?? 0) + 1 };
     return true;
   }
@@ -191,6 +192,7 @@ function begin(c, p, goal) {
 }
 
 function goToWork(c, p, shift) {
+  if (c.burning.has(c.places[p.work].building)) return false;      // it is on fire: nobody clocks in
   if (p.at !== p.work) { travel(c, p, p.work, { a: 'work', place: p.work, work: true, shift }); return true; }
   const t = c.s.t, a = c.actionById.work, late = t - shift.start;
   if (late > c.clock.ticks(c.k.schedule.lateGraceMinutes)) {
@@ -344,6 +346,7 @@ function joinChat(c, p, other, stir = null) {
 function decide(c, p) {
   const t = c.s.t;
   settle(c, p);
+  if (fireThink(c, p)) return;
   while (p.orders.length) if (runOrder(c, p)) return;
   const shift = nextShift(c, p);
   if (shift && t >= shift.leave && t < shift.end && goToWork(c, p, shift)) return;
@@ -362,6 +365,7 @@ export function wakeUp(c, p) {
     if (t < p.trip.end) { p.wake = p.trip.end; return; }
     endTrip(c, p);
   }
+  if (fireWake(c, p)) return;
   if (p.run && runWake(c, p)) return;
   if (p.goal) {
     const g = p.goal;

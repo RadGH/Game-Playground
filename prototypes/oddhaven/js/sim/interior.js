@@ -12,7 +12,7 @@
 //   furn    { id, kind, lv, room, x, z, w, d, h, turn, rect, solid }
 //   slots   { i, kind, use, lv, unit, room, x, z, y, yaw, sx, sz }   x, z = where the body goes, sx, sz = where they stand to get there
 //   floor   { i, lv, unit, room, x, z, yaw }     places to stand with nothing to use; in facing pairs (i ^ 1 is the mate)
-//   things  { id, kind, lv, room, x, z, label }  wiring: switches, buttons, levers, plates (data/wiring.json)
+//   things  { id, kind, lv, room, x, z, label }  wiring: switches, buttons, levers, plates, smoke alarms, sprinklers, the extinguisher (data/wiring.json)
 //   lift    { x, z }, units [{ u, lv, side, rooms, door }]
 //
 // Rule 5 of the plan, "a door you can see is a door you can use", is this file's job: every door joins two rooms the nav
@@ -574,6 +574,7 @@ function thingAt(P, t, r, door) {
     if (t.kind === 'plate') return { x: room.x0 + u * m, z: (room.z0 + room.z1) / 2, lv: 0, room: room.id };
     return { x: room.x0 + u * m, z: room.z0 + 0.2, lv: 0, room: room.id };
   }
+  if (a === 'extinguisher') { const d = P.doors.find(q => q.a === 'out' && q.kind !== 'garage') ?? P.doors.find(q => q.a === 'out'), room = roomOf(P, d.b); return { x: d.x + d.w / 2 + 0.35, z: d.z - 0.25, lv: d.lv, room: room.id }; }
   if (a === 'vault') { const room = roomOf(P, P.vault.room); return { x: (room.x0 + room.x1) / 2, z: room.z0 + 0.8, lv: 0, room: room.id }; }
   return null;
 }
@@ -681,6 +682,9 @@ export function planInterior(input, wiring = null, slotsOf = {}) {
 }
 
 /** Building frame to the world. `b` = { cx, cz, yaw }: the footprint's middle and which way its front looks. */
+/** When a piece of furniture catches, as its room's burn number. The sim and the cutaway read the same number. */
+export const furnChar = (b, id) => 0.25 + 0.6 * (parseInt(hashString(`${b}/${id}`), 16) / 4294967296);
+
 export const toWorld = (b, x, z, out = {}) => { const s = Math.sin(b.yaw), c = Math.cos(b.yaw); out.x = b.cx + x * c + z * s; out.z = b.cz - x * s + z * c; return out; };
 export const toLocal = (b, x, z, out = {}) => { const s = Math.sin(b.yaw), c = Math.cos(b.yaw), dx = x - b.cx, dz = z - b.cz; out.x = dx * c - dz * s; out.z = dx * s + dz * c; return out; };
 export { outsideDoor };

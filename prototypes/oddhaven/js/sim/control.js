@@ -16,6 +16,7 @@ import { openingFor } from './phone.js';
 import { settle } from './needs.js';
 import { spotInWorld } from './spots.js';
 import { pauseForTake, shiftSwitch, backToWork, clockOut, addTruck } from './work.js';
+import { fireTaken, workerSpot, callSwitch, backToFire, engineTaken, engineBack } from './fire.js';
 
 const dist = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 
@@ -66,12 +67,17 @@ function take(c, cmd, refuse) {
   settle(c, p);
   shiftSwitch(c, p, false);
   const onSite = p.act?.a === 'site_work' ? pauseForTake(c, p) : null;     // a worker stays where they are, with what they have in their arms
+  const onFire = p.act?.a === 'fire_work' ? workerSpot(c, p) : null, carrier = p.act?.a === 'carried' ? c.s.people[p.act.by] : null, cab = p.trip?.mode === 'aboard' ? s.live.find(r => r.id === p.trip.id) : null, up = p.wlv ?? 0;
+  fireTaken(c, p);
   let pos = null, to = -1, drive = null, inside = -1, ride = null;
   // indoors they stay where they are: in the room, on their floor, not on the doorstep
   const room = p.act ? spotInWorld(c.places[p.act.place], p.act.spot) : null;
   if (room) inside = p.act.place;
   if (p.act) finishAct(c, p);
   if (onSite) pos = onSite;
+  else if (onFire) pos = { x: onFire[0], z: onFire[1], h: 0, lv: up };
+  else if (carrier) { const q = carrier.hold ?? { x: carrier.wpos?.[0] ?? 0, z: carrier.wpos?.[1] ?? 0 }; pos = { x: q.x, z: q.z, h: 0 }; }
+  else if (cab) { pos = { x: cab.x, z: cab.z, h: cab.yaw }; }
   else if (room) pos = room;
   else if (p.at >= 0) { const pl = c.places[p.at]; pos = { x: pl.x, z: pl.z, h: 0 }; } else if (p.trip?.mode === 'walk') {
     const r = c.roads.byId(p.trip.route), q = c.roads.at(r, r.length * Math.min(1, (t - p.trip.start) / Math.max(1, p.trip.end - p.trip.start)));
@@ -99,6 +105,7 @@ function take(c, cmd, refuse) {
     p.hold.car = row.id;
     ev.live = { id: row.id, trip: drive.id, model, route: drive.route, s: drive.s, v: drive.v, car: drive.car };
     s.trips = s.trips.filter(tr => tr !== drive);
+    engineTaken(c, drive, row);
     drive.riders?.forEach((id, i) => {
       const r = s.people[id];
       r.at = -1; r.since = t; r.wake = NEVER; r.goal = null;
@@ -115,6 +122,7 @@ function take(c, cmd, refuse) {
 function nextStop(c, p) {
   const h = p.hold;
   if (h.to >= 0) return h.to;
+  if (p.call) { const C = c.s.fire.calls.find(x => x.id === p.call.id); if (C) return c.s.fire.fires.find(f => f.id === C.fire)?.place ?? p.home; }
   const shift = nextShift(c, p);
   return shift && c.s.t >= shift.leave - c.clock.ticks(c.k.schedule.earlyMinutes) ? p.work : p.home;
 }
@@ -129,6 +137,7 @@ function carBack(c, row) {
   const inside = inCar(c, row.id).filter(p => p !== driver);
   if (inside.length) trip.riders = inside.map(p => p.id);
   s.trips.push(trip);
+  engineBack(c, row, trip);
   say(c, 'car.back', { live: row.id, trip: trip.id, route: route.id, s: trip.s, v: trip.v, fade });
   return { trip, inside };
 }
@@ -139,8 +148,8 @@ function carFetched(c, row) {
   if (row.car >= 0) {
     const car = s.cars[row.car], h = s.households[car.household];
     car.at = car.base ?? h.home;
-    charge(c, h, c.k.control.carFetchInvoice, 'tow');
-    log(c, 'fetched', { who: ownedBy(c, row.owner).find(p => p.hold.kind === 'you')?.id ?? car.driver, household: h.id, amount: c.k.control.carFetchInvoice });
+    if (!car.engine) charge(c, h, c.k.control.carFetchInvoice, 'tow');
+    if (!car.engine) log(c, 'fetched', { who: ownedBy(c, row.owner).find(p => p.hold.kind === 'you')?.id ?? car.driver, household: h.id, amount: c.k.control.carFetchInvoice });
   }
   say(c, 'car.gone', { live: row.id });
 }
@@ -153,6 +162,7 @@ function letGo(c, p) {
   say(c, 'recap', { who: p.id, owner: h.owner, since: h.since, walked: Math.round(h.walked), drove: Math.round(h.drove), rows: recap });
   s.held = s.held.filter(id => id !== p.id);
   shiftSwitch(c, p, true);
+  callSwitch(c, p, true);
   p.since = t;
   return h;
 }
@@ -163,6 +173,7 @@ function releaseOnFoot(c, p) {
   delete p.hold;
   p.goal = h.goal;
   if (backToWork(c, p, h)) { p.goal = null; return; }     // on the site in shift time: straight back to it, from where they stand
+  if (backToFire(c, p, h)) { p.goal = null; return; }     // the same on a fire
   // still riding: back to being a passenger, and the car carries them on to wherever it was going
   if (h.ride >= 0) {
     const tr = c.s.trips.find(x => x.id === h.ride);
@@ -260,7 +271,7 @@ function summon(c, cmd, refuse) {
   if (!car) return refuse('no such car');
   if (car.at < 0) return refuse('that car is out');
   if (s.live.filter(r => r.owner === owner).length >= k.maxLiveCars) return refuse('too many cars out');
-  if (!ownedBy(c, owner).some(p => p.household === car.household)) return refuse('not your car');
+  if (!ownedBy(c, owner).some(p => p.household === car.household || p.van === car.id)) return refuse('not your car');
   car.at = -1;
   const row = addLive(c, { car: car.id, model: car.model, seats: seatsOf(c, car.model), owner, x: cmd.x, z: cmd.z, yaw: cmd.yaw ?? 0 });
   log(c, 'summoned', { who: ownedBy(c, owner).find(p => p.hold.kind === 'you')?.id ?? car.driver, model: car.model, household: car.household });
@@ -333,6 +344,7 @@ function setJob(c, cmd, refuse) {
   p.job = cmd.job; p.work = place.id; p.shift = 0; p.retired = false;
   (c.staff[place.id] ||= []).push(p.id);
   if (job.chain === 'haul' && !(p.van >= 0)) addTruck(c, p);
+  if (job.brigade) p.van = c.s.cars.find(x => x.engine && x.base === place.id)?.id ?? -1;
   buildSchedule(c, p); setBill(c, c.s.households[p.household]);
   log(c, 'newjob', { who: p.id, job: job.id, place: place.id });
 }

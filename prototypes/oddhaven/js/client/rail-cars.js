@@ -72,7 +72,7 @@ export function createRailCars({ rails, routes, types, fallback = 'sedan', groun
         if (c.remote) { c.to = { x, z, yaw }; c.v = v; }
       }
       for (const c of cars) if (c.remote && !others.has(c.liveId) && !c.gone) c.gone = FADE_OUT;
-      for (const [id, model, route, s, v, flag, driver, car] of snap.cars) {
+      for (const [id, model, route, s, v, flag, driver, car, noise] of snap.cars) {
         seen.add(id);
         let c = byTrip.get(id);
         if (!c) {
@@ -82,7 +82,7 @@ export function createRailCars({ rails, routes, types, fallback = 'sedan', groun
           byTrip.set(id, c); cars.push(c);
         }
         if (Math.abs(s - c.s) > 24) { c.s = s; c.fade = 0.3; }      // the reset rule moved it: no sliding through what stopped it
-        c.target = s; c.v = v; c.flag = flag; c.ghost = flag === 2 ? 1 : 0; c.gone = 0; c.driver = driver;
+        c.target = s; c.v = v; c.flag = flag; c.ghost = flag === 2 ? 1 : 0; c.gone = 0; c.driver = driver; c.yields = noise & 1; c.siren = noise & 2;
       }
       for (const c of cars) if (!seen.has(c.id) && !c.gone && !c.fixed) c.gone = FADE_OUT;
     },
@@ -108,6 +108,7 @@ export function createRailCars({ rails, routes, types, fallback = 'sedan', groun
         c.s += (c.target - c.s) * Math.min(1, dt * 3);
         c.s = Math.min(c.rail.routeLength, Math.max(0, c.s));
         c.moved += Math.abs(c.s - before);
+        c.aside = (c.aside ?? 0) + ((c.yields ? 1 : 0) - (c.aside ?? 0)) * Math.min(1, dt * 2.5);      // pulled over for a siren
         const want = c.flag === 2 ? 0.45 : 1;
         c.fade += (want - c.fade) * Math.min(1, dt * 3);
       }
@@ -116,6 +117,7 @@ export function createRailCars({ rails, routes, types, fallback = 'sedan', groun
       if (c.fixed) return Object.assign(out, c.fixed);
       railPose(c.rail, c.s, c.len, out);
       out.roll = c.flag === 1 ? Math.PI : 0;
+      if (c.aside > 0.01) { out.x += Math.cos(out.yaw) * c.aside * 1.5; out.z -= Math.sin(out.yaw) * c.aside * 1.5; }
       if (c.blend) { const b = c.blend, e = b.k * b.k * (3 - 2 * b.k); out.x += b.x * e; out.y += b.y * e; out.z += b.z * e; out.yaw += b.yaw * e; out.pitch += b.pitch * e; out.roll += b.roll * e; }
       return out;
     },

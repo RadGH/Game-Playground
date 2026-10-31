@@ -6,13 +6,14 @@ in it.** The spec is `docs/PLAN.md` (rules in §0, decisions in §2, milestones 
 
 Credit: Radley Sustaire (independent). Sandbox. Not listed on games.radgh.com until he says so.
 
-## Where it stands: M4 "First wage"
+## Where it stands: M5 "Fire"
 
 300 people in 100 households live in two towns, whether you watch or not. Pick a household, watch from a god camera, tap
 anyone, give orders, or press **Take over** and be them: walk, drive their car, bring a party, summon a car, hand back and read
 what you did. "Drive" in town view still hands you the free M0 test car, which now counts to traffic. Every building opens: walk in, or look down in town
 view and the shell drops away. People sleep in their own beds, queue for the shower, serve at tills; things can be pressed; the Rift Lodge has a test room.
-Timber Lane leads to Wend Mill and Wend Wood: trees fall, logs go to the mill, boards go to the lumber yards and into homes, and that chain runs the same whether a crew of sim workers does it or you do. Everyone has a Phone (bank, jobs, mail, map, calendar, Happening now), and in town view you can drag one person onto another to Stir.
+Timber Lane leads to Wend Mill and Wend Wood: trees fall, logs go to the mill, boards go to the lumber yards and into homes, and that chain runs the same whether a crew of sim workers does it or you do. Everyone has a Phone (bank, jobs, mail, map, calendar, Happening now, the Paper, their household's Story), and in town view you can drag one person onto another to Stir.
+Buildings catch fire, room by room, whether or not anyone is looking. A crew drives a real engine there with a siren and fights it; or take a firefighter and do it yourself: engine, hose, hydrant, jammed doors, carrying people out. Burned rooms stay burned until boards from the mill mend them. Moments pop up and fade you in, and every three days the Odd Sheet prints what really happened.
 
 * Open: `prototypes/oddhaven/` on 8400 (stable) or 8401 (dev). `?play=1` skips the gallery (or `?play=<premade id>`),
   `?tier=low|high` forces the graphics tier, `?touch=1` shows the driving controls on a desktop.
@@ -59,12 +60,14 @@ js/client/       the page
   hands.js         the person you play: walking, tap to walk, cars live and back, party, summon, the camera; hands-hud.js its buttons
   recap.js         the "what did I just do?" card from the sim's log; keynav.js menus by keyboard
   timber-view.js   the timber site you can see: merged rails, benches and racks, then six instanced pools (trees, stumps, logs, boards, the moving parts, the marker)
+  fire-view.js     a fire in two draws: one instanced quad + one shader (flames, smoke, sparks, water), one instanced box (hydrants, hose, jammed doors, scorch, engine lights); fire-sound.js the siren
+  moment-card.js   the Moment pop-up and what may interrupt (shouldPop); news-text.js the words of Moments, the Story and the Odd Sheet, out of data/news.json
   job-hands.js     a job in your hands: what the big button does, the needle, the marked target. ../world/job-kit.js is the pure half
   phone.js         the Phone: apps on the same sheet as every list. phone-text.js the words of letters, the statement, Happening now (pure)
   touch.js, shell.js, perf.js, soak.js, gfx-tier.js
 js/sim/          the town: pure and seeded (README-sim.md). Runs in the Worker; the page holds only a mirror. control.js = being played; room.js = several clients;
                  interior.js = planInterior, interior-nav.js = the way round a plan, spots.js = who stands where, wiring.js = things that fire and wires that act
-                 work.js = the timber chain both ways, mail.js = letters, stir.js = scenes, phone.js = what the Phone reads, happening.js = the live list
+                 work.js = the timber chain both ways, fire.js = fires, calls, the crew, repairs, moments.js = what is worth telling + the paper, stories.js = small things that happen to a household, mail.js = letters, stir.js = scenes, phone.js = what the Phone reads, happening.js = the live list
 server/main.mjs  tiny dev room server, port 8561
 data/            sim data, premades.json (the gallery), changelog.json, vehicle-extra.json
 ../../lingo/data/packs/oddhaven.json   words and 177 lines
@@ -146,13 +149,27 @@ Happening now (`happening.js`) is worked out from what is live and the log's las
 
 Stir (`stir.js`, `data/stir.json`): drag a person onto a person in town view (zoomed in under 70 m), or tap someone with a person picked: the list has the same four scenes, so keys and pads reach them. A scene is an order and then a chat with a result.
 
+### Fire
+
+`js/sim/fire.js` is the whole of it. A fire is a list of rooms on the real plan, stepped once a second by arithmetic and hashes, never the sim's random stream, so a house nobody has drawn burns exactly as one on screen does. Heat grows, burn creeps up, neighbours gain exposure (door fastest, then ceiling, then wall), smoke moves through doors. `data/wiring.json` fits smoke alarms (a third of homes have a flat battery), sprinklers in big buildings and extinguishers you can press.
+
+The crew and a player use one set of steps: `hoseOut hookUp sprayRoom forceDoor lift setDown`. Sim crew run them from `thinkCrew`; the `fire` command runs them from where the browser says you stand. Take over mid-fire and the hose, the half-forced door and the person on a shoulder are still there. Call pay works like shift pay: hands-on 1.25x, by steps, capped by time held. If you are on shift when the call comes the engine waits 50 s for you; if you never come, the next crew goes.
+
+Keys: E, X on a pad, or the big button. Walk to the engine and E to get in; stop within 34 m of the fire; E to get out, E at the engine for the hose, E at a hydrant to connect, E held to spray (the stick steers, and with no stick the stream drifts onto the fire), E with the needle in the middle to break a jammed door, E to lift someone and E outside to set them down. Moments: J, or Y on a pad, or the button.
+
+Nobody dies: someone left inside too long gets out by the skin of their teeth and stays longer at the clinic. Insurance pays the repairs; a household's own share is capped by what it can spare after the next bill (rule 4). A home that has lost its beds or a third of its rooms: the family moves to the nearest empty home until the boards have been fitted (`boardsPerRoom`, out of the lumber yards; a town out of boards waits 36 hours, then the county buys in).
+
+### Moments, the Story, the Odd Sheet
+
+`moments.js` turns log entries into one record, used three ways: live on Happening now, in `h.story` for every household it touches, in `s.news` for the paper. Facts only; the words are `data/news.json`, read by `js/client/news-text.js`. The page decides what may interrupt: only your household's, or a town-stopper, four a day (`shouldPop`). Nothing pauses. The paper prints every 3 days at 07:00 and reaches every household's mail. `stories.js` rolls one small event a household a day (`data/stories.json`), off a hash, so a family left alone has things happen to it.
+
 ### Vehicles and the budget
 
 A sedan is 17 draw calls as built, so traffic never draws one. `bakeVehicle` builds each type once at load and flattens it
 into one geometry, with the wheels off. Near cars (the nearest 8 within 45 m, a hard ceiling so a jam can never break the
 budget) are every triangle; the rest are a shell of about 100 triangles lofted from the body. All wheels are one instanced
 mesh. `aPaint` marks which vertices take the car's own colour, so bumpers stay black when a sedan is resprayed.
-Five types are baked (the ones in `people.json` `cars`); the fire engine, police car and ambulance wait for their jobs.
+Seven types are baked (the ones in `people.json` `cars`, the fire engine and the ambulance); the police car waits for its job.
 
 ## Numbers (2026-10-30, this VM, software rendering; a real phone's speed comes from the soak)
 
@@ -175,7 +192,7 @@ rail -> live -> rail car, frame by frame: 26 m/s (no jump). Save moved Worker ->
 
 M3 on this VM: every interior (836 views: every floor of every building, four turns), low 28 draws / 105k triangles worst, high 33 / 152k. One open floor is about 3k triangles at most. 10 days at 40x clean, 200 hops median 250 ms, worst 319. A family's day: closest two bodies 0.62 m.
 
-M4 on this VM: see `docs/oddhaven.md` "Measured" (the same numbers, kept in one place).
+M4 and M5 on this VM: see `~/claude/docs/oddhaven.md` "Measured" (the same numbers, kept in one place).
 
 ## Tests
 
@@ -190,11 +207,12 @@ M4 on this VM: see `docs/oddhaven.md` "Measured" (the same numbers, kept in one 
   smoke test and a real save moved Worker -> room -> Worker; starts its own server on 8561. **Every milestone from M2 runs it.** `tests/room.test.js`, `tests/hands.test.js`, `tests/sim/control.test.js` are the node half.
 * `tests/doors.spec.js`: M3 end to end, phone and desktop, a real old save, a drawn family day, the budget across every interior. `tests/doors.test.js` every race through every door; `tests/interior.test.js` plans over seeds; `tests/sim/indoors.test.js`, `tests/sim/wiring.test.js` the sim half.
 * `tests/wage.spec.js`: M4 end to end, a whole logging shift by bot on the real keys, the mill by touch, the Phone in portrait, Stir by drag, keys and controller, the budget at the site, a real v3 save. `tests/sim/wage.test.js` is the node half, and holds the 30-day rule 4 test. `tests/fixtures/save-v3.json.gz` is a real old save; never regenerate it.
-* `window.gameEye`: `state()` (with `sim`, `god`, `talk`, `hands`), `take(id)`, `handBack()`, `use()`, `partyAdd(id)`, `swap(id)`, `summon(id)`, `putMe(x, z)`, `sweepHands()`, `saveText()`, `plan(building)`, `buildings()`, `mech(building, target)`, `spots()`, `parkedCars()`, `sweepIndoors()`, `goFloor(lv)`, `owner()`, `health()` (the sim's audit), `begin(id)`, `speed(x)`, `turbo(x)` (tests
+* `tests/fire.spec.js`: M5 end to end: the undrawn building, a whole fire by bot on the real keys and the same fire left to the crew, the budget with a real burning frame and a count of shader builds, Moments, a hose by thumb in portrait, a real v4 save. `tests/sim/fire.test.js` is the node half and prints family stories. `tests/fixtures/save-v4.json.gz` is a real old save; never regenerate it.
+* `window.gameEye`: M5 adds `fires()`, `burnt()`, `fireDrawn()`, `fireStats()`, `startFire(b, opts)`, `moment()`, `momentShow(m)`, `momentJump()`, `hydrants()`, `cmd(c)`, `printSheet()`, `news()`, `sweepFire(b)`, `routeMe(x, z)`, `spraying()`, `roadPath(...)`, `loadSaveBytes(u8)`. Also `state()` (with `sim`, `god`, `talk`, `hands`), `take(id)`, `handBack()`, `use()`, `partyAdd(id)`, `swap(id)`, `summon(id)`, `putMe(x, z)`, `sweepHands()`, `saveText()`, `plan(building)`, `buildings()`, `mech(building, target)`, `spots()`, `parkedCars()`, `sweepIndoors()`, `goFloor(lv)`, `owner()`, `health()` (the sim's audit), `begin(id)`, `speed(x)`, `turbo(x)` (tests
   only), `select(id, go)`, `goTo(x, z, dist)`, `who()`, `mirror()`, `roster()`, `screenOf(id)`, `tapThing(x, y)`, `save()`, `job()`, `site()`, `timber()`, `phone()`, `phoneApp(name)`, `now()`, `stir(a, b)`, `sweepTimber()`, `bark(id, intent)`,
   `say(id, text, opts)`, `parkOnBridge()`, `toDrive()`, `toGod()`, `pile(on)`, `sweep()`, `perf()`, `teleport`, `view`, `autopilot`.
 
 ## Not in yet
 
-Moments (M5). Uniform changes: work clothes are worn all day, because a change rebuilds a body and M3 said that waits for indoors. Other jobs are not hands-on yet (M5, M9, M10). Site trees have no car collider, so a car drives through them. A rail car you hit is not knocked (M11). Rooms: dev only, no permissions, no leader takeback, no saved rooms (M8). Co-op lines would need Lingo in the room (M8). Party overflow walks; no second car drives itself. A party member's catch-up is a quick shrink and grow, not a see-through fade: fading a body's material recompiles shaders mid-frame. Gallery faces are the 2D paper doll of the same avatar; bodies in town are real Chibi 2.5.
+Repairs have no hands-on version: a contractor fits the boards (rule 3 not met for repairs, nobody holds that job yet). Smoke does not hurt the person you play. Uniform changes: work clothes are worn all day, because a change rebuilds a body and M3 said that waits for indoors. Other jobs are not hands-on yet (M9, M10). Site trees have no car collider, so a car drives through them. A rail car you hit is not knocked (M11). Rooms: dev only, no permissions, no leader takeback, no saved rooms (M8). Co-op lines would need Lingo in the room (M8). Party overflow walks; no second car drives itself. A party member's catch-up is a quick shrink and grow, not a see-through fade: fading a body's material recompiles shaders mid-frame. Gallery faces are the 2D paper doll of the same avatar; bodies in town are real Chibi 2.5.
 Rail cars still end at the junction: a parked car stands at home and the moving one fades out at the corner, nothing drives up the last few metres. Trucks are not drawn parked at a house. Bodies pass through each other while walking indoors (where they stand and sit is checked, not their paths). Stairs: none, flats have a lift. Upper floors of shops and offices are not rooms. Giants stoop as a scale change at the step, there is no ducking clip. Sim people use doors but only near-camera people press light switches.

@@ -7,6 +7,7 @@
 import { log, say } from './log.js';
 import { earn } from './economy.js';
 import { isOpen } from './places.js';
+import { fireAct } from './fire.js';
 
 /** The value of one target in one building. */
 export function mechValue(c, building, target) {
@@ -21,7 +22,10 @@ function setValue(c, building, target, v) {
   c.mechRev++;
   return true;
 }
+/** Set a value from outside the wires: a door broken in. */
+export const setMech = (c, building, target, v) => setValue(c, building, target, v);
 function runAction(c, building, act, who) {
+  if (act.act === 'call' || act.act === 'sprinkle' || act.act === 'extinguish') { fireAct(c, building, act, who); return; }
   if (act.act === 'toggle') setValue(c, building, act.target, mechValue(c, building, act.target) ? 0 : 1);
   else if (act.act === 'set') setValue(c, building, act.target, act.value);
   else if (act.act === 'pay') {

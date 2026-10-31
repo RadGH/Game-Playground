@@ -134,7 +134,7 @@ test('cars keep their gap: two cars on one road never overlap in normal running'
     sim.tick();
     const byKey = new Map();
     for (const trip of sim.state.trips) {
-      if (trip.ghost > sim.t || trip.s < k.carLength * 2) continue; // a car pulling out of a drive has not joined the lane yet
+      if (trip.ghost > sim.t || trip.s < k.carLength * 2 || trip.siren) continue; // a car pulling out of a drive has not joined the lane yet; a siren passes on purpose
       const st = c.roads.byId(trip.route).steps[trip.e], pos = trip.s - st.start;
       if (pos < k.carLength) continue;
       (byKey.get(st.key) || byKey.set(st.key, []).get(st.key)).push(pos);

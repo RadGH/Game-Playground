@@ -67,9 +67,9 @@ export function createIndoors({ town, buildings, plans, shut, isOpen }) {
       } else {
         place(out, b, row.x, row.z);
         out.lv = row.lv ?? 0; out.yaw = row.yaw + b.yaw; out.walking = false;
-        const use = row.use ?? null, lying = use && LIES_DOWN.has(use);
-        out.anim = use ? USE_CLIP[use] ?? 'idle' : ACT_CLIP[p.a] ?? 'idle';
-        out.y = floorY(b, out.lv) + (lying ? row.y ?? 0.56 : 0);
+        const use = row.use ?? null, fallen = p.a === 'down', lying = fallen || (use && LIES_DOWN.has(use));
+        out.anim = fallen ? 'lifeSleep' : use ? USE_CLIP[use] ?? 'idle' : ACT_CLIP[p.a] ?? 'idle';
+        out.y = floorY(b, out.lv) + (fallen ? 0.12 : lying ? row.y ?? 0.56 : 0);
         out.lie = !!lying;
       }
       if (out.lv !== lvNow) return false;

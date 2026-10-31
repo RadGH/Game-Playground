@@ -12,7 +12,7 @@ export const el = (tag, props = {}, ...kids) => {
 };
 const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private window */ } } };
 
-export const BUILD = '2026-10-31-m4';
+export const BUILD = '2026-10-31-m5';
 const REPORT_LAN = /^(localhost|127\.|192\.168\.|10\.|100\.)/.test(location.hostname);
 const REPORT_URL = REPORT_LAN ? new URL('../../../../api/inbox/oddhaven-report', import.meta.url) : 'https://games.radgh.com/api/report/oddhaven';
 export const SOAK_URL = new URL('../../../../api/inbox/oddhaven-soak', import.meta.url);
@@ -57,6 +57,7 @@ export function createShell({ game }) {
       el('p', { class: 'od-tip', text: 'Town view: drag to move, pinch or wheel to zoom, tap a person or a place. W A S D or arrows move, Q E zoom, 1 2 3 speed, Space pause, Esc menu. Controller: left stick moves, right stick zooms, A taps the middle of the screen, B lets go, X gives an order, Y changes speed.' }),
       el('p', { class: 'od-tip', text: 'Driving: W A S D or arrows, Space handbrake, H horn, M view, R back on the road. Controller: stick, right trigger gas, left trigger brake, A handbrake, Back view, Start menu.' }),
       el('p', { class: 'od-tip', text: 'Playing someone: T takes over whoever you have picked. W is always the top of the screen, Shift walks, E gets in and out of cars, F opens Hand back, Party and Car. Click or tap the ground to walk there. Controller: stick moves, X gets in and out, Y opens the list. In any list: arrows and Enter, or d-pad and A.' }),
+      el('p', { class: 'od-tip', text: 'On a fire: walk to the engine and press E to take the hose, E at a hydrant to connect it. Hold E, X on a controller, or the big button to spray, and steer with the stick or W A S D. E breaks a jammed door with the needle in the middle, lifts someone, and sets them down outside. When a Moment pops up, press J or Y on a controller to jump in.' }),
       el('p', { class: 'od-tip', text: 'At work: E, X on a controller, or the big button does the job it names. Swing and pull with the needle in the middle. A log on your shoulder slows you down. P opens the Phone; a controller has it on the Y list, and Back in town view. To Stir, drag one person onto another, or tap someone with a person picked.' }),
     ], buttons: [{ label: 'Done' }] });
   }
@@ -133,7 +134,10 @@ export function createShell({ game }) {
   const nav = createPadNav({ busy: () => game.screen !== 'title' && !document.querySelector('.modal'), back: () => { const m = topModal(); if (m) { m.close(); return true; } return !!document.querySelector('.modal')?.querySelector('[data-close]')?.click(); } });
   nav.start?.();
 
+  const fadeBox = el('div', { class: 'od-fade' });
+  root.append(fadeBox);
   return {
+    fade() { fadeBox.classList.remove('on'); void fadeBox.offsetWidth; fadeBox.classList.add('on'); },
     toast, showPlace, menu, toggleMenu: () => (topModal() ? topModal().close() : menu()), report, settings, modal, closeAll() { for (const m of document.querySelectorAll('.od-modal')) m.close(); },
     root, gallerySlot,
     /** The Continue button; `meta` null hides it. */

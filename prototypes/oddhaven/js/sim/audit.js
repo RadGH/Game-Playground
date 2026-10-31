@@ -3,6 +3,7 @@
 
 import { NEVER } from './people.js';
 import { chainProblems } from './work.js';
+import { fireProblems } from './fire.js';
 
 const sum = list => list.reduce((a, b) => a + b, 0);
 
@@ -77,6 +78,7 @@ export function problems(sim) {
     if (h.start + sum(Object.values(h.ledger)) !== h.money) fail(`household ${h.id}: the books do not add up`);
   }
   chainProblems(c, fail);
+  fireProblems(c, fail);
   if (s.people.length !== c.k.population.people) fail('the population changed');
   return bad;
 }

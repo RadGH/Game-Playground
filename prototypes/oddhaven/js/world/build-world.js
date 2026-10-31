@@ -338,12 +338,16 @@ export function buildWorld(input) {
   }
   for (const t of trees) obj({ kind: 'tree', x: t.x, y: t.y, z: t.z, yaw: 0, s: t.s, shape: { t: 'cyl', r: 0.3 * t.s, h: 3.2 * t.s } });
 
+  // fire hydrants: one on a corner of every street junction, on the pavement
+  const hydrants = [];
+  for (const n of nodes) { if (n.edges.length < 3 || !n.town) continue; const d = lane.halfW + 1.3; hydrants.push([n.x + d, n.z + d]); }
+
   const world = {
     id: map.id, zone: map.zone, seed, size, cell, dim, heights, heightAt, normalAt, surfaceAt, waterAt, roadDistance, riverDistance,
     surface: null, objects, decor: [],
     roads: edges.map(e => ({ id: e.id, cls: e.cls, from: e.a, to: e.b, halfW: e.halfW, limit: e.limit, town: e.town, name: e.name, pts: e.pts })),
     roadGraph: { nodes: nodes.map(n => ({ id: n.id, x: n.x, z: n.z, y: n.y, town: n.town, edges: n.edges })), edges: edges.map((e, i) => ({ a: e.a, b: e.b, road: i })) },
-    towns, buildings, blocks, lamps, trees, bridge, footpaths, timber,
+    towns, buildings, blocks, lamps, trees, bridge, footpaths, timber, hydrants,
     river: { name: R.name, level: R.level, halfW: R.halfW, pts: riverPts },
     lane, speed: map.speed, sites: { labels: towns.map(t => ({ name: t.name, x: t.x, z: t.z })) },
   };

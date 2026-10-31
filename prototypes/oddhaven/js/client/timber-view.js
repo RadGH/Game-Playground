@@ -133,7 +133,7 @@ export function createTimberView({ THREE, scene, world, town }) {
     /** Someone with a log or boards on them, this frame. */
     carrying(list) { carried = list; },
     hit(i) { shake.set(i, 1); },
-    mark(x, z) { ring.visible = x != null; if (x != null) ring.position.set(x, Y + 0.09, z); },
+    mark(x, z, y = Y) { ring.visible = x != null; if (x != null) ring.position.set(x, y + 0.09, z); },
     update(dt, tick, seconds) {
       const site = town.mirror.site; if (!site) return;
       for (const [i, v] of shake) { const n = v - dt * 4; if (n <= 0) shake.delete(i); else shake.set(i, n); }

@@ -11,6 +11,8 @@ const LETTER = {
   newjob: e => ({ who: e.who, job: e.job, place: e.place }),
   stir: e => ({ a: e.a, b: e.b, stir: e.stir, ok: e.ok }),
   friends: e => ({ a: e.a, b: e.b }),
+  rescued: e => ({ who: e.who, person: e.person, place: e.place }),
+  discharged: e => ({ who: e.who }),
 };
 
 export function sendMail(c, h, k, facts) {

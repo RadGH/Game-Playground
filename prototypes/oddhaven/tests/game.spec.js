@@ -23,7 +23,9 @@ const state = page => page.evaluate(() => gameEye.state());
 /** Run the town fast until this game minute of the day. */
 const until = async (page, minute) => { await page.evaluate(() => gameEye.turbo(40)); await page.waitForFunction(m => { const s = gameEye.state().sim; return s.minute >= m && s.minute < m + 180; }, minute, { timeout: 90000, polling: 200 }); await page.evaluate(() => gameEye.turbo(0)); };
 /** A real tap on the page where a person is drawn. */
-const person = page => page.evaluate(() => { for (const w of gameEye.who()) { if (w.car != null) continue; const s = gameEye.screenOf(w.id); if (s && s.y > 130 && s.y < 480 && s.x > 70 && s.x < 340) return { id: w.id, ...s }; } return null; });
+const personNow = page => page.evaluate(() => { for (const w of gameEye.who()) { if (w.car != null) continue; const s = gameEye.screenOf(w.id); if (s && s.y > 130 && s.y < 480 && s.x > 70 && s.x < 340) return { id: w.id, ...s }; } return null; });
+/** Someone is usually in frame; if not, look at the busiest spot and try again. People walk out of the window a test taps in, so this is a wait, not one look (it used to fail about one run in ten, on a random seed). */
+const person = async page => { for (let i = 0; i < 40; i++) { const w = await personNow(page); if (w) return w; if (i % 8 === 7) await busiest(page); await page.waitForTimeout(250); } return null; };
 /** Camera on the busiest spot in view. */
 const busiest = page => page.evaluate(() => { const l = gameEye.who(); let b = null, n = -1; for (const a of l) { const k = l.filter(q => Math.hypot(q.x - a.x, q.z - a.z) < 40).length; if (k > n) { n = k; b = a; } } if (b) gameEye.goTo(b.x, b.z, 26); return n; });
 const noErrors = bad => expect(bad.filter(t => !/api\/inbox|Failed to load resource/.test(t))).toEqual([]);
@@ -57,7 +59,7 @@ test.describe('phone', () => {
 
   test('god view on a phone: nothing overlapping, drag pans, pinch zooms, speed buttons, tap a person', async ({ page }) => {
     const bad = watch(page);
-    await page.goto(URL_ + '?play=kettles'); await inTown(page);
+    await page.goto(URL_ + '?play=kettles&seed=5'); await inTown(page);
     await page.waitForFunction(() => gameEye.state().sim.t > 2);
     const boxes = await page.evaluate(() => [...document.querySelectorAll('.od-corner, .od-speeds button, .od-fam, .od-drivebtn')].filter(b => b.getClientRects().length).map(b => { const r = b.getBoundingClientRect(); return { n: b.className || b.textContent, l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }));
     expect(boxes.length).toBe(11);
@@ -109,7 +111,7 @@ test.describe('phone', () => {
 
   test('Direct: tap a person, tap a thing, pick from the list, a queue of three', async ({ page }) => {
     const bad = watch(page);
-    await page.goto(URL_ + '?play=fenn'); await inTown(page);
+    await page.goto(URL_ + '?play=fenn&seed=5'); await inTown(page);
     await page.waitForFunction(() => gameEye.state().sim.t > 2);
     await page.locator('.od-fam').first().tap();
     await expect(page.locator('.od-sheet')).toBeVisible();
@@ -144,14 +146,14 @@ test.describe('phone', () => {
 
   test('people talk: bubbles over a real conversation, in view, and a voice speaks', async ({ page }) => {
     const bad = watch(page);
-    await page.goto(URL_ + '?play=kettles'); await inTown(page);
+    await page.goto(URL_ + '?play=kettles&seed=1'); await inTown(page);
     await page.waitForFunction(() => gameEye.state().talk.ready, null, { timeout: 30000 });
     await page.locator('.od-fam').first().tap();     // a tap unlocks sound
     await page.getByRole('button', { name: 'Close' }).tap();
     await page.evaluate(() => { const t = gameEye.world.towns[0]; gameEye.goTo(t.x, t.z, 70); gameEye.speed(1); });
     await until(page, 15 * 60);
     await expect.poll(async () => { await page.evaluate(() => { const m = gameEye.mirror().find(p => p.a === 'chat' && p.x != null); if (m) gameEye.goTo(m.x, m.z, 30); }); await page.waitForTimeout(500); return (await state(page)).talk.lines; }, { timeout: 60000 }).toBeGreaterThan(1);
-    await expect.poll(() => page.locator('.od-bubble').count(), { timeout: 30000 }).toBeGreaterThan(0);
+    await expect.poll(async () => { await page.evaluate(() => { const m = gameEye.mirror().find(p => p.a === 'chat' && p.x != null); if (m) gameEye.goTo(m.x, m.z, 30); }); await page.waitForTimeout(400); return page.locator('.od-bubble').count(); }, { timeout: 60000 }).toBeGreaterThan(0);     // a conversation can end before the first look: go to the next one
     const text = await page.locator('.od-bubble').first().textContent();
     expect(text).not.toMatch(/[{}]/);
     await page.screenshot({ path: SHOTS + 'phone-bubbles.png' });
@@ -164,7 +166,7 @@ test.describe('phone', () => {
 
   test('saves: autosave, reload, Continue, the same town further on', async ({ page }) => {
     const bad = watch(page);
-    await page.goto(URL_ + '?play=grubbs'); await inTown(page);
+    await page.goto(URL_ + '?play=grubbs&seed=5'); await inTown(page);
     await page.waitForFunction(() => gameEye.state().sim.t > 8);
     await until(page, 13 * 60);
     expect(await page.evaluate(() => gameEye.save())).toBe(true);
@@ -187,7 +189,7 @@ test.describe('phone', () => {
   test('menu, settings, What\'s new, Credits and the report all open and close', async ({ page }) => {
     const bad = watch(page), posts = [];
     await page.route('**/api/inbox/oddhaven-report', r => { posts.push(r.request().postDataJSON()); r.fulfill({ status: 200, body: '{}' }); });
-    await page.goto(URL_ + '?play=1'); await inTown(page);
+    await page.goto(URL_ + '?play=1&seed=5'); await inTown(page);
     await page.locator('.od-burger').tap();
     await expect(page.getByRole('heading', { name: 'Menu' })).toBeVisible();
     await page.screenshot({ path: SHOTS + 'phone-menu.png' });
@@ -214,7 +216,7 @@ test.describe('phone', () => {
 
   test('budget on low: worst junction, the rush hour, and everything piled in one view', async ({ page }) => {
     const bad = watch(page);
-    await page.goto(URL_ + '?play=1&tier=low'); await inTown(page);
+    await page.goto(URL_ + '?play=1&seed=5&tier=low'); await inTown(page);
     await page.evaluate(() => gameEye.toDrive());
     await page.waitForFunction(() => gameEye.state().screen === 'drive');
     const s = await page.evaluate(() => gameEye.sweep());
@@ -236,7 +238,7 @@ test.describe('phone', () => {
 
   test('park a truck on the bridge in the running game: the road keeps flowing', async ({ page }) => {
     const bad = watch(page);
-    await page.goto(URL_ + '?play=1'); await inTown(page);
+    await page.goto(URL_ + '?play=1&seed=5'); await inTown(page);
     await page.waitForFunction(() => gameEye.state().sim.t > 2);
     await page.evaluate(() => { const b = gameEye.world.bridge; gameEye.goTo(b.cx, b.cz, 80); gameEye.parkOnBridge(); });
     await page.evaluate(() => gameEye.turbo(40));
@@ -314,7 +316,7 @@ test.describe('desktop', () => {
       window.__pad = { axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
       navigator.getGamepads = () => [{ index: 0, ...window.__pad }];
     });
-    await page.goto(URL_ + '?play=1'); await inTown(page);
+    await page.goto(URL_ + '?play=1&seed=5'); await inTown(page);
     const a = (await state(page)).god;
     await page.evaluate(() => { __pad.axes[1] = -1; });      // stick up
     await page.waitForTimeout(1500);

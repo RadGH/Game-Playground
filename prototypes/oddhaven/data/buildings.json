@@ -21,7 +21,7 @@
     "park": { "role": "public", "tags": ["park"], "slots": { "work": 2 }, "jobs": { "gardener": 2 } },
     "office": { "role": "work", "slots": { "work": 14 }, "jobs": { "office_clerk": 10, "accountant": 4 } },
     "school": { "role": "work", "slots": { "work": 10 }, "jobs": { "teacher": 8, "caretaker": 2 } },
-    "clinic": { "role": "work", "slots": { "work": 9 }, "jobs": { "nurse": 6, "doctor": 3 } },
+    "clinic": { "role": "work", "tags": ["clinic"], "slots": { "work": 9 }, "jobs": { "nurse": 6, "doctor": 3 } },
     "fire_station": { "role": "work", "slots": { "work": 9 }, "jobs": { "firefighter": 9 } },
     "police_station": { "role": "work", "slots": { "work": 9 }, "jobs": { "officer": 9 } },
     "garage": { "role": "work", "slots": { "work": 5 }, "jobs": { "mechanic": 5 } },

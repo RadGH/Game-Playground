@@ -147,6 +147,14 @@ body.od-playing .od-speedo { top: calc(112px + var(--safe-t)); left: 10px; right
 body:not(.od-playing) .od-job { display: none; }
 /* town view: the phone under the ! corner, and the top of Happening now */
 .od-phonebtn { position: fixed; right: 10px; top: calc(62px + var(--safe-t)); width: 46px; height: 46px; border: 0; border-radius: 12px; background: rgba(28,39,48,0.72); font-size: 22px; z-index: 19; }
+.od-moment { position: fixed; left: 10px; right: 10px; top: calc(112px + var(--safe-t)); max-width: 460px; margin: 0 auto; padding: 8px 10px; display: flex; gap: 8px; align-items: center; border-radius: 14px; background: rgba(120, 34, 24, 0.94); color: #fff; z-index: 24; box-shadow: 0 3px 14px rgba(0,0,0,0.4); }
+.od-moment[hidden] { display: none; }
+.od-mtext { flex: 1; min-width: 0; font-size: 15px; line-height: 1.25; } .od-mtext span { display: block; font-weight: 700; } .od-mtext small { display: block; opacity: 0.85; font-size: 13px; }
+.od-mbtns { display: flex; flex-direction: column; gap: 4px; } .od-mbtns button { min-height: 44px; min-width: 76px; border: 0; border-radius: 10px; font-weight: 700; font-size: 13px; }
+.od-mjump { background: #ffd23c; color: #1c2730; } .od-mno { background: rgba(255,255,255,0.18); color: #fff; }
+.od-fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 40; } .od-fade.on { animation: od-fade 0.7s ease-out; }
+@keyframes od-fade { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+.od-sheet-lead { margin: 4px 0; font-size: 22px; line-height: 1.1; letter-spacing: 0.01em; }
 .od-now { position: fixed; left: 66px; right: 66px; top: calc(62px + var(--safe-t)); max-width: 420px; min-height: 44px; margin: 0 auto; padding: 4px 12px; border: 0; border-radius: 12px; background: rgba(28,39,48,0.72); color: #fff; font-size: 13px; text-align: left; z-index: 18; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .od-ghint { top: calc(112px + var(--safe-t)); }
 .od-stirline { position: fixed; height: 4px; margin-top: -2px; border-radius: 2px; background: var(--sun); transform-origin: 0 50%; pointer-events: none; z-index: 21; }

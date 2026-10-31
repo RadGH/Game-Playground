@@ -23,10 +23,11 @@ export function createGodHud({ parent, game, portrait }) {
   const pic = el('img', { class: 'od-face', alt: '' }), name = el('h3'), sub = el('small'), doing = el('p', { class: 'od-doing' }), mood = el('span', { class: 'od-mood' });
   const bars = el('div', { class: 'od-needs' }), queue = el('div', { class: 'od-queue' });
   const barEls = {};
-  const tell = el('button', { type: 'button', class: 'od-sbtn go', text: 'Tell them', on: { click: () => game.tellSelf() } });
+  const take = el('button', { type: 'button', class: 'od-sbtn go', text: 'Take over', on: { click: () => game.takeOver(game.selected) } });
+  const tell = el('button', { type: 'button', class: 'od-sbtn', text: 'Tell them', on: { click: () => game.tellSelf() } });
   const follow = el('button', { type: 'button', class: 'od-sbtn', text: 'Follow', on: { click: () => game.toggleFollow() } });
   const closeB = el('button', { type: 'button', class: 'od-sbtn', text: 'Close', on: { click: () => game.deselect() } });
-  sheet.append(el('div', { class: 'od-shead' }, pic, el('div', { class: 'od-who' }, name, sub, mood)), doing, bars, queue, el('div', { class: 'od-sbtns' }, tell, follow, closeB));
+  sheet.append(el('div', { class: 'od-shead' }, pic, el('div', { class: 'od-who' }, name, sub, mood)), doing, bars, queue, el('div', { class: 'od-sbtns' }, take, tell, follow, closeB));
 
   let shownId = -1;
   const self = {

@@ -18,12 +18,22 @@ export function startDrive(c, p, a, b, from, to, carId) {
   p.trip = { mode: 'drive', id: trip.id, from, to };
 }
 
+/** Everyone a player runs who is standing or driving in a lane, by directed road: rail cars treat them like a car in front. */
+function blockersByKey(c) {
+  const s = c.s, map = new Map();
+  const put = (key, at, len) => { let l = map.get(key); if (!l) map.set(key, l = []); l.push({ at, len }); };
+  for (const row of s.live) if (row.key >= 0) put(row.key, row.at, row.len);
+  for (const id of s.held) { const h = s.people[id].hold; if (h && h.car < 0 && h.key >= 0) put(h.key, h.at, c.k.control.personMeters); }
+  return map;
+}
+
 function finish(c, trip) {
   const s = c.s, p = s.people[trip.driver];
   if (trip.car >= 0) s.cars[trip.car].at = trip.to;
   trip.done = true;
   s.stats.trips++;
   carArrived(c, p);
+  for (const id of trip.riders || []) carArrived(c, s.people[id]);
 }
 
 /** Where the next thing that would stop a car is, along its route: { s, end } of the first obstacle ahead, or null. */
@@ -35,6 +45,14 @@ function obstacleAhead(c, trip, r, limit) {
       if ((st.key >> 1) !== o.edgeIndex) continue;
       const fwd = st.key & 1;
       const along = st.start + (fwd ? o.pos : st.len - o.pos);
+      if (along + o.len / 2 < trip.s || along - trip.s > limit) continue;
+      if (!best || along < best.s) best = { s: along, end: along + o.len / 2 };
+    }
+  }
+  if (c.s.live.length || c.s.held.length) {
+    const blockers = blockersByKey(c);
+    for (let i = trip.e; i < r.steps.length; i++) for (const o of blockers.get(r.steps[i].key) || []) {
+      const along = r.steps[i].start + o.at;
       if (along + o.len / 2 < trip.s || along - trip.s > limit) continue;
       if (!best || along < best.s) best = { s: along, end: along + o.len / 2 };
     }
@@ -86,7 +104,7 @@ export function stepTraffic(c) {
     list.sort((a, b) => b._p - a._p || a.id - b.id);
     for (let i = list.length - 1; i >= 0; i--) if (list[i].ghost <= t) { tail.set(key, list[i]._p); break; }
   }
-  const obs = c.obstaclesByKey(s.obstacles);
+  const obs = c.obstaclesByKey(s.obstacles), blockers = s.live.length || s.held.length ? blockersByKey(c) : null;
   for (const [key, list] of groups) {
     let ahead = -1;
     for (const trip of list) {
@@ -104,6 +122,11 @@ export function stepTraffic(c) {
           const front = o.at - o.len / 2;
           if (front >= pos - k.carLength) gap = Math.min(gap, front - pos);
         }
+        // a player's car or a player on foot: the same rule, and the follower's own speed keeps the gap as they move off
+        for (const o of blockers?.get(key) || []) {
+          const front = o.at - o.len / 2;
+          if (front >= pos - k.carLength) gap = Math.min(gap, front - pos);
+        }
         const toEnd = st.len - pos, nextStep = r.steps[trip.e + 1];
         if (nextStep && toEnd < k.junctionLookahead) {
           if (st.junction && trip.token !== st.endNode) {
@@ -114,6 +137,7 @@ export function stepTraffic(c) {
           const room = tail.get(nextStep.key);
           if (room !== undefined) gap = Math.min(gap, toEnd + room - k.carLength);
           for (const o of obs.get(nextStep.key) || []) gap = Math.min(gap, toEnd + o.at - o.len / 2);
+          for (const o of blockers?.get(nextStep.key) || []) gap = Math.min(gap, toEnd + o.at - o.len / 2);
         }
       }
       const want = Math.min(st.speed, Math.max(0, (gap - k.minGap) / k.headwaySeconds));

@@ -93,6 +93,17 @@
     "friendsAt": 40,
     "backgroundChance": 0.3
   },
+  "control": {
+    "partyMax": 4,
+    "maxLiveCars": 6,
+    "doorMeters": 8,
+    "personMeters": 1.5,
+    "visitMeters": 6,
+    "diaryCap": 8,
+    "recapRows": 8,
+    "carFetchInvoice": 5,
+    "carSeats": { "sedan": 4, "trail_jeep": 3, "motorcycle": 1, "dune_buggy": 2, "semi_truck": 2 }
+  },
   "log": { "cap": 400 },
   "saves": { "catchUpDays": 7 }
 }

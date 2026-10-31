@@ -37,6 +37,20 @@ Speeds are 0, 1, 2 and 4 (`driver.js`); `setTestSpeed` is any multiple, for test
 | `placeObstacle` | `edge, pos?, len?, dir?` | a parked truck; `dir` 0 both ways, 1 a to b, -1 b to a |
 | `clearObstacle` | `id` | ids count from 1 in order placed |
 
+M2, in `control.js` (every one takes `owner`, default `solo`; a room stamps it):
+
+| kind | fields | |
+|---|---|---|
+| `take` | `who, x?, z?, h?` | stop deciding for them; from any state. Emits `took.done`, with `live` if they were driving |
+| `partyAdd` | `who` | the same, as a follower (`control.partyMax`) |
+| `release` | `who?` | hand back one, or everyone the owner holds; emits `recap`, `car.back` or `car.gone` |
+| `releaseAll` | | everyone (loading a save made mid-play) |
+| `pos` | `people: [[who,x,z,h,edge?,fwd?,at?]], cars: [[id,x,z,yaw,v,edge?,fwd?,at?]]` | from the browser that runs them. `edge` = the lane they are on, which is what traffic reads |
+| `carIn` / `carOut` | `who, car` | seats are `control.carSeats`; a full car emits `car.full` |
+| `summon` | `car, x, z, yaw` | a parked household car comes out, driverless |
+| `swap` | `who` | the party's front person changes; one car, the two swap seats |
+| `liveAdd` / `liveDrop` | `model` / `id` | the free test car, so it counts to traffic too |
+
 A bad command never throws; it emits `cmd.refused`.
 
 ## Events
@@ -44,6 +58,15 @@ A bad command never throws; it emits `cmd.refused`.
 From `drainEvents()`, each `{ kind, t, ... }`. `act` (L0 only), `talk {a,b,tone}`, `car.reset {trip,reason,s}`, `order.done`,
 `order.failed`, `obstacle`, `cmd.refused`. These also go in the saved, capped log `state.log`: `tow`, `bills`, `late`,
 `promoted`, `mishap`, `quarrel`, `friends`, `hardship`.
+
+## Being played (M2)
+
+A held person has `trip: {mode:'held'}`, `wake: NEVER` and `p.hold`; their needs keep falling. `s.held` lists them, `s.live` lists cars off the
+rails. Live rows and held people on a lane are blockers in `traffic.js`: same gap rule as a car in front, same 20 s reset, and
+`obstacleAhead` takes a reset car past them. Hand back: on a lane, a live car becomes a trip on a route that starts on that road
+(`@edge:f>node`, `roads.routeAlong`, never doubles back); off a lane it fades onto the nearest road. On foot: within `doorMeters` of a door
+they are there; otherwise a walk trip with `ox, oz` from exactly where they stand. Anyone in the back rides (`trip.mode 'ride'`, `trip.riders`).
+`p.diary` keeps the last few things everyone did. `room.js` runs all this for several clients with the Worker's messages.
 
 ## How it works
 
@@ -62,5 +85,5 @@ From `drainEvents()`, each `{ kind, t, ... }`. `act` (L0 only), `talk {a,b,tone}
 
 ## Not here yet
 
-Taking control (M2 adds it; `driver.setControlled` is ready), passengers (one person a car), buses, mechanisms, interiors,
+Buses, mechanisms, interiors,
 memories, relations beyond the six numbers. `job.physical` is data only until M4.

@@ -17,9 +17,16 @@ import { stepTraffic, flipCar, clearCar, buildObstacleIndex } from './traffic.js
 import { updateLevels, positionOf } from './levels.js';
 import { runBills } from './economy.js';
 import { say } from './log.js';
+import { controlCommand, releaseAll } from './control.js';
 import { hashString } from './rng.js';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
+
+/** A save from before M2: everything new starts empty. */
+function upgrade(s) {
+  if (s.v === 1) { s.v = 2; s.live = []; s.held = []; s.nextLive = 1; }
+  return s;
+}
 
 function buildContext(data, town) {
   const k = data.balance, needIds = data.actions.needs;
@@ -38,6 +45,7 @@ function buildContext(data, town) {
     quirkById: Object.fromEntries(data.people.quirks.map(r => [r.id, r])),
     feelingIds: data.people.feelings,
     noRefill: new Float64Array(needIds.length),
+    carSeats: { ...k.control.carSeats },
     staff: {}, rates: [], bias: [], out: [], s: null,
   };
   c.obstaclesByKey = buildObstacleIndex(c);
@@ -61,6 +69,7 @@ function newState(c, seed) {
     v: SAVE_VERSION, townId: c.town.id, seed, rng: seed | 0, t: 0,
     people: [], households: [], cars: [], trips: [], nextTrip: 1,
     slots: c.places.map(() => ({})), obstacles: [], nextObstacle: 1, junctions: {},
+    live: [], held: [], nextLive: 1,
     focus: { points: [], party: [] },
     log: [], output: {}, visits: {}, stats: { trips: 0, resets: 0, billsRun: 0 },
   };
@@ -72,7 +81,7 @@ function newState(c, seed) {
 export function createSim({ seed = 1, data, town, save = null }) {
   const c = buildContext(data, town);
   if (save) {
-    const parsed = typeof save === 'string' ? JSON.parse(save) : save;
+    const parsed = upgrade(typeof save === 'string' ? JSON.parse(save) : save);
     if (parsed.v !== SAVE_VERSION) throw new Error(`save: version ${parsed.v}, this game reads ${SAVE_VERSION}`);
     if (parsed.townId !== town.id) throw new Error(`save: made on town ${parsed.townId}, loaded on ${town.id}`);
     delete parsed.savedAt;
@@ -118,7 +127,7 @@ export function createSim({ seed = 1, data, town, save = null }) {
         return;
       }
       case 'clearObstacle': s.obstacles = s.obstacles.filter(o => o.id !== cmd.id); return;
-      default: refuse('unknown command');
+      default: if (!controlCommand(c, cmd)) refuse('unknown command');
     }
   }
 
@@ -151,6 +160,7 @@ export function createSim({ seed = 1, data, town, save = null }) {
     save: (now = null) => JSON.stringify({ ...c.s, savedAt: now }),
     /** Run the town forward after time away, background only, capped. */
     catchUp(realMs) {
+      releaseAll(c);     // nobody is at the wheel while the town runs on without you
       const max = K.saves.catchUpDays * clock.ticksPerDay;
       const n = Math.min(max, Math.floor(realMs / 1000 * clock.tps));
       const keep = c.s.focus;

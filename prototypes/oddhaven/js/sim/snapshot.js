@@ -11,9 +11,8 @@ const dp2 = v => Math.round(v * 100) / 100;
 
 function tripView(trip) {
   if (!trip) return null;
-  return trip.mode === 'walk'
-    ? { mode: 'walk', route: trip.route, start: trip.start, end: trip.end, from: trip.from, to: trip.to }
-    : { mode: 'drive', id: trip.id, to: trip.to };
+  if (trip.mode === 'walk') return { mode: 'walk', route: trip.route, start: trip.start, end: trip.end, from: trip.from, to: trip.to, ...(trip.ox !== undefined ? { ox: trip.ox, oz: trip.oz } : null) };
+  return { mode: trip.mode, id: trip.id, to: trip.to };
 }
 
 export function createSnapshotter(sim) {
@@ -39,8 +38,10 @@ export function createSnapshotter(sim) {
       if (was.w !== w) { row.w = w; row.op = w === null ? 0 : p.f[w]?.[1] ?? 0; }
       const ord = p.act?.ordered ? 1 : 0;
       if (was.ord !== ord) row.ord = ord;
+      const hold = p.hold ? `${p.hold.owner}|${p.hold.kind}|${p.hold.car}|${p.hold.seat}` : '';
+      if (was.hold !== hold) row.hold = p.hold ? { owner: p.hold.owner, kind: p.hold.kind, car: p.hold.car, seat: p.hold.seat } : null;
       if (Object.keys(row).length > 1) people.push(row);
-      last.set(p.id, { lv: p.lv, a, at: p.at, tripKey, x, z, mood, w, ord });
+      last.set(p.id, { lv: p.lv, a, at: p.at, tripKey, x, z, mood, w, ord, hold });
     }
     const gone = [];
     for (const id of last.keys()) if (!seen.has(id)) { gone.push(id); last.delete(id); }
@@ -53,7 +54,9 @@ export function createSnapshotter(sim) {
       const model = trip.car >= 0 ? s.cars[trip.car].model : c.d.people.taxiModel;
       cars.push([trip.id, model, trip.route, dp1(trip.s), dp1(trip.v), trip.state === 'flipped' ? 1 : trip.ghost > t ? 2 : 0, trip.driver, trip.car]);
     }
-    const snap = { type: 'snap', t, day: c.clock.day(t), minute: Math.floor(c.clock.minute(t)), people, gone, cars, events };
+    for (const e of events) { const id = e.route ?? e.live?.route; if (id) wantRoute(id); }
+    const live = s.live.map(r => [r.id, r.model, r.x, r.z, r.yaw, r.v, r.driver, r.car, r.owner]);
+    const snap = { type: 'snap', t, day: c.clock.day(t), minute: Math.floor(c.clock.minute(t)), people, gone, cars, live, events };
     if (pending.size) { snap.routes = Object.fromEntries(pending); pending.clear(); }
     return snap;
   }
@@ -71,9 +74,9 @@ export function createSnapshotter(sim) {
 
 /** The client's side: apply snapshots to a plain mirror of the visible town. */
 export function createMirror() {
-  const mirror = { t: 0, day: 0, minute: 0, people: new Map(), cars: [], routes: new Map() };
+  const mirror = { t: 0, day: 0, minute: 0, people: new Map(), cars: [], live: [], routes: new Map() };
   mirror.apply = snap => {
-    mirror.t = snap.t; mirror.day = snap.day; mirror.minute = snap.minute; mirror.cars = snap.cars;
+    mirror.t = snap.t; mirror.day = snap.day; mirror.minute = snap.minute; mirror.cars = snap.cars; mirror.live = snap.live || [];
     for (const row of snap.people) { const had = mirror.people.get(row.i); if (had) Object.assign(had, row); else mirror.people.set(row.i, { ...row }); }
     for (const id of snap.gone) mirror.people.delete(id);
     for (const [id, r] of Object.entries(snap.routes || {})) mirror.routes.set(id, r);
@@ -89,7 +92,7 @@ export function rosterOf(c) {
     townId: s.townId, seed: s.seed,
     clock: { ticksPerSecond: c.clock.tps, ticksPerDay: c.clock.ticksPerDay, minutesPerTick: c.clock.minPerTick },
     needs: c.needIds,
-    households: s.households.map(h => ({ id: h.id, name: h.name, home: h.home, members: h.members, ties: h.ties, cars: h.cars, autonomy: h.autonomy, premade: h.premade ?? null })),
+    households: s.households.map(h => ({ id: h.id, name: h.name, home: h.home, members: h.members, ties: h.ties, cars: h.cars, carModels: h.cars.map(id => s.cars[id].model), autonomy: h.autonomy, premade: h.premade ?? null })),
     people: s.people.map(p => ({ id: p.id, name: p.name, gender: p.gender, race: p.race, look: p.look, age: p.age, traits: p.traits, quirks: p.quirks, household: p.household, home: p.home, job: p.job, work: p.work, retired: p.retired, schedule: p.sch, premade: p.premade ?? null })),
     places: c.places.map(p => ({ id: p.id, building: p.building, unit: p.unit, kind: p.kind, role: p.role, x: p.x, z: p.z, zone: p.zone, slots: p.caps, hours: p.hours, tags: p.tags, name: p.name })),
     actions: Object.fromEntries(Object.values(c.actionById).map(a => [a.id, { label: a.label, verb: a.verb || a.label, tags: a.tags || [], site: a.site, minutes: a.minutes, cost: a.cost || 0, outdoors: !!a.outdoors }])),
@@ -106,6 +109,6 @@ export function inspectPerson(c, id) {
   const feelings = Object.entries(p.f).map(([o, row]) => ({ person: Number(o), ...Object.fromEntries(names.map((n, i) => [n, row[i]])) }));
   return {
     id, needs: Object.fromEntries(c.needIds.map((n, i) => [n, dp2(peekNeeds(c, p)[i])])), mood: dp2(p.mood), moodlets: p.moodlets, orders: p.orders,
-    act: p.act, at: p.at, trip: p.trip, level: p.lv, shifts: p.shifts, xp: p.xp, money: h.money, bill: h.bill, autonomy: h.autonomy, feelings,
+    act: p.act, at: p.at, trip: p.trip, cars: h.cars.map(id => ({ id, model: s.cars[id].model, at: s.cars[id].at })), hold: p.hold ?? null, diary: p.diary ?? [], level: p.lv, shifts: p.shifts, xp: p.xp, money: h.money, bill: h.bill, autonomy: h.autonomy, feelings,
   };
 }

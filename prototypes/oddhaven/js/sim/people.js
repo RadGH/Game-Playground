@@ -68,7 +68,7 @@ export function nextShift(c, p) {
 
 // ---- starting and ending
 
-function endTrip(c, p) {
+export function endTrip(c, p) {
   const trip = p.trip;
   p.trip = null;
   p.at = trip.to;
@@ -101,7 +101,7 @@ function travel(c, p, to, goal) {
   p.wake = end;
 }
 
-function finishAct(c, p) {
+export function finishAct(c, p) {
   const act = p.act;
   if (!act) return;
   settle(c, p);
@@ -141,6 +141,7 @@ function startAct(c, p, a, place, until, extra = null) {
   p.since = t;
   p.wake = until;
   p.last = a.id;
+  if (a.id !== 'idle') { (p.diary ||= []).push([t, a.id, place]); if (p.diary.length > c.k.control.diaryCap) p.diary.shift(); }
   if (a.site !== 'home' && a.site !== 'here' && a.id !== 'work') c.s.visits[placeRec.kind] = (c.s.visits[placeRec.kind] || 0) + 1;
   if (p.lv === 0) say(c, 'act', { who: p.id, a: a.id });
 }
@@ -273,6 +274,7 @@ function runOrder(c, p) {
   else if (o.kind === 'home') goal = { a: 'idle', place: p.home, until: c.s.t + travelTicks(c, p, p.at, p.home) + c.clock.ticks(c.k.autonomy.idleMinutes) };
   else if (o.kind === 'chat') {
     const other = c.s.people[o.person];
+    if (other.hold) { say(c, 'order.failed', { who: p.id, order: o }); return false; }   // somebody is playing them: they cannot be cornered
     if (other.at === p.at) { joinChat(c, p, other); say(c, 'order.done', { who: p.id, kind: o.kind }); return true; }
     // They are elsewhere: go to them, and look again on arrival. They may have moved on, so give up after a few tries.
     o.tries = (o.tries || 0) + 1;
@@ -320,7 +322,7 @@ function decide(c, p) {
 export function wakeUp(c, p) {
   const t = c.s.t;
   if (p.trip) {
-    if (p.trip.mode === 'drive') { p.wake = NEVER; return; }
+    if (p.trip.mode !== 'walk') { p.wake = NEVER; return; }
     if (t < p.trip.end) { p.wake = p.trip.end; return; }
     endTrip(c, p);
   }

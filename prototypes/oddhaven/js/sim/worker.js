@@ -1,12 +1,13 @@
 // The sim in a module Worker (solo play). The room server drives the same sim through driver.js.
 //   const w = new Worker(new URL('./sim/worker.js', import.meta.url), { type: 'module' });
 //
-// In:  { type:'init', seed?, town?, save? (JSON text or gzip bytes), data?, awayMs? (real time since the save: the town catches up) }   no town = fake-town.js; no data = fetch data/
+// In:  { type:'init', seed?, town?, save? (JSON text or gzip bytes), data?, awayMs? (real time since the save: the town catches up), paused? }   no town = fake-town.js; no data = fetch data/
 //      { type:'cmd', cmd }        a sim command (README-sim.md)
 //      { type:'speed', x }        0 1 2 4, solo god view only
 //      { type:'control', on }     someone took control: holds speed at 1x
 //      { type:'inspect', id }     details panel for one person
 //      { type:'save', id, now? }  ask for a save
+//      { type:'saveText', id }    the plain text and hash of the state (moving a save to a room, tests)
 //      { type:'step', n }         run n ticks now, then a snapshot (tests)
 //      { type:'turbo', x }        any speed multiple, tests only
 //      { type:'health' }          the audit: { problems, stuck, trips, resets }
@@ -37,8 +38,9 @@ async function init(msg) {
   sim = createSim({ seed: msg.seed ?? 1, data, town, save });
   const away = msg.awayMs ? sim.catchUp(msg.awayMs) : 0;
   driver = createDriver({ sim, post, timer: () => performance.now() });
+  if (msg.paused) driver.setSpeed(0);
   watch = createStuckWatch(sim); watched = sim.t;
-  post({ type: 'ready', roster: driver.roster(), caughtUp: away });
+  post({ type: 'ready', roster: driver.roster(), caughtUp: away, hash: sim.hash(), t: sim.t });
   driver.resend();
   let beat = 0;
   timer = setInterval(() => {
@@ -60,6 +62,7 @@ self.addEventListener('message', async ({ data: msg }) => {
     else if (msg.type === 'resend') driver.resend();
     else if (msg.type === 'turbo') driver.setTestSpeed(msg.x);
     else if (msg.type === 'health') post({ type: 'health', id: msg.id, problems: problems(sim), stuck: watch.found.slice(0, 12), stuckCount: watch.found.length, t: sim.t, day: sim.clock.day(sim.t), trips: sim.state.trips.length, resets: sim.state.stats.resets, tripsDone: sim.state.stats.trips, billsRun: sim.state.stats.billsRun, poorest: Math.min(...sim.state.households.map(h => h.money)) });
+    else if (msg.type === 'saveText') post({ type: 'savedText', id: msg.id, text: sim.save(msg.now ?? null), hash: sim.hash() });
     else if (msg.type === 'save') {
       const text = sim.save(msg.now ?? null), bytes = await gzipText(text);
       post({ type: 'saved', id: msg.id, bytes: bytes.buffer, size: bytes.length }, [bytes.buffer]);

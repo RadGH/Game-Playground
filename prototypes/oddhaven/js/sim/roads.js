@@ -13,6 +13,7 @@ export function createRoads(town) {
     for (let k = 1; k < pts.length; k++) len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
     return { i, id: e.id, a, b, pts, len: e.length || len, speed: e.speed || 14, oneWay: !!e.oneWay };
   });
+  const edgeBy = new Map(edges.map(e => [e.id, e]));
   const out = Array.from({ length: N }, () => []);
   for (const e of edges) {
     out[e.a].push({ to: e.b, e, fwd: true });
@@ -60,6 +61,46 @@ export function createRoads(town) {
     const legs = [];
     for (let n = b; n !== a; n = t.via[n].from) legs.push(t.via[n]);
     legs.reverse();
+    r = assemble(id, aId, bId, a, legs);
+    routes.set(id, r);
+    return r;
+  }
+
+  /** A route for a car that is already part way along a road: that road first, then the shortest way to `destId` that
+   *  never turns back on itself except at a dead end (the lanes have no U-turn link anywhere else). Id: `@edge:f>node`. */
+  function routeAlong(edgeId, fwd, destId) {
+    const id = `@${edgeId}:${fwd ? 'f' : 'b'}>${destId}`;
+    let r = routes.get(id);
+    if (r) return r;
+    const e0 = edgeBy.get(edgeId), dest = index.get(destId);
+    if (!e0 || dest === undefined) return null;
+    const endOf = (e, f) => (f ? e.b : e.a), key = (e, f) => e.i * 2 + (f ? 1 : 0);
+    const dist = new Map([[key(e0, fwd), 0]]), via = new Map(), open = [[0, e0, !!fwd]], closed = new Set();
+    let goal = null;
+    while (open.length) {
+      let m = 0;
+      for (let i = 1; i < open.length; i++) if (open[i][0] < open[m][0]) m = i;
+      const [d, e, f] = open.splice(m, 1)[0], k = key(e, f);
+      if (closed.has(k)) continue;
+      closed.add(k);
+      const u = endOf(e, f);
+      if (u === dest) { goal = [e, f]; break; }
+      const on = out[u].filter(st => st.e !== e), list = on.length ? on : out[u];
+      for (const st of list) {
+        const nk = key(st.e, st.fwd), nd = d + st.e.len;
+        if (nd < (dist.get(nk) ?? Infinity)) { dist.set(nk, nd); via.set(nk, [e, f]); open.push([nd, st.e, st.fwd]); }
+      }
+    }
+    if (!goal) return null;
+    const legs = [];
+    for (let at = goal; at; at = via.get(key(at[0], at[1]))) legs.push({ e: at[0], fwd: at[1] });
+    legs.reverse();
+    r = assemble(id, nodes[fwd ? e0.a : e0.b].id, destId, fwd ? e0.a : e0.b, legs);
+    routes.set(id, r);
+    return r;
+  }
+
+  function assemble(id, aId, bId, a, legs) {
     let s = 0, seconds = 0;
     const steps = [], points = [[nodes[a].x, nodes[a].z]], cum = [0];
     for (const leg of legs) {
@@ -75,9 +116,7 @@ export function createRoads(town) {
       s += e.len;
       seconds += e.len / e.speed;
     }
-    r = { id, from: aId, to: bId, steps, points, cum, length: s, seconds };
-    routes.set(id, r);
-    return r;
+    return { id, from: aId, to: bId, steps, points, cum, length: s, seconds };
   }
 
   /** A route from its id, for loaded saves and the client. */
@@ -86,6 +125,7 @@ export function createRoads(town) {
     if (hit) return hit;
     const cut = id.indexOf('>');
     const parse = v => (index.has(v) ? v : index.has(Number(v)) ? Number(v) : v);
+    if (id[0] === '@') { const colon = id.lastIndexOf(':', cut); return routeAlong(id.slice(1, colon), id[colon + 1] === 'f', parse(id.slice(cut + 1))); }
     return route(parse(id.slice(0, cut)), parse(id.slice(cut + 1)));
   }
 
@@ -100,7 +140,7 @@ export function createRoads(town) {
     return { x: a[0] + (b[0] - a[0]) * f, z: a[1] + (b[1] - a[1]) * f, heading: Math.atan2(b[0] - a[0], b[1] - a[1]) };
   }
 
-  return { distance, route, byId, at, edges, nodeIndex: index, degree, edgeById: id => edges.find(e => e.id === id) };
+  return { distance, route, routeAlong, byId, at, edges, nodeIndex: index, degree, nodes, edgeById: id => edgeBy.get(id) };
 }
 
 const less = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);

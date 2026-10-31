@@ -19,7 +19,12 @@ export function createDriver({ sim, post, maxStepsPerPump = 16, timer = null }) 
       if (timer) { const ms = timer() - start; times.count++; times.total += ms; if (ms > times.max) times.max = ms; }
     }
   }
-  function flush() { post(snaps.snapshot(sim.drainEvents())); }
+  const clients = new Map();   // a room: everybody gets their own snapshots, because each has seen different things
+  function flush() {
+    const events = sim.drainEvents();
+    post?.(snaps.snapshot(events));
+    for (const [send, sn] of clients) send(sn.snapshot(events));
+  }
 
   return {
     get speed() { return controlled ? Math.min(speed, 1) : testSpeed || speed; },
@@ -46,5 +51,8 @@ export function createDriver({ sim, post, maxStepsPerPump = 16, timer = null }) 
     roster: () => rosterOf(sim.context),
     inspect: id => inspectPerson(sim.context, id),
     resend() { snaps.resend(); flush(); },
+    /** Another client of the same sim (js/sim/room.js). Their first snapshot is whole. */
+    addClient(send) { clients.set(send, createSnapshotter(sim)); },
+    removeClient(send) { clients.delete(send); },
   };
 }

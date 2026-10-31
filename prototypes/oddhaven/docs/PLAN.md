@@ -42,7 +42,7 @@ Where this file and those disagree, this file wins. "Oddhaven" is a working titl
 
 | Area | Decision |
 |---|---|
-| World | 3,072 m square, 4 m height grid. Two cities 140 m radius, about 2.3-2.8 km apart. Car between them ~105 s, walk ~7 min. |
+| World | 3,072 m square, 4 m height grid. Two cities 140 m radius, about 2.3-2.8 km apart. Car between them ~105 s. Walking pace is 2.6 m/s (M1 changed it from 6, which looked like a sprint), so townsfolk take ~15 min on foot; a player jogs at 5.2 m/s, ~7.5 min. |
 | Positions | `{zone, x, z}`-friendly, ids free of coordinates, from M1: insurance for the bigger map and planet. |
 | Sim | 4 Hz, 300 residents, under 5 ms a tick on a phone. Worker solo, Node room online. Module Worker has no importmap: the sim never imports `three`. |
 | People, detail levels | L0 full body, L1 stand-in near the camera, L2 schedule-only in the background (households live but draw nothing, like the brief asks). Rank by what the camera is centred on, not by distance. |
@@ -56,7 +56,7 @@ Where this file and those disagree, this file wins. "Oddhaven" is a working titl
 | Combat | New small system using `combat-feel.js` and `creatures.js`. Three buttons on the phone. |
 | Words | Lingo with `grammar.add` packs. Only visible conversations make text; background people swap small numbers. Replace the `Math.random` in `relations.js:36` by an opt-in rng. |
 | Voice | One interface: `createVoice().speak()` + adapters + an engine-neutral voice profile, so a better engine is one new file. Short barks by default, babble for strangers, full speech for the household. |
-| Co-op | The sim is authoritative; the controlled person and their car run in that player's browser (as Roverlands does), mapped to its `give` ownership. Empty rooms sleep and catch up on load. Ports 8560-8563. Target 2 KB a tick. |
+| Co-op | Dev rooms from M2: `js/sim/room.js` + `server/main.mjs` on 8561 (M8 adds stable 8560, https 8562/8563). The sim is authoritative; the controlled person and their car run in that player's browser (as Roverlands does), mapped to its `give` ownership. Empty rooms sleep and catch up on load. Ports 8560-8563. Target 2 KB a tick. |
 | Saves | Sparse feelings, capped logs, under 1 MB compressed after 60 days. Same format in Worker and room, via the shared cloud save. |
 
 ## 3. Milestones
@@ -132,3 +132,5 @@ weddings gone wrong, potions, enchanted cars, photo album and museum, floods, po
 - **Day = 16 real minutes**, pay at end of shift, bills every 3 days, 300 residents.
 - **Portrait first.**
 - **Listing on games.radgh.com** waits for Radley's yes.
+- **Walk speed 2.6 m/s, not 6** (M1): the sim's pace; a played person jogs at 5.2.
+- **M2:** party overflow walks (no second car driven by the sim); a car left out at hand-back is fetched home by the tow gnome for 5 coins; a car handed back off-road fades onto the nearest road; only a person you have at the wheel, or standing in a lane, counts to traffic.

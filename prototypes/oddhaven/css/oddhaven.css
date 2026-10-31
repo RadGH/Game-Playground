@@ -106,3 +106,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .od-bubble { position: fixed; left: 0; top: 0; max-width: 210px; padding: 6px 10px; border-radius: 12px; background: #fffdf6; color: var(--ink); font-size: 13px; line-height: 1.25; box-shadow: 0 2px 6px rgba(0,0,0,0.3); z-index: 12; pointer-events: none; will-change: transform; }
 .od-bubble::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-top-color: #fffdf6; border-bottom: 0; }
 .od-list button:disabled { opacity: 0.5; }
+/* playing someone: name and clock up top, three buttons under them, the stick and use button at the bottom */
+.od-hands[hidden], .od-hnote[hidden], .od-hhint[hidden] { display: none; }
+.od-htop { position: fixed; top: calc(10px + var(--safe-t)); left: 66px; right: 66px; height: 46px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 10px; border-radius: 12px; background: rgba(28,39,48,0.72); color: #fff; z-index: 19; overflow: hidden; }
+.od-hwho { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; } .od-hclock { flex: none; opacity: 0.85; font-size: 13px; }
+.od-hbar { position: fixed; top: calc(62px + var(--safe-t)); left: 10px; right: 10px; display: flex; gap: 6px; justify-content: center; z-index: 19; }
+.od-hbtn { min-width: 64px; height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: rgba(28,39,48,0.72); color: #fff; font-weight: 700; font-size: 14px; }
+.od-hbtn.go { background: rgba(62,148,84,0.92); }
+.od-hnote { position: fixed; top: calc(112px + var(--safe-t)); left: 10px; right: 10px; max-width: 420px; margin: 0 auto; padding: 8px 12px; border-radius: 12px; background: rgba(246,241,228,0.94); color: var(--ink); display: flex; flex-direction: column; font-size: 14px; z-index: 19; pointer-events: none; }
+.od-hhint { position: fixed; top: calc(112px + var(--safe-t)); left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 10px; background: rgba(28,39,48,0.72); color: #fff; font-size: 13px; white-space: nowrap; z-index: 18; pointer-events: none; }
+.od-use { right: 14px; bottom: calc(26px + var(--safe-b)); width: 96px; height: 96px; background: rgba(232, 169, 60, 0.95); color: var(--ink); font-size: 15px; }
+.od-use[hidden] { display: none; }
+.od-touch[data-mode="foot"] .od-gas, .od-touch[data-mode="foot"] .od-brake, .od-touch[data-mode="foot"] .od-horn { display: none; }
+.od-touch[data-mode="car"] .od-use { right: 124px; bottom: calc(170px + var(--safe-b)); width: 64px; height: 64px; font-size: 11px; }
+.od-touch[data-mode="foot"] .od-view { right: 34px; bottom: calc(136px + var(--safe-b)); }
+.od-touch .od-look { top: calc(112px + var(--safe-t)); }
+.od-recap { margin: 0 0 8px; padding-left: 20px; } .od-recap li { margin: 3px 0; }
+.od-takeover { background: var(--sun); color: var(--ink); }
+/* while playing: the place name and the speed sit under the button row */
+body.od-playing .od-place { top: calc(116px + var(--safe-t)); }
+body.od-playing .od-speedo { top: calc(112px + var(--safe-t)); left: 10px; right: auto; transform: none; }
+.od-hhint { top: calc(158px + var(--safe-t)); }

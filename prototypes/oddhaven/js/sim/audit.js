@@ -42,6 +42,20 @@ export function problems(sim) {
     for (const v of [...p.n, p.mood]) if (!(v >= 0 && v <= 1)) fail(`person ${p.id} has a need or mood of ${v}`);
   }
   const carTrips = new Map(s.trips.filter(x => x.car >= 0).map(x => [x.car, x]));
+  for (const row of s.live) if (row.car >= 0) carTrips.set(row.car, row);
+  const liveIds = new Set(s.live.map(r => r.id)), held = new Set(s.held);
+  for (const tr of s.trips) for (const id of tr.riders || []) if (s.people[id].trip?.id !== tr.id || s.people[id].trip?.mode !== 'ride') fail(`rider ${id} is not in car ${tr.id}`);
+  for (const p of s.people) {
+    if (!!p.hold !== (p.trip?.mode === 'held') || !!p.hold !== held.has(p.id)) fail(`person ${p.id}: a player hold and their trip disagree`);
+    if (p.hold && p.hold.car >= 0 && !liveIds.has(p.hold.car)) fail(`person ${p.id} sits in car ${p.hold.car}, which is gone`);
+    if (p.trip?.mode === 'ride' && !s.trips.some(tr => tr.id === p.trip.id)) fail(`person ${p.id} rides in a car that has gone`);
+  }
+  for (const row of s.live) {
+    if (row.driver >= 0 && s.people[row.driver].hold?.car !== row.id) fail(`live car ${row.id} has lost its driver`);
+    const inside = s.held.filter(id => s.people[id].hold.car === row.id);
+    if (inside.length > row.seats) fail(`live car ${row.id} holds ${inside.length} in ${row.seats} seats`);
+    if (new Set(inside.map(id => s.people[id].hold.seat)).size !== inside.length) fail(`two people in one seat of live car ${row.id}`);
+  }
   for (const car of s.cars) {
     if ((car.at >= 0) === carTrips.has(car.id)) fail(`car ${car.id}: parked at ${car.at}, on a trip ${carTrips.has(car.id)}`);
   }
@@ -62,6 +76,7 @@ export function createStuckWatch(sim, { maxSameHours = 20, maxZeroHours = 30 } =
     check() {
       const s = sim.state, t = s.t;
       for (const p of s.people) {
+        if (p.hold) { zero.delete(p.id); continue; }   // somebody is playing them: they are not stuck, they are busy
         const hours = c.clock.hours(t - p.since);
         if (hours > maxSameHours) found.push(`person ${p.id} stuck ${hours.toFixed(1)}h on ${p.act?.a ?? JSON.stringify(p.trip)}`);
         const empty = sim.needsOf(p.id).findIndex(v => v === 0);

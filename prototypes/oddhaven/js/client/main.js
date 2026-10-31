@@ -34,6 +34,12 @@ import { createTouch } from './touch.js';
 import { createPerf } from './perf.js';
 import { createShell, loadSettings, saveSettings, SOAK_URL, BUILD, el } from './shell.js';
 import { createSoak, soakAsked, sendLeftover } from './soak.js';
+import { createHands } from './hands.js';
+import { createHandsHud } from './hands-hud.js';
+import { createKeyNav } from './keynav.js';
+import { recapCard, diaryLines } from './recap.js';
+import { createFeet } from '../world/walker.js';
+import { createRoads } from '../sim/roads.js';
 
 const line = t => { const b = document.getElementById('boot-line'); if (b) b.textContent = t; };
 const breathe = () => new Promise(r => setTimeout(r, 0));
@@ -89,16 +95,18 @@ async function boot() {
   for (const v of extra.vehicles) { if (!usedTypes.has(v.id)) continue; types.set(v.id, await bakeVehicle(THREE, defOf(v.id), v)); await breathe(); }
   const vdefs = new Map([...usedTypes].map(id => [id, defOf(id)]));
   const looks = createLooks({ presets, premades });
-  const town = createTown({ onEvent: e => game.simEvent(e), onError: e => console.error('[oddhaven sim]', e) });
-  const townData = townFromWorld(world, buildingsData), rails = createRails(net), paths = createPaths(world);
-  const cars = createRailCars({ rails, routes: id => town.mirror.routes.get(id), types });
-  town.onSnap(snap => { if (snap) cars.apply(snap); else cars.reset(); });
+  const roomCode = params.get('room'), roomUrl = roomCode ? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.hostname}:${params.get('roomPort') || 8561}/room/${roomCode}` : null;
+  const town = createTown({ room: roomUrl, onEvent: e => game.simEvent(e), onError: e => console.error('[oddhaven sim]', e) });
+  const townData = townFromWorld(world, buildingsData), rails = createRails(net), paths = createPaths(world), feet = createFeet(world, net), roads = createRoads(townData);
+  const cars = createRailCars({ rails, routes: id => town.mirror.routes.get(id), types, groundAt: (x, z) => feet.ground(x, z) });
+  town.onSnap(snap => { cars.owner = town.owner; if (snap) cars.apply(snap); else cars.reset(); });
   const traffic = cars;
   const trafficView = createTrafficView({ THREE, scene, traffic, types, extras });
   const people = createPeopleView({ THREE, scene, world, town, looks, paths, cars, carTypes: types, vdefs });
   line('Finding the keys');
   const playerDef = defOf(extra.player), restLift = types.get(extra.player).lift;
   const drive = await createDrive({ THREE, RAPIER, scene, camera, world, def: playerDef, net, enhance, restLift });
+  drive.testCarOn(false);
   const projected = new THREE.Vector3();
   const project = (x, y, z, out = {}) => { projected.set(x, y, z).project(camera); if (projected.z > 1 || Math.abs(projected.x) > 1.2 || Math.abs(projected.y) > 1.2) return null; out.x = (projected.x + 1) / 2 * innerWidth; out.y = (1 - projected.y) / 2 * innerHeight; return out; };
   const bubbleLayer = document.createElement('div'); document.body.append(bubbleLayer);
@@ -121,7 +129,7 @@ async function boot() {
     if (sounds || settings.sound === 0) return;
     try { const { createSounds } = await import('../../../roverlands/js/client/sounds.js'); sounds = await createSounds({ volume: settings.sound }); await sounds.unlock(); } catch (e) { console.warn('[oddhaven] sound', e); }
   };
-  const touch = createTouch({ onView: () => game.toggleView(), onHorn: () => sounds?.play('horn') });
+  const touch = createTouch({ onView: () => game.toggleView(), onHorn: () => sounds?.play('horn'), onTap: (x, y) => game.handsTap(x, y) });
   document.body.append(touch.el);
   const input = createInput(canvas, { touch: () => touch.state(), settings: () => ({}) });
   input.wantLock = false;
@@ -132,7 +140,7 @@ async function boot() {
     /** A new life: pick a household, the town starts at 06:00 on day one. */
     async begin(h) {
       unlockSound();
-      await startTown({ seed: (Math.random() * 1e9) | 0 });
+      await startTown({ seed: Number(params.get('seed')) || (Math.random() * 1e9) | 0 });
       enterGod(town.roster.households.find(x => x.premade === h.id) ?? town.roster.households[0]);
       game.saveNow();
     },
@@ -140,15 +148,34 @@ async function boot() {
       unlockSound();
       const meta = saves.meta();
       await startTown({ save: saves.bytes(), awayMs: Math.max(0, Date.now() - (meta.at || Date.now())) });
+      town.cmd({ kind: 'releaseAll' });     // a save made mid-play: back in town view, they carry on by themselves
       enterGod(town.roster.households[meta.household] ?? town.roster.households[0]);
       const days = town.caughtUp / town.roster.clock.ticksPerDay;
       if (days > 0.04) shell.toast(`The town carried on without you: ${days >= 1 ? `${days.toFixed(1)} days` : `${Math.round(days * 24)} hours`}.`);
     },
-    start() { unlockSound(); worldView.setBuildingHeight(1); game.screen = 'drive'; game.driving = true; input.inGame = true; shell.screen('drive'); hud.show(false); touch.show(wantsTouch()); god.active = false; if (!town.roster) startTown({ seed: 1 }); },
-    toDrive() { if (!town.roster) return; game.deselect(); const c = god.target; drive.teleportToRoad(c.x, c.z); drive.setView('chase'); game.start(); },
-    toGod() { worldView.setBuildingHeight(GOD_HEIGHT); game.driving = false; game.screen = 'god'; touch.show(false); shell.screen('god'); hud.show(true); camera.up.set(0, 1, 0); const p = drive.pos; god.goTo(p.x, p.z); clearParked(); },
-    toTitle() { game.saveNow(); shell.closeAll(); game.driving = false; game.screen = 'title'; input.inGame = false; touch.show(false); hud.show(false); god.active = false; game.deselect(); bubbles.clear(); shell.screen('title'); refreshTitle(); },
-    toggleView() { drive.setView(drive.view === 'top' ? 'chase' : 'top'); shell.toast(drive.view === 'top' ? 'Top-down. Up is north.' : 'Behind the car'); },
+    start() { unlockSound(); worldView.setBuildingHeight(1); drive.testCarOn(true); game.screen = 'drive'; game.driving = true; input.inGame = true; shell.screen('drive'); hud.show(false); touch.mode('car'); touch.useLabel(null); touch.show(wantsTouch()); god.active = false; if (!town.roster) startTown({ seed: 1 }); town.cmd({ kind: 'liveAdd', model: extra.player }); },
+    toDrive() { if (!town.roster) return; game.deselect(); drive.testCarOn(true); const c = god.target; drive.teleportToRoad(c.x, c.z); drive.setView('chase'); game.start(); },
+    toGod() { worldView.setBuildingHeight(GOD_HEIGHT); game.driving = false; game.screen = 'god'; touch.show(false); shell.screen('god'); hud.show(true); camera.up.set(0, 1, 0); const p = drive.pos; god.goTo(p.x, p.z); drive.testCarOn(false); if (testLive != null) { town.cmd({ kind: 'liveDrop', id: testLive }); testLive = null; } },
+    /** Jump into someone. Free and unlimited (rule 2); the clock drops to 1x (rule 1). */
+    takeOver(id) {
+      if (hands.on || id < 0) return;
+      if (game.speed !== 1) game.setSpeed(1);
+      const q = people.spots.get(id);
+      voice.unlock();
+      hands.take(id, q && !q.hidden && !q.car ? q : null);
+    },
+    handBack() { hands.handBack(); },
+    handsTap(x, y) { if (game.screen === 'hands' && !document.querySelector('.modal')) hands.tap(x, y); },
+    partyMenu() { partyMenu(); },
+    carMenu() { carMenu(); },
+    handsMenu() {
+      const box = shell.modal({ title: shortName(hands.me), body: [], buttons: [
+        { label: 'Hand back', onClick: () => game.handBack() }, { label: 'Party', onClick: () => partyMenu() }, { label: 'Summon a car', onClick: () => carMenu() }, { label: 'Keep going', quiet: true },
+      ] });
+      return box;
+    },
+    toTitle() { if (hands.on) hands.handBack(); game.saveNow(); shell.closeAll(); game.driving = false; game.screen = 'title'; input.inGame = false; touch.show(false); hud.show(false); god.active = false; game.deselect(); bubbles.clear(); shell.screen('title'); refreshTitle(); },
+    toggleView() { if (game.screen === 'hands') { hands.toggleView(); return; } drive.setView(drive.view === 'top' ? 'chase' : 'top'); shell.toast(drive.view === 'top' ? 'Top-down. Up is north.' : 'Behind the car'); },
     rescue() { drive.rescue(); },
     setVolume(v) { sounds?.setVolume?.(v); voice.setVolume(v); if (v > 0) unlockSound(); },
     setTierSetting(v) { applyTier(chooseTier(v, facts)); },
@@ -196,20 +223,22 @@ async function boot() {
       if (places.length) showOrders({ kind: 'place', places }, placeName(places[0]));
     },
     simEvent(e) {
+      if (HANDS_EVENTS.has(e.kind)) hands.event(e);
+      if (e.kind === 'car.back' || e.kind === 'car.gone') hands.carEvent(e);
+      if (e.kind === 'live.added' && e.owner === town.owner) { testLive = e.live; return; }
       if (e.kind === 'order.failed' && e.who === game.selected) { shell.toast(`${shortName(e.who)} could not do that.`); chatter.bark(e.who, 'od_refuse'); }
       else if (e.kind === 'order.done' && e.who === game.selected) refreshInfo();
       else if (e.kind === 'tow' && people.spots.get(e.who) && !people.spots.get(e.who).hidden) chatter.bark(e.who, 'od_towed');
-      else if (e.kind === 'obstacle') obstacleIds.push(e.id);
     },
     async saveNow() {
-      if (!town.roster || game.household == null) return false;
+      if (!town.roster || game.household == null || town.inRoom) return false;
       const m = await town.save(Date.now());
       return saves.write(new Uint8Array(m.bytes), { household: game.household.id, premade: game.household.premade, name: game.household.title, day: town.mirror.day, minute: town.mirror.minute });
     },
   };
   const shortName = id => town.roster.people[id].name.split(' ')[0];
   async function startTown(opts) {
-    cars.reset(); people.reset(); bubbles.clear();
+    cars.reset(); people.reset(); bubbles.clear(); hands.reset();
     await town.start({ townData, ...opts });
     talk = null;
     createTalk({ seed: town.roster.people.length * 7 + (opts.seed || 1) }).then(t => { talk = t; });
@@ -243,6 +272,7 @@ async function boot() {
     const id = game.selected, who = town.roster.people[id];
     const rows = ordersFor({ who: { ...who, id }, target, roster: town.roster, minute: town.mirror.minute });
     const list = el('div', { class: 'od-list' });
+    if (target.kind === 'self') list.append(el('button', { class: 'od-big od-takeover', type: 'button', text: 'Take over', on: { click: () => { shell.closeAll(); game.takeOver(id); } } }));
     const box = shell.modal({ title, body: [list], buttons: [...(extra ? [{ label: extra.label, quiet: true, onClick: extra.run }] : []), { label: 'Never mind', quiet: true }] });
     for (const row of rows) list.append(el('button', { class: 'od-big', type: 'button', ...(row.off ? { disabled: '' } : {}), text: row.off ? `${row.label}: ${row.off}` : row.label, on: { click: () => { box.close(); giveOrder(id, row.order); } } }));
   }
@@ -252,10 +282,64 @@ async function boot() {
     chatter.bark(id, 'od_ack');
     setTimeout(refreshInfo, 400);
   }
-  let clearParked = () => {};
+  let lastTown = null, testLive = null;
   const wantsTouch = () => facts.mobile || matchMedia('(pointer: coarse)').matches || params.has('touch');
   const shell = createShell({ game });
   const hud = createGodHud({ parent: shell.root, game, portrait: portraitOf });
+  const hhud = createHandsHud({ parent: shell.root, game });
+  createKeyNav();
+  const carName = m => extras.get(m)?.name ?? m;
+  // ---- playing someone: everything main.js needs to know about it
+  const HANDS_EVENTS = new Set(['took.done', 'car.summoned', 'car.seat', 'car.full', 'swapped', 'recap', 'cmd.refused']);
+  const hands = createHands({ THREE, scene, camera, town, world, net, drive, cars, types, vdefs, paths, roads, feetIn: feet, project, ui: {
+    started(id, inCar, quiet = false) {
+      game.deselect(); bubbles.clear();
+      game.screen = 'hands'; god.active = false; input.inGame = true;
+      hud.show(false); hhud.show(true); hhud.who(town.roster.people[id].name); hhud.hint('');
+      setDriving(inCar); touch.show(wantsTouch());
+      if (!quiet) lastTown = null;
+      document.body.classList.add('od-playing');
+    },
+    inCar: on => setDriving(on),
+    ended(at) {
+      game.driving = false; game.screen = 'god'; touch.show(false); hhud.show(false); shell.screen('god'); hud.show(true); hud.speed(game.speed);
+      worldView.setBuildingHeight(GOD_HEIGHT); camera.up.set(0, 1, 0); god.goTo(at.x, at.z, 30); god.active = true;
+      document.body.classList.remove('od-playing');
+    },
+    say: t => shell.toast(t),
+    nameOf: shortName,
+    recap(e, front) { if (!front || game.screen !== 'god') return; const card = recapCard(e, town.roster, carName); lastCard = shell.modal({ title: card.title, body: [el('ul', { class: 'od-recap' }, ...card.lines.map(t => el('li', { text: t })))], buttons: [{ label: 'Back to town' }] }); },
+    async whileAway(id, since) { const info = await town.inspect(id), lines = diaryLines(info?.diary ?? [], since, town.roster); if (lines.length) hhud.note('While you were away', lines); },
+    summoned(model, spot) { shell.toast(`The ${carName(model)} is at the kerb, ${Math.round(spot.d)} m away.`); carOut = spot; },
+    partyChanged() {},
+  } });
+  people.hands = hands;
+  let lastCard = null, carOut = null;
+  function setDriving(on) {
+    game.driving = on;
+    shell.screen(on ? 'drive' : 'hands'); hhud.show(true);
+    worldView.setBuildingHeight(on ? 1 : GOD_HEIGHT);
+    touch.mode(on ? 'car' : 'foot');
+    if (on) carOut = null;
+  }
+  async function partyMenu() {
+    const me = town.roster.people[hands.me], info = await town.inspect(hands.me), h = town.roster.households[me.household], list = el('div', { class: 'od-list' }), inParty = new Set(hands.party.keys());
+    const friends = (info?.feelings ?? []).filter(f => f.like >= 30 && town.roster.people[f.person].household !== me.household).sort((a, b) => b.like - a.like).slice(0, 5).map(f => f.person);
+    const box = shell.modal({ title: 'Party', body: [list], buttons: [{ label: 'Done', quiet: true }] });
+    const row = (label, run) => list.append(el('button', { class: 'od-big', type: 'button', text: label, on: { click: () => { box.close(); run(); } } }));
+    for (const id of inParty) { row(`Play as ${shortName(id)}`, () => hands.swapTo(id)); row(`Let ${shortName(id)} go`, () => hands.dropFromParty(id)); }
+    for (const id of [...h.members, ...friends]) if (id !== hands.me && !inParty.has(id)) row(`Bring ${shortName(id)}`, () => hands.addToParty(id));
+    if (!list.children.length) list.append(el('p', { class: 'od-tip', text: 'Nobody to bring along yet. Friends show up here.' }));
+  }
+  async function carMenu() {
+    const info = await town.inspect(hands.me), list = el('div', { class: 'od-list' });
+    const box = shell.modal({ title: 'Summon a car', body: [list], buttons: [{ label: 'Never mind', quiet: true }] });
+    for (const c of info?.cars ?? []) {
+      const out = c.at < 0;
+      list.append(el('button', { class: 'od-big', type: 'button', ...(out ? { disabled: '' } : {}), text: out ? `${carName(c.model)}: out` : carName(c.model), on: { click: () => { box.close(); hands.summon(c.id); } } }));
+    }
+    if (!list.children.length) list.append(el('p', { class: 'od-tip', text: 'This household has no car.' }));
+  }
   shell.gallerySlot.append(createGallery({ households: premades.households, portrait: premadePortrait, onPick: h => game.begin(h) }));
   const refreshTitle = () => shell.continueWith(saves.has() ? saves.meta() : null, () => game.resume());
   refreshTitle();
@@ -289,24 +373,13 @@ async function boot() {
   }
 
   // ---- the frame
-  let last = performance.now(), simTime = 0, lastTown = null, slow = 0, pile = null, kmh = 0, frozen = false, wasJump = false, wasBoost = false, focusClock = 0, infoClock = 0, saveClock = 0, padUsed = false, parkClock = 0;
+  let last = performance.now(), simTime = 0, slow = 0, pile = null, kmh = 0, frozen = false, wasJump = false, wasBoost = false, focusClock = 0, infoClock = 0, saveClock = 0, padUsed = false, parkClock = 0;
   const focus = new THREE.Vector3();
-  const obstacleIds = [];
-  // while you stand still in a lane the sim's cars treat you like anything else parked there
-  let parkedAt = null;
-  clearParked = () => { for (const id of obstacleIds.splice(0)) town.cmd({ kind: 'clearObstacle', id }); parkedAt = null; };
-  function stopInLane(dt) {
-    parkClock += dt; if (parkClock < 1) return; parkClock = 0;
-    const p = drive.pos;
-    if (parkedAt && (drive.speed > 2 || Math.hypot(p.x - parkedAt.x, p.z - parkedAt.z) > 5)) clearParked();
-    if (parkedAt || drive.speed > 1.5) return;
-    let best = null, d = 16;
-    for (const L of net.roads) for (let i = 0; i < L.n; i += 3) { const e = (L.x[i] - p.x) ** 2 + (L.z[i] - p.z) ** 2; if (e < d) { d = e; best = [L, i]; } }
-    if (!best) return;
-    const [L, i] = best, fwd = L.id.endsWith(':f'), road = world.roads.find(r => r.id === L.road);
-    const edgeLen = (road.pts.length - 1) * 2, s = L.cum[i] + (edgeLen - L.len) / 2;
-    town.cmd({ kind: 'placeObstacle', edge: L.road, pos: fwd ? s : edgeLen - s, len: 7, dir: fwd ? 1 : -1 });
-    parkedAt = { x: p.x, z: p.z };
+  // the free test car counts to traffic like any live car: rail cars brake behind it, and the reset rule still applies
+  function reportTestCar(dt) {
+    parkClock += dt; if (parkClock < 0.25 || testLive == null) return; parkClock = 0;
+    const p = drive.pos, v = drive.veh.forwardSpeed(), L = feet.lane(p.x, p.z, 3.4), row = [testLive, +p.x.toFixed(2), +p.z.toFixed(2), +drive.yaw.toFixed(2), +v.toFixed(2)];
+    town.cmd({ kind: 'pos', cars: [L ? [...row, L.edge, L.fwd, L.at] : row] });
   }
   function frame(now, { fixedDt = null } = {}) {
     if (frozen && fixedDt == null) return;
@@ -322,25 +395,28 @@ async function boot() {
     }
     const simSpeed = town.turbo || game.speed;
     cars.step(dt, simSpeed);
-    const inMenu = !game.driving || modal;
+    const inMenu = !game.driving || modal, inHands = game.screen === 'hands';
+    if (inHands && s.swap && !modal) game.handsMenu();
+    if (inHands && !game.driving && s.map && !modal) game.toggleView();
+    if (inHands) { hands.frame(dt, s, modal); const t = hands.useLabel(); touch.useLabel(t); handsHints(); } else hands.frame(dt, s, true);
     drive.frame(dt, s, { traffic, poses: trafficView.poses, types, inMenu: inMenu && !drive.autopilot });
-    if (game.driving) stopInLane(dt);
+    if (game.screen === 'drive') reportTestCar(dt);
     simTime += dt;
     const t1 = performance.now();
     if (inGod && s.device === 'pad' && !modal) {
       padUsed = true;
       if (s.jump && !wasJump) game.tap(innerWidth / 2, innerHeight / 2);
       if (s.boost && !wasBoost) game.deselect();
-      if (s.use && game.selected >= 0) game.tellSelf();
+      if (s.use && game.selected >= 0) game.tellSelf();      // the list starts with Take over
       if (s.swap) game.setSpeed([1, 2, 4, 0][([0, 1, 2, 4].indexOf(game.speed))]);
     }
     wasJump = s.jump; wasBoost = s.boost;
     if (inGod) hud.reticle(padUsed && s.device === 'pad');
     if (game.screen === 'title') { perf.frame(ms, { rules: t1 - t0, picture: 0, draw: 0 }); return; }  // nothing to draw behind the gallery
     if (inGod) god.update(dt, modal ? null : s, !modal);
-    else { god.active = false; if (game.driving || drive.autopilot) drive.camera(dt, s); }
+    else { god.active = false; if (game.driving || drive.autopilot) drive.camera(dt, s); else if (inHands) hands.camera(dt, modal ? {} : s); }
     camera.updateMatrixWorld();
-    const p = drive.pos, c = inGod ? { x: god.target.x, y: groundY(god.target.x, god.target.z), z: god.target.z } : p;
+    const p = inHands ? hands.pos : drive.pos, c = inGod ? { x: god.target.x, y: groundY(god.target.x, god.target.z), z: god.target.z } : p;
     focus.set(c.x, c.y, c.z);
     sun.position.copy(focus).addScaledVector(sunDir, 140); sun.target.position.copy(focus);
     if (inGod) {
@@ -358,12 +434,12 @@ async function boot() {
     bubbles.update(dt, id => { const q = people.spots.get(id); return q && !q.hidden ? q : null; });
     if (town.roster) {
       focusClock += dt;
-      if (focusClock > 0.5) { focusClock = 0; town.cmd({ kind: 'focus', points: [{ x: focus.x, z: focus.z }], party: game.selected >= 0 ? [game.selected] : [] }); }
-      hud.time(town.mirror.minute, town.mirror.day);
+      if (focusClock > 0.5) { focusClock = 0; town.cmd({ kind: 'focus', points: [{ x: focus.x, z: focus.z }], party: hands.on ? hands.ids() : game.selected >= 0 ? [game.selected] : [] }); }
+      hud.time(town.mirror.minute, town.mirror.day); hhud.time(town.mirror.minute, town.mirror.day);
       infoClock += dt; if (infoClock > 1 && game.selected >= 0) { infoClock = 0; refreshInfo(); }
       saveClock += dt; if (saveClock > 30) { saveClock = 0; game.saveNow(); }
     }
-    if (sounds) { const fs = game.driving ? Math.abs(drive.veh.forwardSpeed()) : 0; sounds.engines?.([{ id: 'me', kind: 'car', rpm: Math.min(1, fs / playerDef.engine.top), load: Math.max(drive.veh.input.throttle, 0.15), slide: 0, at: p, mine: true }], { x: p.x, y: p.y, z: p.z }); }
+    if (sounds) { const fs = game.driving ? Math.abs(drive.veh.forwardSpeed()) : 0; sounds.engines?.([{ id: 'me', kind: 'car', rpm: Math.min(1, fs / drive.veh.def.engine.top), load: Math.max(drive.veh.input.throttle, 0.15), slide: 0, at: p, mine: true }], { x: p.x, y: p.y, z: p.z }); }
     kmh = Math.round(drive.speed * 3.6); shell.speed(kmh);
     const t = world.towns.find(c2 => Math.hypot(focus.x - c2.x, focus.z - c2.z) < c2.radius * 1.35);
     if (game.screen !== 'title' && (t?.id ?? null) !== lastTown) { lastTown = t?.id ?? null; shell.showPlace(t ? t.name : 'County Road'); }
@@ -384,7 +460,7 @@ async function boot() {
       traffic: cs, carsDrawn: trafficView.stats.drawn, carsNear: trafficView.stats.near, bodies: people.stats.bodies, standIns: people.stats.standIns, bodiesBuilt: people.bodiesBuilt, outside: people.stats.outside,
       draws: perf.draws, tris: perf.tris, roadTris: worldView.stats.roadTris, buildingTris: worldView.stats.buildingTris, autopilot: !!drive.autopilot,
       sim: { running: !!town.roster, t: m.t, day: m.day, minute: m.minute, speed: game.speed, turbo: town.turbo, snaps: town.snaps, rows: m.people.size, cars: m.cars.length, tickMs: +(tp.avgMs ?? 0).toFixed(3), tickMax: +(tp.maxMs ?? 0).toFixed(2), people: town.roster?.people.length ?? 0, households: town.roster?.households.length ?? 0 },
-      god: { dist: +god.dist.toFixed(1), target: [+god.target.x.toFixed(1), +god.target.z.toFixed(1)], selected: game.selected, moved: god.moved }, household: game.household?.title ?? null, talk: { ready: !!talk?.ready, lines: chatter.stats.lines, spoken: chatter.stats.spoken, voices: voice.spoken } };
+      hands: hands.state(), god: { dist: +god.dist.toFixed(1), target: [+god.target.x.toFixed(1), +god.target.z.toFixed(1)], selected: game.selected, moved: god.moved }, household: game.household?.title ?? null, talk: { ready: !!talk?.ready, lines: chatter.stats.lines, spoken: chatter.stats.spoken, voices: voice.spoken } };
   }
 
   // ---- ?soak=1
@@ -431,13 +507,46 @@ async function boot() {
       return { worstDraws: out[0], worstTris: out.slice().sort((a, b) => b.tris - a.tris)[0], views: out.length };
     },
     frameOnce: (dt = 1 / 30) => frame(performance.now(), { fixedDt: dt }),
+    /** M2. */
+    take: id => game.takeOver(id), handBack: () => game.handBack(), use: () => hands.use(), partyAdd: id => hands.addToParty(id), partyDrop: id => hands.dropFromParty(id), swap: id => hands.swapTo(id), summon: id => hands.summon(id), strand: (id, x, z) => hands.strand(id, x, z), walkTo: (x, z) => hands.walkTo(x, z),
+    camYaw: y => { hands.yaw = y; }, closeCard: () => shell.closeAll(), inspect: id => town.inspect(id), hop: () => hands.hopMs, owner: () => town.owner, railCar: id => { const c = cars.cars.find(k => k.driver === id && !k.gone); return c ? { id: c.id, ...cars.pose(c, {}) } : null; }, carPose: () => { const r = hands.car; return r ? { ...cars.pose(r.c, {}) } : null; }, nextPose: trip => { const c = cars.byTrip.get(trip); return c ? { ...cars.pose(c, {}) } : null; },
+    carSpot: () => { const r = [...hands.recs.values()].at(-1); return r ? r.veh.rb.translation() : null; },
+    putMe: (x, z) => { if (hands.car) { hands.car.veh.teleport([x, feet.ground(x, z) + 0.9, z], 0); } else { hands.you.x = x; hands.you.z = z; } hands.snapCamera(); },
+    poseOfDriver: id => { const c = cars.cars.find(k => k.driver === id && !k.gone); return c ? { ...cars.pose(c, {}), live: c.liveId ?? null, trip: c.fixed ? null : c.id } : null; },
+    /** Draw calls and triangles with a player and party on screen: every junction, four turns, near and far. */
+    sweepHands() {
+      frozen = true;
+      const out = [], was = { x: hands.you.x, z: hands.you.z };
+      for (const n of world.roadGraph.nodes) {
+        if (n.edges.length < 3) continue;
+        for (const view of ['near', 'far']) for (let k = 0; k < 4; k++) {
+          hands.view = view; hands.yaw = k * Math.PI / 2; hands.you.x = n.x + 5; hands.you.z = n.z + 5; hands.you.y = feet.ground(n.x, n.z); hands.snapCamera();
+          let i = 0; for (const f of hands.party.values()) { f.x = hands.you.x + 1.5 + i++; f.z = hands.you.z - 1; f.k = 1; }
+          frame(performance.now(), { fixedDt: 0.26 });
+          out.push({ node: n.id, view, yaw: k, draws: renderer.info.render.calls, tris: renderer.info.render.triangles, bodies: people.stats.bodies, standIns: people.stats.standIns, cars: trafficView.stats.drawn });
+        }
+      }
+      hands.you.x = was.x; hands.you.z = was.z; hands.view = 'near'; hands.yaw = 0; hands.snapCamera();
+      frozen = false;
+      out.sort((a, b) => b.draws - a.draws || b.tris - a.tris);
+      return { worstDraws: out[0], worstTris: out.slice().sort((a, b) => b.tris - a.tris)[0], views: out.length };
+    },
+    saveText: () => town.saveText(), townData: () => townData, hash: () => town.hash, peopleInCars: () => cars.cars.map(c => ({ id: c.id, live: c.liveId ?? null, mine: !!c.mine, fade: +c.fade.toFixed(2), gone: c.gone })),
   };
 
+  function handsHints() {
+    if (!carOut || game.driving) { hhud.hint(hands.on && !game.driving && hands.useLabel() === 'GET IN' && !wantsTouch() ? 'E to get in' : ''); return; }
+    const p = hands.pos, d = Math.hypot(carOut.x - p.x, carOut.z - p.z);
+    hhud.hint(`Your car: ${Math.round(d)} m ${d < 5 ? '' : compass(carOut.x - p.x, carOut.z - p.z)}`);
+  }
+  const compass = (dx, dz) => ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][((Math.round(Math.atan2(dx, -dz) / (Math.PI / 4)) % 8) + 8) % 8];
+  canvas.addEventListener('click', e => game.handsTap(e.clientX, e.clientY));
   document.getElementById('boot')?.remove();
   addEventListener('pagehide', () => { game.saveNow(); });
   addEventListener('keydown', e => {
     if (game.screen !== 'god' || document.querySelector('.modal') || /INPUT|TEXTAREA/.test(e.target?.tagName || '')) return;
-    if (e.code === 'Space') { e.preventDefault(); game.setSpeed(game.speed === 0 ? 1 : 0); }
+    if (e.code === 'KeyT') game.takeOver(game.selected);
+    else if (e.code === 'Space') { e.preventDefault(); game.setSpeed(game.speed === 0 ? 1 : 0); }
     else if (e.code === 'Digit1') game.setSpeed(1); else if (e.code === 'Digit2') game.setSpeed(2); else if (e.code === 'Digit3') game.setSpeed(4);
     else if (e.code === 'Enter') game.tap(innerWidth / 2, innerHeight / 2);
   });

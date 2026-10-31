@@ -16,15 +16,29 @@ const yawOf = q => Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + 
 export async function createDrive({ THREE, RAPIER, scene, camera, world, def, net, enhance, restLift, busy = [] }) {
   const phys = createPhysics(RAPIER, world);
   const start = spawnSpot(world, net, busy);
-  const veh = createVehicle(phys, def, { id: 1, p: [start.x, start.y + restLift + 0.15, start.z], yaw: start.yaw, local: true });
-  veh.driver = true;
+  const testCar = createVehicle(phys, def, { id: 1, p: [start.x, start.y + restLift + 0.15, start.z], yaw: start.yaw, local: true });
+  testCar.driver = true;
+  let veh = testCar, nextId = 2;
+  const others = new Set();
   const model = await buildModel(THREE, def, { enhance });
   model.group.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
   scene.add(model.group);
   const cam = createCamera(THREE, camera, phys);
   cam.yaw = start.yaw;
   const self = {
-    phys, veh, model, cam, view: 'chase', autopilot: null, stuck: 0, input: { gas: 0, brake: 0, steer: 0 },
+    phys, get veh() { return veh; }, testCar, model, cam, view: 'chase', autopilot: null, stuck: 0, input: { gas: 0, brake: 0, steer: 0 },
+    /** A live car (PLAN §2: 4-8 of them): the same Roverlands vehicle, any type, starting where and how fast the caller says. */
+    spawn(d, { x, y, z, yaw, v = 0 }) {
+      const body = createVehicle(phys, d, { id: nextId++, p: [x, y, z], yaw, local: true });
+      if (v) body.rb.setLinvel({ x: Math.sin(yaw) * v, y: 0, z: Math.cos(yaw) * v }, true);
+      others.add(body);
+      return body;
+    },
+    /** The one in your hands, or null for none (the test car then sits braked). */
+    use(v) { veh.driver = false; if (veh === testCar) testCar.driver = true; veh = v ?? testCar; if (v) v.driver = true; },
+    drop(v) { if (veh === v) self.use(null); others.delete(v); v.dispose(); },
+    /** The free test car exists only while it is being driven from town view. */
+    testCarOn(on) { testCar.rb.setEnabled(on); model.group.visible = on; if (on) testCar.rb.wakeUp(); },
     get pos() { return veh.rb.translation(); },
     get speed() { return Math.abs(veh.forwardSpeed()); },
     get yaw() { return yawOf(veh.rb.rotation()); },
@@ -55,7 +69,7 @@ export async function createDrive({ THREE, RAPIER, scene, camera, world, def, ne
   }
   function moveSolids(traffic, poses, types) {
     const p = veh.rb.translation(), list = [];
-    traffic.cars.forEach((c, i) => { const q = poses[i]; if (!q || c.ghost > 0 || c.gone) return; const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < SOLID_REACH * SOLID_REACH) list.push([d, i]); });
+    traffic.cars.forEach((c, i) => { const q = poses[i]; if (!q || c.ghost > 0 || c.gone || c.mine) return; const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < SOLID_REACH * SOLID_REACH) list.push([d, i]); });
     list.sort((a, b) => a[0] - b[0]);
     solids.forEach((s, k) => {
       const hit = list[k];
@@ -88,13 +102,16 @@ export async function createDrive({ THREE, RAPIER, scene, camera, world, def, ne
     Object.assign(veh.input, { throttle: gas, brake, steer, handbrake: !inMenu && !!s.jump, boost: false, pitch: 0, lean: 0, flip: false, jump: false, lift: 0 });
     Object.assign(self.input, { gas, brake, steer });
     moveSolids(traffic, poses, types);
+    for (const b of others) if (b !== veh) Object.assign(b.input, { throttle: 0, brake: b.coast ? 0 : 0.8, steer: 0, handbrake: false, boost: false, pitch: 0, lean: 0, flip: false, jump: false, lift: 0 });
     const n = phys.step(dt);
     // on its side and not moving: put it back by itself (phones have no reset key)
     const up = qrot(veh.rb.rotation(), { x: 0, y: 1, z: 0 }).y;
     if (up < 0.55 && veh.speed() < 2) { self.stuck += dt; if (self.stuck > 3) { self.stuck = 0; self.rescue(); } } else self.stuck = 0;
-    const p = veh.rb.translation(), q = veh.rb.rotation();
-    model.group.position.set(p.x, p.y, p.z); model.group.quaternion.set(q.x, q.y, q.z, q.w);
-    model.update({ ...veh.look(), acts: {}, t: performance.now() / 1000 });
+    if (veh === testCar) {
+      const p = veh.rb.translation(), q = veh.rb.rotation();
+      model.group.position.set(p.x, p.y, p.z); model.group.quaternion.set(q.x, q.y, q.z, q.w);
+      model.update({ ...veh.look(), acts: {}, t: performance.now() / 1000 });
+    }
     return n;
   };
   self.camera = (dt, s) => {
@@ -107,7 +124,7 @@ export async function createDrive({ THREE, RAPIER, scene, camera, world, def, ne
     if (s.camNear) cam.distScale = Math.max(0.6, cam.distScale - 0.15);
     if (s.camFar) cam.distScale = Math.min(1.8, cam.distScale + 0.15);
     const portrait = innerHeight > innerWidth;
-    cam.update(dt, { target: [p.x, p.y, p.z], height: def.camera.height, dist: def.camera.dist * (portrait ? 1.1 : 1), vel: [v.x, v.y, v.z], look: { x: s.lookX, y: s.lookY, active: s.lookActive }, follow: true, exclude: veh.rb });
+    cam.update(dt, { target: [p.x, p.y, p.z], height: veh.def.camera.height, dist: veh.def.camera.dist * (portrait ? 1.1 : 1), vel: [v.x, v.y, v.z], look: { x: s.lookX, y: s.lookY, active: s.lookActive }, follow: true, exclude: veh.rb });
   };
   void DT;
   return self;

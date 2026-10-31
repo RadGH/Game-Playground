@@ -43,6 +43,12 @@ test('every number in balance.json is read by the sim', () => {
     sim.tick(cmds);
     sim.drainEvents();
   }
+  // M2's control block: a jump, a party, a summoned car left out, a recap
+  const fam = sim.state.households.find(h => h.members.length >= 2 && h.cars.some(id => sim.state.cars[id].at >= 0)), carId = fam.cars.find(id => sim.state.cars[id].at >= 0);
+  sim.tick([{ kind: 'take', who: fam.members[0] }, { kind: 'partyAdd', who: fam.members[1] }, { kind: 'summon', car: carId, x: 0, z: 0, yaw: 0 }]);
+  sim.tick([{ kind: 'pos', people: [[fam.members[0], 3, 3, 0, sim.context.roads.edges[0].id, true, 4]] }]);
+  sim.tick([{ kind: 'release' }]);
+  sim.tick(); sim.tick();
   sim.save();
   sim.catchUp(1000);
   const dead = want.filter(p => !reads.has(p));

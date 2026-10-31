@@ -6,10 +6,11 @@ in it.** The spec is `docs/PLAN.md` (rules in §0, decisions in §2, milestones 
 
 Credit: Radley Sustaire (independent). Sandbox. Not listed on games.radgh.com until he says so.
 
-## Where it stands: M1 "The street lives"
+## Where it stands: M2 "Jump in"
 
 300 people in 100 households live in two towns, whether you watch or not. Pick a household, watch from a god camera, tap
-anyone, give orders. Jumping into someone's body is M2. "Drive" in town view still hands you the M0 test car.
+anyone, give orders, or press **Take over** and be them: walk, drive their car, bring a party, summon a car, hand back and read
+what you did. "Drive" in town view still hands you the free M0 test car, which now counts to traffic.
 
 * Open: `prototypes/oddhaven/` on 8400 (stable) or 8401 (dev). `?play=1` skips the gallery (or `?play=<premade id>`),
   `?tier=low|high` forces the graphics tier, `?touch=1` shows the driving controls on a desktop.
@@ -18,6 +19,8 @@ anyone, give orders. Jumping into someone's body is M2. "Drive" in town view sti
   `library/synced/inbox/oddhaven-soak-*.json` on the server that served the page (stable: `~/claude/playground-stable/...`).
   Numbers go out at minute 1 and every 4 minutes after, so a phone that dies still reports. Never blocks anything:
   `?mins=` shortens it, and an unsent result is resent the next time the page opens.
+* **Two tabs in one town:** `node prototypes/oddhaven/server/main.mjs` (needs `npm install` in `prototypes/oddhaven/` once, for `ws`; port 8561),
+  then open `prototypes/oddhaven/?room=ABCD&seed=5&play=1` twice. Dev only: no limits or permissions until M8. In a room the clock stays at 1x.
 * Reports from the ! button: `library/synced/inbox/oddhaven-report-*.json` on the LAN.
 
 ## How it is put together
@@ -30,6 +33,7 @@ js/world/        pure: no three, no DOM, no clock, no Math.random. Runs in a pag
   rails.js         a sim route laid onto the lanes: metres along a trip -> a point on the road. No traffic rules
   pavement.js      a walk trip -> door, kerb side, across at junctions, door; strolls round a block or a park
   autopilot.js     steers a Rapier car along the rails (soak test, node test)
+  walker.js        feet: W is the top of the screen, walls and the river, which lane is under a point, kerbs, the follow trail
 js/client/       the page
   main.js          boot and the frame: rules -> picture -> draw
   world-view.js    ground chunks (three detail levels), merged roads and buildings per 384 m square, river, instanced trees and lamps
@@ -46,9 +50,12 @@ js/client/       the page
   talk.js          Lingo with the Oddhaven pack; chatter.js conversations on screen; bubbles.js
   voice-api.js     createVoice().speak(profile, text); voice-engines/ one file per engine
   saves.js         localStorage + shared cloud save
-  drive.js         the Rapier car, the cameras, solid boxes that ride along with the nearest rail cars
+  drive.js         the Rapier cars, the cameras, solid boxes that ride along with the nearest rail cars
+  hands.js         the person you play: walking, tap to walk, cars live and back, party, summon, the camera; hands-hud.js its buttons
+  recap.js         the "what did I just do?" card from the sim's log; keynav.js menus by keyboard
   touch.js, shell.js, perf.js, soak.js, gfx-tier.js
-js/sim/          the town: pure and seeded (README-sim.md). Runs in the Worker; the page holds only a mirror
+js/sim/          the town: pure and seeded (README-sim.md). Runs in the Worker; the page holds only a mirror. control.js = being played; room.js = several clients
+server/main.mjs  tiny dev room server, port 8561
 data/            sim data, premades.json (the gallery), changelog.json, vehicle-extra.json
 ../../lingo/data/packs/oddhaven.json   words and 177 lines
 ```
@@ -81,6 +88,17 @@ on the terrace, and half of shop staff. In a car, a body sits in the driver's se
 and indoors is not drawn until M3. A body is built by one queue, sliced, never inside a frame; until it is ready that person
 is a stand-in.
 
+### Playing someone
+
+The browser runs the body and the car (PLAN §2), the sim is told where they are four times a second. Same car on screen: `rail-cars.js`
+keeps one entry from rail to live and back, drawn by the same baked mesh, with Roverlands' Rapier vehicle under it, any of the five
+types. Going back it stays where it is and eases onto the lane over 1.3 s (`blend`). `js/world/walker.js` is pure, so node tests walk the
+real map. Followers walk the leader's own trail, so they go round what you went round; far behind (34 m+, you slowed down) or walled in, they
+shrink away and pop up behind you. A chibi head is taller than a sedan's roof, so nobody is drawn inside a closed car.
+
+Keys: T take over, W A S D, Shift walk, E get in/out, F list, M view. Pad: X list in town view, then the same; Y list when playing.
+Menus: arrows + Enter or digits on keys, d-pad + A/B on pad.
+
 ### Vehicles and the budget
 
 A sedan is 17 draw calls as built, so traffic never draws one. `bakeVehicle` builds each type once at load and flattens it
@@ -97,10 +115,16 @@ Five types are baked (the ones in `people.json` `cars`); the fire engine, police
 | Worst of 80 junction views, triangles | 350k | 52k | 91k |
 | 40 cars, 10 bodies, 60 stand-ins in one view, draw calls | 180 | 44 | |
 | The same, triangles | 350k | 196k | |
+| M2: you + party of 4, 160 junction views near and far, draw calls | 180 | 30 | 43 |
+| The same, triangles | 350k | 90k | 139k |
+| M2: you + party, 30 cars, 10 bodies, 60 stand-ins in one view | 180 / 350k | 38 / 166k | |
 
 10 days in a real browser at 4x (39 minutes), sim in its Worker: nobody stuck, audit clean, 3,186 trips, peak 38 draws / 94k
 triangles in normal play, worst tick 3.9 ms (with the unit tests running beside it; 0.6 ms alone), 0 console errors. Save 37 KB
 (gzip) at day 10, 44 KB at day 60. A week of catch-up: 0.35 s here.
+
+M2 on this VM: 200 hops (phone size, low tier): median 269 ms, p95 287, worst 297, nobody stuck, audit clean. Worst speed seen across a
+rail -> live -> rail car, frame by frame: 26 m/s (no jump). Save moved Worker -> room -> Worker: byte-identical, 254 KB plain.
 
 ## Tests
 
@@ -111,14 +135,17 @@ triangles in normal play, worst tick 3.9 ms (with the unit tests running beside 
   budget numbers. Never two Playwright suites at once on this VM.
 * `tests/long.spec.js`: the M1 pass test, 10 days. 40x by default (4 minutes); `ODDHAVEN_SPEED=4` is the top speed a player can
   pick (40 minutes). Run it alone.
-* `window.gameEye`: `state()` (with `sim`, `god`, `talk`), `health()` (the sim's audit), `begin(id)`, `speed(x)`, `turbo(x)` (tests
+* `tests/hands.spec.js`: M2 end to end, the 200-hop test, phone stick, keyboard and controller menus, budget with a party. `tests/coop.spec.js`: the two-tab
+  smoke test and a real save moved Worker -> room -> Worker; starts its own server on 8561. **Every milestone from M2 runs it.** `tests/room.test.js`, `tests/hands.test.js`, `tests/sim/control.test.js` are the node half.
+* `window.gameEye`: `state()` (with `sim`, `god`, `talk`, `hands`), `take(id)`, `handBack()`, `use()`, `partyAdd(id)`, `swap(id)`, `summon(id)`, `putMe(x, z)`, `sweepHands()`, `saveText()`, `owner()`, `health()` (the sim's audit), `begin(id)`, `speed(x)`, `turbo(x)` (tests
   only), `select(id, go)`, `goTo(x, z, dist)`, `who()`, `mirror()`, `roster()`, `screenOf(id)`, `tapThing(x, y)`, `save()`, `bark(id, intent)`,
   `say(id, text, opts)`, `parkOnBridge()`, `toDrive()`, `toGod()`, `pile(on)`, `sweep()`, `perf()`, `teleport`, `view`, `autopilot`.
 
-## Not in M1
+## Not in yet
 
-Taking control and hand-back (M2). Passengers: one person a car (M2). Doors and rule 5 ("a door you can see is a door you can
+Doors and rule 5 ("a door you can see is a door you can
 use"): shells have painted doors until M3, so people vanish at the door and a parked car is not drawn; a car fades in at the
-junction by the house. Stir, the Phone, Moments (M4, M5). The player's test car only stops traffic when it is standing still;
-a moving one is pushed by rail cars and a rail car it hits is not knocked (M2, M11). Co-op lines would need Lingo in the room (M8).
+junction by the house. Stir, the Phone, Moments (M4, M5). A rail car you hit is not knocked (M11). Rooms: dev only, no permissions, no leader takeback, no saved rooms (M8).
+Co-op lines would need Lingo in the room (M8). Party overflow walks; no second car drives itself. Taking someone indoors stands them at the door
+until M3. A party member's catch-up is a quick shrink and grow, not a see-through fade: fading a body's material recompiles shaders mid-frame.
 Gallery faces are the 2D paper doll of the same avatar; bodies in town are real Chibi 2.5.

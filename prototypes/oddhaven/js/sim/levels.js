@@ -5,6 +5,7 @@
 export function positionOf(c, p) {
   if (p.at >= 0) { const pl = c.places[p.at]; return { x: pl.x, z: pl.z, heading: 0 }; }
   const trip = p.trip;
+  if (p.hold) return { x: p.hold.x, z: p.hold.z, heading: p.hold.h };
   if (!trip) { const pl = c.places[p.home]; return { x: pl.x, z: pl.z, heading: 0 }; }
   if (trip.mode === 'walk') {
     const r = c.roads.byId(trip.route);
@@ -17,13 +18,13 @@ export function positionOf(c, p) {
 export function updateLevels(c) {
   const s = c.s, k = c.k.levels, focus = s.focus, ppl = s.people;
   if (!focus.points.length && !focus.party.length) {
-    for (const p of ppl) p.lv = 2;
+    for (const p of ppl) p.lv = p.hold ? 0 : 2;
     return;
   }
   const near = [];
   const party = new Set(focus.party);
   for (const p of ppl) {
-    if (party.has(p.id)) { p.lv = 0; continue; }
+    if (party.has(p.id) || p.hold) { p.lv = 0; continue; }
     const pos = positionOf(c, p);
     let d = Infinity;
     for (const f of focus.points) d = Math.min(d, Math.hypot(pos.x - f.x, pos.z - f.z));

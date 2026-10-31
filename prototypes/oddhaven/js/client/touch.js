@@ -3,14 +3,16 @@
 // Reads like Roverlands' touch.state(), so its input.js can take this as its `touch` option.
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
-export function createTouch({ onView, onHorn }) {
+export function createTouch({ onView, onHorn, onTap }) {
   const root = el('div', 'od-touch');
   const look = el('div', 'od-look'), zone = el('div', 'od-stickzone'), ring = el('i', 'od-ring'), thumb = el('b', 'od-thumb');
   zone.append(ring, thumb);
-  const gas = el('button', 'od-btn od-gas', 'GAS'), brake = el('button', 'od-btn od-brake', 'BRAKE'), horn = el('button', 'od-btn od-mini od-horn', 'HORN'), view = el('button', 'od-btn od-mini od-view', 'VIEW');
-  for (const b of [gas, brake, horn, view]) { b.type = 'button'; b.dataset.nonav = '1'; }
-  root.append(look, zone, gas, brake, horn, view);
-  const st = { active: false, mx: 0, my: 0, lookX: 0, lookY: 0, gas: false, brake: false };
+  const gas = el('button', 'od-btn od-gas', 'GAS'), brake = el('button', 'od-btn od-brake', 'BRAKE'), horn = el('button', 'od-btn od-mini od-horn', 'HORN'), view = el('button', 'od-btn od-mini od-view', 'VIEW'), use = el('button', 'od-btn od-use', 'GET IN');
+  for (const b of [gas, brake, horn, view, use]) { b.type = 'button'; b.dataset.nonav = '1'; }
+  use.hidden = true;
+  root.append(look, zone, gas, brake, horn, view, use);
+  const st = { active: false, mx: 0, my: 0, lookX: 0, lookY: 0, gas: false, brake: false, use: false };
+  use.addEventListener('pointerdown', e => { e.preventDefault(); st.active = true; st.use = true; });
   const hold = (b, k) => {
     const down = e => { e.preventDefault(); try { b.setPointerCapture?.(e.pointerId); } catch { /* not a live pointer */ } b.classList.add('down'); st[k] = true; st.active = true; };
     const up = () => { b.classList.remove('down'); st[k] = false; };
@@ -36,17 +38,20 @@ export function createTouch({ onView, onHorn }) {
     const r = zone.getBoundingClientRect(); ox = r.left + r.width / 2; oy = r.top + r.height / 2; stick(e); e.preventDefault(); st.active = true;
   });
   zone.addEventListener('pointermove', stick); zone.addEventListener('pointerup', reset); zone.addEventListener('pointercancel', reset); zone.addEventListener('lostpointercapture', reset);
-  let lid = null, lx = 0, ly = 0;
-  look.addEventListener('pointerdown', e => { lid = e.pointerId; lx = e.clientX; ly = e.clientY; try { look.setPointerCapture(lid); } catch { /* not a live pointer */ } st.active = true; });
-  look.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; st.lookX += (e.clientX - lx) * 0.006; st.lookY += (e.clientY - ly) * 0.006; lx = e.clientX; ly = e.clientY; });
+  let lid = null, lx = 0, ly = 0, travel = 0, downAt = 0;
+  look.addEventListener('pointerdown', e => { lid = e.pointerId; lx = e.clientX; ly = e.clientY; travel = 0; downAt = e.timeStamp; try { look.setPointerCapture(lid); } catch { /* not a live pointer */ } st.active = true; });
+  look.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; st.lookX += (e.clientX - lx) * 0.006; st.lookY += (e.clientY - ly) * 0.006; travel += Math.hypot(e.clientX - lx, e.clientY - ly); lx = e.clientX; ly = e.clientY; });
   const endLook = () => { lid = null; };
-  look.addEventListener('pointerup', endLook); look.addEventListener('pointercancel', endLook);
+  look.addEventListener('pointerup', e => { if (lid === e.pointerId && travel < 10 && e.timeStamp - downAt < 450) onTap?.(e.clientX, e.clientY); endLook(); }); look.addEventListener('pointercancel', endLook);
   for (const n of [root, zone, look]) { n.addEventListener('contextmenu', e => e.preventDefault()); n.addEventListener('selectstart', e => e.preventDefault()); }
   const letGo = () => { reset(); lid = null; st.gas = st.brake = false; gas.classList.remove('down'); brake.classList.remove('down'); };
   addEventListener('blur', letGo); addEventListener('orientationchange', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
   return {
     el: root, letGo,
     show(v) { root.classList.toggle('on', !!v); if (!v) letGo(); },
-    state() { const out = { ...st, use: false, swap: false }; st.lookX = 0; st.lookY = 0; return out; },
+    /** 'car' shows the pedals; 'foot' only the stick and the use button. */
+    mode(m) { root.dataset.mode = m; },
+    useLabel(text) { use.hidden = !text; if (text && use.textContent !== text) use.textContent = text; },
+    state() { const out = { ...st, swap: false }; st.lookX = 0; st.lookY = 0; st.use = false; return out; },
   };
 }

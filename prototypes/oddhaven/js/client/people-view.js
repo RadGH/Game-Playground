@@ -44,24 +44,36 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
   // ---- where somebody is, right now. Returns false if they cannot be seen.
   const carByDriver = new Map();
   function locate(p, r, tick, out) {
-    out.walking = false; out.anim = 'idle'; out.car = null;
+    out.walking = false; out.anim = 'idle'; out.car = null; out.seat = 0; out.k = 1;
     const trip = p.trip, roster = town.roster;
+    if (trip?.mode === 'held') {
+      if (self.hands?.spot(p.i, out)) return true;
+      // somebody else's: where their browser last said, smoothed
+      if (p.x == null) return false;
+      const c = p.hold?.car >= 0 ? cars.byLive.get(p.hold.car) : null;
+      if (c) { cars.pose(c, out); out.y += carTypes.get(c.type)?.lift ?? 0; out.car = c; out.seat = p.hold.seat; out.anim = 'sit'; return true; }
+      const was = out.x == null || Math.hypot(p.x - out.x, p.z - out.z) > 12, dx = p.x - (out.x ?? p.x), dz = p.z - (out.z ?? p.z);
+      out.x = was ? p.x : out.x + dx * 0.25; out.z = was ? p.z : out.z + dz * 0.25; out.yaw = p.h ?? 0; out.y = groundAt(out.x, out.z);
+      out.walking = Math.hypot(dx, dz) > 0.2; out.anim = out.walking ? 'walk' : 'idle'; out.speed = 2.6;
+      return true;
+    }
     if (trip?.mode === 'walk') {
       const route = town.mirror.routes.get(trip.route);
       if (!route) return false;
-      const a = roster.places[trip.from], b = roster.places[trip.to];
+      // handed back away from any door: this walk starts from exactly where they were left
+      const a = trip.ox != null ? { x: trip.ox, z: trip.oz } : roster.places[trip.from], b = roster.places[trip.to];
       const path = paths.of(trip.route, route, a, b);
       pathAt(path, (tick - trip.start) / Math.max(1, trip.end - trip.start), out);
       out.walking = true; out.anim = 'walk'; out.speed = path.length / Math.max(1, trip.end - trip.start) * (roster.clock.ticksPerSecond);
       out.y = groundAt(out.x, out.z);
       return true;
     }
-    if (trip?.mode === 'drive') {
-      const c = carByDriver.get(p.i);
+    if (trip?.mode === 'drive' || trip?.mode === 'ride') {
+      const c = trip.mode === 'ride' ? cars.byTrip.get(trip.id) : carByDriver.get(p.i);
       if (!c) return false;
       cars.pose(c, out);
       out.y += carTypes.get(c.type)?.lift ?? 0;
-      out.car = c; out.anim = 'sit';
+      out.car = c; out.anim = 'sit'; out.seat = trip.mode === 'ride' ? 1 : 0;
       return true;
     }
     if (p.at == null || p.at < 0) return false;
@@ -142,7 +154,7 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
   const seenList = [], wanted = new Set(), spots = new Map();
   let shown = [], standList = [], clock = 1, tSeconds = 0;
   const self = {
-    group, stats, slots, pile: false, get shown() { return shown; }, spots,
+    hands: null, group, stats, slots, pile: false, get shown() { return shown; }, spots,
     get bodiesBuilt() { return built; }, selected: -1, household: new Set(), carByDriver,
     reset() { for (const s of slots) { s.pid = -1; s.actor.group.visible = false; } queue = []; wanted.clear(); spots.clear(); shown = []; standList = []; carByDriver.clear(); },
     /** Everybody the player could tap: { id, x, y, z } this frame. */
@@ -167,9 +179,10 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
           if (!where(p, tick, q)) { q.hidden = true; continue; }
           q.hidden = false;
           const d = Math.hypot(q.x - centre.x, q.z - centre.z);
-          if (d > reach && p.i !== self.selected) continue;
+          const ours = self.hands?.on && self.hands.ids().includes(p.i);
+          if (d > reach && p.i !== self.selected && !ours) continue;
           // the driver of a closed car is only worth a body if you are looking right at them
-          const rank = d + (q.car && CLOSED.has(q.car.type) ? 60 : 0) - (p.i === self.selected ? 1e6 : 0) - (self.household.has(p.i) ? 25 : 0);
+          const rank = ours ? -2e6 : d + (q.car && CLOSED.has(q.car.type) ? 60 : 0) - (p.i === self.selected ? 1e6 : 0) - (self.household.has(p.i) ? 25 : 0);
           seenList.push([rank, p, q]);
         }
         for (const id of spots.keys()) if (!town.mirror.people.has(id)) spots.delete(id);
@@ -208,17 +221,19 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
         if (!p || !q) { s.pid = -1; s.actor.group.visible = false; continue; }
         if (!where(p, tick, q)) { s.actor.group.visible = false; continue; }
         const g = s.actor.group; g.visible = true;
+        // a closed car hides its people: a chibi head is taller than the roof
+        if (q.car && CLOSED.has(q.car.type)) { g.visible = false; continue; }
         if (q.car) {
-          const def = vdefs.get(q.car.type), seat = def?.seats?.[0]?.p || [0.4, 0.3, 0.2], c = Math.cos(q.yaw), sn = Math.sin(q.yaw);
+          const def = vdefs.get(q.car.type), seat = def?.seats?.[q.seat || 0]?.p || def?.seats?.[0]?.p || [0.4, 0.3, 0.2], c = Math.cos(q.yaw), sn = Math.sin(q.yaw);
           g.position.set(q.x + seat[0] * c + seat[2] * sn, q.y + seat[1], q.z - seat[0] * sn + seat[2] * c);
           g.rotation.y = q.yaw; g.scale.setScalar(1);
-        } else { g.position.set(q.x, q.y, q.z); g.rotation.y = q.yaw; g.scale.setScalar(BODY_SCALE); }
+        } else { g.position.set(q.x, q.y, q.z); g.rotation.y = q.yaw; g.scale.setScalar(BODY_SCALE * (q.k ?? 1)); }
         s.actor.setAnim(q.anim);
         s.actor.setRate?.(q.walking ? Math.min(3.2, Math.max(0.7, (q.speed || 1.4) * simSpeed / WALK_CLIP_SPEED / BODY_SCALE)) : 1);
         const d = camera.position.distanceTo(g.position);
         s.tick += dt;
         if (simSpeed > 0 && (d < 28 || s.tick > 0.1)) { s.actor.update(s.tick); s.tick = 0; }
-        if (!q.car) mark(q, p, 2.35);
+        if (!q.car && !(self.hands?.on && s.pid === self.hands.me)) mark(q, p, 2.35);
         if (s.pid === self.selected) ringAt = q;
       }
       let n = 0;
@@ -226,7 +241,7 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
         const q = spots.get(p.i);
         if (!q || !where(p, tick, q) || q.car) continue;
         const col = looks.colours(roster.people[p.i]);
-        stand.set(n++, q, col, BODY_SCALE);
+        stand.set(n++, q, col, BODY_SCALE * (q.k ?? 1));
         mark(q, p, 2.3 * col.scale);
         if (p.i === self.selected) ringAt = q;
       }

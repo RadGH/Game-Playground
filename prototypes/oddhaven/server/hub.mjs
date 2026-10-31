@@ -140,6 +140,7 @@ export function createHub({ data, town, store = null, redeem = null, log = () =>
     accept, rooms, counts,
     pump(nowMs) {
       last = nowMs;
+      if (ips.size > 5000) for (const [ip, r] of ips) if (!r.sockets) ips.delete(ip);       // a long-lived server should not keep every address it has ever seen
       for (const s of sockets) if (!s.code && !s.gone && !s.told && nowMs - s.born > opt.helloMs) { s.told = true; s.hang(); }      // a socket that never says who it is
       for (const r of rooms.values()) {
         try { r.room.pump(nowMs); r.errors = 0; } catch (e) {

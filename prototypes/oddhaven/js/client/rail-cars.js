@@ -7,7 +7,7 @@
 import { railPose } from '../world/rails.js';
 import { createCar } from './smooth.js';
 
-const FADE_OUT = 0.6, BLEND = 1.3;
+const FADE_OUT = 0.6, BLEND = 1.3, SILENT = 1500, SNAP_AGE = 250;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export function createRailCars({ rails, routes, types, fallback = 'sedan', groundAt = () => 0, serverNow = () => performance.now() }) {
@@ -59,7 +59,7 @@ export function createRailCars({ rails, routes, types, fallback = 'sedan', groun
     /** Where a car handed to this browser must be by now: its last report, plus the time since, at its speed. Off the room's own clock, so a slow line does not put it behind. */
     ahead(live, at) { const dt = Math.min(0.7, Math.max(0, serverNow() - (at || serverNow())) / 1000); return { x: live.x + Math.sin(live.yaw) * live.v * dt, z: live.z + Math.cos(live.yaw) * live.v * dt, yaw: live.yaw }; },
     /** This car is someone else's to drive now: from here on it is drawn from what their browser says. */
-    goRemote(c, at, pose) { c.remote = true; c.mine = false; c.track ??= createCar(); if (pose) c.track.push(at, pose.x, pose.z, pose.yaw, pose.v ?? 0); return c; },
+    goRemote(c, at, pose) { c.remote = true; c.mine = false; c.heard = serverNow(); c.track ??= createCar(); if (pose) c.track.push(at, pose.x, pose.z, pose.yaw, pose.v ?? 0); return c; },
     /** The room passed on what another browser just said. */
     relayed(g) { for (const [id, x, z, yaw, v] of g.c) { const c = byLive.get(id); if (c?.remote) { c.track ??= createCar(); c.track.push(g.at, x, z, yaw, v); c.heard = g.at; } } },
     apply(snap) {
@@ -77,7 +77,8 @@ export function createRailCars({ rails, routes, types, fallback = 'sedan', groun
         others.add(id);
         let c = byLive.get(id);
         if (!c) c = self.goRemote(self.addLive({ id, type: types.has(model) ? model : fallback, tint: id * 13, pose: { x, y: groundAt(x, z), z, yaw }, remote: true }), now, { x, z, yaw, v });
-        if (c.remote && now - (c.heard ?? -1e9) > 600) { c.track ??= createCar(); c.track.push(now, x, z, yaw, v); }
+        // only if its browser has gone quiet: the sim's copy is a tick or more behind a report, and at 20 m/s stamping it `now` pulls the picture back metres
+        if (c.remote && now - (c.heard ?? -1e9) > SILENT) { c.track ??= createCar(); c.track.push(now - SNAP_AGE, x, z, yaw, v); }
         c.v = v;
       }
       for (const c of cars) if (c.remote && !others.has(c.liveId) && !c.gone) c.gone = FADE_OUT;

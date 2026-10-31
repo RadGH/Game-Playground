@@ -1,7 +1,7 @@
 // Playing together, on the page: finding the room server, opening or joining a room, and every sheet that goes with it (who you will be, the room, a player, the party, the votes).
 // Every list is a real sheet (.modal), so touch, keys and pad all reach it (PLAN rule 7); what must not stop you driving (a vote, an invite) is a bar, like a Moment: Y on a pad or J on keys says yes.
 // The page only asks; js/sim/room.js decides. A greyed row is a courtesy, the server refuses anyway.
-import { roomBase, findServer, publicRooms, roomLink, socketUrl, seatToken } from './room-link.js';
+import { roomBase, findServer, publicRooms, roomLink, socketUrl, seatToken, PUBLIC_SERVER } from './room-link.js';
 import { CODE_LETTERS, cleanName } from '../sim/protocol.js';
 import { qrSvg } from '../../../tumblefair/js/client/qr.js';
 import { account } from '../../../../shared/rgs-account.js';
@@ -53,7 +53,7 @@ export function createCoop({ game, town, shell, el, hands, people, cars, params,
   async function ready() { if (info) return info; if (!base) return null; info = await findServer(base); return info; }
   /** The page's address for this room: the room server's own page where it has one, so a phone only ever meets one certificate. */
   const inviteUrl = () => { const u = new URL(/:856[0-3]$/.test(base) || !/^https?:\/\/\d/.test(base) ? `${base}/prototypes/oddhaven/` : location.href); if (/github\.io|games\.radgh\.com$/.test(location.hostname) && base.includes('oddhaven.games.radgh.com')) return `${base}/?room=${code}`; u.search = `?room=${code}`; return u.href; };
-  const noServer = () => shell.modal({ title: 'Play together', body: [el('p', { text: base ? 'The room server is not answering just now. Everything else works on your own; try again in a while.' : 'This copy of the game has no room server, so playing together is not switched on here. Everything else works on your own.' })], buttons: [{ label: 'OK' }] });
+  const noServer = () => shell.modal({ title: 'Play together', body: [el('p', { text: base && base !== PUBLIC_SERVER ? 'The room server is not answering just now. Everything else works on your own; try again in a while.' : 'This copy of the game has no room server, so playing together is not switched on here. Everything else works on your own.' })], buttons: [{ label: 'OK' }] });
 
   function refused(why) { shell.toast(WORDS[why] ?? 'That did not work.'); if (!code) ls.del(LAST_KEY); }
   /** Host: a town that goes up to the server. `save` = text, or nothing for a new town. */

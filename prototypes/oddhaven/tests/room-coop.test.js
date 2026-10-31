@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRoom, PERMS } from '../js/sim/room.js';
+import { cleanCommand } from '../js/sim/protocol.js';
 import { createMirror } from '../js/sim/snapshot.js';
 import { DATA_FILES } from '../js/sim/data.js';
 import { fakeTown } from '../js/sim/fake-town.js';
@@ -357,4 +358,23 @@ test('the same player on a new socket: the old one is told and finished, and its
   assert.equal(b.last('closed').why, 'elsewhere');
   room.drop(id, clock, b.send);
   assert.equal(room.seats.get(id).online, true);
+});
+
+test('every command the page really sends gets through the door, exactly as it sends it', () => {
+  const good = [
+    { kind: 'focus', points: [{ x: 1.5, z: 2 }], party: [1, 2] },
+    { kind: 'order', who: 1, order: { kind: 'stir', person: 2, stir: 'date' } }, { kind: 'order', who: 1, order: { kind: 'use', action: 'coffee', place: 4 } }, { kind: 'cancelOrders', who: 1 },
+    { kind: 'work', who: 1, verb: 'swing', tree: 3, q: 0.8 }, { kind: 'work', who: 1, verb: 'pull', cart: true }, { kind: 'work', who: 1, verb: 'pick', bench: 0 }, { kind: 'work', who: 1, verb: 'drop' },
+    { kind: 'fire', who: 1, verb: 'spray', room: 'r3', secs: 0.25 }, { kind: 'fire', who: 1, verb: 'force', door: 'd2', q: 1 }, { kind: 'fire', who: 1, verb: 'lift', person: 9 }, { kind: 'fire', who: 1, verb: 'hook' },
+    { kind: 'cast', who: 1, spell: 'tidy', target: 2 }, { kind: 'wear', who: 1, wear: 'work', indoors: true }, { kind: 'mailRead', household: 1, id: 4 }, { kind: 'setJob', who: 1, job: 'nurse' }, { kind: 'autonomy', household: 1, level: 'full' },
+    { kind: 'take', who: 1 }, { kind: 'take', who: 1, x: 1.25, z: 2.5, h: 0.1 }, { kind: 'partyAdd', who: 1 }, { kind: 'release' }, { kind: 'release', who: 1 },
+    { kind: 'pos', people: [[1, 1.5, 2.5, 0.1, null, null, null, 0, -1], [2, 1, 1, 0, 'oddhaven:1>2', true, 3.5, 2, 44], [3, 1, 2, 3]], cars: [[5, 1, 2, 0.5, 19.5, 'a>b', false, 2.5], [6, 1, 2, 0.5, 0]] },
+    { kind: 'rideOut', who: 1 }, { kind: 'carIn', who: 1, car: 3 }, { kind: 'carOut', who: 1 }, { kind: 'summon', car: 3, x: 1, z: 2, yaw: 0.5 }, { kind: 'swap', who: 2 }, { kind: 'liveAdd', model: 'sedan' }, { kind: 'liveDrop', id: 3 },
+    { kind: 'press', who: 1, building: 'oddhaven-b0', thing: 't3' }, { kind: 'plate', who: 1, building: 'oddhaven-b0', thing: 't3', on: false },
+    { kind: 'addPerson', given: 'A', family: 'B', gender: 'f', race: 'elf', age: 30, traits: ['kind'], quirk: 'x', voice: { pitch: 0.5 }, design: { a: 1 }, household: null, job: null }, { kind: 'editPerson', who: 1, given: 'A', family: '', gender: 'm', race: 'orc', age: 40, traits: [], quirk: 'x', voice: null, design: null },
+  ];
+  for (const c of good) assert.deepEqual(cleanCommand(c), Object.fromEntries(Object.entries(c).filter(([, v]) => v !== undefined)), JSON.stringify(c));
+  assert.equal(cleanCommand({ kind: 'transfer', who: 1, from: 'p1', to: 'p2' }), null);
+  assert.equal(cleanCommand({ kind: 'startFire', building: 'x' }), null); assert.ok(cleanCommand({ kind: 'startFire', building: 'x' }, { dev: true }));
+  assert.equal(cleanCommand({ kind: 'carIn', who: 1, car: 2, crew: ['p1'] }).crew, undefined);
 });

@@ -128,7 +128,7 @@ export function createShell({ game }) {
   const title = el('div', { class: 'od-title' }), cont = el('div', { class: 'od-cont' }), gallerySlot = el('div', { class: 'od-gslot' });
   title.append(
     el('h1', { text: 'Oddhaven' }), el('p', { text: 'A town that keeps going without you. Pick a household and watch.' }),
-    cont, el('button', { class: 'od-big od-make', type: 'button', text: 'Make your own person', on: { click: () => game.makePerson() } }), el('button', { class: 'od-big od-make quiet', type: 'button', text: 'Play together', on: { click: () => game.playTogether() } }), el('h2', { class: 'od-pick', text: 'Or choose a household' }), gallerySlot,
+    cont, el('button', { class: 'od-big od-make', type: 'button', text: 'Make your own person', on: { click: () => game.makePerson() } }), el('button', { class: 'od-big od-together quiet', type: 'button', text: 'Play together', on: { click: () => game.playTogether() } }), el('h2', { class: 'od-pick', text: 'Or choose a household' }), gallerySlot,
     el('div', { class: 'od-small' }, news.button({ label: "What's new" }), credits.button({ label: 'Credits', className: 'od-link' }), el('button', { class: 'od-link', text: 'Settings', on: { click: settings } })));
   root.append(title);
   try { root.append(el('div', { class: 'od-account' }, accountButton({ game: 'oddhaven', gameName: 'Oddhaven' }))); } catch (e) { console.warn('[oddhaven] account', e); }

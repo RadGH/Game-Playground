@@ -218,7 +218,7 @@ body:not(.od-playing) .od-job { display: none; }
 .mk-choose .od-big.on { background: var(--sun); }
 @media (orientation: landscape) { .mk-panel { left: auto; top: calc(62px + var(--safe-t)); right: 8px; bottom: 8px; width: min(440px, 46vw); border-radius: 16px; justify-content: center; overflow: hidden; } .mk-head { right: min(456px, 48vw); } }
 @media (orientation: landscape) and (max-height: 520px) { .mk-panel { top: 6px; bottom: 6px; right: 62px; padding: 4px 6px; gap: 2px; justify-content: flex-start; } .mk-tabs { grid-template-columns: repeat(11, 1fr); } .mk-tabs button { min-height: 30px; font-size: 10px; } .mk-rows { min-height: 0; gap: 0; } .mk-row { min-height: 38px; } .mk-prev, .mk-next, .mk-val, .mk-name, .mk-suggest { height: 38px; min-height: 38px; } .mk-foot, .mk-random { min-height: 38px; } }
-.od-make { width: 100%; max-width: 420px; flex: none; }
+.od-make, .od-together { width: 100%; max-width: 420px; flex: none; }
 /* playing together */
 .od-netdot { position: absolute; right: 3px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: transparent; pointer-events: none; }
 .od-netdot[data-on="open"] { background: #58c36f; } .od-netdot[data-on="down"] { background: #e8a93c; } .od-netdot[data-on="lost"] { background: #c2493d; }

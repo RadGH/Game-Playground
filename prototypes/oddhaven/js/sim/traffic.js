@@ -10,6 +10,7 @@ import { log, say } from './log.js';
 import { charge } from './economy.js';
 import { addMoodlet } from './needs.js';
 import { carArrived } from './people.js';
+import { rideEnded } from './control.js';
 
 export function startDrive(c, p, a, b, from, to, carId) {
   const s = c.s, route = c.roads.route(a.node, b.node);
@@ -33,7 +34,7 @@ function finish(c, trip) {
   trip.done = true;
   s.stats.trips++;
   carArrived(c, p);
-  for (const id of trip.riders || []) carArrived(c, s.people[id]);
+  for (const id of trip.riders || []) { const r = s.people[id]; if (r.hold) rideEnded(c, r, trip); else carArrived(c, r); }
 }
 
 /** Where the next thing that would stop a car is, along its route: { s, end } of the first obstacle ahead, or null. */
@@ -140,9 +141,11 @@ export function stepTraffic(c) {
           for (const o of blockers?.get(nextStep.key) || []) gap = Math.min(gap, toEnd + o.at - o.len / 2);
         }
       }
-      const want = Math.min(st.speed, Math.max(0, (gap - k.minGap) / k.headwaySeconds));
-      trip.v = Math.min(trip.v + k.acceleration * dt, want);
+      const want = trip.halt !== undefined ? 0 : Math.min(st.speed, Math.max(0, (gap - k.minGap) / k.headwaySeconds));
+      // a passenger asked to get out: it brakes harder than it pulls away, and lets them out when it has all but stopped
+      trip.v = trip.halt !== undefined ? Math.max(0, trip.v - k.acceleration * 2 * dt) : Math.min(trip.v + k.acceleration * dt, want);
       trip.s += trip.v * dt;
+      if (trip.halt !== undefined && trip.v < c.k.control.rideOutSpeed) rideEnded(c, s.people[trip.halt], trip);
       if (trip.ghost <= t) ahead = pos;
       if (trip.v < k.blockedSpeed) {
         if (++trip.stuck >= resetAt) { resetCar(c, trip, 'blocked'); continue; }

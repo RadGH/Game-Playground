@@ -17,7 +17,10 @@ export function createGodHud({ parent, game, portrait }) {
   const sheet = el('div', { class: 'od-sheet', hidden: '' });
   const driveBtn = el('button', { class: 'od-drivebtn', type: 'button', text: 'Drive', 'aria-label': 'Take a car', on: { click: () => game.toDrive() } });
   const reticle = el('i', { class: 'od-reticle', hidden: '' });
-  root.append(top, family, hint, sheet, driveBtn, reticle);
+  // the floors of a block that is open: up and down, for a thumb
+  const floors = el('div', { class: 'od-floors', hidden: '' }), floorName = el('b', { text: '' });
+  floors.append(el('button', { type: 'button', 'aria-label': 'Floor up', text: '▲', on: { click: () => game.stepFloor(1) } }), floorName, el('button', { type: 'button', 'aria-label': 'Floor down', text: '▼', on: { click: () => game.stepFloor(-1) } }));
+  root.append(top, family, hint, sheet, driveBtn, reticle, floors);
   parent.append(root);
 
   const pic = el('img', { class: 'od-face', alt: '' }), name = el('h3'), sub = el('small'), doing = el('p', { class: 'od-doing' }), mood = el('span', { class: 'od-mood' });
@@ -31,6 +34,7 @@ export function createGodHud({ parent, game, portrait }) {
 
   let shownId = -1;
   const self = {
+    floor(n, lv) { floors.hidden = n < 2; if (n >= 2) { const t = lv ? `Floor ${lv}` : 'Ground'; if (floorName.textContent !== t) floorName.textContent = t; } },
     root, sheet,
     show(v) { root.hidden = !v; },
     time(minute, day) { clock.textContent = clockText(minute, day); },

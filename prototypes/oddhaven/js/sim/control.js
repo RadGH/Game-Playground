@@ -13,6 +13,7 @@ import { log, say } from './log.js';
 import { NEVER, finishAct, nextShift } from './people.js';
 import { charge } from './economy.js';
 import { settle } from './needs.js';
+import { spotInWorld } from './spots.js';
 
 const dist = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 
@@ -61,9 +62,13 @@ function take(c, cmd, refuse) {
     return;
   }
   settle(c, p);
-  let pos = null, to = -1, drive = null;
+  let pos = null, to = -1, drive = null, inside = -1, ride = null;
+  // indoors they stay where they are: in the room, on their floor, not on the doorstep
+  const room = p.act ? spotInWorld(c.places[p.act.place], p.act.spot) : null;
+  if (room) inside = p.act.place;
   if (p.act) finishAct(c, p);
-  if (p.at >= 0) { const pl = c.places[p.at]; pos = { x: pl.x, z: pl.z, h: 0 }; } else if (p.trip?.mode === 'walk') {
+  if (room) pos = room;
+  else if (p.at >= 0) { const pl = c.places[p.at]; pos = { x: pl.x, z: pl.z, h: 0 }; } else if (p.trip?.mode === 'walk') {
     const r = c.roads.byId(p.trip.route), q = c.roads.at(r, r.length * Math.min(1, (t - p.trip.start) / Math.max(1, p.trip.end - p.trip.start)));
     pos = { x: q.x, z: q.z, h: q.heading };
     to = p.trip.to;
@@ -71,16 +76,18 @@ function take(c, cmd, refuse) {
     const tr = s.trips.find(x => x.id === p.trip.id), r = c.roads.byId(tr.route), q = c.roads.at(r, tr.s);
     pos = { x: q.x, z: q.z, h: q.heading };
     to = tr.to;
-    if (p.trip.mode === 'ride') tr.riders = tr.riders.filter(id => id !== p.id);   // hops out; the car carries on
-    else drive = tr;
+    if (p.trip.mode === 'ride') {
+      if (kind === 'you') ride = tr;      // they stay in their seat: the player asks the driver to pull over (rideOut)
+      else tr.riders = tr.riders.filter(id => id !== p.id);   // pulled into a party: they catch up on foot
+    } else drive = tr;
   } else pos = { x: c.places[p.home].x, z: c.places[p.home].z, h: 0 };
-  const x = cmd.x ?? pos.x, z = cmd.z ?? pos.z, h = cmd.h ?? pos.h;
+  const x = cmd.x ?? pos.x, z = cmd.z ?? pos.z, h = cmd.h ?? pos.h, lv = cmd.lv ?? pos.lv ?? 0;
   const goal = p.goal; p.goal = null;
   p.at = -1; p.since = t; p.wake = NEVER; p.lv = 0;
   p.trip = { mode: 'held', id: -1, to };
-  p.hold = { owner, kind, x, z, h, car: -1, seat: 0, to, goal, since: t, walked: 0, drove: 0, near: -1, key: -1, at: 0 };
+  p.hold = { owner, kind, x, z, h, car: -1, seat: 0, to, goal, since: t, walked: 0, drove: 0, near: -1, key: -1, at: 0, lv, inside, ride: ride ? ride.id : -1 };
   s.held.push(p.id);
-  const ev = { who: p.id, owner, as: kind, x, z, h };
+  const ev = { who: p.id, owner, as: kind, x, z, h, lv, ride: ride ? ride.id : -1 };
   if (drive) {
     const model = drive.car >= 0 ? s.cars[drive.car].model : c.d.people.taxiModel;
     const row = addLive(c, { car: drive.car, model, seats: seatsOf(c, model), driver: p.id, owner, x, z, yaw: h, v: drive.v });
@@ -91,7 +98,7 @@ function take(c, cmd, refuse) {
       const r = s.people[id];
       r.at = -1; r.since = t; r.wake = NEVER; r.goal = null;
       r.trip = { mode: 'held', id: -1, to: -1 };
-      r.hold = { owner, kind: 'party', x, z, h, car: row.id, seat: i + 1, to: -1, goal: null, since: t, walked: 0, drove: 0, near: -1, key: -1, at: 0 };
+      r.hold = { owner, kind: 'party', x, z, h, car: row.id, seat: i + 1, to: -1, goal: null, since: t, walked: 0, drove: 0, near: -1, key: -1, at: 0, lv: 0, inside: -1, ride: -1 };
       s.held.push(id);
     });
   }
@@ -149,6 +156,13 @@ function releaseOnFoot(c, p) {
   const h = letGo(c, p), t = c.s.t, tr = c.k.travel, near = nearestPlace(c, h.x, h.z);
   delete p.hold;
   p.goal = h.goal;
+  // still riding: back to being a passenger, and the car carries them on to wherever it was going
+  if (h.ride >= 0) {
+    const tr = c.s.trips.find(x => x.id === h.ride);
+    if (tr) { delete tr.halt; p.goal = null; p.trip = { mode: 'ride', id: tr.id, to: tr.to }; p.at = -1; p.wake = NEVER; return; }
+  }
+  // indoors: they are in that room, whatever the door is doing
+  if (h.inside >= 0) { p.trip = null; p.at = h.inside; p.wake = t; return; }
   if (near.d <= c.k.control.doorMeters) { p.trip = null; p.at = near.place.id; p.wake = t; return; }
   // Walking on to where they were going if that is a walk, else the nearest door, and work it out from there.
   const going = h.to >= 0 ? c.places[h.to] : null, target = going && dist(going.x, going.z, h.x, h.z) <= tr.walkMaxMeters ? going : near.place;
@@ -157,6 +171,24 @@ function releaseOnFoot(c, p) {
   p.trip = { mode: 'walk', route: `${start.id}>${target.node}`, from: target.id, to: target.id, start: t, end, ox: h.x, oz: h.z };
   p.at = -1;
   p.wake = end;
+}
+
+/** A player riding as a passenger wants out: the driver pulls up, they step out at the kerb, and the car drives on. */
+function rideOut(c, cmd, refuse) {
+  const p = c.s.people[cmd.who], owner = cmd.owner ?? 'solo';
+  if (!p?.hold || p.hold.owner !== owner || p.hold.ride < 0) return refuse('not riding');
+  const tr = c.s.trips.find(x => x.id === p.hold.ride);
+  if (!tr) { rideEnded(c, p); return; }
+  tr.halt = cmd.who;
+  say(c, 'ride.stopping', { who: p.id, owner, trip: tr.id });
+}
+/** The car has stopped for them, or has arrived. */
+export function rideEnded(c, p, tr = null) {
+  const id = p.hold.ride;
+  p.hold.ride = -1;
+  const row = tr ?? c.s.trips.find(x => x.id === id);
+  if (row) { row.riders = (row.riders || []).filter(q => q !== p.id); delete row.halt; }
+  say(c, 'ride.out', { who: p.id, owner: p.hold.owner });
 }
 
 function releaseRow(c, row) {
@@ -231,10 +263,11 @@ function summon(c, cmd, refuse) {
 /** Where everyone is, from the browser that runs them. rows: [who, x, z, h, edge?, fwd?, at?]; cars: [id, x, z, yaw, v, edge?, fwd?, at?]. */
 function positions(c, cmd) {
   const s = c.s, owner = cmd.owner ?? 'solo';
-  for (const [who, x, z, h, edge, fwd, at] of cmd.people || []) {
+  for (const [who, x, z, h, edge, fwd, at, lv, inside] of cmd.people || []) {
     const p = s.people[who];
     if (!p?.hold || p.hold.owner !== owner) continue;
     const H = p.hold, step = dist(H.x, H.z, x, z);
+    H.lv = lv ?? 0; H.inside = inside ?? -1;
     if (step < 60) { if (H.car >= 0) H.drove += step; else H.walked += step; }   // a catch-up is not a walk
     H.x = x; H.z = z; H.h = h;
     const e = edge != null ? c.roads.edgeById(edge) : null;
@@ -295,6 +328,7 @@ export function controlCommand(c, cmd) {
     case 'release': release(c, cmd, refuse); return true;
     case 'releaseAll': releaseAll(c); return true;
     case 'pos': positions(c, cmd); return true;
+    case 'rideOut': rideOut(c, cmd, refuse); return true;
     case 'carIn': enterCar(c, cmd, refuse); return true;
     case 'carOut': { const p = c.s.people[cmd.who]; if (p?.hold?.owner === (cmd.owner ?? 'solo')) carExit(c, p); else refuse('cannot get out'); return true; }
     case 'summon': summon(c, cmd, refuse); return true;

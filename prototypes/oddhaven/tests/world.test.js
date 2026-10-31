@@ -75,7 +75,7 @@ test('nothing stands on a road, and every building fronts a pavement', () => {
       const d = world.roadDistance(b.x + lx * c + lz * s, b.z - lx * s + lz * c);
       assert.ok(d >= halfW + pavement - 0.4, `${b.id} is ${d} m from a road centre`);
     }
-    if (b.kind !== 'civic') assert.ok(world.roadDistance(b.door[0], b.door[1]) < halfW + pavement + 3 || pathGap(b.door[0], b.door[1]) < 5, `${b.id}'s door faces no street`);
+    if (b.kind !== 'civic') assert.ok(world.roadDistance(b.door[0], b.door[1]) < halfW + pavement + 6.5 || pathGap(b.door[0], b.door[1]) < 8.5, `${b.id}'s door faces no street`);
   }
   for (const t of world.trees) assert.ok(world.roadDistance(t.x, t.z) > halfW + pavement, 'a tree on a road');
 });

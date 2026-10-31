@@ -127,3 +127,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 body.od-playing .od-place { top: calc(116px + var(--safe-t)); }
 body.od-playing .od-speedo { top: calc(112px + var(--safe-t)); left: 10px; right: auto; transform: none; }
 .od-hhint { top: calc(158px + var(--safe-t)); }
+
+/* the floors of an open block: up and down */
+.od-floors { position: fixed; right: 10px; top: 42%; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: auto; }
+.od-floors button { width: 48px; height: 48px; border-radius: 10px; border: 0; background: rgba(20, 26, 32, 0.78); color: #fff; font-size: 18px; }
+.od-floors b { color: #fff; font-size: 12px; background: rgba(20, 26, 32, 0.78); padding: 2px 6px; border-radius: 6px; }

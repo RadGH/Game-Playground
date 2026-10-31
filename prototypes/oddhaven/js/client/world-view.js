@@ -6,6 +6,7 @@
 //   view.update(cameraPosition)         // cheap; does its real work four times a second
 import { Batch, rgb } from './batch.js';
 import { TIERS } from './gfx-tier.js';
+import { drawBuilding } from './modern-kit.js';
 
 const CH = 96;                         // grid cells per ground chunk (384 m)
 const LOD = [2, 6, 24];                // grid cells per mesh cell at each detail level: 8, 24, 96 m
@@ -17,6 +18,16 @@ export function createWorldView({ THREE, scene, world, tier = 'low', enhance = m
   const root = new THREE.Group(); root.name = 'world'; scene.add(root);
   const matGround = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
   const matFlat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  // buildings can be cut open: the shell of a tagged building sinks into the ground (js/client/interior-view.js draws what is inside)
+  const cut = { uCutId: { value: new THREE.Vector3(-1, -1, -1) }, uCutK: { value: new THREE.Vector3(0, 0, 0) }, uCutY: { value: new THREE.Vector3(0, 0, 0) } };
+  const matBuilding = new THREE.MeshLambertMaterial({ vertexColors: true });
+  matBuilding.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, cut);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+      attribute float aTag; uniform vec3 uCutId; uniform vec3 uCutK; uniform vec3 uCutY;`).replace('#include <begin_vertex>', `#include <begin_vertex>
+      for (int i = 0; i < 3; i++) if (abs(aTag - uCutId[i]) < 0.5) transformed.y = mix(transformed.y, uCutY[i], uCutK[i]);`);
+  };
+  matBuilding.customProgramCacheKey = () => 'oddhaven-building';
   const matRoad = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   const chunkOf = (x, z) => [Math.max(0, Math.min(7, Math.floor((x + half) / CHUNK_M))), Math.max(0, Math.min(7, Math.floor((z + half) / CHUNK_M)))];
   const gridChunks = () => { const m = new Map(); return { of(x, z) { const [i, j] = chunkOf(x, z), k = j * 8 + i; if (!m.has(k)) m.set(k, new Batch(THREE)); return m.get(k); }, all: m }; };
@@ -123,52 +134,10 @@ export function createWorldView({ THREE, scene, world, tier = 'low', enhance = m
 
   // ---- buildings and the bridge ----------------------------------------------------------------------------------------
   const blds = gridChunks();
-  const GLASS = rgb(THREE, '#37495a'), LIT = rgb(THREE, '#8fb6cf'), DOOR = rgb(THREE, '#5b3b28'), FRAME = rgb(THREE, '#e9e4d6'), AWN = ['#c2493d', '#3f78b5', '#4e9a6a', '#e0b93c'].map(c => rgb(THREE, c)), STEP = rgb(THREE, '#9c978c'), ROOFD = rgb(THREE, '#5b5e62'), PARAPET = rgb(THREE, '#8a8a84');
-  for (const b of world.buildings) {
-    const B = blds.of(b.x, b.z), wall = rgb(THREE, b.tint), roofC = rgb(THREE, b.roofTint);
-    const s = Math.sin(b.yaw), c = Math.cos(b.yaw), hx = b.w / 2, hz = b.d / 2, top = b.y + b.h;
-    const L = (lx, lz) => [b.x + lx * c + lz * s, b.z - lx * s + lz * c];
-    const faces = [{ nx: s, nz: c, w: b.w, at: L(0, hz), front: true }, { nx: -s, nz: -c, w: b.w, at: L(0, -hz) }, { nx: c, nz: -s, w: b.d, at: L(hx, 0) }, { nx: -c, nz: s, w: b.d, at: L(-hx, 0) }];
-    const eave = b.roof === 'gable' ? b.y + b.floors * 3.1 : top;
-    for (const f of faces) {
-      B.wall(f.at[0], f.at[1], f.nx, f.nz, f.w, b.y - 0.4, eave, wall);
-      const tx = f.nz, tz = -f.nx, bays = Math.max(1, Math.floor(f.w / 3.4)), pitch = f.w / bays;
-      for (let fl = 0; fl < b.floors; fl++) {
-        const y0 = b.y + fl * 3.1 + 1, shopfront = b.kind === 'shops' && fl === 0 && f.front;
-        if (shopfront) continue;
-        for (let k = 0; k < bays; k++) {
-          const off = (k + 0.5) * pitch - f.w / 2;
-          if (f.front && fl === 0 && Math.abs(off) < pitch * 0.6) continue;
-          const lit = hash(k * 7 + fl, Math.round(b.x)) > 0.72;
-          B.wall(f.at[0] + tx * off, f.at[1] + tz * off, f.nx, f.nz, 1.5, y0 - 0.08, y0 + 1.68, FRAME, 0.02);
-          B.wall(f.at[0] + tx * off, f.at[1] + tz * off, f.nx, f.nz, 1.3, y0, y0 + 1.6, lit ? LIT : GLASS, 0.04);
-        }
-      }
-      if (f.front) {
-        B.wall(f.at[0], f.at[1], f.nx, f.nz, 1.5, b.y - 0.05, b.y + 2.3, FRAME, 0.03);
-        B.wall(f.at[0], f.at[1], f.nx, f.nz, 1.22, b.y - 0.05, b.y + 2.16, DOOR, 0.05);
-        B.box(f.at[0] + f.nx * 0.5, b.y - 0.1, f.at[1] + f.nz * 0.5, 1, 0.09, 0.5, b.yaw, STEP);
-        if (b.kind === 'shops') {
-          const side = (b.w - 2) / 4;
-          for (const sg of [-1, 1]) B.wall(f.at[0] + tx * sg * (1 + side), f.at[1] + tz * sg * (1 + side), f.nx, f.nz, side * 1.8, b.y + 0.4, b.y + 2.5, LIT, 0.04);
-          const a = AWN[Math.floor(hash(Math.round(b.x), Math.round(b.z)) * 4)];
-          B.box(f.at[0] + f.nx * 0.6, b.y + 2.7, f.at[1] + f.nz * 0.6, b.w / 2 - 0.2, 0.08, 0.6, b.yaw, a);
-        }
-      }
-    }
-    if (b.roof === 'gable') {
-      const ridge = top + Math.min(b.d, b.w) * 0.22, A = L(-hx, hz), Bb = L(hx, hz), C = L(hx, -hz), D = L(-hx, -hz), R0 = L(-hx, 0), R1 = L(hx, 0);
-      const v = (p, y) => [p[0], y, p[1]];
-      B.quad(v(A, eave), v(Bb, eave), v(R1, ridge), v(R0, ridge), roofC);
-      B.quad(v(C, eave), v(D, eave), v(R0, ridge), v(R1, ridge), roofC);
-      B.tri(v(Bb, eave), v(C, eave), v(R1, ridge), wall);
-      B.tri(v(D, eave), v(A, eave), v(R0, ridge), wall);
-    } else {
-      B.box(b.x, top, b.z, hx, 0.3, hz, b.yaw, PARAPET, ROOFD);
-    }
-  }
+  const paint = hex => rgb(THREE, hex);
+  world.buildings.forEach((b, i) => { b.tag = i + 1; drawBuilding(blds.of(b.x, b.z).tagged(i + 1), b, paint); });
   if (world.bridge) {
-    const br = world.bridge, B = blds.of(br.cx, br.cz), sy = Math.sin(br.yaw), cy = Math.cos(br.yaw);
+    const br = world.bridge, B = blds.of(br.cx, br.cz).tagged(0), sy = Math.sin(br.yaw), cy = Math.cos(br.yaw);
     const STEEL = rgb(THREE, '#7b8a92'), PIER = rgb(THREE, '#a39f94'), DECK = rgb(THREE, '#55585d');
     B.box(br.cx, br.deck - 0.8, br.cz, br.halfW, 0.4, br.len / 2, br.yaw, DECK, DECK);
     for (const side of [1, -1]) {
@@ -181,7 +150,7 @@ export function createWorldView({ THREE, scene, world, tier = 'low', enhance = m
   }
   const buildingMeshes = [];
   for (const [, b] of blds.all) {
-    const m = new THREE.Mesh(b.geometry(), matFlat); m.matrixAutoUpdate = false; m.castShadow = true; m.receiveShadow = true;
+    const m = new THREE.Mesh(b.geometry(), matBuilding); m.matrixAutoUpdate = false; m.castShadow = true; m.receiveShadow = true;
     stats.buildingTris += b.tris; root.add(m); buildingMeshes.push(m);
   }
 
@@ -251,6 +220,10 @@ export function createWorldView({ THREE, scene, world, tier = 'low', enhance = m
         m.matrix.set(1, 0, 0, 0, 0, k, 0, y0 * (1 - k), 0, 0, 1, 0, 0, 0, 0, 1);
         m.matrixWorldNeedsUpdate = true;
       }
+    },
+    /** Up to three buildings open: [{ b, k }], k from 0 (whole) to 1 (shell gone). Their tag is matched in the vertex shader, so nothing is rebuilt. */
+    setCut(list) {
+      for (let i = 0; i < 3; i++) { const row = list[i]; cut.uCutId.value.setComponent(i, row ? row.b.tag : -1); cut.uCutK.value.setComponent(i, row ? row.k : 0); cut.uCutY.value.setComponent(i, row ? row.b.y - 0.35 : 0); }
     },
     /** force = do the slow part now (used when the camera jumps). */
     update(cam, dt = 0, camera = null, force = false) {

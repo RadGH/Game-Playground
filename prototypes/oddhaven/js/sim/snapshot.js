@@ -17,7 +17,7 @@ function tripView(trip) {
 
 export function createSnapshotter(sim) {
   const c = sim.context, last = new Map(), sentRoutes = new Set();
-  let beat = -Infinity;
+  let beat = -Infinity, mechRev = -1;
 
   function snapshot(events = []) {
     const s = c.s, t = s.t, people = [], seen = new Set(), bucket = Math.floor(t / c.k.levels.everyTicks), l1Beat = bucket !== beat;   // not t % n: a fast run steps 16 ticks at once and could miss the beat for ever
@@ -38,10 +38,13 @@ export function createSnapshotter(sim) {
       if (was.w !== w) { row.w = w; row.op = w === null ? 0 : p.f[w]?.[1] ?? 0; }
       const ord = p.act?.ordered ? 1 : 0;
       if (was.ord !== ord) row.ord = ord;
-      const hold = p.hold ? `${p.hold.owner}|${p.hold.kind}|${p.hold.car}|${p.hold.seat}` : '';
-      if (was.hold !== hold) row.hold = p.hold ? { owner: p.hold.owner, kind: p.hold.kind, car: p.hold.car, seat: p.hold.seat } : null;
+      // where indoors: a slot, a place to stand, the line at the door, or outside
+      const sp = p.act ? p.act.spot ?? null : null, q = p.act?.q ?? null, out = p.act?.out ? 1 : 0;
+      if (was.sp !== sp || was.q !== q || was.out !== out) { row.sp = sp; row.q = q; row.out = out; }
+      const hold = p.hold ? `${p.hold.owner}|${p.hold.kind}|${p.hold.car}|${p.hold.seat}|${p.hold.lv ?? 0}` : '';
+      if (was.hold !== hold) row.hold = p.hold ? { owner: p.hold.owner, kind: p.hold.kind, car: p.hold.car, seat: p.hold.seat, lv: p.hold.lv ?? 0 } : null;
       if (Object.keys(row).length > 1) people.push(row);
-      last.set(p.id, { lv: p.lv, a, at: p.at, tripKey, x, z, mood, w, ord, hold });
+      last.set(p.id, { lv: p.lv, a, at: p.at, tripKey, x, z, mood, w, ord, hold, sp, q, out });
     }
     const gone = [];
     for (const id of last.keys()) if (!seen.has(id)) { gone.push(id); last.delete(id); }
@@ -56,11 +59,15 @@ export function createSnapshotter(sim) {
     }
     for (const e of events) { const id = e.route ?? e.live?.route; if (id) wantRoute(id); }
     const live = s.live.map(r => [r.id, r.model, r.x, r.z, r.yaw, r.v, r.driver, r.car, r.owner]);
+    const parked = [];
+    s.cars.forEach((car, i) => { if (carSent[i] !== car.at) { carSent[i] = car.at; parked.push([i, car.at, car.model]); } });
     const snap = { type: 'snap', t, day: c.clock.day(t), minute: Math.floor(c.clock.minute(t)), people, gone, cars, live, events };
+    if (parked.length) snap.parked = parked;
+    if (mechRev !== c.mechRev) { mechRev = c.mechRev; snap.mech = s.mech; }
     if (pending.size) { snap.routes = Object.fromEntries(pending); pending.clear(); }
     return snap;
   }
-  const pending = new Map();
+  const pending = new Map(), carSent = [];
   function wantRoute(id) {
     if (sentRoutes.has(id)) return;
     sentRoutes.add(id);
@@ -68,17 +75,19 @@ export function createSnapshotter(sim) {
     pending.set(id, { points: r.points, length: r.length, cum: r.cum, steps: r.steps.map(st => ({ edge: st.edge, fwd: st.fwd, start: st.start, len: st.len })) });
   }
   /** Forget what was sent: the next snapshot is whole (a new client, or a reconnect). */
-  const resend = () => { last.clear(); sentRoutes.clear(); pending.clear(); beat = -Infinity; };
+  const resend = () => { last.clear(); sentRoutes.clear(); pending.clear(); beat = -Infinity; mechRev = -1; carSent.length = 0; };
   return { snapshot, resend };
 }
 
 /** The client's side: apply snapshots to a plain mirror of the visible town. */
 export function createMirror() {
-  const mirror = { t: 0, day: 0, minute: 0, people: new Map(), cars: [], live: [], routes: new Map() };
+  const mirror = { t: 0, day: 0, minute: 0, people: new Map(), cars: [], live: [], routes: new Map(), mech: {}, parked: new Map() };
   mirror.apply = snap => {
     mirror.t = snap.t; mirror.day = snap.day; mirror.minute = snap.minute; mirror.cars = snap.cars; mirror.live = snap.live || [];
     for (const row of snap.people) { const had = mirror.people.get(row.i); if (had) Object.assign(had, row); else mirror.people.set(row.i, { ...row }); }
     for (const id of snap.gone) mirror.people.delete(id);
+    if (snap.mech) mirror.mech = snap.mech;
+    if (snap.parked) for (const [car, at, model] of snap.parked) { if (at >= 0) mirror.parked.set(car, { at, model }); else mirror.parked.delete(car); }
     for (const [id, r] of Object.entries(snap.routes || {})) mirror.routes.set(id, r);
     return mirror;
   };
@@ -94,7 +103,7 @@ export function rosterOf(c) {
     needs: c.needIds,
     households: s.households.map(h => ({ id: h.id, name: h.name, home: h.home, members: h.members, ties: h.ties, cars: h.cars, carModels: h.cars.map(id => s.cars[id].model), autonomy: h.autonomy, premade: h.premade ?? null })),
     people: s.people.map(p => ({ id: p.id, name: p.name, gender: p.gender, race: p.race, look: p.look, age: p.age, traits: p.traits, quirks: p.quirks, household: p.household, home: p.home, job: p.job, work: p.work, retired: p.retired, schedule: p.sch, premade: p.premade ?? null })),
-    places: c.places.map(p => ({ id: p.id, building: p.building, unit: p.unit, kind: p.kind, role: p.role, x: p.x, z: p.z, zone: p.zone, slots: p.caps, hours: p.hours, tags: p.tags, name: p.name })),
+    places: c.places.map(p => ({ id: p.id, building: p.building, unit: p.unit, kind: p.kind, role: p.role, x: p.x, z: p.z, zone: p.zone, slots: p.caps, hours: p.hours, tags: p.tags, name: p.name, lv: p.spotLv ?? 0 })),
     actions: Object.fromEntries(Object.values(c.actionById).map(a => [a.id, { label: a.label, verb: a.verb || a.label, tags: a.tags || [], site: a.site, minutes: a.minutes, cost: a.cost || 0, outdoors: !!a.outdoors }])),
     jobs: Object.fromEntries(Object.values(c.jobById).map(j => [j.id, { title: j.title, skill: j.skill, physical: j.physical }])),
     autonomyLevels: Object.keys(c.k.autonomy.levels),

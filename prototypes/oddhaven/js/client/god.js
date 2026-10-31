@@ -1,17 +1,18 @@
-// God view: a camera over the town you can push about with one finger, pinch, mouse, keyboard or controller. North is always
-// up the screen and W always means north (game-standards). Tap anywhere and the caller gets the screen point.
+// God view: a camera over the town you can push about with one finger, pinch, mouse, keyboard or controller. Up on the stick
+// and W are always the top of the screen (game-standards), and it starts with north at the top; right-drag, Q/E, a two-finger
+// twist or the right stick turn it. Tap anywhere and the caller gets the screen point.
 //
 //   const god = createGod({ THREE, camera, canvas, onTap, limit });
 //   god.update(dt, input, active)     god.target  god.dist    god.goTo(x, z)
 const PITCH = 1.2, MIN = 11, MAX = 330;   // steep: a five-storey block must not hide the street behind it
 
 export function createGod({ THREE, camera, canvas, onTap, limit = 1500, groundY = () => 8 }) {
-  const self = { target: { x: 0, z: 0 }, dist: 26, follow: null, active: false, moved: 0 };
+  const self = { target: { x: 0, z: 0 }, dist: 26, yaw: 0, follow: null, active: false, moved: 0 };
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
   const place = () => {
     const y = groundY(self.target.x, self.target.z);
     camera.up.set(0, 1, 0);
-    camera.position.set(self.target.x, y + Math.sin(PITCH) * self.dist, self.target.z + Math.cos(PITCH) * self.dist);
+    camera.position.set(self.target.x + Math.sin(self.yaw) * Math.cos(PITCH) * self.dist, y + Math.sin(PITCH) * self.dist, self.target.z + Math.cos(self.yaw) * Math.cos(PITCH) * self.dist);
     camera.lookAt(self.target.x, y, self.target.z);
     camera.updateMatrixWorld();
   };
@@ -31,7 +32,7 @@ export function createGod({ THREE, camera, canvas, onTap, limit = 1500, groundY 
   const fingers = new Map();
   let down = null, pinch = null, tapOK = false;
   const pointerDown = e => {
-    if (!self.active) return;
+    if (!self.active || e.button === 2) return;    // the right button turns the camera (main.js)
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { canvas.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
     if (fingers.size === 1) down = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: 0, ground: groundUnder(e.clientX, e.clientY) };
@@ -51,13 +52,16 @@ export function createGod({ THREE, camera, canvas, onTap, limit = 1500, groundY 
       }
     } else if (fingers.size >= 2) {
       const [a, b] = [...fingers.values()], gap = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const twist = Math.atan2(b.y - a.y, b.x - a.x);
       if (pinch) {
+        let turn = twist - pinch.twist; if (turn > Math.PI) turn -= Math.PI * 2; if (turn < -Math.PI) turn += Math.PI * 2;
+        self.yaw += turn;
         zoomBy(pinch.gap / Math.max(20, gap));
         place();
         const g = groundUnder(mx, my), g0 = pinch.ground;
         if (g && g0) { self.target.x += g0.x - g.x; self.target.z += g0.z - g.z; clamp(); }
       }
-      pinch = { gap, ground: pinch?.ground || groundUnder(mx, my) };
+      pinch = { gap, twist, ground: pinch?.ground || groundUnder(mx, my) };
       self.follow = null;
     }
   };
@@ -87,9 +91,12 @@ export function createGod({ THREE, camera, canvas, onTap, limit = 1500, groundY 
     if (active) {
       // keyboard and stick: my +1 is W is north is -z; speed grows with height, so high up you cross town in a moment
       const pan = self.dist * 1.1 * dt, mx = s?.mx || 0, my = s?.my || 0;
-      if (mx || my) { self.target.x += mx * pan; self.target.z -= my * pan; self.follow = null; clamp(); self.moved++; }
-      if (keys.has('KeyQ') || keys.has('Minus') || keys.has('NumpadSubtract')) zoomBy(1 + dt * 1.6);
-      if (keys.has('KeyE') || keys.has('Equal') || keys.has('NumpadAdd')) zoomBy(1 - dt * 1.6);
+      if (mx || my) { const c = Math.cos(self.yaw), sn = Math.sin(self.yaw); self.target.x += (mx * c - my * sn) * pan; self.target.z += (-mx * sn - my * c) * pan; self.follow = null; clamp(); self.moved++; }
+      if (keys.has('KeyQ')) self.yaw -= dt * 1.5;
+      if (keys.has('KeyE')) self.yaw += dt * 1.5;
+      if (s?.lookX) self.yaw += s.lookX * 1.6;
+      if (keys.has('Minus') || keys.has('NumpadSubtract')) zoomBy(1 + dt * 1.6);
+      if (keys.has('Equal') || keys.has('NumpadAdd')) zoomBy(1 - dt * 1.6);
       if (s?.lookY) zoomBy(1 + s.lookY * 0.9);
       if (s?.camNear) zoomBy(0.8);
       if (s?.camFar) zoomBy(1.25);

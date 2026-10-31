@@ -19,6 +19,17 @@ export function problems(sim) {
       }
     }
   });
+  // nobody stands in anybody: every spot belongs to one person, and the sim's record of it agrees with their act
+  const spots = new Map();
+  for (const p of s.people) {
+    const a = p.act;
+    if (!a || a.spot === null || a.spot === undefined || a.spot === -1) continue;
+    const k = `${a.place}/${a.spot}`;
+    if (spots.has(k)) fail(`people ${spots.get(k)} and ${p.id} share spot ${k}`);
+    spots.set(k, p.id);
+    if (c.occ[a.place].get(a.spot) !== p.id) fail(`person ${p.id}: spot ${k} is held by ${c.occ[a.place].get(a.spot)}`);
+  }
+  for (let i = 0; i < c.occ.length; i++) if (c.occ[i].size !== [...c.occ[i].values()].filter(id => s.people[id].act?.place === i).length) fail(`place ${i} holds a spot for someone who has left`);
   const onTrip = new Map();
   for (const tr of s.trips) {
     if (onTrip.has(tr.driver)) fail(`person ${tr.driver} is driving two cars`);
@@ -44,7 +55,7 @@ export function problems(sim) {
   const carTrips = new Map(s.trips.filter(x => x.car >= 0).map(x => [x.car, x]));
   for (const row of s.live) if (row.car >= 0) carTrips.set(row.car, row);
   const liveIds = new Set(s.live.map(r => r.id)), held = new Set(s.held);
-  for (const tr of s.trips) for (const id of tr.riders || []) if (s.people[id].trip?.id !== tr.id || s.people[id].trip?.mode !== 'ride') fail(`rider ${id} is not in car ${tr.id}`);
+  for (const tr of s.trips) for (const id of tr.riders || []) if (s.people[id].hold?.ride !== tr.id && (s.people[id].trip?.id !== tr.id || s.people[id].trip?.mode !== 'ride')) fail(`rider ${id} is not in car ${tr.id}`);
   for (const p of s.people) {
     if (!!p.hold !== (p.trip?.mode === 'held') || !!p.hold !== held.has(p.id)) fail(`person ${p.id}: a player hold and their trip disagree`);
     if (p.hold && p.hold.car >= 0 && !liveIds.has(p.hold.car)) fail(`person ${p.id} sits in car ${p.hold.car}, which is gone`);

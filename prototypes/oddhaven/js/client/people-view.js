@@ -1,6 +1,6 @@
 // People on screen (PLAN §2 "People, detail levels"). The sim sends the near people; this draws the 10 nearest what the
-// camera is centred on as real Chibi 2.5 bodies, the next 60 as stand-ins, and nobody else. Only people who are outdoors
-// can be seen: until M3 the inside of a building is not drawn. Walkers follow the pavement (js/world/pavement.js); a driver
+// camera is centred on as real Chibi 2.5 bodies, the next 60 as stand-ins, and nobody else. People indoors are drawn only when
+// their building is open (indoors.js walks them to their chair). Walkers follow the pavement (js/world/pavement.js); a driver
 // sits in their car.
 //
 // A body is built by one queue, one at a time, in slices (`prepareChibi2`), never inside a frame: until theirs is ready a
@@ -11,14 +11,16 @@ import { moodIndex } from './mood.js';
 import { createStandIns } from './standin.js';
 import { createMoodMarks } from './mood-marks.js';
 import { hashText } from './looks.js';
+import { LIFE_ANIMS } from './life-clips.js';
+import { indoorScale, DOOR_CLEAR } from '../sim/interior.js';
 
-export const ANIMS = ['idle', 'walk', 'talk', 'wave', 'sit', 'drink', 'laugh', 'shrug', 'nod', 'crossArms'];
+export const ANIMS = ['idle', 'walk', 'talk', 'wave', 'sit', 'drink', 'laugh', 'shrug', 'nod', 'crossArms', ...LIFE_ANIMS];
 const CLIPS = { chat: 'talk', phone_friend: 'talk', coffee: 'drink', browse_shops: 'idle', work: 'idle' };
 const STROLL_METRES_PER_TICK = 0.45;
 const FULL = 10, STAND = 60, WALK_CLIP_SPEED = 2.3, BODY_SCALE = 1.35;   // Chibi bodies are built a metre and a bit tall: next to a car and a door that reads as a toddler
 const CLOSED = new Set(['sedan', 'semi_truck']);                 // nobody can see in: a body would be wasted on the driver
 
-export function createPeopleView({ THREE, scene, world, town, looks, paths, cars, carTypes, vdefs, fullMax = FULL, standInMax = STAND }) {
+export function createPeopleView({ THREE, scene, world, town, looks, paths, cars, carTypes, vdefs, indoors = null, floorOf = null, fullMax = FULL, standInMax = STAND }) {
   const group = new THREE.Group(); group.name = 'people'; scene.add(group);
   const stand = createStandIns({ THREE, cap: standInMax }), marks = createMoodMarks({ THREE, cap: fullMax + standInMax });
   group.add(stand.mesh, marks.mesh);
@@ -44,7 +46,7 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
   // ---- where somebody is, right now. Returns false if they cannot be seen.
   const carByDriver = new Map();
   function locate(p, r, tick, out) {
-    out.walking = false; out.anim = 'idle'; out.car = null; out.seat = 0; out.k = 1;
+    out.walking = false; out.anim = 'idle'; out.car = null; out.seat = 0; out.k = 1; out.inside = false; out.lie = false; out.lv = 0;
     const trip = p.trip, roster = town.roster;
     if (trip?.mode === 'held') {
       if (self.hands?.spot(p.i, out)) return true;
@@ -53,17 +55,19 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
       const c = p.hold?.car >= 0 ? cars.byLive.get(p.hold.car) : null;
       if (c) { cars.pose(c, out); out.y += carTypes.get(c.type)?.lift ?? 0; out.car = c; out.seat = p.hold.seat; out.anim = 'sit'; return true; }
       const was = out.x == null || Math.hypot(p.x - out.x, p.z - out.z) > 12, dx = p.x - (out.x ?? p.x), dz = p.z - (out.z ?? p.z);
-      out.x = was ? p.x : out.x + dx * 0.25; out.z = was ? p.z : out.z + dz * 0.25; out.yaw = p.h ?? 0; out.y = groundAt(out.x, out.z);
+      out.x = was ? p.x : out.x + dx * 0.25; out.z = was ? p.z : out.z + dz * 0.25; out.yaw = p.h ?? 0; out.lv = p.hold?.lv ?? 0; out.y = floorOf ? floorOf(out.x, out.z, out.lv) : groundAt(out.x, out.z);
       out.walking = Math.hypot(dx, dz) > 0.2; out.anim = out.walking ? 'walk' : 'idle'; out.speed = 2.6;
       return true;
     }
     if (trip?.mode === 'walk') {
       const route = town.mirror.routes.get(trip.route);
       if (!route) return false;
+      indoors?.cameBy(p.i, tick);
+      if (indoors?.leaving(p, trip, tick, out)) return true;
       // handed back away from any door: this walk starts from exactly where they were left
       const a = trip.ox != null ? { x: trip.ox, z: trip.oz } : roster.places[trip.from], b = roster.places[trip.to];
-      const path = paths.of(trip.route, route, a, b);
-      pathAt(path, (tick - trip.start) / Math.max(1, trip.end - trip.start), out);
+      const path = paths.of(trip.route, route, a, b), late = p.exitTicks ?? 0;   // the walk to the door came out of the same trip, so the pavement picks it up
+      pathAt(path, (tick - trip.start - late) / Math.max(1, trip.end - trip.start - late), out);
       out.walking = true; out.anim = 'walk'; out.speed = path.length / Math.max(1, trip.end - trip.start) * (roster.clock.ticksPerSecond);
       out.y = groundAt(out.x, out.z);
       return true;
@@ -99,12 +103,14 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
         return true;
       }
     }
-    const outside = roster.actions[p.a]?.outdoors || (p.a === 'idle' && (p.ord || pl.role !== 'home')) || (p.a === 'work' && (pl.kind === 'park' || pl.role === 'shop') && (p.i % 2 === 0));
-    if (!outside) return false;
+    p.exitTicks = 0;
+    const inside = indoors ? indoors.locate(p, pl, tick, out) : null;
+    if (inside !== null) return inside;
+    if (p.sp === -1) { out.y = groundAt(out.x, out.z); return true; }     // the line at the door (indoors.js stood them in it)
     // on the step, facing the street; a pair stands face to face
     const b = buildings.get(pl.building), yaw = b ? b.yaw : 0, fx = Math.sin(yaw), fz = Math.cos(yaw);
     const pair = p.w != null && p.w >= 0, key = pair ? Math.min(p.i, p.w) : p.i, h = hashText(`spot${key}`);
-    const along = ((h % 100) / 100 - 0.5) * Math.min(5, (b?.w ?? 6) * 0.7), out2 = 2.2 + ((h >> 8) % 10) * 0.07;
+    const side0 = b ? -(b.side ?? 1) : 1, along = side0 * ((h % 100) / 100) * Math.min(3.4, (b?.w ?? 6) * 0.3), out2 = 1.4 + ((h >> 8) % 10) * 0.07;   // on the door's far side from where the car stands
     const side = pair ? (p.i < p.w ? -0.62 : 0.62) : 0;
     out.x = pl.x + fx * out2 + fz * (along + side); out.z = pl.z + fz * out2 - fx * (along + side);
     out.yaw = pair ? yaw + (p.i < p.w ? Math.PI / 2 : -Math.PI / 2) : yaw;
@@ -139,7 +145,12 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
       s = slots.find(q => q.pid === -1);
       if (s) { await s.actor.setAvatar(avatar); s.look = person.look; }
     }
-    if (s) { s.pid = pid; s.actor.group.visible = true; built++; }
+    if (s) {
+      s.pid = pid; s.actor.group.visible = true; built++;
+      // how tall this body stands, once, so it can be scaled to clear a door indoors
+      const g = s.actor.group, was = g.scale.x; g.scale.setScalar(1); g.rotation.set(0, 0, 0); g.position.set(0, 0, 0); g.updateMatrixWorld(true);
+      box.setFromObject(g); s.tall = Math.max(0.8, box.max.y - box.min.y); s.wide = box.max.x - box.min.x; g.scale.setScalar(was);
+    }
   }
   async function pump(roster) {
     if (busy || !queue.length) return;
@@ -150,13 +161,14 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
     busy = false;
   }
 
-  const stats = { bodies: 0, standIns: 0, outside: 0, visibleRows: 0 };
+  const box = new THREE.Box3();
+  const stats = { bodies: 0, standIns: 0, outside: 0, visibleRows: 0, indoors: 0 };
   const seenList = [], wanted = new Set(), spots = new Map();
   let shown = [], standList = [], clock = 1, tSeconds = 0;
   const self = {
     hands: null, group, stats, slots, pile: false, get shown() { return shown; }, spots,
     get bodiesBuilt() { return built; }, selected: -1, household: new Set(), carByDriver,
-    reset() { for (const s of slots) { s.pid = -1; s.actor.group.visible = false; } queue = []; wanted.clear(); spots.clear(); shown = []; standList = []; carByDriver.clear(); },
+    reset() { indoors?.reset(); for (const s of slots) { s.pid = -1; s.actor.group.visible = false; } queue = []; wanted.clear(); spots.clear(); shown = []; standList = []; carByDriver.clear(); },
     /** Everybody the player could tap: { id, x, y, z } this frame. */
     drawn() { return shown; },
     update(centre, camera, dt, zoom, simSpeed) {
@@ -202,7 +214,7 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
         pump(roster);
         const held = new Set(slots.map(s => s.pid));
         standList = seenList.filter(([, p, q]) => !held.has(p.i) && !(q.car && !self.pile)).slice(0, standInMax).map(e => e[1]);
-        stats.bodies = slots.filter(s => s.pid >= 0).length; stats.standIns = standList.length;
+        stats.bodies = slots.filter(s => s.pid >= 0).length; stats.standIns = standList.length; stats.indoors = seenList.filter(e => e[2].inside).length;
         shown = [...slots.filter(s => s.pid >= 0).map(s => s.pid), ...standList.map(p => p.i)].map(i => spots.get(i) && Object.assign(spots.get(i), { id: i })).filter(Boolean);
       }
       // ---- positions every frame, cheap: at most 70 people
@@ -226,8 +238,19 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
         if (q.car) {
           const def = vdefs.get(q.car.type), seat = def?.seats?.[q.seat || 0]?.p || def?.seats?.[0]?.p || [0.4, 0.3, 0.2], c = Math.cos(q.yaw), sn = Math.sin(q.yaw);
           g.position.set(q.x + seat[0] * c + seat[2] * sn, q.y + seat[1], q.z - seat[0] * sn + seat[2] * c);
-          g.rotation.y = q.yaw; g.scale.setScalar(1);
-        } else { g.position.set(q.x, q.y, q.z); g.rotation.y = q.yaw; g.scale.setScalar(BODY_SCALE * (q.k ?? 1)); }
+          g.rotation.order = 'YXZ'; g.rotation.set(0, q.yaw, 0); g.scale.setScalar(1);
+        } else {
+          // indoors a body is drawn to clear the doors: the tall races stoop, and the change happens as they cross the step
+          const want = q.inside ? indoorScale(s.tall ?? 1.6, s.wide ?? 0) : BODY_SCALE;
+          s.fit = s.fit == null || Math.abs(s.fit - want) > 0.5 ? want : s.fit + (want - s.fit) * Math.min(1, dt * 8);
+          g.scale.setScalar(s.fit * (q.k ?? 1));
+          if (q.lie) {
+            // on their back with their head to the headboard: the feet are half a body from the middle of the bed
+            const len = (s.tall ?? 1.6) * s.fit, hx = Math.sin(q.yaw), hz = Math.cos(q.yaw);
+            g.rotation.order = 'YXZ'; g.rotation.set(-Math.PI / 2, q.yaw + Math.PI, 0);
+            g.position.set(q.x - hx * len * 0.5, q.y, q.z - hz * len * 0.5);
+          } else { g.rotation.order = 'YXZ'; g.rotation.set(0, q.yaw, 0); g.position.set(q.x, q.y, q.z); }
+        }
         s.actor.setAnim(q.anim);
         s.actor.setRate?.(q.walking ? Math.min(3.2, Math.max(0.7, (q.speed || 1.4) * simSpeed / WALK_CLIP_SPEED / BODY_SCALE)) : 1);
         const d = camera.position.distanceTo(g.position);
@@ -241,7 +264,7 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
         const q = spots.get(p.i);
         if (!q || !where(p, tick, q) || q.car) continue;
         const col = looks.colours(roster.people[p.i]);
-        stand.set(n++, q, col, BODY_SCALE * (q.k ?? 1));
+        stand.set(n++, q, col, (q.inside ? Math.min(1.05, DOOR_CLEAR / 1.6 / col.scale) : BODY_SCALE) * (q.k ?? 1));
         mark(q, p, 2.3 * col.scale);
         if (p.i === self.selected) ringAt = q;
       }

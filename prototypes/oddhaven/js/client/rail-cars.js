@@ -14,8 +14,10 @@ export function createRailCars({ rails, routes, types, fallback = 'sedan', groun
   let fakes = [];
   const lenOf = t => types.get(t)?.len ?? 4.5;
   const self = {
-    get cars() { return fakes.length ? fakes : cars; }, byTrip, byLive, owner: 'solo',
-    reset() { byTrip.clear(); byLive.clear(); cars.length = 0; },
+    get cars() { return fakes.length ? fakes : cars; }, byTrip, byLive, owner: 'solo', parked: [],
+    reset() { byTrip.clear(); byLive.clear(); cars.length = 0; self.parked = []; },
+    /** Parked cars near the camera: [{ car, type, x, y, z, yaw }]. Not trips, so they cost the budget and nothing else. */
+    setParked(rows) { self.parked = rows.map(r => ({ id: `p${r.car}`, type: types.has(r.type) ? r.type : fallback, len: lenOf(r.type), tint: r.car * 13 + 5, fade: 1, moved: 0, ghost: 0, gone: 0, fixed: { x: r.x, y: r.y, z: r.z, yaw: r.yaw, pitch: 0, roll: 0 } })); },
     /** A rail car turns into a live one where it stands: the same entry, so the same picture. */
     toLive(live) {
       let c = byTrip.get(live.trip);

@@ -1,6 +1,7 @@
 // Turns js/world's built world into the town the sim reads (town-api.md). Takes the built object, imports nothing from
-// js/world, so the sim stays free of it. M0's world has box shells named houses / flats / shops / civic / park; until M3
-// plans real buildings, each is given a job from data/buildings.json `worldKinds`, in a fixed order, per town.
+// js/world, so the sim stays free of it. The world's streets are hand-written and its plots are houses / flats / shops /
+// civic / park; each is dealt its trade from data/buildings.json `worldKinds`, in a fixed order, per town, so `b.use` on the
+// world's own building row is what the page draws and what the sim plans.
 
 export function townFromWorld(world, kindsData) {
   const map = kindsData.worldKinds, nodes = world.roadGraph.nodes.map(n => ({ id: n.id, x: n.x, z: n.z, zone: n.town ?? 'country' }));
@@ -17,8 +18,9 @@ export function townFromWorld(world, kindsData) {
   };
   const buildings = world.buildings.map(b => {
     const kind = nextKind(b.town, b.kind), [x, z] = b.door || [b.x, b.z];
-    const row = { id: b.id, kind, node: nearest(x, z), x, z, zone: b.town };
+    const row = { id: b.id, kind, node: nearest(x, z), x, z, zone: b.town, cx: b.x, cz: b.z, yaw: b.yaw, w: b.w, d: b.d, floors: b.floors, doorX: b.doorX ?? 0, garage: b.garage ?? 0 };
     if (kind === 'apartment') row.units = Math.max(2, (b.floors || 2) * 2);
+    b.use = kind;
     return row;
   });
   // Parks have no building, but they are places: a walk in the park is the most visible thing anybody does.

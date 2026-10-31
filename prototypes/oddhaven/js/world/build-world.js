@@ -4,7 +4,7 @@
 // a Worker or Node. Everything here is in plain data, so the sim can read roads without loading anything else.
 //
 // Extra fields Oddhaven adds: world.towns, world.buildings, world.blocks (pavement loops), world.footpaths, world.lamps,
-// world.trees, world.bridge, world.river. A building: { id, town, kind, x, z, y, yaw, w, d, h, floors, roof, tint, door:[x,z] };
+// world.trees, world.bridge, world.river. A building: { id, town, kind, x, z, y, yaw, w, d, h, floors, roof, tint, door:[x,z], doorX, garage, parking:[{x,z,yaw}] };
 // its front (the street side, with the door) looks along local +z = (sin yaw, cos yaw).
 //
 // Roads get real heights first and the ground is cut to fit them, so a tyre, a road ribbon and a traffic rail all agree.
@@ -12,6 +12,8 @@
 import { SURFACES, SURF } from '../../../roverlands/js/world/world-data.js';
 import { fbm, clamp, lerp, smoothstep, makeRng, hash01 } from '../../../roverlands/js/world/wmath.js';
 
+const YARD = 3;              // metres between the pavement and a building's front: a path, a parked car
+const GARAGE_W = 12.6;       // a house this wide has a garage
 const MAX_GRADE = 0.05;
 const FLAT = 5;             // metres past the road edge the ground stays exactly at road height
 const BLEND = 26;           // and over how many metres more it fades back to the land
@@ -206,27 +208,38 @@ export function buildWorld(map) {
   function placeBuilding(t, kind, cx, cz, w, d, front, floors, roof) {
     // cx, cz, in the town's own frame; front = the local direction the door faces
     const [x, z] = toWorld(t, cx, cz), n = buildings.length;
-    const yaw = front + t.turn;
+    const yaw = front + t.turn, sy = Math.sin(yaw), cy = Math.cos(yaw);
     const h = floors * 3.1 + (roof === 'gable' ? 0.2 : 0.7);
+    // a house has its door to one side, so the car has the other half of the yard; a wide one has a garage on that side
+    const side = hash01(n, 23, seed) < 0.5 ? 1 : -1, doorX = kind === 'houses' ? -side * 1.4 : 0, garage = kind === 'houses' && w >= GARAGE_W ? side : 0;
+    const local = (lx, lz) => [x + lx * cy + lz * sy, z - lx * sy + lz * cy];
     const b = {
-      id: `${t.id}-b${n}`, town: t.id, kind, x, z, y: t.y, yaw, w, d, h, floors, roof,
+      id: `${t.id}-b${n}`, town: t.id, kind, x, z, y: t.y, yaw, w, d, h, floors, roof, doorX, garage, side,
       tint: WALLS[Math.floor(rng() * WALLS.length)], roofTint: ROOFS[Math.floor(rng() * ROOFS.length)],
-      door: [x + Math.sin(yaw) * (d / 2 + 0.05), z + Math.cos(yaw) * (d / 2 + 0.05)],
+      door: local(doorX, d / 2 + 0.05), parking: [],
     };
+    // parked cars stand along the front of the plot, nose to the side, clear of the door (data, so the sim never needs a picture)
+    const yardZ = d / 2 + YARD / 2 - 0.2, spot = lx => { const [px, pz] = local(lx, yardZ); b.parking.push({ x: px, z: pz, yaw: yaw + Math.PI / 2 }); };
+    if (kind === 'houses') {
+      if (garage) { const [px, pz] = local(side * (w / 2 - 1.75), d / 2 - 2.9); b.parking.push({ x: px, z: pz, yaw, inside: true }); }
+      else spot(side * Math.min(3.4, w / 2 - 2.5));
+    } else for (let lx = -w / 2 + 2.8; lx < -2.9 + (kind === 'flats' || kind === 'civic' ? w : 0); lx += 5.6) if (Math.abs(lx - doorX) > 3.2) spot(lx);
     buildings.push(b);
     obj({ kind: 'building', x, y: t.y - 0.5, z, yaw, s: 1, shape: { t: 'box', hx: w / 2, hy: (h + 0.5) / 2, hz: d / 2 }, ref: b.id });
   }
   /** Lots along one side of a block. `along` local axis 'x' or 'z'; `side` +1/-1 is which way the street lies. */
-  function row(t, style, a0, a1, fixed, along, side) {
+  function row(t, style, a0, a1, fixed, along, side, trim = 0) {
     const P = { shops: [13, 19, 15, 2, 4, 0, 1], houses: [11, 15, 11, 1, 2, 4, 8], flats: [22, 30, 16, 4, 6, 3, 6] }[style];
+    // the side rows are squeezed to clear the corners the set-back front rows now reach: same buildings, same order (a save's places)
+    const k = (a1 - a0 - trim * 2) / (a1 - a0), squeeze = v => a0 + trim + (v - a0) * k;
     let at = a0;
     while (at < a1 - P[0]) {
       const w = Math.min(a1 - at, P[0] + rng() * (P[1] - P[0]));
       const floors = P[3] + Math.floor(rng() * (P[4] - P[3] + 1));
-      const c = at + w / 2, off = fixed - side * P[2] / 2;
+      const c = squeeze(at + w / 2), width = w * k - 0.6, off = fixed - side * (P[2] / 2 + YARD);
       const roof = style === 'houses' ? 'gable' : 'flat';
-      if (along === 'x') placeBuilding(t, style, c, off, w - 0.6, P[2], side > 0 ? 0 : Math.PI, floors, roof);
-      else placeBuilding(t, style, off, c, w - 0.6, P[2], side > 0 ? Math.PI / 2 : -Math.PI / 2, floors, roof);
+      if (along === 'x') placeBuilding(t, style, c, off, width, P[2], side > 0 ? 0 : Math.PI, floors, roof);
+      else placeBuilding(t, style, off, c, width, P[2], side > 0 ? Math.PI / 2 : -Math.PI / 2, floors, roof);
       at += w + P[5] + rng() * (P[6] - P[5]);
     }
   }
@@ -251,8 +264,8 @@ export function buildWorld(map) {
       const depth = { shops: 15, houses: 11, flats: 16 }[style];
       row(t, style, bx0, bx1, bz1, 'x', 1);
       row(t, style, bx0, bx1, bz0, 'x', -1);
-      row(t, style, bz0 + depth + 2, bz1 - depth - 2, bx1, 'z', 1);
-      row(t, style, bz0 + depth + 2, bz1 - depth - 2, bx0, 'z', -1);
+      row(t, style, bz0 + depth + 2, bz1 - depth - 2, bx1, 'z', 1, YARD - 1.2);
+      row(t, style, bz0 + depth + 2, bz1 - depth - 2, bx0, 'z', -1, YARD - 1.2);
     }
     // lamps down the pavements
     const edgesHere = edges.filter(e => e.town === t.id);

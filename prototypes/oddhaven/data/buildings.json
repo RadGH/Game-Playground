@@ -1,5 +1,5 @@
 {
-  "_doc": "One row per building kind. A town building names a kind; slots are capacities (one record each for a home unit). tags = what an action's site can ask for. hours = [open, close] in game hours, may wrap past midnight; missing = always open. jobs = how many people this kind employs, by job id.",
+  "_doc": "One row per building kind. A town building names a kind; slots are capacities, one record each for a home unit, and planInterior must find a real place for every one (a home's work is done at its desks, table or sofa). tags = what an action's site can ask for. hours = [open, close] in game hours, may wrap past midnight; missing = always open. jobs = how many people this kind employs, by job id.",
   "worldKinds": {
     "houses": ["house"],
     "flats": ["apartment"],
@@ -8,8 +8,8 @@
     "civic": ["town_hall", "school"]
   },
   "kinds": {
-    "house": { "role": "home", "slots": { "bed": 6, "stove": 1, "shower": 1, "toilet": 1, "sofa": 3, "desk": 2, "work": 6 }, "rent": 60 },
-    "apartment": { "role": "home", "unitsDefault": 6, "slots": { "bed": 6, "stove": 1, "shower": 1, "toilet": 1, "sofa": 2, "desk": 1, "work": 6 }, "rent": 40 },
+    "house": { "role": "home", "slots": { "bed": 6, "stove": 1, "fridge": 1, "chair": 4, "shower": 1, "toilet": 1, "sofa": 3, "desk": 2, "work": 6 }, "rent": 60 },
+    "apartment": { "role": "home", "unitsDefault": 6, "slots": { "bed": 6, "stove": 1, "fridge": 1, "chair": 4, "shower": 1, "toilet": 1, "sofa": 2, "desk": 1, "work": 6 }, "rent": 40 },
     "grocery": { "role": "shop", "tags": ["shop"], "hours": [7, 22], "slots": { "work": 6, "counter": 14 }, "jobs": { "clerk": 6 } },
     "boutique": { "role": "shop", "tags": ["shop"], "hours": [9, 20], "slots": { "work": 3, "counter": 8 }, "jobs": { "clerk": 3 } },
     "cafe": { "role": "shop", "tags": ["cafe", "food"], "hours": [6, 20], "slots": { "work": 4, "counter": 12 }, "jobs": { "barista": 4 } },

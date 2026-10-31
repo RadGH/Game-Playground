@@ -53,7 +53,7 @@ export function createTrafficView({ THREE, scene, traffic, types, extras }) {
       for (const m of meshes.values()) { m.near.count = 0; m.far.count = 0; }
       let wn = 0, bn = 0; stats.near = stats.far = 0;
       seen.length = 0;
-      const list = traffic.cars;
+      const list = traffic.parked?.length && !pile ? [...traffic.cars, ...traffic.parked] : traffic.cars;
       poses.length = list.length;
       list.forEach((c, idx) => {
         const q = poses[idx] ||= {};

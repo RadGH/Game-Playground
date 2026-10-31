@@ -53,12 +53,12 @@ export function createStandIns({ THREE, cap }) {
   mat.customProgramCacheKey = () => 'oddhaven-standin';
   const mesh = new THREE.InstancedMesh(geo, mat, cap);
   mesh.frustumCulled = false; mesh.count = 0; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.name = 'stand-ins';
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
+  const lying = new THREE.Euler(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
   const put = (a, i, hex) => { c.set(hex); a.setXYZ(i, c.r, c.g, c.b); };
   return {
     mesh, tris: pos.length / 9,
     set(i, w, col, base = 1) {
-      q.setFromAxisAngle(Y, w.yaw);
+      if (w.lie) q.setFromEuler(lying.set(-Math.PI / 2, w.yaw + Math.PI, 0, 'YXZ')); else q.setFromAxisAngle(Y, w.yaw);
       m4.compose(p.set(w.x, w.y, w.z), q, sc.setScalar(col.scale * base));
       mesh.setMatrixAt(i, m4);
       put(iShirt, i, col.shirt); put(iSkin, i, col.skin); put(iHair, i, col.hair); put(iLegs, i, col.legs);

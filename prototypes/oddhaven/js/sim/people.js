@@ -15,6 +15,8 @@ import { rand, pick } from './rng.js';
 import { canSpend, charge, payShift } from './economy.js';
 import { meet } from './feelings.js';
 import { startDrive } from './traffic.js';
+import { claimSlot, claimFloor, lineUp, releaseSpot, spotRow } from './spots.js';
+import { roomLight } from './wiring.js';
 
 export const NEVER = 2147483647;
 
@@ -110,6 +112,9 @@ export function finishAct(c, p) {
     const users = slotUsers(c, act.place, act.slot), i = users.indexOf(p.id);
     if (i >= 0) users.splice(i, 1);
   }
+  releaseSpot(c, act);
+  const place = c.places[act.place];
+  if (a.id === 'sleep' && act.spot !== null) roomLight(c, p, place, spotRow(place, act.spot), false);
   p.act = null;
   p.since = t;
   if (a.id === 'work') {
@@ -137,7 +142,19 @@ function startAct(c, p, a, place, until, extra = null) {
   const t = c.s.t, placeRec = c.places[place];
   if (a.slot) slotUsers(c, place, a.slot).push(p.id);
   if (a.cost) { const h = c.s.households[p.household]; charge(c, h, a.cost, a.tags?.includes('treat') ? 'treats' : 'food'); }
-  p.act = { a: a.id, place, start: t, until, slot: a.slot || null, ...extra };
+  // indoors or out: some things go either way (a chat on the step, a coffee on the terrace). A pair decided together comes in `extra`
+  const out = a.outdoors || !placeRec.plan || (a.sometimes && (extra?.out ?? rand(c.s) < c.k.autonomy.outdoorChance));
+  let spot = null, q;
+  if (!out) {
+    if (extra?.spot !== undefined) spot = extra.spot;
+    else {
+      spot = a.slot ? claimSlot(c, p, placeRec, a.slot) : -1;
+      if (spot === -1) spot = claimFloor(c, p, placeRec);
+      if (spot === -1) q = lineUp(c, placeRec);
+    }
+  }
+  p.act = { a: a.id, place, start: t, until, slot: a.slot || null, ...extra, spot, ...(q === undefined ? null : { q }), ...(a.sometimes ? { out: !!out } : null) };
+  if (a.id !== 'sleep') roomLight(c, p, placeRec, spotRow(placeRec, spot), true);
   p.since = t;
   p.wake = until;
   p.last = a.id;
@@ -153,7 +170,14 @@ function begin(c, p, goal) {
   if (p.at !== goal.place) { travel(c, p, goal.place, goal); return true; }
   const place = c.places[goal.place];
   if (!isOpen(place, c.clock.minute(t))) return false;
-  if (a.slot && !slotFree(c, place, a.slot)) return false;
+  if (a.slot && !slotFree(c, place, a.slot)) {
+    // somebody is in there: wait a little, standing, then try again
+    if ((goal.waited ?? 0) >= c.k.autonomy.waitTries) return false;
+    const wait = c.clock.ticks(c.k.autonomy.waitMinutes);
+    startAct(c, p, c.actionById.idle, p.at, Math.min(t + wait, goal.until ?? t + wait));
+    p.goal = { ...goal, waited: (goal.waited ?? 0) + 1 };
+    return true;
+  }
   const until = Math.max(t + 1, goal.until ?? t + c.clock.ticks(a.minutes));
   const extra = goal.with !== undefined ? { with: goal.with, lead: true } : goal.order ? { ordered: true } : null;
   startAct(c, p, a, goal.place, until, extra);
@@ -209,9 +233,10 @@ function pickUtility(c, p, deadline) {
     if (!place) continue;
     if (a.cost && !(a.site === 'home' || canSpend(c, h, a.cost))) continue;
     if (a.slot && !slotFree(c, place, a.slot)) continue;
-    const trip = travelTicks(c, p, p.at, place.id), dur = c.clock.ticks(a.minutes);
+    const whole = a.minutes + (a.then ? c.actionById[a.then].minutes : 0);
+    const trip = travelTicks(c, p, p.at, place.id), dur = c.clock.ticks(whole);
     if (t + trip + dur > deadline) continue;
-    const hours = a.minutes / 60;
+    const hours = whole / 60;
     let gain = 0;
     for (let i = 0; i < n.length; i++) {
       if (n[i] >= level.needThreshold || !a.refillArr[i]) continue;
@@ -274,7 +299,7 @@ function runOrder(c, p) {
   else if (o.kind === 'home') goal = { a: 'idle', place: p.home, until: c.s.t + travelTicks(c, p, p.at, p.home) + c.clock.ticks(c.k.autonomy.idleMinutes) };
   else if (o.kind === 'chat') {
     const other = c.s.people[o.person];
-    if (other.hold) { say(c, 'order.failed', { who: p.id, order: o }); return false; }   // somebody is playing them: they cannot be cornered
+    if (other.hold || other === p) { say(c, 'order.failed', { who: p.id, order: o }); return false; }   // somebody is playing them: they cannot be cornered
     if (other.at === p.at) { joinChat(c, p, other); say(c, 'order.done', { who: p.id, kind: o.kind }); return true; }
     // They are elsewhere: go to them, and look again on arrival. They may have moved on, so give up after a few tries.
     o.tries = (o.tries || 0) + 1;
@@ -299,8 +324,11 @@ function joinChat(c, p, other) {
   const a = c.actionById.chat, until = c.s.t + c.clock.ticks(a.minutes);
   finishAct(c, other);
   if (other.at < 0) return;
-  startAct(c, p, a, p.at, until, { with: other.id, lead: true });
-  startAct(c, other, a, p.at, until, { with: p.id });
+  // two people talking stand face to face, indoors or out, and go together
+  const place = c.places[p.at], out = !place.plan || rand(c.s) < c.k.autonomy.outdoorChance;
+  const pair = out ? null : claimFloor(c, p, place, other);
+  startAct(c, p, a, p.at, until, { with: other.id, lead: true, out: out || !pair, ...(pair ? { spot: pair[0] } : null) });
+  startAct(c, other, a, p.at, until, { with: p.id, out: out || !pair, ...(pair ? { spot: pair[1] } : null) });
 }
 
 // ---- the loop
@@ -329,10 +357,13 @@ export function wakeUp(c, p) {
   if (p.goal) {
     const g = p.goal;
     p.goal = null;
+    finishAct(c, p);      // a wait for a busy slot ends here
     // An order given on the way replaces what they set out to do, unless that was itself an order: those run in turn.
     if ((g.order || !p.orders.length) && begin(c, p, g)) return;
   }
+  const next = p.act ? c.actionById[p.act.a].then : null;
   finishAct(c, p);
+  if (next && !p.orders.length && begin(c, p, { a: next, place: p.at })) return;
   decide(c, p);
 }
 

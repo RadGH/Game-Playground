@@ -49,6 +49,14 @@ test('every number in balance.json is read by the sim', () => {
   sim.tick([{ kind: 'pos', people: [[fam.members[0], 3, 3, 0, sim.context.roads.edges[0].id, true, 4]] }]);
   sim.tick([{ kind: 'release' }]);
   sim.tick(); sim.tick();
+  // M3: a press within reach, and a passenger asking to get out
+  const c = sim.context, [bld, plan] = [...c.buildingPlans].find(([, p]) => p.shutter), who = fam.members[0];
+  sim.tick([{ kind: 'take', who }]);
+  sim.tick([{ kind: 'press', who, building: bld, thing: 'shut-out' }]);
+  sim.tick([{ kind: 'release' }]);
+  let tr = null;
+  for (let i = 0; i < 3000 && !tr; i++) { sim.tick(); tr = sim.state.trips.find(t => t.v > 3); }
+  if (tr) { const p = sim.state.people.find(q => q.at >= 0 && !q.hold), id = p.id; sim.tick([{ kind: 'take', who: id }]); p.hold.ride = tr.id; (tr.riders ||= []).push(id); sim.tick([{ kind: 'rideOut', who: id }]); for (let i = 0; i < 40; i++) sim.tick(); sim.tick([{ kind: 'release' }]); }
   sim.save();
   sim.catchUp(1000);
   const dead = want.filter(p => !reads.has(p));

@@ -8,12 +8,14 @@ export function rgb(THREE, hex) {
 }
 
 export class Batch {
-  constructor(THREE) { this.THREE = THREE; this.p = []; this.n = []; this.c = []; }
+  constructor(THREE) { this.THREE = THREE; this.p = []; this.n = []; this.c = []; this.tags = null; this.tag = 0; }
+  /** Every triangle after this carries `v` in the attribute aTag: which building it belongs to, so a shader can cut that one open. */
+  tagged(v) { this.tag = v; this.tags ||= new Array(this.p.length / 3).fill(0); return this; }
   get tris() { return this.p.length / 9; }
   tri(a, b, c, col) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l;
-    for (const v of [a, b, c]) { this.p.push(v[0], v[1], v[2]); this.n.push(nx, ny, nz); this.c.push(col[0], col[1], col[2]); }
+    for (const v of [a, b, c]) { this.p.push(v[0], v[1], v[2]); this.n.push(nx, ny, nz); this.c.push(col[0], col[1], col[2]); if (this.tags) this.tags.push(this.tag); }
   }
   quad(a, b, c, d, col) { this.tri(a, b, c, col); this.tri(a, c, d, col); }
   /** An upright rectangle: centre c, outward normal (nx, nz), width w along the wall, from y0 to y1. */
@@ -33,6 +35,7 @@ export class Batch {
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(this.p), 3));
     g.setAttribute('normal', new T.BufferAttribute(new Float32Array(this.n), 3));
     g.setAttribute('color', new T.BufferAttribute(new Float32Array(this.c), 3));
+    if (this.tags) g.setAttribute('aTag', new T.BufferAttribute(new Float32Array(this.tags), 1));
     g.computeBoundingSphere();
     return g;
   }

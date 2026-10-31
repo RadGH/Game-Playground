@@ -40,6 +40,10 @@ import { createKeyNav } from './keynav.js';
 import { recapCard, diaryLines } from './recap.js';
 import { createFeet } from '../world/walker.js';
 import { createRoads } from '../sim/roads.js';
+import { buildingPlan } from '../sim/places.js';
+import { toWorld } from '../sim/interior.js';
+import { createInteriorView, floorY } from './interior-view.js';
+import { createIndoors } from './indoors.js';
 
 const line = t => { const b = document.getElementById('boot-line'); if (b) b.textContent = t; };
 const breathe = () => new Promise(r => setTimeout(r, 0));
@@ -63,7 +67,15 @@ async function boot() {
   const extra = await (await fetch(new URL('../../data/vehicle-extra.json', import.meta.url))).json();
   const presets = await (await fetch(new URL('../../../../avatar-2d/data/presets.json', import.meta.url))).json();
   const dataFile = async f => (await fetch(new URL(`../../data/${f}.json`, import.meta.url))).json();
-  const [buildingsData, peopleData, premades] = await Promise.all([dataFile('buildings'), dataFile('people'), dataFile('premades')]);
+  const [buildingsData, peopleData, premades, wiring] = await Promise.all([dataFile('buildings'), dataFile('people'), dataFile('premades'), dataFile('wiring')]);
+  // the town: every building's trade and its real plan. One plan per building, the same one the sim is holding
+  const townData = townFromWorld(world, buildingsData);
+  const planOf = new Map();
+  for (const row of townData.buildings) { const plan = buildingPlan(row, buildingsData.kinds[row.kind], wiring); if (plan) planOf.set(row.id, plan); }
+  const plans = id => planOf.get(id) ?? null, buildingById = new Map(world.buildings.map(b => [b.id, b]));
+  /** What the wiring says right now. A closed shutter or garage door is a wall to anyone walking. */
+  const mech = (id, target) => { const row = town.mirror.mech[id]; if (row && row[target] !== undefined) return row[target]; return planOf.get(id)?.defaults?.[target] ?? 0; };
+  const doorShut = (id, d) => (d.closed || d.shutter ? !mech(id, `door:${d.id}`) : false);
   const defOf = id => vdata.vehicles.find(v => v.id === id);
 
   // ---- renderer, light, sky
@@ -97,12 +109,15 @@ async function boot() {
   const looks = createLooks({ presets, premades });
   const roomCode = params.get('room'), roomUrl = roomCode ? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.hostname}:${params.get('roomPort') || 8561}/room/${roomCode}` : null;
   const town = createTown({ room: roomUrl, onEvent: e => game.simEvent(e), onError: e => console.error('[oddhaven sim]', e) });
-  const townData = townFromWorld(world, buildingsData), rails = createRails(net), paths = createPaths(world), feet = createFeet(world, net), roads = createRoads(townData);
+  const rails = createRails(net), paths = createPaths(world), feet = createFeet(world, net, { plans, shut: (box, d) => doorShut(box.b.id, d) }), roads = createRoads(townData);
   const cars = createRailCars({ rails, routes: id => town.mirror.routes.get(id), types, groundAt: (x, z) => feet.ground(x, z) });
   town.onSnap(snap => { cars.owner = town.owner; if (snap) cars.apply(snap); else cars.reset(); });
   const traffic = cars;
   const trafficView = createTrafficView({ THREE, scene, traffic, types, extras });
-  const people = createPeopleView({ THREE, scene, world, town, looks, paths, cars, carTypes: types, vdefs });
+  const interiors = createInteriorView({ THREE, scene, plans, mech });
+  const openLv = new Map();          // building id -> the floor showing, for whoever is open this frame
+  const indoors = createIndoors({ town, buildings: buildingById, plans, shut: doorShut, isOpen: id => openLv.get(id) ?? null });
+  const people = createPeopleView({ THREE, scene, world, town, looks, paths, cars, carTypes: types, vdefs, indoors, floorOf: (x, z, lv) => feet.ground(x, z, lv) });
   line('Finding the keys');
   const playerDef = defOf(extra.player), restLift = types.get(extra.player).lift;
   const drive = await createDrive({ THREE, RAPIER, scene, camera, world, def: playerDef, net, enhance, restLift });
@@ -291,7 +306,9 @@ async function boot() {
   const carName = m => extras.get(m)?.name ?? m;
   // ---- playing someone: everything main.js needs to know about it
   const HANDS_EVENTS = new Set(['took.done', 'car.summoned', 'car.seat', 'car.full', 'swapped', 'recap', 'cmd.refused']);
-  const hands = createHands({ THREE, scene, camera, town, world, net, drive, cars, types, vdefs, paths, roads, feetIn: feet, project, ui: {
+  const hands = createHands({ THREE, scene, camera, town, world, net, drive, cars, types, vdefs, paths, roads, feetIn: feet, project, plans, shut: doorShut, ui: {
+    liftMenu() { liftMenu(); },
+    parkedNear: () => parkedRows,
     started(id, inCar, quiet = false) {
       game.deselect(); bubbles.clear();
       game.screen = 'hands'; god.active = false; input.inGame = true;
@@ -321,6 +338,11 @@ async function boot() {
     worldView.setBuildingHeight(on ? 1 : GOD_HEIGHT);
     touch.mode(on ? 'car' : 'foot');
     if (on) carOut = null;
+  }
+  function liftMenu() {
+    const box = feet.inside(hands.you.x, hands.you.z), plan = box && plans(box.b.id); if (!plan) return;
+    const list = el('div', { class: 'od-list' }), sheet = shell.modal({ title: 'Lift', body: [list], buttons: [{ label: 'Stay here', quiet: true }] });
+    for (let lv = 0; lv < plan.levels; lv++) list.append(el('button', { class: 'od-big', type: 'button', ...(lv === hands.you.lv ? { disabled: '' } : {}), text: lv ? `Floor ${lv}` : 'Ground floor', on: { click: () => { sheet.close(); hands.toFloor(lv); } } }));
   }
   async function partyMenu() {
     const me = town.roster.people[hands.me], info = await town.inspect(hands.me), h = town.roster.households[me.household], list = el('div', { class: 'od-list' }), inParty = new Set(hands.party.keys());
@@ -372,6 +394,70 @@ async function boot() {
     scene.background = bgc; scene.fog.color.copy(bgc).lerp(dayColour, day * 0.4);
   }
 
+  // ---- doors open: which buildings are cut open this frame, and the cars parked round them
+  const cuts = new Map();     // building id -> { b, lv, k, focus }
+  let godLv = 0, godBuilding = null, turnDrag = null, parkedRows = [], parkClock2 = 1, near = [];
+  const shutters = world.buildings.filter(b => plans(b.id)?.shutter);
+  /** The floor a person is on, by what the sim says they are doing. */
+  function personIndoors(id) {
+    const p = town.mirror.people.get(id);
+    if (!p || p.at == null || p.at < 0 || p.sp == null || p.sp === -1) return null;
+    const pl = town.roster.places[p.at], plan = plans(pl.building), row = plan && (p.sp >= 0 ? plan.slots[p.sp] : plan.floor[-2 - p.sp]);
+    return row ? { b: buildingById.get(pl.building), lv: row.lv ?? 0 } : null;
+  }
+  function wanted(inGod, inHands, c) {
+    const out = [];
+    if (inHands && !hands.car && hands.riding == null) {
+      const you = hands.you, box = feet.inside(you.x, you.z) ?? (() => { const q = feet.inside(you.x, you.z, 1.7), plan = q && plans(q.b.id), d = plan?.doors.find(x => x.a === 'out' && Math.hypot(...Object.values(toWorld(q, x.x, x.z)).map((v, i) => v - (i ? you.z : you.x))) < 1.6); return d ? q : null; })();
+      if (box) out.push({ b: box.b, lv: you.lv, focus: you });
+    }
+    if (inGod) {
+      const sel = game.selected >= 0 && god.dist < 130 ? personIndoors(game.selected) : null, under = god.dist < 60 ? feet.inside(god.target.x, god.target.z) : null;
+      const b = sel?.b ?? under?.b ?? null;
+      if (b) {
+        if (godBuilding !== b.id) { godBuilding = b.id; godLv = sel?.lv ?? 0; } else if (sel && game.following) godLv = sel.lv;
+        if (sel && sel.b === b && lastSel !== game.selected) { godLv = sel.lv; lastSel = game.selected; }
+        out.push({ b, lv: Math.min(godLv, (plans(b.id)?.levels ?? 1) - 1), focus: sel ? c : god.target });
+      } else godBuilding = null;
+    }
+    return out;
+  }
+  let lastSel = -1;
+  function doorsOpen(inGod, inHands, c, dt) {
+    const want = wanted(inGod, inHands, c), ids = new Set(want.map(w => w.b.id));
+    for (const w of want) { const had = cuts.get(w.b.id); if (had) { had.lv = w.lv; had.focus = w.focus; had.gone = false; } else cuts.set(w.b.id, { b: w.b, lv: w.lv, k: 0, focus: w.focus }); }
+    openLv.clear();
+    const list = [];
+    for (const [id, row] of cuts) {
+      row.k = Math.max(0, Math.min(1, row.k + (ids.has(id) ? dt : -dt) * 4));
+      if (row.k <= 0 && !ids.has(id)) { cuts.delete(id); continue; }
+      list.push(row);
+      if (ids.has(id)) openLv.set(id, row.lv);
+    }
+    worldView.setCut(list.slice(0, 3));
+    const up = Math.sin((town.mirror.minute / 60 - 6) / 13 * Math.PI), day = Math.max(0, Math.min(1, up * 2.2 + 0.25)), folk = [];
+    if (list.length) {
+      for (const q of people.shown) folk.push({ x: q.x, z: q.z, lv: q.lv ?? 0 });
+      if (inHands) folk.push({ x: hands.you.x, z: hands.you.z, lv: hands.you.lv });
+    }
+    interiors.show(list.filter(r => r.k > 0.15).slice(0, 3), camera, day, dt, folk, near);
+    return list.length > 0;
+  }
+  /** Parked cars near the camera, and the shut shops: looked up twice a second, never in the frame. */
+  function looksRound(c, dt) {
+    parkClock2 += dt; if (parkClock2 < 0.5 || !town.roster) return; parkClock2 = 0;
+    const rows = [], taken = new Map(), R2 = 150 * 150, mine = hands.on ? town.roster.people[hands.me].household : -1, H = town.roster.households;
+    for (const [car, { at, model }] of town.mirror.parked) {
+      const pl = town.roster.places[at], b = pl && buildingById.get(pl.building);
+      if (!b?.parking?.length || (b.x - c.x) ** 2 + (b.z - c.z) ** 2 > R2) continue;
+      const n = taken.get(b.id) ?? 0, spot = b.parking[n]; taken.set(b.id, n + 1);
+      if (!spot || (spot.inside && !openLv.has(b.id))) continue;
+      rows.push({ car, type: model, x: spot.x, y: feet.ground(spot.x, spot.z), z: spot.z, yaw: spot.yaw, inside: !!spot.inside, mine: mine >= 0 && H[mine].cars.includes(car) });
+    }
+    parkedRows = rows; cars.setParked(rows);
+    near = shutters.filter(b => !cuts.has(b.id) && (b.x - c.x) ** 2 + (b.z - c.z) ** 2 < 4900);
+  }
+
   // ---- the frame
   let last = performance.now(), simTime = 0, slow = 0, pile = null, kmh = 0, frozen = false, wasJump = false, wasBoost = false, focusClock = 0, infoClock = 0, saveClock = 0, padUsed = false, parkClock = 0;
   const focus = new THREE.Vector3();
@@ -412,7 +498,10 @@ async function boot() {
     }
     wasJump = s.jump; wasBoost = s.boost;
     if (inGod) hud.reticle(padUsed && s.device === 'pad');
+    if (inGod && s.hitch && !modal) stepFloor(godLv + 1 >= (plans(godBuilding)?.levels ?? 1) ? -99 : 1);
+    if (inGod) hud.floor(godBuilding ? plans(godBuilding)?.levels ?? 1 : 1, godLv);
     if (game.screen === 'title') { perf.frame(ms, { rules: t1 - t0, picture: 0, draw: 0 }); return; }  // nothing to draw behind the gallery
+    if (!modal && (inGod || inHands)) turnCamera(dt, inHands);
     if (inGod) god.update(dt, modal ? null : s, !modal);
     else { god.active = false; if (game.driving || drive.autopilot) drive.camera(dt, s); else if (inHands) hands.camera(dt, modal ? {} : s); }
     camera.updateMatrixWorld();
@@ -427,6 +516,8 @@ async function boot() {
       const S = TIERS[tierName]; scene.fog.near = S.fogNear; scene.fog.far = S.fogFar; camera.far = S.fogFar + 30; camera.updateProjectionMatrix();
     }
     daylight(town.mirror.minute);
+    looksRound(focus, dt);
+    if (town.roster && game.screen !== 'title' && doorsOpen(inGod, inHands, focus, dt)) hemi.intensity = Math.max(hemi.intensity, 1.3);     // people in a lit room are lit
     worldView.update(focus, dt, camera);
     trafficView.update(camera, dt, tierName, pile);
     people.update(focus, camera, dt, inGod ? god.dist : 40, simSpeed);
@@ -451,6 +542,29 @@ async function boot() {
     // a device that cannot hold the frame rate on high is moved to low
     if (settings.tier === 'auto' && !forced && tierName === 'high' && !document.hidden) { slow = ms > 42 ? slow + dt : Math.max(0, slow - dt); if (slow > 8) { slow = 0; applyTier('low'); shell.toast('Graphics set to Low to keep things smooth.'); } }
   }
+  // Q and E turn the camera; E only when there is nothing to use (it stays the use key). Right-drag turns it with the mouse
+  const held = new Set();
+  let eHeldFree = false;
+  addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(e.target?.tagName || '')) return; if (e.code === 'KeyE' && !e.repeat) eHeldFree = !hands.useLabel(); held.add(e.code); if (e.code === 'PageUp' || e.code === 'BracketRight') stepFloor(1); if (e.code === 'PageDown' || e.code === 'BracketLeft') stepFloor(-1); });
+  addEventListener('keyup', e => held.delete(e.code));
+  addEventListener('blur', () => held.clear());
+  function turnCamera(dt, inHands) {
+    if (!inHands) return;    // town view turns itself (god.js)
+    const k = (held.has('KeyQ') ? -1 : 0) + (held.has('KeyE') && eHeldFree ? 1 : 0);
+    if (k) hands.yaw += k * dt * 1.8;
+  }
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('pointerdown', e => { if (e.button === 2) { turnDrag = { x: e.clientX }; try { canvas.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ } } });
+  canvas.addEventListener('pointermove', e => { if (!turnDrag) return; const dx = e.clientX - turnDrag.x; turnDrag.x = e.clientX; if (game.screen === 'hands') hands.yaw -= dx * 0.006; else if (game.screen === 'god') god.yaw -= dx * 0.006; });
+  const endTurn = () => { turnDrag = null; };
+  canvas.addEventListener('pointerup', endTurn); canvas.addEventListener('pointercancel', endTurn);
+  function stepFloor(by) {
+    if (game.screen !== 'god' || !godBuilding) return;
+    const n = plans(godBuilding)?.levels ?? 1;
+    godLv = Math.max(0, Math.min(n - 1, godLv + by));
+    hud.floor(n, godLv);
+  }
+  game.stepFloor = stepFloor;
   function loop(now) { requestAnimationFrame(loop); if (!document.hidden) frame(now); else last = now; }
 
   function state() {
@@ -460,7 +574,7 @@ async function boot() {
       traffic: cs, carsDrawn: trafficView.stats.drawn, carsNear: trafficView.stats.near, bodies: people.stats.bodies, standIns: people.stats.standIns, bodiesBuilt: people.bodiesBuilt, outside: people.stats.outside,
       draws: perf.draws, tris: perf.tris, roadTris: worldView.stats.roadTris, buildingTris: worldView.stats.buildingTris, autopilot: !!drive.autopilot,
       sim: { running: !!town.roster, t: m.t, day: m.day, minute: m.minute, speed: game.speed, turbo: town.turbo, snaps: town.snaps, rows: m.people.size, cars: m.cars.length, tickMs: +(tp.avgMs ?? 0).toFixed(3), tickMax: +(tp.maxMs ?? 0).toFixed(2), people: town.roster?.people.length ?? 0, households: town.roster?.households.length ?? 0 },
-      hands: hands.state(), god: { dist: +god.dist.toFixed(1), target: [+god.target.x.toFixed(1), +god.target.z.toFixed(1)], selected: game.selected, moved: god.moved }, household: game.household?.title ?? null, talk: { ready: !!talk?.ready, lines: chatter.stats.lines, spoken: chatter.stats.spoken, voices: voice.spoken } };
+      indoors: { open: interiors.stats.open, tris: interiors.stats.tris, parts: interiors.stats.parts, drawn: people.stats.indoors, parked: parkedRows.length, lv: godLv, building: godBuilding }, hands: hands.state(), god: { yaw: +god.yaw.toFixed(2), dist: +god.dist.toFixed(1), target: [+god.target.x.toFixed(1), +god.target.z.toFixed(1)], selected: game.selected, moved: god.moved }, household: game.household?.title ?? null, talk: { ready: !!talk?.ready, lines: chatter.stats.lines, spoken: chatter.stats.spoken, voices: voice.spoken } };
   }
 
   // ---- ?soak=1
@@ -528,6 +642,28 @@ async function boot() {
       }
       hands.you.x = was.x; hands.you.z = was.z; hands.view = 'near'; hands.yaw = 0; hands.snapCamera();
       frozen = false;
+      out.sort((a, b) => b.draws - a.draws || b.tris - a.tris);
+      return { worstDraws: out[0], worstTris: out.slice().sort((a, b) => b.tris - a.tris)[0], views: out.length };
+    },
+    /** M3. */
+    plan: id => { const p = plans(id); return p && { kind: p.kind, levels: p.levels, rooms: p.rooms.length, doors: p.doors.map(d => ({ id: d.id, lv: d.lv, kind: d.kind, a: d.a, x: d.x, z: d.z })), slots: p.slots.length, things: p.things.map(t => ({ id: t.id, kind: t.kind, lv: t.lv, x: t.x, z: t.z })) }; },
+    buildings: () => world.buildings.map(b => ({ id: b.id, use: b.use, x: b.x, z: b.z, y: b.y, yaw: b.yaw, w: b.w, d: b.d, doorX: b.doorX, floors: b.floors, door: b.door, places: town.roster?.places.filter(p => p.building === b.id).map(p => p.id) })),
+    mech: (id, t) => mech(id, t), floor: lv => { godLv = lv; }, goFloor: lv => hands.toFloor(lv), putIn: (x, z, lv) => { hands.you.x = x; hands.you.z = z; if (lv != null) hands.you.lv = lv; hands.snapCamera(); }, local: (id, x, z) => { const b = buildingById.get(id); return toWorld({ cx: b.x, cz: b.z, yaw: b.yaw }, x, z); },
+    turnGod: y => { god.yaw = y; }, spots: () => [...people.spots.entries()].filter(([, q]) => !q.hidden && q.inside).map(([id, q]) => ({ id, x: +q.x.toFixed(2), z: +q.z.toFixed(2), lv: q.lv, anim: q.anim, lie: q.lie, walking: q.walking })), parkedCars: () => parkedRows.map(r => ({ car: r.car, x: r.x, z: r.z, inside: r.inside, mine: r.mine })),
+    /** Every interior in town, floor by floor, from the worst of four sides: the budget test. */
+    sweepIndoors(names = null) {
+      frozen = true;
+      const out = [], wasScreen = game.screen;
+      for (const b of world.buildings) {
+        const plan = plans(b.id); if (!plan || (names && !names.includes(b.use))) continue;
+        for (let lv = 0; lv < plan.levels; lv++) for (let k = 0; k < 4; k++) {
+          god.goTo(b.x, b.z, 26); god.yaw = k * Math.PI / 2; godBuilding = b.id; godLv = lv;
+          game.screen = 'god'; god.active = true;
+          frame(performance.now(), { fixedDt: 0.26 }); frame(performance.now(), { fixedDt: 0.26 });
+          out.push({ b: b.id, use: b.use, lv, k, draws: renderer.info.render.calls, tris: renderer.info.render.triangles, roomTris: interiors.stats.tris, open: interiors.stats.open });
+        }
+      }
+      god.yaw = 0; game.screen = wasScreen; frozen = false;
       out.sort((a, b) => b.draws - a.draws || b.tris - a.tris);
       return { worstDraws: out[0], worstTris: out.slice().sort((a, b) => b.tris - a.tris)[0], views: out.length };
     },

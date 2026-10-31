@@ -18,23 +18,28 @@ import { updateLevels, positionOf } from './levels.js';
 import { runBills } from './economy.js';
 import { say } from './log.js';
 import { controlCommand, releaseAll } from './control.js';
+import { rebuildSpots, freshOcc } from './spots.js';
+import { mechCommand, timers } from './wiring.js';
 import { hashString } from './rng.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
-/** A save from before M2: everything new starts empty. */
+/** An older save: everything new starts empty. A v2 save's people are given their real spots when the sim is built (spots.js). */
 function upgrade(s) {
   if (s.v === 1) { s.v = 2; s.live = []; s.held = []; s.nextLive = 1; }
+  if (s.v === 2) { s.v = 3; s.mech = {}; for (const row of s.slots) { row.fridge ??= []; row.chair ??= []; } }
   return s;
 }
 
 function buildContext(data, town) {
   const k = data.balance, needIds = data.actions.needs;
   const roads = createRoads(town);
-  const { places, byBuilding, byTag } = buildPlaces(town, data.buildings.kinds, roads);
+  const { places, byBuilding, byTag } = buildPlaces(town, data.buildings.kinds, roads, data.wiring);
   const actions = data.actions.actions.map(a => ({ ...a, refillArr: needIds.map(id => a.refill?.[id] || 0), interruptible: !!a.interruptible }));
   const c = {
-    k, d: data, town, roads, places, byBuilding, tags: byTag, needIds,
+    k, d: data, town, roads, places, byBuilding, tags: byTag, needIds, mechRev: 0, occ: [],
+    buildingPlans: new Map(places.filter(p => p.plan && p === places.find(q => q.building === p.building)).map(p => [p.building, p.plan])),
+    frames: new Map(places.filter(p => p.plan).map(p => [p.building, p.frame])),
     clock: createClock(k.clock),
     actionById: Object.fromEntries(actions.map(a => [a.id, a])),
     autoActions: actions.filter(a => a.auto),
@@ -69,12 +74,14 @@ function newState(c, seed) {
     v: SAVE_VERSION, townId: c.town.id, seed, rng: seed | 0, t: 0,
     people: [], households: [], cars: [], trips: [], nextTrip: 1,
     slots: c.places.map(() => ({})), obstacles: [], nextObstacle: 1, junctions: {},
-    live: [], held: [], nextLive: 1,
+    live: [], held: [], nextLive: 1, mech: {},
     focus: { points: [], party: [] },
     log: [], output: {}, visits: {}, stats: { trips: 0, resets: 0, billsRun: 0 },
   };
   c.s = s;
+  freshOcc(c);
   generateResidents(c);
+  timers(c, c.clock.minute(0));
   return s;
 }
 
@@ -86,6 +93,8 @@ export function createSim({ seed = 1, data, town, save = null }) {
     if (parsed.townId !== town.id) throw new Error(`save: made on town ${parsed.townId}, loaded on ${town.id}`);
     delete parsed.savedAt;
     c.s = parsed;
+    rebuildSpots(c);
+    timers(c, c.clock.minute(parsed.t));
   } else newState(c, seed);
   indexPeople(c);
 
@@ -127,7 +136,7 @@ export function createSim({ seed = 1, data, town, save = null }) {
         return;
       }
       case 'clearObstacle': s.obstacles = s.obstacles.filter(o => o.id !== cmd.id); return;
-      default: if (!controlCommand(c, cmd)) refuse('unknown command');
+      default: if (!controlCommand(c, cmd) && !mechCommand(c, cmd)) refuse('unknown command');
     }
   }
 
@@ -144,6 +153,7 @@ export function createSim({ seed = 1, data, town, save = null }) {
       if (p.lv < 2 && (t + i) % (p.lv === 0 ? l0 : l1) === 0) checkNeeds(c, p);
       if (p.wake <= t) wakeUp(c, p);
     }
+    if (t % clock.ticks(60) === 0) timers(c, clock.minute(t));
     if (t % clock.ticksPerDay === (clock.tickAt(1, 0) % clock.ticksPerDay)) {
       if (clock.day(t) % K.economy.billsEveryDays === 0) { runBills(c); s.stats.billsRun++; }
     }

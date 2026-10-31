@@ -27,8 +27,8 @@ export function createChatter({ town, people, talk, bubbles, voice, voiceOn, pro
       bubbles.show(id, line.text);
       stats.lines++;
       if (loud && voiceOn()) {
-        const d = delivery(line.text, { household: people.household.has(id) });
-        voice.speak(profileFor({ ...person, id }), d.text, { engine: d.engine, priority: d.priority, speaker: id });
+        const profile = profileFor({ ...person, id }), d = delivery(line.text, { household: people.household.has(id), profile });
+        voice.speak(profile, d.text, { engine: d.engine, priority: d.priority, speaker: id });
         stats.spoken++;
       }
     },

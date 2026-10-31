@@ -122,3 +122,7 @@ Saves: v6 adds `s.social`; a v5 save's couples become married bonds, and `p.coup
 ## Not here yet
 
 Buses, memories, relations beyond the six numbers. `job.physical` is read only for the timber jobs and the brigade.
+
+## M7
+
+`addPerson`, `editPerson` (newcomer.js), `wear` { who, wear, indoors } (wardrobe.js). Events `person.added { row, house }`, `person.edited { row }`. Log `newcomer`. `p.wear` is one of WEARS; snapshot field `we`. Save v7.

@@ -32,6 +32,41 @@ export const TOP25 = {
   shop_apron: { sleeve: 'short', collar: 'round', front: 'apron', hem: 'none', shirt: true, under: true, name: 'Shop apron', alias2d: 'apron' },
   uniform_shirt: { sleeve: 'short', collar: 'lapels', front: 'buttons', hem: 'none', belt: 'wide', name: 'Uniform shirt', alias2d: 'tshirt' },
   turnout_coat: { sleeve: 'long', collar: 'high', front: 'hivis', hem: 'short', belt: 'none', cuffs: 'cuff', name: 'Turnout coat', alias2d: 'open_coat' },
+  // Oddhaven M7, modern clothes batch 2. `front: 'tie' | 'zip' | 'stripes' | 'print' | 'sequins'` are new branches in chibi2-body.js that only these ids reach; color2 = the second colour
+  // casual
+  henley: { sleeve: 'long', collar: 'round', front: 'buttons', hem: 'none', cuffs: 'cuff', name: 'Henley', alias2d: 'tshirt' },
+  print_tee: { sleeve: 'short', collar: 'round', front: 'print', hem: 'none', name: 'Printed tee', alias2d: 'tshirt' },
+  flannel_shirt: { sleeve: 'rolled', collar: 'lapels', front: 'quilt', hem: 'none', name: 'Flannel shirt', alias2d: 'tshirt' },
+  denim_jacket: { sleeve: 'long', collar: 'lapels', front: 'open', hem: 'none', belt: 'none', cuffs: 'cuff', name: 'Denim jacket', alias2d: 'open_coat' },
+  bomber_jacket: { sleeve: 'long', collar: 'high', front: 'zip', hem: 'none', cuffs: 'cuff', name: 'Bomber jacket', alias2d: 'hoodie' },
+  sundress: { sleeve: 'none', collar: 'scoop', front: 'none', hem: 'knee', belt: 'sash', name: 'Sundress', alias2d: 'dress' },
+  // smart
+  dress_shirt: { sleeve: 'long', collar: 'lapels', front: 'tie', hem: 'none', cuffs: 'cuff', name: 'Shirt and tie', alias2d: 'tshirt' },
+  waistcoat: { sleeve: 'long', collar: 'v', front: 'panels', hem: 'none', shirt: true, cuffs: 'cuff', name: 'Waistcoat', alias2d: 'vest' },
+  suit_jacket: { sleeve: 'long', collar: 'lapels', front: 'open', hem: 'short', belt: 'none', cuffs: 'cuff', name: 'Suit jacket', alias2d: 'open_coat' },
+  turtleneck: { sleeve: 'long', collar: 'high', front: 'none', hem: 'none', cuffs: 'cuff', name: 'Turtleneck', alias2d: 'hoodie' },
+  shift_dress: { sleeve: 'short', collar: 'round', front: 'none', hem: 'knee', belt: 'none', name: 'Shift dress', alias2d: 'dress' },
+  // sport
+  sport_tee: { sleeve: 'short', collar: 'round', front: 'stripes', hem: 'none', name: 'Sports tee', alias2d: 'tshirt' },
+  sports_vest: { sleeve: 'none', collar: 'scoop', front: 'stripes', hem: 'none', name: 'Sports vest', alias2d: 'tank' },
+  track_jacket: { sleeve: 'long', collar: 'high', front: 'zip', hem: 'none', cuffs: 'cuff', name: 'Track jacket', alias2d: 'hoodie' },
+  // swimwear: covered and cartoon, one piece or a vest
+  swim_costume: { sleeve: 'none', collar: 'scoop', front: 'stripes', hem: 'none', name: 'Swimming costume', alias2d: 'tank' },
+  swim_vest: { sleeve: 'short', collar: 'high', front: 'zip', hem: 'none', name: 'Swim vest', alias2d: 'tshirt' },
+  // winter
+  parka: { sleeve: 'long', collar: 'hooded', front: 'zip', hem: 'short', belt: 'none', cuffs: 'cuff', name: 'Parka', alias2d: 'hoodie' },
+  puffer: { sleeve: 'long', collar: 'high', front: 'quilt', hem: 'none', cuffs: 'cuff', name: 'Puffer jacket', alias2d: 'hoodie' },
+  wool_coat: { sleeve: 'long', collar: 'lapels', front: 'buttons', hem: 'coat', belt: 'none', cuffs: 'cuff', name: 'Wool coat', alias2d: 'coat' },
+  // party
+  party_dress: { sleeve: 'none', collar: 'scoop', front: 'sequins', hem: 'knee', belt: 'sash', name: 'Party dress', alias2d: 'dress' },
+  sequin_top: { sleeve: 'short', collar: 'scoop', front: 'sequins', hem: 'none', name: 'Sequin top', alias2d: 'tshirt' },
+  velvet_jacket: { sleeve: 'long', collar: 'lapels', front: 'open', hem: 'short', belt: 'none', cuffs: 'cuff', name: 'Velvet jacket', alias2d: 'open_coat' },
+  // nightwear
+  pyjama_top: { sleeve: 'long', collar: 'lapels', front: 'buttons', hem: 'none', name: 'Pyjama top', alias2d: 'tshirt' },
+  nightshirt: { sleeve: 'short', collar: 'round', front: 'buttons', hem: 'knee', belt: 'none', name: 'Nightshirt', alias2d: 'dress' },
+  // uniforms
+  warden_coat: { sleeve: 'long', collar: 'high', front: 'band', hem: 'coat', belt: 'wide', cuffs: 'bracers', name: 'Warden coat', alias2d: 'coat' },
+  police_shirt: { sleeve: 'short', collar: 'lapels', front: 'tie', hem: 'none', belt: 'wide', name: 'Police shirt', alias2d: 'tshirt' },
 };
 
 export const BOTTOM25 = {
@@ -45,6 +80,17 @@ export const BOTTOM25 = {
   // Oddhaven M4
   work_trousers: { leg: 1, belt: true, loose: true, name: 'Work trousers', alias2d: 'baggy' },
   scrub_trousers: { leg: 0.96, loose: true, name: 'Scrub trousers', alias2d: 'leggings' },
+  // Oddhaven M7
+  chinos: { leg: 1, belt: true, name: 'Chinos', alias2d: 'pants' },
+  suit_trousers: { leg: 1, belt: true, name: 'Suit trousers', alias2d: 'pants' },
+  track_pants: { leg: 0.96, loose: true, name: 'Track pants', alias2d: 'leggings' },
+  running_shorts: { leg: 0.24, name: 'Running shorts', alias2d: 'shorts' },
+  midi_skirt: { leg: 0, belt: true, garment: 'skirt', length: 0.62, name: 'Midi skirt', alias2d: 'skirt' },
+  party_skirt: { leg: 0, garment: 'skirt', length: 0.38, name: 'Party skirt', alias2d: 'skirt' },
+  swim_shorts: { leg: 0.3, loose: true, name: 'Swim shorts', alias2d: 'shorts' },
+  swim_skirt: { leg: 0, garment: 'skirt', length: 0.3, name: 'Swim skirt', alias2d: 'skirt' },
+  snow_trousers: { leg: 1, loose: true, name: 'Snow trousers', alias2d: 'baggy' },
+  pyjama_trousers: { leg: 0.96, loose: true, name: 'Pyjama trousers', alias2d: 'leggings' },
 };
 
 export const SHOE25 = {
@@ -56,6 +102,12 @@ export const SHOE25 = {
   // Oddhaven M4
   steel_toes: { shaft: 0.3, foot: 'boot', name: 'Steel-toe boots', alias2d: 'boots' },
   kitchen_clogs: { shaft: 0.06, foot: 'pointed', name: 'Kitchen clogs', alias2d: 'shoes' },
+  // Oddhaven M7
+  trainers: { shaft: 0.1, foot: 'shoe', name: 'Trainers', alias2d: 'shoes' },
+  loafers: { shaft: 0.04, foot: 'shoe', name: 'Loafers', alias2d: 'shoes' },
+  heels: { shaft: 0.04, foot: 'pointed', name: 'Heels', alias2d: 'shoes' },
+  snow_boots: { shaft: 0.6, foot: 'boot', cuff: true, name: 'Snow boots', alias2d: 'boots' },
+  flip_flops: { shaft: 0, foot: 'sandal', name: 'Flip-flops', alias2d: 'sandals' },
 };
 
 /** Capes built in chibi2-gear.js buildCape for these ids. */

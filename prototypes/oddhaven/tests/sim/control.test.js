@@ -213,7 +213,7 @@ test('hand back at the wheel with people in the back: they ride to the end, then
   sim.tick([{ kind: 'carIn', who: a, car: row.id }, { kind: 'carIn', who: b, car: row.id }, { kind: 'pos', cars: [[row.id, e.pts[0][0], e.pts[0][1], 0, 5, e.id, true, 3]] }, { kind: 'release' }]);
   assert.equal(sim.state.people[b].trip.mode, 'ride'); assert.equal(sim.state.people[a].trip.mode, 'drive');
   assert.deepEqual(problems(sim), []);
-  run(sim, sim.clock.ticks(240));
+  run(sim, sim.clock.ticks(360));       // a cross-town ride is about four game hours
   assert.deepEqual(problems(sim), []);
   assert.notEqual(sim.state.people[b].trip?.mode, 'ride');
 });

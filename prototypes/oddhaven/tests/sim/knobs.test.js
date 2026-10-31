@@ -150,8 +150,8 @@ test('every number in balance.json is read by the sim', () => {
     const fc = sim.context, s = sim.state, [a, b] = s.people.filter(p => !p.hold && !fc.foes.has(p.id)).reduce((o, p) => (o[0] && p.household !== o[0].household ? [o[0], o[1] ?? p] : o[0] ? o : [p, null]), [null, null]);
     const th = startFeud(fc, a, b, 'bins') ?? s.social.threads.find(x => x.k === 'feud');
     castSpell(fc, s.people[th.a], 'hush', { target: th.b });
-    a.mood = 0; a.sp = 0; a.quirks = ['bad_spells']; fc.fx[a.id] = { wrong: 50 }; s.people[th.a].mood = 0; s.people[th.a].sp = 0; fc.fx[th.a] = { wrong: 50 };
-    castSpell(fc, s.people[th.a], 'hush', { target: th.b });
+    // whether a spell goes wrong is a hash of the moment: try until one has
+    for (let i = 0; i < 60 && !reads.has('spells.wrongHeat'); i++) { a.mood = 0; a.sp = 0; a.quirks = ['bad_spells']; fc.fx[a.id] = { wrong: 50 }; s.people[th.a].mood = 0; s.people[th.a].sp = 0; fc.fx[th.a] = { wrong: 50 }; s.people[th.b].hu = 0; castSpell(fc, s.people[th.a], 'hush', { target: th.b }); for (let k = 0; k < 170; k++) sim.tick(); if (!fc.s.social.threads.includes(th)) fc.s.social.threads.push(th); }
     threadsOnLog(fc, { kind: 'promoted', who: s.people.find(p => p.work >= 0).id, t: s.t });
     inspectPerson(fc, s.people.find(p => fc.partner.has(p.id)).id);
   }

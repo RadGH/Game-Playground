@@ -18,6 +18,8 @@ const FIRE_CLIPS = { spray: 'lifeHose', force: 'lifeChop', hose: 'lifeLift', hoo
 export const ANIMS = ['idle', 'walk', 'talk', 'wave', 'sit', 'drink', 'laugh', 'shrug', 'nod', 'crossArms', ...LIFE_ANIMS];
 const CLIPS = { chat: 'talk', phone_friend: 'talk', coffee: 'drink', browse_shops: 'idle', work: 'idle', meet_wait: 'idle' };
 const STROLL_METRES_PER_TICK = 0.45;
+const KEEP_LOOKS = 24;     // templates a phone keeps ready: ten bodies, what they just took off and a few more
+const FIT_RATE = 0.9, DUCK = 0.42;    // body scale a second at the door; how far forward someone tall bends going through
 const SKY_MAX = 30, SKY_FROM = 150, FULL = 10, STAND = 60, WALK_CLIP_SPEED = 2.3, BODY_SCALE = 1.35;   // Chibi bodies are built a metre and a bit tall: next to a car and a door that reads as a toddler
 const CLOSED = new Set(['sedan', 'semi_truck']);                 // nobody can see in: a body would be wasted on the driver
 
@@ -150,35 +152,64 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
   const pileAt = { x: 0, z: 0 };
 
   // ---- bodies
-  const slots = [];       // { actor, look, pid, tick }
-  let queue = [], busy = false, built = 0;
+  const slots = [];       // { actor, look, wearing, pid, tick }
+  let queue = [], busy = false, built = 0, changes = 0, changeMs = 0;
+  const wearOf = pid => town.mirror.people.get(pid)?.we ?? town.roster.people[pid]?.wear ?? 'casual';
+  /** A body's key: the look, and what is on it. The same key is the same template, built once (`park` keeps what they took off). */
+  const keyOf = (person, wear) => `${person.look}|${wear}|${wear === 'work' ? person.job ?? '' : ''}`;
+  const ready = avatar => prepareChibi2(avatar, { anims: ANIMS, v25: true, slice: () => new Promise(r => setTimeout(r, 0)), budget: 10, keep: KEEP_LOOKS });
+  // how tall this body stands, once, so it can be scaled to clear a door indoors
+  function measure(s) {
+    const g = s.actor.group, was = g.scale.x; g.scale.setScalar(1); g.rotation.set(0, 0, 0); g.position.set(0, 0, 0); g.updateMatrixWorld(true);
+    box.setFromObject(g); s.tall = Math.max(0.8, box.max.y - box.min.y); s.wide = box.max.x - box.min.x; g.scale.setScalar(was);
+  }
   async function build(pid, roster) {
-    const person = roster.people[pid];
-    const avatar = looks.avatarFor(person);
-    await prepareChibi2(avatar, { anims: ANIMS, v25: true, slice: () => new Promise(r => setTimeout(r, 0)), budget: 10 });
+    const person = roster.people[pid], wear = wearOf(pid), avatar = looks.avatarFor(person, wear);
+    await ready(avatar);
     let s = null;
     if (slots.length < fullMax) {
-      const actor = await createChibi2Character(avatar, { anims: ANIMS, v25: true });
+      const actor = await createChibi2Character(avatar, { anims: ANIMS, v25: true, park: true });
       group.add(actor.group);
-      s = { actor, look: person.look, pid: -1, tick: 0 };
+      s = { actor, pid: -1, tick: 0 };
       slots.push(s);
     } else {
       s = slots.find(q => q.pid === -1);
-      if (s) { await s.actor.setAvatar(avatar); s.look = person.look; }
+      if (s) await s.actor.setAvatar(avatar);
     }
-    if (s) {
-      s.pid = pid; s.actor.group.visible = true; built++;
-      // how tall this body stands, once, so it can be scaled to clear a door indoors
-      const g = s.actor.group, was = g.scale.x; g.scale.setScalar(1); g.rotation.set(0, 0, 0); g.position.set(0, 0, 0); g.updateMatrixWorld(true);
-      box.setFromObject(g); s.tall = Math.max(0.8, box.max.y - box.min.y); s.wide = box.max.x - box.min.x; g.scale.setScalar(was);
-    }
+    if (s) { s.look = keyOf(person, wear); s.pid = pid; s.actor.group.visible = true; built++; measure(s); }
+  }
+  /**
+   * Clothes. The new body is baked first, in slices, in nobody's frame; only then does the one swap happen, and only where nobody is
+   * watching them change on the pavement: indoors or out of sight. They wear the old clothes until it is ready.
+   */
+  async function change(s, roster) {
+    const pid = s.pid, person = roster.people[pid], wear = wearOf(pid), avatar = looks.avatarFor(person, wear), key = keyOf(person, wear);
+    await ready(avatar);
+    s.next = { pid, key, avatar };
+  }
+  function changeNow(s, q) {
+    const n = s.next; if (!n) return;
+    if (n.pid !== s.pid) { s.next = null; return; }
+    if (q && !q.inside && !q.hidden && !self.hands?.ids?.().includes(s.pid) && (self.seen?.(q) ?? true)) return;
+    const t0 = performance.now();
+    s.actor.setAvatar(n.avatar); s.look = n.key; s.next = null; measure(s);
+    changes++; changeMs = Math.max(changeMs, performance.now() - t0);
   }
   async function pump(roster) {
-    if (busy || !queue.length) return;
+    if (busy) return;
+    if (queue.length) {
+      busy = true;
+      const pid = queue.shift();
+      try { if (wanted.has(pid) && !slots.some(s => s.pid === pid)) await build(pid, roster); } catch (e) { console.warn('[oddhaven] body', e); }
+      await new Promise(r => setTimeout(r, 30));     // never two builds in one frame
+      busy = false;
+      return;
+    }
+    const s = slots.find(q => q.pid >= 0 && !q.next && q.look !== keyOf(roster.people[q.pid], wearOf(q.pid)));
+    if (!s) return;
     busy = true;
-    const pid = queue.shift();
-    try { if (wanted.has(pid) && !slots.some(s => s.pid === pid)) await build(pid, roster); } catch (e) { console.warn('[oddhaven] body', e); }
-    await new Promise(r => setTimeout(r, 30));     // never two builds in one frame
+    try { await change(s, roster); } catch (e) { console.warn('[oddhaven] clothes', e); }
+    await new Promise(r => setTimeout(r, 30));
     busy = false;
   }
 
@@ -199,7 +230,10 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
   const self = {
     hands: null, group, stats, slots, pile: false, get shown() { return shown; }, spots,
     get bodiesBuilt() { return built; }, selected: -1, household: new Set(), carByDriver,
-    reset() { indoors?.reset(); for (const s of slots) { s.pid = -1; s.actor.group.visible = false; } queue = []; wanted.clear(); spots.clear(); shown = []; standList = []; carByDriver.clear(); },
+    /** Bodies that changed clothes since the page opened, and the longest one swap took on the main thread. */
+    get wardrobe() { return { changes, changeMs: +changeMs.toFixed(1), keys: slots.filter(s => s.pid >= 0).map(s => [s.pid, s.look]) }; },
+    wearOf,
+    reset() { indoors?.reset(); for (const s of slots) { s.pid = -1; s.next = null; s.actor.group.visible = false; } queue = []; wanted.clear(); spots.clear(); shown = []; standList = []; carByDriver.clear(); },
     /** Everybody the player could tap: { id, x, y, z } this frame. */
     drawn() { return shown; },
     update(centre, camera, dt, zoom, simSpeed) {
@@ -238,7 +272,7 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
         for (const [, p] of top) {
           if (slots.some(s => s.pid === p.i)) continue;
           // a free body already wearing this look is instant; otherwise queue a build
-          const free = slots.find(s => s.pid === -1 && s.look === roster.people[p.i].look);
+          const free = slots.find(s => s.pid === -1 && s.look === keyOf(roster.people[p.i], wearOf(p.i)));
           if (free) { free.pid = p.i; free.actor.group.visible = true; } else if (!queue.includes(p.i)) queue.push(p.i);
         }
         queue = queue.filter(i => wanted.has(i)).slice(0, fullMax);
@@ -265,7 +299,9 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
         if (s.pid < 0) continue;
         const p = mirror.people.get(s.pid), q = spots.get(s.pid);
         if (!p || !q) { s.pid = -1; s.actor.group.visible = false; continue; }
-        if (!where(p, tick, q)) { s.actor.group.visible = false; continue; }
+        if (!where(p, tick, q)) { s.actor.group.visible = false; q.hidden = true; changeNow(s, q); continue; }
+        q.hidden = false;
+        changeNow(s, q);
         const g = s.actor.group; g.visible = true;
         // a closed car hides its people: a chibi head is taller than the roof
         if (q.car && CLOSED.has(q.car.type)) { g.visible = false; continue; }
@@ -276,8 +312,10 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
         } else {
           // indoors a body is drawn to clear the doors: the tall races stoop, and the change happens as they cross the step
           const want = q.inside ? indoorScale(s.tall ?? 1.6, s.wide ?? 0) : BODY_SCALE;
-          s.fit = s.fit == null || Math.abs(s.fit - want) > 0.5 ? want : s.fit + (want - s.fit) * Math.min(1, dt * 8);
+          // it happens over a stride or two, not in a frame, and whoever has to fit most ducks under the lintel as they go
+          s.fit = s.fit == null ? want : s.fit + Math.sign(want - s.fit) * Math.min(Math.abs(want - s.fit), dt * FIT_RATE);
           g.scale.setScalar(s.fit * (q.k ?? 1));
+          s.actor.setTwist(0, 0, Math.abs(want - s.fit) > 0.02 && want < 1 ? DUCK : 0);
           if (q.lie) {
             // on their back with their head to the headboard: the feet are half a body from the middle of the bed
             const len = (s.tall ?? 1.6) * s.fit, hx = Math.sin(q.yaw), hz = Math.cos(q.yaw);
@@ -303,7 +341,7 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
       for (const p of standList) {
         const q = spots.get(p.i);
         if (!q || !where(p, tick, q) || q.car) continue;
-        const col = looks.colours(roster.people[p.i]);
+        const col = looks.colours(roster.people[p.i], wearOf(p.i));
         load(q);
         stand.set(n++, q, col, (q.inside ? Math.min(1.05, DOOR_CLEAR / 1.6 / col.scale) : BODY_SCALE) * (q.k ?? 1));
         mark(q, p, 2.3 * col.scale);

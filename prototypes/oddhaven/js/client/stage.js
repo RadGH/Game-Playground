@@ -22,7 +22,7 @@ export function createStage({ camera, town, people, god, talk, voice, voiceOn, p
     name.textContent = first(id);
     text.textContent = out?.text ?? '…';
     now.spoken += out ? 1 : 0; now.quiet += out ? 0 : 1;
-    if (out) { bubbles.show(id, out.text, BEAT, 'od-stagebub'); if (voiceOn()) voice.speak(profileFor({ ...r[id], id }), out.text, { engine: 'formant', priority: 3, speaker: id }); }
+    if (out) { bubbles.show(id, out.text, BEAT, 'od-stagebub'); if (voiceOn()) voice.speak(profileFor({ ...r[id], id }), out.text, { engine: r[id].voice?.engine ?? 'formant', priority: 3, speaker: id }); }
     now.left = BEAT;
   }
   const self = {

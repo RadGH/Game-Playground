@@ -90,6 +90,51 @@ test.describe('phone', () => {
     await page.screenshot({ path: `${SHOTS}iphone-flames.png` });
     void n; void ff; expect(bad).toEqual([]);
   });
+  test('deliberate reverse: at rest, holding brake backs the car up; let go and it stops and stays', async ({ page }) => {
+    const bad = watch(page); await open(page);
+    const r = await page.evaluate(() => gameEye.roster().households.find(h => h.cars.length && h.premade)); await takeOn(page, r.members[0]); await page.waitForTimeout(600);
+    const n = await street(page); await page.evaluate(q => gameEye.putMe(q.x + 2, q.z + 2), n);
+    const info = await page.evaluate(i => gameEye.inspect(i), r.members[0]); await page.evaluate(id => gameEye.summon(id), info.cars[0].id);
+    await page.waitForFunction(() => gameEye.recSpot(), null, { timeout: 8000 }); const s = await page.evaluate(() => gameEye.recSpot());
+    await page.evaluate(q => gameEye.putMe(q.x + 2.2, q.z), s); await page.waitForTimeout(400); await page.evaluate(() => gameEye.use());
+    await page.waitForFunction(() => gameEye.state().hands.car != null, null, { timeout: 8000 }); await page.waitForTimeout(1500);
+    const cdp = await page.context().newCDPSession(page), hold = async (sel, ms) => { const box = await page.locator(sel).boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] }); await page.waitForTimeout(ms); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
+    await hold('.od-gas', 1400);                                                     // away from the kerb first: there may be a wall behind a summoned car
+    await hold('.od-brake', 500);
+    for (let i = 0; i < 40 && Math.abs((await page.evaluate(() => gameEye.recSpot())).v) > 0.4; i++) await hold('.od-brake', 120);
+    await page.waitForTimeout(500);
+    const a = await page.evaluate(() => gameEye.recSpot());
+    expect(Math.abs(a.v)).toBeLessThan(0.8);
+    const box = await page.locator('.od-brake').boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
+    await page.waitForTimeout(1200);
+    const b = await page.evaluate(() => gameEye.recSpot());
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.evaluate(() => gameEye.use());                                        // out of the car: parked stays parked
+    await page.waitForFunction(() => gameEye.state().hands.car == null, null, { timeout: 8000 });
+    await page.waitForTimeout(4000);
+    const c = await page.evaluate(() => gameEye.recSpot()); await page.waitForTimeout(3000); const d = await page.evaluate(() => gameEye.recSpot());
+    const moved = Math.hypot(b.x - a.x, b.z - a.z), after = Math.hypot(d.x - c.x, d.z - c.z);
+    console.log(`[iphone] brake held 1.2 s from rest: ${b.v.toFixed(2)} m/s, ${moved.toFixed(1)} m back; out of the car: ${after.toFixed(2)} m in 3 s`);
+    expect(b.v).toBeLessThan(-0.8); expect(moved).toBeGreaterThan(0.5); expect(after).toBeLessThan(0.1);
+    expect(bad).toEqual([]);
+  });
+  test('selecting by tap on the phone: the camera comes in, nothing stands in front of them, and the picture says so', async ({ page }) => {
+    const bad = watch(page); await open(page);
+    await page.evaluate(() => gameEye.turnGod?.(0)); await page.waitForTimeout(1500);
+    // someone out of doors, tapped with a real finger from a long way back
+    const q = await page.evaluate(() => { const list = gameEye.who(); const w = list.find(x => !x.car) ?? list[0]; gameEye.goTo(w.x, w.z, 70); return w; });
+    await page.waitForTimeout(1500);
+    const s = await page.evaluate(i => gameEye.screenOf(i), q.id);
+    await page.touchscreen.tap(s.x, s.y);
+    await page.waitForFunction(() => gameEye.state().god.selected >= 0, null, { timeout: 5000 });
+    await page.waitForFunction(() => gameEye.godDist() <= 24.5, null, { timeout: 8000 }); await page.waitForTimeout(1500);
+    const on = await page.evaluate(() => { const r = gameEye.selectedSeen(); return { spot: r, sheetTop: document.querySelector('.od-sheet').getBoundingClientRect().top, veiled: gameEye.veiled() }; });
+    await page.screenshot({ path: `${SHOTS}m7-select-tap.png` });
+    console.log(`[iphone] selected at ${JSON.stringify(on.spot)}, sheet from y ${Math.round(on.sheetTop)}, buildings lowered: ${on.veiled.length}`);
+    expect(on.spot).not.toBeNull(); expect(on.spot.y).toBeLessThan(on.sheetTop);        // not behind the sheet
+    expect(bad).toEqual([]);
+  });
   test('selecting someone brings the camera in and they can be seen', async ({ page }) => {
     await open(page);
     await page.evaluate(() => gameEye.turnGod?.(0));

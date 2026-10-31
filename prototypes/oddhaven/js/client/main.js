@@ -24,7 +24,12 @@ import { pick } from './picking.js';
 import { ordersFor, placeName, stirRows } from './orders.js';
 import { createGodHud } from './god-hud.js';
 import { createGallery } from './gallery.js';
-import { createLooks } from './looks.js';
+import { createLooks, randomDesign } from './looks.js';
+import { createCreator } from './creator.js';
+import { designAvatar, fitRace, makerOf } from './design.js';
+import { createPortraits, faceKey } from './portraits.js';
+import { WEAR_KINDS, WEAR_NAMES } from './outfits.js';
+import { RACE_NAMES as RACE_WORDS } from './mood.js';
 import { createTown } from './town-link.js';
 import { createTalk } from './talk.js';
 import { createBubbles } from './bubbles.js';
@@ -80,7 +85,8 @@ async function boot() {
   const extra = await (await fetch(new URL('../../data/vehicle-extra.json', import.meta.url))).json();
   const presets = await (await fetch(new URL('../../../../avatar-2d/data/presets.json', import.meta.url))).json();
   const dataFile = async f => (await fetch(new URL(`../../data/${f}.json`, import.meta.url))).json();
-  const [buildingsData, peopleData, premades, wiring, newsTable] = await Promise.all([dataFile('buildings'), dataFile('people'), dataFile('premades'), dataFile('wiring'), dataFile('news')]);
+  const [buildingsData, peopleData, premades, wiring, newsTable, jobsData] = await Promise.all([dataFile('buildings'), dataFile('people'), dataFile('premades'), dataFile('wiring'), dataFile('news'), dataFile('jobs')]);
+  const baked = await fetch(new URL('../../data/portraits/index.json', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));     // the gallery's faces, drawn once
   // the town: every building's trade and its real plan. One plan per building, the same one the sim is holding
   const townData = townFromWorld(world, buildingsData);
   const planOf = new Map();
@@ -165,9 +171,19 @@ async function boot() {
     },
   } });
   const SELECT_DIST = 24;
-  const portraits = new Map();
-  const portraitOf = p => { let u = portraits.get(p.look); if (!u) portraits.set(p.look, u = svgPortrait(looks.avatarFor(p))); return u; };
-  const premadePortrait = (h, m) => { const k = `${h.id}:${m}`; let u = portraits.get(k); if (!u) portraits.set(k, u = svgPortrait(looks.premadeAvatar(h, m))); return u; };
+  const portraits = new Map(), faces = createPortraits({ THREE, renderer });
+  const bakedFace = key => (baked[key] ? new URL(`../../data/portraits/${key}.webp`, import.meta.url).href : null);
+  const premadeKey = look => { const m = /premade-(.+)-(\d+)$/.exec(look); return m ? `${m[1]}-${m[2]}` : null; };
+  /** A face: the baked render for a premade, a kept render for someone you made or your own family, else the paper doll. Never waits. */
+  const portraitOf = p => {
+    const k = premadeKey(p.look), done = k && bakedFace(k); if (done) return done;
+    const a = looks.avatarFor(p), real = faces.known(a); if (real) return real;
+    let u = portraits.get(p.look); if (!u) portraits.set(p.look, u = svgPortrait(a));
+    return u;
+  };
+  /** Someone worth a real face: rendered behind the game, then the faces on screen pick it up. */
+  const wantFace = p => { const k = premadeKey(p.look); if (k && bakedFace(k)) return; const a = looks.avatarFor(p); if (faces.known(a)) return; faces.shot(a).then(() => { if (game.household?.members?.includes(p.id)) hud.family(game.household.members, town); if (game.selected === p.id) hud.person(-1), hud.person(p.id, town.roster.people[p.id], game.info, null, town); }).catch(e => console.warn('[oddhaven] face', e)); };
+  const premadePortrait = (h, m) => { const k = `${h.id}:${m}`, b = bakedFace(`${h.id}-${m}`); if (b) return b; let u = portraits.get(k); if (!u) portraits.set(k, u = svgPortrait(looks.premadeAvatar(h, m))); return u; };
   const GOD_HEIGHT = 0.55, things = world.buildings.map(b => ({ ...b, h: b.h * GOD_HEIGHT }));
   const parks = world.blocks.filter(b => b.style === 'park');
   const saves = createSaves({ canRestore: () => game.screen === 'title' });
@@ -193,12 +209,21 @@ async function boot() {
       enterGod(town.roster.households.find(x => x.premade === h.id) ?? town.roster.households[0]);
       game.saveNow();
     },
+    /** A person from the creator, into a brand-new town: with a family from the gallery, or in a home of their own. */
+    async beginMade(cmd, premade) {
+      unlockSound();
+      await startTown({ seed: Number(params.get('seed')) || (Math.random() * 1e9) | 0 });
+      const h = premade ? town.roster.households.find(x => x.premade === premade) : null;
+      madeNext = { go: true };
+      town.cmd({ kind: 'addPerson', ...cmd, household: h ? h.id : null });
+    },
     async resume() {
       unlockSound();
       const meta = saves.meta();
       await startTown({ lines: meta.lines ?? [], save: saves.bytes(), awayMs: Math.max(0, Date.now() - (meta.at || Date.now())) });
       town.cmd({ kind: 'releaseAll' });     // a save made mid-play: back in town view, they carry on by themselves
       enterGod(town.roster.households[meta.household] ?? town.roster.households[0]);
+    for (const id of game.household.members) if (town.roster.people[id].design) wantFace(town.roster.people[id]);
       const days = town.caughtUp / town.roster.clock.ticksPerDay;
       if (days > 0.04) shell.toast(`The town carried on without you: ${days >= 1 ? `${days.toFixed(1)} days` : `${Math.round(days * 24)} hours`}.`);
     },
@@ -221,11 +246,11 @@ async function boot() {
     carMenu() { carMenu(); },
     handsMenu() {
       const box = shell.modal({ title: shortName(hands.me), body: [], buttons: [
-        { label: 'Hand back', onClick: () => game.handBack() }, { label: 'Party', onClick: () => partyMenu() }, { label: 'Summon a car', onClick: () => carMenu() }, { label: 'Spells', onClick: () => spellMenu() }, { label: 'Phone', onClick: () => game.phoneOpen() }, { label: 'Keep going', quiet: true },
+        { label: 'Hand back', onClick: () => game.handBack() }, { label: 'Party', onClick: () => partyMenu() }, { label: 'Summon a car', onClick: () => carMenu() }, { label: 'Spells', onClick: () => spellMenu() }, { label: 'Change clothes', onClick: () => clothesMenu() }, { label: 'Phone', onClick: () => game.phoneOpen() }, { label: 'Keep going', quiet: true },
       ] });
       return box;
     },
-    toTitle() { if (hands.on) hands.handBack(); game.saveNow(); shell.closeAll(); game.driving = false; game.screen = 'title'; input.inGame = false; touch.show(false); hud.show(false); god.active = false; game.deselect(); bubbles.clear(); shell.screen('title'); refreshTitle(); },
+    toTitle() { creator.close(); if (hands.on) hands.handBack(); game.saveNow(); shell.closeAll(); game.driving = false; game.screen = 'title'; input.inGame = false; touch.show(false); hud.show(false); god.active = false; game.deselect(); bubbles.clear(); shell.screen('title'); refreshTitle(); },
     toggleView() { if (game.screen === 'hands') { hands.toggleView(); return; } drive.setView(drive.view === 'top' ? 'chase' : 'top'); shell.toast(drive.view === 'top' ? 'Top-down. Up is north.' : 'Behind the car'); },
     rescue() { drive.rescue(); },
     setVolume(v) { sounds?.setVolume?.(v); voice.setVolume(v); if (v > 0) unlockSound(); },
@@ -286,6 +311,8 @@ async function boot() {
       if (JOB_EVENTS.has(e.kind)) jobs.event(e);
       siteSound(e);
       if (e.kind === 'moved.in') { movedIn(e); return; }
+      if (e.kind === 'person.added') { personAdded(e); return; }
+      if (e.kind === 'person.edited') { personEdited(e); return; }
       if (e.kind === 'spell') { magicAt(e); return; }
       if (e.kind === 'spell.wait' && e.who === hands.me) { shell.toast('That spell needs a moment.'); return; }
       if (e.kind === 'scene.start') { sceneOffer(e); return; }
@@ -316,6 +343,63 @@ async function boot() {
     from.members = from.members.filter(id => id !== e.who); to.members = [...to.members, e.who]; p.household = e.to; p.home = e.home;
     for (const car of e.cars ?? []) { from.cars = from.cars.filter(id => id !== car); to.cars = [...to.cars, car]; }
     if (game.household?.id === e.to || game.household?.id === e.from) { const h = r.households[game.household.id]; game.household.members = h.members; people.household = new Set(h.members); hud.family(h.members, town); }
+  }
+  // ---- the creator: everything it needs from the game
+  let madeNext = null;
+  /** A newcomer: the page's roster grows by one, as the sim's did. */
+  function personAdded(e) {
+    const r = town.roster, row = e.row; r.people[row.id] = row; r.households[e.house.id] = e.house;
+    wantFace(row);
+    if (madeNext?.go) { madeNext = null; enterGod(e.house); game.saveNow(); shell.toast(`${shortName(row.id)} has moved in.`); setTimeout(() => game.select(row.id), 400); return; }
+    if (game.household?.id === e.house.id) { game.household.members = e.house.members; people.household = new Set(e.house.members); hud.family(e.house.members, town); }
+    shell.toast(`${shortName(row.id)} has moved in.`);
+  }
+  function personEdited(e) {
+    const r = town.roster, row = e.row, was = r.people[row.id]; r.people[row.id] = row;
+    portraits.delete(was?.look); wantFace(row);
+    if (game.household?.members?.includes(row.id)) hud.family(game.household.members, town);
+    if (game.selected === row.id) { hud.person(-1); hud.person(row.id, row, game.info, null, town); }
+  }
+  const creatorLists = { traits: peopleData.traits.map(t => t.id), quirks: peopleData.quirks };
+  let names = null;       // Name Forge, the first time someone asks: a page with no creator open never loads it
+  async function suggestName(race, gender) {
+    const list = l => l[Math.floor(Math.random() * l.length)], plain = () => `${list(peopleData.given[gender])} ${list(peopleData.family)}`;
+    if (race === 'human' || race === 'halfling' || race === 'beast') return plain();
+    try {
+      names ??= await (async () => { const { NameGen } = await import('../../../../namegen/js/namegen.js'); return NameGen.load(new URL('../../../../namegen/data/', import.meta.url).href); })();
+      for (let i = 0; i < 12; i++) { const seed = (Math.random() * 1e9) | 0, g = names.generate('person.given', { race, gender, seed }).text, f = names.generate('person.family', { race, gender, seed: seed + 1 }).text, full = `${g} ${f}`; if (!/ember|veil/i.test(full) && full.length <= 28) return full; }
+    } catch (e) { console.warn('[oddhaven] names', e); }
+    return plain();
+  }
+  const jobRows = () => [{ v: 'auto', name: 'Whatever is going' }, ...jobsData.jobs.filter(j => !j.fallback).map(j => ({ v: j.id, name: j.title })), { v: 'none', name: 'Retired (63 and over)' }];
+  const creator = createCreator({ THREE, renderer, shell: { modal: o => shell.modal(o), toast: t => shell.toast(t) }, voice, profileFor, lists: creatorLists, suggestName,
+    randomOne: () => randomDesign((Math.random() * 1e9) | 0, { presets, people: peopleData }),
+    onDone(cmd, c) {
+      const fromTitle = c.back === 'title';
+      if (c.editing != null) { town.cmd({ kind: 'editPerson', who: c.editing, ...cmd }); toTown(); shell.toast('Saved.'); return; }
+      if (fromTitle) { const pick = cmd.household; game.screen = 'title'; game.beginMade({ ...cmd, household: null }, pick === 'new' ? null : pick); return; }
+      town.cmd({ kind: 'addPerson', ...cmd, household: cmd.household === 'new' ? null : cmd.household }); toTown();
+    },
+    onCancel(c) { if (c.back === 'title') { game.screen = 'title'; shell.screen('title'); } else toTown(); } });
+  function toTown() { game.screen = 'god'; shell.screen('god'); hud.show(true); input.inGame = true; }
+  function openCreator(opts) {
+    if (hands.on) hands.handBack();
+    shell.closeAll(); game.deselect(); game.screen = 'creator'; shell.screen('creator'); hud.show(false); touch.show(false);
+    creator.start(opts);
+  }
+  game.makePerson = () => {
+    const fromTitle = game.screen === 'title', r = town.roster;
+    const households = fromTitle ? [{ v: 'new', name: 'A home of their own' }, ...premades.households.map(h => ({ v: h.id, name: h.name }))]
+      : [{ v: 'new', name: 'A home of their own' }, ...(game.household ? [{ v: game.household.id, name: game.household.title }] : []), ...r.households.filter(h => h.members.length && h.premade && h.id !== game.household?.id).map(h => ({ v: h.id, name: premades.households.find(x => x.id === h.premade)?.name ?? h.name }))];
+    openCreator({ design: randomDesign((Math.random() * 1e9) | 0, { presets, people: peopleData }), households, jobs: jobRows(), household: fromTitle ? 'new' : game.household?.id ?? 'new', job: 'auto' });
+    creator.back(fromTitle ? 'title' : 'town');
+  };
+  game.clothesMenu = () => clothesMenu();
+  game.editPerson = id => { const p = town.roster.people[id]; openCreator({ design: { ...looks.designOf(p), name: p.name }, editing: id }); creator.back('town'); };
+  async function clothesMenu() {
+    const me = hands.me, list = el('div', { class: 'od-list' }), box = shell.modal({ title: 'Change clothes', body: [list], buttons: [{ label: 'Not now', quiet: true }] }), inside = !!feet.inside(hands.you.x, hands.you.z);
+    if (!inside) list.append(el('p', { class: 'od-tip', text: 'Find a door first: nobody changes on the pavement.' }));
+    for (const w of ['work', ...WEAR_KINDS]) list.append(el('button', { class: 'od-big', type: 'button', ...(inside ? {} : { disabled: '' }), text: WEAR_NAMES[w], on: { click: () => { box.close(); town.cmd({ kind: 'wear', who: me, wear: w, indoors: true }); } } }));
   }
   /** Sparkles where a spell went off, for a second, and a word from whoever cast it. */
   const magic = [];
@@ -382,7 +466,7 @@ async function boot() {
     const id = game.selected, who = town.roster.people[id];
     const rows = ordersFor({ who: { ...who, id }, target, roster: town.roster, minute: town.mirror.minute });
     const list = el('div', { class: 'od-list' });
-    if (target.kind === 'self') list.append(el('button', { class: 'od-big od-takeover', type: 'button', text: 'Take over', on: { click: () => { shell.closeAll(); game.takeOver(id); } } }));
+    if (target.kind === 'self') list.append(el('button', { class: 'od-big od-takeover', type: 'button', text: 'Take over', on: { click: () => { shell.closeAll(); game.takeOver(id); } } }), el('button', { class: 'od-big', type: 'button', text: 'Change how they look', on: { click: () => { shell.closeAll(); game.editPerson(id); } } }));
     const box = shell.modal({ title, body: [list], buttons: [...(extra ? [{ label: extra.label, quiet: true, onClick: extra.run }] : []), { label: 'Never mind', quiet: true }] });
     for (const row of rows) list.append(el('button', { class: 'od-big', type: 'button', ...(row.off ? { disabled: '' } : {}), text: row.off ? `${row.label}: ${row.off}` : row.label, on: { click: () => { box.close(); giveOrder(id, row.order); } } }));
   }
@@ -488,6 +572,7 @@ async function boot() {
     if (!list.children.length) list.append(el('p', { class: 'od-tip', text: 'This household has no car.' }));
   }
   shell.gallerySlot.append(createGallery({ households: premades.households, portrait: premadePortrait, onPick: h => game.begin(h) }));
+  people.seen = q => !!project(q.x, q.y + 0.9, q.z);
   const refreshTitle = () => shell.continueWith(saves.has() ? saves.meta() : null, () => game.resume());
   refreshTitle();
   shell.screen('title');
@@ -650,6 +735,7 @@ async function boot() {
     if (inGod && s.map && !modal) game.phoneOpen();
     if (inGod && s.hitch && !modal) stepFloor(godLv + 1 >= (plans(godBuilding)?.levels ?? 1) ? -99 : 1);
     if (inGod) hud.floor(godBuilding ? plans(godBuilding)?.levels ?? 1 : 1, godLv);
+    if (game.screen === 'creator') { creator.frame(dt, now); perf.frame(ms, { rules: t1 - t0, picture: 0, draw: 0 }); return; }
     if (game.screen === 'title') { perf.frame(ms, { rules: t1 - t0, picture: 0, draw: 0 }); return; }  // nothing to draw behind the gallery
     if (!modal && (inGod || inHands)) turnCamera(dt, inHands);
     if (inGod) god.update(dt, modal ? null : s, !modal && !stage.on);
@@ -847,6 +933,22 @@ async function boot() {
       out.sort((a, b) => b.draws - a.draws || b.tris - a.tris);
       return { worstDraws: out[0], worstTris: out.slice().sort((a, b) => b.tris - a.tris)[0], views: out.length };
     },
+    /** M7. */
+    sheet: async ({ rows, cols, cell = 150, label = 14, avatar, name }) => {     // a contact sheet: rows x cols of whole bodies, on one canvas
+      const c = document.createElement('canvas'); c.width = 70 + cols.length * cell; c.height = label + 6 + rows.length * cell;
+      const x = c.getContext('2d'); x.fillStyle = '#cfe0ea'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#123'; x.font = `${label - 2}px sans-serif`;
+      for (let k = 0; k < cols.length; k++) x.fillText(String(cols[k]).slice(0, 22), 72 + k * cell, label);
+      for (let r = 0; r < rows.length; r++) {
+        x.fillStyle = '#123'; x.fillText(String(rows[r]), 2, label + 6 + r * cell + cell / 2);
+        for (let k = 0; k < cols.length; k++) x.drawImage(await faces.body(avatar(rows[r], cols[k]), cell), 70 + k * cell, label + 6 + r * cell);
+      }
+      void name; return c.toDataURL('image/jpeg', 0.86);
+    },
+    sheetUniform: (rows, cols) => window.gameEye.sheet({ rows, cols, avatar: (race, job) => designAvatar(fitRace(randomDesign(11, { presets, people: peopleData }), race), 'work', job) }),
+    sheetWear: (rows, cols) => window.gameEye.sheet({ rows, cols, avatar: (race, wear) => designAvatar(fitRace(randomDesign(wear.length * 7, { presets, people: peopleData }), race), wear) }),
+    sheetHat: (rows, cols) => window.gameEye.sheet({ rows, cols, avatar: (race, hat) => { const d = fitRace(randomDesign(23, { presets, people: peopleData }), race); d.wardrobe.casual.hat = { id: hat, color: '#c2493d' }; return designAvatar(d, 'casual'); } }),
+    addMade: over => town.cmd({ kind: 'addPerson', ...makerOf(randomDesign(Math.floor(Math.random() * 1e6), { presets, people: peopleData }), { household: null }), ...over }), designFor: (race, seed) => fitRace(randomDesign(seed, { presets, people: peopleData }), race),
+    pedals: () => ({ ...drive.input, view: drive.view, veh: drive.veh.input.brake, def: drive.veh.def.id, driver: drive.veh.driver, sleeping: drive.veh.rb.isSleeping() }), favour: ids => { people.household = new Set(ids); }, creator: () => creator.state(), creatorDesign: () => creator.design, makePerson: () => game.makePerson(), editPerson: id => game.editPerson(id), wardrobe: () => people.wardrobe, wearOf: id => people.wearOf(id), portraitStats: () => ({ made: faces.made }), portrait: a => faces.shot(a), avatarOf: (id, w) => looks.avatarFor(town.roster.people[id], w), premadeAvatar: (h, m) => looks.premadeAvatar(premades.households.find(x => x.id === h), m), faceKey: a => faceKey(a), premadeList: () => premades.households.map(h => ({ id: h.id, n: h.members.length })), forceWear: (who, wear) => town.cmd({ kind: 'wear', who, wear, indoors: true }), memory: () => ({ renderer: renderer.info.memory, programs: renderer.info.programs?.length ?? 0, heap: performance.memory?.usedJSHeapSize ?? null }), bodySlots: () => people.slots.map(s => ({ pid: s.pid, look: s.look, tris: s.actor.stats().triangles, fit: s.fit, tall: s.tall })),
     /** M6. */
     stage: () => stage.state(), stageSkip: () => stage.skip(), stageEnd: () => stage.end(), playScene: e => stage.play(e), watchNext: () => momentCard.jump(), talkStats: () => ({ ...(talk?.stats ?? {}), chatter: chatter.stats }), spellMenu: () => spellMenu(), cast: c => town.cmd({ kind: 'cast', ...c }), facts: (a, b) => town.facts(a, b), townSky: () => town.mirror.sky, signs: () => town.mirror.signs, sweepStage() { frozen = true; const out = []; for (let i = 0; i < 4; i++) { frame(performance.now(), { fixedDt: 0.26 }); out.push({ draws: renderer.info.render.calls, tris: renderer.info.render.triangles, bodies: people.stats.bodies, standIns: people.stats.standIns }); } frozen = false; return out; },
     /** The iPhone list. */
@@ -928,4 +1030,4 @@ async function boot() {
 }
 function gpuName(r) { try { const gl = r.getContext(), d = gl.getExtension('WEBGL_debug_renderer_info'); return d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : null; } catch { return null; } }
 boot().catch(fail);
-void saveSettings;
+void saveSettings; void RACE_WORDS;

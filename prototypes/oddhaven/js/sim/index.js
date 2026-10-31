@@ -35,8 +35,10 @@ import { buildFx } from './quirks.js';
 import { stepSpells, spellCommand } from './spells.js';
 import { stepSky, talkFacts } from './gossip.js';
 import { travelTicks } from './people.js';
+import { addPerson, editPerson } from './newcomer.js';
+import { setWear, WEARS } from './wardrobe.js';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 /** An older save: everything new starts empty. A v2 save's people are given their real spots when the sim is built (spots.js). */
 function upgrade(s) {
@@ -45,6 +47,7 @@ function upgrade(s) {
   if (s.v === 3) { s.v = 4; s.fromV3 = true; }
   if (s.v === 4) { s.v = 5; s.fromV4 = true; s.fire = newFireState(); s.moments = []; s.news = []; s.sheets = []; for (const h of s.households) h.story ??= []; }
   if (s.v === 5) { s.v = 6; s.social = newSocial(); s.fromV5 = true; }
+  if (s.v === 6) { s.v = 7; for (const p of s.people) p.wear ??= 'casual'; }
   return s;
 }
 
@@ -137,6 +140,7 @@ export function createSim({ seed = 1, data, town, save = null }) {
     rebuildSpots(c);
     timers(c, c.clock.minute(parsed.t));
   } else newState(c, seed);
+  c.reindex = () => indexPeople(c);
   indexPeople(c);
   if (c.s.fromV5) { delete c.s.fromV5; seedBonds(c); for (const p of c.s.people) { if (p.couple >= 0 && p.couple > p.id) c.s.social.bonds.push({ a: p.id, b: p.couple, k: 'dating', t: c.s.t }); delete p.couple; } }
   refreshSocial(c);
@@ -170,6 +174,9 @@ export function createSim({ seed = 1, data, town, save = null }) {
       case 'work': workCommand(c, cmd, refuse); return;
       case 'fire': fireCommand(c, cmd, refuse); return;
       case 'cast': spellCommand(c, cmd, refuse); return;
+      case 'addPerson': addPerson(c, cmd, refuse); return;
+      case 'editPerson': editPerson(c, cmd, refuse); return;
+      case 'wear': { const p = person(cmd.who); if (!p || !WEARS.includes(cmd.wear) || !cmd.indoors) return refuse('not here'); setWear(c, p, cmd.wear); return; }
       case 'startFire': if (!startFire(c, cmd)) refuse('no fire'); return;        // tests, and the sim's own causes
       case 'printSheet': printSheet(c); return;
       case 'ringNow': if (!ringNow(c, cmd.building)) refuse('no fire'); return;

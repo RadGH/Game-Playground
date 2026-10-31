@@ -1,0 +1,14 @@
+{
+ "_doc": "sha1 of 400 seeded random looks per race, written at d4d0d13a before the M7 clothes. Other games roll these: they must never change.",
+ "races": {
+  "human": "6d0d7eec521c90599efb2ad1786f2e8707d26533",
+  "elf": "1b0024d0488afa0459fd756ff54fd5d8825db8b3",
+  "dwarf": "623636dda48be480889c8e6bbc049cf072645847",
+  "orc": "4b149b73d7418c6d0e688eead2c6f3cab0ba254e",
+  "giant": "88032d1692adbeea0de697a672751530e7105202",
+  "goblin": "b6fee533c3aaedcfe92738aa9c43cbb536c3f77a",
+  "halfling": "e0bec4206ee655a608888c9d00e3366fe93aed9e",
+  "undead": "02934091bb0085b91b03993b7631af7a3145c3b1",
+  "beast": "7bfff8aeed4bdecc7c997523b6d55eae7431e4f2"
+ }
+}

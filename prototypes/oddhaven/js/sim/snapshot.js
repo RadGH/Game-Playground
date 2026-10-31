@@ -63,8 +63,9 @@ export function createSnapshotter(sim) {
       if (was.by !== by) row.by = by;
       const shift = p.sh ? 1 : 0;
       if (was.sh !== shift) row.sh = shift;
+      if (was.we !== p.wear) row.we = p.wear;
       if (Object.keys(row).length > 1) people.push(row);
-      last.set(p.id, { lv: p.lv, a, at: p.at, tripKey, x, z, mood, w, ord, hold, sp, q, out, tk, cy, by, sh: shift, mw, stage });
+      last.set(p.id, { lv: p.lv, a, at: p.at, tripKey, x, z, mood, w, ord, hold, sp, q, out, tk, cy, by, sh: shift, mw, stage, we: p.wear });
     }
     const gone = [];
     for (const id of last.keys()) if (!seen.has(id)) { gone.push(id); last.delete(id); }
@@ -129,16 +130,19 @@ export function createMirror() {
   return mirror;
 }
 
-/** Everything that doesn't change, sent once: who lives here and what the buildings and words are. */
+export const personRow = p => ({ id: p.id, van: p.van ?? -1, shift: p.shift, name: p.name, gender: p.gender, race: p.race, look: p.look, age: p.age, traits: p.traits, quirks: p.quirks, household: p.household, home: p.home, job: p.job, work: p.work, retired: p.retired, schedule: p.sch, premade: p.premade ?? null, design: p.design ?? null, voice: p.voice ?? null, wear: p.wear });
+export const householdRow = (c, h) => ({ id: h.id, name: h.name, home: h.home, was: h.homeWas ?? null, members: h.members, ties: h.ties, cars: h.cars, carModels: h.cars.map(id => c.s.cars[id].model), autonomy: h.autonomy, premade: h.premade ?? null });
+
+/** Everything that doesn't change, sent once: who lives here and what the buildings and words are. A newcomer arrives as an event. */
 export function rosterOf(c) {
   const s = c.s;
   return {
     townId: s.townId, seed: s.seed,
     clock: { ticksPerSecond: c.clock.tps, ticksPerDay: c.clock.ticksPerDay, minutesPerTick: c.clock.minPerTick },
     needs: c.needIds,
-    households: s.households.map(h => ({ id: h.id, name: h.name, home: h.home, was: h.homeWas ?? null, members: h.members, ties: h.ties, cars: h.cars, carModels: h.cars.map(id => s.cars[id].model), autonomy: h.autonomy, premade: h.premade ?? null })),
+    households: s.households.map(h => householdRow(c, h)),
     fireWork: c.k.fire,
-    people: s.people.map(p => ({ id: p.id, van: p.van ?? -1, shift: p.shift, name: p.name, gender: p.gender, race: p.race, look: p.look, age: p.age, traits: p.traits, quirks: p.quirks, household: p.household, home: p.home, job: p.job, work: p.work, retired: p.retired, schedule: p.sch, premade: p.premade ?? null })),
+    people: s.people.map(personRow),
     places: c.places.map(p => ({ id: p.id, building: p.building, unit: p.unit, kind: p.kind, role: p.role, x: p.x, z: p.z, zone: p.zone, slots: p.caps, hours: p.hours, tags: p.tags, name: p.name, lv: p.spotLv ?? 0 })),
     actions: Object.fromEntries(Object.values(c.actionById).map(a => [a.id, { label: a.label, verb: a.verb || a.label, tags: a.tags || [], site: a.site, minutes: a.minutes, cost: a.cost || 0, outdoors: !!a.outdoors }])),
     jobs: Object.fromEntries(Object.values(c.jobById).map(j => [j.id, { title: j.title, skill: j.skill, physical: j.physical, chain: j.chain ?? null, pay: j.payPerHour, shifts: j.shifts }])),

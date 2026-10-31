@@ -45,6 +45,15 @@ export const CHIBI2_2D = {
     hard_hat: { ...alias(hat, 'helmet', 'Hard hat'), bespoke: true },
     ball_cap: { ...alias(hat, 'cap', 'Ball cap'), bespoke: true },
     beanie: { ...alias(hat, 'cap', 'Beanie'), bespoke: true },
+    // Oddhaven M7
+    police_cap: { ...alias(hat, 'cap', 'Police cap'), bespoke: true },
+    warden_cap: { ...alias(hat, 'cap', 'Warden cap'), bespoke: true },
+    chef_hat: { ...alias(hat, 'cap', 'Chef hat'), bespoke: true },
+    bucket_hat: { ...alias(hat, 'cap', 'Bucket hat'), bespoke: true },
+    sun_hat: { ...alias(hat, 'cap', 'Sun hat'), bespoke: true },
+    visor: { ...alias(hat, 'cap', 'Visor'), bespoke: true },
+    bobble_hat: { ...alias(hat, 'cap', 'Bobble hat'), bespoke: true },
+    ear_muffs: { ...alias(hat, 'cap', 'Ear muffs'), bespoke: true },
   },
   top: {
     gi: alias(top, 'sash_robe', 'Fitted wrap jacket (gi)'),

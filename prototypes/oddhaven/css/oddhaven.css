@@ -188,3 +188,34 @@ body:not(.od-playing) .od-job { display: none; }
 .od-bubble.od-stagebub { display: none; }
 .od-quirk { margin: 6px 0 0; font-size: 12px; opacity: 0.75; line-height: 1.25; }
 .od-phone .od-big.quiet.od-drama { background: #7c2a22; } .od-phone .od-big.quiet.od-love { background: #6f3a58; }
+/* the creator: a picture on top and rows that never scroll. Every target is at least 44 px */
+.od-creator { position: fixed; inset: 0; z-index: 22; pointer-events: none; touch-action: none; }
+.od-creator[hidden] { display: none; }
+.mk-stage { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
+.mk-head { position: absolute; top: calc(10px + var(--safe-t)); left: 66px; right: 66px; display: flex; justify-content: center; align-items: center; min-height: 46px; pointer-events: none; }
+.mk-title { padding: 6px 12px; border-radius: 10px; background: rgba(28,39,48,0.72); color: #fff; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-panel { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px calc(8px + var(--safe-b)); background: var(--paper); border-radius: 16px 16px 0 0; box-shadow: 0 -4px 16px rgba(0,0,0,0.25); pointer-events: auto; touch-action: manipulation; color: var(--ink); }
+.mk-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+.mk-tabs button { min-height: 40px; border: 0; border-radius: 8px; background: #e6dfcf; color: var(--ink); font-size: 13px; font-weight: 600; padding: 0; }
+.mk-tabs button.on { background: var(--sun); }
+.mk-rows { display: flex; flex-direction: column; gap: 2px; min-height: 276px; }
+.mk-row { display: flex; align-items: center; gap: 4px; min-height: 44px; border-radius: 10px; padding: 0 2px; }
+.mk-row.pad-focus { outline: 3px solid var(--sun); outline-offset: -1px; }
+.mk-label { flex: 0 0 84px; font-size: 13px; line-height: 1.1; }
+.mk-prev, .mk-next { flex: 0 0 44px; height: 44px; border: 0; border-radius: 10px; background: #e6dfcf; color: var(--ink); font-size: 24px; font-weight: 700; line-height: 1; padding: 0; }
+.mk-val { position: relative; flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #d3cbb9; border-radius: 10px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 600; overflow: hidden; padding: 0 4px; }
+.mk-text { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-fill { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(232, 169, 60, 0.45); }
+.mk-swatch { flex: 0 0 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(0,0,0,0.25); }
+.mk-name { flex: 1; min-width: 0; height: 44px; padding: 0 10px; border: 1px solid #b9b2a2; border-radius: 10px; font: inherit; font-size: 16px; -webkit-user-select: text; user-select: text; touch-action: manipulation; background: #fff; color: var(--ink); }
+.mk-suggest, .mk-act { min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: #e6dfcf; color: var(--ink); font-weight: 700; font-size: 13px; }
+.mk-act { flex: 1; background: var(--sun); }
+.mk-feet { display: flex; gap: 6px; }
+.mk-foot, .mk-random { flex: 1; min-height: 46px; border: 0; border-radius: 12px; background: #e6dfcf; color: var(--ink); font-weight: 700; }
+.mk-foot.go { flex: 1.4; background: var(--sun); }
+.mk-choose { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mk-choose .od-big { margin: 0; min-height: 44px; padding: 4px 6px; font-size: 14px; background: #e6dfcf; }
+.mk-choose .od-big.on { background: var(--sun); }
+@media (orientation: landscape) { .mk-panel { left: auto; top: calc(62px + var(--safe-t)); right: 8px; bottom: 8px; width: min(440px, 46vw); border-radius: 16px; justify-content: center; overflow: hidden; } .mk-head { right: min(456px, 48vw); } }
+@media (orientation: landscape) and (max-height: 520px) { .mk-panel { top: 6px; bottom: 6px; right: 62px; padding: 4px 6px; gap: 2px; justify-content: flex-start; } .mk-tabs { grid-template-columns: repeat(11, 1fr); } .mk-tabs button { min-height: 30px; font-size: 10px; } .mk-rows { min-height: 0; gap: 0; } .mk-row { min-height: 38px; } .mk-prev, .mk-next, .mk-val, .mk-name, .mk-suggest { height: 38px; min-height: 38px; } .mk-foot, .mk-random { min-height: 38px; } }
+.od-make { width: 100%; max-width: 420px; flex: none; }

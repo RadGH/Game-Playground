@@ -25,6 +25,7 @@ import { raceTouch } from './racemood.js';
 import { foeAt, isFoe, h01 } from './social.js';
 import { meetDone } from './threads.js';
 import { spellOrder } from './spells.js';
+import { dressForAct, dressToLeave } from './wardrobe.js';
 
 export const NEVER = 2147483647;
 
@@ -92,6 +93,7 @@ export function carArrived(c, p) { endTrip(c, p); p.wake = c.s.t; }
 function travel(c, p, to, goal) {
   const from = p.at, t = c.s.t, tr = c.k.travel;
   const a = c.places[from], b = c.places[to], metres = c.roads.distance(a.node, b.node);
+  dressToLeave(c, p, from, goal);
   p.goal = goal;
   p.at = -1;
   p.since = t;
@@ -181,6 +183,7 @@ export function startAct(c, p, a, place, until, extra = null) {
     }
   }
   p.act = { a: a.id, place, start: t, until, slot: a.slot || null, ...extra, spot, ...(q === undefined ? null : { q }), ...(a.sometimes ? { out: !!out } : null) };
+  dressForAct(c, p, a, place);
   roomLight(c, p, placeRec, spotRow(placeRec, spot), a.slot !== 'bed');
   p.since = t;
   p.wake = until;

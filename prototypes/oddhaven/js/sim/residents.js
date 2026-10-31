@@ -33,7 +33,7 @@ function makePerson(c, id, householdId, family, race) {
     look: `${race}-${gender}-${randInt(s, 0, d.lookVariants - 1)}`,
     age: randInt(s, 19, 62),
     traits, quirks: [pick(s, d.quirks).id],
-    household: householdId, home: -1, job: null, work: -1, shift: 0, dayOffset: randInt(s, 0, 6), retired: false,
+    household: householdId, home: -1, job: null, work: -1, shift: 0, dayOffset: randInt(s, 0, 6), retired: false, wear: 'casual',
     car: -1, sch: { wake: 450, bed: 1410 },
     n, mood: 0.7, nt: 0, moodlets: [],
     at: -1, act: null, trip: null, goal: null, wake: 0, since: 0, lv: 2, last: null, lastMorning: -1,

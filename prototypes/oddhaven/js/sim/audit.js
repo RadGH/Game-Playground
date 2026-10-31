@@ -81,7 +81,7 @@ export function problems(sim) {
   chainProblems(c, fail);
   socialProblems(c, fail);
   fireProblems(c, fail);
-  if (s.people.length !== c.k.population.people) fail('the population changed');
+  if (s.people.length !== c.k.population.people + (s.made ?? 0)) fail('the population changed');
   return bad;
 }
 

@@ -15,10 +15,13 @@ const RACE_VOICE = { human: {}, elf: { pitch: 0.08, warmth: 0.1, speed: -0.05 },
 export function profileFor(p) {
   const seed = (p.id ?? 1) * 7 + 11, r = RACE_VOICE[p.race] || {}, wob = k => (((seed * (k + 3) * 2654435761) >>> 0) % 100) / 100 - 0.5;
   const c = v => +Math.max(0, Math.min(1, v)).toFixed(2);
-  return { gender: p.gender, age: c(((p.age ?? 30) - 18) / 70), pitch: c(0.5 + (r.pitch || 0) + wob(0) * 0.2), warmth: c(0.5 + (r.warmth || 0) + wob(1) * 0.3), rough: c(0.1 + (r.rough || 0) + wob(2) * 0.1), speed: c(0.5 + (r.speed || 0) + wob(3) * 0.15), seed };
+  const base = { gender: p.gender, age: c(((p.age ?? 30) - 18) / 70), pitch: c(0.5 + (r.pitch || 0) + wob(0) * 0.2), warmth: c(0.5 + (r.warmth || 0) + wob(1) * 0.3), rough: c(0.1 + (r.rough || 0) + wob(2) * 0.1), speed: c(0.5 + (r.speed || 0) + wob(3) * 0.15), seed };
+  // someone made in the creator chose theirs
+  return p.voice ? { ...base, pitch: c(p.voice.pitch), warmth: c(p.voice.warmth), rough: c(p.voice.rough), speed: c(p.voice.speed), engine: p.voice.engine ?? 'formant' } : base;
 }
 /** Pure: what a line becomes in the ear. Your own household speaks in full; everyone else mutters a short bark. */
-export function delivery(text, { household = false, engineFull = 'formant', engineBark = 'babble' } = {}) {
+export function delivery(text, { household = false, engineFull = 'formant', engineBark = 'babble', profile = null } = {}) {
+  if (profile?.engine === 'babble') engineFull = 'babble';
   if (household) return { engine: engineFull, text, priority: 2 };
   const words = String(text).split(/\s+/).slice(0, 4).join(' ');
   return { engine: engineBark, text: words, priority: 1 };

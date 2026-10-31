@@ -312,8 +312,8 @@
   "threads": {
     "_doc": "Stories that run across days (js/sim/threads.js). heat is a feud's temperature; words, prank, row and showdown are the heat each step takes. Days are how long the next step waits.",
     "hour": 10,
-    "maxRomance": 7,
-    "maxFeuds": 6,
+    "maxRomance": 9,
+    "maxFeuds": 8,
     "maxArcs": 6,
     "doneKeep": 24,
     "beatsCap": 14,
@@ -347,6 +347,10 @@
     "maxFeudsEach": 2,
     "marryShare": 0.35,
     "proposeSpread": 4
+  },
+  "wear": {
+    "_doc": "What people have on (js/sim/wardrobe.js). coldShare: how many days are cold enough for a coat.",
+    "coldShare": 0.15
   },
   "spells": {
     "_doc": "Four small spells (js/sim/spells.js). A bad mood makes them go wrong: under moodLine the chance climbs to wrongAtZero; bad_spells people double it.",

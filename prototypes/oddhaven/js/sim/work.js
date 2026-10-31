@@ -50,6 +50,7 @@ export function clockIn(c, p, shift) {
   const from = Math.max(t, shift.start);     // early is not paid: the hours start when the shift does
   if (p.sh && p.sh.e === shift.end) { p.sh.from = from; return; }     // back from a hand-back or a run: the same shift carries on
   p.sh = { s: from, e: shift.end, from, sim: 0, heldT: 0, credit: 0, keep: false };
+  p.wear = 'work';
   c.s.crew.push(p.id);
   say(c, 'shift.in', { who: p.id });
 }

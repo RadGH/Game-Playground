@@ -157,7 +157,7 @@ test('taken indoors they are in the room, on their floor; handed back they carry
 
 /** A real passenger, the way the game makes one: a player drives off with someone in the back and hands back on the road. */
 function passenger(sim) {
-  const s = sim.state, c = sim.context, h = s.households.find(x => x.members.length >= 2 && x.cars.length && s.cars[x.cars[0]].at >= 0), [a, b] = h.members, car = h.cars[0];
+  const s = sim.state, c = sim.context, h = s.households.find(x => x.members.length >= 2 && x.cars.length && s.cars[x.cars[0]].at >= 0 && s.cars[x.cars[0]].model === 'sedan'), [a, b] = h.members, car = h.cars[0];
   const e = c.roads.edges.find(x => x.len > 60 && (c.town.edges.find(y => y.id === x.id)?.a ?? '').startsWith('oddhaven')) ?? c.roads.edges[0];
   sim.tick([{ kind: 'take', who: a }, { kind: 'partyAdd', who: b }, { kind: 'summon', car, x: e.pts[0][0], z: e.pts[0][1], yaw: 0 }]);
   const id = s.live[s.live.length - 1].id;

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { loadData, newSim, ticksFor, town, problems } from './helpers.js';
-import { createSim } from '../../js/sim/index.js';
+import { createSim, SAVE_VERSION } from '../../js/sim/index.js';
 import { buildWorld } from '../../js/world/build-world.js';
 import { FIRST_MAP } from '../../js/world/first-map.js';
 import { townFromWorld } from '../../js/sim/world-town.js';
@@ -202,7 +202,7 @@ test("Who's Who and the talk facts are read from the real town and change nothin
 test('a v5 save loads: couples are married, nobody loses anything, and it saves again', () => {
   const save = gunzipSync(readFileSync(new URL('../fixtures/save-v5.json.gz', import.meta.url))).toString();
   const sim = createSim({ data, town: real, save });
-  assert.equal(sim.state.v, 6);
+  assert.equal(sim.state.v, SAVE_VERSION);
   assert.ok(sim.state.social.bonds.length > 3);
   fast(sim, 400);
   assert.deepEqual(problems(sim), []);

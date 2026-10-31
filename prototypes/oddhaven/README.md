@@ -6,7 +6,7 @@ in it.** The spec is `docs/PLAN.md` (rules in §0, decisions in §2, milestones 
 
 Credit: Radley Sustaire (independent). Sandbox. Not listed on games.radgh.com until he says so.
 
-## Where it stands: M6 "People are funny"
+## Where it stands: M7 "Make yourself"
 
 Radley has now played it on a real iPhone (2026-10-31, plain http on 8400). There are still no speed numbers from a phone: the soak link has not been run on one.
 
@@ -16,6 +16,8 @@ what you did. "Drive" in town view still hands you the free M0 test car, which n
 view and the shell drops away. People sleep in their own beds, queue for the shower, serve at tills; things can be pressed; the Rift Lodge has a test room.
 Timber Lane leads to Wend Mill and Wend Wood: trees fall, logs go to the mill, boards go to the lumber yards and into homes, and that chain runs the same whether a crew of sim workers does it or you do. Everyone has a Phone (bank, jobs, mail, map, calendar, Happening now, the Paper, their household's Story), and in town view you can drag one person onto another to Stir.
 People now have real relations at every detail level: friends, dates, marriages that move someone house, feuds with a cause. Dates, rows and weddings happen at real places and play as staged scenes on a phone. Quirks change what people do, each race has a mood rule, four spells work both ways, the Phone has Who's Who, and the Story and the Odd Sheet follow threads that connect what happened. Buildings catch fire, room by room, whether or not anyone is looking. A crew drives a real engine there with a siren and fights it; or take a firefighter and do it yourself: engine, hose, hydrant, jammed doors, carrying people out. Burned rooms stay burned until boards from the mill mend them. Moments pop up and fade you in, and every three days the Odd Sheet prints what really happened.
+
+Make your own person on the title screen (or Make a person on the ☰ menu in town, or Tell them, Change how they look, on anyone): race, body, face, eyes, hair, seven kinds of clothes, nature, quirk, voice, name, or Random. They move into an empty home or in with a family, and from then on live like anybody else. Everyone changes clothes through the day. The gallery has 24 households with real 3D faces.
 
 * Open: `prototypes/oddhaven/` on 8400 (stable) or 8401 (dev). `?play=1` skips the gallery (or `?play=<premade id>`),
   `?tier=low|high` forces the graphics tier, `?touch=1` shows the driving controls on a desktop.
@@ -49,7 +51,9 @@ js/client/       the page
   traffic-view.js  draws them
   people-view.js   who is outdoors, 10 bodies + 60 stand-ins ranked by the camera's centre; where everyone stands
   standin.js       the shared low-poly body (one draw); mood-marks.js the weather signs (one draw)
-  looks.js         person -> Chibi 2.5 avatar, cached; premades use their written look
+  looks.js         person + what they have on -> Chibi 2.5 avatar, cached; premades use their written look
+  outfits.js       pure: what a word from the sim means (uniforms for all 23 jobs, sets, what the creator offers); design.js pure: the creator's rows, a design -> an avatar
+  creator.js       the creator: renders on the game's own context, no scrollers; portraits.js faces (baked for premades by tools/bake-portraits.mjs, in data/portraits/)
   god.js           the camera: drag, pinch, wheel, keys, stick; picking.js what a tap hit; orders.js the short list
   god-hud.js       clock, speed, household faces, the person sheet; gallery.js the start screen
   talk.js          Lingo with the Oddhaven pack; chatter.js conversations on screen; bubbles.js
@@ -176,6 +180,18 @@ Lines: `data/lines/*.txt` (a `# pool tag` header, then a line per row), `tools/b
 
 Keys: C spells when playing. Pad: Y list, then Spells. Touch: Phone, then Spells. In town view spells are on the Direct list.
 
+### Making people (M7)
+
+`js/client/design.js` `TABS` is every row of the creator: 11 tabs, six rows at most, so nothing scrolls over the picture on a phone (a scroller blanks the canvas). A row is a name with ‹ and ›; hold repeats; tapping a long list opens all of it. Keys: arrows or W A S D move and change, Q E tabs, Enter, R Random, F Done. Pad: d-pad or stick, LB RB tabs, A, X Random, Y Done, B back. A chooser is a normal sheet, so the menu walker has it.
+
+Sim: `js/sim/newcomer.js` `addPerson`, `editPerson` (plain commands, so a room runs them). The new person is the last id; `s.made` keeps the audit honest. Their household gets `premade: 'made'`, which makes the sim treat it as picked. `design`, `voice` and everything else come to the page in the `person.added` / `person.edited` events; a late room client gets them in the roster. `js/sim/wardrobe.js` sets `p.wear` at every detail level, only in `startAct` and on leaving home, from the `wear` field in `data/actions.json`. The word goes out as `we`.
+
+Clothes on the page: `people-view.js` compares a body's key (look, wear, job) with what the sim says, bakes the new template off the frame (`prepareChibi2`), and swaps when the person is indoors or out of sight. `createChibi2Character(look, { park: true })` is opt-in: a template taken off stays parked, `prepareChibi2(look, { keep: 24 })` caps how many. A stand-in uses the same colours.
+
+Faces: a premade's face is `data/portraits/<household>-<n>.webp`, with a hash per face in `index.json`; `tests/creator.test.js` fails if a look changes and the face did not. Re-bake with the dev server up: `node prototypes/oddhaven/tools/bake-portraits.mjs`.
+
+Contact sheets: `tests/creator.spec.js -g "contact sheets"` writes `tests/shots/m7-sheet-*.jpg`.
+
 ### Vehicles and the budget
 
 A sedan is 17 draw calls as built, so traffic never draws one. `bakeVehicle` builds each type once at load and flattens it
@@ -223,11 +239,12 @@ M4 and M5 on this VM: see `~/claude/docs/oddhaven.md` "Measured" (the same numbe
 * `tests/people.spec.js`: M6 in a browser: a scene on a phone with its budget and the whole crowd piled round it, all 12 scene kinds, spells by touch keys and pad, Who's Who by controller, the view from high up, a real v5 save. `tests/sim/social.test.js` is the node half and prints family stories over four seeds. `tests/talk-run.test.js` is the five-day no-repeat run; `tests/talk.test.js` renders every line for every race. `tests/fixtures/save-v5.json.gz` is a real old save; never regenerate it.
 * `tests/iphone.spec.js`: what a real iPhone found: summoned cars stay put and the HUD is true, parked vehicles of every type, garages fit, select zooms, only what hides you comes down, sound after a tab change (context suspended on purpose; a real iPhone is the only full proof), no control over a prompt at 380, 402 and 430 wide.
 * `tests/fire.spec.js`: M5 end to end: the undrawn building, a whole fire by bot on the real keys and the same fire left to the crew, the budget with a real burning frame and a count of shader builds, Moments, a hose by thumb in portrait, a real v4 save. `tests/sim/fire.test.js` is the node half and prints family stories. `tests/fixtures/save-v4.json.gz` is a real old save; never regenerate it.
+* `tests/creator.spec.js`: M7 end to end: your own person by thumb at a person's pace, by keys and by pad, a family, editing, a made person's life, clothes, the worst-case budget, doors, the gallery, the contact sheets. `tests/creator.test.js` every option through a save, the gallery, uniforms, other games' looks unchanged (`fixtures/random-looks.json`, written before the new clothes). `tests/races.test.js` nine races with every option really built, hats on every head and ear. `tests/sim/newcomer.test.js` the sim half. `tests/fixtures/save-v6.json.gz` is a real old save; never regenerate it.
 * `window.gameEye`: M5 adds `fires()`, `burnt()`, `fireDrawn()`, `fireStats()`, `startFire(b, opts)`, `moment()`, `momentShow(m)`, `momentJump()`, `hydrants()`, `cmd(c)`, `printSheet()`, `news()`, `sweepFire(b)`, `routeMe(x, z)`, `spraying()`, `roadPath(...)`, `loadSaveBytes(u8)`. Also `state()` (with `sim`, `god`, `talk`, `hands`), `take(id)`, `handBack()`, `use()`, `partyAdd(id)`, `swap(id)`, `summon(id)`, `putMe(x, z)`, `sweepHands()`, `saveText()`, `plan(building)`, `buildings()`, `mech(building, target)`, `spots()`, `parkedCars()`, `sweepIndoors()`, `goFloor(lv)`, `owner()`, `health()` (the sim's audit), `begin(id)`, `speed(x)`, `turbo(x)` (tests
   only), `select(id, go)`, `goTo(x, z, dist)`, `who()`, `mirror()`, `roster()`, `screenOf(id)`, `tapThing(x, y)`, `save()`, `job()`, `site()`, `timber()`, `phone()`, `phoneApp(name)`, `now()`, `stir(a, b)`, `sweepTimber()`, `bark(id, intent)`,
   `say(id, text, opts)`, `parkOnBridge()`, `toDrive()`, `toGod()`, `pile(on)`, `sweep()`, `perf()`, `teleport`, `view`, `autopilot`.
 
 ## Not in yet
 
-Repairs have no hands-on version: a contractor fits the boards (rule 3 not met for repairs, nobody holds that job yet). Smoke does not hurt the person you play. Uniform changes: work clothes are worn all day, because a change rebuilds a body and M3 said that waits for indoors. Other jobs are not hands-on yet (M9, M10). Site trees have no car collider, so a car drives through them. A rail car you hit is not knocked (M11). Rooms: dev only, no permissions, no leader takeback, no saved rooms (M8). Co-op lines would need Lingo in the room (M8). Party overflow walks; no second car drives itself. A party member's catch-up is a quick shrink and grow, not a see-through fade: fading a body's material recompiles shaders mid-frame. Gallery faces are the 2D paper doll of the same avatar; bodies in town are real Chibi 2.5.
-Rail cars still end at the junction: a parked car stands at home and the moving one fades out at the corner, nothing drives up the last few metres. Trucks are not drawn parked at a house. Bodies pass through each other while walking indoors (where they stand and sit is checked, not their paths). Stairs: none, flats have a lift. Upper floors of shops and offices are not rooms. Giants stoop as a scale change at the step, there is no ducking clip. Sim people use doors but only near-camera people press light switches.
+Repairs have no hands-on version: a contractor fits the boards (rule 3 not met for repairs, nobody holds that job yet). Smoke does not hurt the person you play. Swimwear has nowhere to be worn yet. Other jobs are not hands-on yet (M9, M10). Site trees have no car collider, so a car drives through them. A rail car you hit is not knocked (M11). Rooms: dev only, no permissions, no leader takeback, no saved rooms (M8). Co-op lines would need Lingo in the room (M8). Party overflow walks; no second car drives itself. A party member's catch-up is a quick shrink and grow, not a see-through fade: fading a body's material recompiles shaders mid-frame. Faces of ordinary townsfolk (not gallery, not made, not your family) are still the 2D paper doll.
+Rail cars still end at the junction: a parked car stands at home and the moving one fades out at the corner, nothing drives up the last few metres. Trucks are not drawn parked at a house. Bodies pass through each other while walking indoors (where they stand and sit is checked, not their paths). Stairs: none, flats have a lift. Upper floors of shops and offices are not rooms. Tall races still draw smaller indoors; since M7 it eases over a stride with a bend at the waist, there is no ducking clip. Sim people use doors but only near-camera people press light switches.

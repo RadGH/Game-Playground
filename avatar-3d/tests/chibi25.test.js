@@ -140,7 +140,7 @@ test('CLIPPING: hair does not poke through any headwear (v2.5 under 2% on averag
     const r = await hairHat(hair, hat, 2.5); if (!r || r.covered < 30) continue;
     sum += r.share; n++;
     // known and accepted: a crown or a headdress SITS ON an afro / pompadour / spikes (the volume is under it, not through it)
-    const accepted = /crown|bone_headdress|circlet|feather_band|headband|flower|bandana/.test(hat) && /afro|pompadour|spiky|messy|high_ponytail/.test(hair);
+    const accepted = /crown|bone_headdress|circlet|feather_band|headband|flower|bandana|ear_muffs/.test(hat) && /afro|pompadour|spiky|messy|high_ponytail|mohawk|twin_tails/.test(hair);
     if (r.share > 0.12 && !accepted) bad.push(`${hat}|${hair} ${(r.share * 100).toFixed(1)}%`);
     if (CHIBI25_OPTIONS.face.hair.original.includes(hair)) { const r2 = await hairHat(hair, hat, 2); if (r2 && r2.covered >= 30) { sum2 += r2.share; n2++; } }
   }

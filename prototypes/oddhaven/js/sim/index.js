@@ -38,7 +38,7 @@ import { travelTicks } from './people.js';
 import { addPerson, editPerson } from './newcomer.js';
 import { setWear, WEARS } from './wardrobe.js';
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 /** An older save: everything new starts empty. A v2 save's people are given their real spots when the sim is built (spots.js). */
 function upgrade(s) {
@@ -48,6 +48,7 @@ function upgrade(s) {
   if (s.v === 4) { s.v = 5; s.fromV4 = true; s.fire = newFireState(); s.moments = []; s.news = []; s.sheets = []; for (const h of s.households) h.story ??= []; }
   if (s.v === 5) { s.v = 6; s.social = newSocial(); s.fromV5 = true; }
   if (s.v === 6) { s.v = 7; for (const p of s.people) p.wear ??= 'casual'; }
+  if (s.v === 7) { s.v = 8; s.guests = []; }
   return s;
 }
 
@@ -116,7 +117,7 @@ function newState(c, seed) {
     people: [], households: [], cars: [], trips: [], nextTrip: 1,
     slots: c.places.map(() => ({})), obstacles: [], nextObstacle: 1, junctions: {},
     live: [], held: [], nextLive: 1, mech: {}, crew: [], sites: null, fire: newFireState(), moments: [], news: [], sheets: [], social: newSocial(),
-    focus: { points: [], party: [] },
+    focus: { points: [], party: [] }, guests: [],
     log: [], output: {}, visits: {}, stats: { trips: 0, resets: 0, billsRun: 0 },
   };
   c.s = s;
@@ -203,11 +204,14 @@ export function createSim({ seed = 1, data, town, save = null }) {
     }
   }
 
+  /** A command that blows up is refused, not fatal: in a room it came from someone else's browser, and the town goes on for everybody. */
+  function safely(cmd) { try { command(cmd); } catch (e) { say(c, 'cmd.refused', { cmd: cmd?.kind, why: 'bad command', owner: cmd?.owner ?? 'solo', error: String(e?.message ?? e).slice(0, 120) }); } }
+
   function tick(commands = []) {
     const s = c.s;
     s.t++;
     const t = s.t;
-    for (const cmd of commands) command(cmd);
+    for (const cmd of commands) safely(cmd);
     if (t % K.levels.everyTicks === 0) updateLevels(c);
     stepTraffic(c);
     stepWork(c);
@@ -237,6 +241,8 @@ export function createSim({ seed = 1, data, town, save = null }) {
     get context() { return c; },
     clock, tick,
     get t() { return c.s.t; },
+    /** A command between ticks: the one thing that may not wait a quarter of a second is a body changing hands at speed (control.js transfer). Reads and writes the state like any command. */
+    apply: cmd => safely(cmd),
     drainEvents() { const e = c.out; c.out = []; return e; },
     hash: () => hashString(JSON.stringify(c.s)),
     save: (now = null) => JSON.stringify({ ...c.s, savedAt: now }),

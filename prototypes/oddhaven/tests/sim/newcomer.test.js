@@ -137,3 +137,12 @@ test('same commands, same town: a newcomer does not break repeatability', () => 
   const go = () => { const sim = newSim(11); sim.tick([maker({})]); run(sim, 800); return sim.hash(); };
   assert.equal(go(), go());
 });
+
+test('a real v7 save loads: nobody has been brought by a friend yet', () => {
+  const save = gunzipSync(readFileSync(new URL('../fixtures/save-v7.json.gz', import.meta.url))).toString();
+  assert.equal(JSON.parse(save).v, 7);
+  const sim = createSim({ data, town: real, save });
+  assert.equal(sim.state.v, SAVE_VERSION); assert.deepEqual(sim.state.guests, []);
+  for (let i = 0; i < 40; i++) sim.tick();
+  assert.deepEqual(problems(sim), []);
+});

@@ -24,18 +24,24 @@ function tripView(trip) {
   return { mode: trip.mode, id: trip.id, to: trip.to };
 }
 
-export function createSnapshotter(sim) {
+/** `focus` (a room): what THIS client is looking at, so two players a town apart are not sent each other's streets. Without it, everything near the sim's focus. */
+export function createSnapshotter(sim, { focus = null } = {}) {
   const c = sim.context, last = new Map(), sentRoutes = new Set();
   let beat = -Infinity, mechRev = -1, siteRev = -1, nowBeat = -1, nowSent = '', fireRev = -1, burnRev = -1, skyRev = -1, signRev = -1;
 
   function snapshot(events = []) {
     const s = c.s, t = s.t, people = [], seen = new Set(), bucket = Math.floor(t / c.k.levels.everyTicks), l1Beat = bucket !== beat;   // not t % n: a fast run steps 16 ticks at once and could miss the beat for ever
     beat = bucket;
+    const mine = focus?.(), reach = c.k.levels.l1Radius;
     for (const p of s.people) {
       if (p.lv === 2) continue;
+      const off = p.lv === 1 && !l1Beat;
+      if (off && (!mine || last.has(p.id))) { seen.add(p.id); continue; }
+      const pos = positionOf(c, p);
+      if (mine && !p.hold && !mine.party.includes(p.id) && !mine.points.some(f => Math.hypot(pos.x - f.x, pos.z - f.z) <= reach)) continue;
       seen.add(p.id);
-      if (p.lv === 1 && !l1Beat) continue;
-      const pos = positionOf(c, p), was = last.get(p.id) || {}, row = { i: p.id }, a = p.act ? p.act.a : null, trip = tripView(p.trip);
+      if (off) continue;
+      const was = last.get(p.id) || {}, row = { i: p.id }, a = p.act ? p.act.a : null, trip = tripView(p.trip);
       const tripKey = trip ? JSON.stringify(trip) : null, x = dp1(pos.x), z = dp1(pos.z), mood = dp2(p.mood);
       if (was.lv !== p.lv) row.lv = p.lv;
       if (was.a !== a) { row.a = a; row.st = p.act ? p.act.start : 0; row.un = p.act ? p.act.until : 0; }
@@ -54,8 +60,8 @@ export function createSnapshotter(sim) {
       // where indoors: a slot, a place to stand, the line at the door, or outside
       const sp = p.act ? p.act.spot ?? null : null, q = p.act?.q ?? null, out = p.act?.out ? 1 : 0;
       if (was.sp !== sp || was.q !== q || was.out !== out) { row.sp = sp; row.q = q; row.out = out; }
-      const hold = p.hold ? `${p.hold.owner}|${p.hold.kind}|${p.hold.car}|${p.hold.seat}|${p.hold.lv ?? 0}` : '';
-      if (was.hold !== hold) row.hold = p.hold ? { owner: p.hold.owner, kind: p.hold.kind, car: p.hold.car, seat: p.hold.seat, lv: p.hold.lv ?? 0 } : null;
+      const hold = p.hold ? `${p.hold.owner}|${p.hold.kind}|${p.hold.car}|${p.hold.seat}|${p.hold.lv ?? 0}|${p.hold.inside ?? -1}` : '';
+      if (was.hold !== hold) row.hold = p.hold ? { owner: p.hold.owner, kind: p.hold.kind, car: p.hold.car, seat: p.hold.seat, lv: p.hold.lv ?? 0, inside: p.hold.inside ?? -1 } : null;
       // the job: what they are doing on the site, what they have in their arms
       const tk = p.task ? `${p.task.k}|${p.task.st}` : '', cy = p.carry ?? null, by = p.act?.by ?? null;
       if (was.tk !== tk) row.tk = p.task ? { k: p.task.k, x0: dp1(p.task.x0), z0: dp1(p.task.z0), x1: dp1(p.task.x1), z1: dp1(p.task.z1), st: p.task.st, en: p.task.en, ref: p.task.ref, lv: p.task.lv ?? 0 } : null;
@@ -69,17 +75,17 @@ export function createSnapshotter(sim) {
     }
     const gone = [];
     for (const id of last.keys()) if (!seen.has(id)) { gone.push(id); last.delete(id); }
-    const cars = [], points = s.focus.points, r2 = c.k.levels.l1Radius;
+    const cars = [], points = mine?.points ?? s.focus.points, partyNow = mine?.party ?? s.focus.party, r2 = c.k.levels.l1Radius;
     for (const trip of s.trips) {
       const route = c.roads.byId(trip.route), pos = c.roads.at(route, trip.s);
-      const near = points.some(f => Math.hypot(pos.x - f.x, pos.z - f.z) <= r2) || s.focus.party.includes(trip.driver);
+      const near = points.some(f => Math.hypot(pos.x - f.x, pos.z - f.z) <= r2) || partyNow.includes(trip.driver);
       if (!near) continue;
       wantRoute(trip.route);
       const model = trip.model ?? (trip.car >= 0 ? s.cars[trip.car].model : c.d.people.taxiModel);
       cars.push([trip.id, model, trip.route, dp1(trip.s), dp1(trip.v), trip.state === 'flipped' ? 1 : trip.ghost > t ? 2 : 0, trip.driver, trip.car, (trip.yield ? 1 : 0) + (trip.siren ? 2 : 0)]);
     }
     for (const e of events) { const id = e.route ?? e.live?.route; if (id) wantRoute(id); }
-    const live = s.live.map(r => [r.id, r.model, r.x, r.z, r.yaw, r.v, r.driver, r.car, r.owner]);
+    const live = s.live.map(r => [r.id, r.model, r.x, r.z, r.yaw, r.v, r.driver, r.car, r.owner]);    // every player's cars, wherever they are: few, and a car is what you hit
     const parked = [];
     s.cars.forEach((car, i) => { if (carSent[i] !== car.at) { carSent[i] = car.at; parked.push([i, car.at, car.model]); } });
     const snap = { type: 'snap', t, day: c.clock.day(t), minute: Math.floor(c.clock.minute(t)), people, gone, cars, live, events };

@@ -24,6 +24,7 @@ export function createPhone({ town, world, shell, el, whose, hands, goTo, say, o
     body.append(el('p', { class: 'od-phonetop', text: `${data.name} · ${data.money} coins` }));
     const grid = el('div', { class: 'od-apps' });
     grid.append(tile('🏦', 'Bank', bank), tile('🪓', 'Jobs', jobs), tile('✉️', unread ? `Mail (${unread})` : 'Mail', mail, unread > 0), tile('🗺️', 'Map', map), tile('📅', 'Calendar', calendar), tile('📣', now ? `Now (${now})` : 'Now', happening), tile('📰', data.sheets.length ? `Paper (${data.sheets[0].no})` : 'Paper', paper), tile('📖', 'Story', story), tile('🧑‍🤝‍🧑', "Who's Who", whoswho));
+    if (handsMenu.friends) grid.append(tile('🧑‍🤝‍🧑', 'Friends', () => { box.close(); handsMenu.friends(); }));
     if (hands.on && handsMenu.spells) grid.append(tile('✨', 'Spells', () => { box.close(); handsMenu.spells(); }));
     if (handsMenu.party && hands.on) grid.append(tile('🚶', 'Party', () => { box.close(); handsMenu.party(); }), tile('🚗', 'Call a car', () => { box.close(); handsMenu.car(); }));
     body.append(grid);

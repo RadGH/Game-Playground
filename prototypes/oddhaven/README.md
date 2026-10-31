@@ -148,7 +148,7 @@ triangles in normal play, worst tick 3.9 ms (with the unit tests running beside 
 M2 on this VM: 200 hops (phone size, low tier): median 269 ms, p95 287, worst 297, nobody stuck, audit clean. Worst speed seen across a
 rail -> live -> rail car, frame by frame: 26 m/s (no jump). Save moved Worker -> room -> Worker: byte-identical, 254 KB plain.
 
-M3, same VM: see the table in docs/oddhaven.md for this milestone's numbers.
+M3 on this VM: every interior (836 views: every floor of every building, four turns), low 28 draws / 105k triangles worst, high 33 / 152k. One open floor is about 3k triangles at most. 10 days at 40x clean, 200 hops median 250 ms, worst 319. A family's day: closest two bodies 0.62 m.
 
 ## Tests
 

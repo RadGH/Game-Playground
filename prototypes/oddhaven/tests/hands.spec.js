@@ -92,7 +92,10 @@ test.describe('phone', () => {
     await clean(page);
     // take them again later: a small card says what they got on with, and it stops nothing
     const id = s0.hands.me;
-    await page.evaluate(() => gameEye.turbo(60)); await page.waitForTimeout(4000); await page.evaluate(() => gameEye.turbo(0));
+    // (handed back out on the county road they may have a long walk first: wait until they are doing something new)
+    await page.evaluate(() => gameEye.turbo(60));
+    await expect.poll(() => page.evaluate(async i => { const x = await gameEye.inspect(i); return (x.diary ?? []).filter(d => d[0] > x.act?.start - 1e9 && d[0] > 200).length; }, id), { timeout: 40000, intervals: [400] }).toBeGreaterThan(0);
+    await page.evaluate(() => gameEye.turbo(0));
     await page.evaluate(i => gameEye.take(i), id);
     await expect(page.locator('.od-hnote')).toContainText('While you were away', { timeout: 5000 });
     await page.screenshot({ path: SHOTS + 'm2-phone-away.png' });

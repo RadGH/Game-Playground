@@ -410,7 +410,8 @@ async function boot() {
   function wanted(inGod, inHands, c) {
     const out = [];
     if (inHands && !hands.car && hands.riding == null) {
-      const you = hands.you, box = feet.inside(you.x, you.z) ?? (() => { const q = feet.inside(you.x, you.z, 1.7), plan = q && plans(q.b.id), d = plan?.doors.find(x => x.a === 'out' && Math.hypot(...Object.values(toWorld(q, x.x, x.z)).map((v, i) => v - (i ? you.z : you.x))) < 1.6); return d ? q : null; })();
+      const you = hands.you, atDoor = q => { for (const d of plans(q.b.id)?.doors ?? []) { if (d.a !== 'out') continue; const w = toWorld(q, d.x, d.z); if (Math.hypot(w.x - you.x, w.z - you.z) < 1.6) return true; } return false; };
+      const near = feet.inside(you.x, you.z, 1.7), box = feet.inside(you.x, you.z) ?? (near && atDoor(near) ? near : null);
       if (box) out.push({ b: box.b, lv: you.lv, focus: you });
     }
     if (inGod) {
@@ -463,7 +464,7 @@ async function boot() {
   }
 
   // ---- the frame
-  let last = performance.now(), simTime = 0, slow = 0, pile = null, kmh = 0, frozen = false, wasJump = false, wasBoost = false, focusClock = 0, infoClock = 0, saveClock = 0, padUsed = false, parkClock = 0;
+  let wasModal = false, last = performance.now(), simTime = 0, slow = 0, pile = null, kmh = 0, frozen = false, wasJump = false, wasBoost = false, focusClock = 0, infoClock = 0, saveClock = 0, padUsed = false, parkClock = 0;
   const focus = new THREE.Vector3();
   // the free test car counts to traffic like any live car: rail cars brake behind it, and the reset rule still applies
   function reportTestCar(dt) {
@@ -493,14 +494,14 @@ async function boot() {
     if (game.screen === 'drive') reportTestCar(dt);
     simTime += dt;
     const t1 = performance.now();
-    if (inGod && s.device === 'pad' && !modal) {
+    if (inGod && s.device === 'pad' && !modal && !wasModal) {     // the press that closed a list must not also tap the town behind it
       padUsed = true;
       if (s.jump && !wasJump) game.tap(innerWidth / 2, innerHeight / 2);
       if (s.boost && !wasBoost) game.deselect();
       if (s.use && game.selected >= 0) game.tellSelf();      // the list starts with Take over
       if (s.swap) game.setSpeed([1, 2, 4, 0][([0, 1, 2, 4].indexOf(game.speed))]);
     }
-    wasJump = s.jump; wasBoost = s.boost;
+    wasJump = s.jump; wasBoost = s.boost; wasModal = modal;
     if (inGod) hud.reticle(padUsed && s.device === 'pad');
     if (inGod && s.hitch && !modal) stepFloor(godLv + 1 >= (plans(godBuilding)?.levels ?? 1) ? -99 : 1);
     if (inGod) hud.floor(godBuilding ? plans(godBuilding)?.levels ?? 1 : 1, godLv);
@@ -524,7 +525,7 @@ async function boot() {
     if (town.roster && game.screen !== 'title' && doorsOpen(inGod, inHands, focus, dt)) hemi.intensity = Math.max(hemi.intensity, 1.3);     // people in a lit room are lit
     worldView.update(focus, dt, camera);
     trafficView.update(camera, dt, tierName, pile);
-    people.update(focus, camera, dt, inGod ? god.dist : 40, simSpeed);
+    people.update(focus, camera, dt, inGod ? god.dist : openLv.size ? 24 : 40, simSpeed);    // close in a room: faces, not weather signs
     chatter.update(dt, inGod ? god.dist : 40, simSpeed);
     bubbles.update(dt, id => { const q = people.spots.get(id); return q && !q.hidden ? q : null; });
     if (town.roster) {

@@ -50,6 +50,9 @@ M2, in `control.js` (every one takes `owner`, default `solo`; a room stamps it):
 | `summon` | `car, x, z, yaw` | a parked household car comes out, driverless |
 | `swap` | `who` | the party's front person changes; one car, the two swap seats |
 | `liveAdd` / `liveDrop` | `model` / `id` | the free test car, so it counts to traffic too |
+| `rideOut` | `who` | a player riding as a passenger asks the driver to pull over; `ride.out` when they are out |
+
+M3, in `wiring.js`: `press` `{ who, building, thing }` and `plate` `{ who, building, thing, on }`, within `control.pressMeters` of the thing. `pos` rows gain `lv, inside` (floor, place id). `take` from a room puts them at their spot, with `lv`.
 
 A bad command never throws; it emits `cmd.refused`.
 
@@ -68,6 +71,17 @@ rails. Live rows and held people on a lane are blockers in `traffic.js`: same ga
 they are there; otherwise a walk trip with `ox, oz` from exactly where they stand. Anyone in the back rides (`trip.mode 'ride'`, `trip.riders`).
 `p.diary` keeps the last few things everyone did. `room.js` runs all this for several clients with the Worker's messages.
 
+## Indoors (M3)
+
+`planInterior` (interior.js) turns a footprint and a trade into rooms, doors, furniture, slots and standing room: pure, seeded, retried until `validate()` is happy. `interior-nav.js` finds ways round
+it; the sim uses it only through the plan's own check, the page to walk people. A place holds `spots` (slot kind -> indexes into `plan.slots`, for its unit) and `floor`.
+`act.spot` is who stands where (spots.js): >= 0 a slot, < -1 a place on the floor, -1 the line at the door (`act.q`), null outdoors. `c.occ` is the map behind it, rebuilt on load, never saved; the audit fails if two people hold a spot.
+A home's `work` slot is its desks, chairs and sofa. A busy slot: they stand and wait `autonomy.waitMinutes`, `waitTries` times. An action with `then` is followed by that action (cook, then eat), and is scored as the two together. `sometimes` actions go on the step `autonomy.outdoorChance` of the time.
+
+Wiring (`wiring.js`, `data/wiring.json`): a thing fires an event, a wire turns it into toggle / set / pay. `s.mech[building]` holds only what differs from the plan's defaults. Timers follow a place's hours; gates fire when all their conditions hold. People near the camera press the same light switches.
+
+Saves: v3 adds `s.mech` and act spots. A v1 or v2 save is upgraded on load and everyone indoors is given a spot (`tests/sim/indoors.test.js` loads a real one, `tests/fixtures/save-v2.json.gz`).
+
 ## How it works
 
 - **One record, three cadences.** A person holds where they are (`at` place, or a `trip`), what they do (`act`) and when they
@@ -85,5 +99,4 @@ they are there; otherwise a walk trip with `ox, oz` from exactly where they stan
 
 ## Not here yet
 
-Buses, mechanisms, interiors,
-memories, relations beyond the six numbers. `job.physical` is data only until M4.
+Buses, memories, relations beyond the six numbers. `job.physical` is data only until M4.

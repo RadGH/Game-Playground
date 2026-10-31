@@ -41,7 +41,7 @@ import { recapCard, diaryLines } from './recap.js';
 import { createFeet } from '../world/walker.js';
 import { createRoads } from '../sim/roads.js';
 import { buildingPlan } from '../sim/places.js';
-import { toWorld } from '../sim/interior.js';
+import { toWorld, FLOOR_H } from '../sim/interior.js';
 import { createInteriorView, floorY } from './interior-view.js';
 import { createIndoors } from './indoors.js';
 
@@ -129,7 +129,8 @@ async function boot() {
   const voice = createVoice({ volume: settings.sound });
   let talk = null;
   const chatter = createChatter({ town, people, talk: () => talk, bubbles, voice, voiceOn: () => settings.voices !== 'off' && settings.sound > 0, profileFor, delivery });
-  const groundY = (x, z) => world.heightAt(x, z);
+  let viewFloor = 0;      // the floor the camera is looking at: a flat four storeys up is further from the ground, and the camera goes up with it
+  const groundY = (x, z) => world.heightAt(x, z) + viewFloor * FLOOR_H;
   const god = createGod({ THREE, camera, canvas, groundY, onTap: (x, y) => game.tap(x, y) });
   const portraits = new Map();
   const portraitOf = p => { let u = portraits.get(p.look); if (!u) portraits.set(p.look, u = svgPortrait(looks.avatarFor(p))); return u; };
@@ -217,7 +218,8 @@ async function boot() {
       if (q && !q.hidden) { god.goTo(q.x, q.z); return; }
       // indoors or far away: go to where the sim says they are
       const info = await town.inspect(id), at = info?.at >= 0 ? info.at : info?.trip?.to ?? town.roster.people[id].home, pl = town.roster.places[at];
-      if (pl) god.goTo(pl.x, pl.z);
+      const row = pl && plans(pl.building), spot = row && info?.act?.spot != null && info.act.spot !== -1 ? (info.act.spot >= 0 ? row.slots[info.act.spot] : row.floor[-2 - info.act.spot]) : null;
+      if (spot) { const b = buildingById.get(pl.building), q = toWorld({ cx: b.x, cz: b.z, yaw: b.yaw }, spot.x, spot.z); god.goTo(q.x, q.z); } else if (pl) god.goTo(pl.x, pl.z);
     },
     toggleFollow() { game.following = !game.following; hud.following(game.following); god.follow = game.following ? () => people.selectedSpot : null; if (game.following) game.jumpTo(game.selected); },
     clearOrders() { town.cmd({ kind: 'cancelOrders', who: game.selected }); setTimeout(refreshInfo, 300); },
@@ -305,7 +307,7 @@ async function boot() {
   createKeyNav();
   const carName = m => extras.get(m)?.name ?? m;
   // ---- playing someone: everything main.js needs to know about it
-  const HANDS_EVENTS = new Set(['took.done', 'car.summoned', 'car.seat', 'car.full', 'swapped', 'recap', 'cmd.refused']);
+  const HANDS_EVENTS = new Set(['took.done', 'car.summoned', 'car.seat', 'car.full', 'swapped', 'recap', 'cmd.refused', 'ride.out', 'mech.paid', 'mech.empty']);
   const hands = createHands({ THREE, scene, camera, town, world, net, drive, cars, types, vdefs, paths, roads, feetIn: feet, project, plans, shut: doorShut, ui: {
     liftMenu() { liftMenu(); },
     parkedNear: () => parkedRows,
@@ -435,6 +437,7 @@ async function boot() {
       if (ids.has(id)) openLv.set(id, row.lv);
     }
     worldView.setCut(list.slice(0, 3));
+    viewFloor = inGod ? [...openLv.values()][0] ?? 0 : 0;
     const up = Math.sin((town.mirror.minute / 60 - 6) / 13 * Math.PI), day = Math.max(0, Math.min(1, up * 2.2 + 0.25)), folk = [];
     if (list.length) {
       for (const q of people.shown) folk.push({ x: q.x, z: q.z, lv: q.lv ?? 0 });
@@ -450,11 +453,12 @@ async function boot() {
     for (const [car, { at, model }] of town.mirror.parked) {
       const pl = town.roster.places[at], b = pl && buildingById.get(pl.building);
       if (!b?.parking?.length || (b.x - c.x) ** 2 + (b.z - c.z) ** 2 > R2) continue;
+      if ((types.get(model)?.len ?? 4.5) > 6.5) continue;      // an artic will not fit a front yard: it is kept at the yard behind the shops
       const n = taken.get(b.id) ?? 0, spot = b.parking[n]; taken.set(b.id, n + 1);
       if (!spot || (spot.inside && !openLv.has(b.id))) continue;
       rows.push({ car, type: model, x: spot.x, y: feet.ground(spot.x, spot.z), z: spot.z, yaw: spot.yaw, inside: !!spot.inside, mine: mine >= 0 && H[mine].cars.includes(car) });
     }
-    parkedRows = rows; cars.setParked(rows);
+    parkedRows = rows; cars.setParked(rows); feet.parked = rows;
     near = shutters.filter(b => !cuts.has(b.id) && (b.x - c.x) ** 2 + (b.z - c.z) ** 2 < 4900);
   }
 
@@ -623,7 +627,7 @@ async function boot() {
     frameOnce: (dt = 1 / 30) => frame(performance.now(), { fixedDt: dt }),
     /** M2. */
     take: id => game.takeOver(id), handBack: () => game.handBack(), use: () => hands.use(), partyAdd: id => hands.addToParty(id), partyDrop: id => hands.dropFromParty(id), swap: id => hands.swapTo(id), summon: id => hands.summon(id), strand: (id, x, z) => hands.strand(id, x, z), walkTo: (x, z) => hands.walkTo(x, z),
-    camYaw: y => { hands.yaw = y; }, closeCard: () => shell.closeAll(), inspect: id => town.inspect(id), hop: () => hands.hopMs, owner: () => town.owner, railCar: id => { const c = cars.cars.find(k => k.driver === id && !k.gone); return c ? { id: c.id, ...cars.pose(c, {}) } : null; }, carPose: () => { const r = hands.car; return r ? { ...cars.pose(r.c, {}) } : null; }, nextPose: trip => { const c = cars.byTrip.get(trip); return c ? { ...cars.pose(c, {}) } : null; },
+    camYaw: y => { hands.yaw = y; }, handYaw: () => hands.yaw, closeCard: () => shell.closeAll(), inspect: id => town.inspect(id), hop: () => hands.hopMs, owner: () => town.owner, railCar: id => { const c = cars.cars.find(k => k.driver === id && !k.gone); return c ? { id: c.id, ...cars.pose(c, {}) } : null; }, carPose: () => { const r = hands.car; return r ? { ...cars.pose(r.c, {}) } : null; }, nextPose: trip => { const c = cars.byTrip.get(trip); return c ? { ...cars.pose(c, {}) } : null; },
     carSpot: () => { const r = [...hands.recs.values()].at(-1); return r ? r.veh.rb.translation() : null; },
     putMe: (x, z) => { if (hands.car) { hands.car.veh.teleport([x, feet.ground(x, z) + 0.9, z], 0); } else { hands.you.x = x; hands.you.z = z; } hands.snapCamera(); },
     poseOfDriver: id => { const c = cars.cars.find(k => k.driver === id && !k.gone); return c ? { ...cars.pose(c, {}), live: c.liveId ?? null, trip: c.fixed ? null : c.id } : null; },

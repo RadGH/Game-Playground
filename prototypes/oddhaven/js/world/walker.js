@@ -64,8 +64,16 @@ export function createFeet(world, net, { plans = null, shut = null } = {}) {
       return null;
     },
     blocked(x, z) { return Math.abs(x) > half || Math.abs(z) > half || (world.riverDistance(x, z) < world.river.halfW - 2 && !onBridge(x, z)); },
+    /** Parked cars near the player: [{ x, z, yaw }]. Set by the page; each is a box a walker goes round. */
+    parked: [],
     /** Push a point out of any building: along the shortest way out of the box. */
     out(w) {
+      for (const p of self.parked) {
+        if (p.inside) continue;
+        const dx = w.x - p.x, dz = w.z - p.z, c = Math.cos(p.yaw), s = Math.sin(p.yaw), lx = dx * c - dz * s, lz = dx * s + dz * c, r = w.r ?? PACE.radius, ex = 0.95 + r, ez = 2.3 + r;
+        if (Math.abs(lx) >= ex || Math.abs(lz) >= ez) continue;
+        if (ex - Math.abs(lx) < ez - Math.abs(lz)) { const n = Math.sign(lx || 1) * ex; w.x = p.x + n * c + lz * s; w.z = p.z - n * s + lz * c; } else { const n = Math.sign(lz || 1) * ez; w.x = p.x + lx * c + n * s; w.z = p.z - lx * s + n * c; }
+      }
       const list = boxes.get(key(Math.floor(w.x / CELL), Math.floor(w.z / CELL)));
       if (!list) return;
       const r = w.r ?? PACE.radius;

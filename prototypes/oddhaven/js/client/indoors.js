@@ -31,7 +31,7 @@ export function createIndoors({ town, buildings, plans, shut, isOpen }) {
   const spotOf = (plan, sp) => (sp >= 0 ? plan.slots[sp] : plan.floor[-2 - sp]);
 
   function here(tr, tick, o) {
-    const m = (tick - tr.t0) / tps() * WALK;
+    const m = Math.max(0, tick - tr.t0) / tps() * WALK;      // the page's tick is a guess between snapshots, and can step back
     return m < tr.path.len ? along(tr.path, m, o) : null;
   }
   const self = {
@@ -86,7 +86,7 @@ export function createIndoors({ town, buildings, plans, shut, isOpen }) {
         tr.exit = pathOf(route); tr.t1 = tick; tr.exitTicks = tr.exit.len / WALK * tps();
         p.exitTicks = tr.exitTicks;
       }
-      const m = (tick - tr.t1) / tps() * WALK;
+      const m = Math.max(0, tick - tr.t1) / tps() * WALK;
       if (m >= tr.exit.len) { tracks.delete(p.i); return false; }
       const q = along(tr.exit, m, tmp);
       place(out, b, q.x, q.z);

@@ -51,7 +51,7 @@ Where this file and those disagree, this file wins. "Oddhaven" is a working titl
 | Vehicles | Baked merged models with wheels as their own instanced mesh. Rapier only for player, party or crashed cars (4-8 live). |
 | Traffic | Cars follow road rails. Flipped or blocked for 20 s: fade out, reappear on the route and keep progressing, with a tow-gnome invoice. Parked trucks are faded through. |
 | Interiors | New pure `planInterior` lives in the sim, so background buildings can burn. Interiors sit in world space. One cutaway camera indoors, for god and hands-on. |
-| Towns | `planTown` with an opt-in wider streets option and a new `modern` culture. Apartments absorb households so every visible door works. |
+| Towns | M3: the two hand-written street grids stay (roads, rails and old saves are built on them) with a modern lot plan in `build-world.js` (yards, side rows squeezed, parking) and a modern kit in `js/client/modern-kit.js`. `planTown` with a `modern` culture waits for M12's generated worlds. Apartments absorb households so every visible door works. |
 | Mechanisms | Levers, buttons, pressure plates, timers, gates and actions as plain data. Sim workers and players use the same machines. |
 | Combat | New small system using `combat-feel.js` and `creatures.js`. Three buttons on the phone. |
 | Words | Lingo with `grammar.add` packs. Only visible conversations make text; background people swap small numbers. Replace the `Math.random` in `relations.js:36` by an opt-in rng. |
@@ -133,4 +133,5 @@ weddings gone wrong, potions, enchanted cars, photo album and museum, floods, po
 - **Portrait first.**
 - **Listing on games.radgh.com** waits for Radley's yes.
 - **Walk speed 2.6 m/s, not 6** (M1): the sim's pace; a played person jogs at 5.2.
+- **M3:** the street grid is not re-planned (above). A home's beds and chairs are per flat; flats reach their floors by a lift list, not stairs. Upstairs of a shop or an office has no rooms and no door to one. Indoors a body is drawn smaller so the tall and wide races clear a door (x0.6-1.1). Dinner is two actions, cook then eat. E is Use first, and turns the camera only when nothing is in reach. An artic is not drawn parked at a home. Sim workers press switches only near the camera.
 - **M2:** party overflow walks (no second car driven by the sim); a car left out at hand-back is fetched home by the tow gnome for 5 coins; a car handed back off-road fades onto the nearest road; only a person you have at the wheel, or standing in a lane, counts to traffic.

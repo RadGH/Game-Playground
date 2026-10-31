@@ -12,7 +12,9 @@ town = {
             points?: [[x, z], ...],   // the road's shape, a to b; default a straight line
             length?, oneWay? }],
   buildings: [{ id, kind, node, x, z, // kind is a key of data/buildings.json `kinds`; node is the junction it opens onto;
-            zone?, units?, name? }],  // x, z is the door. units = flats in an apartment block.
+            zone?, units?, name?,     // x, z is the door. units = flats in an apartment block.
+            cx?, cz?, yaw?, w?, d?,   // the footprint: middle, which way the front looks, size. Missing = a default for the kind
+            floors?, doorX?, garage? }],  // doorX = the door along the front; garage = -1, 0, 1, a side with a garage
 }
 ```
 
@@ -29,5 +31,6 @@ Routes are built by the sim from this graph. A route id is `${fromNode}>${toNode
 `steps` is the list of `{ edge, fwd, start, len, speed, endNode, junction }`, which is how a client maps a route onto
 its own lanes. An obstacle's `pos` is metres from node `a` along the edge.
 
-`world-town.js` stand-in: M0's box shells are `houses`, `flats`, `shops`, `civic`, `park`. Each `park` block becomes a place too. Until M3 plans real buildings,
-`buildings.json` `worldKinds` deals each shell a kind in a fixed order, per town.
+`world-town.js`: the world's plots are `houses`, `flats`, `shops`, `civic`, `park`. Each `park` block becomes a place too. `buildings.json` `worldKinds` deals each plot a
+trade in a fixed order, per town, and writes it on the world's own row as `b.use`, so the page draws what the sim plans. Every building but a park gets a plan from `planInterior`
+(interior.js), by way of `buildingPlan` in places.js, the one function everybody asks.

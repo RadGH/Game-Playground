@@ -8,7 +8,7 @@ const PORT = 8561, URL_ = '/prototypes/oddhaven/';
 const server = new URL('../server/main.mjs', import.meta.url).pathname;
 let child = null;
 const open = () => new Promise(res => { const s = net.connect(PORT, '127.0.0.1'); s.on('connect', () => { s.destroy(); res(true); }); s.on('error', () => res(false)); });
-const fails = page => { const bad = []; page.on('console', m => { if (m.type() === 'error') bad.push(m.text()); }); page.on('pageerror', e => bad.push('page: ' + e.message)); return bad; };
+const fails = page => { const bad = []; page.on('console', m => { if (m.type() === 'error') bad.push(m.text()); }); page.on('pageerror', e => bad.push('page: ' + e.stack)); return bad; };
 const real = bad => bad.filter(t => !/api\/inbox|Failed to load resource/.test(t));
 
 test.beforeAll(async () => {

@@ -1,14 +1,38 @@
 {
  "entries": [
-  { "id": "2026-10-30-m2", "date": "2026-10-30", "title": "Jump in", "items": [
+  {
+   "id": "m3-doors-open",
+   "date": "2026-10-30",
+   "title": "Doors open",
+   "items": [
+    "Every building in both towns now opens. Walk in through the door you can see, or tap a house in town view and the roof lifts off.",
+    "Real homes: bedrooms, a bathroom, a kitchen, a sofa, and people who use them. They sleep in their own bed, cook at the stove, sit down to eat and queue for the shower.",
+    "Shops, cafes, the pub, the gym, offices, the school and the rest all have rooms, with staff at their tills and desks.",
+    "New town look: houses with yards and garages, shop fronts with shutters, offices in glass, flats with balconies. Parked cars stand outside homes and shops.",
+    "Flats have a lift. Press the button, pick a floor.",
+    "Press things: light switches, garage doors, shop shutters. The Rift Lodge has a test room with two levers and a plate. There is something in the strongroom.",
+    "Turn the camera with right-drag or Q and E, two fingers on a phone, or the right stick.",
+    "Take a passenger and you stay in your seat. Press Get out and the driver pulls over."
+   ]
+  },
+  {
+   "id": "2026-10-30-m2",
+   "date": "2026-10-30",
+   "title": "Jump in",
+   "items": [
     "Take over anyone in town: tap them, press Take over. It is free, as often as you like, whether they are asleep, at work, out shopping, walking or driving.",
     "Walk with the stick, the keyboard or a controller, or tap the ground and they will walk there along the pavement. Up is always the top of the screen.",
     "Take someone at the wheel and the car is yours, right where it was. Other drivers now brake for you, and for you on foot in the road.",
     "Hand back and they carry on by themselves from wherever you left them. A little card tells you what they just did.",
     "Bring your household or friends along as a party. They follow you, pile into your car while there are seats, and catch up if you leave them behind. Swap who you are playing at any time.",
     "Call one of your household's cars and it turns up at a nearby kerb. Leave it out and the tow gnome takes it home, for a small fee."
-  ] },
-  { "id": "2026-10-30-m1", "date": "2026-10-30", "title": "The street lives", "items": [
+   ]
+  },
+  {
+   "id": "2026-10-30-m1",
+   "date": "2026-10-30",
+   "title": "The street lives",
+   "items": [
     "Pick a household from the gallery: thirteen of them, all nine peoples, each with a small story of their own.",
     "Three hundred people now live here. They sleep, eat, go to work, pay bills, drive, walk the pavements, sit on their steps and stop for a chat.",
     "The town view: drag to move, pinch to zoom, and run time at 1x, 2x or 4x, or pause it. A little weather sign over each head shows how someone feels.",
@@ -16,12 +40,18 @@
     "Conversations you can read, and short mutters you can hear. Your own household speaks in full.",
     "Cars now carry real people to real places. Block a road and the tow gnome sorts it out, and sends the bill.",
     "Your town saves itself. Press Continue to carry on, and sign in if you want it on your other devices too. It keeps going while you are away."
-  ] },
-  { "id": "2026-10-30", "date": "2026-10-30", "title": "First drive", "items": [
+   ]
+  },
+  {
+   "id": "2026-10-30",
+   "date": "2026-10-30",
+   "title": "First drive",
+   "items": [
     "A small county to drive around: the towns of Oddhaven and Brackenford, with a road and a bridge between them.",
     "Traffic on the roads and people on the pavements. They are stand-ins for now: the town starts living in the next update.",
     "Steer with the stick on a phone, WASD on a keyboard, or a controller.",
     "A top-down view, where up on the stick is always north."
-  ] }
+   ]
+  }
  ]
 }

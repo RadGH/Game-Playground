@@ -6,11 +6,12 @@ in it.** The spec is `docs/PLAN.md` (rules in §0, decisions in §2, milestones 
 
 Credit: Radley Sustaire (independent). Sandbox. Not listed on games.radgh.com until he says so.
 
-## Where it stands: M2 "Jump in"
+## Where it stands: M3 "Doors open"
 
 300 people in 100 households live in two towns, whether you watch or not. Pick a household, watch from a god camera, tap
 anyone, give orders, or press **Take over** and be them: walk, drive their car, bring a party, summon a car, hand back and read
-what you did. "Drive" in town view still hands you the free M0 test car, which now counts to traffic.
+what you did. "Drive" in town view still hands you the free M0 test car, which now counts to traffic. Every building opens: walk in, or look down in town
+view and the shell drops away. People sleep in their own beds, queue for the shower, serve at tills; things can be pressed; the Rift Lodge has a test room.
 
 * Open: `prototypes/oddhaven/` on 8400 (stable) or 8401 (dev). `?play=1` skips the gallery (or `?play=<premade id>`),
   `?tier=low|high` forces the graphics tier, `?touch=1` shows the driving controls on a desktop.
@@ -50,11 +51,15 @@ js/client/       the page
   talk.js          Lingo with the Oddhaven pack; chatter.js conversations on screen; bubbles.js
   voice-api.js     createVoice().speak(profile, text); voice-engines/ one file per engine
   saves.js         localStorage + shared cloud save
+  modern-kit.js    what a building looks like from the street, by trade
+  interior-view.js one merged mesh per open floor, the cutaway in the vertex shader, the parts that move (doors, levers, shutters)
+  indoors.js       walks people to the spot the sim gave them; life-clips.js sleeping, eating, the toilet and so on (registerClips, opt-in)
   drive.js         the Rapier cars, the cameras, solid boxes that ride along with the nearest rail cars
   hands.js         the person you play: walking, tap to walk, cars live and back, party, summon, the camera; hands-hud.js its buttons
   recap.js         the "what did I just do?" card from the sim's log; keynav.js menus by keyboard
   touch.js, shell.js, perf.js, soak.js, gfx-tier.js
-js/sim/          the town: pure and seeded (README-sim.md). Runs in the Worker; the page holds only a mirror. control.js = being played; room.js = several clients
+js/sim/          the town: pure and seeded (README-sim.md). Runs in the Worker; the page holds only a mirror. control.js = being played; room.js = several clients;
+                 interior.js = planInterior, interior-nav.js = the way round a plan, spots.js = who stands where, wiring.js = things that fire and wires that act
 server/main.mjs  tiny dev room server, port 8561
 data/            sim data, premades.json (the gallery), changelog.json, vehicle-extra.json
 ../../lingo/data/packs/oddhaven.json   words and 177 lines
@@ -99,6 +104,23 @@ shrink away and pop up behind you. A chibi head is taller than a sedan's roof, s
 Keys: T take over, W A S D, Shift walk, E get in/out, F list, M view. Pad: X list in town view, then the same; Y list when playing.
 Menus: arrows + Enter or digits on keys, d-pad + A/B on pad.
 
+### Indoors
+
+`planInterior({ id, kind, w, d, floors, units, doorX, garage })` gives rooms, walls with door gaps, furniture, slots, standing room, things and wires, in the building's own frame. It is pure
+and seeded and lives in the sim, so a town nobody watches has the same beds. The world's building list keeps its ids, order and count from M2 (old saves name places by position); what
+changed is that every plot stands 3 m back from the pavement behind a yard, side rows are squeezed to clear the corners, and doors, garages and parking spots are data on the building row.
+
+The cutaway: a cut building's tag is matched in the shell's vertex shader and its shell sinks into the ground (`world-view.js setCut`), nothing is rebuilt. `interior-view.js` draws that floor as one
+mesh; any wall between the camera and the focus is cut to knee height in the vertex shader, so it works from every side the camera can turn. The camera stays above the walls in both views, so it
+cannot be shut out of a room. Rooms are unlit by the sun: a room's brightness is its switch and the time of day (a uniform, so no shader rebuild). People are drawn indoors only when their building is open.
+
+Walls are real: `walker.js` takes `plans` and `shut`; a body is a circle against the walls, furniture and any shut door on its floor (`w.lv`). A shutter or garage door is the same gap with a box in it while it is down.
+Flats: two a floor round a core, a lift by list. Keys: E is Use first (things in reach, the lift, your car) and turns the camera only with nothing in reach; Q turns it the other way; right-drag; PageUp/PageDown or [ ] floors in town view. Pad: X to use, right stick turns, d-pad left steps floors. Touch: the big button names the thing, a drag turns, two fingers twist in town view.
+
+Wiring: `data/wiring.json`, by kind of building; `js/sim/wiring.js` runs it. Light switch in every room, garage and roller door buttons inside and out, shop shutters on a timer with buttons each side, and the Lodge's test room: left lever up, right lever down, stand on the plate and the strongroom opens and stays open; the chest pays once.
+
+All doors: `data/doors.json`, written by `tools/list-doors.mjs`. Biggest body of each race, measured on the real model: `data/race-sizes.json`, `tools/measure-races.mjs`.
+
 ### Vehicles and the budget
 
 A sedan is 17 draw calls as built, so traffic never draws one. `bakeVehicle` builds each type once at load and flattens it
@@ -126,6 +148,8 @@ triangles in normal play, worst tick 3.9 ms (with the unit tests running beside 
 M2 on this VM: 200 hops (phone size, low tier): median 269 ms, p95 287, worst 297, nobody stuck, audit clean. Worst speed seen across a
 rail -> live -> rail car, frame by frame: 26 m/s (no jump). Save moved Worker -> room -> Worker: byte-identical, 254 KB plain.
 
+M3, same VM: see the table in docs/oddhaven.md for this milestone's numbers.
+
 ## Tests
 
 * `node --test prototypes/oddhaven/tests/*.test.js prototypes/oddhaven/tests/sim/*.test.js` (also part of `npm run test:unit`).
@@ -137,15 +161,12 @@ rail -> live -> rail car, frame by frame: 26 m/s (no jump). Save moved Worker ->
   pick (40 minutes). Run it alone.
 * `tests/hands.spec.js`: M2 end to end, the 200-hop test, phone stick, keyboard and controller menus, budget with a party. `tests/coop.spec.js`: the two-tab
   smoke test and a real save moved Worker -> room -> Worker; starts its own server on 8561. **Every milestone from M2 runs it.** `tests/room.test.js`, `tests/hands.test.js`, `tests/sim/control.test.js` are the node half.
-* `window.gameEye`: `state()` (with `sim`, `god`, `talk`, `hands`), `take(id)`, `handBack()`, `use()`, `partyAdd(id)`, `swap(id)`, `summon(id)`, `putMe(x, z)`, `sweepHands()`, `saveText()`, `owner()`, `health()` (the sim's audit), `begin(id)`, `speed(x)`, `turbo(x)` (tests
+* `tests/doors.spec.js`: M3 end to end, phone and desktop, a real old save, a drawn family day, the budget across every interior. `tests/doors.test.js` every race through every door; `tests/interior.test.js` plans over seeds; `tests/sim/indoors.test.js`, `tests/sim/wiring.test.js` the sim half.
+* `window.gameEye`: `state()` (with `sim`, `god`, `talk`, `hands`), `take(id)`, `handBack()`, `use()`, `partyAdd(id)`, `swap(id)`, `summon(id)`, `putMe(x, z)`, `sweepHands()`, `saveText()`, `plan(building)`, `buildings()`, `mech(building, target)`, `spots()`, `parkedCars()`, `sweepIndoors()`, `goFloor(lv)`, `owner()`, `health()` (the sim's audit), `begin(id)`, `speed(x)`, `turbo(x)` (tests
   only), `select(id, go)`, `goTo(x, z, dist)`, `who()`, `mirror()`, `roster()`, `screenOf(id)`, `tapThing(x, y)`, `save()`, `bark(id, intent)`,
   `say(id, text, opts)`, `parkOnBridge()`, `toDrive()`, `toGod()`, `pile(on)`, `sweep()`, `perf()`, `teleport`, `view`, `autopilot`.
 
 ## Not in yet
 
-Doors and rule 5 ("a door you can see is a door you can
-use"): shells have painted doors until M3, so people vanish at the door and a parked car is not drawn; a car fades in at the
-junction by the house. Stir, the Phone, Moments (M4, M5). A rail car you hit is not knocked (M11). Rooms: dev only, no permissions, no leader takeback, no saved rooms (M8).
-Co-op lines would need Lingo in the room (M8). Party overflow walks; no second car drives itself. Taking someone indoors stands them at the door
-until M3. A party member's catch-up is a quick shrink and grow, not a see-through fade: fading a body's material recompiles shaders mid-frame.
-Gallery faces are the 2D paper doll of the same avatar; bodies in town are real Chibi 2.5.
+Stir, the Phone, Moments (M4, M5). A rail car you hit is not knocked (M11). Rooms: dev only, no permissions, no leader takeback, no saved rooms (M8). Co-op lines would need Lingo in the room (M8). Party overflow walks; no second car drives itself. A party member's catch-up is a quick shrink and grow, not a see-through fade: fading a body's material recompiles shaders mid-frame. Gallery faces are the 2D paper doll of the same avatar; bodies in town are real Chibi 2.5.
+Rail cars still end at the junction: a parked car stands at home and the moving one fades out at the corner, nothing drives up the last few metres. Trucks are not drawn parked at a house. Bodies pass through each other while walking indoors (where they stand and sit is checked, not their paths). Stairs: none, flats have a lift. Upper floors of shops and offices are not rooms. Giants stoop as a scale change at the step, there is no ducking clip. Sim people use doors but only near-camera people press light switches.

@@ -113,8 +113,8 @@ export function finishAct(c, p) {
     if (i >= 0) users.splice(i, 1);
   }
   releaseSpot(c, act);
-  const place = c.places[act.place];
-  if (a.id === 'sleep' && act.spot !== null) roomLight(c, p, place, spotRow(place, act.spot), false);
+  const placeRec = c.places[act.place], row = spotRow(placeRec, act.spot);
+  if (row && ![...c.occ[act.place].keys()].some(k => spotRow(placeRec, k)?.room === row.room)) roomLight(c, p, placeRec, row, false);   // last out turns the light off
   p.act = null;
   p.since = t;
   if (a.id === 'work') {
@@ -154,7 +154,7 @@ function startAct(c, p, a, place, until, extra = null) {
     }
   }
   p.act = { a: a.id, place, start: t, until, slot: a.slot || null, ...extra, spot, ...(q === undefined ? null : { q }), ...(a.sometimes ? { out: !!out } : null) };
-  if (a.id !== 'sleep') roomLight(c, p, placeRec, spotRow(placeRec, spot), true);
+  roomLight(c, p, placeRec, spotRow(placeRec, spot), a.slot !== 'bed');
   p.since = t;
   p.wake = until;
   p.last = a.id;

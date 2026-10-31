@@ -81,6 +81,7 @@ test.describe('phone', () => {
     await page.screenshot({ path: SHOTS + 'm3-phone-back-in.png' });
     await page.evaluate(() => gameEye.handBack());
     await page.waitForFunction(() => gameEye.state().screen === 'god');
+    await expect(page.locator('.od-recap')).toBeVisible({ timeout: 5000 });     // the card comes a moment after: close it, not nothing
     await page.evaluate(() => gameEye.closeCard());
     await clean(page);
     noErrors(bad);
@@ -108,6 +109,7 @@ test.describe('phone', () => {
     await expect.poll(async () => (await hands(page)).party[0].x).toBeDefined();
     await page.evaluate(() => gameEye.handBack());
     await page.waitForFunction(() => gameEye.state().screen === 'god');
+    await expect(page.locator('.od-recap')).toBeVisible({ timeout: 5000 });     // the card comes a moment after: close it, not nothing
     await page.evaluate(() => gameEye.closeCard());
     const b = (await page.evaluate(() => gameEye.buildings())).find(x => x.id === flat.building);
     await page.evaluate(q => gameEye.goTo(q.x, q.z, 30), b);
@@ -263,6 +265,7 @@ test.describe('desktop', () => {
     await page.keyboard.down('KeyW'); await page.waitForTimeout(2200); await page.keyboard.up('KeyW');
     await page.evaluate(() => gameEye.handBack());
     await page.waitForFunction(() => gameEye.state().screen === 'god');
+    await expect(page.locator('.od-recap')).toBeVisible({ timeout: 5000 });     // the card comes a moment after: close it, not nothing
     await page.evaluate(() => gameEye.closeCard());
     await page.waitForTimeout(600);
     // both are back on the rails, one at the wheel, one riding. Take the rider.
@@ -275,7 +278,7 @@ test.describe('desktop', () => {
     expect(Math.hypot(seen.x - h.x, seen.z - h.z), 'the camera rides with the car').toBeGreaterThan(0.3);
     expect(seen.use).toBe('GET OUT');
     await page.screenshot({ path: SHOTS + 'm3-desktop-riding.png' });
-    await page.keyboard.press('KeyE');
+    await page.keyboard.down('KeyE'); await page.waitForTimeout(150); await page.keyboard.up('KeyE');    // as long as a finger is down, so a busy machine's frame cannot miss it
     await expect.poll(async () => (await hands(page)).riding, { timeout: 8000 }).toBeNull();
     const on = await hands(page);
     const L = await page.evaluate(() => gameEye.who().length);

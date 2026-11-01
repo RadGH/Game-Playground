@@ -80,7 +80,7 @@ test('a siren: a car ahead slows and moves aside, the engine goes by, and a junc
     const st = c.places.filter(q => q.kind === 'fire_station'), far = c.places.filter(q => q.kind === 'house').sort((x, y) => Math.min(...st.map(q => c.roads.distance(q.node, y.node))) - Math.min(...st.map(q => c.roads.distance(q.node, x.node))))[0];
     sim.tick([{ kind: 'startFire', building: far.building }]);
     let fast = 0;
-    for (let i = 0; i < 1400; i++) { sim.tick(); sim.drainEvents(); const tr = sim.state.trips.find(x => x.siren && x.car >= 0); if (tr) { fast = Math.max(fast, tr.v); const st2 = c.roads.byId(tr.route).steps[tr.e]; assert.ok(tr.v <= st2.speed * c.k.fire.sirenBoost + 0.01); } }
+    for (let i = 0; i < 1400; i++) { sim.tick(); sim.drainEvents(); const tr = sim.state.trips.find(x => x.siren && x.car >= 0 && sim.state.cars[x.car].engine); if (tr) { fast = Math.max(fast, tr.v); const st2 = c.roads.byId(tr.route).steps[tr.e]; assert.ok(tr.v <= st2.speed * c.k.fire.sirenBoost + 0.01); } }
     total += sim.state.stats.yielded || 0;
     assert.ok(fast > 0, 'the engine never moved');
     assert.deepEqual(problems(sim), []);

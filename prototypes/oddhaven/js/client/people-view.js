@@ -14,7 +14,8 @@ import { hashText } from './looks.js';
 import { LIFE_ANIMS } from './life-clips.js';
 import { indoorScale, DOOR_CLEAR } from '../sim/interior.js';
 
-const FIRE_CLIPS = { spray: 'lifeHose', force: 'lifeChop', hose: 'lifeLift', hook: 'lifeLift', lift: 'lifeLift', haul: 'lifeCarry', go: 'walk', wait: 'idle' };
+const FIRE_CLIPS = { spray: 'lifeHose', force: 'lifeChop', hose: 'lifeLift', hook: 'lifeLift', lift: 'lifeLift', haul: 'lifeCarry', go: 'walk', wait: 'idle', run: 'walk' };
+const AT_JOB = new Set(['fire_work', 'police_work', 'fight_work', 'questioned', 'flee']);
 export const ANIMS = ['idle', 'walk', 'talk', 'wave', 'sit', 'drink', 'laugh', 'shrug', 'nod', 'crossArms', ...LIFE_ANIMS];
 const CLIPS = { chat: 'talk', phone_friend: 'talk', coffee: 'drink', browse_shops: 'idle', work: 'idle', meet_wait: 'idle' };
 const STROLL_METRES_PER_TICK = 0.45;
@@ -52,7 +53,7 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
     out.walking = false; out.anim = 'idle'; out.car = null; out.seat = 0; out.k = 1; out.inside = false; out.lie = false; out.lv = 0; out.carry = null;
     const trip = p.trip, roster = town.roster;
     if (p.a === 'site_work' && timber && p.at >= 0) return timber.place(p, tick, out);
-    if (p.a === 'fire_work' && p.at >= 0) {       // on a fire: between the two ends of what they are doing, like a timber worker
+    if (AT_JOB.has(p.a) && p.at >= 0) {       // on a fire, a call or a rift: between the two ends of what they are doing, like a timber worker
       const k = p.tk;
       if (!k) { if (p.x == null) return false; out.x = p.x; out.z = p.z; out.lv = 0; } else {
         const u = Math.max(0, Math.min(1, (tick - k.st) / Math.max(1, k.en - k.st))), mover = k.x0 !== k.x1 || k.z0 !== k.z1;
@@ -62,6 +63,7 @@ export function createPeopleView({ THREE, scene, world, town, looks, paths, cars
       }
       out.y = floorOf ? floorOf(out.x, out.z, out.lv) : groundAt(out.x, out.z);
       out.carry = p.cy ?? null;
+      if (p.fg?.down) { out.lie = true; out.anim = 'lifeSleep'; out.walking = false; } else if (p.strikeT > tick) out.anim = 'lifeChop';
       return true;
     }
     if (p.a === 'carried' && p.by != null) {     // over someone's shoulder

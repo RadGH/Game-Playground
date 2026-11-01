@@ -33,6 +33,9 @@ export const COMMANDS = Object.freeze({
   cancelOrders: { who: person },
   work: { who: person, verb: str(12), tree: opt(int), bench: opt(int), cart: opt(v => typeof v === 'boolean' || int(v)), q: opt(num) },
   fire: { who: person, verb: str(12), room: opt(v => typeof v === 'string' ? v.length <= 40 : int(v)), secs: opt(num), door: opt(v => typeof v === 'string' ? v.length <= 40 : int(v)), q: opt(num), person: opt(int) },
+  law: { who: person, verb: str(12), id: opt(int), how: opt(str(10)), q: opt(num) },
+  fight: { who: person, verb: str(12), q: opt(num) },
+  permit: { who: person, permit: str(12) },
   cast: { who: person, spell: str(20), target: opt(int), near: opt(ids(8)) },
   addPerson: { given: str(24), family: opt(str(24)), gender: str(1), race: str(20), age: opt(num), traits: opt(ids(8, str(24))), quirk: opt(str(24)), voice: opt(v => obj(v, 300)), design: opt(v => obj(v, 6000)), household: opt(int), job: opt(str(24)) },
   editPerson: { who: person, given: str(24), family: opt(str(24)), gender: str(1), race: str(20), age: opt(num), traits: opt(ids(8, str(24))), quirk: opt(str(24)), voice: opt(v => obj(v, 300)), design: opt(v => obj(v, 6000)) },
@@ -57,6 +60,7 @@ export const COMMANDS = Object.freeze({
 /** Allowed only on a dev server, for tests. */
 export const DEV_COMMANDS = Object.freeze({
   startFire: { building: str(40), room: opt(v => true), cause: opt(str(20)), who: opt(int), noCall: opt(bool), jam: opt(v => true) },
+  startCall: { call: str(20), household: opt(int) }, startRift: { site: opt(str(40)), size: opt(str(12)), now: opt(bool) },
   printSheet: {}, ringNow: { building: str(40) }, releaseAll: {},
   placeObstacle: { edge: str(40), pos: opt(num), len: opt(num), dir: opt(num) },
 });

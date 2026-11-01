@@ -10,6 +10,11 @@ import { startFeud, threadsOnLog } from '../../js/sim/threads.js';
 import { castSpell } from '../../js/sim/spells.js';
 import { inspectPerson } from '../../js/sim/snapshot.js';
 
+import { buildWorld } from '../../js/world/build-world.js';
+import { FIRST_MAP } from '../../js/world/first-map.js';
+import { townFromWorld } from '../../js/sim/world-town.js';
+import { officerTick, fighterTick, walkTo } from './m9-bot.js';
+
 function tracked(obj, path, reads) {
   return new Proxy(obj, {
     get(target, key) {
@@ -154,6 +159,46 @@ test('every number in balance.json is read by the sim', () => {
     for (let i = 0; i < 60 && !reads.has('spells.wrongHeat'); i++) { a.mood = 0; a.sp = 0; a.quirks = ['bad_spells']; fc.fx[a.id] = { wrong: 50 }; s.people[th.a].mood = 0; s.people[th.a].sp = 0; fc.fx[th.a] = { wrong: 50 }; s.people[th.b].hu = 0; castSpell(fc, s.people[th.a], 'hush', { target: th.b }); for (let k = 0; k < 170; k++) sim.tick(); if (!fc.s.social.threads.includes(th)) fc.s.social.threads.push(th); }
     threadsOnLog(fc, { kind: 'promoted', who: s.people.find(p => p.work >= 0).id, t: s.t });
     inspectPerson(fc, s.people.find(p => fc.partner.has(p.id)).id);
+  }
+
+  // M9: the law and the rifts need real streets. The same tracked numbers, a real town, a stand-in officer and a stand-in hunter
+  {
+    const world = buildWorld(FIRST_MAP), real = townFromWorld(world, data.buildings), sim2 = createSim({ seed: 9, data: { ...data, balance: tracked(data.balance, '', reads) }, town: real }), S = sim2.state;
+    for (let i = 0; i < 5 * sim2.clock.ticksPerDay; i++) { sim2.tick(); sim2.drainEvents(); }
+    const off = S.people.find(p => p.job === 'officer'), w = S.people.find(p => p.job === 'rift_warden');
+    sim2.tick([{ kind: 'take', who: off.id }]);
+    for (let i = 0; i < 2400; i++) { if (!off.beat) { const C = S.law.calls.find(x => x.st === 'open' && x.k !== 'patrol'); if (C) sim2.tick([{ kind: 'law', who: off.id, verb: 'take', id: C.id }]); else { if (i % 100 === 0) sim2.tick([{ kind: 'startCall', call: ['theft', 'fender', 'lost_pet'][i % 3] }]); sim2.tick(); } } else officerTick(sim2, off.id, { how: 'arrest', pace: 20 }); sim2.drainEvents(); }
+    sim2.tick([{ kind: 'startRift', site: real.riftSites[1].id, size: 'small', now: true }, { kind: 'take', who: w.id }]);
+    const R = S.rifts.list[0]; if (R) { sim2.tick([{ kind: 'pos', people: [[w.id, R.x + 8, R.z, 0]] }]); for (let i = 0; i < 1600 && S.rifts.list.length; i++) { fighterTick(sim2, w.id); sim2.drainEvents(); } }
+    // the rough end of it: everybody runs, a blow knocks you flat, and a car on a chase
+    const hard = { ...data, monsters: { ...data.monsters, kinds: Object.fromEntries(Object.entries(data.monsters.kinds).map(([k, m]) => [k, { ...m, dmg: 200 }])) }, balance: tracked({ ...data.balance, law: { ...data.balance.law, fleeChance: 1, simCatchChance: 0.5 } }, '', reads) };
+    const sim3 = createSim({ seed: 4, data: hard, town: real }), T = sim3.state, tick = n => { for (let i = 0; i < n; i++) { sim3.tick(); sim3.drainEvents(); } };
+    while (sim3.t < sim3.clock.tickAt(1, 660)) tick(1);
+    for (let i = 0; i < 40; i++) { sim3.tick([{ kind: 'startCall', call: 'theft' }]); tick(40); }
+    const nurse = T.people.find(p => p.job === 'nurse'), cop = T.people.find(p => p.job === 'officer' && !p.beat && p.at === p.work) ?? T.people.find(p => p.job === 'officer' && !p.beat), plain = T.people.find(p => p.job === 'clerk' && p.at >= 0 && !p.hold);
+    sim3.tick([{ kind: 'take', who: nurse.id }, { kind: 'take', who: cop.id }, { kind: 'startCall', call: 'theft' }]);
+    tick(8);          // something on the radio and a played officer: the town waits a moment for them
+    const hurt = T.people.find(p => p.at === p.home && !p.hold && !p.trip); hurt.hurt = 0.6; hurt.wake = sim3.t; tick(1);
+    const mc = T.law.calls.find(x => x.k === 'medic'); if (mc) { sim3.tick([{ kind: 'law', who: nurse.id, verb: 'take', id: mc.id }]); for (let i = 0; i < 900 && nurse.beat; i++) officerTick(sim3, nurse.id, { pace: 20 }); }
+    // a suspect runs, and the officer lets them go
+    for (let i = 0; i < 40 && !cop.beat; i++) { sim3.tick([{ kind: 'startCall', call: 'theft' }]); tick(3); const th = T.law.calls.find(x => x.k === 'theft' && x.st === 'open'); if (th) sim3.tick([{ kind: 'law', who: cop.id, verb: 'take', id: th.id }]); }
+    for (let i = 0; i < 900 && cop.beat && !T.law.calls.find(x => x.id === cop.beat.id)?.run; i++) officerTick(sim3, cop.id, { pace: 25 });
+    tick(60); if (cop.beat) sim3.tick([{ kind: 'law', who: cop.id, verb: 'drop' }]);
+    // a car, lights, a speeder, a chase, a cordon
+    const van = T.cars.find(x => x.van && x.at >= 0 && x.base === cop.work) ?? T.cars.find(x => x.van && x.model === 'police_car');
+    sim3.tick([{ kind: 'pos', people: [[cop.id, c.places[0].x, c.places[0].z, 0]] }, { kind: 'summon', car: van.id, x: c.places[0].x, z: c.places[0].z, yaw: 0 }]);
+    const row = T.live.find(q => q.car === van.id); if (row) sim3.tick([{ kind: 'carIn', who: cop.id, car: row.id }]);
+    sim3.tick([{ kind: 'law', who: cop.id, verb: 'lights' }]);
+    for (let i = 0; i < 200 && !T.law.calls.some(x => x.k === 'speeding' && x.st === 'open'); i++) sim3.tick([{ kind: 'startCall', call: 'speeding' }]);
+    const sp = T.law.calls.find(x => x.k === 'speeding' && x.st === 'open'); if (sp) { sim3.tick([{ kind: 'law', who: cop.id, verb: 'take', id: sp.id }]); for (let i = 0; i < 60 && cop.beat; i++) { const at = sp.who >= 0 ? sim3.positionOf(sp.who) : null; if (at && row) sim3.tick([{ kind: 'pos', cars: [[row.id, at.x, at.z, 0, 5]], people: [[cop.id, at.x, at.z, 0]] }]); else tick(1); } }
+    sim3.tick([{ kind: 'release' }]); tick(4);
+    const b0 = [...sim3.context.buildingPlans.keys()].find(q => sim3.context.town.buildings.find(x => x.id === q).kind === 'house');
+    sim3.tick([{ kind: 'take', who: cop.id }, { kind: 'startFire', building: b0, cause: 'wiring' }]);
+    for (let i = 0; i < 700; i++) { const cc = T.law.calls.find(x => x.k === 'cordon'); if (cc && cc.st === 'open' && !cop.beat) sim3.tick([{ kind: 'law', who: cop.id, verb: 'take', id: cc.id }]); else if (cop.beat) officerTick(sim3, cop.id, { pace: 25 }); else tick(1); sim3.drainEvents(); }
+    sim3.tick([{ kind: 'release' }]);
+    // nobody can hold it: a plain person, a big rift, and three crews knocked flat
+    sim3.tick([{ kind: 'startRift', site: real.riftSites[2].id, size: 'big', now: true }, { kind: 'take', who: plain.id }]);
+    const Q = T.rifts.list[0]; if (Q) { sim3.tick([{ kind: 'pos', people: [[plain.id, Q.x + 3, Q.z, 0]] }]); for (let i = 0; i < 6000 && T.rifts.list.length; i++) { fighterTick(sim3, plain.id); sim3.drainEvents(); } }
   }
 
   const dead = want.filter(p => !reads.has(p));

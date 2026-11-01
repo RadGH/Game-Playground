@@ -56,9 +56,12 @@ import { createIndoors } from './indoors.js';
 import { createTimberView } from './timber-view.js';
 import { createJobHands } from './job-hands.js';
 import { createPhone } from './phone.js';
-import { happeningLine } from './phone-text.js';
+import { happeningLine, callName } from './phone-text.js';
 import { Sfx } from '../../../../sfx/js/sfx.js';
 import { createFireView } from './fire-view.js';
+import { createRiftView } from './rift-view.js';
+import { createCreature } from '../../../../avatar-3d/js/creatures.js';
+import { compactCreature } from '../../../../avatar-3d/js/mesh-merge.js';
 import { createSiren } from './fire-sound.js';
 import { createMomentCard } from './moment-card.js';
 import { createNews } from './news-text.js';
@@ -87,7 +90,7 @@ async function boot() {
   const extra = await (await fetch(new URL('../../data/vehicle-extra.json', import.meta.url))).json();
   const presets = await (await fetch(new URL('../../../../avatar-2d/data/presets.json', import.meta.url))).json();
   const dataFile = async f => (await fetch(new URL(`../../data/${f}.json`, import.meta.url))).json();
-  const [buildingsData, peopleData, premades, wiring, newsTable, jobsData] = await Promise.all([dataFile('buildings'), dataFile('people'), dataFile('premades'), dataFile('wiring'), dataFile('news'), dataFile('jobs')]);
+  const [buildingsData, peopleData, premades, wiring, newsTable, jobsData, monstersData] = await Promise.all([dataFile('buildings'), dataFile('people'), dataFile('premades'), dataFile('wiring'), dataFile('news'), dataFile('jobs'), dataFile('monsters')]);
   const baked = await fetch(new URL('../../data/portraits/index.json', import.meta.url)).then(r => (r.ok ? r.json() : {})).catch(() => ({}));     // the gallery's faces, drawn once
   // the town: every building's trade and its real plan. One plan per building, the same one the sim is holding
   const townData = townFromWorld(world, buildingsData);
@@ -125,7 +128,7 @@ async function boot() {
   line('Washing the cars');
   await breathe();
   const types = new Map(), extras = new Map(extra.vehicles.map(v => [v.id, v]));
-  const usedTypes = new Set([...peopleData.cars, peopleData.taxiModel, extra.player, 'fire_truck', 'ambulance']);
+  const usedTypes = new Set([...peopleData.cars, peopleData.taxiModel, extra.player, 'fire_truck', 'ambulance', 'police_car']);
   for (const v of extra.vehicles) { if (!usedTypes.has(v.id)) continue; types.set(v.id, await bakeVehicle(THREE, defOf(v.id), v)); await breathe(); }
   const vdefs = new Map([...usedTypes].map(id => [id, defOf(id)]));
   const looks = createLooks({ presets, premades });
@@ -138,6 +141,7 @@ async function boot() {
   const trafficView = createTrafficView({ THREE, scene, traffic, types, extras });
   const interiors = createInteriorView({ THREE, scene, plans, mech, burnt: id => town.mirror.burnt?.[id] ?? null });
   const fireView = createFireView({ THREE, scene, world, town, plans, ground: (x, z) => feet.ground(x, z), tier: tierName });
+  const riftView = createRiftView({ THREE, scene, town, ground: (x, z) => feet.ground(x, z), tier: tierName, kinds: monstersData.kinds, createCreature, compactCreature });
   town.handsPos = id => (hands.on && id === hands.me ? hands.you : null);
   const openLv = new Map();          // building id -> the floor showing, for whoever is open this frame
   const indoors = createIndoors({ town, buildings: buildingById, plans, shut: doorShut, isOpen: id => openLv.get(id) ?? null });
@@ -196,7 +200,7 @@ async function boot() {
     if (sounds || settings.sound === 0) return;
     try { const { createSounds } = await import('../../../roverlands/js/client/sounds.js'); sounds = await createSounds({ volume: settings.sound }); await sounds.unlock(); } catch (e) { console.warn('[oddhaven] sound', e); }
   };
-  const touch = createTouch({ onView: () => game.toggleView(), onHorn: () => sounds?.play('horn'), onTap: (x, y) => game.handsTap(x, y) });
+  const touch = createTouch({ onView: () => game.toggleView(), onHorn: () => sounds?.play('horn'), onTap: (x, y) => game.handsTap(x, y), onSkill: () => jobs.skill(), onDodge: () => jobs.dodge() });
   document.body.append(touch.el);
   const input = createInput(canvas, { touch: () => touch.state(), settings: () => ({}) });
   input.wantLock = false;
@@ -251,10 +255,11 @@ async function boot() {
     happeningOpen() { phone.app('happening'); },
     handsTap(x, y) { if (game.screen === 'hands' && !document.querySelector('.modal')) hands.tap(x, y); },
     partyMenu() { partyMenu(); },
+    radioMenu() { radioMenu(); },
     carMenu() { carMenu(); },
     handsMenu() {
       const box = shell.modal({ title: shortName(hands.me), body: [], buttons: [
-        { label: 'Hand back', onClick: () => game.handBack() }, { label: 'Party', onClick: () => partyMenu() }, { label: 'Summon a car', onClick: () => carMenu() }, { label: 'Spells', onClick: () => spellMenu() }, { label: 'Change clothes', onClick: () => clothesMenu() }, { label: 'Phone', onClick: () => game.phoneOpen() }, ...(town.inRoom ? [{ label: 'Friends', onClick: () => coop.sheet() }] : []), { label: 'Keep going', quiet: true },
+        { label: 'Hand back', onClick: () => game.handBack() }, { label: 'Party', onClick: () => partyMenu() }, { label: 'Summon a car', onClick: () => carMenu() }, { label: 'Spells', onClick: () => spellMenu() }, { label: 'Change clothes', onClick: () => clothesMenu() }, ...(town.roster.jobs[town.roster.people[hands.me]?.job]?.beat ? [{ label: 'Radio', onClick: () => game.radioMenu() }] : []), { label: 'Phone', onClick: () => game.phoneOpen() }, ...(town.inRoom ? [{ label: 'Friends', onClick: () => coop.sheet() }] : []), { label: 'Keep going', quiet: true },
       ] });
       return box;
     },
@@ -373,6 +378,7 @@ async function boot() {
     becomeNew(e) { enterGod(e.house); setTimeout(() => { game.select(e.row.id); game.takeOver(e.row.id); }, 300); },
     simEvent(e) {
       if (HANDS_EVENTS.has(e.kind)) hands.event(e);
+      if (FIGHT_EVENTS.has(e.kind)) { fightEvent(e); }
       if (e.kind === 'moment') { momentBeat(e.m); return; }
       if (e.kind === 'sheet') { shell.toast(`The Odd Sheet, issue ${e.no}, is out. It is on your Phone.`); return; }
       if (e.kind === 'home.moved') { const h = town.roster.households[e.household]; if (h) { h.home = e.home; for (const id of h.members) town.roster.people[id].home = e.home; } return; }
@@ -565,7 +571,8 @@ async function boot() {
   createKeyNav();
   const carName = m => extras.get(m)?.name ?? m;
   // ---- playing someone: everything main.js needs to know about it
-  const JOB_EVENTS = new Set(['work.done', 'shift.in', 'shift.out', 'fire.done', 'call.done']);
+  const JOB_EVENTS = new Set(['work.done', 'shift.in', 'shift.out', 'fire.done', 'call.done', 'law.done', 'law.answer', 'duty.paid', 'fight.down', 'fight.over']);
+  const FIGHT_EVENTS = new Set(['fight.hit', 'fight.kill', 'fight.skill', 'fight.wave', 'fight.hurt', 'fight.miss', 'fight.seal', 'fight.blow', 'fight.wind', 'fight.down', 'law.ran', 'law.caught', 'law.pulled', 'permit.done', 'rift.signs', 'rift.open', 'rift.closed', 'arrested', 'ticket', 'warned', 'pet.found', 'calmed']);
   const HANDS_EVENTS = new Set(['took.done', 'car.summoned', 'car.seat', 'car.full', 'swapped', 'recap', 'cmd.refused', 'ride.out', 'mech.paid', 'mech.empty', 'owner.moved', 'car.owner', 'car.left', 'party.over']);
   const hands = createHands({ THREE, scene, camera, town, world, net, drive, cars, types, vdefs, paths, roads, feetIn: feet, project, plans, shut: doorShut, ui: {
     liftMenu() { liftMenu(); },
@@ -607,7 +614,7 @@ async function boot() {
     }
   };
   const useHeld = () => input.keys.has('KeyE') || touch.useHeld || [...(navigator.getGamepads?.() ?? [])].some(g => g?.buttons[2]?.pressed);
-  const jobs = createJobHands({ town, hands, timber, plans, buildings: buildingById, held: useHeld, placeWord: id => newsText().place(id), hud: hhud, say: t => shell.toast(t), sfx, clip: n => hands.clip(n),
+  const jobs = createJobHands({ town, hands, timber, plans, buildings: buildingById, held: useHeld, placeWord: id => newsText().place(id), hud: hhud, say: t => shell.toast(t), sfx, clip: n => hands.clip(n), bookSheet: C => bookSheet(C), lightsOn: () => town.mirror.live.some(r => r[6] === hands.me && r[9]),
     truckAt: me => { const car = me.van; const row = town.mirror.parked.get(car), live = town.mirror.live.find(r => r[7] === car), p = hands.pos, yard = town.roster.places.some(pl => pl.kind === 'lumber_yard' && Math.hypot(pl.x - p.x, pl.z - p.z) < 26); return { inCab: !!hands.car && hands.car.car === car, load: town.mirror.site?.trucks?.[car] ?? 0, nearYard: yard, parked: !!row, live: !!live }; } });
   hands.jobs = jobs;
   const phone = createPhone({ showPerson: id => { if (!hands.on) game.select(id); }, patch: (a, b) => { if (!hands.on) stirMenu(a, b); }, watch: r => stage.play({ scene: r.scene, a: r.a, b: r.b, place: r.place }), town, world, shell, el, hands, say: t => shell.toast(t), whose: () => { const id = hands.on ? hands.me : game.selected >= 0 ? game.selected : game.household?.members?.[0] ?? -1; return { who: id, household: id >= 0 ? town.roster.people[id].household : game.household?.id ?? 0 }; }, goTo: (x, z) => { if (hands.on) hands.routeTo({ x, z }); else { god.goTo(x, z, 60); } }, handsMenu: { party: () => partyMenu(), car: () => carMenu(), spells: () => spellMenu(), friends: () => coop.sheet() }, news: newsText, jumpTo: r => jumpInto(r.jump) });
@@ -635,6 +642,56 @@ async function boot() {
     const box = feet.inside(hands.you.x, hands.you.z), plan = box && plans(box.b.id); if (!plan) return;
     const list = el('div', { class: 'od-list' }), sheet = shell.modal({ title: 'Lift', body: [list], buttons: [{ label: 'Stay here', quiet: true }] });
     for (let lv = 0; lv < plan.levels; lv++) list.append(el('button', { class: 'od-big', type: 'button', ...(lv === hands.you.lv ? { disabled: '' } : {}), text: lv ? `Floor ${lv}` : 'Ground floor', on: { click: () => { sheet.close(); hands.toFloor(lv); } } }));
+  }
+  /** The radio: what is open, nearest first, and the car. Keys and a pad walk it like any sheet. */
+  function radioMenu() {
+    const me = hands.me, row = town.roster.people[me], job = town.roster.jobs[row.job], p = hands.pos, list = el('div', { class: 'od-list' }), box = shell.modal({ title: 'Radio', body: [list], buttons: [{ label: 'Over and out', quiet: true }] }), W = newsText();
+    const near = (a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z), add = (text, run, off = false) => list.append(el('button', { class: 'od-big', type: 'button', ...(off ? { disabled: '' } : {}), text, on: { click: () => { box.close(); run(); } } }));
+    const mine = (town.mirror.calls ?? []).find(C => C.by === me), onShift = town.mirror.people.get(me) && shiftNow(row);
+    list.append(el('p', { class: 'od-tip', text: onShift ? 'On shift. Pick one up, or leave it and someone else will.' : 'Off shift. You can still take one: the pay comes in with the hours you put in.' }));
+    if (mine) add(`Hand back: ${callName(mine.k)}`, () => town.cmd({ kind: 'law', who: me, verb: 'drop' }));
+    const van = vanFree(row);
+    const vanName = { law: 'patrol car', rift: 'jeep', medic: 'ambulance' }[job.beat];
+    if (!hands.car) add(van === null ? `The ${vanName} is out` : `Bring the ${vanName} here`, () => hands.summon(van), van === null);
+    if (job.beat === 'rift') for (const R of (town.mirror.rifts ?? []).slice().sort(near)) add(`${R.st === 'signs' ? 'Odd sky' : 'Rift open'}: ${W.place(R.place)}, ${Math.round(Math.hypot(R.x - p.x, R.z - p.z))} m`, () => { hands.routeTo({ x: R.x, z: R.z }); });
+    if (job.beat !== 'rift') { const open = (town.mirror.calls ?? []).filter(C => C.st === 'open' && (C.job ?? 'officer') === row.job).sort(near); if (!open.length && !mine) list.append(el('p', { class: 'od-tip', text: 'Quiet on the radio.' })); for (const C of open.slice(0, 5)) add(`${callName(C.k)}: ${W.place(C.place)}, ${Math.round(Math.hypot(C.x - p.x, C.z - p.z))} m`, () => { town.cmd({ kind: 'law', who: me, verb: 'take', id: C.id }); chatter.bark(me, 'od_radio_take'); }, !!mine); }
+    return box;
+  }
+  const VANS = { law: 'police_car', rift: 'trail_jeep', medic: 'ambulance' };
+  const shiftNow = row => { const job = town.roster.jobs[row.job], [a, b] = job.shifts[row.shift ?? 0], m = town.mirror.minute / 60; return a < b ? m >= a && m < b : m >= a || m < b; };
+  function vanFree(row) { const model = VANS[town.roster.jobs[row.job].beat]; if (row.van === undefined) return null; for (const [car, q] of town.mirror.parked) if (q.model === model && q.at === row.work) return car; return null; }
+  /** The end of a call: three short rows, the same list by thumb, key or pad. */
+  function bookSheet(C) {
+    const me = hands.me, list = el('div', { class: 'od-list' }), box = shell.modal({ title: `${shortName(C.who)}: what is it to be?`, body: [list], buttons: [{ label: 'Not yet', quiet: true }] });
+    const go = (how, pool) => { box.close(); hands.syncNow(); town.cmd({ kind: 'law', who: me, verb: 'step', how }); chatter.bark(me, pool); hands.clip('lifeLift'); };
+    list.append(el('button', { class: 'od-big', type: 'button', text: `Ticket: ${C.fine} coins, if they can spare it`, on: { click: () => go('ticket', 'od_law_ticket') } }), el('button', { class: 'od-big', type: 'button', text: 'A warning', on: { click: () => go('warn', 'od_law_warn') } }));
+    if (C.arrest || C.ran) list.append(el('button', { class: 'od-big', type: 'button', text: 'Arrest: a night in the cells', on: { click: () => go('arrest', 'od_law_arrest') } }));
+  }
+  /** Every blow and every word of a fight or a call, on screen and in your ears. The sim has already decided all of it. */
+  function fightEvent(e) {
+    riftView.event(e);
+    const near = (x, z, r = 90) => { const c = hands.on ? hands.pos : god.target; return Math.hypot(x - c.x, z - c.z) < r; }, spot = id => { const q = people.spots.get(id); return q && !q.hidden ? q : null; };
+    switch (e.kind) {
+      case 'fight.hit': { const q = spot(e.who); if (q) { if (e.who === hands.me) sfx(e.crit ? 'melee.crit' : 'melee.hit'); else { hands.partyClip(e.who, 'lifeChop'); const row = town.mirror.people.get(e.who); if (row) row.strikeT = town.mirror.t + 3; if (q.car == null && Math.random() < 0.12) chatter.bark(e.who, 'od_fight_hit'); } } return; }
+      case 'fight.skill': { const q = spot(e.who); if (q) { magic.push({ x: e.x, y: q.y + 1, z: e.z, left: 0.7 }); if (magic.length > 3) magic.shift(); sfx('status.barrier.apply'); if (Math.random() < 0.5) chatter.bark(e.who, 'od_fight_skill'); } return; }
+      case 'fight.kill': if (near(e.x, e.z)) sfx('death.beast'); return;
+      case 'fight.wave': shell.toast('Here they come.'); sfx('bell.toll'); return;
+      case 'fight.hurt': if (e.who === hands.me) { sfx('melee.block'); hands.clip('shrug'); if (Math.random() < 0.3) chatter.bark(e.who, 'od_fight_hurt'); } return;
+      case 'fight.miss': if (e.who === hands.me) sfx('melee.miss'); return;
+      case 'fight.seal': sfx('door.grind'); return;
+      case 'fight.down': { const q = spot(e.who); if (q) { chatter.bark(e.who, 'od_fight_down'); sfx('death.humanoid'); } return; }
+      case 'law.ran': { const q = spot(e.who); if (q) chatter.bark(e.who, 'od_law_run'); if (hands.on && town.roster.jobs[town.roster.people[hands.me].job]?.beat === 'law') shell.toast('They ran!'); return; }
+      case 'law.caught': { chatter.bark(e.who, 'od_law_caught'); return; }
+      case 'law.pulled': { chatter.bark(e.who, 'od_law_excuse'); if (e.by === hands.me) shell.toast('They have pulled over. Get out and have a word.'); return; }
+      case 'permit.done': if (e.owner === town.owner) { shell.toast('Permit granted.'); sfx('coin'); } return;
+      case 'rift.signs': if (near(e.x, e.z, 200)) { sfx('night.ambush'); for (const q of people.shown.slice(0, 2)) chatter.bark(q.id, 'od_rift_signs'); } return;
+      case 'rift.open': if (near(e.x, e.z, 220)) { sfx('bell.toll'); for (const q of people.shown.slice(0, 3)) chatter.bark(q.id, 'od_rift_panic'); } return;
+      case 'rift.closed': if (hands.on && (e.crew ?? []).includes(hands.me)) { sfx('quest.complete'); chatter.bark(hands.me, 'od_rift_sealed'); hhud.note(e.how === 'sealed' ? 'Sealed' : 'It is over', [`${e.kills} down${e.each ? `, ${e.each} coins in finds` : ''}`], 7000); } return;
+      case 'ticket': case 'arrested': case 'warned': if (e.who != null && spot(e.who)) chatter.bark(e.who, 'od_law_excuse'); return;
+      case 'pet.found': if (e.person != null && spot(e.person)) chatter.bark(e.person, 'od_law_pet_thanks'); return;
+      case 'calmed': if (e.who === hands.me) chatter.bark(e.who, 'od_law_calm'); return;
+      default: 
+    }
   }
   async function partyMenu() {
     const me = town.roster.people[hands.me], info = await town.inspect(hands.me), h = town.roster.households[me.household], list = el('div', { class: 'od-list' }), inParty = new Set(hands.party.keys());
@@ -842,7 +899,7 @@ async function boot() {
     looksRound(focus, dt);
     if (town.roster && game.screen !== 'title' && doorsOpen(inGod, inHands, focus, dt)) hemi.intensity = Math.max(hemi.intensity, 1.3);     // people in a lit room are lit
     worldView.update(focus, dt, camera);
-    if (town.roster) { siteClock += dt; timber.update(dt, town.tick(), siteClock); jobs.frame(dt); fireFrame(dt, focus); if (inGod) { const n = town.mirror.now ?? []; hud.now(n[0] ? happeningLine(n[0], town.roster, newsText()) : '', n.length); } }
+    if (town.roster) { siteClock += dt; timber.update(dt, town.tick(), siteClock); jobs.frame(dt); fightHud(dt, s, modal); fireFrame(dt, focus); riftView.update(dt, fireSeconds, focus, hands.on ? hands.you : null); if (inGod) { const n = town.mirror.now ?? []; hud.now(n[0] ? happeningLine(n[0], town.roster, newsText()) : '', n.length); } }
     trafficView.update(camera, dt, tierName, pile);
     people.update(focus, camera, dt, stage.on ? 20 : inGod ? god.dist : openLv.size ? 24 : 40, simSpeed);    // close in a room: faces, not weather signs
     chatter.update(dt, inGod ? god.dist : 40, simSpeed);
@@ -903,6 +960,24 @@ async function boot() {
       indoors: { open: interiors.stats.open, tris: interiors.stats.tris, parts: interiors.stats.parts, drawn: people.stats.indoors, parked: parkedRows.length, lv: godLv, building: godBuilding }, hands: hands.state(), god: { yaw: +god.yaw.toFixed(2), dist: +god.dist.toFixed(1), target: [+god.target.x.toFixed(1), +god.target.z.toFixed(1)], selected: game.selected, moved: god.moved }, household: game.household?.title ?? null, talk: { ready: !!talk?.ready, lines: chatter.stats.lines, spoken: chatter.stats.spoken, voices: voice.spoken } };
   }
 
+  /** The three buttons on keys and pad, the mode of the on-screen ones, and the row of people you could swap to. */
+  let fJump = false, fBoost = false, fSwap = 0, wasFight = false;
+  function fightHud(dt, s, modal) {
+    const on = hands.on && !hands.car && !!jobs.fightOf(hands.me);
+    hhud.radio(hands.on && !!town.roster.jobs[town.roster.people[hands.me]?.job]?.beat);
+    if (on !== wasFight) { wasFight = on; touch.mode(on ? 'fight' : game.driving ? 'car' : 'foot'); if (!on) hhud.fightCrew([], () => {}); }
+    if (!on) { fJump = s.jump; fBoost = s.boost; return; }
+    const f = jobs.fightOf(hands.me), S = town.roster.monsters.skills[town.roster.people[hands.me].job] ?? town.roster.monsters.skills.default, tps = town.roster.clock.ticksPerSecond, tick = town.mirror.t;
+    touch.skillInfo(S.name, Math.max(0, (f.F.s - tick) / tps), Math.max(0, (f.F.d - tick) / tps));
+    if (!modal) {
+      if (s.jump && !fJump) jobs.dodge();
+      if (s.boost && !fBoost && s.device === 'pad') jobs.skill();
+      if (s.hitch) { const ids = [...hands.party.keys()]; if (ids.length) { fSwap = (fSwap + 1) % ids.length; hands.swapTo(ids[fSwap]); } }
+    }
+    fJump = s.jump; fBoost = s.boost;
+    hhud.fightCrew([...hands.party.keys()].map(id => { const r = town.mirror.people.get(id)?.fg; return { id, name: shortName(id), hp: r?.hp ?? 1, max: r?.max ?? 1, down: !!r?.down }; }), id => hands.swapTo(id));
+    void dt;
+  }
   const engineVoice = def => (def.id === 'motorcycle' ? 'bike' : /truck|ambulance/.test(def.id) ? 'truck' : 'car');
   // ---- fire: what the sim says is burning, on screen and in your ears
   let fireSeconds = 0, fireLoop = false, hoseClock = 0;
@@ -925,7 +1000,7 @@ async function boot() {
     const heard = (x, z) => { const d = Math.hypot(x - c.x, z - c.z); if (loud === null || d < loud) loud = d; };
     for (const car of cars.cars) { if (!car.siren) continue; const q = cars.pose(car, {}); sirenList.push(q); heard(q.x, q.z); }
     // a live engine: where the picture is this frame. The sim's copy of a live car is four updates a second behind, which is why the lights trailed the truck
-    for (const r of town.mirror.live) if (r[1] === 'fire_truck' && (town.mirror.fires?.some(F => F.call?.engine === r[7]))) { const car = cars.byLive.get(r[0]), q = car ? cars.pose(car, {}) : { x: r[2], y: feet.ground(r[2], r[3]), z: r[3], yaw: r[4] }; sirenList.push(q); heard(q.x, q.z); }
+    for (const r of town.mirror.live) if (r[9] || (r[1] === 'fire_truck' && (town.mirror.fires?.some(F => F.call?.engine === r[7])))) { const car = cars.byLive.get(r[0]), q = car ? cars.pose(car, {}) : { x: r[2], y: feet.ground(r[2], r[3]), z: r[3], yaw: r[4] }; sirenList.push(q); heard(q.x, q.z); }
     for (const F of town.mirror.fires ?? []) if (F.call?.st === 'scene' && F.call.live == null) sirenList.push({ x: F.call.spot.x, y: feet.ground(F.call.spot.x, F.call.spot.z), z: F.call.spot.z, yaw: F.call.spot.yaw });
     for (let i = magic.length - 1; i >= 0; i--) { magic[i].left -= dt; if (magic[i].left <= 0) magic.splice(i, 1); }
     fireView.update(dt, fireSeconds, c, openLv, streamList, sirenList, magic);
@@ -1056,6 +1131,8 @@ async function boot() {
     /** The iPhone list. */
     garages: () => world.buildings.filter(b => b.garage).map(b => { const p = plans(b.id), r = p.rooms.find(q => q.kind === 'garage'), d = p.doors.find(q => q.kind === 'garage'); return { id: b.id, w: r.x1 - r.x0, d: r.z1 - r.z0, doorW: d.w, doorH: d.h }; }), parkedRows: () => parkedRows,
     audio: () => wake.contexts, audioStates: () => wake.states(), engineVoices: () => (game.driving ? 1 : 0), carHint: () => document.querySelector('.od-hhint')?.textContent ?? '', godDist: () => god.dist, selectedSeen: () => { const q = people.selectedSpot; return q ? project(q.x, q.y + 1, q.z) : null; }, carDims: () => Object.fromEntries([...types].map(([id, t]) => [id, { len: t.len, width: t.width, height: t.height }])), recSpot: () => { const r = [...hands.recs.values()].at(-1); if (!r) return null; const t = r.veh.rb.translation(); return { x: t.x, y: t.y, z: t.z, id: r.id, model: r.model, drawn: cars.byLive.get(r.id)?.fade, v: r.veh.forwardSpeed() }; }, veiled: () => [...veil.values()].map(r => ({ id: r.b.id, k: +r.k.toFixed(2) })), buildingHeight: () => worldView.buildingHeight, lightGap: () => { const out = []; for (const l of fireView.lastLights) { const r = [...hands.recs.values()].find(x => x.model === 'fire_truck'); if (r) { const t = r.veh.rb.translation(); out.push(Math.hypot(l.x - t.x, l.z - t.z)); } } return out; }, spawnParked: (model, x, z, yaw = 0) => { const def = vdefs.get(model), y = Math.max(feet.ground(x, z), world.heightAt(x, z)) + (types.get(model)?.lift ?? 0.6) + 0.1, veh = drive.spawn(def, { x, y, z, yaw, v: 0 }); parkedTests.push(veh); return parkedTests.length - 1; }, parkedSpot: i => { const b = parkedTests[i], t = b.rb.translation(), l = b.rb.linvel(); return { x: +t.x.toFixed(2), y: +t.y.toFixed(2), z: +t.z.toFixed(2), v: +b.forwardSpeed().toFixed(2), ly: +l.y.toFixed(2), sleep: b.rb.isSleeping() }; },
+    /** M9. */
+    calls: () => town.mirror.calls, rifts: () => town.mirror.rifts, riftSites: () => town.roster.riftSites, riftView: () => riftView.state(), radio: () => radioMenu(), startRift: o => town.cmd({ kind: 'startRift', ...o }), startCall: k => town.cmd({ kind: 'startCall', call: k }), fightOf: id => jobs.fightOf(id), useKey: () => hands.use(), skill: () => jobs.skill(), dodge: () => jobs.dodge(), facePos: () => ({ x: hands.you.x, z: hands.you.z, lv: hands.you.lv }), sweepRift() { frozen = true; const out = [], R = town.mirror.rifts[0]; for (const d of [12, 26, 60]) for (let k = 0; k < 4; k++) { god.goTo(R.x, R.z, d); god.yaw = k * Math.PI / 2; game.screen = 'god'; god.active = true; frame(performance.now(), { fixedDt: 0.26 }); frame(performance.now(), { fixedDt: 0.26 }); out.push({ d, k, draws: renderer.info.render.calls, tris: renderer.info.render.triangles, bodies: people.stats.bodies, standIns: people.stats.standIns, monsters: riftView.stats.monsters }); } god.yaw = 0; frozen = false; out.sort((a, b) => b.draws - a.draws || b.tris - a.tris); return { worstDraws: out[0], worstTris: out.slice().sort((a, b) => b.tris - a.tris)[0], views: out.length }; },
     /** M5. */
     fires: () => town.mirror.fires, burnt: () => town.mirror.burnt, fireDrawn: () => interiors.drawnBurn(), fireStats: () => fireView.stats, startFire: (building, opts = {}) => town.cmd({ kind: 'startFire', building, ...opts }), moment: () => momentCard.state(), momentShow: m => momentCard.show(m), momentJump: () => momentCard.jump(), startRoom: async (id, who) => { const p = plans(id), a = (await town.inspect(who))?.act, row = a && a.spot != null && a.spot !== -1 ? (a.spot >= 0 ? p.slots[a.spot] : p.floor[-2 - a.spot]) : null; return row?.room ?? (p.rooms.find(r => r.kind === 'living') ?? p.rooms[0]).id; }, routeMe: (x, z) => hands.routeTo({ x, z }), spraying: () => jobs.spraying, loadSaveBytes: async bytes => { saves.write(bytes, { household: 0, name: 'Old save', day: 0, minute: 0 }); await game.resume(); }, hydrants: () => world.hydrants, roadPath: (x0, z0, x1, z1) => { const nodeAt = (x, z) => roads.nodes.reduce((b, n) => ((n.x - x) ** 2 + (n.z - z) ** 2 < (b.x - x) ** 2 + (b.z - z) ** 2 ? n : b)); return roads.route(nodeAt(x0, z0).id, nodeAt(x1, z1).id).points; }, cmd: c => town.cmd(c), printSheet: () => town.cmd({ kind: 'printSheet' }), news: () => newsText(),
     /** Draw calls and triangles round a burning building, from every side, close and far, at the worst moment the sim can give. */
@@ -1105,6 +1182,7 @@ async function boot() {
   const compass = (dx, dz) => ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][((Math.round(Math.atan2(dx, -dz) / (Math.PI / 4)) % 8) + 8) % 8];
   canvas.addEventListener('click', e => game.handsTap(e.clientX, e.clientY));
   addEventListener('keydown', e => { if (e.code === 'KeyJ' && momentCard.open && !/INPUT|TEXTAREA/.test(e.target?.tagName || '')) momentCard.jump(); });
+  addEventListener('keydown', e => { if (e.code === 'KeyR' && game.screen === 'hands' && !document.querySelector('.modal') && !/INPUT|TEXTAREA/.test(e.target?.tagName || '') && !e.repeat) { if (hands.on && jobs.fightOf(hands.me)) jobs.skill(); else if (town.roster.jobs[town.roster.people[hands.me]?.job]?.beat) radioMenu(); } if (/^Digit[1-4]$/.test(e.code) && game.screen === 'hands' && hands.on && jobs.fightOf(hands.me) && !document.querySelector('.modal')) { const id = [...hands.party.keys()][Number(e.code.slice(5)) - 1]; if (id !== undefined) hands.swapTo(id); } });
   addEventListener('keydown', e => { if (e.code === 'KeyC' && game.screen === 'hands' && !document.querySelector('.modal') && !/INPUT|TEXTAREA/.test(e.target?.tagName || '') && !e.repeat) spellMenu(); });
   addEventListener('keydown', e => { if (e.code === 'KeyP' && game.screen === 'hands' && !/INPUT|TEXTAREA/.test(e.target?.tagName || '') && !e.repeat) game.phoneOpen(); });
   document.getElementById('boot')?.remove();
@@ -1128,6 +1206,8 @@ async function boot() {
     window.gameEye.soak = soak;
   }
   fireView.warm(renderer, camera);
+  // the rift pool: after the first frame is up, a slice at a time, then every program compiled once, so no rift ever stalls the game with a shader build
+  riftView.build(() => new Promise(r => setTimeout(r, 0))).then(() => riftView.warm(renderer, camera)).catch(e => console.warn('[oddhaven] rift pool', e));
   requestAnimationFrame(loop);
 }
 function gpuName(r) { try { const gl = r.getContext(), d = gl.getExtension('WEBGL_debug_renderer_info'); return d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : null; } catch { return null; } }

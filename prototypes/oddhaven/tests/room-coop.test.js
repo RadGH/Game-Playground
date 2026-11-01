@@ -378,3 +378,25 @@ test('every command the page really sends gets through the door, exactly as it s
   assert.equal(cleanCommand({ kind: 'startFire', building: 'x' }), null); assert.ok(cleanCommand({ kind: 'startFire', building: 'x' }, { dev: true }));
   assert.equal(cleanCommand({ kind: 'carIn', who: 1, car: 2, crew: ['p1'] }).crew, undefined);
 });
+
+test('M9: the law and the rifts are the room\'s to rule on: nobody swings, books or buys with what is not theirs', () => {
+  const { room, players: [host, g] } = setup(), s = room.sim.state, off = s.people.find(p => p.job || true), other = s.people.find(p => p !== off && p.household !== off.household);
+  host.cmd({ kind: 'take', who: off.id }); g.cmd({ kind: 'take', who: other.id });
+  room.pump(clock += 300);
+  g.cmd({ kind: 'fight', who: off.id, verb: 'hit' }); assert.equal(denied(g), 'not yours');
+  g.cmd({ kind: 'law', who: off.id, verb: 'step', how: 'arrest' }); assert.equal(denied(g), 'not yours');
+  g.cmd({ kind: 'law', who: off.id, verb: 'take', id: 1 }); assert.equal(denied(g), 'not yours');
+  g.cmd({ kind: 'permit', who: off.id, permit: 'magic' }); assert.equal(denied(g), 'not yours');
+  const money = s.households[other.household].money;
+  g.cmd({ kind: 'permit', who: other.id, permit: 'magic' }); assert.equal(denied(g), 'spend', 'your own person, but the money is the host\'s to allow');
+  pump(room); assert.equal(s.households[other.household].money, money);
+  host.m({ type: 'perm', to: g.id, key: 'spend', on: true });
+  g.cmd({ kind: 'permit', who: other.id, permit: 'magic' }); pump(room);
+  assert.equal(s.households[other.household].money, money - data.law.permits.magic.fee);
+  // the commands a test or a dev server has are not on the list for a real one
+  const before = room.stats.bad;
+  g.cmd({ kind: 'startRift', now: true }); g.cmd({ kind: 'startCall', call: 'theft' });
+  assert.equal(room.stats.bad, before + 2, 'dropped before the sim saw them');
+  // an owner field from a browser is thrown away: the room stamps its own
+  g.m({ type: 'cmd', cmd: { kind: 'fight', who: off.id, verb: 'hit', owner: host.id } }); assert.equal(denied(g), 'not yours');
+});

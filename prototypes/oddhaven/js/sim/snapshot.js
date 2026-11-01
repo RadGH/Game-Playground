@@ -12,6 +12,8 @@ import { happening } from './happening.js';
 import { firesView, burntView } from './fire.js';
 import { weatherBits } from './gossip.js';
 import { signsView } from './threads.js';
+import { lawView } from './law.js';
+import { riftsView, fighting } from './rifts.js';
 
 /** The site as the page needs it: [st, cuts, logs, felled at, direction] a tree. */
 const siteView = (S, cars) => ({ trees: S.trees.map(tr => [tr.st, tr.cuts, tr.logs, tr.t, tr.dir]), landing: S.landing, cart: S.cart, deck: S.deck, benches: S.benches.map(b => [b.log, b.cuts, b.out, b.by]), rack: S.rack, yards: S.yards, made: S.made, trucks: Object.fromEntries(cars.filter(car => car.company).map(car => [car.id, car.load])) });
@@ -27,7 +29,7 @@ function tripView(trip) {
 /** `focus` (a room): what THIS client is looking at, so two players a town apart are not sent each other's streets. Without it, everything near the sim's focus. */
 export function createSnapshotter(sim, { focus = null } = {}) {
   const c = sim.context, last = new Map(), sentRoutes = new Set();
-  let beat = -Infinity, mechRev = -1, siteRev = -1, nowBeat = -1, nowSent = '', fireRev = -1, burnRev = -1, skyRev = -1, signRev = -1;
+  let hadRifts = false, lawSent = '', beat = -Infinity, mechRev = -1, siteRev = -1, nowBeat = -1, nowSent = '', fireRev = -1, burnRev = -1, skyRev = -1, signRev = -1;
 
   function snapshot(events = []) {
     const s = c.s, t = s.t, people = [], seen = new Set(), bucket = Math.floor(t / c.k.levels.everyTicks), l1Beat = bucket !== beat;   // not t % n: a fast run steps 16 ticks at once and could miss the beat for ever
@@ -70,8 +72,12 @@ export function createSnapshotter(sim, { focus = null } = {}) {
       const shift = p.sh ? 1 : 0;
       if (was.sh !== shift) row.sh = shift;
       if (was.we !== p.wear) row.we = p.wear;
+      const fg = p.fg ? `${p.fg.hp}|${p.fg.max}|${p.fg.down}|${p.fg.a}|${p.fg.s}|${p.fg.d}|${p.fg.dodge}` : '', hurt = dp1(p.hurt ?? 0), ans = p.beat ? p.beat.id : 0;
+      if (was.fg !== fg) row.fg = p.fg ? { hp: p.fg.hp, max: p.fg.max, down: p.fg.down, a: p.fg.a, s: p.fg.s, d: p.fg.d, dodge: p.fg.dodge, r: p.fg.r } : null;
+      if (was.hurt !== hurt) row.hurt = hurt;
+      if (was.ans !== ans) row.bt = ans;
       if (Object.keys(row).length > 1) people.push(row);
-      last.set(p.id, { lv: p.lv, a, at: p.at, tripKey, x, z, mood, w, ord, hold, sp, q, out, tk, cy, by, sh: shift, mw, stage, we: p.wear });
+      last.set(p.id, { lv: p.lv, a, at: p.at, tripKey, x, z, mood, w, ord, hold, sp, q, out, tk, cy, by, sh: shift, mw, stage, we: p.wear, fg, hurt, ans });
     }
     const gone = [];
     for (const id of last.keys()) if (!seen.has(id)) { gone.push(id); last.delete(id); }
@@ -85,7 +91,7 @@ export function createSnapshotter(sim, { focus = null } = {}) {
       cars.push([trip.id, model, trip.route, dp1(trip.s), dp1(trip.v), trip.state === 'flipped' ? 1 : trip.ghost > t ? 2 : 0, trip.driver, trip.car, (trip.yield ? 1 : 0) + (trip.siren ? 2 : 0)]);
     }
     for (const e of events) { const id = e.route ?? e.live?.route; if (id) wantRoute(id); }
-    const live = s.live.map(r => [r.id, r.model, r.x, r.z, r.yaw, r.v, r.driver, r.car, r.owner]);    // every player's cars, wherever they are: few, and a car is what you hit
+    const live = s.live.map(r => [r.id, r.model, r.x, r.z, r.yaw, r.v, r.driver, r.car, r.owner, r.siren ? 1 : 0]);    // every player's cars, wherever they are: few, and a car is what you hit
     const parked = [];
     s.cars.forEach((car, i) => { if (carSent[i] !== car.at) { carSent[i] = car.at; parked.push([i, car.at, car.model]); } });
     const snap = { type: 'snap', t, day: c.clock.day(t), minute: Math.floor(c.clock.minute(t)), people, gone, cars, live, events };
@@ -93,6 +99,10 @@ export function createSnapshotter(sim, { focus = null } = {}) {
     if (mechRev !== c.mechRev) { mechRev = c.mechRev; snap.mech = s.mech; }
     if (fireRev !== c.fireRev && l1Beat) { fireRev = c.fireRev; snap.fires = firesView(c); }
     if (burnRev !== c.burnRev && l1Beat) { burnRev = c.burnRev; snap.burnt = burntView(c); }
+    // a fight goes every tick, to whoever is near enough to see it; everything else about the law and the rifts once a second
+    if (s.rifts.list.length) { const near = fighting(c) && s.rifts.list.some(R => points.some(f => Math.hypot(R.x - f.x, R.z - f.z) < 500)); if (near || l1Beat) snap.rifts = riftsView(c); } else if (hadRifts) snap.rifts = [];
+    hadRifts = s.rifts.list.length > 0;
+    if (l1Beat) { const text = JSON.stringify(lawView(c)); if (text !== lawSent) { lawSent = text; snap.calls = JSON.parse(text); } }
     if (skyRev !== c.skyRev && l1Beat) { skyRev = c.skyRev; snap.sky = c.sky; }
     if (signRev !== c.signRev && l1Beat) { signRev = c.signRev; snap.signs = signsView(c); }
     if (s.sites && siteRev !== c.siteRev) {       // a few hundred bytes, and only when something on the site moved; far away, once a second
@@ -111,19 +121,21 @@ export function createSnapshotter(sim, { focus = null } = {}) {
     pending.set(id, { points: r.points, length: r.length, cum: r.cum, steps: r.steps.map(st => ({ edge: st.edge, fwd: st.fwd, start: st.start, len: st.len })) });
   }
   /** Forget what was sent: the next snapshot is whole (a new client, or a reconnect). */
-  const resend = () => { last.clear(); sentRoutes.clear(); pending.clear(); beat = -Infinity; mechRev = -1; siteRev = -1; fireRev = -1; burnRev = -1; skyRev = -1; signRev = -1; nowBeat = -1; nowSent = ''; carSent.length = 0; };
+  const resend = () => { last.clear(); sentRoutes.clear(); pending.clear(); beat = -Infinity; mechRev = -1; siteRev = -1; fireRev = -1; burnRev = -1; skyRev = -1; signRev = -1; nowBeat = -1; nowSent = ''; lawSent = ''; hadRifts = true; carSent.length = 0; };
   return { snapshot, resend };
 }
 
 /** The client's side: apply snapshots to a plain mirror of the visible town. */
 export function createMirror() {
-  const mirror = { t: 0, day: 0, minute: 0, people: new Map(), cars: [], live: [], routes: new Map(), mech: {}, parked: new Map(), site: null, now: [], fires: [], burnt: {}, sky: [], signs: [] };
+  const mirror = { t: 0, day: 0, minute: 0, people: new Map(), cars: [], live: [], routes: new Map(), mech: {}, parked: new Map(), site: null, now: [], fires: [], burnt: {}, sky: [], signs: [], rifts: [], calls: [] };
   mirror.apply = snap => {
     mirror.t = snap.t; mirror.day = snap.day; mirror.minute = snap.minute; mirror.cars = snap.cars; mirror.live = snap.live || [];
     for (const row of snap.people) { const had = mirror.people.get(row.i); if (had) Object.assign(had, row); else mirror.people.set(row.i, { ...row }); }
     for (const id of snap.gone) mirror.people.delete(id);
     if (snap.mech) mirror.mech = snap.mech;
     if (snap.fires) mirror.fires = snap.fires;
+    if (snap.rifts) mirror.rifts = snap.rifts;
+    if (snap.calls) mirror.calls = snap.calls;
     if (snap.burnt) mirror.burnt = snap.burnt;
     if (snap.sky) mirror.sky = snap.sky;
     if (snap.signs) mirror.signs = snap.signs;
@@ -147,11 +159,11 @@ export function rosterOf(c) {
     clock: { ticksPerSecond: c.clock.tps, ticksPerDay: c.clock.ticksPerDay, minutesPerTick: c.clock.minPerTick },
     needs: c.needIds,
     households: s.households.map(h => householdRow(c, h)),
-    fireWork: c.k.fire,
+    fireWork: c.k.fire, lawWork: c.k.law, riftWork: c.k.rifts, law: c.d.law, monsters: c.d.monsters, riftSites: c.town.riftSites ?? [],
     people: s.people.map(personRow),
     places: c.places.map(p => ({ id: p.id, building: p.building, unit: p.unit, kind: p.kind, role: p.role, x: p.x, z: p.z, zone: p.zone, slots: p.caps, hours: p.hours, tags: p.tags, name: p.name, lv: p.spotLv ?? 0 })),
     actions: Object.fromEntries(Object.values(c.actionById).map(a => [a.id, { label: a.label, verb: a.verb || a.label, tags: a.tags || [], site: a.site, minutes: a.minutes, cost: a.cost || 0, outdoors: !!a.outdoors }])),
-    jobs: Object.fromEntries(Object.values(c.jobById).map(j => [j.id, { title: j.title, skill: j.skill, physical: j.physical, chain: j.chain ?? null, pay: j.payPerHour, shifts: j.shifts }])),
+    jobs: Object.fromEntries(Object.values(c.jobById).map(j => [j.id, { title: j.title, skill: j.skill, physical: j.physical, chain: j.chain ?? null, beat: j.beat ?? null, pay: j.payPerHour, shifts: j.shifts }])),
     work: c.k.work,
     stir: Object.fromEntries(Object.entries(c.d.stir.kinds).map(([id, r]) => [id, r.label])),
     quirkLabels: Object.fromEntries(Object.values(c.quirkById).map(q => [q.id, q.label])), scenes: c.d.social.scenes, stirScene: c.d.social.stirScene, spells: c.d.social.spells, raceMoods: Object.fromEntries(Object.entries(c.d.social.raceMoods).map(([id, r]) => [id, r.label])),
@@ -179,6 +191,6 @@ export function inspectPerson(c, id) {
   const feelings = Object.entries(p.f).map(([o, row]) => ({ person: Number(o), ...Object.fromEntries(names.map((n, i) => [n, row[i]])) }));
   return {
     id, race: raceMood(c, p), bits: weatherBits(c, p), rel: partnerId(c, id), hushed: p.hu > s.t, spellReady: !(p.sp > s.t), wrong: Math.round(wrongChance(c, p) * 100), spells: spellChoices(c, p, near(c, p)), needs: Object.fromEntries(c.needIds.map((n, i) => [n, dp2(peekNeeds(c, p)[i])])), mood: dp2(p.mood), moodlets: p.moodlets, orders: p.orders,
-    act: p.act, at: p.at, trip: p.trip, hurt: p.hurt ?? 0, call: p.call ?? null, carry: p.carry ?? null, sh: p.sh ?? null, tally: p.tally ?? null, cars: h.cars.map(id => ({ id, model: s.cars[id].model, at: s.cars[id].at })), hold: p.hold ?? null, diary: p.diary ?? [], level: p.lv, shifts: p.shifts, xp: p.xp, money: h.money, bill: h.bill, autonomy: h.autonomy, feelings,
+    act: p.act, at: p.at, trip: p.trip, hurt: p.hurt ?? 0, call: p.call ?? null, beat: p.beat ?? null, duty: p.duty ?? null, rap: p.rap ?? [], permits: p.permits ?? {}, fg: p.fg ?? null, carry: p.carry ?? null, sh: p.sh ?? null, tally: p.tally ?? null, cars: h.cars.map(id => ({ id, model: s.cars[id].model, at: s.cars[id].at })), hold: p.hold ?? null, diary: p.diary ?? [], level: p.lv, shifts: p.shifts, xp: p.xp, money: h.money, bill: h.bill, autonomy: h.autonomy, feelings,
   };
 }

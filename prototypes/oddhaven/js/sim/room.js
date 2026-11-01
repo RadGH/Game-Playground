@@ -163,7 +163,8 @@ export function createRoom({ data, town, seed = 1, save = null, paused = false, 
       case 'addPerson': return P.settings || (!cl.brought && cmd.household == null) ? null : 'settings';
       case 'summon': case 'liveAdd': return P.drive ? null : 'drive';
       case 'swap': return !P.drive && p?.hold?.car >= 0 ? 'drive' : null;
-      case 'work': case 'fire': case 'wear': case 'press': case 'plate': case 'cast': return mine ? null : 'not yours';
+      case 'work': case 'fire': case 'wear': case 'press': case 'plate': case 'cast': case 'law': case 'fight': return mine ? null : 'not yours';
+      case 'permit': if (!mine && !own) return 'not yours'; return P.spend ? null : 'spend';
       case 'liveDrop': return s.live.find(r => r.id === cmd.id)?.owner === cl.id ? null : 'not yours';
       default: return null;
     }

@@ -17,6 +17,8 @@ import { settle } from './needs.js';
 import { spotInWorld } from './spots.js';
 import { pauseForTake, shiftSwitch, backToWork, clockOut, addTruck } from './work.js';
 import { fireTaken, workerSpot, callSwitch, backToFire, engineTaken, engineBack } from './fire.js';
+import { lawTaken, backToBeat, dutyRelease } from './law.js';
+import { fightTaken, backToFight } from './rifts.js';
 
 const dist = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 
@@ -67,8 +69,10 @@ function take(c, cmd, refuse) {
   settle(c, p);
   shiftSwitch(c, p, false);
   const onSite = p.act?.a === 'site_work' ? pauseForTake(c, p) : null;     // a worker stays where they are, with what they have in their arms
-  const onFire = p.act?.a === 'fire_work' ? workerSpot(c, p) : null, carrier = p.act?.a === 'carried' ? c.s.people[p.act.by] : null, cab = p.trip?.mode === 'aboard' ? s.live.find(r => r.id === p.trip.id) : null, up = p.wlv ?? 0;
+  const onFire = p.act?.a === 'fire_work' || p.act?.a === 'police_work' || p.act?.a === 'fight_work' ? workerSpot(c, p) : null, carrier = p.act?.a === 'carried' ? c.s.people[p.act.by] : null, cab = p.trip?.mode === 'aboard' ? s.live.find(r => r.id === p.trip.id) : null, up = p.wlv ?? 0;
   fireTaken(c, p);
+  lawTaken(c, p);
+  fightTaken(c, p);
   let pos = null, to = -1, drive = null, inside = -1, ride = null;
   // indoors they stay where they are: in the room, on their floor, not on the doorstep
   const room = p.act ? spotInWorld(c.places[p.act.place], p.act.spot) : null;
@@ -123,6 +127,7 @@ function nextStop(c, p) {
   const h = p.hold;
   if (h.to >= 0) return h.to;
   if (p.call) { const C = c.s.fire.calls.find(x => x.id === p.call.id); if (C) return c.s.fire.fires.find(f => f.id === C.fire)?.place ?? p.home; }
+  if (p.beat) { const C = c.s.law.calls.find(x => x.id === p.beat.id); if (C) return C.place; }
   const shift = nextShift(c, p);
   return shift && c.s.t >= shift.leave - c.clock.ticks(c.k.schedule.earlyMinutes) ? p.work : p.home;
 }
@@ -149,8 +154,8 @@ function carFetched(c, row) {
   if (row.car >= 0) {
     const car = s.cars[row.car], h = s.households[car.household];
     car.at = car.base ?? h.home;
-    if (!car.engine && !row.comp) charge(c, h, c.k.control.carFetchInvoice, 'tow');       // `comp`: brought out by a guest who may not spend this household's money
-    if (!car.engine && !row.comp) log(c, 'fetched', { who: ownedBy(c, row.owner).find(p => p.hold.kind === 'you')?.id ?? car.driver, household: h.id, amount: c.k.control.carFetchInvoice });
+    if (!car.engine && !car.van && !row.comp) charge(c, h, c.k.control.carFetchInvoice, 'tow');       // `comp`: brought out by a guest who may not spend this household's money
+    if (!car.engine && !car.van && !row.comp) log(c, 'fetched', { who: ownedBy(c, row.owner).find(p => p.hold.kind === 'you')?.id ?? car.driver, household: h.id, amount: c.k.control.carFetchInvoice });
   }
   say(c, 'car.gone', { live: row.id });
 }
@@ -170,6 +175,7 @@ function letGo(c, p) {
   s.held = s.held.filter(id => id !== p.id);
   shiftSwitch(c, p, true);
   callSwitch(c, p, true);
+  dutyRelease(c, p);
   p.since = t;
   return h;
 }
@@ -181,6 +187,7 @@ function releaseOnFoot(c, p) {
   p.goal = h.goal;
   if (backToWork(c, p, h)) { p.goal = null; return; }     // on the site in shift time: straight back to it, from where they stand
   if (backToFire(c, p, h)) { p.goal = null; return; }     // the same on a fire
+  if (backToBeat(c, p, h) || backToFight(c, p, h)) { p.goal = null; return; }      // and on a call, and at a rift
   // still riding: back to being a passenger, and the car carries them on to wherever it was going
   if (h.ride >= 0) {
     const tr = c.s.trips.find(x => x.id === h.ride);
@@ -321,7 +328,7 @@ function summon(c, cmd, refuse) {
   if (!car) return refuse('no such car');
   if (car.at < 0) return refuse('that car is out');
   if (s.live.filter(r => r.owner === owner).length >= k.maxLiveCars) return refuse('too many cars out');
-  if (!ownedBy(c, owner).some(p => p.household === car.household || p.van === car.id)) return refuse('not your car');
+  if (!ownedBy(c, owner).some(p => (p.household === car.household && !car.van) || p.van === car.id || (car.van && car.base === p.work))) return refuse('not your car');
   car.at = -1;
   const row = addLive(c, { car: car.id, model: car.model, seats: seatsOf(c, car.model), owner, x: cmd.x, z: cmd.z, yaw: cmd.yaw ?? 0, ...(cmd.comp ? { comp: true } : null) });
   log(c, 'summoned', { who: ownedBy(c, owner).find(p => p.hold.kind === 'you')?.id ?? car.driver, model: car.model, household: car.household });

@@ -20,7 +20,7 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
   const mark = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.62, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd23c', transparent: true, opacity: 0.9, depthTest: false }));
   mark.visible = false; mark.renderOrder = 4; scene.add(mark);
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
-  let clock = 0, path = null, seats = new Map(), camX = 0, camZ = 0, camY = 0, askedAt = 0, asking = -1, stopping = false, camD = CAM.near;
+  let lastAim = null, clock = 0, path = null, seats = new Map(), camX = 0, camZ = 0, camY = 0, askedAt = 0, asking = -1, stopping = false, camD = CAM.near;
 
   const self = {
     jobs: null, on: false, me: -1, car: null, view: 'near', yaw: 0, feet, you, party, recs, stats: { catchUps: 0, tapWalks: 0, summons: 0 }, hopMs: 0, moved: 0,
@@ -144,12 +144,13 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
         if (self.seatIn != null) { const c = cars.byLive.get(self.seatIn); if (c) { cars.pose(c, out); out.y += types.get(c.type)?.lift ?? 0; out.car = c; out.seat = self.seatNo; out.anim = 'sit'; out.walking = false; out.k = 1; return out; } }
         if (self.riding != null) { const c = cars.byTrip.get(self.riding); if (c) { cars.pose(c, out); out.y += types.get(c.type)?.lift ?? 0; out.car = c; out.seat = 1; out.anim = 'sit'; out.walking = false; out.k = 1; return out; } }
         const row = town.mirror.people.get(id);
-        out.x = you.x; out.y = feet.ground(you.x, you.z, you.lv); out.z = you.z; out.yaw = you.yaw; out.walking = you.speed > 0.1; out.carry = row?.cy ?? null; out.anim = you.clipT > 0 ? you.clip : self.jobs?.spraying ? 'lifeHose' : row?.cy && row.cy !== 'hose' ? (out.walking ? 'lifeCarry' : 'lifeLift') : out.walking ? 'walk' : 'idle'; out.speed = you.speed; out.k = 1; out.car = null; out.lv = you.lv; out.inside = !!feet.inside(you.x, you.z); return out;
+        out.x = you.x; out.y = feet.ground(you.x, you.z, you.lv); out.z = you.z; out.yaw = you.yaw; out.walking = you.speed > 0.1; out.carry = row?.cy ?? null; out.lie = !!row?.fg?.down; out.anim = row?.fg?.down ? 'lifeSleep' : you.clipT > 0 ? you.clip : self.jobs?.spraying ? 'lifeHose' : row?.cy && row.cy !== 'hose' ? (out.walking ? 'lifeCarry' : 'lifeLift') : out.walking ? 'walk' : 'idle'; out.speed = you.speed; out.k = 1; out.car = null; out.lv = you.lv; out.inside = !!feet.inside(you.x, you.z); return out;
       }
       const f = party.get(id); if (!f) return null;
       if (f.car >= 0 && recs.get(f.car)) return seat(out, recs.get(f.car), f.seat);
       if (f.car >= 0 && cars.byLive.get(f.car)) { const c = cars.byLive.get(f.car); cars.pose(c, out); out.y += types.get(c.type)?.lift ?? 0; out.car = c; out.seat = f.seat; out.anim = 'sit'; out.walking = false; out.speed = 0; out.k = 1; return out; }
-      out.x = f.x; out.y = feet.ground(f.x, f.z, f.lv ?? 0); out.z = f.z; out.yaw = f.yaw; out.walking = f.speed > 0.1; out.anim = out.walking ? 'walk' : 'idle'; out.speed = f.speed; out.k = f.k; out.car = null; out.lv = f.lv ?? 0; out.inside = !!feet.inside(f.x, f.z);
+      const frow = town.mirror.people.get(id);
+      out.x = f.x; out.y = feet.ground(f.x, f.z, f.lv ?? 0); out.z = f.z; out.yaw = f.yaw; out.walking = f.speed > 0.1; out.lie = !!frow?.fg?.down; out.anim = frow?.fg?.down ? 'lifeSleep' : f.clipT > 0 ? f.clip : out.walking ? 'walk' : 'idle'; out.speed = f.speed; out.k = f.k; out.car = null; out.lv = f.lv ?? 0; out.inside = !!feet.inside(f.x, f.z);
       return out;
     },
     /** Sim news, in order. */
@@ -163,7 +164,7 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
       else if (e.kind === 'car.summoned') summoned(e);
       else if (e.kind === 'car.seat') seated(e);
       else if (e.kind === 'car.full') { const f = party.get(e.who); if (f) { f.toCar = -1; ui.say(`No seat for ${ui.nameOf(e.who)}. They will walk.`); } else ui.say('That car is full.'); }
-      else if (e.kind === 'swapped') swapped(e);
+      else if (e.kind === 'swapped') { if (e.from !== undefined) swapped(e); }      // the log's copy of the same news carries no `from`: it once put a nameless follower in the party
       else if (e.kind === 'ride.out' && e.who === self.me) rideOver();
       else if (e.kind === 'mech.paid' && e.who === self.me) ui.say(`You found ${e.amount} coins.`);
       else if (e.kind === 'mech.empty' && e.who === self.me) ui.say('Empty. Somebody got here first.');
@@ -176,7 +177,7 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
       for (const r of recs.values()) carPose(r, dt);
       if (!self.on) return;
       if (s.use && !modal) self.use();
-      if (self.car) { const p = self.car.veh.rb.translation(); you.x = p.x; you.z = p.z; you.speed = 0; } else if (self.seatIn != null) {
+      if (town.mirror.people.get(self.me)?.fg?.down) { you.speed = 0; path = null; } else if (self.car) { const p = self.car.veh.rb.translation(); you.x = p.x; you.z = p.z; you.speed = 0; } else if (self.seatIn != null) {
         const c = cars.byLive.get(self.seatIn);
         if (c) { const q = cars.pose(c, spotOut); you.x = q.x; you.z = q.z; you.yaw = q.yaw; } you.speed = 0;
       } else if (self.riding != null) {
@@ -185,6 +186,7 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
       } else if (!modal) walk(dt, s); else you.speed = 0;
       you.y = feet.ground(you.x, you.z, you.lv);
       you.clipT = Math.max(0, (you.clipT ?? 0) - dt);
+      if (you.dashT > 0 && !self.car) { you.dashT -= dt; feet.step(you, Math.sin(you.dashYaw), Math.cos(you.dashYaw), 13, dt); }
       trail.push(you.x, you.z);
       if (!self.car && self.riding == null && self.seatIn == null) plates();
       let i = 0;
@@ -209,6 +211,10 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
     toggleView() { if (self.car) drive.setView(drive.view === 'top' ? 'chase' : 'top'); else self.view = self.view === 'near' ? 'far' : 'near'; },
     /** Play a clip for a moment: a swing, a lever. */
     clip(name) { you.clip = name; you.clipT = SWING_CLIP_SECONDS; },
+    /** A dodge: a quick step along the stick, or away from the nearest thing, a moment's speed. The sim decides whether it worked. */
+    dash() { you.dashT = 0.24; you.dashYaw = lastAim ?? you.yaw + Math.PI; },
+    /** A friend in a fight: the page walks them in, the sim lands their blows. */
+    partyClip(id, name) { const f = party.get(id); if (f) { f.clip = name; f.clipT = SWING_CLIP_SECONDS; } },
     syncNow() { sync(true); },
     settleCars() { for (const r of recs.values()) carPose(r, 0); },
     /** Numbers for gameEye and the tests. */
@@ -476,7 +482,8 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
     if (m <= 0.1 && !path && self.followOn && followLeader(dt)) return;
     if (m > 0.1) {
       path = null; mark.visible = false;
-      const cy = town.mirror.people.get(self.me)?.cy, d = moveFromInput(s.mx, s.my, self.yaw), load = cy && cy !== 'hose' ? CARRY_PACE : 1, aim = self.jobs?.spraying ? SPRAY_PACE : 1;     // a log on your shoulder slows you down; a live hose all but stops you, and the stick steers it
+      const cy = town.mirror.people.get(self.me)?.cy, d = moveFromInput(s.mx, s.my, self.yaw); lastAim = Math.atan2(d.x, d.z);
+      const load = cy && cy !== 'hose' ? CARRY_PACE : 1, aim = self.jobs?.spraying ? SPRAY_PACE : 1;     // a log on your shoulder slows you down; a live hose all but stops you, and the stick steers it
       feet.step(you, d.x, d.z, (s.boost ? PACE.walk : PACE.run) * Math.min(1, m) * load * aim, dt);
       self.moved += you.speed * dt;
     } else if (path) {
@@ -498,6 +505,8 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
     f.k = 0.02; f.x = q.x; f.z = q.z; f.stuck = 0; f.speed = 0; f.cool = 4; feet.out(f);
   }
   function follow(f, i, dt) {
+    f.clipT = Math.max(0, (f.clipT ?? 0) - dt);
+    if (f.car < 0 && fightStep(f, dt)) return;
     if (f.car >= 0) { const r = recs.get(f.car); if (r) { const p = r.veh.rb.translation(); f.x = p.x; f.z = p.z; } return; }
     f.k = Math.min(1, f.k + dt * 3);
     f.cool = Math.max(0, f.cool - dt);
@@ -519,6 +528,16 @@ export function createHands({ THREE, scene, camera, town, world, net, drive, car
     const x0 = f.x, z0 = f.z;
     feet.step(f, dx, dz, Math.min(PACE.catchUpRun, d * 2.4), dt);
     if (Math.hypot(f.x - x0, f.z - z0) < 0.25 * dt && d > 2) f.stuck += dt; else f.stuck = Math.max(0, f.stuck - dt);
+  }
+  /** A friend at a rift: the page walks them to the nearest thing and the sim lands the blow. True while there is one. */
+  function fightStep(f, dt) {
+    const row = town.mirror.people.get(f.id); if (!row?.fg) return false;
+    if (row.fg.down) { f.speed = 0; return true; }
+    const R = town.mirror.rifts?.find(q => q.id === row.fg.r); if (!R?.M.length) return false;
+    let best = null, d = 1e9; for (const m of R.M) { const e = Math.hypot(m[2] - f.x, m[3] - f.z); if (e < d) { d = e; best = m; } }
+    if (d < 2.3) { f.speed = 0; f.yaw = Math.atan2(best[2] - f.x, best[3] - f.z); return true; }
+    feet.step(f, best[2] - f.x, best[3] - f.z, PACE.catchUpRun, dt);
+    return true;
   }
   function carPose(r, dt) {
     const t = r.veh.rb.translation(), q = r.veh.rb.rotation(), fw = qrot(q, { x: 0, y: 0, z: 1 }), rt = qrot(q, { x: 1, y: 0, z: 0 }), f = r.c.fixed, lift = types.get(r.model)?.lift ?? 0;

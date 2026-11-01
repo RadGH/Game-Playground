@@ -13,7 +13,7 @@ export function createClock() {
     sample(t0, at, t1) {
       const rtt = t1 - t0, off = at - (t0 + t1) / 2;
       age++;
-      if (offset === null || rtt <= best * 1.15) { offset = offset === null ? off : offset + (off - offset) * 0.3; best = Math.min(best, rtt); }
+      if (offset === null || rtt < best) { offset = off; best = rtt; } else if (rtt <= best * 1.15) offset += (off - offset) * 0.3;       // a faster trip is simply a better measurement: the first ping can land on a page that is still loading
       if (age > 30) { best *= 1.1; age = 0; }      // the line may have got slower for good: let a worse number count, slowly
     },
     now: t => t + (offset ?? 0),

@@ -68,13 +68,13 @@ export function createRailCars({ rails, routes, types, fallback = 'sedan', groun
         if (e.kind === 'took.done' && e.live) { const c = self.toLive(e.live); if (e.owner !== self.owner) self.goRemote(c, now, { ...c.fixed, v: e.live.v }); }
         else if (e.kind === 'car.back') self.toRail(e);
         else if (e.kind === 'car.gone') self.dropLive(e.live);
-        else if ((e.kind === 'owner.moved' && e.live) || e.kind === 'car.owner') { const c = byLive.get(e.live.id); if (c && e.to === self.owner) { c.remote = false; c.track = null; } else if (c && e.from === self.owner) self.goRemote(c, e.at || now, e.live); }
+        else if ((e.kind === 'owner.moved' && e.live) || e.kind === 'car.owner') { const c = byLive.get(e.live.id); if (c && e.to === self.owner) { c.remote = false; c.track = null; } else if (c && e.from !== e.to && c.remote !== false || c && e.from === self.owner) { c.track = null; self.goRemote(c, e.at || now, e.live); } }      // a new driver: a new track, on the room's own time. A stamp from this page's guess at that time could sit ahead of every report the new driver sends
       }
       // other players' cars: drawn where their browser says, on the room's clock. A car nobody has spoken for lately gets its place from the sim
       const others = new Set();
       for (const [id, model, x, z, yaw, v, , , owner] of snap.live || []) {
+        others.add(id);       // listed is alive, whoever it says owns it: a snapshot sent just before a hand-over can land just after it, and still call the car ours
         if (owner === self.owner) continue;
-        others.add(id);
         let c = byLive.get(id);
         if (!c) c = self.goRemote(self.addLive({ id, type: types.has(model) ? model : fallback, tint: id * 13, pose: { x, y: groundAt(x, z), z, yaw }, remote: true }), now, { x, z, yaw, v });
         // only if its browser has gone quiet: the sim's copy is a tick or more behind a report, and at 20 m/s stamping it `now` pulls the picture back metres

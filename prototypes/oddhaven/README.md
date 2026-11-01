@@ -204,6 +204,8 @@ Takeback: leader asks, the room sends `yield` to the browser running the body, t
 
 Others on screen (`smooth.js`): a body is drawn 320 ms in the past between two real reports; a car is drawn now, carried on from its last report and steered back, because a picture 0.3 s late is 6 m behind at 20 m/s. The clock is ping and pong, best trip wins.
 
+A snapshot sent just before a hand-over can land just after it and still call the car yours: a car stays as long as a snapshot lists it, whoever it names (that race once faded a car out and rebuilt it 10 m on). A new driver gets a new track, stamped by the room's time, not by the page's guess at it.
+
 A dropped socket: `drop` keeps the seat 90 s, the car stops, the same token gets the same seat. `room-link.js` retries for 100 s; a page still holding the body just carries on (`back`), a reloaded page rebuilds from `holds`. Too long: the town takes them back, the seat stays. `lost` offers the host the last backup (every 2 minutes, in localStorage) and a Worker that was loaded and kept ready for this, because the page may have come from the server that just died.
 
 Keys: Friends on ☰, the Phone, or the Y list. Bar: Yes and No, J on keys, Y on a pad.

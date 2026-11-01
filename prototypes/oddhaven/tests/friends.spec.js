@@ -193,7 +193,7 @@ async function atSpeed(url = null, v = 20) {
   await a.evaluate(q => gameEye.putMe(q.x - 12, q.z), lane);      // on foot beside the road, so the car is on A's screen
   return { a, b, lane, bid };
 }
-const jumps = (rows, v) => { let worst = 0, at = 0; for (let i = 1; i < rows.length; i++) { const dt = (rows[i][0] - rows[i - 1][0]) / 1000, d = Math.hypot(rows[i][1] - rows[i - 1][1], rows[i][2] - rows[i - 1][2]) - v * dt; if (d > worst) { worst = d; at = i; } } return { worst, at, frames: rows.length }; };
+const jumps = (rows, v) => { let worst = 0, at = 0, ms = 0, step = 0, gap = 0; for (let i = 1; i < rows.length; i++) { const dt = (rows[i][0] - rows[i - 1][0]) / 1000, m = Math.hypot(rows[i][1] - rows[i - 1][1], rows[i][2] - rows[i - 1][2]), d = m - v * dt; gap = Math.max(gap, dt); if (d > worst) { worst = d; at = i; ms = dt * 1000; step = m; } } return { worst, at, ms, step, gap, frames: rows.length }; };
 
 test('takeback at 20 m/s: nothing moves over 2 m, on either phone or in the sim', async () => {
   const { a, b, bid } = await atSpeed();
@@ -532,8 +532,8 @@ test('takeback on the mobile line: 120 ms of lag and it still moves nothing over
   await a.evaluate(id => gameEye.coop.takeback(id), bid);
   await a.waitForFunction(id => gameEye.state().hands.me === id && gameEye.state().hands.car != null, bid, { timeout: 6000 });
   await a.keyboard.down('KeyW'); await a.waitForTimeout(1200); await a.keyboard.up('KeyW'); await b.keyboard.up('KeyW');
-  const ja = jumps(await a.evaluate(() => gameEye.coop.samples()), 20), jb = jumps(await b.evaluate(() => gameEye.coop.samples()), 20), hop = await a.evaluate(() => gameEye.handJump());
-  console.log(`M8 takeback on 120 ms: landed ${hop?.toFixed(2)} m off the picture, worst step beyond its speed A ${ja.worst.toFixed(2)} m, B ${jb.worst.toFixed(2)} m`);
+  const rowsB = await b.evaluate(() => gameEye.coop.samples()), rowsA = await a.evaluate(() => gameEye.coop.samples()), ja = jumps(rowsA, 20), jb = jumps(rowsB, 20), hop = await a.evaluate(() => gameEye.handJump());
+  console.log(`M8 takeback on 120 ms: landed ${hop?.toFixed(2)} m off the picture, worst step beyond its speed A ${ja.worst.toFixed(2)} m, B ${jb.worst.toFixed(2)} m (B: ${jb.step.toFixed(2)} m in ${jb.ms.toFixed(0)} ms at frame ${jb.at} of ${jb.frames}, longest frame ${jb.gap.toFixed(2)} s)`);
   expect(ja.worst).toBeLessThan(2); expect(jb.worst).toBeLessThan(2); expect(hop).toBeLessThan(2);
   await a.context().close(); await b.context().close();
 });

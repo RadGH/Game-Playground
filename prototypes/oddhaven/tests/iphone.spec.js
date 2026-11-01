@@ -110,6 +110,7 @@ test.describe('phone', () => {
     await page.waitForTimeout(1200);
     const b = await page.evaluate(() => gameEye.recSpot());
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForFunction(() => gameEye.state().hands.speed < 3.5, null, { timeout: 8000 });     // "Slow down first" is the rule: a car still rolling back keeps you in it
     await page.evaluate(() => gameEye.use());                                        // out of the car: parked stays parked
     await page.waitForFunction(() => gameEye.state().hands.car == null, null, { timeout: 8000 });
     await page.waitForTimeout(4000);

@@ -7,10 +7,11 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
-import WebSocket from 'ws';
 import { ALLOW } from '../server/static.js';
 import { CODE_LETTERS } from '../js/sim/protocol.js';
 
+// `ws` is this game's own package. The playground's root gate (tools/publish-stable.sh) tests a bare copy without it; tools/publish-oddhaven.sh and a normal run have it and run everything.
+const WebSocket = (await import('ws').catch(() => null))?.default ?? null, live = WebSocket ? test : (name, fn) => test.skip(`${name} (needs prototypes/oddhaven/node_modules)`, fn);
 const HERE = dirname(fileURLToPath(import.meta.url)), PORT = 8567, server = join(HERE, '../server/main.mjs'), DATA = mkdtempSync(join(tmpdir(), 'oddhaven-test-'));
 const base = `http://127.0.0.1:${PORT}`;
 let child = null;
@@ -20,8 +21,8 @@ async function boot(...args) {
   await new Promise((res, rej) => { child.stdout.on('data', d => { if (String(d).includes('on http')) res(); }); child.on('exit', c => rej(new Error(`server exit ${c}`))); });
 }
 const stop = sig => new Promise(r => { child.removeAllListeners('exit'); child.once('exit', r); child.kill(sig); });
-before(() => boot());
-after(async () => { await stop('SIGKILL'); });
+before(() => (WebSocket ? boot() : null));
+after(async () => { if (child) await stop('SIGKILL'); });
 const tok = () => randomBytes(12).toString('hex');
 function connect({ token = tok(), name = 'T', join: code = null, host = null } = {}) {
   const ws = new WebSocket(`ws://127.0.0.1:${PORT}/ws`), c = { ws, token, in: [], waits: [], send: m => { if (ws.readyState === 1) ws.send(typeof m === 'string' ? m : JSON.stringify(m)); }, closedAt: null };
@@ -35,7 +36,7 @@ function connect({ token = tok(), name = 'T', join: code = null, host = null } =
 const ready = c => c.wait(m => m.type === 'ready' || m.type === 'refused');
 const status = async () => (await fetch(`${base}/status`)).json();
 
-test('a host opens a room and a friend joins with its code; the code is four plain letters; the town is the server\'s, not the client\'s', async () => {
+live('a host opens a room and a friend joins with its code; the code is four plain letters; the town is the server\'s, not the client\'s', async () => {
   const a = connect({ host: {} }), r = await ready(a);
   assert.equal(r.type, 'ready', JSON.stringify(r).slice(0, 100));
   assert.match(r.code, new RegExp(`^[${CODE_LETTERS}]{4}$`));
@@ -46,7 +47,7 @@ test('a host opens a room and a friend joins with its code; the code is four pla
   a.ws.terminate(); b.ws.terminate();
 });
 
-test('public rooms are on the list, private ones are not, and the list says nothing about anybody', async () => {
+live('public rooms are on the list, private ones are not, and the list says nothing about anybody', async () => {
   const a = connect({ host: { public: true, room: 'Open house' } }), p = connect({ host: {} }), ra = await ready(a), rp = await ready(p);
   const list = (await (await fetch(`${base}/rooms`)).json()).rooms;
   assert.ok(list.some(x => x.code === ra.code && x.name === 'Open house'));
@@ -55,7 +56,7 @@ test('public rooms are on the list, private ones are not, and the list says noth
   a.ws.terminate(); p.ws.terminate();
 });
 
-test('a dropped socket keeps your person; the room survives everyone dropping, sleeps to disk, and wakes with the same code', async () => {
+live('a dropped socket keeps your person; the room survives everyone dropping, sleeps to disk, and wakes with the same code', async () => {
   const token = tok(), a = connect({ token, host: {} }), r = await ready(a);
   a.send({ type: 'cmd', cmd: { kind: 'take', who: 9 } });
   await a.wait(m => m.type === 'snap' && m.events.some(e => e.kind === 'took.done'));
@@ -75,7 +76,7 @@ test('a dropped socket keeps your person; the room survives everyone dropping, s
   c.ws.terminate();
 });
 
-test('a restart: every room saved, everyone told, and the code still works', async () => {
+live('a restart: every room saved, everyone told, and the code still works', async () => {
   const token = tok(), a = connect({ token, host: {} }), r = await ready(a);
   await a.wait(m => m.type === 'snap');
   await stop('SIGTERM');
@@ -86,7 +87,7 @@ test('a restart: every room saved, everyone told, and the code still works', asy
   b.ws.terminate();
 });
 
-test('wrong room codes are refused, and a guesser runs out of guesses', async () => {
+live('wrong room codes are refused, and a guesser runs out of guesses', async () => {
   const c = connect({ join: 'ZZZZ' });
   assert.equal((await ready(c)).why, 'no such room');
   let slow = false;
@@ -96,7 +97,7 @@ test('wrong room codes are refused, and a guesser runs out of guesses', async ()
   assert.ok((await status()).counts.wrongCodes >= 10);
 });
 
-test('bad messages, floods and nonsense do not hurt the room: it keeps ticking, the audit stays clean, and the abuser is shown out', async () => {
+live('bad messages, floods and nonsense do not hurt the room: it keeps ticking, the audit stays clean, and the abuser is shown out', async () => {
   const good = connect({ host: {} }), r = await ready(good), bad = connect({ join: r.code });
   await ready(bad);
   const t0 = r.t;
@@ -121,7 +122,7 @@ test('bad messages, floods and nonsense do not hurt the room: it keeps ticking, 
   good.ws.terminate();
 });
 
-test('a socket that never says hello is hung up on; a browser page on another site cannot open one; a too-old page is told to reload', async () => {
+live('a socket that never says hello is hung up on; a browser page on another site cannot open one; a too-old page is told to reload', async () => {
   const quiet = new WebSocket(`ws://127.0.0.1:${PORT}/ws`), quietOpen = new Promise(r => quiet.on('open', r)); quiet.on('error', () => {});
   const other = new WebSocket(`ws://127.0.0.1:${PORT}/ws`, { headers: { origin: 'https://evil.example' } });
   const failed = await new Promise(r => { other.on('error', () => r(true)); other.on('open', () => r(false)); });
@@ -137,13 +138,13 @@ test('a socket that never says hello is hung up on; a browser page on another si
   assert.equal(hung, true);
 });
 
-test('a host cannot send a town that is not a town', async () => {
+live('a host cannot send a town that is not a town', async () => {
   const c = connect({ host: { save: '{"v":8,"townId":"nowhere"}' } }), d = connect({ host: { save: 'not a save at all' } });
   assert.equal((await ready(c)).why, 'bad save'); assert.equal((await ready(d)).why, 'bad save');
   c.ws.terminate(); d.ws.terminate();
 });
 
-test('what is served: the page and what it needs; never the server, the tests, or the data of rooms', async () => {
+live('what is served: the page and what it needs; never the server, the tests, or the data of rooms', async () => {
   const get = async p => (await fetch(`${base}/${p}`)).status;
   assert.equal(await get('prototypes/oddhaven/index.html'), 200);
   assert.equal(await get('prototypes/oddhaven/js/client/main.js'), 200);

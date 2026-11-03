@@ -8,6 +8,7 @@ import { PARTS, SLOTS, SLOT_LABELS, COLOR_SLOTS, partIds } from '../../avatar-2d
 import { randomAvatar } from '../../avatar-2d/js/random.js';
 import { createScene } from './scene.js';
 import { createChibi2Character } from './chibi2.js';
+import { createChibi26Character } from './chibi26.js';
 import { CHIBI2_EVERY_ANIMS, CHIBI2_MUSIC_ANIMS, CHIBI2_ANIM_GROUPS } from './chibi2-motion.js';
 import { CHIBI2_RACES, CHIBI2_RACE_IDS, randomChibi2, roundOf } from './chibi2-races.js';
 import { makeRng } from '../../avatar-2d/js/random.js';
@@ -16,6 +17,9 @@ import { attachHeldFlame } from './held-flame.js';
 import { loadClassRoster } from './class-outfits.js';
 // chibi2-v2.html loads this same page with <body data-version="2">: the OLD Chibi 2 (v2) builder, kept to compare with 2.5.
 const V2 = document.body.dataset.version === '2';
+const params = new URLSearchParams(location.search);
+let CHARACTER_VERSION = params.get('v') === '2.6' || (!params.has('v') && localStorage.getItem('avatar-3d-version') === '2.6') ? '2.6' : '2.5';
+let SIDE_BY_SIDE = params.get('compare') === '1';
 
 const store = makeStore(V2 ? 'avatar-3d-v2' : 'avatar-3d', 1);
 const DATA = await (await fetch('../avatar-2d/data/presets.json')).json();
@@ -32,9 +36,12 @@ const animChips = el('div', { class: 'chips anim-chips' });
 const turntableCb = checkbox('Turntable', false, v => scene.setTurntable(v ? 0.6 : 0));
 const handsFreeCb = checkbox('Hands free', false, v => character?.setHandsFree?.(v));
 const anchorsInfo = el('span', { class: 'small muted' });
-main.append(el('div', { class: 'panel' }, modeBtns, viewport, el('div', { class: 'row' }, el('label', { text: 'Animation' }), animChips), el('div', { class: 'row' }, turntableCb, button('📷 Snapshot PNG', () => { const a = el('a', { href: scene.snapshot(), download: slug(name) + '-3d.png' }); document.body.append(a); a.click(); a.remove(); }, 'small'), button('🎲 Random', () => rnd(null), 'primary'), button('Random face', () => rnd('face'), 'small'), button('Random outfit', () => rnd('outfit'), 'small'), handsFreeCb, anchorsInfo)));
+const versionSwitch = V2 ? null : el('div', { class: 'row', id: 'chibi-version-switch' }, el('label', { text: 'Version' }), ...['2.5', '2.6'].map(v => button(v, () => chooseVersion(v), 'small')), button('Side by side', () => { SIDE_BY_SIDE = !SIDE_BY_SIDE; syncVersionUrl(); rebuild(); }, 'small'));
+main.append(el('div', { class: 'panel' }, modeBtns, versionSwitch, viewport, el('div', { class: 'row' }, el('label', { text: 'Animation' }), animChips), el('div', { class: 'row' }, turntableCb, button('📷 Snapshot PNG', () => { const a = el('a', { href: scene.snapshot(), download: slug(name) + '-3d.png' }); document.body.append(a); a.click(); a.remove(); }, 'small'), button('🎲 Random', () => rnd(null), 'primary'), button('Random face', () => rnd('face'), 'small'), button('Random outfit', () => rnd('outfit'), 'small'), handsFreeCb, anchorsInfo)));
 const scene = createScene(viewport);
-let character = null; let building = false, pending = null;
+let character = null, comparisonCharacter = null; let building = false, pending = null;
+function syncVersionUrl() { const u = new URL(location.href); u.searchParams.set('v', CHARACTER_VERSION); SIDE_BY_SIDE ? u.searchParams.set('compare', '1') : u.searchParams.delete('compare'); history.replaceState(null, '', u); localStorage.setItem('avatar-3d-version', CHARACTER_VERSION); }
+function chooseVersion(v) { CHARACTER_VERSION = v; syncVersionUrl(); rebuild(); }
 const chip = (a, cur) => el('span', { class: 'chip' + (a === cur ? ' on' : ''), text: a, onclick: () => { character?.setAnim(a); renderAnims(); } });
 function renderAnims() {
   const cur = character?.anim;
@@ -47,19 +54,27 @@ async function rebuild() {
   try {
     flame?.dispose(); flame = null;
     if (character) { scene.scene.remove(character.group); character.dispose(); character = null; }
-    const next = await createChibi2Character(avatar, { anims: [...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS], v25: !V2 });
+    if (comparisonCharacter) { scene.scene.remove(comparisonCharacter.group); comparisonCharacter.dispose(); comparisonCharacter = null; }
+    const buildStart = performance.now();
+    const buildCharacter = CHARACTER_VERSION === '2.6' ? createChibi26Character : createChibi2Character;
+    const next = await buildCharacter(avatar, { anims: [...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS], v25: !V2 });
+    const buildMs = performance.now() - buildStart;
     if (mode !== selectedMode) { next.dispose(); pending = true; }
     else {
       character = next; flame = attachHeldFlame(character, avatar);
       scene.scene.add(character.group); character.setAnim('idle'); character.setHandsFree?.(handsFreeCb.value); renderAnims();
+      if (!V2 && SIDE_BY_SIDE) { character.group.position.x = -0.55; comparisonCharacter = await createChibi2Character(avatar, { anims: [...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS], v25: true }); comparisonCharacter.group.position.x = 0.55; scene.scene.add(comparisonCharacter.group); comparisonCharacter.setAnim('idle'); }
+      if (!V2 && versionSwitch) { for (const b of versionSwitch.querySelectorAll('button')) b.classList.toggle('on', b.textContent === CHARACTER_VERSION || (b.textContent === 'Side by side' && SIDE_BY_SIDE)); }
       const h = character.metrics?.().totalHeight; anchorsInfo.textContent = h ? `height ≈ ${h.toFixed(2)} m` : '';
-      setStatus(`${V2 ? 'Chibi 2 (v2)' : 'Chibi 2.5'}: ${character.stats().triangles.toLocaleString()} triangles / ${character.stats().meshes} meshes`);
+      const stats = character.stats(); let vertices = 0; character.group.traverse(o => { if (o.isMesh) vertices += o.geometry.attributes.position?.count || 0; });
+      const versionLabel = V2 ? 'Chibi 2 (v2)' : `Chibi ${CHARACTER_VERSION}${CHARACTER_VERSION === '2.6' ? ' (2.5 stub)' : ''}`;
+      setStatus(`${versionLabel}: ${stats.triangles.toLocaleString()} triangles · ${vertices.toLocaleString()} vertices · ${stats.meshes} draw calls · ${stats.bones} bones · ${buildMs.toFixed(1)} ms`);
     }
   } catch (e) { console.error(e); setStatus('error: ' + e.message); toast(e.message); }
   building = false; if (pending) { pending = false; rebuild(); }
 }
 let flame = null;
-scene.addTicker((dt, t) => { character?.update(dt, t); flame?.update(dt); });
+scene.addTicker((dt, t) => { character?.update(dt, t); comparisonCharacter?.update(dt, t); flame?.update(dt); });
 /** Kept for old callers and tests: there is one renderer now. */
 function setMode() { rebuild(); }
 

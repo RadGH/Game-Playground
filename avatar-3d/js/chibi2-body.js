@@ -585,7 +585,14 @@ export function buildBody(a, rig, c) {
     }
     if (top.armor === 'scale' && a.decor?.id !== 'pauldrons') ellipsoid(arm, a.top.color, [s * 0.02, 0.03, 0], [0.12, 0.065, 0.11], { metal: true });
     if (a.top.id === 'fur_tunic') ellipsoid(arm, a.top.color2 || '#d8c8a8', [s * 0.01, 0.03, 0], [0.1, 0.06, 0.1]);
-    if (rig.v26) ellipsoid(arm, upperColour, [0, 0.018, 0], [0.058, 0.056, 0.062], { metal: top.sleeve === 'mail' });
+    if (rig.v26) {
+      ellipsoid(arm, upperColour, [0, 0.018, 0], [0.058, 0.056, 0.062], { metal: top.sleeve === 'mail' });
+      // The realistic shoulder spacing separates the arm root from the sloping chest wall.
+      // Bridge that underarm seam inside both surfaces so short/puffed sleeves do not reveal a
+      // background-colored wedge when the arm hangs or bends. The patch shares the garment's
+      // material class and is body skin for sleeveless tops.
+      ellipsoid(arm, upperColour, [-s * 0.052, -0.034, 0], [0.071, 0.052, 0.068], { metal: top.sleeve === 'mail' });
+    }
 
     // ---------------------------------------------------------------- legs
     const leg = 'leg' + side, knee = 'knee' + side, foot = 'foot' + side;

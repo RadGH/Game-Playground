@@ -11,6 +11,7 @@ const { CHIBI2_RACE_IDS } = await import('../js/chibi2-races.js');
 const { CHIBI25_OPTIONS } = await import('../js/chibi25-options.js');
 const { PARTS } = await import('../../avatar-2d/js/parts/index.js');
 const { dressAs } = await import('../js/class-outfits.js');
+const { G5_SLOT_IDS } = await import('../js/chibi2-gear5-ids.js');
 const { v2Looks, hashActor } = await import('../../tools/chibi2-v2-baseline.mjs');
 
 test('M0 2.5 hashes remain stable', async () => {
@@ -103,6 +104,24 @@ test('M3 every registered top, bottom, shoe and class outfit builds on the 2.6 b
     assert.equal(actor.stats().meshes, 2, `class outfit ${id}`);
     assert.ok(actor.stats().triangles <= 8306 * 1.5, `class outfit ${id}: ${actor.stats().triangles}`);
     actor.dispose();
+  }
+});
+
+test('M4 every hat, held item, off-hand item, cape, pack, decor and accessory builds on the 2.6 rig', async () => {
+  const base = JSON.parse(readFileSync(new URL('../../avatar-2d/data/presets.json', import.meta.url))).presets[0].avatar;
+  for (const slot of ['hat', 'held', 'offhand', 'cape', 'decor', 'accessory']) {
+    const ids = [...new Set([...Object.keys(PARTS[slot] || {}), ...(G5_SLOT_IDS[slot] || [])])];
+    for (const id of ids) {
+      const look = { ...base, [slot]: { ...(base[slot] || {}), id } };
+      if (slot === 'held') look.offhand = { id: 'shield' };
+      if (slot === 'offhand') look.held = { id: 'sword' };
+      const actor = await createChibi26Character(look);
+      assert.equal(actor.stats().meshes, 2, `${slot}.${id}`);
+      assert.ok(actor.stats().triangles <= 8306 * 1.5, `${slot}.${id}: ${actor.stats().triangles}`);
+      for (const clip of ['idle', 'attack', 'guard', 'cast']) { actor.setAnim(clip, 0, true); actor.update(0.08); }
+      actor.skeleton.bones.forEach(b => assert.ok(Number.isFinite(b.position.x + b.position.y + b.position.z), `${slot}.${id}: ${b.name}`));
+      actor.dispose();
+    }
   }
 });
 

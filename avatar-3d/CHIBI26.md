@@ -95,3 +95,19 @@ Across **173** checked clothing/class looks, the measured range is **6,928–10,
 
 - Outfit coverage is a build/budget sweep. M5 still needs the all-clip clipping report over outfits, hats, hair and weapons.
 - The current mesher encodes clothing color on the body surfaces and does not expose a per-garment hidden-skin mask. The M5 clipping and visual sweep will reveal whether this is sufficient on 2.6's longer limbs; uncovered poke-through cases remain unverified.
+
+## M4 — accessories and grips
+
+**Status: catalog build coverage complete; animated clearance review remains.** The existing accessory builders attach hats, both hands' gear, shields/foci, capes, packs, quivers and decor to the shared named bones, which now have the M1 2.6 proportions. The left/right grip bones remain in the palm at rest; test clips advance equipped actors through idle, attack, guard and cast.
+
+The sweep covered **288 unique** hats, held items, off-hand items, capes, packs, decor and accessories (including the gear catalog ids). They built with **2 draw calls** and **24–32 bones**. Counts ranged from **7,032–9,150 triangles**; the largest was `g5_pack_frame` at 9,150, below the 12,459 top-detail limit. The default grip points remain left `(-0.211, 0.680, 0.055)` m and right `(0.211, 0.680, 0.055)` m after the M1 fit changes.
+
+### M4 checks and screenshots
+
+- `node --test avatar-3d/tests/chibi26.test.js` — passed; all 288 accessory variants build under budget with finite bone positions during the sample clips, plus the M0–M3 sweeps.
+- Screenshots: [front](shots/chibi26/m4/front.png), [side](shots/chibi26/m4/side.png), [three-quarter](shots/chibi26/m4/three-quarter.png), [face close-up](shots/chibi26/m4/face-close.png), [phone width](shots/chibi26/m4/phone.png).
+
+### Still open
+
+- The build/pose check is not a geometric grip-clearance report. M5's per-clip clipping sweep must still verify weapon, shield, cape and pack intersections on the full motion set.
+- The 1.75 m car/wheel grip and seated reach check remains for M6's real-world fit scene.

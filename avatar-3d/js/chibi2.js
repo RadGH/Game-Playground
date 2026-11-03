@@ -40,10 +40,11 @@ function buildTemplate(a, rig, opts = {}) {
   // `opts.trace` (Chibi 2.5 measuring hook): every piece's bind-space vertices, tagged by build stage. Off = no cost.
   let traceTag = 'body';
   const tagAs = t => { traceTag = t; };
-  const nearSkin = color => { const c = new THREE.Color(color), s = new THREE.Color(a.body.skin); return Math.hypot(c.r - s.r, c.g - s.g, c.b - s.b) < 0.06; };
-  const addRaw = opts.trace ? (g, bone, color, options) => { b.add(g, bone, color, options); opts.trace.push({ tag: traceTag, bone, surface: options?.surface || null, positions: Float32Array.from(g.attributes.position.array), index: g.index ? Uint32Array.from(g.index.array) : null }); } : (g, bone, color, options) => b.add(g, bone, color, options);
+  const addRaw = opts.trace ? (g, bone, color, options) => { b.add(g, bone, color, options); opts.trace.push({ tag: traceTag, bone, color, surface: options?.surface || null, positions: Float32Array.from(g.attributes.position.array), index: g.index ? Uint32Array.from(g.index.array) : null }); } : (g, bone, color, options) => b.add(g, bone, color, options);
   const add = (g, bone, color, options = {}) => {
-    const surface = options.surface || (rig.v26 && traceTag.startsWith('face') && nearSkin(color) ? 'skin' : undefined)
+    const faceSurface = rig.v26 && !options.metal && traceTag.startsWith('face')
+      ? (traceTag === 'face:beard' || traceTag === 'face:brows' ? 'hair' : 'skin') : undefined;
+    const surface = options.surface || faceSurface
       || (rig.v26 && traceTag.startsWith('hair') ? 'hair' : undefined)
       || (rig.v26 && color === leather ? 'leather' : undefined);
     const faceWeight = rig.v26 && bone === 'head' && traceTag.startsWith('face') ? { weigh: (x, y, z) => faceJawWeights(y, H) } : {};

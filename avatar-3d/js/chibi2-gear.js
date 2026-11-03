@@ -143,7 +143,7 @@ export function buildHeld(a, c) {
   if (id === 'none' || isG5(id)) return;
   if (buildFarholdHeld(a, c)) return;            // an `fh_` weapon; everything below is unchanged
   const R = 'handR', z = 0.055;
-  const shaft = (bone, from, to, r, color) => add(profile([[from, r, r], [to, r, r]], 8), bone, color, { position: [0, 0, z] });
+  const shaft = (bone, from, to, r, color) => add(profile([[from, r, r], [to, r, r]], 8), bone, color, { position: [0, 0, z], ...(color === wood ? { surface: 'wood' } : color === leather ? { surface: 'leather' } : {}) });
   // OWNER REVIEW 2026-10-21 (W1, W8): the blade began at y -0.165 and the guard's underside is at -0.136, so every
   // sword, greatsword and pair of daggers in this vocabulary had 3 cm of air between blade and hilt; the blade now
   // starts inside the guard (-0.105). The guard is an open tube — its ends were holes you could see through — and is
@@ -197,7 +197,7 @@ export function buildHeld(a, c) {
     return;
   }
   if (id === 'crossbow') {
-    add(new THREE.BoxGeometry(0.05, 0.055, 0.36), R, wood, { position: [0, -0.07, 0.19] });
+    add(new THREE.BoxGeometry(0.05, 0.055, 0.36), R, wood, { position: [0, -0.07, 0.19], surface: 'wood' });
     add(taperedCurve([[-0.19, -0.05, 0.30], [0, -0.04, 0.36], [0.19, -0.05, 0.30]], [0.012, 0.02, 0.012], 5, 6), R, hc, { metal: true });
     polyline(c, R, [[-0.19, -0.05, 0.30], [0, -0.04, 0.22], [0.19, -0.05, 0.30]], 0.004, '#e8e0c0');
     polyline(c, R, [[0, -0.035, 0.20], [0, -0.035, 0.40]], 0.007, steel, { metal: true });
@@ -434,7 +434,7 @@ export function buildOffhand(a, c) {
   if (id === 'tv_totem') {
     // PLAY-TEST 4 (S17): a TOTEM — a carved stack of three faces on a haft, a beak on top, two feathers.
     const wood2 = oc && oc !== '#9aa3ad' ? oc : '#8a6a42', paint = '#b03a2a', teal = '#2a8a8a', ZF = 0.055;
-    add(new THREE.CylinderGeometry(0.02, 0.02, 0.22, 6), L, wood, { position: [0, -0.02, ZF] });   // W4 (2026-10-21): the haft through the fist
+    add(new THREE.CylinderGeometry(0.02, 0.02, 0.22, 6), L, wood, { position: [0, -0.02, ZF], surface: 'wood' });   // W4 (2026-10-21): the haft through the fist
     for (let k = 0; k < 3; k++) {
       const y = 0.11 + k * 0.065;
       add(new THREE.CylinderGeometry(0.042 - k * 0.004, 0.046 - k * 0.004, 0.06, 8), L, k % 2 ? tone(wood2, 0.85) : wood2, { position: [0, y, ZF] });
@@ -457,7 +457,7 @@ export function buildOffhand(a, c) {
     // pointy cone". The two flame cones are gone; the head is a ball of pitch-soaked rag bound with three turns of
     // cord, charred dark at the business end. The FIRE is the game's: `createHeldFlame` / `attachHeldFlame` in
     // avatar-3d/js/held-flame.js put a flickering flame on `TORCH_FLAME_AT.torch`.
-    add(profile([[-0.4, 0.02, 0.02], [0.07, 0.016, 0.016]], 6), L, wood, { position: [0, 0, 0.055] });
+    add(profile([[-0.4, 0.02, 0.02], [0.07, 0.016, 0.016]], 6), L, wood, { position: [0, 0, 0.055], surface: 'wood' });
     rag(c, L, 0.055, -0.38, 1);
     return;
   }

@@ -202,7 +202,7 @@ The head-size correction is included here too: the leg solve now uses the race/f
 
 ## M9 — explicit surface tags and feminine travel outfit review
 
-Removed color-based skin detection from mesh assembly. Exposed body skin gets explicit `surface: 'skin'` tags; face geometry uses its `face:*` build-stage tags and its skin color to set the same mask. The previous check matched only the exact stage name `face`, while the face builder immediately refined it to `face:head`, `face:ears`, and other substages. That left the face unmasked and explains the cloth pattern on skin in the shared viewer. The check now covers all face substages. Garments remain cloth even when their color exactly matches the skin. The skin mask bypasses the cloth diffuse map and sets softer skin roughness within the same merged non-metal mesh.
+Removed color-based skin detection from mesh assembly. Exposed body skin gets explicit `surface: 'skin'` tags; face features use their `face:*` build stages to select smooth skin or hair surfaces. The previous check matched only the exact stage name `face`, while the face builder immediately refined it to `face:head`, `face:ears`, and other substages. That left the face unmasked and explains the cloth pattern on skin in the shared viewer. M11 finishes this path with stage-based face surface tags and a working map bypass. Garments remain cloth even when their color exactly matches the skin. The skin mask sets softer skin roughness within the same merged non-metal mesh.
 
 Replaced the two overlapping chest spheres with a shallow, smooth deformation in the front torso surface. Shirt decals and shoulder straps query the same adjusted chest surface, so they follow the shape. The Human Wayfarer outfit combination was reviewed with feminine Round body, `travel_shirt`, and `bedroll_pack` from front and back: the shirt remains continuous and the pack straps sit over the chest without crossing the body. The bedroll sits at the back and stays visible from behind.
 
@@ -213,6 +213,8 @@ Replaced the two overlapping chest spheres with a shallow, smooth deformation in
 - Skin-colored `travel_shirt` + `bedroll_pack`: **8,328 triangles**, **2 draw calls**; generated mesh carries **644 skin vertices** and **5,094 textured non-skin vertices** in the non-metal bucket. This confirms same-color cloth stays textured.
 - `node --test avatar-3d/tests/chibi26.test.js` — **15 passed** before the face-substage regression was added; targeted head-size, face-mask, and expression regressions then passed. Playwright Avatar 3D + Armory suite — **2 passed**.
 - Screenshots: [front](shots/chibi26/m9/front.png), [side](shots/chibi26/m9/side.png), [three-quarter](shots/chibi26/m9/three-quarter.png), [face close-up](shots/chibi26/m9/face-close.png), [phone width](shots/chibi26/m9/phone.png), [Wayfarer face/body surface review](shots/chibi26/m9/wayfarer-front.png), [feminine travel shirt + pack front](shots/chibi26/m9/fem-bedroll-front.png), [back](shots/chibi26/m9/fem-bedroll-back.png).
+
+**M11 follow-up:** these vertices were tagged correctly, but M9's map-bypass shader replacement did not execute because it targeted source inside an unexpanded Three.js shader chunk. M11 fixes the include hook and verifies the rendered Wayfarer skin is smooth. The M9 Wayfarer screenshot is historical and predates that shader correction; use the M11 close-up for the current result.
 
 ### Still open
 
@@ -238,3 +240,23 @@ The head-size control is now reported alongside total height in the page readout
 - Broad pose/outfit joint review and zero-event clipping remain open. The latest 106-clip / four-look proxy reports **605 body-pair events**, **10 robe events**, and **14,282 body vertices inside another proxy solid**; the report says the robe/profile method is approximate, so these need visual classification as well as fixes.
 - A physical mid-range phone is unavailable for the 30-character 60 fps target. The vehicle gallery uses a procedural car/seat; no production car model asset is present for specific vehicle validation. `svgPortrait` still uses the shared 2D renderer rather than a separately baked 2.6 face.
 - Game adoption remains intentionally unperformed under the hard rule. No file under `prototypes/` has been staged or changed by this work.
+
+## M11 — per-surface materials and actual skin shader bypass
+
+Replaced the shared cloth/metal repeat with a seven-band, **8 × 56 px** procedural atlas: cloth weave, leather grain, metal brushing, wood grain, hair strands, stone flecks, and a flat skin band. Surface classes travel with the merged vertices and survive LOD clustering. Leather color assets, 2.6 hair stages, marked wooden weapon parts, and the metal bucket select their own bands. The map stays within the same cloth and metal draw calls; no extra character draw call was added. `graphics: 'low'` and the page's Solid colors setting omit maps and UVs.
+
+The owner screenshot exposed a real shader hook bug: the earlier code tried to replace text inside Three.js's `map_fragment` chunk, but `onBeforeCompile` receives only the `#include` placeholder at that point. The replacement silently missed, so marked skin still showed the map. The hook now augments the include and selects the untextured vertex color when `skinMask` is one. The compiled renderer shader was inspected in Chromium to confirm the replacement is present. The page's Human Wayfarer was checked at close range: hands and exposed forearms are smooth while the shirt keeps its weave.
+
+### M11 measurements and checks
+
+- Neutral masculine + Flat: **7,372 triangles**, **2 draw calls**, **26 bones**, **1.740 m** tall. Feminine + Round: **7,532 triangles**, **2 draw calls**, **26 bones**, **1.740 m** tall. Material patterns add **0 triangles** and **0 draw calls**.
+- Two high-quality maps are each **8 × 56 RGBA texels** (3.5 KiB total base pixel data); low graphics uses no maps or UV attributes.
+- `node --test avatar-3d/tests/chibi26-surfaces.test.js` — **2 passed**, covering the seven atlas classes, two-bucket draw-call budget, skin mask, the compiled shader include, and the Human Wayfarer’s masked hands/forearms. `node --test avatar-3d/tests/chibi26-expression.test.js` — **1 passed**. `node --test avatar-3d/tests/chibi26.test.js` — **15 passed**; `node --test avatar-3d/tests/chibi25.test.js` — **11 passed**, including unchanged 2.5 hashes. `npx playwright test avatar-3d/tests/chibi26.spec.js --workers=1` — **2 passed** for the version switch, metric fit scene, and Armory side-by-side view.
+- Screenshots: [front](shots/chibi26/m11/front.png), [side](shots/chibi26/m11/side.png), [three-quarter](shots/chibi26/m11/three-quarter.png), [face close-up](shots/chibi26/m11/face-close.png), [phone width](shots/chibi26/m11/phone.png), [smooth skin beside textured cloth](shots/chibi26/m11/skin-texture-close.png).
+
+### Still open
+
+- The low-graphics flag is available on the 2.6 factory and Avatar 3D page. Other games cannot use the viewer's setting until a later approved adoption because this brief prohibits game edits.
+- Broad pose/outfit joint review and zero-event clipping remain open. The 106-clip / four-look proxy reports **605 body-pair events**, **10 robe events**, and **14,282 body vertices inside another proxy solid**; robe profile checks are approximate and need visual classification as well as fixes.
+- A physical mid-range phone is unavailable for the 30-character 60 fps target. The vehicle gallery uses a procedural car/seat; no production car asset is present. `svgPortrait` still uses the shared 2D renderer instead of a separately baked 2.6 face.
+- Game adoption remains intentionally unperformed by the no-game-edits rule. No `prototypes/` file is staged or changed by this task.

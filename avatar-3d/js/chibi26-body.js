@@ -56,13 +56,13 @@ export function applyBody26(rig, avatar) {
 function clustered(source, cell) {
   const pos = source.attributes.position, col = source.attributes.color, nor = source.attributes.normal;
   const si = source.attributes.skinIndex, sw = source.attributes.skinWeight;
-  const uv = source.attributes.uv, sm = source.attributes.skinMask;
+  const uv = source.attributes.uv, sm = source.attributes.skinMask, sc = source.attributes.surfaceClass;
   const keys = new Map(), map = new Uint32Array(pos.count), sums = [];
   for (let i = 0; i < pos.count; i++) {
     const key = [Math.round(pos.getX(i) / cell), Math.round(pos.getY(i) / cell), Math.round(pos.getZ(i) / cell),
-      si.getX(i), si.getY(i), si.getZ(i), si.getW(i), sm ? sm.getX(i) : 0].join(':');
+      si.getX(i), si.getY(i), si.getZ(i), si.getW(i), sm ? sm.getX(i) : 0, sc ? sc.getX(i) : 0].join(':');
     let n = keys.get(key);
-    if (n === undefined) { n = sums.length; keys.set(key, n); sums.push({ p: [0, 0, 0], c: [0, 0, 0], n: [0, 0, 0], u: [0, 0], m: 0, w: [0, 0, 0, 0], count: 0, bones: [si.getX(i), si.getY(i), si.getZ(i), si.getW(i)] }); }
+    if (n === undefined) { n = sums.length; keys.set(key, n); sums.push({ p: [0, 0, 0], c: [0, 0, 0], n: [0, 0, 0], u: [0, 0], m: 0, s: sc ? sc.getX(i) : 0, w: [0, 0, 0, 0], count: 0, bones: [si.getX(i), si.getY(i), si.getZ(i), si.getW(i)] }); }
     const a = sums[n]; map[i] = n; a.count++;
     for (let k = 0; k < 3; k++) { a.p[k] += pos.getComponent(i, k); a.c[k] += col.getComponent(i, k); a.n[k] += nor.getComponent(i, k); }
     for (let k = 0; k < 4; k++) a.w[k] += sw.getComponent(i, k);
@@ -74,13 +74,14 @@ function clustered(source, cell) {
     const a = map[src[i]], b = map[src[i + 1]], c = map[src[i + 2]];
     if (a !== b && b !== c && a !== c) indices.push(a, b, c);
   }
-  const g = new THREE.BufferGeometry(), p = [], c = [], n = [], bones = [], weights = [], texcoords = [], skinMasks = [];
+  const g = new THREE.BufferGeometry(), p = [], c = [], n = [], bones = [], weights = [], texcoords = [], skinMasks = [], surfaceClasses = [];
   for (const a of sums) {
     p.push(...a.p.map(v => v / a.count)); c.push(...a.c.map(v => v / a.count));
     const nn = new THREE.Vector3(...a.n).normalize(); n.push(nn.x, nn.y, nn.z);
     bones.push(...a.bones); weights.push(...a.w.map(v => v / a.count));
     if (uv) texcoords.push(...a.u.map(v => v / a.count));
     if (sm) skinMasks.push(a.m / a.count);
+    if (sc) surfaceClasses.push(a.s);
   }
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
@@ -89,6 +90,7 @@ function clustered(source, cell) {
   g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weights, 4));
   if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(texcoords, 2));
   if (sm) g.setAttribute('skinMask', new THREE.Float32BufferAttribute(skinMasks, 1));
+  if (sc) g.setAttribute('surfaceClass', new THREE.Float32BufferAttribute(surfaceClasses, 1));
   g.setIndex(indices); g.computeBoundingSphere(); return g;
 }
 

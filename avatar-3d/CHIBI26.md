@@ -258,5 +258,21 @@ The owner screenshot exposed a real shader hook bug: the earlier code tried to r
 
 - The low-graphics flag is available on the 2.6 factory and Avatar 3D page. Other games cannot use the viewer's setting until a later approved adoption because this brief prohibits game edits.
 - Broad pose/outfit joint review and zero-event clipping remain open. The 106-clip / four-look proxy reports **605 body-pair events**, **10 robe events**, and **14,282 body vertices inside another proxy solid**; robe profile checks are approximate and need visual classification as well as fixes.
-- A physical mid-range phone is unavailable for the 30-character 60 fps target. The vehicle gallery uses a procedural car/seat; no production car asset is present. `svgPortrait` still uses the shared 2D renderer instead of a separately baked 2.6 face.
+- A physical mid-range phone is unavailable for the 30-character 60 fps target. The vehicle gallery uses a procedural car/seat; no production car asset is present.
 - Game adoption remains intentionally unperformed by the no-game-edits rule. No `prototypes/` file is staged or changed by this task.
+
+## M12 — renderable 2.6 face portraits
+
+Added `bakePortrait(look, options)` beside the existing SVG helper. It builds the normalized 2.6 character and renders its actual skinned head, face, hair and shoulders through a transparent WebGL pass to a PNG data URL. Width, height, view yaw, and high/low graphics can be selected. It owns and disposes its renderer and actor; `svgPortrait()` remains available unchanged for lightweight 2D output.
+
+### M12 measurements and checks
+
+- The default baked portrait is **320 × 400 px**, transparent outside the rendered actor, with the 2.6 skin mask and current surface textures. It adds no persistent renderer or actor after returning the PNG.
+- `node --test avatar-3d/tests/chibi26.test.js` — **15 passed**. `npx playwright test avatar-3d/tests/chibi26.spec.js --workers=1` — **3 passed**, including the new baked-portrait check. The portrait check verified PNG MIME type, dimensions, visible pixels and transparent pixels, then saved the captured output.
+- Screenshot: [baked 2.6 face portrait](shots/chibi26/m12/face-baked.png).
+
+### Still open / why
+
+- The 106-clip/four-look clearance proxy still reports intersections. Many repeated `plate>upper-arm` and pack/cape contacts need visual classification against actual surfaces; reducing proxy sizes to force a zero report would hide collisions rather than fix them. The Mage robe ray proxy also has open-front/extreme-pose false positives, so replace or validate that measurement before claiming zero clipping.
+- A 30-character 60 fps benchmark requires a physical mid-range phone, which is unavailable in this environment. The generic metric vehicle scene is implemented, but no production car model exists in the repository for model-specific fit.
+- Game adoption remains prohibited by the brief's explicit no-game-edits rule. No file under `prototypes/` was edited or staged by this work.

@@ -61,3 +61,28 @@ test('Armory switches versions and can show both rigs on one stage', async ({ pa
   const widths=await page.evaluate(()=>[window.armory.actor.group.position.x,window.armory.comparisonActor.group.position.x]);
   expect(widths[0]).not.toBe(widths[1]); expect(errors).toEqual([]);
 });
+
+test('2.6 portrait can be baked from its rendered face mesh', async ({ page }) => {
+  await page.goto('avatar-3d/?v=2.6');
+  const result = await page.evaluate(async () => {
+    const [{ bakePortrait }, { DEFAULT_AVATAR }] = await Promise.all([
+      import('/avatar-3d/js/chibi26-portrait.js'),
+      import('/avatar-2d/js/render.js'),
+    ]);
+    const src = await bakePortrait(DEFAULT_AVATAR, { width: 320, height: 400 });
+    const image = new Image(); image.src = src; await image.decode();
+    const canvas = document.createElement('canvas'); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.drawImage(image, 0, 0);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let visible = 0, clear = 0;
+    for (let i = 3; i < pixels.length; i += 4) { if (pixels[i] > 0) visible++; else clear++; }
+    document.body.replaceChildren(image);
+    image.style.width = '320px'; image.style.height = '400px'; image.style.background = '#252a35';
+    return { src, width: image.naturalWidth, height: image.naturalHeight, visible, clear };
+  });
+  expect(result.src.startsWith('data:image/png;base64,')).toBe(true);
+  expect([result.width, result.height]).toEqual([320, 400]);
+  expect(result.visible).toBeGreaterThan(1000);
+  expect(result.clear).toBeGreaterThan(1000);
+  await page.locator('img').screenshot({ path: 'avatar-3d/shots/chibi26/m12/face-baked.png' });
+});

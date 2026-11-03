@@ -15,13 +15,15 @@ import { CHIBI25_OPTIONS } from '../../../../avatar-3d/js/chibi25-options.js';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CLIENT = join(HERE, '..', '..', 'js', 'client');
 
-test('Chibi 2.5 by default; ?chibi=2 (and only that) draws the old bodies', () => {
-  assert.equal(chibiVersion(''), 2.5);
-  assert.equal(chibiVersion('?autoplay=1'), 2.5);
+test('Chibi 2.6 by default; explicit query switches retain 2.5 and 2', () => {
+  assert.equal(chibiVersion(''), 2.6);
+  assert.equal(chibiVersion('?autoplay=1'), 2.6);
   assert.equal(chibiVersion('?chibi=2'), 2);
   assert.equal(chibiVersion('?a=1&chibi=2&b=2'), 2);
-  assert.equal(chibiVersion('?chibi=25'), 2.5);
+  assert.equal(chibiVersion('?chibi=2.5'), 2.5);
+  assert.equal(chibiVersion('?chibi=25'), 2.6);
   assert.deepEqual(tvChibiOpts({ anims: ['idle'] }, 2.5), { anims: ['idle'], v25: true });
+  assert.deepEqual(tvChibiOpts({ anims: ['idle'] }, 2.6), { anims: ['idle'], v25: true, v26: true });
   assert.deepEqual(tvChibiOpts({ anims: ['idle'] }, 2), { anims: ['idle'] });
 });
 

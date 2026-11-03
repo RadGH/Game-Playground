@@ -130,7 +130,8 @@ function grade25(attr) {
 
 export class SkinBuilder {
   constructor(rig) { this.rig = rig; this.buckets = { cloth: [], metal: [] }; }
-  add(geometry, boneName, color, { position = [0, 0, 0], scale = [1, 1, 1], rotation = [0, 0, 0], metal = false, bend = null, skinTo = null, weigh = null, colorAt = null } = {}) {
+  add(geometry, boneName, color, options = {}) {
+    const { position = [0, 0, 0], scale = [1, 1, 1], rotation = [0, 0, 0], metal = false, bend = null, skinTo = null, weigh = null, colorAt = null } = options;
     // `skinTo` places the piece in one bone's space but skins it to another (a weapon authored in
     // hand space, carried by the grip bone). Both are at rest in the bind pose, so nothing moves.
     const bone = this.rig.byName[boneName], skin = skinTo ? this.rig.byName[skinTo] : bone, count = geometry.attributes.position.count;
@@ -191,12 +192,10 @@ export class SkinBuilder {
     geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinIndices, 4));
     geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weights, 4));
     if (this.rig.v26) {
-      const skinMask = new Float32Array(count), base = new THREE.Color(this.rig.skinColor || '#000000');
-      const source = new THREE.Color(color);
-      // The shared non-metal bucket contains body and face skin alongside garments. Mark base-skin
-      // pieces so the cloth map can be bypassed per vertex without adding a third draw call.
-      const d = Math.hypot(source.r - base.r, source.g - base.g, source.b - base.b);
-      if (d < 0.012) skinMask.fill(1);
+      const skinMask = new Float32Array(count);
+      // Surface classification is explicit: base body/face skin bypasses the cloth map without
+      // misclassifying a garment simply because it happens to use a skin-like color.
+      if (options.surface === 'skin') skinMask.fill(1);
       geometry.setAttribute('skinMask', new THREE.BufferAttribute(skinMask, 1));
     }
     this.buckets[metal ? 'metal' : 'cloth'].push(geometry);

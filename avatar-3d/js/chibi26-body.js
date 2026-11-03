@@ -11,6 +11,8 @@ export function applyBody26(rig, avatar) {
   const femHip = form === 'fem' ? 1.04 : 1;
   // Head size is an independent dial: solve the legs against the neutral head scale so
   // changing it reshapes the head without changing the character's overall height.
+  // race25() maps the head to 0.72..1.28 before createRig(), so compensate
+  // against that exact multiplier when solving the leg length.
   const headDial = 0.72 + (Number.isFinite(avatar?.body?.headSize) ? Math.max(0, Math.min(1, avatar.body.headSize)) : 0.5) * 0.56;
   const neutralHeadScale = rig.headScale / headDial * 0.58 * race.head * race.height;
 

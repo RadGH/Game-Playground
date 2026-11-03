@@ -39,7 +39,14 @@ function buildTemplate(a, rig, opts = {}) {
   // `opts.trace` (Chibi 2.5 measuring hook): every piece's bind-space vertices, tagged by build stage. Off = no cost.
   let traceTag = 'body';
   const tagAs = t => { traceTag = t; };
-  const add = opts.trace ? (g, bone, ...rest) => { b.add(g, bone, ...rest); opts.trace.push({ tag: traceTag, bone, positions: Float32Array.from(g.attributes.position.array), index: g.index ? Uint32Array.from(g.index.array) : null }); } : (...args) => b.add(...args);
+  const nearSkin = color => { const c = new THREE.Color(color), s = new THREE.Color(a.body.skin); return Math.hypot(c.r - s.r, c.g - s.g, c.b - s.b) < 0.06; };
+  const addRaw = opts.trace ? (g, bone, color, options) => { b.add(g, bone, color, options); opts.trace.push({ tag: traceTag, bone, surface: options?.surface || null, positions: Float32Array.from(g.attributes.position.array), index: g.index ? Uint32Array.from(g.index.array) : null }); } : (g, bone, color, options) => b.add(g, bone, color, options);
+  const add = (g, bone, color, options = {}) => {
+    const surface = options.surface || (rig.v26 && traceTag.startsWith('face') && nearSkin(color) ? 'skin' : undefined);
+    const finalOptions = { ...options };
+    if (surface) finalOptions.surface = surface;
+    return addRaw(g, bone, color, finalOptions);
+  };
   const ellipsoid = (bone, color, position, scale, options = {}) => add(sphere(), bone, color, { position, scale, ...options });
   const strip = (bone, points, radius, color, options = {}) => add(taperedCurve(points, [radius, radius, radius], 4, 4), bone, color, options);
   const head = (g, color, options = {}) => add(g, 'head', color, { ...options, position: (options.position || [0, 0, 0]).map(v => v * H), scale: (options.scale || [1, 1, 1]).map(v => v * H) });

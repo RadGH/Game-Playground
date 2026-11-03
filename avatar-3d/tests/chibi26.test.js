@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
 register('./three-loader.mjs', import.meta.url);
 const THREE = await import('three');
+const { SkinBuilder } = await import('../js/chibi2-geometry.js');
 const { createChibi2Character } = await import('../js/chibi2.js');
 const { createChibi26Character } = await import('../js/chibi26.js');
 const { CHIBI26_ALL_ANIMS } = await import('../js/chibi26-motion.js');
@@ -201,6 +202,8 @@ test('M7 head-size dial changes the head and 2.6 texture/chest options stay opt-
   const small = await build(0), large = await build(1);
   assert.ok(metrics(large).headHeight > metrics(small).headHeight * 1.15);
   assert.ok(Math.abs(large.metrics().totalHeight - small.metrics().totalHeight) < 1e-8, 'head-size dial leaves overall height unchanged');
+  const mid = await build(.5);
+  for (const actor of [small, mid, large]) assert.ok(Math.abs(actor.metrics().totalHeight - 1.74) < 1e-8, `head-size height is fixed: ${actor.metrics().totalHeight}`);
   const maps = actor => { const found = []; actor.group.traverse(o => { if (o.isSkinnedMesh) found.push({ map: !!o.material.map, uv: !!o.geometry.attributes.uv }); }); return found; };
   const low = await build(.5, 'round', 'low'), round = await build(.5, 'round', 'high'), flat = await build(.5, 'flat', 'high');
   assert.ok(maps(round).every(x => x.map && x.uv));
@@ -209,5 +212,26 @@ test('M7 head-size dial changes the head and 2.6 texture/chest options stay opt-
   assert.ok(masks.some(a => a.includes(1) && a.includes(0)), 'cloth bucket separates smooth skin vertices from textured non-skin vertices');
   assert.ok(maps(low).every(x => !x.map && !x.uv));
   assert.ok(round.stats().triangles > flat.stats().triangles);
-  for (const actor of [small, large, low, round, flat]) actor.dispose();
+  for (const actor of [small, mid, large, low, round, flat]) actor.dispose();
 });
+
+test('M9 explicit surface tags keep skin-colored cloth textured and skin smooth in one mesh', () => {
+  const bone = new THREE.Bone(); bone.userData.index = 0; bone.updateMatrixWorld(true);
+  const builder = new SkinBuilder({ v26: true, textures: true, byName: { root: bone } });
+  builder.add(new THREE.BoxGeometry(), 'root', '#f1c27d', { surface: 'cloth' });
+  builder.add(new THREE.BoxGeometry(), 'root', '#f1c27d', { surface: 'skin' });
+  const parts = builder.finish(); assert.equal(parts.length, 1, 'surfaces stay merged into one non-metal draw call');
+  const mask = parts[0].geometry.attributes.skinMask.array;
+  assert.ok(mask.slice(0, 24).every(v => v === 0), 'skin-colored cloth keeps its map');
+  assert.ok(mask.slice(24).every(v => v === 1), 'skin opts out of the cloth map');
+  parts[0].geometry.dispose(); parts[0].material.map?.dispose(); parts[0].material.dispose();
+});
+
+test('M9 every face substage tags its skin vertices while leaving face-colored gear textured', async () => {
+  const trace = [], actor = await createChibi2Character({ body: { race: 'human', form: 'masc', v: 2.6 } }, { v25: true, v26: true, trace });
+  const head = trace.filter(part => part.tag === 'face:head');
+  assert.ok(head.some(part => part.surface === 'skin'), 'the base head bypasses the cloth map');
+  assert.ok(trace.some(part => part.tag.startsWith('body') && part.surface == null), 'unmarked clothing stays in the textured cloth bucket');
+  actor.dispose();
+});
+

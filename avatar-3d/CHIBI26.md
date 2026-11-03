@@ -198,5 +198,23 @@ The head-size correction is included here too: the leg solve now uses the race/f
 
 ### Still open
 
-- Masking classifies vertices by proximity to the configured base skin color, so a garment deliberately colored almost exactly like the skin may also lose the cloth map. Explicit material tags per asset would remove that edge case and allow separate cloth, leather, wood, and metal maps without color-based classification.
 - Existing gaps listed under M7 and M6 remain: broader joint/outfit and fem-round clothing review, specific vehicle fit, 30-character phone timing, complete clipping coverage, expressions/talking shapes, and game adoption.
+
+## M9 — explicit surface tags and feminine travel outfit review
+
+Removed color-based skin detection from mesh assembly. Exposed body skin gets explicit `surface: 'skin'` tags; face geometry uses its `face:*` build-stage tags and its skin color to set the same mask. The previous check matched only the exact stage name `face`, while the face builder immediately refined it to `face:head`, `face:ears`, and other substages. That left the face unmasked and explains the cloth pattern on skin in the shared viewer. The check now covers all face substages. Garments remain cloth even when their color exactly matches the skin. The skin mask bypasses the cloth diffuse map and sets softer skin roughness within the same merged non-metal mesh.
+
+Replaced the two overlapping chest spheres with a shallow, smooth deformation in the front torso surface. Shirt decals and shoulder straps query the same adjusted chest surface, so they follow the shape. The Human Wayfarer outfit combination was reviewed with feminine Round body, `travel_shirt`, and `bedroll_pack` from front and back: the shirt remains continuous and the pack straps sit over the chest without crossing the body. The bedroll sits at the back and stays visible from behind.
+
+### M9 measurements and checks
+
+- Neutral masculine + Flat default: **7,272 triangles**, **2 draw calls**, **24 bones**, **1.740 m** tall.
+- Feminine + Round default: **7,432 triangles**, **2 draw calls**, **24 bones**, **1.740 m** tall. The smooth bust adds **160 triangles**, less than the previous sphere treatment.
+- Skin-colored `travel_shirt` + `bedroll_pack`: **8,328 triangles**, **2 draw calls**; generated mesh carries **644 skin vertices** and **5,094 textured non-skin vertices** in the non-metal bucket. This confirms same-color cloth stays textured.
+- `node --test avatar-3d/tests/chibi26.test.js` — **15 passed** before the face-substage regression was added; targeted head-size, face-mask, and expression regressions then passed. Playwright Avatar 3D + Armory suite — **2 passed**.
+- Screenshots: [front](shots/chibi26/m9/front.png), [side](shots/chibi26/m9/side.png), [three-quarter](shots/chibi26/m9/three-quarter.png), [face close-up](shots/chibi26/m9/face-close.png), [phone width](shots/chibi26/m9/phone.png), [Wayfarer face/body surface review](shots/chibi26/m9/wayfarer-front.png), [feminine travel shirt + pack front](shots/chibi26/m9/fem-bedroll-front.png), [back](shots/chibi26/m9/fem-bedroll-back.png).
+
+### Still open
+
+- The unified surface path now makes skin-vs-cloth explicit, but leather, wood, hair and metal still share the existing non-metal/metal buckets; additional per-asset texture classes and texture artwork remain unfinished.
+- Other M7/M6 gaps remain: broad animated joint/outfit review, 30-character 60 fps validation on an actual mid-range phone, the repo lacks an off-the-shelf car model, new face expressions/talking shapes, a distinct baked 2.6 portrait, full clip intersection clearance, and game adoption (which the brief forbids here).

@@ -20,6 +20,7 @@ import { needsSkirt, addSkirtBones, strideFor, applyBody25, race25 } from './chi
 import { applyBody26, makeBodyLods } from './chibi26-body.js';
 import { buildFace26 } from './chibi26-face.js';
 import { buildHair26 } from './chibi26-hair.js';
+import { addExpressionBones, applyExpression, expressionState, faceJawWeights, setMood, setMouth } from './chibi26-expression.js';
 
 export { CHIBI2_ANIMS, CHIBI2_SWIM_ANIMS, CHIBI2_ALL_ANIMS };
 const templates = new Map();
@@ -42,8 +43,11 @@ function buildTemplate(a, rig, opts = {}) {
   const nearSkin = color => { const c = new THREE.Color(color), s = new THREE.Color(a.body.skin); return Math.hypot(c.r - s.r, c.g - s.g, c.b - s.b) < 0.06; };
   const addRaw = opts.trace ? (g, bone, color, options) => { b.add(g, bone, color, options); opts.trace.push({ tag: traceTag, bone, surface: options?.surface || null, positions: Float32Array.from(g.attributes.position.array), index: g.index ? Uint32Array.from(g.index.array) : null }); } : (g, bone, color, options) => b.add(g, bone, color, options);
   const add = (g, bone, color, options = {}) => {
-    const surface = options.surface || (rig.v26 && traceTag.startsWith('face') && nearSkin(color) ? 'skin' : undefined);
-    const finalOptions = { ...options };
+    const surface = options.surface || (rig.v26 && traceTag.startsWith('face') && nearSkin(color) ? 'skin' : undefined)
+      || (rig.v26 && traceTag.startsWith('hair') ? 'hair' : undefined)
+      || (rig.v26 && color === leather ? 'leather' : undefined);
+    const faceWeight = rig.v26 && bone === 'head' && traceTag.startsWith('face') ? { weigh: (x, y, z) => faceJawWeights(y, H) } : {};
+    const finalOptions = { ...faceWeight, ...options };
     if (surface) finalOptions.surface = surface;
     return addRaw(g, bone, color, finalOptions);
   };
@@ -65,6 +69,10 @@ function buildTemplate(a, rig, opts = {}) {
     tagAs('face');
     const faceBuilder = rig.v26 ? buildFace26 : buildFace25;
     face = faceBuilder(a, rig, { ...ctx, tag: tagAs, chestZ: body.chestZ, neckLift: rig.byName.head.position.y, crownCovered: !!(fit && (fit.shell || fit.hood)), hairCoversEars: HAIR_COVERS_EARS.includes(a.hair.id) && !(fit && (fit.hood || fit.shell)) });
+    if (rig.v26) {
+      tagAs('face:expression-mouth');
+      add(sphere(), 'mouth', '#38191c', { scale: [0.028 * H, 0.003 * H, 0.004 * H] });
+    }
     tagAs('hair');
     (rig.v26 ? buildHair26 : buildHair25)(a, rig, { head, faceWidth, faceDepth, fit, browTop: face.browTop, faceZ: face.faceZ, tag: tagAs });
     tagAs('hat');
@@ -477,7 +485,12 @@ function rigFor(avatar, anims, opts) {
   if (v26 && !['masc', 'fem'].includes(a.body.form)) a.body = { ...a.body, form: 'masc' };
   const v25 = v26 || isV25(a), rig = createRig(a.body, v25 ? race25(a, raceOf(a)) : raceOf(a));
   rig.v25 = v25;
-  if (v26) { rig.textures = opts.graphics !== 'low' && opts.textures !== false; applyBody26(rig, a); }
+  if (v26) {
+    rig.textures = opts.graphics !== 'low' && opts.textures !== false; applyBody26(rig, a);
+    rig.byName.eyeL.rotation.z = -(a.eyes.rot || 0) * Math.PI / 180;
+    rig.byName.eyeR.rotation.z = (a.eyes.rot || 0) * Math.PI / 180;
+  }
+  if (v26) addExpressionBones(rig);
   if (v25) addEyelids(rig, a);      // part A: eyelidL/R, appended right after the 22 v2 bones (before part B's)
   // Chibi 2.5 part B: skirt bones for a long garment, appended after every other bone, and the robe stride the gait
   // clips read (chibi25-body.js). Nothing for a v2 look.
@@ -569,6 +582,7 @@ export async function createChibi2Character(avatar, opts = {}) {
   const group = new THREE.Group(); group.userData.character = true;
   let asset, action, anim = 'idle', elapsed = 0, disposed = false, handsFree = false, lod = 0;
   const gaze = { x: 0, y: 0, tx: 0, ty: 0, next: 0.8 + Math.random() * 1.5 };
+  const faceExpression = expressionState();
   const eyes25 = new EyeDriver25();      // Chibi 2.5: blinking + looking (chibi25-eyes.js); idle for a v2 look
   function install(a) {
     const next = acquire(a, anims, { mannequin: !!opts.mannequin, v25: !!opts.v25, v26: !!opts.v26, textures: opts.textures, graphics: opts.graphics, trace: opts.trace || null, park: !!opts.park });
@@ -607,7 +621,7 @@ export async function createChibi2Character(avatar, opts = {}) {
     group,
     get anim() { return anim; }, get parts() { return asset.rig.byName; },
     get skeleton() { return asset.skeleton; },
-    metrics() { return { totalHeight: asset.rig.height, height: asset.rig.height }; },
+    metrics() { return { totalHeight: asset.rig.height, height: asset.rig.height, ...(asset.rig.v26 ? { headHeight: asset.rig.headScale * 0.60 } : {}) }; },
     stats() { let triangles = 0, meshes = 0; asset.root.traverse(o => { if (o.isSkinnedMesh) { meshes++; triangles += o.geometry.index.count / 3; } }); return { meshes, bones: asset.rig.bones.length, triangles, lod }; },
     setLod(n = 0) {
       if (!asset.rig.v26) return false;
@@ -617,6 +631,10 @@ export async function createChibi2Character(avatar, opts = {}) {
       lod = level; return true;
     },
     setAnim: play,
+    /** Chibi 2.6 face controls; false on older rigs or for an unknown mood. */
+    setExpression(mood, intensity = 1) { return asset.rig.v26 ? setMood(faceExpression, mood, intensity) : false; },
+    setMouthShape(shape, intensity = 1) { return asset.rig.v26 ? setMouth(faceExpression, shape, intensity) : false; },
+    get expression() { return asset.rig.v26 ? { mood: faceExpression.mood, intensity: faceExpression.intensity, shape: faceExpression.shape, mouthIntensity: faceExpression.mouthIntensity } : null; },
     async setAvatar(a) { if (!disposed) install(a); },
     /**
      * How fast the current clip plays, 1 being its own natural pace.
@@ -658,6 +676,7 @@ export async function createChibi2Character(avatar, opts = {}) {
       if (asset.rig.v25) {
         // Chibi 2.5: real blinks with eyelids, glances clamped inside the white, lookAt (chibi25-eyes.js)
         eyes25.update(asset.rig, d, anim);
+        if (asset.rig.v26) applyExpression(asset.rig, faceExpression, anim === 'dead');
         if (handsFree) for (const s of ['L', 'R']) bones['grip' + s].scale.setScalar(0.001);
         return;
       }

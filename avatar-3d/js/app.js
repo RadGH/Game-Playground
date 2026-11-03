@@ -79,7 +79,8 @@ async function rebuild() {
         scene.scene.add(comparisonCharacter.group); comparisonCharacter.setAnim('idle');
       }
       if (!V2 && versionSwitch) { for (const b of versionSwitch.querySelectorAll('button')) b.classList.toggle('on', b.textContent === CHARACTER_VERSION || (b.textContent === 'Side by side' && SIDE_BY_SIDE)); }
-      const h = character.metrics?.().totalHeight; anchorsInfo.textContent = h ? `height ≈ ${h.toFixed(2)} m` : '';
+      const modelMetrics = character.metrics?.(), h = modelMetrics?.totalHeight;
+      anchorsInfo.textContent = h ? `height ≈ ${h.toFixed(2)} m${modelMetrics.headHeight ? ` · head ≈ ${modelMetrics.headHeight.toFixed(2)} m` : ''}` : '';
       const stats = character.stats(); let vertices = 0; character.group.traverse(o => { if (o.isMesh) vertices += o.geometry.attributes.position?.count || 0; });
       const versionLabel = V2 ? 'Chibi 2 (v2)' : `Chibi ${CHARACTER_VERSION}`;
       let summary = `${versionLabel}: ${stats.triangles.toLocaleString()} triangles · ${vertices.toLocaleString()} vertices · ${stats.meshes} draw calls · ${stats.bones} bones · ${buildMs.toFixed(1)} ms`;

@@ -217,4 +217,24 @@ Replaced the two overlapping chest spheres with a shallow, smooth deformation in
 ### Still open
 
 - The unified surface path now makes skin-vs-cloth explicit, but leather, wood, hair and metal still share the existing non-metal/metal buckets; additional per-asset texture classes and texture artwork remain unfinished.
-- Other M7/M6 gaps remain: broad animated joint/outfit review, 30-character 60 fps validation on an actual mid-range phone, the repo lacks an off-the-shelf car model, new face expressions/talking shapes, a distinct baked 2.6 portrait, full clip intersection clearance, and game adoption (which the brief forbids here).
+- Other M7/M6 gaps remain: broad animated joint/outfit review, 30-character 60 fps validation on an actual mid-range phone, no production car asset in the repo, a distinct baked 2.6 portrait, full clip intersection clearance, and game adoption (which the brief forbids here).
+
+## M10 — 2.6 expressions, talking shapes, and head-size readout
+
+Added `jaw` and `mouth` bones to the 2.6 rig only. The lower face blends onto the jaw in the existing merged face geometry, and a small dark mouth insert scales from a stable face-surface bind anchor for talking shapes. `setExpression(mood, intensity)` supports neutral, happy, sad, angry, surprised, afraid, and talking. `setMouthShape(shape, intensity)` supports closed, m, b, f, v, ee, open, ah, and o. Both controls are inert on 2.5; expression updates do not add draw calls and preserve the configured eye tilt. The stable mouth anchor is set when the rig is created so it also works when geometry templates are reused from cache.
+
+The head-size control is now reported alongside total height in the page readout. Measurements at dial values 0, 0.5, and 1 are **0.251 m, 0.348 m, and 0.445 m** of head height; all three remain **1.740 m** total human height. The page slider regression checks the actual 2.6 actor, not only the body builder.
+
+### M10 measurements and checks
+
+- Neutral masculine + Flat: **7,372 triangles**, **2 draw calls**, **26 bones**, **1.740 m** tall.
+- Feminine + Round: **7,532 triangles**, **2 draw calls**, **26 bones**, **1.740 m** tall.
+- `node --test avatar-3d/tests/chibi26.test.js` — **15 passed**. `node --test avatar-3d/tests/chibi26-expression.test.js` — **1 passed**. `npx playwright test avatar-3d/tests/chibi26.spec.js --workers=1` — **2 passed** after the face-substage texture fix; a final browser run is recorded below if the source changes again.
+- Screenshots: [front](shots/chibi26/m10/front.png), [side](shots/chibi26/m10/side.png), [three-quarter](shots/chibi26/m10/three-quarter.png), [face close-up](shots/chibi26/m10/face-close.png), [phone width](shots/chibi26/m10/phone.png), [surprised open-mouth expression](shots/chibi26/m10/expression-close.png).
+
+### Still open
+
+- Texture variation remains limited to the cloth weave and metal speckle; leather, wood, hair and stone need their own per-surface patterns. The low-graphics option removes generated maps from 2.6, but no game currently consumes it because the brief explicitly prohibits game edits.
+- Broad pose/outfit joint review and zero-event clipping remain open. The latest 106-clip / four-look proxy reports **605 body-pair events**, **10 robe events**, and **14,282 body vertices inside another proxy solid**; the report says the robe/profile method is approximate, so these need visual classification as well as fixes.
+- A physical mid-range phone is unavailable for the 30-character 60 fps target. The vehicle gallery uses a procedural car/seat; no production car model asset is present for specific vehicle validation. `svgPortrait` still uses the shared 2D renderer rather than a separately baked 2.6 face.
+- Game adoption remains intentionally unperformed under the hard rule. No file under `prototypes/` has been staged or changed by this work.

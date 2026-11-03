@@ -21,6 +21,7 @@ import { applyBody26, makeBodyLods } from './chibi26-body.js';
 import { buildFace26 } from './chibi26-face.js';
 import { buildHair26 } from './chibi26-hair.js';
 import { addExpressionBones, applyExpression, expressionState, faceJawWeights, setMood, setMouth } from './chibi26-expression.js';
+import { createFootFloorCorrection } from './chibi26-motion.js';
 
 export { CHIBI2_ANIMS, CHIBI2_SWIM_ANIMS, CHIBI2_ALL_ANIMS };
 const templates = new Map();
@@ -581,7 +582,7 @@ function acquire(avatar, anims = CHIBI2_ANIMS, opts = {}) {
 export async function createChibi2Character(avatar, opts = {}) {
   const anims = opts.swim ? CHIBI2_ALL_ANIMS : (opts.anims || CHIBI2_ANIMS);
   const group = new THREE.Group(); group.userData.character = true;
-  let asset, action, anim = 'idle', elapsed = 0, disposed = false, handsFree = false, lod = 0;
+  let asset, action, anim = 'idle', elapsed = 0, disposed = false, handsFree = false, lod = 0, footFloorCorrection = null;
   const gaze = { x: 0, y: 0, tx: 0, ty: 0, next: 0.8 + Math.random() * 1.5 };
   const faceExpression = expressionState();
   const eyes25 = new EyeDriver25();      // Chibi 2.5: blinking + looking (chibi25-eyes.js); idle for a v2 look
@@ -589,6 +590,7 @@ export async function createChibi2Character(avatar, opts = {}) {
     const next = acquire(a, anims, { mannequin: !!opts.mannequin, v25: !!opts.v25, v26: !!opts.v26, textures: opts.textures, graphics: opts.graphics, trace: opts.trace || null, park: !!opts.park });
     if (asset) { group.remove(asset.root); asset.release(); }
     asset = next; group.add(asset.root); action = null; elapsed = 0; lod = 0;
+    footFloorCorrection = asset.rig.v26 ? createFootFloorCorrection(asset.root, asset.rig) : null;
     asset.lidded = ['narrow', 'sleepy', 'tired', 'angry'].includes(a?.eyes?.id);   // lidded eyes never glance up under the lid
     asset.mixer.addEventListener('finished', e => { if (e.action === action && anim !== 'dead') play('idle'); });
     play('idle', 0); group.userData.fxHeight = asset.rig.height;
@@ -670,6 +672,7 @@ export async function createChibi2Character(avatar, opts = {}) {
       asset.mixer.update(d * rate);
       twist.on = !!(chest && (twist.yaw || twist.side || twist.fwd));
       if (twist.on) { twist.q.setFromEuler(twist.e.set(twist.fwd, twist.yaw, twist.side)); twist.inv.copy(twist.q).invert(); chest.quaternion.multiply(twist.q); }
+      if (footFloorCorrection && !/^(ride|rideGallop|boat|swim)/.test(anim)) footFloorCorrection();
       // THE EYES GLANCE instead of blinking. A blink squashed the eye to a line, which on a face this
       // simple read as eyes clamped shut every few seconds; now the iris drifts to a new spot every
       // couple of seconds and settles there, which is what makes a face look alive.

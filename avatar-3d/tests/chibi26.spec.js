@@ -38,7 +38,7 @@ test('Avatar 3D switches versions, reports both builds, and opens the metric fit
   await expect(page.locator('#fit-numbers')).toContainText('target');
   await page.getByRole('button',{name:'Show clip details'}).click();
   await expect(page.locator('#clip-report')).toBeVisible();
-  const feet=await page.evaluate(()=>{const a=window.chibi26Fit.actor;a.group.updateMatrixWorld(true);return ['L','R'].map(s=>a.parts['foot'+s].matrixWorld.elements[13]);});
+  const feet=await page.evaluate(async()=>{const {Vector3}=await import('/vendor/three/three.module.js');const a=window.chibi26Fit.actor;a.group.updateMatrixWorld(true);const p=new Vector3();return ['L','R'].map(s=>{let min=Infinity;a.group.traverse(mesh=>{if(!mesh.isSkinnedMesh)return;const indices=mesh.geometry.attributes.skinIndex,weights=mesh.geometry.attributes.skinWeight;for(let i=0;i<indices.count;i++){let best=0;for(let k=1;k<4;k++)if(weights.getComponent(i,k)>weights.getComponent(i,best))best=k;if(mesh.skeleton.bones[indices.getComponent(i,best)]?.name!=='foot'+s)continue;mesh.getVertexPosition(i,p);mesh.localToWorld(p);min=Math.min(min,p.y);}});return min;});});
   expect(feet.every(y=>y>=0&&y<.06)).toBe(true);
   await page.getByRole('button',{name:'Stand by doorway'}).click();
   await expect.poll(()=>page.evaluate(()=>window.chibi26Fit.actor.anim)).toBe('walk');

@@ -2,6 +2,7 @@
   "version": "2.6",
   "clips": 106,
   "samplesPerClip": 4,
+  "sampleUpdateMaxSeconds": 0.08,
   "spread": [
     {
       "name": "mage-robe-staff",
@@ -1196,8 +1197,8 @@
           "pair": "heldR>shinR",
           "frames": 3,
           "vertices": 12,
-          "deepestM": 0.0206,
-          "at": 0.25
+          "deepestM": 0.0197,
+          "at": 0.5
         }
       ],
       "skirtEvents": [
@@ -1306,7 +1307,7 @@
         {
           "clip": "sitGround",
           "frames": 4,
-          "vertices": 12,
+          "vertices": 20,
           "minGapM": -0.1087,
           "worst": {
             "frame": 0,
@@ -1323,52 +1324,69 @@
         {
           "clip": "pray",
           "frames": 1,
-          "vertices": 4,
-          "minGapM": -0.012,
+          "vertices": 8,
+          "minGapM": -0.0169,
           "worst": {
             "frame": 0,
             "t": 0,
-            "gap": -0.012,
+            "gap": -0.0169,
             "at": [
-              0.311,
-              0.004,
-              0.358
+              0.43,
+              -0.047,
+              0.411
             ],
-            "bone": "legR"
+            "bone": "footR"
+          }
+        },
+        {
+          "clip": "swimCrawl",
+          "frames": 1,
+          "vertices": 1,
+          "minGapM": -0.0027,
+          "worst": {
+            "frame": 1,
+            "t": 0.325,
+            "gap": -0.0027,
+            "at": [
+              0.161,
+              -0.434,
+              -0.555
+            ],
+            "bone": "footR"
           }
         },
         {
           "clip": "sitHold",
           "frames": 3,
-          "vertices": 12,
-          "minGapM": -0.012,
+          "vertices": 24,
+          "minGapM": -0.0169,
           "worst": {
             "frame": 1,
             "t": 1,
-            "gap": -0.012,
+            "gap": -0.0169,
             "at": [
-              0.311,
-              0.004,
-              0.358
+              0.43,
+              -0.047,
+              0.411
             ],
-            "bone": "legR"
+            "bone": "footR"
           }
         },
         {
           "clip": "profMine",
           "frames": 1,
-          "vertices": 4,
-          "minGapM": -0.012,
+          "vertices": 8,
+          "minGapM": -0.0169,
           "worst": {
             "frame": 0,
             "t": 0,
-            "gap": -0.012,
+            "gap": -0.0169,
             "at": [
-              0.311,
-              0.004,
-              0.358
+              0.43,
+              -0.047,
+              0.411
             ],
-            "bone": "legR"
+            "bone": "footR"
           }
         },
         {
@@ -1690,7 +1708,7 @@
           "pair": "shoulderR>head",
           "frames": 1,
           "vertices": 1,
-          "deepestM": 0.0053,
+          "deepestM": 0.0052,
           "at": 0.25
         },
         {
@@ -1706,7 +1724,7 @@
           "pair": "shoulderL>head",
           "frames": 1,
           "vertices": 1,
-          "deepestM": 0.0053,
+          "deepestM": 0.0052,
           "at": 0.75
         },
         {
@@ -1722,7 +1740,7 @@
           "pair": "shoulderL>head",
           "frames": 1,
           "vertices": 1,
-          "deepestM": 0.0053,
+          "deepestM": 0.0052,
           "at": 0
         },
         {
@@ -2170,7 +2188,7 @@
           "pair": "heldR>shinR",
           "frames": 1,
           "vertices": 5,
-          "deepestM": 0.0247,
+          "deepestM": 0.0235,
           "at": 0.75
         },
         {
@@ -2194,7 +2212,7 @@
           "pair": "heldR>shinR",
           "frames": 1,
           "vertices": 5,
-          "deepestM": 0.0247,
+          "deepestM": 0.0235,
           "at": 0
         },
         {
@@ -2530,7 +2548,7 @@
           "pair": "heldL>shinL",
           "frames": 2,
           "vertices": 20,
-          "deepestM": 0.0196,
+          "deepestM": 0.0197,
           "at": 0.73
         },
         {
@@ -2586,7 +2604,7 @@
           "pair": "heldL>shinL",
           "frames": 2,
           "vertices": 20,
-          "deepestM": 0.0196,
+          "deepestM": 0.0197,
           "at": 0
         },
         {
@@ -2698,23 +2716,23 @@
           "pair": "shoulderL>head",
           "frames": 9,
           "vertices": 12,
-          "deepestM": 0.0227,
-          "at": 0.49
+          "deepestM": 0.0226,
+          "at": 0.24
         },
         {
           "clip": "cheer",
           "pair": "shoulderR>head",
           "frames": 9,
           "vertices": 12,
-          "deepestM": 0.0227,
-          "at": 0.49
+          "deepestM": 0.0226,
+          "at": 0.24
         },
         {
           "clip": "bowGreet",
           "pair": "shoulderL>head",
           "frames": 3,
           "vertices": 4,
-          "deepestM": 0.0227,
+          "deepestM": 0.0226,
           "at": 0
         },
         {
@@ -2722,7 +2740,7 @@
           "pair": "shoulderR>head",
           "frames": 3,
           "vertices": 4,
-          "deepestM": 0.0227,
+          "deepestM": 0.0226,
           "at": 0
         },
         {
@@ -2986,7 +3004,7 @@
           "pair": "shoulderL>head",
           "frames": 2,
           "vertices": 3,
-          "deepestM": 0.0088,
+          "deepestM": 0.0089,
           "at": 0
         },
         {
@@ -2994,7 +3012,7 @@
           "pair": "shoulderR>head",
           "frames": 2,
           "vertices": 3,
-          "deepestM": 0.0088,
+          "deepestM": 0.0089,
           "at": 0
         },
         {
@@ -3394,8 +3412,8 @@
           "pair": "shoulderL>head",
           "frames": 4,
           "vertices": 10,
-          "deepestM": 0.0133,
-          "at": 0.49
+          "deepestM": 0.0132,
+          "at": 0.73
         },
         {
           "clip": "standUp",
@@ -3410,7 +3428,7 @@
           "pair": "shoulderL>head",
           "frames": 2,
           "vertices": 5,
-          "deepestM": 0.0133,
+          "deepestM": 0.0132,
           "at": 0
         },
         {
@@ -3442,7 +3460,7 @@
           "pair": "shoulderR>head",
           "frames": 1,
           "vertices": 1,
-          "deepestM": 0.0087,
+          "deepestM": 0.0086,
           "at": 0.5
         },
         {
@@ -4056,8 +4074,8 @@
           "clip": "shoot",
           "pair": "heldR>head",
           "frames": 8,
-          "vertices": 86,
-          "deepestM": 0.0699,
+          "vertices": 90,
+          "deepestM": 0.0702,
           "at": 0.49
         },
         {
@@ -5522,8 +5540,7 @@
   "note": "Proxy results use CPU-skinned vertices; each reported clip time is reached using updates of at most 0.08 s. Robe ray-profile gaps are approximate. Positive body-solid depth above 0.004 m is a clipping event.",
   "totals": {
     "bodyPairsWithEvents": 656,
-    "skirtClipsWithEvents": 14,
-    "bodyVerticesInside": 12806
-  },
-  "sampleUpdateMaxSeconds": 0.08
+    "skirtClipsWithEvents": 15,
+    "bodyVerticesInside": 12810
+  }
 }

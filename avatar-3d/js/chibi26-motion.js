@@ -1,5 +1,6 @@
 // Chibi 2.6 motion catalog. Existing authored clips are registered by the original optional
 // modules and generated against the 2.6 rig. These two seated poses use the rig's metric hip height.
+import * as THREE from 'three';
 import { registerClips, MOTION_KIT, CHIBI2_ANIMS, CHIBI2_ALL_ANIMS, CHIBI2_COMBAT_ANIMS,
   CHIBI2_RIDE_ANIMS, CHIBI2_MOUNT_ANIMS, CHIBI2_WORK_ANIMS, CHIBI2_MELEE_ANIMS,
   CHIBI2_EMOTE_ANIMS, CHIBI2_MUSIC_ANIMS } from './chibi2-motion.js';
@@ -40,3 +41,54 @@ export const CHIBI26_ALL_ANIMS = [...new Set([
   ...CHIBI25_MOVE_ANIMS, ...CHIBI2_DUAL_ANIMS, ...CHIBI2_ANGLE_ANIMS, ...CHIBI2_REVIVE_ANIMS,
   ...CHIBI2_REST_ANIMS, ...CHIBI2_PROF_ANIMS, 'seated', 'drive',
 ])];
+
+/**
+ * Clamp each animated 2.6 sole to the ground plane after its clip has been evaluated. The source
+ * gait clips rotate the foot bones but do not key their positions, so restoring the bind position
+ * first prevents corrections from accumulating across frames. Only vertices primarily weighted
+ * to that foot contribute; knee/ankle geometry stays with the leg and can bend naturally.
+ */
+export function createFootFloorCorrection(root, rig) {
+  const bySide = { L: [], R: [] }, bases = {};
+  for (const side of ['L', 'R']) {
+    const foot = rig.byName['foot' + side];
+    if (!foot) return null;
+    bases[side] = foot.position.clone();
+  }
+  root.traverse(mesh => {
+    if (!mesh.isSkinnedMesh) return;
+    const indices = mesh.geometry.attributes.skinIndex, weights = mesh.geometry.attributes.skinWeight;
+    for (let i = 0; i < indices.count; i++) {
+      let best = 0;
+      for (let k = 1; k < 4; k++) if (weights.getComponent(i, k) > weights.getComponent(i, best)) best = k;
+      const boneName = mesh.skeleton.bones[indices.getComponent(i, best)]?.name;
+      if (boneName === 'footL' || boneName === 'footR') bySide[boneName.slice(-1)].push({ mesh, index: i });
+    }
+  });
+  const point = new THREE.Vector3(), localOrigin = new THREE.Vector3(), localUp = new THREE.Vector3(), worldUp = new THREE.Vector3(0, 1, 0);
+  return () => {
+    for (const side of ['L', 'R']) rig.byName['foot' + side].position.copy(bases[side]);
+    root.updateMatrixWorld(true);
+    const skeletons = new Set();
+    root.traverse(mesh => { if (mesh.isSkinnedMesh) skeletons.add(mesh.skeleton); });
+    for (const skeleton of skeletons) skeleton.update();
+    for (const side of ['L', 'R']) {
+      let minY = Infinity;
+      for (const { mesh, index } of bySide[side]) {
+        mesh.getVertexPosition(index, point);
+        mesh.localToWorld(point);
+        if (point.y < minY) minY = point.y;
+      }
+      const foot = rig.byName['foot' + side];
+      if (minY < 0) {
+        const correction = -minY + 0.001;
+        localOrigin.setFromMatrixPosition(foot.parent.matrixWorld);
+        localUp.copy(localOrigin).add(worldUp);
+        foot.parent.worldToLocal(localOrigin);
+        foot.parent.worldToLocal(localUp);
+        localUp.sub(localOrigin);
+        foot.position.addScaledVector(localUp, correction);
+      }
+    }
+  };
+}

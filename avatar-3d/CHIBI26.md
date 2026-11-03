@@ -321,3 +321,19 @@ The clipping tool tested 106 clips, but the Avatar 3D page built only its common
 
 - The corrected spread still reports proxy intersections. With all 106 clips now playable in the reviewer, continue visual classification and correct confirmed geometry/pose failures; do not treat proxy counts alone as proof of visible clipping.
 - Physical mid-range phone and production car checks remain blocked by unavailable hardware/assets. Game adoption remains prohibited by the original hard rule.
+
+## M16 — keep 2.6 walk/run soles on the ground
+
+Measured CPU-skinned foot vertices across the actual 2.6 `walk` and `run` cycles. Before correction, soles reached **−0.032 m** in walk and **−0.043 m** in run. Added a 2.6-only post-animation correction that lifts each foot bone just enough to keep foot-weighted sole vertices above y=0; it restores bind translation each frame to avoid accumulating offsets. It skips mounted/boat poses, leaves swing height alone, and never runs on 2.5.
+
+### M16 measurements and checks
+
+- Across **32 samples per foot per clip**, all walk/run foot-weighted vertices stayed at or above **+0.001 m** after correction, and each foot reached stance height within **0.015 m** during both cycles. The correction changes only bone transforms: **0 triangles**, **0 draw calls**, and no new bones.
+- The corrected clipping report was regenerated: **656 body-solid pair events**, **12,810 vertices inside proxy solids**, and **15 robe/look intersections**. The remaining counts still need visual classification; this floor-contact change does not solve the robe and accessory intersections.
+- `node --import ./avatar-3d/tests/three-register.mjs --test avatar-3d/tests/chibi26-foot-contact.test.js avatar-3d/tests/chibi26-surfaces.test.js avatar-3d/tests/chibi26-expression.test.js avatar-3d/tests/chibi26-clipping.test.js` — **5 passed**. `node --test avatar-3d/tests/chibi26.test.js` — **15 passed**; `node --test avatar-3d/tests/chibi25.test.js` — **11 passed**, with all 209 v2.5 geometry hashes unchanged. `npx playwright test avatar-3d/tests/chibi26.spec.js --workers=1` — **5 passed**, including fit-scene sole contact, portraits and the full clip catalog.
+- Screenshots: [front](shots/chibi26/m16/front.png), [side](shots/chibi26/m16/side.png), [three-quarter](shots/chibi26/m16/three-quarter.png), [face close-up](shots/chibi26/m16/face-close.png), [phone width](shots/chibi26/m16/phone.png).
+
+### Still open / why
+
+- Horizontal foot sliding during externally driven character movement remains unverified: this repository has no game integration in scope, and games may not be edited under the hard rule. The test now proves sole ground clearance and stance height, not world-space planted-foot stability.
+- Surface-based outfit clearance/joint review, physical mid-range phone benchmarking, and production-car fit remain open. The latter two require unavailable hardware/model assets; game adoption remains prohibited.

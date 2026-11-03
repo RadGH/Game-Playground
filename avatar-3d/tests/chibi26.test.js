@@ -149,9 +149,24 @@ test('M5 2.6 catalog registers every legacy optional clip plus metric seated and
   actor.update(0.01);
   assert.ok(Math.abs(metrics(actor).hipHeight - 0.45) < 0.025, `drive hip ${metrics(actor).hipHeight}`);
   actor.group.updateMatrixWorld(true);
+  // The foot landmark is the ankle pivot, not the floor contact. Verify the skinned sole
+  // vertices themselves so the test measures contact accurately for the taller 2.6 foot.
+  const point = new THREE.Vector3();
   for (const side of ['L', 'R']) {
-    const foot = actor.parts['foot' + side].getWorldPosition(new THREE.Vector3());
-    assert.ok(foot.y >= 0 && foot.y < 0.06, `drive foot contact ${side}: ${foot.y}`);
+    let soleY = Infinity;
+    actor.group.traverse(mesh => {
+      if (!mesh.isSkinnedMesh) return;
+      const indices = mesh.geometry.attributes.skinIndex, weights = mesh.geometry.attributes.skinWeight;
+      for (let i = 0; i < indices.count; i++) {
+        let best = 0;
+        for (let k = 1; k < 4; k++) if (weights.getComponent(i, k) > weights.getComponent(i, best)) best = k;
+        if (mesh.skeleton.bones[indices.getComponent(i, best)]?.name !== 'foot' + side) continue;
+        mesh.getVertexPosition(i, point);
+        mesh.localToWorld(point);
+        soleY = Math.min(soleY, point.y);
+      }
+    });
+    assert.ok(soleY >= -1e-5 && soleY <= 0.015, `drive sole contact ${side}: ${soleY}`);
   }
   actor.dispose();
 });

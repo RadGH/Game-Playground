@@ -10,7 +10,7 @@ import { createScene } from './scene.js';
 import { createChibi2Character } from './chibi2.js';
 import { createChibi26Character } from './chibi26.js';
 import { CHIBI2_EVERY_ANIMS, CHIBI2_MUSIC_ANIMS, CHIBI2_ANIM_GROUPS } from './chibi2-motion.js';
-import { CHIBI26_ANIMS } from './chibi26-motion.js';
+import { CHIBI26_ALL_ANIMS } from './chibi26-motion.js';
 import { CHIBI2_RACES, CHIBI2_RACE_IDS, randomChibi2, roundOf } from './chibi2-races.js';
 import { makeRng } from '../../avatar-2d/js/random.js';
 import { CHIBI25_OPTIONS } from './chibi25-options.js';
@@ -49,6 +49,11 @@ function renderAnims() {
   const cur = character?.anim;
   // Chibi 2's clips in their groups; `attack` plays whatever strike the hands suggest
   const groups = { ...CHIBI2_ANIM_GROUPS, ...(CHARACTER_VERSION === '2.6' ? { 'fit poses': ['seated', 'drive'] } : {}) };
+  if (CHARACTER_VERSION === '2.6') {
+    const shown = new Set(Object.values(groups).flat());
+    const additional = CHIBI26_ALL_ANIMS.filter(clip => !shown.has(clip));
+    if (additional.length) groups['More clips'] = additional;
+  }
   animChips.replaceChildren(...Object.entries(groups).map(([g, list]) => el('div', { class: 'anim-group' }, el('b', { text: g }), ...list.map(a => chip(a, cur)))));
 }
 async function rebuild() {
@@ -60,7 +65,7 @@ async function rebuild() {
     if (comparisonCharacter) { scene.scene.remove(comparisonCharacter.group); comparisonCharacter.dispose(); comparisonCharacter = null; }
     const buildStart = performance.now();
     const buildCharacter = CHARACTER_VERSION === '2.6' ? createChibi26Character : createChibi2Character;
-    const anims = CHARACTER_VERSION === '2.6' ? [...new Set([...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS, ...CHIBI26_ANIMS])] : [...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS];
+    const anims = CHARACTER_VERSION === '2.6' ? CHIBI26_ALL_ANIMS : [...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS];
     const next = await buildCharacter(avatar, { anims, v25: !V2, graphics: GRAPHICS_QUALITY });
     const buildMs = performance.now() - buildStart;
     if (mode !== selectedMode) { next.dispose(); pending = true; }
@@ -72,7 +77,7 @@ async function rebuild() {
         character.group.position.x = CHARACTER_VERSION === '2.5' ? -0.55 : 0.55;
         const compareStart = performance.now();
         comparisonCharacter = CHARACTER_VERSION === '2.5'
-          ? await createChibi26Character(avatar, { anims: [...new Set([...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS, ...CHIBI26_ANIMS])], graphics: GRAPHICS_QUALITY })
+          ? await createChibi26Character(avatar, { anims: CHIBI26_ALL_ANIMS, graphics: GRAPHICS_QUALITY })
           : await createChibi2Character(avatar, { anims: [...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS], v25: true });
         comparisonBuildMs = performance.now() - compareStart;
         comparisonCharacter.group.position.x = CHARACTER_VERSION === '2.5' ? 0.55 : -0.55;

@@ -84,7 +84,7 @@ test('2.6 portrait can be baked from its rendered face mesh', async ({ page }) =
   expect([result.width, result.height]).toEqual([320, 400]);
   expect(result.visible).toBeGreaterThan(1000);
   expect(result.clear).toBeGreaterThan(1000);
-  await page.locator('img').screenshot({ path: 'avatar-3d/shots/chibi26/m12/face-baked.png' });
+  await page.locator('img').screenshot({ path: 'test-results/chibi26-portrait-baked.png' });
 });
 
 test('portrait preview page compares the baked face with the SVG reference', async ({ page }) => {
@@ -100,6 +100,17 @@ test('portrait preview page compares the baked face with the SVG reference', asy
   await page.locator('#round').check();
   await page.locator('#graphics').selectOption('low');
   await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('solid colors'));
-  await page.screenshot({ path: 'avatar-3d/shots/chibi26/m13/preview-page.png' });
+  await page.screenshot({ path: 'test-results/chibi26-portrait-preview.png' });
   expect(errors).toEqual([]);
+});
+
+test('2.6 review viewer exposes the full clipping-check animation catalog', async ({ page }) => {
+  await page.goto('avatar-3d/?v=2.6');
+  await page.waitForFunction(() => window.avatar3d?.character && !window.avatar3d.isBuilding());
+  const more = page.locator('.anim-group').filter({ has: page.locator('b', { hasText: 'More clips' }) });
+  await expect(more).toBeVisible();
+  await more.getByText('profSkin', { exact: true }).click();
+  await expect.poll(() => page.evaluate(() => window.avatar3d.character.anim)).toBe('profSkin');
+  await page.getByText('throw', { exact: true }).click();
+  await expect.poll(() => page.evaluate(() => window.avatar3d.character.anim)).toBe('throw');
 });

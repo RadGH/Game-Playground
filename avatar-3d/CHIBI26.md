@@ -307,3 +307,17 @@ Fixed a timing error in `tools/chibi25-measure.mjs`: the actor deliberately caps
 
 - Real clipping review and corrections remain. The corrected report now samples the actual frame times but still uses proxy solids and a radial robe profile, so each flagged contact needs visual classification before changing geometry or claiming the required zero problems.
 - The physical mid-range phone benchmark and production-car model-specific fit remain unavailable in this checkout. Game adoption remains prohibited by the no-game-edits rule.
+
+## M15 — expose the full 2.6 clip catalog in the review viewer
+
+The clipping tool tested 106 clips, but the Avatar 3D page built only its common 73-clip set. The 2.6 review actor now builds `CHIBI26_ALL_ANIMS`, and a “More clips” group exposes the clips not already shown in Move, Talk, Strikes, Weapons, Emotes, Work, Ride, Music, and Fit poses. This makes clips such as `profSkin` actually playable during visual review instead of silently falling back to idle. The 2.5 page keeps its previous animation list.
+
+### M15 checks and screenshots
+
+- Playwright confirms that selecting `profSkin` and `throw` updates the active 2.6 actor to those clips. The full `npx playwright test avatar-3d/tests/chibi26.spec.js --workers=1` suite — **5 passed**, including this catalog check.
+- Screenshots: [front](shots/chibi26/m15/front.png), [side](shots/chibi26/m15/side.png), [three-quarter](shots/chibi26/m15/three-quarter.png), [face close-up](shots/chibi26/m15/face-close.png), [phone width](shots/chibi26/m15/phone.png). The full-page front capture includes the clip groups; open `/avatar-3d/?v=2.6` and scroll to “More clips” to review them interactively.
+
+### Still open / why
+
+- The corrected spread still reports proxy intersections. With all 106 clips now playable in the reviewer, continue visual classification and correct confirmed geometry/pose failures; do not treat proxy counts alone as proof of visible clipping.
+- Physical mid-range phone and production car checks remain blocked by unavailable hardware/assets. Game adoption remains prohibited by the original hard rule.

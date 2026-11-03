@@ -5,7 +5,9 @@ import { createChibi2Character } from './chibi2.js';
 
 // Vector portrait from the same normalized look consumed by the 3D builder.
 export function svgPortrait(look, { width = 320, height = 400 } = {}) {
-  return renderSVG(normalizeAvatar(normalizeForChibi26(look)), { width, height });
+  // renderSVG is inserted into HTML by the editor and uses an HTML-style boolean data attribute.
+  // Give that marker an explicit value so the same SVG is also valid as a standalone image/XML.
+  return renderSVG(normalizeAvatar(normalizeForChibi26(look)), { width, height }).replace(' data-avatar>', ' data-avatar="true">');
 }
 
 /**

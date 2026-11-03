@@ -86,3 +86,20 @@ test('2.6 portrait can be baked from its rendered face mesh', async ({ page }) =
   expect(result.clear).toBeGreaterThan(1000);
   await page.locator('img').screenshot({ path: 'avatar-3d/shots/chibi26/m12/face-baked.png' });
 });
+
+test('portrait preview page compares the baked face with the SVG reference', async ({ page }) => {
+  const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('avatar-3d/portrait.html?preset=human_wayfarer');
+  await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('320 × 400 px'));
+  await expect(page.locator('#baked')).toHaveAttribute('src', /^data:image\/png;base64,/);
+  await expect(page.locator('#svg')).toHaveAttribute('src', /^blob:/);
+  await expect.poll(() => page.locator('#svg').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  expect(await page.locator('#round').isDisabled()).toBe(true);
+  await page.locator('#feminine').check();
+  await page.waitForFunction(()=>document.querySelector('#round')?.disabled===false);
+  await page.locator('#round').check();
+  await page.locator('#graphics').selectOption('low');
+  await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('solid colors'));
+  await page.screenshot({ path: 'avatar-3d/shots/chibi26/m13/preview-page.png' });
+  expect(errors).toEqual([]);
+});

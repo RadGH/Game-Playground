@@ -276,3 +276,19 @@ Added `bakePortrait(look, options)` beside the existing SVG helper. It builds th
 - The 106-clip/four-look clearance proxy still reports intersections. Many repeated `plate>upper-arm` and pack/cape contacts need visual classification against actual surfaces; reducing proxy sizes to force a zero report would hide collisions rather than fix them. The Mage robe ray proxy also has open-front/extreme-pose false positives, so replace or validate that measurement before claiming zero clipping.
 - A 30-character 60 fps benchmark requires a physical mid-range phone, which is unavailable in this environment. The generic metric vehicle scene is implemented, but no production car model exists in the repository for model-specific fit.
 - Game adoption remains prohibited by the brief's explicit no-game-edits rule. No file under `prototypes/` was edited or staged by this work.
+
+## M13 — portrait preview page
+
+Added `avatar-3d/portrait.html` as a review page linked from the Avatar 3D header. It opens on Human wayfarer and compares the 2.6 rendered PNG with the SVG reference on checkerboard backgrounds. Review controls select a character preset, view angle, 320/640 px output, feminine Flat/Round form, and Textures/Solid colors; the PNG can be downloaded. The Round control is only enabled for feminine form. The SVG helper now serializes its `data-avatar` marker as valid XML, so the reference can be loaded as a standalone image as well as embedded in HTML.
+
+### M13 checks and screenshots
+
+- `node --import ./avatar-3d/tests/three-register.mjs --test --test-name-pattern="M6 adapters" avatar-3d/tests/chibi26.test.js` — **1 passed**. `npx playwright test avatar-3d/tests/chibi26.spec.js --workers=1` — **4 passed**, including the portrait page.
+- Playwright verified the default Human wayfarer render, PNG data URL, decoded SVG reference, form/chest control dependency, low-graphics selection, and absence of page errors.
+- Screenshot: [portrait comparison page](shots/chibi26/m13/preview-page.png). Open the page at `/avatar-3d/portrait.html`.
+
+### Still open / why
+
+- Full outfit/animation clipping remains unresolved. The current proxy mixes intended joint contacts with actual intersections; visual pose review and a surface-based correction are still needed before claiming the required zero problems.
+- The 30-character 60 fps target cannot be validated on a physical mid-range phone in this environment. The metric fit scene is generic because no production car model exists in the repository.
+- Game adoption is prohibited by the brief's explicit no-game-edits rule; do not edit `prototypes/` without a separate approved task.

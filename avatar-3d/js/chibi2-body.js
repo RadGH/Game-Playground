@@ -545,9 +545,9 @@ export function buildBody(a, rig, c) {
     // FX: the shoulder ball ended in an open ring 2.4 cm across (3.6-6 cm under a puffed / short sleeve) on top of
     // every arm — "holes at the top of the shoulders you can see through". It now closes in a dome.
     const upper = lw([...(rig.v26
-      // The narrow pointed cap left only a small peg where the 2.6 upper arm should join the chest.
-      // Continue the full arm width into the shoulder instead of adding a smaller connector.
-      ? [[0.062, 0.09 + armT, 0.086 + armT], [0.035, 0.09 + armT, 0.086 + armT]]
+      // A short dome joins the chest at the shoulder. The former full-width top rings made an
+      // open cylinder above the shoulder; keep its apex close to the arm pivot and grow smoothly.
+      ? [[0.03, 0.0015, 0.0015], [0.02, 0.038 + armT, 0.037 + armT], [0, 0.07 + armT, 0.068 + armT]]
       : FX
         ? [[0.062, 0.0015, 0.0015], [0.056, 0.038 + armT, 0.037 + armT], [0.035, 0.07 + armT, 0.068 + armT]]
         : [[0.05, 0.012, 0.012], [0.035, 0.07 + armT, 0.068 + armT]]),
@@ -556,7 +556,10 @@ export function buildBody(a, rig, c) {
       // sleeve to the middle of the upper arm (rolled: to just above the elbow), then skin
       const cut = top.sleeve === 'rolled' ? -Ua * 0.82 : -Ua * 0.5;
       // (FX: the dome's apex stays closed — the sleeve's own offset opened it back into a hole)
-      const sl = upper.filter(r => r[0] > cut).map(([y, x, z], i) => FX && i === 0 ? [y + (top.sleeve === 'puff' ? 0.016 : 0.005), x, z] : [y, x + (top.sleeve === 'puff' ? 0.018 : 0.006), z + (top.sleeve === 'puff' ? 0.018 : 0.006)]);
+      const sl = upper.filter(r => r[0] > cut).map(([y, x, z], i) => FX && !rig.v26 && i === 0
+        ? [y + (top.sleeve === 'puff' ? 0.016 : 0.005), x, z]
+        : rig.v26 && i === 0 ? [y, x, z]
+          : [y, x + (top.sleeve === 'puff' ? 0.018 : 0.006), z + (top.sleeve === 'puff' ? 0.018 : 0.006)]);
       const cr = ringAt(upper, cut);
       sl.push([cut, cr[1] + 0.008, cr[2] + 0.008]);
       add(profile(sl, 10), arm, shirt, { bend });

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createChibi26Character } from '../js/chibi26.js';
 
-test('2.6 upper sleeves continue at full width into the shoulder', async () => {
-  for (const id of ['doublet', 'strapped_leather', 'sequin_top']) {
+test('2.6 shoulder caps are rounded, meet full arm width, and sleeves have no gap', async () => {
+  for (const id of ['doublet', 'strapped_leather', 'sequin_top', 'tshirt', 'robe']) {
     const trace = [];
     const actor = await createChibi26Character({
       body: { v: 2.6, race: 'human', form: 'masc' },
@@ -14,21 +14,32 @@ test('2.6 upper sleeves continue at full width into the shoulder', async () => {
       const arm = actor.skeleton.bones.find(b => b.name === 'armL');
       actor.group.updateMatrixWorld(true);
       const origin = arm.getWorldPosition(new THREE.Vector3());
-      const sleeve = trace.find(p => p.tag === 'body' && p.bone === 'armL' && p.color === '#bf2337' && p.positions.length === 165);
-      assert.ok(sleeve, `${id}: expected the upper sleeve profile`);
-      let topY = -Infinity;
-      for (let i = 1; i < sleeve.positions.length; i += 3) topY = Math.max(topY, sleeve.positions[i]);
-      let shoulderRadius = 0;
+      const profiles = trace.filter(p => {
+        if (p.tag !== 'body' || p.bone !== 'armL' || p.color !== '#bf2337') return false;
+        const ys = Array.from({ length: p.positions.length / 3 }, (_, i) => p.positions[i * 3 + 1]);
+        const maxY = Math.max(...ys);
+        return maxY > origin.y + 0.02 && maxY <= origin.y + 0.04 && p.positions.length > 150;
+      });
+      assert.ok(profiles.length, `${id}: expected a shoulder/sleeve profile`);
+      const sleeve = profiles.sort((a, b) => b.positions.length - a.positions.length)[0];
+      const sleeveYs = Array.from({ length: sleeve.positions.length / 3 }, (_, i) => sleeve.positions[i * 3 + 1]);
+      const topY = Math.max(...sleeveYs);
+      let topRadius = 0, widest = 0;
       for (let i = 0; i < sleeve.positions.length; i += 3) {
         const x = sleeve.positions[i], y = sleeve.positions[i + 1], z = sleeve.positions[i + 2];
-        if (Math.abs(y - topY) < 1e-4) shoulderRadius = Math.max(shoulderRadius, Math.hypot(x - origin.x, z - origin.z));
+        const radius = Math.hypot(x - origin.x, z - origin.z);
+        widest = Math.max(widest, radius);
+        if (Math.abs(y - topY) < 1e-4) topRadius = Math.max(topRadius, radius);
       }
-      assert.ok(shoulderRadius >= 0.09, `${id}: shoulder sleeve tapers to a narrow peg: ${shoulderRadius}`);
+      assert.ok(topY - origin.y <= 0.04, `${id}: shoulder cap extends too high: ${topY - origin.y}`);
+      assert.ok(topRadius <= 0.003, `${id}: shoulder cap has an open/wide top ring: ${topRadius}`);
+      assert.ok(widest >= 0.09, `${id}: shoulder fails to reach the arm width: ${widest}`);
       const under = trace.find(p => p.tag === 'body' && p.bone === 'armL' && p.positions.length === 99 && (p.color === '#bf2337' || p.surface === 'skin'));
-      assert.ok(under, `${id}: expected a filled upper-arm underlayer`);
-      const underYs = Array.from({ length: under.positions.length / 3 }, (_, i) => under.positions[i * 3 + 1]);
-      const sleeveYs = Array.from({ length: sleeve.positions.length / 3 }, (_, i) => sleeve.positions[i * 3 + 1]);
-      assert.ok(Math.abs(Math.max(...underYs) - Math.min(...sleeveYs)) < 1e-4, `${id}: sleeve and underarm surfaces leave a gap`);
+      if (['doublet', 'strapped_leather', 'sequin_top', 'tshirt'].includes(id)) {
+        assert.ok(under, `${id}: expected a filled upper-arm underlayer`);
+        const underYs = Array.from({ length: under.positions.length / 3 }, (_, i) => under.positions[i * 3 + 1]);
+        assert.ok(Math.abs(Math.max(...underYs) - Math.min(...sleeveYs)) < 1e-4, `${id}: sleeve and underarm surfaces leave a gap`);
+      }
     } finally {
       actor.dispose();
     }

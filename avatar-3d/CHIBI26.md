@@ -370,3 +370,17 @@ The three lute strings crossed the fretting and strumming hands. In 2.6 they are
 
 - Continue full animated outfit/clipping review across the standard spread; the proxy report is approximate and still needs visual classification.
 - The mid-range phone benchmark, production-car fit and game adoption remain constrained as recorded in M16.
+
+## M19 — cap the upper-arm shoulders without raising a cylinder
+
+The owner reported that M18's full-width upper rings exposed an open cylinder above shoulders on most tops. Replaced those rings with a short domed profile: the cap ends only **0.03 m** above the arm pivot at a **0.0015 m** radius, expands smoothly into the shoulder, and reaches the full **0.09 m** arm radius below the pivot. 2.6 short-sleeve tops no longer puff or offset the cap apex upward. The 2.5 arm profile and sleeve offset remain unchanged.
+
+### M19 measurements and checks
+
+- Wizard model with T-shirt: **8,764 triangles**, **2 draw calls / 26 bones**. With robe: **8,733 triangles**, **2 draw calls / 34 bones** (the skirt rig adds eight bones). Both were reviewed from the Avatar 3D page; neither shows a raised open cylinder.
+- `node --test avatar-3d/tests/chibi26.test.js` — **15 passed**, including unchanged 2.5 fixture hashes. `node --import ./avatar-3d/tests/three-register.mjs --test avatar-3d/tests/chibi26-joints.test.js` — **3 passed** across T-shirt, robe, Doublet, Segmented leather, Sequin top, lute strings and knee coverage. `npx playwright test avatar-3d/tests/chibi26.spec.js --workers=1` — **5 passed**.
+- Screenshots: [wizard with T-shirt](shots/chibi26/m19/wizard-tshirt.png), [wizard with robe](shots/chibi26/m19/wizard-robe.png).
+
+### Still open / why
+
+- The general animated outfit/clipping proxy still needs visual classification across the full spread. Device and production-car limitations remain as listed in M16.

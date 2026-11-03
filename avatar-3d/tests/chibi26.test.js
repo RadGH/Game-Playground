@@ -10,6 +10,7 @@ const { metrics } = await import('../js/chibi26-metrics.js');
 const { CHIBI2_RACE_IDS } = await import('../js/chibi2-races.js');
 const { CHIBI25_OPTIONS } = await import('../js/chibi25-options.js');
 const { PARTS } = await import('../../avatar-2d/js/parts/index.js');
+const { dressAs } = await import('../js/class-outfits.js');
 const { v2Looks, hashActor } = await import('../../tools/chibi2-v2-baseline.mjs');
 
 test('M0 2.5 hashes remain stable', async () => {
@@ -85,6 +86,24 @@ test('M2 blinking and look-at remain bone driven on the new head', async () => {
   for (let i = 0; i < 12; i++) actor.update(1 / 60);
   assert.ok(Number.isFinite(actor.parts.head.rotation.y));
   actor.dispose();
+});
+
+test('M3 every registered top, bottom, shoe and class outfit builds on the 2.6 body', async () => {
+  const data = JSON.parse(readFileSync(new URL('../../avatar-2d/data/presets.json', import.meta.url)));
+  const base = data.presets[0].avatar;
+  for (const slot of ['top', 'bottom', 'shoes']) for (const id of Object.keys(PARTS[slot])) {
+    const actor = await createChibi26Character({ ...base, [slot]: { ...(base[slot] || {}), id } });
+    assert.equal(actor.stats().meshes, 2, `${slot}.${id}`);
+    assert.ok(actor.stats().triangles <= 8306 * 1.5, `${slot}.${id}: ${actor.stats().triangles}`);
+    actor.dispose();
+  }
+  const classes = JSON.parse(readFileSync(new URL('../data/class-outfits.json', import.meta.url))).classes;
+  for (const [id, outfit] of Object.entries(classes)) {
+    const actor = await createChibi26Character(dressAs(base, outfit));
+    assert.equal(actor.stats().meshes, 2, `class outfit ${id}`);
+    assert.ok(actor.stats().triangles <= 8306 * 1.5, `class outfit ${id}: ${actor.stats().triangles}`);
+    actor.dispose();
+  }
 });
 
 test('M0 fit metrics are finite, in metres, and keep contact points at the feet', async () => {

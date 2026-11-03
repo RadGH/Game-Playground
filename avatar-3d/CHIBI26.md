@@ -79,3 +79,19 @@ The plain default now measures **7,112 triangles** (up from the M1 5,520), **2 d
 
 - The contract requests `setExpression` moods and animated lip shapes. The current Chibi 2.5 actor does not expose those APIs or a mouth/jaw expression rig; M2 preserves its actual blinking and look-at features, but expressions and talking shapes are not implemented yet.
 - Hair and hat geometry are fitted by the current 2.5 rules; 2.6 has not added new hair styles or completed a new under-hat clipping sweep.
+
+## M3 — clothes and armour
+
+**Status: build coverage complete; clipping review remains.** The 2.6 rig dimensions feed the existing parametric garment profiles, including the 2.5 long-garment skirt bones. A broad build sweep covers every registered top, bottom and shoe, plus every row in `class-outfits.json`. This includes the current 2.5 fantasy rows and modern rows; the existing garment catalog uses the same original part ids.
+
+Across **173** checked clothing/class looks, the measured range is **6,928–10,116 triangles**, exactly **2 draw calls**, and **24–32 bones**. The max (Demon Hunter class outfit) is below the 12,459 triangle ceiling. The test confirms each outfit builds and remains in budget; it does not prove no skin/cloth or cloth/cloth intersection in every animation.
+
+### M3 checks and screenshots
+
+- `node --test avatar-3d/tests/chibi26.test.js` — passed; includes 173 outfit builds, all 223 baseline looks, every registered face/hair id, all nine races, and the body fit/LOD budget checks.
+- Screenshots: [front](shots/chibi26/m3/front.png), [side](shots/chibi26/m3/side.png), [three-quarter](shots/chibi26/m3/three-quarter.png), [face close-up](shots/chibi26/m3/face-close.png), [phone width](shots/chibi26/m3/phone.png).
+
+### Still open
+
+- Outfit coverage is a build/budget sweep. M5 still needs the all-clip clipping report over outfits, hats, hair and weapons.
+- The current mesher encodes clothing color on the body surfaces and does not expose a per-garment hidden-skin mask. The M5 clipping and visual sweep will reveal whether this is sufficient on 2.6's longer limbs; uncovered poke-through cases remain unverified.

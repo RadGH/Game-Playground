@@ -286,8 +286,18 @@ export function buildHeld(a, c) {
     put(new THREE.BoxGeometry(0.044, 0.1, 0.026), tone(body, 0.6), { position: [0, 0.475, -0.012], rotation: [-0.6, 0, 0] });   // the pegbox, bent back
     for (const y of [0.455, 0.49]) put(new THREE.BoxGeometry(0.08, 0.009, 0.009), dark, { position: [0, y, -0.012 - (y - 0.44) * 0.68] });   // pegs
     for (const x of [-0.011, 0, 0.011]) {
-      const a = new THREE.Vector3(x, -0.085, 0.05).applyMatrix4(F), b = new THREE.Vector3(x, 0.43, 0.043).applyMatrix4(F);
-      polyline(c, R, [a.toArray(), b.toArray()], 0.0022, gut);
+      const stringPoint = y => new THREE.Vector3(x, y, THREE.MathUtils.lerp(0.05, 0.043, (y + 0.085) / 0.515)).applyMatrix4(F);
+      if (c.rig?.v26) {
+        // Leave the fret and strum hand contact zones clear. Full straight strings ran visibly
+        // across the backs of both hands in the 2.6 lute pose.
+        for (const [from, to] of [[-0.085, -0.04], [0.04, 0.275], [0.37, 0.43]]) {
+          const a = stringPoint(from), b = stringPoint(to);
+          polyline(c, R, [a.toArray(), b.toArray()], 0.0022, gut);
+        }
+      } else {
+        const a = stringPoint(-0.085), b = stringPoint(0.43);
+        polyline(c, R, [a.toArray(), b.toArray()], 0.0022, gut);
+      }
     }
     return;
   }

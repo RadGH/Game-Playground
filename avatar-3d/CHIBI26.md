@@ -339,17 +339,34 @@ Measured CPU-skinned foot vertices across the actual 2.6 `walk` and `run` cycles
 - Horizontal foot sliding during externally driven character movement remains unverified: this repository has no game integration in scope, and games may not be edited under the hard rule. The test now proves sole ground clearance and stance height, not world-space planted-foot stability.
 - Surface-based outfit clearance/joint review, physical mid-range phone benchmarking, and production-car fit remain open. The latter two require unavailable hardware/model assets; game adoption remains prohibited.
 
-## M17 — close 2.6 upper-arm sleeve gaps
+## M17 — initial upper-arm gap attempt (superseded by M18)
 
-The owner reported open background wedges at the upper-arm/torso seam with Doublet, Segmented leather, Sequin top and other clothes. The shared sleeve builder used 2.5 shoulder spacing on the new, more widely separated 2.6 shoulders. Added a small arm-weighted underarm bridge that overlaps both the chest and upper arm and uses that top's surface material; sleeveless tops keep a skin-colored bridge. It stays in the existing merged material buckets and does not add a draw call.
+The owner reported open background wedges at the upper-arm/torso seam with Doublet, Segmented leather, Sequin top and other clothes. The initial patch hid one view of the gap but left a narrow connector; the owner confirmed the arm still looked detached. The M17 implementation and screenshots are retained as history. M18 removes that patch and corrects the arm/sleeve surfaces themselves.
 
 ### M17 measurements and review
 
-- Human masc, default proportions, one lute: Doublet **8,176 triangles**, Segmented leather **8,724**, Sequin top **9,144**; each remains **2 draw calls / 26 bones**, below the **11,346 triangle** 2.6 ceiling. The added bridge does not affect total height or fit landmarks.
-- Reviewed the three tops with the lute pose in the Avatar 3D page. The open background wedges at the shoulder joints are covered; exposed forearms remain skin colored as designed.
+- Historical counts before the M18 correction, with Human masc and one lute: Doublet **8,176 triangles**, Segmented leather **8,724**, Sequin top **9,144**; each used **2 draw calls / 26 bones**.
 - `node --test avatar-3d/tests/chibi26.test.js` — **15 passed**, including every registered top and the unchanged 2.5 hash fixture. `npx playwright test avatar-3d/tests/chibi26.spec.js --workers=1` — **5 passed**.
-- Screenshots: [Doublet](shots/chibi26/m17/doublet-lute.png), [Segmented leather](shots/chibi26/m17/segmented-leather-lute.png), [Sequin top](shots/chibi26/m17/sequin-top-lute.png).
+
+### Review record
+
+- Historical screenshots: [Doublet](shots/chibi26/m17/doublet-lute.png), [Segmented leather](shots/chibi26/m17/segmented-leather-lute.png), [Sequin top](shots/chibi26/m17/sequin-top-lute.png).
+
+## M18 — join the upper arms, clear lute strings from hands, and close knee seams
+
+The owner confirmed that M17 left the 2.6 arm disconnected. The underlying issue was twofold: the shoulder ring narrowed to a pin, and the sleeve underlayer began one ring below its cut edge, leaving a 7–8 cm open section. Removed the extra narrow bridge, continue the upper-arm ring at the full arm width into the shoulder, and start the underlying sleeve/skin surface at the exact sleeve boundary. Doublet, Segmented leather and Sequin top now share a continuous arm surface.
+
+The three lute strings crossed the fretting and strumming hands. In 2.6 they are split into three visible sections around the two hand contact zones; the 2.5 lute geometry path is unchanged. Widened the 2.6 knee connector to overlap both thigh and shin surfaces. The connector uses trouser material for covered knees and skin for exposed knees.
+
+### M18 measurements and checks
+
+- Human masc, default proportions, lute equipped, measured in the Avatar 3D page: Doublet **8,024 triangles**, Segmented leather **8,572**, Sequin top **8,992**; **2 draw calls / 26 bones** each. All are below the **11,346 triangle** 2.6 ceiling.
+- Trace checks confirm the sleeve underlayer meets the sleeve boundary for all three tops; the shoulder ring radius stays at least **0.09 m** instead of collapsing to a pin. The lute trace contains **9 string sections** (three per string), leaving the two hand regions clear.
+- Knee seam ray checks hit the leg surface at **8/9 or more** sample points per knee in idle, walk and run.
+- `node --import ./avatar-3d/tests/three-register.mjs --test avatar-3d/tests/chibi26-joints.test.js` — **3 passed**. `node --test avatar-3d/tests/chibi26.test.js` — **15 passed**; the M0 2.5 hash fixture passed unchanged. `node --test avatar-3d/tests/chibi25.test.js` — **11 passed**. `npx playwright test avatar-3d/tests/chibi26.spec.js --workers=1` — **5 passed**.
+- Screenshots: [Doublet](shots/chibi26/m18/doublet.png), [Segmented leather](shots/chibi26/m18/strapped_leather.png), [Sequin top](shots/chibi26/m18/sequin_top.png), [greave knee seams](shots/chibi26/m18/knees.png).
 
 ### Still open / why
 
-- This closes the reported shared sleeve-root gap. The broader animated outfit/clipping review remains open; the proxy report is explicitly labeled approximate and still requires visual classification across the full animation/outfit spread.
+- Continue full animated outfit/clipping review across the standard spread; the proxy report is approximate and still needs visual classification.
+- The mid-range phone benchmark, production-car fit and game adoption remain constrained as recorded in M16.

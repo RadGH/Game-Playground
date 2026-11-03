@@ -544,7 +544,14 @@ export function buildBody(a, rig, c) {
     const lwl = rr => rr.map(([y, x, z, o]) => [y, x * LW * (rig.legThick || 1), z * LW * (rig.legThick || 1), o]);
     // FX: the shoulder ball ended in an open ring 2.4 cm across (3.6-6 cm under a puffed / short sleeve) on top of
     // every arm — "holes at the top of the shoulders you can see through". It now closes in a dome.
-    const upper = lw([...(FX ? [[0.062, 0.0015, 0.0015], [0.056, 0.038 + armT, 0.037 + armT]] : [[0.05, 0.012, 0.012]]), [0.035, 0.07 + armT, 0.068 + armT], [-0.02, 0.09 + armT, 0.086 + armT], [-0.09, 0.083 + armT, 0.08 + armT], [-Ua * 0.75, 0.074 + armT * 0.8, 0.072 + armT * 0.8], [-Ua - 0.012, 0.067 + armT * 0.6, 0.066 + armT * 0.6]]);
+    const upper = lw([...(rig.v26
+      // The narrow pointed cap left only a small peg where the 2.6 upper arm should join the chest.
+      // Continue the full arm width into the shoulder instead of adding a smaller connector.
+      ? [[0.062, 0.09 + armT, 0.086 + armT], [0.035, 0.09 + armT, 0.086 + armT]]
+      : FX
+        ? [[0.062, 0.0015, 0.0015], [0.056, 0.038 + armT, 0.037 + armT], [0.035, 0.07 + armT, 0.068 + armT]]
+        : [[0.05, 0.012, 0.012], [0.035, 0.07 + armT, 0.068 + armT]]),
+      [-0.02, 0.09 + armT, 0.086 + armT], [-0.09, 0.083 + armT, 0.08 + armT], [-Ua * 0.75, 0.074 + armT * 0.8, 0.072 + armT * 0.8], [-Ua - 0.012, 0.067 + armT * 0.6, 0.066 + armT * 0.6]]);
     if (top.sleeve === 'short' || top.sleeve === 'rolled' || top.sleeve === 'puff') {
       // sleeve to the middle of the upper arm (rolled: to just above the elbow), then skin
       const cut = top.sleeve === 'rolled' ? -Ua * 0.82 : -Ua * 0.5;
@@ -554,7 +561,10 @@ export function buildBody(a, rig, c) {
       sl.push([cut, cr[1] + 0.008, cr[2] + 0.008]);
       add(profile(sl, 10), arm, shirt, { bend });
       const sleeveUnderColour = top.sleeve === 'puff' ? shirt : skin;
-      add(profile(upper.filter(r => r[0] < cut + 0.03), 10), arm, sleeveUnderColour, { bend, ...(sleeveUnderColour === skin ? { surface: 'skin' } : {}) });
+      const under = rig.v26
+        ? [[cut, Math.max(0.001, cr[1] - 0.002), Math.max(0.001, cr[2] - 0.002)], ...upper.filter(r => r[0] < cut - 1e-6)]
+        : upper.filter(r => r[0] < cut + 0.03);
+      add(profile(under, 10), arm, sleeveUnderColour, { bend, ...(sleeveUnderColour === skin ? { surface: 'skin' } : {}) });
       add(profile([[cut - 0.012, cr[1] + 0.014, cr[2] + 0.014], [cut + 0.014, cr[1] + 0.014, cr[2] + 0.014]], 10), arm, top.sleeve === 'rolled' ? shade(shirt, -0.12) : lining, { bend });
     } else add(profile(upper, 10), arm, upperColour, { bend, metal: top.sleeve === 'mail', ...(upperColour === skin ? { surface: 'skin' } : {}) });
     const fore = lw([[-Ua + 0.02, 0.066 + armT * 0.6, 0.065 + armT * 0.6], [-Ua - 0.045, 0.071 + armT * 0.5, 0.07 + armT * 0.5], [-Ua - Fa * 0.55, 0.063 + armT * 0.3, 0.061 + armT * 0.3], [-Ua - Fa + 0.012, 0.05, 0.052], [-Ua - Fa - 0.005, 0.045, 0.047]]);
@@ -587,11 +597,6 @@ export function buildBody(a, rig, c) {
     if (a.top.id === 'fur_tunic') ellipsoid(arm, a.top.color2 || '#d8c8a8', [s * 0.01, 0.03, 0], [0.1, 0.06, 0.1]);
     if (rig.v26) {
       ellipsoid(arm, upperColour, [0, 0.018, 0], [0.058, 0.056, 0.062], { metal: top.sleeve === 'mail' });
-      // The realistic shoulder spacing separates the arm root from the sloping chest wall.
-      // Bridge that underarm seam inside both surfaces so short/puffed sleeves do not reveal a
-      // background-colored wedge when the arm hangs or bends. The patch shares the garment's
-      // material class and is body skin for sleeveless tops.
-      ellipsoid(arm, upperColour, [-s * 0.052, -0.034, 0], [0.071, 0.052, 0.068], { metal: top.sleeve === 'mail' });
     }
 
     // ---------------------------------------------------------------- legs
@@ -623,7 +628,7 @@ export function buildBody(a, rig, c) {
       add(profile(shin.filter(r => r[0] < cut + 0.02), 10), knee, skin, { surface: 'skin' });
       if (bot.torn) for (let k = 0; k < 5; k++) { const t = k / 5 * Math.PI * 2 + 0.3; add(new THREE.ConeGeometry(0.02, 0.05, 3), knee, pants, { position: [Math.sin(t) * (cr[1] + 0.004), cut - 0.02, Math.cos(t) * (cr[2] + 0.004)], rotation: [Math.PI, 0, 0] }); }
     } else add(profile(shin, 10), knee, shinCloth || skin, shinCloth ? {} : { surface: 'skin' });
-    if (rig.v26) ellipsoid(knee, legCloth >= 1 ? pants : skin, [0, -0.014, 0], [0.074, 0.052, 0.078], legCloth >= 1 ? {} : { surface: 'skin' });
+    if (rig.v26) ellipsoid(knee, legCloth >= 1 ? pants : skin, [0, -0.008, 0], [0.086, 0.068, 0.088], legCloth >= 1 ? {} : { surface: 'skin' });
     if (bot.stockings) add(profile([[0.02, 0.086 + calfT, 0.088 + calfT], [-0.05, 0.088 + calfT, 0.092 + calfT]], 10), knee, pants);
     if (bot.loose) add(profile([[-L * 0.44, 0.07, 0.074], [-L * 0.4, 0.078, 0.082]], 10), knee, shade(pants, -0.15));
     // boot shafts

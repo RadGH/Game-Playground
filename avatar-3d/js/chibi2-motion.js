@@ -266,9 +266,9 @@ export function createClips(rig, anims = CHIBI2_ANIMS) {
     }
     followThrough(frames, names, loop, duration / steps);
     // Chibi 2.5: a rig with skirt bones (a 2.5 body in something long) tilts them off the legs on every frame
-    if (rig.skirt) for (const f of frames) {
+    if (rig.v26 || rig.skirt) for (const f of frames) {
       if (GAIT_CLIPS.has(name)) capShin(f.pose, rig.stride, rig.leg);
-      f.skirtScale = {}; driveSkirt(f.pose, rig, undefined, f.skirtScale);
+      if (rig.skirt) { f.skirtScale = {}; driveSkirt(f.pose, rig, undefined, f.skirtScale); }
     }
     const times = frames.map((_, i) => i / steps * duration);
     const tracks = [];

@@ -109,5 +109,24 @@ The sweep covered **288 unique** hats, held items, off-hand items, capes, packs,
 
 ### Still open
 
-- The build/pose check is not a geometric grip-clearance report. M5's per-clip clipping sweep must still verify weapon, shield, cape and pack intersections on the full motion set.
+- The build/pose check is not a geometric grip-clearance report. M5 checked a representative equipped look; the full accessory × animation matrix remains open.
 - The 1.75 m car/wheel grip and seated reach check remains for M6's real-world fit scene.
+
+## M5 — animation and clipping
+
+**Status: animation catalog and representative clearance checks complete; skirt clearance has known failures.** `chibi26-motion.js` assembles the existing base, combat, ride/mount, work, rest, profession, dual-wield, fishing, emote, music, and 2.5 movement clips. It registers `seated` and `drive` at the measured 0.45 m hip-seat plane. The Avatar 3D page exposes both poses on the 2.6 version. Chibi 2.6 gait clips also use the existing shin cap on the new rig; the shared motion code only applies the additional branch when `rig.v26` is true, leaving the 2.5 path untouched.
+
+### M5 measurements and checks
+
+- **106 clips** in `CHIBI26_ALL_ANIMS`; every catalog clip was advanced in a test actor and all sampled skeleton positions remained finite.
+- `seated` and `drive` place the human hip landmark at **0.450 m** (test tolerance ±0.025 m). This is a pose landmark measurement; contact and reach in an actual seat/wheel still need M6.
+- Representative gown + long-skirt + staff + shield + cape + hat look: **zero events** from the existing conservative body-solid accessory clipping proxy across 106 clips (2 samples per clip).
+- The robe ray check at 12 samples per clip reports skirt intersections in `sit`, `ride`, `kick`, `kneel`, `sitGround`, `standUp`, `profSkin`, `profHammer`, `seated`, and `drive`. The worst reported gap is **−0.789 m** in `kick` (a leg/foot pose beyond the skirt shell); seated and drive each show shallow **−0.0045 m** intersections. Some results reflect profile approximation around extreme poses, but the nonzero count is real and has not been art-reviewed or fixed. Thus the requested zero-problem all-clip clothing clearance is **not met**.
+- `node --test avatar-3d/tests/chibi26.test.js` — passed (10 tests, 91.0 s), including the full 223-look compatibility/build sweep, all race/LOD/face/hair/clothing/accessory checks and the 106-clip M5 sweep.
+- Screenshots: [front](shots/chibi26/m5/front.png), [side](shots/chibi26/m5/side.png), [three-quarter](shots/chibi26/m5/three-quarter.png), [face close-up](shots/chibi26/m5/face-close.png), [phone width](shots/chibi26/m5/phone.png).
+
+### Still open
+
+- Fix and art-review the ten skirt intersection clips above; repeat the robe check across short/long garments, races, hats, hairstyles, and equipped gear. This representative proxy does not prove clearance over the entire outfit catalog.
+- The existing 2.5 actor has no expression or jaw/lip-shape API; M2's expression/talking request remains unavailable without a new face rig.
+- M6 still needs metric adult/seat/wheel/chair/doorway fit, Armory integration, adapters, portraits, mannequin verification, and an adoption guide.

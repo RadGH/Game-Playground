@@ -10,6 +10,7 @@ import { createScene } from './scene.js';
 import { createChibi2Character } from './chibi2.js';
 import { createChibi26Character } from './chibi26.js';
 import { CHIBI2_EVERY_ANIMS, CHIBI2_MUSIC_ANIMS, CHIBI2_ANIM_GROUPS } from './chibi2-motion.js';
+import { CHIBI26_ANIMS } from './chibi26-motion.js';
 import { CHIBI2_RACES, CHIBI2_RACE_IDS, randomChibi2, roundOf } from './chibi2-races.js';
 import { makeRng } from '../../avatar-2d/js/random.js';
 import { CHIBI25_OPTIONS } from './chibi25-options.js';
@@ -46,7 +47,8 @@ const chip = (a, cur) => el('span', { class: 'chip' + (a === cur ? ' on' : ''), 
 function renderAnims() {
   const cur = character?.anim;
   // Chibi 2's clips in their groups; `attack` plays whatever strike the hands suggest
-  animChips.replaceChildren(...Object.entries(CHIBI2_ANIM_GROUPS).map(([g, list]) => el('div', { class: 'anim-group' }, el('b', { text: g }), ...list.map(a => chip(a, cur)))));
+  const groups = { ...CHIBI2_ANIM_GROUPS, ...(CHARACTER_VERSION === '2.6' ? { 'fit poses': ['seated', 'drive'] } : {}) };
+  animChips.replaceChildren(...Object.entries(groups).map(([g, list]) => el('div', { class: 'anim-group' }, el('b', { text: g }), ...list.map(a => chip(a, cur)))));
 }
 async function rebuild() {
   if (building) { pending = true; return; } building = true; setStatus('building ' + mode + '…');
@@ -57,7 +59,8 @@ async function rebuild() {
     if (comparisonCharacter) { scene.scene.remove(comparisonCharacter.group); comparisonCharacter.dispose(); comparisonCharacter = null; }
     const buildStart = performance.now();
     const buildCharacter = CHARACTER_VERSION === '2.6' ? createChibi26Character : createChibi2Character;
-    const next = await buildCharacter(avatar, { anims: [...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS], v25: !V2 });
+    const anims = CHARACTER_VERSION === '2.6' ? [...new Set([...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS, ...CHIBI26_ANIMS])] : [...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS];
+    const next = await buildCharacter(avatar, { anims, v25: !V2 });
     const buildMs = performance.now() - buildStart;
     if (mode !== selectedMode) { next.dispose(); pending = true; }
     else {
@@ -67,7 +70,7 @@ async function rebuild() {
       if (!V2 && versionSwitch) { for (const b of versionSwitch.querySelectorAll('button')) b.classList.toggle('on', b.textContent === CHARACTER_VERSION || (b.textContent === 'Side by side' && SIDE_BY_SIDE)); }
       const h = character.metrics?.().totalHeight; anchorsInfo.textContent = h ? `height ≈ ${h.toFixed(2)} m` : '';
       const stats = character.stats(); let vertices = 0; character.group.traverse(o => { if (o.isMesh) vertices += o.geometry.attributes.position?.count || 0; });
-      const versionLabel = V2 ? 'Chibi 2 (v2)' : `Chibi ${CHARACTER_VERSION}${CHARACTER_VERSION === '2.6' ? ' (2.5 stub)' : ''}`;
+      const versionLabel = V2 ? 'Chibi 2 (v2)' : `Chibi ${CHARACTER_VERSION}`;
       setStatus(`${versionLabel}: ${stats.triangles.toLocaleString()} triangles · ${vertices.toLocaleString()} vertices · ${stats.meshes} draw calls · ${stats.bones} bones · ${buildMs.toFixed(1)} ms`);
     }
   } catch (e) { console.error(e); setStatus('error: ' + e.message); toast(e.message); }

@@ -6,6 +6,7 @@ register('./three-loader.mjs', import.meta.url);
 const THREE = await import('three');
 const { createChibi2Character } = await import('../js/chibi2.js');
 const { createChibi26Character } = await import('../js/chibi26.js');
+const { CHIBI26_ALL_ANIMS } = await import('../js/chibi26-motion.js');
 const { metrics } = await import('../js/chibi26-metrics.js');
 const { CHIBI2_RACE_IDS } = await import('../js/chibi2-races.js');
 const { CHIBI25_OPTIONS } = await import('../js/chibi25-options.js');
@@ -123,6 +124,26 @@ test('M4 every hat, held item, off-hand item, cape, pack, decor and accessory bu
       actor.dispose();
     }
   }
+});
+
+test('M5 2.6 catalog registers every legacy optional clip plus metric seated and drive poses', async () => {
+  const actor = await createChibi26Character({ body: { race: 'human', form: 'masc' } }, { anims: CHIBI26_ALL_ANIMS });
+  assert.ok(CHIBI26_ALL_ANIMS.includes('walk'));
+  assert.ok(CHIBI26_ALL_ANIMS.includes('dualSlashR'));
+  assert.ok(CHIBI26_ALL_ANIMS.includes('profMine'));
+  assert.ok(CHIBI26_ALL_ANIMS.includes('sitHold'));
+  for (const name of CHIBI26_ALL_ANIMS) {
+    actor.setAnim(name, 0, true);
+    actor.update(0.12);
+    actor.skeleton.bones.forEach(b => assert.ok(Number.isFinite(b.position.x + b.position.y + b.position.z), `${name}: ${b.name}`));
+  }
+  actor.setAnim('seated', 0, true);
+  actor.update(0.01);
+  assert.ok(Math.abs(metrics(actor).hipHeight - 0.45) < 0.025, `seat hip ${metrics(actor).hipHeight}`);
+  actor.setAnim('drive', 0, true);
+  actor.update(0.01);
+  assert.ok(Math.abs(metrics(actor).hipHeight - 0.45) < 0.025, `drive hip ${metrics(actor).hipHeight}`);
+  actor.dispose();
 });
 
 test('M0 fit metrics are finite, in metres, and keep contact points at the feet', async () => {

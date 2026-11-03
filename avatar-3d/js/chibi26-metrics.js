@@ -14,11 +14,13 @@ export function metrics(actor) {
   const height = actor.metrics?.().totalHeight ?? actor.group.userData.fxHeight ?? null;
   const hip = point(actor, 'hips'), eye = point(actor, 'eyeL');
   const eyeR = point(actor, 'eyeR'), shoulderL = point(actor, 'armL'), shoulderR = point(actor, 'armR');
+  const headHeight = actor.parts?.eyeL && actor.parts?.eyeR ? 0.60 * Math.abs(actor.parts.eyeR.position.x - actor.parts.eyeL.position.x) / 0.24 : null;
   const handL = point(actor, 'gripL'), handR = point(actor, 'gripR');
   const footL = point(actor, 'footL'), footR = point(actor, 'footR');
   const sole = p => p && [p[0], 0, p[2]];
   return {
     height,
+    headHeight,
     hipHeight: hip?.[1] ?? null,
     seatedHipPoint: hip,
     eyeHeight: eye && eyeR ? (eye[1] + eyeR[1]) / 2 : null,

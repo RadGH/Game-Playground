@@ -6,9 +6,10 @@ register('./three-loader.mjs', import.meta.url);
 const { createChibi2Character } = await import('../js/chibi2.js');
 const { createChibi26Character } = await import('../js/chibi26.js');
 const { metrics } = await import('../js/chibi26-metrics.js');
+const { CHIBI2_RACE_IDS } = await import('../js/chibi2-races.js');
 const { v2Looks, hashActor } = await import('../../tools/chibi2-v2-baseline.mjs');
 
-test('M0 2.5 hashes are stable and 2.6 stub builds the exact 2.5 actor', async () => {
+test('M0 2.5 hashes remain stable', async () => {
   const expected = JSON.parse(readFileSync(new URL('./fixtures/chibi25-hashes.json', import.meta.url)));
   const looks = await v2Looks();
   assert.equal(Object.keys(expected).length, Object.keys(looks).length);
@@ -16,10 +17,48 @@ test('M0 2.5 hashes are stable and 2.6 stub builds the exact 2.5 actor', async (
     const a = await createChibi2Character(look, { v25: true });
     assert.equal(hashActor(a), expected[key], key);
     const b = await createChibi26Character(look);
-    assert.equal(hashActor(b), expected[key], `2.6 stub: ${key}`);
-    assert.ok(b.stats().meshes >= 1 && b.stats().meshes <= 2);
+    assert.equal(b.stats().meshes, 2, `2.6 merged meshes: ${key}`);
+    assert.ok(b.stats().triangles <= 8306 * 1.5, `2.6 budget: ${key}: ${b.stats().triangles}`);
     a.dispose(); b.dispose();
   }
+});
+
+test('M1 body builds all races near five heads tall within the top-detail triangle budget', async () => {
+  const maxTriangles = 8306 * 1.5;
+  for (const race of CHIBI2_RACE_IDS) {
+    const actor = await createChibi26Character({ body: { race, form: 'masc', height: 0.5, width: 0.5, headSize: 0.5 } });
+    const m = metrics(actor);
+    assert.ok(m.height / m.headHeight >= 4.5 && m.height / m.headHeight <= 5.5, `${race}: ${(m.height / m.headHeight).toFixed(2)}`);
+    assert.ok(actor.stats().triangles <= maxTriangles, `${race}: ${actor.stats().triangles}`);
+    assert.equal(actor.stats().meshes, 2, `${race}: 2 merged skinned meshes`);
+    const top = actor.stats().triangles;
+    actor.setLod(1); assert.ok(actor.stats().triangles / top >= 0.45 && actor.stats().triangles / top <= 0.55, `${race} LOD1`);
+    actor.setLod(2); assert.ok(actor.stats().triangles / top >= 0.16 && actor.stats().triangles / top <= 0.24, `${race} LOD2`);
+    actor.setLod(0);
+    actor.dispose();
+  }
+});
+
+test('M1 default human proportions fall inside adult fit target ranges', async () => {
+  const actor = await createChibi26Character({ body: { race: 'human', form: 'masc', height: 0.5, width: 0.5, headSize: 0.5 } });
+  const m = metrics(actor);
+  assert.ok(m.height >= 1.70 && m.height <= 1.80, `height ${m.height}`);
+  assert.ok(m.hipHeight >= 0.83 && m.hipHeight <= 0.98, `hip ${m.hipHeight}`);
+  assert.ok(m.eyeHeight >= 1.55 && m.eyeHeight <= 1.75, `eye ${m.eyeHeight}`);
+  assert.ok(m.shoulderWidth >= 0.36 && m.shoulderWidth <= 0.48, `shoulders ${m.shoulderWidth}`);
+  assert.ok(m.armReach >= 0.60 && m.armReach <= 0.76, `reach ${m.armReach}`);
+  assert.ok(m.legLength >= 0.78 && m.legLength <= 0.98, `leg ${m.legLength}`);
+  actor.dispose();
+});
+
+test('M1 masc/fem forms keep the height and change shoulder proportion', async () => {
+  const build = async form => createChibi26Character({ body: { race: 'human', form, height: 0.5, width: 0.5, headSize: 0.5, round: 0.4, cheeks: true } });
+  const masc = await build('masc'), fem = await build('fem');
+  assert.equal(masc.metrics().totalHeight, fem.metrics().totalHeight);
+  assert.ok(metrics(fem).shoulderWidth < metrics(masc).shoulderWidth);
+  const fallback = await createChibi26Character({ body: { race: 'human' } });
+  assert.equal(fallback.parts.hips.name, 'hips');
+  masc.dispose(); fem.dispose(); fallback.dispose();
 });
 
 test('M0 fit metrics are finite, in metres, and keep contact points at the feet', async () => {

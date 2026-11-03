@@ -2,5 +2,5 @@
 import { createChibi2Character } from './chibi2.js';
 
 export async function createChibi26Character(look, options = {}) {
-  return createChibi2Character(look, { ...options, v25: true });
+  return createChibi2Character(look, { ...options, v25: true, v26: true });
 }

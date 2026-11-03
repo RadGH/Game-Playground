@@ -183,3 +183,20 @@ The texture maps are small procedural weave/speckle maps on the existing cloth a
 - Round chest geometry is a modest body surface addition and the shirt uses that shared body surface. Individual garments and front-worn pack/decals have not had a complete fem-round clipping review; the provided travel shirt + bedroll combination remains an explicit visual check.
 - Textures use two shared material buckets, not distinct authored cloth/leather/metal/wood sets. Other game renderers can request low graphics through the factory, but no game has adopted the setting.
 - M6 expression/talking APIs, all-clip clothing intersection events, mid-range phone crowd performance, and game adoption limits listed above remain open.
+
+## M8 — keep the cloth map off skin and isolate the head-size dial
+
+The texture review showed that the shared non-metal map was also multiplying the face, neck and exposed skin. The 2.6 cloth bucket now carries a per-vertex skin mask. Its shader bypasses the diffuse cloth map and uses a smoother roughness on those skin vertices, while garments keep the weave; the mask is retained through LOD clustering. This keeps the two merged draw calls. Low graphics still removes the maps entirely. The selector remains available through the shared factory, and no game source was changed.
+
+The head-size correction is included here too: the leg solve now uses the race/form's neutral head scale as its height target. The head-size dial changes the head landmarks and geometry while leaving total character height fixed. Tests cover both the builder and the Avatar 3D slider.
+
+### M8 verification and screenshots
+
+- `node --test avatar-3d/tests/chibi26.test.js` — **13 passed** (109.8 s), including all race ratios and LODs, stable 2.5 fixture hashes, mixed skin-mask vertices, Flat/Round and high/low texture builds, and head growth with fixed overall height.
+- `npx playwright test avatar-3d/tests/chibi26.spec.js --workers=1` — **2 passed**; the actual head-size slider changed the head landmark while preserving total height, texture controls worked, and the existing fit/adoption review surfaces passed.
+- Screenshots: [front](shots/chibi26/m8/front.png), [side](shots/chibi26/m8/side.png), [three-quarter](shots/chibi26/m8/three-quarter.png), [face close-up](shots/chibi26/m8/face-close.png), [phone width](shots/chibi26/m8/phone.png).
+
+### Still open
+
+- Masking classifies vertices by proximity to the configured base skin color, so a garment deliberately colored almost exactly like the skin may also lose the cloth map. Explicit material tags per asset would remove that edge case and allow separate cloth, leather, wood, and metal maps without color-based classification.
+- Existing gaps listed under M7 and M6 remain: broader joint/outfit and fem-round clothing review, specific vehicle fit, 30-character phone timing, complete clipping coverage, expressions/talking shapes, and game adoption.

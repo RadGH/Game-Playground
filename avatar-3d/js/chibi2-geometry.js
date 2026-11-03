@@ -190,6 +190,15 @@ export class SkinBuilder {
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinIndices, 4));
     geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weights, 4));
+    if (this.rig.v26) {
+      const skinMask = new Float32Array(count), base = new THREE.Color(this.rig.skinColor || '#000000');
+      const source = new THREE.Color(color);
+      // The shared non-metal bucket contains body and face skin alongside garments. Mark base-skin
+      // pieces so the cloth map can be bypassed per vertex without adding a third draw call.
+      const d = Math.hypot(source.r - base.r, source.g - base.g, source.b - base.b);
+      if (d < 0.012) skinMask.fill(1);
+      geometry.setAttribute('skinMask', new THREE.BufferAttribute(skinMask, 1));
+    }
     this.buckets[metal ? 'metal' : 'cloth'].push(geometry);
   }
   finish() {
@@ -217,6 +226,16 @@ export class SkinBuilder {
           pixels.set([weave, weave, weave, 255], i);
         }
         const map = new THREE.DataTexture(pixels, 8, 8, THREE.RGBAFormat); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.magFilter = THREE.NearestFilter; map.minFilter = THREE.LinearMipmapLinearFilter; map.generateMipmaps = true; map.needsUpdate = true; material.map = map;
+        material.onBeforeCompile = shader => {
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nattribute float skinMask;\nvarying float vSkinMask;')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkinMask = skinMask;');
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nvarying float vSkinMask;')
+            .replace('diffuseColor *= sampledDiffuseColor;', 'diffuseColor *= mix(sampledDiffuseColor, vec4(1.0), vSkinMask);')
+            .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.7, vSkinMask);');
+        };
+        material.customProgramCacheKey = () => 'chibi26-skin-texture-mask-v1';
       }
       if (this.rig.v25 && name === 'cloth') material.envMapIntensity = 0.55;
       result.push({ name, geometry, material });

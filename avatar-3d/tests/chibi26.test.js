@@ -200,9 +200,13 @@ test('M7 head-size dial changes the head and 2.6 texture/chest options stay opt-
   }, { graphics });
   const small = await build(0), large = await build(1);
   assert.ok(metrics(large).headHeight > metrics(small).headHeight * 1.15);
+  assert.ok(Math.abs(large.metrics().totalHeight - small.metrics().totalHeight) < 1e-8, 'head-size dial leaves overall height unchanged');
   const maps = actor => { const found = []; actor.group.traverse(o => { if (o.isSkinnedMesh) found.push({ map: !!o.material.map, uv: !!o.geometry.attributes.uv }); }); return found; };
   const low = await build(.5, 'round', 'low'), round = await build(.5, 'round', 'high'), flat = await build(.5, 'flat', 'high');
   assert.ok(maps(round).every(x => x.map && x.uv));
+  const masks = [];
+  round.group.traverse(o => { if (o.isSkinnedMesh) masks.push(Array.from(o.geometry.attributes.skinMask.array)); });
+  assert.ok(masks.some(a => a.includes(1) && a.includes(0)), 'cloth bucket separates smooth skin vertices from textured non-skin vertices');
   assert.ok(maps(low).every(x => !x.map && !x.uv));
   assert.ok(round.stats().triangles > flat.stats().triangles);
   for (const actor of [small, large, low, round, flat]) actor.dispose();

@@ -6,6 +6,13 @@ test('Avatar 3D switches versions, reports both builds, and opens the metric fit
   await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('bones'));
   await page.getByRole('button',{name:'2.6',exact:true}).click();
   await page.waitForFunction(()=>new URL(location.href).searchParams.get('v')==='2.6' && document.querySelector('#status')?.textContent.includes('Chibi 2.6:'));
+  const headDial=page.locator('.knob').filter({hasText:'headSize'}).locator('input');
+  const beforeHead=await page.evaluate(()=>({height:window.avatar3d.character.metrics().totalHeight,x:window.avatar3d.character.parts.eyeL.position.x}));
+  await headDial.evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.waitForTimeout(600);
+  const afterHead=await page.evaluate(()=>({height:window.avatar3d.character.metrics().totalHeight,x:window.avatar3d.character.parts.eyeL.position.x}));
+  expect(Math.abs(afterHead.height-beforeHead.height)).toBeLessThan(1e-8);
+  expect(Math.abs(afterHead.x)).toBeLessThan(Math.abs(beforeHead.x));
   const selectFor=label=>page.getByText(label,{exact:true}).locator('..').locator('select');
   await selectFor('Body form').selectOption('fem');
   await selectFor('Chest size').selectOption('round');

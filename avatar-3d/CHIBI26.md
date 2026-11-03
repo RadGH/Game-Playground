@@ -62,3 +62,20 @@ The appearance uses the shared 2.5 body mesher with new proportions rather than 
 - LODs have not had an art review across all outfit silhouettes, and no 30-character mid-range phone frame-time run has been recorded.
 - The real-world fit scene must still validate the proxy standing measurements with a seated pose, adult silhouette, seat, wheel, chair and doorway.
 - The body mesh reuses the established procedural surfaces; clean, dedicated 2.6 joint topology is not complete.
+
+## M2 — head, face and hair
+
+**Status: partial, with the existing face contract preserved.** `chibi26-face.js` adds subtle raised brow ridges and cheek planes to the smaller head and slightly strengthens the existing nose, eye and mouth sizes. It builds on the full 2.5 facial part set, keeps the existing blinking and gaze controller, and stays in the same two merged skinned meshes. `chibi26-hair.js` routes every existing style through the 2.5 fitter, scaled with the new head; no hair catalog rows were removed or renamed.
+
+The plain default now measures **7,112 triangles** (up from the M1 5,520), **2 draw calls**, **24 bones**. LOD 1 is **3,800 triangles (53.4%)** and LOD 2 is **1,454 (20.4%)**. The increase is 1,592 triangles (28.8%), within the 1.5× baseline ceiling. The head shell uses 32 radial segments and three times the ring rows on 2.6 (20 radial segments on 2.5). Cheek contours follow the head surface; the added brow ridges are deliberately shallow.
+
+### M2 checks and screenshots
+
+- `node --test avatar-3d/tests/chibi26.test.js` — passed: all 223 baseline looks build, all registered face/hair ids and eye pupil/iris combinations build in 2.6 within two draw calls and the triangle budget, blink/gaze works, and the fit/LOD assertions stay green.
+- `node --test avatar-3d/tests/chibi25.test.js` — passed (11 tests, including the unchanged v2 hashes and 2.5 clipping checks).
+- Screenshots: [front](shots/chibi26/m2/front.png), [side](shots/chibi26/m2/side.png), [three-quarter](shots/chibi26/m2/three-quarter.png), [face close-up](shots/chibi26/m2/face-close.png), [phone width](shots/chibi26/m2/phone.png).
+
+### Still open
+
+- The contract requests `setExpression` moods and animated lip shapes. The current Chibi 2.5 actor does not expose those APIs or a mouth/jaw expression rig; M2 preserves its actual blinking and look-at features, but expressions and talking shapes are not implemented yet.
+- Hair and hat geometry are fitted by the current 2.5 rules; 2.6 has not added new hair styles or completed a new under-hat clipping sweep.

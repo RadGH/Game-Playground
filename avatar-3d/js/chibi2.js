@@ -18,6 +18,8 @@ import { buildHair25, hatFit, HAIR_COVERS_EARS } from './chibi25-hair.js';
 import { EyeDriver25 } from './chibi25-eyes.js';
 import { needsSkirt, addSkirtBones, strideFor, applyBody25, race25 } from './chibi25-body.js';
 import { applyBody26, makeBodyLods } from './chibi26-body.js';
+import { buildFace26 } from './chibi26-face.js';
+import { buildHair26 } from './chibi26-hair.js';
 
 export { CHIBI2_ANIMS, CHIBI2_SWIM_ANIMS, CHIBI2_ALL_ANIMS };
 const templates = new Map();
@@ -54,9 +56,10 @@ function buildTemplate(a, rig, opts = {}) {
     // and hands the hair the brow height its fringe must stop above
     const fit = hatFit(a.hat.id, { ...HAT_BRIM }), ctx = opts.mannequin ? mannequinCtx(add, a.body.skin, H) : { add, head, ellipsoid, strip };
     tagAs('face');
-    face = buildFace25(a, rig, { ...ctx, tag: tagAs, chestZ: body.chestZ, neckLift: rig.byName.head.position.y, crownCovered: !!(fit && (fit.shell || fit.hood)), hairCoversEars: HAIR_COVERS_EARS.includes(a.hair.id) && !(fit && (fit.hood || fit.shell)) });
+    const faceBuilder = rig.v26 ? buildFace26 : buildFace25;
+    face = faceBuilder(a, rig, { ...ctx, tag: tagAs, chestZ: body.chestZ, neckLift: rig.byName.head.position.y, crownCovered: !!(fit && (fit.shell || fit.hood)), hairCoversEars: HAIR_COVERS_EARS.includes(a.hair.id) && !(fit && (fit.hood || fit.shell)) });
     tagAs('hair');
-    buildHair25(a, rig, { head, faceWidth, faceDepth, fit, browTop: face.browTop, faceZ: face.faceZ, tag: tagAs });
+    (rig.v26 ? buildHair26 : buildHair25)(a, rig, { head, faceWidth, faceDepth, fit, browTop: face.browTop, faceZ: face.faceZ, tag: tagAs });
     tagAs('hat');
   } else {
     tagAs('face');

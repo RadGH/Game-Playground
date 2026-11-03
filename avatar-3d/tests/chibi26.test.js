@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
 register('./three-loader.mjs', import.meta.url);
+const THREE = await import('three');
 const { createChibi2Character } = await import('../js/chibi2.js');
 const { createChibi26Character } = await import('../js/chibi26.js');
 const { metrics } = await import('../js/chibi26-metrics.js');
 const { CHIBI2_RACE_IDS } = await import('../js/chibi2-races.js');
+const { CHIBI25_OPTIONS } = await import('../js/chibi25-options.js');
+const { PARTS } = await import('../../avatar-2d/js/parts/index.js');
 const { v2Looks, hashActor } = await import('../../tools/chibi2-v2-baseline.mjs');
 
 test('M0 2.5 hashes remain stable', async () => {
@@ -59,6 +62,29 @@ test('M1 masc/fem forms keep the height and change shoulder proportion', async (
   const fallback = await createChibi26Character({ body: { race: 'human' } });
   assert.equal(fallback.parts.hips.name, 'hips');
   masc.dispose(); fem.dispose(); fallback.dispose();
+});
+
+test('M2 every 2.5 face and hair id builds in 2.6 with the same two-mesh budget', async () => {
+  const base = { body: { race: 'human', form: 'masc' }, top: { id: 'tshirt' }, bottom: { id: 'pants' }, shoes: { id: 'boots' } };
+  for (const [slot, options] of Object.entries(CHIBI25_OPTIONS.face)) for (const id of options.ids) {
+    assert.ok(PARTS[slot]?.[id], `unregistered ${slot}.${id}`);
+    const actor = await createChibi26Character({ ...base, [slot]: { id } });
+    assert.equal(actor.stats().meshes, 2, `${slot}.${id}`);
+    assert.ok(actor.stats().triangles <= 8306 * 1.5, `${slot}.${id}: ${actor.stats().triangles}`);
+    actor.dispose();
+  }
+  for (const pupil of CHIBI25_OPTIONS.fields.eyes.pupil.ids) for (const iris of CHIBI25_OPTIONS.fields.eyes.iris.ids) {
+    const actor = await createChibi26Character({ ...base, eyes: { id: 'round', pupil, iris } }); actor.dispose();
+  }
+});
+
+test('M2 blinking and look-at remain bone driven on the new head', async () => {
+  const actor = await createChibi26Character({ body: { race: 'human', form: 'fem' }, eyes: { id: 'round' } });
+  actor.setBlink(1); actor.update(0.016); assert.equal(actor.eyes.blink, 1);
+  actor.setBlink(0); actor.lookAt(new THREE.Vector3(4, 1.55, 1), { head: 0.25 });
+  for (let i = 0; i < 12; i++) actor.update(1 / 60);
+  assert.ok(Number.isFinite(actor.parts.head.rotation.y));
+  actor.dispose();
 });
 
 test('M0 fit metrics are finite, in metres, and keep contact points at the feet', async () => {

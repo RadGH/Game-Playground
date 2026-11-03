@@ -35,6 +35,7 @@ test('Avatar 3D switches versions, reports both builds, and opens the metric fit
   expect(m.armReach).toBeGreaterThan(.5); expect(m.armReach).toBeLessThan(.6);
   for(const hand of Object.values(m.handGripPoints)) { expect(Math.hypot(hand[0]-.05,hand[1]-.79)).toBeLessThan(.22); expect(Math.abs(hand[2]-.77)).toBeLessThan(.03); }
   await expect(page.locator('#clip-summary')).toContainText('clips');
+  await expect(page.locator('#clip-summary')).toContainText('proxy events');
   await expect(page.locator('#fit-numbers')).toContainText('target');
   await page.getByRole('button',{name:'Show clip details'}).click();
   await expect(page.locator('#clip-report')).toBeVisible();

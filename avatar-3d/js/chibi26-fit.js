@@ -40,6 +40,6 @@ scene.addTicker(dt=>{ actor.update(dt); if(walkingThrough){walkTime+=dt; actor.g
 window.chibi26Fit={actor,scene,metrics,ready:true};
 const clipReport = await fetch('./data/chibi26-clipping.json').then(r=>r.json()).catch(()=>null);
 const clipSummary=document.querySelector('#clip-summary'), clipDetails=document.querySelector('#clip-report');
-if(clipReport){clipSummary.textContent=`${clipReport.clips} clips × ${clipReport.spread.length} looks · ${clipReport.totals.bodyPairsWithEvents} body-gear pairs with intersections · ${clipReport.totals.skirtClipsWithEvents} look/clip skirt intersections.`; clipDetails.textContent=JSON.stringify(clipReport,null,2);}
+if(clipReport){clipSummary.textContent=`${clipReport.clips} clips × ${clipReport.spread.length} looks · ${clipReport.totals.bodyPairsWithEvents} gear-vs-body proxy events · ${clipReport.totals.skirtClipsWithEvents} approximate robe-profile flags. These are conservative checks; inspect visible geometry before treating a flag as a defect.`; clipDetails.textContent=JSON.stringify(clipReport,null,2);}
 else clipSummary.textContent='Clipping report could not be loaded.';
 document.querySelector('#clip-details').onclick=()=>{clipDetails.hidden=!clipDetails.hidden;};

@@ -7,6 +7,10 @@ const THREE = await import('three');
 const { createChibi2Character } = await import('../js/chibi2.js');
 const { createChibi26Character } = await import('../js/chibi26.js');
 const { CHIBI26_ALL_ANIMS } = await import('../js/chibi26-motion.js');
+const { normalizeForChibi26 } = await import('../js/chibi26-adapter.js');
+const { svgPortrait } = await import('../js/chibi26-portrait.js');
+const { createMount, mountSpecFor, seatRider } = await import('../js/mounts.js');
+const { createVehicle } = await import('../js/vehicles.js');
 const { metrics } = await import('../js/chibi26-metrics.js');
 const { CHIBI2_RACE_IDS } = await import('../js/chibi2-races.js');
 const { CHIBI25_OPTIONS } = await import('../js/chibi25-options.js');
@@ -154,4 +158,33 @@ test('M0 fit metrics are finite, in metres, and keep contact points at the feet'
   assert.equal(m.footSoles.left[1], 0);
   assert.equal(m.footSoles.right[1], 0);
   actor.dispose();
+});
+
+test('M6 adapters preserve future look fields and support mannequin portraits', async () => {
+  const look = normalizeForChibi26({ body: { race: 'human', form: 'fem' }, futureSlot: { id: 'future-part' } });
+  assert.equal(look.body.v, 2.6);
+  assert.equal(look.futureSlot.id, 'future-part');
+  assert.match(svgPortrait(look), /<svg/);
+  const actor = await createChibi26Character(look, { mannequin: true });
+  assert.equal(actor.stats().meshes, 2);
+  actor.dispose();
+  const byBodyFlag = await createChibi2Character({ body: { race: 'human', v: 2.6 } });
+  const byOption = await createChibi26Character({ body: { race: 'human' } });
+  assert.equal(byBodyFlag.stats().triangles, byOption.stats().triangles);
+  byBodyFlag.dispose(); byOption.dispose();
+});
+
+test('M6 2.6 rider can use seatRider and existing metric mount/vehicle APIs', async () => {
+  const actor = await createChibi26Character({ body: { race: 'human' } }, { anims: CHIBI26_ALL_ANIMS });
+  const mount = await createMount(mountSpecFor('horse'));
+  const unseat = seatRider(mount, actor);
+  assert.equal(actor.group.parent, mount.seat);
+  assert.equal(actor.anim, 'ride');
+  mount.update(0.016, 0.016);
+  unseat(); assert.equal(actor.group.parent, null);
+  mount.dispose(); actor.dispose();
+  const vehicle = await createVehicle('wagon');
+  const m = vehicle.metrics();
+  assert.ok(m.length > 2 && Number.isFinite(m.seat?.y));
+  vehicle.dispose();
 });

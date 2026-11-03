@@ -32,7 +32,7 @@ const status = document.getElementById('status'); const setStatus = t => status.
 // ---------- middle: viewport ----------
 const main = document.getElementById('main');
 const viewport = el('div', { id: 'viewport' }); const overlay = el('div', { class: 'overlay', text: 'drag to orbit · wheel to zoom' }); viewport.append(overlay);
-const modeBtns = V2 ? el('p', { class: 'small muted', html: '<b>Chibi 2 (v2) — ARCHIVED for comparison.</b> The model before 2.5 (still what Farhold, Emberveil and Bannerline build). The 2.5-only options in the menus fall back to a v2 part here. Current model: <a href="./">Avatar 3D (Chibi 2.5)</a> · archive: <a href="chibi1.html">Chibi 1</a>.' }) : el('p', { class: 'small muted', html: '<b>Chibi 2.5</b> — the character every game builds on. Older and experimental models: <a href="chibi1.html">Chibi 1 (archived)</a> · <a href="chibi2-v2.html">Chibi 2 v2 (archived)</a> · <a href="chibi3.html">Chibi 3 (on hold)</a> · <a href="chibi4/">Chibi 4 (on hold)</a>.' });
+const modeBtns = V2 ? el('p', { class: 'small muted', html: '<b>Chibi 2 (v2) — ARCHIVED for comparison.</b> The model before 2.5 (still what Farhold, Emberveil and Bannerline build). The 2.5-only options in the menus fall back to a v2 part here. Current model: <a href="./">Avatar 3D</a> · archive: <a href="chibi1.html">Chibi 1</a>.' }) : el('p', { class: 'small muted', html: '<b>Chibi 2.5 / 2.6 review</b> · <a href="fit.html">Open the real-world fit scene</a> · <a href="chibi1.html">Chibi 1 (archived)</a> · <a href="chibi2-v2.html">Chibi 2 v2 (archived)</a> · <a href="chibi3.html">Chibi 3 (on hold)</a> · <a href="chibi4/">Chibi 4 (on hold)</a>.' });
 const animChips = el('div', { class: 'chips anim-chips' });
 const turntableCb = checkbox('Turntable', false, v => scene.setTurntable(v ? 0.6 : 0));
 const handsFreeCb = checkbox('Hands free', false, v => character?.setHandsFree?.(v));
@@ -66,12 +66,28 @@ async function rebuild() {
     else {
       character = next; flame = attachHeldFlame(character, avatar);
       scene.scene.add(character.group); character.setAnim('idle'); character.setHandsFree?.(handsFreeCb.value); renderAnims();
-      if (!V2 && SIDE_BY_SIDE) { character.group.position.x = -0.55; comparisonCharacter = await createChibi2Character(avatar, { anims: [...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS], v25: true }); comparisonCharacter.group.position.x = 0.55; scene.scene.add(comparisonCharacter.group); comparisonCharacter.setAnim('idle'); }
+      let comparisonBuildMs = 0;
+      if (!V2 && SIDE_BY_SIDE) {
+        character.group.position.x = CHARACTER_VERSION === '2.5' ? -0.55 : 0.55;
+        const compareStart = performance.now();
+        comparisonCharacter = CHARACTER_VERSION === '2.5'
+          ? await createChibi26Character(avatar, { anims: [...new Set([...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS, ...CHIBI26_ANIMS])] })
+          : await createChibi2Character(avatar, { anims: [...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS], v25: true });
+        comparisonBuildMs = performance.now() - compareStart;
+        comparisonCharacter.group.position.x = CHARACTER_VERSION === '2.5' ? 0.55 : -0.55;
+        scene.scene.add(comparisonCharacter.group); comparisonCharacter.setAnim('idle');
+      }
       if (!V2 && versionSwitch) { for (const b of versionSwitch.querySelectorAll('button')) b.classList.toggle('on', b.textContent === CHARACTER_VERSION || (b.textContent === 'Side by side' && SIDE_BY_SIDE)); }
       const h = character.metrics?.().totalHeight; anchorsInfo.textContent = h ? `height ≈ ${h.toFixed(2)} m` : '';
       const stats = character.stats(); let vertices = 0; character.group.traverse(o => { if (o.isMesh) vertices += o.geometry.attributes.position?.count || 0; });
       const versionLabel = V2 ? 'Chibi 2 (v2)' : `Chibi ${CHARACTER_VERSION}`;
-      setStatus(`${versionLabel}: ${stats.triangles.toLocaleString()} triangles · ${vertices.toLocaleString()} vertices · ${stats.meshes} draw calls · ${stats.bones} bones · ${buildMs.toFixed(1)} ms`);
+      let summary = `${versionLabel}: ${stats.triangles.toLocaleString()} triangles · ${vertices.toLocaleString()} vertices · ${stats.meshes} draw calls · ${stats.bones} bones · ${buildMs.toFixed(1)} ms`;
+      if (comparisonCharacter) {
+        const s = comparisonCharacter.stats(); let v = 0; comparisonCharacter.group.traverse(o => { if (o.isMesh) v += o.geometry.attributes.position?.count || 0; });
+        const other = CHARACTER_VERSION === '2.5' ? '2.6' : '2.5';
+        summary += ` · ${other}: ${s.triangles.toLocaleString()} tris · ${v.toLocaleString()} verts · ${s.meshes} calls · ${s.bones} bones · ${comparisonBuildMs.toFixed(1)} ms`;
+      }
+      setStatus(summary);
     }
   } catch (e) { console.error(e); setStatus('error: ' + e.message); toast(e.message); }
   building = false; if (pending) { pending = false; rebuild(); }

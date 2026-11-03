@@ -109,7 +109,7 @@ The sweep covered **288 unique** hats, held items, off-hand items, capes, packs,
 
 ### Still open
 
-- The build/pose check is not a geometric grip-clearance report. M5 checked a representative equipped look; the full accessory × animation matrix remains open.
+- M5's initial one-look check missed failures found by the broader M6 four-look run. M6 reports 601 body-solid pair events and ten look/clip skirt intersections across 106 clips; these are recorded as unresolved, not cleared.
 - The 1.75 m car/wheel grip and seated reach check remains for M6's real-world fit scene.
 
 ## M5 — animation and clipping
@@ -128,5 +128,30 @@ The sweep covered **288 unique** hats, held items, off-hand items, capes, packs,
 ### Still open
 
 - Fix and art-review the ten skirt intersection clips above; repeat the robe check across short/long garments, races, hats, hairstyles, and equipped gear. This representative proxy does not prove clearance over the entire outfit catalog.
+- Foot contact is only partially addressed: 2.6 gait clips get the existing shin/knee cap, but no planted-foot or root-motion/sliding measurement was run. The no-foot-sliding requirement is unverified.
+- Hair-under-hat and sleeve/glove intersections are not measured by the current body-solid / robe proxies; M4 proves catalog builds, not those clearances.
 - The existing 2.5 actor has no expression or jaw/lip-shape API; M2's expression/talking request remains unavailable without a new face rig.
 - M6 still needs metric adult/seat/wheel/chair/doorway fit, Armory integration, adapters, portraits, mannequin verification, and an adoption guide.
+
+## M6 — integration, fit scene and adoption proof
+
+**Status: review surfaces and API checks complete; release criteria remain incomplete.** The Avatar 3D page links to a new real-scale scene; the Armory has its own 2.5/2.6/side-by-side switch. `chibi26-adapter.js` adds permissive look conversion, `chibi26-portrait.js` exposes an SVG portrait helper, and the mannequin path remains available through the shared factory. The existing mount `seatRider` and vehicle metrics APIs were exercised with a 2.6 actor. `CHIBI26-ADOPTION.md` records proposed Thousandvale and Tumblefair changes only; neither game was changed.
+
+### M6 measurements and checks
+
+- Standing fit measurements for the default human: height **1.740 m**, hip **0.903 m**, eye **1.578 m**, shoulder width **0.422 m**, arm reach **0.607 m**, leg length **0.841 m**. The drive pose measures hip **0.447 m**, seated eye **1.111 m**, shoulder width **0.422 m**, reach **0.552 m**, and hip-to-foot-joint length **0.688 m**. Its grip points are **(−0.035, 0.620, 0.761)** and **(0.135, 0.620, 0.761) m**, on the lower arc of the **0.380 m** steering wheel centered at **(0.050, 0.790, 0.770) m**. Reference props are a **1.750 m** adult silhouette, **0.900 × 2.000 m** doorway, **0.450 m** car-seat plane and **0.460 m** chair seat. The viewer prints the brief's standing target bands and approximate seated bands; those seated ranges are visual project targets, not a population study. This is a visual/mechanical proof, not an ergonomic validation across vehicle models.
+- `tools/chibi26-clipping.mjs` reruns all **106 clips × 4 looks** (mage robe/staff, armour/shield, heavy cape/two-hander, nature outfit/pack), with four sampled frames per clip. `avatar-3d/data/chibi26-clipping.json` reports **604 body-solid pair events** and **10 look/clip skirt intersections** (all in the mage-robe sample). Deepest skirt profile gap is **−0.779 m** in `kick`/`throw`, likely exaggerated by the radial cloth proxy at an extreme leg pose; shallow seat/ride intersections are around **−0.015 m**. The number of body-solid events is also a conservative proxy, not a count of confirmed visible defects. The standard-spread zero-problem requirement is **not met**.
+- Mount/vehicle integration unit check: 2.6 actor parents under a horse mount seat via `seatRider`, plays `ride`, unseats cleanly; `createVehicle('wagon').metrics()` returns finite dimensions and seat coordinates.
+- Portrait/mannequin/normalizer check: `svgPortrait()` returns SVG, mannequin 2.6 builds with two merged meshes, look conversion preserves future fields, and `createChibi2Character({body:{v:2.6}})` matches the opt-in factory.
+- `node --test avatar-3d/tests/chibi26.test.js` — **12 passed** (84.7 s). `node --test avatar-3d/tests/chibi25.test.js` — **11 passed** (68.0 s). `tools/chibi25-hashes.mjs --check` — all **223** Chibi 2.5 hashes unchanged; `tools/chibi2-v2-baseline.mjs --check` — all **215** v2 looks unchanged.
+- Playwright: `npx playwright test avatar-3d/tests/chibi26.spec.js --workers=1` — **2 passed**; covers Avatar 3D switch + per-version stats, real fit scene and report display, doorway walk state, and Armory side-by-side actors.
+- Screenshots: [front](shots/chibi26/m6/front.png), [side](shots/chibi26/m6/side.png), [three-quarter](shots/chibi26/m6/three-quarter.png), [face close-up](shots/chibi26/m6/face-close.png), [phone width](shots/chibi26/m6/phone.png), [fit scene](shots/chibi26/m6/fit-scene.png).
+
+### Still open / why
+
+- Zero clipping is not achieved: the four-look proxy sweep finds body-solid pair events and ten robe-hit clips; the deepest profile numbers need visual confirmation because the radial profile can overstate intersections on extreme motions. Fix garment/pose intersections and review hair/hat clearances before calling M5 complete.
+- 30-character mid-range phone performance at 60 fps has not been measured, so the crowd budget is not validated.
+- Face expression moods and talking/lip shapes are unavailable in the inherited 2.5 actor API; this brief cannot be completed without adding an expression/jaw rig.
+- The new fit viewer uses a metric generic car seat and wheel; the repo's `vehicles.js` gallery contains wagons/carts/coaches rather than an off-the-shelf passenger car. A real production car model fit remains unavailable in the repo.
+- Portrait helper returns the existing shared 2D SVG portrait from the converted look; a distinct 2.6 baked-face portrait path has not been built.
+- M1 joint topology is reused and has not passed a full elbow/knee art review. No game adoption has been applied, as required.

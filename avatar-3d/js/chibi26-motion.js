@@ -17,7 +17,7 @@ const seatPose = (drive = false) => (p, u, cycle, ctx, out) => {
   p.kneeL[0] = p.kneeR[0] = 1.24;
   p.footL[0] = p.footR[0] = -0.06;
   p.armL[0] = p.armR[0] = drive ? -0.78 : -0.42;
-  p.armL[2] = drive ? -0.10 : -0.06; p.armR[2] = drive ? 0.10 : 0.06;
+  p.armL[2] = drive ? 0.26 : -0.06; p.armR[2] = drive ? -0.26 : 0.06;
   p.elbowL[0] = p.elbowR[0] = drive ? -0.74 : -0.38;
   p.handL[0] = p.handR[0] = drive ? 0.08 : 0;
   // Move the hips to a 0.45 m seat plane, using the same measured rig landmark the vehicle gallery reads.

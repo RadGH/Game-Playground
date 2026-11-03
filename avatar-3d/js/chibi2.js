@@ -466,8 +466,9 @@ function normalizeForChibi2(avatar) {
 function rigFor(avatar, anims, opts) {
   const a = applyHandsRule(normalizeForChibi2(avatar));      // W11 (2026-10-21): no off-hand item with a two-hander, except a worn quiver
   if (opts.v25 && !isV25(a)) a.body = { ...a.body, v: 2.5 };      // `{ v25: true }` = the flag in the look (so it is in the cache key)
-  if (opts.v26 && !['masc', 'fem'].includes(a.body.form)) a.body = { ...a.body, form: 'masc' };
-  const v26 = !!opts.v26, v25 = v26 || isV25(a), rig = createRig(a.body, v25 ? race25(a, raceOf(a)) : raceOf(a));
+  const v26 = !!opts.v26 || Number(a.body?.v) >= 2.6;
+  if (v26 && !['masc', 'fem'].includes(a.body.form)) a.body = { ...a.body, form: 'masc' };
+  const v25 = v26 || isV25(a), rig = createRig(a.body, v25 ? race25(a, raceOf(a)) : raceOf(a));
   rig.v25 = v25;
   if (v26) applyBody26(rig, a);
   if (v25) addEyelids(rig, a);      // part A: eyelidL/R, appended right after the 22 v2 bones (before part B's)
@@ -494,7 +495,7 @@ const pending = new Map();
 const PREPARED_MAX = 48;
 export function prepareChibi2(avatar, opts = {}) {
   const anims = opts.swim ? CHIBI2_ALL_ANIMS : (opts.anims || CHIBI2_ANIMS);
-  const o = { mannequin: !!opts.mannequin, v25: !!opts.v25 };
+  const o = { mannequin: !!opts.mannequin, v25: !!opts.v25, v26: !!opts.v26 };
   const { a, rig, key } = rigFor(avatar, anims, o);
   if (templates.has(key)) return Promise.resolve(false);
   if (pending.has(key)) return pending.get(key);

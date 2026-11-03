@@ -34,6 +34,7 @@ Use the same option at its Kestrel fallback calls only after deciding whether Ke
 
 ## Risks and required rollout checks
 
+- **Graphics and body choices:** the shared factory now accepts `graphics: 'low'` to build 2.6 without its procedural maps (high is the default), and `body.form` / `body.chestSize` carry the feminine Flat/Round choice in avatar JSON. A game can pass its existing quality preference through the same factory options; no game is wired to the new setting here. Current maps cover two shared material buckets rather than separate authored cloth, leather, wood and metal sets.
 - **Crowd cost:** 2.6 has two merged meshes and passes the triangle ceiling, but 30-character mid-range phone timing has not been measured. Warm-up with 2.6 clip lists, measure first-build stalls and steady 60 fps before enabling it broadly.
 - **Clearance:** `data/chibi26-clipping.json` reports 601 body-solid pair events across the four-look proxy sweep and skirt hits in ten clips. These proxies need art review; outfits should not be treated as clear.
 - **Mount/vehicle fit:** `seatRider` works with the new actor and the metric wagon API runs, but the fit scene does not establish real seat/wheel comfort for every mount or vehicle. Recheck Thousandvale mounts at full scale before rollout.

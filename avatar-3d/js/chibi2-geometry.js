@@ -201,9 +201,23 @@ export class SkinBuilder {
       if (!geometry) throw new Error('Chibi 2 geometry assembly failed');
       geometry.computeBoundingSphere();
       if (this.rig.v25) grade25(geometry.attributes.color);
+      if (this.rig.v26 && this.rig.textures) {
+        const p = geometry.attributes.position, box = geometry.boundingBox || (geometry.computeBoundingBox(), geometry.boundingBox), size = box.getSize(new THREE.Vector3());
+        const uv = new Float32Array(p.count * 2);
+        for (let i = 0; i < p.count; i++) uv.set([(p.getX(i) - box.min.x) / Math.max(size.x, 0.01) * 32, (p.getY(i) - box.min.y) / Math.max(size.y, 0.01) * 32], i * 2);
+        geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      }
       // Double-sided (owner 2026-10-21): hair, hats, collars and hems are open shells, and from behind
       // or below a front-only material made them see-through. Same draw calls; back faces get flipped normals.
       const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: name === 'metal' ? 0.38 : (this.rig.v25 ? 0.97 : 0.82), metalness: name === 'metal' ? 0.65 : 0, side: THREE.DoubleSide });
+      if (this.rig.v26 && this.rig.textures) {
+        const pixels = new Uint8Array(8 * 8 * 4);
+        for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+          const i = (y * 8 + x) * 4, weave = name === 'metal' ? ((x * 13 + y * 7) % 13 === 0 ? 226 : 250) : ((x % 4 === 0) !== (y % 4 === 0) ? 248 : 255);
+          pixels.set([weave, weave, weave, 255], i);
+        }
+        const map = new THREE.DataTexture(pixels, 8, 8, THREE.RGBAFormat); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.magFilter = THREE.NearestFilter; map.minFilter = THREE.LinearMipmapLinearFilter; map.generateMipmaps = true; map.needsUpdate = true; material.map = map;
+      }
       if (this.rig.v25 && name === 'cloth') material.envMapIntensity = 0.55;
       result.push({ name, geometry, material });
     }

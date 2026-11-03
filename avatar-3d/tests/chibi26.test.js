@@ -147,6 +147,11 @@ test('M5 2.6 catalog registers every legacy optional clip plus metric seated and
   actor.setAnim('drive', 0, true);
   actor.update(0.01);
   assert.ok(Math.abs(metrics(actor).hipHeight - 0.45) < 0.025, `drive hip ${metrics(actor).hipHeight}`);
+  actor.group.updateMatrixWorld(true);
+  for (const side of ['L', 'R']) {
+    const foot = actor.parts['foot' + side].getWorldPosition(new THREE.Vector3());
+    assert.ok(foot.y >= 0 && foot.y < 0.06, `drive foot contact ${side}: ${foot.y}`);
+  }
   actor.dispose();
 });
 
@@ -187,4 +192,18 @@ test('M6 2.6 rider can use seatRider and existing metric mount/vehicle APIs', as
   const m = vehicle.metrics();
   assert.ok(m.length > 2 && Number.isFinite(m.seat?.y));
   vehicle.dispose();
+});
+
+test('M7 head-size dial changes the head and 2.6 texture/chest options stay opt-in', async () => {
+  const build = (headSize, chestSize = 'flat', graphics = 'high') => createChibi26Character({
+    body: { race: 'human', form: 'fem', headSize, chestSize },
+  }, { graphics });
+  const small = await build(0), large = await build(1);
+  assert.ok(metrics(large).headHeight > metrics(small).headHeight * 1.15);
+  const maps = actor => { const found = []; actor.group.traverse(o => { if (o.isSkinnedMesh) found.push({ map: !!o.material.map, uv: !!o.geometry.attributes.uv }); }); return found; };
+  const low = await build(.5, 'round', 'low'), round = await build(.5, 'round', 'high'), flat = await build(.5, 'flat', 'high');
+  assert.ok(maps(round).every(x => x.map && x.uv));
+  assert.ok(maps(low).every(x => !x.map && !x.uv));
+  assert.ok(round.stats().triangles > flat.stats().triangles);
+  for (const actor of [small, large, low, round, flat]) actor.dispose();
 });

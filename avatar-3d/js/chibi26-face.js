@@ -21,13 +21,6 @@ export function buildFace26(look, rig, ctx) {
   const skin = a.body.skin, head = (geo, color, options = {}) => ctx.head(geo, color, options);
   ctx.tag?.('face:structure');
   const rings = headRings(a, rig);
-  const zAt = (x, y) => {
-    let p = rings[0], q = rings.at(-1);
-    for (let i = 1; i < rings.length; i++) if (y <= rings[i][0]) { p = rings[i - 1]; q = rings[i]; break; }
-    const t = THREE.MathUtils.clamp((y - p[0]) / ((q[0] - p[0]) || 1), 0, 1);
-    const rx = THREE.MathUtils.lerp(p[1], q[1], t), rz = THREE.MathUtils.lerp(p[2], q[2], t);
-    return rz * Math.sqrt(Math.max(0, 1 - (x / rx) ** 2)) + 0.004;
-  };
 
   // Soft orbit ridges above both eyes, tucked under the brow shapes and hair fringe.
   for (const s of [-1, 1]) {
@@ -36,9 +29,6 @@ export function buildFace26(look, rig, ctx) {
       [s * 0.065, 0.378, 0.24], [s * 0.035, 0.357, 0.19],
     ], [0.007, 0.018, 0.021, 0.018, 0.007], 6, 12), tone(skin, -0.045));
 
-    // A short shaded cheekbone contour follows the shell instead of sitting proud of it.
-    const cheek = [0.105, 0.12, 0.16, 0.20, 0.235].map((x, i) => [s * x, 0.125 + 0.012 * Math.sin(i / 4 * Math.PI), zAt(x, 0.125 + 0.012 * Math.sin(i / 4 * Math.PI))]);
-    head(taperedCurve(cheek, [0.0015, 0.004, 0.005, 0.004, 0.0015], 5, 12), tone(skin, -0.025));
   }
   return { ...result, faceHeight: rig.headScale * 0.6 };
 }

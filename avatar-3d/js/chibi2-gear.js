@@ -270,7 +270,8 @@ export function buildHeld(a, c) {
      * forearm lies across the bowl and the left hand closes on the neck just under the pegbox. A lute's hold kind is
      * 'lute' (chibi2-weapon-ids.js) and it is two-handed: nothing is drawn in the off hand with it.
      */
-    const F = LUTE_FRAME, m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+    const F = LUTE_FRAME.clone(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+    if (c.rig?.v26) F.multiply(new THREE.Matrix4().makeScale(1.3, 1.3, 1.3));
     const put = (g, color, o = {}) => {
       g.applyMatrix4(m.compose(new THREE.Vector3(...(o.position || [0, 0, 0])), q.setFromEuler(e.set(...(o.rotation || [0, 0, 0]))), new THREE.Vector3(...(o.scale || [1, 1, 1]))));
       add(g.applyMatrix4(F), R, color, { metal: o.metal });

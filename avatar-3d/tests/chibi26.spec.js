@@ -6,6 +6,15 @@ test('Avatar 3D switches versions, reports both builds, and opens the metric fit
   await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('bones'));
   await page.getByRole('button',{name:'2.6',exact:true}).click();
   await page.waitForFunction(()=>new URL(location.href).searchParams.get('v')==='2.6' && document.querySelector('#status')?.textContent.includes('Chibi 2.6:'));
+  const selectFor=label=>page.getByText(label,{exact:true}).locator('..').locator('select');
+  await selectFor('Body form').selectOption('fem');
+  await selectFor('Chest size').selectOption('round');
+  await selectFor('Graphics').selectOption('low');
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(()=>{let ok=true;window.avatar3d.character.group.traverse(o=>{if(o.isSkinnedMesh)ok=ok&&!o.material.map&&!o.geometry.attributes.uv;});return ok;})).toBe(true);
+  await selectFor('Graphics').selectOption('high');
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(()=>{let ok=true;window.avatar3d.character.group.traverse(o=>{if(o.isSkinnedMesh)ok=ok&&!!o.material.map&&!!o.geometry.attributes.uv;});return ok;})).toBe(true);
   await page.getByRole('button',{name:'Side by side'}).click();
   await page.waitForFunction(()=>new URL(location.href).searchParams.get('compare')==='1' && document.querySelector('#status')?.textContent.includes('2.5:'));
   const stats=await page.locator('#status').textContent();
@@ -21,8 +30,12 @@ test('Avatar 3D switches versions, reports both builds, and opens the metric fit
   await expect(page.locator('#fit-numbers')).toContainText('target');
   await page.getByRole('button',{name:'Show clip details'}).click();
   await expect(page.locator('#clip-report')).toBeVisible();
+  const feet=await page.evaluate(()=>{const a=window.chibi26Fit.actor;a.group.updateMatrixWorld(true);return ['L','R'].map(s=>a.parts['foot'+s].matrixWorld.elements[13]);});
+  expect(feet.every(y=>y>=0&&y<.06)).toBe(true);
   await page.getByRole('button',{name:'Stand by doorway'}).click();
   await expect.poll(()=>page.evaluate(()=>window.chibi26Fit.actor.anim)).toBe('walk');
+  const startZ=await page.evaluate(()=>window.chibi26Fit.actor.group.position.z);
+  await expect.poll(()=>page.evaluate(()=>window.chibi26Fit.actor.group.position.z),{timeout:3000}).toBeGreaterThan(startZ);
   await page.screenshot({path:'test-results/chibi26-fit.png'});
   expect(errors).toEqual([]);
 });

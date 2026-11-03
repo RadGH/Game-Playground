@@ -23,7 +23,7 @@ import { buildHair26 } from './chibi26-hair.js';
 
 export { CHIBI2_ANIMS, CHIBI2_SWIM_ANIMS, CHIBI2_ALL_ANIMS };
 const templates = new Map();
-function disposePart(part) { for (const g of new Set(part.lodGeometries || [part.geometry])) g.dispose(); part.material.dispose(); }
+function disposePart(part) { for (const g of new Set(part.lodGeometries || [part.geometry])) g.dispose(); part.material.map?.dispose(); part.material.dispose(); }
 /** Hats with a brim the hair shows beneath, and the height (head units) the hair is cut off at. */
 const HAT_BRIM = { wizard: 0.445, wide_brim: 0.41, straw: 0.43, top_hat: 0.51, feather_cap: 0.43, bard_red_feather: 0.43, cap: 0.44, bandana: 0.44, leather_cap: 0.4, ...HELM_BRIM, ...G5_HAT_BRIM };
 const sphere = () => new THREE.SphereGeometry(1, 10, 6);
@@ -470,7 +470,7 @@ function rigFor(avatar, anims, opts) {
   if (v26 && !['masc', 'fem'].includes(a.body.form)) a.body = { ...a.body, form: 'masc' };
   const v25 = v26 || isV25(a), rig = createRig(a.body, v25 ? race25(a, raceOf(a)) : raceOf(a));
   rig.v25 = v25;
-  if (v26) applyBody26(rig, a);
+  if (v26) { rig.textures = opts.graphics !== 'low' && opts.textures !== false; applyBody26(rig, a); }
   if (v25) addEyelids(rig, a);      // part A: eyelidL/R, appended right after the 22 v2 bones (before part B's)
   // Chibi 2.5 part B: skirt bones for a long garment, appended after every other bone, and the robe stride the gait
   // clips read (chibi25-body.js). Nothing for a v2 look.
@@ -478,7 +478,7 @@ function rigFor(avatar, anims, opts) {
   rig.hold = holdFor(a);            // what the hands carry decides how every clip carries it
   // the clip set is part of the cache key: two characters with different animation sets are not
   // the same template
-  const key = JSON.stringify(a) + '|' + anims.length + (opts.mannequin ? '|mannequin' : '') + (v26 ? '|v26' : '');
+  const key = JSON.stringify(a) + '|' + anims.length + (opts.mannequin ? '|mannequin' : '') + (v26 ? `|v26:${rig.textures ? 'tex' : 'flat'}` : '');
   return { a, rig, key };
 }
 
@@ -495,7 +495,7 @@ const pending = new Map();
 const PREPARED_MAX = 48;
 export function prepareChibi2(avatar, opts = {}) {
   const anims = opts.swim ? CHIBI2_ALL_ANIMS : (opts.anims || CHIBI2_ANIMS);
-  const o = { mannequin: !!opts.mannequin, v25: !!opts.v25, v26: !!opts.v26 };
+  const o = { mannequin: !!opts.mannequin, v25: !!opts.v25, v26: !!opts.v26, textures: opts.textures, graphics: opts.graphics };
   const { a, rig, key } = rigFor(avatar, anims, o);
   if (templates.has(key)) return Promise.resolve(false);
   if (pending.has(key)) return pending.get(key);
@@ -564,7 +564,7 @@ export async function createChibi2Character(avatar, opts = {}) {
   const gaze = { x: 0, y: 0, tx: 0, ty: 0, next: 0.8 + Math.random() * 1.5 };
   const eyes25 = new EyeDriver25();      // Chibi 2.5: blinking + looking (chibi25-eyes.js); idle for a v2 look
   function install(a) {
-    const next = acquire(a, anims, { mannequin: !!opts.mannequin, v25: !!opts.v25, v26: !!opts.v26, trace: opts.trace || null, park: !!opts.park });
+    const next = acquire(a, anims, { mannequin: !!opts.mannequin, v25: !!opts.v25, v26: !!opts.v26, textures: opts.textures, graphics: opts.graphics, trace: opts.trace || null, park: !!opts.park });
     if (asset) { group.remove(asset.root); asset.release(); }
     asset = next; group.add(asset.root); action = null; elapsed = 0; lod = 0;
     asset.lidded = ['narrow', 'sleepy', 'tired', 'angry'].includes(a?.eyes?.id);   // lidded eyes never glance up under the lid

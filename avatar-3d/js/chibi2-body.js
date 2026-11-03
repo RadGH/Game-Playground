@@ -223,6 +223,13 @@ export function buildBody(a, rig, c) {
   const hipsZ = (x, y, side = 1, lift = 0) => surfaceZ(hipsRings, x, y, side, lift);
   const chestRX = y => ringAt(chestRings, y)[1];
   add(profile(chestRings, 16), 'chest', torsoColour);
+  // Optional modest rounded chest shape for the feminine body. Keep it inside the torso surface
+  // silhouette and use the shirt material so clothing and decals remain visually continuous.
+  if (rig.v26 && rig.form === 'fem' && a.body?.chestSize === 'round') {
+    for (const s of [-1, 1]) add(new THREE.SphereGeometry(1, 12, 8), 'chest', torsoColour, {
+      position: [s * 0.082 * W, 0.105 * T, 0.116 * W], scale: [0.057 * W, 0.055 * T, 0.030 * W],
+    });
+  }
   add(profile(hipsRings, 14), 'hips', bot.leg > 0 || bot.garment === 'kilt' || bot.garment === 'skirt' ? pants : skin);
   // neck
   const neckR = neckR0;
@@ -571,6 +578,7 @@ export function buildBody(a, rig, c) {
     }
     if (top.armor === 'scale' && a.decor?.id !== 'pauldrons') ellipsoid(arm, a.top.color, [s * 0.02, 0.03, 0], [0.12, 0.065, 0.11], { metal: true });
     if (a.top.id === 'fur_tunic') ellipsoid(arm, a.top.color2 || '#d8c8a8', [s * 0.01, 0.03, 0], [0.1, 0.06, 0.1]);
+    if (rig.v26) ellipsoid(arm, upperColour, [0, 0.018, 0], [0.058, 0.056, 0.062], { metal: top.sleeve === 'mail' });
 
     // ---------------------------------------------------------------- legs
     const leg = 'leg' + side, knee = 'knee' + side, foot = 'foot' + side;
@@ -601,6 +609,7 @@ export function buildBody(a, rig, c) {
       add(profile(shin.filter(r => r[0] < cut + 0.02), 10), knee, skin);
       if (bot.torn) for (let k = 0; k < 5; k++) { const t = k / 5 * Math.PI * 2 + 0.3; add(new THREE.ConeGeometry(0.02, 0.05, 3), knee, pants, { position: [Math.sin(t) * (cr[1] + 0.004), cut - 0.02, Math.cos(t) * (cr[2] + 0.004)], rotation: [Math.PI, 0, 0] }); }
     } else add(profile(shin, 10), knee, shinCloth || skin);
+    if (rig.v26) ellipsoid(knee, legCloth >= 1 ? pants : skin, [0, -0.014, 0], [0.074, 0.052, 0.078]);
     if (bot.stockings) add(profile([[0.02, 0.086 + calfT, 0.088 + calfT], [-0.05, 0.088 + calfT, 0.092 + calfT]], 10), knee, pants);
     if (bot.loose) add(profile([[-L * 0.44, 0.07, 0.074], [-L * 0.4, 0.078, 0.082]], 10), knee, shade(pants, -0.15));
     // boot shafts

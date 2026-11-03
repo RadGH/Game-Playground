@@ -20,6 +20,7 @@ import { loadClassRoster } from './class-outfits.js';
 const V2 = document.body.dataset.version === '2';
 const params = new URLSearchParams(location.search);
 let CHARACTER_VERSION = params.get('v') === '2.6' || (!params.has('v') && localStorage.getItem('avatar-3d-version') === '2.6') ? '2.6' : '2.5';
+let GRAPHICS_QUALITY = localStorage.getItem('avatar-3d-graphics-quality') || 'high';
 let SIDE_BY_SIDE = params.get('compare') === '1';
 
 const store = makeStore(V2 ? 'avatar-3d-v2' : 'avatar-3d', 1);
@@ -60,7 +61,7 @@ async function rebuild() {
     const buildStart = performance.now();
     const buildCharacter = CHARACTER_VERSION === '2.6' ? createChibi26Character : createChibi2Character;
     const anims = CHARACTER_VERSION === '2.6' ? [...new Set([...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS, ...CHIBI26_ANIMS])] : [...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS];
-    const next = await buildCharacter(avatar, { anims, v25: !V2 });
+    const next = await buildCharacter(avatar, { anims, v25: !V2, graphics: GRAPHICS_QUALITY });
     const buildMs = performance.now() - buildStart;
     if (mode !== selectedMode) { next.dispose(); pending = true; }
     else {
@@ -71,7 +72,7 @@ async function rebuild() {
         character.group.position.x = CHARACTER_VERSION === '2.5' ? -0.55 : 0.55;
         const compareStart = performance.now();
         comparisonCharacter = CHARACTER_VERSION === '2.5'
-          ? await createChibi26Character(avatar, { anims: [...new Set([...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS, ...CHIBI26_ANIMS])] })
+          ? await createChibi26Character(avatar, { anims: [...new Set([...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS, ...CHIBI26_ANIMS])], graphics: GRAPHICS_QUALITY })
           : await createChibi2Character(avatar, { anims: [...CHIBI2_EVERY_ANIMS, ...CHIBI2_MUSIC_ANIMS], v25: true });
         comparisonBuildMs = performance.now() - compareStart;
         comparisonCharacter.group.position.x = CHARACTER_VERSION === '2.5' ? 0.55 : -0.55;
@@ -123,11 +124,14 @@ const bodyKnobs = {}; for (const k of ['height', 'width', 'headSize']) bodyKnobs
 bodyKnobs.round = knob('roundness', { min: 0, max: 1, step: 0.01, value: roundOf(avatar) }, v => { avatar.body.round = v; changed(); });
 /** The race is the Chibi 2 body variant ("Chibi 2 Human", "Chibi 2 Dwarf"…); Random rolls inside it. */
 const raceSel = select('Race', CHIBI2_RACE_IDS.map(id => ({ value: id, label: CHIBI2_RACES[id].label })), avatar.body.race || 'human', v => { avatar.body.race = v; delete avatar.body.round; changed(); syncUI(); });
+const formSel = select('Body form', [{ value: 'masc', label: 'Masculine' }, { value: 'fem', label: 'Feminine' }], avatar.body.form || 'masc', v => { avatar.body.form = v; changed(); });
+const chestSel = select('Chest size', [{ value: 'flat', label: 'Flat' }, { value: 'round', label: 'Round' }], avatar.body.chestSize || 'flat', v => { avatar.body.chestSize = v; changed(); });
+const graphicsSel = select('Graphics', [{ value: 'high', label: 'Textures' }, { value: 'low', label: 'Solid colors' }], GRAPHICS_QUALITY, v => { GRAPHICS_QUALITY = v; localStorage.setItem('avatar-3d-graphics-quality', v); rebuild(); });
 const cheeksCb = checkbox('Round cheeks', !!avatar.body.cheeks, v => { avatar.body.cheeks = v; changed(); });
 const skinSw = colorSwatch(() => avatar.body.skin, v => { avatar.body.skin = v; changed(); });
 const faceKnobs = {}; const faceKnob = (slot, key, label, min, max, step) => { const k = knob(label, { min, max, step, value: avatar[slot][key] ?? 0 }, v => { avatar[slot][key] = v; changed(); }); faceKnobs[slot + '.' + key] = k; return k; };
 left.append(
-  panel('Body', raceSel, bodyKnobs.height, bodyKnobs.width, bodyKnobs.headSize, bodyKnobs.round, el('div', { class: 'row' }, el('label', { text: 'Skin' }), skinSw), cheeksCb),
+  panel('Body', raceSel, formSel, chestSel, bodyKnobs.height, bodyKnobs.width, bodyKnobs.headSize, bodyKnobs.round, el('div', { class: 'row' }, el('label', { text: 'Skin' }), skinSw), cheeksCb, graphicsSel),
   panel('Head', slotRow('headShape'), slotRow('hair'), slotRow('ears'), slotRow('facialHair'), slotRow('extras'), slotRow('hat')),
   panel('Face', slotRow('eyes'), faceKnob('eyes', 'x', 'eye spacing', -1, 1, 0.05), faceKnob('eyes', 'y', 'eye height', -1, 1, 0.05), faceKnob('eyes', 'scale', 'eye size', 0.5, 1.6, 0.05), faceKnob('eyes', 'rot', 'eye tilt', -30, 30, 1), slotRow('brows'), slotRow('nose'), slotRow('mouth'), faceKnob('mouth', 'y', 'mouth height', -1, 1, 0.05), faceKnob('mouth', 'scale', 'mouth size', 0.5, 1.8, 0.05)),
   panel('Outfit', slotRow('top'), el('div', { class: 'row' }, el('label', { text: 'Top 2nd colour' }), colorSwatch(() => avatar.top.color2, v => { avatar.top.color2 = v; changed(); })), slotRow('bottom'), slotRow('shoes'), slotRow('accessory')),

@@ -155,3 +155,31 @@ The sweep covered **288 unique** hats, held items, off-hand items, capes, packs,
 - The new fit viewer uses a metric generic car seat and wheel; the repo's `vehicles.js` gallery contains wagons/carts/coaches rather than an off-the-shelf passenger car. A real production car model fit remains unavailable in the repo.
 - Portrait helper returns the existing shared 2D SVG portrait from the converted look; a distinct 2.6 baked-face portrait path has not been built.
 - M1 joint topology is reused and has not passed a full elbow/knee art review. No game adoption has been applied, as required.
+
+## M7 — visual review fixes, chest shape and material quality
+
+**Status: implementation and review checks complete; several art and adoption limits remain.** The reported 2.6 face, bard, fit scene and knee issues were reproduced against the supplied review captures. The eye anchors were lowered from `0.32` to `0.278` head units (the 2.5 anchor is `0.25`), the cheek contour strokes were removed, and small 2.6-only shoulder and knee overlaps were added. The shared head-size dial remains effective; the new regression check confirms the measured head grows across its range. The 2.6 lute is scaled by 1.3 and uses a 2.6-only two-hand pose. Fit-scene cushions now sit under the actor, seated legs bend level at the thigh with the shin down, the wheel hand points remain aligned with the lower wheel arc, and doorway travel now moves forward.
+
+The Avatar 3D body panel now has masculine/feminine form, Flat/Round chest size and a Textures/Solid colors graphics setting. Round adds two small, shirt-colored chest forms on the feminine body and stays inside the merged geometry. The character factory accepts `{ graphics: 'low' }` (or `{ textures: false }`) to omit maps; high is the 2.6 default. The same factory option is available to games when adopted. The 2.5 builder remains untextured and its hash fixture is unchanged.
+
+### M7 measurements
+
+Default human, neutral dials: **1.740 m** height, **0.348 m** head, **0.903 m** hip, **1.552 m** eye landmark, **0.422 m** shoulder width, **0.601 m** shoulder-to-grip reach, **0.841 m** hip-to-foot-joint leg length; **7,272 triangles**, **2 draw calls**, **24 bones**. Feminine + Round: **7,608 triangles**, **2 draw calls**, same height; shoulder width **0.408 m**. Drive pose on the scene's z=`0.20` actor placement: hip **0.451 m**, eye **1.089 m**, reach **0.552 m**, feet joints **0.026 m** above floor, grip points **(−0.035, 0.624, 0.761)** and **(0.135, 0.624, 0.761)** m. This places both hands on the lower arc of the 0.38 m wheel; measured contact is from the rig, with visual review in the fit screenshot.
+
+The texture maps are small procedural weave/speckle maps on the existing cloth and metal merged buckets. They preserve **2 draw calls** and map UVs through both LODs. Skin, hair, cloth, leather and wood do not yet have separate texture channels: nonmetal parts share one subtle surface map, while metal uses the second. The current selector covers the Avatar 3D page; other games must pass the shared factory option themselves and were not changed.
+
+### M7 checks and screenshots
+
+- `node --test avatar-3d/tests/chibi26.test.js` — **13 passed** (100.3 s); includes a head-size, high/low texture and Flat/Round chest check, plus drive foot-joint contact.
+- `node --test avatar-3d/tests/chibi25.test.js` — passed (11 tests; all 2.5 hashes and behavior unchanged).
+- `npx playwright test avatar-3d/tests/chibi26.spec.js --workers=1` — **2 passed**; exercises high/low texture switching, female Round chest control, foot contact, forward doorway travel and Armory version switching.
+- Screenshots: [front](shots/chibi26/m7/front.png), [side](shots/chibi26/m7/side.png), [three-quarter](shots/chibi26/m7/three-quarter.png), [face close-up](shots/chibi26/m7/face-close.png), [phone width](shots/chibi26/m7/phone.png), [fit scene](shots/chibi26/m7/fit-scene.png), [Bard with lute](shots/chibi26/m7/bard-lute.png).
+
+### Still open / why
+
+- The shoulder and knee overlaps cover the visible gaps in the reviewed default pose, but shared procedural joint surfaces still need art review across every race, sleeve, armor and animated bend; this is not a newly authored clean-loop joint topology.
+- The Bard screenshot confirms the 1.3× lute reads at the new scale, and the right hand crosses its strings while the left reaches its neck. This visually checks `lutePlay`; other equipped clips and bard body variations remain unreviewed.
+- The supplied fit scene validates the generic metric seat and wheel; it is not a fit test against a particular production car or chair model. The seat and feet pass the current pose measurements, not a range of furniture or vehicle assets.
+- Round chest geometry is a modest body surface addition and the shirt uses that shared body surface. Individual garments and front-worn pack/decals have not had a complete fem-round clipping review; the provided travel shirt + bedroll combination remains an explicit visual check.
+- Textures use two shared material buckets, not distinct authored cloth/leather/metal/wood sets. Other game renderers can request low graphics through the factory, but no game has adopted the setting.
+- M6 expression/talking APIs, all-clip clothing intersection events, mid-range phone crowd performance, and game adoption limits listed above remain open.

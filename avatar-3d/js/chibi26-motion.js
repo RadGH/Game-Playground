@@ -13,9 +13,11 @@ const seatPose = (drive = false) => (p, u, cycle, ctx, out) => {
   p.root[0] = drive ? 0.04 : 0;
   p.head[0] = drive ? -0.04 + wave * 0.018 : 0.02;
   p.chest[0] = drive ? 0.06 : 0.02;
-  p.legL[0] = p.legR[0] = -1.18;
-  p.kneeL[0] = p.kneeR[0] = 1.24;
-  p.footL[0] = p.footR[0] = -0.06;
+  // Keep the thighs level and the shins close to vertical: the hip pivot is on the 0.45 m seat
+  // plane, so this puts the sole just above the floor instead of dropping the legs through it.
+  p.legL[0] = p.legR[0] = -1.57;
+  p.kneeL[0] = p.kneeR[0] = 1.57;
+  p.footL[0] = p.footR[0] = 0;
   p.armL[0] = p.armR[0] = drive ? -0.78 : -0.42;
   p.armL[2] = drive ? 0.26 : -0.06; p.armR[2] = drive ? -0.26 : 0.06;
   p.elbowL[0] = p.elbowR[0] = drive ? -0.74 : -0.38;

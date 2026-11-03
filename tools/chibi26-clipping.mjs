@@ -19,7 +19,7 @@ const spread = [
   look.hat = { ...(look.hat || {}), id: classes[id].hat?.id || 'none' };
   return [name, look];
 });
-const report = { version: '2.6', clips: CHIBI26_ALL_ANIMS.length, samplesPerClip: 4, spread: [], note: 'Proxy results use CPU-skinned vertices; robe ray-profile gaps are approximate. Positive body-solid depth above 0.004 m is a clipping event.' };
+const report = { version: '2.6', clips: CHIBI26_ALL_ANIMS.length, samplesPerClip: 4, sampleUpdateMaxSeconds: 0.08, spread: [], note: 'Proxy results use CPU-skinned vertices; each reported clip time is reached using updates of at most 0.08 s. Robe ray-profile gaps are approximate. Positive body-solid depth above 0.004 m is a clipping event.' };
 for (const [name, look] of spread) {
   const measured = await buildMeasured(look, { v25: true, v26: true, trace: true, anims: CHIBI26_ALL_ANIMS });
   const clips = clipCheck(measured, CHIBI26_ALL_ANIMS, { steps: 4 });

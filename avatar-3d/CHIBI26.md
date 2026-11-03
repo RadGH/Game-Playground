@@ -292,3 +292,18 @@ Added `avatar-3d/portrait.html` as a review page linked from the Avatar 3D heade
 - Full outfit/animation clipping remains unresolved. The current proxy mixes intended joint contacts with actual intersections; visual pose review and a surface-based correction are still needed before claiming the required zero problems.
 - The 30-character 60 fps target cannot be validated on a physical mid-range phone in this environment. The metric fit scene is generic because no production car model exists in the repository.
 - Game adoption is prohibited by the brief's explicit no-game-edits rule; do not edit `prototypes/` without a separate approved task.
+
+## M14 — advance clipping samples to their real timestamps
+
+Fixed a timing error in `tools/chibi25-measure.mjs`: the actor deliberately caps one update at 0.1 seconds, but the clipping checker passed larger intervals between samples. It had therefore measured early frames while labeling them with later clip timestamps. Both the body-solid and robe checks now advance in **≤0.08 s** substeps. The generator and checked-in report record this sampling interval, and a unit test asserts that the requested elapsed time is fully accumulated.
+
+### M14 measurements and checks
+
+- The corrected **106 clips × 4 looks × 4 frames** report records **656 body-solid pair events**, **12,806 vertices inside conservative proxy solids**, and **14 robe/look clips** with ray-profile intersections. This replaces the prior report, whose later sample times had not actually been reached. It does not prove 656 visible defects: the body proxies include intentional shoulder/body contacts, and the robe radial profile is approximate.
+- `node --import ./avatar-3d/tests/three-register.mjs --test avatar-3d/tests/chibi26-clipping.test.js` — **1 passed**. `node --test avatar-3d/tests/chibi25.test.js` — **11 passed**, including unchanged geometry/hash behavior and its clipping checks.
+- Screenshots: [front](shots/chibi26/m14/front.png), [side](shots/chibi26/m14/side.png), [three-quarter](shots/chibi26/m14/three-quarter.png), [face close-up](shots/chibi26/m14/face-close.png), [phone width](shots/chibi26/m14/phone.png).
+
+### Still open / why
+
+- Real clipping review and corrections remain. The corrected report now samples the actual frame times but still uses proxy solids and a radial robe profile, so each flagged contact needs visual classification before changing geometry or claiming the required zero problems.
+- The physical mid-range phone benchmark and production-car model-specific fit remain unavailable in this checkout. Game adoption remains prohibited by the no-game-edits rule.

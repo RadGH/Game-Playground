@@ -5,22 +5,22 @@
   "spread": [
     {
       "name": "mage-robe-staff",
-      "triangles": 7616,
+      "triangles": 7876,
       "bodyEvents": [
         {
           "clip": "idle",
           "pair": "back>upperL",
           "frames": 4,
-          "vertices": 40,
-          "deepestM": 0.0426,
+          "vertices": 41,
+          "deepestM": 0.0529,
           "at": 0
         },
         {
           "clip": "idle",
           "pair": "back>foreL",
           "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0123,
+          "vertices": 9,
+          "deepestM": 0.0307,
           "at": 0
         },
         {
@@ -28,7 +28,7 @@
           "pair": "back>upperL",
           "frames": 1,
           "vertices": 10,
-          "deepestM": 0.0413,
+          "deepestM": 0.0501,
           "at": 0
         },
         {
@@ -36,70 +36,62 @@
           "pair": "back>foreL",
           "frames": 1,
           "vertices": 2,
-          "deepestM": 0.0115,
+          "deepestM": 0.016,
           "at": 0
         },
         {
           "clip": "walk",
           "pair": "back>upperL",
           "frames": 3,
-          "vertices": 22,
-          "deepestM": 0.0386,
-          "at": 0.25
+          "vertices": 25,
+          "deepestM": 0.0487,
+          "at": 0.5
         },
         {
           "clip": "walk",
           "pair": "back>foreL",
-          "frames": 3,
-          "vertices": 4,
-          "deepestM": 0.0229,
-          "at": 0.25
+          "frames": 2,
+          "vertices": 3,
+          "deepestM": 0.0154,
+          "at": 0.5
         },
         {
           "clip": "run",
           "pair": "back>upperL",
           "frames": 2,
-          "vertices": 8,
+          "vertices": 14,
           "deepestM": 0.0286,
-          "at": 0
-        },
-        {
-          "clip": "attack",
-          "pair": "back>upperL",
-          "frames": 1,
-          "vertices": 3,
-          "deepestM": 0.0171,
-          "at": 0
-        },
-        {
-          "clip": "cast",
-          "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 40,
-          "deepestM": 0.0563,
-          "at": 0.25
-        },
-        {
-          "clip": "cast",
-          "pair": "back>foreL",
-          "frames": 3,
-          "vertices": 12,
-          "deepestM": 0.035,
-          "at": 0.49
+          "at": 0.5
         },
         {
           "clip": "hit",
           "pair": "back>upperL",
-          "frames": 3,
-          "vertices": 26,
+          "frames": 2,
+          "vertices": 17,
+          "deepestM": 0.0487,
+          "at": 0.73
+        },
+        {
+          "clip": "hit",
+          "pair": "back>foreL",
+          "frames": 1,
+          "vertices": 2,
+          "deepestM": 0.0154,
+          "at": 0.73
+        },
+        {
+          "clip": "guard",
+          "pair": "back>upperL",
+          "frames": 1,
+          "vertices": 10,
           "deepestM": 0.0487,
           "at": 0
         },
         {
-          "clip": "hit",
+          "clip": "guard",
           "pair": "back>foreL",
-          "frames": 2,
-          "vertices": 4,
+          "frames": 1,
+          "vertices": 2,
           "deepestM": 0.0154,
           "at": 0
         },
@@ -122,7 +114,7 @@
         {
           "clip": "talk",
           "pair": "back>upperL",
-          "frames": 3,
+          "frames": 2,
           "vertices": 12,
           "deepestM": 0.0487,
           "at": 0
@@ -138,66 +130,50 @@
         {
           "clip": "jump",
           "pair": "back>upperL",
-          "frames": 3,
-          "vertices": 26,
-          "deepestM": 0.0487,
-          "at": 0
+          "frames": 2,
+          "vertices": 10,
+          "deepestM": 0.0193,
+          "at": 0.73
         },
         {
           "clip": "jump",
           "pair": "back>foreL",
           "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0154,
+          "vertices": 1,
+          "deepestM": 0.0043,
+          "at": 0.73
+        },
+        {
+          "clip": "dead",
+          "pair": "back>upperL",
+          "frames": 2,
+          "vertices": 7,
+          "deepestM": 0.0304,
+          "at": 0.24
+        },
+        {
+          "clip": "dead",
+          "pair": "back>foreL",
+          "frames": 1,
+          "vertices": 1,
+          "deepestM": 0.0043,
           "at": 0
         },
         {
-          "clip": "dead",
-          "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 25,
-          "deepestM": 0.0343,
-          "at": 0.49
-        },
-        {
-          "clip": "dead",
-          "pair": "back>foreL",
-          "frames": 3,
-          "vertices": 3,
-          "deepestM": 0.0068,
-          "at": 0.49
-        },
-        {
           "clip": "swim",
-          "pair": "back>upperL",
-          "frames": 2,
-          "vertices": 19,
-          "deepestM": 0.0507,
-          "at": 0.75
-        },
-        {
-          "clip": "swim",
-          "pair": "back>foreL",
-          "frames": 2,
-          "vertices": 6,
-          "deepestM": 0.0213,
-          "at": 0.5
-        },
-        {
-          "clip": "swimBack",
           "pair": "back>upperL",
           "frames": 1,
           "vertices": 9,
-          "deepestM": 0.0507,
-          "at": 0
+          "deepestM": 0.052,
+          "at": 0.25
         },
         {
-          "clip": "swimBack",
+          "clip": "swim",
           "pair": "back>foreL",
           "frames": 1,
           "vertices": 4,
-          "deepestM": 0.0162,
-          "at": 0
+          "deepestM": 0.0167,
+          "at": 0.25
         },
         {
           "clip": "slashBack",
@@ -211,175 +187,239 @@
           "clip": "slashBack",
           "pair": "back>foreL",
           "frames": 3,
-          "vertices": 21,
+          "vertices": 23,
           "deepestM": 0.0452,
-          "at": 0.73
-        },
-        {
-          "clip": "slashBack",
-          "pair": "heldR>torso",
-          "frames": 9,
-          "vertices": 154,
-          "deepestM": 0.0858,
           "at": 0.49
         },
         {
           "clip": "slashBack",
           "pair": "heldR>upperL",
           "frames": 2,
-          "vertices": 24,
-          "deepestM": 0.0581,
+          "vertices": 19,
+          "deepestM": 0.0495,
           "at": 0.24
         },
         {
           "clip": "thrust",
           "pair": "back>upperL",
           "frames": 2,
-          "vertices": 8,
-          "deepestM": 0.0341,
+          "vertices": 17,
+          "deepestM": 0.051,
           "at": 0
         },
         {
           "clip": "thrust",
           "pair": "back>foreL",
           "frames": 2,
-          "vertices": 2,
-          "deepestM": 0.0187,
+          "vertices": 10,
+          "deepestM": 0.0437,
           "at": 0
+        },
+        {
+          "clip": "overhead",
+          "pair": "back>upperL",
+          "frames": 2,
+          "vertices": 15,
+          "deepestM": 0.0321,
+          "at": 0.73
+        },
+        {
+          "clip": "overhead",
+          "pair": "back>foreL",
+          "frames": 2,
+          "vertices": 4,
+          "deepestM": 0.0177,
+          "at": 0.73
         },
         {
           "clip": "sweep",
           "pair": "back>upperL",
           "frames": 4,
-          "vertices": 22,
-          "deepestM": 0.0362,
-          "at": 0
+          "vertices": 30,
+          "deepestM": 0.0474,
+          "at": 0.73
         },
         {
           "clip": "sweep",
           "pair": "back>foreL",
-          "frames": 2,
-          "vertices": 2,
-          "deepestM": 0.0094,
+          "frames": 3,
+          "vertices": 6,
+          "deepestM": 0.0177,
           "at": 0
         },
         {
           "clip": "sweep",
           "pair": "heldR>torso",
-          "frames": 10,
-          "vertices": 110,
-          "deepestM": 0.0682,
-          "at": 0
+          "frames": 4,
+          "vertices": 24,
+          "deepestM": 0.0337,
+          "at": 0.73
+        },
+        {
+          "clip": "sweep",
+          "pair": "heldR>hips",
+          "frames": 2,
+          "vertices": 19,
+          "deepestM": 0.0398,
+          "at": 0.73
+        },
+        {
+          "clip": "sweep",
+          "pair": "heldR>thighR",
+          "frames": 1,
+          "vertices": 1,
+          "deepestM": 0.0055,
+          "at": 0.73
         },
         {
           "clip": "jab",
           "pair": "back>upperL",
           "frames": 1,
+          "vertices": 10,
+          "deepestM": 0.0474,
+          "at": 0
+        },
+        {
+          "clip": "jab",
+          "pair": "back>foreL",
+          "frames": 1,
+          "vertices": 2,
+          "deepestM": 0.0163,
+          "at": 0
+        },
+        {
+          "clip": "jab",
+          "pair": "heldR>torso",
+          "frames": 4,
+          "vertices": 24,
+          "deepestM": 0.0337,
+          "at": 0
+        },
+        {
+          "clip": "jab",
+          "pair": "heldR>hips",
+          "frames": 2,
+          "vertices": 19,
+          "deepestM": 0.0398,
+          "at": 0
+        },
+        {
+          "clip": "jab",
+          "pair": "heldR>thighR",
+          "frames": 1,
           "vertices": 1,
-          "deepestM": 0.0044,
+          "deepestM": 0.0055,
           "at": 0
         },
         {
           "clip": "slam",
-          "pair": "back>upperL",
-          "frames": 2,
-          "vertices": 11,
-          "deepestM": 0.0347,
+          "pair": "heldR>torso",
+          "frames": 4,
+          "vertices": 63,
+          "deepestM": 0.073,
           "at": 0.24
+        },
+        {
+          "clip": "slam",
+          "pair": "back>upperL",
+          "frames": 1,
+          "vertices": 10,
+          "deepestM": 0.039,
+          "at": 0.49
         },
         {
           "clip": "slam",
           "pair": "back>foreL",
           "frames": 1,
           "vertices": 3,
-          "deepestM": 0.0138,
-          "at": 0.24
-        },
-        {
-          "clip": "slam",
-          "pair": "heldR>head",
-          "frames": 4,
-          "vertices": 81,
-          "deepestM": 0.0986,
-          "at": 0.24
-        },
-        {
-          "clip": "slam",
-          "pair": "heldR>torso",
-          "frames": 4,
-          "vertices": 65,
-          "deepestM": 0.0605,
-          "at": 0.73
-        },
-        {
-          "clip": "lunge",
-          "pair": "heldR>torso",
-          "frames": 2,
-          "vertices": 36,
-          "deepestM": 0.0605,
-          "at": 0
-        },
-        {
-          "clip": "lunge",
-          "pair": "back>upperL",
-          "frames": 1,
-          "vertices": 9,
-          "deepestM": 0.0355,
-          "at": 0.24
-        },
-        {
-          "clip": "lunge",
-          "pair": "back>foreL",
-          "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.02,
-          "at": 0.24
-        },
-        {
-          "clip": "reload",
-          "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 34,
-          "deepestM": 0.05,
+          "deepestM": 0.0187,
           "at": 0.49
         },
         {
+          "clip": "lunge",
+          "pair": "back>upperL",
+          "frames": 1,
+          "vertices": 4,
+          "deepestM": 0.0204,
+          "at": 0.24
+        },
+        {
+          "clip": "reload",
+          "pair": "back>upperL",
+          "frames": 2,
+          "vertices": 20,
+          "deepestM": 0.0504,
+          "at": 0.24
+        },
+        {
           "clip": "reload",
           "pair": "back>foreL",
-          "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.02,
-          "at": 0
+          "frames": 2,
+          "vertices": 4,
+          "deepestM": 0.0161,
+          "at": 0.24
         },
         {
           "clip": "castPoint",
           "pair": "back>upperL",
           "frames": 4,
           "vertices": 28,
-          "deepestM": 0.0358,
+          "deepestM": 0.0487,
           "at": 0
         },
         {
           "clip": "castPoint",
           "pair": "back>foreL",
           "frames": 4,
+          "vertices": 5,
+          "deepestM": 0.0154,
+          "at": 0
+        },
+        {
+          "clip": "castStaff",
+          "pair": "back>upperL",
+          "frames": 1,
           "vertices": 6,
-          "deepestM": 0.014,
+          "deepestM": 0.0254,
+          "at": 0
+        },
+        {
+          "clip": "castStaff",
+          "pair": "back>foreL",
+          "frames": 1,
+          "vertices": 1,
+          "deepestM": 0.0103,
           "at": 0
         },
         {
           "clip": "sit",
           "pair": "heldR>shinR",
-          "frames": 4,
-          "vertices": 18,
-          "deepestM": 0.0338,
-          "at": 0.75
+          "frames": 3,
+          "vertices": 14,
+          "deepestM": 0.037,
+          "at": 0.25
+        },
+        {
+          "clip": "ride",
+          "pair": "heldR>shinR",
+          "frames": 1,
+          "vertices": 4,
+          "deepestM": 0.0247,
+          "at": 0
         },
         {
           "clip": "ride",
           "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 12,
+          "frames": 3,
+          "vertices": 9,
+          "deepestM": 0.0154,
+          "at": 0.25
+        },
+        {
+          "clip": "rideGallop",
+          "pair": "back>upperL",
+          "frames": 1,
+          "vertices": 3,
           "deepestM": 0.0154,
           "at": 0
         },
@@ -387,24 +427,24 @@
           "clip": "pickSwing",
           "pair": "back>upperL",
           "frames": 3,
-          "vertices": 12,
+          "vertices": 14,
           "deepestM": 0.0355,
           "at": 0.25
         },
         {
           "clip": "pickSwing",
           "pair": "back>foreL",
-          "frames": 3,
-          "vertices": 3,
+          "frames": 2,
+          "vertices": 2,
           "deepestM": 0.02,
           "at": 0.25
         },
         {
           "clip": "chopSwing",
           "pair": "back>upperL",
-          "frames": 2,
-          "vertices": 7,
-          "deepestM": 0.0355,
+          "frames": 1,
+          "vertices": 6,
+          "deepestM": 0.0228,
           "at": 0
         },
         {
@@ -412,71 +452,103 @@
           "pair": "back>foreL",
           "frames": 1,
           "vertices": 1,
-          "deepestM": 0.02,
+          "deepestM": 0.0077,
           "at": 0
         },
         {
           "clip": "forage",
           "pair": "back>upperL",
-          "frames": 1,
-          "vertices": 3,
-          "deepestM": 0.0162,
-          "at": 0
+          "frames": 2,
+          "vertices": 10,
+          "deepestM": 0.0277,
+          "at": 0.75
         },
         {
           "clip": "chop",
-          "pair": "heldR>torso",
+          "pair": "back>upperL",
+          "frames": 3,
+          "vertices": 17,
+          "deepestM": 0.0358,
+          "at": 0.73
+        },
+        {
+          "clip": "chop",
+          "pair": "back>foreL",
+          "frames": 2,
+          "vertices": 2,
+          "deepestM": 0.0203,
+          "at": 0.73
+        },
+        {
+          "clip": "hack",
+          "pair": "back>upperL",
           "frames": 1,
-          "vertices": 3,
-          "deepestM": 0.0159,
-          "at": 0.49
+          "vertices": 4,
+          "deepestM": 0.0358,
+          "at": 0
+        },
+        {
+          "clip": "hack",
+          "pair": "back>foreL",
+          "frames": 1,
+          "vertices": 1,
+          "deepestM": 0.0203,
+          "at": 0
         },
         {
           "clip": "smash",
           "pair": "back>upperL",
           "frames": 1,
-          "vertices": 4,
-          "deepestM": 0.0239,
-          "at": 0.24
+          "vertices": 5,
+          "deepestM": 0.0454,
+          "at": 0.73
+        },
+        {
+          "clip": "smash",
+          "pair": "back>foreL",
+          "frames": 1,
+          "vertices": 2,
+          "deepestM": 0.0091,
+          "at": 0.73
         },
         {
           "clip": "uppercut",
           "pair": "back>upperL",
-          "frames": 3,
-          "vertices": 30,
+          "frames": 4,
+          "vertices": 35,
           "deepestM": 0.0487,
           "at": 0.73
         },
         {
           "clip": "uppercut",
           "pair": "back>foreL",
-          "frames": 3,
-          "vertices": 6,
+          "frames": 4,
+          "vertices": 8,
           "deepestM": 0.0154,
           "at": 0.73
         },
         {
-          "clip": "bash",
-          "pair": "back>foreL",
-          "frames": 4,
-          "vertices": 22,
-          "deepestM": 0.0409,
-          "at": 0.24
-        },
-        {
-          "clip": "bash",
-          "pair": "heldR>thighR",
-          "frames": 8,
-          "vertices": 40,
-          "deepestM": 0.0395,
+          "clip": "stab",
+          "pair": "back>upperL",
+          "frames": 2,
+          "vertices": 11,
+          "deepestM": 0.0487,
           "at": 0
         },
         {
-          "clip": "bash",
-          "pair": "heldR>hips",
+          "clip": "stab",
+          "pair": "back>foreL",
+          "frames": 1,
+          "vertices": 2,
+          "deepestM": 0.0154,
+          "at": 0
+        },
+        {
+          "clip": "flurry",
+          "pair": "back>upperL",
           "frames": 1,
           "vertices": 1,
-          "deepestM": 0.0064,
+          "deepestM": 0.0051,
           "at": 0
         },
         {
@@ -484,23 +556,39 @@
           "pair": "back>upperL",
           "frames": 2,
           "vertices": 10,
-          "deepestM": 0.0188,
+          "deepestM": 0.0211,
           "at": 0.24
+        },
+        {
+          "clip": "bash",
+          "pair": "back>foreL",
+          "frames": 3,
+          "vertices": 13,
+          "deepestM": 0.0464,
+          "at": 0.24
+        },
+        {
+          "clip": "bash",
+          "pair": "heldR>thighR",
+          "frames": 2,
+          "vertices": 9,
+          "deepestM": 0.0224,
+          "at": 0.49
+        },
+        {
+          "clip": "block",
+          "pair": "back>upperL",
+          "frames": 1,
+          "vertices": 4,
+          "deepestM": 0.0175,
+          "at": 0
         },
         {
           "clip": "block",
           "pair": "back>foreL",
           "frames": 1,
           "vertices": 1,
-          "deepestM": 0.0059,
-          "at": 0
-        },
-        {
-          "clip": "block",
-          "pair": "heldR>thighR",
-          "frames": 1,
-          "vertices": 8,
-          "deepestM": 0.0224,
+          "deepestM": 0.0155,
           "at": 0
         },
         {
@@ -520,11 +608,27 @@
           "at": 0.73
         },
         {
+          "clip": "offSlash",
+          "pair": "back>upperL",
+          "frames": 1,
+          "vertices": 10,
+          "deepestM": 0.0487,
+          "at": 0
+        },
+        {
+          "clip": "offSlash",
+          "pair": "back>foreL",
+          "frames": 1,
+          "vertices": 2,
+          "deepestM": 0.0154,
+          "at": 0
+        },
+        {
           "clip": "offThrust",
           "pair": "back>upperL",
-          "frames": 2,
-          "vertices": 16,
-          "deepestM": 0.0443,
+          "frames": 1,
+          "vertices": 10,
+          "deepestM": 0.0464,
           "at": 0.24
         },
         {
@@ -536,223 +640,135 @@
           "at": 0.24
         },
         {
-          "clip": "crossSlash",
+          "clip": "twinCleave",
           "pair": "back>upperL",
-          "frames": 1,
-          "vertices": 10,
-          "deepestM": 0.0508,
-          "at": 0
-        },
-        {
-          "clip": "crossSlash",
-          "pair": "back>foreL",
-          "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0168,
-          "at": 0
-        },
-        {
-          "clip": "crossSlash",
-          "pair": "heldR>hips",
-          "frames": 5,
-          "vertices": 43,
-          "deepestM": 0.0286,
-          "at": 0.24
-        },
-        {
-          "clip": "crossSlash",
-          "pair": "heldR>thighR",
-          "frames": 5,
-          "vertices": 45,
-          "deepestM": 0.064,
-          "at": 0.24
-        },
-        {
-          "clip": "crossSlash",
-          "pair": "heldR>torso",
-          "frames": 5,
-          "vertices": 131,
-          "deepestM": 0.086,
+          "frames": 2,
+          "vertices": 15,
+          "deepestM": 0.042,
           "at": 0.73
         },
         {
           "clip": "twinCleave",
-          "pair": "heldR>torso",
-          "frames": 5,
-          "vertices": 131,
-          "deepestM": 0.086,
-          "at": 0
-        },
-        {
-          "clip": "twinCleave",
-          "pair": "back>upperL",
-          "frames": 3,
-          "vertices": 12,
-          "deepestM": 0.0129,
+          "pair": "back>foreL",
+          "frames": 1,
+          "vertices": 1,
+          "deepestM": 0.0073,
           "at": 0.73
         },
         {
           "clip": "twinSlam",
           "pair": "back>upperL",
           "frames": 2,
-          "vertices": 11,
-          "deepestM": 0.0301,
-          "at": 0.24
+          "vertices": 25,
+          "deepestM": 0.042,
+          "at": 0
         },
         {
           "clip": "twinSlam",
           "pair": "back>foreL",
           "frames": 1,
           "vertices": 1,
-          "deepestM": 0.0112,
-          "at": 0.24
-        },
-        {
-          "clip": "twinSlam",
-          "pair": "heldR>head",
-          "frames": 4,
-          "vertices": 67,
-          "deepestM": 0.0845,
-          "at": 0.24
+          "deepestM": 0.0073,
+          "at": 0
         },
         {
           "clip": "twinSlam",
           "pair": "heldR>torso",
           "frames": 3,
-          "vertices": 32,
-          "deepestM": 0.047,
-          "at": 0.73
+          "vertices": 59,
+          "deepestM": 0.0627,
+          "at": 0.24
         },
         {
           "clip": "spinSweep",
+          "pair": "back>upperL",
+          "frames": 1,
+          "vertices": 14,
+          "deepestM": 0.0372,
+          "at": 0
+        },
+        {
+          "clip": "thrust2h",
           "pair": "back>upperL",
           "frames": 2,
-          "vertices": 11,
-          "deepestM": 0.0508,
-          "at": 0
+          "vertices": 13,
+          "deepestM": 0.0407,
+          "at": 0.24
         },
         {
-          "clip": "spinSweep",
+          "clip": "thrust2h",
           "pair": "back>foreL",
           "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0168,
-          "at": 0
+          "vertices": 5,
+          "deepestM": 0.0267,
+          "at": 0.24
         },
         {
-          "clip": "thrust2h",
+          "clip": "punch",
           "pair": "back>upperL",
-          "frames": 3,
-          "vertices": 27,
-          "deepestM": 0.0443,
+          "frames": 1,
+          "vertices": 3,
+          "deepestM": 0.0241,
           "at": 0
         },
         {
-          "clip": "thrust2h",
-          "pair": "back>foreL",
-          "frames": 3,
-          "vertices": 7,
-          "deepestM": 0.0146,
-          "at": 0
+          "clip": "throw",
+          "pair": "back>upperL",
+          "frames": 1,
+          "vertices": 3,
+          "deepestM": 0.0097,
+          "at": 0.73
         },
         {
           "clip": "castBook",
           "pair": "back>upperL",
-          "frames": 3,
-          "vertices": 12,
+          "frames": 4,
+          "vertices": 15,
           "deepestM": 0.0155,
           "at": 0.24
         },
         {
+          "clip": "whirl",
+          "pair": "back>upperL",
+          "frames": 1,
+          "vertices": 4,
+          "deepestM": 0.0155,
+          "at": 0
+        },
+        {
           "clip": "bowGreet",
           "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 44,
-          "deepestM": 0.0529,
-          "at": 0
-        },
-        {
-          "clip": "bowGreet",
-          "pair": "back>foreL",
-          "frames": 4,
-          "vertices": 12,
-          "deepestM": 0.0307,
-          "at": 0
-        },
-        {
-          "clip": "point",
-          "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 31,
-          "deepestM": 0.0488,
-          "at": 0
-        },
-        {
-          "clip": "point",
-          "pair": "back>foreL",
-          "frames": 4,
-          "vertices": 5,
-          "deepestM": 0.0224,
-          "at": 0
-        },
-        {
-          "clip": "shrug",
-          "pair": "back>upperL",
-          "frames": 3,
-          "vertices": 24,
-          "deepestM": 0.0508,
+          "frames": 2,
+          "vertices": 15,
+          "deepestM": 0.0315,
           "at": 0.24
         },
         {
-          "clip": "shrug",
+          "clip": "point",
+          "pair": "back>upperL",
+          "frames": 4,
+          "vertices": 26,
+          "deepestM": 0.0343,
+          "at": 0.73
+        },
+        {
+          "clip": "point",
           "pair": "back>foreL",
           "frames": 3,
-          "vertices": 5,
-          "deepestM": 0.0168,
-          "at": 0
+          "vertices": 3,
+          "deepestM": 0.0068,
+          "at": 0.73
         },
         {
-          "clip": "nod",
+          "clip": "shrug",
           "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 40,
-          "deepestM": 0.0487,
-          "at": 0.73
-        },
-        {
-          "clip": "nod",
-          "pair": "back>foreL",
-          "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0154,
-          "at": 0.73
-        },
-        {
-          "clip": "headShake",
-          "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 40,
-          "deepestM": 0.0487,
-          "at": 0.73
-        },
-        {
-          "clip": "headShake",
-          "pair": "back>foreL",
-          "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0154,
-          "at": 0.73
-        },
-        {
-          "clip": "laugh",
-          "pair": "back>upperL",
-          "frames": 2,
-          "vertices": 10,
+          "frames": 1,
+          "vertices": 7,
           "deepestM": 0.0343,
           "at": 0
         },
         {
-          "clip": "laugh",
+          "clip": "shrug",
           "pair": "back>foreL",
           "frames": 1,
           "vertices": 1,
@@ -760,135 +776,23 @@
           "at": 0
         },
         {
-          "clip": "salute",
-          "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 40,
-          "deepestM": 0.0487,
-          "at": 0.74
-        },
-        {
-          "clip": "salute",
-          "pair": "back>foreL",
-          "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0154,
-          "at": 0.74
-        },
-        {
-          "clip": "kneel",
-          "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 43,
-          "deepestM": 0.057,
-          "at": 0.25
-        },
-        {
-          "clip": "kneel",
-          "pair": "back>foreL",
-          "frames": 4,
-          "vertices": 11,
-          "deepestM": 0.0221,
-          "at": 0.25
-        },
-        {
-          "clip": "sitGround",
-          "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 46,
-          "deepestM": 0.0567,
-          "at": 0.25
-        },
-        {
-          "clip": "sitGround",
-          "pair": "back>foreL",
-          "frames": 4,
-          "vertices": 18,
-          "deepestM": 0.0341,
-          "at": 0.75
-        },
-        {
-          "clip": "pray",
-          "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 42,
-          "deepestM": 0.0566,
-          "at": 0.25
-        },
-        {
-          "clip": "pray",
-          "pair": "back>foreL",
-          "frames": 4,
-          "vertices": 12,
-          "deepestM": 0.0264,
-          "at": 0.75
-        },
-        {
-          "clip": "dance",
-          "pair": "back>upperL",
-          "frames": 1,
-          "vertices": 10,
-          "deepestM": 0.0425,
-          "at": 0
-        },
-        {
-          "clip": "dance",
-          "pair": "back>foreL",
-          "frames": 1,
-          "vertices": 4,
-          "deepestM": 0.0264,
-          "at": 0
-        },
-        {
-          "clip": "lookAround",
-          "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 40,
-          "deepestM": 0.0487,
-          "at": 0.75
-        },
-        {
-          "clip": "lookAround",
-          "pair": "back>foreL",
-          "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0154,
-          "at": 0.75
-        },
-        {
-          "clip": "crossArms",
-          "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 39,
-          "deepestM": 0.056,
-          "at": 0.25
-        },
-        {
-          "clip": "crossArms",
-          "pair": "back>foreL",
-          "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0214,
-          "at": 0.5
-        },
-        {
-          "clip": "stretch",
+          "clip": "nod",
           "pair": "back>upperL",
           "frames": 3,
-          "vertices": 22,
-          "deepestM": 0.0508,
-          "at": 0.24
+          "vertices": 30,
+          "deepestM": 0.0487,
+          "at": 0.73
         },
         {
-          "clip": "stretch",
+          "clip": "nod",
           "pair": "back>foreL",
-          "frames": 2,
-          "vertices": 4,
-          "deepestM": 0.019,
-          "at": 0
+          "frames": 3,
+          "vertices": 6,
+          "deepestM": 0.0154,
+          "at": 0.73
         },
         {
-          "clip": "drink",
+          "clip": "headShake",
           "pair": "back>upperL",
           "frames": 4,
           "vertices": 40,
@@ -896,7 +800,7 @@
           "at": 0.73
         },
         {
-          "clip": "drink",
+          "clip": "headShake",
           "pair": "back>foreL",
           "frames": 4,
           "vertices": 8,
@@ -904,63 +808,191 @@
           "at": 0.73
         },
         {
+          "clip": "laugh",
+          "pair": "back>upperL",
+          "frames": 1,
+          "vertices": 10,
+          "deepestM": 0.0487,
+          "at": 0
+        },
+        {
+          "clip": "laugh",
+          "pair": "back>foreL",
+          "frames": 1,
+          "vertices": 2,
+          "deepestM": 0.0154,
+          "at": 0
+        },
+        {
+          "clip": "salute",
+          "pair": "back>upperL",
+          "frames": 3,
+          "vertices": 30,
+          "deepestM": 0.0487,
+          "at": 0.74
+        },
+        {
+          "clip": "salute",
+          "pair": "back>foreL",
+          "frames": 3,
+          "vertices": 6,
+          "deepestM": 0.0154,
+          "at": 0.74
+        },
+        {
+          "clip": "kneel",
+          "pair": "back>upperL",
+          "frames": 2,
+          "vertices": 11,
+          "deepestM": 0.0487,
+          "at": 0
+        },
+        {
+          "clip": "kneel",
+          "pair": "back>foreL",
+          "frames": 1,
+          "vertices": 2,
+          "deepestM": 0.0154,
+          "at": 0
+        },
+        {
+          "clip": "lookAround",
+          "pair": "back>upperL",
+          "frames": 3,
+          "vertices": 30,
+          "deepestM": 0.0487,
+          "at": 0.75
+        },
+        {
+          "clip": "lookAround",
+          "pair": "back>foreL",
+          "frames": 3,
+          "vertices": 6,
+          "deepestM": 0.0154,
+          "at": 0.75
+        },
+        {
+          "clip": "crossArms",
+          "pair": "back>upperL",
+          "frames": 1,
+          "vertices": 10,
+          "deepestM": 0.0487,
+          "at": 0
+        },
+        {
+          "clip": "crossArms",
+          "pair": "back>foreL",
+          "frames": 4,
+          "vertices": 14,
+          "deepestM": 0.0227,
+          "at": 0.25
+        },
+        {
+          "clip": "stretch",
+          "pair": "back>foreL",
+          "frames": 1,
+          "vertices": 4,
+          "deepestM": 0.0227,
+          "at": 0
+        },
+        {
+          "clip": "drink",
+          "pair": "back>upperL",
+          "frames": 3,
+          "vertices": 30,
+          "deepestM": 0.0487,
+          "at": 0.73
+        },
+        {
+          "clip": "drink",
+          "pair": "back>foreL",
+          "frames": 3,
+          "vertices": 6,
+          "deepestM": 0.0154,
+          "at": 0.73
+        },
+        {
           "clip": "sleep",
           "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 45,
-          "deepestM": 0.0545,
-          "at": 0.5
+          "frames": 1,
+          "vertices": 10,
+          "deepestM": 0.0487,
+          "at": 0
         },
         {
           "clip": "sleep",
           "pair": "back>foreL",
-          "frames": 4,
-          "vertices": 10,
-          "deepestM": 0.0315,
-          "at": 0.5
+          "frames": 1,
+          "vertices": 2,
+          "deepestM": 0.0154,
+          "at": 0
         },
         {
           "clip": "lutePlay",
           "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 40,
+          "frames": 3,
+          "vertices": 30,
           "deepestM": 0.0487,
           "at": 0.75
         },
         {
           "clip": "lutePlay",
           "pair": "back>foreL",
-          "frames": 4,
-          "vertices": 8,
+          "frames": 3,
+          "vertices": 6,
           "deepestM": 0.0154,
           "at": 0.75
         },
         {
           "clip": "sprint",
           "pair": "back>upperL",
+          "frames": 2,
+          "vertices": 14,
+          "deepestM": 0.0487,
+          "at": 0
+        },
+        {
+          "clip": "sprint",
+          "pair": "back>foreL",
           "frames": 1,
-          "vertices": 4,
-          "deepestM": 0.0174,
+          "vertices": 2,
+          "deepestM": 0.0154,
           "at": 0
         },
         {
           "clip": "backpedal",
           "pair": "back>upperL",
           "frames": 3,
-          "vertices": 19,
-          "deepestM": 0.0468,
-          "at": 0.75
+          "vertices": 25,
+          "deepestM": 0.0487,
+          "at": 0.5
         },
         {
           "clip": "backpedal",
           "pair": "back>foreL",
           "frames": 3,
-          "vertices": 6,
-          "deepestM": 0.0097,
+          "vertices": 5,
+          "deepestM": 0.0244,
           "at": 0.75
         },
         {
           "clip": "strafeL",
+          "pair": "back>upperL",
+          "frames": 4,
+          "vertices": 38,
+          "deepestM": 0.0438,
+          "at": 0.25
+        },
+        {
+          "clip": "strafeL",
+          "pair": "back>foreL",
+          "frames": 4,
+          "vertices": 8,
+          "deepestM": 0.0244,
+          "at": 0
+        },
+        {
+          "clip": "strafeR",
           "pair": "back>upperL",
           "frames": 4,
           "vertices": 40,
@@ -968,7 +1000,7 @@
           "at": 0
         },
         {
-          "clip": "strafeL",
+          "clip": "strafeR",
           "pair": "back>foreL",
           "frames": 4,
           "vertices": 8,
@@ -976,18 +1008,18 @@
           "at": 0
         },
         {
-          "clip": "strafeR",
+          "clip": "dualSlashR",
           "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 40,
+          "frames": 1,
+          "vertices": 10,
           "deepestM": 0.0438,
           "at": 0
         },
         {
-          "clip": "strafeR",
+          "clip": "dualSlashR",
           "pair": "back>foreL",
-          "frames": 4,
-          "vertices": 8,
+          "frames": 1,
+          "vertices": 2,
           "deepestM": 0.013,
           "at": 0
         },
@@ -996,96 +1028,136 @@
           "pair": "back>upperL",
           "frames": 1,
           "vertices": 6,
-          "deepestM": 0.0177,
+          "deepestM": 0.0208,
           "at": 0.24
         },
         {
           "clip": "dualFlurry",
           "pair": "back>upperL",
           "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0114,
-          "at": 0.73
+          "vertices": 3,
+          "deepestM": 0.02,
+          "at": 0.49
         },
         {
           "clip": "twinChopR",
           "pair": "back>upperL",
-          "frames": 4,
-          "vertices": 40,
+          "frames": 3,
+          "vertices": 30,
           "deepestM": 0.0487,
           "at": 0.74
         },
         {
           "clip": "twinChopR",
           "pair": "back>foreL",
-          "frames": 4,
+          "frames": 3,
+          "vertices": 6,
+          "deepestM": 0.0154,
+          "at": 0.74
+        },
+        {
+          "clip": "twinChopR",
+          "pair": "heldR>torso",
+          "frames": 2,
+          "vertices": 16,
+          "deepestM": 0.0366,
+          "at": 0.49
+        },
+        {
+          "clip": "twinChopL",
+          "pair": "back>upperL",
+          "frames": 3,
+          "vertices": 35,
+          "deepestM": 0.0593,
+          "at": 0.74
+        },
+        {
+          "clip": "twinChopL",
+          "pair": "back>foreL",
+          "frames": 3,
           "vertices": 8,
-          "deepestM": 0.0154,
+          "deepestM": 0.0238,
           "at": 0.74
         },
         {
           "clip": "twinChopL",
-          "pair": "back>upperL",
+          "pair": "heldR>torso",
           "frames": 1,
-          "vertices": 10,
-          "deepestM": 0.0487,
-          "at": 0
-        },
-        {
-          "clip": "twinChopL",
-          "pair": "back>foreL",
-          "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0154,
+          "vertices": 7,
+          "deepestM": 0.0348,
           "at": 0
         },
         {
           "clip": "twinCrash",
           "pair": "back>upperL",
-          "frames": 1,
-          "vertices": 10,
-          "deepestM": 0.0487,
+          "frames": 2,
+          "vertices": 25,
+          "deepestM": 0.0593,
           "at": 0
         },
         {
           "clip": "twinCrash",
           "pair": "back>foreL",
-          "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0154,
+          "frames": 2,
+          "vertices": 4,
+          "deepestM": 0.0238,
           "at": 0
         },
         {
           "clip": "fishCast",
           "pair": "back>upperL",
-          "frames": 3,
-          "vertices": 3,
-          "deepestM": 0.0044,
-          "at": 0.24
+          "frames": 2,
+          "vertices": 11,
+          "deepestM": 0.0476,
+          "at": 0
+        },
+        {
+          "clip": "fishCast",
+          "pair": "back>foreL",
+          "frames": 1,
+          "vertices": 2,
+          "deepestM": 0.0149,
+          "at": 0
         },
         {
           "clip": "fishReel",
           "pair": "back>upperL",
           "frames": 1,
           "vertices": 2,
-          "deepestM": 0.0044,
-          "at": 0.25
+          "deepestM": 0.0063,
+          "at": 0.75
         },
         {
           "clip": "fishShow",
           "pair": "back>upperL",
           "frames": 1,
-          "vertices": 10,
-          "deepestM": 0.0508,
-          "at": 0.24
+          "vertices": 2,
+          "deepestM": 0.0063,
+          "at": 0
         },
         {
-          "clip": "fishShow",
+          "clip": "standUp",
+          "pair": "back>upperL",
+          "frames": 1,
+          "vertices": 3,
+          "deepestM": 0.0185,
+          "at": 0.73
+        },
+        {
+          "clip": "swimCrawl",
+          "pair": "back>upperL",
+          "frames": 2,
+          "vertices": 10,
+          "deepestM": 0.0348,
+          "at": 0.5
+        },
+        {
+          "clip": "swimCrawl",
           "pair": "back>foreL",
           "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0168,
-          "at": 0.24
+          "vertices": 1,
+          "deepestM": 0.0071,
+          "at": 0.5
         },
         {
           "clip": "seated",
@@ -1107,28 +1179,53 @@
           "clip": "drive",
           "pair": "back>upperL",
           "frames": 4,
-          "vertices": 36,
+          "vertices": 34,
           "deepestM": 0.0386,
-          "at": 0
+          "at": 0.25
         },
         {
           "clip": "drive",
           "pair": "back>foreL",
           "frames": 4,
-          "vertices": 8,
+          "vertices": 7,
           "deepestM": 0.0184,
           "at": 0.75
+        },
+        {
+          "clip": "drive",
+          "pair": "heldR>shinR",
+          "frames": 3,
+          "vertices": 12,
+          "deepestM": 0.0206,
+          "at": 0.25
         }
       ],
       "skirtEvents": [
+        {
+          "clip": "idle",
+          "frames": 1,
+          "vertices": 18,
+          "minGapM": -0.2634,
+          "worst": {
+            "frame": 0,
+            "t": 0,
+            "gap": -0.2634,
+            "at": [
+              -0.172,
+              0.067,
+              0.395
+            ],
+            "bone": "legL"
+          }
+        },
         {
           "clip": "sit",
           "frames": 3,
           "vertices": 6,
           "minGapM": -0.0153,
           "worst": {
-            "frame": 1,
-            "t": 0.75,
+            "frame": 2,
+            "t": 1.5,
             "gap": -0.0153,
             "at": [
               0.205,
@@ -1174,46 +1271,80 @@
         },
         {
           "clip": "kick",
-          "frames": 2,
-          "vertices": 11,
-          "minGapM": -0.7787,
+          "frames": 1,
+          "vertices": 10,
+          "minGapM": -0.7788,
           "worst": {
-            "frame": 3,
-            "t": 0.441,
-            "gap": -0.7787,
+            "frame": 2,
+            "t": 0.294,
+            "gap": -0.7788,
             "at": [
               0.159,
-              0.082,
+              0.081,
               0.923
             ],
             "bone": "footR"
           }
         },
         {
-          "clip": "throw",
-          "frames": 1,
-          "vertices": 10,
-          "minGapM": -0.7787,
+          "clip": "kneel",
+          "frames": 2,
+          "vertices": 4,
+          "minGapM": -0.1087,
+          "worst": {
+            "frame": 2,
+            "t": 1.5,
+            "gap": -0.1087,
+            "at": [
+              -0.121,
+              0.055,
+              0.263
+            ],
+            "bone": "legL"
+          }
+        },
+        {
+          "clip": "sitGround",
+          "frames": 4,
+          "vertices": 12,
+          "minGapM": -0.1087,
           "worst": {
             "frame": 0,
             "t": 0,
-            "gap": -0.7787,
+            "gap": -0.1087,
             "at": [
-              0.159,
-              0.082,
-              0.923
+              -0.121,
+              0.055,
+              0.263
             ],
-            "bone": "footR"
+            "bone": "legL"
           }
         },
         {
-          "clip": "sitHold",
-          "frames": 4,
-          "vertices": 16,
+          "clip": "pray",
+          "frames": 1,
+          "vertices": 4,
           "minGapM": -0.012,
           "worst": {
             "frame": 0,
             "t": 0,
+            "gap": -0.012,
+            "at": [
+              0.311,
+              0.004,
+              0.358
+            ],
+            "bone": "legR"
+          }
+        },
+        {
+          "clip": "sitHold",
+          "frames": 3,
+          "vertices": 12,
+          "minGapM": -0.012,
+          "worst": {
+            "frame": 1,
+            "t": 1,
             "gap": -0.012,
             "at": [
               0.311,
@@ -1242,8 +1373,25 @@
         },
         {
           "clip": "profSkin",
-          "frames": 4,
-          "vertices": 8,
+          "frames": 3,
+          "vertices": 6,
+          "minGapM": -0.1087,
+          "worst": {
+            "frame": 1,
+            "t": 0.4,
+            "gap": -0.1087,
+            "at": [
+              -0.121,
+              0.055,
+              0.263
+            ],
+            "bone": "legL"
+          }
+        },
+        {
+          "clip": "profHammer",
+          "frames": 1,
+          "vertices": 2,
           "minGapM": -0.1087,
           "worst": {
             "frame": 0,
@@ -1259,17 +1407,17 @@
         },
         {
           "clip": "seated",
-          "frames": 4,
-          "vertices": 8,
-          "minGapM": -0.005,
+          "frames": 3,
+          "vertices": 54,
+          "minGapM": -0.2634,
           "worst": {
-            "frame": 0,
-            "t": 0,
-            "gap": -0.005,
+            "frame": 1,
+            "t": 0.25,
+            "gap": -0.2634,
             "at": [
-              -0.187,
-              0.053,
-              0.108
+              -0.172,
+              0.067,
+              0.395
             ],
             "bone": "legL"
           }
@@ -1277,16 +1425,16 @@
         {
           "clip": "drive",
           "frames": 4,
-          "vertices": 8,
-          "minGapM": -0.005,
+          "vertices": 72,
+          "minGapM": -0.2634,
           "worst": {
             "frame": 0,
             "t": 0,
-            "gap": -0.005,
+            "gap": -0.2634,
             "at": [
-              -0.187,
-              0.053,
-              0.108
+              -0.172,
+              0.067,
+              0.395
             ],
             "bone": "legL"
           }
@@ -1295,22 +1443,46 @@
     },
     {
       "name": "armour-shield",
-      "triangles": 8360,
+      "triangles": 8620,
       "bodyEvents": [
         {
           "clip": "idle",
           "pair": "plate>upperL",
-          "frames": 16,
-          "vertices": 32,
-          "deepestM": 0.0333,
+          "frames": 18,
+          "vertices": 52,
+          "deepestM": 0.0479,
           "at": 0
         },
         {
           "clip": "idle",
           "pair": "plate>upperR",
-          "frames": 20,
-          "vertices": 57,
-          "deepestM": 0.0412,
+          "frames": 21,
+          "vertices": 64,
+          "deepestM": 0.0479,
+          "at": 0
+        },
+        {
+          "clip": "idle",
+          "pair": "heldR>thighR",
+          "frames": 9,
+          "vertices": 21,
+          "deepestM": 0.0193,
+          "at": 0
+        },
+        {
+          "clip": "idle",
+          "pair": "heldR>shinR",
+          "frames": 1,
+          "vertices": 1,
+          "deepestM": 0.004,
+          "at": 0
+        },
+        {
+          "clip": "idle",
+          "pair": "heldL>thighL",
+          "frames": 2,
+          "vertices": 11,
+          "deepestM": 0.0236,
           "at": 0
         },
         {
@@ -1326,40 +1498,40 @@
           "pair": "plate>upperR",
           "frames": 14,
           "vertices": 44,
-          "deepestM": 0.0411,
+          "deepestM": 0.0423,
           "at": 0
         },
         {
           "clip": "walk",
           "pair": "plate>upperL",
           "frames": 17,
-          "vertices": 46,
+          "vertices": 47,
           "deepestM": 0.0459,
           "at": 0
         },
         {
           "clip": "walk",
           "pair": "plate>upperR",
-          "frames": 15,
-          "vertices": 49,
-          "deepestM": 0.0294,
-          "at": 0.25
+          "frames": 16,
+          "vertices": 48,
+          "deepestM": 0.0437,
+          "at": 0.5
         },
         {
           "clip": "run",
           "pair": "plate>upperL",
-          "frames": 12,
-          "vertices": 32,
-          "deepestM": 0.0237,
-          "at": 0.75
+          "frames": 13,
+          "vertices": 35,
+          "deepestM": 0.0279,
+          "at": 0
         },
         {
           "clip": "run",
           "pair": "plate>upperR",
-          "frames": 14,
-          "vertices": 36,
+          "frames": 13,
+          "vertices": 38,
           "deepestM": 0.0344,
-          "at": 0
+          "at": 0.5
         },
         {
           "clip": "attack",
@@ -1373,72 +1545,56 @@
           "clip": "attack",
           "pair": "plate>upperR",
           "frames": 5,
-          "vertices": 10,
-          "deepestM": 0.0338,
-          "at": 0
+          "vertices": 13,
+          "deepestM": 0.0218,
+          "at": 0.73
         },
         {
           "clip": "cast",
           "pair": "plate>upperL",
-          "frames": 22,
-          "vertices": 80,
-          "deepestM": 0.0514,
-          "at": 0.25
-        },
-        {
-          "clip": "cast",
-          "pair": "plate>upperR",
-          "frames": 22,
-          "vertices": 80,
-          "deepestM": 0.0514,
-          "at": 0.25
-        },
-        {
-          "clip": "cast",
-          "pair": "heldR>thighR",
-          "frames": 3,
-          "vertices": 32,
-          "deepestM": 0.0398,
+          "frames": 11,
+          "vertices": 36,
+          "deepestM": 0.0459,
           "at": 0
         },
         {
           "clip": "cast",
-          "pair": "heldL>thighL",
-          "frames": 2,
-          "vertices": 14,
-          "deepestM": 0.0224,
-          "at": 0
-        },
-        {
-          "clip": "hit",
-          "pair": "plate>upperL",
-          "frames": 16,
-          "vertices": 40,
-          "deepestM": 0.0437,
-          "at": 0
-        },
-        {
-          "clip": "hit",
-          "pair": "plate>upperR",
-          "frames": 16,
-          "vertices": 40,
-          "deepestM": 0.0437,
-          "at": 0
-        },
-        {
-          "clip": "guard",
-          "pair": "plate>upperL",
-          "frames": 12,
-          "vertices": 40,
-          "deepestM": 0.0352,
-          "at": 0
-        },
-        {
-          "clip": "guard",
           "pair": "plate>upperR",
           "frames": 8,
+          "vertices": 22,
+          "deepestM": 0.0305,
+          "at": 0.25
+        },
+        {
+          "clip": "hit",
+          "pair": "plate>upperL",
+          "frames": 12,
           "vertices": 32,
-          "deepestM": 0.0207,
+          "deepestM": 0.0437,
+          "at": 0.73
+        },
+        {
+          "clip": "hit",
+          "pair": "plate>upperR",
+          "frames": 12,
+          "vertices": 32,
+          "deepestM": 0.0437,
+          "at": 0.73
+        },
+        {
+          "clip": "guard",
+          "pair": "plate>upperL",
+          "frames": 14,
+          "vertices": 44,
+          "deepestM": 0.0437,
+          "at": 0
+        },
+        {
+          "clip": "guard",
+          "pair": "plate>upperR",
+          "frames": 11,
+          "vertices": 38,
+          "deepestM": 0.0437,
           "at": 0
         },
         {
@@ -1460,16 +1616,16 @@
         {
           "clip": "wave",
           "pair": "shoulderR>head",
-          "frames": 5,
-          "vertices": 17,
-          "deepestM": 0.0209,
-          "at": 0.75
+          "frames": 6,
+          "vertices": 18,
+          "deepestM": 0.018,
+          "at": 0.25
         },
         {
           "clip": "talk",
           "pair": "plate>upperL",
-          "frames": 15,
-          "vertices": 49,
+          "frames": 14,
+          "vertices": 41,
           "deepestM": 0.0437,
           "at": 0
         },
@@ -1478,151 +1634,167 @@
           "pair": "shoulderR>head",
           "frames": 2,
           "vertices": 6,
-          "deepestM": 0.0209,
+          "deepestM": 0.018,
           "at": 0
         },
         {
           "clip": "talk",
           "pair": "plate>upperR",
-          "frames": 11,
-          "vertices": 36,
-          "deepestM": 0.0306,
-          "at": 0.25
+          "frames": 10,
+          "vertices": 32,
+          "deepestM": 0.03,
+          "at": 0.75
         },
         {
           "clip": "jump",
           "pair": "plate>upperL",
-          "frames": 15,
-          "vertices": 46,
-          "deepestM": 0.0437,
-          "at": 0
+          "frames": 8,
+          "vertices": 27,
+          "deepestM": 0.0288,
+          "at": 0.24
         },
         {
           "clip": "jump",
           "pair": "plate>upperR",
-          "frames": 15,
-          "vertices": 46,
-          "deepestM": 0.0437,
+          "frames": 10,
+          "vertices": 33,
+          "deepestM": 0.03,
           "at": 0
         },
         {
           "clip": "dead",
           "pair": "plate>upperL",
-          "frames": 20,
-          "vertices": 52,
-          "deepestM": 0.0408,
-          "at": 0
+          "frames": 9,
+          "vertices": 23,
+          "deepestM": 0.0384,
+          "at": 0.24
         },
         {
           "clip": "dead",
           "pair": "plate>upperR",
-          "frames": 20,
-          "vertices": 51,
-          "deepestM": 0.0408,
-          "at": 0
+          "frames": 9,
+          "vertices": 23,
+          "deepestM": 0.0375,
+          "at": 0.24
         },
         {
           "clip": "swim",
           "pair": "plate>upperL",
-          "frames": 13,
-          "vertices": 37,
-          "deepestM": 0.0437,
+          "frames": 6,
+          "vertices": 14,
+          "deepestM": 0.0443,
+          "at": 0.25
+        },
+        {
+          "clip": "swim",
+          "pair": "shoulderR>head",
+          "frames": 1,
+          "vertices": 1,
+          "deepestM": 0.0053,
+          "at": 0.25
+        },
+        {
+          "clip": "swim",
+          "pair": "plate>upperR",
+          "frames": 6,
+          "vertices": 14,
+          "deepestM": 0.0443,
           "at": 0.75
         },
         {
           "clip": "swim",
-          "pair": "plate>upperR",
+          "pair": "shoulderL>head",
           "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0092,
+          "vertices": 1,
+          "deepestM": 0.0053,
+          "at": 0.75
+        },
+        {
+          "clip": "swimBack",
+          "pair": "plate>upperR",
+          "frames": 10,
+          "vertices": 25,
+          "deepestM": 0.0443,
           "at": 0
         },
         {
-          "clip": "swim",
-          "pair": "shoulderR>head",
-          "frames": 2,
-          "vertices": 2,
-          "deepestM": 0.0076,
-          "at": 0.5
+          "clip": "swimBack",
+          "pair": "shoulderL>head",
+          "frames": 1,
+          "vertices": 1,
+          "deepestM": 0.0053,
+          "at": 0
         },
         {
           "clip": "swimBack",
           "pair": "plate>upperL",
-          "frames": 12,
-          "vertices": 30,
-          "deepestM": 0.0437,
-          "at": 0
-        },
-        {
-          "clip": "swimBack",
-          "pair": "shoulderR>head",
-          "frames": 1,
-          "vertices": 1,
-          "deepestM": 0.0042,
-          "at": 0
-        },
-        {
-          "clip": "swimBack",
-          "pair": "plate>upperR",
-          "frames": 3,
-          "vertices": 8,
-          "deepestM": 0.012,
+          "frames": 5,
+          "vertices": 13,
+          "deepestM": 0.0204,
           "at": 0.5
         },
         {
           "clip": "swimSide",
           "pair": "plate>upperL",
-          "frames": 1,
-          "vertices": 3,
-          "deepestM": 0.0063,
-          "at": 0.75
-        },
-        {
-          "clip": "slash",
-          "pair": "plate>upperL",
-          "frames": 20,
-          "vertices": 72,
-          "deepestM": 0.0459,
-          "at": 0.73
-        },
-        {
-          "clip": "slash",
-          "pair": "plate>upperR",
-          "frames": 5,
-          "vertices": 14,
-          "deepestM": 0.0316,
+          "frames": 2,
+          "vertices": 5,
+          "deepestM": 0.0108,
           "at": 0
         },
         {
-          "clip": "slashBack",
-          "pair": "plate>upperL",
-          "frames": 20,
-          "vertices": 72,
-          "deepestM": 0.0459,
-          "at": 0.73
-        },
-        {
-          "clip": "slashBack",
+          "clip": "swimSide",
           "pair": "plate>upperR",
           "frames": 3,
+          "vertices": 10,
+          "deepestM": 0.0166,
+          "at": 0
+        },
+        {
+          "clip": "slash",
+          "pair": "plate>upperR",
+          "frames": 4,
           "vertices": 9,
-          "deepestM": 0.0168,
+          "deepestM": 0.0127,
+          "at": 0.73
+        },
+        {
+          "clip": "slash",
+          "pair": "plate>upperL",
+          "frames": 15,
+          "vertices": 54,
+          "deepestM": 0.0459,
+          "at": 0.49
+        },
+        {
+          "clip": "slashBack",
+          "pair": "plate>upperL",
+          "frames": 20,
+          "vertices": 72,
+          "deepestM": 0.0459,
+          "at": 0.49
+        },
+        {
+          "clip": "slashBack",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 11,
+          "deepestM": 0.017,
           "at": 0.73
         },
         {
           "clip": "thrust",
           "pair": "plate>upperL",
-          "frames": 12,
-          "vertices": 35,
-          "deepestM": 0.0368,
+          "frames": 13,
+          "vertices": 39,
+          "deepestM": 0.0454,
           "at": 0
         },
         {
           "clip": "thrust",
           "pair": "plate>upperR",
-          "frames": 10,
-          "vertices": 28,
-          "deepestM": 0.037,
+          "frames": 9,
+          "vertices": 24,
+          "deepestM": 0.0373,
           "at": 0.24
         },
         {
@@ -1636,65 +1808,57 @@
         {
           "clip": "overhead",
           "pair": "plate>upperR",
-          "frames": 2,
-          "vertices": 4,
-          "deepestM": 0.0214,
+          "frames": 4,
+          "vertices": 8,
+          "deepestM": 0.0233,
           "at": 0
         },
         {
           "clip": "sweep",
           "pair": "plate>upperL",
-          "frames": 7,
-          "vertices": 34,
-          "deepestM": 0.0475,
-          "at": 0.49
-        },
-        {
-          "clip": "sweep",
-          "pair": "plate>upperR",
-          "frames": 9,
-          "vertices": 37,
-          "deepestM": 0.054,
+          "frames": 12,
+          "vertices": 47,
+          "deepestM": 0.0474,
           "at": 0.24
         },
         {
           "clip": "sweep",
-          "pair": "heldR>foreL",
-          "frames": 2,
-          "vertices": 9,
-          "deepestM": 0.0219,
-          "at": 0
+          "pair": "plate>upperR",
+          "frames": 9,
+          "vertices": 36,
+          "deepestM": 0.0531,
+          "at": 0.49
         },
         {
           "clip": "sweep",
           "pair": "heldL>foreR",
-          "frames": 8,
-          "vertices": 91,
-          "deepestM": 0.0345,
-          "at": 0
+          "frames": 6,
+          "vertices": 67,
+          "deepestM": 0.0379,
+          "at": 0.49
         },
         {
           "clip": "jab",
           "pair": "plate>upperL",
-          "frames": 10,
-          "vertices": 36,
-          "deepestM": 0.0451,
+          "frames": 12,
+          "vertices": 41,
+          "deepestM": 0.0462,
           "at": 0
         },
         {
           "clip": "jab",
           "pair": "plate>upperR",
-          "frames": 9,
-          "vertices": 24,
-          "deepestM": 0.0412,
+          "frames": 10,
+          "vertices": 34,
+          "deepestM": 0.0526,
           "at": 0
         },
         {
           "clip": "jab",
           "pair": "heldL>foreR",
           "frames": 2,
-          "vertices": 23,
-          "deepestM": 0.0332,
+          "vertices": 22,
+          "deepestM": 0.0345,
           "at": 0
         },
         {
@@ -1717,72 +1881,112 @@
           "clip": "slam",
           "pair": "plate>upperL",
           "frames": 6,
-          "vertices": 24,
-          "deepestM": 0.0529,
+          "vertices": 26,
+          "deepestM": 0.052,
+          "at": 0.49
+        },
+        {
+          "clip": "slam",
+          "pair": "shoulderL>head",
+          "frames": 1,
+          "vertices": 1,
+          "deepestM": 0.0041,
           "at": 0.24
         },
         {
           "clip": "slam",
           "pair": "plate>upperR",
-          "frames": 9,
-          "vertices": 32,
-          "deepestM": 0.0496,
-          "at": 0.24
+          "frames": 8,
+          "vertices": 26,
+          "deepestM": 0.0479,
+          "at": 0.49
         },
         {
           "clip": "slam",
-          "pair": "heldR>head",
-          "frames": 1,
-          "vertices": 17,
-          "deepestM": 0.0412,
+          "pair": "heldR>thighR",
+          "frames": 4,
+          "vertices": 51,
+          "deepestM": 0.0635,
           "at": 0.73
         },
         {
           "clip": "slam",
-          "pair": "heldL>head",
+          "pair": "heldR>hips",
           "frames": 1,
-          "vertices": 28,
-          "deepestM": 0.0514,
+          "vertices": 14,
+          "deepestM": 0.0307,
           "at": 0.73
         },
         {
-          "clip": "lunge",
-          "pair": "heldR>head",
+          "clip": "slam",
+          "pair": "heldL>thighL",
           "frames": 1,
-          "vertices": 17,
-          "deepestM": 0.0412,
-          "at": 0
+          "vertices": 25,
+          "deepestM": 0.0451,
+          "at": 0.73
         },
         {
-          "clip": "lunge",
-          "pair": "heldL>head",
-          "frames": 1,
+          "clip": "slam",
+          "pair": "heldL>hips",
+          "frames": 2,
           "vertices": 28,
-          "deepestM": 0.0514,
-          "at": 0
+          "deepestM": 0.0472,
+          "at": 0.73
         },
         {
           "clip": "lunge",
           "pair": "plate>upperL",
           "frames": 6,
-          "vertices": 19,
-          "deepestM": 0.0385,
-          "at": 0.24
+          "vertices": 22,
+          "deepestM": 0.0366,
+          "at": 0
         },
         {
           "clip": "lunge",
           "pair": "plate>upperR",
-          "frames": 7,
-          "vertices": 19,
-          "deepestM": 0.0408,
+          "frames": 12,
+          "vertices": 30,
+          "deepestM": 0.0447,
           "at": 0.24
+        },
+        {
+          "clip": "lunge",
+          "pair": "heldR>thighR",
+          "frames": 4,
+          "vertices": 51,
+          "deepestM": 0.0635,
+          "at": 0
+        },
+        {
+          "clip": "lunge",
+          "pair": "heldR>hips",
+          "frames": 1,
+          "vertices": 14,
+          "deepestM": 0.0307,
+          "at": 0
+        },
+        {
+          "clip": "lunge",
+          "pair": "heldL>thighL",
+          "frames": 1,
+          "vertices": 25,
+          "deepestM": 0.0451,
+          "at": 0
+        },
+        {
+          "clip": "lunge",
+          "pair": "heldL>hips",
+          "frames": 2,
+          "vertices": 28,
+          "deepestM": 0.0472,
+          "at": 0
         },
         {
           "clip": "shoot",
           "pair": "plate>upperR",
           "frames": 4,
           "vertices": 5,
-          "deepestM": 0.0092,
+          "deepestM": 0.0175,
           "at": 0
         },
         {
@@ -1796,217 +2000,281 @@
         {
           "clip": "shoot",
           "pair": "heldR>head",
-          "frames": 4,
-          "vertices": 41,
-          "deepestM": 0.0662,
-          "at": 0.73
-        },
-        {
-          "clip": "reload",
-          "pair": "plate>upperL",
-          "frames": 19,
-          "vertices": 59,
-          "deepestM": 0.0441,
+          "frames": 3,
+          "vertices": 11,
+          "deepestM": 0.0313,
           "at": 0.49
         },
         {
           "clip": "reload",
+          "pair": "plate>upperL",
+          "frames": 12,
+          "vertices": 31,
+          "deepestM": 0.0443,
+          "at": 0.24
+        },
+        {
+          "clip": "reload",
           "pair": "plate>upperR",
-          "frames": 19,
-          "vertices": 58,
-          "deepestM": 0.0449,
+          "frames": 12,
+          "vertices": 38,
+          "deepestM": 0.0298,
           "at": 0.24
         },
         {
           "clip": "castPoint",
           "pair": "plate>upperL",
           "frames": 17,
-          "vertices": 57,
-          "deepestM": 0.0402,
+          "vertices": 56,
+          "deepestM": 0.0437,
           "at": 0
         },
         {
           "clip": "castPoint",
           "pair": "plate>upperR",
-          "frames": 9,
-          "vertices": 26,
-          "deepestM": 0.0387,
+          "frames": 8,
+          "vertices": 25,
+          "deepestM": 0.0295,
           "at": 0
         },
         {
           "clip": "castStaff",
           "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0097,
+          "frames": 6,
+          "vertices": 18,
+          "deepestM": 0.03,
           "at": 0
         },
         {
           "clip": "castStaff",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 14,
+          "vertices": 10,
           "deepestM": 0.0181,
-          "at": 0
+          "at": 0.24
         },
         {
           "clip": "channel",
           "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 7,
-          "deepestM": 0.0068,
-          "at": 0.5
+          "frames": 3,
+          "vertices": 4,
+          "deepestM": 0.0086,
+          "at": 0
         },
         {
           "clip": "channel",
           "pair": "plate>upperR",
           "frames": 4,
           "vertices": 8,
-          "deepestM": 0.0167,
+          "deepestM": 0.0177,
           "at": 0
         },
         {
           "clip": "boat",
           "pair": "plate>upperL",
-          "frames": 6,
-          "vertices": 16,
-          "deepestM": 0.0159,
+          "frames": 5,
+          "vertices": 12,
+          "deepestM": 0.0169,
           "at": 0.25
         },
         {
           "clip": "boat",
           "pair": "plate>upperR",
           "frames": 7,
-          "vertices": 20,
-          "deepestM": 0.0193,
-          "at": 0.75
-        },
-        {
-          "clip": "sit",
-          "pair": "plate>upperL",
-          "frames": 8,
-          "vertices": 24,
-          "deepestM": 0.0232,
-          "at": 0
-        },
-        {
-          "clip": "sit",
-          "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 24,
-          "deepestM": 0.0232,
-          "at": 0
-        },
-        {
-          "clip": "ride",
-          "pair": "plate>upperL",
-          "frames": 12,
-          "vertices": 48,
-          "deepestM": 0.0414,
-          "at": 0.75
-        },
-        {
-          "clip": "ride",
-          "pair": "plate>upperR",
-          "frames": 12,
-          "vertices": 48,
-          "deepestM": 0.0414,
-          "at": 0.75
-        },
-        {
-          "clip": "rideGallop",
-          "pair": "plate>upperL",
-          "frames": 6,
-          "vertices": 15,
-          "deepestM": 0.0315,
-          "at": 0.75
-        },
-        {
-          "clip": "rideGallop",
-          "pair": "plate>upperR",
-          "frames": 6,
-          "vertices": 15,
-          "deepestM": 0.0315,
-          "at": 0.75
-        },
-        {
-          "clip": "pickSwing",
-          "pair": "plate>upperL",
-          "frames": 14,
-          "vertices": 48,
-          "deepestM": 0.0315,
-          "at": 0
-        },
-        {
-          "clip": "pickSwing",
-          "pair": "plate>upperR",
-          "frames": 8,
           "vertices": 23,
-          "deepestM": 0.0356,
+          "deepestM": 0.0278,
+          "at": 0.75
+        },
+        {
+          "clip": "sit",
+          "pair": "plate>upperL",
+          "frames": 7,
+          "vertices": 20,
+          "deepestM": 0.0232,
           "at": 0.25
         },
         {
-          "clip": "chopSwing",
-          "pair": "plate>upperL",
+          "clip": "sit",
+          "pair": "plate>upperR",
           "frames": 9,
-          "vertices": 30,
-          "deepestM": 0.0302,
+          "vertices": 28,
+          "deepestM": 0.0278,
           "at": 0
         },
         {
-          "clip": "chopSwing",
-          "pair": "plate>upperR",
-          "frames": 5,
-          "vertices": 13,
-          "deepestM": 0.0273,
-          "at": 0.25
+          "clip": "ride",
+          "pair": "plate>upperL",
+          "frames": 11,
+          "vertices": 42,
+          "deepestM": 0.0414,
+          "at": 0.75
         },
         {
-          "clip": "forage",
+          "clip": "ride",
+          "pair": "plate>upperR",
+          "frames": 11,
+          "vertices": 42,
+          "deepestM": 0.0414,
+          "at": 0.75
+        },
+        {
+          "clip": "rideGallop",
+          "pair": "plate>upperL",
+          "frames": 8,
+          "vertices": 25,
+          "deepestM": 0.0414,
+          "at": 0
+        },
+        {
+          "clip": "rideGallop",
+          "pair": "plate>upperR",
+          "frames": 8,
+          "vertices": 25,
+          "deepestM": 0.0414,
+          "at": 0
+        },
+        {
+          "clip": "pickSwing",
           "pair": "plate>upperL",
           "frames": 13,
-          "vertices": 42,
-          "deepestM": 0.0287,
+          "vertices": 43,
+          "deepestM": 0.0319,
           "at": 0
+        },
+        {
+          "clip": "pickSwing",
+          "pair": "plate>upperR",
+          "frames": 6,
+          "vertices": 18,
+          "deepestM": 0.0321,
+          "at": 0.75
+        },
+        {
+          "clip": "chopSwing",
+          "pair": "plate>upperL",
+          "frames": 8,
+          "vertices": 22,
+          "deepestM": 0.0297,
+          "at": 0
+        },
+        {
+          "clip": "chopSwing",
+          "pair": "plate>upperR",
+          "frames": 6,
+          "vertices": 14,
+          "deepestM": 0.0328,
+          "at": 0.75
+        },
+        {
+          "clip": "chopSwing",
+          "pair": "heldR>shinR",
+          "frames": 1,
+          "vertices": 5,
+          "deepestM": 0.0247,
+          "at": 0.75
+        },
+        {
+          "clip": "forage",
+          "pair": "plate>upperL",
+          "frames": 14,
+          "vertices": 41,
+          "deepestM": 0.0371,
+          "at": 0.75
         },
         {
           "clip": "forage",
           "pair": "plate>upperR",
-          "frames": 18,
-          "vertices": 51,
-          "deepestM": 0.0385,
-          "at": 0.5
+          "frames": 13,
+          "vertices": 38,
+          "deepestM": 0.0371,
+          "at": 0.25
+        },
+        {
+          "clip": "forage",
+          "pair": "heldR>shinR",
+          "frames": 1,
+          "vertices": 5,
+          "deepestM": 0.0247,
+          "at": 0
         },
         {
           "clip": "chop",
           "pair": "plate>upperL",
           "frames": 20,
-          "vertices": 72,
+          "vertices": 68,
           "deepestM": 0.0459,
-          "at": 0.73
+          "at": 0.49
         },
         {
           "clip": "chop",
           "pair": "plate>upperR",
-          "frames": 6,
-          "vertices": 19,
-          "deepestM": 0.0365,
-          "at": 0
+          "frames": 12,
+          "vertices": 38,
+          "deepestM": 0.045,
+          "at": 0.73
+        },
+        {
+          "clip": "chop",
+          "pair": "heldR>thighL",
+          "frames": 4,
+          "vertices": 27,
+          "deepestM": 0.0342,
+          "at": 0.73
+        },
+        {
+          "clip": "chop",
+          "pair": "heldR>thighR",
+          "frames": 3,
+          "vertices": 41,
+          "deepestM": 0.0558,
+          "at": 0.73
+        },
+        {
+          "clip": "chop",
+          "pair": "heldR>shinL",
+          "frames": 2,
+          "vertices": 4,
+          "deepestM": 0.019,
+          "at": 0.73
         },
         {
           "clip": "hack",
           "pair": "plate>upperL",
-          "frames": 12,
-          "vertices": 40,
-          "deepestM": 0.028,
+          "frames": 14,
+          "vertices": 48,
+          "deepestM": 0.0456,
           "at": 0
         },
         {
           "clip": "hack",
           "pair": "plate>upperR",
+          "frames": 7,
+          "vertices": 24,
+          "deepestM": 0.045,
+          "at": 0
+        },
+        {
+          "clip": "hack",
+          "pair": "heldR>thighL",
+          "frames": 4,
+          "vertices": 27,
+          "deepestM": 0.0342,
+          "at": 0
+        },
+        {
+          "clip": "hack",
+          "pair": "heldR>thighR",
           "frames": 3,
-          "vertices": 8,
-          "deepestM": 0.0294,
+          "vertices": 41,
+          "deepestM": 0.0558,
+          "at": 0
+        },
+        {
+          "clip": "hack",
+          "pair": "heldR>shinL",
+          "frames": 2,
+          "vertices": 4,
+          "deepestM": 0.019,
           "at": 0
         },
         {
@@ -2020,10 +2288,10 @@
         {
           "clip": "smash",
           "pair": "plate>upperR",
-          "frames": 1,
-          "vertices": 4,
-          "deepestM": 0.0139,
-          "at": 0.24
+          "frames": 3,
+          "vertices": 6,
+          "deepestM": 0.0249,
+          "at": 0.73
         },
         {
           "clip": "uppercut",
@@ -2036,98 +2304,82 @@
         {
           "clip": "uppercut",
           "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0215,
-          "at": 0.49
+          "frames": 6,
+          "vertices": 11,
+          "deepestM": 0.0249,
+          "at": 0
         },
         {
           "clip": "stab",
           "pair": "plate>upperL",
-          "frames": 12,
-          "vertices": 40,
-          "deepestM": 0.0281,
+          "frames": 14,
+          "vertices": 44,
+          "deepestM": 0.0437,
+          "at": 0
+        },
+        {
+          "clip": "stab",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 9,
+          "deepestM": 0.0286,
           "at": 0.73
         },
         {
-          "clip": "stab",
-          "pair": "plate>upperR",
-          "frames": 10,
-          "vertices": 28,
-          "deepestM": 0.0475,
-          "at": 0
-        },
-        {
           "clip": "flurry",
           "pair": "plate>upperL",
-          "frames": 7,
-          "vertices": 20,
-          "deepestM": 0.0244,
+          "frames": 8,
+          "vertices": 24,
+          "deepestM": 0.028,
           "at": 0
         },
         {
           "clip": "flurry",
           "pair": "plate>upperR",
-          "frames": 7,
-          "vertices": 20,
-          "deepestM": 0.0244,
+          "frames": 6,
+          "vertices": 16,
+          "deepestM": 0.0286,
           "at": 0
         },
         {
           "clip": "bash",
           "pair": "plate>upperL",
           "frames": 12,
-          "vertices": 44,
-          "deepestM": 0.0451,
+          "vertices": 42,
+          "deepestM": 0.0471,
           "at": 0.24
         },
         {
           "clip": "bash",
           "pair": "plate>upperR",
-          "frames": 8,
+          "frames": 7,
           "vertices": 12,
-          "deepestM": 0.0158,
+          "deepestM": 0.024,
           "at": 0
         },
         {
           "clip": "bash",
           "pair": "heldL>foreR",
-          "frames": 2,
-          "vertices": 20,
-          "deepestM": 0.0373,
-          "at": 0.49
-        },
-        {
-          "clip": "bash",
-          "pair": "heldR>foreL",
           "frames": 1,
-          "vertices": 2,
+          "vertices": 5,
           "deepestM": 0.0067,
-          "at": 0.73
+          "at": 0.24
         },
         {
           "clip": "block",
           "pair": "plate>upperL",
           "frames": 12,
-          "vertices": 40,
-          "deepestM": 0.0352,
+          "vertices": 42,
+          "deepestM": 0.0445,
           "at": 0
         },
         {
           "clip": "block",
           "pair": "plate>upperR",
           "frames": 8,
-          "vertices": 27,
+          "vertices": 28,
           "deepestM": 0.0207,
           "at": 0.25
-        },
-        {
-          "clip": "block",
-          "pair": "heldR>foreL",
-          "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0067,
-          "at": 0
         },
         {
           "clip": "parry",
@@ -2140,17 +2392,17 @@
         {
           "clip": "parry",
           "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 36,
-          "deepestM": 0.0432,
+          "frames": 9,
+          "vertices": 37,
+          "deepestM": 0.0427,
           "at": 0.24
         },
         {
           "clip": "offSlash",
           "pair": "plate>upperL",
-          "frames": 5,
-          "vertices": 14,
-          "deepestM": 0.0316,
+          "frames": 8,
+          "vertices": 20,
+          "deepestM": 0.0437,
           "at": 0
         },
         {
@@ -2158,959 +2410,1151 @@
           "pair": "plate>upperR",
           "frames": 12,
           "vertices": 40,
-          "deepestM": 0.028,
-          "at": 0
-        },
-        {
-          "clip": "offSlash",
-          "pair": "heldL>hips",
-          "frames": 2,
-          "vertices": 16,
-          "deepestM": 0.0399,
-          "at": 0
-        },
-        {
-          "clip": "offSlash",
-          "pair": "heldL>thighL",
-          "frames": 2,
-          "vertices": 16,
-          "deepestM": 0.0235,
+          "deepestM": 0.037,
           "at": 0
         },
         {
           "clip": "offThrust",
           "pair": "plate>upperL",
-          "frames": 11,
-          "vertices": 30,
-          "deepestM": 0.0417,
+          "frames": 8,
+          "vertices": 20,
+          "deepestM": 0.0427,
           "at": 0.24
         },
         {
           "clip": "offThrust",
           "pair": "plate>upperR",
-          "frames": 20,
-          "vertices": 56,
+          "frames": 18,
+          "vertices": 52,
           "deepestM": 0.0437,
-          "at": 0
+          "at": 0.24
         },
         {
           "clip": "offThrust",
           "pair": "heldL>torso",
           "frames": 1,
           "vertices": 8,
-          "deepestM": 0.0066,
+          "deepestM": 0.0088,
           "at": 0.24
         },
         {
           "clip": "crossSlash",
           "pair": "plate>upperL",
-          "frames": 8,
-          "vertices": 26,
-          "deepestM": 0.0493,
+          "frames": 3,
+          "vertices": 4,
+          "deepestM": 0.0243,
           "at": 0
         },
         {
           "clip": "crossSlash",
           "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 26,
-          "deepestM": 0.0493,
+          "frames": 7,
+          "vertices": 16,
+          "deepestM": 0.0437,
           "at": 0
         },
         {
           "clip": "crossSlash",
           "pair": "heldR>foreL",
-          "frames": 5,
-          "vertices": 39,
-          "deepestM": 0.0328,
-          "at": 0.49
+          "frames": 4,
+          "vertices": 18,
+          "deepestM": 0.0301,
+          "at": 0.24
         },
         {
           "clip": "crossSlash",
           "pair": "heldL>foreR",
-          "frames": 2,
-          "vertices": 25,
-          "deepestM": 0.0408,
+          "frames": 1,
+          "vertices": 10,
+          "deepestM": 0.0247,
+          "at": 0.24
+        },
+        {
+          "clip": "twinCleave",
+          "pair": "plate>upperL",
+          "frames": 10,
+          "vertices": 29,
+          "deepestM": 0.0391,
+          "at": 0.73
+        },
+        {
+          "clip": "twinCleave",
+          "pair": "plate>upperR",
+          "frames": 11,
+          "vertices": 33,
+          "deepestM": 0.0391,
           "at": 0.49
         },
         {
-          "clip": "twinCleave",
+          "clip": "twinSlam",
           "pair": "plate>upperL",
           "frames": 12,
-          "vertices": 36,
-          "deepestM": 0.0336,
-          "at": 0.73
-        },
-        {
-          "clip": "twinCleave",
-          "pair": "plate>upperR",
-          "frames": 5,
-          "vertices": 15,
-          "deepestM": 0.0286,
-          "at": 0.73
-        },
-        {
-          "clip": "twinSlam",
-          "pair": "plate>upperL",
-          "frames": 8,
-          "vertices": 23,
-          "deepestM": 0.0437,
-          "at": 0.24
+          "vertices": 40,
+          "deepestM": 0.0391,
+          "at": 0
         },
         {
           "clip": "twinSlam",
           "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 25,
-          "deepestM": 0.0437,
-          "at": 0.24
+          "frames": 12,
+          "vertices": 40,
+          "deepestM": 0.0391,
+          "at": 0
         },
         {
           "clip": "twinSlam",
-          "pair": "heldR>head",
-          "frames": 1,
-          "vertices": 11,
-          "deepestM": 0.0208,
+          "pair": "heldR>thighR",
+          "frames": 7,
+          "vertices": 78,
+          "deepestM": 0.0623,
           "at": 0.73
         },
         {
           "clip": "twinSlam",
-          "pair": "heldL>head",
+          "pair": "heldR>hips",
           "frames": 1,
-          "vertices": 9,
-          "deepestM": 0.016,
+          "vertices": 1,
+          "deepestM": 0.0057,
+          "at": 0.73
+        },
+        {
+          "clip": "twinSlam",
+          "pair": "heldL>thighL",
+          "frames": 4,
+          "vertices": 48,
+          "deepestM": 0.0488,
+          "at": 0.73
+        },
+        {
+          "clip": "twinSlam",
+          "pair": "heldL>shinL",
+          "frames": 2,
+          "vertices": 20,
+          "deepestM": 0.0196,
+          "at": 0.73
+        },
+        {
+          "clip": "twinSlam",
+          "pair": "heldL>hips",
+          "frames": 1,
+          "vertices": 13,
+          "deepestM": 0.0194,
           "at": 0.73
         },
         {
           "clip": "spinSweep",
+          "pair": "plate>upperL",
+          "frames": 6,
+          "vertices": 20,
+          "deepestM": 0.038,
+          "at": 0
+        },
+        {
+          "clip": "spinSweep",
+          "pair": "plate>upperR",
+          "frames": 6,
+          "vertices": 20,
+          "deepestM": 0.038,
+          "at": 0
+        },
+        {
+          "clip": "spinSweep",
+          "pair": "heldR>thighR",
+          "frames": 7,
+          "vertices": 78,
+          "deepestM": 0.0623,
+          "at": 0
+        },
+        {
+          "clip": "spinSweep",
+          "pair": "heldR>hips",
+          "frames": 1,
+          "vertices": 1,
+          "deepestM": 0.0057,
+          "at": 0
+        },
+        {
+          "clip": "spinSweep",
+          "pair": "heldL>thighL",
+          "frames": 4,
+          "vertices": 48,
+          "deepestM": 0.0488,
+          "at": 0
+        },
+        {
+          "clip": "spinSweep",
+          "pair": "heldL>shinL",
+          "frames": 2,
+          "vertices": 20,
+          "deepestM": 0.0196,
+          "at": 0
+        },
+        {
+          "clip": "spinSweep",
+          "pair": "heldL>hips",
+          "frames": 1,
+          "vertices": 13,
+          "deepestM": 0.0194,
+          "at": 0
+        },
+        {
+          "clip": "thrust2h",
+          "pair": "plate>upperL",
+          "frames": 6,
+          "vertices": 32,
+          "deepestM": 0.053,
+          "at": 0.73
+        },
+        {
+          "clip": "thrust2h",
+          "pair": "plate>upperR",
+          "frames": 10,
+          "vertices": 34,
+          "deepestM": 0.0512,
+          "at": 0.49
+        },
+        {
+          "clip": "punch",
+          "pair": "plate>upperL",
+          "frames": 9,
+          "vertices": 32,
+          "deepestM": 0.053,
+          "at": 0
+        },
+        {
+          "clip": "punch",
+          "pair": "plate>upperR",
+          "frames": 8,
+          "vertices": 25,
+          "deepestM": 0.0468,
+          "at": 0
+        },
+        {
+          "clip": "kick",
+          "pair": "plate>upperL",
+          "frames": 8,
+          "vertices": 26,
+          "deepestM": 0.0307,
+          "at": 0
+        },
+        {
+          "clip": "kick",
+          "pair": "plate>upperR",
+          "frames": 7,
+          "vertices": 12,
+          "deepestM": 0.0265,
+          "at": 0
+        },
+        {
+          "clip": "throw",
           "pair": "plate>upperL",
           "frames": 10,
           "vertices": 30,
-          "deepestM": 0.0493,
-          "at": 0
-        },
-        {
-          "clip": "spinSweep",
-          "pair": "plate>upperR",
-          "frames": 9,
-          "vertices": 29,
-          "deepestM": 0.0493,
-          "at": 0
-        },
-        {
-          "clip": "thrust2h",
-          "pair": "plate>upperL",
-          "frames": 9,
-          "vertices": 43,
-          "deepestM": 0.0508,
-          "at": 0.49
-        },
-        {
-          "clip": "thrust2h",
-          "pair": "plate>upperR",
-          "frames": 18,
-          "vertices": 68,
-          "deepestM": 0.0512,
-          "at": 0.73
-        },
-        {
-          "clip": "thrust2h",
-          "pair": "heldR>foreL",
-          "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0101,
-          "at": 0.49
-        },
-        {
-          "clip": "punch",
-          "pair": "plate>upperL",
-          "frames": 9,
-          "vertices": 27,
-          "deepestM": 0.0307,
-          "at": 0.74
-        },
-        {
-          "clip": "punch",
-          "pair": "plate>upperR",
-          "frames": 7,
-          "vertices": 20,
-          "deepestM": 0.0265,
-          "at": 0.74
-        },
-        {
-          "clip": "kick",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 16,
-          "deepestM": 0.0129,
-          "at": 0
-        },
-        {
-          "clip": "kick",
-          "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 12,
-          "deepestM": 0.0154,
+          "deepestM": 0.0276,
           "at": 0.73
         },
         {
           "clip": "throw",
-          "pair": "plate>upperL",
-          "frames": 6,
-          "vertices": 18,
-          "deepestM": 0.0257,
-          "at": 0.24
-        },
-        {
-          "clip": "throw",
           "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 9,
-          "deepestM": 0.0189,
-          "at": 0.24
+          "frames": 2,
+          "vertices": 4,
+          "deepestM": 0.0229,
+          "at": 0
         },
         {
           "clip": "castBook",
           "pair": "plate>upperL",
-          "frames": 10,
-          "vertices": 32,
+          "frames": 13,
+          "vertices": 41,
           "deepestM": 0.0417,
           "at": 0.24
         },
         {
           "clip": "castBook",
           "pair": "plate>upperR",
-          "frames": 6,
-          "vertices": 19,
-          "deepestM": 0.0254,
-          "at": 0.24
+          "frames": 4,
+          "vertices": 12,
+          "deepestM": 0.025,
+          "at": 0.49
+        },
+        {
+          "clip": "whirl",
+          "pair": "plate>upperL",
+          "frames": 3,
+          "vertices": 10,
+          "deepestM": 0.0417,
+          "at": 0
+        },
+        {
+          "clip": "whirl",
+          "pair": "plate>upperR",
+          "frames": 1,
+          "vertices": 2,
+          "deepestM": 0.0105,
+          "at": 0
         },
         {
           "clip": "cheer",
           "pair": "shoulderL>head",
-          "frames": 7,
-          "vertices": 17,
-          "deepestM": 0.0264,
+          "frames": 9,
+          "vertices": 12,
+          "deepestM": 0.0227,
           "at": 0.49
         },
         {
           "clip": "cheer",
           "pair": "shoulderR>head",
-          "frames": 7,
-          "vertices": 17,
-          "deepestM": 0.0264,
+          "frames": 9,
+          "vertices": 12,
+          "deepestM": 0.0227,
           "at": 0.49
         },
         {
           "clip": "bowGreet",
+          "pair": "shoulderL>head",
+          "frames": 3,
+          "vertices": 4,
+          "deepestM": 0.0227,
+          "at": 0
+        },
+        {
+          "clip": "bowGreet",
+          "pair": "shoulderR>head",
+          "frames": 3,
+          "vertices": 4,
+          "deepestM": 0.0227,
+          "at": 0
+        },
+        {
+          "clip": "bowGreet",
           "pair": "plate>upperL",
-          "frames": 24,
-          "vertices": 103,
-          "deepestM": 0.048,
+          "frames": 11,
+          "vertices": 36,
+          "deepestM": 0.0362,
           "at": 0.24
         },
         {
           "clip": "bowGreet",
           "pair": "plate>upperR",
-          "frames": 23,
-          "vertices": 74,
-          "deepestM": 0.049,
-          "at": 0.24
+          "frames": 6,
+          "vertices": 17,
+          "deepestM": 0.0311,
+          "at": 0.73
         },
         {
           "clip": "point",
           "pair": "plate>upperL",
-          "frames": 21,
-          "vertices": 66,
+          "frames": 19,
+          "vertices": 54,
           "deepestM": 0.0408,
           "at": 0.24
         },
         {
           "clip": "point",
           "pair": "plate>upperR",
-          "frames": 14,
-          "vertices": 41,
-          "deepestM": 0.0524,
-          "at": 0.24
-        },
-        {
-          "clip": "shrug",
-          "pair": "plate>upperL",
-          "frames": 19,
-          "vertices": 52,
-          "deepestM": 0.0493,
+          "frames": 5,
+          "vertices": 12,
+          "deepestM": 0.0311,
           "at": 0
         },
         {
           "clip": "shrug",
-          "pair": "plate>upperR",
-          "frames": 19,
-          "vertices": 52,
-          "deepestM": 0.0493,
-          "at": 0
-        },
-        {
-          "clip": "nod",
           "pair": "plate>upperL",
-          "frames": 20,
-          "vertices": 56,
-          "deepestM": 0.0437,
-          "at": 0
-        },
-        {
-          "clip": "nod",
-          "pair": "plate>upperR",
-          "frames": 20,
-          "vertices": 56,
-          "deepestM": 0.0437,
-          "at": 0
-        },
-        {
-          "clip": "headShake",
-          "pair": "plate>upperL",
-          "frames": 20,
-          "vertices": 56,
-          "deepestM": 0.0437,
-          "at": 0
-        },
-        {
-          "clip": "headShake",
-          "pair": "plate>upperR",
-          "frames": 20,
-          "vertices": 56,
-          "deepestM": 0.0437,
-          "at": 0
-        },
-        {
-          "clip": "laugh",
-          "pair": "plate>upperL",
-          "frames": 15,
-          "vertices": 48,
-          "deepestM": 0.0408,
-          "at": 0
-        },
-        {
-          "clip": "laugh",
-          "pair": "plate>upperR",
-          "frames": 15,
-          "vertices": 48,
-          "deepestM": 0.0408,
-          "at": 0
-        },
-        {
-          "clip": "clap",
-          "pair": "plate>upperL",
-          "frames": 8,
-          "vertices": 25,
-          "deepestM": 0.0319,
-          "at": 0.24
-        },
-        {
-          "clip": "clap",
-          "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 25,
-          "deepestM": 0.0319,
-          "at": 0.24
-        },
-        {
-          "clip": "salute",
-          "pair": "plate>upperL",
-          "frames": 20,
-          "vertices": 56,
-          "deepestM": 0.0437,
-          "at": 0
-        },
-        {
-          "clip": "salute",
-          "pair": "plate>upperR",
-          "frames": 14,
-          "vertices": 38,
-          "deepestM": 0.0496,
-          "at": 0.24
-        },
-        {
-          "clip": "kneel",
-          "pair": "plate>upperL",
-          "frames": 24,
-          "vertices": 85,
-          "deepestM": 0.0512,
-          "at": 0.25
-        },
-        {
-          "clip": "kneel",
-          "pair": "plate>upperR",
-          "frames": 24,
-          "vertices": 67,
-          "deepestM": 0.0497,
-          "at": 0.5
-        },
-        {
-          "clip": "sitGround",
-          "pair": "plate>upperL",
-          "frames": 24,
-          "vertices": 98,
-          "deepestM": 0.051,
-          "at": 0.5
-        },
-        {
-          "clip": "sitGround",
-          "pair": "plate>upperR",
-          "frames": 24,
-          "vertices": 96,
-          "deepestM": 0.051,
-          "at": 0.5
-        },
-        {
-          "clip": "pray",
-          "pair": "plate>upperL",
-          "frames": 23,
-          "vertices": 77,
-          "deepestM": 0.0534,
-          "at": 0.25
-        },
-        {
-          "clip": "pray",
-          "pair": "plate>upperR",
-          "frames": 23,
-          "vertices": 77,
-          "deepestM": 0.0534,
-          "at": 0.25
-        },
-        {
-          "clip": "dance",
-          "pair": "plate>upperL",
-          "frames": 8,
-          "vertices": 21,
-          "deepestM": 0.0402,
-          "at": 0
-        },
-        {
-          "clip": "dance",
-          "pair": "plate>upperR",
           "frames": 10,
-          "vertices": 32,
-          "deepestM": 0.0402,
+          "vertices": 26,
+          "deepestM": 0.0408,
           "at": 0
         },
         {
-          "clip": "lookAround",
-          "pair": "plate>upperL",
-          "frames": 20,
-          "vertices": 56,
-          "deepestM": 0.0437,
-          "at": 0
-        },
-        {
-          "clip": "lookAround",
+          "clip": "shrug",
           "pair": "plate>upperR",
-          "frames": 15,
-          "vertices": 33,
-          "deepestM": 0.0309,
-          "at": 0.25
+          "frames": 6,
+          "vertices": 14,
+          "deepestM": 0.0217,
+          "at": 0.73
         },
         {
-          "clip": "crossArms",
-          "pair": "plate>upperL",
-          "frames": 22,
-          "vertices": 71,
-          "deepestM": 0.0522,
-          "at": 0.25
-        },
-        {
-          "clip": "crossArms",
-          "pair": "plate>upperR",
-          "frames": 23,
-          "vertices": 75,
-          "deepestM": 0.0527,
-          "at": 0.25
-        },
-        {
-          "clip": "stretch",
+          "clip": "nod",
           "pair": "plate>upperL",
           "frames": 17,
           "vertices": 46,
-          "deepestM": 0.0493,
+          "deepestM": 0.0437,
           "at": 0.24
+        },
+        {
+          "clip": "nod",
+          "pair": "plate>upperR",
+          "frames": 17,
+          "vertices": 46,
+          "deepestM": 0.0437,
+          "at": 0.24
+        },
+        {
+          "clip": "headShake",
+          "pair": "plate>upperL",
+          "frames": 20,
+          "vertices": 56,
+          "deepestM": 0.0437,
+          "at": 0
+        },
+        {
+          "clip": "headShake",
+          "pair": "plate>upperR",
+          "frames": 20,
+          "vertices": 56,
+          "deepestM": 0.0437,
+          "at": 0
+        },
+        {
+          "clip": "laugh",
+          "pair": "plate>upperL",
+          "frames": 14,
+          "vertices": 44,
+          "deepestM": 0.0437,
+          "at": 0
+        },
+        {
+          "clip": "laugh",
+          "pair": "plate>upperR",
+          "frames": 14,
+          "vertices": 44,
+          "deepestM": 0.0437,
+          "at": 0
+        },
+        {
+          "clip": "clap",
+          "pair": "plate>upperL",
+          "frames": 6,
+          "vertices": 22,
+          "deepestM": 0.0301,
+          "at": 0.24
+        },
+        {
+          "clip": "clap",
+          "pair": "plate>upperR",
+          "frames": 6,
+          "vertices": 22,
+          "deepestM": 0.0301,
+          "at": 0.24
+        },
+        {
+          "clip": "salute",
+          "pair": "plate>upperL",
+          "frames": 16,
+          "vertices": 46,
+          "deepestM": 0.0437,
+          "at": 0.24
+        },
+        {
+          "clip": "salute",
+          "pair": "plate>upperR",
+          "frames": 1,
+          "vertices": 4,
+          "deepestM": 0.0301,
+          "at": 0
+        },
+        {
+          "clip": "kneel",
+          "pair": "plate>upperL",
+          "frames": 14,
+          "vertices": 47,
+          "deepestM": 0.0437,
+          "at": 0
+        },
+        {
+          "clip": "kneel",
+          "pair": "plate>upperR",
+          "frames": 13,
+          "vertices": 43,
+          "deepestM": 0.0351,
+          "at": 0.75
+        },
+        {
+          "clip": "sitGround",
+          "pair": "plate>upperL",
+          "frames": 7,
+          "vertices": 25,
+          "deepestM": 0.0358,
+          "at": 0
+        },
+        {
+          "clip": "sitGround",
+          "pair": "plate>upperR",
+          "frames": 8,
+          "vertices": 28,
+          "deepestM": 0.0351,
+          "at": 0
+        },
+        {
+          "clip": "pray",
+          "pair": "plate>upperL",
+          "frames": 7,
+          "vertices": 22,
+          "deepestM": 0.0323,
+          "at": 0.25
+        },
+        {
+          "clip": "pray",
+          "pair": "plate>upperR",
+          "frames": 7,
+          "vertices": 22,
+          "deepestM": 0.0323,
+          "at": 0.25
+        },
+        {
+          "clip": "dance",
+          "pair": "plate>upperL",
+          "frames": 5,
+          "vertices": 12,
+          "deepestM": 0.0323,
+          "at": 0
+        },
+        {
+          "clip": "dance",
+          "pair": "plate>upperR",
+          "frames": 6,
+          "vertices": 14,
+          "deepestM": 0.0323,
+          "at": 0
+        },
+        {
+          "clip": "lookAround",
+          "pair": "plate>upperL",
+          "frames": 16,
+          "vertices": 44,
+          "deepestM": 0.0437,
+          "at": 0.25
+        },
+        {
+          "clip": "lookAround",
+          "pair": "plate>upperR",
+          "frames": 11,
+          "vertices": 30,
+          "deepestM": 0.0306,
+          "at": 0.5
+        },
+        {
+          "clip": "crossArms",
+          "pair": "plate>upperL",
+          "frames": 14,
+          "vertices": 41,
+          "deepestM": 0.0437,
+          "at": 0
+        },
+        {
+          "clip": "crossArms",
+          "pair": "plate>upperR",
+          "frames": 12,
+          "vertices": 43,
+          "deepestM": 0.0369,
+          "at": 0.25
+        },
+        {
+          "clip": "stretch",
+          "pair": "plate>upperL",
+          "frames": 3,
+          "vertices": 9,
+          "deepestM": 0.0338,
+          "at": 0
         },
         {
           "clip": "stretch",
           "pair": "plate>upperR",
-          "frames": 18,
-          "vertices": 48,
-          "deepestM": 0.0493,
-          "at": 0.24
+          "frames": 3,
+          "vertices": 11,
+          "deepestM": 0.0369,
+          "at": 0
+        },
+        {
+          "clip": "stretch",
+          "pair": "shoulderL>head",
+          "frames": 4,
+          "vertices": 7,
+          "deepestM": 0.0192,
+          "at": 0.49
+        },
+        {
+          "clip": "stretch",
+          "pair": "shoulderR>head",
+          "frames": 4,
+          "vertices": 7,
+          "deepestM": 0.0192,
+          "at": 0.49
+        },
+        {
+          "clip": "drink",
+          "pair": "shoulderL>head",
+          "frames": 2,
+          "vertices": 3,
+          "deepestM": 0.0088,
+          "at": 0
+        },
+        {
+          "clip": "drink",
+          "pair": "shoulderR>head",
+          "frames": 2,
+          "vertices": 3,
+          "deepestM": 0.0088,
+          "at": 0
         },
         {
           "clip": "drink",
           "pair": "plate>upperL",
-          "frames": 20,
-          "vertices": 56,
-          "deepestM": 0.0437,
-          "at": 0
-        },
-        {
-          "clip": "drink",
-          "pair": "plate>upperR",
-          "frames": 24,
-          "vertices": 76,
-          "deepestM": 0.0536,
-          "at": 0.73
-        },
-        {
-          "clip": "sleep",
-          "pair": "plate>upperL",
-          "frames": 23,
-          "vertices": 95,
-          "deepestM": 0.0521,
-          "at": 0.5
-        },
-        {
-          "clip": "sleep",
-          "pair": "plate>upperR",
-          "frames": 21,
-          "vertices": 56,
-          "deepestM": 0.0536,
-          "at": 0
-        },
-        {
-          "clip": "lutePlay",
-          "pair": "plate>upperL",
-          "frames": 16,
-          "vertices": 32,
-          "deepestM": 0.0342,
-          "at": 0
-        },
-        {
-          "clip": "lutePlay",
-          "pair": "plate>upperR",
-          "frames": 20,
-          "vertices": 56,
-          "deepestM": 0.0437,
-          "at": 0
-        },
-        {
-          "clip": "sprint",
-          "pair": "plate>upperL",
-          "frames": 8,
-          "vertices": 19,
-          "deepestM": 0.0251,
-          "at": 0
-        },
-        {
-          "clip": "sprint",
-          "pair": "plate>upperR",
-          "frames": 11,
-          "vertices": 29,
-          "deepestM": 0.0313,
-          "at": 0
-        },
-        {
-          "clip": "sprint",
-          "pair": "heldR>thighR",
-          "frames": 5,
-          "vertices": 17,
-          "deepestM": 0.0453,
-          "at": 0.25
-        },
-        {
-          "clip": "sprint",
-          "pair": "heldR>shinR",
-          "frames": 1,
-          "vertices": 4,
-          "deepestM": 0.0312,
-          "at": 0.25
-        },
-        {
-          "clip": "backpedal",
-          "pair": "plate>upperL",
-          "frames": 12,
-          "vertices": 39,
-          "deepestM": 0.0283,
-          "at": 0.25
-        },
-        {
-          "clip": "backpedal",
-          "pair": "plate>upperR",
-          "frames": 16,
-          "vertices": 52,
-          "deepestM": 0.0401,
-          "at": 0.25
-        },
-        {
-          "clip": "strafeL",
-          "pair": "plate>upperL",
-          "frames": 16,
-          "vertices": 32,
-          "deepestM": 0.0344,
-          "at": 0
-        },
-        {
-          "clip": "strafeL",
-          "pair": "plate>upperR",
-          "frames": 20,
-          "vertices": 60,
-          "deepestM": 0.0415,
-          "at": 0.75
-        },
-        {
-          "clip": "strafeR",
-          "pair": "plate>upperL",
-          "frames": 16,
-          "vertices": 32,
-          "deepestM": 0.0344,
-          "at": 0
-        },
-        {
-          "clip": "strafeR",
-          "pair": "plate>upperR",
-          "frames": 20,
-          "vertices": 60,
-          "deepestM": 0.0415,
-          "at": 0.75
-        },
-        {
-          "clip": "dualSlashR",
-          "pair": "plate>upperL",
-          "frames": 11,
-          "vertices": 34,
-          "deepestM": 0.0226,
-          "at": 0.49
-        },
-        {
-          "clip": "dualSlashR",
-          "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 12,
-          "deepestM": 0.0316,
-          "at": 0
-        },
-        {
-          "clip": "dualSlashL",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 12,
-          "deepestM": 0.0316,
-          "at": 0
-        },
-        {
-          "clip": "dualSlashL",
-          "pair": "plate>upperR",
-          "frames": 11,
-          "vertices": 34,
-          "deepestM": 0.0226,
-          "at": 0.49
-        },
-        {
-          "clip": "dualCross",
-          "pair": "plate>upperL",
-          "frames": 5,
-          "vertices": 14,
-          "deepestM": 0.0327,
-          "at": 0.25
-        },
-        {
-          "clip": "dualCross",
-          "pair": "plate>upperR",
-          "frames": 6,
-          "vertices": 16,
-          "deepestM": 0.0327,
-          "at": 0.25
-        },
-        {
-          "clip": "dualCross",
-          "pair": "heldL>foreR",
-          "frames": 1,
-          "vertices": 15,
-          "deepestM": 0.0334,
-          "at": 0.49
-        },
-        {
-          "clip": "dualStabR",
-          "pair": "plate>upperL",
-          "frames": 10,
-          "vertices": 28,
-          "deepestM": 0.0219,
-          "at": 0.24
-        },
-        {
-          "clip": "dualStabR",
-          "pair": "plate>upperR",
-          "frames": 9,
-          "vertices": 27,
-          "deepestM": 0.0336,
-          "at": 0.24
-        },
-        {
-          "clip": "dualStabL",
-          "pair": "plate>upperL",
-          "frames": 8,
-          "vertices": 20,
-          "deepestM": 0.0336,
-          "at": 0.24
-        },
-        {
-          "clip": "dualStabL",
-          "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 20,
-          "deepestM": 0.0219,
-          "at": 0.24
-        },
-        {
-          "clip": "dualFlurry",
-          "pair": "plate>upperL",
-          "frames": 12,
-          "vertices": 37,
-          "deepestM": 0.0316,
-          "at": 0.73
-        },
-        {
-          "clip": "dualFlurry",
-          "pair": "plate>upperR",
-          "frames": 11,
-          "vertices": 35,
-          "deepestM": 0.0323,
-          "at": 0.24
-        },
-        {
-          "clip": "twinChopR",
-          "pair": "plate>upperL",
-          "frames": 16,
-          "vertices": 32,
-          "deepestM": 0.0342,
-          "at": 0
-        },
-        {
-          "clip": "twinChopR",
-          "pair": "plate>upperR",
-          "frames": 6,
-          "vertices": 16,
-          "deepestM": 0.0437,
-          "at": 0
-        },
-        {
-          "clip": "twinChopL",
-          "pair": "plate>upperL",
-          "frames": 5,
-          "vertices": 10,
-          "deepestM": 0.0342,
-          "at": 0
-        },
-        {
-          "clip": "twinChopL",
-          "pair": "plate>upperR",
           "frames": 15,
           "vertices": 42,
           "deepestM": 0.0437,
           "at": 0.24
         },
         {
-          "clip": "twinCrash",
-          "pair": "plate>upperL",
-          "frames": 6,
-          "vertices": 14,
-          "deepestM": 0.0342,
-          "at": 0
+          "clip": "drink",
+          "pair": "plate>upperR",
+          "frames": 9,
+          "vertices": 27,
+          "deepestM": 0.0362,
+          "at": 0.24
         },
         {
-          "clip": "twinCrash",
-          "pair": "plate>upperR",
-          "frames": 7,
-          "vertices": 20,
+          "clip": "sleep",
+          "pair": "plate>upperL",
+          "frames": 14,
+          "vertices": 32,
           "deepestM": 0.0437,
           "at": 0
         },
         {
-          "clip": "fishCast",
+          "clip": "sleep",
+          "pair": "plate>upperR",
+          "frames": 13,
+          "vertices": 40,
+          "deepestM": 0.0333,
+          "at": 0
+        },
+        {
+          "clip": "lutePlay",
+          "pair": "plate>upperL",
+          "frames": 15,
+          "vertices": 30,
+          "deepestM": 0.0342,
+          "at": 0.25
+        },
+        {
+          "clip": "lutePlay",
+          "pair": "plate>upperR",
+          "frames": 18,
+          "vertices": 52,
+          "deepestM": 0.0437,
+          "at": 0.25
+        },
+        {
+          "clip": "sprint",
           "pair": "plate>upperL",
           "frames": 9,
-          "vertices": 36,
-          "deepestM": 0.0268,
+          "vertices": 18,
+          "deepestM": 0.0342,
+          "at": 0
+        },
+        {
+          "clip": "sprint",
+          "pair": "plate>upperR",
+          "frames": 11,
+          "vertices": 27,
+          "deepestM": 0.0437,
+          "at": 0
+        },
+        {
+          "clip": "sprint",
+          "pair": "heldR>thighR",
+          "frames": 1,
+          "vertices": 1,
+          "deepestM": 0.0255,
+          "at": 0.25
+        },
+        {
+          "clip": "sprint",
+          "pair": "heldR>shinR",
+          "frames": 1,
+          "vertices": 1,
+          "deepestM": 0.0091,
+          "at": 0.25
+        },
+        {
+          "clip": "backpedal",
+          "pair": "plate>upperL",
+          "frames": 11,
+          "vertices": 31,
+          "deepestM": 0.0342,
+          "at": 0.5
+        },
+        {
+          "clip": "backpedal",
+          "pair": "plate>upperR",
+          "frames": 14,
+          "vertices": 45,
+          "deepestM": 0.0437,
+          "at": 0.5
+        },
+        {
+          "clip": "strafeL",
+          "pair": "plate>upperL",
+          "frames": 15,
+          "vertices": 34,
+          "deepestM": 0.0344,
+          "at": 0.25
+        },
+        {
+          "clip": "strafeL",
+          "pair": "plate>upperR",
+          "frames": 19,
+          "vertices": 59,
+          "deepestM": 0.0415,
+          "at": 0.75
+        },
+        {
+          "clip": "strafeR",
+          "pair": "plate>upperL",
+          "frames": 16,
+          "vertices": 32,
+          "deepestM": 0.0344,
+          "at": 0
+        },
+        {
+          "clip": "strafeR",
+          "pair": "plate>upperR",
+          "frames": 20,
+          "vertices": 60,
+          "deepestM": 0.0415,
+          "at": 0.75
+        },
+        {
+          "clip": "dualSlashR",
+          "pair": "plate>upperL",
+          "frames": 11,
+          "vertices": 26,
+          "deepestM": 0.0344,
+          "at": 0
+        },
+        {
+          "clip": "dualSlashR",
+          "pair": "plate>upperR",
+          "frames": 7,
+          "vertices": 19,
+          "deepestM": 0.0415,
+          "at": 0
+        },
+        {
+          "clip": "dualSlashL",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 8,
+          "deepestM": 0.0201,
+          "at": 0
+        },
+        {
+          "clip": "dualSlashL",
+          "pair": "plate>upperR",
+          "frames": 8,
+          "vertices": 20,
+          "deepestM": 0.0218,
           "at": 0.24
+        },
+        {
+          "clip": "dualCross",
+          "pair": "plate>upperL",
+          "frames": 2,
+          "vertices": 5,
+          "deepestM": 0.0227,
+          "at": 0.25
+        },
+        {
+          "clip": "dualCross",
+          "pair": "plate>upperR",
+          "frames": 3,
+          "vertices": 7,
+          "deepestM": 0.0227,
+          "at": 0.25
+        },
+        {
+          "clip": "dualCross",
+          "pair": "heldR>foreL",
+          "frames": 1,
+          "vertices": 2,
+          "deepestM": 0.0069,
+          "at": 0.25
+        },
+        {
+          "clip": "dualStabR",
+          "pair": "plate>upperL",
+          "frames": 8,
+          "vertices": 20,
+          "deepestM": 0.0233,
+          "at": 0.74
+        },
+        {
+          "clip": "dualStabR",
+          "pair": "plate>upperR",
+          "frames": 6,
+          "vertices": 16,
+          "deepestM": 0.0346,
+          "at": 0.24
+        },
+        {
+          "clip": "dualStabL",
+          "pair": "plate>upperL",
+          "frames": 9,
+          "vertices": 22,
+          "deepestM": 0.0346,
+          "at": 0.24
+        },
+        {
+          "clip": "dualStabL",
+          "pair": "plate>upperR",
+          "frames": 9,
+          "vertices": 22,
+          "deepestM": 0.0233,
+          "at": 0.74
+        },
+        {
+          "clip": "dualFlurry",
+          "pair": "plate>upperL",
+          "frames": 10,
+          "vertices": 26,
+          "deepestM": 0.0356,
+          "at": 0.49
+        },
+        {
+          "clip": "dualFlurry",
+          "pair": "plate>upperR",
+          "frames": 11,
+          "vertices": 28,
+          "deepestM": 0.0354,
+          "at": 0.73
+        },
+        {
+          "clip": "twinChopR",
+          "pair": "plate>upperL",
+          "frames": 15,
+          "vertices": 34,
+          "deepestM": 0.0342,
+          "at": 0.24
+        },
+        {
+          "clip": "twinChopR",
+          "pair": "plate>upperR",
+          "frames": 16,
+          "vertices": 57,
+          "deepestM": 0.0516,
+          "at": 0.74
+        },
+        {
+          "clip": "twinChopL",
+          "pair": "plate>upperL",
+          "frames": 16,
+          "vertices": 55,
+          "deepestM": 0.0515,
+          "at": 0.74
+        },
+        {
+          "clip": "twinChopL",
+          "pair": "plate>upperR",
+          "frames": 21,
+          "vertices": 66,
+          "deepestM": 0.0516,
+          "at": 0
+        },
+        {
+          "clip": "twinChopL",
+          "pair": "heldL>hips",
+          "frames": 2,
+          "vertices": 15,
+          "deepestM": 0.0199,
+          "at": 0.74
+        },
+        {
+          "clip": "twinChopL",
+          "pair": "heldL>thighR",
+          "frames": 2,
+          "vertices": 20,
+          "deepestM": 0.0235,
+          "at": 0.74
+        },
+        {
+          "clip": "twinChopL",
+          "pair": "heldL>thighL",
+          "frames": 2,
+          "vertices": 36,
+          "deepestM": 0.0611,
+          "at": 0.74
+        },
+        {
+          "clip": "twinCrash",
+          "pair": "plate>upperL",
+          "frames": 13,
+          "vertices": 44,
+          "deepestM": 0.0515,
+          "at": 0
+        },
+        {
+          "clip": "twinCrash",
+          "pair": "plate>upperR",
+          "frames": 12,
+          "vertices": 34,
+          "deepestM": 0.0484,
+          "at": 0.73
+        },
+        {
+          "clip": "twinCrash",
+          "pair": "heldL>hips",
+          "frames": 2,
+          "vertices": 15,
+          "deepestM": 0.0199,
+          "at": 0
+        },
+        {
+          "clip": "twinCrash",
+          "pair": "heldL>thighR",
+          "frames": 2,
+          "vertices": 20,
+          "deepestM": 0.0235,
+          "at": 0
+        },
+        {
+          "clip": "twinCrash",
+          "pair": "heldL>thighL",
+          "frames": 2,
+          "vertices": 36,
+          "deepestM": 0.0611,
+          "at": 0
+        },
+        {
+          "clip": "fishCast",
+          "pair": "plate>upperL",
+          "frames": 15,
+          "vertices": 50,
+          "deepestM": 0.0484,
+          "at": 0
         },
         {
           "clip": "fishCast",
           "pair": "plate>upperR",
-          "frames": 2,
-          "vertices": 5,
-          "deepestM": 0.0252,
-          "at": 0.24
+          "frames": 7,
+          "vertices": 20,
+          "deepestM": 0.0484,
+          "at": 0
         },
         {
           "clip": "fishWait",
           "pair": "plate>upperL",
           "frames": 12,
-          "vertices": 48,
+          "vertices": 44,
           "deepestM": 0.0368,
-          "at": 0
+          "at": 0.25
         },
         {
           "clip": "fishWait",
           "pair": "plate>upperR",
-          "frames": 16,
-          "vertices": 44,
-          "deepestM": 0.0306,
-          "at": 0.75
+          "frames": 12,
+          "vertices": 34,
+          "deepestM": 0.0308,
+          "at": 0.25
         },
         {
           "clip": "fishReel",
           "pair": "plate>upperL",
           "frames": 11,
-          "vertices": 40,
-          "deepestM": 0.0403,
-          "at": 0.25
+          "vertices": 42,
+          "deepestM": 0.0406,
+          "at": 0.75
         },
         {
           "clip": "fishReel",
           "pair": "plate>upperR",
-          "frames": 10,
-          "vertices": 31,
-          "deepestM": 0.0254,
+          "frames": 9,
+          "vertices": 28,
+          "deepestM": 0.0298,
           "at": 0
         },
         {
           "clip": "fishShow",
           "pair": "plate>upperL",
-          "frames": 12,
-          "vertices": 34,
-          "deepestM": 0.0493,
-          "at": 0.24
+          "frames": 3,
+          "vertices": 12,
+          "deepestM": 0.0406,
+          "at": 0
         },
         {
           "clip": "fishShow",
           "pair": "plate>upperR",
-          "frames": 17,
-          "vertices": 46,
-          "deepestM": 0.0449,
+          "frames": 14,
+          "vertices": 48,
+          "deepestM": 0.0303,
+          "at": 0.24
+        },
+        {
+          "clip": "fishShow",
+          "pair": "shoulderL>head",
+          "frames": 4,
+          "vertices": 10,
+          "deepestM": 0.0133,
+          "at": 0.49
+        },
+        {
+          "clip": "standUp",
+          "pair": "plate>upperR",
+          "frames": 13,
+          "vertices": 37,
+          "deepestM": 0.031,
           "at": 0.49
         },
         {
           "clip": "standUp",
           "pair": "shoulderL>head",
-          "frames": 3,
-          "vertices": 21,
-          "deepestM": 0.0093,
-          "at": 0.49
+          "frames": 2,
+          "vertices": 5,
+          "deepestM": 0.0133,
+          "at": 0
         },
         {
           "clip": "standUp",
           "pair": "plate>upperL",
-          "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0081,
+          "frames": 9,
+          "vertices": 27,
+          "deepestM": 0.0286,
           "at": 0.73
         },
         {
           "clip": "swimCrawl",
           "pair": "plate>upperL",
-          "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0081,
-          "at": 0
+          "frames": 10,
+          "vertices": 29,
+          "deepestM": 0.0411,
+          "at": 0.5
         },
         {
           "clip": "swimCrawl",
           "pair": "plate>upperR",
+          "frames": 5,
+          "vertices": 15,
+          "deepestM": 0.0293,
+          "at": 0
+        },
+        {
+          "clip": "swimCrawl",
+          "pair": "shoulderR>head",
+          "frames": 1,
+          "vertices": 1,
+          "deepestM": 0.0087,
+          "at": 0.5
+        },
+        {
+          "clip": "swimTread",
+          "pair": "plate>upperR",
           "frames": 2,
-          "vertices": 6,
-          "deepestM": 0.0143,
-          "at": 0.25
+          "vertices": 3,
+          "deepestM": 0.0095,
+          "at": 0.75
+        },
+        {
+          "clip": "swimTread",
+          "pair": "plate>upperL",
+          "frames": 1,
+          "vertices": 2,
+          "deepestM": 0.0095,
+          "at": 0.75
         },
         {
           "clip": "sitHold",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 16,
+          "vertices": 14,
           "deepestM": 0.0243,
-          "at": 0
+          "at": 0.25
         },
         {
           "clip": "sitHold",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 16,
+          "vertices": 14,
           "deepestM": 0.0243,
-          "at": 0
-        },
-        {
-          "clip": "profMine",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 9,
-          "deepestM": 0.0315,
           "at": 0.25
         },
         {
           "clip": "profMine",
-          "pair": "plate>upperR",
-          "frames": 2,
-          "vertices": 6,
-          "deepestM": 0.0243,
-          "at": 0
-        },
-        {
-          "clip": "profChop",
           "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 10,
-          "deepestM": 0.0305,
-          "at": 0
+          "frames": 3,
+          "vertices": 7,
+          "deepestM": 0.0302,
+          "at": 0.75
         },
         {
-          "clip": "profChop",
+          "clip": "profMine",
           "pair": "plate>upperR",
           "frames": 3,
-          "vertices": 5,
-          "deepestM": 0.0205,
-          "at": 0
+          "vertices": 9,
+          "deepestM": 0.027,
+          "at": 0.75
         },
         {
-          "clip": "profGather",
-          "pair": "plate>upperL",
-          "frames": 10,
-          "vertices": 37,
-          "deepestM": 0.0373,
-          "at": 0.25
-        },
-        {
-          "clip": "profGather",
-          "pair": "plate>upperR",
-          "frames": 15,
-          "vertices": 50,
-          "deepestM": 0.0486,
-          "at": 0.25
-        },
-        {
-          "clip": "profSkin",
+          "clip": "profChop",
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 8,
-          "deepestM": 0.0269,
+          "deepestM": 0.0302,
+          "at": 0
+        },
+        {
+          "clip": "profChop",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 9,
+          "deepestM": 0.027,
+          "at": 0
+        },
+        {
+          "clip": "profGather",
+          "pair": "plate>upperL",
+          "frames": 9,
+          "vertices": 27,
+          "deepestM": 0.0371,
+          "at": 0.75
+        },
+        {
+          "clip": "profGather",
+          "pair": "plate>upperR",
+          "frames": 6,
+          "vertices": 15,
+          "deepestM": 0.0313,
           "at": 0.75
         },
         {
           "clip": "profSkin",
-          "pair": "plate>upperR",
+          "pair": "plate>upperL",
           "frames": 6,
-          "vertices": 17,
-          "deepestM": 0.0262,
+          "vertices": 18,
+          "deepestM": 0.0371,
           "at": 0
+        },
+        {
+          "clip": "profSkin",
+          "pair": "plate>upperR",
+          "frames": 10,
+          "vertices": 22,
+          "deepestM": 0.0423,
+          "at": 0.75
         },
         {
           "clip": "profHammer",
           "pair": "plate>upperL",
-          "frames": 8,
-          "vertices": 24,
+          "frames": 7,
+          "vertices": 20,
           "deepestM": 0.0296,
           "at": 0.75
         },
         {
           "clip": "profHammer",
           "pair": "plate>upperR",
-          "frames": 6,
-          "vertices": 15,
-          "deepestM": 0.0245,
+          "frames": 10,
+          "vertices": 24,
+          "deepestM": 0.0423,
           "at": 0
         },
         {
@@ -3124,26 +3568,26 @@
         {
           "clip": "profStitch",
           "pair": "plate>upperR",
-          "frames": 7,
-          "vertices": 19,
-          "deepestM": 0.0306,
-          "at": 0.75
+          "frames": 4,
+          "vertices": 12,
+          "deepestM": 0.0304,
+          "at": 0.25
         },
         {
           "clip": "profStir",
           "pair": "plate>upperL",
           "frames": 8,
-          "vertices": 16,
-          "deepestM": 0.0174,
-          "at": 0.75
+          "vertices": 18,
+          "deepestM": 0.0314,
+          "at": 0
         },
         {
           "clip": "profStir",
           "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 24,
-          "deepestM": 0.0267,
-          "at": 0
+          "frames": 5,
+          "vertices": 15,
+          "deepestM": 0.028,
+          "at": 0.5
         },
         {
           "clip": "seated",
@@ -3156,57 +3600,73 @@
         {
           "clip": "seated",
           "pair": "plate>upperR",
-          "frames": 14,
-          "vertices": 54,
+          "frames": 13,
+          "vertices": 51,
           "deepestM": 0.0398,
           "at": 0.75
         },
         {
           "clip": "drive",
           "pair": "plate>upperL",
-          "frames": 12,
-          "vertices": 56,
+          "frames": 13,
+          "vertices": 58,
           "deepestM": 0.0508,
-          "at": 0
+          "at": 0.25
         },
         {
           "clip": "drive",
           "pair": "plate>upperR",
-          "frames": 12,
-          "vertices": 56,
+          "frames": 13,
+          "vertices": 58,
           "deepestM": 0.0508,
-          "at": 0
+          "at": 0.25
         },
         {
           "clip": "drive",
           "pair": "heldR>foreL",
-          "frames": 8,
-          "vertices": 56,
+          "frames": 6,
+          "vertices": 42,
           "deepestM": 0.0317,
           "at": 0.75
+        },
+        {
+          "clip": "drive",
+          "pair": "heldL>thighL",
+          "frames": 6,
+          "vertices": 36,
+          "deepestM": 0.0131,
+          "at": 0.25
         }
       ],
       "skirtEvents": []
     },
     {
       "name": "heavy-cape-twohand",
-      "triangles": 9244,
+      "triangles": 9504,
       "bodyEvents": [
         {
           "clip": "idle",
           "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 12,
-          "deepestM": 0.0308,
+          "frames": 5,
+          "vertices": 16,
+          "deepestM": 0.047,
           "at": 0
         },
         {
           "clip": "idle",
           "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 9,
-          "deepestM": 0.0299,
-          "at": 0.75
+          "frames": 5,
+          "vertices": 13,
+          "deepestM": 0.047,
+          "at": 0
+        },
+        {
+          "clip": "idle",
+          "pair": "heldR>thighR",
+          "frames": 2,
+          "vertices": 38,
+          "deepestM": 0.0325,
+          "at": 0
         },
         {
           "clip": "ready",
@@ -3220,7 +3680,7 @@
           "clip": "ready",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 24,
+          "vertices": 23,
           "deepestM": 0.0542,
           "at": 0.25
         },
@@ -3228,7 +3688,7 @@
           "clip": "walk",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 17,
+          "vertices": 16,
           "deepestM": 0.0609,
           "at": 0
         },
@@ -3236,7 +3696,7 @@
           "clip": "walk",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 15,
+          "vertices": 14,
           "deepestM": 0.0542,
           "at": 0
         },
@@ -3244,81 +3704,81 @@
           "clip": "run",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 9,
-          "deepestM": 0.03,
-          "at": 0.75
+          "vertices": 7,
+          "deepestM": 0.0292,
+          "at": 0.5
         },
         {
           "clip": "run",
           "pair": "plate>upperR",
           "frames": 4,
           "vertices": 9,
-          "deepestM": 0.0299,
-          "at": 0.5
+          "deepestM": 0.03,
+          "at": 0.25
         },
         {
           "clip": "attack",
           "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 12,
-          "deepestM": 0.0529,
-          "at": 0.24
+          "frames": 5,
+          "vertices": 17,
+          "deepestM": 0.0494,
+          "at": 0.49
         },
         {
           "clip": "attack",
           "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 11,
-          "deepestM": 0.0529,
-          "at": 0.24
-        },
-        {
-          "clip": "cast",
-          "pair": "plate>upperL",
-          "frames": 7,
-          "vertices": 24,
-          "deepestM": 0.0498,
+          "frames": 5,
+          "vertices": 18,
+          "deepestM": 0.0494,
           "at": 0.49
         },
         {
           "clip": "cast",
+          "pair": "plate>upperL",
+          "frames": 5,
+          "vertices": 17,
+          "deepestM": 0.0438,
+          "at": 0
+        },
+        {
+          "clip": "cast",
           "pair": "plate>upperR",
-          "frames": 7,
-          "vertices": 24,
-          "deepestM": 0.0498,
-          "at": 0.49
+          "frames": 5,
+          "vertices": 17,
+          "deepestM": 0.0438,
+          "at": 0
         },
         {
           "clip": "hit",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 10,
+          "vertices": 8,
           "deepestM": 0.0316,
-          "at": 0
+          "at": 0.73
         },
         {
           "clip": "hit",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 10,
+          "vertices": 8,
           "deepestM": 0.0316,
-          "at": 0
+          "at": 0.73
         },
         {
           "clip": "guard",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 32,
+          "vertices": 27,
           "deepestM": 0.0567,
-          "at": 0
+          "at": 0.25
         },
         {
           "clip": "guard",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 24,
+          "vertices": 21,
           "deepestM": 0.048,
-          "at": 0
+          "at": 0.25
         },
         {
           "clip": "wave",
@@ -3331,8 +3791,8 @@
         {
           "clip": "wave",
           "pair": "plate>upperR",
-          "frames": 2,
-          "vertices": 7,
+          "frames": 1,
+          "vertices": 6,
           "deepestM": 0.048,
           "at": 0
         },
@@ -3340,192 +3800,192 @@
           "clip": "talk",
           "pair": "plate>upperL",
           "frames": 5,
-          "vertices": 15,
+          "vertices": 14,
           "deepestM": 0.0395,
-          "at": 0.75
+          "at": 0.25
         },
         {
           "clip": "talk",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 13,
+          "vertices": 11,
           "deepestM": 0.0396,
-          "at": 0.25
+          "at": 0.75
         },
         {
           "clip": "jump",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 10,
-          "deepestM": 0.0316,
-          "at": 0
-        },
-        {
-          "clip": "jump",
-          "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 10,
-          "deepestM": 0.0316,
-          "at": 0
-        },
-        {
-          "clip": "dead",
-          "pair": "plate>upperL",
-          "frames": 8,
-          "vertices": 16,
-          "deepestM": 0.0379,
-          "at": 0
-        },
-        {
-          "clip": "dead",
-          "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 16,
-          "deepestM": 0.0379,
-          "at": 0
-        },
-        {
-          "clip": "swim",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 10,
-          "deepestM": 0.0348,
-          "at": 0.5
-        },
-        {
-          "clip": "swim",
-          "pair": "plate>upperR",
-          "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0069,
-          "at": 0
-        },
-        {
-          "clip": "swimBack",
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 9,
-          "deepestM": 0.0331,
+          "deepestM": 0.0314,
           "at": 0
+        },
+        {
+          "clip": "jump",
+          "pair": "plate>upperR",
+          "frames": 5,
+          "vertices": 11,
+          "deepestM": 0.0396,
+          "at": 0
+        },
+        {
+          "clip": "dead",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 9,
+          "deepestM": 0.0371,
+          "at": 0.24
+        },
+        {
+          "clip": "dead",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 9,
+          "deepestM": 0.0367,
+          "at": 0.24
+        },
+        {
+          "clip": "swim",
+          "pair": "plate>upperL",
+          "frames": 2,
+          "vertices": 5,
+          "deepestM": 0.0329,
+          "at": 0.25
+        },
+        {
+          "clip": "swim",
+          "pair": "plate>upperR",
+          "frames": 2,
+          "vertices": 5,
+          "deepestM": 0.0329,
+          "at": 0.75
         },
         {
           "clip": "swimBack",
           "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 9,
+          "deepestM": 0.0329,
+          "at": 0
+        },
+        {
+          "clip": "swimBack",
+          "pair": "plate>upperL",
           "frames": 3,
           "vertices": 6,
-          "deepestM": 0.0212,
-          "at": 0.25
+          "deepestM": 0.0296,
+          "at": 0.5
         },
         {
           "clip": "swimSide",
           "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 6,
+          "frames": 3,
+          "vertices": 5,
+          "deepestM": 0.0166,
+          "at": 0.25
+        },
+        {
+          "clip": "swimSide",
+          "pair": "plate>upperR",
+          "frames": 3,
+          "vertices": 5,
           "deepestM": 0.0166,
           "at": 0.75
         },
         {
-          "clip": "swimSide",
+          "clip": "slash",
           "pair": "plate>upperR",
-          "frames": 1,
-          "vertices": 1,
-          "deepestM": 0.0058,
-          "at": 0
+          "frames": 4,
+          "vertices": 8,
+          "deepestM": 0.0175,
+          "at": 0.73
         },
         {
           "clip": "slash",
           "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.023,
-          "at": 0
-        },
-        {
-          "clip": "slash",
-          "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 9,
-          "deepestM": 0.038,
-          "at": 0
+          "frames": 3,
+          "vertices": 6,
+          "deepestM": 0.0233,
+          "at": 0.73
         },
         {
           "clip": "slashBack",
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 20,
-          "deepestM": 0.052,
-          "at": 0.24
+          "deepestM": 0.0523,
+          "at": 0.73
         },
         {
           "clip": "slashBack",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 6,
-          "deepestM": 0.0273,
+          "vertices": 7,
+          "deepestM": 0.0275,
           "at": 0.73
         },
         {
           "clip": "thrust",
           "pair": "plate>upperL",
-          "frames": 6,
-          "vertices": 14,
-          "deepestM": 0.0459,
+          "frames": 5,
+          "vertices": 15,
+          "deepestM": 0.0523,
           "at": 0
         },
         {
           "clip": "thrust",
           "pair": "plate>upperR",
           "frames": 5,
-          "vertices": 14,
-          "deepestM": 0.0392,
-          "at": 0
+          "vertices": 13,
+          "deepestM": 0.0365,
+          "at": 0.24
         },
         {
           "clip": "overhead",
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 11,
-          "deepestM": 0.0312,
-          "at": 0.73
+          "deepestM": 0.0345,
+          "at": 0.49
         },
         {
           "clip": "overhead",
           "pair": "plate>upperR",
-          "frames": 2,
-          "vertices": 6,
-          "deepestM": 0.0166,
-          "at": 0
+          "frames": 3,
+          "vertices": 7,
+          "deepestM": 0.0229,
+          "at": 0.73
         },
         {
           "clip": "sweep",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 37,
-          "deepestM": 0.0561,
-          "at": 0.73
+          "vertices": 31,
+          "deepestM": 0.0576,
+          "at": 0.24
         },
         {
           "clip": "sweep",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 37,
-          "deepestM": 0.0568,
+          "vertices": 28,
+          "deepestM": 0.0584,
           "at": 0.49
         },
         {
           "clip": "jab",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 19,
-          "deepestM": 0.0561,
+          "vertices": 18,
+          "deepestM": 0.0435,
           "at": 0
         },
         {
           "clip": "jab",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 20,
-          "deepestM": 0.053,
+          "vertices": 18,
+          "deepestM": 0.0524,
           "at": 0
         },
         {
@@ -3540,7 +4000,7 @@
           "clip": "arcCut",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 7,
+          "vertices": 6,
           "deepestM": 0.0357,
           "at": 0
         },
@@ -3548,81 +4008,73 @@
           "clip": "slam",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 18,
-          "deepestM": 0.0563,
-          "at": 0
+          "vertices": 19,
+          "deepestM": 0.0521,
+          "at": 0.49
         },
         {
           "clip": "slam",
           "pair": "plate>upperR",
           "frames": 5,
-          "vertices": 16,
-          "deepestM": 0.0631,
-          "at": 0
-        },
-        {
-          "clip": "slam",
-          "pair": "back>upperL",
-          "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0077,
+          "vertices": 17,
+          "deepestM": 0.0586,
           "at": 0.49
         },
         {
           "clip": "lunge",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0458,
-          "at": 0.24
+          "vertices": 13,
+          "deepestM": 0.0451,
+          "at": 0
         },
         {
           "clip": "lunge",
           "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 9,
-          "deepestM": 0.0308,
-          "at": 0.24
-        },
-        {
-          "clip": "shoot",
-          "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0071,
-          "at": 0.73
+          "frames": 5,
+          "vertices": 15,
+          "deepestM": 0.0438,
+          "at": 0
         },
         {
           "clip": "shoot",
           "pair": "plate>upperL",
-          "frames": 3,
-          "vertices": 9,
+          "frames": 4,
+          "vertices": 10,
           "deepestM": 0.0148,
           "at": 0.73
         },
         {
           "clip": "shoot",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 7,
+          "deepestM": 0.0106,
+          "at": 0
+        },
+        {
+          "clip": "shoot",
           "pair": "heldR>head",
-          "frames": 9,
-          "vertices": 99,
-          "deepestM": 0.0676,
-          "at": 0.73
+          "frames": 8,
+          "vertices": 86,
+          "deepestM": 0.0699,
+          "at": 0.49
         },
         {
           "clip": "reload",
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 12,
-          "deepestM": 0.0348,
-          "at": 0
+          "deepestM": 0.0319,
+          "at": 0.24
         },
         {
           "clip": "reload",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 11,
-          "deepestM": 0.0349,
-          "at": 0
+          "vertices": 7,
+          "deepestM": 0.0253,
+          "at": 0.24
         },
         {
           "clip": "castPoint",
@@ -3630,23 +4082,23 @@
           "frames": 4,
           "vertices": 12,
           "deepestM": 0.0343,
-          "at": 0
+          "at": 0.24
         },
         {
           "clip": "castPoint",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 10,
-          "deepestM": 0.0301,
+          "vertices": 9,
+          "deepestM": 0.0249,
           "at": 0
         },
         {
           "clip": "castStaff",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 4,
-          "deepestM": 0.0131,
-          "at": 0.49
+          "vertices": 6,
+          "deepestM": 0.0343,
+          "at": 0
         },
         {
           "clip": "castStaff",
@@ -3654,87 +4106,87 @@
           "frames": 4,
           "vertices": 9,
           "deepestM": 0.0192,
-          "at": 0
+          "at": 0.24
         },
         {
           "clip": "channel",
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 4,
-          "deepestM": 0.0106,
-          "at": 0.5
+          "deepestM": 0.0117,
+          "at": 0
         },
         {
           "clip": "channel",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 12,
-          "deepestM": 0.0169,
-          "at": 0.25
+          "vertices": 11,
+          "deepestM": 0.0177,
+          "at": 0
         },
         {
           "clip": "boat",
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 7,
-          "deepestM": 0.0246,
-          "at": 0.75
+          "deepestM": 0.0286,
+          "at": 0.25
         },
         {
           "clip": "boat",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 9,
-          "deepestM": 0.0286,
+          "vertices": 11,
+          "deepestM": 0.0374,
+          "at": 0.75
+        },
+        {
+          "clip": "sit",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 8,
+          "deepestM": 0.0289,
           "at": 0.25
         },
         {
           "clip": "sit",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0289,
-          "at": 0
-        },
-        {
-          "clip": "sit",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0289,
+          "vertices": 9,
+          "deepestM": 0.0374,
           "at": 0
         },
         {
           "clip": "ride",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 16,
+          "vertices": 14,
           "deepestM": 0.0434,
-          "at": 0
+          "at": 0.25
         },
         {
           "clip": "ride",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 16,
+          "vertices": 14,
           "deepestM": 0.0434,
-          "at": 0
+          "at": 0.25
         },
         {
           "clip": "rideGallop",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 20,
-          "deepestM": 0.0253,
-          "at": 0.5
+          "vertices": 19,
+          "deepestM": 0.0434,
+          "at": 0
         },
         {
           "clip": "rideGallop",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 20,
-          "deepestM": 0.0253,
-          "at": 0.5
+          "vertices": 19,
+          "deepestM": 0.0434,
+          "at": 0
         },
         {
           "clip": "pickSwing",
@@ -3748,159 +4200,159 @@
           "clip": "pickSwing",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 14,
-          "deepestM": 0.0459,
-          "at": 0.25
+          "vertices": 15,
+          "deepestM": 0.0364,
+          "at": 0.75
         },
         {
           "clip": "chopSwing",
-          "pair": "plate>upperL",
-          "frames": 3,
-          "vertices": 9,
-          "deepestM": 0.0426,
-          "at": 0.25
-        },
-        {
-          "clip": "chopSwing",
-          "pair": "plate>upperR",
-          "frames": 2,
-          "vertices": 6,
-          "deepestM": 0.0412,
-          "at": 0.25
-        },
-        {
-          "clip": "forage",
-          "pair": "plate>upperL",
-          "frames": 5,
-          "vertices": 14,
-          "deepestM": 0.041,
-          "at": 0
-        },
-        {
-          "clip": "forage",
-          "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 18,
-          "deepestM": 0.041,
-          "at": 0
-        },
-        {
-          "clip": "chop",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 9,
-          "deepestM": 0.0307,
-          "at": 0.73
-        },
-        {
-          "clip": "chop",
-          "pair": "plate>upperR",
-          "frames": 3,
-          "vertices": 8,
-          "deepestM": 0.0476,
-          "at": 0
-        },
-        {
-          "clip": "hack",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 12,
-          "deepestM": 0.0311,
-          "at": 0.73
-        },
-        {
-          "clip": "hack",
-          "pair": "plate>upperR",
-          "frames": 3,
-          "vertices": 9,
-          "deepestM": 0.0263,
-          "at": 0
-        },
-        {
-          "clip": "smash",
-          "pair": "plate>upperL",
-          "frames": 5,
-          "vertices": 13,
-          "deepestM": 0.0405,
-          "at": 0.24
-        },
-        {
-          "clip": "smash",
-          "pair": "plate>upperR",
-          "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0203,
-          "at": 0.24
-        },
-        {
-          "clip": "uppercut",
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 11,
-          "deepestM": 0.0316,
+          "deepestM": 0.0341,
+          "at": 0
+        },
+        {
+          "clip": "chopSwing",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 11,
+          "deepestM": 0.0364,
+          "at": 0
+        },
+        {
+          "clip": "forage",
+          "pair": "plate>upperL",
+          "frames": 6,
+          "vertices": 15,
+          "deepestM": 0.041,
+          "at": 0.5
+        },
+        {
+          "clip": "forage",
+          "pair": "plate>upperR",
+          "frames": 6,
+          "vertices": 15,
+          "deepestM": 0.041,
+          "at": 0.5
+        },
+        {
+          "clip": "chop",
+          "pair": "plate>upperL",
+          "frames": 5,
+          "vertices": 12,
+          "deepestM": 0.0362,
+          "at": 0
+        },
+        {
+          "clip": "chop",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 12,
+          "deepestM": 0.0441,
+          "at": 0.73
+        },
+        {
+          "clip": "hack",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 12,
+          "deepestM": 0.0348,
+          "at": 0
+        },
+        {
+          "clip": "hack",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 9,
+          "deepestM": 0.0441,
+          "at": 0
+        },
+        {
+          "clip": "smash",
+          "pair": "plate>upperL",
+          "frames": 5,
+          "vertices": 12,
+          "deepestM": 0.0337,
+          "at": 0.49
+        },
+        {
+          "clip": "smash",
+          "pair": "plate>upperR",
+          "frames": 3,
+          "vertices": 5,
+          "deepestM": 0.0315,
           "at": 0.73
         },
         {
           "clip": "uppercut",
+          "pair": "plate>upperL",
+          "frames": 5,
+          "vertices": 13,
+          "deepestM": 0.0318,
+          "at": 0
+        },
+        {
+          "clip": "uppercut",
           "pair": "plate>upperR",
-          "frames": 3,
-          "vertices": 6,
-          "deepestM": 0.0219,
-          "at": 0.49
+          "frames": 4,
+          "vertices": 11,
+          "deepestM": 0.0315,
+          "at": 0
         },
         {
           "clip": "stab",
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 12,
-          "deepestM": 0.0317,
+          "deepestM": 0.0321,
           "at": 0.73
         },
         {
           "clip": "stab",
           "pair": "plate>upperR",
-          "frames": 5,
-          "vertices": 17,
-          "deepestM": 0.0414,
-          "at": 0
+          "frames": 4,
+          "vertices": 15,
+          "deepestM": 0.0301,
+          "at": 0.73
         },
         {
           "clip": "flurry",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0242,
+          "vertices": 9,
+          "deepestM": 0.0321,
           "at": 0
         },
         {
           "clip": "flurry",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0242,
+          "vertices": 13,
+          "deepestM": 0.0301,
           "at": 0
         },
         {
           "clip": "bash",
           "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 26,
-          "deepestM": 0.0421,
+          "frames": 5,
+          "vertices": 22,
+          "deepestM": 0.0449,
           "at": 0.24
         },
         {
           "clip": "bash",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0247,
-          "at": 0
+          "vertices": 9,
+          "deepestM": 0.0294,
+          "at": 0.73
         },
         {
           "clip": "block",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 31,
+          "vertices": 30,
           "deepestM": 0.0567,
           "at": 0.25
         },
@@ -3924,7 +4376,7 @@
           "clip": "parry",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 25,
+          "vertices": 26,
           "deepestM": 0.048,
           "at": 0
         },
@@ -3933,24 +4385,24 @@
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 9,
-          "deepestM": 0.038,
+          "deepestM": 0.0316,
           "at": 0
         },
         {
           "clip": "offSlash",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 12,
-          "deepestM": 0.0311,
-          "at": 0.73
+          "vertices": 16,
+          "deepestM": 0.0357,
+          "at": 0
         },
         {
           "clip": "offThrust",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 11,
-          "deepestM": 0.0335,
-          "at": 0
+          "vertices": 10,
+          "deepestM": 0.0313,
+          "at": 0.24
         },
         {
           "clip": "offThrust",
@@ -3963,226 +4415,226 @@
         {
           "clip": "crossSlash",
           "pair": "plate>upperL",
-          "frames": 5,
-          "vertices": 16,
-          "deepestM": 0.0418,
-          "at": 0
+          "frames": 4,
+          "vertices": 10,
+          "deepestM": 0.0321,
+          "at": 0.24
         },
         {
           "clip": "crossSlash",
           "pair": "plate>upperR",
-          "frames": 5,
-          "vertices": 16,
-          "deepestM": 0.0418,
-          "at": 0
+          "frames": 4,
+          "vertices": 10,
+          "deepestM": 0.0321,
+          "at": 0.24
         },
         {
           "clip": "twinCleave",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 10,
+          "deepestM": 0.0437,
+          "at": 0.24
+        },
+        {
+          "clip": "twinCleave",
+          "pair": "plate>upperR",
+          "frames": 5,
+          "vertices": 11,
+          "deepestM": 0.0299,
+          "at": 0.49
+        },
+        {
+          "clip": "twinSlam",
+          "pair": "plate>upperL",
+          "frames": 6,
+          "vertices": 20,
+          "deepestM": 0.0489,
+          "at": 0.49
+        },
+        {
+          "clip": "twinSlam",
+          "pair": "plate>upperR",
+          "frames": 6,
+          "vertices": 20,
+          "deepestM": 0.0489,
+          "at": 0.49
+        },
+        {
+          "clip": "spinSweep",
+          "pair": "plate>upperL",
+          "frames": 5,
+          "vertices": 12,
+          "deepestM": 0.0438,
+          "at": 0
+        },
+        {
+          "clip": "spinSweep",
+          "pair": "plate>upperR",
+          "frames": 5,
+          "vertices": 12,
+          "deepestM": 0.0438,
+          "at": 0
+        },
+        {
+          "clip": "thrust2h",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 28,
+          "deepestM": 0.0582,
+          "at": 0.73
+        },
+        {
+          "clip": "thrust2h",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 22,
+          "deepestM": 0.0608,
+          "at": 0.49
+        },
+        {
+          "clip": "punch",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 20,
+          "deepestM": 0.0582,
+          "at": 0
+        },
+        {
+          "clip": "punch",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 17,
+          "deepestM": 0.0559,
+          "at": 0
+        },
+        {
+          "clip": "kick",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 10,
+          "deepestM": 0.0367,
+          "at": 0
+        },
+        {
+          "clip": "kick",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 11,
+          "deepestM": 0.0321,
+          "at": 0.73
+        },
+        {
+          "clip": "throw",
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 14,
-          "deepestM": 0.0437,
+          "deepestM": 0.0414,
           "at": 0.73
-        },
-        {
-          "clip": "twinCleave",
-          "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0407,
-          "at": 0.73
-        },
-        {
-          "clip": "twinSlam",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 15,
-          "deepestM": 0.0485,
-          "at": 0.24
-        },
-        {
-          "clip": "twinSlam",
-          "pair": "plate>upperR",
-          "frames": 5,
-          "vertices": 16,
-          "deepestM": 0.0485,
-          "at": 0.24
-        },
-        {
-          "clip": "spinSweep",
-          "pair": "plate>upperL",
-          "frames": 5,
-          "vertices": 11,
-          "deepestM": 0.0418,
-          "at": 0
-        },
-        {
-          "clip": "spinSweep",
-          "pair": "plate>upperR",
-          "frames": 5,
-          "vertices": 10,
-          "deepestM": 0.0418,
-          "at": 0
-        },
-        {
-          "clip": "thrust2h",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 35,
-          "deepestM": 0.058,
-          "at": 0.73
-        },
-        {
-          "clip": "thrust2h",
-          "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 30,
-          "deepestM": 0.0608,
-          "at": 0.73
-        },
-        {
-          "clip": "punch",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 15,
-          "deepestM": 0.0367,
-          "at": 0.74
-        },
-        {
-          "clip": "punch",
-          "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 12,
-          "deepestM": 0.0365,
-          "at": 0.24
-        },
-        {
-          "clip": "kick",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0207,
-          "at": 0
-        },
-        {
-          "clip": "kick",
-          "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0232,
-          "at": 0
-        },
-        {
-          "clip": "throw",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 13,
-          "deepestM": 0.0401,
-          "at": 0.24
         },
         {
           "clip": "throw",
           "pair": "plate>upperR",
-          "frames": 2,
-          "vertices": 4,
-          "deepestM": 0.0278,
-          "at": 0.24
+          "frames": 4,
+          "vertices": 7,
+          "deepestM": 0.0321,
+          "at": 0
         },
         {
           "clip": "castBook",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 24,
+          "vertices": 25,
           "deepestM": 0.043,
           "at": 0.24
         },
         {
           "clip": "castBook",
           "pair": "plate>upperR",
-          "frames": 3,
-          "vertices": 7,
-          "deepestM": 0.0382,
+          "frames": 4,
+          "vertices": 11,
+          "deepestM": 0.022,
+          "at": 0.49
+        },
+        {
+          "clip": "whirl",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 10,
+          "deepestM": 0.043,
+          "at": 0
+        },
+        {
+          "clip": "whirl",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 6,
+          "deepestM": 0.014,
+          "at": 0
+        },
+        {
+          "clip": "cheer",
+          "pair": "plate>upperL",
+          "frames": 1,
+          "vertices": 1,
+          "deepestM": 0.0114,
+          "at": 0
+        },
+        {
+          "clip": "cheer",
+          "pair": "plate>upperR",
+          "frames": 1,
+          "vertices": 1,
+          "deepestM": 0.0071,
+          "at": 0
+        },
+        {
+          "clip": "bowGreet",
+          "pair": "plate>upperL",
+          "frames": 5,
+          "vertices": 11,
+          "deepestM": 0.0273,
           "at": 0.24
         },
         {
-          "clip": "whirl",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 4,
-          "deepestM": 0.0114,
-          "at": 0.75
-        },
-        {
-          "clip": "whirl",
-          "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 4,
-          "deepestM": 0.0071,
-          "at": 0.75
-        },
-        {
-          "clip": "cheer",
-          "pair": "plate>upperL",
-          "frames": 1,
-          "vertices": 1,
-          "deepestM": 0.0114,
-          "at": 0
-        },
-        {
-          "clip": "cheer",
-          "pair": "plate>upperR",
-          "frames": 1,
-          "vertices": 1,
-          "deepestM": 0.0071,
-          "at": 0
-        },
-        {
-          "clip": "bowGreet",
-          "pair": "plate>upperL",
-          "frames": 8,
-          "vertices": 25,
-          "deepestM": 0.047,
-          "at": 0
-        },
-        {
           "clip": "bowGreet",
           "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 21,
-          "deepestM": 0.0482,
-          "at": 0.73
+          "frames": 3,
+          "vertices": 17,
+          "deepestM": 0.033,
+          "at": 0.24
         },
         {
           "clip": "point",
           "pair": "plate>upperL",
           "frames": 8,
-          "vertices": 17,
+          "vertices": 16,
           "deepestM": 0.0379,
           "at": 0.24
         },
         {
           "clip": "point",
           "pair": "plate>upperR",
-          "frames": 6,
-          "vertices": 19,
-          "deepestM": 0.0482,
+          "frames": 4,
+          "vertices": 15,
+          "deepestM": 0.0288,
           "at": 0
         },
         {
           "clip": "shrug",
           "pair": "plate>upperL",
-          "frames": 7,
-          "vertices": 17,
-          "deepestM": 0.0418,
-          "at": 0.24
+          "frames": 5,
+          "vertices": 11,
+          "deepestM": 0.0379,
+          "at": 0
         },
         {
           "clip": "shrug",
           "pair": "plate>upperR",
-          "frames": 7,
-          "vertices": 17,
-          "deepestM": 0.0418,
-          "at": 0.24
+          "frames": 4,
+          "vertices": 10,
+          "deepestM": 0.0309,
+          "at": 0.73
         },
         {
           "clip": "nod",
@@ -4219,17 +4671,17 @@
         {
           "clip": "laugh",
           "pair": "plate>upperL",
-          "frames": 5,
-          "vertices": 14,
-          "deepestM": 0.0422,
+          "frames": 4,
+          "vertices": 12,
+          "deepestM": 0.0388,
           "at": 0.24
         },
         {
           "clip": "laugh",
           "pair": "plate>upperR",
-          "frames": 5,
-          "vertices": 14,
-          "deepestM": 0.0422,
+          "frames": 4,
+          "vertices": 12,
+          "deepestM": 0.0388,
           "at": 0.24
         },
         {
@@ -4252,161 +4704,185 @@
           "clip": "salute",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 12,
+          "vertices": 14,
           "deepestM": 0.0316,
           "at": 0.74
         },
         {
           "clip": "salute",
           "pair": "plate>upperR",
-          "frames": 5,
-          "vertices": 12,
-          "deepestM": 0.0418,
+          "frames": 1,
+          "vertices": 5,
+          "deepestM": 0.0239,
           "at": 0
         },
         {
           "clip": "kneel",
           "pair": "plate>upperL",
-          "frames": 8,
-          "vertices": 22,
-          "deepestM": 0.0477,
-          "at": 0.75
-        },
-        {
-          "clip": "kneel",
-          "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 20,
-          "deepestM": 0.043,
-          "at": 0.75
-        },
-        {
-          "clip": "sitGround",
-          "pair": "plate>upperL",
-          "frames": 8,
-          "vertices": 27,
-          "deepestM": 0.0519,
-          "at": 0.75
-        },
-        {
-          "clip": "sitGround",
-          "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 26,
-          "deepestM": 0.0519,
-          "at": 0.75
-        },
-        {
-          "clip": "pray",
-          "pair": "plate>upperL",
-          "frames": 8,
-          "vertices": 21,
-          "deepestM": 0.0477,
-          "at": 0.75
-        },
-        {
-          "clip": "pray",
-          "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 21,
-          "deepestM": 0.0477,
-          "at": 0.75
-        },
-        {
-          "clip": "dance",
-          "pair": "plate>upperL",
-          "frames": 5,
-          "vertices": 11,
-          "deepestM": 0.0477,
-          "at": 0
-        },
-        {
-          "clip": "dance",
-          "pair": "plate>upperR",
-          "frames": 5,
-          "vertices": 12,
-          "deepestM": 0.0477,
-          "at": 0
-        },
-        {
-          "clip": "lookAround",
-          "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 12,
-          "deepestM": 0.0316,
-          "at": 0.75
-        },
-        {
-          "clip": "lookAround",
-          "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 12,
-          "deepestM": 0.0362,
-          "at": 0.75
-        },
-        {
-          "clip": "crossArms",
-          "pair": "plate>upperL",
-          "frames": 8,
-          "vertices": 21,
-          "deepestM": 0.0475,
-          "at": 0.75
-        },
-        {
-          "clip": "crossArms",
-          "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 21,
-          "deepestM": 0.0479,
-          "at": 0.75
-        },
-        {
-          "clip": "stretch",
-          "pair": "plate>upperL",
-          "frames": 7,
-          "vertices": 16,
-          "deepestM": 0.0475,
-          "at": 0
-        },
-        {
-          "clip": "stretch",
-          "pair": "plate>upperR",
-          "frames": 7,
-          "vertices": 16,
-          "deepestM": 0.0479,
-          "at": 0
-        },
-        {
-          "clip": "drink",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 12,
-          "deepestM": 0.0316,
-          "at": 0.73
-        },
-        {
-          "clip": "drink",
-          "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 20,
-          "deepestM": 0.0433,
-          "at": 0.73
-        },
-        {
-          "clip": "sleep",
-          "pair": "plate>upperL",
-          "frames": 7,
-          "vertices": 23,
-          "deepestM": 0.0467,
+          "vertices": 13,
+          "deepestM": 0.0416,
           "at": 0.25
         },
         {
+          "clip": "kneel",
+          "pair": "plate>upperR",
+          "frames": 6,
+          "vertices": 15,
+          "deepestM": 0.0455,
+          "at": 0.25
+        },
+        {
+          "clip": "sitGround",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 16,
+          "deepestM": 0.0397,
+          "at": 0
+        },
+        {
+          "clip": "sitGround",
+          "pair": "plate>upperR",
+          "frames": 5,
+          "vertices": 18,
+          "deepestM": 0.0453,
+          "at": 0
+        },
+        {
+          "clip": "pray",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 22,
+          "deepestM": 0.0278,
+          "at": 0.25
+        },
+        {
+          "clip": "pray",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 22,
+          "deepestM": 0.0278,
+          "at": 0.25
+        },
+        {
+          "clip": "dance",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 12,
+          "deepestM": 0.0278,
+          "at": 0
+        },
+        {
+          "clip": "dance",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 12,
+          "deepestM": 0.0278,
+          "at": 0
+        },
+        {
+          "clip": "lookAround",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 11,
+          "deepestM": 0.0316,
+          "at": 0.75
+        },
+        {
+          "clip": "lookAround",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 11,
+          "deepestM": 0.0346,
+          "at": 0.25
+        },
+        {
+          "clip": "crossArms",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 21,
+          "deepestM": 0.0358,
+          "at": 0.75
+        },
+        {
+          "clip": "crossArms",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 21,
+          "deepestM": 0.0384,
+          "at": 0.75
+        },
+        {
+          "clip": "crossArms",
+          "pair": "back>foreL",
+          "frames": 3,
+          "vertices": 6,
+          "deepestM": 0.0058,
+          "at": 0.25
+        },
+        {
+          "clip": "stretch",
+          "pair": "plate>upperL",
+          "frames": 1,
+          "vertices": 6,
+          "deepestM": 0.0358,
+          "at": 0
+        },
+        {
+          "clip": "stretch",
+          "pair": "plate>upperR",
+          "frames": 1,
+          "vertices": 6,
+          "deepestM": 0.0384,
+          "at": 0
+        },
+        {
+          "clip": "stretch",
+          "pair": "back>foreL",
+          "frames": 1,
+          "vertices": 2,
+          "deepestM": 0.0058,
+          "at": 0
+        },
+        {
+          "clip": "drink",
+          "pair": "plate>upperL",
+          "frames": 3,
+          "vertices": 9,
+          "deepestM": 0.0316,
+          "at": 0.73
+        },
+        {
+          "clip": "drink",
+          "pair": "plate>upperR",
+          "frames": 3,
+          "vertices": 14,
+          "deepestM": 0.0449,
+          "at": 0.24
+        },
+        {
+          "clip": "drink",
+          "pair": "back>foreR",
+          "frames": 1,
+          "vertices": 4,
+          "deepestM": 0.01,
+          "at": 0.49
+        },
+        {
+          "clip": "sleep",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 12,
+          "deepestM": 0.0316,
+          "at": 0
+        },
+        {
           "clip": "sleep",
           "pair": "plate>upperR",
-          "frames": 8,
-          "vertices": 19,
-          "deepestM": 0.0433,
-          "at": 0
+          "frames": 4,
+          "vertices": 16,
+          "deepestM": 0.041,
+          "at": 0.25
         },
         {
           "clip": "lutePlay",
@@ -4420,16 +4896,16 @@
           "clip": "lutePlay",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0278,
-          "at": 0.75
+          "vertices": 10,
+          "deepestM": 0.0403,
+          "at": 0
         },
         {
           "clip": "sprint",
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 7,
-          "deepestM": 0.0286,
+          "deepestM": 0.0316,
           "at": 0
         },
         {
@@ -4437,40 +4913,40 @@
           "pair": "plate>upperR",
           "frames": 4,
           "vertices": 9,
-          "deepestM": 0.0299,
+          "deepestM": 0.03,
           "at": 0.25
         },
         {
           "clip": "backpedal",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0274,
-          "at": 0.25
+          "vertices": 9,
+          "deepestM": 0.0349,
+          "at": 0.75
         },
         {
           "clip": "backpedal",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0262,
-          "at": 0
+          "vertices": 9,
+          "deepestM": 0.03,
+          "at": 0.75
         },
         {
           "clip": "strafeL",
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 12,
-          "deepestM": 0.0338,
+          "deepestM": 0.0349,
           "at": 0
         },
         {
           "clip": "strafeL",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0278,
-          "at": 0.75
+          "vertices": 9,
+          "deepestM": 0.03,
+          "at": 0
         },
         {
           "clip": "strafeR",
@@ -4490,81 +4966,81 @@
         },
         {
           "clip": "dualSlashR",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 11,
-          "deepestM": 0.0346,
-          "at": 0
-        },
-        {
-          "clip": "dualSlashR",
-          "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.038,
-          "at": 0
-        },
-        {
-          "clip": "dualSlashL",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.038,
-          "at": 0
-        },
-        {
-          "clip": "dualSlashL",
-          "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 11,
-          "deepestM": 0.0346,
-          "at": 0
-        },
-        {
-          "clip": "dualCross",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 14,
-          "deepestM": 0.0344,
-          "at": 0.25
-        },
-        {
-          "clip": "dualCross",
-          "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 14,
-          "deepestM": 0.0344,
-          "at": 0.25
-        },
-        {
-          "clip": "dualStabR",
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 10,
           "deepestM": 0.0346,
+          "at": 0.24
+        },
+        {
+          "clip": "dualSlashR",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 6,
+          "deepestM": 0.0278,
           "at": 0
+        },
+        {
+          "clip": "dualSlashL",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 6,
+          "deepestM": 0.024,
+          "at": 0
+        },
+        {
+          "clip": "dualSlashL",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 9,
+          "deepestM": 0.0346,
+          "at": 0.24
+        },
+        {
+          "clip": "dualCross",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 8,
+          "deepestM": 0.0396,
+          "at": 0.25
+        },
+        {
+          "clip": "dualCross",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 8,
+          "deepestM": 0.0396,
+          "at": 0.25
+        },
+        {
+          "clip": "dualStabR",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 8,
+          "deepestM": 0.0345,
+          "at": 0.24
         },
         {
           "clip": "dualStabR",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 12,
-          "deepestM": 0.039,
-          "at": 0
+          "vertices": 11,
+          "deepestM": 0.0345,
+          "at": 0.24
         },
         {
           "clip": "dualStabL",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 10,
-          "deepestM": 0.0337,
+          "vertices": 12,
+          "deepestM": 0.0345,
           "at": 0.24
         },
         {
           "clip": "dualStabL",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 10,
+          "vertices": 11,
           "deepestM": 0.0345,
           "at": 0.24
         },
@@ -4572,81 +5048,81 @@
           "clip": "dualFlurry",
           "pair": "plate>upperL",
           "frames": 5,
-          "vertices": 13,
-          "deepestM": 0.0398,
-          "at": 0.73
+          "vertices": 14,
+          "deepestM": 0.0388,
+          "at": 0.49
         },
         {
           "clip": "dualFlurry",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 13,
-          "deepestM": 0.039,
-          "at": 0
+          "vertices": 10,
+          "deepestM": 0.0352,
+          "at": 0.73
         },
         {
           "clip": "twinChopR",
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 12,
-          "deepestM": 0.0316,
-          "at": 0.74
+          "deepestM": 0.0346,
+          "at": 0
         },
         {
           "clip": "twinChopR",
           "pair": "plate>upperR",
-          "frames": 2,
-          "vertices": 4,
-          "deepestM": 0.0278,
-          "at": 0
+          "frames": 5,
+          "vertices": 15,
+          "deepestM": 0.047,
+          "at": 0.49
         },
         {
           "clip": "twinChopL",
           "pair": "plate>upperL",
-          "frames": 2,
-          "vertices": 5,
-          "deepestM": 0.0316,
-          "at": 0
+          "frames": 5,
+          "vertices": 15,
+          "deepestM": 0.047,
+          "at": 0.49
         },
         {
           "clip": "twinChopL",
           "pair": "plate>upperR",
-          "frames": 3,
-          "vertices": 6,
-          "deepestM": 0.0278,
-          "at": 0.74
+          "frames": 5,
+          "vertices": 12,
+          "deepestM": 0.0451,
+          "at": 0
         },
         {
           "clip": "twinCrash",
           "pair": "plate>upperL",
-          "frames": 2,
-          "vertices": 5,
-          "deepestM": 0.0316,
+          "frames": 5,
+          "vertices": 14,
+          "deepestM": 0.045,
           "at": 0
         },
         {
           "clip": "twinCrash",
           "pair": "plate>upperR",
-          "frames": 2,
-          "vertices": 4,
-          "deepestM": 0.0278,
-          "at": 0
+          "frames": 4,
+          "vertices": 10,
+          "deepestM": 0.0409,
+          "at": 0.73
         },
         {
           "clip": "fishCast",
           "pair": "plate>upperL",
-          "frames": 3,
-          "vertices": 9,
-          "deepestM": 0.0384,
-          "at": 0.24
+          "frames": 5,
+          "vertices": 14,
+          "deepestM": 0.0409,
+          "at": 0
         },
         {
           "clip": "fishCast",
           "pair": "plate>upperR",
-          "frames": 2,
-          "vertices": 6,
-          "deepestM": 0.021,
-          "at": 0.24
+          "frames": 4,
+          "vertices": 10,
+          "deepestM": 0.0409,
+          "at": 0
         },
         {
           "clip": "fishWait",
@@ -4661,159 +5137,167 @@
           "pair": "plate>upperR",
           "frames": 4,
           "vertices": 16,
-          "deepestM": 0.0425,
+          "deepestM": 0.0426,
+          "at": 0.25
+        },
+        {
+          "clip": "fishReel",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 21,
+          "deepestM": 0.0414,
           "at": 0.75
         },
         {
           "clip": "fishReel",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 24,
-          "deepestM": 0.0409,
-          "at": 0.25
-        },
-        {
-          "clip": "fishReel",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 11,
-          "deepestM": 0.0353,
+          "vertices": 12,
+          "deepestM": 0.0414,
           "at": 0
         },
         {
           "clip": "fishShow",
           "pair": "plate>upperL",
+          "frames": 1,
+          "vertices": 5,
+          "deepestM": 0.0414,
+          "at": 0
+        },
+        {
+          "clip": "fishShow",
+          "pair": "plate>upperR",
           "frames": 5,
-          "vertices": 14,
-          "deepestM": 0.0418,
+          "vertices": 15,
+          "deepestM": 0.0433,
           "at": 0.24
         },
         {
-          "clip": "fishShow",
+          "clip": "standUp",
           "pair": "plate>upperR",
-          "frames": 7,
-          "vertices": 18,
-          "deepestM": 0.0424,
-          "at": 0.73
+          "frames": 5,
+          "vertices": 13,
+          "deepestM": 0.0426,
+          "at": 0
         },
         {
           "clip": "standUp",
           "pair": "plate>upperL",
-          "frames": 2,
-          "vertices": 3,
-          "deepestM": 0.013,
-          "at": 0.73
-        },
-        {
-          "clip": "standUp",
-          "pair": "plate>upperR",
-          "frames": 2,
-          "vertices": 2,
-          "deepestM": 0.0083,
+          "frames": 4,
+          "vertices": 10,
+          "deepestM": 0.042,
           "at": 0.73
         },
         {
           "clip": "swimCrawl",
           "pair": "plate>upperL",
-          "frames": 2,
-          "vertices": 4,
-          "deepestM": 0.013,
+          "frames": 5,
+          "vertices": 12,
+          "deepestM": 0.042,
           "at": 0
         },
         {
           "clip": "swimCrawl",
           "pair": "plate>upperR",
-          "frames": 2,
-          "vertices": 3,
-          "deepestM": 0.0143,
-          "at": 0.25
+          "frames": 3,
+          "vertices": 8,
+          "deepestM": 0.0423,
+          "at": 0
         },
         {
           "clip": "swimCrawl",
           "pair": "shoulderL>head",
           "frames": 3,
-          "vertices": 12,
-          "deepestM": 0.0369,
+          "vertices": 9,
+          "deepestM": 0.0364,
+          "at": 0.75
+        },
+        {
+          "clip": "swimTread",
+          "pair": "plate>upperR",
+          "frames": 4,
+          "vertices": 8,
+          "deepestM": 0.0157,
+          "at": 0.75
+        },
+        {
+          "clip": "swimTread",
+          "pair": "shoulderL>head",
+          "frames": 1,
+          "vertices": 3,
+          "deepestM": 0.0364,
+          "at": 0
+        },
+        {
+          "clip": "swimTread",
+          "pair": "plate>upperL",
+          "frames": 3,
+          "vertices": 5,
+          "deepestM": 0.0157,
+          "at": 0.75
+        },
+        {
+          "clip": "sitHold",
+          "pair": "plate>upperL",
+          "frames": 4,
+          "vertices": 14,
+          "deepestM": 0.02,
           "at": 0.25
         },
         {
-          "clip": "swimTread",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 4,
-          "deepestM": 0.0081,
-          "at": 0
-        },
-        {
-          "clip": "swimTread",
-          "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 4,
-          "deepestM": 0.0081,
-          "at": 0
-        },
-        {
-          "clip": "sitHold",
-          "pair": "plate>upperL",
-          "frames": 4,
-          "vertices": 16,
-          "deepestM": 0.02,
-          "at": 0
-        },
-        {
           "clip": "sitHold",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 16,
+          "vertices": 14,
           "deepestM": 0.02,
-          "at": 0
+          "at": 0.25
         },
         {
           "clip": "profMine",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 17,
-          "deepestM": 0.0353,
-          "at": 0.5
+          "vertices": 14,
+          "deepestM": 0.0267,
+          "at": 0.25
         },
         {
           "clip": "profMine",
           "pair": "plate>upperR",
-          "frames": 3,
-          "vertices": 9,
-          "deepestM": 0.02,
-          "at": 0
+          "frames": 2,
+          "vertices": 8,
+          "deepestM": 0.0216,
+          "at": 0.75
         },
         {
           "clip": "profChop",
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 20,
-          "deepestM": 0.0264,
-          "at": 0.75
+          "deepestM": 0.0285,
+          "at": 0.5
         },
         {
           "clip": "profChop",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 9,
-          "deepestM": 0.0181,
+          "vertices": 12,
+          "deepestM": 0.0216,
           "at": 0
         },
         {
           "clip": "profGather",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 17,
-          "deepestM": 0.0401,
-          "at": 0.25
+          "vertices": 21,
+          "deepestM": 0.0397,
+          "at": 0.75
         },
         {
           "clip": "profGather",
           "pair": "plate>upperR",
-          "frames": 7,
-          "vertices": 16,
-          "deepestM": 0.0453,
+          "frames": 4,
+          "vertices": 18,
+          "deepestM": 0.0349,
           "at": 0.75
         },
         {
@@ -4821,31 +5305,31 @@
           "pair": "plate>upperL",
           "frames": 4,
           "vertices": 16,
-          "deepestM": 0.0208,
+          "deepestM": 0.0397,
           "at": 0
         },
         {
           "clip": "profSkin",
           "pair": "plate>upperR",
-          "frames": 4,
-          "vertices": 13,
-          "deepestM": 0.0354,
-          "at": 0
+          "frames": 5,
+          "vertices": 17,
+          "deepestM": 0.0394,
+          "at": 0.75
         },
         {
           "clip": "profHammer",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 20,
+          "vertices": 19,
           "deepestM": 0.0227,
           "at": 0.75
         },
         {
           "clip": "profHammer",
           "pair": "plate>upperR",
-          "frames": 4,
+          "frames": 5,
           "vertices": 13,
-          "deepestM": 0.0246,
+          "deepestM": 0.0394,
           "at": 0
         },
         {
@@ -4860,25 +5344,25 @@
           "clip": "profStitch",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 17,
-          "deepestM": 0.0288,
-          "at": 0.25
+          "vertices": 11,
+          "deepestM": 0.0249,
+          "at": 0
         },
         {
           "clip": "profStir",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 8,
-          "deepestM": 0.0171,
+          "vertices": 12,
+          "deepestM": 0.0296,
           "at": 0
         },
         {
           "clip": "profStir",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 14,
-          "deepestM": 0.0322,
-          "at": 0.75
+          "vertices": 13,
+          "deepestM": 0.0324,
+          "at": 0.25
         },
         {
           "clip": "seated",
@@ -4892,7 +5376,7 @@
           "clip": "seated",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 15,
+          "vertices": 16,
           "deepestM": 0.0473,
           "at": 0.75
         },
@@ -4900,7 +5384,7 @@
           "clip": "drive",
           "pair": "plate>upperL",
           "frames": 4,
-          "vertices": 32,
+          "vertices": 28,
           "deepestM": 0.0589,
           "at": 0.75
         },
@@ -4908,8 +5392,16 @@
           "clip": "drive",
           "pair": "plate>upperR",
           "frames": 4,
-          "vertices": 32,
+          "vertices": 28,
           "deepestM": 0.0589,
+          "at": 0.75
+        },
+        {
+          "clip": "drive",
+          "pair": "heldR>thighR",
+          "frames": 6,
+          "vertices": 60,
+          "deepestM": 0.0595,
           "at": 0.75
         }
       ],
@@ -4917,128 +5409,121 @@
     },
     {
       "name": "nature-hair-pack",
-      "triangles": 9864,
+      "triangles": 10124,
       "bodyEvents": [
         {
           "clip": "slashBack",
-          "pair": "heldR>torso",
-          "frames": 2,
-          "vertices": 22,
-          "deepestM": 0.041,
-          "at": 0.49
-        },
-        {
-          "clip": "slashBack",
           "pair": "belt>foreL",
-          "frames": 3,
-          "vertices": 21,
-          "deepestM": 0.014,
-          "at": 0.73
-        },
-        {
-          "clip": "sweep",
-          "pair": "heldR>torso",
-          "frames": 2,
-          "vertices": 46,
-          "deepestM": 0.0912,
-          "at": 0.24
+          "frames": 5,
+          "vertices": 105,
+          "deepestM": 0.0427,
+          "at": 0.49
         },
         {
           "clip": "sweep",
           "pair": "heldR>hips",
           "frames": 1,
-          "vertices": 1,
-          "deepestM": 0.0045,
-          "at": 0.24
+          "vertices": 21,
+          "deepestM": 0.0322,
+          "at": 0.73
         },
         {
           "clip": "sweep",
-          "pair": "heldR>upperL",
-          "frames": 2,
-          "vertices": 17,
-          "deepestM": 0.0353,
+          "pair": "heldR>thighR",
+          "frames": 1,
+          "vertices": 9,
+          "deepestM": 0.0337,
+          "at": 0.73
+        },
+        {
+          "clip": "jab",
+          "pair": "heldR>hips",
+          "frames": 1,
+          "vertices": 21,
+          "deepestM": 0.0322,
+          "at": 0
+        },
+        {
+          "clip": "jab",
+          "pair": "heldR>thighR",
+          "frames": 1,
+          "vertices": 9,
+          "deepestM": 0.0337,
+          "at": 0
+        },
+        {
+          "clip": "slam",
+          "pair": "belt>foreL",
+          "frames": 4,
+          "vertices": 93,
+          "deepestM": 0.0455,
           "at": 0.49
         },
         {
           "clip": "slam",
           "pair": "back>upperL",
           "frames": 1,
+          "vertices": 10,
+          "deepestM": 0.0451,
+          "at": 0.73
+        },
+        {
+          "clip": "lunge",
+          "pair": "back>upperL",
+          "frames": 1,
+          "vertices": 10,
+          "deepestM": 0.0451,
+          "at": 0
+        },
+        {
+          "clip": "bash",
+          "pair": "back>foreL",
+          "frames": 1,
           "vertices": 9,
-          "deepestM": 0.0597,
-          "at": 0
-        },
-        {
-          "clip": "slam",
-          "pair": "back>foreL",
-          "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0261,
-          "at": 0
-        },
-        {
-          "clip": "slam",
-          "pair": "belt>foreL",
-          "frames": 3,
-          "vertices": 14,
-          "deepestM": 0.0282,
-          "at": 0
-        },
-        {
-          "clip": "bash",
-          "pair": "belt>foreL",
-          "frames": 22,
-          "vertices": 442,
-          "deepestM": 0.0462,
-          "at": 0.49
-        },
-        {
-          "clip": "bash",
-          "pair": "back>foreL",
-          "frames": 1,
-          "vertices": 7,
-          "deepestM": 0.0335,
+          "deepestM": 0.0384,
           "at": 0.24
+        },
+        {
+          "clip": "bash",
+          "pair": "belt>foreL",
+          "frames": 20,
+          "vertices": 302,
+          "deepestM": 0.0432,
+          "at": 0.73
         },
         {
           "clip": "block",
           "pair": "belt>foreL",
           "frames": 7,
-          "vertices": 121,
-          "deepestM": 0.0289,
+          "vertices": 68,
+          "deepestM": 0.0432,
           "at": 0
         },
         {
-          "clip": "crossSlash",
-          "pair": "heldR>thighR",
-          "frames": 1,
-          "vertices": 2,
-          "deepestM": 0.0076,
-          "at": 0.24
+          "clip": "twinChopL",
+          "pair": "belt>foreL",
+          "frames": 3,
+          "vertices": 9,
+          "deepestM": 0.0235,
+          "at": 0.49
         },
         {
-          "clip": "crossSlash",
-          "pair": "heldR>torso",
+          "clip": "twinCrash",
+          "pair": "belt>foreL",
           "frames": 1,
-          "vertices": 6,
-          "deepestM": 0.024,
-          "at": 0.73
-        },
-        {
-          "clip": "twinCleave",
-          "pair": "heldR>torso",
-          "frames": 1,
-          "vertices": 6,
-          "deepestM": 0.024,
+          "vertices": 3,
+          "deepestM": 0.0198,
           "at": 0
         }
       ],
       "skirtEvents": []
     }
   ],
-  "note": "Proxy results use CPU-skinned vertices; robe ray-profile gaps are approximate. Positive body-solid depth above 0.004 m is a clipping event.",
+  "note": "Proxy results use CPU-skinned vertices; each reported clip time is reached using updates of at most 0.08 s. Robe ray-profile gaps are approximate. Positive body-solid depth above 0.004 m is a clipping event.",
   "totals": {
-    "bodyPairsWithEvents": 604,
-    "skirtClipsWithEvents": 10,
-    "bodyVerticesInside": 14295
-  }
+    "bodyPairsWithEvents": 656,
+    "skirtClipsWithEvents": 14,
+    "bodyVerticesInside": 12806
+  },
+  "sampleUpdateMaxSeconds": 0.08
 }

@@ -159,7 +159,7 @@ export function createRoutes(sim, data) {
     const list = S.list.map(r => {
       const a = byId(r.from), b = byId(r.to);
       const pile = a ? used(a) : 0;
-      return { id: r.id, from: a ? KINDS[a.kind].name : '?', to: b ? KINDS[b.kind].name : '?', fx: a?.x, fy: a?.y, vehicle: r.vehicle, vname: V[r.vehicle].name, carts: r.carts, secs: r.secs, road: Math.round((r.roadShare || 0) * 100), carry: V[r.vehicle].carry, delivered: r.delivered, waiting: pile, via: r.via, priority: r.priority };
+      return { id: r.id, from: a ? KINDS[a.kind].name : '?', to: b ? KINDS[b.kind].name : '?', fx: a?.x, fy: a?.y, tx: b?.x, ty: b?.y, vehicle: r.vehicle, vname: V[r.vehicle].name, carts: r.carts, secs: r.secs, road: Math.round((r.roadShare || 0) * 100), carry: V[r.vehicle].carry, delivered: r.delivered, waiting: pile, via: r.via, priority: r.priority };
     });
     const carts = [];
     for (const c of S.carts) {

@@ -368,6 +368,11 @@ function refreshDock() {
 function panel(head, kids = []) { const p = $('#dock-panel'); p.innerHTML = head; p.append(...kids); return p; }
 function btn(label, fn) { const b = document.createElement('button'); b.textContent = label; b.addEventListener('click', fn); return b; }
 function hint(text) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = text; return p; }
+/** A toggle that starts ON (the globe filters). */
+function toggleOn(label, key) {
+  if (app.layers[key] === undefined) app.layers[key] = true;
+  return toggle(label, key);
+}
 function toggle(label, key) {
   const b = btn(label, () => { app.layers[key] = !app.layers[key]; b.classList.toggle('on', app.layers[key]); store.set('layers', app.layers); });
   b.classList.toggle('on', !!app.layers[key]); return b;
@@ -547,6 +552,7 @@ Object.assign(ui, {
   refreshDock: () => refreshDock(),
   // the map toggles and globe buttons, for the Views tab
   mapToggles: () => [toggle('Good places to settle', 'sites'), toggle('Found resources', 'nodes'),
+    toggleOn('Globe: towns', 'gTowns'), toggleOn('Globe: borders', 'gBorders'), toggleOn('Globe: night lights', 'gLights'), toggleOn('Globe: routes & lines', 'gRoutes'), toggleOn('Globe: armies', 'gArmies'),
     btn('Whole world', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, c.minPpc(), 900); }), btn('Back to the ground', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, 2.5, 900); })],
 });
 Object.defineProperty(ui, 'openTab', { get: () => openTab });
@@ -629,6 +635,66 @@ function overlay(cam) {
   }
   return out;
 }
+// ---------------------------------------------------------------- the globe's marks (owner: borders, towns sized by
+// population, night lights on the dark side, routes and train lines, armies — each with a filter)
+/** The sun as seen from the camera: the middle of the screen has the sim's time of day (noon at
+ *  tod 0.25), so the dark side of the globe is where it is night. */
+function sunDir(cam) {
+  const W = app.world.W, H = app.world.H;
+  const tod = app.stream?.clock?.tod ?? 0.25;
+  const lon = (0.25 - tod) * Math.PI * 2, lat = 0.15;                 // relative to the screen's middle
+  const th = (cam.y / H - 0.5) * Math.PI, cl = Math.cos(th), sl = Math.sin(th);
+  const a = [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
+  return [a[0], a[1] * cl + a[2] * sl, -a[1] * sl + a[2] * cl];
+}
+let SUN = [0, 0, 1];
+function globeMarks(cam, globe, dpr) {
+  SUN = sunDir(cam);
+  const out = []; if (globe < 0.3 || !app.stream?.town) return out;
+  const W = app.world.W, H = app.world.H, vw = canvas.width, vh = canvas.height;
+  const R = W * cam.ppc * dpr / (2 * Math.PI);
+  const th = (cam.y / H - 0.5) * Math.PI, cl = Math.cos(th), sl = Math.sin(th);
+  const lon0 = cam.x / W * Math.PI * 2;
+  const project = (x, y) => {
+    const lon = x / W * Math.PI * 2 - lon0, lat = (0.5 - y / H) * Math.PI;
+    const a = [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
+    const n = [a[0], a[1] * cl + a[2] * sl, -a[1] * sl + a[2] * cl];
+    if (n[2] <= 0.02) return null;
+    return { x: vw / 2 + n[0] * R, y: vh / 2 - n[1] * R, n, night: n[0] * SUN[0] + n[1] * SUN[1] + n[2] * SUN[2] < 0 };
+  };
+  const dot = (p, s, c, a) => out.push([p.x - s / 2, p.y - s / 2, s, s, ...c, a * globe]);
+  const L = app.layers, t = app.stream.town, px = dpr;
+  const kingdoms = [{ color: [1, 0.85, 0.35], towns: (t.towns || []).map(x => [x.x, x.y, x.pop]) }, ...(t.rivals?.list || []).map(r => ({ color: r.color, towns: r.towns }))];
+  for (const k of kingdoms) for (const [x, y, pop] of k.towns) {
+    const p = project(x, y); if (!p) continue;
+    if (L.gBorders !== false) { const rr = (40 + Math.sqrt(pop) * 6) / W * Math.PI * 2 * R; for (let i = 0; i < 20; i++) { const ang = i / 20 * Math.PI * 2; dot({ x: p.x + Math.cos(ang) * rr, y: p.y + Math.sin(ang) * rr }, 2 * px, k.color, 0.6); } }
+    if (L.gLights !== false && p.night) for (let i = 0; i < 3; i++) dot(p, (6 + Math.sqrt(pop) * 0.9) * px * (1 + i * 0.6), [1, 0.75, 0.35], 0.35 / (i + 1));
+    if (L.gTowns !== false) { const s = (3 + Math.sqrt(pop) * 0.35) * px; dot(p, s + 2 * px, [0, 0, 0], 0.7); dot(p, s, k.color, 1); }
+  }
+  if (L.gRoutes !== false) for (const r of t.routes || []) {
+    if (r.fx == null || r.tx == null) continue;
+    let dx = r.tx - r.fx; if (dx > W / 2) dx -= W; if (dx < -W / 2) dx += W;
+    for (let i = 0; i <= 12; i++) { const p = project(r.fx + dx * i / 12, r.fy + (r.ty - r.fy) * i / 12); if (p) dot(p, 2 * px, [0.95, 0.85, 0.5], 0.8); }
+  }
+  if (L.gRoutes !== false) for (const ln of t.trains?.lines || []) for (const [x, y] of (ln.stations || []).map(s => [s.x, s.y])) { const p = project(x, y); if (p) dot(p, 4 * px, [0.4, 0.8, 1], 0.9); }
+  if (L.gArmies !== false) for (const [x, y] of t.military?.armies || []) { const p = project(x, y); if (p) dot(p, 4 * px, [0.95, 0.2, 0.15], 0.95); }
+  return out;
+}
+// zoomed out over the flat map (no chunks drawn), towns still glow at night
+function farLights(cam, L) {
+  const out = []; const t = app.stream?.town; if (!t || cam.ppc > 0.6) return out;
+  const W = app.world.W;
+  const list = [...(t.towns || []).map(x => [x.x, x.y, x.pop]), ...(t.rivals?.list || []).flatMap(r => r.towns)];
+  for (const [x, y, pop] of list) {
+    const r = (10 + Math.sqrt(pop) * 2.2);
+    const nx = near(x, cam.x, W);
+    if (L.nightness > 0.2) for (let i = 0; i < 3; i++) out.push([nx - r * (1 + i), y - r * (1 + i), r * 2 * (1 + i), r * 2 * (1 + i), 1, 0.72, 0.35, 0.22 * L.nightness / (i + 1)]);
+    const s = Math.max(2, 5 / cam.ppc);
+    out.push([nx - s, y - s, s * 2, s * 2, 1, 0.85, 0.4, 0.9]);
+  }
+  return out;
+}
+
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const dpr = resize();
@@ -642,7 +708,8 @@ function frame(now) {
     const clock = app.stream.clock;
     const L = lightAt(clock ? clock.tod : 0.2, app.prefs.dark);
     const spr = cam.ppc > 0.8 && globe < 1 ? sprites(cam) : [];
-    renderer.draw({ cam, dpr, chunks, chunkAlpha, globe, sites: app.layers.sites, night: 1, ambient: L.ambient, nightness: L.nightness, bloom: app.prefs.bloom ? 0.8 : 0, lighting: app.prefs.graphics !== 'low', sprites: spr, overlay: overlay(cam) });
+    const ov = globe < 0.5 ? overlay(cam) : []; if (cam.ppc <= 0.6 && globe < 0.5) ov.push(...farLights(cam, L));
+    renderer.draw({ cam, dpr, chunks, chunkAlpha, globe, sites: app.layers.sites, night: 1, ambient: L.ambient, nightness: L.nightness, bloom: app.prefs.bloom ? 0.8 : 0, lighting: app.prefs.graphics !== 'low', sprites: spr, overlay: ov, screen: globeMarks(cam, globe, dpr), sun: SUN });
     if (app.state === 'hud' && now - (frame.clockT || 0) > 500) {
       frame.clockT = now;
       if (clock) $('#st-clock').textContent = clockText(clock.tick, DAY_TICKS);

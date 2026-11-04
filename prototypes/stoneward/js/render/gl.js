@@ -81,7 +81,7 @@ void main(){
   vec3 c = planet(m);
   c = mix(c, vec3(0.93, 0.96, 0.98), smoothstep(1.2, 1.38, abs(lat)));   // the ice caps, without the pole pinch
   // sun: fixed in screen space for now (upper left), dark side dimmed
-  float lit = clamp(dot(n, normalize(uSun)) * 1.4 + 0.35, 0.0, 1.0);
+  float lit = clamp(dot(n, normalize(uSun)) * 2.2 + 0.25, 0.0, 1.0);
   lit = mix(1.0, lit, uNight);
   c *= mix(0.18, 1.05, lit);
   c += vec3(0.3,0.5,0.9) * pow(1.0 - n.z, 3.0) * 0.45;   // atmosphere rim
@@ -332,6 +332,8 @@ export function createRenderer(canvas, opts = {}) {
       gl.uniform1f(globeP.u.uAlpha, globe); gl.uniform1f(globeP.u.uShowSites, view.sites ? 1 : 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
+    // marks in SCREEN pixels (device px): the globe's towns, lights, borders, routes, armies
+    if (view.screen?.length) { bindTarget(null); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); drawQuads(view.screen, W / 2, H / 2, 1, W, H); }
   }
 
   return { gl, setMacro, setChunkImage, setChunkGlow, dropChunk, hasChunk: k => chunkTex.has(k), chunkKeys: () => [...chunkTex.keys()], draw };

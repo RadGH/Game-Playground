@@ -1027,6 +1027,27 @@
     "workers": 3,
     "radius": 70
    }
+  },
+  "town_hall": {
+   "name": "Town hall",
+   "group": "services",
+   "shape": "keep",
+   "w": 8,
+   "h": 7,
+   "tall": 6,
+   "wall": "wall_stone",
+   "cost": {
+    "log": 30,
+    "stone": 20
+   },
+   "gold": 150,
+   "work": 60,
+   "storage": 200,
+   "kingdom": true,
+   "scan": 200,
+   "houses": 4,
+   "settlers": 6,
+   "founds": true
   }
  },
  "start": {
@@ -1052,7 +1073,13 @@
   "builderCarry": 8,
   "haulAt": 6,
   "haulCarry": 6,
-  "remoteAt": 90
+  "remoteAt": 90,
+  "hamletAt": {
+   "_doc": "an outpost becomes a hamlet when it is road-linked, safe and the kingdom is this big",
+   "pop": 60,
+   "safety": 0.4,
+   "road": 0.85
+  }
  },
  "vehicles": {
   "_doc": "What carries a route's goods. speed = x a walker on the same ground; carry = goods a trip; offroad = cost multiplier off roads (carts crawl on grass); cost = to add one; feed = food a day.",

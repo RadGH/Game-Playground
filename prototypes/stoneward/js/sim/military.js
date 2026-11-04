@@ -499,6 +499,7 @@ export function createMilitary(sim, data) {
       units, shots, lairs: lairsSeen, guards, shields, log: S.log.slice(0, 10),
       threat: nr ? { inSecs: Math.max(0, Math.round((nr.day - sim.tick / sim.dayTicks) * sim.dayTicks / 20)), strength: nr.strength || 0, toward: nr.why || null } : null,
       enemies: S.units.filter(u => u.side === 'enemy').length,
+      armies: S.units.filter(u => u.side === 'enemy').filter((u, k) => k % 3 === 0).slice(0, 60).map(u => [Math.round(u.x), Math.round(u.y)]),
     };
   }
 

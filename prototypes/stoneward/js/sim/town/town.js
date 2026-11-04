@@ -129,8 +129,20 @@ export function createTown(sim, data) {
     b.state = 'up'; b.work = KINDS[b.kind].work;
     stamp(b);
     const k = KINDS[b.kind];
+    // a town hall far from every other town founds a new one (owner: or found one on purpose)
+    if (k.founds && !S.towns.some(t => t.keep === b.id)) {
+      const from = S.towns.find(t => t.id === b.town);
+      const town = { id: S.nextId++, name: newTownName(b.id), x: b.x + (b.w >> 1), y: b.y + (b.h >> 1), founded: sim.tick, capital: false };
+      S.towns.push(town); town.keep = b.id; b.town = town.id;
+      // settlers move over from the old town (the settler wagon)
+      const movers = S.people.filter(p => p.town === from?.id && p.job == null).slice(0, k.settlers || 6);
+      for (const p of movers) { p.town = town.id; p.home = null; p.task = null; p.path = null; }
+      for (const [ox, oy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) layRoad(town.x, town.y, town.x + ox * 22, town.y + oy * 22, 'dirt');
+      say(`${town.name} is founded.`, 'good', town.x, town.y);
+      sim.setFocus(sim.viewFocus);
+    }
     // far from every keep: its goods go home by route, and its workers live on site
-    const keeps = S.buildings.filter(o => o.kind === 'keep');
+    const keeps = S.buildings.filter(o => o.kind === 'keep' || KINDS[o.kind].founds);
     b.remote = !keeps.some(o => dist(o.x, o.y, b.x, b.y) < CFG.remoteAt);
     if (k.job && (b.remote || k.node)) {
       const town = S.towns.find(t => t.id === b.town);
@@ -259,6 +271,10 @@ export function createTown(sim, data) {
   }
   /** Move along the path; true when there. */
   function walk(p) {
+    for (let k = 1; k < (p.stride || 1); k++) if (walkOnce(p)) return true;
+    return walkOnce(p);
+  }
+  function walkOnce(p) {
     if (!p.path || p.pi >= p.path.length) return true;
     const [tx, ty] = p.path[p.pi];
     const at = sim.cell(Math.floor(p.x), Math.floor(p.y));
@@ -432,7 +448,7 @@ export function createTown(sim, data) {
     switch (t.t) {
       case 'gather': {
         if (!b) { p.task = null; return; }
-        if (t.work-- > 0) return;
+        if ((t.work -= p.stride || 1) > 0) return;
         const n = harvest(b, t.rx, t.ry);
         p.task = null;
         if (n) { made(KINDS[b.kind].job.makes, n, b.town); p.carry = { g: KINDS[b.kind].job.makes, n }; p.task = { t: 'deliverJob', b: b.id }; const d = door(b); if (!goTo(p, d.x, d.y, 1)) { p.task = null; } }
@@ -472,7 +488,7 @@ export function createTown(sim, data) {
       case 'build': {
         if (!b || b.state !== 'site') { p.task = null; return; }
         if (missing(b).length) { p.task = null; return; }
-        b.work += 1 / 20;
+        b.work += (p.stride || 1) / 20;
         const total = KINDS[b.kind].work || 1;
         const n = blueprint(shapeOf(b), M, b.id * 7919).length;
         if ((sim.tick & 7) === 0) stamp(b, Math.floor(n * Math.min(1, b.work / total)));
@@ -494,7 +510,7 @@ export function createTown(sim, data) {
       }
       case 'craft': {
         if (!b) { p.task = null; return; }
-        if (t.work-- > 0) return;
+        if ((t.work -= p.stride || 1) > 0) return;
         const job = KINDS[b.kind].job;
         if (Object.entries(job.in).every(([g, n]) => (b.input[g] || 0) >= n)) {
           for (const [g, n] of Object.entries(job.in)) b.input[g] -= n;
@@ -554,15 +570,20 @@ export function createTown(sim, data) {
   }
   function assignJobs(town) {
     const people = S.people.filter(p => p.town === town.id);
+    // commuters (owner: people can live in one town and work in another): idle people in towns a
+    // passenger line joins to this one may fill its open jobs
+    const linked = sim.trains?.linkedTowns?.(town.id) || [];
+    const commuters = linked.length ? S.people.filter(p => linked.includes(p.town) && p.job == null) : [];
     for (const b of S.buildings) {
       if (b.town !== town.id || b.state !== 'up' || !KINDS[b.kind].job) continue;
-      b.workers = b.workers.filter(id => people.some(p => p.id === id && p.job === b.id));
+      b.workers = b.workers.filter(id => S.people.some(p => p.id === id && p.job === b.id));
       // keep at least a third of the town free to haul and build
       const free = people.filter(p => p.job == null);
       while (b.workers.length < KINDS[b.kind].job.workers && free.length > people.length / 3) {
         free.sort((a, c) => dist(a.x, a.y, b.x, b.y) - dist(c.x, c.y, b.x, b.y));
         const p = free.shift(); p.job = b.id; b.workers.push(p.id);
       }
+      while (b.workers.length < KINDS[b.kind].job.workers && commuters.length) { const p = commuters.shift(); p.job = b.id; p.commuter = true; b.workers.push(p.id); }
     }
   }
   const pending = (townId, kind) => S.buildings.some(b => b.town === townId && b.kind === kind && b.state === 'site');
@@ -853,12 +874,45 @@ export function createTown(sim, data) {
     say(n === 1 ? 'A settler arrives.' : `${n} settlers arrive.`, 'good', sx, sy);
   }
 
+  function newTownName(seed) {
+    const A = ['Ash', 'Barrow', 'Clear', 'Dunn', 'Elm', 'Fern', 'Glen', 'Hollow', 'Ivy', 'Kettle', 'Lark', 'Mill', 'Nether', 'Orchard', 'Pike', 'Quarry', 'Rook', 'Stone', 'Thistle', 'Wether'];
+    const B = ['ford', 'field', 'wick', 'stead', 'ton', 'by', 'well', 'brook', 'cross', 'hollow'];
+    for (let k = 0; k < 20; k++) { const n = A[(seed * 7 + k * 3) % A.length] + B[(seed * 13 + k) % B.length]; if (!S.towns.some(t => t.name === n)) return n; }
+    return 'Newstead';
+  }
+  /** An outpost that is road-linked, safe and in a big enough kingdom gets a town hall beside it. */
+  function hamlets() {
+    const H = CFG.hamletAt; if (!H) return;
+    if (S.people.length < H.pop) return;
+    for (const b of S.buildings) {
+      if (b.kind !== 'outpost' || b.state !== 'up' || b.grew) continue;
+      if ((b.safety ?? 0) < H.safety) continue;
+      const route = sim.state.routes?.list?.find(r => r.from === b.id);
+      if (!route || (route.roadShare ?? 0) < H.road) continue;
+      const k = KINDS.town_hall;
+      const town = S.towns.find(t => t.id === b.town);
+      const spot = findPlot({ x: b.x, y: b.y }, k.w, k.h, { radius: 30 }) || (fits(b.x + b.w + 3, b.y, k.w, k.h) ? { x: b.x + b.w + 3, y: b.y } : null);
+      if (!spot || !town) continue;
+      b.grew = true;
+      const site = addBuilding('town_hall', spot.x, spot.y, town.id);
+      site.need = {};            // the outpost's own folk raise it
+      say('An outpost is growing into a hamlet.', 'good', b.x, b.y);
+    }
+  }
+
   // ------------------------------------------------------------------ the system
   function step() {
     // people act every tick; thinking is spread out so a big town does not spike
+    // towns away from the camera run cheaper: their people act every 4th tick and walk 4 steps
+    // at once (the same distance over the same time, at a quarter of the cost)
+    const hot = new Map();
+    for (const t of S.towns) hot.set(t.id, sim.isHot(Math.floor(t.x / 64), Math.floor(t.y / 64)));
     for (let k = 0; k < S.people.length; k++) {
       const p = S.people[k];
-      if (!p.task && ((sim.tick + p.id) % 10)) continue;
+      const near = hot.get(p.town) !== false;
+      if (!near && (sim.tick + p.id) % 4) continue;
+      if (!p.task && ((sim.tick + p.id) % 10) && near) continue;
+      p.stride = near ? 1 : 4;
       act(p);
     }
     for (const town of S.towns) {
@@ -867,6 +921,7 @@ export function createTown(sim, data) {
     }
     if (sim.tick % sim.dayTicks === sim.dayTicks - 1) for (const town of S.towns) daily(town);
     if (sim.tick % 100 === 0) stepRegrow();
+    if (sim.tick % 600 === 300) hamlets();
     // buildings that burned or broke: under half their cells left → gone
     if (sim.tick % 60 === 0) for (const b of [...S.buildings]) if (b.state === 'up' && !S.buildings.some(o => o.upgradeOf === b.id) && !intact(b)) { say(`${KINDS[b.kind].name} was lost.`, 'bad', b.x, b.y); if (b.kind === 'keep') { b.state = 'site'; b.work = 0; } else removeBuilding(b); }
   }

@@ -26,7 +26,8 @@ Guards patrol, walls are drawn as lines and crack and fall, rivals rise, and rul
 | M9 Powers & disasters | done 2026-11-03: seven ruler powers in three sizes paid in faith (chapel, church, cathedral), world disasters Off / Rare / Normal / Frequent, shared blast + debris physics with rubble that fades |
 | M6 Guards & magic, M7 Threats | done 2026-11-03: five guard kinds paid in gold, posts / patrol loops / hold / barracks, enemies near a route call the guards, safety from patrols, crewed and magic towers (lightning chains, arcane homing, shield dome, flame cone), monsters by group (beasts, brutes that smash walls, undead at night, drakes over walls, bandits for stores and carts), lairs found by scanning, raids that grow with the town and hit the weakest point with a warning, wages, defeat → land again |
 | M8 Rivals | done 2026-11-03: 2-4 kingdoms with a rolled split of stances, opinion with warnings and flips, towns drawn as real cells that grow, border pressure, demands and tribute, armies with sappers and catapults, ally caravans that walk in and trade by your Market settings, a shared road on alliance, powers on their land sour them |
-| M11–M12 | see `docs/PLAN.md` §3 |
+| M11 Big cities | done 2026-11-03: town halls found new towns, outposts grow into hamlets, commuters on passenger lines, far towns run cheaper (every 4th tick, 4 steps), tile-cost cache for long paths, globe marks (towns, borders, night lights, routes, armies) with filters and a sun that follows the clock |
+| M12 Progress & publish | done 2026-11-03 (except the public listing — ask Radley): population milestones with chests and landmarks, achievements kept across worlds, research + tiers wired behind one unlock check (everything unlocked), sound + music, ! reports with a picture, cloud saves, gamepad menus, account button, What's new |
 
 ## How the planet works (M0)
 
@@ -446,6 +447,50 @@ apart from each other, with stances shuffled from `[enemy, ally, neutral, enemy]
 
 Page (`js/features/rivals.js`): Info → Kingdoms (stance, opinion bar, Gift, Pay / Refuse, Show), Info →
 Market, caravans, and rival town markers when zoomed out.
+
+## Big cities (M11) and progress (M12)
+
+**New towns.** A finished `town_hall` (Build → Services) far from every keep founds a town and moves up to 6
+idle settlers there. An outpost that has a road all the way home (≥ 85%), safety ≥ 0.4 and a kingdom of 60+
+people grows a town hall beside itself (`hamlets()` in town.js).
+
+**Commuters.** `assignJobs` lets idle people from towns joined by a passenger line (`sim.trains.linkedTowns`)
+fill open jobs.
+
+**Far towns.** A town whose chunks are not in focus runs every 4th tick, and its people walk 4 steps and work
+4× at once. The results are the same and the cost is a quarter. A test checks a far town still grows.
+
+**Path cost.** `nav.findLong` remembers tile costs for 1200 ticks. Every search is capped, and a person or unit
+whose search failed waits before trying the same target again. A brute's fallback straight walk never steps
+into a solid cell. A six-day run with fires and raids went from minutes per day to about 1.6 ms a tick at
+~200 people.
+
+**Globe marks** (`globeMarks` in main.js) are drawn in screen pixels, projected with the inverse of the globe
+shader: towns sized by population, kingdom borders, night lights on the dark side, routes and train stations,
+armies. Each has its own toggle in the Views tab. The globe's sun follows the clock, so the middle of the screen
+has the sim's time of day.
+
+**Progress** (`js/sim/progress.js`, `data/progress.json`):
+
+- Population milestones (50 … 10,000) put a chest of gold and goods in the keep and earn a landmark. A
+  landmark is placed from Build → Landmarks through `landmark.place` and can't be built any other way.
+- Achievements are events. The page keeps them in localStorage (`stoneward.achievements`), so they carry over
+  to every world and to the cloud.
+
+**Unlocks** (`js/sim/unlock.js`, `data/research.json`, `data/tiers.json`). `sim.unlocked(id)` is the ONE check
+every build, hire, wall tier, road tier, power, rail, station, train and vehicle path asks. `unlockEverything`
+is on (owner), and `tests/progress.test.mjs` proves both that every path asks and that gating works when it is
+turned off.
+
+**Extras** (`js/features/extras.js`, `sound.js`, `progress.js`):
+
+- The ! report with a picture is sent to the LAN inbox or games.radgh.com and retried when unsent.
+- Cloud saves cover achievements, settings and worlds under ~900 KB. Worlds go to localStorage
+  `stoneward.slot.N` and come back into IndexedDB on restore.
+- Gamepad menus: d-pad / A / B / Start.
+- The account button on the title.
+- Sound comes from `sfx/` ids, with an ambience bed for town, night, attack or wind.
+- Generated music beds change for day, night and attack.
 
 ## Files
 

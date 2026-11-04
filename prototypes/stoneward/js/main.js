@@ -39,7 +39,7 @@ $('#title-extra').append(news.button({ label: "What's new" }), credits.button({ 
 loadNames().catch(() => {});
 
 const app = {
-  prefs: { dark: 1, bloom: true, graphics: 'high', slowOnAttack: true, ...store.get('prefs', {}) },
+  prefs: { dark: 1, bloom: true, graphics: 'high', slowOnAttack: true, sound: true, music: true, ...store.get('prefs', {}) },
   layers: { sites: false, nodes: true, ...store.get('layers', {}) },
   state: 'title', speed: 1, slot: null, settings: null, macro: null, world: null, people: new Map(),
 };
@@ -283,7 +283,8 @@ function onTick(m) {
 // ================================================================ dock
 const TABS = {
   build: () => {
-    const groups = [['homes', 'Homes'], ['services', 'Services'], ['food', 'Food'], ['industry', 'Industry'], ['extraction', 'Gathering'], ['military', 'Military'], ['beauty', 'Beauty']];
+    const groups = [['homes', 'Homes'], ['services', 'Services'], ['food', 'Food'], ['industry', 'Industry'], ['extraction', 'Gathering'], ['military', 'Military'], ['magic', 'Magic'], ['beauty', 'Beauty'], ['landmarks', 'Landmarks']];
+    const earned = app.stream?.town?.progress?.landmarks || [];
     const cur = TABS.build.group || 'services';
     const p = panel('');
     const row = document.createElement('div'); row.className = 'groups';
@@ -292,6 +293,7 @@ const TABS = {
     const list = document.createElement('div'); list.className = 'list';
     for (const [id, k] of Object.entries(KINDS)) {
       if (k.group !== cur || k.unique) continue;
+      if (k.landmark && !earned.includes(id)) continue;          // landmarks show once earned
       const cost = Object.entries(k.cost || {}).map(([g, n]) => `${GOODS[g]?.icon || g} ${n}`).join(' ') || 'free';
       const b = document.createElement('button'); b.className = 'item';
       b.innerHTML = `<span class="nm">${esc(k.name)}</span><span class="cost">${cost}</span>`;
@@ -417,7 +419,8 @@ function startGhost(kind) {
     up: async () => {
       if (!ghost) return;
       const at = ghost.snap || { x: ghost.x + ghost.w / 2, y: ghost.y + ghost.h / 2 };
-      const r = await link.order({ t: 'build', kind: ghost.kind, x: at.x, y: at.y });
+      const r = await link.order(KINDS[ghost.kind].landmark ? { t: 'landmark.place', kind: ghost.kind, x: at.x, y: at.y } : { t: 'build', kind: ghost.kind, x: at.x, y: at.y });
+      if (r?.error) return;
       if (r) toast(`${KINDS[ghost.kind].name} planned.`, 'good');
     },
   });
@@ -499,7 +502,6 @@ $('#btn-menu').addEventListener('click', () => {
 });
 function closeMenu() { $('#menu').classList.add('hidden'); }
 $('#menu').addEventListener('click', e => { if (e.target.id === 'menu') closeMenu(); });
-$('#btn-report').classList.add('hidden');      // the report form arrives with M12
 
 function openSettings() {
   const box = $('#menu-buttons'); box.innerHTML = '<h3 style="margin:0;color:var(--gold)">Settings</h3>';
@@ -513,6 +515,8 @@ function openSettings() {
     opt('Glow', 'bloom', [[true, 'On'], [false, 'Off']]),
     opt('Night', 'dark', [[1, 'Dark'], [0.6, 'Dim'], [0.3, 'Light']]),
     opt('Slow down when attacked', 'slowOnAttack', [[true, 'On'], [false, 'Off']]),
+    opt('Sound', 'sound', [[true, 'On'], [false, 'Off']]),
+    opt('Music', 'music', [[true, 'On'], [false, 'Off']]),
     btn('Back', closeMenu),
   );
 }
@@ -521,7 +525,11 @@ async function saveNow(quiet) {
   if (!link || app.slot == null || (app.state !== 'hud' && !quiet)) return false;
   const save = await link.ask('save');
   if (!save) return false;
-  return saves.put(app.slot, save, { name: app.settings.name, pop: app.stream?.town?.pop ?? 0, size: app.settings.size });
+  const meta = { name: app.settings.name, pop: app.stream?.town?.pop ?? 0, size: app.settings.size };
+  const ok = await saves.put(app.slot, save, meta);
+  // small worlds also ride the cloud save (signed in): big ones stay on this device
+  try { const json = JSON.stringify({ save, meta }); if (json.length < 900000) { store.set('slot.' + app.slot, { save, meta }); ui.cloud?.saveSoon?.(); } } catch { /* too big for local storage */ }
+  return ok;
 }
 setInterval(() => { if (app.state === 'hud') saveNow(true); }, 120000);
 document.addEventListener('visibilitychange', () => { if (document.hidden && app.state === 'hud') saveNow(true); });
@@ -549,6 +557,8 @@ Object.assign(ui, {
   link: () => link, camera: () => app.camera,
   setTool: t => { stopGhost(); stopRoad(); app.camera?.setTool(t); },
   setSpeed: v => setSpeed(v),
+  capture: () => new Promise(res => { app.captureNext = res; setTimeout(() => { if (app.captureNext === res) { app.captureNext = null; res(null); } }, 500); }),
+  importCloudSlots: async () => { for (let k = 0; k < saves.SLOTS; k++) { const v = store.get('slot.' + k, null); if (v?.save) await saves.put(k, v.save, v.meta); } },
   refreshDock: () => refreshDock(),
   // the map toggles and globe buttons, for the Views tab
   mapToggles: () => [toggle('Good places to settle', 'sites'), toggle('Found resources', 'nodes'),
@@ -719,6 +729,7 @@ function frame(now) {
     const c = { x: (now * 0.02) % app.world.W, y: app.world.H / 2, ppc: 2 * Math.PI * Math.min(canvas.clientWidth, canvas.clientHeight) * 0.38 / app.world.W };
     renderer.draw({ cam: c, dpr, chunks: [], globe: 1 });
   } else renderer.draw({ cam: { x: 0, y: 0, ppc: 1 }, dpr });
+  if (app.captureNext) { const res = app.captureNext; app.captureNext = null; try { const c = document.createElement('canvas'); const sc = Math.min(1, 640 / canvas.width); c.width = canvas.width * sc; c.height = canvas.height * sc; c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.6)); } catch { res(null); } }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

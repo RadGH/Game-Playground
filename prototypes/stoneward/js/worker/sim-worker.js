@@ -22,6 +22,7 @@ import { blankChunk } from '../planet/chunkgen.js';
 let attackFlag = false;
 let sim = null, speed = 1, timer = null, lastSend = 0, tickMs = 0, settings = null, viewCells = null;
 const said = [];
+const sounds = [];
 const pageHas = new Map();     // chunk key → version the page last got
 
 function payload(c, transfer) {
@@ -43,6 +44,9 @@ function loop() {
     else if (e.t === 'warn') said.push({ warn: true, text: e.text, x: e.x, y: e.y, eta: e.eta });
     else if (e.t === 'attack' || e.t === 'underAttack') attackFlag = true;
     else if (e.t === 'defeated') said.push({ defeated: true, name: e.name });
+    else if (e.t === 'milestone') said.push({ milestone: true, pop: e.pop, title: e.title, gold: e.gold, landmark: e.landmark });
+    else if (e.t === 'achieve') said.push({ achieve: e.id, name: e.name, text: e.text });
+    else if (e.t === 'collapse' || e.t === 'fire' || e.t === 'enemyDown' || e.t === 'guardDown' || e.t === 'power' || e.t === 'node') sounds.push(e.t);
   }
   sim.events.length = 0;
   const now = performance.now();
@@ -55,7 +59,7 @@ function loop() {
     if (c.version !== v) { c.dirty = false; list.push(payload(c, transfer)); }
   }
   const town = viewOf(sim, viewCells);
-  self.postMessage({ t: 'tick', clock: { tick: sim.tick, daylight: sim.daylight(), tod: sim.timeOfDay(), wind: sim.wind, speed, ms: tickMs }, list, town, said: said.splice(0), attack: attackFlag }, transfer);
+  self.postMessage({ t: 'tick', clock: { tick: sim.tick, daylight: sim.daylight(), tod: sim.timeOfDay(), wind: sim.wind, speed, ms: tickMs }, list, town, said: said.splice(0), attack: attackFlag, sounds: [...new Set(sounds.splice(0))] }, transfer);
   attackFlag = false;
 }
 

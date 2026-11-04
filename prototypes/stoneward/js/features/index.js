@@ -4,3 +4,6 @@ import './trains.js';
 import './powers.js';
 import './military.js';
 import './rivals.js';
+import './progress.js';
+import './sound.js';
+import './extras.js';

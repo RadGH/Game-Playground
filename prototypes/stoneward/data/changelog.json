@@ -1,3 +1,29 @@
-{ "entries": [
-  { "id": "2026-11-03", "date": "2026-11-03", "title": "A whole world", "items": ["Make a world in six sizes, from X-tiny to X-large.", "The map wraps all the way around; zoom out and it becomes a spinning globe.", "Turn on 'Good places to settle' to see where a kingdom could start."] }
-] }
+{
+ "entries": [
+  {
+   "id": "2026-11-03b",
+   "date": "2026-11-03",
+   "title": "A kingdom that runs itself",
+   "items": [
+    "Land anywhere on the globe and found your keep; settlers arrive and build their own homes along your roads.",
+    "Homes climb from tents to manors as their needs are met, and neighbours merge into bigger houses.",
+    "Find iron, coal, gold and crystals in the hills, build mines on them, and carts bring the goods home.",
+    "Workshops turn logs, ore, grain, wool and gold into planks, iron, bread, ale, cloth, furniture and jewellery.",
+    "Draw walls with towers and gates; they crack, fall and get repaired. Fire stations and neighbours fight fires.",
+    "Hire guards, post them or draw patrol loops — they answer trouble on their own. Magic towers need no crew.",
+    "Wolves, trolls, the restless dead, drakes, bandits and raiders come for you. Rival kingdoms may be friends or foes.",
+    "Seven ruler powers paid in faith, trains between your towns, milestones with landmarks to raise, and achievements."
+   ]
+  },
+  {
+   "id": "2026-11-03",
+   "date": "2026-11-03",
+   "title": "A whole world",
+   "items": [
+    "Make a world in six sizes, from X-tiny to X-large.",
+    "The map wraps all the way around; zoom out and it becomes a spinning globe.",
+    "Turn on 'Good places to settle' to see where a kingdom could start."
+   ]
+  }
+ ]
+}

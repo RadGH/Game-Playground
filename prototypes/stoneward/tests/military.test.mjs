@@ -5,7 +5,7 @@ import { townSim, M } from './helpers.mjs';
 
 function setup(seed = 7) {
   const r = townSim({ seed });
-  r.sim.settings = { monsters: 'normal', raids: 'normal', disasters: 'off' };
+  r.sim.settings = { monsters: 'normal', raids: 'normal', disasters: 'off', rivals: 0 };
   r.sim.state.town.gold = 1000;
   return r;
 }

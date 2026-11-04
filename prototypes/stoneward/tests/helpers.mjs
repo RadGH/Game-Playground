@@ -8,7 +8,9 @@ import { addSystems } from '../js/sim/world-systems.js';
 const here = new URL('..', import.meta.url).pathname;
 export const load = f => JSON.parse(readFileSync(here + 'data/' + f));
 export const M = compileMaterials(load('materials.json'));
-export const BUILDINGS = load('buildings.json');
+import { mergeBuildings } from '../js/data.js';
+const baseB = load('buildings.json');
+export const BUILDINGS = mergeBuildings(baseB, (baseB.extras || []).map(load));
 
 export function bestSite(macro) {
   let bi = 0; for (let i = 0; i < macro.site.length; i++) if (macro.site[i] > macro.site[bi]) bi = i;

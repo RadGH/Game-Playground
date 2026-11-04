@@ -12,6 +12,8 @@ import { BIOMES, BIOME_RGB } from './planet/biomes.js';
 import { compileMaterials } from './sim/materials.js';
 import { loadNames, kingdomName } from './ui/names.js';
 import { lightAt, clockText } from './render/daylight.js';
+import { hooks, ui } from './ui/hooks.js';
+import { loadBuildings } from './data.js';
 import { createWhatsNew } from '../../../shared/whats-new.js';
 import { createCredits } from '../../../shared/credits.js';
 
@@ -23,7 +25,7 @@ const store = {
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const fetchJson = async p => (await fetch(new URL(p, import.meta.url))).json();
-const [settingsData, materialsJson, buildingsData] = await Promise.all([fetchJson('../data/worldsettings.json'), fetchJson('../data/materials.json'), fetchJson('../data/buildings.json')]);
+const [settingsData, materialsJson, buildingsData] = await Promise.all([fetchJson('../data/worldsettings.json'), fetchJson('../data/materials.json'), loadBuildings(f => fetchJson('../data/' + f))]);
 const M = compileMaterials(materialsJson);
 const KINDS = buildingsData.kinds, GOODS = buildingsData.goods;
 const DAY_TICKS = 12000;
@@ -211,6 +213,7 @@ async function onTap(p) {
   if (app.state === 'landing') return landingTap(p);
   if (p.globe) { app.camera.flyTo(p.x, p.y, 2.5, 1000); return; }
   if (devTool) { link.send('order', { order: { t: 'poke', kind: devTool, x: Math.floor(p.x), y: Math.floor(p.y), r: 3 } }); return; }
+  for (const h of hooks.tap) if (await h(p, ui)) return;
   if (viaFor) { const id = viaFor; viaFor = null; via = { x: p.x, y: p.y }; setTimeout(() => { via = null; }, 2500); await link.order({ t: 'route.via', route: id, x: p.x, y: p.y }); toast('The route will pass that way.', 'good'); return; }
   if (scoutPick) { scoutPick = false; const r = await link.order({ t: 'scout', x: p.x, y: p.y }); toast(r?.error || 'A scout rides out.', r?.error ? 'bad' : 'good'); return; }
   const b = await link.ask('building', { x: Math.floor(p.x), y: Math.floor(p.y) });
@@ -253,6 +256,7 @@ function toast(text, kind = '') {
 // ---------------------------------------------------------------- ticks from the sim
 function onTick(m) {
   for (const s of m.said || []) if (s.text) toast(s.text, s.kind);
+  for (const h of hooks.tick) h(m, ui);
   const t = m.town;
   if (t && app.state === 'hud') {
     $('#st-pop').textContent = '👪 ' + t.pop;
@@ -300,8 +304,9 @@ const TABS = {
   info: () => {
     const sub = TABS.info.sub || 'kingdom';
     const head = document.createElement('div'); head.className = 'groups';
-    for (const [k, name] of [['kingdom', 'Kingdom'], ['routes', 'Routes']]) { const b = btn(name, () => { TABS.info.sub = k; TABS.info(); }); b.classList.toggle('on', k === sub); head.append(b); }
+    for (const [k, name] of [['kingdom', 'Kingdom'], ['routes', 'Routes'], ...hooks.infoTabs.map(t => [t.id, t.label])]) { const b = btn(name, () => { TABS.info.sub = k; TABS.info(); }); b.classList.toggle('on', k === sub); head.append(b); }
     if (sub === 'routes') return routesPanel(head);
+    const extra = hooks.infoTabs.find(t => t.id === sub); if (extra) return extra.render(ui, head);
     const t = app.stream?.town; const m = app.macro;
     const size = settingsData.sizes.find(s => s.width === m.width)?.name || '';
     const p = panel('');
@@ -325,13 +330,14 @@ $('#dock-tabs').addEventListener('click', e => {
   openTab = openTab === b.dataset.tab ? null : b.dataset.tab;
   if (openTab !== 'build') stopGhost();
   if (openTab !== 'roads') stopRoad();
+  if (hooks.tabs.some(t => t.tool) && !hooks.tabs.some(t => t.id === openTab && t.tool)) { const cur = app.camera?.tool; if (cur && cur.feature) app.camera.setTool(null); }
   refreshDock();
 });
 function refreshDock() {
   for (const x of $('#dock-tabs').children) x.classList.toggle('on', x.dataset.tab === openTab);
   const p = $('#dock-panel');
   p.classList.toggle('hidden', !openTab);
-  if (openTab) TABS[openTab]();
+  if (openTab) (TABS[openTab] || hooks.tabs.find(t => t.id === openTab)?.render)?.(ui);
 }
 function panel(head, kids = []) { const p = $('#dock-panel'); p.innerHTML = head; p.append(...kids); return p; }
 function btn(label, fn) { const b = document.createElement('button'); b.textContent = label; b.addEventListener('click', fn); return b; }
@@ -481,9 +487,21 @@ window.addEventListener('keydown', e => {
   if (app.state !== 'hud' || e.target.closest?.('input,select,textarea')) return;
   if (e.code === 'Space') { e.preventDefault(); setSpeed(app.speed ? 0 : (app.lastSpeed || 1)); }
   else if (/^Digit[1-5]$/.test(e.code)) setSpeed(SPEEDS[+e.code.slice(5) - 1]);
-  else if (e.code === 'Escape') { stopGhost(); stopRoad(); openTab = null; refreshDock(); }
+  else if (e.code === 'Escape') { stopGhost(); stopRoad(); app.camera?.setTool(null); openTab = null; refreshDock(); }
+  else for (const h of hooks.keys) if (h(e, ui)) break;
   if (app.speed) app.lastSpeed = app.speed;
 });
+
+// ================================================================ features
+Object.assign(ui, {
+  app, toast, panel, btn, hint, sheet, esc, near, M, data: buildingsData, settingsData,
+  link: () => link, camera: () => app.camera,
+  setTool: t => { stopGhost(); stopRoad(); app.camera?.setTool(t); },
+  refreshDock: () => refreshDock(),
+  get openTab() { return openTab; },
+});
+await import('./features/index.js');
+for (const t of hooks.tabs) { const b = document.createElement('button'); b.dataset.tab = t.id; b.textContent = t.label; $('#dock-tabs').insertBefore(b, $('#dock-tabs [data-tab="layers"]')); }
 
 // ================================================================ drawing
 let last = performance.now();
@@ -523,6 +541,7 @@ function sprites(cam) {
     out.push([sx - 1.2, y - 1.2, 2.4, 1.1, 0.42, 0.28, 0.18, 1]);
     out.push([sx - 0.4, y - 2.4, 0.8, 1.2, 0.25, 0.5, 0.3, 1]);
   }
+  for (const h of hooks.sprites) h(cam, out, ui);
   return out;
 }
 const NODE_COL = { iron: [0.78, 0.45, 0.32], coal: [0.15, 0.15, 0.17], granite: [0.75, 0.75, 0.78], gold: [1, 0.82, 0.25], crystal: [0.65, 0.45, 1] };
@@ -543,6 +562,7 @@ function overlay(cam) {
     }
   }
   if (via) out.push([near(via.x, cam.x, W) - 2, via.y - 2, 4, 4, 1, 0.9, 0.3, 0.6]);
+  for (const h of hooks.overlay) h(cam, out, ui);
   if (ghost) {
     const c = ghost.ok ? [0.4, 0.9, 0.4, 0.35] : [0.95, 0.3, 0.25, 0.35];
     out.push([near(ghost.x, cam.x, W), ghost.y, ghost.w, ghost.h, ...c]);

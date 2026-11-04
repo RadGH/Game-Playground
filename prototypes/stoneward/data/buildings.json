@@ -467,5 +467,6 @@
  },
  "townScan": 260,
  "scoutRadius": 110,
- "scoutCost": 20
+ "scoutCost": 20,
+ "extras": []
 }

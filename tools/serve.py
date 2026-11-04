@@ -107,7 +107,32 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    # ----------------------------------------------------------------- Kokoro voice service
+    # /api/kokoro/* is forwarded to the Kokoro TTS service (voice-lab/server/kokoro-server.mjs, user service
+    # kokoro-tts on 127.0.0.1:8402), so phones and plain-http pages get neural voices from the same address
+    # and port as the page — no extra port to open, and it works on the https ports too.
+    def _proxy_kokoro(self):
+        import http.client
+        body = None
+        if self.command == 'POST':
+            body = self.rfile.read(int(self.headers.get('Content-Length', 0)))
+        try:
+            conn = http.client.HTTPConnection('127.0.0.1', int(os.environ.get('KOKORO_PORT', 8402)), timeout=180)
+            conn.request(self.command, self.path, body=body, headers={'Content-Type': self.headers.get('Content-Type', 'application/json')})
+            r = conn.getresponse(); data = r.read()
+        except OSError as e:
+            return self._json(502, {'error': 'Kokoro voice service is not running (systemctl --user start kokoro-tts): %s' % e})
+        self.send_response(r.status)
+        for k in ('Content-Type', 'X-Synth-Ms', 'X-Cache', 'X-Phonemes'):
+            if r.getheader(k) is not None: self.send_header(k, r.getheader(k))
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_GET(self):
+        if self.path.startswith('/api/kokoro/'):
+            return self._proxy_kokoro()
         if self.path.startswith('/api/library/sync'):
             p = os.path.join(SYNC_DIR, 'library.json')
             return self._json(200, json.load(open(p)) if os.path.exists(p) else {})
@@ -123,6 +148,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return super().do_HEAD()
 
     def do_POST(self):
+        if self.path.startswith('/api/kokoro/'):
+            return self._proxy_kokoro()
         n = int(self.headers.get('Content-Length', 0)); raw = self.rfile.read(n)
         try: data = json.loads(raw or b'{}')
         except Exception as e: return self._json(400, {'error': 'bad json: %s' % e})

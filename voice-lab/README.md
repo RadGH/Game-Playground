@@ -113,6 +113,16 @@ Each module exports `meta` (license, pros/cons, knob support), `load()`, and `sy
 
 ## Kokoro (neural, added 2026-11-04)
 
+**Default: the Kokoro voice service.** Running the model inside the browser turned out to be 10–35 s per line on plain-http pages and does not start at all on an iPhone (tested 2026-11-04, Radley's phone over the tailnet). So by default the page sends the text to a small service on the VM and plays back the WAV:
+
+- `voice-lab/server/kokoro-server.mjs` — Node + kokoro-js (native ONNX Runtime, fp32), listens on `127.0.0.1:8402`. `POST /tts {text, voice, mix, mixAmt, speed}` → 24 kHz WAV with `X-Synth-Ms` / `X-Cache` / `X-Phonemes` headers; `GET /health`. One request at a time; every clip is cached on disk in `voice-lab/server/cache/` (git-ignored, 5,000 files max), so a repeated line costs ~10 ms. Request checking lives in `server/request.mjs` (unit tests: `tests/kokoro-request.test.js`). `server/kokoro-node.js` is kokoro-js's node build with one extra export line (phonemize + voice cache, for blending).
+- `tools/serve.py` forwards `/api/kokoro/*` to it, so the page uses its own address and port (works over LAN, tailnet, http and https).
+- Runs as the user service `kokoro-tts` (`tools/kokoro-tts.service`; install steps at the top of that file). Setup on a fresh machine: `(cd voice-lab/server && npm install)`, `tools/fetch-kokoro.sh fp32`, then enable the service.
+- Speed measured 2026-11-04 on the busy dev VM: ~0.7–3 s for a new line (2.7 s for 8.9 s of speech), ~10 ms for a cached one; 0.7 s round trip from an emulated iPhone.
+- "Runs on" in Engine options switches back to in-browser (CPU / WebGPU) for comparison.
+
+In-browser mode (the original version, still available):
+
 The first engine in the lab that sounds like a real person rather than a synthesizer. Pick it in the engine list or use the **Kokoro** preset group (stock voices plus blends: Innkeeper, Old wizard, Sly merchant, Queen, Young scout, Child, Giant).
 
 - **Setup:** `tools/fetch-kokoro.sh` downloads the q8 model (~92 MB), the 28 English voices and the ONNX runtime wasm into `vendor/kokoro/models/` (`fp32` argument adds the 326 MB full model). Safe to run more than once. Without it the engine downloads the same files from Hugging Face on first use. The stable worktree gets a symlink to the dev copy.

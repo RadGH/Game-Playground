@@ -29,3 +29,4 @@ prototypes/thousandvale/tests/G/shots/
 
 # Kokoro model, voices and runtime wasm — downloaded by tools/fetch-kokoro.sh
 vendor/kokoro/models/
+voice-lab/server/cache/

@@ -101,12 +101,37 @@ test.describe('voice-lab quality checks', () => {
 });
 
 test.describe('voice-lab kokoro (neural)', () => {
-  // Needs the model: tools/fetch-kokoro.sh (or internet). Slow on purpose — loads ~110 MB the first time.
-  test('synthesizes, blends two voices, and reports timing', async ({ page }) => {
+  // Needs the voice service: systemctl --user start kokoro-tts (tools/kokoro-tts.service).
+  test('voice service: speaks, blends, caches, and works over the page\'s own address', async ({ page }) => {
+    test.setTimeout(120000);
+    await page.goto('voice-lab/'); await expect(page.locator('#status')).toHaveText('idle');
+    const r = await page.evaluate(async () => {
+      const k = await import('./js/engines/kokoro.js'); k.configure({ device: 'server' });
+      const health = await k.serverHealth();
+      const text = 'Fresh line number ' + Math.floor(Math.random() * 1e9) + ', for the cache test.';
+      const base = { ...window.voiceLab.voice, engine: 'kokoro', variant: 'bm_george', pitch: 0.5, speed: 0.5, depth: 0.5, fx: {} };
+      const a = await window.voiceLab.synthesize(text, base, { noCache: true });
+      const again = await window.voiceLab.synthesize(text, base, { noCache: true });
+      const blend = await window.voiceLab.synthesize(text, { ...base, kokoroMix: 'af_heart', kokoroMixAmt: 0.5 }, { noCache: true });
+      let diff = 0; const n = Math.min(a.samples.length, blend.samples.length); for (let i = 0; i < n; i++) diff += Math.abs(a.samples[i] - blend.samples[i]);
+      let peak = 0; for (const x of a.samples) peak = Math.max(peak, Math.abs(x));
+      return { health, ms: a.info.ms, cache1: a.info.cache, cache2: again.info.cache, rt2: again.info.roundTripMs, dur: a.duration, sr: a.sampleRate, peak, diff: diff / n, voice: blend.info.voice, phon: a.info.phonemes };
+    });
+    console.log(`kokoro service: ${r.ms} ms for ${r.dur.toFixed(2)} s audio, cached repeat ${r.rt2.toFixed(0)} ms round trip\n  phonemes: ${r.phon}`);
+    expect(r.health?.loaded).toBe(true);
+    expect(r.cache1).toBe('miss'); expect(r.cache2).toBe('hit');
+    expect(r.sr).toBe(24000); expect(r.dur).toBeGreaterThan(1.5); expect(r.peak).toBeGreaterThan(0.05);
+    expect(r.voice).toBe('mix:bm_george:af_heart:0.5');
+    expect(r.diff).toBeGreaterThan(0.001);
+  });
+
+  // In-browser mode. Needs tools/fetch-kokoro.sh (or internet). Slow on purpose — loads ~110 MB the first time.
+  test('in the browser: synthesizes, blends two voices, and reports timing', async ({ page }) => {
     test.setTimeout(240000);
     const errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.goto('voice-lab/'); await expect(page.locator('#status')).toHaveText('idle');
     const r = await page.evaluate(async () => {
+      (await import('./js/engines/kokoro.js')).configure({ device: 'wasm' });
       const base = { ...window.voiceLab.voice, engine: 'kokoro', variant: 'af_heart', pitch: 0.5, speed: 0.5, depth: 0.5, fx: {} };
       const first = await window.voiceLab.synthesize('Get away from my turnips, you thieving goblin!', base, { noCache: true });
       const second = await window.voiceLab.synthesize('Two hundred, three hundred, four hundred. That is your share.', base, { noCache: true });
@@ -143,6 +168,7 @@ test.describe('voice-lab kokoro failure handling', () => {
     test.setTimeout(60000);
     await page.route('**/*.onnx', () => {});
     await page.goto('voice-lab/'); await expect(page.locator('#status')).toHaveText('idle');
+    await page.evaluate(async () => (await import('./js/engines/kokoro.js')).configure({ device: 'wasm' }));
     await page.locator('.engine-list button', { hasText: 'Kokoro' }).click();
     await page.locator('button', { hasText: 'Say it' }).click();
     await expect(page.locator('button', { hasText: 'Say it' })).toBeDisabled();
@@ -152,4 +178,14 @@ test.describe('voice-lab kokoro failure handling', () => {
     const n = await page.evaluate(async () => (await window.voiceLab.synthesize('Still working?', { ...window.voiceLab.voice, engine: 'formant' }, { noCache: true })).samples.length);
     expect(n).toBeGreaterThan(5000);
   });
+});
+
+test('voice-lab kokoro: a stopped voice service gives a readable error, not a frozen button', async ({ page }) => {
+  await page.route('**/api/kokoro/**', route => route.fulfill({ status: 502, contentType: 'application/json', body: JSON.stringify({ error: 'Kokoro voice service is not running (systemctl --user start kokoro-tts)' }) }));
+  await page.goto('voice-lab/'); await expect(page.locator('#status')).toHaveText('idle');
+  await page.evaluate(async () => (await import('./js/engines/kokoro.js')).configure({ device: 'server' }));
+  await page.locator('.engine-list button', { hasText: 'Kokoro' }).click();
+  await page.locator('button', { hasText: 'Say it' }).click();
+  await expect(page.locator('.info-line')).toContainText('not running', { timeout: 15000 });
+  await expect(page.locator('button', { hasText: 'Say it' })).toBeEnabled();
 });

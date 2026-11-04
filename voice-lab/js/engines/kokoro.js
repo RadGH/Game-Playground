@@ -1,3 +1,4 @@
+import { decodeWav } from '../dsp.js';
 // Kokoro-82M neural TTS in the browser (kokoro-js 1.2.1 + transformers.js + ONNX Runtime Web), run in a Web Worker.
 // Sounds like a real person. Measured on the dev VM (Ryzen 5900X guest): ~7–10 s for a 4 s line in single-threaded WebAssembly,
 // ~5.5 s with threads (https + cross-origin isolation), ~1.5 s natively in node with fp32. WebGPU (https only) should beat all of these.
@@ -13,9 +14,9 @@ export const meta = {
   offline: 'yes, once tools/fetch-kokoro.sh has put the model on this server (otherwise downloads from Hugging Face on first use)',
   size: '~92 MB model (q8) + 0.5 MB per voice + ~21 MB runtime',
   quality: 'Very natural human voice; best free quality in the lab.',
-  crowd: 'Several seconds per short line on CPU in the browser (5–10 s on the dev VM), much less with WebGPU. Generate lines ahead of time and cache them. Not for 20 NPCs at once.',
-  pros: ['Sounds like a person, with natural rhythm', '28 English voices (US + UK)', 'Blend two voices into a new one per character', 'Runs in the browser, no server or API key', 'Apache-2.0 model'],
-  cons: ['~110 MB first download', 'Several seconds per line on CPU', 'No real timbre knobs (pitch/size are post-effects)', 'Phonemizer is GPL-3.0 (replaceable)', 'Invented words are guessed by eSpeak rules'],
+  crowd: 'About 2 s per new line from the voice service (instant once a line has been said before, it is cached on disk). In-browser: 10–35 s per line on CPU. Generate lines ahead of time; not for 20 NPCs at once.',
+  pros: ['Sounds like a person, with natural rhythm', '28 English voices (US + UK)', 'Blend two voices into a new one per character', 'Runs on our own VM (or in the browser), no API key or per-line fees', 'Apache-2.0 model'],
+  cons: ['Needs the voice service running (or a ~110 MB download to run in the browser)', 'Seconds, not milliseconds, per new line', 'No real timbre knobs (pitch/size are post-effects)', 'Phonemizer is GPL-3.0 (replaceable)', 'Invented words are guessed by eSpeak rules'],
   knobs: ['variant', 'speed', 'pitch', 'depth'], supportsPhonemes: false, yieldsBuffer: true,
 };
 
@@ -44,7 +45,10 @@ export const webgpuAvailable = () => typeof navigator !== 'undefined' && !!navig
 /** Stronger check: the browser offers WebGPU AND there is a graphics adapter behind it. */
 export async function webgpuUsable() { if (!webgpuAvailable()) return false; try { return !!(await navigator.gpu.requestAdapter()); } catch { return false; } }
 
-let settings = { dtype: 'q8', device: 'wasm' }; // the worker falls back to wasm if a WebGPU load fails
+// device: 'server' (default) = the Kokoro voice service on the VM (voice-lab/server/, reached through tools/serve.py at
+// /api/kokoro/) — ~2 s per line natively, works on phones, nothing to download. 'wasm' / 'webgpu' = run the model in this
+// browser tab instead (~110 MB download; 10–35 s per line on plain-http pages; does not start on iPhones).
+let settings = { dtype: 'q8', device: 'server' }; // the worker falls back to wasm if a WebGPU load fails
 /** dtype, device, and (tests only) deadlineMs — how long a silent worker is given before it is thrown away. */
 export function configure(s) { settings = { ...settings, ...s }; }
 export function getSettings() { return { ...settings }; }
@@ -98,13 +102,37 @@ function call(msg) {
   });
 }
 
+const serverUrl = p => new URL('/api/kokoro' + p, globalThis.location?.origin || 'http://localhost:8401').href;
+async function serverFetch(p, init = {}, ms = 90000) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+  try {
+    const r = await fetch(serverUrl(p), { ...init, signal: ac.signal });
+    if (!r.ok) { let m = r.status + ''; try { m = (await r.json()).error || m; } catch {} throw new Error('Kokoro voice service: ' + m); }
+    return r;
+  } catch (e) { if (e.name === 'AbortError') throw new Error(`Kokoro voice service did not answer within ${ms / 1000} s`); throw e; }
+  finally { clearTimeout(t); }
+}
+/** Is the voice service up? Resolves with its /health JSON, or null. */
+export async function serverHealth() { try { return await (await serverFetch('/health', {}, 5000)).json(); } catch { return null; } }
+
 /** Download and start the model ahead of time (the first line otherwise pays for it). Resolves with { ms, cached }. */
-export async function load() { return call({ type: 'init', ...settings }); }
+export async function load() {
+  if (settings.device === 'server') { const t0 = performance.now(), h = await (await serverFetch('/health', {}, 10000)).json(); return { ms: performance.now() - t0, cached: h.loaded, device: 'server' }; }
+  return call({ type: 'init', ...settings });
+}
 
 export async function synth(text, v) {
   const voice = isVoice(v.variant) ? v.variant : 'af_heart';
   const mix = isVoice(v.kokoroMix) ? v.kokoroMix : '';
-  const r = await call({ type: 'synth', text: text.replace(/\[\[|\]\]/g, ''), voice, mix, mixAmt: Number(v.kokoroMixAmt) || 0, speed: nativeSpeed(v), ...settings });
+  const req = { text: text.replace(/\[\[|\]\]/g, ''), voice, mix, mixAmt: Number(v.kokoroMixAmt) || 0, speed: nativeSpeed(v) };
+  if (settings.device === 'server') {
+    stageCb?.('speaking (voice service)');
+    const t0 = performance.now();
+    const r = await serverFetch('/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req) });
+    const { samples, sampleRate } = decodeWav(new Uint8Array(await r.arrayBuffer()));
+    return { samples, sampleRate, info: { engine: 'kokoro', device: 'server', dtype: 'server', ms: Number(r.headers.get('X-Synth-Ms')) || 0, roundTripMs: performance.now() - t0, cache: r.headers.get('X-Cache'), voice: mix ? `mix:${voice}:${mix}:${req.mixAmt}` : voice, phonemes: decodeURIComponent(r.headers.get('X-Phonemes') || ''), modelLoadMs: 0 } };
+  }
+  const r = await call({ type: 'synth', ...req, ...settings });
   return { samples: r.samples, sampleRate: r.sampleRate, info: r.info };
 }
 

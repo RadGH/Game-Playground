@@ -85,7 +85,19 @@ export function createNav(sim) {
    * it — carts crawl on grass. Returns { path: [[x, y], ...] tile centres, cost } or null.
    */
   const T = 4;
+  // tile costs barely change (a road laid, a wall built), so they are remembered for a while: the
+  // long searches that mines, raiders and caravans run would otherwise re-measure the same ground
+  const tileCache = new Map();
   function tileCost(tx, ty, offroad) {
+    const key = (((tx % (W / T)) + W / T) % (W / T)) * 65536 + ty * 8 + Math.min(7, Math.round(offroad));
+    const hit = tileCache.get(key);
+    if (hit && sim.tick - hit.t < 1200) return hit.c;
+    const c = tileCostRaw(tx, ty, offroad);
+    tileCache.set(key, { c, t: sim.tick });
+    if (tileCache.size > 400000) tileCache.clear();
+    return c;
+  }
+  function tileCostRaw(tx, ty, offroad) {
     let best = Infinity, road = false;
     for (const [ox, oy] of [[1, 1], [2, 2], [3, 1], [1, 3], [2, 0], [0, 2]]) {
       const x = tx * T + ox, y = ty * T + oy;

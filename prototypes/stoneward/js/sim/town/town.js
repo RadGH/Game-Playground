@@ -249,8 +249,11 @@ export function createTown(sim, data) {
   }
   function goTo(p, x, y, near = 0) {
     // long walks (out to a mine) plan on 4 m tiles; short ones cell by cell
-    const r = dist(p.x, p.y, x, y) > 120 ? nav.findLong(p.x, p.y, x, y) : nav.find(p.x, p.y, x, y, { near, maxNodes: 40000 });
-    if (!r) return false;
+    // a target that just failed for this person is not searched again for a while
+    const key = Math.floor(x) + ',' + Math.floor(y);
+    if (p.noPath === key && sim.tick < (p.noPathUntil || 0)) return false;
+    const r = dist(p.x, p.y, x, y) > 60 ? nav.findLong(p.x, p.y, x, y, { maxNodes: 8000 }) : nav.find(p.x, p.y, x, y, { near, maxNodes: 8000 });
+    if (!r) { p.noPath = key; p.noPathUntil = sim.tick + 400; return false; }
     p.path = r.path; p.pi = 0;
     return true;
   }

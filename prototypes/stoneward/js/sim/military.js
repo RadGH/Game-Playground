@@ -68,16 +68,21 @@ export function createMilitary(sim, data) {
     const d = defOf(u), nav = sim.town.nav;
     return (sx, sy, tx, ty, near) => {
       if (d.fly) return { path: [[Math.round(tx), Math.round(ty)]] };
-      const far = dist(sx, sy, tx, ty) > 120;
-      if (d.smash) return nav.find(sx, sy, tx, ty, { near, maxNodes: 30000, costFn: (x, y) => { const c = nav.cost(x, y); if (isFinite(c)) return c; const at = sim.cell(x, y); return at && at.c.mat[at.i] && M.built[at.c.mat[at.i]] ? 12 : Infinity; } });
-      return far ? nav.findLong(sx, sy, tx, ty) : nav.find(sx, sy, tx, ty, { near, maxNodes: 20000 });
+      const far = dist(sx, sy, tx, ty) > 50;
+      if (d.smash && dist(sx, sy, tx, ty) < 150) return nav.find(sx, sy, tx, ty, { near, maxNodes: 12000, costFn: (x, y) => { const c = nav.cost(x, y); if (isFinite(c)) return c; const at = sim.cell(x, y); return at && at.c.mat[at.i] && M.built[at.c.mat[at.i]] ? 12 : Infinity; } });
+      return far ? nav.findLong(sx, sy, tx, ty, { maxNodes: 8000 }) : nav.find(sx, sy, tx, ty, { near, maxNodes: 6000 });
     };
   }
   function moveToward(u, tx, ty, near = 1) {
-    if (!u.path || u.pi >= u.path.length || (u.goal && dist(u.goal.x, u.goal.y, tx, ty) > 4) || sim.tick - (u.planned || 0) > 200) {
+    // re-plan when the goal moved a fair way or the path ran out — but never more than every 2 s,
+    // and a search that failed waits longer (a hopeless search is the expensive kind)
+    const stale = !u.path || u.pi >= u.path.length || (u.goal && dist(u.goal.x, u.goal.y, tx, ty) > 8 && (u.path.length - u.pi < 6 || sim.tick - (u.planned || 0) > 160));
+    if (stale && sim.tick - (u.planned || -1e9) > (u.failed ? 400 : 40)) {
       const r = navFor(u)(u.x, u.y, tx, ty, near);
+      u.failed = !r;
       u.path = r?.path || [[Math.round(tx), Math.round(ty)]]; u.pi = 0; u.goal = { x: tx, y: ty }; u.planned = sim.tick;
     }
+    if (!u.path) return false;
     const step = u.path[u.pi]; if (!step) return true;
     const d = defOf(u);
     const ddx = dxw(u.x, step[0] + 0.5), ddy = step[1] + 0.5 - u.y, dd = Math.hypot(ddx, ddy);

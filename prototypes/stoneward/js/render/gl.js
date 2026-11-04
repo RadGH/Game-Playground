@@ -37,7 +37,12 @@ vec3 planet(vec2 m){                // m = macro coords, x may be any value (wra
   float e = texture(uElev, uv).r;
   float ex = texture(uElev, uv + vec2(1.0/uMacro.x, 0.0)).r, ey = texture(uElev, uv + vec2(0.0, 1.0/uMacro.y)).r;
   if (e > uSea) c *= 1.0 + clamp((e - ex) * 9.0 + (e - ey) * 9.0, -0.25, 0.25);
-  else c *= 0.75 + 0.25 * smoothstep(uSea - 0.15, uSea, e);
+  else {
+    // the same depth ramp the chunk painter uses, so loaded and unloaded sea match
+    float depth = clamp(1.1667 - e / uSea, 0.0, 1.0);
+    c = vec3(70.0 - depth * 46.0, 150.0 - depth * 92.0, 196.0 - depth * 92.0) / 255.0;
+    if (depth < 0.12) c += vec3(18.0, 14.0, 6.0) / 255.0;
+  }
   c *= 0.94 + 0.12 * vnoise(m * 9.0);
   if (uShowSites > 0.5) { float s = texture(uSite, uv).r; c = mix(c, vec3(1.0, 0.85, 0.3), smoothstep(0.62, 0.8, s) * 0.55); }
   return c;
@@ -82,6 +87,37 @@ void main(){
   o = vec4(c, uAlpha);
 }`;
 
+const FS_BLUR = `#version 300 es
+precision mediump float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uTex; uniform vec2 uDir;
+void main(){
+  vec4 c = texture(uTex, vUv) * 0.227;
+  c += (texture(uTex, vUv + uDir * 1.385) + texture(uTex, vUv - uDir * 1.385)) * 0.316;
+  c += (texture(uTex, vUv + uDir * 3.231) + texture(uTex, vUv - uDir * 3.231)) * 0.070;
+  o = c;
+}`;
+
+// scene x ambient (time of day + grade) + coloured light from glowing things + bloom
+const FS_COMP = `#version 300 es
+precision mediump float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uScene; uniform sampler2D uLight; uniform sampler2D uBloom;
+uniform vec3 uAmbient; uniform float uNight; uniform float uBloomAmt;
+void main(){
+  vec3 c = texture(uScene, vUv).rgb;
+  vec3 l = texture(uLight, vUv).rgb;
+  vec3 b = texture(uBloom, vUv).rgb;
+  // light tints what it falls on toward its own colour (a green tree by firelight is orange-brown, not yellow)
+  float lum = dot(c, vec3(0.3, 0.55, 0.15));
+  vec3 lc = mix(c, vec3(lum) * 1.3, 0.55);
+  vec3 lit = c * uAmbient + lc * l * (0.5 + 1.5 * uNight);
+  lit += b * uBloomAmt * (0.25 + 0.6 * uNight);
+  // a soft vignette
+  vec2 d = vUv - 0.5; lit *= 1.0 - dot(d, d) * 0.35;
+  o = vec4(lit, 1.0);
+}`;
+
 export function createRenderer(canvas, opts = {}) {
   const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: false, alpha: false, preserveDrawingBuffer: !!opts.preserve });
   if (!gl) throw new Error('This browser does not support WebGL2.');
@@ -98,7 +134,7 @@ export function createRenderer(canvas, opts = {}) {
     for (let k = 0; k < n; k++) { const info = gl.getActiveUniform(p, k); u[info.name] = gl.getUniformLocation(p, info.name); }
     return { p, u };
   };
-  const quad = prog(FS_QUAD), macroP = prog(FS_MACRO), globeP = prog(FS_GLOBE);
+  const quad = prog(FS_QUAD), macroP = prog(FS_MACRO), globeP = prog(FS_GLOBE), blurP = prog(FS_BLUR), compP = prog(FS_COMP);
   const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
   const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
@@ -130,13 +166,34 @@ export function createRenderer(canvas, opts = {}) {
     siteTex = tex(m.mw, m.mh, si, gl.LINEAR, gl.RED);
   }
 
-  const chunkTex = new Map();      // key → { t, version }
+  // off-screen targets: the scene at full size, light at half, bloom ping-pong at quarter
+  const targets = {};
+  function target(name, w, h) {
+    let t = targets[name];
+    if (t && t.w === w && t.h === h) return t;
+    if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); }
+    const tx = tex(w, h, null, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tx, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return (targets[name] = { tex: tx, fb, w, h });
+  }
+  function bindTarget(t) { gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.fb : null); gl.viewport(0, 0, t ? t.w : canvas.width, t ? t.h : canvas.height); }
+
+  const chunkTex = new Map();      // key → { t, g }
   function setChunkImage(key, w, h, rgba) {
     let e = chunkTex.get(key);
     if (!e) { e = { t: tex(w, h, rgba, gl.NEAREST) }; chunkTex.set(key, e); return; }
     gl.bindTexture(gl.TEXTURE_2D, e.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
   }
-  function dropChunk(key) { const e = chunkTex.get(key); if (e) { gl.deleteTexture(e.t); chunkTex.delete(key); } }
+  function setChunkGlow(key, w, h, rgba) {
+    const e = chunkTex.get(key); if (!e) return;
+    let any = false; for (let k = 3; k < rgba.length; k += 4) if (rgba[k]) { any = true; break; }
+    if (!any) { if (e.g) { gl.deleteTexture(e.g); e.g = null; } return; }
+    if (!e.g) { e.g = tex(w, h, rgba, gl.NEAREST); return; }
+    gl.bindTexture(gl.TEXTURE_2D, e.g); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+  }
+  function dropChunk(key) { const e = chunkTex.get(key); if (e) { gl.deleteTexture(e.t); if (e.g) gl.deleteTexture(e.g); chunkTex.delete(key); } }
 
   function bindMacro(P) {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, biomeTex); gl.uniform1i(P.u.uBiome, 0);
@@ -153,9 +210,11 @@ export function createRenderer(canvas, opts = {}) {
   function draw(view) {
     const dpr = view.dpr || 1;
     const W = canvas.width, H = canvas.height;
-    gl.viewport(0, 0, W, H);
+    const lighting = view.lighting !== false && (view.globe || 0) < 1;
+    const scene = lighting ? target('scene', W, H) : null;
+    bindTarget(scene);
     gl.clearColor(0.03, 0.035, 0.06, 1); gl.clear(gl.COLOR_BUFFER_BIT);
-    if (!macro) return;
+    if (!macro) { bindTarget(null); gl.clear(gl.COLOR_BUFFER_BIT); return; }
     const { x: camX, y: camY } = view.cam;
     const ppc = view.cam.ppc * dpr;
     const globe = view.globe || 0;
@@ -184,7 +243,44 @@ export function createRenderer(canvas, opts = {}) {
         }
       }
     }
+    if (lighting) {
+      // light: every glowing chunk image, drawn additively at half size, then blurred twice
+      const lw = Math.max(1, W >> 1), lh = Math.max(1, H >> 1);
+      const light = target('light', lw, lh), b1 = target('b1', Math.max(1, W >> 2), Math.max(1, H >> 2)), b2 = target('b2', Math.max(1, W >> 2), Math.max(1, H >> 2));
+      bindTarget(light); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.useProgram(quad.p); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(quad.u.uTex, 0);
+      gl.uniform1f(quad.u.uAlpha, 1); gl.uniform3f(quad.u.uTint, 1, 1, 1);
+      for (const c of view.chunks || []) {
+        const e = chunkTex.get(c.key); if (!e || !e.g) continue;
+        const sx = (c.gx - camX) * ppc + W / 2, sy = (c.gy - camY) * ppc + H / 2, sw = c.w * ppc, sh = c.h * ppc;
+        if (sx > W || sy > H || sx + sw < 0 || sy + sh < 0) continue;
+        gl.bindTexture(gl.TEXTURE_2D, e.g);
+        gl.uniform4f(quad.u.uRect, sx / W * 2 - 1, 1 - (sy + sh) / H * 2, sw / W * 2, sh / H * 2);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      gl.disable(gl.BLEND);
+      // spread the light: blur at quarter size (radius grows with zoom so a torch lights ~6 cells)
+      const spread = Math.max(0.6, Math.min(3, ppc * 0.25));
+      gl.useProgram(blurP.p); gl.uniform4f(blurP.u.uRect, -1, -1, 2, 2); gl.uniform1i(blurP.u.uTex, 0); gl.activeTexture(gl.TEXTURE0);
+      const pass = (src, dst, dx, dy) => { bindTarget(dst); gl.bindTexture(gl.TEXTURE_2D, src.tex); gl.uniform2f(blurP.u.uDir, dx / src.w, dy / src.h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+      pass(light, b1, spread, 0); pass(b1, b2, 0, spread);
+      pass(b2, b1, spread * 2, 0); pass(b1, b2, 0, spread * 2);
+      // composite to the screen
+      bindTarget(null);
+      gl.useProgram(compP.p); gl.uniform4f(compP.u.uRect, -1, -1, 2, 2);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, scene.tex); gl.uniform1i(compP.u.uScene, 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, b2.tex); gl.uniform1i(compP.u.uLight, 1);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, b2.tex); gl.uniform1i(compP.u.uBloom, 2);
+      const a = view.ambient || [1, 1, 1];
+      gl.uniform3f(compP.u.uAmbient, a[0], a[1], a[2]);
+      gl.uniform1f(compP.u.uNight, view.nightness ?? 0);
+      gl.uniform1f(compP.u.uBloomAmt, view.bloom ?? 0.8);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.enable(gl.BLEND);
+    }
     if (globe > 0) {
+      bindTarget(null);
       gl.useProgram(globeP.p); bindMacro(globeP);
       gl.uniform4f(globeP.u.uRect, -1, -1, 2, 2);
       gl.uniform2f(globeP.u.uView, W, H);
@@ -197,5 +293,5 @@ export function createRenderer(canvas, opts = {}) {
     }
   }
 
-  return { gl, setMacro, setChunkImage, dropChunk, hasChunk: k => chunkTex.has(k), chunkKeys: () => [...chunkTex.keys()], draw };
+  return { gl, setMacro, setChunkImage, setChunkGlow, dropChunk, hasChunk: k => chunkTex.has(k), chunkKeys: () => [...chunkTex.keys()], draw };
 }

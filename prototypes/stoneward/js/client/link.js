@@ -12,8 +12,9 @@ export function createLink() {
   };
   worker.onerror = e => console.error('[sim worker]', e.message || e);
   return {
-    init(settings, materials) { return new Promise(res => { pendingInit = res; worker.postMessage({ t: 'init', settings, materials }); }); },
+    init(settings, materials, opts = {}) { return new Promise(res => { pendingInit = res; worker.postMessage({ t: 'init', settings, materials, ...opts }); }); },
     requestChunks(want) { worker.postMessage({ t: 'chunks', want }); },
+    send(t, data = {}) { worker.postMessage({ t, ...data }); },
     on(t, fn) { handlers[t] = fn; },
     terminate() { worker.terminate(); },
   };

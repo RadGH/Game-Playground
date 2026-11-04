@@ -8,6 +8,7 @@ import { createCamera } from './ui/camera.js';
 import { BIOMES, BIOME_RGB } from './planet/biomes.js';
 import { compileMaterials } from './sim/materials.js';
 import { loadNames, kingdomName } from './ui/names.js';
+import { lightAt, clockText } from './render/daylight.js';
 import { createWhatsNew } from '../../../shared/whats-new.js';
 import { createCredits } from '../../../shared/credits.js';
 
@@ -28,8 +29,11 @@ const credits = createCredits({ game: 'prototypes/stoneward', made: 'Stoneward �
 $('#title-extra').append(news.button({ label: "What's new" }), credits.button({ label: 'Credits' }));
 loadNames().catch(() => {});
 
-const app = { state: 'title', world: null, cam: null, stream: null, settings: null, layers: store.get('layers', { sites: false }) };
-window.gameEye = { state: () => eyeState() };
+const DAY_TICKS = 12000;
+const DEV = /[?&]dev\b/.test(location.search);
+let devTool = null;
+const app = { prefs: { dark: 1, bloom: true, graphics: 'high', ...store.get('prefs', {}) }, state: 'title', world: null, cam: null, stream: null, settings: null, layers: store.get('layers', { sites: false }) };
+window.gameEye = { state: () => eyeState(), order: o => link?.send('order', { order: o }), speed: v => setSpeed(v) };
 
 // ---------------------------------------------------------------- title + new world
 $('#btn-new').addEventListener('click', openNewWorld);
@@ -103,6 +107,7 @@ async function startWorld(settings) {
   app.camera.flyTo(best.x, best.y, 2.5, 2600);
   $('#st-kingdom').textContent = settings.name;
   show('hud');
+  setSpeed(1);
   console.info(`[stoneward] world ${macro.mw}x${macro.mh} macro in ${macro.ms.toFixed(0)} ms (page ${(performance.now() - t0).toFixed(0)} ms)`);
 }
 
@@ -114,6 +119,7 @@ function bestSite(m) {
 
 function onTap(p) {
   if (!app.macro) return;
+  if (devTool) { link.send('order', { order: { t: 'poke', kind: devTool, x: Math.floor(p.x), y: Math.floor(p.y), r: 3 } }); return; }
   const where = describe(p.x, p.y);
   sheet(`<b>${where.title}</b><br>${where.lines.join('<br>')}`);
 }
@@ -140,6 +146,7 @@ function sheet(html) {
 
 // ---------------------------------------------------------------- dock
 const TABS = {
+  dev: () => panel('<h3>Test tools</h3><p>Tap the map to use one.</p>', [btn('Night', () => link.send('order', { order: { t: 'time', tod: 0.7 } })), btn('Noon', () => link.send('order', { order: { t: 'time', tod: 0.25 } }))].concat(['fire', 'lava', 'water', null].map(k => { const b = btn(k ? 'Drop ' + k : 'Just look', () => { devTool = k; for (const x of b.parentNode.querySelectorAll('button')) x.classList.toggle('on', x === b); }); b.classList.toggle('on', devTool === k); return b; }))),
   layers: () => panel(`<h3>Map layers</h3>`, [toggle('Good places to settle', 'sites')]),
   globe: () => panel(`<h3>Globe</h3><p>Pinch out or press Q to see the whole world.</p>`, [btn('Zoom out to the globe', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, c.minPpc(), 900); }), btn('Back to the ground', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, 2.5, 900); })]),
   info: () => {
@@ -148,6 +155,7 @@ const TABS = {
   },
 };
 let openTab = null;
+if (DEV) { const b = document.createElement('button'); b.dataset.tab = 'dev'; b.textContent = 'Test'; $('#dock-tabs').append(b); }
 $('#dock-tabs').addEventListener('click', e => {
   const b = e.target.closest('button[data-tab]'); if (!b) return;
   const t = b.dataset.tab;
@@ -178,6 +186,24 @@ function closeMenu() { $('#menu').classList.add('hidden'); }
 $('#menu').addEventListener('click', e => { if (e.target.id === 'menu') closeMenu(); });
 $('#btn-report').classList.add('hidden');      // the report form arrives with M12
 
+// ---------------------------------------------------------------- speed
+const SPEEDS = [0, 1, 2, 4, 8];
+function setSpeed(v) {
+  app.speed = v; link?.send('speed', { speed: v });
+  $('#btn-speed').textContent = v ? v + '×' : '❚❚';
+  $('#btn-speed').classList.toggle('on', v === 0);
+}
+$('#btn-speed').addEventListener('click', () => setSpeed(SPEEDS[(SPEEDS.indexOf(app.speed ?? 1) + 1) % SPEEDS.length]));
+window.addEventListener('keydown', e => {
+  if (app.state !== 'hud' || e.target.closest?.('input,select,textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); setSpeed(app.speed ? 0 : (app.lastSpeed || 1)); }
+  else if (/^Digit[1-5]$/.test(e.code)) setSpeed(SPEEDS[+e.code.slice(5) - 1]);
+  if (app.speed) app.lastSpeed = app.speed;
+});
+
+// ---------------------------------------------------------------- dev tools (?dev): poke the world to test the physics
+
+
 // ---------------------------------------------------------------- loop
 let last = performance.now();
 function resize() {
@@ -196,7 +222,10 @@ function frame(now) {
     const v = { w: canvas.clientWidth, h: canvas.clientHeight };
     const chunks = cam.ppc > 0.45 && globe < 1 ? app.stream.visible(cam, v) : [];
     const chunkAlpha = Math.max(0, Math.min(1, (cam.ppc - 0.45) / 0.4));
-    renderer.draw({ cam, dpr, chunks, chunkAlpha, globe, sites: app.layers.sites, night: 1 });
+    const clock = app.stream.clock;
+    const L = lightAt(clock ? clock.tod : 0.2, app.prefs.dark);
+    renderer.draw({ cam, dpr, chunks, chunkAlpha, globe, sites: app.layers.sites, night: 1, ambient: L.ambient, nightness: L.nightness, bloom: app.prefs.bloom ? 0.8 : 0, lighting: app.prefs.graphics !== 'low' });
+    if (clock && app.state === 'hud' && now - (frame.clockT || 0) > 500) { frame.clockT = now; $('#st-clock').textContent = clockText(clock.tick, DAY_TICKS); }
     if (app.state === 'hud') $('#st-where').textContent = whereText(cam, globe);
   } else if (app.macro) {
     // title over a slowly turning planet
@@ -218,7 +247,7 @@ requestAnimationFrame(frame);
 // a planet behind the title screen, so the first thing anyone sees is a world
 (async () => {
   link = createLink();
-  const macro = await link.init({ seed: 20261103, width: 4096, water: 0.45, shape: 'continents', macroCell: settingsData.macroCell, iceRows: settingsData.iceRows }, materialsJson);
+  const macro = await link.init({ seed: 20261103, width: 4096, water: 0.45, shape: 'continents', macroCell: settingsData.macroCell, iceRows: settingsData.iceRows }, materialsJson, { idle: true });
   if (app.state === 'title') { renderer.setMacro(macro, BIOME_RGB); app.macro = macro; app.world = { W: macro.width, H: macro.height }; }
 })();
 

@@ -3,7 +3,7 @@
  "ambient": 40,
  "fireTemp": 210,
  "fire": {
-  "heatBase": 1.0,
+  "heatBase": 2.4,
   "heatPerFuel": 0.035,
   "wind": 0.55,
   "burnRate": 0.7
@@ -21,7 +21,7 @@
    "layer": "ground",
    "color": "#4f9a3a",
    "var": 22,
-   "ignite": 150,
+   "ignite": 125,
    "fuel": 22,
    "burnsTo": "scorched",
    "regrow": true
@@ -32,7 +32,7 @@
    "layer": "ground",
    "color": "#79ad3c",
    "var": 26,
-   "ignite": 140,
+   "ignite": 125,
    "fuel": 24,
    "burnsTo": "scorched",
    "flowers": true
@@ -842,7 +842,7 @@
    "layer": "ground",
    "color": "#5d6650",
    "var": 18,
-   "ignite": 160,
+   "ignite": 125,
    "fuel": 16,
    "burnsTo": "scorched"
   },

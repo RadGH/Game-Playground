@@ -6,7 +6,7 @@ import { createPainter, IW, IH, MX, OV } from '../render/paint.js';
 
 export function createStream({ link, renderer, M, world }) {
   const painter = createPainter(M);
-  const buf = new Uint8ClampedArray(IW * IH * 4);
+  const buf = new Uint8ClampedArray(IW * IH * 4), glow = new Uint8ClampedArray(IW * IH * 4);
   const cw = world.W / CH, chh = world.H / CH;
   const inFlight = new Set();
   const have = new Map();          // key → { cx, cy, version, last }
@@ -15,16 +15,22 @@ export function createStream({ link, renderer, M, world }) {
   const wrap = (x, w) => ((x % w) + w) % w;
   const keyOf = (cx, cy) => wrap(cx, cw) + cy * cw;
 
-  link.on('chunks', m => {
-    for (const c of m.list) {
+  function take(list) {
+    for (const c of list) {
       const key = keyOf(c.cx, c.cy);
       inFlight.delete(key);
       data.set(key, c);
       painter.paint(c, buf, c.cx * CH, c.cy * CH);
       renderer.setChunkImage(key, IW, IH, buf);
-      have.set(key, { cx: c.cx, cy: c.cy, version: c.version, last: frame });
+      painter.paintGlow(c, glow);
+      renderer.setChunkGlow(key, IW, IH, glow);
+      const h = have.get(key);
+      if (h) h.version = c.version; else have.set(key, { cx: c.cx, cy: c.cy, version: c.version, last: frame });
     }
-  });
+  }
+  link.on('chunks', m => take(m.list));
+  let clock = null;
+  link.on('tick', m => { clock = m.clock; take(m.list); });
 
   /**
    * The chunks to draw this frame (north → south), and requests for the missing ones.
@@ -37,6 +43,7 @@ export function createStream({ link, renderer, M, world }) {
     const y0 = Math.max(0, Math.floor((cam.y - halfH) / CH)), y1 = Math.min(chh - 1, Math.floor((cam.y + halfH + OV) / CH));
     const list = [], want = [];
     if ((x1 - x0 + 1) * (y1 - y0 + 1) > 900) return list;      // too far out: the macro view covers it
+    if (frame % 10 === 0) link.send('view', { rect: { x0: x0 - 1, y0: Math.max(0, y0 - 1), x1: x1 + 1, y1: Math.min(chh - 1, y1 + 1) } });
     // nearest first for requests, so the middle of the screen fills in first
     const ccx = cam.x / CH, ccy = cam.y / CH;
     for (let cy = y0; cy <= y1; cy++) for (let k = x0; k <= x1; k++) {
@@ -55,6 +62,7 @@ export function createStream({ link, renderer, M, world }) {
     if (have.size > 700 && frame % 30 === 0) {
       const old = [...have.entries()].sort((a, b) => a[1].last - b[1].last).slice(0, have.size - 600);
       for (const [key] of old) { renderer.dropChunk(key); have.delete(key); data.delete(key); }
+      link.send('forget', { keys: old.map(o => o[0]) });
     }
     return list;
   }
@@ -68,5 +76,5 @@ export function createStream({ link, renderer, M, world }) {
     return { ground: c.ground[i], mat: c.mat[i], height: c.height[i], tall: c.tall[i] };
   }
 
-  return { visible, cellAt, get loaded() { return have.size; }, get pending() { return inFlight.size; } };
+  return { visible, cellAt, get clock() { return clock; }, get loaded() { return have.size; }, get pending() { return inFlight.size; } };
 }

@@ -47,7 +47,7 @@ input, select { font: inherit; color: var(--ink); background: #120f0b; border: 1
 .topbar { position: absolute; top: 0; left: 0; right: 0; display: flex; gap: 6px; align-items: center; padding: max(6px, env(safe-area-inset-top)) 8px 6px; background: linear-gradient(#000b, #0000); }
 .icon-btn { min-width: var(--tap); padding: 0; font-size: 20px; }
 .icon-btn.report { color: var(--gold); font-weight: bold; }
-.stat { background: #000a; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: .9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45vw; }
+.stat { background: #000a; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: .82em; flex-shrink: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45vw; }
 .dock { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 8px max(8px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; }
 .dock-tabs { display: flex; gap: 6px; }
 .dock-tabs button { flex: 1; background: #000b; }
@@ -59,3 +59,8 @@ input, select { font: inherit; color: var(--ink); background: #120f0b; border: 1
 .toast { background: #000c; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: .9em; }
 .sheet { position: absolute; left: 8px; right: 8px; bottom: 112px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: .92em; }
 @media (min-width: 900px) { .dock { left: 50%; transform: translateX(-50%); width: 640px; } .sheet { left: auto; right: 12px; width: 340px; top: 70px; bottom: auto; } }
+
+.where { position: absolute; top: 58px; left: 8px; pointer-events: none; }
+.where .stat { font-size: .8em; opacity: .85; }
+#btn-speed { font-size: 15px; font-weight: bold; flex-shrink: 0; }
+#st-clock { flex-shrink: 0; max-width: none; }

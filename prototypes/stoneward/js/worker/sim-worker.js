@@ -1,16 +1,49 @@
-// The sim worker. M0: owns the planet (macro map + chunk store) and hands chunks to the page.
-// Later milestones add the cell rules, the town, logistics… — all PURE modules this file wires up.
+// The sim worker: owns the simulation (js/sim/sim.js) and runs it at 20 ticks a second times the
+// speed. The page only draws and sends orders.
 //
-// Messages in:  { t: 'init', settings, materials }      → { t: 'ready', macro: {...arrays} }
-//               { t: 'chunks', want: [[cx, cy], ...] }    → { t: 'chunks', list: [chunk payloads] }
-// Arrays are COPIED into the reply and transferred, so the worker's own chunk stays authoritative.
+// Messages in:
+//   { t: 'init', settings, materials }  → { t: 'ready', macro }
+//   { t: 'chunks', want: [[cx, cy], ...] } → { t: 'chunks', list }      (first time the page sees a chunk)
+//   { t: 'view', rect: { x0, y0, x1, y1 } }   the chunk rect on screen: full-rate physics there
+//   { t: 'speed', speed }                      0 = paused, 1, 2, 4, 8
+//   { t: 'order', order }                      anything the player does (sim.order)
+// Messages out, about 10 a second:
+//   { t: 'tick', clock: { tick, daylight, tod, wind, speed, ms }, list }  list = chunks the page holds that changed
+// Arrays are COPIED into replies and transferred, so the worker's chunks stay authoritative.
 
 import { generateMacro } from '../planet/macro.js';
-import { createChunkGen, LAYERS } from '../planet/chunkgen.js';
-import { createChunkStore } from '../planet/chunks.js';
+import { LAYERS } from '../planet/chunkgen.js';
 import { compileMaterials } from '../sim/materials.js';
+import { createSim, TICKS_PER_SEC } from '../sim/sim.js';
 
-let macro = null, gen = null, store = null;
+let sim = null, speed = 1, timer = null, lastSend = 0, tickMs = 0;
+const pageHas = new Map();     // chunk key → version the page last got
+
+function payload(c, transfer) {
+  const p = { cx: c.cx, cy: c.cy, version: c.version };
+  for (const k of LAYERS) { p[k] = c[k].slice(); transfer.push(p[k].buffer); }
+  pageHas.set(c.cx + c.cy * sim.chunksX, c.version);
+  return p;
+}
+
+function loop() {
+  if (!sim) return;
+  const t0 = performance.now();
+  // a 50 ms frame of sim time; at 8x that is 8 ticks, stopped early if it ever costs > 40 ms
+  for (let k = 0; k < speed; k++) { sim.step(); if (performance.now() - t0 > 40) break; }
+  tickMs = tickMs * 0.9 + (performance.now() - t0) * 0.1;
+  sim.events.length = 0;
+  const now = performance.now();
+  if (now - lastSend < 95) return;
+  lastSend = now;
+  const list = [], transfer = [];
+  for (const [key, v] of pageHas) {
+    const c = sim.store.peek(key % sim.chunksX, Math.floor(key / sim.chunksX));
+    if (!c) { pageHas.delete(key); continue; }
+    if (c.version !== v) { c.dirty = false; list.push(payload(c, transfer)); }
+  }
+  self.postMessage({ t: 'tick', clock: { tick: sim.tick, daylight: sim.daylight(), tod: sim.timeOfDay(), wind: sim.wind, speed, ms: tickMs }, list }, transfer);
+}
 
 self.onmessage = e => {
   const m = e.data;
@@ -18,9 +51,8 @@ self.onmessage = e => {
     if (m.t === 'init') {
       const M = compileMaterials(m.materials);
       const t0 = performance.now();
-      macro = generateMacro(m.settings);
-      gen = createChunkGen(macro, M);
-      store = createChunkStore(gen);
+      const macro = generateMacro(m.settings);
+      sim = createSim({ macro, M, seed: m.settings.seed });
       const out = {
         seed: macro.seed, width: macro.width, height: macro.height, macroCell: macro.macroCell, mw: macro.mw, mh: macro.mh,
         sea: macro.sea, top: macro.top, iceRows: macro.iceRows,
@@ -28,15 +60,20 @@ self.onmessage = e => {
         ms: performance.now() - t0,
       };
       self.postMessage({ t: 'ready', macro: out }, [out.elev.buffer, out.biome.buffer, out.river.buffer, out.site.buffer]);
+      clearInterval(timer);
+      if (!m.idle) timer = setInterval(loop, 1000 / TICKS_PER_SEC);
     } else if (m.t === 'chunks') {
       const list = [], transfer = [];
-      for (const [cx, cy] of m.want) {
-        const c = store.get(cx, cy); if (!c) continue;
-        const p = { cx: c.cx, cy: c.cy, version: c.version };
-        for (const k of LAYERS) { p[k] = c[k].slice(); transfer.push(p[k].buffer); }
-        list.push(p);
-      }
+      for (const [cx, cy] of m.want) { const c = sim.getChunk(cx, cy); if (c) list.push(payload(c, transfer)); }
       self.postMessage({ t: 'chunks', list }, transfer);
+    } else if (m.t === 'forget') {
+      for (const key of m.keys) pageHas.delete(key);
+    } else if (m.t === 'view') {
+      sim.setFocus([m.rect]);
+    } else if (m.t === 'speed') {
+      speed = m.speed;
+    } else if (m.t === 'order') {
+      sim.order(m.order);
     }
   } catch (err) {
     self.postMessage({ t: 'error', message: String(err && err.stack || err) });

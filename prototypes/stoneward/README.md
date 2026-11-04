@@ -17,7 +17,8 @@ Guards patrol, walls are drawn as lines and crack and fall, rivals rise, and rul
 | Milestone | State |
 |---|---|
 | M0 Planet | done 2026-11-03: seamless macro map in 6 sizes, chunks made on demand, 3/4 painter, zoom to globe |
-| M1–M12 | see `docs/PLAN.md` §3 |
+| M1 Cells in 3/4 | done 2026-11-03: fire, heat, water/lava flow, vents that erupt, lava + water → obsidian, sim in the worker at 20 ticks/s × speed, glow light + bloom, day/night colour grade |
+| M2–M12 | see `docs/PLAN.md` §3 |
 
 ## How the planet works (M0)
 
@@ -82,6 +83,43 @@ short side". The globe fades in once the map is about 1.7 screens wide. Controls
 - gamepad: left stick, triggers.
 
 `window.gameEye.state()` reports the screen, world, camera and chunk counts.
+
+## The live world (M1)
+
+**Sim** (`js/sim/sim.js`, PURE). The chunk store, a seeded rng, the clock (a day is 12,000 ticks, 10 minutes
+at 1x; tod 0 = dawn), drifting wind, `order()` (every change to the world goes through it), and `systems[]`
+(later milestones append `{ id, step(sim) }`). Chunks are stepped only while **awake**. Chunks in the focus
+rect (the view) run every tick; awake chunks elsewhere run every 4th tick (`farEvery`).
+
+**Cell rules** (`js/sim/cells.js`). Kindlewild's rules rewritten for chunks. Every neighbour read goes through
+`nb()`: the fast path stays inside the chunk, and the slow path asks the store for the next chunk (x wraps). A
+neighbour chunk that is not in memory is treated as a wall. The rules:
+
+- Fire spends fuel, heats its neighbours (more downwind) and burns out to `burnsTo` / `burnGround`.
+- Heat is shared with the 4 neighbours and drifts back to ambient.
+- Liquids flow steepest-first toward lower `height*8 + amount`. Thin lava rolls and leaves crust.
+- Crust cools to basalt.
+- Lava touching water becomes obsidian.
+- Vents erupt on their own clock (`ventCycle`/`ventBurst`).
+
+**Generated sea and river water is STILL** and never flows. Its beds are not flat, so flowing would drain every
+sea into its deepest point. A changed chunk is marked edited, so it is the only kind a save keeps.
+
+**Worker loop** (`js/worker/sim-worker.js`). Every 50 ms it runs `speed` ticks (0/1/2/4/8). About 10 times a
+second it sends a `tick` message with the clock and the chunks the page holds that changed. The page sends its
+view rect, which becomes the focus.
+
+**Light** (`js/render/gl.js` + `js/render/daylight.js`):
+
+1. The scene is drawn into a full-size target.
+2. Each chunk's glow image (lava, fire, crystals, lamps; `paintGlow`) is drawn additively at half size, then
+   blurred twice at quarter size.
+3. The composite gives scene × ambient. The ambient colour comes from an 11-key table: warm dusk, cool night,
+   bright noon.
+4. Light tints what it falls on toward its own colour, then bloom is added.
+
+**Test tools:** add `?dev` to the URL for a Test tab (drop fire, lava or water; Night/Noon).
+`window.gameEye.order(...)` and `.speed(n)` work too.
 
 ## Files
 

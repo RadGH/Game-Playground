@@ -390,9 +390,9 @@ export function createTrains(sim, data) {
   }
   function order(o) {
     switch (o.t) {
-      case 'rail': return layTrack(o);
-      case 'station': return placeStation(o);
-      case 'train.add': ensureLines(); return addTrain(o);
+      case 'rail': return sim.unlocked?.('rail') === false ? 'Your kingdom does not know how to make that yet.' : layTrack(o);
+      case 'station': return sim.unlocked?.('station') === false ? 'Your kingdom does not know how to make that yet.' : placeStation(o);
+      case 'train.add': if (sim.unlocked?.('train:' + (o.kind || o.type || 'freight')) === false) return 'Your kingdom does not know how to make that yet.'; ensureLines(); return addTrain(o);
       case 'train.remove': return removeTrain(o);
       case 'train.hit': return hit(o.id, o.dmg ?? 10);
       // test tool (?dev and node tests): put goods in the first keep

@@ -148,7 +148,8 @@ export function createRoutes(sim, data) {
       T.gold -= v.gold; r.carts = Math.min(20, r.carts + (o.n ?? 1)); return { carts: r.carts };
     }
     if (o.t === 'route.less' && r) { r.carts = Math.max(1, r.carts - 1); return { carts: r.carts }; }
-    if (o.t === 'route.vehicle' && r && V[o.vehicle]) { r.vehicle = o.vehicle; plan(r); return { vehicle: r.vehicle }; }
+    if (o.t === 'route.vehicle' && r && V[o.vehicle]) {
+      if (sim.unlocked?.(o.vehicle) === false) return { error: 'Your kingdom does not know how to make that yet.' }; r.vehicle = o.vehicle; plan(r); return { vehicle: r.vehicle }; }
     if (o.t === 'route.via' && r) { r.via = o.x == null ? null : { x: Math.floor(o.x), y: Math.floor(o.y) }; plan(r); return { via: r.via }; }
     if (o.t === 'route.priority' && r) { r.priority = (r.priority % 3) + 1; return { priority: r.priority }; }
     return null;

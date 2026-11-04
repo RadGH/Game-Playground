@@ -58,7 +58,7 @@ export function createWalls(sim, data) {
 
   /** The best wall the stock allows (stone needs stone, thick needs twice that). */
   function bestTier(n) {
-    for (const k of ['thick', 'stone', 'wood']) if (payable(CFG.tiers[k].cost, n)) return k;
+    for (const k of ['thick', 'stone', 'wood']) if ((k === 'wood' || sim.unlocked?.('wall:' + k) !== false) && payable(CFG.tiers[k].cost, n)) return k;
     return null;
   }
 

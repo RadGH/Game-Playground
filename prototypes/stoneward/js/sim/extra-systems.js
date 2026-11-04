@@ -5,6 +5,8 @@ import { createPowers } from './powers.js';
 import { createWalls } from './walls.js';
 import { createMilitary } from './military.js';
 import { createRivals } from './rivals.js';
+import { createUnlock } from './unlock.js';
+import { createProgress } from './progress.js';
 import { createTrains } from './logistics/trains.js';
 
 export default [
@@ -13,4 +15,6 @@ export default [
   ['powers', createPowers],
   ['military', createMilitary],
   ['rivals', createRivals],
+  ['unlockSys', createUnlock],
+  ['progress', createProgress],
 ];

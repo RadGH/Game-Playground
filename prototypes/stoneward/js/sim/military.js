@@ -454,6 +454,7 @@ export function createMilitary(sim, data) {
     const t = T();
     if (o.t === 'hire') {
       const def = G[o.kind]; if (!def) return null;
+      if (sim.unlocked?.('guard:' + o.kind) === false) return { error: 'Your kingdom does not know how to make that yet.' };
       const town = t.towns.find(x => x.id === o.town) || t.towns[0]; if (!town) return null;
       const barracks = t.buildings.filter(b => b.town === town.id && b.state === 'up' && data.kinds[b.kind].barracks);
       const cap = barracks.reduce((a, b) => a + data.kinds[b.kind].barracks, 0) + 4;        // the keep holds a few

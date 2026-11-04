@@ -1132,7 +1132,11 @@
   "buildings-trains.json",
   "buildings-military.json",
   "military.json",
-  "buildings-faith.json"
+  "buildings-faith.json",
+  "buildings-landmarks.json",
+  "progress.json",
+  "research.json",
+  "tiers.json"
  ],
  "homes": {
   "_doc": "House levels, lowest first. needs = what a home of that level must have to stay at it (and to reach it from the level below). cover needs come from a service building in reach; goods are eaten from the town stock each day per household. Losing a need for `dropDays` days drops the level.",

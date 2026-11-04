@@ -81,6 +81,7 @@ export function createPowers(sim, data) {
   function cast(o) {
     if (!on()) return { error: 'Ruler powers are off in this world.' };
     const p = PW[o.id]; if (!p) return { error: 'No such power.' };
+    if (sim.unlocked?.('power:' + o.id) === false) return { error: 'Your kingdom does not know how to make that yet.' };
     const s = Math.max(0, SIZES.indexOf(o.size ?? 'small'));
     const y = Math.floor(o.y), x = wrapX(Math.floor(o.x));
     if (!(y >= 0 && y < H)) return { error: 'That is off the edge of the world.' };

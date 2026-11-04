@@ -635,7 +635,7 @@ export function createTown(sim, data) {
     town.wants = [];
     const want = (kind, why) => { if (KINDS[kind]) town.wants.push({ kind, why }); };
     const place = (kind, wantFn, radius) => {
-      const k = KINDS[kind]; if (!k) return false;
+      const k = KINDS[kind]; if (!k || sim.unlocked?.(kind) === false) return false;
       const spot = findPlot(town, k.w, k.h, { want: wantFn, radius });
       if (!spot) { growRoads(town); return false; }
       addBuilding(kind, spot.x, spot.y, town.id);
@@ -934,9 +934,12 @@ export function createTown(sim, data) {
   // ------------------------------------------------------------------ orders + views for the page
   function order(o) {
     if (o.t === 'found') return found(o);
-    if (o.t === 'road') { const n = layRoad(o.x0, o.y0, o.x1, o.y1, o.tier); const cost = ROAD_COST[o.tier] || {}; for (const [g, k] of Object.entries(cost)) takeStock(g, Math.ceil(k * n / 8)); return n; }
+    if (o.t === 'road') {
+      if (o.tier !== 'dirt' && sim.unlocked?.('road:' + o.tier) === false) { say('Your kingdom does not know how to make that yet.', 'bad'); return 0; } const n = layRoad(o.x0, o.y0, o.x1, o.y1, o.tier); const cost = ROAD_COST[o.tier] || {}; for (const [g, k] of Object.entries(cost)) takeStock(g, Math.ceil(k * n / 8)); return n; }
     if (o.t === 'build') {
       const k = KINDS[o.kind]; if (!k) return null;
+      if (sim.unlocked?.(o.kind) === false) { say('Your kingdom does not know how to make that yet.', 'bad', o.x, o.y); return { error: 'locked' }; }
+      if (k.landmark && !o.landmark) { say('Landmarks are earned at population milestones.', 'bad', o.x, o.y); return { error: 'landmark' }; }
       const town = S.towns.slice().sort((a, b) => dist(o.x, o.y, a.x, a.y) - dist(o.x, o.y, b.x, b.y))[0];
       if (!town) return null;
       let x = Math.round(o.x - k.w / 2), y = Math.round(o.y - k.h / 2);

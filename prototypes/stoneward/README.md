@@ -1,0 +1,98 @@
+# Stoneward
+
+A medieval castle-era **city sim** on a whole generated planet, built on Kindlewild-style pixel physics (independent
+project by Radley Sustaire, sandbox). The map wraps east–west and zooms out to a spinning globe. Towns grow on their
+own; the player expands, connects and defends. Resources are found as nodes, mined, and hauled home along roads.
+Guards patrol, walls are drawn as lines and crack and fall, rivals rise, and ruler powers act like disasters.
+
+- **Read first:** `docs/PLAN.md` (§1 = every owner decision; §0 rules; milestones M0–M12). The verbatim brief is in
+  `docs/OWNER-BRIEF.md`. The checklist is `~/claude/agent/stoneward-checklist.md`.
+- **Serve:** dev `http://<LAN>:8401/prototypes/stoneward/`, stable `:8400` after `tools/publish-stable.sh`.
+- **No build step.** ES modules, standalone CSS, data in `data/*.json`.
+- **Tests:** `node --test prototypes/stoneward/tests/*.test.mjs`. Screenshots: `node prototypes/stoneward/tools/shots.mjs <prefix>`
+  (needs the dev server).
+
+## Status
+
+| Milestone | State |
+|---|---|
+| M0 Planet | done 2026-11-03: seamless macro map in 6 sizes, chunks made on demand, 3/4 painter, zoom to globe |
+| M1–M12 | see `docs/PLAN.md` §3 |
+
+## How the planet works (M0)
+
+**Macro map** (`js/planet/macro.js`, PURE). The whole planet at one macro cell per 32 m: X-tiny is 32×16, X-large
+is 1024×512, and the largest takes about 1.5 s. Every field is 3D simplex noise sampled on a **cylinder**, with
+longitude as an angle. That makes x = 0 and x = mw − 1 neighbours like any other pair, so there is no seam to
+hide. The layers are:
+
+- elevation, with sea level set by percentile from the Water setting;
+- ridged mountains, added only inland;
+- temperature, from latitude and height;
+- moisture, from noise plus nearness to the coast (the chamfer distance wraps in x);
+- rivers, which run steepest-descent downhill and wrap. Their polylines are stored *unwrapped* so a river crossing
+  the seam stays one line;
+- biomes from `js/planet/biomes.js`: temperate plus strange (volcanic, haunted moor, crystal, ruins), and ice caps on
+  the polar rows;
+- `site`, a landing-quality score.
+
+`worldgen/` was not reused. It frames every map in ocean, and its drainage, regions and A* all stop at the map
+edges (its README says so).
+
+**Chunks** (`js/planet/chunkgen.js`, PURE). Chunks are 64×64 cells at 1 m each, generated from the seed and the
+macro map, and always the same. Each cell holds Kindlewild's layers (`ground mat height temp life flag`) plus
+`tall` (column height for the 3/4 view), `hp` and `part` (Uint16). How each part is made:
+
+- Biome edges are a jittered macro lookup.
+- Ground mixes come in clumps.
+- Trees, bushes, boulders, crystals, graves and vents are scattered by biome rates in `biomes.js`.
+- Rivers are the macro polylines rasterised per cell with a noise meander. Only the segments near the chunk are
+  checked, using a chunk-keyed bucket.
+- Ruins are broken wall rectangles.
+
+Generating a chunk takes about 5 ms.
+
+**Chunk store** (`js/planet/chunks.js`). Chunks are generated on first use, and unedited ones are forgotten when the
+store is over budget. Edited chunks are kept and are the only ones a save needs. x wraps; y outside the map gives
+`null`.
+
+**Worker** (`js/worker/sim-worker.js`). Owns the macro map and the chunk store. It sends the page copies of chunk
+layers as transferred buffers.
+
+**Painter** (`js/render/paint.js`). Turns a chunk into an RGBA image of `(64+8)×(64+32)` cells. There are 4 cells of
+side margin for canopies and 32 rows above for columns, which stand **up**. Rows are painted north to south and
+chunks are drawn north to south, so whatever is further south is drawn later and covers what is behind it. That is
+the whole 3/4 occlusion rule. Trees are drawn as canopy blobs or pine triangles on a trunk. Walls and stones are a
+darker front face with a lighter top.
+
+**Renderer** (`js/render/gl.js`, WebGL2). Three passes share one camera:
+
+1. The macro pass is always drawn first. It reads the biome texture through a jitter, so ragged edges show and a
+   chunk that hasn't arrived yet looks like its biome instead of a hole.
+2. The chunk quads are drawn at the copy nearest the camera.
+3. The globe pass is a ray/sphere test sampling the same textures. Its radius is `W·ppc/2π`, so at the moment it
+   fades in, its circumference equals the flat map's width.
+
+**Camera** (`js/ui/camera.js`). Zoom is `ppc`, CSS pixels per cell, from 14 down to "the globe fills 38% of the
+short side". The globe fades in once the map is about 1.7 screens wide. Controls:
+
+- touch: one finger drags, two fingers pinch;
+- mouse wheel;
+- keyboard: WASD or arrows (W = screen north = north), Q/E to zoom;
+- gamepad: left stick, triggers.
+
+`window.gameEye.state()` reports the screen, world, camera and chunk counts.
+
+## Files
+
+- `js/planet/`: `noise.js` (a copy of `worldgen/js/noise.js`, made to be copied), `macro.js`, `biomes.js`,
+  `chunkgen.js`, `chunks.js`
+- `js/sim/`: `materials.js` (Kindlewild's compiler plus `tall`), `rng.js`
+- `js/render/`: `paint.js`, `gl.js`
+- `js/client/`: `link.js` (talks to the worker), `stream.js` (decides which chunks to request and turns them into
+  textures)
+- `js/ui/`: `camera.js`, `names.js` (Name Forge kingdom and town names; "ember", "veil" and "muster" are rerolled)
+- `js/main.js`: title, new-world settings, HUD, dock tabs, menu, loop
+- `data/`: `worldsettings.json` (sizes and New World choices), `materials.json` (Kindlewild's table plus Stoneward
+  rows and `tall`), `changelog.json`
+- `tools/`: `macro-png.mjs`, `chunk-png.mjs`, `shots.mjs`

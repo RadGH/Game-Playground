@@ -106,6 +106,17 @@ export function cells(kind, M, seed = 1) {
       }
       break;
     }
+    case 'tower': {   // a tall round-ish tower; magic ones carry a glowing crystal on top
+      const wall = id[kind.wall] ?? id.wall_stone;
+      const top = kind.top ? id[kind.top] : null;
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
+        const corner = (dx === 0 || dx === w - 1) && (dy === 0 || dy === h - 1);
+        const mid = dx === (w >> 1) && dy === (h >> 1);
+        if (corner && w > 3) continue;
+        out.push({ dx, dy, mat: mid && top ? top : wall, tall: T + (mid ? 2 : (dx + dy) % 2), ground: id.cobble });
+      }
+      break;
+    }
     case 'well': {
       for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) out.push({ dx, dy, mat: id.well, tall: 1, ground: id.cobble });
       break;

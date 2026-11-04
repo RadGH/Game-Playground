@@ -14,6 +14,7 @@ async function start() {
   try {
     const { Sfx } = await import('../../../../sfx/js/sfx.js');
     sfx = await Sfx.create({ method: 'hybrid', volume: 0.7 });
+    sfx.preload?.(['explosion.large', 'explosion.small', 'meteor.fall', 'thunder', 'spell.ice.impact'])?.catch?.(() => {});
   } catch (e) { console.warn('[sound] no sound library', e); }
   try { music = createMusic(); } catch (e) { console.warn('[sound] no music', e); }
 }
@@ -24,7 +25,7 @@ export function play(id, opts) { if (id && sfx && on('sound')) try { sfx.play(id
 UI.sound = play;
 
 // ---- what the sim says → sounds
-const MAP = { collapse: 'stone.crumble', fire: 'fire.whoosh', enemyDown: 'death.beast', guardDown: 'death.humanoid', power: 'thunder', node: 'loot.uncommon' };
+const MAP = { collapse: 'stone.crumble', fire: 'fire.whoosh', enemyDown: 'death.beast', guardDown: 'death.humanoid', power: 'thunder', node: 'loot.uncommon', blast: 'explosion.small', blastBig: 'explosion.large' };
 let lastSay = 0;
 const lastKind = {};
 // A sound from the world plays only when it happens ON SCREEN (or near the middle of it) and at
@@ -37,11 +38,15 @@ function heard(x, y) {
   const halfW = innerWidth / 2 / c.ppc + 20, halfH = innerHeight / 2 / c.ppc + 20;
   return Math.abs(dx) < halfW && Math.abs(y - c.y) < halfH;
 }
-const GAP = { fire: 4000, collapse: 700, enemyDown: 250, guardDown: 400, power: 500, node: 0 };
+const GAP = { fire: 4000, collapse: 700, enemyDown: 250, guardDown: 400, power: 500, node: 0, blast: 250, blastBig: 400 };
+const lastSfx = {};
 hooks.tick.push(msg => {
   const now = performance.now();
   for (const s of msg.sounds || []) {
-    const [k, x, y] = Array.isArray(s) ? s : [s];
+    const [k, x, y, id, big] = Array.isArray(s) ? s : [s];
+    // a named sound from a power (meteor falling, its impact, thunder, frost): heard a little off screen
+    // too when it is a big one, at most every 150 ms per id
+    if (k === 'sfx') { if (now - (lastSfx[id] || 0) > 150 && (big || id === 'meteor.fall' || heard(x, y))) { lastSfx[id] = now; play(id); } continue; }
     if (now - (lastKind[k] || 0) < (GAP[k] ?? 1000) || !heard(x, y)) continue;
     lastKind[k] = now; play(MAP[k]);
   }
@@ -49,7 +54,9 @@ hooks.tick.push(msg => {
     if (s.built) play('build.done');
     else if (s.warn) play('bell.toll');
     else if (s.defeated) play('night.ambush');
-    else if (s.text && now - lastSay > 1500) { lastSay = now; play(s.kind === 'bad' ? 'ui.error' : 'ui.open'); }
+    // only BAD news makes a sound, and not more than once every 5 s (play-test 2: "little beep sounds of
+    // settlers arriving constantly" — every good toast used to play one)
+    else if (s.text && s.kind === 'bad' && now - lastSay > 5000) { lastSay = now; play('ui.error'); }
   }
   // the horn sounds once when an attack STARTS, not every time the sim notices enemies near a town
   if (msg.attack && now > attackUntil) play('hvf.horn');

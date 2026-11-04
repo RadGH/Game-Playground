@@ -48,9 +48,11 @@ test('meteor: a crater, lava in it, and debris thrown out that lands as rubble',
   rich(sim);
   const r = sim.order({ t: 'power', id: 'meteor', size: 'medium', x, y });
   assert.ok(r.ok, JSON.stringify(r));
-  steps(sim, 29);
+  const fall = sim.data.powers.meteor.fall;
+  steps(sim, fall - 2);
   assert.equal(count(sim, x, y, 3, (c, i) => c.mat[i] === ID.lava), 0, 'nothing yet: it is still falling');
-  steps(sim, 3);
+  assert.ok(sim.debris.ps.n > 30, `a spark trail behind it on the way down: ${sim.debris.ps.n}`);
+  steps(sim, 4);
   const at = sim.cell(x, y);
   assert.ok(at.c.height[at.i] < 115, `a crater: height ${at.c.height[at.i]}`);
   assert.ok(count(sim, x, y, 4, (c, i) => c.mat[i] === ID.lava || c.mat[i] === ID.crust) >= 10, 'lava in the crater');
@@ -79,13 +81,19 @@ test('Call Rain puts out a fire and soaks the ground for a while', () => {
   assert.equal(count(sim, x, y, 20, (c, i) => c.flag[i] & WET), 0, 'dry again');
 });
 
-test('Smite strikes one spot: fire and a small blast', () => {
+test('Lightning Strike: fire and a small blast on the spot, and it chains between enemies', () => {
   const { sim, town } = townSim();
+  sim.settings = { monsters: 'off', raids: 'off', disasters: 'off' };
   const { x, y } = spotOf(town);
   patch(sim, x, y, 20, { mat: ID.tree, every: 1 });
   rich(sim);
-  assert.ok(sim.order({ t: 'power', id: 'smite', size: 'small', x, y }).ok);
+  const wolves = [[x + 4, y], [x + 9, y + 2], [x + 13, y - 1]].map(([wx, wy]) => sim.order({ t: 'spawn', kind: 'troll', x: wx, y: wy }).id);
+  const hp0 = id => sim.state.military.units.find(u => u.id === id)?.hp ?? 0;
+  const before = wolves.map(hp0);
+  assert.ok(sim.order({ t: 'power', id: 'lightning', size: 'small', x, y }).ok);
   steps(sim, 2);
+  const after = wolves.map(hp0);
+  assert.ok(after.every((h, k) => h < before[k]), `every troll in the chain was hit: ${before} → ${after}`);
   assert.ok(count(sim, x, y, 4, (c, i) => c.flag[i] & BURN || c.mat[i] === ID.fire) > 0, 'something is burning');
   assert.ok(count(sim, x, y, 1, (c, i) => c.mat[i] === ID.tree) < 5, 'the trees it hit broke');
   assert.ok(count(sim, x, y, 12, (c, i) => c.mat[i] === ID.tree) > 300, 'only one spot: the wood around it stands');
@@ -161,11 +169,11 @@ test('size scales the effect and the cost', () => {
   const crater = size => {
     const { sim, town } = townSim();
     const { x, y } = spotOf(town);
-    patch(sim, x, y, 40);
+    patch(sim, x, y, 45);
     sim.order({ t: 'power.faith', n: 1000 });
     sim.order({ t: 'power', id: 'meteor', size, x, y });
-    steps(sim, 40);
-    return { dug: count(sim, x, y, 30, (c, i) => c.height[i] < 120), spent: 1000 - sim.state.powers.faith };
+    steps(sim, sim.data.powers.meteor.fall + 10);
+    return { dug: count(sim, x, y, 40, (c, i) => c.height[i] < 120), spent: 1000 - sim.state.powers.faith };
   };
   const s = crater('small'), m = crater('medium'), l = crater('large');
   assert.ok(s.dug < m.dug && m.dug < l.dug, `crater cells ${s.dug} < ${m.dug} < ${l.dug}`);
@@ -173,7 +181,7 @@ test('size scales the effect and the cost', () => {
   const { sim } = townSim();
   for (const [id, p] of Object.entries(sim.data.powers)) {
     assert.ok(p.cost[0] < p.cost[1] && p.cost[1] < p.cost[2], `${id} cost grows`);
-    assert.ok(p.cool[0] < p.cool[1] && p.cool[1] < p.cool[2], `${id} cooldown grows`);
+    assert.equal(p.cool, undefined, `${id} has no cooldown (play-test 2)`);
   }
 });
 
@@ -224,20 +232,56 @@ test('the church blueprint has a tall bell tower', async () => {
   }
 });
 
-test('cooldowns hold, faith is spent, and a world with powers off refuses them', () => {
+test('no cooldowns: a power can be cast again at once while faith lasts; powers off refuses them', () => {
   const { sim, town } = townSim();
   const { x, y } = spotOf(town);
   patch(sim, x, y, 10);
   sim.order({ t: 'power.faith', n: 100 });
-  assert.ok(sim.order({ t: 'power', id: 'smite', size: 'small', x, y }).ok);
-  assert.equal(sim.state.powers.faith, 100 - sim.data.powers.smite.cost[0]);
-  assert.match(sim.order({ t: 'power', id: 'smite', size: 'large', x, y }).error, /ready in/);
-  steps(sim, sim.data.powers.smite.cool[0] * 20);
-  assert.ok(sim.order({ t: 'power', id: 'smite', size: 'small', x, y }).ok, 'ready again');
+  assert.ok(sim.order({ t: 'power', id: 'lightning', size: 'small', x, y }).ok);
+  assert.equal(sim.state.powers.faith, 100 - sim.data.powers.lightning.cost[0]);
+  assert.ok(sim.order({ t: 'power', id: 'lightning', size: 'small', x, y }).ok, 'again at once');
+  assert.ok(sim.order({ t: 'power', id: 'smite', size: 'small', x, y }).ok, 'the old name still works (Lightning Strike)');
   assert.match(sim.order({ t: 'power', id: 'blackhole', size: 'large', x, y }).error, /Not enough faith/);
   sim.settings = { powers: false };
   sim.order({ t: 'power.faith', n: 100000 });
   assert.match(sim.order({ t: 'power', id: 'meteor', size: 'small', x, y }).error, /off/);
+});
+
+test('Frost Nova freezes water, puts out fire, hardens lava, freezes enemies, then thaws', () => {
+  const { sim, town } = townSim();
+  sim.settings = { monsters: 'off', raids: 'off', disasters: 'off' };
+  const { x, y } = spotOf(town);
+  patch(sim, x, y, 30, { mat: ID.bush, every: 3 });
+  for (let k = -3; k <= 3; k++) for (const [dx, m] of [[-8, ID.water], [8, ID.lava]]) { const at = sim.cell(x + dx, y + k); at.c.mat[at.i] = m; at.c.life[at.i] = 6; }
+  sim.order({ t: 'poke', kind: 'fire', x, y: y + 6, r: 2 });
+  steps(sim, 10);
+  const burning = () => count(sim, x, y, 12, (c, i) => c.flag[i] & BURN || c.mat[i] === ID.fire);
+  assert.ok(burning() > 0, 'a fire going');
+  const troll = sim.order({ t: 'spawn', kind: 'troll', x: x + 3, y: y - 3 }).id;
+  const unit = () => sim.state.military.units.find(u => u.id === troll);
+  const hp0 = unit().hp;
+  rich(sim);
+  assert.ok(sim.order({ t: 'power', id: 'frost', size: 'medium', x, y }).ok);
+  steps(sim, 1);
+  assert.equal(burning(), 0, 'the fire is out');
+  assert.equal(count(sim, x - 8, y, 3, (c, i) => c.mat[i] === ID.water), 0, 'the water froze');
+  assert.ok(count(sim, x - 8, y, 3, (c, i) => c.mat[i] === ID.ice) >= 7, 'ice');
+  assert.equal(count(sim, x + 8, y, 3, (c, i) => c.mat[i] === ID.lava), 0, 'no lava left');
+  assert.ok(count(sim, x, y, 14, (c, i) => c.ground[i] === ID.snow) > 100, 'frost on the ground');
+  if (sim.military.strike) {
+    assert.ok(unit().hp < hp0, 'the troll was hurt');
+    const at = [unit().x, unit().y];
+    steps(sim, 40);
+    assert.ok(Math.hypot(unit().x - at[0], unit().y - at[1]) < 0.2, 'and frozen in place');
+  }
+  steps(sim, sim.data.powers.frost.thaw * 20 + 2);
+  assert.ok(count(sim, x - 8, y, 3, (c, i) => c.mat[i] === ID.water) >= 7, 'the ice thawed back to water');
+  assert.equal(count(sim, x, y, 14, (c, i) => c.ground[i] === ID.snow), 0, 'and the frost melted');
+});
+
+test('no fires start on their own: world disasters never strike lightning or light a forest', () => {
+  const kinds = Object.keys(townSim().sim.data.disasters.kinds);
+  assert.ok(!kinds.includes('lightning') && !kinds.includes('forestfire'), kinds.join(','));
 });
 
 /** Run only the powers system for `n` days (the scheduler, without the whole town). */

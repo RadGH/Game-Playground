@@ -101,3 +101,74 @@ test('a lakeside town keeps its streets on land: no grid of bridges across the w
   assert.ok(br < 40, `bridge cells near town: ${br} (a stream crossing or two, not a paved lake)`);
   assert.ok(sim.state.town.people.length > 100, 'and the town still grows');
 });
+
+// ---------------------------------------------------------------- play-test 2
+test('a town keeps building when it has no room for a tent (the stall at ~150 people)', () => {
+  const { sim } = townSim({ seed: 7 });
+  const S = sim.town.state, t = S.towns[0];
+  days(sim, 0.5);
+  // fifty homeless people and no room anywhere for a tent: the planner must still plan everything else
+  for (let k = 0; k < 50; k++) S.people.push({ id: 80000 + k, town: t.id, x: t.x + 0.5, y: t.y + 14.5, home: null, job: null, task: { t: 'rest', until: 1e9 }, carry: null, path: null, pi: 0, hunger: 0, wait: 0 });
+  const fits = sim.town.fits;
+  const realFind = sim.town.findPlot;
+  const before = S.buildings.filter(b => b.state === 'site' && b.kind !== 'tent').length + S.buildings.filter(b => b.kind !== 'tent').length;
+  // tents never fit (everything else does): monkey-patch the kind width check through the data
+  const tent = sim.data.kinds.tent; const w0 = tent.w; tent.w = 400;
+  for (let k = 0; k < 20 * 60; k++) sim.step();
+  tent.w = w0;
+  const after = S.buildings.filter(b => b.state === 'site' && b.kind !== 'tent').length + S.buildings.filter(b => b.kind !== 'tent').length;
+  assert.ok(after > before, `other buildings were still planned: ${before} → ${after}`);
+});
+
+test('homes get yards; a town now and then pushes a long road out into the country', () => {
+  const { sim } = townSim({ seed: 7 });
+  days(sim, 1);
+  const S = sim.town.state;
+  const yards = S.buildings.filter(b => b.yard?.length).length;
+  assert.ok(yards >= 3, `${yards} homes with a yard`);
+  const t = S.towns[0];
+  const runs0 = S.roads.length;
+  assert.ok(sim.town.longRoad(t), 'a long road went out');
+  const [x0, y0, x1, y1] = S.roads.at(-1);
+  assert.ok(S.roads.length > runs0 && Math.hypot(x1 - x0, y1 - y0) >= 30, 'and it is long');
+});
+
+test('a settler wagon costs 500 gold, rolls over land and founds a town that grows', () => {
+  const { sim } = townSim({ seed: 7 });
+  const S = sim.town.state;
+  days(sim, 0.5);
+  const t = S.towns[0];
+  S.gold = 100;
+  assert.match(sim.order({ t: 'settler', x: t.x + 200, y: t.y }).error, /500/);
+  S.gold = 900;
+  assert.match(sim.order({ t: 'settler', x: t.x + 30, y: t.y }).error, /close/i);
+  let r = null;
+  for (const [dx, dy] of [[180, 0], [-180, 0], [0, 180], [0, -180], [150, 150], [-150, -150]]) { r = sim.order({ t: 'settler', x: t.x + dx, y: t.y + dy }); if (r.ok) break; }
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(S.gold, 400);
+  assert.equal(S.wagons.length, 1);
+  const people0 = S.people.length;
+  for (let k = 0; k < 20 * 60 * 5 && S.wagons.length; k++) sim.step();
+  assert.equal(S.wagons.length, 0, 'the wagon arrived');
+  assert.equal(S.towns.length, 2, 'a second town');
+  const nt = S.towns[1];
+  assert.ok(S.people.filter(p => p.town === nt.id).length >= 2, 'with its settlers');
+  assert.ok(S.people.length >= people0, 'the riders were not lost');
+});
+
+test('fishers row out on the water in a boat', () => {
+  const { sim } = townSim({ seed: 7 });
+  const S = sim.town.state;
+  let boats = 0, onWater = 0;
+  for (let k = 0; k < sim.dayTicks * 1.5; k++) {
+    sim.step();
+    if (k % 50) continue;
+    const out = S.people.filter(p => p.boat);
+    boats = Math.max(boats, out.length);
+    // (a boat pushes off from the bank, so one may still be at the water's edge)
+    onWater += out.filter(p => { const at = sim.cell(p.x, p.y); return at.c.mat[at.i] === M.id.water; }).length;
+  }
+  if (!S.buildings.some(b => b.kind === 'fisher' && b.state === 'up')) return;            // no fishing hut on this seed
+  assert.ok(boats >= 1, 'somebody was out in a boat');
+  assert.ok(onWater >= 1, 'out on the water');
+});

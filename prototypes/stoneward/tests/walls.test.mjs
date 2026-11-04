@@ -76,9 +76,10 @@ test('neighbours and firefighters put out a fire near homes', () => {
   for (let k = 0; k < 8000; k++) sim.step();                       // let homes appear
   // beside a home, on open land that will burn (which home and which side depends on how the town grew)
   let fx = null, fy = null;
-  const open = (x, y) => { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const p = sim.cell(x + dx, y + dy); if (p.c.part[p.i] || p.c.mat[p.i] || !M.walk[p.c.ground[p.i]]) return false; } return true; };
+  const open = (x, y) => { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const p = sim.cell(x + dx, y + dy); if (p.c.part[p.i] || (p.c.mat[p.i] && (M.built[p.c.mat[p.i]] || M.liquid[p.c.mat[p.i]] || M.solid[p.c.mat[p.i]])) || !M.walk[p.c.ground[p.i]] || M.flag.road[p.c.ground[p.i]]) return false; } return true; };
   for (const home of sim.state.town.buildings.filter(b => sim.data.kinds[b.kind].home && b.state === 'up')) {
-    for (const [x, y] of [[home.x + home.w + 3, home.y], [home.x - 4, home.y], [home.x, home.y + home.h + 4], [home.x, home.y - 4]]) if (fx == null && open(x, y)) { fx = x; fy = y; }
+    // (homes have yards now, so look a little further out)
+    for (let d = 3; d <= 9 && fx == null; d++) for (const [x, y] of [[home.x + home.w + d, home.y], [home.x - d - 1, home.y], [home.x, home.y + home.h + d + 1], [home.x, home.y - d - 1]]) if (fx == null && open(x, y)) { fx = x; fy = y; }
     if (fx != null) break;
   }
   assert.ok(fx != null, 'open land beside a home');
@@ -87,4 +88,8 @@ test('neighbours and firefighters put out a fire near homes', () => {
   let doused = false;
   for (let k = 0; k < 1200 && !doused; k++) { sim.step(); doused = sim.state.town.people.some(p => p.task?.t === 'douse'); }
   assert.ok(doused, 'someone answered the fire');
+  // and it goes out
+  let burning = 1;
+  for (let k = 0; k < 2400 && burning; k++) { sim.step(); if (k % 40 === 0) { burning = 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const p = sim.cell(fx + dx, fy + dy); if (p.c.flag[p.i] & 1) burning++; } } }
+  assert.equal(burning, 0, 'the fire is out');
 });

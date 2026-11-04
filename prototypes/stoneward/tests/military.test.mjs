@@ -12,27 +12,81 @@ function setup(seed = 7) {
 const T = sim => sim.state.town.towns[0];
 const units = (sim, side) => sim.state.military.units.filter(u => u.side === side);
 
-test('hiring a guard costs gold, and a barracks limits how many', () => {
+test('every town raises its own guards — no hiring, no orders — and they make its streets safe', () => {
   const { sim } = setup();
-  const g0 = sim.state.town.gold;
-  const r = sim.order({ t: 'hire', kind: 'archer' });
-  assert.ok(r.id);
-  assert.equal(sim.state.town.gold, g0 - sim.data.guards.archer.hire);
-  for (let k = 0; k < 10; k++) sim.order({ t: 'hire', kind: 'watchman' });
-  assert.ok(units(sim, 'guard').length <= 4, 'the keep alone holds four');
-  assert.equal(sim.order({ t: 'hire', kind: 'mage' }).error.includes('mage guild'), true);
+  assert.equal(units(sim, 'guard').length, 0);
+  for (let k = 0; k < 6000; k++) sim.step();
+  const g = units(sim, 'guard');
+  assert.ok(g.length >= 3, `the town raised ${g.length} guards on its own`);
+  assert.ok(g.every(u => ['garrison', 'wall', 'crew'].includes(u.mode)), 'they walk the streets or man the towers');
+  const homes = sim.state.town.buildings.filter(b => sim.data.kinds[b.kind].home && b.state === 'up');
+  const safe = homes.filter(h => sim.military.safetyAt(h.x + (h.w >> 1), h.y + (h.h >> 1)) > 0.3).length;
+  assert.ok(safe >= homes.length * 0.5, `${safe} of ${homes.length} homes feel safe`);
 });
 
-test('a patrol loop raises the safety of the homes it passes', () => {
+test('an attack flag sends the spare troops out together, and they burn the lair in its circle', () => {
   const { sim } = setup();
-  for (let k = 0; k < 4000; k++) sim.step();
+  sim.order({ t: 'spawn', kind: 'wolf', x: 0, y: 0 }); sim.state.military.units.length = 0;    // (no stray enemies)
+  // a big garrison to spare: lots of people
   const t = T(sim);
-  const home = sim.state.town.buildings.find(b => sim.data.kinds[b.kind].home && b.state === 'up');
-  const before = sim.military.safetyAt(home.x, home.y);
-  const g = sim.order({ t: 'hire', kind: 'watchman' });
-  sim.order({ t: 'guard.patrol', id: g.id, points: [[home.x - 6, home.y - 6], [home.x + 8, home.y - 6], [home.x + 8, home.y + 8], [home.x - 6, home.y + 8]] });
-  for (let k = 0; k < 1500; k++) sim.step();
-  assert.ok(sim.military.safetyAt(home.x, home.y) > before + 0.3, `${before} → ${sim.military.safetyAt(home.x, home.y)}`);
+  for (let k = 0; k < 60; k++) sim.state.town.people.push({ id: 90000 + k, town: t.id, x: t.x + 0.5, y: t.y + 14.5, home: null, job: null, task: { t: 'rest', until: 1e9 }, carry: null, path: null, pi: 0, hunger: 0, wait: 0 });
+  for (let k = 0; k < 6000; k++) sim.step();
+  const lair = sim.military.lairs.slice().sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y))[0];
+  const r = sim.order({ t: 'flag.add', x: lair.x, y: lair.y });
+  assert.ok(r.id && r.troops > 0, JSON.stringify(r));
+  for (let k = 0; k < 300; k++) sim.step();
+  const band = sim.state.military.units.filter(u => u.mode === 'army');
+  assert.ok(band.length >= 2, 'a band, not one at a time');
+  // they leave together: nobody marches before the band has gathered
+  const flag = sim.state.military.flags[0];
+  let marched = false, gone = false;
+  for (let k = 0; k < 20 * 60 * 6 && !gone; k++) {
+    sim.step();
+    if (flag.state === 'march' && !marched) { marched = true; const far = band.filter(u => Math.hypot(u.x - flag.gx, u.y - flag.gy) > 12).length; assert.ok(far <= band.length / 2, `${far} of ${band.length} still straggling when they set off`); }
+    gone = sim.state.military.lairsGone.includes(lair.id);
+  }
+  assert.ok(marched, 'they marched');
+  assert.ok(gone, 'the lair was burned');
+  // clearing the flag brings them home
+  sim.order({ t: 'flag.clear', id: flag.id });
+  for (let k = 0; k < 20; k++) sim.step();
+  assert.equal(sim.state.military.units.filter(u => u.mode === 'army').length, 0, 'back to the garrison');
+});
+
+test('raiders break and burn buildings instead of standing at the keep door', () => {
+  const { sim } = setup();
+  sim.settings.raids = 'off';
+  for (let k = 0; k < 2400; k++) sim.step();
+  for (const u of units(sim, 'guard')) u.hp = 0;                                 // no defenders: see what they do
+  sim.settings.raids = 'off'; sim.state.military.garrisonOff = true;
+  const t = T(sim);
+  const before = sim.state.town.buildings.filter(b => b.state === 'up').length;
+  for (let k = 0; k < 6; k++) sim.order({ t: 'spawn', kind: 'soldier', x: t.x + 40 + k, y: t.y + 40 });
+  for (const u of units(sim, 'enemy')) { u.raid = true; u.raidLeft = 4000; }
+  let burnt = 0;
+  for (let k = 0; k < 1600; k++) {
+    sim.step();
+    for (const u of units(sim, 'guard')) u.hp = 0;
+    if (k % 100 === 0) for (const b of sim.state.town.buildings) for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) { const p = sim.cell(x, y); if (p && p.c.flag[p.i] & 1) burnt++; }
+  }
+  const after = sim.state.town.buildings.filter(b => b.state === 'up').length;
+  assert.ok(burnt > 0 || after < before, `burning cells ${burnt}, buildings ${before} → ${after}`);
+});
+
+test('a stone wall shrugs off blades but a blast breaks it', () => {
+  const { sim } = setup();
+  const keep = sim.state.town.buildings.find(b => b.kind === 'keep');
+  keep.store.stone = 400;
+  const r = sim.order({ t: 'wall', tier: 'stone', x0: keep.x - 10, y0: keep.y - 20, x1: keep.x + 10, y1: keep.y - 20 });
+  assert.equal(r.tier, 'stone');
+  const [x, y, m] = sim.state.walls.list[0].cells[5];
+  for (let k = 0; k < 40; k++) sim.damage(x, y, 30);                              // forty troll blows
+  let p = sim.cell(x, y); assert.equal(p.c.mat[p.i], m, 'still standing');
+  sim.blaster ? null : null;
+  sim.order({ t: 'hit', x, y, amount: 0 });
+  const B = sim.blaster || null;
+  sim.damage(x, y, 400, { blast: true });
+  p = sim.cell(x, y); assert.notEqual(p.c.mat[p.i], m, 'the blast broke it');
 });
 
 test('an enemy near a patrol calls the guards, who fight it without being told', () => {

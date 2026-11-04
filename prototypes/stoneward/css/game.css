@@ -50,7 +50,9 @@ input, select { font: inherit; color: var(--ink); background: #120f0b; border: 1
 .stat { background: #000a; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: .82em; flex-shrink: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45vw; }
 .dock { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 8px max(8px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; }
 .dock-tabs { display: flex; gap: 6px; }
-.dock-tabs button { flex: 1; background: #000b; }
+.dock-tabs button { flex: 1; background: #000b; min-width: 0; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 480px) { .dock-tabs { gap: 3px; } .dock-tabs button { font-size: 11.5px; padding: 0 1px; letter-spacing: -0.2px; } }
+.topbar .stat { cursor: pointer; }
 .dock-tabs button.on { background: #6b4b22; }
 .dock-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-wrap: wrap; gap: 6px; max-height: 40vh; overflow: hidden; }
 .dock-panel h3 { width: 100%; margin: 0; font-size: .95em; color: var(--gold); }

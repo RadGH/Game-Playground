@@ -40,10 +40,10 @@ test('every build, hire, wall, road, power, rail and train path asks the one unl
   sim.order({ t: 'hire', kind: 'archer' });
   sim.order({ t: 'wall', x0: t.x - 40, y0: t.y - 40, x1: t.x - 30, y1: t.y - 40 });
   sim.order({ t: 'road', x0: t.x, y0: t.y + 40, x1: t.x + 10, y1: t.y + 40, tier: 'gravel' });
-  sim.order({ t: 'power', id: 'smite', size: 'small', x: t.x + 60, y: t.y });
+  sim.order({ t: 'power', id: 'lightning', size: 'small', x: t.x + 60, y: t.y });
   sim.order({ t: 'rail', x0: t.x + 50, y0: t.y, x1: t.x + 60, y1: t.y });
   sim.order({ t: 'train.add', line: 1, kind: 'freight' });
-  for (const id of ['smelter', 'guard:archer', 'wall:thick', 'road:gravel', 'power:smite', 'rail']) assert.ok(asked.has(id), `asked about ${id}`);
+  for (const id of ['smelter', 'guard:archer', 'wall:thick', 'road:gravel', 'power:lightning', 'rail']) assert.ok(asked.has(id), `asked about ${id}`);
 });
 
 test('with gating on, a locked building is refused and research opens it', () => {

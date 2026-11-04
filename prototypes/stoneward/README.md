@@ -28,6 +28,7 @@ Guards patrol, walls are drawn as lines and crack and fall, rivals rise, and rul
 | M8 Rivals | done 2026-11-03: 2-4 kingdoms with a rolled split of stances, opinion with warnings and flips, towns drawn as real cells that grow, border pressure, demands and tribute, armies with sappers and catapults, ally caravans that walk in and trade by your Market settings, a shared road on alliance, powers on their land sour them |
 | M11 Big cities | done 2026-11-03: town halls found new towns, outposts grow into hamlets, commuters on passenger lines, far towns run cheaper (every 4th tick, 4 steps), tile-cost cache for long paths, globe marks (towns, borders, night lights, routes, armies) with filters and a sun that follows the clock |
 | M12 Progress & publish | done 2026-11-03 (except the public listing — ask Radley): population milestones with chests and landmarks, achievements kept across worlds, research + tiers wired behind one unlock check (everything unlocked), sound + music, ! reports with a picture, cloud saves, gamepad menus, account button, What's new |
+| Play-test 2 | done 2026-11-04: towns defend themselves (garrison, archers on walls, auto walls/gates/firebreaks/watchtowers), Army tab with attack flags, raiders burn and blast, stone walls only break to explosions, growth no longer stalls, yards + long roads, visible work (felling, boats, tools), Info → Needs, settler wagons, Transport tab with docks, Lightning Strike + Frost Nova, no cooldowns, no random fires, bigger meteor, depth so buildings hide people behind them, sharper globe, pinch fix. See docs/PLAN.md §8 |
 
 ## How the planet works (M0)
 
@@ -75,6 +76,12 @@ chunks are drawn north to south, so whatever is further south is drawn later and
 the whole 3/4 occlusion rule. Trees are drawn as canopy blobs or pine triangles on a trunk. Walls and stones are a
 darker front face with a lighter top.
 
+**Depth (play-test 2).** The painter also stores, in each pixel's alpha, the ROW of whatever standing thing
+painted it (160 + row; 255 = flat ground). The chunk pass writes that as depth, and sprites that carry a
+FOOT (9th value of a quad: the y they stand on) are depth-tested against it, so a building, wall or tree
+standing further south hides a person behind it. Quads without a foot draw on top as before. API in the
+header of `js/render/gl.js`.
+
 **Renderer** (`js/render/gl.js`, WebGL2). Three passes share one camera:
 
 1. The macro pass is always drawn first. It reads the biome texture through a jitter, so ragged edges show and a
@@ -86,7 +93,10 @@ darker front face with a lighter top.
 **Camera** (`js/ui/camera.js`). Zoom is `ppc`, CSS pixels per cell, from 14 down to "the globe fills 38% of the
 short side". The globe fades in once the map is about 1.7 screens wide. Controls:
 
-- touch: one finger drags, two fingers pinch;
+- touch: one finger drags, two fingers pinch. A primary pointer-down (or the browser's own touchend with no
+  fingers left) forgets every finger the camera still holds: iPhones sometimes never report a finger lifting,
+  and that leftover made every later touch the second finger of a pinch — stuck zooming (Kindlewild had the
+  same bug). The finger left on the glass after a pinch does nothing until it lifts;
 - mouse wheel;
 - keyboard: WASD or arrows (W = screen north = north), Q/E to zoom;
 - gamepad: left stick, triggers.
@@ -153,7 +163,30 @@ How it runs:
   4. upgrades: tent → hut → cottage, when stock covers twice the cost;
   5. wells and warehouses.
 - **Plots** sit beside road cells (`findPlot`). When nothing fits, the town pushes a new dirt road out
-  (`growRoads`).
+  (`growRoads`). The search radius grows with the town (`searchR`: 40 + 10·√pop, 70..300 m). Before
+  play-test 2 it was a fixed 70 m and the tent step RETURNED when no tent fitted, so a town with no room left
+  near the keep never planned anything again — the "stopped growing at about 150" stall. A failed tent no
+  longer stops the rest of the plan.
+- **Spreading out (play-test 2):** homes are placed with a 2-cell margin and more jitter, and a finished
+  home gets a **yard** (`makeYard`): a hedge or fence with a bush or two and flowers on the side with the
+  most open ground. Yard cells belong to the home (`part`), so a tap on them opens the home, and they go
+  when it goes (`clearYard`). Every 3–8 minutes a town of 25+ pushes one **long road** out (`longRoad`,
+  30–110 m, toward woods, stone or water), and roads that hit a wall turn that cell into a gate. Streets are
+  `town.roadWidth` (3) cells wide, the keep's first cross 4, and plots sit `plotSetback` (2) cells back.
+- **Radius** (`radius(town)`): the farthest home, service or workshop from the keep (not woodcutters,
+  fields, docks or towers, which sit at the edge on purpose). Walls and the garrison's reach use it.
+- **Work you can see:** woodcutting pushes a `fell` event the page draws as a toppling tree (with a chop
+  sound); fishers row out over open water in a boat (`boatSpot`, `p.boat`); the people snapshot carries an
+  `act` code (chop, dig, field, fish, build, douse, hunt, workshop, flee) that the page animates, and what is
+  carried by name.
+- **Fleeing:** townsfolk within 12 m of an enemy drop what they carry and run for the keep (`flee`).
+- **Settler wagons** (`settler` order, data `settler`): 500 gold, six free folk and a load of logs, stone and
+  food from the nearest town, at least 110 m from any town. The wagon follows `nav.findLong` and founds a
+  town hall where it stops; its riders become the new town (nothing teleports).
+- **Fire duty** (walls.js `fireDuty`): every burning building or yard near a town pulls in up to a dozen of
+  the nearest townsfolk (not just those resting at home), plus the fire station's crew. Each fetches water
+  from a well or open water (or beats the flames when there is none) and then goes for the NEAREST burning
+  cell (`sim.nearestFire`), not a random spot.
 - **Kingdom stock** is whatever sits in the keep or warehouses (`kingdom: true` in `data/buildings.json`).
   A producer's pile doesn't count until a hauler carries it home (§0.2).
 - **Daily:** each person eats one food from the stock. Hungry people leave. Taxes come in by home level.
@@ -400,10 +433,35 @@ Later milestones (walls, sieges, monsters) use them as they are:
 - **Units** (guards and enemies alike): `{ side, kind, x, y, hp, mode, path }`. Guards move with the town's
   nav, so walls block them. Brutes and sappers plan *through* built cells at a cost of 12 and break them when
   next to them (`sim.damage`). Gates hold enemies back until broken. Drakes fly straight.
-- **Guards** have modes `post`, `patrol` (a loop of points), `hold`, `barracks`, `crew` (manning a tower) and
-  `escort` (following a route's cart). Each think, a guard checks for an enemy within `callRadius` of its post
-  or any patrol point and goes to fight it. That is the owner's "enemies near a patrol call the guards". A
-  guard standing on a wall gets 1.5× range.
+- **The garrison (play-test 2, owner: "no micromanaging")**: every town raises its OWN guards — no hiring,
+  no orders. `stepGarrison` keeps `garrison.base + pop / garrison.per + barracks × garrison.barracks` guards
+  (data/military.json `garrison`), recruiting one every `every` ticks at the barracks or keep, about 40%
+  archers (crossbows with an armourer, a mage with a mage guild, spearmen once there is a smithy). Modes:
+  `garrison` (walks a beat between random street cells from `sim.town.streetPoint`, marking safety, and goes
+  for any enemy inside the town's reach = `sim.town.radius(town) + 45`), `wall` (an archer on a wall tower or
+  a watchtower — it climbs up, `u.up`, gets 1.5× range and only comes down for an enemy already inside),
+  `crew` (manning a crewed tower), `army` (with an attack flag) and `escort`. Old saves' `post`/`patrol`/
+  `hold`/`barracks` guards fold into `garrison`. Wages come out of the treasury daily; an empty treasury stops
+  new recruits, nobody deserts.
+- **Attack flags** (`flag.add` / `flag.move` / `flag.clear`, at most 3): each flag takes the guards its
+  nearest town can spare (everyone above max(3, 35%) who is walking the streets), gathers them at the edge
+  of town on the flag's side (`gather`), and only when they are all there (or after 45 s) sets off together
+  (`march`). In the flag's 34 m circle they fight anything hostile (`fight`); a lair or camp in it burns once
+  no defender is left and half the band has stood there ~10 s; a rival town in it is raided
+  (`sim.rivals.raided`). A moved flag re-routes them; a cleared one sends them back to the garrison.
+- **Raiders raze** (play-test 2: raids "just run up and touch your city"): raiders (bandits, soldiers) pick
+  the nearest standing building (homes first, the keep last, spreading out over the town), break a random
+  cell of it (`sim.damage`) and set flammable cells alight; bowmen shoot fire arrows. When it burns or is
+  gone they move on, and after `raidLeft` ticks they go home. Anyone of the town within reach is cut down
+  (townsfolk run for the keep: `flee` in town.js). Catapult stones and sappers' powder kegs are real blasts
+  (`S.pending` → `blastOf(sim).blast`), and blasts are the only thing that really hurts a stone wall
+  (walls.js `damage(x, y, n, { blast })`, tiers' `melee` factor). The reach test has +0.8 m of slack: the
+  path finder stops when the CELL is in reach and a unit stands mid-cell, so without it a soldier could stop
+  one step short of the keep forever (the "AFK at the keep door").
+- **Planning budget**: at most 3 path searches a tick across all units (`plansLeft`), so a big raid
+  arriving at once spreads its planning instead of stalling.
+- `strike(x, y, r, dmg, { kind, freeze })` hurts every enemy in a circle (Lightning Strike, Frost Nova);
+  a frozen unit (`u.frozen` ticks) skips its turn.
 - **Safety**: a patrol marks 8 m tiles as it passes, and the mark fades over `patrolFade` ticks. Posts and
   towers cover a radius, and a known lair nearby lowers safety. Homes get `b.safety` every 10 s; manors need
   it, raids avoid it, and the Views tab shows it.
@@ -417,13 +475,14 @@ Later milestones (walls, sieges, monsters) use them as they are:
 - **Raids**: strength = (population / 20 + gold / 400) × the Raids setting. The raid is announced `warn`
   seconds ahead with the target named, and aimed at `weakestPoint()`: outskirts, a far mine, an outpost, a
   store with little safety.
-- **Wages** are paid daily in gold. Unpaid guards leave.
 - **Defeat**: a town is lost only when its keep is not standing AND nobody is left. Ruins stay. With no town
   left the page goes back to the landing step.
 
-**Page** (`js/features/military.js`): the Guards tab (hire, pick, Post here…, Draw patrol…, Hold, Barracks),
-Info → Military (threat meter, roster, recent attacks), units with health bars, shots, shield domes, lair
-markers, a raid banner (tap it to fly there), and dropping to 1x on attack (a setting).
+**Page** (`js/features/military.js`): the Army tab (garrison per town, plant / move / clear attack flags;
+tapping a flag or a lair has the same buttons), Info → Military (threat meter, recent attacks), units with
+health bars — every enemy has a red outline and cap, and a red marker zoomed out — guards wear a blue sash,
+shots, shield domes, lair markers, flags with their circle and gathering point, a raid banner (tap it to fly
+there), and dropping to 1x on attack (a setting).
 
 ## Rivals (M8)
 

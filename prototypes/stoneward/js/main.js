@@ -216,6 +216,20 @@ async function onTap(p) {
   for (const h of hooks.tap) if (await h(p, ui)) return;
   if (viaFor) { const id = viaFor; viaFor = null; via = { x: p.x, y: p.y }; setTimeout(() => { via = null; }, 2500); await link.order({ t: 'route.via', route: id, x: p.x, y: p.y }); toast('The route will pass that way.', 'good'); return; }
   if (scoutPick) { scoutPick = false; const r = await link.order({ t: 'scout', x: p.x, y: p.y }); toast(r?.error || 'A scout rides out.', r?.error ? 'bad' : 'good'); return; }
+  const t = app.stream?.town, W = app.world.W;
+  const near2 = (x, y, r) => Math.hypot(near(x, p.x, W) - p.x, y - p.y) < r;
+  const g = (t?.military?.units || []).find(([, , , x, y]) => near2(x, y - 1, 2.2));
+  if (g) {
+    const [id, guard, kind, , , hp, mode] = g;
+    const def = guard ? buildingsData.guards[kind] : buildingsData.monsters[kind];
+    sheet(`<b>${esc(def?.name || kind)}</b><br>${guard ? `Guard · ${mode}` : 'Enemy'} · health ${Math.round(hp * 100)}%`, 6000);
+    if (guard && ui.app) { /* select it in the Guards tab */ window.dispatchEvent(new CustomEvent('stoneward:pick-guard', { detail: id })); }
+    return;
+  }
+  const cart = (t?.carts || []).find(([x, y]) => near2(x, y - 1, 2.2));
+  if (cart) { const r = (t.routes || []).find(rt => true); sheet(`<b>${cart[3] ? 'Cart' : 'Porter'}</b><br>${cart[2] ? 'Carrying goods home' : 'Going back for more'}`, 5000); return; }
+  const scout = (t?.scouts || []).find(([x, y]) => near2(x, y - 1, 2.5));
+  if (scout) { sheet('<b>Scout</b><br>Riding out to find what lies beyond. Anything found shows on the map.', 5000); return; }
   const b = await link.ask('building', { x: Math.floor(p.x), y: Math.floor(p.y) });
   if (b) return showBuilding(b);
   const w = await link.ask('wall', { x: Math.floor(p.x), y: Math.floor(p.y) });
@@ -258,8 +272,9 @@ function sheet(html, ms = 5000) {
   clearTimeout(sheet.t); sheet.t = setTimeout(() => el.classList.add('hidden'), ms);
   return el;
 }
-function toast(text, kind = '') {
+function toast(text, kind = '', at = null) {
   const el = document.createElement('div'); el.className = 'toast ' + kind; el.textContent = text;
+  if (at && at.x != null && app.camera) { el.classList.add('go'); el.addEventListener('click', () => app.camera.flyTo(at.x, at.y, Math.max(2.5, app.camera.cam.ppc), 800)); }
   $('#toasts').append(el);
   while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove();
   setTimeout(() => el.remove(), 4200);
@@ -269,7 +284,7 @@ function toast(text, kind = '') {
 function onTick(m) {
   for (const s of m.said || []) {
     if (s.defeated) { toast(`${s.name} has fallen. Choose a new place to begin again.`, 'bad'); setTimeout(beginLanding, 2500); continue; }
-    if (s.text && !s.warn) toast(s.text, s.kind);
+    if (s.text && !s.warn) toast(s.text, s.kind, s.x != null ? { x: s.x, y: s.y } : null);
   }
   for (const h of hooks.tick) h(m, ui);
   const t = m.town;
@@ -343,7 +358,8 @@ const TABS = {
       const c = document.createElement('div'); c.className = 'card';
       const goods = Object.entries(town.stock).filter(([, n]) => n > 0).map(([g, n]) => `<span>${GOODS[g]?.icon || ''} ${GOODS[g]?.name || g} ${n}</span>`).join('');
       const face = town.mood > 0.75 ? '🙂' : town.mood > 0.45 ? '😐' : '🙁';
-      c.innerHTML = `<b>${esc(town.name)}</b><span>👪 ${town.pop} ${town.trend > 0 ? '▲' : town.trend < 0 ? '▼' : '–'} · ${face} · ${town.short ? 'short: ' + esc(town.short) : 'nothing short'}</span><div class="goods">${goods || 'Empty stores'}</div>`;
+      const safe = town.safety == null ? '' : town.safety > 0.6 ? ' · 🛡 safe' : town.safety > 0.3 ? ' · 🛡 risky' : ' · ⚠ unsafe';
+      c.innerHTML = `<b>${esc(town.name)}</b><span>👪 ${town.pop} ${town.trend > 0 ? '▲' : town.trend < 0 ? '▼' : '–'} · ${face}${safe} · ${town.short ? 'short: ' + esc(town.short) : 'nothing short'}</span><div class="goods">${goods || 'Empty stores'}</div>`;
       c.addEventListener('click', () => app.camera.flyTo(town.x, town.y, 3, 700));
       p.append(c);
     }
@@ -391,7 +407,8 @@ function routesPanel(head) {
   for (const r of list) {
     const c = document.createElement('div'); c.className = 'card';
     const mins = r.secs >= 60 ? `${Math.floor(r.secs / 60)}m${String(r.secs % 60).padStart(2, '0')}s` : `${r.secs}s`;
-    c.innerHTML = `<b>${esc(r.from)} → ${esc(r.to)}</b><span>${mins} a trip · ${r.carts} × ${esc(r.vname)} (${r.carry} each) · road ${r.road}%</span><span>Waiting: ${r.waiting} · delivered ${r.delivered}${r.via ? ' · steered' : ''} · priority ${'★'.repeat(r.priority)}</span>`;
+    const danger = r.danger > 0.66 ? '⚠ dangerous' : r.danger > 0.33 ? 'risky' : '✓ safe';
+    c.innerHTML = `<b>${esc(r.from)} → ${esc(r.to)}</b><span>${mins} a trip · ${r.carts} × ${esc(r.vname)} (${r.carry} each) · road ${r.road}% · <span style="color:${r.danger > 0.66 ? 'var(--red)' : r.danger > 0.33 ? 'var(--gold)' : 'var(--green)'}">${danger}</span></span><span>Waiting: ${r.waiting} · delivered ${r.delivered}${r.via ? ' · steered' : ''}${r.escorts ? ` · ${r.escorts} escort${r.escorts > 1 ? 's' : ''}` : ''} · priority ${'★'.repeat(r.priority)}</span>`;
     const row = document.createElement('div'); row.className = 'row';
     const kinds = Object.keys(VEH).filter(k => !k.startsWith('_'));
     row.append(
@@ -400,6 +417,7 @@ function routesPanel(head) {
       btn('Vehicle', () => link.order({ t: 'route.vehicle', route: r.id, vehicle: kinds[(kinds.indexOf(r.vehicle) + 1) % kinds.length] })),
       btn(r.via ? 'Clear waypoint' : 'Steer', () => { if (r.via) link.order({ t: 'route.via', route: r.id, x: null }); else { viaFor = r.id; toast('Tap a point the route should pass through.'); } }),
       btn('★', () => link.order({ t: 'route.priority', route: r.id })),
+      btn('Escort', async () => { const res = await link.order({ t: 'route.escort', route: r.id }); toast(res?.error || 'A guard rides with the carts.', res?.error ? 'bad' : 'good'); }),
       btn('Show', () => app.camera.flyTo(r.fx, r.fy, 2.5, 700)),
     );
     c.append(row); p.append(c);

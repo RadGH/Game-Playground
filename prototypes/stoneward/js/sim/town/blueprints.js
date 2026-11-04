@@ -138,6 +138,13 @@ export function cells(kind, M, seed = 1) {
       }
       break;
     }
+    case 'dock': {    // a plank jetty with a small shed at the landward end
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
+        if (dx < 2) out.push({ dx, dy, mat: id[kind.roof] ?? id.roof_plank, tall: T, ground: id.planks });
+        else out.push({ dx, dy, mat: dy % 3 === 0 ? id.crate : 0, tall: dy % 3 === 0 ? 1 : 0, ground: id.planks });
+      }
+      break;
+    }
     case 'well': {
       for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) out.push({ dx, dy, mat: id.well, tall: 1, ground: id.cobble });
       break;

@@ -1048,6 +1048,23 @@
    "houses": 4,
    "settlers": 6,
    "founds": true
+  },
+  "dock": {
+   "name": "Dock",
+   "group": "transport",
+   "shape": "dock",
+   "w": 6,
+   "h": 4,
+   "tall": 2,
+   "roof": "roof_plank",
+   "cost": {
+    "log": 14
+   },
+   "work": 30,
+   "storage": 150,
+   "depot": true,
+   "dock": true,
+   "nearWater": true
   }
  },
  "start": {
@@ -1123,6 +1140,17 @@
    },
    "gold": 35,
    "feed": 1
+  },
+  "barge": {
+   "name": "Barge",
+   "speed": 1.8,
+   "carry": 80,
+   "offroad": 1,
+   "water": true,
+   "cost": {
+    "log": 20
+   },
+   "gold": 30
   }
  },
  "townScan": 260,

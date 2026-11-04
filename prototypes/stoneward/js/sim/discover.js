@@ -118,11 +118,14 @@ export function createDiscovery(sim, data) {
       for (const b of blds) if (b.state === 'up' && data.kinds[b.kind]?.scan && b.kind !== 'keep') scan(b.x, b.y, data.kinds[b.kind].scan, 'Your outpost');
       for (const s of S.scouts) scan(s.x, s.y, SCOUT_R, 'A scout');
     }
-    for (const s of S.scouts) moveScout(s);
+    for (const s of S.scouts) {
+      moveScout(s);
+      if (sim.tick % 10 === 0 && sim.enemiesNear?.(s.x, s.y, 2.5)) { s.done = true; s.dead = true; sim.events.push({ t: 'say', text: 'A scout was killed.', kind: 'bad', x: s.x, y: s.y }); }
+    }
     for (const s of S.scouts.filter(s => s.done)) {
       S.scouts.splice(S.scouts.indexOf(s), 1);
       const t = towns.find(t => t.id === s.town);
-      if (t && !s.target) addScout(t);        // a free scout keeps exploring
+      if (t && !s.target && !s.dead) addScout(t);        // a free scout keeps exploring (a killed one is replaced later)
     }
     // every town keeps one scout riding out on its own
     if (sim.tick % 20 === 0) for (const t of towns) if (!S.scouts.some(s => s.town === t.id)) addScout(t);

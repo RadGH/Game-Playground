@@ -8,6 +8,7 @@ import { hooks } from '../ui/hooks.js';
 let picked = [];          // selected guard ids
 let patrolPts = null;     // points while drawing a patrol loop
 let mode = null;          // 'post' | 'patrol' | null
+window.addEventListener('stoneward:pick-guard', e => { if (!picked.includes(e.detail)) picked = [e.detail]; });
 const KIND_ICON = { watchman: '🛡', spearman: '🔱', archer: '🏹', crossbowman: '🎯', mage: '🔮' };
 
 hooks.tabs.push({

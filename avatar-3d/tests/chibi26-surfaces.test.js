@@ -38,7 +38,7 @@ test('M11 Human Wayfarer skin vertices use the skin band while tunic vertices us
   const actor = await createChibi2Character(look, { v25: true, v26: true, trace });
   for (const side of ['L', 'R']) {
     const hand = trace.filter(part => part.tag === 'body' && part.bone === 'hand' + side);
-    assert.ok(hand.length >= 3 && hand.every(part => part.surface === 'skin'), `hand${side} is skin-masked`);
+    assert.ok(hand.length >= 2 && hand.every(part => part.surface === 'skin'), `hand${side} is skin-masked`);
   }
   assert.ok(trace.some(part => part.tag === 'body' && part.bone.startsWith('arm') && part.surface == null), 'the Wayfarer tunic remains textured cloth');
   const mask = []; actor.group.traverse(o => { if (o.isSkinnedMesh) mask.push(...o.geometry.attributes.skinMask.array); });

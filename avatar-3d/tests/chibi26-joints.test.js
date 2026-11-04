@@ -3,47 +3,69 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createChibi26Character } from '../js/chibi26.js';
 
-test('2.6 shoulder caps are rounded, meet full arm width, and sleeves have no gap', async () => {
-  for (const id of ['doublet', 'strapped_leather', 'sequin_top', 'tshirt', 'robe']) {
+// 2026-11-03 (owner): "the shoulder looks like a ball on a stump" and "the upper and lower leg do not connect at the knee".
+// The root cause of both short-sleeve faults was ringAt() reading the arm's TOP-DOWN rings: it returned the closed dome
+// apex (1.5 mm) for every height, so the sleeve hem and the skin under it were pinched to a peg.
+const ringsOf = (positions, cx, cz) => {
+  const rows = new Map();
+  for (let i = 0; i < positions.length; i += 3) {
+    const y = Math.round(positions[i + 1] * 1e5) / 1e5, r = Math.hypot(positions[i] - cx, positions[i + 2] - cz);
+    rows.set(y, Math.max(rows.get(y) || 0, r));
+  }
+  return [...rows].sort((a, b) => b[0] - a[0]);          // top down: [y, widest radius]
+};
+test('2.6 shoulders: a closed dome, full arm width, no ball on top, sleeve hem not pinched', async () => {
+  for (const id of ['doublet', 'strapped_leather', 'sequin_top', 'tshirt', 'tank', 'robe']) {
     const trace = [];
-    const actor = await createChibi26Character({
-      body: { v: 2.6, race: 'human', form: 'masc' },
-      top: { id, color: '#bf2337' },
-    }, { trace });
+    const actor = await createChibi26Character({ body: { v: 2.6, race: 'human', form: 'masc' }, top: { id, color: '#bf2337' } }, { trace });
     try {
       const arm = actor.skeleton.bones.find(b => b.name === 'armL');
       actor.group.updateMatrixWorld(true);
-      const origin = arm.getWorldPosition(new THREE.Vector3());
-      const profiles = trace.filter(p => {
-        if (p.tag !== 'body' || p.bone !== 'armL' || p.color !== '#bf2337') return false;
-        const ys = Array.from({ length: p.positions.length / 3 }, (_, i) => p.positions[i * 3 + 1]);
-        const maxY = Math.max(...ys);
-        return maxY > origin.y + 0.02 && maxY <= origin.y + 0.04 && p.positions.length > 150;
-      });
-      assert.ok(profiles.length, `${id}: expected a shoulder/sleeve profile`);
-      const sleeve = profiles.sort((a, b) => b.positions.length - a.positions.length)[0];
-      const sleeveYs = Array.from({ length: sleeve.positions.length / 3 }, (_, i) => sleeve.positions[i * 3 + 1]);
-      const topY = Math.max(...sleeveYs);
-      let topRadius = 0, widest = 0;
-      for (let i = 0; i < sleeve.positions.length; i += 3) {
-        const x = sleeve.positions[i], y = sleeve.positions[i + 1], z = sleeve.positions[i + 2];
-        const radius = Math.hypot(x - origin.x, z - origin.z);
-        widest = Math.max(widest, radius);
-        if (Math.abs(y - topY) < 1e-4) topRadius = Math.max(topRadius, radius);
+      const o = arm.getWorldPosition(new THREE.Vector3());
+      const onArm = trace.filter(p => p.tag === 'body' && p.bone === 'armL' && p.positions.length > 60);
+      // no extra sphere (SphereGeometry(1, 10, 6) = 77 vertices): the old 2.6 "ball" sat on the arm pivot
+      const ball = trace.find(p => p.tag === 'body' && p.bone === 'armL' && (() => { let low = Infinity; for (let i = 1; i < p.positions.length; i += 3) low = Math.min(low, p.positions[i]); return low > o.y - 0.06; })());
+      assert.ok(!ball, `${id}: a ball sits on the shoulder`);
+      const all = onArm.flatMap(p => ringsOf(p.positions, o.x, o.z));
+      const top = Math.max(...all.map(r => r[0]));
+      assert.ok(top - o.y <= 0.085, `${id}: shoulder dome too high: ${top - o.y}`);
+      assert.ok(Math.min(...all.filter(r => r[0] === top).map(r => r[1])) <= 0.01, `${id}: the dome is open at the top`);
+      assert.ok(Math.max(...all.map(r => r[1])) >= 0.09, `${id}: the arm never reaches full width`);
+      // every ring of the upper arm between 3 cm under the pivot and the elbow is at least 5.5 cm round: no peg
+      const elbowY = actor.skeleton.bones.find(b => b.name === 'elbowL').getWorldPosition(new THREE.Vector3()).y;
+      const e = actor.skeleton.bones.find(b => b.name === 'elbowL').getWorldPosition(new THREE.Vector3()), ray = new THREE.Raycaster();
+      for (let t = 0.12; t < 0.9; t += 0.06) {
+        const c = o.clone().lerp(e, t);                  // a point on the upper arm's middle line
+        ray.set(new THREE.Vector3(c.x - 1, c.y, c.z), new THREE.Vector3(1, 0, 0));
+        const hit = ray.intersectObjects(actor.group.children, true)[0], widest = hit ? c.x - hit.point.x : 0;
+        assert.ok(widest >= 0.05, `${id}: the upper arm pinches to ${widest.toFixed(3)} m at ${(t * 100).toFixed(0)}% down the upper arm`);
       }
-      assert.ok(topY - origin.y <= 0.04, `${id}: shoulder cap extends too high: ${topY - origin.y}`);
-      assert.ok(topRadius <= 0.003, `${id}: shoulder cap has an open/wide top ring: ${topRadius}`);
-      assert.ok(widest >= 0.09, `${id}: shoulder fails to reach the arm width: ${widest}`);
-      const under = trace.find(p => p.tag === 'body' && p.bone === 'armL' && p.positions.length === 99 && (p.color === '#bf2337' || p.surface === 'skin'));
-      if (['doublet', 'strapped_leather', 'sequin_top', 'tshirt'].includes(id)) {
-        assert.ok(under, `${id}: expected a filled upper-arm underlayer`);
-        const underYs = Array.from({ length: under.positions.length / 3 }, (_, i) => under.positions[i * 3 + 1]);
-        assert.ok(Math.abs(Math.max(...underYs) - Math.min(...sleeveYs)) < 1e-4, `${id}: sleeve and underarm surfaces leave a gap`);
-      }
-    } finally {
-      actor.dispose();
-    }
+    } finally { actor.dispose(); }
   }
+});
+
+test('2.6 knees: thigh and shin meet at the same width', async () => {
+  for (const bottom of ['shorts', 'pants', 'leggings', 'breeches', 'baggy', 'jeans']) {
+    const actor = await createChibi26Character({ body: { v: 2.6, race: 'human' }, bottom: { id: bottom }, shoes: { id: 'sandals' } });
+    try {
+      actor.group.updateMatrixWorld(true);
+      const knee = actor.skeleton.bones.find(b => b.name === 'kneeL').getWorldPosition(new THREE.Vector3());
+      const ray = new THREE.Raycaster();
+      // from outside the leg toward its middle; the first hit is the outer surface
+      const halfWidth = y => { ray.set(new THREE.Vector3(knee.x - 1, y, knee.z), new THREE.Vector3(1, 0, 0)); const h = ray.intersectObjects(actor.group.children, true)[0]; return h ? knee.x - h.point.x : 0; };
+      const above = halfWidth(knee.y + 0.03), below = halfWidth(knee.y - 0.03), at = halfWidth(knee.y);
+      assert.ok(above > 0.04 && below > 0.04, `${bottom}: the leg is missing around the knee (${above}, ${below})`);
+      assert.ok(Math.abs(above - below) < 0.008, `${bottom}: thigh ${above.toFixed(3)} vs shin ${below.toFixed(3)} at the knee`);
+      assert.ok(at >= Math.min(above, below) - 0.004, `${bottom}: the knee dips in (${at.toFixed(3)})`);
+    } finally { actor.dispose(); }
+  }
+});
+
+test('2.6 hands have no knuckle lines', async () => {
+  const trace = [];
+  const actor = await createChibi26Character({ body: { v: 2.6, race: 'human' } }, { trace });
+  try { assert.equal(trace.filter(p => p.tag === 'body' && p.bone === 'handL').length, 2, 'palm and thumb only'); }
+  finally { actor.dispose(); }
 });
 
 test('2.6 lute strings stop before the two hand contact zones', async () => {

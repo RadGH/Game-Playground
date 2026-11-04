@@ -101,6 +101,20 @@ export function createMilitary(sim, data) {
     }
     let spd = 0.1 * d.speed;
     if (!d.fly) { const at = sim.cell(u.x, u.y); if (at) spd *= Math.max(0.3, (M.walk[at.c.ground[at.i]] || 100) / 100); }
+    // never step INTO something solid (a straight-line fallback must respect walls too): brutes
+    // break it, everyone else waits for a new plan
+    if (!d.fly) {
+      const nx = u.x + (dd > 0 ? ddx / dd : 0) * Math.max(spd, 0.6), ny = u.y + (dd > 0 ? ddy / dd : 0) * Math.max(spd, 0.6);
+      if (Math.floor(nx) !== Math.floor(u.x) || Math.floor(ny) !== Math.floor(u.y)) {
+        const nav = sim.town.nav;
+        if (!isFinite(nav.cost(Math.floor(nx), Math.floor(ny))) && isFinite(nav.cost(Math.floor(u.x), Math.floor(u.y)))) {
+          const at = sim.cell(nx, ny);
+          if (d.smash && at && at.c.mat[at.i] && M.built[at.c.mat[at.i]]) { if (u.cd <= 0) { sim.damage?.(Math.floor(nx), Math.floor(ny), d.smash); u.cd = d.cd * 20; } }
+          else { u.path = null; u.planned = Math.min(u.planned || 0, sim.tick - 30); }
+          return false;
+        }
+      }
+    }
     if (dd <= spd) { u.x = wrapX(step[0] + 0.5); u.y = step[1] + 0.5; u.pi++; }
     else { u.x = wrapX(u.x + ddx / dd * spd); u.y += ddy / dd * spd; }
     return u.pi >= u.path.length;

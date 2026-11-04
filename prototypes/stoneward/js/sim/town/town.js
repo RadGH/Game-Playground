@@ -112,6 +112,7 @@ export function createTown(sim, data) {
         lo = Math.min(lo, c.height[i]); hi = Math.max(hi, c.height[i]);
       }
     }
+    if (sim.walls?.blocked(x, y, w, h)) return false;          // a painted keep-clear area
     return hi - lo <= 7;
   }
 
@@ -184,6 +185,7 @@ export function createTown(sim, data) {
         const x = rx + ox, y = ry + oy;
         if (!fits(x, y, w, h)) continue;
         let score = dist(x, y, cx, cy) + rng() * 6;
+        if (sim.walls?.inZone(x, y, 'build')) score -= 40;           // painted build-here areas first
         if (want) score += want(x, y);
         if (score < bestScore) { bestScore = score; best = { x, y }; }
       }
@@ -498,9 +500,39 @@ export function createTown(sim, data) {
         }
         p.task = null; return;
       }
+      case 'douse': {
+        // fetch water (a well or open water), carry it to the fire, put it out; again while it burns
+        if (!t.water) {
+          if (!t.going) {
+            const w = waterNear(p.x, p.y);
+            if (!w) { p.task = null; return; }
+            t.going = true; if (!goTo(p, w.x, w.y, 1)) { p.task = null; } return;
+          }
+          t.water = true; t.going = false; p.carry = { g: 'water', n: 1 };
+          if (!goTo(p, t.fx, t.fy, 2)) { p.task = null; p.carry = null; }
+          return;
+        }
+        sim.douse?.(t.fx, t.fy, 2);
+        p.carry = null;
+        const at = sim.cell(t.fx, t.fy);
+        t.rounds = (t.rounds || 0) + 1;
+        p.task = t.rounds < 4 ? { t: 'douse', fx: t.fx + ((rng() * 7) | 0) - 3, fy: t.fy + ((rng() * 7) | 0) - 3, water: false, rounds: t.rounds } : null;
+        return;
+      }
       case 'rest': if (sim.tick >= t.until) p.task = null; return;
       default: p.task = null;
     }
+  }
+
+  function waterNear(x, y) {
+    let best = null, bd = Infinity;
+    for (const b of S.buildings) if (b.kind === 'well' && b.state === 'up') { const d = dist(x, y, b.x, b.y); if (d < bd) { bd = d; best = door(b); } }
+    for (let k = 0; k < 80 && bd > 12; k++) {
+      const a = rng() * Math.PI * 2, r = rng() * 40;
+      const px = Math.round(x + Math.cos(a) * r), py = Math.round(y + Math.sin(a) * r);
+      const at = sim.cell(px, py); if (at && at.c.mat[at.i] === M.id.water && r < bd) { bd = r; best = { x: px, y: py }; }
+    }
+    return best;
   }
 
   // ------------------------------------------------------------------ the town's own plans
@@ -633,6 +665,7 @@ export function createTown(sim, data) {
       ['armourer', () => (st.iron || 0) > 8 && has('smithy') && !has('armourer'), 'iron to weapons'],
       ['carpenter', () => (st.plank || 0) > 25 && count(town.id, 'townhouse') + count(town.id, 'house') > 2 && !has('carpenter'), 'furniture for fine homes'],
       ['goldsmith', () => (st.gold_ore || 0) > 4 && !has('goldsmith'), 'gold to jewellery'],
+      ['fire_station', () => pop >= 35 && count(town.id, 'fire_station') < 1 + pop / 200, 'fires spread fast between thatched roofs'],
       ['healer', () => pop >= 60 && count(town.id, 'healer') < pop / 120, 'homes want a healer'],
       ['garden', () => pop >= 30 && count(town.id, 'garden') < pop / 50 && (st.log || 0) > 20, 'a nicer town draws settlers'],
       ['fountain', () => pop >= 80 && count(town.id, 'fountain') < pop / 120 && (st.stone || 0) > 40, 'a nicer town draws settlers'],
@@ -720,6 +753,27 @@ export function createTown(sim, data) {
   }
   const capacityOf = b => Math.round((KINDS[b.kind].houses || 0) * (b.w * b.h) / (KINDS[b.kind].w * KINDS[b.kind].h));
 
+  /** Is (x, y) inside a closed wall ring? A bounded flood over 2-cell steps: if it gets far away
+   *  without crossing a wall cell, it is outside. */
+  function enclosed(x, y) {
+    if (!sim.state.walls?.list?.length) return true;
+    const seen = new Set(), q = [[Math.floor(x / 2), Math.floor(y / 2)]], R = 90;
+    const sx = q[0][0], sy = q[0][1];
+    for (let n = 0; q.length && n < 9000; n++) {
+      const [cx, cy] = q.pop();
+      if (Math.abs(cx - sx) > R || Math.abs(cy - sy) > R) return false;
+      for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + ox, ny = cy + oy, key = nx + ',' + ny;
+        if (seen.has(key)) continue; seen.add(key);
+        const at = sim.cell(nx * 2, ny * 2), at2 = sim.cell(nx * 2 + 1, ny * 2 + 1);
+        const wall = c => c && (c.c.mat[c.i] && M.built[c.c.mat[c.i]] && !c.c.part[c.i] || M.flag.gate[c.c.mat[c.i]]);
+        if (wall(at) || wall(at2)) continue;
+        q.push([nx, ny]);
+      }
+    }
+    return true;
+  }
+
   // ------------------------------------------------------------------ growth: food, needs, mood, migrants, taxes
   function daily(town) {
     const people = S.people.filter(p => p.town === town.id);
@@ -739,6 +793,7 @@ export function createTown(sim, data) {
     for (const b of S.buildings) {
       if (b.town !== town.id || b.state !== 'up' || !KINDS[b.kind].home) continue;
       b._cover = null;
+      b.outskirts = !enclosed(b.x + (b.w >> 1), b.y + (b.h >> 1));
       const need = HOMES.needs[b.kind] || {};
       const households = Math.max(1, S.people.filter(p => p.home === b.id).length / 2);
       for (const [g, per] of Object.entries(need.goods || {})) { const want = Math.max(1, Math.round(per * households)); const got = takeStock(g, want, b.x, b.y); if (got) used(g, got, town.id); }

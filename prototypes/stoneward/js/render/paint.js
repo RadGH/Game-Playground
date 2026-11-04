@@ -103,6 +103,8 @@ export function createPainter(M) {
         for (let k = 1; k <= t; k++) {
           let f = 0.62 + 0.18 * (k / t);
           if (M.pattern[m] === 2 && ((k & 1) ? (gx & 1) === 0 : ((gx + 1) & 3) === 0)) f *= 0.86;
+          // cracks: the weaker the cell, the more of its face is split dark
+          if (c.hp[i] && c.hp[i] < 200 && M.built[m] && (hash(gx * 7 + k, gy) & 255) > c.hp[i] + 40) f *= 0.45;
           if (win && k === 2 && (gx % 3) === 1 && !burning) {
             gr = 255; gg = 176; gb = 90; ga = 120;
             put(px, py - k + 1, 46, 34, 26);

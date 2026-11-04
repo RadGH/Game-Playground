@@ -1122,6 +1122,44 @@
    "solid": true,
    "built": true,
    "tall": 1
+  },
+  {
+   "id": "wall_thick",
+   "name": "Thick stone wall",
+   "layer": "cell",
+   "color": "#8f8a84",
+   "var": 14,
+   "walk": 0,
+   "hard": 220,
+   "solid": true,
+   "built": true,
+   "blastTo": "rubble",
+   "bricks": true,
+   "tall": 6
+  },
+  {
+   "id": "gate",
+   "name": "Gate",
+   "layer": "cell",
+   "color": "#6b4a2c",
+   "var": 10,
+   "walk": 100,
+   "hard": 120,
+   "ignite": 130,
+   "fuel": 60,
+   "burnsTo": "empty",
+   "built": true,
+   "rows": true,
+   "flyOver": true,
+   "tall": 0,
+   "gate": true
+  },
+  {
+   "id": "firebreak",
+   "name": "Cleared strip",
+   "layer": "ground",
+   "color": "#8a7a62",
+   "var": 14
   }
  ],
  "extras": []

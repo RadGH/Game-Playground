@@ -1004,6 +1004,29 @@
     "secs": 4,
     "regrow": 1500
    }
+  },
+  "fire_station": {
+   "name": "Fire station",
+   "group": "services",
+   "shape": "house",
+   "w": 6,
+   "h": 5,
+   "tall": 4,
+   "roof": "roof_tile",
+   "cost": {
+    "log": 10,
+    "stone": 10
+   },
+   "work": 45,
+   "cover": {
+    "fire": 70
+   },
+   "auto": true,
+   "job": {
+    "kind": "firefight",
+    "workers": 3,
+    "radius": 70
+   }
   }
  },
  "start": {
@@ -1158,5 +1181,43 @@
    "normal": 0,
    "high": -0.15
   }
+ },
+ "walls": {
+  "_doc": "Drawn walls (js/sim/walls.js). tier: material, height, cost per cell, hit points per cell. Towers go at corners and every towerEvery cells, gates where a road crosses.",
+  "tiers": {
+   "wood": {
+    "name": "Palisade",
+    "mat": "wall_wood",
+    "tall": 4,
+    "cost": {
+     "log": 1
+    },
+    "hp": 120
+   },
+   "stone": {
+    "name": "Stone wall",
+    "mat": "wall_stone",
+    "tall": 5,
+    "cost": {
+     "stone": 1
+    },
+    "hp": 220
+   },
+   "thick": {
+    "name": "Thick wall",
+    "mat": "wall_thick",
+    "tall": 6,
+    "cost": {
+     "stone": 2
+    },
+    "hp": 255
+   }
+  },
+  "towerEvery": 30,
+  "towerSize": 3,
+  "towerExtra": 3,
+  "repairEvery": 120,
+  "repairHp": 8,
+  "rubbleSecs": 180
  }
 }

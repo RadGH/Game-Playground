@@ -218,6 +218,13 @@ async function onTap(p) {
   if (scoutPick) { scoutPick = false; const r = await link.order({ t: 'scout', x: p.x, y: p.y }); toast(r?.error || 'A scout rides out.', r?.error ? 'bad' : 'good'); return; }
   const b = await link.ask('building', { x: Math.floor(p.x), y: Math.floor(p.y) });
   if (b) return showBuilding(b);
+  const w = await link.ask('wall', { x: Math.floor(p.x), y: Math.floor(p.y) });
+  if (w) {
+    const names = { wood: 'Palisade', stone: 'Stone wall', thick: 'Thick stone wall' };
+    const el = sheet(`<b>${names[w.tier]}</b><br>${w.n} m · ${w.towers} towers · ${w.gates} gates<br>Damaged parts are repaired for free once no enemy is near.`, 9000);
+    if (w.tier !== 'thick') { const row = document.createElement('div'); row.className = 'row'; row.append(btn(`Upgrade to ${w.tier === 'wood' ? 'stone' : 'thick stone'}`, async () => { const r = await link.order({ t: 'wall.upgrade', id: w.id }); if (r) { toast('Wall upgraded.', 'good'); el.classList.add('hidden'); } })); el.append(row); }
+    return;
+  }
   const cell = app.stream.cellAt(p.x, p.y);
   const lines = [];
   if (cell) lines.push(`${M.list[cell.ground].name}${cell.mat ? ' · ' + M.list[cell.mat].name : ''}`);
@@ -296,15 +303,23 @@ const TABS = {
     p.append(hint(ghost ? 'Tap the map to place it. Two fingers move the map.' : 'Your town builds most things itself. Place one here to jump the queue.'));
   },
   roads: () => {
-    const p = panel('<h3>Roads</h3>');
-    for (const [tier, name, cost] of [['dirt', 'Dirt path', 'free'], ['gravel', 'Gravel road', '🪨 1 per 8 m'], ['stone', 'Paved road', '🪨 2 per 8 m']]) {
+    const p = panel('');
+    const items = [
+      ['dirt', 'Dirt path', 'free'], ['gravel', 'Gravel road', '🪨 1 per 8 m'], ['stone', 'Paved road', '🪨 2 per 8 m'],
+      ['wall', 'Wall (best you can afford)', '🪵 or 🪨 per metre'], ['firebreak', 'Firebreak', 'free'],
+      ['clear', 'Keep clear (paint)', ''], ['build', 'Build here (paint)', ''], ['erase', 'Erase painted area', ''],
+    ];
+    const list = document.createElement('div'); list.className = 'list';
+    for (const [tier, name, cost] of items) {
       const b = document.createElement('button'); b.className = 'item';
       b.innerHTML = `<span class="nm">${name}</span><span class="cost">${cost}</span>`;
       b.classList.toggle('on', roadTool?.tier === tier);
       b.addEventListener('click', () => startRoad(tier));
-      p.append(b);
+      list.append(b);
     }
-    p.append(hint(roadTool ? 'Drag on the map to lay it. Faster roads mean quicker trips.' : 'Houses grow along roads, and people move faster on better ones.'));
+    p.append(list);
+    const tip = { wall: 'Drag to draw a wall. Towers go up at the ends and corners, a gate wherever a road crosses.', firebreak: 'Drag to clear a strip that fire cannot cross.', clear: 'Drag a box the town will never build in.', build: 'Drag a box the town will build in first.', erase: 'Drag over painted boxes to remove them.' };
+    p.append(hint(tip[roadTool?.tier] || (roadTool ? 'Drag on the map to lay it. Faster roads mean quicker trips.' : 'Roads steer where houses grow. Walls keep raiders out.')));
   },
   layers: () => panel(`<h3>Map layers</h3>`, [toggle('Good places to settle', 'sites'), toggle('Found resources', 'nodes')]),
   globe: () => panel(`<h3>Globe</h3><p>Pinch out or press Q to see the whole world.</p>`, [btn('Zoom out to the globe', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, c.minPpc(), 900); }), btn('Back to the ground', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, 2.5, 900); })]),
@@ -448,7 +463,11 @@ function startRoad(tier) {
     up: async (p, e, tap) => {
       const { a, b } = roadTool; roadTool.a = roadTool.b = null;
       if (!a || tap) return;
-      const n = await link.order({ t: 'road', x0: a.x, y0: a.y, x1: b.x, y1: b.y, tier: roadTool.tier });
+      const tier = roadTool.tier;
+      if (tier === 'wall') { const r = await link.order({ t: 'wall', x0: a.x, y0: a.y, x1: b.x, y1: b.y }); if (r) toast(`${r.tier === 'wood' ? 'Palisade' : r.tier === 'stone' ? 'Stone wall' : 'Thick wall'} built: ${r.towers} towers, ${r.gates} gates.`, 'good'); return; }
+      if (tier === 'firebreak') { await link.order({ t: 'firebreak', x0: a.x, y0: a.y, x1: b.x, y1: b.y }); return; }
+      if (tier === 'clear' || tier === 'build' || tier === 'erase') { await link.order({ t: 'zone', kind: tier, x0: a.x, y0: a.y, x1: b.x, y1: b.y }); return; }
+      const n = await link.order({ t: 'road', x0: a.x, y0: a.y, x1: b.x, y1: b.y, tier });
       if (!n) toast('No road could go there.', 'bad');
     },
     cancel: () => { roadTool.a = roadTool.b = null; },
@@ -525,8 +544,8 @@ Object.assign(ui, {
   // the map toggles and globe buttons, for the Views tab
   mapToggles: () => [toggle('Good places to settle', 'sites'), toggle('Found resources', 'nodes'),
     btn('Whole world', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, c.minPpc(), 900); }), btn('Back to the ground', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, 2.5, 900); })],
-  get openTab() { return openTab; },
 });
+Object.defineProperty(ui, 'openTab', { get: () => openTab });
 await import('./features/index.js');
 for (const t of hooks.tabs) { const b = document.createElement('button'); b.dataset.tab = t.id; b.textContent = t.label; $('#dock-tabs').insertBefore(b, $('#dock-tabs [data-tab="info"]')); }
 
@@ -594,7 +613,11 @@ function overlay(cam) {
     const c = ghost.ok ? [0.4, 0.9, 0.4, 0.35] : [0.95, 0.3, 0.25, 0.35];
     out.push([near(ghost.x, cam.x, W), ghost.y, ghost.w, ghost.h, ...c]);
   }
-  if (roadTool?.a && roadTool.b) {
+  for (const [kind, x0, y0, x1, y1] of app.stream.town?.walls?.zones || []) out.push([near(x0, cam.x, W), y0, x1 - x0, y1 - y0, ...(kind === 'clear' ? [0.95, 0.4, 0.3, 0.16] : [0.35, 0.8, 0.95, 0.16])]);
+  if (roadTool?.a && roadTool.b && ['clear', 'build', 'erase'].includes(roadTool.tier)) {
+    const { a, b } = roadTool;
+    out.push([near(Math.min(a.x, b.x), cam.x, W), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y), ...(roadTool.tier === 'clear' ? [0.95, 0.4, 0.3, 0.3] : roadTool.tier === 'build' ? [0.35, 0.8, 0.95, 0.3] : [1, 1, 1, 0.25])]);
+  } else if (roadTool?.a && roadTool.b) {
     const { a, b } = roadTool;
     let dx = b.x - a.x; if (dx > W / 2) dx -= W; if (dx < -W / 2) dx += W;
     const n = Math.max(1, Math.max(Math.abs(dx), Math.abs(b.y - a.y)));

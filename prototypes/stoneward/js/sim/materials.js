@@ -81,7 +81,7 @@ export function compileMaterials(json) {
     flag: {},                       // sparse booleans by name: flag.spreads[m]
   };
   const sparse = ['spreads', 'sprouts', 'spores', 'chill', 'devours', 'corrodes', 'sticky', 'flame', 'slippery',
-    'cold', 'confetti', 'dust', 'shatter', 'heatBoost', 'regrow', 'fertile', 'road', 'flowers', 'fireworks'];
+    'cold', 'confetti', 'dust', 'shatter', 'heatBoost', 'regrow', 'fertile', 'road', 'flowers', 'fireworks', 'gate'];
   for (const s of sparse) T.flag[s] = new Uint8Array(n);
   list.forEach((m, i) => {
     T.ground[i] = m.layer === 'ground' ? 1 : 0;

@@ -84,11 +84,14 @@ self.onmessage = e => {
       speed = m.speed;
     } else if (m.t === 'order') {
       const r = sim.order(m.order);
-      if (m.reply) self.postMessage({ t: 'reply', id: m.reply, result: r && typeof r === 'object' ? { id: r.id, x: r.x, y: r.y, name: r.name } : r });
+      // plain fields only (an order may hand back a live building; the page needs its id, place, error…)
+      const plain = r && typeof r === 'object' ? Object.fromEntries(Object.entries(r).filter(([, v]) => v == null || typeof v !== 'object' || Array.isArray(v) && v.length < 50)) : r;
+      if (m.reply) self.postMessage({ t: 'reply', id: m.reply, result: plain });
     } else if (m.t === 'ask') {
       let result = null;
       if (m.q === 'building') result = sim.town?.buildingAt(m.x, m.y) ?? null;
       if (m.q === 'save') result = saveSim(sim, settings);
+      if (m.q === 'wall') { const w = sim.walls?.wallAt(m.x, m.y); result = w ? { id: w.id, tier: w.tier, n: w.cells.length, towers: w.towers.length, gates: w.gates.length } : null; }
       if (m.q === 'fits') result = sim.town?.fits(m.x, m.y, m.w, m.h, { margin: 0 }) ?? false;
       self.postMessage({ t: 'reply', id: m.reply, result });
     }

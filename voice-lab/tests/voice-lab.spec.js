@@ -7,7 +7,7 @@ test.describe('voice-lab', () => {
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     await page.goto('voice-lab/'); await expect(page.locator('#status')).toHaveText('idle');
-    await expect(page.locator('.engine-list button')).toHaveCount(5);
+    await expect(page.locator('.engine-list button')).toHaveCount(6);
     await expect(page.locator('.preset-grid button').first()).toBeVisible();
     expect(errors, errors.join('\n')).toEqual([]);
   });
@@ -97,5 +97,30 @@ test.describe('voice-lab quality checks', () => {
       out.stable = a.samples.length === b.samples.length; return out;
     });
     expect(r.letters).toBeGreaterThan(1000); expect(r.syllables).toBeGreaterThan(1000); expect(r.simlish).toBeGreaterThan(1000); expect(r.stable).toBe(true);
+  });
+});
+
+test.describe('voice-lab kokoro (neural)', () => {
+  // Needs the model: tools/fetch-kokoro.sh (or internet). Slow on purpose — loads ~110 MB the first time.
+  test('synthesizes, blends two voices, and reports timing', async ({ page }) => {
+    test.setTimeout(240000);
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.goto('voice-lab/'); await expect(page.locator('#status')).toHaveText('idle');
+    const r = await page.evaluate(async () => {
+      const base = { ...window.voiceLab.voice, engine: 'kokoro', variant: 'af_heart', pitch: 0.5, speed: 0.5, depth: 0.5, fx: {} };
+      const first = await window.voiceLab.synthesize('Get away from my turnips, you thieving goblin!', base, { noCache: true });
+      const second = await window.voiceLab.synthesize('Two hundred, three hundred, four hundred. That is your share.', base, { noCache: true });
+      const blend = await window.voiceLab.synthesize('Two hundred, three hundred, four hundred. That is your share.', { ...base, kokoroMix: 'bm_george', kokoroMixAmt: 0.5 }, { noCache: true });
+      const peak = s => { let m = 0; for (let i = 0; i < s.length; i++) m = Math.max(m, Math.abs(s[i])); return m; };
+      let diff = 0; const n = Math.min(second.samples.length, blend.samples.length); for (let i = 0; i < n; i++) diff += Math.abs(second.samples[i] - blend.samples[i]);
+      return { firstMs: first.info.totalMs, loadMs: first.info.modelLoadMs, secondMs: second.info.totalMs, blendMs: blend.info.totalMs, dur: second.duration, sr: second.sampleRate, peak: peak(second.samples), diff: diff / n, voice: blend.info.voice, local: second.info.localRuntime, phon: second.info.phonemes };
+    });
+    console.log(`kokoro: first line ${r.firstMs.toFixed(0)} ms (model load ${r.loadMs.toFixed(0)} ms), next ${r.secondMs.toFixed(0)} ms for ${r.dur.toFixed(2)} s audio, blend ${r.blendMs.toFixed(0)} ms, local runtime ${r.local}\n  phonemes: ${r.phon}`);
+    expect(r.sr).toBe(24000);
+    expect(r.dur).toBeGreaterThan(2);
+    expect(r.peak).toBeGreaterThan(0.05);
+    expect(r.voice).toBe('mix:af_heart:bm_george:0.50');
+    expect(r.diff).toBeGreaterThan(0.001); // the blend really sounds different
+    expect(errors, errors.join('\n')).toEqual([]);
   });
 });

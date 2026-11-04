@@ -1,0 +1,83 @@
+// Kokoro-82M neural TTS in the browser (kokoro-js 1.2.1 + transformers.js + ONNX Runtime Web), run in a Web Worker.
+// Sounds like a real person. Measured on the dev VM (Ryzen 5900X guest): ~7–10 s for a 4 s line in single-threaded WebAssembly,
+// ~5.5 s with threads (https + cross-origin isolation), ~1.5 s natively in node with fp32. WebGPU (https only) should beat all of these.
+// Voice JSON fields it reads:
+//   variant   — Kokoro voice id, e.g. 'af_heart' (a = American, b = British; f = female, m = male)
+//   kokoroMix — optional second voice id to blend in; kokoroMixAmt 0..1 — how much of it (0.5 = halfway between the two)
+//   speed     — native speaking rate (0.5 knob = normal); pitch / depth — gentle post-effects so presets still mean something
+// Engine-level settings (not part of a voice): configure({ dtype: 'q8'|'fp32'|'fp16'|'q4', device: 'wasm'|'webgpu' }).
+
+export const meta = {
+  id: 'kokoro', name: 'Kokoro neural (82M)', license: 'Apache-2.0 model + code; phonemizer is eSpeak NG (GPL-3.0)', commercial: 'conditional',
+  licenseNote: 'The Kokoro model weights and kokoro-js are Apache-2.0 (commercial use OK). Text → sounds goes through eSpeak NG compiled to WebAssembly, which is GPL-3.0 — swap that step (e.g. for our CMU-dictionary phonemes) before shipping a closed-source game.',
+  offline: 'yes, once tools/fetch-kokoro.sh has put the model on this server (otherwise downloads from Hugging Face on first use)',
+  size: '~92 MB model (q8) + 0.5 MB per voice + ~21 MB runtime',
+  quality: 'Very natural human voice; best free quality in the lab.',
+  crowd: 'Several seconds per short line on CPU in the browser (5–10 s on the dev VM), much less with WebGPU. Generate lines ahead of time and cache them. Not for 20 NPCs at once.',
+  pros: ['Sounds like a person, with natural rhythm', '28 English voices (US + UK)', 'Blend two voices into a new one per character', 'Runs in the browser, no server or API key', 'Apache-2.0 model'],
+  cons: ['~110 MB first download', 'Several seconds per line on CPU', 'No real timbre knobs (pitch/size are post-effects)', 'Phonemizer is GPL-3.0 (replaceable)', 'Invented words are guessed by eSpeak rules'],
+  knobs: ['variant', 'speed', 'pitch', 'depth'], supportsPhonemes: false, yieldsBuffer: true,
+};
+
+// Voice list with the grades the Kokoro authors give each voice (A = best trained). Ordered best first within each group.
+export const VOICES = [
+  { value: 'af_heart', label: 'US female — Heart (A)' }, { value: 'af_bella', label: 'US female — Bella (A-)' },
+  { value: 'af_nicole', label: 'US female — Nicole (B-, soft)' }, { value: 'af_aoede', label: 'US female — Aoede (C+)' },
+  { value: 'af_kore', label: 'US female — Kore (C+)' }, { value: 'af_sarah', label: 'US female — Sarah (C+)' },
+  { value: 'af_nova', label: 'US female — Nova (C)' }, { value: 'af_alloy', label: 'US female — Alloy (C)' },
+  { value: 'af_sky', label: 'US female — Sky (C-)' }, { value: 'af_jessica', label: 'US female — Jessica (D)' }, { value: 'af_river', label: 'US female — River (D)' },
+  { value: 'am_fenrir', label: 'US male — Fenrir (C+)' }, { value: 'am_michael', label: 'US male — Michael (C+)' },
+  { value: 'am_puck', label: 'US male — Puck (C+)' }, { value: 'am_echo', label: 'US male — Echo (D)' },
+  { value: 'am_eric', label: 'US male — Eric (D)' }, { value: 'am_liam', label: 'US male — Liam (D)' },
+  { value: 'am_onyx', label: 'US male — Onyx (D, deep)' }, { value: 'am_santa', label: 'US male — Santa (D-)' }, { value: 'am_adam', label: 'US male — Adam (F+)' },
+  { value: 'bf_emma', label: 'UK female — Emma (B-)' }, { value: 'bf_isabella', label: 'UK female — Isabella (C)' },
+  { value: 'bf_alice', label: 'UK female — Alice (D)' }, { value: 'bf_lily', label: 'UK female — Lily (D)' },
+  { value: 'bm_fable', label: 'UK male — Fable (C)' }, { value: 'bm_george', label: 'UK male — George (C)' },
+  { value: 'bm_lewis', label: 'UK male — Lewis (D+)' }, { value: 'bm_daniel', label: 'UK male — Daniel (D)' },
+];
+export const isVoice = id => VOICES.some(v => v.value === id);
+export const DTYPES = [
+  { value: 'q8', label: 'q8 — 92 MB, good (default)' }, { value: 'fp32', label: 'fp32 — 326 MB, best, slower' },
+  { value: 'fp16', label: 'fp16 — 163 MB' }, { value: 'q4', label: 'q4 — smaller download, lower quality' },
+];
+export const webgpuAvailable = () => typeof navigator !== 'undefined' && !!navigator.gpu && globalThis.isSecureContext;
+/** Stronger check: the browser offers WebGPU AND there is a graphics adapter behind it. */
+export async function webgpuUsable() { if (!webgpuAvailable()) return false; try { return !!(await navigator.gpu.requestAdapter()); } catch { return false; } }
+
+let settings = { dtype: 'q8', device: 'wasm' }; // the worker falls back to wasm if a WebGPU load fails
+export function configure(s) { settings = { ...settings, ...s }; }
+export function getSettings() { return { ...settings }; }
+
+let worker = null, nextId = 1, progressCb = null; const pending = new Map();
+export function onProgress(cb) { progressCb = cb; }
+function getWorker() {
+  if (worker) return worker;
+  worker = new Worker(new URL('./kokoro-worker.js', import.meta.url), { type: 'module' });
+  worker.onmessage = e => {
+    const m = e.data;
+    if (m.type === 'progress') { progressCb?.(m.p); return; }
+    const p = pending.get(m.id); if (!p) return; pending.delete(m.id);
+    if (m.type === 'error') p.reject(new Error(m.message)); else p.resolve(m);
+  };
+  worker.onerror = e => { for (const p of pending.values()) p.reject(new Error('Kokoro worker failed: ' + (e.message || 'unknown'))); pending.clear(); worker = null; };
+  return worker;
+}
+function call(msg) { return new Promise((resolve, reject) => { const id = nextId++; pending.set(id, { resolve, reject }); getWorker().postMessage({ ...msg, id }); }); }
+
+/** Download and start the model ahead of time (the first line otherwise pays for it). Resolves with { ms, cached }. */
+export async function load() { return call({ type: 'init', ...settings }); }
+
+export async function synth(text, v) {
+  const voice = isVoice(v.variant) ? v.variant : 'af_heart';
+  const mix = isVoice(v.kokoroMix) ? v.kokoroMix : '';
+  const r = await call({ type: 'synth', text: text.replace(/\[\[|\]\]/g, ''), voice, mix, mixAmt: Number(v.kokoroMixAmt) || 0, speed: nativeSpeed(v), ...settings });
+  return { samples: r.samples, sampleRate: r.sampleRate, info: r.info };
+}
+
+/** Speed knob 0..1 → Kokoro's own rate 0.6..1.4 (0.5 = normal). Done in the model, so it does not sound stretched. */
+export function nativeSpeed(v) { return 0.6 + (v.speed ?? 0.5) * 0.8; }
+
+/** Pitch and size have no native control; apply gentle effects (smaller than Piper's, a real voice warps quickly). */
+export function derivedFx(v) {
+  return { pitchShift: ((v.pitch ?? 0.5) - 0.5) * 8, speed: 1, formant: (0.5 - (v.depth ?? 0.5)) * 4 };
+}

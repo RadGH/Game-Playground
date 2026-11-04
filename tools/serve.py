@@ -81,6 +81,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
 
+    # The Voice Lab's Kokoro engine runs ONNX Runtime in WebAssembly; it only gets more than one CPU thread
+    # (and SharedArrayBuffer) on a "cross-origin isolated" page, which needs these two headers. "credentialless"
+    # still lets the page load the model from Hugging Face. Scoped to the voice lab so no other page changes.
+    ISOLATED_PREFIXES = ('/voice-lab/', '/vendor/kokoro/')
+
+    def end_headers(self):
+        if self.path.startswith(self.ISOLATED_PREFIXES):
+            self.send_header('Cross-Origin-Opener-Policy', 'same-origin')
+            self.send_header('Cross-Origin-Embedder-Policy', 'credentialless')
+        super().end_headers()
+
     def log_message(self, fmt, *args):
         if '/api/' in (args[0] if args else ''): super().log_message(fmt, *args)
 

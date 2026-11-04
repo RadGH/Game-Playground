@@ -13,7 +13,7 @@ import { compileMaterials } from './sim/materials.js';
 import { loadNames, kingdomName } from './ui/names.js';
 import { lightAt, clockText } from './render/daylight.js';
 import { hooks, ui } from './ui/hooks.js';
-import { loadBuildings } from './data.js';
+import { loadBuildings, loadMaterials } from './data.js';
 import { createWhatsNew } from '../../../shared/whats-new.js';
 import { createCredits } from '../../../shared/credits.js';
 
@@ -25,7 +25,7 @@ const store = {
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const fetchJson = async p => (await fetch(new URL(p, import.meta.url))).json();
-const [settingsData, materialsJson, buildingsData] = await Promise.all([fetchJson('../data/worldsettings.json'), fetchJson('../data/materials.json'), loadBuildings(f => fetchJson('../data/' + f))]);
+const [settingsData, materialsJson, buildingsData] = await Promise.all([fetchJson('../data/worldsettings.json'), loadMaterials(f => fetchJson('../data/' + f)), loadBuildings(f => fetchJson('../data/' + f))]);
 const M = compileMaterials(materialsJson);
 const KINDS = buildingsData.kinds, GOODS = buildingsData.goods;
 const DAY_TICKS = 12000;

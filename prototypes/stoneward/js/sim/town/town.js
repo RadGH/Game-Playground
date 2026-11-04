@@ -574,7 +574,10 @@ export function createTown(sim, data) {
     const pop = S.people.filter(p => p.town === town.id).length;
     const food = foodTotal(town.id);
     if (food < pop * 1.5) return;
-    const n = CFG.migrantGroup[0] + ((rng() * (CFG.migrantGroup[1] - CFG.migrantGroup[0] + 1)) | 0);
+    // other systems can make a town more attractive (a passenger line to a big city, …): each hook
+    // returns extra settlers to add to this group
+    let extra = 0; for (const s of sim.systems) if (s.appeal) extra += s.appeal(town) || 0;
+    const n = CFG.migrantGroup[0] + ((rng() * (CFG.migrantGroup[1] - CFG.migrantGroup[0] + 1)) | 0) + Math.floor(extra);
     // they come in along a road from out of town
     const a = rng() * Math.PI * 2;
     let sx = Math.round(town.x + Math.cos(a) * 60), sy = Math.round(town.y + Math.sin(a) * 60);

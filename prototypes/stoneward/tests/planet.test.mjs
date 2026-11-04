@@ -9,7 +9,7 @@ import { compileMaterials } from '../js/sim/materials.js';
 import { BIOME } from '../js/planet/biomes.js';
 
 const here = new URL('..', import.meta.url).pathname;
-const M = compileMaterials(JSON.parse(readFileSync(here + 'data/materials.json')));
+import { M } from './helpers.mjs';
 const settings = JSON.parse(readFileSync(here + 'data/worldsettings.json'));
 
 test('every world size makes a map half as tall as it is wide', () => {

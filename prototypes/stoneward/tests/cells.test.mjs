@@ -8,7 +8,7 @@ import { createSim } from '../js/sim/sim.js';
 import { BURN, STILL } from '../js/sim/cells.js';
 
 const here = new URL('..', import.meta.url).pathname;
-const M = compileMaterials(JSON.parse(readFileSync(here + 'data/materials.json')));
+import { M } from './helpers.mjs';
 const macro = generateMacro({ seed: 7, width: 4096 });
 
 function forestSpot(sim) {

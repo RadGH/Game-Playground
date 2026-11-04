@@ -7,7 +7,9 @@ import { addSystems } from '../js/sim/world-systems.js';
 
 const here = new URL('..', import.meta.url).pathname;
 export const load = f => JSON.parse(readFileSync(here + 'data/' + f));
-export const M = compileMaterials(load('materials.json'));
+const baseM = load('materials.json');
+export const MATERIALS = { ...baseM, list: [...baseM.list, ...(baseM.extras || []).flatMap(f => load(f).list)] };
+export const M = compileMaterials(MATERIALS);
 import { mergeBuildings } from '../js/data.js';
 const baseB = load('buildings.json');
 export const BUILDINGS = mergeBuildings(baseB, (baseB.extras || []).map(load));

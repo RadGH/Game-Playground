@@ -18,3 +18,12 @@ export async function loadBuildings(read) {
   const extras = await Promise.all((base.extras || []).map(f => read(f)));
   return mergeBuildings(base, extras);
 }
+
+/** materials.json + its `extras` files: extra rows are APPENDED in the order listed, so the ids of
+ *  every earlier row never change (saves store material ids). */
+export async function loadMaterials(read) {
+  const base = await read('materials.json');
+  const out = { ...base, list: [...base.list] };
+  for (const f of base.extras || []) { const x = await read(f); out.list.push(...x.list); }
+  return out;
+}

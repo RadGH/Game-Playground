@@ -1,6 +1,6 @@
 # Chibi 2.6 work log
 
-Branch: `chibi26` · no push. All work is confined to `avatar-3d/` and `tools/`; no files under `prototypes/` are part of this work.
+Branch: `chibi26`. The original Avatar 3D milestones M0–M19 are recorded below. The owner later authorized game adoption and production deployment; see the rollout record at the end. No ordinary Git branch was pushed; the static site was published through its documented GitHub Pages release channel.
 
 ## M0 — baseline and version switch
 
@@ -384,3 +384,21 @@ The owner reported that M18's full-width upper rings exposed an open cylinder ab
 ### Still open / why
 
 - The general animated outfit/clipping proxy still needs visual classification across the full spread. Device and production-car limitations remain as listed in M16.
+
+## Game adoption and production rollout (2026-11-03)
+
+The owner explicitly overrode the original no-game-adoption restriction and prioritized Thousandvale and Tumblefair. Both now default to Chibi 2.6 through Thousandvale's shared factory; `?chibi=2.5` and `?chibi=2` remain comparison switches. Roverlands and Knockabout use that same factory. Direct builders in Farhold, Emberveil 2, Bannerline and Oddhaven now pass both `v25` and `v26`, including Oddhaven's sliced preparation and portrait paths. Kestrel mode remains its own body system.
+
+### Rollout measurements and checks
+
+- Thousandvale and Tumblefair are live at [thousandvale.games.radgh.com](https://thousandvale.games.radgh.com/) and [tumblefair.games.radgh.com](https://tumblefair.games.radgh.com/), build `9e9d7de2`. Public playground snapshot `91645ef8` delivered those priority releases.
+- The remaining direct-builder update is commit `82ab1895`; public snapshot `08a982c5` is live. Knockabout and Roverlands report build `82ab1895`. Farhold, Emberveil 2 and Oddhaven are served from that playground snapshot. Thousandvale `/status` reported build `9e9d7de2`; RGS `tools/deploy.sh status` reported all four game servers healthy.
+- Thousandvale release gate: **1,837 passed, 0 failed**. Focused adoption checks: `tests/D/chibi25-tv.test.js` **4 passed**; Farhold/Bannerline/Emberveil focused checks **22 passed**; Oddhaven creator checks **11 passed**. All six modified modules passed `node --check`.
+- The repository-wide stable gate ran **3,841 tests: 3,830 passed, 6 failed, 5 skipped**. Three failures were existing Chibi 2.5 clothing/robe clearance assertions. Three 2.6 clipping/contact/joint test files could not resolve the `three` package from the root test environment. The stable publisher refused normally; after recording those results and passing game-specific gates, the explicitly authorized rollout used its documented `--force` option. The avatar tests do pass when run with the Avatar 3D test loader as recorded in M18–M19.
+- Visual references: [Wizard T-shirt](shots/chibi26/m19/wizard-tshirt.png), [Wizard robe](shots/chibi26/m19/wizard-robe.png), [Doublet arm and knee seams](shots/chibi26/m18/doublet.png), [portrait preview](shots/chibi26/m13/preview-page.png). Game adoption changes the builder version and does not change the measured mesh geometry: M19 T-shirt **8,764 triangles / 2 draw calls / 26 bones**, robe **8,733 / 2 / 34**.
+
+### Still open after rollout
+
+- Full animated outfit clearance remains unresolved: the proxy report includes unclassified intersections, and skirts/outfits still need broader visual review. No claim of zero clipping is made.
+- The physical mid-range phone benchmark and production-car/mount fit reviews remain undone. Current game quality preferences are not yet wired to the Chibi `graphics: 'low'` option, so the in-game low-graphics toggle for disabling procedural textures remains unfinished.
+- Tumblefair's player portraits still use its shared 2D SVG portrait path. The existing 2.6 portrait preview is available at `/avatar-3d/portrait.html` in the playground snapshot.

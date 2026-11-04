@@ -1050,5 +1050,5 @@
    "tall": 1
   }
  ],
- "extras": []
+ "extras": ["materials-trains.json"]
 }

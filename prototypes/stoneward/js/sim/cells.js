@@ -102,9 +102,19 @@ export function createCellRules(sim) {
     c.dirty = true;
   }
 
+  // A ground with hard 255 (train track, M10) is never replaced by any rule: track can't be
+  // destroyed (PLAN §0.3). Every rule that changes a cell's ground must ask this first.
+  const fixedGround = g => M.hard[g] >= 255;
+
   function burnOut(c, i, m) {
     c.flag[i] &= ~BURN;
     const g = c.ground[i];
+    if (fixedGround(g)) {
+      // whatever burned on the track is gone; the track stays
+      if (m === ID.fire) { c.mat[i] = 0; c.tall[i] = 0; }
+      else { const to = M.burnsTo[m] === 255 ? 0 : M.burnsTo[m]; c.mat[i] = to; c.life[i] = to ? M.fuel[to] : 0; c.tall[i] = to ? Math.min(M.tall[to] || 1, c.tall[i]) : 0; sim.events.push({ t: 'burnt', c, i, m }); }
+      c.temp[i] = 150; c.dirty = true; return;
+    }
     if (m === ID.fire) {
       c.mat[i] = 0; c.tall[i] = 0;
       if (M.ignite[g]) c.ground[i] = M.burnsTo[g] !== 255 ? M.burnsTo[g] : ID.scorched;
@@ -236,7 +246,7 @@ export function createCellRules(sim) {
         if (!m) continue;
         if (m === ID.crust) {
           busy = true;
-          if (++c.life[i] >= 250 && rng() < 0.01) { c.mat[i] = 0; c.tall[i] = 0; c.ground[i] = ID.basalt; c.dirty = true; }
+          if (++c.life[i] >= 250 && rng() < 0.01) { c.mat[i] = 0; c.tall[i] = 0; if (!fixedGround(c.ground[i])) c.ground[i] = ID.basalt; c.dirty = true; }
           continue;
         }
         if (m === ID.lava && (tick & 3) === 0) {

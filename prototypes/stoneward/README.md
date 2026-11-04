@@ -20,6 +20,7 @@ Guards patrol, walls are drawn as lines and crack and fall, rivals rise, and rul
 | M1 Cells in 3/4 | done 2026-11-03: fire, heat, water/lava flow, vents that erupt, lava + water → obsidian, sim in the worker at 20 ticks/s × speed, glow light + bloom, day/night colour grade |
 | M2 Settlers | done 2026-11-03: land on the globe, keep, migrants, tents → huts → cottages, gatherers, hauling, builders, roads (3 tiers + bridges), worn paths, warehouses + kingdom stock, Build / Roads / Info tabs, saves |
 | M3 Harvest & routes | done 2026-11-03: nodes from the macro map, automatic scanning around towns, outposts and scouts, mines on found seams with miners living on site, routes that open by themselves (porters → carts once a road joins up), Routes screen (+cart, vehicle, steer, priority) |
+| M10 Trains | done 2026-11-03 (built ahead of M4–M9): track that can't be destroyed, stations, lines found by themselves, freight and passenger trains, shared appeal, vulnerable stopped trains, Rails tab + Lines screen |
 | M4–M12 | see `docs/PLAN.md` §3 |
 
 ## How the planet works (M0)
@@ -194,6 +195,71 @@ spot you tap. Nodes never run out; `rich` 1–3 multiplies output.
 - A full destination sends the route to another store.
 - The Routes screen (Info → Routes) can add or remove carts (costs gold), cycle the vehicle (porter, handcart,
   ox cart, wagon from `vehicles`), steer through a tapped waypoint, and set a priority.
+
+## Trains (M10)
+
+**System** `js/sim/logistics/trains.js` (PURE, registered in `js/sim/extra-systems.js` as `sim.trains`).
+**Page** `js/features/trains.js` (Rails tab, Info → Lines, rails and trains drawn as sprites, tap a train).
+**Data** `data/buildings-trains.json` (the `station` kind, `trains`, `rail`) and `data/materials-trains.json`
+(`rail`, `rail_bridge`, `platform`), both listed in `extras`. Train kinds live under `trains`, not
+`vehicles`, so they never show up in a route's vehicle list.
+
+- **Track** is cells. `{ t: 'rail', x0, y0, x1, y1 }` lays a straight run 2 cells wide: the ground becomes
+  `rail`, or a `rail_bridge` cell over water whose bed is at least `rail.shallow` (deeper water, buildings,
+  lava or the ice refuse the whole run). Every track cell's `part` is `RAIL_PART` (65535), so roads, building
+  plots and site clearing all leave it alone. It costs `rail.cost` (stone + iron ore) per `rail.per` metres
+  from the kingdom stock, nearest store first, and refuses with a sentence when the stock is short. Laying
+  over track already there is free. The Track tool snaps a drag to the 8 compass directions; a drag that
+  starts within 7 cells of a track end carries on from that end.
+- **Track can never be destroyed (PLAN §0.3).** Its materials have hard 255 and no `ignite`, `melt` or
+  `blastTo`. **Rule for every later fire, blast, melt, flow or wall rule: a cell whose ground or material
+  has hard 255 is never changed.** `js/sim/cells.js` asks `fixedGround()` before cooling crust turns the
+  ground to basalt and before something burning out leaves scorched ground; the rail bridge `floats`, so
+  liquids lap round it instead of replacing it. (Lava can still run over the track bed; when it cools, the
+  track is still there.)
+- **Stations**: `{ t: 'station', x, y }` (centre of the footprint; `instant: true` is a test tool) must touch
+  track and not cover it. It joins the nearest town and is built by that town's builders like anything
+  else. It is a **kingdom store**, so what a train unloads there is in that town's stock. Drawn by the
+  `station` shape in `js/sim/town/blueprints.js`: stone platforms along both long sides, a slate-roofed hall
+  between them with a little clock tower.
+- **Lines** are found by themselves: a flood fill over the track cells, and any connected piece with 2 or
+  more finished stations is a line, keyed by its lowest station id. Each station stops at the track cell
+  beside it nearest its middle. Stations are put in order along the track (start from the station farthest
+  from the first one, then by distance along the track); the path between neighbours is a breadth-first walk
+  over the track, smoothed over 5 cells. Rebuilt whenever track or the set of stations changes. A train
+  whose line changes starts again from a station; a train whose line is gone is laid up for half its price.
+- **Trains** are only a place along the line (`leg`, `d`) and a speed: no signals, no collisions, trains pass
+  through each other. They run end to end and back, pull away over `accel` seconds, brake in time for each
+  platform and wait `dwell` seconds. At a terminus the train just reverses (its old tail is its new front).
+  Freight runs at 9× a walker, passengers 10× (wagons are 1.5×).
+- **Freight rule** (at every stop, after unloading what fits): load the good that THIS town has the most more
+  of than the NEXT stop's town (largest stock gap, at least `rail.minDiff`), up to half that gap and the
+  train's `carry`. It loads from the station's own store first, then from that town's other stores within
+  `rail.yard` metres (the goods yard: a station built near the keep can send the keep's goods). Goods ride
+  the train and reach the other town only when it arrives.
+- **Passenger trains**: `appeal(town)` adds `rail.appealShare` extra settlers per person every bigger town on
+  the same passenger line has more than this one, capped at `rail.appealCap` per migrant group (town.js's
+  `migrants()` already sums `appeal()`). A freight-only line adds nothing. **Commuters**: at each stop a
+  passenger train takes min(seats, idle people here, open job slots at the next stop) and counts them when
+  they get off (`stats.commuters`, shown on the Lines screen). They are counted only; giving them the job in
+  the other town needs town.js (see below).
+- **Danger**: a train is `vulnerable` while standing at a station or slower than `safeAbove` of its top speed
+  (pulling away, braking). `sim.trains.hit(id, dmg)` (or the order `train.hit`) does nothing to a train at
+  speed; a vulnerable one loses hp, and at 0 it is wrecked: removed, its load lost, a `say` event.
+- **Orders**: `rail`, `station`, `train.add { line, kind }` (costs `gold` + `cost`), `train.remove { line, kind }`
+  (half the gold back), `train.hit { id, dmg }`, and the test tool `dev.give { goods, gold }`. Refusals come
+  back as a sentence (a string), because the worker's reply keeps only id/x/y/name of an object.
+- **View** (`town.trains` on the page): `segs` (the runs that were drawn, for the steel rails), `lines`
+  (stations, length, trip time, train counts, delivered, commuters), `trains` (carriage positions engine
+  first, `vul`, hp, load, riders, speed in m/s, wait).
+- **Commuters filling jobs (not done, needs town.js):** in `assignJobs(town)`, after the town's own people,
+  let idle people from towns sharing a passenger line with it take the remaining open slots
+  (`sim.trains.linkedTowns(town.id)` would list them), keeping their `p.town` and home; their walk to work
+  is the train ride, so `think()` should send a commuter whose job is in another town to their station
+  instead of `goTo` the workplace directly.
+- Research: every train row and the station carry `research: 'railways'` for when research gating is
+  switched on (M12). Tests: `tests/trains.test.mjs`. Screenshots: `node prototypes/stoneward/tools/shots-m10.mjs
+  <prefix> [w h] [base-url]`.
 
 ## Files
 

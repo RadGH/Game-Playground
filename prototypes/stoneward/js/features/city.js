@@ -8,6 +8,7 @@ const NEED_NAMES = { water: 'water', market: 'a market', faith: 'a church', tave
 const LEVELS = ['Tent', 'Hut', 'Cottage', 'House', 'Townhouse', 'Manor'];
 
 // ---------------------------------------------------------------- Economy
+let econPage = 0;
 hooks.infoTabs.push({
   id: 'economy', label: 'Economy',
   render(ui, head) {
@@ -18,7 +19,10 @@ hooks.infoTabs.push({
     const label = town.days.length ? 'Yesterday' : 'Today so far';
     const box = document.createElement('div'); box.className = 'list';
     const goods = Object.keys(G).filter(g => (town.stock[g] || 0) || last.made[g] || last.used[g] || town.today.made[g]);
-    for (const g of goods) {
+    // pages of four (the game never scrolls a panel: owner's phones blank the map behind one)
+    const pages = Math.max(1, Math.ceil(goods.length / 4));
+    econPage = Math.min(econPage, pages - 1);
+    for (const g of goods.slice(econPage * 4, econPage * 4 + 4)) {
       const n = town.stock[g] || 0, mk = last.made[g] || 0, us = last.used[g] || 0;
       const hist = town.days.map(d => d.made[g] || 0);
       const row = document.createElement('div'); row.className = 'card';
@@ -28,6 +32,7 @@ hooks.infoTabs.push({
     }
     if (!goods.length) box.append(ui.hint('Nothing made yet.'));
     p.append(box);
+    if (pages > 1) { const nav = document.createElement('div'); nav.className = 'row'; nav.append(ui.btn('‹', () => { econPage = (econPage - 1 + pages) % pages; ui.refreshDock(); }), document.createTextNode(` ${econPage + 1} / ${pages} `), ui.btn('›', () => { econPage = (econPage + 1) % pages; ui.refreshDock(); })); p.append(nav); }
     const tax = document.createElement('div'); tax.className = 'row';
     tax.append(document.createTextNode('Taxes: '));
     for (const [lv, name] of [['low', 'Low'], ['normal', 'Normal'], ['high', 'High']]) {

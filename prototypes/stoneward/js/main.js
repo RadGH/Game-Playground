@@ -298,7 +298,7 @@ function onTick(m) {
 // ================================================================ dock
 const TABS = {
   build: () => {
-    const groups = [['homes', 'Homes'], ['services', 'Services'], ['food', 'Food'], ['industry', 'Industry'], ['extraction', 'Gathering'], ['military', 'Military'], ['magic', 'Magic'], ['beauty', 'Beauty'], ['landmarks', 'Landmarks']];
+    const groups = [['homes', 'Homes'], ['services', 'Services'], ['food', 'Food'], ['industry', 'Industry'], ['extraction', 'Gathering'], ['military', 'Military'], ['magic', 'Magic'], ['transport', 'Transport'], ['beauty', 'Beauty'], ['landmarks', 'Landmarks']];
     const earned = app.stream?.town?.progress?.landmarks || [];
     const cur = TABS.build.group || 'services';
     const p = panel('');

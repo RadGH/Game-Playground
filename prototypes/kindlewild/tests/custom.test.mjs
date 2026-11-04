@@ -27,8 +27,11 @@ test('every type, land and option in gamemodes.json exists', () => {
   }
   for (const k of Object.values(d.structures.key)) assert.ok(d.compiled.id[k] !== undefined, k);
   for (const [id, K] of Object.entries(d.structures.kinds)) {
-    assert.equal(K.cells.length, K.size * d.structures.grid, id);
-    for (const row of K.cells) { assert.equal(row.length, K.size * d.structures.grid, id); for (const ch of row) assert.ok(d.structures.key[ch], `${id} ${ch}`); }
+    // a trap has no cells (it lies flat on the road), only a tile picture
+    const rows = K.group === 'trap' ? K.art : K.cells;
+    assert.ok(K.group !== 'trap' || !K.cells, `${id}: a trap must not have cells`);
+    assert.equal(rows.length, K.size * d.structures.grid, id);
+    for (const row of rows) { assert.equal(row.length, K.size * d.structures.grid, id); for (const ch of row) assert.ok(ch === '.' || d.structures.key[ch], `${id} ${ch}`); }
   }
 });
 

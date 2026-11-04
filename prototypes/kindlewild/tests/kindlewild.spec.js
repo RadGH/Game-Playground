@@ -20,7 +20,7 @@ test('title screen, menus and back', async ({ page }) => {
   const errors = watch(page);
   await boot(page);
   await expect(page.locator('.logo')).toHaveText('Kindlewild');
-  for (const [go, screen] of [['#go-challenges', '#challenges'], ['#go-grimoire', '#grimoire'], ['#go-sandbox', '#custom-new'], ['#go-custom', '#custom-new']]) {
+  for (const [go, screen] of [['#go-challenges', '#challenges'], ['#go-grimoire', '#grimoire'], ['#go-td', '#custom-new'], ['#go-sandbox', '#custom-new'], ['#go-custom', '#custom-new']]) {
     await page.tap(go);
     await expect(page.locator(screen)).toBeVisible();
     await page.tap(`${screen} [data-back], ${screen} #custom-new-back`);
@@ -39,6 +39,7 @@ test('sandbox: tap casts, drag paints, two fingers do not cast', async ({ page }
   await boot(page);
   await page.tap('#go-sandbox');
   await page.tap('#start-custom');
+  await page.tap('#review-ok');
   await page.tap('#base-ok');
   await expect(page.locator('#dock')).toBeVisible();
   // fireball on the middle of the screen: something starts burning (or a blast is felt)
@@ -178,6 +179,8 @@ test('custom game: realm starts, you choose the base, it saves, and it loads aga
   await page.tap('#go-custom');
   await page.locator('#custom-form .seg button', { hasText: 'Peaceful' }).tap();
   await page.tap('#start-custom');
+  await expect(page.locator('#map-review')).toBeVisible();
+  await page.tap('#review-ok');
   await expect(page.locator('#base-pick')).toBeVisible();
   await expect(page.locator('#dock')).toBeHidden();
   await page.tap('#base-ok');
@@ -234,6 +237,7 @@ test('tower defense: Structures tab, tap builds a tower, tap it again to upgrade
   await page.tap('#go-custom');
   await page.locator('#custom-form .card[data-type="td"]').tap();
   await page.tap('#start-custom');
+  await page.tap('#review-ok');
   await page.tap('#base-ok');
   await expect(page.locator('[data-tab="structure"]')).toBeVisible();
   await expect(page.locator('[data-tab="material"]')).toBeHidden();
@@ -250,7 +254,9 @@ test('tower defense: Structures tab, tap builds a tower, tap it again to upgrade
   expect(spot).not.toBeNull();
   await page.touchscreen.tap(spot[0], spot[1]);
   await page.waitForFunction(() => window.gameEye.state().game.run.structures === 1);
-  await page.touchscreen.tap(spot[0], spot[1]);
+  // tap the middle of the tower that was built (the first tap can sit on the edge of its square)
+  const mid = await page.evaluate(() => { const g = window.gameEye.app, st = g.stage.session.sim.td.structures[0]; return g.stage.toScreen(st.cx, st.cy); });
+  await page.touchscreen.tap(mid[0], mid[1]);
   await expect(page.locator('.modal h2')).toContainText('Archer');
   await page.locator('.modal button', { hasText: 'Close' }).tap();
   await page.tap('#run-action');
@@ -279,6 +285,7 @@ test('a controller walks the menus and casts in the world', async ({ page }) => 
   // into a sandbox, then A casts the selected spell where the cursor is
   await page.tap('#go-sandbox');
   await page.tap('#start-custom');
+  await page.tap('#review-ok');
   await page.tap('#base-ok');
   await page.waitForTimeout(500);
   const before = await page.evaluate(() => window.gameEye.app.stage.session.stats.casts.fireball || 0);
@@ -290,5 +297,49 @@ test('a controller walks the menus and casts in the world', async ({ page }) => 
   await page.evaluate(() => window.__press(5));
   const tab1 = await page.evaluate(() => window.gameEye.state().tab);
   expect(tab1).not.toBe(tab0);
+  expect(errors).toEqual([]);
+});
+
+test('Tower Defense from the title: look the map over, type a seed, roll again, then play; a finished game is kept with its seed', async ({ page }) => {
+  const errors = watch(page);
+  await boot(page);
+  // the title's Tower Defense button sits above Sandbox and opens the form with Tower Defense picked
+  const order = await page.evaluate(() => [...document.querySelectorAll('#title .title-buttons button')].map(b => b.id));
+  expect(order.indexOf('go-td')).toBe(order.indexOf('go-sandbox') - 1);
+  await page.tap('#go-td');
+  await expect(page.locator('#custom-form .card[data-type="td"]')).toHaveClass(/on/);
+  await page.tap('#start-custom');
+  await expect(page.locator('#map-review')).toBeVisible();
+  await expect(page.locator('#dock')).toBeHidden();
+  const seed0 = await page.locator('#seed-input').inputValue();
+  expect(seed0).toMatch(/^\d+$/);
+  // the clock does not run while you look
+  const t0 = await page.evaluate(() => window.gameEye.app.stage.session.sim.tick);
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => window.gameEye.app.stage.session.sim.tick)).toBe(t0);
+  // type a seed over it
+  await page.locator('#seed-input').fill('12345');
+  await page.tap('#seed-go');
+  await expect.poll(() => page.evaluate(() => window.gameEye.app.stage.session.setup.seed)).toBe(12345);
+  await expect(page.locator('#seed-input')).toHaveValue('12345');
+  // roll a new one
+  await page.tap('#seed-roll');
+  await expect.poll(() => page.evaluate(() => window.gameEye.app.stage.session.setup.seed)).not.toBe(12345);
+  const seed = await page.evaluate(() => window.gameEye.app.stage.session.setup.seed);
+  await page.tap('#review-ok');
+  await expect(page.locator('#map-review')).toBeHidden();
+  await expect(page.locator('#base-pick')).toBeVisible();
+  await page.tap('#base-ok');
+  await expect(page.locator('#dock')).toBeVisible();
+  // lose: the result names the seed, and the game is listed under Finished games with a Same map button
+  await page.evaluate(() => { const s = window.gameEye.app.stage.session; s.sim.td.lives = 1; s.sim.td.until = 1; });
+  await page.evaluate(() => window.gameEye.step(120 * 30));
+  await expect(page.locator('.modal', { hasText: 'Map seed ' + seed })).toBeVisible({ timeout: 5000 });
+  await page.locator('.modal button', { hasText: 'Leave' }).tap();
+  await expect(page.locator('#custom')).toBeVisible();
+  await expect(page.locator('.hist-row', { hasText: 'seed ' + seed })).toBeVisible();
+  await page.locator('.hist-row', { hasText: 'seed ' + seed }).locator('button').tap();
+  await expect(page.locator('#map-review')).toBeVisible();
+  expect(await page.evaluate(() => window.gameEye.app.stage.session.setup.seed)).toBe(seed);
   expect(errors).toEqual([]);
 });

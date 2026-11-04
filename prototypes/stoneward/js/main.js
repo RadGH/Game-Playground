@@ -557,7 +557,7 @@ function resize() {
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   return dpr;
 }
-const near = (x, cx, W) => { const d = x - cx; if (d > W / 2) x -= W; if (d < -W / 2) x += W; return x; };
+function near(x, cx, W) { const d = x - cx; if (d > W / 2) x -= W; if (d < -W / 2) x += W; return x; }
 function sprites(cam) {
   const out = [];
   const t = app.stream.town; if (!t) return out;

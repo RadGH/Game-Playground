@@ -1162,5 +1162,8 @@
    "var": 14
   }
  ],
- "extras": ["materials-trains.json"]
+ "extras": [
+  "materials-trains.json",
+  "materials-powers.json"
+ ]
 }

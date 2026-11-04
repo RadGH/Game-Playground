@@ -59,6 +59,7 @@ self.onmessage = e => {
       const t0 = performance.now();
       const macro = generateMacro(m.settings);
       sim = createSim({ macro, M, seed: m.settings.seed });
+      sim.settings = m.settings;
       settings = m.settings;
       if (m.save) loadInto(sim, m.save, blankChunk);
       if (m.buildings) addSystems(sim, m.buildings);

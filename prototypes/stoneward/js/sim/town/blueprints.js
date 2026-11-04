@@ -117,6 +117,27 @@ export function cells(kind, M, seed = 1) {
       }
       break;
     }
+    case 'church': {  // a gabled nave running east-west with a tall square bell tower at its west end
+      const roof = id[kind.roof] ?? id.roof_slate, wall = id[kind.wall] ?? id.keepstone;
+      const tw = kind.towerW ?? 2, top = kind.tower ?? T + 6;
+      const ty0 = (h - tw) >> 1;
+      const ridge = (h - 1) / 2;
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
+        const inTower = dx < tw && dy >= ty0 && dy < ty0 + tw;
+        if (inTower) {
+          // the tower: a spire on its middle cell(s) when the kind has one, battlements on its corners
+          const mid = (dx === (tw - 1) >> 1 || dx === tw >> 1) && (dy - ty0 === (tw - 1) >> 1 || dy - ty0 === tw >> 1);
+          const corner = (dx === 0 || dx === tw - 1) && (dy === ty0 || dy === ty0 + tw - 1);
+          out.push({ dx, dy, mat: wall, tall: Math.min(31, top + (mid ? kind.spire || 0 : 0) + (corner && tw > 2 ? 1 : 0)), ground: id.cobble });
+        } else if (dx < tw) {
+          out.push({ dx, dy, mat: 0, tall: 0, ground: id.cobble });       // the yard beside the tower
+        } else {
+          const up = Math.round((ridge - Math.abs(dy - ridge)) * 0.9);
+          out.push({ dx, dy, mat: roof, tall: T + up, ground: id.planks });
+        }
+      }
+      break;
+    }
     case 'well': {
       for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) out.push({ dx, dy, mat: id.well, tall: 1, ground: id.cobble });
       break;

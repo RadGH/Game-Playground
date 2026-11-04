@@ -18,6 +18,7 @@
 // later catapults, monsters and powers all share it.
 
 import { BURN, WET } from './cells.js';
+import { blastOf } from './blast.js';
 
 export function createWalls(sim, data) {
   const { M } = sim;
@@ -155,9 +156,12 @@ export function createWalls(sim, data) {
     c.mat[i] = 0; c.tall[i] = 0; c.hp[i] = 0; c.part[i] = 0;
     c.dirty = true; sim.store.markEdited(c); sim.wake(c);
     sim.events.push({ t: 'collapse', x, y, tall });
-    // the height becomes a little heap: the cell itself and, for tall columns, its neighbours
+    // tall columns shower debris straight down around their foot (the shared falling-debris effect,
+    // whose pieces land as rubble that fades); the cell itself becomes a heap
+    let n = 1 + Math.floor(tall / 2);
+    if (tall > 1) { try { blastOf(sim).dropColumn(x, y, tall, [M.r[sim.M.id.rubble], M.g[sim.M.id.rubble], M.b[sim.M.id.rubble]]); n = 1; } catch { /* no debris module: plain heap */ } }
     const spots = [[0, 0], [0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [-1, 1]];
-    const n = Math.min(spots.length, 1 + Math.floor(tall / 2));
+    n = Math.min(spots.length, n);
     for (let k = 0; k < n; k++) {
       const [ox, oy] = spots[k];
       const at = sim.cell(x + ox, y + oy); if (!at) continue;

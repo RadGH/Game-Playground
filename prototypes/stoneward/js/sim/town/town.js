@@ -651,6 +651,9 @@ export function createTown(sim, data) {
       ['sawmill', () => (st.log || 0) > 25 && (st.plank || 0) < 20 + pop / 3 && count(town.id, 'sawmill') < 1 + pop / 60, 'planks for better homes'],
       ['market', () => pop >= 18 && count(town.id, 'market') < 1 + pop / 120, 'homes want a market'],
       ['chapel', () => pop >= 20 && !has('chapel') && !has('church') && !has('cathedral'), 'homes want a church'],
+      ['church', () => pop >= 120 && !has('church') && !has('cathedral'), 'a bigger town wants a bigger church'],
+      ['cathedral', () => pop >= 400 && !has('cathedral'), 'a great town wants a cathedral'],
+      ['barracks', () => pop >= 60 && !has('barracks'), 'room for more guards'],
       ['farm', () => pop >= 30 && count(town.id, 'farm') < pop / 35, 'bread starts with grain'],
       ['mill', () => (st.grain || 0) > 8 && count(town.id, 'mill') < 1 + pop / 150, 'grain to flour'],
       ['bakery', () => (st.flour || 0) > 4 && count(town.id, 'bakery') < 1 + pop / 120, 'flour to bread'],
@@ -833,6 +836,7 @@ export function createTown(sim, data) {
     const food = foodTotal(town.id);
     if (food < pop * 1.5) return;
     if ((town.mood ?? 0.7) < 0.4) return;
+    if (byId.get(town.keep)?.state !== 'up') return;          // nobody settles by a razed keep
     // other systems can make a town more attractive (a passenger line to a big city, …): each hook
     // returns extra settlers to add to this group
     let extra = 0; for (const s of sim.systems) if (s.appeal) extra += s.appeal(town) || 0;

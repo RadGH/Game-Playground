@@ -181,7 +181,7 @@ export function createMilitary(sim, data) {
       s = Math.max(s, Math.max(0, 1 - age / SAFE.patrolFade) * near);
     }
     for (const u of S.units) if (u.side === 'guard' && (u.mode === 'post' || u.mode === 'crew') && u.post && dist(x, y, u.post.x, u.post.y) < SAFE.postRadius) s = Math.max(s, 1 - dist(x, y, u.post.x, u.post.y) / SAFE.postRadius * 0.5);
-    for (const b of T()?.buildings || []) if (b.state === 'up' && data.kinds[b.kind]?.tower && dist(x, y, b.x, b.y) < 18) s = Math.max(s, 0.7);
+    for (const b of T()?.buildings || []) if (b.state === 'up' && TW[data.kinds[b.kind]?.tower] && dist(x, y, b.x, b.y) < 18) s = Math.max(s, 0.7);
     // a lair nearby makes it worse
     for (const id of found) { if (gone.has(id)) continue; const l = lairById.get(id); if (dist(x, y, l.x, l.y) < 60) s -= 0.3; }
     return Math.max(0, Math.min(1, s));
@@ -198,8 +198,8 @@ export function createMilitary(sim, data) {
   function stepTowers() {
     const t = T(); if (!t) return;
     for (const b of t.buildings) {
-      const k = data.kinds[b.kind]; if (b.state !== 'up' || !k.tower) continue;
-      const def = TW[k.tower];
+      const k = data.kinds[b.kind]; if (b.state !== 'up' || !k.tower || !TW[k.tower]) continue;
+      const def = TW[k.tower]; if (!def) continue;
       const cx = b.x + (b.w >> 1), cy = b.y + (b.h >> 1);
       if (def.shield) { S.shields[b.id] ??= { e: def.absorb, x: cx, y: cy, r: def.shield }; const sh = S.shields[b.id]; sh.e = Math.min(def.absorb, sh.e + def.recharge / 20); continue; }
       // crewed towers need a guard posted as crew
@@ -439,8 +439,8 @@ export function createMilitary(sim, data) {
       const barracks = t.buildings.filter(b => b.town === town.id && b.state === 'up' && data.kinds[b.kind].barracks);
       const cap = barracks.reduce((a, b) => a + data.kinds[b.kind].barracks, 0) + 4;        // the keep holds a few
       const have = S.units.filter(u => u.side === 'guard' && u.town === town.id).length;
-      if (have >= cap) return { error: 'No room: build a barracks.' };
       if (def.needs && !t.buildings.some(b => b.kind === def.needs && b.state === 'up')) return { error: `Needs a ${data.kinds[def.needs].name.toLowerCase()}.` };
+      if (have >= cap) return { error: 'No room: build a barracks.' };
       if (t.gold < def.hire) return { error: 'Not enough gold.' };
       t.gold -= def.hire;
       const home = barracks[0] || t.buildings.find(b => b.id === town.keep);

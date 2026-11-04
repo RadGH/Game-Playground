@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as THREE from 'three';
-import { createChibi26Character } from '../js/chibi26.js';
+// registers the three.js loader itself, so it runs under plain `npm run test:unit` too
+import { register } from 'node:module';
+register('./three-loader.mjs', import.meta.url);
+const THREE = await import('three');
+const { createChibi26Character } = await import('../js/chibi26.js');
 
 // 2026-11-03 (owner): "the shoulder looks like a ball on a stump" and "the upper and lower leg do not connect at the knee".
 // The root cause of both short-sleeve faults was ringAt() reading the arm's TOP-DOWN rings: it returned the closed dome

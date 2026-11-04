@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as THREE from 'three';
-import { createChibi26Character } from '../js/chibi26.js';
+// registers the three.js loader itself, so it runs under plain `npm run test:unit` too
+import { register } from 'node:module';
+register('./three-loader.mjs', import.meta.url);
+const THREE = await import('three');
+const { createChibi26Character } = await import('../js/chibi26.js');
 
 const look = { body: { race: 'human', v: 2.6, form: 'masc' }, hair: { id: 'short' } };
 const point = new THREE.Vector3();

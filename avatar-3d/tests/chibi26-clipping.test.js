@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceToSample } from '../../tools/chibi25-measure.mjs';
+// registers the three.js loader itself (the measuring tool imports three), so plain `npm run test:unit` runs it
+import { register } from 'node:module';
+register('./three-loader.mjs', import.meta.url);
+const { advanceToSample } = await import('../../tools/chibi25-measure.mjs');
 
 test('clipping samples advance to their actual clip time in bounded actor updates', () => {
   const steps = [];

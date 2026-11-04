@@ -1101,7 +1101,9 @@
  "townScan": 260,
  "scoutRadius": 110,
  "scoutCost": 20,
- "extras": [],
+ "extras": [
+  "buildings-trains.json"
+ ],
  "homes": {
   "_doc": "House levels, lowest first. needs = what a home of that level must have to stay at it (and to reach it from the level below). cover needs come from a service building in reach; goods are eaten from the town stock each day per household. Losing a need for `dropDays` days drops the level.",
   "ladder": [

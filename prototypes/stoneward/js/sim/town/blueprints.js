@@ -93,6 +93,19 @@ export function cells(kind, M, seed = 1) {
       for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) out.push({ dx, dy, mat: id.statue, tall: kind.tall ?? 4, ground: id.cobble });
       break;
     }
+    case 'station': { // a railway station (M10): stone platforms along both long sides, a roofed hall between
+      const roof = id[kind.roof] ?? id.roof_slate;
+      const plat = id.platform ?? id.keepstone;
+      const ridge = (h - 1) / 2;
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
+        if (dy === 0 || dy === h - 1) { out.push({ dx, dy, mat: plat, tall: 1, ground: id.cobble }); continue; }
+        // the hall: a gable along the middle, a little clock tower over the centre
+        const up = Math.round(ridge - Math.abs(dy - ridge));
+        const tower = dx === (w >> 1) && dy === Math.round(ridge);
+        out.push({ dx, dy, mat: roof, tall: T + up + (tower ? 3 : 0), ground: id.planks });
+      }
+      break;
+    }
     case 'well': {
       for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) out.push({ dx, dy, mat: id.well, tall: 1, ground: id.cobble });
       break;

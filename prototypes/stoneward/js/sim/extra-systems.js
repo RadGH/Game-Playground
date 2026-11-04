@@ -2,7 +2,9 @@
 // routes, in this order. A system is { id, step(sim), order?(o), view?(rect) }; view() output is
 // sent to the page every tick under its id.
 import { createWalls } from './walls.js';
+import { createTrains } from './logistics/trains.js';
 
 export default [
   ['walls', createWalls],
+  ['trains', createTrains],
 ];

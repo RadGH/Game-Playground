@@ -19,8 +19,8 @@ void main(){ vUv = aPos; gl_Position = vec4(uRect.xy + aPos * uRect.zw, 0.0, 1.0
 const FS_QUAD = `#version 300 es
 precision mediump float;
 in vec2 vUv; out vec4 o;
-uniform sampler2D uTex; uniform float uAlpha; uniform vec3 uTint;
-void main(){ vec4 c = texture(uTex, vec2(vUv.x, 1.0 - vUv.y)); if (c.a < 0.01) discard; o = vec4(c.rgb * uTint, c.a * uAlpha); }`;
+uniform sampler2D uTex; uniform float uAlpha; uniform vec3 uTint; uniform float uWin;
+void main(){ vec4 c = texture(uTex, vec2(vUv.x, 1.0 - vUv.y)); if (c.a < 0.01) discard; float a = c.a; if (a < 0.6) { c.rgb *= uWin; a = 1.0; } o = vec4(c.rgb * uTint, a * uAlpha); }`;
 
 // shared: colour of the planet at a macro coordinate (cells/macroCell), with a jittered biome edge
 const MACRO_FN = `
@@ -79,6 +79,7 @@ void main(){
   float lat = asin(clamp(a.y, -1.0, 1.0));
   vec2 m = vec2(lon / 6.2831853 * uMacro.x, (0.5 - lat / 3.14159265) * uMacro.y);
   vec3 c = planet(m);
+  c = mix(c, vec3(0.93, 0.96, 0.98), smoothstep(1.2, 1.38, abs(lat)));   // the ice caps, without the pole pinch
   // sun: fixed in screen space for now (upper left), dark side dimmed
   float lit = clamp(dot(n, normalize(uSun)) * 1.4 + 0.35, 0.0, 1.0);
   lit = mix(1.0, lit, uNight);
@@ -118,6 +119,14 @@ void main(){
   o = vec4(lit, 1.0);
 }`;
 
+// coloured quads in CELL coordinates (people, ghosts, selection, lines): one dynamic buffer a frame
+const VS_SPR = `#version 300 es
+in vec2 aCell; in vec4 aCol; out vec4 vCol;
+uniform vec2 uCam; uniform float uPpc; uniform vec2 uView;
+void main(){ vec2 p = (aCell - uCam) * uPpc / (uView * 0.5); gl_Position = vec4(p.x, -p.y, 0.0, 1.0); vCol = aCol; }`;
+const FS_SPR = `#version 300 es
+precision mediump float; in vec4 vCol; out vec4 o; void main(){ o = vCol; }`;
+
 export function createRenderer(canvas, opts = {}) {
   const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: false, alpha: false, preserveDrawingBuffer: !!opts.preserve });
   if (!gl) throw new Error('This browser does not support WebGL2.');
@@ -134,6 +143,36 @@ export function createRenderer(canvas, opts = {}) {
     for (let k = 0; k < n; k++) { const info = gl.getActiveUniform(p, k); u[info.name] = gl.getUniformLocation(p, info.name); }
     return { p, u };
   };
+  const sprP = (() => {
+    const p = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, VS_SPR], [gl.FRAGMENT_SHADER, FS_SPR]]) { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); gl.attachShader(p, sh); }
+    gl.bindAttribLocation(p, 1, 'aCell'); gl.bindAttribLocation(p, 2, 'aCol'); gl.linkProgram(p);
+    return { p, u: { uCam: gl.getUniformLocation(p, 'uCam'), uPpc: gl.getUniformLocation(p, 'uPpc'), uView: gl.getUniformLocation(p, 'uView') } };
+  })();
+  const sprVao = gl.createVertexArray(), sprBuf = gl.createBuffer();
+  gl.bindVertexArray(sprVao); gl.bindBuffer(gl.ARRAY_BUFFER, sprBuf);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 24, 8);
+  gl.bindVertexArray(null);
+  let sprData = new Float32Array(6 * 6 * 4096);
+  /** Draw quads: list of [x, y, w, h, r, g, b, a] in cells (x already the copy near the camera). */
+  function drawQuads(list, camX, camY, ppc, W, H) {
+    if (!list.length) return;
+    if (sprData.length < list.length * 36) sprData = new Float32Array(list.length * 36 * 2);
+    let o = 0;
+    for (const [x, y, w, h, r, g, b, a] of list) {
+      for (const [vx, vy] of [[x, y], [x + w, y], [x, y + h], [x + w, y], [x + w, y + h], [x, y + h]]) {
+        sprData[o++] = vx; sprData[o++] = vy; sprData[o++] = r; sprData[o++] = g; sprData[o++] = b; sprData[o++] = a;
+      }
+    }
+    gl.useProgram(sprP.p);
+    gl.uniform2f(sprP.u.uCam, camX, camY); gl.uniform1f(sprP.u.uPpc, ppc); gl.uniform2f(sprP.u.uView, W, H);
+    gl.bindVertexArray(sprVao); gl.bindBuffer(gl.ARRAY_BUFFER, sprBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, sprData.subarray(0, o), gl.STREAM_DRAW);
+    gl.drawArrays(gl.TRIANGLES, 0, o / 6);
+    gl.bindVertexArray(vao);
+  }
+
   const quad = prog(FS_QUAD), macroP = prog(FS_MACRO), globeP = prog(FS_GLOBE), blurP = prog(FS_BLUR), compP = prog(FS_COMP);
   const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
   const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb);
@@ -230,7 +269,7 @@ export function createRenderer(canvas, opts = {}) {
 
       if (view.chunks?.length) {
         gl.useProgram(quad.p); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(quad.u.uTex, 0);
-        gl.uniform1f(quad.u.uAlpha, view.chunkAlpha ?? 1);
+        gl.uniform1f(quad.u.uAlpha, view.chunkAlpha ?? 1); gl.uniform1f(quad.u.uWin, 1);
         const t = view.tint || [1, 1, 1]; gl.uniform3f(quad.u.uTint, t[0], t[1], t[2]);
         for (const c of view.chunks) {
           const e = chunkTex.get(c.key); if (!e) continue;
@@ -243,6 +282,7 @@ export function createRenderer(canvas, opts = {}) {
         }
       }
     }
+    if (globe < 1 && view.sprites?.length) drawQuads(view.sprites, camX, camY, ppc, W, H);
     if (lighting) {
       // light: every glowing chunk image, drawn additively at half size, then blurred twice
       const lw = Math.max(1, W >> 1), lh = Math.max(1, H >> 1);
@@ -250,7 +290,7 @@ export function createRenderer(canvas, opts = {}) {
       bindTarget(light); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
       gl.useProgram(quad.p); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(quad.u.uTex, 0);
-      gl.uniform1f(quad.u.uAlpha, 1); gl.uniform3f(quad.u.uTint, 1, 1, 1);
+      gl.uniform1f(quad.u.uAlpha, 1); gl.uniform3f(quad.u.uTint, 1, 1, 1); gl.uniform1f(quad.u.uWin, Math.min(1, (view.nightness ?? 0) * 1.3));
       for (const c of view.chunks || []) {
         const e = chunkTex.get(c.key); if (!e || !e.g) continue;
         const sx = (c.gx - camX) * ppc + W / 2, sy = (c.gy - camY) * ppc + H / 2, sw = c.w * ppc, sh = c.h * ppc;
@@ -279,6 +319,7 @@ export function createRenderer(canvas, opts = {}) {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.enable(gl.BLEND);
     }
+    if (globe < 1 && view.overlay?.length) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); drawQuads(view.overlay, camX, camY, ppc, W, H); }
     if (globe > 0) {
       bindTarget(null);
       gl.useProgram(globeP.p); bindMacro(globeP);

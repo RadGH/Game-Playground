@@ -19,6 +19,7 @@
     <div class="title-buttons">
       <button id="btn-continue" class="big hidden">Continue</button>
       <button id="btn-new" class="big">New world</button>
+      <button id="btn-load" class="hidden">Load a world</button>
       <div class="row" id="title-extra"></div>
     </div>
   </div>
@@ -41,6 +42,8 @@
   <div class="topbar">
     <button class="icon-btn" id="btn-menu" aria-label="Menu">☰</button>
     <div class="stat" id="st-kingdom">—</div>
+    <div class="stat" id="st-pop" title="People">👪 0</div>
+    <div class="stat" id="st-gold" title="Gold">🪙 0</div>
     <div class="grow"></div>
     <div class="stat" id="st-clock">Day 1</div>
     <button class="icon-btn" id="btn-speed" aria-label="Speed">1×</button>
@@ -52,6 +55,8 @@
   <div class="dock">
     <div class="dock-panel hidden" id="dock-panel"></div>
     <div class="dock-tabs" id="dock-tabs">
+      <button data-tab="build">Build</button>
+      <button data-tab="roads">Roads</button>
       <button data-tab="layers">Layers</button>
       <button data-tab="info">Info</button>
       <button data-tab="globe">Globe</button>
@@ -64,6 +69,11 @@
     <h2>Menu</h2>
     <div class="col" id="menu-buttons"></div>
   </div>
+</div>
+
+<div id="landing" class="hidden">
+  <div class="landing-card"><b id="landing-title">Where will your kingdom begin?</b><p id="landing-text">Spin the world and tap a place. Gold glow marks good land: water, wood and hills nearby.</p>
+  <div class="row"><button id="land-go" class="big hidden">Found here</button><button id="land-back" class="hidden">Look elsewhere</button></div></div>
 </div>
 
 <div id="loading" class="screen hidden"><div class="panel"><p id="loading-text">Making the world…</p></div></div>

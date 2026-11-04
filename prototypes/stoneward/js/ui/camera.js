@@ -17,10 +17,11 @@ export function createCamera(world, el) {
     cam.x = ((cam.x % world.W) + world.W) % world.W;
     cam.y = Math.max(0, Math.min(world.H, cam.y));
   }
-  /** 0 = flat map, 1 = globe. Fades in once the whole map is about as wide as 1.7 screens. */
+  /** 0 = flat map, 1 = globe. Measured against the SHORT side, so a portrait phone gets a globe too:
+   *  r = globe diameter / short side; it fades in from 1.5 down to 0.95. */
   function globeAmount() {
-    const v = view(); const r = world.W * cam.ppc / Math.max(1, v.w);
-    return smooth(1.7, 0.95, r);
+    const v = view(); const r = world.W * cam.ppc / (Math.PI * Math.max(1, Math.min(v.w, v.h)));
+    return smooth(1.5, 0.95, r);
   }
   function zoomAt(f, sx, sy) {
     const v = view();
@@ -30,7 +31,22 @@ export function createCamera(world, el) {
     const after = toWorld(sx, sy);
     cam.x += before.x - after.x; cam.y += before.y - after.y; clamp();
   }
-  function toWorld(sx, sy) { const v = view(); return { x: cam.x + (sx - v.w / 2) / cam.ppc, y: cam.y + (sy - v.h / 2) / cam.ppc }; }
+  function toWorld(sx, sy) {
+    const v = view();
+    if (globeAmount() > 0.5) {
+      // invert the globe shader (js/render/gl.js FS_GLOBE)
+      const R = world.W * cam.ppc / (2 * Math.PI);
+      const px = (sx - v.w / 2) / R, py = (sy - v.h / 2) / R, d2 = px * px + py * py;
+      if (d2 >= 1) return { x: cam.x, y: cam.y, off: true };
+      const n = [px, -py, Math.sqrt(1 - d2)];
+      const th = (cam.y / world.H - 0.5) * Math.PI, cl = Math.cos(th), sl = Math.sin(th);
+      const a = [n[0], n[1] * cl - n[2] * sl, n[1] * sl + n[2] * cl];
+      const lon = Math.atan2(a[0], a[2]) + cam.x / world.W * Math.PI * 2;
+      const lat = Math.asin(Math.max(-1, Math.min(1, a[1])));
+      return { x: ((lon / (2 * Math.PI) * world.W) % world.W + world.W) % world.W, y: (0.5 - lat / Math.PI) * world.H, globe: true };
+    }
+    return { x: cam.x + (sx - v.w / 2) / cam.ppc, y: cam.y + (sy - v.h / 2) / cam.ppc };
+  }
   function pan(dxPx, dyPx) {
     // on the globe a drag spins it: the same pixel moves fewer cells near the globe, so scale by globe size
     cam.x -= dxPx / cam.ppc; cam.y -= dyPx / cam.ppc; clamp();
@@ -48,18 +64,21 @@ export function createCamera(world, el) {
 
   // ---- input ----
   const pointers = new Map();
-  let pinch = null, dragged = 0, tapHandler = null;
+  let pinch = null, dragged = 0, tapHandler = null, tool = null, toolOn = false;
+  const local = e => { const r = el.getBoundingClientRect(); return toWorld(e.clientX - r.left, e.clientY - r.top); };
   el.addEventListener('pointerdown', e => {
     el.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
     dragged = 0; cam.fly = null;
-    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: dist(a, b), ppc: cam.ppc }; }
+    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: dist(a, b), ppc: cam.ppc }; if (toolOn) { tool.cancel?.(); toolOn = false; } }
+    else if (pointers.size === 1 && tool && globeAmount() < 0.5) { toolOn = tool.down?.(local(e), e) !== false; }
   });
   el.addEventListener('pointermove', e => {
     const p = pointers.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY;
-    if (pointers.size === 1) { pan(dx, dy); dragged += Math.abs(dx) + Math.abs(dy); }
+    if (pointers.size === 1 && toolOn) { tool.move?.(local(e), e); dragged += Math.abs(dx) + Math.abs(dy); }
+    else if (pointers.size === 1) { pan(dx, dy); dragged += Math.abs(dx) + Math.abs(dy); }
     else if (pointers.size === 2 && pinch) {
       const [a, b] = [...pointers.values()];
       const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -73,10 +92,8 @@ export function createCamera(world, el) {
     const p = pointers.get(e.pointerId);
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinch = null;
-    if (p && dragged < 8 && pointers.size === 0 && tapHandler) {
-      const r = el.getBoundingClientRect();
-      tapHandler(toWorld(e.clientX - r.left, e.clientY - r.top), e);
-    }
+    if (toolOn && pointers.size === 0) { toolOn = false; tool.up?.(local(e), e, dragged < 8); return; }
+    if (p && dragged < 8 && pointers.size === 0 && tapHandler) tapHandler(local(e), e);
   };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   el.addEventListener('wheel', e => {
@@ -115,6 +132,9 @@ export function createCamera(world, el) {
   return {
     cam, update, toWorld, flyTo, zoomAt, pan, globeAmount, clamp, minPpc, maxPpc,
     onTap(fn) { tapHandler = fn; },
+    /** A tool takes single-finger drags (draw a road, place a building); two fingers still move the map. */
+    setTool(t) { tool = t; toolOn = false; },
+    get tool() { return tool; },
   };
 }
 

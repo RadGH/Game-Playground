@@ -25,7 +25,7 @@ export function createSim({ macro, M, seed = macro.seed, dayTicks = 12000, budge
     W: gen.W, H: gen.H, chunksX: gen.chunksX, chunksY: gen.chunksY,
     wind: { x: 0.6, y: 0.2, strength: 0.6 },
     farEvery: 4, ventCycle: 4000, ventBurst: 260,
-    awake: new Set(), focus: [],
+    awake: new Set(), focus: [], viewFocus: [], state: {},
   };
   const store = createChunkStore({
     ...gen,
@@ -68,7 +68,10 @@ export function createSim({ macro, M, seed = macro.seed, dayTicks = 12000, budge
   }
   /** Chunk rectangles that get full-rate physics (the view, towns, outposts). */
   sim.setFocus = rects => {
-    sim.focus = rects;
+    sim.viewFocus = rects;
+    // towns and outposts always run at full rate (their chunks sleep anyway unless something happens)
+    const towns = (sim.state.town?.towns || []).map(t => ({ x0: Math.floor(t.x / 64) - 3, y0: Math.max(0, Math.floor(t.y / 64) - 3), x1: Math.floor(t.x / 64) + 3, y1: Math.floor(t.y / 64) + 3 }));
+    sim.focus = rects.concat(towns);
     for (const c of sim.awake) c.hot = isHot(c.cx, c.cy);
   };
   sim.isHot = isHot;
@@ -106,6 +109,7 @@ export function createSim({ macro, M, seed = macro.seed, dayTicks = 12000, budge
 
   /** Orders from the player (or tests). Every change to the world comes through here. */
   sim.order = o => {
+    if (o.t !== 'poke' && o.t !== 'time') { for (const s of sim.systems) if (s.order) { const r = s.order(o); if (r != null) return r; } return null; }
     if (o.t === 'time') { sim.tick = Math.floor(sim.tick / dayTicks) * dayTicks + Math.floor(o.tod * dayTicks); return; }
     if (o.t === 'poke') {
       const r = o.r ?? 3;

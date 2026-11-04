@@ -20,17 +20,21 @@ export function createStream({ link, renderer, M, world }) {
       const key = keyOf(c.cx, c.cy);
       inFlight.delete(key);
       data.set(key, c);
-      painter.paint(c, buf, c.cx * CH, c.cy * CH);
+      painter.paint(c, buf, c.cx * CH, c.cy * CH, glow);
       renderer.setChunkImage(key, IW, IH, buf);
-      painter.paintGlow(c, glow);
       renderer.setChunkGlow(key, IW, IH, glow);
       const h = have.get(key);
       if (h) h.version = c.version; else have.set(key, { cx: c.cx, cy: c.cy, version: c.version, last: frame });
     }
   }
   link.on('chunks', m => take(m.list));
-  let clock = null;
-  link.on('tick', m => { clock = m.clock; take(m.list); });
+  let clock = null, town = null, prevPeople = null, townAt = 0;
+  const listeners = [];
+  link.on('tick', m => {
+    clock = m.clock; take(m.list);
+    if (m.town) { prevPeople = town?.people || null; town = m.town; townAt = performance.now(); }
+    for (const fn of listeners) fn(m);
+  });
 
   /**
    * The chunks to draw this frame (north → south), and requests for the missing ones.
@@ -43,7 +47,7 @@ export function createStream({ link, renderer, M, world }) {
     const y0 = Math.max(0, Math.floor((cam.y - halfH) / CH)), y1 = Math.min(chh - 1, Math.floor((cam.y + halfH + OV) / CH));
     const list = [], want = [];
     if ((x1 - x0 + 1) * (y1 - y0 + 1) > 900) return list;      // too far out: the macro view covers it
-    if (frame % 10 === 0) link.send('view', { rect: { x0: x0 - 1, y0: Math.max(0, y0 - 1), x1: x1 + 1, y1: Math.min(chh - 1, y1 + 1) } });
+    if (frame % 10 === 0) link.send('view', { rect: { x0: x0 - 1, y0: Math.max(0, y0 - 1), x1: x1 + 1, y1: Math.min(chh - 1, y1 + 1) }, cells: { x0: cam.x - halfW - 4, x1: cam.x + halfW + 4, y0: cam.y - halfH - 4, y1: cam.y + halfH + 8 } });
     // nearest first for requests, so the middle of the screen fills in first
     const ccx = cam.x / CH, ccy = cam.y / CH;
     for (let cy = y0; cy <= y1; cy++) for (let k = x0; k <= x1; k++) {
@@ -76,5 +80,5 @@ export function createStream({ link, renderer, M, world }) {
     return { ground: c.ground[i], mat: c.mat[i], height: c.height[i], tall: c.tall[i] };
   }
 
-  return { visible, cellAt, get clock() { return clock; }, get loaded() { return have.size; }, get pending() { return inFlight.size; } };
+  return { visible, cellAt, onTick: fn => listeners.push(fn), get town() { return town; }, get townAt() { return townAt; }, get clock() { return clock; }, get loaded() { return have.size; }, get pending() { return inFlight.size; } };
 }

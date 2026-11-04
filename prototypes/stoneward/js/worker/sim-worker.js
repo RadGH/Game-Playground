@@ -15,8 +15,12 @@ import { generateMacro } from '../planet/macro.js';
 import { LAYERS } from '../planet/chunkgen.js';
 import { compileMaterials } from '../sim/materials.js';
 import { createSim, TICKS_PER_SEC } from '../sim/sim.js';
+import { createTown } from '../sim/town/town.js';
+import { saveSim, loadInto } from '../sim/save.js';
+import { blankChunk } from '../planet/chunkgen.js';
 
-let sim = null, speed = 1, timer = null, lastSend = 0, tickMs = 0;
+let sim = null, speed = 1, timer = null, lastSend = 0, tickMs = 0, settings = null, viewCells = null;
+const said = [];
 const pageHas = new Map();     // chunk key → version the page last got
 
 function payload(c, transfer) {
@@ -32,6 +36,7 @@ function loop() {
   // a 50 ms frame of sim time; at 8x that is 8 ticks, stopped early if it ever costs > 40 ms
   for (let k = 0; k < speed; k++) { sim.step(); if (performance.now() - t0 > 40) break; }
   tickMs = tickMs * 0.9 + (performance.now() - t0) * 0.1;
+  for (const e of sim.events) if (e.t === 'say' || e.t === 'built') said.push(e.t === 'say' ? { text: e.text, kind: e.kind, x: e.x, y: e.y } : { built: e.kind, x: e.x, y: e.y });
   sim.events.length = 0;
   const now = performance.now();
   if (now - lastSend < 95) return;
@@ -42,7 +47,8 @@ function loop() {
     if (!c) { pageHas.delete(key); continue; }
     if (c.version !== v) { c.dirty = false; list.push(payload(c, transfer)); }
   }
-  self.postMessage({ t: 'tick', clock: { tick: sim.tick, daylight: sim.daylight(), tod: sim.timeOfDay(), wind: sim.wind, speed, ms: tickMs }, list }, transfer);
+  const town = sim.town ? sim.town.view(viewCells) : null;
+  self.postMessage({ t: 'tick', clock: { tick: sim.tick, daylight: sim.daylight(), tod: sim.timeOfDay(), wind: sim.wind, speed, ms: tickMs }, list, town, said: said.splice(0) }, transfer);
 }
 
 self.onmessage = e => {
@@ -53,6 +59,9 @@ self.onmessage = e => {
       const t0 = performance.now();
       const macro = generateMacro(m.settings);
       sim = createSim({ macro, M, seed: m.settings.seed });
+      settings = m.settings;
+      if (m.save) loadInto(sim, m.save, blankChunk);
+      if (m.buildings) { sim.town = createTown(sim, m.buildings); sim.systems.push(sim.town); }
       const out = {
         seed: macro.seed, width: macro.width, height: macro.height, macroCell: macro.macroCell, mw: macro.mw, mh: macro.mh,
         sea: macro.sea, top: macro.top, iceRows: macro.iceRows,
@@ -70,10 +79,18 @@ self.onmessage = e => {
       for (const key of m.keys) pageHas.delete(key);
     } else if (m.t === 'view') {
       sim.setFocus([m.rect]);
+      viewCells = m.cells || null;
     } else if (m.t === 'speed') {
       speed = m.speed;
     } else if (m.t === 'order') {
-      sim.order(m.order);
+      const r = sim.order(m.order);
+      if (m.reply) self.postMessage({ t: 'reply', id: m.reply, result: r && typeof r === 'object' ? { id: r.id, x: r.x, y: r.y, name: r.name } : r });
+    } else if (m.t === 'ask') {
+      let result = null;
+      if (m.q === 'building') result = sim.town?.buildingAt(m.x, m.y) ?? null;
+      if (m.q === 'save') result = saveSim(sim, settings);
+      if (m.q === 'fits') result = sim.town?.fits(m.x, m.y, m.w, m.h, { margin: 0 }) ?? false;
+      self.postMessage({ t: 'reply', id: m.reply, result });
     }
   } catch (err) {
     self.postMessage({ t: 'error', message: String(err && err.stack || err) });

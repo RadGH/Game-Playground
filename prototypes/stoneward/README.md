@@ -18,7 +18,8 @@ Guards patrol, walls are drawn as lines and crack and fall, rivals rise, and rul
 |---|---|
 | M0 Planet | done 2026-11-03: seamless macro map in 6 sizes, chunks made on demand, 3/4 painter, zoom to globe |
 | M1 Cells in 3/4 | done 2026-11-03: fire, heat, water/lava flow, vents that erupt, lava + water → obsidian, sim in the worker at 20 ticks/s × speed, glow light + bloom, day/night colour grade |
-| M2–M12 | see `docs/PLAN.md` §3 |
+| M2 Settlers | done 2026-11-03: land on the globe, keep, migrants, tents → huts → cottages, gatherers, hauling, builders, roads (3 tiers + bridges), worn paths, warehouses + kingdom stock, Build / Roads / Info tabs, saves |
+| M3–M12 | see `docs/PLAN.md` §3 |
 
 ## How the planet works (M0)
 
@@ -120,6 +121,52 @@ view rect, which becomes the focus.
 
 **Test tools:** add `?dev` to the URL for a Test tab (drop fire, lava or water; Night/Noon).
 `window.gameEye.order(...)` and `.speed(n)` work too.
+
+## The town (M2)
+
+**Town** (`js/sim/town/town.js`, PURE, a sim system). State is kept in `sim.state.town` as plain JSON:
+
+- `towns`
+- `buildings`: `{ id, kind, town, x, y, w, h, state: site|up, work, need, got, store, workers }`
+- `people`: `{ id, town, x, y, home, job, task, carry }`
+
+How it runs:
+
+- **People** pick their own work (`think`). Job workers gather; everyone else hauls producers' piles home,
+  fetches building materials to sites, and builds. A task is a small state machine run by `act`.
+- **Paths** come from `js/sim/town/nav.js`: A* over cells where a cell's cost is 100 / walk%. Faster roads
+  therefore win, and solid cells and water block.
+- **Worn paths:** walking on grass wears it, and enough wear turns the cell into a dirt path (the owner's "paths
+  form where people walk a lot").
+- **The planner** (`plan`, every 2 s per town) puts up, in order:
+  1. tents for the homeless;
+  2. food (forager, fisher if water is near, hunter);
+  3. a woodcutter or quarry when stock is low;
+  4. upgrades: tent → hut → cottage, when stock covers twice the cost;
+  5. wells and warehouses.
+- **Plots** sit beside road cells (`findPlot`). When nothing fits, the town pushes a new dirt road out
+  (`growRoads`).
+- **Kingdom stock** is whatever sits in the keep or warehouses (`kingdom: true` in `data/buildings.json`).
+  A producer's pile doesn't count until a hauler carries it home (§0.2).
+- **Daily:** each person eats one food from the stock. Hungry people leave. Taxes come in by home level.
+  Migrants arrive every `migrantEverySecs` while there is food.
+- **Buildings are real cells** (`js/sim/town/blueprints.js`): houses get a gable, keeps get crenels and corner
+  towers. While a site is being built its cells are stamped in step by step. A building with less than half its
+  cells left is lost.
+
+**Saves** (`js/sim/save.js` + `js/client/saves.js`). A save holds the settings (which regenerate the planet
+exactly), the clock, `sim.state`, and only the edited chunks, each run-length encoded and stored as base64. Saves
+live in IndexedDB in 6 slots, with an autosave every 2 minutes and when the tab is hidden.
+
+**Page:**
+
+- **Landing:** spin the globe and tap; `camera.toWorld` inverts the globe shader. Then "Found here".
+- **Build tab:** a ghost footprint follows the pointer, green or red from the worker's `fits`.
+- **Roads tab:** a camera *tool* takes single-finger drags (two fingers still move the map) and lays a road
+  2 cells wide. Shallow water becomes a bridge.
+- **Info tab:** town cards with their stock.
+- **Tapping a building** opens its sheet, with Demolish.
+- **People** are drawn as 1×2-cell figures from the worker's 10 Hz snapshot, eased between snapshots.
 
 ## Files
 

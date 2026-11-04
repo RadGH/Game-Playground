@@ -1,0 +1,29 @@
+// Shared test setup: a world with a town, headless.
+import { readFileSync } from 'node:fs';
+import { generateMacro } from '../js/planet/macro.js';
+import { compileMaterials } from '../js/sim/materials.js';
+import { createSim } from '../js/sim/sim.js';
+import { createTown } from '../js/sim/town/town.js';
+
+const here = new URL('..', import.meta.url).pathname;
+export const load = f => JSON.parse(readFileSync(here + 'data/' + f));
+export const M = compileMaterials(load('materials.json'));
+export const BUILDINGS = load('buildings.json');
+
+export function bestSite(macro) {
+  let bi = 0; for (let i = 0; i < macro.site.length; i++) if (macro.site[i] > macro.site[bi]) bi = i;
+  return { x: (bi % macro.mw + 0.5) * macro.macroCell, y: (Math.floor(bi / macro.mw) + 0.5) * macro.macroCell };
+}
+
+/** A sim with a founded town at the best landing site. */
+export function townSim({ seed = 7, width = 4096 } = {}) {
+  const macro = generateMacro({ seed, width });
+  const sim = createSim({ macro, M });
+  sim.town = createTown(sim, BUILDINGS);
+  sim.systems.push(sim.town);
+  const s = bestSite(macro);
+  const town = sim.order({ t: 'found', x: s.x, y: s.y, name: 'Testhold' });
+  return { sim, town, macro };
+}
+
+export function days(sim, n) { for (let k = 0; k < n * sim.dayTicks; k++) sim.step(); }

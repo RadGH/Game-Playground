@@ -1,0 +1,51 @@
+// Building shapes → the cells they are made of. PURE.
+// cells(kind, M, seed) returns [{ dx, dy, mat, tall, ground }], dx/dy from the footprint's north-west
+// corner. Every building is real material cells (owner, 2026-11-03), so a roof can burn and a keep
+// can crack. Heights make the 3/4 look: a house has a gable (taller along the middle row), a keep
+// has crenels and corner towers.
+
+export function cells(kind, M, seed = 1) {
+  const out = [];
+  const id = M.id;
+  const { w, h } = kind;
+  const T = kind.tall ?? 3;
+  const r = n => { seed = (seed * 1103515245 + 12345) >>> 0; return (seed >>> 8) % n; };
+  switch (kind.shape) {
+    case 'keep': {
+      const wall = id[kind.wall] ?? id.keepstone;
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
+        const corner = (dx < 3 || dx >= w - 3) && (dy < 3 || dy >= h - 3);
+        const edge = dx === 0 || dy === 0 || dx === w - 1 || dy === h - 1;
+        let t = T + (corner ? 4 : 0);
+        if (edge && !corner && (dx + dy) % 2) t += 1;          // crenels along the top
+        out.push({ dx, dy, mat: wall, tall: t, ground: id.cobble });
+      }
+      break;
+    }
+    case 'tent': {
+      const m = id[kind.roof] ?? id.canvas;
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
+        const mid = dx === (w >> 1);
+        out.push({ dx, dy, mat: m, tall: mid ? T : Math.max(1, T - 1), ground: id.dirt });
+      }
+      break;
+    }
+    case 'well': {
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) out.push({ dx, dy, mat: id.well, tall: 1, ground: id.cobble });
+      break;
+    }
+    default: { // 'house': a block with a gable roof running east-west
+      const m = id[kind.roof] ?? id.roof_thatch;
+      const ridge = (h - 1) / 2;
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
+        const up = Math.round((ridge - Math.abs(dy - ridge)) * 0.9);
+        out.push({ dx, dy, mat: m, tall: T + up, ground: id.planks });
+      }
+      if (kind.crates) for (let k = 0; k < 3; k++) out.push({ dx: r(w), dy: h, mat: id.crate, tall: 1, ground: id.planks, outside: true });
+    }
+  }
+  return out;
+}
+
+/** The cell people walk to, to use a building: just south of the middle of its front. */
+export function door(b) { return { x: b.x + (b.w >> 1), y: b.y + b.h }; }

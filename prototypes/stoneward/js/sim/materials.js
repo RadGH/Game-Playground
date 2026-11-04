@@ -75,7 +75,9 @@ export function compileMaterials(json) {
     dryTo: new Uint8Array(n).fill(255),
     blastTo: new Uint8Array(n).fill(255),
     pattern: new Uint8Array(n),
-    tall: new Uint8Array(n),        // default column height (3/4 view) when placed     // 0 plain, 1 rows, 2 bricks
+    tall: new Uint8Array(n),        // default column height (3/4 view) when placed
+    fr: new Uint8Array(n), fg: new Uint8Array(n), fb: new Uint8Array(n),   // front-face colour (roofs: the wall under them)
+    windows: new Uint8Array(n),     // 0 plain, 1 rows, 2 bricks
     flag: {},                       // sparse booleans by name: flag.spreads[m]
   };
   const sparse = ['spreads', 'sprouts', 'spores', 'chill', 'devours', 'corrodes', 'sticky', 'flame', 'slippery',
@@ -140,6 +142,8 @@ export function compileMaterials(json) {
     T.blastTo[i] = ref(m.blastTo, m);
     T.pattern[i] = m.rows ? 1 : m.bricks ? 2 : 0;
     T.tall[i] = m.tall ?? (m.layer === 'ground' || i === 0 ? 0 : 1);
+    const [fr, fg, fb] = hexRgb(m.face || m.color || '#000000'); T.fr[i] = fr; T.fg[i] = fg; T.fb[i] = fb;
+    T.windows[i] = m.windows ? 1 : 0;
     for (const s of sparse) if (m[s]) T.flag[s][i] = 1;
   });
   // liquids and solids block liquids; low cells (grass tufts, flame) do not block a liquid, it replaces them

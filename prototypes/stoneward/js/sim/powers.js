@@ -369,7 +369,12 @@ export function createPowers(sim, data) {
   }
 
   function order(o) {
-    if (o.t === 'power') return cast(o);
+    if (o.t === 'power') {
+      const r = cast(o);
+      // using a power on a rival's land sours them (owner); rain is harmless
+      if (r && !r.error && o.id !== 'rain') { const rv = sim.rivals?.ownerAt(o.x, o.y); if (rv) sim.rivals.shift(rv.id, -25, 'you struck their land'); }
+      return r;
+    }
     if (o.t === 'power.faith') { S.faith = o.n; S.devCap = Math.max(0, o.n - (faithView.cap - (S.devCap || 0))); return { ok: true }; }
     if (o.t === 'disaster') return natural(o.kind, o.x, o.y, { name: o.near || 'your land' }) ? { ok: true } : { error: 'Nothing happened.' };
     return null;

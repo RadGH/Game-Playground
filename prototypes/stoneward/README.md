@@ -25,7 +25,8 @@ Guards patrol, walls are drawn as lines and crack and fall, rivals rise, and rul
 | M10 Trains | done 2026-11-03 (built ahead of M4–M9): track that can't be destroyed, stations, lines found by themselves, freight and passenger trains, shared appeal, vulnerable stopped trains, Rails tab + Lines screen |
 | M9 Powers & disasters | done 2026-11-03: seven ruler powers in three sizes paid in faith (chapel, church, cathedral), world disasters Off / Rare / Normal / Frequent, shared blast + debris physics with rubble that fades |
 | M6 Guards & magic, M7 Threats | done 2026-11-03: five guard kinds paid in gold, posts / patrol loops / hold / barracks, enemies near a route call the guards, safety from patrols, crewed and magic towers (lightning chains, arcane homing, shield dome, flame cone), monsters by group (beasts, brutes that smash walls, undead at night, drakes over walls, bandits for stores and carts), lairs found by scanning, raids that grow with the town and hit the weakest point with a warning, wages, defeat → land again |
-| M8, M11–M12 | see `docs/PLAN.md` §3 |
+| M8 Rivals | done 2026-11-03: 2-4 kingdoms with a rolled split of stances, opinion with warnings and flips, towns drawn as real cells that grow, border pressure, demands and tribute, armies with sappers and catapults, ally caravans that walk in and trade by your Market settings, a shared road on alliance, powers on their land sour them |
+| M11–M12 | see `docs/PLAN.md` §3 |
 
 ## How the planet works (M0)
 
@@ -422,6 +423,29 @@ Later milestones (walls, sieges, monsters) use them as they are:
 **Page** (`js/features/military.js`): the Guards tab (hire, pick, Post here…, Draw patrol…, Hold, Barracks),
 Info → Military (threat meter, roster, recent attacks), units with health bars, shots, shield domes, lair
 markers, a raid banner (tap it to fly there), and dropping to 1x on attack (a setting).
+
+## Rivals (M8)
+
+**`js/sim/rivals.js`** places rivals once you have landed: good land at least a quarter of the world away,
+apart from each other, with stances shuffled from `[enemy, ally, neutral, enemy]`.
+
+- **Rival towns are ledgers** (population, gold, army) **drawn as real cells** in the kingdom's style: a keep,
+  then rings of houses stamped as the population grows, and up to 4 towns.
+- **Opinion** runs −100..+100: ≥ 40 is an ally, ≤ −40 an enemy. Changes:
+  - gifts raise it (gold / 5);
+  - each finished caravan raises it by 2;
+  - paying tribute raises it by 12, refusing lowers it by 20, ignoring a demand by 15;
+  - your towns within 300 m lower it by 3 a day;
+  - a power on their land lowers it by 25 (from `powers.js`).
+- **Enemies** march every 2.5–4.5 days through `military.addUnit` (soldiers, sappers, a catapult once 8+),
+  with a warning banner.
+- **Allies** send caravans that really walk the path. A caravan sells what you set above what you keep and
+  buys what you ask for, priced from `PRICES`. Allies also get a dirt road laid to your nearest town.
+- **Parked:** rivals as full cell-level towns running the player's town system with their own stock. The
+  town system's stock is kingdom-wide today.
+
+Page (`js/features/rivals.js`): Info → Kingdoms (stance, opinion bar, Gift, Pay / Refuse, Show), Info →
+Market, caravans, and rival town markers when zoomed out.
 
 ## Files
 

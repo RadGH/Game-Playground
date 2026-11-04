@@ -4,6 +4,7 @@ import { createPowers } from './powers.js';
 // sent to the page every tick under its id.
 import { createWalls } from './walls.js';
 import { createMilitary } from './military.js';
+import { createRivals } from './rivals.js';
 import { createTrains } from './logistics/trains.js';
 
 export default [
@@ -11,4 +12,5 @@ export default [
   ['trains', createTrains],
   ['powers', createPowers],
   ['military', createMilitary],
+  ['rivals', createRivals],
 ];

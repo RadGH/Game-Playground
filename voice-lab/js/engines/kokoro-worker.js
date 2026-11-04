@@ -13,6 +13,10 @@ const HF = `https://huggingface.co/${MODEL}/resolve/main/`;
 
 let tts = null, loadedKey = '', loading = null, localRuntime = false, usedDevice = 'wasm';
 
+const stage = t => postMessage({ type: 'stage', stage: t });
+self.addEventListener('unhandledrejection', e => postMessage({ type: 'fatal', message: e.reason?.message || String(e.reason) }));
+self.addEventListener('error', e => postMessage({ type: 'fatal', message: e.message || 'error' }));
+
 async function exists(url) { try { const r = await fetch(url, { method: 'HEAD' }); return r.ok; } catch { return false; } }
 
 async function init(dtype = 'q8', device = 'wasm') {
@@ -24,7 +28,8 @@ async function init(dtype = 'q8', device = 'wasm') {
     transformersEnv.allowLocalModels = true; transformersEnv.allowRemoteModels = true; transformersEnv.localModelPath = LOCAL;
     localRuntime = await exists(LOCAL + 'ort/ort-wasm-simd-threaded.jsep.wasm');
     if (localRuntime) env.wasmPaths = LOCAL + 'ort/';
-    const progress_callback = p => postMessage({ type: 'progress', p });
+    stage('loading model');
+    const progress_callback = p => { postMessage({ type: 'progress', p }); if (p.status === 'done' && /onnx$/.test(p.file || '')) stage('starting model (can take a few seconds)'); };
     let used = device;
     try { tts = await KokoroTTS.from_pretrained(MODEL, { dtype, device, progress_callback }); }
     catch (err) {
@@ -74,7 +79,8 @@ function chunks(text) {
 async function synth({ text, voice = 'af_heart', mix = '', mixAmt = 0, speed = 1, dtype, device }) {
   const load = await init(dtype, device);
   const t0 = performance.now();
-  const key = await voiceKey(voice, mix, mixAmt);
+  stage('loading voice'); const key = await voiceKey(voice, mix, mixAmt);
+  stage('speaking');
   const lang = voice[0] === 'b' ? 'b' : 'a'; // a = American English, b = British English
   const pieces = [], phon = [];
   for (const c of chunks(text)) {

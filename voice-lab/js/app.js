@@ -83,10 +83,13 @@ textArea.addEventListener('input', () => store.set('text', textArea.value));
 const wave = el('canvas', { id: 'wave', width: 800, height: 90 });
 const infoLine = el('div', { class: 'info-line', text: 'Nothing synthesized yet.' });
 const btnSay = button('▶ Say it', () => speak(), 'primary');
-const btnStop = button('■ Stop', () => { stopAll(); setStatus('stopped'); });
+const btnStop = button('■ Stop', () => { stopAll(); kokoroEngine.reset('stopped'); btnSay.disabled = false; setStatus('stopped'); });
+// Firefox remembers a disabled button across a refresh; a page that just loaded is never busy.
+btnSay.disabled = false; btnSay.setAttribute('autocomplete', 'off');
 const btnWav = button('⬇ WAV', () => { if (!lastResult) return toast('Nothing to download'); const a = el('a', { href: URL.createObjectURL(encodeWav(lastResult.samples, lastResult.sampleRate)), download: `voice-${voice.engine}.wav` }); document.body.append(a); a.click(); a.remove(); });
 const autoCb = checkbox('Auto-play when a knob changes', autoPlay, v => { autoPlay = v; store.set('autoPlay', v); });
 const piperProgress = el('div', { style: { display: 'none' } }, el('span', { class: 'small muted', id: 'piper-msg' }), el('progress', { max: 100, value: 0 }));
+kokoroEngine.onStage(t => setStatus('Kokoro: ' + t + '…'));
 kokoroEngine.onProgress(p => { if (p.status !== 'progress' || !p.total) return; piperProgress.style.display = 'block'; piperProgress.querySelector('progress').value = p.progress || 0; piperProgress.querySelector('#piper-msg').textContent = `Downloading Kokoro ${p.file} — ${(p.loaded / 1048576).toFixed(1)} / ${(p.total / 1048576).toFixed(1)} MB`; if (p.loaded >= p.total) setTimeout(() => piperProgress.style.display = 'none', 1500); });
 piperEngine.onProgress(p => { piperProgress.style.display = 'block'; piperProgress.querySelector('progress').value = p.total ? p.loaded / p.total * 100 : 0; piperProgress.querySelector('#piper-msg').textContent = `Downloading ${p.url.split('/').pop()} — ${(p.loaded / 1048576).toFixed(1)} / ${(p.total / 1048576).toFixed(1)} MB`; if (p.loaded >= p.total) setTimeout(() => piperProgress.style.display = 'none', 1500); });
 

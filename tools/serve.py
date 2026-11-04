@@ -87,7 +87,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     ISOLATED_PREFIXES = ('/voice-lab/', '/vendor/kokoro/')
 
     def end_headers(self):
-        if self.path.startswith(self.ISOLATED_PREFIXES):
+        # Browsers ignore (and warn about) these on plain-http LAN pages, so send them only where they can work.
+        host = (self.headers.get('Host') or '').split(':')[0] if getattr(self, 'headers', None) else ''
+        if self.path.startswith(self.ISOLATED_PREFIXES) and (HTTPS or host in ('localhost', '127.0.0.1')):
             self.send_header('Cross-Origin-Opener-Policy', 'same-origin')
             self.send_header('Cross-Origin-Embedder-Policy', 'credentialless')
         super().end_headers()

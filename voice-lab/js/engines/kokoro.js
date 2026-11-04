@@ -45,24 +45,58 @@ export const webgpuAvailable = () => typeof navigator !== 'undefined' && !!navig
 export async function webgpuUsable() { if (!webgpuAvailable()) return false; try { return !!(await navigator.gpu.requestAdapter()); } catch { return false; } }
 
 let settings = { dtype: 'q8', device: 'wasm' }; // the worker falls back to wasm if a WebGPU load fails
+/** dtype, device, and (tests only) deadlineMs — how long a silent worker is given before it is thrown away. */
 export function configure(s) { settings = { ...settings, ...s }; }
 export function getSettings() { return { ...settings }; }
 
-let worker = null, nextId = 1, progressCb = null; const pending = new Map();
+let worker = null, nextId = 1, progressCb = null, stageCb = null; const pending = new Map();
 export function onProgress(cb) { progressCb = cb; }
+/** Plain-language status while Kokoro works: 'downloading model', 'starting model', 'speaking'… */
+export function onStage(cb) { stageCb = cb; }
+
+// A worker that runs out of memory or stalls on a download dies or hangs WITHOUT telling the page. Every call therefore has a
+// deadline, pushed back whenever the worker reports progress; when it passes, the worker is thrown away and the call fails
+// with a readable error, so the page never waits forever. The next call starts a fresh worker.
+const DEADLINE = { init: 120000, synth: 120000 };
+
+function failAll(message) {
+  for (const p of pending.values()) { clearTimeout(p.timer); p.reject(new Error(message)); }
+  pending.clear();
+  if (worker) { try { worker.terminate(); } catch {} worker = null; }
+}
+/** Stop whatever Kokoro is doing (the Stop button). Safe to call any time. */
+export function reset(reason = 'Kokoro stopped') { failAll(reason); }
+
+function arm(id) {
+  const p = pending.get(id); if (!p) return;
+  clearTimeout(p.timer);
+  p.timer = setTimeout(() => failAll(`Kokoro did not answer for ${p.limit / 1000} s (${p.stage || 'working'}) — it may have run out of memory or the download stalled. Try again, or pick a smaller model size.`), p.limit);
+}
 function getWorker() {
   if (worker) return worker;
   worker = new Worker(new URL('./kokoro-worker.js', import.meta.url), { type: 'module' });
   worker.onmessage = e => {
     const m = e.data;
-    if (m.type === 'progress') { progressCb?.(m.p); return; }
-    const p = pending.get(m.id); if (!p) return; pending.delete(m.id);
+    if (m.type === 'progress' || m.type === 'stage') {
+      for (const [id, p] of pending) { if (m.type === 'stage') p.stage = m.stage; arm(id); }
+      if (m.type === 'progress') progressCb?.(m.p); else stageCb?.(m.stage);
+      return;
+    }
+    if (m.type === 'fatal') { failAll('Kokoro crashed: ' + m.message); return; }
+    const p = pending.get(m.id); if (!p) return; pending.delete(m.id); clearTimeout(p.timer);
     if (m.type === 'error') p.reject(new Error(m.message)); else p.resolve(m);
   };
-  worker.onerror = e => { for (const p of pending.values()) p.reject(new Error('Kokoro worker failed: ' + (e.message || 'unknown'))); pending.clear(); worker = null; };
+  worker.onerror = e => { e.preventDefault?.(); failAll('Kokoro failed to start: ' + (e.message || 'the worker script did not load')); };
+  worker.onmessageerror = () => failAll('Kokoro sent back something unreadable');
   return worker;
 }
-function call(msg) { return new Promise((resolve, reject) => { const id = nextId++; pending.set(id, { resolve, reject }); getWorker().postMessage({ ...msg, id }); }); }
+function call(msg) {
+  return new Promise((resolve, reject) => {
+    const id = nextId++, w = getWorker();
+    pending.set(id, { resolve, reject, limit: settings.deadlineMs || DEADLINE[msg.type] || 120000, stage: '' }); arm(id);
+    w.postMessage({ ...msg, id });
+  });
+}
 
 /** Download and start the model ahead of time (the first line otherwise pays for it). Resolves with { ms, cached }. */
 export async function load() { return call({ type: 'init', ...settings }); }

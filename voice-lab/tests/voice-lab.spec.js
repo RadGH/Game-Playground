@@ -124,3 +124,32 @@ test.describe('voice-lab kokoro (neural)', () => {
     expect(errors, errors.join('\n')).toEqual([]);
   });
 });
+
+test.describe('voice-lab kokoro failure handling', () => {
+  // A stalled download or a worker that dies (out of memory) must end in an error message, never a stuck "Say it" button.
+  test('a stalled model download times out with an error and the button comes back', async ({ page }) => {
+    test.setTimeout(60000);
+    await page.route('**/*.onnx', () => {}); // never answer: the download hangs forever
+    await page.goto('voice-lab/'); await expect(page.locator('#status')).toHaveText('idle');
+    await page.evaluate(async () => { const k = await import('./js/engines/kokoro.js'); k.configure({ deadlineMs: 4000, dtype: 'q8', device: 'wasm' }); });
+    await page.locator('.engine-list button', { hasText: 'Kokoro' }).click();
+    await page.locator('button', { hasText: 'Say it' }).click();
+    await expect(page.locator('#status')).toHaveText('error', { timeout: 30000 });
+    await expect(page.locator('.info-line')).toContainText('Kokoro did not answer');
+    await expect(page.locator('button', { hasText: 'Say it' })).toBeEnabled();
+  });
+
+  test('Stop during a Kokoro load gives the button back and the formant engine still works', async ({ page }) => {
+    test.setTimeout(60000);
+    await page.route('**/*.onnx', () => {});
+    await page.goto('voice-lab/'); await expect(page.locator('#status')).toHaveText('idle');
+    await page.locator('.engine-list button', { hasText: 'Kokoro' }).click();
+    await page.locator('button', { hasText: 'Say it' }).click();
+    await expect(page.locator('button', { hasText: 'Say it' })).toBeDisabled();
+    await page.locator('button', { hasText: 'Stop' }).click();
+    await expect(page.locator('button', { hasText: 'Say it' })).toBeEnabled();
+    await page.locator('.engine-list button', { hasText: 'formant' }).first().click();
+    const n = await page.evaluate(async () => (await window.voiceLab.synthesize('Still working?', { ...window.voiceLab.voice, engine: 'formant' }, { noCache: true })).samples.length);
+    expect(n).toBeGreaterThan(5000);
+  });
+});

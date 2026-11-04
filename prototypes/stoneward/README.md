@@ -20,7 +20,8 @@ Guards patrol, walls are drawn as lines and crack and fall, rivals rise, and rul
 | M1 Cells in 3/4 | done 2026-11-03: fire, heat, water/lava flow, vents that erupt, lava + water → obsidian, sim in the worker at 20 ticks/s × speed, glow light + bloom, day/night colour grade |
 | M2 Settlers | done 2026-11-03: land on the globe, keep, migrants, tents → huts → cottages, gatherers, hauling, builders, roads (3 tiers + bridges), worn paths, warehouses + kingdom stock, Build / Roads / Info tabs, saves |
 | M3 Harvest & routes | done 2026-11-03: nodes from the macro map, automatic scanning around towns, outposts and scouts, mines on found seams with miners living on site, routes that open by themselves (porters → carts once a road joins up), Routes screen (+cart, vehicle, steer, priority) |
-| M4–M12 | see `docs/PLAN.md` §3 |
+| M4 Industry & homes | done 2026-11-03: 11 workshops (sawmill, charcoal, smelter, smithy, armourer, mill, bakery, brewery, weaver, carpenter, goldsmith), farms/plots/pasture, 6 house levels with needs, merges into wider homes, downgrades, mood + taxes, services (market, tavern, healer, beauty), street lamps, Move for gold, Economy / People screens, data Views |
+| M5–M12 | see `docs/PLAN.md` §3 |
 
 ## How the planet works (M0)
 
@@ -194,6 +195,47 @@ spot you tap. Nodes never run out; `rich` 1–3 multiplies output.
 - A full destination sends the route to another store.
 - The Routes screen (Info → Routes) can add or remove carts (costs gold), cycle the vehicle (porter, handcart,
   ox cart, wagon from `vehicles`), steer through a tapped waypoint, and set a priority.
+
+## Industry and homes (M4)
+
+**Workshops** (`job.kind: 'craft'` with `in` and `out` in `data/buildings.json`). A worker fetches inputs
+from the stores into the workshop's `input` pile, works for `secs`, and puts the output in its own `store`.
+Haulers then carry that home. Nothing teleports.
+
+**Farms** (shape `farm`) are a farmhouse plus a field of crop cells that belong to the building. Workers
+harvest the crops (`job.kind: 'farm'`), and each crop grows back after `regrow` ticks. A pasture (`herd`)
+works the cells inside its fence.
+
+**Homes** (`data/buildings.json` `homes`). The ladder is tent → hut → cottage → house → townhouse → manor.
+Each level lists its `needs`:
+
+- `cover`: water, market, faith, tavern, health, filled by a service in reach (faith is any kind with a
+  `faith` field);
+- `food`: how many different foods are in stock;
+- `goods`: eaten daily per household;
+- `safety`.
+
+How levels change:
+
+- A home climbs when the NEXT level's needs are met and the stock holds 1.5× the cost.
+- A house or townhouse beside another of the same kind **merges** with it into one wider building (`b.w` /
+  `b.h` override the kind's size; capacity scales with area).
+- A home missing a need for more than `dropDays` drops a level in place.
+- Outskirts (once walls exist) stop at cottage.
+
+**Mood** is needs met (80%) + 20% base + the tax effect + beauty − recent attacks. Below 40% no migrants come;
+below 35% people leave.
+
+**Planner** (`plan`). It decides food from yesterday's production against consumption, keeps critical food
+ahead of everything else, and runs an ordered rule list for workshops and services. The rules are in
+`town.wants`, which is the Build tab's "★ wanted" badge. Street lamps go along the roads where people live.
+
+**Economy counters.** `S.econ[town]` keeps today's made/used tally and 20 days of history; the Economy screen
+draws sparklines from it.
+
+**Page:** `js/features/city.js` adds Info → Economy (stock, made/used, trend, sparkline, tax buttons) and
+Info → People (census, mood, what holds homes back). It also adds the **Views** tab (home level, each service's
+coverage, land value, safety, fire cover), which tints buildings in view from the worker's `layer` list.
 
 ## Files
 

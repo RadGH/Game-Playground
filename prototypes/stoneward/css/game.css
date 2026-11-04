@@ -87,3 +87,7 @@ input, select { font: inherit; color: var(--ink); background: #120f0b; border: 1
 #st-kingdom { display: none; }
 @media (min-width: 700px) { #st-kingdom { display: block; } }
 #st-pop, #st-gold { flex-shrink: 0; max-width: none; }
+
+.want { color: var(--gold); font-size: .8em; white-space: nowrap; }
+.dock-panel { overflow-y: hidden; }
+.dock-panel .list { max-height: 26vh; overflow: hidden; }

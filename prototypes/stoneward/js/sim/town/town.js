@@ -660,7 +660,23 @@ export function createTown(sim, data) {
         if (upgrade(b, next)) return;
       }
     }
-    // 6. a warehouse when storage runs short
+    // 6. street lamps along the roads where people live (the town lights up at night)
+    if (pop >= 12) for (let k = 0; k < 12; k++) {
+      const a = rng() * Math.PI * 2, r = 6 + rng() * Math.min(CFG.plotSearch, 20 + pop * 0.6);
+      const x = Math.round(town.x + Math.cos(a) * r), y = Math.round(town.y + Math.sin(a) * r);
+      if (!isRoad(x, y)) continue;
+      let near = false;
+      for (let dy = -7; dy <= 7 && !near; dy++) for (let dx = -7; dx <= 7; dx++) { const at = sim.cell(x + dx, y + dy); if (at && at.c.mat[at.i] === M.id.lamp) { near = true; break; } }
+      if (near) continue;
+      for (const [ox, oy] of [[2, 0], [-1, 0], [0, 2], [0, -1]]) {
+        const at = sim.cell(x + ox, y + oy);
+        if (!at || at.c.part[at.i] || at.c.mat[at.i] && (M.built[at.c.mat[at.i]] || M.liquid[at.c.mat[at.i]]) || M.flag.road[at.c.ground[at.i]]) continue;
+        at.c.mat[at.i] = M.id.lamp; at.c.tall[at.i] = 2; at.c.dirty = true; sim.store.markEdited(at.c);
+        break;
+      }
+      break;
+    }
+    // 7. a warehouse when storage runs short
     const room = S.buildings.filter(b => b.town === town.id && isStore(b)).reduce((a, b) => a + storeRoom(b), 0);
     if (room < 60 && !pending(town.id, 'warehouse')) { want('warehouse', 'the stores are full'); place('warehouse'); return; }
   }

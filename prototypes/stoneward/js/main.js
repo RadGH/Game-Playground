@@ -230,6 +230,10 @@ function showBuilding(b) {
     html += `<div class="bar"><i style="width:${Math.round(b.progress * 100)}%"></i></div>`;
     html += b.need.length ? `Waiting for ${b.need.map(([g, n]) => `${n} ${GOODS[g]?.name.toLowerCase() || g}`).join(', ')}` : 'Being built';
   } else {
+    if (b.level >= 0) html += ` <small>(level ${b.level + 1} of 6)</small>`;
+    if (b.missing?.length) html += `<br><span style="color:var(--red)">Missing: ${b.missing.join(', ')}</span>`;
+    if (b.input && Object.values(b.input).some(n => n > 0)) html += `<br>Waiting to be worked: ${goods(b.input)}`;
+    if (b.remote) html += '<br>Far from town: its goods go home by route.';
     if (b.houses) html += `<br>Home to ${b.residents} of ${b.houses}`;
     if (b.slots) html += `<br>${b.workers} of ${b.slots} workers`;
     if (Object.keys(b.store).length) html += `<br>Holding: ${goods(b.store)}`;
@@ -238,6 +242,7 @@ function showBuilding(b) {
   if (b.kind !== 'keep') {
     const row = document.createElement('div'); row.className = 'row';
     row.append(btn('Demolish', async () => { await link.order({ t: 'demolish', id: b.id }); el.classList.add('hidden'); }));
+    if (b.state === 'up') row.append(btn(`Move 🪙${b.moveFee}`, () => { el.classList.add('hidden'); startMove(b); }));
     el.append(row);
   }
 }
@@ -268,7 +273,7 @@ function onTick(m) {
 // ================================================================ dock
 const TABS = {
   build: () => {
-    const groups = [['homes', 'Homes'], ['services', 'Services'], ['food', 'Food'], ['extraction', 'Gathering'], ['military', 'Outposts']];
+    const groups = [['homes', 'Homes'], ['services', 'Services'], ['food', 'Food'], ['industry', 'Industry'], ['extraction', 'Gathering'], ['military', 'Military'], ['beauty', 'Beauty']];
     const cur = TABS.build.group || 'services';
     const p = panel('');
     const row = document.createElement('div'); row.className = 'groups';
@@ -281,6 +286,8 @@ const TABS = {
       const b = document.createElement('button'); b.className = 'item';
       b.innerHTML = `<span class="nm">${esc(k.name)}</span><span class="cost">${cost}</span>`;
       b.classList.toggle('on', ghost?.kind === id);
+      const want = (app.stream?.town?.towns?.[0]?.wants || []).find(w => w.kind === id);
+      if (want) b.innerHTML += ` <span class="want" title="${esc(want.why)}">★ wanted</span>`;
       b.addEventListener('click', () => startGhost(id));
       list.append(b);
     }
@@ -315,7 +322,8 @@ const TABS = {
     for (const town of t?.towns || []) {
       const c = document.createElement('div'); c.className = 'card';
       const goods = Object.entries(town.stock).filter(([, n]) => n > 0).map(([g, n]) => `<span>${GOODS[g]?.icon || ''} ${GOODS[g]?.name || g} ${n}</span>`).join('');
-      c.innerHTML = `<b>${esc(town.name)}</b><span>👪 ${town.pop} people</span><div class="goods">${goods || 'Empty stores'}</div>`;
+      const face = town.mood > 0.75 ? '🙂' : town.mood > 0.45 ? '😐' : '🙁';
+      c.innerHTML = `<b>${esc(town.name)}</b><span>👪 ${town.pop} ${town.trend > 0 ? '▲' : town.trend < 0 ? '▼' : '–'} · ${face} · ${town.short ? 'short: ' + esc(town.short) : 'nothing short'}</span><div class="goods">${goods || 'Empty stores'}</div>`;
       c.addEventListener('click', () => app.camera.flyTo(town.x, town.y, 3, 700));
       p.append(c);
     }
@@ -413,6 +421,22 @@ async function checkGhost() {
 }
 function stopGhost() { if (ghost) { ghost = null; app.camera?.setTool(null); } }
 
+// ---------------------------------------------------------------- move a building (instant, for gold)
+function startMove(b) {
+  stopRoad();
+  ghost = { kind: b.kind, w: b.w, h: b.h, x: b.x, y: b.y, ok: false, moving: b.id };
+  toast('Tap where it should go.');
+  app.camera.setTool({
+    down: p => moveGhost(p), move: p => moveGhost(p),
+    up: async () => {
+      if (!ghost) return;
+      const r = await link.order({ t: 'move', id: ghost.moving, x: ghost.x + ghost.w / 2, y: ghost.y + ghost.h / 2 });
+      if (r?.id) toast('Moved.', 'good');
+      stopGhost();
+    },
+  });
+}
+
 // ---------------------------------------------------------------- road tool
 let roadTool = null;
 function startRoad(tier) {
@@ -494,14 +518,17 @@ window.addEventListener('keydown', e => {
 
 // ================================================================ features
 Object.assign(ui, {
-  app, toast, panel, btn, hint, sheet, esc, near, M, data: buildingsData, settingsData,
+  app, toast, panel, btn, hint, sheet, esc, near: (...a) => near(...a), M, data: buildingsData, settingsData,
   link: () => link, camera: () => app.camera,
   setTool: t => { stopGhost(); stopRoad(); app.camera?.setTool(t); },
   refreshDock: () => refreshDock(),
+  // the map toggles and globe buttons, for the Views tab
+  mapToggles: () => [toggle('Good places to settle', 'sites'), toggle('Found resources', 'nodes'),
+    btn('Whole world', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, c.minPpc(), 900); }), btn('Back to the ground', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, 2.5, 900); })],
   get openTab() { return openTab; },
 });
 await import('./features/index.js');
-for (const t of hooks.tabs) { const b = document.createElement('button'); b.dataset.tab = t.id; b.textContent = t.label; $('#dock-tabs').insertBefore(b, $('#dock-tabs [data-tab="layers"]')); }
+for (const t of hooks.tabs) { const b = document.createElement('button'); b.dataset.tab = t.id; b.textContent = t.label; $('#dock-tabs').insertBefore(b, $('#dock-tabs [data-tab="info"]')); }
 
 // ================================================================ drawing
 let last = performance.now();

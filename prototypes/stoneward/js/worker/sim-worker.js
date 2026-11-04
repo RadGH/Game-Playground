@@ -19,6 +19,7 @@ import { addSystems, viewOf } from '../sim/world-systems.js';
 import { saveSim, loadInto } from '../sim/save.js';
 import { blankChunk } from '../planet/chunkgen.js';
 
+let attackFlag = false;
 let sim = null, speed = 1, timer = null, lastSend = 0, tickMs = 0, settings = null, viewCells = null;
 const said = [];
 const pageHas = new Map();     // chunk key → version the page last got
@@ -36,7 +37,13 @@ function loop() {
   // a 50 ms frame of sim time; at 8x that is 8 ticks, stopped early if it ever costs > 40 ms
   for (let k = 0; k < speed; k++) { sim.step(); if (performance.now() - t0 > 40) break; }
   tickMs = tickMs * 0.9 + (performance.now() - t0) * 0.1;
-  for (const e of sim.events) if (e.t === 'say' || e.t === 'built') said.push(e.t === 'say' ? { text: e.text, kind: e.kind, x: e.x, y: e.y } : { built: e.kind, x: e.x, y: e.y });
+  for (const e of sim.events) {
+    if (e.t === 'say') said.push({ text: e.text, kind: e.kind, x: e.x, y: e.y });
+    else if (e.t === 'built') said.push({ built: e.kind, x: e.x, y: e.y });
+    else if (e.t === 'warn') said.push({ warn: true, text: e.text, x: e.x, y: e.y, eta: e.eta });
+    else if (e.t === 'attack' || e.t === 'underAttack') attackFlag = true;
+    else if (e.t === 'defeated') said.push({ defeated: true, name: e.name });
+  }
   sim.events.length = 0;
   const now = performance.now();
   if (now - lastSend < 95) return;
@@ -48,7 +55,8 @@ function loop() {
     if (c.version !== v) { c.dirty = false; list.push(payload(c, transfer)); }
   }
   const town = viewOf(sim, viewCells);
-  self.postMessage({ t: 'tick', clock: { tick: sim.tick, daylight: sim.daylight(), tod: sim.timeOfDay(), wind: sim.wind, speed, ms: tickMs }, list, town, said: said.splice(0) }, transfer);
+  self.postMessage({ t: 'tick', clock: { tick: sim.tick, daylight: sim.daylight(), tod: sim.timeOfDay(), wind: sim.wind, speed, ms: tickMs }, list, town, said: said.splice(0), attack: attackFlag }, transfer);
+  attackFlag = false;
 }
 
 self.onmessage = e => {
@@ -59,8 +67,8 @@ self.onmessage = e => {
       const t0 = performance.now();
       const macro = generateMacro(m.settings);
       sim = createSim({ macro, M, seed: m.settings.seed });
-      sim.settings = m.settings;
       settings = m.settings;
+      sim.settings = m.settings;
       if (m.save) loadInto(sim, m.save, blankChunk);
       if (m.buildings) addSystems(sim, m.buildings);
       const out = {

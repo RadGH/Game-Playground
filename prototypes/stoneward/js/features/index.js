@@ -2,3 +2,4 @@
 import './city.js';
 import './trains.js';
 import './powers.js';
+import './military.js';

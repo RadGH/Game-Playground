@@ -267,7 +267,10 @@ function toast(text, kind = '') {
 
 // ---------------------------------------------------------------- ticks from the sim
 function onTick(m) {
-  for (const s of m.said || []) if (s.text) toast(s.text, s.kind);
+  for (const s of m.said || []) {
+    if (s.defeated) { toast(`${s.name} has fallen. Choose a new place to begin again.`, 'bad'); setTimeout(beginLanding, 2500); continue; }
+    if (s.text && !s.warn) toast(s.text, s.kind);
+  }
   for (const h of hooks.tick) h(m, ui);
   const t = m.town;
   if (t && app.state === 'hud') {
@@ -540,6 +543,7 @@ Object.assign(ui, {
   app, toast, panel, btn, hint, sheet, esc, near: (...a) => near(...a), M, data: buildingsData, settingsData,
   link: () => link, camera: () => app.camera,
   setTool: t => { stopGhost(); stopRoad(); app.camera?.setTool(t); },
+  setSpeed: v => setSpeed(v),
   refreshDock: () => refreshDock(),
   // the map toggles and globe buttons, for the Views tab
   mapToggles: () => [toggle('Good places to settle', 'sites'), toggle('Found resources', 'nodes'),

@@ -24,7 +24,8 @@ Guards patrol, walls are drawn as lines and crack and fall, rivals rise, and rul
 | M5 Walls & ruin | done 2026-11-03: drawn walls with towers/gates/tiers and in-place upgrade, per-cell hit points + cracks, collapse straight down into rubble that fades, free repair away from enemies, fire stations and bucket lines, firebreaks, keep-clear / build-here areas, outskirts |
 | M10 Trains | done 2026-11-03 (built ahead of M4–M9): track that can't be destroyed, stations, lines found by themselves, freight and passenger trains, shared appeal, vulnerable stopped trains, Rails tab + Lines screen |
 | M9 Powers & disasters | done 2026-11-03: seven ruler powers in three sizes paid in faith (chapel, church, cathedral), world disasters Off / Rare / Normal / Frequent, shared blast + debris physics with rubble that fades |
-| M6–M8, M11–M12 | see `docs/PLAN.md` §3 |
+| M6 Guards & magic, M7 Threats | done 2026-11-03: five guard kinds paid in gold, posts / patrol loops / hold / barracks, enemies near a route call the guards, safety from patrols, crewed and magic towers (lightning chains, arcane homing, shield dome, flame cone), monsters by group (beasts, brutes that smash walls, undead at night, drakes over walls, bandits for stores and carts), lairs found by scanning, raids that grow with the town and hit the weakest point with a warning, wages, defeat → land again |
+| M8, M11–M12 | see `docs/PLAN.md` §3 |
 
 ## How the planet works (M0)
 
@@ -389,6 +390,38 @@ Later milestones (walls, sieges, monsters) use them as they are:
 - The town does not build churches on its own yet. The player places them from Build → Services.
 - Tests: `tests/powers.test.mjs`. Smoke check: `node prototypes/stoneward/tools/smoke-powers.mjs`. Screenshots:
   `node prototypes/stoneward/tools/shots-m9.mjs <prefix> [port]`.
+
+## Guards, threats and the fight (M6 + M7)
+
+**`js/sim/military.js`** is one system. Its numbers are in `data/military.json` and `data/buildings-military.json`.
+
+- **Units** (guards and enemies alike): `{ side, kind, x, y, hp, mode, path }`. Guards move with the town's
+  nav, so walls block them. Brutes and sappers plan *through* built cells at a cost of 12 and break them when
+  next to them (`sim.damage`). Gates hold enemies back until broken. Drakes fly straight.
+- **Guards** have modes `post`, `patrol` (a loop of points), `hold`, `barracks`, `crew` (manning a tower) and
+  `escort` (following a route's cart). Each think, a guard checks for an enemy within `callRadius` of its post
+  or any patrol point and goes to fight it. That is the owner's "enemies near a patrol call the guards". A
+  guard standing on a wall gets 1.5× range.
+- **Safety**: a patrol marks 8 m tiles as it passes, and the mark fades over `patrolFade` ticks. Posts and
+  towers cover a radius, and a known lair nearby lowers safety. Homes get `b.safety` every 10 s; manors need
+  it, raids avoid it, and the Views tab shows it.
+- **Towers**: crewed towers take a guard from the barracks as crew. Magic towers need no crew and never run
+  out. The shield dome wraps `sim.damage` so damage inside it drains the dome first, and it keeps fire out
+  through `sim.shielded`.
+- **Monsters** go for what their `wants` says: people, carts, stores, roofs, walls or the keep. Undead come
+  out of graveyards at night and wear away at dawn.
+- **Lairs** are generated from the macro map, found by the same scanning as nodes, and send a group on their
+  own clock while a town is within 700 m (scaled by the Monsters setting).
+- **Raids**: strength = (population / 20 + gold / 400) × the Raids setting. The raid is announced `warn`
+  seconds ahead with the target named, and aimed at `weakestPoint()`: outskirts, a far mine, an outpost, a
+  store with little safety.
+- **Wages** are paid daily in gold. Unpaid guards leave.
+- **Defeat**: a town is lost only when its keep is not standing AND nobody is left. Ruins stay. With no town
+  left the page goes back to the landing step.
+
+**Page** (`js/features/military.js`): the Guards tab (hire, pick, Post here…, Draw patrol…, Hold, Barracks),
+Info → Military (threat meter, roster, recent attacks), units with health bars, shots, shield domes, lair
+markers, a raid banner (tap it to fly there), and dropping to 1x on attack (a setting).
 
 ## Files
 

@@ -59,6 +59,7 @@ self.onmessage = e => {
       const t0 = performance.now();
       const macro = generateMacro(m.settings);
       sim = createSim({ macro, M, seed: m.settings.seed });
+      sim.settings = m.settings;
       settings = m.settings;
       if (m.save) loadInto(sim, m.save, blankChunk);
       if (m.buildings) addSystems(sim, m.buildings);
@@ -84,7 +85,7 @@ self.onmessage = e => {
       speed = m.speed;
     } else if (m.t === 'order') {
       const r = sim.order(m.order);
-      if (m.reply) self.postMessage({ t: 'reply', id: m.reply, result: r && typeof r === 'object' ? { id: r.id, x: r.x, y: r.y, name: r.name } : r });
+      if (m.reply) self.postMessage({ t: 'reply', id: m.reply, result: r && typeof r === 'object' ? { id: r.id, x: r.x, y: r.y, name: r.name, error: r.error } : r });
     } else if (m.t === 'ask') {
       let result = null;
       if (m.q === 'building') result = sim.town?.buildingAt(m.x, m.y) ?? null;

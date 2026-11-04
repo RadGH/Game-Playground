@@ -20,6 +20,7 @@ Guards patrol, walls are drawn as lines and crack and fall, rivals rise, and rul
 | M1 Cells in 3/4 | done 2026-11-03: fire, heat, water/lava flow, vents that erupt, lava + water → obsidian, sim in the worker at 20 ticks/s × speed, glow light + bloom, day/night colour grade |
 | M2 Settlers | done 2026-11-03: land on the globe, keep, migrants, tents → huts → cottages, gatherers, hauling, builders, roads (3 tiers + bridges), worn paths, warehouses + kingdom stock, Build / Roads / Info tabs, saves |
 | M3 Harvest & routes | done 2026-11-03: nodes from the macro map, automatic scanning around towns, outposts and scouts, mines on found seams with miners living on site, routes that open by themselves (porters → carts once a road joins up), Routes screen (+cart, vehicle, steer, priority) |
+| M9 Powers & disasters | done 2026-11-03: seven ruler powers in three sizes paid in faith (chapel, church, cathedral), world disasters Off / Rare / Normal / Frequent, shared blast + debris physics with rubble that fades |
 | M4–M12 | see `docs/PLAN.md` §3 |
 
 ## How the planet works (M0)
@@ -194,6 +195,93 @@ spot you tap. Nodes never run out; `rich` 1–3 multiplies output.
 - A full destination sends the route to another store.
 - The Routes screen (Info → Routes) can add or remove carts (costs gold), cycle the vehicle (porter, handcart,
   ox cart, wagon from `vehicles`), steer through a tapped waypoint, and set a priority.
+
+## Powers and disasters (M9)
+
+**Ruler powers** (`js/sim/powers.js`, PURE, a sim system registered in `js/sim/extra-systems.js`). Seven powers,
+each Small / Medium / Large: Call Rain, Smite, Meteor, Tornado, Black Hole, Earthquake, Firestorm. Every number
+(cost, cooldown, radius, length, strength) is in `data/buildings-faith.json` under `powers`, three values each in
+size order. Cost and cooldown grow with size; the cooldown is shared by every size of a power. A cast is the
+order `{ t: 'power', id, size, x, y }` and answers `{ ok, id }` or `{ error }`. They hit anything (a fire, a
+forest, a camp, your own town):
+
+- **Call Rain**: a cloud over a circle for a while. Puts out burning cells, cools lava to crust, and sets `WET`
+  on the ground (wet cells will not catch and pass on less heat). The ground stays wet for `wetSecs` after the
+  rain stops, then dries.
+- **Smite**: lightning on one spot: heat, fire, sand to glass, and a small blast.
+- **Meteor**: falls for `fall` ticks (a streak on the page), then a blast with a crater, burning debris, and a pool
+  of lava in the middle.
+- **Tornado**: wanders (leaning with the wind), breaks light things (push vs `hard`), flings the pieces round
+  itself and scours grass to dirt.
+- **Black Hole**: everything in its middle is swallowed and the ground there becomes fissure; around it, cells
+  break and are dragged in (it pulls harder the longer it lasts); then it collapses with a blast.
+- **Earthquake**: opens cracks at once (ground becomes `fissure`, from `data/materials-powers.json`), then shakes:
+  tall columns lose hit points (hardest near the middle). A cracked top falls straight down; at 0 hp the whole
+  column comes down. The page shakes the camera while one is in view.
+- **Firestorm**: fire balls fall over a circle; each bursts into a small fire blast where it lands, and some leave
+  a little lava.
+
+**Faith** is a capped stock in `sim.state.powers.faith`. Chapel / Church / Cathedral (group `services`, shape
+`church` in `js/sim/town/blueprints.js`: a gabled nave with a bell tower, plus a spire on the cathedral) carry
+`faith: { rate, reach, cap }`. Every second, each town person inside a church's reach adds that church's rate
+(faith a minute) times their `mood` (0..1, or 1 when they have none) times the world's `faithRate`. A person
+counts once, for the best church that reaches them, so packing chapels together does nothing. The cap is
+`faith.baseCap` plus every church's `cap` (the cathedral's is large). The top bar shows ✨ faith (added by the
+feature, not main.js).
+
+**World disasters**: the new-world setting `disasters` (Off / Rare / Normal / Frequent) reaches the sim as
+`sim.settings` (the worker sets it at init). `disasters.perDay` is how many to expect in a day; none come in the
+first `graceDays`, and Off means none, ever. Kinds are weighted: lightning that finds dry forest or grass,
+forest fires, earthquakes, tornadoes and meteors, landing `near` a random town. Each one is announced with a
+`say` event (`kind: 'bad'`, with x/y), which the page shows as a toast. With no settings (node tests)
+disasters are off. `{ t: 'disaster', kind, x, y }` starts one now (tests, dev).
+
+**Blast + debris, shared physics** (`js/sim/blast.js`, `js/sim/particles.js`). Both are copied and adapted from
+Kindlewild, not imported. There is one per sim: `blastOf(sim)` and `debrisOf(sim)` make them the first time and
+then return the same ones. `debris.step()` is safe to call from several systems because it runs once a tick.
+Later milestones (walls, sieges, monsters) use them as they are:
+
+- `blast(x, y, r, power, { fire, crater, debris, heat })`: a cell breaks if `power x closeness x 70 + 10` beats
+  its `hard`. Some broken cells fly off on arcs. The floor scorches, a crater digs the height map, and powder
+  and mana crystal chain-blast.
+- `breakCell(x, y, { push, fling })` breaks one cell. A cell with `tall > 1` that breaks drops its height as
+  debris falling **straight down** round its foot (owner: no toppling).
+- `lightning(x, y, power, r)`.
+- Particles: `spawn`, `burst`, and `pull(x, y, R, strength, { swirl, lift, eat })` (the black hole and tornado
+  use it; units later). `landers` are callbacks for special landings (firestorm fire balls).
+- Landed debris becomes a real `rubble` cell, or heaps up to 3 high. Burning debris sets fire instead. Its
+  fade time goes in `sim.state.debris.rubble` (flat `[x, y, fadeTick, …]`, saved), and after 3–4.5 minutes
+  a heap sinks a step at a time and is gone (owner: debris fades, no salvage).
+
+**Page** (`js/features/powers.js` + `css/powers.css`, one import in `js/features/index.js`):
+
+- The Powers tab has a size switch and seven buttons showing cost and rest time, or "ready in N s".
+- Picking a power shows its description as a toast and sets a map tool. Press to see the aim ring, release to
+  cast. `P` opens the tab.
+- In `?dev` a `+✨` button fills faith.
+- The world setting `powers: false` hides the tab and the counter, and the sim refuses casts.
+- Drawing: the sim's view (`town.powers`) carries the running effects, fresh bolts and flashes, and the
+  particles in view. Rain (a darker wash plus falling streaks), the tornado funnel and ordinary debris are
+  `hooks.sprites`, lit by day and night. The black hole swirl, the falling meteor, bolts, flashes, glowing
+  particles and the aim ring are `hooks.overlay`.
+
+**Gotchas:**
+
+- Roads and bridges are never broken or scorched (§0.3). Debris that lands on a road, in water or inside a
+  building's footprint just vanishes.
+- Still sea and river water only **splashes**. Thinning it would leave a hole that nothing refills, so blasts
+  and the black hole drain only water that is already flowing (and lava).
+- Lava that flows onto a road later still cools to basalt *ground* there (`js/sim/cells.js`). The powers never
+  put lava on a road themselves.
+- Particles in flight are not saved (they live a few seconds). Everything else is: faith, cooldowns, running
+  effects and rubble timers.
+- A broken building cell gets `part = 0`, so a building with under half its cells left is lost by the town's
+  usual check.
+- Soaking ground with rain only marks the chunk as edited (for the save), not dirty, so it is not re-sent to
+  the page ten times a second.
+- The town does not build churches on its own yet. The player places them from Build → Services.
+- Tests: `tests/powers.test.mjs`. Smoke check: `node prototypes/stoneward/tools/smoke-powers.mjs`. Screenshots:
+  `node prototypes/stoneward/tools/shots-m9.mjs <prefix> [port]`.
 
 ## Files
 

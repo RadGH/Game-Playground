@@ -50,6 +50,49 @@ export function cells(kind, M, seed = 1) {
       }
       break;
     }
+    case 'farm': {    // a small farmhouse in the corner, the rest a field of crops in rows
+      const m = id[kind.roof] ?? id.roof_thatch;
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
+        if (dx < 4 && dy < 4) out.push({ dx, dy, mat: m, tall: T + (dy === 1 || dy === 2 ? 1 : 0), ground: id.planks });
+        else if (dy % 2 === 0) out.push({ dx, dy, mat: id.crop, tall: 0, ground: id.farmland, field: true });
+        else out.push({ dx, dy, mat: 0, tall: 0, ground: id.farmland, field: true });
+      }
+      break;
+    }
+    case 'pasture': { // a fenced paddock with a shed
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
+        const edge = dx === 0 || dy === 0 || dx === w - 1 || dy === h - 1;
+        if (dx >= w - 4 && dy < 3) out.push({ dx, dy, mat: id[kind.roof] ?? id.roof_thatch, tall: T, ground: id.planks });
+        else if (edge && !(dy === h - 1 && dx === (w >> 1))) out.push({ dx, dy, mat: id.fence, tall: 1, ground: id.grass });
+        else out.push({ dx, dy, mat: 0, tall: 0, ground: id.meadow, field: true });
+      }
+      break;
+    }
+    case 'market': {  // rows of stalls with gaps to walk between
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
+        const stall = dy % 3 === 0 && dx % 3 !== 2;
+        out.push({ dx, dy, mat: stall ? id.stall : 0, tall: stall ? 2 : 0, ground: id.cobble });
+      }
+      break;
+    }
+    case 'garden': {
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
+        const edge = dx === 0 || dy === 0 || dx === w - 1 || dy === h - 1;
+        out.push({ dx, dy, mat: edge ? id.hedge : (dx + dy) % 2 ? id.flowers : 0, tall: edge ? 1 : 0, ground: edge ? id.grass : id.meadow });
+      }
+      break;
+    }
+    case 'fountain': {
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
+        const mid = dx === (w >> 1) && dy === (h >> 1);
+        out.push({ dx, dy, mat: mid ? id.statue : id.well, tall: mid ? 2 : 1, ground: id.cobble });
+      }
+      break;
+    }
+    case 'statue': {
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) out.push({ dx, dy, mat: id.statue, tall: kind.tall ?? 4, ground: id.cobble });
+      break;
+    }
     case 'well': {
       for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) out.push({ dx, dy, mat: id.well, tall: 1, ground: id.cobble });
       break;
@@ -62,6 +105,8 @@ export function cells(kind, M, seed = 1) {
         out.push({ dx, dy, mat: m, tall: T + up, ground: id.planks });
       }
       if (kind.crates) for (let k = 0; k < 3; k++) out.push({ dx: r(w), dy: h, mat: id.crate, tall: 1, ground: id.planks, outside: true });
+      // a glowing chimney on workshops with a fire (smelter, smithy, bakery…)
+      if (kind.chimney) { const c = out.find(p => p.dx === w - 2 && p.dy === 1); if (c) { c.mat = id.chimney; c.tall = T + 3; } }
     }
   }
   return out;

@@ -31,6 +31,7 @@ export function viewOf(sim, rect) {
   v.nodes = sim.discover.view(rect);
   v.scouts = sim.discover.scouts().map(s => [+s.x.toFixed(1), +s.y.toFixed(1), s.id]);
   v.found = sim.state.discover.found.length;
+  if (rect) v.layer = sim.town.layerView(rect);
   for (const s of sim.systems) if (s.view && ![sim.town, sim.discover, sim.routes].includes(s)) v[s.id] = s.view(rect);
   return v;
 }

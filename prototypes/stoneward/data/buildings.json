@@ -39,6 +39,64 @@
   "crystal": {
    "name": "Mana crystals",
    "icon": "🔮"
+  },
+  "plank": {
+   "name": "Planks",
+   "icon": "🪚"
+  },
+  "iron": {
+   "name": "Iron",
+   "icon": "🔩"
+  },
+  "tools": {
+   "name": "Tools",
+   "icon": "🔨"
+  },
+  "weapons": {
+   "name": "Weapons",
+   "icon": "🗡️"
+  },
+  "grain": {
+   "name": "Grain",
+   "icon": "🌾"
+  },
+  "barley": {
+   "name": "Barley",
+   "icon": "🌿"
+  },
+  "flour": {
+   "name": "Flour",
+   "icon": "🥡"
+  },
+  "bread": {
+   "name": "Bread",
+   "icon": "🍞",
+   "food": true
+  },
+  "ale": {
+   "name": "Ale",
+   "icon": "🍺"
+  },
+  "wool": {
+   "name": "Wool",
+   "icon": "🧶"
+  },
+  "cloth": {
+   "name": "Cloth",
+   "icon": "🧵"
+  },
+  "furniture": {
+   "name": "Furniture",
+   "icon": "🪑"
+  },
+  "jewelry": {
+   "name": "Jewellery",
+   "icon": "💍"
+  },
+  "vegetables": {
+   "name": "Vegetables",
+   "icon": "🥕",
+   "food": true
   }
  },
  "kinds": {
@@ -95,7 +153,8 @@
    "tall": 4,
    "roof": "roof_thatch",
    "cost": {
-    "log": 10,
+    "log": 8,
+    "plank": 4,
     "stone": 4
    },
    "work": 45,
@@ -394,6 +453,557 @@
    "depot": true,
    "scan": 170,
    "houses": 2
+  },
+  "sawmill": {
+   "name": "Sawmill",
+   "group": "industry",
+   "shape": "house",
+   "w": 5,
+   "h": 4,
+   "tall": 3,
+   "roof": "roof_plank",
+   "cost": {
+    "log": 10,
+    "stone": 6
+   },
+   "work": 40,
+   "storage": 40,
+   "auto": true,
+   "job": {
+    "kind": "craft",
+    "workers": 2,
+    "in": {
+     "log": 2
+    },
+    "out": {
+     "plank": 2
+    },
+    "secs": 8
+   }
+  },
+  "charcoal": {
+   "name": "Charcoal kiln",
+   "group": "industry",
+   "shape": "house",
+   "w": 4,
+   "h": 4,
+   "tall": 3,
+   "roof": "roof_tile",
+   "cost": {
+    "log": 10,
+    "stone": 6
+   },
+   "work": 40,
+   "storage": 40,
+   "auto": true,
+   "job": {
+    "kind": "craft",
+    "workers": 2,
+    "in": {
+     "log": 3
+    },
+    "out": {
+     "coal": 1
+    },
+    "secs": 12
+   },
+   "chimney": true
+  },
+  "smelter": {
+   "name": "Smelter",
+   "group": "industry",
+   "shape": "house",
+   "w": 5,
+   "h": 4,
+   "tall": 3,
+   "roof": "roof_tile",
+   "cost": {
+    "log": 8,
+    "stone": 14
+   },
+   "work": 40,
+   "storage": 40,
+   "auto": true,
+   "job": {
+    "kind": "craft",
+    "workers": 2,
+    "in": {
+     "iron_ore": 2,
+     "coal": 1
+    },
+    "out": {
+     "iron": 1
+    },
+    "secs": 14
+   },
+   "chimney": true
+  },
+  "smithy": {
+   "name": "Smithy",
+   "group": "industry",
+   "shape": "house",
+   "w": 5,
+   "h": 4,
+   "tall": 3,
+   "roof": "roof_tile",
+   "cost": {
+    "log": 8,
+    "stone": 10
+   },
+   "work": 40,
+   "storage": 40,
+   "auto": true,
+   "job": {
+    "kind": "craft",
+    "workers": 2,
+    "in": {
+     "iron": 1,
+     "plank": 1
+    },
+    "out": {
+     "tools": 1
+    },
+    "secs": 16
+   },
+   "chimney": true
+  },
+  "armourer": {
+   "name": "Armourer",
+   "group": "industry",
+   "shape": "house",
+   "w": 5,
+   "h": 4,
+   "tall": 3,
+   "roof": "roof_tile",
+   "cost": {
+    "log": 8,
+    "stone": 12
+   },
+   "work": 40,
+   "storage": 40,
+   "auto": true,
+   "job": {
+    "kind": "craft",
+    "workers": 2,
+    "in": {
+     "iron": 2,
+     "coal": 1
+    },
+    "out": {
+     "weapons": 1
+    },
+    "secs": 20
+   },
+   "chimney": true
+  },
+  "mill": {
+   "name": "Windmill",
+   "group": "industry",
+   "shape": "house",
+   "w": 4,
+   "h": 4,
+   "tall": 5,
+   "roof": "roof_plank",
+   "cost": {
+    "log": 12,
+    "stone": 4
+   },
+   "work": 40,
+   "storage": 40,
+   "auto": true,
+   "job": {
+    "kind": "craft",
+    "workers": 2,
+    "in": {
+     "grain": 3
+    },
+    "out": {
+     "flour": 2
+    },
+    "secs": 10
+   }
+  },
+  "bakery": {
+   "name": "Bakery",
+   "group": "industry",
+   "shape": "house",
+   "w": 5,
+   "h": 4,
+   "tall": 3,
+   "roof": "roof_tile",
+   "cost": {
+    "log": 8,
+    "stone": 8
+   },
+   "work": 40,
+   "storage": 40,
+   "auto": true,
+   "job": {
+    "kind": "craft",
+    "workers": 2,
+    "in": {
+     "flour": 2
+    },
+    "out": {
+     "bread": 3
+    },
+    "secs": 10
+   },
+   "chimney": true
+  },
+  "brewery": {
+   "name": "Brewery",
+   "group": "industry",
+   "shape": "house",
+   "w": 5,
+   "h": 4,
+   "tall": 3,
+   "roof": "roof_tile",
+   "cost": {
+    "log": 10,
+    "stone": 6
+   },
+   "work": 40,
+   "storage": 40,
+   "auto": true,
+   "job": {
+    "kind": "craft",
+    "workers": 2,
+    "in": {
+     "barley": 3
+    },
+    "out": {
+     "ale": 2
+    },
+    "secs": 14
+   }
+  },
+  "weaver": {
+   "name": "Weaver",
+   "group": "industry",
+   "shape": "house",
+   "w": 5,
+   "h": 4,
+   "tall": 3,
+   "roof": "roof_thatch",
+   "cost": {
+    "log": 10
+   },
+   "work": 40,
+   "storage": 40,
+   "auto": true,
+   "job": {
+    "kind": "craft",
+    "workers": 2,
+    "in": {
+     "wool": 2
+    },
+    "out": {
+     "cloth": 1
+    },
+    "secs": 12
+   }
+  },
+  "carpenter": {
+   "name": "Carpenter",
+   "group": "industry",
+   "shape": "house",
+   "w": 5,
+   "h": 4,
+   "tall": 3,
+   "roof": "roof_plank",
+   "cost": {
+    "log": 10,
+    "stone": 4
+   },
+   "work": 40,
+   "storage": 40,
+   "auto": true,
+   "job": {
+    "kind": "craft",
+    "workers": 2,
+    "in": {
+     "plank": 3
+    },
+    "out": {
+     "furniture": 1
+    },
+    "secs": 16
+   }
+  },
+  "goldsmith": {
+   "name": "Goldsmith",
+   "group": "industry",
+   "shape": "house",
+   "w": 5,
+   "h": 4,
+   "tall": 3,
+   "roof": "roof_tile",
+   "cost": {
+    "log": 8,
+    "stone": 12
+   },
+   "work": 40,
+   "storage": 40,
+   "auto": true,
+   "job": {
+    "kind": "craft",
+    "workers": 2,
+    "in": {
+     "gold_ore": 2,
+     "coal": 1
+    },
+    "out": {
+     "jewelry": 1
+    },
+    "secs": 20
+   },
+   "chimney": true
+  },
+  "farm": {
+   "name": "Grain farm",
+   "group": "food",
+   "shape": "farm",
+   "w": 12,
+   "h": 9,
+   "tall": 3,
+   "roof": "roof_thatch",
+   "cost": {
+    "log": 10
+   },
+   "work": 35,
+   "storage": 40,
+   "auto": true,
+   "crop": "crop",
+   "field": true,
+   "job": {
+    "kind": "farm",
+    "workers": 3,
+    "makes": "grain",
+    "per": 2,
+    "secs": 5,
+    "regrow": 2400
+   }
+  },
+  "barley_farm": {
+   "name": "Barley farm",
+   "group": "food",
+   "shape": "farm",
+   "w": 12,
+   "h": 9,
+   "tall": 3,
+   "roof": "roof_thatch",
+   "cost": {
+    "log": 10
+   },
+   "work": 35,
+   "storage": 40,
+   "auto": true,
+   "crop": "crop",
+   "field": true,
+   "job": {
+    "kind": "farm",
+    "workers": 2,
+    "makes": "barley",
+    "per": 2,
+    "secs": 5,
+    "regrow": 2600
+   }
+  },
+  "pasture": {
+   "name": "Sheep pasture",
+   "group": "food",
+   "shape": "pasture",
+   "w": 12,
+   "h": 10,
+   "tall": 2,
+   "roof": "roof_thatch",
+   "cost": {
+    "log": 12
+   },
+   "work": 30,
+   "storage": 30,
+   "auto": true,
+   "job": {
+    "kind": "herd",
+    "workers": 1,
+    "makes": "wool",
+    "per": 2,
+    "secs": 18
+   }
+  },
+  "house": {
+   "name": "House",
+   "group": "homes",
+   "shape": "house",
+   "w": 6,
+   "h": 5,
+   "tall": 4,
+   "roof": "roof_tile",
+   "cost": {
+    "plank": 10,
+    "stone": 8
+   },
+   "work": 55,
+   "houses": 7,
+   "level": 3,
+   "home": true
+  },
+  "townhouse": {
+   "name": "Townhouse",
+   "group": "homes",
+   "shape": "house",
+   "w": 6,
+   "h": 6,
+   "tall": 6,
+   "roof": "roof_slate",
+   "cost": {
+    "plank": 14,
+    "stone": 14,
+    "iron": 2
+   },
+   "work": 70,
+   "houses": 10,
+   "level": 4,
+   "home": true
+  },
+  "manor": {
+   "name": "Manor",
+   "group": "homes",
+   "shape": "house",
+   "w": 9,
+   "h": 8,
+   "tall": 7,
+   "roof": "roof_slate",
+   "cost": {
+    "plank": 24,
+    "stone": 24,
+    "iron": 4,
+    "furniture": 2
+   },
+   "work": 100,
+   "houses": 14,
+   "level": 5,
+   "home": true
+  },
+  "market": {
+   "name": "Market",
+   "group": "services",
+   "shape": "market",
+   "w": 8,
+   "h": 6,
+   "tall": 2,
+   "roof": "canvas",
+   "cost": {
+    "log": 10,
+    "plank": 4
+   },
+   "work": 30,
+   "cover": {
+    "market": 60
+   },
+   "auto": true
+  },
+  "tavern": {
+   "name": "Tavern",
+   "group": "services",
+   "shape": "house",
+   "w": 6,
+   "h": 5,
+   "tall": 4,
+   "roof": "roof_tile",
+   "cost": {
+    "plank": 10,
+    "stone": 6
+   },
+   "work": 40,
+   "cover": {
+    "tavern": 55
+   },
+   "auto": true
+  },
+  "healer": {
+   "name": "Healer",
+   "group": "services",
+   "shape": "house",
+   "w": 4,
+   "h": 4,
+   "tall": 3,
+   "roof": "roof_thatch",
+   "cost": {
+    "log": 8
+   },
+   "work": 25,
+   "cover": {
+    "health": 50
+   },
+   "auto": true
+  },
+  "garden": {
+   "name": "Garden",
+   "group": "beauty",
+   "shape": "garden",
+   "w": 5,
+   "h": 5,
+   "tall": 0,
+   "cost": {
+    "log": 2
+   },
+   "work": 10,
+   "beauty": 3,
+   "auto": true
+  },
+  "fountain": {
+   "name": "Fountain",
+   "group": "beauty",
+   "shape": "fountain",
+   "w": 3,
+   "h": 3,
+   "tall": 1,
+   "cost": {
+    "stone": 10
+   },
+   "work": 20,
+   "beauty": 5,
+   "auto": true
+  },
+  "statue": {
+   "name": "Statue",
+   "group": "beauty",
+   "shape": "statue",
+   "w": 2,
+   "h": 2,
+   "tall": 4,
+   "cost": {
+    "stone": 14
+   },
+   "work": 25,
+   "beauty": 6
+  },
+  "veg_plot": {
+   "name": "Vegetable plot",
+   "group": "food",
+   "shape": "farm",
+   "w": 9,
+   "h": 7,
+   "tall": 3,
+   "roof": "roof_thatch",
+   "cost": {
+    "log": 6
+   },
+   "work": 25,
+   "storage": 40,
+   "auto": true,
+   "crop": "crop",
+   "field": true,
+   "job": {
+    "kind": "farm",
+    "workers": 2,
+    "makes": "vegetables",
+    "per": 3,
+    "secs": 4,
+    "regrow": 1500
+   }
   }
  },
  "start": {
@@ -416,7 +1026,7 @@
   "plotSearch": 70,
   "plotSetback": 1,
   "pathWear": 6,
-  "builderCarry": 4,
+  "builderCarry": 8,
   "haulAt": 6,
   "haulCarry": 6,
   "remoteAt": 90
@@ -468,5 +1078,85 @@
  "townScan": 260,
  "scoutRadius": 110,
  "scoutCost": 20,
- "extras": []
+ "extras": [],
+ "homes": {
+  "_doc": "House levels, lowest first. needs = what a home of that level must have to stay at it (and to reach it from the level below). cover needs come from a service building in reach; goods are eaten from the town stock each day per household. Losing a need for `dropDays` days drops the level.",
+  "ladder": [
+   "tent",
+   "hut",
+   "cottage",
+   "house",
+   "townhouse",
+   "manor"
+  ],
+  "needs": {
+   "tent": {},
+   "hut": {
+    "cover": [
+     "water"
+    ]
+   },
+   "cottage": {
+    "cover": [
+     "water"
+    ],
+    "food": 1
+   },
+   "house": {
+    "cover": [
+     "water",
+     "market",
+     "faith"
+    ],
+    "food": 2
+   },
+   "townhouse": {
+    "cover": [
+     "water",
+     "market",
+     "faith",
+     "tavern"
+    ],
+    "food": 2,
+    "goods": {
+     "bread": 0.3,
+     "ale": 0.3,
+     "cloth": 0.2
+    }
+   },
+   "manor": {
+    "cover": [
+     "water",
+     "market",
+     "faith",
+     "tavern",
+     "health"
+    ],
+    "food": 3,
+    "goods": {
+     "bread": 0.4,
+     "ale": 0.4,
+     "cloth": 0.3,
+     "furniture": 0.1,
+     "jewelry": 0.05
+    },
+    "safety": 0.5
+   }
+  },
+  "dropDays": 2,
+  "mergeAt": [
+   "house",
+   "townhouse"
+  ],
+  "tax": {
+   "low": 0.5,
+   "normal": 1,
+   "high": 1.6
+  },
+  "taxMood": {
+   "low": 0.08,
+   "normal": 0,
+   "high": -0.15
+  }
+ }
 }

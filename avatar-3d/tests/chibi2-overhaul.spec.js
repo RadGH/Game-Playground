@@ -105,15 +105,15 @@ test('every clip in every hold builds finite keyframes', async ({ page }) => {
   expect(bad).toEqual([]);
 });
 
-test('the avatar page leads with Chibi 2, marks the others deprecated, and the race picker works', async ({ page }) => {
+test('the avatar page leads with Chibi 2, lists the older systems in the Archive menu, and the race picker works', async ({ page }) => {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(() => { try { localStorage.clear(); } catch {} });
   await page.goto('/avatar-3d/');
   await page.waitForFunction(() => window.avatar3d && !window.avatar3d.isBuilding() && window.avatar3d.character?.skeleton, null, { timeout: 60000 });
   expect(await page.evaluate(() => window.avatar3d.mode)).toBe('chibi2');
-  await expect(page.getByRole('button', { name: 'Chibi (procedural) · deprecated' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Quaternius · deprecated' })).toBeVisible();
+  // (2026-11-03: the deprecated-mode buttons are long gone; the older systems live in the page menu's Archive group)
+  await expect(page.locator('.a3-nav-group[data-group="older"] a[href="chibi1.html"]')).toHaveCount(1);
   const human = await page.evaluate(() => window.avatar3d.character.metrics().height);
   await page.locator('select').filter({ has: page.locator('option[value="giant"]') }).selectOption('giant');
   await page.waitForFunction(h => !window.avatar3d.isBuilding() && window.avatar3d.character?.metrics().height > h * 1.2, human, { timeout: 30000 });

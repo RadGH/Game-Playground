@@ -4,9 +4,9 @@ test('Avatar 3D switches versions, reports both builds, and opens the metric fit
   const errors=[]; page.on('pageerror',e=>errors.push(e.message));
   await page.goto('avatar-3d/?v=2.5');
   await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('bones'));
-  await page.getByRole('button',{name:'2.6',exact:true}).click();
+  await page.getByRole('button',{name:'Chibi 2.6',exact:true}).click();
   await page.waitForFunction(()=>new URL(location.href).searchParams.get('v')==='2.6' && document.querySelector('#status')?.textContent.includes('Chibi 2.6:'));
-  const headDial=page.locator('.knob').filter({hasText:'headSize'}).locator('input');
+  const headDial=page.locator('.knob').filter({hasText:'Head size'}).locator('input');
   const beforeHead=await page.evaluate(()=>({height:window.avatar3d.character.metrics().totalHeight,headHeight:window.avatar3d.character.metrics().headHeight,x:window.avatar3d.character.parts.eyeL.position.x}));
   await headDial.evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));});
   await page.waitForTimeout(600);

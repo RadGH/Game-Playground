@@ -306,3 +306,25 @@ Parked: co-op, research gating switched on, seasons, cultures for the player.
   - open every layer and screen;
   - look at the screenshots.
 - After each milestone: run `tools/publish-stable.sh`, then send the LAN link `http://<LAN IP>:8400/prototypes/stoneward/` (https :8442 for a controller).
+
+## 6. Build status (2026-11-04)
+
+All milestones M0–M12 are built on the `chibi26` branch of the playground repo. 73 node tests pass. README.md
+documents each system.
+
+M9 (powers) and M10 (trains) were built by helper agents in worktrees and then merged.
+
+**Not done, or done more simply than the plan said:**
+
+| Item | Where it stands |
+|---|---|
+| Listing on games.radgh.com | Ask Radley (game standards: new games are never listed automatically). |
+| Stable server publish | `tools/publish-stable.sh` refuses: 3 avatar-3d unit tests from another session's chibi26 work fail. Not Stoneward. Not forced. |
+| Data layers on the globe | The globe shows towns, borders, night lights, routes and armies. Safety, water and the other coverage layers show on the flat map only. |
+| Rival towns | Ledgers drawn as real cells, not full cell-level towns running the town system. That system's stock is kingdom-wide, so rivals need their own stock first. |
+| Route priority | Stored and shown, but has no effect: routes don't share a cart pool. |
+| Commuters | Commuters fill open jobs in linked towns. Riding the train itself is not simulated: they walk. |
+| Research and tiers | Wired and tested, but OFF (owner). There is no research screen until gating is switched on. |
+| Ally help in battle | Allies trade and share roads; "send help" was not chosen by the owner. |
+
+**Parked (§7):** co-op, gating switched on, seasons, player cultures.

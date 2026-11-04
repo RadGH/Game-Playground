@@ -40,7 +40,8 @@ export function createNav(sim) {
    * Fastest path from (sx, sy) to (tx, ty). Returns { path: [[x, y], ...] (start excluded), cost } or
    * null. `near` = stop when within that many cells of the target (so you can walk UP TO a building).
    */
-  function find(sx, sy, tx, ty, { near = 0, maxNodes = 30000 } = {}) {
+  function find(sx, sy, tx, ty, { near = 0, maxNodes = 30000, costFn = cost, wrapW = W } = {}) {
+    const W = wrapW;
     sx = Math.floor(sx); sy = Math.floor(sy); tx = Math.floor(tx); ty = Math.floor(ty);
     // bring the target to the copy nearest the start
     while (tx - sx > W / 2) tx -= W; while (sx - tx > W / 2) tx += W;
@@ -60,13 +61,13 @@ export function createNav(sim) {
       for (let d = 0; d < 8; d++) {
         const nx = x + DX[d], ny = y + DY[d];
         if (nx < ox || ny < oy || nx >= ox + S || ny >= oy + S) continue;
-        let c = cost(nx, ny);
+        let c = costFn(nx, ny);
         if (!isFinite(c)) {
           // the target cell itself may be solid (a building): allow stepping onto it as the last step
           if (!(nx === tx && ny === ty)) continue;
           c = 1;
         }
-        if (d >= 4) { if (!isFinite(cost(x + DX[d], y)) || !isFinite(cost(x, y + DY[d]))) continue; c *= 1.414; }
+        if (d >= 4) { if (!isFinite(costFn(x + DX[d], y)) || !isFinite(costFn(x, y + DY[d]))) continue; c *= 1.414; }
         const nk = key(nx, ny), ng = gk + c;
         if (ng < (g.get(nk) ?? Infinity)) { g.set(nk, ng); from.set(nk, k); open.push(nk, ng + h(nx, ny)); }
       }
@@ -78,5 +79,28 @@ export function createNav(sim) {
     return { path, cost: g.get(found) };
   }
 
-  return { find, cost };
+  /**
+   * Long trips (a mine 1-2 km out): the same search on 4x4-cell TILES. A tile costs what its
+   * cheapest sampled cell costs (a road through it counts), times `offroad` when no road crosses
+   * it — carts crawl on grass. Returns { path: [[x, y], ...] tile centres, cost } or null.
+   */
+  const T = 4;
+  function tileCost(tx, ty, offroad) {
+    let best = Infinity, road = false;
+    for (const [ox, oy] of [[1, 1], [2, 2], [3, 1], [1, 3], [2, 0], [0, 2]]) {
+      const x = tx * T + ox, y = ty * T + oy;
+      const c = cost(x, y);
+      if (c < best) best = c;
+      const p = sim.cell(x, y);
+      if (p && (M.flag.road[p.c.ground[p.i]] || p.c.mat[p.i] === M.id.bridge)) road = true;
+    }
+    return road ? best : best * offroad;
+  }
+  function findLong(sx, sy, tx, ty, { offroad = 1, maxNodes = 60000 } = {}) {
+    const a = find(Math.floor(sx / T), Math.floor(sy / T), Math.floor(tx / T), Math.floor(ty / T), { near: 1, maxNodes, costFn: (x, y) => tileCost(x, y, offroad), wrapW: W / T });
+    if (!a) return null;
+    return { path: a.path.map(([x, y]) => [x * T + 2, y * T + 2]), cost: a.cost * T };
+  }
+
+  return { find, findLong, cost };
 }

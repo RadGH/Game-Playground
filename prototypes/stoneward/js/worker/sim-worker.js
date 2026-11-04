@@ -15,7 +15,7 @@ import { generateMacro } from '../planet/macro.js';
 import { LAYERS } from '../planet/chunkgen.js';
 import { compileMaterials } from '../sim/materials.js';
 import { createSim, TICKS_PER_SEC } from '../sim/sim.js';
-import { createTown } from '../sim/town/town.js';
+import { addSystems, viewOf } from '../sim/world-systems.js';
 import { saveSim, loadInto } from '../sim/save.js';
 import { blankChunk } from '../planet/chunkgen.js';
 
@@ -47,7 +47,7 @@ function loop() {
     if (!c) { pageHas.delete(key); continue; }
     if (c.version !== v) { c.dirty = false; list.push(payload(c, transfer)); }
   }
-  const town = sim.town ? sim.town.view(viewCells) : null;
+  const town = viewOf(sim, viewCells);
   self.postMessage({ t: 'tick', clock: { tick: sim.tick, daylight: sim.daylight(), tod: sim.timeOfDay(), wind: sim.wind, speed, ms: tickMs }, list, town, said: said.splice(0) }, transfer);
 }
 
@@ -61,7 +61,7 @@ self.onmessage = e => {
       sim = createSim({ macro, M, seed: m.settings.seed });
       settings = m.settings;
       if (m.save) loadInto(sim, m.save, blankChunk);
-      if (m.buildings) { sim.town = createTown(sim, m.buildings); sim.systems.push(sim.town); }
+      if (m.buildings) addSystems(sim, m.buildings);
       const out = {
         seed: macro.seed, width: macro.width, height: macro.height, macroCell: macro.macroCell, mw: macro.mw, mh: macro.mh,
         sea: macro.sea, top: macro.top, iceRows: macro.iceRows,

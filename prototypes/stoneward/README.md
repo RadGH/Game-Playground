@@ -19,7 +19,8 @@ Guards patrol, walls are drawn as lines and crack and fall, rivals rise, and rul
 | M0 Planet | done 2026-11-03: seamless macro map in 6 sizes, chunks made on demand, 3/4 painter, zoom to globe |
 | M1 Cells in 3/4 | done 2026-11-03: fire, heat, water/lava flow, vents that erupt, lava + water → obsidian, sim in the worker at 20 ticks/s × speed, glow light + bloom, day/night colour grade |
 | M2 Settlers | done 2026-11-03: land on the globe, keep, migrants, tents → huts → cottages, gatherers, hauling, builders, roads (3 tiers + bridges), worn paths, warehouses + kingdom stock, Build / Roads / Info tabs, saves |
-| M3–M12 | see `docs/PLAN.md` §3 |
+| M3 Harvest & routes | done 2026-11-03: nodes from the macro map, automatic scanning around towns, outposts and scouts, mines on found seams with miners living on site, routes that open by themselves (porters → carts once a road joins up), Routes screen (+cart, vehicle, steer, priority) |
+| M4–M12 | see `docs/PLAN.md` §3 |
 
 ## How the planet works (M0)
 
@@ -167,6 +168,32 @@ live in IndexedDB in 6 slots, with an autosave every 2 minutes and when the tab 
 - **Info tab:** town cards with their stock.
 - **Tapping a building** opens its sheet, with Demolish.
 - **People** are drawn as 1×2-cell figures from the worker's 10 Hz snapshot, eased between snapshots.
+
+## Harvest and routes (M3)
+
+**Nodes** (`js/sim/discover.js`). `generateNodes(macro)` puts iron, coal, granite, gold and crystal seams in
+rocky biomes. They are generated the same way every time, so only the **found** ids are saved. Scanning runs
+every 2 s: towns scan 260 m around them, outposts scan `scan` m, and scouts scan 110 m as they ride. Every town
+keeps one scout riding out toward land with few finds. "Send a scout" (Info) costs 20 gold and rides to the
+spot you tap. Nodes never run out; `rich` 1–3 multiplies output.
+
+**Mines** (`data/buildings.json`, `node: <kind>`). A mine has to sit on a found seam of its kind (the town's
+`build` order checks this, and the ghost snaps to a seam). When it finishes far from every keep (`remoteAt`
+90 m), it is **remote**: its miners move in on site, and town haulers ignore it.
+
+**Routes** (`js/sim/logistics/routes.js`):
+
+- Every remote producer and every outpost gets a route automatically. The destination is the nearest
+  outpost (for a mine near one) or the nearest town store with room.
+- Long paths come from `nav.findLong`: A* on 4×4-cell tiles. A tile with a road costs its road cost; one
+  without costs `offroad` times more for carts.
+- A route starts with **porters**. Once at least 85% of its tiles are road it switches to **handcarts** by
+  itself.
+- Carts really drive the path, load at the source and unload at the destination. Goods join the kingdom
+  stock only on arrival.
+- A full destination sends the route to another store.
+- The Routes screen (Info → Routes) can add or remove carts (costs gold), cycle the vehicle (porter, handcart,
+  ox cart, wagon from `vehicles`), steer through a tapped waypoint, and set a priority.
 
 ## Files
 

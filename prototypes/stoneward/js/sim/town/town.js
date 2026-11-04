@@ -120,6 +120,15 @@ export function createTown(sim, data) {
   function finish(b) {
     b.state = 'up'; b.work = KINDS[b.kind].work;
     stamp(b);
+    const k = KINDS[b.kind];
+    // far from every keep: its goods go home by route, and its workers live on site
+    const keeps = S.buildings.filter(o => o.kind === 'keep');
+    b.remote = !keeps.some(o => dist(o.x, o.y, b.x, b.y) < CFG.remoteAt);
+    if (k.job && (b.remote || k.node)) {
+      const town = S.towns.find(t => t.id === b.town);
+      for (let n = 0; n < k.job.workers; n++) { const p = addPerson(town, b.x + (b.w >> 1) + n - 1, b.y + b.h + 1); p.home = b.id; p.job = b.id; b.workers.push(p.id); }
+      if (b.remote) say(`${k.name} is working. ${k.job.workers} miners moved in.`, 'good', b.x, b.y);
+    }
     sim.events.push({ t: 'built', id: b.id, kind: b.kind, x: b.x, y: b.y });
   }
   function removeBuilding(b) {
@@ -230,7 +239,8 @@ export function createTown(sim, data) {
     return p;
   }
   function goTo(p, x, y, near = 0) {
-    const r = nav.find(p.x, p.y, x, y, { near, maxNodes: 40000 });
+    // long walks (out to a mine) plan on 4 m tiles; short ones cell by cell
+    const r = dist(p.x, p.y, x, y) > 120 ? nav.findLong(p.x, p.y, x, y) : nav.find(p.x, p.y, x, y, { near, maxNodes: 40000 });
     if (!r) return false;
     p.path = r.path; p.pi = 0;
     return true;
@@ -279,7 +289,9 @@ export function createTown(sim, data) {
   /** Find a resource cell for a job within its radius of the building. */
   function findResource(b, kind) {
     const job = KINDS[b.kind].job, R = job.radius;
-    const cx = b.x + (b.w >> 1), cy = b.y + (b.h >> 1);
+    let cx = b.x + (b.w >> 1), cy = b.y + (b.h >> 1);
+    const node = b.node && sim.nodes?.[b.node - 1];
+    if (node) { cx = node.x; cy = node.y; }
     let best = null, bd = Infinity;
     for (let k = 0; k < 220; k++) {
       const a = rng() * Math.PI * 2, r = 3 + rng() * R;
@@ -292,6 +304,7 @@ export function createTown(sim, data) {
       else if (kind === 'quarry') ok = m === M.id.boulder || (!m && (g === M.id.rock || g === M.id.gravel));
       else if (kind === 'fish') ok = m === M.id.water;
       else if (kind === 'hunt') ok = !m && (g === M.id.grass || g === M.id.meadow) && rng() < 0.15;
+      else if (kind === 'mine') ok = !m || m === M.id.boulder;
       if (!ok) continue;
       if (S.people.some(q => q.task?.rx === x && q.task?.ry === y)) continue;
       const d = r; if (d < bd) { bd = d; best = { x, y }; }
@@ -311,6 +324,7 @@ export function createTown(sim, data) {
     } else if (job.kind === 'quarry' && m === M.id.boulder) {
       if (rng() < 0.3) { c.mat[i] = 0; c.tall[i] = 0; c.dirty = true; sim.store.markEdited(c); }
     }
+    if (job.kind === 'mine') { const node = b.node && sim.nodes?.[b.node - 1]; return job.per * (node ? node.rich : 1); }
     return job.per;
   }
   // felled trees grow back after a while (a forester will speed this up later)
@@ -344,7 +358,7 @@ export function createTown(sim, data) {
     // haul a producer's pile home
     let haul = null, hd = Infinity;
     for (const b of S.buildings) {
-      if (b.town !== p.town || b.state !== 'up' || KINDS[b.kind].kingdom || !KINDS[b.kind].job) continue;
+      if (b.town !== p.town || b.state !== 'up' || KINDS[b.kind].kingdom || !KINDS[b.kind].job || b.remote) continue;
       const n = storeUsed(b);
       if (n < CFG.haulAt || (b.hauler && sim.tick - (b.haulTick || 0) < 2400)) continue;
       const d = dist(p.x, p.y, b.x, b.y); if (d < hd) { hd = d; haul = b; }
@@ -600,9 +614,19 @@ export function createTown(sim, data) {
       const k = KINDS[o.kind]; if (!k) return null;
       const town = S.towns.slice().sort((a, b) => dist(o.x, o.y, a.x, a.y) - dist(o.x, o.y, b.x, b.y))[0];
       if (!town) return null;
-      const x = Math.round(o.x - k.w / 2), y = Math.round(o.y - k.h / 2);
+      let x = Math.round(o.x - k.w / 2), y = Math.round(o.y - k.h / 2);
+      let node = null;
+      if (k.node) {
+        node = sim.discover?.nodeAt(o.x, o.y);
+        if (!node || node.kind !== k.node) { say(`A ${k.name.toLowerCase()} has to go on ${sim.discover?.NAMES[k.node] || k.node} you have found.`, 'bad', o.x, o.y); return null; }
+        if (S.buildings.some(b => b.node === node.id)) { say('Something already works that seam.', 'bad', o.x, o.y); return null; }
+        x = node.x - (k.w >> 1); y = node.y + 3;
+        if (!fits(x, y, k.w, k.h, { margin: 0 })) { for (const [ox, oy] of [[0, -k.h - 6], [k.w + 3, -2], [-k.w - 3, -2], [0, 6]]) if (fits(node.x - (k.w >> 1) + ox, node.y + oy, k.w, k.h, { margin: 0 })) { x = node.x - (k.w >> 1) + ox; y = node.y + oy; break; } }
+      }
       if (!fits(x, y, k.w, k.h, { margin: 0 })) { say("That won't fit there.", 'bad', o.x, o.y); return null; }
-      return addBuilding(o.kind, x, y, town.id, { by: 'player' });
+      const b = addBuilding(o.kind, x, y, town.id, { by: 'player' });
+      if (node) b.node = node.id;
+      return b;
     }
     if (o.t === 'demolish') {
       const b = byId.get(o.id); if (!b || b.kind === 'keep') return null;

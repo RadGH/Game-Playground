@@ -30,6 +30,26 @@ export function cells(kind, M, seed = 1) {
       }
       break;
     }
+    case 'fort': {    // a palisade ring with a hut in the middle
+      const wall = id[kind.wall] ?? id.wall_wood;
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
+        const edge = dx === 0 || dy === 0 || dx === w - 1 || dy === h - 1;
+        const gate = dy === h - 1 && Math.abs(dx - (w >> 1)) <= 0;
+        const inner = dx >= 3 && dx <= w - 4 && dy >= 2 && dy <= h - 4;
+        if (edge && !gate) out.push({ dx, dy, mat: wall, tall: T + ((dx + dy) % 2), ground: id.dirt });
+        else if (inner) out.push({ dx, dy, mat: id.roof_plank, tall: 3 + (dy === 3 ? 1 : 0), ground: id.planks });
+        else out.push({ dx, dy, mat: 0, tall: 0, ground: id.dirt });
+      }
+      break;
+    }
+    case 'mine': {    // a timber head-frame over a dark shaft, with a shed
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
+        if (dx < 2 && dy >= 1 && dy <= 2) out.push({ dx, dy, mat: id.crate, tall: dx === 0 && dy === 1 ? 5 : 1, ground: id.gravel });
+        else if (dx >= 2) out.push({ dx, dy, mat: id[kind.roof] ?? id.roof_plank, tall: T + (dy === 1 || dy === 2 ? 1 : 0), ground: id.planks });
+        else out.push({ dx, dy, mat: 0, tall: 0, ground: id.gravel });
+      }
+      break;
+    }
     case 'well': {
       for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) out.push({ dx, dy, mat: id.well, tall: 1, ground: id.cobble });
       break;

@@ -38,7 +38,7 @@ loadNames().catch(() => {});
 
 const app = {
   prefs: { dark: 1, bloom: true, graphics: 'high', slowOnAttack: true, ...store.get('prefs', {}) },
-  layers: store.get('layers', { sites: false }),
+  layers: { sites: false, nodes: true, ...store.get('layers', {}) },
   state: 'title', speed: 1, slot: null, settings: null, macro: null, world: null, people: new Map(),
 };
 let link = null, devTool = null;
@@ -49,6 +49,7 @@ window.gameEye = {
   ask: (q, d) => link?.ask(q, d),
   fly: (x, y, ppc) => app.camera?.flyTo(x, y, ppc, 10),
   found: () => foundHere(),
+  view: () => app.stream?.town,
 };
 
 // ================================================================ title
@@ -210,6 +211,8 @@ async function onTap(p) {
   if (app.state === 'landing') return landingTap(p);
   if (p.globe) { app.camera.flyTo(p.x, p.y, 2.5, 1000); return; }
   if (devTool) { link.send('order', { order: { t: 'poke', kind: devTool, x: Math.floor(p.x), y: Math.floor(p.y), r: 3 } }); return; }
+  if (viaFor) { const id = viaFor; viaFor = null; via = { x: p.x, y: p.y }; setTimeout(() => { via = null; }, 2500); await link.order({ t: 'route.via', route: id, x: p.x, y: p.y }); toast('The route will pass that way.', 'good'); return; }
+  if (scoutPick) { scoutPick = false; const r = await link.order({ t: 'scout', x: p.x, y: p.y }); toast(r?.error || 'A scout rides out.', r?.error ? 'bad' : 'good'); return; }
   const b = await link.ask('building', { x: Math.floor(p.x), y: Math.floor(p.y) });
   if (b) return showBuilding(b);
   const cell = app.stream.cellAt(p.x, p.y);
@@ -261,7 +264,7 @@ function onTick(m) {
 // ================================================================ dock
 const TABS = {
   build: () => {
-    const groups = [['homes', 'Homes'], ['services', 'Services'], ['food', 'Food'], ['extraction', 'Gathering']];
+    const groups = [['homes', 'Homes'], ['services', 'Services'], ['food', 'Food'], ['extraction', 'Gathering'], ['military', 'Outposts']];
     const cur = TABS.build.group || 'services';
     const p = panel('');
     const row = document.createElement('div'); row.className = 'groups';
@@ -292,12 +295,18 @@ const TABS = {
     }
     p.append(hint(roadTool ? 'Drag on the map to lay it. Faster roads mean quicker trips.' : 'Houses grow along roads, and people move faster on better ones.'));
   },
-  layers: () => panel(`<h3>Map layers</h3>`, [toggle('Good places to settle', 'sites')]),
+  layers: () => panel(`<h3>Map layers</h3>`, [toggle('Good places to settle', 'sites'), toggle('Found resources', 'nodes')]),
   globe: () => panel(`<h3>Globe</h3><p>Pinch out or press Q to see the whole world.</p>`, [btn('Zoom out to the globe', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, c.minPpc(), 900); }), btn('Back to the ground', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, 2.5, 900); })]),
   info: () => {
+    const sub = TABS.info.sub || 'kingdom';
+    const head = document.createElement('div'); head.className = 'groups';
+    for (const [k, name] of [['kingdom', 'Kingdom'], ['routes', 'Routes']]) { const b = btn(name, () => { TABS.info.sub = k; TABS.info(); }); b.classList.toggle('on', k === sub); head.append(b); }
+    if (sub === 'routes') return routesPanel(head);
     const t = app.stream?.town; const m = app.macro;
     const size = settingsData.sizes.find(s => s.width === m.width)?.name || '';
-    const p = panel(`<h3>${esc(app.settings.name)}</h3><p>${size} world · ${(m.width / 1000).toFixed(0)} km around</p>`);
+    const p = panel('');
+    p.append(head);
+    p.insertAdjacentHTML('beforeend', `<h3>${esc(app.settings.name)}</h3><p>${size} world · ${(m.width / 1000).toFixed(0)} km around · ${t?.found ?? 0} finds</p>`);
     for (const town of t?.towns || []) {
       const c = document.createElement('div'); c.className = 'card';
       const goods = Object.entries(town.stock).filter(([, n]) => n > 0).map(([g, n]) => `<span>${GOODS[g]?.icon || ''} ${GOODS[g]?.name || g} ${n}</span>`).join('');
@@ -305,6 +314,7 @@ const TABS = {
       c.addEventListener('click', () => app.camera.flyTo(town.x, town.y, 3, 700));
       p.append(c);
     }
+    p.append(btn('Send a scout (🪙 20)', () => { scoutPick = true; toast('Tap where the scout should ride.'); }));
   },
   dev: () => panel('<h3>Test tools</h3><p>Tap the map to use one.</p>', [btn('Night', () => link.send('order', { order: { t: 'time', tod: 0.7 } })), btn('Noon', () => link.send('order', { order: { t: 'time', tod: 0.25 } }))].concat(['fire', 'lava', 'water', null].map(k => { const b = btn(k ? 'Drop ' + k : 'Just look', () => { devTool = k; for (const x of b.parentNode.querySelectorAll('button')) x.classList.toggle('on', x === b); }); b.classList.toggle('on', devTool === k); return b; }))),
 };
@@ -331,6 +341,32 @@ function toggle(label, key) {
   b.classList.toggle('on', !!app.layers[key]); return b;
 }
 
+// ---------------------------------------------------------------- routes screen
+let via = null, viaFor = null, scoutPick = false;
+function routesPanel(head) {
+  const t = app.stream?.town;
+  const p = panel(''); p.append(head);
+  const list = t?.routes || [];
+  if (!list.length) { p.append(hint('No routes yet. Build a mine on a found seam far from town and a route opens by itself once it is working.')); return; }
+  const VEH = buildingsData.vehicles;
+  for (const r of list) {
+    const c = document.createElement('div'); c.className = 'card';
+    const mins = r.secs >= 60 ? `${Math.floor(r.secs / 60)}m${String(r.secs % 60).padStart(2, '0')}s` : `${r.secs}s`;
+    c.innerHTML = `<b>${esc(r.from)} → ${esc(r.to)}</b><span>${mins} a trip · ${r.carts} × ${esc(r.vname)} (${r.carry} each) · road ${r.road}%</span><span>Waiting: ${r.waiting} · delivered ${r.delivered}${r.via ? ' · steered' : ''} · priority ${'★'.repeat(r.priority)}</span>`;
+    const row = document.createElement('div'); row.className = 'row';
+    const kinds = Object.keys(VEH).filter(k => !k.startsWith('_'));
+    row.append(
+      btn(`+ ${VEH[r.vehicle].name.toLowerCase()} 🪙${VEH[r.vehicle].gold}`, async () => { const res = await link.order({ t: 'route.cart', route: r.id }); if (res?.error) toast(res.error, 'bad'); }),
+      btn('−', () => link.order({ t: 'route.less', route: r.id })),
+      btn('Vehicle', () => link.order({ t: 'route.vehicle', route: r.id, vehicle: kinds[(kinds.indexOf(r.vehicle) + 1) % kinds.length] })),
+      btn(r.via ? 'Clear waypoint' : 'Steer', () => { if (r.via) link.order({ t: 'route.via', route: r.id, x: null }); else { viaFor = r.id; toast('Tap a point the route should pass through.'); } }),
+      btn('★', () => link.order({ t: 'route.priority', route: r.id })),
+      btn('Show', () => app.camera.flyTo(r.fx, r.fy, 2.5, 700)),
+    );
+    c.append(row); p.append(c);
+  }
+}
+
 // ---------------------------------------------------------------- build ghost
 let ghost = null;
 function startGhost(kind) {
@@ -343,13 +379,25 @@ function startGhost(kind) {
     move: p => moveGhost(p),
     up: async () => {
       if (!ghost) return;
-      const r = await link.order({ t: 'build', kind: ghost.kind, x: ghost.x + ghost.w / 2, y: ghost.y + ghost.h / 2 });
+      const at = ghost.snap || { x: ghost.x + ghost.w / 2, y: ghost.y + ghost.h / 2 };
+      const r = await link.order({ t: 'build', kind: ghost.kind, x: at.x, y: at.y });
       if (r) toast(`${KINDS[ghost.kind].name} planned.`, 'good');
     },
   });
   TABS.build();
 }
-function moveGhost(p) { ghost.x = Math.round(p.x - ghost.w / 2); ghost.y = Math.round(p.y - ghost.h / 2); checkGhost(); }
+function moveGhost(p) {
+  ghost.x = Math.round(p.x - ghost.w / 2); ghost.y = Math.round(p.y - ghost.h / 2);
+  const need = KINDS[ghost.kind].node;
+  if (need) {
+    // a mine snaps to the nearest found seam of its kind
+    let best = null, bd = 40;
+    for (const [, kind, x, y] of app.stream.town?.nodes || []) { if (kind !== need) continue; const d = Math.hypot(near(x, p.x, app.world.W) - p.x, y - p.y); if (d < bd) { bd = d; best = { x, y }; } }
+    ghost.snap = best;
+    if (best) { ghost.x = best.x - (ghost.w >> 1); ghost.y = best.y + 3; }
+  }
+  checkGhost();
+}
 async function checkGhost() {
   if (!ghost) return;
   const g = ghost, key = g.x + ',' + g.y;
@@ -464,11 +512,37 @@ function sprites(cam) {
     if (carry) out.push([sx + 0.6, sy + 0.5, 0.7, 0.7, 0.55, 0.38, 0.2, 1]);
   }
   app.people = next;
+  // carts: a box with wheels (porters are people with packs); scouts on horseback
+  for (const [x, y, load, cart] of t.carts || []) {
+    const sx = near(x, cam.x, W);
+    if (cart) { out.push([sx - 1.2, y - 1.6, 2.4, 1.3, 0.55, 0.38, 0.22, 1]); out.push([sx - 1, y - 0.4, 0.7, 0.7, 0.2, 0.15, 0.1, 1]); out.push([sx + 0.4, y - 0.4, 0.7, 0.7, 0.2, 0.15, 0.1, 1]); if (load) out.push([sx - 1, y - 2.3, 2, 0.8, 0.35, 0.3, 0.28, 1]); }
+    else { out.push([sx - 0.5, y - 1.1, 1, 1.1, 0.5, 0.4, 0.3, 1]); out.push([sx - 0.4, y - 2, 0.8, 0.9, 0.93, 0.78, 0.62, 1]); if (load) out.push([sx - 1.1, y - 1.6, 0.8, 1, 0.45, 0.3, 0.18, 1]); }
+  }
+  for (const [x, y] of t.scouts || []) {
+    const sx = near(x, cam.x, W);
+    out.push([sx - 1.2, y - 1.2, 2.4, 1.1, 0.42, 0.28, 0.18, 1]);
+    out.push([sx - 0.4, y - 2.4, 0.8, 1.2, 0.25, 0.5, 0.3, 1]);
+  }
   return out;
 }
+const NODE_COL = { iron: [0.78, 0.45, 0.32], coal: [0.15, 0.15, 0.17], granite: [0.75, 0.75, 0.78], gold: [1, 0.82, 0.25], crystal: [0.65, 0.45, 1] };
 function overlay(cam) {
   const out = [];
   const W = app.world.W;
+  const t = app.stream.town;
+  if (t && (app.layers.nodes ?? true)) {
+    // found resource nodes: a ring and a marker, readable from far out
+    const s = Math.max(1, 3 / cam.ppc);
+    for (const [, kind, x, y, rich, r] of t.nodes || []) {
+      const c = NODE_COL[kind] || [1, 1, 1];
+      const nx = near(x, cam.x, W);
+      if (cam.ppc > 1.2) for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; out.push([nx + Math.cos(a) * r - 0.5, y + Math.sin(a) * r - 0.5, 1, 1, ...c, 0.55]); }
+      out.push([nx - 2 * s, y - 2 * s, 4 * s, 4 * s, 0, 0, 0, 0.5]);
+      out.push([nx - 1.5 * s, y - 1.5 * s, 3 * s, 3 * s, ...c, 0.95]);
+      for (let k = 1; k < rich; k++) out.push([nx - 1.5 * s + (k - 1) * 2 * s, y + 2 * s, 1.4 * s, 1.4 * s, 1, 0.9, 0.5, 0.95]);
+    }
+  }
+  if (via) out.push([near(via.x, cam.x, W) - 2, via.y - 2, 4, 4, 1, 0.9, 0.3, 0.6]);
   if (ghost) {
     const c = ghost.ok ? [0.4, 0.9, 0.4, 0.35] : [0.95, 0.3, 0.25, 0.35];
     out.push([near(ghost.x, cam.x, W), ghost.y, ghost.w, ghost.h, ...c]);

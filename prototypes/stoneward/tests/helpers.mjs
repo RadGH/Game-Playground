@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { generateMacro } from '../js/planet/macro.js';
 import { compileMaterials } from '../js/sim/materials.js';
 import { createSim } from '../js/sim/sim.js';
-import { createTown } from '../js/sim/town/town.js';
+import { addSystems } from '../js/sim/world-systems.js';
 
 const here = new URL('..', import.meta.url).pathname;
 export const load = f => JSON.parse(readFileSync(here + 'data/' + f));
@@ -19,8 +19,7 @@ export function bestSite(macro) {
 export function townSim({ seed = 7, width = 4096 } = {}) {
   const macro = generateMacro({ seed, width });
   const sim = createSim({ macro, M });
-  sim.town = createTown(sim, BUILDINGS);
-  sim.systems.push(sim.town);
+  addSystems(sim, BUILDINGS);
   const s = bestSite(macro);
   const town = sim.order({ t: 'found', x: s.x, y: s.y, name: 'Testhold' });
   return { sim, town, macro };

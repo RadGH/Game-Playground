@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { townSim, days, M, BUILDINGS } from './helpers.mjs';
 import { saveSim, loadInto } from '../js/sim/save.js';
 import { createSim } from '../js/sim/sim.js';
-import { createTown } from '../js/sim/town/town.js';
+import { addSystems } from '../js/sim/world-systems.js';
 import { blankChunk } from '../js/planet/chunkgen.js';
 
 test('a founded town grows by itself: settlers, homes, workplaces', () => {
@@ -49,7 +49,7 @@ test('a save puts back the same town and the same changed ground', () => {
   const save = JSON.parse(JSON.stringify(saveSim(sim, { seed: 11 })));
   const sim2 = createSim({ macro, M });
   loadInto(sim2, save, blankChunk);
-  sim2.town = createTown(sim2, BUILDINGS); sim2.systems.push(sim2.town);
+  addSystems(sim2, BUILDINGS);
   assert.equal(sim2.tick, sim.tick);
   assert.equal(sim2.town.state.people.length, sim.town.state.people.length);
   assert.equal(sim2.town.state.buildings.length, sim.town.state.buildings.length);

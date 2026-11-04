@@ -92,3 +92,12 @@ test('a fountain holds still water inside a stone rim', async () => {
   assert.ok(list.some(p => p.mat === M.id.pool), 'water in it');
   assert.ok(!M.liquid[M.id.pool], 'and the water never runs out of the basin');
 });
+
+test('a lakeside town keeps its streets on land: no grid of bridges across the water', () => {
+  const { sim, town } = townSim({ seed: 11 });
+  days(sim, 3);
+  let br = 0;
+  for (let dy = -160; dy <= 160; dy++) for (let dx = -160; dx <= 160; dx++) { const p = sim.cell(town.x + dx, town.y + dy); if (p && p.c.mat[p.i] === M.id.bridge) br++; }
+  assert.ok(br < 40, `bridge cells near town: ${br} (a stream crossing or two, not a paved lake)`);
+  assert.ok(sim.state.town.people.length > 100, 'and the town still grows');
+});

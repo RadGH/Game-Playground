@@ -82,10 +82,17 @@ export function cells(kind, M, seed = 1) {
       }
       break;
     }
-    case 'fountain': {
+    case 'fountain': {   // a stone rim around still water, a statue spouting in the middle of big ones
+      const rim = id.basin ?? id.well, pool = id.pool ?? id.water;
+      const cx = (w - 1) / 2, cy = (h - 1) / 2;
       for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
-        const mid = dx === (w >> 1) && dy === (h >> 1);
-        out.push({ dx, dy, mat: mid ? id.statue : id.well, tall: mid ? 2 : 1, ground: id.cobble });
+        const edge = dx === 0 || dy === 0 || dx === w - 1 || dy === h - 1;
+        const mid = Math.abs(dx - cx) < 0.6 && Math.abs(dy - cy) < 0.6;
+        const corner = (dx === 0 || dx === w - 1) && (dy === 0 || dy === h - 1) && w > 3;
+        if (corner) out.push({ dx, dy, mat: 0, tall: 0, ground: id.cobble });
+        else if (mid && w >= 5) out.push({ dx, dy, mat: id.statue, tall: T + 2, ground: id.cobble });
+        else if (mid) out.push({ dx, dy, mat: pool, tall: 0, ground: id.cobble });          // a small basin: all water
+        else out.push({ dx, dy, mat: edge ? rim : pool, tall: edge && dy < h - 1 ? 1 : 0, ground: id.cobble });   // the south lip is flat so the water behind it shows in the 3/4 view
       }
       break;
     }

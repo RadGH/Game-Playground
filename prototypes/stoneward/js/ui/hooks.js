@@ -8,10 +8,11 @@
 //   hooks.tap.push(async (p, ui) => true|false)    first one returning true eats the tap
 //   hooks.tick.push((msg, ui) => {})               every sim message (≈10 a second)
 //   hooks.keys.push((e, ui) => true|false)         keydown in the game
+//   hooks.screen.push((cam, out, ui, dpr, vw, vh) => {})  quads in SCREEN device pixels (map view only)
 //   hooks.infoTabs.push({ id, label, render(ui, head) })   a sub-tab of Info
 //
 // ui (filled by main.js): app, link(), toast, panel, btn, hint, sheet, esc, near, camera(), data,
 // setTool(t), M, refreshDock().
 
-export const hooks = { tabs: [], overlay: [], sprites: [], tap: [], tick: [], keys: [], infoTabs: [] };
+export const hooks = { tabs: [], overlay: [], sprites: [], tap: [], tick: [], keys: [], infoTabs: [], screen: [] };
 export const ui = {};

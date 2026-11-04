@@ -923,12 +923,36 @@ export function createTown(sim, data) {
     if (sim.tick % 100 === 0) stepRegrow();
     if (sim.tick % 600 === 300) hamlets();
     // buildings that burned or broke: under half their cells left → gone
-    if (sim.tick % 60 === 0) for (const b of [...S.buildings]) if (b.state === 'up' && !S.buildings.some(o => o.upgradeOf === b.id) && !intact(b)) { say(`${KINDS[b.kind].name} was lost.`, 'bad', b.x, b.y); if (b.kind === 'keep') { b.state = 'site'; b.work = 0; } else removeBuilding(b); }
+    if (sim.tick % 60 === 0) for (const b of [...S.buildings]) if (b.state === 'up' && !S.buildings.some(o => o.upgradeOf === b.id) && !intact(b)) { say(`${KINDS[b.kind].name} was lost: ${lostWhy(b)}.`, 'bad', b.x + (b.w >> 1), b.y + (b.h >> 1)); if (b.kind === 'keep') { b.state = 'site'; b.work = 0; } else removeBuilding(b); }
+  }
+  // Only the cells the blueprint actually BUILDS count (not the open ground of a market, the empty
+  // rows of a field, a paddock's grass or crops that get harvested). Counting every footprint cell
+  // made a market, pasture, dock or a harvested vegetable plot "lost" with nothing wrong at all.
+  const solidCache = new Map();
+  function solidCells(b) {
+    const key = b.id + ':' + b.kind + ':' + b.w + 'x' + b.h;
+    let list = solidCache.get(key);
+    if (!list) { list = blueprint(shapeOf(b), M, b.id * 7919).filter(p => p.mat && !p.field && !p.outside); solidCache.set(key, list); if (solidCache.size > 4000) solidCache.clear(); }
+    return list;
   }
   function intact(b) {
-    let n = 0, ok = 0;
-    for (let dy = 0; dy < b.h; dy++) for (let dx = 0; dx < b.w; dx++) { const at = sim.cell(b.x + dx, b.y + dy); if (!at) return true; n++; if (at.c.part[at.i] === b.id && at.c.mat[at.i]) ok++; }
-    return ok >= n * 0.5;
+    const list = solidCells(b); if (!list.length) return true;
+    let ok = 0;
+    for (const p of list) { const at = sim.cell(b.x + p.dx, b.y + p.dy); if (!at) return true; if (at.c.part[at.i] === b.id && at.c.mat[at.i]) ok++; }
+    return ok >= list.length * 0.5;
+  }
+  /** Why a building went: fire, enemies, or it simply fell (cracked by a blast or a quake). */
+  function lostWhy(b) {
+    let fire = 0;
+    for (let dy = -1; dy <= b.h; dy++) for (let dx = -1; dx <= b.w; dx++) {
+      const at = sim.cell(b.x + dx, b.y + dy); if (!at) continue;
+      const { c, i } = at;
+      if ((c.flag[i] & 1) || c.mat[i] === M.id.fire || c.ground[i] === M.id.scorched || c.mat[i] === M.id.ash) fire++;
+    }
+    if (fire > 2) return 'it burned down';
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    if (sim.military?.enemiesNear?.(cx, cy, 30)) return 'enemies tore it down';
+    return 'it was knocked down';
   }
 
   // ------------------------------------------------------------------ orders + views for the page

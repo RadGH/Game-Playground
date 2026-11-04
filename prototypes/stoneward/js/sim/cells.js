@@ -82,7 +82,12 @@ export function createCellRules(sim) {
     }
     if (c.flag[i] & WET && rng() < 0.2) { put_out(c, i); return; }
     const g = c.ground[i];
-    const heat = M.fire.heatBase + M.fuel[m] * M.fire.heatPerFuel + (m === ID.fire ? M.fuel[g] * M.fire.heatPerFuel : 0);
+    let heat = M.fire.heatBase + M.fuel[m] * M.fire.heatPerFuel + (m === ID.fire ? M.fuel[g] * M.fire.heatPerFuel : 0);
+    // a WILD fire (far from every town, js/sim/wildfire.js) spreads at a little over half the heat
+    // and burns out twice as fast, so a lightning strike in a distant forest stays a patch, not a
+    // sea of fire that eats the frame rate (play-test 1)
+    const wild = sim.wildfire?.isWild(c);
+    if (wild) { heat *= 0.55; sim.wildfire.count(c, i); if (sim.wildfire.dousing(c) && rng() < 0.08) { put_out(c, i); return; } }
     for (let d = 0; d < 8; d++) {
       if (!nb(c, lx, ly, DX[d], DY[d])) continue;
       if (nc.flag[ni] & BURN) continue;
@@ -91,7 +96,7 @@ export function createCellRules(sim) {
       nc.temp[ni] = t > 255 ? 255 : t;
       if (nc !== c) sim.wake(nc);
     }
-    if (rng() < M.fire.burnRate) c.life[i]--;
+    if (rng() < M.fire.burnRate * (wild ? 2 : 1)) c.life[i]--;
     if (c.life[i] <= 0) burnOut(c, i, m);
     if (rng() < 0.02) sim.events.push({ t: 'smoke', c, i, big: M.fuel[m] > 40 });
   }

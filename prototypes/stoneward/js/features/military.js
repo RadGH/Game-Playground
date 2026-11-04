@@ -68,7 +68,7 @@ hooks.infoTabs.push({
     const t = m.threat;
     const card = document.createElement('div'); card.className = 'card';
     const lvl = Math.min(5, Math.ceil((t?.strength || 0) / 3));
-    card.innerHTML = `<b>Threat ${'█'.repeat(lvl)}${'░'.repeat(5 - lvl)}</b><span>${t ? (t.inSecs > 0 ? `Next raid in about ${fmtSecs(t.inSecs)} · about ${t.strength} raiders${t.toward ? ' · toward ' + ui.esc(t.toward) : ''}` : 'A raid is on now') : 'No raids planned'}</span><span>${m.guards.length} guards · ${m.enemies} enemies about · ${m.lairs.length} known lairs</span>`;
+    card.innerHTML = `<b>Threat ${'█'.repeat(lvl)}${'░'.repeat(5 - lvl)}</b><span>${t ? (t.inSecs > 0 ? `Next raid in about ${fmtSecs(t.inSecs)} · about ${t.strength} raiders${t.from ? ' · from the ' + t.from : ''}${t.toward ? ' · toward ' + ui.esc(t.toward) : ''}` : 'A raid is on now') : 'No raids planned'}</span><span>${m.guards.length} guards · ${m.enemies} enemies about · ${m.lairs.length} known lairs</span>`;
     p.append(card);
     const roster = {}; for (const g of m.guards) roster[g.kind] = (roster[g.kind] || 0) + 1;
     if (m.guards.length) { const c = document.createElement('div'); c.className = 'card'; c.innerHTML = `<b>Roster</b><span>${Object.entries(roster).map(([k, n]) => `${n} ${ui.data.guards[k].name.toLowerCase()}${n > 1 ? 's' : ''}`).join(' · ')}</span>`; p.append(c); }
@@ -84,6 +84,32 @@ hooks.tick.push((msg, ui) => {
   const m = msg.town?.military;
   for (const e of msg.said || []) if (e.warn) showBanner(ui, e);
   if (msg.attack && ui.app.prefs.slowOnAttack && ui.app.speed > 1) ui.setSpeed?.(1);
+});
+// ---- enemies near your towns: a ⚔ pill in the top bar (tap to look at the next one) and arrows at
+// the screen edge pointing at any that are off screen
+let pill = null, pillIdx = 0;
+hooks.tick.push((msg, ui) => {
+  const near = ui.app.stream?.town?.military?.near || [];
+  if (!pill) {
+    pill = document.createElement('button'); pill.className = 'icon-btn enemy-pill hidden';
+    pill.addEventListener('click', () => { const list = ui.app.stream?.town?.military?.near || []; if (!list.length) return; const [x, y] = list[pillIdx++ % list.length]; ui.camera()?.flyTo(x, y, Math.max(2.5, ui.camera().cam.ppc), 700); });
+    document.querySelector('#btn-speed')?.before(pill);
+  }
+  pill.classList.toggle('hidden', !near.length);
+  pill.textContent = '⚔ ' + near.length;
+  pill.title = `${near.length} enemies near your towns — tap to look`;
+});
+hooks.screen.push((cam, out, ui, dpr, vw, vh) => {
+  const near = ui.app.stream?.town?.military?.near || []; if (!near.length) return;
+  const W = ui.app.world.W, m = 22 * dpr, s = 9 * dpr;
+  for (const [x, y] of near) {
+    const sx = (ui.near(x, cam.x, W) - cam.x) * cam.ppc * dpr, sy = (y - cam.y) * cam.ppc * dpr;
+    if (Math.abs(sx) < vw / 2 - m && Math.abs(sy) < vh / 2 - m) continue;          // on screen: no arrow
+    const k = Math.min((vw / 2 - m) / Math.max(1e-6, Math.abs(sx)), (vh / 2 - m - 60 * dpr) / Math.max(1e-6, Math.abs(sy)));
+    const ex = vw / 2 + sx * k, ey = vh / 2 + sy * k, a = Math.atan2(sy, sx);
+    // a short red arrow: three squares stepping toward the enemy
+    for (let i = 0; i < 3; i++) { const d = (i - 1) * s * 0.9, sz = s * (1 - i * 0.25); out.push([ex + Math.cos(a) * d - sz / 2, ey + Math.sin(a) * d - sz / 2, sz, sz, 0.95, 0.2, 0.12, 0.9]); }
+  }
 });
 function showBanner(ui, e) {
   banner?.remove();
@@ -127,10 +153,29 @@ hooks.overlay.push((cam, out, ui) => {
   }
   // shield domes
   for (const [x, y, r, e] of m.shields) if (e > 0) for (let k = 0; k < 32; k++) { const a = k / 32 * Math.PI * 2; out.push([ui.near(x + Math.cos(a) * r, cam.x, W) - 0.4, y + Math.sin(a) * r * 0.7 - 0.4, 0.8, 0.8, 0.4, 0.9, 1, 0.35]); }
+  // enemies stay visible zoomed out: a red marker that never gets smaller than a few pixels
+  const ms = Math.max(1.2, 6 / cam.ppc);
+  if (cam.ppc < 4) for (const [, guard, , x, y] of m.units) if (!guard) { const nx = ui.near(x, cam.x, W); out.push([nx - ms / 2, y - ms / 2 - 1, ms, ms, 0.95, 0.15, 0.1, 0.9]); }
+  // where the next raid will come from, once it is announced: a pulsing red ring
+  const th = m.threat;
+  if (th?.sx != null) { const pr = 6 + Math.sin(performance.now() / 250) * 2 + 4 / cam.ppc; const nx = ui.near(th.sx, cam.x, W); for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2; out.push([nx + Math.cos(a) * pr * 2 - ms / 3, th.sy + Math.sin(a) * pr * 2 - ms / 3, ms / 1.5, ms / 1.5, 1, 0.25, 0.15, 0.85]); } }
   // known lairs: a dark marker with a red rim
   const s = Math.max(1, 3 / cam.ppc);
-  for (const [, , x, y] of m.lairs) { const nx = ui.near(x, cam.x, W); out.push([nx - 2.2 * s, y - 2.2 * s, 4.4 * s, 4.4 * s, 0.85, 0.2, 0.15, 0.85]); out.push([nx - 1.5 * s, y - 1.5 * s, 3 * s, 3 * s, 0.1, 0.05, 0.05, 0.95]); }
+  if (ui.app.layers.lairs !== false) for (const [, , x, y] of m.lairs) { const nx = ui.near(x, cam.x, W); out.push([nx - 2.2 * s, y - 2.2 * s, 4.4 * s, 4.4 * s, 0.85, 0.2, 0.15, 0.85]); out.push([nx - 1.5 * s, y - 1.5 * s, 3 * s, 3 * s, 0.1, 0.05, 0.05, 0.95]); }
   // the patrol being drawn
   if (patrolPts) for (const [x, y] of patrolPts) out.push([ui.near(x, cam.x, W) - 1, y - 1, 2, 2, 1, 0.85, 0.3, 0.8]);
+});
+// tapping a lair (the dark square with a red rim) says what lives there (play-test 1: "unclickable,
+// so I have no idea what they are")
+hooks.tap.push((p, ui) => {
+  const m = ui.app.stream?.town?.military; if (!m || ui.app.layers.lairs === false) return false;
+  const cam = ui.camera()?.cam; if (!cam) return false;
+  const W = ui.app.world.W, r = Math.max(3, 3 / cam.ppc * 2.5, 14 / cam.ppc);
+  const hit = m.lairs.find(([, , x, y]) => Math.hypot(ui.near(x, p.x, W) - p.x, y - p.y) < r);
+  if (!hit) return false;
+  const [, kind] = hit, L = ui.data.lairs?.[kind] || {}, MON = ui.data.monsters || {};
+  const who = [...new Set(L.spawn || [])].map(k => MON[k]?.name || k).join(', ');
+  ui.sheet(`<b>${ui.esc(L.name || 'Lair')}</b><br>Home of ${ui.esc(who || 'monsters')}. ${L.night ? 'They come out at night' : `A pack comes out about every ${L.every || 5} days`} and goes for whatever is nearest and weakest.<br><small>Guards posted or patrolling nearby fight them off. Hide these marks in Info → Views.</small>`, 10000);
+  return true;
 });
 hooks.keys.push((e, ui) => { if (e.code === 'KeyG') { ui.app.openTabSet?.('guards'); return true; } return false; });

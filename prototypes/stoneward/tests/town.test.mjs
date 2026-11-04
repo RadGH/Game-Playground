@@ -61,3 +61,34 @@ test('a save puts back the same town and the same changed ground', () => {
   for (let k = 0; k < 2000; k++) sim2.step();
   assert.ok(sim2.town.state.people.length >= sim.town.state.people.length);
 });
+
+test('open-plan buildings are not "lost" for their open ground (market, paddock, dock, fountain, field)', () => {
+  const { sim, town } = townSim();
+  const T = sim.town;
+  const kinds = ['market', 'fountain', 'great_fountain', ...Object.keys(BUILDINGS.kinds).filter(k => ['pasture', 'farm', 'dock', 'garden'].includes(BUILDINGS.kinds[k].shape)).slice(0, 4)];
+  const placed = [];
+  for (const k of kinds) {
+    const K = BUILDINGS.kinds[k]; if (!K) continue;
+    const at = T.findPlot ? null : null;
+    // somewhere flat near town, well away from each other
+    let spot = null;
+    for (let r = 30; r < 300 && !spot; r += 6) for (let a = 0; a < 24 && !spot; a++) {
+      const x = Math.floor(town.x + Math.cos(a / 24 * 6.283) * r), y = Math.floor(town.y + Math.sin(a / 24 * 6.283) * r);
+      if (T.fits(x, y, K.w, K.h)) spot = { x, y };
+    }
+    if (!spot) continue;
+    placed.push(T.addBuilding(k, spot.x, spot.y, town.id, { instant: true }));
+  }
+  assert.ok(placed.length >= 4, `placed ${placed.length}`);
+  const said = [];
+  for (let k = 0; k < 600; k++) { sim.step(); for (const e of sim.events) if (e.t === 'say' && / was lost/.test(e.text)) said.push(e.text); sim.events.length = 0; }
+  const gone = placed.filter(b => !T.state.buildings.includes(b)).map(b => b.kind);
+  assert.deepEqual(gone, [], `lost for nothing: ${said.join(' | ')}`);
+});
+
+test('a fountain holds still water inside a stone rim', async () => {
+  const { cells } = await import('../js/sim/town/blueprints.js');
+  const list = cells({ ...BUILDINGS.kinds.great_fountain, w: 5, h: 5 }, M, 1);
+  assert.ok(list.some(p => p.mat === M.id.pool), 'water in it');
+  assert.ok(!M.liquid[M.id.pool], 'and the water never runs out of the basin');
+});

@@ -74,10 +74,15 @@ test('a firebreak stops a grass fire', () => {
 test('neighbours and firefighters put out a fire near homes', () => {
   const { sim, t } = setup();
   for (let k = 0; k < 8000; k++) sim.step();                       // let homes appear
-  const home = sim.state.town.buildings.find(b => sim.data.kinds[b.kind].home && b.state === 'up');
-  assert.ok(home);
-  const fx = home.x + home.w + 3, fy = home.y;
-  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const p = sim.cell(fx + dx, fy + dy); if (!p.c.part[p.i]) { p.c.mat[p.i] = M.id.bush; p.c.tall[p.i] = 1; p.c.life[p.i] = 200; } }
+  // beside a home, on open land that will burn (which home and which side depends on how the town grew)
+  let fx = null, fy = null;
+  const open = (x, y) => { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const p = sim.cell(x + dx, y + dy); if (p.c.part[p.i] || p.c.mat[p.i] || !M.walk[p.c.ground[p.i]]) return false; } return true; };
+  for (const home of sim.state.town.buildings.filter(b => sim.data.kinds[b.kind].home && b.state === 'up')) {
+    for (const [x, y] of [[home.x + home.w + 3, home.y], [home.x - 4, home.y], [home.x, home.y + home.h + 4], [home.x, home.y - 4]]) if (fx == null && open(x, y)) { fx = x; fy = y; }
+    if (fx != null) break;
+  }
+  assert.ok(fx != null, 'open land beside a home');
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const p = sim.cell(fx + dx, fy + dy); p.c.mat[p.i] = M.id.bush; p.c.tall[p.i] = 1; p.c.life[p.i] = 200; }
   sim.order({ t: 'poke', kind: 'fire', x: fx, y: fy, r: 1 });
   let doused = false;
   for (let k = 0; k < 1200 && !doused; k++) { sim.step(); doused = sim.state.town.people.some(p => p.task?.t === 'douse'); }

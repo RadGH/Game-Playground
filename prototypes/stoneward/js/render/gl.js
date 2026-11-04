@@ -64,7 +64,7 @@ void main(){
 const FS_GLOBE = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 o;
-uniform vec2 uView; uniform float uR; uniform vec2 uLonLat; uniform vec3 uSun; uniform float uAlpha; uniform float uNight;
+uniform vec2 uView; uniform float uR; uniform vec2 uLonLat; uniform vec3 uSun; uniform float uAlpha; uniform float uNight; uniform float uDark;
 ${MACRO_FN}
 void main(){
   vec2 p = (vUv - 0.5) * uView; p.y = -p.y;      // y down on screen
@@ -84,6 +84,7 @@ void main(){
   float lit = clamp(dot(n, normalize(uSun)) * 2.2 + 0.25, 0.0, 1.0);
   lit = mix(1.0, lit, uNight);
   c *= mix(0.18, 1.05, lit);
+  c *= 1.0 - uDark;                                       // night in the sim: the whole face dims, town lights show
   c += vec3(0.3,0.5,0.9) * pow(1.0 - n.z, 3.0) * 0.45;   // atmosphere rim
   o = vec4(c, uAlpha);
 }`;
@@ -328,7 +329,7 @@ export function createRenderer(canvas, opts = {}) {
       gl.uniform1f(globeP.u.uR, macro.width * ppc / (2 * Math.PI));
       gl.uniform2f(globeP.u.uLonLat, camX / macro.width * Math.PI * 2, (camY / macro.height - 0.5) * Math.PI);
       const s = view.sun || [-0.5, 0.45, 0.75]; gl.uniform3f(globeP.u.uSun, s[0], s[1], s[2]);
-      gl.uniform1f(globeP.u.uNight, view.night ?? 1);
+      gl.uniform1f(globeP.u.uNight, view.night ?? 1); gl.uniform1f(globeP.u.uDark, view.globeDark ?? 0);
       gl.uniform1f(globeP.u.uAlpha, globe); gl.uniform1f(globeP.u.uShowSites, view.sites ? 1 : 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }

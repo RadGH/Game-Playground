@@ -505,3 +505,7 @@ turned off.
 - `data/`: `worldsettings.json` (sizes and New World choices), `materials.json` (Kindlewild's table plus Stoneward
   rows and `tall`), `changelog.json`
 - `tools/`: `macro-png.mjs`, `chunk-png.mjs`, `shots.mjs`
+
+**Wildfires far from people** (`js/sim/wildfire.js`, PURE, play-test 1): a burning cell in a chunk with no town, building or rival town within 220 m is *wild*. It spreads at 0.55× heat and burns out twice as fast (cells.js `burn()` asks `sim.wildfire.isWild(c)`). A big wild fire (more than 120 burning cells on average over 5 s) brings natural Call Rain over its middle. Fires near towns are untouched.
+
+**Page helpers added in play-test 1**: `ui.pager(items, key, 'grid'|'list', maxRows)` and `ui.pagerOf(cards, key, per)` page any list (panels never scroll); `hooks.screen` draws quads in screen pixels on the flat map (enemy arrows); `ui.report()` opens the report box (from ☰); `ui.closeMenu()` closes the menu and restores the speed it paused. "Lost" buildings count only the cells their blueprint builds (`solidCells()` in town.js). See docs/PLAN.md §7.

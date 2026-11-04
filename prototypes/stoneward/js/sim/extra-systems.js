@@ -8,6 +8,7 @@ import { createRivals } from './rivals.js';
 import { createUnlock } from './unlock.js';
 import { createProgress } from './progress.js';
 import { createTrains } from './logistics/trains.js';
+import { createWildfire } from './wildfire.js';
 
 export default [
   ['walls', createWalls],
@@ -17,4 +18,5 @@ export default [
   ['rivals', createRivals],
   ['unlockSys', createUnlock],
   ['progress', createProgress],
+  ['wildfire', createWildfire],
 ];

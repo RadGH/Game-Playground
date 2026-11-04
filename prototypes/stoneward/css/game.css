@@ -100,3 +100,20 @@ input, select { font: inherit; color: var(--ink); background: #120f0b; border: 1
 .celebrate { position: absolute; top: 120px; left: 50%; transform: translateX(-50%); width: min(420px, calc(100% - 32px)); background: #3b2c10f0; border: 2px solid var(--gold); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; text-align: center; box-shadow: 0 0 30px #e2b65a55; z-index: 12; animation: pop .35s ease-out; }
 .celebrate b { color: var(--gold); font-size: 1.15em; }
 @keyframes pop { from { transform: translateX(-50%) scale(.85); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+
+/* play-test 1: paged lists (never a scrolling panel) and the slim strip while placing or drawing */
+.pager { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.dock-panel .list.grid { display: grid; gap: 4px; }
+.list.grid .item { min-height: 44px; padding: 4px 8px; flex-direction: column; align-items: flex-start; gap: 0; font-size: .88em; }
+.list.grid .item .cost { font-size: .82em; }
+.list.grid .item .want { position: absolute; right: 6px; top: 4px; }
+.list.grid .item { position: relative; }
+.pages { justify-content: center; }
+.pages button { min-height: 36px; }
+.strip { width: 100%; display: flex; gap: 6px; align-items: center; }
+.strip .nm { flex: 1; min-width: 0; font-size: .9em; line-height: 1.25; }
+.strip small { color: var(--dim); }
+.strip button { min-height: 40px; }
+.groups button { min-height: 32px; padding: 0 8px; font-size: .8em; }
+#menu .panel { overflow: hidden; }
+.enemy-pill { color: #ffb3a6; border-color: var(--red); background: #3a1410; font-size: 14px; font-weight: bold; padding: 0 8px; flex-shrink: 0; }

@@ -375,20 +375,29 @@ export function createMilitary(sim, data) {
       nr.warned = true;
       const target = weakestPoint(town);
       nr.x = target.x; nr.y = target.y; nr.why = target.why;
-      sim.events.push({ t: 'warn', text: `Raiders are coming — about ${nr.strength} of them, toward ${target.why}.`, x: target.x, y: target.y, eta: Math.round(eta) });
+      // where they will come from is decided NOW, so the warning can say it and the map can mark it
+      // (play-test 1: "I couldn't tell where the enemies come from and never saw them")
+      const a = Math.atan2(target.y - town.y, dxw(town.x, target.x)) || rng() * Math.PI * 2;
+      nr.sx = ((target.x + Math.cos(a) * 110) % W + W) % W; nr.sy = Math.max(30, Math.min(sim.H - 30, target.y + Math.sin(a) * 110));
+      nr.from = compass(dxw(town.x, nr.sx), nr.sy - town.y);
+      sim.events.push({ t: 'warn', text: `Raiders are coming from the ${nr.from} — about ${nr.strength} of them, toward ${target.why}. Tap to see where.`, x: Math.round(nr.sx), y: Math.round(nr.sy), eta: Math.round(eta) });
     }
     if (day >= nr.day) {
       const tx = nr.x ?? town.x, ty = nr.y ?? town.y;
       const a = Math.atan2(ty - town.y, dxw(town.x, tx)) || rng() * Math.PI * 2;
-      const sx = tx + Math.cos(a) * 110, sy = Math.max(30, Math.min(sim.H - 30, ty + Math.sin(a) * 110));
+      const sx = nr.sx ?? tx + Math.cos(a) * 110, sy = nr.sy ?? Math.max(30, Math.min(sim.H - 30, ty + Math.sin(a) * 110));
       const mix = pop > 120 ? ['bandit', 'bandit', 'archer_bandit', 'sapper', 'soldier'] : ['bandit', 'bandit', 'archer_bandit'];
       for (let k = 0; k < nr.strength; k++) addUnit('enemy', mix[(rng() * mix.length) | 0], sx + (k % 5), sy + Math.floor(k / 5), { focus: { x: tx, y: ty, t: sim.tick }, home: { x: sx, y: sy }, raid: true });
       if (pop > 200) addUnit('enemy', 'catapult', sx, sy + 4, { focus: { x: tx, y: ty, t: sim.tick }, home: { x: sx, y: sy }, raid: true });
-      say('The raid has begun!', 'bad', tx, ty);
+      say(`The raid has begun — raiders${nr.from ? ' from the ' + nr.from : ''}! Tap to see them.`, 'bad', Math.round(sx), Math.round(sy));
       log(`A raid of ${nr.strength} hit ${nr.why || 'the town'}`, tx, ty);
       sim.events.push({ t: 'attack', x: tx, y: ty });
       S.nextRaid = { day: day + RAID.every[0] + rng() * (RAID.every[1] - RAID.every[0]) };
     }
+  }
+  function compass(dx, dy) {
+    const names = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'];   // y grows southward
+    return names[((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8];
   }
   /** The least defended place worth hitting: low safety, few walls, goods to take. */
   function weakestPoint(town) {
@@ -498,7 +507,9 @@ export function createMilitary(sim, data) {
     const shields = Object.values(S.shields).map(sh => [sh.x, sh.y, sh.r, sh.e]);
     return {
       units, shots, lairs: lairsSeen, guards, shields, log: S.log.slice(0, 10),
-      threat: nr ? { inSecs: Math.max(0, Math.round((nr.day - sim.tick / sim.dayTicks) * sim.dayTicks / 20)), strength: nr.strength || 0, toward: nr.why || null } : null,
+      threat: nr ? { inSecs: Math.max(0, Math.round((nr.day - sim.tick / sim.dayTicks) * sim.dayTicks / 20)), strength: nr.strength || 0, toward: nr.why || null, from: nr.warned ? nr.from : null, sx: nr.warned ? Math.round(nr.sx) : null, sy: nr.warned ? Math.round(nr.sy) : null } : null,
+      // every enemy within reach of your towns, so the page can point at the ones off screen
+      near: S.units.filter(u => u.side === 'enemy' && T()?.towns?.some(t => dist(u.x, u.y, t.x, t.y) < 400)).slice(0, 80).map(u => [Math.round(u.x), Math.round(u.y), u.kind]),
       enemies: S.units.filter(u => u.side === 'enemy').length,
       armies: S.units.filter(u => u.side === 'enemy').filter((u, k) => k % 3 === 0).slice(0, 60).map(u => [Math.round(u.x), Math.round(u.y)]),
     };

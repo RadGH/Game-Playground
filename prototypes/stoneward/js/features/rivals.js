@@ -11,6 +11,7 @@ hooks.infoTabs.push({
   render(ui, head) {
     const r = ui.app.stream?.town?.rivals; const p = ui.panel(''); p.append(head);
     if (!r?.list?.length) { p.append(ui.hint('No other kingdoms known yet.')); return; }
+    const cards = [];
     for (const rv of r.list) {
       const c = document.createElement('div'); c.className = 'card';
       const [label, col] = STANCE[rv.stance];
@@ -20,8 +21,9 @@ hooks.infoTabs.push({
       row.append(ui.btn('Gift 🪙50', async () => { const res = await ui.link().order({ t: 'gift', rival: rv.id, gold: 50 }); if (res?.error) ui.toast(res.error, 'bad'); }));
       if (rv.demand) row.append(ui.btn(`Pay 🪙${rv.demand}`, () => ui.link().order({ t: 'tribute', rival: rv.id, pay: true })), ui.btn('Refuse', () => ui.link().order({ t: 'tribute', rival: rv.id, pay: false })));
       row.append(ui.btn('Show', () => ui.camera()?.flyTo(rv.towns[0][0], rv.towns[0][1], 1.5, 900)));
-      c.append(row); p.append(c);
+      c.append(row); cards.push(c);
     }
+    p.append(ui.pagerOf(cards, 'kingdoms', 2));
   },
 });
 
@@ -34,7 +36,7 @@ hooks.infoTabs.push({
     p.append(ui.hint(allies.length ? `Caravans from ${allies.map(a => a.name).join(', ')} buy and sell here. Set what to sell (above how much you keep) and what to buy.` : 'Only allies trade. Win one over with gifts.'));
     const G = ui.data.goods, stock = ui.app.stream?.town?.stock || {};
     const m = { sell: { ...r.market.sell }, buy: { ...r.market.buy } };
-    const list = document.createElement('div'); list.className = 'list';
+    const list = [];
     const goods = Object.keys(G).filter(g => r.prices[g] && (stock[g] || m.sell[g] != null || m.buy[g] != null || ['bread', 'ale', 'cloth', 'iron', 'tools', 'furniture'].includes(g)));
     for (const g of goods) {
       const row = document.createElement('div'); row.className = 'row';
@@ -45,9 +47,9 @@ hooks.infoTabs.push({
         ui.btn(sell != null ? `Sell above ${sell}` : 'Sell', () => { m.sell[g] = sell == null ? Math.max(10, Math.round((stock[g] || 0) / 2)) : sell >= 200 ? undefined : sell + 20; if (m.sell[g] === undefined) delete m.sell[g]; save(); }),
         ui.btn(buy != null ? `Buy to ${buy}` : 'Buy', () => { m.buy[g] = buy == null ? 20 : buy >= 120 ? undefined : buy + 20; if (m.buy[g] === undefined) delete m.buy[g]; save(); }),
       );
-      list.append(row);
+      list.push(row);
     }
-    p.append(list);
+    p.append(ui.pager(list, 'market'));
   },
 });
 

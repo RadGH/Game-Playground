@@ -26,17 +26,36 @@ UI.sound = play;
 // ---- what the sim says → sounds
 const MAP = { collapse: 'stone.crumble', fire: 'fire.whoosh', enemyDown: 'death.beast', guardDown: 'death.humanoid', power: 'thunder', node: 'loot.uncommon' };
 let lastSay = 0;
+const lastKind = {};
+// A sound from the world plays only when it happens ON SCREEN (or near the middle of it) and at
+// most once every couple of seconds per kind: a wildfire on the far side of the map used to play a
+// fire whoosh for every cell that caught, all game long (play-test 1).
+function heard(x, y) {
+  const c = UI.camera?.()?.cam; if (!c || x == null) return true;
+  if (UI.camera().globeAmount?.() > 0.5) return false;
+  const W = UI.app.world.W; let dx = x - c.x; if (dx > W / 2) dx -= W; if (dx < -W / 2) dx += W;
+  const halfW = innerWidth / 2 / c.ppc + 20, halfH = innerHeight / 2 / c.ppc + 20;
+  return Math.abs(dx) < halfW && Math.abs(y - c.y) < halfH;
+}
+const GAP = { fire: 4000, collapse: 700, enemyDown: 250, guardDown: 400, power: 500, node: 0 };
 hooks.tick.push(msg => {
-  for (const s of msg.sounds || []) play(MAP[s]);
+  const now = performance.now();
+  for (const s of msg.sounds || []) {
+    const [k, x, y] = Array.isArray(s) ? s : [s];
+    if (now - (lastKind[k] || 0) < (GAP[k] ?? 1000) || !heard(x, y)) continue;
+    lastKind[k] = now; play(MAP[k]);
+  }
   for (const s of msg.said || []) {
     if (s.built) play('build.done');
     else if (s.warn) play('bell.toll');
     else if (s.defeated) play('night.ambush');
-    else if (s.text && performance.now() - lastSay > 1500) { lastSay = performance.now(); play(s.kind === 'bad' ? 'ui.error' : 'ui.open'); }
+    else if (s.text && now - lastSay > 1500) { lastSay = now; play(s.kind === 'bad' ? 'ui.error' : 'ui.open'); }
   }
-  if (msg.attack) { play('hvf.horn'); attackUntil = performance.now() + 30000; }
+  // the horn sounds once when an attack STARTS, not every time the sim notices enemies near a town
+  if (msg.attack && now > attackUntil) play('hvf.horn');
+  if (msg.attack || msg.fighting) attackUntil = now + 30000;
   const t = msg.clock?.tod ?? 0.3;
-  mood = performance.now() < attackUntil ? 'attack' : (t > 0.55 && t < 0.95) ? 'night' : 'day';
+  mood = now < attackUntil ? 'attack' : (t > 0.55 && t < 0.95) ? 'night' : 'day';
   bed();
 });
 let attackUntil = 0, mood = 'day', bedNow = null;

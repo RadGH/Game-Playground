@@ -19,9 +19,13 @@ export function createCamera(world, el) {
   }
   /** 0 = flat map, 1 = globe. Measured against the SHORT side, so a portrait phone gets a globe too:
    *  r = globe diameter / short side; it fades in from 1.5 down to 0.95. */
+  // It SNAPS (play-test 1: the old cross-fade blended the lit map and the globe and the whole screen
+  // went too bright), with a little gap between the two thresholds so it never flickers.
+  let onGlobe = false;
   function globeAmount() {
     const v = view(); const r = world.W * cam.ppc / (Math.PI * Math.max(1, Math.min(v.w, v.h)));
-    return smooth(1.5, 0.95, r);
+    onGlobe = onGlobe ? r < 1.28 : r < 1.16;
+    return onGlobe ? 1 : 0;
   }
   function zoomAt(f, sx, sy) {
     const v = view();

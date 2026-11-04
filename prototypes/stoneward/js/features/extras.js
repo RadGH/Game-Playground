@@ -33,9 +33,12 @@ async function sendReports() {
 }
 setTimeout(sendReports, 5000);
 
-const btn = $('#btn-report');
-btn.classList.remove('hidden');
-btn.addEventListener('click', async () => {
+// The report box opens from the ☰ menu (play-test 1: on an iPhone the top-bar "!" was pushed off
+// the screen). The top-bar button stays hidden.
+$('#btn-report')?.classList.add('hidden');
+ui.report = async () => {
+  $('#menu').classList.add('hidden');
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // a picture without the menu on it
   const shot = await ui.capture?.();
   const state = window.gameEye?.state?.() || null;
   const box = $('#menu-buttons'); box.innerHTML = '<h3 style="margin:0;color:var(--gold)">Report a problem</h3>';
@@ -49,13 +52,13 @@ btn.addEventListener('click', async () => {
     const list = JSON.parse(ls.get('stoneward.reports') || '[]'); list.push(rep);
     while (JSON.stringify(list).length > 600000) list.shift();
     ls.set('stoneward.reports', JSON.stringify(list));
-    sendReports(); $('#menu').classList.add('hidden'); ui.toast('Thank you — report sent.', 'good');
+    sendReports(); ui.closeMenu(); ui.toast('Thank you — report sent.', 'good');
   });
   send.classList.add('big');
-  box.append(text, tip, send, ui.btn('Cancel', () => $('#menu').classList.add('hidden')));
+  box.append(text, tip, send, ui.btn('Cancel', () => ui.closeMenu()));
   $('#menu').classList.remove('hidden');
   setTimeout(() => text.focus(), 50);
-});
+};
 
 // ---------------------------------------------------------------- cloud saves + account
 (async () => {
@@ -107,7 +110,7 @@ function padLoop() {
     if (pressed(gp, 14)) moveFocus(-1, 0);
     if (pressed(gp, 15)) moveFocus(1, 0);
     if (pressed(gp, 0)) { const b = document.activeElement?.closest?.('button'); if (b) b.click(); }
-    if (pressed(gp, 1)) { if (!$('#menu').classList.contains('hidden')) $('#menu').classList.add('hidden'); else document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); }
+    if (pressed(gp, 1)) { if (!$('#menu').classList.contains('hidden')) ui.closeMenu(); else document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' })); }
     if (pressed(gp, 9)) $('#btn-menu').click();
   }
   requestAnimationFrame(padLoop);

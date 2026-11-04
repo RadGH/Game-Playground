@@ -226,6 +226,10 @@ async function onTap(p) {
     if (guard && ui.app) { /* select it in the Guards tab */ window.dispatchEvent(new CustomEvent('stoneward:pick-guard', { detail: id })); }
     return;
   }
+  // a found seam (the square marker with the dotted ring): what it is and a button to mine it
+  const tapR = Math.max(3, 16 / app.camera.cam.ppc);
+  const node = app.layers.nodes !== false && (t?.nodes || []).map(n => ({ n, d: Math.hypot(near(n[2], p.x, W) - p.x, n[3] - p.y) })).filter(o => o.d < Math.max(tapR, o.n[5] || 0)).sort((a, b) => a.d - b.d)[0]?.n;
+  if (node) { showNode(node); return; }
   const cart = (t?.carts || []).find(([x, y]) => near2(x, y - 1, 2.2));
   if (cart) { const r = (t.routes || []).find(rt => true); sheet(`<b>${cart[3] ? 'Cart' : 'Porter'}</b><br>${cart[2] ? 'Carrying goods home' : 'Going back for more'}`, 5000); return; }
   const scout = (t?.scouts || []).find(([x, y]) => near2(x, y - 1, 2.5));
@@ -243,6 +247,24 @@ async function onTap(p) {
   const lines = [];
   if (cell) lines.push(`${M.list[cell.ground].name}${cell.mat ? ' · ' + M.list[cell.mat].name : ''}`);
   sheet(`<b>${biomeAt(p.x, p.y).name}</b><br>${lines.join('<br>')}`);
+}
+const NODE_INFO = {
+  iron: ['Iron ore seam', 'Smelted into iron for tools and weapons.'],
+  coal: ['Coal seam', 'Fuel for the smelter and the smithy.'],
+  granite: ['Good building stone', 'A quarry here gives stone faster than loose rock.'],
+  gold: ['Gold seam', 'Coins for the treasury and a goldsmith.'],
+  crystal: ['Mana crystals', 'Needed to build magic towers.'],
+};
+function showNode([id, kind, x, y, rich]) {
+  const [name, use] = NODE_INFO[kind] || [kind, ''];
+  const mine = Object.entries(KINDS).find(([, k]) => k.node === kind);
+  const built = (app.stream?.town?.kinds || {})[mine?.[0]] || 0;
+  const el = sheet(`<b>${name}</b> <small>${'★'.repeat(rich || 1)}${rich === 3 ? ' rich' : ''}</small><br>${use}<br><small>The dotted ring is the seam. ${mine ? `Build a ${esc(mine[1].name.toLowerCase())} on it and a road route carries what it digs home — it counts once it reaches a warehouse.` : ''}${rich > 1 ? ' More stars dig faster.' : ''}</small>`, 12000);
+  if (mine) {
+    const row = document.createElement('div'); row.className = 'row';
+    row.append(btn(`Build a ${mine[1].name.toLowerCase()} here`, () => { el.classList.add('hidden'); openTab = 'build'; TABS.build.group = mine[1].group; startGhost(mine[0]); moveGhost({ x, y }); refreshDock(); }));
+    el.append(row);
+  }
 }
 function showBuilding(b) {
   const goods = o => Object.entries(o).filter(([, n]) => n > 0).map(([g, n]) => `${GOODS[g]?.icon || ''} ${n}`).join(' · ') || 'nothing';
@@ -298,48 +320,68 @@ function onTick(m) {
 // ================================================================ dock
 const TABS = {
   build: () => {
+    // placing something: the panel shrinks to one strip so the map stays clear (play-test 1: on a
+    // phone the open list covered the place you were trying to tap)
+    if (ghost && !ghost.moving) {
+      const k = KINDS[ghost.kind];
+      const cost = Object.entries(k.cost || {}).map(([g, n]) => `${GOODS[g]?.icon || g} ${n}`).join(' ') || 'free';
+      const p = panel('');
+      const strip = document.createElement('div'); strip.className = 'strip';
+      strip.innerHTML = `<span class="nm"><b>${esc(k.name)}</b> <small>${cost}</small><br><small>${k.node ? 'Tap near a found seam: it snaps on.' : 'Tap the map to place it. Two fingers move the map.'}</small></span>`;
+      strip.append(btn('Change', () => { stopGhost(); TABS.build(); }), btn('Done', () => { stopGhost(); openTab = null; refreshDock(); }));
+      p.append(strip);
+      return;
+    }
     const groups = [['homes', 'Homes'], ['services', 'Services'], ['food', 'Food'], ['industry', 'Industry'], ['extraction', 'Gathering'], ['military', 'Military'], ['magic', 'Magic'], ['transport', 'Transport'], ['beauty', 'Beauty'], ['landmarks', 'Landmarks']];
     const earned = app.stream?.town?.progress?.landmarks || [];
     const cur = TABS.build.group || 'services';
     const p = panel('');
     const row = document.createElement('div'); row.className = 'groups';
-    for (const [g, name] of groups) { const b = btn(name, () => { TABS.build.group = g; TABS.build(); }); b.classList.toggle('on', g === cur); row.append(b); }
+    for (const [g, name] of groups) { const b = btn(name, () => { TABS.build.group = g; pages.build = 0; TABS.build(); }); b.classList.toggle('on', g === cur); row.append(b); }
     p.append(row);
-    const list = document.createElement('div'); list.className = 'list';
+    const items = [];
     for (const [id, k] of Object.entries(KINDS)) {
       if (k.group !== cur || k.unique) continue;
       if (k.landmark && !earned.includes(id)) continue;          // landmarks show once earned
       const cost = Object.entries(k.cost || {}).map(([g, n]) => `${GOODS[g]?.icon || g} ${n}`).join(' ') || 'free';
       const b = document.createElement('button'); b.className = 'item';
       b.innerHTML = `<span class="nm">${esc(k.name)}</span><span class="cost">${cost}</span>`;
-      b.classList.toggle('on', ghost?.kind === id);
       const want = (app.stream?.town?.towns?.[0]?.wants || []).find(w => w.kind === id);
-      if (want) b.innerHTML += ` <span class="want" title="${esc(want.why)}">★ wanted</span>`;
+      if (want) b.innerHTML += ` <span class="want" title="${esc(want.why)}">★</span>`;
       b.addEventListener('click', () => startGhost(id));
-      list.append(b);
+      items.push(b);
     }
-    if (!list.children.length) list.innerHTML = '<p class="hint">Nothing to build here yet.</p>';
-    p.append(list);
-    p.append(hint(ghost ? 'Tap the map to place it. Two fingers move the map.' : 'Your town builds most things itself. Place one here to jump the queue.'));
+    if (!items.length) { p.append(hint('Nothing to build here yet.')); return; }
+    p.append(pager(items, 'build', 'grid'));
+    p.append(hint('Your town builds most things itself. Place one here to jump the queue. ★ = your town wants one.'));
   },
   roads: () => {
-    const p = panel('');
+    const tip = { wall: 'Drag to draw a wall. Towers go up at the ends and corners, a gate wherever a road crosses.', firebreak: 'Drag to clear a strip that fire cannot cross.', clear: 'Drag a box the town will never build in.', build: 'Drag a box the town will build in first.', erase: 'Drag over painted boxes to remove them.' };
     const items = [
       ['dirt', 'Dirt path', 'free'], ['gravel', 'Gravel road', '🪨 1 per 8 m'], ['stone', 'Paved road', '🪨 2 per 8 m'],
       ['wall', 'Wall (best you can afford)', '🪵 or 🪨 per metre'], ['firebreak', 'Firebreak', 'free'],
       ['clear', 'Keep clear (paint)', ''], ['build', 'Build here (paint)', ''], ['erase', 'Erase painted area', ''],
     ];
-    const list = document.createElement('div'); list.className = 'list';
+    if (roadTool) {
+      // drawing: one strip, the map stays clear
+      const it = items.find(i => i[0] === roadTool.tier);
+      const p = panel('');
+      const strip = document.createElement('div'); strip.className = 'strip';
+      strip.innerHTML = `<span class="nm"><b>${it[1]}</b> <small>${it[2]}</small><br><small>${tip[roadTool.tier] || 'Drag on the map to lay it. Two fingers move the map.'}</small></span>`;
+      strip.append(btn('Change', () => { stopRoad(); TABS.roads(); }), btn('Done', () => { stopRoad(); openTab = null; refreshDock(); }));
+      p.append(strip);
+      return;
+    }
+    const p = panel('');
+    const list = [];
     for (const [tier, name, cost] of items) {
       const b = document.createElement('button'); b.className = 'item';
       b.innerHTML = `<span class="nm">${name}</span><span class="cost">${cost}</span>`;
-      b.classList.toggle('on', roadTool?.tier === tier);
       b.addEventListener('click', () => startRoad(tier));
-      list.append(b);
+      list.push(b);
     }
-    p.append(list);
-    const tip = { wall: 'Drag to draw a wall. Towers go up at the ends and corners, a gate wherever a road crosses.', firebreak: 'Drag to clear a strip that fire cannot cross.', clear: 'Drag a box the town will never build in.', build: 'Drag a box the town will build in first.', erase: 'Drag over painted boxes to remove them.' };
-    p.append(hint(tip[roadTool?.tier] || (roadTool ? 'Drag on the map to lay it. Faster roads mean quicker trips.' : 'Roads steer where houses grow. Walls keep raiders out.')));
+    p.append(pager(list, 'roads', 'grid'));
+    p.append(hint('Roads steer where houses grow. Walls keep raiders out.'));
   },
   layers: () => panel(`<h3>Map layers</h3>`, [toggle('Good places to settle', 'sites'), toggle('Found resources', 'nodes')]),
   globe: () => panel(`<h3>Globe</h3><p>Pinch out or press Q to see the whole world.</p>`, [btn('Zoom out to the globe', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, c.minPpc(), 900); }), btn('Back to the ground', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, 2.5, 900); })]),
@@ -354,6 +396,7 @@ const TABS = {
     const p = panel('');
     p.append(head);
     p.insertAdjacentHTML('beforeend', `<h3>${esc(app.settings.name)}</h3><p>${size} world · ${(m.width / 1000).toFixed(0)} km around · ${t?.found ?? 0} finds</p>`);
+    const cards = [];
     for (const town of t?.towns || []) {
       const c = document.createElement('div'); c.className = 'card';
       const goods = Object.entries(town.stock).filter(([, n]) => n > 0).map(([g, n]) => `<span>${GOODS[g]?.icon || ''} ${GOODS[g]?.name || g} ${n}</span>`).join('');
@@ -361,8 +404,9 @@ const TABS = {
       const safe = town.safety == null ? '' : town.safety > 0.6 ? ' · 🛡 safe' : town.safety > 0.3 ? ' · 🛡 risky' : ' · ⚠ unsafe';
       c.innerHTML = `<b>${esc(town.name)}</b><span>👪 ${town.pop} ${town.trend > 0 ? '▲' : town.trend < 0 ? '▼' : '–'} · ${face}${safe} · ${town.short ? 'short: ' + esc(town.short) : 'nothing short'}</span><div class="goods">${goods || 'Empty stores'}</div>`;
       c.addEventListener('click', () => app.camera.flyTo(town.x, town.y, 3, 700));
-      p.append(c);
+      cards.push(c);
     }
+    p.append(pagerOf(cards, 'towns', innerHeight > 700 ? 3 : 2));
     p.append(btn('Send a scout (🪙 20)', () => { scoutPick = true; toast('Tap where the scout should ride.'); }));
   },
   dev: () => panel('<h3>Test tools</h3><p>Tap the map to use one.</p>', [btn('Night', () => link.send('order', { order: { t: 'time', tod: 0.7 } })), btn('Noon', () => link.send('order', { order: { t: 'time', tod: 0.25 } }))].concat(['fire', 'lava', 'water', null].map(k => { const b = btn(k ? 'Drop ' + k : 'Just look', () => { devTool = k; for (const x of b.parentNode.querySelectorAll('button')) x.classList.toggle('on', x === b); }); b.classList.toggle('on', devTool === k); return b; }))),
@@ -386,6 +430,27 @@ function refreshDock() {
 function panel(head, kids = []) { const p = $('#dock-panel'); p.innerHTML = head; p.append(...kids); return p; }
 function btn(label, fn) { const b = document.createElement('button'); b.textContent = label; b.addEventListener('click', fn); return b; }
 function hint(text) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = text; return p; }
+/** Pages instead of a scrolling list (a scrolling panel blanks the map behind it on some phones):
+ *  as many rows as fit the screen, then ‹ 1 / 3 ›. kind 'grid' = two columns on a phone. */
+const pages = {};
+function pager(items, key, kind = 'list', maxRows = 6) {
+  const cols = kind === 'grid' ? (innerWidth >= 600 ? 3 : 2) : 1;
+  const rows = Math.max(1, Math.min(maxRows, Math.floor((innerHeight * 0.27) / 50)));
+  const per = cols * rows, n = Math.max(1, Math.ceil(items.length / per));
+  const pg = pages[key] = Math.min(pages[key] || 0, n - 1);
+  const wrap = document.createElement('div'); wrap.className = 'pager';
+  const list = document.createElement('div'); list.className = kind === 'grid' ? 'list grid' : 'list';
+  if (kind === 'grid') list.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  list.append(...items.slice(pg * per, pg * per + per));
+  wrap.append(list);
+  if (n > 1) {
+    const nav = document.createElement('div'); nav.className = 'row pages';
+    const lbl = document.createElement('span'); lbl.textContent = `${pg + 1} / ${n}`;
+    nav.append(btn('‹', () => { pages[key] = (pg - 1 + n) % n; refreshDock(); }), lbl, btn('›', () => { pages[key] = (pg + 1) % n; refreshDock(); }));
+    wrap.append(nav);
+  }
+  return wrap;
+}
 /** A toggle that starts ON (the globe filters). */
 function toggleOn(label, key) {
   if (app.layers[key] === undefined) app.layers[key] = true;
@@ -404,6 +469,7 @@ function routesPanel(head) {
   const list = t?.routes || [];
   if (!list.length) { p.append(hint('No routes yet. Build a mine on a found seam far from town and a route opens by itself once it is working.')); return; }
   const VEH = buildingsData.vehicles;
+  const cards = [];
   for (const r of list) {
     const c = document.createElement('div'); c.className = 'card';
     const mins = r.secs >= 60 ? `${Math.floor(r.secs / 60)}m${String(r.secs % 60).padStart(2, '0')}s` : `${r.secs}s`;
@@ -420,8 +486,18 @@ function routesPanel(head) {
       btn('Escort', async () => { const res = await link.order({ t: 'route.escort', route: r.id }); toast(res?.error || 'A guard rides with the carts.', res?.error ? 'bad' : 'good'); }),
       btn('Show', () => app.camera.flyTo(r.fx, r.fy, 2.5, 700)),
     );
-    c.append(row); p.append(c);
+    c.append(row); cards.push(c);
   }
+  p.append(pagerOf(cards, 'routes', 2));
+}
+/** Cards a few at a time (a card is taller than a list row). */
+function pagerOf(cards, key, per) {
+  const n = Math.max(1, Math.ceil(cards.length / per));
+  const pg = pages[key] = Math.min(pages[key] || 0, n - 1);
+  const wrap = document.createElement('div'); wrap.className = 'pager';
+  wrap.append(...cards.slice(pg * per, pg * per + per));
+  if (n > 1) { const nav = document.createElement('div'); nav.className = 'row pages'; const l = document.createElement('span'); l.textContent = `${pg + 1} / ${n}`; nav.append(btn('‹', () => { pages[key] = (pg - 1 + n) % n; refreshDock(); }), l, btn('›', () => { pages[key] = (pg + 1) % n; refreshDock(); })); wrap.append(nav); }
+  return wrap;
 }
 
 // ---------------------------------------------------------------- build ghost
@@ -506,19 +582,22 @@ function startRoad(tier) {
 function stopRoad() { if (roadTool) { roadTool = null; app.camera?.setTool(null); } }
 
 // ================================================================ menu, saves, settings
+let menuSpeed = null;    // the ☰ menu pauses the game; closing it puts the speed back
 $('#btn-menu').addEventListener('click', () => {
+  if (app.state === 'hud' && menuSpeed == null) { menuSpeed = app.speed; setSpeed(0); }
   const box = $('#menu-buttons'); box.innerHTML = '';
   box.append(
     btn('Back to the game', closeMenu),
     btn('Save now', async () => { const ok = await saveNow(); toast(ok ? 'Saved.' : 'Could not save.', ok ? 'good' : 'bad'); closeMenu(); }),
     btn('Load a world', () => openLoad()),
     btn('Settings', openSettings),
+    btn('Report a problem', () => ui.report?.()),
     btn('New world', async () => { await saveNow(); closeMenu(); openNewWorld(); }),
     btn('Leave to the title', async () => { await saveNow(); closeMenu(); link?.terminate(); link = null; app.camera = null; show('title'); refreshTitle(); startTitlePlanet(); }),
   );
   $('#menu').classList.remove('hidden');
 });
-function closeMenu() { $('#menu').classList.add('hidden'); }
+function closeMenu() { $('#menu').classList.add('hidden'); if (menuSpeed != null) { if (app.state === 'hud' && app.speed === 0) setSpeed(menuSpeed); menuSpeed = null; } }
 $('#menu').addEventListener('click', e => { if (e.target.id === 'menu') closeMenu(); });
 
 function openSettings() {
@@ -571,15 +650,16 @@ window.addEventListener('keydown', e => {
 
 // ================================================================ features
 Object.assign(ui, {
-  app, toast, panel, btn, hint, sheet, esc, near: (...a) => near(...a), M, data: buildingsData, settingsData,
+  app, toast, panel, btn, hint, pager, pagerOf: (...a) => pagerOf(...a), sheet, esc, near: (...a) => near(...a), M, data: buildingsData, settingsData,
   link: () => link, camera: () => app.camera,
   setTool: t => { stopGhost(); stopRoad(); app.camera?.setTool(t); },
   setSpeed: v => setSpeed(v),
   capture: () => new Promise(res => { app.captureNext = res; setTimeout(() => { if (app.captureNext === res) { app.captureNext = null; res(null); } }, 500); }),
   importCloudSlots: async () => { for (let k = 0; k < saves.SLOTS; k++) { const v = store.get('slot.' + k, null); if (v?.save) await saves.put(k, v.save, v.meta); } },
   refreshDock: () => refreshDock(),
+  closeMenu: () => closeMenu(),
   // the map toggles and globe buttons, for the Views tab
-  mapToggles: () => [toggle('Good places to settle', 'sites'), toggle('Found resources', 'nodes'),
+  mapToggles: () => [toggle('Good places to settle', 'sites'), toggle('Found resources', 'nodes'), toggleOn('Monster lairs & camps', 'lairs'),
     toggleOn('Globe: towns', 'gTowns'), toggleOn('Globe: borders', 'gBorders'), toggleOn('Globe: night lights', 'gLights'), toggleOn('Globe: routes & lines', 'gRoutes'), toggleOn('Globe: armies', 'gArmies'),
     btn('Whole world', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, c.minPpc(), 900); }), btn('Back to the ground', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, 2.5, 900); })],
 });
@@ -665,19 +745,15 @@ function overlay(cam) {
 }
 // ---------------------------------------------------------------- the globe's marks (owner: borders, towns sized by
 // population, night lights on the dark side, routes and train lines, armies — each with a filter)
-/** The sun as seen from the camera: the middle of the screen has the sim's time of day (noon at
- *  tod 0.25), so the dark side of the globe is where it is night. */
-function sunDir(cam) {
-  const W = app.world.W, H = app.world.H;
-  const tod = app.stream?.clock?.tod ?? 0.25;
-  const lon = (0.25 - tod) * Math.PI * 2, lat = 0.15;                 // relative to the screen's middle
-  const th = (cam.y / H - 0.5) * Math.PI, cl = Math.cos(th), sl = Math.sin(th);
-  const a = [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
-  return [a[0], a[1] * cl + a[2] * sl, -a[1] * sl + a[2] * cl];
-}
+/** The sun on the globe sits behind the camera, a little up and to the left (play-test 1: "move the
+ *  shadow cast on the planet to behind the planet instead of the side"), so the face you look at is
+ *  lit and only its far rim falls into shade. Night still shows: town lights glow on the globe
+ *  whenever it is night in the sim. */
+function sunDir() { return [-0.32, 0.3, 0.9]; }
 let SUN = [0, 0, 1];
 function globeMarks(cam, globe, dpr) {
   SUN = sunDir(cam);
+  const nightNow = lightAt(app.stream?.clock?.tod ?? 0.25, app.prefs.dark).nightness > 0.35;
   const out = []; if (globe < 0.3 || !app.stream?.town) return out;
   const W = app.world.W, H = app.world.H, vw = canvas.width, vh = canvas.height;
   const R = W * cam.ppc * dpr / (2 * Math.PI);
@@ -688,7 +764,7 @@ function globeMarks(cam, globe, dpr) {
     const a = [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
     const n = [a[0], a[1] * cl + a[2] * sl, -a[1] * sl + a[2] * cl];
     if (n[2] <= 0.02) return null;
-    return { x: vw / 2 + n[0] * R, y: vh / 2 - n[1] * R, n, night: n[0] * SUN[0] + n[1] * SUN[1] + n[2] * SUN[2] < 0 };
+    return { x: vw / 2 + n[0] * R, y: vh / 2 - n[1] * R, n, night: nightNow };
   };
   const dot = (p, s, c, a) => out.push([p.x - s / 2, p.y - s / 2, s, s, ...c, a * globe]);
   const L = app.layers, t = app.stream.town, px = dpr;
@@ -708,6 +784,8 @@ function globeMarks(cam, globe, dpr) {
   if (L.gArmies !== false) for (const [x, y] of t.military?.armies || []) { const p = project(x, y); if (p) dot(p, 4 * px, [0.95, 0.2, 0.15], 0.95); }
   return out;
 }
+/** Screen-pixel marks on the flat map from features (enemy arrows at the screen edge). */
+function edgeMarks(cam, dpr) { SUN = sunDir(); const out = []; for (const h of hooks.screen) h(cam, out, ui, dpr, canvas.width, canvas.height); return out; }
 // zoomed out over the flat map (no chunks drawn), towns still glow at night
 function farLights(cam, L) {
   const out = []; const t = app.stream?.town; if (!t || cam.ppc > 0.6) return out;
@@ -737,7 +815,7 @@ function frame(now) {
     const L = lightAt(clock ? clock.tod : 0.2, app.prefs.dark);
     const spr = cam.ppc > 0.8 && globe < 1 ? sprites(cam) : [];
     const ov = globe < 0.5 ? overlay(cam) : []; if (cam.ppc <= 0.6 && globe < 0.5) ov.push(...farLights(cam, L));
-    renderer.draw({ cam, dpr, chunks, chunkAlpha, globe, sites: app.layers.sites, night: 1, ambient: L.ambient, nightness: L.nightness, bloom: app.prefs.bloom ? 0.8 : 0, lighting: app.prefs.graphics !== 'low', sprites: spr, overlay: ov, screen: globeMarks(cam, globe, dpr), sun: SUN });
+    renderer.draw({ cam, dpr, chunks, chunkAlpha, globe, sites: app.layers.sites, night: 1, ambient: L.ambient, nightness: L.nightness, bloom: app.prefs.bloom ? 0.8 : 0, lighting: app.prefs.graphics !== 'low', sprites: spr, overlay: ov, screen: globe < 0.5 ? edgeMarks(cam, dpr) : globeMarks(cam, globe, dpr), sun: SUN, globeDark: L.nightness * 0.65 });
     if (app.state === 'hud' && now - (frame.clockT || 0) > 500) {
       frame.clockT = now;
       if (clock) $('#st-clock').textContent = clockText(clock.tick, DAY_TICKS);

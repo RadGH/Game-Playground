@@ -19,7 +19,7 @@ import { addSystems, viewOf } from '../sim/world-systems.js';
 import { saveSim, loadInto } from '../sim/save.js';
 import { blankChunk } from '../planet/chunkgen.js';
 
-let attackFlag = false;
+let attackFlag = false, fightFlag = false;
 let sim = null, speed = 1, timer = null, lastSend = 0, tickMs = 0, settings = null, viewCells = null;
 const said = [];
 const sounds = [];
@@ -42,11 +42,14 @@ function loop() {
     if (e.t === 'say') said.push({ text: e.text, kind: e.kind, x: e.x, y: e.y });
     else if (e.t === 'built') said.push({ built: e.kind, x: e.x, y: e.y });
     else if (e.t === 'warn') said.push({ warn: true, text: e.text, x: e.x, y: e.y, eta: e.eta });
-    else if (e.t === 'attack' || e.t === 'underAttack') attackFlag = true;
+    else if (e.t === 'attack') attackFlag = true;
+    else if (e.t === 'underAttack') fightFlag = true;
     else if (e.t === 'defeated') said.push({ defeated: true, name: e.name });
     else if (e.t === 'milestone') said.push({ milestone: true, pop: e.pop, title: e.title, gold: e.gold, landmark: e.landmark });
     else if (e.t === 'achieve') said.push({ achieve: e.id, name: e.name, text: e.text });
-    else if (e.t === 'collapse' || e.t === 'fire' || e.t === 'enemyDown' || e.t === 'guardDown' || e.t === 'power' || e.t === 'node') sounds.push(e.t);
+    else if (e.t === 'fire') { if (sounds.length < 40) sounds.push(['fire', e.c.cx * 64 + (e.i % 64), e.c.cy * 64 + ((e.i / 64) | 0)]); }
+    else if (e.t === 'collapse' || e.t === 'enemyDown' || e.t === 'guardDown' || e.t === 'power') { if (sounds.length < 40) sounds.push([e.t, e.x, e.y]); }
+    else if (e.t === 'node') sounds.push(['node']);
   }
   sim.events.length = 0;
   const now = performance.now();
@@ -59,8 +62,8 @@ function loop() {
     if (c.version !== v) { c.dirty = false; list.push(payload(c, transfer)); }
   }
   const town = viewOf(sim, viewCells);
-  self.postMessage({ t: 'tick', clock: { tick: sim.tick, daylight: sim.daylight(), tod: sim.timeOfDay(), wind: sim.wind, speed, ms: tickMs }, list, town, said: said.splice(0), attack: attackFlag, sounds: [...new Set(sounds.splice(0))] }, transfer);
-  attackFlag = false;
+  self.postMessage({ t: 'tick', clock: { tick: sim.tick, daylight: sim.daylight(), tod: sim.timeOfDay(), wind: sim.wind, speed, ms: tickMs }, list, town, said: said.splice(0), attack: attackFlag, fighting: fightFlag, sounds: sounds.splice(0) }, transfer);
+  attackFlag = false; fightFlag = false;
 }
 
 self.onmessage = e => {

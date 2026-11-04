@@ -328,3 +328,22 @@ M9 (powers) and M10 (trains) were built by helper agents in worktrees and then m
 | Ally help in battle | Allies trade and share roads; "send help" was not chosen by the owner. |
 
 **Parked (§7):** co-op, gating switched on, seasons, player cultures.
+
+## 7. Play-test 1 (2026-11-04) — owner's 12 items, all done
+
+| # | Report | Cause → fix |
+|---|---|---|
+| 1 | Can't scroll the building list | Panels never scroll (a scrolling panel blanks the map on phones). The lists now turn pages: `pager()` / `pagerOf()` in js/main.js for Build, Lines, Routes, towns, Kingdoms, Market and Views. |
+| 2 | Fireball-like sound loops every couple of seconds | Every cell catching fire anywhere on the planet played `fire.whoosh`, and `underAttack` (any enemy within 120 m of a town, every 2 s) played the horn. World sounds now carry a position, play only on screen and are rate-limited per kind; the horn plays once when an attack starts (js/features/sound.js, the worker's `sounds`/`fighting`). |
+| 2b | Speed keeps resetting to 1x | Same `underAttack` flag. Only a real raid or army (`attack`) slows the game now. |
+| 3 | Globe shadow on the side; bright cross-fade | The sun sits behind the camera (`sunDir()`). The whole globe dims at night (`uDark`). `globeAmount()` snaps between 0 and 1, with a gap between the two thresholds so it can't flicker. |
+| 4 | Dotted-circle nodes unclear | Tapping a seam opens a card (what it is, its stars, how mining works) with a "Build a … here" button. The Views tab has a key for the map marks. |
+| 5 | ! button off screen on iPhone | Moved into the ☰ menu. Opening the menu pauses the game. |
+| 6 | Build panel blocks the view on phones | While placing or drawing, the panel becomes one strip (name, cost, hint, Change, Done). |
+| 7, 10 | "Vegetable plant / Market was lost" | `intact()` counted EVERY footprint cell, so a market's open ground, a field's empty rows or a paddock's grass made it "lost" at once. It now counts only the cells the blueprint builds (not fields or crops). A loss says why: fire, enemies, or knocked down. |
+| 8 | Great fountain is a grey slab | The `fountain` blueprint is now a stone basin (`basin`) with still water (`pool`, data/materials-beauty.json: shiny, faint glow, NOT a liquid, so it never floods). Its south lip is flat so the water shows in the 3/4 view. Fountains built before this keep their old cells. |
+| 9 | Black and red squares | These are monster lairs. They can be tapped (what lives there, how often they come out) and turned off with "Monster lairs & camps" in Views. |
+| 11 | Raid: where did they come from? | The spawn point is picked at the warning. The banner and toasts name the direction and fly to the spot, and a pulsing red ring marks it. Enemies near towns get a ⚔ counter in the top bar (tap to look at the next one), red markers when zoomed out, and arrows at the screen edge (`hooks.screen`). |
+| 12 | Far wildfires out of control, fps | js/sim/wildfire.js: a fire with no town, building or rival town within 220 m spreads at 0.55× heat and burns out 2× faster. If more than 120 wild cells burn on average, natural rain falls on the fire's middle and nearby chunks go out a little at a time for a minute. |
+
+Tests: town.test (open-plan buildings are not lost; fountain water), powers.test (a wildfire stays small and goes out). Screens: tools/shots-pt1.mjs, shots-pt1b.mjs.

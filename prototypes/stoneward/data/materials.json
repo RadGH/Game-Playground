@@ -1164,6 +1164,7 @@
  ],
  "extras": [
   "materials-trains.json",
-  "materials-powers.json"
+  "materials-powers.json",
+  "materials-beauty.json"
  ]
 }

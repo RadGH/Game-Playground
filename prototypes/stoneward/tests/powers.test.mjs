@@ -62,7 +62,7 @@ test('meteor: a crater, lava in it, and debris thrown out that lands as rubble',
 
 test('Call Rain puts out a fire and soaks the ground for a while', () => {
   const { sim, town } = townSim();
-  const { x, y } = spotOf(town);
+  const x = town.x + 120, y = town.y + 40;      // near town: a wild fire (js/sim/wildfire.js) would fizzle on its own
   patch(sim, x, y, 30, { mat: ID.bush, every: 2 });
   sim.order({ t: 'poke', kind: 'fire', x, y, r: 5 });
   steps(sim, 40);
@@ -337,4 +337,19 @@ test('a save in the middle of a storm loads and carries on', () => {
   const from = [t0.x, t0.y];
   steps(back, 60);
   assert.ok(Math.hypot(t0.x - from[0], t0.y - from[1]) > 2, 'the tornado ran on after loading');
+});
+
+test('a wildfire far from every town stays small: it burns out, and a big one brings rain', () => {
+  const { sim, town } = townSim();
+  const x = town.x + 900, y = town.y;
+  assert.ok(sim.wildfire.isWild(sim.cell(x, y).c), 'far land is wild');
+  assert.ok(!sim.wildfire.isWild(sim.cell(town.x + 20, town.y).c), 'land by the town is not');
+  patch(sim, x, y, 60, { mat: ID.tree, every: 1 });
+  sim.order({ t: 'poke', kind: 'fire', x, y, r: 6 });
+  const burning = () => count(sim, x, y, 70, (c, i) => c.flag[i] & BURN || c.mat[i] === ID.fire);
+  let most = 0;
+  for (let k = 0; k < 120; k++) { steps(sim, 20); most = Math.max(most, burning()); }
+  assert.ok(most < 2500, `it never became a sea of fire: at most ${most}`);
+  steps(sim, 2400);
+  assert.equal(burning(), 0, 'and it went out');
 });

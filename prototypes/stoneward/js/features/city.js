@@ -79,7 +79,7 @@ hooks.tabs.push({
     const p = ui.panel('<h3>Data views</h3>');
     const row = document.createElement('div'); row.className = 'groups';
     for (const [id, name] of LAYERS) { const b = ui.btn(name, () => { layer = id; ui.refreshDock(); }); b.classList.toggle('on', layer === id); row.append(b); }
-    p.append(row, ui.hint(LEGEND[layer] || 'Pick a view to colour the town by it.'), ...ui.mapToggles());
+    p.append(row, ui.hint(LEGEND[layer] || 'Map marks: a coloured square in a dotted ring is a resource seam you found; a dark square with a red rim is a monster lair. Tap either to see what it is.'), ui.pager(ui.mapToggles(), 'views', 'grid', 2));
   },
 });
 const LEGEND = {

@@ -121,7 +121,14 @@ export function createMilitary(sim, data) {
         if (!isFinite(nav.cost(Math.floor(nx), Math.floor(ny))) && isFinite(nav.cost(Math.floor(u.x), Math.floor(u.y)))) {
           const at = sim.cell(nx, ny);
           if (d.smash && at && at.c.mat[at.i] && M.built[at.c.mat[at.i]]) { if (u.cd <= 0) { sim.damage?.(Math.floor(nx), Math.floor(ny), d.smash); u.cd = d.cd * 20; } }
-          else { u.path = null; u.planned = Math.min(u.planned || 0, sim.tick - 30); }
+          else {
+            // a long trip's coarse route cuts a corner here: walk a fine path to the next waypoint
+            // (dropping the route and asking again only got the same corner, for ever — guards stood
+            // stuck at the corners of the keep)
+            const fine = !u.finePi || u.finePi !== u.pi ? nav.find(u.x, u.y, step[0], step[1], { near: 0, maxNodes: 1500 }) : null;
+            if (fine?.path?.length) { u.path.splice(u.pi, 1, ...fine.path); u.finePi = u.pi; }
+            else { u.path = null; u.finePi = null; u.planned = Math.min(u.planned || 0, sim.tick - 30); }
+          }
           return false;
         }
       }
@@ -195,6 +202,21 @@ export function createMilitary(sim, data) {
     }
     return best;
   }
+  /** What a street guard should fight: trouble in its own ward first, anything right beside it, then
+   *  trouble nearby that nobody is answering yet. */
+  function wardThreat(u, town) {
+    const w = wardOf(u, town);
+    if (!w) return threatFor(u, town);
+    let best = null, bd = Infinity, help = null, hd = WARD_HELP;
+    for (const o of S.units) {
+      if (o.side !== 'enemy' || o.hp <= 0) continue;
+      const dSelf = dist(u.x, u.y, o.x, o.y);
+      if (dist(w.x, w.y, o.x, o.y) < w.r + 20 || dSelf < 16) { if (dSelf < bd) { bd = dSelf; best = o; } continue; }
+      // next door: only if it is inside this town's land and fewer than two guards are on it
+      if (dSelf < hd && (u.tgt === o.id || respondersOf(o.id) < 2) && (town.wards || []).some(x => dist(x.x, x.y, o.x, o.y) < x.r + 30)) { hd = dSelf; help = o; }
+    }
+    return best || help;
+  }
   function fight(u, tgt, { stay = false } = {}) {
     const d = G[u.kind];
     const range = d.range * (onWall(u) ? 1.5 : 1);
@@ -203,9 +225,30 @@ export function createMilitary(sim, data) {
     else if (!stay) moveToward(u, tgt.x, tgt.y, Math.max(1, Math.floor(range - 0.5)));
     u.fighting = true;
   }
+  /** A walkable spot within r of (x, y) — never inside a building. */
+  function openNear(x, y, r) {
+    const nav = sim.town.nav;
+    for (let k = 0; k < 30; k++) {
+      const px = Math.floor(x + (rng() - 0.5) * 2 * r), py = Math.floor(y + (rng() - 0.5) * 2 * r);
+      if (isFinite(nav.cost(px, py))) return { x: wrapX(px), y: py };
+    }
+    return { x: town0x(x), y };
+  }
+  const town0x = x => wrapX(Math.floor(x));
+  /** A guard stuck inside something solid (a building went up round it, or it was pushed in) steps out
+   *  to the nearest open cell — from inside a wall no path can ever be found. */
+  function unstick(u) {
+    const nav = sim.town.nav;
+    if (u.up || isFinite(nav.cost(Math.floor(u.x), Math.floor(u.y)))) return;
+    for (let r = 1; r <= 14; r++) for (let k = 0; k < 8 * r; k++) {
+      const a = k / (8 * r) * Math.PI * 2, px = Math.floor(u.x + Math.cos(a) * r), py = Math.floor(u.y + Math.sin(a) * r);
+      if (isFinite(nav.cost(px, py))) { u.x = wrapX(px + 0.5); u.y = py + 0.5; u.path = null; u.planned = -1e9; return; }
+    }
+  }
   function guardThink(u) {
     const d = G[u.kind], town = townOf(u);
     if (!town) return;
+    if ((sim.tick + u.id) % 40 === 0) unstick(u);
     // old orders from earlier saves fold into the garrison
     if (u.mode === 'barracks' || u.mode === 'hold' || u.mode === 'post' && !u.wallPost || u.mode === 'patrol') { u.mode = 'garrison'; u.path = null; }
     if (u.mode === 'army') return armyThink(u, town);
@@ -218,7 +261,8 @@ export function createMilitary(sim, data) {
     }
     // wall archers and tower crews hold their place and shoot; everyone else goes to the fight
     const holds = u.mode === 'wall' || u.mode === 'crew';
-    const foe = holds ? nearestEnemyOf(u, d.range * (onWall(u) ? 1.5 : 1)) : threatFor(u, town);
+    const foe = holds ? nearestEnemyOf(u, d.range * (onWall(u) ? 1.5 : 1)) : wardThreat(u, town);
+    u.tgt = foe && !holds ? foe.id : null;
     if (foe) { fight(u, foe, { stay: holds }); markSafe(u.x, u.y); return; }
     // a wall archer whose foe is inside the walls comes down to help
     if (holds && u.mode === 'wall') { const inside = threatFor(u, town, -40); if (inside && dist(u.x, u.y, inside.x, inside.y) < 40) { fight(u, inside); return; } }
@@ -230,9 +274,10 @@ export function createMilitary(sim, data) {
       else moveToward(u, u.post.x, u.post.y, 3);
     }
     else {
-      // walk the streets: a new street corner whenever the last one is reached
+      // walk the streets of its own ward: a new corner whenever the last one is reached
+      const w = wardOf(u, town);
       if (!u.beat || dist(u.x, u.y, u.beat.x, u.beat.y) < 2 || moveToward(u, u.beat.x, u.beat.y, 1) || sim.tick - (u.beatAt || 0) > 1600) {
-        u.beat = sim.town.streetPoint?.(town, rng) || { x: town.x + (rng() - 0.5) * 30, y: town.y + (rng() - 0.5) * 30 };
+        u.beat = (w ? sim.town.streetPoint?.(town, rng, w) : sim.town.streetPoint?.(town, rng)) || openNear(w ? w.x : town.x, w ? w.y : town.y, w ? w.r : 30);
         u.beatAt = sim.tick; u.path = null;
       }
     }
@@ -487,6 +532,9 @@ export function createMilitary(sim, data) {
       const L = LAIRS[l.kind];
       const town = t.towns.slice().sort((a, b) => dist(l.x, l.y, a.x, a.y) - dist(l.x, l.y, b.x, b.y))[0];
       if (!town || dist(l.x, l.y, town.x, town.y) > 700) continue;          // too far to bother anyone
+      // a lair close to a town lies quiet (play-test 3: bandits wrecked the farms before the player could
+      // react) — it is still there to find and burn with a flag
+      if (t.towns.some(x => dist(l.x, l.y, x.x, x.y) < (SAFE.lairGap ?? 240))) continue;
       if (L.night && !(sim.timeOfDay() > 0.55 && sim.timeOfDay() < 0.95)) continue;
       l.next ??= (day + L.every * (0.5 + rng())) ;
       if (day < l.next || day < 1) continue;
@@ -515,14 +563,16 @@ export function createMilitary(sim, data) {
       // where they will come from is decided NOW, so the warning can say it and the map can mark it
       // (play-test 1: "I couldn't tell where the enemies come from and never saw them")
       const a = Math.atan2(target.y - town.y, dxw(town.x, target.x)) || rng() * Math.PI * 2;
-      nr.sx = ((target.x + Math.cos(a) * 110) % W + W) % W; nr.sy = Math.max(30, Math.min(sim.H - 30, target.y + Math.sin(a) * 110));
+      const far = RAID.spawnDist ?? 200;
+      nr.sx = ((target.x + Math.cos(a) * far) % W + W) % W; nr.sy = Math.max(30, Math.min(sim.H - 30, target.y + Math.sin(a) * far));
       nr.from = compass(dxw(town.x, nr.sx), nr.sy - town.y);
       sim.events.push({ t: 'warn', text: `Raiders are coming from the ${nr.from} — about ${nr.strength} of them, toward ${target.why}. Tap to see where.`, x: Math.round(nr.sx), y: Math.round(nr.sy), eta: Math.round(eta) });
     }
     if (day >= nr.day) {
       const tx = nr.x ?? town.x, ty = nr.y ?? town.y;
       const a = Math.atan2(ty - town.y, dxw(town.x, tx)) || rng() * Math.PI * 2;
-      const sx = nr.sx ?? tx + Math.cos(a) * 110, sy = nr.sy ?? Math.max(30, Math.min(sim.H - 30, ty + Math.sin(a) * 110));
+      const far = RAID.spawnDist ?? 200;
+      const sx = nr.sx ?? tx + Math.cos(a) * far, sy = nr.sy ?? Math.max(30, Math.min(sim.H - 30, ty + Math.sin(a) * far));
       const mix = pop > 120 ? ['bandit', 'bandit', 'archer_bandit', 'sapper', 'soldier'] : ['bandit', 'bandit', 'archer_bandit'];
       for (let k = 0; k < nr.strength; k++) addUnit('enemy', mix[(rng() * mix.length) | 0], sx + (k % 5), sy + Math.floor(k / 5), { focus: { x: tx, y: ty, t: sim.tick }, home: { x: sx, y: sy }, raid: true });
       if (pop > 200) addUnit('enemy', 'catapult', sx, sy + 4, { focus: { x: tx, y: ty, t: sim.tick }, home: { x: sx, y: sy }, raid: true });
@@ -559,7 +609,79 @@ export function createMilitary(sim, data) {
   function garrisonTarget(town) {
     const pop = people().filter(p => p.town === town.id).length;
     const bar = T().buildings.filter(b => b.town === town.id && b.state === 'up' && data.kinds[b.kind].barracks).length;
-    return Math.min(GAR.max, GAR.base + Math.floor(pop / GAR.per) + bar * GAR.barracks);
+    // at war (a flag is up, or enemies are in town) fighting comes before other work: the town calls up
+    // a levy on top of its usual guards (play-test 3: "it should keep sending troops")
+    const levy = atWar(town) ? Math.ceil(pop * (GAR.levy ?? 0.08)) : 0;
+    // every guard post adds guards stationed at it (owner, play-test 3)
+    const posted = postsOf(town).reduce((a, b) => a + data.kinds[b.kind].post, 0);
+    return Math.min(GAR.max + levy + posted, GAR.base + Math.floor(pop / GAR.per) + bar * GAR.barracks + levy + posted);
+  }
+  /** A flag of this town is up, or enemies are inside its wards. */
+  function atWar(town) {
+    if (S.flags.some(f => f.town === town.id)) return true;
+    return (town.wards || []).some(w => S.units.some(o => o.side === 'enemy' && o.hp > 0 && dist(o.x, o.y, w.x, w.y) < w.r + 20));
+  }
+
+  // ------------------------------------------------------------------ wards (play-test 3)
+  // "Make it so a percentage of townfolk are staffed as guards who wander around so that you don't have
+  // to send guards from across the map." A town's street guards are split into WARDS: patrol areas
+  // centred on clusters of its buildings — farms, mines, docks and outposts out at the edge included —
+  // and each guard walks and defends its own ward. Only a fight with nobody local to answer it pulls
+  // in a guard from next door (at most WARD_HELP m away, at most two responders per enemy).
+  const WARD_GAP = GAR.wardGap ?? 70, WARD_R = GAR.wardR ?? 45, WARD_HELP = GAR.wardHelp ?? 130;
+  const postsOf = town => T().buildings.filter(b => b.town === town.id && b.state === 'up' && typeof data.kinds[b.kind].post === 'number');
+  function computeWards(town) {
+    const t = T();
+    const posts = postsOf(town);
+    const blds = t.buildings.filter(b => b.town === town.id && b.state === 'up' && !posts.includes(b))
+      .map(b => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 }))
+      .sort((a, b) => dist(a.x, a.y, town.x, town.y) - dist(b.x, b.y, town.x, town.y));
+    const wards = [{ x: town.x, y: town.y, n: 0 }];
+    for (const b of blds) {
+      let best = null, bd = Infinity;
+      for (const w of wards) { const d = dist(b.x, b.y, w.x, w.y); if (d < bd) { bd = d; best = w; } }
+      if (bd > WARD_GAP) wards.push({ x: b.x, y: b.y, n: 1 }); else best.n++;
+    }
+    // a ward's middle is the middle of its buildings, its size reaches its furthest one
+    for (const w of wards) { w.sx = 0; w.sy = 0; w.k = 0; w.r = 20; }
+    for (const b of blds) {
+      let best = wards[0], bd = Infinity;
+      for (const w of wards) { const d = dist(b.x, b.y, w.x, w.y); if (d < bd) { bd = d; best = w; } }
+      best.sx += dxw(best.x, b.x); best.sy += b.y - best.y; best.k++; best.r = Math.max(best.r, bd + 8);
+    }
+    const out = wards.map((w, k) => ({ id: k, x: wrapX(w.x + (w.k ? w.sx / w.k : 0)), y: w.y + (w.k ? w.sy / w.k : 0), r: Math.min(WARD_R + 25, Math.max(WARD_R * 0.6, w.r)), n: Math.max(1, w.k) }));
+    // a guard post is a ward of its own: its guards stand watch around it
+    for (const b of posts) out.push({ id: out.length, x: b.x + b.w / 2, y: b.y + b.h / 2, r: WARD_R * 0.8, n: 1, post: b.id, hold: data.kinds[b.kind].post });
+    return out;
+  }
+  /** Give every street guard a ward: the busiest wards first, the guards spread evenly. */
+  function assignWards(town, mine) {
+    if (!town.wards || sim.tick - (town.wardsAt || -1e9) > 600) { town.wards = computeWards(town); town.wardsAt = sim.tick; for (const u of mine) u.ward = null; }
+    const W2 = town.wards; if (!W2.length) return;
+    const street = mine.filter(u => u.mode === 'garrison');
+    const count = new Map(W2.map(w => [w.id, 0]));
+    for (const u of street) if (u.ward != null && count.has(u.ward)) count.set(u.ward, count.get(u.ward) + 1); else u.ward = null;
+    // guard posts are filled first, up to the guards they station
+    for (const w of W2) if (w.hold) for (const u of street) {
+      if (count.get(w.id) >= w.hold) break;
+      if (u.ward != null && W2[u.ward]?.hold) continue;
+      if (u.ward != null) count.set(u.ward, count.get(u.ward) - 1);
+      u.ward = w.id; u.beat = null; count.set(w.id, count.get(w.id) + 1);
+    }
+    for (const u of street) {
+      if (u.ward != null) continue;
+      // fewest guards per building first; nearest breaks a tie
+      let best = null, bs = Infinity;
+      for (const w of W2) { if (w.hold) continue; const s2 = count.get(w.id) / w.n * 100 + dist(u.x, u.y, w.x, w.y) * 0.01; if (s2 < bs) { bs = s2; best = w; } }
+      u.ward = best.id; count.set(best.id, count.get(best.id) + 1);
+    }
+  }
+  const wardOf = (u, town) => town.wards?.[u.ward] || null;
+  /** Who answers trouble: enemy id -> guards already on it (so a far guard only comes when needed). */
+  let respondTick = -1, responders = new Map();
+  function respondersOf(id) {
+    if (respondTick !== sim.tick) { respondTick = sim.tick; responders = new Map(); for (const u of S.units) if (u.side === 'guard' && u.tgt != null) responders.set(u.tgt, (responders.get(u.tgt) || 0) + 1); }
+    return responders.get(id) || 0;
   }
   const has = (town, kind) => T().buildings.some(b => b.town === town.id && b.state === 'up' && b.kind === kind);
   function recruitKind(town, mine) {
@@ -583,13 +705,15 @@ export function createMilitary(sim, data) {
       const keep = t.buildings.find(b => b.id === town.keep && b.state === 'up'); if (!keep) continue;
       const mine = S.units.filter(u => u.side === 'guard' && u.town === town.id);
       town.garrisonWant = garrisonTarget(town);
-      if (mine.length < town.garrisonWant && sim.tick - (town.lastRecruit || -1e9) > GAR.every && t.gold >= 0) {
+      const every = atWar(town) ? GAR.every / (GAR.warRecruit ?? 4) : GAR.every;
+      if (!S.garrisonOff && mine.length < town.garrisonWant && sim.tick - (town.lastRecruit || -1e9) > every && t.gold >= 0) {
         const kind = recruitKind(town, mine);
         const home = t.buildings.find(b => b.town === town.id && b.state === 'up' && data.kinds[b.kind].barracks) || keep;
         const u = addUnit('guard', kind, home.x + (home.w >> 1), home.y + home.h + 1, { town: town.id, home: home.id, mode: 'garrison' });
         town.lastRecruit = sim.tick;
         mine.push(u);
       }
+      assignWards(town, mine);
       // archers onto empty wall towers / watchtowers
       const spots = wallSpots(town);
       const taken = new Set(mine.filter(u => u.mode === 'wall').map(u => u.spot));
@@ -614,7 +738,7 @@ export function createMilitary(sim, data) {
   const FLAG_R = 34;
   function armySize(town) {
     const mine = S.units.filter(u => u.side === 'guard' && u.town === town.id && u.mode !== 'crew' && u.mode !== 'escort');
-    const keepHome = Math.max(3, Math.ceil(mine.length * 0.35));
+    const keepHome = Math.max(2, Math.ceil(mine.length * (GAR.keepHome ?? 0.2)));
     return Math.max(0, mine.length - keepHome);
   }
   function stepFlags() {
@@ -626,19 +750,31 @@ export function createMilitary(sim, data) {
       const town = t.towns.slice().sort((a, b) => dist(f.x, f.y, a.x, a.y) - dist(f.x, f.y, b.x, b.y))[0];
       if (!town) continue;
       f.town = town.id;
-      const want = Math.ceil(armySize(town) / Math.max(1, S.flags.filter(g => g.town === town.id).length));
-      let have = S.units.filter(u => u.mode === 'army' && u.flag === f.id);
-      // fill the band from the street guards (melee first, then archers); never the wall archers
-      if (have.length < want && (f.state === 'gather' || have.length === 0)) {
-        const free = S.units.filter(u => u.side === 'guard' && u.town === town.id && u.mode === 'garrison').sort((a, b) => (G[a.kind].ranged ? 1 : 0) - (G[b.kind].ranged ? 1 : 0));
-        for (const u of free.slice(0, want - have.length)) { u.mode = 'army'; u.flag = f.id; u.path = null; have.push(u); }
-        if (have.length && f.state !== 'gather' && f.state !== 'march') { f.state = 'gather'; f.since = sim.tick; }
-      }
-      if (!have.length) { f.state = 'waiting'; continue; }
       // the band gathers at the edge of town on the flag's side, then marches together
       const ang = Math.atan2(f.y - town.y, dxw(town.x, f.x));
       const R = Math.min(reachOf(town) - 30, dist(town.x, town.y, f.x, f.y) * 0.5);
       f.gx = wrapX(town.x + Math.cos(ang) * R); f.gy = town.y + Math.sin(ang) * R;
+      const want = Math.ceil(armySize(town) / Math.max(1, S.flags.filter(g => g.town === town.id).length));
+      let have = S.units.filter(u => u.mode === 'army' && u.flag === f.id);
+      // fill the band from the street guards (melee first, then archers); never the wall archers.
+      // Once the band has marched, anyone who falls is REPLACED: fresh guards (and the levy the town
+      // raises while a flag is up) go straight out to the flag a few at a time (play-test 3: "they
+      // just died easily and no more troops went out")
+      if (have.length < want) {
+        const marching = f.state === 'march' || f.state === 'fight';
+        // the first band is picked once and leaves together; after that, help streams out
+        const gathering = f.state === 'gather' && sim.tick - (f.since || 0) > 20;
+        if (!gathering && (!marching || sim.tick - (f.sentAt || 0) > 60)) {
+          const free = S.units.filter(u => u.side === 'guard' && u.town === town.id && u.mode === 'garrison')
+            .sort((a, b) => (G[a.kind].ranged ? 1 : 0) - (G[b.kind].ranged ? 1 : 0) || (marching ? dist(a.x, a.y, f.x, f.y) - dist(b.x, b.y, f.x, f.y) : dist(a.x, a.y, f.gx, f.gy) - dist(b.x, b.y, f.gx, f.gy)));
+          const n = marching ? Math.min(4, want - have.length) : want - have.length;
+          const sent = free.slice(0, n);
+          for (const u of sent) { u.mode = 'army'; u.flag = f.id; u.path = null; u.ward = null; u.direct = marching; have.push(u); }
+          if (sent.length && marching) { f.sentAt = sim.tick; f.sent = (f.sent || 0) + sent.length; }
+        }
+        if (have.length && !marching && f.state !== 'gather') { f.state = 'gather'; f.since = sim.tick; }
+      }
+      if (!have.length) { f.state = 'waiting'; continue; }
       if (f.state === 'gather') {
         const ready = have.filter(u => dist(u.x, u.y, f.gx, f.gy) < 9).length;
         if (ready >= have.length || sim.tick - f.since > 900) { f.state = 'march'; f.since = sim.tick; say(`${have.length} troops march out to the flag.`, 'info', f.gx, f.gy); }
@@ -648,7 +784,8 @@ export function createMilitary(sim, data) {
         const foes = S.units.some(o => o.side === 'enemy' && o.hp > 0 && dist(o.x, o.y, f.x, f.y) < FLAG_R + 10);
         f.state = foes && there ? 'fight' : 'march';
         // a lair or camp in the flag's circle burns once its defenders are gone and the band stands there a while
-        if (!foes && there >= Math.ceil(have.length / 2)) {
+        // (a few holding the spot is enough: with reinforcements the band can be far bigger than who got there)
+        if (!foes && there >= Math.min(4, Math.ceil(have.length / 2))) {
           f.hold = (f.hold || 0) + 10;
           if (f.hold > 200) {
             for (const l of lairs) if (!gone.has(l.id) && dist(l.x, l.y, f.x, f.y) < FLAG_R + 6) {
@@ -672,7 +809,7 @@ export function createMilitary(sim, data) {
     u.fighting = false;
     const k = S.units.filter(o => o.flag === f.id).indexOf(u);
     const ox = (k % 4) * 2 - 3, oy = Math.floor(k / 4) * 2 - 2;
-    if (f.state === 'gather' || f.state === 'waiting') moveToward(u, (f.gx ?? town.x) + ox, (f.gy ?? town.y) + oy, 1);
+    if ((f.state === 'gather' || f.state === 'waiting') && !u.direct) moveToward(u, (f.gx ?? town.x) + ox, (f.gy ?? town.y) + oy, 1);
     else {
       // in the flag's circle: go for anything hostile there, or hold the middle (burning a lair)
       const there = S.units.filter(o => o.side === 'enemy' && o.hp > 0 && dist(o.x, o.y, f.x, f.y) < FLAG_R + 10).sort((a, b) => dist(u.x, u.y, a.x, a.y) - dist(u.x, u.y, b.x, b.y))[0];
@@ -786,8 +923,8 @@ export function createMilitary(sim, data) {
     const lairsSeen = [...found].filter(id => !gone.has(id)).map(id => { const l = lairById.get(id); return [l.id, l.kind, l.x, l.y]; });
     const nr = S.nextRaid;
     const guards = S.units.filter(u => u.side === 'guard').map(u => ({ id: u.id, kind: u.kind, mode: u.mode, hp: Math.round(u.hp), max: u.max, x: Math.round(u.x), y: Math.round(u.y), town: u.town }));
-    const flags = S.flags.map(f => ({ id: f.id, x: f.x, y: f.y, state: f.state, troops: S.units.filter(u => u.flag === f.id).length, gx: f.gx, gy: f.gy, r: FLAG_R }));
-    const garrison = (T()?.towns || []).map(t => ({ town: t.id, name: t.name, have: S.units.filter(u => u.side === 'guard' && u.town === t.id).length, want: t.garrisonWant ?? 0 }));
+    const flags = S.flags.map(f => ({ id: f.id, x: f.x, y: f.y, state: f.state, troops: S.units.filter(u => u.flag === f.id).length, sent: f.sent || 0, gx: f.gx, gy: f.gy, r: FLAG_R }));
+    const garrison = (T()?.towns || []).map(t => ({ town: t.id, name: t.name, have: S.units.filter(u => u.side === 'guard' && u.town === t.id).length, want: t.garrisonWant ?? 0, wards: (t.wards || []).length, war: atWar(t) }));
     const shields = Object.values(S.shields).map(sh => [sh.x, sh.y, sh.r, sh.e]);
     return {
       units, shots, lairs: lairsSeen, guards, shields, log: S.log.slice(0, 10), flags, garrison,

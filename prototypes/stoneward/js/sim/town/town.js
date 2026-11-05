@@ -208,12 +208,12 @@ export function createTown(sim, data) {
   const WALL_MATS = new Set(['wall_wood', 'wall_stone', 'wall_thick'].map(k => M.id[k]).filter(Boolean));
   // Streets are 3 cells wide (the keep's cross 4): play-test 2 — "the city is so dense you can't see any
   // walking space, only structures. Roads should be wider."
-  function layRoad(x0, y0, x1, y1, tier = 'dirt', width = CFG.roadWidth ?? 3) {
+  function layRoad(x0, y0, x1, y1, tier = 'dirt', width = CFG.roadWidth ?? 3, cls = 'street') {
     const OFF = []; for (let oy = 0; oy < width; oy++) for (let ox = 0; ox < width; ox++) OFF.push([ox - ((width - 1) >> 1), oy - ((width - 1) >> 1)]);
     let dx = x1 - x0; if (dx > W / 2) dx -= W; if (dx < -W / 2) dx += W;
     const n = Math.max(Math.abs(dx), Math.abs(y1 - y0)) | 0;
     let laid = 0;
-    if (n > 0) { S.roads.push([wrapX(Math.round(x0)), Math.round(y0), Math.round(x0 + dx), Math.round(y1), tier]); if (S.roads.length > 6000) S.roads.shift(); }
+    if (n > 0) { S.roads.push([wrapX(Math.round(x0)), Math.round(y0), Math.round(x0 + dx), Math.round(y1), tier, cls, sim.tick, width]); if (S.roads.length > 6000) S.roads.shift(); }
     for (let k = 0; k <= n; k++) {
       const x = Math.round(x0 + dx * k / Math.max(1, n)), y = Math.round(y0 + (y1 - y0) * k / Math.max(1, n));
       for (const [ox, oy] of OFF) {
@@ -246,6 +246,7 @@ export function createTown(sim, data) {
       // try the four sides of the road cell
       for (const [ox, oy] of [[1 + CFG.plotSetback, -((h / 2) | 0)], [-w - CFG.plotSetback, -((h / 2) | 0)], [-((w / 2) | 0), 1 + CFG.plotSetback], [-((w / 2) | 0), -h - CFG.plotSetback]]) {
         const x = rx + ox, y = ry + oy;
+        if (onAvenueWay(town, x, y, w, h)) continue;
         if (!fits(x, y, w, h, { margin })) continue;
         let score = dist(x, y, cx, cy) + rng() * spread;
         if (sim.walls?.inZone(x, y, 'build')) score -= 40;           // painted build-here areas first
@@ -260,7 +261,7 @@ export function createTown(sim, data) {
    *  growing at about 150 people because every plot within a fixed 70 m was taken). */
   function searchR(town) {
     const pop = town.popCache ?? 0;
-    return Math.min(300, Math.max(CFG.plotSearch, 40 + Math.sqrt(pop) * 10));
+    return Math.min(CFG.searchMax ?? 420, Math.max(CFG.plotSearch, 40 + Math.sqrt(pop) * 10));
   }
   /** The town's built-up radius (non-remote buildings), cached for a few seconds. */
   function radius(town) {
@@ -277,12 +278,12 @@ export function createTown(sim, data) {
     town.r = Math.round(r); town.rAt = sim.tick;
     return town.r;
   }
-  /** A random street cell in town (guards walk their beat between these). */
-  function streetPoint(town, rnd = rng) {
-    const R = radius(town);
+  /** A random street cell in town, or inside `area` {x, y, r} (a guard's ward). Guards walk their beat between these. */
+  function streetPoint(town, rnd = rng, area = null) {
+    const R = area ? area.r : radius(town), cx = area ? area.x : town.x, cy = area ? area.y : town.y;
     for (let k = 0; k < 60; k++) {
       const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * R;
-      const x = Math.round(town.x + Math.cos(a) * r), y = Math.round(town.y + Math.sin(a) * r);
+      const x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r);
       if (isRoad(x, y)) return { x, y };
     }
     return null;
@@ -293,7 +294,7 @@ export function createTown(sim, data) {
   function longRoad(town) {
     const R = radius(town);
     let best = null;
-    for (let tries = 0; tries < 8; tries++) {
+    for (let tries = 0; tries < 16; tries++) {
       const a = rng() * Math.PI * 2;
       // start: the outermost road cell in that direction
       let sx = null, sy = null;
@@ -311,43 +312,259 @@ export function createTown(sim, data) {
         len = k;
       }
       if (len < 30) continue;
+      // country roads keep well clear of the roads already there (no two running side by side)
+      if (!roadOk(sx, sy, dir.dx, dir.dy, len, { skip: 12, gap: 16 })) continue;
       const ex = sx + dir.dx * len, ey = sy + dir.dy * len;
       const score = len + nearTrees(ex, ey, 20) * 2 + nearRock(ex, ey, 20) * 2 + nearWater(ex, ey, 15) + rng() * 10;
       if (!best || score > best.score) best = { sx, sy, ex, ey, score };
     }
     if (!best) return false;
-    layRoad(best.sx, best.sy, best.ex, best.ey, 'dirt');
+    layRoad(best.sx, best.sy, best.ex, best.ey, 'dirt', CFG.roadWidth ?? 3, 'country');
     town.outward = { x: best.ex, y: best.ey, at: sim.tick };
     return true;
   }
-  /** No room? Push a new dirt road out from the edge of town. */
-  function growRoads(town) {
-    const ends = [];
-    for (let k = 0; k < 400; k++) {
-      const a = rng() * Math.PI * 2, r = 10 + rng() * searchR(town) * 0.9;
-      const x = Math.round(town.x + Math.cos(a) * r), y = Math.round(town.y + Math.sin(a) * r);
-      if (isRoad(x, y)) ends.push({ x, y, r });
+  // ------------------------------------------------------------------ the street plan (play-test 3)
+  // "At some point it just started spamming roads… they should clean up their roads to make sure they
+  // follow a sensible hierarchy and not just random/overlapping. Long term cities should be sprawling
+  // and interesting." The old growRoads laid an 18-34 m road from a random road cell in a random
+  // direction EVERY time any building found no room (plan runs every 2 s), with no look at what was
+  // already there — over a few days that is a solid grid of parallel roads with nothing on them.
+  //
+  // Now a town's roads have classes, recorded on S.roads ([x0, y0, x1, y1, tier, cls, tick, width]):
+  //   main     — the AVENUES: the keep's cross, 4 m wide, which keep growing outward as the town does,
+  //              bending 45° round whatever is in the way, and get paved (gravel, then stone) as it grows
+  //   street   — side streets, 3 m, off an avenue or another street, one BLOCK apart
+  //   country  — long roads out into the country (and roads between kingdoms); never tidied away
+  //   player   — roads the player drew; never tidied away
+  // A new road may not lie on top of a road or run alongside one closer than GAP, the planner lays at
+  // most one road every `roadEvery` ticks, and tidyRoads() turns old town streets nothing was ever built
+  // along back into grass.
+  const BLOCK = CFG.block ?? 28;
+  const GAP = CFG.streetGap ?? 11;
+  const DIRS8 = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+
+  /** Is this footprint in the way of an avenue's next stretch? (Homes built across an avenue's end used
+   *  to stop the town's main roads at 25 m.) */
+  function onAvenueWay(town, x, y, w, h) {
+    // the cross-street spots a block apart along every avenue and street stay free, so the town grows
+    // into blocks instead of a ribbon of houses along four long roads
+    if (!town.ways || sim.tick - (town.waysAt || -1e9) > 200) { town.ways = corridors(town); town.waysAt = sim.tick; }
+    for (const [cx0, cy0, cx1, cy1] of town.ways) {
+      let ddx = cx0 - x; if (ddx > W / 2) ddx -= W; if (ddx < -W / 2) ddx += W;
+      const ax = x + ddx, bx = ax + (cx1 - cx0);
+      if (Math.max(ax, bx) >= x - 1 && Math.min(ax, bx) <= x + w && Math.max(cy0, cy1) >= y - 1 && Math.min(cy0, cy1) <= y + h) return true;
     }
-    if (!ends.length) return false;
-    ends.sort((a, b) => b.r - a.r);
-    const e = ends[(rng() * Math.min(6, ends.length)) | 0];
-    // grid-ish: go straight east, west, north or south for 16-28 cells
-    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-    const [ddx, ddy] = dirs[(rng() * 4) | 0], len = 18 + ((rng() * 16) | 0);
-    const tx = e.x + ddx * len, ty = e.y + ddy * len;
-    // The town's own streets stay on land: they may bridge a stream (a few cells of water) but never
-    // start from a bridge, end in water or run out across a bay. Shallow water used to count as
-    // land here, so a lakeside town paved its lake with a grid of plank bridges (play-test 1).
-    const startAt = sim.cell(e.x, e.y); if (!startAt || startAt.c.mat[startAt.i] === M.id.bridge) return false;
-    let wet = 0;
+    for (const a of town.avenues || []) {
+      if (a.dead) continue;
+      for (let k = 2; k <= 30; k += 3) {
+        const cx = a.x + a.dx * k, cy = a.y + a.dy * k;
+        let ddx = cx - x; if (ddx > W / 2) ddx -= W; if (ddx < -W / 2) ddx += W;
+        if (ddx >= -5 && ddx <= w + 5 && cy >= y - 5 && cy <= y + h + 5) return true;
+      }
+    }
+    return false;
+  }
+  /** Can a road run len cells from (x0, y0) along (dx, dy)? Land (a short bridge is fine), nothing built
+   *  in the way, not on top of another road, not running alongside one. */
+  function roadOk(x0, y0, dx, dy, len, { skip = 5, gap = GAP } = {}) {
+    const n = Math.hypot(dx, dy), px = -dy / n, py = dx / n;
+    let onRoad = 0, beside = 0, checked = 0, wet = 0;
     for (let k = 1; k <= len; k++) {
-      const at = sim.cell(e.x + ddx * k, e.y + ddy * k);
-      if (!at || at.c.part[at.i]) return false;
+      const x = Math.round(x0 + dx * k), y = Math.round(y0 + dy * k);
+      const at = sim.cell(x, y); if (!at || at.c.part[at.i]) return false;
       const m = at.c.mat[at.i];
+      if (m && M.built[m] && m !== M.id.bridge && !WALL_MATS.has(m)) return false;
       if (M.liquid[m] || m === M.id.bridge) { if (at.c.height[at.i] < 52 || ++wet > 6 || k === len) return false; }
+      else if (!M.walk[at.c.ground[at.i]]) return false;
+      if (isRoad(x, y)) onRoad++;
+      if (k <= skip || k > len - 3 || k % 2) continue;
+      checked++;
+      for (const side of [1, -1]) for (let o = 3; o <= gap; o++) if (isRoad(Math.round(x + px * o * side), Math.round(y + py * o * side))) { beside++; break; }
     }
-    layRoad(e.x, e.y, tx, ty, 'dirt');
+    if (onRoad > len * 0.25) return false;
+    if (checked && beside > checked * 0.7) return false;    // (each sample checks two sides)
     return true;
+  }
+  /** Towns from older saves (and new town halls) find their avenues by walking out along the roads. */
+  function ensureAvenues(town) {
+    if (town.avenues) return town.avenues;
+    town.avenues = [];
+    for (const [dx, dy] of [[0, 1], [0, -1], [-1, 0], [1, 0]]) {
+      let last = null, miss = 0;
+      for (let k = 4; k < 220 && miss < 6; k++) { const x = Math.round(town.x + dx * k), y = Math.round(town.y + dy * k); if (isRoad(x, y)) { last = { x, y, k }; miss = 0; } else miss++; }
+      const len = last ? last.k : 6;
+      town.avenues.push({ dx, dy, x: last ? last.x : Math.round(town.x + dx * 6), y: last ? last.y : Math.round(town.y + dy * 6), len, pts: [[Math.round(town.x), Math.round(town.y)], [last ? last.x : Math.round(town.x + dx * 6), last ? last.y : Math.round(town.y + dy * 6)]] });
+    }
+    return town.avenues;
+  }
+  /** Boxes [x0, y0, x1, y1] kept clear for future side streets: 3 m either side of each branch line,
+   *  out to 30 m, both sides of every straight (not diagonal) avenue and street. */
+  function corridors(town) {
+    const out = [];
+    const lines = [...(town.avenues || []).map(a => ({ pts: a.pts || [], w: 4, from: 14 })), ...(town.streets || []).map(st => ({ pts: [[st.x0, st.y0], [st.x1, st.y1]], w: 3, from: BLOCK }))];
+    for (const ln of lines) for (const bp of branchPoints(ln.pts, ln.from)) {
+      if (bp.dx && bp.dy) continue;
+      for (const side of [1, -1]) {
+        const dx = -bp.dy * side, dy = bp.dx * side, o = Math.ceil(ln.w / 2) + 1;
+        const ax = bp.x + dx * o, ay = bp.y + dy * o, bx = bp.x + dx * 30, by = bp.y + dy * 30;
+        // already a road there? then it is not a spot to keep any more
+        if (isRoad(bp.x + dx * (o + 3), bp.y + dy * (o + 3))) continue;
+        out.push([Math.min(ax, bx) - (dy ? 3 : 0), Math.min(ay, by) - (dx ? 3 : 0), Math.max(ax, bx) + (dy ? 3 : 0), Math.max(ay, by) + (dx ? 3 : 0)]);
+      }
+    }
+    return out;
+  }
+  /** Points every BLOCK m along an avenue or a street, with its direction there. */
+  function branchPoints(pts, from = 14) {
+    const out = [];
+    let walked = 0;
+    for (let k = 0; k + 1 < pts.length; k++) {
+      const [ax, ay] = pts[k], [bx, by] = pts[k + 1];
+      let ddx = bx - ax; if (ddx > W / 2) ddx -= W; if (ddx < -W / 2) ddx += W;
+      const L = Math.hypot(ddx, by - ay); if (!L) continue;
+      const dx = Math.sign(Math.round(ddx / L * 2)), dy = Math.sign(Math.round((by - ay) / L * 2));
+      for (let t = 0; t < L; t += 1) {
+        const at = walked + t;
+        if (at >= from && Math.round(at) % BLOCK === 0) out.push({ x: Math.round(ax + ddx * t / L), y: Math.round(ay + (by - ay) * t / L), dx, dy });
+      }
+      walked += L;
+    }
+    return out;
+  }
+  /** No room for a home? Grow the street plan by ONE road (at most every `roadEvery` ticks). */
+  function growRoads(town) {
+    if (sim.tick < (town.nextGrow || 0)) return false;
+    town.nextGrow = sim.tick + (CFG.roadEvery ?? 600);
+    ensureAvenues(town);
+    town.streets ??= [];
+    const R = searchR(town) + 20;
+    const cands = [];
+    // 1. an avenue grows outward: straight on, or bending 45° round something in the way
+    for (const a of town.avenues) {
+      if (a.dead || a.len > R) continue;
+      const k8 = DIRS8.findIndex(d => d[0] === a.dx && d[1] === a.dy);
+      const len = 26 + ((rng() * 12) | 0);
+      for (const turn of [0, 1, -1, 2, -2]) {
+        const [dx, dy] = DIRS8[(k8 + turn + 8) % 8];
+        // never doubles back toward the keep
+        if (dist(a.x + dx * 10, a.y + dy * 10, town.x, town.y) < dist(a.x, a.y, town.x, town.y) + 3) continue;
+        const L = dx && dy ? Math.round(len * 0.71) : len;
+        if (roadOk(a.x, a.y, dx, dy, L, { skip: 3 })) { cands.push({ kind: 'main', a, x: a.x, y: a.y, dx, dy, L, score: a.len * 0.75 + Math.abs(turn) * 10 + rng() * 12 }); break; }
+      }
+    }
+    // 2. a side street off an avenue or a street, a block from the last, to either side
+    const parents = [...town.avenues.map(a => ({ pts: a.pts || [[a.x, a.y]], w: 4, main: true })), ...town.streets.map(st => ({ pts: [[st.x0, st.y0], [st.x1, st.y1]], w: 3 }))];
+    for (const par of parents) {
+      if (par.pts.length < 2) continue;
+      for (const bp of branchPoints(par.pts, par.main ? 14 : BLOCK)) {
+        if (dist(bp.x, bp.y, town.x, town.y) > R) continue;
+        for (const side of [1, -1]) {
+          // perpendicular to the parent there (a diagonal avenue gets diagonal side streets)
+          const dx = -bp.dy * side, dy = bp.dx * side;
+          const sx = bp.x + dx * Math.ceil(par.w / 2 + 1), sy = bp.y + dy * Math.ceil(par.w / 2 + 1);
+          const len = 20 + ((rng() * 16) | 0), L = dx && dy ? Math.round(len * 0.71) : len;
+          if (!roadOk(sx, sy, dx, dy, L)) continue;
+          cands.push({ kind: 'street', x: sx, y: sy, dx, dy, L, score: dist(bp.x, bp.y, town.x, town.y) + (par.main ? 0 : 6) + rng() * 10 });
+        }
+      }
+    }
+    // 3. a street carries on from its end
+    for (const st of town.streets) {
+      if (st.done) continue;
+      const L = 18 + ((rng() * 10) | 0);
+      if (dist(st.x1, st.y1, town.x, town.y) > R) continue;
+      if (roadOk(st.x1, st.y1, st.dx, st.dy, L, { skip: 2 })) cands.push({ kind: 'more', st, x: st.x1, y: st.y1, dx: st.dx, dy: st.dy, L, score: dist(st.x1, st.y1, town.x, town.y) + 4 + rng() * 10 });
+      else st.tries = (st.tries || 0) + 1, st.done = st.tries > 3;
+    }
+    // an avenue that cannot grow for a long time is finished
+    for (const a of town.avenues) if (!cands.some(c => c.a === a) && a.len <= R) { a.stuck = (a.stuck || 0) + 1; if (a.stuck > 20) a.dead = true; }
+    if (!cands.length) return false;
+    cands.sort((p, q) => p.score - q.score);
+    const c = cands[0];
+    const ex = Math.round(c.x + c.dx * c.L), ey = Math.round(c.y + c.dy * c.L);
+    if (c.kind === 'main') {
+      layRoad(c.x, c.y, ex, ey, 'dirt', 4, 'main');
+      const a = c.a; a.pts ??= [[a.x, a.y]]; a.pts.push([ex, ey]); a.x = ex; a.y = ey; a.dx = c.dx; a.dy = c.dy; a.len += c.L; a.stuck = 0;
+    } else if (c.kind === 'more') {
+      layRoad(c.x, c.y, ex, ey, 'dirt', CFG.roadWidth ?? 3, 'street');
+      c.st.x1 = ex; c.st.y1 = ey;
+    } else {
+      layRoad(c.x, c.y, ex, ey, 'dirt', CFG.roadWidth ?? 3, 'street');
+      town.streets.push({ x0: c.x, y0: c.y, x1: ex, y1: ey, dx: c.dx, dy: c.dy });
+      if (town.streets.length > 400) town.streets.shift();
+    }
+    return true;
+  }
+
+  /** Cells a road run covers (the same footprint layRoad paints). */
+  function roadCells(r, out) {
+    const [x0, y0, x1, y1, , , , width = CFG.roadWidth ?? 3] = r;
+    let dx = x1 - x0; if (dx > W / 2) dx -= W; if (dx < -W / 2) dx += W;
+    const n = Math.max(Math.abs(dx), Math.abs(y1 - y0)) | 0;
+    for (let k = 0; k <= n; k++) {
+      const x = Math.round(x0 + dx * k / Math.max(1, n)), y = Math.round(y0 + (y1 - y0) * k / Math.max(1, n));
+      for (let oy = 0; oy < width; oy++) for (let ox = 0; ox < width; ox++) out.push([wrapX(x + ox - ((width - 1) >> 1)), y + oy - ((width - 1) >> 1)]);
+    }
+    return out;
+  }
+  function segDist(px, py, r) {
+    const [x0, y0, x1, y1] = r;
+    let ax = px - x0; if (ax > W / 2) ax -= W; if (ax < -W / 2) ax += W;
+    let bx = x1 - x0; if (bx > W / 2) bx -= W; if (bx < -W / 2) bx += W;
+    const by = y1 - y0, ay = py - y0, L2 = bx * bx + by * by;
+    const t = L2 ? Math.max(0, Math.min(1, (ax * bx + ay * by) / L2)) : 0;
+    return Math.hypot(ax - bx * t, ay - by * t);
+  }
+  /** Old town streets that nothing was ever built along go back to grass, a few at a time. The keep's
+   *  cross, avenues, country roads and the player's own roads always stay. */
+  function tidyRoads(town) {
+    const R = searchR(town) + 60;
+    const blds = S.buildings.filter(b => b.town === town.id || b.town === -1).map(b => ({ x: b.x + b.w / 2, y: b.y + b.h / 2, r: Math.max(b.w, b.h) / 2 + 7 }))
+      .filter(b => dist(b.x, b.y, town.x, town.y) < R + 20);
+    const drop = [];
+    for (const r of S.roads) {
+      const [x0, y0, x1, y1, , cls, tick] = r;
+      if (cls === 'player' || cls === 'country' || cls === 'main') continue;
+      if (tick != null && sim.tick - tick < 20 * 60 * 4) continue;              // give a new street time to fill
+      if (dist(x0, y0, town.x, town.y) > R && dist(x1, y1, town.x, town.y) > R) continue;
+      if (dist(x0, y0, town.x, town.y) < 32 || dist(x1, y1, town.x, town.y) < 32) continue;   // the keep's own roads
+      if (blds.some(b => segDist(b.x, b.y, r) < b.r)) continue;
+      drop.push(r);
+      if (drop.length >= (CFG.tidyPer ?? 24)) break;
+    }
+    if (!drop.length) return 0;
+    const gone = new Set(drop);
+    // cells another road still uses stay road
+    const keepCells = new Set();
+    const near = (r, d) => { const [a0, b0, a1, b1] = r, [c0, d0, c1, d1] = d; return Math.max(Math.min(b0, b1), Math.min(d0, d1)) - 6 <= Math.min(Math.max(b0, b1), Math.max(d0, d1)) && Math.abs(dxwT((a0 + a1) / 2, (c0 + c1) / 2)) < (Math.abs(a1 - a0) + Math.abs(c1 - c0)) / 2 + 8; };
+    for (const r of S.roads) if (!gone.has(r) && drop.some(d => near(r, d))) for (const [x, y] of roadCells(r, [])) keepCells.add(x + ',' + y);
+    let n = 0;
+    for (const r of drop) for (const [x, y] of roadCells(r, [])) {
+      if (keepCells.has(x + ',' + y)) continue;
+      const at = sim.cell(x, y); if (!at) continue;
+      const { c, i } = at;
+      if (c.mat[i] || c.part[i] || !M.flag.road[c.ground[i]]) continue;
+      c.ground[i] = M.id.grass; c.dirty = true; sim.store.markEdited(c); n++;
+    }
+    S.roads = S.roads.filter(r => !gone.has(r));
+    if (town.streets) town.streets = town.streets.filter(st => S.roads.some(r => r[5] === 'street' && segDist(st.x0, st.y0, r) < 2 && segDist(st.x1, st.y1, r) < 2));
+    return n;
+  }
+  const dxwT = (a, b) => { let d = b - a; if (d > W / 2) d -= W; if (d < -W / 2) d += W; return d; };
+  /** Avenues get paved as the town grows: gravel once it has people and stone to spare, then stone. */
+  function paveMain(town) {
+    const pop = town.popCache ?? 0; if (pop < 60) return;
+    const want = pop >= 160 ? 'stone' : 'gravel';
+    const st = stockCache(town.id);
+    const segs = S.roads.filter(r => r[5] === 'main' && r[4] !== want && r[4] !== 'stone' && dist((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, town.x, town.y) < searchR(town) + 40)
+      .sort((p, q) => dist(p[0], p[1], town.x, town.y) - dist(q[0], q[1], town.x, town.y));
+    const r = segs[0]; if (!r) return;
+    const cells = roadCells(r, []);
+    const cost = Math.ceil(cells.length / 8) * (want === 'stone' ? 2 : 1);
+    if ((st.stone || 0) < cost + 30) return;
+    takeStock('stone', cost, town.x, town.y);
+    r[4] = want;
+    for (const [x, y] of cells) { const at = sim.cell(x, y); if (!at) continue; const { c, i } = at; if (c.mat[i] || !M.flag.road[c.ground[i]]) continue; c.ground[i] = ROADS[want]; c.dirty = true; sim.store.markEdited(c); }
   }
 
   // ------------------------------------------------------------------ founding
@@ -367,11 +584,13 @@ export function createTown(sim, data) {
     for (const [g, n] of Object.entries(data.start.stock)) keep.store[g] = n;
     // a cross of dirt roads out of the keep
     const kx = spot.x, ky = spot.y, kw = kind.w, kh = kind.h;
-    layRoad(kx + (kw >> 1), ky + kh + 1, kx + (kw >> 1), ky + kh + 26, 'dirt', 4);
-    layRoad(kx + (kw >> 1), ky - 2, kx + (kw >> 1), ky - 24, 'dirt', 4);
-    layRoad(kx - 2, ky + (kh >> 1), kx - 26, ky + (kh >> 1), 'dirt', 4);
-    layRoad(kx + kw + 1, ky + (kh >> 1), kx + kw + 26, ky + (kh >> 1), 'dirt', 4);
-    layRoad(kx - 2, ky + kh + 1, kx + kw + 1, ky + kh + 1, 'dirt');
+    layRoad(kx + (kw >> 1), ky + kh + 1, kx + (kw >> 1), ky + kh + 26, 'dirt', 4, 'main');
+    layRoad(kx + (kw >> 1), ky - 2, kx + (kw >> 1), ky - 24, 'dirt', 4, 'main');
+    layRoad(kx - 2, ky + (kh >> 1), kx - 26, ky + (kh >> 1), 'dirt', 4, 'main');
+    layRoad(kx + kw + 1, ky + (kh >> 1), kx + kw + 26, ky + (kh >> 1), 'dirt', 4, 'main');
+    layRoad(kx - 2, ky + kh + 1, kx + kw + 1, ky + kh + 1, 'dirt', CFG.roadWidth ?? 3, 'main');
+    town.avenues = [[0, 1, kx + (kw >> 1), ky + kh + 26, ky + kh + 1], [0, -1, kx + (kw >> 1), ky - 24, ky - 2], [-1, 0, kx - 26, ky + (kh >> 1), kx - 2], [1, 0, kx + kw + 26, ky + (kh >> 1), kx + kw + 1]]
+      .map(([dx, dy, x, y, s0]) => ({ dx, dy, x, y, len: 25, pts: [dx ? [s0, y] : [x, s0], [x, y]] }));
     for (let k = 0; k < data.start.people; k++) addPerson(town, door(keep).x + (k % 4) - 2, door(keep).y + 1 + (k >> 2));
     say(`${name} is founded.`, 'good', town.x, town.y);
     sim.setFocus(sim.viewFocus);
@@ -818,7 +1037,7 @@ export function createTown(sim, data) {
       const k = KINDS[kind]; if (!k || sim.unlocked?.(kind) === false) return false;
       // homes keep room for a yard and spread out a little (play-test 2: "cities build way too dense")
       const spot = findPlot(town, k.w, k.h, { want: wantFn, radius, margin: k.home ? 2 : 1, spread: k.home ? 22 : 10 });
-      if (!spot) { growRoads(town); return false; }
+      if (!spot) { if (k.w * k.h <= 64) growRoads(town); return false; }
       addBuilding(kind, spot.x, spot.y, town.id);
       return true;
     };
@@ -1132,6 +1351,7 @@ export function createTown(sim, data) {
     }
     if (sim.tick % sim.dayTicks === sim.dayTicks - 1) for (const town of S.towns) daily(town);
     if (sim.tick % 100 === 0) stepRegrow();
+    if (sim.tick % 1200 === 600) for (const town of S.towns) { tidyRoads(town); paveMain(town); }
     if (S.wagons.length) stepWagons();
     if (sim.tick % 600 === 300) hamlets();
     // buildings that burned or broke: under half their cells left → gone
@@ -1227,7 +1447,7 @@ export function createTown(sim, data) {
     if (o.t === 'settler') return sendSettler(o);
     if (o.t === 'found') return found(o);
     if (o.t === 'road') {
-      if (o.tier !== 'dirt' && sim.unlocked?.('road:' + o.tier) === false) { say('Your kingdom does not know how to make that yet.', 'bad'); return 0; } const n = layRoad(o.x0, o.y0, o.x1, o.y1, o.tier); const cost = ROAD_COST[o.tier] || {}; for (const [g, k] of Object.entries(cost)) takeStock(g, Math.ceil(k * n / 8)); return n; }
+      if (o.tier !== 'dirt' && sim.unlocked?.('road:' + o.tier) === false) { say('Your kingdom does not know how to make that yet.', 'bad'); return 0; } const n = layRoad(o.x0, o.y0, o.x1, o.y1, o.tier, CFG.roadWidth ?? 3, 'player'); const cost = ROAD_COST[o.tier] || {}; for (const [g, k] of Object.entries(cost)) takeStock(g, Math.ceil(k * n / 8)); return n; }
     if (o.t === 'build') {
       const k = KINDS[o.kind]; if (!k) return null;
       if (sim.unlocked?.(o.kind) === false) { say('Your kingdom does not know how to make that yet.', 'bad', o.x, o.y); return { error: 'locked' }; }

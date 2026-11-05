@@ -56,8 +56,8 @@
   "obelisk": "A landmark you have earned. Makes the whole area around it much nicer.",
   "grand_library": "A landmark you have earned. Makes the whole area around it much nicer.",
   "sky_spire": "A landmark you have earned, crowned with a crystal. Makes the whole area around it much nicer.",
-  "barracks": "Lets the town raise more guards.",
-  "guard_post": "A small post for the town watch.",
+  "barracks": "Lets the town raise more guards. Guards are spread over the town in wards, so every part of it has someone close by.",
+  "guard_post": "A post where guards are stationed. It adds guards to your town who stand watch around it and fight anything that comes near. Attack flags can call on them too.",
   "watchtower": "A tower an archer climbs to shoot at raiders. Archers up high hit harder.",
   "ballista_tower": "A giant crossbow. Its bolt goes through several enemies in a line.",
   "catapult_tower": "Hurls rocks a long way and hits everything where they land. Cannot hit enemies right next to it.",
@@ -77,7 +77,7 @@
   "firebreak": "Drag to clear a strip that fire cannot cross.",
   "track": "Drag to lay railway track in straight runs. Start on the end of a track to carry it on. Track can never be destroyed.",
   "settler": "A wagon of settlers with logs, stone and food. Tap where it should go and it founds a new town there.",
-  "flag": "Tap the map to send the guards your towns can spare there, in one band. They fight anything hostile in the circle and burn lairs and bandit camps once the defenders fall. Move the flag and they follow; clear it and they come home."
+  "flag": "Tap the map to send the guards your towns can spare there. They fight anything hostile in the circle and burn lairs and bandit camps once the defenders fall. While a flag is up, your towns raise extra guards and keep sending more as others fall. Move the flag and they follow; clear it and they come home."
  },
  "covers": {
   "water": "Water",

@@ -120,7 +120,7 @@ export function createRivals(sim, data) {
     const res = sim.town.nav.findLong(home.x, home.y + 12, rv.towns[0].x, rv.towns[0].y + 10, { offroad: 1, maxNodes: 80000 });
     if (!res) return;
     const pts = res.path;
-    for (let k = 0; k + 1 < pts.length; k++) sim.town.layRoad(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1], 'dirt');
+    for (let k = 0; k + 1 < pts.length; k++) sim.town.layRoad(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1], 'dirt', 3, 'country');
     rv.road = true;
     say(`A road now joins you to ${rv.name}.`, 'good');
   }

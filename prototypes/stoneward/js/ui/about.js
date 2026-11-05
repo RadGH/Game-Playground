@@ -91,6 +91,7 @@ export function kindCard(id, data, about = {}) {
 
   // military
   if (k.barracks) add('Guards', `+${k.barracks} to the town's guard limit`);
+  if (typeof k.post === 'number') { add('Guards', `${k.post} stationed here`); add('Watches', `about ${Math.round((data.garrison?.wardR ?? 45) * 0.8)} m around it`); }
   const tw = k.tower && data.towers?.[k.tower];
   if (tw) {
     if (tw.shield) {
@@ -143,7 +144,9 @@ export function toolCard(id, data, about = {}) {
     add('Cost', 'free');
     add('Flags', 'up to 3 at once');
     const G = data.garrison;
-    if (G) add('Guards', `each town keeps ${G.base} + 1 per ${G.per} people + ${G.barracks} per barracks (up to ${G.max})`);
+    if (G) add('Guards', `each town keeps ${G.base} + 1 per ${G.per} people + ${G.barracks} per barracks`);
+    if (G?.levy) add('At war', `+${Math.round(G.levy * 100)}% of the town called up, recruited ${G.warRecruit ?? 4}× faster`);
+    if (G?.keepHome) add('Stay home', `${Math.round(G.keepHome * 100)}% of guards keep watch`);
   }
   if (id === 'settler' && data.settler) {
     const s = data.settler;

@@ -112,6 +112,8 @@ test('a brute breaks through a wall to reach the keep', () => {
   const x0 = keep.x - 6, y0 = keep.y - 6, x1 = keep.x + keep.w + 6, y1 = keep.y + keep.h + 6;
   sim.order({ t: 'wall', points: [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]] });
   const before = sim.state.walls.list[0].cells.filter(([x, y, m]) => { const p = sim.cell(x, y); return p.c.mat[p.i] === m; }).length;
+  // no guards: this is about the wall (a town at war now calls up guards fast enough to stop the troll)
+  sim.state.military.garrisonOff = true;
   sim.order({ t: 'spawn', kind: 'troll', x: x1 + 25, y: (y0 + y1) >> 1 });
   for (let k = 0; k < 2500; k++) sim.step();
   const w = sim.state.walls.list[0];

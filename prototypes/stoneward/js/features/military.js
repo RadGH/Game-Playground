@@ -21,7 +21,7 @@ hooks.tabs.push({
     const flags = m?.flags || [];
     const gar = m?.garrison || [];
     const card = document.createElement('div'); card.className = 'card';
-    card.innerHTML = `<b>Your guards</b><span>${gar.map(g => `${ui.esc(g.name)}: ${g.have} of ${g.want}`).join(' · ') || 'none yet'}</span><span><small>Each town raises its own: spearmen walk the streets, archers man the wall towers. More people and barracks mean more guards.</small></span>`;
+    card.innerHTML = `<b>Your guards</b><span>${gar.map(g => `${ui.esc(g.name)}: ${g.have} of ${g.want}${g.wards ? ` in ${g.wards} ward${g.wards > 1 ? 's' : ''}` : ''}${g.war ? ' · <span style="color:var(--red)">at war</span>' : ''}`).join(' · ') || 'none yet'}</span><span><small>About 1 in 10 people serve as guards. Each walks its own ward (a part of town, a farm or a far mine) and fights what comes there; archers man the wall towers. Barracks and guard posts add more. While a flag is up, towns call up extra and keep sending them.</small></span>`;
     p.append(card);
     const row = document.createElement('div'); row.className = 'row';
     row.append(ui.info(ui.btn(flagTool && !flagTool.moving ? 'Tap the map…' : '⚑ Plant an attack flag', () => startFlag(ui, null)), 'tool:flag'));
@@ -30,7 +30,7 @@ hooks.tabs.push({
     for (const f of flags) {
       const c = document.createElement('div'); c.className = 'row';
       const what = { waiting: 'waiting for troops', gather: 'gathering', march: 'marching', fight: 'fighting' }[f.state] || f.state;
-      const lbl = document.createElement('span'); lbl.textContent = `⚑ Flag ${f.id}: ${f.troops} troops, ${what}`;
+      const lbl = document.createElement('span'); lbl.textContent = `⚑ Flag ${f.id}: ${f.troops} troops, ${what}${f.sent ? ` · ${f.sent} sent as help` : ''}`;
       c.append(lbl, ui.btn('Show', () => ui.camera().flyTo(f.x, f.y, Math.max(2.5, ui.camera().cam.ppc), 700)), ui.btn(flagTool?.moving === f.id ? 'Tap where…' : 'Move', () => startFlag(ui, f.id)), ui.btn('Clear', async () => { await ui.link().order({ t: 'flag.clear', id: f.id }); ui.toast('Those troops come home.', 'good'); }));
       p.append(c);
     }

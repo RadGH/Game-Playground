@@ -551,6 +551,62 @@ turned off.
 - Sound comes from `sfx/` ids, with an ambience bed for town, night, attack or wind.
 - Generated music beds change for day, night and attack.
 
+## Play-test 3: wards, flags that reinforce, street plan (2026-11-04)
+
+Owner: "the command flag system… was almost useless against a raid, they just died easily and no more troops went
+out… bandits were destroying my farms before I had a chance to react… make it so a percentage of townfolk are
+staffed as guards who wander around… [the town] started spamming roads… they should follow a sensible hierarchy…
+long term cities should be sprawling and interesting." And: "make the guard post summon guards to be stationed nearby".
+
+**Wards** (`js/sim/military.js` `computeWards` / `assignWards` / `wardThreat`). About 1 in 10 people serve as guards
+(`garrison.per`). A town's buildings are grouped into wards: clusters `garrison.wardGap` (70) m apart, farms, mines,
+docks and outposts included, so the far edge is covered too. Each street guard gets one, busiest wards first. It
+walks the streets of its ward (`town.streetPoint(town, rng, area)`) and fights what comes there. It only helps next
+door when fewer than two guards are already on that enemy and it is within `wardHelp` (130) m, so nobody walks
+across the map. Wards are worked out again every 30 s. **Guard posts** (`kinds.guard_post.post = 3`) add 3 guards to
+the town's count and are wards of their own, filled first. Attack flags can still call on those guards.
+
+**At war** (`atWar(town)`: a flag of this town is up, or enemies are in its wards) the town calls up a levy of
+`garrison.levy` (8%) of its people on top of its guards and recruits `warRecruit` (4) times faster. **Flags** keep
+only `keepHome` (20%) at home. The first band is picked once and gathers before marching. After it marches, anyone
+who falls is replaced: up to 4 fresh guards every 3 s go straight to the flag (`u.direct`). The Army tab shows
+"N sent as help".
+
+**Bandits further out.** A lair or bandit camp closer than `safety.lairGap` (240) m to a town lies quiet. It can
+still be found and burned with a flag. Raids now start `raids.spawnDist` (200) m from their target (was 110), with
+60 s of warning (was 45).
+
+**Street plan** (`js/sim/town/town.js`, "the street plan"). Every road run on `S.roads` now records
+`[x0, y0, x1, y1, tier, cls, tick, width]`, where `cls` is one of:
+- `main`: the keep's cross. These avenues keep growing outward as the town spreads, bending 45° round whatever is
+  in the way. `paveMain` paves them with gravel from 60 people, then stone from 160, as stone allows.
+- `street`: side streets one `block` (28 m) apart, off an avenue or another street, and streets carrying on from
+  their ends.
+- `country`: long roads, and roads between kingdoms.
+- `player`: roads the player drew.
+
+`growRoads` lays at most one road every `roadEvery` (600) ticks, and only when a small building (≤ 64 cells) found
+no room. Big fields no longer push roads out. `roadOk` refuses a road that lies more than 25% on top of another, or
+that runs alongside one closer than `streetGap` (11) m. `tidyRoads` (every minute) turns town streets older than 4
+minutes, with nothing built beside them, back to grass, 24 at a time. Cells another road still uses are kept.
+`main`, `country` and `player` roads are never removed. Old saves: avenues are found by walking out from the keep
+(`ensureAvenues`). Their unclassed streets get tidied the same way, which is what cleans up a road-spammed town.
+The town looks for room up to 420 m out (was 300), so a big city sprawls along its avenues and country roads.
+`tools/road-map.mjs <out.ppm> [days] [seed]` grows a town headless and draws its roads.
+
+**Blocks, not ribbons.** Houses fill every spot along a road first, so with only the rules above a town became a
+cross of avenues lined with houses and almost no side streets. `onAvenueWay` now keeps two kinds of space free of
+buildings: a strip 3 m either side of every future side street (one `block` apart along every straight avenue and
+street, out to 30 m, both sides, from `corridors()`), and the next 30 m in front of each living avenue. A test
+town of seed 7 after 4 days: old code 287 people, 149 buildings, 102 overlapping road runs. New code 300 people,
+193 buildings, 17 avenue + 13 street + 7 country runs, laid out as radial avenues with blocks between them.
+
+**Two guard bugs found on the way.** (1) A trip over 50 m uses a coarse route of waypoints (`nav.findLong`), and
+the straight walk between two waypoints can catch on a building's corner. The guard used to drop the route and
+ask again, got the same corner, and stood at the corner of the keep forever. Now it walks a fine path to the
+next waypoint (`u.finePi`). (2) A patrol fallback could pick a spot inside a building. `openNear` only picks
+walkable ground, and `unstick` moves a guard found inside something solid out to the nearest open cell.
+
 ## Info cards (2026-11-04)
 
 Owner: "update all the build and other menus like Outpost to have hover tooltips that explain what it is and does, and any

@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "2026-11-04d",
+      "date": "2026-11-04",
+      "title": "Guards close to home, tidy streets",
+      "items": [
+        "Guards now keep watch over their own part of town: each one walks a ward (a few streets, the farms, a far mine) and fights what comes there, so help is always close by instead of running in from across the map.",
+        "Guard posts work: each one stations three guards who stand watch around it. Attack flags can still call on them.",
+        "Attack flags keep going: when troops fall, fresh ones march out to replace them. While a flag is up your towns call up extra guards and train them much faster.",
+        "Bandit camps and monster lairs close to a town lie quiet, and raiders gather much further away (with more warning), so you have time to react before they reach your farms.",
+        "Towns plan their streets: main avenues run out from the keep and keep growing as the town spreads, side streets branch off a block apart, and no road is laid on top of or squeezed beside another. Main avenues get paved with gravel and then stone as the town grows.",
+        "Old empty streets that nothing was ever built on slowly turn back to grass. Roads you drew yourself are never removed.",
+        "Big towns spread further out along their avenues and country roads."
+      ]
+    },
+    {
       "id": "2026-11-04c",
       "date": "2026-11-04",
       "title": "Know what you build",

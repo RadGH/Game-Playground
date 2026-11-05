@@ -24,7 +24,7 @@ hooks.tabs.push({
     card.innerHTML = `<b>Your guards</b><span>${gar.map(g => `${ui.esc(g.name)}: ${g.have} of ${g.want}`).join(' · ') || 'none yet'}</span><span><small>Each town raises its own: spearmen walk the streets, archers man the wall towers. More people and barracks mean more guards.</small></span>`;
     p.append(card);
     const row = document.createElement('div'); row.className = 'row';
-    row.append(ui.btn(flagTool && !flagTool.moving ? 'Tap the map…' : '⚑ Plant an attack flag', () => startFlag(ui, null)));
+    row.append(ui.info(ui.btn(flagTool && !flagTool.moving ? 'Tap the map…' : '⚑ Plant an attack flag', () => startFlag(ui, null)), 'tool:flag'));
     if (flags.length) row.append(ui.btn('Clear all flags', async () => { await ui.link().order({ t: 'flag.clear' }); ui.toast('The troops come home.', 'good'); stopFlag(ui); }));
     p.append(row);
     for (const f of flags) {

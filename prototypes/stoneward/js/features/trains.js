@@ -30,13 +30,13 @@ function render(ui) {
     b.classList.toggle('on', on); b.addEventListener('click', fn); return b;
   };
   p.append(
-    item('Track', `${per} per ${D.rail.per} m`, tool?.kind === 'track', () => startTrack(ui)),
-    item(st.name, Object.entries(st.cost).map(([g, n]) => `${icon(g)} ${n}`).join(' '), tool?.kind === 'station', () => startStation(ui)),
+    ui.info(item('Track', `${per} per ${D.rail.per} m`, tool?.kind === 'track', () => startTrack(ui)), 'tool:track'),
+    ui.info(item(st.name, Object.entries(st.cost).map(([g, n]) => `${icon(g)} ${n}`).join(' '), tool?.kind === 'station', () => startStation(ui)), 'kind:station'),
   );
   // boat docks (play-test 2: "add boat docks that auto create routes"): put one on the shore near a
   // far mine or outpost and another in town — barges start carrying on their own once water joins them
   const dk = D.kinds.dock;
-  if (dk) p.append(item(`⚓ ${dk.name}`, Object.entries(dk.cost).map(([g, n]) => `${icon(g)} ${n}`).join(' '), false, () => { stopTool(ui); ui.place('dock'); }));
+  if (dk) p.append(ui.info(item(`⚓ ${dk.name}`, Object.entries(dk.cost).map(([g, n]) => `${icon(g)} ${n}`).join(' '), false, () => { stopTool(ui); ui.place('dock'); }), 'kind:dock'));
   const have = town(ui)?.stock?.iron_ore || 0;
   p.append(ui.hint(tool?.kind === 'track' ? 'Drag to lay a straight run. Start on the end of a track to carry it on. Track can never be destroyed.'
     : tool?.kind === 'station' ? 'Tap beside the track. Any track joining two stations becomes a line (see Info → Lines).'

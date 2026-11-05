@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "id": "2026-11-04c",
+      "date": "2026-11-04",
+      "title": "Know what you build",
+      "items": [
+        "Every building in the Build tab has an info card: what it is, what it does, and its numbers — cost, build time, how many people it houses, workers, what it makes and how fast, reach, storage, scan range, tower damage and range, faith and more.",
+        "On a computer, hover over a button to see its card. On a phone, tap the small i on the button.",
+        "Cards are on the Lines tools (roads and walls), Transport (track, stations, docks), Powers (they follow the size you picked), the attack flag, the settler wagon and the Needs buttons too.",
+        "Settings has Sound and Music volume sliders instead of on/off switches."
+      ]
+    },
+    {
       "id": "2026-11-04b",
       "date": "2026-11-04",
       "title": "Towns that defend themselves",

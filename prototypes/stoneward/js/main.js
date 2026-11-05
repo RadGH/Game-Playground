@@ -16,6 +16,7 @@ import { hooks, ui } from './ui/hooks.js';
 import { loadBuildings, loadMaterials } from './data.js';
 import { createWhatsNew } from '../../../shared/whats-new.js';
 import { createCredits } from '../../../shared/credits.js';
+import { initInfo, withInfo, openInfo } from './ui/infotip.js';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -25,7 +26,7 @@ const store = {
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const fetchJson = async p => (await fetch(new URL(p, import.meta.url))).json();
-const [settingsData, materialsJson, buildingsData] = await Promise.all([fetchJson('../data/worldsettings.json'), loadMaterials(f => fetchJson('../data/' + f)), loadBuildings(f => fetchJson('../data/' + f))]);
+const [settingsData, materialsJson, buildingsData, aboutData] = await Promise.all([fetchJson('../data/worldsettings.json'), loadMaterials(f => fetchJson('../data/' + f)), loadBuildings(f => fetchJson('../data/' + f)), fetchJson('../data/about.json').catch(() => ({}))]);
 const M = compileMaterials(materialsJson);
 const KINDS = buildingsData.kinds, GOODS = buildingsData.goods;
 const DAY_TICKS = 12000;
@@ -289,7 +290,7 @@ function showNode([id, kind, x, y, rich]) {
   const el = sheet(`<b>${name}</b> <small>${'★'.repeat(rich || 1)}${rich === 3 ? ' rich' : ''}</small><br>${use}<br><small>The dotted ring is the seam. ${mine ? `Build a ${esc(mine[1].name.toLowerCase())} on it and a road route carries what it digs home — it counts once it reaches a warehouse.` : ''}${rich > 1 ? ' More stars dig faster.' : ''}</small>`, 12000);
   if (mine) {
     const row = document.createElement('div'); row.className = 'row';
-    row.append(btn(`Build a ${mine[1].name.toLowerCase()} here`, () => { el.classList.add('hidden'); openTab = 'build'; TABS.build.group = mine[1].group; startGhost(mine[0]); moveGhost({ x, y }); refreshDock(); }));
+    row.append(withInfo(btn(`Build a ${mine[1].name.toLowerCase()} here`, () => { el.classList.add('hidden'); openTab = 'build'; TABS.build.group = mine[1].group; startGhost(mine[0]); moveGhost({ x, y }); refreshDock(); }), 'kind:' + mine[0]));
     el.append(row);
   }
 }
@@ -317,7 +318,7 @@ function showBuilding(b) {
   }
 }
 function sheet(html, ms = 5000) {
-  const el = $('#sheet'); el.innerHTML = html; el.classList.remove('hidden');
+  const el = $('#sheet'); el.innerHTML = html; el.className = 'sheet'; el.onclick = null;
   clearTimeout(sheet.t); sheet.t = setTimeout(() => { el.classList.add('hidden'); selected = null; }, ms);
   return el;
 }
@@ -379,7 +380,7 @@ const TABS = {
       const p = panel('');
       const strip = document.createElement('div'); strip.className = 'strip';
       strip.innerHTML = `<span class="nm"><b>${esc(k.name)}</b> <small>${cost}</small><br><small>${k.node ? 'Tap near a found seam: it snaps on.' : 'Tap the map to place it. Two fingers move the map.'}</small></span>`;
-      strip.append(btn('Change', () => { stopGhost(); TABS.build(); }), btn('Done', () => { stopGhost(); openTab = null; refreshDock(); }));
+      strip.append(btn('ⓘ', () => openInfo('kind:' + ghost.kind)), btn('Change', () => { stopGhost(); TABS.build(); }), btn('Done', () => { stopGhost(); openTab = null; refreshDock(); }));
       p.append(strip);
       return;
     }
@@ -400,11 +401,11 @@ const TABS = {
       const want = (app.stream?.town?.towns?.[0]?.wants || []).find(w => w.kind === id);
       if (want) b.innerHTML += ` <span class="want" title="${esc(want.why)}">★</span>`;
       b.addEventListener('click', () => startGhost(id));
-      items.push(b);
+      items.push(withInfo(b, 'kind:' + id));
     }
     if (!items.length) { p.append(hint('Nothing to build here yet.')); return; }
     p.append(pager(items, 'build', 'grid'));
-    p.append(hint('Your town builds most things itself. Place one here to jump the queue. ★ = your town wants one.'));
+    p.append(hint('Your town builds most things itself. Place one here to jump the queue. ★ = your town wants one. ⓘ = what it does and its numbers.'));
   },
   roads: () => {
     // play-test 2: walls are named (wooden / stone), and the paint tools are gone — towns build their
@@ -420,7 +421,7 @@ const TABS = {
       const p = panel('');
       const strip = document.createElement('div'); strip.className = 'strip';
       strip.innerHTML = `<span class="nm"><b>${it[1]}</b> <small>${it[2]}</small><br><small>${tip[roadTool.tier] || 'Drag on the map to lay it. Two fingers move the map.'}</small></span>`;
-      strip.append(btn('Change', () => { stopRoad(); TABS.roads(); }), btn('Done', () => { stopRoad(); openTab = null; refreshDock(); }));
+      strip.append(btn('ⓘ', () => openInfo('tool:' + roadTool.tier)), btn('Change', () => { stopRoad(); TABS.roads(); }), btn('Done', () => { stopRoad(); openTab = null; refreshDock(); }));
       p.append(strip);
       return;
     }
@@ -430,7 +431,7 @@ const TABS = {
       const b = document.createElement('button'); b.className = 'item';
       b.innerHTML = `<span class="nm">${name}</span><span class="cost">${cost}</span>`;
       b.addEventListener('click', () => startRoad(tier));
-      list.push(b);
+      list.push(withInfo(b, 'tool:' + tier));
     }
     p.append(pager(list, 'roads', 'grid'));
     p.append(hint('Your towns lay their own roads, walls and firebreaks as they grow. Draw more here: roads steer where houses grow, walls keep raiders out.'));
@@ -463,7 +464,7 @@ const TABS = {
     const cost = buildingsData.settler?.gold ?? 500;
     const send = btn(`Send a settler (🪙 ${cost})`, () => { settlerPick = true; toast('Tap where the new town should be. The wagon rolls there and founds it.'); });
     if ((t?.gold ?? 0) < cost) send.title = `You have ${t?.gold ?? 0} gold`;
-    p.append(send);
+    p.append(withInfo(send, 'tool:settler'));
   },
   dev: () => panel('<h3>Test tools</h3><p>Tap the map to use one.</p>', [btn('Night', () => link.send('order', { order: { t: 'time', tod: 0.7 } })), btn('Noon', () => link.send('order', { order: { t: 'time', tod: 0.25 } }))].concat(['fire', 'lava', 'water', null].map(k => { const b = btn(k ? 'Drop ' + k : 'Just look', () => { devTool = k; for (const x of b.parentNode.querySelectorAll('button')) x.classList.toggle('on', x === b); }); b.classList.toggle('on', devTool === k); return b; }))),
 };
@@ -472,6 +473,7 @@ if (DEV) { const b = document.createElement('button'); b.dataset.tab = 'dev'; b.
 $('#dock-tabs').addEventListener('click', e => {
   const b = e.target.closest('button[data-tab]'); if (!b) return;
   openTab = openTab === b.dataset.tab ? null : b.dataset.tab;
+  if ($('#sheet').classList.contains('info-sheet')) $('#sheet').classList.add('hidden');   // an info card belongs to the tab it came from
   if (openTab !== 'build') stopGhost();
   if (openTab !== 'roads') stopRoad();
   if (hooks.tabs.some(t => t.tool) && !hooks.tabs.some(t => t.id === openTab && t.tool)) { const cur = app.camera?.tool; if (cur && cur.feature) app.camera.setTool(null); }
@@ -553,7 +555,7 @@ function needsPanel(head) {
     if (k) {
       const cost = Object.entries(k.cost || {}).map(([g, n]) => `${GOODS[g]?.icon || g} ${n}`).join(' ') || 'free';
       const row = document.createElement('div'); row.className = 'row';
-      row.append(btn(`Build a ${k.name.toLowerCase()} · ${cost}`, () => { openTab = 'build'; TABS.build.group = k.group; startGhost(r.kind); refreshDock(); }));
+      row.append(withInfo(btn(`Build a ${k.name.toLowerCase()} · ${cost}`, () => { openTab = 'build'; TABS.build.group = k.group; startGhost(r.kind); refreshDock(); }), 'kind:' + r.kind));
       c.append(row);
     }
     return c;
@@ -708,13 +710,25 @@ function openSettings() {
     const paint = () => { b.textContent = `${label}: ${(values.find(v => v[0] === app.prefs[key]) || values[0])[1]}`; };
     paint(); return b;
   };
+  // volume sliders (owner 2026-11-04): 0..100, 0 = off; the old On/Off pref still counts as 0 or 70
+  const slider = (label, key) => {
+    const cur = app.prefs[key] === false ? 0 : (app.prefs[key + 'Vol'] ?? 70);
+    const wrap = document.createElement('label'); wrap.className = 'vol';
+    wrap.innerHTML = `<span>${label}</span><input type="range" min="0" max="100" step="5" aria-label="${label} volume"><b></b>`;
+    const r = wrap.querySelector('input'), out = wrap.querySelector('b');
+    r.value = cur;
+    const paint = () => { out.textContent = +r.value ? r.value + '%' : 'Off'; };
+    r.addEventListener('input', () => { app.prefs[key + 'Vol'] = +r.value; app.prefs[key] = +r.value > 0; paint(); ui.applyVolumes?.(); });
+    r.addEventListener('change', () => { store.set('prefs', app.prefs); if (key === 'sound') ui.sound?.('ui.click'); });
+    paint(); return wrap;
+  };
   box.append(
     opt('Graphics', 'graphics', [['high', 'High'], ['low', 'Low (no lighting)']]),
     opt('Glow', 'bloom', [[true, 'On'], [false, 'Off']]),
     opt('Night', 'dark', [[1, 'Dark'], [0.6, 'Dim'], [0.3, 'Light']]),
     opt('Slow down when attacked', 'slowOnAttack', [[true, 'On'], [false, 'Off']]),
-    opt('Sound', 'sound', [[true, 'On'], [false, 'Off']]),
-    opt('Music', 'music', [[true, 'On'], [false, 'Off']]),
+    slider('Sound', 'sound'),
+    slider('Music', 'music'),
     btn('Back', closeMenu),
   );
 }
@@ -758,6 +772,7 @@ Object.assign(ui, {
   capture: () => new Promise(res => { app.captureNext = res; setTimeout(() => { if (app.captureNext === res) { app.captureNext = null; res(null); } }, 500); }),
   importCloudSlots: async () => { for (let k = 0; k < saves.SLOTS; k++) { const v = store.get('slot.' + k, null); if (v?.save) await saves.put(k, v.save, v.meta); } },
   refreshDock: () => refreshDock(),
+  info: (el, spec) => withInfo(el, spec), openInfo: spec => openInfo(spec),
   /** Start placing a building (other tabs use it: Transport → Dock). */
   place: kind => { openTab = 'build'; TABS.build.group = KINDS[kind]?.group; startGhost(kind); refreshDock(); },
   closeMenu: () => closeMenu(),
@@ -767,6 +782,7 @@ Object.assign(ui, {
     btn('Whole world', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, c.minPpc(), 900); }), btn('Back to the ground', () => { const c = app.camera; c.flyTo(c.cam.x, c.cam.y, 2.5, 900); })],
 });
 Object.defineProperty(ui, 'openTab', { get: () => openTab });
+initInfo({ data: buildingsData, about: aboutData, esc, sheet });
 await import('./features/index.js');
 for (const t of hooks.tabs) { const b = document.createElement('button'); b.dataset.tab = t.id; b.textContent = t.label; $('#dock-tabs').insertBefore(b, $('#dock-tabs [data-tab="info"]')); }
 

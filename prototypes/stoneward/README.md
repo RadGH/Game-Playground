@@ -551,6 +551,26 @@ turned off.
 - Sound comes from `sfx/` ids, with an ambience bed for town, night, attack or wind.
 - Generated music beds change for day, night and attack.
 
+## Info cards (2026-11-04)
+
+Owner: "update all the build and other menus like Outpost to have hover tooltips that explain what it is and does, and any
+of its calculable stats listed… on mobile you should be able to click a button to read info about it."
+
+- `data/about.json` — the WORDS: one or two plain sentences per building kind (`kinds`), per Lines/Transport tool
+  (`tools`: roads, walls, firebreak, track, settler, flag) and the cover names. `tests/about.test.mjs` fails if a building
+  has no row.
+- `js/ui/about.js` (pure) — the NUMBERS, worked out from the same data the sim reads: cost, build work, size, people housed,
+  home level + tax + needs (from `homes.needs`), workers, makes per trip and per minute, craft in → out, work area, crop
+  regrow, storage, service reach, beauty, faith (rate/reach/cap), scan range, guard limit, tower damage/range/dps/chain/
+  pierce/splash/shield, wall strength, power cost/radius/damage per size. Move a knob in the data and the card moves.
+- `js/ui/infotip.js` — `withInfo(button, 'kind:<id>' | 'tool:<id>' | 'power:<id>:<size>')`. Where the device can hover
+  (`(hover: hover) and (pointer: fine)`) the shared tooltip engine (`shared/tooltip.js`) shows the card; every button
+  also gets a small "i" (`.info-btn`, inside the button, its press does not choose the item) that opens the card in the
+  sheet — at the TOP on a phone, because the open dock covers the bottom. Features call it as `ui.info(el, spec)`.
+- Settings: Sound and Music are 0–100 sliders (`prefs.soundVol` / `prefs.musicVol`, 0 = off, 70 = the old level;
+  an old `sound: false` reads as 0). `js/features/sound.js` `applyVolumes()` sets the sound library's master volume and
+  scales the music beds.
+
 ## Files
 
 - `js/planet/`: `noise.js` (a copy of `worldgen/js/noise.js`, made to be copied), `macro.js`, `biomes.js`,

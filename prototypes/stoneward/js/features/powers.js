@@ -85,6 +85,7 @@ function renderPanel() {
     const b = document.createElement('button');
     b.innerHTML = `<span class="ic">${pw.icon}</span><span class="nm">${ui.esc(pw.name)}</span><span class="st"></span>`;
     b.addEventListener('click', () => choose(pick === id ? null : id));
+    ui.info(b, `power:${id}:${sizeIx()}`);
     buttons[id] = b; grid.append(b);
   }
   const hint = ui.hint(''); hint.classList.add('pw-hint');
@@ -111,6 +112,7 @@ function updatePanel() {
     b.classList.toggle('on', pick === id);
     b.classList.toggle('cant', faith < cost);
     b.querySelector('.st').textContent = `✨ ${cost}`;
+    b.dataset.info = `power:${id}:${s}`;      // the card follows the chosen size
   }
   R.hint.textContent = pick ? `${P()[pick].about} Tap the map.` : 'Pick a power, then tap the map. Powers cost faith and nothing else.';
 }

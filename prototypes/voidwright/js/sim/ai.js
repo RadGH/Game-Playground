@@ -5,19 +5,20 @@
 // capital (slow, broadside), carrier (hang back, launch drones), trader / miner (go about business, flee),
 // escort / patrol (guard a point, chase hostiles), boss (capital + enrages).
 
+import { rand, setRand } from './rand.js';
 import { hostile, near, launchDrone } from './world.js';
 import { angDiff } from '../core/math.js';
 import { DRONES } from '../data/drones.js';
 
 export function think(w, s, dt) {
-  const ai = s.ai || (s.ai = { t: 0, orbit: Math.random() < 0.5 ? 1 : -1, home: { x: s.x, y: s.y }, wander: null, target: null, look: 0 });
+  const ai = s.ai || (s.ai = { t: 0, orbit: rand() < 0.5 ? 1 : -1, home: { x: s.x, y: s.y }, wander: null, target: null, look: 0 });
   ai.t += dt; ai.look -= dt;
   const inp = { mx: 0, my: 0, ax: s.x + Math.cos(s.a) * 100, ay: s.y + Math.sin(s.a) * 100, fire: false, missile: false, boost: false };
   const st = s.stats;
   const hpRatio = st.hp / Math.max(1, st.maxHp);
   // find a target now and then
   if (ai.look <= 0) {
-    ai.look = 0.8 + Math.random() * 0.6;
+    ai.look = 0.8 + rand() * 0.6;
     if (ai.target && (ai.target.dead || ai.target.cloak > 0 || dist(s, ai.target) > 2600)) ai.target = null;
     if (!ai.target || ai.target.kind !== 'ship') {
       const aggro = s.role === 'trader' || s.role === 'miner' ? 0 : 900 + (s.r || 0) * 2 + (s.boss ? 600 : 0);
@@ -51,7 +52,7 @@ export function think(w, s, dt) {
     if (!ai.wander || Math.hypot(ai.wander.x - s.x, ai.wander.y - s.y) < 120 || ai.t > 25) {
       ai.t = 0;
       const route = s.route && s.route.length ? s.route[(ai.leg = ((ai.leg || 0) + 1) % s.route.length)] : null;
-      ai.wander = route || { x: ai.home.x + (Math.random() - 0.5) * 1400, y: ai.home.y + (Math.random() - 0.5) * 1400 };
+      ai.wander = route || { x: ai.home.x + (rand() - 0.5) * 1400, y: ai.home.y + (rand() - 0.5) * 1400 };
     }
     steer(inp, s, ai.wander.x, ai.wander.y, 0.45);
     if (s.role === 'miner') { inp.fire = true; inp.ax = ai.wander.x; inp.ay = ai.wander.y; }
@@ -86,7 +87,7 @@ export function think(w, s, dt) {
   inp.mx = rx * clamp1(radial) + ox * orbitW;
   inp.my = ry * clamp1(radial) + oy * orbitW;
   if (s.role === 'swarm' && d > keep * 2) inp.boost = true;
-  if (Math.random() < dt * 0.15) ai.orbit *= -1;
+  if (rand() < dt * 0.15) ai.orbit *= -1;
   // bosses enrage below half health
   if (s.boss && hpRatio < 0.5 && !ai.enraged) { ai.enraged = true; w.notes.push({ t: 'enrage', name: s.name }); }
   return inp;

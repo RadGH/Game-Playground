@@ -132,7 +132,7 @@ export function generateShip({ cls = 'skiff', faction = 'redfang', tier = 1, see
   pair(coreX, 1, r.chance(0.5) ? CPU[U] : GYRO[U]);
   pair(coreX - 1, 1, sized('quarters', U));
   if (tier >= 2 || r.chance(0.5)) set(coreX + 1, half, r.chance(0.6) ? BUBBLE[U] : ARCSH[U]);
-  if (role === 'carrier') { pair(coreX + 1, 1, BAY[U]); pair(coreX - 2, 1, BAY[U]); }
+  if (role === 'carrier') { pair(coreX + 1, 1, BAY[U]); if (CLASSES[cls].rank >= 4) pair(coreX - 2, 1, BAY[U]); }
   if (role === 'trader' || role === 'miner') { for (let x = 1; x < len - 1; x++) pair(x, 1, sized('cargo', U)); }
   if (len > 6) set(coreX - 2, half, POWER[U]);
   // nose weapon (fixed or manual) and front deflector
@@ -229,7 +229,23 @@ export function buildPremade(id, opts = {}) {
     // shipyard designs are generated like a ship of their class's tier, but every part is a plain common one
     body = generateShip({ cls: p.cls, tier: CLASSES[p.cls].tier, ...p.gen });
     for (const b of body.grid.blocks) b.item = null;
-    body.dmgMul = 1; recompute(body);
+    body.dmgMul = 1; body.crew = undefined; recompute(body);
+    // a ship for sale must run what it carries: trade extra guns for armour until the CPU fits,
+    // and frames for reactors until the power fits
+    const U = CLASSES[p.cls].maxBlock;
+    for (let k = 0; k < 60; k++) {
+      const st = body.stats;
+      if (st.cpu > st.cpuCap) {
+        const guns = body.grid.blocks.filter(b => b.alive && b.def.cat === 'weapon').sort((a, b) => (a.def.weapon && ALL_WEAPONS[a.def.weapon].mode === 'pd' ? -1 : 0) - (b.def.weapon && ALL_WEAPONS[b.def.weapon].mode === 'pd' ? -1 : 0));
+        const g = guns[0]; if (!g) break;
+        const { x, y } = g; const n = g.def.size || 1; remove(body.grid, g); place(body.grid, sized('steel', n), x, y);
+      } else if (st.powerUse > st.power) {
+        const f = body.grid.blocks.find(b => b.alive && (b.def.cat === 'frame' || b.def.cat === 'armor') && (b.def.size || 1) === U);
+        if (!f) break;
+        const { x, y } = f; remove(body.grid, f); place(body.grid, POWER[U], x, y);
+      } else break;
+      recompute(body);
+    }
   }
   Object.assign(body, { team: 'player', faction: 'player', name: p.name, design: p.id, ...opts });
   body.crew = body.stats.crewCap; recompute(body);

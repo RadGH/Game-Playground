@@ -41,7 +41,7 @@ export const ARMOR = {
   lattice:   { name: 'Lattice alloy',    color: '#7fe6ff', flat: 2,   resist: { kinetic: 0.10, laser: 0.10, plasma: 0,     explosive: 0,    lightning: 0.80 } },
   prism:     { name: 'Ossari prism',     color: '#ffb8f4', flat: 1,   resist: { kinetic: -0.20, laser: 0.75, plasma: 0.25, explosive: -0.10, lightning: 0.30 } },
   basalt:    { name: 'Kharr basalt',     color: '#a07060', flat: 7,   resist: { kinetic: 0.40, laser: 0.15, plasma: 0.25,  explosive: 0.35, lightning: 0.05 } },
-  rock:      { name: 'Rock',             color: '#6d625a', flat: 1,   resist: { kinetic: 0.1,  laser: 0,    plasma: 0,     explosive: 0,    lightning: 0.5 } },
+  rock:      { name: 'Rock',             color: '#6d625a', flat: 0.3,   resist: { kinetic: 0.1,  laser: 0,    plasma: 0,     explosive: 0,    lightning: 0.5 } },
 };
 
 /** Damage a hit does to a block after armour. */

@@ -2,6 +2,7 @@
 // Pure: no drawing, no sound, no DOM, no clock. step(w, dt, input) moves it forward; everything the
 // screen or speakers should react to is pushed to w.events.
 
+import { rand, setRand } from './rand.js';
 import { CELL, blockAt, killBlock, reviveBlock, neighbours, createGrid, place } from './grid.js';
 import { recompute, toWorld, toLocal, blockAtWorld, rayHit, damageBlock, splitOff, makeBody, newId } from './ship.js';
 import { ALL_WEAPONS } from '../data/weapons.js';
@@ -10,6 +11,7 @@ import { DRONES } from '../data/drones.js';
 import { RARITY_BY_ID, MATERIALS } from '../data/types.js';
 import { rng, clamp, angDiff, turnToward, TAU } from '../core/math.js';
 import { rollLoot } from './loot.js';
+import { researchLootBonus } from './research.js';
 import { think } from './ai.js';
 
 const HASH = 400;
@@ -85,6 +87,7 @@ export function fly(s, inp, dt) {
 
 // ------------------------------------------------------------------ the step
 export function step(w, dt, input) {
+  setRand(w.r);
   w.t += dt; w.beams.length = 0;
   rebuildHash(w);
   const P = w.player;
@@ -365,7 +368,7 @@ function turrets(w, s, dt) {
       t.retarget = (t.retarget || 0) - dt;
       if (t.retarget <= 0 || !t.target || (t.target.body && t.target.body.dead) || (t.target.drone && t.target.drone.dead) || (t.target.shot && t.target.shot.dead)) {
         t.target = W.tool === 'mine' ? mineTarget(w, s, pos, range, arcC, arcH) : pickTarget(w, s, t, range, pos, arcC, arcH, mode === 'pd');
-        t.retarget = 0.25 + Math.random() * 0.2;
+        t.retarget = 0.25 + rand() * 0.2;
       }
       const tp = targetPos(t.target);
       if (tp) {
@@ -443,8 +446,8 @@ function shoot(w, s, t, pos, ang, tgt, volley) {
   if (W.proj === 'arc') { arcStrike(w, s, mx, my, ang, range, dmg, W, tgt, mods); return; }
   if (W.proj === 'rail' || W.proj === 'lance') { railStrike(w, s, mx, my, ang, range, dmg, W, mods); return; }
   for (let i = 0; i < n; i++) {
-    const a = ang + (Math.random() - 0.5) * W.spread * (n > 1 && !W.burst ? 1.6 : 1) * 2;
-    const sp = (W.speed || 800) * (0.94 + Math.random() * 0.12);
+    const a = ang + (rand() - 0.5) * W.spread * (n > 1 && !W.burst ? 1.6 : 1) * 2;
+    const sp = (W.speed || 800) * (0.94 + rand() * 0.12);
     const p = {
       id: newId(), x: mx, y: my, px: mx, py: my, vx: Math.cos(a) * sp + s.vx * 0.6, vy: Math.sin(a) * sp + s.vy * 0.6, a,
       w: W, dmg, team: s.team, owner: s, life: range / sp * (W.proj === 'mine' ? 40 : 1.15), age: 0,
@@ -470,7 +473,7 @@ function arcStrike(w, s, x, y, ang, range, dmg, W, tgt, mods = {}) {
   let px = x, py = y, d = dmg;
   for (let i = 0; i <= chain && cur; i++) {
     hitSet.add(cur);
-    const tx = cur.x + (Math.random() - 0.5) * (cur.r || 6), ty = cur.y + (Math.random() - 0.5) * (cur.r || 6);
+    const tx = cur.x + (rand() - 0.5) * (cur.r || 6), ty = cur.y + (rand() - 0.5) * (cur.r || 6);
     pts.push([tx, ty]);
     if (cur.owner) damageDrone(w, cur, d); // a drone
     else hitBody(w, cur, tx, ty, d, W.type, W.size, s, { shieldMult: W.shieldMult || 1 });
@@ -618,6 +621,7 @@ function shots(w, dt) {
       if (p.life > 0) for (const q of w.shots) if (q.hp && !q.dead && q.team !== p.team && Math.abs(q.x - p.x) < 30 && Math.abs(q.y - p.y) < 30) { p.life = 0; break; }
     }
     p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.kind === 'harpoon') { if (p.life <= 0) p.dead = true; continue; }   // tethers() latches it
     if (p.life <= 0) {
       if (p.splash) { p.dead = true; splash(w, p.x, p.y, p.splash, p.dmg, p.w.type, p.w.size, p.owner, { interceptor: p.kind === 'flak' }); }
       else p.dead = true;
@@ -761,7 +765,7 @@ export function destroy(w, s) {
   if (s === w.player) return;
   // loot fountain
   const r = rng((s.id * 7919) ^ Math.floor(w.t * 1000));
-  for (const l of rollLoot(r, s)) {
+  for (const l of rollLoot(r, s, w.game ? researchLootBonus(w.game) : 0)) {
     const a = r() * TAU, sp = 60 + r() * 160;
     spawnPickup(w, l, s.x + Math.cos(a) * s.r * 0.3, s.y + Math.sin(a) * s.r * 0.3, s.vx * 0.5 + Math.cos(a) * sp, s.vy * 0.5 + Math.sin(a) * sp, 0);
   }
@@ -875,6 +879,8 @@ function tethers(w, dt) {
       if (!T.b.static) T.b.va += ((bx - T.b.x) * -ny - (by - T.b.y) * -nx) * J * imb * 0.0004;
     }
     T.ax = ax; T.ay = ay; T.bx = bx; T.by = by; T.d = d;
+    // the quest counts metres dragged (10 world units = 1 m)
+    if (T.a === w.player && w.game && !T.b.static) { const sp = Math.hypot(T.b.vx, T.b.vy); if (sp > 20) w.game.stats.dragged += sp * dt / 10; }
   }
   w.tethers = w.tethers.filter(t => !t.dead);
 }
@@ -882,7 +888,7 @@ function tethers(w, dt) {
 // ------------------------------------------------------------------ drones
 export function launchDrone(w, owner, kind, slot) {
   const D = DRONES[kind]; if (!D) return null;
-  const dr = { id: newId(), kind, def: D, owner, x: owner.x, y: owner.y, vx: owner.vx, vy: owner.vy, a: owner.a, hp: D.hp, maxHp: D.hp, cd: Math.random(), slot, shield: D.shield || 0, team: owner.team, r: 8 };
+  const dr = { id: newId(), kind, def: D, owner, x: owner.x, y: owner.y, vx: owner.vx, vy: owner.vy, a: owner.a, hp: D.hp, maxHp: D.hp, cd: rand(), slot, shield: D.shield || 0, team: owner.team, r: 8 };
   w.drones.push(dr);
   emit(w, { t: 'launch', x: owner.x, y: owner.y, color: D.color });
   return dr;

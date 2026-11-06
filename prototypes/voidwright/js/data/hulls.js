@@ -5,15 +5,15 @@
 // 6 = up/port). A 2x2 or 4x4 block is written with its letter in every one of its cells.
 
 export const CLASSES = {
-  skiff:      { name: 'Skiff',      rank: 0, grid: 9,  maxBlock: 1, baseCpu: 2,  baseCrew: 2,  price: 0,      tier: 1, speed: 1.0,  blurb: 'A tiny starter hull. Quick and fragile.' },
-  corvette:   { name: 'Corvette',   rank: 1, grid: 13, maxBlock: 1, baseCpu: 4,  baseCrew: 4,  price: 5000,   tier: 1, speed: 0.9, blurb: 'Room for a real loadout.' },
-  frigate:    { name: 'Frigate',    rank: 2, grid: 21, maxBlock: 2, baseCpu: 10, baseCrew: 10, price: 30000,  tier: 3, speed: 0.72, blurb: 'Unlocks 2x2 parts: heavy turrets, hangars, fusion reactors.' },
-  destroyer:  { name: 'Destroyer',  rank: 3, grid: 31, maxBlock: 2, baseCpu: 20, baseCrew: 20, price: 90000,  tier: 4, speed: 0.66,  blurb: 'Long and fast for its size. A gun platform.' },
-  cruiser:    { name: 'Cruiser',    rank: 4, grid: 45, maxBlock: 4, baseCpu: 40, baseCrew: 40, price: 260000, tier: 5, speed: 0.5,  blurb: 'Unlocks 4x4 capital parts.' },
-  battleship: { name: 'Battleship', rank: 5, grid: 65, maxBlock: 4, baseCpu: 80, baseCrew: 80, price: 800000, tier: 6, speed: 0.42,  blurb: 'Capital guns and capital armour.' },
-  carrier:    { name: 'Carrier',    rank: 5, grid: 65, maxBlock: 4, baseCpu: 90, baseCrew: 90, price: 760000, tier: 6, speed: 0.42, droneBonus: 1.5, blurb: 'Carries 50% more drones per bay.' },
-  dreadnought:{ name: 'Dreadnought',rank: 6, grid: 90, maxBlock: 4, baseCpu: 160,baseCrew: 160,price: 2600000,tier: 7, speed: 0.34,  blurb: 'The biggest hull ever built. About 100 times your first ship.' },
-  station:    { name: 'Station',    rank: 9, grid: 200, maxBlock: 4, baseCpu: 999, baseCrew: 999, price: 0, tier: 1, speed: 0, blurb: '' },
+  skiff:      { name: 'Skiff',      rank: 0, baseCargo: 10, grid: 9,  maxBlock: 1, baseCpu: 2,  baseCrew: 2,  price: 0,      tier: 1, speed: 1.0,  blurb: 'A tiny starter hull. Quick and fragile.' },
+  corvette:   { name: 'Corvette',   rank: 1, baseCargo: 20, grid: 13, maxBlock: 1, baseCpu: 4,  baseCrew: 4,  price: 5000,   tier: 1, speed: 0.9, blurb: 'Room for a real loadout.' },
+  frigate:    { name: 'Frigate',    rank: 2, baseCargo: 60, grid: 21, maxBlock: 2, baseCpu: 10, baseCrew: 10, price: 30000,  tier: 3, speed: 0.72, blurb: 'Unlocks 2x2 parts: heavy turrets, hangars, fusion reactors.' },
+  destroyer:  { name: 'Destroyer',  rank: 3, baseCargo: 90, grid: 31, maxBlock: 2, baseCpu: 20, baseCrew: 20, price: 90000,  tier: 4, speed: 0.66,  blurb: 'Long and fast for its size. A gun platform.' },
+  cruiser:    { name: 'Cruiser',    rank: 4, baseCargo: 200, grid: 45, maxBlock: 4, baseCpu: 40, baseCrew: 40, price: 260000, tier: 5, speed: 0.5,  blurb: 'Unlocks 4x4 capital parts.' },
+  battleship: { name: 'Battleship', rank: 5, baseCargo: 400, grid: 65, maxBlock: 4, baseCpu: 80, baseCrew: 80, price: 800000, tier: 6, speed: 0.42,  blurb: 'Capital guns and capital armour.' },
+  carrier:    { name: 'Carrier',    rank: 5, baseCargo: 400, grid: 65, maxBlock: 4, baseCpu: 90, baseCrew: 90, price: 760000, tier: 6, speed: 0.42, droneBonus: 1.5, blurb: 'Carries 50% more drones per bay.' },
+  dreadnought:{ name: 'Dreadnought',rank: 6, baseCargo: 800, grid: 90, maxBlock: 4, baseCpu: 160,baseCrew: 160,price: 2600000,tier: 7, speed: 0.34,  blurb: 'The biggest hull ever built. About 100 times your first ship.' },
+  station:    { name: 'Station',    rank: 9, baseCargo: 0, grid: 200, maxBlock: 4, baseCpu: 999, baseCrew: 999, price: 0, tier: 1, speed: 0, blurb: '' },
 };
 export const CLASS_ORDER = ['skiff', 'corvette', 'frigate', 'destroyer', 'cruiser', 'battleship', 'carrier', 'dreadnought'];
 
@@ -32,12 +32,12 @@ const L = {
 export const PREMADES = [
   {
     id: 'sparrow', name: 'Sparrow', cls: 'skiff', price: 0, start: true,
-    blurb: 'Your first ship: a mining laser and two laser turrets.',
+    blurb: 'Your first ship: a mining laser, two laser turrets and two cargo bays.',
     rows: [
       '  SS   ',
-      ' E#L#S ',
+      ' EKL#S ',
       'EGBPM#S',
-      ' E#L#S ',
+      ' EKL#S ',
       '  SS   ',
     ],
   },

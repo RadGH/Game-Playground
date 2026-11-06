@@ -38,6 +38,11 @@ const STYLES = {
   prism_lance:  { barrels: 1, len: 0.9, wid: 0.1, gap: 0, body: 'crystal', bodyR: 0.32, tip: '#ff9ef0' },
   refractor:    { barrels: 1, len: 0.7, wid: 0.2, gap: 0, body: 'crystal', bodyR: 0.38, lens: true, tip: '#ffc8ff' },
   magma_mortar: { barrels: 1, len: 0.6, wid: 0.26, gap: 0, body: 'bulb', bodyR: 0.4, brake: true, tip: '#ff7a2a' },
+  acid_geyser:  { body: 'pod', bodyR: 0.42, tubes: 6, organic: true, tip: '#b6ff3a' },
+  brood_lance:  { barrels: 2, len: 0.7, wid: 0.16, gap: 0.22, body: 'bulb', bodyR: 0.36, organic: true, tip: '#c8ff6a' },
+  prism_array:  { barrels: 2, len: 0.95, wid: 0.09, gap: 0.2, body: 'crystal', bodyR: 0.38, tip: '#ffb0f8' },
+  forge_battery:{ barrels: 2, len: 1.15, wid: 0.12, gap: 0.24, body: 'box', bodyR: 0.42, coils: true, brake: true, tip: '#ffb070' },
+  lattice_web:  { body: 'orb', bodyR: 0.32, orbR: 0.28, rings: true, tip: '#7fe6ff' },
   forge_hammer: { barrels: 2, len: 1.1, wid: 0.1, gap: 0.2, body: 'box', bodyR: 0.4, coils: true, tip: '#ffb070' },
 };
 

@@ -70,7 +70,7 @@ function dropPool(faction, tier, maxSize) {
  * Loot from a destroyed ship. Returns a list of pickups (without positions): materials, credits, items,
  * escape pods (humans only) and alien specimens.
  */
-export function rollLoot(r, s) {
+export function rollLoot(r, s, luck = 0) {
   const tier = s.tier || 1; const F = FACTIONS[s.faction]; const cls = CLASSES[s.cls] || CLASSES.skiff;
   const scale = 1 + cls.rank * 1.4;
   const out = [];
@@ -89,7 +89,7 @@ export function rollLoot(r, s) {
   const rolls = (r() < 0.45 ? 1 : 0) + cls.rank + (s.boss ? 4 : 0) + (s.elite ? 2 : 0);
   const pool = dropPool(s.faction, tier, Math.max(1, cls.maxBlock));
   for (let i = 0; i < rolls && pool.length; i++) {
-    const rar = rollRarity(r, tier, (s.boss ? 1.4 : 0) + (s.elite ? 0.6 : 0) + cls.rank * 0.15);
+    const rar = rollRarity(r, tier, (s.boss ? 1.4 : 0) + (s.elite ? 0.6 : 0) + cls.rank * 0.15 + luck);
     const def = r.pick(pool);
     out.push({ kind: 'item', item: makeItem(r, def.id, rar.id), rarity: rar.id });
   }

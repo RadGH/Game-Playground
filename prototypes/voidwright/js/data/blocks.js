@@ -94,8 +94,8 @@ mod('jump_drive', { name: 'Jump drive', cat: 'utility', hp: 40, mass: 1.2, power
 mod('loot_magnet', { name: 'Salvage magnet', cat: 'utility', hp: 25, mass: 0.6, power: -1, cpu: 1, magnet: 220, cost: { cr: 350 }, blurb: 'Pulls loot and ore in from further away.' });
 mod('cloak', { name: 'Cloak field', cat: 'utility', tier: 4, hp: 40, mass: 1.5, power: -12, cpu: 6, crew: 1, cloak: 6, cost: { cr: 9000 }, blurb: 'Vanish from enemy sensors for 6 seconds (Utility button).' });
 mod('drone_bay', { name: 'Drone bay', cat: 'drone', tier: 1, hp: 60, mass: 1.5, power: -3, cpu: 3, crew: 1, drones: 2, cost: { cr: 1200 }, blurb: 'Launches 2 drones that fly ahead of you.' });
-mod('drone_bay_2', { name: 'Hangar', cat: 'drone', size: 2, tier: 3, hp: 400, mass: 8, power: -12, cpu: 12, crew: 4, drones: 6, cost: { cr: 9000 }, blurb: 'Carries 6 drones.' });
-mod('drone_bay_4', { name: 'Carrier deck', cat: 'drone', size: 4, tier: 5, hp: 2400, mass: 36, power: -40, cpu: 40, crew: 12, drones: 18, cost: { cr: 80000 }, blurb: 'A whole air wing: 18 drones.' });
+mod('drone_bay_2', { name: 'Hangar', cat: 'drone', size: 2, tier: 3, hp: 400, mass: 8, power: -12, cpu: 12, crew: 4, drones: 4, cost: { cr: 9000 }, blurb: 'Carries 4 drones.' });
+mod('drone_bay_4', { name: 'Carrier deck', cat: 'drone', size: 4, tier: 5, hp: 2400, mass: 36, power: -40, cpu: 40, crew: 12, drones: 10, cost: { cr: 80000 }, blurb: 'A whole air wing: 10 drones.' });
 
 // weapon blocks: one per weapon
 for (const w of Object.values(ALL_WEAPONS)) {

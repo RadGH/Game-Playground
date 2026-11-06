@@ -102,6 +102,23 @@ export function createRenderer(view, overlay, opts = {}) {
     t.g.fillStyle = 'rgba(20,12,8,0.25)'; t.g.beginPath(); t.g.arc(u, v, 2 + Math.random() * 2, 0, 7); t.g.fill();
   };
 
+  const detailCache = new Map();
+  function detailPattern(g, kind) {
+    let pat = detailCache.get(kind); if (pat) return pat;
+    const S = 256; const c = mk(S, S); const x = c.getContext('2d'); const n = noise2(hash('detail', kind)); const img = x.createImageData(S, S);
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      // tileable: sample a torus
+      const a = i / S * Math.PI * 2, b = j / S * Math.PI * 2;
+      const v = n.fbm(Math.cos(a) * 3 + 10, Math.sin(a) * 3 + Math.cos(b) * 3 + 20, 4) * 0.7 + n.fbm(Math.sin(b) * 6 + 5, Math.cos(a) * 6 + 7, 3) * 0.3;
+      const k = (y => y < 0 ? 0 : y > 255 ? 255 : y)(Math.round(128 + (v - 0.5) * 300));
+      const o = (j * S + i) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = k; img.data[o + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    // a few small crater rims / rocks
+    const r = rng(hash('rocks', kind));
+    for (let i = 0; i < 26; i++) { const cx = r() * S, cy = r() * S, rr = 2 + r() * 7; x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 1; x.beginPath(); x.arc(cx, cy, rr, 3.6, 5.6); x.stroke(); x.strokeStyle = 'rgba(0,0,0,0.4)'; x.beginPath(); x.arc(cx, cy, rr, 0.5, 2.5); x.stroke(); }
+    pat = g.createPattern(c, 'repeat'); detailCache.set(kind, pat); return pat;
+  }
   function bakeFor(s) {
     let b = R.bakes.get(s.id);
     const key = bakeKey(s);
@@ -149,6 +166,8 @@ export function createRenderer(view, overlay, opts = {}) {
       const tx = planetTexture(p); const pk = PLANET_KINDS[p.kind];
       g.save(); g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.clip();
       g.drawImage(tx.c, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+      // crisp tiled detail on top of the soft base map, so low orbit does not look blurry
+      if (z > 0.25) { const pat = detailPattern(g, p.kind); g.globalCompositeOperation = 'overlay'; g.globalAlpha = Math.min(0.75, (z - 0.25) * 1.5); g.fillStyle = pat; g.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
       const la = Math.atan2(p.y - (w.sun?.y || 0), p.x - (w.sun?.x || 0));
       const gr = g.createLinearGradient(p.x - Math.cos(la) * p.r, p.y - Math.sin(la) * p.r, p.x + Math.cos(la) * p.r, p.y + Math.sin(la) * p.r);
       gr.addColorStop(0, 'rgba(255,240,220,0.08)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.05)'); gr.addColorStop(1, 'rgba(0,0,10,0.72)');

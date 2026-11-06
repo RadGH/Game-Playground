@@ -1,6 +1,7 @@
 // A ship = a body (position, velocity, angle) + a block grid + the stats the grid adds up to.
 // Asteroids, wrecks and stations use the same body shape with kind = 'rock' | 'wreck' | 'station'.
 
+import { rand, setRand } from './rand.js';
 import { CELL, blockAt, components, killBlock, cropToBlocks, gridFromRows } from './grid.js';
 import { CLASSES } from '../data/hulls.js';
 import { ALL_WEAPONS } from '../data/weapons.js';
@@ -47,7 +48,7 @@ export function recompute(s) {
     if (d.weapon) {
       const w = ALL_WEAPONS[d.weapon];
       // keep a turret's live state (aim angle, cooldown) across recomputes
-      const old = (s.turretState && s.turretState.get(b)) || { aim: b.rot * Math.PI / 4, cd: Math.random() * 0.5, kick: 0, burst: 0, beamOn: 0, target: null, charge: 0 };
+      const old = (s.turretState && s.turretState.get(b)) || { aim: b.rot * Math.PI / 4, cd: ((b.idx * 0.618) % 1) * 0.5, kick: 0, burst: 0, beamOn: 0, target: null, charge: 0 };
       s.turrets.push({ b, w, cx, cy, n, ...old, b, w, cx, cy, n });
     }
     if (d.shield) s.shields.push({ b, cx, cy, n, ...d.shield });
@@ -67,7 +68,7 @@ export function recompute(s) {
   }
   s.r = Math.sqrt(r2) * CELL + 2;
   const cls = CLASSES[s.cls] || CLASSES.skiff;
-  st.cpuCap += cls.baseCpu; st.crewCap += cls.baseCrew;
+  st.cpuCap += cls.baseCpu; st.crewCap = Math.round(st.crewCap + cls.baseCrew); st.cargo = Math.round(st.cargo + (cls.baseCargo || 0));
   // research bonuses (player ship only — set by research.js applyResearch; survives every recompute)
   const bo = s.bonus;
   if (bo) {
@@ -168,10 +169,10 @@ export function splitOff(s) {
     const [wx, wy] = toWorld(s, ox + w.ox, oy + w.oy);
     w.x = wx; w.y = wy; w.a = s.a;
     const ax = wx - s.x, ay = wy - s.y; const al = Math.hypot(ax, ay) || 1;
-    w.vx = s.vx + (ax / al) * (30 + Math.random() * 50) - s.va * ay * 0.5;
-    w.vy = s.vy + (ay / al) * (30 + Math.random() * 50) + s.va * ax * 0.5;
-    w.va = s.va + (Math.random() - 0.5) * 2.4;
-    w.life = 40 + Math.random() * 30; w.fromFaction = s.faction; w.fromTier = s.tier || 1;
+    w.vx = s.vx + (ax / al) * (30 + rand() * 50) - s.va * ay * 0.5;
+    w.vy = s.vy + (ay / al) * (30 + rand() * 50) + s.va * ax * 0.5;
+    w.va = s.va + (rand() - 0.5) * 2.4;
+    w.life = 40 + rand() * 30; w.fromFaction = s.faction; w.fromTier = s.tier || 1;
     out.push(w);
   }
   recompute(s);

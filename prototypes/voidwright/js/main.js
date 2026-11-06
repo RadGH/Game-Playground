@@ -111,13 +111,16 @@ function ensureBosses() {
     { cls: 'carrier', faction: 'lattice', name: 'The Loom' }, { cls: 'dreadnought', faction: 'vesh', name: 'Hive Mother Qeth' },
     { cls: 'battleship', faction: 'ossari', name: 'Cantor of Shattered Light' },
   ];
-  G.bosses = list.map((b, i) => ({ ...b, id: 'boss' + i, seed: hash(G.seed, 'boss', i), tier: 6 + (i % 3), system: r.pick(app.galaxy.systems).id, alive: true, moveAt: 600 + r() * 600 }));
+  // never parked at home or next door: they are out there to be found
+  const far = app.galaxy.systems.filter(s => s.jumps >= 2);
+  G.bosses = list.map((b, i) => ({ ...b, id: 'boss' + i, seed: hash(G.seed, 'boss', i), tier: 6 + (i % 3), system: r.pick(far).id, alive: true, moveAt: 600 + r() * 600 }));
 }
 function moveBosses() {
   const G = app.G; const r = rng(hash(G.seed, Math.floor(G.playTime / 60)));
   for (const b of G.bosses) {
     if (!b.alive || G.playTime < b.moveAt) continue;
-    const sys = app.galaxy.systems[b.system]; b.system = r.pick(sys.links); b.moveAt = G.playTime + 500 + r() * 700;
+    const sys = app.galaxy.systems[b.system]; const next = sys.links.filter(l => app.galaxy.systems[l].jumps >= 2 && l !== G.system);
+    if (next.length) b.system = r.pick(next); b.moveAt = G.playTime + 500 + r() * 700;
   }
 }
 
@@ -514,6 +517,10 @@ function updateHud() {
     tp.classList.remove('hidden');
   } else tp.classList.add('hidden');
   drawMinimap($('#minimap'), app);
+  // low orbit readout (PLAN §0 #2): hovering over a planet
+  const over = app.w.planets.find(p => Math.hypot(p.x - P.x, p.y - P.y) < p.r);
+  const sysEl = $('#st-system'); const base = `${app.w.system.name} · Danger ${app.w.tier}`;
+  const txt = over ? `Low orbit · ${over.name}` : base; if (sysEl.textContent !== txt) sysEl.textContent = txt;
   // touch controls
   const touch = app.input.device === 'touch';
   $('#touch').classList.toggle('hidden', !touch);

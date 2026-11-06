@@ -690,10 +690,11 @@ window.gameEye = {
 
 // controller in menus: whenever flight does not own the pad (title, docked, any open panel)
 import('./ui/padnav.js').then(({ createPadNav }) => {
-  app.padnav = createPadNav({
-    busy: () => app.mode === 'fly' && !$('#panels').children.length,
+  app.makePadNav = () => createPadNav({
+    busy: () => (app.mode === 'fly' && !$('#panels').children.length) || !!app.buildUI,
     back: () => { if ($('#panels').children.length) { closeTopPanel(); return true; } return false; },
   });
+  app.padnav = app.makePadNav();
 }).catch(e => console.info('[voidwright] pad menus unavailable', e?.message));
 
 // cloud saves while signed in to games.radgh.com (saves stay per game)

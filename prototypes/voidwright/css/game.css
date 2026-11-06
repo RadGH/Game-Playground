@@ -202,7 +202,7 @@ table.grid.st-market tr.st-cat td { text-align: left; color: var(--cyan); font-f
 .bm-warn > div { background: rgba(10, 12, 22, 0.85); border: 1px solid currentColor; border-radius: 8px; padding: 4px 8px; display: inline-block; max-width: 100%; }
 .bm-warn small { color: var(--dim); font-weight: 600; }
 .bm-hover { position: absolute; left: 8px; bottom: 62px; background: rgba(10, 14, 26, 0.9); border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; font-size: 0.86rem; pointer-events: none; max-width: calc(100% - 16px); }
-.bm-say { position: absolute; left: 50%; transform: translateX(-50%); bottom: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; width: min(92%, 520px); }
+.bm-say { position: absolute; left: 50%; transform: translateX(-50%); bottom: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; width: min(92%, 520px); }
 .bm-msg { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px; font-weight: 600; font-size: 0.9rem; text-align: center; animation: toast 3.2s forwards; }
 .bm-msg.bad { border-color: var(--red); color: var(--red); } .bm-msg.good { border-color: var(--green); color: var(--green); }
 .bm-zoom { position: absolute; top: 44px; right: 6px; display: flex; flex-direction: column; gap: 4px; }

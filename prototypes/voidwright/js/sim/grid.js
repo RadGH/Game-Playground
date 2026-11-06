@@ -52,6 +52,7 @@ function rebuild(g, list) {
   g.blocks = [];
   for (const b of list) {
     b.idx = g.blocks.length; g.blocks.push(b);
+    if (!b.alive) continue;          // a destroyed block keeps its slot for repair but not its cells
     const n = b.def.size || 1;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) g.cells[(b.y + j) * g.w + b.x + i] = b.idx + 1;
   }

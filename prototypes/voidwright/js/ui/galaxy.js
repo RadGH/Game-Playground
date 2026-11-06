@@ -12,14 +12,15 @@ export function openGalaxy(app) {
   const range = Math.max(1, app.P?.stats.jump || 1);
   const reach = jumpReach(gal, G.system, range);
   let sel = null;
-  const p = panel('Star map', null);
+  const wasMode = app.mode; if (app.mode === 'fly') app.mode = 'paused';
+  const p = panel('Star map', () => { if (app.mode === 'paused') app.mode = 'fly'; });
   const cv = el('canvas', { style: 'width:100%;height:100%;display:block;touch-action:none' });
   const info = el('div', { class: 'card', style: 'position:absolute;right:10px;bottom:10px;width:min(320px,calc(100% - 20px));max-height:46%;overflow:auto' });
   const legend = el('div', { class: 'hint', style: 'position:absolute;left:12px;bottom:10px;max-width:46%' },
     el('div', {}, 'Colour = danger. Further in = tougher enemies, better loot and shops.'),
     el('div', {}, `Your jump range: ${range} lane${range > 1 ? 's' : ''}${range < 2 ? ' (fit a jump drive for 2)' : ''}.`));
   p.body.style.position = 'relative'; p.body.style.padding = '0'; p.body.append(cv, info, legend);
-  let view = { x: here.x, y: here.y, k: 1.4 };
+  let view = { x: here.x, y: here.y, k: 1.0 };
   const ctx = cv.getContext('2d');
   function size() { const r = cv.getBoundingClientRect(); const d = Math.min(2, devicePixelRatio || 1); cv.width = r.width * d; cv.height = r.height * d; return d; }
   function draw() {
@@ -73,7 +74,8 @@ export function openGalaxy(app) {
     else if (reach.has(s.id)) {
       const warn = s.tier > G.stats.maxTier + 1 ? el('div', { class: 'bad' }, 'Much more dangerous than anywhere you have been.') : '';
       info.append(warn, btn(`Jump to ${s.name}`, () => {
-        if (app.mode !== 'fly') { toast('Undock first.'); return; }
+        if (wasMode !== 'fly') { toast('Undock first.'); return; }
+        app.mode = 'fly';
         if (app.w.t - app.combatOK() < 3) { toast('Your jump drive will not charge under fire.', 'bad'); return; }
         p.close(); app.startJump(s.id);
       }, 'primary big'));

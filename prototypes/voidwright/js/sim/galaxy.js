@@ -224,6 +224,7 @@ export function populate(w, sys, state = {}, opts = {}) {
     const ang = r() * TAU; const d = 2000 + r() * 800;
     st.x = Math.cos(ang) * d; st.y = Math.sin(ang) * d; st.static = true; st.name = `${sys.name} ${kindS === 'trade' ? 'Station' : kindS === 'pirate' ? 'Den' : 'Hive'}`;
     st.services = sys.shops; st.dockable = kindS === 'trade' || kindS === 'pirate';
+    st.invuln = kindS === 'trade';   // trade stations hold the economy together: they cannot be destroyed
     if (kindS === 'pirate') st.team = (w.game?.rep?.redfang ?? -50) > -20 ? 'neutral' : 'hostile';
     if (kindS === 'hive') { st.team = 'hostile'; st.dockable = false; }
     w.bodies.push(st); w.stations.push(st);

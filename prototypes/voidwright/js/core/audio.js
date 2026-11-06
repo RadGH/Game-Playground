@@ -124,6 +124,10 @@ export function play(id, x = null, y = null, cam = null, gain = 1) {
 /** Shared-library sounds (real recordings): explosions, loot, interface. */
 export function lib(id, opts) { try { sfxLib?.play(id, opts); } catch { /* ignore */ } }
 
+/** A quiet space bed under everything (shared library; only ambience beds loop). */
+let bed = null;
+export function ambience(id) { if (!sfxLib || bed === id) return; bed = id; try { sfxLib.ambience?.(id); } catch { /* */ } }
+
 /** A continuous loop (beams, mining) whose loudness follows how many are on. */
 export function loopLevel(id, level) {
   if (!ctx) return;

@@ -10,7 +10,7 @@ import { recompute } from './sim/ship.js';
 import { createRenderer } from './render/draw.js';
 import { createFx, handleEvent, stepFx } from './render/fx.js';
 import { createInput } from './core/input.js';
-import { initAudio, resumeAudio, play, lib, loopLevel, setVolume, setMuted } from './core/audio.js';
+import { initAudio, resumeAudio, play, lib, loopLevel, setVolume, setMuted, ambience } from './core/audio.js';
 import { rng, hash, clamp, TAU } from './core/math.js';
 import { FACTIONS } from './data/factions.js';
 import { CLASSES } from './data/hulls.js';
@@ -21,6 +21,7 @@ import { $, el, btn, toast, banner, panel, modal, fmt } from './ui/dom.js';
 import { drawMinimap } from './ui/minimap.js';
 
 const BUILD = '2026-11-06';
+const COARSE = matchMedia?.('(pointer: coarse)').matches;
 const app = window.app = {
   G: null, w: null, P: null, galaxy: null, mode: 'title', cam: { x: 0, y: 0, zoom: 1, zoomMul: 1 }, fx: null, R: null, input: null,
   paused: false, lock: null, settings: loadSettings(), acc: 0, jump: null, deadT: 0, spawnT: 30, saveT: 60, lastNoteKill: 0,
@@ -35,7 +36,7 @@ app.R.quality = app.settings.quality;
 app.fx = createFx(app.settings.quality >= 1 ? 1 : 0.5);
 app.input = createInput(view);
 setVolume(app.settings.volume); setMuted(app.settings.muted);
-addEventListener('pointerdown', async () => { await initAudio(); resumeAudio(); setVolume(app.settings.volume); setMuted(app.settings.muted); }, { once: false });
+addEventListener('pointerdown', async () => { await initAudio(); resumeAudio(); setVolume(app.settings.volume); setMuted(app.settings.muted); ambience('ambience.void'); }, { once: false });
 
 // a demo battle behind the title screen
 function titleScene() {
@@ -231,7 +232,7 @@ function camAudio() { return { x: app.cam.x, y: app.cam.y, zoom: app.cam.zoom, w
 
 function updateCamera(dt, inp) {
   const P = app.P; const vw = view.clientWidth, vh = view.clientHeight;
-  const base = clamp(Math.min(vw, vh) * 0.15 / (P.r + 30), 0.07, 2.6);
+  const base = clamp(Math.min(vw, vh) * (vw < 640 ? 0.19 : 0.15) / (P.r + 30), 0.07, 2.6);
   const z = base * app.cam.zoomMul * (app.mode === 'jumping' ? 0.85 : 1);
   app.cam.zoom += (z - app.cam.zoom) * Math.min(1, dt * 3);
   const lookX = (inp.ax - P.x) * 0.18 + P.vx * 0.35, lookY = (inp.ay - P.y) * 0.18 + P.vy * 0.35;
@@ -316,6 +317,7 @@ export function updateQuest() {
   q.classList.remove('hidden');
 }
 $('#quest').addEventListener('click', () => $('#quest').classList.toggle('min'));
+if (innerWidth < 640) $('#quest').classList.add('min');   // phones: just the title and the bar until tapped
 
 // ------------------------------------------------------------------ spawning while you fly
 function spawner(dt) {
@@ -444,7 +446,7 @@ function onPlayerDeath() {
 }
 function deathPanel() {
   const G = app.G;
-  const rebuild = rebuildCost(G);
+  const rebuild = Math.min(rebuildCost(G), Math.floor(G.credits * 0.5));   // never more than half your money
   const lostShare = G.insured ? 0.25 : 0.5;
   modal('Ship destroyed', (m, close) => {
     m.append(el('p', {}, G.insured ? 'Your insurance covers the rebuild. You lose a quarter of your cargo.' : `No insurance. Rebuilding your ship costs ${fmt(rebuild)} credits and half your cargo is lost.`));
@@ -522,8 +524,12 @@ function updateHud() {
   const sysEl = $('#st-system'); const base = `${app.w.system.name} · Danger ${app.w.tier}`;
   const txt = over ? `Low orbit · ${over.name}` : base; if (sysEl.textContent !== txt) sysEl.textContent = txt;
   // touch controls
-  const touch = app.input.device === 'touch';
+  const touch = app.input.device === 'touch' || (app.input.device === 'kb' && COARSE && !app.input.mouse.moved);
   $('#touch').classList.toggle('hidden', !touch);
+  if (touch) {
+    $('#touch [data-act=missile]').classList.toggle('hidden', !G.unlocked.missiles || !P.turrets.some(t => t.w.mode === 'lock'));
+    $('#touch [data-act=harpoon]').classList.toggle('hidden', !P.turrets.some(t => t.w.tool === 'harpoon'));
+  }
 }
 function setBar(sel, k, label) { const b = $(sel); b.querySelector('i').style.transform = `scaleX(${clamp(k, 0, 1)})`; b.querySelector('span').textContent = label; }
 /** Average armour resistance of a ship's outer blocks (what a scan shows). */
@@ -668,6 +674,20 @@ window.gameEye = {
   },
   health() { return { fps: Math.round(1 / Math.max(0.001, app.lastDt || 0.016)) }; },
 };
+
+// controller in menus: whenever flight does not own the pad (title, docked, any open panel)
+import('./ui/padnav.js').then(({ createPadNav }) => {
+  app.padnav = createPadNav({
+    busy: () => app.mode === 'fly' && !$('#panels').children.length,
+    back: () => { if ($('#panels').children.length) { closeTopPanel(); return true; } return false; },
+  });
+}).catch(e => console.info('[voidwright] pad menus unavailable', e?.message));
+
+// cloud saves while signed in to games.radgh.com (saves stay per game)
+import('../../../shared/rgs-cloudsave.js').then(({ cloudSave }) => {
+  app.cloud = cloudSave({ game: 'voidwright', keys: { prefs: 'voidwright.prefs', last: 'voidwright.last' }, prefixes: { slots: 'voidwright.slot.' },
+    canRestore: () => app.mode === 'title', onRestore: () => location.reload() });
+}).catch(e => console.info('[voidwright] cloud saves unavailable', e?.message));
 
 showTitle();
 requestAnimationFrame(loop);

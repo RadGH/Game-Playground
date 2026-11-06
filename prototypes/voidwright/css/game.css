@@ -58,7 +58,7 @@ h1, h2, h3 { font-family: var(--head); margin: 0; letter-spacing: 0.04em; }
 .quest b { color: var(--amber); font-family: var(--head); display: block; font-size: 0.95rem; }
 .quest .prog { height: 5px; background: #1a2238; border-radius: 3px; margin-top: 5px; overflow: hidden; }
 .quest .prog i { display: block; height: 100%; background: var(--amber); }
-.quest.min p { display: none; }
+.quest.min p, .quest.min .hint { display: none; }
 .target { position: absolute; bottom: calc(196px + var(--safe-b)); right: calc(8px + var(--safe-r)); width: 220px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 0.85rem; pointer-events: none; }
 .target h4 { margin: 0 0 3px; font-family: var(--head); }
 .target .res { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin-top: 4px; font-size: 0.72rem; text-align: center; }
@@ -68,7 +68,7 @@ h1, h2, h3 { font-family: var(--head); margin: 0; letter-spacing: 0.04em; }
 .toast { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; font-weight: 600; font-size: 0.92rem; animation: toast 3.6s forwards; text-align: center; }
 .toast.good { border-color: var(--green); color: var(--green); } .toast.bad { border-color: var(--red); color: var(--red); } .toast.loot { border-color: currentColor; }
 @keyframes toast { 0% { opacity: 0; transform: translateY(8px); } 8% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
-.banner { position: absolute; top: 24%; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none; animation: banner 4.5s forwards; width: min(92vw, 600px); }
+.banner { position: absolute; top: 30%; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none; animation: banner 4.5s forwards; width: min(92vw, 600px); }
 .banner h2 { font-size: clamp(1.4rem, 5vw, 2.2rem); color: var(--amber); text-shadow: 0 0 20px rgba(255, 196, 90, 0.6); }
 .banner p { margin: 4px 0 0; font-size: 1.05rem; color: var(--ink); text-shadow: 0 1px 3px #000; }
 .banner .new { color: var(--cyan); font-weight: 700; }

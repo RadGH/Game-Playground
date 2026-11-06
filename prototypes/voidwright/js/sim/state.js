@@ -62,6 +62,7 @@ export function save(G) {
   G.savedAt = Date.now();
   const ok = ls.set(KEY(G.slot), JSON.stringify(G));
   ls.set('voidwright.last', String(G.slot));
+  try { globalThis.app?.cloud?.saveSoon?.(); } catch { /* not in a browser */ }
   return ok;
 }
 export function load(slot) {

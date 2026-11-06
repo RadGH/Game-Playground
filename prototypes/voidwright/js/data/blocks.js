@@ -56,9 +56,9 @@ structure('quarters', { name: 'Crew quarters', cat: 'crew', hp: 40, mass: 1.2, a
 const mod = (id, def) => add(id, { module: true, ...def });
 
 // cores: losing the core loses the ship
-mod('bridge', { name: 'Bridge', cat: 'core', hp: 120, mass: 2, armor: 'steel', core: true, power: 4, cpuCap: 6, crewCap: 2, cost: { cr: 200 }, blurb: 'The heart of a small ship. Lose it and the ship is lost.' });
-mod('command_deck', { name: 'Command Deck', cat: 'core', size: 2, tier: 3, hp: 700, mass: 8, armor: 'titanium', core: true, power: 20, cpuCap: 30, crewCap: 10, cost: { cr: 6000 }, blurb: 'A frigate-class bridge.' });
-mod('flag_bridge', { name: 'Flag Bridge', cat: 'core', size: 4, tier: 5, hp: 4200, mass: 40, armor: 'iridium', core: true, power: 120, cpuCap: 160, crewCap: 40, cost: { cr: 90000 }, blurb: 'The command centre of a capital ship.' });
+mod('bridge', { name: 'Bridge', cat: 'core', hp: 120, mass: 2, armor: 'steel', core: true, power: 4, cpuCap: 6, crewCap: 2, repair: 1.5, cost: { cr: 200 }, blurb: 'The heart of a small ship. Lose it and the ship is lost. Its crew patch the hull out of combat.' });
+mod('command_deck', { name: 'Command Deck', cat: 'core', size: 2, tier: 3, hp: 700, mass: 8, armor: 'titanium', core: true, power: 20, cpuCap: 30, crewCap: 10, repair: 10, cost: { cr: 6000 }, blurb: 'A frigate-class bridge.' });
+mod('flag_bridge', { name: 'Flag Bridge', cat: 'core', size: 4, tier: 5, hp: 4200, mass: 40, armor: 'iridium', core: true, power: 120, cpuCap: 160, crewCap: 40, repair: 60, cost: { cr: 90000 }, blurb: 'The command centre of a capital ship.' });
 
 // power
 mod('battery', { name: 'Fuel cell', cat: 'power', hp: 30, mass: 0.8, power: 6, cost: { cr: 120 }, explode: 20, blurb: '+6 power.' });

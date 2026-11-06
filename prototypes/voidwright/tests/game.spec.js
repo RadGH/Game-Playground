@@ -33,8 +33,13 @@ test('desktop: fly, fire, mine, menus open with no errors', async ({ page }) => 
   await page.click('#btn-menu'); await page.getByRole('button', { name: 'Goals' }).click();
   await expect(page.locator('.panel-full h2', { hasText: 'Goals' })).toBeVisible();
   await page.keyboard.press('Escape');
+  // the hold with a part in it, then every tab and back: cards must be real cards, never "[object …]"
+  await page.evaluate(() => { app.G.parts.push({ block: 'steel', rarity: 'rare', name: 'Test plate', mods: {} }); });
   await page.click('#btn-menu'); await page.getByRole('button', { name: /Parts hold/ }).click();
   await expect(page.locator('.panel-full h2', { hasText: 'Parts hold' })).toBeVisible();
+  for (const tab of ['Cargo', 'Drones', 'Ships', 'Factions', 'Finds', 'Parts']) await page.locator('.panel-full .tabs button', { hasText: tab }).click();
+  await expect(page.locator('.panel-full .it-card').first()).toBeVisible();
+  expect(await page.locator('.panel-full').innerText()).not.toContain('[object');
   await page.keyboard.press('Escape');
   await page.click('#btn-menu'); await expect(page.getByRole('button', { name: 'Report a bug' })).toBeVisible();
   await page.keyboard.press('Escape');

@@ -37,6 +37,9 @@ test('grid: pieces cut off from the core break away', () => {
   assert.equal(components(grid).length, 2, 'the gap splits it into two');
   const { pieces, dead } = splitOff(s);
   assert.equal(pieces.length, 1); assert.equal(dead, false);
+  // the broken-off piece keeps its blocks' health (it used to be copied after they were zeroed)
+  for (const b of pieces[0].grid.blocks) assert.ok(b.hp > 0, 'debris block has health');
+  assert.ok(pieces[0].stats.hp > 0);
 });
 
 test('every premade parses cleanly, has one core and fits its CPU and power', () => {
@@ -195,6 +198,12 @@ test('economy: buying raises the price, selling lowers it; recipes use real thin
   const p0 = prices(M, id).buy; buy(M, id, 15); assert.ok(prices(M, id).buy >= p0);
   const s0 = prices(M, id).sell; sell(M, id, 40); assert.ok(prices(M, id).sell <= s0);
   for (const r of RECIPES) for (const k of [...Object.keys(r.in), ...Object.keys(r.out)]) assert.ok(GOODS[k], `${r.id} ${k}`);
+  // buying one unit and selling it straight back never makes money, at any stock level
+  for (const k of Object.keys(M.base)) for (let st = 0; st <= 30; st++) {
+    M.stock[k] = st; if (st < 1) continue;
+    const cost = buy(M, k, 1); const got = sell(M, k, 1);
+    assert.ok(got < cost, `${k} at stock ${st}: bought ${cost}, sold ${got}`);
+  }
 });
 
 test('quests: every unlock has a name, and progress unlocks the next feature', () => {

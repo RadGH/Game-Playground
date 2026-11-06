@@ -11,7 +11,7 @@ import { FACTIONS } from '../js/data/factions.js';
 import { PREMADES, CLASSES } from '../js/data/hulls.js';
 import { DRONES } from '../js/data/drones.js';
 import { buildPremade, generateShip, generateStation } from '../js/sim/shipgen.js';
-import { createWorld, step, shieldAt, hitBody, fireHarpoon } from '../js/sim/world.js';
+import { createWorld, step, shieldAt, hitBody, fireHarpoon, hitBlock } from '../js/sim/world.js';
 import { generateGalaxy, populate, spawnGroup, makeRock } from '../js/sim/galaxy.js';
 import { rollLoot, makeItem } from '../js/sim/loot.js';
 import { market, prices, buy, sell, RECIPES, GOODS } from '../js/sim/economy.js';
@@ -163,7 +163,7 @@ test('a destroyed ship leaves tumbling wreckage and loot', () => {
   const P = buildPremade('hornet'); w.bodies.push(P); w.player = P;
   const e = generateShip({ cls: 'corvette', faction: 'redfang', tier: 1, seed: 1 }); e.x = 300; w.bodies.push(e);
   const core = e.grid.blocks.find(b => b.def.core);
-  e.lastAttacker = P; killBlock(e.grid, core); e.dirty = true;
+  hitBlock(w, e, core, 1e6, 'kinetic', 'l', P);
   step(w, 1 / 60, { mx: 0, my: 0, ax: 0, ay: 0 });
   assert.ok(e.dead);
   assert.ok(w.bodies.some(b => b.kind === 'wreck'), 'wreckage');

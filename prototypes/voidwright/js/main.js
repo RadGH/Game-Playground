@@ -219,7 +219,7 @@ function frame(dt, raw) {
   if (G) handleNotes(w.notes); w.notes.length = 0;
   if (app.mode === 'title') { const t = w.t * 0.05; app.cam.x = 2450 + Math.cos(t) * 300; app.cam.y = Math.sin(t) * 200; app.cam.zoom = 0.8; }
   else if (P) updateCamera(dt, inp);
-  if (live) { spawner(dt); prompts(); droneUpkeep(dt); }
+  if (live) { spawner(dt); prompts(); droneUpkeep(dt); weather(dt); }
   if (app.mode === 'dead') { app.deadT -= dt; if (app.deadT <= 0 && !app.deathShown) { app.deathShown = true; deathPanel(); } }
   if (app.mode === 'jumping') jumpTick(dt);
   if (P && P.dead && app.mode === 'fly') onPlayerDeath();
@@ -289,7 +289,7 @@ function handleNotes(notes) {
           const R = RARITY_BY_ID[n.rarity];
           toast(`${n.item.name}`, 'loot', R.color);
           const u = unlockFromFind(G, n.item); if (u) banner('Found something new', '', [UNLOCK_NAMES[u]]);
-          if (!G.unlocked.build) toast('Stored in your parts hold. Build mode unlocks soon.', '');
+          if (!G.unlocked.build && !app.toldHold) { app.toldHold = true; toast('Parts go to your parts hold (☰ menu). Build mode unlocks soon.', ''); }
         }
         break;
       }
@@ -336,6 +336,19 @@ function spawner(dt) {
   for (const s of g) { handleEvent(app.fx, { t: 'shielddown', x: s.x, y: s.y, r: s.r }, { isPlayer: () => false }); }
   toast(`${FACTIONS[f].name} ${g.length > 1 ? `— ${g.length} ships` : '— a big one'} incoming`, 'bad');
   play('warn');
+}
+
+// ion storms in nebula systems: lightning across the sky, and shields will not recharge until it passes
+function weather(dt) {
+  const w = app.w, P = app.P; if (!w.system?.nebula) return;
+  app.stormT = (app.stormT ?? 60 + Math.random() * 60) - dt;
+  if (!w.storm && app.stormT <= 0) { w.storm = true; app.stormT = 25; banner('Ion storm', 'Shields will not recharge until it passes.'); play('warn'); }
+  else if (w.storm && app.stormT <= 0) { w.storm = false; app.stormT = 90 + Math.random() * 90; toast('The ion storm has passed.', 'good'); }
+  if (w.storm && Math.random() < dt * 1.5) {
+    const a = Math.random() * TAU, d = 300 + Math.random() * 900; const x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d;
+    handleEvent(app.fx, { t: 'arc', pts: [[x, y], [x + (Math.random() - 0.5) * 600, y + (Math.random() - 0.5) * 600]], color: '#b8a0ff', big: true }, { isPlayer: () => false });
+    play('arc', x, y, camAudio(), 0.5); app.fx.flash = Math.max(app.fx.flash, 0.06); app.fx.flashColor = [0.7, 0.6, 1];
+  }
 }
 
 // drones that were shot down are rebuilt by the bay out of combat, for half their materials

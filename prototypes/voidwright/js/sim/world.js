@@ -679,7 +679,7 @@ function upkeep(w, s, dt) {
   for (const sh of s.shields) {
     if (!sh.b.alive) { sh.cur = 0; continue; }
     const bonus = sh.b.item?.mods?.bulwark ? 2 : 1;
-    if (w.t - s.lastHit > sh.delay) sh.cur = Math.min(sh.max, sh.cur + sh.regen * bonus * dt * st.efficiency);
+    if (w.t - s.lastHit > sh.delay && !w.storm) sh.cur = Math.min(sh.max, sh.cur + sh.regen * bonus * dt * st.efficiency);
   }
   if (s.burn > 0) {
     s.burn -= dt; s.burnTick = (s.burnTick || 0) - dt;

@@ -206,7 +206,7 @@ export function createRenderer(view, overlay, opts = {}) {
           // a tapered flame: bright core at the nozzle, coloured plume behind
           g.globalAlpha = 0.55; g.drawImage(spr, ex + ax * 3 - e.n * 5, ey + ay * 3 - e.n * 5, e.n * 10, e.n * 10);
           for (let k = 1; k <= 3; k++) { g.globalAlpha = 0.4 / k; const s2 = e.n * (6 - k); g.drawImage(spr, ex + ax * L * k / 3 - s2, ey + ay * L * k / 3 - s2, s2 * 2, s2 * 2); }
-          lc_light(ex + ax * 8, ey + ay * 8, 30 + e.n * 22, col, 0.3 * thr);
+          lc_light(ex + ax * 14, ey + ay * 14, 26 + e.n * 18, col, 0.18 * thr);
         }
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
       }
@@ -229,7 +229,7 @@ export function createRenderer(view, overlay, opts = {}) {
       const P = b.px; const k = CELL / P;
       g.save(); g.translate(s.x, s.y); g.rotate(s.a); g.scale(k, k); g.translate(-s.ox * P - b.pad, -s.oy * P - b.pad);
       g.globalAlpha = s.emp > 0 ? 0.2 + Math.random() * 0.3 : 0.9; g.drawImage(b.glow, 0, 0); g.restore();
-      if (s.kind === 'ship' || s.kind === 'station') { const c = paletteFor(s).light; for (const L of s.lights) { if (!L.b.alive) continue; const [lx, ly] = toWorld(s, L.cx, L.cy); lc_light(lx, ly, 30 + L.n * 26, c, 0.35); } }
+      if (s.kind === 'ship' || s.kind === 'station') { const c = paletteFor(s).light; for (const L of s.lights) { if (!L.b.alive) continue; const [lx, ly] = toWorld(s, L.cx, L.cy); lc_light(lx, ly, 22 + L.n * 18, c, 0.16); } }
       if (s.burn > 0) lc_light(s.x, s.y, s.r * 1.5, '#ff6a2a', 0.4);
       if (s.kind === 'wreck' && s.burnFx > 0) { s.burnFx -= 1 / 60; }
     }

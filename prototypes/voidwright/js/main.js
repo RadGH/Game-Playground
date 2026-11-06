@@ -160,7 +160,7 @@ function enterSystem(id, how = 'jump', from = null) {
 // ------------------------------------------------------------------ the loop
 let lastT = performance.now();
 function loop(now) {
-  const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+  const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now; app.lastDt = app.lastDt ? app.lastDt * 0.9 + dt * 0.1 : dt;
   const raw = app.input.read();
   try { frame(dt, raw); } catch (e) { console.error(e); }
   requestAnimationFrame(loop);

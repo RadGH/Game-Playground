@@ -136,7 +136,7 @@ export function step(w, dt, input) {
   }
   // clean up
   if ((w.cleanT = (w.cleanT || 0) + dt) > 1) {
-    w.cleanT = 0;
+    w.cleanT = 0; w.clangT?.clear();
     w.bodies = w.bodies.filter(s => !s.dead);
     w.drones = w.drones.filter(d => !d.dead);
   }
@@ -176,10 +176,12 @@ function collide(w, dt) {
         const j = -(1.3) * rv / (ima + imb);
         a.vx -= nx * j * ima; a.vy -= ny * j * ima; b.vx += nx * j * imb; b.vy += ny * j * imb;
         const speed = -rv;
-        if (speed > 70) {
+        w.clangT ||= new Map();
+        if (speed > 70 && (w.clangT.get(key) || -9) < w.t - 0.5) {
+          w.clangT.set(key, w.t);
           // ramming: the lighter body takes more
           const mA = a.static ? 1e6 : a.stats.mass, mB = b.static ? 1e6 : b.stats.mass;
-          const e = speed * speed * 0.0012;
+          const e = Math.min(600, speed * speed * 0.0009);
           hitBlock(w, a, hit.mine.alive && sm === a ? hit.mine : hit.other.alive && bg === a ? hit.other : null, e * Math.min(4, mB / mA), 'kinetic', 'l', b);
           hitBlock(w, b, hit.mine.alive && sm === b ? hit.mine : hit.other.alive && bg === b ? hit.other : null, e * Math.min(4, mA / mB), 'kinetic', 'l', a);
           emit(w, { t: 'clang', x: hit.x, y: hit.y, v: speed });
@@ -286,7 +288,7 @@ export function splash(w, x, y, R, dmg, type, size, src, opts = {}) {
       const b = blockAt(s.grid, cx, cy); if (!b || !b.alive || done.has(b)) continue;
       const dd = Math.hypot(cx + 0.5 - lx, cy + 0.5 - ly) / rc; if (dd > 1) continue;
       done.add(b);
-      hitBlock(w, s, b, dmg * (1 - dd * 0.7), type, size, src);
+      hitBlock(w, s, b, dmg * (1 - dd * 0.7) * 0.5, type, size, src);   // each block in the blast takes up to half
     }
   }
   // flak / blasts also kill drones and missiles

@@ -10,7 +10,7 @@ const game = { credits: 0, cargo: {}, goods: {}, parts: [], rep: {} };
 const w = createWorld({ seed: 5, game });
 populate(w, sys);
 const P = buildPremade(process.argv[3] || 'sparrow'); P.x = 2000; P.y = 2000; w.bodies.push(P); w.player = P;
-spawnGroup(w, { x: 2400, y: 2000 }, 'redfang', sys.tier, rng(3), 'pack');
+spawnGroup(w, { x: 3400, y: 2000 }, 'redfang', sys.tier, rng(3), 'pack');
 console.log('system', sys.name, 'tier', sys.tier, 'bodies', w.bodies.length, 'planets', w.planets.length);
 let t0 = performance.now(); const kinds = {};
 for (let i = 0; i < 60 * 30; i++) {

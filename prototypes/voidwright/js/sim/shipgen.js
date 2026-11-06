@@ -15,7 +15,7 @@ const sized = (id, U) => {
   const s = `${id}_${U}`;
   return BLOCKS[s] ? s : id;
 };
-export const TIER_DMG = [0.3, 0.3, 0.42, 0.55, 0.68, 0.8, 0.9, 1, 1.08, 1.16, 1.25];
+export const TIER_DMG = [0.3, 0.3, 0.42, 0.55, 0.65, 0.74, 0.82, 0.9, 0.96, 1.02, 1.08];
 const CORE = { 1: 'bridge', 2: 'command_deck', 4: 'flag_bridge' };
 const ENGINE = { 1: 'thruster', 2: 'thruster_2', 4: 'thruster_4' };
 const POWER = { 1: 'reactor', 2: 'reactor_2', 4: 'reactor_4' };
@@ -88,7 +88,7 @@ export function generateShip({ cls = 'skiff', faction = 'redfang', tier = 1, see
   const armorBase = tier >= 6 && faction === 'navy' ? 'iridium' : tier >= 4 && faction === 'navy' ? 'titanium' : armorMat;
   const armorId = sized(tier >= 6 && faction === 'navy' ? 'iridium' : tier >= 4 && faction === 'navy' ? 'titanium' : armorMat, U);
   const frameId = sized('frame', U);
-  const itemFor = () => (tier > 1 ? { rarity: tier >= 7 ? 'epic' : tier >= 5 ? 'rare' : tier >= 3 ? 'uncommon' : 'common', mods: { dmg: (tier - 1) * 0.12 } } : null);
+  const itemFor = () => (tier > 1 ? { rarity: tier >= 7 ? 'epic' : tier >= 5 ? 'rare' : tier >= 3 ? 'uncommon' : 'common', mods: { dmg: (tier - 1) * 0.05 } } : null);
   const putUnit = (x, y, id, rot = 0, item = null) => {
     const def = BLOCKS[id];
     if (!def) return;

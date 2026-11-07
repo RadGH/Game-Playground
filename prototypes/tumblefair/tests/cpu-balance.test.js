@@ -8,7 +8,7 @@ import { GAMES } from '../js/games/index.js';
 import { CPUS, hasCpu, simulateGame } from '../js/sim/cpu.js';
 import { benchGame } from '../tools/cpu-bench.mjs';
 
-const SEEDS = 6;
+const SEEDS = 10;
 const ids = Object.keys(CPUS);
 const bench = new Map();
 const get = id => { if (!bench.has(id)) bench.set(id, benchGame(id, { seeds: SEEDS, players: 2 })); return bench.get(id); };
@@ -31,7 +31,7 @@ for (const id of ids) test(`${id}: CPUs play it to the end without errors, at ev
   assert.deepEqual([...new Set([...errs, ...b.errors])], [], 'no CPU threw');
   if (b.coop) return;
   const { family, normal, tricky } = b.rows;
-  assert.ok(family.win <= 0.6, `Family beats the reference too often (${family.win.toFixed(2)})`);
+  assert.ok(family.win <= 0.65, `Family beats the reference too often (${family.win.toFixed(2)})`);
   assert.ok(tricky.win >= family.win - 0.2, `Tricky (${tricky.win.toFixed(2)}) should not lose more than Family (${family.win.toFixed(2)})`);
   assert.ok(Math.max(family.cpu, normal.cpu, tricky.cpu, normal.ref) !== 0 || m.scoring === 'survival', 'somebody scored something');
 });

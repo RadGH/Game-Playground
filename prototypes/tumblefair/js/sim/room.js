@@ -32,7 +32,8 @@ export const OPTS = Object.freeze({
   votePick: { values: ['mix', 'top', 'fresh'], def: 'mix' },             // round 10 (owner): one top-rated slot / all top rated / anything
   favour: { values: ['', 'funny', 'close', 'teamwork', 'skill', 'chill'], def: '' },
   cpus: { min: 0, max: MAX_SEATS - 1, def: 0 },                             // Expansion 1 M1: computer fairgoers in empty seats (as many as fit)
-  cpuSkill: { values: SKILL_IDS, def: 'normal' },                          // ... and how good they are (Family / Normal / Tricky)   // ... rated best FOR this (a 👍 reason)                           // round 7: listed in "Find a game" on the title screen
+  cpuSkill: { values: SKILL_IDS, def: 'normal' },
+  rivals: { values: [true, false], def: true },                             // ... and a game's own computer rival when someone plays alone (owner: all computer players optional)                          // ... and how good they are (Family / Normal / Tricky)   // ... rated best FOR this (a 👍 reason)                           // round 7: listed in "Find a game" on the title screen
 });
 /** Golf mode plays one of these whole-course games, a hole per round (owner 2026-10-24; not in normal rotation). */
 export const GOLF_GAMES = Object.freeze({ mini: 'mini-golf', fairway: 'fairway-golf' });
@@ -56,7 +57,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   const rng = makeRng(seed);
   const members = new Map();          // pid -> member
   let nextPid = 1, hostPid = null, ownerPid = null, guestHost = true, phase = 'lobby', until = 0, emptySince = null;
-  const opts = { board: OPTS.board.def, mode: OPTS.mode.def, teams: OPTS.teams.def, rounds: OPTS.rounds.def, shortlist: OPTS.shortlist.def, difficulty: OPTS.difficulty.def, holiday: OPTS.holiday.def, holidayMode: OPTS.holidayMode.def, goal: OPTS.goal.def, moves: OPTS.moves.def, golf: OPTS.golf.def, public: OPTS.public.def, votePick: OPTS.votePick.def, favour: OPTS.favour.def, cpus: OPTS.cpus.def, cpuSkill: OPTS.cpuSkill.def, pool: [] };
+  const opts = { board: OPTS.board.def, mode: OPTS.mode.def, teams: OPTS.teams.def, rounds: OPTS.rounds.def, shortlist: OPTS.shortlist.def, difficulty: OPTS.difficulty.def, holiday: OPTS.holiday.def, holidayMode: OPTS.holidayMode.def, goal: OPTS.goal.def, moves: OPTS.moves.def, golf: OPTS.golf.def, public: OPTS.public.def, votePick: OPTS.votePick.def, favour: OPTS.favour.def, cpus: OPTS.cpus.def, cpuSkill: OPTS.cpuSkill.def, rivals: OPTS.rivals.def, pool: [] };
   const cpuRng = makeRng((seed ^ 0x5bd1e995) >>> 0);   // the CPUs' own dice, so a room without CPUs rolls exactly as before
   const banned = new Set();            // round 10 (#26): tokens kicked out of this room (by the host or a vote) can't come back
   let kickVote = null;                 // { target, by: Set(pid), until }
@@ -343,7 +344,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     const def = GAMES[id], players = active(), season = () => (match.mode === 'golf' ? null : seasonNow());   // no Halloween in Golf mode (owner)
     const list = players.map(m => ({ pid: m.pid, seat: m.seat, name: m.name }));
     const difficulty = match.mode === 'endless' ? ['easy', 'normal', 'hard'][Math.min(2, Math.floor((match.round - 1) / ENDLESS.STEP))] : opts.difficulty;   // the endless fair gets harder
-    const inst = def.create({ seed: Math.floor(rng() * 2 ** 31), rng: rng.fork(), players: list, difficulty, season: season(), teams: !!match.teams, ...extra });   // teams: Wizard Duel turns off hitting your own side
+    const inst = def.create({ seed: Math.floor(rng() * 2 ** 31), rng: rng.fork(), players: list, difficulty, season: season(), teams: !!match.teams, rivals: opts.rivals !== false, ...extra });   // rivals: a game's own solo rival (meta.rival) only when on   // teams: Wizard Duel turns off hitting your own side
     for (const m of members.values()) { m.queue.length = 0; m.lastIn = null; m.starve = 0; m.ack = 0; m.skip = false; }
     game = { id, def, inst, players: list.map(p => p.pid), started: false, endsAt: 0, lastState: '', lastPriv: new Map(), gone: new Set(), difficulty };
     const cpus = new Map(players.filter(isCpu).map(m => [m.pid, m.cpu.skill]));

@@ -87,7 +87,7 @@ const clampU = x => (Number.isFinite(+x) ? Math.max(-1, Math.min(1, +x)) : 0);
 export function simulateGame({ id, seats, seed = 1, difficulty = 'normal', season = null, extra = {}, log = () => {} }) {
   const def = GAMES[id], rng = makeRng(seed);
   const players = seats.map((s, i) => ({ pid: 101 + i, seat: i, name: 'P' + (i + 1) }));
-  const inst = def.create({ seed: Math.floor(rng() * 2 ** 31), rng: rng.fork(), players, difficulty, season, teams: false, ...extra });
+  const inst = def.create({ seed: Math.floor(rng() * 2 ** 31), rng: rng.fork(), players, difficulty, season, teams: false, rivals: true, ...extra });
   const cpus = new Map(seats.map((s, i) => [players[i].pid, s.skill]));
   const driver = createCpuDriver({ id, inst, players, cpus, seed: Math.floor(rng() * 2 ** 31), difficulty, log });
   const steps = Math.ceil((def.meta.seconds + 3) / DT), arena = def.meta.kind === 'arena';

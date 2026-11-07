@@ -2,7 +2,7 @@
 // taken), then peeks for +1 only when the lantern is far off and facing away. Seeker: chases anyone it can SEE in the
 // open (or peeking), otherwise sweeps the spots, looking inside each. It never uses who is hidden where — only what the
 // screen shows (peekers, people in the open, someone ducking into a spot near it). Family hides near and peeks
-// rashly, and sweeps in a muddle; Tricky hides far, peeks safely and sweeps the likeliest spots first.
+// rashly, and sweeps in a muddle; Tricky hides far, peeks only when it is safe and sweeps spot by spot, nearest first.
 import { stickTo, by, gauss, reacted, A, B } from '../cpu-kit.js';
 import { edgeDist, inBeam, RULES } from './sim.js';
 
@@ -81,7 +81,7 @@ export function createCpu(c) {
     if (target == null || (mem.looked.has(target) && target !== mem.clue)) {
       const left = spots.filter(sp => !mem.looked.has(sp.i));
       if (!left.length) { mem.looked.clear(); return null; }
-      const score = sp => -Math.hypot(sp.x - me.x, sp.z - me.z) * by(sk, [0.5, 1, 1]) + Math.hypot(sp.x, sp.z) * by(sk, [0, 0.2, 0.35]) + gauss(c.rng) * (1 - sk.q) * 4;
+      const score = sp => -Math.hypot(sp.x - me.x, sp.z - me.z) * by(sk, [0.5, 1, 1]) + gauss(c.rng) * (1 - sk.q) * 4;
       target = mem.target = left.map(sp => [sp, score(sp)]).sort((a, b) => b[1] - a[1])[0][0].i;
     }
     const sp = spots[target];

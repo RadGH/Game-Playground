@@ -325,3 +325,31 @@ test('room: random-stick phones (the generic bots) still finish a 3-hole round o
   assert.ok(w.run(20 * 60e3, () => host.phase === 'final'));
   assert.deepEqual(intros(host).map(m => m.game), ['mini-golf', 'mini-golf', 'mini-golf']);
 });
+
+// ---- Expansion 1 (M4): Par Pete, the computer golfer you play alone against
+test('M4: alone you play Par Pete — he holes every hole of the course within par + 3, and his thinking is spread over ticks', () => {
+  for (const d of ['easy', 'hard']) {
+    let total = 0, par = 0, slowest = 0;
+    for (let h = 0; h < 18; h++) {
+      const g = game.create({ seed: 11, rng: makeRng(11), players: [{ pid: 1, seat: 0, name: 'Solo' }], difficulty: d, hole: h, holes: 18, course: 0 });
+      let steps = 0;
+      while (!g.over && steps++ < 2200) {
+        const t0 = performance.now(); g.input(1, null); g.step(0.05); slowest = Math.max(slowest, performance.now() - t0); g.events.length = 0;
+        const P = g._debug.pete(); if (P && (P.st === 'in' || P.st === 'out')) break;
+      }
+      const P = g._debug.pete(), H = g._debug.built(); assert.ok(P, 'Pete plays alone');
+      total += P.st === 'in' ? P.strokes : H.par + 3; par += H.par;
+    }
+    assert.ok(total <= par + (d === 'easy' ? 22 : 12), `${d}: Pete took ${total} on a par-${par} course`);
+    assert.ok(slowest < 120, `the slowest server tick was ${slowest.toFixed(0)} ms`);
+  }
+  const two = game.create({ seed: 1, rng: makeRng(1), players: [{ pid: 1, seat: 0, name: 'A' }, { pid: 2, seat: 1, name: 'B' }], hole: 0, holes: 3, course: 0 });
+  for (let i = 0; i < 40; i++) { two.step(0.05); } assert.equal(two._debug.pete(), null, 'no Pete with two players'); assert.ok(!two.state().cpu);
+});
+test('M4 bug: Pete measures by the path round the walls (a straight-line distance sent him into dead ends on the U)', () => {
+  const g = game.create({ seed: 5, rng: makeRng(5), players: [{ pid: 1, seat: 0, name: 'Solo' }], difficulty: 'hard', hole: 5, holes: 18, course: 0 });
+  const H = g._debug.built(); for (let i = 0; i < 30; i++) g.step(0.05);
+  const course = g._debug.hole().course, far = game.pathField(course, course.cup, H.areas);
+  assert.equal(far(H.cup.x, H.cup.z), 0);
+  assert.ok(far(H.tee.x, H.tee.z) > Math.hypot(H.tee.x - H.cup.x, H.tee.z - H.cup.z) + 2, 'the tee is further by the path than as the crow flies');
+});

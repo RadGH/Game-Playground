@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
 import { DT, F } from '../js/shared/arena.js';
 import { IN } from '../js/shared/protocol.js';
-import { meta, create, RULES, RECIPES, STATIONS, TRAY, ITEMS, dealStations } from '../js/games/kitchen-catastrophe/sim.js';
+import { meta, create, RULES, RECIPES, STATIONS, TRAY, ITEMS, dealStations, CPU } from '../js/games/kitchen-catastrophe/sim.js';
 
 const make = (n, seed = 3, difficulty = 'normal') => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: 10 + i, seat: i, name: 'P' + i })), difficulty });
 const pids = g => [...g.bodies.keys()];
 function tick(g, inputs = {}) {
-  for (const pid of pids(g)) g.input(pid, inputs[pid] ?? { mx: 0, mz: 0, b: 0 });
+  for (const pid of pids(g)) g.input(pid, pid in inputs ? inputs[pid] : { mx: 0, mz: 0, b: 0 });
   g.step(DT); const ev = g.events.splice(0); g.state(); return ev;
 }
 const toward = (b, x, z) => { const dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz); return d < 0.25 ? { mx: 0, mz: 0 } : { mx: dx / d, mz: dz / d }; };
@@ -58,8 +58,9 @@ test('stations: every ingredient once, dealt evenly round the players, same from
   for (const r of RECIPES) assert.ok(r.steps.every(x => x >= 0 && x < ITEMS.length));
 });
 
-test('the tray: the right step goes on, a wrong one spoils it, a full recipe is served', () => {
-  const g = make(1, 5), pid = 10, b = g.bodies.get(pid);
+test('the tray: the right step goes on, a part that is not next is handed back (tray kept), a full recipe is served', () => {
+  const g = make(2, 5), pid = 10, b = g.bodies.get(pid);
+  for (const s of g.stations) s.own = pid;         // this test: one cook owns everything
   tick(g); const o = g.orders[0], rec = RECIPES[o.r];
   const grab = item => { const s = g.stations.find(s => s.item === item), u = STATIONS[s.spot].use; b.x = u.x; b.z = u.z; tick(g, { [pid]: { mx: 0, mz: 0, b: IN.A } }); tick(g); };
   const add = () => { b.x = TRAY.use.x; b.z = TRAY.use.z; const ev = tick(g, { [pid]: { mx: 0, mz: 0, b: IN.A } }); tick(g); return ev; };
@@ -67,9 +68,47 @@ test('the tray: the right step goes on, a wrong one spoils it, a full recipe is 
   let ev = add(); assert.ok(ev.some(e => e.e === 'add')); assert.deepEqual(g.tray, [rec.steps[0]]); assert.equal(g.player(pid).hold, -1);
   const wrong = ITEMS.findIndex((_, i) => i !== rec.steps[1]);
   const left0 = g.orders[0].left;
-  grab(wrong); ev = add(); assert.ok(ev.some(e => e.e === 'spoil')); assert.deepEqual(g.tray, []); assert.ok(g.orders[0].left < left0 - RULES.spoilCost + 0.2);
-  for (const it of rec.steps) { grab(it); ev = add(); }
-  assert.ok(ev.some(e => e.e === 'serve')); assert.equal(g.state().served, 1); assert.equal(g.player(pid).added, 1 + rec.steps.length);
+  grab(wrong); ev = add(); assert.ok(ev.some(e => e.e === 'spoil'));
+  assert.deepEqual(g.tray, [rec.steps[0]], 'M4: the tray is NOT wiped any more'); assert.equal(g.player(pid).hold, wrong, 'the part is handed back');
+  assert.ok(g.orders[0].left < left0 - RULES.spoilCost + 0.2, 'the customer lost a little patience');
+  for (const it of rec.steps.slice(1)) { grab(it); ev = add(); }
+  assert.ok(ev.some(e => e.e === 'serve')); assert.equal(g.state().served, 1); assert.equal(g.player(pid).added, rec.steps.length);
+});
+
+test('M4 bug: a player who drops out no longer locks their counters — Chef Crumb takes them over and the team can still win', () => {
+  let wins = 0;
+  for (let s = 0; s < 6; s++) {
+    const g = make(2, 500 + s), [a, gone] = pids(g), bot = cooks(g);
+    play(g, () => { const inp = bot(); inp[gone] = null; return inp; });   // `gone` never sends input (left the room)
+    assert.ok(g.stations.filter(x => x.own === gone).length === 0, 'none of the dropped player\'s counters stay theirs');
+    assert.ok(g.cpu.added > 0, 'Chef Crumb put parts on the tray');
+    if (g.result().coop.success) wins++;
+  }
+  assert.ok(wins >= 4, `won ${wins}/6 with Chef Crumb standing in`);
+  // and the counters come back when the player does
+  const g = make(2, 9), [a, c] = pids(g), mine = g.stations.filter(x => x.own === c).map(x => x.spot);
+  for (let i = 0; i < (RULES.awayS + 0.5) / DT; i++) { g.input(a, { mx: 0, mz: 0, b: 0 }); g.input(c, null); g.step(DT); }
+  assert.ok(mine.every(sp => g.stations.find(x => x.spot === sp).own === CPU), 'taken over');
+  tick(g); tick(g);
+  assert.ok(mine.every(sp => g.stations.find(x => x.spot === sp).own === c), 'handed back');
+});
+
+test('alone you cook with Chef Crumb: the counters are split between you, and he fetches his own parts', () => {
+  const g = make(1, 77); tick(g);
+  assert.equal(g.init().cpu, 'Chef Crumb');
+  const mine = g.stations.filter(x => x.own === 10).length, his = g.stations.filter(x => x.own === CPU).length;
+  assert.equal(mine + his, STATIONS.length); assert.ok(mine >= 4 && his >= 4);
+  const { ev } = play(g, cooks(g));
+  assert.ok(g.cpu.added > 0); assert.ok(g.result().coop.success, 'a cook who plays well wins with him');
+  assert.ok(g.state().cpu || g.over);
+});
+
+test('queued orders wait patiently: only the front order counts down at full speed', () => {
+  const g = make(2, 4); let steps = 0;
+  while (g.orders.length < 2 && steps++ < 400) tick(g);
+  const [f, q] = g.orders, f0 = f.left, q0 = q.left;
+  for (let i = 0; i < 20; i++) tick(g);
+  assert.ok(Math.abs((f0 - f.left) - 1) < 0.06, 'front: 1 s'); assert.ok((q0 - q.left) < 0.5, 'queued: much slower');
 });
 
 test('only the owner can take from a station', () => {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
-import { meta, create, aimAt, ringOf, bestTime, DARTS, COUNT_S, COOL_S, RINGS, R, isDouble } from '../js/games/fair-darts/sim.js';
+import { meta, create, aimAt, ringOf, bestTime, DARTS, COUNT_S, COOL_S, LAG_S, RINGS, R, isDouble, CPU } from '../js/games/fair-darts/sim.js';
 
 const mk = (n, seed = 3, difficulty = 'normal') => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: i + 1, seat: i, name: 'P' + i })), difficulty });
 /** A darts bot. `sharp`: waits for the moment the ring is closest to the bull (within the next `look` seconds) and
@@ -36,7 +36,8 @@ for (const n of [1, 2, 3, 4]) test(`${n} player(s): a whole bot game, nine darts
   const r = g.result();
   assert.deepEqual(r.order.flat().sort(), Array.from({ length: n }, (_, i) => i + 1)); assert.equal(r.unit, 'points');
   for (let i = 1; i < r.order.length; i++) assert.ok(r.scores[r.order[i - 1][0]] > r.scores[r.order[i][0]]);
-  assert.equal(ev.filter(e => e.e === 'dart').length, n * DARTS);
+  assert.equal(ev.filter(e => e.e === 'dart' && e.pid !== CPU).length, n * DARTS);
+  if (n === 1) assert.equal(g.dot.n, DARTS, 'Dead-Eye Dot threw all nine too');
   assert.ok(JSON.stringify(g.state()).length < 600, 'small state');
   if (n === 1) assert.ok('medal' in r);
 });
@@ -57,7 +58,7 @@ test('hard is harder than easy for the same sharp thrower', () => {
 test('nonsense throws are ignored; one dart per cool-down; strangers ignored; the server judges where the ring was', () => {
   const g = mk(2, 9);
   for (let i = 0; i < COUNT_S / 0.05 + 30; i++) g.step(0.05);
-  for (const bad of [null, {}, { t: 'x' }, { t: g._el + 3 }, { t: g._el - 4 }, { t: -1 }]) g.act(1, 'throw', bad);
+  for (const bad of [null, {}, { t: 'x' }, { t: g._el + 3 }, { t: -1 }]) g.act(1, 'throw', bad);
   assert.equal(g._stats[1].n, 0);
   const t = g._el; g.act(1, 'throw', { t }); g.act(1, 'throw', { t });
   assert.equal(g._stats[1].n, 1, 'cool-down');
@@ -70,4 +71,28 @@ test('same seed, same paths and the same result', () => {
   const once = () => { const g = mk(3, 13); run(g, [1, 2, 3].map(p => dartBot(g, p, { late: 0.04 * p, seed: p }))); return JSON.stringify(g.result()); };
   assert.equal(once(), once());
   assert.ok(meta.how.length >= 2 && meta.how.length <= 4); assert.match(meta.blurb, /!$/);
+});
+
+test('M4 bug: a phone whose clock slipped behind no longer loses its dart — it counts at the oldest allowed moment', () => {
+  const g = mk(2, 21);
+  for (let i = 0; i < COUNT_S / 0.05 + 80; i++) g.step(0.05);
+  const el = g._el; g.act(1, 'throw', { t: el - 3.5 });            // 3.5 s behind: the old game dropped this silently
+  assert.equal(g._stats[1].n, 1, 'the dart counted');
+  const ev = g.events.splice(0).find(e => e.e === 'dart'), [x, y] = aimAt(g._paths[0][0], el - LAG_S);
+  assert.ok(Math.abs(ev.x - x) < 0.06 && Math.abs(ev.y - y) < 0.06, 'judged at el - LAG_S');
+});
+
+test('fair: every player throws at the same nine aim paths', () => {
+  const g = mk(4, 5);
+  for (let i = 1; i < 4; i++) assert.deepEqual(g._paths[i], g._paths[0]);
+});
+
+test('alone you play Dead-Eye Dot: a sharp thrower beats easy Dot, throwing blind loses to normal Dot', () => {
+  let sharpWins = 0, blindWins = 0;
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const a = mk(1, seed, 'easy'); run(a, [dartBot(a, 1, { sharp: true, late: 0.04, seed })]); if (a.result().scores[1] >= a.dot.pts) sharpWins++;
+    const b = mk(1, seed, 'normal'); run(b, [dartBot(b, 1, { sharp: false, seed })]); if (b.result().scores[1] > b.dot.pts) blindWins++;
+  }
+  assert.ok(sharpWins >= 4, `sharp beat easy Dot ${sharpWins}/6`); assert.ok(blindWins <= 1, `blind beat Dot ${blindWins}/6`);
+  const g = mk(1); assert.equal(g.init().cpu, 'Dead-Eye Dot'); assert.equal(mk(2).init().cpu, null);
 });

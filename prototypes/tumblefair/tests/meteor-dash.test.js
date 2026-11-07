@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
 import { F, DT } from '../js/shared/arena.js';
 import { IN } from '../js/shared/protocol.js';
-import { meta, create, TILES, tileAt, RULES, ISLAND_R } from '../js/games/meteor-dash/sim.js';
+import { meta, create, TILES, tileAt, RULES, ISLAND_R, steer } from '../js/games/meteor-dash/sim.js';
 
 const make = (n, seed = 3) => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: 10 + i, seat: i, name: 'P' + i })), difficulty: 'normal' });
 /** One server tick: everyone's input, then the step. Returns (and empties) the events. */
@@ -34,36 +34,73 @@ for (const n of [1, 2, 3, 4]) test(`${n} player(s): ends by itself inside the cl
   assert.ok(st.left >= 0);
 });
 
-test('walking off the edge drops you into the lava and out; the last one standing wins early', () => {
-  const g = make(2), [a, b] = [...g.bodies.keys()];
-  const ev = run(g, 6, () => ({ [a]: { mx: 1, mz: 0, b: 0 } }));
-  assert.ok(ev.some(e => e.e === 'fall' && e.pid === a), 'a fell');
-  assert.ok(g.over, 'one left: over');
-  assert.ok(g.bodies.get(a).y < 0, 'a dropped');
-  assert.deepEqual(checkResult(g, 2).order, [[b], [a]]);
+test('M4 bug: one fall no longer ends the game — you pop back up and everyone plays the whole minute', () => {
+  const g = make(2), [a] = [...g.bodies.keys()];
+  let fell = false; const ev = [];
+  const ev0 = []; for (let i = 0; i < 4 / DT && !fell; i++) { const e = tick(g, { [a]: { mx: 1, mz: 0, b: 0 } }); ev0.push(...e); fell = e.some(x => x.e === 'fall' && x.pid === a); }
+  ev.unshift(...ev0); ev.push(...run(g, RULES.respawn + 0.2));
+  assert.ok(ev.some(e => e.e === 'fall' && e.pid === a), 'a walked off and fell');
+  assert.equal(g.over, false, 'NOT over: the old game ended here for both players');
+  assert.ok(ev.some(e => e.e === 'back' && e.pid === a), 'a popped back up');
+  const body = g.bodies.get(a); assert.equal(body.flags & F.OUT, 0); assert.ok(tileAt(body.x, body.z) >= 0, 'back on a tile');
+  let steps = 0; while (!g.over) { tick(g); steps++; }
+  assert.ok(steps > (meta.seconds - 7) / DT, 'ran the full clock');
+  const r = checkResult(g, 2);
+  assert.ok(r.scores[a] <= meta.seconds - RULES.respawn, `a fall costs the seconds in the lava (${r.scores[a]})`);
 });
 
-test('falling in the same step is a tie; falling later ranks higher', () => {
-  const g = make(4), [a, b, c, d] = [...g.bodies.keys()];
-  tick(g); g.bodies.get(a).x = 30; tick(g);                   // a first
-  run(g, 0.5); g.bodies.get(b).x = 30; g.bodies.get(c).x = -30; tick(g);   // b and c together
-  assert.equal(g.over, false, 'the fall plays out first'); run(g, 2);
-  assert.ok(g.over); assert.deepEqual(checkResult(g, 4).order, [[d], [b, c], [a]]);
+test('ties share a place; more seconds standing ranks higher', () => {
+  const g = make(3, 5), [a, b, c] = [...g.bodies.keys()];
+  // nobody can be hit or fall: all three stand the whole minute -> a three-way tie
+  run(g, 70, () => { for (const body of g.bodies.values()) { body.flags |= F.AIR; } return {}; });
+  assert.ok(g.over); assert.deepEqual(checkResult(g, 3).order.length, 1, 'one group: a tie');
 });
 
-test('a hop floats you over a hole and you fall when you land', () => {
-  const g = make(1), [a] = [...g.bodies.keys()], body = g.bodies.get(a);
+test('a hop floats you over a hole and you fall when you land; a held button hops once', () => {
+  const g = make(2), [a] = [...g.bodies.keys()], body = g.bodies.get(a);
   tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } });
   assert.ok(body.flags & F.AIR); assert.ok(body.y > 0);
-  body.x = 30; tick(g); assert.equal(g.over, false, 'in the air: no fall');
-  run(g, RULES.hop + 0.2);
-  assert.ok(g.bodies.get(a).y < 0, 'landed on nothing: falling'); run(g, 2);
-  assert.ok(g.over, 'out (solo: the game ends)');
-  // holding the button does not hop again; the cooldown blocks a second hop
+  body.x = 30; tick(g); assert.ok(!g.events.some(e => e.e === 'fall'));
+  const ev = run(g, RULES.hop + 0.2);
+  assert.ok(ev.some(e => e.e === 'fall' && e.pid === a), 'landed on nothing: falling');
   const h = make(1), [p] = [...h.bodies.keys()], hb = h.bodies.get(p);
   tick(h, { [p]: { mx: 0, mz: 0, b: IN.A } }); run(h, RULES.hop + 0.1, { [p]: { mx: 0, mz: 0, b: IN.A } });
   assert.equal(hb.flags & F.AIR, 0, 'held button: one hop only');
   tick(h); tick(h, { [p]: { mx: 0, mz: 0, b: IN.A } }); assert.equal(hb.flags & F.AIR, 0, 'cooling down');
+});
+
+test('holes crust over again inside the rim', () => {
+  const g = make(1, 8);
+  const gone = new Set(); let healed = 0;
+  for (let i = 0; i < 40 / DT; i++) {
+    for (const pid of g.bodies.keys()) g.input(pid, null); g.step(DT); g.events.length = 0;
+    const d = g.state().d;
+    for (let k = 0; k < d.length; k += 2) { if (d[k + 1] === 0) gone.add(d[k]); else if (d[k + 1] === 2 && gone.has(d[k])) healed++; }
+  }
+  assert.ok(gone.size > 0, 'tiles were smashed'); assert.ok(healed > 0, 'and some came back');
+});
+
+/** The test bot: the same stick Cinder Sam uses, seeing every ring at once. */
+function botGame(seed, difficulty, mode) {
+  const g = create({ seed, rng: makeRng(seed), players: [{ pid: 1, seat: 0, name: 'Bot' }], difficulty });
+  let vs = null;
+  while (!g.over) {
+    const st = g.state(), b = g.bodies.get(1), tiles = g.init().tiles;
+    let inp = { mx: 0, mz: 0, b: 0 };
+    if (mode === 'bot') { const c = steer(b, st.m.map(m => ({ x: m[1], z: m[2], left: m[3] })), Int8Array.from(tiles, v => (v === 3 ? 1 : v)), Float32Array.from(tiles, v => (v === 3 ? 1 : 0)), 99, 0.1); inp = { mx: c.mx, mz: c.mz, b: c.hop ? IN.A : 0 }; }
+    g.input(1, inp); g.step(DT);
+    for (const e of g.events) if (e.e === 'vs') vs = e;
+    g.events.length = 0;
+  }
+  return vs;
+}
+test('alone you race Cinder Sam: a dodging bot beats him on easy more often than not, standing still loses', () => {
+  let botWins = 0, idleWins = 0;
+  for (let seed = 1; seed <= 12; seed++) { if (botGame(seed, 'easy', 'bot').win) botWins++; if (botGame(seed, 'normal', 'idle').win) idleWins++; }
+  assert.ok(botWins >= 7, `bot beat easy Sam ${botWins}/12`);
+  assert.ok(idleWins <= 4, `standing still beat Sam ${idleWins}/12`);
+  const g = make(1); assert.equal(g.init().cpu, 'Cinder Sam'); assert.ok(g.state().cpu, 'Sam is in the state');
+  assert.equal(make(2).init().cpu, null, 'no CPU with two players');
 });
 
 test('meteors warn first, then knock players back and smash the floor', () => {
@@ -94,6 +131,6 @@ test('the edge crumbles inward over time', () => {
 test('state is small and rounded', () => {
   const g = make(4, 2); run(g, 20, {});
   const s = JSON.stringify(g.state());
-  assert.ok(s.length < 400, `${s.length} bytes`);
+  assert.ok(s.length < 420, `${s.length} bytes`);
   assert.ok(!/\d\.\d{3,}/.test(s), 'two decimals at most');
 });

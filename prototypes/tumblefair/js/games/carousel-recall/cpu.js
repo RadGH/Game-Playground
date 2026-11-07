@@ -5,7 +5,7 @@ import { by } from '../cpu-kit.js';
 
 export function createCpu(c) {
   const sk = c.skill, mem = { seen: [] };
-  const span = by(sk, [5, 7, 8]), pace = by(sk, [0.6, 0.45, 0.4]), base = by(sk, [0.04, 0.02, 0.01]);
+  const span = by(sk, [5, 7, 8]), pace = by(sk, [0.6, 0.45, 0.43]), base = by(sk, [0.04, 0.02, 0.01]);
   return {
     tick(v) {
       const g = v.g, n = v.init?.animals || 6; if (!g) return;

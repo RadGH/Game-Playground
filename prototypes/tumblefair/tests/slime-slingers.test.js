@@ -129,3 +129,28 @@ test('the room plays whole matches of it with wandering bots (Halloween forced o
     assert.equal(ph[0].last.phase.game, meta.id); assert.equal(res.order.flat().length, n);
   }
 });
+
+test('report #37: stuck during a dodge — you still wobble free and can walk and throw again', () => {
+  const g = make(2, 3), [a, b] = [...g.bodies.keys()], A = g.bodies.get(a), B = g.bodies.get(b); toGo(g);
+  place(A, -4, 0); place(B, 4, 0);
+  const me = g.who(a); me.lvl = 2; me.wear = 9;
+  tick(g, { [a]: { mx: 0, mz: 1, b: IN.B } });                        // dodge...
+  assert.ok(A.flags & F.STUN, 'dodging');
+  g.globs.push({ id: 999, by: b, x: A.x, z: A.z, vx: 0, vz: 0, life: 0.5 });   // ...and the third glob lands mid-dodge
+  tick(g); assert.ok(me.stuck > 0 && (A.flags & F.FROZEN), 'stuck');
+  run(g, RULES.stuck + 0.2);
+  assert.equal(A.flags & (F.FROZEN | F.STUN), 0, 'free again: no stuck, no stun left over');
+  const x0 = A.x; run(g, 0.6, () => ({ [a]: { mx: 1, mz: 0, b: 0 } }));
+  assert.ok(A.x - x0 > 1.5, `walks again (${(A.x - x0).toFixed(2)} m)`);
+  assert.ok(tick(g, { [a]: { mx: 1, mz: 0, b: IN.A } }).some(e => e.e === 'throw' && e.pid === a), 'throws again');
+});
+
+test('after wobbling free a slinger cannot be slimed for a moment (no instant re-stick)', () => {
+  const g = make(2, 3), [a, b] = [...g.bodies.keys()], A = g.bodies.get(a); toGo(g);
+  place(A, -4, 0); const me = g.who(a); me.lvl = 2; me.wear = 9;
+  g.globs.push({ id: 998, by: b, x: A.x, z: A.z, vx: 0, vz: 0, life: 0.5 }); tick(g);
+  run(g, RULES.stuck + 0.1);
+  assert.ok(me.safe > 1.5, 'protected');
+  g.globs.push({ id: 997, by: b, x: A.x, z: A.z, vx: 0, vz: 0, life: 0.3 }); tick(g);
+  assert.equal(me.lvl, 0, 'the glob passes through');
+});

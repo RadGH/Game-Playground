@@ -84,3 +84,38 @@ test('a jumping defender can swat a shot; same seed, same game; meta', () => {
   assert.ok(meta.how.length >= 2 && meta.how.length <= 4); assert.match(meta.blurb, /!$/);
   assert.ok(LEVELS.hard.cpuAim < LEVELS.easy.cpuAim && LEVELS.hard.tol < LEVELS.easy.tol);
 });
+
+test('report #35: nobody can steal from a player winding up a shot (only a jump can swat it)', () => {
+  const g = makeGame(game, 2, 7), D = g._debug, [a, b] = D.A;
+  for (let i = 0; i < 30; i++) tick(g);
+  a.body.x = 2; a.body.z = 0; a.body.yaw = Math.PI / 2; D.ball.holder = a.i; D.ball.dead = 0; a.safe = 0;
+  b.body.x = a.body.x - 0.6; b.body.z = 0;                       // right behind: the easiest steal there is
+  let stolen = false;
+  for (let i = 0; i < Math.floor(game.WINDUP_SAFE / DT) - 1; i++) {
+    const ev = tick(g, { [a.pid]: { mx: 0, mz: 0, b: IN.A }, [b.pid]: { mx: 0, mz: 0, b: i % 2 ? IN.B : 0 } });
+    b.stealCd = 0; b.stun = 0; b.body.flags &= ~F.STUN; b.body.x = a.body.x - 0.6; b.body.z = a.body.z;
+    if (ev.some(e => e.e === 'steal')) stolen = true;
+  }
+  assert.ok(!stolen, 'the wind-up is safe');
+  assert.equal(D.ball.holder, a.i);
+});
+
+test('report #35: the CPU waits a moment in reach before it reaches in', () => {
+  for (const d of ['easy', 'normal', 'hard']) assert.ok(LEVELS[d].cpuSpeed < 1 && LEVELS[d].cpuReact > 0, d);
+  assert.ok(LEVELS.easy.cpuSpeed < LEVELS.normal.cpuSpeed && LEVELS.normal.cpuSpeed < LEVELS.hard.cpuSpeed);
+  // CPU on the defence near the ball: it never tries a steal before cpuReact seconds in reach
+  const g2 = makeGame(game, 1, 9), D2 = g2._debug, p = D2.A.find(a => a.pid != null), c2 = D2.A.find(a => a.cpu);
+  for (let i = 0; i < 30; i++) tick(g2);
+  p.body.x = 0; p.body.z = 0; D2.ball.holder = p.i; D2.ball.dead = 0; p.safe = 0; c2.body.x = 0.8; c2.body.z = 0; c2.near = 0; c2.stealCd = 0;
+  let firstTry = -1;
+  for (let i = 0; i < 400 && firstTry < 0; i++) { const ev = tick(g2, { [p.pid]: { mx: 0, mz: 0, b: 0 } }); if (ev.some(e => (e.e === 'steal' || e.e === 'reach') && e.by === c2.i)) firstTry = i * DT; p.body.x = 0; p.body.z = 0; }
+  assert.ok(firstTry >= LEVELS.normal.cpuReact - 0.06, `reached in after ${firstTry}s`);
+});
+
+test('report #35: the CPU moves at its own, slower speed', () => {
+  const g = makeGame(game, 1, 4), D = g._debug, cpu = D.A.find(a => a.cpu);
+  for (let i = 0; i < 30; i++) tick(g);
+  let top = 0; for (let i = 0; i < 400 && !g.over; i++) { tick(g); top = Math.max(top, Math.hypot(cpu.body.vx, cpu.body.vz)); }
+  assert.ok(top <= meta.move.speed * LEVELS.normal.cpuSpeed + 0.05, `CPU top speed ${top.toFixed(2)}`);
+  assert.ok(top > 1, 'but it does move');
+});

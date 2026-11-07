@@ -87,14 +87,15 @@ test('everyone ready skips the wait; changing an outfit un-readies you', () => {
   assert.equal(g.state().phase, 'runway');
 });
 
-test('the runway shows every outfit once, anonymous and shuffled, one model at a time', () => {
+test('the runway shows every outfit once, shuffled, one model at a time — each on its own player (report #45)', () => {
   const g = mk(4, 11);
   dress(g, 2, { hat: 0, top: 1, shoes: 2 });
   until(g, 'runway');
   const s = g.state();
   assert.equal(s.show.length, 4); assert.equal(s.walk, 0);
-  assert.ok(!JSON.stringify(s.show).match(/pid|"P\d/), 'no names or pids on the runway');
-  const mine = g.priv(2).mine; assert.equal(s.show[mine].o.length, 3);
+  assert.deepEqual(s.show.map(e => e.pid).sort(), [1, 2, 3, 4], 'every player walks once, as themselves (their pid picks their own character)');
+  assert.ok(!JSON.stringify(s.show).match(/"P\d/), 'names stay off the wire (the browser has them)');
+  const mine = g.priv(2).mine; assert.equal(s.show[mine].pid, 2); assert.equal(s.show[mine].o.length, 3);
   assert.deepEqual(s.show[mine].o, worn(g.priv(2).tray, g.priv(2).outfit));
   for (const e of s.show) { assert.ok(Array.isArray(e.m) && e.m.length === 2); assert.ok(Number.isInteger(e.pose)); }
   const walks = new Set(); for (let i = 0; i < 4000 && g.state().phase === 'runway'; i++) { walks.add(g.state().walk); g.step(0.05); }

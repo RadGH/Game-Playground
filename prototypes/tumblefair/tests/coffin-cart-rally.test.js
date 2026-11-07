@@ -162,3 +162,19 @@ test('the room plays whole matches of it with bots (Halloween forced on)', () =>
     assert.equal(ph[0].last.phase.game, meta.id); assert.equal(res.order.flat().length, n);
   }
 });
+
+test('report #41: a cart driven the wrong way round is told WRONG WAY (laps only count the right way round)', () => {
+  const g = make(2, 4), [a, b] = [...g.bodies.keys()]; skipCountdown(g);
+  let flaggedA = false, flaggedB = false;
+  for (let i = 0; i < 200; i++) {
+    tick(g, pid => pid === a ? driver(g, pid) : (() => { const r = g.racers.get(pid), B = g.bodies.get(pid), [x, z] = g.track.at(r.k - 4, 0), mx = x - B.x, mz = z - B.z, m = Math.hypot(mx, mz) || 1; return { mx: mx / m, mz: mz / m, b: 0 }; })());
+    const s = g.state();
+    if (s.rs[a][4]) flaggedA = true; if (s.rs[b][4]) flaggedB = true;
+  }
+  assert.ok(!flaggedA, 'the right way round: never flagged');
+  assert.ok(flaggedB && g.wrongWay(b), 'backwards: flagged');
+  assert.ok(g.racers.get(b).prog < 0, 'and its laps do not count');
+  // turn round: the flag clears
+  for (let i = 0; i < 80; i++) tick(g, pid => driver(g, pid));
+  assert.ok(!g.wrongWay(b), 'turned round: the flag clears');
+});

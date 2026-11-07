@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
-import { meta, create, stepBike, newBike, buildTrack, makeFeatures, groundAt, slopeAt, packBike, BIKE, LEVELS, TRACK, COUNT_S, LAG_T, DT } from '../js/games/dirt-dash/sim.js';
+import { meta, create, stepBike, newBike, buildTrack, makeFeatures, groundAt, slopeAt, packBike, BIKE, LEVELS, TRACK, COUNT_S, LAG_T, DT, wheelieRisk, landingNow } from '../js/games/dirt-dash/sim.js';
 
 const mk = (n, seed = 3, difficulty = 'normal') => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: i + 1, seat: i, name: 'P' + i })), difficulty });
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -103,4 +103,23 @@ test('same seed, same track and the same result', () => {
   const once = () => { const g = mk(3, 13); run(g, new Map([[1, { skill: 'good' }], [2, { skill: 'good', flips: false }], [3, { skill: 'sloppy' }]])); return JSON.stringify(g.result()); };
   assert.equal(once(), once());
   assert.ok(meta.how.length >= 2 && meta.how.length <= 4); assert.match(meta.blurb, /!$/);
+});
+
+test('report #36: the phone\'s landing guide (green ring) says exactly what stepBike will do when you touch down', () => {
+  const H = buildTrack([]);                                          // all flat
+  for (const L of Object.values(LEVELS)) for (let off = -1.4; off <= 1.4; off += 0.05) {
+    const b = newBike(); Object.assign(b, { x: 10, y: 0.04, air: true, vx: 8, vy: -2, ang: off, av: 0, rot: off, airT: 0.5 });
+    const said = landingNow(b, H, L).ok;
+    const ev = stepBike(b, { g: 0, l: 0 }, H, L);
+    assert.equal(!ev.some(e => e.e === 'crash'), said, `tilt ${off.toFixed(2)}: guide ${said ? 'green' : 'red'}`);
+  }
+});
+
+test('report #36: the wheelie gauge fills to the top just as the bike loops out; a spill is short', () => {
+  const H = buildTrack([]), b = newBike(); let top = 0, ev = [];
+  for (let i = 0; i < 200 && !ev.some(e => e.e === 'crash'); i++) { top = Math.max(top, wheelieRisk(b)); ev = stepBike(b, { g: 1, l: 0 }, H); }
+  assert.ok(ev.some(e => e.e === 'crash' && e.why === 'loop'));
+  assert.ok(top > 0.9, `the gauge was at ${top.toFixed(2)} just before the loop-out`);
+  let n = 0; while (b.crash > 0) { stepBike(b, { g: 1, l: 0 }, H); n++; }
+  assert.ok(n * DT <= 1.0, `back on the bike after ${(n * DT).toFixed(2)} s`);
 });

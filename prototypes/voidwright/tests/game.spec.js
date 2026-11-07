@@ -55,6 +55,26 @@ test('phone size: HUD fits and the game runs', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('phone touch: the Dock button and the "Dock at" pill both dock; tapping the stats opens the cargo list', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  const errors = await start(page);
+  const near = () => page.evaluate(() => { app.G.unlocked.cargo = true; const st = app.w.stations.find(s => s.dockable); app.P.x = st.x + st.r + 150; app.P.y = st.y; app.P.vx = app.P.vy = 0; app.P.lastHit = -99; });
+  const undock = () => page.evaluate(() => document.querySelector('#panels .panel-head button.primary')?.click());
+  for (const sel of ['#touch [data-act=interact]', '#prompt']) {
+    await near(); await page.waitForTimeout(600);
+    await page.locator(sel).tap();
+    await page.waitForFunction(() => app.mode === 'docked', null, { timeout: 3000 });
+    await undock(); await page.waitForFunction(() => app.mode === 'fly');
+  }
+  await page.waitForTimeout(300);
+  await page.locator('#mini-stats').tap();
+  await expect(page.locator('.panel-full h2', { hasText: 'Parts hold' })).toBeVisible();
+  await expect(page.locator('.panel-full .tabs button.on')).toHaveText('Cargo');
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
 test('docking opens the station; build mode opens and cancels cleanly', async ({ page }) => {
   const errors = await start(page);
   await page.evaluate(() => { const G = app.G; for (const k of ['market', 'repair', 'outfitter', 'shipyard', 'build']) G.unlocked[k] = true; G.credits = 20000; const st = app.w.stations[0]; app.P.x = st.x + st.r + 150; app.P.y = st.y; app.P.vx = app.P.vy = 0; });

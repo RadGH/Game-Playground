@@ -123,3 +123,31 @@ test('the kit: skills get better in order, timing helpers wait like a person, st
   assert.equal(m.name, CPU_NAMES[CPU_NAMES.length - 1]); assert.equal(m.cpu.skill, 'tricky'); assert.equal(m.token, null);
   assert.equal(typeof boardMove, 'function');
 });
+
+// Owner 2026-11-07: "CPU players should be optional". No CPUs is the default, and a room without them is exactly the
+// room it was before M1: same seats, same vote shortlists, every game offered (with or without a cpu.js), no badges.
+test('CPUs are optional: none by default, and a room without them plays exactly as before', async () => {
+  const { eligible } = await import('../js/games/index.js');
+  function run(toggle) {
+    const w = world({ seed: 77 });
+    const host = withBots(w.phone()); host.send({ t: 'create' });
+    const code = host.room.code, friend = withBots(w.phone()); friend.send({ t: 'join', code });
+    assert.equal(host.room.opts.cpus, 0, 'no CPUs unless the host adds them');
+    if (toggle) { host.send({ t: 'opt', key: 'cpus', value: 2 }); assert.equal(cpusOf(host).length, 2); host.send({ t: 'opt', key: 'cpus', value: 0 }); }
+    assert.equal(cpusOf(host).length, 0, 'the host can take them away again');
+    host.send({ t: 'opt', key: 'mode', value: 'marathon' }); host.send({ t: 'opt', key: 'rounds', value: 3 });
+    const from = host.got.length; host.send({ t: 'start' });
+    assert.ok(w.run(20 * 60 * 1000, () => host.got.some(m => m.t === 'phase' && m.phase === 'final')));
+    assert.ok(host.got.slice(from).every(m => m.t !== 'room' || m.members.every(x => !x.cpu)), 'nobody in the match is marked as a CPU');
+    return host.got.filter(m => m.t === 'phase' && (m.phase === 'vote' || m.phase === 'results')).map(m => m.phase === 'vote' ? m.options.join() : m.game + ':' + JSON.stringify(m.result.scores));
+  }
+  assert.deepEqual(run(true), run(false), 'adding and removing CPUs in the lobby changes nothing about the match');
+  // and the pool is every eligible game, whether or not it has a CPU
+  const w = world({ seed: 3 }); const host = withBots(w.phone()); host.send({ t: 'create' }); host.send({ t: 'opt', key: 'mode', value: 'marathon' }); host.send({ t: 'opt', key: 'shortlist', value: 4 });
+  const seen = new Set(); host.send({ t: 'start' });
+  w.run(40 * 60 * 1000, () => { if (host.phase === 'vote') for (const id of host.last.phase.options) seen.add(id); return seen.size > 12; });
+  const all = eligible(1);
+  for (const id of seen) assert.ok(all.includes(id));
+  const noCpu = all.filter(id => !hasCpu(id));
+  if (noCpu.length > 4) assert.ok([...seen].some(id => !hasCpu(id)), 'games without a CPU are still offered when no CPU is seated');
+});

@@ -56,3 +56,11 @@
 /* round 10 (report #22): the line that says what to do right now */
 .tg-do { margin: 0; width: min(100%, 520px); box-sizing: border-box; padding: 8px 12px; background: #fff6cf; color: var(--ink); border: 3px solid var(--ink); border-radius: 14px; text-align: center; font: 800 16px/1.3 var(--font); }
 .tg-do:empty { display: none; } .tg-do b { color: #7a2fc0; }
+/* M4: on the reveal the claims come first (the lie is stamped), compact, with the stall under them */
+.game-two-truths-one-goblin[data-phase=reveal] .tg-cards { order: 1; gap: 8px; }
+.game-two-truths-one-goblin[data-phase=reveal] .tg-stall { order: 2; }
+.game-two-truths-one-goblin[data-phase=reveal] .tg-note { order: 3; }
+.game-two-truths-one-goblin[data-phase=reveal] .tg-card { min-height: 0; padding: 8px 12px 8px 50px; gap: 4px; }
+.game-two-truths-one-goblin[data-phase=reveal] .tg-card q { font-size: 17px; }
+.game-two-truths-one-goblin[data-phase=reveal] .tg-stamp { font-size: 14px; padding: 2px 8px; } .game-two-truths-one-goblin[data-phase=reveal] .tg-stamp svg { width: 22px; height: 22px; }
+.tg-l { position: absolute; left: -2px; top: -2px; width: 38px; height: 38px; display: grid; place-items: center; background: var(--sun); border: 3px solid var(--ink); border-radius: 12px 0 12px 0; font: 900 20px/1 var(--font); }

@@ -59,3 +59,4 @@
 .ss-cardbtn.fits { border-color: #1f8a3a; box-shadow: 0 3px 0 #1f8a3a; }
 .ss-fits { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 11px; font-weight: 900; padding: 1px 7px; border-radius: 999px;
   background: #8ff07a; color: var(--ink); border: 2px solid var(--ink); white-space: nowrap; }
+.ss-cardbtn.fits { padding-top: 14px; }

@@ -16,7 +16,7 @@ import { IN } from '../../shared/protocol.js';
 export const meta = {
   id: 'mole-mallet', title: 'Mole Mallet', blurb: 'Bonk the moles as they pop up — but not the bombs!',
   how: ['Run up to a mole and press BONK! Your ring turns gold when one is in reach.', 'Golden moles are worth 3, but they are quick.', 'Black ball with a fuse = BOMB. Bonk it and you get dizzy.'],
-  kind: 'arena', min: 1, max: 4, seconds: 60, scoring: 'points', unit: 'points', tags: ['action'],
+  kind: 'arena', min: 1, max: 4, seconds: 60, scoring: 'points', unit: 'points', tags: ['action'], rival: true,
   controls: { stick: true, a: 'BONK!' }, move: { speed: 6.4, accel: 30, stunDrag: 3 },
   arena: { shape: 'rect', hw: 8.5, hd: 6.3, wall: true }, pitch: 60, card: 'card-mole-mallet',
 };
@@ -51,12 +51,13 @@ export function aimAt(x, z, yaw, list) {
   return best ? { m: best, yaw } : null;
 }
 
-export function create({ rng, players, difficulty = 'normal' }) {
-  const n = players.length, solo = n === 1, S = RULES, pace = S.pace[difficulty] ?? 1, CP = S.cpu[difficulty] || S.cpu.normal;
-  const bodies = new Map(), spawns = spawnRing(solo ? 2 : n, 1.4, 0);
+export function create({ rng, players, difficulty = 'normal', rivals = true }) {
+  const n = players.length, solo = n === 1, gus = solo && rivals !== false;   // "Rival when alone" off: no Gus
+  const S = RULES, pace = S.pace[difficulty] ?? 1, CP = S.cpu[difficulty] || S.cpu.normal;
+  const bodies = new Map(), spawns = spawnRing(gus ? 2 : n, 1.4, 0);
   players.forEach((p, i) => bodies.set(p.pid, makeBody(spawns[i].x, spawns[i].z, spawns[i].yaw)));
   const P = new Map(players.map(p => [p.pid, { prevB: 0, cool: 0, stun: 0, score: 0, bonks: 0, booms: 0 }]));
-  const cpu = solo ? { b: makeBody(spawns[1].x, spawns[1].z, spawns[1].yaw), s: { cool: 0, stun: 0, score: 0, bonks: 0, booms: 0 }, target: null, wait: 0, move: { ...meta.move, speed: meta.move.speed * CP.speed } } : null;
+  const cpu = gus ? { b: makeBody(spawns[1].x, spawns[1].z, spawns[1].yaw), s: { cool: 0, stun: 0, score: 0, bonks: 0, booms: 0 }, target: null, wait: 0, move: { ...meta.move, speed: meta.move.speed * CP.speed } } : null;
   const events = [], moles = [], lastUsed = HOLES.map(() => -9);
   let mid = 0, time = meta.seconds, elapsed = 0, over = false, spawnT = 0.6;
   const up = m => m.st === 'up' && m.age > 0.06 && m.age < m.life - 0.05;
@@ -104,7 +105,7 @@ export function create({ rng, players, difficulty = 'normal' }) {
   const tickStun = (b, s, dt) => { if (s.cool > 0) s.cool -= dt; if (s.stun > 0) { s.stun -= dt; if (s.stun <= 0) b.flags &= ~F.STUN; } };
   return {
     bodies, events,
-    init: () => ({ solo, holes: HOLES, left: Math.ceil(time), cpu: solo ? CPU_NAME : null }),
+    init: () => ({ solo, holes: HOLES, left: Math.ceil(time), cpu: gus ? CPU_NAME : null }),
     input(pid, inp) {
       const b = bodies.get(pid), s = P.get(pid); if (!b || over) return;
       const bits = inp?.b | 0, pa = (bits & IN.A) && !(s.prevB & IN.A); s.prevB = bits;
@@ -125,7 +126,7 @@ export function create({ rng, players, difficulty = 'normal' }) {
       }
       for (let i = moles.length - 1; i >= 0; i--) if (moles[i].st === 'gone') moles.splice(i, 1);
       spawnT -= dt;
-      const want = S.up[solo ? 2 : n];
+      const want = S.up[gus ? 2 : n];
       while (spawnT <= 0) { spawnT += S.every * pace; if (moles.filter(m => m.st === 'up').length < want) spawn(); }
       time -= dt;
       if (time <= 0) { time = 0; over = true; for (const b of bodies.values()) { b.flags |= F.FROZEN; b.vx = b.vz = 0; } }

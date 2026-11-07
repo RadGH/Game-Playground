@@ -8,6 +8,8 @@ import { meta, create, RULES, KIND, HOLES } from '../js/games/mole-mallet/sim.js
 const make = (n, seed = 3, difficulty = 'normal') => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: 40 + i, seat: i, name: 'P' + i })), difficulty });
 function tick(g, inputs = {}) { for (const pid of g.bodies.keys()) g.input(pid, inputs[pid] ?? { mx: 0, mz: 0, b: 0 }); g.step(DT); return g.events.splice(0); }
 const run = (g, s, inputs) => { const ev = []; for (let i = 0; i < s / DT && !g.over; i++) ev.push(...tick(g, typeof inputs === 'function' ? inputs(i) : inputs)); return ev; };
+/** Park Gus (the solo CPU) far away and dizzy, so a rules test is only about the player. */
+const noGus = g => { if (g._cpu) { g._cpu.s.stun = 1e9; g._cpu.b.x = 8; g._cpu.b.z = -6; } return g; };
 const place = (b, x, z, yaw) => { b.x = x; b.z = z; b.vx = b.vz = 0; if (yaw != null) b.yaw = yaw; };
 function checkResult(g, n) {
   const r = g.result(), all = r.order.flat();
@@ -34,7 +36,7 @@ for (const n of [1, 2, 3, 4]) test(`${n} player(s) doing nothing: moles come and
   const g = make(n, 5 + n); let steps = 0, most = 0;
   while (!g.over && steps < meta.seconds / DT + 5) { tick(g); steps++; most = Math.max(most, g._moles.filter(m => m.st === 'up').length); }
   assert.ok(g.over); assert.ok(steps <= meta.seconds / DT + 1);
-  assert.ok(most >= RULES.up[n === 1 ? 1 : n] - 1, `lots of moles up at once (${most})`);
+  assert.ok(most >= RULES.up[n === 1 ? 2 : n] - 1, `lots of moles up at once (${most})`);
   const r = g.result(); assert.equal(r.order.length, 1); assert.equal(r.order[0].length, n);
 });
 
@@ -46,7 +48,7 @@ for (const n of [1, 2, 4]) test(`${n} bonking bot(s) score; result order matches
 });
 
 test('bonking: a brown mole is +1, gold +3, a bomb stuns you and scores nothing; a miss scores nothing', () => {
-  const g = make(1), [a] = [...g.bodies.keys()], A = g.bodies.get(a);
+  const g = noGus(make(1)), [a] = [...g.bodies.keys()], A = g.bodies.get(a);
   g._moles.length = 0;
   const pop = (hole, kind) => { const m = { id: 900 + hole, hole, kind, age: 0.5, life: 3, st: 'up', by: -1 }; g._moles.push(m); return m; };
   const m1 = pop(0, KIND.MOLE); standAt(A, 0);
@@ -67,26 +69,39 @@ test('bonking: a brown mole is +1, gold +3, a bomb stuns you and scores nothing;
 });
 
 test('a mole that has ducked back down cannot be bonked; holding the button swings once', () => {
-  const g = make(1), [a] = [...g.bodies.keys()], A = g.bodies.get(a);
+  const g = noGus(make(1)), [a] = [...g.bodies.keys()], A = g.bodies.get(a);
   g._moles.length = 0; g._moles.push({ id: 1, hole: 3, kind: KIND.MOLE, age: 2.99, life: 3, st: 'up', by: -1 }); standAt(A, 3);
   run(g, 0.1); const ev = run(g, 0.6, { [a]: { mx: 0, mz: 0, b: IN.A } });
   assert.equal(ev.filter(e => e.e === 'swing').length, 1); assert.ok(!ev.some(e => e.e === 'bonk'));
 });
 
-test('bonking a player makes them dizzy, then they cannot be bonked again for a moment', () => {
+test('M4: the mallet no longer bonks PLAYERS — a swing beside someone does nothing to them', () => {
   const g = make(2), [a, b] = [...g.bodies.keys()], A = g.bodies.get(a), B = g.bodies.get(b);
   g._moles.length = 0; place(A, 0, 0, Math.PI / 2); place(B, 0.9, 0);
   RULES.every = 99;
   try {
-    let ev = tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } });
-    assert.ok(ev.some(e => e.e === 'bop' && e.pid === b && e.by === a)); assert.ok(B.flags & F.STUN);
-    run(g, RULES.bopStun + 0.1); place(A, 0, 0, Math.PI / 2); place(B, 0.9, 0);
-    assert.equal(B.flags & F.STUN, 0); assert.ok(B.flags & F.GHOST, 'blinking');
-    ev = run(g, 0.5, i => ({ [a]: { mx: 0, mz: 0, b: i === 0 ? IN.A : 0 } }));
-    assert.ok(!ev.some(e => e.e === 'bop'), 'no stun-lock');
-    run(g, RULES.bopSafe); assert.equal(B.flags & F.GHOST, 0);
-    assert.equal(g.state().sc[a], 0, 'bonking people scores nothing');
+    const ev = tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } });
+    assert.ok(ev.some(e => e.e === 'swing')); assert.ok(!ev.some(e => e.e === 'bop'));
+    assert.equal(B.flags & F.STUN, 0, 'not dizzy');
   } finally { RULES.every = 0.22; }
+});
+
+test('M4: moles stay up long enough to run two holes over (3 m) and still bonk them', () => {
+  for (const k of [KIND.MOLE]) assert.ok(RULES.life[k][0] * RULES.pace.normal > 6 / meta.move.speed + 0.5);
+});
+
+test('solo: Gardener Gus (CPU) runs the lawn and bonks moles, never bombs; harder = more; a bot player can beat normal Gus', () => {
+  const got = {};
+  for (const d of ['easy', 'normal', 'hard']) {
+    let sum = 0, booms = 0;
+    for (const seed of [1, 2, 3]) { const g = make(1, seed, d); run(g, meta.seconds + 1); sum += g._cpu.s.score; booms += g._cpu.s.booms; assert.deepEqual(g.result().order.flat(), [40]); }
+    got[d] = sum / 3; assert.equal(booms, 0, 'Gus leaves bombs alone');
+  }
+  assert.ok(got.easy >= 8 && got.easy < got.normal && got.normal < got.hard, JSON.stringify(got));
+  let wins = 0;
+  for (const seed of [4, 5, 6, 7]) { const g = make(1, seed); run(g, meta.seconds + 1, () => bot(g)); if (g._P.get(40).score > g._cpu.s.score) wins++; }
+  assert.ok(wins >= 2, 'a decent player beats normal Gus most of the time: ' + wins);
+  assert.equal(make(2)._cpu, null, 'no Gus with two players');
 });
 
 test('two players tied on points share a place', () => {
@@ -102,7 +117,7 @@ test('same seed, same inputs: the same match; state is small', () => {
 });
 
 test('aim help (round 12): a mole beside or behind you within reach is hit; a bomb beside you is never turned to', () => {
-  const g = make(1), [a] = [...g.bodies.keys()], A = g.bodies.get(a);
+  const g = noGus(make(1)), [a] = [...g.bodies.keys()], A = g.bodies.get(a);
   g._moles.length = 0;
   g._moles.push({ id: 1, hole: 6, kind: KIND.MOLE, age: 0.5, life: 3, st: 'up', by: -1 });
   place(A, HOLES[6].x + 1.4, HOLES[6].z + 0.3, 0);          // to its right, facing away

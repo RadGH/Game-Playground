@@ -11,7 +11,7 @@
 export const meta = {
   id: 'monster-makeover', title: 'Monster Makeover', blurb: 'Give the monster every wish on its card — fastest full makeover wins the ribbon!',
   how: ['Read the wish card. Tap parts onto the monster until every wish is ticked.', 'Press DONE. First with every wish met wins the Quick ribbon (+1).', 'One star per wish; then vote for your favourite look (not your own!).'],
-  kind: 'ui', min: 1, max: 4, seconds: 84, scoring: 'vote', unit: 'points', tags: ['social', 'holiday'], season: 'halloween', card: 'card-monster-makeover', css: true,
+  kind: 'ui', min: 1, max: 4, seconds: 84, scoring: 'vote', unit: 'points', tags: ['social', 'holiday'], season: 'halloween', card: 'card-monster-makeover', css: true, rival: true,
 };
 export const SHOW_S = 3.2, VOTE_S = 12, REVEAL_S = 6, QUICK = 1;
 /** Every slot's parts: id -> theme tags. 'none' is always on the tray for hat / horns / extra (and has no style). */
@@ -79,14 +79,14 @@ export function bestOutfit(tray, req) {
   return out;
 }
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals = true }) {
   const L = LEVELS[difficulty] || LEVELS.normal, pids = players.map(p => p.pid), solo = pids.length === 1, vote = pids.length >= 3;
   const req = makeRequest(rng, L), tray = dealTray(rng);
   const outfit = {}, doneAt = {}, points = {};
   pids.forEach(p => { outfit[p] = Object.fromEntries(SLOTS.map(s => [s, -1])); points[p] = 0; });
   // Stitch (solo): finishes at a rolled time; on easier levels may miss a wish; dresses the free slots for fun
   let cpu = null;
-  if (solo) {
+  if (solo && rivals !== false) {                    // "Rival when alone" off: no Stitch, a solo makeover for stars
     const o = bestOutfit(tray, req);
     for (const s of SLOTS) if (o[s] < 0 && rng.chance(0.6)) o[s] = rng.int(NONE_OK.has(s) ? 1 : 0, tray[s].length - 1);
     if (rng.chance(L.cpuSlip)) { const w = rng.pick(req.wishes); o[w.s] = tray[w.s].findIndex(v => !meets({ [w.s]: v }, w)); }
@@ -118,7 +118,7 @@ export function create({ rng, players, difficulty = 'normal' }) {
   }
   return {
     events,
-    init: () => ({ req, solo, vote, n: pids.length, max: maxStars(req), dress: L.dress, parts: PARTS, slots: SLOTS, tray, cpu: solo ? CPU_NAME : null }),
+    init: () => ({ req, solo, vote, n: pids.length, max: maxStars(req), dress: L.dress, parts: PARTS, slots: SLOTS, tray, cpu: cpu ? CPU_NAME : null }),
     act(pid, a, d) {
       if (!pids.includes(pid) || over) return;
       if (phase === 'dress') {

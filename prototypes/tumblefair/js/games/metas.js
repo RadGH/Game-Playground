@@ -63,17 +63,18 @@ export const GAMES = Object.freeze({
   "meta": {
    "id": "meteor-dash",
    "title": "Meteor Dash",
-   "blurb": "Dodge the falling meteors and be the last one standing!",
+   "blurb": "Stay on the crumbling island while meteors fall — most seconds standing wins!",
    "how": [
-    "A red ring means a meteor is about to land there. Get out!",
-    "Blasts knock you back and smash the floor. Holes drop you in the lava.",
-    "Press HOP to jump over cracks and blasts."
+    "Stay on the island: every second standing is a point.",
+    "A red ring = a meteor lands there. Step out of it!",
+    "Fall in a hole and you pop back a few seconds later.",
+    "HOP floats you over holes and blasts."
    ],
    "kind": "arena",
    "min": 1,
    "max": 4,
    "seconds": 60,
-   "scoring": "survival",
+   "scoring": "points",
    "unit": "sec",
    "tags": [
     "action"
@@ -251,9 +252,9 @@ export const GAMES = Object.freeze({
    "title": "Laser Limbo",
    "blurb": "Jump and duck the sweeping lasers — last one standing!",
    "how": [
-    "Lasers sweep the stage: press DODGE just before one reaches you.",
-    "You hop the orange low beams and duck the purple high ones by yourself.",
-    "You have 3 lives. Last one standing wins!"
+    "Lasers sweep the stage. When one is coming, tap DODGE.",
+    "It hops the orange low beams and ducks the purple high ones for you, at the right moment.",
+    "Tap when the label says PRESS (the last second). 3 lives — last one standing wins!"
    ],
    "kind": "arena",
    "min": 1,
@@ -277,7 +278,14 @@ export const GAMES = Object.freeze({
    "arena": {
     "shape": "circle",
     "r": 7,
-    "wall": true
+    "wall": true,
+    "posts": [
+     {
+      "x": 0,
+      "z": 0,
+      "r": 0.9
+     }
+    ]
    },
    "pitch": 58,
    "card": "card-laser-limbo",
@@ -905,21 +913,20 @@ export const GAMES = Object.freeze({
   "meta": {
    "id": "safecracker",
    "title": "Safecracker",
-   "blurb": "Crack the codes from the clues before anyone else!",
+   "blurb": "Turn the dial until it clicks, then press SET. Open the most safes!",
    "how": [
-    "Punch in a guess. RIGHT = right number, right place. MOVED = in the code, wrong place.",
-    "Crack it before your tries run out, or the safe jams.",
-    "Stuck? After 2 guesses you may LISTEN once a safe: one number, but it costs 6 points and 4 s.",
-    "First to open each safe gets a bonus!"
+    "◀ ▶ turn the dial. The lamp gets hotter as you get close.",
+    "When it says CLICK!, press SET. Three numbers open a safe.",
+    "Wrong SET jams the dial for a second."
    ],
    "kind": "ui",
    "min": 1,
    "max": 4,
-   "seconds": 60,
+   "seconds": 50,
    "scoring": "points",
-   "unit": "points",
+   "unit": "safes",
    "tags": [
-    "puzzle"
+    "action"
    ],
    "card": "card-safecracker",
    "css": true
@@ -1030,11 +1037,11 @@ export const GAMES = Object.freeze({
   "meta": {
    "id": "two-truths-one-goblin",
    "title": "Two Truths, One Goblin",
-   "blurb": "Two claims are true and one is a Goblin. Spot the lie!",
+   "blurb": "Look at the prize stall, then spot the one claim that is a lie!",
    "how": [
-    "Each round one player is the Teller. Three facts about them go up: two are true, one is a lie (the Goblin).",
-    "Check their name, colour and points on the chips, and remember what happened earlier.",
-    "Tap the fact you think is the lie. Catch it: +2. The Teller gets +2 for each player fooled."
+    "Look hard at the prize stall — it is only shown for a few seconds.",
+    "Then the Goblin makes three claims about it. Two are true, one is a lie.",
+    "Tap the lie: +2. Your turn as the Goblin? Pick the sneakier lie and fool them!"
    ],
    "kind": "ui",
    "min": 1,
@@ -1043,7 +1050,8 @@ export const GAMES = Object.freeze({
    "scoring": "points",
    "unit": "points",
    "tags": [
-    "social"
+    "social",
+    "puzzle"
    ],
    "card": "card-two-truths-one-goblin",
    "css": true
@@ -1097,9 +1105,9 @@ export const GAMES = Object.freeze({
    "title": "Kitchen Catastrophe",
    "blurb": "Grab your ingredients and build every order on the tray, in the right order!",
    "how": [
-    "Stations with YOUR colour and shape are yours: press A there to grab.",
-    "Press A at the tray to add it. Follow the recipe order!",
-    "A wrong step spoils the tray. Fill enough orders together!"
+    "Counters with a ★ are yours: stand on the mat, press A to grab.",
+    "Bring it to the TRAY and press A when it is NEXT on the order card.",
+    "Fill enough orders together before the bell!"
    ],
    "kind": "arena",
    "min": 1,
@@ -1176,16 +1184,16 @@ export const GAMES = Object.freeze({
   "meta": {
    "id": "defuse-together",
    "title": "Defuse Together",
-   "blurb": "One holds the confetti cannon, the others hold the rule book — shout out the right wire before it blows!",
+   "blurb": "One phone holds the confetti cannon, the others hold the rule book — pass the right wire before it pops!",
    "how": [
-    "The DEVICE moves round the team: its holder says the CLUE out loud.",
-    "The others hold the RULE BOOK: \"clue → cut the RED wire\". Shout it!",
+    "Holding the DEVICE? Tap CALL OUT, then cut the wire your team sends.",
+    "Holding the RULE BOOK? Find the clue on your page and tap that line to send it.",
     "A wrong wire burns the fuse. Cut all 5 in time!"
    ],
    "kind": "ui",
    "min": 1,
    "max": 4,
-   "seconds": 80,
+   "seconds": 90,
    "scoring": "coop",
    "unit": "points",
    "tags": [
@@ -1247,9 +1255,8 @@ export const GAMES = Object.freeze({
    "blurb": "Keep the shelter warm, dry and fed until the storm passes!",
    "how": [
     "Each beat the storm shows what it will hit: \"−2 Roof\".",
-    "Play ONE card from your hand to cover it before the beat ends.",
-    "Talk it over: a meter tops out at 10, and if any hits 0 you lose!",
-    "Survive all 13 beats."
+    "Tap ONE card that covers it — the ones that do say \"covers it\".",
+    "If any meter hits 0 you all lose. Survive all 10 beats!"
    ],
    "kind": "ui",
    "min": 1,
@@ -1368,19 +1375,19 @@ export const GAMES = Object.freeze({
   "meta": {
    "id": "tiptoe-tiger",
    "title": "Tiptoe Tiger",
-   "blurb": "Creep up while the tiger sings — freeze when it turns, and ring its bell first!",
+   "blurb": "Creep up while the tiger sings, freeze when it turns — first to ring its bell 3 times wins!",
    "how": [
-    "Walk forward while the tiger has its back to you.",
-    "Its tail twitches and FREEZE! pops up — let go of the stick!",
+    "Walk up the field while the tiger has its back to you.",
+    "FREEZE! pops up: let go of the stick (or hold A).",
     "Moving while it looks = ROAR, back to the start.",
-    "Hold A to stand like a statue. Ring the bell to win!"
+    "Ring the bell = 1 point. First to 3 bells wins!"
    ],
    "kind": "arena",
    "min": 1,
    "max": 4,
    "seconds": 75,
    "scoring": "points",
-   "unit": "m",
+   "unit": "bells",
    "tags": [
     "action"
    ],
@@ -1619,10 +1626,9 @@ export const GAMES = Object.freeze({
    "title": "Mole Mallet",
    "blurb": "Bonk the moles as they pop up — but not the bombs!",
    "how": [
-    "Moles pop out of the holes: run up to one and press BONK!",
+    "Run up to a mole and press BONK! Your ring turns gold when one is in reach.",
     "Golden moles are worth 3, but they are quick.",
-    "A mole in a black helmet is a BOMB — bonk it and you get dizzy.",
-    "Bonk a player to make them dizzy too. Most bonks wins!"
+    "Black ball with a fuse = BOMB. Bonk it and you get dizzy."
    ],
    "kind": "arena",
    "min": 1,
@@ -2304,9 +2310,9 @@ export const GAMES = Object.freeze({
    },
    "arena": {
     "shape": "rect",
-    "hw": 6.5,
-    "hd": 4.6,
-    "wall": false
+    "hw": 6.95,
+    "hd": 5.05,
+    "wall": true
    },
    "pitch": 56,
    "card": "card-pillow-fight",
@@ -2497,10 +2503,9 @@ export const GAMES = Object.freeze({
    "title": "Firefly Catch",
    "blurb": "Swing your net and catch the most fireflies before the night falls!",
    "how": [
-    "A swings your net at the fireflies in front of you.",
+    "Walk near a firefly and tap NET: you turn and swing.",
     "Golden fireflies are worth 3!",
-    "B by a bush shakes it: more fireflies pop out.",
-    "Fireflies dart away if you rush them."
+    "Swing by a glowing bush: more fireflies pop out."
    ],
    "kind": "arena",
    "min": 1,
@@ -2513,8 +2518,7 @@ export const GAMES = Object.freeze({
    ],
    "controls": {
     "stick": true,
-    "a": "Net",
-    "b": "Shake"
+    "a": "Net"
    },
    "move": {
     "speed": 5.6,
@@ -3627,9 +3631,9 @@ export const GAMES = Object.freeze({
    "title": "Fair Darts",
    "blurb": "Steady your wobbly aim and land darts on the bullseye!",
    "how": [
-    "Your aim ring wanders and breathes in and out.",
-    "Tap THROW when it drifts in close to the gold bullseye.",
-    "Bullseye 10, then 5, 3, 2, 1. The last three darts count DOUBLE!"
+    "Tap THROW when your wandering aim ring drifts in over the gold bullseye.",
+    "Bullseye 10, then 5, 3, 2, 1. The last three darts count DOUBLE!",
+    "Everyone gets the same wobble: best timing wins."
    ],
    "kind": "ui",
    "min": 1,
@@ -4046,17 +4050,16 @@ export const GAMES = Object.freeze({
   "meta": {
    "id": "monster-makeover",
    "title": "Monster Makeover",
-   "blurb": "Give the monster the makeover it asked for — then vote for the best look!",
+   "blurb": "Give the monster every wish on its card — fastest full makeover wins the ribbon!",
    "how": [
-    "A monster wants a makeover: read its request card.",
-    "Tap parts onto it: fur, eyes, horns, hat, mouth and more.",
-    "It gives a star for each wish, and more for its style.",
-    "Then vote for your favourite look (not your own!)."
+    "Read the wish card. Tap parts onto the monster until every wish is ticked.",
+    "Press DONE. First with every wish met wins the Quick ribbon (+1).",
+    "One star per wish; then vote for your favourite look (not your own!)."
    ],
    "kind": "ui",
    "min": 1,
    "max": 4,
-   "seconds": 72,
+   "seconds": 84,
    "scoring": "vote",
    "unit": "points",
    "tags": [

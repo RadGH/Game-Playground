@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
-import { F, DT } from '../js/shared/arena.js';
+import { F, DT, stepBody } from '../js/shared/arena.js';
 import { IN } from '../js/shared/protocol.js';
 import { meta, create, RULES, FLOOR_Y } from '../js/games/pillow-fight/sim.js';
 
@@ -58,7 +58,7 @@ test('knocking someone off: +1 to the bopper, the faller loses nothing; they com
 test('nobody to blame: you teeter on the edge instead of falling; a hop slides you without steering', () => {
   const g = make(2), [a, b] = [...g.bodies.keys()], A = g.bodies.get(a);
   place(A, 7, 0); const ev = tick(g);
-  assert.ok(!ev.some(e => e.e === 'fall'), 'walking off on your own is not a fall'); assert.ok(ev.some(e => e.e === 'teeter' && e.pid === a));
+  assert.ok(!ev.some(e => e.e === 'fall'), 'walking off on your own is not a fall');
   assert.equal(A.x, RULES.edgeX); assert.equal(A.y, 0);
   // walk off the edge for two seconds, and hop off it: still on the bed
   const ev1 = run(g, 2, i => ({ [a]: { mx: 1, mz: 0.3, b: i === 5 ? IN.B : 0 } }));
@@ -96,4 +96,30 @@ test('solo: sleepwalkers climb on, bump you, and score when bopped off; harder =
 test('state is small and rounded', () => {
   const g = make(1, 2); run(g, 10, i => ({ [g.bodies.keys().next().value]: { mx: Math.sin(i / 9), mz: Math.cos(i / 7), b: i % 5 ? 0 : IN.A } }));
   const s = JSON.stringify(g.state()); assert.ok(s.length < 400, `${s.length} bytes`); assert.ok(!/\d\.\d{3,}/.test(s));
+});
+
+test('M4 bug: your phone predicts your walking with the same wall the server uses, so the edge never rubber-bands', () => {
+  const g = make(2, 6), [a] = [...g.bodies.keys()], A = g.bodies.get(a);
+  const phone = { ...A };                                    // what the phone runs: stepBody with meta.move / meta.arena only
+  for (let i = 0; i < 60; i++) { const inp = { mx: 1, mz: 0.4, b: 0 }; tick(g, { [a]: inp }); stepBody(phone, inp, meta.move, meta.arena); }
+  assert.ok(Math.abs(A.x - phone.x) < 0.05 && Math.abs(A.z - phone.z) < 0.05, `server ${A.x},${A.z} vs phone ${phone.x},${phone.z}`);
+  assert.ok(phone.x <= RULES.edgeX + 1e-9, 'the phone stops at the edge too');
+});
+
+test('M4: a bop at the edge still sends you over the side (and freezes the falling body for the phone)', () => {
+  const g = make(2, 6), [a, b] = [...g.bodies.keys()], A = g.bodies.get(a), B = g.bodies.get(b);
+  run(g, 0.5); place(A, RULES.edgeX - 0.6, 0, -Math.PI / 2); place(B, RULES.edgeX - 1.6, 0, Math.PI / 2);
+  const ev = run(g, 1.5, i => ({ [b]: { mx: 0, mz: 0, b: i === 0 ? IN.A : 0 } }));
+  const fall = ev.find(e => e.e === 'fall'); assert.ok(fall && fall.pid === a && fall.by === b, 'bopped off');
+  assert.ok(A.x > RULES.edgeX, 'carried past the edge'); assert.ok(A.flags & F.FROZEN, 'frozen while falling');
+  assert.equal(g.state().sc[b], 1);
+  run(g, RULES.out + 0.2); assert.equal(A.flags & F.FROZEN, 0, 'back on the bed and free');
+});
+
+test('M4: alone, the sleepwalkers are the computer players: a bopping bot finishes with knock-offs, an idle one is shoved about', () => {
+  for (const seed of [2, 3]) {
+    const g = make(1, seed), [a] = [...g.bodies.keys()];
+    run(g, meta.seconds + 1, i => { const me = g.bodies.get(a), t = g.sleepers.filter(s => !s.falling).sort((p, q) => Math.hypot(p.x - me.x, p.z - me.z) - Math.hypot(q.x - me.x, q.z - me.z))[0]; return { [a]: t ? bully(g, a, t.x, t.z, i) : { mx: 0, mz: 0, b: 0 } }; });
+    assert.ok(g.over); const r = g.result(); assert.ok(r.scores[a] >= 3, `${r.scores[a]} knock-offs`);
+  }
 });

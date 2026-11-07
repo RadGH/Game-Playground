@@ -11,6 +11,7 @@ function tick(g, inputs = {}) {
   g.step(DT); const ev = g.events.splice(0); g.state(); return ev;
 }
 const run = (g, s, inputs) => { const ev = []; for (let i = 0; i < s / DT && !g.over; i++) ev.push(...tick(g, typeof inputs === 'function' ? inputs() : inputs)); return ev; };
+const X0 = -3;   // M4: the middle is a solid hub now; stand a step to the side of it
 function checkResult(g, n) {
   const r = g.result(), all = r.order.flat();
   assert.equal(all.length, n); assert.deepEqual([...all].sort(), [...g.bodies.keys()].sort(), 'every player exactly once');
@@ -39,7 +40,7 @@ for (const n of [1, 2, 3, 4]) test(`${n} player(s): standing still, the lasers e
 test('an idle player is zapped by the first beam that reaches the middle; a beam warns before it bites', () => {
   const g = make(1, 5); const [a] = g.bodies.keys();
   const ev = run(g, 12);
-  const z = ev.find(e => e.e === 'zap'); assert.ok(z, 'zapped'); assert.equal(z.pid, a);
+  const z = ev.find(e => e.e === 'zap' && e.pid === a); assert.ok(z, 'zapped');
   assert.ok(g.bodies.get(a).flags & F.OUT); assert.ok(g.over, 'solo: out = over');
   assert.ok(g.result().scores[a] >= Math.floor(RULES.start), 'survived until the first beam arrived');
 });
@@ -148,11 +149,11 @@ test('round 12: one DODGE button hops a low beam and ducks a high one (nothing c
   g0._setBeams([]); assert.ok(tick(g0, { [a0]: { mx: 0, mz: 0, b: IN.A } }).some(e => e.e === 'hop'));
   for (const [h, want] of [[LOW, 'hop'], [HIGH, 'duck']]) {
     const g = make(1, 5), [a] = g.bodies.keys(), body = g.bodies.get(a);
-    body.x = 0; body.z = 0;
-    g._setBeams([{ id: 99, k: SWEEP, h, a: 0, s: -(RULES.beamW + 0.4 * 4), v: 4, warn: 0, left: 99 }]);     // 0.4 s away
-    const ev = tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } });
-    assert.ok(ev.some(e => e.e === want), `${want} for ${h === LOW ? 'low' : 'high'}`);
-    assert.equal(run(g, 1.0).filter(e => e.e === 'zap').length, 0, 'cleared it');
+    body.x = X0; body.z = 0;
+    g._setBeams([{ id: 99, k: SWEEP, h, a: 0, s: X0 - (RULES.beamW + 0.4 * 4), v: 4, warn: 0, left: 99 }]);     // 0.4 s away
+    const ev = tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } }), after = run(g, 1.0);
+    assert.ok([...ev, ...after.filter(e => e.e === 'hop')].some(e => e.e === want), `${want} for ${h === LOW ? 'low' : 'high'}`);
+    assert.equal(after.filter(e => e.e === 'zap' && e.pid === a).length, 0, 'cleared it');
   }
 });
 
@@ -165,4 +166,39 @@ test('round 12: a one-button player (press DODGE 0.25 s before each beam) outliv
     oneT += g.result().scores[p];
   }
   assert.ok(oneT > idleT * 1.8 + 8, `one button ${oneT}s vs idle ${idleT}s`);
+});
+
+test('M4: an early press (up to a second before a low beam) is held and still clears it — a phone a beat behind is fine', () => {
+  for (const early of [0.95, 0.7, 0.5]) {
+    const g = make(1, 5), [a] = g.bodies.keys(), body = g.bodies.get(a); body.x = X0; body.z = 0;
+    g._setBeams([{ id: 99, k: SWEEP, h: LOW, a: 0, s: X0 - (RULES.beamW + early * 4), v: 4, warn: 0, left: 99 }]);
+    const ev = [...tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } }), ...run(g, 1.5)];
+    assert.ok(ev.some(e => e.e === 'hop'), `hopped (pressed ${early} s early)`);
+    assert.equal(ev.filter(e => e.e === 'zap' && e.pid === a).length, 0, `cleared it (pressed ${early} s early)`);
+  }
+});
+
+test('M4: a duck lasts until a slow high beam has passed; a press while crouched hops the low beam behind it', () => {
+  const g = make(1, 5), [a] = g.bodies.keys(), body = g.bodies.get(a); body.x = X0; body.z = 0;
+  g._setBeams([
+    { id: 98, k: SWEEP, h: HIGH, a: 0, s: X0 - (RULES.beamW + 1.1 * 3), v: 3, warn: 0, left: 99 },           // 1.1 s away, slow
+    { id: 99, k: SWEEP, h: LOW, a: Math.PI, s: -X0 - (RULES.beamW + 2.2 * 3), v: 3, warn: 0, left: 99 },      // 2.2 s away, from the other side
+  ]);
+  const ev = [...tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } }), ...run(g, 1.5)];
+  assert.ok(ev.some(e => e.e === 'duck')); assert.equal(ev.filter(e => e.e === 'zap' && e.pid === a).length, 0, 'ducked the slow one');
+  const ev2 = [...tick(g, { [a]: { mx: 0, mz: 0, b: IN.A } }), ...run(g, 1.2)];
+  assert.ok(ev2.some(e => e.e === 'hop'), 'hopped the low one'); assert.equal(ev2.filter(e => e.e === 'zap' && e.pid === a).length, 0);
+});
+
+test('M4: alone, Sparky (a computer player) dodges beside you and is sometimes zapped; a pressing bot finishes the game', () => {
+  let sparkyZaps = 0, botT = 0, idleT = 0;
+  for (const seed of [8, 9, 10, 12]) {
+    const g = make(1, seed), [p] = g.bodies.keys(); assert.ok(g.cpu && g.state().cpu, 'Sparky is there and drawn');
+    const evs = run(g, 70, () => { const b = g.bodies.get(p), nx = g._incoming(b.x, b.z); return { [p]: { mx: 0, mz: 0, b: nx && nx.t < 0.6 && nx.t > 0.45 ? IN.A : 0 } }; });
+    sparkyZaps += evs.filter(e => e.e === 'zap' && e.pid === 'cpu').length; botT += g.result().scores[p];
+    assert.ok(g.over); checkResult(g, 1);
+    const idle = make(1, seed), [i] = idle.bodies.keys(); run(idle, 61); idleT += idle.result().scores[i];
+  }
+  assert.ok(sparkyZaps > 0, 'Sparky fluffs some');
+  assert.ok(botT > idleT * 2.5, `the pressing bot ${botT}s vs idle ${idleT}s`);
 });

@@ -7,6 +7,12 @@
 // edge makes you teeter on it instead of falling, and a fall no longer costs a point. Before, most falls were someone
 // walking or hopping off by themselves, nobody scored, the -1 floored at 0, and whole games ended 0-0-0. Solo: sleepwalkers in nightcaps climb onto the bed and shuffle at you with their arms out
 // — a sleepwalker bump wobbles you too. Bop them off the bed for points.
+// Expansion 1 / M4 (2026-11-07, "buggy"): the bed had no wall, so your own phone (which predicts your walking with
+// the same movement rules) let you stroll off the edge and hover over the rug until the server's answer dragged you
+// back — a rubber-band on every edge, which is where a pillow fight happens. The arena's wall now stands exactly at
+// the bed's edge, so walking and hopping stop there on both sides; a body that has just been bopped slides with no
+// wall (and falls), and a falling body is FROZEN so the phone stops second-guessing it. The sleepwalkers are the
+// computer players when you are alone (they also count your knock-offs).
 import { makeBody, stepBody, separate, spawnRing, F } from '../../shared/arena.js';
 import { IN } from '../../shared/protocol.js';
 
@@ -15,7 +21,7 @@ export const meta = {
   how: ['A swings your pillow at whoever is in front.', 'Every bop raises their wobble %: they fly further.', 'Bop someone off the bed: +1. Only a bop sends you over.', 'B hops out of the way.'],
   kind: 'arena', min: 1, max: 4, seconds: 60, scoring: 'points', unit: 'pts', tags: ['action'],
   controls: { stick: true, a: 'Swing', b: 'Hop' }, move: { speed: 5.6, accel: 18, stunDrag: 1.5 },
-  arena: { shape: 'rect', hw: 6.5, hd: 4.6, wall: false }, pitch: 56, card: 'card-pillow-fight', css: true,
+  arena: { shape: 'rect', hw: 6.95, hd: 5.05, wall: true }, pitch: 56, card: 'card-pillow-fight', css: true,     // hw/hd = the bed's edge + a body radius: walking stops at the edge
 };
 
 export const BED_Y = 0, FLOOR_Y = -1.6;
@@ -33,6 +39,7 @@ export const RULES = {
 };
 const r2 = v => Math.round(v * 100) / 100;
 const knockSpeed = w => RULES.push * (1 + RULES.pushPer * w);
+const OPEN = { ...meta.arena, wall: false };          // how a bopped (or falling) body moves: nothing stops it at the edge
 
 export function create({ rng, players, difficulty = 'normal' }) {
   const D = RULES.wobble[difficulty] ? difficulty : 'normal';
@@ -64,7 +71,8 @@ export function create({ rng, players, difficulty = 'normal' }) {
   }
   function startFall(pid) {
     const s = P.get(pid), b = bodies.get(pid);
-    s.falling = true; s.vy = 1.5; s.back = RULES.out; b.flags |= F.STUN; s.hop = 0;
+    s.falling = true; s.vy = 1.5; s.back = RULES.out; b.flags |= F.STUN | F.FROZEN; s.hop = 0;
+    s.fvx = b.vx; s.fvz = b.vz;
     const credit = s.by >= 0 && el - s.byAt <= RULES.credit && s.by !== pid ? s.by : -1;
     if (credit >= 0) { const c = P.get(credit); c.pts++; c.kos++; }
     s.falls++;
@@ -111,7 +119,9 @@ export function create({ rng, players, difficulty = 'normal' }) {
         s.hopCool = RULES.hopCool; s.hop = RULES.hopTime; s.stun = RULES.hopTime; b.flags |= F.STUN; b.vx = mx * RULES.hopSpeed; b.vz = mz * RULES.hopSpeed; b.yaw = Math.atan2(mx, mz);
         events.push({ e: 'hop', pid });
       }
-      stepBody(b, inp, meta.move, meta.arena);
+      // just bopped and still reeling: slide with no wall, so the bop can carry you over the edge
+      const reeling = !s.falling && (b.flags & F.STUN) && el - s.byAt <= RULES.credit;
+      if (!s.falling) stepBody(b, inp, meta.move, reeling ? OPEN : meta.arena);
     },
     step(dt) {
       if (over) return;
@@ -126,7 +136,8 @@ export function create({ rng, players, difficulty = 'normal' }) {
         if (s.falling) {
           // drop to the rug, sit a moment, climb back on somewhere safe
           if (b.y > FLOOR_Y) { s.vy -= 22 * dt; b.y = Math.max(FLOOR_Y, r2(b.y + s.vy * dt)); }
-          b.vx *= 0.8; b.vz *= 0.8;
+          if (b.y > FLOOR_Y) { b.x = r2(b.x + (s.fvx || 0) * dt); b.z = r2(b.z + (s.fvz || 0) * dt); }       // carried on by the bop until it lands
+          b.vx = b.vz = 0;
           s.back -= dt;
           if (s.back <= 0) {
             const at = safeSpot(); s.falling = false; s.stun = 0; s.wob = 0; s.by = -1; s.byAt = -99; s.ghost = RULES.ghost;

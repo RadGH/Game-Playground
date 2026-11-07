@@ -15,7 +15,7 @@ import { IN } from '../../shared/protocol.js';
 export const meta = {
   id: 'tiptoe-tiger', title: 'Tiptoe Tiger', blurb: 'Creep up while the tiger sings, freeze when it turns — first to ring its bell 3 times wins!',
   how: ['Walk up the field while the tiger has its back to you.', 'FREEZE! pops up: let go of the stick (or hold A).', 'Moving while it looks = ROAR, back to the start.', 'Ring the bell = 1 point. First to 3 bells wins!'],
-  kind: 'arena', min: 1, max: 4, seconds: 75, scoring: 'points', unit: 'bells', tags: ['action'],
+  kind: 'arena', min: 1, max: 4, seconds: 75, scoring: 'points', unit: 'bells', tags: ['action'], rival: true,
   controls: { stick: true, a: 'Statue' }, move: { speed: 2.7, accel: 22, stunDrag: 3 },
   arena: { shape: 'rect', hw: 5.5, hd: 10.5, wall: true, blocks: [{ x: 0, z: -9.25, hw: 5.5, hd: 1.25 }] }, pitch: 52, card: 'card-tiptoe-tiger', css: true,
 };
@@ -39,14 +39,15 @@ const SING = 0, TELL = 1, LOOK = 2, FAKE = 3, READY = 4, DONE = 5, RING = 6;
 export const PHASES = ['sing', 'tell', 'look', 'fake', 'ready', 'done', 'ring'];
 const r2 = v => Math.round(v * 100) / 100;
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals = true }) {
   const D = RULES.cpu.pace[difficulty] ? difficulty : 'normal';
   const n = players.length, solo = n === 1, bodies = new Map();
-  const lanes = solo ? 2 : n;
+  const withPip = solo && rivals !== false;            // "Rival when alone" off: a solo player creeps up alone
+  const lanes = withPip ? 2 : n;
   const lane = i => (lanes === 1 ? 0 : -3.3 + 6.6 * i / (lanes - 1));
   // every racer (players, and Pip when alone) is { id, i, body, … }; only players' bodies go in `bodies` (the room sends those)
   const racers = players.map((p, i) => ({ id: p.pid, i, cpu: false }));
-  if (solo) racers.push({ id: 'cpu', i: 1, cpu: true });
+  if (withPip) racers.push({ id: 'cpu', i: 1, cpu: true });
   for (const r of racers) {
     Object.assign(r, { body: makeBody(r2(lane(r.i)), RULES.startZ, Math.PI), prevB: 0, best: 0, caught: 0, fly: null, statue: false, hold: false, bells: 0, stopIn: -1, slip: false });
     r.body.flags = F.FROZEN;

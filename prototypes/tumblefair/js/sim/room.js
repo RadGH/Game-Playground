@@ -13,6 +13,7 @@ import { GAMES, eligible } from '../games/index.js';
 import { createBoardMatch, boardStandings, BOARD } from './board.js';
 import { hasKind } from '../games/tags.js';
 import { SEASON_IDS, effectiveSeason, seasonByDate, inSeason } from '../shared/seasons.js';
+import { hasCpu, makeCpuMember, createCpuDriver, boardMove, SKILL_IDS } from './cpu.js';   // Expansion 1 M1: CPU fairgoers
 
 export const TIMES = Object.freeze({ VOTE_MS: 10000, INTRO_MS: 25000, KICKVOTE_MS: 45000, RESULTS_MS: 8000, FINAL_MS: 20000, GONE_LOBBY_MS: 300000, GONE_MATCH_MS: 120000, EMPTY_MS: 300000, GAME_GRACE_MS: 3000, BONUS_MS: 11000 });
 export const OPTS = Object.freeze({
@@ -29,7 +30,9 @@ export const OPTS = Object.freeze({
   moves: { values: ['dice', 'cards'], def: 'dice' },                     // round 9 (report #16): roll a die, or play move cards
   public: { values: [false, true], def: false },
   votePick: { values: ['mix', 'top', 'fresh'], def: 'mix' },             // round 10 (owner): one top-rated slot / all top rated / anything
-  favour: { values: ['', 'funny', 'close', 'teamwork', 'skill', 'chill'], def: '' },   // ... rated best FOR this (a 👍 reason)                           // round 7: listed in "Find a game" on the title screen
+  favour: { values: ['', 'funny', 'close', 'teamwork', 'skill', 'chill'], def: '' },
+  cpus: { min: 0, max: MAX_SEATS - 1, def: 0 },                             // Expansion 1 M1: computer fairgoers in empty seats (as many as fit)
+  cpuSkill: { values: SKILL_IDS, def: 'normal' },                          // ... and how good they are (Family / Normal / Tricky)   // ... rated best FOR this (a 👍 reason)                           // round 7: listed in "Find a game" on the title screen
 });
 /** Golf mode plays one of these whole-course games, a hole per round (owner 2026-10-24; not in normal rotation). */
 export const GOLF_GAMES = Object.freeze({ mini: 'mini-golf', fairway: 'fairway-golf' });
@@ -53,7 +56,8 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   const rng = makeRng(seed);
   const members = new Map();          // pid -> member
   let nextPid = 1, hostPid = null, ownerPid = null, guestHost = true, phase = 'lobby', until = 0, emptySince = null;
-  const opts = { board: OPTS.board.def, mode: OPTS.mode.def, teams: OPTS.teams.def, rounds: OPTS.rounds.def, shortlist: OPTS.shortlist.def, difficulty: OPTS.difficulty.def, holiday: OPTS.holiday.def, holidayMode: OPTS.holidayMode.def, goal: OPTS.goal.def, moves: OPTS.moves.def, golf: OPTS.golf.def, public: OPTS.public.def, votePick: OPTS.votePick.def, favour: OPTS.favour.def, pool: [] };
+  const opts = { board: OPTS.board.def, mode: OPTS.mode.def, teams: OPTS.teams.def, rounds: OPTS.rounds.def, shortlist: OPTS.shortlist.def, difficulty: OPTS.difficulty.def, holiday: OPTS.holiday.def, holidayMode: OPTS.holidayMode.def, goal: OPTS.goal.def, moves: OPTS.moves.def, golf: OPTS.golf.def, public: OPTS.public.def, votePick: OPTS.votePick.def, favour: OPTS.favour.def, cpus: OPTS.cpus.def, cpuSkill: OPTS.cpuSkill.def, pool: [] };
+  const cpuRng = makeRng((seed ^ 0x5bd1e995) >>> 0);   // the CPUs' own dice, so a room without CPUs rolls exactly as before
   const banned = new Set();            // round 10 (#26): tokens kicked out of this room (by the host or a vote) can't come back
   let kickVote = null;                 // { target, by: Set(pid), until }
   const playedBy = new Map();          // round 7: game id -> the pids who played it in this room (only they may rate it)
@@ -65,8 +69,9 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   const holidayOnly = () => !!season() && (opts.holidayMode || opts.holiday === 'only');
   /** The minigames this many players may get right now: the host's pool, the season, Halloween mode, the mode. */
   function gamesFor(n, mode = opts.mode) {
-    if (mode === 'golf') { const id = GOLF_GAMES[opts.golf] || GOLF_GAMES.mini, g = GAMES[id]?.meta; return g && g.min <= n && g.max >= n ? [id] : []; }
+    if (mode === 'golf') { const id = GOLF_GAMES[opts.golf] || GOLF_GAMES.mini, g = GAMES[id]?.meta; return g && g.min <= n && g.max >= n && (!cpusIn() || hasCpu(id)) ? [id] : []; }
     let pool = eligible(n, opts.pool, season()); if (!pool.length) pool = eligible(n, [], season());
+    if (cpusIn()) { pool = pool.filter(hasCpu); if (!pool.length) pool = eligible(n, [], season()).filter(hasCpu); }   // CPUs seated: only games they can play
     if (holidayOnly()) { const s = season(), hol = pool.filter(id => GAMES[id]?.meta.season === s); if (hol.length) return hol; const all = eligible(n, [], s).filter(id => GAMES[id]?.meta.season === s); if (all.length) return all; }
     return pool;
   }
@@ -81,8 +86,15 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   // ---------------------------------------------------------------- people
   const seated = () => [...members.values()].filter(m => m.seat != null).sort((a, b) => a.seat - b.seat);
   const active = () => seated().filter(m => m.connected);
+  // Expansion 1 M1: a CPU fairgoer is a seated member with `cpu` set and no socket. It counts as a player everywhere a
+  // player is counted (seats, the board, minigames, results) and as nobody where people are counted (host, "everyone
+  // has voted/skipped", keeping the room open, kick votes, the public list).
+  const isCpu = m => !!m?.cpu;
+  const people = () => [...members.values()].filter(m => !m.cpu);
+  const humansActive = () => active().filter(m => !m.cpu);
+  const cpusIn = () => seated().some(isCpu);
   const freeSeat = () => { for (let s = 0; s < MAX_SEATS; s++) if (![...members.values()].some(m => m.seat === s)) return s; return null; };
-  const pub = m => ({ pid: m.pid, name: m.name, look: m.look, costume: costumeOk(m.costume) ? m.costume : 'cos_none', seat: m.seat, ready: m.ready, on: m.connected, display: m.display, wait: m.seat == null && !m.display });
+  const pub = m => ({ pid: m.pid, name: m.name, look: m.look, costume: costumeOk(m.costume) ? m.costume : 'cos_none', seat: m.seat, ready: m.ready, on: m.connected, display: m.display, wait: m.seat == null && !m.display, ...(m.cpu ? { cpu: m.cpu.skill } : {}) });
   const send = (m, obj) => { if (m.connected && m.send) m.send(JSON.stringify(obj)); };
   const cast = obj => { const s = JSON.stringify(obj); for (const m of members.values()) if (m.connected && m.send) m.send(s); };
   function roomMsg(m) {
@@ -104,8 +116,9 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     // drop marked the NEW window's seat as gone). js/sim/hub.js only acts for a socket that still owns its member.
     for (const m of members.values()) if (m.token === token && !display && !m.display) { if (m.connected && m.send && m.send !== sendFn) { try { m.send(JSON.stringify({ t: 'kicked', why: 'elsewhere' })); } catch { /* gone */ } } m.send = sendFn; m.connected = true; m.goneAt = null; m.name = name; m.look = look; m.costume = costume; emptySince = null; resync(m); syncRoom(); return m; }
     const m = { pid: nextPid++, token, name, look, costume, send: sendFn, connected: true, goneAt: null, ready: false, display, seat: null, queue: [], lastIn: null, starve: 0, ack: 0, skip: false };
-    if (!display && phase === 'lobby') m.seat = freeSeat();           // mid-match joiners watch until the next minigame
+    if (!display && phase === 'lobby') { if (freeSeat() == null) dropCpu(); m.seat = freeSeat(); }   // mid-match joiners watch until the next minigame; in the lobby a CPU gives up its seat
     members.set(m.pid, m); emptySince = null;
+    syncCpus();
     if (ownerPid == null && (hostPid == null || !members.has(hostPid))) hostPid = m.pid;
     else if (ownerPid != null) pickHost(true);
     resync(m); syncRoom();
@@ -132,16 +145,40 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   function disconnect(m) {
     if (!members.has(m.pid)) return; m.connected = false; m.send = null; m.goneAt = now(); m.queue.length = 0;
     if ((m.display && m.pid !== ownerPid) || (!m.display && m.seat == null)) return remove(m);
-    if (![...members.values()].some(x => x.connected)) emptySince = emptySince ?? now();   // a match nobody comes back to still closes (EMPTY_MS)
+    if (!people().some(x => x.connected)) emptySince = emptySince ?? now();   // a match nobody comes back to still closes (EMPTY_MS)
     syncRoom(); pickHost();
   }
   function remove(m) {
     if (!members.delete(m.pid)) return;
     if (match?.board && m.seat != null) match.board.dropPlayer(m.pid);
     if (game && m.seat != null) game.gone?.add(m.pid);
+    if (!m.cpu) syncCpus(true);
     pickHost(); syncRoom();
-    if (![...members.values()].some(x => x.connected)) emptySince = emptySince ?? now();
+    if (!people().some(x => x.connected)) emptySince = emptySince ?? now();
   }
+  /**
+   * Expansion 1 M1: in the lobby, seat as many CPUs as the host asked for that fit beside the people (people always come
+   * first: a CPU gives up its seat to anyone who joins). Outside the lobby the CPUs stay as they are (a joiner takes one
+   * over at the next minigame, see promote()).
+   */
+  function syncCpus(quiet = false) {
+    if (phase !== 'lobby') return false;
+    const humans = seated().filter(m => !m.cpu).length + people().filter(m => m.seat == null && !m.display && m.connected).length;
+    const want = Math.max(0, Math.min(opts.cpus, MAX_SEATS - humans));
+    let cpus = seated().filter(isCpu), changed = false;
+    while (cpus.length > want) { const c = cpus.pop(); members.delete(c.pid); changed = true; }
+    for (const c of cpus) if (c.cpu.skill !== opts.cpuSkill) { c.cpu.skill = opts.cpuSkill; changed = true; }
+    while (cpus.length < want) {
+      const s = freeSeat(); if (s == null) break;
+      const costumes = (data.cosmetics?.items || []).filter(c => c.kind === 'costume' && costumeOk(c.id)).map(c => c.id);
+      const c = makeCpuMember({ pid: nextPid++, seat: s, skill: opts.cpuSkill, rng: cpuRng, taken: [...members.values()].map(x => x.name), costumes });
+      members.set(c.pid, c); cpus.push(c); changed = true;
+    }
+    if (changed && !quiet) syncRoom();
+    return changed;
+  }
+  /** A CPU leaves its seat (the last one seated) so a person can sit. */
+  function dropCpu() { const c = seated().filter(isCpu).pop(); if (c) members.delete(c.pid); return !!c; }
   /**
    * The host runs the game (options, start, kick). In a room a TV made (`ownerPid`), the TV keeps the room, and the host
    * is a PLAYER: the earliest to join who is seated and here; when they go, the next one. No players yet: no host.
@@ -151,31 +188,48 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
       if (!guestHost) { if (hostPid !== null) { hostPid = null; if (!quiet) syncRoom(); } return; }   // the TV keeps control
       const h = members.get(hostPid);
       if (h && h.connected && !h.display && h.seat != null) return;
-      const next = seated().filter(x => x.connected).sort((a, b) => a.pid - b.pid)[0] || null;
+      const next = seated().filter(x => x.connected && !x.cpu).sort((a, b) => a.pid - b.pid)[0] || null;
       const pid = next ? next.pid : null;
       if (pid !== hostPid) { hostPid = pid; if (!quiet) syncRoom(); }
       return;
     }
     const h = members.get(hostPid);
     if (h && h.connected) return;
-    const next = active()[0] || [...members.values()].find(m => m.connected && !m.display) || [...members.values()].find(m => m.connected);
+    const next = humansActive()[0] || people().find(m => m.connected && !m.display) || people().find(m => m.connected);
     if (next && next.pid !== hostPid) { hostPid = next.pid; syncRoom(); }
   }
   /** Round 10 (#26): put someone out of the room for good (the host's ×, or a vote). */
   function kickOut(k, why) {
     if (!k) return;
+    if (k.cpu) { if (phase === 'lobby') opts.cpus = Math.max(0, opts.cpus - 1); remove(k); return syncRoom(); }   // the host's × on a CPU: one fewer
     banned.add(k.token); send(k, { t: 'kicked', why }); k.connected = false; k.send = null; remove(k);
     if (kickVote?.target === k.pid) kickVote = null;
     log('kick', { code, why });
   }
   /** A vote-kick passes with more than half of the OTHER players in the room (seated and connected). */
-  const kickNeed = () => { const voters = active().filter(m => m.pid !== kickVote?.target).length; return Math.max(1, Math.floor(voters / 2) + 1); };
+  const kickNeed = () => { const voters = humansActive().filter(m => m.pid !== kickVote?.target).length; return Math.max(1, Math.floor(voters / 2) + 1); };
   /** Waiting players take free seats (called between minigames, never during one). */
   function promote() {
     let any = false;
-    for (const m of members.values()) { if (m.seat != null || m.display || !m.connected) continue; const s = freeSeat(); if (s == null) break; m.seat = s; any = true;
+    for (const m of [...members.values()]) { if (m.seat != null || m.display || !m.connected || m.cpu) continue; const s = freeSeat();
+      if (s == null) { if (match && takeOver(m)) any = true; continue; }
+      m.seat = s; any = true;
       if (match) { match.points[m.pid] = 0; match.wins[m.pid] = 0; match.board?.addPlayer(m.pid); if (match.teams) match.teams[m.pid] = m.seat % 2; } }
     return any;
+  }
+  /**
+   * Expansion 1 M1: mid-match, someone waiting for a seat takes over a CPU's (between minigames). They take its place
+   * whole — its pid, so its tickets, ribbons, board space, points and team carry on under their name.
+   */
+  function takeOver(m) {
+    const c = seated().filter(isCpu).pop(); if (!c) return false;
+    const old = m.pid;
+    members.delete(old); members.delete(c.pid);
+    m.pid = c.pid; m.seat = c.seat; members.set(m.pid, m);
+    if (hostPid === old) hostPid = m.pid;
+    if (ownerPid === old) ownerPid = m.pid;
+    log('cpu.takeover', { code });
+    return true;
   }
 
   // ---------------------------------------------------------------- the match
@@ -185,8 +239,9 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     if (phase !== 'lobby' || !isAdmin(by)) return err(by, 'host', 'Only the host can start.');
     promote();
     for (const m of seated()) if (!m.connected) remove(m);          // a lobby keeps a phone that slept for five minutes (report #13); a match starts without it
+    syncCpus(true);
     const players = active();
-    if (!players.length) return err(by, 'empty', 'Nobody is seated yet.');
+    if (!players.some(m => !m.cpu)) return err(by, 'empty', 'Nobody is seated yet.');
     if (!gamesFor(players.length).length) return err(by, 'pool', opts.mode === 'golf' ? 'No golf game fits this many players.' : 'No minigame in the chosen pool fits this many players.');
     if (opts.teams && players.length === 3) return err(by, 'teams', 'Teams need 2 or 4 players (red + green against blue + pink).');
     const goal = opts.mode === 'board' && opts.goal > 0 ? opts.goal : 0;
@@ -200,7 +255,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
       match.board = createBoardMatch({ def: data.boards[match.boardId], chance: seasonal(data.chance, season()), order: players.map(m => m.pid), rng: rng.fork(), names, moves: opts.moves, away, emit: ev => cast({ t: 'bd', ...ev }) });
     }
     log('match', { code, mode: match.mode, players: players.length });
-    report('match', { mode: match.mode, players: players.length, teams: !!opts.teams, board: match.boardId || null, rounds: match.rounds, difficulty: opts.difficulty, pool: opts.pool.length, public: !!opts.public });
+    report('match', { mode: match.mode, players: players.length, cpus: players.filter(isCpu).length, cpuSkill: players.some(isCpu) ? opts.cpuSkill : null, teams: !!opts.teams, board: match.boardId || null, rounds: match.rounds, difficulty: opts.difficulty, pool: opts.pool.length, public: !!opts.public });
     nextRound();
   }
   /** The board's chance events and bulletins, with this season's added (and other seasons' left out). */
@@ -272,7 +327,10 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   }
   function endVote() {
     const tally = vote.options.map(() => 0);
-    for (const i of Object.values(vote.votes)) tally[i]++;
+    // Expansion 1 M1: people choose; the CPUs' votes only break a tie among what the people picked (or decide alone)
+    const cpuVote = pid => isCpu(members.get(+pid));
+    for (const [pid, i] of Object.entries(vote.votes)) if (!cpuVote(pid)) tally[i]++;
+    { const top = Math.max(...tally); for (const [pid, i] of Object.entries(vote.votes)) if (cpuVote(pid) && tally[i] === top) tally[i] += 0.5; }
     const best = Math.max(...tally), tied = tally.map((n, i) => (n === best ? i : -1)).filter(i => i >= 0);
     const pick = tied[Math.floor(rng() * tied.length)];
     const id = vote.options[pick], offered = vote.options.map((game, i) => ({ game, votes: tally[i] })); vote = null;
@@ -288,6 +346,8 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     const inst = def.create({ seed: Math.floor(rng() * 2 ** 31), rng: rng.fork(), players: list, difficulty, season: season(), teams: !!match.teams, ...extra });   // teams: Wizard Duel turns off hitting your own side
     for (const m of members.values()) { m.queue.length = 0; m.lastIn = null; m.starve = 0; m.ack = 0; m.skip = false; }
     game = { id, def, inst, players: list.map(p => p.pid), started: false, endsAt: 0, lastState: '', lastPriv: new Map(), gone: new Set(), difficulty };
+    const cpus = new Map(players.filter(isCpu).map(m => [m.pid, m.cpu.skill]));
+    if (cpus.size) game.cpu = createCpuDriver({ id, inst, players: list, cpus, seed: Math.floor(cpuRng() * 2 ** 31), difficulty, log });
     const who = playedBy.get(id) || new Set(); for (const p of list) who.add(p.pid); playedBy.set(id, who);
     game.introMsg = { t: 'phase', phase: 'intro', game: id, players: list, round: match.round, rounds: match.rounds, difficulty, season: season() };
     match.played.push(id); match.lastGame = id;
@@ -301,6 +361,10 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   }
   function tickGame() {
     const { inst, def } = game, arena = def.meta.kind === 'arena';
+    if (game.cpu) {                                       // the CPUs decide on what they were last shown; arena input goes the phones' way
+      const inp = game.cpu.before(now(), pid => members.has(pid));
+      for (const [pid, i] of inp) { const m = members.get(pid); if (m) m.queue.push({ s: (m.cpuSeq = (m.cpuSeq || 0) + 1), ...i }); }
+    }
     if (arena) for (const pid of game.players) {
       const m = members.get(pid); if (!m) { inst.input(pid, null); continue; }
       // Every input a phone sends is applied exactly once, in order, because the phone predicts its own character by
@@ -313,8 +377,10 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
       else if (++m.starve >= 8 || !m.connected) inst.input(pid, null);                  // gone for 0.4 s: stop
     }
     inst.step(DT);
+    const evs = inst.events?.length ? inst.events.slice() : [];
     if (inst.events?.length) { for (const ev of inst.events) { if (ev.to != null) { const m = members.get(ev.to); if (m) send(m, { t: 'ge', ...ev, to: undefined }); } else cast({ t: 'ge', ...ev }); } inst.events.length = 0; }
     const g = inst.state();
+    game.cpu?.after(g, evs);
     if (arena) {
       cast({ t: 's', k: tickNo, b: bodiesOf(inst), g });
     } else { const s = JSON.stringify(g); if (s !== game.lastState) { game.lastState = s; cast({ t: 's', k: tickNo, g }); } }
@@ -399,7 +465,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     report('final', { mode, players: rows.length, rounds: match.round, games: match.played.length });
     setPhase('final', { standings: rows, payout, mode, teams }, TIMES.FINAL_MS);
   }
-  function toLobby() { match = null; game = null; vote = null; for (const m of members.values()) { m.ready = false; } promote(); setPhase('lobby'); }
+  function toLobby() { match = null; game = null; vote = null; for (const m of members.values()) { m.ready = m.cpu ? true : false; } phase = 'lobby'; syncCpus(true); promote(); setPhase('lobby'); }   // CPUs make room for anyone waiting, then they sit
 
   // ---------------------------------------------------------------- messages
   const err = (m, code2, msg) => { send(m, { t: 'err', code: code2, msg }); return false; };
@@ -417,6 +483,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
         else if (!o) return;
         else if (o.values) { if (o.values.includes(msg.value)) opts[msg.key] = msg.value; }   // (teams: true / false)
         else if (Number.isInteger(msg.value)) opts[msg.key] = Math.max(o.min, Math.min(o.max, msg.value));
+        syncCpus(true);
         return syncRoom();
       }
       case 'start': return startMatch(m);
@@ -424,7 +491,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
       case 'kick': { const k = members.get(msg.pid); if (isAdmin(m) && k && k.pid !== m.pid && k.pid !== ownerPid && (k.pid !== hostPid || m.pid === ownerPid)) kickOut(k, 'host'); return; }
       case 'votekick': {                                  // round 10 (#26): anyone seated may ask; others say yes; the target can't vote
         const k = members.get(msg.pid);
-        if (m.seat == null || !k || k.pid === m.pid || k.display) return;
+        if (m.seat == null || !k || k.pid === m.pid || k.display || k.cpu) return;   // a CPU is the host's to remove
         if (!kickVote || kickVote.target !== k.pid) { if (kickVote && now() < kickVote.until) return err(m, 'kickvote', 'A kick vote is already running.'); kickVote = { target: k.pid, by: new Set(), until: now() + TIMES.KICKVOTE_MS }; }
         kickVote.by.add(m.pid);
         if (kickVote.by.size >= kickNeed()) { kickOut(k, 'vote'); return syncRoom(); }
@@ -442,13 +509,13 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
       case 'vote': {
         if ((phase !== 'vote' && phase !== 'continue') || m.seat == null || !(msg.i >= 0 && msg.i < vote.options.length)) return;
         vote.votes[m.pid] = msg.i; cast({ t: 'votes', votes: vote.votes });
-        if (active().every(a => a.pid in vote.votes)) until = Math.min(until, now() + 700);
+        if (humansActive().every(a => a.pid in vote.votes) && (phase === 'continue' || active().every(a => a.pid in vote.votes))) until = Math.min(until, now() + 700);
         return;
       }
       case 'skip': {
         if ((phase !== 'intro' && phase !== 'results' && phase !== 'final' && phase !== 'bonus') || m.seat == null) return;
         m.skip = true; cast({ t: 'skips', pids: active().filter(a => a.skip).map(a => a.pid) });
-        if (active().every(a => a.skip)) until = Math.min(until, now() + 400);
+        if (humansActive().every(a => a.skip)) until = Math.min(until, now() + 400);
         return;
       }
       case 'in': {
@@ -484,7 +551,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     // Report #40: in a match a player gone for GONE_MATCH_MS (2 min, was 5) leaves the board for good; until then they are
     // shown as away and the board plays their turns at once. A match whose phones are ALL asleep (a break) loses nobody:
     // the gone clock only runs while someone is still playing (the hold below), so everyone comes back to their seats.
-    const someoneHere = [...members.values()].some(m => m.connected && !m.display), lastTickAt = prevTickAt ?? t; prevTickAt = t;
+    const someoneHere = people().some(m => m.connected && !m.display), lastTickAt = prevTickAt ?? t; prevTickAt = t;
     for (const m of [...members.values()]) {
       if (m.connected || m.goneAt == null) continue;
       if (phase !== 'lobby' && !someoneHere) { m.goneAt += t - lastTickAt; continue; }
@@ -492,10 +559,10 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     }
     if (kickVote && (t >= kickVote.until || !members.has(kickVote.target))) { kickVote = null; syncRoom(); }
     if (phase === 'lobby') return;
-    if (![...members.values()].some(m => m.connected && !m.display)) return;                       // every phone is asleep: hold everything where it is
+    if (!people().some(m => m.connected && !m.display)) return;                       // every phone is asleep: hold everything where it is (CPUs wait too)
     switch (phase) {
-      case 'board': match.board.tick(t); if (match.board.roundDone) startVote(); break;
-      case 'vote': if (t >= until) endVote(); break;
+      case 'board': cpuBoard(t); match.board.tick(t); if (match.board.roundDone) startVote(); break;
+      case 'vote': cpuVotes(t); if (t >= until) endVote(); break;
       case 'continue': if (t >= until) { const v = Object.values(vote.votes), stop = v.filter(i => i === 1).length > v.filter(i => i === 0).length; cast({ t: 'voted', pick: stop ? 1 : 0, id: stop ? 'finish' : 'keep' }); vote = null; if (stop) finish(); else nextRound(); } break;   // a tie keeps the fair open
       case 'intro': if (t >= until) beginPlay(); break;
       case 'game': tickGame(); break;
@@ -505,11 +572,21 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
       case 'final': if (t >= until) toLobby(); break;
     }
   }
+  /** Expansion 1 M1: the CPUs' turns on the board (each at a person's pace; same messages a phone sends). */
+  function cpuBoard(t) {
+    for (const m of seated()) { if (!m.cpu) continue; const mv = boardMove(match.board, m.pid, t, m.cpu.skill, cpuRng, (m.cpuMem ||= {})); if (mv) message(m, mv); }
+  }
+  /** ... and their vote: a card a moment after the vote opens (people's votes count first, see endVote). */
+  function cpuVotes(t) {
+    if (!vote) return;
+    vote.cpuAt ||= {};
+    for (const m of active()) { if (!m.cpu || m.pid in vote.votes) continue; vote.cpuAt[m.pid] ??= t + 1500 + cpuRng() * 3500; if (t >= vote.cpuAt[m.pid]) message(m, { t: 'vote', i: Math.floor(cpuRng() * vote.options.length) }); }
+  }
   /** Round 7: what "Find a game" shows for this room — null unless the host made it public. No tokens, no addresses. */
   function listing() {
     if (!opts.public) return null;
-    const seatedN = seated().length, host = members.get(hostPid) || (ownerPid != null ? { name: 'TV' } : null);
-    if (![...members.values()].some(m => m.connected)) return null;
+    const seatedN = seated().filter(m => !m.cpu).length, host = members.get(hostPid) || (ownerPid != null ? { name: 'TV' } : null);
+    if (!people().some(m => m.connected)) return null;
     return { code, host: host?.name || 'Someone', players: seatedN, seats: MAX_SEATS, phase: phase === 'lobby' ? 'lobby' : 'playing', mode: opts.mode, board: opts.mode === 'board' ? opts.board : null, round: match?.round || 0, rounds: match?.rounds || null, season: season() };
   }
   return {
@@ -519,6 +596,6 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     get owner() { return ownerPid; },
     get phase() { return phase; }, get host() { return hostPid; }, get members() { return members; }, get match() { return match; }, get game() { return game; }, get opts() { return opts; },
     get emptyFor() { return emptySince == null ? 0 : now() - emptySince; },
-    get size() { return members.size; },
+    get size() { return people().length; },                               // CPUs never keep a room open
   };
 }

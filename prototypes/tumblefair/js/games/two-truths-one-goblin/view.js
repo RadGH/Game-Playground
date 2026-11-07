@@ -75,7 +75,7 @@ export function createView(ctx) {
     return '';
   }
   function note(g) {
-    if (g.phase === 'ready') return init.solo ? 'Fib the Goblin will try to fool you. Catch its lie for +2!' : 'Each round one of you is the Goblin and picks the lie.';
+    if (g.phase === 'ready') return init.solo ? (init.fib ? 'Fib the Goblin will try to fool you. Catch its lie for +2!' : 'The Goblin will try to fool you. Catch its lie for +2!') : 'Each round one of you is the Goblin and picks the lie.';
     if (g.phase === 'show') return `The stall hides in ${g.left} s.`;
     if (g.phase === 'guess') {
       if (g.teller === me) return `You get +${init.fool} for everyone who picks a truth.`;

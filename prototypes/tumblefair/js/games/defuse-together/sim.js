@@ -18,7 +18,7 @@
 export const meta = {
   id: 'defuse-together', title: 'Defuse Together', blurb: 'One phone holds the confetti cannon, the others hold the rule book — pass the right wire before it pops!',
   how: ['Holding the DEVICE? Tap CALL OUT, then cut the wire your team sends.', 'Holding the RULE BOOK? Find the clue on your page and tap that line to send it.', 'A wrong wire burns the fuse. Cut all 5 in time!'],
-  kind: 'ui', min: 1, max: 4, seconds: 90, scoring: 'coop', unit: 'points', tags: ['coop', 'puzzle', 'social'], card: 'card-defuse-together', css: true,
+  kind: 'ui', min: 1, max: 4, seconds: 90, scoring: 'coop', unit: 'points', tags: ['coop', 'puzzle', 'social'], card: 'card-defuse-together', css: true, rival: true,
 };
 
 /** The computer partner who fills the second seat when you play alone. */
@@ -68,9 +68,10 @@ export function solve(dev, lines) {
   const i = dev.w.indexOf(l.col); return i >= 0 && !dev.cut[i] ? [['cut', i]] : null;
 }
 
-export function create({ rng, players }) {
+export function create({ rng, players, rivals = true }) {
   const n = players.length, solo = n === 1, pids = players.map(p => p.pid), events = [];
-  const seats = solo ? [pids[0], CPU] : pids.slice();                  // solo: Gizmo takes every other turn
+  const gizmo = solo && rivals !== false;                              // "Rival when alone" off: you hold the device AND the whole book
+  const seats = gizmo ? [pids[0], CPU] : pids.slice();                 // solo: Gizmo takes every other turn
   const count = solo ? RULES.modules.solo : RULES.modules.team;
   const kinds = moduleKinds(rng, count);
   const mods = kinds.map(k => makeModule(rng, k, solo));
@@ -83,7 +84,7 @@ export function create({ rng, players }) {
   const readersOf = i => seats.filter(p => p !== opOf(i));
   /** Book lines for each reader of module i: dealt round them (rotated each module so nobody always gets line 1). */
   const pages = mods.map((m, i) => {
-    const rs = readersOf(i), out = new Map(rs.map(p => [p, []]));
+    const rs = readersOf(i).length ? readersOf(i) : [opOf(i)], out = new Map(rs.map(p => [p, []]));
     m.lines.forEach((l, k) => out.get(rs[(k + i) % rs.length]).push(l));
     return out;
   });
@@ -116,7 +117,7 @@ export function create({ rng, players }) {
   }
   /** Gizmo: calls the clue, finds its line and sends it, cuts whatever it is sent. Never guesses a wire blind. */
   function cpuStep() {
-    if (!solo || phase !== 'go') return;
+    if (!gizmo || phase !== 'go') return;
     if (opOf(mi) === CPU) {
       if (!called && sinceGo >= RULES.cpu.call) call();
       else if (hint && sinceHint >= RULES.cpu.cut) { const i = dev.w.indexOf(hint.col); if (i >= 0 && !dev.cut[i]) cut(i); else hint = null; }
@@ -126,7 +127,7 @@ export function create({ rng, players }) {
   }
   return {
     events,
-    init: () => ({ n: mods.length, kinds, fuse: RULES.fuse, penalty, solo, cpu: solo ? CPU_NAME : null, ops: mods.map((_, i) => opOf(i)) }),
+    init: () => ({ n: mods.length, kinds, fuse: RULES.fuse, penalty, solo, cpu: gizmo ? CPU_NAME : null, ops: mods.map((_, i) => opOf(i)) }),
     act(pid, a, d) {
       if (over || phase !== 'go' || !pids.includes(pid)) return;
       const op = opOf(mi);

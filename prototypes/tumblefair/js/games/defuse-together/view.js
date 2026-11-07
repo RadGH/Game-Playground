@@ -84,8 +84,14 @@ export function createView(ctx) {
     const clue = g.called ? `<div class="dt-heardclue"><span>${esc(name(g.op))} called out:</span>${clueHtml(g.dev.k, g.dev.v)}</div>` : `<p class="dt-heard wait">Waiting for ${esc(name(g.op))} to call out the clue…</p>`;
     return `${clue}<div class="dt-book"><h3>Rule book · ${KIND_NAME[p.kind]}</h3><ol class="dt-lines ${p.kind}">${rows || '<li>(no lines for you this time)</li>'}</ol>${nudge}</div>`;
   }
+  // ---- alone with no computer partner ("Rival when alone" off): the device holder reads the whole book too
+  function ownBook(p) {
+    const rows = p.lines.map(l => `<li><span class="dt-line">${clueHtml(p.kind, l.v)}<span class="arrow">→ cut</span>${wireChip(l.col)}</span></li>`).join('');
+    return `<div class="dt-book"><h3>Rule book · ${KIND_NAME[p.kind]}</h3><ol class="dt-lines ${p.kind}">${rows}</ol></div>`;
+  }
   /** The big "do this now" line at the top of the main panel. */
   function todo(kind) {
+    if (role === 'op' && pv?.lines?.length) return `<p class="dt-todo"><b>You hold the device AND the book!</b> Find the clue in your book below and cut that wire.</p>`;
     if (role === 'op') return `<p class="dt-todo"><b>You hold the device!</b> ${g.called ? 'Cut the wire your team sends you.' : 'Tap <b>Call out the clue</b> (or just say it).'}</p>`;
     if (role === 'read') return `<p class="dt-todo"><b>You hold the rule book.</b> ${g.called ? 'Find the clue on your page and <b>tap that line</b> to send it.' : `Wait for ${esc(name(g.op))} to call out the clue.`}</p>`;
     return `<p class="dt-todo">${esc(name(g.op))} holds the device; the rule book is on the other phones.</p>`;
@@ -102,7 +108,7 @@ export function createView(ctx) {
     if (g.phase === 'swap') { const by = g.by != null ? `<span>${g.by === me ? 'You' : esc(name(g.by))} had the right line!</span>` : ''; $('.dt-main').innerHTML = `<div class="dt-msg"><b>Wire ${g.mod + 1} cut — phew!</b>${by}<span>Next the device goes to <b>${esc(name(init.ops[g.mod + 1]))}</b>…</span></div>`; return; }
     if (g.phase !== 'go') { $('.dt-main').innerHTML = `<div class="dt-msg ${g.phase}"><b>${g.phase === 'done' ? 'Safe! The cannon fizzles out.' : 'POP! Confetti everywhere!'}</b></div>`; return; }
     if (role === 'read' && pv) $('.dt-main').innerHTML = todo(g.dev.k) + pageHtml(pv);
-    else $('.dt-main').innerHTML = todo(g.dev.k) + deviceHtml(g.dev, role === 'op');
+    else $('.dt-main').innerHTML = todo(g.dev.k) + deviceHtml(g.dev, role === 'op') + (role === 'op' && pv?.lines?.length ? ownBook(pv) : '');
   }
   ui.addEventListener('click', e => {
     const b = e.target.closest('button[data-a]'); if (!b || b.disabled || !g || g.phase !== 'go' || watching) return;

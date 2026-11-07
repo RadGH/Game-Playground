@@ -27,7 +27,7 @@
 export const meta = {
   id: 'portal-routing', title: 'Portal Routing', blurb: 'Race to roll your marble through the portals to the flag — flip your gates fast!',
   how: ['Everyone gets the same boards. Tap a gate to flip which way it points.', 'The glowing trail shows where your marble will roll — up to the next portal.', 'Reach the flag to go on to the next board. Most boards cleared wins!'],
-  kind: 'ui', min: 1, max: 4, seconds: 60, scoring: 'points', unit: 'boards', tags: ['puzzle', 'action'], card: 'card-portal-routing', css: true,
+  kind: 'ui', min: 1, max: 4, seconds: 60, scoring: 'points', unit: 'boards', tags: ['puzzle', 'action'], card: 'card-portal-routing', css: true, rival: true,
 };
 export const W = 7, H = 6;
 export const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];              // sides: 0 N, 1 E, 2 S, 3 W
@@ -192,9 +192,9 @@ function decoy(rng, cells, i, inD, newPair) {
   return true;
 }
 
-export function create({ rng, players, difficulty = 'normal' }) {
-  const pids = players.map(p => p.pid), solo = pids.length === 1;
-  const racers = solo ? [...pids, CPU] : pids.slice();
+export function create({ rng, players, difficulty = 'normal', rivals = true }) {
+  const pids = players.map(p => p.pid), solo = pids.length === 1, pip = solo && rivals !== false;   // "Rival when alone" off: no Pip
+  const racers = pip ? [...pids, CPU] : pids.slice();
   const stages = STAGES.map(def => makeStage(rng, def, [0]));
   const cpuFlip = CPU_FLIP[difficulty] || CPU_FLIP.normal, peek = difficulty === 'easy' ? 'all' : 'portal';
   let left = GAME_S, over = false, clock = 0;
@@ -247,7 +247,7 @@ export function create({ rng, players, difficulty = 'normal' }) {
   }
   return {
     events,
-    init: () => ({ w: W, h: H, seconds: GAME_S, peek, solo, cpu: solo ? CPU_NAME : null, stages: stages.map(s => ({
+    init: () => ({ w: W, h: H, seconds: GAME_S, peek, solo, cpu: pip ? CPU_NAME : null, stages: stages.map(s => ({
       speed: s.speed, start: s.start, goal: s.goal, gates: s.gates,
       cells: s.cells.map(c => c && { k: c.k, m: c.m, ...(c.k === 'g' ? { gate: c.gate, stem: c.stem, arms: c.arms } : {}), ...(c.k === 'p' ? { twin: c.twin, pair: c.pair } : {}) }),
     })) }),

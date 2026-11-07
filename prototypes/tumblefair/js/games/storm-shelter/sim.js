@@ -15,7 +15,7 @@ export { EVENTS, CARDS, METERS };
 export const meta = {
   id: 'storm-shelter', title: 'Storm Shelter', blurb: 'Keep the shelter warm, dry and fed until the storm passes!',
   how: ['Each beat the storm shows what it will hit: "−2 Roof".', 'Tap ONE card that covers it — the ones that do say "covers it".', 'If any meter hits 0 you all lose. Survive all 10 beats!'],
-  kind: 'ui', min: 1, max: 4, seconds: 75, scoring: 'coop', unit: 'points', tags: ['coop', 'puzzle'], card: 'card-storm-shelter', css: true,
+  kind: 'ui', min: 1, max: 4, seconds: 75, scoring: 'coop', unit: 'points', tags: ['coop', 'puzzle'], card: 'card-storm-shelter', css: true, rival: true,
 };
 export const RULES = { start: 2.5, beat: 7, beats: 10, end: 2, max: 10, begin: 7, hand: 3, early: 0.8, ramp: 3 };
 export const CPU = 'cpu', CPU_NAME = 'Bramble';
@@ -26,6 +26,8 @@ export const CPU = 'cpu', CPU_NAME = 'Bramble';
 export const perBeat = () => 1;
 export const WIND = [0, 2.9, 2.6, 4.7, 6.6];   // [1] = you + Bramble; tuned 2026-11-07 (M4)
 export const windFor = (team, beat) => Math.floor(WIND[team] * Math.min(1, (beat + 1) / (RULES.ramp + 1)) + beat / 4);
+/** Alone with no Bramble ("Rival when alone" off): one card a beat, so about half the wind of a pair. */
+export const windAlone = beat => Math.floor(1.3 * Math.min(1, (beat + 1) / (RULES.ramp + 1)) + beat / 5);
 const clamp = v => Math.max(0, Math.min(RULES.max, v));
 
 /** Apply a card's fx to meters m (array, changed in place) and return the points it actually added (caps count). */
@@ -46,9 +48,10 @@ export function bestCard(m, hand) {
   return pick;
 }
 
-export function create({ rng, players }) {
+export function create({ rng, players, rivals = true }) {
   const pids = players.map(p => p.pid), n = pids.length, solo = n === 1, team = n, handN = RULES.hand;   // WIND[1] is for you + Bramble
-  const seats = solo ? [...pids, CPU] : pids;
+  const bramble = solo && rivals !== false;          // "Rival when alone" off: one card a beat against a gentler wind
+  const seats = bramble ? [...pids, CPU] : pids;
   const order = rng.shuffle(EVENTS.map((_, i) => i)).slice(0, RULES.beats);
   let pile = [];
   const draw = () => { if (!pile.length) pile = rng.shuffle(CARD_IDS.flatMap(id => Array(CARDS[id].w).fill(id))); return pile.pop(); };
@@ -60,7 +63,7 @@ export function create({ rng, players }) {
   function nextBeat() {
     beat++; phase = 'beat'; left = RULES.beat;
     for (const p of seats) play.set(p, []);
-    wind = [0, 0, 0]; for (let k = windFor(team, beat); k > 0; k--) wind[rng.int(0, 2)]--;
+    wind = [0, 0, 0]; for (let k = bramble || !solo ? windFor(team, beat) : windAlone(beat); k > 0; k--) wind[rng.int(0, 2)]--;
   }
   function resolve() {
     const ev = EVENTS[order[beat]], before = m.slice();
@@ -85,7 +88,7 @@ export function create({ rng, players }) {
   const ready = () => pids.every(p => play.get(p).length >= 1);
   return {
     events,
-    init: () => ({ beats: RULES.beats, beat: RULES.beat, per: 1, max: RULES.max, begin: RULES.begin, solo, cpu: solo ? CPU_NAME : null }),
+    init: () => ({ beats: RULES.beats, beat: RULES.beat, per: 1, max: RULES.max, begin: RULES.begin, solo, cpu: bramble ? CPU_NAME : null }),
     act(pid, a, d) {
       if (phase !== 'beat' || !pids.includes(pid)) return;
       if (a !== 'play') return;

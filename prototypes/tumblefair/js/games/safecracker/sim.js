@@ -10,7 +10,7 @@
 export const meta = {
   id: 'safecracker', title: 'Safecracker', blurb: 'Turn the dial until it clicks, then press SET. Open the most safes!',
   how: ['◀ ▶ turn the dial. The lamp gets hotter as you get close.', 'When it says CLICK!, press SET. Three numbers open a safe.', 'Wrong SET jams the dial for a second.'],
-  kind: 'ui', min: 1, max: 4, seconds: 50, scoring: 'points', unit: 'safes', tags: ['action'], card: 'card-safecracker', css: true,
+  kind: 'ui', min: 1, max: 4, seconds: 50, scoring: 'points', unit: 'safes', tags: ['action'], card: 'card-safecracker', css: true, rival: true,
 };
 export const DIAL = 40, LEN = 3, GAME_S = 50, JAM_S = 1.2, MAX_TURN = 5;
 export const CPU_NAME = 'Nimble Nell';
@@ -24,7 +24,7 @@ export const dist = (a, b) => { const d = Math.abs(((a - b) % DIAL + DIAL) % DIA
 export const heatOf = d => d === 0 ? 4 : d <= 2 ? 3 : d <= 5 ? 2 : d <= 9 ? 1 : 0;
 export const HEAT_WORDS = ['Cold', 'Cool', 'Warm', 'Hot!', 'CLICK!'];
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals = true }) {
   const pids = players.map(p => p.pid), solo = pids.length === 1;
   // shared turns: the k-th number is this far (and this way) from the one before, for everyone
   const turns = Array.from({ length: 80 }, () => rng.int(7, 19) * (rng.chance(0.5) ? 1 : -1));
@@ -32,13 +32,13 @@ export function create({ rng, players, difficulty = 'normal' }) {
   const me = new Map(pids.map(pid => { const rot = rng.int(0, DIAL - 1); return [pid, { rot, k: 0, dial: rot, safes: 0, lock: 0, misses: 0, lastAt: 0 }]; }));
   const events = [];
   let left = GAME_S, over = false, t = 0;
-  const cpu = solo ? { k: 0, safes: 0, next: 0 } : null;
+  const cpu = solo && rivals !== false ? { k: 0, safes: 0, next: 0 } : null;   // "Rival when alone" off: no Nell
   const cpuTime = k => (CPU_REACT[difficulty] ?? 1.1) + Math.abs(turns[k % turns.length]) / (CPU_SPEED[difficulty] ?? 8) + rng.range(0, 0.8);
   if (cpu) cpu.next = cpuTime(0);
   const target = p => numAt(p.rot, p.k);
   return {
     events,
-    init: () => ({ dial: DIAL, len: LEN, seconds: GAME_S, solo, cpu: solo ? CPU_NAME : null, jamS: JAM_S, maxTurn: MAX_TURN }),
+    init: () => ({ dial: DIAL, len: LEN, seconds: GAME_S, solo, cpu: cpu ? CPU_NAME : null, jamS: JAM_S, maxTurn: MAX_TURN }),
     act(pid, a, d) {
       const p = me.get(pid); if (over || !p || p.lock > 0) return;
       if (a === 'turn') {

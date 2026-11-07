@@ -22,7 +22,7 @@ import { IN } from '../../shared/protocol.js';
 export const meta = {
   id: 'kitchen-catastrophe', title: 'Kitchen Catastrophe', blurb: 'Grab your ingredients and build every order on the tray, in the right order!',
   how: ['Counters with a ★ are yours: stand on the mat, press A to grab.', 'Bring it to the TRAY and press A when it is NEXT on the order card.', 'Fill enough orders together before the bell!'],
-  kind: 'arena', min: 1, max: 4, seconds: 75, scoring: 'coop', unit: 'items', tags: ['coop', 'action'], card: 'card-kitchen-catastrophe', css: true,
+  kind: 'arena', min: 1, max: 4, seconds: 75, scoring: 'coop', unit: 'items', tags: ['coop', 'action'], card: 'card-kitchen-catastrophe', css: true, rival: true,
   controls: { stick: true, a: 'Grab / Add' }, move: { speed: 5.6, accel: 30, carryMul: 0.92 },
   arena: { shape: 'rect', hw: 7, hd: 5, wall: true }, pitch: 60,
 };
@@ -73,14 +73,14 @@ export function dealStations(rng, pids) {
   return spots.map((spot, k) => ({ spot, item: items[k], own: pids[k % pids.length] })).sort((a, b) => a.spot - b.spot);
 }
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals = true }) {
   const S = RULES, n = players.length, pids = players.map(p => p.pid), events = [];
   const target = Math.max(2, (S.target[n] ?? S.target[4]) + (S.diff[difficulty] ?? 0));
-  const solo = n === 1, stations = dealStations(rng, solo ? [...pids, CPU] : pids);
+  const solo = n === 1, crumb = solo && rivals !== false, stations = dealStations(rng, crumb ? [...pids, CPU] : pids);   // "Rival when alone" off: every counter is yours
   const home = Object.fromEntries(stations.map(s => [s.spot, s.own]));        // who each counter was dealt to
   const bodies = new Map(), P = new Map();
   const cpuSkill = S.cpu[difficulty] ?? S.cpu.normal;
-  const cpu = { body: makeBody(2.2, 1.2, Math.PI), hold: -1, added: 0, think: 0, on: solo };
+  const cpu = { body: makeBody(2.2, 1.2, Math.PI), hold: -1, added: 0, think: 0, on: crumb };
   const cpuMove = { ...meta.move, speed: meta.move.speed * cpuSkill.speed };
   const away = new Map(pids.map(p => [p, 0]));
   players.forEach((p, i) => {

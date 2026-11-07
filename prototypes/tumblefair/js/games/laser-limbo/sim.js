@@ -24,7 +24,7 @@ import { IN } from '../../shared/protocol.js';
 export const meta = {
   id: 'laser-limbo', title: 'Laser Limbo', blurb: 'Jump and duck the sweeping lasers — last one standing!',
   how: ['Lasers sweep the stage. When one is coming, tap DODGE.', 'It hops the orange low beams and ducks the purple high ones for you, at the right moment.', 'Tap when the label says PRESS (the last second). 3 lives — last one standing wins!'],
-  kind: 'arena', min: 1, max: 4, seconds: 60, scoring: 'survival', unit: 'sec', tags: ['action'],
+  kind: 'arena', min: 1, max: 4, seconds: 60, scoring: 'survival', unit: 'sec', tags: ['action'], rival: true,
   controls: { stick: true, a: 'Dodge' }, move: { speed: 5.6, accel: 30, carryMul: 0.4, stunDrag: 3 },
   arena: { shape: 'circle', r: 7, wall: true, posts: [{ x: 0, z: 0, r: 0.9 }] }, pitch: 58, card: 'card-laser-limbo', css: true,
 };
@@ -92,14 +92,14 @@ export function incoming(list, x, z, horizon = RULES.look) {
   return best;
 }
 
-export function create({ rng, players, difficulty = 'normal' }) {
-  const n = players.length, solo = n === 1, bodies = new Map(), spawns = spawnRing(solo ? 2 : n, solo ? 2.8 : 3.4), R = meta.arena.r;
+export function create({ rng, players, difficulty = 'normal', rivals = true }) {
+  const n = players.length, solo = n === 1, sparky = solo && rivals !== false, bodies = new Map(), spawns = spawnRing(sparky ? 2 : n, solo ? 2.8 : 3.4), R = meta.arena.r;   // "Rival when alone" off: no Sparky
   const D = RULES.cpu.miss[difficulty] != null ? difficulty : 'normal';
   players.forEach((p, i) => bodies.set(p.pid, makeBody(spawns[i].x, spawns[i].z, spawns[i].yaw)));
   const fresh = () => ({ prevB: 0, hop: 0, cool: 0, duck: 0, aDuck: false, out: false, outStep: -1, alive: 0, lives: RULES.lives, safe: 0, hopIn: -1 });
   const P = new Map(players.map(p => [p.pid, fresh()]));
   // Sparky: a body of its own, zapped by the same beams, pressing the same DODGE (never in `bodies`: the room sends those)
-  const cpu = solo ? { body: makeBody(spawns[1].x, spawns[1].z, spawns[1].yaw), s: fresh(), plan: new Map(), wander: 0, tx: spawns[1].x, tz: spawns[1].z } : null;
+  const cpu = sparky ? { body: makeBody(spawns[1].x, spawns[1].z, spawns[1].yaw), s: fresh(), plan: new Map(), wander: 0, tx: spawns[1].x, tz: spawns[1].z } : null;
   const bodyOf = id => (id === 'cpu' ? cpu.body : bodies.get(id));
   const stOf = id => (id === 'cpu' ? cpu.s : P.get(id));
   const allIds = () => [...players.map(p => p.pid), ...(cpu ? ['cpu'] : [])];

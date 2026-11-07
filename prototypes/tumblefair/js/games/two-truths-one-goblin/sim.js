@@ -16,7 +16,7 @@ import { makeStall, dealClaims, SIZE } from './cards.js';
 export const meta = {
   id: 'two-truths-one-goblin', title: 'Two Truths, One Goblin', blurb: 'Look at the prize stall, then spot the one claim that is a lie!',
   how: ['Look hard at the prize stall — it is only shown for a few seconds.', 'Then the Goblin makes three claims about it. Two are true, one is a lie.', 'Tap the lie: +2. Your turn as the Goblin? Pick the sneakier lie and fool them!'],
-  kind: 'ui', min: 1, max: 4, seconds: 120, scoring: 'points', unit: 'points', tags: ['social', 'puzzle'], card: 'card-two-truths-one-goblin', css: true,
+  kind: 'ui', min: 1, max: 4, seconds: 120, scoring: 'points', unit: 'points', tags: ['social', 'puzzle'], card: 'card-two-truths-one-goblin', css: true, rival: true,
 };
 export const FIB = 'fib', FIB_NAME = 'Fib the Goblin';
 export const CATCH = 2, FOOL = 2, SHARP = 1, READY_S = 1.5;
@@ -26,9 +26,10 @@ export function timing(n, difficulty = 'normal') {
   return { rounds: n === 1 ? 5 : n === 3 ? 3 : 4, show, guess: 11, reveal: 4 };
 }
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals = true }) {
   const pids = players.map(p => p.pid), n = pids.length, solo = n === 1, T = timing(n, difficulty);
-  const ids = solo ? [...pids, FIB] : pids;
+  const rival = solo && rivals !== false;            // "Rival when alone" off: the Goblin still lies, but Fib keeps no score
+  const ids = rival ? [...pids, FIB] : pids;
   const score = Object.fromEntries(ids.map(k => [k, 0])), speed = Object.fromEntries(pids.map(p => [p, 0]));
   let phase = 'ready', round = -1, left = READY_S, over = false, t = 0;
   let stall = null, deal = null, planted = 0, order = null, cards = null, teller = null, guesses = {}, at = {}, reveal = null;
@@ -54,14 +55,14 @@ export function create({ rng, players, difficulty = 'normal' }) {
     for (const p of right) { gain[p] += CATCH; speed[p] += at[p]; }
     let sharp = null;
     if (right.length && guessers().length >= 2) { sharp = right.slice().sort((a, b) => at[a] - at[b] || pids.indexOf(a) - pids.indexOf(b))[0]; gain[sharp] += SHARP; }
-    gain[teller] += FOOL * guessers().filter(p => guesses[p] != null && guesses[p] !== gob).length;
+    if (teller in gain) gain[teller] += FOOL * guessers().filter(p => guesses[p] != null && guesses[p] !== gob).length;
     for (const k of ids) score[k] += gain[k];
     reveal = { gob, guesses: { ...guesses }, gain, sharp, cards: cards.slice() };
     phase = 'reveal'; left = T.reveal;
   }
 
   return {
-    init: () => ({ rounds: T.rounds, solo, catch: CATCH, fool: FOOL, sharp: SHARP, show: T.show, ...(solo ? { fib: { pid: FIB, name: FIB_NAME } } : {}) }),
+    init: () => ({ rounds: T.rounds, solo, catch: CATCH, fool: FOOL, sharp: SHARP, show: T.show, ...(rival ? { fib: { pid: FIB, name: FIB_NAME } } : {}) }),
     act(pid, a, d) {
       if (!pids.includes(pid) || over) return;
       if (a === 'plant' && phase === 'show' && pid === teller) { if (d === 0 || d === 1) planted = d; return; }

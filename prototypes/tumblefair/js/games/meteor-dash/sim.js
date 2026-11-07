@@ -14,7 +14,7 @@ import { IN } from '../../shared/protocol.js';
 export const meta = {
   id: 'meteor-dash', title: 'Meteor Dash', blurb: 'Stay on the crumbling island while meteors fall — most seconds standing wins!',
   how: ['Stay on the island: every second standing is a point.', 'A red ring = a meteor lands there. Step out of it!', 'Fall in a hole and you pop back a few seconds later.', 'HOP floats you over holes and blasts.'],
-  kind: 'arena', min: 1, max: 4, seconds: 60, scoring: 'points', unit: 'sec', tags: ['action'],
+  kind: 'arena', min: 1, max: 4, seconds: 60, scoring: 'points', unit: 'sec', tags: ['action'], rival: true,
   controls: { stick: true, a: 'Hop' }, move: { speed: 6, accel: 24, stunDrag: 2.2 },
   arena: { shape: 'circle', r: 8, wall: false }, pitch: 56, card: 'card-meteor-dash',
 };
@@ -91,8 +91,8 @@ export function steer(b, meteors, hp, doom, rim, react = 0) {
   return { mx: best.mx, mz: best.mz, hop: danger && best.mx === 0 && best.mz === 0 };
 }
 
-export function create({ rng, players, difficulty = 'normal' }) {
-  const n = players.length, bodies = new Map(), solo = n === 1, spawns = spawnRing(solo ? 2 : n, 3.4);
+export function create({ rng, players, difficulty = 'normal', rivals = true }) {
+  const n = players.length, bodies = new Map(), solo = n === 1, sam = solo && rivals !== false, spawns = spawnRing(sam ? 2 : n, 3.4);   // "Rival when alone" off: no Sam
   players.forEach((p, i) => bodies.set(p.pid, makeBody(spawns[i].x, spawns[i].z, spawns[i].yaw)));
   const hp = new Int8Array(TILES.length).fill(2);           // 2 whole, 1 cracked, 0 gone
   const doom = new Float32Array(TILES.length);              // > 0: seconds until this tile drops (it shakes meanwhile)
@@ -100,7 +100,7 @@ export function create({ rng, players, difficulty = 'normal' }) {
   const newState = () => ({ prevB: 0, hop: 0, hopDur: 1, hopH: 1, cool: 0, stun: 0, falling: false, vy: 0, back: 0, shield: 0, pts: 0, falls: 0 });
   // every runner on the island: the players, and Cinder Sam when you are alone
   const runners = players.map(p => ({ id: p.pid, body: bodies.get(p.pid), s: newState() }));
-  const cpu = solo ? { id: 'cpu', body: makeBody(spawns[1].x, spawns[1].z, spawns[1].yaw), s: newState(), cpu: true, ...(RULES.cpu[difficulty] ?? RULES.cpu.normal) } : null;
+  const cpu = sam ? { id: 'cpu', body: makeBody(spawns[1].x, spawns[1].z, spawns[1].yaw), s: newState(), cpu: true, ...(RULES.cpu[difficulty] ?? RULES.cpu.normal) } : null;
   const cpuMove = cpu ? { ...meta.move, speed: meta.move.speed * cpu.speed } : null;
   if (cpu) runners.push(cpu);
   const byId = new Map(runners.map(r => [r.id, r]));

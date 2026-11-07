@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
-import { meta, create, makeRequest, dealTray, lookOf, starsFor, meets, bestOutfit, maxStars, SLOTS, PARTS, NONE_OK, LEVELS, SHOW_S, VOTE_S, REVEAL_S } from '../js/games/monster-makeover/sim.js';
+import { meta, create, makeRequest, dealTray, lookOf, starsFor, meets, bestOutfit, maxStars, SLOTS, PARTS, NONE_OK, LEVELS, SHOW_S, VOTE_S, REVEAL_S, QUICK } from '../js/games/monster-makeover/sim.js';
 import { monsterSvg } from '../js/games/monster-svg.js';
 import { descOf } from '../js/games/monster-makeover/view.js';
 import { eligible } from '../js/games/index.js';
@@ -13,7 +13,7 @@ const priv = (g, p) => g.priv(p);
 /** Dress each pid with `how(pid, tray, req)` -> outfit, say done, run to the end; votes with `vote(pid, mine, n)`. */
 function play(g, pids, how, vote = (p, mine, n) => (mine + 1) % n) {
   const req = g.init().req;
-  for (const p of pids) { const o = how(p, priv(g, p).tray, req); for (const s of SLOTS) if (o[s] != null && o[s] >= 0) g.act(p, 'wear', { s, i: o[s] }); g.act(p, 'done', true); }
+  for (const p of pids) { const o = how(p, g.tray, req); for (const s of SLOTS) if (o[s] != null && o[s] >= 0) g.act(p, 'wear', { s, i: o[s] }); g.act(p, 'done', true); }
   let t = 0, voted = false;
   while (!g.over && t < meta.seconds + 5) { const st = g.state(); if (st.phase === 'vote' && !voted) { voted = true; for (const p of pids) { const m = priv(g, p).mine; g.act(p, 'vote', vote(p, m, st.show.length)); } } g.step(0.05); t += 0.05; }
   return t;
@@ -23,34 +23,43 @@ const sloppy = (p, tray) => Object.fromEntries(SLOTS.map((s, j) => [s, (p + j) %
 test('a Halloween holiday game, offered only in its season', () => {
   assert.equal(meta.season, 'halloween'); assert.ok(meta.tags.includes('holiday'));
   assert.ok(eligible(3, [], 'halloween').includes(meta.id)); assert.ok(!eligible(3, [], null).includes(meta.id)); assert.ok(eligible(1, [], 'halloween').includes(meta.id));
-  assert.ok(meta.how.length >= 2 && meta.how.length <= 4); assert.match(meta.blurb, /!$/);
-  for (const d of Object.keys(LEVELS)) assert.ok(LEVELS[d].dress + 4 * SHOW_S + VOTE_S + REVEAL_S <= meta.seconds, d);
+  assert.ok(meta.how.length >= 2 && meta.how.length <= 3, 'a short how-to'); assert.match(meta.blurb, /!$/);
+  for (const d of Object.keys(LEVELS)) { assert.ok(LEVELS[d].dress + 4 * SHOW_S + VOTE_S + REVEAL_S <= meta.seconds, d); assert.ok(LEVELS[d].dress >= 36, 'M4: no longer short'); }
 });
 
-test('the request: wishes on different slots, every wish reachable from every tray, a "NO" wish only on Tricky', () => {
+test('the request: wishes on different slots, all reachable from THE tray, which is the same for everyone; a "NO" wish only on Tricky', () => {
   for (const d of ['easy', 'normal', 'hard']) for (let seed = 1; seed <= 40; seed++) {
     const L = LEVELS[d], rng = makeRng(seed), req = makeRequest(rng, L);
     assert.equal(req.wishes.length, L.wishes); assert.equal(new Set(req.wishes.map(w => w.s)).size, L.wishes, 'one wish a slot');
     assert.equal(req.wishes.some(w => w.none), L.no, `${d}: NO wish`);
+    assert.equal(req.style, undefined, 'M4: no style to juggle');
     for (const w of req.wishes) assert.ok(!meets(req.base, w), `${d} ${seed}: the client does not walk in already meeting ${JSON.stringify(w)}`);
-    for (let k = 0; k < 4; k++) {
-      const tray = dealTray(rng, req, L);
-      for (const s of SLOTS) { assert.equal(tray[s].length, Math.min(L.deal, Object.keys(PARTS[s]).length) + (NONE_OK.has(s) ? 1 : 0)); assert.equal(new Set(tray[s]).size, tray[s].length); for (const v of tray[s]) assert.ok(v === 'none' || PARTS[s][v]); }
-      const o = bestOutfit(tray, req), { look, chosen } = lookOf(req, tray, o), st = starsFor(look, chosen, req);
-      assert.equal(st.wishes, req.wishes.length, `${d} ${seed}: all wishes reachable`);
-      assert.ok(st.stars <= maxStars(req));
-    }
+    const tray = dealTray(rng);
+    for (const s of SLOTS) { assert.equal(tray[s].length, Object.keys(PARTS[s]).length + (NONE_OK.has(s) ? 1 : 0)); assert.equal(new Set(tray[s]).size, tray[s].length); }
+    assert.equal(starsFor(lookOf(req, tray, bestOutfit(tray, req)), req), maxStars(req), `${d} ${seed}: all wishes reachable`);
   }
+  const g = mk(3, 2); assert.deepEqual(g.init().tray, g.tray, 'one tray, sent to everyone');
 });
 
-test('stars: one per wish, +1 for three pieces in the style, +2 for five; a slot left alone is not "chosen"', () => {
-  const req = { style: 'cute', wishes: [{ s: 'eyes', v: '3' }, { s: 'hat', any: true }, { s: 'horns', none: true }], base: { fur: 'grey', eyes: '2', horns: 'big', hat: 'none', mouth: 'oh', extra: 'none' } };
-  const look = { fur: 'pink', eyes: '3', horns: 'none', hat: 'bow', mouth: 'smile', extra: 'scarf' }, all = Object.fromEntries(SLOTS.map(s => [s, true]));
-  assert.deepEqual(starsFor(look, all, req), { wishes: 3, styled: 4, stars: 4 });
-  assert.deepEqual(starsFor({ ...look, eyes: '2' }, all, req), { wishes: 2, styled: 5, stars: 4 }, 'a wish missed, but five cute pieces');
-  assert.equal(starsFor(look, { ...all, mouth: false, extra: false }, req).styled, 2);
-  assert.equal(starsFor({ ...look, eyes: '2', mouth: 'tongue' }, all, req).styled, 5);
-  assert.equal(starsFor(req.base, {}, req).stars, 0, 'as it came in: no stars');
+test('stars: one per wish met, nothing else', () => {
+  const req = { wishes: [{ s: 'eyes', v: '3' }, { s: 'hat', any: true }, { s: 'horns', none: true }], base: { fur: 'grey', eyes: '2', horns: 'big', hat: 'none', mouth: 'oh', extra: 'none' } };
+  const look = { fur: 'pink', eyes: '3', horns: 'none', hat: 'bow', mouth: 'smile', extra: 'scarf' };
+  assert.equal(starsFor(look, req), 3); assert.equal(starsFor({ ...look, eyes: '2' }, req), 2); assert.equal(starsFor(req.base, req), 0);
+});
+
+test('M4: the Quick ribbon goes to the FIRST to press DONE with every wish met (not merely the first to finish)', () => {
+  const g = mk(3, 9), req = g.init().req, best = bestOutfit(g.tray, req);
+  g.act(1, 'done', true);                                         // done first, but nothing dressed
+  for (let i = 0; i < 20; i++) g.step(0.05);
+  for (const s of SLOTS) if (best[s] >= 0) { g.act(2, 'wear', { s, i: best[s] }); g.act(3, 'wear', { s, i: best[s] }); }
+  g.act(3, 'done', true); g.step(0.05); g.act(2, 'done', true);
+  assert.equal(g.state().quick, 3);
+  assert.ok(g.events.some(e => e.e === 'quick' && e.pid === 3));
+  g.act(3, 'wear', { s: req.wishes[0].s, i: -1 });                // changing your mind after DONE takes you out of the running
+  assert.equal(g.state().quick, 2);
+  while (!g.over) g.step(0.05);
+  const r = g.result();
+  assert.equal(r.scores[2], maxStars(req) + QUICK + (g.state().reveal.got[2] || 0));
 });
 
 test('what is drawn matches the look (eyes, horns, hat)', () => {
@@ -74,7 +83,7 @@ for (const n of [1, 2, 3, 4]) test(`${n} player(s): dress, mirror, ${n >= 3 ? 'v
   }
 });
 
-test('a careful dresser beats a sloppy one at every difficulty (votes split evenly); your own look cannot get your vote', () => {
+test('a careful dresser beats a sloppy one at every difficulty; your own look (or Stitch) cannot get your vote', () => {
   for (const d of ['easy', 'normal', 'hard']) for (const seed of [1, 2, 3, 4]) {
     const g = mk(2, seed, d);
     play(g, [1, 2], (p, tray, req) => p === 1 ? bestOutfit(tray, req) : sloppy(p, tray));
@@ -88,16 +97,24 @@ test('a careful dresser beats a sloppy one at every difficulty (votes split even
   assert.deepEqual(g.state().voted, []);
   g.act(1, 'vote', (m1 + 1) % 3); g.act(1, 'vote', (m1 + 2) % 3); assert.deepEqual(g.state().voted, [1]);
   while (!g.over) g.step(0.05);
-  assert.equal(Object.values(g.state().reveal?.got || g.result().scores).length >= 1, true);
 });
 
-test('solo: the stars are the score; nonsense taps are refused; same seed + same taps = same game; small state', () => {
-  const g = mk(1, 7), tray = g.priv(1).tray, req = g.init().req;
-  for (const d of [null, { s: 'nose', i: 0 }, { s: 'fur', i: 99 }, { s: 'fur', i: -2 }, { s: 'fur', i: 0.5 }]) g.act(1, 'wear', d);
-  assert.ok(SLOTS.every(s => g.priv(1).outfit[s] === -1));
-  play(g, [1], () => bestOutfit(tray, req));
-  const { look, chosen } = lookOf(req, tray, bestOutfit(tray, req));
-  assert.equal(g.result().scores[1], starsFor(look, chosen, req).stars);
+test('solo: you race Stylist Stitch (CPU) for the ribbon — beat her to it and it is yours; dawdle and she takes it', () => {
+  for (const d of ['easy', 'normal', 'hard']) {
+    const g = mk(1, 7, d), req = g.init().req; assert.equal(g.init().cpu, 'Stylist Stitch');
+    for (const x of [null, { s: 'nose', i: 0 }, { s: 'fur', i: 99 }, { s: 'fur', i: -2 }, { s: 'fur', i: 0.5 }]) g.act(1, 'wear', x);
+    assert.ok(SLOTS.every(s => g.priv(1).outfit[s] === -1));
+    play(g, [1], () => bestOutfit(g.tray, req));                // dressed at once: faster than Stitch
+    assert.equal(g.result().scores[1], maxStars(req) + QUICK, d);
+    assert.ok(g.state().reveal.who.includes('cpu'), 'Stitch walks in the mirror');
+    assert.deepEqual(g.result().order, [[1]]);
+    const h = mk(1, 7, d), best = bestOutfit(h.tray, req);
+    for (const s of SLOTS) if (best[s] >= 0) h.act(1, 'wear', { s, i: best[s] });
+    while (h.state().phase === 'dress' && h.state().left > 3) h.step(0.05);
+    h.act(1, 'done', true); while (!h.over) h.step(0.05);
+    const stitchFull = starsFor(h._cpu.look, req) === maxStars(req);
+    assert.equal(h.result().scores[1], maxStars(req) + (stitchFull ? 0 : QUICK), `${d}: a slow full match gets the ribbon only if Stitch slipped`);
+  }
   const run = () => { const h = mk(4, 12); play(h, [1, 2, 3, 4], (p, t2, r2) => p % 2 ? bestOutfit(t2, r2) : sloppy(p, t2)); return JSON.stringify(h.result()); };
   assert.equal(run(), run());
   const h = mk(4, 12); let max = 0; while (!h.over) { h.step(0.05); max = Math.max(max, JSON.stringify(h.state()).length); }

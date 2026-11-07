@@ -1550,6 +1550,11 @@ export const GAMES = Object.freeze({
    "min": 1,
    "max": 4,
    "seconds": 75,
+   "scoring": "points",
+   "unit": "pts",
+   "tags": [
+    "action"
+   ],
    "controls": {
     "stick": true
    },
@@ -4481,6 +4486,162 @@ export const GAMES = Object.freeze({
    ],
    "season": "winter",
    "card": "card-twinkle-tree",
+   "css": true
+  }
+ },
+ "sled-bash": {
+  "meta": {
+   "id": "sled-bash",
+   "title": "Sled Bash",
+   "blurb": "Slide your sled across the frozen pond and bump everyone into the snowdrifts!",
+   "how": [
+    "The ice is slippery — you slide!",
+    "A = BOOST: lunge into someone to send them spinning.",
+    "Knock a sled into the snow +2. Last on the ice +3.",
+    "The snowdrifts creep in every round."
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 75,
+   "scoring": "points",
+   "unit": "pts",
+   "tags": [
+    "action",
+    "holiday"
+   ],
+   "season": "winter",
+   "controls": {
+    "stick": true,
+    "a": "Boost"
+   },
+   "move": {
+    "speed": 5.2,
+    "accel": 2.6,
+    "stunDrag": 0.75
+   },
+   "arena": {
+    "shape": "circle",
+    "r": 7.4,
+    "wall": false
+   },
+   "pitch": 62,
+   "card": "card-sled-bash",
+   "css": true
+  }
+ },
+ "sleigh-loading": {
+  "meta": {
+   "id": "sleigh-loading",
+   "title": "Sleigh Loading",
+   "blurb": "Catch the presents falling from the sky and load them onto your sleigh!",
+   "how": [
+    "Presents fall from the sky — watch for the shadows!",
+    "A = pick up. Carry it to YOUR sleigh to load it.",
+    "Small 1, big 2 (heavy!), gold 3.",
+    "B = tackle: make a carrier drop their present."
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 64,
+   "scoring": "points",
+   "unit": "pts",
+   "tags": [
+    "action",
+    "holiday"
+   ],
+   "season": "winter",
+   "controls": {
+    "stick": true,
+    "a": "Pick up",
+    "b": "Tackle"
+   },
+   "move": {
+    "speed": 5.4,
+    "accel": 22,
+    "carryMul": 0.85,
+    "slowMul": 0.72,
+    "stunDrag": 2.4
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 7,
+    "hd": 7,
+    "wall": true,
+    "blocks": [
+     {
+      "x": -6.25,
+      "z": 0,
+      "hw": 0.75,
+      "hd": 1.3
+     },
+     {
+      "x": 6.25,
+      "z": 0,
+      "hw": 0.75,
+      "hd": 1.3
+     },
+     {
+      "x": 0,
+      "z": -6.25,
+      "hw": 1.3,
+      "hd": 0.75
+     },
+     {
+      "x": 0,
+      "z": 6.25,
+      "hw": 1.3,
+      "hd": 0.75
+     }
+    ]
+   },
+   "pitch": 60,
+   "card": "card-sleigh-loading",
+   "css": true
+  }
+ },
+ "frosty-freeze-tag": {
+  "meta": {
+   "id": "frosty-freeze-tag",
+   "title": "Frosty Freeze Tag",
+   "blurb": "Run from the Frost — get tagged and you freeze solid until a friend thaws you!",
+   "how": [
+    "Runner? Run! A touch from the Frost freezes you.",
+    "Stand next to a frozen friend to thaw them (+2).",
+    "The Frost scores for every freeze. A = dash / frost breath.",
+    "Everyone is the Frost once."
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 90,
+   "scoring": "points",
+   "unit": "pts",
+   "tags": [
+    "action",
+    "holiday"
+   ],
+   "season": "winter",
+   "controls": {
+    "stick": true,
+    "a": "Dash / Breath"
+   },
+   "move": {
+    "speed": 5.2,
+    "accel": 26,
+    "stunDrag": 3,
+    "boostMul": 1.05,
+    "slowMul": 0.55
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 9,
+    "hd": 6,
+    "wall": true
+   },
+   "pitch": 58,
+   "card": "card-frosty-freeze-tag",
    "css": true
   }
  }

@@ -1375,6 +1375,103 @@ and passwords included); each game keeps its own save on it.
   the second-tab message, the 💬 position + bubbles + markup as text, the wheel's size at 402x684, the away badge, and
   Letter Shot's hoop on screen between the bars and the panel).
 
+## CPU Fairgoers (Expansion 1, M1, 2026-11-07)
+
+A person alone, or two people, can have a whole match: named computer fairgoers sit in the empty seats. **Optional**
+(owner 2026-11-07): there are none unless the host adds them, and a room without them plays exactly as it did before.
+
+- **Lobby:** *Computer players* None / 1 / 2 / 3 (only as many as there are empty seats) and *CPU skill* Family / Normal
+  / Tricky (a separate setting from the game Difficulty, which changes the games themselves). Options `cpus` and
+  `cpuSkill` in `room.js` OPTS. The host's × removes one CPU (and lowers the count). Each CPU gets a name from
+  `CPU_NAMES`, a random look and an in-season costume, all from the room's own seed.
+- **Marked everywhere:** a small dark **CPU** badge on the face of every chip (lobby, board strip, top bar, results,
+  final, the in-game score bar — it stays when narrow phones hide names) and "Name · CPU" over its character.
+- **People come first:** someone joining the lobby takes a CPU's seat at once (it comes back if they leave). Someone
+  joining mid-match waits as before and, at the next minigame, **takes over a CPU seat whole** — its pid, so its
+  tickets, ribbons, board space, points and team carry on under their name (`takeOver` in room.js). People choose the
+  minigame: CPU votes only break a tie among what people voted for. CPUs never host, never count for "everyone
+  skipped / voted", never keep a room open, cannot be vote-kicked (the host removes them), get no coins, never rate.
+- **The board:** `boardMove()` in `js/sim/cpu.js` rolls (or plays a move card / prize card), picks a way at a
+  crossroads (the paid shortcut more often when it is better), and plays every live event at a person's pace: the
+  High Striker is a timed tap with skill-sized error, the shell game is "did it follow the cups" (a skill roll), the
+  tomato toss votes for the leader. It sends the same messages a phone does.
+- **Minigames:** a game has a CPU when its folder has `cpu.js` (`createCpu(c) -> { tick(v) }`; `js/sim/cpu.js` finds it,
+  nothing to register). `createCpuDriver` runs it every 50 ms with exactly what a phone is shown (`g` the public state,
+  `priv` its own private state, the events, `init`, the arena bodies): arena input is queued like a phone's and goes
+  through `stepBody`; ui taps go through `act`. A CPU that throws is benched for that game and logged (`cpu.error`).
+  With CPUs seated, only games that have a CPU are offered (`hasCpu`; `meta.cpu: false` opts a game out).
+- **The kit** `js/games/cpu-kit.js`: `SKILLS` (reaction time, thinking pace, stick push ≤ a person's, aim spread,
+  slip chance, tap timing error, how often it takes the best option), `by(skill, [f, n, t])` for per-game tuning,
+  `thinker` (a held stick and single presses at a human pace), steering (`stickTo`, `stickFrom`, `blend`, `nearest`,
+  `lead`, `wander`), timing (`reacted`, `later`, `readDelay`, `tapTime`, `every`, `once`), error (`noisy`, `slip`,
+  `pickBest`) and social stock (`CAPTIONS`, `WORDS`, `DRAWINGS`/`drawingFor`, `voteFor`). The rule for every CPU: never
+  read what a phone could not see, never be faster than a sharp person (live report #35).
+- **Balance:** `tools/cpu-bench.mjs [ids] --seeds 20` plays each game headless (`simulateGame`, the same driver) with a
+  Normal CPU standing in for a person against CPUs of each skill and prints how often the CPU side wins. Aim: Family
+  ~0.05-0.35, Normal ~0.5, Tricky ~0.6-0.88; co-op games print a success rate that should rise with skill.
+  `tests/cpu-balance.test.js` checks every game (plays to the end at every table size, no errors, Family never beats
+  the reference more than 60%, Tricky not worse than Family) and the averages; `tests/cpu.test.js` checks the room
+  (seating, the board match, the takeover, the vote, and that a no-CPU room is unchanged).
+- Insights: the `match` report carries `cpus` and `cpuSkill`, so the owner can see how often CPUs are used.
+
+## Winter Fair (Expansion 1, M6, 2026-11-07)
+
+Why: visits fell from ~21 a day to 1-4 once Halloween ended (EXPANSION-1.md). A second holiday, built the same way.
+
+- **The season:** `js/shared/seasons.js` has a `winter` row, "Winter Fair", **December 1 to January 6** (the range wraps
+  past New Year; `seasonByDate` already handled that). Halloween is unchanged (October 1-31).
+- **The host's holiday box:** the old "Halloween mode" box is now "<holiday> mode" for whichever holiday is on — the date's
+  one, or a forced one (`r.season || r.dateSeason`), so in December it reads "Winter Fair mode". Ticked = only that
+  holiday's minigames; unticked = they are mixed in.
+- **How the owner previews winter on any day:** open the page with **`?holiday=winter`** (or `?holiday=halloween`,
+  `?holiday=off`; `previewFromUrl` in seasons.js). The page's menus go wintry at once. When that page hosts a room, it
+  sets the room's `holiday` option to that season (the dev/test option that already existed) and shows a **Holiday
+  preview** row in the lobby (By the date / Halloween / Winter Fair / Off), so the whole room — games, reskins, board,
+  intro ribbon — is winter. The costume shop on that page also lets you TRY ON the winter costumes; buying and wearing
+  them still follows the date (the server refuses outside December 1 - January 6). Example:
+  `http://<LAN-IP>:8483/prototypes/tumblefair/?holiday=winter`. Joiners need no flag.
+- **The board:** in winter (`js/client/boardview.js` + `js/client/winter.js` `boardSnow`) snow falls over the board,
+  snowy evergreens stand round its edge, the skirt is snow, and the Mud Puddle pads are icy blue. A board with a painted
+  winter picture uses it (`seasonBackdrops.winter`, same paths as the plain one); one without gets a dusting of snow over
+  its picture and a cooler tint. The feed says it the winter way (`js/client/winter-words.js`: "Whumph! Into a
+  snowdrift", "Sled ride!", "the snow cannon"). 8 winter Wheel of Whatever results and 4 Fair Bulletins
+  (`data/chance.json`, `season: 'winter'`: a jolly gift-giver's present, an icy slip, a toboggan, a snowball swap, a
+  reindeer ride, the cocoa stand, the snowman contest, a Double Die in a stocking; Gift Night, Blizzard, Lantern Parade,
+  Ticket Snow).
+- **Menus:** `body[data-season=winter]` (css/tumblefair.css): a deep winter blue, red buttons, a snowdrift glow and CSS
+  snowflakes (the `.bats.snowfall` layer, hidden in games and with reduced motion). The intro card says "Winter Fair
+  edition" for regular games.
+- **Arena dressing (automatic):** play.js calls `dressWinter` (js/client/winter.js) for every arena game in winter — a
+  pale sky and cold light (tinted, never switched off, restored after), a snow blanket outside the play area, snowmen
+  and snowy evergreens round the edge, instanced snowfall. A view steers it with `winter: { spots, blanket, flakes, y }`
+  or opts out with `winter: false` (the twin of `halloween`).
+- **8 winter-only minigames** (`meta.season: 'winter'`, tag `holiday`, 1-4 players, a computer player when alone):
+  | id | kind | what |
+  |---|---|---|
+  | `frost-giant` | co-op boss (Dragon's Weak Spot family) | Fetch snowballs from the piles, dodge icicles, hop the freeze wave; when it is dizzy each phone shows part of the secret crystal order — call it out and throw. Solo: Pip the snow sprite tosses a snowball at the right crystal now and then (often on Family, rarely on Tricky). |
+  | `cocoa-pour` | timing | Hold to pour, let go on the line; steam hides the last stretch; pots pour steady, speeding up or in glugs; a spill scores 0. Solo: Mallow the cat. |
+  | `snowman-styling` | dress-up + vote | Dress a snowman for the theme card (7 slots x 5), then vote. CPU builders and judges fill small rooms. |
+  | `present-peek` | guessing | A toy under wrapping paper torn off strip by strip; first right answers score most, a wrong tap locks you out. Solo: Pip the elf. |
+  | `twinkle-tree` | memory | Repeat the tree's light pattern (colour + shape + number); it grows each round. Solo: Twinkle. |
+  | `sled-bash` | funny physics | Bump each other off a frozen pond on round sleds. Solo: CPU sledders. |
+  | `sleigh-loading` | grab & collect | Catch falling gifts, carry them to your sleigh, tackle carriers. Solo: a CPU elf. |
+  | `frosty-freeze-tag` | tag | The Frost freezes people into ice statues; friends thaw them. Solo: a CPU Frost. |
+- **Winter reskins (looks only; the plain game is unchanged):** Pin the Tail (snow over every scene, a red frame,
+  flakes), Bumper Bash (an ice rink with candy-cane tubes), Costume Catwalk (snowy stage, red-and-white curtain,
+  coloured lights, snowfall), Size Up (snowy night sky, flakes), Long Drive (snowy course, snow-capped trees, frozen
+  pond, snowfall) and Memory Heist -> **Gift Heist** (the Gift Vault: twelve wintry treasures — the one sim change, a
+  name list chosen by `season`, same rng calls). Apple Bobbing and Bat Swarm were on the wish-list but are
+  Halloween-only games (never offered in winter), so Long Drive and Memory Heist took their places.
+- **12 winter costumes** (`data/cosmetics.json`, tag Winter, `season: 'winter'`, 4 free): Jolly Gift-Giver, Reindeer
+  Romp, Snow Buddy, Workshop Helper, Ice Skater, Cocoa Cozy, Wrapped Present, Snowflake Sparkle, Sled Racer, Holiday
+  Pyjamas, Lantern Caroler, Frost Monarch. Two new hats, `antler_band` and `gift_bow` (avatar-3d/js/chibi2-hats.js,
+  registered as bespoke in avatar-2d/js/parts/chibi2-parts.js so the seeded random roll never hands them out).
+- **Shared winter kit** `js/client/winter.js`: `dressWinter`, `boardSnow`, `snowfall` (3D flakes), `snowOverlay` (DOM
+  flakes for screen games, css/games.css `.wf-snow`), `snowmanGeo`, `treeGeo`, `giftGeo`, `flakeTexture`, `PALETTE`.
+- **Tests:** `tests/winter.test.js` (dates incl. New Year, the preview flag, all 8 games winter-only, costumes
+  date-only, chance + wording, Gift Heist = same game), one test file per new game, and the existing seasons /
+  costumes / halloween-reskins / room tests.
+
 ## What worked / what didn't
 
 - **Round 4 (2026-10-21):** the lobby on a phone could not reach "Change look"/"Costumes" — the join-code box was pinned
@@ -1409,6 +1506,6 @@ From the design document, deliberately left for a later round:
   size and difficulty are not on the lobby screen yet; only mode, rounds and teams are.
 - **Accessibility options:** low motion, adjustable timers, larger text.
 - ~~Accounts~~ — built 2026-10-23, see "Accounts (2026-10-23)".
-- **Bots** to fill empty seats for one- or two-player groups.
+- ~~**Bots** to fill empty seats~~ — built 2026-11-07, see "CPU Fairgoers (Expansion 1, M1)".
 - **More boards** (one starter board), seasonal costumes, achievements.
 - Tuning after real play: Cannonball Catch's difficulty, Meteor Dash's pace, ticket and coin amounts.

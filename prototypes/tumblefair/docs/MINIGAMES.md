@@ -58,6 +58,14 @@ The object `create` returns:
 A game must work for **every** player count from `meta.min` to `meta.max`, including one (solo practice), and must
 end by itself within `meta.seconds`.
 
+## cpu.js (Expansion 1, M1)
+
+`js/games/<id>/cpu.js` gives the game a computer player for CPU fairgoers: `export function createCpu(c) { return { tick(v) {...} } }`,
+built with `js/games/cpu-kit.js` (its header is the contract). It sees only what a phone sees, moves through the same
+input (arena: return `{ mx, mz, b }`) and taps through `v.act(a, d)`. No registration: the server finds the file. A
+game without one is not offered while CPUs are seated (or set `meta.cpu: false` if it can never have one). Check it
+with `node tools/cpu-bench.mjs <id> --seeds 20` (Family rarely beats a Normal player, Tricky usually does).
+
 ## view.js
 
 ```js
@@ -116,6 +124,10 @@ gets the same value as `ctx.season`; the game's `ui` element also carries the cl
   y: groundHeight, mist: false }` from `createView`, or `halloween: false` to dress the arena yourself.
 - **A holiday-only game**: `meta.season: 'halloween'` (it is offered only while the season is on) and `tags: [..., 'holiday']`.
 - Family friendly: spooky-cute, never scary (round faces, smiles, no teeth or blood).
+- **Winter** (Expansion 1 M6): `season === 'winter'` (December 1 - January 6, or `?holiday=winter` to preview). Kit:
+  `js/client/winter.js` — `dressWinter` (automatic for arena games; steer with `winter: {…}` or `winter: false` from
+  createView), `snowfall`, `snowOverlay(ui)` for screen games, `snowmanGeo`, `treeGeo`, `giftGeo`. A winter-only game:
+  `meta.season: 'winter'`. Add a reskinned game's season check to `tests/winter.test.js`.
 
 ## Testing
 

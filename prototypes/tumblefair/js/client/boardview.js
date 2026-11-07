@@ -120,7 +120,7 @@ export async function createBoardView({ stage, def, members, me, assetBase, seas
     if (disposed) return a.dispose();
     a.group.traverse(o => { if (o.isMesh) o.castShadow = true; });
     const p = spot(pid, at.get(pid) || id); a.place(p.x, 0.31, p.z, 0); group.add(a.group); actors.set(pid, a);
-    tags.set(pid, stage.tag(a.group, { text: pid === me ? 'YOU' : m.name, seat: m.seat, height: a.height + 0.3, cls: pid === me ? 'me' : '' }));
+    tags.set(pid, stage.tag(a.group, { text: pid === me ? 'YOU' : m.cpu ? `${m.name} · CPU` : m.name, seat: m.seat, height: a.height + 0.3, cls: pid === me ? 'me' : '' }));
   }
   /** Put everyone where the server says (a fresh page, or after a swap). */
   function sync(view) {

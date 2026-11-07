@@ -456,3 +456,8 @@ body[data-phase=game] .chat-btn { width: 28px; height: 28px; font-size: 13px; op
 .chat-quick .btn.emo { font-size: 22px; min-width: 48px; padding: 4px 6px; }
 .chat-say { display: flex; gap: 6px; }
 .chat-input { flex: 1; min-width: 0; border: 3px solid var(--ink); border-radius: 12px; padding: 8px 10px; font: 700 16px var(--font); background: #fff; }   /* 16px: iOS does not zoom into it */
+
+/* Expansion 1 M1: CPU fairgoers wear a small badge on their face, wherever a chip is drawn */
+.chip.cpu { position: relative; }
+.chip .cpu-tag { position: absolute; left: -3px; bottom: -5px; font: 900 9px/1 system-ui, sans-serif; font-style: normal; letter-spacing: .04em; padding: 2px 4px; border-radius: 6px; background: var(--ink, #222); color: #fff; border: 2px solid #fff; pointer-events: none; }
+.cpu-row .pill[disabled] { opacity: .45; }

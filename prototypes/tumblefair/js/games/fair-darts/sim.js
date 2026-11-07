@@ -18,7 +18,7 @@ import { phoneTime, placeOrder, r1, r2 } from '../toss-kit.js';
 export const meta = {
   id: 'fair-darts', title: 'Fair Darts', blurb: 'Steady your wobbly aim and land darts on the bullseye!',
   how: ['Tap THROW when your wandering aim ring drifts in over the gold bullseye.', 'Bullseye 10, then 5, 3, 2, 1. The last three darts count DOUBLE!', 'Everyone gets the same wobble: best timing wins.'],
-  kind: 'ui', min: 1, max: 4, seconds: 54, scoring: 'points', unit: 'points', tags: ['action'], card: 'card-fair-darts', css: true,
+  kind: 'ui', min: 1, max: 4, seconds: 54, scoring: 'points', unit: 'points', tags: ['action'], card: 'card-fair-darts', css: true, rival: true,
   controls: { a: 'Throw' },
 };
 export const R = 50;                                   // board radius, in board units (the board is drawn 0..100 across)
@@ -52,18 +52,18 @@ export function makePaths(rng, n, L) {
 }
 export const valid = d => d && typeof d === 'object' && Number.isFinite(d.t) && d.t >= 0;
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals = true }) {
   const L = LEVELS[difficulty] || LEVELS.normal, pids = players.map(p => p.pid), solo = pids.length === 1;
   const paths = makePaths(rng, pids.length, L), idx = new Map(pids.map((p, i) => [p, i]));
   const S = Object.fromEntries(pids.map(p => [p, { pts: 0, n: 0, last: null, darts: [], bulls: 0 }]));
   let phase = 'count', left = COUNT_S, el = 0, over = false;
   const events = [];
   // Dead-Eye Dot (alone only): she aims for the calm moment of each dart, a little off by difficulty
-  const hand = CPU_HAND[difficulty] || CPU_HAND.normal, dot = solo ? { pts: 0, n: 0, at: null, darts: [] } : null;
-  const dotPaths = solo ? paths[0] : null;
+  const hand = CPU_HAND[difficulty] || CPU_HAND.normal, dot = solo && rivals !== false ? { pts: 0, n: 0, at: null, darts: [] } : null;
+  const dotPaths = dot ? paths[0] : null;
   return {
     events,
-    init: () => ({ paths, rings: RINGS, r: R, darts: DARTS, set: SET, cool: COOL_S, play: PLAY_S, count: COUNT_S, solo, medals: MEDALS, order: pids, cpu: solo ? CPU_NAME : null }),
+    init: () => ({ paths, rings: RINGS, r: R, darts: DARTS, set: SET, cool: COOL_S, play: PLAY_S, count: COUNT_S, solo, medals: MEDALS, order: pids, cpu: dot ? CPU_NAME : null }),
     act(pid, a, d) {
       if (a !== 'throw' || !S[pid] || phase !== 'play' || over || !valid(d)) return;
       const s = S[pid]; if (s.n >= DARTS) return;

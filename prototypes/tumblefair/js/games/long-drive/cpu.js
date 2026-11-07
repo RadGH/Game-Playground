@@ -6,7 +6,7 @@ import { AIM_STEP, AIM_MAX } from './sim.js';
 
 export function createCpu(c) {
   const sk = c.skill, mem = {}, L = c.init?.level || { power: 1.3, acc: 1.05 }, winds = c.init?.winds || [];
-  const err = () => gauss(c.rng) * sk.tapMs * by(sk, [0.8, 1, 1.05]) / 1000;           // seconds off the ideal moment
+  const err = () => gauss(c.rng) * sk.tapMs * by(sk, [0.95, 1, 1.05]) / 1000;           // seconds off the ideal moment
   return {
     tick(v) {
       const g = v.g; if (!g || !g.go) return;

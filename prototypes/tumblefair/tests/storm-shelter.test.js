@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
-import { meta, create, RULES, EVENTS, CARDS, METERS, applyCard, windFor, perBeat } from '../js/games/storm-shelter/sim.js';
+import { meta, create, RULES, EVENTS, CARDS, METERS, applyCard, windFor, perBeat, CPU } from '../js/games/storm-shelter/sim.js';
 
 const DT = 0.05;
 const make = (n, seed = 3) => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: 10 + i, seat: i, name: 'P' + i })), difficulty: 'normal' });
@@ -68,7 +68,7 @@ for (const n of [1, 2, 3, 4]) test(`${n} player(s): a team that talks it over su
     const h = make(n, seed * 31 + n); run(h, random(h, n, makeRng(seed))); if (h.result().coop.success) lucky++;
   }
   assert.ok(ok >= 15, `talking team survived ${ok}/20`);
-  assert.ok(lucky <= 8, `random team survived ${lucky}/20`);
+  assert.ok(lucky <= (n === 1 ? 14 : 8), `random team survived ${lucky}/20`);   // solo: Bramble plays well, so it carries half the team
 });
 
 test('a meter tops out at 10, and the extra is not credited', () => {
@@ -99,21 +99,40 @@ test('one thing to do: the incoming hit is shown and lands as shown; the beat en
   assert.equal(r[0].played.length, 0); assert.ok(r[0].d.reduce((x, y) => x + y, 0) < 0);
 });
 
-test('hands are private and refill; solo holds 4 and plays 2; playing a third swaps out the oldest pick', () => {
+test('hands are private and refill; everyone (solo too) plays ONE card; tapping another switches, the same takes it back', () => {
   const g = make(1, 8), p = 10;
   while (g.state().ph !== 'beat') g.step(DT);
-  assert.equal(g.priv(p).hand.length, RULES.soloHand); assert.equal(g.init().per, 2);
-  g.act(p, 'play', 0); g.act(p, 'play', 1); g.act(p, 'play', 2); assert.deepEqual(g.priv(p).play, [1, 2]);
-  g.act(p, 'play', 2); assert.deepEqual(g.priv(p).play, [1], 'tap again to take it back');
+  assert.equal(g.priv(p).hand.length, RULES.hand); assert.equal(g.init().per, 1);
+  g.act(p, 'play', 0); g.act(p, 'play', 2); assert.deepEqual(g.priv(p).play, [2]);
+  g.act(p, 'play', 2); assert.deepEqual(g.priv(p).play, [], 'tap again to take it back');
   const st = JSON.stringify(g.state()); assert.ok(!st.includes('hand'));
   const t = make(2, 8); while (t.state().ph !== 'beat') t.step(DT);
-  assert.equal(t.priv(10).hand.length, RULES.hand); t.act(10, 'play', 0); t.act(10, 'play', 1); assert.deepEqual(t.priv(10).play, [1]);
+  t.act(10, 'play', 0); t.act(10, 'play', 1); assert.deepEqual(t.priv(10).play, [1]);
   let r = []; while (!r.length) { t.step(DT); r = t.events.splice(0).filter(e => e.e === 'resolve'); }
   assert.equal(t.priv(10).hand.length, RULES.hand, 'refilled');
 });
 
+test('M4 bug: a new team is no longer flattened in the first beats (avg game was 18 s of 75) — nobody playing still lasts past beat 3', () => {
+  for (const n of [1, 2, 3, 4]) for (let seed = 1; seed <= 10; seed++) {
+    const g = make(n, seed); let beatsLived = 0;
+    while (!g.over) { g.step(DT); for (const e of g.events.splice(0)) if (e.e === 'resolve') beatsLived++; }
+    assert.ok(beatsLived >= 3, `${n}p seed ${seed}: fell after ${beatsLived} beats with nobody playing`);
+  }
+  assert.ok(RULES.beat >= 7 && RULES.start + RULES.beats * RULES.beat + RULES.end <= meta.seconds, 'a whole storm fits the clock');
+});
+
+test('solo: Bramble the computer shelter-mate plays a card every beat, after seeing yours, and is not on the results', () => {
+  const g = make(1, 12); assert.equal(g.init().cpu, 'Bramble');
+  while (g.state().ph !== 'beat') g.step(DT);
+  g.act(10, 'play', 0);
+  let r = []; while (!r.length) { g.step(DT); r = g.events.splice(0).filter(e => e.e === 'resolve'); }
+  assert.deepEqual(r[0].played.map(x => x[0]), [10, CPU]);
+  assert.equal(g.priv(CPU).hand, undefined, 'its hand is not anybody\'s business');
+  run(g, smart(g, 1)); assert.ok(!(CPU in g.result().scores));
+});
+
 test('the wind grows with the team and the storm', () => {
-  assert.ok(windFor(1, 0) >= 1); assert.ok(windFor(4, 0) > windFor(2, 0)); assert.ok(windFor(3, 10) > windFor(3, 0));
+  assert.ok(windFor(4, 5) > windFor(2, 5)); assert.ok(windFor(3, 9) > windFor(3, 0)); assert.ok(windFor(4, 0) < windFor(4, RULES.ramp), 'builds up');
 });
 
 test('same seed, same plays, same storm', () => {

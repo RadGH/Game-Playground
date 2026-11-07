@@ -171,11 +171,11 @@ export const UI_BOTS = {
     const a = mlAnswer(g.ms, g.q, 1, 0.01), i = (P.pid + g.round) % 4 === 0 ? (a + 1) % g.ms.length : a;
     P.send({ t: 'act', a: 'pick', d: { i: Math.max(0, i), ms: 1200 + (P.pid % 3) * 500 } });
   },
-  // monster-makeover: dresses the best its tray allows (or a slot short), says done, then votes for the next look along
+  // monster-makeover: dresses every wish from the shared tray (some players skip one), says done, then votes for the next look along
   'monster-makeover': P => {
-    const g = P.last.s?.g, k = P.last.phase, me = P.last.gp?.d; if (!g || !k || !me?.tray) return;
-    const init = k.mmInit || (k.mmInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
-    if (g.phase === 'dress' && !k.mmDressed) { k.mmDressed = true; const o = mmBest(me.tray, init.req); mmSlots.forEach((s, j) => { if (o[s] >= 0 && (j + P.pid) % 5) P.send({ t: 'act', a: 'wear', d: { s, i: o[s] } }); }); P.send({ t: 'act', a: 'done', d: true }); }
+    const g = P.last.s?.g, k = P.last.phase, me = P.last.gp?.d; if (!g || !k || !me?.outfit) return;
+    const init = k.mmInit || (k.mmInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init?.tray) return;
+    if (g.phase === 'dress' && !k.mmDressed) { k.mmDressed = true; const o = mmBest(init.tray, init.req); mmSlots.forEach((s, j) => { if (o[s] >= 0 && (j + P.pid) % 5) P.send({ t: 'act', a: 'wear', d: { s, i: o[s] } }); }); P.send({ t: 'act', a: 'done', d: true }); }
     if (g.phase === 'vote' && !k.mmVoted && me.mine != null && me.mine >= 0) { k.mmVoted = true; P.send({ t: 'act', a: 'vote', d: (me.mine + 1) % g.show.length }); }
   },
   // ---- round 12 new games, batch 3 (flood-rush, monster-rampage, zombie-survival are arena games) ----
@@ -401,11 +401,10 @@ export const UI_BOTS = {
   'pin-the-tail': P => { const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'guess' || !k || k.ptR === g.round) return; k.ptR = g.round; P.send({ t: 'act', a: 'pin', d: [30 + (P.pid % 4) * 25, 50] }); P.send({ t: 'act', a: 'done' }); },
   // size-up: one answer a question (by pid and round)
   'size-up': P => { const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'q' || !k || k.suR === g.round) return; k.suR = g.round; P.send({ t: 'act', a: 'pick', d: { i: (P.pid + g.round) % g.ids.length, ms: 600 } }); },
-  // storm-shelter: each beat votes the first choice and plays its first card(s) once (the private hand says how many)
+  // storm-shelter: each beat plays its first card once (M4: one card each, solo too)
   'storm-shelter': P => {
     const g = P.last.s?.g, k = P.last.phase; if (g?.ph !== 'beat' || !k || k.ssB === g.beat) return;
-    k.ssB = g.beat; P.send({ t: 'act', a: 'vote', d: 0 }); P.send({ t: 'act', a: 'play', d: 0 });
-    if (P.room.members.filter(m => m.seat != null).length === 1) P.send({ t: 'act', a: 'play', d: 1 });
+    k.ssB = g.beat; P.send({ t: 'act', a: 'play', d: 0 });
   },
   // defuse-together (M4: taps only): the holder calls the clue, the reader who has the line sends it, the holder cuts what it was sent
   'defuse-together': P => {
@@ -438,10 +437,10 @@ export const UI_BOTS = {
     for (let j = 0; j < 6; j++) P.send({ t: 'act', a: 'tap', d: (P.pid * 7 + g.round * 3 + j * 5) % 36 });
     P.send({ t: 'act', a: 'done', d: true });
   },
-  // two-truths-one-goblin: the Teller says Ready at once; guessers pick a card (by pid and round) once a round
+  // two-truths-one-goblin (M4): the Teller plants the second lie while the stall shows; guessers pick a card (by pid and round) once a round
   'two-truths-one-goblin': P => {
     const g = P.last.s?.g, k = P.last.phase; if (!g || !k) return;
-    if (g.phase === 'prep' && g.teller === P.pid && k.tgP !== g.round) { k.tgP = g.round; P.send({ t: 'act', a: 'ready' }); }
+    if (g.phase === 'show' && g.teller === P.pid && k.tgP !== g.round) { k.tgP = g.round; P.send({ t: 'act', a: 'plant', d: 1 }); }
     if (g.phase === 'guess' && g.teller !== P.pid && k.tgG !== g.round) { k.tgG = g.round; P.send({ t: 'act', a: 'guess', d: (P.pid + g.round) % 3 }); }
   },
   // auction-of-chaos: bids a little on each lot (by pid and lot, never more than it has) and locks in

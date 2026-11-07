@@ -14,7 +14,7 @@
 export const meta = {
   id: 'odd-one-out', title: 'Odd One Out', blurb: 'One picture is different. Spot it and tap it, fast!',
   how: ['Every grid has ONE picture that is a little different.', 'It might be turned, flipped, smaller, an outline, or a look-alike.', 'Tap it to get the next grid. Grids grow as you go!', 'A wrong tap freezes you for a second. Most points wins.'],
-  kind: 'ui', min: 1, max: 4, seconds: 48, scoring: 'points', unit: 'points', tags: ['puzzle', 'action'], card: 'card-odd-one-out', css: true,
+  kind: 'ui', min: 1, max: 4, seconds: 48, scoring: 'points', unit: 'points', tags: ['puzzle', 'action'], card: 'card-odd-one-out', css: true, rival: true,
 };
 export const READY_S = 3, PLAY_S = 40, END_S = 3, WRONG_S = 1, PUZZLES = 150;
 export const LOCK_SLACK = 0.35, CPU_NAME = 'Spotty Sue';
@@ -80,7 +80,7 @@ const groupsOf = (pids, score) => {
   return [...groups.keys()].sort((a, b) => b - a).map(k => groups.get(k));
 };
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals = true }) {
   const pids = players.map(p => p.pid), solo = pids.length === 1;
   const diff = KINDS[difficulty] ? difficulty : 'normal';
   const puzzles = makePuzzles(rng, diff);
@@ -89,10 +89,10 @@ export function create({ rng, players, difficulty = 'normal' }) {
   let phase = 'ready', left = READY_S, t = 0, over = false;
   const events = [];
   const C = CPU[diff], cpuIn = n => C.base + n * n * C.perCell + rng.range(0, C.jit);
-  const cpu = solo ? { at: 0, score: 0, next: cpuIn(puzzles[0].n) } : null;
+  const cpu = solo && rivals !== false ? { at: 0, score: 0, next: cpuIn(puzzles[0].n) } : null;
   return {
     events,
-    init: () => ({ puzzles, solo, diff, play: PLAY_S, wrong: WRONG_S, medals: MEDALS[diff], cpu: solo ? CPU_NAME : null }),
+    init: () => ({ puzzles, solo, diff, play: PLAY_S, wrong: WRONG_S, medals: MEDALS[diff], cpu: cpu ? CPU_NAME : null }),
     act(pid, a, d) {
       if (a !== 'tap' || phase !== 'play' || !pids.includes(pid) || !d || typeof d !== 'object') return;
       const { k, i } = d, P = puzzles[at[pid]];

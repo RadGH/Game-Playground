@@ -19,7 +19,7 @@ import { IN } from '../../shared/protocol.js';
 export const meta = {
   id: 'pillow-fight', title: 'Pillow Fight', blurb: 'Bop everyone off the giant bed with your pillow — the more they are hit, the further they fly!',
   how: ['A swings your pillow at whoever is in front.', 'Every bop raises their wobble %: they fly further.', 'Bop someone off the bed: +1. Only a bop sends you over.', 'B hops out of the way.'],
-  kind: 'arena', min: 1, max: 4, seconds: 60, scoring: 'points', unit: 'pts', tags: ['action'],
+  kind: 'arena', min: 1, max: 4, seconds: 60, scoring: 'points', unit: 'pts', tags: ['action'], rival: true,
   controls: { stick: true, a: 'Swing', b: 'Hop' }, move: { speed: 5.6, accel: 18, stunDrag: 1.5 },
   arena: { shape: 'rect', hw: 6.95, hd: 5.05, wall: true }, pitch: 56, card: 'card-pillow-fight', css: true,     // hw/hd = the bed's edge + a body radius: walking stops at the edge
 };
@@ -41,9 +41,10 @@ const r2 = v => Math.round(v * 100) / 100;
 const knockSpeed = w => RULES.push * (1 + RULES.pushPer * w);
 const OPEN = { ...meta.arena, wall: false };          // how a bopped (or falling) body moves: nothing stops it at the edge
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals = true }) {
   const D = RULES.wobble[difficulty] ? difficulty : 'normal';
-  const n = players.length, solo = n === 1, bodies = new Map(), spawns = spawnRing(n, solo ? 0 : 2.6);
+  const n = players.length, solo = n === 1, sleepy = solo && rivals !== false, bodies = new Map(),   // sleepy: "Rival when alone" off = no sleepwalkers
+    spawns = spawnRing(n, solo ? 0 : 2.6);
   players.forEach((p, i) => bodies.set(p.pid, makeBody(spawns[i].x, spawns[i].z, spawns[i].yaw)));
   const P = new Map(players.map(p => [p.pid, { prevB: 0, cool: 0, hopCool: 0, hop: 0, stun: 0, wob: 0, pts: 0, kos: 0, falls: 0, falling: false, vy: 0, back: 0, ghost: 0, by: -1, byAt: -99, teeter: 0 }]));
   let sleepers = [], sid = 0, sleepIn = RULES.sleep.first, time = meta.seconds, el = 0, over = false;
@@ -161,7 +162,7 @@ export function create({ rng, players, difficulty = 'normal' }) {
         }
       }
       // solo: sleepwalkers climb on and shuffle at you
-      if (solo) {
+      if (sleepy) {
         const me = players[0].pid, b = bodies.get(me), s = P.get(me), S = RULES.sleep;
         sleepIn -= dt;
         if (sleepIn <= 0 && sleepers.filter(x => !x.falling).length < S.max[D]) {
@@ -209,7 +210,7 @@ export function create({ rng, players, difficulty = 'normal' }) {
       const sc = {}, wb = {};
       for (const p of players) { const s = P.get(p.pid); sc[p.pid] = s.pts; wb[p.pid] = Math.round(s.wob); }
       const g = { sc, wb, left: Math.ceil(time) };
-      if (solo) g.sl = sleepers.map(s => [s.id, r2(s.x), r2(s.z), r2(s.y), r2(s.yaw), Math.round(s.wob), s.stun > 0 ? 1 : 0]);
+      if (sleepy) g.sl = sleepers.map(s => [s.id, r2(s.x), r2(s.z), r2(s.y), r2(s.yaw), Math.round(s.wob), s.stun > 0 ? 1 : 0]);
       return g;
     },
     get over() { return over; },

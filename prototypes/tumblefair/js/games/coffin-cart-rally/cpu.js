@@ -28,7 +28,7 @@ export function createCpu(c) {
         const spot = T.spots[i]; if (Math.abs(lat - spot.lat) > 1.3 || g.h[i] === '0') return;
         if (mem.hopFor === i + ':' + Math.floor(g.t / 2)) return;
         const eta = d * (loop.L / N) / Math.max(1.5, sp);
-        if (eta < 0.3 + (sk.level === 0 ? 0.15 : 0)) { mem.hopFor = i + ':' + Math.floor(g.t / 2); if (!slip(sk, c.rng, 0.8)) mem.hopAt = v.t + Math.max(0, gauss(c.rng) * sk.tapMs / 1000 + (sk.level === 0 ? 0.08 : 0)); }
+        if (eta < 0.3 + (sk.level === 0 ? 0.15 : 0)) { mem.hopFor = i + ':' + Math.floor(g.t / 2); if (!slip(sk, c.rng, 0.8)) mem.hopAt = v.t + Math.max(0, gauss(c.rng) * sk.tapMs / 1000 + (sk.level === 0 ? 0.04 : 0)); }
       });
       if (mem.hopAt != null && v.t >= mem.hopAt) { b |= A; mem.hopAt = null; }
       const beside = [...v.bodies].some(([p, o]) => p !== c.pid && Math.hypot(o.x - me.x, o.z - me.z) < 1.4) || (g.cpu || []).some(o => Math.hypot(o[1] - me.x, o[2] - me.z) < 1.4);

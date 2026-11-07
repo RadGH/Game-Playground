@@ -19,9 +19,9 @@ export function createCpu(c) {
         const T = bucket ? BUCKETS[Math.floor(c.rng() * 2)] : CENTER, D = Math.hypot(T.x - mat.x, T.z - mat.z);
         let d = D;
         if (!bucket) { let lo = 0, hi = D; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (m + rollDistance(0.6 + m * L.roll, COURSE.roll, COURSE.lin) < D) lo = m; else hi = m; } d = (lo + hi) / 2; }
-        d = noisy(d, by(sk, [0.9, 0.6, 0.5]), sk, c.rng);
+        d = noisy(d, by(sk, [0.75, 0.6, 0.5]), sk, c.rng);
         const p = Math.max(0.03, Math.min(1, (d - carryFor(0)) / 10));
-        const held = p * L.period / 2 + gauss(c.rng) * sk.tapMs / 1000;
+        const held = p * L.period / 2 + gauss(c.rng) * sk.tapMs / 1000 * by(sk, [0.55, 0.75, 0.85]);   // you watch the ring, so the release is closer than a blind tap
         const yaw = noisy(Math.atan2(T.x - mat.x, T.z - mat.z), 0.09, sk, c.rng);
         mem.plan = { yaw, ticks: Math.max(1, Math.round(held / 0.05)), at: v.t + 0.5 + sk.react * (1 + c.rng()), held: 0 };
       }

@@ -8,7 +8,7 @@ import { pond } from './sim.js';
 export function createCpu(c) {
   const sk = c.skill, think = thinker(c), mem = {};
   let PD = null;
-  const look = by(sk, [1.6, 2.4, 3.0]), carry = 0.1;
+  const look = by(sk, [1.8, 2.4, 3.0]), carry = 0.1;
   function headingScore(t, me, ang) {
     const dx = Math.sin(ang), dz = Math.cos(ang), ox = me.x + me.vx * carry, oz = me.z + me.vz * carry;
     let s = 0;

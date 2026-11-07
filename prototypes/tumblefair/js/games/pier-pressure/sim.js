@@ -17,7 +17,7 @@ import { BY_ID, speciesIn } from '../fish-species.js';
 export const meta = {
   id: 'pier-pressure', title: 'Pier Pressure', blurb: 'Hook the fish, dodge the junk, and land the most before the whistle!',
   how: ['Tap to cast. A fish nibbles, then BITES: tap then!', 'Tap too soon and it swims off.', 'Junk floating up? Tap before it reaches your hook!', 'Snagged? Tap tap tap to untangle.'],
-  kind: 'ui', min: 1, max: 4, seconds: 62, scoring: 'points', unit: 'pts', tags: ['action'], card: 'card-pier-pressure', css: true,
+  kind: 'ui', min: 1, max: 4, seconds: 62, scoring: 'points', unit: 'pts', tags: ['action'], card: 'card-pier-pressure', css: true, rival: true,
 };
 export const COUNT_S = 3, PLAY_S = 55, END_S = 2;
 export const LAG_S = 0.7, AHEAD_S = 0.15;
@@ -50,9 +50,10 @@ export function tapResult(v, t) {
 export const newLane = () => ({ st: 0, v: null, vid: 0, until: 0, taps: 0, pts: 0, n: 0, junk: 0, streak: 0, best: null, last: -9 });
 // st: 0 ready to cast, 1 line in (waiting on v), 2 snagged (taps to go), 3 a short pause (just landed / freed / scared)
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals = true }) {
   const D = LEVELS[difficulty] ? difficulty : 'normal', L = LEVELS[D];
-  const pids = players.map(p => p.pid), solo = pids.length === 1, ids = solo ? [...pids, CPU] : pids;
+  // solo = alone WITH Skipper Pebble; "Rival when alone" off (rivals false): your lane only, for the most points
+  const pids = players.map(p => p.pid), solo = pids.length === 1 && rivals !== false, ids = solo ? [...pids, CPU] : pids;
   const lanes = new Map(ids.map(id => [id, newLane()])), events = [];
   const cpuRng = rng.fork();                     // Skipper Pebble's choices never shift the players' fish
   let phase = 'count', left = COUNT_S, el = 0, over = false, cpuAt = null;

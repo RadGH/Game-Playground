@@ -20,7 +20,7 @@ export const meta = {
   kind: 'arena', min: 1, max: 4, seconds: 75, scoring: 'points', unit: 'laps', tags: ['action', 'holiday'], season: 'halloween',
   controls: { stick: true, a: 'Hop', b: 'Lid slam' },
   move: { mode: 'car', speed: 7.0, accel: 3.2, turn: 3.7, grip: 7, boostMul: 1.5, slowMul: 0.55, stunDrag: 2.4 },
-  arena: { shape: 'rect', hw: 11, hd: 10, wall: true }, pitch: 70, card: 'card-coffin-cart-rally', css: true,
+  arena: { shape: 'rect', hw: 11, hd: 10, wall: true }, pitch: 70, card: 'card-coffin-cart-rally', css: true, rival: true,
 };
 
 /** The crypt layouts: a polygon whose corners are rounded off by `r` (metres, before SCALE). Start = middle of the longest side. */
@@ -106,14 +106,15 @@ export function handAt(ph, period, t) {
   return u < RULES.warn ? 1 : u < RULES.warn + RULES.up ? 2 : 0;
 }
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals = true }) {
   const track = makeTrack(rng.int(0, VARIANTS - 1), difficulty), { loop, at } = track, { N } = loop, LAPS = track.laps, W = RULES.W;
   const arena = { shape: 'rect', hw: track.hw, hd: track.hd, wall: true, segs: track.segs };
   const period = RULES.period[difficulty] ?? RULES.period.normal;
   // every crack's beat: its own phase, so the hands never all come up at once
   const spots = track.spots.map((s, i) => ({ ...s, ph: r2(rng.range(0, period) + i * 0.37) }));
   const gates = track.gates.map((g, i) => ({ ...g, ph: r2(rng.range(0, RULES.gatePeriod) + i * 0.9) }));
-  const solo = players.length === 1;
+  // solo = alone WITH Rattles and Mossy; "Rival when alone" off (rivals false): you race the clock on your own
+  const solo = players.length === 1 && rivals !== false;
   const racers = players.map(p => ({ id: p.pid, pid: p.pid, cpu: false }));
   if (solo) racers.push({ id: -1, cpu: true, name: 'Rattles', lane: 0.7 }, { id: -2, cpu: true, name: 'Mossy', lane: -0.7 });
   const bodies = new Map(), R = new Map();

@@ -18,7 +18,7 @@ export const meta = {
   kind: 'arena', min: 1, max: 4, seconds: 70, scoring: 'points', unit: 'points', tags: ['action'],
   controls: { stick: true, a: 'Punch', b: 'Block' },
   move: { speed: 4.6, accel: 24, stunDrag: 3.2, slowMul: 0.45, boostMul: 2.3 },
-  arena: { shape: 'rect', hw: 4, hd: 4, wall: true }, pitch: 56, card: 'card-ring-a-ding-rumble', css: true,
+  arena: { shape: 'rect', hw: 4, hd: 4, wall: true }, pitch: 56, card: 'card-ring-a-ding-rumble', css: true, rival: true,
 };
 
 export const RULES = {
@@ -38,8 +38,9 @@ const r2 = v => Math.round(v * 100) / 100;
 // Round 12: which hall the bout is in (looks only: the mat, ropes, skirt and crowd colours) — from the seed, so the rng and
 // the rules are untouched. The names and colours live in view.js VENUES; the sim only says which one.
 export const VENUE_COUNT = 5;
-export function create({ seed = 0, rng, players, difficulty = 'normal' }) {
-  const solo = players.length === 1, A = meta.arena;
+export function create({ seed = 0, rng, players, difficulty = 'normal', rivals = true }) {
+  // solo = alone WITH Bolster; "Rival when alone" off (rivals false): nobody to box, so the bout ends at once
+  const solo = players.length === 1 && rivals !== false, A = meta.arena;
   const ids = players.map(p => p.pid); if (solo) ids.push(-1);
   const spots = ids.length === 2 ? [{ x: -1.8, z: 0, yaw: Math.PI / 2 }, { x: 1.8, z: 0, yaw: -Math.PI / 2 }] : spawnRing(ids.length, 2.5);
   const bodies = new Map(), Fs = new Map();

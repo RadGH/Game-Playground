@@ -82,7 +82,7 @@ export function createView(ctx) {
   let G = null, lastSeeker = undefined;
   function say(text, cls = '', ms = 1500) { juice.say(text, ms, cls); }
   function myLine(g) {
-    if (me == null) return g.ph === 'hide' ? 'The hiders are hiding…' : g.ph === 'seek' ? (g.sk != null ? `${nameOf(g.sk)} is seeking!` : 'Lamplighter Lou is seeking!') : 'Round over';
+    if (me == null) return g.ph === 'hide' ? 'The hiders are hiding…' : g.ph === 'seek' ? (g.sk != null ? `${nameOf(g.sk)} is seeking!` : g.np ? 'Lamplighter Lou is seeking!' : 'Peek out for points!') : 'Round over';
     const seeking = g.sk === me;
     if (g.ph === 'reveal') return 'Round over!';
     if (seeking) return g.ph === 'hide' ? 'You are the SEEKER — eyes shut…' : '🏮 SEEK! Lantern finds anyone in the open · A = look inside';
@@ -114,7 +114,7 @@ export function createView(ctx) {
       } else if (npcs.size) { for (const N of npcs.values()) { N.tag?.remove(); N.a?.dispose(); } npcs.clear(); }
     },
     event(ev) {
-      if (ev.e === 'round') { say(ev.npc ? `Round ${ev.r}: hide from Lamplighter Lou!` : ev.seeker === me ? `Round ${ev.r}: YOU seek!` : `Round ${ev.r}: ${nameOf(ev.seeker)} seeks — HIDE!`, ev.seeker === me ? 'good' : '', 2000); ctx.sfx('pick'); }
+      if (ev.e === 'round') { say(ev.npc ? `Round ${ev.r}: hide from Lamplighter Lou!` : ev.seeker == null ? 'Hide, then peek out for points!' : ev.seeker === me ? `Round ${ev.r}: YOU seek!` : `Round ${ev.r}: ${nameOf(ev.seeker)} seeks — HIDE!`, ev.seeker === me ? 'good' : '', 2000); ctx.sfx('pick'); }
       else if (ev.e === 'seek') { say(ev.seeker === me ? 'Ready or not… GO!' : 'Here they come!', '', 1300); ctx.sfx('trap'); }
       else if (ev.e === 'in') { if (ev.pid === me) ctx.sfx('pick'); }
       else if (ev.e === 'nospot') { if (ev.pid === me) { ctx.sfx('bad'); say('Get right next to a spot', 'bad', 1000); } }

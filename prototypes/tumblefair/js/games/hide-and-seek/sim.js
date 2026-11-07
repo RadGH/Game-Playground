@@ -14,7 +14,7 @@ const HW = 9, HD = 7;
 export const meta = {
   id: 'hide-and-seek', title: 'Hide & Peek', blurb: 'Climb into a barrel and stay hidden — or carry the lantern and find everyone!',
   how: ['Hiders: run to a barrel, crate or stall and press A to climb in.', 'B peeks out for +1 — if the lantern does not catch you.', 'Seeker: the lantern spots anyone out in the open. A looks inside a spot.', 'Found: +2 to the seeker. Hidden at the bell: +3.'],
-  kind: 'arena', min: 1, max: 4, seconds: 86, scoring: 'points', unit: 'points', tags: ['action'], card: 'card-hide-and-seek', css: true,
+  kind: 'arena', min: 1, max: 4, seconds: 86, scoring: 'points', unit: 'points', tags: ['action'], card: 'card-hide-and-seek', css: true, rival: true,
   controls: { stick: true, a: 'Hide / Look', b: 'Peek' }, move: { speed: 5.4, accel: 30, stunDrag: 4 },
   arena: { shape: 'rect', hw: HW, hd: HD, wall: true }, pitch: 60,
 };
@@ -61,13 +61,15 @@ export function inBeam(sx, sz, yaw, x, z, len, half) {
 /** Who seeks next: fewest turns seeking, then fewest points, then seat order. */
 export const nextSeeker = (players, turns, pts) => [...players].sort((a, b) => (turns[a.pid] - turns[b.pid]) || (pts[a.pid] - pts[b.pid]) || (a.seat - b.seat))[0].pid;
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals = true }) {
   const D = RULES.beam[difficulty] ? difficulty : 'normal', [BEAM, HALF] = RULES.beam[D];
   const n = players.length, solo = n === 1, { spots, arena } = makeLayout(rng);
   const bodies = new Map(), events = [];
   players.forEach(p => bodies.set(p.pid, makeBody(0, 0, 0)));
   const P = new Map(players.map(p => [p.pid, { prevB: 0, pts: 0, turns: 0, role: 'hide', spot: -1, peek: 0, peekCool: 0, beamT: 0, found: false, stun: 0, lookCool: 0, peeks: 0, finds: 0, hidden: 0 }]));
-  const rounds = solo ? 2 : n === 2 ? 2 : 3;
+  // "Rival when alone" off (rivals false): no Lou and no Peekers — one round of hiding and peeking for points
+  const stand = !solo || rivals !== false;
+  const rounds = solo ? (stand ? 2 : 1) : n === 2 ? 2 : 3;
   // solo stand-ins: Lamplighter Lou seeks in round 1, three Peekers hide in round 2. Same shape as a player.
   let npcs = [];
   let round = 0, phase = 'hide', left = RULES.hide, seeker = null, over = false, el = 0, order = [];
@@ -88,12 +90,12 @@ export function create({ rng, players, difficulty = 'normal' }) {
       else { const a = Math.PI / 4 + k * Math.PI * 2 / Math.max(1, ring.length); b.x = r2(Math.sin(a) * 1.6); b.z = r2(Math.cos(a) * 1.6); b.yaw = Math.atan2(b.x, b.z); b.flags = 0; }
       b.vx = b.vz = 0; b.y = 0;
     });
-    if (solo && round === 1) npcs.push({ id: 1, role: 'seek', x: 0, z: 0, y: 0, vx: 0, vz: 0, yaw: 0, flags: F.FROZEN, lookCool: 0, stun: 0, plan: rng.shuffle(spots.map(s => s.i)), looked: new Set() });
-    if (solo && round === 2) {
+    if (solo && stand && round === 1) npcs.push({ id: 1, role: 'seek', x: 0, z: 0, y: 0, vx: 0, vz: 0, yaw: 0, flags: F.FROZEN, lookCool: 0, stun: 0, plan: rng.shuffle(spots.map(s => s.i)), looked: new Set() });
+    if (solo && stand && round === 2) {
       const free = rng.shuffle(spots.map(s => s.i)).slice(0, 3);
       free.forEach((i, k) => npcs.push({ id: 10 + k, role: 'hide', x: spots[i].x, z: spots[i].z, y: 0, vx: 0, vz: 0, yaw: 0, flags: F.FROZEN, spot: i, peek: 0, peekCool: 1 + k * 1.3, beamT: 0, found: false, hidden: 1, next: 2 + rng.range(0, 3) }));
     }
-    events.push({ e: 'round', r: round, seeker, npc: seeker == null });
+    events.push({ e: 'round', r: round, seeker, npc: seeker == null && npcs.length > 0 });
   }
   function climbIn(h, i) { const sp = spots[i]; h.s.spot = i; h.b.x = sp.x; h.b.z = sp.z; h.b.vx = h.b.vz = 0; h.b.flags |= F.FROZEN; h.s.peek = 0; events.push({ e: 'in', pid: h.pid, npc: h.npc?.id, i }); }
   function climbOut(h) {

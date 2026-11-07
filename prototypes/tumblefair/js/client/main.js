@@ -9,7 +9,9 @@ import { createBoardView, SPACE_LOOK } from './boardview.js';
 import { createEventDock, ITEMS } from './boardevents.js';   // round 12: the board's live events
 import { createPlay } from './play.js';
 import { loadAvatarData, portrait, costumes, RACES, RACE_NAMES } from './avatars.js';
-import { SEASONS, seasonByDate, seasonName, inSeason } from '../shared/seasons.js';
+import { SEASONS, seasonByDate, seasonName, inSeason, previewFromUrl } from '../shared/seasons.js';
+import { winterWords } from './winter-words.js';
+const PREVIEW = previewFromUrl(location.search);   // M6: ?holiday=winter previews a season (lobby row + costume try-on)
 import { qrSvg, joinUrl } from './qr.js';
 import { h, esc } from './gamehud.js';
 import { createEditor } from './editor.js';
@@ -60,8 +62,9 @@ function setSeason(id) {
   document.body.dataset.season = id || '';
   document.querySelector('.bats')?.remove();
   if (id === 'halloween') { const b = document.createElement('div'); b.className = 'bats'; b.innerHTML = '<i></i><i></i><i></i>'; document.body.append(b); }
+  if (id === 'winter') { const b = document.createElement('div'); b.className = 'bats snowfall'; b.innerHTML = '<i></i>'.repeat(14); document.body.append(b); }   // M6: snowflakes (same layer rules as the bats)
 }
-setSeason(seasonByDate());
+setSeason(PREVIEW !== undefined ? (PREVIEW === 'off' ? null : PREVIEW) : seasonByDate());
 const myGames = createMyGames({ net, games: GAMES, reasons: RATE_REASONS, sfx: n => sfx(n) });
 const fb = installFeedback({ stage, net, getS: () => S });            // for tests and the console; fb.open() = the form (round 7: "Tell us more")
 tally('page_view', { device: deviceKind(), invite: !!q.get('code'), display: q.get('display') === '1' });
@@ -219,8 +222,9 @@ async function showLobby() {
         ${(r.opts.cpus || 0) > 0 ? `<div class="row opts"><span>CPU skill</span>${[['family', 'Family'], ['normal', 'Normal'], ['tricky', 'Tricky']].map(([v, t]) => `<button class="pill${(r.opts.cpuSkill || 'normal') === v ? ' on' : ''}" data-act="opt" data-key="cpuSkill" data-value="${v}" ${host ? '' : 'disabled'}>${t}</button>`).join('')}
         <span class="est">${{ family: 'Easy to beat — good with kids', normal: 'About as good as a casual player', tricky: 'Sharp, but never perfect' }[r.opts.cpuSkill || 'normal']}</span></div>` : ''}`; })()}
       <div class="row opts"><span>Difficulty</span>${[['easy', 'Family'], ['normal', 'Normal'], ['hard', 'Tricky']].map(([v, t]) => `<button class="pill${r.opts.difficulty === v ? ' on' : ''}" data-act="opt" data-key="difficulty" data-value="${v}" ${host ? '' : 'disabled'}>${t}</button>`).join('')}</div>
-      ${r.dateSeason && r.opts.mode !== 'golf' ? `<div class="row opts"><label class="check"><input type="checkbox" data-act="holidaymode" ${r.opts.holidayMode ? 'checked' : ''} ${host ? '' : 'disabled'}> <b>${esc(seasonName(r.dateSeason))} mode</b></label>
-        <span class="est">${r.opts.holidayMode ? `Only ${esc(seasonName(r.dateSeason))} minigames` : `${esc(seasonName(r.dateSeason))} games are mixed in with the rest this month`}</span></div>` : ''}
+      ${PREVIEW !== undefined && host && r.opts.mode !== 'golf' ? `<div class="row opts"><span>Holiday preview</span>${[['auto', 'By the date'], ...SEASONS.map(x => [x.id, x.name]), ['off', 'Off']].map(([v, t]) => `<button class="pill${(r.opts.holiday || 'auto') === v ? ' on' : ''}" data-act="opt" data-key="holiday" data-value="${v}">${esc(t)}</button>`).join('')}</div>` : ''}
+      ${(r.season || r.dateSeason) && r.opts.mode !== 'golf' ? `<div class="row opts"><label class="check"><input type="checkbox" data-act="holidaymode" ${r.opts.holidayMode ? 'checked' : ''} ${host ? '' : 'disabled'}> <b>${esc(seasonName(r.season || r.dateSeason))} mode</b></label>
+        <span class="est">${r.opts.holidayMode ? `Only ${esc(seasonName(r.season || r.dateSeason))} minigames` : `${esc(seasonName(r.season || r.dateSeason))} games are mixed in with the rest right now`}</span></div>` : ''}
       ${r.opts.mode === 'golf' ? '' : `<div class="row opts"><span>Minigames</span><button class="pill on" data-act="pool">${r.opts.pool?.length ? `${r.opts.pool.length} picked` : `All ${Object.values(GAMES).filter(g => inSeason(g.meta, r.season)).length}`}</button>${host ? '<span class="est">tap to choose</span>' : ''}</div>`}
       <div class="lobby-go${host ? '' : ' guest'}">${host ? `<button class="btn big primary" data-act="start">${n < 2 ? 'Start (solo practice)' : 'Start the game'}</button>` : `<p class="note">${me?.wait ? 'The seats are full. You will join when one frees up.' : 'Waiting for the host to start…'}</p>`}
       ${me?.display ? '<button class="btn small" data-act="swap" data-to="play">Play instead</button>' : host ? '' : '<button class="btn small" data-act="swap" data-to="watch">Just watch instead</button>'}
@@ -284,6 +288,7 @@ function dropBoard() { S.board?.dispose(); S.board = null; dock.clear(); }
 /** One line on the ticker (the newest on the bottom; two lines at most). */
 function feed(text, pid = null, cls = '') {
   if (!text) return;
+  if (S.room?.season === 'winter') text = winterWords(text);       // M6: "Splat" -> a snowdrift on the winter board
   const f = S.bd.feed || (S.bd.feed = []); f.push({ text, pid, cls, n: (S.bd.feedN = (S.bd.feedN || 0) + 1) }); while (f.length > 2) f.shift();
 }
 function showBoard() {
@@ -404,7 +409,7 @@ function showIntro() {
   const pm = S.pm, m = GAMES[pm.game].meta, me = mine(), can = me?.seat != null && pm.players.some(p => p.pid === me.pid);
   const ctl = m.kind === 'arena' ? (isTouch() ? `Left thumb: move.${m.controls?.a ? ` Big button: ${m.controls.a}.` : ''}${m.controls?.b ? ` Small button: ${m.controls.b}.` : ''}` : `WASD or arrows: move.${m.controls?.a ? ` Space: ${m.controls.a}.` : ''}${m.controls?.b ? ` E: ${m.controls.b}.` : ''}`) : 'Tap your choices on this screen.';
   setScreen('intro', `<div class="panel intro-card"><img src="${ART}${m.card}.webp" alt="" onerror="this.remove()">
-    ${pm.season === 'halloween' && !m.season ? '<p class="season-ribbon halloween">Halloween edition</p>' : ''}<h1 class="shout">${esc(m.title)}</h1><p class="blurb">${esc(m.blurb)}</p>
+    ${pm.season && !m.season ? `<p class="season-ribbon ${esc(pm.season)}">${esc(seasonName(pm.season))} edition</p>` : ''}<h1 class="shout">${esc(m.title)}</h1><p class="blurb">${esc(m.blurb)}</p>
     <ul>${m.how.map(l => `<li>${btnText(esc(l), m.controls, { html: true })}</li>`).join('')}</ul><p class="ctl">${esc(ctl)}</p>${pm.difficulty && S.room.match?.mode === 'endless' ? `<p class="note">Difficulty: <b>${esc(pm.difficulty)}</b></p>` : ''}
     ${can ? `<button class="btn big primary" data-act="skip">${S.skips.includes(me.pid) ? 'Ready ✓' : "I'm ready"}</button>` : '<p class="note">Watching this one.</p>'}
     <p class="note">Starts when everyone is ready (or in <b class="count">${left()}</b>) · ${S.skips.length}/${pm.players.length} ready</p></div>`);
@@ -518,6 +523,7 @@ net.on('wallet', () => { S.me = net.me; });
 net.on('room', r => {
   setSeason((r.match?.mode ?? r.opts?.mode) === 'golf' ? null : (r.season ?? r.dateSeason ?? null));   // no Halloween menus in Golf mode (owner)
   // a host's last minigame list comes back with them (round 5)
+  if (PREVIEW !== undefined && r.phase === 'lobby' && r.host === r.you && S.previewFor !== r.code) { S.previewFor = r.code; net.send({ t: 'opt', key: 'holiday', value: PREVIEW }); }   // M6 preview
   if (r.phase === 'lobby' && r.host === r.you && S.poolFor !== r.code) { S.poolFor = r.code; try { const v = JSON.parse(localStorage.getItem('tumblefair.pool') || '[]').filter(id => GAMES[id]); if (v.length && !r.opts.pool?.length) net.send({ t: 'opt', key: 'pool', value: v }); } catch {} }
   const first = !S.room; S.room = r;
   if (r.match?.board) { Object.assign(S.bd.tickets, r.match.board.tickets); Object.assign(S.bd.ribbons, r.match.board.ribbons); S.bd.pid = r.match.board.pid; S.bd.mods = r.match.board.bulletin && r.match.board.bulletin.id !== 'quiet' ? (r.match.board.bulletin.short || r.match.board.bulletin.title.replace(/!$/, '')) : ''; if (r.match.board.bulletin) S.bd.modsInfo = { title: r.match.board.bulletin.title, short: r.match.board.bulletin.short, text: r.match.board.bulletin.text, round: r.match.board.bulletin.round ?? r.match.round }; if (r.match.board.items) S.bd.items = r.match.board.items; S.bd.sub = S.bd.sub || r.match.board.sub; if (r.match.board.hands) S.bd.hands = r.match.board.hands; if (r.match.board.ask && !S.bd.ask) S.bd.ask = r.match.board.ask; S.board?.sync(r.match.board); }
@@ -644,7 +650,7 @@ function openShop() {
       <div class="row head"><h2>Costumes <span class="coins">${ICON.coin}${S.me.coins}</span></h2><button class="btn small primary" data-close="1">Done</button></div>
       <div class="shop-sel"><b>${esc(c.name)}</b><span>${on ? 'You are wearing this.' : own ? 'Yours. Tap Wear to put it on.' : `Trying it on. Costs ${c.price} coins.`}</span>${act}</div>
       <p class="note">Tap any costume to try it on. Costumes are only for show; win coins by finishing matches.</p>
-      <div class="costumes">${costumes().filter(x => inSeason(x, seasonByDate())).sort((a, b) => !!b.season - !!a.season).map(x => { const o = S.me.owned.includes(x.id), w = S.me.costume === x.id; return `<button class="costume${w ? ' on' : ''}${o ? ' own' : ''}${x.id === sel ? ' sel' : ''}" data-id="${x.id}" ${!o && S.me.coins < x.price ? 'data-poor="1"' : ''}><img src="${portrait({ look: S.me.look, costume: x.id })}" alt="">${x.tag ? `<i class="tag t-${esc(x.tag.toLowerCase())}">${esc(x.tag)}</i>` : ''}<b>${esc(x.name)}</b><span>${w ? 'Wearing' : o ? 'Owned' : `${ICON.coin}${x.price}`}</span></button>`; }).join('')}</div>
+      <div class="costumes">${costumes().filter(x => inSeason(x, seasonByDate()) || (PREVIEW && x.season === PREVIEW)).sort((a, b) => !!b.season - !!a.season).map(x => { const o = S.me.owned.includes(x.id), w = S.me.costume === x.id; return `<button class="costume${w ? ' on' : ''}${o ? ' own' : ''}${x.id === sel ? ' sel' : ''}" data-id="${x.id}" ${!o && S.me.coins < x.price ? 'data-poor="1"' : ''}><img src="${portrait({ look: S.me.look, costume: x.id })}" alt="">${x.tag ? `<i class="tag t-${esc(x.tag.toLowerCase())}">${esc(x.tag)}</i>` : ''}<b>${esc(x.name)}</b><span>${w ? 'Wearing' : o ? 'Owned' : `${ICON.coin}${x.price}`}</span></button>`; }).join('')}</div>
       </div>`;
   };
   el.addEventListener('click', e => {

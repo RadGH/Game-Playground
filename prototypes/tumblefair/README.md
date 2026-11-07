@@ -1432,7 +1432,7 @@ Why: visits fell from ~21 a day to 1-4 once Halloween ended (EXPANSION-1.md). A 
   `http://<LAN-IP>:8483/prototypes/tumblefair/?holiday=winter`. Joiners need no flag.
 - **The board:** in winter (`js/client/boardview.js` + `js/client/winter.js` `boardSnow`) snow falls over the board,
   snowy evergreens stand round its edge, the skirt is snow, and the Mud Puddle pads are icy blue. A board with a painted
-  winter picture uses it (`seasonBackdrops.winter`, same paths as the plain one); one without gets a dusting of snow over
+  winter picture uses it (`seasonBackdrops.winter`, same paths as the plain one: the Fairground Loop has a snowy repaint by Codex, `assets/art/board-fairground-loop-winter.webp`); one without (the Moonlit Pier) gets a dusting of snow over
   its picture and a cooler tint. The feed says it the winter way (`js/client/winter-words.js`: "Whumph! Into a
   snowdrift", "Sled ride!", "the snow cannon"). 8 winter Wheel of Whatever results and 4 Fair Bulletins
   (`data/chance.json`, `season: 'winter'`: a jolly gift-giver's present, an icy slip, a toboggan, a snowball swap, a

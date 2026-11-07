@@ -12,6 +12,7 @@ import { GAMES, loadView } from '../games/metas.js';
 import { createActor, portrait } from './avatars.js';
 import { createServerClock, createTrack } from './interp.js';
 import { dressArena } from './halloween.js';
+import { dressWinter } from './winter.js';
 import { btnText } from './buttons.js';
 
 
@@ -68,7 +69,8 @@ export async function createPlay({ stage, net, controls, intro, members, me, uiR
   const view = mod.createView(ctx) || {};
   if (disposed) { view.dispose?.(); }
   // a season's shared arena dressing (js/client/halloween.js); a view may steer it with `halloween: {…}` or opt out with `false`
-  const dress = arena && ctx.season === 'halloween' && view.halloween !== false && !disposed ? dressArena(ctx, view.halloween || {}) : null;
+  const dress = !arena || disposed ? null : ctx.season === 'halloween' && view.halloween !== false ? dressArena(ctx, view.halloween || {})
+    : ctx.season === 'winter' && view.winter !== false ? dressWinter(ctx, view.winter || {}) : null;   // M6: snow, snowmen and snowfall (js/client/winter.js)
 
   function start() { live = true; if (arena && playing) controls.set({ stick: true, ...meta.controls }); view.start?.(); }
   function snap(msg) {

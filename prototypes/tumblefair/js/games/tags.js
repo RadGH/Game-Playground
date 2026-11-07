@@ -39,6 +39,9 @@ export const GAME_KINDS = Object.freeze({
   'pumpkin-fling': ['aim'], 'monster-line-up': ['reaction', 'guess'], 'monster-makeover': ['create'],
   'broomstick-bumpers': ['brawl'], 'witchs-sweep': ['collect', 'dodge'], 'slime-slingers': ['aim', 'brawl'],
   'prize-shelf': ['memory'], 'pair-panic': ['memory', 'reaction'], 'order-up': ['memory'],
+  // Winter Fair (Expansion 1, M6)
+  'frost-giant': ['boss', 'dodge'], 'cocoa-pour': ['aim'], 'snowman-styling': ['create'], 'present-peek': ['guess', 'reaction'], 'twinkle-tree': ['memory'],
+  'sled-bash': ['brawl'], 'sleigh-loading': ['collect'], 'frosty-freeze-tag': ['dodge'],
 });
 
 export const kindsOf = id => GAME_KINDS[id] || [];

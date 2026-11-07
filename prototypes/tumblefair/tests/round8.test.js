@@ -3,15 +3,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { world, withBots } from './helpers.js';
 import { GAMES } from '../js/games/index.js';
-import { effectiveSeason, SEASON_IDS } from '../js/shared/seasons.js';
+import { effectiveSeason, SEASON_IDS, seasonByDate } from '../js/shared/seasons.js';
 
 test('"Holiday games only": every vote offers only holiday minigames while there are enough of them', () => {
-  const w = world({ seed: 11 });                                   // the fake clock is in January 1970: no holiday by date
+  const w = world({ seed: 11 });                                   // the fake clock is January 1 1970: the Winter Fair by date since M6 (2026-11-07)
   const host = withBots(w.phone()); host.send({ t: 'create' });
   const b = withBots(w.phone()); b.send({ t: 'join', code: host.room.code });
   host.send({ t: 'opt', key: 'holiday', value: 'only' }); host.send({ t: 'opt', key: 'mode', value: 'marathon' }); host.send({ t: 'opt', key: 'rounds', value: 3 });
   assert.equal(host.room.opts.holiday, 'only');
-  assert.equal(host.room.season, SEASON_IDS[0], 'out of season, "only" switches the first holiday on');
+  assert.equal(host.room.season, seasonByDate(new Date(0)) || SEASON_IDS[0], '"only" = the date\'s holiday, else the first one');
   host.send({ t: 'start' });
   const votes = [];
   assert.ok(w.run(20 * 60 * 1000, () => { const p = host.last.phase; if (p?.phase === 'vote' && !votes.includes(p)) votes.push(p); return host.got.some(m => m.t === 'phase' && m.phase === 'final'); }));
@@ -20,7 +20,8 @@ test('"Holiday games only": every vote offers only holiday minigames while there
 });
 
 test('"only" with too few holiday games fills the vote with regular ones', () => {
-  const holiday = Object.keys(GAMES).filter(id => GAMES[id].meta.season), regular = Object.keys(GAMES).filter(id => !GAMES[id].meta.season);
+  const s0 = seasonByDate(new Date(0)) || SEASON_IDS[0];            // the season "only" picks on the fake clock
+  const holiday = Object.keys(GAMES).filter(id => GAMES[id].meta.season === s0), regular = Object.keys(GAMES).filter(id => !GAMES[id].meta.season);
   const w = world({ seed: 12 });
   const host = withBots(w.phone()); host.send({ t: 'create' });
   host.send({ t: 'opt', key: 'holiday', value: 'only' }); host.send({ t: 'opt', key: 'mode', value: 'marathon' }); host.send({ t: 'opt', key: 'shortlist', value: 3 });

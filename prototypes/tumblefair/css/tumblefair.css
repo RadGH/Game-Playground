@@ -265,6 +265,21 @@ body[data-season=halloween] #screen.title::before, body[data-season=halloween] #
 body[data-phase=game] .bats, body[data-phase=board] .bats, body[data-phase=intro] .bats { display: none; }
 .costume { margin-top: 6px; } .costume .tag { top: -9px; right: auto; left: 50%; transform: translateX(-50%); font-size: 9px; padding: 2px 6px; white-space: nowrap; }
 .costume .tag.t-halloween { background: #ff8a1a; }
+/* ---- Winter Fair (Expansion 1, M6): menus in snow (body[data-season=winter]); .snowfall reuses the bats' layer rules ---- */
+body[data-season=winter] { --bg: #1f4a78; }
+body[data-season=winter] .panel { background: #f6fbff; border-color: #16324f; box-shadow: 0 7px 0 #16324f; }
+body[data-season=winter] .btn.primary { background: #e8322a; color: #fff; }
+body[data-season=winter] .pill.on, body[data-season=winter] .mode.on { background: #bfe3ff; }
+body[data-season=winter] #screen.title::before, body[data-season=winter] #screen.lobby::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background: radial-gradient(ellipse at 50% 120%, rgba(255, 255, 255, .5) 0 30%, transparent 31%), linear-gradient(180deg, rgba(10, 30, 60, .45), rgba(31, 74, 120, 0) 50%); }
+.bats.snowfall i { width: 9px; height: 9px; border-radius: 50%; background: #fff; clip-path: none; opacity: .85; top: -12px; left: calc(var(--x, 50) * 1%); animation: snowfall 11s linear infinite; }
+.bats.snowfall i:nth-child(1) { --x: 4; } .bats.snowfall i:nth-child(2) { --x: 12; animation-delay: -3s; width: 6px; height: 6px; } .bats.snowfall i:nth-child(3) { --x: 19; animation-delay: -7s; }
+.bats.snowfall i:nth-child(4) { --x: 27; animation-delay: -1s; width: 7px; height: 7px; } .bats.snowfall i:nth-child(5) { --x: 34; animation-delay: -9s; } .bats.snowfall i:nth-child(6) { --x: 42; animation-delay: -5s; width: 5px; height: 5px; }
+.bats.snowfall i:nth-child(7) { --x: 50; animation-delay: -2s; } .bats.snowfall i:nth-child(8) { --x: 57; animation-delay: -8s; width: 6px; height: 6px; } .bats.snowfall i:nth-child(9) { --x: 64; animation-delay: -4s; }
+.bats.snowfall i:nth-child(10) { --x: 71; animation-delay: -10s; width: 7px; height: 7px; } .bats.snowfall i:nth-child(11) { --x: 79; animation-delay: -6s; } .bats.snowfall i:nth-child(12) { --x: 86; animation-delay: -3.5s; width: 5px; height: 5px; }
+.bats.snowfall i:nth-child(13) { --x: 92; animation-delay: -7.5s; } .bats.snowfall i:nth-child(14) { --x: 97; animation-delay: -0.5s; width: 6px; height: 6px; }
+@keyframes snowfall { from { transform: translate(0, 0); } 50% { transform: translate(18px, 52vh); } to { transform: translate(-6px, 106vh); } }
+.costume .tag.t-winter { background: #2f8ad8; }
 /* ---- the look editor (round 6): a side panel / bottom sheet; the camera frames your character in the rest ---- */
 .modal.editor, .modal.side { padding: 0; background: none; display: block; overscroll-behavior: contain; }
 .modal.side .panel.sheet, .modal.editor .panel.sheet { min-height: 100%; box-shadow: none; display: grid; align-content: start; gap: 8px; }

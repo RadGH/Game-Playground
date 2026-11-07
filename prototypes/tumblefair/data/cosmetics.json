@@ -1858,6 +1858,455 @@
    "price": 200,
    "tag": "Halloween",
    "season": "halloween"
+  },
+  {
+   "id": "cos_giftgiver",
+   "kind": "costume",
+   "outfit": {
+    "hat": {
+     "id": "bobble_hat",
+     "color": "#d8231f",
+     "color2": "#ffffff"
+    },
+    "top": {
+     "id": "coat",
+     "color": "#d8231f",
+     "color2": "#ffffff"
+    },
+    "bottom": {
+     "id": "pants",
+     "color": "#d8231f"
+    },
+    "shoes": {
+     "id": "boots",
+     "color": "#22222a"
+    },
+    "extras": {
+     "id": "blush",
+     "color": "#ff9aa8"
+    },
+    "cape": {
+     "id": "fur_mantle",
+     "color": "#ffffff"
+    },
+    "accessory": {
+     "id": "none"
+    }
+   },
+   "name": "Jolly Gift-Giver",
+   "price": 150,
+   "tag": "Winter",
+   "season": "winter"
+  },
+  {
+   "id": "cos_reindeer",
+   "kind": "costume",
+   "outfit": {
+    "hat": {
+     "id": "antler_band",
+     "color": "#c8221c",
+     "color2": "#a0703a"
+    },
+    "top": {
+     "id": "hoodie",
+     "color": "#8a5a32",
+     "color2": "#e8d4b0"
+    },
+    "bottom": {
+     "id": "leggings",
+     "color": "#8a5a32"
+    },
+    "shoes": {
+     "id": "boots",
+     "color": "#3a2a1a"
+    },
+    "extras": {
+     "id": "blush",
+     "color": "#ff6a6a"
+    },
+    "cape": {
+     "id": "none"
+    },
+    "accessory": {
+     "id": "none"
+    }
+   },
+   "name": "Reindeer Romp",
+   "price": 0,
+   "tag": "Winter",
+   "season": "winter"
+  },
+  {
+   "id": "cos_snowbuddy",
+   "kind": "costume",
+   "outfit": {
+    "hat": {
+     "id": "top_hat",
+     "color": "#22222a"
+    },
+    "top": {
+     "id": "puffer",
+     "color": "#ffffff",
+     "color2": "#e8eef6"
+    },
+    "bottom": {
+     "id": "snow_trousers",
+     "color": "#ffffff"
+    },
+    "shoes": {
+     "id": "snow_boots",
+     "color": "#22222a"
+    },
+    "extras": {
+     "id": "none"
+    },
+    "cape": {
+     "id": "none"
+    },
+    "accessory": {
+     "id": "scarf",
+     "color": "#ff8a1a"
+    }
+   },
+   "name": "Snow Buddy",
+   "price": 60,
+   "tag": "Winter",
+   "season": "winter"
+  },
+  {
+   "id": "cos_workshop",
+   "kind": "costume",
+   "outfit": {
+    "hat": {
+     "id": "wizard",
+     "color": "#2f9a4a"
+    },
+    "top": {
+     "id": "tunic",
+     "color": "#2f9a4a",
+     "color2": "#c8221c"
+    },
+    "bottom": {
+     "id": "leggings",
+     "color": "#c8221c"
+    },
+    "shoes": {
+     "id": "pointed",
+     "color": "#2f9a4a"
+    },
+    "extras": {
+     "id": "none"
+    },
+    "cape": {
+     "id": "none"
+    },
+    "accessory": {
+     "id": "scarf_striped",
+     "color": "#c8221c"
+    }
+   },
+   "name": "Workshop Helper",
+   "price": 0,
+   "tag": "Winter",
+   "season": "winter"
+  },
+  {
+   "id": "cos_skater",
+   "kind": "costume",
+   "outfit": {
+    "hat": {
+     "id": "ear_muffs",
+     "color": "#ffffff",
+     "color2": "#7fd0ff"
+    },
+    "top": {
+     "id": "sweater",
+     "color": "#7fd0ff",
+     "color2": "#ffffff"
+    },
+    "bottom": {
+     "id": "pleated_skirt",
+     "color": "#2f6fb0"
+    },
+    "shoes": {
+     "id": "knee_boots",
+     "color": "#ffffff"
+    },
+    "extras": {
+     "id": "none"
+    },
+    "cape": {
+     "id": "none"
+    },
+    "accessory": {
+     "id": "scarf_striped",
+     "color": "#7fd0ff"
+    }
+   },
+   "name": "Ice Skater",
+   "price": 80,
+   "tag": "Winter",
+   "season": "winter"
+  },
+  {
+   "id": "cos_cocoa",
+   "kind": "costume",
+   "outfit": {
+    "hat": {
+     "id": "beanie",
+     "color": "#a0603a"
+    },
+    "top": {
+     "id": "cardigan",
+     "color": "#a0603a",
+     "color2": "#f2e0c8"
+    },
+    "bottom": {
+     "id": "pyjama_trousers",
+     "color": "#c8221c"
+    },
+    "shoes": {
+     "id": "slippers",
+     "color": "#f2e0c8"
+    },
+    "extras": {
+     "id": "none"
+    },
+    "cape": {
+     "id": "none"
+    },
+    "accessory": {
+     "id": "scarf_cowl",
+     "color": "#f2e0c8"
+    }
+   },
+   "name": "Cocoa Cozy",
+   "price": 0,
+   "tag": "Winter",
+   "season": "winter"
+  },
+  {
+   "id": "cos_present",
+   "kind": "costume",
+   "outfit": {
+    "hat": {
+     "id": "gift_bow",
+     "color": "#ffd23f",
+     "color2": "#ffe680"
+    },
+    "top": {
+     "id": "tunic",
+     "color": "#e8322a",
+     "color2": "#ffd23f"
+    },
+    "bottom": {
+     "id": "pants",
+     "color": "#e8322a"
+    },
+    "shoes": {
+     "id": "shoes",
+     "color": "#ffd23f"
+    },
+    "extras": {
+     "id": "none"
+    },
+    "cape": {
+     "id": "none"
+    },
+    "accessory": {
+     "id": "none"
+    }
+   },
+   "name": "Wrapped Present",
+   "price": 70,
+   "tag": "Winter",
+   "season": "winter"
+  },
+  {
+   "id": "cos_snowflake",
+   "kind": "costume",
+   "outfit": {
+    "hat": {
+     "id": "circlet",
+     "color": "#bfe6ff"
+    },
+    "top": {
+     "id": "sequin_top",
+     "color": "#bfe6ff",
+     "color2": "#ffffff"
+    },
+    "bottom": {
+     "id": "party_skirt",
+     "color": "#7fd0ff"
+    },
+    "shoes": {
+     "id": "soft_boots",
+     "color": "#ffffff"
+    },
+    "extras": {
+     "id": "star_mark",
+     "color": "#7fd0ff"
+    },
+    "cape": {
+     "id": "shoulder_cape",
+     "color": "#ffffff"
+    },
+    "accessory": {
+     "id": "none"
+    }
+   },
+   "name": "Snowflake Sparkle",
+   "price": 120,
+   "tag": "Winter",
+   "season": "winter"
+  },
+  {
+   "id": "cos_sledder",
+   "kind": "costume",
+   "outfit": {
+    "hat": {
+     "id": "beanie",
+     "color": "#ff8a1a"
+    },
+    "top": {
+     "id": "puffer",
+     "color": "#2f6fb0",
+     "color2": "#ff8a1a"
+    },
+    "bottom": {
+     "id": "snow_trousers",
+     "color": "#22324a"
+    },
+    "shoes": {
+     "id": "snow_boots",
+     "color": "#ff8a1a"
+    },
+    "extras": {
+     "id": "none"
+    },
+    "cape": {
+     "id": "none"
+    },
+    "accessory": {
+     "id": "goggles"
+    }
+   },
+   "name": "Sled Racer",
+   "price": 60,
+   "tag": "Winter",
+   "season": "winter"
+  },
+  {
+   "id": "cos_pyjamas",
+   "kind": "costume",
+   "outfit": {
+    "hat": {
+     "id": "bobble_hat",
+     "color": "#2f9a4a",
+     "color2": "#ffffff"
+    },
+    "top": {
+     "id": "pyjama_top",
+     "color": "#c8221c",
+     "color2": "#2f9a4a"
+    },
+    "bottom": {
+     "id": "pyjama_trousers",
+     "color": "#c8221c"
+    },
+    "shoes": {
+     "id": "slippers",
+     "color": "#2f9a4a"
+    },
+    "extras": {
+     "id": "none"
+    },
+    "cape": {
+     "id": "none"
+    },
+    "accessory": {
+     "id": "none"
+    }
+   },
+   "name": "Holiday Pyjamas",
+   "price": 0,
+   "tag": "Winter",
+   "season": "winter"
+  },
+  {
+   "id": "cos_caroler",
+   "kind": "costume",
+   "outfit": {
+    "hat": {
+     "id": "top_hat",
+     "color": "#2a2a3a"
+    },
+    "top": {
+     "id": "wool_coat",
+     "color": "#3a2a5a",
+     "color2": "#ffd23f"
+    },
+    "bottom": {
+     "id": "pants",
+     "color": "#22222a"
+    },
+    "shoes": {
+     "id": "boots",
+     "color": "#22222a"
+    },
+    "extras": {
+     "id": "none"
+    },
+    "cape": {
+     "id": "none"
+    },
+    "accessory": {
+     "id": "scarf",
+     "color": "#c8221c"
+    }
+   },
+   "name": "Lantern Caroler",
+   "price": 90,
+   "tag": "Winter",
+   "season": "winter"
+  },
+  {
+   "id": "cos_frost",
+   "kind": "costume",
+   "outfit": {
+    "hat": {
+     "id": "crown",
+     "color": "#bfe6ff"
+    },
+    "top": {
+     "id": "robe",
+     "color": "#7fd0ff",
+     "color2": "#ffffff"
+    },
+    "bottom": {
+     "id": "long_skirt",
+     "color": "#2f6fb0"
+    },
+    "shoes": {
+     "id": "soft_boots",
+     "color": "#ffffff"
+    },
+    "extras": {
+     "id": "star_mark",
+     "color": "#bfe6ff"
+    },
+    "cape": {
+     "id": "long_cloak",
+     "color": "#ffffff"
+    },
+    "accessory": {
+     "id": "none"
+    }
+   },
+   "name": "Frost Monarch",
+   "price": 200,
+   "tag": "Winter",
+   "season": "winter"
   }
  ]
 }

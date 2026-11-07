@@ -127,7 +127,7 @@ test('the kit: skills get better in order, timing helpers wait like a person, st
 // Owner 2026-11-07: "CPU players should be optional". No CPUs is the default, and a room without them is exactly the
 // room it was before M1: same seats, same vote shortlists, every game offered (with or without a cpu.js), no badges.
 test('CPUs are optional: none by default, and a room without them plays exactly as before', async () => {
-  const { eligible } = await import('../js/games/index.js');
+  const { eligible } = await import('../js/games/index.js'), { seasonByDate } = await import('../js/shared/seasons.js');
   function run(toggle) {
     const w = world({ seed: 77 });
     const host = withBots(w.phone()); host.send({ t: 'create' });
@@ -146,7 +146,7 @@ test('CPUs are optional: none by default, and a room without them plays exactly 
   const w = world({ seed: 3 }); const host = withBots(w.phone()); host.send({ t: 'create' }); host.send({ t: 'opt', key: 'mode', value: 'marathon' }); host.send({ t: 'opt', key: 'shortlist', value: 4 });
   const seen = new Set(); host.send({ t: 'start' });
   w.run(40 * 60 * 1000, () => { if (host.phase === 'vote') for (const id of host.last.phase.options) seen.add(id); return seen.size > 12; });
-  const all = eligible(1);
+  const all = eligible(1, [], seasonByDate(new Date(0)));      // the fake clock is January 1 1970: Winter Fair games are in season (M6)
   for (const id of seen) assert.ok(all.includes(id));
   const noCpu = all.filter(id => !hasCpu(id));
   if (noCpu.length > 4) assert.ok([...seen].some(id => !hasCpu(id)), 'games without a CPU are still offered when no CPU is seated');

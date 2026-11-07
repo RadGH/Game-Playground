@@ -23,9 +23,31 @@ test('tank: drives forward, turns on the spot with steer alone, and stops when y
   const y0 = yawOf(t.rb.rotation()), p0 = t.rb.translation();
   t.input.steer = 1; run(phys, 2);
   const turned = Math.abs(yawOf(t.rb.rotation()) - y0), p1 = t.rb.translation();
-  assert.ok(turned > 0.6, `pivots ${turned} rad`);
+  assert.ok(turned > 1.6, `pivots ${turned} rad`);
   assert.ok(Math.hypot(p1.x - p0.x, p1.z - p0.z) < 2, 'turns in place');
   assert.ok(up(t) > 0.95);
+});
+
+// report #7 (2026-10-25): "Tank can barely steer" — it pivoted at ~0.4 rad/s and on the move a full stick turned it
+// 0.04 rad in 2 s, because ten wheels' side grip held the hull straight. Now the tracks skid it round.
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+test('tank: turns briskly on the move both ways, turns slower on ice, and stays upright', () => {
+  for (const ice of [null, [-1000, 1000]]) {
+    const phys = makePhys({ ice });
+    const t = createVehicle(phys, def('tank'), { p: [0, 1.5, -100] });
+    t.driver = true; run(phys, 2);
+    t.input.throttle = 1; run(phys, 4);
+    for (const dir of [1, -1]) {
+      const y0 = yawOf(t.rb.rotation());
+      t.input.steer = dir; run(phys, 2); t.input.steer = 0;
+      const turned = wrap(yawOf(t.rb.rotation()) - y0) * -dir;
+      if (!ice) assert.ok(turned > 1.0, `turns ${dir > 0 ? 'right' : 'left'} on the move: ${turned} rad in 2 s`);
+      else assert.ok(turned > 0.05 && turned < 1.0, `on ice it still turns, but lazily: ${turned}`);
+      assert.ok(up(t) > 0.9, `upright: ${up(t)}`);
+      run(phys, 1);
+    }
+    if (!ice) assert.ok(t.forwardSpeed() > 6, `keeps moving through the turns: ${t.forwardSpeed()}`);
+  }
 });
 
 test('hover tank: floats above the ground, flies over water, slides less than it would on ice', () => {

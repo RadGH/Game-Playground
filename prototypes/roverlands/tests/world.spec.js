@@ -86,3 +86,31 @@ test('low quality (phone settings) on a phone-sized screen', async ({ page }) =>
   for (const p of ['home', 'river', 'bog', 'canyon']) await shot(page, `phone-${p}`, p);
   expect(errors, errors.join('\n')).toEqual([]);
 });
+
+// Report #6 (2026-10-25, "hi gfx bloom"): switching to High in a game washed the whole picture out white. It was never
+// the bloom: the old quality's shadow-rig sun lights stayed in the scene (CSM.dispose leaves them) next to the new
+// ones, so the sun shone two or three times over, and materials built for the old cascade count failed to compile.
+test('switching quality in place leaves one sun, compiles, and does not wash the picture out', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 554 });
+  const errors = await boot(page, 'seed=7&quality=medium&x=4&z=-180&h=3&yaw=0&pitch=-8');
+  const look = () => page.evaluate(() => {
+    const v = window.rlWorld.view, sc = v.sky.group.parent;
+    const mine = new Set([...v.sky.csm.lights, v.sky.fill]);
+    let stray = 0; sc.traverse(o => { if (o.isDirectionalLight && !mine.has(o)) stray++; });
+    const c = document.getElementById('view'), g = document.createElement('canvas'); g.width = 64; g.height = 40;
+    const x = g.getContext('2d'); x.drawImage(c, 0, 0, 64, 40);
+    const d = x.getImageData(0, 0, 64, 40).data; let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += (d[i] + d[i + 1] + d[i + 2]) / 3;
+    return { stray, mean: sum / (d.length / 4) };
+  });
+  const before = await look();
+  for (const q of ['high', 'low', 'high']) {
+    await page.evaluate(n => window.rlWorld.view.setQuality(n), q);
+    await page.evaluate(() => window.rlWorld.frames(8));
+    const now = await look();
+    expect(now.stray, `${q}: sun lights left over from the last quality`).toBe(0);
+    expect(now.mean, `${q}: the picture washed out (before ${before.mean})`).toBeLessThan(before.mean + 25);
+  }
+  await page.screenshot({ path: path.join(SHOTS, 'world-quality-switch.png') });
+  expect(shaderErrors(errors), shaderErrors(errors).join('\n')).toEqual([]);
+});

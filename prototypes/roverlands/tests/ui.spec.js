@@ -222,3 +222,48 @@ test('online: host, lobby (QR, options), invite link joins at once, Find a game,
   expect(await ui(A.page, s => s.room.players.filter(p => p.spec).length)).toBe(1);
   for (const X of [A, B, C, D]) { expect(X.errors).toEqual([]); await X.ctx.close(); }
 });
+
+// iPhone reports #2-#5 (2026-10-25): taps raised the selection loupe / copy menu (#3); the gunner's stick did nothing
+// (#2/#4: a seat that does not steer has no stick, the whole screen aims); the SEAT button sat mid-screen (#5) and a
+// tipped vehicle needs a FLIP button. Every seat's buttons stay in the bottom-right corner, clear of the play area.
+test('phone controls: no selection or callout, no stick where it does nothing, buttons in the corner, FLIP', async ({ browser }) => {
+  for (const vp of [{ width: 402, height: 684 }, { width: 844, height: 390 }]) {
+    const { ctx, page, errors } = await open(browser, { ...PHONE, viewport: vp });
+    await page.click('[data-solo]');
+    await expect.poll(() => ui(page, s => s.screen)).toBe('game');
+    const css = await page.evaluate(() => {
+      const b = document.querySelector('.rl-t-gas'), cs = getComputedStyle(b), bs = getComputedStyle(document.body);
+      const ev = new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [], changedTouches: [] });
+      b.dispatchEvent(ev);
+      return { sel: cs.webkitUserSelect || cs.userSelect, callout: bs.webkitTouchCallout ?? 'none', bodySel: bs.webkitUserSelect || bs.userSelect, cancelled: ev.defaultPrevented };
+    });
+    expect(css).toEqual({ sel: 'none', callout: 'none', bodySel: 'none', cancelled: true });
+    for (const mode of ['drive', 'gunner', 'passenger', 'foot']) {
+      const r = await page.evaluate(m => {
+        window.rlui.touch.mode(m); window.rlui.touch.hitchable(false); window.rlui.touch.flippable(m === 'drive');
+        const vis = el => el && getComputedStyle(el).display !== 'none' && !el.hidden;
+        const btns = [...document.querySelectorAll('.rl-tbtn')].filter(vis).map(b => { const r = b.getBoundingClientRect(); return { k: b.dataset.k, cx: r.x + r.width / 2, cy: r.y + r.height / 2, w: r.width }; });
+        const look = document.querySelector('.rl-tlook').getBoundingClientRect();
+        return { btns, stick: vis(document.querySelector('.rl-tzone')), lookW: look.width, W: innerWidth, H: innerHeight };
+      }, mode);
+      const steers = mode === 'drive' || mode === 'foot';
+      expect(r.stick, `${mode}: stick`).toBe(steers);
+      if (!steers) expect(r.lookW, `${mode}: the whole screen aims`).toBeGreaterThanOrEqual(r.W - 1);
+      if (mode === 'drive') expect(r.btns.map(b => b.k)).toContain('flip');
+      for (const b of r.btns) {
+        expect(b.cx, `${vp.width}x${vp.height} ${mode} ${b.k} is right of the middle`).toBeGreaterThan(r.W * 0.5);
+        expect(b.cy, `${vp.width}x${vp.height} ${mode} ${b.k} is in the bottom part`).toBeGreaterThan(r.H * 0.45);
+        expect(b.w).toBeGreaterThanOrEqual(44);
+      }
+    }
+    // FLIP is a one-press button the game reads like HITCH
+    await page.evaluate(() => window.rlui.touch.mode('drive'));
+    const st = await page.evaluate(() => { const b = document.querySelector('.rl-t-flip'); const r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 9, clientX: r.x + 5, clientY: r.y + 5 })); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 9 })); return [window.rlui.touchState().flip, window.rlui.touchState().flip]; });
+    expect(st).toEqual([true, false]);
+    await page.evaluate(() => window.rlui.touch.flippable(false));
+    await expect(page.locator('.rl-t-flip')).toBeHidden();
+    await shot(page, `phone-controls-${vp.width}`);
+    expect(errors).toEqual([]);
+    await ctx.close();
+  }
+});

@@ -9,8 +9,6 @@ import { GAMES } from '../js/games/index.js';
 import { runBall as prRun } from '../js/games/portal-routing/sim.js';
 import { RULE as wrRule } from '../js/games/word-relay/sim.js';
 import { WORDS as wrWords } from '../js/games/word-relay/words.js';
-import { score as scScore } from '../js/games/safecracker/sim.js';
-import { solve as dtSolve } from '../js/games/defuse-together/sim.js';
 import { createSpinner as mwSpinner, angleAt as mwAngle, judge as mwJudge, LEVEL as mwLevel } from '../js/games/mummy-wrap/sim.js';
 import { SPOTS as hfSpots, PLAY as hfPlay } from '../js/games/hoop-frenzy/sim.js';
 import { SPOTS as lsSpots, PH as lsPH } from '../js/games/letter-shot/sim.js';
@@ -81,7 +79,6 @@ export function world({ seed = 7, report = () => {}, start = 1000, ratings = und
   }
   return { hub, profiles, phone, run, phones, get now() { return t; }, advance: ms => { t += ms; } };
 }
-const DT_TABLE = {};   // defuse-together bots: room code:round:module -> the rule lines read out so far
 /** Presses that make sense in each non-arena game, so bots can finish them. One entry per game id. */
 export const UI_BOTS = {
   // ---- round 12 memory games ----
@@ -410,16 +407,16 @@ export const UI_BOTS = {
     k.ssB = g.beat; P.send({ t: 'act', a: 'vote', d: 0 }); P.send({ t: 'act', a: 'play', d: 0 });
     if (P.room.members.filter(m => m.seat != null).length === 1) P.send({ t: 'act', a: 'play', d: 1 });
   },
-  // defuse-together: readers post their torn pages to a shared table for the room (as if read aloud); the holder waits
-  // a little (talking), then does what the pages together say, one press a few ticks apart
+  // defuse-together (M4: taps only): the holder calls the clue, the reader who has the line sends it, the holder cuts what it was sent
   'defuse-together': P => {
     const g = P.last.s?.g, me = P.last.gp?.d; if (!g || !me || g.phase !== 'go' || me.mod !== g.mod) return;
-    const id = `${P.room.code}:${P.room.match?.round}:${g.mod}`, page = DT_TABLE[id] || (DT_TABLE[id] = { lines: new Map(), wait: 30 });
-    if (me.role !== 'op') page.lines.set(P.pid, me.lines);
-    if (me.role === 'read') return;
-    if (--page.wait > 0 || page.wait % 4) return;
-    const acts = dtSolve(g.dev, [...page.lines.values()].flat());
-    if (acts?.length) P.send({ t: 'act', a: acts[0][0], d: acts[0][1] });
+    P.dtTick = (P.dtTick || 0) + 1; if (P.dtTick % 6) return;
+    if (me.role === 'op') {
+      if (!g.called) P.send({ t: 'act', a: 'call' });
+      else if (g.hint) P.send({ t: 'act', a: 'cut', d: g.dev.w.indexOf(g.hint.col) });
+    } else if (g.called && !g.hint) {
+      const i = me.lines.findIndex(l => l.v === g.dev.v); if (i >= 0) P.send({ t: 'act', a: 'tell', d: i });
+    }
   },
   // alibi-assembly: picks its own slots while building, remembers the alibi, answers from memory (yes to every yes/no)
   'alibi-assembly': P => {
@@ -478,20 +475,15 @@ export const UI_BOTS = {
     const fits = wrWords.split(' ').filter(w => w[0] === g.letter && w.length >= 3 && t(w) && !seen.has(w));
     if (fits.length) P.send({ t: 'act', a: 'word', d: fits[(P.pid * 5 + k.wrTry++) % fits.length] });
   },
-  // safecracker: guesses the first code that agrees with every answer so far (a small search), twice a second
+  // safecracker: follows the lamp — turns one way (5 notches while cold, 1 once warm), turns back when it got colder,
+  // presses SET on CLICK; acts only once the dial it last moved has come back
   'safecracker': P => {
-    const g = P.last.s?.g, me = P.last.gp?.d, k = P.last.phase; if (!g || !me || !k) return;
-    const init = k.scInit || (k.scInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
-    const L = init.levels[me.lvl]; if (!L || me.lock) return;
-    P.scTick = (P.scTick || 0) + 1; if (P.scTick % 10) return;
-    const key = me.lvl + ':' + me.guesses.length + ':' + JSON.stringify(me.seen); if (k.scKey === key) return; k.scKey = key;
-    const hist = me.guesses.map(([gs, hit, near]) => ({ g: [...gs].map(Number), hit, near }));
-    for (let n = 0; n < L.sym ** L.len; n++) {
-      const c = []; for (let i = 0, v = n; i < L.len; i++, v = Math.floor(v / L.sym)) c.push(v % L.sym + 1);
-      if (!L.rep && new Set(c).size < L.len) continue;
-      if (Object.entries(me.seen || {}).some(([i, v]) => c[+i] !== v)) continue;
-      if (hist.every(h => { const r = scScore(c, h.g); return r.hit === h.hit && r.near === h.near; })) { P.send({ t: 'act', a: 'guess', d: c }); return; }
-    }
+    const me = P.last.gp?.d, k = P.last.phase; if (!me || me.dial == null || !k || me.lock) return;
+    const key = me.dial + ':' + me.heat + ':' + me.step + ':' + me.safes; if (k.scKey === key) return;
+    if (me.heat === 4) { k.scKey = key; k.scPrev = null; P.send({ t: 'act', a: 'set' }); return; }
+    if (k.scPrev != null && me.heat < k.scPrev) k.scDir = -(k.scDir || 1);
+    k.scDir = k.scDir || 1; k.scPrev = me.heat; k.scKey = key;
+    P.send({ t: 'act', a: 'turn', d: k.scDir * (me.heat <= 1 ? 5 : 1) });
   },
   // monster-forecast: one pick a round while the tell plays (not always the right one)
   'monster-forecast': P => { const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'tell' || !k || k.mfR === g.round) return; k.mfR = g.round; P.send({ t: 'act', a: 'pick', d: ['dodge', 'block', 'counter'][(P.pid + g.round) % 3] }); },

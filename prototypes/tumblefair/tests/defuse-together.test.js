@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
-import { meta, create, makeModule, moduleKinds, solve, KINDS, RULES, WORD_PAIRS } from '../js/games/defuse-together/sim.js';
+import { meta, create, makeModule, moduleKinds, solve, KINDS, RULES, WORD_PAIRS, COLORS, CPU } from '../js/games/defuse-together/sim.js';
 
 // Round 12 rebuild: every module is the same lookup ("clue -> cut the COLOUR wire") and the same tap (cut a wire).
 const DT = 0.05;
@@ -10,6 +10,14 @@ const pids = n => Array.from({ length: n }, (_, i) => 10 + i);
 const step = (g, s = 1) => { for (let i = 0; i < s / DT; i++) g.step(DT); return g.events.splice(0); };
 /** The team: every reader's lines put together, the holder does what they say. */
 const solveNow = g => solve(g.state().dev, [...g.pages[g.mi].values()].flat());
+/** One tap-only turn the way phones play it: the holder calls, the reader with the line sends it, the holder cuts it. */
+function tapTurn(g, humans) {
+  const st = g.state(); if (st.phase !== 'go') return;
+  if (humans.includes(st.op) && !st.called) { g.act(st.op, 'call'); return; }
+  if (st.called && !st.hint) for (const [p, ls] of g.pages[g.mi]) { const i = ls.findIndex(l => l.v === st.dev.v); if (i >= 0 && humans.includes(p)) g.act(p, 'tell', i); }
+  const s2 = g.state();
+  if (s2.hint && humans.includes(s2.op)) g.act(s2.op, 'cut', s2.dev.w.indexOf(s2.hint.col));
+}
 function checkResult(g, n) {
   const r = g.result();
   assert.equal(r.order.length, 1); assert.deepEqual([...r.order[0]].sort(), pids(n), 'every player exactly once, one group');
@@ -68,20 +76,41 @@ test('only the holder can cut; a wrong wire burns the fuse; a cut wire cannot be
   g.act(10, 'cut', acts[0][1]); assert.ok(g.events.some(e => e.e === 'defused' && e.line != null && e.line !== 10), 'the reader who had the line is named');
 });
 
-for (const n of [1, 2, 3, 4]) test(`${n} player(s): a team that reads its lines out cuts every wire and wins early`, () => {
+for (const n of [1, 2, 3, 4]) test(`${n} player(s): a team that only TAPS (call, send, cut) defuses every wire and wins early`, () => {
   for (let s = 0; s < 8; s++) {
     const g = make(n, 100 + s * 13 + n); let guard = 0;
-    while (!g.over && guard++ < 200) {
-      step(g, 2);                                                       // two seconds of talking per wire
-      if (g.over || g.state().phase !== 'go') continue;
-      const acts = solveNow(g); assert.ok(acts, 'the lines decide it');
-      for (const [a, d] of acts) g.act(g.state().op, a, d);
-    }
+    while (!g.over && guard++ < 2000) { step(g, 0.5); tapTurn(g, pids(n)); }
     const r = checkResult(g, n);
     assert.equal(r.coop.success, true); assert.equal(g.state().mistakes, 0); assert.ok(g.fuse > 0);
-    if (n === 1) assert.equal(r.scores[10], RULES.points.solo * RULES.modules.solo);
-    else assert.ok(Object.values(r.scores).every(v => v > 0), 'everyone helped');
+    assert.ok(Object.values(r.scores).every(v => v > 0), 'everyone helped');
   }
+});
+
+test('M4 bug: a reader has a real button — SEND only works once the clue is called, and lands on the holder\'s device', () => {
+  const g = make(2, 5), st = g.state(), reader = 11, page = g.pages[0].get(reader);
+  g.act(reader, 'tell', 0); assert.equal(g.state().hint, null, 'nothing to send before the call');
+  g.act(reader, 'call'); assert.equal(g.state().called, false, 'only the holder calls');
+  g.act(st.op, 'call'); assert.equal(g.state().called, true);
+  for (const bad of [-1, 99, 'x', 1.5]) g.act(reader, 'tell', bad);
+  assert.equal(g.state().hint, null);
+  const i = page.findIndex(l => l.v === st.dev.v); g.act(reader, 'tell', i);
+  const h = g.state().hint; assert.equal(h.by, reader); assert.equal(h.col, page[i].col);
+  g.act(st.op, 'cut', st.dev.w.indexOf(page[i].col)); assert.equal(g.state().phase, 'swap');
+  assert.equal(g.state().sc[reader], RULES.points.reader + RULES.points.sent, 'the reader who sent the right line gets a bonus');
+});
+
+test('solo: Gizmo the computer partner takes every other turn with the device and reads for you on yours', () => {
+  const g = make(1, 77);
+  assert.deepEqual(g.seats, [10, CPU]); assert.equal(g.init().cpu, 'Gizmo');
+  assert.equal(g.priv(10).role, 'op'); assert.equal(g.pages[0].get(CPU).length, RULES.lines.solo, 'Gizmo holds the book on your turn');
+  g.act(10, 'call'); step(g, RULES.cpu.tell[1] + 0.1);
+  const h = g.state().hint; assert.equal(h.by, CPU); assert.equal(h.col, g.state().dev.w[g.mods[0].ans], 'Gizmo sends the right line');
+  g.act(10, 'cut', g.mods[0].ans); step(g, RULES.swap + 0.1);
+  assert.equal(g.state().op, CPU); step(g, RULES.cpu.call + 0.1); assert.equal(g.state().called, true, 'Gizmo calls out the clue');
+  assert.equal(g.priv(10).role, 'read');
+  const i = g.pages[1].get(10).findIndex(l => l.v === g.state().dev.v); g.act(10, 'tell', i); step(g, RULES.cpu.cut + 0.1);
+  assert.equal(g.state().phase, 'swap', 'Gizmo cuts what you send');
+  assert.ok(!('cpu' in g.result().scores), 'Gizmo is never on the results');
 });
 
 for (const n of [1, 2, 3, 4]) test(`${n} player(s): nobody touching it = it blows at the fuse, the team loses`, () => {

@@ -27,7 +27,7 @@ export const meta = {
   kind: 'arena', mode: 'golf', min: 1, max: 4, seconds: 100, scoring: 'points', unit: 'strokes', tags: ['action'],
   controls: { stick: true, a: 'Putt (hold)' },
   move: { speed: 0.01, accel: 40 },                    // you never walk: the stick only turns you (your aim)
-  arena: { shape: 'rect', hw: 5, hd: 7, wall: false }, pitch: 64, css: true,
+  arena: { shape: 'rect', hw: 5, hd: 7, wall: false }, pitch: 64, css: true, rival: true,
   card: 'card-putt-party',                             // Putt Party's picture (Golf mode shows it on each hole's intro card)
 };
 
@@ -89,7 +89,7 @@ export function* peteSearch(course, cup, L, x, z, t, far = (a, b) => Math.hypot(
 export function peteShot(course, cup, L, x, z, t, far) { const it = peteSearch(course, cup, L, x, z, t, far); let r; do r = it.next(); while (!r.done); return r.value; }
 export const PETE_PER_TICK = 24;                 // putts Pete tries per 50 ms server tick
 
-export function create({ rng, players, difficulty = 'normal', hole = 0, holes = HOLE_COUNT, course = 0, card = {} }) {
+export function create({ rng, players, difficulty = 'normal', hole = 0, holes = HOLE_COUNT, course = 0, card = {}, rivals = true }) {
   const list = roundHoles(holes, course, difficulty), at = Math.max(0, Math.min(list.length - 1, hole | 0));
   const H0 = buildHole(list[at].k, difficulty);
   // the match flow mutates its hole (cup, cupOpen), so it gets its own copy; the walls and lookup grid are shared
@@ -100,7 +100,8 @@ export function create({ rng, players, difficulty = 'normal', hole = 0, holes = 
   const n = players.length, past = Object.fromEntries(players.map(p => [p.pid, (card[p.pid] || []).slice(0, at).map(v => (typeof v === 'number' ? v : null))]));
   let teed = false;
   const L = inner.init().level, hand = PETE[difficulty] || PETE.normal;
-  const pete = n === 1 ? { ball: null, strokes: 0, st: 'aim', wait: hand.think, done: false } : null;
+  // "Rival when alone" off (rivals false): no Par Pete — you play the hole against par
+  const pete = n === 1 && rivals !== false ? { ball: null, strokes: 0, st: 'aim', wait: hand.think, done: false } : null;
   /** Seat i's ball on the tee: side by side ACROSS the way the hole starts (the line to the cup can point at a wall). */
   function teeUp() {
     const yaw = H0.teeYaw, c = Math.cos(yaw), s = Math.sin(yaw);

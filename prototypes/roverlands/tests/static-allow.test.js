@@ -42,7 +42,7 @@ function walk() {
       if (key) todo.push(key.endsWith('/') ? resolve(importmap.get(key), s.slice(key.length)) : importmap.get(key));
       else if (s === 'three' || s.startsWith('three/')) todo.push(s === 'three' ? resolve(PLAY, 'vendor/three/three.module.js') : resolve(PLAY, 'vendor/three', s.slice(6)));
     }
-    for (const u of urls) { const p = resolve(dir, u); if (!p.endsWith('/') && /\.\w+$/.test(p)) todo.push(p); }
+    for (const u of urls) { const p = resolve(dir, u); if (!u.endsWith('/') && /\.\w+$/.test(basename(p))) todo.push(p); }   // a folder URL ('../../') is not a file, even when the checkout's own path has a dot in it
   }
   return { seen, problems };
 }

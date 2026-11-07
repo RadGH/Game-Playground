@@ -79,6 +79,7 @@ export const GAMES = Object.freeze({
    "tags": [
     "action"
    ],
+   "rival": true,
    "controls": {
     "stick": true,
     "a": "Hop"
@@ -265,6 +266,7 @@ export const GAMES = Object.freeze({
    "tags": [
     "action"
    ],
+   "rival": true,
    "controls": {
     "stick": true,
     "a": "Dodge"
@@ -570,7 +572,8 @@ export const GAMES = Object.freeze({
    },
    "pitch": 70,
    "card": "card-wobblewheel-rally",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "ring-a-ding-rumble": {
@@ -613,7 +616,8 @@ export const GAMES = Object.freeze({
    },
    "pitch": 56,
    "card": "card-ring-a-ding-rumble",
-   "css": true
+   "css": true,
+   "rival": "needed"
   }
  },
  "costume-catwalk": {
@@ -686,7 +690,8 @@ export const GAMES = Object.freeze({
     "social"
    ],
    "card": "card-going-going-gone",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "tile-flip-race": {
@@ -711,7 +716,8 @@ export const GAMES = Object.freeze({
     "action"
    ],
    "card": "card-tile-flip-race",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "monster-forecast": {
@@ -883,7 +889,8 @@ export const GAMES = Object.freeze({
     "action"
    ],
    "card": "card-portal-routing",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "word-relay": {
@@ -906,7 +913,8 @@ export const GAMES = Object.freeze({
     "puzzle"
    ],
    "card": "card-word-relay",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "safecracker": {
@@ -929,7 +937,8 @@ export const GAMES = Object.freeze({
     "action"
    ],
    "card": "card-safecracker",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "treasure-map-bluff": {
@@ -954,7 +963,8 @@ export const GAMES = Object.freeze({
     "chance"
    ],
    "card": "card-treasure-map-bluff",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "auction-of-chaos": {
@@ -979,7 +989,8 @@ export const GAMES = Object.freeze({
     "social"
    ],
    "card": "card-auction-of-chaos",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "alibi-assembly": {
@@ -1054,7 +1065,8 @@ export const GAMES = Object.freeze({
     "puzzle"
    ],
    "card": "card-two-truths-one-goblin",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "dragons-weak-spot": {
@@ -1121,6 +1133,7 @@ export const GAMES = Object.freeze({
    ],
    "card": "card-kitchen-catastrophe",
    "css": true,
+   "rival": true,
    "controls": {
     "stick": true,
     "a": "Grab / Add"
@@ -1202,7 +1215,8 @@ export const GAMES = Object.freeze({
     "social"
    ],
    "card": "card-defuse-together",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "ghost-photographer": {
@@ -1269,7 +1283,8 @@ export const GAMES = Object.freeze({
     "puzzle"
    ],
    "card": "card-storm-shelter",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "jellybean-jar": {
@@ -1391,6 +1406,7 @@ export const GAMES = Object.freeze({
    "tags": [
     "action"
    ],
+   "rival": true,
    "controls": {
     "stick": true,
     "a": "Statue"
@@ -1532,7 +1548,8 @@ export const GAMES = Object.freeze({
    },
    "pitch": 58,
    "card": "card-fizzpop-pass",
-   "css": true
+   "css": true,
+   "rival": "needed"
   }
  },
  "bumper-bash": {
@@ -1644,6 +1661,7 @@ export const GAMES = Object.freeze({
    "tags": [
     "action"
    ],
+   "rival": true,
    "controls": {
     "stick": true,
     "a": "BONK!"
@@ -1699,7 +1717,8 @@ export const GAMES = Object.freeze({
    },
    "pitch": 50,
    "card": "card-rope-rumble",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "lantern-leap": {
@@ -2303,6 +2322,7 @@ export const GAMES = Object.freeze({
    "tags": [
     "action"
    ],
+   "rival": true,
    "controls": {
     "stick": true,
     "a": "Swing",
@@ -2346,7 +2366,8 @@ export const GAMES = Object.freeze({
     "action"
    ],
    "card": "card-odd-one-out",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "crow-count": {
@@ -2521,6 +2542,7 @@ export const GAMES = Object.freeze({
    "tags": [
     "action"
    ],
+   "rival": true,
    "controls": {
     "stick": true,
     "a": "Net"
@@ -2883,7 +2905,8 @@ export const GAMES = Object.freeze({
     "action"
    ],
    "card": "card-pier-pressure",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "net-gains": {
@@ -3012,7 +3035,8 @@ export const GAMES = Object.freeze({
     "action"
    ],
    "card": "card-letter-shot",
-   "css": true
+   "css": true,
+   "rival": "needed"
   }
  },
  "court-clash": {
@@ -3054,7 +3078,8 @@ export const GAMES = Object.freeze({
    },
    "pitch": 42,
    "card": "card-court-clash",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "balloon-darts": {
@@ -3130,6 +3155,7 @@ export const GAMES = Object.freeze({
    ],
    "card": "card-duck-derby",
    "css": true,
+   "rival": true,
    "controls": {
     "a": "Left paddle",
     "b": "Right paddle"
@@ -3284,7 +3310,8 @@ export const GAMES = Object.freeze({
    },
    "pitch": 46,
    "card": "card-downhill-derby",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "carousel-recall": {
@@ -3424,6 +3451,7 @@ export const GAMES = Object.freeze({
    ],
    "card": "card-hide-and-seek",
    "css": true,
+   "rival": true,
    "controls": {
     "stick": true,
     "a": "Hide / Look",
@@ -3464,7 +3492,8 @@ export const GAMES = Object.freeze({
     "action"
    ],
    "card": "card-jousting",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "floor-is-lava": {
@@ -3651,6 +3680,7 @@ export const GAMES = Object.freeze({
    ],
    "card": "card-fair-darts",
    "css": true,
+   "rival": true,
    "controls": {
     "a": "Throw"
    }
@@ -3949,7 +3979,8 @@ export const GAMES = Object.freeze({
    },
    "pitch": 70,
    "card": "card-coffin-cart-rally",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "witchs-sweep": {
@@ -4073,7 +4104,8 @@ export const GAMES = Object.freeze({
    ],
    "season": "halloween",
    "card": "card-monster-makeover",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "slime-slingers": {
@@ -4314,6 +4346,7 @@ export const GAMES = Object.freeze({
    },
    "pitch": 64,
    "css": true,
+   "rival": true,
    "card": "card-putt-party"
   }
  },
@@ -4364,6 +4397,7 @@ export const GAMES = Object.freeze({
     "holiday"
    ],
    "season": "winter",
+   "rival": true,
    "controls": {
     "stick": true,
     "a": "Throw",
@@ -4408,7 +4442,8 @@ export const GAMES = Object.freeze({
    ],
    "season": "winter",
    "card": "card-cocoa-pour",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "snowman-styling": {
@@ -4434,7 +4469,8 @@ export const GAMES = Object.freeze({
    ],
    "season": "winter",
    "card": "card-snowman-styling",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "present-peek": {
@@ -4460,7 +4496,8 @@ export const GAMES = Object.freeze({
    ],
    "season": "winter",
    "card": "card-present-peek",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "twinkle-tree": {
@@ -4486,7 +4523,8 @@ export const GAMES = Object.freeze({
    ],
    "season": "winter",
    "card": "card-twinkle-tree",
-   "css": true
+   "css": true,
+   "rival": true
   }
  },
  "sled-bash": {
@@ -4511,6 +4549,7 @@ export const GAMES = Object.freeze({
     "holiday"
    ],
    "season": "winter",
+   "rival": true,
    "controls": {
     "stick": true,
     "a": "Boost"
@@ -4552,6 +4591,7 @@ export const GAMES = Object.freeze({
     "holiday"
    ],
    "season": "winter",
+   "rival": true,
    "controls": {
     "stick": true,
     "a": "Pick up",
@@ -4623,6 +4663,7 @@ export const GAMES = Object.freeze({
     "holiday"
    ],
    "season": "winter",
+   "rival": true,
    "controls": {
     "stick": true,
     "a": "Dash / Breath"

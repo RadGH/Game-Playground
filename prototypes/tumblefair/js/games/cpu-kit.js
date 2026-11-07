@@ -134,6 +134,16 @@ export function reacted(mem, key, t, sk, rng = null, k = 1) {
   if (mem.react.key !== key) { mem.react.key = key; mem.react.at = t + skillOf(sk).react * k * (rng ? 0.75 + rng() * 0.5 : 1); }
   return t >= mem.react.at;
 }
+/** Like reacted(), but remembers every key at once (several things on screen each get their own reaction clock).
+ *  Keys not asked about for 2 s are forgotten. */
+export function noticed(mem, key, t, sk, rng = null, k = 1) {
+  const m = (mem.seen ||= new Map());
+  let e = m.get(key);
+  if (!e || t - e.last > 2) { e = { at: t + skillOf(sk).react * k * (rng ? 0.75 + rng() * 0.5 : 1), last: t }; m.set(key, e); }
+  e.last = t;
+  if (m.size > 200) for (const [kk, x] of m) if (t - x.last > 2) m.delete(kk);
+  return t >= e.at;
+}
 /** True at most once every `s` seconds per key. */
 export function every(mem, key, t, s) { mem.cool ||= {}; if (t < (mem.cool[key] ?? -Infinity)) return false; mem.cool[key] = t + s; return true; }
 /** Once per key (a round id, a question number…): true the first time only. */

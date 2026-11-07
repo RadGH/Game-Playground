@@ -206,6 +206,21 @@ test('economy: buying raises the price, selling lowers it; recipes use real thin
   }
 });
 
+test('quests: no goal is locked behind its own reward (the star map was)', () => {
+  // what each goal needs open before you can do it
+  const NEEDS = { sell: ['market'], build: ['build'], jump: ['galaxy'], trade: ['market'], drones: ['drones'], corvette: ['shipyard'], frigate: ['shipyard'], cruiser: ['shipyard'], dread: ['shipyard'], alien: ['loot'] };
+  const open = new Set();
+  for (const ch of CHAPTERS) {
+    for (const f of NEEDS[ch.id] || []) assert.ok(open.has(f), `"${ch.title}" needs ${f}, which is not unlocked before it`);
+    for (const u of ch.unlock) open.add(u);
+  }
+  // an old save sitting on "Further out" without the map gets it back on load
+  const G = newGame({ seed: 4 });
+  for (const ch of CHAPTERS.slice(0, 5)) G.quest.done.push(ch.id);
+  G.quest.chapter = 5; delete G.unlocked.galaxy; checkQuests(G);
+  assert.ok(G.unlocked.galaxy);
+});
+
 test('quests: every unlock has a name, and progress unlocks the next feature', () => {
   for (const ch of CHAPTERS) for (const u of ch.unlock) assert.ok(UNLOCK_NAMES[u], u);
   const G = newGame({ seed: 3 });

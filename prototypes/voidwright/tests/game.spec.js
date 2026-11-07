@@ -75,6 +75,17 @@ test('phone touch: the Dock button and the "Dock at" pill both dock; tapping the
   await ctx.close();
 });
 
+test('a full cargo hold warns once, not once per rock', async ({ page }) => {
+  const errors = await start(page);
+  await page.evaluate(() => {
+    const { G, P, w } = app; G.cargo.iron = 10000;
+    for (let i = 0; i < 12; i++) w.pickups.push({ id: 'full' + i, kind: 'mat', mat: 'iron', n: 3, x: P.x + 40 + i, y: P.y, vx: 0, vy: 0, age: 1 });
+  });
+  await page.waitForTimeout(1500);
+  expect(await page.locator('#toasts .toast', { hasText: 'Cargo full' }).count()).toBe(1);
+  expect(errors).toEqual([]);
+});
+
 test('docking opens the station; build mode opens and cancels cleanly', async ({ page }) => {
   const errors = await start(page);
   await page.evaluate(() => { const G = app.G; for (const k of ['market', 'repair', 'outfitter', 'shipyard', 'build']) G.unlocked[k] = true; G.credits = 20000; const st = app.w.stations[0]; app.P.x = st.x + st.r + 150; app.P.y = st.y; app.P.vx = app.P.vy = 0; });

@@ -14,7 +14,7 @@ import { IN } from '../../shared/protocol.js';
 export const meta = {
   id: 'firefly-catch', title: 'Firefly Catch', blurb: 'Swing your net and catch the most fireflies before the night falls!',
   how: ['Walk near a firefly and tap NET: you turn and swing.', 'Golden fireflies are worth 3!', 'Swing by a glowing bush: more fireflies pop out.'],
-  kind: 'arena', min: 1, max: 4, seconds: 60, scoring: 'points', unit: 'pts', tags: ['action'],
+  kind: 'arena', min: 1, max: 4, seconds: 60, scoring: 'points', unit: 'pts', tags: ['action'], rival: true,
   controls: { stick: true, a: 'Net' }, move: { speed: 5.6, accel: 26, stunDrag: 2 },
   arena: { shape: 'rect', hw: 9, hd: 6.5, wall: true }, pitch: 58, card: 'card-firefly-catch', css: true,
 };
@@ -33,7 +33,7 @@ export const RULES = {
 export const CPU_NAME = 'Wren';
 const r2 = v => Math.round(v * 100) / 100;
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals = true }) {
   const D = RULES.flee[difficulty] ? difficulty : 'normal';
   const n = players.length, solo = n === 1, bodies = new Map(), { hw, hd } = meta.arena;
   // five or six bushes, spread out, never on a spawn point
@@ -47,7 +47,7 @@ export function create({ rng, players, difficulty = 'normal' }) {
   players.forEach((p, i) => bodies.set(p.pid, makeBody(spawns[i].x, spawns[i].z, spawns[i].yaw)));
   const P = new Map(players.map(p => [p.pid, { prevB: 0, net: 0, pts: 0, got: 0, gold: 0 }]));
   // Wren: a body of her own (never in `bodies`: the room sends those), the same net and the same rules
-  const cpu = solo ? { body: makeBody(3, 0, -Math.PI / 2), s: { prevB: 0, net: 0, pts: 0, got: 0, gold: 0 }, wait: -1 } : null;
+  const cpu = solo && rivals !== false ? { body: makeBody(3, 0, -Math.PI / 2), s: { prevB: 0, net: 0, pts: 0, got: 0, gold: 0 }, wait: -1 } : null;
   const people = () => cpu ? [...bodies.values(), cpu.body] : [...bodies.values()];
   const bush = posts.map(() => ({ ready: 0 }));
   let flies = [], fid = 0, spawnIn = 0, time = meta.seconds, over = false;

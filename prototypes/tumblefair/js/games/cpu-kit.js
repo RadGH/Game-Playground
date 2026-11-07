@@ -39,7 +39,8 @@ export const SKILLS = Object.freeze({
   tricky: Object.freeze({ id: 'tricky', level: 2, label: 'Tricky', q: 0.8, react: 0.32, think: 0.14, speed: 0.96, aim: 0.38, slip: 0.07, tapMs: 75, best: 0.85 }),
 });
 export const SKILL_IDS = Object.freeze(Object.keys(SKILLS));
-export const skillOf = id => SKILLS[id] || SKILLS[id?.id] || SKILLS.normal;
+/** A skill by id, or a skill object as given (so a tweaked copy such as { ...c.skill, react: 0.4 } is used as is). */
+export const skillOf = id => (id && typeof id === 'object' && typeof id.level === 'number' ? id : SKILLS[id] || SKILLS[id?.id] || SKILLS.normal);
 /** Per-skill value: by(c.skill, [familyValue, normalValue, trickyValue]). */
 export const by = (sk, list) => list[Math.max(0, Math.min(list.length - 1, skillOf(sk).level))];
 

@@ -34,6 +34,8 @@ import { eyeX as cbEyeX, eyeD as cbEyeD, settle as cbSettle, bite as cbBite, new
 import { moved as pwMoved } from '../js/games/patchwork-pal/sim.js';
 import { planShot as fgPlan } from '../js/games/fairway-golf/sim.js';
 import { hydrate as fgHydrate, LIES as fgLies } from '../js/games/fairway-golf/course.js';
+import { THEMES as ssThemes, SLOTS as ssSlots, OPTIONS as ssOptions, fits as ssFits } from '../js/games/snowman-styling/sim.js';
+import { picOf as pkPicOf } from '../js/games/present-peek/sim.js';
 const json = p => JSON.parse(readFileSync(fileURLToPath(new URL('../' + p, import.meta.url)), 'utf8'));
 export const DATA = { boards: { fairground: json('data/boards/fairground.json'), pier: json('data/boards/pier.json') }, chance: json('data/chance.json'), cosmetics: json('data/cosmetics.json') };
 
@@ -81,6 +83,34 @@ export function world({ seed = 7, report = () => {}, start = 1000, ratings = und
 }
 /** Presses that make sense in each non-arena game, so bots can finish them. One entry per game id. */
 export const UI_BOTS = {
+  // ---- Winter Fair (Expansion 1, M6) ----
+  // cocoa-pour: pours once a round, a little off the line (a different miss per player, so the scores differ)
+  'cocoa-pour': P => { const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'pour' || !g.pot || !k || k.cpR === g.round) return; k.cpR = g.round; const [kind, rate, line] = g.pot; let lo = 0, hi = 12000; const lv = ms => { const t = ms / 1000; return kind === 'speedy' ? rate * 0.55 * t * t : kind === 'glug' ? rate * (t + 0.85 * Math.sin(t * 7) / 7) : rate * t; }; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (lv(m) < line + (P.pid % 4) * 2) lo = m; else hi = m; } P.send({ t: 'act', a: 'pour', d: Math.round(lo) }); },
+  // snowman-styling: wears a theme-fitting piece in every slot (every third slot a different one), says ready; then
+  // votes for the next snowman along that is not its own
+  'snowman-styling': P => {
+    const g = P.last.s?.g, k = P.last.phase, me = P.last.gp?.d; if (!g || !k || !me) return;
+    if (g.phase === 'dress' && !k.ssDone) { k.ssDone = true; const th = ssThemes[g.th]; ssSlots.forEach((s, i) => { const n = ssOptions[s.id].length, fit = ssOptions[s.id].findIndex((o, j) => ssFits(th, i, j)); P.send({ t: 'act', a: 'wear', d: { s: i, i: (P.pid + i) % 3 === 0 ? (fit + 1) % n : fit } }); }); P.send({ t: 'act', a: 'done', d: true }); }
+    if (g.phase === 'vote' && !k.ssVoted && me.mine != null && g.show) { k.ssVoted = true; P.send({ t: 'act', a: 'vote', d: (me.mine + 1) % g.show.length }); }
+  },
+  // present-peek: once 2-3 strips are off, reads the toy from the picture key and taps it (every third present a wrong one)
+  'present-peek': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'peek' || !k || k.pkR === g.r || (g.off ?? 0) < 2 + (P.pid % 2)) return;
+    const init = k.pkInit || (k.pkInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    k.pkR = g.r; const a = g.opts.indexOf(pkPicOf(g.k, g.r, init.salt));
+    P.send({ t: 'act', a: 'pick', d: (P.pid + g.r) % 3 === 0 ? (a + 1) % 4 : a });
+  },
+  // twinkle-tree: remembers the pattern while the tree shows it, then taps it back every 0.3 s (even players slip on
+  // the last light of every other round)
+  'twinkle-tree': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (!g || !k) return;
+    if (g.phase === 'show' && g.pat) k.twPat = g.pat;
+    if (g.phase !== 'play' || !k.twPat || !g.p?.[P.pid]) return;
+    const [pos, st] = g.p[P.pid]; if (st !== 0 || k.twSent === g.r + ':' + pos) return;
+    k.twT = (k.twT || 0) + 1; if (k.twT % 6) return;
+    k.twSent = g.r + ':' + pos; const want = +k.twPat[pos], slip = P.pid % 2 === 0 && pos === g.len - 1 && g.r % 2 === 1;
+    P.send({ t: 'act', a: 'tap', d: slip ? (want + 1) % 6 : want });
+  },
   // ---- round 12 memory games ----
   // prize-shelf: writes down the shelf while it is shown, then taps the tray prizes it saw (even players get one wrong
   // first whenever two or more are missing, so the scores differ)
@@ -454,15 +484,14 @@ export const UI_BOTS = {
     k.tmR = g.round; P.send({ t: 'act', a: 'say', d: { k: 'safe', r: P.pid % 4 } });
     P.send({ t: 'act', a: 'pick', d: (P.pid + g.round) % 4 }); P.send({ t: 'act', a: 'lock', d: true });
   },
-  // portal-routing: finds the gate settings that roll the marble home (tries them all), flips its own gates to match
+  // portal-routing (M4, a race on your own board): finds the gate settings that roll the marble home (tries them all), flips to match
   'portal-routing': P => {
-    const g = P.last.s?.g, k = P.last.phase; if (!g || !k || g.phase === 'clear') return;
+    const g = P.last.s?.g, k = P.last.phase, r = g?.r?.[P.pid]; if (!r || !k || r[1] === 'clear' || r[1] === 'done') return;
     const init = k.prInit || (k.prInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
     P.prTick = (P.prTick || 0) + 1; if (P.prTick % 4) return;
-    const s = init.stages[g.stage], n = s.gates.length;
-    if (k.prStage !== g.stage) { k.prStage = g.stage; k.prPlan = null; for (let m = 0; m < 1 << n && !k.prPlan; m++) { const st = [...Array(n).keys()].map(i => (m >> i) & 1); if (prRun(s, st) === 'goal') k.prPlan = st; } }
-    const seat = P.room.members.find(m => m.pid === P.pid)?.seat;
-    const i = k.prPlan ? s.gates.findIndex((ci, j) => s.cells[ci].own === seat && +g.st[j] !== k.prPlan[j]) : -1;
+    const si = r[0], s = init.stages[si], n = s.gates.length;
+    if (k.prStage !== si) { k.prStage = si; k.prPlan = null; for (let m = 0; m < 1 << n && !k.prPlan; m++) { const st = [...Array(n).keys()].map(i => (m >> i) & 1); if (prRun(s, st) === 'goal') k.prPlan = st; } }
+    const i = k.prPlan ? k.prPlan.findIndex((v, j) => +r[2][j] !== v) : -1;
     if (i >= 0) P.send({ t: 'act', a: 'flip', d: i });
   },
   // word-relay: sends a dictionary word that fits the letter and rule (a different one per player), once a link, after a pause

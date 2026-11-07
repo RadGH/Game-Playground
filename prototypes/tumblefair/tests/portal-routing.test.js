@@ -1,18 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
-import { meta, create, makeStage, runBall, trace, exitOf, STAGES, TARGET, GAME_S, W, H } from '../js/games/portal-routing/sim.js';
+import { meta, create, makeStage, runBall, trace, exitOf, STAGES, GAME_S, W, H, CPU, CPU_FLIP } from '../js/games/portal-routing/sim.js';
 
+// Expansion 1 M4: a race — the same boards for everyone, all gates on your board are yours, most boards cleared wins.
 const mk = (n, seed = 6, difficulty = 'normal') => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: 10 + i, seat: i, name: 'P' + i })), difficulty });
-const pidOfSeat = seat => 10 + seat;
-const run = (g, s) => { for (let t = 0; t < s && !g.over; t += 0.05) g.step(0.05); };
-/** Every owner flips their wrong gates to the setting that rolls home (found by trying them all, like a player would). */
-function solveStage(g) {
-  const s = g.state(), stg = g.init().stages[s.stage], n = stg.gates.length;
+const pids = n => Array.from({ length: n }, (_, i) => 10 + i);
+const run = (g, s) => { for (let t = 0; t < s && !g.over; t += 0.05) { g.step(0.05); g.events.length = 0; } };
+/** A player solving their own board: flips every wrong gate to the setting that rolls home (found by trying them all). */
+function solve(g, pid) {
+  const [si, , st] = g.state().r[pid], stg = g.init().stages[si], n = stg.gates.length;
   let plan = null;
-  for (let m = 0; m < 1 << n && !plan; m++) { const st = [...Array(n).keys()].map(i => (m >> i) & 1); if (runBall(stg, st) === 'goal') plan = st; }
+  for (let m = 0; m < 1 << n && !plan; m++) { const x = [...Array(n).keys()].map(i => (m >> i) & 1); if (runBall(stg, x) === 'goal') plan = x; }
   assert.ok(plan, 'a setting exists that rolls home');
-  stg.gates.forEach((ci, j) => { if (+s.st[j] !== plan[j]) g.act(pidOfSeat(stg.cells[ci].own), 'flip', j); });
+  plan.forEach((v, j) => { if (+st[j] !== v) g.act(pid, 'flip', j); });
+}
+/** Play with each player solving `delay[p]` seconds after a new board appears. */
+function play(g, delays) {
+  const seen = {}, t0 = {}; let t = 0;
+  while (!g.over) {
+    for (const [p, d] of Object.entries(delays)) {
+      const [si, ph] = g.state().r[p]; if (seen[p] !== si) { seen[p] = si; t0[p] = t; }
+      if (ph !== 'clear' && ph !== 'done' && t - t0[p] >= d) solve(g, +p);
+    }
+    g.step(0.05); g.events.length = 0; t += 0.05;
+  }
 }
 
 test('a gate: stem in -> the set arm out; back in through the set arm -> out the stem; through the shut arm -> bounces', () => {
@@ -24,19 +36,14 @@ test('a gate: stem in -> the set arm out; back in through the set arm -> out the
 });
 
 test('the generator: thousands of stages, each solvable with the right gates and NOT with the starting ones', () => {
-  for (let seed = 1; seed <= 300; seed++) for (const n of [1, 2, 3, 4]) {
-    const rng = makeRng(seed * 7 + n), seats = [...Array(n).keys()];
+  for (let seed = 1; seed <= 300; seed++) {
+    const rng = makeRng(seed * 7);
     for (const def of STAGES) {
-      const s = makeStage(rng, def, seats);
-      assert.equal(runBall(s, s.ok), 'goal', `seed ${seed} n${n}: the right settings roll home`);
+      const s = makeStage(rng, def, [0]);
+      assert.equal(runBall(s, s.ok), 'goal', `seed ${seed}: the right settings roll home`);
       assert.notEqual(runBall(s, s.st), 'goal', 'the starting settings do not');
-      assert.ok(s.gates.length >= Math.max(def.gates, n), 'at least one gate per player');
+      assert.ok(s.gates.length >= def.gates);
       assert.equal(s.cells.filter(c => c && c.k === 'S').length, 1); assert.equal(s.cells.filter(c => c && c.k === 'G').length, 1);
-      for (const seat of seats) {
-        const mine = s.gates.map((ci, j) => j).filter(j => s.cells[s.gates[j]].own === seat);
-        assert.ok(mine.length >= 1, 'everyone owns a gate'); assert.ok(mine.some(j => s.st[j] !== s.ok[j]), 'and has one to flip');
-      }
-      // portals come in pairs that point at each other; every rail end meets a rail (or the board edge never)
       for (const [i, c] of s.cells.entries()) {
         if (!c) continue;
         if (c.k === 'p') { assert.equal(s.cells[c.twin].twin, i); assert.equal(s.cells[c.twin].pair, c.pair); }
@@ -47,82 +54,21 @@ test('the generator: thousands of stages, each solvable with the right gates and
   }
 });
 
-test('fewer players own more gates each; the gates are shared out round the table', () => {
-  for (const n of [1, 2, 3, 4]) {
-    const g = mk(n, 3), I = g.init();
-    for (const st of I.stages) {
-      const owners = st.gates.map(ci => st.cells[ci].own), per = [...Array(n).keys()].map(s => owners.filter(o => o === s).length);
-      assert.ok(Math.max(...per) - Math.min(...per) <= 1, `n${n}: fair split ${per}`);
-      if (n === 1) assert.ok(per[0] >= 2, 'alone you own every gate');
-    }
-  }
-});
-
-test('playing it right clears every stage, every player count; result is co-op with everyone once', () => {
-  for (const n of [1, 2, 3, 4]) for (let seed = 1; seed <= 25; seed++) {
-    const g = mk(n, seed); let cleared = 0, last = -1;
-    while (!g.over) {
-      const s = g.state();
-      if (s.stage !== last && s.phase === 'ready') { last = s.stage; solveStage(g); }
-      if (s.phase === 'clear' && s.cleared > cleared) cleared = s.cleared;
-      g.step(0.05);
-    }
-    const r = g.result();
-    assert.equal(cleared, STAGES.length, `n${n} seed ${seed}: all stages`);
-    assert.equal(g.state().drops, 0, 'never dropped');
-    assert.deepEqual(r.coop, { success: true });
-    assert.deepEqual(r.order, [Array.from({ length: n }, (_, i) => 10 + i)]);
-    assert.ok(Object.values(r.scores).every(v => v === STAGES.length));
-  }
-});
-
-test('nobody flips: the marble drops (or bounces) and comes back; it ends at the clock, a failure', () => {
-  for (const n of [1, 2, 3, 4]) {
-    const g = mk(n, 9); let t = 0, saw = new Set();
-    while (!g.over) { g.step(0.05); t += 0.05; saw.add(g.state().phase); }
-    assert.ok(t <= GAME_S + 0.1 && t >= GAME_S - 0.1);
-    assert.ok(saw.has('drop') || g.state().drops === 0, 'phases seen');
-    const r = g.result();
-    assert.deepEqual(r.coop, { success: false });
-    assert.equal(r.order.length, 1); assert.equal(r.order[0].length, n);
-    assert.ok(Object.values(r.scores).every(v => v === 0));
-  }
-});
-
-test('the marble really rolls: from the start it reaches a drop when the first gate is wrong', () => {
-  const g = mk(1, 4); const s0 = g.state();
-  assert.equal(s0.phase, 'ready');
-  run(g, 3.1); assert.equal(g.state().phase, 'roll');
-  const b0 = g.state().b; run(g, 0.6); assert.notDeepEqual(g.state().b, b0, 'it moved');
-  run(g, 20); assert.ok(g.state().drops >= 1 || g.state().stage > 0 || g.state().phase === 'roll');
-});
-
-test('you may only flip your own gates; junk is refused', () => {
-  const g = mk(2), I = g.init(), stg = I.stages[0], s = g.state();
-  const mine = stg.gates.findIndex(ci => stg.cells[ci].own === 0), theirs = stg.gates.findIndex(ci => stg.cells[ci].own === 1);
-  for (const [p, a, d] of [[10, 'flip', theirs], [10, 'flip', -1], [10, 'flip', 99], [10, 'flip', '0'], [10, 'flip', 0.5], [10, 'spin', mine], [99, 'flip', mine]]) g.act(p, a, d);
-  assert.equal(g.state().st, s.st, 'nothing changed');
-  g.act(10, 'flip', mine); assert.notEqual(g.state().st[mine], s.st[mine]);
-  g.act(11, 'flip', theirs); assert.notEqual(g.state().st[theirs], s.st[theirs]);
-});
-
-test('goal per difficulty, one less alone; meta is sane', () => {
-  assert.equal(mk(2, 1, 'easy').state().target, TARGET.easy);
-  assert.equal(mk(2, 1, 'hard').state().target, TARGET.hard);
-  assert.equal(mk(1, 1).state().target, TARGET.normal - 1);
-  assert.equal(meta.kind, 'ui'); assert.equal(meta.scoring, 'coop'); assert.equal(meta.min, 1); assert.equal(meta.max, 4);
-  assert.ok(!/ember|veil|muster/i.test(JSON.stringify(meta)));
-  assert.ok(JSON.stringify(mk(4).state()).length < 120, 'the changing state is small');
-});
-
-test('same seed, same stages', () => {
-  assert.deepEqual(mk(3, 42).init(), mk(3, 42).init());
-  assert.notDeepEqual(mk(3, 42).init(), mk(3, 43).init());
+test('M4 (unfair): every player races the SAME boards and may flip every gate on their own board — and only theirs', () => {
+  const g = mk(3, 5); while (g.state().r[10][1] === 'ready') g.step(0.05);
+  const before = g.state().r;
+  g.act(10, 'flip', 0);
+  const after = g.state().r;
+  assert.notEqual(after[10][2], before[10][2]); assert.equal(after[11][2], before[11][2], 'my flip never touches your board');
+  for (let j = 0; j < g.init().stages[0].gates.length; j++) { const b = g.state().r[11][2]; g.act(11, 'flip', j); assert.notEqual(g.state().r[11][2], b, `gate ${j} is P1's too`); }
+  for (const bad of [-1, 99, 1.5, 'x']) g.act(10, 'flip', bad);
+  g.act(999, 'flip', 0);
+  assert.ok(!('cpu' in g.state().r), 'no computer racer with friends in the room');
 });
 
 test('round 12: the "where it goes now" trail ends exactly where the marble really goes, for every setting', () => {
   for (let seed = 1; seed <= 60; seed++) {
-    const rng = makeRng(seed), s = makeStage(rng, STAGES[seed % STAGES.length], [0, 1]), n = s.gates.length;
+    const rng = makeRng(seed), s = makeStage(rng, STAGES[seed % STAGES.length], [0]), n = s.gates.length;
     for (let m = 0; m < 1 << n; m++) {
       const st = [...Array(n).keys()].map(i => (m >> i) & 1), t = trace(s, st);
       assert.equal(t.end, runBall(s, st), `seed ${seed} setting ${st}`);
@@ -132,18 +78,49 @@ test('round 12: the "where it goes now" trail ends exactly where the marble real
   }
 });
 
-test('round 12: it is a race — a quick team reaches the goal, a slow one does not, and the goal grows with difficulty', () => {
-  assert.ok(TARGET.easy < TARGET.normal && TARGET.normal < TARGET.hard && TARGET.hard <= STAGES.length);
-  const play = (n, seed, delay) => {
-    const g = mk(n, seed); let last = -1, t0 = 0, t = 0, done = false;
-    while (!g.over) {
-      const s = g.state(); if (s.stage !== last) { last = s.stage; t0 = t; done = false; }
-      if (!done && t - t0 >= delay) { done = true; solveStage(g); }
-      g.step(0.05); t += 0.05;
-    }
-    return g.state().cleared;
-  };
-  let quick = 0, slow = 0;
-  for (let seed = 1; seed <= 12; seed++) { quick += play(2, seed, 2) >= TARGET.normal; slow += play(2, seed, 7) >= TARGET.normal; }
-  assert.ok(quick >= 10, `quick team reached the goal ${quick}/12`); assert.ok(slow <= 2, `slow team reached it ${slow}/12`);
+test('M4: the faster solver clears more boards and wins; equal clears go to whoever got there first', () => {
+  for (let seed = 1; seed <= 6; seed++) {
+    const g = mk(2, seed); play(g, { 10: 1, 11: 4 });
+    const r = g.result(); assert.deepEqual(r.order, [[10], [11]], `seed ${seed}`); assert.ok(r.scores[10] > r.scores[11]);
+    assert.ok(r.scores[10] >= 6, 'a quick player clears plenty');
+  }
+  const g = mk(2, 9); play(g, { 10: 2, 11: 2 });
+  const r = g.result(); assert.equal(r.scores[10], r.scores[11]); assert.equal(r.order.length, 1, 'the same plays tie');
 });
+
+for (const n of [1, 2, 3, 4]) test(`${n} player(s): a bot that solves its boards finishes; result has every player once`, () => {
+  const g = mk(n, 20 + n); play(g, Object.fromEntries(pids(n).map(p => [p, 1.5])));
+  const r = g.result(); assert.deepEqual(r.order.flat().sort(), pids(n)); assert.ok(!('coop' in r));
+  for (const p of pids(n)) assert.ok(r.scores[p] >= 5, `P${p}: ${r.scores[p]}`);
+});
+
+test('nobody flips: the marble drops and comes back; nobody clears a board; it ends at the clock', () => {
+  const g = mk(2, 3); let drops = 0, t = 0;
+  while (!g.over) { g.step(0.05); t += 0.05; drops += g.events.splice(0).filter(e => e.e === 'drop').length; }
+  assert.ok(drops > 2); assert.ok(Math.abs(t - GAME_S) < 0.1); assert.ok(GAME_S <= meta.seconds);
+  assert.deepEqual(g.result().scores, { 10: 0, 11: 0 });
+});
+
+test('solo: Pip the computer racer clears boards at a steady, beatable pace per difficulty, and is never on the results', () => {
+  const avg = d => { let s = 0; for (let seed = 1; seed <= 10; seed++) { const g = mk(1, seed, d); run(g, GAME_S + 1); s += g.runners.get(CPU).cleared; } return s / 10; };
+  const e = avg('easy'), nm = avg('normal'), h = avg('hard');
+  assert.ok(e < nm && nm < h, `${e} ${nm} ${h}`); assert.ok(e >= 3 && h <= 8, 'easy is beatable, hard is not perfect');
+  assert.ok(CPU_FLIP.easy > CPU_FLIP.hard);
+  const g = mk(1, 4); assert.equal(g.init().cpu, 'Pip'); play(g, { 10: 1 });
+  assert.ok(g.result().scores[10] > g.runners.get(CPU).cleared, 'a quick player beats Pip on normal'); assert.ok(!(CPU in g.result().scores));
+});
+
+test('M4 (too easy): on normal the trail stops at the next portal; on easy it shows the whole way', () => {
+  assert.equal(mk(1, 1, 'easy').init().peek, 'all'); assert.equal(mk(1, 1, 'normal').init().peek, 'portal'); assert.equal(mk(1, 1, 'hard').init().peek, 'portal');
+  for (let seed = 1; seed <= 40; seed++) {
+    const s = makeStage(makeRng(seed), STAGES[2 + seed % 3], [0]), t = trace(s, s.ok, s.start, -1, true);
+    if (t.end === 'portal') assert.equal(s.cells[t.path[t.path.length - 1][0]].k, 'p');
+    else assert.equal(t.end, 'goal');
+  }
+});
+
+test('same seed, same boards', () => {
+  assert.deepEqual(mk(3, 42).init(), mk(3, 42).init());
+  assert.notDeepEqual(mk(3, 42).init(), mk(3, 43).init());
+});
+

@@ -866,21 +866,21 @@ export const GAMES = Object.freeze({
   "meta": {
    "id": "portal-routing",
    "title": "Portal Routing",
-   "blurb": "Flip your gates to roll the marble through the portals to the goal!",
+   "blurb": "Race to roll your marble through the portals to the flag — flip your gates fast!",
    "how": [
-    "A marble rolls by itself. Gates with your colour and shape are yours: tap to flip them.",
-    "The glowing trail shows where it will go: flip until it reaches the flag ✓.",
-    "Each stage is faster. Clear the goal number of stages together in time!"
+    "Everyone gets the same boards. Tap a gate to flip which way it points.",
+    "The glowing trail shows where your marble will roll — up to the next portal.",
+    "Reach the flag to go on to the next board. Most boards cleared wins!"
    ],
    "kind": "ui",
    "min": 1,
    "max": 4,
    "seconds": 60,
-   "scoring": "coop",
-   "unit": "stages",
+   "scoring": "points",
+   "unit": "boards",
    "tags": [
-    "coop",
-    "puzzle"
+    "puzzle",
+    "action"
    ],
    "card": "card-portal-routing",
    "css": true
@@ -4333,6 +4333,154 @@ export const GAMES = Object.freeze({
     "action"
    ],
    "card": "card-fairway-golf",
+   "css": true
+  }
+ },
+ "frost-giant": {
+  "meta": {
+   "id": "frost-giant",
+   "title": "Frost Giant's Weak Spot",
+   "blurb": "Grab snowballs, dodge the giant, and hit its crystals in the secret order!",
+   "how": [
+    "Stand in a snow pile to scoop up snowballs (3 at most).",
+    "Icicles: get out of the ring. Freeze wave: HOP as it reaches you.",
+    "When it gets dizzy, your phone shows PART of the secret order. Call it out!",
+    "Stand on the right pad and THROW. Beat it before the bell!"
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 90,
+   "scoring": "coop",
+   "unit": "damage",
+   "tags": [
+    "coop",
+    "action",
+    "holiday"
+   ],
+   "season": "winter",
+   "controls": {
+    "stick": true,
+    "a": "Throw",
+    "b": "Hop"
+   },
+   "move": {
+    "speed": 6.2,
+    "accel": 24,
+    "stunDrag": 3
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 8,
+    "hd": 5.5,
+    "wall": true
+   },
+   "pitch": 52,
+   "card": "card-frost-giant",
+   "css": true
+  }
+ },
+ "cocoa-pour": {
+  "meta": {
+   "id": "cocoa-pour",
+   "title": "Cocoa Pour",
+   "blurb": "Hold to pour the cocoa and let go right on the line. Don't spill!",
+   "how": [
+    "HOLD the pour button. Let go when the cocoa reaches the dotted line.",
+    "The steam hides the top bit, so judge it!",
+    "Each pot pours differently: steady, speeding up, or in glugs.",
+    "Spill over the top and the round scores nothing."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 75,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "action",
+    "holiday"
+   ],
+   "season": "winter",
+   "card": "card-cocoa-pour",
+   "css": true
+  }
+ },
+ "snowman-styling": {
+  "meta": {
+   "id": "snowman-styling",
+   "title": "Snowman Styling",
+   "blurb": "Dress your snowman for the theme, then vote for the best in the snow!",
+   "how": [
+    "A theme card shows what the judges love.",
+    "Dress your snowman: hat, scarf, nose, eyes, buttons, arms.",
+    "Vote for the best snowman (not your own!).",
+    "Votes are points. The best fit for the theme gets the Frost Ribbon."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 72,
+   "scoring": "vote",
+   "unit": "points",
+   "tags": [
+    "social",
+    "holiday"
+   ],
+   "season": "winter",
+   "card": "card-snowman-styling",
+   "css": true
+  }
+ },
+ "present-peek": {
+  "meta": {
+   "id": "present-peek",
+   "title": "Present Peek",
+   "blurb": "Guess the toy under the wrapping paper before it is all torn off!",
+   "how": [
+    "A present unwraps strip by strip.",
+    "Tap the toy you think is inside: sooner = more points.",
+    "A wrong guess locks you out for that present.",
+    "First right answer gets +2!"
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 74,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "puzzle",
+    "holiday"
+   ],
+   "season": "winter",
+   "card": "card-present-peek",
+   "css": true
+  }
+ },
+ "twinkle-tree": {
+  "meta": {
+   "id": "twinkle-tree",
+   "title": "Twinkle Tree",
+   "blurb": "Watch the tree twinkle, then tap the lights back in the same order!",
+   "how": [
+    "The tree blinks a pattern of lights.",
+    "Tap the same lights in the same order.",
+    "Every right tap scores. A whole pattern is +2!",
+    "The pattern grows by one light every round."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 90,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "puzzle",
+    "holiday"
+   ],
+   "season": "winter",
+   "card": "card-twinkle-tree",
    "css": true
   }
  }

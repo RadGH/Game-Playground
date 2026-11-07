@@ -1,7 +1,8 @@
 // Pier Pressure CPU: casts after a moment, then watches its bobber like a person — it taps once it SEES the bite
 // (after its reaction time), now and then gets fooled by a nibble, taps a drifting piece of junk away once it notices
 // it, and mashes to untangle a snag. It keeps its own game clock like a phone and sends the time it pressed.
-// Family reacts slowly and falls for nibbles; Tricky is quick and rarely fooled.
+// Family reacts slowly and falls for nibbles; Tricky is quick and rarely fooled. It only knows what a phone knows: the
+// server sends a nibble once it twitched and the bite once it bit (never ahead), so it reacts to those as they come.
 import { by, gauss } from '../cpu-kit.js';
 import { BY_ID } from '../fish-species.js';
 
@@ -16,14 +17,16 @@ export function createCpu(c) {
       const [st, , , , , until, vis] = L;
       const tap = () => v.act('tap', { t: Math.round(t * 1000) / 1000 });
       const key = st + ':' + (vis ? vis[0] : '') + ':' + until;
-      if (mem.key !== key) {                                           // something new on my line: decide when I will tap
-        mem.key = key; mem.plan = null;
-        if (st === 0) mem.plan = t + 0.3 + react();
-        else if (st === 1 && vis) {
-          const [, sp, from, arrive, fakes, bite] = vis;
+      if (mem.key !== key) { mem.key = key; mem.plan = null; mem.seen = null; mem.nib = 0; mem.bit = false; if (st === 0) mem.plan = t + 0.3 + react(); }   // something new on my line
+      if (st === 1 && vis) {
+        const [, sp, from, arrive, fakes, bite] = vis;
+        if (sp && mem.seen == null) {                                  // the shape just started up
+          mem.seen = sp;
           if (BY_ID[sp]?.junk) mem.plan = c.rng() < by(sk, [0.45, 0.7, 0.85]) ? Math.min(arrive - 0.05, from + react() + 0.25) : null;   // a boot drifting up: tap it away
-          else if ((fakes || []).length && c.rng() < by(sk, [0.2, 0.09, 0.04])) mem.plan = fakes[0] + react() * 0.5;   // fooled by a nibble
-          else mem.plan = bite + react();
+        }
+        if (sp && !BY_ID[sp]?.junk) {
+          if ((fakes || []).length > mem.nib) { if (mem.nib === 0 && mem.plan == null && c.rng() < by(sk, [0.2, 0.09, 0.04])) mem.plan = fakes[0] + react() * 0.5; mem.nib = fakes.length; }   // fooled by a nibble
+          if (bite != null && !mem.bit) { mem.bit = true; if (mem.plan == null) mem.plan = bite + react(); }
         }
       }
       if (st === 2) { if (v.t >= (mem.mashAt ?? 0)) { mem.mashAt = v.t + by(sk, [0.22, 0.16, 0.13]) * (0.8 + c.rng() * 0.4); tap(); } return; }

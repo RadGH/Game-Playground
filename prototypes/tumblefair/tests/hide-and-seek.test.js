@@ -99,3 +99,29 @@ test('same seed, same presses, same game', () => {
   const once = () => { const g = mk(3, 13); run(g, (pid, k) => hideBot(g, pid, pid / 3, k)); return JSON.stringify(g.result()); };
   assert.equal(once(), once());
 });
+
+// Bug fix 2026-11-07: every phone (the seeker's too) used to be sent `hd` (pid -> spot) and hidden bodies stood on
+// their spots. Walk whole games and look at exactly what the seeker's phone (and a watching screen) gets.
+for (const n of [1, 3, 4]) test(`${n} player(s): the seeker is never sent where anyone is hiding until they are found or peek`, () => {
+  const g = mk(n, 50 + n); let k = 0, checked = 0;
+  while (!g.over && k < (meta.seconds + 3) / DT) {
+    for (const pid of g.bodies.keys()) g.input(pid, hideBot(g, pid, 1, k));
+    g.step(DT); k++;
+    const s = g.state(), sk = g._seeker, evs = g.events.splice(0);
+    assert.ok(!('hd' in s), 'no spot map in the public state');
+    for (const [pid, P] of g._P) {
+      if (P.spot < 0) continue;
+      checked++;
+      const b = g.bodies.get(pid), sp = g._spots[P.spot], peeking = P.peek > 0;
+      if (!peeking) assert.ok(Math.hypot(b.x - sp.x, b.z - sp.z) > 1.5, 'a hidden body is not on (or next to) its spot');
+      if (!peeking) assert.ok(!(pid in s.ps), 'no spot for a hider who is not peeking');
+      if (sk != null && sk !== pid) assert.equal(g.priv(sk).spot, -1, "the seeker's private state holds no one else's spot");
+      assert.equal(g.priv(pid).spot, P.spot, 'a hider is told their own spot');
+    }
+    for (const ev of evs) if ((ev.e === 'in' || ev.e === 'out') && s.ph === 'hide' && ev.pid != null) assert.equal(ev.to, ev.pid, 'during the count, climbing in/out goes only to the hider');
+    for (const c of g._npcs) if (c.role === 'hide' && c.spot >= 0 && !c.found && !(c.peek > 0)) {
+      const row = s.np.find(r => r[0] === c.id); assert.equal(row[5], -2); assert.equal(row[1], 0); assert.equal(row[2], 0);
+    }
+  }
+  assert.ok(g.over && checked > 50, `walked a whole game (${checked} hidden checks)`);
+});

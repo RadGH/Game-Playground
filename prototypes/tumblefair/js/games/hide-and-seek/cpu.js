@@ -3,6 +3,7 @@
 // open (or peeking), otherwise sweeps the spots, looking inside each. It never uses who is hidden where — only what the
 // screen shows (peekers, people in the open, someone ducking into a spot near it). Family hides near and peeks
 // rashly, and sweeps in a muddle; Tricky hides far, peeks only when it is safe and sweeps spot by spot, nearest first.
+// Its own spot comes from its private state (v.priv.spot), like a phone's; nobody else's spot is ever sent.
 import { stickTo, by, gauss, reacted, A, B } from '../cpu-kit.js';
 import { edgeDist, inBeam, RULES } from './sim.js';
 
@@ -33,10 +34,12 @@ export function createCpu(c) {
     const lou = (g.np || []).find(n => n[4] === 0); return lou ? { x: lou[1], z: lou[2], yaw: lou[3] } : null;
   }
   function hide(v, g, me) {
-    if (g.hd[c.pid] != null) {                                               // in a spot: peek when it is safe-ish
-      if (phase !== 'seek') return null;
+    const mine = v.priv?.spot ?? -1;
+    if (mine >= 0 || g.hid?.includes(c.pid)) {                               // in a spot: peek when it is safe-ish
+      if (phase !== 'seek' || !spots[mine]) return null;
       const s = seekerBody(v, g); if (!s) return null;
-      const d = Math.hypot(s.x - me.x, s.z - me.z), facing = inBeam(s.x, s.z, s.yaw, me.x, me.z, beam[0] + 3, beam[1] + 0.5);
+      const at = spots[mine];                                                // a hidden body is parked: measure from the spot
+      const d = Math.hypot(s.x - at.x, s.z - at.z), facing = inBeam(s.x, s.z, s.yaw, at.x, at.z, beam[0] + 3, beam[1] + 0.5);
       // a peek shows a '!' to everyone: only worth it when the seeker could not get here before the bell
       const reach = (d - RULES.enter) / 4.5 + 0.6, late = g.left < reach * by(sk, [3, 1.3, 1.1]);
       const rash = c.rng() < by(sk, [0.06, 0.015, 0.005]);
@@ -63,11 +66,11 @@ export function createCpu(c) {
     return stickTo(me, sp.x, sp.z, sk, { arrive: 0 });
   }
   function seek(v, g, me) {
-    const hidden = new Set(Object.keys(g.hd).map(Number)), found = new Set(g.fd);
+    const hidden = new Set(g.hid), found = new Set(g.fd);
     // someone I can see: in the open, or peeking out ('!')
     const seen = [];
-    for (const [p, b] of v.bodies) { if (p === c.pid || found.has(p)) continue; if (!hidden.has(p) || g.pk.includes(p)) seen.push({ x: b.x, z: b.z, spot: hidden.has(p) ? g.hd[p] : null }); }
-    for (const n of g.np || []) if (n[4] === 1 && !n[7] && (n[5] < 0 || n[6])) seen.push({ x: n[1], z: n[2], spot: n[5] >= 0 ? n[5] : null });
+    for (const [p, b] of v.bodies) { if (p === c.pid || found.has(p)) continue; if (!hidden.has(p) || g.pk.includes(p)) seen.push({ x: b.x, z: b.z, spot: hidden.has(p) ? g.ps?.[p] ?? null : null }); }
+    for (const n of g.np || []) if (n[4] === 1 && !n[7] && (n[5] === -1 || n[6])) seen.push({ x: n[1], z: n[2], spot: n[5] >= 0 ? n[5] : null });
     // someone ducking into a spot near me (I saw them go in)
     for (const ev of v.events) if (ev.e === 'in' && ev.i >= 0 && Math.hypot(spots[ev.i].x - me.x, spots[ev.i].z - me.z) < beam[0] + 2) mem.clue = ev.i;
     let near = null, nd = 99;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../js/shared/rng.js';
 import { meta, create, closeness, settleRound, ROUNDS, RANGES, THINGS, START_S, GUESS_S, REVEAL_S, END_S, CLOSEST_BONUS, EXACT_BONUS } from '../js/games/jellybean-jar/sim.js';
-import { layout } from '../js/games/jellybean-jar/jar-art.js';
+import { layout, coveredPicture, eyeEstimate } from '../js/games/jellybean-jar/jar-art.js';
 
 const mk = (n, seed = 3) => create({ seed, rng: makeRng(seed), players: Array.from({ length: n }, (_, i) => ({ pid: i + 1, seat: i, name: 'P' + i })), difficulty: 'normal' });
 const step = (g, s) => { for (let t = 0; t < s - 1e-9 && !g.over; t += 0.05) g.step(0.05); };
@@ -29,8 +29,8 @@ test('three rounds, a different thing each, more of them each round, all from th
   const g = mk(2), h = mk(2), seen = [];
   for (let i = 0; i < ROUNDS; i++) {
     toGuess(g); toGuess(h);
-    const s = g.state(); assert.equal(s.round, i); assert.deepEqual([s.thing, s.n, s.look], [h.state().thing, h.state().n, h.state().look]);
-    assert.ok(THINGS.includes(s.thing)); assert.ok(s.n >= RANGES[i][0] && s.n <= RANGES[i][1]); seen.push(s.thing);
+    const s = g.state(); assert.equal(s.round, i); assert.deepEqual([s.thing, g._n, s.pic], [h.state().thing, h._n, h.state().pic]);
+    assert.ok(THINGS.includes(s.thing)); assert.ok(g._n >= RANGES[i][0] && g._n <= RANGES[i][1]); seen.push(s.thing);
   }
   assert.equal(new Set(seen).size, ROUNDS);
 });
@@ -47,7 +47,7 @@ test('the picture always holds exactly the number asked, inside the picture', ()
 
 test('guessing: drafts count, OK locks, everyone locked skips the wait, bad input refused', () => {
   const g = mk(3); toGuess(g);
-  const n = g.state().n;
+  const n = g._n;
   g.act(1, 'guess', { n: n, ok: true });
   g.act(2, 'guess', { n: n + 5 });            // a draft, never OK'd
   for (const bad of [{ n: -1 }, { n: 1.5 }, { n: '7' }, { n: 10000 }, null, 7]) g.act(3, 'guess', bad);
@@ -76,7 +76,7 @@ test('a whole game for 1-4 players ends in time with every player once in the or
     let t = 0;
     while (!g.over && t < meta.seconds) {
       const s = g.state();
-      if (s.phase === 'guess') for (let p = 1; p <= n; p++) g.act(p, 'guess', { n: s.n + p * 3 - 3, ok: true });
+      if (s.phase === 'guess') for (let p = 1; p <= n; p++) g.act(p, 'guess', { n: g._n + p * 3 - 3, ok: true });
       g.step(0.05); t += 0.05;
     }
     assert.ok(g.over, `${n} players ended`); assert.ok(t <= START_S + ROUNDS * (GUESS_S + REVEAL_S) + END_S + 0.2);
@@ -91,4 +91,36 @@ test('a whole game for 1-4 players ends in time with every player once in the or
 test('a game where nobody guesses ends by the clock, everyone tied on 0', () => {
   const g = mk(3); step(g, meta.seconds);
   assert.ok(g.over); assert.deepEqual(g.result().order, [[1, 2, 3]]); assert.deepEqual(g.result().scores, { 1: 0, 2: 0, 3: 0 });
+});
+
+// Bug fix 2026-11-07: the real count was in every phone's state before the reveal (readable in dev tools).
+const holds = (o, n) => new RegExp(`"n":${n}[,}]`).test(JSON.stringify(o));
+test('no phone is sent the count (or the full picture) before the reveal; the reveal sends it', () => {
+  const g = mk(3, 21);
+  let guessed = 0, revealed = 0;
+  for (let t = 0; t < meta.seconds && !g.over; t += 0.05) {
+    const s = g.state(), n = g._n;
+    if (s.phase === 'ready' || s.phase === 'guess') {
+      guessed++;
+      assert.ok(!('n' in s) && !('look' in s) && !('fill' in s), 'no count, seed or fill in the state');
+      assert.ok(!holds(s, n), 'the count is nowhere in the state');
+      for (const p of [1, 2, 3]) assert.ok(!holds(g.priv(p), n), 'nor in a private state');
+      assert.ok(s.pic.items.length < n, `the label hides some of the pile (${s.pic.items.length} of ${n} drawn)`);
+      if (s.phase === 'guess') g.act(1, 'guess', { n: 50, ok: false });
+    }
+    if (s.phase === 'reveal') { revealed++; assert.equal(s.n, n); assert.equal(s.reveal.n, n); assert.ok(s.look != null); }
+    g.step(0.05);
+  }
+  assert.ok(guessed > 100 && revealed > 50);
+});
+
+test('the guessing picture: same every time, things under the label left out, the rest as laid out', () => {
+  for (const thing of THINGS) for (const n of [20, 90, 200]) for (const look of [5, 7777]) {
+    const L = layout(thing, n, look, 0.75), P = coveredPicture(thing, n, look, 0.75);
+    assert.deepEqual(coveredPicture(thing, n, look, 0.75), P);
+    const hidden = n - P.items.length; assert.ok(hidden >= 1 && hidden < n * 0.5, `${thing} ${n}: ${hidden} hidden`);
+    const key = it => it.x + ',' + it.y, all = new Set(L.items.map(key));
+    assert.ok(P.items.every(([x, y]) => all.has(x + ',' + y)), 'every drawn thing is where the full pile has it');
+    const est = eyeEstimate(P); assert.ok(Math.abs(est - n) / n < 0.35, `${thing} ${n}: an eye guesses ${est.toFixed(0)}`);
+  }
 });

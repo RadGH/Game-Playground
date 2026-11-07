@@ -96,3 +96,37 @@ test('same seed, same match; the meta reads right', () => {
   assert.equal(once(), once());
   assert.ok(meta.how.length >= 2 && meta.how.length <= 4); assert.match(meta.blurb, /!$/);
 });
+
+// Bug fix 2026-11-07: a lane's whole script (the exact bite time, every nibble) used to be in every phone's state
+// from the moment the fish was picked. Walk whole games and check every row against the server's own script.
+test('no phone is sent a bite, a nibble or the shape before it happens', () => {
+  for (const seed of [1, 2, 3, 4]) for (const n of [1, 3]) {
+    const g = mk(n, seed), bots = Array.from({ length: n }, (_, i) => pierBot(g, i + 1, { react: 0.25, seed: seed + i }));
+    let rows = 0, bites = 0;
+    for (let k = 0; k < (meta.seconds + 1) / 0.05 && !g.over; k++) {
+      for (const b of bots) b();
+      g.step(0.05);
+      const s = g.state(), el = g._el;
+      for (const [id, row] of Object.entries(s.l)) {
+        const vis = row[6]; if (!vis) continue;
+        const v = g._script(isNaN(+id) ? id : +id); rows++;
+        assert.equal(vis[0], v.id);
+        if (el < v.bite) { assert.equal(vis[5], null, 'no bite time before the bite'); assert.equal(vis[6], null, 'no end before the bite'); }
+        else { assert.equal(vis[5], v.bite); bites++; }
+        assert.ok(vis[4].every(f => f <= el), 'only the nibbles that have twitched');
+        if (el < v.from) assert.equal(vis[1], null, 'no shape before it swims up');
+        if (!v.junk && el < v.bite) assert.ok(vis.slice(0, 5).every(x => x !== v.bite && x !== v.end), 'the bite time is nowhere in the row');
+      }
+    }
+    assert.ok(rows > 200 && bites > 5, `walked a game (${rows} rows, ${bites} bites seen)`);
+  }
+});
+
+test('the CPU still lands fish now that the bite is only sent when it happens', async () => {
+  const { simulateGame } = await import('../js/sim/cpu.js');
+  for (const skill of ['family', 'normal', 'hard']) {
+    let fish = 0;
+    for (const seed of [1, 2, 3]) { const r = simulateGame({ id: 'pier-pressure', seats: [{ skill }, { skill }], seed }); fish += Object.values(r.result.scores).reduce((a, b) => a + b, 0); }
+    assert.ok(fish > 20, `${skill}: ${fish} points over three games`);
+  }
+});

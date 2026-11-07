@@ -322,7 +322,7 @@ export const UI_BOTS = {
   // pier-pressure (fishing): cast when idle, tap tap a snag, tap a fish once its bite time has come, dodge junk once it shows
   'pier-pressure': P => { const g = P.last.s?.g; if (!g || g.phase !== 'play') return; const row = g.l?.[P.pid]; if (!row) return; P.ppT = (P.ppT || 0) + 1; const [st, , , , , , v] = row;
     if (st === 0 || (st === 2 && P.ppT % 3 === 0)) { P.send({ t: 'act', a: 'tap' }); return; }
-    if (st === 1 && v && P.ppV !== v[0]) { const junk = ['soggy-boot', 'rusty-kettle', 'weed-tangle'].includes(v[1]); if (g.el >= (junk ? v[2] : v[5])) { P.ppV = v[0]; P.send({ t: 'act', a: 'tap' }); } } },
+    if (st === 1 && v && P.ppV !== v[0]) { const junk = ['soggy-boot', 'rusty-kettle', 'weed-tangle'].includes(v[1]); if (g.el >= (junk ? v[2] : v[5] ?? Infinity)) { P.ppV = v[0]; P.send({ t: 'act', a: 'tap' }); } } },
   // long-drive (golf, port 8476): swings whenever its ball is down — a strong, slightly different strike per player
   // fairway-golf (Golf mode, 'fairway'): plans each shot with the real physics (planShot) and swings it a little
   // off, like a decent player: power within ~2%, the needle near the middle, the aim a hair out
@@ -423,8 +423,8 @@ export const UI_BOTS = {
     const ss = 30 / init.chart.bpm;
     while (k.mmN + 1 < init.chart.steps.length && init.chart.steps[k.mmN + 1] * ss < k.mmT - 0.05) { const n = ++k.mmN; if ((n + P.pid) % 6) P.send({ t: 'act', a: 'hit', d: { n, q: (n + P.pid) % 3 ? 0 : 1 } }); }
   },
-  // jellybean-jar: one guess a round near the real count (a different miss per player), locked in
-  'jellybean-jar': P => { const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'guess' || !k || k.jjR === g.round) return; k.jjR = g.round; P.send({ t: 'act', a: 'guess', d: { n: g.n + (P.pid % 4) * 4, ok: true } }); },
+  // jellybean-jar: one guess a round from what shows round the label (the count is never sent), locked in
+  'jellybean-jar': P => { const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'guess' || !g.pic || !k || k.jjR === g.round) return; k.jjR = g.round; P.send({ t: 'act', a: 'guess', d: { n: Math.round(g.pic.items.length * 1.3) + (P.pid % 4) * 4, ok: true } }); },
   // quick-draw: taps once each bell (its own reaction time differs per player)
   'quick-draw': P => { const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'bell' || !k || k.qdR === g.round) return; k.qdR = g.round; P.send({ t: 'act', a: 'tap', d: { r: g.round, rt: 200 + (P.pid % 4) * 40 } }); },
   // pin-the-tail: one pin a round (by pid), then Done

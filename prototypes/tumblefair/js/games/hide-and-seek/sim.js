@@ -7,6 +7,10 @@
 //   peek          a hider in a spot presses B to peek out for a moment: +1 if the lantern does not catch you at it.
 // Found = +2 to the seeker. Still hidden at the bell = +3. A round ends early when everyone is found.
 // Rounds: 3 for 3-4 players, 2 for two. Solo: round 1 you hide from Lamplighter Lou, round 2 you find three Peekers.
+// SECRETS (bug fix 2026-11-07): where each hider is hiding is never in the public state. The state says WHO is hidden
+// (`hid`), never where; each phone's private state carries only its own spot; 'in' / 'out' during the count go only to
+// the hider; and a hidden body is PARKED at the middle of the yard (bodies go to every phone), standing in its spot
+// only while it peeks out. A hidden Peeker (solo) is sent with no place at all.
 import { makeBody, stepBody, separate, F, BODY_R } from '../../shared/arena.js';
 import { IN } from '../../shared/protocol.js';
 
@@ -34,6 +38,9 @@ export const SPOT_KINDS = [
 ];
 const MIX = [0, 0, 0, 1, 1, 2, 2, 3, 3, 0, 1, 0, 1, 3];
 const r2 = v => Math.round(v * 100) / 100;
+/** Where a hidden body is kept (it is frozen, not drawn, and ignored by every rule): the same place for everyone. */
+export const PARK = { x: 0, z: 0 };
+const park = b => { b.x = PARK.x; b.z = PARK.z; b.vx = b.vz = 0; };
 const ext = k => k.r || Math.max(k.hw, k.hd);
 /** Distance from (x, z) to the edge of spot s (0 = touching it). */
 export function edgeDist(s, x, z) {
@@ -97,11 +104,16 @@ export function create({ rng, players, difficulty = 'normal', rivals = true }) {
     }
     events.push({ e: 'round', r: round, seeker, npc: seeker == null && npcs.length > 0 });
   }
-  function climbIn(h, i) { const sp = spots[i]; h.s.spot = i; h.b.x = sp.x; h.b.z = sp.z; h.b.vx = h.b.vz = 0; h.b.flags |= F.FROZEN; h.s.peek = 0; events.push({ e: 'in', pid: h.pid, npc: h.npc?.id, i }); }
+  function climbIn(h, i) {
+    h.s.spot = i; h.b.flags |= F.FROZEN; h.s.peek = 0; park(h.b);
+    events.push({ e: 'in', pid: h.pid, npc: h.npc?.id, i, ...(phase === 'hide' && h.pid != null ? { to: h.pid } : {}) });   // during the count only the hider hears where
+  }
+  /** A peek: the body stands in its spot (everyone sees the head pop out); back in the park when it ducks down. */
+  const standIn = h => { const sp = spots[h.s.spot]; h.b.x = sp.x; h.b.z = sp.z; };
   function climbOut(h) {
     const sp = spots[h.s.spot], K = SPOT_KINDS[sp.k], away = Math.atan2(sp.x, sp.z) + Math.PI, d = ext(K) + BODY_R + 0.15;
     h.b.x = r2(Math.max(-HW + 0.5, Math.min(HW - 0.5, sp.x + Math.sin(away) * d))); h.b.z = r2(Math.max(-HD + 0.5, Math.min(HD - 0.5, sp.z + Math.cos(away) * d)));
-    h.b.flags &= ~F.FROZEN; events.push({ e: 'out', pid: h.pid, npc: h.npc?.id, i: h.s.spot }); h.s.spot = -1; h.s.peek = 0;
+    h.b.flags &= ~F.FROZEN; events.push({ e: 'out', pid: h.pid, npc: h.npc?.id, i: h.s.spot, ...(phase === 'hide' && h.pid != null ? { to: h.pid } : {}) }); h.s.spot = -1; h.s.peek = 0;
   }
   function find(h, how) {
     if (h.s.found) return;
@@ -140,10 +152,10 @@ export function create({ rng, players, difficulty = 'normal', rivals = true }) {
             else {
               let best = null, bd = RULES.enter;
               for (const sp of spots) { const d = edgeDist(sp, b.x, b.z); if (d <= bd && !occupied(sp.i)) { bd = d; best = sp; } }
-              if (best) climbIn(h, best.i); else events.push({ e: 'nospot', pid });
+              if (best) climbIn(h, best.i); else events.push({ e: 'nospot', pid, to: pid });
             }
           }
-          if (pb && s.spot >= 0 && s.peek <= 0 && s.peekCool <= 0 && phase === 'seek') { s.peek = RULES.peekT; s.peekCool = RULES.peekCool; s.beamT = 0; events.push({ e: 'peek', pid, i: s.spot }); }
+          if (pb && s.spot >= 0 && s.peek <= 0 && s.peekCool <= 0 && phase === 'seek') { s.peek = RULES.peekT; s.peekCool = RULES.peekCool; s.beamT = 0; standIn(h); events.push({ e: 'peek', pid, i: s.spot }); }
         } else if (s.role === 'seek' && phase === 'seek' && pa && s.lookCool <= 0 && !(b.flags & F.STUN)) { s.lookCool = RULES.look; look(b, s); }
       }
       stepBody(b, inp, meta.move, arena);
@@ -199,7 +211,7 @@ export function create({ rng, players, difficulty = 'normal', rivals = true }) {
           if (sb && (open || peeking) && inBeam(sb.x, sb.z, sb.yaw, h.b.x, h.b.z, BEAM, HALF)) { h.s.beamT += dt; if (h.s.beamT >= (open ? RULES.spot : RULES.spotPeek)) { find(h, peeking ? 'peek' : 'beam'); continue; } }
           else h.s.beamT = Math.max(0, h.s.beamT - dt * 2);
           if (sb && open && Math.hypot(h.b.x - sb.x, h.b.z - sb.z) < RULES.touch) { find(h, 'touch'); continue; }
-          if (h.s.peek > 0) { h.s.peek -= dt; if (h.s.peek <= 0) { h.s.peek = 0; if (h.pid != null) { h.s.pts += RULES.peekPts; h.s.peeks++; } events.push({ e: 'peeked', pid: h.pid, npc: h.npc?.id, i: h.s.spot }); } }
+          if (h.s.peek > 0) { h.s.peek -= dt; if (h.s.peek <= 0) { h.s.peek = 0; if (h.pid != null) { h.s.pts += RULES.peekPts; h.s.peeks++; park(h.b); } events.push({ e: 'peeked', pid: h.pid, npc: h.npc?.id, i: h.s.spot }); } }
         }
         const still = hiders().filter(h => !h.s.found);
         if (left <= 0 || !still.length) {
@@ -215,13 +227,17 @@ export function create({ rng, players, difficulty = 'normal', rivals = true }) {
       }
     },
     state() {
-      const sc = {}, hd = {}, pk = [], fd = [];
-      for (const [pid, s] of P) { sc[pid] = s.pts; if (s.spot >= 0) hd[pid] = s.spot; if (s.peek > 0) pk.push(pid); if (s.found) fd.push(pid); }
-      const g = { sc, ph: phase, r: round, sk: seeker, hd, pk, fd, left: Math.max(0, Math.ceil(left)) };
-      // a stand-in: [id, x, z, yaw, role (0 seek / 1 hide), spot (-1 = in the open), peeking, found]
-      if (npcs.length) g.np = npcs.map(c => [c.id, r2(c.x), r2(c.z), r2(c.yaw), c.role === 'seek' ? 0 : 1, c.spot ?? -1, c.peek > 0 ? 1 : 0, c.found ? 1 : 0]);
+      // hid: who is in a spot (never which one); pk: who is peeking out; ps: the spot of each peeker (a peek shows it)
+      const sc = {}, hid = [], pk = [], ps = {}, fd = [];
+      for (const [pid, s] of P) { sc[pid] = s.pts; if (s.spot >= 0) hid.push(pid); if (s.peek > 0) { pk.push(pid); ps[pid] = s.spot; } if (s.found) fd.push(pid); }
+      const g = { sc, ph: phase, r: round, sk: seeker, hid, pk, ps, fd, left: Math.max(0, Math.ceil(left)) };
+      // a stand-in: [id, x, z, yaw, role (0 seek / 1 hide), spot (-1 = in the open, -2 = hidden: no place sent), peeking, found]
+      if (npcs.length) g.np = npcs.map(c => (c.role === 'hide' && c.spot >= 0 && !(c.peek > 0) && !c.found ? [c.id, 0, 0, 0, 1, -2, 0, 0]
+        : [c.id, r2(c.x), r2(c.z), r2(c.yaw), c.role === 'seek' ? 0 : 1, c.spot ?? -1, c.peek > 0 ? 1 : 0, c.found ? 1 : 0]));
       return g;
     },
+    /** Private: only your own spot (-1 = not hiding). */
+    priv: pid => ({ spot: P.get(pid)?.spot ?? -1 }),
     get over() { return over; },
     result() {
       const scores = {}, groups = new Map();

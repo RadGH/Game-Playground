@@ -51,7 +51,7 @@ export function createView(ctx) {
         if (!pete.seen) { pete.x = x; pete.z = z; pete.seen = true; }
       }
       const pill = ctx.ui.querySelector('.gp-pill'); if (!pill) return;
-      const vs = g.cpu ? ` <span class="mg-vs">Pete ${g.cpu[3]}</span>` : '';
+      const vs = g.cpu ? ` <i class="mg-vs">Pete ${g.cpu[3]}</i>` : '';
       pill.innerHTML = g.ph === 'end' ? `<b>Hole ${R.at + 1} of ${R.of} done</b>${vs}` : `<b>Hole ${R.at + 1}/${R.of}</b> <span>${esc(H0.name)}</span> <em>Par ${H0.par}</em>${vs} <span class="gp-hl${g.hl <= 10 && g.ph === 'play' ? ' hurry' : ''}">${g.ph === 'play' ? g.hl + 's' : '…'}</span>`;
     },
     onFrame: dt => {

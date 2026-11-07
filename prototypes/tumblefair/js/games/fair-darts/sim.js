@@ -82,7 +82,7 @@ export function create({ rng, players, difficulty = 'normal' }) {
       if (phase === 'play') {
         el += dt;
         if (dot && dot.n < DARTS) {
-          if (dot.at == null) dot.at = Math.min(PLAY_S - 0.5, bestTime(dotPaths[dot.n], el + 0.6, el + 0.6 + hand.look) + rng.range(-hand.miss, hand.miss));
+          if (dot.at == null) dot.at = Math.min(PLAY_S - 0.5, bestTime(dotPaths[dot.n], el + 1.6, el + 1.6 + hand.look) + rng.range(-hand.miss, hand.miss));
           if (el >= dot.at) {
             const k = dot.n, [x, y] = aimAt(dotPaths[k], dot.at), { ring, pts: base } = ringOf(x, y), pts = base * (isDouble(k) ? 2 : 1);
             dot.n++; dot.pts += pts; dot.at = null; if (k % SET === 0) dot.darts = []; dot.darts.push([r1(x), r1(y)]);

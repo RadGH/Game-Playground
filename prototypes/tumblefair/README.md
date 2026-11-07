@@ -1412,6 +1412,13 @@ A person alone, or two people, can have a whole match: named computer fairgoers 
   `tests/cpu-balance.test.js` checks every game (plays to the end at every table size, no errors, Family never beats
   the reference more than 60%, Tricky not worse than Family) and the averages; `tests/cpu.test.js` checks the room
   (seating, the board match, the takeover, the vote, and that a no-CPU room is unchanged).
+- **Rival when alone** (owner: every computer player optional): ~40 games give a player who is alone a named computer
+  rival of their own (`meta.rival`; e.g. Hopper, Tumbleweed, Quill, Baron Bidwell, Gizmo, Pip, Par Pete). The lobby
+  toggle (shown when no CPUs are seated; option `rivals`, default on = as before) is passed to every game as
+  `create({ …, rivals })`; off, a lone player plays for a score with no rival. Three games that are no game without
+  one (`meta.rival: 'needed'`: Fizzpop Pass, Ring-a-Ding Rumble, Letter Shot) are then not offered. With CPU seats
+  filled nobody is alone, so the private rivals step aside for the CPU fairgoers by themselves. A rival that only fills
+  an uneven TEAM (Court Clash's third, Net Gains' deckhand) or covers a dropped player stays. `tests/rivals.test.js`.
 - Insights: the `match` report carries `cpus` and `cpuSkill`, so the owner can see how often CPUs are used.
 
 ## Winter Fair (Expansion 1, M6, 2026-11-07)

@@ -5,14 +5,15 @@
 // Every right tap is 1 point and a whole pattern is +2 more. A wrong tap ends your turn for THAT round only (you are
 // back for the next one, so nobody sits out the rest of the game). Most points wins; ties go to the longer best run.
 // Alone you play beside Twinkle the tree sprite, who taps along and slips now and then (more often on longer patterns
-// and on easy), so a sharp memory beats it.
+// and on easy), so a sharp memory beats it. With the room's "Rival when alone" off (`rivals: false`) a lone player
+// has no Twinkle: the same six rounds, scored the same way.
 //
 // The pattern is in the state only while the tree is showing it (and again after the round, as the answer), never
 // before; a phone remembers it the way a player does.
 export const meta = {
   id: 'twinkle-tree', title: 'Twinkle Tree', blurb: 'Watch the tree twinkle, then tap the lights back in the same order!',
   how: ['The tree blinks a pattern of lights.', 'Tap the same lights in the same order.', 'Every right tap scores. A whole pattern is +2!', 'The pattern grows by one light every round.'],
-  kind: 'ui', min: 1, max: 4, seconds: 90, scoring: 'points', unit: 'points', tags: ['puzzle', 'holiday'], season: 'winter', card: 'card-twinkle-tree', css: true,
+  kind: 'ui', min: 1, max: 4, seconds: 90, scoring: 'points', unit: 'points', tags: ['puzzle', 'holiday'], season: 'winter', card: 'card-twinkle-tree', css: true, rival: true,
 };
 export const LIGHTS = [
   { id: 'red', name: 'Red ball', shape: 'ball', hex: '#ff4d4d' }, { id: 'gold', name: 'Gold star', shape: 'star', hex: '#ffd23f' },
@@ -37,9 +38,9 @@ export function makePattern(rng, n) {
   return out;
 }
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals }) {
   const D = LEVELS[difficulty] ? difficulty : 'normal', L = LEVELS[D];
-  const pids = players.map(p => p.pid), solo = pids.length === 1, ids = solo ? [...pids, CPU] : pids.slice();
+  const pids = players.map(p => p.pid), solo = pids.length === 1 && rivals !== false, ids = solo ? [...pids, CPU] : pids.slice();
   const pattern = makePattern(rng, L.start + ROUNDS - 1), cpuRng = rng.fork();
   const score = Object.fromEntries(ids.map(i => [i, 0])), best = Object.fromEntries(ids.map(i => [i, 0]));
   let phase = 'ready', r = -1, len = 0, left = START_S, over = false;

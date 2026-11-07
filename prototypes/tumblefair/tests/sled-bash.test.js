@@ -126,3 +126,13 @@ test('same seed, same inputs: same match', () => {
   const run = () => { const g = make(4, 8); let i = 0; const ev = []; while (!g.over) { ev.push(...tick(g, pid => bot(g, pid, i))); i++; } return JSON.stringify([ev, g.result()]); };
   assert.equal(run(), run());
 });
+
+test('"Rival when alone" off: no CPU sledders at all, rounds still end as the ice shrinks, and the game plays out', () => {
+  for (const n of [1, 2]) {
+    const g = create({ seed: 4, rng: makeRng(4), players: Array.from({ length: n }, (_, i) => ({ pid: 70 + i, seat: i, name: 'P' })), difficulty: 'normal', rivals: false });
+    assert.deepEqual(g.init().cpus, []); const ev = []; let i = 0;
+    while (!g.over && i++ < (meta.seconds + 5) / DT) ev.push(...tick(g));
+    assert.ok(g.over); assert.equal(g.state().cpu, undefined); checkResult(g, n);
+    if (n === 1) { assert.ok(ev.filter(e => e.e === 'round').length >= 2, 'more than one round'); assert.ok(g.result().scores[70] > 0, 'staying on scores'); }
+  }
+});

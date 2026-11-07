@@ -155,3 +155,9 @@ test('same seed, same inputs: same game', () => {
   const solo = () => { const g = make(1, 12); let i = 0; while (!g.over) { tick(g, { 50: soloBot(g, 50, i) }); i++; } return JSON.stringify(g.result()); };
   assert.equal(solo(), solo());
 });
+
+test('"Rival when alone" off: no CPU Frost ever comes; the snow pals are still there to thaw and the clock ends it', () => {
+  const g = create({ seed: 6, rng: makeRng(6), players: [{ pid: 50, seat: 0, name: 'P' }], difficulty: 'normal', rivals: false });
+  const ev = []; let i = 0; while (!g.over) { ev.push(...tick(g, { 50: soloBot(g, 50, i) })); i++; }
+  assert.ok(!ev.some(e => e.e === 'cpu' || e.e === 'caught')); assert.ok(ev.some(e => e.e === 'thaw' && e.pal)); assert.deepEqual(g.result().order, [[50]]);
+});

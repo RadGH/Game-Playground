@@ -18,7 +18,7 @@ const HW = 9, HD = 6;
 export const meta = {
   id: 'frosty-freeze-tag', title: 'Frosty Freeze Tag', blurb: 'Run from the Frost — get tagged and you freeze solid until a friend thaws you!',
   how: ['Runner? Run! A touch from the Frost freezes you.', 'Stand next to a frozen friend to thaw them (+2).', 'The Frost scores for every freeze. A = dash / frost breath.', 'Everyone is the Frost once.'],
-  kind: 'arena', min: 1, max: 4, seconds: 90, scoring: 'points', unit: 'pts', tags: ['action', 'holiday'], season: 'winter',
+  kind: 'arena', min: 1, max: 4, seconds: 90, scoring: 'points', unit: 'pts', tags: ['action', 'holiday'], season: 'winter', rival: true,
   controls: { stick: true, a: 'Dash / Breath' }, move: { speed: 5.2, accel: 26, stunDrag: 3, boostMul: 1.05, slowMul: 0.55 },
   arena: { shape: 'rect', hw: HW, hd: HD, wall: true }, pitch: 58, card: 'card-frosty-freeze-tag', css: true,
 };
@@ -57,7 +57,7 @@ export function makeLayout(rng) {
   return { ...meta.arena, blocks, posts };
 }
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals }) {
   const n = players.length, solo = n === 1, bodies = new Map(), arena = makeLayout(rng), D = RULES.solo.base[difficulty] ? difficulty : 'normal';
   for (const p of players) bodies.set(p.pid, makeBody(0, 0, 0));
   const P = new Map(players.map(p => [p.pid, { prevB: 0, role: RUNNER, frozen: false, thaw: 0, melt: 0, immune: 0, pts: 0, rs: 0, freezes: 0, thaws: 0, survived: 0, wait: 0, breathCool: 0, dashCool: 0, dash: 0, slow: 0, lives: RULES.solo.lives, safe: 0, iceT: 0 }]));
@@ -121,7 +121,7 @@ export function create({ rng, players, difficulty = 'normal' }) {
   }
   function soloStep(dt) {
     const pid = players[0].pid, me = bodies.get(pid), s = P.get(pid), S = RULES.solo;
-    spawnIn -= dt; if (spawnIn <= 0) { spawnIn = S.every[D]; spawnCpu(); }
+    if (rivals !== false) { spawnIn -= dt; if (spawnIn <= 0) { spawnIn = S.every[D]; spawnCpu(); } }     // "Rival when alone" off: no CPU Frost (the snow pals stay: they are not opponents)
     if (pals.length < S.pals) { palIn -= dt; if (palIn <= 0) { palIn = S.palEvery; spawnPal(); } }
     for (const c of cpus) {
       c.wob += dt * 1.5;

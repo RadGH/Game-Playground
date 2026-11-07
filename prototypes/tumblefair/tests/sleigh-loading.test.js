@@ -132,3 +132,10 @@ test('same seed, same inputs: same match', () => {
   const run = () => { const g = make(4, 9); let i = 0; const ev = []; while (!g.over) { ev.push(...tick(g, pid => ({ ...bot(g, pid, i), b: bot(g, pid, i).b | (i % 23 === 0 ? IN.B : 0) }))); i++; } return JSON.stringify([ev, g.result()]); };
   assert.equal(run(), run());
 });
+
+test('"Rival when alone" off: no Twinkle; you load your own presents and it plays out', () => {
+  const g = create({ seed: 4, rng: makeRng(4), players: [{ pid: 80, seat: 0, name: 'P' }], difficulty: 'normal', rivals: false });
+  assert.equal(g.init().elf, null); assert.equal(g.carrier(-1), undefined); let i = 0; const ev = [];
+  while (!g.over) { ev.push(...tick(g, pid => bot(g, pid, i))); i++; }
+  assert.equal(g.state().elf, undefined); assert.ok(g.result().scores[80] > 0); assert.ok(!('elf' in ev.find(e => e.e === 'end')));
+});

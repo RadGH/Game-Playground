@@ -90,6 +90,7 @@ export function createView(ctx) {
     if (g.phase === 'dress') return watching ? 'The snowmen line up when the clock runs out.' : done ? 'Waiting for the other builders…' : `Dress your snowman for ${theme.name}. Tap a tab, then a piece.`;
     const judges = init.judges.length ? ` Judges ${init.judges.join(', ')} vote too.` : '';
     if (g.phase === 'vote') return watching ? `Vote on your phones!${judges}` : myVote == null ? `Tap the best snowman (not your own).${judges}` : 'Vote in. You can still change it.';
+    if (init.alone && g.scores) return `The Frost Judge counts ${g.scores[players[0].pid]} of ${N_SLOTS} pieces that fit ${theme.name}.`;
     if (init.solo && g.scores) {
       const meP = g.scores[players[0].pid], cp = init.cpus.map(c => g.rv.pts[g.rv.who.indexOf(c.id)]);
       return meP > Math.max(...cp) ? '🏆 Your snowman won the yard!' : meP === Math.max(...cp) ? 'A tie for the top of the yard!' : `${init.cpus[cp.indexOf(Math.max(...cp))].name} won this time.`;

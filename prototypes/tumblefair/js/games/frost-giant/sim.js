@@ -21,7 +21,7 @@ import { IN } from '../../shared/protocol.js';
 export const meta = {
   id: 'frost-giant', title: "Frost Giant's Weak Spot", blurb: 'Grab snowballs, dodge the giant, and hit its crystals in the secret order!',
   how: ['Stand in a snow pile to scoop up snowballs (3 at most).', 'Icicles: get out of the ring. Freeze wave: HOP as it reaches you.', 'When it gets dizzy, your phone shows PART of the secret order. Call it out!', 'Stand on the right pad and THROW. Beat it before the bell!'],
-  kind: 'arena', min: 1, max: 4, seconds: 90, scoring: 'coop', unit: 'damage', tags: ['coop', 'action', 'holiday'], season: 'winter',
+  kind: 'arena', min: 1, max: 4, seconds: 90, scoring: 'coop', unit: 'damage', tags: ['coop', 'action', 'holiday'], season: 'winter', rival: true,
   controls: { stick: true, a: 'Throw', b: 'Hop' }, move: { speed: 6.2, accel: 24, stunDrag: 3 },
   arena: { shape: 'rect', hw: 8, hd: 5.5, wall: true }, pitch: 52, card: 'card-frost-giant', css: true,
 };
@@ -59,12 +59,12 @@ export const distFromGiant = (x, z) => Math.hypot(x - RULES.origin.x, z - RULES.
 export const holderOf = (i, cyc, n) => (i + cyc) % n;
 const r2 = v => Math.round(v * 100) / 100;
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals }) {
   const n = players.length, pids = players.map(p => p.pid), bodies = new Map(), A = meta.arena;
   const spawns = spawnRing(n, n === 1 ? 0 : 2.4, Math.PI / 4);
   players.forEach((p, i) => { const s = spawns[i]; bodies.set(p.pid, makeBody(s.x, s.z * 0.6 + 2.5, Math.PI)); });
   const P = new Map(pids.map(pid => [pid, { hop: 0, hopCool: 0, stun: 0, inv: 0, cool: 0, dmg: 0, hits: 0, ammo: RULES.ammoStart, scoop: 0 }]));
-  const hpMax = RULES.hp[difficulty] || RULES.hp.normal, solo = n === 1;
+  const hpMax = RULES.hp[difficulty] || RULES.hp.normal, solo = n === 1, pipOn = solo && rivals !== false;   // rivals === false: no Pip ("every computer player is optional")
   let hp = hpMax, hearts = heartsFor(n), time = meta.seconds, phase = 'ready', left = RULES.start, cyc = -1, over = false, success = false;
   let attacks = [], at = 0, rings = [], rid = 0, wave = null, pattern = [], step = 0, pipT = 0, pipDmg = 0;
   const events = [];
@@ -140,7 +140,7 @@ export function create({ rng, players, difficulty = 'normal' }) {
   }
   return {
     bodies, events,
-    init: () => ({ hpMax, hearts: heartsFor(n), solo }),
+    init: () => ({ hpMax, hearts: heartsFor(n), solo, ...(pipOn ? {} : { nopip: 1 }) }),
     input(pid, inp) {
       const b = bodies.get(pid), s = P.get(pid); if (!b || over) return;
       const bits = inp?.b | 0, pa = (bits & IN.A) && !s.prevA, pb = (bits & IN.B) && !s.prevB;
@@ -187,7 +187,7 @@ export function create({ rng, players, difficulty = 'normal' }) {
       }
       if (hearts <= 0) return finish(false);
       // Pip, the solo helper: a snowball at the right crystal every so often during a window
-      if (solo && phase === 'window') {
+      if (pipOn && phase === 'window') {
         pipT += dt;
         if (pipT >= (RULES.pip[difficulty] ?? RULES.pip.normal)) {
           pipT = 0; const pad = pattern[step], { dmg, done } = hitStep(pad, RULES.pipDmg); pipDmg += dmg;

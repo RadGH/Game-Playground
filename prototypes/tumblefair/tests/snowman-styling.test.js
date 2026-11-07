@@ -122,3 +122,15 @@ test('same seed, same game', () => {
   const other = () => { const g = mk(2, 10); play(g, [snowBot(g, 1, { seed: 2 }), snowBot(g, 2, { fit: 0.4, seed: 3 })]); return JSON.stringify(g.state()); };
   assert.notEqual(once(), other());
 });
+
+test('"Rival when alone" off: no builders or judges, no vote, the snowman is scored on theme fit alone', () => {
+  const g = create({ seed: 3, rng: makeRng(3), players: [{ pid: 1, seat: 0, name: 'P1' }], difficulty: 'normal', rivals: false });
+  assert.equal(meta.rival, true); assert.deepEqual(g.init().cpus, []); assert.deepEqual(g.init().judges, []); assert.equal(g.init().alone, true);
+  const { t } = play(g, [snowBot(g, 1, { fit: 1, seed: 1 })]);
+  assert.ok(g.over && t <= meta.seconds);
+  const r = g.result(); assert.deepEqual(r.order, [[1]]); assert.equal(r.scores[1], N_SLOTS, 'every piece fits: 7'); assert.equal(r.cpu, undefined); assert.equal(r.beat, undefined);
+  const idle = create({ seed: 3, rng: makeRng(3), players: [{ pid: 1, seat: 0, name: 'P1' }], rivals: false }); play(idle, []);
+  assert.deepEqual(idle.result().order, [[1]]); assert.equal(idle.result().scores[1], 0);
+  const on = create({ seed: 3, rng: makeRng(3), players: [{ pid: 1, seat: 0, name: 'P1' }], difficulty: 'normal', rivals: true });
+  assert.deepEqual(on.init(), mk(1, 3).init(), 'rivals on = as before');
+});

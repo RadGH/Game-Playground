@@ -96,3 +96,13 @@ test('every round is a different toy; same seed, same game', () => {
   assert.equal(once(9), once(9));
   assert.ok(g.state().s[CPU] === undefined, 'no Pip with two players');
 });
+
+test('"Rival when alone" off: no Pip, the lone player still plays all six presents and is placed', () => {
+  const g = create({ seed: 3, rng: makeRng(3), players: [{ pid: 1, seat: 0, name: 'P1' }], difficulty: 'normal', rivals: false });
+  assert.equal(meta.rival, true); assert.equal(g.init().cpu, null);
+  const { t } = play(g, [peekBot(g, 1, { at: 1, right: 1, seed: 1 })]);
+  assert.ok(g.over && t <= meta.seconds); assert.equal(g.state().s[CPU], undefined);
+  const r = g.result(); assert.deepEqual(r.order, [[1]]); assert.ok(r.scores[1] > 0); assert.equal(r.cpu, undefined);
+  const on = create({ seed: 3, rng: makeRng(3), players: [{ pid: 1, seat: 0, name: 'P1' }], difficulty: 'normal', rivals: true }); play(on, []);
+  const off = mk(1, 3); play(off, []); assert.deepEqual(on.result(), off.result(), 'rivals on = as before');
+});

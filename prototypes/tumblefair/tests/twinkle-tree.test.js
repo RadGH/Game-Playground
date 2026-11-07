@@ -94,3 +94,13 @@ test('same seed, same game; a different seed, a different pattern', () => {
   assert.equal(once(9), once(9)); assert.notEqual(once(9), once(10));
   assert.equal(mk(2).state().s[CPU], undefined, 'no Twinkle with two players');
 });
+
+test('"Rival when alone" off: no Twinkle, the lone player still plays every round and is placed', () => {
+  const g = create({ seed: 3, rng: makeRng(3), players: [{ pid: 1, seat: 0, name: 'P1' }], difficulty: 'normal', rivals: false });
+  assert.equal(meta.rival, true); assert.equal(g.init().cpu, null);
+  const { t } = play(g, [treeBot(g, 1, { seed: 1 })]);
+  assert.ok(g.over && t <= meta.seconds); assert.equal(g.state().s[CPU], undefined);
+  const r = g.result(); assert.deepEqual(r.order, [[1]]); assert.equal(r.scores[1], [3, 4, 5, 6, 7, 8].reduce((a, b) => a + b + WHOLE, 0)); assert.equal(r.cpu, undefined);
+  const on = create({ seed: 3, rng: makeRng(3), players: [{ pid: 1, seat: 0, name: 'P1' }], difficulty: 'normal', rivals: true }); play(on, []);
+  const was = mk(1, 3); play(was, []); assert.deepEqual(on.result(), was.result(), 'rivals on = as before');
+});

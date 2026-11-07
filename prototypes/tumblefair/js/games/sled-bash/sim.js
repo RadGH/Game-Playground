@@ -15,7 +15,7 @@ const R = 7.4;
 export const meta = {
   id: 'sled-bash', title: 'Sled Bash', blurb: 'Slide your sled across the frozen pond and bump everyone into the snowdrifts!',
   how: ['The ice is slippery — you slide!', 'A = BOOST: lunge into someone to send them spinning.', 'Knock a sled into the snow +2. Last on the ice +3.', 'The snowdrifts creep in every round.'],
-  kind: 'arena', min: 1, max: 4, seconds: 75, scoring: 'points', unit: 'pts', tags: ['action', 'holiday'], season: 'winter',
+  kind: 'arena', min: 1, max: 4, seconds: 75, scoring: 'points', unit: 'pts', tags: ['action', 'holiday'], season: 'winter', rival: true,
   controls: { stick: true, a: 'Boost' },
   move: { speed: 5.2, accel: 2.6, stunDrag: 0.75 },
   arena: { shape: 'circle', r: R, wall: false }, pitch: 62, card: 'card-sled-bash', css: true,
@@ -38,11 +38,11 @@ export const RULES = {
 const r2 = v => Math.round(v * 100) / 100;
 const PLAY = 'play', BETWEEN = 'between', COUNT = 'count', DONE = 'done';
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals }) {
   const n = players.length, solo = n === 1, bodies = new Map(), sleds = new Map();   // id -> sled; players by pid, CPUs by negative id
   const D = RULES.cpu.speed[difficulty] ? difficulty : 'normal';
   for (const p of players) { const b = makeBody(0, 0, 0); b.flags = F.FROZEN; bodies.set(p.pid, b); sleds.set(p.pid, { id: p.pid, b, cpu: false, pts: 0, knocks: 0, lasts: 0, dashCool: 0, dash: 0, spin: 0, lastBy: null, lastAt: -99, prevB: 0 }); }
-  const nCpu = solo ? 3 : n === 2 ? 1 : 0;
+  const nCpu = rivals === false ? 0 : solo ? 3 : n === 2 ? 1 : 0;      // "Rival when alone" off: no CPU sledders at all
   for (let j = 0; j < nCpu; j++) { const b = makeBody(0, 0, 0); b.flags = F.FROZEN; sleds.set(-1 - j, { id: -1 - j, b, cpu: true, name: RULES.cpu.names[j], pts: 0, knocks: 0, lasts: 0, dashCool: rng.range(0.5, 1.5), dash: 0, spin: 0, lastBy: null, lastAt: -99, think: 0, wob: rng.range(0, 6.28) }); }
   const cpuMove = { ...meta.move, speed: meta.move.speed * RULES.cpu.speed[D] };
   const pairCool = new Map(), events = [];
@@ -161,7 +161,8 @@ export function create({ rng, players, difficulty = 'normal' }) {
       const left = onIce().length, total = sleds.size;
       if ((total > 1 && left <= 1) || (total === 1 && left === 0)) endRound('out');
       else if (solo && (sleds.get(players[0].pid).b.flags & F.OUT)) endRound('you');          // alone: you fell in, next round
-      else if (solo && onIce().every(s => !s.cpu)) endRound('clear');
+      else if (solo && nCpu && onIce().every(s => !s.cpu)) endRound('clear');
+      else if (!nCpu && total === 1 && rt >= RULES.shrinkAfter + RULES.shrinkTime) endRound('thaw');   // alone with no rivals: a round is staying on while the ice shrinks
       if (phase === PLAY && time <= 0) { time = 0; endRound('time'); if (phase !== DONE) finish(); }
     },
     state() {

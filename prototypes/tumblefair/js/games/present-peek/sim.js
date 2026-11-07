@@ -3,7 +3,8 @@
 // sit under the present: tap the toy you think it is. Right = up to 10 points (the earlier, the more: 10 x the share
 // of the eight seconds still to go, at least 1) and +2 for the first right answer of the round; wrong = locked out
 // for that present. Nobody can answer before the first strip comes off. A round ends when everyone has answered.
-// Alone you race Pip the elf, who answers at a seeded moment and is sometimes wrong (better on hard).
+// Alone you race Pip the elf, who answers at a seeded moment and is sometimes wrong (better on hard). With the room's
+// "Rival when alone" off (`rivals: false`) a lone player has no Pip: same presents, same points, no first-right bonus.
 //
 // The picture: the browser has to draw it to unwrap it, so the state carries it only as an opaque key `k`
 // (`picOf(k, round, salt)`), never as its plain number; the four answers `opts` are plain picture numbers; the right
@@ -11,7 +12,7 @@
 export const meta = {
   id: 'present-peek', title: 'Present Peek', blurb: 'Guess the toy under the wrapping paper before it is all torn off!',
   how: ['A present unwraps strip by strip.', 'Tap the toy you think is inside: sooner = more points.', 'A wrong guess locks you out for that present.', 'First right answer gets +2!'],
-  kind: 'ui', min: 1, max: 4, seconds: 74, scoring: 'points', unit: 'points', tags: ['puzzle', 'holiday'], season: 'winter', card: 'card-present-peek', css: true,
+  kind: 'ui', min: 1, max: 4, seconds: 74, scoring: 'points', unit: 'points', tags: ['puzzle', 'holiday'], season: 'winter', card: 'card-present-peek', css: true, rival: true,
 };
 export const PICTURES = [
   { id: 'teddy', name: 'Teddy bear' }, { id: 'drum', name: 'Drum' }, { id: 'rocket', name: 'Rocket' }, { id: 'kite', name: 'Kite' },
@@ -36,9 +37,9 @@ const shift = (round, salt) => 1 + ((salt + round * 7) % (N - 1));
 export const keyOf = (pic, round, salt) => (pic + shift(round, salt)) % N;
 export const picOf = (k, round, salt) => (k - shift(round, salt) + N) % N;
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals }) {
   const L = LEVELS[difficulty] || LEVELS.normal;
-  const pids = players.map(p => p.pid), solo = pids.length === 1, ids = solo ? [...pids, CPU] : pids.slice();
+  const pids = players.map(p => p.pid), solo = pids.length === 1 && rivals !== false, ids = solo ? [...pids, CPU] : pids.slice();
   const salt = rng.int(0, N - 1), pics = rng.shuffle([...Array(N).keys()]).slice(0, ROUNDS);
   const rounds = pics.map(pic => {
     const opts = rng.shuffle([pic, ...rng.shuffle([...Array(N).keys()].filter(i => i !== pic)).slice(0, 3)]);

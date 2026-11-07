@@ -113,7 +113,7 @@ export function createView(ctx) {
 
   // ---- Pip, the solo helper: a little floating snow sprite by the pads
   let pip = null;
-  if (init.solo) {
+  if (init.solo && !init.nopip) {
     pip = new THREE.Group(); pip.position.set(0, 1.8, -1.2); group.add(pip);
     mesh(new THREE.SphereGeometry(0.4, 14, 10), snow, 0, 0, 0, pip);
     for (const sx of [-1, 1]) mesh(new THREE.SphereGeometry(0.06, 6, 5), ink, sx * 0.13, 0.08, 0.36, pip);

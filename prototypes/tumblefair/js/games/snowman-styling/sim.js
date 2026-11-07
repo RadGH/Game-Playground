@@ -9,13 +9,15 @@
 // likes snowmen that fit the theme (2 a fitting piece, 1 any piece) plus its own seeded taste (+1 for each of its
 // favourite pieces) and a little whim, so a well-dressed snowman usually wins and a bare one never gets a vote.
 // Alone you win when you collect more points than both builders (`beat` in the result).
+// With the room's "Rival when alone" off (`rivals: false`) a lone player gets no builders and no judges: there is no
+// vote, the snowman goes straight to the reveal and scores 1 point per piece that fits the theme (0-7).
 //
 // The outfit is an array of 7 option indexes (-1 = nothing in that slot). Everything a phone sends is checked.
 import { makeRng } from '../../shared/rng.js';
 export const meta = {
   id: 'snowman-styling', title: 'Snowman Styling', blurb: 'Dress your snowman for the theme, then vote for the best in the snow!',
   how: ['A theme card shows what the judges love.', 'Dress your snowman: hat, scarf, nose, eyes, buttons, arms.', 'Vote for the best snowman (not your own!).', 'Votes are points. The best fit for the theme gets the Frost Ribbon.'],
-  kind: 'ui', min: 1, max: 4, seconds: 72, scoring: 'vote', unit: 'points', tags: ['social', 'holiday'], season: 'winter', card: 'card-snowman-styling', css: true,
+  kind: 'ui', min: 1, max: 4, seconds: 72, scoring: 'vote', unit: 'points', tags: ['social', 'holiday'], season: 'winter', card: 'card-snowman-styling', css: true, rival: true,
 };
 export const DRESS_S = 40, VOTE_S = 15, REVEAL_S = 9;
 
@@ -92,12 +94,13 @@ export function rollOutfit(rng, theme, fit) {
   });
 }
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals }) {
   const L = LEVELS[difficulty] || LEVELS.normal;
   const pids = players.map(p => p.pid), n = pids.length, solo = n === 1;
   const th = rng.int(0, THEMES.length - 1), theme = THEMES[th];
   const cpuRng = rng.fork();                                  // the CPUs never shift anything the players get
-  const nb = n === 1 ? 2 : n === 2 ? 1 : 0, nj = n === 1 ? 3 : n === 2 ? 1 : 0;
+  const alone = solo && rivals === false;                    // a lone player who asked for no computer rivals
+  const nb = alone ? 0 : n === 1 ? 2 : n === 2 ? 1 : 0, nj = alone ? 0 : n === 1 ? 3 : n === 2 ? 1 : 0;
   const cpus = BUILDERS.slice(0, nb).map((name, i) => ({ id: 'c' + i, name, outfit: rollOutfit(cpuRng, theme, L.fit) }));
   const judges = JUDGES.slice(0, nj).map(name => ({ name, fav: SLOTS.map((_, s) => cpuRng.int(0, optsOf(s).length - 1)) }));
   const outfit = {}, at = {}, done = new Set(), votes = {};
@@ -109,7 +112,7 @@ export function create({ rng, players, difficulty = 'normal' }) {
 
   const blank = e => filledOf(outfit[e]) === 0;
   const canVote = p => order.some(e => e !== p && !blank(e));
-  function toVote() { order = rng.shuffle(entries); phase = 'vote'; left = VOTE_S; }
+  function toVote() { order = rng.shuffle(entries); if (alone) { settle(); phase = 'reveal'; left = REVEAL_S; return; } phase = 'vote'; left = VOTE_S; }
   function settle() {
     if (!order) order = entries.slice();
     const got = order.map(() => 0);
@@ -123,12 +126,12 @@ export function create({ rng, players, difficulty = 'normal' }) {
     const fit = order.map(e => fitOf(theme, outfit[e]));
     const ranked = order.map((e, i) => i).filter(i => fit[i] > 0).sort((a, b) => fit[b] - fit[a] || at[order[a]] - at[order[b]] || a - b);
     const rb = ranked.length ? ranked[0] : -1;
-    order.forEach((e, i) => { points[e] = got[i] + (i === rb ? 1 : 0); });
+    order.forEach((e, i) => { points[e] = alone ? fit[i] : got[i] + (i === rb ? 1 : 0); });
     reveal = { who: order, v: { ...votes }, j: jv, got, rb, fit, pts: order.map(e => points[e]) };
   }
 
   return {
-    init: () => ({ th, solo, cpus: cpus.map(c => ({ id: c.id, name: c.name })), judges: judges.map(j => j.name), dress: DRESS_S }),
+    init: () => ({ th, solo, ...(alone ? { alone: true } : {}), cpus: cpus.map(c => ({ id: c.id, name: c.name })), judges: judges.map(j => j.name), dress: DRESS_S }),
     act(pid, a, d) {
       if (!pids.includes(pid) || over) return;
       if (phase === 'dress') {
@@ -172,7 +175,7 @@ export function create({ rng, players, difficulty = 'normal' }) {
       for (const p of pids) { if (!groups.has(points[p])) groups.set(points[p], []); groups.get(points[p]).push(p); }
       const out = { order: [...groups.keys()].sort((a, b) => b - a).map(k => groups.get(k)), scores: Object.fromEntries(pids.map(p => [p, points[p]])), unit: meta.unit };
       if (cpus.length) out.cpu = Object.fromEntries(cpus.map(c => [c.name, points[c.id]]));
-      if (solo) out.beat = cpus.every(c => points[pids[0]] > points[c.id]);
+      if (solo && !alone) out.beat = cpus.every(c => points[pids[0]] > points[c.id]);
       return out;
     },
     get _phase() { return phase; }, _theme: theme, _outfit: outfit,

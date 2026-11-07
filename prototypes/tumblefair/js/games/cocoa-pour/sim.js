@@ -11,7 +11,7 @@
 export const meta = {
   id: 'cocoa-pour', title: 'Cocoa Pour', blurb: 'Hold to pour the cocoa and let go right on the line. Don\'t spill!',
   how: ['HOLD the pour button. Let go when the cocoa reaches the dotted line.', 'The steam hides the top bit, so judge it!', 'Each pot pours differently: steady, speeding up, or in glugs.', 'Spill over the top and the round scores nothing.'],
-  kind: 'ui', min: 1, max: 4, seconds: 75, scoring: 'points', unit: 'points', tags: ['action', 'holiday'], season: 'winter', card: 'card-cocoa-pour', css: true,
+  kind: 'ui', min: 1, max: 4, seconds: 75, scoring: 'points', unit: 'points', tags: ['action', 'holiday'], season: 'winter', card: 'card-cocoa-pour', css: true, rival: true,
 };
 export const ROUNDS = 5, START_S = 2, SHOW_S = 1.6, POUR_S = 9, REVEAL_S = 3.2, END_S = 2.5, MAX_MS = 12000;
 export const PERFECT = 2, PERFECT_BONUS = 3, SPILL = 100;
@@ -40,8 +40,9 @@ export function msFor(pot, level) {
   return Math.round((lo + hi) / 2);
 }
 
-export function create({ rng, players, difficulty = 'normal' }) {
-  const pids = players.map(p => p.pid), solo = pids.length === 1;
+export function create({ rng, players, difficulty = 'normal', rivals }) {
+  // rivals === false (the lobby's "Rival when alone" off): no Mallow, a lone player just pours for points
+  const pids = players.map(p => p.pid), solo = pids.length === 1 && rivals !== false;
   const all = solo ? [...pids, CPU.pid] : pids.slice();
   const kinds = rng.shuffle(['steady', 'speedy', 'glug', 'steady', 'speedy']);
   const plan = kinds.map(kind => ({ kind, rate: Math.round(rng.range(kind === 'speedy' ? 14 : 18, kind === 'speedy' ? 22 : 30) * 10) / 10, line: Math.round(rng.range(45, 88)) }));

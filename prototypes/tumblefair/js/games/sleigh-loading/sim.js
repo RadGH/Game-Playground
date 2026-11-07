@@ -19,7 +19,7 @@ export const SLEIGHS = [
 export const meta = {
   id: 'sleigh-loading', title: 'Sleigh Loading', blurb: 'Catch the presents falling from the sky and load them onto your sleigh!',
   how: ['Presents fall from the sky — watch for the shadows!', 'A = pick up. Carry it to YOUR sleigh to load it.', 'Small 1, big 2 (heavy!), gold 3.', 'B = tackle: make a carrier drop their present.'],
-  kind: 'arena', min: 1, max: 4, seconds: 64, scoring: 'points', unit: 'pts', tags: ['action', 'holiday'], season: 'winter',
+  kind: 'arena', min: 1, max: 4, seconds: 64, scoring: 'points', unit: 'pts', tags: ['action', 'holiday'], season: 'winter', rival: true,
   controls: { stick: true, a: 'Pick up', b: 'Tackle' },
   move: { speed: 5.4, accel: 22, carryMul: 0.85, slowMul: 0.72, stunDrag: 2.4 },
   arena: { shape: 'rect', hw: HW, hd: HD, wall: true, blocks: SLEIGHS.map(s => ({ x: s.x, z: s.z, hw: s.hw, hd: s.hd })) },
@@ -42,7 +42,7 @@ export const RULES = {
 const r2 = v => Math.round(v * 100) / 100;
 const ELF = -1;
 
-export function create({ rng, players, difficulty = 'normal' }) {
+export function create({ rng, players, difficulty = 'normal', rivals }) {
   const n = players.length, solo = n === 1, bodies = new Map(), D = RULES.elf.speed[difficulty] ? difficulty : 'normal';
   const A = meta.arena;
   const C = new Map();       // id -> carrier { id, b, sleigh, carry: gift|null, pts, loaded, tackle, tackleCool, stun, prevB, cpu }
@@ -53,7 +53,8 @@ export function create({ rng, players, difficulty = 'normal' }) {
     b.flags = F.FROZEN; bodies.set(p.pid, b);
     C.set(p.pid, { id: p.pid, b, sleigh: seatOf(i), carry: null, pts: 0, loaded: 0, tackle: 0, tackleCool: 0, stun: 0, prevB: 0, hit: new Set(), cpu: false });
   });
-  if (solo) {
+  const elfOn = solo && rivals !== false;          // "Rival when alone" off: no Twinkle, just you and the presents
+  if (elfOn) {
     const sl = SLEIGHS[1], b = makeBody(r2(sl.mx * 0.55), 0, -Math.PI / 2); b.flags = F.FROZEN;
     C.set(ELF, { id: ELF, b, sleigh: 1, carry: null, pts: 0, loaded: 0, tackle: 0, tackleCool: 0, stun: 0, prevB: 0, hit: new Set(), cpu: true, wait: 0, aim: null });
   }
@@ -141,7 +142,7 @@ export function create({ rng, players, difficulty = 'normal' }) {
   }
   return {
     bodies, events,
-    init: () => ({ solo, sleighs: SLEIGHS, seats: Object.fromEntries([...C.values()].map(c => [c.id, c.sleigh])), elf: solo ? { id: ELF, name: RULES.elf.name, sleigh: 1 } : null, left: Math.ceil(time) }),
+    init: () => ({ solo, sleighs: SLEIGHS, seats: Object.fromEntries([...C.values()].map(c => [c.id, c.sleigh])), elf: elfOn ? { id: ELF, name: RULES.elf.name, sleigh: 1 } : null, left: Math.ceil(time) }),
     input(pid, inp) {
       const c = C.get(pid); if (!c || over) return;
       const b = c.b, bits = inp?.b | 0, pa = (bits & IN.A) && !(c.prevB & IN.A), pb = (bits & IN.B) && !(c.prevB & IN.B); c.prevB = bits;
@@ -196,7 +197,7 @@ export function create({ rng, players, difficulty = 'normal' }) {
       const sc = {}; for (const p of players) sc[p.pid] = C.get(p.pid).pts;
       const g = { sc, gf: gifts.map(x => [x.id, x.x, x.z, RULES.kinds.findIndex(k => k.k === x.kind), x.held ?? 0, x.fall > 0 ? Math.round(x.fall * 100) / 100 : 0]), cd: countdown > 0 ? Math.ceil(countdown) : 0, left: Math.ceil(Math.max(0, time)) };
       const ld = {}; for (const c of C.values()) ld[c.id] = c.loaded; g.ld = ld;
-      if (solo) { const e = C.get(ELF); g.elf = [r2(e.b.x), r2(e.b.z), r2(e.b.yaw), e.b.flags, e.pts]; }
+      if (elfOn) { const e = C.get(ELF); g.elf = [r2(e.b.x), r2(e.b.z), r2(e.b.yaw), e.b.flags, e.pts]; }
       return g;
     },
     get over() { return over; },

@@ -1456,6 +1456,10 @@ Why: visits fell from ~21 a day to 1-4 once Halloween ended (EXPANSION-1.md). A 
   | `sled-bash` | funny physics | Bump each other off a frozen pond on round sleds. Solo: CPU sledders. |
   | `sleigh-loading` | grab & collect | Catch falling gifts, carry them to your sleigh, tackle carriers. Solo: a CPU elf. |
   | `frosty-freeze-tag` | tag | The Frost freezes people into ice statues; friends thaw them. Solo: a CPU Frost. |
+- **Computer players:** every winter game has a room CPU (`js/games/<id>/cpu.js`, M1's contract) and `meta.rival: true`:
+  with the lobby's "Rival when alone" off, a lone player gets no in-game rival (no Pip / Mallow / Twinkle / CPU
+  sledders / elf / CPU Frost; Snowman Styling alone then skips the vote and scores 1 point per piece that fits the
+  theme). `tests/rivals.test.js` checks each.
 - **Winter reskins (looks only; the plain game is unchanged):** Pin the Tail (snow over every scene, a red frame,
   flakes), Bumper Bash (an ice rink with candy-cane tubes), Costume Catwalk (snowy stage, red-and-white curtain,
   coloured lights, snowfall), Size Up (snowy night sky, flakes), Long Drive (snowy course, snow-capped trees, frozen

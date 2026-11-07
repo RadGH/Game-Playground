@@ -12,7 +12,7 @@ import { flyShot, release, qualityOf, idealPower, tolFor, HOOP_R } from '../hoop
 export const meta = {
   id: 'letter-shot', title: 'Letter Shot', blurb: 'Call your shot — if it drops, everyone must copy it or take a letter!',
   how: ['The setter taps a mark, then HOLDS and lets go in the green.', 'If it goes in, everyone else shoots that mark. Miss = a letter of FAIR.', 'Spell FAIR and you are out. Last one in wins!', 'Second half: a missed copy costs TWO letters.'],
-  kind: 'ui', min: 1, max: 4, seconds: 90, scoring: 'survival', unit: 'letters', tags: ['action'], card: 'card-letter-shot', css: true, rival: true,
+  kind: 'ui', min: 1, max: 4, seconds: 90, scoring: 'survival', unit: 'letters', tags: ['action'], card: 'card-letter-shot', css: true, rival: 'needed',   // alone with 'Rival when alone' off it is not worth playing: not offered then
 };
 
 export const WORD = 'FAIR', OUT_AT = WORD.length;

@@ -18,7 +18,7 @@ export const meta = {
   kind: 'arena', min: 1, max: 4, seconds: 70, scoring: 'points', unit: 'points', tags: ['action'],
   controls: { stick: true, a: 'Punch', b: 'Block' },
   move: { speed: 4.6, accel: 24, stunDrag: 3.2, slowMul: 0.45, boostMul: 2.3 },
-  arena: { shape: 'rect', hw: 4, hd: 4, wall: true }, pitch: 56, card: 'card-ring-a-ding-rumble', css: true, rival: true,
+  arena: { shape: 'rect', hw: 4, hd: 4, wall: true }, pitch: 56, card: 'card-ring-a-ding-rumble', css: true, rival: 'needed',   // alone with 'Rival when alone' off it is not worth playing: not offered then
 };
 
 export const RULES = {

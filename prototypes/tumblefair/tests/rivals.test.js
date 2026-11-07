@@ -25,3 +25,18 @@ for (const id of Object.keys(GAMES).filter(id => GAMES[id].meta.rival)) test(`${
     assert.deepEqual(r.result.order.flat(), r.pids, `rivals ${rivals}: the one player is placed`);
   }
 });
+
+test("a game that needs its rival (meta.rival 'needed') is not offered to a player alone with the switch off", async () => {
+  const { world, withBots } = await import('./helpers.js');
+  const needed = Object.keys(GAMES).filter(id => GAMES[id].meta.rival === 'needed');
+  assert.ok(needed.length >= 1);
+  for (const rivals of [true, false]) {
+    const w = world({ seed: 4 }); const host = withBots(w.phone()); host.send({ t: 'create' });
+    host.send({ t: 'opt', key: 'mode', value: 'marathon' }); host.send({ t: 'opt', key: 'rivals', value: rivals });
+    host.send({ t: 'opt', key: 'pool', value: [...needed, 'pin-the-tail', 'bumper-bash'] }); host.send({ t: 'start' });
+    w.run(5000, () => host.phase === 'vote' || host.phase === 'intro');
+    const offered = host.last.phase.options || [host.last.phase.game];
+    if (rivals) assert.ok(offered.some(id => needed.includes(id)) || offered.length < 3);
+    else assert.ok(offered.every(id => !needed.includes(id)), `offered ${offered}`);
+  }
+});

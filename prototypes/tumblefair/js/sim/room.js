@@ -72,6 +72,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   function gamesFor(n, mode = opts.mode) {
     if (mode === 'golf') { const id = GOLF_GAMES[opts.golf] || GOLF_GAMES.mini, g = GAMES[id]?.meta; return g && g.min <= n && g.max >= n && (!cpusIn() || hasCpu(id)) ? [id] : []; }
     let pool = eligible(n, opts.pool, season()); if (!pool.length) pool = eligible(n, [], season());
+    if (n === 1 && opts.rivals === false) { const ok = pool.filter(id => GAMES[id]?.meta.rival !== 'needed'); if (ok.length) pool = ok; }   // a game that is only a game with its rival
     if (cpusIn()) { pool = pool.filter(hasCpu); if (!pool.length) pool = eligible(n, [], season()).filter(hasCpu); }   // CPUs seated: only games they can play
     if (holidayOnly()) { const s = season(), hol = pool.filter(id => GAMES[id]?.meta.season === s); if (hol.length) return hol; const all = eligible(n, [], s).filter(id => GAMES[id]?.meta.season === s); if (all.length) return all; }
     return pool;

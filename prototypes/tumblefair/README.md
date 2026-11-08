@@ -1643,6 +1643,57 @@ Long = 3 / 4 / 5 beats (option `rounds`), each with its minutes from the real ti
   minutes (Long = 5 beats). A longer story needs more minigames per beat or an "Epic" length — easy to add (`planFor`),
   left for the owner since M2 found long matches are the ones people leave.
 
+## Fair Pass (Expansion 1, M7, 2026-11-07)
+
+Live numbers: costume buying was almost nil (≈10 purchases in 30 days) — nothing to work toward between matches. The
+Fair Pass is a power-neutral progression layer: a **sticker book**, a **fairgoer level** and a **daily challenge**.
+Nothing in it changes how anyone plays; the rewards are costumes, name-plate colours and coins (which only buy costumes).
+
+- **Sticker book** (`data/stickers.json`, 52 stickers in 9 groups: Getting started, Keep playing, Try everything,
+  Together, On the board, Ways to play, Secret, Winter Fair, Halloween). Each row: `id`, `name`, `pic` (an emoji),
+  `how` (the hint), `group`, `rule`, optional `hidden` (shown as "?" until earned) and `season` (only earnable while that
+  holiday is on, `js/shared/seasons.js` ids). A rule is `{ stat, n }` — a lifetime count — or `{ match, n }` — a value
+  inside one match (most tickets held at once, ribbons, minigames won, people playing). Every stat and who writes it is
+  listed at the top of `js/sim/pass.js`; they come only from what the room really records: board fx events (jackpot,
+  Hall of Mirrors swap, wheel spin, ribbon bought, duck pond, dice duel won, cannon, High Striker bell, mud, shell game,
+  both sharing), each minigame's result (played, won, won per kind from `js/games/tags.js`, team-up win, boss beaten as
+  a team, placed above a Tricky CPU) and the final standings (match finished / won / won in teams, per mode, Quick
+  Match, Play again). "Different games played" and "games rated" are read from the profile's My games list.
+- **Fairgoer level** (`data/pass.json`): XP per minigame played (10) and won (+10), scaled down for very short games
+  (`seconds / 45`, never below 0.3), +40 a finished match, +20 a match won, +15 a sticker, +25 the daily challenge.
+  Level L→L+1 costs `60 + 20·(L−1)` XP, top level 40 (a typical evening is about two levels for a newcomer). The
+  `rewards` table unlocks 8 Fair Pass costumes (`cosmetics.json` rows with `pass: <level>`, price 0 but never free and
+  never sold — `profiles.buy` refuses them, the shop shows "🎟️ Lv N"), 9 name-plate colours (`plates`) and coins. A
+  player's level sits as a small yellow badge on the face of their chip (lobby, board strip, results, final), and the
+  chosen plate colours the name (`badge` → the room's `pub()` adds `lv` / `plate`; CPUs have neither).
+- **Daily challenge** (`pass.json` `daily`, 14 small goals): picked from the UTC date by a hash (`dailyFor`), the same
+  for everyone that day and never the same two days running. Progress counts only what happens on that day; finishing
+  pays its coins + 25 XP once (`pass.daily.done`). Shown on the title's Fair Pass button and the Fair Pass screen.
+- **Where it lives:** `p.pass = { v, xp, st, got, daily, plate }` on the profile (`js/sim/profiles.js`), so a guest keeps
+  it under their token and a signed-in player under `acct:<id>` — and a guest's first sign-in moves it with the rest of
+  the profile. `profiles.progress(token, delta, { season })` applies what happened (`applyProgress` in `pass.js`, pure);
+  `view()` carries `pass` (passView: level, XP into the level, stickers, stats for the "3/10" hints, today's challenge,
+  plate). Without `passData` (older tools/tests) it is all off. The server reads `data/pass.json` + `data/stickers.json`.
+- **Room hooks** (tiny, in `room.js`): `createPassMatch` is made at the start of a match; `noteBoard` hands it every
+  board event, `endGame` each minigame result, `finish` the standings. It sends the person (never a CPU or the big
+  screen) a `{ t: 'pass', stickers, levelUp, rewards, daily, view, coinsNow }` message when something happened; the last
+  one of a match has `final: true` and `match` (the stickers won in it).
+- **On the phone** (`js/client/pass.js`, `css/pass.css`): the **Fair Pass screen** from the title's Fair Pass button,
+  the ☰ menu, the final screen's block and the shop — level + bar, today's challenge, name colours (locked ones say
+  their level), the sticker book (earned in colour, others grey with the hint on tap and "3/10" progress, secret ones
+  "?", holiday ones dashed out of season), and what the next five levels unlock. The modal scrolls, never a box inside
+  it (a scrolling box blanks the 3D canvas). A **pop-up** (one at a time, ~2.8 s, top-middle under the score bar,
+  `pointer-events: none`) for each sticker, level and finished daily; the **final screen** gets its own Fair Pass block
+  (inserted above Play again; the M2 card is untouched).
+- **Message:** `plate { id }` — wear a name-plate colour the pass has reached (refused below its level).
+- Tests: `tests/pass.test.js` (node: every sticker earned by its recorded events on exactly the nth and told once,
+  holiday stickers only in season, people vs CPUs, CPUs earn nothing, the XP curve + short-game scaling + reward table,
+  level-up coins/costumes/plates, the daily seeding + paid once a day + next day resets, save/restart/sign-in move, a
+  full bot match through the real hub and room earns what it really happened to give, the plate on the chip) and
+  `tests/pass.spec.js` (Playwright at 402x684: the title button, the screen with no inner scroller, a real minigame's
+  "First Ride" pop-up clear of the bar and buttons, the final block, the book in colour afterwards; shots in
+  `tests/shots/m7-*.png`).
+
 ## What worked / what didn't
 
 - **Round 4 (2026-10-21):** the lobby on a phone could not reach "Change look"/"Costumes" — the join-code box was pinned
@@ -1678,5 +1729,5 @@ From the design document, deliberately left for a later round:
 - **Accessibility options:** low motion, adjustable timers, larger text.
 - ~~Accounts~~ — built 2026-10-23, see "Accounts (2026-10-23)".
 - ~~**Bots** to fill empty seats~~ — built 2026-11-07, see "CPU Fairgoers (Expansion 1, M1)".
-- **More boards** (one starter board), seasonal costumes, achievements.
+- **More boards** (one starter board), seasonal costumes, achievements (achievements done 2026-11-07 as the Fair Pass sticker book, Expansion 1 M7).
 - Tuning after real play: Cannonball Catch's difficulty, Meteor Dash's pace, ticket and coin amounts.

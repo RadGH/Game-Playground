@@ -114,7 +114,7 @@ test('the shop: coins buy a costume once, and only owned costumes can be worn', 
   assert.equal(host.room.members[0].costume, item.id, 'the room sees the costume');
   host.send({ t: 'buy', id: item.id });
   assert.equal(host.me.coins, 5, 'not charged twice');
-  const free = DATA.cosmetics.items.filter(c => !c.price);
+  const free = DATA.cosmetics.items.filter(c => !c.price && !c.pass);   // a Fair Pass costume (M7) is unlocked by level, not free
   assert.ok(free.length >= 3 && free.every(c => host.me.owned.includes(c.id)));
 });
 

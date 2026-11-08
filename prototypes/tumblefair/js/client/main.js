@@ -20,6 +20,7 @@ import { createPadNav } from './padnav.js';
 import { createSounds } from './sounds.js';
 import { installFeedback } from './feedback.js';
 import { createMyGames } from './mygames.js';
+import { createPass } from './pass.js';                                 // Expansion 1 M7: the Fair Pass (stickers, level, daily challenge)
 import { createChat } from './chat.js';                     // report #34 (2026-11-06): room chat beside the ☰              // round 10 (#28/#29): ☰ → My games
 import { gameScoreText, awardText, finalScoreText, finalHowText, resultsKeyText } from './scoretext.js';   // round 10 (#21): what each number on the cards counts
 import { SEATS, cleanCode, CODE_LENGTH, RATE_REASONS, FAVOUR } from '../shared/protocol.js';
@@ -67,6 +68,7 @@ function setSeason(id) {
 }
 setSeason(PREVIEW !== undefined ? (PREVIEW === 'off' ? null : PREVIEW) : seasonByDate());
 const myGames = createMyGames({ net, games: GAMES, reasons: RATE_REASONS, sfx: n => sfx(n) });
+const pass = createPass({ net, S, sfx: n => sfx(n), costumeName: id => costumes().find(c => c.id === id)?.name || id, season: () => S.room?.season || seasonByDate(), closeModal: () => closeModal() });   // M7
 const fb = installFeedback({ stage, net, getS: () => S });            // for tests and the console; fb.open() = the form (round 7: "Tell us more")
 tally('page_view', { device: deviceKind(), invite: !!q.get('code'), display: q.get('display') === '1' });
 
@@ -113,7 +115,7 @@ const awayTag = m => (m.on === false && m.seat != null && !m.display ? '<em clas
 // Expansion 1 M1: a computer fairgoer always wears a small CPU badge on its face (so it shows when the name is hidden)
 const cpuTag = m => (m?.cpu ? `<em class="cpu-tag" title="Computer player (${esc(CPU_SKILL[m.cpu] || m.cpu)})">CPU</em>` : '');
 const CPU_SKILL = { family: 'Family', normal: 'Normal', tricky: 'Tricky' };
-const chipOf = (m, extra = '') => { const s = seatOf(m); return `<span class="chip${m.pid === S.room?.you ? ' me' : ''}${m.on === false ? ' off' : ''}${m.cpu ? ' cpu' : ''}" data-pid="${m.pid}" ${s ? `data-shape="${s.shape}" style="--seat:${s.color};--seat-dark:${s.dark}"` : ''}>${face(m)}${cpuTag(m)}<b class="nm">${esc(m.name)}</b>${awayTag(m)}${extra}</span>`; };
+const chipOf = (m, extra = '') => { const s = seatOf(m), pb = pass.chipBits(m); return `<span class="chip${m.pid === S.room?.you ? ' me' : ''}${m.on === false ? ' off' : ''}${m.cpu ? ' cpu' : ''}" data-pid="${m.pid}"${pb.attr} ${s || pb.style ? `${s ? `data-shape="${s.shape}" ` : ''}style="${s ? `--seat:${s.color};--seat-dark:${s.dark};` : ''}${pb.style || ''}"` : ''}>${face(m)}${cpuTag(m)}${pb.html}<b class="nm">${esc(m.name)}</b>${awayTag(m)}${extra}</span>`; };
 const DUCK = `<svg viewBox="0 0 64 56" class="duck-svg" aria-hidden="true"><ellipse cx="30" cy="38" rx="24" ry="14" fill="currentColor" stroke="#12222a" stroke-width="3"/><circle cx="44" cy="20" r="12" fill="currentColor" stroke="#12222a" stroke-width="3"/><path d="M54 20 l9 3 -9 4z" fill="#ff8a1a" stroke="#12222a" stroke-width="2"/><circle cx="47" cy="17" r="2.6" fill="#12222a"/><path d="M14 34 q10 -8 20 2" fill="none" stroke="#12222a" stroke-width="2.5" opacity=".5"/></svg>`;
 const ICON = {
   ticket: '<svg class="ic" viewBox="0 0 24 24"><path fill="currentColor" d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/></svg>',
@@ -171,6 +173,7 @@ function showTitle() {
       <div class="join-row"><input id="code" maxlength="${CODE_LENGTH}" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${code}"><button class="btn big" data-act="join">Join</button></div>
       <input type="checkbox" id="as-display" hidden ${S.asDisplay ? 'checked' : ''}>
       <div class="row title-extras"><button class="btn" data-act="watch" title="Watch a game on a TV, or sit one out">👀 Spectate</button><button class="btn" data-act="mygames" title="Every minigame you've played, and your likes">⭐ My games</button></div>
+      ${pass.titleHtml(S.me)}
       <p class="err">${esc(S.err)}</p>
     </div>
     <p class="foot"><span class="wn-slot"></span><span class="net">${net.status === 'online' ? '' : 'connecting…'}</span></p>`);
@@ -664,6 +667,7 @@ screen.addEventListener('click', e => {
     case 'kick': net.send({ t: 'kick', pid: +b.dataset.pid }); break;
     case 'votekick': net.send({ t: 'votekick', pid: +b.dataset.pid }); break;
     case 'mygames': myGames.open(); break;
+    case 'pass': saveName(); pass.open(); tally('open_pass'); break;   // M7
     case 'holidaymode': net.send({ t: 'opt', key: 'holidayMode', value: !!b.checked }); break;
     case 'pickgame': net.send({ t: 'pick', id: b.dataset.id }); break;
     case 'pickkind': S.pickKind = b.dataset.k; showPick(); break;
@@ -720,19 +724,21 @@ function openShop() {
     const c = costumes().find(x => x.id === sel) || costumes()[0], own = S.me.owned.includes(c.id), on = S.me.costume === c.id;
     const act = on ? '<button class="btn big" disabled>Wearing it</button>'
       : own ? `<button class="btn big primary" data-wear="1">Wear ${esc(c.name)}</button>`
+      : c.pass ? `<button class="btn big" data-passopen="1">Unlocks at Fair Pass level ${c.pass}</button>`   // M7
       : S.me.coins >= c.price ? `<button class="btn big primary" data-buy="1">Buy for ${ICON.coin}${c.price}</button>`
       : `<button class="btn big" disabled>${ICON.coin}${c.price - S.me.coins} more coins needed</button>`;
     el.innerHTML = `<div class="panel sheet">
       <div class="row head"><h2>Costumes <span class="coins">${ICON.coin}${S.me.coins}</span></h2><button class="btn small primary" data-close="1">Done</button></div>
-      <div class="shop-sel"><b>${esc(c.name)}</b><span>${on ? 'You are wearing this.' : own ? 'Yours. Tap Wear to put it on.' : `Trying it on. Costs ${c.price} coins.`}</span>${act}</div>
+      <div class="shop-sel"><b>${esc(c.name)}</b><span>${on ? 'You are wearing this.' : own ? 'Yours. Tap Wear to put it on.' : c.pass ? `Trying it on. A Fair Pass reward: reach level ${c.pass} by playing.` : `Trying it on. Costs ${c.price} coins.`}</span>${act}</div>
       <p class="note">Tap any costume to try it on. Costumes are only for show; win coins by finishing matches.</p>
-      <div class="costumes">${costumes().filter(x => inSeason(x, seasonByDate()) || (PREVIEW && x.season === PREVIEW)).sort((a, b) => !!b.season - !!a.season).map(x => { const o = S.me.owned.includes(x.id), w = S.me.costume === x.id; return `<button class="costume${w ? ' on' : ''}${o ? ' own' : ''}${x.id === sel ? ' sel' : ''}" data-id="${x.id}" ${!o && S.me.coins < x.price ? 'data-poor="1"' : ''}><img src="${portrait({ look: S.me.look, costume: x.id })}" alt="">${x.tag ? `<i class="tag t-${esc(x.tag.toLowerCase())}">${esc(x.tag)}</i>` : ''}<b>${esc(x.name)}</b><span>${w ? 'Wearing' : o ? 'Owned' : `${ICON.coin}${x.price}`}</span></button>`; }).join('')}</div>
+      <div class="costumes">${costumes().filter(x => inSeason(x, seasonByDate()) || (PREVIEW && x.season === PREVIEW)).sort((a, b) => !!b.season - !!a.season).map(x => { const o = S.me.owned.includes(x.id), w = S.me.costume === x.id; return `<button class="costume${w ? ' on' : ''}${o ? ' own' : ''}${x.id === sel ? ' sel' : ''}" data-id="${x.id}" ${!o && (x.pass || S.me.coins < x.price) ? 'data-poor="1"' : ''}><img src="${portrait({ look: S.me.look, costume: x.id })}" alt="">${x.tag ? `<i class="tag t-${esc(x.tag.toLowerCase())}">${esc(x.tag)}</i>` : ''}<b>${esc(x.name)}</b><span>${w ? 'Wearing' : o ? 'Owned' : x.pass ? `🎟️ Lv ${x.pass}` : `${ICON.coin}${x.price}`}</span></button>`; }).join('')}</div>
       </div>`;
   };
   el.addEventListener('click', e => {
     if (e.target.closest('[data-close]')) return closeModal();
     const c = costumes().find(x => x.id === sel);
     if (e.target.closest('[data-wear]')) { net.send({ t: 'equip', id: c.id }); sfx('good'); return; }
+    if (e.target.closest('[data-passopen]')) { pass.open(); return; }   // M7
     if (e.target.closest('[data-buy]')) { if (confirm(`Buy ${c.name} for ${c.price} coins?`)) { net.send({ t: 'buy', id: c.id }); net.send({ t: 'equip', id: c.id }); sfx('coins'); tally('buy_costume', { id: c.id }); } return; }
     const b = e.target.closest('.costume'); if (!b) return;
     sel = b.dataset.id; preview(sel); sfx('tap');
@@ -856,6 +862,7 @@ function openMenu() {
     <button class="btn big primary" data-m="close">Back to ${playing ? 'the game' : inRoom ? 'the lobby' : 'the fair'}</button>
     ${inRoom ? '<button class="btn big" data-m="qr">Invite people (QR code)</button>' : ''}
     <button class="btn big" data-m="mygames">My games</button>
+    <button class="btn big" data-m="pass">🎟️ Fair Pass${S.me?.pass ? ` · Lv ${S.me.pass.level}` : ''}</button>
     <button class="btn big" data-m="news">✨ What's new</button>
     <button class="btn big" data-m="fb">Report a bug or idea</button>
     ${account.known ? `<button class="btn big" data-m="signout">Sign out (${esc(account.known.username || account.known.name || 'account')})</button>` : '<button class="btn big" data-m="signin">Sign in (optional)</button>'}
@@ -869,6 +876,7 @@ function openMenu() {
     else if (m === 'qr') { closeModal(); showBigQr(); }
     else if (m === 'fb') { closeModal(); fb.open({ kind: 'idea' }); }
     else if (m === 'mygames') { closeModal(); myGames.open(); }
+    else if (m === 'pass') { closeModal(); pass.open(); }
     else if (m === 'news') { closeModal(); news.open(); }
     else if (m === 'signin') { closeModal(); openSignIn(ACCT); }
     else if (m === 'signout') { closeModal(); account.signOut(); }

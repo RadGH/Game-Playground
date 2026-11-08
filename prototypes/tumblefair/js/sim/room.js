@@ -16,6 +16,7 @@ import { SEASON_IDS, effectiveSeason, seasonByDate, inSeason } from '../shared/s
 import { hasCpu, makeCpuMember, createCpuDriver, boardMove, SKILL_IDS } from './cpu.js';   // Expansion 1 M1: CPU fairgoers
 import { lobbyEstimates, remainingMs, quickRounds, turnMs } from './match-time.js';                  // Expansion 1 M2: how long a match takes
 import { buildHighlights } from './highlights.js';                                             // ... and the highlight reel
+import { createPassMatch } from './pass.js';                                                  // Expansion 1 M7: the Fair Pass (stickers, level, daily)
 import { createStoryRun, storyEstimates } from './story-run.js';                               // Expansion 1 M8: Story Night (js/sim/story*.js)
 import { STORY_ARCS } from './story.js';
 
@@ -104,7 +105,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   const humansActive = () => active().filter(m => !m.cpu);
   const cpusIn = () => seated().some(isCpu);
   const freeSeat = () => { for (let s = 0; s < MAX_SEATS; s++) if (![...members.values()].some(m => m.seat === s)) return s; return null; };
-  const pub = m => ({ pid: m.pid, name: m.name, look: m.look, costume: costumeOk(m.costume) ? m.costume : 'cos_none', seat: m.seat, ready: m.ready, on: m.connected, display: m.display, wait: m.seat == null && !m.display, ...(m.cpu ? { cpu: m.cpu.skill } : {}) });
+  const pub = m => ({ pid: m.pid, name: m.name, look: m.look, costume: costumeOk(m.costume) ? m.costume : 'cos_none', seat: m.seat, ready: m.ready, on: m.connected, display: m.display, wait: m.seat == null && !m.display, ...(m.cpu ? { cpu: m.cpu.skill } : {}), ...(!m.cpu && !m.display && m.token ? profiles?.badge?.(m.token) || {} : {}) });   // M7: Fair Pass level + name plate
   const send = (m, obj) => { if (m.connected && m.send) m.send(JSON.stringify(obj)); };
   const cast = obj => { const s = JSON.stringify(obj); for (const m of members.values()) if (m.connected && m.send) m.send(s); };
   function roomMsg(m) {
@@ -200,7 +201,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     for (const c of cpus) if (c.cpu.skill !== opts.cpuSkill) { c.cpu.skill = opts.cpuSkill; changed = true; }
     while (cpus.length < want) {
       const s = freeSeat(); if (s == null) break;
-      const costumes = (data.cosmetics?.items || []).filter(c => c.kind === 'costume' && costumeOk(c.id)).map(c => c.id);
+      const costumes = (data.cosmetics?.items || []).filter(c => c.kind === 'costume' && !c.pass && costumeOk(c.id)).map(c => c.id);
       const c = makeCpuMember({ pid: nextPid++, seat: s, skill: opts.cpuSkill, rng: cpuRng, taken: [...members.values()].map(x => x.name), costumes });
       members.set(c.pid, c); cpus.push(c); changed = true;
     }
@@ -278,6 +279,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     match = { mode: opts.mode, round: 0, rounds: opts.mode === 'endless' || opts.mode === 'custom' || goal ? null : opts.rounds, goal, points: {}, wins: {}, played: [], board: null, lastGame: null, teams: opts.teams ? {} : null,
       startedAt: now(), quick: !!quickNext, again: !!againNext, reel: { games: [], swings: [], wheel: [] } };   // M2: what the highlight reel is built from
     quickNext = false; againNext = false; again.clear();
+    match.pass = createPassMatch({ profiles, member: pid => members.get(pid), send, season: () => (match?.mode === 'golf' ? null : season()), mode: match.mode });   // M7
     if (match.teams) for (const m of players) match.teams[m.pid] = m.seat % 2;
     if (match.mode === 'golf') { match.golf = GOLF_GAMES[opts.golf] ? opts.golf : 'mini'; match.course = Math.floor(rng() * 2 ** 31); match.card = Object.fromEntries(players.map(m => [m.pid, []])); }
     for (const m of players) { match.points[m.pid] = 0; match.wins[m.pid] = 0; m.ready = false; }
@@ -293,7 +295,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   }
   /** The board's chance events and bulletins, with this season's added (and other seasons' left out). */
   /** M2: the board's wheel results, for the highlight reel (only what really happened on the board). */
-  function noteBoard(ev) { if (match?.reel && ev.ev === 'fx' && ev.kind === 'chance' && typeof ev.d === 'number' && ev.pid != null) match.reel.wheel.push({ pid: ev.pid, d: ev.d, round: match.round }); }
+  function noteBoard(ev) { match?.pass?.board(ev); if (match?.reel && ev.ev === 'fx' && ev.kind === 'chance' && typeof ev.d === 'number' && ev.pid != null) match.reel.wheel.push({ pid: ev.pid, d: ev.d, round: match.round }); }
   /** ... and each round's swing on the board: what each player's tickets (+ ribbons at their price) did this round. */
   const boardWorth = () => Object.fromEntries(match.board.S.order.map(pid => [pid, worthOf(pid)]));
   function noteSwings() { const was = match.reel.before || {}, now2 = boardWorth(); for (const pid of Object.keys(now2)) if (pid in was) match.reel.swings.push({ round: match.round, pid: +pid, d: now2[pid] - was[pid] }); match.reel.before = null; }
@@ -451,6 +453,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     match.reel.games.push({ id: game.id, title: game.def.meta.title, round: match.round, order: res.order || [], scores: res.scores || {}, unit: res.unit || game.def.meta.unit || 'points', coop: res.coop || null });   // M2: highlight reel
     match.story?.gameResult(res, game.players);                                     // M8: the encounter's outcome shapes the story
     for (const pid of game.players) { const m = members.get(pid); if (m?.token) profiles?.played?.(m.token, game.id); }   // round 10 (#28/#29): the "My games" play count
+    match.pass?.game({ id: game.id, players: game.players, res, seconds: (now() - (game.startedAt || now())) / 1000, cpuSkill: pid => members.get(pid)?.cpu?.skill || null });   // M7: Fair Pass
     game = null;
     for (const m of members.values()) m.skip = false;
     setPhase('results', msg, TIMES.RESULTS_MS);
@@ -507,6 +510,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     const mode = match.mode;
     log('final', { code, mode, rows: rows.length });
     const reel = buildHighlights({ ...match.reel, stats: match.board?.S.stats || null, wins: match.wins, players: rows.map(r => r.pid) }, pid => members.get(pid)?.name || 'Someone');
+    match.pass?.finish({ rows, teams, quick: match.quick, again: match.again });   // M7: Fair Pass (before the final screen, so its sticker block is ready)
     report('final', { mode, players: rows.length, rounds: match.round, games: match.played.length, minutes: Math.round((now() - match.startedAt) / 6000) / 10, quick: match.quick, again: match.again });
     again.clear();
     setPhase('final', { standings: rows, payout, mode, teams, reel, ...(match.storyEnd ? { story: match.storyEnd } : {}) }, TIMES.FINAL_MS);

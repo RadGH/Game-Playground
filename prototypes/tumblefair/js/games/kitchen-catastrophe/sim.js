@@ -46,6 +46,10 @@ export const RECIPES = [
 
 export const RULES = {
   target: { 1: 6, 2: 7, 3: 8, 4: 9 }, diff: { easy: -2, normal: 0, hard: 2 },   // round 5: one dish easier than the bot-tuned numbers, for real families
+  // M2 bug (2026-11-07): an all-Family CPU team filled the target at every difficulty. Easy keeps `diff`; Normal and
+  // Tricky add dishes by team size (index = players - 1), measured with tools/cpu-bench.mjs so a Normal team usually
+  // wins and a Family team usually does not (tests/coop-difficulty.test.js).
+  diffBySize: { normal: [7, 4, 5, 6], hard: [9, 5, 6, 7] },
   maxOpen: 3, gap: 7, patience: 16, perStep: 5, soloPatience: 1.35, spoilCost: 2, tier1At: 18, queueRate: 0.35,
   reach: 1.35, trayReach: 1.6,
   awayS: 3,                                   // no input this long = dropped out: Chef Crumb takes over your counters
@@ -75,7 +79,7 @@ export function dealStations(rng, pids) {
 
 export function create({ rng, players, difficulty = 'normal', rivals = true }) {
   const S = RULES, n = players.length, pids = players.map(p => p.pid), events = [];
-  const target = Math.max(2, (S.target[n] ?? S.target[4]) + (S.diff[difficulty] ?? 0));
+  const target = Math.max(2, (S.target[n] ?? S.target[4]) + (S.diffBySize[difficulty]?.[Math.min(4, n) - 1] ?? S.diff[difficulty] ?? 0));
   const solo = n === 1, crumb = solo && rivals !== false, stations = dealStations(rng, crumb ? [...pids, CPU] : pids);   // "Rival when alone" off: every counter is yours
   const home = Object.fromEntries(stations.map(s => [s.spot, s.own]));        // who each counter was dealt to
   const bodies = new Map(), P = new Map();

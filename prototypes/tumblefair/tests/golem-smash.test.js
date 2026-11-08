@@ -132,9 +132,12 @@ test('round 9: B jumps; landing on a team-mate stuns them and bounces you', () =
 
 test('round 12: a team that dodges slams but ignores the rubblings is not stun-locked', () => {
   for (const n of [2, 4]) {
-    const g = makeGame(G, n, 7), bot = team(g); let hurts = 0;
-    while (!g.over) { const I = bot(); for (const pid of g.bodies.keys()) g.input(pid, I[pid] ?? { mx: 0, mz: 0, b: 0 }); g.step(DT); hurts += g.events.filter(e => e.e === 'hurt').length; g.events.length = 0; g.state(); }
-    assert.ok(hurts <= 8 * n, `${hurts} bonks for ${n} players`);
+    const g = makeGame(G, n, 7), bot = team(g); let hurts = 0, t = 0;
+    while (!g.over) { const I = bot(); for (const pid of g.bodies.keys()) g.input(pid, I[pid] ?? { mx: 0, mz: 0, b: 0 }); g.step(DT); t += DT; hurts += g.events.filter(e => e.e === 'hurt').length; g.events.length = 0; g.state(); }
+    // a RATE (M2 2026-11-07: Normal needs more hits per crack, so the fight now often runs to the bell): the stun-lock
+    // was ~25 bonks a player a minute; a handful is ~10 or fewer
+    const perMin = hurts / n / (t / 60);
+    assert.ok(perMin <= 12, `${hurts} bonks for ${n} players in ${t.toFixed(0)} s (${perMin.toFixed(1)} a player a minute)`);
   }
 });
 

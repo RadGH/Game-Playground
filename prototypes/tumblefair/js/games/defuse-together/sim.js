@@ -29,6 +29,11 @@ export const GLYPHS = ['star', 'moon', 'pretzel', 'balloon', 'anchor', 'crown', 
 export const WORD_PAIRS = [['WAFFLE', 'WAFFEL'], ['WOBBLE', 'WOBBEL'], ['PICKLE', 'PIKKLE'], ['NOODLE', 'NOODEL'], ['GIGGLE', 'GIGGEL'], ['BUBBLE', 'BUBBEL'], ['PUDDLE', 'PUDDEL'], ['TICKLE', 'TIKKLE']];
 /** The kinds of clue. The first module is always a light (the easiest to say); the word module, if any, comes last. */
 export const KINDS = ['light', 'picture', 'number', 'word'];
+// M2 bug (2026-11-07): an all-Family CPU team defused it at every difficulty (78 s for 5 wires is a lot of time). Easy
+// keeps `fuse`; Normal and Tricky light a shorter fuse by team size (index = players - 1; two players are slowest, one
+// reader holds the whole book), measured with tools/cpu-bench.mjs so a Normal team usually makes it and a Family team
+// usually does not (tests/coop-difficulty.test.js).
+export const FUSE_BY_SIZE = { normal: [23, 30, 23, 20.5], hard: [22, 29, 22, 19.5] };
 export const RULES = { fuse: 78, cpu: { call: 1.2, tell: [1.6, 2.8], cut: 0.9 }, swap: 1.6, penalty: { team: 7, solo: 5 }, modules: { team: 5, solo: 5 }, wires: { team: 4, solo: 4 }, lines: { team: 6, solo: 4 }, points: { op: 2, reader: 1, sent: 1 } };
 
 /** Every clue value of a kind (indexes for light/picture, the number itself for number, the word for word). */
@@ -68,7 +73,7 @@ export function solve(dev, lines) {
   const i = dev.w.indexOf(l.col); return i >= 0 && !dev.cut[i] ? [['cut', i]] : null;
 }
 
-export function create({ rng, players, rivals = true }) {
+export function create({ rng, players, rivals = true, difficulty = 'normal' }) {
   const n = players.length, solo = n === 1, pids = players.map(p => p.pid), events = [];
   const gizmo = solo && rivals !== false;                              // "Rival when alone" off: you hold the device AND the whole book
   const seats = gizmo ? [pids[0], CPU] : pids.slice();                 // solo: Gizmo takes every other turn
@@ -78,7 +83,8 @@ export function create({ rng, players, rivals = true }) {
   const cpuTell = mods.map(() => rng.range(RULES.cpu.tell[0], RULES.cpu.tell[1]));
   const penalty = solo ? RULES.penalty.solo : RULES.penalty.team;
   const pts = Object.fromEntries(pids.map(p => [p, 0]));
-  let mi = 0, phase = 'go', fuse = RULES.fuse, wait = 0, mistakes = 0, over = false, success = false, dev = structuredClone(mods[0].dev), lastBy = null;
+  const fuseMax = FUSE_BY_SIZE[difficulty]?.[Math.min(4, n) - 1] ?? RULES.fuse;
+  let mi = 0, phase = 'go', fuse = fuseMax, wait = 0, mistakes = 0, over = false, success = false, dev = structuredClone(mods[0].dev), lastBy = null;
   let called = false, hint = null, sinceCall = 0, sinceHint = 0, sinceGo = 0;
   const opOf = i => seats[i % seats.length];
   const readersOf = i => seats.filter(p => p !== opOf(i));
@@ -127,7 +133,7 @@ export function create({ rng, players, rivals = true }) {
   }
   return {
     events,
-    init: () => ({ n: mods.length, kinds, fuse: RULES.fuse, penalty, solo, cpu: gizmo ? CPU_NAME : null, ops: mods.map((_, i) => opOf(i)) }),
+    init: () => ({ n: mods.length, kinds, fuse: fuseMax, penalty, solo, cpu: gizmo ? CPU_NAME : null, ops: mods.map((_, i) => opOf(i)) }),
     act(pid, a, d) {
       if (over || phase !== 'go' || !pids.includes(pid)) return;
       const op = opOf(mi);

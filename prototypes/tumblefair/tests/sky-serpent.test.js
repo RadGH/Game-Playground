@@ -48,7 +48,7 @@ for (const n of [1, 2, 3, 4]) test(`${n} player(s): nobody does anything — the
 for (const n of [1, 2, 3, 4]) test(`${n} player(s): a team that mans the cannons and dodges beats it before the bell`, () => {
   let wins = 0;
   for (const seed of [1, 2, 3, 4]) {
-    const g = makeGame(S, n, seed * 9 + n), steps = play(g, meta, team(g));
+    const g = makeGame(S, n, seed * 9 + n, 'easy'), steps = play(g, meta, team(g));   // M2 (2026-11-07): Normal is now a real fight (tests/coop-difficulty.test.js); the rules are checked on Easy
     const r = checkCoop(g, meta, n);
     if (r.coop.success) { wins++; assert.ok(steps < meta.seconds / DT); assert.equal(g.state().hp, 0); assert.equal(Object.values(r.scores).reduce((a, b) => a + b, 0), g.init().hpMax); }
   }

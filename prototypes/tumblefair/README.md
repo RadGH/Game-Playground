@@ -1694,6 +1694,59 @@ Nothing in it changes how anyone plays; the rewards are costumes, name-plate col
   "First Ride" pop-up clear of the bar and buttons, the final block, the book in colour afterwards; shots in
   `tests/shots/m7-*.png`).
 
+## Learn by doing (Expansion 1, M3, 2026-11-07)
+
+"Confusing" and "controls" were the most common thumbs-down reasons in the 2026-11-07 ratings. Three answers: you can
+play a game before it counts, every game says what it is in two short lines with pictures of its controls, and a few
+comfort settings.
+
+- **Practice in the intro** (`js/client/practice.js`, `js/client/learn.js`, pure half `js/shared/practice-rules.js`).
+  While the intro card is up, each player's phone runs **its own copy of the minigame**: the game's own `sim.js` (pure,
+  already loaded by the browser for the view) and its own `view.js`, through the same `createPlay()` a real game uses,
+  with a local stand-in for the network. It is the solo version (only you, plus the game's own computer rival if it has
+  one) on Easy. **Nothing is sent to the server**, so nothing in practice can touch a score, a ticket or another phone;
+  when the copy ends it starts again. The card opens as before but with a green "Practice now: your controls already
+  work. Nothing counts." row and **Try it ▸**; Try it (or moving / pressing with a keyboard or pad) shrinks the card to
+  a slim bar at the top (**PRACTICE — nothing counts**, the countdown, **Rules**, **I'm ready**) and the practice game
+  sits under it. The open card sits above the controls (`z-index`), so its buttons are never under the stick zone.
+  **Ready ends it**: "I'm ready" (or 2.5 s before the intro runs out, or the game starting) frees the copy and builds the
+  real game behind the card exactly as before; the room's rule is unchanged (starts 0.4 s after every person is ready).
+  A screen that only watches (TV, spectators) never practises, nor does a phone rejoining mid-game.
+- **Hints**: a ghost thumb circling on the stick, then a pulsing ring on the big button (and the small one), each
+  labelled with its words from the controls line, until you have used it; on a screen game a pointing finger at the
+  first thing on the screen that can be tapped; on a keyboard the key strip pulses. Labels near a screen edge hang inward.
+- **Which games get full practice**: all 147 (`tests/practice.test.js` builds every game's solo practice copy and plays
+  it to the end with the game's CPU or a wandering stick, no errors). **The lighter version** exists as a fallback only:
+  if a copy cannot load or throws, the real game is built behind the card as before and the controls panel is live
+  (the buttons light up, an arrow in the arena follows the stick, nothing moves) — no game uses it today.
+  Device setting **Practice in the intro** turns practice off (the old card only).
+- **How-to audit** (`js/games/howto.js`, grammar + checks in `js/games/howto-kit.js`). Every game has ONE goal line
+  (≤ 60 characters) and ONE controls line (≤ 70 characters of words) written against what its rules really do (the
+  sim, not the old text). Controls lines are segments of a token + words: `[stick] walk to paint · [A] grab a paint
+  bomb`; tokens `[stick] [A] [B] [tap] [drag] [hold] [type]` are drawn as pictures of the real controls (the stick, the
+  big yellow button with ITS label, the small white one; on a keyboard the keys WASD / Space / E, on a pad A / B). The
+  intro card shows the goal line big, the controls line under it, and the old blurb + rule lines folded under **More
+  rules**. Five old rule lines were wrong and were fixed in their `sim.js` meta: **crane-claw** ("five grabs" — four on
+  hard), **fairway-golf** ("B changes the club" — the phone taps the club, there is no B), **monster-makeover** (the
+  vote is 3+ players only), **net-gains** (any catch banks at your dock, not only a full net), **pin-the-tail** (every
+  pin scores by closeness; the closest gets +3). `tests/howto.test.js`: every game has a row, within the limits, every
+  `[A]`/`[B]`/`[stick]` exists in the game's control layout, an arena game names every control it shows, a screen game
+  says what to tap. **A new game adds its row to howto.js** (until then the card builds one from its meta).
+- **Comfort settings** (`js/client/comfort.js`, `css/learn.css`; ⚙️ Comfort on the title screen and in the ☰ menu),
+  saved on the device: **Bigger text** (the room's cards and sheets, score chips, name tags and screen games' words
+  are drawn larger — CSS `zoom` on panels, never on the 3D layer), **Less motion** (on by default when the phone asks
+  for reduced motion: `js/client/juice.js` skips screen shakes and flashes, the stage camera eases at half speed, the
+  bats / snowfall / confetti / camera-flash layers are hidden, and the room's own screens stop bouncing — animations
+  INSIDE a minigame are left alone because there an animation can be the game, e.g. a wobbling mirror), **Practice in
+  the intro**. **Longer timers** belong to the room: the host's lobby row **Timers: Normal / Relaxed** (`opts.timers`,
+  `RELAXED` = 1.6 in `room.js`) stretches the vote, the intro (so practice too), results, bonus ribbons, the board's
+  roll / crossroads / bulletin (`createBoardMatch({ slow })`) and Story Night's cards (`createStoryRun` `slow`). A
+  minigame's own clock and the board's timed live events are never stretched; the lobby's minute estimates include it.
+- Tests: `tests/practice.test.js`, `tests/howto.test.js`, `tests/comfort.test.js` (node); `tests/learn.spec.js`
+  (Playwright, 402x684 + 360 wide: the card's lines and pictures, practising Paint Panic with keys and the stick
+  without the room noticing, Ready → the real game, Trapdoor Treasury's finger, Balloon Stampede's ghost thumb and A
+  ring, the lighter version, the comfort sheet saved across a reload, a Relaxed 40 s intro with big text at 360 px).
+
 ## What worked / what didn't
 
 - **Round 4 (2026-10-21):** the lobby on a phone could not reach "Change look"/"Costumes" — the join-code box was pinned
@@ -1726,7 +1779,7 @@ From the design document, deliberately left for a later round:
   Endless and Teams are built.)
 - **Host settings in the lobby:** choosing the minigame pool (the server already accepts `opt pool`), vote shortlist
   size and difficulty are not on the lobby screen yet; only mode, rounds and teams are.
-- **Accessibility options:** low motion, adjustable timers, larger text.
+- ~~**Accessibility options:** low motion, adjustable timers, larger text.~~ — built 2026-11-07, see "Learn by doing (Expansion 1, M3)".
 - ~~Accounts~~ — built 2026-10-23, see "Accounts (2026-10-23)".
 - ~~**Bots** to fill empty seats~~ — built 2026-11-07, see "CPU Fairgoers (Expansion 1, M1)".
 - **More boards** (one starter board), seasonal costumes, achievements (achievements done 2026-11-07 as the Fair Pass sticker book, Expansion 1 M7).

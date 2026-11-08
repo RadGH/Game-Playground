@@ -40,8 +40,14 @@ export const OPTS = Object.freeze({
   favour: { values: ['', 'funny', 'close', 'teamwork', 'skill', 'chill'], def: '' },
   cpus: { min: 0, max: MAX_SEATS - 1, def: 0 },                             // Expansion 1 M1: computer fairgoers in empty seats (as many as fit)
   cpuSkill: { values: SKILL_IDS, def: 'normal' },
+  timers: { values: ['normal', 'relaxed'], def: 'normal' },               // Expansion 1 M3: Relaxed = more time to vote, read, take a turn (never a game's own clock)
   rivals: { values: [true, false], def: true },                             // ... and a game's own computer rival when someone plays alone (owner: all computer players optional)                          // ... and how good they are (Family / Normal / Tricky)   // ... rated best FOR this (a 👍 reason)                           // round 7: listed in "Find a game" on the title screen
 });
+/** Expansion 1 M3 (comfort): the host's "Relaxed" timers stretch every DECISION and READING timer by this much — the
+ *  vote, the intro (practice), the results, the bonus ribbons, the board's roll / crossroads / bulletin, Story Night's
+ *  choices and lines. A minigame's own clock (meta.seconds) and the board's live events (timed taps) are never stretched. */
+export const RELAXED = 1.6;
+export const RELAXED_TIMES = Object.freeze({ ...TIMES, VOTE_MS: TIMES.VOTE_MS * RELAXED, INTRO_MS: TIMES.INTRO_MS * RELAXED, RESULTS_MS: TIMES.RESULTS_MS * RELAXED, BONUS_MS: TIMES.BONUS_MS * RELAXED });
 /** Golf mode plays one of these whole-course games, a hole per round (owner 2026-10-24; not in normal rotation). */
 export const GOLF_GAMES = Object.freeze({ mini: 'mini-golf', fairway: 'fairway-golf' });
 /** Custom mode never runs forever; a ticket goal neither. */
@@ -64,7 +70,8 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   const rng = makeRng(seed);
   const members = new Map();          // pid -> member
   let nextPid = 1, hostPid = null, ownerPid = null, guestHost = true, phase = 'lobby', until = 0, emptySince = null;
-  const opts = { board: OPTS.board.def, mode: OPTS.mode.def, teams: OPTS.teams.def, rounds: OPTS.rounds.def, shortlist: OPTS.shortlist.def, difficulty: OPTS.difficulty.def, holiday: OPTS.holiday.def, holidayMode: OPTS.holidayMode.def, goal: OPTS.goal.def, moves: OPTS.moves.def, golf: OPTS.golf.def, public: OPTS.public.def, votePick: OPTS.votePick.def, favour: OPTS.favour.def, cpus: OPTS.cpus.def, cpuSkill: OPTS.cpuSkill.def, rivals: OPTS.rivals.def, arc: OPTS.arc.def, pool: [] };
+  const opts = { board: OPTS.board.def, mode: OPTS.mode.def, teams: OPTS.teams.def, rounds: OPTS.rounds.def, shortlist: OPTS.shortlist.def, difficulty: OPTS.difficulty.def, holiday: OPTS.holiday.def, holidayMode: OPTS.holidayMode.def, goal: OPTS.goal.def, moves: OPTS.moves.def, golf: OPTS.golf.def, public: OPTS.public.def, votePick: OPTS.votePick.def, favour: OPTS.favour.def, cpus: OPTS.cpus.def, cpuSkill: OPTS.cpuSkill.def, rivals: OPTS.rivals.def, arc: OPTS.arc.def, timers: OPTS.timers.def, pool: [] };
+  const T = () => (opts.timers === 'relaxed' ? RELAXED_TIMES : TIMES);   // M3: the timers this room plays with
   const cpuRng = makeRng((seed ^ 0x5bd1e995) >>> 0);   // the CPUs' own dice, so a room without CPUs rolls exactly as before
   const banned = new Set();            // round 10 (#26): tokens kicked out of this room (by the host or a vote) can't come back
   let kickVote = null;                 // { target, by: Set(pid), until }
@@ -117,8 +124,8 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   // Expansion 1 M2: how long things take, from the real timers (js/sim/match-time.js). Lobby: minutes for every choice.
   let estKey = null, estVal = null;
   function estimates() {
-    const n = Math.max(1, seated().length), pool = gamesFor(n, opts.mode === 'golf' ? 'board' : opts.mode), key = `${n}|${opts.golf}|${pool.join()}`;
-    if (key !== estKey) { estKey = key; estVal = { ...lobbyEstimates({ players: n, pool, times: TIMES, golf: opts.golf }), story: storyEstimates({ players: n, pool, times: TIMES }) }; }
+    const n = Math.max(1, seated().length), pool = gamesFor(n, opts.mode === 'golf' ? 'board' : opts.mode), key = `${n}|${opts.golf}|${opts.timers}|${pool.join()}`;
+    if (key !== estKey) { estKey = key; estVal = { ...lobbyEstimates({ players: n, pool, times: T(), golf: opts.golf }), story: storyEstimates({ players: n, pool, times: T() }) }; }
     return estVal;
   }
   /** In a match: about how long is left (ms), or null for a match with no set end. */
@@ -126,7 +133,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     if (!match || phase === 'final' || phase === 'lobby') return null;
     if (match.story) return match.story.left();                                    // M8
     const n = Math.max(1, active().length), lead = match.goal && match.board ? Math.max(0, ...match.board.S.order.map(worthOf)) : 0;
-    return remainingMs({ mode: match.mode, round: match.round, rounds: match.rounds, goal: match.goal, players: n, pool: match.mode === 'golf' ? null : gamesFor(n), golf: match.golf, times: TIMES, phase, phaseLeft: phaseLeft(), leader: lead });
+    return remainingMs({ mode: match.mode, round: match.round, rounds: match.rounds, goal: match.goal, players: n, pool: match.mode === 'golf' ? null : gamesFor(n), golf: match.golf, times: T(), phase, phaseLeft: phaseLeft(), leader: lead });
   }
   function phaseLeft() {
     if (phase === 'game' && game) return game.started ? Math.max(0, game.endsAt - now()) : 0;
@@ -286,9 +293,9 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     if (match.mode === 'board') {
       const names = new Proxy({}, { get: (_, pid) => members.get(+pid)?.name });
       match.boardId = data.boards[opts.board] ? opts.board : 'fairground';
-      match.board = createBoardMatch({ def: data.boards[match.boardId], chance: seasonal(data.chance, season()), order: players.map(m => m.pid), rng: rng.fork(), names, moves: opts.moves, away, emit: ev => { noteBoard(ev); cast({ t: 'bd', ...ev }); } });
+      match.board = createBoardMatch({ def: data.boards[match.boardId], chance: seasonal(data.chance, season()), order: players.map(m => m.pid), rng: rng.fork(), names, moves: opts.moves, away, slow: opts.timers === 'relaxed' ? RELAXED : 1, emit: ev => { noteBoard(ev); cast({ t: 'bd', ...ev }); } });
     }
-    if (match.mode === 'story') { if (!data.story) { match = null; return err(by, 'story', 'Story Night is not available here.'); } match.story = createStoryRun({ data: data.story, arcId: opts.arc, beats: opts.rounds, rng: rng.fork(), cpuRng, now, match, seated, setPhase, cast, gamesFor: n => gamesFor(n), startGame: id => { promote(); startGame(id); }, finish, times: TIMES, log }); }   // M8
+    if (match.mode === 'story') { if (!data.story) { match = null; return err(by, 'story', 'Story Night is not available here.'); } match.story = createStoryRun({ data: data.story, arcId: opts.arc, beats: opts.rounds, rng: rng.fork(), cpuRng, now, match, seated, setPhase, cast, gamesFor: n => gamesFor(n), startGame: id => { promote(); startGame(id); }, finish, times: T(), slow: opts.timers === 'relaxed' ? RELAXED : 1, log }); }   // M8
     log('match', { code, mode: match.mode, players: players.length });
     report('match', { mode: match.mode, players: players.length, cpus: players.filter(isCpu).length, cpuSkill: players.some(isCpu) ? opts.cpuSkill : null, teams: !!opts.teams, board: match.boardId || null, rounds: match.rounds, difficulty: opts.difficulty, pool: opts.pool.length, public: !!opts.public, quick: match.quick, again: match.again });
     nextRound();
@@ -304,7 +311,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     if (match.story) return match.story.resume();                                   // M8: the story decides what comes next
     if (match.mode === 'endless') {
       if (match.round >= ENDLESS.MAX) return finish();
-      if (match.round > 0 && match.round % ENDLESS.EVERY === 0 && !match.asked) { match.asked = true; vote = { options: ['keep', 'finish'], votes: {} }; return setPhase('continue', { round: match.round }, TIMES.VOTE_MS); }
+      if (match.round > 0 && match.round % ENDLESS.EVERY === 0 && !match.asked) { match.asked = true; vote = { options: ['keep', 'finish'], votes: {} }; return setPhase('continue', { round: match.round }, T().VOTE_MS); }
       match.asked = false; match.round++; return startVote();
     }
     if (match.mode === 'custom') {
@@ -364,7 +371,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     const rating = Object.fromEntries(options.filter(id => R[id] && R[id].up + R[id].down >= RATED_MIN).map(id => [id, Math.round(100 * R[id].up / (R[id].up + R[id].down))]));
     vote = { options, votes: {} };
     const F = freshNow() || {}, badges = Object.fromEntries(options.filter(id => F[id]).map(id => [id, F[id]]));
-    setPhase('vote', { options, labels, rating, fresh: badges, round: match.round, rounds: match.rounds }, TIMES.VOTE_MS);
+    setPhase('vote', { options, labels, rating, fresh: badges, round: match.round, rounds: match.rounds }, T().VOTE_MS);
   }
   function endVote() {
     const tally = vote.options.map(() => 0);
@@ -392,7 +399,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     const who = playedBy.get(id) || new Set(); for (const p of list) who.add(p.pid); playedBy.set(id, who);
     game.introMsg = { t: 'phase', phase: 'intro', game: id, players: list, round: match.round, rounds: match.rounds, difficulty, season: season() };
     match.played.push(id); match.lastGame = id;
-    setPhase('intro', { game: id, players: list, init: inst.init(), b: bodiesOf(inst), round: match.round, rounds: match.rounds, difficulty, season: season() }, TIMES.INTRO_MS);
+    setPhase('intro', { game: id, players: list, init: inst.init(), b: bodiesOf(inst), round: match.round, rounds: match.rounds, difficulty, season: season() }, T().INTRO_MS);
     if (inst.priv) for (const m of players) send(m, { t: 'gp', d: inst.priv(m.pid) });
   }
   function beginPlay() {
@@ -456,7 +463,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     match.pass?.game({ id: game.id, players: game.players, res, seconds: (now() - (game.startedAt || now())) / 1000, cpuSkill: pid => members.get(pid)?.cpu?.skill || null });   // M7: Fair Pass
     game = null;
     for (const m of members.values()) m.skip = false;
-    setPhase('results', msg, TIMES.RESULTS_MS);
+    setPhase('results', msg, T().RESULTS_MS);
   }
   /** Each team's score so far (board: ribbons, then tickets; otherwise points), best first. null without teams. */
   function teamTotals() {
@@ -496,7 +503,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     if (match.mode === 'board' && !match.bonusDone && !match.goal) {                 // the closing ceremony: bonus ribbons first
       match.bonusDone = true;
       const awards = match.board.bonus(match.wins);
-      if (awards.length) return setPhase('bonus', { awards }, TIMES.BONUS_MS);
+      if (awards.length) return setPhase('bonus', { awards }, T().BONUS_MS);
     }
     const rows = standings(), payout = {}, teams = teamTotals();
     if (teams) for (const r of rows) r.place = teams.find(t => t.pids.includes(r.pid))?.place ?? r.place;   // in teams, your team's place is yours
@@ -552,7 +559,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
       case 'quick': {                                     // Expansion 1 M2: Quick Match — a board match sized to ~10 minutes, started in one tap
         if (phase !== 'lobby' || !isAdmin(m)) return err(m, 'host', 'Only the host can start.');
         const n = Math.max(1, seated().length);
-        opts.mode = 'board'; opts.goal = 0; opts.rounds = quickRounds({ players: n, pool: gamesFor(n, 'board'), times: TIMES });
+        opts.mode = 'board'; opts.goal = 0; opts.rounds = quickRounds({ players: n, pool: gamesFor(n, 'board'), times: T() });
         quickNext = true; syncCpus(true);
         if (startMatch(m) === false) { quickNext = false; syncRoom(); }
         return;

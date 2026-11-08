@@ -15,7 +15,7 @@ import { speciesIn, BY_ID } from '../fish-species.js';
 
 export const meta = {
   id: 'net-gains', title: 'Net Gains', blurb: 'Stretch a net with your teammate and scoop up the most fish!',
-  how: ['You and a teammate hold one net. Walk it through the fish!', 'Too close or too far apart and the net does not catch.', 'Touch your dock with a full net to bank the fish.', 'A splashes: fish dart away from you.'],
+  how: ['You and a teammate hold one net. Walk it through the fish!', 'Too close or too far apart and the net does not catch.', 'Touch your own dock to bank what is in the net (it holds 8).', 'A splashes: fish dart away from you.'],
   kind: 'arena', min: 1, max: 4, seconds: 70, scoring: 'points', unit: 'pts', tags: ['action', 'coop'],
   controls: { stick: true, a: 'Splash' },
   move: { speed: 4.6, accel: 12, carryMul: 0.72, stunDrag: 1.6 },

@@ -63,7 +63,9 @@ export function indexBoard(def) {
   return byId;
 }
 
-export function createBoardMatch({ def, chance, order, rng, names = {}, emit = () => {}, moves = 'dice', away = () => false }) {
+export function createBoardMatch({ def, chance, order, rng, names = {}, emit = () => {}, moves = 'dice', away = () => false, slow = 1 }) {
+  // Expansion 1 M3: the host's Relaxed timers stretch the decisions (roll, crossroads) and the bulletin, never a live event's timed tap
+  const ROLL_MS = Math.round(BOARD.ROLL_MS * slow), ASK_MS = Math.round(BOARD.ASK_MS * slow), BULLETIN_MS = Math.round(BOARD.BULLETIN_MS * slow);
   const cards = moves === 'cards';
   const byId = indexBoard(def);
   const R = { ...DEFAULT_RULES, ...(chance.board || {}) };
@@ -127,7 +129,7 @@ export function createBoardMatch({ def, chance, order, rng, names = {}, emit = (
     if (S.mods.cards) { ev.cards = {}; for (const pid of S.order) ev.cards[pid] = giveItem(pid); ev.items = itemsView(); }
     Object.assign(ev, snap());
     emit(ev);
-    S.sub = 'bulletin'; S.until = now + BOARD.BULLETIN_MS;
+    S.sub = 'bulletin'; S.until = now + BULLETIN_MS;
   }
   /** Report #44: a few tickets for whoever is furthest behind (ties share it), when they trail the leader by a ribbon. */
   function catchUp() {
@@ -156,8 +158,8 @@ export function createBoardMatch({ def, chance, order, rng, names = {}, emit = (
   function nextTurn(now) {
     S.turn++; S.ask = null; S.ev = null; S.used = false; S.after = null;
     if (S.turn >= S.order.length) { S.sub = 'idle'; S.pid = null; S.roundDone = true; emit({ ev: 'roundEnd' }); return; }
-    S.pid = S.order[S.turn]; S.sub = 'roll'; S.until = now + BOARD.ROLL_MS; S.since = now;
-    emit({ ev: 'turn', pid: S.pid, ms: BOARD.ROLL_MS, items: itemsView(), ...(cards ? { hands: handsView() } : {}) });
+    S.pid = S.order[S.turn]; S.sub = 'roll'; S.until = now + ROLL_MS; S.since = now;
+    emit({ ev: 'turn', pid: S.pid, ms: ROLL_MS, items: itemsView(), ...(cards ? { hands: handsView() } : {}) });
   }
   const handsView = () => Object.fromEntries(Object.entries(S.hands).map(([p, h]) => [p, h.slice()]));
   const itemsView = () => Object.fromEntries(Object.entries(S.items).map(([p, h]) => [p, h.slice()]));
@@ -248,7 +250,7 @@ export function createBoardMatch({ def, chance, order, rng, names = {}, emit = (
     if (S.ask && !S.ask.answered) { S.sub = 'walk-ask'; S.until = now + ms; }
     else { S.sub = 'walk'; S.until = now + ms + 120; }
   }
-  function openAsk(now) { S.sub = 'ask'; S.until = now + BOARD.ASK_MS; S.since = now; emit({ ev: 'ask', pid: S.pid, kind: S.ask.kind, options: S.ask.options, ms: BOARD.ASK_MS, at: S.ask.at }); }
+  function openAsk(now) { S.sub = 'ask'; S.until = now + ASK_MS; S.since = now; emit({ ev: 'ask', pid: S.pid, kind: S.ask.kind, options: S.ask.options, ms: ASK_MS, at: S.ask.at }); }
   function choose(pid, i, now) {
     if (!Number.isInteger(i)) return false;
     if (S.sub === 'event') return evInput(pid, i, now);

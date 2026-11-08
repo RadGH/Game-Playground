@@ -10,7 +10,7 @@
 // wishes only, one shared tray, a ribbon for the quickest full match, and a longer clock.
 export const meta = {
   id: 'monster-makeover', title: 'Monster Makeover', blurb: 'Give the monster every wish on its card — fastest full makeover wins the ribbon!',
-  how: ['Read the wish card. Tap parts onto the monster until every wish is ticked.', 'Press DONE. First with every wish met wins the Quick ribbon (+1).', 'One star per wish; then vote for your favourite look (not your own!).'],
+  how: ['Read the wish card. Tap parts onto the monster until every wish is ticked.', 'Press DONE. First with every wish met wins the Quick ribbon (+1).', 'One star per wish. With 3 or more players, vote for a favourite look (not your own!).'],
   kind: 'ui', min: 1, max: 4, seconds: 84, scoring: 'vote', unit: 'points', tags: ['social', 'holiday'], season: 'halloween', card: 'card-monster-makeover', css: true, rival: true,
 };
 export const SHOW_S = 3.2, VOTE_S = 12, REVEAL_S = 6, QUICK = 1;

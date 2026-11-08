@@ -39,7 +39,7 @@ export function createStoryRun(ctx) {
 
   function show(card) {
     match.round = Math.max(1, story.chapter);
-    const ms = card.choices ? STORY_TIMES.CHOICE_MS : card.kind === 'end' ? STORY_TIMES.END_MS : sayMs(card);
+    const ms = Math.round((card.choices ? STORY_TIMES.CHOICE_MS : card.kind === 'end' ? STORY_TIMES.END_MS : sayMs(card)) * (ctx.slow || 1));   // M3: Relaxed timers
     cur = { card, ends: now() + ms, votes: {}, ready: [], cpuAt: {}, closeAt: null };
     ctx.setPhase('story', { card, votes: cur.votes, ready: cur.ready }, ms);
   }

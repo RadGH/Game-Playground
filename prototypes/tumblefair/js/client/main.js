@@ -8,6 +8,8 @@ import { createLineup } from './lineup.js';
 import { createBoardView, SPACE_LOOK } from './boardview.js';
 import { createEventDock, ITEMS } from './boardevents.js';   // round 12: the board's live events
 import { createPlay } from './play.js';
+import { createLearn, howtoFor, ctlHtml } from './learn.js';            // Expansion 1 M3: practice in the intro + how-to lines
+import { createComfort } from './comfort.js';                           // ... and comfort settings (bigger text, less motion)
 import { loadAvatarData, portrait, costumes, RACES, RACE_NAMES } from './avatars.js';
 import { SEASONS, seasonByDate, seasonName, inSeason, previewFromUrl } from '../shared/seasons.js';
 import { winterWords } from './winter-words.js';
@@ -67,6 +69,7 @@ function setSeason(id) {
   if (id === 'winter') { const b = document.createElement('div'); b.className = 'bats snowfall'; b.innerHTML = '<i></i>'.repeat(14); document.body.append(b); }   // M6: snowflakes (same layer rules as the bats)
 }
 setSeason(PREVIEW !== undefined ? (PREVIEW === 'off' ? null : PREVIEW) : seasonByDate());
+const comfort = createComfort({ sfx: n => sfx(n), isHost: () => isHost(), inRoom: () => !!S.room, onOpen: (el, close) => { closeBigQr(); closeModal(); S.modal = { el, refresh: () => {} }; el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) S.modal = null; }); } });   // M3
 const myGames = createMyGames({ net, games: GAMES, reasons: RATE_REASONS, sfx: n => sfx(n) });
 const pass = createPass({ net, S, sfx: n => sfx(n), costumeName: id => costumes().find(c => c.id === id)?.name || id, season: () => S.room?.season || seasonByDate(), closeModal: () => closeModal() });   // M7
 const fb = installFeedback({ stage, net, getS: () => S });            // for tests and the console; fb.open() = the form (round 7: "Tell us more")
@@ -172,7 +175,7 @@ function showTitle() {
       <button class="btn big" data-act="find">Find a game</button>
       <div class="join-row"><input id="code" maxlength="${CODE_LENGTH}" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${code}"><button class="btn big" data-act="join">Join</button></div>
       <input type="checkbox" id="as-display" hidden ${S.asDisplay ? 'checked' : ''}>
-      <div class="row title-extras"><button class="btn" data-act="watch" title="Watch a game on a TV, or sit one out">👀 Spectate</button><button class="btn" data-act="mygames" title="Every minigame you've played, and your likes">⭐ My games</button></div>
+      <div class="row title-extras"><button class="btn" data-act="watch" title="Watch a game on a TV, or sit one out">👀 Spectate</button><button class="btn" data-act="mygames" title="Every minigame you've played, and your likes">⭐ My games</button><button class="btn" data-act="comfort" title="Bigger text, less motion, practice">⚙️ Comfort</button></div>
       ${pass.titleHtml(S.me)}
       <p class="err">${esc(S.err)}</p>
     </div>
@@ -255,6 +258,8 @@ async function showLobby() {
         ${(r.opts.cpus || 0) > 0 ? `<div class="row opts"><span>CPU skill</span>${[['family', 'Family'], ['normal', 'Normal'], ['tricky', 'Tricky']].map(([v, t]) => `<button class="pill${(r.opts.cpuSkill || 'normal') === v ? ' on' : ''}" data-act="opt" data-key="cpuSkill" data-value="${v}" ${host ? '' : 'disabled'}>${t}</button>`).join('')}
         <span class="est">${{ family: 'Easy to beat — good with kids', normal: 'About as good as a casual player', tricky: 'Sharp, but never perfect' }[r.opts.cpuSkill || 'normal']}</span></div>` : ''}`; })()}
       <div class="row opts"><span>Difficulty</span>${[['easy', 'Family'], ['normal', 'Normal'], ['hard', 'Tricky']].map(([v, t]) => `<button class="pill${r.opts.difficulty === v ? ' on' : ''}" data-act="opt" data-key="difficulty" data-value="${v}" ${host ? '' : 'disabled'}>${t}</button>`).join('')}</div>
+      <div class="row opts timers-row"><span>Timers</span>${[['normal', 'Normal'], ['relaxed', 'Relaxed']].map(([v, t]) => `<button class="pill${(r.opts.timers || 'normal') === v ? ' on' : ''}" data-act="opt" data-key="timers" data-value="${v}" ${host ? '' : 'disabled'}>${t}</button>`).join('')}
+        <span class="est">${r.opts.timers === 'relaxed' ? 'More time to vote, read the rules, practise and take a turn (games keep their own clock)' : 'Relaxed gives more time to vote, read and take a turn'}</span></div>
       ${PREVIEW !== undefined && host && r.opts.mode !== 'golf' ? `<div class="row opts"><span>Holiday preview</span>${[['auto', 'By the date'], ...SEASONS.map(x => [x.id, x.name]), ['off', 'Off']].map(([v, t]) => `<button class="pill${(r.opts.holiday || 'auto') === v ? ' on' : ''}" data-act="opt" data-key="holiday" data-value="${v}">${esc(t)}</button>`).join('')}</div>` : ''}
       ${(r.season || r.dateSeason) && r.opts.mode !== 'golf' ? `<div class="row opts"><label class="check"><input type="checkbox" data-act="holidaymode" ${r.opts.holidayMode ? 'checked' : ''} ${host ? '' : 'disabled'}> <b>${esc(seasonName(r.season || r.dateSeason))} mode</b></label>
         <span class="est">${r.opts.holidayMode ? `Only ${esc(seasonName(r.season || r.dateSeason))} minigames` : `${esc(seasonName(r.season || r.dateSeason))} games are mixed in with the rest right now`}</span></div>` : ''}
@@ -443,12 +448,17 @@ function showContinue() {
 }
 function showIntro() {
   const pm = S.pm, m = GAMES[pm.game].meta, me = mine(), can = me?.seat != null && pm.players.some(p => p.pid === me.pid);
-  const ctl = m.kind === 'arena' ? (isTouch() ? `Left thumb: move.${m.controls?.a ? ` Big button: ${m.controls.a}.` : ''}${m.controls?.b ? ` Small button: ${m.controls.b}.` : ''}` : `WASD or arrows: move.${m.controls?.a ? ` Space: ${m.controls.a}.` : ''}${m.controls?.b ? ` E: ${m.controls.b}.` : ''}`) : 'Tap your choices on this screen.';
+  const ho = howtoFor(pm.game, m);   // M3: one goal line + one controls line with pictures of the controls (js/games/howto.js)
+  const ready = can ? `<button class="btn big primary" data-act="skip">${S.skips.includes(me.pid) ? 'Ready ✓' : "I'm ready"}</button>` : '';
+  const count = `Starts when everyone is ready (or in <b class="count">${left()}</b>) · ${S.skips.length}/${pm.players.length} ready`;
+  if (can && learn.small) { setScreen('intro small', learn.smallBar(m.title, ready.replace('btn big', 'btn'), `<b class="count">${left()}</b> · ${S.skips.length}/${pm.players.length} ready`)); hud.innerHTML = ''; return; }
   setScreen('intro', `<div class="panel intro-card"><img src="${ART}${m.card}.webp" alt="" onerror="this.remove()">
-    ${pm.season && !m.season ? `<p class="season-ribbon ${esc(pm.season)}">${esc(seasonName(pm.season))} edition</p>` : ''}<h1 class="shout">${esc(m.title)}</h1><p class="blurb">${esc(m.blurb)}</p>
-    <ul>${m.how.map(l => `<li>${btnText(esc(l), m.controls, { html: true })}</li>`).join('')}</ul><p class="ctl">${esc(ctl)}</p>${pm.difficulty && S.room.match?.mode === 'endless' ? `<p class="note">Difficulty: <b>${esc(pm.difficulty)}</b></p>` : ''}
-    ${can ? `<button class="btn big primary" data-act="skip">${S.skips.includes(me.pid) ? 'Ready ✓' : "I'm ready"}</button>` : '<p class="note">Watching this one.</p>'}
-    <p class="note">Starts when everyone is ready (or in <b class="count">${left()}</b>) · ${S.skips.length}/${pm.players.length} ready</p>${S.room?.match ? `<p class="note match-clock-note">${esc(clockText())}</p>` : ''}</div>`);
+    ${pm.season && !m.season ? `<p class="season-ribbon ${esc(pm.season)}">${esc(seasonName(pm.season))} edition</p>` : ''}<h1 class="shout">${esc(m.title)}</h1>
+    <p class="goal-line">${esc(ho.goal)}</p><p class="ctl-line">${ctlHtml(m, ho.ctl)}</p>
+    <details class="more-rules"><summary>More rules</summary><p class="blurb">${esc(m.blurb)}</p><ul>${m.how.map(l => `<li>${btnText(esc(l), m.controls, { html: true })}</li>`).join('')}</ul></details>
+    ${learn.cardNote(can)}${pm.difficulty && S.room.match?.mode === 'endless' ? `<p class="note">Difficulty: <b>${esc(pm.difficulty)}</b></p>` : ''}
+    ${can ? ready : '<p class="note">Watching this one.</p>'}
+    <p class="note">${count}</p>${S.room?.match ? `<p class="note match-clock-note">${esc(clockText())}</p>` : ''}</div>`);
   hud.innerHTML = '';
 }
 function showResults() {
@@ -549,7 +559,19 @@ function showStory(soft = false) {
 }
 
 // ------------------------------------------------------------------ phases
-function dropPlay() { const p = S.play; S.play = null; S.playP = null; p?.dispose(); $('#game-ui').innerHTML = ''; controls.set(null); }
+function dropPlay() { learn.drop(); const p = S.play; S.play = null; S.playP = null; p?.dispose(); $('#game-ui').innerHTML = ''; controls.set(null); }
+/** Build the real minigame for an intro (behind the card) and start it if the game has already begun. */
+async function buildPlay(pm) {
+  if (!pm || S.introPm !== pm || (S.phase !== 'intro' && S.phase !== 'game')) return;
+  S.playP = createPlay({ stage, net, controls, intro: pm, members, me: mine()?.seat != null ? S.room.you : null, uiRoot: $('#game-ui'), sfx });
+  const mine2 = S.playP;
+  const play = await mine2;
+  if (S.playP !== mine2) { play.dispose(); return; }
+  S.play = play;
+  if (S.phase === 'game') { setScreen('playing', ''); play.start(); }
+}
+const learn = createLearn({ stage, controls, members, uiRoot: $('#game-ui'), sfx: n => sfx(n), buildReal: () => buildPlay(S.introPm), redraw: () => { if (S.phase === 'intro') showIntro(); }, endsAt: () => S.ends });
+window.tumblefairLearn = learn;                                      // specs
 async function onPhase(pm) {
   const prev = S.phase;
   S.log = [...(S.log || []).slice(-30), `${Math.round(performance.now())} ${pm.phase}${pm.game ? ' ' + pm.game : ''}${pm.resume ? ' resume' : ''}`];   // recent phases, for tests and bug reports
@@ -567,16 +589,14 @@ async function onPhase(pm) {
     case 'vote': S.votes = pm.votes || {}; S.voted = null; lineup.show(false); if (S.room.match.mode === 'board') await ensureBoard(); showVote(); sfx('open'); break;
     case 'intro': {
       dropPlay(); dropBoard(); lineup.show(false); setSafe(GAMES[pm.game].meta.kind === 'arena' ? 'arena' : 'title');
-      S.playP = createPlay({ stage, net, controls, intro: pm, members, me: mine()?.seat != null ? S.room.you : null, uiRoot: $('#game-ui'), sfx });
-      const mine2 = S.playP;
+      S.introPm = pm;
+      // M3: a player practises in their own copy of the game while the card is up; the real game is built when that ends
+      if (!pm.resume && mine()?.seat != null && pm.players.some(p => p.pid === S.room.you) && comfort.practice) { showIntro(); learn.begin(pm, S.room.you, GAMES[pm.game].meta); break; }
       if (!pm.resume) showIntro();
-      const play = await mine2;
-      if (S.playP !== mine2) { play.dispose(); return; }
-      S.play = play;
-      if (S.phase === 'game') { setScreen('playing', ''); play.start(); }
+      await buildPlay(pm);
       break;
     }
-    case 'game': setScreen('playing', ''); hud.innerHTML = ''; if (S.play) S.play.start(); sfx('go'); break;
+    case 'game': if (learn.practising) learn.end(); setScreen('playing', ''); hud.innerHTML = ''; if (S.play) S.play.start(); sfx('go'); break;
     case 'results': controls.set(null); S.teams = pm.teams || null; showResults(); sfx('open'); break;
     case 'bonus': showBonus(); break;
     case 'pick': lineup.show(false); showPick(); sfx('open'); break;
@@ -667,6 +687,7 @@ screen.addEventListener('click', e => {
     case 'kick': net.send({ t: 'kick', pid: +b.dataset.pid }); break;
     case 'votekick': net.send({ t: 'votekick', pid: +b.dataset.pid }); break;
     case 'mygames': myGames.open(); break;
+    case 'comfort': comfort.open(); break;
     case 'pass': saveName(); pass.open(); tally('open_pass'); break;   // M7
     case 'holidaymode': net.send({ t: 'opt', key: 'holidayMode', value: !!b.checked }); break;
     case 'pickgame': net.send({ t: 'pick', id: b.dataset.id }); break;
@@ -676,7 +697,7 @@ screen.addEventListener('click', e => {
     case 'choose': net.send({ t: 'choose', i: +b.dataset.i }); S.bd.ask = null; showBoard(); break;
     case 'item': net.send({ t: 'choose', i: +b.dataset.i }); break;                    // round 12: a prize card, before rolling
     case 'vote': net.send({ t: 'vote', i: +b.dataset.i }); break;
-    case 'skip': net.send({ t: 'skip' }); break;
+    case 'skip': net.send({ t: 'skip' }); if (S.phase === 'intro') learn.end(); break;
     case 'edit': saveName(); openEditor(); tally('open_editor'); break;
     case 'shop': saveName(); openShop(); tally('open_shop'); break;
     case 'pool': openPool(); break;
@@ -864,6 +885,7 @@ function openMenu() {
     <button class="btn big" data-m="mygames">My games</button>
     <button class="btn big" data-m="pass">🎟️ Fair Pass${S.me?.pass ? ` · Lv ${S.me.pass.level}` : ''}</button>
     <button class="btn big" data-m="news">✨ What's new</button>
+    <button class="btn big" data-m="comfort">⚙️ Comfort (text, motion, practice)</button>
     <button class="btn big" data-m="fb">Report a bug or idea</button>
     ${account.known ? `<button class="btn big" data-m="signout">Sign out (${esc(account.known.username || account.known.name || 'account')})</button>` : '<button class="btn big" data-m="signin">Sign in (optional)</button>'}
     <button class="btn big danger" data-m="home">${inRoom ? 'Leave to the main menu' : 'Main menu'}</button>
@@ -878,6 +900,7 @@ function openMenu() {
     else if (m === 'mygames') { closeModal(); myGames.open(); }
     else if (m === 'pass') { closeModal(); pass.open(); }
     else if (m === 'news') { closeModal(); news.open(); }
+    else if (m === 'comfort') { closeModal(); comfort.open(); }
     else if (m === 'signin') { closeModal(); openSignIn(ACCT); }
     else if (m === 'signout') { closeModal(); account.signOut(); }
     else if (m === 'home') {
@@ -954,7 +977,7 @@ function drawNet(t) {
 }
 function frame(t) {
   const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
-  lineup.frame(dt); S.board?.frame(dt); S.play?.frame(dt);
+  lineup.frame(dt); S.board?.frame(dt); S.play?.frame(dt); learn.frame(dt);
   stage.render(dt);
   drawNet(t);
   if (t - qrAt > 500) { qrAt = t; drawQrBtn(); drawMenuBtn(); }

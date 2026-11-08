@@ -1344,7 +1344,7 @@ export const GAMES = Object.freeze({
    "how": [
     "A picture shows where its tail goes (the glowing star) — or its horn, its nose, the candle… Remember it!",
     "Then it hides. Tap where it goes. You can tap again to move your pin.",
-    "Closest pin wins the round. Each round has a trick: slides, spins and swaps!",
+    "Closer = more points, and the closest pin gets +3. Each round has a trick: slides, spins and swaps!",
     "Five rounds."
    ],
    "kind": "ui",
@@ -2917,7 +2917,7 @@ export const GAMES = Object.freeze({
    "how": [
     "You and a teammate hold one net. Walk it through the fish!",
     "Too close or too far apart and the net does not catch.",
-    "Touch your dock with a full net to bank the fish.",
+    "Touch your own dock to bank what is in the net (it holds 8).",
     "A splashes: fish dart away from you."
    ],
    "kind": "arena",
@@ -3736,7 +3736,7 @@ export const GAMES = Object.freeze({
    "how": [
     "Drag anywhere to move the claw, then tap DROP.",
     "The claw swings: let it settle over the MIDDLE of a prize for a strong grip.",
-    "Ball 1 · duck 2 · bear 3 · star 4 · golden egg 8. Five grabs each!"
+    "Ball 1 · duck 2 · bear 3 · star 4 · golden egg 8. Five grabs each (four on hard)!"
    ],
    "kind": "ui",
    "min": 1,
@@ -4090,7 +4090,7 @@ export const GAMES = Object.freeze({
    "how": [
     "Read the wish card. Tap parts onto the monster until every wish is ticked.",
     "Press DONE. First with every wish met wins the Quick ribbon (+1).",
-    "One star per wish; then vote for your favourite look (not your own!)."
+    "One star per wish. With 3 or more players, vote for a favourite look (not your own!)."
    ],
    "kind": "ui",
    "min": 1,
@@ -4356,7 +4356,7 @@ export const GAMES = Object.freeze({
    "title": "Fairway Golf",
    "blurb": "Real golf holes — tee off, find the green and hole out in as few strokes as you can!",
    "how": [
-    "Aim with ◀ ▶ or drag. The best club is picked for you — B changes it.",
+    "Aim with ◀ ▶ or drag. The best club is picked for you — tap the club to change it.",
     "Tap to stop the POWER bar, then tap as the needle hits the middle.",
     "On the green, one tap putts. Mind the wind, the bunkers and the water!"
    ],

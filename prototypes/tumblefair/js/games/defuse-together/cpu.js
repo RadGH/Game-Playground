@@ -5,6 +5,9 @@
 import { by, readDelay, slip } from '../cpu-kit.js';
 import { solve } from './sim.js';
 
+/** Seconds to talk one clue through, by CPU skill (Expansion 1 M2). */
+export const TALK = { family: 7, normal: 6, tricky: 3.5 };
+
 export function createCpu(c) {
   const sk = c.skill, mem = {};
   const wait = (key, s) => { if (mem.key !== key) { mem.key = key; mem.at = mem.t + s; } return mem.t >= mem.at; };
@@ -24,7 +27,9 @@ export function createCpu(c) {
       }
       if (!g.called || (g.hint && g.hint.v === g.dev.v)) return;            // nothing called yet / the right line is already in
       const i = p.lines.findIndex(l => l.v === g.dev.v); if (i < 0) return;
-      const look = by(sk, [0.65, 0.45, 0.32]) * p.lines.length + (p.kind === 'word' ? by(sk, [1.6, 1, 0.6]) : 0);
+      // M2 (2026-11-07): plus the time a person takes to say a clue out loud and be understood — without it a CPU team
+      // cleared all five modules in ~20 s, where real tables take over a minute (live: 74 s of the clock)
+      const look = by(sk, [0.65, 0.45, 0.32]) * p.lines.length + (p.kind === 'word' ? by(sk, [1.6, 1, 0.6]) : 0) + by(sk, [TALK.family, TALK.normal, TALK.tricky]);
       if (!wait('tell' + tag + ':' + (g.hint ? g.hint.v : ''), readDelay(sk, c.rng, 0.6) + look)) return;
       let d = i;
       if (p.kind === 'word' && slip(sk, c.rng, 0.6)) {                       // misread the near-twin spelling

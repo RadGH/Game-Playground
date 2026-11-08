@@ -33,7 +33,8 @@ export const KINDS = ['light', 'picture', 'number', 'word'];
 // keeps `fuse`; Normal and Tricky light a shorter fuse by team size (index = players - 1; two players are slowest, one
 // reader holds the whole book), measured with tools/cpu-bench.mjs so a Normal team usually makes it and a Family team
 // usually does not (tests/coop-difficulty.test.js).
-export const FUSE_BY_SIZE = { normal: [23, 30, 23, 20.5], hard: [22, 29, 22, 19.5] };
+// M2 (2026-11-07): tuned with the CPU talking at a person's pace (cpu.js TALK); Easy keeps RULES.fuse (78 s)
+export const FUSE_BY_SIZE = { normal: [60, 60, 58, 55], hard: [56, 56, 54, 52] };
 export const RULES = { fuse: 78, cpu: { call: 1.2, tell: [1.6, 2.8], cut: 0.9 }, swap: 1.6, penalty: { team: 7, solo: 5 }, modules: { team: 5, solo: 5 }, wires: { team: 4, solo: 4 }, lines: { team: 6, solo: 4 }, points: { op: 2, reader: 1, sent: 1 } };
 
 /** Every clue value of a kind (indexes for light/picture, the number itself for number, the word for word). */

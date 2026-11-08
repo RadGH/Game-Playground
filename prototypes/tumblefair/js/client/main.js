@@ -28,6 +28,7 @@ import { account } from '../../../../shared/rgs-account.js';          // games.r
 import { openSignIn, accountButton } from '../../../../shared/rgs-signin.js';
 import { GAMES, gameIds } from '../games/metas.js';
 import { KINDS, kindsOf, hasKind } from '../games/tags.js';
+import { storyCardHtml, storyFinalLine, storyPoses } from './story.js';            // Expansion 1 M8: Story Night cards
 import { createWhatsNew } from '../../../../shared/whats-new.js';    // 2026-10-24: the changelog (data/changelog.json)     // meta only: the rules stay on the server
 
 const $ = s => document.querySelector(s);
@@ -185,6 +186,7 @@ const perGame = () => { const s = S.room?.est?.perGameS; return s ? `~${s < 90 ?
 function modeMins(id) {
   const e = S.room?.est, o = S.room?.opts || {}; if (!e) return '';
   if (id === 'endless' || id === 'custom') return `no end · ${perGame()}`;
+  if (id === 'story') { const b = e.story?.[o.rounds] ? o.rounds : 4; return e.story?.[b] ? `~${e.story[b]} min` : ''; }   // M8
   if (id === 'board' && o.goal) return e.goal?.[o.goal] ? `~${e.goal[o.goal]} min` : '';
   const r = id === 'golf' ? (e.golf[o.rounds] ? o.rounds : 9) : (e[id]?.[o.rounds] ? o.rounds : 4);
   return e[id]?.[r] ? `~${e[id][r]} min` : '';
@@ -193,13 +195,13 @@ function modeMins(id) {
 function estLine(short = false) {
   const o = S.room?.opts || {}, e = S.room?.est; if (!e) return '';
   if (o.mode === 'endless' || o.mode === 'custom') return short ? 'no set end' : `No set end · ${perGame()}`;
-  const m = o.mode === 'board' && o.goal ? e.goal?.[o.goal] : e[o.mode]?.[o.rounds];
+  const m = o.mode === 'board' && o.goal ? e.goal?.[o.goal] : e[o.mode]?.[o.rounds];   // (story: e.story[beats])
   return m ? `about ${m} min` : '';
 }
 /** How far through the match: "Round 3 of 5 · ~6 min left" (the room sends what is left; we count down from it). */
 function clockText() {
   const r = S.room?.match; if (!r) return '';
-  const word = r.mode === 'golf' ? 'Hole' : r.mode === 'custom' || r.mode === 'endless' ? 'Game' : 'Round';
+  const word = r.mode === 'golf' ? 'Hole' : r.mode === 'story' ? 'Chapter' : r.mode === 'custom' || r.mode === 'endless' ? 'Game' : 'Round';
   let t = `${word} ${r.round}${r.rounds ? ` of ${r.rounds}` : ''}${r.goal ? ` · first to ${r.goal}` : ''}`;
   if (typeof r.left === 'number') { const ms = r.left - (performance.now() - (S.leftAt || performance.now())); t += ms < 45000 ? ' · almost done' : ` · ~${Math.max(1, Math.round(ms / 60000))} min left`; }
   return t;
@@ -210,7 +212,7 @@ async function showLobby() {
   lineup.show(true); lineup.setPoses({});
   lineup.sync(seated(), { me: S.room.you });
   const r = S.room, host = isHost(), me = mine(), n = seated().length;
-  const modes = { board: ['Board Game', 'Roll dice round the board, buy ribbons, play a minigame every round.'], marathon: ['Minigame Marathon', 'No board. Vote, play, repeat. Most points wins.'], endless: ['The Fair Never Closes', 'Keep playing, harder and harder. Every 3 games you vote to go on or finish.'], custom: ['Custom', 'No board, no vote: the host picks every minigame from the list, and finishes when you like.'], golf: ['Golf', 'A round of golf: Mini golf on a course of 18 crazy holes, or Fairway on real-looking holes. Fewest strokes wins.'] };
+  const modes = { board: ['Board Game', 'Roll dice round the board, buy ribbons, play a minigame every round.'], marathon: ['Minigame Marathon', 'No board. Vote, play, repeat. Most points wins.'], endless: ['The Fair Never Closes', 'Keep playing, harder and harder. Every 3 games you vote to go on or finish.'], custom: ['Custom', 'No board, no vote: the host picks every minigame from the list, and finishes when you like.'], golf: ['Golf', 'A round of golf: Mini golf on a course of 18 crazy holes, or Fairway on real-looking holes. Fewest strokes wins.'], story: ['Story Night', 'A story adventure: make choices for the party, play minigames that change what happens, save the fair together.'] };
   setScreen('lobby', `
     <div class="panel lobby-code${S.codeSmall ? ' small' : ''}">
       <div class="qr" id="qr"></div>
@@ -232,7 +234,8 @@ async function showLobby() {
         <span class="est">${r.opts.goal ? `First to ${r.opts.goal} tickets wins — a ribbon counts as 10. Longer games.` : 'Most ribbons after the last round'}</span></div>` : ''}
       ${r.opts.mode === 'golf' ? `<div class="row opts"><span>Course</span>${[['mini', '⛳ Mini golf'], ['fairway', '🏌️ Fairway']].map(([v, t]) => `<button class="pill${(r.opts.golf || 'mini') === v ? ' on' : ''}" data-act="opt" data-key="golf" data-value="${v}" ${host ? '' : 'disabled'}>${t}</button>`).join('')}
         <span class="est">${(r.opts.golf || 'mini') === 'mini' ? 'Putt round walls, ramps and windmills — some holes are shaped like letters and numbers' : 'Tee off, fairway, rough, bunkers and greens — go for a hole in one'}</span></div>` : ''}
-      ${r.opts.mode === 'endless' || r.opts.mode === 'custom' || (r.opts.mode === 'board' && r.opts.goal) ? '' : `<div class="row opts"><span>${r.opts.mode === 'golf' ? 'Holes' : 'Rounds'}</span>${(r.opts.mode === 'golf' ? [3, 6, 9, 18] : [3, 4, 5, 6]).map(v => `<button class="pill${r.opts.rounds === v ? ' on' : ''}" data-act="opt" data-key="rounds" data-num="${v}" ${host ? '' : 'disabled'}>${v}${r.est?.[r.opts.mode]?.[v] ? `<small class="mins">~${r.est[r.opts.mode][v]} min</small>` : ''}</button>`).join('')}
+      ${r.opts.mode === 'story' ? storyLobbyRows(r, host) : ''}
+      ${r.opts.mode === 'endless' || r.opts.mode === 'custom' || r.opts.mode === 'story' || (r.opts.mode === 'board' && r.opts.goal) ? '' : `<div class="row opts"><span>${r.opts.mode === 'golf' ? 'Holes' : 'Rounds'}</span>${(r.opts.mode === 'golf' ? [3, 6, 9, 18] : [3, 4, 5, 6]).map(v => `<button class="pill${r.opts.rounds === v ? ' on' : ''}" data-act="opt" data-key="rounds" data-num="${v}" ${host ? '' : 'disabled'}>${v}${r.est?.[r.opts.mode]?.[v] ? `<small class="mins">~${r.est[r.opts.mode][v]} min</small>` : ''}</button>`).join('')}
         <span class="est">${esc(estLine())}</span></div>`}
       <div class="row opts"><span>Play as</span><button class="pill${!r.opts.teams ? ' on' : ''}" data-act="opt" data-key="teams" data-bool="0" ${host ? '' : 'disabled'}>Everyone for themselves</button><button class="pill${r.opts.teams ? ' on' : ''}" data-act="opt" data-key="teams" data-bool="1" ${host ? '' : 'disabled'}>Teams</button>
         ${r.opts.teams ? `<span class="est">${n === 3 ? 'Teams need 2 or 4 players' : 'Red &amp; Green vs Blue &amp; Pink'}</span>` : ''}</div>
@@ -268,7 +271,7 @@ function showTvLobby() {
   setSafe('lobby'); hud.innerHTML = '';
   lineup.show(true); lineup.setPoses({}); lineup.sync(seated(), { me: null });
   const r = S.room, players = members().filter(m => !m.display), host = members().find(m => m.pid === r.host);
-  const modeName = { board: 'Board Game', marathon: 'Minigame Marathon', endless: 'The Fair Never Closes', custom: 'Custom', golf: 'Golf' }[r.opts.mode] || r.opts.mode;
+  const modeName = { board: 'Board Game', marathon: 'Minigame Marathon', endless: 'The Fair Never Closes', custom: 'Custom', golf: 'Golf', story: 'Story Night' }[r.opts.mode] || r.opts.mode;
   setScreen('lobby tv-lobby', `
     <div class="tv-join panel"><div class="qr tv-qr" id="qr"></div>
       <div class="tv-text"><p class="tv-say">Scan to join</p><p class="tv-code">${esc(r.code)}</p><p class="tv-at">or open <b>${esc(location.host)}</b> and type the code</p>
@@ -282,7 +285,7 @@ function showTvLobby() {
 
 // ------------------------------------------------------------------ match HUD (scores along the top)
 function drawHud() {
-  const r = S.room; document.body.classList.toggle('has-clock', !!r?.match && ['vote', 'results', 'pick', 'continue'].includes(S.phase));
+  const r = S.room; document.body.classList.toggle('has-clock', !!r?.match && ['vote', 'results', 'pick', 'continue', 'story'].includes(S.phase));
   if (!r?.match || S.phase === 'game' || S.phase === 'intro' || S.phase === 'lobby') { hud.innerHTML = ''; return; }
   const board = r.match.mode === 'board';
   const teams = S.teams ? `<span class="teams">${S.teams.map(t => `<b class="team t${t.team}">${esc(t.name)}: ${board ? `${t.ribbons} ribbons` : `${t.points} pts`}</b>`).join('')}</span>` : '';
@@ -295,7 +298,7 @@ function drawHud() {
   }
   // Expansion 1 M2: the round and the time left sit on their own row UNDER the bar (never a pill in the top bar)
   hud.innerHTML = `<div class="match-bar">${teams}${seated().map(m => chipOf(m, board
-    ? `<em class="sc tk">${ICON.ticket}${S.bd.tickets[m.pid] ?? 0}</em><em class="sc rb">${ICON.ribbon}${S.bd.ribbons[m.pid] ?? 0}</em>` : `<em class="sc">${r.match.points[m.pid] ?? 0} pts</em>`)).join('')}</div>
+    ? `<em class="sc tk">${ICON.ticket}${S.bd.tickets[m.pid] ?? 0}</em><em class="sc rb">${ICON.ribbon}${S.bd.ribbons[m.pid] ?? 0}</em>` : `<em class="sc">${r.match.points[m.pid] ?? 0} ${r.match.mode === 'story' ? '★' : 'pts'}</em>`)).join('')}</div>
     ${S.phase === 'final' || S.phase === 'bonus' ? '' : `<div class="match-clock">${esc(clockText())}</div>`}`;
   if (board && S.bd.pid != null) hud.querySelector(`[data-pid="${S.bd.pid}"]`)?.classList.add('turn');
 }
@@ -500,6 +503,7 @@ function showFinal() {
     ${pm.teams ? `<p class="team-line">${pm.teams.map(t => `<b class="team t${t.team}">${esc(t.name)} ${pm.mode === 'board' ? `${t.ribbons} ribbons · ${t.tickets} tickets` : `${t.points} pts`}</b>`).join(' ')}</p>` : ''}
     <ol class="places">${pm.standings.map(r => { const mem = members().find(m => m.pid === r.pid); return mem ? `<li class="p${r.place}"><span class="pl">${['1st', '2nd', '3rd', '4th'][r.place - 1]}</span>${chipOf(mem)}<span class="score">${esc(finalScoreText(r, pm.mode))}</span><span class="award">+${pm.payout[r.pid] ?? 0} ${ICON.coin}coins</span></li>` : ''; }).join('')}</ol>
     <p class="note places-key">${esc(finalHowText(pm.mode, S.room?.match?.goal || 0))}</p>
+    ${pm.story ? `<p class="story-line">${esc(storyFinalLine(pm.story, nameOf))}</p>` : ''}
     ${pm.reel?.length ? `<ol class="reel">${pm.reel.map((c, i) => `<li class="reel-card" style="animation-delay:${0.4 + i * 0.5}s" data-id="${esc(c.id)}"><i aria-hidden="true">${esc(c.icon || '★')}</i><span><b>${esc(c.title)}</b> ${esc(c.text)}</span></li>`).join('')}</ol>` : ''}
     ${me?.seat != null ? `<div class="row final-go"><button class="btn big primary" data-act="again">Play again</button><button class="btn big" data-act="skip">${S.skips.includes(me.pid) ? 'Ready ✓' : 'Lobby'}</button></div>` : ''}
     <p class="note again-line"></p>
@@ -515,6 +519,30 @@ function drawAgain() {
   const names = want.map(p => members().find(m => m.pid === p)?.name).filter(Boolean);
   el.textContent = names.length ? `${names.join(', ')} ${names.length > 1 ? 'want' : 'wants'} to play again${host ? ' — tap Play again to start' : ' — waiting for the host'}` : host ? 'Play again starts the same game with the same players and settings.' : '';
   if (btn && want.includes(me) && !host) { btn.textContent = 'Asked ✓'; btn.disabled = true; }
+}
+
+// ------------------------------------------------------------------ Story Night (Expansion 1, M8)
+// The card itself is drawn by js/client/story.js; picks are data-act="vote", Next is data-act="skip" (the room sends
+// both to the story while the phase is 'story'). A tap only changes the dots and highlights (`soft`), so the card does
+// not jump; a new card animates in.
+const STORY_ARC_NAMES = { random: '🎲 Surprise me', 'runaway-carousel': '🎠 Runaway Carousel', 'hall-of-mirrors': '🪞 Hall of Mirrors', 'lost-prize-pony': '🦄 Lost Prize Pony', 'balloon-getaway': '🎈 Balloon Getaway', 'midnight-big-top': '🎪 Midnight Big Top' };
+function storyLobbyRows(r, host) {
+  const len = [3, 4, 5].includes(r.opts.rounds) ? r.opts.rounds : 4;
+  return `<div class="row opts"><span>Story</span><span class="story-arcs">${Object.entries(STORY_ARC_NAMES).map(([v, t]) => `<button class="pill${(r.opts.arc || 'random') === v ? ' on' : ''}" data-act="opt" data-key="arc" data-value="${v}" ${host ? '' : 'disabled'}>${esc(t)}</button>`).join('')}</span></div>
+    <div class="row opts"><span>Length</span>${[[3, 'Short'], [4, 'Normal'], [5, 'Long']].map(([v, t]) => `<button class="pill${len === v ? ' on' : ''}" data-act="opt" data-key="rounds" data-num="${v}" ${host ? '' : 'disabled'}>${t}${r.est?.story?.[v] ? `<small class="mins">~${r.est.story[v]} min</small>` : ''}</button>`).join('')}
+    <span class="est">${len} chapters, a minigame in each, then the big finale</span></div>`;
+}
+function showStory(soft = false) {
+  const pm = S.pm, card = pm?.card; if (!card) return;
+  const me = mine(), v = S.storyV || {};
+  const html = storyCardHtml(card, { esc, chipOf, member: pid => members().find(m => m.pid === pid), me: S.room?.you ?? null, seated: me?.seat != null, left: left(), votes: v.votes, ready: v.ready, pick: v.pick, seatColor: pid => seatOf(members().find(m => m.pid === pid))?.color || '#888' });
+  const el = screen.querySelector('.story-card');
+  if (soft && el && +el.dataset.n === card.n) { const t = document.createElement('div'); t.innerHTML = html; el.replaceChildren(...t.firstElementChild.childNodes); return; }
+  setSafe('title'); lineup.show(true);
+  lineup.sync(seated(), { me: S.room?.you }).then(() => { if (S.phase === 'story' && S.pm?.card === card) lineup.setPoses?.(storyPoses(card, seated().map(m => m.pid))); });
+  setScreen('story', html);
+  if (card.stars) sfx('coins');
+  drawHud();
 }
 
 // ------------------------------------------------------------------ phases
@@ -550,6 +578,7 @@ async function onPhase(pm) {
     case 'bonus': showBonus(); break;
     case 'pick': lineup.show(false); showPick(); sfx('open'); break;
     case 'final': showFinal(); break;
+    case 'story': S.storyV = { votes: pm.votes || {}, ready: pm.ready || [], pick: null }; dropBoard(); showStory(); sfx('open'); break;   // M8
   }
   if (prev !== pm.phase) drawHud();
 }
@@ -575,6 +604,8 @@ net.on('room', r => {
   else { drawHud(); if (S.phase === 'final') drawAgain(); }
 });
 net.on('phase', onPhase);
+window.tumblefair.onPhase = onPhase;   // M8 tests: draw a phase message the way the server's would be drawn (tests/story.spec.js)
+net.on('sv', m => { S.storyV = { votes: m.votes || {}, ready: m.ready || [], pick: m.pick ?? S.storyV?.pick ?? null }; if (S.phase === 'story') showStory(true); });   // M8: picks / Next taps on a story card
 /** Round 10 (#26): a vote to remove someone shows on every other player's screen until it passes or runs out. */
 function drawKickVote() {
   let bar = document.getElementById('kickbar');
@@ -758,7 +789,7 @@ function openFind() {
   closeModal();
   const el = h('div', 'modal find');
   let poll = 0;
-  const modeName = { board: 'Board Game', marathon: 'Minigame Marathon', endless: 'Endless', custom: 'Custom', golf: 'Golf' };
+  const modeName = { board: 'Board Game', marathon: 'Minigame Marathon', endless: 'Endless', custom: 'Custom', golf: 'Golf', story: 'Story Night' };
   function draw() {
     const list = S.pub;
     el.innerHTML = `<div class="panel"><div class="row head"><h2>Find a game</h2><span class="grow"></span><button class="btn small" data-x="1">Close</button></div>

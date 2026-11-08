@@ -16,10 +16,14 @@ import { SEASON_IDS, effectiveSeason, seasonByDate, inSeason } from '../shared/s
 import { hasCpu, makeCpuMember, createCpuDriver, boardMove, SKILL_IDS } from './cpu.js';   // Expansion 1 M1: CPU fairgoers
 import { lobbyEstimates, remainingMs, quickRounds, turnMs } from './match-time.js';                  // Expansion 1 M2: how long a match takes
 import { buildHighlights } from './highlights.js';                                             // ... and the highlight reel
+import { createStoryRun, storyEstimates } from './story-run.js';                               // Expansion 1 M8: Story Night (js/sim/story*.js)
+import { STORY_ARCS } from './story.js';
 
 export const TIMES = Object.freeze({ VOTE_MS: 10000, INTRO_MS: 25000, KICKVOTE_MS: 45000, RESULTS_MS: 8000, FINAL_MS: 30000, GONE_LOBBY_MS: 300000, GONE_MATCH_MS: 120000, EMPTY_MS: 300000, GAME_GRACE_MS: 3000, BONUS_MS: 11000 });
 export const OPTS = Object.freeze({
-  mode: { values: ['board', 'marathon', 'endless', 'custom', 'golf'], def: 'board' },   // round 10: Custom (the host picks each minigame), Golf
+  mode: { values: ['board', 'marathon', 'endless', 'custom', 'golf', 'story'], def: 'board' },   // M8: story = Story Night
+  arc: { values: ['random', ...STORY_ARCS], def: 'random' },                // M8: which story (rounds = how many beats, 3-5)
+   // round 10: Custom (the host picks each minigame), Golf
   board: { values: ['fairground', 'pier'], def: 'fairground' },          // round 5: the Moonlit Pier
   teams: { values: [false, true], def: false },
   rounds: { min: 1, max: 18, def: 4 },
@@ -59,7 +63,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   const rng = makeRng(seed);
   const members = new Map();          // pid -> member
   let nextPid = 1, hostPid = null, ownerPid = null, guestHost = true, phase = 'lobby', until = 0, emptySince = null;
-  const opts = { board: OPTS.board.def, mode: OPTS.mode.def, teams: OPTS.teams.def, rounds: OPTS.rounds.def, shortlist: OPTS.shortlist.def, difficulty: OPTS.difficulty.def, holiday: OPTS.holiday.def, holidayMode: OPTS.holidayMode.def, goal: OPTS.goal.def, moves: OPTS.moves.def, golf: OPTS.golf.def, public: OPTS.public.def, votePick: OPTS.votePick.def, favour: OPTS.favour.def, cpus: OPTS.cpus.def, cpuSkill: OPTS.cpuSkill.def, rivals: OPTS.rivals.def, pool: [] };
+  const opts = { board: OPTS.board.def, mode: OPTS.mode.def, teams: OPTS.teams.def, rounds: OPTS.rounds.def, shortlist: OPTS.shortlist.def, difficulty: OPTS.difficulty.def, holiday: OPTS.holiday.def, holidayMode: OPTS.holidayMode.def, goal: OPTS.goal.def, moves: OPTS.moves.def, golf: OPTS.golf.def, public: OPTS.public.def, votePick: OPTS.votePick.def, favour: OPTS.favour.def, cpus: OPTS.cpus.def, cpuSkill: OPTS.cpuSkill.def, rivals: OPTS.rivals.def, arc: OPTS.arc.def, pool: [] };
   const cpuRng = makeRng((seed ^ 0x5bd1e995) >>> 0);   // the CPUs' own dice, so a room without CPUs rolls exactly as before
   const banned = new Set();            // round 10 (#26): tokens kicked out of this room (by the host or a vote) can't come back
   let kickVote = null;                 // { target, by: Set(pid), until }
@@ -113,12 +117,13 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   let estKey = null, estVal = null;
   function estimates() {
     const n = Math.max(1, seated().length), pool = gamesFor(n, opts.mode === 'golf' ? 'board' : opts.mode), key = `${n}|${opts.golf}|${pool.join()}`;
-    if (key !== estKey) { estKey = key; estVal = lobbyEstimates({ players: n, pool, times: TIMES, golf: opts.golf }); }
+    if (key !== estKey) { estKey = key; estVal = { ...lobbyEstimates({ players: n, pool, times: TIMES, golf: opts.golf }), story: storyEstimates({ players: n, pool, times: TIMES }) }; }
     return estVal;
   }
   /** In a match: about how long is left (ms), or null for a match with no set end. */
   function timeLeft() {
     if (!match || phase === 'final' || phase === 'lobby') return null;
+    if (match.story) return match.story.left();                                    // M8
     const n = Math.max(1, active().length), lead = match.goal && match.board ? Math.max(0, ...match.board.S.order.map(worthOf)) : 0;
     return remainingMs({ mode: match.mode, round: match.round, rounds: match.rounds, goal: match.goal, players: n, pool: match.mode === 'golf' ? null : gamesFor(n), golf: match.golf, times: TIMES, phase, phaseLeft: phaseLeft(), leader: lead });
   }
@@ -281,6 +286,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
       match.boardId = data.boards[opts.board] ? opts.board : 'fairground';
       match.board = createBoardMatch({ def: data.boards[match.boardId], chance: seasonal(data.chance, season()), order: players.map(m => m.pid), rng: rng.fork(), names, moves: opts.moves, away, emit: ev => { noteBoard(ev); cast({ t: 'bd', ...ev }); } });
     }
+    if (match.mode === 'story') { if (!data.story) { match = null; return err(by, 'story', 'Story Night is not available here.'); } match.story = createStoryRun({ data: data.story, arcId: opts.arc, beats: opts.rounds, rng: rng.fork(), cpuRng, now, match, seated, setPhase, cast, gamesFor: n => gamesFor(n), startGame: id => { promote(); startGame(id); }, finish, times: TIMES, log }); }   // M8
     log('match', { code, mode: match.mode, players: players.length });
     report('match', { mode: match.mode, players: players.length, cpus: players.filter(isCpu).length, cpuSkill: players.some(isCpu) ? opts.cpuSkill : null, teams: !!opts.teams, board: match.boardId || null, rounds: match.rounds, difficulty: opts.difficulty, pool: opts.pool.length, public: !!opts.public, quick: match.quick, again: match.again });
     nextRound();
@@ -293,6 +299,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   function noteSwings() { const was = match.reel.before || {}, now2 = boardWorth(); for (const pid of Object.keys(now2)) if (pid in was) match.reel.swings.push({ round: match.round, pid: +pid, d: now2[pid] - was[pid] }); match.reel.before = null; }
   const seasonal = (ch, s) => ({ ...ch, events: ch.events.filter(e => inSeason(e, s)), bulletins: (ch.bulletins || []).filter(e => inSeason(e, s)) });
   function nextRound() {
+    if (match.story) return match.story.resume();                                   // M8: the story decides what comes next
     if (match.mode === 'endless') {
       if (match.round >= ENDLESS.MAX) return finish();
       if (match.round > 0 && match.round % ENDLESS.EVERY === 0 && !match.asked) { match.asked = true; vote = { options: ['keep', 'finish'], votes: {} }; return setPhase('continue', { round: match.round }, TIMES.VOTE_MS); }
@@ -434,7 +441,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     }
     if (res.coop ? res.coop.success : !alone) for (const pid of (res.coop ? game.players : res.order[0] || [])) if (pid in match.wins) match.wins[pid]++;
     if (mode === 'golf') for (const pid of game.players) if (match.card[pid] && typeof res.scores?.[pid] === 'number') match.card[pid][match.round - 1] = res.scores[pid];
-    const msg = { game: game.id, result: res, award, unit: mode === 'board' ? 'tickets' : 'points', teams: teamTotals(), round: match.round, mul: mode === 'board' ? match.board.gameMul() : 1,
+    const msg = { game: game.id, result: res, award, unit: mode === 'board' ? 'tickets' : mode === 'story' ? 'stars' : 'points', teams: teamTotals(), round: match.round, mul: mode === 'board' ? match.board.gameMul() : 1,
       ...(mode === 'golf' ? { golf: { card: match.card, totals: golfTotals(), holes: match.rounds } } : {}) };
     // how the minigame actually went: did it end on its own or on the clock, how long it really took, who dropped out
     const scores = Object.values(res.scores || {}).filter(x => typeof x === 'number');
@@ -442,6 +449,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
       endedEarly: !!game.inst.over, dropped: game.gone.size + game.players.filter(pid => !members.get(pid)?.connected).length, coop: res.coop ? !!res.coop.success : null, allTied: !res.coop && (res.order?.length || 0) <= 1 && game.players.length > 1,
       scoreSpread: scores.length > 1 ? Math.max(...scores) - Math.min(...scores) : null });
     match.reel.games.push({ id: game.id, title: game.def.meta.title, round: match.round, order: res.order || [], scores: res.scores || {}, unit: res.unit || game.def.meta.unit || 'points', coop: res.coop || null });   // M2: highlight reel
+    match.story?.gameResult(res, game.players);                                     // M8: the encounter's outcome shapes the story
     for (const pid of game.players) { const m = members.get(pid); if (m?.token) profiles?.played?.(m.token, game.id); }   // round 10 (#28/#29): the "My games" play count
     game = null;
     for (const m of members.values()) m.skip = false;
@@ -501,7 +509,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     const reel = buildHighlights({ ...match.reel, stats: match.board?.S.stats || null, wins: match.wins, players: rows.map(r => r.pid) }, pid => members.get(pid)?.name || 'Someone');
     report('final', { mode, players: rows.length, rounds: match.round, games: match.played.length, minutes: Math.round((now() - match.startedAt) / 6000) / 10, quick: match.quick, again: match.again });
     again.clear();
-    setPhase('final', { standings: rows, payout, mode, teams, reel }, TIMES.FINAL_MS);
+    setPhase('final', { standings: rows, payout, mode, teams, reel, ...(match.storyEnd ? { story: match.storyEnd } : {}) }, TIMES.FINAL_MS);
   }
   /**
    * Expansion 1 M2: the same match again — same seats, CPUs and settings. People who have left are dropped (startMatch
@@ -519,6 +527,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   // ---------------------------------------------------------------- messages
   const err = (m, code2, msg) => { send(m, { t: 'err', code: code2, msg }); return false; };
   function message(m, msg) {
+    if (phase === 'story' && (msg.t === 'vote' || msg.t === 'skip')) return match?.story?.act(m, msg);   // M8: a story card's pick / Next
     switch (msg.t) {
       case 'ready': m.ready = msg.on; return syncRoom();
       case 'profile': {                                   // (the hub has already cleaned and saved it)
@@ -631,6 +640,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
       case 'game': tickGame(); break;
       case 'results': if (t >= until) nextRound(); break;
       case 'bonus': if (t >= until) finish(); break;
+      case 'story': match.story?.tick(t); break;                                   // M8
       case 'pick': break;                                  // waits for the host (pick / finish); a new host takes over if they leave
       case 'final': if (t >= until) toLobby(); break;
     }

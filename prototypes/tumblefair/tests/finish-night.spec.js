@@ -40,7 +40,7 @@ test('lobby: every mode and length says how long it takes; Quick Match is one ta
   await expect.poll(() => S(phone, () => tumblefair.S.room.members.filter(m => m.cpu).length)).toBe(3);
   await expect(phone.locator('.mode .mins').first()).toContainText('min');
   const mins = await phone.locator('.mode .mins').allTextContents();
-  expect(mins.length).toBe(5);
+  expect(mins.length).toBe(6);                                       // + Story Night (M8)
   expect(mins.join('|')).toMatch(/no end/);                         // endless / custom
   await expect(phone.locator('[data-key=rounds] .mins').first()).toContainText('min');
   await expect(phone.locator('[data-act=quick]')).toContainText(/Quick Match.*min/s);

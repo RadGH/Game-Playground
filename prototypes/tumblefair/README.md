@@ -1582,6 +1582,67 @@ Ten new all-season minigames built after studying the top of the 2026-11-07 rati
 
 CPU bench (2 players unless noted; competitive = share of games won against a Normal player, co-op = team success): Bouncy Castle 0.13 / 0.63 / 0.67, Seesaw Shove 0.17 / 0.63 / 0.75, Candy Floss 0.00 / 0.42 / 1.00, Merry-Go-Guess 0.00 / 0.31 / 0.78, Funhouse Mirrors 0.22 / 0.46 / 0.71, Mystic Fortunes 0.20 / 0.60 / 0.75, Tip the Scales 0.20 / 0.41 / 0.68, Big Ball Bop 0.00 / 0.40 / 0.95 (a small skill gap snowballs in 1v1); Wind-Up Bear success 0.05 / 0.80 / 1.00 (Normal alone 0.80), Balloon Baron 0.80 / 1.00 / 1.00 (Normal alone 0.85).
 
+## Story Night (Expansion 1, M8, 2026-11-07)
+
+The design doc's "RPG one-shot" as a main mode: a short story adventure for 1-4 players (CPU fairgoers welcome) where
+choices and minigame results are remembered and called back later ("After Mabel outran the clockwork guard, …").
+Lobby: mode **Story Night**, a **Story** row (Surprise me + the 5 arcs, option `arc`) and **Length** Short / Normal /
+Long = 3 / 4 / 5 beats (option `rounds`), each with its minutes from the real timers (about 7 / 9 / 11 minutes).
+
+- **How a story runs** (`js/sim/story.js`, pure): hook (a choice, no minigame) → beats, each a **scene card** where the
+  leader picks for the party (`who: active`) or everyone votes (`who: vote`), the choice's outcome, then a minigame
+  **encounter**; its winner (or loser) can lead the next beat (`lead`), its result picks the outcome text and flags →
+  **interludes** (a quick choice, no minigame; arc ones + `common.json` ones) between beats → the **climax** (a co-op
+  boss, `kinds: ["boss"], coop: true`, or a competitive final) → the **epilogue**: how it ended, a Hero of the Night,
+  a fun title for everyone (`common.json` `titles`, by stat: stars, encounters won, times led, choice moods, last
+  places, fallbacks) and each player's last two deeds. Beats are drawn by act (1 → 2 → 3), weighted, never twice, and
+  must pass their `requires` / `not` flags, so two runs of one arc differ.
+- **Memory and callbacks:** every choice / encounter with a `deed` is remembered (`{ who, deed, tags }`, the name as it
+  was then through `safeName`: no braces or tags, 16 characters). A card's `callbacks` (by tag) — or, with a 60% chance,
+  a general line from `common.json` `recall` — call back ONLY a memory recorded earlier in this story; a card is at most
+  3 lines. A deed may name the cast ("caught {prize}"), never a player.
+- **Text** (`js/sim/story-text.js`, our own 20-line template, not Lingo — Lingo's dictionary + dark tone is more than a
+  card needs): `{hero} {winner} {loser} {villain} {ally} {place} {prize} {who} {deed}`; text = a line, a list of lines,
+  or `{ "any": [alt, alt] }`. One pass, so a player called "{villain}" stays that; a line whose placeholder has no value
+  (a `{loser}` line with one player) is dropped, never printed with a hole.
+- **On the room's clock** (`js/sim/story-run.js`): phase `story` with `{ card, votes, ready }`; a choice card waits 15 s
+  (then picks), a CPU leader answers after 1.5-3.5 s, a leader whose phone has gone after 1.2 s; votes: people first,
+  CPUs only break a tie; a card to read ends when every person taps Next. Phones answer with the messages they already
+  had: `vote {i}` and `skip`. Updates go out as `{ t: 'sv', votes, ready, pick }`. Encounters pick a minigame from the
+  room's own list (`gamesFor`: the host's pool, the season, CPU seats, rivals), not played yet in this story, matching
+  the hook's `prefer` / `kinds` / `coop`. The room's results card shows **stars** (the marathon's 4/3/2/1, co-op 3/1);
+  choices and outcomes add their own stars; stars are the match points, so coins are paid as in other modes.
+- **room.js hooks** (all marked `M8`): `OPTS.mode` gains `story`, `OPTS.arc`; `startMatch` makes the run; `nextRound`
+  hands over to it; `tick` case `story`; `message` sends `vote` / `skip` to it in phase `story`; `endGame` gives it the
+  result; `finish` adds `story` (the epilogue) to the final message; `timeLeft` and the lobby `est.story` come from it.
+  The server loads `data/story/` with `js/sim/story-data.js` (a missing arc file is skipped, never a crash).
+- **Screens** (`js/client/story.js`, `css/story.css`): the card over the 3D line-up (people who just earned stars cheer,
+  the leader stands ready), a big title, 1-3 big lines (a callback line in a warm box), big choice buttons with a mood
+  icon and voters' dots, the timer, Next; the epilogue card; one line on the final screen; the score bar counts ★ and the
+  clock says "Chapter 2 of 5". A TV shows the same card larger.
+- **Data** `data/story/`: `index.json` (the arcs, = `STORY_ARCS`), `common.json` (recall lines, fallback lines,
+  interludes, titles), `arcs/<id>.json`: `{ id, title, blurb, icon, cast: { villain, ally, place, prize: [names] },
+  hooks, beats (with act 1-3), interludes, climax, epilogue: { win, lose, lines: [{ requires, text }] } }`. An event:
+  `{ id, weight, act, requires, not, title, text, callbacks: [{ tags, text }], extra: [{ requires, text }], who,
+  choices: [{ label, mood, stars, party, flags, unflags, requires, deed: { text, tags, party }, text, game }], game }`;
+  a game hook: `{ kinds, prefer, coop, intro, lead, win: { text, stars, flags, deed }, lose: {…} }` (competitive: `win`
+  names `{winner}`, `lose` is a line about the last place naming `{loser}`; co-op: success / failure for everyone).
+- **The 5 arcs** (original names): 🎠 **The Runaway Carousel** (Captain Clank's clockwork horses), 🪞 **The Haunted Hall
+  of Mirrors** (reflections swapping places; the Mirror Marquis), 🦄 **The Lost Prize Pony** (the giant plush from the
+  top shelf; Sneaky Sid), 🎈 **The Great Balloon Getaway** (Captain Gusty's runaway balloon), 🎪 **The Midnight Big Top**
+  (a midnight circus with no ringmaster; the Shadow Juggler). Each: 2 hooks, 10 beats over three acts, 2 interludes,
+  2 climaxes, 3 cast picks per role, flag-driven extras and epilogue lines, 7-10 callbacks.
+- **Tests:** `tests/story.test.js` (every arc linted: placeholders only where they may be, every beat/climax path leads
+  to a minigame, line and button lengths, flags needed are set, banned words; 600 random stories per arc for 1-4
+  players with and without CPUs and awkward names: every choice of every event played to the end, both endings,
+  callbacks only from earlier memories, no `{` left, 1-3 lines a card, titles unique), `tests/story-room.test.js` (whole
+  bot matches 1-4 players, 1 person + 3 CPUs, a phone that never answers, a drop + rejoin mid-story, the clock, no story
+  data), `tests/story.spec.js` (402x684 phone + TV: lobby rows, a real scene card and its outcome, the epilogue and the
+  final screen; screenshots `tests/shots/m8-story-*.png`).
+- **Not done / to decide:** the design doc's figure was 15-20 minutes; with one minigame a beat the real timers say 7-11
+  minutes (Long = 5 beats). A longer story needs more minigames per beat or an "Epic" length — easy to add (`planFor`),
+  left for the owner since M2 found long matches are the ones people leave.
+
 ## What worked / what didn't
 
 - **Round 4 (2026-10-21):** the lobby on a phone could not reach "Change look"/"Costumes" — the join-code box was pinned

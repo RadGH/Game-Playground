@@ -13,8 +13,8 @@ import * as heist from '../js/games/memory-heist/sim.js';
 const D = (y, m, d) => new Date(y, m - 1, d, 12);
 const read = f => JSON.parse(readFileSync(new URL(f, import.meta.url)));
 
-test('winter is December 1 to January 6 (across New Year); Halloween is unchanged', () => {
-  assert.equal(seasonByDate(D(2026, 11, 30)), null);
+test('winter is November 1 to January 6 (across New Year); Halloween is unchanged', () => {
+  assert.equal(seasonByDate(D(2026, 10, 31)), 'halloween'); assert.equal(seasonByDate(D(2026, 11, 1)), 'winter'); assert.equal(seasonByDate(D(2026, 11, 30)), 'winter');
   assert.equal(seasonByDate(D(2026, 12, 1)), 'winter'); assert.equal(seasonByDate(D(2026, 12, 25)), 'winter'); assert.equal(seasonByDate(D(2026, 12, 31)), 'winter');
   assert.equal(seasonByDate(D(2027, 1, 1)), 'winter'); assert.equal(seasonByDate(D(2027, 1, 6)), 'winter'); assert.equal(seasonByDate(D(2027, 1, 7)), null);
   assert.equal(seasonByDate(D(2026, 10, 15)), 'halloween');
@@ -41,14 +41,14 @@ test('eight winter-only minigames, offered only in winter, tagged holiday, with 
   assert.equal(Object.values(GAMES).filter(g => g.meta.season === 'winter').length, WINTER_GAMES.length);
 });
 
-test('twelve winter costumes: date-only, a few free, wearable in December and not in November', () => {
+test('twelve winter costumes: date-only, a few free, wearable from November, not in October', () => {
   const cos = read('../data/cosmetics.json'), win = cos.items.filter(c => c.season === 'winter');
   assert.ok(win.length >= 12); assert.ok(win.filter(c => !c.price).length >= 3);
-  let t = D(2026, 11, 20).getTime();
+  let t = D(2026, 10, 20).getTime();
   const P = createProfiles({ cosmetics: cos, cleanLook: l => ({ ok: true, look: l }), randomToken: () => 'tok', now: () => t });
   const p = P.create(); const tok = p.token ?? 'tok';
   const free = win.find(c => !c.price), paid = win.find(c => c.price);
-  assert.equal(P.equip(tok, free.id), false, 'November: not wearable'); assert.equal(P.buy(tok, paid.id).ok, false, 'November: not for sale');
+  assert.equal(P.equip(tok, free.id), false, 'October: not wearable'); assert.equal(P.buy(tok, paid.id).ok, false, 'October: not for sale');
   t = D(2026, 12, 20).getTime(); assert.equal(P.equip(tok, free.id), true, 'December: wearable');
   t = D(2027, 1, 3).getTime(); assert.equal(P.equip(tok, free.id), true, 'early January: still wearable');
 });

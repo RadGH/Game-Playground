@@ -9,7 +9,7 @@ import { createProfiles } from '../js/sim/profiles.js';
 const D = (m, d) => new Date(2026, m - 1, d, 12);
 test('Halloween is October 1-31 by the date; the host can force it or turn it off', () => {
   assert.equal(seasonByDate(D(10, 1)), 'halloween'); assert.equal(seasonByDate(D(10, 31)), 'halloween');
-  assert.equal(seasonByDate(D(9, 30)), null); assert.equal(seasonByDate(D(11, 1)), null); assert.equal(seasonByDate(D(3, 3)), null);
+  assert.equal(seasonByDate(D(9, 30)), null); assert.equal(seasonByDate(D(11, 1)), 'winter'); assert.equal(seasonByDate(D(3, 3)), null);
   assert.equal(effectiveSeason('auto', D(10, 22)), 'halloween'); assert.equal(effectiveSeason('off', D(10, 22)), null);
   assert.equal(effectiveSeason('halloween', D(5, 5)), 'halloween'); assert.equal(effectiveSeason('auto', D(5, 5)), null);
   for (const s of SEASONS) assert.ok(s.id && s.name && s.from && s.to);

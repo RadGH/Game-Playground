@@ -83,6 +83,21 @@ export function world({ seed = 7, report = () => {}, start = 1000, ratings = und
 }
 /** Presses that make sense in each non-arena game, so bots can finish them. One entry per game id. */
 export const UI_BOTS = {
+  // ---- Expansion 1, M5 (more of what you love) ----
+  // funhouse-mirrors: one warp (different per player), Done; then votes for the next mirror along that is not its own
+  'funhouse-mirrors': P => {
+    const g = P.last.s?.g, k = P.last.phase, me = P.last.gp?.d; if (!g || !k || !me) return;
+    if (g.phase === 'warp' && !k.fmW) { k.fmW = true; const q = P.pid % 4; P.send({ t: 'act', a: 'warp', d: { tall: q - 1, wide: 1 - q, bulge: q % 3, twist: 0, wobble: q % 2, tint: q, prop: q + 1 } }); P.send({ t: 'act', a: 'done', d: true }); }
+    if (g.phase === 'vote' && !k.fmV && me.mine != null && g.show?.length > 1) { k.fmV = true; P.send({ t: 'act', a: 'vote', d: (me.mine + 1) % g.show.length }); }
+  },
+  // mystic-fortunes: picks a card for every blank (a different card per player), Done; then votes for the next fortune along
+  'mystic-fortunes': P => {
+    const g = P.last.s?.g, k = P.last.phase, me = P.last.gp?.d; if (!g || !k || !me?.hand) return;
+    if (g.phase === 'fill' && !k.mfF) { k.mfF = true; me.hand.forEach((h, b) => P.send({ t: 'act', a: 'pick', d: { b, c: h[P.pid % h.length] } })); P.send({ t: 'act', a: 'done', d: true }); }
+    if (g.phase === 'vote' && !k.mfV && me.mine != null && me.mine >= 0 && g.list?.length > 1) { k.mfV = true; P.send({ t: 'act', a: 'vote', d: (me.mine + 1) % g.list.length }); }
+  },
+  // tip-the-scales: one guess a round (a different number per player, it cannot see the answer), locked in
+  'tip-the-scales': P => { const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'guess' || !g.thing || !k || k.tsR === g.round) return; k.tsR = g.round; P.send({ t: 'act', a: 'guess', d: { n: 10 * (P.pid % 4 + 1) + g.round * 7, ok: true } }); },
   // ---- Winter Fair (Expansion 1, M6) ----
   // cocoa-pour: pours once a round, a little off the line (a different miss per player, so the scores differ)
   'cocoa-pour': P => { const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'pour' || !g.pot || !k || k.cpR === g.round) return; k.cpR = g.round; const [kind, rate, line] = g.pot; let lo = 0, hi = 12000; const lv = ms => { const t = ms / 1000; return kind === 'speedy' ? rate * 0.55 * t * t : kind === 'glug' ? rate * (t + 0.85 * Math.sin(t * 7) / 7) : rate * t; }; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (lv(m) < line + (P.pid % 4) * 2) lo = m; else hi = m; } P.send({ t: 'act', a: 'pour', d: Math.round(lo) }); },
@@ -431,6 +446,8 @@ export const UI_BOTS = {
   'pin-the-tail': P => { const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'guess' || !k || k.ptR === g.round) return; k.ptR = g.round; P.send({ t: 'act', a: 'pin', d: [30 + (P.pid % 4) * 25, 50] }); P.send({ t: 'act', a: 'done' }); },
   // size-up: one answer a question (by pid and round)
   'size-up': P => { const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'q' || !k || k.suR === g.round) return; k.suR = g.round; P.send({ t: 'act', a: 'pick', d: { i: (P.pid + g.round) % g.ids.length, ms: 600 } }); },
+  // merry-go-guess (M5): rings once each dark spell (a different count per player)
+  'merry-go-guess': P => { const g = P.last.s?.g, k = P.last.phase; if (g?.phase !== 'dark' || !k || k.mgR === g.round) return; k.mgR = g.round; P.send({ t: 'act', a: 'ring', d: { r: g.round, ms: 1500 + (P.pid % 4) * 400 } }); },
   // storm-shelter: each beat plays its first card once (M4: one card each, solo too)
   'storm-shelter': P => {
     const g = P.last.s?.g, k = P.last.phase; if (g?.ph !== 'beat' || !k || k.ssB === g.beat) return;

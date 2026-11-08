@@ -4685,6 +4685,359 @@ export const GAMES = Object.freeze({
    "card": "card-frosty-freeze-tag",
    "css": true
   }
+ },
+ "bouncy-castle": {
+  "meta": {
+   "id": "bouncy-castle",
+   "title": "Bouncy Castle",
+   "blurb": "Bounce, land next to your friends and fling them off the castle!",
+   "how": [
+    "Fling everyone else off the bouncy castle.",
+    "A = BIG BOUNCE (land near someone to fling them). B = belly bump.",
+    "Hop when someone lands next to you — in the air you are safe.",
+    "Off the edge = -1, flinging someone off = +3."
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 68,
+   "scoring": "points",
+   "unit": "pts",
+   "tags": [
+    "action"
+   ],
+   "controls": {
+    "stick": true,
+    "a": "Bounce",
+    "b": "Bump"
+   },
+   "move": {
+    "speed": 5.6,
+    "accel": 9,
+    "stunDrag": 0.9
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 6.5,
+    "hd": 5,
+    "wall": false
+   },
+   "pitch": 56,
+   "card": "card-bouncy-castle",
+   "css": true
+  }
+ },
+ "windup-bear": {
+  "meta": {
+   "id": "windup-bear",
+   "title": "Wind-Up Bear",
+   "blurb": "Lure the giant prize teddy, sneak behind it and crank its wind-up key!",
+   "how": [
+    "Stand behind the bear and press A to crank its key. Crank fast and it goes floppy!",
+    "Rings and glowing wedges = a belly-flop, a paw swipe or a sit-down is coming. Get out!",
+    "B rolls: roll through its spin. The bear chases its favourite — lure it!"
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 85,
+   "scoring": "coop",
+   "unit": "damage",
+   "tags": [
+    "coop",
+    "action"
+   ],
+   "controls": {
+    "stick": true,
+    "a": "Crank",
+    "b": "Roll"
+   },
+   "move": {
+    "speed": 6.2,
+    "accel": 30,
+    "stunDrag": 3,
+    "boostMul": 1.9
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 8.5,
+    "hd": 6,
+    "wall": true
+   },
+   "pitch": 56,
+   "card": "card-windup-bear",
+   "css": true
+  }
+ },
+ "seesaw-shove": {
+  "meta": {
+   "id": "seesaw-shove",
+   "title": "Seesaw Shove",
+   "blurb": "Stay on the giant tipping seesaw — and shove everyone else in the pond!",
+   "how": [
+    "Stay on the tipping seesaw: +1 every 2 seconds, +3 for shoving someone in.",
+    "A = shove, B = hop (hop over barrels; in the air you do not slide).",
+    "The low end slides you down — run uphill to stay dry!",
+    "Watch out for barrels and the big seagull."
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 68,
+   "scoring": "points",
+   "unit": "pts",
+   "tags": [
+    "action"
+   ],
+   "controls": {
+    "stick": true,
+    "a": "Shove",
+    "b": "Hop"
+   },
+   "move": {
+    "speed": 5.2,
+    "accel": 5,
+    "stunDrag": 1
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 6.5,
+    "hd": 1.6,
+    "wall": false
+   },
+   "pitch": 34,
+   "card": "card-seesaw-shove",
+   "css": true
+  }
+ },
+ "balloon-baron": {
+  "meta": {
+   "id": "balloon-baron",
+   "title": "Balloon Baron",
+   "blurb": "Pop the Balloon Baron’s crown balloons, then jump on him while he’s flat!",
+   "how": [
+    "Walk into a dart bucket for darts. A throws a dart at his crown balloons.",
+    "Pop them ALL and he goes flat: run onto him and press B to jump on him!",
+    "Rings = he lands there. Glowing wedge = a big puff of air. Get out!"
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 88,
+   "scoring": "coop",
+   "unit": "damage",
+   "tags": [
+    "coop",
+    "action"
+   ],
+   "controls": {
+    "stick": true,
+    "a": "Throw",
+    "b": "Jump"
+   },
+   "move": {
+    "speed": 6.2,
+    "accel": 30,
+    "stunDrag": 2.6
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 8.5,
+    "hd": 6,
+    "wall": true
+   },
+   "pitch": 56,
+   "card": "card-balloon-baron",
+   "css": true
+  }
+ },
+ "candy-floss": {
+  "meta": {
+   "id": "candy-floss",
+   "title": "Candy Floss Frenzy",
+   "blurb": "Grab the floating candy floss, grow a giant cloud and bank it before someone bonks it off!",
+   "how": [
+    "Walk into floss puffs to grow your cloud. Gold = 3.",
+    "A = bonk the one in front: half their floss flies off.",
+    "Bring it to your own tub at the edge to bank it safe.",
+    "Big clouds are slow — bank often!"
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 62,
+   "scoring": "points",
+   "unit": "floss",
+   "tags": [
+    "action"
+   ],
+   "controls": {
+    "stick": true,
+    "a": "Bonk"
+   },
+   "move": {
+    "speed": 6,
+    "accel": 26,
+    "carryMul": 0.72,
+    "stunDrag": 2.5
+   },
+   "arena": {
+    "shape": "circle",
+    "r": 7,
+    "wall": true,
+    "posts": [
+     {
+      "x": 0,
+      "z": 0,
+      "r": 0.95
+     }
+    ]
+   },
+   "pitch": 58,
+   "card": "card-candy-floss",
+   "css": true
+  }
+ },
+ "funhouse-mirrors": {
+  "meta": {
+   "id": "funhouse-mirrors",
+   "title": "Funhouse Mirrors",
+   "blurb": "Warp a friend's face in a funhouse mirror and win the giggle vote!",
+   "how": [
+    "Make a friend's face as funny as you can in the funhouse mirror.",
+    "Tap − and + to stretch, bulge, twist and wobble. Add a tint and a prop!",
+    "Every mirror is shown off, then vote for the funniest (not your own).",
+    "3 points a vote. Alone: the sillier the better."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 80,
+   "scoring": "vote",
+   "unit": "points",
+   "tags": [
+    "social"
+   ],
+   "card": "card-funhouse-mirrors",
+   "css": true
+  }
+ },
+ "mystic-fortunes": {
+  "meta": {
+   "id": "mystic-fortunes",
+   "title": "Mystic Fortunes",
+   "blurb": "Fill in a friend's fortune with silly cards and win the crystal ball vote!",
+   "how": [
+    "Write a friend's fortune: tap a blank, then tap a card for it.",
+    "Mystic Mabel loves cards that suit her mood: +2 for the best fortune.",
+    "The crystal ball reads them all out, then vote for the funniest (not your own).",
+    "3 points a vote."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 84,
+   "scoring": "vote",
+   "unit": "points",
+   "tags": [
+    "social"
+   ],
+   "card": "card-mystic-fortunes",
+   "css": true
+  }
+ },
+ "tip-the-scales": {
+  "meta": {
+   "id": "tip-the-scales",
+   "title": "Tip the Scales",
+   "blurb": "How many ducks does a piano weigh? Balance the scales to win!",
+   "how": [
+    "Guess how many ducks (1.5 kg each) balance the mystery thing.",
+    "Slide to guess, nudge with − and +, then press OK.",
+    "Use the hint! Closest guess wins the round.",
+    "Four rounds, from tiny to enormous."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 90,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "puzzle",
+    "social"
+   ],
+   "card": "card-tip-the-scales",
+   "css": true
+  }
+ },
+ "merry-go-guess": {
+  "meta": {
+   "id": "merry-go-guess",
+   "title": "Merry-Go-Guess",
+   "blurb": "The lights go out — ring the bell just as the golden horse comes round!",
+   "how": [
+    "Watch how fast the golden horse goes round. Then the lights go out.",
+    "Tap RING when you think it is passing the bell again.",
+    "Closest ring wins the round. Some rounds speed up or slow down!",
+    "Five rounds."
+   ],
+   "kind": "ui",
+   "min": 1,
+   "max": 4,
+   "seconds": 92,
+   "scoring": "points",
+   "unit": "points",
+   "tags": [
+    "puzzle",
+    "action"
+   ],
+   "card": "card-merry-go-guess",
+   "css": true
+  }
+ },
+ "big-ball-bop": {
+  "meta": {
+   "id": "big-ball-bop",
+   "title": "Big Ball Bop",
+   "blurb": "Bump the giant beach ball into the other team’s goal!",
+   "how": [
+    "Bop the giant beach ball into the other goal!",
+    "Run into it to push it. A: belly-bump (near the ball: a big bop). B: hop.",
+    "Red + green score on the RIGHT, blue + pink on the LEFT."
+   ],
+   "kind": "arena",
+   "min": 1,
+   "max": 4,
+   "seconds": 75,
+   "scoring": "points",
+   "unit": "goals",
+   "tags": [
+    "action",
+    "social"
+   ],
+   "controls": {
+    "stick": true,
+    "a": "Bump",
+    "b": "Hop"
+   },
+   "move": {
+    "speed": 6,
+    "accel": 22,
+    "stunDrag": 2.2,
+    "boostMul": 1.7
+   },
+   "arena": {
+    "shape": "rect",
+    "hw": 10,
+    "hd": 6,
+    "wall": true
+   },
+   "pitch": 50,
+   "card": "card-big-ball-bop",
+   "css": true,
+   "rival": true
+  }
  }
 });
 export const gameIds = () => Object.keys(GAMES);

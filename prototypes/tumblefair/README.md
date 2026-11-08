@@ -1421,6 +1421,43 @@ A person alone, or two people, can have a whole match: named computer fairgoers 
   an uneven TEAM (Court Clash's third, Net Gains' deckhand) or covers a dropped player stays. `tests/rivals.test.js`.
 - Insights: the `match` report carries `cpus` and `cpuSkill`, so the owner can see how often CPUs are used.
 
+## Finish the night (Expansion 1, M2, 2026-11-07)
+
+Live numbers: 74 matches started, 31 finished. Read back from the insights log (`match` / `played` / `final` lines in
+order), the unfinished ones were mostly **matches with no end** (The Fair Never Closes, Custom, "first to X tickets":
+16 of 43), **matches restarted or left before the first minigame** (17), and **a player alone leaving after one or two
+games**. Fixed-length board matches nearly always finished, in 5-11 minutes. So the fix is to say how long things take,
+offer a short match, show how far through you are, and make the next match one tap.
+
+- **Measured lengths** (`tools/match-length.mjs`, bots on the test server; "waits" = nobody taps ready, "taps" =
+  everyone does): default board match, 4 rounds, 1 person + 3 CPUs: **8.1 min waits / 5.8 min taps** before M2, same
+  after (the walk trim saves ~2 s a round). 4 people: 7.0 / 4.8. Live: 2 players, 6 rounds took 9.3-10.7 min.
+- **Estimates from the real timers** (`js/sim/match-time.js`): a round = board turns (BOARD.DICE/STEP + a measured
+  landing time) + vote + intro + the pool's average minigame clock × 0.67 (live: games run 67% of their clock) +
+  results; golf holes × 0.3 (live). No table of minutes: change a timer and the estimate moves. `tests/finish-night.test.js`
+  plays matches with bots and fails if the estimate leaves the taps-to-waits range. The room sends `est` in the lobby
+  (minutes for every mode, rounds, holes and ticket goal, for the seated count and the host's pool).
+- **Lobby:** every mode card says "~7 min" (or "no end · ~1 min a game"), every Rounds / Holes / First-to pill has its
+  minutes under it, the Start button says "about N min". The old hard-coded `rounds × 2.6` is gone.
+- **⚡ Quick Match** (host, next to Start): a board match of as many rounds as fit in ten minutes (`quickRounds`: 5 at
+  4 players, 6 alone), started at once with the other settings as they are. Measured 10.3 min waits / 7.5 taps.
+- **Trimmed:** board walk `STEP_MS` 270 → 230, plain spaces 300 → 250. The 25 s intro already ends 0.4 s after every
+  person taps ready (CPUs don't count); votes close 0.7 s after the last vote; results/bonus/final end when everyone taps.
+- **Match clock:** "Round 3 of 5 · ~6 min left" (room sends `match.left`, ms; the phone counts down). On the board it is
+  the round tag in the row under the score strip; on vote / results / pick its own `.match-clock` row UNDER the score
+  bar (the round pill left the top bar); on the intro card a note. "Almost done" under 45 s; open-ended modes show only
+  the game number.
+- **Play again** on the final screen: the host's tap (or every person's) starts the same match straight away (no lobby
+  stop) — same seats, CPUs and settings; anyone whose phone has gone is dropped (`rematch()` in room.js); a guest's tap
+  shows "X wants to play again". The final screen stays 30 s (was 20).
+- **Highlight reel** (`js/sim/highlights.js`): up to five cards — biggest win, photo/closest finish, biggest board swing
+  in a round, wheel luck (or woe), a co-op win, one silly stat (on a roll / comfy shoes / dice champion). Built only from
+  `match.reel` (every minigame result, each round's swing in tickets + ribbons × 10, every wheel result); no record, no card.
+- **Insights:** `match` and `final` carry `quick` / `again`, `final` the minutes taken; a host's **End** writes a `quit`
+  line (mode, round, minutes, phase) so the next read can tell abandoned from ended. Page counts: `quick_match`, `play_again`.
+- Tests: `tests/finish-night.test.js` (node), `tests/finish-night.spec.js` (Playwright, 402x684 + 360 wide: lobby
+  estimates, Quick Match, clock row under the bar, final reel + Play again with no lobby trip).
+
 ## Winter Fair (Expansion 1, M6, 2026-11-07)
 
 Why: visits fell from ~21 a day to 1-4 once Halloween ended (EXPANSION-1.md). A second holiday, built the same way.

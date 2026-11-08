@@ -244,6 +244,8 @@ export function create({ rng, players, difficulty = 'normal', rivals = true }) {
       for (const p of players) { const s = P.get(p.pid); scores[p.pid] = s.pts; if (!groups.has(s.pts)) groups.set(s.pts, []); groups.get(s.pts).push(p.pid); }
       return { order: [...groups.keys()].sort((a, b) => b - a).map(k => groups.get(k)), scores, unit: meta.unit };
     },
+    /** M2 (room hook): while the seeker counts, the seeker's phone is not sent where the hiders are going. */
+    bodiesHiddenFrom(viewer) { return phase === 'hide' && viewer != null && viewer === seeker ? [...P.entries()].filter(([, s]) => s.role === 'hide').map(([pid]) => pid) : []; },
     get _phase() { return phase; }, get _round() { return round; }, get _seeker() { return seeker; }, _P: P, _spots: spots, get _npcs() { return npcs; }, _arena: arena,
   };
 }

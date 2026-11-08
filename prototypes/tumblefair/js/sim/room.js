@@ -414,7 +414,10 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     const g = inst.state();
     game.cpu?.after(g, evs);
     if (arena) {
-      cast({ t: 's', k: tickNo, b: bodiesOf(inst), g });
+      // M2 (2026-11-07): a game may keep some bodies off one viewer's phone (Hide and Seek: where the hiders run while
+      // the seeker's eyes are shut). Opt-in; every other game is cast to everyone exactly as before.
+      if (!inst.bodiesHiddenFrom) cast({ t: 's', k: tickNo, b: bodiesOf(inst), g });
+      else { const b = bodiesOf(inst); for (const m of members.values()) { const out = inst.bodiesHiddenFrom(m.seat != null ? m.pid : null) || []; if (!out.length) send(m, { t: 's', k: tickNo, b, g }); else { const b2 = { ...b }; for (const p of out) delete b2[p]; send(m, { t: 's', k: tickNo, b: b2, g }); } } }
     } else { const s = JSON.stringify(g); if (s !== game.lastState) { game.lastState = s; cast({ t: 's', k: tickNo, g }); } }
     if (inst.priv) for (const pid of game.players) { const m = members.get(pid); if (!m) continue; const s = JSON.stringify(inst.priv(pid)); if (s !== game.lastPriv.get(pid)) { game.lastPriv.set(pid, s); send(m, { t: 'gp', d: JSON.parse(s) }); } }
     if (inst.over || now() >= game.endsAt) endGame();

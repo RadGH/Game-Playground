@@ -125,3 +125,23 @@ for (const n of [1, 3, 4]) test(`${n} player(s): the seeker is never sent where 
   }
   assert.ok(g.over && checked > 50, `walked a whole game (${checked} hidden checks)`);
 });
+
+test('M2: while the seeker counts, the seeker\'s phone is never sent where the hiders are (room hook)', async () => {
+  const { world, withBots } = await import('./helpers.js');
+  const w = world({ seed: 12 });
+  const host = withBots(w.phone()); host.send({ t: 'create' });
+  const code = host.room.code, others = [1, 2].map(() => { const p = withBots(w.phone()); p.send({ t: 'join', code }); return p; });
+  host.send({ t: 'opt', key: 'mode', value: 'marathon' }); host.send({ t: 'opt', key: 'rounds', value: 1 }); host.send({ t: 'opt', key: 'pool', value: ['hide-and-seek'] });
+  host.send({ t: 'start' });
+  assert.ok(w.run(60000, () => host.phase === 'game'));
+  const all = [host, ...others];
+  let checked = 0;
+  w.run(20000, () => {
+    const g = host.last.s?.g; if (!g || g.ph !== 'hide' || g.sk == null) return false;
+    const seeker = all.find(p => p.pid === g.sk), hider = all.find(p => p.pid !== g.sk);
+    const sb = seeker.last.s?.b, hb = hider.last.s?.b;
+    if (sb && hb) { for (const p of all) if (p.pid !== g.sk) assert.equal(p.pid in sb, false, 'a hider\'s body reached the seeker'); assert.ok(hider.pid in hb, 'hiders still see themselves'); checked++; }
+    return false;
+  });
+  assert.ok(checked > 20, `checked ${checked} ticks of the count`);
+});

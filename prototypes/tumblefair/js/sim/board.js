@@ -21,7 +21,8 @@ import { strikePower, wheelSeg, shellAfter, cleanTapMs } from '../shared/board-r
 export const BOARD = Object.freeze({
   // round 12 pacing: ROLL 12000 -> 9000, DICE 1100 -> 700, STEP 330 -> 270, ASK 8000 -> 6000, FX 1700 -> 1300,
   // plain spaces 500 -> 300, BULLETIN 4200 -> 2600 (the bulletin stays up as a small tag after)
-  ROLL_MS: 9000, DICE_MS: 700, STEP_MS: 270, ASK_MS: 6000, FX_MS: 1300, PLAIN_MS: 300, CHANCE_MS: 2400, BULLETIN_MS: 2600, DUEL_MS: 2000,
+  // Expansion 1 M2 ("Finish the night"): STEP 270 -> 230, plain spaces 300 -> 250 (a quicker walk, same board)
+  ROLL_MS: 9000, DICE_MS: 700, STEP_MS: 230, ASK_MS: 6000, FX_MS: 1300, PLAIN_MS: 250, CHANCE_MS: 2400, BULLETIN_MS: 2600, DUEL_MS: 2000,
   RIBBON_MS: 900, TRAP_MS: 1300, CANNON_MS: 1700, REVEAL_MS: 1700,
   HAND: 4, RIBBON_COST: 10, LAP_BONUS: 5, DIE: 6, TICKET: 3, JACKPOT: 8, PIT: 3, DUEL: 4, BUMPER: 3,
   DUCKS: [1, 2, 3, 4, 6, 8, 10],               // what a duck can hide (three are drawn each time)

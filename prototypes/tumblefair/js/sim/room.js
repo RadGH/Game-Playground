@@ -14,8 +14,10 @@ import { createBoardMatch, boardStandings, BOARD } from './board.js';
 import { hasKind } from '../games/tags.js';
 import { SEASON_IDS, effectiveSeason, seasonByDate, inSeason } from '../shared/seasons.js';
 import { hasCpu, makeCpuMember, createCpuDriver, boardMove, SKILL_IDS } from './cpu.js';   // Expansion 1 M1: CPU fairgoers
+import { lobbyEstimates, remainingMs, quickRounds, turnMs } from './match-time.js';                  // Expansion 1 M2: how long a match takes
+import { buildHighlights } from './highlights.js';                                             // ... and the highlight reel
 
-export const TIMES = Object.freeze({ VOTE_MS: 10000, INTRO_MS: 25000, KICKVOTE_MS: 45000, RESULTS_MS: 8000, FINAL_MS: 20000, GONE_LOBBY_MS: 300000, GONE_MATCH_MS: 120000, EMPTY_MS: 300000, GAME_GRACE_MS: 3000, BONUS_MS: 11000 });
+export const TIMES = Object.freeze({ VOTE_MS: 10000, INTRO_MS: 25000, KICKVOTE_MS: 45000, RESULTS_MS: 8000, FINAL_MS: 30000, GONE_LOBBY_MS: 300000, GONE_MATCH_MS: 120000, EMPTY_MS: 300000, GAME_GRACE_MS: 3000, BONUS_MS: 11000 });
 export const OPTS = Object.freeze({
   mode: { values: ['board', 'marathon', 'endless', 'custom', 'golf'], def: 'board' },   // round 10: Custom (the host picks each minigame), Golf
   board: { values: ['fairground', 'pier'], def: 'fairground' },          // round 5: the Moonlit Pier
@@ -81,6 +83,8 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   let match = null;                    // { mode, round, rounds, points, wins, played, board, lastGame }
   let vote = null, game = null, lastPhaseMsg = null, tickNo = 0;
   let prevTickAt = null;
+  const again = new Set();             // Expansion 1 M2: on the final screen, the people who tapped Play again
+  let quickNext = false, againNext = false;   // ... and how the next match was started (for the insights log)
   const chatLog = [];                  // report #34: the last few chat lines, for a phone that joins or comes back
   /** Report #40: a seated player whose phone has gone (closed, or asleep). The board plays their turns for them at once. */
   const away = pid => { const m = members.get(pid); return !!m && !m.connected; };
@@ -102,7 +106,26 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
   function roomMsg(m) {
     return { t: 'room', code, phase, host: hostPid, owner: ownerPid, guestHost: ownerPid != null ? guestHost : undefined, you: m.pid, opts, fresh: freshNow() || {}, season: (match?.mode ?? opts.mode) === 'golf' ? null : season(), dateSeason: seasonByDate(date()), members: [...members.values()].map(pub),
       kickVote: kickVote ? { target: kickVote.target, yes: [...kickVote.by], need: kickNeed() } : null,
-      match: match ? { mode: match.mode, round: match.round, rounds: match.rounds, goal: match.goal || 0, ribbonWorth: match.goal ? ribbonWorth() : 0, points: match.points, wins: match.wins, board: match.board ? match.board.view() : null, boardId: match.boardId || null } : null };
+      match: match ? { mode: match.mode, round: match.round, rounds: match.rounds, goal: match.goal || 0, ribbonWorth: match.goal ? ribbonWorth() : 0, points: match.points, wins: match.wins, board: match.board ? match.board.view() : null, boardId: match.boardId || null, left: timeLeft(), quick: !!match.quick } : null,
+      ...(phase === 'lobby' ? { est: estimates() } : {}), ...(phase === 'final' && again.size ? { again: [...again] } : {}) };
+  }
+  // Expansion 1 M2: how long things take, from the real timers (js/sim/match-time.js). Lobby: minutes for every choice.
+  let estKey = null, estVal = null;
+  function estimates() {
+    const n = Math.max(1, seated().length), pool = gamesFor(n, opts.mode === 'golf' ? 'board' : opts.mode), key = `${n}|${opts.golf}|${pool.join()}`;
+    if (key !== estKey) { estKey = key; estVal = lobbyEstimates({ players: n, pool, times: TIMES, golf: opts.golf }); }
+    return estVal;
+  }
+  /** In a match: about how long is left (ms), or null for a match with no set end. */
+  function timeLeft() {
+    if (!match || phase === 'final' || phase === 'lobby') return null;
+    const n = Math.max(1, active().length), lead = match.goal && match.board ? Math.max(0, ...match.board.S.order.map(worthOf)) : 0;
+    return remainingMs({ mode: match.mode, round: match.round, rounds: match.rounds, goal: match.goal, players: n, pool: match.mode === 'golf' ? null : gamesFor(n), golf: match.golf, times: TIMES, phase, phaseLeft: phaseLeft(), leader: lead });
+  }
+  function phaseLeft() {
+    if (phase === 'game' && game) return game.started ? Math.max(0, game.endsAt - now()) : 0;
+    if (phase === 'board' && match.board) return Math.max(0, match.board.S.order.length - Math.max(0, match.board.S.turn)) * turnMs();
+    return until ? Math.max(0, until - now()) : 0;
   }
   const syncRoom = () => { for (const m of members.values()) send(m, roomMsg(m)); };
   function setPhase(p, msg = {}, ms = 0) { phase = p; until = ms ? now() + ms : 0; lastPhaseMsg = { t: 'phase', phase: p, ms, ...msg }; syncRoom(); cast(lastPhaseMsg); }
@@ -247,20 +270,27 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     if (!gamesFor(players.length).length) return err(by, 'pool', opts.mode === 'golf' ? 'No golf game fits this many players.' : 'No minigame in the chosen pool fits this many players.');
     if (opts.teams && players.length === 3) return err(by, 'teams', 'Teams need 2 or 4 players (red + green against blue + pink).');
     const goal = opts.mode === 'board' && opts.goal > 0 ? opts.goal : 0;
-    match = { mode: opts.mode, round: 0, rounds: opts.mode === 'endless' || opts.mode === 'custom' || goal ? null : opts.rounds, goal, points: {}, wins: {}, played: [], board: null, lastGame: null, teams: opts.teams ? {} : null };
+    match = { mode: opts.mode, round: 0, rounds: opts.mode === 'endless' || opts.mode === 'custom' || goal ? null : opts.rounds, goal, points: {}, wins: {}, played: [], board: null, lastGame: null, teams: opts.teams ? {} : null,
+      startedAt: now(), quick: !!quickNext, again: !!againNext, reel: { games: [], swings: [], wheel: [] } };   // M2: what the highlight reel is built from
+    quickNext = false; againNext = false; again.clear();
     if (match.teams) for (const m of players) match.teams[m.pid] = m.seat % 2;
     if (match.mode === 'golf') { match.golf = GOLF_GAMES[opts.golf] ? opts.golf : 'mini'; match.course = Math.floor(rng() * 2 ** 31); match.card = Object.fromEntries(players.map(m => [m.pid, []])); }
     for (const m of players) { match.points[m.pid] = 0; match.wins[m.pid] = 0; m.ready = false; }
     if (match.mode === 'board') {
       const names = new Proxy({}, { get: (_, pid) => members.get(+pid)?.name });
       match.boardId = data.boards[opts.board] ? opts.board : 'fairground';
-      match.board = createBoardMatch({ def: data.boards[match.boardId], chance: seasonal(data.chance, season()), order: players.map(m => m.pid), rng: rng.fork(), names, moves: opts.moves, away, emit: ev => cast({ t: 'bd', ...ev }) });
+      match.board = createBoardMatch({ def: data.boards[match.boardId], chance: seasonal(data.chance, season()), order: players.map(m => m.pid), rng: rng.fork(), names, moves: opts.moves, away, emit: ev => { noteBoard(ev); cast({ t: 'bd', ...ev }); } });
     }
     log('match', { code, mode: match.mode, players: players.length });
-    report('match', { mode: match.mode, players: players.length, cpus: players.filter(isCpu).length, cpuSkill: players.some(isCpu) ? opts.cpuSkill : null, teams: !!opts.teams, board: match.boardId || null, rounds: match.rounds, difficulty: opts.difficulty, pool: opts.pool.length, public: !!opts.public });
+    report('match', { mode: match.mode, players: players.length, cpus: players.filter(isCpu).length, cpuSkill: players.some(isCpu) ? opts.cpuSkill : null, teams: !!opts.teams, board: match.boardId || null, rounds: match.rounds, difficulty: opts.difficulty, pool: opts.pool.length, public: !!opts.public, quick: match.quick, again: match.again });
     nextRound();
   }
   /** The board's chance events and bulletins, with this season's added (and other seasons' left out). */
+  /** M2: the board's wheel results, for the highlight reel (only what really happened on the board). */
+  function noteBoard(ev) { if (match?.reel && ev.ev === 'fx' && ev.kind === 'chance' && typeof ev.d === 'number' && ev.pid != null) match.reel.wheel.push({ pid: ev.pid, d: ev.d, round: match.round }); }
+  /** ... and each round's swing on the board: what each player's tickets (+ ribbons at their price) did this round. */
+  const boardWorth = () => Object.fromEntries(match.board.S.order.map(pid => [pid, worthOf(pid)]));
+  function noteSwings() { const was = match.reel.before || {}, now2 = boardWorth(); for (const pid of Object.keys(now2)) if (pid in was) match.reel.swings.push({ round: match.round, pid: +pid, d: now2[pid] - was[pid] }); match.reel.before = null; }
   const seasonal = (ch, s) => ({ ...ch, events: ch.events.filter(e => inSeason(e, s)), bulletins: (ch.bulletins || []).filter(e => inSeason(e, s)) });
   function nextRound() {
     if (match.mode === 'endless') {
@@ -277,7 +307,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     else if (match.round >= match.rounds) return finish();
     match.round++;
     if (match.mode === 'golf') { promote(); for (const m of active()) match.card[m.pid] ||= []; return startGame(GOLF_GAMES[match.golf], { hole: match.round - 1, holes: match.rounds, course: match.course, card: match.card }); }
-    if (match.mode === 'board') { setPhase('board', { round: match.round, rounds: match.rounds }); match.board.beginRound(now(), match.round, match.rounds); }
+    if (match.mode === 'board') { match.reel.before = boardWorth(); setPhase('board', { round: match.round, rounds: match.rounds }); match.board.beginRound(now(), match.round, match.rounds); }
     else startVote();
   }
   /** Golf: every course hole once (shuffled) before any repeats, never the same hole twice in a row. */
@@ -408,6 +438,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     report('played', { game: game.id, mode, players: game.players.length, difficulty: game.difficulty, season: season(), seconds: Math.round(((now() - (game.startedAt || now())) / 1000) * 10) / 10, limit: game.def.meta.seconds,
       endedEarly: !!game.inst.over, dropped: game.gone.size + game.players.filter(pid => !members.get(pid)?.connected).length, coop: res.coop ? !!res.coop.success : null, allTied: !res.coop && (res.order?.length || 0) <= 1 && game.players.length > 1,
       scoreSpread: scores.length > 1 ? Math.max(...scores) - Math.min(...scores) : null });
+    match.reel.games.push({ id: game.id, title: game.def.meta.title, round: match.round, order: res.order || [], scores: res.scores || {}, unit: res.unit || game.def.meta.unit || 'points', coop: res.coop || null });   // M2: highlight reel
     for (const pid of game.players) { const m = members.get(pid); if (m?.token) profiles?.played?.(m.token, game.id); }   // round 10 (#28/#29): the "My games" play count
     game = null;
     for (const m of members.values()) m.skip = false;
@@ -464,10 +495,23 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     }
     const mode = match.mode;
     log('final', { code, mode, rows: rows.length });
-    report('final', { mode, players: rows.length, rounds: match.round, games: match.played.length });
-    setPhase('final', { standings: rows, payout, mode, teams }, TIMES.FINAL_MS);
+    const reel = buildHighlights({ ...match.reel, stats: match.board?.S.stats || null, wins: match.wins, players: rows.map(r => r.pid) }, pid => members.get(pid)?.name || 'Someone');
+    report('final', { mode, players: rows.length, rounds: match.round, games: match.played.length, minutes: Math.round((now() - match.startedAt) / 6000) / 10, quick: match.quick, again: match.again });
+    again.clear();
+    setPhase('final', { standings: rows, payout, mode, teams, reel }, TIMES.FINAL_MS);
   }
-  function toLobby() { match = null; game = null; vote = null; for (const m of members.values()) { m.ready = m.cpu ? true : false; } phase = 'lobby'; syncCpus(true); promote(); setPhase('lobby'); }   // CPUs make room for anyone waiting, then they sit
+  /**
+   * Expansion 1 M2: the same match again — same seats, CPUs and settings. People who have left are dropped (startMatch
+   * removes a seat whose phone is gone), anyone waiting for a seat takes one, the CPUs keep theirs.
+   */
+  function rematch() {
+    const by = members.get(hostPid) || members.get(ownerPid);
+    match = null; game = null; vote = null; phase = 'lobby';
+    for (const m of members.values()) m.ready = !!m.cpu;
+    syncCpus(true); promote(); againNext = true;
+    if (!by || startMatch(by) === false) { againNext = false; again.clear(); setPhase('lobby'); }
+  }
+  function toLobby() { again.clear(); match = null; game = null; vote = null; for (const m of members.values()) { m.ready = m.cpu ? true : false; } phase = 'lobby'; syncCpus(true); promote(); setPhase('lobby'); }   // CPUs make room for anyone waiting, then they sit
 
   // ---------------------------------------------------------------- messages
   const err = (m, code2, msg) => { send(m, { t: 'err', code: code2, msg }); return false; };
@@ -489,7 +533,21 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
         return syncRoom();
       }
       case 'start': return startMatch(m);
-      case 'end': if (isAdmin(m) && phase !== 'lobby') toLobby(); return;
+      case 'quick': {                                     // Expansion 1 M2: Quick Match — a board match sized to ~10 minutes, started in one tap
+        if (phase !== 'lobby' || !isAdmin(m)) return err(m, 'host', 'Only the host can start.');
+        const n = Math.max(1, seated().length);
+        opts.mode = 'board'; opts.goal = 0; opts.rounds = quickRounds({ players: n, pool: gamesFor(n, 'board'), times: TIMES });
+        quickNext = true; syncCpus(true);
+        if (startMatch(m) === false) { quickNext = false; syncRoom(); }
+        return;
+      }
+      case 'again': {                                     // Expansion 1 M2: Play again — the host's tap (or everyone's) starts the same match again
+        if (phase !== 'final' || m.seat == null || m.cpu) return;
+        again.add(m.pid);
+        if (isAdmin(m) || humansActive().every(a => again.has(a.pid))) return rematch();
+        return syncRoom();
+      }
+      case 'end': if (isAdmin(m) && phase !== 'lobby') { report('quit', { mode: match?.mode || null, round: match?.round || 0, rounds: match?.rounds ?? null, players: active().length, phase, minutes: match ? Math.round((now() - match.startedAt) / 6000) / 10 : 0 }); toLobby(); } return;
       case 'kick': { const k = members.get(msg.pid); if (isAdmin(m) && k && k.pid !== m.pid && k.pid !== ownerPid && (k.pid !== hostPid || m.pid === ownerPid)) kickOut(k, 'host'); return; }
       case 'votekick': {                                  // round 10 (#26): anyone seated may ask; others say yes; the target can't vote
         const k = members.get(msg.pid);
@@ -563,7 +621,7 @@ export function createRoom({ code, now, seed = 1, data, profiles = null, log = (
     if (phase === 'lobby') return;
     if (!people().some(m => m.connected && !m.display)) return;                       // every phone is asleep: hold everything where it is (CPUs wait too)
     switch (phase) {
-      case 'board': cpuBoard(t); match.board.tick(t); if (match.board.roundDone) startVote(); break;
+      case 'board': cpuBoard(t); match.board.tick(t); if (match.board.roundDone) { noteSwings(); startVote(); } break;
       case 'vote': cpuVotes(t); if (t >= until) endVote(); break;
       case 'continue': if (t >= until) { const v = Object.values(vote.votes), stop = v.filter(i => i === 1).length > v.filter(i => i === 0).length; cast({ t: 'voted', pick: stop ? 1 : 0, id: stop ? 'finish' : 'keep' }); vote = null; if (stop) finish(); else nextRound(); } break;   // a tie keeps the fair open
       case 'intro': if (t >= until) beginPlay(); break;

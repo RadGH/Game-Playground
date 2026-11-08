@@ -179,6 +179,31 @@ function placeAcct() { screen.querySelector('.acct-slot')?.append(acctTitle); sc
 function saveName() { const n = $('#name')?.value.trim(); if (n && n !== S.me?.name) net.send({ t: 'profile', name: n }); }
 
 // ------------------------------------------------------------------ lobby
+// Expansion 1 M2: every mode and length says about how long it takes. The room works the minutes out from its own
+// timers and the minigames' clocks (js/sim/match-time.js) and sends them as `est`; nothing here guesses.
+const perGame = () => { const s = S.room?.est?.perGameS; return s ? `~${s < 90 ? 1 : Math.round(s / 60)} min a game` : ''; };
+function modeMins(id) {
+  const e = S.room?.est, o = S.room?.opts || {}; if (!e) return '';
+  if (id === 'endless' || id === 'custom') return `no end · ${perGame()}`;
+  if (id === 'board' && o.goal) return e.goal?.[o.goal] ? `~${e.goal[o.goal]} min` : '';
+  const r = id === 'golf' ? (e.golf[o.rounds] ? o.rounds : 9) : (e[id]?.[o.rounds] ? o.rounds : 4);
+  return e[id]?.[r] ? `~${e[id][r]} min` : '';
+}
+/** The estimate for the options as they are now: "about 7 min" (or open-ended). `short` = for the Start button. */
+function estLine(short = false) {
+  const o = S.room?.opts || {}, e = S.room?.est; if (!e) return '';
+  if (o.mode === 'endless' || o.mode === 'custom') return short ? 'no set end' : `No set end · ${perGame()}`;
+  const m = o.mode === 'board' && o.goal ? e.goal?.[o.goal] : e[o.mode]?.[o.rounds];
+  return m ? `about ${m} min` : '';
+}
+/** How far through the match: "Round 3 of 5 · ~6 min left" (the room sends what is left; we count down from it). */
+function clockText() {
+  const r = S.room?.match; if (!r) return '';
+  const word = r.mode === 'golf' ? 'Hole' : r.mode === 'custom' || r.mode === 'endless' ? 'Game' : 'Round';
+  let t = `${word} ${r.round}${r.rounds ? ` of ${r.rounds}` : ''}${r.goal ? ` · first to ${r.goal}` : ''}`;
+  if (typeof r.left === 'number') { const ms = r.left - (performance.now() - (S.leftAt || performance.now())); t += ms < 45000 ? ' · almost done' : ` · ~${Math.max(1, Math.round(ms / 60000))} min left`; }
+  return t;
+}
 async function showLobby() {
   if (tvOwner() && !S.tvSettings) return showTvLobby();
   setSafe('lobby'); hud.innerHTML = '';
@@ -198,17 +223,17 @@ async function showLobby() {
         ${members().some(m => m.display) ? `<span class="chip tv">Big screen connected</span>` : ''}</div>
       ${me?.display ? `<p class="note">This screen is watching. Players join on their phones.</p>${tvOwner() ? '<button class="btn" data-act="tvview">Back to the big-screen view</button>' : ''}` : `<div class="row"><button class="btn" data-act="edit">Change look</button><button class="btn" data-act="shop">Costumes <span class="coins">${ICON.coin}${S.me?.coins ?? 0}</span></button></div>`}
       <h2>Game</h2>
-      <div class="modes">${Object.entries(modes).map(([id, [t, d]]) => `<button class="mode${r.opts.mode === id ? ' on' : ''}" data-act="opt" data-key="mode" data-value="${id}" ${host ? '' : 'disabled'}><b>${t}</b><span>${d}</span></button>`).join('')}</div>
+      <div class="modes">${Object.entries(modes).map(([id, [t, d]]) => `<button class="mode${r.opts.mode === id ? ' on' : ''}" data-act="opt" data-key="mode" data-value="${id}" ${host ? '' : 'disabled'}><b>${t}</b><span>${d}</span><em class="mins">${esc(modeMins(id))}</em></button>`).join('')}</div>
       <p class="mode-desc">${esc(modes[r.opts.mode]?.[1] || '')}</p>
       ${r.opts.mode === 'board' ? `<div class="row opts"><span>Board</span>${Object.values(BOARDS).map(b => `<button class="pill${r.opts.board === b.id ? ' on' : ''}" data-act="opt" data-key="board" data-value="${b.id}" ${host ? '' : 'disabled'}>${esc(b.title)}</button>`).join('')}</div>
         <div class="row opts"><span>Moving</span>${[['dice', 'Roll a die'], ['cards', 'Move cards']].map(([v, t]) => `<button class="pill${(r.opts.moves || 'dice') === v ? ' on' : ''}" data-act="opt" data-key="moves" data-value="${v}" ${host ? '' : 'disabled'}>${t}</button>`).join('')}
         <span class="est">${r.opts.moves === 'cards' ? 'Hold 4 cards, play one, or take a mystery card from a rival' : 'Tap to roll 1 to 6'}</span></div>` : ''}
-      ${r.opts.mode === 'board' ? `<div class="row opts"><span>Win by</span>${[0, 60, 100, 150, 200].map(v => `<button class="pill${(r.opts.goal || 0) === v ? ' on' : ''}" data-act="opt" data-key="goal" data-num="${v}" ${host ? '' : 'disabled'}>${v ? `First to ${v}` : 'Rounds'}</button>`).join('')}
+      ${r.opts.mode === 'board' ? `<div class="row opts"><span>Win by</span>${[0, 60, 100, 150, 200].map(v => `<button class="pill${(r.opts.goal || 0) === v ? ' on' : ''}" data-act="opt" data-key="goal" data-num="${v}" ${host ? '' : 'disabled'}>${v ? `First to ${v}` : 'Rounds'}${v && r.est?.goal?.[v] ? `<small class="mins">~${r.est.goal[v]} min</small>` : ''}</button>`).join('')}
         <span class="est">${r.opts.goal ? `First to ${r.opts.goal} tickets wins — a ribbon counts as 10. Longer games.` : 'Most ribbons after the last round'}</span></div>` : ''}
       ${r.opts.mode === 'golf' ? `<div class="row opts"><span>Course</span>${[['mini', '⛳ Mini golf'], ['fairway', '🏌️ Fairway']].map(([v, t]) => `<button class="pill${(r.opts.golf || 'mini') === v ? ' on' : ''}" data-act="opt" data-key="golf" data-value="${v}" ${host ? '' : 'disabled'}>${t}</button>`).join('')}
         <span class="est">${(r.opts.golf || 'mini') === 'mini' ? 'Putt round walls, ramps and windmills — some holes are shaped like letters and numbers' : 'Tee off, fairway, rough, bunkers and greens — go for a hole in one'}</span></div>` : ''}
-      ${r.opts.mode === 'endless' || r.opts.mode === 'custom' || (r.opts.mode === 'board' && r.opts.goal) ? '' : `<div class="row opts"><span>${r.opts.mode === 'golf' ? 'Holes' : 'Rounds'}</span>${(r.opts.mode === 'golf' ? [3, 6, 9, 18] : [3, 4, 5, 6]).map(v => `<button class="pill${r.opts.rounds === v ? ' on' : ''}" data-act="opt" data-key="rounds" data-num="${v}" ${host ? '' : 'disabled'}>${v}</button>`).join('')}
-        <span class="est">about ${Math.round(r.opts.rounds * (r.opts.mode === 'board' ? 2.6 : r.opts.mode === 'golf' ? ((r.opts.golf || 'mini') === 'mini' ? 1.6 : 2.4) : 1.6))} min</span></div>`}
+      ${r.opts.mode === 'endless' || r.opts.mode === 'custom' || (r.opts.mode === 'board' && r.opts.goal) ? '' : `<div class="row opts"><span>${r.opts.mode === 'golf' ? 'Holes' : 'Rounds'}</span>${(r.opts.mode === 'golf' ? [3, 6, 9, 18] : [3, 4, 5, 6]).map(v => `<button class="pill${r.opts.rounds === v ? ' on' : ''}" data-act="opt" data-key="rounds" data-num="${v}" ${host ? '' : 'disabled'}>${v}${r.est?.[r.opts.mode]?.[v] ? `<small class="mins">~${r.est[r.opts.mode][v]} min</small>` : ''}</button>`).join('')}
+        <span class="est">${esc(estLine())}</span></div>`}
       <div class="row opts"><span>Play as</span><button class="pill${!r.opts.teams ? ' on' : ''}" data-act="opt" data-key="teams" data-bool="0" ${host ? '' : 'disabled'}>Everyone for themselves</button><button class="pill${r.opts.teams ? ' on' : ''}" data-act="opt" data-key="teams" data-bool="1" ${host ? '' : 'disabled'}>Teams</button>
         ${r.opts.teams ? `<span class="est">${n === 3 ? 'Teams need 2 or 4 players' : 'Red &amp; Green vs Blue &amp; Pink'}</span>` : ''}</div>
       <div class="row opts"><span>Who can join</span><button class="pill${!r.opts.public ? ' on' : ''}" data-act="opt" data-key="public" data-bool="0" ${host ? '' : 'disabled'}>Invite only</button><button class="pill${r.opts.public ? ' on' : ''}" data-act="opt" data-key="public" data-bool="1" ${host ? '' : 'disabled'}>Public</button>
@@ -228,7 +253,7 @@ async function showLobby() {
       ${(r.season || r.dateSeason) && r.opts.mode !== 'golf' ? `<div class="row opts"><label class="check"><input type="checkbox" data-act="holidaymode" ${r.opts.holidayMode ? 'checked' : ''} ${host ? '' : 'disabled'}> <b>${esc(seasonName(r.season || r.dateSeason))} mode</b></label>
         <span class="est">${r.opts.holidayMode ? `Only ${esc(seasonName(r.season || r.dateSeason))} minigames` : `${esc(seasonName(r.season || r.dateSeason))} games are mixed in with the rest right now`}</span></div>` : ''}
       ${r.opts.mode === 'golf' ? '' : `<div class="row opts"><span>Minigames</span><button class="pill on" data-act="pool">${r.opts.pool?.length ? `${r.opts.pool.length} picked` : `All ${Object.values(GAMES).filter(g => inSeason(g.meta, r.season)).length}`}</button>${host ? '<span class="est">tap to choose</span>' : ''}</div>`}
-      <div class="lobby-go${host ? '' : ' guest'}">${host ? `<button class="btn big primary" data-act="start">${n < 2 ? 'Start (solo practice)' : 'Start the game'}</button>` : `<p class="note">${me?.wait ? 'The seats are full. You will join when one frees up.' : 'Waiting for the host to start…'}</p>`}
+      <div class="lobby-go${host ? '' : ' guest'}">${host ? `<div class="go-row"><button class="btn big quick" data-act="quick" title="A board match sized to about ten minutes, started now">⚡ Quick Match<small>${r.est?.quick ? `${r.est.quick.rounds} rounds · ~${r.est.quick.min} min` : 'about 10 min'}</small></button><button class="btn big primary" data-act="start">${n < 2 ? 'Start (solo practice)' : 'Start the game'}<small>${esc(estLine(true))}</small></button></div>` : `<p class="note">${me?.wait ? 'The seats are full. You will join when one frees up.' : 'Waiting for the host to start…'}</p>`}
       ${me?.display ? '<button class="btn small" data-act="swap" data-to="play">Play instead</button>' : host ? '' : '<button class="btn small" data-act="swap" data-to="watch">Just watch instead</button>'}
       <button class="btn small ghost" data-act="leave">Leave</button></div>
     </div>`);
@@ -257,7 +282,8 @@ function showTvLobby() {
 
 // ------------------------------------------------------------------ match HUD (scores along the top)
 function drawHud() {
-  const r = S.room; if (!r?.match || S.phase === 'game' || S.phase === 'intro' || S.phase === 'lobby') { hud.innerHTML = ''; return; }
+  const r = S.room; document.body.classList.toggle('has-clock', !!r?.match && ['vote', 'results', 'pick', 'continue'].includes(S.phase));
+  if (!r?.match || S.phase === 'game' || S.phase === 'intro' || S.phase === 'lobby') { hud.innerHTML = ''; return; }
   const board = r.match.mode === 'board';
   const teams = S.teams ? `<span class="teams">${S.teams.map(t => `<b class="team t${t.team}">${esc(t.name)}: ${board ? `${t.ribbons} ribbons` : `${t.points} pts`}</b>`).join('')}</span>` : '';
   if (board && S.phase === 'board') {
@@ -267,8 +293,10 @@ function drawHud() {
     const on = S.bd.pid != null && hud.querySelector(`[data-pid="${S.bd.pid}"]`); if (on) { on.classList.add('turn'); on.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }
     return;
   }
-  hud.innerHTML = `<div class="match-bar"><span class="round">${r.match.mode === 'golf' ? 'Hole' : r.match.mode === 'custom' ? 'Game' : 'Round'} ${r.match.round}${r.match.rounds ? '/' + r.match.rounds : ''}${r.match.goal ? ` · first to ${r.match.goal}` : ''}</span>${teams}${seated().map(m => chipOf(m, board
-    ? `<em class="sc tk">${ICON.ticket}${S.bd.tickets[m.pid] ?? 0}</em><em class="sc rb">${ICON.ribbon}${S.bd.ribbons[m.pid] ?? 0}</em>` : `<em class="sc">${r.match.points[m.pid] ?? 0} pts</em>`)).join('')}</div>`;
+  // Expansion 1 M2: the round and the time left sit on their own row UNDER the bar (never a pill in the top bar)
+  hud.innerHTML = `<div class="match-bar">${teams}${seated().map(m => chipOf(m, board
+    ? `<em class="sc tk">${ICON.ticket}${S.bd.tickets[m.pid] ?? 0}</em><em class="sc rb">${ICON.ribbon}${S.bd.ribbons[m.pid] ?? 0}</em>` : `<em class="sc">${r.match.points[m.pid] ?? 0} pts</em>`)).join('')}</div>
+    ${S.phase === 'final' || S.phase === 'bonus' ? '' : `<div class="match-clock">${esc(clockText())}</div>`}`;
   if (board && S.bd.pid != null) hud.querySelector(`[data-pid="${S.bd.pid}"]`)?.classList.add('turn');
 }
 
@@ -306,7 +334,7 @@ function showBoard() {
   else if (b.sub === 'roll') body = `<div class="turnline">${face(turn)}<b>${esc(turn?.name || '')}'s turn</b></div>`;
   const dice = b.dice ? `<div class="bdie two">${b.dice.map(n => `<i class="${b.boost === 'gold' ? 'gold' : 'sticky'}">${n}</i>`).join('')}</div>` : b.rolled ? `<div class="bdie"><i>${b.rolled}</i></div>` : '';
   const bull = b.bulletin ? `<div class="bulletin"><small>FAIR BULLETIN · Round ${b.bulletin.round}</small><h2>${esc(b.bulletin.short || b.bulletin.title)}</h2><p><b>${esc(b.bulletin.title)}</b> ${esc(b.bulletin.text)}</p></div>` : '';
-  const round = r ? `<span class="round">Round ${r.round}${r.rounds ? '/' + r.rounds : ''}${r.goal ? ` · first to ${r.goal}` : ''}</span>` : '';
+  const round = r ? `<span class="round match-clock-pill">${esc(clockText())}</span>` : '';   // M2: "Round 3 of 5 · ~6 min left" (the row under the score strip)
   const mod = b.mods ? `<button class="mods" data-act="bulletin" title="What this round's bulletin does">${esc(b.mods)} <i>ⓘ</i></button>` : '';
   const tick = (b.feed || []).map((f, i, all) => `<p class="${f.cls}${i === all.length - 1 ? ' new' : ''}" data-n="${f.n}">${f.pid != null ? face(members().find(m => m.pid === f.pid)) : ''}<span>${esc(f.text)}</span></p>`).join('');
   setScreen('board', `<div class="board-sub">${round}${mod}</div>${dice}${bull}<div class="board-foot">${tick && !dock.active ? `<div class="ticker">${tick}</div>` : ''}<div class="foot-main">${body}</div></div>`);
@@ -414,7 +442,7 @@ function showIntro() {
     ${pm.season && !m.season ? `<p class="season-ribbon ${esc(pm.season)}">${esc(seasonName(pm.season))} edition</p>` : ''}<h1 class="shout">${esc(m.title)}</h1><p class="blurb">${esc(m.blurb)}</p>
     <ul>${m.how.map(l => `<li>${btnText(esc(l), m.controls, { html: true })}</li>`).join('')}</ul><p class="ctl">${esc(ctl)}</p>${pm.difficulty && S.room.match?.mode === 'endless' ? `<p class="note">Difficulty: <b>${esc(pm.difficulty)}</b></p>` : ''}
     ${can ? `<button class="btn big primary" data-act="skip">${S.skips.includes(me.pid) ? 'Ready ✓' : "I'm ready"}</button>` : '<p class="note">Watching this one.</p>'}
-    <p class="note">Starts when everyone is ready (or in <b class="count">${left()}</b>) · ${S.skips.length}/${pm.players.length} ready</p></div>`);
+    <p class="note">Starts when everyone is ready (or in <b class="count">${left()}</b>) · ${S.skips.length}/${pm.players.length} ready</p>${S.room?.match ? `<p class="note match-clock-note">${esc(clockText())}</p>` : ''}</div>`);
   hud.innerHTML = '';
 }
 function showResults() {
@@ -472,9 +500,21 @@ function showFinal() {
     ${pm.teams ? `<p class="team-line">${pm.teams.map(t => `<b class="team t${t.team}">${esc(t.name)} ${pm.mode === 'board' ? `${t.ribbons} ribbons · ${t.tickets} tickets` : `${t.points} pts`}</b>`).join(' ')}</p>` : ''}
     <ol class="places">${pm.standings.map(r => { const mem = members().find(m => m.pid === r.pid); return mem ? `<li class="p${r.place}"><span class="pl">${['1st', '2nd', '3rd', '4th'][r.place - 1]}</span>${chipOf(mem)}<span class="score">${esc(finalScoreText(r, pm.mode))}</span><span class="award">+${pm.payout[r.pid] ?? 0} ${ICON.coin}coins</span></li>` : ''; }).join('')}</ol>
     <p class="note places-key">${esc(finalHowText(pm.mode, S.room?.match?.goal || 0))}</p>
-    <p class="note">Coins buy costumes. They never help you win.</p>
-    ${me?.seat != null ? `<button class="btn big primary" data-act="skip">${S.skips.includes(me.pid) ? 'Ready ✓' : 'Back to the lobby'}</button>` : ''}<p class="note">Lobby in <b class="count">${left()}</b></p></div>`);
+    ${pm.reel?.length ? `<ol class="reel">${pm.reel.map((c, i) => `<li class="reel-card" style="animation-delay:${0.4 + i * 0.5}s" data-id="${esc(c.id)}"><i aria-hidden="true">${esc(c.icon || '★')}</i><span><b>${esc(c.title)}</b> ${esc(c.text)}</span></li>`).join('')}</ol>` : ''}
+    ${me?.seat != null ? `<div class="row final-go"><button class="btn big primary" data-act="again">Play again</button><button class="btn big" data-act="skip">${S.skips.includes(me.pid) ? 'Ready ✓' : 'Lobby'}</button></div>` : ''}
+    <p class="note again-line"></p>
+    <p class="note">Coins buy costumes. They never help you win. Lobby in <b class="count">${left()}</b></p></div>`);
+  drawAgain();
   hud.innerHTML = ''; sfx('win');
+}
+
+/** Expansion 1 M2: who has tapped Play again (the host's tap starts it; so does everyone's). */
+function drawAgain() {
+  const el = screen.querySelector('.again-line'), btn = screen.querySelector('[data-act="again"]'); if (!el) return;
+  const want = S.room?.again || [], me = S.room?.you, host = isHost();
+  const names = want.map(p => members().find(m => m.pid === p)?.name).filter(Boolean);
+  el.textContent = names.length ? `${names.join(', ')} ${names.length > 1 ? 'want' : 'wants'} to play again${host ? ' — tap Play again to start' : ' — waiting for the host'}` : host ? 'Play again starts the same game with the same players and settings.' : '';
+  if (btn && want.includes(me) && !host) { btn.textContent = 'Asked ✓'; btn.disabled = true; }
 }
 
 // ------------------------------------------------------------------ phases
@@ -482,6 +522,7 @@ function dropPlay() { const p = S.play; S.play = null; S.playP = null; p?.dispos
 async function onPhase(pm) {
   const prev = S.phase;
   S.log = [...(S.log || []).slice(-30), `${Math.round(performance.now())} ${pm.phase}${pm.game ? ' ' + pm.game : ''}${pm.resume ? ' resume' : ''}`];   // recent phases, for tests and bug reports
+  if ((prev === 'final' || prev === 'bonus') && pm.phase !== 'lobby' && pm.phase !== 'final') { S.teams = null; S.bd = { tickets: { ...(S.room?.match?.board?.tickets || {}) }, ribbons: { ...(S.room?.match?.board?.ribbons || {}) }, pid: null, ask: null, rolled: null }; dropBoard(); }   // M2: Play again went straight into a new match
   S.pm = pm; S.phase = pm.phase; S.ends = performance.now() + (pm.ms || 0); S.skips = [];
   document.body.dataset.phase = pm.phase;
   // round 7: which minigames THIS player played here (only they are asked to rate one), and the latest of them
@@ -527,11 +568,11 @@ net.on('room', r => {
   // a host's last minigame list comes back with them (round 5)
   if (PREVIEW !== undefined && r.phase === 'lobby' && r.host === r.you && S.previewFor !== r.code) { S.previewFor = r.code; net.send({ t: 'opt', key: 'holiday', value: PREVIEW }); }   // M6 preview
   if (r.phase === 'lobby' && r.host === r.you && S.poolFor !== r.code) { S.poolFor = r.code; try { const v = JSON.parse(localStorage.getItem('tumblefair.pool') || '[]').filter(id => GAMES[id]); if (v.length && !r.opts.pool?.length) net.send({ t: 'opt', key: 'pool', value: v }); } catch {} }
-  const first = !S.room; S.room = r;
+  const first = !S.room; S.room = r; S.leftAt = performance.now();   // M2: the match clock counts down from here
   if (r.match?.board) { Object.assign(S.bd.tickets, r.match.board.tickets); Object.assign(S.bd.ribbons, r.match.board.ribbons); S.bd.pid = r.match.board.pid; S.bd.mods = r.match.board.bulletin && r.match.board.bulletin.id !== 'quiet' ? (r.match.board.bulletin.short || r.match.board.bulletin.title.replace(/!$/, '')) : ''; if (r.match.board.bulletin) S.bd.modsInfo = { title: r.match.board.bulletin.title, short: r.match.board.bulletin.short, text: r.match.board.bulletin.text, round: r.match.board.bulletin.round ?? r.match.round }; if (r.match.board.items) S.bd.items = r.match.board.items; S.bd.sub = S.bd.sub || r.match.board.sub; if (r.match.board.hands) S.bd.hands = r.match.board.hands; if (r.match.board.ask && !S.bd.ask) S.bd.ask = r.match.board.ask; S.board?.sync(r.match.board); }
   if (first) { history.replaceState(null, '', `?code=${r.code}${S.asDisplay ? '&display=1' : ''}`); if (r.phase === 'lobby') onPhase({ phase: 'lobby' }); }
   else if (r.phase === 'lobby' && S.phase === 'lobby') showLobby();
-  else drawHud();
+  else { drawHud(); if (S.phase === 'final') drawAgain(); }
 });
 net.on('phase', onPhase);
 /** Round 10 (#26): a vote to remove someone shows on every other player's screen until it passes or runs out. */
@@ -587,6 +628,8 @@ screen.addEventListener('click', e => {
     case 'copy': navigator.clipboard?.writeText(joinUrl(S.room.code)).then(() => toast('Invite link copied'), () => toast(joinUrl(S.room.code))) ?? toast(joinUrl(S.room.code)); break;
     case 'opt': net.send({ t: 'opt', key: b.dataset.key, value: b.dataset.num ? +b.dataset.num : b.dataset.bool ? b.dataset.bool === '1' : b.dataset.value }); if (b.dataset.key === 'public' && b.dataset.bool === '1') tally('make_public'); break;
     case 'start': net.send({ t: 'start' }); tally('start_match', { mode: S.room?.opts.mode, players: seated().length, public: !!S.room?.opts.public }); break;
+    case 'quick': net.send({ t: 'quick' }); tally('quick_match', { players: seated().length }); break;   // Expansion 1 M2
+    case 'again': net.send({ t: 'again' }); tally('play_again', { players: seated().length }); b.disabled = !isHost(); break;
     case 'kick': net.send({ t: 'kick', pid: +b.dataset.pid }); break;
     case 'votekick': net.send({ t: 'votekick', pid: +b.dataset.pid }); break;
     case 'mygames': myGames.open(); break;

@@ -15,6 +15,7 @@
 // computer players when you are alone (they also count your knock-offs).
 import { makeBody, stepBody, separate, spawnRing, F } from '../../shared/arena.js';
 import { IN } from '../../shared/protocol.js';
+import { makeRng, hashStr } from '../../shared/rng.js';
 
 export const meta = {
   id: 'pillow-fight', title: 'Pillow Fight', blurb: 'Bop everyone off the giant bed with your pillow — the more they are hit, the further they fly!',
@@ -41,12 +42,13 @@ const r2 = v => Math.round(v * 100) / 100;
 const knockSpeed = w => RULES.push * (1 + RULES.pushPer * w);
 const OPEN = { ...meta.arena, wall: false };          // how a bopped (or falling) body moves: nothing stops it at the edge
 
-export function create({ rng, players, difficulty = 'normal', rivals = true }) {
+export function create({ seed = 0, rng, players, difficulty = 'normal', rivals = true }) {
   const D = RULES.wobble[difficulty] ? difficulty : 'normal';
   const n = players.length, solo = n === 1, sleepy = solo && rivals !== false, bodies = new Map(),   // sleepy: "Rival when alone" off = no sleepwalkers
     spawns = spawnRing(n, solo ? 0 : 2.6);
   players.forEach((p, i) => bodies.set(p.pid, makeBody(spawns[i].x, spawns[i].z, spawns[i].yaw)));
   const P = new Map(players.map(p => [p.pid, { prevB: 0, cool: 0, hopCool: 0, hop: 0, stun: 0, wob: 0, pts: 0, kos: 0, falls: 0, falling: false, vy: 0, back: 0, ghost: 0, by: -1, byAt: -99, teeter: 0 }]));
+  const turn = makeRng(hashStr('pillow-turn:' + seed));      // who goes first when swings land on the same tick (its own stream: the game's rng is untouched)
   let sleepers = [], sid = 0, sleepIn = RULES.sleep.first, time = meta.seconds, el = 0, over = false;
   const events = [];
   const onBed = (x, z) => Math.abs(x) <= RULES.edgeX && Math.abs(z) <= RULES.edgeZ;
@@ -79,6 +81,40 @@ export function create({ rng, players, difficulty = 'normal', rivals = true }) {
     s.falls++;
     events.push({ e: 'fall', pid, by: credit, x: r2(b.x), z: r2(b.z) });
   }
+  // Every swing pressed this tick lands here, together, in a shuffled order. They used to land inside input(), which the
+  // room calls seat by seat — so when two players swung on the same tick, seat 0's bop stunned seat 1 first and seat
+  // 1's swing never happened (seat 0 won ~2 in 3 of even games). Now both bops land: nobody wins a tie by their seat.
+  function swingAll() {
+    const who = turn.shuffle(players.map(p => p.pid).filter(pid => P.get(pid).swing));
+    for (const pid of who) {
+      const s = P.get(pid), b = bodies.get(pid); s.swing = false;
+      if (s.falling) continue;
+      // targets: players and sleepwalkers. Aim help: turn to the nearest one within reach and the wide aim angle.
+      const cands = [];
+      for (const [qid, c] of bodies) if (qid !== pid && hittable(qid)) cands.push({ kind: 'p', id: qid, x: c.x, z: c.z });
+      for (const sl of sleepers) if (!sl.falling) cands.push({ kind: 's', id: sl.id, x: sl.x, z: sl.z, sl });
+      const ang = c => { let da = Math.atan2(c.x - b.x, c.z - b.z) - b.yaw; return Math.abs(Math.atan2(Math.sin(da), Math.cos(da))); };
+      let near = null, nd = 99;
+      for (const c of cands) { const d = Math.hypot(c.x - b.x, c.z - b.z); if (d <= RULES.reach && ang(c) <= RULES.aim && d < nd) { nd = d; near = c; } }
+      if (near) b.yaw = Math.atan2(near.x - b.x, near.z - b.z);
+      const hits = [];
+      for (const c of cands) {
+        if (Math.hypot(c.x - b.x, c.z - b.z) > RULES.reach || ang(c) > RULES.cone) continue;
+        if (c.kind === 'p') {
+          const q = P.get(c.id), cb = bodies.get(c.id), tgt = { x: cb.x, z: cb.z, wob: q.wob, vx: 0, vz: 0 };
+          const st = knock(tgt, b.x, b.z, RULES.wobble[D], pid);
+          q.wob = tgt.wob; cb.vx = tgt.vx; cb.vz = tgt.vz; cb.flags |= F.STUN; q.stun = st; q.hop = 0; q.by = pid; q.byAt = el;
+          hits.push(c.id);
+          events.push({ e: 'bop', pid, to: c.id, wob: Math.round(q.wob), x: r2(cb.x), z: r2(cb.z) });
+        } else {
+          const st = knock(c.sl, b.x, b.z, RULES.wobble[D] + 2, pid, true); c.sl.stun = st;
+          events.push({ e: 'bop', pid, sl: c.id, wob: Math.round(c.sl.wob), x: r2(c.sl.x), z: r2(c.sl.z) });
+          hits.push('s' + c.id);
+        }
+      }
+      if (!hits.length) events.push({ e: 'swing', pid });
+    }
+  }
   return {
     bodies, events,
     init: () => ({ solo, bedY: BED_Y, floorY: FLOOR_Y, left: Math.ceil(time) }),
@@ -86,33 +122,7 @@ export function create({ rng, players, difficulty = 'normal', rivals = true }) {
       const b = bodies.get(pid), s = P.get(pid); if (!b || over) return;
       const bits = inp?.b | 0, pa = (bits & IN.A) && !(s.prevB & IN.A), pb = (bits & IN.B) && !(s.prevB & IN.B); s.prevB = bits;
       const ready = !s.falling && !(b.flags & F.STUN);
-      if (pa && ready && s.cool <= 0) {
-        s.cool = RULES.swingCool;
-        // targets: players and sleepwalkers. Aim help: turn to the nearest one within reach and the wide aim angle.
-        const cands = [];
-        for (const [qid, c] of bodies) if (qid !== pid && hittable(qid)) cands.push({ kind: 'p', id: qid, x: c.x, z: c.z });
-        for (const sl of sleepers) if (!sl.falling) cands.push({ kind: 's', id: sl.id, x: sl.x, z: sl.z, sl });
-        const ang = c => { let da = Math.atan2(c.x - b.x, c.z - b.z) - b.yaw; return Math.abs(Math.atan2(Math.sin(da), Math.cos(da))); };
-        let near = null, nd = 99;
-        for (const c of cands) { const d = Math.hypot(c.x - b.x, c.z - b.z); if (d <= RULES.reach && ang(c) <= RULES.aim && d < nd) { nd = d; near = c; } }
-        if (near) b.yaw = Math.atan2(near.x - b.x, near.z - b.z);
-        const hits = [];
-        for (const c of cands) {
-          if (Math.hypot(c.x - b.x, c.z - b.z) > RULES.reach || ang(c) > RULES.cone) continue;
-          if (c.kind === 'p') {
-            const q = P.get(c.id), cb = bodies.get(c.id), tgt = { x: cb.x, z: cb.z, wob: q.wob, vx: 0, vz: 0 };
-            const st = knock(tgt, b.x, b.z, RULES.wobble[D], pid);
-            q.wob = tgt.wob; cb.vx = tgt.vx; cb.vz = tgt.vz; cb.flags |= F.STUN; q.stun = st; q.hop = 0; q.by = pid; q.byAt = el;
-            hits.push(c.id);
-            events.push({ e: 'bop', pid, to: c.id, wob: Math.round(q.wob), x: r2(cb.x), z: r2(cb.z) });
-          } else {
-            const st = knock(c.sl, b.x, b.z, RULES.wobble[D] + 2, pid, true); c.sl.stun = st;
-            events.push({ e: 'bop', pid, sl: c.id, wob: Math.round(c.sl.wob), x: r2(c.sl.x), z: r2(c.sl.z) });
-            hits.push('s' + c.id);
-          }
-        }
-        if (!hits.length) events.push({ e: 'swing', pid });
-      }
+      if (pa && ready && s.cool <= 0) { s.cool = RULES.swingCool; s.swing = true; }   // the swing lands in step(), all at once (see swingAll)
       if (pb && ready && s.hopCool <= 0) {
         let mx = +inp?.mx || 0, mz = +inp?.mz || 0; const m = Math.hypot(mx, mz);
         if (m > 0.2) { mx /= m; mz /= m; } else { mx = Math.sin(b.yaw); mz = Math.cos(b.yaw); }
@@ -127,6 +137,7 @@ export function create({ rng, players, difficulty = 'normal', rivals = true }) {
     step(dt) {
       if (over) return;
       el += dt; time -= dt;
+      swingAll();
       separate([...bodies].filter(([pid]) => free(pid)).map(([, b]) => b));
       for (const [pid, b] of bodies) {
         const s = P.get(pid);

@@ -185,3 +185,23 @@ test('round 12: the hall (venue) comes from the seed, every one is reached, and 
     while (!g.over && i++ < (meta.seconds + 4) / DT) { for (const pid of g.bodies.keys()) g.input(pid, { mx: pid === 1 ? 1 : -1, mz: 0, b: i % 6 < 2 ? IN.A : 0 }); g.step(DT); g.events.length = 0; } return g.result(); };
   assert.deepEqual(play(0), play(3));
 });
+
+// M2 bugs: seat 0 won 70% of even bouts. A trade (two punches landing on one tick) went to seat 0, because punches
+// landed seat by seat and a clean hit cancels the other punch; and the corners went by seat.
+test('a trade is a trade: two jabs landing on the same tick both hit', () => {
+  const g = make(2, 5), [a, b] = [...g.bodies.keys()], A = g.bodies.get(a), B = g.bodies.get(b);
+  place(A, -0.6, 0, Math.PI / 2); place(B, 0.6, 0, -Math.PI / 2);
+  const ev = tick(g, { [a]: { mx: 0, mz: 0, b: IN.A }, [b]: { mx: 0, mz: 0, b: IN.A } });
+  const more = run(g, 0.3, {});
+  const hits = [...ev, ...more].filter(e => e.e === 'hit');
+  assert.deepEqual(hits.map(e => e.id).sort(), [a, b].sort(), 'each was hit once');
+});
+test('starting corners are shuffled by the seed, so seat 0 is not always in the same corner', () => {
+  for (const n of [2, 4]) {
+    const spots = new Set();
+    for (let seed = 1; seed <= 24; seed++) { const g = make(n, seed), b = g.bodies.get(40); spots.add(`${b.x},${b.z}`); }
+    assert.equal(spots.size, n, `${n} players: seat 0 starts in every corner across seeds`);
+    const g1 = make(4, 9), g2 = make(4, 9);
+    for (const pid of g1.bodies.keys()) assert.deepEqual([g1.bodies.get(pid).x, g1.bodies.get(pid).z], [g2.bodies.get(pid).x, g2.bodies.get(pid).z], 'same seed, same corners');
+  }
+});

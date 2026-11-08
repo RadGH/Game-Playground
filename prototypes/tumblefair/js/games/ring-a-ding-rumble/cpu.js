@@ -17,7 +17,7 @@ export function createCpu(c) {
       for (const [p, b] of v.bodies) { const f = g.f[p]; if (p !== c.pid && f && f[3] !== MODE.OUT && f[3] !== MODE.DOWN) foes.push({ b, mode: f[3] }); }
       if (g.cpu) { const f = g.f[-1]; if (f && f[3] !== MODE.OUT && f[3] !== MODE.DOWN) foes.push({ b: { x: g.cpu[0], z: g.cpu[1] }, mode: f[3] }); }
       if (!foes.length) return (mem.stick = { mx: 0, mz: 0 }, { mx: 0, mz: 0, b: 0 });
-      foes.forEach(f => { f.d = Math.hypot(f.b.x - me.x, f.b.z - me.z); });
+      foes.forEach(f => { f.d = Math.hypot(f.b.x - me.x, f.b.z - me.z) + c.rng() * 0.1; });   // the jitter: two foes about as near are a coin toss, not "the lower seat"
       foes.sort((a, b) => a.d - b.d);
       const t = foes[0], dx = t.b.x - me.x, dz = t.b.z - me.z, d = t.d || 1, nx = dx / d, nz = dz / d, puff = mine[1];
       const face = { mx: nx * 0.25, mz: nz * 0.25 };

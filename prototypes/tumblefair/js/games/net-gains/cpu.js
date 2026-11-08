@@ -8,8 +8,9 @@ import { NET, DOCK, SPECIES_LIST, teamOf, meta } from './sim.js';
 const FROZEN = 8, GILBERT = SPECIES_LIST.indexOf('old-gilbert'), { hw, hd } = meta.arena;
 export function createCpu(c) {
   const sk = c.skill, think = thinker(c), mem = { side: 1 };
-  const team = teamOf(c.seat), home = team ? 1 : -1;
-  const mates = (c.init?.teams?.[team]?.pids || []).filter(p => p !== c.pid);
+  // which net I hold comes from the game (init.teams), not my seat: with the room's Teams off the partners are mixed
+  const team = c.init?.teams?.find(T => T.pids.includes(c.pid))?.t ?? teamOf(c.seat), home = team ? 1 : -1;
+  const mates = (c.init?.teams?.find(T => T.t === team)?.pids || []).filter(p => p !== c.pid);
   const mate = mates[0] ?? null, mateSeat = c.players.find(p => p.pid === mate)?.seat ?? 99;
   const leader = mate == null || c.seat < mateSeat;                     // the lower seat steers, the other keeps level
   const bankAt = by(sk, [7, 6, 5]), margin = by(sk, [2, 3, 4.5]);       // full-net size / spare seconds it heads home with

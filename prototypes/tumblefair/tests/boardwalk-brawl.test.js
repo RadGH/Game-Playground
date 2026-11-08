@@ -153,3 +153,20 @@ test('same seed, same inputs, same game', () => {
   const play = () => { const g = make(3, 9); runBots(g, 400); return JSON.stringify(g.state()); };
   assert.equal(play(), play());
 });
+
+// M2 bugs: with four players seat 0 won 84% of games — its punch was always worked out first (so in a scrum the
+// knock-out and its points were its own), its kick was checked first and it got the credit for pick-ups. The order is
+// shuffled by the seed each step now, and so are the start spots.
+test('punches pressed on the same tick are not always worked out seat 0 first; start spots are shuffled', () => {
+  const firsts = new Set(), starts = new Set();
+  for (let seed = 1; seed <= 20; seed++) {
+    const g = make(4, seed);
+    starts.add(g.bodies.get(20).z);              // the line-up spot (x depends on the street, which the seed picks)
+    const all = {}; for (const pid of g.bodies.keys()) all[pid] = { mx: 0, mz: 0, b: IN.A };
+    const punches = tick(g, all).filter(e => e.e === 'punch');
+    assert.equal(punches.length, 4);
+    firsts.add(punches[0].pid);
+  }
+  assert.ok(firsts.size >= 3, `who punches first varies (${[...firsts]})`);
+  assert.equal(starts.size, 4, 'seat 0 starts in every spot of the line-up across seeds');
+});

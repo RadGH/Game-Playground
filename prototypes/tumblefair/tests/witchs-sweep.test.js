@@ -135,3 +135,21 @@ test('the room plays whole matches of it with wandering bots (Halloween forced o
     assert.equal(ph[0].last.phase.game, meta.id); assert.equal(res.order.flat().length, n);
   }
 });
+
+// M2 bugs: seat 0 won 72% of 2-player games — the start spots were spawnRing(n) turned away from the broom, which
+// spreads the seats right round the circle, so the last seat stood next to the broom. Now a shuffled row on the far side.
+test('everyone starts well away from the broom, and seat 0 is not always in the same spot', () => {
+  for (const n of [2, 3, 4]) {
+    const spots = new Set();
+    for (let seed = 1; seed <= 24; seed++) {
+      const g = make(n, seed), a0 = g.plan.a0;
+      for (const b of g.bodies.values()) {
+        const off = Math.abs(Math.atan2(Math.sin(Math.atan2(b.x, b.z) - a0), Math.cos(Math.atan2(b.x, b.z) - a0)));
+        assert.ok(off > 1.9, `${n} players, seed ${seed}: a player starts ${off.toFixed(2)} rad from the broom`);
+      }
+      const b0 = g.bodies.get(20), far = a0 + Math.PI, rel = Math.atan2(Math.sin(Math.atan2(b0.x, b0.z) - far), Math.cos(Math.atan2(b0.x, b0.z) - far));   // offset along the row on the far side
+      spots.add(Math.round(rel / 0.35));                 // the row is 0.7 rad a step, so half steps are whole numbers
+    }
+    assert.equal(spots.size, n, `${n} players: seat 0 takes every spot in the row across seeds`);
+  }
+});

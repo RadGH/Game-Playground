@@ -178,3 +178,15 @@ test('report #41: a cart driven the wrong way round is told WRONG WAY (laps only
   for (let i = 0; i < 80; i++) tick(g, pid => driver(g, pid));
   assert.ok(!g.wrongWay(b), 'turned round: the flag clears');
 });
+
+// M2 bugs: the grid went by seat, so seat 0 was always on pole and seats 2-3 always on the second row. The people's
+// grid spots are shuffled by the seed now; alone, you still start ahead of Rattles and Mossy.
+test('the starting grid is shuffled by the seed: seat 0 is not always on pole', () => {
+  const rows = new Set();
+  for (let seed = 1; seed <= 24; seed++) { const g = make(4, seed), front = Math.max(...[...g.racers.values()].map(r => r.k)); rows.add(g.racers.get(30).k === front ? 'front' : 'back'); }
+  assert.equal(rows.size, 2, 'seat 0 starts on the front row and the second row across seeds');
+  for (let seed = 1; seed <= 6; seed++) {
+    const g = create({ seed, rng: makeRng(seed), players: [{ pid: 30, seat: 0, name: 'P0' }], difficulty: 'normal', season: 'halloween' });
+    const me = g.racers.get(30); for (const r of g.racers.values()) assert.ok(me.k >= r.k, 'solo: you are on pole');
+  }
+});

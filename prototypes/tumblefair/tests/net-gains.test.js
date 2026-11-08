@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DT } from '../js/shared/arena.js';
 import { IN } from '../js/shared/protocol.js';
+import { makeRng } from '../js/shared/rng.js';
 import * as game from '../js/games/net-gains/sim.js';
 import { makeGame, pidsOf, tick, play, toward } from './boss-helpers.js';
 
@@ -89,4 +90,40 @@ test('solo with Finn: medal scores reachable; same seed, same match; meta', () =
   const run = () => { const g2 = makeGame(game, 3, 9, 'hard'); play(g2, meta, both(teamBot(g2, 0), teamBot(g2, 1))); return JSON.stringify(g2.result()); };
   assert.equal(run(), run());
   assert.ok(meta.how.length >= 2 && meta.how.length <= 4); assert.match(meta.blurb, /!$/);
+});
+
+// M2 bugs: the deckhand kept 3.4 m and Old Gilbert needs a net stretched NET.wide (3.6 m), so a team with a deckhand
+// could never catch him. While he swims the deckhand stretches to DECK.wideGap.
+test('the deckhand stretches the net wide enough for Old Gilbert, and his team can scoop him', () => {
+  assert.ok(DECK.wideGap >= NET.wide + 0.5 && DECK.wideGap <= NET.max - 0.5);
+  const g = makeGame(game, 1, 7), pid = pidsOf(1)[0], T = g._debug.teams[0];
+  while (!g._debug.fish().some(f => f.big)) tick(g, { [pid]: { mx: 0, mz: 0, b: 0 } });
+  for (let i = 0; i < 40; i++) tick(g, { [pid]: { mx: 0, mz: 0, b: 0 } });              // the deckhand walks out to the wider gap
+  assert.ok(T.len >= NET.wide && T.active, `net ${T.len} m with Gilbert about`);
+  const [a, d] = g._debug.ends(T), big = g._debug.fish().find(f => f.big);
+  big.x = (a.x + d.x) / 2; big.z = (a.z + d.z) / 2; big.vx = big.vz = 0;
+  const ev = tick(g, { [pid]: { mx: 0, mz: 0, b: 0 } });
+  assert.ok(ev.some(e => e.e === 'scoop' && e.sp === 'old-gilbert'), 'Gilbert is in the net'); assert.equal(T.big, 1);
+});
+
+// M2 bugs: the game ignored the room's Teams setting.
+test('teams on: the room\'s teams (seat colours); teams off: partners drawn from the seed, both sides always filled', () => {
+  const players = n => pidsOf(n).map((pid, i) => ({ pid, seat: i, name: 'P' + i }));
+  const mk = (ps, seed, teams) => game.create({ seed, rng: makeRng(seed), players: ps, difficulty: 'normal', teams });
+  const sides = g => g.init().teams.map(T => [...T.pids].sort());
+  const four = players(4), [a, b, c, d] = four.map(p => p.pid);
+  for (let seed = 1; seed <= 10; seed++) assert.deepEqual(sides(mk(four, seed, true)), [[a, c], [b, d]], 'teams on: red + green vs blue + pink');
+  const pairings = new Set();
+  for (let seed = 1; seed <= 30; seed++) {
+    const s = sides(mk(four, seed, false)); assert.equal(s[0].length, 2); assert.equal(s[1].length, 2);
+    pairings.add(JSON.stringify(s.map(x => x.join('+')).sort()));
+    assert.deepEqual(sides(mk(four, seed, false)), s, 'same seed, same pairs');
+  }
+  assert.equal(pairings.size, 3, 'teams off: all three pairings come up');
+  // two people in seats 0 and 2 (someone left): teams off puts them on opposite nets, each with a deckhand
+  const two = [{ pid: 1, seat: 0, name: 'A' }, { pid: 2, seat: 2, name: 'B' }];
+  for (let seed = 1; seed <= 8; seed++) { const g = mk(two, seed, false), T = g._debug.teams; assert.ok(T.every(t => t.pids.length === 1 && t.deck)); }
+  // a whole game with teams off: mates still share the score
+  const g = mk(four, 4, false); for (let i = 0; i < 40; i++) tick(g);
+  const T0 = g._debug.teams[0]; T0.score = 12; const r = g.result(); for (const pid of T0.pids) assert.equal(r.scores[pid], 12);
 });

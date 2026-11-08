@@ -93,3 +93,25 @@ test('state is small and rounded', () => {
   const s = JSON.stringify(g.state()); assert.ok(s.length < 200, `${s.length} bytes`); assert.ok(!/\d\.\d{3,}/.test(s));
   for (const b of g.bodies.values()) assert.ok(Math.hypot(b.x, b.z) <= meta.arena.r);
 });
+
+// M2 bugs: seat 0 won 65% of even games — shoves landed inside input(), seat by seat, so in a shoving match seat 0's
+// shove stunned seat 1 first and seat 1's never happened. Shoves land together in step() now, and the start spots are
+// shuffled by the seed.
+test('two players shoving each other on the same tick both get shoved', () => {
+  for (const rev of [false, true]) {
+    const g = make(2, 4), [a, b] = [...g.bodies.keys()], A = g.bodies.get(a), B = g.bodies.get(b);
+    A.x = -0.6; A.z = 0; A.yaw = Math.PI / 2; B.x = 0.6; B.z = 0; B.yaw = -Math.PI / 2;
+    for (const pid of rev ? [b, a] : [a, b]) g.input(pid, { mx: 0, mz: 0, b: IN.A });
+    g.step(DT);
+    const sh = g.events.splice(0).filter(e => e.e === 'shove');
+    assert.deepEqual(sh.map(e => e.to).sort(), [a, b].sort());
+    assert.ok((A.flags & F.STUN) && (B.flags & F.STUN));
+  }
+});
+test('start spots are shuffled by the seed: seat 0 is not always in the same place', () => {
+  for (const n of [2, 4]) {
+    const spots = new Set();
+    for (let seed = 1; seed <= 24; seed++) { const b = make(n, seed).bodies.get(20); spots.add(`${b.x.toFixed(2)},${b.z.toFixed(2)}`); }
+    assert.equal(spots.size, n);
+  }
+});

@@ -99,3 +99,17 @@ test('same seed, same inputs: the same match; state is small', () => {
   run(x, 20, () => bot(x, i++)); run(y, 20, () => bot(y, j++));
   assert.deepEqual(x.state(), y.state()); assert.ok(JSON.stringify(x.state()).length < 1800, JSON.stringify(x.state()).length);
 });
+
+// M2 bugs: seat 0 won 63% of even games — it always stood at the far left of the dock, where the first lane's pads
+// drift in toward you. The dock spots are shuffled by the seed now (and you splash back to your own spot).
+test('dock spots are shuffled by the seed: seat 0 is not always at the left end', () => {
+  for (const n of [2, 4]) {
+    const xs = new Set();
+    for (let seed = 1; seed <= 24; seed++) xs.add(make(n, seed).bodies.get(50).x);
+    assert.equal(xs.size, n, `${n} players: seat 0 starts at every dock spot across seeds`);
+  }
+  const g = make(4, 7), A = g.bodies.get(51), x0 = A.x;
+  g._pads.length = 0; A.z = 0; A.x = 3;                     // into the water: no pads left to stand on
+  for (let i = 0; i < 60 && !tick(g).some(e => e.e === 'back' && e.pid === 51); i++);
+  assert.equal(A.x, x0, 'splashes back to the same dock spot');
+});

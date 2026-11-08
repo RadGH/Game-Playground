@@ -123,3 +123,18 @@ test('M4: alone, the sleepwalkers are the computer players: a bopping bot finish
     assert.ok(g.over); const r = g.result(); assert.ok(r.scores[a] >= 3, `${r.scores[a]} knock-offs`);
   }
 });
+
+// M2 bugs: seat 0 won ~2 in 3 of even games — swings landed inside input(), seat by seat, so in a trade seat 0's bop
+// stunned seat 1 first and seat 1's swing never happened. Swings now land together in step().
+test('two players swinging at each other on the same tick both get bopped, whichever seat goes first', () => {
+  for (const order of ['seat', 'reversed']) {
+    const g = make(2, 11), [a, b] = [...g.bodies.keys()], A = g.bodies.get(a), B = g.bodies.get(b);
+    place(A, -0.6, 0, Math.PI / 2); place(B, 0.6, 0, -Math.PI / 2);
+    const ids = order === 'seat' ? [a, b] : [b, a];
+    for (const pid of ids) g.input(pid, { mx: 0, mz: 0, b: IN.A });
+    g.step(DT);
+    const bops = g.events.splice(0).filter(e => e.e === 'bop');
+    assert.deepEqual(bops.map(e => e.to).sort(), [a, b].sort(), `${order}: both bopped`);
+    assert.ok((A.flags & F.STUN) && (B.flags & F.STUN));
+  }
+});

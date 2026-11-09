@@ -146,3 +146,18 @@ test('every research, relic and legacy stat is read by the rules', async () => {
   const missing = [...stats].filter(k => !dyn(k) && !src.includes(`'${k}'`));
   assert.deepEqual(missing, []);
 });
+
+// Research cards show measured numbers: every ranked research has a line, the next rank moves it, and reading never changes the save.
+import { researchEffect } from '../js/sim/research-fx.js';
+test('research cards measure now and next rank without touching the save', () => {
+  const G = newGame({ seed: 5, now: 0 }); G.research.rs_wall = 1; touch(G);
+  const before = JSON.stringify(G);
+  for (const r of D.RESEARCH) {
+    if (r.id.startsWith('sp_') || r.id === 'mg_astro') continue;
+    const f = researchEffect(G, r);
+    assert.ok(f && f.now && f.next, r.id + ' has a line');
+    assert.notEqual(f.now, f.next, r.id + ' next rank changes the number');
+    assert.ok(!/NaN|undefined/.test(f.now + f.next), r.id);
+  }
+  assert.equal(JSON.stringify(G), before);
+});

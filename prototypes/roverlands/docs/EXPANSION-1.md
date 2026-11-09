@@ -1,0 +1,104 @@
+# Roverlands Expansion 1 — "Wayfare County" (plan, 2026-11-09)
+
+Owner request (verbatim in `~/claude/agent/roverlands-expansion-checklist.md`). The short version: **driving is the
+point of everything.** A new big map with cities and real terrain; jobs that pay gold for driving the right vehicle well;
+gold buys vehicles (summoned from a phone), clothes and equipment, all kept forever; an airport with skydiving; a combat
+wilderness; KSP-style survey equipment; a rocket to orbit, a space station and the Moon with its own rover and jobs;
+achievements and a jobs checklist. Chibi 2.6 and co-op come first. The old world stays as **Sandbox** (and Flag Run).
+
+Read `docs/PLAN.md` first — its contracts (owner-simulates authority, room-core referee, pure world gen) still hold.
+This file adds to them; where they disagree, this file wins for expansion work.
+
+## Rules this expansion never breaks
+
+1. **Driving first.** Every job is done *with a vehicle* (on foot only for the short bit at either end: grab, set up,
+   jump out). A job that can be done better on foot is a bad job.
+2. **Bought = kept.** Nothing bought is consumed or destroyed. A wrecked or lost vehicle is just summoned again.
+3. **Co-op everywhere.** Every job works with friends: anyone riding in or helping with the job vehicle gets the pay
+   (each player gets the full amount — gold is not split, it is a co-op game). The room referees job steps.
+4. **Same code solo and online** (room-core in the page through loopback, on the server online).
+5. **Every job has levels.** Level N unlocks once level N-1 is done once. Upgrades are bought with gold and change how
+   the job plays (bigger field, longer hose, faster seeder), never just a number on the payout.
+6. **Forgiving.** Fall damage knocks you down and costs a few seconds, never your progress. Nothing takes gold away.
+7. Original names only. No "ember", "veil", "muster", no real brands, no other game's names in anything a player sees.
+
+## Milestones
+
+Ordered by priority (owner: "prioritize Chibi 2.6 and co-op"). Each is published when its tests are green.
+
+| # | Milestone | What the player gets | Depends on |
+|---|---|---|---|
+| **M1** | **Chibi 2.6 fit** | Riders use 2.6's `drive` / `seated` poses at measured hip heights; every one of the 23 vehicles refitted (seat height, wheel / bars reach, foot wells, headroom trimmed to the smaller 2.6 head); garage check per vehicle | — |
+| **M2** | **Co-op backbone** | Saved player profile (gold, owned vehicles / clothes / items, job levels, achievements) on the server per player (account or device token) and in localStorage solo; the room knows each player's **place** (county / moon / station / sky) so friends can be in different places; job pay shared to everyone in the vehicle; title gets **County** as the main mode (Sandbox + Flag Run keep the old world); two-client test through the real server | — |
+| **M3** | **Wayfare County map** | A new 3 km map: 4 placeholder cities (box blocks on street grids) joined by winding roads with switchbacks, steep cliffs and gorges, huge trees, a river + lake, farm belt, the Rustwild badlands, the airport, the launch site; every later milestone's sites placed now | — |
+| **M4** | **Phone, gold, shops, wardrobe** | Phone menu (P / Back / phone button): Garage (summon any owned vehicle beside you, any time), Wardrobe (change clothes / look), Items (spawn an owned item), Jobs, Map, Achievements. Shops in the cities: Dealer, Outfitter (clothes), Supply (equipment). Start with a few basic clothes + the Trail Jeep. Job registry (levels, unlocks, upgrades) | M2, M3 |
+| **M5** | **New vehicles A (farm + work)** | Codex reference sheets, then models + physics: tractor, seed drill, water bowser (sprayer), produce trailer, tow truck, delivery van | M1 |
+| **M6** | **Farming** | Field plots with crop states: grown → cut (harvester / tractor + mower) → planted (seed drill) → watered (bowser) → grows (minutes) → cut… each step pays. Produce fills a trailer / truck → sell at the market (delivery pays by distance + load). Levels: more fields, new crops; upgrades: wider seeder, bigger tank | M4, M5 |
+| **M7** | **Emergency + haul jobs** | Fire: something catches fire (barns, hay, grass, buildings), severity grows over time; drive the fire truck there and spray it out; pay = distance × severity. Ambulance: patient → hospital, gentle driving bonus. Patrol: catch the runaway car (bump it to a stop). Tow: wrecks → the yard. Haul: semi + trailer deliveries between cities. Each with levels + upgrades | M4, M5 |
+| **M8** | **Rustwild combat zone** | A wilderness with raider camps: turrets, drones, raider buggies that fight back; weapons vehicles (jeep gunner, tank, hover tank, + a new armed buggy) clear camps for gold; camps come back. Vehicle health + respawn | M3, M4 |
+| **M9** | **Airport + skydiving** | Wayfare Field: planes, helicopter, a new cargo plane and glider for sale/use; the **jump point**: teleport into a flying cargo hold, run out the ramp, free-fall, open the parachute (or fly the glider); forgiving fall damage everywhere | M3, M4 |
+| **M10** | **Survey equipment** | Buy kits (weather mast, seismic probe, radar dish, science lab); carry them in a vehicle to a site that meets the kit's rule (high enough, flat enough, far from the others, the right ground); set up (hold E); drive back to the Survey Office → reward + new missions | M4 |
+| **M11** | **Rocket, orbit, station, landing pod** | The most expensive purchase: a rocket at the launch site. Launch (staging, effects) → orbit screen → **Lantern Station** (walk in zero-g: float, push off walls) or **the Moon**. Coming home = a landing pod with reentry glow, subtle steering, a parachute before impact, gentle touchdown; exit any time and you get a parachute | M2, M9 |
+| **M12** | **The Moon** | Low-gravity moon map (craters, rilles, a base), the moon rover, moon jobs (sample runs, survey kits on the Moon, crater jumps, supply runs to the base) | M10, M11 |
+| **M13** | **Achievements + jobs checklist, release** | Achievements (hidden ones show locked: "Requires: launch the rocket"); a Jobs checklist (each job's levels done at least once; jobs not yet found shown obscured); What's new, docs, publish | all |
+
+M5's Codex sheets are made early (one job at a time, in the background) so models never wait for pictures.
+
+## Contracts (added)
+
+### Places (M2)
+A room holds several **places**: `county` (the Wayfare map), `sandbox` (the old world: Sandbox + Flag Run rooms only),
+`moon`, `station`, `sky` (the jump plane / free fall, really just the county with you high up). Every player and every
+entity has `place`. The room only sends you bodies, breaks, fires and job events in your place. Changing place:
+`{ t:'go', place, at? }` → room checks the reason (rocket launched, pod landed…) → the client rebuilds its world +
+physics for that place and keeps the connection. A place's world comes from `generateWorld({ seed, map })` (`map` =
+`'classic' | 'county' | 'moon' | 'station'`), pure, same on the server.
+
+### Profile (M2)
+```js
+profile = { v: 1, gold, owned: { vehicles: [ids], clothes: [ids], items: [ids], kits: [ids] },
+            look, jobs: { <jobId>: { level, done: [levels done at least once], upgrades: [ids], best } },
+            ach: { <achId>: timeDone }, stats: { metres, jumps, … }, seen: { jobs: [ids] } }
+```
+Server online: kept in `<data>/profiles.json` keyed by account (`acct:<id>`) or the device token; the room loads it on
+join and saves on change (debounced). Solo: localStorage `roverlands.profile`. Gold only ever changes through the
+room (`grant` from a job step it refereed, `buy` it priced from `data/shop.json`). Rule 2: no `sell`, no loss.
+
+### Jobs (M4 → M6..M12)
+`data/jobs.json`: `{ id, name, vehicle(s), place, levels: [{ n, title, goal, pay, unlocks? }], upgrades: [{ id, cost,
+effect }], hidden?: 'requires text' }`. Pure job logic in `js/game/jobs/<id>.js` (no DOM/three/rapier), each step reported
+as `{ t:'job', id, step, … }`, refereed by `js/net/jobs-core.js` inside room-core (distance / position / time checks,
+generous). Pay goes to every player in the job vehicle or within 30 m of the step.
+
+### Phone (M4)
+`js/client/ui/phone.js`: one full-height panel styled as a phone (phone-first: it IS the screen on a phone). Apps:
+Garage, Wardrobe, Items, Jobs, Map, Achievements, Settings. Key P / controller Back-hold / phone button on the HUD.
+Summon = `{ t:'summon', vehicle }` → the room places it on the nearest road/flat spot within 25 m, removes your previous
+summoned one if empty (one summoned vehicle per player at a time, plus anything you are driving).
+
+### Health (M8, M9)
+Players get `hp` (100). Fall damage: landing speed over 9 m/s hurts (`(v-9)*8`), over 22 m/s knocks you down for 3 s.
+At 0 you are knocked out → stand up at the spot after 4 s with full hp (forgiving), or at the nearest garage if in a
+combat zone. Vehicles get `hp` only in combat zones; at 0 they smoke and stop, summon again.
+
+## Vehicles to add (Codex sheets → model → physics)
+
+| id | name | for |
+|---|---|---|
+| `tractor` | Furrowline Tractor | farming: pulls the seed drill / bowser / produce trailer, mows with a front mower |
+| `seed_drill` | Seed Drill | farming trailer: plants a strip as it rolls |
+| `water_bowser` | Water Bowser | farming trailer: waters a strip (spray bar) |
+| `produce_trailer` | Produce Trailer | farming: holds the crop (tipping bed) |
+| `tow_truck` | Hookline Tow Truck | tow jobs (crane + hook) |
+| `delivery_van` | Parcel Van | delivery runs in town |
+| `raider_buggy` | Scrapper Buggy | armed buggy (player) / raider enemy |
+| `cargo_plane` | Big Sky Lifter | the jump plane (rear ramp) — flown by the game for jumps, drivable at the airport |
+| `glider` | Soarwing Glider | glider |
+| `rocket` | Skyreach Rocket | the rocket (launch pad only) |
+| `landing_pod` | Homeward Pod | reentry pod |
+| `moon_rover` | Crater Crawler | the Moon |
+
+## Testing
+Every milestone: its node tests (pure logic: jobs, profile, places, map sites), a Playwright pass on desktop + phone
+(`?view=simple`), the two-client room test for anything shared, and `tests/game.spec.js` under the lock. Gameplay specs
+wait on distance / state, never on time.

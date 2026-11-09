@@ -132,7 +132,7 @@ export function foeSprite(look, color, size, frame, kind = 'n') {
   const pad = 4, R = Math.ceil(size * 1.8) + pad; const c = canvas(R * 2, R * 2); const x = c.getContext('2d');
   x.translate(R, R);
   body(x, look, color, size, frame);
-  if (kind === 'w') { x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,0.85)'; x.fillRect(-R, -R, R * 2, R * 2); }
+  if (kind === 'w') { x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,0.5)'; x.fillRect(-R, -R, R * 2, R * 2); }
   s = { c, half: R }; cache.set(key, s); return s;
 }
 

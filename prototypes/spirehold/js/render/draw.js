@@ -35,7 +35,7 @@ export function createRenderer(canvas) {
 
 // ---------------------------------------------------------------- painted layers (re-made only when the city changes)
 function paintGround(R, G) {
-  const realm = REALMS[G.realm] || REALMS.greenvale; const rad = Math.round(spawnR(G) + 160);
+  const realm = REALMS[G.realm] || REALMS.greenvale; const rad = Math.round(spawnR(G) + 480);
   const key = `${G.realm}|${G.seed}|${rad}|${R.quality}`; if (R.groundKey === key) return;
   R.groundKey = key;
   const sc = R.quality >= 1 ? 1 : 0.6; const size = Math.round(rad * 2 * sc);

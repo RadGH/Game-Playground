@@ -1,0 +1,185 @@
+{
+  "_doc": "Every job in Wayfare County (docs/EXPANSION-1.md 'Jobs'). A level unlocks when the one before it has been done once. `pay` is per step (steps) or per run; `hidden` jobs show obscured in the Jobs checklist until `reveal` happens (an achievement id or 'found' = reach the job's place). Upgrades are bought once, kept forever, and change how the job plays. `vehicles` = the vehicles the job is done with (any one of them).",
+  "jobs": [
+    {
+      "id": "farming", "name": "Farming", "place": "county", "where": "Marrow Flats farm belt",
+      "vehicles": ["tractor", "harvester", "seed_drill", "water_bowser", "produce_trailer"],
+      "blurb": "Cut the crop, plant it again, water it, and repeat. Every step pays. Sell the harvest at the market.",
+      "steps": { "cut": 12, "plant": 8, "water": 6, "deliver_per_unit": 3 },
+      "levels": [
+        { "n": 1, "title": "One field", "goal": "Cut, plant and water one field of wheat", "fields": 1, "crops": ["wheat"] },
+        { "n": 2, "title": "Market run", "goal": "Deliver a full trailer of produce to the Marrow Flats market", "fields": 2, "crops": ["wheat"] },
+        { "n": 3, "title": "Root crops", "goal": "Grow and sell a field of carrots", "fields": 3, "crops": ["wheat", "carrot"] },
+        { "n": 4, "title": "Big order", "goal": "Deliver 3 trailer loads in one day to Port Lindell", "fields": 4, "crops": ["wheat", "carrot", "pumpkin"] },
+        { "n": 5, "title": "Whole belt", "goal": "Keep every field growing at once", "fields": 12, "crops": ["wheat", "carrot", "pumpkin", "sunflower"] }
+      ],
+      "upgrades": [
+        { "id": "farm_wide_drill", "name": "Wide seed drill", "cost": 900, "effect": "The seed drill plants a strip twice as wide" },
+        { "id": "farm_big_tank", "name": "Big water tank", "cost": 700, "effect": "The bowser holds twice the water before refilling" },
+        { "id": "farm_quick_grow", "name": "Rich soil", "cost": 1500, "effect": "Crops grow in half the time" },
+        { "id": "farm_tall_sides", "name": "Tall trailer sides", "cost": 600, "effect": "The produce trailer holds 50% more" }
+      ]
+    },
+    {
+      "id": "fire", "name": "Firefighting", "place": "county", "where": "Fire stations in Port Lindell and Copperton",
+      "vehicles": ["fire_truck"],
+      "blurb": "Something is burning. Drive there, spray it out. Pay grows with the distance and how bad the fire got.",
+      "pay": { "base": 60, "per_km": 40, "per_severity": 25 },
+      "levels": [
+        { "n": 1, "title": "Hay fire", "goal": "Put out a burning hay stack", "kinds": ["hay"] },
+        { "n": 2, "title": "Barn fire", "goal": "Save a burning barn", "kinds": ["hay", "barn"] },
+        { "n": 3, "title": "Grass fire", "goal": "Stop a grass fire before it spreads past 40 m", "kinds": ["hay", "barn", "grass"] },
+        { "n": 4, "title": "House fire", "goal": "Put out a house fire in town", "kinds": ["barn", "grass", "house"] },
+        { "n": 5, "title": "Big one", "goal": "Put out a severity 8 fire", "kinds": ["grass", "house", "warehouse"] }
+      ],
+      "upgrades": [
+        { "id": "fire_long_hose", "name": "Long-reach cannon", "cost": 800, "effect": "The water cannon reaches 40% further" },
+        { "id": "fire_big_tank", "name": "Bigger water tank", "cost": 700, "effect": "Spray twice as long before refilling at a hydrant" },
+        { "id": "fire_foam", "name": "Foam mix", "cost": 1600, "effect": "Water puts fires out twice as fast" }
+      ]
+    },
+    {
+      "id": "ambulance", "name": "Ambulance", "place": "county", "where": "Hospitals in Port Lindell and Highgate",
+      "vehicles": ["ambulance", "helicopter"],
+      "blurb": "Pick someone up and get them to hospital. Quick pays more. Gentle driving pays a bonus.",
+      "pay": { "base": 50, "per_km": 45, "gentle_bonus": 0.5 },
+      "levels": [
+        { "n": 1, "title": "Twisted ankle", "goal": "Bring a patient to hospital" },
+        { "n": 2, "title": "Gentle ride", "goal": "Deliver a patient without a hard bump" },
+        { "n": 3, "title": "Mountain rescue", "goal": "Fetch a hiker from the Highgate switchbacks" },
+        { "n": 4, "title": "Air rescue", "goal": "Fly a patient from the gorge by helicopter" }
+      ],
+      "upgrades": [
+        { "id": "amb_soft_ride", "name": "Soft suspension", "cost": 600, "effect": "Bumps count less against the gentle bonus" },
+        { "id": "amb_two_beds", "name": "Second stretcher", "cost": 900, "effect": "Carry two patients at once" }
+      ]
+    },
+    {
+      "id": "patrol", "name": "Highway Patrol", "place": "county", "where": "Any city",
+      "vehicles": ["police_car", "motorcycle"],
+      "blurb": "A runaway car is speeding through the county. Catch it and bump it to a stop.",
+      "pay": { "base": 80, "per_speed": 4 },
+      "levels": [
+        { "n": 1, "title": "Speeder", "goal": "Stop a speeding car" },
+        { "n": 2, "title": "Mountain chase", "goal": "Stop a runaway on the switchbacks" },
+        { "n": 3, "title": "Convoy", "goal": "Stop two cars in one chase" },
+        { "n": 4, "title": "Night chase", "goal": "Stop a fast car at night" }
+      ],
+      "upgrades": [
+        { "id": "patrol_engine", "name": "Pursuit engine", "cost": 1200, "effect": "The patrol car's top speed goes up" },
+        { "id": "patrol_spikes", "name": "Stinger strip", "cost": 900, "effect": "Drop a strip that slows the runaway" }
+      ]
+    },
+    {
+      "id": "tow", "name": "Tow Truck", "place": "county", "where": "Tow yards",
+      "vehicles": ["tow_truck"],
+      "blurb": "Wrecks and broken-down cars all over the county. Hook them up and bring them to the yard.",
+      "pay": { "base": 40, "per_km": 50 },
+      "levels": [
+        { "n": 1, "title": "Flat tyre", "goal": "Tow a car to the yard" },
+        { "n": 2, "title": "In the ditch", "goal": "Pull a car out of a ditch and tow it" },
+        { "n": 3, "title": "Cliff edge", "goal": "Recover a wreck from a mountain road" },
+        { "n": 4, "title": "Heavy lift", "goal": "Tow a broken-down truck" }
+      ],
+      "upgrades": [
+        { "id": "tow_winch", "name": "Strong winch", "cost": 700, "effect": "The winch pulls twice as hard" },
+        { "id": "tow_heavy", "name": "Heavy hitch", "cost": 1400, "effect": "Tow trucks and buses" }
+      ]
+    },
+    {
+      "id": "haul", "name": "Hauling", "place": "county", "where": "Depots in every city",
+      "vehicles": ["semi_truck", "army_truck", "delivery_van"],
+      "blurb": "Cargo between the cities. Bigger loads, longer roads, better pay. Arrive with the cargo in one piece.",
+      "pay": { "base": 40, "per_km": 35, "per_tonne": 15 },
+      "levels": [
+        { "n": 1, "title": "Parcels", "goal": "Deliver parcels around one city in the van" },
+        { "n": 2, "title": "Box trailer", "goal": "Haul a box trailer between two cities" },
+        { "n": 3, "title": "Tanker", "goal": "Haul a tanker over the mountain road" },
+        { "n": 4, "title": "Wide load", "goal": "Haul a machine on the flatbed to the launch site" },
+        { "n": 5, "title": "Rocket parts", "goal": "Deliver rocket parts to Skyreach", "unlocks": "rocket_discount" }
+      ],
+      "upgrades": [
+        { "id": "haul_air_ride", "name": "Air-ride trailer", "cost": 1000, "effect": "Cargo takes less damage on bumps" },
+        { "id": "haul_sleeper", "name": "Long-haul cab", "cost": 1500, "effect": "Longer routes appear, paying more" }
+      ]
+    },
+    {
+      "id": "combat", "name": "Rustwild Raids", "place": "county", "where": "The Rustwild badlands",
+      "vehicles": ["trail_jeep", "tank", "hover_tank", "raider_buggy"],
+      "blurb": "Raider camps hold the badlands. Clear them out with a weapons vehicle. They come back.",
+      "pay": { "base": 120, "per_enemy": 25 },
+      "levels": [
+        { "n": 1, "title": "Scrap camp", "goal": "Clear the smallest raider camp" },
+        { "n": 2, "title": "Gun nest", "goal": "Clear a camp with turrets" },
+        { "n": 3, "title": "Drone yard", "goal": "Clear a camp with drones" },
+        { "n": 4, "title": "Buggy pack", "goal": "Beat a raider buggy pack" },
+        { "n": 5, "title": "The fortress", "goal": "Clear the Rustwild fortress" }
+      ],
+      "upgrades": [
+        { "id": "combat_armour", "name": "Armour plating", "cost": 1200, "effect": "Your vehicles take 30% less damage" },
+        { "id": "combat_fast_guns", "name": "Quick loader", "cost": 1400, "effect": "Guns fire faster" },
+        { "id": "combat_repair", "name": "Field repair kit", "cost": 800, "effect": "Repair slowly while standing still" }
+      ]
+    },
+    {
+      "id": "skydive", "name": "Skydiving", "place": "sky", "where": "Wayfare Field jump point",
+      "vehicles": ["cargo_plane", "glider"],
+      "blurb": "Jump from the cargo plane, fall, open your parachute and land on the target.",
+      "pay": { "base": 40, "target_bonus": 80 },
+      "levels": [
+        { "n": 1, "title": "First jump", "goal": "Jump and land safely" },
+        { "n": 2, "title": "On target", "goal": "Land within 30 m of the target" },
+        { "n": 3, "title": "Glider", "goal": "Glide from the plane to the Highgate plateau" },
+        { "n": 4, "title": "Bullseye", "goal": "Land within 5 m of the target" }
+      ],
+      "upgrades": [
+        { "id": "sky_steer_chute", "name": "Sport parachute", "cost": 600, "effect": "Steers faster and lands softer" },
+        { "id": "sky_high_drop", "name": "High drop", "cost": 900, "effect": "The plane flies twice as high" }
+      ]
+    },
+    {
+      "id": "survey", "name": "Survey", "place": "county", "where": "Highgate survey office",
+      "vehicles": ["trail_jeep", "army_truck", "helicopter", "quad", "dune_buggy"],
+      "blurb": "Carry a survey kit to a place that suits it, set it up, and drive back to the office.",
+      "pay": { "base": 100, "per_km": 30 },
+      "levels": [
+        { "n": 1, "title": "Weather mast", "goal": "Set up a weather mast somewhere high" },
+        { "n": 2, "title": "Seismic probe", "goal": "Set up a seismic probe on flat rock" },
+        { "n": 3, "title": "Radar dish", "goal": "Set up a radar dish with a clear view, far from the others" },
+        { "n": 4, "title": "Field lab", "goal": "Set up a field lab in the giant forest" },
+        { "n": 5, "title": "Network", "goal": "Have one of every kit running at once" }
+      ],
+      "upgrades": [
+        { "id": "survey_quick_setup", "name": "Quick setup", "cost": 700, "effect": "Kits set up in half the time" },
+        { "id": "survey_scanner", "name": "Site scanner", "cost": 900, "effect": "The phone map shows good spots for a kit" }
+      ]
+    },
+    {
+      "id": "moon", "name": "Moon Work", "place": "moon", "where": "Greyhollow Base", "hidden": "Requires: launch the rocket", "reveal": "launch_rocket",
+      "vehicles": ["moon_rover"],
+      "blurb": "Sample runs, kits on the Moon, crater jumps and supply runs to the base.",
+      "pay": { "base": 200, "per_km": 80 },
+      "levels": [
+        { "n": 1, "title": "Rock samples", "goal": "Collect three rock samples and bring them to the base" },
+        { "n": 2, "title": "Crater jump", "goal": "Jump the rover 40 m across a crater" },
+        { "n": 3, "title": "Moon survey", "goal": "Set up a radar dish on the far rim" },
+        { "n": 4, "title": "Supply run", "goal": "Bring a supply crate from the landing site to the base without dropping it" }
+      ],
+      "upgrades": [
+        { "id": "moon_big_wheels", "name": "Mesh wheels", "cost": 2000, "effect": "The rover grips loose dust better" },
+        { "id": "moon_thrusters", "name": "Hop thrusters", "cost": 3000, "effect": "The rover can hop" }
+      ]
+    },
+    {
+      "id": "station", "name": "Station Chores", "place": "station", "where": "Lantern Station", "hidden": "Requires: launch the rocket", "reveal": "launch_rocket",
+      "vehicles": [],
+      "blurb": "Float around the station fixing things. The one job you do on foot (in zero gravity).",
+      "pay": { "base": 150 },
+      "levels": [
+        { "n": 1, "title": "Loose panel", "goal": "Fix three loose panels" },
+        { "n": 2, "title": "Grab the cargo", "goal": "Catch a drifting crate and bring it to the dock" }
+      ],
+      "upgrades": []
+    }
+  ]
+}

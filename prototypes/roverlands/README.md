@@ -51,8 +51,22 @@ authority model and who owns which file. This README is what each part does and 
 Tow points (`tow`, T to hitch): jeep, forklift, tank, rocket car, fire truck, ambulance, patrol car, sedan, quad, buggy,
 army truck, semi, and the utility trailer itself (so trailers chain).
 
-Every planned vehicle is released; data/vehicles-next.json is empty until the next idea — see `~/claude/agent/roverlands-checklist.md`. Codex reference sheets for all of them
-are in `assets/ref/` (README there).
+### Expansion 1 batch A (farm + work) — in `data/vehicles-next.json`, not in the world yet
+
+Models, physics and tests are done (M5); the lead moves them to vehicles.json and gives them pads once the county map
+and the M1 refit settle. See them now in `garage.html?v=<id>` (the Garage reads vehicles-next.json for the id you ask
+for); `tests/next-drive.spec.js` drives them in the real game loop by serving vehicles.json with this batch appended.
+
+| id | name | seats | notes |
+|---|---|---|---|
+| `tractor` | Furrowline Tractor | driver + buddy seat (in the cab) | orange; slow (11 m/s) and strong; lugged tyres (`tyre.soft` 0.75) keep ~90% of their speed in mud; Space / Shift lift / drop the mid-mounted mower (`mower`, room act `mower` on while it is down); fire switches the towed implement's work on and off (seat act `tow_work`); drawbar `tow` at the back |
+| `seed_drill` | Seed Drill | — | trailer (`hitch`); jockey wheel (`leg`); work act `door_sow`: the coulters drop into the soil and seed trickles down the tubes; `sow` = the strip it plants (M6) |
+| `water_bowser` | Water Bowser | — | tandem trailer; work act `door_spray`: mist from 11 nozzles on a 6 m boom; `spray` = the strip it waters (M6) |
+| `produce_trailer` | Produce Trailer | — | tandem tipping trailer; work act `door_bed` (also F on foot) tips the bed (`tip`: the bed colliders turn 0.62 rad at 0.4 rad/s and the load slides out) and drops the tailgate; the model's heap shows `load` 0..1 (session passes `E.load`) |
+| `tow_truck` | Hookline Tow Truck | driver (amber lights: seat act `lights`) + passenger | yellow; crane + hook; `towAny`: the under-lift (`tow`) takes any car with no tongue by its front bumper and lifts its front wheels clear — trailers still by the tongue |
+| `delivery_van` | Parcel Van | driver + passenger | teal + cream (not the sheet's brown and gold: a real parcel firm's livery); sliding side door (`side`) + two back doors (`rear`), F opens; shelves along the left wall and the wheel arches are colliders too; parcels are prop crates; a rear step bumper and a running board (rises under 0.3 m: the walker's autostep) |
+
+Codex reference sheets for every vehicle, and the next ones, are in `assets/ref/` (README there).
 
 **Adding a vehicle** = one entry in `data/vehicles.json` (numbers, wheels, seats) + `js/client/models/<id>.js`
 (`build(THREE, def, { enhance }) -> { group, wheels, steer?, turret?, update(st) }`) + its id in the world's pad list.
@@ -163,7 +177,9 @@ gas/brake and steer unless noted. Fire = left click / RT; F = Y on a controller.
 | plane | throttle lever up / down (it stays) | roll + turn | pull up | push down | — | needs ~27 m/s to lift off (the runway) |
 | rocket car | gas / brake | steer; in the air A/D roll | jump, again in the air = dodge / flip | boost (also in the air) | — | |
 | forklift | gas / brake | steer (rear wheels) | forks up | forks down | — | the forks really lift a vehicle |
-| seat switches | | | | | fire flips the seat's switch (siren and lights) | `act` in the seat's data |
+| seat switches | | | | | fire flips the seat's switch (siren and lights; the tow truck's amber `lights`) | `act` in the seat's data |
+| tractor | gas / brake (top 11 m/s) | steer | mower up | mower down | the towed implement's work switch: seed drill sows, bowser sprays, produce trailer tips | seat act `tow_work`; T hitches the seed drill, bowser and produce trailer like any trailer |
+| tow truck | gas / brake | steer | handbrake | — | amber lights | T with the under-lift within 1.8 m of a car's front bumper (or a trailer's tongue) lifts and tows it |
 | trailer hitch | | | | | | T / d-pad left / HITCH while driving something with `tow` and its tow ball within 1.8 m of a trailer's tongue (`hitch`); press again to unhitch. The trailer is claimed (`own`) first so both ends are simulated on one machine; a hitch drops itself if either end stops being mine |
 | on foot | run (hold Shift to walk) | walk | jump (jetpack: hold to fly) | walk | — | E: get in / pick up / put down (Shift+E throws); F: open or close doors |
 
@@ -183,6 +199,27 @@ gas/brake and steer unless noted. Fire = left click / RT; F = Y on a controller.
 * **Wheat** (`js/game/wheat.js`): grows on every farm sample; the harvester's `harvest` header cuts it; `cut` message.
 * **Next-batch vehicles** live in `data/vehicles-next.json` with physics tests in `tests/phys-next.test.js` until their
   model exists; then they move to vehicles.json and get pads in the world.
+* **Farm and work vehicles** (Expansion 1 M5) added five data keys, all read by `js/phys/vehicle.js`:
+  * `tyre.soft` 0..1 — on a soft surface (`sink > 0`: mud, farm, sand, snow, shallows) the tyre shrugs off that share
+    of the grip loss and drag. Keep `susp.travel` well over the rest compression + the surface's sink (mud 0.12), or
+    the cast loses the ground in mud: the tractor's first 0.18 m travel bottomed out and stalled every 25 m.
+  * `mower` `{ speed, drop, p, hw, hd }` — a deck with no body of its own, 0 raised .. 1 down, moved by `input.lift`
+    (Space up, Shift down), carried in the fork-height slot of the network state (so remote copies draw it). The
+    session keeps the room act `mower` in step (on above 0.9, off below 0.5); `p/hw/hd` is the cut strip for farming.
+  * `tip` `{ door, pivot, angle, speed }` + parts with `tip: true` — a tipping bed: while door `tip.door` is open the
+    tip parts' colliders TURN about the pivot a little each tick (they are never swapped in one go: a bed that appears
+    tipped under a load shoves the crates through it and threw the trailer over). Runs on every copy.
+  * `towAny` — this vehicle also hitches any `car` with no `hitch` by its front bumper (`frontHitch`: the middle of the
+    chassis box's front face); the tow point sits higher so the car's front wheels lift, joint contacts off.
+  * `work` on a trailer (`door_sow`, `door_spray`, `door_bed`) + seat act `tow_work` on the puller: fire in that seat
+    sends `{ t:'act', id: <trailer>, what: work }`. The room only lets a player flip a vehicle's switch when seated in
+    it — or, for `door_*` acts, standing within 10 m — so the work switches are named `door_*` and the tractor driver,
+    a few metres from the hitched trailer, may flip them with no change to the room (js/net is untouched). Farming
+    reads `ents.get(trailer).acts[work]`; a trailer with a door of that name (the produce trailer's tailgate `bed`) also
+    moves it.
+  * Two-wheel trailers need a front `leg` wheel (a jockey wheel / stand foot 5 cm off the ground when level), and a
+    trailer's `chassis.com` is in the CHASSIS BOX's frame (it is added to `chassis.p`): the produce trailer first sat
+    nose-up and crept backwards because its centre of mass was behind the bogie.
 
 ## Online + screens
 

@@ -672,7 +672,7 @@ test('parcel van: crates ride inside with the doors shut; shut doors are walls; 
   const phys = makePhys({ size: 1024 });
   const van = createVehicle(phys, def('delivery_van'), { id: 1, p: [0, 1.4, -400] });
   van.driver = true; run(phys, 2);
-  const crates = [[0.45, -2.1], [-0.45, -2.1], [0, -1.0], [0.69, -1.0, 0.82]].map(([x, z, y = 0.3], i) => { const w = van.toWorld({ x, y, z }); return createProp(phys, PROP_KINDS.crate, { id: 20 + i, p: [w.x, w.y, w.z] }); });
+  const crates = [[0.33, -2.1], [-0.33, -2.1], [0, -1.0], [0.69, -1.0, 0.82]].map(([x, z, y = 0.3], i) => { const w = van.toWorld({ x, y, z }); return createProp(phys, PROP_KINDS.crate, { id: 20 + i, p: [w.x, w.y, w.z] }); });
   run(phys, 1);
   const inside = c => { const l = van.toLocal(c.rb.translation()); return Math.abs(l.x) < 0.9 && l.y > -0.1 && l.y < 2.1 && l.z > -2.62 && l.z < 1.9; };
   assert.ok(crates.every(inside), 'loaded (one on the low shelf)');

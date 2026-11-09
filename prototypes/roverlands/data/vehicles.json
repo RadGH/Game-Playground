@@ -1,5 +1,5 @@
 {
- "_doc": "Seat p = the rider's HIPS when sitting (Chibi sit: hips 0.41 above the feet, hands +0.20 up / +0.34 forward; ride: hips 0.60, hands +0.13 / +0.32), or the FEET when stand: true. Every vehicle's numbers. Frame: +z forward, +y up, +x = the LEFT side. Units: metres, kg, newtons. Wheel p = hub position with the suspension fully extended. Seats: p = where the rider's hips go; pose = Chibi clip ('sit', 'ride', 'idle'); exit = where you step out (vehicle frame). Built for Chibi 2.5 riders: 1.73 m tall, hips 0.60, arms 0.41, head top = seat + 1.13.",
+ "_doc": "Every vehicle's numbers. Frame: +z forward, +y up, +x = the LEFT side. Units: metres, kg, newtons. Wheel p = hub position with the suspension fully extended. Seats: p = where the rider's HIPS go (or the FEET when stand: true); pose = the Chibi 2.6 clip: 'drive' (hands on a wheel / yoke / stick), 'seated' (passengers, benches), 'ride' (astride: bikes, quad), 'idle' (standing); feet = [half, y, fwd]: soles at height y (vehicle frame: floor / footwell / peg / deck top), fwd m ahead of the hips along the seat's facing, half m either side, or 'pedals' (the model's pedals); hands 'wheel' | 'bars' | gun, or grips [[x,y,z],[x,y,z]] + gripFrame 'body'|'steer'|'bars'|'yaw'|'pitch'; wheelAt / barsAt = where the model puts the wheel / grips; exit = where you step out (x, z vehicle frame; y from the seat). Built for Chibi 2.6 riders (Expansion 1 M1, measured by tools/measure-rider.mjs, metres over the floor under the feet): default human 1.733 tall; drive hips 0.447, eye 1.078, head top 1.34, shoulders 0.824 (0.456 wide), fists ~0.17 over / ~0.52 ahead of the hips; seated hips 0.450, eye 1.086; ride hips 0.90 (= standing); standing hips 0.909, eye 1.546, shoulders 1.286. Across the races: head top 0.69-0.98 over the hips, arm 0.42-0.75, leg 0.70-0.85, ankle 0.075. So: roofs / cages at hips + ~1.0, wheel centre ~0.3 over and ~0.42 ahead of the hips, car footwells 0.22-0.27 under the hips (legs out), chair cabs 0.42-0.45, standing gun grips ~1.1 over the feet. riders.js pins the hip bone on p for any race and slides a short-armed driver forward instead of stretching.",
  "vehicles": [
   {
    "id": "trail_jeep",
@@ -40,24 +40,25 @@
     {
      "box": [
       0.06,
-      0.5,
+      0.33,
       0.06
      ],
      "p": [
       0.8,
-      1.05,
+      0.88,
       0.55
-     ]
+     ],
+     "_doc": "roll cage hoops (top 1.2: hips + 1.0 for a Chibi 2.6 adult)"
     },
     {
      "box": [
       0.06,
-      0.5,
+      0.33,
       0.06
      ],
      "p": [
       -0.8,
-      1.05,
+      0.88,
       0.55
      ]
     }
@@ -146,10 +147,10 @@
      "role": "driver",
      "p": [
       0.42,
-      0.22,
+      0.15,
       0.15
      ],
-     "pose": "sit",
+     "pose": "drive",
      "exit": [
       1.9,
       -0.3,
@@ -158,31 +159,41 @@
      "hands": "wheel",
      "wheelAt": [
       0.42,
-      0.47,
-      0.52
+      0.5,
+      0.6
+     ],
+     "feet": [
+      0.1,
+      -0.14,
+      0.62
      ]
     },
     {
      "role": "passenger",
      "p": [
       -0.42,
-      0.22,
+      0.15,
       0.15
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       -1.9,
       -0.3,
       0.15
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      -0.14,
+      0.6
+     ]
     },
     {
      "role": "gunner",
      "p": [
       0,
-      0.78,
-      -1.42
+      0.48,
+      -1.62
      ],
      "pose": "idle",
      "stand": true,
@@ -195,8 +206,8 @@
       "kind": "pellet",
       "pivot": [
        0,
-       1.72,
-       -1.02
+       1.52,
+       -1.12
       ],
       "rate": 6,
       "speed": 90,
@@ -316,6 +327,11 @@
       0,
       0.62,
       0.28
+     ],
+     "feet": [
+      0.13,
+      -0.065,
+      0.05
      ]
     }
    ],
@@ -499,7 +515,7 @@
      "role": "driver",
      "p": [
       0,
-      0.62,
+      0.49,
       -0.45
      ],
      "pose": "idle",
@@ -520,37 +536,63 @@
       "speed": 140,
       "push": 18000
      },
-     "hands": "hatch"
+     "hands": "hatch",
+     "grips": [
+      [
+       0.3,
+       0.7,
+       -0.12
+      ],
+      [
+       -0.3,
+       0.7,
+       -0.12
+      ]
+     ],
+     "gripFrame": "yaw",
+     "_doc": "stands in the turret hatch on the deck (0.49), the rim (1.26) at the hips; hands on the hatch rim (turret yaw frame)"
     },
     {
      "role": "passenger",
      "p": [
       0.75,
-      0.55,
+      0.6,
       -1.6
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       2.3,
       -0.3,
       -1.6
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      0.49,
+      0.55
+     ],
+     "_doc": "sitting on the rear deck (top 0.49), legs out in front"
     },
     {
      "role": "passenger",
      "p": [
       -0.75,
-      0.55,
+      0.6,
       -1.6
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       -2.3,
       -0.3,
       -1.6
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      0.49,
+      0.55
+     ],
+     "_doc": "sitting on the rear deck (top 0.49), legs out in front"
     }
    ],
    "eject": {
@@ -660,9 +702,9 @@
      "p": [
       0,
       0.47,
-      0.6
+      0.5
      ],
-     "pose": "sit",
+     "pose": "drive",
      "exit": [
       2.2,
       -0.3,
@@ -671,8 +713,8 @@
      "hands": "wheel",
      "wheelAt": [
       0,
-      0.68,
-      1
+      0.76,
+      0.9
      ],
      "gun": {
       "kind": "bolt",
@@ -684,22 +726,33 @@
       "rate": 2.5,
       "speed": 120,
       "push": 6000
-     }
+     },
+     "feet": [
+      0.1,
+      0.34,
+      0.42
+     ]
     },
     {
      "role": "passenger",
      "p": [
-      0.9,
-      0.45,
+      0.85,
+      0.4,
       -1.2
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       2.2,
       -0.3,
       -1.2
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      0.28,
+      0.72
+     ],
+     "_doc": "sitting on the hull deck, legs out in front"
     }
    ],
    "eject": {
@@ -818,7 +871,7 @@
       0.15,
       0.9
      ],
-     "pose": "sit",
+     "pose": "drive",
      "exit": [
       1.8,
       -0.4,
@@ -827,8 +880,13 @@
      "hands": "wheel",
      "wheelAt": [
       0.35,
-      0.33,
-      1.22
+      0.36,
+      1.28
+     ],
+     "feet": [
+      0.1,
+      -0.21,
+      0.46
      ]
     },
     {
@@ -838,13 +896,18 @@
       0.15,
       0.9
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       -1.8,
       -0.4,
       0.9
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      -0.21,
+      0.46
+     ]
     },
     {
      "role": "passenger",
@@ -853,14 +916,19 @@
       0.15,
       -0.2
      ],
-     "pose": "sit",
+     "pose": "seated",
      "yaw": 1.5708,
      "exit": [
       1.8,
       -0.4,
       -0.2
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.12,
+      -0.34,
+      0.42
+     ]
     },
     {
      "role": "passenger",
@@ -869,14 +937,19 @@
       0.15,
       -0.2
      ],
-     "pose": "sit",
+     "pose": "seated",
      "yaw": -1.5708,
      "exit": [
       -1.8,
       -0.4,
       -0.2
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.12,
+      -0.34,
+      0.42
+     ]
     }
    ],
    "eject": {
@@ -918,10 +991,10 @@
      ],
      "p": [
       0,
-      1.45,
+      1.15,
       0.6
      ],
-     "_doc": "the high wing: raised from 1.15 to 1.45 so the cabin roof under it clears seated Chibi heads (seat + 1.13)"
+     "_doc": "the high wing at 1.15: the cabin roof under it (1.07) clears a seated Chibi 2.6 adult (hips + ~0.95)"
     },
     {
      "box": [
@@ -1014,7 +1087,7 @@
       0.02,
       0.9
      ],
-     "pose": "sit",
+     "pose": "drive",
      "exit": [
       1.6,
       -0.5,
@@ -1023,8 +1096,13 @@
      "hands": "wheel",
      "wheelAt": [
       0,
-      0.23,
-      1.2
+      0.34,
+      1.24
+     ],
+     "feet": [
+      0.1,
+      -0.355,
+      0.44
      ]
     },
     {
@@ -1034,13 +1112,18 @@
       0.02,
       0
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       1.6,
       -0.5,
       0
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      -0.355,
+      0.44
+     ]
     }
    ],
    "eject": {
@@ -1164,10 +1247,10 @@
      "role": "driver",
      "p": [
       0,
-      0.15,
-      -0.1
+      0.12,
+      -0.12
      ],
-     "pose": "sit",
+     "pose": "drive",
      "exit": [
       1.6,
       -0.3,
@@ -1176,8 +1259,13 @@
      "hands": "wheel",
      "wheelAt": [
       0,
-      0.4,
-      0.27
+      0.42,
+      0.3
+     ],
+     "feet": [
+      0.1,
+      -0.16,
+      0.68
      ]
     }
    ],
@@ -1478,7 +1566,7 @@
       0.35,
       -0.3
      ],
-     "pose": "sit",
+     "pose": "drive",
      "exit": [
       1.4,
       -0.3,
@@ -1489,6 +1577,11 @@
       0,
       0.62,
       0.1
+     ],
+     "feet": [
+      0.1,
+      -0.08,
+      0.4
      ]
     }
    ],
@@ -1647,7 +1740,7 @@
       0.9,
       1.9
      ],
-     "pose": "sit",
+     "pose": "drive",
      "exit": [
       2,
       -0.4,
@@ -1656,8 +1749,13 @@
      "hands": "wheel",
      "wheelAt": [
       0.5,
-      1.15,
-      2.3
+      1.19,
+      2.34
+     ],
+     "feet": [
+      0.1,
+      0.51,
+      0.44
      ]
     },
     {
@@ -1667,13 +1765,18 @@
       0.9,
       1.9
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       -2,
       -0.4,
       1.9
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      0.51,
+      0.44
+     ]
     }
    ],
    "eject": {
@@ -2212,14 +2315,15 @@
     {
      "box": [
       1.15,
-      0.95,
+      0.825,
       0.9
      ],
      "p": [
       0,
-      1.25,
+      1.125,
       2.3
-     ]
+     ],
+     "_doc": "cab: top 1.95 = the drawn roof (hips 0.85 + 1.05)"
     },
     {
      "box": [
@@ -2314,7 +2418,7 @@
       0.85,
       2.3
      ],
-     "pose": "sit",
+     "pose": "drive",
      "exit": [
       2.1,
       -0.4,
@@ -2323,10 +2427,15 @@
      "hands": "wheel",
      "wheelAt": [
       0.5,
-      1.1,
-      2.7
+      1.15,
+      2.72
      ],
-     "act": "siren"
+     "act": "siren",
+     "feet": [
+      0.1,
+      0.4,
+      0.44
+     ]
     },
     {
      "role": "passenger",
@@ -2335,13 +2444,18 @@
       0.85,
       2.3
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       -2.1,
       -0.4,
       2.3
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      0.4,
+      0.44
+     ]
     },
     {
      "role": "gunner",
@@ -2566,7 +2680,7 @@
       0.6,
       1.5
      ],
-     "pose": "sit",
+     "pose": "drive",
      "exit": [
       1.9,
       -0.3,
@@ -2575,10 +2689,15 @@
      "hands": "wheel",
      "wheelAt": [
       0.42,
-      0.85,
-      1.9
+      0.9,
+      1.94
      ],
-     "act": "siren"
+     "act": "siren",
+     "feet": [
+      0.1,
+      0.17,
+      0.44
+     ]
     },
     {
      "role": "passenger",
@@ -2587,45 +2706,60 @@
       0.6,
       1.5
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       -1.9,
       -0.3,
       1.5
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      0.17,
+      0.44
+     ]
     },
     {
      "role": "passenger",
      "p": [
       0.5,
-      0.92,
+      0.96,
       -0.9
      ],
-     "pose": "sit",
+     "pose": "seated",
      "yaw": -1.5708,
      "exit": [
       0,
       -0.3,
       -3.9
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.12,
+      0.51,
+      0.36
+     ]
     },
     {
      "role": "passenger",
      "p": [
       -0.5,
-      0.92,
+      0.96,
       -0.9
      ],
-     "pose": "sit",
+     "pose": "seated",
      "yaw": 1.5708,
      "exit": [
       0,
       -0.3,
       -3.9
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.12,
+      0.51,
+      0.36
+     ]
     }
    ],
    "eject": {
@@ -2820,10 +2954,10 @@
      "role": "driver",
      "p": [
       0.4,
-      0.35,
+      0.07,
       0.35
      ],
-     "pose": "sit",
+     "pose": "drive",
      "exit": [
       1.8,
       -0.3,
@@ -2832,55 +2966,75 @@
      "hands": "wheel",
      "wheelAt": [
       0.4,
-      0.62,
-      0.75
+      0.39,
+      0.78
      ],
-     "act": "siren"
+     "act": "siren",
+     "feet": [
+      0.1,
+      -0.2,
+      0.68
+     ]
     },
     {
      "role": "passenger",
      "p": [
       -0.4,
-      0.35,
+      0.07,
       0.35
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       -1.8,
       -0.3,
       0.35
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      -0.2,
+      0.68
+     ]
     },
     {
      "role": "passenger",
      "p": [
       0.4,
-      0.35,
+      0.07,
       -0.6
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       1.8,
       -0.3,
       -0.6
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      -0.2,
+      0.55
+     ]
     },
     {
      "role": "passenger",
      "p": [
       -0.4,
-      0.35,
+      0.07,
       -0.6
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       -1.8,
       -0.3,
       -0.6
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      -0.2,
+      0.55
+     ]
     }
    ],
    "eject": {
@@ -2924,15 +3078,15 @@
     {
      "box": [
       0.82,
-      0.685,
+      0.475,
       1.11
      ],
      "p": [
       0,
-      0.905,
+      0.695,
       -0.11
      ],
-     "_doc": "cabin: roof top 1.59 so the drawn roof (underside 1.52) clears seated heads (seat + 1.13 = 1.49)"
+     "_doc": "cabin: roof top 1.17 (1.65 m off the ground); the drawn roof underside 1.10 clears a 2.6 head (hips + 1.0)"
     },
     {
      "box": [
@@ -3114,10 +3268,10 @@
      "role": "driver",
      "p": [
       0.4,
-      0.36,
-      0.3
+      0.1,
+      0.2
      ],
-     "pose": "sit",
+     "pose": "drive",
      "exit": [
       1.8,
       -0.3,
@@ -3126,54 +3280,74 @@
      "hands": "wheel",
      "wheelAt": [
       0.4,
-      0.62,
-      0.7
+      0.45,
+      0.64
+     ],
+     "feet": [
+      0.1,
+      -0.12,
+      0.72
      ]
     },
     {
      "role": "passenger",
      "p": [
       -0.4,
-      0.36,
-      0.3
+      0.1,
+      0.2
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       -1.8,
       -0.3,
       0.3
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      -0.12,
+      0.72
+     ]
     },
     {
      "role": "passenger",
      "p": [
       0.4,
-      0.36,
-      -0.65
+      0.1,
+      -0.66
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       1.8,
       -0.3,
       -0.65
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      -0.12,
+      0.56
+     ]
     },
     {
      "role": "passenger",
      "p": [
       -0.4,
-      0.36,
-      -0.65
+      0.1,
+      -0.66
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       -1.8,
       -0.3,
       -0.65
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      -0.12,
+      0.56
+     ]
     }
    ],
    "eject": {
@@ -3338,14 +3512,19 @@
       0,
       0.76,
       0.34
+     ],
+     "feet": [
+      0.32,
+      -0.05,
+      0.08
      ]
     },
     {
      "role": "passenger",
      "p": [
       0,
-      0.6,
-      -0.52
+      0.62,
+      -0.5
      ],
      "pose": "ride",
      "exit": [
@@ -3353,7 +3532,12 @@
       -0.25,
       -0.52
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.32,
+      -0.05,
+      0.3
+     ]
     }
    ],
    "eject": {
@@ -3402,56 +3586,56 @@
      ],
      "p": [
       0,
-      1.58,
+      1.3,
       -0.15
      ],
-     "_doc": "roll cage roof: it lands on this, not on heads (seated head 1.43)"
+     "_doc": "roll cage roof: it lands on this, not on heads (seated Chibi 2.6 head top ~1.22)"
     },
     {
      "box": [
       0.05,
-      0.6,
+      0.475,
       0.05
      ],
      "p": [
       0.68,
-      0.95,
+      0.825,
       0.6
      ]
     },
     {
      "box": [
       0.05,
-      0.6,
+      0.475,
       0.05
      ],
      "p": [
       -0.68,
-      0.95,
+      0.825,
       0.6
      ]
     },
     {
      "box": [
       0.05,
-      0.6,
+      0.475,
       0.05
      ],
      "p": [
       0.68,
-      0.95,
+      0.825,
       -0.9
      ]
     },
     {
      "box": [
       0.05,
-      0.6,
+      0.475,
       0.05
      ],
      "p": [
       -0.68,
-      0.95,
+      0.825,
       -0.9
      ]
     },
@@ -3553,10 +3737,10 @@
      "role": "driver",
      "p": [
       0.38,
-      0.3,
+      0.26,
       -0.1
      ],
-     "pose": "sit",
+     "pose": "drive",
      "exit": [
       1.9,
       -0.4,
@@ -3565,24 +3749,34 @@
      "hands": "wheel",
      "wheelAt": [
       0.38,
-      0.55,
-      0.28
+      0.58,
+      0.32
+     ],
+     "feet": [
+      0.1,
+      -0.06,
+      0.6
      ]
     },
     {
      "role": "passenger",
      "p": [
       -0.38,
-      0.3,
+      0.26,
       -0.1
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       -1.9,
       -0.4,
       -0.1
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      -0.06,
+      0.58
+     ]
     }
    ],
    "eject": {
@@ -3697,6 +3891,11 @@
       0,
       0.64,
       0.3
+     ],
+     "feet": [
+      0.15,
+      -0.04,
+      0.12
      ]
     }
    ],
@@ -3802,7 +4001,7 @@
      "role": "driver",
      "p": [
       0,
-      0.36,
+      0.46,
       -0.18
      ],
      "pose": "ride",
@@ -3814,9 +4013,10 @@
      "hands": "bars",
      "barsAt": [
       0,
-      0.6,
-      0.28
-     ]
+      0.68,
+      0.3
+     ],
+     "feet": "pedals"
     }
    ],
    "eject": {
@@ -3855,15 +4055,15 @@
     {
      "box": [
       1.2,
-      0.83,
+      0.765,
       0.9
      ],
      "p": [
       0,
-      1.28,
+      1.215,
       2.7
      ],
-     "_doc": "cab (roof at 2.11; seated head 1.98)"
+     "_doc": "cab (roof at 1.98; a seated Chibi 2.6 head tops out ~1.9)"
     },
     {
      "box": [
@@ -4067,10 +4267,10 @@
      "role": "driver",
      "p": [
       0.5,
-      0.85,
+      0.9,
       2.6
      ],
-     "pose": "sit",
+     "pose": "drive",
      "exit": [
       2.2,
       -0.5,
@@ -4079,24 +4279,34 @@
      "hands": "wheel",
      "wheelAt": [
       0.5,
-      1.12,
-      3.0
+      1.2,
+      3.04
+     ],
+     "feet": [
+      0.1,
+      0.45,
+      0.44
      ]
     },
     {
      "role": "passenger",
      "p": [
       -0.5,
-      0.85,
+      0.9,
       2.6
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       -2.2,
       -0.5,
       2.6
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      0.45,
+      0.44
+     ]
     },
     {
      "role": "passenger",
@@ -4105,14 +4315,19 @@
       0.88,
       0.7
      ],
-     "pose": "sit",
+     "pose": "seated",
      "yaw": -1.5707963267948966,
      "exit": [
       2.2,
       -0.5,
       0.7
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.12,
+      0.45,
+      0.38
+     ]
     },
     {
      "role": "passenger",
@@ -4121,14 +4336,19 @@
       0.88,
       0.7
      ],
-     "pose": "sit",
+     "pose": "seated",
      "yaw": 1.5707963267948966,
      "exit": [
       -2.2,
       -0.5,
       0.7
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.12,
+      0.45,
+      0.38
+     ]
     },
     {
      "role": "passenger",
@@ -4137,14 +4357,19 @@
       0.88,
       -0.5
      ],
-     "pose": "sit",
+     "pose": "seated",
      "yaw": -1.5707963267948966,
      "exit": [
       2.2,
       -0.5,
       -0.5
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.12,
+      0.45,
+      0.38
+     ]
     },
     {
      "role": "passenger",
@@ -4153,14 +4378,19 @@
       0.88,
       -0.5
      ],
-     "pose": "sit",
+     "pose": "seated",
      "yaw": 1.5707963267948966,
      "exit": [
       -2.2,
       -0.5,
       -0.5
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.12,
+      0.45,
+      0.38
+     ]
     },
     {
      "role": "passenger",
@@ -4169,14 +4399,19 @@
       0.88,
       -1.7
      ],
-     "pose": "sit",
+     "pose": "seated",
      "yaw": -1.5707963267948966,
      "exit": [
       2.2,
       -0.5,
       -1.7
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.12,
+      0.45,
+      0.38
+     ]
     },
     {
      "role": "passenger",
@@ -4185,14 +4420,19 @@
       0.88,
       -1.7
      ],
-     "pose": "sit",
+     "pose": "seated",
      "yaw": 1.5707963267948966,
      "exit": [
       -2.2,
       -0.5,
       -1.7
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.12,
+      0.45,
+      0.38
+     ]
     },
     {
      "role": "passenger",
@@ -4201,14 +4441,19 @@
       0.88,
       -2.9
      ],
-     "pose": "sit",
+     "pose": "seated",
      "yaw": -1.5707963267948966,
      "exit": [
       2.2,
       -0.5,
       -2.9
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.12,
+      0.45,
+      0.38
+     ]
     },
     {
      "role": "passenger",
@@ -4217,21 +4462,26 @@
       0.88,
       -2.9
      ],
-     "pose": "sit",
+     "pose": "seated",
      "yaw": 1.5707963267948966,
      "exit": [
       -2.2,
       -0.5,
       -2.9
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.12,
+      0.45,
+      0.38
+     ]
     },
     {
      "role": "passenger",
      "p": [
       0,
       0.45,
-      0.9
+      1.32
      ],
      "pose": "idle",
      "stand": true,
@@ -4241,7 +4491,20 @@
       -4.5
      ],
      "look": true,
-     "_doc": "standing behind the cab, holding the front rail"
+     "_doc": "standing behind the cab, both hands on the grab rail across the cab back (1.56)",
+     "grips": [
+      [
+       0.32,
+       1.56,
+       1.72
+      ],
+      [
+       -0.32,
+       1.56,
+       1.72
+      ]
+     ],
+     "gripFrame": "body"
     }
    ],
    "eject": {
@@ -4284,12 +4547,12 @@
     {
      "box": [
       1,
-      0.875,
+      0.705,
       0.9
      ],
      "p": [
       0,
-      2.175,
+      2.005,
       1.3
      ]
     },
@@ -4396,7 +4659,7 @@
       1.57,
       1.4
      ],
-     "pose": "sit",
+     "pose": "drive",
      "exit": [
       2.4,
       -0.4,
@@ -4405,8 +4668,13 @@
      "hands": "wheel",
      "wheelAt": [
       0,
-      1.82,
-      1.8
+      1.87,
+      1.82
+     ],
+     "feet": [
+      0.1,
+      1.12,
+      0.42
      ]
     },
     {
@@ -4416,13 +4684,18 @@
       1.58,
       0.85
      ],
-     "pose": "sit",
+     "pose": "seated",
      "exit": [
       2.4,
       -0.4,
       0.9
      ],
-     "look": true
+     "look": true,
+     "feet": [
+      0.1,
+      1.12,
+      0.4
+     ]
     }
    ],
    "eject": {

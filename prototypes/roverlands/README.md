@@ -6,8 +6,9 @@ A co-op vehicle game prototype: a big, varied landscape, vehicles that feel good
 parked around a big area, no goal. Built to be the vehicle layer for a later travel-and-discovery game (or a mechanic
 game, or transport for fishing and hunting).
 
-Players are Chibi 2.5 people, built exactly like Thousandvale's (`createTvBody`), and every vehicle is sized to them:
-low seats, controls pulled in close to short arms, tall roofs and cages for big heads. Third-person camera.
+Players are Chibi 2.6 people (realistic-cartoon adults, ~1.74 m), built exactly like Thousandvale's (`createTvBody`),
+and every vehicle is sized to them (Expansion 1 M1, "Rider fit" below): real-car cabins with the roof ~1.6 m off the
+ground, wheels and bars where a 2.6 arm lands, feet on the floor, pegs or pedals. Third-person camera.
 
 **Read `docs/PLAN.md` first** — the contracts between the parts (world, physics, network, screens), the ports, the
 authority model and who owns which file. This README is what each part does and how to work on it.
@@ -57,6 +58,48 @@ are in `assets/ref/` (README there).
 (`build(THREE, def, { enhance }) -> { group, wheels, steer?, turret?, update(st) }`) + its id in the world's pad list.
 Check it in `garage.html?v=<id>` against `assets/ref/<id>.webp`, then drive it in `drive.html`.
 
+### Rider fit (Chibi 2.6, Expansion 1 M1)
+
+Measured, not guessed: `node --import ./avatar-3d/tests/three-register.mjs prototypes/roverlands/tools/measure-rider.mjs
+[--looks N] [--json]` builds bodies exactly like the game (Thousandvale's version switch + Knockabout's look pipeline)
+and reads each clip off the bones and the skinned mesh. Metres above the floor under the feet (the actor root):
+
+| pose (clip) | used for | hips | eye | head top | shoulders | notes |
+|---|---|---|---|---|---|---|
+| `idle` | gunners, standing spots | 0.909 | 1.546 | 1.80 | 1.286 (0.456 wide) | default human, 1.733 m |
+| `drive` | every driver with a wheel / yoke / stick | 0.447 | 1.078 | 1.34 | 0.824 | fists ~0.17 over and ~0.52 ahead of the hips |
+| `seated` | passengers, benches | 0.450 | 1.086 | 1.34 | 0.828 | hands in the lap |
+| `ride` | dirtbike, motorcycle, bicycle, quad | 0.900 | 1.517 | 1.79 | 1.274 | does not move the root: hips = standing height |
+
+Across the 13 looks the garage and game use (human, elf, dwarf, halfling): standing 1.43–1.78 m, standing hips
+0.77–0.94, arm (shoulder to fist) 0.42–0.75 (halflings and dwarves 0.42–0.45, humans 0.63–0.66, elves 0.74), leg
+0.70–0.85, ankle 0.07–0.08 over the sole, **head top 0.69–0.98 over the hips** (2.5 was 1.13), shoulders 0.25–0.43
+over the hips. Every roof, cage and canopy is now "hips + ~1.0"; the 2.5 vehicles had hips + 1.13–1.35.
+
+How `riders.js` seats a body (any race comes out exact):
+1. plays the seat's clip, then moves the body so its **hip bone lands on `seat.p`** (`fitInfo().hipErr` ~0);
+2. **`seat.feet`** `[half, y, fwd]` — the soles go at height `y` (vehicle frame: floor, footwell, peg or deck top),
+   `fwd` m ahead of the hips along the seat's facing, `half` m either side; `'pedals'` follows the model's
+   `group.userData.pedals` (bicycle). Two-bone leg solve, knees up and forward (out a little on bikes), feet kept flat;
+3. **hands** from `handTargets(model, seat)` (exported, the session and the Garage share it): `hands: 'wheel'` the
+   steer node's rim at ±0.14, `'bars'` the bars group's grips at ±0.3, a gun seat the turret's spade grips, or explicit
+   `grips` + `gripFrame` ('body' | 'steer' | 'bars' | 'yaw' | 'pitch'). Two passes put the **fist** (grip bone), not the
+   wrist, on the point. Short arms **slide the seat forward** (up to 0.2 m) instead of stretching; the stretch cap
+   (1.08) is a last resort and `fitInfo().stretch` reports it.
+`?chibi=2.5` still works: `sit` for drive/seated, the old hip table, the same pin and solves.
+
+Where things go, per seat (all 23 vehicles were refitted to this): car footwells 0.22–0.27 under the hips with the
+feet ~0.6–0.7 ahead (legs out, like a real car), chair-height cabs (trucks, forklift, helicopter, plane) 0.42–0.45;
+wheel centre ~0.3 over and ~0.42 ahead of the hips; roof underside at hips + 1.0; standing gun grips ~1.1 over the
+feet. Check with `garage.html?v=<id>&cam=side&zoom=1.7&xray=1&dbg=1` (x-ray body, red = where a hand is asked to go,
+yellow = where the fist landed; `&seat=N` one rider, `&look=halfling` one race, `&hide=1` no vehicle, `&t=0` freeze)
+and `window.garage.fit()` (per seat: stretch, slide, hip error, head room under the roof, foot gap over the floor).
+`flock ~/claude/agent/roverlands-pw.lock node prototypes/roverlands/tools/garage-shots.mjs [--only id,id] [--views
+close-side,close-34,xray-close-side] [--q dbg=1]` screenshots every vehicle into `tests/shots/fit/` with `fit.json`.
+`node --import ./avatar-3d/tests/three-register.mjs prototypes/roverlands/tools/fit-check.mjs [--only id,id]` does the
+same numbers with no browser for every seat x human / elf / dwarf / halfling (flags STRETCH, HEAD, FEET-IN, FEET-AIR,
+FIST); `tools/onfoot-check.mjs` checks a person on foot (idle, run, walk, jump, thrown out) stands on the ground.
+
 ## The physics (`js/phys/`, Rapier 0.21, fixed 1/60 s)
 
 * **`physics.js`** — the Rapier world from the world data: the heightfield (Rapier stores it column-major, the world
@@ -95,8 +138,9 @@ Check it in `garage.html?v=<id>` against `assets/ref/<id>.webp`, then drive it i
 
 ## Client (`js/client/`)
 
-* `main.js` boot + frame loop + the glue to the screens; `riders.js` Chibi 2.5 bodies seated with hands on the wheel /
-  bars / turret handles (Knockabout's two-bone arm solve); `models/*` the vehicles (`kit.js`: chunky tyres, tubes,
+* `main.js` boot + frame loop + the glue to the screens; `riders.js` Chibi 2.6 bodies seated with hips pinned to the
+  seat, feet on `seat.feet` and hands on the wheel / bars / turret handles (Knockabout's two-bone solve, see "Rider
+  fit"); `models/*` the vehicles (`kit.js`: chunky tyres, tubes,
   bevelled panels, struts — static parts merge into one matte + one shiny vertex-coloured mesh per vehicle, struts and
   small bits hide past 45 m; a jeep is 6.6k triangles / ~25 meshes, the bike 4k / 12); `sounds.js` engine voices
   (two oscillators through a low-pass, fake gear changes, skid noise) + one-shots through the playground's Sfx;

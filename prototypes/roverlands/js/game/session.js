@@ -18,7 +18,7 @@ import { buildProp } from '../client/models/props.js';
 import { qrot, qslerp, yawOf } from '../phys/vmath.js';
 import { buildModel } from '../client/models/index.js';
 import { setDetail } from '../client/models/kit.js';
-import { createRider } from '../client/riders.js';
+import { createRider, handTargets as riderHands } from '../client/riders.js';
 import { createCamera } from './camera.js';
 import { createWheat } from './wheat.js';
 import { createRighting } from './righting.js';
@@ -216,7 +216,7 @@ export async function createSession(o) {
     const s = E?.def.seats[mySeat[1]];
     let p = startSpot(), yaw = cam.yaw;
     if (E && s) {
-      const w = E.veh.toWorld({ x: s.exit[0], y: s.exit[1] + s.p[1], z: s.exit[2] + s.p[2] });
+      const w = E.veh.toWorld({ x: s.exit[0], y: s.exit[1] + s.p[1], z: s.exit[2] });     // exit x, z: vehicle frame; y: from the seat
       p = [w.x, w.y, w.z];
       // somewhere solid: never into a rock or under water if the other side is free
       const hit = phys.raycast([p[0], p[1] + 2, p[2]], [0, -1, 0], 6, { exclude: E.veh.rb });
@@ -767,18 +767,7 @@ export async function createSession(o) {
     tm.yaw.rotation.y = Math.atan2(d.x, d.z);
     tm.pitch.rotation.x = Math.max(-0.6, Math.min(0.35, -Math.atan2(d.y, Math.hypot(d.x, d.z))));
   }
-  function handsFor(E, seat) {
-    const m = E.model;
-    if (!m) return null;
-    if (seat.hands === 'wheel' && m.steer) { m.steer.updateMatrixWorld(true); return [new THREE.Vector3(0.14, 0, 0).applyMatrix4(m.steer.matrixWorld), new THREE.Vector3(-0.14, 0, 0).applyMatrix4(m.steer.matrixWorld)]; }
-    if (seat.hands === 'bars' && m.steer) {
-      m.steer.updateMatrixWorld(true);
-      const b = m.steer.children.find(c => c.isGroup && c.position.y > 0.1) || m.steer;
-      return [new THREE.Vector3(0.3, 0.035, -0.02).applyMatrix4(b.matrixWorld), new THREE.Vector3(-0.3, 0.035, -0.02).applyMatrix4(b.matrixWorld)];
-    }
-    if (seat.gun && m.turret) { m.turret.pitch.updateMatrixWorld(true); return [new THREE.Vector3(0.2, -0.05, -0.25).applyMatrix4(m.turret.pitch.matrixWorld), new THREE.Vector3(-0.2, -0.05, -0.25).applyMatrix4(m.turret.pitch.matrixWorld)]; }
-    return null;
-  }
+  function handsFor(E, seat) { return riderHands(E.model, seat); }     // one rule with the Garage (riders.js)
 
   // two machines' bodies touching: I tell the other owner how hard my body hit theirs
   function bumpRemotes() {

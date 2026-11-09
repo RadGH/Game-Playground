@@ -81,7 +81,7 @@ export function build(THREE, def, opts = {}) {
   }
   for (const p of def.parts.filter(p => p._doc?.startsWith('wheel arch') || p.arch)) k.box(T, p.box.map(v => v * 2), p.p, { bevel: 0.03 });
   // floor, shelves with uprights
-  k.box('deck', [wx * 2 - 0.14, 0.02, cabZ1 - rearZ - 0.1], [0, floor + 0.01, (cabZ1 + rearZ) / 2], { bevel: 0 });
+  k.box('deck', [wx * 2 - 0.14, 0.02, cabZ1 - rearZ - 0.1], [0, floor - 0.008, (cabZ1 + rearZ) / 2], { bevel: 0 });
   const shelves = def.parts.filter(p => p._doc?.startsWith('shelves') || (p.box[1] < 0.03 && p.box[0] < 0.25 && p.p[1] > 0.3));
   for (const s of shelves) k.box(G, s.box.map(v => v * 2), s.p, { bevel: 0.005 });
   if (shelves.length) {

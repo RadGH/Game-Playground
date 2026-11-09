@@ -15,7 +15,7 @@ const { buildModel } = await import('../js/client/models/index.js');
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const only = arg('only', '') ? arg('only', '').split(',') : null;
-const defs = JSON.parse(await readFile(new URL('../data/vehicles.json', import.meta.url), 'utf8')).vehicles.filter(v => v.type !== 'prop' && v.seats?.length && (!only || only.includes(v.id)));
+const defs = [...JSON.parse(await readFile(new URL('../data/vehicles.json', import.meta.url), 'utf8')).vehicles, ...JSON.parse(await readFile(new URL('../data/vehicles-next.json', import.meta.url), 'utf8')).vehicles].filter(v => v.type !== 'prop' && v.seats?.length && (!only || only.includes(v.id)));
 const LOOKS = ['human', 'elf', 'dwarf', 'halfling'].map(race => ({ race, seed: 7, v: 1 }));
 const riders = [];
 for (const l of LOOKS) riders.push({ race: l.race, r: await createRider(avatarOf(l)) });

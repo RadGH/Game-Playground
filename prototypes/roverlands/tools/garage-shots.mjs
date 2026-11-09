@@ -10,7 +10,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const port = arg('port', '8401');
 const out = arg('out', 'prototypes/roverlands/tests/shots/fit');
 const views = arg('views', 'side,34,xray-side,xray-34').split(',');
-const defs = JSON.parse(await readFile('prototypes/roverlands/data/vehicles.json', 'utf8')).vehicles.filter(v => v.type !== 'prop');
+const defs = [...JSON.parse(await readFile('prototypes/roverlands/data/vehicles.json', 'utf8')).vehicles, ...JSON.parse(await readFile('prototypes/roverlands/data/vehicles-next.json', 'utf8')).vehicles].filter(v => v.type !== 'prop');
 const only = arg('only', '') ? arg('only', '').split(',') : null;
 const extra = arg('q', ''), tag = arg('tag', '');
 mkdirSync(out, { recursive: true });

@@ -132,12 +132,15 @@ export async function createSession(o) {
     const tp = A.veh.towPointWorld?.(); if (!tp) return null;
     let best = null, bd = HITCH_RANGE;
     for (const X of ents.values()) {
-      if (X === A || X.isProp || !X.def.hitch || X.veh.towedBy || X.veh.towing === A.veh) continue;
-      const hp = X.veh.hitchPointWorld(); const d = Math.hypot(hp.x - tp.x, hp.y - tp.y, hp.z - tp.z);
+      // a trailer's tongue, or (tow truck: `towAny`) any car's front bumper — vehicle.js frontHitch
+      if (X === A || X.isProp || !A.veh.canTow?.(X.veh) || X.veh.towedBy || X.veh.towing === A.veh || X.veh.towing) continue;
+      const hp = X.def.hitch ? X.veh.hitchPointWorld() : X.veh.frontHitchWorld(); const d = Math.hypot(hp.x - tp.x, hp.y - tp.y, hp.z - tp.z);
       if (d < bd) { bd = d; best = X; }
     }
     return best;
   }
+  const towedEnt = A => { const t = A?.veh.towing?.trailer; return t ? [...ents.values()].find(X => X.veh === t) : null; };
+  const WORK = { door_sow: 'seed drill', door_spray: 'spray', door_bed: 'tip the trailer' };
   function doHitch(A, T) {
     if (A.veh.hitch(T.veh)) { toast(`Hitched the ${T.def.name}`); sounds?.play('door', { at: T.veh.rb.translation() }); }
   }
@@ -573,7 +576,10 @@ export async function createSession(o) {
         if (d.type === 'heli' && s.device !== 'keys') { inp.throttle = Math.max(0, s.my || 0); inp.brake = Math.max(0, -(s.my || 0)); inp.handbrake = s.jump || s.gas > 0.1; inp.boost = s.boost || s.brake > 0.1; }
         if (d.pedal) { inp.pedalTap = s.gas > 0.5 && !(frame.gasWas > 0.5); inp.pitch = 0; }
         if (d.rocket) { inp.jump = jumpEdge; inp.handbrake = false; inp.flip = false; inp.lean = s.mx; }
-        if (d.forks) { inp.lift = (s.jump ? 1 : 0) - (s.boost ? 1 : 0); inp.handbrake = false; inp.boost = false; inp.flip = false; }
+        if (d.forks || d.mower) { inp.lift = (s.jump ? 1 : 0) - (s.boost ? 1 : 0); inp.handbrake = false; inp.boost = false; inp.flip = false; }
+        // the tractor's mower: the room's `mower` switch follows the deck (on once it is down, off once it is half up),
+        // so farming (M6) and everyone else's copy know it is cutting
+        if (d.mower) { const md = E.veh.mowerDown(), want = md > 0.9 ? true : md < 0.5 ? false : !!E.acts.mower; if (want !== !!E.acts.mower && frame.mowerSent !== want) { frame.mowerSent = want; net.send({ t: 'act', id: E.id, what: 'mower', on: want }); } else if (want === !!E.acts.mower) frame.mowerSent = null; }
         if (d.type === 'heli' || d.type === 'plane') inp.flip = false;
         Object.assign(E.veh.input, inp);
         if (s.horn) { net.send({ t: 'horn', id: E.id }); sounds?.play('horn', { at: E.veh.rb.translation() }); }
@@ -604,7 +610,13 @@ export async function createSession(o) {
     if (n) bumpRemotes();
 
     // ---- a seat's switch (siren, light bar…): the fire button flips it
-    if (E && seat?.act && !seat.gun && s.fire && !frame.fireWas) net.send({ t: 'act', id: E.id, what: seat.act, on: !E.acts[seat.act] });
+    // `tow_work` (tractor): fire flips the work switch of the implement it tows (seed drill `door_sow`, bowser
+    // `door_spray`, produce trailer `door_bed`: trailer def.work). Acts named door_* are the ones the room accepts from
+    // a player standing (or sitting) within reach of the vehicle, so the tractor driver may flip them on the trailer.
+    if (E && seat?.act && !seat.gun && s.fire && !frame.fireWas) {
+      if (seat.act === 'tow_work') { const T = towedEnt(E); if (T?.def.work) net.send({ t: 'act', id: T.id, what: T.def.work, on: !T.acts[T.def.work] }); else toast('Hitch a seed drill, sprayer or trailer first (T)'); }
+      else net.send({ t: 'act', id: E.id, what: seat.act, on: !E.acts[seat.act] });
+    }
     frame.fireWas = s.fire;
 
     // ---- turret + shooting (gunner)
@@ -674,7 +686,7 @@ export async function createSession(o) {
       const t = X.veh.rb.translation(), q = X.veh.rb.rotation();
       X.model.group.position.set(t.x, t.y, t.z);
       X.model.group.quaternion.set(q.x, q.y, q.z, q.w);
-      X.model.update(X.veh.look ? { ...X.veh.look(), acts: X.acts, t: performance.now() / 1000 } : { flame: X.veh.flame });
+      X.model.update(X.veh.look ? { ...X.veh.look(), acts: X.acts, load: X.load ?? 0, t: performance.now() / 1000 } : { flame: X.veh.flame });   // load 0..1: a produce trailer's heap (farming sets E.load)
       if (X.model.forks && X.def.forks) X.model.forks.position.y = X.def.forks.anchor[1] + X.veh.look().forks;
       if (!X.veh.local && X.model.turret && !(mySeat && mySeat[0] === X.id)) {
         const last = X.buf[X.buf.length - 1];
@@ -847,7 +859,8 @@ export async function createSession(o) {
       else if (carrying) hint = carrying.def.jetpack ? 'Take off the jetpack' : `Put down the ${carrying.def.name} (Shift: throw)`;
       else { const np = nearestProp(walker.feet); if (np) hint = np.def.jetpack ? 'Put on the jetpack' : `Pick up the ${np.def.name}`; }
       if (!hint) { const nd = nearestDoor(walker.feet); if (nd) hint = `F — ${nd.E.acts['door_' + nd.name] ? 'Close' : 'Open'} the ${nd.name === 'rear' ? 'back doors' : nd.name}`; }
-    } else if (E) hint = seat.act ? `Fire: ${seat.act === 'siren' ? 'siren and lights' : seat.act} ${E.acts[seat.act] ? 'off' : 'on'}` : mySeat[1] === 0 ? (hitchNear === 'on' ? 'T — Unhitch the trailer' : hitchNear ? `T — Hitch the ${hitchNear.def.name}` : null) : seat.gun ? 'Gunner — aim and fire' : 'Passenger — look around';
+    } else if (E) hint = seat.act === 'tow_work' ? (() => { const T = towedEnt(E); return T?.def.work ? `Fire: ${WORK[T.def.work] || 'work'} ${T.acts[T.def.work] ? 'off' : 'on'} · T — Unhitch` : hitchNear === 'on' ? 'T — Unhitch the trailer' : hitchNear ? `T — Hitch the ${hitchNear.def.name}` : 'Space / Shift — mower up / down'; })()
+      : seat.act ? `Fire: ${seat.act === 'siren' ? 'siren and lights' : seat.act} ${E.acts[seat.act] ? 'off' : 'on'}` : mySeat[1] === 0 ? (hitchNear === 'on' ? 'T — Unhitch the trailer' : hitchNear ? `T — Hitch the ${hitchNear.def.name}` : null) : seat.gun ? 'Gunner — aim and fire' : 'Passenger — look around';
     const markers = [];
     for (const P of people.values()) if (P.rider) { const g = P.rider.group.position; markers.push({ kind: P.pid === me ? 'me' : 'player', x: g.x, z: g.z, label: P.name, yaw: P.pid === me ? cam.yaw : 0 }); }
     for (const X of ents.values()) { if (X.isProp) continue; const t = X.veh.rb.translation(); markers.push({ kind: 'vehicle', vehicle: X.kind, x: t.x, z: t.z, label: X.def.name, busy: X.seats.some(p => p != null) }); }

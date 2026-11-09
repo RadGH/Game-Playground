@@ -55,6 +55,7 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
   // doors: a part with `door: '<name>'` is solid while closed; its `open` shape (a ramp, a lid swung up) is solid
   // while open. setDoor(name, open) swaps which of the two collides.
   const doors = new Map();     // name -> { closed: [colliders], open: [colliders], isOpen }
+  const tipParts = [];         // parts with `tip: true` (a tipping bed), turned about def.tip.pivot below
   for (const part of def.parts || []) {
     let d;
     if (part.box) d = RAPIER.ColliderDesc.cuboid(...part.box);
@@ -65,6 +66,7 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
     if (part.rot) d.setRotation(eulerQ(part.rot));
     const c = rw.createCollider(d, rb);
     colliders.push(c);
+    if (part.tip) tipParts.push({ c, part });
     if (part.door) {
       if (!doors.has(part.door)) doors.set(part.door, { closed: [], open: [], isOpen: false });
       const D = doors.get(part.door);
@@ -92,6 +94,7 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
     shape: new RAPIER.Ball(w.r * 0.92),
   }));
   const driven = wheels.filter(w => w.def.drive).length || 1;
+  const softTyre = Math.max(0, Math.min(1, def.tyre?.soft ?? 0));
   const pairs = [];   // anti-roll: wheels on the same axle
   for (const a of wheels) for (const b of wheels) if (a.i < b.i && a.axle === b.axle && a.side !== b.side) pairs.push([a, b]);
 
@@ -253,7 +256,8 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
       const relT = def.type === 'tank' ? sub(rel, cross(scale(up, dot(av, up)), r)) : rel;
       const vf = dot(rel, f), vs = dot(relT, s), vfT = dot(relT, f);
 
-      const surf = w.surface;
+      // lugged tyres (def.tyre.soft 0..1, the tractor) shrug off that share of a soft surface's grip loss and drag
+      const surf = softTyre && (w.surface.sink || 0) > 0 ? { ...w.surface, grip: 1 - (1 - (w.surface.grip ?? 1)) * (1 - softTyre), drag: 1 + ((w.surface.drag ?? 1) - 1) * (1 - softTyre) } : w.surface;
       const mu = (def.tyre.grip ?? 1.5) * (surf.grip ?? 1);
       const N = Math.max(Fs, 0);
       const maxF = mu * N;
@@ -569,7 +573,7 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
     self.steer = x[0] || 0;
     wheels.forEach((w, i) => { w.comp = x[1 + i * 2] ?? w.comp; w.spin = x[2 + i * 2] ?? w.spin; w.steer = w.def.steer ? self.steer * w.def.steer : 0; });
     const e = 1 + wheels.length * 2;
-    self.remoteForks = x[e] ?? 0; self.rotor = x[e + 1] ?? self.rotor; self.lever = x[e + 2] ?? self.lever; self.flame = x[e + 3] ?? 0;
+    self.remoteForks = x[e] ?? 0; if (def.mower) self.mower = self.remoteForks; self.rotor = x[e + 1] ?? self.rotor; self.lever = x[e + 2] ?? self.lever; self.flame = x[e + 3] ?? 0;
   };
   /** Index in state().x where anything the session appends (turret aim) starts. */
   self.extrasEnd = () => 1 + wheels.length * 2 + 4;
@@ -593,11 +597,20 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
   self.towing = null; self.towedBy = null;
   self.towPointWorld = () => def.tow ? self.toWorld(fromArr(def.tow)) : null;
   self.hitchPointWorld = () => def.hitch ? self.toWorld(fromArr(def.hitch)) : null;
+  // a vehicle with `towAny` (the tow truck) can also take any car with no tongue by its front bumper: the middle of the
+  // chassis box's front face. Its tow point sits higher than that, so hitching lifts the car's front wheels off the
+  // ground (an under-lift), and the towed car rolls on its back wheels like a trailer.
+  self.frontHitch = def.type === 'car' && !def.hitch ? [0, ch.p?.[1] ?? 0, (ch.p?.[2] ?? 0) + ch.hz] : null;
+  self.frontHitchWorld = () => self.frontHitch ? self.toWorld(fromArr(self.frontHitch)) : null;
+  self.canTow = (trailer) => !!(def.tow && trailer && trailer !== self && (trailer.def.hitch || (def.towAny && trailer.frontHitch)));
   self.hitch = (trailer) => {
-    if (!def.tow || !trailer?.def.hitch || self.towing || trailer.towedBy) return false;
-    const jd = RAPIER.JointData.spherical(fromArr(def.tow), fromArr(trailer.def.hitch));
+    if (!self.canTow(trailer) || self.towing || trailer.towedBy) return false;
+    const byFront = !trailer.def.hitch;
+    const jd = RAPIER.JointData.spherical(fromArr(def.tow), fromArr(byFront ? trailer.frontHitch : trailer.def.hitch));
     const joint = rw.createImpulseJoint(jd, rb, trailer.rb, true);
-    if (trailer.def.fifthWheel) joint.setContactsEnabled(false);   // a semi-trailer's nose rides over the tractor's back: those two never collide
+    // a semi-trailer's nose rides over the tractor's back, and a car on the under-lift sits right against it: those
+    // pairs never collide
+    if (trailer.def.fifthWheel || byFront) joint.setContactsEnabled(false);
     self.towing = { trailer, joint };
     trailer.towedBy = self;
     trailer.driver = true;        // a hitched trailer never parks itself to sleep
@@ -632,7 +645,7 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
     colliders.push(...fcs);
   }
   self.forkHeight = () => {
-    if (!self.forks) return 0;
+    if (!self.forks) return def.mower ? self.mower : 0;
     const lp = qrotInv(rb.rotation(), sub(self.forks.rb.translation(), rb.translation()));
     return lp.y - def.forks.anchor[1];
   };
@@ -644,6 +657,33 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
     if (input.lift) { F.rb.wakeUp(); rb.wakeUp(); }
   };
   phys.onTick(tickForks);
+  // --- tipping bed (produce trailer): every part with `tip: true` turns about the x axis through def.tip.pivot toward
+  // def.tip.angle (negative = nose up) while door def.tip.door is open, and back down when it shuts, at def.tip.speed
+  // rad/s. The colliders are moved a little each tick (never swapped in one go: a bed that appears tipped under a load
+  // shoves the crates through it), so the load is lifted and slides out the back. Runs on every copy, local or remote
+  // (the door state comes from the room's acts), so everyone's bed is where the model draws it.
+  self.tipAngle = 0;
+  if (def.tip && tipParts.length) {
+    const T = def.tip, [, py, pz] = T.pivot;
+    phys.onTick(dt => {
+      const want = doors.get(T.door)?.isOpen ? T.angle : 0;
+      if (self.tipAngle === want) return;
+      self.tipAngle += clamp(want - self.tipAngle, -(T.speed ?? 0.4) * dt, (T.speed ?? 0.4) * dt);
+      const a = self.tipAngle, c = Math.cos(a), s = Math.sin(a), q = eulerQ([a, 0, 0]);
+      for (const { c: col, part } of tipParts) {
+        const dy = part.p[1] - py, dz = part.p[2] - pz;
+        col.setTranslationWrtParent({ x: part.p[0], y: py + dy * c - dz * s, z: pz + dy * s + dz * c });
+        col.setRotationWrtParent(q);
+      }
+      rb.wakeUp();
+    });
+  }
+  // --- mower (tractor): a deck under the belly, 0 = raised .. 1 = down on the ground. No body of its own (it only
+  // cuts); input.lift +1 (Space) raises it, -1 (Shift) lowers it. It rides in the fork-height slot of state().x, so a
+  // remote copy draws it and look().forks reads it either way.
+  self.mower = 0;
+  self.mowerDown = () => self.mower;
+  if (def.mower) phys.onTick(dt => { if (self.local && input.lift) self.mower = clamp(self.mower - input.lift * (def.mower.speed ?? 1.4) * dt, 0, 1); });
   self.applyBump = (j, at) => { if (self.local) rb.applyImpulseAtPoint({ x: j[0], y: j[1], z: j[2] }, { x: at[0], y: at[1], z: at[2] }, true); };
   self.teleport = (p, yaw = 0) => {
     rb.setTranslation({ x: p[0], y: p[1], z: p[2] }, true);

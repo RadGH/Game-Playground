@@ -505,3 +505,216 @@ test('cars in the air: pitch tips the nose up / down (stick lean on a controller
   };
   assert.ok(nose(1) > 0.1 && nose(-1) < -0.1, `jeep nose ${nose(1).toFixed(2)} / ${nose(-1).toFixed(2)}`);
 });
+
+// ---- Expansion 1 M5: farm + work vehicles (tractor, seed drill, water bowser, produce trailer, tow truck, parcel van)
+const M5_DRIVEN = ['tractor', 'tow_truck', 'delivery_van'];
+for (const id of M5_DRIVEN) {
+  test(`${id}: settles on its wheels, drives to about its top speed, turns right without rolling, brakes`, () => {
+    const phys = makePhys({ size: 1536 });
+    const v = createVehicle(phys, def(id), { p: [0, 2, -680] });
+    v.driver = true; run(phys, 2.5);
+    assert.ok(up(v) > 0.97 && v.wheels.every(w => w.ground), `settled: up ${up(v)}`);
+    v.input.throttle = 1; run(phys, 16);
+    const top = def(id).engine.top;
+    assert.ok(v.forwardSpeed() > top * 0.8 && v.forwardSpeed() < top * 1.15, `top ${v.forwardSpeed()} vs ${top}`);
+    v.input.throttle = 0; v.input.brake = 1; run(phys, 6, () => { if (v.forwardSpeed() < top * 0.45) v.input.brake = 0; });
+    v.input.brake = 0;
+    let turned = 0;
+    run(phys, 3, () => { v.input.throttle = 0.6; v.input.steer = 1; turned += v.rb.angvel().y / 60; });
+    assert.ok(turned < -1.0, `turned right: ${turned} rad`);
+    assert.ok(up(v) > 0.6, `stays on its wheels in a turn: ${up(v)}`);
+    v.input.throttle = 0; v.input.steer = 0; v.input.brake = 1;
+    run(phys, 5, () => { if (v.speed() < 0.5) { v.input.brake = 0; v.input.handbrake = true; } });   // stop (brake held would reverse)
+    assert.ok(v.speed() < 0.5, `stopped: ${v.speed()}`);
+  });
+}
+
+for (const id of ['seed_drill', 'water_bowser', 'produce_trailer']) {
+  test(`${id}: parked on its own it settles level on its wheels and stays put`, () => {
+    const phys = makePhys();
+    const t = createVehicle(phys, def(id), { p: [0, 1.6, -100] });
+    run(phys, 3);
+    const p0 = t.rb.translation();
+    run(phys, 2);
+    const p1 = t.rb.translation();
+    assert.ok(t.wheels.every(w => w.ground || w.def.leg), 'all road wheels down');
+    assert.ok(up(t) > 0.97, `level: ${up(t)}`);
+    assert.ok(Math.hypot(p1.x - p0.x, p1.z - p0.z) < 0.05, 'stays put');
+    // the tongue rests at about the tractor's drawbar height (0.54 m), so hitching does not yank it up or down
+    const h = t.hitchPointWorld().y - phys.world.heightAt(0, -100);
+    assert.ok(h > 0.35 && h < 0.75, `tongue height ${h.toFixed(2)} m`);
+  });
+}
+
+// tractor + an implement: spawned lined up and hitched, pull it 8 s, turn, everything stays upright and joined
+function tractorWith(id, { mud = null, hill = null } = {}) {
+  const phys = makePhys({ size: 1024, mud, hill });
+  const T = def('tractor'), I = def(id);
+  const tractor = createVehicle(phys, T, { id: 1, p: [0, 1.5, -400] });
+  const imp = createVehicle(phys, I, { id: 2, p: [0, 1.4, -400 + T.tow[2] - I.hitch[2]] });
+  tractor.driver = true;
+  assert.ok(tractor.hitch(imp), `hitched the ${id}`);
+  run(phys, 2);
+  return { phys, tractor, imp };
+}
+const gapOf = (a, b) => { const p = a.towPointWorld(), q = b.def.hitch ? b.hitchPointWorld() : b.frontHitchWorld(); return Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z); };
+for (const id of ['seed_drill', 'water_bowser', 'produce_trailer']) {
+  test(`tractor pulls the ${id}: up to speed, through a turn, still on the drawbar, both upright`, () => {
+    const { phys, tractor, imp } = tractorWith(id);
+    tractor.input.throttle = 1; run(phys, 8);
+    assert.ok(tractor.forwardSpeed() > 8, `pulls it along: ${tractor.forwardSpeed()}`);
+    assert.ok(imp.speed() > 7, `${id} follows: ${imp.speed()}`);
+    let minUp = 1;
+    tractor.input.throttle = 0.7; tractor.input.steer = 0.8; run(phys, 4, () => { minUp = Math.min(minUp, up(imp), up(tractor)); });
+    assert.ok(gapOf(tractor, imp) < 0.15, `still on the drawbar: ${gapOf(tractor, imp)} m`);
+    assert.ok(minUp > 0.8, `upright through the turn: ${minUp}`);
+    tractor.input.steer = 0; tractor.input.throttle = 0; tractor.input.brake = 1;
+    run(phys, 5, () => { if (tractor.forwardSpeed() < 0.3) tractor.input.brake = 0; });
+    assert.ok(imp.speed() < 1, `stops with the tractor: ${imp.speed()}`);
+  });
+}
+
+test('tractor: strong: pulls the loaded produce trailer up a 1-in-6 slope at a steady crawl', () => {
+  // slope from z -380 upward (rise 1 m every 6 m)
+  const { phys, tractor, imp } = tractorWith('produce_trailer', { hill: (x, z) => (z > -380 ? (z + 380) / 6 : 0) });
+  // a full load: 1.6 t of produce in the bed (as a heavier body: the bed's mass doubled)
+  imp.rb.setAdditionalMass(1600, true);
+  tractor.input.throttle = 1; run(phys, 14);
+  const z = tractor.rb.translation().z;
+  assert.ok(z > -350, `climbed: z ${z.toFixed(1)}`);
+  assert.ok(tractor.forwardSpeed() > 2.5, `still climbing at ${tractor.forwardSpeed().toFixed(2)} m/s`);
+  assert.ok(up(imp) > 0.8 && gapOf(tractor, imp) < 0.2, 'trailer on the drawbar');
+});
+
+test('tractor: its lugged tyres keep most of their speed in mud, where the jeep loses a lot', () => {
+  const topIn = (id, mud) => {
+    const phys = makePhys({ size: 1024, mud });
+    const v = createVehicle(phys, def(id), { p: [0, 2, -400] });
+    v.driver = true; run(phys, 2);
+    v.input.throttle = 1; run(phys, 14);
+    return v.forwardSpeed();
+  };
+  const all = [-1000, 1000];
+  const tr = topIn('tractor', all) / topIn('tractor', null), jp = topIn('trail_jeep', all) / topIn('trail_jeep', null);
+  assert.ok(tr > 0.88, `tractor keeps ${Math.round(tr * 100)}% in mud`);
+  assert.ok(jp < tr - 0.08, `jeep keeps only ${Math.round(jp * 100)}%`);
+});
+
+test('tractor: Space raises and Shift lowers the mower; the deck position rides in the state the network sends', () => {
+  const phys = makePhys();
+  const t = createVehicle(phys, def('tractor'), { p: [0, 1.6, -100] });
+  t.driver = true; run(phys, 1);
+  assert.equal(t.mowerDown(), 0);
+  t.input.lift = -1; run(phys, 1.2); t.input.lift = 0;
+  assert.ok(t.mowerDown() > 0.99, `down: ${t.mowerDown()}`);
+  assert.ok(t.look().forks > 0.99, 'look() carries it');
+  const x = t.state().x;
+  // a remote copy reads it back from the extras
+  const phys2 = makePhys();
+  const r = createVehicle(phys2, def('tractor'), { p: [0, 1.6, -100], local: false });
+  r.applyExtras(x);
+  assert.ok(r.mowerDown() > 0.99 && r.look().forks > 0.99, 'remote copy has the deck down');
+  t.input.lift = 1; run(phys, 0.4); t.input.lift = 0;
+  assert.ok(t.mowerDown() > 0.2 && t.mowerDown() < 0.7, `half way: ${t.mowerDown()}`);
+  t.input.lift = 1; run(phys, 1); t.input.lift = 0;
+  assert.equal(t.mowerDown(), 0);
+});
+
+test('tow truck: lifts a sedan by its front bumper and tows it; front wheels off the ground; the jeep cannot', () => {
+  const phys = makePhys({ size: 1024 });
+  const TT = def('tow_truck'), S = def('sedan');
+  const truck = createVehicle(phys, TT, { id: 1, p: [0, 1.6, -400] });
+  const car = createVehicle(phys, S, { id: 2, p: [0, 1.0, -400 + TT.tow[2] - S.chassis.hz - 0.3] });
+  run(phys, 2);
+  assert.ok(car.frontHitch && !S.hitch, 'a sedan has no tongue, only a front bumper');
+  const jeep = createVehicle(phys, def('trail_jeep'), { id: 3, p: [20, 1.5, -400] });
+  assert.ok(!jeep.canTow(car), 'only a towAny vehicle takes a car by the bumper');
+  truck.driver = true;
+  assert.ok(truck.canTow(car) && truck.hitch(car), 'hitched');
+  run(phys, 2);
+  const fronts = car.wheels.filter(w => w.def.steer);
+  assert.ok(fronts.every(w => !w.ground), 'front wheels lifted clear');
+  assert.ok(car.wheels.filter(w => !w.def.steer).every(w => w.ground), 'back wheels roll on the road');
+  truck.input.throttle = 1; run(phys, 8);
+  assert.ok(truck.forwardSpeed() > 12 && car.speed() > 12, `tows it: truck ${truck.forwardSpeed()}, car ${car.speed()}`);
+  let minUp = 1;
+  truck.input.throttle = 0.6; truck.input.steer = 0.7; run(phys, 4, () => { minUp = Math.min(minUp, up(car), up(truck)); });
+  assert.ok(minUp > 0.8, `upright: ${minUp}`);
+  assert.ok(gapOf(truck, car) < 0.15, `still on the lift: ${gapOf(truck, car)} m`);
+  truck.unhitch(); truck.input.throttle = 0; truck.input.steer = 0; truck.input.brake = 1; run(phys, 5);
+  assert.ok(car.speed() < 1.5, `let go, it rolls to a stop: ${car.speed()}`);
+  // it still tows a trailer by the tongue like any truck
+  assert.ok(truck.canTow(createVehicle(phys, def('trailer_utility'), { id: 4, p: [40, 1.2, -400] })), 'trailers too');
+});
+
+test('produce trailer: shut, crates in the bed ride along; tipped (door `bed`), they slide out the back', async () => {
+  const { createProp, PROP_KINDS } = await import('../js/phys/props.js');
+  const { phys, tractor, imp } = tractorWith('produce_trailer');
+  tractor.input.brake = 1; run(phys, 1); tractor.input.brake = 0; tractor.input.handbrake = true;
+  const crates = [[-0.5, -1.6], [0.5, -1.6], [0, -0.6], [0, 0.6]].map(([x, z], i) => { const w = imp.toWorld({ x, y: 0.7, z }); return createProp(phys, PROP_KINDS.crate, { id: 20 + i, p: [w.x, w.y, w.z] }); });
+  run(phys, 1.5);
+  const inBed = c => { const l = imp.toLocal(c.rb.translation()); return Math.abs(l.x) < 0.95 && l.y > 0.3 && l.y < 1.4 && l.z > -2.3 && l.z < 1.45; };
+  assert.ok(crates.every(inBed), 'loaded');
+  let ok = true;
+  tractor.input.handbrake = false; tractor.input.throttle = 1; run(phys, 7, () => { ok &&= crates.every(inBed); });
+  tractor.input.throttle = 0.6; tractor.input.steer = 0.7; run(phys, 3, () => { ok &&= crates.every(inBed); });
+  tractor.input.steer = 0; tractor.input.throttle = 0; tractor.input.brake = 1; run(phys, 4, () => { ok &&= crates.every(inBed); if (tractor.forwardSpeed() < 0.3) { tractor.input.brake = 0; tractor.input.handbrake = true; } });
+  assert.ok(ok, 'the load stayed in the bed');
+  imp.setDoor('bed', true); run(phys, 4);
+  const out = crates.filter(c => { const l = imp.toLocal(c.rb.translation()); return l.z < -2.2; });
+  assert.ok(out.length >= 3, `tipped: ${out.length} of 4 crates slid out the back`);
+  assert.ok(up(imp) > 0.9 && up(tractor) > 0.9, 'nothing tipped over with it');
+});
+
+test('parcel van: crates ride inside with the doors shut; shut doors are walls; open, you step up into the back', async () => {
+  const { createProp, PROP_KINDS } = await import('../js/phys/props.js');
+  const { createWalker } = await import('../js/phys/walker.js');
+  const phys = makePhys({ size: 1024 });
+  const van = createVehicle(phys, def('delivery_van'), { id: 1, p: [0, 1.4, -400] });
+  van.driver = true; run(phys, 2);
+  const crates = [[0.45, -2.1], [-0.45, -2.1], [0, -1.0], [0.69, -1.0, 0.82]].map(([x, z, y = 0.3], i) => { const w = van.toWorld({ x, y, z }); return createProp(phys, PROP_KINDS.crate, { id: 20 + i, p: [w.x, w.y, w.z] }); });
+  run(phys, 1);
+  const inside = c => { const l = van.toLocal(c.rb.translation()); return Math.abs(l.x) < 0.9 && l.y > -0.1 && l.y < 2.1 && l.z > -2.62 && l.z < 1.9; };
+  assert.ok(crates.every(inside), 'loaded (one on the low shelf)');
+  let ok = true;
+  van.input.throttle = 1; run(phys, 9, () => { ok &&= crates.every(inside); });
+  assert.ok(van.forwardSpeed() > 18, `van at speed: ${van.forwardSpeed()}`);
+  van.input.throttle = 0; van.input.brake = 1; run(phys, 3, () => { ok &&= crates.every(inside); });
+  van.input.brake = 0; van.input.throttle = 0.6; van.input.steer = 0.8; run(phys, 3, () => { ok &&= crates.every(inside); });
+  van.input.steer = -0.8; run(phys, 3, () => { ok &&= crates.every(inside); });
+  assert.ok(ok, 'the parcels stayed in the van');
+  van.input.throttle = 0; van.input.steer = 0; van.input.brake = 1;
+  run(phys, 6, () => { if (van.speed() < 0.3) { van.input.brake = 0; van.input.handbrake = true; } });
+  for (const c of crates) c.dispose();
+  van.driver = false; run(phys, 1);
+  const walkIn = (from, to) => {
+    const f = van.toWorld({ x: from[0], y: 0, z: from[1] });
+    const me = createWalker(phys, { p: [f.x, phys.world.heightAt(f.x, f.z) + 0.1, f.z] });
+    run(phys, 0.4);
+    const into = van.toWorld({ x: to[0], y: 0, z: to[1] });
+    for (let i = 0; i < 60 * 5; i++) { const dx = into.x - me.feet[0], dz = into.z - me.feet[2], l = Math.hypot(dx, dz) || 1; me.input.mx = l > 0.2 ? dx / l : 0; me.input.mz = l > 0.2 ? dz / l : 0; phys.tick(); }
+    const l = van.toLocal({ x: me.feet[0], y: me.feet[1], z: me.feet[2] });
+    me.dispose();
+    return l;
+  };
+  const backShut = walkIn([0, -4.2], [0, -1.2]);
+  assert.ok(backShut.z < -2.6, `back doors shut: stopped outside (${backShut.z.toFixed(2)})`);
+  const sideShut = walkIn([-2.6, -0.7], [0.2, -0.7]);
+  assert.ok(sideShut.x < -0.95, `side door shut: stopped outside (${sideShut.x.toFixed(2)})`);
+  van.setDoor('rear', true); van.setDoor('side', true); run(phys, 0.3);
+  const back = walkIn([0, -4.2], [0, -1.2]);
+  assert.ok(back.y > -0.1 && back.z > -2.5, `back doors open: stepped up and in (${JSON.stringify(back)})`);
+  const side = walkIn([-2.6, -0.7], [0.2, -0.7]);
+  assert.ok(side.y > -0.1 && side.x > -0.9, `side door open: stepped up and in (${JSON.stringify(side)})`);
+});
+
+test('M5 vehicles: farm trailers carry their work switch, everything has a rear tow point, no words in the names', () => {
+  for (const id of ['seed_drill', 'water_bowser', 'produce_trailer']) {
+    assert.ok(/^door_[a-z]+$/.test(def(id).work), `${id} work switch is a door_* act the room lets a nearby driver flip`);
+    assert.ok(def(id).hitch && def(id).tow, `${id} hitches and chains`);
+  }
+  assert.equal(def('tractor').seats[0].act, 'tow_work');
+  assert.ok(def('tow_truck').towAny && def('tow_truck').seats[0].act === 'lights');
+  for (const id of ['tractor', 'tow_truck', 'delivery_van']) assert.ok(def(id).tow[2] < 0, `${id} tow point at the back`);
+  assert.deepEqual(def('delivery_van').parts.filter(p => p.door).map(p => p.door).sort(), ['rear', 'rear', 'side']);
+});

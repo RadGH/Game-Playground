@@ -53,7 +53,7 @@ async function noOverlap(page, sels) {
   }
   return boxes;
 }
-const HUD_PARTS = ['.rl-flagbox', '.rl-speed', '.rl-minimap', '.rl-menu-btn', '.rl-report-btn', '.rl-seathint'];
+const HUD_PARTS = ['.rl-flagbox', '.rl-gold', '.rl-speed', '.rl-minimap', '.rl-menu-btn', '.rl-report-btn', '.rl-seathint'];
 
 for (const [label, opts] of [['desktop', DESK], ['phone', PHONE]]) {
   test(`${label}: title, solo drive with HUD + minimap, menu, settings, how to drive, map + pin, report, rating`, async ({ browser }) => {
@@ -65,7 +65,27 @@ for (const [label, opts] of [['desktop', DESK], ['phone', PHONE]]) {
     // the name sticks
     await page.fill('#rl-name', 'Tester'); await page.locator('#rl-name').blur();
     expect((await page.evaluate(() => window.rlui.me().name))).toBe('Tester');
-    // solo in one tap
+    // the solo chips: County first and on by default, then Flag Run and Sandbox
+    expect(await page.locator('[data-solomode]').evaluateAll(b => b.map(x => [x.dataset.solomode, x.textContent, x.classList.contains('on')]))).toEqual([['county', 'County', true], ['flag', 'Flag Run', false], ['sandbox', 'Sandbox', false]]);
+    // County solo: a new player's profile — 200 gold on the HUD, in its own row under the top bar
+    await page.evaluate(() => { localStorage.removeItem('roverlands.profile'); localStorage.removeItem('roverlands.soloMode'); });
+    await page.click('[data-solo]');
+    await expect.poll(() => ui(page, s => s.screen)).toBe('game');
+    expect(await ui(page, s => [s.room.mode, s.gold, s.flag])).toEqual(['county', 200, null]);
+    await expect(page.locator('.rl-gold')).toHaveText('200');
+    await expect(page.locator('.rl-flagline')).toHaveText('Wayfare County');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('roverlands.profile')).owned.vehicles)).toEqual(['trail_jeep']);
+    await page.waitForTimeout(3800);                                         // the start banner goes away
+    await noOverlap(page, HUD_PARTS);
+    await shot(page, `${label}-county`);
+    // the room changes gold; the HUD follows (a solo buy goes through the page's own room)
+    await page.evaluate(() => window.rlui.net.send({ t: 'buy', item: 'hat:beanie' }));
+    await expect(page.locator('.rl-gold')).toHaveText('175');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('roverlands.profile')).gold)).toBe(175);
+    await page.click('.rl-menu-btn'); await page.click('[data-m=leave]');
+    await expect.poll(() => ui(page, s => s.screen)).toBe('title');
+    // Flag Run solo in one tap after picking its chip (remembered)
+    await page.click('[data-solomode=flag]');
     await page.click('[data-solo]');
     await expect.poll(() => ui(page, s => s.screen)).toBe('game');
     expect(await ui(page, s => [s.room.code, s.room.phase, s.flag.state])).toEqual(['SOLO', 'play', 'site']);
@@ -229,6 +249,7 @@ test('online: host, lobby (QR, options), invite link joins at once, Find a game,
 test('phone controls: no selection or callout, no stick where it does nothing, buttons in the corner, FLIP', async ({ browser }) => {
   for (const vp of [{ width: 402, height: 684 }, { width: 844, height: 390 }]) {
     const { ctx, page, errors } = await open(browser, { ...PHONE, viewport: vp });
+    await page.click('[data-solomode=flag]');
     await page.click('[data-solo]');
     await expect.poll(() => ui(page, s => s.screen)).toBe('game');
     const css = await page.evaluate(() => {

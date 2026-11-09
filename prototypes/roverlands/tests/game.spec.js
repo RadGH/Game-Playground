@@ -31,7 +31,8 @@ async function boot(page, url = SIMPLE) {
   await page.waitForFunction(() => window.roverlands?.world && !document.getElementById('boot'), null, { timeout: 120_000 });
   return errors;
 }
-async function playSolo(page) {
+async function playSolo(page, mode = 'flag') {
+  await page.locator(`[data-solomode=${mode}]`).click();          // County is the default chip since Expansion 1 M2
   await page.getByRole('button', { name: 'Play solo' }).click();
   await page.waitForFunction(() => window.gameEye.state().screen === 'game' && window.roverlands.session?.debug().ents.length > 0, null, { timeout: 90_000 });
 }

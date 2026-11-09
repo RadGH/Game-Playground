@@ -7,8 +7,9 @@
 //   import { createUI } from './ui/index.js';
 //   const ui = createUI({
 //     canvas,                         // the game's <canvas> (report pictures; pointer lock is released when a menu opens)
-//     prepare: async (seed, progress) => ({ sites, vehicles }),   // build the world for this seed (called before every game;
-//                                     //   progress(0..1) moves the loading bar). sites = world.sites, vehicles = vehicles.json
+//     prepare: async (seed, progress, map) => ({ sites, vehicles, shop }),   // build the world for this seed + map ('county' |
+//                                     //   'classic', js/net/places.js mapFor(mode); called before every game; progress(0..1)
+//                                     //   moves the loading bar). sites = world.sites, vehicles = vehicles.json, shop = data/shop.json
 //     onGame: (net, { solo, spectate, mode, seed }) => {},        // the game starts: drive! (net = the room)
 //     onLeave: () => {},              // the game ended (left, kicked, room gone): stop drawing it; the title is showing
 //     onFollow: pid|null => {},       // spectating: follow this player (null = free camera)
@@ -33,10 +34,12 @@
 //   ui.blocking()                     // true while any menu / screen is up (and for 250 ms after): ignore game input then
 //   ui.screen                         // 'title' | 'lobby' | 'loading' | 'game'
 //   ui.net  ui.me()  ui.state()       // the room, { name, look }, a plain snapshot for game-eye / tests
+//   ui.profile()                      // the newest saved profile the room sent (gold, owned…; Expansion 1 M2), or null
 // The UI itself handles Esc / Start (menu) and M / Back (map) while in a game, and listens to the room for the flag,
 // the run clock, pins, toasts, refusals ('deny' -> a toast), kicks and best times — the game does not need to.
 import { connect, serverAvailable, listRooms, lastRoom, forgetRoom } from '../../net/client.js';
 import { cleanCode } from '../../net/protocol.js';
+import { mapFor } from '../../net/places.js';
 import { createNav } from '../../../../knockabout/js/client/nav.js';
 import { qrSvg, joinUrl } from '../../../../tumblefair/js/client/qr.js';
 import { createWhatsNew } from '../../../../../shared/whats-new.js';
@@ -52,7 +55,7 @@ import { createMapModel, createMinimap, openMapScreen, pinColor } from './map.js
 import { openLookEditor } from './look-editor.js';
 
 const CSS = ['../../../css/roverlands.css', '../../../../../shared/whats-new.css'];
-const MODES = { flag: { name: 'Flag Run', blurb: 'Drive out, grab the flag, bring it home. Fastest time wins.' }, sandbox: { name: 'Sandbox', blurb: 'Every vehicle parked around. Drive anything, anywhere.' } };
+const MODES = { county: { name: 'County', blurb: 'The big map: drive anywhere, earn gold, buy vehicles and clothes. Best with friends.' }, flag: { name: 'Flag Run', blurb: 'Drive out, grab the flag, bring it home. Fastest time wins.' }, sandbox: { name: 'Sandbox', blurb: 'Every vehicle parked around. Drive anything, anywhere.' } };
 export const CONTROLS = [
   ['Drive / walk', 'W A S D', 'Left stick (steer) + RT gas / LT brake', 'Stick + GAS / BRAKE'],
   ['Look around', 'Mouse (click to grab it)', 'Right stick', 'Drag on the right side'],
@@ -81,12 +84,13 @@ export function createUI(opts = {}) {
   const me = createMe();
   const history = createHistory();
   const model = createMapModel();
-  const S = { net: null, solo: false, spectate: false, flagSites: [], sites: null, flag: null, run: null, pins: new Map(), names: {}, markers: {}, follow: null, flagOverride: null, entered: false, online: false };
+  const S = { profile: null, net: null, solo: false, spectate: false, flagSites: [], sites: null, flag: null, run: null, pins: new Map(), names: {}, markers: {}, follow: null, flagOverride: null, entered: false, online: false };
   const news = createWhatsNew({ url: new URL('../../../data/changelog.json', import.meta.url), key: 'roverlands', title: "What's new" });
 
   // ------------------------------------------------------------------------------------------ fixed chrome: corner + HUD
   const hud = el('div', 'rl-hud'); hud.hidden = true;
   hud.innerHTML = `<div class="rl-tl"><div class="rl-flagbox"><div class="rl-flagline"></div><div class="rl-clock"></div></div>
+    <div class="rl-gold" hidden title="Gold"><i aria-hidden="true"></i><b>0</b></div>
     <div class="rl-speed" hidden><b>0</b><span>km/h</span><i></i></div></div>
     <div class="rl-seathint" hidden></div><div class="rl-toasts"></div><div class="rl-banner" hidden></div>
     <div class="rl-spectate" hidden></div><div class="rl-netdot" title="Connection"></div>`;
@@ -167,6 +171,7 @@ export function createUI(opts = {}) {
     let text;
     if (S.flagOverride) text = S.flagOverride;
     else if (room.mode === 'sandbox') text = 'Sandbox — drive anything';
+    else if (room.mode === 'county') text = 'Wayfare County';
     else if (!S.flag) text = 'Flag Run';
     else {
       const f = S.flag;
@@ -178,6 +183,12 @@ export function createUI(opts = {}) {
     line.textContent = text;
     box.classList.toggle('carry', S.flag?.state === 'carried' && S.flag?.by === S.net?.you);
   }
+  function drawGold() {
+    const g = hud.querySelector('.rl-gold');
+    g.hidden = !S.profile || S.spectate;
+    if (S.profile) g.querySelector('b').textContent = Number(S.profile.gold || 0).toLocaleString();
+  }
+  const shopName = id => vehicles.find(v => v.id === id)?.name || String(id || '').replace(/^[a-z]+:/, '').replace(/_/g, ' ');
   function drawClock() {
     const c = hud.querySelector('.rl-clock'), R = S.run, room = S.net?.room;
     if (!room || room.mode !== 'flag' || !R) { c.textContent = ''; return; }
@@ -213,6 +224,12 @@ export function createUI(opts = {}) {
       }
     });
     net.on('reset', () => { S.flagOverride = null; if (screen === 'game') banner('New run', 'Everything is back at home.'); });
+    net.on('profile', m => {
+      S.profile = m.profile; drawGold();
+      if (screen !== 'game') return;
+      if (m.gold > 0) toast(`+${m.gold} gold${m.why ? ' · ' + m.why : ''}`, 'gold');
+      else if (m.why === 'buy') toast(`Bought: ${shopName(m.item)}`, 'gold');
+    });
     net.on('pin', m => { if (m.p) S.pins.set(m.pid, { pid: m.pid, x: m.p[0], z: m.p[1] }); else S.pins.delete(m.pid); });
     net.on('toast', m => toast(m.text));
     net.on('deny', m => { if (m.why) toast(m.why, 'deny'); });
@@ -245,11 +262,11 @@ export function createUI(opts = {}) {
     if (busy) return; busy = true;
     const L = loading('Building the world…');
     try {
-      const seed = defaultSeed, w = (await prepare(seed, f => L.progress(f))) || {};
+      const seed = defaultSeed, w = (await prepare(seed, f => L.progress(f), mapFor(mode))) || {};
       if (L.cancelled) return;
       if (w.vehicles) vehicles = Array.isArray(w.vehicles) ? w.vehicles : w.vehicles.vehicles || vehicles;
       const cur = me.get(), flagId = store.get('roverlands.soloFlag', 'random');
-      const net = await connect({ online: false, create: { mode, seed, flagId, start: true }, name: cur.name, look: cur.look, sites: w.sites || {}, vehicles: w.vehicles || vehicles });
+      const net = await connect({ online: false, create: { mode, seed, flagId, start: true }, name: cur.name, look: cur.look, sites: w.sites || {}, vehicles: w.vehicles || vehicles, shop: w.shop || {} });
       S.solo = true; S.spectate = false; S.online = false; useNet(net);
       L.close();
       enterGame({ prepared: true });
@@ -262,7 +279,9 @@ export function createUI(opts = {}) {
     const L = loading(create ? 'Making a room…' : spectate ? `Joining room ${code} to watch…` : `Joining room ${code}…`);
     try {
       const cur = me.get();
-      const net = await connect({ online: true, create, code, spectate, name: cur.name, look: cur.look });
+      // signed in: a one-time ticket says whose saved profile (gold, vehicles) this is; a guest's is kept by this device
+      const ticket = acct.on ? await acct.account.ticket('roverlands').catch(() => null) : null;
+      const net = await connect({ online: true, create, code, spectate, name: cur.name, look: cur.look, ticket });
       if (L.cancelled) { net.close(); return; }
       S.solo = false; S.spectate = spectate; S.online = true; useNet(net);
       L.close();
@@ -277,7 +296,7 @@ export function createUI(opts = {}) {
   }
   const history_replace = u => { try { window.history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } catch { /* fine */ } };
   function useNet(net) {
-    S.net = net; S.flag = null; S.run = null; S.pins.clear(); S.entered = false; S.leaving = false; S.flagOverride = null;
+    S.net = net; S.flag = null; S.run = null; S.profile = net.last?.profile?.profile || null; S.pins.clear(); S.entered = false; S.leaving = false; S.flagOverride = null;
     S.names = Object.fromEntries((net.room?.players || []).map(p => [p.pid, p.name]));
     // what the room said while connect() was still settling (js/net/client.js net.last)
     S.flag = net.last?.flag || null; S.run = net.last?.run || null;
@@ -289,16 +308,17 @@ export function createUI(opts = {}) {
     S.entered = true;
     if (!prepared) {
       const L = loading('Building the world…');
-      try { await prepare(net.room.seed, f => L.progress(f)); } catch (e) { console.error(e); }
+      try { await prepare(net.room.seed, f => L.progress(f), mapFor(net.room.mode)); } catch (e) { console.error(e); }
       L.close();
       if (S.net !== net) return;
     }
     layers.closeAll();
     screen = 'game'; hud.hidden = false;
     touch.show(isTouch() && !S.spectate);
-    drawFlag(); drawSpectate();
+    drawFlag(); drawSpectate(); drawGold();
     try { onGame(net, { solo: S.solo, spectate: S.spectate, mode: net.room.mode, seed: net.room.seed }); } catch (e) { console.error('[roverlands] onGame', e); }
     if (net.room.mode === 'flag' && !S.spectate) banner('Flag Run', `Grab the flag at ${siteName(net.room.flagId)} and bring it home.`, 4000);
+    else if (net.room.mode === 'county' && !S.spectate) banner('Wayfare County', 'Drive anywhere. Jobs and shops open soon.', 3500);
     else if (!S.spectate) banner('Sandbox', 'Every vehicle is yours to try.', 3000);
   }
   function endGame(toTitle = true) {
@@ -306,7 +326,7 @@ export function createUI(opts = {}) {
     S.leaving = true;
     if (net) { try { net.close(); } catch { /* closed */ } }
     const was = screen === 'game';
-    S.net = null; S.entered = false; S.solo = false; S.spectate = false;
+    S.net = null; S.entered = false; S.solo = false; S.spectate = false; S.profile = null;
     hud.hidden = true; touch.show(false); rating.close();
     if (was) { try { onLeave(); } catch (e) { console.error('[roverlands] onLeave', e); } }
     showTitle();
@@ -317,6 +337,8 @@ export function createUI(opts = {}) {
   // ------------------------------------------------------------------------------------------ title
   let titleRec = null, online = false;
   serverAvailable().then(ok => { online = ok; if (screen === 'title') drawTitle(); });
+  /** The solo mode chip that is on (County first, and the default for a new player). */
+  const soloModeNow = () => { const m = store.get('roverlands.soloMode', 'county'); return MODES[m] ? m : 'county'; };
   function showTitle() {
     layers.closeAll();
     screen = 'title'; hud.hidden = true;
@@ -326,10 +348,10 @@ export function createUI(opts = {}) {
   }
   function drawTitle() {
     if (!titleRec || titleRec.closed) return;
-    const node = titleRec.el, cur = me.get(), soloMode = store.get('roverlands.soloMode', 'flag');
+    const node = titleRec.el, cur = me.get(), soloMode = soloModeNow();
     node.innerHTML = `<div class="rl-title-wrap">
       <h1 class="rl-logo">Roverlands</h1>
-      <p class="rl-tagline">Drive anywhere. Bring the flag home.</p>
+      <p class="rl-tagline">Drive anywhere. Work for gold, race for the flag.</p>
       <div class="rl-panel rl-mecard"><img class="rl-face" src="${portrait(cur.look)}" alt="">
         <div class="rl-me"><label class="rl-lbl" for="rl-name">Your name</label><input id="rl-name" class="rl-input" maxlength="14" value="${esc(cur.name)}" autocomplete="off" data-nav="1">
         <button class="rl-btn small" data-look>Edit look</button></div></div>
@@ -348,7 +370,7 @@ export function createUI(opts = {}) {
     name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); });
     node.onclick = e => {
       const t = e.target;
-      if (t.closest('[data-solo]')) return playSolo(store.get('roverlands.soloMode', 'flag'));
+      if (t.closest('[data-solo]')) return playSolo(soloModeNow());
       const sm = t.closest('[data-solomode]'); if (sm) { store.set('roverlands.soloMode', sm.dataset.solomode); return drawTitle(); }
       if (t.closest('[data-look]')) return editLook();
       if (t.closest('[data-host]')) return hostDialog();
@@ -361,7 +383,7 @@ export function createUI(opts = {}) {
   }
   async function editLook() { await openLookEditor({ layers, nav, me, account: acct }); if (screen === 'title') drawTitle(); if (screen === 'lobby') drawLobby(); }
   function hostDialog() {
-    let mode = store.get('roverlands.hostMode', 'flag'), pub = store.get('roverlands.hostPublic', false), flagId = 'random';
+    let mode = store.get('roverlands.hostMode', 'county'), pub = store.get('roverlands.hostPublic', false), flagId = 'random';
     const rec = modal('', { kind: 'host' });
     const panel = rec.el.querySelector('.rl-panel');
     const draw = () => {
@@ -462,7 +484,7 @@ export function createUI(opts = {}) {
       ${inviteBlock(room)}
       <div class="rl-panel"><h3>Drivers <span class="rl-note">${drivers.length}</span></h3><div class="rl-plist">${drivers.map(row).join('')}</div>
         ${watchers.length ? `<h3>Watching</h3><div class="rl-plist">${watchers.map(row).join('')}</div>` : ''}</div>
-      <div class="rl-panel"><h3>Mode</h3><div class="rl-row wrap">${Object.entries(MODES).map(([id, m]) => opt('mode', id, m.name, room.mode === id)).join('')}</div>
+      <div class="rl-panel"><h3>Mode</h3><div class="rl-row wrap">${Object.entries(MODES).filter(([id]) => mapFor(id) === mapFor(room.mode)).map(([id, m]) => opt('mode', id, m.name, room.mode === id)).join('')}</div>
         <p class="rl-note">${esc(MODES[room.mode]?.blurb || '')}</p>
         <h3>Who can join</h3><div class="rl-row wrap">${opt('public', true, 'Public', room.public)}${opt('public', false, 'Invite only', !room.public)}</div>
         ${room.mode === 'flag' ? `<h3>Flag site</h3><div class="rl-row wrap">${opt('flagId', 'random', 'Random', room.flagPick === 'random')}${flags.map(f => opt('flagId', f.id, f.name, room.flagPick === f.id)).join('')}</div>` : ''}
@@ -669,7 +691,8 @@ export function createUI(opts = {}) {
     openMenu, closeMenu, openMap, showTitle, leave, toast,
     blocking: () => layers.blocking() || performance.now() - lastClosed < 250,
     get screen() { return screen; }, get net() { return S.net; }, me: () => me.get(),
-    state: () => ({ screen, layers: layers.stack.map(l => l.kind), room: S.net?.room ? { code: S.net.room.code, phase: S.net.room.phase, mode: S.net.room.mode, you: S.net.you, host: S.net.room.host, players: S.net.room.players.map(p => ({ pid: p.pid, name: p.name, spec: !!p.spec })) } : null, flag: S.flag, run: S.run, net: S.net?.status || null, touch: touch.shown }),
+    profile: () => S.profile,
+    state: () => ({ gold: S.profile ? S.profile.gold : null, screen, layers: layers.stack.map(l => l.kind), room: S.net?.room ? { code: S.net.room.code, phase: S.net.room.phase, mode: S.net.room.mode, you: S.net.you, host: S.net.room.host, players: S.net.room.players.map(p => ({ pid: p.pid, name: p.name, spec: !!p.spec })) } : null, flag: S.flag, run: S.run, net: S.net?.status || null, touch: touch.shown }),
     // tests + debugging
     _layers: layers, _nav: nav, playSolo, goOnline,
   };

@@ -30,9 +30,10 @@ function paint() {
 }
 paint();
 
+const SHOP = await fetch(new URL('../../../data/shop.json', import.meta.url)).then(r => r.json()).catch(() => ({}));
 const ui = createUI({
   canvas: cv, vehicles: VEH, defaultSeed: 7,
-  prepare: async (seed, progress) => { for (let i = 1; i <= 4; i++) { progress(i / 4); await new Promise(r => setTimeout(r, 60)); } ui.setWorld({ size: SIZE, sites: SITES, mapImage: mapImage() }); return { sites: SITES, vehicles: VEH }; },
+  prepare: async (seed, progress) => { for (let i = 1; i <= 4; i++) { progress(i / 4); await new Promise(r => setTimeout(r, 60)); } ui.setWorld({ size: SIZE, sites: SITES, mapImage: mapImage() }); return { sites: SITES, vehicles: VEH, shop: SHOP }; },
   onGame: (net, info) => { playing = { net, info, a: 0 }; window.devGame = playing; },
   onLeave: () => { playing = null; },
   getDebug: () => ({ stand: 'dev page', pos: playing ? [Math.cos(playing.a) * 60, 0, Math.sin(playing.a) * 60] : null }),

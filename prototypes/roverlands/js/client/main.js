@@ -1,12 +1,14 @@
 // Roverlands: boot, the 3D view, and the glue between the screens (js/client/ui) and one drive (js/game/session.js).
 //
 //   index.html -> main.js: renderer + scene, Rapier, the title fly-over, then the UI decides when a game starts.
-//   prepare(seed)  builds the world for a room's seed (the same seed builds the same world on every machine)
+//   prepare(seed, progress, map)  builds the world for a room's seed + map ('county' for County rooms, 'classic' for
+//                  Flag Run + Sandbox — js/net/places.js mapFor); the same seed + map builds the same world everywhere
 //   onGame(net)    starts a session on that world; onLeave() ends it.
 // window.roverlands / window.gameEye.state() for tests and Claude's game-eye.
 import * as THREE from 'three';
 import RAPIER from '../../../../vendor/rapier/rapier.mjs';
 import { generateWorld } from '../world/worldgen.js';
+import { mapFor } from '../net/places.js';
 import { createSimpleView } from './simple-view.js';
 import { createUI } from './ui/index.js';
 import { createSession } from '../game/session.js';
@@ -28,18 +30,19 @@ const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 2200);
 let scene = new THREE.Scene();
 
 const defs = (await (await fetch('data/vehicles.json')).json()).vehicles;
+const shop = await fetch('data/shop.json').then(r => r.json()).catch(() => ({}));     // solo: the room prices from it
 const rapierReady = RAPIER.init();
 const lookReady = loadLookData();
-let world = null, view = null, worldSeed = null, session = null, composer = null;
+let world = null, view = null, worldSeed = null, worldMap = null, session = null, composer = null;
 const sounds = await createSounds({});
 
 let ui = null;
-async function buildWorld(seed, progress = () => {}) {
-  if (worldSeed === seed && world) return world;
+async function buildWorld(seed, progress = () => {}, map = 'classic') {
+  if (worldSeed === seed && worldMap === map && world) return world;
   progress(0.05);
   await new Promise(r => setTimeout(r, 0));
-  world = generateWorld({ seed });
-  worldSeed = seed;
+  world = generateWorld({ seed, map });       // until the county map lands, worldgen ignores `map` (the classic world)
+  worldSeed = seed; worldMap = map;
   progress(0.55);
   scene = new THREE.Scene();
   view = null;
@@ -59,10 +62,10 @@ async function buildWorld(seed, progress = () => {}) {
 
 ui = createUI({
   canvas, vehicles: defs, defaultSeed: 7,
-  prepare: async (seed, progress) => { await rapierReady; await lookReady; await buildWorld(seed, progress); return { sites: world.sites, vehicles: defs }; },
+  prepare: async (seed, progress, map) => { await rapierReady; await lookReady; await buildWorld(seed, progress, map); return { sites: world.sites, vehicles: defs, shop }; },
   onGame: async (net, info) => {
     await rapierReady; await lookReady;
-    if (worldSeed !== net.room.seed) await buildWorld(net.room.seed);
+    if (worldSeed !== net.room.seed || worldMap !== mapFor(net.room.mode)) await buildWorld(net.room.seed, undefined, mapFor(net.room.mode));
     session?.dispose();
     sounds.unlock();
     session = await createSession({ THREE, RAPIER, renderer, scene, camera, world, view, net, defs, input, settings: () => ui.settings(), spectate: !!info?.spectate, sounds,
@@ -79,7 +82,7 @@ function glInfo() { try { const gl = renderer.getContext(); const d = gl.getExte
 const input = createInput(canvas, { touch: () => ui.touchState(), settings: () => ui.settings() });
 ui.onSettings?.(s => { sounds.setVolume(s.volume ?? 0.8); view?.setQuality?.(s.quality); });
 
-// a world behind the title straight away (the default seed — most games are played on it)
+// a world behind the title straight away (the default seed; the classic world, whose flag sites the Host dialog lists)
 rapierReady.then(() => buildWorld(7)).then(() => { bootEl.remove(); ui.setFlagSites?.(world.sites.flags.map(f => ({ id: f.id, name: f.name }))); }).catch(e => { bootEl.textContent = 'Could not build the world: ' + (e?.message || e); console.error(e); });
 
 // ----------------------------------------------------------------------------------------------------- frame loop

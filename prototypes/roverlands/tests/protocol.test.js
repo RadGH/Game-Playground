@@ -6,13 +6,14 @@ import { validate, parseFrame, createBuckets, cleanCode, newCode, cleanName, cle
 
 const ENT = { id: 3, p: [1, 2, 3], q: [0, 0, 0, 1], v: [0, 1, 0], w: [0, 0, 0], x: [0.1, 2, 3] };
 const GOOD = {
-  hello: { v: 1, token: 'a'.repeat(24) }, create: { mode: 'flag', public: true, seed: 7, flagId: 'f1', start: true, name: 'Ann', look: { race: 'elf' } },
+  hello: { v: 1, token: 'a'.repeat(24), device: 'd'.repeat(24) }, create: { mode: 'flag', public: true, seed: 7, flagId: 'f1', start: true, name: 'Ann', look: { race: 'elf' } },
   join: { code: 'ABCD', spectate: true }, leave: {}, me: { name: 'Bo' }, opt: { key: 'public', value: true }, start: {}, kick: { pid: 2 }, votekick: { pid: 2, on: false },
   pos: { me: { p: [1, 2, 3], yaw: 1.2, a: 3, on: 4, rel: [0, 1, 0], ryaw: 0.3, seat: [4, 0], rag: 1 }, ents: [ENT] },
   seat: { id: 1, seat: 0 }, unseat: { thrown: 1 }, spawn: { kind: 'trail_jeep', p: [0, 1, 0], yaw: 0 }, own: { id: 1 }, give: { id: 1, to: 2 },
   bump: { id: 1, j: [100, 0, 0], at: [1, 1, 1] }, break: { obj: 99, dir: [1, 0, 0], speed: 12 }, flag: { act: 'take', p: [0, 0, 0] },
   fire: { id: 1, p: [0, 0, 0], d: [0, 0, 1], kind: 'turret_light' }, horn: { id: 1 }, act: { id: 1, what: 'siren', on: true }, cut: { cells: [1, 2, 3] }, crash: { id: 1, v: [12, -3, 0] }, pin: { p: [10, -20] }, rate: { what: 'trail_jeep', up: true, reasons: ['grippy'], note: 'nice' },
   reset: {}, ping: { c: 123 },
+  buy: { item: 'top:hoodie' }, go: { place: 'sky', at: [0, 900, 0] }, summon: { vehicle: 'dirtbike', p: [3, 1, 3], yaw: 0.5 },
 };
 
 test('every message type has a good example that passes', () => {

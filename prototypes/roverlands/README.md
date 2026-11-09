@@ -163,6 +163,15 @@ gas/brake and steer unless noted. Fire = left click / RT; F = Y on a controller.
   `drop()`). Reconnects by itself with the tab's token and gets the same seat back; remembers the tab's room so a
   refresh rejoins (`lastRoom()`). `serverAvailable()`, `listRooms()`.
 
+* **Expansion 1 M2 — co-op backbone** (spec: docs/PLAN.md "Net contract additions, Expansion 1 M2"): every player has a
+  saved **profile** (gold, owned vehicles / clothes / items / kits, look, job levels, achievements — `js/game/profile.js`),
+  kept on the server per account or device (`server/profiles.mjs`, `<data>/profiles.json`) and in localStorage
+  `roverlands.profile` solo; the room is the only thing that changes it (`buy` priced from `data/shop.json`, `grant` /
+  `payJob` for job referees — each helper gets the whole pay). Every player and body has a **place** (`js/net/places.js`:
+  county, sandbox, moon, station, sky) and the room only tells you about yours; `go` moves you; `summon` calls one owned
+  vehicle within 25 m. New mode **County** (first on the title) builds `generateWorld({ seed, map: 'county' })`. The HUD
+  shows gold on its own row under the flag box.
+
 ### The server (`server/`)
 * `main.mjs` — http + https (the playground's self-signed cert, gamepads need a secure page) + WebSocket `/ws` on one
   port each. `GET /status` (`server: 'roverlands'`, build, rooms, players, bad/limited frame counts), `/healthz`,

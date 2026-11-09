@@ -106,7 +106,7 @@ export function isEnt(e) {
 // 'a|b' = either. A message's `rate` is how many a second it may come, `burst` how many in a row.
 export const CLIENT_MSGS = Object.freeze({
   // ---- the front desk (server/hub.js; the loopback answers the same way)
-  hello:   { fields: { v: 'int', token: '?str:64', ticket: '?str:200' }, rate: 2, burst: 4 },
+  hello:   { fields: { v: 'int', token: '?str:64', ticket: '?str:200', device: '?str:64' }, rate: 2, burst: 4 },   // device: this browser's lasting id (a guest's profile key)
   create:  { fields: { mode: 'str:10', public: '?bool', start: '?bool', seed: '?int', flagId: '?str:40', name: '?str:40', look: '?look' }, rate: 0.5, burst: 3 },
   join:    { fields: { code: 'str:8', spectate: '?bool', name: '?str:40', look: '?look' }, rate: 1, burst: 6 },
   leave:   { fields: {}, rate: 1, burst: 3 },
@@ -134,6 +134,10 @@ export const CLIENT_MSGS = Object.freeze({
   rate:    { fields: { what: 'str:32', up: 'bool', reasons: '?list:8', note: '?str:400' }, rate: 0.5, burst: 4 },
   reset:   { fields: { flagId: '?str:40' }, rate: 0.5, burst: 2 },                       // host: a new run
   ping:    { fields: { c: 'num' }, rate: 2, burst: 6 },
+  // ---- Expansion 1 M2: the profile, places, summoning (docs/EXPANSION-1.md "Contracts (added)")
+  buy:     { fields: { item: 'str:48' }, rate: 2, burst: 4 },                              // buy one thing from data/shop.json
+  go:      { fields: { place: 'str:10', at: '?v3' }, rate: 1, burst: 3 },                   // move to another place (county, sky, moon…)
+  summon:  { fields: { vehicle: 'str:32', p: 'v3', yaw: '?num' }, rate: 1, burst: 3 },      // call an owned vehicle to a spot near you
 });
 
 function typeOk(v, type) {
@@ -184,4 +188,4 @@ export function createBuckets(now) {
     if (s.n < 1) return false; s.n -= 1; return true;
   } };
 }
-export const MODES = Object.freeze(['flag', 'sandbox']);
+export const MODES = Object.freeze(['county', 'flag', 'sandbox']);

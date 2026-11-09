@@ -2,10 +2,13 @@
 // creating + joining by code, seats, ownership handing over, bumps relayed to the owner only, a broken object told
 // once, the flag taken -> carried -> captured, a leaving owner's bodies going to the host, a dropped line getting its
 // seat back, the public list, the static allow-list, /status, and the solo loopback speaking the same protocol.
+// Expansion 1 M2: two players in a County room — profiles by device, buy + summon, riding in a friend's summoned
+// vehicle, a job step paying both, a player on the Moon told nothing of the county, and the profile kept across a
+// dropped line, a brand-new connection from the same device, and the server's profiles.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +29,7 @@ test.before(async () => {
   dir = mkdtempSync(join(tmpdir(), 'roverlands-net-'));
   writeFileSync(join(dir, 'sites.json'), JSON.stringify(SITES)); writeFileSync(join(dir, 'veh.json'), JSON.stringify(VEH));
   proc = spawn(process.execPath, [join(GAME, 'server/main.mjs'), '--port', String(PORT), '--host', '127.0.0.1', '--data', join(dir, 'data'), '--build', 'nettest'],
-    { env: { ...process.env, ROVERLANDS_TEST_SITES: join(dir, 'sites.json'), ROVERLANDS_TEST_VEHICLES: join(dir, 'veh.json') }, stdio: ['ignore', 'pipe', 'pipe'] });
+    { env: { ...process.env, ROVERLANDS_TEST_SITES: join(dir, 'sites.json'), ROVERLANDS_TEST_VEHICLES: join(dir, 'veh.json'), ROVERLANDS_TEST_HOOKS: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let out = ''; proc.stdout.on('data', d => { out += d; }); proc.stderr.on('data', d => { out += d; });
   await until(() => out.includes('roverlands nettest on'), 8000, 'server start');
 });
@@ -159,4 +162,82 @@ test('solo: the loopback speaks the same protocol (create, start, seat, state, f
   net.send({ t: 'pos', me: { p: [30, 1, 0], yaw: 0, seat: [1, 0] }, ents: [{ id: 1, p: [30, 1, 0], q: Q }] });
   await until(() => got.find(m => m.t === 'run' && m.phase === 'go'), 1000, 'solo run');
   net.close();
+});
+
+test('co-op backbone: two players, profiles, buy + summon, shared pay, places, profile kept', async () => {
+  const pay = async body => (await (await fetch(ROOT + 'internal/test/pay', { method: 'POST', body: JSON.stringify(body) })).json()).paid;
+  const DEV_A = 'device-ann-0000000001', DEV_B = 'device-bo-00000000002';
+  const a = await client({ name: 'Ann', device: DEV_A, create: { mode: 'county', seed: 7 } });
+  assert.equal(a.room.mode, 'county');
+  const b = await client({ name: 'Bo', device: DEV_B, code: a.room.code });
+  // both see the same room: each other on the roster (in the county), the same parked vehicles
+  const roster = await a.wait('room', m => m.players.length === 2);
+  assert.deepEqual(roster.players.map(p => p.place), ['county', 'county']);
+  assert.deepEqual(a.ents().map(e => e.id), b.ents().map(e => e.id));
+  // each has their own profile: 200 gold and the Trail Jeep
+  for (const n of [a, b]) { await until(() => n.lastOf('profile') || n.last.profile, 4000, 'profile'); const p = (n.lastOf('profile') || n.last.profile).profile; assert.equal(p.gold, 200); assert.deepEqual(p.owned.vehicles, ['trail_jeep']); }
+  a.send({ t: 'start' });
+  await b.wait('room', m => m.phase === 'play');
+  a.send({ t: 'pos', me: { p: [0, 0, 0], yaw: 0 } }); b.send({ t: 'pos', me: { p: [4, 0, 4], yaw: 0 } });
+  await b.wait('state', m => m.players?.[a.you]);
+  // a job step by both of them: each gets the whole amount
+  assert.deepEqual((await pay({ code: a.room.code, at: [1, 0, 1], gold: 300, why: 'Field sown' })).sort(), [a.you, b.you].sort());
+  for (const n of [a, b]) assert.equal((await n.wait('profile', m => m.gold === 300)).profile.gold, 500);
+  // a buys a dirtbike (only a hears about it) and calls it
+  a.send({ t: 'buy', item: 'dirtbike' });
+  const bought = await a.wait('profile', m => m.why === 'buy');
+  assert.equal(bought.profile.gold, 150); assert.ok(bought.profile.owned.vehicles.includes('dirtbike'));
+  await sleep(100); assert.ok(!b.got.some(m => m.t === 'profile' && m.why === 'buy'));
+  a.send({ t: 'summon', vehicle: 'trail_jeep', p: [60, 1, 0] });
+  assert.match((await a.wait('deny', m => m.what === 'summon')).why, /nearer/);
+  a.send({ t: 'summon', vehicle: 'dirtbike', p: [3, 1, 0], yaw: 0 });
+  const sum = await a.wait('summoned');
+  const row = (await b.wait('ents', m => m.list.some(e => e.id === sum.id))).list.find(e => e.id === sum.id);
+  assert.equal(row.kind, 'dirtbike'); assert.equal(row.owner, a.you); assert.deepEqual(row.pose.p, [3, 1, 0]);
+  // a drives it, b climbs on the back
+  a.send({ t: 'seat', id: sum.id, seat: 0 });
+  b.send({ t: 'seat', id: sum.id, seat: 1 });
+  await a.wait('ents', m => { const e = m.list.find(x => x.id === sum.id); return e && e.seats[0] === a.you && e.seats[1] === b.you; });
+  // a job step far away, done WITH that bike: both riders are paid
+  a.send({ t: 'pos', me: { p: [200, 1, 0], yaw: 0, seat: [sum.id, 0] }, ents: [{ id: sum.id, p: [200, 1, 0], q: Q }] });
+  await b.wait('state', m => m.ents?.[sum.id]?.p[0] === 200);
+  assert.deepEqual((await pay({ code: a.room.code, at: [900, 0, 900], vehicle: sum.id, gold: 25, why: 'Delivery' })).sort(), [a.you, b.you].sort());
+  assert.equal((await b.wait('profile', m => m.why === 'Delivery')).profile.gold, 525);
+  // b goes to the Moon (test hooks open it): told nothing of the county any more
+  b.send({ t: 'unseat' });
+  b.send({ t: 'go', place: 'moon', at: [0, 2, 0] });
+  await b.wait('go', m => m.place === 'moon');
+  assert.deepEqual(b.lastOf('ents').list, [], 'no county vehicles on the Moon');
+  await a.wait('room', m => m.players.find(p => p.pid === b.you)?.place === 'moon');
+  const mark = b.got.length;
+  for (let i = 0; i < 5; i++) { a.send({ t: 'pos', me: { p: [210 + i, 1, 0], yaw: 0, seat: [sum.id, 0] }, ents: [{ id: sum.id, p: [210 + i, 1, 0], q: Q }] }); await sleep(60); }
+  a.send({ t: 'break', obj: 33, dir: [1, 0, 0], speed: 8 });
+  await a.wait('broken', m => m.objs.includes(33));
+  await sleep(150);
+  const after = b.got.slice(mark);
+  assert.ok(!after.some(m => m.t === 'state' && (m.ents?.[sum.id] || m.players?.[a.you])), "a's bike and a are not sent to the Moon");
+  assert.ok(!after.some(m => m.t === 'broken'), 'nor what a breaks');
+  // back home: the county again, with the bike where a left it
+  b.send({ t: 'go', place: 'county' });
+  await b.wait('go', m => m.place === 'county');
+  const full = await b.wait('state', m => m.full && m.ents?.[sum.id]);
+  assert.equal(full.ents[sum.id].p[0], 214);
+  // a dropped line comes back with the same profile
+  const pidB = b.you, markR = b.got.length;
+  b.drop();
+  await until(() => b.got.slice(markR).some(m => m.t === 'profile' && m.profile.gold === 525), 6000, 'profile after reconnect');
+  assert.equal(b.you, pidB, 'the same player');
+  // a brand-new connection from b's device (a new tab: a new token) finds the same profile
+  const code = a.room.code;
+  b.close();
+  const b2 = await client({ name: 'Bo', device: DEV_B, code });
+  assert.notEqual(b2.you, null);
+  await until(() => b2.lastOf('profile') || b2.last.profile, 4000, 'profile on a new connection');
+  const p2 = (b2.lastOf('profile') || b2.last.profile).profile;
+  assert.equal(p2.gold, 525); assert.deepEqual(p2.owned.vehicles, ['trail_jeep']);
+  // and the server keeps it on disk (profiles.json, written within a couple of seconds)
+  const file = join(dir, 'data', 'profiles.json');
+  await until(() => { try { const j = JSON.parse(readFileSync(file, 'utf8')); return j['dev:' + DEV_A]?.rover?.gold === 175 && j['dev:' + DEV_B]?.rover?.gold === 525; } catch { return false; } }, 8000, 'profiles.json');
+  assert.ok(existsSync(file));
+  a.close(); b2.close();
 });

@@ -72,7 +72,7 @@ generous). Pay goes to every player in the job vehicle or within 30 m of the ste
 
 ### Phone (M4)
 `js/client/ui/phone.js`: one full-height panel styled as a phone (phone-first: it IS the screen on a phone). Apps:
-Garage, Wardrobe, Items, Jobs, Map, Achievements, Settings. Key P / controller Back-hold / phone button on the HUD.
+Garage, Wardrobe, Items, Jobs, Map, Achievements, Settings. Key P / controller LB (built M4; Back is the map) / phone button on the HUD.
 Summon = `{ t:'summon', vehicle }` → the room places it on the nearest road/flat spot within 25 m, removes your previous
 summoned one if empty (one summoned vehicle per player at a time, plus anything you are driving).
 

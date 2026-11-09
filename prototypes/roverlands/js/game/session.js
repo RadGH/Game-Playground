@@ -164,7 +164,19 @@ export async function createSession(o) {
   function syncRoom(room) {
     hostPid = room.host;
     for (const p of room.players) if (!p.spec) personFor(p.pid);
+    // a new look (the phone's Wardrobe, M4): rebuild that person's body, keep where it stands
+    for (const p of room.players) { const P = people.get(p.pid); if (P?.rider && p.look && JSON.stringify(p.look) !== JSON.stringify(P.look)) reLook(P, p.look); }
     for (const pid of [...people.keys()]) if (!room.players.some(p => p.pid === pid)) { people.get(pid)?.rider?.dispose(); people.delete(pid); }
+  }
+  async function reLook(P, look) {
+    P.look = look;
+    const want = JSON.stringify(look);
+    let R; try { R = await createRider(avatarOf(look)); } catch (e) { console.warn('[roverlands] rider', e); return; }
+    if (JSON.stringify(P.look) !== want || people.get(P.pid) !== P || !P.rider) { R.dispose(); return; }
+    const old = P.rider;
+    R.group.position.copy(old.group.position); R.group.quaternion.copy(old.group.quaternion); R.group.visible = old.group.visible;
+    R.group.add(nameTag(P.name, P.pid === me));            // the name tag is the group's last child (the seat code hides it)
+    scene.add(R.group); P.rider = R; old.dispose();
   }
   function nameTag(text, mine) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 64;
@@ -530,7 +542,7 @@ export async function createSession(o) {
         else {
           const ns = nearestSeat(walker.feet);
           if (ns) { pendingSeat = [ns.E.id, ns.i]; net.send({ t: 'seat', id: ns.E.id, seat: ns.i }); }
-          else { const np = nearestProp(walker.feet); if (np) { if (np.owner === me) pickUp(np); else { pendingPick = np.id; net.send({ t: 'own', id: np.id }); } } }
+          else { const np = nearestProp(walker.feet); if (np) { if (np.owner === me) pickUp(np); else { pendingPick = np.id; net.send({ t: 'own', id: np.id }); } } else o.nearSpot?.(walker.feet)?.use(); }
         }
       }
       if (carrying?.def.jetpack) carrying.veh.flame = walker.thrusting;
@@ -859,6 +871,7 @@ export async function createSession(o) {
       else if (carrying) hint = carrying.def.jetpack ? 'Take off the jetpack' : `Put down the ${carrying.def.name} (Shift: throw)`;
       else { const np = nearestProp(walker.feet); if (np) hint = np.def.jetpack ? 'Put on the jetpack' : `Pick up the ${np.def.name}`; }
       if (!hint) { const nd = nearestDoor(walker.feet); if (nd) hint = `F — ${nd.E.acts['door_' + nd.name] ? 'Close' : 'Open'} the ${nd.name === 'rear' ? 'back doors' : nd.name}`; }
+      if (!hint) hint = o.nearSpot?.(walker.feet)?.hint || null;      // a shop door (M4: js/client/main.js)
     } else if (E) hint = seat.act === 'tow_work' ? (() => { const T = towedEnt(E); return T?.def.work ? `Fire: ${WORK[T.def.work] || 'work'} ${T.acts[T.def.work] ? 'off' : 'on'} · T — Unhitch` : hitchNear === 'on' ? 'T — Unhitch the trailer' : hitchNear ? `T — Hitch the ${hitchNear.def.name}` : 'Space / Shift — mower up / down'; })()
       : seat.act ? `Fire: ${seat.act === 'siren' ? 'siren and lights' : seat.act} ${E.acts[seat.act] ? 'off' : 'on'}` : mySeat[1] === 0 ? (hitchNear === 'on' ? 'T — Unhitch the trailer' : hitchNear ? `T — Hitch the ${hitchNear.def.name}` : null) : seat.gun ? 'Gunner — aim and fire' : 'Passenger — look around';
     const markers = [];
@@ -892,6 +905,8 @@ export async function createSession(o) {
   }
   /** Tests / debug: put me (on foot) somewhere. */
   function teleport(x, z) { if (mySeat) standUp(true); walker?.enable([x, world.heightAt(x, z) + 0.2, z]); }
-  return { phys, frame, hud, debug, dispose, cam, teleport, ents, people, get mySeat() { return mySeat; }, get walker() { return walker; }, standUp, toast };
+  return { phys, frame, hud, debug, dispose, cam, teleport, ents, people, get mySeat() { return mySeat; }, get walker() { return walker; }, standUp, toast,
+    /** M4 (the phone's Garage): how high a vehicle's middle rests above the ground, and its definition. */
+    restLift: kind => (defOf[kind] ? restLift(defOf[kind]) : 1), defOf: kind => defOf[kind] || null };
 }
 export function fmtTime(ms) { const s = ms / 1000; const m = Math.floor(s / 60); return `${m}:${(s - m * 60).toFixed(1).padStart(4, '0')}`; }

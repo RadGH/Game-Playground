@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRoomCore, memoryProfiles } from '../js/net/room-core.js';
 import { PLACES, homePlace, mapFor, mapOfPlace, sharesView, goRefusal, payees, PAY_RANGE, SUMMON_RANGE } from '../js/net/places.js';
-import { newProfile } from '../js/game/profile.js';
+import { newProfile, stripLook } from '../js/game/profile.js';
 
 const SITES = { home: { x: 0, z: 0, r: 20 }, flags: [{ id: 'f1', x: 400, z: 0, name: 'Red Rock Gap' }], pads: [{ x: 5, z: 0, yaw: 0, vehicle: 'trail_jeep' }, { x: 10, z: 0, yaw: 0, vehicle: 'dirtbike' }] };
 const VEHICLES = [{ id: 'trail_jeep', name: 'Trail Jeep', seats: [{}, {}, {}] }, { id: 'dirtbike', name: 'Dirtbike', seats: [{}, {}] }, { id: 'tank', name: 'Tank', seats: [{}, {}] }];
@@ -73,7 +73,8 @@ test('the profile reaches its owner on join; a watcher gets none and makes none'
   const R = room(); const a = R.join('Ann');
   assert.equal(R.last(a, 'profile').profile.gold, 200);
   assert.deepEqual(R.last(a, 'profile').profile.owned.vehicles, ['trail_jeep']);
-  assert.deepEqual(R.last(a, 'profile').profile.look, { race: 'elf', seed: 1 }, 'a new profile starts with the look the player came in with');
+  // (County rooms wear owned clothes only, M4: the look's unowned / missing pieces become the starting clothes)
+  assert.deepEqual(R.last(a, 'profile').profile.look, stripLook({ race: 'elf', seed: 1 }, newProfile()).look, 'a new profile starts with the look the player came in with');
   const w = R.join('Wes', { spectate: true });
   assert.equal(R.last(w, 'profile'), null);
   assert.equal(R.profiles.all.has('dev:Wes'), false);
@@ -211,7 +212,7 @@ test('a reset clears summoned vehicles; a rejoin keeps the same profile; the loo
   assert.ok(!R.core.ents.has(id));
   R.core.grant(a, 100, 'x');
   R.core.message(a, { t: 'me', look: { race: 'dwarf', seed: 4 } });
-  assert.deepEqual(profiles.all.get('dev:Ann').look, { race: 'dwarf', seed: 4 });
+  assert.deepEqual(profiles.all.get('dev:Ann').look, stripLook({ race: 'dwarf', seed: 4 }, newProfile()).look);
   R.core.disconnect(a);
   const back = R.join('Ann');
   assert.equal(back, a); assert.equal(R.last(a, 'profile').profile.gold, 300);

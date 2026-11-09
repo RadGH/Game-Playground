@@ -301,6 +301,57 @@ Referee API for later milestones (job referees, M4+): `core.grant(pid, gold, why
 within 30 m of the step, in a place that sees it, no watchers — each gets the WHOLE amount (`places.js payees`).
 Test hook: env `ROVERLANDS_TEST_HOOKS=1` opens every place and adds `POST /internal/test/pay`.
 
+## Net contract additions, Expansion 1 M4 "Phone, gold, shops, wardrobe, job registry" (2026-11-09) — nothing above changes meaning
+Spec: docs/EXPANSION-1.md M4 + "Phone". Code: `js/game/jobs/registry.js` (jobs: levels, unlocks, hidden jobs, pay, upgrades,
+the checklist, where "Start" points), `js/game/achievements.js` (check / record / view, the hidden rule),
+`js/game/profile.js` (`stripLook`, `ownedIn`, `CLOTHING_SLOTS`), `js/game/summon-spot.js` (the Garage's spot finder),
+`js/net/room-core.js`; screens `js/client/ui/phone.js`, `js/client/ui/shop.js`; `js/client/thumbs.js`, `js/client/shop-signs.js`.
+Tests: `tests/m4.test.js` (node), `tests/phone.spec.js` (Playwright). The room is handed `jobs` (data/jobs.json) and
+`achievements` (data/achievements.json): the server reads both (and re-reads them every 30 s), solo play passes them
+through `connect({ jobs, achievements })` -> the loopback.
+
+Client → server, added:
+* `{ t:'upgrade', id }` buy a job upgrade (ids unique across data/jobs.json). Refusals `deny what:'upgrade'`: "There is no
+  such upgrade." / "You have not found that job yet." (hidden job not revealed) / "You already have that upgrade." /
+  "You need N more gold." Kept in `profile.jobs[jobId].upgrades` forever. Rate 2/s.
+* `{ t:'stats', metres }` metres DRIVEN (as the driver) since the last report; the page sends one every ~10 s. The room
+  clamps it to 0 .. 120 m/s × the seconds since the last report (the first report may cover 10 s), adds it to
+  `profile.stats.metres` (`moon_metres` on the Moon), and notes every city whose box (`sites.cities[]`: id, x, z, hx, hz)
+  you are standing in (`profile.seen.cities`). Rate 0.25/s, burst 2.
+* `{ t:'me', look }` in a **County** room: the look is worn with OWNED clothes only — never refused: every piece in a
+  clothing slot (`hat top bottom shoes cape accessory decor`) the player does not own (`owned.clothes` 'slot:id') is
+  swapped for one they do (hat / cape / accessory / decor -> 'none'; top / bottom / shoes -> the starting tshirt / jeans /
+  sneakers, or the first owned one), colours kept; a look with no `wear` (the seed's own clothes) gets the plain owned
+  set. Face marks, ears, the face, hair, skin and every colour are free. The same on join. `profile.look` keeps the worn
+  look. Flag Run and Sandbox rooms keep the old free looks.
+
+Server → client, added:
+* `{ t:'ach', ids }` achievements just earned (the profile that follows / came with it has them in `ach`). The room checks
+  after every grant (event `job_paid`, + `coop_pay` when more than one player was paid, + `job_done` from jobDone), buy
+  (`bought_vehicle` / `bought_rocket` / `bought_clothes` / `bought_<kind>`), summon (`summoned`), go (`place_<place>`)
+  and stats report; counts (`gold`, `cities`, `metres`…) are read from the profile. An achievement that is the `reveal` of
+  a hidden job marks that job found (`profile.seen.jobs`).
+* `{ t:'look', look, stripped: ['slot:id'] }` (County) the room swapped those pieces out of your look; `net.last.look`.
+* `{ t:'profile', …, why, gold, item?, job?, level?, first?, ach? }`: `why: 'upgrade'` (with `item` + `job`), `why: 'stats'`
+  (a quiet refresh after a stats report), a job level paid has `job`, `level`, `first: true` the first time.
+
+Referee API, added: `core.jobDone(pid, jobId, level, { at, vehicle, place, gold })` -> `{ ok, paid: [pids] }` |
+`{ ok: false, why }` ("Finish level N-1 first."). Refused when that level is not unlocked for `pid`. Otherwise every payee
+(the same rule as `payJob`: in the job vehicle or within 30 m of `at`, default `pid`'s position; `pid` always included)
+gets the level's pay (`gold`, else `registry.levelPay`: the level's `pay`, the job's `pay.base`, the sum of `steps`, else
+50) with `why` "<Job> · <level title>"; the level is RECORDED for each payee who has it unlocked (each player's own
+progress; a friend helping on a level they have not reached is paid but their ladder does not move). `core.award(pid,
+event)` runs the achievement check by hand (later referees: `{ when: 'fire_out' }`, `{ when: 'patient' }`…).
+
+Levels (registry): level 1 is always open; level N opens once N-1 is done once; `profile.jobs[id] = { level, done,
+upgrades, best }` (`level` = the highest unlocked). Hidden jobs (`hidden: 'Requires: …'`, `reveal: <achievement id>` or
+`'found'`) show as `???` + their `hidden` line until the reveal achievement is earned or the job is done once.
+
+The phone and the shops are client-only screens over these messages (README "Phone + shops"). Keys: **P** / controller
+**LB** / the phone button beside the gold; at a shop door **E** (controller X, phone ENTER) — the seat hint says
+"E — Open the Dealer". (EXPANSION-1.md's "controller Back-hold" became LB: Back is the map, and a press-and-hold is slow
+to find; LB was the one free button.)
+
 ## World contract additions (2026-10-25, world agent) — nothing above changes meaning
 Full detail in `js/world/README-world.md`; the header of `js/world/worldgen.js` is the reference.
 * **`y` is the BASE** of every object (where it meets the ground). The collider centre is `y + lift`, with

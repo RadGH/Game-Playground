@@ -25,10 +25,21 @@
 //   core.payJob({ place, at, vehicle, gold, why }) -> pids paid (everyone in the job vehicle or within 30 m of the step)
 //   core.launch(pid)                               the rocket flew: the Moon and the station open for this player (M11)
 //
+// Expansion 1 M4: `jobs` (data/jobs.json, js/game/jobs/registry.js) and `achievements` (data/achievements.json,
+// js/game/achievements.js). `upgrade` buys a job upgrade; `stats` adds driven metres (rate-limited and capped by the time
+// since the last report) and notes the cities you are in; after every grant, buy, summon, place change, stats report and
+// job level the room checks achievements and sends `{ t:'ach', ids }`. In County rooms a look is worn only with clothes
+// the player owns: `me` / join strip the rest (js/game/profile.js stripLook) and tell the owner `{ t:'look', look, stripped }`.
+//   core.jobDone(pid, jobId, level, { at, vehicle, place, gold }) -> { ok, paid: [pids] } | { ok: false, why }
+//       a job referee says level `level` of `jobId` was done by `pid`: every payee (in the job vehicle / within 30 m) gets
+//       the level's pay; the level is recorded for each one who had it unlocked (their own progress, co-op rule 3)
+//
 // `send(pid, msg)` delivers one message object to one player. `report(kind, data)` is the insights log (never a name,
 // token or address). `bests` is a plain object { 'seed:site': ms } shared across rooms (the server saves it).
 import { SUMMON_RANGE, homePlace, mapFor, sharesView, goRefusal, payees } from './places.js';
-import { newProfile, cleanProfile, shopTable, owns, applyBuy, applyGrant } from '../game/profile.js';
+import { newProfile, cleanProfile, shopTable, owns, applyBuy, applyGrant, stripLook } from '../game/profile.js';
+import { jobTable, levelRefusal, levelDone, levelPay, applyUpgrade } from '../game/jobs/registry.js';
+import { achTable, check as achCheck, record as achRecord } from '../game/achievements.js';
 import { MODES, MIN_RUN_MS, MAX_PLAYERS, MAX_WATCHERS, MAX_ENTS, MAX_SPAWNED_EACH, SEAT_RANGE, FLAG_RANGE, GONE_RUN_MS, GONE_LOBBY_MS, cleanName, cleanLook, cleanText, cleanReasons } from './protocol.js';
 
 /** vehicles.json in any of its shapes -> { kind: { name, seats } }. */
@@ -58,7 +69,7 @@ export function memoryProfiles() {
 }
 
 export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId = null, public: pub = false, now = () => Date.now(), rand = null,
-  sites = {}, vehicles = {}, bests = {}, report = () => {}, send = () => {}, profiles = null, shop = {}, openPlaces = false } = {}) {
+  sites = {}, vehicles = {}, bests = {}, report = () => {}, send = () => {}, profiles = null, shop = {}, openPlaces = false, jobs = {}, achievements = {} } = {}) {
   const rng = rand || makeRng((seed * 2654435761) ^ code.charCodeAt(0));
   const kinds = vehicleTable(vehicles);
   const home = sites.home && Number.isFinite(sites.home.x) ? { x: sites.home.x, z: sites.home.z, r: sites.home.r || 20 } : { x: 0, z: 0, r: 20 };
@@ -67,6 +78,9 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
   const opts = { mode: MODES.includes(mode) ? mode : 'flag', public: !!pub, flagPick: flagId && flagId !== 'random' ? String(flagId) : 'random' };
   const store = profiles || memoryProfiles();
   const prices = shopTable(typeof shop === 'function' ? shop() : shop);
+  const jobT = jobTable(typeof jobs === 'function' ? jobs() : jobs), achT = achTable(typeof achievements === 'function' ? achievements() : achievements);
+  const cities = (sites.cities || []).filter(c => c && typeof c.id === 'string' && Number.isFinite(c.x) && Number.isFinite(c.z));
+  const STATS_MAX_SPEED = 120;        // m/s: driven metres a report may add per second since the last one (a rocket car tops ~70)
   const base = () => homePlace(opts.mode);      // where this room's parked vehicles, the flag and newcomers are
 
   const players = new Map();          // pid -> { pid, token, name, look, spec, connected, goneAt, me, meAt, fresh, seat: [id, i] | null, joinedAt, place, profileKey, profile, launched }
@@ -139,7 +153,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     for (const p of players.values()) if (token && p.token === token) {           // the same browser, back after a drop
       p.connected = true; p.goneAt = null; emptySince = null;
       if (name != null) p.name = uniqueName(cleanName(name) || p.name, p);
-      if (look) p.look = cleanLook(look) || p.look;
+      if (look) p.look = wearable(p, cleanLook(look)) || p.look;
       pickHost(); resync(p.pid); syncRoom();
       return { pid: p.pid, back: true };
     }
@@ -151,7 +165,9 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     p.profileKey = profileKey || (token ? 'tok:' + token : 'pid:' + p.pid);
     if (!spec) {           // a watcher has no use for one (and does not make one in the store)
       p.profile = store.get(p.profileKey, p.look);
-      if (!p.profile.look && p.look) { p.profile.look = p.look; store.changed(p.profileKey); }
+      if (opts.mode === 'county' && p.look) { const r = stripLook(p.look, p.profile); p.look = r.look; p.strippedAtJoin = r.stripped; }
+      // the profile keeps the look worn (in County: the stripped one)
+      if (p.look && (!p.profile.look || (opts.mode === 'county' && JSON.stringify(p.profile.look) !== JSON.stringify(p.look)))) { p.profile.look = p.look; store.changed(p.profileKey); }
     }
     p.name = uniqueName(cleanName(name) || (spec ? 'Watcher' : 'Driver'), p);
     players.set(p.pid, p); emptySince = null;
@@ -159,6 +175,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     pickHost();
     if (!hadHost && host != null) for (const e of ents.values()) if (e.owner == null) e.owner = host;
     resync(p.pid); syncRoom();
+    if (p.strippedAtJoin?.length) { to(p.pid, { t: 'look', look: p.look, stripped: p.strippedAtJoin }); delete p.strippedAtJoin; }
     return { pid: p.pid };
   }
   function uniqueName(n, self) {
@@ -301,6 +318,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     const e = putDown(p, msg.vehicle, msg.p, msg.yaw ?? 0, { spawnedBy: 0, summonedBy: p.pid });
     syncEnts();
     to(p.pid, { t: 'summoned', id: e.id, vehicle: e.kind });
+    award(p, { when: 'summoned' }, true);
     report('summon', { vehicle: e.kind });
   }
 
@@ -311,23 +329,101 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     const r = applyBuy(p.profile, prices, itemId);
     if (!r.ok) return deny(p.pid, 'buy', r.why, { item: itemId });
     store.changed(p.profileKey);
-    to(p.pid, profileMsg(p, { why: 'buy', item: itemId, gold: -r.price }));
+    const when = r.row.kind === 'vehicles' ? ['bought_vehicle', ...(itemId === 'rocket' ? ['bought_rocket'] : [])] : r.row.kind === 'clothes' ? 'bought_clothes' : 'bought_' + r.row.kind;
+    const ach = award(p, { when });
+    to(p.pid, profileMsg(p, { why: 'buy', item: itemId, gold: -r.price, ...(ach.length ? { ach } : {}) }));
     report('buy', { item: itemId, price: r.price });
   }
+  /** Buy a job upgrade (data/jobs.json): gold taken, kept forever, it changes how that job plays. */
+  function upgrade(p, upId) {
+    if (p.spec || !p.profile) return deny(p.pid, 'upgrade', 'Watchers cannot buy things.');
+    const r = applyUpgrade(p.profile, jobT, upId);
+    if (!r.ok) return deny(p.pid, 'upgrade', r.why, { item: upId });
+    store.changed(p.profileKey);
+    to(p.pid, profileMsg(p, { why: 'upgrade', item: upId, job: r.job.id, gold: -r.price }));
+    report('buy', { item: 'upgrade:' + upId, price: r.price });
+  }
+  /**
+   * Achievements earned by an event (or by the profile as it now stands): recorded, and the job they reveal marked as
+   * found. -> the ids added. `tell`: send the profile + the ids now (callers that send a profile message anyway pass the
+   * ids in it instead).
+   */
+  function award(p, event, tell = false) {
+    if (!p?.profile || !achT.length) return [];
+    const added = achRecord(p.profile, achCheck(p.profile, event, achT, { jobs: jobT }), now());
+    if (!added.length) return added;
+    for (const job of jobT.values()) if (job.hidden && job.reveal && added.includes(job.reveal) && !p.profile.seen.jobs.includes(job.id)) p.profile.seen.jobs.push(job.id);
+    store.changed(p.profileKey);
+    to(p.pid, { t: 'ach', ids: added });
+    if (tell) to(p.pid, profileMsg(p, { ach: added }));
+    for (const id of added) report('ach', { id });
+    return added;
+  }
   /** Pay one player (a job referee calls this). -> the gold actually paid. */
-  function grant(pid, amount, why = '') {
+  function grant(pid, amount, why = '', { events = [], extra = {} } = {}) {
     const p = players.get(pid);
     if (!p || p.spec || !p.profile) return 0;
     const r = applyGrant(p.profile, amount);
     if (!r.ok) return 0;
     store.changed(p.profileKey);
-    to(pid, profileMsg(p, { why: String(why || '').slice(0, 60), gold: r.amount }));
+    const ach = award(p, { when: ['job_paid', ...events] });
+    to(pid, profileMsg(p, { why: String(why || '').slice(0, 60), gold: r.amount, ...extra, ...(ach.length ? { ach } : {}) }));
     return r.amount;
   }
+  const payeesOf = ({ place, at, vehicle }) => payees({ players: [...players.values()].map(p => ({ pid: p.pid, place: p.place, spec: p.spec, seat: p.seat, pos: posOf(p) })), at, vehicle, place });
   /** Pay a job step to everyone in the job vehicle or within 30 m of it — each gets the whole amount. -> pids paid. */
   function payJob({ place = base(), at = null, vehicle = null, gold, why = '' }) {
-    const list = [...players.values()].map(p => ({ pid: p.pid, place: p.place, spec: p.spec, seat: p.seat, pos: posOf(p) }));
-    return payees({ players: list, at, vehicle, place }).filter(pid => grant(pid, gold, why) > 0);
+    const list = payeesOf({ place, at, vehicle });
+    return list.filter(pid => grant(pid, gold, why, { events: list.length > 1 ? ['coop_pay'] : [] }) > 0);
+  }
+  /**
+   * A job referee: level `level` of `jobId` was done by `pid`. Everyone paid with them (in the job vehicle / within 30 m)
+   * gets the level's pay (or `gold`); each one who has that level unlocked gets it recorded too. -> { ok, paid } | { ok: false, why }.
+   */
+  function jobDone(pid, jobId, level, { at = null, vehicle = null, place = null, gold = null } = {}) {
+    const p = players.get(pid), job = jobT.get(jobId);
+    if (!p || p.spec || !p.profile) return { ok: false, why: 'Nobody to pay.' };
+    const why = levelRefusal(p.profile, jobT, jobId, level);
+    if (why) return { ok: false, why };
+    const pay = Number.isFinite(gold) ? gold : levelPay(job, level), title = job.levels.find(l => l.n === level)?.title || '';
+    const list = payeesOf({ place: place || p.place, at: at || posOf(p), vehicle });
+    if (!list.includes(pid)) list.unshift(pid);
+    const paid = [];
+    for (const q of list) {
+      const P = players.get(q); if (!P?.profile) continue;
+      const r = levelDone(P.profile, jobT, jobId, level);
+      if (r.ok) store.changed(P.profileKey);
+      const amount = grant(q, pay, `${job.name}${title ? ' · ' + title : ''}`, { events: ['job_done', ...(list.length > 1 ? ['coop_pay'] : [])], extra: { job: jobId, level, ...(r.ok && r.first ? { first: true } : {}) } });
+      if (amount > 0 || r.ok) paid.push(q);
+    }
+    report('job', { job: jobId, level, players: paid.length });
+    return { ok: true, paid };
+  }
+  /** Driven metres from a client (rate-limited by protocol.js, capped by the time since the last report) + city visits. */
+  function stats(p, msg) {
+    if (p.spec || !p.profile || phase !== 'play') return;
+    const t = now(), since = p.statsAt ? Math.min(60, (t - p.statsAt) / 1000) : 10;
+    p.statsAt = t;
+    const m = Math.max(0, Math.min(msg.metres, since * STATS_MAX_SPEED));
+    const S = p.profile.stats;
+    if (m > 0) { const key = p.place === 'moon' ? 'moon_metres' : 'metres'; S[key] = Math.round(((S[key] || 0) + m) * 10) / 10; }
+    const at = posOf(p);
+    if (at && cities.length && p.place === 'county') for (const c of cities) {
+      if (Math.abs(at[0] - c.x) <= (c.hx || 150) && Math.abs(at[2] - c.z) <= (c.hz || 150)) {
+        const seen = (p.profile.seen.cities ||= []);
+        if (!seen.includes(c.id)) seen.push(c.id);
+      }
+    }
+    store.changed(p.profileKey);
+    const ach = award(p, { when: 'stats' });
+    to(p.pid, profileMsg(p, { why: 'stats', ...(ach.length ? { ach } : {}) }));
+  }
+  /** In County rooms you wear only what you own: the look with every unowned piece swapped (and the owner told). */
+  function wearable(p, look) {
+    if (!look || opts.mode !== 'county' || !p.profile) return look;
+    const r = stripLook(look, p.profile);
+    if (r.stripped.length) to(p.pid, { t: 'look', look: r.look, stripped: r.stripped });
+    return r.look;
   }
   /** Move to another place: out of any seat, the flag dropped, your bodies left behind handed to someone there. */
   function go(p, msg) {
@@ -347,6 +443,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
       if (pins.has(p.pid)) { pins.delete(p.pid); castIn(from, { t: 'pin', pid: p.pid, p: null }); }
     }
     to(p.pid, { t: 'go', place: p.place, ...(msg.at ? { at: msg.at.slice() } : {}) });
+    award(p, { when: 'place_' + p.place }, true);
     resyncPlace(p.pid);
     syncRoom(); syncEnts();
     report('go', { from, to: p.place });
@@ -548,7 +645,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
       }
       case 'me': {
         if (msg.name != null) p.name = uniqueName(cleanName(msg.name) || p.name, p);
-        if (msg.look != null) p.look = cleanLook(msg.look) || p.look;
+        if (msg.look != null) p.look = wearable(p, cleanLook(msg.look)) || p.look;
         // the look is kept with the profile too (M4's wardrobe changes it through this same message)
         if (msg.look != null && p.profile && p.look && JSON.stringify(p.profile.look) !== JSON.stringify(p.look)) { p.profile.look = p.look; store.changed(p.profileKey); }
         return syncRoom();
@@ -586,6 +683,8 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
       case 'buy': return buy(p, msg.item);
       case 'go': return go(p, msg);
       case 'summon': return summon(p, msg);
+      case 'upgrade': return upgrade(p, msg.id);
+      case 'stats': return stats(p, msg);
     }
   }
 
@@ -618,7 +717,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
 
   makeParked();
   return {
-    code, seed, join, leave, disconnect, message, tick, listing, grant, payJob,
+    code, seed, join, leave, disconnect, message, tick, listing, grant, payJob, jobDone, award: (pid, event) => award(players.get(pid), event, true),
     /** TODO M11: the rocket's referee calls this once a launch is real; then `go` to 'moon' / 'station' is allowed. */
     launch(pid) { const p = players.get(pid); if (p) p.launched = true; },
     get broken() { return setIn(brokenIn, base()); }, brokenIn: place => setIn(brokenIn, place),

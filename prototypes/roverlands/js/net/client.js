@@ -13,6 +13,8 @@
 // net.serverNow() (the room's clock, for the run timer), net.stats().
 // Expansion 1 M2: `net.last.profile` = the newest `{ t:'profile', profile }` (gold, what you own); `ticket` (signed in)
 // or this browser's lasting `device` id says whose profile it is online. `shop` (data/shop.json) is for solo only.
+// M4: `jobs` / `achievements` (data/jobs.json, data/achievements.json) are for solo only too; `net.last.look` = the newest
+// `{ t:'look' }` (the room swapped clothes you do not own out of your look, County rooms).
 // `sites` + `vehicles` are only read for solo play (the server builds its own from the seed and data/vehicles.json).
 //
 // A dropped line comes back by itself (a phone that slept, a wifi hiccup): it says hello with this tab's token and asks
@@ -67,7 +69,7 @@ export function deviceId() {
   } catch { return null; }
 }
 
-export function connect({ online = true, url = null, code = null, create = null, spectate = false, name = null, look = null, ticket = null, device = undefined, sites = {}, vehicles = {}, shop = {}, socket = null } = {}) {
+export function connect({ online = true, url = null, code = null, create = null, spectate = false, name = null, look = null, ticket = null, device = undefined, sites = {}, vehicles = {}, shop = {}, jobs = {}, achievements = {}, socket = null } = {}) {
   const handlers = new Map();
   const net = { you: null, room: null, code: null, status: 'connecting', online: !!online, ping: 0, build: null };
   let ws = null, tries = 0, wanted = true, joined = false, offset = 0, bytesIn = 0, bytesOut = 0, since = Date.now();
@@ -76,7 +78,7 @@ export function connect({ online = true, url = null, code = null, create = null,
   const ready = new Promise((res, rej) => { settle = { res, rej }; });
   // the newest copy of every "picture of the room" message, so a game that starts listening after joining can catch
   // up (net.last.ents, net.last.flag…; `broken` accumulates; the last FULL state is kept as net.last.state)
-  const KEEP = new Set(['ents', 'flag', 'run', 'room', 'profile']);
+  const KEEP = new Set(['ents', 'flag', 'run', 'room', 'profile', 'look']);
   // pins accumulate too: net.last.pins = { pid: [x, z] }
   net.last = { broken: { t: 'broken', objs: [] }, cut: { t: 'cut', cells: [] }, pins: {} };
   const keep = m => { if (KEEP.has(m.t)) net.last[m.t] = m; else if (m.t === 'broken') net.last.broken.objs.push(...(m.objs || [])); else if (m.t === 'cut') { for (const c of m.cells || []) net.last.cut.cells.push(c); } else if (m.t === 'state' && m.full) net.last.state = m; else if (m.t === 'pin') { if (m.p) net.last.pins[m.pid] = m.p; else delete net.last.pins[m.pid]; } };
@@ -128,7 +130,7 @@ export function connect({ online = true, url = null, code = null, create = null,
   }
   function open() {
     if (!online) {
-      ws = socket || createLoopback({ sites, vehicles, shop });
+      ws = socket || createLoopback({ sites, vehicles, shop, jobs, achievements });
       ws.onmessage = onText;
       ws.onclose = () => setStatus('closed');
       queueMicrotask(() => raw({ t: 'hello', v: PROTOCOL }));

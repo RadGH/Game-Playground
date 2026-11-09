@@ -67,6 +67,7 @@ setInterval(() => { const s = JSON.stringify(bests); if (s !== bestsSaved) { try
 // the browsers run, so the server's home ring and flag sites are exactly where everyone draws them)
 let vehicles = readJson(process.env.ROVERLANDS_TEST_VEHICLES || join(GAME, 'data/vehicles.json'), []);
 let shop = readJson(join(GAME, 'data/shop.json'), {});
+let jobs = readJson(join(GAME, 'data/jobs.json'), {}), achievements = readJson(join(GAME, 'data/achievements.json'), {});
 const VEHICLE_NAMES = () => Object.fromEntries(Object.entries(vehicleTable(vehicles)).map(([id, v]) => [id, v.name]));
 const sitesCache = new Map();
 let worldgen = null;
@@ -85,7 +86,7 @@ async function sitesFor(seed, map = 'classic') {
   let sites = {};
   if (typeof worldgen.generateWorld === 'function') {
     const t0 = Date.now();
-    try { const w = worldgen.generateWorld({ seed, map }); sites = { home: w.sites?.home, flags: w.sites?.flags || [], pads: w.sites?.pads || [] }; }
+    try { const w = worldgen.generateWorld({ seed, map }); sites = { home: w.sites?.home, flags: w.sites?.flags || [], pads: w.sites?.pads || [], cities: (w.sites?.cities || []).map(c => ({ id: c.id, x: c.x, z: c.z, hx: c.hx, hz: c.hz })) }; }
     catch (e) { log('worldgen.error', { seed, msg: String(e?.message || e).slice(0, 300) }); }
     log('world.sites', { seed, map, ms: Date.now() - t0, flags: sites.flags?.length || 0, pads: sites.pads?.length || 0 });
   }
@@ -96,7 +97,7 @@ async function sitesFor(seed, map = 'classic') {
 
 const TEST_HOOKS = process.env.ROVERLANDS_TEST_HOOKS === '1';
 const hub = createHub({ build, log, report: (kind, d) => insights.report(kind, d), randomToken: () => randomBytes(18).toString('base64url'), sitesFor, vehicles: () => vehicles, bests,
-  profiles, redeem, shop: () => shop, openPlaces: TEST_HOOKS });
+  profiles, redeem, shop: () => shop, jobs: () => jobs, achievements: () => achievements, openPlaces: TEST_HOOKS });
 
 // The visitor's address: behind a proxy on this machine (Caddy on the droplet sends X-Forwarded-For) every peer is
 // loopback, so the proxy's header is believed — but only from loopback.
@@ -172,6 +173,7 @@ setInterval(() => hub.step(), 1000 / STATE_HZ);
 // the default world's sites, ready before the first room asks (a world takes a second or so to build)
 setTimeout(() => sitesFor(7).catch(() => {}), 200);
 // vehicles.json is the lead's file: pick up a change without a restart
-setInterval(() => { const v = readJson(process.env.ROVERLANDS_TEST_VEHICLES || join(GAME, 'data/vehicles.json'), null); if (v) vehicles = v; const s = readJson(join(GAME, 'data/shop.json'), null); if (s) shop = s; }, 30000).unref();
+setInterval(() => { const v = readJson(process.env.ROVERLANDS_TEST_VEHICLES || join(GAME, 'data/vehicles.json'), null); if (v) vehicles = v; const s = readJson(join(GAME, 'data/shop.json'), null); if (s) shop = s;
+  const j = readJson(join(GAME, 'data/jobs.json'), null); if (j) jobs = j; const a = readJson(join(GAME, 'data/achievements.json'), null); if (a) achievements = a; }, 30000).unref();
 const bye = () => { try { accounts.flush(); profiles.flush(); } catch { /* disk */ } try { insights.flush(); } catch { /* disk */ } try { saveJson(bestsFile, bests); } catch { /* disk */ } process.exit(0); };
 process.on('SIGTERM', bye); process.on('SIGINT', bye);

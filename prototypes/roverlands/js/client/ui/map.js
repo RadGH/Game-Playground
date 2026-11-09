@@ -28,6 +28,8 @@ function paintMarkers(c, M, toScreen, { rot = 0, scale = 1, names = {}, clampTo 
     if (!out) { c.beginPath(); c.arc(hx, hy, Math.max(5, M.home.r * scale), 0, Math.PI * 2); c.fillStyle = 'rgba(90,210,120,.22)'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#5ad27a'; c.stroke(); }
     glyph(c, sx, sy, 'home');
   }
+  // shops in the towns (County, M4): a lettered disc per kind
+  for (const sh of M.shops || []) { const [sx, sy, out] = clamp(P(sh.x, sh.z)); if (!out || !clampTo) glyph(c, sx, sy, 'shop', SHOP_COLORS[sh.kind], SHOP_LETTER[sh.kind]); }
   // the flag's site (where it starts)
   if (M.site) { const [sx, sy] = clamp(P(M.site.x, M.site.z)); glyph(c, sx, sy, 'site'); }
   // pins
@@ -62,11 +64,14 @@ function paintMarkers(c, M, toScreen, { rot = 0, scale = 1, names = {}, clampTo 
   }
   c.restore();
 }
-function glyph(c, x, y, kind, color) {
+export const SHOP_COLORS = { dealer: '#e8a33c', outfitter: '#c47bd6', supply: '#6fb86a' };
+const SHOP_LETTER = { dealer: 'D', outfitter: 'O', supply: 'S' };
+function glyph(c, x, y, kind, color, letter = '') {
   c.save(); c.translate(x, y); c.lineWidth = 2; c.strokeStyle = '#101418';
   if (kind === 'flag') { c.fillStyle = '#ff3b3b'; c.beginPath(); c.moveTo(-3, 8); c.lineTo(-3, -9); c.lineTo(8, -5); c.lineTo(-3, -1); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-3, 8); c.lineTo(-3, -9); c.stroke(); }
   else if (kind === 'home') { c.fillStyle = '#5ad27a'; c.beginPath(); c.moveTo(0, -8); c.lineTo(7, -1); c.lineTo(5, -1); c.lineTo(5, 6); c.lineTo(-5, 6); c.lineTo(-5, -1); c.lineTo(-7, -1); c.closePath(); c.fill(); c.stroke(); }
   else if (kind === 'site') { c.beginPath(); c.arc(0, 0, 7, 0, Math.PI * 2); c.fillStyle = 'rgba(255,59,59,.25)'; c.fill(); c.strokeStyle = '#ff3b3b'; c.stroke(); c.beginPath(); c.arc(0, 0, 2.5, 0, Math.PI * 2); c.fillStyle = '#ff3b3b'; c.fill(); }
+  else if (kind === 'shop') { c.fillStyle = color || '#ccc'; c.beginPath(); c.roundRect(-7, -7, 14, 14, 4); c.fill(); c.stroke(); c.fillStyle = '#101418'; c.font = '800 10px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(letter, 0, 0.5); }
   else if (kind === 'pin') { c.fillStyle = color || '#ffcf3a'; c.beginPath(); c.moveTo(0, 9); c.bezierCurveTo(-8, -1, -6, -10, 0, -10); c.bezierCurveTo(6, -10, 8, -1, 0, 9); c.fill(); c.stroke(); c.beginPath(); c.arc(0, -4, 2.2, 0, Math.PI * 2); c.fillStyle = '#101418'; c.fill(); }
   c.restore();
 }
@@ -129,7 +134,7 @@ export function openMapScreen({ model, layers, getData, names, onPin, legendExtr
     <div class="rl-map-top"><button class="rl-btn" data-back>‹ Back</button><b class="rl-map-title">Map</b>
       <span class="rl-map-tools"><button class="rl-btn small" data-zin aria-label="Zoom in">+</button><button class="rl-btn small" data-zout aria-label="Zoom out">−</button>
       <button class="rl-btn small" data-me>On me</button><button class="rl-btn small" data-pinmode>Place pin</button><button class="rl-btn small" data-clearpin>Clear pin</button></span></div>
-    <div class="rl-map-legend"><span><i class="lg you"></i>You</span><span><i class="lg pl"></i>Drivers</span><span><i class="lg veh"></i>Vehicles</span><span><i class="lg flag"></i>Flag</span><span><i class="lg home"></i>Home</span><span><i class="lg site"></i>Flag site</span><span><i class="lg pin"></i>Pins</span>${legendExtra}</div>
+    <div class="rl-map-legend"><span><i class="lg you"></i>You</span><span><i class="lg pl"></i>Drivers</span><span><i class="lg veh"></i>Vehicles</span><span><i class="lg flag"></i>Flag</span><span><i class="lg home"></i>Home</span><span><i class="lg site"></i>Flag site</span><span><i class="lg pin"></i>Pins</span>${getData().shops?.length ? '<span><i class="lg shop"></i>Shops</span>' : ''}${legendExtra}</div>
     <div class="rl-map-hint"></div><div class="rl-map-cross" hidden></div>`);
   const cv = node.querySelector('canvas'), hint = node.querySelector('.rl-map-hint'), cross = node.querySelector('.rl-map-cross');
   let zoom = 1, cx = 0, cz = 0, pinMode = false, raf = 0, closed = false;

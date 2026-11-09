@@ -52,6 +52,7 @@ export function cleanProfile(x) {
   if (x.ach && typeof x.ach === 'object') for (const [id, t] of Object.entries(x.ach).slice(0, 300)) if (KEY.test(id) && Number.isFinite(t)) p.ach[id] = t;
   if (x.stats && typeof x.stats === 'object') for (const [k, v] of Object.entries(x.stats).slice(0, 60)) if (KEY.test(k) && Number.isFinite(v)) p.stats[k] = v;
   p.seen.jobs = idList(x.seen?.jobs, 200, KEY);
+  const cities = idList(x.seen?.cities, 40, KEY); if (cities.length) p.seen.cities = cities;
   return p;
 }
 
@@ -98,3 +99,42 @@ export function applyGrant(profile, amount) {
   profile.gold += n;
   return { ok: true, amount: n };
 }
+
+// ---------------------------------------------------------------------------------------------------- the wardrobe (M4)
+// In County rooms you wear only clothes you own. The look format is Knockabout's (look.wear = { slot: { id, color } }).
+// CLOTHING_SLOTS are things you put on; the face slots (face marks, ears), the face, hair, skin and every colour are free.
+// A look is never refused for wearing something you do not own: that piece is swapped for one you do (so an old look,
+// or one made on the title screen with every part open, still works) — stripLook() below.
+export const CLOTHING_SLOTS = Object.freeze(['hat', 'top', 'bottom', 'shoes', 'cape', 'accessory', 'decor']);
+/** Slots that may be empty ('none' is a real part id there). Top, bottom and shoes always hold something. */
+export const EMPTY_OK = Object.freeze(['hat', 'cape', 'accessory', 'decor']);
+/** What an unowned piece becomes when nothing owned is in that slot: the starting clothes. */
+export const FALLBACK = Object.freeze({ top: 'tshirt', bottom: 'jeans', shoes: 'sneakers' });
+/** The owned part ids of one slot ('none' first where a slot may be empty). */
+export function ownedIn(profile, slot) {
+  const ids = (profile?.owned?.clothes || []).filter(c => c.startsWith(slot + ':')).map(c => c.slice(slot.length + 1));
+  return EMPTY_OK.includes(slot) ? ['none', ...ids.filter(i => i !== 'none')] : ids;
+}
+/**
+ * The look with every clothing piece the player does not own swapped out (a new object; the input is not changed).
+ * A look with no `wear` at all (the seed's random clothes) gets the plain owned set. Colours are kept.
+ *   -> { look, stripped: ['slot:id', …] }
+ */
+export function stripLook(look, profile) {
+  if (!look || typeof look !== 'object') return { look, stripped: [] };
+  const wear = { ...(look.wear && typeof look.wear === 'object' ? look.wear : {}) }, stripped = [];
+  for (const slot of CLOTHING_SLOTS) {
+    const part = wear[slot] && typeof wear[slot] === 'object' ? wear[slot] : null, id = part?.id;
+    const ok = id != null && (EMPTY_OK.includes(slot) && id === 'none' || owns(profile, 'clothes', slot + ':' + id));
+    if (ok) continue;
+    if (id != null) stripped.push(slot + ':' + id);
+    const mine = ownedIn(profile, slot).filter(i => i !== 'none');
+    const swap = EMPTY_OK.includes(slot) ? 'none' : (mine.includes(FALLBACK[slot]) ? FALLBACK[slot] : mine[0] || FALLBACK[slot]);
+    wear[slot] = { ...(part || {}), id: swap };
+    if (swap === 'none') { delete wear[slot].color; delete wear[slot].color2; }
+  }
+  const out = { ...look, wear };
+  delete out.preset;               // a whole-costume label no longer describes the stripped look
+  return { look: out, stripped };
+}
+

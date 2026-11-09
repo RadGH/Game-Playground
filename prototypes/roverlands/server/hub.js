@@ -23,7 +23,7 @@ export const PUBLIC_LIST_MAX = 30;
  * vehicles = data/vehicles.json (any shape js/net/room-core.js vehicleTable() reads). bests = { 'seed:site': ms }.
  */
 export function createHub({ now = () => Date.now(), build = 'dev', seed = Date.now(), maxRooms = 60, randomToken, log = () => {}, report = () => {},
-  sitesFor = () => ({}), vehicles = {}, bests = {}, defaultSeed = 7, profiles = null, redeem = null, shop = {}, openPlaces = false } = {}) {
+  sitesFor = () => ({}), vehicles = {}, bests = {}, defaultSeed = 7, profiles = null, redeem = null, shop = {}, openPlaces = false, jobs = {}, achievements = {} } = {}) {
   const rooms = new Map();                 // code -> { core, conns: Map(pid -> send), made }
   let seedN = seed >>> 0;
   const stats = { sockets: 0, bad: 0, limited: 0, roomsMade: 0 };
@@ -36,6 +36,7 @@ export function createHub({ now = () => Date.now(), build = 'dev', seed = Date.n
     R.core = createRoomCore({ code, mode: MODES.includes(msg.mode) ? msg.mode : 'flag', seed: msg.seed ?? defaultSeed, flagId: msg.flagId || null, public: !!msg.public, now,
       sites, vehicles: typeof vehicles === 'function' ? vehicles() : vehicles, bests, report,
       profiles, shop: typeof shop === 'function' ? shop() : shop, openPlaces,
+      jobs: typeof jobs === 'function' ? jobs() : jobs, achievements: typeof achievements === 'function' ? achievements() : achievements,
       // a player who is joining right now has no line registered yet: R.joining carries it for that one call
       send: (pid, m) => { const s = R.conns.get(pid) || R.joining; if (s) s(JSON.stringify(m)); } });
     return R;

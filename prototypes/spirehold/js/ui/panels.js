@@ -10,6 +10,7 @@ import {
 } from '../sim/rules.js';
 import {
   buildTower, upgradeTower, chooseBranch, sellTower, upgradeWall, upgradeLandmark, hireMage, levelMage, dismissMage, buyResearch, buyLegacy, levelRelic, newRealm, realmOpen, cityTitle, maxAffordable,
+  bestEmptySlot,
 } from '../sim/game.js';
 import { suggestParty, sendQuest, recallQuest, hire, hireCost, dismiss, revive, reviveCost, rosterCap, isFree, refreshBoard, rerollCost, relicLevelCost, lenOdds, questDuration } from '../sim/guild.js';
 import { el, btn, fmt, pct, dur, toast, modal, tip } from './dom.js';
@@ -91,7 +92,7 @@ function defend(app, body, ups) {
     row.append(buyBtn(ups, '+1', () => branchDue(t) >= 0 ? null : '◉ ' + fmt(towerCost(t.type, t.lvl + 1, G)), () => branchDue(t) < 0 && G.gold >= towerCost(t.type, t.lvl + 1, G), () => upgradeTower(G, t.slot, 1), 'small good'));
     body.append(row);
   }
-  if (empty) body.append(el('div', { class: 'row' }, btn('Build in the next empty spot', () => { for (let s = 0; s < slotsOf(G); s++) if (!G.towers.some(t => t.slot === s)) { app.sel = s; app.sheetDirty = true; return; } }, 'primary')));
+  if (empty) body.append(el('div', { class: 'row' }, btn('Build in the widest gap', () => { const s = bestEmptySlot(G); if (s !== null) { app.sel = s; app.sheetDirty = true; } }, 'primary')));
 }
 
 // ---------------------------------------------------------------- City

@@ -3,10 +3,15 @@
     {
       "id": "2026-11-09-research-numbers",
       "date": "2026-11-09",
-      "title": "Research shows real numbers",
+      "title": "Clearer research, tidier screen, quieter phones",
       "items": [
         "Every research card now says exactly what it gives a rank, like how much wall mends each second or how much damage the ditch does.",
-        "Each card shows what you have now and what the next rank will give, measured with your relics, landmarks and Legacy included."
+        "Each card shows what you have now and what the next rank will give, measured with your relics, landmarks and Legacy included.",
+        "When the wall grows wider, your towers keep their place and the new spots open in the gaps between them, so coverage stays even. Towers in older saves are spaced out once.",
+        "\"Build in the next empty spot\" is now \"Build in the widest gap\", and the Royal Steward builds there too.",
+        "The boss health bar sits under your mana bar instead of over it.",
+        "No more pop-up hint each time you pick a spell.",
+        "With sound off, the game no longer stops music playing on your phone. With sound on, it plays alongside your music."
       ]
     },
     {

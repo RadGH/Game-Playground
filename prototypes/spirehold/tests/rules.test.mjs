@@ -161,3 +161,19 @@ test('research cards measure now and next rank without touching the save', () =>
   }
   assert.equal(JSON.stringify(G), before);
 });
+
+// A wider wall keeps every tower on its bearing, so the new spots land in the gaps (owner 2026-11-09).
+import { keepTowerAngles, bestEmptySlot } from '../js/sim/game.js';
+import { evenOutTowers } from '../js/sim/state.js';
+test('towers keep their bearing when the wall widens, and new towers go in the widest gap', () => {
+  const G = newGame({ seed: 2, now: 0 });
+  G.towers = [0, 1, 2, 3, 4, 5].map(slot => ({ slot, type: 'archer', lvl: 1, br: [null, null], kills: 0, dmg: 0 }));
+  keepTowerAngles(G, 6, 9);
+  const slots = G.towers.map(t => t.slot);
+  assert.equal(new Set(slots).size, 6);
+  for (let i = 0; i < 6; i++) assert.ok(Math.abs(slots[i] / 9 - i / 6) < 0.06, 'bearing kept');
+  G.towers = [{ slot: 0 }, { slot: 1 }, { slot: 2 }]; G.city.level = 1;
+  const n = D.ringSlots(0); const s = bestEmptySlot(G);
+  assert.ok(Math.min(s, n - s) >= 2 && Math.abs(s - 1) >= 2, 'picks a spot away from the bunch');
+  evenOutTowers(G); assert.deepEqual(G.towers.map(t => t.slot), [0, 2, 4]);
+});

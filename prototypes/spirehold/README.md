@@ -42,6 +42,15 @@ each realm faster than the last thanks to multiplying Legacy. Tune in `TUNE` (ru
 - Wave count × `TUNE.crowd` (2): twice the foes at half the health, so a siege looks like a siege. A crowded field
   sends newcomers in bundles (`stack`, drawn ×N) — `B.cap` is 800, 450 on the Light graphics setting.
 - `G._rev` (the bonus cache key) is non-enumerable so it never lands in a save.
+- **Research cards measure, they do not describe.** `js/sim/research-fx.js` `researchEffect(G, r)` gives "Now" and
+  "Next rank" by running the game's own formulas (`wallRegen`, `ditchDps`, `popCap`…) on a read-only stand-in of `G`
+  whose bonus table has that research one rank higher (`atRank`) — so relics, landmarks and Legacy are included and
+  a formula change can never leave a card lying. A new ranked research needs a row in its `SHOW` table (a test fails).
+- **Tower spots keep their bearing.** A tower's position is `slot / slots` round the wall, so when a ring adds spots
+  `keepTowerAngles` rescales every slot (the new spots land in the gaps); `bestEmptySlot` fills the widest gap first
+  (Steward + the Defend button). Saves without `G.spread` are spaced out once on load (`evenOutTowers`).
+- **Sound off closes the AudioContext** (`js/audio.js`): on iPhone a silent-but-open context still stops the
+  player's music. `navigator.audioSession.type = 'ambient'` makes sound-on mix with music too.
 - Player-facing text avoids the banned list (`docs/banned-names.md`): waves are sieges, never "Horde".
 
 ## Tests

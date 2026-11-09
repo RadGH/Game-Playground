@@ -91,7 +91,9 @@ export function build(THREE, def, opts = {}) {
   // dash, seats, steering column
   const W = drv.wheelAt;
   k.box(T, [wx * 2 - 0.12, 0.35, 0.4], [0, bonTop + 0.0, cabZ1 + 0.02], { bevel: 0.05 });
-  k.tube(T, [[W[0], W[1] - 0.03, W[2] + 0.02], [W[0], bonTop - 0.05, cabZ1 + 0.0]], 0.03, { seg: 6 });
+  k.box(T, [wx * 2 - 0.2, 0.22, cabZ1 - W[2] - 0.15], [0, bonTop - 0.08, (cabZ1 + W[2] + 0.15) / 2], { bevel: 0.04 });   // dash shelf back toward the driver
+  k.tube(T, [[W[0], W[1] - 0.03, W[2] + 0.02], [W[0], bonTop - 0.12, W[2] + 0.3]], 0.03, { seg: 6 });
+  for (const sx of [1, -1]) k.box(T, [0.34, fw.p[1] + 0.06 + fw.r + 0.04 - floor, 0.86], [sx * 0.7, (fw.p[1] + 0.06 + fw.r + 0.04 + floor) / 2, fw.p[2]], { bevel: 0.04 });   // front wheel boxes in the footwell
   for (const s of def.seats) {
     const [x, y, z] = s.p;
     k.box('seat', [0.48, y - 0.06 - floor, 0.46], [x, (y - 0.06 + floor) / 2, z + 0.02], { bevel: 0.04 });

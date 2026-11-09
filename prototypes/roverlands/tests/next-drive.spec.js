@@ -26,7 +26,7 @@ async function boot(page) {
   await page.addInitScript(PADS);
   await page.route('**/data/vehicles.json', async route => {
     const r = await route.fetch(), all = await r.json();
-    const next = await (await fetch(new URL('data/vehicles-next.json', route.request().url()))).json().catch(() => null);
+    const next = await (await route.fetch({ url: route.request().url().replace('vehicles.json', 'vehicles-next.json') })).json();
     await route.fulfill({ response: r, json: { ...all, vehicles: [...all.vehicles, ...(next?.vehicles || [])] } });
   });
   await page.goto('prototypes/roverlands/drive.html?seed=7&mode=sandbox&view=simple');

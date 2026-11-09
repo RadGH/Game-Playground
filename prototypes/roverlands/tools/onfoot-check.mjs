@@ -55,9 +55,8 @@ await page.keyboard.up('ShiftLeft'); await page.keyboard.up('KeyW');
 await page.keyboard.down('Space'); await page.waitForTimeout(120); await page.keyboard.up('Space');
 await sample('jump', 1400);
 await page.waitForTimeout(800);
-await page.evaluate(() => window.rover.session.walker.throwOut([5, 5, 2], [3, 1, 2]));
-await page.waitForTimeout(300);
-await page.screenshot({ path: `${out}/onfoot-thrown-air.png` });
+await page.evaluate(() => window.rover.session.walker.throwOut([4, 7, 3], [4, 2, 3]));
+for (let i = 0; i < 4; i++) { await page.waitForTimeout(250); await page.screenshot({ path: `${out}/onfoot-thrown-${i}.png` }); }
 await sample('thrown (whole body)', 3000, true);
 await page.screenshot({ path: `${out}/onfoot-thrown-landed.png` });
 await page.waitForTimeout(5000);

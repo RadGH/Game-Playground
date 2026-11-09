@@ -101,6 +101,8 @@ How `riders.js` seats a body (any race comes out exact):
    wrist, on the point. Short arms **slide the seat forward** (up to 0.2 m) instead of stretching; the stretch cap
    (1.08) is a last resort and `fitInfo().stretch` reports it.
 `?chibi=2.5` still works: `sit` for drive/seated, the old hip table, the same pin and solves.
+Thrown out (`rag`): the `dead` clip lies the body along -z from its root, so `onFoot(..., ragQ)` turns it to lie along
+the tumbling capsule (capsule axis = local y, centre 0.35 over `feet`); before M1 it lay across the capsule.
 
 Where things go, per seat (all 23 vehicles were refitted to this): car footwells 0.22–0.27 under the hips with the
 feet ~0.6–0.7 ahead (legs out, like a real car), chair-height cabs (trucks, forklift, helicopter, plane) 0.42–0.45;
@@ -253,6 +255,14 @@ gas/brake and steer unless noted. Fire = left click / RT; F = Y on a controller.
   vehicle within 25 m. New mode **County** (first on the title) builds `generateWorld({ seed, map: 'county' })`. The HUD
   shows gold on its own row under the flag box.
 
+* **Expansion 1 M4 — phone, gold, shops, wardrobe, job registry** (spec: docs/PLAN.md "Net contract additions, Expansion 1
+  M4"): the **job registry** (`js/game/jobs/registry.js`, pure: levels open in order, hidden jobs, pay per level, upgrades,
+  the Jobs checklist, where Start points) and **achievements** (`js/game/achievements.js`, pure: counts, events, the hidden
+  rule) are run by the room: new messages `upgrade` (buy a job upgrade), `stats` (driven metres, capped by time; city
+  visits) -> `ach`; `core.jobDone(pid, job, level, …)` pays everyone in the job vehicle and records each one's level. In
+  County rooms you wear only clothes you own: the room swaps the rest out (`profile.js stripLook`, never a refusal) and
+  says so (`look`).
+
 ### The server (`server/`)
 * `main.mjs` — http + https (the playground's self-signed cert, gamepads need a secure page) + WebSocket `/ws` on one
   port each. `GET /status` (`server: 'roverlands'`, build, rooms, players, bad/limited frame counts), `/healthz`,
@@ -306,7 +316,25 @@ profiles.json, bests.json). Public: games.radgh.com via the RGS repo (`~/claude/
   "phone controls").
 * **Controller in every menu**: Knockabout's `nav.js` focus ring; d-pad / stick moves, A presses, B backs, Start /
   Back open the menu / map in a game; arrows / Enter / Esc on a keyboard.
-* `dev.html` + `dev.js` — the screens on their own over a flat painted stand-in (no 3D), used by `tests/ui.spec.js`.
+* **Phone** (`phone.js`, Expansion 1 M4): **P**, controller **LB**, the phone button beside the gold, or ☰ → Phone. On a
+  phone it fills the screen; on a desktop it is a phone-shaped panel (the layer scrolls, never a box inside it). Apps:
+  **Garage** (every owned vehicle with a picture of the real model — `js/client/thumbs.js` draws each once into an
+  offscreen target of the game's renderer — and Summon: `js/game/summon-spot.js` finds the nearest flat, dry, clear spot
+  within 25 m, a road if there is one; refused in Flag Run and while driving faster than 12 km/h), **Wardrobe** (the look
+  editor with only owned clothes in the clothing slots — Knockabout's builder takes an opt-in `limit`), **Items** (owned
+  items + kits; empty for now: says to buy at a Supply store), **Jobs** (every job with its level; hidden jobs show `???`
+  + their "Requires" line; a job's page: levels ✓ / open / locked, upgrades bought with gold (`upgrade`, asks twice),
+  Start = a waypoint pin at the nearest place for that job), **Map**, **Awards** (achievements, hidden ones locked with
+  their "Requires" line; a **Jobs checklist** tab: every job's levels done at least once, obscured if not found),
+  **Settings**. B / Esc: app → home → closed.
+* **Shops** (`shop.js`): County towns have a Dealer (the garage), an Outfitter and a Supply store
+  (`world.sites.shops`). A floating name over each door (`js/client/shop-signs.js`), a lettered marker on the minimap and
+  the map; walk up and press **E** ("E — Open the Dealer"). **Dealer**: every vehicle with its picture and price, Owned ✓,
+  the rocket listed as coming soon; **Outfitter**: clothes by slot, your own face wearing the piece (hats, tops, glasses,
+  scarves) or a swatch, filters per slot; **Supply**: items + kits (the survey kits are listed as coming soon). Buying
+  over 100 gold asks twice. Toasts: "+12 gold — Farming · One field", "Bought: …", "Achievement: Ring ring — …".
+* `dev.html` + `dev.js` — the screens on their own over a flat painted stand-in (no 3D), used by `tests/ui.spec.js` and
+  `tests/phone.spec.js` (it has stand-in County shops and places).
 
 ### Tests
 `npm test` (node): `protocol`, `room-core` (every referee rule), `net-room` (the real server on :8555 with the game's
@@ -316,3 +344,7 @@ limits, solo loopback), `static-allow`. Playwright (from the playground root, un
 on :8556; desktop + phone; title, solo HUD, menu, settings, how to drive, map + pin, report, rating, look editor,
 host -> invite link -> Find a game -> vote-kick / remove -> start -> spectate; zero console errors; pictures in
 `tests/shots/` (git-ignored).
+`tests/m4.test.js` (node: registry, achievements, the wardrobe rule, the summon spot, the room's upgrade / jobDone / stats /
+look strip) and `tests/phone.spec.js` (Playwright, its own server on :8557: the phone at 1280, 402 and 360 wide, every
+app, a Dealer buy, the Wardrobe offering only owned clothes, hidden jobs obscured, keyboard + controller reaching every
+app; plus the real game page summoning the owned jeep beside you).

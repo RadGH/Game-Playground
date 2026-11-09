@@ -91,7 +91,7 @@ export function build(THREE, def, opts = {}) {
   k.box(R, [inner * 2, top - low, wB - bB], [0, (top + low) / 2, (wB + bB) / 2], { bevel: 0.02 });
   k.box(R, [wX * 2, wFl - low, wF - wB], [0, (wFl + low) / 2, (wF + wB) / 2], { bevel: 0.02 });
   for (const sx of [1, -1]) k.box(R, [inner - wX, top - low, wF - wB], [sx * (wX + inner) / 2, (top + low) / 2, (wF + wB) / 2], { bevel: 0.02 });
-  k.box(G, [wX * 2 - 0.04, 0.03, wF - wB - 0.04], [0, wFl + 0.015, (wF + wB) / 2], { bevel: 0 });          // well floor plate
+  k.box(G, [wX * 2 - 0.04, 0.03, wF - wB - 0.04], [0, wFl - 0.015, (wF + wB) / 2], { bevel: 0 });          // well floor plate (top = the gunner's soles)
   for (const sx of [1, -1]) {
     const so = sx * (inner + bx) / 2, sw = bx - inner;
     // side blocks: ahead of the bay, the bay's lower half, ahead of the arch, over it, behind it

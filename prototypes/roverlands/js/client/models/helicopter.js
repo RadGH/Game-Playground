@@ -28,8 +28,8 @@ export function build(THREE, def, opts = {}) {
     k.box(R, [0.08, roof - fl, 0.12], [sx * 0.8, (roof + fl) / 2, -0.7], { bevel: 0.02 });
     k.box(R, [0.06, roof - fl - 0.1, 0.08], [sx * 0.8, (roof + fl) / 2, 0.42], { bevel: 0.02 });   // door pillar
     k.box('tail', [0.04, 0.08, 0.12], [sx * 0.86, roof - 0.04, -0.6], { bevel: 0 });
-    // grab rail for the rear riders
-    k.tube(K, [[sx * 0.84, 0.55, -0.6], [sx * 0.84, 0.55, 0.32]], 0.018, { seg: 4 });
+    // grab rail for the rear riders (overhead)
+    k.tube(K, [[sx * 0.8, roof - 0.14, -0.6], [sx * 0.8, roof - 0.14, 0.32]], 0.018, { seg: 4 });   // overhead, clear of 2.6 faces
   }
   // nose bubble: the front of an ellipsoid, see-through
   const bubble = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10, 0, Math.PI, 0.05, Math.PI * 0.62), k.mat('glass'));

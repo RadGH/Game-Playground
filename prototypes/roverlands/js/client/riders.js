@@ -119,8 +119,10 @@ export async function createRider(avatar, { tag = null } = {}) {
     onFoot(feet, yaw, a = 'idle', ragQ = null) {
       onSeat = false; seat = null; hands = null; slide = 0; stretch = 1;
       group.position.set(feet[0], feet[1], feet[2]);
-      if (ragQ) { group.quaternion.set(ragQ[0], ragQ[1], ragQ[2], ragQ[3]); holder.position.set(0, -0.1, 0.55); }
-      else { group.quaternion.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, yaw); holder.position.set(0, 0, 0); }
+      // thrown: the `dead` clip lies the body along -z from its root (measured: 1.75 long, -0.15..0.46 thick), so it is
+      // turned to lie ALONG the tumbling capsule (its axis is local y; centre 0.35 over `feet`, 1.36 long)
+      if (ragQ) { group.quaternion.set(ragQ[0], ragQ[1], ragQ[2], ragQ[3]); holder.rotation.set(Math.PI / 2, 0, 0); holder.position.set(0, 0.35 - 0.875, -0.155); }
+      else { group.quaternion.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, yaw); holder.rotation.set(0, 0, 0); holder.position.set(0, 0, 0); }
       setAnim(a);
       body.setRate?.(a === 'swim' ? 0.6 : 1);
     },
@@ -134,7 +136,7 @@ export async function createRider(avatar, { tag = null } = {}) {
       seatFwd.set(0, 0, 1).applyQuaternion(seatQ); seatUp.set(0, 1, 0).applyQuaternion(seatQ);
       // the seat point (hips, or the feet when standing), slid forward for short arms
       hipAt.set(s.p[0], s.p[1], s.p[2]).applyMatrix4(vg.matrixWorld).addScaledVector(seatFwd, slide);
-      group.quaternion.copy(seatQ);
+      group.quaternion.copy(seatQ); holder.rotation.set(0, 0, 0);
       group.position.copy(hipAt).addScaledVector(seatUp, -(s.stand ? 0 : HIPS[CLIP[pose]] ?? HIPS.seated));
       holder.position.set(0, 0, 0);
       setAnim(pose);

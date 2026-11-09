@@ -33,6 +33,7 @@ import { buildGroundTextures, createGround } from './ground.js';
 import { createWater } from './water.js';
 import { createGrass } from './grass.js';
 import { createThings } from './things.js';
+import { createBuildings } from './buildings.js';
 import { createTracks } from './tracks.js';
 import { createParticles } from './particles.js';
 import { drawMap, worldToMap } from './mapimage.js';
@@ -46,7 +47,7 @@ export async function createWorldView({ THREE = THREE_NS, renderer, scene, camer
   renderer.info.autoReset = false;
 
   const mapCache = new Map();
-  let q, sky, ground, water, things, grass, tracks, dust, composer, passes, textures;
+  let q, sky, ground, water, things, buildings, grass, tracks, dust, composer, passes, textures;
   const postInfo = { mode: /[?&]post=0\b/.test(globalThis.location?.search || '') ? 'direct' : 'post', target: null, frame: 0, checks: 0, black: 0, why: null };
   let elapsed = 0;
   let lastCam = new T.Vector3();
@@ -78,6 +79,8 @@ export async function createWorldView({ THREE = THREE_NS, renderer, scene, camer
     await progress(0.6, 'growing the trees');
     things = await createThings({ world, quality: q, csm: sky.csm, scene });
     scene.add(things.group);
+    buildings = createBuildings(world, q, { csm: sky.csm });
+    scene.add(buildings.group);
     await progress(0.8, 'seeding the grass');
     grass = createGrass(world, q, { csm: sky.csm });
     if (grass.mesh) scene.add(grass.mesh);
@@ -121,8 +124,8 @@ export async function createWorldView({ THREE = THREE_NS, renderer, scene, camer
   }
 
   function teardown() {
-    for (const o of [ground?.group, water?.mesh, things?.group, grass?.mesh, tracks?.mesh, dust?.points]) if (o) scene.remove(o);
-    ground?.dispose(); water?.dispose(); things?.dispose(); grass?.dispose(); tracks?.dispose(); dust?.dispose();
+    for (const o of [ground?.group, water?.mesh, things?.group, buildings?.group, grass?.mesh, tracks?.mesh, dust?.points]) if (o) scene.remove(o);
+    ground?.dispose(); water?.dispose(); things?.dispose(); buildings?.dispose(); grass?.dispose(); tracks?.dispose(); dust?.dispose();
     // the shadow rig's sun lights live in the scene, not in sky.group, and CSM.dispose() leaves them there: switching
     // quality in a game kept the old suns and added new ones, so the picture washed out white (report #6, "hi gfx
     // bloom" — it was never the bloom). remove() takes them out first.
@@ -153,6 +156,7 @@ export async function createWorldView({ THREE = THREE_NS, renderer, scene, camer
       lastCam.copy(cam.position);
       ground.update(cam.position, 2);
       things.update(cam.position);
+      buildings.update(cam.position);
       if (grass.mesh) grass.update(cam.position);
       sky.update(dt, elapsed);
       water.setSun(sky.sunDir, sky.state.day.sun);
@@ -237,7 +241,7 @@ export async function createWorldView({ THREE = THREE_NS, renderer, scene, camer
       scene.traverse(o => { if (o.isMesh && o.castShadow && o.visible) casters++; });
       return {
         quality: q.name, calls: info.calls, triangles: info.triangles,
-        terrainChunks: ground.chunkCount, things: things.stats(), grass: grass.count || 0, tracks: tracks.count,
+        terrainChunks: ground.chunkCount, things: things.stats(), buildings: { count: buildings.count, meshes: buildings.meshes, triangles: buildings.triangles }, grass: grass.count || 0, tracks: tracks.count,
         casters, cascades: sky.csm.cascades, fog: SHARED.hdFogDensity.value,
       };
     },

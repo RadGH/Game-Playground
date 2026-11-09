@@ -42,7 +42,7 @@ export function createSimpleView({ THREE, renderer, scene, camera, world }) {
 
   // objects: instanced by shape + kind colour
   const KCOL = { tree: '#3c5e2e', sapling: '#5a8a3a', bush: '#4e7a36', fern: '#5e8f40', reeds: '#8a9a50', fence: '#8a6a44', post: '#6a5034', log: '#6b4a30',
-    rock: '#7d7a76', boulder: '#6e6b67', ramp: '#9a7a50', crate: '#a07a44', barrel: '#7a3a2a', hay: '#d0b060', sign: '#8a6a44', bridge: '#7a5a3a', default: '#888' };
+    building: '#ffffff', rock: '#7d7a76', boulder: '#6e6b67', ramp: '#9a7a50', crate: '#a07a44', barrel: '#7a3a2a', hay: '#d0b060', sign: '#8a6a44', bridge: '#7a5a3a', default: '#888' };
   const kc = kind => KCOL[Object.keys(KCOL).find(k => kind?.startsWith(k)) || 'default'];
   const groups = new Map();
   const objs = world.objects || [];
@@ -71,7 +71,10 @@ export function createSimpleView({ THREE, renderer, scene, camera, world }) {
   for (const [key, list] of groups) {
     const [t, colr] = key.split(':');
     const mesh = new THREE.InstancedMesh(GEO[t], new THREE.MeshLambertMaterial({ color: colr, flatShading: true }), list.length);
-    list.forEach((o, i) => { mesh.setMatrixAt(i, shapeMat(o)); index.set(o.id, [mesh, i]); if (o.kind?.startsWith('tree')) crowns.push(o); });
+    list.forEach((o, i) => {
+      mesh.setMatrixAt(i, shapeMat(o)); index.set(o.id, [mesh, i]); if (o.kind?.startsWith('tree')) crowns.push(o);
+      if (o.kind === 'building') mesh.setColorAt(i, new THREE.Color(...(o.colour || [0.8, 0.78, 0.72])));   // Wayfare County towns
+    });
     mesh.castShadow = true; mesh.receiveShadow = true;
     mesh.computeBoundingSphere();
     scene.add(mesh);

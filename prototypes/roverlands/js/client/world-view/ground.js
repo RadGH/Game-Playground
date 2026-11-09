@@ -337,47 +337,60 @@ export function createGround(world, quality, { csm, textures }) {
   };
 }
 
-/** Layer weights per height sample (bytes, 12 per sample), blurred over a 3x3 tent so surface borders are soft. */
+/** Layer weights per height sample (bytes, 12 per sample), blurred over a 3x3 tent so surface borders are soft.
+ *  Unblurred weights are kept for three rows at a time only (the county's 1537 x 1537 samples would otherwise need a
+ *  113 MB float scratch array). */
 function buildSampleWeights(world) {
   const { dim, surface, biome, heights } = world;
   const N = dim * dim;
-  const raw = new Float32Array(N * L);
-  for (let j = 0; j < dim; j++) for (let i = 0; i < dim; i++) {
-    const k = j * dim + i, o = k * L;
-    const s = surface[k];
-    let li = SURF_LAYER[s];
-    if (s === SURF.shallows && (biome[k] === BIOME.bog || biome[k] === BIOME.river)) li = biome[k] === BIOME.bog ? 3 : 5;
-    if (s === SURF.grass) {
-      const b = biome[k];
-      const f = b === BIOME.pine ? 0.75 : b === BIOME.birch ? 0.45 : b === BIOME.bog ? 0.35 : 0;
-      raw[o + FOREST] += f; raw[o + GRASS] += 1 - f;
-    } else raw[o + li] += 1;
-    // steep ground shows rock whatever it is "made of"
-    if (s !== SURF.road && i > 0 && j > 0 && i < dim - 1 && j < dim - 1) {
-      const gx = heights[k + 1] - heights[k - 1], gz = heights[k + dim] - heights[k - dim];
-      const g = Math.sqrt(gx * gx + gz * gz) / (4 * world.cell);
-      const r = Math.min(1, Math.max(0, (g - 0.6) / 0.5));
-      if (r > 0) { for (let q = 0; q < L; q++) raw[o + q] *= 1 - r; raw[o + ROCK] += r; }
+  const rows = [new Float32Array(dim * L), new Float32Array(dim * L), new Float32Array(dim * L)];
+  const rowOf = new Int32Array(3).fill(-1);
+  function rawRow(j) {
+    const slot = j % 3;
+    if (rowOf[slot] === j) return rows[slot];
+    const raw = rows[slot];
+    raw.fill(0);
+    rowOf[slot] = j;
+    for (let i = 0; i < dim; i++) {
+      const k = j * dim + i, o = i * L;
+      const s = surface[k];
+      let li = SURF_LAYER[s];
+      if (s === SURF.shallows && (biome[k] === BIOME.bog || biome[k] === BIOME.river)) li = biome[k] === BIOME.bog ? 3 : 5;
+      if (s === SURF.grass) {
+        const b = biome[k];
+        const f = BIOMES[b].forest ?? (b === BIOME.pine ? 0.75 : b === BIOME.birch ? 0.45 : b === BIOME.bog ? 0.35 : 0);
+        raw[o + FOREST] += f; raw[o + GRASS] += 1 - f;
+      } else raw[o + li] += 1;
+      // steep ground shows rock whatever it is "made of"
+      if (s !== SURF.road && i > 0 && j > 0 && i < dim - 1 && j < dim - 1) {
+        const gx = heights[k + 1] - heights[k - 1], gz = heights[k + dim] - heights[k - dim];
+        const g = Math.sqrt(gx * gx + gz * gz) / (4 * world.cell);
+        const r = Math.min(1, Math.max(0, (g - 0.6) / 0.5));
+        if (r > 0) { for (let q = 0; q < L; q++) raw[o + q] *= 1 - r; raw[o + ROCK] += r; }
+      }
     }
+    return raw;
   }
   const out = new Uint8Array(N * L);
   const acc = new Float32Array(L);
-  for (let j = 0; j < dim; j++) for (let i = 0; i < dim; i++) {
-    acc.fill(0);
-    let tw = 0;
-    for (let dj = -1; dj <= 1; dj++) {
-      const jj = j + dj; if (jj < 0 || jj >= dim) continue;
-      for (let di = -1; di <= 1; di++) {
-        const ii = i + di; if (ii < 0 || ii >= dim) continue;
-        const wgt = (dj === 0 ? 2 : 1) * (di === 0 ? 2 : 1);
-        const o = (jj * dim + ii) * L;
-        for (let q = 0; q < L; q++) acc[q] += raw[o + q] * wgt;
-        tw += wgt;
+  for (let j = 0; j < dim; j++) {
+    const rr = [j > 0 ? rawRow(j - 1) : null, rawRow(j), j < dim - 1 ? rawRow(j + 1) : null];
+    for (let i = 0; i < dim; i++) {
+      acc.fill(0);
+      let tw = 0;
+      for (let dj = -1; dj <= 1; dj++) {
+        const raw = rr[dj + 1]; if (!raw) continue;
+        for (let di = -1; di <= 1; di++) {
+          const ii = i + di; if (ii < 0 || ii >= dim) continue;
+          const wgt = (dj === 0 ? 2 : 1) * (di === 0 ? 2 : 1);
+          const o = ii * L;
+          for (let q = 0; q < L; q++) acc[q] += raw[o + q] * wgt;
+          tw += wgt;
+        }
       }
+      const o = (j * dim + i) * L;
+      for (let q = 0; q < L; q++) out[o + q] = Math.round(Math.min(1, acc[q] / tw) * 255);
     }
-    // roads keep a crisp edge: no blur for a road sample's own weight
-    const o = (j * dim + i) * L;
-    for (let q = 0; q < L; q++) out[o + q] = Math.round(Math.min(1, acc[q] / tw) * 255);
   }
   return out;
 }
@@ -387,7 +400,7 @@ function vertexColour(world, si, sj, x, z, y, out) {
   const { dim, heights, biome, water } = world;
   const k = sj * dim + si;
   const t = BIOMES[biome[k]].tint;
-  const strong = biome[k] === BIOME.canyon ? 0.95 : 0.55;
+  const strong = BIOMES[biome[k]].tintK ?? (biome[k] === BIOME.canyon ? 0.95 : 0.55);
   const r = 2;
   const kk = (a, b) => Math.min(dim - 1, Math.max(0, sj + b)) * dim + Math.min(dim - 1, Math.max(0, si + a));
   const around = (heights[kk(r, 0)] + heights[kk(-r, 0)] + heights[kk(0, r)] + heights[kk(0, -r)]) / 4;

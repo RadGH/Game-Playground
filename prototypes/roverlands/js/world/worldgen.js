@@ -48,6 +48,7 @@ import { SURFACES, SURF, BIOMES, BIOME, ANCHORS, PLACES, PLACE_NAMES, ROAD_CLASS
 import { dsin, dcos, clamp, lerp, smoothstep, fbm, ridged, makeRng, hash01 } from './wmath.js';
 import { createRouter, chaikin, resample, profile, createCarve } from './roads.js';
 import { scatterObjects } from './scatter.js';
+import { generateCountySteps } from './county/countygen.js';
 
 export { SURFACES, BIOMES };
 
@@ -63,8 +64,11 @@ export function generateWorld(opts = {}) {
   return last.world;
 }
 
-/** The same, a step at a time: yields { progress 0..1, label } and finally { progress: 1, label, world }. */
+/** The same, a step at a time: yields { progress 0..1, label } and finally { progress: 1, label, world }.
+ *  opts.map: 'classic' (default — the Sandbox / Flag Run world, unchanged) | 'county' (Wayfare County, county/). */
 export function* generateWorldSteps(opts = {}) {
+  if (opts.map === 'county') return yield* generateCountySteps(opts);
+  if (opts.map && opts.map !== 'classic') throw new Error(`generateWorld: unknown map "${opts.map}"`);
   const t0 = now();
   const seed = (Number(opts.seed) || 0) >>> 0;
   const vehicles = opts.vehicles && opts.vehicles.length ? opts.vehicles : ['trail_jeep', 'dirtbike', 'tank', 'hover_tank', 'helicopter', 'rocket_car', 'forklift', 'trailer_utility',

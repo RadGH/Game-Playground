@@ -12,7 +12,7 @@ import { createKit } from './kit.js';
 export function build(THREE, def, opts = {}) {
   const k = createKit(THREE, opts);
   const group = new THREE.Group();
-  const R = 'red', RD = 'redDark', G = 'steel', T = 'trim', K = 'black', DM = 'darkMetal';
+  const R = 'red', RD = 'redDark', G = '#8f949b', T = 'trim', K = 'black', DM = 'darkMetal';
   const ch = def.chassis, tip = def.tip;
   const [, PY, PZ] = tip.pivot;                                           // 0.27, -2.3
   const floorP = def.parts[0], sideP = def.parts[1], frontP = def.parts[3];

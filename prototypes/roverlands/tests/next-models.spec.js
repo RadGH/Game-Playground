@@ -32,7 +32,7 @@ for (const id of IDS) {
       const body = (await r.text()).replace('model?.update(st);', 'model?.update({ ...st, ...(window.__st || {}) });');
       await route.fulfill({ response: r, body });
     });
-    await page.goto(`prototypes/roverlands/garage.html?v=${id}&spin=0&t=1`);
+    await page.goto(`prototypes/roverlands/garage.html?v=${id}&spin=0&t=1&zoom=0.75`);
     await page.waitForFunction(() => window.garage?.ready, null, { timeout: 120_000 });
     await page.waitForTimeout(1500);
     const info = await page.evaluate(() => ({ tris: garage.tris, draws: garage.draws, fit: garage.fit?.() }));
@@ -46,7 +46,7 @@ for (const id of IDS) {
     for (const x of EXTRA[id] || []) { await page.evaluate(st => { window.__st = st; }, x.st); await shoot('34', x.name); }
     await page.evaluate(st => { window.__st = st; }, WORK[id]);
     await page.waitForTimeout(3500);       // doors, tipping and the deck ease into place
-    await shoot('side', 'work'); await shoot('34', 'work'); await shoot('back', 'work');
+    await shoot('side', 'work'); await shoot('34', 'work'); await shoot('top', 'work');
     expect(errors).toEqual([]);
     expect(info.tris).toBeLessThan(12000);
   });

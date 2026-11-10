@@ -170,7 +170,7 @@ function placeMoonCam(name) {
   }
   else if (name === 'ridge') { const c = world.ridge.crest; tx = c.x; tz = c.z; back = 760; up = 70; dir = [-0.75, 1]; }
   else if (name === 'mare') { const v = s.survey.find(q => q.id === 'hush_flat'); tx = v.x; tz = v.z; back = 20; up = 2.5; dir = [0.2, 1]; }
-  else if (name === 'boulders') { const f = s.fields[0]; tx = f.x; tz = f.z; back = 70; up = 8; }
+  else if (name === 'boulders') { const f = s.fields[0]; tx = f.x; tz = f.z; back = 110; up = 16; dir = [-1, 0.7]; }
   else if (name === 'jump') { const r = s.ramps.find(q => !q.ramp.startsWith('practice')) || s.ramps[0]; tx = r.x; tz = r.z; back = 26; up = 4; dir = [-Math.sin(r.yaw), -Math.cos(r.yaw)]; }
   else if (name === 'overview') { tx = -120; tz = 200; back = 560; up = 300; dir = [0.2, 1]; }
   else if (name === 'planet') {

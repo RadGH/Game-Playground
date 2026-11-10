@@ -90,7 +90,7 @@ export function buildGroundTextures(size, anisotropy = 8, palette = 'earth') {
         }
         if (mo && !layer.paved) {
           const l = (0.3 * cr + 0.59 * cg + 0.11 * cb) / 255;
-          const v = Math.max(0, Math.min(1, 0.5 + (l - 0.45) * (mo.contrast ?? 1.2))) * 255;
+          const v = Math.max(0, Math.min(1, 0.56 + (l - 0.45) * (mo.contrast ?? 1.2))) * 255;
           cr = v * 0.985; cg = v * 0.99; cb = v;
           if (mo.flat) { nx = 128 + (nx - 128) * (1 - mo.flat); ny = 128 + (ny - 128) * (1 - mo.flat); }
         }

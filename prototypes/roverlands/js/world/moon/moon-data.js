@@ -69,7 +69,7 @@ export const MOON = {
   ],
   // boulder fields (named ones; ejecta round every crater is extra)
   fields: [
-    { id: 'scatterstone', name: 'Scatterstone Field', x: 330, z: -380, r: 140, density: 0.32 },
+    { id: 'scatterstone', name: 'Scatterstone Field', x: 120, z: -560, r: 140, density: 0.32 },
     { id: 'tumble', name: 'Tumblestone Reach', x: -300, z: -420, r: 110, density: 0.24 },
   ],
   // jump ramps: two practice kickers north of the base ([dx, dz, yaw] off its centre; yaw pi = drive north up them), the rest aimed into medium crater bowls (filled by the generator)

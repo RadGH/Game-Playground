@@ -460,7 +460,7 @@ no field, so their hashes did not move), 1.62 / 'black' here. **Physics still us
 ## Lantern Station (map `'station'`, Expansion 1 — groundwork for M11)
 
 `generateWorld({ map: 'station' })` — code in `station/`: `stationgen.js` and `station-data.js`. An **interior for
-zero-g floating**, the same for every seed. It fills the world contract with a tiny flat heightfield (256 m, 4 m cell,
+zero-g floating**, the same for every seed. It fills the world contract with a tiny flat heightfield (128 m, 4 m cell,
 `heightAt` = -60, far below the hull — nothing stands on it) and `world.interior = true`.
 
 ```

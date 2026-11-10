@@ -19,7 +19,7 @@
 import { SURFACES, SURF, BIOMES, BIOME } from '../world-data.js';
 import { STATION } from './station-data.js';
 
-const SIZE = 256, CELL = 4, DIM = SIZE / CELL + 1, HALF = SIZE / 2;
+const SIZE = 128, CELL = 4, DIM = SIZE / CELL + 1, HALF = SIZE / 2;   // just round the hull, so the map shows it big
 const AX = { x: 0, y: 1, z: 2 };
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 

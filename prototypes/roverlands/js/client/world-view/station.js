@@ -222,12 +222,12 @@ export function drawStationMap(world, size = 1024) {
   };
   for (const t of st.tunnels) rect(t, '#5d6678', '#c8d0de');
   for (const r of st.rooms) rect(r, r.kind === 'cupola' ? '#3c5a86' : '#8892a6', '#e6ecf6');
-  g.font = `bold ${Math.round(size / 52)}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const o of world.objects) {
     if (!o.glass && !o.hatch) continue;
     const b = { c: [o.x, 0, o.z], h: [Math.max(o.shape.hx, 0.25), 0, Math.max(o.shape.hz, 0.25)] };
     rect(b, o.glass ? 'rgba(120,190,255,0.85)' : 'rgba(255,170,40,0.95)');
   }
+  // (no names baked in: the HUD draws world.labels over every map)
   return cv;
 }
 

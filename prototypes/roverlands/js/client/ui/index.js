@@ -63,7 +63,8 @@ import { openPhone } from './phone.js';
 import { openShop } from './shop.js';
 import { jobTable, jobSpot } from '../../game/jobs/registry.js';
 import { achTable } from '../../game/achievements.js';
-import { stripLook, ownedIn, CLOTHING_SLOTS } from '../../game/profile.js';
+import { stripLook, ownedIn, CLOTHING_SLOTS, cleanProfile } from '../../game/profile.js';
+import { PROFILE_KEY } from '../../net/loopback.js';
 import { partName } from '../../../../knockabout/js/client/look.js';
 import { doorOf } from '../shop-signs.js';
 
@@ -122,7 +123,7 @@ export function createUI(opts = {}) {
   const corner = el('div', 'rl-cornerbar');
   const menuBtn = el('button', 'rl-corner rl-menu-btn', '☰'); menuBtn.type = 'button'; menuBtn.title = 'Menu'; menuBtn.setAttribute('aria-label', 'Menu');
   const report = installReport({ layers, shot: takeShot, debug: debugInfo, nameOf: () => me.get().name });
-  corner.append(menuBtn, report.button);
+  corner.append(menuBtn);   // the report form lives in the ☰ menu only (no floating ! button)
   const touch = createTouch({ settings: () => settings.get() });
   const rating = createRating({ root: hud, send: m => S.net?.send(m), vehicleName, onRated: r => history.addRating(r) });
   document.body.append(hud, touch.el, corner);
@@ -385,10 +386,13 @@ export function createUI(opts = {}) {
   function drawTitle() {
     if (!titleRec || titleRec.closed) return;
     const node = titleRec.el, cur = me.get(), soloMode = soloModeNow();
+    // County wears only owned clothes (M4): the title shows what solo County will put on — this browser's solo profile,
+    // or the starter set for a new player — not the random clothes the look was rolled with
+    const titleLook = soloMode === 'county' ? stripLook(cur.look, cleanProfile(store.get(PROFILE_KEY, null))).look : cur.look;
     node.innerHTML = `<div class="rl-title-wrap">
       <h1 class="rl-logo">Roverlands</h1>
       <p class="rl-tagline">Drive anywhere. Work for gold, race for the flag.</p>
-      <div class="rl-panel rl-mecard"><img class="rl-face" src="${portrait(cur.look)}" alt="">
+      <div class="rl-panel rl-mecard"><img class="rl-face" src="${portrait(titleLook)}" alt="">
         <div class="rl-me"><label class="rl-lbl" for="rl-name">Your name</label><input id="rl-name" class="rl-input" maxlength="14" value="${esc(cur.name)}" autocomplete="off" data-nav="1">
         <button class="rl-btn small" data-look>Edit look</button></div></div>
       <div class="rl-play">

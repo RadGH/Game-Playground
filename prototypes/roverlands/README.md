@@ -322,8 +322,9 @@ profiles.json, bests.json). Public: games.radgh.com via the RGS repo (`~/claude/
 * **Lobby**: big code, QR + Big QR, copy invite link, drivers + watchers with portraits, host: Remove / options
   (others see them read-only and can vote to remove), Start driving.
 * **☰ menu** on every screen (Back, Invite, Map, New run (host), How to drive, Settings, What's new, Report, Sign in /
-  out, Leave) and the **!** report button (text + a picture + debug: screen, room, network, `getDebug()`, device,
-  recent errors). Both own the top-right corner.
+  out, Leave). **Report a bug** lives in that menu only — no floating "!" button (game standards, 2026-11-06) — and
+  sends text + a picture + debug: screen, room, network, `getDebug()`, device, recent errors. The ☰ owns the
+  top-right corner; Escape / Start opens it and the arrows / d-pad walk it.
 * **HUD**: flag line + run clock + best (top-left, from the room's own messages), speed, seat hint, toasts, banners, a
   round **minimap** under the corner buttons that turns with the camera, the connection dot, the spectator bar.
   **Map** (M / Back / ☰ / tap the minimap): pan + zoom with mouse, touch (pinch) and controller (stick, triggers),

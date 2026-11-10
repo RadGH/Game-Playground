@@ -117,9 +117,17 @@ function placeCountyCam(name) {
   else if (city) { tx = city.x; tz = city.z; back = city.hz + 140; up = 70; }
   else if (name === 'switchback') { tx = 175; tz = -470; back = 330; up = 120; dir = [0.25, 1]; }
   else if (name === 'hairpin') {
-    // the second hairpin from the bottom, from just outside it at a driver's height
+    // the second hairpin from the bottom, from above the outside of the bend looking back across it, so the U-turn and
+    // both legs climbing into it are in the frame. The ground outside a bend falls away (the old camera stood on it
+    // at a driver's height, ~20 m BELOW the road, and saw only the rock face under it), so the height is taken from the
+    // road at the bend, not from the ground under the camera
     const h = world.switchback.hairpins[1] || world.switchback.hairpins[0];
-    tx = h.x; tz = h.z; back = h.r + 34; up = 6; dir = [h.x - 175, 0.6 * Math.abs(h.x - 175)];
+    const d = [h.x - 175, 0.3 * Math.abs(h.x - 175)], dl = Math.hypot(d[0], d[1]), bk = h.r + 46;
+    const cx = h.x + bk * d[0] / dl, cz = h.z + bk * d[1] / dl;
+    const cy = Math.max(world.heightAt(cx, cz) + 4, h.y + 22);
+    const dx = h.x - cx, dz = h.z - cz;
+    setCam(cx, cy, cz, (Math.atan2(-dx, -dz) * 180) / Math.PI, (Math.atan2(h.y - cy, Math.hypot(dx, dz)) * 180) / Math.PI);
+    view?.preload(camera.position); return;
   }
   else if (name === 'street') {
     // down a Port Lindell street from a car's height

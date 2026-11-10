@@ -57,9 +57,12 @@ test('the same seed gives the same county, another seed another one', () => {
   assert.notEqual(a, worldHash(W(1234)));
 });
 
-test(`generation time (node, this machine): ${Math.round(GEN_MS)} ms — budget 4 s desktop`, () => {
+// ~3-4 s alone on this VM (2026-11-09: 3.2 s at load 11; the M3b worker build). The limit is deliberately loose: the
+// whole node suite runs every file at once alongside other agents' browsers, and a tight limit failed under that load
+// while the code was fine. 15 s still catches the kind of slowdown that matters (an earlier build took minutes).
+test(`generation time (node, this machine): ${Math.round(GEN_MS)} ms — about 4 s alone, limit 15 s under load`, () => {
   console.log('county generation ms', Math.round(GEN_MS), JSON.stringify(W7.stats.steps));
-  assert.ok(GEN_MS < 5500, `took ${GEN_MS.toFixed(0)} ms`);
+  assert.ok(GEN_MS < 15000, `took ${GEN_MS.toFixed(0)} ms`);
   assert.equal(W7.stats.straightRoads, 0, 'every road was routed (none fell back to a straight line)');
 });
 

@@ -53,7 +53,7 @@ async function noOverlap(page, sels) {
   }
   return boxes;
 }
-const HUD_PARTS = ['.rl-flagbox', '.rl-gold', '.rl-speed', '.rl-minimap', '.rl-menu-btn', '.rl-report-btn', '.rl-seathint'];
+const HUD_PARTS = ['.rl-flagbox', '.rl-gold', '.rl-speed', '.rl-minimap', '.rl-menu-btn', '.rl-seathint'];
 
 for (const [label, opts] of [['desktop', DESK], ['phone', PHONE]]) {
   test(`${label}: title, solo drive with HUD + minimap, menu, settings, how to drive, map + pin, report, rating`, async ({ browser }) => {
@@ -132,10 +132,29 @@ for (const [label, opts] of [['desktop', DESK], ['phone', PHONE]]) {
     await shot(page, `${label}-map`);
     await page.keyboard.press('Escape');
     await expect(page.locator('.rl-mapscreen')).toHaveCount(0);
-    // the report form opens with a picture and closes again
-    await page.click('.rl-report-btn');
+    // no floating ! button: the report form opens from the ☰ menu, with a picture, and closes again
+    await expect(page.locator('.rl-report-btn')).toHaveCount(0);
+    await page.click('.rl-menu-btn'); await page.click('[data-m=report]');
     await expect(page.locator('.rl-report textarea')).toBeVisible();
     await shot(page, `${label}-report`);
+    await page.click('.rl-report [data-back]');
+    // ... and by keyboard alone: Escape opens the ☰ menu, the arrows walk it to Report a bug, Enter opens the form
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.rl-menumodal')).toBeVisible();
+    // (the menu may be laid out in columns, so step toward the item with whichever arrow points at it)
+    for (let i = 0; i < 16; i++) {
+      const key = await page.evaluate(() => {
+        const f = document.querySelector('.nav-focus'), t = document.querySelector('[data-m=report]');
+        if (!f || f === t) return null;
+        const a = f.getBoundingClientRect(), b = t.getBoundingClientRect(), dx = b.left - a.left, dy = b.top - a.top;
+        return Math.abs(dy) > a.height / 2 ? (dy > 0 ? 'ArrowDown' : 'ArrowUp') : (dx > 0 ? 'ArrowRight' : 'ArrowLeft');
+      });
+      if (!key) break;
+      await page.keyboard.press(key); await page.waitForTimeout(60);
+    }
+    expect(await page.evaluate(() => document.querySelector('.nav-focus')?.dataset.m)).toBe('report');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.rl-report textarea')).toBeVisible();
     await page.click('.rl-report [data-back]');
     // the rating card after a minute of driving; reasons, send -> the history
     await page.waitForTimeout(300);

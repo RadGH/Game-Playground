@@ -67,7 +67,6 @@ textarea { width: 100%; border: 2px solid var(--rl-edge); border-radius: 12px; b
 /* ---------------------------------------------------------------- corner buttons (☰ and !) own the top-right corner */
 .rl-cornerbar { position: fixed; top: calc(var(--st) + 10px); right: calc(var(--sr) + 10px); z-index: 70; display: flex; gap: 8px; }
 .rl-corner { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--rl-edge); background: rgba(22, 30, 34, .92); color: var(--rl-ink); font: 800 20px/1 var(--rl-font); cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, .3); }
-.rl-report-btn { background: var(--rl-red); border-color: #9c2f28; color: #fff; }
 
 /* ---------------------------------------------------------------- title */
 .rl-title-wrap { max-width: 520px; margin: 0 auto; display: grid; gap: 14px; justify-items: stretch; }

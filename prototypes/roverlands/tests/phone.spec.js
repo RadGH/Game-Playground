@@ -67,7 +67,7 @@ for (const [label, opts] of SIZES) {
     // the phone button sits beside the gold on the row under the flag box — never in the top bar, never on anything
     const btn = page.locator('.rl-phone-btn');
     await expect(btn).toBeVisible();
-    const boxes = await page.evaluate(() => ['.rl-flagbox', '.rl-gold', '.rl-phone-btn', '.rl-minimap', '.rl-menu-btn', '.rl-report-btn'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return { s, l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
+    const boxes = await page.evaluate(() => ['.rl-flagbox', '.rl-gold', '.rl-phone-btn', '.rl-minimap', '.rl-menu-btn'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return { s, l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
       const a = boxes[i], b = boxes[j];
       expect(a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1, `${a.s} overlaps ${b.s}`).toBe(false);

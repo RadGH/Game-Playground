@@ -26,7 +26,11 @@ export const LAYERS = [
   { key: 'mud',    recipe: 'mud',          scale: 0.11, rough: 0.55 },   // wet: glossy in the low spots
   { key: 'sand',   recipe: 'sand',         scale: 0.13, rough: 1.00, moon: { recipe: 'dirt', seed: 21, contrast: 0.9, flat: 0.45 } },   // = regolith on the Moon (no dune ripples)
   { key: 'gravel', recipe: 'gravel',       scale: 0.17, rough: 1.00, bright: 1.2 },
-  { key: 'rock',   recipe: 'rock',         scale: 0.055, rough: 1.00, triplanar: true, bright: 0.72, moon: { contrast: 0.7 } },
+  // rock: `lift` softens the kit recipe's crack strokes. They are drawn in texture pixels for highdef's close-up cliffs, and
+  // laid flat on a plateau at this scale they read as black marker squiggles metres long (the County 'hairpin' view,
+  // 2026-11-09): every pixel darker than `below` (luminance 0..1) keeps only `keep` of its distance below it, and within
+  // `grow` px of one the relief and occlusion are flattened by `flatten`, so a crack is a faint seam instead of ink
+  { key: 'rock',   recipe: 'rock',         scale: 0.055, rough: 1.00, triplanar: true, bright: 0.72, lift: { below: 0.3, keep: 0.3, grow: 3, flatten: 0.85 }, moon: { contrast: 0.7 } },
   { key: 'snow',   recipe: 'snow',         scale: 0.09, rough: 0.85, bright: 0.84 },
   { key: 'road',   recipe: 'dirt',         scale: 0.20, rough: 0.95, tint: '#d9ccb2', seed: 5, bright: 1.15 },
   { key: 'ice',    recipe: 'snow',         scale: 0.05, rough: 0.16, tint: '#9cc2dc', seed: 9, bright: 0.8 },
@@ -57,6 +61,16 @@ export function buildGroundTextures(size, anisotropy = 8, palette = 'earth') {
     const s = makeSurface(mo?.recipe || layer.recipe, { size, seed: mo?.seed ?? layer.seed ?? 7, tint: mo ? null : layer.tint || null });
     const c = read(s.map), r = read(s.roughnessMap), n = read(s.normalMap), o = read(s.aoMap);
     const base = li * N;
+    // `lift` (rock): where the recipe drew a crack — dark pixels, widened by a few pixels so the groove's edges count too
+    let crack = null;
+    if (layer.lift && !mo) {
+      const { below, grow = 3 } = layer.lift, a = new Float32Array(size * size), b = new Float32Array(size * size);
+      for (let i = 0; i < size * size; i++) { const l = (0.3 * c[i * 4] + 0.59 * c[i * 4 + 1] + 0.11 * c[i * 4 + 2]) / 255; a[i] = Math.max(0, Math.min(1, (below - l) / (below * 0.5))); }
+      const g = Math.max(1, Math.round(grow * size / 512));
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { let m = 0; for (let d = -g; d <= g; d++) m = Math.max(m, a[y * size + ((x + d + size) % size)]); b[y * size + x] = m; }
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { let m = 0; for (let d = -g; d <= g; d++) m = Math.max(m, b[((y + d + size) % size) * size + x]); a[y * size + x] = m; }
+      crack = a;
+    }
     for (let y = 0; y < size; y++) {
       // a canvas is top row first; three flips canvas textures on upload and the kit's normal maps expect that,
       // so flip the rows here (a DataArrayTexture is not flipped)
@@ -87,6 +101,15 @@ export function buildGroundTextures(size, anisotropy = 8, palette = 'earth') {
           const k = 0.84 + 0.16 * f;
           cr *= k; cg *= k; cb *= k;
           ny = Math.max(0, Math.min(255, ny + df * 55));
+        }
+        if (crack) {
+          // a crack: its colour brought most of the way up to the stone round it, and its groove (the normal map, wider
+          // than the drawn line because the kit strokes the height 1.2x wide plus a lit lip) and occlusion mostly flattened
+          const { below, keep } = layer.lift, l = (0.3 * cr + 0.59 * cg + 0.11 * cb) / 255;
+          if (l < below && l > 0) { const k = (below - (below - l) * keep) / l; cr = Math.min(255, cr * k); cg = Math.min(255, cg * k); cb = Math.min(255, cb * k); }
+          const t = crack[sy * size + x] * (layer.lift.flatten ?? 0.85);
+          nx = nx + (128 - nx) * t; ny = ny + (128 - ny) * t;
+          o[si] = o[si] + (255 - o[si]) * t;
         }
         if (mo && !layer.paved) {
           const l = (0.3 * cr + 0.59 * cg + 0.11 * cb) / 255;

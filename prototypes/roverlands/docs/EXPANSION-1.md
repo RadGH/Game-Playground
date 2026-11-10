@@ -39,7 +39,7 @@ Ordered by priority (owner: "prioritize Chibi 2.6 and co-op"). Each is published
 | **M9** ✓ | **Airport + skydiving** (built 2026-11-09: README "Wayfare Field, skydiving and fall damage") | Wayfare Field: planes, helicopter, a new cargo plane and glider for sale/use; the **jump point**: teleport into a flying cargo hold, run out the ramp, free-fall, open the parachute (or fly the glider); forgiving fall damage everywhere | M3, M4 |
 | **M10** | **Survey equipment** | Buy kits (weather mast, seismic probe, radar dish, science lab); carry them in a vehicle to a site that meets the kit's rule (high enough, flat enough, far from the others, the right ground); set up (hold E); drive back to the Survey Office → reward + new missions | M4 |
 | **M11** ✓ | **Rocket, orbit, station, landing pod** (built 2026-11-09: README "The rocket, orbit, Lantern Station and the landing pod") | The most expensive purchase: a rocket at the launch site. Launch (staging, effects) → orbit screen → **Lantern Station** (walk in zero-g: float, push off walls) or **the Moon**. Coming home = a landing pod with reentry glow, subtle steering, a parachute before impact, gentle touchdown; exit any time and you get a parachute | M2, M9 |
-| **M12** | **The Moon** | Low-gravity moon map (craters, rilles, a base), the moon rover, moon jobs (sample runs, survey kits on the Moon, crater jumps, supply runs to the base) | M10, M11 |
+| **M12** ✓ | **The Moon** (built 2026-11-10: README "Moon jobs") | Low-gravity moon map (craters, rilles, a base), the moon rover, moon jobs (sample runs, survey kits on the Moon, crater jumps, supply runs to the base) | M10, M11 |
 | **M13** | **Achievements + jobs checklist, release** | Achievements (hidden ones show locked: "Requires: launch the rocket"); a Jobs checklist (each job's levels done at least once; jobs not yet found shown obscured); What's new, docs, publish | all |
 
 M5's Codex sheets are made early (one job at a time, in the background) so models never wait for pictures.
@@ -150,6 +150,18 @@ Raider buggies are kinematic boxes in each page's physics (you can bump into the
 
 Vehicle hp (`vhp`) exists only for an occupied vehicle inside the zone; leaving the zone, or a wreck standing empty for
 40 s, makes it whole. A knocked-out player in the zone comes round at `sites.rustwild.garage`.
+
+### Moon Work (M12)
+One referee (`js/game/jobs/moon.js`, job `moon`, place `moon`) for the four Moon jobs; it reads the Moon's job sites from
+`sites.moon` (`moonJobSites(moonWorld)`: samples with rarity, ramps with lip + landing ring, the Sample Drop, the two
+supply yards, survey spots, the rille line, and `surveyGrid` = `moonSurveyGrid`), which the server builds with the
+County and the page adds in solo when it first builds the Moon. Samples ride in a rover's bin (per rover, shared by
+whoever rides in it); jumps are timed by the room between `launch` (near a lip) and `land` (checked against distance /
+air time); crates bounce out on a reported jolt and lie as loose crates anyone can pick up. The Moon survey is M10's
+`kitBench` on the Moon's grid with Greywatch as the office; it speaks as job `survey` so the page's survey glue is the
+same on both worlds — jobs-core routes a job's steps to a referee of the player's place that `claims` it, and `sendAs` /
+`castAs` let a referee answer as another job. `api.award(pid, when)` gives a referee's own achievement events. The
+Crater Crawler is 12 m/s (was 10) so a full-speed ramp jump clears level 2's 40 m (tests/moon-feel.test.js).
 
 ### Phone (M4)
 `js/client/ui/phone.js`: one full-height panel styled as a phone (phone-first: it IS the screen on a phone). Apps:

@@ -30,7 +30,7 @@
 //
 // Wire (client -> room, `{ t:'job', id:'moon', step, … }`):
 //   sync · start · grab { veh, n: rock } · drop { veh } · load { veh } · jolt { veh, n: tenths of m/s² } ·
-//   pick { veh, n: loose crate } · launch { veh, n: ramp } · land { veh, p, on: upright }
+//   pick { veh, n: loose crate } · launch { veh, n: ramp } · land { veh, p, on: upright, n?: air time in tenths (game time) }
 // Room -> client: k:'rocks' { list: [[id, ready]] } · k:'bins' { list } · k:'loose' { list } · k:'jump' {…} ·
 //   k:'delivered' {…} · k:'order' { text, x, z } · k:'prog' { level, text }
 import { isRevealed } from './registry.js';
@@ -385,8 +385,11 @@ export function moonReferee(api) {
     if (!f || f.by !== pid) return warn(pid, 'ramp', 'That jump was not off a ramp.');
     flights.delete(veh.id);
     const r = M().ramps[f.ramp], p = msg.p, rl = rules(pid);
-    const air = (api.now() - f.at) / 1000, dist = p ? flat(r.lip, p) : 0;
-    if (!p || flat(p, veh.pos) > 30 || !jumpPossible(dist, air, rl)) return warn(pid, 'odd', 'That landing did not add up — try the jump again.');
+    // the air time: the room's own clock, or the page's game-time count when that is SHORTER (a slow machine runs its
+    // physics slower than real time; a page can only ever claim less time than really passed, never more)
+    const roomAir = (api.now() - f.at) / 1000, said = Number.isInteger(msg.n) ? msg.n / 10 : null;
+    const air = said != null && said > 0 && said < roomAir ? said : roomAir, dist = p ? flat(r.lip, p) : 0;
+    if (!p || flat(p, veh.pos) > 30 || !jumpPossible(dist, Math.min(roomAir, MAX_AIR), rl) || air > MAX_AIR) return warn(pid, 'odd', 'That landing did not add up — try the jump again.');
     const upright = !!msg.on, ring = upright && inRing(r, p);
     const k = pid + ':' + r.i, repeat = api.now() - (sameRamp.get(k) || -1e12) < SAME_RAMP_MS;
     sameRamp.set(k, api.now());
@@ -395,7 +398,7 @@ export function moonReferee(api) {
     api.cast({ k: 'jump', by: paid, driver: pid, ramp: r.i, name: r.name, air: Math.round(air * 10) / 10, dist: Math.round(dist), upright, ring, gold, repeat });
     for (const q of paid) {
       if (dist >= 40) award(q, 'moon_jump');
-      if (air >= 5) award(q, 'moon_air');
+      if (air >= 7) award(q, 'moon_air');
       if (ring) award(q, 'moon_ring');
     }
     levelUp(paid, { jump: dist, air, ring }, p, veh.id);
@@ -465,7 +468,7 @@ export function moonReferee(api) {
     tick() {
       const t = api.now(); if (t - lastTick < 500) return; lastTick = t;
       for (const [id, c] of loose) if (t - c.at > LOOSE_MS) { loose.delete(id); api.cast(looseMsg()); }
-      for (const [id, f] of flights) if (t - f.at > MAX_AIR * 1000 + 4000) flights.delete(id);
+      for (const [id, f] of flights) if (t - f.at > MAX_AIR * 3000) flights.delete(id);     // (wall clock: a slow page's jump takes longer)
       // samples growing back: tell everyone once each comes back
       for (const [id, at] of taken) if (t - at >= REGROW_MS) { taken.delete(id); api.cast(rocksMsg()); }
       rilleTick();

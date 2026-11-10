@@ -23,7 +23,7 @@ import { addShopSigns } from './shop-signs.js';
 import { findSummonSpot, blockersNear } from '../game/summon-spot.js';
 import { jobTable } from '../game/jobs/registry.js';
 import { surveyGrid } from '../game/survey.js';
-import { moonJobSites } from '../game/jobs/moon.js';
+import { moonJobSites, moonSurveyGrid } from '../game/jobs/moon.js';
 
 const Q = new URLSearchParams(location.search);
 const canvas = document.getElementById('view');
@@ -70,7 +70,11 @@ async function buildWorld(seed, progress = () => {}, map = 'classic') {
   composer = view.render ? view : null;
   // M12: solo — the room in this page (loopback) was handed the County's sites; the Moon Work referee reads the Moon's
   // job sites from them, so the first time this seed's Moon is built they go in (online, the server builds them)
-  if (map === 'moon' && roomSites?.seed === seed && !roomSites.sites.moon) roomSites.sites.moon = moonJobSites(world);
+  // (and the Moon's survey grid goes on this world too: M10's survey glue then works on the Moon, Greywatch as the office)
+  if (map === 'moon') {
+    const g = world.sites.surveyGrid ||= moonSurveyGrid(world);
+    if (roomSites?.seed === seed && !roomSites.sites.moon) roomSites.sites.moon = { ...moonJobSites(world, { grid: false }), surveyGrid: g };
+  }
   ui?.setWorld({ size: world.size, sites: world.sites, mapImage: view.mapImage?.(768), labels: world.labels });
   progress(1);
   return world;
@@ -218,13 +222,13 @@ function frame() {
     if (hd.grain != null) ui.hud.flagText?.(`Grain cut: ${Math.round(hd.grain * 4)} m²`); else if (hd.farm) ui.hud.flagText?.(hd.farm); else if (frame.grainShown) ui.hud.flagText?.(null);
     frame.grainShown = hd.grain != null || !!hd.farm;
     // M11: up on the station / the Moon the place box says so
-    { const pl = PLACE_LABEL[world?.map]; if (pl) { ui.hud.flagText?.(pl); frame.placeShown = true; } else if (frame.placeShown) { frame.placeShown = false; if (!frame.grainShown) ui.hud.flagText?.(null); } }
+    { const pl = PLACE_LABEL[world?.map]; if (pl && !hd.farm) { ui.hud.flagText?.(pl); frame.placeShown = true; } else if (frame.placeShown) { frame.placeShown = false; if (!frame.grainShown) ui.hud.flagText?.(null); } }     // (M12: Moon Work's line wins)
     // a hint that names its own key ("F — Open the back doors") gets that key for this device instead of E
     const ownKey = hd.hint && /^[FT] — /.test(hd.hint) && hd.hint[0];
     const KEYS = ownKey === 'T' ? HITCHNAME : SWAPNAME;
     // a hint that starts with its own control ("Fire: …", "Shift — …") or is just news ("Tank empty — …", "Selling…")
     // is not an E action: say the fire button for this device, or nothing (M6 farming hints)
-    const own = hd.hint && /^(Fire|Shift|Space|Tank|Field|Filling|Selling|Stop|Too|Loading|Ram|Winching|Bring)\b/.test(hd.hint);
+    const own = hd.hint && /^(Fire|Shift|Space|Tank|Field|Filling|Selling|Stop|Too|Loading|Ram|Winching|Bring|Handing|Unloading|Slow|Walk|Picking)\b/.test(hd.hint);
     const text = !hd.hint ? null : ownKey ? `${KEYS[hd.device] || ownKey} — ${hd.hint.slice(4)}` : own ? hd.hint.replace(/^Fire:/, `${FIRENAME[hd.device] || 'Fire'} —`) : `${KEYNAME[hd.device] || 'E'} — ${hd.hint}`;
     ui.hud.seatHint(text);
     ui.touch.mode(hd.role === 'driver' ? (hd.gun ? 'drivegun' : 'drive') : hd.role === 'gunner' ? 'gunner' : hd.role ? 'passenger' : 'foot');   // M8: a driver with a gun (tank, hover tank, Second gun mount) gets FIRE

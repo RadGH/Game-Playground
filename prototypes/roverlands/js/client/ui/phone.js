@@ -39,7 +39,8 @@ const PLAYABLE = { farming: 'The farm\'s tractors wait in the yard — follow th
 // M7: the emergency + haul jobs — Start also takes a call at once (the room places it; the pin goes to the station
 // where the job's vehicle waits, and on to the call once it comes in)
 const CALLS = { fire: 'A fire truck waits at the fire station.', ambulance: 'An ambulance waits at the hospital.', patrol: 'A patrol car waits at the garage.',
-  tow: 'A tow truck waits at the tow yard.', haul: 'Trucks and vans wait at the freight depot.' };
+  tow: 'A tow truck waits at the tow yard.', haul: 'Trucks and vans wait at the freight depot.',
+  moon: 'Crater Crawlers wait at Greywatch Landing and the Rover Garage.' };     // M12: Start asks the room where to go first
 const SLOT_NAMES = { hat: 'Hats', top: 'Tops', bottom: 'Bottoms', shoes: 'Shoes', cape: 'Scarves + packs', accessory: 'Glasses + more', decor: 'Extra gear' };
 
 /** A vehicle picture: the real model's thumbnail when it comes, a colour card with its initials until then. */
@@ -176,6 +177,7 @@ export function openPhone({ layers, nav, ctx, app = 'home' }) {
     if (t.closest('[data-start]')) {
       const j = ctx.jobs.get(job), s = ctx.startJob(j);
       // jobs with a referee in the room (js/net/jobs-core.js REFEREES) are playable; the rest say so
+      if (!s && j.place === 'moon') return ctx.toast('Moon Work is on the Moon: launch the rocket from Skyreach and land at Greywatch.');     // M12
       if (!s) return ctx.toast('This job has no place on this map yet.');
       if (PLAYABLE[j.id]) return ctx.toast(`Pin set: ${s.name}. ${PLAYABLE[j.id]}`);
       if (CALLS[j.id]) { ctx.send({ t: 'job', id: j.id, step: 'start' }); return ctx.toast(`Pin set: ${s.name}. ${CALLS[j.id]}`); }

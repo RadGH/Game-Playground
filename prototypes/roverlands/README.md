@@ -213,6 +213,7 @@ gas/brake and steer unless noted. Fire = left click / RT; F = Y on a controller.
 | M7 jobs | | | | | fire truck cannon seat (F twice): water; patrol car / ambulance: siren | T (d-pad left, HITCH) stopped beside a job's station sign takes a call (on foot: E); T in a patrol car with the Stinger strip drops a strip during a chase; ambulance / helicopter: stop beside a patient to load them, stop in a hospital yard to drop them; tow / haul: stop in the yard to drop or load |
 | trailer hitch | | | | | | T / d-pad left / HITCH while driving something with `tow` and its tow ball within 1.8 m of a trailer's tongue (`hitch`); press again to unhitch. The trailer is claimed (`own`) first so both ends are simulated on one machine; a hitch drops itself if either end stops being mine |
 | on foot | run (hold Shift to walk) | walk | jump (jetpack: hold to fly) | walk | — | E: get in / pick up / put down (Shift+E throws); F: open or close doors |
+| Crater Crawler (Moon, M12) | gas / brake | steer | handbrake; **in the air with the Jump booster: one extra push** | — | — | **T** (d-pad left, HITCH) beside a glowing sample: the arm takes it; stop at the Sample Drop / a supply yard / beside a loose crate and it happens by itself; on foot hold E beside a sample |
 
 ## Farming (Expansion 1 M6)
 
@@ -419,7 +420,7 @@ Friends float too (drawn with the `float` clip, js/client/space-clips.js). The r
 Greenhouse (glass roof), Bunkroom, Airlock, and the **Observation Cupola** under the hub with the planet in its window.
 Float through every room for **Grand tour**. At the **docking hatch**, E opens a menu: **Head home** or **Go to the Moon**.
 
-**The Moon** (M12 builds the rest): you land on **Greywatch Landing** beside a **Crater Crawler** (the room parks one by
+**The Moon** (its jobs: "Moon jobs" below): you land on **Greywatch Landing** beside a **Crater Crawler** (the room parks one by
 the pad and four at the garage, place `moon`, `moonParking()`); gravity is 1.62 m/s² for vehicles and walking (the
 walker scales its own gravity by the world's, so a jump goes ~4 m up). E on the pad: **Head home** or **Fly up to
 Lantern Station**.
@@ -457,6 +458,63 @@ Moon's parking, the pod's start, the reentry glow, the chute height, zero-g floa
 far plane), `js/client/space-hud.js` + `css/space.css`, `js/client/orbit-screen.js`, `js/client/space-clips.js`.
 Tests: `tests/space.test.js` (pure), `tests/space-room.test.js` (the referee, two players in one rocket),
 `tests/space.spec.js` (the whole trip in the page, desktop + 402 + 360 px).
+
+## Moon jobs: samples, crater jumps, supply runs, kits on the Moon (Expansion 1 M12)
+
+**Moon Work** is the Moon's one job (`data/jobs.json` row `moon`), hidden ("Requires: launch the rocket") until the
+rocket has flown. Everything is done in the **Crater Crawler** (the room parks one at Greywatch Landing and four at the
+Rover Garage); co-op as everywhere: the driver, whoever rides in the other seat and anyone within 30 m get the whole pay.
+The phone's Jobs app shows it once it is found; **Start** on the Moon asks the room where to go first and drops a pin.
+
+- **Sample runs.** Seven sample sites each hold three **glowing samples** (cyan = common, violet = uncommon, **gold =
+  rare** — the floors of the steep Orrin and Vandry craters). Stop beside one and press **T** (d-pad left, **HITCH** on a
+  phone): the arm takes it and it rides in the bin behind the seats, where you can see it. On foot, hold E beside one
+  with a rover parked close. Stop at the **Sample Drop** at Greywatch to hand the bin in: each sample pays
+  `(sample + km x per_km) x rarity` (common 1, uncommon 1.6, rare 2.6; km = the site to the drop). A taken sample
+  grows back after 3 minutes.
+- **Crater jumps.** Two **Hopper Ramps** north of the base and four ramps on crater aprons aimed into the bowl. Leaving
+  a ramp's lip is reported (`launch`) and the room times the air itself; touching down (`land`) is measured from the
+  lip. Pay = `(base + air s x per_s + metres x per_m)`, x1.5 landed upright, plus a bonus for landing upright inside the
+  ramp's orange **landing ring** in the crater bowl (cyan rings past the practice ramps). The same ramp again within a
+  minute pays half. A full-speed run at a Hopper Ramp flies ~48 m.
+- **Supply runs.** Stop in the **Greywatch supply yard** (in front of the Rover Garage) and crates load; drive to
+  **Farside Depot** (over the rille and past the ridge, ~1.6 km) and stop: paid per crate. At Farside the return load is
+  **ice cores** for Greywatch. A hard jolt (a jump's landing, a rim taken flat out — over 30 m/s² in a tenth of a
+  second) bounces a crate out: it lies glowing where it fell; stop beside it and it loads again (forgiving — the run is
+  just no longer "clean").
+- **Moon survey.** M10's survey kits work on the Moon (the same kit machine, `kitBench`, over the Moon's own grid —
+  `moonSurveyGrid`: craters and the base are the special areas, **Greywatch Base** is the office). Spawn a kit's crate
+  from the phone, carry it in the rover, set it up and report at Greywatch. The four named survey spots each suit a kit:
+  a Seismic Probe on **Hush Flat**, a Weather Mast / Radar Dish / Signal Relay on **Lumen Crest** or **Orrin Rim**, a
+  Field Lab in **Kestle Basin**.
+
+**Levels** (each pays its own bonus): 1 three samples · 2 a 40 m jump · 3 a crate to Farside · 4 a survey kit on the
+Moon · 5 a rare sample · 6 a ring landing · 7 a clean round trip (supplies out, ice cores back, nothing dropped).
+**Upgrades** (kept forever, each changes the play): **Big sample bin** (6 samples a run), **Crater lamp and strong
+motor** (x1.45 force, x1.3 top speed — it climbs crater walls and jumps ~68 m — a spotlight for the dark side of
+craters, and the arm reaches 11 m instead of 6), **Mesh wheels** (x1.3 grip in the dust), **Jump booster** (Space / A /
+JUMP in the air gives one extra push per jump), **Crate rack** (three crates, strapped down: only a real crash throws
+one). **Achievements** (hidden until the launch): Moon rock, Deep find, Low-gravity leap (40 m), Moon hang time (7 s),
+Hole in one, Down the Silverthread (the rille end to end — the room follows the driver along it), Farside delivery,
+There and back, Moon science.
+
+**On the Moon** the wheels throw dust that arcs up and falls slowly (`view.kick`, a few points per wheel). The rover is
+tuned for 1.62 m/s²: 12 m/s top, and `tests/moon-feel.test.js` drives it flat out across the Moon (about one tip-over
+in 1.9 km of boulders and crater rims; it rights itself) and off a Hopper Ramp.
+
+**The room.** The Moon's job sites reach the room as `sites.moon` (`moonJobSites(moonWorld)` — the server builds them
+with the County's sites; solo, the page adds them the first time it builds the Moon). Wire (`{ t:'job', id:'moon',
+step }`): `sync`, `start`, `grab { veh, n: rock }`, `drop { veh }`, `load { veh }`, `jolt { veh, n }`, `pick { veh, n }`,
+`launch { veh, n: ramp }`, `land { veh, p, on: upright }`; room -> page: `rocks`, `bins`, `loose`, `jump`, `delivered`,
+`order`, `prog`. The page's survey glue keeps speaking as job `survey`; on the Moon jobs-core hands those steps to the
+Moon referee (`claims: ['survey']`), which answers as `survey` (`sendAs` / `castAs`). Refused: dropping samples never
+collected, a grab out of reach, a landing that was never off a ramp or that does not add up (distance vs air time), crates
+to the wrong yard, a passenger loading, anything before the launch.
+
+Files: `js/game/jobs/moon.js` (pure rules + the referee), `js/game/moon-play.js` (the page), `js/game/moon-fx.js` (glowing
+samples, cargo on the rovers, loose crates, rings, beacons, the booster puff, the lamp). Tests: `tests/moon-jobs.test.js`
+(rules + referee), `tests/moon-jobs-net.test.js` (three friends on the Moon through the real server),
+`tests/moon-feel.test.js` (physics), `tests/moon-jobs.spec.js` (the page, desktop + 402 + 360 px).
 
 ## Systems added after the demo plan
 

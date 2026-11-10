@@ -6,7 +6,7 @@
 //   view.objectPiece(id)   THREE.Object3D at the object's BASE point (origin = o.x, o.y, o.z; rotation.y = o.yaw),
 //                          already in the scene — move it with your falling body. null for 'flatten' objects.
 //   view.tracks.add(key, x, y, z, nx, ny, nz, width, surfaceId, dirX, dirZ) / view.tracks.lift(key)
-//   view.dust(x, y, z, surfaceId, amount) / view.splash(x, y, z, amount)
+//   view.dust(x, y, z, surfaceId, amount) / view.splash(x, y, z, amount) / view.kick(x, y, z, vx, vy, vz, surfaceId, amount, g) (M12)
 //   view.pushGrass([{ x, y, z, r }])   up to four things that bend the grass aside (vehicles, players)
 //   view.mapImage(size) -> HTMLCanvasElement (cached)       view.worldToMap(x, z, size) -> [px, py]
 //   view.setQuality('low' | 'medium' | 'high') -> Promise     view.quality (name)
@@ -253,6 +253,7 @@ export async function createWorldView({ THREE = THREE_NS, renderer, scene, camer
       if (world.waterAt(x, z) != null) dust.splash(x, y, z, amount);
     },
     splash(x, y, z, amount) { dust.splash(x, y, z, amount); },
+    kick(x, y, z, vx, vy, vz, surf, amount, g) { dust.kick(x, y, z, vx, vy, vz, surf, amount, g); },      // M12: the Moon's wheel dust
     pushGrass(list) { grass.setPush?.(list); },
 
     mapImage(px = 1024) {

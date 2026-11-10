@@ -269,6 +269,18 @@ test('crater jumps: off a ramp, timed by the room, distance from the lip; uprigh
   const far = [ramp.lip.x + 100, 0, ramp.lip.z];
   R.drive(a, rover, far[0], far[2]); R.job(a, 'land', { veh: rover, p: far, on: true });
   assert.match(R.deny(a), /did not add up/);
+  // a slow page: its game-time air (n, tenths) is shorter than the room's clock — the shorter one counts; a page can
+  // never claim MORE air than really passed
+  R.advance(70000);
+  R.drive(a, rover, ramp.lip.x, ramp.lip.z); R.job(a, 'launch', { veh: rover, n: ramp.i });
+  R.advance(9000);
+  R.drive(a, rover, p[0], p[2]); R.job(a, 'land', { veh: rover, p, on: true, n: 41 });
+  assert.equal(R.last(a, 'job', 'jump').air, 4.1, 'the page\'s game time');
+  R.advance(70000);
+  R.drive(a, rover, ramp.lip.x, ramp.lip.z); R.job(a, 'launch', { veh: rover, n: ramp.i });
+  R.advance(3000);
+  R.drive(a, rover, p[0], p[2]); R.job(a, 'land', { veh: rover, p, on: true, n: 90 });
+  assert.equal(R.last(a, 'job', 'jump').air, 3, 'claiming 9 s after 3 s gets 3 s');
   // the passenger cannot claim the driver's jump
   R.advance(5000);
   R.drive(a, rover, ramp.lip.x, ramp.lip.z); R.job(b, 'launch', { veh: rover, n: ramp.i });
@@ -288,7 +300,7 @@ test('jump booster: a longer jump adds up; same ramp again within a minute pays 
   const j1 = jump(3, AIR_SPEED * 3 + 20);
   assert.ok(j1, 'the booster carries it');
   R.advance(2000);
-  const j2 = jump(5.2, 60);
+  const j2 = jump(7.2, 60);
   assert.ok(j2.repeat, 'same ramp again'); assert.ok(R.ach(a).includes('moon_air'));
   R.advance(61000);
   assert.equal(jump(4, 40).repeat, false);

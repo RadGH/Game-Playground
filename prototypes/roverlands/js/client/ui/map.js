@@ -81,6 +81,9 @@ const SPOT_LETTER = { sell: 'M', water: 'W', jump: 'J', target: 'T', camp: 'R', 
 // M7: a fire, a patient, the hospitals, the runaway, a wreck, the tow yards, a load's destination, parcel stops
 Object.assign(SPOT_COLORS, { fire: '#ff6a2a', patient: '#ff4d6d', hospital: '#ff4d6d', runaway: '#4d8dff', wreck: '#c8a24a', yard: '#c8a24a', dest: '#8fd05a', stop: '#f2d04a' });
 Object.assign(SPOT_LETTER, { fire: 'F', patient: '+', hospital: 'H', runaway: '!', wreck: 'X', yard: 'Y', dest: 'D', stop: 'P' });
+// M12 (Moon Work): sample sites (rare ones gold), the Sample Drop, the supply yards, the jump ramps, a crate that bounced out
+Object.assign(SPOT_COLORS, { msample: '#8ff4ff', mrare: '#ffcf4a', mdrop: '#ffb347', myard: '#d8b07a', mramp: '#f0973a', mcrate: '#ff9a2e' });
+Object.assign(SPOT_LETTER, { msample: 'S', mrare: 'S', mdrop: 'D', myard: 'C', mramp: 'J', mcrate: '!' });
 function glyph(c, x, y, kind, color, letter = '') {
   c.save(); c.translate(x, y); c.lineWidth = 2; c.strokeStyle = '#101418';
   if (kind === 'flag') { c.fillStyle = '#ff3b3b'; c.beginPath(); c.moveTo(-3, 8); c.lineTo(-3, -9); c.lineTo(8, -5); c.lineTo(-3, -1); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-3, 8); c.lineTo(-3, -9); c.stroke(); }

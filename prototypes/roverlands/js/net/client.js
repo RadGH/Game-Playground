@@ -163,6 +163,8 @@ export function connect({ online = true, url = null, code = null, create = null,
     try { ws?.close(); } catch { /* closed */ }
     setStatus('closed');
   };
+  /** Tests (M12): solo play's room in this page (the loopback socket; its `.core` is the room) — null online. */
+  Object.defineProperty(net, 'loop', { get: () => (online ? null : ws) });
   /** Tests and the debug menu: drop the line as if the phone slept (no "leave"); it comes back by itself. */
   net.drop = () => { try { ws?.close(); } catch { /* closed */ } };
   open();

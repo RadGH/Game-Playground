@@ -179,6 +179,7 @@ export function createSimpleView({ THREE, renderer, scene, camera, world }) {
       return g;
     },
     tracks, dust, splash: (x, y, z, a) => dust(x, y, z, 10, a),
+    kick: (x, y, z, vx, vy, vz, surf, a) => { if (Math.random() < 0.12) dust(x, y, z, surf, a * 0.15); },     // M12: the Moon's wheel dust (a few puffs)
     mapImage(size = 512) {
       const cv = document.createElement('canvas'); cv.width = cv.height = size;
       const g = cv.getContext('2d'), img = g.createImageData(size, size);

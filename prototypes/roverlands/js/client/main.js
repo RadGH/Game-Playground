@@ -220,7 +220,7 @@ function frame() {
     const own = hd.hint && /^(Fire|Shift|Space|Tank|Field|Filling|Selling|Stop)\b/.test(hd.hint);
     const text = !hd.hint ? null : ownKey ? `${KEYS[hd.device] || ownKey} — ${hd.hint.slice(4)}` : own ? hd.hint.replace(/^Fire:/, `${FIRENAME[hd.device] || 'Fire'} —`) : `${KEYNAME[hd.device] || 'E'} — ${hd.hint}`;
     ui.hud.seatHint(text);
-    ui.touch.mode(hd.role === 'driver' ? 'drive' : hd.role === 'gunner' ? 'gunner' : hd.role ? 'passenger' : 'foot');
+    ui.touch.mode(hd.role === 'driver' ? (hd.gun ? 'drivegun' : 'drive') : hd.role === 'gunner' ? 'gunner' : hd.role ? 'passenger' : 'foot');   // M8: a driver with a gun (tank, hover tank, Second gun mount) gets FIRE
     ui.touch.hitchable?.(hd.hitch);
     ui.touch.flippable?.(hd.tipped);
     const meM = hd.markers.find(m => m.kind === 'me');
@@ -231,7 +231,7 @@ function frame() {
       vehicles: hd.markers.filter(m => m.kind === 'vehicle').map(m => ({ id: m.id, kind: m.vehicle, x: m.x, z: m.z, busy: m.busy })),
       spots: [...(hd.spots || []), ...(hd.skySpots || [])],   // M6: where produce sells + the farm's water point; M9: the Jump Point (J) and the landing rings (T)
     });
-    cross.hidden = hd.role !== 'gunner';
+    cross.hidden = hd.role !== 'gunner' && !hd.gun;
     trackStats(hd);
     signs?.update(camera);
   } else if (world) {

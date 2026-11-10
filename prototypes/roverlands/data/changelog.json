@@ -1,6 +1,20 @@
 {
  "entries": [
   {
+   "id": "2026-11-10-rustwild",
+   "date": "2026-11-10",
+   "title": "Raids in the Rustwild",
+   "items": [
+    "The badlands in the south-east are the Rustwild — red on the map. Raiders hold five camps there, and inside the Rustwild your vehicle has a health bar.",
+    "Each camp has turrets, and some have drones or raider buggies that chase you down. Their shots are slow and glowing: keep moving and most of them miss.",
+    "Knock out every raider and the camp's generator to clear it. Everyone who helped — and everyone riding with them — gets the full pay. Camps come back a few minutes later.",
+    "The Ironback Tank's driver fires the main gun and can take a small camp alone. The Trail Jeep and the new Scrapper Buggy need a friend on the gun. On a phone, a tank driver gets a FIRE button.",
+    "Wrecked? Your vehicle smokes and stops — get out and call another from your phone. Nothing is lost. Knocked out on foot, you wake up at the Rustwild Gate Garage, where two Scrapper Buggies and a Trail Jeep are waiting.",
+    "Five Rustwild Raids levels, up to clearing all five camps in one run, and upgrades: armour plating, a quick loader, a second gun mount for the driver, and a field repair kit you can use once per camp.",
+    "The Scrapper Buggy is for sale at the Dealer."
+   ]
+  },
+  {
    "id": "2026-11-09-space",
    "date": "2026-11-09",
    "title": "To orbit and back",

@@ -35,7 +35,7 @@ Ordered by priority (owner: "prioritize Chibi 2.6 and co-op"). Each is published
 | **M5** | **New vehicles A (farm + work)** | Codex reference sheets, then models + physics: tractor, seed drill, water bowser (sprayer), produce trailer, tow truck, delivery van | M1 |
 | **M6** ✓ | **Farming** (built 2026-11-09: README "Farming") | Field plots with crop states: grown → cut (harvester / tractor + mower) → planted (seed drill) → watered (bowser) → grows (minutes) → cut… each step pays. Produce fills a trailer / truck → sell at the market (delivery pays by distance + load). Levels: more fields, new crops; upgrades: wider seeder, bigger tank | M4, M5 |
 | **M7** | **Emergency + haul jobs** | Fire: something catches fire (barns, hay, grass, buildings), severity grows over time; drive the fire truck there and spray it out; pay = distance × severity. Ambulance: patient → hospital, gentle driving bonus. Patrol: catch the runaway car (bump it to a stop). Tow: wrecks → the yard. Haul: semi + trailer deliveries between cities. Each with levels + upgrades | M4, M5 |
-| **M8** | **Rustwild combat zone** | A wilderness with raider camps: turrets, drones, raider buggies that fight back; weapons vehicles (jeep gunner, tank, hover tank, + a new armed buggy) clear camps for gold; camps come back. Vehicle health + respawn | M3, M4 |
+| **M8** ✓ | **Rustwild combat zone** (built 2026-11-10: README "The Rustwild") | A wilderness with raider camps: turrets, drones, raider buggies that fight back; weapons vehicles (jeep gunner, tank, hover tank, + a new armed buggy) clear camps for gold; camps come back. Vehicle health + respawn | M3, M4 |
 | **M9** ✓ | **Airport + skydiving** (built 2026-11-09: README "Wayfare Field, skydiving and fall damage") | Wayfare Field: planes, helicopter, a new cargo plane and glider for sale/use; the **jump point**: teleport into a flying cargo hold, run out the ramp, free-fall, open the parachute (or fly the glider); forgiving fall damage everywhere | M3, M4 |
 | **M10** | **Survey equipment** | Buy kits (weather mast, seismic probe, radar dish, science lab); carry them in a vehicle to a site that meets the kit's rule (high enough, flat enough, far from the others, the right ground); set up (hold E); drive back to the Survey Office → reward + new missions | M4 |
 | **M11** ✓ | **Rocket, orbit, station, landing pod** (built 2026-11-09: README "The rocket, orbit, Lantern Station and the landing pod") | The most expensive purchase: a rocket at the launch site. Launch (staging, effects) → orbit screen → **Lantern Station** (walk in zero-g: float, push off walls) or **the Moon**. Coming home = a landing pod with reentry glow, subtle steering, a parachute before impact, gentle touchdown; exit any time and you get a parachute | M2, M9 |
@@ -121,6 +121,28 @@ Moon jobs plug in the same way).**
    far one not, a step from where you are not refused, the level chain, each upgrade changing the play — see
    `tests/farming.test.js`), the two-client real-server test (`tests/farming-net.test.js`), and a Playwright spec in
    `?view=simple` that does the job with the real vehicles and waits on state.
+
+### Who simulates the raiders (M8)
+**The room does** (`js/game/jobs/combat.js` inside room-core: on the server online, in the page's loopback solo) — not
+PLAN.md's owner-simulates rule, which is for bodies with physics. Why:
+1. **Nothing about a raider needs physics.** Turrets stand still; drones fly; raider buggies are steered points that sit on
+   a coarse 8 m height grid of the Rustwild the county carries in its sites (`sites.rustwild.grid`). A few dozen of them
+   at most (5 camps, 3-9 each), stepped 20 times a second only for a camp someone is within 340 m of — a few
+   microseconds on the droplet's one CPU.
+2. **One truth for every hit point.** The raiders', the vehicles' in the zone, what a shot hit: all in one place, so two
+   players never disagree about whether a turret is dead, there is no hand-over when a "camp owner" leaves or lags, and a
+   camp cannot be cleared twice.
+3. **The pay is refereed where the damage is.** A page reports only its own gun's hit (`hit { veh, to }`); the room checks
+   the seat has that gun, the raider is in range, and the gun is not firing faster than it can — "clearing a camp you
+   were never near" is impossible by construction.
+4. **Same code solo and online** (rule 4), and it is pure, so `tests/combat.test.js` plays whole fights on a pretend clock.
+Cost: the raiders are seen ~110 ms late (drawn like other people's vehicles), and their shots are drawn from the
+room's `shot` message on the same straight line the room flies them; that is why the shots are SLOW (30-55 m/s) and
+aimed at where you are, never led — what you see coming is what can hit you, and moving dodges it (rule 6, forgiving).
+Raider buggies are kinematic boxes in each page's physics (you can bump into them); they cannot be pushed.
+
+Vehicle hp (`vhp`) exists only for an occupied vehicle inside the zone; leaving the zone, or a wreck standing empty for
+40 s, makes it whole. A knocked-out player in the zone comes round at `sites.rustwild.garage`.
 
 ### Phone (M4)
 `js/client/ui/phone.js`: one full-height panel styled as a phone (phone-first: it IS the screen on a phone). Apps:

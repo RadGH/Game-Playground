@@ -71,7 +71,8 @@ referee's fixtures, below). `tests/next-drive.spec.js` still drives them all in 
 
 Models, physics and tests done; the milestone that uses each one (M8 raider buggy, M9 cargo plane + glider, M11
 rocket + pod, M12 rover) moves it to vehicles.json and gives it a place. M11 moved the rocket, the landing pod and the
-moon rover (parked on the Moon) into `data/vehicles.json`; the others are still in `data/vehicles-next.json` until theirs.
+moon rover (parked on the Moon) into `data/vehicles.json`, M8 the Scrapper Buggy (Dealer, 2,200 gold; two parked at the
+Rustwild Gate Garage); `data/vehicles-next.json` is empty until the next batch.
 See them in `garage.html?v=<id>`.
 
 | id | name | seats | notes |
@@ -201,6 +202,7 @@ gas/brake and steer unless noted. Fire = left click / RT; F = Y on a controller.
 | bicycle | **tap** gas to sprint (hold = cruise) | steer | brake | — | — | `pedal` in its data |
 | tank | both tracks | turn (on the spot with no gas) | — | — | gun (the driver aims with the camera) | no look-to-steer. Skid steering: the tracks only resist the hull sliding, and a yaw drive turns it toward `steer.turn` rad/s standing (1.3) down to `steer.turnFast` at top speed (0.7), limited by track grip × `steer.bite` (report #7: ten wheels' side grip had held it nearly straight) |
 | hover | thrust / reverse | turn | — | boost | gun | floats over water |
+| combat (the Rustwild, M8) | | | | | tank / hover tank driver: main gun; jeep / Scrapper Buggy: the gunner seat (or the driver with the Second gun mount: a forward gun) | G / d-pad right / REPAIR = the Field repair kit (once per camp); phone: a tank driver gets FIRE beside GAS; the crosshair shows for any seat with a gun |
 | helicopter | tip forward / back | turn | climb | sink | — | controller / phone: stick tips, RT / GAS climbs, LT / BRAKE sinks; climb aims for `heli.climb` m/s (9); rotor spins up in ~1 s |
 | plane | throttle lever up / down (it stays) | roll + turn | pull up | push down | — | needs ~27 m/s to lift off (the runway) |
 | rocket car | gas / brake | steer; in the air A/D roll | jump, again in the air = dodge / flip | boost (also in the air) | — | |
@@ -239,6 +241,60 @@ that grow), `js/game/farm-play.js` (the page side: work strips under the mower /
 change at once and go back if the room did not take them within 2.5 s, fill-up + sell asks, the HUD's farm line and
 hints, the signs and the water tank, the map spots). In the old world (Sandbox / Flag Run) the plain wheat stays.
 The phone's Jobs app: Farming → **Start** pins the farm yard; the level you are on shows the room's progress line.
+
+## The Rustwild: raider camps and vehicle combat (Expansion 1 M8)
+
+The badlands in the county's south-east are **the Rustwild**, a combat zone: red on the map and minimap (dashed edge),
+and crossing its edge says **"Entering the Rustwild"** / "Leaving the Rustwild". Inside it — and only inside it —
+vehicles have **hit points** (the bar under the top-left readouts: "Ironback Tank 420 / 600"). Raider shots and hard
+crashes (over 9 m/s, `(v − 9) × 7`, at most 90) take them away; at 0 the vehicle is **wrecked**: it smokes, it will not
+drive, and the hint says to get out and call another from the phone's Garage (rule 2: nothing is lost — a wreck nobody
+sits in is patched after 40 s, and a vehicle that leaves the zone is whole again). On foot the raiders shoot you too
+(`js/game/health.js` `hurt`); knocked out in the Rustwild you come round at the **Rustwild Gate Garage** (just outside
+the zone on the road in, "G" on the map) after 4 s, with full health. Its two Scrapper Buggies and a Trail Jeep are
+anyone's to take.
+
+**Five raider camps** ("R" on the map, grey once cleared), each with a **generator** (a box with two glowing coils and
+the raiders' banner) and its defenders — **turrets** (turn, wind up for a second, then lob a slow orange slug), **drones**
+(circle you at 28 m and fire pink darts) and **raider buggies** (Scrapper Buggies that chase to ~22 m, circle you and fire
+yellow bursts, and go home if led more than 260 m away). Every raider shot is slow and aimed at where you ARE, not where
+you will be: keep moving and most of them miss. A camp is **cleared** when every defender AND the generator are down
+(hp bars over hurt raiders; wrecks smoke). It pays `120 + 25 × defenders` (+200 for the fortress) to everyone who hit it
+in the last 3 minutes, everyone riding with them, and anyone within 30 m of the last kill — each the whole amount — and
+comes back 4 minutes later (never while someone stands in it).
+
+| camp | job title | defenders |
+|---|---|---|
+| Redcut Camp | Scrap camp (the smallest) | 2 turrets |
+| Saltpan Camp | Gun nest | 3 turrets, 1 drone |
+| Dustjaw Camp | Drone yard | 1 turret, 3 drones |
+| Scrapper Hollow | Buggy pack | 1 turret, 3 raider buggies |
+| Ironbluff Camp | The fortress (generator 420 hp) | 4 turrets, 2 drones, 2 raider buggies |
+
+**The weapons vehicles** (numbers in `js/game/combat-data.js`): Ironback Tank — the driver fires the main gun (shell, 90
++ a 7 m splash of 45, 0.6/s, 600 hp; clears Redcut alone in ~8 shells); Driftwing Hover Tank — the driver's bolt cannon
+(34, 2.5/s, 380 hp); Trail Jeep and Scrapper Buggy — the GUNNER seat's machine gun (7, 6/s; 220 / 260 hp): the driver
+has no gun, so a jeep needs a friend on the gun. Any other vehicle can drive in (160 hp) but cannot fight. Aim with the
+camera (the crosshair shows for any seat with a gun), fire = left click / RB / FIRE (a tank driver on a phone gets FIRE
+too). **Levels**: 1 clear any camp; 2 clear one without being wrecked; 3 three camps within 30 minutes; 4 the fortress;
+5 all five within 45 minutes. **Upgrades** (kept forever): Armour plating (the vehicle you drive has 1.5 × hp), Quick
+loader (every gun you fire shoots 1.5 × as fast), Second gun mount (the driver of a combat vehicle with no gun gets a
+forward machine gun that leans toward the raider nearest straight ahead — a jeep alone can fight), Field repair kit
+(once per camp: 60 % of the hp back, even on a wreck — G / d-pad right / the green REPAIR button). The phone's Jobs app:
+Rustwild Raids → **Start** pins the gate garage.
+
+**Who runs the raiders: the room** (docs/EXPANSION-1.md "Who simulates the raiders"). `js/game/jobs/combat.js` (the
+referee) moves them (`js/game/combat.js stepCamp`, only for camps someone is within 340 m of), flies their shots and
+decides what they hit (`stepShots`, segment against sphere), keeps every hit point, and sends `foes` snapshots 10 a
+second (and every `shot` / `boom`) only to players within 650 m. The page (`js/game/combat-play.js`) draws them ~110 ms
+behind like other people's vehicles, draws the room's shots on the same straight line, and reports its OWN guns' hits
+(`hit { veh, to }`, `n: 1` for a shell's splash) — the room checks the seat has that gun, the raider is in range, and
+the gun is not firing faster than it can. Effects (`js/client/combat-fx.js`): muzzle flashes, explosions, smoke and sparks
+in two particle clouds (one draw call each) and the raiders' shots as one instanced mesh; turrets, generators and parked
+buggies are solid (static / kinematic Rapier boxes). HUD: `js/client/combat-hud.js` + `css/combat.css`. The room's ground
+heights come from a coarse 8 m grid of the Rustwild the county carries (`sites.rustwild.grid`; the room has no world).
+Tests: `tests/combat.test.js` (rules + the referee in a room), `tests/combat-net.test.js` (real server, three clients),
+`tests/combat.spec.js` (the page, desktop + 402 / 360 px phones).
 
 ## Wayfare Field, skydiving and fall damage (Expansion 1 M9)
 

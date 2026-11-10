@@ -27,6 +27,7 @@ import { createHealth } from './health.js';
 import { createSkyPlay } from './sky-play.js';
 import { createSkyHud } from '../client/sky-hud.js';
 import { createSpacePlay } from './space-play.js';
+import { createCombatPlay } from './combat-play.js';
 import { avatarOf } from '../../../knockabout/js/client/look.js';
 
 const INTERP_MS = 120;
@@ -75,6 +76,11 @@ export async function createSession(o) {
   let space = null;
   try { if (!spectate && (world.station || world.sites?.launch || world.map === 'moon')) space = createSpacePlay({ THREE, scene, world, net, phys, camera, sounds, toast: t => toast(t), openDealer: o.openDealer, arrive: o.arrive,
     S: { walker: () => walker, mySeat: () => mySeat, ents, cam, me } }); } catch (e) { console.warn('[roverlands] space', e); }
+  // M8: the Rustwild — raider camps the room runs, vehicle hp in the zone, my guns' hits (js/game/combat-play.js)
+  let combat = null;
+  try { if (world.sites?.rustwild?.camps?.length && !spectate) combat = createCombatPlay({ THREE, scene, world, net, phys, defOf: k => defOf[k] || null, enhance, sounds, toast: t => toast(t),
+    S: { ents, mySeat: () => mySeat, walker: () => walker, health, teleport: (x, z) => teleport(x, z), keys: input.keys, tipped: () => tipped,
+      shoot: (p, d, kind, id) => { spawnShot(p, d, true, kind); net.send({ t: 'fire', id, p: p.map(r2), d: d.map(v => Math.round(v * 1000) / 1000), kind }); sounds?.play('shot', { at: { x: p[0], y: p[1], z: p[2] } }); } } }); } catch (e) { console.warn('[roverlands] combat', e); }
   /** A landing on foot at v m/s (into the ground): fall damage, knocked down / out (forgiving: never gold or progress). */
   function landed(v) {
     const r = health.land(v); if (!r) return;
@@ -326,6 +332,7 @@ export async function createSession(o) {
   // ---------------------------------------------------------------------------------------------- crashes
   function onImpact(E, dv, info) {
     if (!E.veh.local) return;
+    combat?.impact(E, dv);                // M8: a hard hit costs hp in the Rustwild
     const open = !E.def.enclosed;
     const thr = E.def.eject?.threshold ?? 12;
     const flipped = info.upright < -0.15 && E.def.eject?.upsideDown;
@@ -437,6 +444,7 @@ export async function createSession(o) {
   net.on('cut', m => wheat?.cut(m.cells));
   net.on('job', m => farm?.onMsg(m));
   net.on('job', m => sky?.onMsg(m));
+  net.on('job', m => combat?.onMsg(m));
   net.on('toast', m => toast(m.text));
   net.on('deny', m => { if (m.what === 'seat') { pendingSeat = null; toast(m.why || 'That seat is taken.'); } });
   const nameOf = pid => people.get(pid)?.name || net.room?.players?.find(p => p.pid === pid)?.name || 'Someone';
@@ -490,6 +498,7 @@ export async function createSession(o) {
   function spawnShot(p, d, mine, kind = 'pellet') {
     const K = SHOT[kind] || SHOT.pellet;
     const n = K.spray || 1;
+    combat?.fx.flash(p, kind);            // M8: a muzzle flash
     for (let i = 0; i < n; i++) {
       const jit = n > 1 ? 0.05 : 0;
       const dd = [d[0] + (Math.random() - 0.5) * jit, d[1] + (Math.random() - 0.5) * jit, d[2] + (Math.random() - 0.5) * jit];
@@ -509,6 +518,10 @@ export async function createSession(o) {
       s.v[1] -= s.K.gravity * dt;
       const sp = Math.hypot(...s.v), step = sp * dt, d = [s.v[0] / sp, s.v[1] / sp, s.v[2] / sp];
       const hit = phys.raycast(s.p, d, step, { exclude: myE?.veh.rb });
+      // M8: my shot meets a raider (the room checks the gun, the range and the rate)
+      const foe = s.mine && combat ? combat.shotTest(s.p, d, step) : null;
+      if (foe && (!hit || foe.t <= hit.t + 0.6)) { combat.shotHit(foe, s.kind); s.m.removeFromParent(); shots.splice(i, 1); continue; }
+      if (hit && s.K.blast) { if (s.mine) combat?.shellLanded(hit.point); else combat?.fx.boom(hit.point, 1); }
       const water = !hit && world.waterAt?.(s.p[0], s.p[2]);
       if (hit || (s.life -= dt) <= 0 || (water != null && s.p[1] < water)) {
         if (hit && s.mine) shotHit(hit, d, s.K);
@@ -638,6 +651,7 @@ export async function createSession(o) {
         if (d.mower) { const md = E.veh.mowerDown(), want = md > 0.9 ? true : md < 0.5 ? false : !!E.acts.mower; if (want !== !!E.acts.mower && frame.mowerSent !== want) { frame.mowerSent = want; net.send({ t: 'act', id: E.id, what: 'mower', on: want }); } else if (want === !!E.acts.mower) frame.mowerSent = null; }
         if (d.type === 'heli' || d.type === 'plane') inp.flip = false;
         Object.assign(E.veh.input, inp);
+        combat?.control(E, mySeat[1]);    // M8: a wreck does not go
         space?.drive(E, s, dt);           // M11: the rocket's countdown + launch assist, the pod's parachute
         if (s.horn) { net.send({ t: 'horn', id: E.id }); sounds?.play('horn', { at: E.veh.rb.translation() }); }
         if (d.tow) { hitchNear = E.veh.towing ? 'on' : nearestTrailer(E); if (s.hitch) hitchPress(E); } else hitchNear = null;
@@ -689,7 +703,7 @@ export async function createSession(o) {
       const target = aimHit ? new THREE.Vector3(...aimHit.point) : camRay.ray.origin.clone().addScaledVector(camRay.ray.direction, 300);
       aimTurret(E, target);
       if (s.fire && fireCd <= 0) {
-        fireCd = 1 / (seat.gun.rate || 6);
+        fireCd = 1 / ((seat.gun.rate || 6) * (combat?.rateScale() || 1));     // M8: the Quick loader
         E.model.turret.muzzle.updateMatrixWorld(true);
         const mp = new THREE.Vector3().setFromMatrixPosition(E.model.turret.muzzle.matrixWorld);
         const d = target.clone().sub(mp).normalize();
@@ -715,6 +729,7 @@ export async function createSession(o) {
     }
     // ---- farming (M6): the machine I drive (and what it tows) works the fields; selling, filling the tank
     farm?.frame(dt, { E, seat: mySeat?.[1] ?? null, towed: E ? towedEnt(E) : null, ents });
+    combat?.frame(dt, s);                 // M8: the border, my forward gun, the repair kit, waking up at the gate garage
     cutT += dt;
     if (cutQueue.length && (cutT > 0.3 || cutQueue.length >= 380)) { cutT = 0; while (cutQueue.length) net.send({ t: 'cut', cells: cutQueue.splice(0, 400) }); }
 
@@ -842,6 +857,7 @@ export async function createSession(o) {
     skyHud?.update({ sky: sky?.hud() || null, hp: health.shown ? health.hp : null, down: health.state, wait: health.wait });
     wheat?.update(camera.position);
     farm?.update(camera);
+    combat?.update(camera, dt);
     frame.jumpWas = jumpWasNow;
     frame.gasWas = s.gas;
     if (s.map) o.onMap?.();
@@ -946,6 +962,8 @@ export async function createSession(o) {
     if (E && space) { const h = space.seatHint(E, mySeat[1]); if (h !== undefined) hint = h; }      // M11: rocket / pod words
     const fh = farm?.hud({ E, seat: mySeat?.[1] ?? null, towed: E ? towedEnt(E) : null, feet: walker?.feet }) || null;
     if (fh?.hint) hint = fh.hint;
+    const ch = combat?.hud() || null;     // M8: a wreck says so; the forward gun says how to fire it
+    if (ch?.hint && (!hint || /wrecked/.test(ch.hint))) hint = ch.hint;
     if (health.down && !mySeat) hint = null;     // M9: knocked down, nothing to press
     if (space?.active) hint = space.hint();
     if (E && space) { const h = space.seatHint(E, mySeat[1]); if (h !== undefined) hint = h; }      // M11: rocket / pod words
@@ -958,8 +976,8 @@ export async function createSession(o) {
     return {
       speed: E ? Math.abs(E.veh.forwardSpeed()) : walker ? Math.hypot(walker.vel[0], walker.vel[2]) : 0,
       kmh: E ? Math.round((E.def.type === 'rocket' || E.def.type === 'pod' ? E.veh.speed() : Math.abs(E.veh.forwardSpeed())) * 3.6) : null,   // M11: up is speed too
-      vehicle: E?.def.name || null, role: seat?.role || null, boost: E?.def.engine.boost ? E.veh.boostFuel : null,
-      hint, hitch: !!hitchNear, tipped, flag, run, grain: E?.def.harvest && !farm ? grain : null, farm: fh?.line || null, spots: farm?.spots() || null, runClock: run?.phase === 'go' && run.startedAt ? (net.serverNow() - run.startedAt) : run?.time ?? null,
+      vehicle: E?.def.name || null, role: seat?.role || null, gun: !!(seat?.gun || (E && combat && mySeat?.[1] === 0 && combat.hud().hint === 'Fire: forward gun')), boost: E?.def.engine.boost ? E.veh.boostFuel : null,
+      hint, hitch: !!hitchNear, tipped, flag, run, grain: E?.def.harvest && !farm ? grain : null, farm: fh?.line || null, spots: [...(farm?.spots() || []), ...(combat?.spots() || [])], runClock: run?.phase === 'go' && run.startedAt ? (net.serverNow() - run.startedAt) : run?.time ?? null,
       hp: health.shown ? health.hp : null, sky: sky?.hud() || null, skySpots: sky?.spots() || null,
       markers, toasts: toasts.filter(t => performance.now() - t.at < 4000).map(t => t.text),
       camYaw: cam.yaw, me: walker ? walker.feet : null, device: lastDev, mode: net.room?.mode, carrying: flag?.state === 'carried' && flag.by === me,
@@ -969,7 +987,7 @@ export async function createSession(o) {
   function debug() {
     return { me, seat: mySeat, ents: [...ents.values()].map(E => ({ id: E.id, kind: E.kind, owner: E.owner, local: E.veh.local, seats: E.seats, p: Object.values(E.veh.rb.translation()).map(v => Math.round(v * 10) / 10), yaw: Math.round(yawOf(E.veh.rb.rotation()) * 100) / 100, up: Math.round(qrot(E.veh.rb.rotation(), { x: 0, y: 1, z: 0 }).y * 100) / 100, speed: Math.round(E.veh.speed() * 10) / 10 })),
       walker: walker ? { feet: walker.feet.map(v => Math.round(v * 100) / 100), anim: walker.anim, on: walker.platform?.id ?? null } : null,
-      flag, run, broken: brokenSet.size, ticks: stat.ticks, sent: stat.sent, sky: sky?.debug() || null, space: space?.debug() || null, place: o.arrive?.place || null, health: { hp: health.hp, state: health.state }, people: people.size, farm: farm?.debug() || null };
+      flag, run, broken: brokenSet.size, ticks: stat.ticks, sent: stat.sent, sky: sky?.debug() || null, space: space?.debug() || null, place: o.arrive?.place || null, health: { hp: health.hp, state: health.state }, people: people.size, farm: farm?.debug() || null, combat: combat?.debug() || null };
   }
   function dispose() {
     for (const id of [...ents.keys()]) removeEnt(id);
@@ -982,10 +1000,11 @@ export async function createSession(o) {
     sky?.dispose(); skyHud?.dispose();
     wheat?.dispose();
     farm?.dispose();
+    combat?.dispose();
   }
   /** Tests / debug: put me (on foot) somewhere. */
   function teleport(x, z) { if (mySeat) standUp(true); walker?.enable([x, world.heightAt(x, z) + 0.2, z]); }
-  return { phys, frame, hud, debug, dispose, cam, teleport, ents, people, get sky() { return sky; }, get farm() { return farm; }, get space() { return space; }, health, get mySeat() { return mySeat; }, get walker() { return walker; }, standUp, toast,
+  return { phys, frame, hud, debug, dispose, cam, teleport, ents, people, get sky() { return sky; }, get farm() { return farm; }, get space() { return space; }, health, get combat() { return combat; }, get mySeat() { return mySeat; }, get walker() { return walker; }, standUp, toast,
     /** M4 (the phone's Garage): how high a vehicle's middle rests above the ground, and its definition. */
     restLift: kind => (defOf[kind] ? restLift(defOf[kind]) : 1), defOf: kind => defOf[kind] || null };
 }

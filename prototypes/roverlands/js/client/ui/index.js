@@ -708,6 +708,7 @@ export function createUI(opts = {}) {
     if (sites.home) out.home = sites.home;
     if (sites.shops?.length) out.shops = sites.shops.filter(s => s.kind !== 'market').map(s => ({ x: s.x, z: s.z, kind: s.kind }));
     if (M.spots?.length) out.spots = M.spots;          // M6: the farming job's sell points + water point
+    if (sites.rustwild?.poly?.length) out.zones = [{ kind: 'combat', poly: sites.rustwild.poly }];     // M8: the Rustwild, tinted red
     if (room?.mode === 'flag') {
       const f = S.flag, siteId = f?.site ?? room.flagId, site = (sites.flags || []).find(x => String(x.id) === String(siteId));
       if (site) out.site = { x: site.x, z: site.z };

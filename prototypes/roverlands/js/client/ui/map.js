@@ -22,6 +22,13 @@ function paintMarkers(c, M, toScreen, { rot = 0, scale = 1, names = {}, clampTo 
   const clamp = clampTo ? (([x, y]) => { const dx = x - clampTo.cx, dy = y - clampTo.cy, m = Math.hypot(dx, dy); return m > clampTo.r ? [clampTo.cx + dx / m * clampTo.r, clampTo.cy + dy / m * clampTo.r, true] : [x, y, false]; }) : (p => [p[0], p[1], false]);
   c.save();
   c.lineJoin = 'round';
+  // combat zones (M8: the Rustwild), a red wash with a dashed edge, under everything else
+  for (const zn of M.zones || []) {
+    if (!zn.poly?.length) continue;
+    c.beginPath(); zn.poly.forEach(([x, z], i) => { const [sx, sy] = P(x, z); if (i) c.lineTo(sx, sy); else c.moveTo(sx, sy); }); c.closePath();
+    c.fillStyle = 'rgba(214, 70, 44, .16)'; c.fill();
+    c.setLineDash([7, 5]); c.lineWidth = 2; c.strokeStyle = 'rgba(232, 96, 60, .85)'; c.stroke(); c.setLineDash([]);
+  }
   // home ring
   if (M.home) {
     const [hx, hy] = P(M.home.x, M.home.z), [sx, sy, out] = clamp([hx, hy]);
@@ -68,8 +75,9 @@ function paintMarkers(c, M, toScreen, { rot = 0, scale = 1, names = {}, clampTo 
 }
 export const SHOP_COLORS = { dealer: '#e8a33c', outfitter: '#c47bd6', supply: '#6fb86a' };
 const SHOP_LETTER = { dealer: 'D', outfitter: 'O', supply: 'S' };
-export const SPOT_COLORS = { sell: '#d9c45a', water: '#5aa7e8', jump: '#f0973a', target: '#e8505b' };     // M9: Jump Point, landing rings
-const SPOT_LETTER = { sell: 'M', water: 'W', jump: 'J', target: 'T' };
+export const SPOT_COLORS = { sell: '#d9c45a', water: '#5aa7e8', jump: '#f0973a', target: '#e8505b',     // M9: Jump Point, landing rings
+  camp: '#e0503a', campDone: '#7d8790', garage: '#b8c2cc' };                                                // M8: raider camps (grey = cleared), the gate garage
+const SPOT_LETTER = { sell: 'M', water: 'W', jump: 'J', target: 'T', camp: 'R', campDone: 'R', garage: 'G' };
 function glyph(c, x, y, kind, color, letter = '') {
   c.save(); c.translate(x, y); c.lineWidth = 2; c.strokeStyle = '#101418';
   if (kind === 'flag') { c.fillStyle = '#ff3b3b'; c.beginPath(); c.moveTo(-3, 8); c.lineTo(-3, -9); c.lineTo(8, -5); c.lineTo(-3, -1); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-3, 8); c.lineTo(-3, -9); c.stroke(); }
@@ -138,7 +146,7 @@ export function openMapScreen({ model, layers, getData, names, onPin, legendExtr
     <div class="rl-map-top"><button class="rl-btn" data-back>‹ Back</button><b class="rl-map-title">Map</b>
       <span class="rl-map-tools"><button class="rl-btn small" data-zin aria-label="Zoom in">+</button><button class="rl-btn small" data-zout aria-label="Zoom out">−</button>
       <button class="rl-btn small" data-me>On me</button><button class="rl-btn small" data-pinmode>Place pin</button><button class="rl-btn small" data-clearpin>Clear pin</button></span></div>
-    <div class="rl-map-legend"><span><i class="lg you"></i>You</span><span><i class="lg pl"></i>Drivers</span><span><i class="lg veh"></i>Vehicles</span><span><i class="lg flag"></i>Flag</span><span><i class="lg home"></i>Home</span><span><i class="lg site"></i>Flag site</span><span><i class="lg pin"></i>Pins</span>${getData().shops?.length ? '<span><i class="lg shop"></i>Shops</span>' : ''}${getData().spots?.length ? '<span><i class="lg sell"></i>Sell produce</span><span><i class="lg water"></i>Water</span>' : ''}${legendExtra}</div>
+    <div class="rl-map-legend"><span><i class="lg you"></i>You</span><span><i class="lg pl"></i>Drivers</span><span><i class="lg veh"></i>Vehicles</span><span><i class="lg flag"></i>Flag</span><span><i class="lg home"></i>Home</span><span><i class="lg site"></i>Flag site</span><span><i class="lg pin"></i>Pins</span>${getData().shops?.length ? '<span><i class="lg shop"></i>Shops</span>' : ''}${getData().spots?.length ? '<span><i class="lg sell"></i>Sell produce</span><span><i class="lg water"></i>Water</span>' : ''}${getData().zones?.length ? '<span><i class="lg zone"></i>Rustwild</span><span><i class="lg camp"></i>Raider camps</span>' : ''}${legendExtra}</div>
     <div class="rl-map-hint"></div><div class="rl-map-cross" hidden></div>`);
   const cv = node.querySelector('canvas'), hint = node.querySelector('.rl-map-hint'), cross = node.querySelector('.rl-map-cross');
   let zoom = 1, cx = 0, cz = 0, pinMode = false, raf = 0, closed = false;

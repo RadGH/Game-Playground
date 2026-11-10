@@ -84,7 +84,7 @@ export async function createSession(o) {
       shoot: (p, d, kind, id) => { spawnShot(p, d, true, kind); net.send({ t: 'fire', id, p: p.map(r2), d: d.map(v => Math.round(v * 1000) / 1000), kind }); sounds?.play('shot', { at: { x: p[0], y: p[1], z: p[2] } }); } } }); } catch (e) { console.warn('[roverlands] combat', e); }
   // M7: the emergency + haul jobs — fire, ambulance, patrol, tow, haul (js/game/work-play.js; County only)
   let work = null;
-  try { if (world.sites?.jobSpots && !spectate) work = createWorkPlay({ THREE, scene, world, net, enhance, sounds, toast: t => toast(t), jobs: o.jobs, S: { ents, mySeat: () => mySeat, walker: () => walker, towedEnt: A => towedEnt(A) } }); } catch (e) { console.warn('[roverlands] work', e); }
+  try { if (world.sites?.jobSpots && !spectate) work = createWorkPlay({ THREE, scene, world, net, enhance, sounds, toast: t => toast(t), jobs: o.jobs, S: { ents, mySeat: () => mySeat, walker: () => walker, towedEnt: A => towedEnt(A), hitch: A => hitchPress(A) } }); } catch (e) { console.warn('[roverlands] work', e); }
   /** A landing on foot at v m/s (into the ground): fall damage, knocked down / out (forgiving: never gold or progress). */
   function landed(v) {
     const r = health.land(v); if (!r) return;

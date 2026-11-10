@@ -209,7 +209,8 @@ gas/brake and steer unless noted. Fire = left click / RT; F = Y on a controller.
 | forklift | gas / brake | steer (rear wheels) | forks up | forks down | — | the forks really lift a vehicle |
 | seat switches | | | | | fire flips the seat's switch (siren and lights; the tow truck's amber `lights`) | `act` in the seat's data |
 | tractor | gas / brake (top 11 m/s) | steer | mower up | mower down | the towed implement's work switch: seed drill sows, bowser sprays, produce trailer tips | seat act `tow_work`; T hitches the seed drill, bowser and produce trailer like any trailer; farming (M6): mower down cuts, drill on plants, spray on waters, trailer tipped at the market sells |
-| tow truck | gas / brake | steer | handbrake | — | amber lights | T with the under-lift within 1.8 m of a car's front bumper (or a trailer's tongue) lifts and tows it |
+| tow truck | gas / brake | steer | handbrake | — | amber lights | T with the under-lift within 1.8 m of a car's front bumper (or a trailer's tongue) lifts and tows it; with nothing that close, T runs the winch on a wreck up to 22 m away (M7), T again stops it |
+| M7 jobs | | | | | fire truck cannon seat (F twice): water; patrol car / ambulance: siren | T (d-pad left, HITCH) stopped beside a job's station sign takes a call (on foot: E); T in a patrol car with the Stinger strip drops a strip during a chase; ambulance / helicopter: stop beside a patient to load them, stop in a hospital yard to drop them; tow / haul: stop in the yard to drop or load |
 | trailer hitch | | | | | | T / d-pad left / HITCH while driving something with `tow` and its tow ball within 1.8 m of a trailer's tongue (`hitch`); press again to unhitch. The trailer is claimed (`own`) first so both ends are simulated on one machine; a hitch drops itself if either end stops being mine |
 | on foot | run (hold Shift to walk) | walk | jump (jetpack: hold to fly) | walk | — | E: get in / pick up / put down (Shift+E throws); F: open or close doors |
 
@@ -241,6 +242,42 @@ that grow), `js/game/farm-play.js` (the page side: work strips under the mower /
 change at once and go back if the room did not take them within 2.5 s, fill-up + sell asks, the HUD's farm line and
 hints, the signs and the water tank, the map spots). In the old world (Sandbox / Flag Run) the plain wheat stays.
 The phone's Jobs app: Farming → **Start** pins the farm yard; the level you are on shows the room's progress line.
+
+## Emergency and haul jobs: fire, ambulance, patrol, tow, haul (Expansion 1 M7)
+
+Five County jobs, each started from the phone (**Jobs → the job → Start**: the call comes in at once and a pin goes to
+the station where its vehicle waits) or at the job's **station sign** (walk up and press **E**, or stop beside it in
+the job's vehicle and press **T** / d-pad left / HITCH). Each job's vehicles wait at its stations, for anyone (`fixtures()`): a fire
+truck at the Marrow Flats and Port Lindell fire stations, an ambulance at each hospital (+ a helicopter at Port
+Lindell's), a patrol car at the Marrow Flats and Copperton garages (Port Lindell's garage has one on a pad, Highgate a
+motorcycle), a tow truck in every tow yard, a Parcel Van at every freight depot, the tanker at Port Lindell's and a
+flatbed at Copperton's and Highgate's (semis + box trailers stand on the depot pads). Calls are the room's: everyone in
+the county sees the fires, patients, runaways and wrecks (map / minimap letters, a coloured beacon over yours) and can
+help — **everyone who helped, rode along, or stood within 30 m is paid the whole amount** (rule 3). A call nobody
+answers just goes away after 20-25 minutes; nothing ever costs gold.
+
+| job | do this | pays (`data/jobs.json` pay) | levels (`need`) | upgrades (they change the play) |
+|---|---|---|---|---|
+| **Fire** | a hay stack, barn, grass patch, house or depot warehouse burns; its severity (1-10) climbs every 45 s left alone and grass spreads. Drive the fire truck there, **F** twice to the water cannon (or a friend rides it), aim at the flames and hold **fire**. Water that lands in it puts it out; the tank (≈15 s of spray) refills at any **hydrant** (red posts at every town gate) or fire station | base 60 + 40 per km (nearest fire station → fire) + 25 × the worst severity | 1 hay · 2 barn · 3 grass, out before it spreads past 40 m · 4 a house in town · 5 a severity-8 fire | Long-reach cannon (reaches 30 → 42 m, the stream flies further) · Bigger water tank (twice the spray) · Foam mix (puts fires out twice as fast) |
+| **Ambulance** | someone is hurt: a car off a highway, a farm accident, a hiker on the Highgate switchbacks, a climber on the floor of Tollen Gorge. Stop the ambulance (or the helicopter) beside them — the crew loads them after 2 s — or get out and press **E** beside them. Drive gently to a hospital (Port Lindell, Highgate) and stop in the yard | base 50 + 45 per km, +25% if quick (no slower than 36 km/h + a minute), + up to 50% for a gentle ride (each hard bump — a jolt past ~1.8 g — takes a third of that off) | 1 any patient · 2 no hard bump · 3 the switchback hiker · 4 the gorge, by helicopter | Soft suspension (a bump has to be 50% harder to count) · Second stretcher (two patients at once) |
+| **Patrol** | a runaway car tears along a county road (the Southmead road, the Highgate switchbacks, the gorge highway). Patrol car or motorcycle, **siren on** (fire), ram it: each hit fills its stop meter; boxing it in fills it too. At 100% it pulls over | base 80 + 4 per second under 2 minutes | 1 any runaway · 2 on the switchbacks · 3 a convoy of two · 4 a fast one on the gorge highway | Pursuit engine (the patrol vehicle you drive: +25% top speed) · Stinger strip (**T** / HITCH in a patrol car drops a strip behind you; a runaway that drives over it slows to 60% and its meter jumps 35%) |
+| **Tow** | a broken-down car: on a road shoulder, in a ditch, on a mountain road's edge, or a broken-down semi. Back the tow truck's under-lift up to its front and press **T**; further off (up to 22 m) **T** runs the **winch**, which drags it in. Drive it into any tow yard and stop | base 40 + 50 per km (wreck → yard) | 1 shoulder · 2 ditch · 3 cliff edge · 4 the heavy truck | Strong winch (pulls twice as hard) · Heavy hitch (without it the tow truck crawls at 7 m/s with the semi on) |
+| **Haul** | stop in a freight depot yard to load whatever your rig carries: **Parcel Van** = parcels to 3 stops in that town (yellow beacons); **semi + box trailer** (or the Trailhauler) = goods to the nearest other town's depot; **semi + tanker** = fuel to Highgate over the switchbacks; **semi + flatbed** = a machine (level 5: rocket parts) to the Skyreach launch site. Rough driving knocks the load's condition and crates fall off | (base 40 + 35 per km + 15 per tonne) × 60-100% by condition (never less) | 1 parcels · 2 box trailer · 3 tanker · 4 machine · 5 rocket parts | Air-ride trailer (bumps knock half as much) · Long-haul cab (the farthest depot instead of the nearest, ×1.3 pay; 5 parcel stops) |
+
+**How it is built.** Pure rules + the room's referee per job: `js/game/jobs/{fire,ambulance,patrol,tow,haul}.js`
+(+ `calls.js`, the shared plumbing: station signs, yards, the level step — one call is one level at most). Where things
+happen comes from the map: `js/world/county/job-spots.js` reads the finished road network into `world.sites.jobSpots`
+(crash / hiker / gorge patient spots, wreck spots by kind, the three runaway routes as 6 m polylines, parcel stops on
+each town's streets). The runaway and the wrecks are real bodies in the room (`api.spawn`, nobody may sit in them); the
+**runaway's driver runs on whichever machine simulates its body** (docs/PLAN.md: the owner simulates — the caller's at
+first, the rammer's once they touch), follows its route with a little wobble, backs out when stuck, and reports the hits.
+The page side is `js/game/work-play.js` (loading, jolts measured as the change of velocity over 0.1 s, the worst each
+second; drop-offs, refills, the winch, the Pursuit engine on that body's own copy of the car's numbers, hints, the HUD
+line, map spots) and `js/game/work-fx.js` (flames + smoke for every fire in two point clouds, beacons, signs, the
+stretchers, stinger strips, hydrants in one instanced draw, the winch cable, falling crates). Tests:
+`tests/jobs-m7.test.js` (every job's rules + referee: paid, co-op, far player not, refusals, the level chain, each
+upgrade), `tests/job-spots.test.js` (the spots on the real map), `tests/jobs-m7-net.test.js` (a fire call through the
+real server), `tests/jobs-m7.spec.js` (all five in the page, ?view=simple, + the HUD at 1280 / 402 / 360 px).
 
 ## The Rustwild: raider camps and vehicle combat (Expansion 1 M8)
 

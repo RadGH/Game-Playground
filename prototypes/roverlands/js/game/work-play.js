@@ -3,7 +3,7 @@
 // County and calls it every frame. The room checks everything again; this side only reports what it saw happen.
 //
 //   const work = createWorkPlay({ THREE, scene, world, net, enhance, sounds, toast, jobs, S });
-//     S = { ents, mySeat(), walker(), towedEnt(A) }
+//     S = { ents, mySeat(), walker(), towedEnt(A), hitch(A) (= pressing T in A) }
 //   work.onMsg(m)            every `{ t:'job', id: fire|ambulance|patrol|tow|haul, … }`
 //   work.defFor(row, def)    a copy of a patrol car's / motorcycle's / tow truck's definition (so the Pursuit engine
 //                            and the heavy tow can change THAT body's engine), else null
@@ -69,7 +69,7 @@ export function createWorkPlay({ THREE, scene, world, net, enhance = m => m, sou
   // ---- station signs (E on foot, T / HITCH stopped beside one in the job's vehicle)
   const signs = [];
   for (const job of WORK_JOBS) for (const s of stationSigns(sites, job)) {
-    fx.sign(`${SIGN_WORDS[job]} · E`, SIGN_COLOR[job], s.x, s.z, 3.4, 4.6); fx.post(s.x, s.z, 2.6);
+    fx.sign(SIGN_WORDS[job], SIGN_COLOR[job], s.x, s.z, 3.4, 4.6); fx.post(s.x, s.z, 2.6);
     signs.push({ ...s, job });
   }
 
@@ -187,10 +187,20 @@ export function createWorkPlay({ THREE, scene, world, net, enhance = m => m, sou
         else {
           const hp = W.veh.frontHitchWorld?.() || pos(W), dx = tp.x - hp.x, dz = tp.z - hp.z, dd = Math.hypot(dx, dz);
           fx.cable(tp, hp);
-          if (dd < 1.5) { winch.on = false; fx.cable(null); toast('Winched in — T to lift it'); }
+          const v = W.veh.rb.linvel(), closing = (v.x * dx + v.z * dz) / (dd || 1);
+          if (dd < 1.3) {
+            // in: stop it rolling on, and lift it (session.js hitchPress — the same as pressing T)
+            winch.on = false; fx.cable(null);
+            if (W.veh.local) W.veh.rb.setLinvel({ x: 0, y: v.y, z: 0 }, true);
+            winch.auto = true; S.hitch?.(E); winch.auto = false; if (!E.veh.towing) toast('Winched in — T to lift it');
+          }
           else if (dd > 30) { winch.on = false; fx.cable(null); toast('The winch let go — back up closer'); }
           else if (!W.veh.local) { if (now() - winch.asked > 1000) { winch.asked = now(); net.send({ t: 'own', id: W.id }); } }
-          else { const F = towRules(ups('tow')).winch * dt; W.veh.input.handbrake = false; W.veh.rb.applyImpulse({ x: dx / dd * F, y: 0, z: dz / dd * F }, true); }
+          else {
+            // a steady pull: full force up to a walking pace, braking it as it comes in (it must not ram the truck)
+            const want = Math.min(2.5, dd * 0.8), F = towRules(ups('tow')).winch * dt * (closing < want ? 1 : -0.6);
+            W.veh.input.handbrake = false; W.veh.rb.applyImpulse({ x: dx / dd * F, y: 0, z: dz / dd * F }, true);
+          }
         }
       }
     } else if (winch.on) { winch.on = false; fx.cable(null); }
@@ -308,6 +318,7 @@ export function createWorkPlay({ THREE, scene, world, net, enhance = m => m, sou
     const sg = signNear(pos(A), SIGN_DRIVE_RANGE, A.kind);
     if (sg && speedOf(A) < 2 && !st.wrecks.some(w => w.by === me) && !st.loads.some(l => l.by === me)) { send(sg.job, 'start'); stats.starts++; return true; }
     if (A.kind !== 'tow_truck') return false;
+    if (winch.auto) return true;            // the winch's own lift found nothing in reach: do not start it again
     if (winch.on) { winch.on = false; fx.cable(null); toast('Winch off'); return true; }
     const tp = A.veh.towPointWorld?.(); if (!tp) return false;
     const w = st.wrecks.map(q => S.ents.get(q.ent)).filter(Boolean).map(X => ({ X, d: Math.hypot(pos(X).x - tp.x, pos(X).z - tp.z) })).sort((a, b) => a.d - b.d)[0];
@@ -326,10 +337,10 @@ export function createWorkPlay({ THREE, scene, world, net, enhance = m => m, sou
     if (f) bits.push(`${f.kind[0].toUpperCase() + f.kind.slice(1)} fire · severity ${f.sev} · ${kmText(dist(f))}`);
     if (E && FIRE_VEHICLES.includes(E.kind)) {
       const R = fireRules(ups('fire')), tk = st.tanks.get(E.id) || { water: R.tank, cap: R.tank };
-      bits.push(`Tank ${Math.round(tk.water / tk.cap * 100)}% · cannon ${Math.round(R.reach)} m`);
+      bits.push(`Tank ${Math.round(tk.water / tk.cap * 100)}%`);
       const nf = st.fires.slice().sort((a, b) => dist(a) - dist(b))[0];
       if (seat === 0 && tk.water <= 0) hint = 'Tank empty — park at a hydrant (town gates) or a fire station';
-      else if (seat === 0 && nf && dist(nf) < R.reach + nf.r) hint = 'F — climb up to the water cannon, then aim and fire';
+      else if (seat === 0 && nf && dist(nf) < R.reach + nf.r) hint = 'F — climb up to the water cannon';
       else if (seat !== 0 && E.def.seats[seat]?.gun && nf) hint = dist(nf) < R.reach + nf.r ? 'Fire: aim at the flames and hold it' : `Too far — the cannon reaches ${Math.round(R.reach)} m`;
     }
     const p = myPatient();

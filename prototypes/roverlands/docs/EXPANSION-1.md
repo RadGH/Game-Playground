@@ -34,7 +34,7 @@ Ordered by priority (owner: "prioritize Chibi 2.6 and co-op"). Each is published
 | **M4** | **Phone, gold, shops, wardrobe** | Phone menu (P / Back / phone button): Garage (summon any owned vehicle beside you, any time), Wardrobe (change clothes / look), Items (spawn an owned item), Jobs, Map, Achievements. Shops in the cities: Dealer, Outfitter (clothes), Supply (equipment). Start with a few basic clothes + the Trail Jeep. Job registry (levels, unlocks, upgrades) | M2, M3 |
 | **M5** | **New vehicles A (farm + work)** | Codex reference sheets, then models + physics: tractor, seed drill, water bowser (sprayer), produce trailer, tow truck, delivery van | M1 |
 | **M6** ✓ | **Farming** (built 2026-11-09: README "Farming") | Field plots with crop states: grown → cut (harvester / tractor + mower) → planted (seed drill) → watered (bowser) → grows (minutes) → cut… each step pays. Produce fills a trailer / truck → sell at the market (delivery pays by distance + load). Levels: more fields, new crops; upgrades: wider seeder, bigger tank | M4, M5 |
-| **M7** | **Emergency + haul jobs** | Fire: something catches fire (barns, hay, grass, buildings), severity grows over time; drive the fire truck there and spray it out; pay = distance × severity. Ambulance: patient → hospital, gentle driving bonus. Patrol: catch the runaway car (bump it to a stop). Tow: wrecks → the yard. Haul: semi + trailer deliveries between cities. Each with levels + upgrades | M4, M5 |
+| **M7** ✓ | **Emergency + haul jobs** (built 2026-11-10: README "Emergency and haul jobs") | Fire: something catches fire (barns, hay, grass, buildings), severity grows over time; drive the fire truck there and spray it out; pay = distance × severity. Ambulance: patient → hospital, gentle driving bonus. Patrol: catch the runaway car (bump it to a stop). Tow: wrecks → the yard. Haul: semi + trailer deliveries between cities. Each with levels + upgrades | M4, M5 |
 | **M8** ✓ | **Rustwild combat zone** (built 2026-11-10: README "The Rustwild") | A wilderness with raider camps: turrets, drones, raider buggies that fight back; weapons vehicles (jeep gunner, tank, hover tank, + a new armed buggy) clear camps for gold; camps come back. Vehicle health + respawn | M3, M4 |
 | **M9** ✓ | **Airport + skydiving** (built 2026-11-09: README "Wayfare Field, skydiving and fall damage") | Wayfare Field: planes, helicopter, a new cargo plane and glider for sale/use; the **jump point**: teleport into a flying cargo hold, run out the ramp, free-fall, open the parachute (or fly the glider); forgiving fall damage everywhere | M3, M4 |
 | **M10** | **Survey equipment** | Buy kits (weather mast, seismic probe, radar dish, science lab); carry them in a vehicle to a site that meets the kit's rule (high enough, flat enough, far from the others, the right ground); set up (hold E); drive back to the Survey Office → reward + new missions | M4 |
@@ -117,6 +117,13 @@ Moon jobs plug in the same way).**
 8. **Upgrades** are bought through the existing `upgrade` message (registry `applyUpgrade`); the referee reads them with
    `api.upgrades(pid)` and must change the PLAY (farming: `farmRules(upgrades)` → strip width, tank size, grow time,
    trailer size), and room-core calls `profileChanged(pid)` so the referee can re-send the goal.
+8b. **(M7) More `api`:** `payTo({ pids, gold, at, vehicle, why })` pays an exact list of helpers (everyone who sprayed
+   a fire, loaded a patient, hit the runaway) plus the usual 30 m / in-the-vehicle helpers, each the whole amount once;
+   `spawn({ kind, p, yaw, owner, noSeat })` puts a job's own body in the room (the runaway car, a wreck: `noSeat` =
+   room-core refuses every seat in it), simulated by `owner`'s machine like any body, gone at a reset; `remove(id)`
+   takes it away again. A job's places come from `world.sites.jobSpots` (js/world/county/job-spots.js: patient spots,
+   wreck spots, runaway routes, parcel stops) — a referee returns null without it. `calls.js` `kit(api).levelUp`: one
+   finished call is one level at most per player (a helper's level done records it for the others too).
 9. Tests for a new job: a pure test of its rules, a room test of its referee (two players in one vehicle both paid, a
    far one not, a step from where you are not refused, the level chain, each upgrade changing the play — see
    `tests/farming.test.js`), the two-client real-server test (`tests/farming-net.test.js`), and a Playwright spec in

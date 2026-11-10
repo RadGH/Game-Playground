@@ -54,7 +54,9 @@ export function build(THREE, def, opts = {}) {
     // pillars: A (along the windscreen edge), B (between the doors), C (rear window edge)
     k.tube(B, [[sx * 0.8, belt, zA], [sx * 0.77, roofY, zAt]], 0.045, { seg: 5 });
     k.box(K, [0.05, roofY - belt, 0.09], [sx * 0.79, (roofY + belt) / 2, -0.18], { bevel: 0.01 });
-    k.tube(B, [[sx * 0.79, lidTop - 0.02, zC + 0.04], [sx * 0.78, roofY, zCt - 0.04]], 0.06, { seg: 5 });   // C pillar (a tube: the roof is low now)
+    // C pillar (a tube: the roof is low now). Both ends sit INSIDE what they meet: the top inside the roof slab (it used to
+    // end 0.04 behind the roof and poke out past its back edge), the foot inside the rear-deck strip just below (the trunk line)
+    k.tube(B, [[sx * 0.79, lidTop + 0.06, zC + 0.16], [sx * 0.78, roofY + 0.025, zCt + 0.12]], 0.05, { seg: 5 });
     k.box(B, [0.06, 0.14, 0.42], [sx * 0.79, lidTop + 0.05, -1.05], { bevel: 0.01 });
   }
   // roof (sits on the cabin collider's top), front + rear roof rails

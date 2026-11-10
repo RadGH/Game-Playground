@@ -10,7 +10,8 @@
 .rl-cb-notice.go { animation: rl-cb-fade 4.2s ease forwards; }
 @keyframes rl-cb-fade { 0% { opacity: 0; transform: translate(-50%, 8px); } 8% { opacity: 1; transform: translate(-50%, 0); } 80% { opacity: 1; } 100% { opacity: 0; } }
 /* the left column, under the skydiving / health readouts (css/sky.css .rl-sky-top) */
-.rl-cb-left { position: absolute; top: calc(var(--st) + 150px); left: calc(var(--sl) + 10px); display: grid; gap: 6px; justify-items: start; max-width: min(320px, 62vw); }
+/* (below the vehicle rating card that shows after you get out, top left on a desktop) */
+.rl-cb-left { position: absolute; top: calc(var(--st) + 206px); left: calc(var(--sl) + 10px); display: grid; gap: 6px; justify-items: start; max-width: min(320px, 62vw); }
 .rl-cb-vhp { padding: 5px 10px 7px; border-radius: 12px; background: rgba(14, 19, 22, .78); border: 1px solid rgba(200, 80, 44, .55); min-width: 168px; }
 .rl-cb-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
 .rl-cb-row em { font-style: normal; color: var(--rl-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

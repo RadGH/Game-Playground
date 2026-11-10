@@ -56,7 +56,7 @@ async function start(browser, opts, profile = PROFILE()) {
   await page.getByRole('button', { name: 'Play solo' }).click();
   await page.waitForFunction(() => window.gameEye.state().screen === 'game' && window.roverlands.session?.walker && window.roverlands.session.combat, null, { timeout: 180_000 });
   await page.waitForTimeout(2500);
-  await page.evaluate(() => { const n = window.roverlands.ui.net; n.on('deny', m => (window.__denies ||= []).push(m.why)); });
+  await page.evaluate(() => { const n = window.roverlands.ui.net; n.on('deny', m => (window.__denies ||= []).push(m.why)); const o = n.send.bind(n); n.send = m => { if (m.t === 'fire' || m.t === 'job') (window.__sent ||= []).push(m.t + ':' + (m.step || m.kind)); return o(m); }; });
   return { ctx, page, errors };
 }
 const cb = page => page.evaluate(() => window.roverlands.session.debug().combat);
@@ -74,8 +74,14 @@ async function callAndBoard(page, kind, seat = 0) {
   }), kind);
   await page.waitForFunction(id => window.roverlands.session.ents.get(id)?.model, id, { timeout: 30_000 });
   await page.waitForTimeout(600);
-  await page.evaluate(([id, seat]) => { const s = window.roverlands.session, E = s.ents.get(id), t = E.veh.rb.translation(); s.teleport(t.x - 2.5, t.z); window.roverlands.ui.net.send({ t: 'seat', id, seat }); }, [id, seat]);
-  await page.waitForFunction(id => window.roverlands.session.mySeat?.[0] === id, id, { timeout: 20_000 });
+  await page.evaluate(id => { const s = window.roverlands.session, E = s.ents.get(id), t = E.veh.rb.translation(); s.teleport(t.x - 2.5, t.z); }, id);
+  // ask for the seat once the room has heard where I stand (it checks the range); again if it said no
+  for (let k = 0; k < 15; k++) {
+    await page.waitForTimeout(700);
+    if (await page.evaluate(id => window.roverlands.session.mySeat?.[0] === id, id)) break;
+    await page.evaluate(([id, seat]) => { const s = window.roverlands.session, E = s.ents.get(id), t = E.veh.rb.translation(), f = s.walker.feet; if (Math.hypot(f[0] - t.x, f[2] - t.z) > 4) s.teleport(t.x - 2.5, t.z); window.roverlands.ui.net.send({ t: 'seat', id, seat }); }, [id, seat]);
+  }
+  await page.waitForFunction(id => window.roverlands.session.mySeat?.[0] === id, id, { timeout: 20_000 }).catch(async e => { throw new Error(e.message + ' denies=' + JSON.stringify(await page.evaluate(() => window.__denies))); });
   return id;
 }
 /** Put my vehicle (x, z) facing (fx, fz). */
@@ -90,10 +96,9 @@ async function place(page, id, x, z, fx, fz) {
 async function aim(page, fid) {
   await page.evaluate(fid => {
     const s = window.roverlands.session, V = s.combat.foes.get(fid), E = s.ents.get(s.mySeat[0]);
-    const t = E.veh.rb.translation(), c = V.g.position, cd = E.def.camera || { height: 3 };
-    const ly = t.y + cd.height + 0.5, cy = c.y + (V.type === 'drone' ? 0 : V.type === 'generator' ? 1.4 : 1.2);
-    s.cam.yaw = Math.atan2(c.x - t.x, c.z - t.z);
-    s.cam.pitch = Math.atan2(ly - cy, Math.hypot(c.x - t.x, c.z - t.z)) + 0.05;
+    const t = E.veh.rb.translation(), c = s.combat.centreOf(fid), cd = E.def.camera || { height: 3 };
+    s.cam.yaw = Math.atan2(c[0] - t.x, c[2] - t.z);
+    const dd = Math.hypot(c[0] - t.x, c[2] - t.z), drop = E.kind === 'tank' ? 4.9 * (dd / 140) ** 2 : 0; s.cam.pitch = Math.atan2(t.y + cd.height + 0.5 - c[1] - drop, dd) + 0.05;
   }, fid);
 }
 
@@ -105,9 +110,9 @@ test('desktop: tank into the Rustwild -> notice + hp bar -> main gun clears Redc
   const tank = await callAndBoard(page, 'tank');
   expect((await cb(page)).inside).toBe(false);
   await shot(page, 'garage');
-  // into the Rustwild, 62 m south of Redcut Camp, facing it
+  // into the Rustwild, 104 m south of Redcut Camp (inside the main gun's reach, just outside the turrets'), facing it
   const camp = await page.evaluate(() => window.roverlands.world.sites.rustwild.camps[0]);
-  await place(page, tank, camp.x, camp.z + 62, camp.x, camp.z);
+  await place(page, tank, camp.x, camp.z + 104, camp.x, camp.z);
   await page.waitForFunction(() => window.roverlands.session.debug().combat.notice === 'Entering the Rustwild', null, { timeout: 20_000 });
   await page.waitForFunction(id => window.roverlands.session.debug().combat.vhp[id]?.max === 600, tank, { timeout: 20_000 });
   await expect(page.locator('.rl-cb-vhp')).toBeVisible();
@@ -115,13 +120,14 @@ test('desktop: tank into the Rustwild -> notice + hp bar -> main gun clears Redc
   await page.waitForFunction(() => window.roverlands.session.debug().combat.seen >= 3, null, { timeout: 20_000 });
   await page.waitForTimeout(1500);
   await shot(page, 'zone');
+  console.log('fps', await page.evaluate(() => new Promise(r => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else r(n / 2); }; requestAnimationFrame(f); })));
   // shoot each raider in turn, the generator last, with the tank's main gun (RB)
   const g0 = await gold(page);
   const order = await page.evaluate(() => window.roverlands.session.combat.camps[0].foes.map(f => f.id).sort((a, b) => (a % 16 === 0) - (b % 16 === 0)));
   for (const fid of order) {
     await aim(page, fid);
     await page.evaluate(() => window.__pad(0, { 5: 1 }));
-    await page.waitForFunction(fid => { const s = window.roverlands.session, V = s.combat.foes.get(fid); if (!V.dead) { const E = s.ents.get(s.mySeat[0]), t = E.veh.rb.translation(), c = V.g.position, cd = E.def.camera; s.cam.yaw = Math.atan2(c.x - t.x, c.z - t.z); s.cam.pitch = Math.atan2(t.y + cd.height + 0.5 - (c.y + 1.3), Math.hypot(c.x - t.x, c.z - t.z)) + 0.05; } return V.dead; }, fid, { timeout: 120_000, polling: 100 });
+    await page.waitForFunction(fid => { const s = window.roverlands.session, V = s.combat.foes.get(fid); if (!V.dead) { const E = s.ents.get(s.mySeat[0]), t = E.veh.rb.translation(), c = s.combat.centreOf(fid), cd = E.def.camera; s.cam.yaw = Math.atan2(c[0] - t.x, c[2] - t.z); const dd = Math.hypot(c[0] - t.x, c[2] - t.z), drop = E.kind === 'tank' ? 4.9 * (dd / 140) ** 2 : 0; s.cam.pitch = Math.atan2(t.y + cd.height + 0.5 - c[1] - drop, dd) + 0.05; } return V.dead; }, fid, { timeout: 120_000, polling: 100 }).catch(async e => { await shot(page, 'fail-aim'); throw new Error(e.message + ' diag=' + JSON.stringify(await page.evaluate(fid => { const s = window.roverlands.session, V = s.combat.foes.get(fid), E = s.ents.get(s.mySeat[0]), t = E.veh.rb.translation(); return { denies: window.__denies, sent: (window.__sent || []).slice(-20), nsent: (window.__sent || []).length, hp: V.hp, foe: [V.g.position.x, V.g.position.y, V.g.position.z], tank: [t.x, t.y, t.z], cam: [s.cam.yaw, s.cam.pitch], dbg: s.debug().combat, hud: s.hud().role }; }, fid))); });
     if (fid === order[0]) { await page.evaluate(() => window.__pad(0, {})); await page.waitForTimeout(300); await shot(page, 'turret-down'); }
   }
   await page.evaluate(() => window.__pad(0, {}));
@@ -132,7 +138,7 @@ test('desktop: tank into the Rustwild -> notice + hp bar -> main gun clears Redc
   await expect(page.locator('.rl-cb-camp')).toContainText('back in');
   await shot(page, 'cleared');
   const hpLeft = (await cb(page)).vhp[tank].hp;
-  expect(hpLeft).toBeGreaterThan(200);
+  expect(hpLeft).toBeGreaterThan(300);
   // a Trail Jeep parked in front of Saltpan Camp's three turrets: wrecked
   await page.keyboard.press('KeyE');
   await page.waitForFunction(() => !window.roverlands.session.mySeat, null, { timeout: 10_000 });
@@ -191,8 +197,8 @@ for (const [w, h] of [[402, 874], [360, 800]]) {
     const cdp = await ctx.newCDPSession(page);
     const pt = { x: fb.x + fb.width / 2, y: fb.y + fb.height / 2 };
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt] });
-    await page.waitForFunction(fid => { const s = window.roverlands.session, V = s.combat.foes.get(fid), E = s.ents.get(s.mySeat[0]), t = E.veh.rb.translation(), c = V.g.position, cd = E.def.camera;
-      s.cam.yaw = Math.atan2(c.x - t.x, c.z - t.z); s.cam.pitch = Math.atan2(t.y + cd.height + 0.5 - (c.y + 1.3), Math.hypot(c.x - t.x, c.z - t.z)) + 0.05; return V.hp < V.max; }, fid, { timeout: 60_000, polling: 100 });
+    await page.waitForFunction(fid => { const s = window.roverlands.session, V = s.combat.foes.get(fid), E = s.ents.get(s.mySeat[0]), t = E.veh.rb.translation(), c = s.combat.centreOf(fid), cd = E.def.camera;
+      s.cam.yaw = Math.atan2(c[0] - t.x, c[2] - t.z); const dd = Math.hypot(c[0] - t.x, c[2] - t.z), drop = E.kind === 'tank' ? 4.9 * (dd / 140) ** 2 : 0; s.cam.pitch = Math.atan2(t.y + cd.height + 0.5 - c[1] - drop, dd) + 0.05; return V.hp < V.max; }, fid, { timeout: 60_000, polling: 100 });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     // the raiders hit back: once the tank is hurt the REPAIR button shows, on screen and clear of the touch buttons
     await page.waitForFunction(id => { const v = window.roverlands.session.debug().combat.vhp[id]; return v && v.hp < v.max; }, tank, { timeout: 60_000, polling: 200 });

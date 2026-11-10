@@ -64,7 +64,7 @@ export function createCombatPlay({ THREE, scene, world, net, phys, defOf = () =>
   })();
   M.banner = new THREE.MeshStandardMaterial({ map: bannerTex, color: bannerTex ? '#ffffff' : '#a8281f', side: THREE.DoubleSide, roughness: 0.9 });
   const G = {
-    base: new THREE.CylinderGeometry(1.15, 1.35, 1.3, 10), ring: new THREE.CylinderGeometry(1.5, 1.5, 0.25, 12), head: new THREE.BoxGeometry(1.4, 0.9, 1.6),
+    base: new THREE.CylinderGeometry(0.75, 1.5, 5.8, 8), ring: new THREE.CylinderGeometry(1.5, 1.5, 0.25, 12), head: new THREE.BoxGeometry(1.4, 0.9, 1.6),
     barrel: new THREE.CylinderGeometry(0.13, 0.16, 2.3, 8).rotateX(Math.PI / 2), lamp: new THREE.SphereGeometry(0.16, 8, 6),
     genBox: new THREE.BoxGeometry(2.6, 2.0, 2.0), coil: new THREE.CylinderGeometry(0.34, 0.34, 2.6, 10), coilTop: new THREE.TorusGeometry(0.42, 0.1, 6, 14).rotateX(Math.PI / 2),
     pole: new THREE.CylinderGeometry(0.07, 0.07, 7, 6), banner: new THREE.PlaneGeometry(2.2, 1.35, 6, 2),
@@ -93,19 +93,20 @@ export function createCombatPlay({ THREE, scene, world, net, phys, defOf = () =>
     const g = new THREE.Group(); g.position.set(...f.p);
     const V = { id: f.id, type: f.type, camp, f, g, a: null, b: null, hp: f.hp, max: f.max, dead: false, deadAt: 0, parts: {}, rb: null, bar: hpBar(), lift: 0, spin: 0 };
     if (f.type === 'turret') {
-      const head = new THREE.Group(); head.position.y = 1.75;
+      // a scrap tower (its gun clears the shacks' roofs, so you can see it and it can see you)
+      const head = new THREE.Group(); head.position.y = 6.35;
       const barrel = mesh(G.barrel, M.metal, 0, 0.1, 1.5);
       head.add(mesh(G.head, M.rust), barrel, mesh(G.lamp, M.glow, 0, 0.55, -0.3));
-      g.add(mesh(G.base, M.dark, 0, 0.65, 0), mesh(G.ring, M.metal, 0, 1.3, 0), head);
-      V.parts = { head, barrel }; V.lift = 1.4;
-      V.rb = solid(f.p[0], f.p[1] + 0.9, f.p[2], 0.95, 0.9, 0.95);
+      g.add(mesh(G.base, M.dark, 0, 2.9, 0), mesh(G.ring, M.metal, 0, 5.85, 0), head);
+      V.parts = { head, barrel }; V.lift = 6.0;
+      V.rb = solid(f.p[0], f.p[1] + 2.9, f.p[2], 0.9, 2.9, 0.9);
     } else if (f.type === 'generator') {
       const coils = [mesh(G.coil, M.metal, -0.75, 3.2, 0), mesh(G.coil, M.metal, 0.75, 3.2, 0)];
       const tops = [mesh(G.coilTop, M.glow, -0.75, 4.55, 0), mesh(G.coilTop, M.glow, 0.75, 4.55, 0)];
       const flag = new THREE.Group(); flag.position.set(1.9, 0, 0.9);
       const cloth = mesh(G.banner, M.banner, 1.1, 6.2, 0); flag.add(mesh(G.pole, M.dark, 0, 3.5, 0), cloth);
       g.add(mesh(G.genBox, M.rust, 0, 1.0, 0), ...coils, ...tops, flag);
-      V.parts = { tops, flag, cloth, box: g.children[0] }; V.lift = 1.6;
+      V.parts = { tops, flag, cloth, box: g.children[0] }; V.lift = 2.6;
       V.rb = solid(f.p[0], f.p[1] + 1.1, f.p[2], 1.35, 1.1, 1.05);
     } else if (f.type === 'drone') {
       const rotors = [];
@@ -156,13 +157,13 @@ export function createCombatPlay({ THREE, scene, world, net, phys, defOf = () =>
     const c = centre(V);
     if (live) { fx.boom(c, V.type === 'generator' ? 2.6 : V.type === 'drone' ? 0.8 : 1.4); sounds?.play(V.type === 'generator' ? 'explosion.large' : 'explosion.small', { at: { x: c[0], y: c[1], z: c[2] } }); }
     V.g.traverse(o => { if (o.isMesh && o.material !== M.rotor) { o.userData.mat ??= o.material; o.material = o.material === M.glow ? M.off : M.burnt; } });
-    if (V.type === 'turret') { V.parts.head.rotation.x = 0.45; V.parts.head.position.y = 1.55; }
+    if (V.type === 'turret') { V.parts.head.rotation.x = 0.45; V.parts.head.position.y = 6.1; }
     if (V.type === 'generator') V.parts.flag.rotation.z = -1.25;
     V.bar.visible = false;
   }
   function revive(V) {
     V.g.traverse(o => { if (o.isMesh && o.userData.mat) { o.material = o.userData.mat; delete o.userData.mat; } });
-    if (V.type === 'turret') { V.parts.head.rotation.x = 0; V.parts.head.position.y = 1.75; }
+    if (V.type === 'turret') { V.parts.head.rotation.x = 0; V.parts.head.position.y = 6.35; }
     if (V.type === 'generator') V.parts.flag.rotation.z = 0;
     V.g.rotation.set(0, 0, 0);
     if (V.model) V.model.group.visible = true;
@@ -170,7 +171,7 @@ export function createCombatPlay({ THREE, scene, world, net, phys, defOf = () =>
   function onMsg(m) {
     if (m.id !== 'combat') return;
     if (m.k === 'foes') snapIn(m);
-    else if (m.k === 'foe') { const V = foes.get(m.id); if (V) setHp(V, m.hp, true); }
+    else if (m.k === 'foe') { const V = foes.get(m.fid); if (V) setHp(V, m.hp, true); }
     else if (m.k === 'camps') {
       for (const r of m.list || []) {
         const was = rows.get(r.id);
@@ -259,7 +260,7 @@ export function createCombatPlay({ THREE, scene, world, net, phys, defOf = () =>
       const showBar = !V.dead && V.hp < V.max && camPos.distanceTo(V.g.position) < BAR_RANGE;
       V.bar.visible = showBar;
       if (showBar) {
-        V.bar.position.set(p[0], p[1] + (V.type === 'drone' ? 1.2 : V.type === 'generator' ? 5.2 : V.type === 'buggy' ? 2.8 : 3.2), p[2]);
+        V.bar.position.set(p[0], p[1] + (V.type === 'drone' ? 1.2 : V.type === 'generator' ? 5.2 : V.type === 'buggy' ? 2.8 : 7.8), p[2]);
         V.bar.quaternion.copy(camera.quaternion);
         const k = Math.max(0, V.hp / V.max), fg = V.bar.userData.fg;
         fg.scale.set(2 * k, 1, 1); fg.position.x = -(1 - k);
@@ -405,6 +406,8 @@ export function createCombatPlay({ THREE, scene, world, net, phys, defOf = () =>
     return out;
   }
   return {
+    /** where a raider is hit (its drawn middle) — tests aim at it */
+    centreOf: id => { const V = foes.get(id); return V ? centre(V) : null; },
     onMsg, control, frame, update: draw, shotTest, shotHit, shellLanded, impact, rateScale, spots, fx,
     hud: () => { const h = hudOf(); return { hint: h.hint, line: h.line }; },
     get inside() { return !!inside; }, vhp, foes, camps, rows,

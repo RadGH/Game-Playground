@@ -26,7 +26,7 @@ function cloud(THREE, n, additive) {
   const mat = new THREE.ShaderMaterial({
     uniforms: { scale: { value: 600 } },
     vertexShader: `attribute float size; attribute float alpha; attribute vec3 color; varying float vA; varying vec3 vC; uniform float scale;
-      void main() { vA = alpha; vC = color; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = size * scale / max(0.5, -mv.z); gl_Position = projectionMatrix * mv; }`,
+      void main() { vA = alpha; vC = color; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = min(size * scale / max(0.5, -mv.z), 220.0); gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `varying float vA; varying vec3 vC;
       void main() { vec2 q = gl_PointCoord - 0.5; float d = length(q) * 2.0; if (d > 1.0) discard; float a = vA * (1.0 - d * d) ${additive ? '' : '* (0.75 + 0.25 * (1.0 - d))'}; gl_FragColor = vec4(vC * ${additive ? 'a' : '1.0'}, a); }`,
     transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,

@@ -179,7 +179,7 @@ export function stepCamp(camp, dt, targets, ctx = {}) {
   return shots;
 }
 function fire(f, F, tgt, rand) {
-  const lift = f.type === 'turret' ? 2.0 : f.type === 'buggy' ? 1.6 : 0;
+  const lift = f.type === 'turret' ? 6.4 : f.type === 'buggy' ? 1.6 : 0;      // the turret's gun is up on its tower
   const p = [f.p[0], f.p[1] + lift, f.p[2]];
   // aim at where the target is NOW (no leading — moving dodges), with a little scatter
   const s = 0.03;

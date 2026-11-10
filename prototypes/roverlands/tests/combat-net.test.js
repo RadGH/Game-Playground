@@ -93,7 +93,7 @@ test('the Rustwild online: the room runs the raiders for the players near them; 
     for (let k = 0; k < 120; k++) {
       b.send({ t: 'job', id: 'combat', step: 'hit', veh: 1, to: id });
       await sleep(150);
-      if (b.got.some(m => m.t === 'job' && m.k === 'foe' && m.id === id && m.dead)) break;
+      if (b.got.some(m => m.t === 'job' && m.k === 'foe' && m.fid === id && m.dead)) break;
     }
   }
   const cleared = await b.wait('job', m => m.k === 'cleared', 8000);

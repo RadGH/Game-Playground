@@ -14,7 +14,7 @@
 // Room -> client (`{ t:'job', id:'combat', k, … }`):
 //   k:'camps' { list: [{ id, name, title, state, back, left, total, i }] }     every camp (on any change)
 //   k:'foes'  { c: camp index, f: [id, x10, y10, z10, yaw100, aim100, hp, ...] }   10 a second, near a working camp
-//   k:'foe'   { id, hp, dead }                 a raider was hit
+//   k:'foe'   { fid, hp, dead }                 a raider was hit
 //   k:'shot'  { s: shot id, kind, p, d, v }    a raider fired (everyone draws the same straight, slow shot)
 //   k:'boom'  { s, at, hit }                   that shot hit something (hit) or the ground
 //   k:'vhp'   { veh, hp, max, wreck } | { veh, hp: null }   a vehicle's hit points in the zone (null = it left / patched)
@@ -137,7 +137,7 @@ export function combatReferee(api) {
   function hurtFoe(camp, f, dmg) {
     if (!f || f.dead || !(dmg > 0)) return;
     damageFoe(camp, f, dmg);
-    api.cast({ k: 'foe', id: f.id, hp: Math.round(f.hp), dead: f.dead });
+    api.cast({ k: 'foe', fid: f.id, hp: Math.round(f.hp), dead: f.dead });
   }
   function hit(pid, msg) {
     const P = api.player(pid); if (!P?.seat) return;

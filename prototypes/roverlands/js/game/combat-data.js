@@ -46,10 +46,10 @@ export const CRASH = Object.freeze({ safe: 9, perMs: 7, max: 90 });
  * speed (m/s — slow enough to see and dodge), `wind` = seconds of aiming before the first shot at a new target.
  */
 export const FOES = Object.freeze({
-  turret: { name: 'Scrap turret', hp: 160, r: 1.9, h: 2.4, shot: 'slug', dmg: 22, every: 2.4, range: 95, speed: 30, turn: 1.6, wind: 1.0 },
+  turret: { name: 'Scrap turret', hp: 160, r: 2.0, h: 7.2, shot: 'slug', dmg: 22, every: 2.4, range: 95, speed: 30, turn: 1.6, wind: 1.0 },
   drone: { name: 'Raider drone', hp: 60, r: 1.3, alt: 12, move: 13, shot: 'dart', dmg: 8, every: 1.4, range: 80, speed: 36, orbit: 28, wind: 0.8 },
   buggy: { name: 'Scrapper Buggy', hp: 140, r: 2.3, move: 15, turn: 1.8, shot: 'scrap', dmg: 6, burst: 3, gap: 0.2, every: 2.4, range: 70, speed: 55, keep: 22, leash: 260, wind: 0.9 },
-  generator: { name: 'Camp generator', hp: 270, r: 2.2, h: 3.2 },
+  generator: { name: 'Camp generator', hp: 270, r: 2.5, h: 4.6 },
 });
 /** Shots the raiders fire (drawn by js/client/combat-fx.js; the room flies them and decides the hits). */
 export const FOE_SHOTS = Object.freeze({

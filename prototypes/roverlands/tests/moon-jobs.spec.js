@@ -157,15 +157,16 @@ for (const width of [402, 360]) {
     const hitch = page.locator('.rl-touch [data-k="hitch"], .rl-touch .rl-tbtn-hitch').first();
     await page.waitForTimeout(500);
     await shot(page, `phone-${width}-arm`);
-    if (await hitch.count()) {
+    expect(await hitch.count()).toBe(1);
+    {
       const bb = await hitch.boundingBox();
       expect(bb && bb.x >= 0 && bb.x + bb.width <= width).toBeTruthy();
       await hitch.dispatchEvent('pointerdown'); await page.waitForTimeout(250); await hitch.dispatchEvent('pointerup');
-      await until(page, () => (window.roverlands.session.moon.debug().bins[0]?.samples.length || 0) >= 1, null, 15_000).catch(() => {});
+      await until(page, () => (window.roverlands.session.moon.debug().bins[0]?.samples.length || 0) >= 1, null, 15_000);      // the phone's HITCH button swings the arm
     }
     await page.evaluate(() => window.roverlands.ui.openPhone('jobs'));
     await page.locator('[data-job="moon"]').dispatchEvent('click');
-    await expect(page.getByText('Rock samples')).toBeVisible();
+    await expect(page.locator('.rl-ph-level', { hasText: 'Rock samples' })).toBeVisible();
     await page.waitForTimeout(300);
     const over = await page.evaluate(() => [...document.querySelectorAll('.rl-phone *')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.right > innerWidth + 1 || b.left < -1); }).map(e => e.className).slice(0, 5));
     expect(over).toEqual([]);

@@ -213,7 +213,7 @@ export function moonReferee(api) {
   const goal = pid => { const L = api.nextLevel(pid), r = row(L); return r ? (r.goal || r.title || '') : 'Every level done. Keep working the Moon for gold.'; };
   function prog(pid, extra = '') {
     const P = api.player(pid); if (!P?.profile || P.place !== 'moon') return;
-    const L = api.nextLevel(pid), text = goal(pid) + (extra ? ` — ${extra}` : ''), key = `${L}|${text}`;
+    const L = api.nextLevel(pid), text = extra ? `Now: ${extra}` : goal(pid), key = `${L}|${text}`;     // (the phone shows the goal above it)
     if (told.get(pid) === key) return;
     told.set(pid, key);
     api.send(pid, { k: 'prog', level: L, text });

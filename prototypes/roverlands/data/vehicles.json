@@ -7214,9 +7214,10 @@
     "antiRoll": 1600
    },
    "engine": {
-    "force": 3600,
-    "top": 10,
-    "reverse": 5
+    "force": 4200,
+    "top": 12,
+    "reverse": 5,
+    "_doc": "M12: 12 m/s (was 10): a full-speed run at a Hopper Ramp flies ~48 m (level 2 wants 40) and the Farside run takes under 3 minutes; tests/moon-feel.test.js drives it across the Moon flat out"
    },
    "steer": {
     "max": 0.55,

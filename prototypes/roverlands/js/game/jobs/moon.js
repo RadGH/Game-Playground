@@ -20,7 +20,13 @@
 //   the Crate rack); at Farside the return load is ice cores for Greywatch. A hard jolt (a jump's landing, a crater rim
 //   taken flat out) bounces a crate out — it lies there glowing: drive up and stop beside it (or T) to load it again.
 //   pay per crate = pay.crate + km × pay.crate_per_km (km = the run's length). A run with nothing dropped is CLEAN.
-// MOON SURVEY. See moonSurvey below (M10's kit rules on the Moon's four survey spots).
+// MOON SURVEY. M10's survey kits on the Moon: the SAME kit machine (js/game/jobs/survey.js kitBench) over the Moon's own
+//   survey grid (moonSurveyGrid: the Moon's heights, its craters + the base as special areas, Greywatch Base as the
+//   office). Spawn a kit's crate from the phone, carry it in the rover, set it up at a spot that suits it (the four named
+//   survey spots are good ones: a Seismic Probe on Hush Flat, a Radar Dish or Weather Mast on Lumen Crest, a Field Lab in
+//   Kestle Basin, a Signal Relay up on Orrin Rim), then report at Greywatch. The page's survey glue sends its steps as
+//   job 'survey'; on the Moon jobs-core hands them here (`claims`), and the kit machine answers as 'survey' too, so the
+//   same page code works on both worlds. Reporting a Moon kit counts for this job's `kit` level need.
 //
 // Wire (client -> room, `{ t:'job', id:'moon', step, … }`):
 //   sync · start · grab { veh, n: rock } · drop { veh } · load { veh } · jolt { veh, n: tenths of m/s² } ·
@@ -28,6 +34,8 @@
 // Room -> client: k:'rocks' { list: [[id, ready]] } · k:'bins' { list } · k:'loose' { list } · k:'jump' {…} ·
 //   k:'delivered' {…} · k:'order' { text, x, z } · k:'prog' { level, text }
 import { isRevealed } from './registry.js';
+import { kitBench } from './survey.js';
+import { surveyGrid } from '../survey.js';
 
 export const ROCKS = 3;                     // glowing samples at each site
 export const REGROW_MS = 180000;            // a taken sample comes back after 3 minutes
@@ -81,7 +89,7 @@ const r2 = v => Math.round(v * 100) / 100;
  * samples (with rarity: rare on a steep crater's floor), survey spots, ramps (with the lip and the landing ring), the
  * Sample Drop, the two supply yards, the base, the rille's line (the end-to-end drive).
  */
-export function moonJobSites(world) {
+export function moonJobSites(world, { grid = true } = {}) {
   const s = world?.sites; if (!s?.samples) return null;
   const craters = world.craters || s.craters || [];
   const steepUnder = p => craters.find(c => c.steep && (c.size === 'big' || c.size === 'medium') && Math.hypot(p.x - c.x, p.z - c.z) < c.R * 0.62 && (c.rimY ?? 0) - (p.y ?? 0) > 8);
@@ -108,7 +116,18 @@ export function moonJobSites(world) {
     ],
     landing: pt(s.landing),
     rille: world.rille ? { name: world.rille.name, half: (world.rille.floorHalf || 16) + (world.rille.wall || 20), pts: world.rille.pts.map(p => [p[0], p[1]]) } : null,
+    ...(grid ? { surveyGrid: moonSurveyGrid(world) } : {}),
   };
+}
+
+/** The Moon's survey grid (M10's surveyGrid over the Moon): craters as special areas, Greywatch Base as the office. */
+export function moonSurveyGrid(world) {
+  const w = Object.create(world);
+  w.craters = (world.craters || []).map(c => ({ ...c, r: c.r ?? c.R }));          // the grid reads a crater's `r`
+  const g = surveyGrid(w);
+  const d = world.sites?.sampleDrop || world.sites?.base;
+  if (d) g.office = { x: d.x, z: d.z, y: d.y ?? null, name: 'Greywatch Base', id: 'greywatch_base' };
+  return g;
 }
 
 /** The glowing samples: ROCKS fixed spots round each site (same seed = same spots). -> [{ id, site, x, z }] */
@@ -176,6 +195,18 @@ export function moonReferee(api) {
   const flights = new Map();             // rover id -> { ramp, at, by }
   const rille = new Map();               // pid -> { dir, next, at }
   let nextLoose = 1, lastTick = 0;
+  // the Moon survey: M10's kit machine on the Moon's grid, speaking as 'survey' so the page's survey glue works here too
+  let bench = null, benchFor = null;
+  const sapi = Object.assign(Object.create(api), {
+    send: (pid, payload) => (api.sendAs ? api.sendAs('survey', pid, payload) : api.send(pid, payload)),
+    cast: payload => (api.castAs ? api.castAs('survey', payload) : api.cast(payload)),
+  });
+  function theBench() {
+    const g = M()?.surveyGrid; if (!g?.office) return null;
+    if (benchFor !== g) { benchFor = g; bench = kitBench(sapi, { place: 'moon', grid: g, office: g.office, levels: false, officeR: 60,
+      onReport: (pid, fresh) => { if (!fresh.length) return; award(pid, 'moon_kit'); levelUp([pid], { kit: fresh.length }, [g.office.x, null, g.office.z], null); prog(pid); } }); }
+    return bench;
+  }
 
   const warn = (pid, what, why) => { const k = pid + ':' + what, t = api.now(); if (t - (warned.get(k) || 0) < 4000) return; warned.set(k, t); api.deny(pid, why); };
   const row = n => job.levels.find(l => l.n === n) || null;
@@ -412,9 +443,12 @@ export function moonReferee(api) {
   }
 
   return {
+    claims: ['survey'],                  // jobs-core hands this referee the survey steps of players on the Moon
+    get bench() { return theBench(); },
     get bins() { return bins; }, get loose() { return loose; }, get flights() { return flights; }, taken, rocks: theRocks, rille,
     step(pid, msg) {
       const P = api.player(pid); if (!P || P.spec || P.place !== 'moon') return;
+      if (msg.id === 'survey') { if (gate(pid, P)) theBench()?.step(pid, msg); else if (msg.step === 'sync') theBench()?.resync(pid); return; }
       if (msg.step === 'sync') return this.resync(pid);
       if (!gate(pid, P)) return;
       switch (msg.step) {
@@ -435,12 +469,14 @@ export function moonReferee(api) {
       // samples growing back: tell everyone once each comes back
       for (const [id, at] of taken) if (t - at >= REGROW_MS) { taken.delete(id); api.cast(rocksMsg()); }
       rilleTick();
+      bench?.tick();
     },
     resync(pid) {
       const P = api.player(pid); if (!P || P.place !== 'moon') return;
       told.delete(pid);
       if (!M()) return;
       api.send(pid, rocksMsg()); api.send(pid, binsMsg()); api.send(pid, looseMsg());
+      theBench()?.resync(pid);
       if (isRevealed(P.profile, job)) prog(pid);
     },
     profileChanged(pid) { told.delete(pid); prog(pid); },

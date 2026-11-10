@@ -12,7 +12,7 @@ import { createRoomCore, memoryProfiles } from '../js/net/room-core.js';
 import { REFEREES } from '../js/net/jobs-core.js';
 import { validate } from '../js/net/protocol.js';
 import { arrival, moonParking } from '../js/game/space.js';
-import { moonRules, moonJobSites, sampleRocks, samplePay, jumpPay, cratePay, moonMeets, inRing, jumpPossible, rilleAt, flat,
+import { moonRules, moonJobSites, moonSurveyGrid, sampleRocks, samplePay, jumpPay, cratePay, moonMeets, inRing, jumpPossible, rilleAt, flat,
   ROCKS, BIN, BIG_BIN, REACH, LAMP_REACH, RACK, BIG_RACK, JOLT, RACK_JOLT, REGROW_MS, AIR_SPEED, BOOST_SPEED } from '../js/game/jobs/moon.js';
 import { jobTable } from '../js/game/jobs/registry.js';
 
@@ -382,8 +382,43 @@ test('only the driver loads; the rille driven end to end earns its achievement (
 
 test('the Moon\'s job sites come from the generator (seed 7) as the fixture has them', async () => {
   const { generateWorld } = await import('../js/world/worldgen.js');
-  const M = moonJobSites(generateWorld({ seed: 7, map: 'moon' }));
+  const M = moonJobSites(generateWorld({ seed: 7, map: 'moon' }), { grid: false });
   assert.equal(JSON.stringify(M), JSON.stringify(MOON), 'tests/moon-sites.json is stale: rebuild it from moonJobSites');
   assert.equal(M.samples.length, 7); assert.equal(M.ramps.length, 6); assert.equal(M.survey.length, 4);
   assert.ok(flat(M.yards[0], M.yards[1]) > 1200, 'Farside is a real drive');
+});
+
+test('Moon survey: M10\'s kits on the Moon\'s grid — spawn, set up a Seismic Probe on Hush Flat, report at Greywatch: paid, level 4, Moon science', async () => {
+  const { generateWorld } = await import('../js/world/worldgen.js');
+  const grid = moonSurveyGrid(generateWorld({ seed: 7, map: 'moon' }));
+  const R = room({ sites: { ...COUNTY, moon: { ...MOON, surveyGrid: grid } } });
+  const [a, b] = ['Ann', 'Bo'].map(R.join);
+  R.core.message(a, { t: 'start' });
+  [a, b].forEach((pid, k) => R.toMoon(pid, k));
+  R.prof(a).owned.kits = ['seismic_probe', 'weather_mast'];
+  R.unlock(a, 3);                                         // next: level 4, Moon survey
+  const flat0 = MOON.survey.find(s => s.id === 'hush_flat');
+  // the page's survey glue speaks as 'survey'; on the Moon jobs-core hands it to the Moon referee's kit machine
+  R.on(a, flat0.x, flat0.z, flat0.y);
+  R.core.message(a, { t: 'job', id: 'survey', step: 'spawn', kit: 'seismic_probe', p: [flat0.x + 1, null, flat0.z] });
+  const crate = [...R.core.ents.values()].find(e => e.kind === 'kit_crate');
+  assert.ok(crate, 'a kit crate on the Moon'); assert.equal(crate.place, 'moon');
+  assert.ok(R.msgs(a, 'job').some(m => m.id === 'survey' && m.k === 'crates'), 'answered as survey');
+  // a bad spot first: the Weather Mast down on the flat sea is refused with the reason
+  R.core.message(a, { t: 'job', id: 'survey', step: 'begin', to: crate.id });
+  R.advance(9000);
+  R.core.message(a, { t: 'job', id: 'survey', step: 'setup', to: crate.id });
+  const sites = R.prof(a).sites || [];
+  assert.equal(sites.length, 1, R.deny(a)); assert.equal(sites[0].place, 'moon'); assert.equal(sites[0].kit, 'seismic_probe');
+  // report at Greywatch (the Moon's office): paid, level 4, the achievement; Bo there too gets the kit's pay
+  const g0 = [a, b].map(R.gold);
+  R.on(a, MOON.drop.x, MOON.drop.z, MOON.drop.y); R.on(b, MOON.drop.x + 3, MOON.drop.z, MOON.drop.y);
+  R.advance(3000);
+  R.core.message(a, { t: 'job', id: 'survey', step: 'report' });
+  assert.ok(R.gold(a) > g0[0] + JOB.levels[3].pay, 'kit pay + level 4');
+  assert.ok(R.gold(b) > g0[1], 'Bo, standing there, shares the kit pay');
+  assert.ok(R.done(a).includes(4)); assert.ok(R.ach(a).includes('moon_kit'));
+  // the kit stands on the Moon for everyone there (the Moon's kit machine lists it, place 'moon')
+  assert.equal(R.ref().bench.sites().length, 1);
+  assert.ok(R.msgs(b, 'job').some(m => m.id === 'survey' && m.k === 'sites' && m.list.length === 1), 'Bo sees it');
 });

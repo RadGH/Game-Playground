@@ -42,6 +42,8 @@
 //   saveProfile(pid)                          (M10) the referee changed the player's live profile (survey: profile.sites):
 //        the room keeps it (store.changed) and sends the player their profile
 //   award(pid, when) -> ids                   (M12) an achievement event for one player (data/achievements.json `when`)
+//   sendAs(jobId, pid, payload) / castAs(jobId, payload)   (M12) speak as another job (the Moon's kits as 'survey')
+// A referee may list `claims: [jobIds]`: that job's steps from a player in THIS referee's place come here (M12).
 //
 // A referee returns { step(pid, msg), tick?(), resync?(pid), fixtures?(), profileChanged?(pid) } (or null: nothing to
 // referee on this map, e.g. no farm plots in the old world).
@@ -115,6 +117,8 @@ export function createJobsCore({ jobs = new Map(), sites = {}, seed = 1, now = (
       players: () => (room.players?.() || []),      // M8 (combat): everyone connected — the raiders' targets
       award: (pid, when) => room.award?.(pid, { when }) || [],     // M12: a job's own achievement event (moon_sample, moon_ring…)
       send: (pid, payload) => room.send(pid, { t: 'job', id, ...payload }),
+      sendAs: (as, pid, payload) => room.send(pid, { t: 'job', id: as, ...payload }),      // M12: the Moon's kits speak as 'survey'
+      castAs: (as, payload) => room.castIn(place, { t: 'job', id: as, ...payload }),
       cast: payload => room.castIn(place, { t: 'job', id, ...payload }),
       deny: (pid, why) => room.deny(pid, 'job', why),
     };
@@ -123,9 +127,14 @@ export function createJobsCore({ jobs = new Map(), sites = {}, seed = 1, now = (
   }
   return {
     message(pid, msg) {
-      const r = refs.get(msg.id); if (!r) return;
+      const r = refs.get(msg.id);
       const P = room.player(pid);
-      if (!P || P.spec || !sharesView(P.place, r.place)) return;
+      if (!P || P.spec) return;
+      if (!r || !sharesView(P.place, r.place)) {
+        // M12: a referee of another place may take this job's steps there (the Moon's survey kits: `claims: ['survey']`)
+        for (const x of refs.values()) if (x.ref.claims?.includes(msg.id) && sharesView(P.place, x.place)) return x.ref.step(pid, msg);
+        return;
+      }
       r.ref.step(pid, msg);
     },
     tick() { for (const { ref } of refs.values()) ref.tick?.(); },

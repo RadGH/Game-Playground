@@ -718,3 +718,231 @@ test('M5 vehicles: farm trailers carry their work switch, everything has a rear 
   for (const id of ['tractor', 'tow_truck', 'delivery_van']) assert.ok(def(id).tow[2] < 0, `${id} tow point at the back`);
   assert.deepEqual(def('delivery_van').parts.filter(p => p.door).map(p => p.door).sort(), ['rear', 'rear', 'side']);
 });
+
+// ---- Expansion 1 batch B: raider buggy, cargo plane, glider, rocket, landing pod, moon rover --------------------------
+const B_NEW = ['raider_buggy', 'cargo_plane', 'glider', 'rocket', 'landing_pod', 'moon_rover'];
+const { fakeWorld } = await import('./phys-helpers.js');
+const moonPhys = (opts) => createPhysics(RAPIER, fakeWorld(opts), { gravity: 1.62 });
+const noseY = v => qrot(v.rb.rotation(), { x: 0, y: 0, z: 1 }).y;
+
+for (const [id, gravity] of [['raider_buggy', undefined], ['moon_rover', 1.62]]) {
+  test(`${id}: settles on its wheels, drives to about its top speed, turns right without rolling, brakes${gravity ? ' (Moon gravity)' : ''}`, () => {
+    const phys = createPhysics(RAPIER, fakeWorld({ size: 1536 }), { gravity });
+    assert.equal(phys.gravity, gravity ?? 9.81);
+    const v = createVehicle(phys, def(id), { p: [0, 2, -680] });
+    v.driver = true; run(phys, gravity ? 5 : 2.5);
+    assert.ok(up(v) > 0.97 && v.wheels.every(w => w.ground), `settled: up ${up(v)}`);
+    v.input.throttle = 1; run(phys, 16);
+    const top = def(id).engine.top;
+    assert.ok(v.forwardSpeed() > top * 0.8 && v.forwardSpeed() < top * 1.15, `top ${v.forwardSpeed()} vs ${top}`);
+    v.input.throttle = 0; v.input.brake = 1; run(phys, 6, () => { if (v.forwardSpeed() < top * 0.45) v.input.brake = 0; });
+    v.input.brake = 0;
+    let turned = 0, minUp = 1;
+    run(phys, 3, () => { v.input.throttle = 0.6; v.input.steer = 1; turned += v.rb.angvel().y / 60; minUp = Math.min(minUp, up(v)); });
+    assert.ok(turned < -0.6, `turned right: ${turned} rad`);
+    assert.ok(minUp > 0.6, `stays on its wheels in a turn: ${minUp}`);
+    v.input.throttle = 0; v.input.steer = 0; v.input.brake = 1;
+    run(phys, 8, () => { if (v.speed() < 0.5) { v.input.brake = 0; v.input.handbrake = true; } });
+    assert.ok(v.speed() < 0.5, `stopped: ${v.speed()}`);
+  });
+}
+
+test('physics: gravity is a world setting (default Earth; createPhysics opts.gravity, else world.gravity)', () => {
+  assert.equal(makePhys().gravity, 9.81);
+  assert.equal(createPhysics(RAPIER, { ...fakeWorld(), gravity: 1.62 }).gravity, 1.62);
+  // a dropped crate falls 6x slower on the Moon: after 1 s it is at ~0.81 m vs ~4.9 m
+  const drop = g => { const phys = createPhysics(RAPIER, fakeWorld(), { gravity: g }); const b = phys.rw.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0, 50, 0)); phys.rw.createCollider(RAPIER.ColliderDesc.ball(0.3), b); run(phys, 1); return 50 - b.translation().y; };
+  assert.ok(Math.abs(drop(9.81) - 4.9) < 0.3 && Math.abs(drop(1.62) - 0.81) < 0.1, `fell ${drop(9.81)} / ${drop(1.62)} m`);
+});
+
+test('moon rover: at Moon gravity it flies off a 0.66 m kicker at full speed, lands flat and keeps going; climbs a 1-in-3.3 slope', () => {
+  // a 3 m kicker ramp at z -303..-300 (top 0.66 m, then a drop), then a 17 deg slope from z -200
+  const phys = moonPhys({ size: 1024, hill: (x, z) => (z > -303 && z < -300 ? (z + 303) * 0.22 : z > -200 ? Math.min(40, (z + 200) * 0.3) : 0) });
+  const v = createVehicle(phys, def('moon_rover'), { p: [0, 1.5, -400] });
+  v.driver = true; run(phys, 5);
+  v.input.throttle = 1;
+  let minUp = 1, air = 0;
+  run(phys, 18, () => { minUp = Math.min(minUp, up(v)); air = Math.max(air, v.airTime); });
+  assert.ok(v.rb.translation().z > -250, `past the kicker: z ${v.rb.translation().z}`);
+  assert.ok(air > 0.5, `it really flew (Moon jumps are long): ${air.toFixed(2)} s`);
+  assert.ok(minUp > 0.8, `never close to flipping: min up ${minUp.toFixed(3)}`);
+  assert.ok(v.wheels.every(w => w.ground) && v.forwardSpeed() > 8, `landed on all six and drives on: ${v.forwardSpeed()}`);
+  run(phys, 14);
+  const p = v.rb.translation();
+  assert.ok(p.z > -175 && p.y > 6, `climbed the slope: z ${p.z.toFixed(1)}, y ${p.y.toFixed(1)}`);
+  assert.ok(v.forwardSpeed() > 5 && up(v) > 0.9, `still climbing, upright: ${v.forwardSpeed()} / ${up(v)}`);
+});
+
+test('moon rover: soft long-travel springs — at Moon gravity it rides high on its travel, on Earth it still clears the bump stops', () => {
+  const rest = phys => { const v = createVehicle(phys, def('moon_rover'), { p: [0, 1.5, -100] }); run(phys, 5); return Math.max(...v.wheels.map(w => w.comp)); };
+  const T = def('moon_rover').susp.travel;
+  const moon = rest(moonPhys()), earth = rest(makePhys());
+  assert.ok(T >= 0.5, `long travel: ${T}`);
+  assert.ok(moon < T * 0.2, `Moon sag ${moon.toFixed(3)} of ${T}: room to soak a crater rim`);
+  assert.ok(earth < T * 0.7, `Earth sag ${earth.toFixed(3)} of ${T}`);
+});
+
+test('raider buggy: a gunner seat with a gun clearing the cage, open (thrown out on a crash), a rear tow point', () => {
+  const d = def('raider_buggy'), g = d.seats.find(s => s.gun);
+  assert.ok(g && g.stand && g.gun.kind && g.gun.rate > 0, 'standing gunner with a gun');
+  const roof = d.parts[0], roofTop = roof.p[1] + roof.box[1];
+  assert.ok(g.gun.pivot[1] > roofTop + 0.25, `gun pivot ${g.gun.pivot[1]} over the cage roof ${roofTop}`);
+  assert.ok(!d.enclosed && d.eject.upsideDown && d.tow[2] < 0);
+});
+
+test('glider: launched from the air it settles into a slow glide (sink 0.7-2 m/s, glide 8-20 : 1); diving trades height for speed; it banks and turns', () => {
+  const phys = makePhys({ size: 2048 });
+  const g = createVehicle(phys, def('glider'), { p: [0, 700, -900] });
+  g.driver = true; g.rb.setLinvel({ x: 0, y: 0, z: 13 }, true);
+  run(phys, 12);
+  const p0 = g.rb.translation(); run(phys, 10); const p1 = g.rb.translation();
+  const sink = (p0.y - p1.y) / 10, ratio = Math.hypot(p1.x - p0.x, p1.z - p0.z) / (p0.y - p1.y);
+  assert.ok(sink > 0.7 && sink < 2, `sink ${sink.toFixed(2)} m/s`);
+  assert.ok(ratio > 8 && ratio < 20, `glide ratio ${ratio.toFixed(1)}`);
+  assert.ok(Math.abs(up(g) - 1) < 0.05 && g.forwardSpeed() > 8 && g.forwardSpeed() < 16, `steady, ${g.forwardSpeed().toFixed(1)} m/s`);
+  assert.equal(def('glider').engine.force, 0, 'no engine: the throttle does nothing');
+  g.input.throttle = 1; run(phys, 2); g.input.throttle = 0;
+  assert.ok(g.forwardSpeed() < 16, 'gas does not speed it up');
+  const v0 = g.forwardSpeed();
+  g.input.boost = true; run(phys, 2.5); g.input.boost = false;      // Shift = nose down
+  assert.ok(g.forwardSpeed() > v0 + 5, `dived: ${v0.toFixed(1)} -> ${g.forwardSpeed().toFixed(1)} m/s`);
+  run(phys, 10);
+  assert.ok(g.rb.linvel().y > -4 && noseY(g) > -0.35, `let go, it pulls out of the dive by itself: vy ${g.rb.linvel().y.toFixed(1)}`);
+  const y0 = yawOf(g.rb.rotation());
+  g.input.steer = 1; run(phys, 1.2); g.input.steer = 0; run(phys, 3);
+  const turned = Math.atan2(Math.sin(yawOf(g.rb.rotation()) - y0), Math.cos(yawOf(g.rb.rotation()) - y0));
+  assert.ok(turned < -0.3, `banked right and turned: ${turned.toFixed(2)} rad`);
+});
+
+test('cargo plane: lifts off inside 900 m of runway when pulled up at speed and climbs; heavy, so it cannot lift off slowly', () => {
+  const phys = makePhys({ size: 2048 });
+  const a = createVehicle(phys, def('cargo_plane'), { p: [0, 2.5, -950] });
+  run(phys, 3);
+  assert.ok(a.wheels.every(w => w.ground) && up(a) > 0.99, 'sits level on all six wheels');
+  a.driver = true; a.wake();
+  a.input.throttle = 1; run(phys, 0.6); a.input.throttle = 0;
+  a.input.handbrake = true; run(phys, 3); a.input.handbrake = false;
+  assert.ok(a.airTime === 0, 'no lift at a crawl');
+  a.input.throttle = 1; run(phys, 2); a.input.throttle = 0;
+  const z0 = a.rb.translation().z;
+  let liftoff = null;
+  run(phys, 45, t => { a.input.handbrake = a.forwardSpeed() > 33 && noseY(a) < 0.18; if (!liftoff && a.airTime > 1) liftoff = { v: a.forwardSpeed(), d: a.rb.translation().z - z0 }; });
+  assert.ok(liftoff, 'lifted off');
+  assert.ok(liftoff.d < 900, `runway used: ${liftoff.d.toFixed(0)} m`);
+  assert.ok(liftoff.v > 28 && liftoff.v < 45, `slow, heavy take-off speed: ${liftoff.v.toFixed(1)} m/s`);
+  assert.ok(a.rb.translation().y > 25 && up(a) > 0.9, `climbing out level: y ${a.rb.translation().y.toFixed(1)}`);
+});
+
+test('cargo plane: the ramp (door `ramp`, the pilot seat act door_ramp) shuts the hold or lets you walk up into it and stand there', async () => {
+  const { createWalker } = await import('../js/phys/walker.js');
+  const d = def('cargo_plane');
+  assert.equal(d.seats[0].act, 'door_ramp');
+  const phys = makePhys({ size: 1024 });
+  const a = createVehicle(phys, d, { p: [0, 2.5, -400] });
+  run(phys, 3);
+  assert.deepEqual(a.doorNames(), ['ramp']);
+  const walkIn = () => {
+    const f = a.toWorld({ x: 0, y: 0, z: -13 });
+    const me = createWalker(phys, { p: [f.x, phys.world.heightAt(f.x, f.z) + 0.1, f.z] });
+    run(phys, 0.4);
+    const into = a.toWorld({ x: 0, y: 0, z: 1 });
+    for (let i = 0; i < 60 * 8; i++) { const dx = into.x - me.feet[0], dz = into.z - me.feet[2], l = Math.hypot(dx, dz) || 1; me.input.mx = l > 0.2 ? dx / l : 0; me.input.mz = l > 0.2 ? dz / l : 0; phys.tick(); }
+    const l = a.toLocal({ x: me.feet[0], y: me.feet[1], z: me.feet[2] });
+    me.dispose();
+    return l;
+  };
+  const shut = walkIn();
+  assert.ok(shut.z < -6, `ramp up: stopped outside (${shut.z.toFixed(2)})`);
+  a.setDoor('ramp', true); run(phys, 0.3);
+  assert.ok(a.isDoorOpen('ramp'));
+  const inside = walkIn();
+  assert.ok(inside.z > -1 && Math.abs(inside.y) < 0.15, `ramp down: walked up into the hold and stands on its floor (${JSON.stringify(inside)})`);
+  a.setDoor('ramp', false); run(phys, 0.3);
+  assert.ok(!a.isDoorOpen('ramp') && up(a) > 0.99, 'shut again, the plane never moved');
+});
+
+test('rocket: sits on its fins, full throttle lifts it off and it climbs straight up; the stick tips it gently and lets go; staging drops the booster', () => {
+  const phys = makePhys({ size: 1024 });
+  const r = createVehicle(phys, def('rocket'), { p: [0, 0.4, 0] });
+  run(phys, 3);
+  const y0 = r.rb.translation().y;
+  assert.ok(r.wheels.every(w => w.ground) && up(r) > 0.999, 'standing on four feet');
+  assert.equal(r.rb.mass(), def('rocket').mass + def('rocket').thrust.stage.mass);
+  r.driver = true; r.wake();
+  r.input.throttle = 0.4; run(phys, 0.5); r.input.throttle = 0;       // lever to ~0.12: not enough to lift
+  run(phys, 2);
+  assert.ok(r.lever > 0.05 && r.lever < 0.3 && Math.abs(r.rb.translation().y - y0) < 0.2, `a little throttle does not lift it (lever ${r.lever.toFixed(2)})`);
+  r.input.throttle = 1; run(phys, 2.5); r.input.throttle = 0;
+  assert.equal(r.lever, 1, 'the lever stays where it was pushed');
+  let minUp = 1; run(phys, 8, () => { minUp = Math.min(minUp, up(r)); });
+  const t = r.rb.translation();
+  assert.ok(t.y > y0 + 80 && r.rb.linvel().y > 10, `lifted off and climbing: y ${t.y.toFixed(0)}, vy ${r.rb.linvel().y.toFixed(1)}`);
+  assert.ok(minUp > 0.995 && Math.hypot(t.x, t.z) < 1, `straight up: up ${minUp}, drift ${Math.hypot(t.x, t.z).toFixed(2)} m`);
+  r.input.steer = 1; run(phys, 3);
+  const tilted = up(r), vx = r.rb.linvel().x;
+  assert.ok(tilted < 0.995 && tilted > Math.cos(def('rocket').thrust.tilt) - 0.02, `tips gently, no more than the tilt limit: up ${tilted.toFixed(3)}`);
+  assert.ok(vx < -2, `and drifts to the right (-x): ${vx.toFixed(1)}`);
+  r.input.steer = 0; run(phys, 4);
+  assert.ok(up(r) > 0.995, `stick released: back to straight up (${up(r).toFixed(4)})`);
+  r.setDoor('stage', true); run(phys, 0.2);
+  assert.ok(r.staged && r.rb.mass() === def('rocket').mass, `staged: ${r.rb.mass()} kg`);
+  const vy0 = r.rb.linvel().y; run(phys, 4);
+  assert.ok(r.rb.linvel().y > vy0 && up(r) > 0.99, `the upper stage keeps accelerating: ${vy0.toFixed(1)} -> ${r.rb.linvel().y.toFixed(1)}`);
+  assert.equal(def('rocket').seats[0].act, 'door_stage');
+});
+
+test('rocket: nobody aboard, the lever stays shut and it never leaves the pad', () => {
+  const phys = makePhys();
+  const r = createVehicle(phys, def('rocket'), { p: [0, 0.4, 0] });
+  r.input.throttle = 1; run(phys, 4);
+  assert.equal(r.lever, 0); assert.ok(r.rb.translation().y < 0.5);
+});
+
+test('landing pod: falls heat shield first (rights itself), the parachute slows it under 8 m/s, a gentle touchdown upright', () => {
+  const phys = makePhys({ size: 1024 });
+  const P = createVehicle(phys, def('landing_pod'), { p: [0, 1300, 0] });
+  P.driver = true; P.wake();
+  P.rb.setRotation({ x: Math.sin(0.45), y: 0, z: 0, w: Math.cos(0.45) }, true);     // tipped 52 deg
+  P.rb.setLinvel({ x: 40, y: -60, z: 0 }, true);
+  run(phys, 6);
+  assert.ok(up(P) > 0.95, `shield turned into the airflow: up ${up(P).toFixed(3)}`);
+  assert.ok(P.rb.linvel().y < -50, `falling fast without the chute: ${P.rb.linvel().y.toFixed(1)}`);
+  assert.equal(def('landing_pod').seats[0].act, 'door_chute');
+  P.setDoor('chute', true);
+  let peak = 0; const m = P.rb.mass();
+  let vPrev = P.rb.linvel().y;
+  run(phys, 6, () => { const vy = P.rb.linvel().y; peak = Math.max(peak, (vy - vPrev) * 60 / 9.81); vPrev = vy; });
+  assert.ok(P.chute === 1, 'canopy fully open');
+  assert.ok(P.rb.linvel().y > -8 && P.rb.linvel().y < -4, `under the chute: ${P.rb.linvel().y.toFixed(2)} m/s`);
+  assert.ok(peak < 5.5, `the opening jolt is capped: ${peak.toFixed(1)} g (mass ${m})`);
+  // a sideways nudge with the thrusters, subtle
+  const vx0 = P.rb.linvel().x; P.input.steer = 1; run(phys, 2); P.input.steer = 0;
+  const dvx = P.rb.linvel().x - vx0;
+  assert.ok(dvx < -0.3 && dvx > -3, `thrusters nudge it right a little: ${dvx.toFixed(2)} m/s`);
+  let touch = null;
+  run(phys, 120, () => { if (touch == null && P.grounded()) touch = P.rb.linvel().y; });
+  assert.ok(touch != null && touch > -8, `touched down at ${touch?.toFixed(2)} m/s`);
+  run(phys, 3);
+  assert.ok(up(P) > 0.98 && P.speed() < 0.5, `standing upright on its pads: up ${up(P).toFixed(3)}`);
+});
+
+test('landing pod: with the chute shut it keeps falling fast (no hidden drag)', () => {
+  const phys = makePhys({ size: 1024 });
+  const P = createVehicle(phys, def('landing_pod'), { p: [0, 1300, 0] });
+  run(phys, 12);
+  assert.ok(P.rb.linvel().y < -60 && P.chute === 0, `${P.rb.linvel().y.toFixed(1)} m/s`);
+});
+
+test('batch B vehicles: data shape — every seat has feet + exit, names are original, acts are door_* switches the room accepts', () => {
+  for (const id of B_NEW) {
+    const d = def(id);
+    assert.ok(d && d.name && d.blurb, id);
+    assert.ok(!/ember|veil|muster/i.test(d.name + d.blurb), `${id} name`);
+    for (const s of d.seats) {
+      assert.ok(s.exit?.length === 3, `${id} seat exit`);
+      assert.ok(s.stand || (Array.isArray(s.feet) && s.feet.length === 3), `${id} ${s.role} has feet`);
+      if (s.act) assert.ok(/^door_[a-z]+$/.test(s.act) && d.parts?.some(p => p.door === s.act.slice(5)) || d.chute?.door === s.act.slice(5), `${id} act ${s.act} is a door it has`);
+    }
+  }
+  assert.equal(def('moon_rover').wheels.length, 6);
+});

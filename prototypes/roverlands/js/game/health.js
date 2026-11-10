@@ -11,6 +11,7 @@
 //   h.tick(dt) -> 'up' | null                        'up' the frame you stand again
 //   h.hp, h.state ('ok' | 'down' | 'out'), h.down (true while you cannot move), h.wait (seconds until you can)
 //   h.shown                                         true while the HUD should draw the bar (hurt, or hurt lately)
+//   h.hurt(dmg) -> { dmg, out } | null              anything else that hurts (M8: a raider's shot in the Rustwild)
 //   h.reset()                                       full health, standing
 
 export const HP_MAX = 100;
@@ -36,6 +37,13 @@ export function createHealth() {
       if (h.hp <= 0) { h.state = 'out'; h.wait = FALL.outSecs; return { dmg, knock: true, out: true }; }
       if (knock) { h.state = 'down'; h.wait = Math.max(h.wait, FALL.downSecs); }
       return { dmg, knock, out: false };
+    },
+    hurt(dmg) {
+      const d = Math.max(0, Math.round(Number(dmg) || 0));
+      if (h.state === 'out' || !d) return null;
+      h.hp = Math.max(0, h.hp - d); h.hurtAt = h.clock;
+      if (h.hp <= 0) { h.state = 'out'; h.wait = FALL.outSecs; return { dmg: d, out: true }; }
+      return { dmg: d, out: false };
     },
     tick(dt) {
       h.clock += dt;

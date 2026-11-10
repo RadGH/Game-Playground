@@ -136,6 +136,8 @@ export function jobSpot(job, sites, from = [0, 0]) {
   const places = Array.isArray(sites.places) ? sites.places : [];
   // farming starts in the farm yard, where the farm's own tractors are parked (M6)
   if (job.id === 'farming' && sites.farms?.yard && Number.isFinite(sites.farms.yard.x)) return { x: Math.round(sites.farms.yard.x), z: Math.round(sites.farms.yard.z - (sites.farms.yard.hz || 30) + 6), name: 'Marrow Barn farm yard' };
+  // raids start at the Rustwild Gate Garage (M8: its own buggies, where you wake up), else the badlands' middle
+  if (job.id === 'combat' && sites.rustwild?.garage && Number.isFinite(sites.rustwild.garage.x)) return { x: Math.round(sites.rustwild.garage.x), z: Math.round(sites.rustwild.garage.z), name: sites.rustwild.garage.name || 'Rustwild Gate Garage' };
   if (job.id === 'combat' && Array.isArray(sites.rustwild?.poly) && sites.rustwild.poly.length) {
     const P = sites.rustwild.poly, x = P.reduce((a, p) => a + p[0], 0) / P.length, z = P.reduce((a, p) => a + p[1], 0) / P.length;
     return { x: Math.round(x), z: Math.round(z), name: sites.rustwild.name || 'Rustwild' };

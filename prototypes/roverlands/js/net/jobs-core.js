@@ -18,6 +18,7 @@
 //   payees({ place, at, vehicle })   -> pids that count as helping (in the job vehicle, or within 30 m of `at`)
 //   grant(pid, gold, why, { events, extra })   -> gold paid to one player (0 = nothing)
 //   jobDone(pid, jobId, level, { at, vehicle, place })   (records + pays a level: room-core)
+//   players()     -> [{ pid, place, spec, seat, pos, down }] everyone connected (M8: the raiders' targets)
 //   send(pid, msg) / castIn(place, msg) / deny(pid, what, why)
 //
 // `api` handed to a referee (all a job needs; no other door into the room):
@@ -32,6 +33,7 @@
 //   levelDone(pid, level, { at, vehicle })    -> room-core jobDone (the level pay to every helper, recorded for each)
 //   send(pid, payload) / cast(payload)        -> `{ t:'job', id, …payload }` to one player / everyone in the job's place
 //   deny(pid, why)                            -> `{ t:'deny', what:'job', why }` (the toast says it)
+//   players()                                 (M8) -> [{ pid, place, spec, seat, pos, down }] everyone connected
 //   payTo({ pids, gold, at, vehicle, why })   (M7) -> pids paid: `pids` (everyone who worked the job, e.g. every truck
 //        that sprayed a fire) plus the usual helpers (in `vehicle` / within 30 m of `at`), each the whole amount, once
 //   spawn({ kind, p, yaw, owner, noSeat }) -> entId | null   (M7) a job vehicle in the job's place (a runaway car, a
@@ -43,6 +45,7 @@
 import { jobState, unlockedLevels, nextLevel } from '../game/jobs/registry.js';
 import { farmingReferee } from '../game/jobs/farming.js';
 import { skydiveReferee } from '../game/jobs/skydive.js';
+import { combatReferee } from '../game/jobs/combat.js';
 import { fireReferee } from '../game/jobs/fire.js';
 import { ambulanceReferee } from '../game/jobs/ambulance.js';
 import { patrolReferee } from '../game/jobs/patrol.js';
@@ -52,7 +55,8 @@ import { sharesView } from './places.js';
 
 export const REFEREES = Object.freeze({ farming: farmingReferee, skydive: skydiveReferee,
   // M7: the emergency and haul jobs (they need world.sites.jobSpots: County only)
-  fire: fireReferee, ambulance: ambulanceReferee, patrol: patrolReferee, tow: towReferee, haul: haulReferee, });
+  fire: fireReferee, ambulance: ambulanceReferee, patrol: patrolReferee, tow: towReferee, haul: haulReferee,
+  combat: combatReferee });     // M8: the Rustwild raids (needs sites.rustwild: County only)
 export const JOB_BATCH = 10;
 
 export function createJobsCore({ jobs = new Map(), sites = {}, seed = 1, now = () => Date.now(), room, referees = REFEREES }) {
@@ -100,6 +104,7 @@ export function createJobsCore({ jobs = new Map(), sites = {}, seed = 1, now = (
       spawn: o => room.spawn?.({ ...o, place, job: id }) ?? null,
       remove: id2 => room.remove?.(id2),
       levelDone: (pid, level, { at = null, vehicle = null } = {}) => room.jobDone(pid, id, level, { at, vehicle, place }),
+      players: () => (room.players?.() || []),      // M8 (combat): everyone connected — the raiders' targets
       send: (pid, payload) => room.send(pid, { t: 'job', id, ...payload }),
       cast: payload => room.castIn(place, { t: 'job', id, ...payload }),
       deny: (pid, why) => room.deny(pid, 'job', why),

@@ -111,21 +111,23 @@
       ]
     },
     {
-      "id": "combat", "name": "Rustwild Raids", "place": "county", "where": "The Rustwild badlands",
+      "id": "combat", "name": "Rustwild Raids", "place": "county", "where": "The Rustwild badlands (Rustwild Gate Garage)",
       "vehicles": ["trail_jeep", "tank", "hover_tank", "raider_buggy"],
       "blurb": "Raider camps hold the badlands. Clear them out with a weapons vehicle. They come back.",
-      "pay": { "base": 120, "per_enemy": 25 },
+      "_doc": "M8 (js/game/jobs/combat.js, js/game/combat.js, js/game/combat-data.js). A camp is cleared when every raider AND its generator are down; it pays pay.base + pay.per_enemy per defender (+ pay.fortress for the fortress) to everyone who hit it in the last 3 minutes, everyone riding with them, and anyone within 30 m of the last kill — each the whole amount. Camps come back 4 minutes later. level.need = the goal the referee checks (combat.js goalMet): clears (+ within s), clean (no wreck in that fight), camp, distinct (+ within s). level.pay = the bonus when it is first met.",
+      "pay": { "base": 120, "per_enemy": 25, "fortress": 200 },
       "levels": [
-        { "n": 1, "title": "Scrap camp", "goal": "Clear the smallest raider camp" },
-        { "n": 2, "title": "Gun nest", "goal": "Clear a camp with turrets" },
-        { "n": 3, "title": "Drone yard", "goal": "Clear a camp with drones" },
-        { "n": 4, "title": "Buggy pack", "goal": "Beat a raider buggy pack" },
-        { "n": 5, "title": "The fortress", "goal": "Clear the Rustwild fortress" }
+        { "n": 1, "title": "Scrap camp", "goal": "Clear any raider camp (Redcut Camp is the smallest)", "pay": 200, "need": { "clears": 1 } },
+        { "n": 2, "title": "Clean sweep", "goal": "Clear a camp without your vehicle being wrecked", "pay": 300, "need": { "clean": true } },
+        { "n": 3, "title": "Three in a row", "goal": "Clear 3 camps within 30 minutes", "pay": 450, "need": { "clears": 3, "within": 1800 } },
+        { "n": 4, "title": "The fortress", "goal": "Clear the Ironbluff Camp fortress", "pay": 700, "need": { "camp": "camp_ironbluff" } },
+        { "n": 5, "title": "Rustwild run", "goal": "Clear all 5 camps within 45 minutes", "pay": 1200, "need": { "distinct": 5, "within": 2700 } }
       ],
       "upgrades": [
-        { "id": "combat_armour", "name": "Armour plating", "cost": 1200, "effect": "Your vehicles take 30% less damage" },
-        { "id": "combat_fast_guns", "name": "Quick loader", "cost": 1400, "effect": "Guns fire faster" },
-        { "id": "combat_repair", "name": "Field repair kit", "cost": 800, "effect": "Repair slowly while standing still" }
+        { "id": "combat_armour", "name": "Armour plating", "cost": 1200, "effect": "The vehicle you drive has half as much hp again in the Rustwild" },
+        { "id": "combat_fast_guns", "name": "Quick loader", "cost": 1400, "effect": "Every gun you fire shoots half as fast again" },
+        { "id": "combat_twin_gun", "name": "Second gun mount", "cost": 1600, "effect": "A forward machine gun for the driver of any combat vehicle with no gun of its own — fire it yourself, no friend needed" },
+        { "id": "combat_repair", "name": "Field repair kit", "cost": 800, "effect": "Once per camp, put 60% of your vehicle's hp back — even on a wreck (G / d-pad right / REPAIR)" }
       ]
     },
     {

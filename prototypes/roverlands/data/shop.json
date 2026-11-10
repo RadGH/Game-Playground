@@ -15,6 +15,7 @@
   { "id": "trailer_flatbed", "name": "Flatbed Trailer", "price": 800 },
   { "id": "trailer_box", "name": "Box Trailer", "price": 900 },
   { "id": "dune_buggy", "name": "Sandhopper Buggy", "price": 900 },
+  { "id": "raider_buggy", "name": "Scrapper Buggy", "price": 2200, "note": "M8: the armed buggy — a twin gun on a ring behind the seats (gunner seat); the Rustwild Gate garage parks two" },
   { "id": "forklift", "name": "Lugmore Forklift", "price": 1200 },
   { "id": "trailer_tanker", "name": "Tanker Trailer", "price": 1200 },
   { "id": "delivery_van", "name": "Parcel Van", "price": 1400 },

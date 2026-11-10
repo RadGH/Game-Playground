@@ -91,6 +91,12 @@ async function sitesFor(seed, map = 'classic') {
       farms: w.sites?.farms ? { plots: w.sites.farms.plots, yard: w.sites.farms.yard, barn: w.sites.farms.barn } : null,
       // M11: the Skyreach launch pad (the rocket stands only there; orbit is measured from its height)
       launch: w.sites?.launch ? { x: w.sites.launch.x, z: w.sites.launch.z, y: w.sites.launch.y, pad: w.sites.launch.pad } : null,
+      // M8: the Rustwild (zone outline, the camps, the gate garage, the coarse height grid the raiders drive on)
+      rustwild: w.sites?.rustwild ? { name: w.sites.rustwild.name, poly: w.sites.rustwild.poly, gate: w.sites.rustwild.gate, garage: w.sites.rustwild.garage || null,
+        grid: w.sites.rustwild.grid || null, camps: (w.sites.rustwild.camps || []).map(c => ({ id: c.id, name: c.name, x: c.x, z: c.z, y: c.y, r: c.r })) } : null,
+      // M9's skydiving referee reads these too (it had nothing to referee online without them)
+      airport: w.sites?.airport ? { y: w.sites.airport.y, apron: w.sites.airport.apron, jumpPoint: w.sites.airport.jumpPoint } : null,
+      skyTargets: w.sites?.skyTargets || null, plateau: w.sites?.plateau || null,
       places: (w.sites?.places || []).map(p => ({ id: p.id, kind: p.kind, city: p.city, name: p.name, x: p.x, z: p.z, ...(p.yard ? { yard: p.yard } : {}) })) }; }
     catch (e) { log('worldgen.error', { seed, msg: String(e?.message || e).slice(0, 300) }); }
     log('world.sites', { seed, map, ms: Date.now() - t0, flags: sites.flags?.length || 0, pads: sites.pads?.length || 0 });

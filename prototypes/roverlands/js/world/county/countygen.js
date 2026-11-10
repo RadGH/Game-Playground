@@ -1040,6 +1040,34 @@ export function* generateCountySteps(opts = {}) {
     rules: COUNTY_SCATTER.biomes, decorRules: COUNTY_SCATTER.decor, density: COUNTY_SCATTER.density, step: COUNTY_SCATTER.step, decorStep: COUNTY_SCATTER.decorStep });
   lap('objects');
 
+  // M8: the Rustwild Gate garage — just outside the zone beside the road in, flat and clear (a knocked-out raider-hunter
+  // wakes up here; the gate's own buggies park here) — and a coarse 8 m height grid of the badlands for the room's
+  // raiders (the room has no world, only sites). Nothing on the ground changes: no world hash moves.
+  {
+    const R = sites.rustwild, g = R.gate, P = R.poly;
+    const inP = (x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+    let best = null;
+    for (let r = 20; r <= 120 && !best; r += 4) for (let a = 0; a < 24 && !best; a++) {
+      const x = g.x + r * Math.cos(a * Math.PI / 12), z = g.z + r * Math.sin(a * Math.PI / 12);
+      if (inP(x, z) || inP(x, z - 12)) continue;
+      const k = nearestK(x, z);
+      if (!Number.isNaN(water[k]) || roadDist[k] < 5 || roadDist[k] > 18 || slopeAt0(x, z) > 0.05) continue;
+      let clear = true;
+      for (const o of objects) if (Math.abs(o.x - x) < 13 && Math.abs(o.z - z) < 13) { clear = false; break; }
+      if (clear) best = { x: r2(x), z: r2(z) };
+    }
+    if (best) {
+      best.y = r2(bilinear(heights, best.x, best.z)); best.yaw = r3(Math.atan2(g.x - best.x, g.z - best.z));
+      R.garage = { ...best, name: 'Rustwild Gate Garage', r: 10 };
+      sites.labels.push({ x: Math.round(best.x), z: Math.round(best.z + 16), text: 'Rustwild Gate Garage', kind: 'shop' });
+    }
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const [x, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const step = 8, nx = Math.floor((x1 - x0) / step) + 1, nz = Math.floor((z1 - z0) / step) + 1, h = new Array(nx * nz);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) h[j * nx + i] = Math.round(bilinear(heights, x0 + i * step, z0 + j * step) * 10) / 10;
+    R.grid = { x0, z0, step, nx, nz, h };
+  }
+
   // ------------------------------------------------------------------------------------------------------------------
   // 9. labels, graph, river description
   const lab = (x, z, text, kind = 'place') => sites.labels.push({ x: Math.round(x), z: Math.round(z), text, kind });

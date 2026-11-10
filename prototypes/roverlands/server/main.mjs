@@ -87,8 +87,11 @@ async function sitesFor(seed, map = 'classic') {
   if (typeof worldgen.generateWorld === 'function') {
     const t0 = Date.now();
     try { const w = worldgen.generateWorld({ seed, map }); sites = { home: w.sites?.home, flags: w.sites?.flags || [], pads: w.sites?.pads || [], cities: (w.sites?.cities || []).map(c => ({ id: c.id, x: c.x, z: c.z, hx: c.hx, hz: c.hz })),
+      // M6: the farm plots + yard (the farming referee's fields) and the places produce sells at
+      farms: w.sites?.farms ? { plots: w.sites.farms.plots, yard: w.sites.farms.yard, barn: w.sites.farms.barn } : null,
       // M11: the Skyreach launch pad (the rocket stands only there; orbit is measured from its height)
-      launch: w.sites?.launch ? { x: w.sites.launch.x, z: w.sites.launch.z, y: w.sites.launch.y, pad: w.sites.launch.pad } : null }; }
+      launch: w.sites?.launch ? { x: w.sites.launch.x, z: w.sites.launch.z, y: w.sites.launch.y, pad: w.sites.launch.pad } : null,
+      places: (w.sites?.places || []).map(p => ({ id: p.id, kind: p.kind, city: p.city, name: p.name, x: p.x, z: p.z, ...(p.yard ? { yard: p.yard } : {}) })) }; }
     catch (e) { log('worldgen.error', { seed, msg: String(e?.message || e).slice(0, 300) }); }
     log('world.sites', { seed, map, ms: Date.now() - t0, flags: sites.flags?.length || 0, pads: sites.pads?.length || 0 });
   }

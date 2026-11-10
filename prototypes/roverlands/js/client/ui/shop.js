@@ -15,7 +15,7 @@ import { owns, CLOTHING_SLOTS } from '../../game/profile.js';
 const TITLE = { dealer: 'Dealer', outfitter: 'Outfitter', supply: 'Supply Store', market: 'Produce Market' };
 const BLURB = { dealer: 'Every vehicle here is yours for good once you buy it. Summon it from your phone any time.',
   outfitter: 'Clothes you buy are yours for good. Put them on from the Wardrobe on your phone.',
-  supply: 'Equipment for the jobs. Bought once, kept forever.', market: 'Farmers sell their harvest here — farming opens in a later update.' };
+  supply: 'Equipment for the jobs. Bought once, kept forever.', market: 'Farmers sell their harvest here: drive a loaded produce trailer (or a harvester) into the yard and tip it out. The further it came, the more it pays.' };
 const SLOT_NAMES = { hat: 'Hats', top: 'Tops', bottom: 'Bottoms', shoes: 'Shoes', cape: 'Scarves + packs', accessory: 'Glasses + more', decor: 'Extra gear' };
 const SHOWS_ON_FACE = new Set(['hat', 'top', 'accessory', 'cape']);
 const gold = n => `<span class="rl-coin" aria-hidden="true"></span>${Number(n || 0).toLocaleString()}`;

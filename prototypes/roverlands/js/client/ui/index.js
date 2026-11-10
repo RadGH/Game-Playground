@@ -100,7 +100,7 @@ export function createUI(opts = {}) {
   const me = createMe();
   const history = createHistory();
   const model = createMapModel();
-  const S = { profile: null, net: null, solo: false, spectate: false, flagSites: [], sites: null, flag: null, run: null, pins: new Map(), names: {}, markers: {}, follow: null, flagOverride: null, entered: false, online: false };
+  const S = { profile: null, net: null, solo: false, spectate: false, flagSites: [], sites: null, flag: null, run: null, pins: new Map(), names: {}, markers: {}, follow: null, flagOverride: null, entered: false, online: false, jobProg: {} };
   const news = createWhatsNew({ url: new URL('../../../data/changelog.json', import.meta.url), key: 'roverlands', title: "What's new" });
   // M4: the job + achievement tables and the shop (the phone and the shops read them; solo play hands them to the room)
   const D = { jobsRaw: {}, achRaw: {}, shop: {}, jobs: new Map(), ach: [] };
@@ -166,7 +166,16 @@ export function createUI(opts = {}) {
     const box = hud.hidden ? toastRoot() : hud.querySelector('.rl-toasts');
     const t = el('div', 'rl-toast ' + kind, esc(text)); box.append(t);
     while (box.children.length > 3) box.firstChild.remove();
-    setTimeout(() => t.classList.add('out'), 3200); setTimeout(() => t.remove(), 3700);
+    t.keep = () => { clearTimeout(t.t1); clearTimeout(t.t2); t.classList.remove('out'); t.t1 = setTimeout(() => t.classList.add('out'), 3200); t.t2 = setTimeout(() => t.remove(), 3700); };
+    t.keep();
+    return t;
+  }
+  // M6: a job paying again and again (a field being cut, batch after batch) adds up in ONE toast instead of a stream
+  let goldRun = null;
+  function goldToast(gold, why) {
+    const t = performance.now();
+    if (goldRun && goldRun.why === why && t - goldRun.at < 3000 && goldRun.el.isConnected) { goldRun.sum += gold; goldRun.at = t; goldRun.el.textContent = `+${goldRun.sum.toLocaleString()} gold — ${why}`; goldRun.el.keep(); return; }
+    goldRun = { why, sum: gold, at: t, el: toast(`+${gold.toLocaleString()} gold — ${why}`, 'gold') };
   }
   let toastBox = null;
   function toastRoot() { if (!toastBox) { toastBox = el('div', 'rl-toasts rl-toasts-top'); document.body.append(toastBox); } return toastBox; }
@@ -254,7 +263,7 @@ export function createUI(opts = {}) {
       S.profile = m.profile; drawGold();
       for (const f of profSubs) { try { f(m); } catch (e) { console.error(e); } }
       if (screen !== 'game') return;
-      if (m.gold > 0) toast(`+${m.gold.toLocaleString()} gold — ${m.why || 'paid'}`, 'gold');
+      if (m.gold > 0) goldToast(m.gold, m.why || 'paid');
       else if (m.why === 'buy') toast(`Bought: ${shopName(m.item)}`, 'gold');
       else if (m.why === 'upgrade') toast(`Upgrade bought: ${D.jobs.get(m.job)?.upgrades.find(u => u.id === m.item)?.name || m.item}`, 'gold');
     });
@@ -268,6 +277,8 @@ export function createUI(opts = {}) {
     });
     net.on('pin', m => { if (m.p) S.pins.set(m.pid, { pid: m.pid, x: m.p[0], z: m.p[1] }); else S.pins.delete(m.pid); });
     net.on('toast', m => toast(m.text));
+    // M6: a job's goal + progress (farming 'prog') for the phone's Jobs app
+    net.on('job', m => { if (m.k !== 'prog') return; S.jobProg[m.id] = m; for (const f of profSubs) { try { f({ t: 'jobprog', id: m.id }); } catch (e) { console.error(e); } } });
     net.on('deny', m => { if (m.why) toast(m.why, 'deny'); });
     net.on('kicked', m => { endGame(false); message('Removed from the room', m.by === 'vote' ? 'The other players voted to remove you.' : 'The host removed you from the room.'); });
     net.on('err', m => { if (m.code === 'noroom') { endGame(false); message('Room closed', 'That room is not there any more.'); } });
@@ -650,6 +661,7 @@ export function createUI(opts = {}) {
     openMap: () => openMap(), openSettings: () => settingsModal(),
     openWardrobe: () => wardrobe(), wornLook, portrait, clothName,
     tryOn: (look, id) => { const [slot, part] = id.split(':'); return { ...look, wear: { ...(look?.wear || {}), [slot]: { ...(look?.wear?.[slot] || {}), id: part } } }; },
+    jobProgress: id => S.jobProg[id] || null,
     startJob(job) { const y = youAt(); const spot = jobSpot(job, S.sites, y ? [y.x, y.z] : [0, 0]); if (spot) pinAt(spot.x, spot.z); return spot; },
     pinShop(kind) { const sh = nearestShop(kind); if (!sh) return null; const d = doorOf(sh, S.sites); pinAt(d.x, d.z); return sh; },
     cityName: id => S.sites?.cities?.find(c => c.id === id)?.name || '',
@@ -695,6 +707,7 @@ export function createUI(opts = {}) {
     const out = { you: M.you || null, camDir: M.camDir || null, players: M.players || [], vehicles: M.vehicles || [], labels: sites.labels || [], pins: [...S.pins.values()] };
     if (sites.home) out.home = sites.home;
     if (sites.shops?.length) out.shops = sites.shops.filter(s => s.kind !== 'market').map(s => ({ x: s.x, z: s.z, kind: s.kind }));
+    if (M.spots?.length) out.spots = M.spots;          // M6: the farming job's sell points + water point
     if (room?.mode === 'flag') {
       const f = S.flag, siteId = f?.site ?? room.flagId, site = (sites.flags || []).find(x => String(x.id) === String(siteId));
       if (site) out.site = { x: site.x, z: site.z };

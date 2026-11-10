@@ -30,6 +30,8 @@ function paintMarkers(c, M, toScreen, { rot = 0, scale = 1, names = {}, clampTo 
   }
   // shops in the towns (County, M4): a lettered disc per kind
   for (const sh of M.shops || []) { const [sx, sy, out] = clamp(P(sh.x, sh.z)); if (!out || !clampTo) glyph(c, sx, sy, 'shop', SHOP_COLORS[sh.kind], SHOP_LETTER[sh.kind]); }
+  // job spots (M6): where produce sells ('M', gold) and the farm's water point ('W', blue)
+  for (const sp of M.spots || []) { const [sx, sy, out] = clamp(P(sp.x, sp.z)); if (!out || !clampTo) glyph(c, sx, sy, 'shop', SPOT_COLORS[sp.kind] || '#ccc', SPOT_LETTER[sp.kind] || '?'); }
   // the flag's site (where it starts)
   if (M.site) { const [sx, sy] = clamp(P(M.site.x, M.site.z)); glyph(c, sx, sy, 'site'); }
   // pins
@@ -66,6 +68,8 @@ function paintMarkers(c, M, toScreen, { rot = 0, scale = 1, names = {}, clampTo 
 }
 export const SHOP_COLORS = { dealer: '#e8a33c', outfitter: '#c47bd6', supply: '#6fb86a' };
 const SHOP_LETTER = { dealer: 'D', outfitter: 'O', supply: 'S' };
+export const SPOT_COLORS = { sell: '#d9c45a', water: '#5aa7e8', jump: '#f0973a', target: '#e8505b' };     // M9: Jump Point, landing rings
+const SPOT_LETTER = { sell: 'M', water: 'W', jump: 'J', target: 'T' };
 function glyph(c, x, y, kind, color, letter = '') {
   c.save(); c.translate(x, y); c.lineWidth = 2; c.strokeStyle = '#101418';
   if (kind === 'flag') { c.fillStyle = '#ff3b3b'; c.beginPath(); c.moveTo(-3, 8); c.lineTo(-3, -9); c.lineTo(8, -5); c.lineTo(-3, -1); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-3, 8); c.lineTo(-3, -9); c.stroke(); }
@@ -134,7 +138,7 @@ export function openMapScreen({ model, layers, getData, names, onPin, legendExtr
     <div class="rl-map-top"><button class="rl-btn" data-back>‹ Back</button><b class="rl-map-title">Map</b>
       <span class="rl-map-tools"><button class="rl-btn small" data-zin aria-label="Zoom in">+</button><button class="rl-btn small" data-zout aria-label="Zoom out">−</button>
       <button class="rl-btn small" data-me>On me</button><button class="rl-btn small" data-pinmode>Place pin</button><button class="rl-btn small" data-clearpin>Clear pin</button></span></div>
-    <div class="rl-map-legend"><span><i class="lg you"></i>You</span><span><i class="lg pl"></i>Drivers</span><span><i class="lg veh"></i>Vehicles</span><span><i class="lg flag"></i>Flag</span><span><i class="lg home"></i>Home</span><span><i class="lg site"></i>Flag site</span><span><i class="lg pin"></i>Pins</span>${getData().shops?.length ? '<span><i class="lg shop"></i>Shops</span>' : ''}${legendExtra}</div>
+    <div class="rl-map-legend"><span><i class="lg you"></i>You</span><span><i class="lg pl"></i>Drivers</span><span><i class="lg veh"></i>Vehicles</span><span><i class="lg flag"></i>Flag</span><span><i class="lg home"></i>Home</span><span><i class="lg site"></i>Flag site</span><span><i class="lg pin"></i>Pins</span>${getData().shops?.length ? '<span><i class="lg shop"></i>Shops</span>' : ''}${getData().spots?.length ? '<span><i class="lg sell"></i>Sell produce</span><span><i class="lg water"></i>Water</span>' : ''}${legendExtra}</div>
     <div class="rl-map-hint"></div><div class="rl-map-cross" hidden></div>`);
   const cv = node.querySelector('canvas'), hint = node.querySelector('.rl-map-hint'), cross = node.querySelector('.rl-map-cross');
   let zoom = 1, cx = 0, cz = 0, pinMode = false, raf = 0, closed = false;

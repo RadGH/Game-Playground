@@ -58,7 +58,8 @@ test('levels: 1 is open, N opens once N-1 was done once, a level done twice is s
 
 test('pay per level: the level own pay, else the job base, else the sum of steps, else 50', () => {
   assert.equal(levelPay(T.get('fire'), 1), 60);
-  assert.equal(levelPay(T.get('farming'), 1), 12 + 8 + 6 + 3);
+  assert.equal(levelPay(T.get('farming'), 1), T.get('farming').levels[0].pay, 'farming levels carry their own pay (M6)');
+  assert.equal(levelPay({ levels: [{ n: 1 }], steps: { cut: 12, plant: 8, water: 6, deliver_per_unit: 3 } }, 1), 12 + 8 + 6 + 3);
   assert.equal(levelPay({ levels: [{ n: 1, pay: 77 }] }, 1), 77);
   assert.equal(levelPay({ levels: [{ n: 1 }] }, 1), 50);
 });
@@ -99,6 +100,9 @@ test('jobSpot: the nearest place of the job kind; the Rustwild middle for raids;
   assert.deepEqual(jobSpot(T.get('combat'), sites), { x: 50, z: 50, name: 'Rustwild' });
   assert.equal(jobSpot(T.get('moon'), sites), null);
   assert.equal(jobSpot(T.get('fire'), null), null);
+  // farming (M6): the farm yard, where the farm's tractors wait — not the market
+  assert.deepEqual(jobSpot(T.get('farming'), { ...sites, farms: { yard: { x: -1010, z: 960, hz: 30 } } }), { x: -1010, z: 936, name: 'Marrow Barn farm yard' });
+  assert.equal(jobSpot(T.get('farming'), sites).name, 'Market', 'no farm on this map: the market');
 });
 
 // ------------------------------------------------------------------------------------------------ achievements

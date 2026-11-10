@@ -33,7 +33,7 @@ Ordered by priority (owner: "prioritize Chibi 2.6 and co-op"). Each is published
 | **M3** | **Wayfare County map** | A new 3 km map: 4 placeholder cities (box blocks on street grids) joined by winding roads with switchbacks, steep cliffs and gorges, huge trees, a river + lake, farm belt, the Rustwild badlands, the airport, the launch site; every later milestone's sites placed now | — |
 | **M4** | **Phone, gold, shops, wardrobe** | Phone menu (P / Back / phone button): Garage (summon any owned vehicle beside you, any time), Wardrobe (change clothes / look), Items (spawn an owned item), Jobs, Map, Achievements. Shops in the cities: Dealer, Outfitter (clothes), Supply (equipment). Start with a few basic clothes + the Trail Jeep. Job registry (levels, unlocks, upgrades) | M2, M3 |
 | **M5** | **New vehicles A (farm + work)** | Codex reference sheets, then models + physics: tractor, seed drill, water bowser (sprayer), produce trailer, tow truck, delivery van | M1 |
-| **M6** | **Farming** | Field plots with crop states: grown → cut (harvester / tractor + mower) → planted (seed drill) → watered (bowser) → grows (minutes) → cut… each step pays. Produce fills a trailer / truck → sell at the market (delivery pays by distance + load). Levels: more fields, new crops; upgrades: wider seeder, bigger tank | M4, M5 |
+| **M6** ✓ | **Farming** (built 2026-11-09: README "Farming") | Field plots with crop states: grown → cut (harvester / tractor + mower) → planted (seed drill) → watered (bowser) → grows (minutes) → cut… each step pays. Produce fills a trailer / truck → sell at the market (delivery pays by distance + load). Levels: more fields, new crops; upgrades: wider seeder, bigger tank | M4, M5 |
 | **M7** | **Emergency + haul jobs** | Fire: something catches fire (barns, hay, grass, buildings), severity grows over time; drive the fire truck there and spray it out; pay = distance × severity. Ambulance: patient → hospital, gentle driving bonus. Patrol: catch the runaway car (bump it to a stop). Tow: wrecks → the yard. Haul: semi + trailer deliveries between cities. Each with levels + upgrades | M4, M5 |
 | **M8** | **Rustwild combat zone** | A wilderness with raider camps: turrets, drones, raider buggies that fight back; weapons vehicles (jeep gunner, tank, hover tank, + a new armed buggy) clear camps for gold; camps come back. Vehicle health + respawn | M3, M4 |
 | **M9** ✓ | **Airport + skydiving** (built 2026-11-09: README "Wayfare Field, skydiving and fall damage") | Wayfare Field: planes, helicopter, a new cargo plane and glider for sale/use; the **jump point**: teleport into a flying cargo hold, run out the ramp, free-fall, open the parachute (or fly the glider); forgiving fall damage everywhere | M3, M4 |
@@ -73,10 +73,54 @@ join and saves on change (debounced). Solo: localStorage `roverlands.profile`. G
 room (`grant` from a job step it refereed, `buy` it priced from `data/shop.json`). Rule 2: no `sell`, no loss.
 
 ### Jobs (M4 → M6..M12)
-`data/jobs.json`: `{ id, name, vehicle(s), place, levels: [{ n, title, goal, pay, unlocks? }], upgrades: [{ id, cost,
-effect }], hidden?: 'requires text' }`. Pure job logic in `js/game/jobs/<id>.js` (no DOM/three/rapier), each step reported
-as `{ t:'job', id, step, … }`, refereed by `js/net/jobs-core.js` inside room-core (distance / position / time checks,
-generous). Pay goes to every player in the job vehicle or within 30 m of the step.
+`data/jobs.json`: `{ id, name, vehicle(s), place, levels: [{ n, title, goal, pay, need?, unlocks? }], upgrades: [{ id,
+cost, effect }], steps?, batch?, hidden?: 'requires text' }`. Pure job logic in `js/game/jobs/<id>.js` (no
+DOM/three/rapier), each step reported as `{ t:'job', id, step, … }`, refereed by `js/net/jobs-core.js` inside room-core
+(distance / position / time checks, generous). Pay goes to every player in the job vehicle or within 30 m of the step.
+
+**The job referee contract (built in M6; farming is the first user — fire, ambulance, tow, haul, combat, survey and the
+Moon jobs plug in the same way).**
+
+1. Write `<job>Referee(api)` in `js/game/jobs/<job>.js` (pure, seeded from `api.seed`, every time from `api.now()`),
+   and add it to `REFEREES` in `js/net/jobs-core.js`. Return `null` when the map has nothing for the job (e.g. no farm
+   plots in the old world). The referee returns `{ step(pid, msg), tick?(), resync?(pid), fixtures?(),
+   profileChanged?(pid) }`.
+2. **Wire, client → room:** `{ t:'job', id, step, cells?: ids (≤ 400), veh?: entId, to?: entId, p?: [x,y,z], n?: int,
+   on?: bool }` (js/net/protocol.js `job`, 14 a second, burst 28). `step` is the job's own word (farming: `cut`, `plant`,
+   `water`, `refill`, `sell`, `sync` = send me your picture again). Only players in the job's place (or one that shares
+   its view: the sky sees the county) reach the referee; watchers never do; nothing before the host starts.
+3. **Wire, room → client:** `{ t:'job', id, k, … }` — `api.send(pid, payload)` to one player, `api.cast(payload)` to
+   everyone in the job's place. Keep shared state in the referee (the room), send the whole picture on `resync`
+   (room-core calls it when a player arrives in the place and when the drive starts) and small deltas after
+   (farming: `k:'full'` run-length snapshot, a few hundred bytes for the 3,725 cells, `k:'cells'` batches like wheat `cut`,
+   `k:'veh'` loads, `k:'prog'` the player's level goal + progress line, `k:'sold'`).
+4. **Checks the referee makes** (all through `api`): `api.player(pid)` → `{ place, seat, pos, profile }`, `api.ent(id)` →
+   `{ kind, owner, seats, pos, acts }` — is the sender DRIVING (seat 0), is the tool that vehicle or one they tow (they
+   own it and it is right behind), is its switch on (`acts`), is each reported thing within reach of the vehicle's last
+   reported pose (farming: 16 m), is it the right state (no planting a standing crop), is it open at the player's level
+   (`api.unlocked(pid)`, `api.nextLevel(pid)`, `api.upgrades(pid)`), and `api.take(key, rate, burst, n)` (a token
+   bucket: farming lets one machine cover ~40 cells a second, burst 160). Refusals: `api.deny(pid, why)` — a toast;
+   say each one at most every few seconds.
+5. **Pay:** `api.pay({ pid, step, count, at, vehicle, why })` pays `job.steps[step]` gold for every whole `job.batch`
+   (10) units of that step done with that vehicle (the rest carries to the next message), to every helper — the sender,
+   everyone seated in `vehicle` (the one the sender DRIVES, so its passengers count, not the towed trailer), and anyone
+   within 30 m of `at` (y null = across the ground) — each the whole amount (rule 3). It returns the helpers even when no
+   batch completed, so the referee can credit progress to all of them. `api.payGold({ … gold })` pays a lump (a sale,
+   a delivery). Gold never goes down (rule 6).
+6. **Levels:** keep each player's progress in the referee; when a player's `api.nextLevel(pid)` goal (`level.need` in
+   jobs.json) is met, call `api.levelDone(pid, n, { at, vehicle })` → room-core `jobDone` pays `level.pay` to every helper
+   and records the level for each one who had it open; the next level unlocks. Tell the player their goal with a
+   `k:'prog'` message (the phone's Jobs app shows it under the level).
+7. **Fixtures:** vehicles a job needs parked in the world (the farm's three tractors + drill + bowser + trailer) come
+   from `fixtures()` → `[{ kind, x, y, z, yaw }]`; room-core parks them like pad vehicles (fixed ids after the pads,
+   back on every reset). Only in the County.
+8. **Upgrades** are bought through the existing `upgrade` message (registry `applyUpgrade`); the referee reads them with
+   `api.upgrades(pid)` and must change the PLAY (farming: `farmRules(upgrades)` → strip width, tank size, grow time,
+   trailer size), and room-core calls `profileChanged(pid)` so the referee can re-send the goal.
+9. Tests for a new job: a pure test of its rules, a room test of its referee (two players in one vehicle both paid, a
+   far one not, a step from where you are not refused, the level chain, each upgrade changing the play — see
+   `tests/farming.test.js`), the two-client real-server test (`tests/farming-net.test.js`), and a Playwright spec in
+   `?view=simple` that does the job with the real vehicles and waits on state.
 
 ### Phone (M4)
 `js/client/ui/phone.js`: one full-height panel styled as a phone (phone-first: it IS the screen on a phone). Apps:

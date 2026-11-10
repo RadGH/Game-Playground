@@ -134,6 +134,8 @@ export const JOB_PLACE_KIND = Object.freeze({ farming: 'market', fire: 'fire_sta
 export function jobSpot(job, sites, from = [0, 0]) {
   if (!job || !sites) return null;
   const places = Array.isArray(sites.places) ? sites.places : [];
+  // farming starts in the farm yard, where the farm's own tractors are parked (M6)
+  if (job.id === 'farming' && sites.farms?.yard && Number.isFinite(sites.farms.yard.x)) return { x: Math.round(sites.farms.yard.x), z: Math.round(sites.farms.yard.z - (sites.farms.yard.hz || 30) + 6), name: 'Marrow Barn farm yard' };
   if (job.id === 'combat' && Array.isArray(sites.rustwild?.poly) && sites.rustwild.poly.length) {
     const P = sites.rustwild.poly, x = P.reduce((a, p) => a + p[0], 0) / P.length, z = P.reduce((a, p) => a + p[1], 0) / P.length;
     return { x: Math.round(x), z: Math.round(z), name: sites.rustwild.name || 'Rustwild' };

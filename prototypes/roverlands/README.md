@@ -51,11 +51,12 @@ authority model and who owns which file. This README is what each part does and 
 Tow points (`tow`, T to hitch): jeep, forklift, tank, rocket car, fire truck, ambulance, patrol car, sedan, quad, buggy,
 army truck, semi, and the utility trailer itself (so trailers chain).
 
-### Expansion 1 batch A (farm + work) — in `data/vehicles-next.json`, not in the world yet
+### Expansion 1 batch A (farm + work) — released in M6 (in `data/vehicles.json` and for sale at every Dealer)
 
-Models, physics and tests are done (M5); the lead moves them to vehicles.json and gives them pads once the county map
-and the M1 refit settle. See them now in `garage.html?v=<id>` (the Garage reads vehicles-next.json for the id you ask
-for); `tests/next-drive.spec.js` drives them in the real game loop by serving vehicles.json with this batch appended.
+Models, physics and tests came in M5; M6 Farming moved them into `data/vehicles.json` and `data/shop.json` (seed drill
+500, produce trailer 500, water bowser 600, parcel van 1400, tractor 1500, tow truck 2500). Three tractors with a seed
+drill, a water bowser and a produce trailer are parked in the Marrow Barn farm yard for anyone to use (the farming
+referee's fixtures, below). `tests/next-drive.spec.js` still drives them all in the real game loop.
 
 | id | name | seats | notes |
 |---|---|---|---|
@@ -205,10 +206,39 @@ gas/brake and steer unless noted. Fire = left click / RT; F = Y on a controller.
 | rocket car | gas / brake | steer; in the air A/D roll | jump, again in the air = dodge / flip | boost (also in the air) | — | |
 | forklift | gas / brake | steer (rear wheels) | forks up | forks down | — | the forks really lift a vehicle |
 | seat switches | | | | | fire flips the seat's switch (siren and lights; the tow truck's amber `lights`) | `act` in the seat's data |
-| tractor | gas / brake (top 11 m/s) | steer | mower up | mower down | the towed implement's work switch: seed drill sows, bowser sprays, produce trailer tips | seat act `tow_work`; T hitches the seed drill, bowser and produce trailer like any trailer |
+| tractor | gas / brake (top 11 m/s) | steer | mower up | mower down | the towed implement's work switch: seed drill sows, bowser sprays, produce trailer tips | seat act `tow_work`; T hitches the seed drill, bowser and produce trailer like any trailer; farming (M6): mower down cuts, drill on plants, spray on waters, trailer tipped at the market sells |
 | tow truck | gas / brake | steer | handbrake | — | amber lights | T with the under-lift within 1.8 m of a car's front bumper (or a trailer's tongue) lifts and tows it |
 | trailer hitch | | | | | | T / d-pad left / HITCH while driving something with `tow` and its tow ball within 1.8 m of a trailer's tongue (`hitch`); press again to unhitch. The trailer is claimed (`own`) first so both ends are simulated on one machine; a hitch drops itself if either end stops being mine |
 | on foot | run (hold Shift to walk) | walk | jump (jetpack: hold to fly) | walk | — | E: get in / pick up / put down (Shift+E throws); F: open or close doors |
+
+## Farming (Expansion 1 M6)
+
+The farm belt south of Marrow Barn is ten **fields** (the county's farm plots, field 1 nearest the yard), each cut into
+4 m cells. Every cell goes **grown → cut → planted → watered → grows (4 min) → grown**, and every step is done with a
+machine (expansion rule 1):
+
+| step | with | how | pays (per 10 cells, `data/jobs.json` steps) |
+|---|---|---|---|
+| cut | Goldline Harvester (crop into its own 200-cell hopper), or a tractor with the mower down (Shift) — the crop goes into a produce trailer it tows (150 cells; none towed = the crop is lost) | drive over standing crop | 12 |
+| plant | tractor towing the seed drill, switched on (fire / RB) | drive over cut ground | 8 |
+| water | tractor towing the water bowser, spraying (fire / RB) | drive over planted ground; the tank waters 120 cells, then park at the yard's **water point** (blue tank, "W" on the map) and it fills itself | 6 |
+| sell | the produce trailer (tip it: fire / RB) or the harvester (stop) in the yard of the **Marrow Flats Produce Market** or the **Port Lindell Freight Depot** ("M" on the map, "Sell produce here" sign) | — | 3 gold a cell of crop + 2 per cell per km it was carried |
+
+Fields grow one crop each: 1-2 wheat, 3 carrots, 4 pumpkins, 5 sunflowers, then round again (each with its own look).
+**Levels** (`data/jobs.json` farming, each level's `need` is checked by the room): 1 cut + plant + water 70% of field 1;
+2 sell a full load (field 2 opens); 3 harvest and sell most of a carrot field; 4 three loads at Port Lindell within 30
+minutes; 5 every field (all 10 open) replanted at once. A field your level has not opened says so ("Field 3 opens at
+farming level 3"). **Upgrades**: Wide seed drill (a strip twice as wide), Big water tank (240 cells), Rich soil (grows in
+2 minutes), Tall trailer sides (225 cells). **Co-op**: everyone in the machine you drive, or within 30 m of the cells
+worked, gets every batch in full; the fields are the room's, so friends see the same crops.
+
+Files: `js/game/jobs/farming.js` (pure: fields, the cell state machine, rules per upgrade, level goals, the room's
+`farmingReferee`), `js/net/jobs-core.js` (the generic job referee room-core calls — docs/EXPANSION-1.md "Jobs"),
+`js/game/crops.js` (one InstancedMesh per look per field: crops, stubble / dug soil, seed furrows, wet soil with sprouts
+that grow), `js/game/farm-play.js` (the page side: work strips under the mower / header / drill / spray bar, cells
+change at once and go back if the room did not take them within 2.5 s, fill-up + sell asks, the HUD's farm line and
+hints, the signs and the water tank, the map spots). In the old world (Sandbox / Flag Run) the plain wheat stays.
+The phone's Jobs app: Farming → **Start** pins the farm yard; the level you are on shows the room's progress line.
 
 ## Wayfare Field, skydiving and fall damage (Expansion 1 M9)
 
@@ -495,7 +525,18 @@ limits, solo loopback), `static-allow`. Playwright (from the playground root, un
 on :8556; desktop + phone; title, solo HUD, menu, settings, how to drive, map + pin, report, rating, look editor,
 host -> invite link -> Find a game -> vote-kick / remove -> start -> spectate; zero console errors; pictures in
 `tests/shots/` (git-ignored).
-`tests/m4.test.js` (node: registry, achievements, the wardrobe rule, the summon spot, the room's upgrade / jobDone / stats /
+`tests/skydive.test.js` (node, M9: fall damage maths, health states, the flight line, the hold, free fall + canopy +
+flare numbers, every upgrade changing the play, scoring + level goals, and the referee in a room: two friends on one
+plane, both paid, a far one not, too-quick landings refused, the glider needs owning, the plateau level, High drop) and
+`tests/skydive.spec.js` (Playwright on :8557, the real page `?view=simple`: Jump Point -> hold -> ramp -> free fall ->
+OPEN -> circle down -> flare -> landed on target + paid + level 1; fall damage from a ledge and a cliff, knocked out
+and up again; phones at 402 and 360 wide: altitude + OPEN reachable, tapping it opens the canopy).
+`tests/farming.test.js` (node, M6: fields, the cell life, snapshots, upgrades, goals, and the referee in a room: co-op
+batch pay, refusals, the level 1 -> 2 -> 3 chain, the harvester's hopper, every upgrade in play, jobs-core alone),
+`tests/farming-net.test.js` (the real server on :8559: three clients, one cut step seen by all, paid to the driver + the
+passenger and not the far player, a newcomer's snapshot) and `tests/farming.spec.js` (Playwright on :8558, the real
+page `?view=simple`: cut -> plant -> water -> sell with the yard's machines, waits on state; the field + Jobs app at
+1280 / 402 / 360). `tests/m4.test.js` (node: registry, achievements, the wardrobe rule, the summon spot, the room's upgrade / jobDone / stats /
 look strip) and `tests/phone.spec.js` (Playwright, its own server on :8557: the phone at 1280, 402 and 360 wide, every
 app, a Dealer buy, the Wardrobe offering only owned clothes, hidden jobs obscured, keyboard + controller reaching every
 app; plus the real game page summoning the owned jeep beside you).

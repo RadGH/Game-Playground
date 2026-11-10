@@ -15,6 +15,7 @@ const GOOD = {
   reset: {}, ping: { c: 123 },
   buy: { item: 'top:hoodie' }, go: { place: 'sky', at: [0, 900, 0] }, summon: { vehicle: 'dirtbike', p: [3, 1, 3], yaw: 0.5 },
   upgrade: { id: 'farm_wide_drill' }, stats: { metres: 140.5 }, space: { step: 'launch', id: 4 },
+  job: { id: 'farming', step: 'cut', veh: 3, cells: [10, 11, 12], to: 6 },
 };
 
 test('every message type has a good example that passes', () => {

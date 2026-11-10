@@ -1,0 +1,109 @@
+// The job referee (Expansion 1 M6, docs/EXPANSION-1.md "Jobs"): the one place a job's steps are checked and paid.
+// PURE like room-core (no sockets, no timers): room-core makes one per room and hands it a small window onto the room.
+// Every job with a referee in REFEREES gets one; farming is the first (js/game/jobs/farming.js). Fire, ambulance, tow,
+// haul, combat, survey and the Moon jobs plug in the same way: write `<job>Referee(api)` in js/game/jobs/<job>.js,
+// add it to REFEREES, and the wire, the pay, the co-op rule and the rate limits are already here.
+//
+//   const J = createJobsCore({ jobs: jobTable, sites, seed, now, room });
+//   J.message(pid, msg)     a `{ t:'job', id, step, … }` from a player (protocol.js has checked its fields)
+//   J.tick()                STATE_HZ times a second while the room plays (referees decide how often they work)
+//   J.resync(pid)           the player arrived in a place: every job of that place sends its picture of the world
+//   J.fixtures()            [{ kind, x, y, z, yaw }] vehicles the jobs park in the world (room-core adds them as pads)
+//   J.profileChanged(pid)   the player's profile changed (an upgrade, a level): referees may tell them again
+//   J.get(id)               a job's referee (tests)
+//
+// `room` (from room-core):
+//   player(pid)   -> { pid, place, spec, seat: [entId, seat] | null, pos: [x,y,z] | null, profile } | null
+//   ent(id)       -> { id, kind, owner, seats, pos: [x,y,z] | null, acts, place } | null
+//   payees({ place, at, vehicle })   -> pids that count as helping (in the job vehicle, or within 30 m of `at`)
+//   grant(pid, gold, why, { events, extra })   -> gold paid to one player (0 = nothing)
+//   jobDone(pid, jobId, level, { at, vehicle, place })   (records + pays a level: room-core)
+//   send(pid, msg) / castIn(place, msg) / deny(pid, what, why)
+//
+// `api` handed to a referee (all a job needs; no other door into the room):
+//   job, seed, sites, now()
+//   player(pid), ent(id)                      as above
+//   upgrades(pid) -> this job's upgrade ids the player owns;  unlocked(pid) -> [levels open];  nextLevel(pid) -> n | null
+//   take(key, rate, burst, n = 1) -> bool     a token bucket (n units at once): false = too much, too fast — drop it
+//   pay({ pid, step, count, at, vehicle, why }) -> the pids that count as helping. Gold goes out in BATCHES: every
+//        `job.batch` (10) units of `step` done with that vehicle pays job.steps[step] gold to each helper — so one
+//        cell is never a coin and a message cannot be split to earn more. The sender always counts as helping.
+//   payGold({ pid, gold, at, vehicle, why }) -> the pids paid that gold (each gets the whole amount: rule 3)
+//   levelDone(pid, level, { at, vehicle })    -> room-core jobDone (the level pay to every helper, recorded for each)
+//   send(pid, payload) / cast(payload)        -> `{ t:'job', id, …payload }` to one player / everyone in the job's place
+//   deny(pid, why)                            -> `{ t:'deny', what:'job', why }` (the toast says it)
+//
+// A referee returns { step(pid, msg), tick?(), resync?(pid), fixtures?(), profileChanged?(pid) } (or null: nothing to
+// referee on this map, e.g. no farm plots in the old world).
+import { jobState, unlockedLevels, nextLevel } from '../game/jobs/registry.js';
+import { farmingReferee } from '../game/jobs/farming.js';
+import { skydiveReferee } from '../game/jobs/skydive.js';
+import { sharesView } from './places.js';
+
+export const REFEREES = Object.freeze({ farming: farmingReferee, skydive: skydiveReferee });
+export const JOB_BATCH = 10;
+
+export function createJobsCore({ jobs = new Map(), sites = {}, seed = 1, now = () => Date.now(), room, referees = REFEREES }) {
+  const refs = new Map();
+  const buckets = new Map();        // key -> { n, at }
+  const carry = new Map();          // `${job}:${vehicle | 'p' + pid}:${step}` -> units not yet paid
+  for (const [id, make] of Object.entries(referees)) {
+    const job = jobs.get(id); if (!job) continue;
+    const place = job.place || 'county';
+    const api = {
+      job, seed, sites, now,
+      player: pid => room.player(pid),
+      ent: id2 => (id2 == null ? null : room.ent(id2)),
+      upgrades: pid => jobState(room.player(pid)?.profile, id).upgrades,
+      unlocked: pid => unlockedLevels(room.player(pid)?.profile || {}, job),
+      nextLevel: pid => nextLevel(room.player(pid)?.profile || {}, job),
+      take(key, rate, burst, n = 1) {
+        const t = now(), k = id + ':' + key;
+        let b = buckets.get(k); if (!b) { b = { n: burst, at: t }; buckets.set(k, b); }
+        b.n = Math.min(burst, b.n + (t - b.at) / 1000 * rate); b.at = t;
+        if (b.n < n) return false;
+        b.n -= n; return true;
+      },
+      pay({ pid, step, count, at = null, vehicle = null, why = '' }) {
+        const list = room.payees({ place, at, vehicle });
+        if (!list.includes(pid)) list.unshift(pid);
+        const rate = job.steps?.[step];
+        if (Number.isFinite(rate) && rate > 0 && count > 0) {
+          const per = job.batch || JOB_BATCH, k = `${id}:${vehicle ?? 'p' + pid}:${step}`;
+          const have = (carry.get(k) || 0) + count, batches = Math.floor(have / per);
+          carry.set(k, have - batches * per);
+          if (batches > 0) for (const q of list) room.grant(q, batches * rate, why, { events: list.length > 1 ? ['coop_pay'] : [], extra: { job: id, step } });
+        }
+        return list;
+      },
+      payGold({ pid, gold, at = null, vehicle = null, why = '' }) {
+        const list = room.payees({ place, at, vehicle });
+        if (!list.includes(pid)) list.unshift(pid);
+        return list.filter(q => room.grant(q, gold, why, { events: list.length > 1 ? ['coop_pay'] : [], extra: { job: id } }) > 0);
+      },
+      levelDone: (pid, level, { at = null, vehicle = null } = {}) => room.jobDone(pid, id, level, { at, vehicle, place }),
+      send: (pid, payload) => room.send(pid, { t: 'job', id, ...payload }),
+      cast: payload => room.castIn(place, { t: 'job', id, ...payload }),
+      deny: (pid, why) => room.deny(pid, 'job', why),
+    };
+    const ref = make(api);
+    if (ref) refs.set(id, { ref, place });
+  }
+  return {
+    message(pid, msg) {
+      const r = refs.get(msg.id); if (!r) return;
+      const P = room.player(pid);
+      if (!P || P.spec || !sharesView(P.place, r.place)) return;
+      r.ref.step(pid, msg);
+    },
+    tick() { for (const { ref } of refs.values()) ref.tick?.(); },
+    resync(pid) {
+      const P = room.player(pid); if (!P || P.spec) return;
+      for (const { ref, place } of refs.values()) if (sharesView(P.place, place)) ref.resync?.(pid);
+    },
+    fixtures() { return [...refs.values()].flatMap(({ ref }) => ref.fixtures?.() || []); },
+    profileChanged(pid) { for (const { ref } of refs.values()) ref.profileChanged?.(pid); },
+    get: id => refs.get(id)?.ref || null,
+    get ids() { return [...refs.keys()]; },
+  };
+}

@@ -34,6 +34,11 @@
 //       a job referee says level `level` of `jobId` was done by `pid`: every payee (in the job vehicle / within 30 m) gets
 //       the level's pay; the level is recorded for each one who had it unlocked (their own progress, co-op rule 3)
 //
+// Expansion 1 M6: `{ t:'job', id, step, … }` goes to the job referee (js/net/jobs-core.js — farming first), which checks
+// each step against where the vehicles are, pays through grant / payees, records levels through jobDone, and keeps a
+// job's shared world state (the fields) in the room; its fixtures (the farm's own tractors and trailers) are parked
+// with the pad vehicles. `core.jobs` is that referee (tests).
+//
 // Expansion 1 M11 (js/game/space.js): the rocket can only be summoned onto the Skyreach launch pad (`sites.launch`); a
 // `{ t:'space', step:'launch', id }` from someone in it once it is SPACE.orbitAlt over the pad puts everyone aboard IN
 // ORBIT (`{ t:'orbit' }`, the rocket is gone — call it again), and only then do `go` 'station' / 'moon' work; `go`
@@ -47,6 +52,7 @@ import { SUMMON_RANGE, homePlace, mapFor, sharesView, goRefusal, payees } from '
 import { newProfile, cleanProfile, shopTable, owns, applyBuy, applyGrant, stripLook } from '../game/profile.js';
 import { jobTable, levelRefusal, levelDone, levelPay, applyUpgrade } from '../game/jobs/registry.js';
 import { achTable, check as achCheck, record as achRecord } from '../game/achievements.js';
+import { createJobsCore } from './jobs-core.js';
 import { SPACE, moonParking } from '../game/space.js';
 import { MODES, MIN_RUN_MS, MAX_PLAYERS, MAX_WATCHERS, MAX_ENTS, MAX_SPAWNED_EACH, SEAT_RANGE, FLAG_RANGE, GONE_RUN_MS, GONE_LOBBY_MS, cleanName, cleanLook, cleanText, cleanReasons } from './protocol.js';
 
@@ -146,6 +152,15 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
       const e = { id, kind: pad.vehicle, owner: host, seats: Array(kinds[pad.vehicle]?.seats ?? 1).fill(null), idle: true, pose: null, fresh: false, pad: i, spawnedBy: null, summonedBy: null, place: base(), inHome: flat([pad.x, 0, pad.z], home.x, home.z) <= home.r, driveFrom: null };
       ents.set(id, e);
     });
+    // the jobs' own machines (M6: the farm yard's tractors, drill, bowser, trailer), parked like pad vehicles: same ids
+    // every reset, a pose instead of a pad
+    if (base() === 'county') (jobsCore?.fixtures() || []).forEach((f, k) => {
+      if (!kinds[f.kind]) return;
+      const id = pads.length + 1 + k, q = [0, Math.sin((f.yaw || 0) / 2), 0, Math.cos((f.yaw || 0) / 2)];
+      ents.set(id, { id, kind: f.kind, owner: host, seats: Array(kinds[f.kind].seats).fill(null), idle: true, pose: { id, p: [f.x, f.y ?? 1, f.z], q, v: [0, 0, 0], w: [0, 0, 0] }, fresh: false, pad: null,
+        spawnedBy: null, summonedBy: null, place: base(), inHome: false, driveFrom: null, fixture: true });
+      nextEnt = Math.max(nextEnt, id + 1);
+    });
     nextEnt = Math.max(nextEnt, pads.length + 1);
     // M11: the Moon's rovers (place 'moon': only someone on the Moon sees them), fixed ids after everything above; the
     // height is not known here (null): the first machine there sits them on its ground
@@ -224,6 +239,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     if (flag && sharesView(at, base())) to(pid, flagMsg());
     if (phase === 'play' && opts.mode === 'flag') to(pid, runMsg());
     for (const [who, pin] of pins) if (sharesView(at, pin.place)) to(pid, { t: 'pin', pid: who, p: pin.p });
+    if (phase === 'play') jobsCore?.resync(pid);
   }
   function pickHost() {
     const h = players.get(host);
@@ -361,6 +377,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     if (!r.ok) return deny(p.pid, 'upgrade', r.why, { item: upId });
     store.changed(p.profileKey);
     to(p.pid, profileMsg(p, { why: 'upgrade', item: upId, job: r.job.id, gold: -r.price }));
+    jobsCore?.profileChanged(p.pid);
     report('buy', { item: 'upgrade:' + upId, price: r.price });
   }
   /**
@@ -456,7 +473,6 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     if (up && msg.place === 'county' && (!openPlaces || msg.at?.[1] >= SPACE.podMinY)) return podHome(p, msg);
     if (msg.place === p.place) return;
     if (p.orbit && (msg.place === 'moon' || msg.place === 'station')) { p.orbit = false; if (msg.place === 'station') award(p, { when: 'docked' }); }
-
     const from = p.place;
     if (flag && flag.state === 'carried' && flag.by === p.pid) dropFlag(posOf(p) || flag.p);
     clearSeat(p);
@@ -614,6 +630,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     syncRoom();
     if (flag) castIn(base(), flagMsg());
     if (opts.mode === 'flag') castIn(base(), runMsg());
+    for (const p of players.values()) if (p.connected) jobsCore?.resync(p.pid);
     report('match', { mode: opts.mode, site: flag?.site ?? null, players: [...players.values()].filter(x => !x.spec).length, game: opts.mode });
   }
   function reset(flagPick) {
@@ -775,6 +792,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
       case 'space': return space(p, msg);
       case 'upgrade': return upgrade(p, msg.id);
       case 'stats': return stats(p, msg);
+      case 'job': if (p.spec || phase !== 'play') return; return jobsCore?.message(pid, msg);
     }
   }
 
@@ -786,6 +804,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
       if (t - p.goneAt > (phase === 'play' ? GONE_RUN_MS : GONE_LOBBY_MS)) leave(p.pid, 'gone');
     }
     if (phase !== 'play') return;
+    jobsCore?.tick();
     const freshP = [...players.values()].filter(p => p.fresh && p.me), freshE = [...ents.values()].filter(e => e.fresh && e.pose);
     if (!freshP.length && !freshE.length) return;
     for (const r of players.values()) {
@@ -805,12 +824,21 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     return { code, mode: opts.mode, phase, players: drivers, seats: MAX_PLAYERS, hostName: h?.name || null, site: flag ? flagSites.find(f => f.id === flag.site)?.name || null : null };
   }
 
+  // the job referee (M6): a narrow window onto this room, nothing else
+  const jobsCore = createJobsCore({ jobs: jobT, sites, seed, now, room: {
+    player: pid => { const p = players.get(pid); return p ? { pid: p.pid, place: p.place, spec: p.spec, seat: p.seat, pos: posOf(p), profile: p.profile } : null; },
+    ent: id => { const e = ents.get(id); return e ? { id: e.id, kind: e.kind, owner: e.owner, seats: e.seats, pos: entPos(e), acts: e.acts || {}, place: e.place } : null; },
+    payees: ({ place, at, vehicle }) => payeesOf({ place, at, vehicle }),
+    grant: (pid, gold, why, o) => grant(pid, gold, why, o),
+    jobDone: (pid, jobId, level, o) => jobDone(pid, jobId, level, o),
+    send: (pid, m) => to(pid, m), castIn: (place, m) => castIn(place, m), deny: (pid, what, why) => deny(pid, what, why),
+  } });
   makeParked();
   return {
+    jobs: jobsCore,
     code, seed, join, leave, disconnect, message, tick, listing, grant, payJob, jobDone, award: (pid, event) => award(players.get(pid), event, true),
     /** Tests: as if `pid` had just launched (in orbit: `go` to 'moon' / 'station' / home by pod allowed). M11's real path is `space` 'launch'. */
     launch(pid) { const p = players.get(pid); if (p) { p.launched = true; p.orbit = true; } },
-
     get broken() { return setIn(brokenIn, base()); }, brokenIn: place => setIn(brokenIn, place),
     get phase() { return phase; }, get host() { return host; }, get opts() { return opts; }, get mode() { return opts.mode; },
     get players() { return players; }, get ents() { return ents; }, get flag() { return flag; }, get run() { return run; },

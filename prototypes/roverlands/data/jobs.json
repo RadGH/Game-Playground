@@ -5,13 +5,15 @@
       "id": "farming", "name": "Farming", "place": "county", "where": "Marrow Flats farm belt",
       "vehicles": ["tractor", "harvester", "seed_drill", "water_bowser", "produce_trailer"],
       "blurb": "Cut the crop, plant it again, water it, and repeat. Every step pays. Sell the harvest at the market.",
-      "steps": { "cut": 12, "plant": 8, "water": 6, "deliver_per_unit": 3 },
+      "_doc": "M6 (js/game/jobs/farming.js). steps = gold per batch of `batch` field cells (4 x 4 m) cut / planted / watered; selling pays deliver_per_unit per cell of crop plus deliver_per_km per cell per km carried. level.fields = how many fields that level opens (nearest the farm yard first); level.need = the goal the referee checks (farming.js goalMet); level.pay = the bonus when the goal is first met.",
+      "batch": 10,
+      "steps": { "cut": 12, "plant": 8, "water": 6, "deliver_per_unit": 3, "deliver_per_km": 2 },
       "levels": [
-        { "n": 1, "title": "One field", "goal": "Cut, plant and water one field of wheat", "fields": 1, "crops": ["wheat"] },
-        { "n": 2, "title": "Market run", "goal": "Deliver a full trailer of produce to the Marrow Flats market", "fields": 2, "crops": ["wheat"] },
-        { "n": 3, "title": "Root crops", "goal": "Grow and sell a field of carrots", "fields": 3, "crops": ["wheat", "carrot"] },
-        { "n": 4, "title": "Big order", "goal": "Deliver 3 trailer loads in one day to Port Lindell", "fields": 4, "crops": ["wheat", "carrot", "pumpkin"] },
-        { "n": 5, "title": "Whole belt", "goal": "Keep every field growing at once", "fields": 12, "crops": ["wheat", "carrot", "pumpkin", "sunflower"] }
+        { "n": 1, "title": "One field", "goal": "Cut, plant and water most of field 1 (wheat)", "fields": 1, "crops": ["wheat"], "pay": 150, "need": { "cycle": 0.7, "crop": "wheat" } },
+        { "n": 2, "title": "Market run", "goal": "Sell a full trailer (or hopper) of produce at the Marrow Flats market", "fields": 2, "crops": ["wheat"], "pay": 250, "need": { "fullLoad": 1 } },
+        { "n": 3, "title": "Root crops", "goal": "Harvest and sell most of a field of carrots", "fields": 3, "crops": ["wheat", "carrot"], "pay": 400, "need": { "sell": { "carrot": 0.7 } } },
+        { "n": 4, "title": "Big order", "goal": "Sell 3 loads at the Port Lindell depot within 30 minutes", "fields": 4, "crops": ["wheat", "carrot", "pumpkin"], "pay": 600, "need": { "loads": 3, "city": "port_lindell", "within": 1800, "part": 0.5 } },
+        { "n": 5, "title": "Whole belt", "goal": "Have every field replanted at once", "fields": 10, "crops": ["wheat", "carrot", "pumpkin", "sunflower"], "pay": 1000, "need": { "replanted": 0.6 } }
       ],
       "upgrades": [
         { "id": "farm_wide_drill", "name": "Wide seed drill", "cost": 900, "effect": "The seed drill plants a strip twice as wide" },

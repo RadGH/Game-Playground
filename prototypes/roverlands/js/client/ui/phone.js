@@ -34,6 +34,8 @@ const ICON = {
 const icon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[id] || ''}</svg>`;
 const gold = n => `<span class="rl-coin" aria-hidden="true"></span>${Number(n || 0).toLocaleString()}`;
 const clock = () => { const d = new Date(); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+// jobs you can play now (M6+) and the line the Start button adds to the pin toast
+const PLAYABLE = { farming: 'The farm\'s tractors wait in the yard — follow the pin.' };
 const SLOT_NAMES = { hat: 'Hats', top: 'Tops', bottom: 'Bottoms', shoes: 'Shoes', cape: 'Scarves + packs', accessory: 'Glasses + more', decor: 'Extra gear' };
 
 /** A vehicle picture: the real model's thumbnail when it comes, a colour card with its initials until then. */
@@ -115,7 +117,8 @@ export function openPhone({ layers, nav, ctx, app = 'home' }) {
       <div class="rl-row"><button class="rl-btn primary" data-start data-autofocus>Start${nx ? ` level ${nx}` : ''}</button></div>
       <h3>Levels</h3><div class="rl-ph-list">${j.levels.map(l => {
         const state = done.has(l.n) ? 'done' : open.has(l.n) ? 'open' : 'locked';
-        return `<div class="rl-ph-level ${state}"><i>${state === 'done' ? '✓' : state === 'open' ? l.n : '–'}</i><span><b>${esc(l.title)}</b><small>${esc(state === 'locked' ? `Finish level ${l.n - 1} to open this` : l.goal)}</small></span></div>`;
+        const pr = l.n === nx ? ctx.jobProgress?.(j.id) : null;      // M6: the room's progress line for the level you are on
+        return `<div class="rl-ph-level ${state}"><i>${state === 'done' ? '✓' : state === 'open' ? l.n : '–'}</i><span><b>${esc(l.title)}</b><small>${esc(state === 'locked' ? `Finish level ${l.n - 1} to open this` : l.goal)}</small>${pr?.text && pr.level === l.n ? `<small class="rl-ph-prog">${esc(pr.text)}</small>` : ''}</span></div>`;
       }).join('')}</div>
       ${j.upgrades.length ? `<h3>Upgrades</h3><div class="rl-ph-list">${j.upgrades.map(u => {
         const have = st.upgrades.includes(u.id), short = (P.gold || 0) < u.cost;
@@ -166,7 +169,13 @@ export function openPhone({ layers, nav, ctx, app = 'home' }) {
     const ps = t.closest('[data-pinshop]'); if (ps) { const s = ctx.pinShop(ps.dataset.pinshop); ctx.toast(s ? `Pin set: ${s.name}` : 'No shop like that on this map.'); return; }
     if (t.closest('[data-spawn]')) return ctx.toast('Putting items down comes with the first items you can buy.');
     const jb = t.closest('[data-job]'); if (jb) { job = jb.dataset.job; cur = 'job'; return draw(); }
-    if (t.closest('[data-start]')) { const s = ctx.startJob(ctx.jobs.get(job)); ctx.toast(s ? `Pin set: ${s.name}. The job itself opens in a later update.` : 'This job has no place on this map yet.'); return; }
+    if (t.closest('[data-start]')) {
+      const j = ctx.jobs.get(job), s = ctx.startJob(j);
+      // jobs with a referee in the room (js/net/jobs-core.js REFEREES) are playable; the rest say so
+      if (!s) return ctx.toast('This job has no place on this map yet.');
+      if (PLAYABLE[j.id]) return ctx.toast(`Pin set: ${s.name}. ${PLAYABLE[j.id]}`);
+      return ctx.toast(`Pin set: ${s.name}. The job itself opens in a later update.`);
+    }
     const up = t.closest('[data-upgrade]');
     if (up) {
       const u = ctx.jobs.get(job)?.upgrades.find(x => x.id === up.dataset.upgrade), P = ctx.profile();

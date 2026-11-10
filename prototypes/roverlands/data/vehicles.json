@@ -5400,6 +5400,626 @@
     "dist": 8,
     "height": 2.6
    }
+  },
+  {
+   "id": "rocket",
+   "name": "Skyreach Rocket",
+   "type": "rocket",
+   "enclosed": true,
+   "mass": 6000,
+   "blurb": "Two stages and a crew capsule for two. W / S move the throttle lever (it stays put), A / D and the stick tip it gently; fire separates the booster.",
+   "chassis": {
+    "hx": 1.1,
+    "hy": 2.6,
+    "hz": 1.1,
+    "p": [
+     0,
+     9,
+     0
+    ],
+    "com": [
+     0,
+     -1.2,
+     0
+    ],
+    "_doc": "upper stage + capsule, y 6.4..11.6 (the booster below is the stage door)"
+   },
+   "parts": [
+    {
+     "box": [
+      1.75,
+      2.75,
+      1.75
+     ],
+     "p": [
+      0,
+      3.65,
+      0
+     ],
+     "door": "stage",
+     "seatOnly": true,
+     "_doc": "the booster stage, y 0.9..6.4: gone once staged (seatOnly: F on foot never offers it)"
+    },
+    {
+     "box": [
+      2.55,
+      0.9,
+      0.12
+     ],
+     "p": [
+      0,
+      2,
+      0
+     ],
+     "rot": [
+      0,
+      0.785,
+      0
+     ],
+     "door": "stage",
+     "seatOnly": true,
+     "_doc": "fins (two crossed slabs)"
+    },
+    {
+     "box": [
+      2.55,
+      0.9,
+      0.12
+     ],
+     "p": [
+      0,
+      2,
+      0
+     ],
+     "rot": [
+      0,
+      -0.785,
+      0
+     ],
+     "door": "stage",
+     "seatOnly": true
+    },
+    {
+     "box": [
+      0.35,
+      1.1,
+      0.35
+     ],
+     "p": [
+      0,
+      12.7,
+      0
+     ],
+     "_doc": "escape tower"
+    }
+   ],
+   "wheels": [
+    {
+     "p": [
+      1.72,
+      0.32,
+      1.72
+     ],
+     "r": 0.28,
+     "w": 0.25,
+     "brake": 1,
+     "_doc": "landing feet under the four fins"
+    },
+    {
+     "p": [
+      -1.72,
+      0.32,
+      1.72
+     ],
+     "r": 0.28,
+     "w": 0.25,
+     "brake": 1
+    },
+    {
+     "p": [
+      1.72,
+      0.32,
+      -1.72
+     ],
+     "r": 0.28,
+     "w": 0.25,
+     "brake": 1
+    },
+    {
+     "p": [
+      -1.72,
+      0.32,
+      -1.72
+     ],
+     "r": 0.28,
+     "w": 0.25,
+     "brake": 1
+    }
+   ],
+   "susp": {
+    "travel": 0.15,
+    "k": 900000,
+    "damp": 70000,
+    "antiRoll": 0
+   },
+   "engine": {
+    "force": 0,
+    "top": 30,
+    "reverse": 0
+   },
+   "steer": {
+    "max": 0,
+    "rate": 3
+   },
+   "tyre": {
+    "grip": 1.2,
+    "slide": 0.8,
+    "peak": 0.2,
+    "stiff": 0.6
+   },
+   "thrust": {
+    "force": 330000,
+    "leverRate": 0.6,
+    "tilt": 0.25,
+    "hold": 2.2,
+    "cda": 6,
+    "stage": {
+     "door": "stage",
+     "mass": 18000,
+     "com": [
+      0,
+      3.4,
+      0
+     ],
+     "r": 1.7,
+     "h": 5.4,
+     "force": 95000
+    }
+   },
+   "seats": [
+    {
+     "role": "driver",
+     "p": [
+      0.38,
+      9.85,
+      0.05
+     ],
+     "pose": "drive",
+     "exit": [
+      3.4,
+      -9.8,
+      0
+     ],
+     "hands": "wheel",
+     "wheelAt": [
+      0.38,
+      10.1,
+      0.5
+     ],
+     "feet": [
+      0.1,
+      9.42,
+      0.42
+     ],
+     "act": "door_stage",
+     "_doc": "commander: fire = separate the booster"
+    },
+    {
+     "role": "passenger",
+     "p": [
+      -0.38,
+      9.85,
+      0.05
+     ],
+     "pose": "seated",
+     "exit": [
+      -3.4,
+      -9.8,
+      0
+     ],
+     "look": true,
+     "feet": [
+      0.1,
+      9.42,
+      0.42
+     ]
+    }
+   ],
+   "eject": {
+    "threshold": 99,
+    "upsideDown": false
+   },
+   "camera": {
+    "dist": 24,
+    "height": 9
+   },
+   "voice": "tank"
+  },
+  {
+   "id": "landing_pod",
+   "name": "Homeward Pod",
+   "type": "pod",
+   "enclosed": true,
+   "mass": 2600,
+   "blurb": "Comes home heat shield first. W / S / A / D nudge it with small thrusters; fire opens the parachute, which brings it down at a walking-pace thump.",
+   "chassis": {
+    "hx": 1,
+    "hy": 0.85,
+    "hz": 1,
+    "p": [
+     0,
+     1.15,
+     0
+    ],
+    "com": [
+     0,
+     -0.75,
+     0
+    ],
+    "_doc": "the crew cabin, y 0.3..2.0 (seated heads top out at ~1.96); heavy shield at the bottom"
+   },
+   "parts": [
+    {
+     "cyl": [
+      1.5,
+      0.3
+     ],
+     "p": [
+      0,
+      0.3,
+      0
+     ],
+     "_doc": "heat shield, r 1.5, y 0.15..0.45"
+    },
+    {
+     "box": [
+      0.62,
+      0.3,
+      0.62
+     ],
+     "p": [
+      0,
+      2.3,
+      0
+     ],
+     "_doc": "nose: thrusters + the parachute bay, y 2.0..2.6"
+    }
+   ],
+   "wheels": [
+    {
+     "p": [
+      0.95,
+      0.12,
+      0
+     ],
+     "r": 0.18,
+     "w": 0.18,
+     "brake": 1,
+     "_doc": "crush pads under the shield"
+    },
+    {
+     "p": [
+      -0.95,
+      0.12,
+      0
+     ],
+     "r": 0.18,
+     "w": 0.18,
+     "brake": 1
+    },
+    {
+     "p": [
+      0,
+      0.12,
+      0.95
+     ],
+     "r": 0.18,
+     "w": 0.18,
+     "brake": 1
+    },
+    {
+     "p": [
+      0,
+      0.12,
+      -0.95
+     ],
+     "r": 0.18,
+     "w": 0.18,
+     "brake": 1
+    }
+   ],
+   "susp": {
+    "travel": 0.25,
+    "k": 80000,
+    "damp": 12000,
+    "antiRoll": 0
+   },
+   "engine": {
+    "force": 0,
+    "top": 30,
+    "reverse": 0
+   },
+   "steer": {
+    "max": 0,
+    "rate": 3
+   },
+   "tyre": {
+    "grip": 1,
+    "slide": 0.7,
+    "peak": 0.2,
+    "stiff": 0.6
+   },
+   "pod": {
+    "cda": 3.5,
+    "cp": [
+     0,
+     2.2,
+     0
+    ],
+    "thrust": 2000,
+    "hold": 1.6
+   },
+   "chute": {
+    "door": "chute",
+    "cda": 900,
+    "open": 2.5,
+    "at": [
+     0,
+     4.8,
+     0
+    ],
+    "maxG": 4
+   },
+   "seats": [
+    {
+     "role": "driver",
+     "p": [
+      0.4,
+      0.98,
+      0
+     ],
+     "pose": "seated",
+     "exit": [
+      0,
+      -0.95,
+      2.6
+     ],
+     "feet": [
+      0.1,
+      0.52,
+      0.42
+     ],
+     "act": "door_chute",
+     "_doc": "fire = parachute out / cut away"
+    },
+    {
+     "role": "passenger",
+     "p": [
+      -0.4,
+      0.98,
+      0
+     ],
+     "pose": "seated",
+     "exit": [
+      0,
+      -0.95,
+      2.6
+     ],
+     "look": true,
+     "feet": [
+      0.1,
+      0.52,
+      0.42
+     ]
+    }
+   ],
+   "eject": {
+    "threshold": 99,
+    "upsideDown": false
+   },
+   "camera": {
+    "dist": 10,
+    "height": 3.2
+   },
+   "voice": "tank"
+  },
+  {
+   "id": "moon_rover",
+   "name": "Crater Crawler",
+   "type": "car",
+   "enclosed": false,
+   "mass": 760,
+   "blurb": "Six wire-mesh wheels on long soft springs, made for the Moon: it soaks up crater rims and lands its jumps flat.",
+   "chassis": {
+    "hx": 0.82,
+    "hy": 0.14,
+    "hz": 1.65,
+    "p": [
+     0,
+     0.12,
+     0
+    ],
+    "com": [
+     0,
+     -0.28,
+     0
+    ],
+    "_doc": "deck top 0.26"
+   },
+   "parts": [
+    {
+     "box": [
+      0.62,
+      0.2,
+      0.4
+     ],
+     "p": [
+      0,
+      0.62,
+      -1.15
+     ],
+     "_doc": "cargo rack box behind the seats"
+    }
+   ],
+   "wheels": [
+    {
+     "p": [
+      1.06,
+      -0.3,
+      1.3
+     ],
+     "r": 0.42,
+     "w": 0.3,
+     "steer": 1,
+     "drive": 1,
+     "brake": 1
+    },
+    {
+     "p": [
+      -1.06,
+      -0.3,
+      1.3
+     ],
+     "r": 0.42,
+     "w": 0.3,
+     "steer": 1,
+     "drive": 1,
+     "brake": 1
+    },
+    {
+     "p": [
+      1.06,
+      -0.3,
+      0
+     ],
+     "r": 0.42,
+     "w": 0.3,
+     "steer": 0,
+     "drive": 1,
+     "brake": 1
+    },
+    {
+     "p": [
+      -1.06,
+      -0.3,
+      0
+     ],
+     "r": 0.42,
+     "w": 0.3,
+     "steer": 0,
+     "drive": 1,
+     "brake": 1
+    },
+    {
+     "p": [
+      1.06,
+      -0.3,
+      -1.3
+     ],
+     "r": 0.42,
+     "w": 0.3,
+     "steer": -0.6,
+     "drive": 1,
+     "brake": 1,
+     "hand": true
+    },
+    {
+     "p": [
+      -1.06,
+      -0.3,
+      -1.3
+     ],
+     "r": 0.42,
+     "w": 0.3,
+     "steer": -0.6,
+     "drive": 1,
+     "brake": 1,
+     "hand": true
+    }
+   ],
+   "susp": {
+    "travel": 0.55,
+    "k": 4200,
+    "damp": 950,
+    "antiRoll": 1600
+   },
+   "engine": {
+    "force": 3600,
+    "top": 10,
+    "reverse": 5
+   },
+   "steer": {
+    "max": 0.55,
+    "speedFalloff": 0.4,
+    "rate": 2.5
+   },
+   "tyre": {
+    "grip": 1.5,
+    "slide": 0.72,
+    "handbrakeRear": 0.3,
+    "peak": 0.18,
+    "stiff": 0.8,
+    "rollCenter": 0.6
+   },
+   "air": {
+    "control": 0.6,
+    "damp": 1.2
+   },
+   "seats": [
+    {
+     "role": "driver",
+     "p": [
+      0.4,
+      0.68,
+      0.1
+     ],
+     "pose": "drive",
+     "exit": [
+      1.9,
+      -0.6,
+      0.1
+     ],
+     "hands": "wheel",
+     "wheelAt": [
+      0.4,
+      0.98,
+      0.52
+     ],
+     "feet": [
+      0.1,
+      0.27,
+      0.55
+     ]
+    },
+    {
+     "role": "passenger",
+     "p": [
+      -0.4,
+      0.68,
+      0.1
+     ],
+     "pose": "seated",
+     "exit": [
+      -1.9,
+      -0.6,
+      0.1
+     ],
+     "look": true,
+     "feet": [
+      0.1,
+      0.27,
+      0.55
+     ]
+    }
+   ],
+   "eject": {
+    "threshold": 16,
+    "upsideDown": true
+   },
+   "camera": {
+    "dist": 7.5,
+    "height": 2.6
+   }
   }
  ]
 }

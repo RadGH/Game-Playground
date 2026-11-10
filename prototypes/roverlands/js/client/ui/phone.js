@@ -73,7 +73,8 @@ export function openPhone({ layers, nav, ctx, app = 'home' }) {
   }
   function garage(P) {
     const why = ctx.canSummon();
-    const rows = P.owned.vehicles.map(id => `<div class="rl-ph-row">${vehiclePic(id, ctx.vehicleName(id), ctx.thumb)}<span class="rl-ph-name"><b>${esc(ctx.vehicleName(id))}</b></span>
+    // M11: the landing pod is never called (it comes down from orbit); the rocket goes onto the Skyreach launch pad
+    const rows = P.owned.vehicles.filter(id => id !== 'landing_pod').map(id => `<div class="rl-ph-row">${vehiclePic(id, ctx.vehicleName(id), ctx.thumb)}<span class="rl-ph-name"><b>${esc(ctx.vehicleName(id))}</b>${id === 'rocket' ? '<i>Stands on the Skyreach launch pad — call it from the launch site</i>' : ''}</span>
       <button class="rl-btn small${why ? '' : ' primary'}" data-summon="${esc(id)}"${why ? ' aria-disabled="true"' : ''}>Summon</button></div>`).join('');
     return `${why ? `<p class="rl-ph-warn">${esc(why)}</p>` : '<p class="rl-note">Summon puts it down beside you. Your last summoned one goes back if nobody is in it.</p>'}
       <div class="rl-ph-list">${rows}</div>

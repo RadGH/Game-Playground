@@ -643,7 +643,7 @@ export function createUI(opts = {}) {
     },
     summon(id) {
       const spot = game.summonSpot?.(id);
-      if (!spot) return { why: 'No clear, flat spot near you — try somewhere more open.' };
+      if (!spot || spot.why) return { why: spot?.why || 'No clear, flat spot near you — try somewhere more open.' };
       S.net.send({ t: 'summon', vehicle: id, p: spot.p, yaw: spot.yaw });
       return { ok: true };
     },

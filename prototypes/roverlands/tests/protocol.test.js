@@ -14,7 +14,7 @@ const GOOD = {
   fire: { id: 1, p: [0, 0, 0], d: [0, 0, 1], kind: 'turret_light' }, horn: { id: 1 }, act: { id: 1, what: 'siren', on: true }, cut: { cells: [1, 2, 3] }, crash: { id: 1, v: [12, -3, 0] }, pin: { p: [10, -20] }, rate: { what: 'trail_jeep', up: true, reasons: ['grippy'], note: 'nice' },
   reset: {}, ping: { c: 123 },
   buy: { item: 'top:hoodie' }, go: { place: 'sky', at: [0, 900, 0] }, summon: { vehicle: 'dirtbike', p: [3, 1, 3], yaw: 0.5 },
-  upgrade: { id: 'farm_wide_drill' }, stats: { metres: 140.5 },
+  upgrade: { id: 'farm_wide_drill' }, stats: { metres: 140.5 }, space: { step: 'launch', id: 4 },
 };
 
 test('every message type has a good example that passes', () => {

@@ -139,6 +139,9 @@ export const CLIENT_MSGS = Object.freeze({
   buy:     { fields: { item: 'str:48' }, rate: 2, burst: 4 },                              // buy one thing from data/shop.json
   go:      { fields: { place: 'str:10', at: '?v3' }, rate: 1, burst: 3 },                   // move to another place (county, sky, moon…)
   summon:  { fields: { vehicle: 'str:32', p: 'v3', yaw: '?num' }, rate: 1, burst: 3 },      // call an owned vehicle to a spot near you
+  // ---- Expansion 1 M11: space (js/game/space.js) — step 'launch' (id = the rocket, at orbit height), 'touchdown' (my
+  //      pod is down), 'bail' (I jumped out of it in the air), 'lap' (a lap of Lantern Station)
+  space:   { fields: { step: 'str:12', id: '?id' }, rate: 2, burst: 4 },
   // ---- Expansion 1 M4: job upgrades, driving stats (docs/PLAN.md "Net contract additions (M4)")
   upgrade: { fields: { id: 'str:40' }, rate: 2, burst: 4 },                                 // buy a job upgrade (data/jobs.json)
   stats:   { fields: { metres: 'num' }, rate: 0.25, burst: 2 },                             // metres driven since the last report (~every 10 s)

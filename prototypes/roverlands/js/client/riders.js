@@ -29,10 +29,12 @@ import * as THREE from 'three';
 import { createTvBody, CHIBI_V } from '../../../thousandvale/js/client/chibi-version.js';
 import { CHIBI2_ANIMS, CHIBI2_RIDE_ANIMS, CHIBI2_MOUNT_ANIMS } from '../../../../avatar-3d/js/chibi2-motion.js';
 import '../../../../avatar-3d/js/chibi26-motion.js';     // registers the 2.6 `seated` and `drive` clips
+import { SPACE_ANIMS } from './space-clips.js';          // M11: float (zero-g on Lantern Station)
 import { SKY_ANIMS } from './sky-clips.js';              // M9: skydive / canopy / flare
 
 export const V26 = CHIBI_V >= 2.6;
 export const ANIMS = [...new Set([...CHIBI2_ANIMS, ...CHIBI2_RIDE_ANIMS, ...CHIBI2_MOUNT_ANIMS, 'seated', 'drive', ...SKY_ANIMS])];
+ANIMS.push(...SPACE_ANIMS);
 /** Hip height above the floor under the feet, per clip (default human; the pin makes every race exact). */
 export const HIPS_26 = { drive: 0.447, seated: 0.45, ride: 0.90, sit: 0.45, idle: 0 };
 export const HIPS_25 = { drive: 0.41, seated: 0.41, sit: 0.41, ride: 0.6, boat: 0.59, idle: 0 };
@@ -102,6 +104,7 @@ const barsOf = m => m.steer && (m.steer.children.find(c => c.isGroup && c.positi
 const CLIP_26 = { idle: 'idle', walk: 'walk', run: 'run', jump: 'jump', fall: 'jump', swim: 'walk', rag: 'dead', sit: 'seated', seated: 'seated', drive: 'drive', ride: 'ride', boat: 'boat', stand: 'idle',
   down: 'dead', skydive: 'skydive', canopy: 'canopy', flare: 'flare' };     // M9: knocked down by a fall, skydiving
 const CLIP_25 = { ...CLIP_26, sit: 'sit', seated: 'sit', drive: 'sit' };
+CLIP_26.float = CLIP_25.float = 'float';                // M11
 const CLIP = V26 ? CLIP_26 : CLIP_25;
 
 export async function createRider(avatar, { tag = null } = {}) {
@@ -126,6 +129,8 @@ export async function createRider(avatar, { tag = null } = {}) {
       if (ragQ) { group.quaternion.set(ragQ[0], ragQ[1], ragQ[2], ragQ[3]); holder.rotation.set(Math.PI / 2, 0, 0); holder.position.set(0, 0.35 - 0.875, -0.155); }
       // free fall (M9): `feet` is the middle of the body; it lies face down, head toward `yaw`, hips on that point
       else if (a === 'skydive') { group.quaternion.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, yaw); holder.rotation.set(Math.PI / 2, 0, 0); holder.position.set(0, 0, -0.9); }
+      // zero-g (M11): upright, `feet` is the middle of the body
+      else if (a === 'float') { group.quaternion.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, yaw); holder.rotation.set(0, 0, 0); holder.position.set(0, -0.9, 0); }
       else { group.quaternion.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, yaw); holder.rotation.set(0, 0, 0); holder.position.set(0, 0, 0); }
       setAnim(a);
       body.setRate?.(a === 'swim' ? 0.6 : 1);

@@ -38,7 +38,7 @@ Ordered by priority (owner: "prioritize Chibi 2.6 and co-op"). Each is published
 | **M8** | **Rustwild combat zone** | A wilderness with raider camps: turrets, drones, raider buggies that fight back; weapons vehicles (jeep gunner, tank, hover tank, + a new armed buggy) clear camps for gold; camps come back. Vehicle health + respawn | M3, M4 |
 | **M9** ✓ | **Airport + skydiving** (built 2026-11-09: README "Wayfare Field, skydiving and fall damage") | Wayfare Field: planes, helicopter, a new cargo plane and glider for sale/use; the **jump point**: teleport into a flying cargo hold, run out the ramp, free-fall, open the parachute (or fly the glider); forgiving fall damage everywhere | M3, M4 |
 | **M10** | **Survey equipment** | Buy kits (weather mast, seismic probe, radar dish, science lab); carry them in a vehicle to a site that meets the kit's rule (high enough, flat enough, far from the others, the right ground); set up (hold E); drive back to the Survey Office → reward + new missions | M4 |
-| **M11** | **Rocket, orbit, station, landing pod** | The most expensive purchase: a rocket at the launch site. Launch (staging, effects) → orbit screen → **Lantern Station** (walk in zero-g: float, push off walls) or **the Moon**. Coming home = a landing pod with reentry glow, subtle steering, a parachute before impact, gentle touchdown; exit any time and you get a parachute | M2, M9 |
+| **M11** ✓ | **Rocket, orbit, station, landing pod** (built 2026-11-09: README "The rocket, orbit, Lantern Station and the landing pod") | The most expensive purchase: a rocket at the launch site. Launch (staging, effects) → orbit screen → **Lantern Station** (walk in zero-g: float, push off walls) or **the Moon**. Coming home = a landing pod with reentry glow, subtle steering, a parachute before impact, gentle touchdown; exit any time and you get a parachute | M2, M9 |
 | **M12** | **The Moon** | Low-gravity moon map (craters, rilles, a base), the moon rover, moon jobs (sample runs, survey kits on the Moon, crater jumps, supply runs to the base) | M10, M11 |
 | **M13** | **Achievements + jobs checklist, release** | Achievements (hidden ones show locked: "Requires: launch the rocket"); a Jobs checklist (each job's levels done at least once; jobs not yet found shown obscured); What's new, docs, publish | all |
 
@@ -53,6 +53,14 @@ entity has `place`. The room only sends you bodies, breaks, fires and job events
 `{ t:'go', place, at? }` → room checks the reason (rocket launched, pod landed…) → the client rebuilds its world +
 physics for that place and keeps the connection. A place's world comes from `generateWorld({ seed, map })` (`map` =
 `'classic' | 'county' | 'moon' | 'station'`), pure, same on the server.
+
+**Space (M11).** `go` to 'moon' / 'station' needs the player in orbit (room-core `p.orbit`, set only by a refereed
+`{ t:'space', step:'launch', id }` from someone in a rocket ≥ 3,000 m over the launch pad — everyone aboard goes, the
+rocket is removed, each gets `{ t:'orbit' }`) or already up there. `go` 'county' from orbit / the station / the Moon is
+the trip home: `at` must be 300-4,200 m up, and the room puts a landing pod there with the player in its seat (the
+reply `go` carries `pod: id`). `go` 'sky' from the Moon / station is refused. `space` steps `touchdown`, `bail`, `lap`
+earn achievements. The Moon's rovers are parked by room-core with place 'moon' and a pose whose height is null (the
+client sits them on its ground). Pure rules: js/game/space.js.
 
 ### Profile (M2)
 ```js

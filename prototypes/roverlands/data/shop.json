@@ -27,7 +27,7 @@
   { "id": "helicopter", "name": "Skylark Helicopter", "price": 15000 },
   { "id": "hover_tank", "name": "Driftwing Hover Tank", "price": 18000 },
   { "id": "tank", "name": "Ironback Tank", "price": 20000 },
-  { "id": "rocket", "name": "Skyreach Rocket", "price": 250000, "soon": true, "note": "placeholder until M11: lives on the launch pad" }
+  { "id": "rocket", "name": "Skyreach Rocket", "price": 250000, "includes": ["landing_pod"], "note": "M11: stands only on the Skyreach launch pad (summon it there); the Homeward Pod comes with it" }
  ],
  "clothes": [
   { "id": "top:tshirt", "name": "T-shirt", "price": 0 },

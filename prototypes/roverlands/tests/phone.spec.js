@@ -157,7 +157,7 @@ test('Dealer + Outfitter: a buy takes gold, owned shows ✓, the Garage + Wardro
   await expect(page.locator('[data-buy=tank]')).toContainText('20,000');
   await page.click('[data-buy=tank]', { force: true });          // aria-disabled on purpose: a press says how much more
   await expect(page.locator('.rl-toast', { hasText: 'more gold' })).toBeVisible();
-  await expect(page.locator('.rl-shop .rl-ph-row', { hasText: 'Skyreach Rocket' })).toContainText('Coming soon');
+  await expect(page.locator('.rl-shop .rl-ph-row', { hasText: 'Skyreach Rocket' })).toContainText('250,000');      // M11: for sale, the dearest thing
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('roverlands.profile')).owned.vehicles)).toEqual(['trail_jeep', 'bicycle', 'sedan']);
   await page.keyboard.press('Escape');
   await page.evaluate(() => window.rlui.openPhone('garage'));

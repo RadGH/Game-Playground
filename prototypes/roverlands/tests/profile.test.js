@@ -29,11 +29,14 @@ test('the shop: every released vehicle has a price, the rocket costs most, cloth
   const ids = OWN_KINDS.flatMap(k => SHOP[k].map(r => r.id));
   assert.equal(new Set(ids).size, ids.length, 'ids unique across the shop');
   assert.equal(T.size, ids.length, 'every row is usable');
-  for (const v of VEH.filter(v => v.type !== 'prop')) assert.ok(T.get(v.id)?.kind === 'vehicles', 'priced: ' + v.id);
+  // never sold on their own (M11): the landing pod comes with the rocket, the moon rovers are parked on the Moon
+  const NOT_SOLD = ['landing_pod', 'moon_rover'];
+  for (const v of VEH.filter(v => v.type !== 'prop' && !NOT_SOLD.includes(v.id))) assert.ok(T.get(v.id)?.kind === 'vehicles', 'priced: ' + v.id);
+  assert.deepEqual(T.get('rocket').includes, ['landing_pod'], 'the pod comes with the rocket');
   for (const r of SHOP.vehicles) if (r.id !== 'rocket') assert.ok(VEH.some(v => v.id === r.id), 'a real vehicle: ' + r.id);
   const price = id => T.get(id).price;
   const top = Math.max(...SHOP.vehicles.map(r => r.price));
-  assert.equal(price('rocket'), top); assert.ok(T.get('rocket').soon, 'the rocket is listed, not sold yet');
+  assert.equal(price('rocket'), top); assert.ok(!T.get('rocket').soon, 'the rocket is for sale (M11)');
   for (const big of ['tank', 'helicopter', 'airplane']) assert.ok(price(big) >= 10 * price('sedan'), big + ' is expensive');
   const cars = SHOP.vehicles.filter(r => VEH.find(v => v.id === r.id)?.type === 'car');
   assert.equal(Math.min(...cars.map(r => r.price)), price('sedan'), 'the sedan is the cheapest car');
@@ -46,7 +49,7 @@ test('buying: priced by the shop, gold taken once, owned for good, refusals say 
   const p = newProfile();
   assert.match(buyRefusal(p, T, 'nope'), /not for sale/);
   assert.match(buyRefusal(p, T, 'trail_jeep'), /already own/);
-  assert.match(buyRefusal(p, T, 'rocket'), /coming soon/);
+  assert.match(buyRefusal(p, T, 'rocket'), /need \d+ more gold/);
   assert.match(buyRefusal(p, T, 'tank'), /need \d+ more gold/);
   const r = applyBuy(p, T, 'bicycle');
   assert.ok(r.ok); assert.equal(p.gold, 200 - T.get('bicycle').price);

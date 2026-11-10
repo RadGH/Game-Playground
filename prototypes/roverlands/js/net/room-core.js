@@ -34,12 +34,20 @@
 //       a job referee says level `level` of `jobId` was done by `pid`: every payee (in the job vehicle / within 30 m) gets
 //       the level's pay; the level is recorded for each one who had it unlocked (their own progress, co-op rule 3)
 //
+// Expansion 1 M11 (js/game/space.js): the rocket can only be summoned onto the Skyreach launch pad (`sites.launch`); a
+// `{ t:'space', step:'launch', id }` from someone in it once it is SPACE.orbitAlt over the pad puts everyone aboard IN
+// ORBIT (`{ t:'orbit' }`, the rocket is gone — call it again), and only then do `go` 'station' / 'moon' work; `go`
+// 'county' from orbit, the station or the Moon is the trip home: the room puts a landing pod at `at` (high over the
+// county) with you in its seat. `space` steps 'touchdown' (the pod is down), 'bail' (out of it in the air) and 'lap' (a
+// lap of the station) earn their achievements; the Moon's rovers (space.js moonParking) are parked with place 'moon'.
+//
 // `send(pid, msg)` delivers one message object to one player. `report(kind, data)` is the insights log (never a name,
 // token or address). `bests` is a plain object { 'seed:site': ms } shared across rooms (the server saves it).
 import { SUMMON_RANGE, homePlace, mapFor, sharesView, goRefusal, payees } from './places.js';
 import { newProfile, cleanProfile, shopTable, owns, applyBuy, applyGrant, stripLook } from '../game/profile.js';
 import { jobTable, levelRefusal, levelDone, levelPay, applyUpgrade } from '../game/jobs/registry.js';
 import { achTable, check as achCheck, record as achRecord } from '../game/achievements.js';
+import { SPACE, moonParking } from '../game/space.js';
 import { MODES, MIN_RUN_MS, MAX_PLAYERS, MAX_WATCHERS, MAX_ENTS, MAX_SPAWNED_EACH, SEAT_RANGE, FLAG_RANGE, GONE_RUN_MS, GONE_LOBBY_MS, cleanName, cleanLook, cleanText, cleanReasons } from './protocol.js';
 
 /** vehicles.json in any of its shapes -> { kind: { name, seats } }. */
@@ -139,6 +147,16 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
       ents.set(id, e);
     });
     nextEnt = Math.max(nextEnt, pads.length + 1);
+    // M11: the Moon's rovers (place 'moon': only someone on the Moon sees them), fixed ids after everything above; the
+    // height is not known here (null): the first machine there sits them on its ground
+    const moonFrom = pads.length + 501;          // well past the pads and any job fixtures (they follow the pads)
+    if (base() === 'county') moonParking().forEach((m, k) => {
+      if (!kinds[m.vehicle]) return;
+      const id = moonFrom + k, q = [0, Math.sin(m.yaw / 2), 0, Math.cos(m.yaw / 2)];
+      ents.set(id, { id, kind: m.vehicle, owner: host, seats: Array(kinds[m.vehicle].seats).fill(null), idle: true, pose: { id, p: [m.x, null, m.z], q, v: [0, 0, 0], w: [0, 0, 0] }, fresh: false, pad: null,
+        spawnedBy: null, summonedBy: null, place: 'moon', inHome: false, driveFrom: null, fixture: true });
+      nextEnt = Math.max(nextEnt, id + 1);
+    });
   }
   const entPos = e => e.pose?.p || (e.pad != null ? [pads[e.pad].x, null, pads[e.pad].z] : null);
   /** Where a player is in the world: their vehicle's pose when seated (it is the newer number), else their own. */
@@ -160,7 +178,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     const spec = !!spectate, count = [...players.values()].filter(p => !!p.spec === spec).length;
     if (count >= (spec ? MAX_WATCHERS : MAX_PLAYERS)) return { err: 'full', msg: spec ? 'Too many people are watching this room.' : `This room is full (${MAX_PLAYERS} drivers).` };
     const p = { pid: nextPid++, token: token || null, name: 'Driver', look: cleanLook(look), spec, connected: true, goneAt: null, me: null, meAt: 0, fresh: false, seat: null, joinedAt: now(),
-      place: base(), profileKey: null, profile: null, launched: false };
+      place: base(), profileKey: null, profile: null, launched: false, orbit: false, pod: null };
     // the saved profile: by account / device online (the hub hands the key in), else this room's own token
     p.profileKey = profileKey || (token ? 'tok:' + token : 'pid:' + p.pid);
     if (!spec) {           // a watcher has no use for one (and does not make one in the store)
@@ -198,7 +216,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     to(pid, em);
     const ps = {}, es = {};
     for (const o of players.values()) if (o.pid !== pid && o.me && sharesView(at, o.place)) ps[o.pid] = o.me;
-    for (const e of ents.values()) if (e.pose && sharesView(at, e.place)) es[e.id] = e.pose;
+    for (const e of ents.values()) if (e.pose && e.pose.p[1] != null && sharesView(at, e.place)) es[e.id] = e.pose;
     to(pid, { t: 'state', s: now(), players: ps, ents: es, full: 1 });
     to(pid, { t: 'broken', objs: [...setIn(brokenIn, at)] });
     const cut = setIn(cutIn, at);
@@ -310,7 +328,9 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     if (!owns(p.profile, 'vehicles', msg.vehicle)) return deny(p.pid, 'summon', 'You do not own that one yet.');
     const here = posOf(p);
     if (!here) return deny(p.pid, 'summon', 'Wait a moment and try again.');
-    if (dist(here, msg.p) > SUMMON_RANGE) return deny(p.pid, 'summon', 'Call it to a spot nearer to you.');
+    const why = spaceSummonRefusal(p, msg, here);
+    if (why) return deny(p.pid, 'summon', why);
+    if (msg.vehicle !== 'rocket' && dist(here, msg.p) > SUMMON_RANGE) return deny(p.pid, 'summon', 'Call it to a spot nearer to you.');
     for (const e of [...ents.values()]) if (e.summonedBy === p.pid) {
       if (e.seats.every(s => s == null)) ents.delete(e.id); else e.summonedBy = null;
     }
@@ -429,9 +449,14 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
   function go(p, msg) {
     if (p.spec) return deny(p.pid, 'go', 'Watchers stay where they are.');
     if (phase !== 'play') return deny(p.pid, 'go', 'Wait for the host to start.');
-    const why = goRefusal({ mode: opts.mode, from: p.place, to: msg.place, launched: p.launched, open: openPlaces });
+    // M11: the Moon and the station only from orbit (or from each other); home from up there = a landing pod
+    const up = p.orbit || p.place === 'moon' || p.place === 'station';
+    const why = goRefusal({ mode: opts.mode, from: p.place, to: msg.place, launched: up, open: openPlaces });
     if (why) return deny(p.pid, 'go', why, { place: msg.place });
+    if (up && msg.place === 'county' && (!openPlaces || msg.at?.[1] >= SPACE.podMinY)) return podHome(p, msg);
     if (msg.place === p.place) return;
+    if (p.orbit && (msg.place === 'moon' || msg.place === 'station')) { p.orbit = false; if (msg.place === 'station') award(p, { when: 'docked' }); }
+
     const from = p.place;
     if (flag && flag.state === 'carried' && flag.by === p.pid) dropFlag(posOf(p) || flag.p);
     clearSeat(p);
@@ -447,6 +472,70 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     resyncPlace(p.pid);
     syncRoom(); syncEnts();
     report('go', { from, to: p.place });
+  }
+  // ------------------------------------------------------------------------------------------------ space (M11)
+  const launchSite = sites.launch && Number.isFinite(sites.launch.x) ? { x: sites.launch.x, z: sites.launch.z, y: Number.isFinite(sites.launch.y) ? sites.launch.y : 0, r: sites.launch.pad?.r ?? 18 } : null;
+  /** The rocket stands only on the launch pad (called from near it); the landing pod is never called — it comes down. */
+  function spaceSummonRefusal(p, msg, here) {
+    if (msg.vehicle === 'landing_pod') return 'The pod comes down from orbit — it cannot be called.';
+    if (msg.vehicle !== 'rocket') return null;
+    if (!launchSite || p.place !== 'county') return 'The rocket can only stand on the Skyreach launch pad.';
+    if (flat(here, launchSite.x, launchSite.z) > SPACE.rocketPadRange) return 'Go to the Skyreach launch site to call the rocket.';
+    if (flat(msg.p, launchSite.x, launchSite.z) > launchSite.r) return 'The rocket can only stand on the launch pad.';
+    return null;
+  }
+  /** Home from orbit / the station / the Moon: a landing pod high over the county with you in its seat. */
+  function podHome(p, msg) {
+    const at = msg.at;
+    if (!at || at[1] < SPACE.podMinY || at[1] > SPACE.podMaxY) return deny(p.pid, 'go', 'The pod starts high over the county.', { place: 'county' });
+    const from = p.place;
+    clearSeat(p);
+    if (!sharesView(from, 'county')) for (const e of ents.values()) if (e.owner === p.pid && sharesView(e.place, from)) { e.owner = e.seats[0] ?? heir(p.pid, from); e.idle = e.seats[0] == null; }
+    p.place = 'county'; p.orbit = false; p.me = { p: at.slice(), yaw: 0 }; p.fresh = false;
+    for (const e of [...ents.values()]) if (e.summonedBy === p.pid && e.kind === 'landing_pod' && e.seats.every(x => x == null)) ents.delete(e.id);
+    // (a room with no pod in its vehicle table just puts you in the air: the high fall gives you a parachute)
+    const e = kinds.landing_pod ? putDown(p, 'landing_pod', at, 0, { spawnedBy: 0, summonedBy: p.pid, podFrom: at[1] }) : null;
+    if (e) { e.idle = false; e.seats[0] = p.pid; p.seat = [e.id, 0]; p.pod = e.id; e.driveFrom = now(); }
+    to(p.pid, { t: 'go', place: 'county', at: at.slice(), ...(e ? { pod: e.id } : {}) });
+    resyncPlace(p.pid);
+    syncRoom(); syncEnts();
+    report('go', { from, to: 'county', pod: 1 });
+  }
+  function space(p, msg) {
+    if (p.spec || phase !== 'play') return;
+    if (msg.step === 'launch') {
+      const e = ents.get(msg.id);
+      if (!e || e.kind !== 'rocket' || !p.seat || p.seat[0] !== e.id || e.place !== 'county') return deny(p.pid, 'space', 'You are not in the rocket.');
+      const y = e.pose?.p?.[1];
+      if (!launchSite || y == null || y - launchSite.y < SPACE.orbitAlt - 30) return deny(p.pid, 'space', 'Not high enough for orbit yet.');
+      const crew = e.seats.filter(x => x != null).map(x => players.get(x)).filter(Boolean);
+      for (const c of crew) {
+        clearSeat(c);
+        c.launched = true; c.orbit = true; c.me = null; c.fresh = false;
+        to(c.pid, { t: 'orbit', crew: crew.map(x => x.pid) });
+        award(c, { when: ['launched', 'orbit'] }, true);
+      }
+      ents.delete(e.id);              // the upper stage stays up there: call the rocket again for the next launch
+      syncEnts();
+      report('launch', { crew: crew.length });
+      return;
+    }
+    if (msg.step === 'touchdown') {
+      const e = ents.get(p.pod);
+      if (!e || e.kind !== 'landing_pod' || !e.pose) return;
+      const v = e.pose.v || [0, 0, 0], y = e.pose.p[1];
+      if (Math.hypot(v[0], v[1], v[2]) > SPACE.podLanded * 2 || y == null || y > (e.podFrom ?? 1e9) - 300) return deny(p.pid, 'space', 'Not down yet.');
+      for (const pid of e.seats) { const c = players.get(pid); if (c && c.pod === e.id) { c.pod = null; award(c, { when: 'pod_landed' }, true); } }
+      if (p.pod === e.id) { p.pod = null; award(p, { when: 'pod_landed' }, true); }
+      return;
+    }
+    if (msg.step === 'bail') {
+      const e = ents.get(p.pod);
+      if (!e || (p.seat && p.seat[0] === e.id)) return;
+      p.pod = null; award(p, { when: 'pod_bail' }, true);
+      return;
+    }
+    if (msg.step === 'lap') { if (p.place === 'station') award(p, { when: 'station_lap' }, true); return; }
   }
   function own(p, id) {
     const e = ents.get(id); if (!e || p.spec || phase !== 'play') return deny(p.pid, 'own', 'Not now.', { id });
@@ -683,6 +772,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
       case 'buy': return buy(p, msg.item);
       case 'go': return go(p, msg);
       case 'summon': return summon(p, msg);
+      case 'space': return space(p, msg);
       case 'upgrade': return upgrade(p, msg.id);
       case 'stats': return stats(p, msg);
     }
@@ -718,8 +808,9 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
   makeParked();
   return {
     code, seed, join, leave, disconnect, message, tick, listing, grant, payJob, jobDone, award: (pid, event) => award(players.get(pid), event, true),
-    /** TODO M11: the rocket's referee calls this once a launch is real; then `go` to 'moon' / 'station' is allowed. */
-    launch(pid) { const p = players.get(pid); if (p) p.launched = true; },
+    /** Tests: as if `pid` had just launched (in orbit: `go` to 'moon' / 'station' / home by pod allowed). M11's real path is `space` 'launch'. */
+    launch(pid) { const p = players.get(pid); if (p) { p.launched = true; p.orbit = true; } },
+
     get broken() { return setIn(brokenIn, base()); }, brokenIn: place => setIn(brokenIn, place),
     get phase() { return phase; }, get host() { return host; }, get opts() { return opts; }, get mode() { return opts.mode; },
     get players() { return players; }, get ents() { return ents; }, get flag() { return flag; }, get run() { return run; },

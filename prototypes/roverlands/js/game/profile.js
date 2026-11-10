@@ -57,7 +57,7 @@ export function cleanProfile(x) {
 }
 
 /**
- * data/shop.json -> Map(id -> { id, kind, name, price, soon }). `kind` is the owned list it goes in. Ids are unique across
+ * data/shop.json -> Map(id -> { id, kind, name, price, soon, includes? }). `kind` is the owned list it goes in. Ids are unique across
  * the whole shop (a test checks); a row with no usable price is left out.
  */
 export function shopTable(shop) {
@@ -65,7 +65,9 @@ export function shopTable(shop) {
   for (const kind of OWN_KINDS) for (const r of Array.isArray(shop?.[kind]) ? shop[kind] : []) {
     if (!r || typeof r.id !== 'string' || !ITEM_ID.test(r.id) || T.has(r.id)) continue;
     if (!Number.isInteger(r.price) || r.price < 0) continue;
-    T.set(r.id, { id: r.id, kind, name: r.name || r.id, price: r.price, soon: !!r.soon });
+    // includes (M11): other ids of the same kind that come with it, kept forever too (the rocket brings its landing pod)
+    const inc = Array.isArray(r.includes) ? r.includes.filter(x => typeof x === 'string' && ITEM_ID.test(x)) : [];
+    T.set(r.id, { id: r.id, kind, name: r.name || r.id, price: r.price, soon: !!r.soon, ...(inc.length ? { includes: inc } : {}) });
   }
   return T;
 }
@@ -89,6 +91,7 @@ export function applyBuy(profile, table, itemId) {
   const row = table.get(itemId);
   profile.gold -= row.price;
   profile.owned[row.kind].push(itemId);
+  for (const x of row.includes || []) if (!profile.owned[row.kind].includes(x)) profile.owned[row.kind].push(x);
   return { ok: true, row, price: row.price };
 }
 /** Pay: -> { ok: true, amount } | { ok: false }. Whole gold only, more than 0, at most MAX_GRANT, never past MAX_GOLD. */

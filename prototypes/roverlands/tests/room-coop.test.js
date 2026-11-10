@@ -156,7 +156,11 @@ test('going away hands your bodies to someone still there; a refused go says why
   R.core.message(a, { t: 'go', place: 'moon' });
   assert.equal(R.core.players.get(a).place, 'moon');
   assert.equal(R.core.ents.get(1).owner, b, 'the jeep went to b, who is still in the county');
-  R.core.message(a, { t: 'go', place: 'sky' });       // straight from the Moon to the sky: allowed (TODO M11 may tighten)
+  R.core.message(a, { t: 'go', place: 'sky' });       // straight from the Moon to the sky: no (M11: the pod is the way home)
+  assert.match(R.last(a, 'deny').why, /landing pod/);
+  R.core.message(a, { t: 'go', place: 'county', at: [0, 2400, 0] });     // M11: home = a landing pod high over the county
+  assert.equal(R.core.players.get(a).place, 'county');
+  R.core.message(a, { t: 'go', place: 'sky' });
   assert.equal(R.core.players.get(a).place, 'sky');
   // sky shares the county's view: a sees b again
   R.at(b, 5, 5); R.clear(); R.core.tick();

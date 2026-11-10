@@ -22,9 +22,9 @@ export const mapOfPlace = place => MAP[place] || 'classic';
 export const sharesView = (a, b) => a === b || (mapOfPlace(a) === 'county' && mapOfPlace(b) === 'county');
 
 /**
- * May this player go there now?  mode = the room's mode; from / to = places; launched = the player has flown the rocket
- * this session (M11 sets it: TODO M11 — room-core `launch(pid)` is the hook, called by the rocket's referee once the
- * launch is real); open = tests only (every place allowed).
+ * May this player go there now?  mode = the room's mode; from / to = places; launched = the player is in orbit or already
+ * on the Moon / the station (M11: room-core sets it from a refereed `space` 'launch'; home from there is a landing pod,
+ * room-core podHome); open = tests only (every place allowed).
  */
 export function goRefusal({ mode, from, to, launched = false, open = false }) {
   if (!PLACES.includes(to)) return 'There is no such place.';
@@ -32,6 +32,8 @@ export function goRefusal({ mode, from, to, launched = false, open = false }) {
   if (open) return null;
   if (mode !== 'county') return 'This room has only the one world.';
   if (to === 'sandbox') return 'The old world is its own game — start a Sandbox room for it.';
+  // M11: from the Moon or the station the way home is the landing pod (go 'county'), not a jump into the sky
+  if (to === 'sky' && (from === 'moon' || from === 'station')) return 'Ride the landing pod home first.';
   if (to === 'county' || to === 'sky') return null;
   if (to === 'moon' || to === 'station') return launched ? null : 'You need to launch the rocket first.';
   return 'You cannot go there.';

@@ -1,6 +1,20 @@
 {
  "entries": [
   {
+   "id": "2026-11-09-space",
+   "date": "2026-11-09",
+   "title": "To orbit and back",
+   "items": [
+    "The Skyreach Rocket is for sale — the biggest purchase in the game. Buy it at any Dealer or at the sales desk by the Skyreach Launch Site, and the Homeward Pod comes with it.",
+    "Call the rocket from your phone at the launch site and it stands on the pad. Climb in (a friend can ride along), press W or LAUNCH for the countdown, and hold on: smoke, shaking, the booster dropping away, and a long climb into the dark.",
+    "At orbit height the view opens on the planet below: dock at Lantern Station, land on the Moon, or head straight home.",
+    "Lantern Station has no gravity. Float with W and S, push off walls with Space, grab the rails with E, and drift through the lab, the greenhouse, the bunkroom and the cupola with the planet in its window. Float through every room for a new achievement.",
+    "On the Moon you land beside a Crater Crawler at Greywatch Landing. Everything is light up there — a jump goes four metres high.",
+    "Coming home is a ride in the Homeward Pod: it glows white-hot through reentry, you nudge it with small thrusters, and the parachute opens by itself in time for a soft landing. You can jump out on the way down too — you'll get a parachute.",
+    "New achievements for docking at the station and floating a lap of it; the launch, orbit, Moon and pod achievements can now be earned."
+   ]
+  },
+  {
    "id": "2026-11-09-skydiving",
    "date": "2026-11-09",
    "title": "Skydiving at Wayfare Field",

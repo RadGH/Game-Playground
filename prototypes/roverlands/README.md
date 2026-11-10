@@ -66,10 +66,12 @@ for); `tests/next-drive.spec.js` drives them in the real game loop by serving ve
 | `tow_truck` | Hookline Tow Truck | driver (amber lights: seat act `lights`) + passenger | yellow; crane + hook; `towAny`: the under-lift (`tow`) takes any car with no tongue by its front bumper and lifts its front wheels clear — trailers still by the tongue |
 | `delivery_van` | Parcel Van | driver + passenger | teal + cream (not the sheet's brown and gold: a real parcel firm's livery); sliding side door (`side`) + two back doors (`rear`), F opens; shelves along the left wall and the wheel arches are colliders too; parcels are prop crates; a rear step bumper and a running board (rises under 0.3 m: the walker's autostep) |
 
-### Expansion 1 batch B (combat, sky, space, Moon) — in `data/vehicles-next.json`, not in the world yet
+### Expansion 1 batch B (combat, sky, space, Moon)
 
 Models, physics and tests done; the milestone that uses each one (M8 raider buggy, M9 cargo plane + glider, M11
-rocket + pod, M12 rover) moves it to vehicles.json and gives it a place. See them in `garage.html?v=<id>`.
+rocket + pod, M12 rover) moves it to vehicles.json and gives it a place. M11 moved the rocket, the landing pod and the
+moon rover (parked on the Moon) into `data/vehicles.json`; the others are still in `data/vehicles-next.json` until theirs.
+See them in `garage.html?v=<id>`.
 
 | id | name | seats | notes |
 |---|---|---|---|
@@ -263,6 +265,75 @@ friends in the hold are drawn there through `on: 900000 + flight`; free fall, ca
 the glider drop, the high-fall parachute), `js/client/sky-hud.js` + `css/sky.css` (altitude, jump light, OPEN / FLARE,
 health bar, the Jump Point menu), `js/client/sky-clips.js` (Chibi clips `skydive`, `canopy`, `flare`; `down` uses the
 `dead` clip). County sites: `sites.skyTargets`, `sites.plateau` (`js/world/county/countygen.js`).
+
+## The rocket, orbit, Lantern Station and the landing pod (Expansion 1 M11)
+
+**Buying it.** The **Skyreach Rocket** is the dearest thing in the game (250,000 gold, `data/shop.json`); every Dealer
+lists it, and the **Skyreach sales desk** by the launch control block at the Skyreach Launch Site (E there) opens the
+Dealer too. The **Homeward Pod** comes with it (`includes` in the shop row — js/game/profile.js) and is never called: it
+comes down from orbit. The rocket is summoned from the phone's Garage like anything else, but only from the launch site
+(within 190 m) and only onto the launch pad; the room checks both (`spaceSummonRefusal` in js/net/room-core.js).
+
+**The launch.** Get in (E): the commander's seat flies it, the second seat rides along (friends ride free). **W** (or
+Space, or the red **LAUNCH** button) starts a five-second countdown that everyone aboard sees; at zero the engines light
+and the launch assist opens the throttle lever to full over two seconds (hold **S** to ease off). **A / D** and the stick
+(or Q / Z) tip it gently, let go and it stands straight up. Smoke boils off the pad, the camera shakes, the HUD (top
+left) shows the height over the pad, the speed and the lever. At 900 m the **STAGE** button / fire separates the booster
+(it falls away); at 1,500 m it goes by itself. The climb to **orbit, 3,000 m over the pad**, takes about 45 s.
+
+**The orbit screen.** At 3,000 m the page sends `{ t:'space', step:'launch', id }`; the room checks the rocket really is
+that high and that the sender is aboard, then puts **everyone in it** in orbit (`{ t:'orbit' }`, the rocket is gone —
+call it again for the next launch) and gives them **Liftoff** + **Around the world**. The view fades to black and comes
+back on the planet below with three choices (click / tap, or 1 2 3): **Dock at Lantern Station**, **Land on the Moon**,
+**Return home**. Each is a `go` (js/game/space-play.js `travelMsg`); the Moon and the station are refused to anyone who
+is not in orbit (or already up there).
+
+**Lantern Station (zero-g).** You float in at the docking hatch. **W / S** puff you gently along where you look, A / D
+sideways (at most 2.6 m/s); **Space** (A, **PUSH**) pushes off the nearest wall or rail toward where you look (3.4 m/s);
+**E** (X, **GRAB**) grabs the nearest rail and holds you still, E again lets go. You drift on with only a little slowing
+and bounce softly off the hull (`floatStep` in js/game/space.js: a ball against the hull's boxes, one axis at a time).
+Friends float too (drawn with the `float` clip, js/client/space-clips.js). The rooms: Docking Port, Hub, Lab (a window),
+Greenhouse (glass roof), Bunkroom, Airlock, and the **Observation Cupola** under the hub with the planet in its window.
+Float through every room for **Grand tour**. At the **docking hatch**, E opens a menu: **Head home** or **Go to the Moon**.
+
+**The Moon** (M12 builds the rest): you land on **Greywatch Landing** beside a **Crater Crawler** (the room parks one by
+the pad and four at the garage, place `moon`, `moonParking()`); gravity is 1.62 m/s² for vehicles and walking (the
+walker scales its own gravity by the world's, so a jump goes ~4 m up). E on the pad: **Head home** or **Fly up to
+Lantern Station**.
+
+**Coming home.** Head home / Return home = `go` 'county' from up there: the room puts a **Homeward Pod** 2,600 m up over the
+county between Wayfare Field and the launch site with you in its seat (`podHome`). It falls heat shield first at ~190 m/s; the screen edges glow through
+reentry and fade as it slows (`heatTarget` / `heatStep`), the camera shakes, a dark trail streams behind. **W / A / S /
+D** nudge it with small thrusters to pick a spot. The parachute opens **by itself** at a safe height for your speed
+(`chuteHeight`: ~460 m at 110 m/s), or earlier with fire / Space / **CHUTE**; it settles at a walking-pace thump.
+Touchdown earns **Splashdown? Touchdown**. **Get out any time** (E): in the air that is a bail-out (**Early exit**) — you
+leave it falling and M9's high-fall parachute opens up for you (Space / OPEN).
+
+| | keyboard | controller | phone |
+|---|---|---|---|
+| rocket: countdown | W / Space | RT / A | **LAUNCH** |
+| rocket: tip / ease off | A / D, Q / Z; S | stick; LT | stick; BRAKE |
+| rocket: booster | fire | RB | **STAGE** |
+| station: float | W / S along the view, A / D sideways | left stick | stick |
+| station: push off / grab | Space / E | A / X | **PUSH** / **GRAB** |
+| pod: thrusters / chute | W A S D / Space or fire | stick / A or RB | stick / **CHUTE** |
+
+**Places on the wire.** The room keeps `p.orbit` (in orbit, between the launch and the choice), `p.launched`, `p.pod`
+(the pod you came home in, until touchdown or bail). `{ t:'space', step }`: `launch` (above), `touchdown` (your pod is
+on the ground and still), `bail` (you left it in the air), `lap` (a lap of the station). `go` to 'sky' from the Moon or
+the station is refused (the pod is the way home). The page (js/client/main.js): `orbit` -> the orbit screen
+(js/client/orbit-screen.js, its own little scene: js/client/world-view/space.js's planet + the upper stage); `go` to a
+place on another map (the station, the Moon, home from them) -> the session ends, the world is built, a new session
+starts on the same connection with `arrive: { place, at, pod }`; the sky and the pod home from orbit share the county's
+world, so nothing is rebuilt. A session takes its own `net.on` handlers off again when it ends, and `net.last` starts
+over at every `go` (js/net/client.js).
+
+Files: `js/game/space.js` (pure: the numbers, launch phases, countdown, assist, staging, the choices, arrivals, the
+Moon's parking, the pod's start, the reentry glow, the chute height, zero-g floating, the lap), `js/game/space-play.js`
+(the page: countdown + assist + staging + orbit, floating, the pod, the travel menus, the sales desk, smoke, shake, the
+far plane), `js/client/space-hud.js` + `css/space.css`, `js/client/orbit-screen.js`, `js/client/space-clips.js`.
+Tests: `tests/space.test.js` (pure), `tests/space-room.test.js` (the referee, two players in one rocket),
+`tests/space.spec.js` (the whole trip in the page, desktop + 402 + 360 px).
 
 ## Systems added after the demo plan
 

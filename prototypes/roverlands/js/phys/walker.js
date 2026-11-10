@@ -20,6 +20,7 @@ import { qrot, qrotInv, sub, add, yawOf, wrapAngle } from './vmath.js';
 export const WALK = { walk: 2.4, run: 5.2, swim: 1.6, jump: 5.2, gravity: 20, radius: 0.3, half: 0.52, airControl: 0.35 };
 
 export function createWalker(phys, { p = [0, 2, 0], yaw = 0 } = {}) {
+  const gScale = (phys.gravity ?? 9.81) / 9.81;           // M11: the Moon (1.62) — a long, floaty fall and a big jump
   const { RAPIER, rw, world } = phys;
   const lift = WALK.radius + WALK.half;          // capsule centre above the feet
   const rb = rw.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(p[0], p[1] + lift, p[2]));
@@ -95,7 +96,7 @@ export function createWalker(phys, { p = [0, 2, 0], yaw = 0 } = {}) {
     } else if (self.grounded) {
       self.vy = -1;
       if (inp.jump && !jumpHeld) { self.vy = WALK.jump; self.grounded = false; self.platform = null; }
-    } else self.vy -= WALK.gravity * dt;
+    } else self.vy -= WALK.gravity * gScale * dt;
     jumpHeld = inp.jump;
 
     const want = { x: vx * dt, y: self.vy * dt, z: vz * dt };

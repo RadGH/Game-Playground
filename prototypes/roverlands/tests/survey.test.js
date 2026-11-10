@@ -13,22 +13,13 @@ import { REFEREES } from '../js/net/jobs-core.js';
 import { validate } from '../js/net/protocol.js';
 import { cleanProfile } from '../js/game/profile.js';
 import { jobTable } from '../js/game/jobs/registry.js';
+import { fakeWorld, LAKE } from './survey-place.js';
 
 const json = f => JSON.parse(readFileSync(new URL('../data/' + f, import.meta.url), 'utf8'));
 const JOBS = json('jobs.json'), T = jobTable(JOBS), VEHICLES0 = json('vehicles.json'), VEHICLES = Array.isArray(VEHICLES0) ? VEHICLES0 : VEHICLES0.vehicles, ACH = json('achievements.json'), SHOP = json('shop.json');
 const Q = [0, 0, 0, 1];
 
 // ------------------------------------------------------------------------------------------------ the made-up place
-const g2 = (x, z, cx, cz, s) => Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (2 * s * s));
-const LAKE = { x: -400, z: 400, r: 50 };
-export function fakeWorld({ map = 'county' } = {}) {
-  const inLake = (x, z) => Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r;
-  const heightAt = (x, z) => inLake(x, z) ? 5 : 10 + x * 0.01 + 140 * g2(x, z, 400, -400, 110) + 100 * g2(x, z, -400, -400, 100) + 60 * g2(x, z, 650, 650, 80);
-  const giants = Array.from({ length: 8 }, (_, i) => ({ kind: 'tree_giant', x: -600 + Math.cos(i) * 40, z: 300 + Math.sin(i) * 40 }));
-  return { map, size: 1600, heightAt, roadDistAt: (x, z) => Math.abs(z) - 3.6, waterAt: (x, z) => (inLake(x, z) ? 9 : null),
-    surfaceAt: (x, z) => ({ name: Math.abs(z) < 4 ? 'asphalt' : x > 700 && z < -600 ? 'mud' : 'grass' }), objects: giants,
-    sites: { places: [{ id: 'test_survey_office', kind: 'survey_office', name: 'Test Survey Office', x: 0, z: -60, y: 10 }] } };
-}
 const GRID = surveyGrid(fakeWorld());
 const V = placeView(GRID);
 const P = (x, z) => [x, V.heightAt(x, z), z];
@@ -55,7 +46,7 @@ test('every kit: a good spot passes and a bad one is refused with the reason in 
     seismic_probe: { good: P(300, 300), bad: [[P(300, 40), /Too near a road/], [P(400, -300), /Not flat/], [P(750, -700), /Not on mud/]] },
     radar_dish: { good: P(400, -400), bad: [[P(300, 300), /Not a hilltop/], [P(400, -300), /Not the top/]] },
     field_lab: { good: P(LAKE.x + 70, LAKE.z), bad: [[P(300, 300), /Too dry/]] },
-    signal_relay: { good: P(650, 650), bad: [[P(400, -400), /Too near the Survey Office/], [P(-700, 600), /Not a hilltop/]] },
+    signal_relay: { good: P(650, 650), bad: [[P(400, -400), /Too near the Test Survey Office/], [P(-700, 600), /Not a hilltop/]] },
   };
   for (const k of KITS) {
     const c = cases[k.id]; assert.ok(c, 'a case for ' + k.id);
@@ -67,6 +58,11 @@ test('every kit: a good spot passes and a bad one is refused with the reason in 
   // the giant wood counts as well as water for the Field Lab
   assert.ok(judgeSpot(kit('field_lab'), V, P(-600, 300), {}).ok);
   assert.match(judgeSpot(kit('field_lab'), V, P(300, 300), {}).why, /the Elderwood/);
+  assert.match(judgeSpot(kit('field_lab'), V, P(300, 300), {}).why, /within 45 m of water, or in the Elderwood/);
+  // a place with no water (the Moon's rules): 'in' before every area, the place's own office in the relay rule
+  const moonV = { ...V, map: 'moon', specials: [{ kind: 'crater', name: 'Orrin Crater', x: 0, z: 0, r: 5 }], office: { x: 0, z: -60, name: 'Greywatch Base' } };
+  assert.match(judgeSpot(kit('field_lab'), moonV, P(300, 300), {}).why, /^Not here — set it up in a big crater/);
+  assert.match(judgeSpot(kit('signal_relay'), moonV, P(400, -400), { office: moonV.office }).why, /Too near the Greywatch Base/);
   // apart: a second dish next to the first is refused, one on the other hill is fine
   const others = [{ kit: 'radar_dish', x: 400, z: -400 }];
   assert.match(judgeSpot(kit('radar_dish'), V, P(410, -400), { others }).why, /Too close to another Radar Dish/);
@@ -163,7 +159,7 @@ function room(opts = {}) {
     unlock(pid, upTo) { const p = R.prof(pid); p.jobs ||= {}; p.jobs.survey = { level: upTo + 1, done: Array.from({ length: upTo }, (_, k) => k + 1), upgrades: p.jobs.survey?.upgrades || [] }; core.jobs.profileChanged(pid); },
     done: pid => R.prof(pid).jobs?.survey?.done || [],
     /** spawn a crate of `kitId` for pid standing at (x, z); -> its entity id */
-    spawn(pid, kitId, x, z) { R.on(pid, x, z); R.job(pid, 'spawn', { kit: kitId, p: [x + 2, 0, z] }); return R.last(pid, 'job', 'spawned')?.id; },
+    spawn(pid, kitId, x, z) { R.on(pid, x, z); R.job(pid, 'spawn', { kit: kitId, p: [x + 2, 0, z] }); return R.last(pid, 'job', 'spawned')?.ent; },
     /** carry crate `id` to (x, z) and set it up there (holding E long enough) */
     setUp(pid, id, x, z, hold = 9000) { R.hold(pid, x - 1.5, z, [[id, x, z]]); R.job(pid, 'begin', { to: id }); R.advance(hold); R.hold(pid, x - 1.5, z, [[id, x, z]]); R.job(pid, 'setup', { to: id }); },
   };

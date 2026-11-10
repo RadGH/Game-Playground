@@ -37,7 +37,7 @@ Ordered by priority (owner: "prioritize Chibi 2.6 and co-op"). Each is published
 | **M7** ✓ | **Emergency + haul jobs** (built 2026-11-10: README "Emergency and haul jobs") | Fire: something catches fire (barns, hay, grass, buildings), severity grows over time; drive the fire truck there and spray it out; pay = distance × severity. Ambulance: patient → hospital, gentle driving bonus. Patrol: catch the runaway car (bump it to a stop). Tow: wrecks → the yard. Haul: semi + trailer deliveries between cities. Each with levels + upgrades | M4, M5 |
 | **M8** ✓ | **Rustwild combat zone** (built 2026-11-10: README "The Rustwild") | A wilderness with raider camps: turrets, drones, raider buggies that fight back; weapons vehicles (jeep gunner, tank, hover tank, + a new armed buggy) clear camps for gold; camps come back. Vehicle health + respawn | M3, M4 |
 | **M9** ✓ | **Airport + skydiving** (built 2026-11-09: README "Wayfare Field, skydiving and fall damage") | Wayfare Field: planes, helicopter, a new cargo plane and glider for sale/use; the **jump point**: teleport into a flying cargo hold, run out the ramp, free-fall, open the parachute (or fly the glider); forgiving fall damage everywhere | M3, M4 |
-| **M10** | **Survey equipment** | Buy kits (weather mast, seismic probe, radar dish, science lab); carry them in a vehicle to a site that meets the kit's rule (high enough, flat enough, far from the others, the right ground); set up (hold E); drive back to the Survey Office → reward + new missions | M4 |
+| **M10** ✓ | **Survey equipment** (built 2026-11-10: README "Survey kits") | Buy kits (weather mast, seismic probe, radar dish, science lab); carry them in a vehicle to a site that meets the kit's rule (high enough, flat enough, far from the others, the right ground); set up (hold E); drive back to the Survey Office → reward + new missions | M4 |
 | **M11** ✓ | **Rocket, orbit, station, landing pod** (built 2026-11-09: README "The rocket, orbit, Lantern Station and the landing pod") | The most expensive purchase: a rocket at the launch site. Launch (staging, effects) → orbit screen → **Lantern Station** (walk in zero-g: float, push off walls) or **the Moon**. Coming home = a landing pod with reentry glow, subtle steering, a parachute before impact, gentle touchdown; exit any time and you get a parachute | M2, M9 |
 | **M12** ✓ | **The Moon** (built 2026-11-10: README "Moon jobs") | Low-gravity moon map (craters, rilles, a base), the moon rover, moon jobs (sample runs, survey kits on the Moon, crater jumps, supply runs to the base) | M10, M11 |
 | **M13** | **Achievements + jobs checklist, release** | Achievements (hidden ones show locked: "Requires: launch the rocket"); a Jobs checklist (each job's levels done at least once; jobs not yet found shown obscured); What's new, docs, publish | all |
@@ -150,6 +150,33 @@ Raider buggies are kinematic boxes in each page's physics (you can bump into the
 
 Vehicle hp (`vhp`) exists only for an occupied vehicle inside the zone; leaving the zone, or a wreck standing empty for
 40 s, makes it whole. A knocked-out player in the zone comes round at `sites.rustwild.garage`.
+
+### Survey kits (M10) — the kit rules contract (the Moon reuses it)
+Kits are data (`js/game/survey-kits.js` `KITS`: id, name, letter, colour, model, max, setup s, pay { base, per_km },
+`rules`, and `places: { <map>: { rules } }` for a place with its own rules). A rule is `{ t, … }`; `js/game/survey.js`
+`RULES` says what each kind means — `high { pct }` (higher than that share of the place's dry land), `slope { max }`,
+`road { min }`, `ground { not | only }` (SURFACES names + 'water'), `summit { r, by, rise }`, `apart { m, any }`, `near
+{ water, special: [kinds] }`, `office { min }`. **Nothing in a rule knows the County**: every one asks a place view.
+1. **A place = a grid.** `surveyGrid(world)` samples any generated world every 8 m: `h`, `road` (m to the nearest road),
+   `water` (m to the nearest water), `ground` (index into `grounds`), `specials` ([{ kind, name, x, z, r }]: the giant wood
+   from `tree_giant` objects, a place's `craters`, `sites.base`), `office` (the `survey_office` place), `gravity`
+   (world.gravity, else 1.62 on map 'moon', 9.81 otherwise), `map`. `placeView(grid)` answers heightAt / slopeAt /
+   roadDist / waterDist / groundAt / specialAt / pct; plain arrays work as well as typed ones (a JSON test file).
+2. **The same grid on both sides.** The server builds it in `sitesFor` (`sites.surveyGrid`, County); the page builds it
+   after its world (`js/client/main.js`) for the readout and for the loopback room. What the readout calls green is what
+   the room accepts.
+3. **Judging:** `judgeSpot(kit, view, [x, y, z], { others: [{ kit, x, z }], office })` -> `{ ok, why, checks: [{ t, ok,
+   text }], q, grade }` — the rules for `view.map` (`rulesFor`). `why` is the first failing check's plain sentence.
+   `spotPay(kit, q, metresFromOffice)`, `surveyRules(upgrades)`, `setupMs`, `levelMeets/levelText(need, sites)`,
+   `goodSpots(kit, view, ctx, { x, z, r })` (the Site scanner).
+4. **The referee is reusable:** `kitBench(api, { place, grid, office, kits?, levels?: false, onReport?(pid, sites),
+   officeR? })` in `js/game/jobs/survey.js` is the whole crate → set up → report machine (wire in that file's header).
+   The Moon: `kitBench(api, { place: 'moon', grid: <the Moon's surveyGrid>, office: <the base>, levels: false, onReport })`
+   and its own `places.moon` rules (already in the data for the Weather Mast and the Field Lab: no weather ground
+   kinds, no water — the lab wants a big crater or the base instead).
+5. **Saved in the profile:** `profile.sites` [{ id, kit, place, p, yaw, q, paid, at }] (`cleanSites` in profile.js, 40 at
+   most); the referee shows everyone connected's sites in its place and writes through `api.saveProfile(pid)` (room-core
+   keeps it and sends the player their profile). A kit is never lost: packing it puts the crate back.
 
 ### Moon Work (M12)
 One referee (`js/game/jobs/moon.js`, job `moon`, place `moon`) for the four Moon jobs; it reads the Moon's job sites from

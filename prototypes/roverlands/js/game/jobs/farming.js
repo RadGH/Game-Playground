@@ -145,8 +145,10 @@ export function createFarm({ fields, seed = 1 }) {
   }
   function apply(step, ids, now, { growMs = GROW_MS } = {}) {
     const tr = STEPS[step]; if (!tr) return [];
-    const ok = [];
-    for (const id of ids) if (Number.isInteger(id) && id >= 0 && id < N && st[id] === tr[0]) ok.push(id);
+    // each cell once: set() lets WATERED through again (to restart a regrow), so a repeated id in one water message
+    // used to count, pay and empty the tank once per copy
+    const ok = [], seen = new Set();
+    for (const id of ids) if (Number.isInteger(id) && id >= 0 && id < N && st[id] === tr[0] && !seen.has(id)) { seen.add(id); ok.push(id); }
     return set(tr[1], ok, now, growMs);
   }
   function tick(now) {

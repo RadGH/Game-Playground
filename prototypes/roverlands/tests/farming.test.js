@@ -74,7 +74,7 @@ test('one cell\'s life: grown -> cut -> planted -> watered -> grown; nothing out
   assert.deepEqual(farm.apply('cut', ids, 0), [], 'cut once');
   assert.deepEqual(farm.apply('water', ids, 0), [], 'bare soil is not watered');
   assert.deepEqual(farm.apply('plant', [0, 1, 2], 0), [0, 1, 2]);
-  assert.deepEqual(farm.apply('water', [0, 1, 2, 3], 1000), [0, 1, 2], 'only planted cells take water');
+  assert.deepEqual(farm.apply('water', [0, 1, 2, 3, 0, 0, 1], 1000), [0, 1, 2], 'only planted cells take water, each once (a repeated id is not watered, paid or taken from the tank twice)');
   assert.equal(farm.counts(FIELDS[0]).watered, 3); assert.equal(farm.counts(FIELDS[0]).replanted, 3);
   assert.deepEqual(farm.tick(1000 + GROW_MS * 0.8), [], 'not yet');
   assert.ok(farm.progress(0, 1000 + GROW_MS * 0.5) > 0.4 && farm.progress(0, 1000 + GROW_MS * 0.5) < 0.6);

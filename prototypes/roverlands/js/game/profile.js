@@ -6,7 +6,8 @@
 //
 //   profile = { v: 1, gold, owned: { vehicles: [ids], clothes: ['slot:id'], items: [ids], kits: [ids] }, look,
 //               jobs: { <jobId>: { level, done: [levels done at least once], upgrades: [ids], best } },
-//               ach: { <achId>: timeDone }, stats: { metres, jumps, … }, seen: { jobs: [ids] } }
+//               ach: { <achId>: timeDone }, stats: { metres, jumps, … }, seen: { jobs: [ids] },
+//               sites?: [{ id, kit, place, p, yaw, q, paid, at }] }   (M10: survey kits set up in the world)
 //
 // Clothes are owned as 'slot:id' (the look editor's wear slots: 'top:tshirt', 'hat:ball_cap'), because the same part
 // id can be in two slots ('wraps' is a top AND shoes). Rule 2 of the expansion: nothing bought is ever taken away —

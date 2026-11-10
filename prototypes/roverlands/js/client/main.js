@@ -22,8 +22,8 @@ import { createThumbs } from './thumbs.js';
 import { addShopSigns } from './shop-signs.js';
 import { findSummonSpot, blockersNear } from '../game/summon-spot.js';
 import { jobTable } from '../game/jobs/registry.js';
-import { surveyGrid } from '../game/survey.js';
 import { moonJobSites, moonSurveyGrid } from '../game/jobs/moon.js';
+import { surveyGrid } from '../game/survey.js';
 
 const Q = new URLSearchParams(location.search);
 const canvas = document.getElementById('view');
@@ -154,6 +154,7 @@ function hereNow() {
 }
 ui.setGame({
   thumb: id => thumbs.get(id),
+  spawnKit: id => (session?.survey ? session.survey.spawn(id) : { why: 'Survey kits are set up in Wayfare County.' }),      // M10: the phone's Items app
   canSummon() {
     if (!session) return 'Your phone works once you are in a game.';
     if (world?.map === 'station') return 'There is nothing to call up here — float, or head home from the docking hatch.';
@@ -240,7 +241,7 @@ function frame() {
       camDir: [Math.sin(session.cam.yaw), Math.cos(session.cam.yaw)],
       players: hd.markers.filter(m => m.kind === 'player').map(m => ({ pid: m.pid, x: m.x, z: m.z, label: m.label })),
       vehicles: hd.markers.filter(m => m.kind === 'vehicle').map(m => ({ id: m.id, kind: m.vehicle, x: m.x, z: m.z, busy: m.busy })),
-      spots: [...(hd.spots || []), ...(hd.skySpots || [])],   // M6: where produce sells + the farm's water point; M9: the Jump Point (J) and the landing rings (T)
+      spots: [...(hd.spots || []), ...(hd.skySpots || [])],   // + M9: the Jump Point (J) and the landing rings (T)             // M6: where produce sells, the farm's water point
     });
     cross.hidden = hd.role !== 'gunner' && !hd.gun;
     trackStats(hd);
@@ -258,9 +259,9 @@ function frame() {
   if (world) render(dt);
   requestAnimationFrame(frame);
 }
-const blackScene = new THREE.Scene(); blackScene.background = new THREE.Color('#000');
-const PLACE_LABEL = { station: 'Lantern Station — zero gravity', moon: 'The Moon — Greywatch' };
 const FIRENAME = { keys: 'Click', pad: 'RB', touch: 'FIRE' };
+const PLACE_LABEL = { station: 'Lantern Station — zero gravity', moon: 'The Moon — Greywatch' };
+const blackScene = new THREE.Scene(); blackScene.background = new THREE.Color('#000');
 const KEYNAME = { keys: 'E', pad: 'X', touch: 'ENTER' }, SWAPNAME = { keys: 'F', pad: 'Y', touch: 'SEAT' }, HITCHNAME = { keys: 'T', pad: 'D-pad left', touch: 'HITCH' };
 frame();
 

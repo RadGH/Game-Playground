@@ -106,7 +106,10 @@ export function createFarmPlay({ THREE, scene, world, net, enhance = m => m, qua
   function mark(step, ids, vehId, to = null) {
     if (!ids.length) return;
     const t = now(), toSt = STEPS[step][1];
-    for (const id of ids) pending.set(id, { was: farm.state(id), at: t });
+    // the room's clock (CONFIRM_MS) starts when a cell goes on the wire (flush), not here: the queue is sent every
+    // SEND_EVERY of GAME time (dt is capped), so at a few frames a second a cell could wait longer than CONFIRM_MS in
+    // the queue, go back, be marked again and ride in the same message twice (the room watered and paid it twice)
+    for (const id of ids) pending.set(id, { was: farm.state(id), at: Infinity });
     farm.set(toSt, ids, t, rules().growMs);
     crops.dirty(ids);
     queue[step].push(...ids); queueVeh[step] = vehId; if (step === 'cut') queueVeh.to = to;
@@ -114,6 +117,8 @@ export function createFarmPlay({ THREE, scene, world, net, enhance = m => m, qua
   function flush() {
     for (const step of ['cut', 'plant', 'water']) {
       const q = queue[step];
+      const t = now();
+      for (const id of q) { const p = pending.get(id); if (p) p.at = Math.min(p.at, t); }
       while (q.length) { const cells = q.splice(0, 400); net.send({ t: 'job', id: 'farming', step, veh: queueVeh[step], cells, ...(step === 'cut' && queueVeh.to != null ? { to: queueVeh.to } : {}) }); stats.sent++; stats.cells += cells.length; }
     }
   }

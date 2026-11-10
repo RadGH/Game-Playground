@@ -4,7 +4,7 @@
 // tap never spends a fortune.
 //   Dealer     vehicles — picture, price, Owned ✓; locked / too expensive ones still listed with their price
 //   Outfitter  clothes — your own face wearing the piece (hats, tops, glasses, scarves) or a swatch, by slot
-//   Supply     items + kits — few or none yet: the survey kits are listed as "coming soon"
+//   Supply     items + kits — the survey kits (M10); items later
 //
 //   openShop({ layers, nav, ctx, shop: { kind: 'dealer'|'outfitter'|'supply'|'market', name, city } }) -> { close }
 //   ctx = the phone's ctx (js/client/ui/phone.js) + tryOn(look, clothId) -> look, cityName(id)
@@ -54,11 +54,8 @@ export function openShop({ layers, nav, ctx, shop }) {
   }
   function supply(P) {
     const rows = [...(ctx.shop.items || []).map(r => ({ ...r, k: 'items' })), ...(ctx.shop.kits || []).map(r => ({ ...r, k: 'kits' }))];
-    // the survey job's kits (data/jobs.json): listed now, sold when the survey job opens (M10)
-    const survey = ctx.jobs.get('survey');
-    const soon = (survey?.levels || []).filter(l => !/network/i.test(l.title) && !rows.some(r => r.name === l.title)).map(l => ({ id: 'soon_' + l.n, name: l.title, note: l.goal }));
-    return `<div class="rl-ph-list">${rows.map(r => `<div class="rl-ph-row"><span class="rl-ph-name"><b>${esc(r.name)}</b><i>${esc(r.note || '')}</i></span>${buyBtn(r.id, r.price, owns(P, r.k, r.id), r.soon, P)}</div>`).join('')}
-      ${soon.map(r => `<div class="rl-ph-row soon"><span class="rl-ph-name"><b>${esc(r.name)} kit</b><i>${esc(r.note)}</i></span><span class="rl-ph-soon">Coming soon</span></div>`).join('')}</div>`;
+    // the survey kits (M10): bought once, kept forever; Spawn their crate from the phone's Items app
+    return `${rows.some(r => r.k === 'kits') ? '<p class="rl-note">Survey kits: carry the crate to a spot that suits the kit, hold E to set it up, then report at the Highgate Survey Office.</p>' : ''}<div class="rl-ph-list">${rows.map(r => `<div class="rl-ph-row"><span class="rl-ph-name"><b>${esc(r.name)}</b><i>${esc(owns(P, r.k, r.id) ? 'Yours — Spawn it from your phone\'s Items app' : r.note || '')}</i></span>${buyBtn(r.id, r.price, owns(P, r.k, r.id), r.soon, P)}</div>`).join('')}</div>`;
   }
   function draw() {
     if (closed) return;

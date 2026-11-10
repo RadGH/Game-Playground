@@ -35,7 +35,8 @@ const icon = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[id] || ''
 const gold = n => `<span class="rl-coin" aria-hidden="true"></span>${Number(n || 0).toLocaleString()}`;
 const clock = () => { const d = new Date(); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 // jobs you can play now (M6+) and the line the Start button adds to the pin toast
-const PLAYABLE = { farming: 'The farm\'s tractors wait in the yard — follow the pin.' };
+const PLAYABLE = { farming: 'The farm\'s tractors wait in the yard — follow the pin.',
+  survey: 'Buy a kit at a Supply store, Spawn its crate from Items, carry it somewhere that suits it, then report here.' };      // M10
 // M7: the emergency + haul jobs — Start also takes a call at once (the room places it; the pin goes to the station
 // where the job's vehicle waits, and on to the call once it comes in)
 const CALLS = { fire: 'A fire truck waits at the fire station.', ambulance: 'An ambulance waits at the hospital.', patrol: 'A patrol car waits at the garage.',
@@ -172,7 +173,13 @@ export function openPhone({ layers, nav, ctx, app = 'home' }) {
     if (sm) { const why = ctx.canSummon(); if (why) return ctx.toast(why); const r = ctx.summon(sm.dataset.summon); if (r?.why) return ctx.toast(r.why); return close(); }
     if (t.closest('[data-wardrobe]')) { close(); return ctx.openWardrobe(); }
     const ps = t.closest('[data-pinshop]'); if (ps) { const s = ctx.pinShop(ps.dataset.pinshop); ctx.toast(s ? `Pin set: ${s.name}` : 'No shop like that on this map.'); return; }
-    if (t.closest('[data-spawn]')) return ctx.toast('Putting items down comes with the first items you can buy.');
+    const spn = t.closest('[data-spawn]');
+    if (spn) {
+      // M10: a survey kit's crate goes down beside you (the room checks you own it); plain items come later
+      if (!(ctx.shop.kits || []).some(r => r.id === spn.dataset.spawn) || !ctx.spawnKit) return ctx.toast('Putting items down comes with the first items you can buy.');
+      const r = ctx.spawnKit(spn.dataset.spawn); if (!r || r.why) return ctx.toast(r?.why || 'Not here.');
+      ctx.toast('Crate down beside you — carry it (E), load it into a vehicle, or hold E by it to set it up'); return close();
+    }
     const jb = t.closest('[data-job]'); if (jb) { job = jb.dataset.job; cur = 'job'; return draw(); }
     if (t.closest('[data-start]')) {
       const j = ctx.jobs.get(job), s = ctx.startJob(j);

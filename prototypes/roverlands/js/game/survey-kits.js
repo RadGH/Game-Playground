@@ -40,7 +40,7 @@ export const KITS = Object.freeze([
     rules: [{ t: 'near', water: 45, special: ['giant_wood'] }, { t: 'slope', max: 12 }, { t: 'road', min: 15 }, { t: 'ground', not: ['water', 'shallows', 'ice', 'road', 'asphalt', 'concrete'] }],
     places: { moon: { rules: [{ t: 'slope', max: 12 }, { t: 'near', special: ['crater', 'base'] }] } } },
   { id: 'signal_relay', name: 'Signal Relay', letter: 'S', colour: '#b07be0', model: 'relay', max: 3, setup: 5,
-    blurb: 'Passes the readings home. Far out from the Survey Office, on a rise, not crowded by the other kits.',
+    blurb: 'Passes the readings home. Far out from the office, on a rise, not crowded by the other kits.',
     pay: { base: 80, per_km: 40 },
     rules: [{ t: 'office', min: 900 }, { t: 'summit', r: 30, by: 3, rise: 2 }, { t: 'apart', m: 150, any: true }, { t: 'slope', max: 22 }] },
 ]);

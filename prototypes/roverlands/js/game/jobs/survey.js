@@ -17,6 +17,7 @@
 // Room -> client (`{ t:'job', id:'survey', k, … }`):
 //   k:'sites'  { list: [{ key, owner, kit, p, yaw, q, paid }] }   every set-up kit in the place (to everyone)
 //   k:'crates' { list: [{ id, kit, owner }] }                     which props are kit crates (to everyone)
+//   k:'spawned' { ent, kit }                                      to the spawner: the crate's entity
 //   k:'setup'  { kit, q, grade, key }                             to the one who set it up
 //   k:'report' { gold, n, level }                                 to the reporter
 //   k:'prog'   { level, text }                                    the next level's goal (the phone's Jobs app)
@@ -31,6 +32,8 @@ export const NEAR_CRATE = 4;           // metres: how close you stand to a crate
 export const NEAR_SITE = 7;            // ... to pack a set-up kit
 export const OFFICE_R = 45;            // metres from the Survey Office that count as "at the office"
 export const SPAWN_R = 12;             // a spawned crate goes down this close to you (or nearer)
+export const ON_GROUND = 1.4;          // the page: a crate's middle at most this far over the ground stands on it (not in a truck bed)
+const ON_GROUND_ROOM = 2.4;            // the room checks against its coarse 8 m grid, so it allows more
 
 export function surveyReferee(api) {
   const grid = api.sites?.surveyGrid, office = grid?.office || (api.sites?.places || []).find(p => p.kind === 'survey_office');
@@ -100,7 +103,7 @@ export function kitBench(api, { place = 'county', grid, office, kits = KITS, lev
     if (id == null) return warn(pid, 'spawn', 'There are too many things out already.');
     crates.set(id, { kit: kit.id, pid, at: api.now() });
     api.cast({ k: 'crates', list: crateList() });
-    api.send(pid, { k: 'spawned', id, kit: kit.id });
+    api.send(pid, { k: 'spawned', ent: id, kit: kit.id });
   }
   /** Is pid on foot beside crate `id`? -> { P, c, e } or a refusal sentence. */
   function atCrate(pid, id) {
@@ -109,6 +112,7 @@ export function kitBench(api, { place = 'county', grid, office, kits = KITS, lev
     if (!P?.pos || !e?.pos) return 'Wait a moment and try again.';
     if (P.seat) return 'Get out to set it up.';
     if (flat(P.pos, e.pos) > NEAR_CRATE || Math.abs(P.pos[1] - e.pos[1]) > 3) return 'Walk up to the crate first.';
+    if (e.pos[1] != null && e.pos[1] - V.heightAt(e.pos[0], e.pos[2]) > ON_GROUND_ROOM) return 'Put the crate on the ground first.';
     return { P, c, e };
   }
   function begin(pid, msg) {

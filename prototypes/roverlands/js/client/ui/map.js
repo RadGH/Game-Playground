@@ -38,7 +38,7 @@ function paintMarkers(c, M, toScreen, { rot = 0, scale = 1, names = {}, clampTo 
   // shops in the towns (County, M4): a lettered disc per kind
   for (const sh of M.shops || []) { const [sx, sy, out] = clamp(P(sh.x, sh.z)); if (!out || !clampTo) glyph(c, sx, sy, 'shop', SHOP_COLORS[sh.kind], SHOP_LETTER[sh.kind]); }
   // job spots (M6): where produce sells ('M', gold) and the farm's water point ('W', blue)
-  for (const sp of M.spots || []) { const [sx, sy, out] = clamp(P(sp.x, sp.z)); if (!out || !clampTo) glyph(c, sx, sy, 'shop', SPOT_COLORS[sp.kind] || '#ccc', SPOT_LETTER[sp.kind] || '?'); }
+  for (const sp of M.spots || []) { const [sx, sy, out] = clamp(P(sp.x, sp.z)); if (!out || !clampTo) glyph(c, sx, sy, 'shop', sp.color || SPOT_COLORS[sp.kind] || '#ccc', sp.letter || SPOT_LETTER[sp.kind] || '?'); }      // M10: a spot may bring its own colour + letter (survey kits)
   // the flag's site (where it starts)
   if (M.site) { const [sx, sy] = clamp(P(M.site.x, M.site.z)); glyph(c, sx, sy, 'site'); }
   // pins

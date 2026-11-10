@@ -126,6 +126,8 @@ export function placeView(g) {
 // ------------------------------------------------------------------------------------------------------------ the rules
 const GROUND_WORDS = { water: 'water', shallows: 'shallow water', ice: 'ice', road: 'a road', asphalt: 'a road', concrete: 'concrete', mud: 'mud', sand: 'sand', snow: 'snow', farm: 'a ploughed field', regolith: 'loose dust' };
 const m = v => `${Math.round(v)} m`;
+/** A place's office named in a sentence: 'the Highgate Survey Office', 'Greywatch Base' stays as it is if it has its own 'the'. */
+const theName = n => !n ? 'the Survey Office' : /^the /i.test(n) ? n : `the ${n}`;
 
 /** One rule at (x, z): { ok, text, k (0..1 how comfortably it passes) }. */
 const RULES = {
@@ -176,14 +178,15 @@ const RULES = {
       const d = V.waterDist(x, z);
       if (d <= r.water) return { ok: true, text: `Water nearby (${m(d)})`, k: clamp01(1 - d / r.water) };
     }
-    const where = [Number.isFinite(r.water) ? `within ${m(r.water)} of water` : null, ...(r.special || []).map(k => (V.specials.find(s => s.kind === k)?.name) || (k === 'crater' ? 'a big crater' : k.replace(/_/g, ' ')))].filter(Boolean);
-    return { ok: false, text: `Too dry — set it up ${where.join(', or in ')}`, k: 0 };
+    const where = [Number.isFinite(r.water) ? `within ${m(r.water)} of water` : null,
+      ...[...new Set((r.special || []).map(k => k === 'crater' ? 'a big crater' : (V.specials.find(s => s.kind === k)?.name) || k.replace(/_/g, ' ')))].map(n => `in ${n}`)].filter(Boolean);
+    return { ok: false, text: `${Number.isFinite(r.water) ? 'Too dry' : 'Not here'} — set it up ${where.join(', or ')}`, k: 0 };
   },
   office(r, V, x, z, kit, ctx) {
     const o = ctx.office || V.office; if (!o) return { ok: true, text: 'Far out', k: 1 };
     const d = Math.hypot(x - o.x, z - o.z), min = r.min ?? 600;
-    return d >= min ? { ok: true, text: `Far enough out (${(d / 1000).toFixed(1)} km from the office)`, k: clamp01((d - min) / min) }
-      : { ok: false, text: `Too near the Survey Office (${m(d)}) — take it ${m(min)} out`, k: 0 };
+    return d >= min ? { ok: true, text: `Far enough out (${(d / 1000).toFixed(1)} km from ${theName(o.name)})`, k: clamp01((d - min) / min) }
+      : { ok: false, text: `Too near ${theName(o.name)} (${m(d)}) — take it ${m(min)} out`, k: 0 };
   },
 };
 export const RULE_KINDS = Object.freeze(Object.keys(RULES));

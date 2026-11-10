@@ -1,5 +1,6 @@
 // Floating shop names over the doors in the County towns (Expansion 1 M4): "Dealer", "Outfitter", "Supply Store",
-// one small sprite each, drawn on top of the scenery and fading out past ~140 m so a town is not a wall of labels.
+// one small sprite each, drawn on top of the scenery and fading out past ~140 m so a town is not a wall of labels
+// (and hidden within 10 m, where it would fill the screen).
 // Shop places come from world.sites.shops (js/world/county: { id, kind, name, x, z, y, place }); a place's `door`
 // (world.sites.places) is used when the county map gives one.
 //
@@ -42,8 +43,10 @@ export function addShopSigns({ THREE, scene, world }) {
     update(camera) {
       for (const sp of list) {
         const dist = camera.position.distanceTo(sp.position);
-        sp.visible = dist < 160;
-        sp.material.opacity = Math.max(0, Math.min(1, (160 - dist) / 40));
+        // gone right under it (drawn over everything, a 5 m label a few metres from the camera filled the screen when
+        // you parked a trailer at the market), fading in from 10 m, out past 120 m
+        sp.visible = dist > 10 && dist < 160;
+        sp.material.opacity = Math.max(0, Math.min(1, (160 - dist) / 40, (dist - 10) / 8));
       }
     },
     dispose() { for (const sp of list) { sp.removeFromParent(); sp.material.map?.dispose(); sp.material.dispose(); } list.length = 0; },

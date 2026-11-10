@@ -214,6 +214,7 @@ gas/brake and steer unless noted. Fire = left click / RT; F = Y on a controller.
 | trailer hitch | | | | | | T / d-pad left / HITCH while driving something with `tow` and its tow ball within 1.8 m of a trailer's tongue (`hitch`); press again to unhitch. The trailer is claimed (`own`) first so both ends are simulated on one machine; a hitch drops itself if either end stops being mine |
 | on foot | run (hold Shift to walk) | walk | jump (jetpack: hold to fly) | walk | — | E: get in / pick up / put down (Shift+E throws); F: open or close doors |
 | Crater Crawler (Moon, M12) | gas / brake | steer | handbrake; **in the air with the Jump booster: one extra push** | — | — | **T** (d-pad left, HITCH) beside a glowing sample: the arm takes it; stop at the Sample Drop / a supply yard / beside a loose crate and it happens by itself; on foot hold E beside a sample |
+| survey kits (M10) | | | | | | on foot: tap E by a kit crate picks it up; **hold E** (X on a controller, the HOLD TO SET UP button on a phone) sets it up; carrying one beside a jeep / truck / quad / buggy / trailer, E loads it into the back; E beside your set-up kit packs it up. Helicopter pilot: **T** (d-pad left / HITCH) hooks a crate hanging under you on the sling, T again drops it |
 
 ## Farming (Expansion 1 M6)
 
@@ -389,6 +390,63 @@ friends in the hold are drawn there through `on: 900000 + flight`; free fall, ca
 the glider drop, the high-fall parachute), `js/client/sky-hud.js` + `css/sky.css` (altitude, jump light, OPEN / FLARE,
 health bar, the Jump Point menu), `js/client/sky-clips.js` (Chibi clips `skydive`, `canopy`, `flare`; `down` uses the
 `dead` clip). County sites: `sites.skyTargets`, `sites.plateau` (`js/world/county/countygen.js`).
+
+## Survey kits (Expansion 1 M10)
+
+**Buy.** Every Supply store sells five survey kits, each bought once and kept forever (rule 2): **Weather Mast** (150
+gold — a new player can afford the first one), **Seismic Probe** (400), **Signal Relay** (600), **Radar Dish** (700),
+**Field Lab** (900). They are data in `js/game/survey-kits.js` (rules, pay, setup time, colour, letter) and rows in
+`data/shop.json` under the same ids.
+
+**Carry.** The phone's **Items** app → **Spawn** puts the kit's crate (an olive case with the kit's coloured band and
+letter, a real prop: `kit_crate` in `data/vehicles.json`) down beside you. Tap **E** to pick it up; beside a vehicle with
+a crate slot (`HOLDS` in survey-kits.js: Trail Jeep, Scramble Quad, Sandhopper Buggy, Trailhauler Six (two), Hookline
+Tow Truck, Parcel Van, the utility and flatbed trailers) **E loads it into the back**, where physics holds it — drive
+like a maniac and it falls out; walk up and pick it up again. The **Skylark Helicopter** slings it: hover over a crate
+(less than 6 m above it, 16 m with the Long sling) and press **T**; T again drops it. One crate out at a time (two with
+the Second crate slot); spawning another sends the oldest back to the store.
+
+**Place.** Each kit wants a kind of spot, judged live as you carry it, drive with it or stand by it: a ring on the
+ground under it and a readout at the top of the screen — green **Good spot — fair / good / excellent**, or red with the
+reason in plain words ("Too low — 54 m up, it needs 60 m or more. Go higher", "Too near a road (32 m) — get 90 m away
+from roads", "Not the top — the ground 17 m away is 6 m higher", "Too dry — set it up within 45 m of water, or in the
+Elderwood", "Too close to another Radar Dish (210 m) — keep 500 m apart", "Too near the Survey Office").
+
+| kit | wants |
+|---|---|
+| Weather Mast | higher than 70% of the land, under 24° of slope, not on water / ice / a road |
+| Seismic Probe | flat (under 6°), 90 m from any road, firm ground (no mud, sand, snow, fields) |
+| Radar Dish | a hilltop (nothing within 50 m more than 1.5 m higher, standing 4 m above the ground round it), higher than 45% of the land, 500 m from your other dishes |
+| Field Lab | within 45 m of water, or in the Elderwood (the giant trees); under 12°; off the road |
+| Signal Relay | 900 m from the Survey Office, on a rise, 150 m from any other kit |
+
+**Set up.** Put the crate on the ground at a good spot and **hold E** (5-8 s, half with Quick setup): the room checks
+you are on foot beside it, the crate is on the ground and has not moved, the hold was long enough and the spot passes —
+then the crate unfolds into the kit (mast with wind cups, probe and its geophones, turning dish, ridge tent with a
+bench of jars, lattice relay with a blinking light). It stays in the world for everyone in the room and is saved in your
+profile (`profile.sites`), so it is standing again next session. E beside your own kit **packs it up** (back into its
+crate where it stood). Up to 3 of each kit at once (2 Field Labs).
+
+**Report.** Drive (or walk) into the **Highgate Survey Office** yard (map **O**): every kit you have set up and not
+reported yet pays once — (kit base + per km from the office) × (0.75 + 0.5 × spot quality) — to you, everyone who stood
+within 30 m while it was set up, and everyone with you at the office (in your vehicle or within 30 m). Each gets the
+whole amount (rule 3). Then the level goals are checked.
+
+**Levels** (`data/jobs.json` survey, goals counted over your REPORTED kits still standing): 1 First reading (a mast) → 2
+Quiet ground (a probe) → 3 Three masts (each 400 m apart) → 4 Radar network (two dishes) → 5 Field lab → 6 Full survey
+(one of every kit). **Upgrades** change the play: Quick setup (half the hold), Site scanner (the map and minimap mark
+good spots for the kit you carry, `+` in green), Second crate slot (two crates out at once), Long sling (16 m of rope).
+
+**How it is built.** `js/game/survey.js` is pure: `surveyGrid(world)` samples a place every 8 m (heights, metres to the
+nearest road and water, ground kind, special areas such as the giant wood, the Survey Office, gravity) — 72 ms for the
+County; the server builds it in `sitesFor` and the page builds the same one after its world (`js/client/main.js`), so
+the readout's green is the room's green. `judgeSpot(kit, placeView(grid), p, { others, office })` runs the kit's rules
+(`RULES`: high, slope, road, ground, summit, apart, near, office) and returns every check with its sentence and a quality.
+The referee is `js/game/jobs/survey.js` (`kitBench(api, { place, grid, office })` is the whole machine — the Moon reuses
+it); the page side is `js/game/survey-play.js` (crates, load, sling, the E hold, the ring, the set-up models, report at
+the office, map spots) and `js/client/survey-hud.js` + `css/survey.css`. Tests: `tests/survey.test.js` (rules, referee,
+levels, upgrades, the real County has spots for every kit), `tests/survey-net.test.js` (two clients through the real
+server, a reconnect keeps the kit), `tests/survey.spec.js` (the page: buy, spawn, load, drive, green, hold E, report).
 
 ## The rocket, orbit, Lantern Station and the landing pod (Expansion 1 M11)
 

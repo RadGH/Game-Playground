@@ -296,8 +296,7 @@ The **switchback** climbs a **spur**, not the cliff (`C.switchback`, `spurS` + `
 
 `world.switchback = { pts, legs, hairpins: [{ x, z, r, y }], grade }`.
 **Bridges** (straight north-south decks, `bridge_deck` / `bridge_rail` / `bridge_pier`): Lindell Crossing (low),
-Tollen Gorge Bridge (on the rims, ~50 m over the water, 3 tall piers), Eastwater Bridge (low). No tunnels: the ground is one heightfield (for the drawing AND the physics), which cannot have
-an overhang — a tunnel needs its own collider mesh and a hole in the heightfield, not done yet.
+Tollen Gorge Bridge (on the rims, ~50 m over the water, 3 tall piers), Eastwater Bridge (low).
 
 ### Sites — the contract later milestones read (`world.sites`)
 

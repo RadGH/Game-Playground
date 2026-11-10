@@ -101,12 +101,41 @@ async function park(page, tractor, tool, x, z) {
   }, { tractor, tool, x, z });
   await page.waitForTimeout(500);
 }
-/** Drive forward (W) until fn(state) is true. */
-async function driveUntil(page, fn, arg, timeout = 300_000) {
+/** The tractor I sit in: where it is and which way it faces (yaw: 0 = +z, PI = -z). */
+const pose = page => page.evaluate(() => { const s = window.roverlands.session, E = s.ents.get(s.mySeat?.[0]); if (!E) return null; const p = E.veh.rb.translation(), q = E.veh.rb.rotation(); const fx = 2 * (q.x * q.z + q.w * q.y), fz = 1 - 2 * (q.x * q.x + q.y * q.y); return { x: p.x, z: p.z, yaw: Math.atan2(fx, fz) }; });
+/**
+ * Drive forward (W) until fn(state) is true, holding the tractor on a straight line through (x, z) at `yaw` the way a
+ * player does: a touch of A or D whenever it wanders. Left alone, a tractor with an implement on the hook drifts a few
+ * metres over a field's length (bumps, the drill's drag), and a 4 m crop row is a narrow thing to follow at the frame
+ * rates headless WebGL gets. Steering +1 (D) turns right = toward a smaller yaw.
+ */
+async function driveUntil(page, fn, arg, line, timeout = 300_000) {
+  const ux = Math.sin(line.yaw), uz = Math.cos(line.yaw);
+  let key = null, worst = 0, seen = 0, steered = 0;
+  const hold = async k => { if (k === key) return; if (key) await page.keyboard.up(key); if (k) await page.keyboard.down(k); key = k; };
   await page.keyboard.down('KeyW');
-  try { await page.waitForFunction(fn, arg, { timeout, polling: 250 }); }
-  catch { throw new Error('drove and it never happened: ' + JSON.stringify(await page.evaluate(() => { const s = window.roverlands.session, E = s.ents.get(s.mySeat?.[0]); const T = E && [...s.ents.values()].find(X => X.veh === E.veh.towing?.trailer); return { farm: s.debug().farm, hud: s.hud().farm, hint: s.hud().hint, kmh: s.hud().kmh, E: E && { kind: E.kind, p: E.veh.rb.translation(), acts: E.acts }, T: T && { kind: T.kind, p: T.veh.rb.translation(), acts: T.acts }, denies: (window.__denies || []).slice(-5) }; }))); }
-  finally { await page.keyboard.up('KeyW'); }
+  const until = Date.now() + timeout;
+  try {
+    for (;;) {
+      if (await page.evaluate(fn, arg)) break;
+      if (Date.now() > until) throw new Error('timeout');
+      const P = await pose(page);
+      if (P) {
+        seen++;
+        // aim at a point 8 m further along the line, level with the tractor
+        const along = (P.x - line.x) * ux + (P.z - line.z) * uz, off = (P.x - line.x) * uz - (P.z - line.z) * ux;
+        worst = Math.max(worst, Math.abs(off));
+        const tx = line.x + ux * (along + 8), tz = line.z + uz * (along + 8);
+        let err = Math.atan2(tx - P.x, tz - P.z) - P.yaw; err = Math.atan2(Math.sin(err), Math.cos(err));
+        if (Math.abs(err) > 0.05) steered++;
+        await hold(err > 0.05 ? 'KeyA' : err < -0.05 ? 'KeyD' : null);
+      }
+      await page.waitForTimeout(150);
+    }
+  } catch (e) {
+    throw new Error('drove and it never happened (' + e.message + ', worst ' + worst.toFixed(1) + ' m off the line): ' + JSON.stringify(await page.evaluate(() => { const s = window.roverlands.session, E = s.ents.get(s.mySeat?.[0]); const T = E && [...s.ents.values()].find(X => X.veh === E.veh.towing?.trailer); return { farm: s.debug().farm, hud: s.hud().farm, hint: s.hud().hint, kmh: s.hud().kmh, E: E && { kind: E.kind, p: E.veh.rb.translation(), acts: E.acts }, T: T && { kind: T.kind, p: T.veh.rb.translation(), acts: T.acts }, denies: (window.__denies || []).slice(-5) }; })));
+  } finally { await hold(null); await page.keyboard.up('KeyW'); }
+  return `${worst.toFixed(2)} m (${seen} looks, steered on ${steered})`;
 }
 const dbg = (page, id) => page.evaluate(id => { const s = window.roverlands.session, E = s.ents.get(id); return { acts: E?.acts, seat: s.mySeat, towing: !!s.ents.get(s.mySeat?.[0])?.veh.towing, hint: s.hud().hint, dev: s.hud().device, denies: (window.__denies || []).slice(-4), pads: navigator.getGamepads().length }; }, id);
 /** Hold RB (fire) until the switch is on — at the frame rates headless WebGL gets, a short tap can fall between frames. */
@@ -128,7 +157,8 @@ test('farming: cut -> plant -> water -> sell, with the farm\'s own machines (Cou
   await page.keyboard.down('ShiftLeft');
   await page.waitForFunction(id => !!window.roverlands.session.ents.get(id).acts.mower, M.cut.tractor, { timeout: 30_000 });
   await page.keyboard.up('ShiftLeft');
-  await driveUntil(page, () => { const d = window.roverlands.session.debug().farm; return d.fields[0].cut >= 10 && d.pending === 0; });
+  const line = { x: strip.x, z: strip.z, yaw: Math.PI };
+  console.log("off the line at most:", (await driveUntil(page, () => { const d = window.roverlands.session.debug().farm; return d.fields[0].cut >= 10 && d.pending === 0; }, undefined, line)));
   let d = await farmDbg(page);
   expect(d.fields[0].cut).toBeGreaterThanOrEqual(10);
   await page.waitForFunction(id => (window.roverlands.session.debug().farm.veh[id]?.load || 0) >= 10, M.cut.tool, { timeout: 30_000 });
@@ -141,14 +171,14 @@ test('farming: cut -> plant -> water -> sell, with the farm\'s own machines (Cou
   // ---- PLANT: tractor + seed drill over the cut strip, drill switched on with fire (RB)
   await rig(page, M.plant.tractor, M.plant.tool, strip.x, strip.z + 8);
   await holdRB(page, M.plant.tool, 'door_sow');
-  await driveUntil(page, () => { const d = window.roverlands.session.debug().farm; return d.fields[0].planted >= 8 && d.pending === 0; });
+  console.log("off the line at most:", (await driveUntil(page, () => { const d = window.roverlands.session.debug().farm; return d.fields[0].planted >= 8 && d.pending === 0; }, undefined, line)));
   await page.screenshot({ path: join(SHOTS, 'farm-plant.png') });
   await park(page, M.plant.tractor, M.plant.tool, strip.x + 30, strip.z + 34);
 
   // ---- WATER: tractor + bowser, spray on with fire (RB)
   await rig(page, M.water.tractor, M.water.tool, strip.x, strip.z + 9);
   await holdRB(page, M.water.tool, 'door_spray');
-  await driveUntil(page, () => { const d = window.roverlands.session.debug().farm; return d.fields[0].watered >= 6 && d.pending === 0; });
+  console.log("off the line at most:", (await driveUntil(page, () => { const d = window.roverlands.session.debug().farm; return d.fields[0].watered >= 6 && d.pending === 0; }, undefined, line)));
   d = await farmDbg(page);
   expect(d.fields[0].watered).toBeGreaterThanOrEqual(6);
   expect(d.veh[M.water.tool].water).toBeLessThan(120);           // the tank went down
@@ -167,6 +197,10 @@ test('farming: cut -> plant -> water -> sell, with the farm\'s own machines (Cou
   await page.screenshot({ path: join(SHOTS, 'farm-sell.png') });
   // the cutting, planting and watering paid too (batches of 10 cells)
   expect(gold1).toBeGreaterThan(200 + 12);
+  // the room's level-1 progress counts each step once: nothing watered that was not planted, nothing planted not cut
+  const pr = (await farmDbg(page)).prog.match(/cut (\d+)% · planted (\d+)% · watered (\d+)%/);
+  expect(pr, 'the progress line').toBeTruthy();
+  expect(+pr[3]).toBeLessThanOrEqual(+pr[2]); expect(+pr[2]).toBeLessThanOrEqual(+pr[1]); expect(+pr[3]).toBeGreaterThan(0);
   expect(errors).toEqual([]);
   await ctx.close();
 });

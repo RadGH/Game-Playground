@@ -662,6 +662,7 @@ export function createUI(opts = {}) {
     openWardrobe: () => wardrobe(), wornLook, portrait, clothName,
     tryOn: (look, id) => { const [slot, part] = id.split(':'); return { ...look, wear: { ...(look?.wear || {}), [slot]: { ...(look?.wear?.[slot] || {}), id: part } } }; },
     jobProgress: id => S.jobProg[id] || null,
+    spawnKit(id) { if (!S.net || screen !== 'game') return { why: 'Your phone works once you are in a game.' }; return game.spawnKit?.(id) || { why: 'Survey kits are set up in Wayfare County.' }; },      // M10
     startJob(job) { const y = youAt(); const spot = jobSpot(job, S.sites, y ? [y.x, y.z] : [0, 0]); if (spot) pinAt(spot.x, spot.z); return spot; },
     pinShop(kind) { const sh = nearestShop(kind); if (!sh) return null; const d = doorOf(sh, S.sites); pinAt(d.x, d.z); return sh; },
     cityName: id => S.sites?.cities?.find(c => c.id === id)?.name || '',

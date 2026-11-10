@@ -29,6 +29,7 @@ import { createSkyHud } from '../client/sky-hud.js';
 import { createSpacePlay } from './space-play.js';
 import { createCombatPlay } from './combat-play.js';
 import { createWorkPlay } from './work-play.js';
+import { createSurveyPlay } from './survey-play.js';
 import { createMoonPlay } from './moon-play.js';
 import { avatarOf } from '../../../knockabout/js/client/look.js';
 
@@ -89,6 +90,10 @@ export async function createSession(o) {
   // M12: Moon Work — sample runs, crater jumps, supply runs in the Crater Crawler (js/game/moon-play.js; the Moon only)
   let moon = null;
   try { if (world.map === 'moon' && !spectate) moon = createMoonPlay({ THREE, scene, world, net, view, enhance, sounds, toast: t => toast(t), quality: settings().quality || 'medium', S: { ents, mySeat: () => mySeat, walker: () => walker } }); } catch (e) { console.warn('[roverlands] moon', e); }
+  // M10: survey kits — crates you load and sling, hold E to set up, report at the Survey Office (js/game/survey-play.js; County only)
+  let survey = null;
+  try { if (world.sites?.surveyGrid && !spectate) survey = createSurveyPlay({ THREE, scene, world, net, enhance, sounds, toast: t => toast(t),
+    S: { ents, mySeat: () => mySeat, walker: () => walker, carrying: () => carrying, grab: E => grab(E), placeCarried: (p, v, q) => placeCarried(p, v, q), keys: input.keys, cam } }); } catch (e) { console.warn('[roverlands] survey', e); }
   /** A landing on foot at v m/s (into the ground): fall damage, knocked down / out (forgiving: never gold or progress). */
   function landed(v) {
     const r = health.land(v); if (!r) return;
@@ -330,6 +335,14 @@ export async function createSession(o) {
     E.veh.carry(walker, { wear });
     if (wear) { walker.jetpack = { fuel: 1, ...E.def.jetpack }; toast('Jetpack on — hold jump in the air to fly'); }
   }
+  /** M10: pick a prop up — asking the room for it first when it is not mine (the survey's tap-E on a kit crate). */
+  function grab(E) { if (E.owner === me) pickUp(E); else { pendingPick = E.id; net.send({ t: 'own', id: E.id }); } }
+  /** M10: let go of what I carry at p (a vehicle's crate slot), moving with v, turned like q. */
+  function placeCarried(p, v = [0, 0, 0], q = null) {
+    const E = carrying; if (!E) return;
+    carrying = null;
+    E.veh.drop(v); E.veh.rb.setTranslation({ x: p[0], y: p[1], z: p[2] }, true); if (q) E.veh.rb.setRotation(q, true);
+  }
   function putDown(throwIt = false) {
     const E = carrying; if (!E) return;
     carrying = null;
@@ -456,6 +469,7 @@ export async function createSession(o) {
   net.on('job', m => sky?.onMsg(m));
   net.on('job', m => combat?.onMsg(m));
   net.on('job', m => work?.onMsg(m));
+  net.on('job', m => survey?.onMsg(m));
   net.on('job', m => moon?.onMsg(m));
   net.on('toast', m => toast(m.text));
   net.on('deny', m => { if (m.what === 'seat') { pendingSeat = null; toast(m.why || 'That seat is taken.'); } });
@@ -608,11 +622,12 @@ export async function createSession(o) {
       walker.input.run = !s.boost;          // run by default; hold Shift (B / L3) to walk
       walker.input.jump = s.jump;
       if (s.use && !pendingSeat && !walker.isRag()) {
-        if (carrying) putDown(s.boost);
+        if (carrying) { if (!survey?.load(carrying)) putDown(s.boost); }      // M10: a kit crate goes into a vehicle's slot
         else {
-          const ns = nearestSeat(walker.feet);
-          if (ns) { pendingSeat = [ns.E.id, ns.i]; net.send({ t: 'seat', id: ns.E.id, seat: ns.i }); }
-          else { const np = nearestProp(walker.feet); if (np) { if (np.owner === me) pickUp(np); else { pendingPick = np.id; net.send({ t: 'own', id: np.id }); } } else (sky?.nearSpot(walker.feet) || space?.nearSpot(walker.feet) || work?.nearSpot(walker.feet) || moon?.nearSpot(walker.feet) || o.nearSpot?.(walker.feet))?.use(); }
+          const ns = nearestSeat(walker.feet), kc = survey?.closeCrate(walker.feet);     // M10: a kit crate at my feet beats a seat (unloading a jeep)
+          if (kc && survey.press(kc)) { /* tap picks it up, hold sets it up */ }
+          else if (ns) { pendingSeat = [ns.E.id, ns.i]; net.send({ t: 'seat', id: ns.E.id, seat: ns.i }); }
+          else { const np = nearestProp(walker.feet); if (np) { if (survey?.press(np)) { /* M10: a kit crate — tap picks up, hold sets up */ } else if (np.owner === me) pickUp(np); else { pendingPick = np.id; net.send({ t: 'own', id: np.id }); } } else (sky?.nearSpot(walker.feet) || space?.nearSpot(walker.feet) || work?.nearSpot(walker.feet) || survey?.nearSpot(walker.feet) || moon?.nearSpot(walker.feet) || o.nearSpot?.(walker.feet))?.use(); }
         }
       }
       if (carrying?.def.jetpack) carrying.veh.flame = walker.thrusting;
@@ -746,6 +761,7 @@ export async function createSession(o) {
     farm?.frame(dt, { E, seat: mySeat?.[1] ?? null, towed: E ? towedEnt(E) : null, ents });
     combat?.frame(dt, s);                 // M8: the border, my forward gun, the repair kit, waking up at the gate garage
     work?.frame(dt, s);                   // M7: loading, jolts, drop-offs, refills, runaway hits, the station signs
+    survey?.frame(dt, s);                 // M10: the E hold on a kit crate, the helicopter sling (T), reporting at the office
     moon?.frame(dt, s);                   // M12: jumps, the sample arm (T), the drop / yards / loose crates, jolts
     cutT += dt;
     if (cutQueue.length && (cutT > 0.3 || cutQueue.length >= 380)) { cutT = 0; while (cutQueue.length) net.send({ t: 'cut', cells: cutQueue.splice(0, 400) }); }
@@ -875,6 +891,7 @@ export async function createSession(o) {
     wheat?.update(camera.position);
     farm?.update(camera);
     work?.update(camera, dt);             // M7: flames, smoke, beacons, patients, strips
+    survey?.update(camera, dt);           // M10: set-up kits, crate bands, the ring, the sling rope, the readout
     moon?.update(camera, dt);             // M12: glowing samples, cargo on the rovers, rings, beacons, the lamp
     combat?.update(camera, dt);
     frame.jumpWas = jumpWasNow;
@@ -972,7 +989,7 @@ export async function createSession(o) {
       else if (carrying) hint = carrying.def.jetpack ? 'Take off the jetpack' : `Put down the ${carrying.def.name} (Shift: throw)`;
       else { const np = nearestProp(walker.feet); if (np) hint = np.def.jetpack ? 'Put on the jetpack' : `Pick up the ${np.def.name}`; }
       if (!hint) { const nd = nearestDoor(walker.feet); if (nd) hint = `F — ${nd.E.acts['door_' + nd.name] ? 'Close' : 'Open'} the ${nd.name === 'rear' ? 'back doors' : nd.name}`; }
-      if (!hint) hint = sky?.nearSpot(walker.feet)?.hint || space?.nearSpot(walker.feet)?.hint || work?.nearSpot(walker.feet)?.hint || moon?.nearSpot(walker.feet)?.hint || o.nearSpot?.(walker.feet)?.hint || null;      // a shop door (M4: js/client/main.js)
+      if (!hint) hint = sky?.nearSpot(walker.feet)?.hint || space?.nearSpot(walker.feet)?.hint || work?.nearSpot(walker.feet)?.hint || survey?.nearSpot(walker.feet)?.hint || moon?.nearSpot(walker.feet)?.hint || o.nearSpot?.(walker.feet)?.hint || null;      // a shop door (M4: js/client/main.js)
     } else if (E) hint = seat.act === 'tow_work' ? (() => { const T = towedEnt(E); return T?.def.work ? `Fire: ${T.acts[T.def.work] ? WORK_OFF[T.def.work] : WORK_ON[T.def.work]} · T — Unhitch` : hitchNear === 'on' ? 'T — Unhitch the trailer' : hitchNear ? `T — Hitch the ${hitchNear.def.name}` : 'Space / Shift — mower up / down'; })()
       : seat.act && ACT_HINT[seat.act] ? `Fire: ${ACT_HINT[seat.act](!!E.acts[seat.act])}`
       : seat.act ? `Fire: ${seat.act === 'siren' ? 'siren and lights' : seat.act} ${E.acts[seat.act] ? 'off' : 'on'}` : mySeat[1] === 0 ? (hitchNear === 'on' ? 'T — Unhitch the trailer' : hitchNear ? `T — Hitch the ${hitchNear.def.name}` : null) : seat.gun ? 'Gunner — aim and fire' : 'Passenger — look around';
@@ -985,9 +1002,9 @@ export async function createSession(o) {
     if (jh?.hint && (!hint || !fh?.hint)) hint = jh.hint;
     const ch = combat?.hud() || null;     // M8: a wreck says so; the forward gun says how to fire it
     if (ch?.hint && (!hint || /wrecked/.test(ch.hint))) hint = ch.hint;
+    const svh = survey?.hud() || null;     // M10: load / sling / hold-to-set-up words beat the generic ones
+    if (svh?.hint) hint = svh.hint;
     if (health.down && !mySeat) hint = null;     // M9: knocked down, nothing to press
-    if (space?.active) hint = space.hint();
-    if (E && space) { const h = space.seatHint(E, mySeat[1]); if (h !== undefined) hint = h; }      // M11: rocket / pod words
     const markers = [];
     for (const P of people.values()) if (P.rider) { const g = P.rider.group.position; markers.push({ kind: P.pid === me ? 'me' : 'player', x: g.x, z: g.z, label: P.name, yaw: P.pid === me ? cam.yaw : 0 }); }
     for (const X of ents.values()) { if (X.isProp) continue; const t = X.veh.rb.translation(); markers.push({ kind: 'vehicle', vehicle: X.kind, x: t.x, z: t.z, label: X.def.name, busy: X.seats.some(p => p != null) }); }
@@ -998,7 +1015,7 @@ export async function createSession(o) {
       speed: E ? Math.abs(E.veh.forwardSpeed()) : walker ? Math.hypot(walker.vel[0], walker.vel[2]) : 0,
       kmh: E ? Math.round((E.def.type === 'rocket' || E.def.type === 'pod' ? E.veh.speed() : Math.abs(E.veh.forwardSpeed())) * 3.6) : null,   // M11: up is speed too
       vehicle: E?.def.name || null, role: seat?.role || null, gun: !!(seat?.gun || (E && combat && mySeat?.[1] === 0 && combat.hud().hint === 'Fire: forward gun')), boost: E?.def.engine.boost ? E.veh.boostFuel : null,
-      hint, hitch: !!hitchNear || !!jh?.hitch, tipped, flag, run, grain: E?.def.harvest && !farm ? grain : null, farm: jh?.line || fh?.line || null, spots: [...(farm?.spots() || []), ...(combat?.spots() || []), ...(work?.spots() || []), ...(moon?.spots() || [])], runClock: run?.phase === 'go' && run.startedAt ? (net.serverNow() - run.startedAt) : run?.time ?? null,
+      hint, hitch: !!hitchNear || !!jh?.hitch, tipped, flag, run, grain: E?.def.harvest && !farm ? grain : null, farm: jh?.line || fh?.line || svh?.line || null, spots: [...(farm?.spots() || []), ...(combat?.spots() || []), ...(work?.spots() || []), ...(survey?.spots() || []), ...(moon?.spots() || [])], runClock: run?.phase === 'go' && run.startedAt ? (net.serverNow() - run.startedAt) : run?.time ?? null,
       hp: health.shown ? health.hp : null, sky: sky?.hud() || null, skySpots: sky?.spots() || null,
       markers, toasts: toasts.filter(t => performance.now() - t.at < 4000).map(t => t.text),
       camYaw: cam.yaw, me: walker ? walker.feet : null, device: lastDev, mode: net.room?.mode, carrying: flag?.state === 'carried' && flag.by === me,
@@ -1008,7 +1025,7 @@ export async function createSession(o) {
   function debug() {
     return { me, seat: mySeat, ents: [...ents.values()].map(E => ({ id: E.id, kind: E.kind, owner: E.owner, local: E.veh.local, seats: E.seats, p: Object.values(E.veh.rb.translation()).map(v => Math.round(v * 10) / 10), yaw: Math.round(yawOf(E.veh.rb.rotation()) * 100) / 100, up: Math.round(qrot(E.veh.rb.rotation(), { x: 0, y: 1, z: 0 }).y * 100) / 100, speed: Math.round(E.veh.speed() * 10) / 10 })),
       walker: walker ? { feet: walker.feet.map(v => Math.round(v * 100) / 100), anim: walker.anim, on: walker.platform?.id ?? null } : null,
-      flag, run, broken: brokenSet.size, ticks: stat.ticks, sent: stat.sent, sky: sky?.debug() || null, space: space?.debug() || null, place: o.arrive?.place || null, health: { hp: health.hp, state: health.state }, people: people.size, farm: farm?.debug() || null, combat: combat?.debug() || null, work: work?.debug() || null, moon: moon?.debug() || null };
+      flag, run, broken: brokenSet.size, ticks: stat.ticks, sent: stat.sent, sky: sky?.debug() || null, space: space?.debug() || null, place: o.arrive?.place || null, health: { hp: health.hp, state: health.state }, people: people.size, farm: farm?.debug() || null, combat: combat?.debug() || null, work: work?.debug() || null, survey: survey?.debug() || null, moon: moon?.debug() || null };
   }
   function dispose() {
     for (const id of [...ents.keys()]) removeEnt(id);
@@ -1023,11 +1040,12 @@ export async function createSession(o) {
     farm?.dispose();
     combat?.dispose();
     work?.dispose();
+    survey?.dispose();
     moon?.dispose();
   }
   /** Tests / debug: put me (on foot) somewhere. */
   function teleport(x, z) { if (mySeat) standUp(true); walker?.enable([x, world.heightAt(x, z) + 0.2, z]); }
-  return { phys, frame, hud, debug, dispose, cam, teleport, ents, people, get sky() { return sky; }, get farm() { return farm; }, get space() { return space; }, health, get combat() { return combat; }, get work() { return work; }, get moon() { return moon; }, get mySeat() { return mySeat; }, get walker() { return walker; }, standUp, toast,
+  return { phys, frame, hud, debug, dispose, cam, teleport, ents, people, get sky() { return sky; }, get space() { return space; }, health, get farm() { return farm; }, get combat() { return combat; }, get work() { return work; }, get survey() { return survey; }, get moon() { return moon; }, get mySeat() { return mySeat; }, get walker() { return walker; }, standUp, toast,
     /** M4 (the phone's Garage): how high a vehicle's middle rests above the ground, and its definition. */
     restLift: kind => (defOf[kind] ? restLift(defOf[kind]) : 1), defOf: kind => defOf[kind] || null };
 }

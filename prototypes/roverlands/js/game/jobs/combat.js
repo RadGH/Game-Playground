@@ -48,6 +48,7 @@ export function combatReferee(api) {
   const sites = api.sites, job = api.job;
   if (!Array.isArray(sites?.rustwild?.camps) || !sites.rustwild.camps.length) return null;
   const grid = sites.rustwild.grid || null;
+  const cover = (sites.rustwild.camps || []).flatMap(c => c.cover || []);     // the shacks: raider shots stop on them
   const camps = createCamps(sites);
   const names = Object.fromEntries(camps.map(c => [c.id, c.name]));
   const rand = seeded(api.seed * 7919 + 13);
@@ -232,7 +233,7 @@ export function combatReferee(api) {
       const list = players();
       if (t - keepT >= 250) { keepT = t; keepVehicles(list); }
       const targets = targetsOf(list);
-      const ctx = { grid, rand };
+      const ctx = { grid, rand, cover };
       for (const c of camps) {
         // a cleared camp comes back after a few minutes — never in front of someone
         if (c.state === 'cleared') {

@@ -901,6 +901,8 @@ export function* generateCountySteps(opts = {}) {
       }
     }
     for (let q = 0; q < 4; q++) addObj(propAt(q % 2 ? 'barrel' : 'crate', c.x + (rng() - 0.5) * 12, c.z + (rng() - 0.5) * 12, rng() * TAU));
+    // the shacks as plain boxes for the room's combat referee (raider shots stop on them): [{ x, z, hx, hz, y0, y1 }]
+    c.cover = c.buildings.map(id => { const o = objects[id]; return { x: o.x, z: o.z, hx: o.shape.hx, hz: o.shape.hz, y0: o.y, y1: r2(o.y + o.shape.hy * 2) }; });
   }
   // the giant logs
   for (const g of giantLogs) {

@@ -507,7 +507,10 @@ export function* generateMoonSteps(opts = {}) {
     if (kind === 'field') { const f = MOON.fields[Number(arg)]; return { x: f.x, z: f.z }; }
     if (kind === 'mediumFloor') {
       const far = (c) => sites.samples.every(q => Math.sqrt((q.x - c.x) * (q.x - c.x) + (q.z - c.z) * (q.z - c.z)) > 240);
-      const c = medOk.find(far) || medOk[0];
+      // not a crater with a jump ramp: its landing ring would lie right across the samples
+      // (nor a steep one: those are the rare-sample craters, and only Orrin and Vandry's floors are meant to be rare)
+      const free = c => c.p !== 3 && !sites.ramps.some(r => r.ramp === c.id);
+      const c = medOk.find(c => far(c) && free(c)) || medOk.find(free) || medOk.find(far) || medOk[0];
       return { x: c.x, z: c.z };
     }
     return { x: 0, z: 0 };

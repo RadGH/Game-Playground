@@ -301,8 +301,10 @@ export function createSkyPlay(o) {
     if (mode === 'fall') return { p: [st.p[0], st.p[1] + 0.9, st.p[2]].map(r2), yaw: r2(st.yaw), a: 'skydive' };
     return { p: st.p.map(r2), yaw: r2(st.yaw), a: braking ? 'flare' : 'canopy' };
   }
+  let holdDist = 3;                          // the hold camera's distance this frame (cam() below)
   function drawMe(rider) {
-    if (mode === 'plane') { const m = meState(); rider.onFoot(m.p, m.yaw, hold.anim); return; }
+    if (mode === 'plane') { const m = meState(); rider.onFoot(m.p, m.yaw, hold.anim); rider.group.visible = holdDist > 1.2; return; }   // a camera squeezed into a corner hides my own body instead of filling the screen with it
+    rider.group.visible = true;
     if (mode === 'fall') rider.onFoot([st.p[0], st.p[1] + 0.9, st.p[2]], st.yaw, 'skydive');
     else rider.onFoot(st.p, st.yaw, braking ? 'flare' : 'canopy');
   }
@@ -315,9 +317,10 @@ export function createSkyPlay(o) {
       const [dx, dz] = dirToLocal(pose.yaw, [-Math.sin(S.cam.yaw) * cp, -Math.cos(S.cam.yaw) * cp]), dy = sp;
       const o = [hold.x, (holdLocal(hold.z, true) ?? 0) + 1.25, hold.z];
       const lo = [-1.4, 0.2, open ? -9.2 : HOLD.hinge + 0.1], hi = [1.4, 2.45, 5.2];
-      let tMax = 3.6;
+      let tMax = 4.6;                    // (a phone in portrait shows little sideways: sit back as far as the hold allows)
       [dx, dy, dz].forEach((d, i) => { if (Math.abs(d) < 1e-6) return; const t = ((d > 0 ? hi[i] : lo[i]) - o[i]) / d; if (t >= 0) tMax = Math.min(tMax, t); });
-      return { target: m.p, height: 1.25, dist: Math.max(0.3, tMax - 0.15) / (S.cam.distScale || 1), exclude: null };
+      holdDist = Math.max(0.3, tMax - 0.15) / (S.cam.distScale || 1);
+      return { target: m.p, height: 1.25, dist: holdDist, exclude: null };
     }
     if (mode === 'fall') return { target: [st.p[0], st.p[1] + 0.6, st.p[2]], height: 0.6, dist: 7, exclude: null };
     return { target: st.p, height: 2.4, dist: 9, exclude: null };

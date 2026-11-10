@@ -410,3 +410,18 @@ test('every upgrade changes the play: armour = more hp, quick loader = more hits
   R4.job(d, 'repair', { veh: j4 });
   assert.ok(denies(R4, d).some(w => /spent at Redcut Camp/.test(w)), 'once per camp');
 });
+
+test('a shack between a raider and you stops the shot (ctx.cover)', async () => {
+  const { stepShots, segBox } = await import('../js/game/combat.js');
+  const box = { x: 10, z: 0, hx: 2, hz: 2, y0: 0, y1: 4 };
+  assert.equal(segBox([0, 1, 0], [20, 1, 0], box), 0.4);
+  assert.equal(segBox([0, 6, 0], [20, 6, 0], box), null);          // over the roof
+  const target = { p: [20, 1, 0], r: 1 };
+  const shots = [{ p: [0, 1, 0], d: [1, 0, 0], speed: 40, dmg: 5, life: 5 }];
+  const hit = stepShots(shots, 1, [target], { cover: [box] });
+  assert.equal(hit.length, 1);
+  assert.equal(hit[0].target, null);
+  assert.ok(Math.abs(hit[0].at[0] - 8) < 1e-6);
+  const open = [{ p: [0, 1, 0], d: [1, 0, 0], speed: 40, dmg: 5, life: 5 }];
+  assert.equal(stepShots(open, 1, [target], {})[0].target, target);
+});

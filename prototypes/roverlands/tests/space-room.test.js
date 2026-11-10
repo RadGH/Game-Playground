@@ -139,3 +139,22 @@ test('home: a landing pod high over the county with you in it; touchdown and bai
   R.core.message(b, { t: 'space', step: 'lap' });
   assert.ok(!R.ach(b).includes('station_lap'));
 });
+
+test('three somersaults in a row on the station earn Zero-g somersault; slow or too-fast spins do not count', () => {
+  const R = room();
+  const a = R.join('Ann');
+  R.core.message(a, { t: 'start' });
+  R.core.message(a, { t: 'space', step: 'spin' });                  // not on the station: nothing
+  assert.equal(R.p(a).spinRun, undefined);
+  R.p(a).place = 'station';
+  R.core.message(a, { t: 'space', step: 'spin' }); R.advance(300);
+  R.core.message(a, { t: 'space', step: 'spin' });                  // faster than a spin takes: ignored
+  assert.equal(R.p(a).spinRun, 1);
+  R.advance(5000); R.core.message(a, { t: 'space', step: 'spin' }); // too slow: the run starts again
+  assert.equal(R.p(a).spinRun, 1);
+  assert.ok(!R.ach(a).includes('station_flip'));
+  R.advance(1000); R.core.message(a, { t: 'space', step: 'spin' });
+  R.advance(1000); R.core.message(a, { t: 'space', step: 'spin' });
+  assert.equal(R.p(a).spinRun, 3);
+  assert.ok(R.ach(a).includes('station_flip'));
+});

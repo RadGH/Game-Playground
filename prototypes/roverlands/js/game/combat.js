@@ -210,6 +210,10 @@ export function stepShots(shots, dt, targets, ctx = {}) {
     const p1 = [s.p[0] + s.d[0] * s.speed * dt, s.p[1] + s.d[1] * s.speed * dt, s.p[2] + s.d[2] * s.speed * dt];
     let best = null, bt = Infinity;
     for (const t of targets) { const k = segSphere(s.p, p1, t.c || t.p, t.r); if (k != null && k < bt) { bt = k; best = t; } }
+    // a shack in the way stops the shot first (ctx.cover: boxes { x, z, hx, hz, y0, y1 })
+    let wall = Infinity;
+    for (const b of ctx.cover || []) { const k = segBox(s.p, p1, b); if (k != null && k < wall) wall = k; }
+    if (wall < bt) { out.push({ shot: s, target: null, at: [s.p[0] + (p1[0] - s.p[0]) * wall, s.p[1] + (p1[1] - s.p[1]) * wall, s.p[2] + (p1[2] - s.p[2]) * wall] }); shots.splice(i, 1); continue; }
     if (best) { out.push({ shot: s, target: best, at: [s.p[0] + (p1[0] - s.p[0]) * bt, s.p[1] + (p1[1] - s.p[1]) * bt, s.p[2] + (p1[2] - s.p[2]) * bt] }); shots.splice(i, 1); continue; }
     const g = groundAt(grid, p1[0], p1[2], null);
     s.life -= dt;
@@ -217,6 +221,20 @@ export function stepShots(shots, dt, targets, ctx = {}) {
     s.p = p1;
   }
   return out;
+}
+/** Where (0..1) the segment a -> b first enters the upright box { x, z, hx, hz, y0, y1 }, or null. */
+export function segBox(a, b, box) {
+  const lo = [box.x - box.hx, box.y0, box.z - box.hz], hi = [box.x + box.hx, box.y1, box.z + box.hz];
+  let t0 = 0, t1 = 1;
+  for (let k = 0; k < 3; k++) {
+    const d = b[k] - a[k];
+    if (Math.abs(d) < 1e-9) { if (a[k] < lo[k] || a[k] > hi[k]) return null; continue; }
+    let u = (lo[k] - a[k]) / d, v = (hi[k] - a[k]) / d;
+    if (u > v) [u, v] = [v, u];
+    t0 = Math.max(t0, u); t1 = Math.min(t1, v);
+    if (t0 > t1) return null;
+  }
+  return t0;
 }
 export const footRadius = () => FOOT_RADIUS;
 

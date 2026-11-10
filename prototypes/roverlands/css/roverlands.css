@@ -379,4 +379,7 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
   .rl-phonelayer > .rl-phone { width: 100%; min-height: 100%; border-radius: 0; border: 0; box-shadow: none; padding: calc(var(--st) + 60px) calc(var(--sr) + 14px) calc(var(--sb) + 16px) calc(var(--sl) + 14px); }
   .rl-shoplayer { padding-left: calc(var(--sl) + 8px); padding-right: calc(var(--sr) + 8px); }
   .rl-shop-head { grid-template-columns: auto 1fr; } .rl-shop-head .rl-ph-gold { grid-column: 1 / -1; justify-self: end; margin-top: -6px; }
+  /* a shop scrolls under the fixed ☰ button and its filters ended up behind it: while a shop is open on a phone the
+     ☰ steps aside (the shop's own "‹ Leave" is the way out, Back / Esc still work) */
+  body:has(.rl-shoplayer) .rl-cornerbar { visibility: hidden; }
 }

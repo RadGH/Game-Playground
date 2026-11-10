@@ -28,6 +28,19 @@
    ]
   },
   {
+   "id": "2026-11-10-rescue",
+   "date": "2026-11-10",
+   "title": "Fire, rescue, patrol, tow and haul",
+   "items": [
+    "New jobs: Firefighting, Ambulance, Highway Patrol, Tow Truck and Hauling. Start one from your phone's Jobs app, or walk up to the job's sign at a fire station, hospital, garage, tow yard or freight depot and press E (in the job's vehicle, stop beside the sign and press T).",
+    "Fires break out at barns, hay stacks, grass and houses and get worse the longer they burn. Drive the fire truck there, climb up to the water cannon and spray it out. Fill the tank at any hydrant by a town gate.",
+    "Ambulance calls: stop beside the hurt person (or get out and press E beside them) and drive them to a hospital. Quick pays more, and a gentle ride pays a bonus. The climber in Tollen Gorge needs the helicopter.",
+    "Highway Patrol: a runaway car speeds along a county road. Turn the siren on and bump it until it pulls over.",
+    "Tow Truck: back up to a broken-down car and press T to lift it, or use the winch from further away, then drop it at a tow yard. Hauling: parcels around town in the van, and goods, fuel and big machines between towns on the semi. Drive gently or crates fall off.",
+    "Every one of these jobs pays everyone helping with it, and each has levels and upgrades: a longer water cannon, a second stretcher, a stinger strip, a stronger winch, an air-ride trailer and more."
+   ]
+  },
+  {
    "id": "2026-11-10-rustwild",
    "date": "2026-11-10",
    "title": "Raids in the Rustwild",
@@ -38,13 +51,7 @@
     "The Ironback Tank's driver fires the main gun and can take a small camp alone. The Trail Jeep and the new Scrapper Buggy need a friend on the gun. On a phone, a tank driver gets a FIRE button.",
     "Wrecked? Your vehicle smokes and stops — get out and call another from your phone. Nothing is lost. Knocked out on foot, you wake up at the Rustwild Gate Garage, where two Scrapper Buggies and a Trail Jeep are waiting.",
     "Five Rustwild Raids levels, up to clearing all five camps in one run, and upgrades: armour plating, a quick loader, a second gun mount for the driver, and a field repair kit you can use once per camp.",
-    "The Scrapper Buggy is for sale at the Dealer.",
-    "New jobs: Firefighting, Ambulance, Highway Patrol, Tow Truck and Hauling. Start one from your phone's Jobs app, or walk up to the job's sign at a fire station, hospital, garage, tow yard or freight depot and press E (in the job's vehicle, stop beside the sign and press T).",
-    "Fires break out at barns, hay stacks, grass and houses and get worse the longer they burn. Drive the fire truck there, climb up to the water cannon and spray it out. Fill the tank at any hydrant by a town gate.",
-    "Ambulance calls: stop beside the hurt person (or get out and press E beside them) and drive them to a hospital. Quick pays more, and a gentle ride pays a bonus. The climber in Tollen Gorge needs the helicopter.",
-    "Highway Patrol: a runaway car speeds along a county road. Turn the siren on and bump it until it pulls over.",
-    "Tow Truck: back up to a broken-down car and press T to lift it, or use the winch from further away, then drop it at a tow yard. Hauling: parcels around town in the van, and goods, fuel and big machines between towns on the semi. Drive gently or crates fall off.",
-    "Every one of these jobs pays everyone helping with it, and each has levels and upgrades: a longer water cannon, a second stretcher, a stinger strip, a stronger winch, an air-ride trailer and more."
+    "The Scrapper Buggy is for sale at the Dealer."
    ]
   },
   {
@@ -88,6 +95,21 @@
     "Farm with friends: everyone riding along or helping nearby gets the full pay.",
     "The tractor, seed drill, water bowser, produce trailer, tow truck and parcel van are now for sale at every Dealer.",
     "Phone → Jobs → Farming → Start puts a pin on the farm yard, and shows how far along your level is."
+   ]
+  },
+  {
+   "id": "2026-11-09-county",
+   "date": "2026-11-09",
+   "title": "Welcome to Wayfare County",
+   "items": [
+    "A whole new map: Wayfare County. Four towns joined by winding roads, switchbacks up to Highgate Plateau, a deep gorge, giant trees, a river and lake, the Marrow Flats farm belt, an airport and a launch site.",
+    "The old world is still here as Sandbox, and Flag Run still uses it.",
+    "Earn gold by working jobs, and spend it on vehicles, clothes and equipment. Everything you buy is yours to keep.",
+    "Your phone (P, LB, or the phone button) has your Garage — call any vehicle you own to your side, any time — plus Wardrobe, Items, Jobs, Map and Achievements.",
+    "Every town has a Dealer, an Outfitter for clothes and a Supply store for equipment. You start with a few basic clothes and the Trail Jeep.",
+    "Play with friends: your gold, vehicles and clothes follow you into any room, and everyone helping with a job gets the full pay.",
+    "Drivers have new, more grown-up proportions, and every vehicle was refitted so hands reach the wheel and feet reach the floor.",
+    "The bug report button has moved into the ☰ menu."
    ]
   },
   {

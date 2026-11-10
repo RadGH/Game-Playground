@@ -59,6 +59,7 @@ export async function createWorldView({ THREE = THREE_NS, renderer, scene, camer
   let q, sky, ground, water, things, buildings, markings, grass, tracks, dust, composer, passes, textures;
   const postInfo = { mode: /[?&]post=0\b/.test(globalThis.location?.search || '') ? 'direct' : 'post', target: null, frame: 0, checks: 0, black: 0, why: null };
   let elapsed = 0;
+  const fogLast = { base: 0, baseMax: 0.94, wrote: NaN, wroteMax: NaN };    // height-thinned fog (update below)
   let lastCam = new T.Vector3();
   const size = new T.Vector2();
   renderer.getSize(size);
@@ -197,6 +198,18 @@ export async function createWorldView({ THREE = THREE_NS, renderer, scene, camer
       if (grass.mesh) grass.update(cam.position);
       sky.update(dt, elapsed);
       if (space) space.update(cam);
+      else {
+        // fog thins with height above the ground, so a skydiver, a glider or the landing pod sees the county below
+        // instead of a white wall. The sky writes its own fog numbers (maybe not every frame), so we remember its last
+        // number and scale that, never our own scaled one.
+        const d = SHARED.hdFogDensity.value, m = SHARED.hdFogMax.value;
+        if (d !== fogLast.wrote) fogLast.base = d;
+        if (m !== fogLast.wroteMax) fogLast.baseMax = m;
+        const up = Math.max(0, cam.position.y - world.heightAt(cam.position.x, cam.position.z) - 120);
+        const k = 1 / (1 + up / 180);                       // 300 m up: about 60% of the fog; 1.5 km: about 12%
+        fogLast.wrote = SHARED.hdFogDensity.value = fogLast.base * k;
+        fogLast.wroteMax = SHARED.hdFogMax.value = fogLast.baseMax * (0.35 + 0.65 * k);
+      }
       water.setSun(sky.sunDir, sky.state.day.sun);
       tracks.update(elapsed);
       dust.update(dt, cam);

@@ -5,11 +5,11 @@
 //
 //   const h = createSpaceHud();
 //   h.update(state | null)     state = { alt, kmh, label, lever (0..1 | null), count (s | null), heat 0..1, button, button2, banner }
-//   h.pressed(kind)            true once after that button was pressed (kind = 'launch' | 'stage' | 'chute' | 'push' | 'grab')
+//   h.pressed(kind)            true once after that button was pressed (kind = 'launch' | 'stage' | 'chute' | 'push' | 'grab' | 'spin')
 //   h.menu({ title, text, choices: [{ id, label, note }], onPick(id | null) });  h.menuOpen;  h.closeMenu()
 //   h.dispose()
-const LABEL = { launch: 'LAUNCH', stage: 'STAGE', chute: 'CHUTE', push: 'PUSH', grab: 'GRAB', let: 'LET GO' };
-const TITLE = { launch: 'Start the countdown (W / Space / A)', stage: 'Separate the booster (fire)', chute: 'Open the parachute (fire / Space)', push: 'Push off the nearest wall or rail (Space / A)', grab: 'Grab the nearest rail (E / X)', let: 'Let go of the rail (E / X)' };
+const LABEL = { launch: 'LAUNCH', stage: 'STAGE', chute: 'CHUTE', push: 'PUSH', grab: 'GRAB', let: 'LET GO', spin: 'SPIN' };
+const TITLE = { launch: 'Start the countdown (W / Space / A)', stage: 'Separate the booster (fire)', chute: 'Open the parachute (fire / Space)', push: 'Push off the nearest wall or rail (Space / A)', grab: 'Grab the nearest rail (E / X)', let: 'Let go of the rail (E / X)', spin: 'Somersault (R / d-pad right)' };
 
 export function createSpaceHud({ root = document.body } = {}) {
   if (!document.querySelector('link[data-rl-space]')) {

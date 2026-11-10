@@ -18,6 +18,7 @@ import { SPACE, FLOAT, assistLever, countdownStep, stageDue, travelChoices, podS
 import { insideStation } from '../world/station/stationgen.js';
 import { C as COUNTY } from '../world/county/county-data.js';
 import { createSpaceHud } from '../client/space-hud.js';
+const SPIN_S = 0.9;            // seconds one zero-g somersault takes
 
 const r2 = v => Math.round(v * 100) / 100;
 /** Tests can start the pod lower: window.roverlandsTest = { podAlt: 900 }. */
@@ -101,6 +102,9 @@ export function createSpacePlay(o) {
     let grab = !!hudEl?.pressed('grab');
     if (s.use) { if (nearHatch()) openTravel('station'); else grab = true; }
     const kick = jumpEdge || !!hudEl?.pressed('push');
+    // a somersault: R / d-pad right / the SPIN button (three in a row earn "Zero-g somersault")
+    if (fl.spin > 0) fl.spin = Math.max(0, fl.spin - dt);
+    if ((s.reset || s.flip || hudEl?.pressed('spin')) && !(fl.spin > 0)) { fl.spin = SPIN_S; net.send({ t: 'space', step: 'spin' }); sounds?.play('ui', { gain: 0.3 }); }
     const r = floatStep(fl, { move, kick, grab, look: L }, dt, hull);
     if (r.kicked) sounds?.play('thud', { gain: 0.35 });
     if (r.grabbed) sounds?.play('ui', { gain: 0.5 });
@@ -208,7 +212,10 @@ export function createSpacePlay(o) {
   // ------------------------------------------------------------------------------------------------ what the session asks
   const meState = () => ({ p: fl.p.map(r2), yaw: r2(fl.yaw), a: 'float' });
   // (a wall right behind pulls the camera in close: then my own body would fill the screen — hide it)
-  const drawMe = rider => { rider.onFoot(fl.p, fl.yaw, 'float'); rider.group.visible = !camera || camera.position.distanceTo(rider.group.position) > 1.1; };
+  const drawMe = rider => {
+    rider.onFoot(fl.p, fl.yaw, 'float');
+    if (fl.spin > 0) { const g = rider.group; g.translateY(0.9); g.rotateX(Math.PI * 2 * (1 - fl.spin / SPIN_S)); g.translateY(-0.9); }   // tumble round the middle
+    rider.group.visible = !camera || camera.position.distanceTo(rider.group.position) > 1.1; };
   const cam = () => ({ target: fl.p, height: 0.35, dist: 3.4, exclude: null });
   function hint() {
     if (!fl) return null;
@@ -290,7 +297,7 @@ export function createSpacePlay(o) {
       Object.assign(st, { alt: t.y - groundAt(t.x, t.z), kmh: Math.hypot(lv.x, lv.y, lv.z) * 3.6, lever: null, heat: pod.heat,
         label: pod.done ? 'down' : E.acts.door_chute ? 'parachute' : pod.heat > 0.2 ? 'reentry' : 'falling', button: seat[1] === 0 && !E.acts.door_chute && !pod.done ? 'chute' : null });
     } else if (fl && !seat) {
-      st.button = 'push'; st.button2 = fl.held ? 'let' : nearestRail(fl.p, hull.rails)?.d < FLOAT.grab ? 'grab' : null;
+      st.button = 'push'; st.button2 = fl.held ? 'let' : nearestRail(fl.p, hull.rails)?.d < FLOAT.grab ? 'grab' : 'spin';
     }
     banner = null;
     return st;

@@ -213,7 +213,9 @@ test('desktop: buy a Weather Mast -> spawn -> load the jeep -> drive -> green re
   // the jeep rolls on out of the way (a test hook), and I put the crate down on the spot
   // (step off the jeep first: a walker standing on a vehicle rides along when it moves)
   await page.evaluate(([x, z]) => { const s = window.roverlands.session; s.teleport(x, z); }, [near.x - 0.8, near.z]);
-  await page.waitForTimeout(400);
+  // wait until the carried crate has really followed me here (at headless frame rates it can still be in the jeep's
+  // bed a moment later, and moving the jeep then would take the crate along with it)
+  await page.waitForFunction(([id, x, z]) => { const v = window.roverlands.session.ents.get(id)?.veh, t = v?.rb.translation(); return v?.carriedBy && t && Math.hypot(t.x - x, t.z - z) < 4; }, [crate, near.x - 0.8, near.z], { timeout: 20_000 });
   await page.evaluate(([id, x, z]) => { const s = window.roverlands.session, w = window.roverlands.world, E = s.ents.get(id); E.veh.teleport([x, w.heightAt(x, z) + s.restLift(E.kind) + 0.3, z], 0); }, [jeep, near.x + 16, near.z]);
   await page.waitForTimeout(400);
   await page.evaluate(([x, z]) => { const s = window.roverlands.session; s.teleport(x, z); }, [near.x - 0.8, near.z]);

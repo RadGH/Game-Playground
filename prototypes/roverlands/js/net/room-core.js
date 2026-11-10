@@ -553,6 +553,16 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
       return;
     }
     if (msg.step === 'lap') { if (p.place === 'station') award(p, { when: 'station_lap' }, true); return; }
+    if (msg.step === 'spin') {
+      // somersaults on the station: a run of them, each within 3 s of the last and no faster than one spin takes
+      if (p.place !== 'station') return;
+      const t = now(), gap = p.spinAt ? t - p.spinAt : Infinity;
+      if (gap < 700) return;
+      p.spinRun = gap <= 3000 ? (p.spinRun || 0) + 1 : 1; p.spinAt = t;
+      const S = p.profile.stats || (p.profile.stats = {});
+      if (p.spinRun > (S.station_spins || 0)) { S.station_spins = p.spinRun; award(p, { when: 'station_spins' }, true); }
+      return;
+    }
   }
   function own(p, id) {
     const e = ents.get(id); if (!e || p.spec || phase !== 'play') return deny(p.pid, 'own', 'Not now.', { id });

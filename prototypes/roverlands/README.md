@@ -66,6 +66,29 @@ for); `tests/next-drive.spec.js` drives them in the real game loop by serving ve
 | `tow_truck` | Hookline Tow Truck | driver (amber lights: seat act `lights`) + passenger | yellow; crane + hook; `towAny`: the under-lift (`tow`) takes any car with no tongue by its front bumper and lifts its front wheels clear — trailers still by the tongue |
 | `delivery_van` | Parcel Van | driver + passenger | teal + cream (not the sheet's brown and gold: a real parcel firm's livery); sliding side door (`side`) + two back doors (`rear`), F opens; shelves along the left wall and the wheel arches are colliders too; parcels are prop crates; a rear step bumper and a running board (rises under 0.3 m: the walker's autostep) |
 
+### Expansion 1 batch B (combat, sky, space, Moon) — in `data/vehicles-next.json`, not in the world yet
+
+Models, physics and tests done; the milestone that uses each one (M8 raider buggy, M9 cargo plane + glider, M11
+rocket + pod, M12 rover) moves it to vehicles.json and gives it a place. See them in `garage.html?v=<id>`.
+
+| id | name | seats | notes |
+|---|---|---|---|
+| `raider_buggy` | Scrapper Buggy | driver, passenger, gunner (standing on the deck over the engine) | rust patch panels on a grey tube cage, spiked ram; twin gun (`pellet`, 7/s) on a post that clears the cage roof; open (thrown out), 0.62 m travel, 29 m/s; also the M8 raider enemy |
+| `cargo_plane` | Big Sky Lifter | pilot (fire = ramp), co-pilot, 4 on wall benches in the hold | 16 t, four props; the hold floor is the chassis top (walk in, stand, ride); rear `ramp` door: shut it is swung up into the tail, open a 23° slope to the ground (F on foot or the pilot's `door_ramp`); lifts off ~35 m/s after ~530 m of runway; `aero.trim` |
+| `glider` | Soarwing Glider | pilot (hangs in the harness, hands on the base bar, boots on a stirrup) | no engine (`engine.force` 0); glides ~11.7 m/s, sinks ~1.0 m/s (about 12 : 1); Shift dives for speed, Space pulls up, A / D bank; `aero.trim` + `aero.pathHold` bring a let-go glider back to its glide; `linDamp: 0` |
+| `rocket` | Skyreach Rocket | commander (fire = separate the booster, one way), crew | type `rocket`: `thrust` lever (W / S, it stays), thrust 1.4 × its weight, then the upper stage 1.6 ×; A / D and the stick tip it at most 0.25 rad, let go it stands straight up; the booster (`stage` door, `seatOnly`) is extra mass + colliders that go when staged; launch / orbit flow is M11 |
+| `landing_pod` | Homeward Pod | 2 inside (fire = parachute out / cut away) | type `pod`: shield-first drag rights a tumbling pod; ~80 m/s falling; `chute` (a door with no collider) opens over 2.5 s, jolt capped at 4 g, then ~6.7 m/s; W / S / A / D thrusters nudge ~0.8 m/s²; the model glows (shield rim + plasma) from its own speed past 70 m/s |
+| `moon_rover` | Crater Crawler | driver + passenger | six wire-mesh wheels (sheet had four), 4-wheel steer, 0.55 m soft travel (`k` 4200: little sag at 1.62 m/s², still clear of the stops on Earth), 10 m/s; flies a kicker at Moon gravity and lands flat |
+
+Physics added for them (all opt-in, every older vehicle behaves exactly as before): **gravity** is a world setting
+(`createPhysics(RAPIER, world, { gravity })`, else `world.gravity`, else 9.81; `phys.gravity`; the crash check uses it);
+types `rocket` (`thrust { force, leverRate, tilt, hold, cda, stage { door, mass, com, r, h, force } }`) and `pod`
+(`pod { cda, cp, thrust, hold }` + `chute { door, cda, open, at, maxG }`), neither gets air control or flip-back;
+`aero.trim` / `aero.trimAoa` / `aero.pathHold` / `aero.glidePath` for planes. A plane's `aero.inertia` must keep
+`mass × inertia × 6 / (60 × the body's own inertia)` under 1 or the control torque oscillates (the glider's first try
+spun at 46 rad/s). Seat acts `door_ramp` / `door_stage` / `door_chute` are doors, so the room needs no change; the HUD
+names them (`ACT_HINT` in session.js) and a part with `seatOnly` is never offered to F on foot.
+
 Codex reference sheets for every vehicle, and the next ones, are in `assets/ref/` (README there).
 
 **Adding a vehicle** = one entry in `data/vehicles.json` (numbers, wheels, seats) + `js/client/models/<id>.js`

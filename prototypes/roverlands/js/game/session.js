@@ -141,6 +141,8 @@ export async function createSession(o) {
   }
   const towedEnt = A => { const t = A?.veh.towing?.trailer; return t ? [...ents.values()].find(X => X.veh === t) : null; };
   const WORK = { door_sow: 'seed drill', door_spray: 'spray', door_bed: 'tip the trailer' };
+  // vehicles batch B: what fire does in a seat whose switch is a door (cargo plane ramp, rocket stage, pod parachute)
+  const ACT_HINT = { door_ramp: on => on ? 'raise the ramp' : 'lower the ramp', door_stage: on => on ? 'booster separated' : 'separate the booster', door_chute: on => on ? 'cut the parachute away' : 'open the parachute' };
   function doHitch(A, T) {
     if (A.veh.hitch(T.veh)) { toast(`Hitched the ${T.def.name}`); sounds?.play('door', { at: T.veh.rb.translation() }); }
   }
@@ -264,7 +266,7 @@ export async function createSession(o) {
     for (const E of ents.values()) {
       if (E.isProp || !E.def.parts) continue;
       for (const part of E.def.parts) {
-        if (!part.door) continue;
+        if (!part.door || part.seatOnly) continue;      // seatOnly (batch B: the rocket's stage) is never a door on foot
         const w = E.veh.toWorld({ x: part.p[0], y: part.p[1], z: part.p[2] });
         const d = Math.hypot(w.x - feet[0], w.z - feet[2]);
         if (d < 3.2 && (!best || d < best.d)) best = { E, name: part.door, d };
@@ -627,7 +629,7 @@ export async function createSession(o) {
     // a player standing (or sitting) within reach of the vehicle, so the tractor driver may flip them on the trailer.
     if (E && seat?.act && !seat.gun && s.fire && !frame.fireWas) {
       if (seat.act === 'tow_work') { const T = towedEnt(E); if (T?.def.work) net.send({ t: 'act', id: T.id, what: T.def.work, on: !T.acts[T.def.work] }); else toast('Hitch a seed drill, sprayer or trailer first (T)'); }
-      else net.send({ t: 'act', id: E.id, what: seat.act, on: !E.acts[seat.act] });
+      else if (!(seat.act === 'door_stage' && E.acts.door_stage)) net.send({ t: 'act', id: E.id, what: seat.act, on: !E.acts[seat.act] });   // batch B: staging is one way
     }
     frame.fireWas = s.fire;
 
@@ -873,6 +875,7 @@ export async function createSession(o) {
       if (!hint) { const nd = nearestDoor(walker.feet); if (nd) hint = `F — ${nd.E.acts['door_' + nd.name] ? 'Close' : 'Open'} the ${nd.name === 'rear' ? 'back doors' : nd.name}`; }
       if (!hint) hint = o.nearSpot?.(walker.feet)?.hint || null;      // a shop door (M4: js/client/main.js)
     } else if (E) hint = seat.act === 'tow_work' ? (() => { const T = towedEnt(E); return T?.def.work ? `Fire: ${WORK[T.def.work] || 'work'} ${T.acts[T.def.work] ? 'off' : 'on'} · T — Unhitch` : hitchNear === 'on' ? 'T — Unhitch the trailer' : hitchNear ? `T — Hitch the ${hitchNear.def.name}` : 'Space / Shift — mower up / down'; })()
+      : seat.act && ACT_HINT[seat.act] ? `Fire: ${ACT_HINT[seat.act](!!E.acts[seat.act])}`
       : seat.act ? `Fire: ${seat.act === 'siren' ? 'siren and lights' : seat.act} ${E.acts[seat.act] ? 'off' : 'on'}` : mySeat[1] === 0 ? (hitchNear === 'on' ? 'T — Unhitch the trailer' : hitchNear ? `T — Hitch the ${hitchNear.def.name}` : null) : seat.gun ? 'Gunner — aim and fire' : 'Passenger — look around';
     const markers = [];
     for (const P of people.values()) if (P.rider) { const g = P.rider.group.position; markers.push({ kind: P.pid === me ? 'me' : 'player', x: g.x, z: g.z, label: P.name, yaw: P.pid === me ? cam.yaw : 0 }); }

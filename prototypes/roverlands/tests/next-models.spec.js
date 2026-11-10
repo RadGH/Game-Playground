@@ -18,9 +18,14 @@ const WORK = {
   produce_trailer: { load: 1, acts: { door_bed: true } },
   tow_truck: { acts: { lights: true } },
   delivery_van: { acts: { door_side: true, door_rear: true } },
+  // vehicles batch B (M5_IDS=raider_buggy,cargo_plane,glider,rocket,landing_pod,moon_rover)
+  raider_buggy: {}, glider: {}, moon_rover: {},
+  cargo_plane: { lever: 1, acts: { door_ramp: true } },
+  rocket: { lever: 1, acts: { door_stage: true } },
+  landing_pod: { acts: { door_chute: true } },
 };
 // trailers have no seats: the Garage still shows them; the produce trailer full but not tipped is its own picture
-const EXTRA = { produce_trailer: [{ name: 'full', st: { load: 1 } }, { name: 'half', st: { load: 0.5 } }] };
+const EXTRA = { produce_trailer: [{ name: 'full', st: { load: 1 } }, { name: 'half', st: { load: 0.5 } }], rocket: [{ name: 'firing', st: { lever: 1 } }] };
 
 for (const id of IDS) {
   test(`garage: ${id}`, async ({ page }) => {
@@ -32,7 +37,7 @@ for (const id of IDS) {
       const body = (await r.text()).replace('model?.update(st);', 'model?.update({ ...st, ...(window.__st || {}) });');
       await route.fulfill({ response: r, body });
     });
-    await page.goto(`prototypes/roverlands/garage.html?v=${id}&spin=0&t=1&zoom=0.75`);
+    await page.goto(`prototypes/roverlands/garage.html?v=${id}&spin=0&t=1&zoom=${{ rocket: 0.3, landing_pod: 0.55 }[id] ?? 0.75}`);   // the Garage frames by length: tall ones need a step back
     await page.waitForFunction(() => window.garage?.ready, null, { timeout: 120_000 });
     await page.waitForTimeout(1500);
     const info = await page.evaluate(() => ({ tris: garage.tris, draws: garage.draws, fit: garage.fit?.() }));
@@ -47,6 +52,10 @@ for (const id of IDS) {
     await page.evaluate(st => { window.__st = st; }, WORK[id]);
     await page.waitForTimeout(3500);       // doors, tipping and the deck ease into place
     await shoot('side', 'work'); await shoot('34', 'work'); await shoot('top', 'work');
+    if (id === 'cargo_plane' || id === 'rocket') {       // the ramp down / the booster gone, from behind (the page's menu has no Back)
+      await page.evaluate(() => { const s = document.querySelector('#cam'); s.add(new Option('Back', 'back')); });
+      await shoot('back', 'work');
+    }
     expect(errors).toEqual([]);
     expect(info.tris).toBeLessThan(12000);
   });

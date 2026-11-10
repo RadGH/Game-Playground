@@ -15,7 +15,7 @@
 // frame from the ramp hinge (z -5.75) to the bulkhead (z 5.3), walls at x +-1.5; the ramp, open, slopes down 23.8 deg
 // for 4 m to z -9.41.
 
-export const PLANE = Object.freeze({ speed: 45, boardMs: 6000, leadMs: 14000, afterMs: 16000, alt: 1200, gliderAbove: 300 });
+export const PLANE = Object.freeze({ speed: 45, boardMs: 6000, leadMs: 14000, afterMs: 16000, alt: 1200, gliderAbove: 380 });
 export const HOLD = Object.freeze({ x: 1.3, zFront: 5.0, hinge: -5.75, rampLen: 4, rampA: 0.415 });
 export const RAMP_END = HOLD.hinge - HOLD.rampLen * Math.cos(HOLD.rampA);
 export const PLANE_ID = 900000;                 // `on` ids (pos messages) for "standing in jump plane N": PLANE_ID + fid

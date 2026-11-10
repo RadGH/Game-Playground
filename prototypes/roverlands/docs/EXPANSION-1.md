@@ -36,7 +36,7 @@ Ordered by priority (owner: "prioritize Chibi 2.6 and co-op"). Each is published
 | **M6** | **Farming** | Field plots with crop states: grown → cut (harvester / tractor + mower) → planted (seed drill) → watered (bowser) → grows (minutes) → cut… each step pays. Produce fills a trailer / truck → sell at the market (delivery pays by distance + load). Levels: more fields, new crops; upgrades: wider seeder, bigger tank | M4, M5 |
 | **M7** | **Emergency + haul jobs** | Fire: something catches fire (barns, hay, grass, buildings), severity grows over time; drive the fire truck there and spray it out; pay = distance × severity. Ambulance: patient → hospital, gentle driving bonus. Patrol: catch the runaway car (bump it to a stop). Tow: wrecks → the yard. Haul: semi + trailer deliveries between cities. Each with levels + upgrades | M4, M5 |
 | **M8** | **Rustwild combat zone** | A wilderness with raider camps: turrets, drones, raider buggies that fight back; weapons vehicles (jeep gunner, tank, hover tank, + a new armed buggy) clear camps for gold; camps come back. Vehicle health + respawn | M3, M4 |
-| **M9** | **Airport + skydiving** | Wayfare Field: planes, helicopter, a new cargo plane and glider for sale/use; the **jump point**: teleport into a flying cargo hold, run out the ramp, free-fall, open the parachute (or fly the glider); forgiving fall damage everywhere | M3, M4 |
+| **M9** ✓ | **Airport + skydiving** (built 2026-11-09: README "Wayfare Field, skydiving and fall damage") | Wayfare Field: planes, helicopter, a new cargo plane and glider for sale/use; the **jump point**: teleport into a flying cargo hold, run out the ramp, free-fall, open the parachute (or fly the glider); forgiving fall damage everywhere | M3, M4 |
 | **M10** | **Survey equipment** | Buy kits (weather mast, seismic probe, radar dish, science lab); carry them in a vehicle to a site that meets the kit's rule (high enough, flat enough, far from the others, the right ground); set up (hold E); drive back to the Survey Office → reward + new missions | M4 |
 | **M11** | **Rocket, orbit, station, landing pod** | The most expensive purchase: a rocket at the launch site. Launch (staging, effects) → orbit screen → **Lantern Station** (walk in zero-g: float, push off walls) or **the Moon**. Coming home = a landing pod with reentry glow, subtle steering, a parachute before impact, gentle touchdown; exit any time and you get a parachute | M2, M9 |
 | **M12** | **The Moon** | Low-gravity moon map (craters, rilles, a base), the moon rover, moon jobs (sample runs, survey kits on the Moon, crater jumps, supply runs to the base) | M10, M11 |
@@ -79,7 +79,9 @@ summoned one if empty (one summoned vehicle per player at a time, plus anything 
 ### Health (M8, M9)
 Players get `hp` (100). Fall damage: landing speed over 9 m/s hurts (`(v-9)*8`), over 22 m/s knocks you down for 3 s.
 At 0 you are knocked out → stand up at the spot after 4 s with full hp (forgiving), or at the nearest garage if in a
-combat zone. Vehicles get `hp` only in combat zones; at 0 they smoke and stop, summon again.
+combat zone. (M9, `js/game/health.js`: the landing speed is the speed INTO the ground — the walker's falling speed, a
+tumbling body's vertical speed when it is stopped, a parachute's sink; from full health anything over 22 m/s is at
+least 104 damage, so it is a knock-out. Falling more than 60 m gives you a parachute instead.) Vehicles get `hp` only in combat zones; at 0 they smoke and stop, summon again.
 
 ## Vehicles to add (Codex sheets → model → physics)
 

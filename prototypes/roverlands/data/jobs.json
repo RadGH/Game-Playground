@@ -125,16 +125,18 @@
       "id": "skydive", "name": "Skydiving", "place": "sky", "where": "Wayfare Field jump point",
       "vehicles": ["cargo_plane", "glider"],
       "blurb": "Jump from the cargo plane, fall, open your parachute and land on the target.",
+      "_doc": "M9 (js/game/jobs/skydive.js, js/game/sky.js). Every safe landing (under 9 m/s) pays pay.base; a parachute landing inside the 30 m target ring adds up to pay.target_bonus (more the closer, half again for a bullseye within 5 m); a glider landed on Highgate Plateau adds target_bonus. level.need = the goal the referee checks (sky.js landingMeets); level.pay = the bonus when it is first met.",
       "pay": { "base": 40, "target_bonus": 80 },
       "levels": [
-        { "n": 1, "title": "First jump", "goal": "Jump and land safely" },
-        { "n": 2, "title": "On target", "goal": "Land within 30 m of the target" },
-        { "n": 3, "title": "Glider", "goal": "Glide from the plane to the Highgate plateau" },
-        { "n": 4, "title": "Bullseye", "goal": "Land within 5 m of the target" }
+        { "n": 1, "title": "First jump", "goal": "Jump from the plane and land safely (open your parachute in time)", "pay": 120, "need": { "safe": true } },
+        { "n": 2, "title": "On target", "goal": "Land within 30 m of the target ring", "pay": 200, "need": { "within": 30 } },
+        { "n": 3, "title": "Glider", "goal": "Take the glider from the plane and land it on Highgate Plateau", "pay": 300, "need": { "glider": "plateau" } },
+        { "n": 4, "title": "Bullseye", "goal": "Land within 5 m of the middle of the target", "pay": 400, "need": { "within": 5 } }
       ],
       "upgrades": [
-        { "id": "sky_steer_chute", "name": "Sport parachute", "cost": 600, "effect": "Steers faster and lands softer" },
-        { "id": "sky_high_drop", "name": "High drop", "cost": 900, "effect": "The plane flies twice as high" }
+        { "id": "sky_steer_chute", "name": "Sport parachute", "cost": 600, "effect": "Turns twice as fast, flies faster and sinks slower — a stronger flare for soft landings" },
+        { "id": "sky_high_drop", "name": "High drop", "cost": 900, "effect": "The plane flies twice as high: a much longer free fall" },
+        { "id": "sky_long_wing", "name": "Long-span glider wing", "cost": 750, "effect": "Your glider sinks slower and glides further" }
       ]
     },
     {

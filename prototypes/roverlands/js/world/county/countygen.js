@@ -988,6 +988,14 @@ export function* generateCountySteps(opts = {}) {
     tower: tower.id, pads: [planePad, heliPad],
     jumpPoint: { x: jump.x, z: r2(jump.z + jump.shape.hz + 5), y: hAir, yaw: 0, r: 6, building: jump.id } };
   sites.places.push({ id: 'wayfare_field_jump_point', kind: 'jump_point', city: null, name: 'Jump Point', x: sites.airport.jumpPoint.x, z: sites.airport.jumpPoint.z, y: hAir, yaw: 0, r: 6, building: jump.id });
+  // skydiving (M9): landing target rings on open, flat ground (no rng: the same spots every time) and the plateau the
+  // glider level lands on (its rim is noisy by +-40 m, so `r` is the part that is surely on top)
+  sites.skyTargets = [];
+  for (const [id, name, x0, z0] of [['southmead', 'Southmead Ring', 120, 820], ['vale_green', 'Vale Green Ring', -60, 140], ['copperfoot', 'Copperfoot Ring', 620, 900], ['pebblerun', 'Pebblerun Ring', -230, 560]]) {
+    const p = findOpen(x0, z0, 120, 14);
+    if (p) sites.skyTargets.push({ id, name, x: r2(p.x), z: r2(p.z), y: r2(world.heightAt(p.x, p.z)), r: 30 });
+  }
+  sites.plateau = { name: PL.name, x: PL.x, z: PL.z, r: PL.r - 50, y: PL.top };
   sites.launch = { name: LC.name, x: LC.x, z: LC.z, y: hLaunch, r: LC.r, pad: { x: LC.x, z: LC.z, r: 18 }, tower: launchTower.id, control: bunker.id,
     road: roads.find(r => r.to === 'launch')?.id ?? null };
   // survey viewpoints

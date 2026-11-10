@@ -1,6 +1,20 @@
 {
  "entries": [
   {
+   "id": "2026-11-09-skydiving",
+   "date": "2026-11-09",
+   "title": "Skydiving at Wayfare Field",
+   "items": [
+    "Wayfare Field has come alive: the Big Sky Lifter cargo plane and two Soarwing Gliders wait on the apron beside the plane and the helicopter, and the Dealer now sells both.",
+    "Find the orange Jump Point sign at the airport (J on the map) and press E: you're standing in the hold of the jump plane, high over the county. Friends who board within a few seconds fly with you.",
+    "When the ramp opens and the light turns green, run out the back. Steer your free fall, then open your parachute with Space, A or the big OPEN button — or it opens by itself if you forget.",
+    "Steer the canopy down onto a target ring (T on the map) and hold S, LT or FLARE just before the ground for a soft landing. Closer to the middle pays more — a bullseye pays the most.",
+    "Own a glider? Pick Glider at the Jump Point and you leave the plane already flying it. Land it on Highgate Plateau.",
+    "Four skydiving levels, and upgrades: a sport parachute that turns faster and lands softer, a higher drop, and a longer glider wing.",
+    "Watch your step: landing hard now hurts, and a big enough fall knocks you out for a few seconds. You always get back up with full health — falls never cost gold or progress. Falling off something really high gives you a parachute."
+   ]
+  },
+  {
    "id": "2026-11-06",
    "date": "2026-11-06",
    "title": "Tank steering, FLIP button and phone fixes",

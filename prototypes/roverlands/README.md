@@ -208,6 +208,62 @@ gas/brake and steer unless noted. Fire = left click / RT; F = Y on a controller.
 | trailer hitch | | | | | | T / d-pad left / HITCH while driving something with `tow` and its tow ball within 1.8 m of a trailer's tongue (`hitch`); press again to unhitch. The trailer is claimed (`own`) first so both ends are simulated on one machine; a hitch drops itself if either end stops being mine |
 | on foot | run (hold Shift to walk) | walk | jump (jetpack: hold to fly) | walk | — | E: get in / pick up / put down (Shift+E throws); F: open or close doors |
 
+## Wayfare Field, skydiving and fall damage (Expansion 1 M9)
+
+**The airport.** Wayfare Field (south, the 1.1 km runway) has its hangars and tower from M3; now the Tundra Hopper and
+the Skylark Helicopter wait on their pads, and the airport's own **Big Sky Lifter** (cargo plane, rear ramp) and two
+**Soarwing Gliders** stand on the apron (`airportVehicles()` in `js/game/jobs/skydive.js` — job fixtures, parked like pad
+vehicles, County only). The Dealer sells the glider (1,800) and the Big Sky Lifter (16,000). An orange **Jump Point**
+sign floats over the jump building and the maps show it as **J**; the landing rings are **T**.
+
+**A jump.** Walk into the orange ring at the Jump Point and press **E** (X / ENTER): a small menu — **Parachute jump**
+(E / X) or **Glider** (F / Y; you need a glider of your own). The room puts you on the next plane: friends who board
+within 6 seconds share it (`board` -> one flight). You stand in the plane's hold at 1,200 m (2,400 m with High drop)
+while it flies a straight line over the county that passes over a **target ring** (`sites.skyTargets`: Southmead,
+Vale Green, Copperfoot, Pebblerun). The ramp opens after 6 s; the light turns **green** when jumping now lands near the
+target. Run out the back (walk off the ramp; when the plane reaches the end of its line it puts you out anyway).
+
+| | keyboard | controller | phone |
+|---|---|---|---|
+| in the hold | W A S D walk (the camera turns it), Shift walk slowly | left stick | stick |
+| free fall | W A S D drift / track (forward = faster, flatter) | left stick | stick |
+| open the parachute | Space (or the **OPEN** button) | A | **OPEN** (right edge) or JUMP |
+| canopy | A / D turn, W a little faster | stick | stick |
+| flare (brake before touchdown) | hold S or Space (or **FLARE**) | hold LT or A | hold **FLARE** |
+
+The parachute opens by itself at 140 m if you have not pulled it (forgiving). Free fall tops out at ~54 m/s (~60
+tracking); the canopy flies ~8 m/s forward and sinks ~5.2 m/s; a flare is strong for about two seconds of pulling,
+then spent until you let go a while — start it 3-4 m above the ground. The **glider** drop: you come out of the ramp
+and your own glider is summoned under you, already flying (it is the ordinary `summon`, so you must own one); land it
+on wheels.
+
+**Pay** (`data/jobs.json` skydive; the room referees it, `js/game/jobs/skydive.js`): every safe landing (under 9 m/s)
+40 gold; inside the 30 m ring up to +80 (closer = more), a bullseye within 5 m +40 more; the glider landed on Highgate
+Plateau +80. Everyone within 30 m of your landing gets the same (co-op rule). The room refuses a landing that came
+down faster than a free fall could. **Levels**: 1 a safe landing, 2 within 30 m of the ring, 3 the glider onto Highgate
+Plateau, 4 within 5 m. **Upgrades** change the play: Sport parachute (turns twice as fast, flies faster, sinks slower,
+a stronger flare), High drop (the plane flies at 2,400 m), Long-span glider wing (your own glider sinks slower and
+glides further — your copy of its definition, `gliderDef()`).
+
+**Falling off anything high** (a cliff over 60 m, out of the helicopter or the glider): you get a parachute too
+(the same free fall and OPEN button, no pay).
+
+**Health and fall damage** (docs/EXPANSION-1.md "Health", `js/game/health.js`): you have 100 health. Landing faster
+than 9 m/s hurts `(v - 9) x 8`; faster than 22 m/s knocks you down for 3 s; at 0 you are knocked out and get up where
+you are after 4 s with full health. Never gold or progress. It counts on foot everywhere — jumping off things, cliffs,
+being thrown out of a crashing vehicle (the tumble, `walker.landV`), a hard parachute landing. The health bar (top
+middle) shows only after you are hurt. The walker reports its hardest landing (`walker.takeLanding()`); the session
+turns it into damage.
+
+Files: `js/game/sky.js` (pure: the flight line and pose, the hold floor + ramp, free fall / canopy / flare physics,
+scores, level goals, the glider upgrade), `js/game/jobs/skydive.js` (the referee: board / jump / land / sync, flights
+shared for 6 s, fixtures, pay, levels), `js/game/health.js`, `js/game/sky-play.js` (the page: the plane drawn from the
+flight data — every machine draws the same line from the room's clock; my hold position is in the plane's frame and
+friends in the hold are drawn there through `on: 900000 + flight`; free fall, canopy model, rings, the Jump Point sign,
+the glider drop, the high-fall parachute), `js/client/sky-hud.js` + `css/sky.css` (altitude, jump light, OPEN / FLARE,
+health bar, the Jump Point menu), `js/client/sky-clips.js` (Chibi clips `skydive`, `canopy`, `flare`; `down` uses the
+`dead` clip). County sites: `sites.skyTargets`, `sites.plateau` (`js/world/county/countygen.js`).
+
 ## Systems added after the demo plan
 
 * **Props** (`js/phys/props.js`, type `prop` in vehicles.json: crate, bag, barrel, big ball, jetpack): CCD bodies you

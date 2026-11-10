@@ -12,7 +12,7 @@
 //   k:'landed' { d, safe, gold, onTarget, bullseye, plateau, level }   to the lander: how it went
 //   k:'prog' { level, text }      the next level's goal (the phone's Jobs app)
 // Refusals are `deny what:'job'` toasts.
-import { planFlight, flightPose, flightPhase, landingScore, landingMeets, PLANE } from '../sky.js';
+import { planFlight, flightPhase, landingScore, landingMeets, PLANE } from '../sky.js';
 
 export const BOARD_RANGE = 30;          // metres from the Jump Point sign where E puts you on a plane
 const KEEP_MS = 120000;                 // a flight is forgotten this long after it has flown on
@@ -82,7 +82,7 @@ export function skydiveReferee(api) {
     if (P.place !== 'county' && P.place !== 'sky') return warn(pid, 'board', 'The jump plane flies from Wayfare Field.');
     if (flat(P.pos, [jp.x, 0, jp.z]) > BOARD_RANGE) return warn(pid, 'board', 'Walk to the Jump Point at Wayfare Field first.');
     const R = riders.get(pid);
-    if (R && !R.landed && api.now() < (flights.find(f => f.fid === R.fid)?.endAt ?? 0) + 60000) return warn(pid, 'board', 'You are already on a jump.');
+    if (R && !R.landed && api.now() < R.f.endAt + 60000) return warn(pid, 'board', 'You are already on a jump.');
     const glider = !!msg.on;
     if (glider && !ownsGlider(P)) return warn(pid, 'board', 'You need a Soarwing Glider for that — the Dealer at the airport sells them.');
     if (!api.take('board:' + pid, 0.2, 2)) return warn(pid, 'board', 'The next plane is getting ready.');
@@ -98,24 +98,26 @@ export function skydiveReferee(api) {
       while (flights.length > 12) flights.shift();
     }
     const slot = f.riders++;
-    riders.set(pid, { fid: f.fid, glider, slot, jumped: null, landed: false, at: t });
+    riders.set(pid, { fid: f.fid, f, glider, slot, jumped: null, landed: false, at: t });     // the rider keeps its flight: a canopy ride outlasts the plane's list
     api.send(pid, { k: 'flight', flight: f, slot });
     castFlights();
     sendProg(pid);
   }
   function jump(pid, msg) {
     const R = riders.get(pid); if (!R || R.jumped || R.landed) return;
-    const f = flights.find(x => x.fid === R.fid); if (!f || !Array.isArray(msg.p)) return;
+    const f = R.f; if (!f || !Array.isArray(msg.p)) return;
     const t = api.now();
     if (t < f.openAt - 1000) return warn(pid, 'jump', 'Wait for the ramp to open.');
-    // generous: anywhere near where the plane was in the last few seconds
-    const pose = flightPose(f, Math.min(t, f.endAt + 2000));
-    if (flat(pose.p, msg.p) > 320 || Math.abs(msg.p[1] - f.alt) > 200) return;
+    // generous: anywhere close to the plane's line (not its exact spot now — a page's clock can be seconds off the
+    // room's, and a slow machine may only get out a while after the line's end)
+    if (t > f.endAt + 120000) return;
+    const rx = msg.p[0] - f.x0, rz = msg.p[2] - f.z0, along = rx * f.dx + rz * f.dz, side = Math.abs(rx * f.dz - rz * f.dx);
+    if (side > 80 || along < -200 || along > f.speed * (f.endAt + 120000 - f.t0) / 1000 || Math.abs(msg.p[1] - f.alt) > 200) return warn(pid, 'jump', 'You were not in the plane.');
     R.jumped = { at: t, p: msg.p.slice() };
   }
   function land(pid, msg) {
     const R = riders.get(pid); if (!R || R.landed || !R.jumped || !Array.isArray(msg.p)) return;
-    const f = flights.find(x => x.fid === R.fid); if (!f) return;
+    const f = R.f;
     const P = api.player(pid), t = api.now(), p = msg.p;
     // you cannot have come down from the plane faster than a free fall does (with a little to spare)
     const minMs = Math.max(0, (f.alt - p[1]) / 75 * 1000 - 1500);

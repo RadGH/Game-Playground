@@ -22,6 +22,9 @@ import { createRider, handTargets as riderHands } from '../client/riders.js';
 import { createCamera } from './camera.js';
 import { createWheat } from './wheat.js';
 import { createRighting } from './righting.js';
+import { createHealth } from './health.js';
+import { createSkyPlay } from './sky-play.js';
+import { createSkyHud } from '../client/sky-hud.js';
 import { avatarOf } from '../../../knockabout/js/client/look.js';
 
 const INTERP_MS = 120;
@@ -53,6 +56,20 @@ export async function createSession(o) {
   let wheat = null;
   try { if (world.surface && o.wheat !== false) wheat = createWheat({ THREE, scene, world, enhance, quality: settings().quality || 'medium' }); } catch (e) { console.warn('[roverlands] wheat', e); }
   let cutQueue = [], cutT = 0, grain = 0;
+  // M9: health on foot (fall damage everywhere) and skydiving at Wayfare Field (County only) — js/game/health.js, sky-play.js
+  const health = createHealth();
+  const skyHud = spectate || typeof document === 'undefined' ? null : createSkyHud();
+  let sky = null;
+  try { if (world.sites?.airport?.jumpPoint && !spectate) sky = createSkyPlay({ THREE, scene, world, net, defOf: k => defOf[k] || null, phys, enhance, sounds, toast: t => toast(t), hud: skyHud,
+    S: { walker: () => walker, mySeat: () => mySeat, standUp: t => standUp(t), ents, people, cam, me, land: v => landed(v) } }); } catch (e) { console.warn('[roverlands] skydiving', e); }
+  /** A landing on foot at v m/s (into the ground): fall damage, knocked down / out (forgiving: never gold or progress). */
+  function landed(v) {
+    const r = health.land(v); if (!r) return;
+    if (r.out) toast('Knocked out! You will be back up in a moment');
+    else if (r.knock) toast('Knocked down!');
+    else toast(`Ouch! −${r.dmg} health`);
+    sounds?.play('thud', { at: walker ? { x: walker.feet[0], y: walker.feet[1], z: walker.feet[2] } : null });
+  }
   const stat = { ticks: 0, sent: 0 };
 
   function startSpot() {
@@ -71,7 +88,7 @@ export async function createSession(o) {
     return { p: [p.x, world.heightAt(p.x, p.z) + restLift(def), p.z], yaw: p.yaw || 0 };
   }
   async function addEnt(row) {
-    const def = defOf[row.kind];
+    const def = sky?.defFor(row, defOf[row.kind]) || defOf[row.kind];     // M9: my own glider may carry an upgrade
     if (!def) return;
     const E = { id: row.id, kind: row.kind, def, owner: row.owner, seats: row.seats.slice(), idle: row.idle, pad: row.pad, buf: [], model: null, veh: null, acts: { ...(row.acts || {}) } };
     ents.set(row.id, E);
@@ -401,6 +418,7 @@ export async function createSession(o) {
   /** Switches that change the physics: doors and lids (`door_<name>` -> vehicle.setDoor(name)). */
   function applyActs(E) { for (const [k, on] of Object.entries(E.acts || {})) if (k.startsWith('door_')) E.veh.setDoor?.(k.slice(5), on); }
   net.on('cut', m => wheat?.cut(m.cells));
+  net.on('job', m => sky?.onMsg(m));
   net.on('toast', m => toast(m.text));
   net.on('deny', m => { if (m.what === 'seat') { pendingSeat = null; toast(m.why || 'That seat is taken.'); } });
   const nameOf = pid => people.get(pid)?.name || net.room?.players?.find(p => p.pid === pid)?.name || 'Someone';
@@ -533,7 +551,12 @@ export async function createSession(o) {
     if (s.camNear) cam.distScale = Math.max(0.55, cam.distScale - 0.12);
     if (s.camFar) cam.distScale = Math.min(1.8, cam.distScale + 0.12);
     for (const X of ents.values()) if (X.veh.local && !X.isProp && !(E === X && mySeat[1] === 0)) Object.assign(X.veh.input, { throttle: 0, brake: 0, steer: 0, handbrake: X.seats[0] == null, boost: false, pitch: 0, lean: 0, flip: false, elev: undefined });
-    if (walker && !mySeat) {
+    // M9: in the jump plane / falling / under the canopy, sky-play takes the controls; knocked down, nobody does
+    const knocked = health.down && walker && !mySeat && !sky?.active;
+    if (knocked) Object.assign(walker.input, { mx: 0, mz: 0, jump: false, run: false });
+    if (sky?.active && !mySeat) sky.control(dt, s);
+    else if (knocked) { /* lying there */ }
+    else if (walker && !mySeat) {
       const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw);
       walker.input.mx = fx * s.my - fz * s.mx;
       walker.input.mz = fz * s.my + fx * s.mx;
@@ -544,7 +567,7 @@ export async function createSession(o) {
         else {
           const ns = nearestSeat(walker.feet);
           if (ns) { pendingSeat = [ns.E.id, ns.i]; net.send({ t: 'seat', id: ns.E.id, seat: ns.i }); }
-          else { const np = nearestProp(walker.feet); if (np) { if (np.owner === me) pickUp(np); else { pendingPick = np.id; net.send({ t: 'own', id: np.id }); } } else o.nearSpot?.(walker.feet)?.use(); }
+          else { const np = nearestProp(walker.feet); if (np) { if (np.owner === me) pickUp(np); else { pendingPick = np.id; net.send({ t: 'own', id: np.id }); } } else (sky?.nearSpot(walker.feet) || o.nearSpot?.(walker.feet))?.use(); }
         }
       }
       if (carrying?.def.jetpack) carrying.veh.flame = walker.thrusting;
@@ -622,6 +645,10 @@ export async function createSession(o) {
     const n = phys.step(dt);
     stat.ticks += n;
     if (n) bumpRemotes();
+    // M9: a hard landing on foot (a jump, a cliff, thrown out of a vehicle) hurts; the skydive / glider / high fall
+    { const lv = walker?.takeLanding?.() || 0; if (lv && !mySeat) landed(lv); }
+    if (health.tick(dt) === 'up') toast('Back on your feet');
+    sky?.frame(dt, s);
 
     // ---- a seat's switch (siren, light bar…): the fire button flips it
     // `tow_work` (tractor): fire flips the work switch of the implement it tows (seed drill `door_sow`, bowser
@@ -685,7 +712,7 @@ export async function createSession(o) {
         if (X.turretAim) st.x.push(r2(X.turretAim[0]), r2(X.turretAim[1]));
         owned.push({ id: X.id, ...st });
       }
-      const meState = mySeat ? { p: seatWorld(E, mySeat[1]).map(r2), yaw: r2(yawOf(E.veh.rb.rotation())), a: 'sit', seat: mySeat.slice() } : walker ? walker.state() : { p: [0, 0, 0], yaw: 0, a: 'idle' };
+      const meState = mySeat ? { p: seatWorld(E, mySeat[1]).map(r2), yaw: r2(yawOf(E.veh.rb.rotation())), a: 'sit', seat: mySeat.slice() } : sky?.active ? sky.meState() : walker ? { ...walker.state(), ...(health.down ? { a: 'down' } : {}) } : { p: [0, 0, 0], yaw: 0, a: 'idle' };
       net.send({ t: 'pos', me: meState, ents: owned });
       stat.sent++;
     }
@@ -724,14 +751,15 @@ export async function createSession(o) {
       for (const X of ents.values()) X.seats.forEach((pid, i) => { if (pid === P.pid) seatOf = [X, i]; });
       if (P.pid === me) {
         if (mySeat && E?.model) { P.rider.seated(E.model.group, seat, handsFor(E, seat)); P.rider.group.children.at(-1).visible = false; }
-        else if (walker) P.rider.onFoot(walker.feet, walker.yaw, walker.anim, walker.anim === 'rag' ? (walker.ragQ ? [walker.ragQ.x, walker.ragQ.y, walker.ragQ.z, walker.ragQ.w] : null) : null);
+        else if (sky?.active) sky.drawMe(P.rider);
+        else if (walker) P.rider.onFoot(walker.feet, walker.yaw, health.down && walker.anim !== 'rag' ? 'down' : walker.anim, walker.anim === 'rag' ? (walker.ragQ ? [walker.ragQ.x, walker.ragQ.y, walker.ragQ.z, walker.ragQ.w] : null) : null);
       } else if (seatOf && seatOf[0].model) {
         P.rider.seated(seatOf[0].model.group, seatOf[0].def.seats[seatOf[1]], handsFor(seatOf[0], seatOf[0].def.seats[seatOf[1]]));
       } else {
         const smp = sample(P.buf, rt);
         if (smp) {
           let feet = smp.p, yaw = smp.yaw;
-          const on = smp.on != null ? ents.get(smp.on) : null;
+          const on = smp.on != null ? (ents.get(smp.on) || sky?.platform(smp.on)) : null;     // M9: or standing in a jump plane
           if (on && smp.rel) {      // standing on a vehicle: place them in that vehicle's frame as it is drawn now
             const w = on.veh.toWorld({ x: smp.rel[0], y: smp.rel[1], z: smp.rel[2] });
             feet = [w.x, w.y, w.z]; yaw = (smp.ryaw || 0) + yawOf(on.veh.rb.rotation());
@@ -754,6 +782,8 @@ export async function createSession(o) {
         lookX += s.mx * k; lookY += -s.my * k * (st.invertY ? -1 : 1); lookActive = true;
       }
       cam.update(dt, { target: [t.x, t.y, t.z], height: seat?.gun ? cd.height + 0.5 : cd.height, dist: cd.dist, vel: [v.x, v.y, v.z], look: { x: lookX, y: lookY, active: lookActive }, follow: mySeat?.[1] === 0 && !seat?.gun, exclude: E.veh.rb });
+    } else if (sky?.active) {
+      const c = sky.cam(); cam.snap(); cam.update(dt, { ...c, look: { x: s.lookX, y: s.lookY, active: s.lookActive } });
     } else if (walker) {
       const f = walker.feet;
       cam.update(dt, { target: f, height: 1.2, dist: 5.4, look: { x: s.lookX, y: s.lookY, active: s.lookActive }, exclude: null });
@@ -777,6 +807,8 @@ export async function createSession(o) {
       sounds.engines(list, { x: camera.position.x, y: camera.position.y, z: camera.position.z, rx: fwd.z >= 0 ? -1 : 1 });
     }
     view?.update?.(dt, camera);
+    sky?.update(camera);
+    skyHud?.update({ sky: sky?.hud() || null, hp: health.shown ? health.hp : null, down: health.state, wait: health.wait });
     wheat?.update(camera.position);
     frame.jumpWas = jumpWasNow;
     frame.gasWas = s.gas;
@@ -873,10 +905,11 @@ export async function createSession(o) {
       else if (carrying) hint = carrying.def.jetpack ? 'Take off the jetpack' : `Put down the ${carrying.def.name} (Shift: throw)`;
       else { const np = nearestProp(walker.feet); if (np) hint = np.def.jetpack ? 'Put on the jetpack' : `Pick up the ${np.def.name}`; }
       if (!hint) { const nd = nearestDoor(walker.feet); if (nd) hint = `F — ${nd.E.acts['door_' + nd.name] ? 'Close' : 'Open'} the ${nd.name === 'rear' ? 'back doors' : nd.name}`; }
-      if (!hint) hint = o.nearSpot?.(walker.feet)?.hint || null;      // a shop door (M4: js/client/main.js)
+      if (!hint) hint = sky?.nearSpot(walker.feet)?.hint || o.nearSpot?.(walker.feet)?.hint || null;      // a shop door (M4: js/client/main.js)
     } else if (E) hint = seat.act === 'tow_work' ? (() => { const T = towedEnt(E); return T?.def.work ? `Fire: ${WORK[T.def.work] || 'work'} ${T.acts[T.def.work] ? 'off' : 'on'} · T — Unhitch` : hitchNear === 'on' ? 'T — Unhitch the trailer' : hitchNear ? `T — Hitch the ${hitchNear.def.name}` : 'Space / Shift — mower up / down'; })()
       : seat.act && ACT_HINT[seat.act] ? `Fire: ${ACT_HINT[seat.act](!!E.acts[seat.act])}`
       : seat.act ? `Fire: ${seat.act === 'siren' ? 'siren and lights' : seat.act} ${E.acts[seat.act] ? 'off' : 'on'}` : mySeat[1] === 0 ? (hitchNear === 'on' ? 'T — Unhitch the trailer' : hitchNear ? `T — Hitch the ${hitchNear.def.name}` : null) : seat.gun ? 'Gunner — aim and fire' : 'Passenger — look around';
+    if (health.down && !mySeat) hint = null;     // M9: knocked down, nothing to press
     const markers = [];
     for (const P of people.values()) if (P.rider) { const g = P.rider.group.position; markers.push({ kind: P.pid === me ? 'me' : 'player', x: g.x, z: g.z, label: P.name, yaw: P.pid === me ? cam.yaw : 0 }); }
     for (const X of ents.values()) { if (X.isProp) continue; const t = X.veh.rb.translation(); markers.push({ kind: 'vehicle', vehicle: X.kind, x: t.x, z: t.z, label: X.def.name, busy: X.seats.some(p => p != null) }); }
@@ -888,6 +921,7 @@ export async function createSession(o) {
       kmh: E ? Math.round(Math.abs(E.veh.forwardSpeed()) * 3.6) : null,
       vehicle: E?.def.name || null, role: seat?.role || null, boost: E?.def.engine.boost ? E.veh.boostFuel : null,
       hint, hitch: !!hitchNear, tipped, flag, run, grain: E?.def.harvest ? grain : null, runClock: run?.phase === 'go' && run.startedAt ? (net.serverNow() - run.startedAt) : run?.time ?? null,
+      hp: health.shown ? health.hp : null, sky: sky?.hud() || null, skySpots: sky?.spots() || null,
       markers, toasts: toasts.filter(t => performance.now() - t.at < 4000).map(t => t.text),
       camYaw: cam.yaw, me: walker ? walker.feet : null, device: lastDev, mode: net.room?.mode, carrying: flag?.state === 'carried' && flag.by === me,
       biome: world.biomeAt?.(...(E ? [E.veh.rb.translation().x, E.veh.rb.translation().z] : walker ? [walker.feet[0], walker.feet[2]] : [0, 0])),
@@ -896,7 +930,7 @@ export async function createSession(o) {
   function debug() {
     return { me, seat: mySeat, ents: [...ents.values()].map(E => ({ id: E.id, kind: E.kind, owner: E.owner, local: E.veh.local, seats: E.seats, p: Object.values(E.veh.rb.translation()).map(v => Math.round(v * 10) / 10), yaw: Math.round(yawOf(E.veh.rb.rotation()) * 100) / 100, up: Math.round(qrot(E.veh.rb.rotation(), { x: 0, y: 1, z: 0 }).y * 100) / 100, speed: Math.round(E.veh.speed() * 10) / 10 })),
       walker: walker ? { feet: walker.feet.map(v => Math.round(v * 100) / 100), anim: walker.anim, on: walker.platform?.id ?? null } : null,
-      flag, run, broken: brokenSet.size, ticks: stat.ticks, sent: stat.sent, people: people.size };
+      flag, run, broken: brokenSet.size, ticks: stat.ticks, sent: stat.sent, sky: sky?.debug() || null, health: { hp: health.hp, state: health.state }, people: people.size };
   }
   function dispose() {
     for (const id of [...ents.keys()]) removeEnt(id);
@@ -904,11 +938,12 @@ export async function createSession(o) {
     for (const pc of pieces) dropPiece(pc);
     flagMesh?.removeFromParent();
     walker?.dispose();
+    sky?.dispose(); skyHud?.dispose();
     wheat?.dispose();
   }
   /** Tests / debug: put me (on foot) somewhere. */
   function teleport(x, z) { if (mySeat) standUp(true); walker?.enable([x, world.heightAt(x, z) + 0.2, z]); }
-  return { phys, frame, hud, debug, dispose, cam, teleport, ents, people, get mySeat() { return mySeat; }, get walker() { return walker; }, standUp, toast,
+  return { phys, frame, hud, debug, dispose, cam, teleport, ents, people, get sky() { return sky; }, health, get mySeat() { return mySeat; }, get walker() { return walker; }, standUp, toast,
     /** M4 (the phone's Garage): how high a vehicle's middle rests above the ground, and its definition. */
     restLift: kind => (defOf[kind] ? restLift(defOf[kind]) : 1), defOf: kind => defOf[kind] || null };
 }

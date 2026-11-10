@@ -220,9 +220,10 @@ test('Wardrobe: only owned clothes in the clothing slots; free face choices; the
   expect(await cycle('shoes')).toEqual(['Sneakers']);
   expect(await page.locator('.rl-looked [data-wear=cape]').count()).toBeGreaterThan(0);
   await shot(page, 'wardrobe');
-  // the face tab is all there (free)
+  // the face tab is all there (free); Roverlands is humans only (owner 2026-11-09), so there is no People row
   await page.click('.rl-looked [data-tab=face]');
-  await expect(page.locator('.rl-looked [data-race]')).toHaveCount(4);
+  await expect(page.locator('.rl-looked [data-skin]').first()).toBeVisible();
+  await expect(page.locator('.rl-looked [data-race]')).toHaveCount(0);
   await page.click('.rl-looked [data-done]');
   await expect(page.locator('.rl-looked')).toHaveCount(0);
   const worn = await page.evaluate(() => window.rlui.net.room.players.find(p => p.pid === window.rlui.net.you).look.wear);

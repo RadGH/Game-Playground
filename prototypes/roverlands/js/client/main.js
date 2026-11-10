@@ -21,6 +21,7 @@ import { loadLookData } from '../../../knockabout/js/client/look.js';
 import { createThumbs } from './thumbs.js';
 import { addShopSigns } from './shop-signs.js';
 import { findSummonSpot, blockersNear } from '../game/summon-spot.js';
+import { jobTable } from '../game/jobs/registry.js';
 
 const Q = new URLSearchParams(location.search);
 const canvas = document.getElementById('view');
@@ -37,6 +38,7 @@ let scene = new THREE.Scene();
 
 const defs = (await (await fetch('data/vehicles.json')).json()).vehicles;
 const shop = await fetch('data/shop.json').then(r => r.json()).catch(() => ({}));     // solo: the room prices from it
+const jobs = jobTable(await fetch('data/jobs.json').then(r => r.json()).catch(() => ({})));   // M6: farming's levels (which field opens when)
 const rapierReady = RAPIER.init();
 const lookReady = loadLookData();
 let world = null, view = null, worldSeed = null, worldMap = null, session = null, composer = null, signs = null;
@@ -90,7 +92,7 @@ ui = createUI({
 });
 /** One session on the world that is built now (arrive: M11's change of place — { place, at, pod }). */
 function startSession(net, arrive) {
-  return createSession({ THREE, RAPIER, renderer, scene, camera, world, view, net, defs, input, settings: () => ui.settings(), spectate: !!gameInfo?.spectate, sounds, arrive,
+  return createSession({ THREE, RAPIER, renderer, scene, camera, world, view, net, defs, input, settings: () => ui.settings(), spectate: !!gameInfo?.spectate, sounds, jobs, arrive,
     onLeftVehicle: (kind, secs) => ui.vehicleLeft(kind, secs), onToast: t => ui.hud.toast(t), onMap: () => ui.openMap(), onMenu: () => ui.openMenu(),
     // a shop door in reach: "E — Open the Dealer" (M4); M11: the Skyreach sales desk opens the Dealer too
     openDealer: () => ui.openShop({ kind: 'dealer', name: 'Skyreach Sales', city: null }),
@@ -205,14 +207,19 @@ function frame() {
     else session.frame(dt);
     const hd = session.hud();
     ui.hud.speed(hd.kmh);
-    if (hd.grain != null) ui.hud.flagText?.(`Grain cut: ${Math.round(hd.grain * 4)} m²`); else if (frame.grainShown) ui.hud.flagText?.(null);
-    frame.grainShown = hd.grain != null;
+    // the harvester in the old world counts its grain; in the County the farm line says the field, the load, the tank (M6)
+    if (hd.grain != null) ui.hud.flagText?.(`Grain cut: ${Math.round(hd.grain * 4)} m²`); else if (hd.farm) ui.hud.flagText?.(hd.farm); else if (frame.grainShown) ui.hud.flagText?.(null);
+    frame.grainShown = hd.grain != null || !!hd.farm;
     // M11: up on the station / the Moon the place box says so
     { const pl = PLACE_LABEL[world?.map]; if (pl) { ui.hud.flagText?.(pl); frame.placeShown = true; } else if (frame.placeShown) { frame.placeShown = false; if (!frame.grainShown) ui.hud.flagText?.(null); } }
     // a hint that names its own key ("F — Open the back doors") gets that key for this device instead of E
     const ownKey = hd.hint && /^[FT] — /.test(hd.hint) && hd.hint[0];
     const KEYS = ownKey === 'T' ? HITCHNAME : SWAPNAME;
-    ui.hud.seatHint(hd.hint ? (ownKey ? `${KEYS[hd.device] || ownKey} — ${hd.hint.slice(4)}` : `${KEYNAME[hd.device] || 'E'} — ${hd.hint}`) : null);
+    // a hint that starts with its own control ("Fire: …", "Shift — …") or is just news ("Tank empty — …", "Selling…")
+    // is not an E action: say the fire button for this device, or nothing (M6 farming hints)
+    const own = hd.hint && /^(Fire|Shift|Space|Tank|Field|Filling|Selling|Stop)\b/.test(hd.hint);
+    const text = !hd.hint ? null : ownKey ? `${KEYS[hd.device] || ownKey} — ${hd.hint.slice(4)}` : own ? hd.hint.replace(/^Fire:/, `${FIRENAME[hd.device] || 'Fire'} —`) : `${KEYNAME[hd.device] || 'E'} — ${hd.hint}`;
+    ui.hud.seatHint(text);
     ui.touch.mode(hd.role === 'driver' ? 'drive' : hd.role === 'gunner' ? 'gunner' : hd.role ? 'passenger' : 'foot');
     ui.touch.hitchable?.(hd.hitch);
     ui.touch.flippable?.(hd.tipped);
@@ -222,6 +229,7 @@ function frame() {
       camDir: [Math.sin(session.cam.yaw), Math.cos(session.cam.yaw)],
       players: hd.markers.filter(m => m.kind === 'player').map(m => ({ pid: m.pid, x: m.x, z: m.z, label: m.label })),
       vehicles: hd.markers.filter(m => m.kind === 'vehicle').map(m => ({ id: m.id, kind: m.vehicle, x: m.x, z: m.z, busy: m.busy })),
+      spots: [...(hd.spots || []), ...(hd.skySpots || [])],   // M6: where produce sells + the farm's water point; M9: the Jump Point (J) and the landing rings (T)
     });
     cross.hidden = hd.role !== 'gunner';
     trackStats(hd);
@@ -241,6 +249,7 @@ function frame() {
 }
 const blackScene = new THREE.Scene(); blackScene.background = new THREE.Color('#000');
 const PLACE_LABEL = { station: 'Lantern Station — zero gravity', moon: 'The Moon — Greywatch' };
+const FIRENAME = { keys: 'Click', pad: 'RB', touch: 'FIRE' };
 const KEYNAME = { keys: 'E', pad: 'X', touch: 'ENTER' }, SWAPNAME = { keys: 'F', pad: 'Y', touch: 'SEAT' }, HITCHNAME = { keys: 'T', pad: 'D-pad left', touch: 'HITCH' };
 frame();
 

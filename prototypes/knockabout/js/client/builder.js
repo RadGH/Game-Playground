@@ -7,6 +7,7 @@
 // held upright), turning slowly, rebuilt a moment after each change. Nothing inside the panel scrolls on its own: the
 // panel is the only scroller (a nested scroller blanks the WebGL canvas on phones).
 //
+// `races` (optional): which peoples the Face & body tab offers (Roverlands: humans only); one = no row.
 // `limit` (optional, Roverlands' phone Wardrobe): { wearIds(slot) -> ids | null, slots?: [slot…], title?, note? } —
 // each costume slot steps only through the ids it returns (null = every part), only `slots` are listed, and the
 // whole-costume presets and "Surprise me" are hidden (they would put on things the player does not have). Without it
@@ -19,7 +20,7 @@ import { esc } from './feedback.js';
 const FACE_ONLY = FACE_SLOTS.filter(s => !['accessory', 'extras', 'ears'].includes(s.slot));
 const niceFace = (slot, id) => PART_NAMES[slot]?.[id] || partName(slot, id);
 
-export function openBuilder({ player, view, nav, root, onChange, onClose, sounds, account = null, limit = null }) {
+export function openBuilder({ player, view, nav, root, onChange, onClose, sounds, account = null, limit = null, races = RACES }) {
   const idsFor = slot => (limit?.wearIds?.(slot) || wearIds(slot));
   const slotsShown = limit?.slots ? WEAR_SLOTS.filter(s => limit.slots.includes(s.slot)) : WEAR_SLOTS;
   let look = JSON.parse(JSON.stringify(player.look)), tab = 'costume', model = null, closed = false, rebuild = 0, name = player.name;
@@ -41,7 +42,7 @@ export function openBuilder({ player, view, nav, root, onChange, onClose, sounds
       <p class="note">A costume fills every piece below. Then change any piece on its own.</p>`}
       ${slotsShown.map(({ slot, label }) => { const part = wear[slot] || { id: 'none' }; return `<div class="b-row"><span>${label}</span>${stepper(`data-wear="${slot}"`, partName(slot, part.id))}${wearHasColour(slot) && part.id !== 'none' ? `<div class="sws">${swatches(CLOTH, part.color, `data-wearc="${slot}"`)}</div>` : ''}</div>`; }).join('')}`;
     const face = `
-      <div class="b-row"><span>People</span><div class="pills">${RACES.map(r => `<button class="pill${look.race === r ? ' on' : ''}" data-race="${r}">${RACE_NAMES[r]}</button>`).join('')}</div></div>
+      ${races.length > 1 ? `<div class="b-row"><span>People</span><div class="pills">${races.map(r => `<button class="pill${look.race === r ? ' on' : ''}" data-race="${r}">${RACE_NAMES[r]}</button>`).join('')}</div></div>` : ''}
       <div class="b-row"><span>Skin</span><div class="sws">${swatches(PALETTES.skin, custom.body?.skin, 'data-skin')}</div></div>
       ${FACE_ONLY.map(s => { const ids = slotIds(s, look.race), v = s.slot === 'headShape' ? custom.headShape : custom[s.slot]?.id; return `<div class="b-row"><span>${s.label}</span>${stepper(`data-face="${s.slot}"`, niceFace(s.slot, v || ids[0]))}${s.color ? `<div class="sws">${swatches(PALETTES[s.color], custom[s.slot]?.color, `data-facec="${s.slot}"`)}</div>` : ''}</div>`; }).join('')}
       ${BODY_PICKS.map(p => `<div class="b-row"><span>${p.label}</span>${stepper(`data-pick="${p.key}"`, p.names?.[custom.body?.[p.key] ?? p.ids[0]] || custom.body?.[p.key] || p.ids[0])}</div>`).join('')}

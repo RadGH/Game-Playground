@@ -21,6 +21,7 @@ import { setDetail } from '../client/models/kit.js';
 import { createRider, handTargets as riderHands } from '../client/riders.js';
 import { createCamera } from './camera.js';
 import { createWheat } from './wheat.js';
+import { createFarmPlay } from './farm-play.js';
 import { createRighting } from './righting.js';
 import { createHealth } from './health.js';
 import { createSkyPlay } from './sky-play.js';
@@ -55,11 +56,14 @@ export async function createSession(o) {
   let pendingHitch = null, hitchNear = null, tipped = false;
   const righting = createRighting();   // a trailer I asked the room for so I can hitch it; the trailer my tow point is near
   let pendingSeat = null, sendT = 0, flag = null, run = null, lastCrash = 0, resetHold = 0, bumpT = new Map(), lastDrive = null;
-  let hostPid = net.room?.host, lastDev = 'keys', sleepCursor = 0;
+  let hostPid = net.room?.host, lastDev = 'keys', sleepCursor = 0, awakeCursor = 0;
   const brokenSet = new Set();
   // tall wheat on the farm fields (drawn near the camera; the harvester cuts it, the room remembers the cut)
-  let wheat = null;
-  try { if (world.surface && o.wheat !== false) wheat = createWheat({ THREE, scene, world, enhance, quality: settings().quality || 'medium' }); } catch (e) { console.warn('[roverlands] wheat', e); }
+  // Wayfare County (M6): the farm belt is the farming job's fields instead (js/game/farm-play.js: crops in every state,
+  // the machines working them, the room refereeing it); the old world keeps its plain wheat
+  let wheat = null, farm = null;
+  try { if (world.sites?.farms?.plots?.length && o.wheat !== false && !spectate) farm = createFarmPlay({ THREE, scene, world, net, enhance, quality: settings().quality || 'medium', job: o.jobs?.get?.('farming') || null, toast: t => toast(t), sounds }); } catch (e) { console.warn('[roverlands] farming', e); }
+  try { if (!farm && world.surface && o.wheat !== false) wheat = createWheat({ THREE, scene, world, enhance, quality: settings().quality || 'medium' }); } catch (e) { console.warn('[roverlands] wheat', e); }
   let cutQueue = [], cutT = 0, grain = 0;
   // M9: health on foot (fall damage everywhere) and skydiving at Wayfare Field (County only) — js/game/health.js, sky-play.js
   const health = createHealth();
@@ -170,7 +174,7 @@ export async function createSession(o) {
     return best;
   }
   const towedEnt = A => { const t = A?.veh.towing?.trailer; return t ? [...ents.values()].find(X => X.veh === t) : null; };
-  const WORK = { door_sow: 'seed drill', door_spray: 'spray', door_bed: 'tip the trailer' };
+  const WORK_ON = { door_sow: 'seed drill on', door_spray: 'spray on', door_bed: 'tip the trailer' }, WORK_OFF = { door_sow: 'seed drill off', door_spray: 'spray off', door_bed: 'lower the bed' };
   // vehicles batch B: what fire does in a seat whose switch is a door (cargo plane ramp, rocket stage, pod parachute)
   const ACT_HINT = { door_ramp: on => on ? 'raise the ramp' : 'lower the ramp', door_stage: on => on ? 'booster separated' : 'separate the booster', door_chute: on => on ? 'cut the parachute away' : 'open the parachute' };
   function doHitch(A, T) {
@@ -431,6 +435,7 @@ export async function createSession(o) {
   /** Switches that change the physics: doors and lids (`door_<name>` -> vehicle.setDoor(name)). */
   function applyActs(E) { for (const [k, on] of Object.entries(E.acts || {})) if (k.startsWith('door_')) E.veh.setDoor?.(k.slice(5), on); }
   net.on('cut', m => wheat?.cut(m.cells));
+  net.on('job', m => farm?.onMsg(m));
   net.on('job', m => sky?.onMsg(m));
   net.on('toast', m => toast(m.text));
   net.on('deny', m => { if (m.what === 'seat') { pendingSeat = null; toast(m.why || 'That seat is taken.'); } });
@@ -708,6 +713,8 @@ export async function createSession(o) {
         if (Math.random() < 0.5) view?.dust?.(hp.x, hp.y, hp.z, 9, 0.8);
       }
     }
+    // ---- farming (M6): the machine I drive (and what it tows) works the fields; selling, filling the tank
+    farm?.frame(dt, { E, seat: mySeat?.[1] ?? null, towed: E ? towedEnt(E) : null, ents });
     cutT += dt;
     if (cutQueue.length && (cutT > 0.3 || cutQueue.length >= 380)) { cutT = 0; while (cutQueue.length) net.send({ t: 'cut', cells: cutQueue.splice(0, 400) }); }
 
@@ -719,8 +726,12 @@ export async function createSession(o) {
       // before the rest), then parked, sleeping ones a few at a time in turn — they are not changing anyway
       const awake = [], asleep = [];
       for (const X of ents.values()) if (X.veh.local) (X.veh.rb.isSleeping() && !X.veh.carriedBy ? asleep : awake).push(X);
-      if (E) awake.sort((a, b) => (b === E) - (a === E));
-      const pick = awake.slice(0, MAX_SEND);
+      // the one I'm in and what it tows go every time; when more are awake than fit, the rest take turns (M6: with the
+      // County's ~50 parked bodies on this machine, a tractor I had moved and left was never sent, so the room kept its
+      // old spot and refused my seat in it: "Get closer to it first")
+      const T = E ? towedEnt(E) : null, first = awake.filter(X => X === E || X === T), rest = awake.filter(X => X !== E && X !== T);
+      let pick = first.concat(rest);
+      if (pick.length > MAX_SEND) { const n = MAX_SEND - first.length, at = (awakeCursor += n) % rest.length; pick = first.concat(Array.from({ length: n }, (_, k) => rest[(at + k) % rest.length])); }
       for (let k = 0; k < Math.min(asleep.length, MAX_SEND - pick.length, 4); k++) pick.push(asleep[(sleepCursor++) % asleep.length]);
       const owned = [];
       for (const X of pick) {
@@ -830,6 +841,7 @@ export async function createSession(o) {
     space?.update(camera);
     skyHud?.update({ sky: sky?.hud() || null, hp: health.shown ? health.hp : null, down: health.state, wait: health.wait });
     wheat?.update(camera.position);
+    farm?.update(camera);
     frame.jumpWas = jumpWasNow;
     frame.gasWas = s.gas;
     if (s.map) o.onMap?.();
@@ -926,9 +938,14 @@ export async function createSession(o) {
       else { const np = nearestProp(walker.feet); if (np) hint = np.def.jetpack ? 'Put on the jetpack' : `Pick up the ${np.def.name}`; }
       if (!hint) { const nd = nearestDoor(walker.feet); if (nd) hint = `F — ${nd.E.acts['door_' + nd.name] ? 'Close' : 'Open'} the ${nd.name === 'rear' ? 'back doors' : nd.name}`; }
       if (!hint) hint = sky?.nearSpot(walker.feet)?.hint || space?.nearSpot(walker.feet)?.hint || o.nearSpot?.(walker.feet)?.hint || null;      // a shop door (M4: js/client/main.js)
-    } else if (E) hint = seat.act === 'tow_work' ? (() => { const T = towedEnt(E); return T?.def.work ? `Fire: ${WORK[T.def.work] || 'work'} ${T.acts[T.def.work] ? 'off' : 'on'} · T — Unhitch` : hitchNear === 'on' ? 'T — Unhitch the trailer' : hitchNear ? `T — Hitch the ${hitchNear.def.name}` : 'Space / Shift — mower up / down'; })()
+    } else if (E) hint = seat.act === 'tow_work' ? (() => { const T = towedEnt(E); return T?.def.work ? `Fire: ${T.acts[T.def.work] ? WORK_OFF[T.def.work] : WORK_ON[T.def.work]} · T — Unhitch` : hitchNear === 'on' ? 'T — Unhitch the trailer' : hitchNear ? `T — Hitch the ${hitchNear.def.name}` : 'Space / Shift — mower up / down'; })()
       : seat.act && ACT_HINT[seat.act] ? `Fire: ${ACT_HINT[seat.act](!!E.acts[seat.act])}`
       : seat.act ? `Fire: ${seat.act === 'siren' ? 'siren and lights' : seat.act} ${E.acts[seat.act] ? 'off' : 'on'}` : mySeat[1] === 0 ? (hitchNear === 'on' ? 'T — Unhitch the trailer' : hitchNear ? `T — Hitch the ${hitchNear.def.name}` : null) : seat.gun ? 'Gunner — aim and fire' : 'Passenger — look around';
+    // farming (M6): a line about the field / load / tank, and a hint that beats the generic one when it matters
+    if (space?.active) hint = space.hint();
+    if (E && space) { const h = space.seatHint(E, mySeat[1]); if (h !== undefined) hint = h; }      // M11: rocket / pod words
+    const fh = farm?.hud({ E, seat: mySeat?.[1] ?? null, towed: E ? towedEnt(E) : null, feet: walker?.feet }) || null;
+    if (fh?.hint) hint = fh.hint;
     if (health.down && !mySeat) hint = null;     // M9: knocked down, nothing to press
     if (space?.active) hint = space.hint();
     if (E && space) { const h = space.seatHint(E, mySeat[1]); if (h !== undefined) hint = h; }      // M11: rocket / pod words
@@ -942,7 +959,7 @@ export async function createSession(o) {
       speed: E ? Math.abs(E.veh.forwardSpeed()) : walker ? Math.hypot(walker.vel[0], walker.vel[2]) : 0,
       kmh: E ? Math.round((E.def.type === 'rocket' || E.def.type === 'pod' ? E.veh.speed() : Math.abs(E.veh.forwardSpeed())) * 3.6) : null,   // M11: up is speed too
       vehicle: E?.def.name || null, role: seat?.role || null, boost: E?.def.engine.boost ? E.veh.boostFuel : null,
-      hint, hitch: !!hitchNear, tipped, flag, run, grain: E?.def.harvest ? grain : null, runClock: run?.phase === 'go' && run.startedAt ? (net.serverNow() - run.startedAt) : run?.time ?? null,
+      hint, hitch: !!hitchNear, tipped, flag, run, grain: E?.def.harvest && !farm ? grain : null, farm: fh?.line || null, spots: farm?.spots() || null, runClock: run?.phase === 'go' && run.startedAt ? (net.serverNow() - run.startedAt) : run?.time ?? null,
       hp: health.shown ? health.hp : null, sky: sky?.hud() || null, skySpots: sky?.spots() || null,
       markers, toasts: toasts.filter(t => performance.now() - t.at < 4000).map(t => t.text),
       camYaw: cam.yaw, me: walker ? walker.feet : null, device: lastDev, mode: net.room?.mode, carrying: flag?.state === 'carried' && flag.by === me,
@@ -952,7 +969,7 @@ export async function createSession(o) {
   function debug() {
     return { me, seat: mySeat, ents: [...ents.values()].map(E => ({ id: E.id, kind: E.kind, owner: E.owner, local: E.veh.local, seats: E.seats, p: Object.values(E.veh.rb.translation()).map(v => Math.round(v * 10) / 10), yaw: Math.round(yawOf(E.veh.rb.rotation()) * 100) / 100, up: Math.round(qrot(E.veh.rb.rotation(), { x: 0, y: 1, z: 0 }).y * 100) / 100, speed: Math.round(E.veh.speed() * 10) / 10 })),
       walker: walker ? { feet: walker.feet.map(v => Math.round(v * 100) / 100), anim: walker.anim, on: walker.platform?.id ?? null } : null,
-      flag, run, broken: brokenSet.size, ticks: stat.ticks, sent: stat.sent, sky: sky?.debug() || null, space: space?.debug() || null, place: o.arrive?.place || null, health: { hp: health.hp, state: health.state }, people: people.size };
+      flag, run, broken: brokenSet.size, ticks: stat.ticks, sent: stat.sent, sky: sky?.debug() || null, space: space?.debug() || null, place: o.arrive?.place || null, health: { hp: health.hp, state: health.state }, people: people.size, farm: farm?.debug() || null };
   }
   function dispose() {
     for (const id of [...ents.keys()]) removeEnt(id);
@@ -964,10 +981,11 @@ export async function createSession(o) {
     for (const [t, fn] of offs) o.net.off(t, fn);
     sky?.dispose(); skyHud?.dispose();
     wheat?.dispose();
+    farm?.dispose();
   }
   /** Tests / debug: put me (on foot) somewhere. */
   function teleport(x, z) { if (mySeat) standUp(true); walker?.enable([x, world.heightAt(x, z) + 0.2, z]); }
-  return { phys, frame, hud, debug, dispose, cam, teleport, ents, people, get sky() { return sky; }, get space() { return space; }, health, get mySeat() { return mySeat; }, get walker() { return walker; }, standUp, toast,
+  return { phys, frame, hud, debug, dispose, cam, teleport, ents, people, get sky() { return sky; }, get farm() { return farm; }, get space() { return space; }, health, get mySeat() { return mySeat; }, get walker() { return walker; }, standUp, toast,
     /** M4 (the phone's Garage): how high a vehicle's middle rests above the ground, and its definition. */
     restLift: kind => (defOf[kind] ? restLift(defOf[kind]) : 1), defOf: kind => defOf[kind] || null };
 }

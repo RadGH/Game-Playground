@@ -6053,6 +6053,22 @@
    "blurb": "Strap it on (E), then hold jump in the air to fly."
   },
   {
+   "id": "kit_crate",
+   "name": "kit crate",
+   "type": "prop",
+   "kind": "kit_crate",
+   "mass": 30,
+   "friction": 0.8,
+   "shape": {
+    "t": "box",
+    "hx": 0.42,
+    "hy": 0.32,
+    "hz": 0.42
+   },
+   "seats": [],
+   "blurb": "M10: a survey kit packed in its crate (js/game/survey-kits.js). Spawned from the phone's Items app; load it with E beside a vehicle, set it up by holding E."
+  },
+  {
    "id": "cargo_plane",
    "name": "Big Sky Lifter",
    "type": "plane",

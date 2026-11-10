@@ -22,6 +22,7 @@ import { createThumbs } from './thumbs.js';
 import { addShopSigns } from './shop-signs.js';
 import { findSummonSpot, blockersNear } from '../game/summon-spot.js';
 import { jobTable } from '../game/jobs/registry.js';
+import { surveyGrid } from '../game/survey.js';
 import { moonJobSites } from '../game/jobs/moon.js';
 
 const Q = new URLSearchParams(location.search);
@@ -52,6 +53,8 @@ async function buildWorld(seed, progress = () => {}, map = 'classic') {
   await new Promise(r => setTimeout(r, 0));
   world = await generateWorldAsync({ seed, map }, f => progress(0.05 + f * 0.5));   // in a worker (falls back to the page)
   worldSeed = seed; worldMap = map;
+  // M10: the survey grid the kit rules judge spots on (the room in this page reads it from the sites; online the server builds its own)
+  if (map === 'county' && world.sites && !world.sites.surveyGrid) world.sites.surveyGrid = surveyGrid(world);
   progress(0.55);
   scene = new THREE.Scene();
   view = null;

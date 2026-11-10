@@ -53,7 +53,24 @@ export function cleanProfile(x) {
   if (x.stats && typeof x.stats === 'object') for (const [k, v] of Object.entries(x.stats).slice(0, 60)) if (KEY.test(k) && Number.isFinite(v)) p.stats[k] = v;
   p.seen.jobs = idList(x.seen?.jobs, 200, KEY);
   const cities = idList(x.seen?.cities, 40, KEY); if (cities.length) p.seen.cities = cities;
+  const sites = cleanSites(x.sites); if (sites.length) p.sites = sites;
   return p;
+}
+/**
+ * M10: the survey kits a player has set up, kept so they stand there next session (js/game/jobs/survey.js):
+ * [{ id, kit, place, p: [x, y, z], yaw, q, paid, at }]. At most 40; anything malformed is dropped.
+ */
+export function cleanSites(v) {
+  const out = [], ids = new Set();
+  for (const s of Array.isArray(v) ? v : []) {
+    if (out.length >= 40) break;
+    if (!s || !Number.isInteger(s.id) || s.id < 1 || ids.has(s.id) || !KEY.test(s.kit) || !KEY.test(s.place)) continue;
+    if (!Array.isArray(s.p) || s.p.length !== 3 || !s.p.every(n => Number.isFinite(n) && Math.abs(n) < 1e5)) continue;
+    ids.add(s.id);
+    out.push({ id: s.id, kit: s.kit, place: s.place, p: s.p.map(n => Math.round(n * 100) / 100), yaw: Number.isFinite(s.yaw) ? Math.round(s.yaw * 1000) / 1000 : 0,
+      q: Number.isFinite(s.q) ? Math.max(0, Math.min(1, s.q)) : 0, paid: !!s.paid, at: Number.isFinite(s.at) ? s.at : 0 });
+  }
+  return out;
 }
 
 /**

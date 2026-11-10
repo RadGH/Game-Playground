@@ -149,20 +149,24 @@
       ]
     },
     {
-      "id": "survey", "name": "Survey", "place": "county", "where": "Highgate survey office",
+      "id": "survey", "name": "Survey", "place": "county", "where": "Highgate Survey Office",
       "vehicles": ["trail_jeep", "army_truck", "helicopter", "quad", "dune_buggy"],
-      "blurb": "Carry a survey kit to a place that suits it, set it up, and drive back to the office.",
+      "blurb": "Buy a survey kit at a Supply store, carry its crate to a spot that suits it, set it up, then drive back to the Survey Office to report.",
+      "_doc": "M10 (js/game/jobs/survey.js, pure rules js/game/survey.js, kits js/game/survey-kits.js). A kit set up at a good spot pays at the Survey Office: (kit.pay.base + kit.pay.per_km x km from the office) x (0.75 + 0.5 x spot quality), once per set-up kit. level.need = { kits: { <kitId>: n }, apart? } counted over the player's REPORTED kits still standing; level.pay = the bonus when it is first met (at the office).",
       "pay": { "base": 100, "per_km": 30 },
       "levels": [
-        { "n": 1, "title": "Weather mast", "goal": "Set up a weather mast somewhere high" },
-        { "n": 2, "title": "Seismic probe", "goal": "Set up a seismic probe on flat rock" },
-        { "n": 3, "title": "Radar dish", "goal": "Set up a radar dish with a clear view, far from the others" },
-        { "n": 4, "title": "Field lab", "goal": "Set up a field lab in the giant forest" },
-        { "n": 5, "title": "Network", "goal": "Have one of every kit running at once" }
+        { "n": 1, "title": "First reading", "goal": "Set up a Weather Mast somewhere high, then report at the Survey Office", "pay": 150, "need": { "kits": { "weather_mast": 1 } } },
+        { "n": 2, "title": "Quiet ground", "goal": "Set up a Seismic Probe on flat ground far from the roads, and report it", "pay": 220, "need": { "kits": { "seismic_probe": 1 } } },
+        { "n": 3, "title": "Three masts", "goal": "Have three Weather Masts reported at once, each 400 m from the others", "pay": 320, "need": { "kits": { "weather_mast": 3 }, "apart": 400 } },
+        { "n": 4, "title": "Radar network", "goal": "Have two Radar Dishes reported on two hilltops", "pay": 450, "need": { "kits": { "radar_dish": 2 } } },
+        { "n": 5, "title": "Field lab", "goal": "Set up a Field Lab by water or in the Elderwood, and report it", "pay": 550, "need": { "kits": { "field_lab": 1 } } },
+        { "n": 6, "title": "Full survey", "goal": "Have one of every kit reported at once, a Signal Relay too", "pay": 1000, "need": { "kits": { "weather_mast": 1, "seismic_probe": 1, "radar_dish": 1, "field_lab": 1, "signal_relay": 1 } } }
       ],
       "upgrades": [
-        { "id": "survey_quick_setup", "name": "Quick setup", "cost": 700, "effect": "Kits set up in half the time" },
-        { "id": "survey_scanner", "name": "Site scanner", "cost": 900, "effect": "The phone map shows good spots for a kit" }
+        { "id": "survey_quick_setup", "name": "Quick setup", "cost": 700, "effect": "Kits unfold in half the time" },
+        { "id": "survey_scanner", "name": "Site scanner", "cost": 900, "effect": "The map and minimap mark good spots for the kit you carry" },
+        { "id": "survey_twin_crates", "name": "Second crate slot", "cost": 800, "effect": "Have two kit crates out at once — carry two kits on one trip" },
+        { "id": "survey_long_sling", "name": "Long sling", "cost": 1100, "effect": "The helicopter's sling rope is 16 m instead of 6 m: hook and drop crates from higher up" }
       ]
     },
     {

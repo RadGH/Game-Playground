@@ -34,6 +34,7 @@ import { createAccounts } from '../../knockabout/server/accounts.js';
 import { createProfileStore } from './profiles.mjs';
 import { MAX_FRAME, STATE_HZ } from '../js/net/protocol.js';
 import { vehicleTable } from '../js/net/room-core.js';
+import { surveyGrid } from '../js/game/survey.js';
 import { moonJobSites } from '../js/game/jobs/moon.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), GAME = resolve(HERE, '..'), PLAY = resolve(GAME, '..', '..');
@@ -98,6 +99,8 @@ async function sitesFor(seed, map = 'classic') {
       // M9's skydiving referee reads these too (it had nothing to referee online without them)
       airport: w.sites?.airport ? { y: w.sites.airport.y, apron: w.sites.airport.apron, jumpPoint: w.sites.airport.jumpPoint } : null,
       skyTargets: w.sites?.skyTargets || null, plateau: w.sites?.plateau || null,
+      // M10: the survey grid (8 m: heights, road + water distance, ground, the Survey Office) the kit referee judges spots on
+      surveyGrid: w.map === 'county' ? surveyGrid(w) : null,
       places: (w.sites?.places || []).map(p => ({ id: p.id, kind: p.kind, city: p.city, name: p.name, x: p.x, z: p.z, ...(p.yard ? { yard: p.yard } : {}) })) }; }
     catch (e) { log('worldgen.error', { seed, msg: String(e?.message || e).slice(0, 300) }); }
     // M12: the Moon's job sites (samples, ramps, yards, survey spots) for the Moon Work referee — the same seed's Moon

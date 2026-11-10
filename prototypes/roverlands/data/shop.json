@@ -94,5 +94,11 @@
   { "id": "decor:waterskin", "name": "Water bottle", "price": 20 }
  ],
  "items": [],
- "kits": []
+ "kits": [
+  { "id": "weather_mast", "name": "Weather Mast", "price": 150, "note": "Survey kit: stands high up. Spawn its crate from the phone's Items app" },
+  { "id": "seismic_probe", "name": "Seismic Probe", "price": 400, "note": "Survey kit: flat ground far from the roads" },
+  { "id": "signal_relay", "name": "Signal Relay", "price": 600, "note": "Survey kit: on a rise, far out from the Survey Office" },
+  { "id": "radar_dish", "name": "Radar Dish", "price": 700, "note": "Survey kit: a hilltop with a clear view, far from other dishes" },
+  { "id": "field_lab", "name": "Field Lab", "price": 900, "note": "Survey kit: by water, or in the Elderwood" }
+ ]
 }

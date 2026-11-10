@@ -842,6 +842,8 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
       const e = putDown({ ...o, place }, kind, p, yaw, { spawnedBy: 0, jobVeh: job, ...(noSeat ? { noSeat: true } : {}) });
       syncEnts(); return e.id;
     },
+    // M10: a referee changed a live profile (the survey's set-up kits): keep it, tell the player
+    saveProfile(pid) { const p = players.get(pid); if (!p?.profile) return; store.changed(p.profileKey); to(pid, profileMsg(p, { why: 'sites' })); },
     remove(id) { const e = ents.get(id); if (!e?.jobVeh) return false; for (const q of players.values()) if (q.seat?.[0] === id) clearSeat(q); ents.delete(id); syncEnts(); return true; },
   } });
   makeParked();

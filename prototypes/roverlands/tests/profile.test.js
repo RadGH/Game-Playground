@@ -42,7 +42,7 @@ test('the shop: every released vehicle has a price, the rocket costs most, cloth
   assert.equal(Math.min(...cars.map(r => r.price)), price('sedan'), 'the sedan is the cheapest car');
   for (const r of SHOP.clothes) { const [slot, id] = r.id.split(':'); assert.ok(partIds(slot).includes(id), 'a real part: ' + r.id); }
   for (const c of START_CLOTHES) assert.equal(price(c), 0, 'starting clothes are in the wardrobe at no cost: ' + c);
-  assert.deepEqual(SHOP.items, []); assert.deepEqual(SHOP.kits, []);
+  assert.deepEqual(SHOP.items, []); assert.ok(SHOP.kits.length >= 5 && SHOP.kits.every(k => k.price > 0), 'M10: the survey kits are for sale');
 });
 
 test('buying: priced by the shop, gold taken once, owned for good, refusals say why', () => {

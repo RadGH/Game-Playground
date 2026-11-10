@@ -148,7 +148,7 @@ export const CLIENT_MSGS = Object.freeze({
   // ---- Expansion 1 M6: a job step for the job referee (js/net/jobs-core.js; docs/EXPANSION-1.md "Jobs")
   //      id = the job, step = what was done (farming: cut / plant / water / refill / sell / sync), cells = the field cells
   //      worked, veh = the machine that did it, to = where the crop went (a towed produce trailer), p = where, n / on spare
-  job:     { fields: { id: 'str:24', step: 'str:16', cells: '?ids:400', veh: '?id', to: '?id', p: '?v3', n: '?int', on: '?bool' }, rate: 14, burst: 28 },
+  job:     { fields: { id: 'str:24', step: 'str:16', cells: '?ids:400', veh: '?id', to: '?id', p: '?v3', n: '?int', on: '?bool', kit: '?str:24' }, rate: 14, burst: 28 },     // kit (M10): a survey kit id
 });
 
 function typeOk(v, type) {

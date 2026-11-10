@@ -78,6 +78,9 @@ const SHOP_LETTER = { dealer: 'D', outfitter: 'O', supply: 'S' };
 export const SPOT_COLORS = { sell: '#d9c45a', water: '#5aa7e8', jump: '#f0973a', target: '#e8505b',     // M9: Jump Point, landing rings
   camp: '#e0503a', campDone: '#7d8790', garage: '#b8c2cc' };                                                // M8: raider camps (grey = cleared), the gate garage
 const SPOT_LETTER = { sell: 'M', water: 'W', jump: 'J', target: 'T', camp: 'R', campDone: 'R', garage: 'G' };
+// M7: a fire, a patient, the hospitals, the runaway, a wreck, the tow yards, a load's destination, parcel stops
+Object.assign(SPOT_COLORS, { fire: '#ff6a2a', patient: '#ff4d6d', hospital: '#ff4d6d', runaway: '#4d8dff', wreck: '#c8a24a', yard: '#c8a24a', dest: '#8fd05a', stop: '#f2d04a' });
+Object.assign(SPOT_LETTER, { fire: 'F', patient: '+', hospital: 'H', runaway: '!', wreck: 'X', yard: 'Y', dest: 'D', stop: 'P' });
 function glyph(c, x, y, kind, color, letter = '') {
   c.save(); c.translate(x, y); c.lineWidth = 2; c.strokeStyle = '#101418';
   if (kind === 'flag') { c.fillStyle = '#ff3b3b'; c.beginPath(); c.moveTo(-3, 8); c.lineTo(-3, -9); c.lineTo(8, -5); c.lineTo(-3, -1); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-3, 8); c.lineTo(-3, -9); c.stroke(); }

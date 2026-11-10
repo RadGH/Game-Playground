@@ -28,6 +28,7 @@ import { createSkyPlay } from './sky-play.js';
 import { createSkyHud } from '../client/sky-hud.js';
 import { createSpacePlay } from './space-play.js';
 import { createCombatPlay } from './combat-play.js';
+import { createWorkPlay } from './work-play.js';
 import { avatarOf } from '../../../knockabout/js/client/look.js';
 
 const INTERP_MS = 120;
@@ -81,6 +82,9 @@ export async function createSession(o) {
   try { if (world.sites?.rustwild?.camps?.length && !spectate) combat = createCombatPlay({ THREE, scene, world, net, phys, defOf: k => defOf[k] || null, enhance, sounds, toast: t => toast(t),
     S: { ents, mySeat: () => mySeat, walker: () => walker, health, teleport: (x, z) => teleport(x, z), keys: input.keys, tipped: () => tipped,
       shoot: (p, d, kind, id) => { spawnShot(p, d, true, kind); net.send({ t: 'fire', id, p: p.map(r2), d: d.map(v => Math.round(v * 1000) / 1000), kind }); sounds?.play('shot', { at: { x: p[0], y: p[1], z: p[2] } }); } } }); } catch (e) { console.warn('[roverlands] combat', e); }
+  // M7: the emergency + haul jobs — fire, ambulance, patrol, tow, haul (js/game/work-play.js; County only)
+  let work = null;
+  try { if (world.sites?.jobSpots && !spectate) work = createWorkPlay({ THREE, scene, world, net, enhance, sounds, toast: t => toast(t), jobs: o.jobs, S: { ents, mySeat: () => mySeat, walker: () => walker, towedEnt: A => towedEnt(A) } }); } catch (e) { console.warn('[roverlands] work', e); }
   /** A landing on foot at v m/s (into the ground): fall damage, knocked down / out (forgiving: never gold or progress). */
   function landed(v) {
     const r = health.land(v); if (!r) return;
@@ -110,7 +114,8 @@ export async function createSession(o) {
     return { p: [p.x, world.heightAt(p.x, p.z) + restLift(def), p.z], yaw: p.yaw || 0 };
   }
   async function addEnt(row) {
-    const def = sky?.defFor(row, defOf[row.kind]) || defOf[row.kind];     // M9: my own glider may carry an upgrade
+    const def0 = sky?.defFor(row, defOf[row.kind]) || defOf[row.kind];     // M9: my own glider may carry an upgrade
+    const def = work?.defFor(row, def0) || def0;                          // M7: a patrol car's own engine (Pursuit engine)
     if (!def) return;
     const E = { id: row.id, kind: row.kind, def, owner: row.owner, seats: row.seats.slice(), idle: row.idle, pad: row.pad, buf: [], model: null, veh: null, acts: { ...(row.acts || {}) } };
     ents.set(row.id, E);
@@ -189,7 +194,7 @@ export async function createSession(o) {
   function hitchPress(A) {
     if (A.veh.towing) { const t = A.veh.unhitch(); const T = t && [...ents.values()].find(X => X.veh === t); toast(`Unhitched the ${T?.def.name || 'trailer'}`); return; }
     const T = nearestTrailer(A);
-    if (!T) { toast('Back up to a trailer\'s tongue first'); return; }
+    if (!T) { if (work?.winch(A)) return; toast('Back up to a trailer\'s tongue first'); return; }     // M7: the tow truck's winch
     if (T.veh.local) doHitch(A, T); else { pendingHitch = { from: A.id, to: T.id }; net.send({ t: 'own', id: T.id }); }
   }
 
@@ -445,6 +450,7 @@ export async function createSession(o) {
   net.on('job', m => farm?.onMsg(m));
   net.on('job', m => sky?.onMsg(m));
   net.on('job', m => combat?.onMsg(m));
+  net.on('job', m => work?.onMsg(m));
   net.on('toast', m => toast(m.text));
   net.on('deny', m => { if (m.what === 'seat') { pendingSeat = null; toast(m.why || 'That seat is taken.'); } });
   const nameOf = pid => people.get(pid)?.name || net.room?.players?.find(p => p.pid === pid)?.name || 'Someone';
@@ -508,7 +514,7 @@ export async function createSession(o) {
       m.position.set(...p);
       scene.add(m);
       const sp = K.speed * (1 - Math.random() * (n > 1 ? 0.15 : 0));
-      shots.push({ p: [...p], v: [dd[0] * sp, dd[1] * sp, dd[2] * sp], m, life: K.life, mine, K, kind });
+      shots.push({ p: [...p], v: [dd[0] * sp, dd[1] * sp, dd[2] * sp], m, life: (mine && K.wet && work?.waterLife()) || K.life, mine, K, kind });     // M7: the cannon's reach
     }
   }
   function stepShots(dt) {
@@ -524,6 +530,7 @@ export async function createSession(o) {
       if (hit && s.K.blast) { if (s.mine) combat?.shellLanded(hit.point); else combat?.fx.boom(hit.point, 1); }
       const water = !hit && world.waterAt?.(s.p[0], s.p[2]);
       if (hit || (s.life -= dt) <= 0 || (water != null && s.p[1] < water)) {
+        if (s.mine && s.K.wet) work?.water(hit ? hit.point : s.p);       // M7: where my water landed (a fire?)
         if (hit && s.mine) shotHit(hit, d, s.K);
         if (hit) view?.[s.K.wet ? 'splash' : 'dust']?.(hit.point[0], hit.point[1], hit.point[2], s.K.wet ? 0.3 : (world.surfaceAt?.(hit.point[0], hit.point[2])?.id ?? 1), s.K.blast ? 1 : 0.6);
         if (hit && s.K.blast) { sounds?.play('crash', { at: { x: hit.point[0], y: hit.point[1], z: hit.point[2] } }); for (let k = 0; k < 6; k++) view?.dust?.(hit.point[0] + (Math.random() - 0.5) * 3, hit.point[1], hit.point[2] + (Math.random() - 0.5) * 3, 1, 1); }
@@ -599,7 +606,7 @@ export async function createSession(o) {
         else {
           const ns = nearestSeat(walker.feet);
           if (ns) { pendingSeat = [ns.E.id, ns.i]; net.send({ t: 'seat', id: ns.E.id, seat: ns.i }); }
-          else { const np = nearestProp(walker.feet); if (np) { if (np.owner === me) pickUp(np); else { pendingPick = np.id; net.send({ t: 'own', id: np.id }); } } else (sky?.nearSpot(walker.feet) || space?.nearSpot(walker.feet) || o.nearSpot?.(walker.feet))?.use(); }
+          else { const np = nearestProp(walker.feet); if (np) { if (np.owner === me) pickUp(np); else { pendingPick = np.id; net.send({ t: 'own', id: np.id }); } } else (sky?.nearSpot(walker.feet) || space?.nearSpot(walker.feet) || work?.nearSpot(walker.feet) || o.nearSpot?.(walker.feet))?.use(); }
         }
       }
       if (carrying?.def.jetpack) carrying.veh.flame = walker.thrusting;
@@ -676,6 +683,7 @@ export async function createSession(o) {
     }
 
     // ---- physics
+    work?.control(dt);                    // M7: the runaway's driver, the winch, a towed wreck's brakes
     const n = phys.step(dt);
     stat.ticks += n;
     if (n) bumpRemotes();
@@ -730,6 +738,7 @@ export async function createSession(o) {
     // ---- farming (M6): the machine I drive (and what it tows) works the fields; selling, filling the tank
     farm?.frame(dt, { E, seat: mySeat?.[1] ?? null, towed: E ? towedEnt(E) : null, ents });
     combat?.frame(dt, s);                 // M8: the border, my forward gun, the repair kit, waking up at the gate garage
+    work?.frame(dt, s);                   // M7: loading, jolts, drop-offs, refills, runaway hits, the station signs
     cutT += dt;
     if (cutQueue.length && (cutT > 0.3 || cutQueue.length >= 380)) { cutT = 0; while (cutQueue.length) net.send({ t: 'cut', cells: cutQueue.splice(0, 400) }); }
 
@@ -857,6 +866,7 @@ export async function createSession(o) {
     skyHud?.update({ sky: sky?.hud() || null, hp: health.shown ? health.hp : null, down: health.state, wait: health.wait });
     wheat?.update(camera.position);
     farm?.update(camera);
+    work?.update(camera, dt);             // M7: flames, smoke, beacons, patients, strips
     combat?.update(camera, dt);
     frame.jumpWas = jumpWasNow;
     frame.gasWas = s.gas;
@@ -953,7 +963,7 @@ export async function createSession(o) {
       else if (carrying) hint = carrying.def.jetpack ? 'Take off the jetpack' : `Put down the ${carrying.def.name} (Shift: throw)`;
       else { const np = nearestProp(walker.feet); if (np) hint = np.def.jetpack ? 'Put on the jetpack' : `Pick up the ${np.def.name}`; }
       if (!hint) { const nd = nearestDoor(walker.feet); if (nd) hint = `F — ${nd.E.acts['door_' + nd.name] ? 'Close' : 'Open'} the ${nd.name === 'rear' ? 'back doors' : nd.name}`; }
-      if (!hint) hint = sky?.nearSpot(walker.feet)?.hint || space?.nearSpot(walker.feet)?.hint || o.nearSpot?.(walker.feet)?.hint || null;      // a shop door (M4: js/client/main.js)
+      if (!hint) hint = sky?.nearSpot(walker.feet)?.hint || space?.nearSpot(walker.feet)?.hint || work?.nearSpot(walker.feet)?.hint || o.nearSpot?.(walker.feet)?.hint || null;      // a shop door (M4: js/client/main.js)
     } else if (E) hint = seat.act === 'tow_work' ? (() => { const T = towedEnt(E); return T?.def.work ? `Fire: ${T.acts[T.def.work] ? WORK_OFF[T.def.work] : WORK_ON[T.def.work]} · T — Unhitch` : hitchNear === 'on' ? 'T — Unhitch the trailer' : hitchNear ? `T — Hitch the ${hitchNear.def.name}` : 'Space / Shift — mower up / down'; })()
       : seat.act && ACT_HINT[seat.act] ? `Fire: ${ACT_HINT[seat.act](!!E.acts[seat.act])}`
       : seat.act ? `Fire: ${seat.act === 'siren' ? 'siren and lights' : seat.act} ${E.acts[seat.act] ? 'off' : 'on'}` : mySeat[1] === 0 ? (hitchNear === 'on' ? 'T — Unhitch the trailer' : hitchNear ? `T — Hitch the ${hitchNear.def.name}` : null) : seat.gun ? 'Gunner — aim and fire' : 'Passenger — look around';
@@ -962,6 +972,8 @@ export async function createSession(o) {
     if (E && space) { const h = space.seatHint(E, mySeat[1]); if (h !== undefined) hint = h; }      // M11: rocket / pod words
     const fh = farm?.hud({ E, seat: mySeat?.[1] ?? null, towed: E ? towedEnt(E) : null, feet: walker?.feet }) || null;
     if (fh?.hint) hint = fh.hint;
+    const jh = work?.hud({ E, seat: mySeat?.[1] ?? null, feet: walker?.feet }) || null;     // M7: my call + what to do next
+    if (jh?.hint && (!hint || !fh?.hint)) hint = jh.hint;
     const ch = combat?.hud() || null;     // M8: a wreck says so; the forward gun says how to fire it
     if (ch?.hint && (!hint || /wrecked/.test(ch.hint))) hint = ch.hint;
     if (health.down && !mySeat) hint = null;     // M9: knocked down, nothing to press
@@ -977,7 +989,7 @@ export async function createSession(o) {
       speed: E ? Math.abs(E.veh.forwardSpeed()) : walker ? Math.hypot(walker.vel[0], walker.vel[2]) : 0,
       kmh: E ? Math.round((E.def.type === 'rocket' || E.def.type === 'pod' ? E.veh.speed() : Math.abs(E.veh.forwardSpeed())) * 3.6) : null,   // M11: up is speed too
       vehicle: E?.def.name || null, role: seat?.role || null, gun: !!(seat?.gun || (E && combat && mySeat?.[1] === 0 && combat.hud().hint === 'Fire: forward gun')), boost: E?.def.engine.boost ? E.veh.boostFuel : null,
-      hint, hitch: !!hitchNear, tipped, flag, run, grain: E?.def.harvest && !farm ? grain : null, farm: fh?.line || null, spots: [...(farm?.spots() || []), ...(combat?.spots() || [])], runClock: run?.phase === 'go' && run.startedAt ? (net.serverNow() - run.startedAt) : run?.time ?? null,
+      hint, hitch: !!hitchNear || !!jh?.hitch, tipped, flag, run, grain: E?.def.harvest && !farm ? grain : null, farm: jh?.line || fh?.line || null, spots: [...(farm?.spots() || []), ...(combat?.spots() || []), ...(work?.spots() || [])], runClock: run?.phase === 'go' && run.startedAt ? (net.serverNow() - run.startedAt) : run?.time ?? null,
       hp: health.shown ? health.hp : null, sky: sky?.hud() || null, skySpots: sky?.spots() || null,
       markers, toasts: toasts.filter(t => performance.now() - t.at < 4000).map(t => t.text),
       camYaw: cam.yaw, me: walker ? walker.feet : null, device: lastDev, mode: net.room?.mode, carrying: flag?.state === 'carried' && flag.by === me,
@@ -987,7 +999,7 @@ export async function createSession(o) {
   function debug() {
     return { me, seat: mySeat, ents: [...ents.values()].map(E => ({ id: E.id, kind: E.kind, owner: E.owner, local: E.veh.local, seats: E.seats, p: Object.values(E.veh.rb.translation()).map(v => Math.round(v * 10) / 10), yaw: Math.round(yawOf(E.veh.rb.rotation()) * 100) / 100, up: Math.round(qrot(E.veh.rb.rotation(), { x: 0, y: 1, z: 0 }).y * 100) / 100, speed: Math.round(E.veh.speed() * 10) / 10 })),
       walker: walker ? { feet: walker.feet.map(v => Math.round(v * 100) / 100), anim: walker.anim, on: walker.platform?.id ?? null } : null,
-      flag, run, broken: brokenSet.size, ticks: stat.ticks, sent: stat.sent, sky: sky?.debug() || null, space: space?.debug() || null, place: o.arrive?.place || null, health: { hp: health.hp, state: health.state }, people: people.size, farm: farm?.debug() || null, combat: combat?.debug() || null };
+      flag, run, broken: brokenSet.size, ticks: stat.ticks, sent: stat.sent, sky: sky?.debug() || null, space: space?.debug() || null, place: o.arrive?.place || null, health: { hp: health.hp, state: health.state }, people: people.size, farm: farm?.debug() || null, combat: combat?.debug() || null, work: work?.debug() || null };
   }
   function dispose() {
     for (const id of [...ents.keys()]) removeEnt(id);
@@ -1001,10 +1013,11 @@ export async function createSession(o) {
     wheat?.dispose();
     farm?.dispose();
     combat?.dispose();
+    work?.dispose();
   }
   /** Tests / debug: put me (on foot) somewhere. */
   function teleport(x, z) { if (mySeat) standUp(true); walker?.enable([x, world.heightAt(x, z) + 0.2, z]); }
-  return { phys, frame, hud, debug, dispose, cam, teleport, ents, people, get sky() { return sky; }, get farm() { return farm; }, get space() { return space; }, health, get combat() { return combat; }, get mySeat() { return mySeat; }, get walker() { return walker; }, standUp, toast,
+  return { phys, frame, hud, debug, dispose, cam, teleport, ents, people, get sky() { return sky; }, get farm() { return farm; }, get space() { return space; }, health, get combat() { return combat; }, get work() { return work; }, get mySeat() { return mySeat; }, get walker() { return walker; }, standUp, toast,
     /** M4 (the phone's Garage): how high a vehicle's middle rests above the ground, and its definition. */
     restLift: kind => (defOf[kind] ? restLift(defOf[kind]) : 1), defOf: kind => defOf[kind] || null };
 }

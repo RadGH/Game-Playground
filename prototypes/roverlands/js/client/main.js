@@ -217,7 +217,7 @@ function frame() {
     const KEYS = ownKey === 'T' ? HITCHNAME : SWAPNAME;
     // a hint that starts with its own control ("Fire: …", "Shift — …") or is just news ("Tank empty — …", "Selling…")
     // is not an E action: say the fire button for this device, or nothing (M6 farming hints)
-    const own = hd.hint && /^(Fire|Shift|Space|Tank|Field|Filling|Selling|Stop)\b/.test(hd.hint);
+    const own = hd.hint && /^(Fire|Shift|Space|Tank|Field|Filling|Selling|Stop|Too|Loading|Ram|Winching|Bring)\b/.test(hd.hint);
     const text = !hd.hint ? null : ownKey ? `${KEYS[hd.device] || ownKey} — ${hd.hint.slice(4)}` : own ? hd.hint.replace(/^Fire:/, `${FIRENAME[hd.device] || 'Fire'} —`) : `${KEYNAME[hd.device] || 'E'} — ${hd.hint}`;
     ui.hud.seatHint(text);
     ui.touch.mode(hd.role === 'driver' ? (hd.gun ? 'drivegun' : 'drive') : hd.role === 'gunner' ? 'gunner' : hd.role ? 'passenger' : 'foot');   // M8: a driver with a gun (tank, hover tank, Second gun mount) gets FIRE

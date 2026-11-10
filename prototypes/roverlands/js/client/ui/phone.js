@@ -36,6 +36,10 @@ const gold = n => `<span class="rl-coin" aria-hidden="true"></span>${Number(n ||
 const clock = () => { const d = new Date(); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 // jobs you can play now (M6+) and the line the Start button adds to the pin toast
 const PLAYABLE = { farming: 'The farm\'s tractors wait in the yard — follow the pin.' };
+// M7: the emergency + haul jobs — Start also takes a call at once (the room places it; the pin goes to the station
+// where the job's vehicle waits, and on to the call once it comes in)
+const CALLS = { fire: 'A fire truck waits at the fire station.', ambulance: 'An ambulance waits at the hospital.', patrol: 'A patrol car waits at the garage.',
+  tow: 'A tow truck waits at the tow yard.', haul: 'Trucks and vans wait at the freight depot.' };
 const SLOT_NAMES = { hat: 'Hats', top: 'Tops', bottom: 'Bottoms', shoes: 'Shoes', cape: 'Scarves + packs', accessory: 'Glasses + more', decor: 'Extra gear' };
 
 /** A vehicle picture: the real model's thumbnail when it comes, a colour card with its initials until then. */
@@ -174,6 +178,7 @@ export function openPhone({ layers, nav, ctx, app = 'home' }) {
       // jobs with a referee in the room (js/net/jobs-core.js REFEREES) are playable; the rest say so
       if (!s) return ctx.toast('This job has no place on this map yet.');
       if (PLAYABLE[j.id]) return ctx.toast(`Pin set: ${s.name}. ${PLAYABLE[j.id]}`);
+      if (CALLS[j.id]) { ctx.send({ t: 'job', id: j.id, step: 'start' }); return ctx.toast(`Pin set: ${s.name}. ${CALLS[j.id]}`); }
       return ctx.toast(`Pin set: ${s.name}. The job itself opens in a later update.`);
     }
     const up = t.closest('[data-upgrade]');

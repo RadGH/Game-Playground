@@ -11,7 +11,7 @@
 // STOPPING IT: each hit from a patrol vehicle with its siren on fills the runaway's stop meter by the strength of the
 // hit (capped per hit); being boxed in (slow, a patrol vehicle right beside it) fills it too. At 100 it pulls over.
 //   pay = base + per_speed × max(0, 120 − seconds the chase took)     to everyone who hit it, their passengers, 30 m
-// Stinger strip (upgrade): H in a patrol car drops a strip behind you; a runaway driving over it slows to 60% for the
+// Stinger strip (upgrade): T / HITCH in a patrol car drops a strip behind you; a runaway driving over it slows to 60% for the
 // rest of the chase and its meter jumps by SPIKE_HIT. One strip down at a time, one every SPIKE_EVERY s.
 //
 // Wire (client -> room): start · hit { veh: runaway, to: patrol vehicle, n: strength 1..40 } · spike { p } · spiked

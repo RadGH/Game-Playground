@@ -1,0 +1,43 @@
+:root { --ink: #2b1d10; --paper: #f6ead2; --gold: #e8b64a; --gold-d: #a8761c; --leaf: #3f7d32; --sky: #9fd2e8; --shadow: rgba(30, 18, 6, .45); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd2e8; font-family: Spectral, Georgia, serif; color: var(--ink); touch-action: none; -webkit-user-select: none; user-select: none; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+button { font: 600 16px Spectral, Georgia, serif; min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 2px solid var(--gold-d); background: #fff6e0; color: var(--ink); cursor: pointer; }
+button.primary { background: linear-gradient(#f7cf6a, #d99a2b); border-color: #8a5a10; color: #2a1600; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.screen { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: radial-gradient(ellipse at 50% 40%, rgba(255,240,200,.35), rgba(40,60,30,.55)); z-index: 5; }
+.screen[hidden] { display: none; }
+.title-card { width: min(420px, 100%); background: var(--paper); border: 3px solid var(--gold-d); border-radius: 18px; padding: 22px 20px; box-shadow: 0 10px 40px var(--shadow); text-align: center; }
+.title-card h1 { font: 800 44px Cinzel, serif; margin: 0; color: #7a3e10; letter-spacing: 1px; text-shadow: 0 2px 0 #f7d68a; }
+.tag-line { margin: 4px 0 16px; }
+.field { display: grid; gap: 4px; text-align: left; font-weight: 600; }
+input { font: 16px Spectral, serif; min-height: 44px; padding: 8px 12px; border: 2px solid var(--gold-d); border-radius: 10px; background: #fffaf0; }
+.look-row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 14px; gap: 8px; }
+.btns { display: flex; gap: 10px; justify-content: center; }
+.btns.col { flex-direction: column; }
+.join-row { display: flex; gap: 8px; } .join-row input { flex: 1; text-transform: uppercase; letter-spacing: 4px; text-align: center; min-width: 0; }
+.small-btns { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+.small-btns button { font-size: 14px; }
+.msg { min-height: 1.2em; color: #9a2a10; margin: 8px 0 0; }
+body.no-server .online-only { display: none; }
+#tags { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+.tag { position: absolute; left: 0; top: 0; font: 600 13px Spectral, serif; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; white-space: nowrap; }
+.tag.me { color: #ffe08a; }
+#hud { position: fixed; left: 12px; top: calc(10px + env(safe-area-inset-top)); z-index: 3; display: flex; gap: 8px; align-items: center; pointer-events: none; }
+.hud-area, .hud-code { background: rgba(30,20,8,.6); color: #fff1cf; padding: 6px 12px; border-radius: 999px; font: 600 14px Cinzel, serif; }
+.hud-code { pointer-events: auto; }
+.menu-btn { position: fixed; right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); z-index: 6; width: 48px; height: 48px; padding: 0; font-size: 22px; border-radius: 12px; background: rgba(255,246,224,.92); }
+.menu-btn .dot { position: absolute; right: 6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #e2382c; }
+.modal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(20,12,4,.5); }
+.modal .panel { width: min(440px, 100%); max-height: calc(100% - 20px); overflow: auto; background: var(--paper); border: 3px solid var(--gold-d); border-radius: 16px; padding: 18px; box-shadow: 0 10px 40px var(--shadow); }
+.modal h2 { font: 800 24px Cinzel, serif; margin: 0 0 12px; color: #7a3e10; }
+.menu-list { display: grid; gap: 8px; }
+.report textarea { width: 100%; min-height: 120px; font: 16px Spectral, serif; padding: 10px; border: 2px solid var(--gold-d); border-radius: 10px; margin: 10px 0; }
+.report .row { display: inline-flex; gap: 6px; align-items: center; margin-right: 12px; }
+.report .btns { justify-content: flex-end; margin-top: 10px; }
+.stick-zone { position: fixed; left: 0; bottom: 0; width: 50%; height: 55%; z-index: 3; display: none; touch-action: none; }
+.stick-zone.on { display: block; }
+.stick { position: absolute; width: 0; height: 0; opacity: 0; transition: opacity .15s; }
+.stick.on { opacity: 1; }
+.stick i { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; border: 3px solid rgba(255,255,255,.7); background: rgba(0,0,0,.18); }
+.stick b { position: absolute; left: -28px; top: -28px; width: 56px; height: 56px; border-radius: 50%; background: rgba(255,240,200,.9); }

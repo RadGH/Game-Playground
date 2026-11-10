@@ -255,7 +255,7 @@ the zone on the road in, "G" on the map) after 4 s, with full health. Its two Sc
 anyone's to take.
 
 **Five raider camps** ("R" on the map, grey once cleared), each with a **generator** (a box with two glowing coils and
-the raiders' banner) and its defenders — **turrets** (turn, wind up for a second, then lob a slow orange slug), **drones**
+the raiders' banner) and its defenders — **turrets** (up on scrap towers you can see over the shacks: they turn, wind up for a second, then lob a slow orange slug), **drones**
 (circle you at 28 m and fire pink darts) and **raider buggies** (Scrapper Buggies that chase to ~22 m, circle you and fire
 yellow bursts, and go home if led more than 260 m away). Every raider shot is slow and aimed at where you ARE, not where
 you will be: keep moving and most of them miss. A camp is **cleared** when every defender AND the generator are down

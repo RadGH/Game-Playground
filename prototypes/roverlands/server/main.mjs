@@ -34,6 +34,7 @@ import { createAccounts } from '../../knockabout/server/accounts.js';
 import { createProfileStore } from './profiles.mjs';
 import { MAX_FRAME, STATE_HZ } from '../js/net/protocol.js';
 import { vehicleTable } from '../js/net/room-core.js';
+import { moonJobSites } from '../js/game/jobs/moon.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), GAME = resolve(HERE, '..'), PLAY = resolve(GAME, '..', '..');
 const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : def; };
@@ -99,6 +100,8 @@ async function sitesFor(seed, map = 'classic') {
       skyTargets: w.sites?.skyTargets || null, plateau: w.sites?.plateau || null,
       places: (w.sites?.places || []).map(p => ({ id: p.id, kind: p.kind, city: p.city, name: p.name, x: p.x, z: p.z, ...(p.yard ? { yard: p.yard } : {}) })) }; }
     catch (e) { log('worldgen.error', { seed, msg: String(e?.message || e).slice(0, 300) }); }
+    // M12: the Moon's job sites (samples, ramps, yards, survey spots) for the Moon Work referee — the same seed's Moon
+    if (map === 'county' && sites.home) { try { sites.moon = moonJobSites(worldgen.generateWorld({ seed, map: 'moon' })); } catch (e) { log('worldgen.error', { seed, map: 'moon', msg: String(e?.message || e).slice(0, 300) }); } }
     log('world.sites', { seed, map, ms: Date.now() - t0, flags: sites.flags?.length || 0, pads: sites.pads?.length || 0 });
   }
   if (sites.home) sitesCache.set(key, sites);

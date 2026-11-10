@@ -166,19 +166,26 @@
       ]
     },
     {
-      "id": "moon", "name": "Moon Work", "place": "moon", "where": "Greyhollow Base", "hidden": "Requires: launch the rocket", "reveal": "launch_rocket",
+      "id": "moon", "name": "Moon Work", "place": "moon", "where": "Greywatch Base on the Moon", "hidden": "Requires: launch the rocket", "reveal": "launch_rocket",
       "vehicles": ["moon_rover"],
-      "blurb": "Sample runs, kits on the Moon, crater jumps and supply runs to the base.",
-      "pay": { "base": 200, "per_km": 80 },
+      "blurb": "Sample runs, crater jumps, supply runs to Farside and survey kits on the Moon — all in the Crater Crawler.",
+      "_doc": "M12 (js/game/jobs/moon.js). Samples: (pay.sample + km x pay.per_km) x rarity (common 1, uncommon 1.6, rare 2.6 = a steep crater floor), km = site to the Sample Drop. Jumps: (jump.base + air s x jump.per_s + m x jump.per_m) x 1.5 upright + jump.ring in the landing ring; the same ramp within a minute pays half. Crates: (pay.crate + km x pay.crate_per_km) each. level.need: samples / rare / jump (m) / ring / crates + to (farside | greywatch) + round (a clean round trip) / kit (a survey kit set up on the Moon).",
+      "pay": { "sample": 30, "per_km": 70, "crate": 70, "crate_per_km": 80, "jump": { "base": 10, "per_s": 8, "per_m": 0.5, "ring": 50 } },
       "levels": [
-        { "n": 1, "title": "Rock samples", "goal": "Collect three rock samples and bring them to the base" },
-        { "n": 2, "title": "Crater jump", "goal": "Jump the rover 40 m across a crater" },
-        { "n": 3, "title": "Moon survey", "goal": "Set up a radar dish on the far rim" },
-        { "n": 4, "title": "Supply run", "goal": "Bring a supply crate from the landing site to the base without dropping it" }
+        { "n": 1, "title": "Rock samples", "goal": "Collect three glowing rock samples and bring them to the Sample Drop at Greywatch", "pay": 250, "need": { "samples": 3 } },
+        { "n": 2, "title": "Crater jump", "goal": "Jump the rover 40 m off a ramp", "pay": 300, "need": { "jump": 40 } },
+        { "n": 3, "title": "Supply run", "goal": "Take a supply crate from Greywatch to Farside Depot, over the rille and the ridge", "pay": 400, "need": { "crates": 1, "to": "farside" } },
+        { "n": 4, "title": "Moon survey", "goal": "Set up a survey kit at one of the Moon's survey spots", "pay": 500, "need": { "kit": 1 } },
+        { "n": 5, "title": "Deep find", "goal": "Bring a sample up from the floor of a steep crater (Orrin or Vandry)", "pay": 650, "need": { "rare": 1 } },
+        { "n": 6, "title": "Hole in one", "goal": "Jump into a crater and land upright inside its landing ring", "pay": 800, "need": { "ring": true } },
+        { "n": 7, "title": "There and back", "goal": "Supplies to Farside, ice cores back to Greywatch, without dropping a crate", "pay": 1000, "need": { "crates": 1, "to": "greywatch", "round": true } }
       ],
       "upgrades": [
-        { "id": "moon_big_wheels", "name": "Mesh wheels", "cost": 2000, "effect": "The rover grips loose dust better" },
-        { "id": "moon_thrusters", "name": "Hop thrusters", "cost": 3000, "effect": "The rover can hop" }
+        { "id": "moon_bin", "name": "Big sample bin", "cost": 1500, "effect": "Carry six samples a run instead of three" },
+        { "id": "moon_motor", "name": "Crater lamp and strong motor", "cost": 2500, "effect": "More power to climb crater walls, a spotlight for the dark side of craters, and a longer sample arm" },
+        { "id": "moon_big_wheels", "name": "Mesh wheels", "cost": 2000, "effect": "The rover grips loose dust better: tighter turns, less sliding" },
+        { "id": "moon_thrusters", "name": "Jump booster", "cost": 3000, "effect": "One extra push in the air on every jump (Space / A / JUMP)" },
+        { "id": "moon_rack", "name": "Crate rack", "cost": 1800, "effect": "Carry three supply crates, strapped down so they bounce out far less" }
       ]
     },
     {

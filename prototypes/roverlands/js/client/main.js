@@ -22,6 +22,7 @@ import { createThumbs } from './thumbs.js';
 import { addShopSigns } from './shop-signs.js';
 import { findSummonSpot, blockersNear } from '../game/summon-spot.js';
 import { jobTable } from '../game/jobs/registry.js';
+import { moonJobSites } from '../game/jobs/moon.js';
 
 const Q = new URLSearchParams(location.search);
 const canvas = document.getElementById('view');
@@ -44,7 +45,7 @@ const lookReady = loadLookData();
 let world = null, view = null, worldSeed = null, worldMap = null, session = null, composer = null, signs = null;
 const sounds = await createSounds({});
 
-let ui = null;
+let ui = null, roomSites = null;     // roomSites: the sites object a solo room was handed (M12 adds the Moon's to it)
 async function buildWorld(seed, progress = () => {}, map = 'classic') {
   if (worldSeed === seed && worldMap === map && world) return world;
   progress(0.05);
@@ -64,6 +65,9 @@ async function buildWorld(seed, progress = () => {}, map = 'classic') {
   view ||= createSimpleView({ THREE, renderer, scene, camera, world });
   signs?.dispose(); signs = addShopSigns({ THREE, scene, world });       // County: a name over every shop door (M4)
   composer = view.render ? view : null;
+  // M12: solo — the room in this page (loopback) was handed the County's sites; the Moon Work referee reads the Moon's
+  // job sites from them, so the first time this seed's Moon is built they go in (online, the server builds them)
+  if (map === 'moon' && roomSites?.seed === seed && !roomSites.sites.moon) roomSites.sites.moon = moonJobSites(world);
   ui?.setWorld({ size: world.size, sites: world.sites, mapImage: view.mapImage?.(768), labels: world.labels });
   progress(1);
   return world;
@@ -71,7 +75,7 @@ async function buildWorld(seed, progress = () => {}, map = 'classic') {
 
 ui = createUI({
   canvas, vehicles: defs, defaultSeed: 7,
-  prepare: async (seed, progress, map) => { await rapierReady; await lookReady; await buildWorld(seed, progress, map); return { sites: world.sites, vehicles: defs, shop }; },
+  prepare: async (seed, progress, map) => { await rapierReady; await lookReady; await buildWorld(seed, progress, map); roomSites = { sites: world.sites, seed }; return { sites: world.sites, vehicles: defs, shop }; },
   onGame: async (net, info) => {
     await rapierReady; await lookReady;
     if (worldSeed !== net.room.seed || worldMap !== mapFor(net.room.mode)) await buildWorld(net.room.seed, undefined, mapFor(net.room.mode));

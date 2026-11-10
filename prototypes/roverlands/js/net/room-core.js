@@ -831,6 +831,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     ent: id => { const e = ents.get(id); return e ? { id: e.id, kind: e.kind, owner: e.owner, seats: e.seats, pos: entPos(e), acts: e.acts || {}, place: e.place } : null; },
     players: () => [...players.values()].filter(p => p.connected).map(p => ({ pid: p.pid, place: p.place, spec: p.spec, seat: p.seat, pos: posOf(p), down: p.me?.a === 'down' })),   // M8
     payees: ({ place, at, vehicle }) => payeesOf({ place, at, vehicle }),
+    award: (pid, event) => award(players.get(pid), event, true),      // M12: a job's own achievement events
     grant: (pid, gold, why, o) => grant(pid, gold, why, o),
     jobDone: (pid, jobId, level, o) => jobDone(pid, jobId, level, o),
     send: (pid, m) => to(pid, m), castIn: (place, m) => castIn(place, m), deny: (pid, what, why) => deny(pid, what, why),

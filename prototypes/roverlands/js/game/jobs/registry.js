@@ -126,7 +126,7 @@ export function checklist(profile, T) {
 
 /** Which kind of county place each job starts from (sites.places[].kind, js/world/county). */
 export const JOB_PLACE_KIND = Object.freeze({ farming: 'market', fire: 'fire_station', ambulance: 'hospital', patrol: 'garage', tow: 'tow_yard', haul: 'depot',
-  skydive: 'jump_point', survey: 'survey_office' });
+  skydive: 'jump_point', survey: 'survey_office', moon: 'sample_drop' });
 /**
  * Where the phone's "Start" puts the waypoint pin: the nearest place of the job's kind (from `from` = [x, z]), the
  * Rustwild's middle for raids, the farm barn for farming when there is no market. -> { x, z, name } | null.

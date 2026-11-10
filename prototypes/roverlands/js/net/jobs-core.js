@@ -39,6 +39,7 @@
 //   spawn({ kind, p, yaw, owner, noSeat }) -> entId | null   (M7) a job vehicle in the job's place (a runaway car, a
 //        wreck), simulated by `owner`'s machine; `noSeat` = nobody may sit in it (a wreck is towed, not driven)
 //   remove(entId)                             (M7) take a job vehicle away again (a wreck dropped at the yard)
+//   award(pid, when) -> ids                   (M12) an achievement event for one player (data/achievements.json `when`)
 //
 // A referee returns { step(pid, msg), tick?(), resync?(pid), fixtures?(), profileChanged?(pid) } (or null: nothing to
 // referee on this map, e.g. no farm plots in the old world).
@@ -51,12 +52,14 @@ import { ambulanceReferee } from '../game/jobs/ambulance.js';
 import { patrolReferee } from '../game/jobs/patrol.js';
 import { towReferee } from '../game/jobs/tow.js';
 import { haulReferee } from '../game/jobs/haul.js';
+import { moonReferee } from '../game/jobs/moon.js';
 import { sharesView } from './places.js';
 
 export const REFEREES = Object.freeze({ farming: farmingReferee, skydive: skydiveReferee,
   // M7: the emergency and haul jobs (they need world.sites.jobSpots: County only)
   fire: fireReferee, ambulance: ambulanceReferee, patrol: patrolReferee, tow: towReferee, haul: haulReferee,
-  combat: combatReferee });     // M8: the Rustwild raids (needs sites.rustwild: County only)
+  combat: combatReferee,        // M8: the Rustwild raids (needs sites.rustwild: County only)
+  moon: moonReferee });         // M12: Moon Work (reads sites.moon = js/game/jobs/moon.js moonJobSites, built with the County)
 export const JOB_BATCH = 10;
 
 export function createJobsCore({ jobs = new Map(), sites = {}, seed = 1, now = () => Date.now(), room, referees = REFEREES }) {
@@ -105,6 +108,7 @@ export function createJobsCore({ jobs = new Map(), sites = {}, seed = 1, now = (
       remove: id2 => room.remove?.(id2),
       levelDone: (pid, level, { at = null, vehicle = null } = {}) => room.jobDone(pid, id, level, { at, vehicle, place }),
       players: () => (room.players?.() || []),      // M8 (combat): everyone connected — the raiders' targets
+      award: (pid, when) => room.award?.(pid, { when }) || [],     // M12: a job's own achievement event (moon_sample, moon_ring…)
       send: (pid, payload) => room.send(pid, { t: 'job', id, ...payload }),
       cast: payload => room.castIn(place, { t: 'job', id, ...payload }),
       deny: (pid, why) => room.deny(pid, 'job', why),

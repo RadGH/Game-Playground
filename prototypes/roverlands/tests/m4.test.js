@@ -69,7 +69,7 @@ test('hidden jobs: obscured until their reveal achievement (or being done), show
   const p = newProfile(), moon = T.get('moon');
   assert.equal(isRevealed(p, moon), false); assert.equal(isRevealed(p, T.get('fire')), true);
   const row = checklist(p, T).find(r => r.id === 'moon');
-  assert.deepEqual(row, { id: 'moon', name: '???', revealed: false, hidden: true, requires: 'Requires: launch the rocket', done: 0, total: 4 });
+  assert.deepEqual(row, { id: 'moon', name: '???', revealed: false, hidden: true, requires: 'Requires: launch the rocket', done: 0, total: moon.levels.length });
   p.ach.launch_rocket = 1;
   assert.equal(isRevealed(p, moon), true);
   assert.equal(checklist(p, T).find(r => r.id === 'moon').name, 'Moon Work');

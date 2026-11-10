@@ -40,6 +40,14 @@
     { "id": "pod_bail", "name": "Early exit", "text": "Jump out of the landing pod and parachute home", "when": "pod_bail", "hidden": true, "requires": "Requires: launch the rocket", "reveal": "launch_rocket" },
     { "id": "docked", "name": "Soft dock", "text": "Dock at Lantern Station", "when": "docked", "hidden": true, "requires": "Requires: launch the rocket", "reveal": "launch_rocket" },
     { "id": "station_lap", "name": "Grand tour", "text": "Float through every room of Lantern Station", "when": "station_lap", "hidden": true, "requires": "Requires: launch the rocket", "reveal": "launch_rocket" },
+    { "id": "moon_sample", "name": "Moon rock", "text": "Bring a rock sample to the Sample Drop at Greywatch", "when": "moon_sample", "hidden": true, "requires": "Requires: launch the rocket", "reveal": "launch_rocket" },
+    { "id": "moon_rare", "name": "Deep find", "text": "Deliver a sample from the floor of a steep crater", "when": "moon_rare", "hidden": true, "requires": "Requires: launch the rocket", "reveal": "launch_rocket" },
+    { "id": "moon_air", "name": "Moon hang time", "text": "Stay in the air for 5 seconds on a rover jump", "when": "moon_air", "hidden": true, "requires": "Requires: launch the rocket", "reveal": "launch_rocket" },
+    { "id": "moon_ring", "name": "Hole in one", "text": "Land a rover jump upright inside a crater landing ring", "when": "moon_ring", "hidden": true, "requires": "Requires: launch the rocket", "reveal": "launch_rocket" },
+    { "id": "moon_rille", "name": "Down the Silverthread", "text": "Drive the Silverthread Rille from one end to the other", "when": "moon_rille", "hidden": true, "requires": "Requires: launch the rocket", "reveal": "launch_rocket" },
+    { "id": "moon_farside", "name": "Farside delivery", "text": "Deliver supplies to Farside Depot", "when": "moon_farside", "hidden": true, "requires": "Requires: launch the rocket", "reveal": "launch_rocket" },
+    { "id": "moon_round", "name": "There and back", "text": "Supplies to Farside and ice cores back to Greywatch without dropping a crate", "when": "moon_round", "hidden": true, "requires": "Requires: launch the rocket", "reveal": "launch_rocket" },
+    { "id": "moon_kit", "name": "Moon science", "text": "Set up a survey kit on the Moon", "when": "moon_kit", "hidden": true, "requires": "Requires: launch the rocket", "reveal": "launch_rocket" },
     { "id": "co_op", "name": "Carpool", "text": "Earn job pay with a friend in your vehicle", "when": "coop_pay" }
   ]
 }

@@ -224,6 +224,14 @@ test('desktop: buy a Weather Mast -> spawn -> load the jeep -> drive -> green re
   expect(await page.evaluate(() => window.roverlands.session.hud().hint)).toMatch(/Put the crate down/);
   await page.keyboard.press('KeyE');
   await page.waitForFunction(id => { const v = window.roverlands.session.ents.get(id)?.veh; return v && !v.carriedBy && v.speed() < 0.4; }, crate, { timeout: 20_000 });
+  // stand beside the crate (at headless frame rates a teleport made while I still stood on the jeep can be undone
+  // when the jeep moves, so check I really am here and try again until I am)
+  for (let k = 0; k < 10; k++) {
+    const d = await page.evaluate(id => { const s = window.roverlands.session, t = s.ents.get(id).veh.rb.translation(), f = s.walker.feet; return Math.hypot(f[0] - t.x, f[2] - t.z); }, crate);
+    if (d < 3) break;
+    await page.evaluate(id => { const s = window.roverlands.session, t = s.ents.get(id).veh.rb.translation(); s.teleport(t.x - 1.6, t.z); s.cam.yaw = Math.PI / 2; s.walker.yaw = s.cam.yaw; }, crate);
+    await page.waitForTimeout(600);
+  }
   await page.waitForFunction(() => { const r = window.roverlands.session.debug().survey.read; return r?.how === 'near' && r.ok; }, null, { timeout: 10_000 }).catch(async e => { await shot(page, 'fail-near'); throw new Error(e.message + ' read=' + JSON.stringify((await sv(page)).read) + ' at=' + JSON.stringify(await page.evaluate(([id, x, z]) => { const s = window.roverlands.session, w = window.roverlands.world, t = s.ents.get(id)?.veh.rb.translation(); return { crate: t && [t.x, t.y, t.z, w.heightAt(t.x, t.z)], feet: s.walker.feet, near: [x, z, w.heightAt(x, z)], crates: s.debug().survey.crates }; }, [crate, near.x, near.z]))); });
   expect(await page.evaluate(() => window.roverlands.session.hud().hint)).toMatch(/hold: set up/);
   await page.keyboard.down('KeyE');

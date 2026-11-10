@@ -54,7 +54,7 @@ async function show(id) {
     for (const [si, seat] of def.seats.entries()) {
       const look = randomLook(() => ((seed = (seed * 16807) % 2147483647) / 2147483647));
       if (ONLY_SEAT != null && si !== ONLY_SEAT) continue;
-      const r = await createRider(avatarOf(LOOK ? { race: LOOK, seed: 7, v: 1 } : look));
+      const r = await createRider(avatarOf(LOOK ? { race: LOOK, seed: 7, v: 1 } : { ...look, race: 'human' }));
       r.seat = seat; scene.add(r.group); riders.push(r);
     }
   }

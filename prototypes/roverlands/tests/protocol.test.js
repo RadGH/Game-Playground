@@ -69,7 +69,8 @@ test('codes, names, looks and reasons are cleaned', () => {
   let i = 0; const c = newCode(() => (i++ * 0.13) % 1); assert.equal(c.length, 4); assert.ok([...c].every(ch => CODE_ALPHABET.includes(ch)));
   assert.equal(cleanName('  <b>Ann</b>   the\nGreat  '), 'bAnn/b theGrea');
   assert.equal(cleanName('   '), null);
-  assert.deepEqual(cleanLook({ race: 'elf', __proto__: { x: 1 }, n: Infinity, deep: { a: { b: { c: { d: { e: { f: 1 } } } } } } }), { race: 'elf', deep: { a: { b: { c: { d: {} } } } } });
+  assert.deepEqual(cleanLook({ race: 'elf', __proto__: { x: 1 }, n: Infinity, deep: { a: { b: { c: { d: { e: { f: 1 } } } } } } }), { race: 'human', deep: { a: { b: { c: { d: {} } } } } });
+  assert.equal(cleanLook({ race: 'dwarf', seed: 3 }).race, 'human', 'Roverlands is humans only: any race comes in as a human');
   assert.equal(cleanLook({ big: 'x'.repeat(60), list: Array(24).fill('y'.repeat(60)), more: Array(24).fill('z'.repeat(60)), m2: Array(24).fill('w'.repeat(60)) }), null, 'over 4 KB');
   assert.deepEqual(cleanReasons(true, ['grippy', 'grippy', 'floaty', 'fast']), ['grippy', 'fast']);
   assert.deepEqual(cleanReasons(false, 'floaty,buggy,nope'), ['floaty', 'buggy']);

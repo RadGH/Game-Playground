@@ -45,6 +45,10 @@ async function spawn(page, kind, at = null, yaw = 0) {
     return null;
   }, { kind, at, yaw });
 }
+// seed 7: a flat, empty strip west of the home lot, x -30, z 600..670 (the lot itself is walled and full of parked
+// vehicles, so a straight run from there depended on where the last one stopped)
+const OPEN = [-30, 0, 606];
+async function toOpen(page) { await page.evaluate(([x, , z]) => rover.session.teleport(x + 4, z - 4), OPEN); await page.waitForTimeout(500); }
 async function sitIn(page, id) {
   for (let tries = 0; tries < 3; tries++) {
     await page.evaluate(id => { const E = rover.session.ents.get(id), s = E.def.seats[0], p = E.veh.toWorld({ x: s.exit[0], y: 0, z: s.exit[2] }); rover.session.teleport(p.x, p.z); }, id);
@@ -56,6 +60,13 @@ async function sitIn(page, id) {
 }
 const speed = (page, id) => page.evaluate(id => rover.session.ents.get(id).veh.forwardSpeed(), id);
 async function driveFor(page, id, ms, keys = ['KeyW']) { for (const k of keys) await page.keyboard.down(k); await page.waitForTimeout(ms); const v = await speed(page, id); for (const k of keys) await page.keyboard.up(k); return v; }
+// hold keys (or the controller's fire) until a condition holds: headless software rendering runs the game far slower
+// than real time, so these waits are on state, never on a fixed time
+async function holdUntil(page, keys, fn, arg, timeout = 60_000) {
+  for (const k of keys) if (k === 'RB') await page.evaluate(() => window.__pad(0, { 5: 1 })); else await page.keyboard.down(k);
+  try { await page.waitForFunction(fn, arg, { timeout }); }
+  finally { for (const k of keys) if (k === 'RB') await page.evaluate(() => window.__pad(0, {})); else await page.keyboard.up(k); }
+}
 async function stop(page, id) { await page.keyboard.down('KeyS'); await page.waitForFunction(id => Math.abs(rover.session.ents.get(id).veh.forwardSpeed()) < 1, id, { timeout: 20_000 }).catch(() => {}); await page.keyboard.up('KeyS'); }
 
 for (const kind of ['tractor', 'tow_truck', 'delivery_van']) {
@@ -64,25 +75,28 @@ for (const kind of ['tractor', 'tow_truck', 'delivery_van']) {
     const id = await spawn(page, kind);
     expect(id).not.toBeNull();
     await sitIn(page, id);
-    const v = await driveFor(page, id, 6000);
-    console.log(`[m5 drive] ${kind}: ${v.toFixed(1)} m/s after 6 s`);
-    expect(v).toBeGreaterThan(kind === 'tractor' ? 6 : 10);
+    const want = kind === 'tractor' ? 8 : 12;
+    await holdUntil(page, ['KeyW'], ({ id, want }) => rover.session.ents.get(id).veh.forwardSpeed() > want, { id, want });
+    const v = await speed(page, id);
+    console.log(`[m5 drive] ${kind}: reached ${v.toFixed(1)} m/s`);
+    expect(v).toBeGreaterThan(want);
     await page.screenshot({ path: `${SHOTS}m5-drive-${kind}.png` });
     expect(errors).toEqual([]);
   });
 }
 
-test('drive: tractor lowers the mower, hitches the produce trailer, tips it with fire, pulls the drill and bowser too', async ({ page }) => {
+for (const imp of ['produce_trailer', 'seed_drill', 'water_bowser']) test(`drive: tractor ${imp === 'produce_trailer' ? 'lowers + raises the mower, ' : ''}hitches the ${imp}, switches it on with fire and pulls it`, async ({ page }) => {
   const errors = await boot(page);
-  const id = await spawn(page, 'tractor');
+  await toOpen(page);
+  const id = await spawn(page, 'tractor', [...OPEN], 0);
   await sitIn(page, id);
   await page.waitForTimeout(800);
   // mower down with Shift: the deck reaches the ground and the room's `mower` switch comes on
-  await page.keyboard.down('ShiftLeft'); await page.waitForTimeout(1500); await page.keyboard.up('ShiftLeft');
-  await page.waitForFunction(id => rover.session.ents.get(id).veh.mowerDown() > 0.9 && rover.session.ents.get(id).acts.mower === true, id, { timeout: 10_000 });
-  await page.keyboard.down('Space'); await page.waitForTimeout(1500); await page.keyboard.up('Space');
-  await page.waitForFunction(id => rover.session.ents.get(id).veh.mowerDown() < 0.05 && !rover.session.ents.get(id).acts.mower, id, { timeout: 10_000 });
-  for (const imp of ['produce_trailer', 'seed_drill', 'water_bowser']) {
+  if (imp === 'produce_trailer') {
+    await holdUntil(page, ['ShiftLeft'], id => rover.session.ents.get(id).veh.mowerDown() > 0.9 && rover.session.ents.get(id).acts.mower === true, id);
+    await holdUntil(page, ['Space'], id => rover.session.ents.get(id).veh.mowerDown() < 0.05 && !rover.session.ents.get(id).acts.mower, id);
+  }
+  {
     // put the implement down lined up behind the drawbar
     const at = await page.evaluate(imp => {
       const s = rover.session, T = s.ents.get(s.mySeat[0]);
@@ -99,24 +113,22 @@ test('drive: tractor lowers the mower, hitches the produce trailer, tips it with
     await page.waitForFunction(tid => { const s = rover.session, T = s.ents.get(s.mySeat[0]); return T.veh.towing?.trailer === s.ents.get(tid).veh; }, tid, { timeout: 15_000 });
     // fire = RB on a controller: the towed implement's work switch flips
     const work = await page.evaluate(tid => rover.session.ents.get(tid).def.work, tid);
-    await page.evaluate(() => window.__pad(0, { 5: 1 })); await page.waitForTimeout(250); await page.evaluate(() => window.__pad(0, {}));
-    await page.waitForFunction(({ tid, work }) => rover.session.ents.get(tid).acts[work] === true, { tid, work }, { timeout: 10_000 });
-    const v = await driveFor(page, id, 5000);
-    const tv = await page.evaluate(tid => rover.session.ents.get(tid).veh.speed(), tid);
+    await holdUntil(page, ['RB'], ({ tid, work }) => rover.session.ents.get(tid).acts[work] === true, { tid, work });
+    await holdUntil(page, ['KeyW'], tid => rover.session.ents.get(tid).veh.speed() > 5, tid);
+    const v = await speed(page, id), tv = await page.evaluate(tid => rover.session.ents.get(tid).veh.speed(), tid);
     console.log(`[m5 drive] tractor + ${imp}: tractor ${v.toFixed(1)} m/s, ${imp} ${tv.toFixed(1)} m/s, ${work} on`);
     expect(tv).toBeGreaterThan(4);
     await page.screenshot({ path: `${SHOTS}m5-drive-tractor-${imp}.png` });
     if (imp === 'produce_trailer') {
       await stop(page, id);
-      await page.waitForFunction(tid => rover.session.ents.get(tid).veh.tipAngle < -0.5, tid, { timeout: 10_000 });
+      await page.waitForFunction(tid => rover.session.ents.get(tid).veh.tipAngle < -0.5, tid, { timeout: 60_000 });
       await page.screenshot({ path: `${SHOTS}m5-drive-tipped.png` });
     }
-    // switch off, unhitch, drive clear for the next one
-    await page.evaluate(() => window.__pad(0, { 5: 1 })); await page.waitForTimeout(250); await page.evaluate(() => window.__pad(0, {}));
+    // switch off and unhitch
+    await holdUntil(page, ['RB'], ({ tid, work }) => !rover.session.ents.get(tid).acts[work], { tid, work });
     await stop(page, id);
     await page.keyboard.press('KeyT');
     await page.waitForFunction(() => { const s = rover.session; return !s.ents.get(s.mySeat[0]).veh.towing; }, null, { timeout: 10_000 });
-    await driveFor(page, id, 2500, ['KeyW', 'KeyA']);
     await stop(page, id);
   }
   expect(errors).toEqual([]);
@@ -124,7 +136,8 @@ test('drive: tractor lowers the mower, hitches the produce trailer, tips it with
 
 test('drive: the tow truck backs up to a sedan, T lifts it by the front bumper, and it tows it', async ({ page }) => {
   const errors = await boot(page);
-  const id = await spawn(page, 'tow_truck');
+  await toOpen(page);
+  const id = await spawn(page, 'tow_truck', [...OPEN], 0);
   await sitIn(page, id);
   await page.waitForTimeout(800);
   const at = await page.evaluate(() => {
@@ -140,12 +153,11 @@ test('drive: the tow truck backs up to a sedan, T lifts it by the front bumper, 
   await page.keyboard.press('KeyT');
   await page.waitForFunction(cid => { const s = rover.session; return s.ents.get(s.mySeat[0]).veh.towing?.trailer === s.ents.get(cid).veh; }, cid, { timeout: 15_000 });
   // amber lights on with fire
-  await page.evaluate(() => window.__pad(0, { 5: 1 })); await page.waitForTimeout(250); await page.evaluate(() => window.__pad(0, {}));
-  await page.waitForFunction(() => { const s = rover.session; return s.ents.get(s.mySeat[0]).acts.lights === true; }, null, { timeout: 10_000 });
-  await driveFor(page, id, 6000);
+  await holdUntil(page, ['RB'], () => { const s = rover.session; return s.ents.get(s.mySeat[0]).acts.lights === true; });
+  await holdUntil(page, ['KeyW'], cid => rover.session.ents.get(cid).veh.speed() > 8, cid);
   const cv = await page.evaluate(cid => rover.session.ents.get(cid).veh.speed(), cid);
   console.log(`[m5 drive] tow truck + sedan: sedan ${cv.toFixed(1)} m/s`);
-  expect(cv).toBeGreaterThan(6);
+  expect(cv).toBeGreaterThan(8);
   await page.screenshot({ path: `${SHOTS}m5-drive-tow.png` });
   expect(errors).toEqual([]);
 });

@@ -19,6 +19,9 @@ export const SURFACES = [
   { id: 8, name: 'ice',      grip: 0.25, sink: 0.00, drag: 0.9, rut: 0.05, dust: '#dfeefa' },
   { id: 9, name: 'farm',     grip: 0.90, sink: 0.03, drag: 1.3, rut: 0.55, dust: '#9a7a4a' },
   { id: 10, name: 'shallows', grip: 0.70, sink: 0.05, drag: 2.0, rut: 0.30, dust: '#9ab8c8' },
+  // Wayfare County only (the classic world never paints them): the same grip as `road`, a paved look
+  { id: 11, name: 'asphalt',  grip: 1.15, sink: 0.00, drag: 0.9, rut: 0.05, dust: '#5e5d5a' },
+  { id: 12, name: 'concrete', grip: 1.15, sink: 0.00, drag: 0.9, rut: 0.04, dust: '#a8a49c' },
 ];
 export const SURF = Object.fromEntries(SURFACES.map(s => [s.name, s.id]));
 
@@ -107,9 +110,9 @@ export const ROAD_CLASSES = {
   gravel: { halfW: 2.7, shoulder: 6, maxGrade: 0.45, clamp: 0.19, surface: 4, smooth: 6 },
   track:  { halfW: 1.9, shoulder: 4, maxGrade: 0.60, clamp: 0.34, surface: 1, smooth: 3 },
   // Wayfare County classes (classic worlds never use them). The county holds every road to a gentler grade.
-  highway:  { halfW: 4.6, shoulder: 10, maxGrade: 0.20, clamp: 0.07, surface: 7, smooth: 12 },
-  lane:     { halfW: 3.6, shoulder: 7, maxGrade: 0.26, clamp: 0.11, surface: 7, smooth: 8 },
-  street:   { halfW: 4.2, shoulder: 3, maxGrade: 0.30, clamp: 0.10, surface: 7, smooth: 2 },
+  highway:  { halfW: 4.6, shoulder: 10, maxGrade: 0.20, clamp: 0.07, surface: 11, smooth: 12 },   // asphalt
+  lane:     { halfW: 3.6, shoulder: 7, maxGrade: 0.26, clamp: 0.11, surface: 11, smooth: 8 },
+  street:   { halfW: 4.2, shoulder: 3, maxGrade: 0.30, clamp: 0.10, surface: 11, smooth: 2 },
   mountain: { halfW: 3.0, shoulder: 7, maxGrade: 0.15, clamp: 0.12, surface: 4, smooth: 5 },
   dirt:     { halfW: 2.0, shoulder: 4, maxGrade: 0.32, clamp: 0.22, surface: 1, smooth: 3 },
 };
@@ -144,6 +147,7 @@ export const KINDS = {
   // Wayfare County
   tree_giant:  { h: 50, r: 1.72, colH: 30, mass: 90000, breakAt: null, fall: 'topple' },   // r = h / 29: 2.8-4.1 m across
   building:    { breakAt: null },   // box collider, sized per object; role/roof/colour carried on the object
+  guard_post:  { r: 0.12, colH: 1.0, mass: 45, breakAt: 7000, fall: 'topple' },   // white posts round the switchback's hairpins
 };
 
 /**

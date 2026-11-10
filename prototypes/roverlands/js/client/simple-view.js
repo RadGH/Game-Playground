@@ -3,7 +3,7 @@
 // dust. It is the fallback when the full view fails to load, the "Simple" graphics setting for weak phones, and what
 // the lead tuned the driving on before the full view existed. `?view=simple` forces it.
 export function createSimpleView({ THREE, renderer, scene, camera, world }) {
-  const SURF_COL = ['#6f8f3e', '#8a6a44', '#4a3a28', '#d8c08a', '#9a948a', '#8a8580', '#eef2f6', '#5d5a55', '#cfe6f5', '#9a7a4a', '#7fa0aa'];
+  const SURF_COL = ['#6f8f3e', '#8a6a44', '#4a3a28', '#d8c08a', '#9a948a', '#8a8580', '#eef2f6', '#5d5a55', '#cfe6f5', '#9a7a4a', '#7fa0aa', '#4a4a4c', '#b4b0a8'];   // ... asphalt, concrete (county)
   scene.background = new THREE.Color('#a9c6e0');
   scene.fog = new THREE.Fog('#b8cde0', 120, 700);
   const hemi = new THREE.HemisphereLight('#dfeeff', '#5a5a40', 1.1); scene.add(hemi);
@@ -107,7 +107,7 @@ export function createSimpleView({ THREE, renderer, scene, camera, world }) {
         const o = (tq % MAXQ) * 18, oc = (tq % MAXQ) * 24;
         const quad = [prev.a, prev.b, b, prev.a, b, a];
         quad.forEach((v, i) => { tpos[o + i * 3] = v[0]; tpos[o + i * 3 + 1] = v[1]; tpos[o + i * 3 + 2] = v[2]; });
-        const rut = [0.15, 0.45, 1, 0.7, 0.3, 0, 0.8, 0.05, 0.05, 0.55, 0.3][surf] ?? 0.2;
+        const rut = [0.15, 0.45, 1, 0.7, 0.3, 0, 0.8, 0.05, 0.05, 0.55, 0.3, 0.05, 0.04][surf] ?? 0.2;
         for (let i = 0; i < 6; i++) { tcol[oc + i * 4] = 0.12; tcol[oc + i * 4 + 1] = 0.1; tcol[oc + i * 4 + 2] = 0.08; tcol[oc + i * 4 + 3] = 0.25 + rut * 0.5; }
         tq++;
         tg.attributes.position.needsUpdate = true; tg.attributes.color.needsUpdate = true;

@@ -51,6 +51,7 @@ export function cleanLook(look) {
     return undefined;
   };
   const out = walk(look, 0);
+  if (out && typeof out === 'object') out.race = 'human';     // Roverlands is people only: humans (owner 2026-11-09)
   return out && JSON.stringify(out).length <= 4096 ? out : null;
 }
 

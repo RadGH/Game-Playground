@@ -23,9 +23,20 @@ export const C = {
     { id: 'east', x: 1150, name: 'Eastwater Bridge', extra: 14 },
   ],
   plateau: { x: 160, z: -940, r: 330, top: 176, cliff: 74, cliffW: 13, name: 'Highgate Plateau' },
-  // the switchback up the plateau's south face: legs east-west, climbing north
-  switchback: { xL: 98, xR: 252, zBottom: -478, legs: 7, R: 11, apron: [58, 292] },
+  // the switchback up the plateau's south face, on a spur of ground that runs out of the rim to the vale:
+  // x = the spur's crest line (it wanders by `wobble` m), gA = its fall along the crest, W = its half width before the
+  // flanks steepen, drop = how much lower the core's edges are than its crest. The road: `grade` on the legs,
+  // `hairGrade` round the hairpins (radius R), each leg turning `legEnd` m from the crest (picked per leg), the first
+  // leg starting `startX` m west of the crest.
+  switchback: { x: 175, wobble: 22, gA: 0.35, W: 125, drop: 10, grade: 0.1, hairGrade: 0.055, R: [14, 18], legEnd: [62, 118], startX: 50 },
   mountains: [[-1760, -620], [-1300, -880], [-940, -1240], [-420, -1390], [240, -1500], [860, -1530]],
+  // named peaks: within r m the range is lifted toward a summit about `h` m high (the range's own ridges carry on up it)
+  peaks: [
+    { id: 'thornhorn', name: 'Thornhorn', x: -1150, z: -1080, h: 400, r: 430 },
+    { id: 'wardenspire', name: 'Wardenspire', x: -560, z: -1335, h: 380, r: 360 },
+  ],
+  // scree: how much of the hollow at a cliff's foot fills with fallen rock (0..1), by region
+  scree: { mountain: 0.7, badlands: 0.42, hills: 0.5, blur: 6 },
   hills: { x: 560, z: 430, rx: 500, rz: 400 },
   giantwood: { x: -1120, z: -330, r: 330 },
   badlands: { x0: 470, z0: -260 },                           // east of x0 and north of z0 (warped edges)

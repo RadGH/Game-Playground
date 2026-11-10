@@ -158,7 +158,7 @@ export async function createSession(o) {
     const info = net.room?.players?.find(p => p.pid === pid);
     P = { pid, name: info?.name || 'Driver', look: info?.look, rider: null, buf: [], last: null };
     people.set(pid, P);
-    try { P.rider = await createRider(avatarOf(info?.look || { race: 'human', seed: pid * 77 })); scene.add(P.rider.group); P.rider.group.add(nameTag(P.name, pid === me)); } catch (e) { console.warn('[roverlands] rider', e); }
+    try { P.rider = await createRider(avatarOf({ ...(info?.look || { seed: pid * 77 }), race: 'human' })); scene.add(P.rider.group); P.rider.group.add(nameTag(P.name, pid === me)); } catch (e) { console.warn('[roverlands] rider', e); }
     return P;
   }
   function syncRoom(room) {
@@ -171,7 +171,7 @@ export async function createSession(o) {
   async function reLook(P, look) {
     P.look = look;
     const want = JSON.stringify(look);
-    let R; try { R = await createRider(avatarOf(look)); } catch (e) { console.warn('[roverlands] rider', e); return; }
+    let R; try { R = await createRider(avatarOf({ ...look, race: 'human' })); } catch (e) { console.warn('[roverlands] rider', e); return; }
     if (JSON.stringify(P.look) !== want || people.get(P.pid) !== P || !P.rider) { R.dispose(); return; }
     const old = P.rider;
     R.group.position.copy(old.group.position); R.group.quaternion.copy(old.group.quaternion); R.group.visible = old.group.visible;
@@ -754,7 +754,7 @@ export async function createSession(o) {
       cam.update(dt, { target: [t.x, t.y, t.z], height: seat?.gun ? cd.height + 0.5 : cd.height, dist: cd.dist, vel: [v.x, v.y, v.z], look: { x: lookX, y: lookY, active: lookActive }, follow: mySeat?.[1] === 0 && !seat?.gun, exclude: E.veh.rb });
     } else if (walker) {
       const f = walker.feet;
-      cam.update(dt, { target: f, height: 1.55, dist: 4.6, look: { x: s.lookX, y: s.lookY, active: s.lookActive }, exclude: null });
+      cam.update(dt, { target: f, height: 1.2, dist: 5.4, look: { x: s.lookX, y: s.lookY, active: s.lookActive }, exclude: null });
     } else {
       // spectator: follow whoever is driving the flag run, else the host
       const P = [...people.values()].find(p => p.rider) || null;

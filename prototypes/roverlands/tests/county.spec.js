@@ -42,7 +42,7 @@ async function shot(page, name, place) {
   return page.evaluate(() => window.rlWorld.debug());
 }
 // (software rendering in this VM: each place costs a minute or two; scarp / lake / copperton / marrow_flats are in the jump list)
-const PLACES = ['home', 'port_lindell', 'highgate', 'switchback', 'gorge', 'giants', 'runway', 'launch', 'rustwild', 'summit', 'farm'];
+const PLACES = ['home', 'port_lindell', 'street', 'highway', 'highgate', 'switchback', 'hairpin', 'peaks', 'gorge', 'giants', 'runway', 'launch', 'rustwild', 'summit', 'farm'];
 
 test('desktop medium: the county draws with no errors, buildings and giants included, in budget', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
@@ -50,8 +50,9 @@ test('desktop medium: the county draws with no errors, buildings and giants incl
   expect(errors.filter(e => /WebGLProgram|Shader Error|VALIDATE_STATUS|not compiled|pageerror/i.test(e))).toEqual([]);
   const s = await spread(page);
   expect(s.range, 'the frame is flat').toBeGreaterThan(40);
-  const gen = await page.evaluate(() => window.rlWorld.genMs);
-  console.log('county generation in the browser (ms)', gen);
+  const gen = await page.evaluate(() => [window.rlWorld.genMs, window.rlWorld.genIn]);
+  console.log('county generation in the browser (ms, where)', JSON.stringify(gen));
+  expect(gen[1], 'the world was built in the worker').toBe('worker');
   const rows = {};
   for (const p of PLACES) {
     const d = await shot(page, `desktop-${p}`, p);

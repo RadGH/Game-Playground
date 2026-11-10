@@ -74,7 +74,7 @@ test('the profile reaches its owner on join; a watcher gets none and makes none'
   assert.equal(R.last(a, 'profile').profile.gold, 200);
   assert.deepEqual(R.last(a, 'profile').profile.owned.vehicles, ['trail_jeep']);
   // (County rooms wear owned clothes only, M4: the look's unowned / missing pieces become the starting clothes)
-  assert.deepEqual(R.last(a, 'profile').profile.look, stripLook({ race: 'elf', seed: 1 }, newProfile()).look, 'a new profile starts with the look the player came in with');
+  assert.deepEqual(R.last(a, 'profile').profile.look, stripLook({ race: 'human', seed: 1 }, newProfile()).look, 'a new profile starts with the look the player came in with');
   const w = R.join('Wes', { spectate: true });
   assert.equal(R.last(w, 'profile'), null);
   assert.equal(R.profiles.all.has('dev:Wes'), false);
@@ -212,7 +212,7 @@ test('a reset clears summoned vehicles; a rejoin keeps the same profile; the loo
   assert.ok(!R.core.ents.has(id));
   R.core.grant(a, 100, 'x');
   R.core.message(a, { t: 'me', look: { race: 'dwarf', seed: 4 } });
-  assert.deepEqual(profiles.all.get('dev:Ann').look, stripLook({ race: 'dwarf', seed: 4 }, newProfile()).look);
+  assert.deepEqual(profiles.all.get('dev:Ann').look, stripLook({ race: 'human', seed: 4 }, newProfile()).look);
   R.core.disconnect(a);
   const back = R.join('Ann');
   assert.equal(back, a); assert.equal(R.last(a, 'profile').profile.gold, 300);

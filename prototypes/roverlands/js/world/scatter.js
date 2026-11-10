@@ -106,7 +106,7 @@ export function scatterObjects(world, ctx) {
     if (kind === 'reeds') {
       if (depthAt(x, z) > 0.35) continue;
     } else if (!dryAround(x, z, Math.max(1, rad))) continue;
-    if (surface[k] === SURF.road || surface[k] === SURF.ice) continue;
+    if (surface[k] === SURF.road || surface[k] === SURF.ice || surface[k] >= SURF.asphalt) continue;   // asphalt / concrete: county only
 
     const spacing = (isTree ? rad + 1.4 : kind === 'boulder' || kind === 'rock_l' ? rad + 0.6 : rad + 0.3) + (rule.space || 0);
     let o;
@@ -170,7 +170,7 @@ export function scatterObjects(world, ctx) {
     if (isReed ? depthAt(x, z) > 0.3 : wetAt(x, z)) continue;
     if (excluded(x, z, 1)) continue;
     if (world.slopeAt(x, z) > 0.7) continue;
-    if (surface[k] === SURF.road || surface[k] === SURF.ice || (surface[k] === SURF.mud && !isReed && rule.kind !== 'debris')) continue;
+    if (surface[k] === SURF.road || surface[k] === SURF.ice || surface[k] >= SURF.asphalt || (surface[k] === SURF.mud && !isReed && rule.kind !== 'debris')) continue;
     const look = rule.look[Math.floor(hash01(gi, gj, S + 16) * rule.look.length) % rule.look.length];
     decor.push({ kind: rule.kind, look, x: round3(x), y: round3(world.heightAt(x, z) - 0.02), z: round3(z),
       yaw: round3(hash01(gi, gj, S + 17) * TAU), s: round3(0.75 + 0.6 * hash01(gi, gj, S + 18)) });

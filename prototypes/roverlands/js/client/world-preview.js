@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { generateWorldSteps } from '../world/worldgen.js';
+import { generateWorldAsync } from '../world/world-async.js';
 import { createWorldView } from './world-view/index.js';
 import { createSimpleView } from './simple-view.js';
 import { worldToMap } from './world-view/mapimage.js';
@@ -36,12 +37,19 @@ async function boot() {
   $('loading').classList.remove('done');
   const bar = $('bar').firstElementChild, label = $('label');
   const t0 = performance.now();
-  for (const step of generateWorldSteps({ seed: Number($('seed').value) || 0, map: MAP })) {
-    bar.style.width = (step.progress * 40) + '%'; label.textContent = step.label;
-    await new Promise(r => setTimeout(r, 0));
-    if (step.world) world = step.world;
+  // built in a worker (world-async.js; ?worker=0 builds it on the page, a step at a time)
+  if (Q.get('worker') === '0') {
+    for (const step of generateWorldSteps({ seed: Number($('seed').value) || 0, map: MAP })) {
+      bar.style.width = (step.progress * 40) + '%'; label.textContent = step.label;
+      await new Promise(r => setTimeout(r, 0));
+      if (step.world) world = step.world;
+    }
+    world.builtIn = 'page';
+  } else {
+    world = await generateWorldAsync({ seed: Number($('seed').value) || 0, map: MAP }, (f, l) => { bar.style.width = (f * 40) + '%'; label.textContent = l; });
   }
   api.genMs = Math.round(performance.now() - t0);
+  api.genIn = world.builtIn;
   placeCam(Q.get('at') || 'home');
   if (Q.get('x')) {
     const x = Number(Q.get('x')), z = Number(Q.get('z'));
@@ -102,7 +110,26 @@ function placeCountyCam(name) {
   let tx = 0, tz = 0, back = 60, up = 20, dir = [0.35, 1];
   if (name === 'home') { tx = s.home.x; tz = s.home.z; back = 40; up = 12; }
   else if (city) { tx = city.x; tz = city.z; back = city.hz + 140; up = 70; }
-  else if (name === 'switchback') { tx = 175; tz = -545; back = 260; up = 90; dir = [0.2, 1]; }
+  else if (name === 'switchback') { tx = 175; tz = -470; back = 330; up = 120; dir = [0.25, 1]; }
+  else if (name === 'hairpin') {
+    // the second hairpin from the bottom, from just outside it at a driver's height
+    const h = world.switchback.hairpins[1] || world.switchback.hairpins[0];
+    tx = h.x; tz = h.z; back = h.r + 34; up = 6; dir = [h.x - 175, 0.6 * Math.abs(h.x - 175)];
+  }
+  else if (name === 'street') {
+    // down a Port Lindell street from a car's height
+    const c = s.cities.find(q => q.id === 'port_lindell'), r = world.roads.find(q => q.town === 'port_lindell' && q.pts.length > 80);
+    const p = r.pts[Math.floor(r.pts.length * 0.3)], q = r.pts[Math.floor(r.pts.length * 0.3) + 20];
+    setCam(p[0], c.y + 2.2, p[1], (Math.atan2(-(q[0] - p[0]), -(q[1] - p[1])) * 180) / Math.PI, -6);
+    view?.preload(camera.position); return;
+  }
+  else if (name === 'highway') {
+    const r = world.roads.find(q => q.cls === 'highway' && q.kind !== 'bridge' && q.pts.length > 200);
+    const i = Math.floor(r.pts.length * 0.45), p = r.pts[i], q = r.pts[i + 15];
+    setCam(p[0] + 1.5, world.heightAt(p[0], p[1]) + 2.4, p[1], (Math.atan2(-(q[0] - p[0]), -(q[1] - p[1])) * 180) / Math.PI, -5);
+    view?.preload(camera.position); return;
+  }
+  else if (name === 'peaks') { const v = s.survey.find(q => q.id === 'thornhorn'); tx = v.x; tz = v.z; back = 900; up = 60; dir = [0.9, 1]; }
   else if (name === 'gorge') { const b = s.bridges.find(b => b.high); tx = b.x0; tz = (b.z0 + b.z1) / 2; back = 140; up = 16; dir = [1, 0.25]; }
   else if (name === 'giants') { const g = world.objects.find(o => o.kind === 'tree_giant'); tx = g.x; tz = g.z; back = 45; up = 4; }
   else if (name === 'runway') { const r = s.runway; tx = r.x0 + 150; tz = r.z0; back = 120; up = 25; dir = [-1, -0.25]; }
@@ -156,7 +183,7 @@ $('time').addEventListener('input', () => view?.setTime(Number($('time').value))
 function fillJump() {
   const j = $('jump');
   const names = world.map === 'county'
-    ? ['home', 'marrow_flats', 'port_lindell', 'highgate', 'copperton', 'switchback', 'gorge', 'giants', 'runway', 'launch', 'rustwild', 'summit', 'scarp', 'lake', 'farm']
+    ? ['home', 'marrow_flats', 'port_lindell', 'street', 'highway', 'highgate', 'copperton', 'switchback', 'hairpin', 'peaks', 'gorge', 'giants', 'runway', 'launch', 'rustwild', 'summit', 'scarp', 'lake', 'farm']
     : ['home', 'sandbox', 'river', 'bog', 'canyon', 'summit', 'switchback', 'bridge', 'ford_w', 'ford_e', 'junction', 'farm', 'dunes'];
   for (const n of names) {
     const o = document.createElement('option'); o.value = n; o.textContent = n.replace('_', ' '); j.appendChild(o);

@@ -8,6 +8,7 @@ const SURF_COLOUR = {
   [SURF.road]: [122, 116, 104], [SURF.gravel]: [150, 142, 126], [SURF.mud]: [92, 74, 52], [SURF.snow]: [236, 240, 244],
   [SURF.ice]: [190, 220, 238], [SURF.sand]: [222, 200, 146], [SURF.rock]: [128, 120, 112], [SURF.farm]: [176, 146, 94],
   [SURF.shallows]: [120, 168, 180],
+  [SURF.asphalt]: [92, 92, 94], [SURF.concrete]: [184, 180, 172],
 };
 
 function hex(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -29,7 +30,7 @@ export function drawMap(world, size = 1024) {
       let [r, gg, b] = biomeRGB[world.biomeIdAt(x, z)];
       const s = world.surfaceIdAt(x, z);
       const sc = SURF_COLOUR[s];
-      if (sc) { const k = s === SURF.road || s === SURF.gravel ? 0.9 : 0.55; r = r + (sc[0] - r) * k; gg = gg + (sc[1] - gg) * k; b = b + (sc[2] - b) * k; }
+      if (sc) { const k = s === SURF.road || s === SURF.gravel || s === SURF.asphalt || s === SURF.concrete ? 0.9 : 0.55; r = r + (sc[0] - r) * k; gg = gg + (sc[1] - gg) * k; b = b + (sc[2] - b) * k; }
       const lv = world.waterAt(x, z);
       if (lv != null) {
         const depth = Math.min(1, (lv - world.heightAt(x, z)) / 3);

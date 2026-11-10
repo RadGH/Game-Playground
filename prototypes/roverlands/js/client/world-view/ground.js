@@ -1,4 +1,4 @@
-// The ground: chunked terrain with four detail levels, twelve blended surface textures, triplanar rock.
+// The ground: chunked terrain with four detail levels, fourteen blended surface textures, triplanar rock.
 //
 // Built on highdef-3d/js/terrain.js's ideas (skirts instead of edge stitching, splat weights worked out per vertex on
 // the processor, triplanar rock, screen-space tangent frame) but it is its own module because that one is welded to
@@ -7,11 +7,11 @@
 //
 //   * The finest level is exactly the 2 m physics grid — a vertex on every height sample. What you see is what the
 //     tyres touch (the coarser levels only ever draw far away).
-//   * All twelve ground textures live in ONE texture array (WebGL2 sampler2DArray): layer i = one surface, painted
+//   * All fourteen ground textures live in ONE texture array (WebGL2 sampler2DArray): layer i = one surface, painted
 //     by highdef's kit/textures.js. Colour in RGB with roughness in A; normal in RGB with occlusion in A. A pixel
-//     only samples the layers whose weight is above a hair, so the cost is "how many surfaces meet here", not twelve.
+//     only samples the layers whose weight is above a hair, so the cost is "how many surfaces meet here", not fourteen.
 //   * Weights come from the world's per-sample surface ids, blurred over a 3x3 tent so borders are soft, plus rock
-//     wherever the ground is steep. 12 weights travel as three normalised-byte vec4s.
+//     wherever the ground is steep. 14 weights travel as four normalised-byte vec4s (the last two slots unused).
 
 import * as THREE from 'three';
 import { enhance } from '../../../../../highdef-3d/js/materials.js';
@@ -32,10 +32,15 @@ export const LAYERS = [
   { key: 'ice',    recipe: 'snow',         scale: 0.05, rough: 0.16, tint: '#9cc2dc', seed: 9, bright: 0.8 },
   { key: 'farm',   recipe: 'dirt',         scale: 0.10, rough: 1.00, tint: '#b08c62', seed: 4, furrows: true },
   { key: 'bed',    recipe: 'cobble',       scale: 0.16, rough: 0.70, seed: 3 },
+  // Wayfare County's paved ground (the classic map never paints these, so its look is unchanged). `paved`: the
+  // recipe is turned grey at `lum` with `contrast` of its own variation kept, its relief flattened by `flat`, and
+  // `joints` slab lines drawn across the tile.
+  { key: 'asphalt',  recipe: 'gravel', scale: 0.30, rough: 0.82, seed: 12, paved: { lum: 0.23, contrast: 0.42, flat: 0.75, warm: 0.012 } },
+  { key: 'concrete', recipe: 'sand',   scale: 0.125, rough: 0.9, seed: 13, paved: { lum: 0.58, contrast: 0.30, flat: 0.85, warm: 0.02, joints: 2 } },
 ];
 const L = LAYERS.length;
 /** SURFACES id -> layer index */
-const SURF_LAYER = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+const SURF_LAYER = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
 const ROCK = 6, FOREST = 1, GRASS = 0;
 
 /** Paint every layer with the highdef kit and pack them into two texture arrays. */
@@ -57,6 +62,21 @@ export function buildGroundTextures(size, anisotropy = 8) {
         const si = (sy * size + x) * 4, di = base + (y * size + x) * 4;
         let cr = c[si], cg = c[si + 1], cb = c[si + 2];
         let nx = n[si], ny = n[si + 1];
+        if (layer.paved) {
+          // grey it, keep a little of the recipe's variation, flatten its relief
+          const P = layer.paved;
+          const l = (0.3 * cr + 0.59 * cg + 0.11 * cb) / 255;
+          let v = P.lum + (l - 0.45) * P.contrast;
+          if (P.joints) {
+            // saw-cut joints: dark hairlines `joints` times across the tile each way
+            const fx = (x / size) * P.joints, fy = (y / size) * P.joints;
+            const dx = Math.min(fx - Math.floor(fx), Math.ceil(fx) - fx) * size / P.joints, dy = Math.min(fy - Math.floor(fy), Math.ceil(fy) - fy) * size / P.joints;
+            if (Math.min(dx, dy) < size / 512 * 1.5) v *= 0.72;
+          }
+          v = Math.max(0, Math.min(1, v)) * 255;
+          cr = v * (1 + P.warm); cg = v; cb = v * (1 - P.warm);
+          nx = 128 + (nx - 128) * (1 - P.flat); ny = 128 + (ny - 128) * (1 - P.flat);
+        }
         if (layer.furrows) {
           // ploughed rows across the tile: darker in the trough, a slope in the normal
           const t = (y / size) * 12 * Math.PI * 2;
@@ -95,7 +115,7 @@ export function createGround(world, quality, { csm, textures }) {
   const { dim, heights, surface, biome } = world;
   const cell = world.cell;
 
-  // --- per-sample layer weights, blurred, as 12 bytes per sample (built once) -----------------------------------
+  // --- per-sample layer weights, blurred, as 14 bytes per sample (built once) -----------------------------------
   const W = buildSampleWeights(world);
 
   const uniforms = {
@@ -110,11 +130,11 @@ export function createGround(world, quality, { csm, textures }) {
     csm, fog: true, wind: false, uniforms, defines: { RL_GROUND: '' },
     vertex: {
       pars: /* glsl */`
-        attribute vec4 aW0; attribute vec4 aW1; attribute vec4 aW2;
-        varying vec4 vW0; varying vec4 vW1; varying vec4 vW2;
+        attribute vec4 aW0; attribute vec4 aW1; attribute vec4 aW2; attribute vec4 aW3;
+        varying vec4 vW0; varying vec4 vW1; varying vec4 vW2; varying vec4 vW3;
         varying vec3 vRlWorld; varying float vRlDist;`,
       main: /* glsl */`
-        vW0 = aW0; vW1 = aW1; vW2 = aW2;
+        vW0 = aW0; vW1 = aW1; vW2 = aW2; vW3 = aW3;
         vec4 rlWp = modelMatrix * vec4( transformed, 1.0 );
         vRlWorld = rlWp.xyz; vRlDist = length( rlWp.xyz - cameraPosition );`,
     },
@@ -126,7 +146,7 @@ export function createGround(world, quality, { csm, textures }) {
         uniform float uRough[ ${L} ];
         uniform float uBright[ ${L} ];
         uniform float uDetailFade;
-        varying vec4 vW0; varying vec4 vW1; varying vec4 vW2;
+        varying vec4 vW0; varying vec4 vW1; varying vec4 vW2; varying vec4 vW3;
         varying vec3 vRlWorld; varying float vRlDist;
         float rlHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453123 ); }
         float rlNoise( vec2 p ) {
@@ -153,6 +173,7 @@ export function createGround(world, quality, { csm, textures }) {
           w[0] = vW0.x; w[1] = vW0.y; w[2] = vW0.z; w[3] = vW0.w;
           w[4] = vW1.x; w[5] = vW1.y; w[6] = vW1.z; w[7] = vW1.w;
           w[8] = vW2.x; w[9] = vW2.y; w[10] = vW2.z; w[11] = vW2.w;
+          w[12] = vW3.x; w[13] = vW3.y;
           vec2 p = vRlWorld.xz;
           // break the soft vertex blend up with a little noise so borders are ragged, not blurred
           // each layer gets its own noise, so where two meet one wins in ragged patches
@@ -219,7 +240,7 @@ export function createGround(world, quality, { csm, textures }) {
     const ox = -half + cx * CHUNK, oz = -half + cz * CHUNK;
     const vc = n * n + n * 4;
     const pos = new Float32Array(vc * 3), nor = new Float32Array(vc * 3), col = new Float32Array(vc * 3);
-    const w0 = new Uint8Array(vc * 4), w1 = new Uint8Array(vc * 4), w2 = new Uint8Array(vc * 4);
+    const w0 = new Uint8Array(vc * 4), w1 = new Uint8Array(vc * 4), w2 = new Uint8Array(vc * 4), w3 = new Uint8Array(vc * 4);
     const tint = [0, 0, 0];
     let v = 0;
     const sstep = step / cell;      // samples per vertex step
@@ -235,6 +256,7 @@ export function createGround(world, quality, { csm, textures }) {
       const o = k * L;
       if (sstep <= 1) {
         for (let q = 0; q < 4; q++) { w0[v * 4 + q] = W[o + q]; w1[v * 4 + q] = W[o + 4 + q]; w2[v * 4 + q] = W[o + 8 + q]; }
+        for (let q = 12; q < L; q++) w3[v * 4 + q - 12] = W[o + q];
       } else {
         const acc = new Float32Array(L);
         let c = 0;
@@ -246,6 +268,7 @@ export function createGround(world, quality, { csm, textures }) {
           c++;
         }
         for (let q = 0; q < 4; q++) { w0[v * 4 + q] = acc[q] / c; w1[v * 4 + q] = acc[4 + q] / c; w2[v * 4 + q] = acc[8 + q] / c; }
+        for (let q = 12; q < L; q++) w3[v * 4 + q - 12] = acc[q] / c;
       }
       vertexColour(world, si, sj, x, z, y, tint);
       col[v * 3] = tint[0]; col[v * 3 + 1] = tint[1]; col[v * 3 + 2] = tint[2];
@@ -260,7 +283,7 @@ export function createGround(world, quality, { csm, textures }) {
     for (const s of rim) {
       for (let q = 0; q < 3; q++) { pos[v * 3 + q] = pos[s * 3 + q]; nor[v * 3 + q] = nor[s * 3 + q]; col[v * 3 + q] = col[s * 3 + q]; }
       pos[v * 3 + 1] -= SKIRT;
-      for (let q = 0; q < 4; q++) { w0[v * 4 + q] = w0[s * 4 + q]; w1[v * 4 + q] = w1[s * 4 + q]; w2[v * 4 + q] = w2[s * 4 + q]; }
+      for (let q = 0; q < 4; q++) { w0[v * 4 + q] = w0[s * 4 + q]; w1[v * 4 + q] = w1[s * 4 + q]; w2[v * 4 + q] = w2[s * 4 + q]; w3[v * 4 + q] = w3[s * 4 + q]; }
       v++;
     }
     const idx = new Uint32Array(res * res * 6 + rim.length * 6);
@@ -280,6 +303,7 @@ export function createGround(world, quality, { csm, textures }) {
     geo.setAttribute('aW0', new THREE.BufferAttribute(w0, 4, true));
     geo.setAttribute('aW1', new THREE.BufferAttribute(w1, 4, true));
     geo.setAttribute('aW2', new THREE.BufferAttribute(w2, 4, true));
+    geo.setAttribute('aW3', new THREE.BufferAttribute(w3, 4, true));
     geo.setIndex(new THREE.BufferAttribute(idx.subarray(0, p), 1));
     geo.computeBoundingSphere();
     if (geoCache.size > 300) { const old = geoCache.keys().next().value; geoCache.get(old).dispose(); geoCache.delete(old); }
@@ -362,7 +386,7 @@ function buildSampleWeights(world) {
         raw[o + FOREST] += f; raw[o + GRASS] += 1 - f;
       } else raw[o + li] += 1;
       // steep ground shows rock whatever it is "made of"
-      if (s !== SURF.road && i > 0 && j > 0 && i < dim - 1 && j < dim - 1) {
+      if (s !== SURF.road && s !== SURF.asphalt && s !== SURF.concrete && i > 0 && j > 0 && i < dim - 1 && j < dim - 1) {
         const gx = heights[k + 1] - heights[k - 1], gz = heights[k + dim] - heights[k - dim];
         const g = Math.sqrt(gx * gx + gz * gz) / (4 * world.cell);
         const r = Math.min(1, Math.max(0, (g - 0.6) / 0.5));

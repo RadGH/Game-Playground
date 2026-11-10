@@ -50,7 +50,8 @@ export function* generateCountySteps(opts = {}) {
   const biome = new Uint8Array(N);
   const surface = new Uint8Array(N);
   const water = new Float32Array(N).fill(NaN);
-  const paint = new Uint8Array(N);       // 0 = by biome, 1 = paved (road surface), 2 = lot gravel, 3 = lawn, 4 = farm soil
+  const paint = new Uint8Array(N);       // 0 = by biome, 1 = paved (concrete), 2 = lot gravel, 3 = lawn, 4 = farm soil,
+                                         // 5 = road bank (earthworks), 6 = asphalt (hairpin bowls)
   const xOf = (i) => -HALF + i * CELL;
   const colOf = (x) => clamp(Math.round((x + HALF) / CELL), 0, DIM - 1);
   const B = BIOME;
@@ -60,12 +61,16 @@ export function* generateCountySteps(opts = {}) {
   yield { progress: 0.02, label: 'drawing the county' };
   const L2 = LD * LD;
   const mM = new Float32Array(L2), mH = new Float32Array(L2), mB = new Float32Array(L2), mG = new Float32Array(L2), mF = new Float32Array(L2);
-  const lBase = new Float32Array(L2), lForest = new Float32Array(L2), lStrata = new Float32Array(L2), lVale = new Float32Array(L2);
+  const lBase = new Float32Array(L2), lForest = new Float32Array(L2), lStrata = new Float32Array(L2);
   const lScarp = new Float32Array(L2), lScarpW = new Float32Array(L2), lScarpA = new Float32Array(L2);
+  const lWarpX = new Float32Array(L2), lWarpZ = new Float32Array(L2);
   const MP = C.mountains, SC = C.scarp.line;
   let scarpLen = 0;
   const scarpAlong0 = [0];
   for (let s = 0; s < SC.length - 1; s++) { const dx = SC[s + 1][0] - SC[s][0], dz = SC[s + 1][1] - SC[s][1]; scarpLen += Math.sqrt(dx * dx + dz * dz); scarpAlong0.push(scarpLen); }
+  // Every hot loop runs in a closure of its own: V8 will not optimise a function with as much bytecode as this
+  // generator (all of it ran 2-3x slower once the generator grew past the limit), but it optimises each closure.
+  (() => {
   for (let j = 0; j < LD; j++) {
     const z = -HALF + j * LS;
     for (let i = 0; i < LD; i++) {
@@ -83,8 +88,8 @@ export function* generateCountySteps(opts = {}) {
       mF[o] = smoothstep(C.farmBelt.x0 + 90, C.farmBelt.x0 - 130, wx) * smoothstep(C.farmBelt.z0 - 90, C.farmBelt.z0 + 130, wz);
       lBase[o] = 16 + 34 * fbm(x * 0.0011, z * 0.0011, S + 11, 3) + 9 * fbm(x * 0.0045, z * 0.0045, S + 12, 2);
       lForest[o] = fbm(x * 0.0026, z * 0.0026, S + 71, 3);
-      lStrata[o] = smoothstep(0.48, 0.6, fbm(x * 0.0028, z * 0.0028, S + 33, 2));
-      lVale[o] = ridged(x * 0.0032, z * 0.0032, S + 15, 3);
+      lStrata[o] = smoothstep(0.56, 0.64, fbm(x * 0.0028, z * 0.0028, S + 33, 2));   // cliff bands in a few places, not everywhere
+      lWarpX[o] = fbm(x * 0.0013, z * 0.0013, S + 35, 3); lWarpZ[o] = fbm(x * 0.0013 + 3.7, z * 0.0013, S + 36, 3);
       // the scarp: signed distance to its line (north = high side), and how sharp it is here
       let bd = 1e18, sd = 0, along = 0;
       for (let s = 0; s < SC.length - 1; s++) {
@@ -100,6 +105,7 @@ export function* generateCountySteps(opts = {}) {
       lScarpA[o] = smoothstep(0, 160, along) * smoothstep(0, 160, scarpLen - along);   // fades out at both ends
     }
   }
+  })();
   const lat = (arr, x, z) => {
     const fx = (x + HALF) / LS, fz = (z + HALF) / LS;
     const i = Math.min(LD - 2, Math.floor(fx)), j = Math.min(LD - 2, Math.floor(fz));
@@ -108,9 +114,26 @@ export function* generateCountySteps(opts = {}) {
   };
   lap('masks');
 
+  // the vale's ridged hills on a 4 m lattice (every second sample), read bilinearly in step 2
+  // (filled on first use: only the free vale needs it)
+  const V4 = (DIM - 1) / 2 + 1, lV4 = new Float32Array(V4 * V4).fill(-1);
+  const v4 = (a, b) => {
+    const o = b * V4 + a;
+    let v = lV4[o];
+    if (v < 0) { v = lV4[o] = Math.max(0, ridgedG((-HALF + a * 4) * 0.0029, (-HALF + b * 4) * 0.0029, S + 15, 3) - 0.1) / 0.9; }
+    return v;
+  };
+  const valeAt = (i, j) => {
+    const a = i >> 1, b = j >> 1;
+    if (!(i & 1) && !(j & 1)) return v4(a, b);
+    const a1 = Math.min(V4 - 1, a + 1), b1 = Math.min(V4 - 1, b + 1);
+    const tx = (i & 1) * 0.5, tz = (j & 1) * 0.5;
+    return (v4(a, b) * (1 - tx) + v4(a1, b) * tx) * (1 - tz) + (v4(a, b1) * (1 - tx) + v4(a1, b1) * tx) * tz;
+  };
   // ------------------------------------------------------------------------------------------------------------------
   // 2. the land
   yield { progress: 0.06, label: 'raising the mountains' };
+  (() => {   // own closure: see the masks loop
   for (let j = 0; j < DIM; j++) {
     const z = xOf(j);
     // lattice row and blend for this sample row (the same for the whole row)
@@ -122,10 +145,21 @@ export function* generateCountySteps(opts = {}) {
       const L = (a) => a[o] * w00 + a[o + 1] * w10 + a[o + LD] * w01 + a[o + LD + 1] * w11;
       let h = L(lBase) + 1.4 * fbm(x * 0.03, z * 0.03, S + 13, 1);
       let bio = B.c_vale;
-      const wh = L(mH), wm = L(mM), wb = L(mB), wg = L(mG), wf = L(mF);
+      const wh = L(mH), wb = L(mB), wg = L(mG), wf = L(mF);
+      // the named peaks: a massif where the range is lifted and its own ridges carry on up to a summit
+      let pw = 0, pkH = 0;
+      for (const pk of C.peaks) {
+        const dx = x - pk.x, dz = z - pk.z, d2 = dx * dx + dz * dz;
+        if (d2 < pk.r * pk.r) { const t = 1 - Math.sqrt(d2) / pk.r, w = t * t * (3 - 2 * t); if (w > pw) { pw = w; pkH = pk.h; } }
+      }
+      const wm = L(mM);
       // the vale between everything: ridged hills, strongest where nothing else is
       const free = clamp(1 - wh - wm - wb - wg - wf * 1.5, 0, 1);
-      if (free > 0.01) h += free * 46 * L(lVale) * L(lVale);
+      if (free > 0.01) {
+        // from a 4 m lattice (the 8 m mask lattice creased the hills along its rows; every 2 m sample cost 0.4 s)
+        const v4 = valeAt(i, j);
+        h += free * 46 * v4 * v4;
+      }
       // the scarp: a cliff step up to the north, a long gentle dip slope behind it
       const sa = L(lScarpA);
       if (sa > 0.001) {
@@ -133,24 +167,28 @@ export function* generateCountySteps(opts = {}) {
         if (sd > -sw && sd < 520) h += C.scarp.h * sa * smoothstep(-sw / 2, sw / 2, sd) * (1 - smoothstep(260, 520, sd)) * (1 - wm) * (1 - wb);
       }
       if (wh > 0.002) {
-        const r = ridged(x * 0.0036, z * 0.0036, S + 21, 4);
+        const r = Math.max(0, ridgedG(x * 0.0033, z * 0.0033, S + 21, 4) - 0.12) / 0.88;
         let hh = 20 + 120 * r * r;
         const t = hh / 18, f = Math.floor(t);
         hh = lerp(hh, 18 * (f + smoothstep(0.7, 0.95, t - f)), 0.5);
         h += wh * wh * (3 - 2 * wh) * hh;
       }
       if (wm > 0.002) {
-        const r = ridged(x * 0.0019, z * 0.0019, S + 31, 5);
+        // big smooth forms with sharp crests: ridged GRADIENT noise (value noise sits on an axis-aligned lattice and
+        // reads as blocks from the air), each octave turned 37 degrees from the last, seen through a domain warp
+        const wx = x + 150 * (L(lWarpX) - 0.5) * 2, wz = z + 150 * (L(lWarpZ) - 0.5) * 2;
+        const r = Math.min(1, Math.max(0, ridgedG(wx * 0.0017, wz * 0.0017, S + 31, 3, 0.36) - 0.15) / 0.76);
         let hm = 30 + 330 * r * (0.55 + 0.45 * wm);
+        if (pw > 0) hm = lerp(hm, (pkH - 45) * (0.3 * pw + 0.7 * Math.min(1, r * 1.3)), pw);
         // strata: in places the slope breaks into cliff bands 26 m apart
-        const cl = L(lStrata);
-        if (cl > 0) { const t = hm / 26, f = Math.floor(t); hm = lerp(hm, 26 * (f + smoothstep(0.62, 0.92, t - f)), cl * 0.75); }
+        const cl = L(lStrata) * (1 - pw);                // no strata rings round a summit
+        if (cl > 0) { const t = hm / 26, f = Math.floor(t); hm = lerp(hm, 26 * (f + smoothstep(0.66, 0.9, t - f)), cl * 0.6); }
         h += wm * wm * (3 - 2 * wm) * hm;
         if (wm > 0.45) bio = B.c_mountain; else if (wm > 0.16) bio = B.c_forest;
       }
       if (wb > 0.002) {
-        const t = fbm(x * 0.0031 + 5.1, z * 0.0031, S + 41, 4);
-        const tt = Math.max(0, t - 0.3) * 9.5, f = Math.floor(tt);
+        const t = gfbm(x * 0.0031 + 5.1, z * 0.0031, S + 41, 4);    // gradient noise: mesas with organic outlines, not lattice blocks
+        const tt = Math.max(0, t - 0.3) * 7.5, f = Math.floor(tt);
         const hb = 30 + 15 * (f + smoothstep(0.74, 0.95, tt - f)) + 1.4 * fbm(x * 0.03, z * 0.03, S + 42, 1);
         h = lerp(h, hb, wb);
         if (wb > 0.5) bio = B.c_badlands;
@@ -163,7 +201,44 @@ export function* generateCountySteps(opts = {}) {
       biome[k] = bio;
     }
   }
+  })();
   lap('land');
+  // 2c. scree: at the foot of every cliff the hollow fills partway with fallen rock. Box-blur the land over a few
+  // samples; where the blur is HIGHER than the ground (a concave foot), raise the ground part of the way toward it.
+  // Only concave ground moves, so crests and cliff tops stay sharp.
+  const scree = new Uint8Array(N);
+  (() => {
+    const R = C.scree.blur, tmp = new Float32Array(N), inv = 1 / (2 * R + 1);
+    const lF = new Float32Array(L2);       // how much fills, by region, on the mask lattice
+    for (let o = 0; o < L2; o++) lF[o] = Math.max(mM[o] * C.scree.mountain, mB[o] * C.scree.badlands, mH[o] * C.scree.hills);
+    for (let j = 0; j < DIM; j++) {
+      const o = j * DIM;
+      let acc = 0;
+      for (let i = -R; i <= R; i++) acc += heights[o + clamp(i, 0, DIM - 1)];
+      for (let i = 0; i < DIM; i++) {
+        tmp[o + i] = acc * inv;
+        acc += heights[o + Math.min(DIM - 1, i + R + 1)] - heights[o + Math.max(0, i - R)];
+      }
+    }
+    // the vertical pass row by row (a running sum per column), so memory is read in order
+    const acc = new Float64Array(DIM);
+    for (let j = -R; j <= R; j++) { const o = clamp(j, 0, DIM - 1) * DIM; for (let i = 0; i < DIM; i++) acc[i] += tmp[o + i]; }
+    for (let j = 0; j < DIM; j++) {
+      const z = xOf(j), oIn = Math.min(DIM - 1, j + R + 1) * DIM, oOut = Math.max(0, j - R) * DIM;
+      for (let i = 0; i < DIM; i++) {
+        const k = j * DIM + i, b = acc[i] * inv;
+        acc[i] += tmp[oIn + i] - tmp[oOut + i];
+        const d = b - heights[k];
+        if (d <= 0.3) continue;
+        const f = lat(lF, xOf(i), z);
+        if (f <= 0.01) continue;
+        const lift = d * f;
+        heights[k] += lift;
+        if (lift > 1.0) scree[k] = 1;
+      }
+    }
+  })();
+  lap('scree');
 
   // ------------------------------------------------------------------------------------------------------------------
   // 3a. the plateau: a flat top, a sheer rim, a talus skirt
@@ -208,6 +283,7 @@ export function* generateCountySteps(opts = {}) {
   const riverHalfW = (x) => { const i = colOf(x); return rW[i] * (1 + 0.6 * rFord[i]); };
   const lakeD = (x, z) => { const dx = x - LK.x, dz = z - lakeZ; return Math.sqrt(dx * dx + dz * dz) + (fbm(x * 0.0045, z * 0.0045, S + 95, 3) - 0.5) * 150; };
   const noCarve = new Uint8Array(N);
+  (() => {   // own closure: see the masks loop
   for (let j = 0; j < DIM; j++) {
     const z = xOf(j);
     for (let i = 0; i < DIM; i++) {
@@ -240,6 +316,7 @@ export function* generateCountySteps(opts = {}) {
       else if (d < W + Bk + 70 && gf <= 0.5 && biome[k] !== B.c_mountain) biome[k] = B.river;
     }
   }
+  })();
   // 3c. the lake: a bowl the river runs through
   forDisc(LK.x, lakeZ, LK.r + 140, (k, x, z) => {
     const d = lakeD(x, z);
@@ -322,36 +399,82 @@ export function* generateCountySteps(opts = {}) {
     return { id: c.id, name: c.name, x: r2(best.x), z: r2(best.z), y, r: 24 };
   });
 
-  // the switchback up the plateau's south face: the apron takes the height of the nearest bit of track
-  yield { progress: 0.46, label: 'cutting the switchback' };
-  const sb = switchbackTrack(C.switchback, PL.top);
-  sb.footH = Math.max(bilinear(heights, sb.pts[0][0], sb.pts[0][1]), PL.top - 0.1 * sb.len);
-  for (let i = 0; i < sb.pts.length; i++) sb.prof[i] = lerp(sb.footH, PL.top, Math.min(1, sb.along[i] / sb.climbLen));
-  {
-    const SW = C.switchback;
-    const z0 = sb.topZ - 52, z1 = SW.zBottom + 40;
-    const cells = [];
-    forRect((SW.apron[0] + SW.apron[1]) / 2, (z0 + z1) / 2, (SW.apron[1] - SW.apron[0]) / 2, (z1 - z0) / 2, (k, x, z) => {
-      let bd = 1e18, bh = 0;
-      for (let s = 0; s < sb.pts.length; s++) {
-        const dx = x - sb.pts[s][0], dz = z - sb.pts[s][1];
-        const d2 = dx * dx + dz * dz;
-        if (d2 < bd) { bd = d2; bh = sb.prof[s]; }
-      }
-      cells.push([k, Math.sqrt(bd), bh]);
-    });
-    for (const [k, , bh] of cells) { heights[k] = bh; biome[k] = B.c_plateau; }
-    const tmp = new Float32Array(cells.length);
-    for (let pass = 0; pass < 4; pass++) {
-      cells.forEach(([k, d], n) => {
-        if (d < 4.6) { tmp[n] = heights[k]; return; }
-        let s = 0, c = 0;
-        for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) { s += heights[k + dj * DIM + di]; c++; }
-        tmp[n] = s / c;
-      });
-      cells.forEach(([k], n) => { heights[k] = tmp[n]; });
+  // the switchback up the plateau's south face. Not shelves cut into the cliff: a SPUR, a natural ramp of ground that
+  // runs out of the rim down to the vale, and a road traced up it the way a surveyor would lay one — each leg follows
+  // the slope across the spur at the road's grade, curving with the ground, and turns in a wide paved hairpin bowl
+  // when it nears the spur's flank. Then the earthworks: around the road the ground may be no higher than a cut bank
+  // and no lower than a fill bank reaching out from the road's edge (planar banks, like a real road's), and each
+  // hairpin's bowl is level. See traceSwitchback() at the end of the file.
+  yield { progress: 0.46, label: 'surveying the switchback' };
+  const SW = C.switchback;
+  let zR = PL.z;
+  while (zR < PL.z + PL.r + 120 && bilinear(heights, SW.x, zR) > PL.top - 2) zR += 2;
+  zR -= 4;                                           // the spur's top meets the plateau just inside the rim
+  const spurAxis = (z) => SW.x + SW.wobble * dsin((z - zR) * 0.011 + 0.7);
+  /** The spur's smooth surface (the trace steers on this one; the land gets a little noise on top). */
+  const spurS = (x, z) => {
+    const a = z <= zR ? PL.top : PL.top - SW.gA * (z - zR);
+    const u = Math.abs(x - spurAxis(z));
+    const W = SW.W + 36 * (fbm(z * 0.006, 2.1, S + 205, 2) - 0.5);     // the spur is not the same width all the way down
+    let d;
+    if (u <= W) d = SW.drop * (u / W) * (u / W);
+    else {
+      // past the core the flank steepens to a natural ~40 degree side
+      const e = u - W, sl0 = 2 * SW.drop / W, ease = 18;
+      d = SW.drop + (e < ease ? sl0 * e + (0.85 - sl0) * e * e / (2 * ease) : sl0 * ease + (0.85 - sl0) * ease / 2 + 0.85 * (e - ease));
     }
-  }
+    // past the rim the spur's shoulders round off and fall away (its crest runs on into the plateau), so it grows
+    // out of the cliff instead of ending along a straight line
+    const zS = zR + 14 - 34 * fbm(x * 0.012, 4.4, S + 207, 2);          // where the shoulders start to fall (a wavy line)
+    if (z < zS) d += 0.9 * (zS - z) * smoothstep(30, W, u);
+    return a - d;
+  };
+  const valeH = bilinear(heights, SW.x, zR + (PL.top - 40) / SW.gA + 60);
+  const zFoot = zR + (PL.top - valeH) / SW.gA;      // where the spur's crest meets the vale
+  const sb = traceSwitchback(SW, PL.top, zR, zFoot, spurS, spurAxis, makeRng(seed * 977 + 41));
+  sb.footH = sb.prof[0];
+  (() => {
+    // 1. the spur itself: ground rises to its surface (plus a little noise) wherever it is higher
+    const x0 = SW.x - SW.wobble - SW.W - 130, x1 = SW.x + SW.wobble + SW.W + 130, z0 = zR - 120, z1 = zFoot + 40;
+    forRect((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, (k, x, z) => {
+      const sv = spurS(x, z) + (fbm(x * 0.018, z * 0.018, S + 201, 3) - 0.5) * 6 * smoothstep(zR, zR + 40, z);
+      if (sv > heights[k]) { heights[k] = sv; if (z > zR + 2) biome[k] = B.c_plateau; }
+    });
+    // 2. earthworks: a bucket grid of the road (and the hairpin bowls) so each sample asks only what is near it
+    const w = ROAD_CLASSES.lane.halfW + 0.6, FILL = 0.72, CUT = 1.05, REACH = 46;
+    const BK = 16, bucket = new Map();
+    const put = (x, z, item) => { const key = Math.floor(x / BK) * 4096 + Math.floor(z / BK); if (!bucket.has(key)) bucket.set(key, []); bucket.get(key).push(item); };
+    sb.pts.forEach((p, i) => put(p[0], p[1], [p[0], p[1], 0, sb.prof[i]]));
+    for (const b of sb.bowls) for (let a = 0; a < 8; a++) put(b.x + b.r * dcos(a * 0.785), b.z + b.r * dsin(a * 0.785), [b.x, b.z, b.r, b.y]);
+    const bx0 = Math.min(...sb.pts.map(p => p[0])) - REACH, bx1 = Math.max(...sb.pts.map(p => p[0])) + REACH;
+    const bz0 = Math.min(...sb.pts.map(p => p[1])) - REACH, bz1 = Math.max(...sb.pts.map(p => p[1])) + REACH;
+    forRect((bx0 + bx1) / 2, (bz0 + bz1) / 2, (bx1 - bx0) / 2, (bz1 - bz0) / 2, (k, x, z) => {
+      let lo = -Infinity, hi = Infinity;
+      const gi = Math.floor(x / BK), gj = Math.floor(z / BK);
+      const seen = new Set();
+      for (let dj = -3; dj <= 3; dj++) for (let di = -3; di <= 3; di++) {
+        const L = bucket.get((gi + di) * 4096 + gj + dj); if (!L) continue;
+        for (const it of L) {
+          if (it[2] > 0) { if (seen.has(it)) continue; seen.add(it); }
+          const dx = x - it[0], dz = z - it[1];
+          let d = Math.sqrt(dx * dx + dz * dz) - it[2] - w;
+          if (d > REACH) continue;
+          if (d < 0) d = 0;
+          lo = Math.max(lo, it[3] - d * FILL);
+          hi = Math.min(hi, it[3] + d * CUT);
+        }
+      }
+      if (lo === -Infinity) return;
+      const h0 = heights[k];
+      const h = lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, h0));
+      heights[k] = h;
+      if (Math.abs(h - h0) > 0.5) paint[k] = paint[k] || 5;    // a bank: raw earth and broken rock, not lawn
+    });
+    // the bowl: the hairpin is paved 4 m wider on its inside, so a long vehicle can swing round it
+    for (const b of sb.bowls) forDisc(b.x, b.z, b.r + w - 0.6, (k, x, z, d) => {
+      if (d > b.r - w - 4 && (x - b.x) * b.ux + (z - b.z) * b.uz > -3) paint[k] = 6;
+    });
+  })();
   lap('stamps');
 
   // ------------------------------------------------------------------------------------------------------------------
@@ -364,8 +487,8 @@ export function* generateCountySteps(opts = {}) {
     { x: (rwy.x0 + rwy.x1) / 2, z: (twy.z - twy.w / 2 + rwy.z + rwy.w / 2) / 2, hx: AP.len / 2 + 12, hz: (rwy.z + rwy.w / 2 - twy.z + twy.w / 2) / 2 + 10 },
     { x: (apron.x0 + apron.x1 + 50) / 2, z: apron.z0 - 22, hx: (apron.x1 + 50 - apron.x0) / 2 + 6, hz: 34 },   // hangars, tower, jump point
     ...plots.map(p => ({ x: p.x, z: p.z, hx: p.w / 2 + 8, hz: p.h / 2 + 8 })),
-    // the switchback apron (only the switchback itself climbs it)
-    { x: (C.switchback.apron[0] + C.switchback.apron[1]) / 2, z: (sb.topZ - 40 + C.switchback.zBottom + 10) / 2, hx: (C.switchback.apron[1] - C.switchback.apron[0]) / 2, hz: (C.switchback.zBottom + 10 - sb.topZ + 40) / 2 },
+    // the switchback's spur (only the switchback itself climbs it): from just inside the rim to just short of the foot
+    { x: SW.x, z: (zR + 12 + sb.pts[0][1] - 8) / 2, hx: SW.wobble + SW.W + 20, hz: (sb.pts[0][1] - 8 - zR - 12) / 2 },
   ];
   const router = createRouter({ size: SIZE, heightAt: heightAt0 }, {
     blocked: (x, z) => {
@@ -501,6 +624,20 @@ export function* generateCountySteps(opts = {}) {
   }
   lap('router+streets');
   yield { progress: 0.58, label: 'laying the roads' };
+  // rough roads already laid (mountain + dirt), by 8 m bucket: a later one that runs along an earlier one takes the
+  // earlier one's line (they were routed onto the same grid cells but wander differently where they part)
+  const roughPts = new Map();
+  const snapToBuilt = (pts) => pts.map(([x, z]) => {
+    const gi = Math.floor(x / 8), gj = Math.floor(z / 8);
+    let bd = 1e9, bx = 0, bz = 0;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const L = roughPts.get((gi + di) * 8192 + gj + dj); if (!L) continue;
+      for (let q = 0; q < L.length; q += 2) { const dx = L[q] - x, dz = L[q + 1] - z, d = dx * dx + dz * dz; if (d < bd) { bd = d; bx = L[q]; bz = L[q + 1]; } }
+    }
+    if (bd > 81) return [x, z];
+    const w = 1 - smoothstep(3, 9, Math.sqrt(bd));
+    return [x + (bx - x) * w, z + (bz - z) * w];
+  });
   const order = EDGES.map((e, i) => i).sort((p, q) => rank(EDGES[p][2]) - rank(EDGES[q][2]) || p - q);
   const routeMs = {};
   let road_fallbacks = 0;
@@ -529,6 +666,8 @@ export function* generateCountySteps(opts = {}) {
       grid = unloop(grid);
       router.markUsed(grid);
       pts = resample(chaikin(grid, 3), 2);
+      // gravel and dirt roads: the router's 16 m grid leaves ruler-straight runs; let them wander a little
+      if (cls === 'mountain' || cls === 'dirt') pts = resample(snapToBuilt(meander(pts, S + 404, cls === 'mountain' ? 7 : 5)), 2);
       if (o.ford) prof = Float32Array.from(pts.map(p => bilinear(heights, p[0], p[1])));
       else {
         prof = profile(pts, (x, z) => bilinear(heights, x, z), { pinA: pinOf(a), pinB: pinOf(b), smooth: C2.smooth, clamp: C2.clamp, floorAt: waterFloor, cones: true });
@@ -536,6 +675,7 @@ export function* generateCountySteps(opts = {}) {
       }
     }
     const road = { cls, kind, from: a.id, to: b.id, halfW: ROAD_CLASSES[cls].halfW, pts, prof, ford: !!o.ford };
+    if (cls === 'mountain' || cls === 'dirt') for (const p of pts) { const key = Math.floor(p[0] / 8) * 8192 + Math.floor(p[1] / 8); if (!roughPts.has(key)) roughPts.set(key, []); roughPts.get(key).push(p[0], p[1]); }
     if (kind !== 'bridge') carve.carve(heights, road, built.length, noCarve, !!o.ford);
     built.push(road);
     routeMs[a.id + '>' + b.id] = Math.round(now() - tr);
@@ -543,6 +683,7 @@ export function* generateCountySteps(opts = {}) {
   built.forEach((r, i) => { r.id = i; roads.push(r); if (r.kind !== 'street') graphEdges.push({ a: r.from, b: r.to, road: i }); });
   for (const n of nodes) n.y = fixedPin.has(n) ? fixedPin.get(n) : bilinear(heights, n.x, n.z);
   // the ford bed stays under water whatever a road did next to it
+  (() => {   // own closure: see the masks loop
   for (let i = 0; i < DIM; i++) {
     if (rFord[i] <= 0) continue;
     for (let j = 0; j < DIM; j++) {
@@ -550,6 +691,7 @@ export function* generateCountySteps(opts = {}) {
       if (d < rW[i] * (1 + 0.6 * rFord[i]) + 2) heights[k] = Math.min(heights[k], rL[i] - 0.3);
     }
   }
+  })();
   const roadDist = carve.bestD;
   lap('roads');
 
@@ -589,6 +731,7 @@ export function* generateCountySteps(opts = {}) {
   // 6. water
   yield { progress: 0.72, label: 'filling the river' };
   water.fill(NaN);
+  (() => {   // own closure: see the masks loop
   for (let j = 0; j < DIM; j++) {
     const z = xOf(j);
     for (let i = 0; i < DIM; i++) {
@@ -598,9 +741,11 @@ export function* generateCountySteps(opts = {}) {
       if (h < LAKE_LEVEL && Math.abs(xOf(i) - LK.x) < LK.r + 150 && Math.abs(z - lakeZ) < LK.r + 150 && lakeD(xOf(i), z) < LK.r + 40) water[k] = LAKE_LEVEL;
     }
   }
+  })();
 
   // 7. surfaces
   yield { progress: 0.76, label: 'painting the ground' };
+  (() => {   // own closure: see the masks loop
   for (let j = 0; j < DIM; j++) {
     const z = xOf(j);
     for (let i = 0; i < DIM; i++) {
@@ -615,10 +760,12 @@ export function* generateCountySteps(opts = {}) {
       if (!Number.isNaN(water[k])) s = water[k] - h < 0.8 ? SURF.shallows : SURF.gravel;
       else if (ri >= 0 && rd <= 0) s = ROAD_CLASSES[roads[ri].cls].surface;
       else if (ri >= 0 && rd < 0.9 && (roads[ri].cls === 'highway' || roads[ri].cls === 'lane')) s = SURF.gravel;
-      else if (paint[k] === 1) s = SURF.road;
+      else if (paint[k] === 1) s = SURF.concrete;     // yards, plazas, the runway, the apron, the launch pad
       else if (paint[k] === 2) s = SURF.gravel;
       else if (paint[k] === 3) s = SURF.grass;
       else if (paint[k] === 4) s = SURF.farm;
+      else if (paint[k] === 5) s = g > 0.62 ? SURF.rock : fbm(x * 0.045, z * 0.045, S + 101, 2) > 0.55 ? SURF.dirt : SURF.gravel;   // road banks
+      else if (paint[k] === 6) s = SURF.asphalt;       // hairpin bowls
       else {
         const n1 = fbm(x * 0.045, z * 0.045, S + 101, 2);
         switch (b) {
@@ -637,11 +784,14 @@ export function* generateCountySteps(opts = {}) {
           case B.c_farm: s = SURF.grass; break;
           default: s = n1 > 0.74 ? SURF.dirt : SURF.grass;
         }
+        // scree aprons at cliff feet (2c): loose broken rock
+        if (scree[k] && s !== SURF.snow && g < 0.95 && (b === B.c_mountain || b === B.c_badlands || b === B.c_hills || b === B.c_forest)) s = SURF.gravel;
         if (g > 1.0 && s !== SURF.sand) s = SURF.rock;
       }
       surface[k] = s;
     }
   }
+  })();
   lap('water+surfaces');
 
   // ------------------------------------------------------------------------------------------------------------------
@@ -742,6 +892,8 @@ export function* generateCountySteps(opts = {}) {
         const a = a0 + t * 0.52, x = c.x + rr * dcos(a), z = c.z + rr * dsin(a);
         let clear = true;
         for (let dz = -hz - 2; dz <= hz + 2 && clear; dz += 1) for (let dx = -hx - 2; dx <= hx + 2; dx += 1) if (roadDist[nearestK(x + dx, z + dz)] < 1) { clear = false; break; }
+        // and off the shacks already standing here
+        for (const id of c.buildings) { const o = objects[id]; if (Math.abs(o.x - x) < o.shape.hx + hx + 1.5 && Math.abs(o.z - z) < o.shape.hz + hz + 1.5) clear = false; }
         if (!clear) continue;
         c.buildings.push(building(x, z, hx, hz, h, 'raider_shack', { colour: [0.46, 0.36, 0.28], roofColour: [0.36, 0.30, 0.26], windows: false, town: c.id }).id);
         break;
@@ -765,6 +917,17 @@ export function* generateCountySteps(opts = {}) {
   for (const [x0, z0, yaw] of [[900, -380, 0.6], [1180, -760, 2.4], [1000, -1000, -0.8], [-1000, -330, 1.9], [-1180, -560, 0.3], [20, 700, 1.1]]) {
     const p = findOpen(x0, z0, 60, 6);
     if (p) addRamp(p.x, p.z, yaw, 6, 1.4);
+  }
+  // white guard posts round the outside of every switchback hairpin (the drop side), ~4 m apart
+  for (const b of sb.bowls) {
+    const ro = b.r + ROAD_CLASSES.lane.halfW + 1.2, n = Math.floor((ro * 2.8) / 4);
+    for (let q = 0; q <= n; q++) {
+      const t = -1.4 + (2.8 * q) / n, ct = dcos(t), st = dsin(t);
+      const ux = b.ux * ct - b.uz * st, uz = b.ux * st + b.uz * ct;
+      const x = b.x + ux * ro, z = b.z + uz * ro, k = nearestK(x, z);
+      if (roadDist[k] < 0.5 || roadDist[k] > 3.5 || !Number.isNaN(water[k])) continue;   // only where the road bends past
+      addObj(propAt('guard_post', x, z, 0));
+    }
   }
   // signposts at the junctions
   for (const n of [nJ, nSouth, nRust, nElder, BR.gorge.n, BR.lindell.n, nFoot]) {
@@ -830,9 +993,12 @@ export function* generateCountySteps(opts = {}) {
   // survey viewpoints
   const view = (id, name, kind, x, z) => sites.survey.push({ id, name, kind, x: r2(x), z: r2(z), y: r2(world.heightAt(x, z)) });
   view('greyspine_lookout', 'Greyspine Lookout', 'summit', sm.x, sm.z);
-  let pk = { x: -900, z: -1100, h: -1e9 };
-  for (let z = -1450; z <= -800; z += 10) for (let x = -1450; x <= -500; x += 10) { const h = heightAt0(x, z); if (h > pk.h) pk = { x, z, h }; }
-  view('greyspine_crown', 'Greyspine Crown', 'summit', pk.x, pk.z);
+  for (const p of C.peaks) {
+    // the true top near the peak's centre
+    let pk = { x: p.x, z: p.z, h: -1e9 };
+    for (let z = p.z - 160; z <= p.z + 160; z += 4) for (let x = p.x - 160; x <= p.x + 160; x += 4) { const h = heightAt0(x, z); if (h > pk.h) pk = { x, z, h }; }
+    view(p.id, p.name, 'summit', pk.x, pk.z);
+  }
   view('copper_knoll', 'Copper Knoll', 'summit', hm.x, hm.z);
   view('highgate_rim', 'Highgate Rim', 'rim', PL.x - PL.r * 0.55, PL.z + PL.r * 0.55);
   view('gorge_rim', 'Gorge Overlook', 'rim', BR.gorge.x + 70, BR.gorge.n.z - 6);
@@ -898,7 +1064,7 @@ export function* generateCountySteps(opts = {}) {
   world.lakes = [{ x: LK.x, z: lakeZ, r: LK.r, level: LAKE_LEVEL, name: LK.name }];
   world.plateau = { x: PL.x, z: PL.z, r: PL.r, top: PL.top, name: PL.name };
   world.gorge = { x0: G.x0, x1: G.x1, name: 'Tollen Gorge' };
-  world.switchback = { pts: sb.pts.map(p => [r2(p[0]), r2(p[1])]), legs: C.switchback.legs, grade: r3((PL.top - sb.footH) / sb.climbLen) };
+  world.switchback = { pts: sb.pts.map(p => [r2(p[0]), r2(p[1])]), legs: sb.legs, hairpins: sb.bowls.map(b => ({ x: r2(b.x), z: r2(b.z), r: r2(b.r), y: r2(b.y) })), grade: r3((sb.prof[sb.prof.length - 1] - sb.footH) / sb.climbLen) };
   const byKind = {};
   for (const o of objects) byKind[o.kind] = (byKind[o.kind] || 0) + 1;
   lap('finish');
@@ -983,38 +1149,99 @@ export function* generateCountySteps(opts = {}) {
 }
 
 /**
- * The switchback up the plateau's south face: `legs` east-west legs 2R apart joined by half-circle hairpins, climbing
- * north. Starts with a short run-in from the west at the bottom, ends with a run north onto the plateau top.
- * Returns { pts every 2 m, prof (filled by the caller), along, len, climbLen, topZ }.
+ * Lay the switchback up the spur, the way a road is surveyed onto a hillside rather than drawn with a ruler.
+ *
+ * A walker starts at the spur's foot with the road at ground height and steps 2 m at a time. On a leg it heads across
+ * the slope at the angle that makes the GROUND rise at the road's grade (sin a = grade / slope), nudged by how far the
+ * road has drifted above or below the ground (above: aim a little more uphill; below: a little more across), and it
+ * can only turn so fast (radius >= 45 m), so a leg curves with the land. When it nears the spur's flank (a different
+ * distance for every leg) it turns uphill round a half-circle hairpin of radius 16-20 m at a gentle grade, and the
+ * next leg runs back the other way. It stops when the road reaches the plateau's height and runs on, level, onto it.
+ * Pure: dsin / dcos only. Returns { pts every 2 m, prof, legs, bowls: [{ x, z, r, y }], climbLen }.
  */
-function switchbackTrack(SW, top) {
-  const { xL, xR, zBottom, legs, R } = SW;
-  const ctrl = [[xL - 16, zBottom + 76], [xL - 13, zBottom + 40], [xL - 10, zBottom + 14]];   // the run-in comes up from the south
-  let z = zBottom, east = true;
-  for (let leg = 0; leg < legs; leg++) {
-    const xs = east ? xL : xR, xe = east ? xR : xL;
-    ctrl.push([xs, z], [xe, z]);
-    if (leg === legs - 1) break;
-    const cx = xe, cz = z - R;
-    for (let a = 1; a < 12; a++) {
-      const t = (a / 12) * 3.141592653589793;
-      ctrl.push([cx + (east ? 1 : -1) * R * dsin(t), cz + R * dcos(t)]);
+function traceSwitchback(SW, top, zR, zFoot, spurS, spurAxis, rng) {
+  const ds = 2;
+  const grad = (x, z) => [(spurS(x + 1, z) - spurS(x - 1, z)) / 2, (spurS(x, z + 1) - spurS(x, z - 1)) / 2];
+  let x = spurAxis(zFoot) - SW.startX, z = zFoot - 6, dx = 1, dz = 0, sigma = 1;
+  let r = spurS(x, z);
+  const pts = [[x, z]], prof = [r], bowls = [];
+  let legs = 1, legEnd = SW.legEnd[0] + rng() * (SW.legEnd[1] - SW.legEnd[0]) + 10;
+  const kMax = ds / 45;                              // the most a leg turns per step (radians)
+  /** The heading a leg running `sg` (+1 east, -1 west) wants here: across the slope, rising at the road's grade. */
+  const desired = (x, z, r, sg, fallback) => {
+    const [gx, gz] = grad(x, z);
+    const gl = Math.sqrt(gx * gx + gz * gz);
+    if (gl <= 0.02) return fallback;
+    const ux = gx / gl, uz = gz / gl;                  // straight uphill
+    let tx = -uz, tz = ux;                             // along the slope, pointed the way this leg runs
+    if (tx * sg < 0) { tx = -tx; tz = -tz; }
+    // how fast the ground under the road should rise: the road's grade, less a little when the road is below the
+    // ground (just after a hairpin, which climbs far less than the slope it turns on — that leg starts in a cutting
+    // and climbs out of it), more when above. Never more than gently downhill: a leg never doubles back.
+    const want = SW.grade + 0.025 * (r - spurS(x, z));
+    const sn = clamp(want / gl, -0.1, 0.85), cs = Math.sqrt(1 - sn * sn);
+    return [tx * cs + ux * sn, tz * cs + uz * sn];
+  };
+  for (let step = 0; step < 4000 && r < top - 0.15; step++) {
+    const u = x - spurAxis(z);
+    // the last climb: once the road can reach the plateau's height by the crest at the rim, it heads there
+    const ex = spurAxis(zR) - x, ez = zR - 24 - z, eD = Math.sqrt(ex * ex + ez * ez);
+    const final = r + SW.grade * eD >= top - 0.5;
+    if (!final && sigma * u > legEnd && pts.length > 10) {
+      // the hairpin: round a circle on the uphill side until the heading lines up with the next leg (a leg that
+      // arrives climbing diagonally needs less than a half turn; a full half turn sends it back downhill across itself)
+      const [gx, gz] = grad(x, z);
+      let nx = -dz, nz = dx;
+      if (nx * gx + nz * gz < 0) { nx = -nx; nz = -nz; }
+      const R = SW.R[0] + rng() * (SW.R[1] - SW.R[0]);
+      const n = Math.round((3.141592653589793 * R) / ds), da = 3.141592653589793 / n;
+      const turn = (nx === -dz && nz === dx) ? 1 : -1;
+      const c = [x + nx * R, z + nz * R];
+      const ca = dcos(da), sa = dsin(da) * turn;
+      const y0 = r;
+      sigma = -sigma;
+      for (let q = 0; q < n * 1.2; q++) {
+        const ndx = dx * ca - dz * sa, ndz = dx * sa + dz * ca;
+        // step along the chord at the middle heading, so the walker stays on the circle
+        x += (dx + ndx) / 2 * ds; z += (dz + ndz) / 2 * ds; dx = ndx; dz = ndz;
+        r += SW.hairGrade * ds;
+        pts.push([x, z]); prof.push(r);
+        if (q >= n * 0.55) {
+          const w = desired(x, z, r, sigma, [dx, dz]);
+          if ((dx * w[1] - dz * w[0]) * turn <= 0) break;     // turned as far as the next leg wants
+        }
+      }
+      bowls.push({ x: c[0], z: c[1], r: R, y: (y0 + r) / 2, ux: nx, uz: nz });   // u: from the entry toward the apex
+      legs++;
+      legEnd = SW.legEnd[0] + rng() * (SW.legEnd[1] - SW.legEnd[0]);
+      continue;
     }
-    z -= 2 * R;
-    east = !east;
+    const [wx, wz] = final ? [ex / eD, ez / eD] : desired(x, z, r, sigma, [dx, dz]);
+    // turn toward it, no faster than kMax
+    const cross = dx * wz - dz * wx, dot = dx * wx + dz * wz;
+    let a = cross > 0 ? Math.min(kMax, Math.abs(cross)) : -Math.min(kMax, Math.abs(cross));
+    if (dot < 0) a = cross >= 0 ? kMax : -kMax;
+    const ca = dcos(a), sa = dsin(a);
+    const ndx = dx * ca - dz * sa, ndz = dx * sa + dz * ca;
+    const l = Math.sqrt(ndx * ndx + ndz * ndz);
+    dx = ndx / l; dz = ndz / l;
+    x += dx * ds; z += dz * ds;
+    r = Math.min(top, r + SW.grade * ds);
+    pts.push([x, z]); prof.push(r);
   }
-  const last = ctrl[ctrl.length - 1];
-  const dir = east ? 1 : -1;                    // which way the top leg ran
-  ctrl.push([last[0] + dir * 14, last[1] - 8], [last[0] + dir * 18, last[1] - 30], [last[0] + dir * 18, last[1] - 44]);
-  const pts = resample(ctrl, 2);
-  const along = [0];
-  let total = 0;
-  for (let i = 1; i < pts.length; i++) { const ex = pts[i][0] - pts[i - 1][0], ez = pts[i][1] - pts[i - 1][1]; total += Math.sqrt(ex * ex + ez * ez); along.push(total); }
-  // the climb ends where the top leg ends; the run onto the plateau is level
-  let climbLen = total;
-  for (let i = 0; i < pts.length; i++) if (Math.abs(pts[i][1] - z) < 0.01 && Math.abs(pts[i][0] - last[0]) < 1.1) { climbLen = along[i]; break; }
-  return { pts, prof: new Float32Array(pts.length), along, len: total, climbLen, topZ: z };
-  void top;
+  let climbLen = (pts.length - 1) * ds;
+  // level onto the plateau: swing round to the north, then straight on
+  for (let q = 0; q < 34; q++) {
+    const cross = dx * -1 - dz * 0, dot = -dz;       // toward (0, -1)
+    let a = Math.sign(cross) * Math.min(kMax * 1.5, Math.abs(cross));
+    if (dot < 0) a = (cross >= 0 ? 1 : -1) * kMax * 1.5;
+    const ca = dcos(a), sa = dsin(a);
+    const ndx = dx * ca - dz * sa, ndz = dx * sa + dz * ca, l = Math.sqrt(ndx * ndx + ndz * ndz);
+    dx = ndx / l; dz = ndz / l;
+    x += dx * ds; z += dz * ds;
+    pts.push([x, z]); prof.push(top);
+  }
+  return { pts, prof: Float32Array.from(prof), legs, bowls, climbLen };
 }
 
 /**
@@ -1036,6 +1263,91 @@ function unloop(pts) {
       // segment i..i+1 crosses segment j-1..j: keep i, jump to j
       if (j - 1 > i + 1 && cross(out[i], out[i + 1], out[j - 1], out[j])) { out.splice(i + 1, j - i - 1); break; }
     }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Gradient noise for the mountains. Value noise (wmath fbm / ridged) interpolates random HEIGHTS on a square lattice,
+// so its ridges run along the lattice and a range of it looks blocky from the air. Gradient noise interpolates random
+// SLOPES (twelve directions, 30 degrees apart) instead. Integer hashes, + - * and floor only, like wmath: the same
+// on every engine.
+const GX = [1, 0.8660254037844386, 0.5, 0, -0.5, -0.8660254037844386, -1, -0.8660254037844386, -0.5, 0, 0.5, 0.8660254037844386];
+const GZ = [0, 0.5, 0.8660254037844386, 1, 0.8660254037844386, 0.5, 0, -0.5, -0.8660254037844386, -1, -0.8660254037844386, -0.5];
+function gdot(ix, iz, seed, fx, fz) {
+  let h = (Math.imul(ix | 0, 374761393) + Math.imul(iz | 0, 668265263) + Math.imul(seed | 0, 1442695041)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  const g = ((h ^ (h >>> 16)) >>> 0) % 12;
+  return GX[g] * fx + GZ[g] * fz;
+}
+/** 2D gradient noise, about -0.7..0.7. */
+export function gnoise(x, z, seed) {
+  const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi;
+  const u = xf * xf * xf * (xf * (xf * 6 - 15) + 10), v = zf * zf * zf * (zf * (zf * 6 - 15) + 10);
+  const a = gdot(xi, zi, seed, xf, zf), b = gdot(xi + 1, zi, seed, xf - 1, zf);
+  const c = gdot(xi, zi + 1, seed, xf, zf - 1), d = gdot(xi + 1, zi + 1, seed, xf - 1, zf - 1);
+  return (a + (b - a) * u) + ((c + (d - c) * u) - (a + (b - a) * u)) * v;
+}
+/** Fractal gradient noise mapped to about 0..1 (centred on 0.5 like wmath fbm), octaves turned like ridgedG's. */
+export function gfbm(x, z, seed, oct = 4) {
+  let s = 0, a = 1, n = 0, px = x, pz = z;
+  for (let i = 0; i < oct; i++) {
+    s += gnoise(px, pz, seed + i * 1013) * a; n += a; a *= 0.5;
+    const qx = (px * 0.8 - pz * 0.6) * 2.03 + 17.1, qz = (px * 0.6 + pz * 0.8) * 2.03 - 9.3;
+    px = qx; pz = qz;
+  }
+  return 0.5 + 1.05 * s / n;
+}
+/** Ridged gradient noise, 0..1: sharp crests, each octave turned by (0.8, 0.6) = 36.87 degrees and 2.03x finer, an
+ *  octave only showing where the one before it is high (so the valleys stay smooth and the crests get the detail). */
+export function ridgedG(x, z, seed, oct = 5, gain = 0.5) {
+  let s = 0, a = 1, n = 0, prev = 1, px = x, pz = z;
+  for (let i = 0; i < oct; i++) {
+    const g = gnoise(px, pz, seed + i * 7717) * 1.4;
+    let v = 1 - Math.sqrt(g * g + 0.0036);           // a crest rounded over a few metres, not a knife edge
+    if (v < 0) v = 0;
+    v *= v;
+    s += v * a * prev; n += a;
+    prev = v < 1 ? v : 1;
+    a *= gain;
+    const qx = (px * 0.8 - pz * 0.6) * 2.03 + 17.1, qz = (px * 0.6 + pz * 0.8) * 2.03 - 9.3;
+    px = qx; pz = qz;
+  }
+  return s / n;
+}
+
+/**
+ * A routed road wanders sideways a few metres along its straight runs, so it reads as a road that grew round the land
+ * rather than a line drawn between grid cells. The push comes from ONE displacement field over the whole county (low-
+ * frequency noise, a bend every ~90 m), taken across the road at each point: two roads that share a way get the same
+ * push and stay together (a per-road wander pulled shared tracks apart and carved steps between them). It fades out
+ * over 40 m at both ends (junctions stay put) and wherever the road already turns hard (a hairpin keeps its shape).
+ */
+function meander(pts, seed, amp) {
+  const n = pts.length;
+  if (n < 30) return pts;
+  const s = [0];
+  for (let i = 1; i < n; i++) { const dx = pts[i][0] - pts[i - 1][0], dz = pts[i][1] - pts[i - 1][1]; s.push(s[i - 1] + Math.sqrt(dx * dx + dz * dz)); }
+  const L = s[n - 1];
+  // how hard the road turns round each point (over +-12 m), spread so a bend's neighbours calm down too
+  const calm = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 6)], b = pts[i], c = pts[Math.min(n - 1, i + 6)];
+    const ux = b[0] - a[0], uz = b[1] - a[1], vx = c[0] - b[0], vz = c[1] - b[1];
+    const lu = Math.sqrt(ux * ux + uz * uz) || 1, lv = Math.sqrt(vx * vx + vz * vz) || 1;
+    calm[i] = smoothstep(0.75, 0.97, (ux * vx + uz * vz) / (lu * lv));
+  }
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    let m = 1;
+    for (let k = Math.max(0, i - 15); k <= Math.min(n - 1, i + 15); k++) if (calm[k] < m) m = calm[k];
+    const a = pts[Math.max(0, i - 2)], c = pts[Math.min(n - 1, i + 2)];
+    const tx = c[0] - a[0], tz = c[1] - a[1], l = Math.sqrt(tx * tx + tz * tz) || 1;
+    const nx = -tz / l, nz = tx / l;
+    const [x, z] = pts[i];
+    const Dx = 2 * (fbm(x * 0.011, z * 0.011, seed, 2) - 0.5), Dz = 2 * (fbm(x * 0.011 + 5.3, z * 0.011, seed + 1, 2) - 0.5);
+    const off = amp * 1.6 * (Dx * nx + Dz * nz) * smoothstep(0, 40, s[i]) * smoothstep(0, 40, L - s[i]) * m;
+    out.push([x + nx * off, z + nz * off]);
   }
   return out;
 }

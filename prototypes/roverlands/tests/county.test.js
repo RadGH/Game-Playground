@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateWorld, worldHash, objectHeight } from '../js/world/worldgen.js';
-import { KINDS, ROAD_CLASSES } from '../js/world/world-data.js';
+import { KINDS, ROAD_CLASSES, SURFACES } from '../js/world/world-data.js';
 
 const t0 = performance.now();
 const W7 = generateWorld({ seed: 7, map: 'county' });
@@ -73,7 +73,7 @@ test('the contract shape', () => {
   for (const o of w.objects) assert.ok(o.shape && Number.isFinite(o.x + o.y + o.z), `object ${o.id} ${o.kind}`);
   assert.equal(w.labels, w.sites.labels);
   assert.ok(w.river.pts.length > 300 && w.lakes.length === 1);
-  for (const s of w.surface) if (s > 10) assert.fail('unknown surface id');
+  for (const s of w.surface) if (s > 12) assert.fail('unknown surface id');
 });
 
 test('terrain that is not rolling hills: far more cliff than the classic map', () => {
@@ -139,6 +139,24 @@ for (const seed of SEEDS) {
     let flips = 0, last = 0;
     for (let i = 4; i < sb.pts.length; i += 4) { const dx = Math.sign(sb.pts[i][0] - sb.pts[i - 4][0]); if (dx && last && dx !== last) flips++; if (dx) last = dx; }
     assert.ok(flips >= 6, `${flips} hairpins`);
+    // a road a driver would love, not a staircase: legs of different lengths, round hairpins with room to swing,
+    // guard posts on the outside of every hairpin, and no shelves cut into a sheer wall
+    const hp = w.switchback.hairpins;
+    assert.ok(hp.length >= 5 && hp.every(h => h.r >= 13.9 && h.r <= 20.1), 'hairpin radii');
+    const along = (p) => { let best = 0, bd = Infinity; sb.pts.forEach((q, i) => { const d = Math.hypot(q[0] - p.x, q[1] - p.z); if (d < bd) { bd = d; best = i; } }); return best; };
+    const at = hp.map(h => along(h)).sort((a, b) => a - b), legs = at.slice(1).map((v, i) => (v - at[i]) * 2);
+    assert.ok(Math.max(...legs) - Math.min(...legs) > 15, `legs ${legs.join(', ')} m — all alike`);
+    const posts = w.objects.filter(o => o.kind === 'guard_post');
+    for (const h of hp) assert.ok(posts.filter(o => Math.hypot(o.x - h.x, o.z - h.z) < h.r + 8).length >= 4, `posts round the hairpin at ${h.x.toFixed(0)},${h.z.toFixed(0)}`);
+    // between two legs the slope is a bank you could stand on, not a cliff: sample halfway between neighbouring legs
+    let steep = 0, n = 0;
+    for (let i = 0; i < sb.pts.length; i += 6) {
+      const [x, z] = sb.pts[i];
+      const h0 = w.heightAt(x, z), h1 = w.heightAt(x, z - 14);
+      if (w.roadDistAt(x, z - 14) < 2) continue;
+      n++; if (Math.abs(h1 - h0) / 14 > 1.6) steep++;
+    }
+    assert.ok(steep / n < 0.1, `${steep} of ${n} samples beside the legs are sheer`);
   });
 
   test(`seed ${seed}: town buildings never stand on a road`, () => {
@@ -228,7 +246,7 @@ for (const seed of SEEDS) {
     assert.ok(r.x1 - r.x0 >= 900, `runway ${r.x1 - r.x0} m`);
     for (let x = r.x0; x <= r.x1; x += 4) for (const dz of [-r.w / 2 + 1, 0, r.w / 2 - 1]) {
       assert.ok(Math.abs(w.heightAt(x, r.z0 + dz) - r.y) < 0.35, `runway height at ${x}`);
-      assert.equal(w.surfaceAt(x, r.z0 + dz).name, 'road');
+      assert.equal(w.surfaceAt(x, r.z0 + dz).name, 'concrete');
     }
     for (const o of w.objects) {
       const cx = Math.min(r.x1, Math.max(r.x0, o.x)), cz = Math.min(r.z0 + r.w / 2, Math.max(r.z0 - r.w / 2, o.z));
@@ -273,5 +291,55 @@ test('huge trees: a giant forest of 40-60 m trunks 2.8-4.1 m across, and fallen 
     const top = l.y + l.shape.lift + l.shape.hy;
     const side = Math.max(...[-1, 1].map(s => W7.heightAt(l.x + Math.cos(l.yaw) * s * (l.shape.hx + 0.6), l.z - Math.sin(l.yaw) * s * (l.shape.hx + 0.6))));
     assert.ok(top - side < 0.9, `fallen giant ${l.id}: ${(top - side).toFixed(2)} m step`);
+  }
+});
+
+test('paved roads look paved: asphalt highways and lanes, concrete yards and runway; the classic map never paints either', () => {
+  const surfOn = (cls) => { const r = W7.roads.find(q => q.cls === cls && q.kind !== 'bridge'); const p = r.pts[Math.floor(r.pts.length / 2)]; return W7.surfaceAt(p[0], p[1]).name; };
+  assert.equal(surfOn('highway'), 'asphalt');
+  assert.equal(surfOn('lane'), 'asphalt');
+  assert.equal(surfOn('street'), 'asphalt');
+  const l = W7.sites.launch;
+  assert.equal(W7.surfaceAt(l.pad.x, l.pad.z).name, 'concrete');
+  const ap = W7.sites.airport.apron;
+  assert.equal(W7.surfaceAt((ap.x0 + ap.x1) / 2, (ap.z0 + ap.z1) / 2).name, 'concrete');
+  for (const p of W7.sites.places.filter(q => q.yard)) assert.equal(W7.surfaceAt(p.x, p.z).name, 'concrete', p.id);
+  const c = generateWorld({ seed: 7 });
+  for (const s of c.surface) if (s > 10) assert.fail('the classic world painted a county surface');
+  const S = Object.fromEntries(SURFACES.map(x => [x.name, x]));
+  for (const k of ['grip', 'sink', 'drag']) { assert.equal(S.asphalt[k], S.road[k], k); assert.equal(S.concrete[k], S.road[k], k); }
+});
+
+test('mountains: named peaks stand above the range, scree lies at cliff feet', () => {
+  const peaks = W7.sites.survey.filter(v => v.kind === 'summit');
+  for (const name of ['Thornhorn', 'Wardenspire']) {
+    const p = peaks.find(v => v.name === name);
+    assert.ok(p, name);
+    // the summit is the top of its own neighbourhood: nothing within 400 m is higher
+    let hi = -Infinity;
+    for (let z = -400; z <= 400; z += 8) for (let x = -400; x <= 400; x += 8) if (x * x + z * z < 160000) hi = Math.max(hi, W7.heightAt(p.x + x, p.z + z));
+    assert.ok(p.y > 300 && p.y >= hi - 1.5, `${name} ${p.y} m, highest nearby ${hi.toFixed(0)} m`);
+    assert.ok(W7.labels.some(l => l.text === name), `${name} is on the map`);
+  }
+  let scree = 0;
+  for (let k = 0; k < W7.surface.length; k += 7) if (W7.biome[k] === 13 && W7.surface[k] === 4) scree++;
+  assert.ok(scree > 500, `${scree} scree samples in the mountains`);
+});
+
+test('a world sent from the worker (no functions) gets the same accessors back', async () => {
+  const { attachWorldFns } = await import('../js/world/world-async.js');
+  const plain = {};
+  for (const k of Object.keys(W7)) if (typeof W7[k] !== 'function') plain[k] = W7[k];
+  const w = attachWorldFns(structuredClone(plain));
+  assert.equal(w.labels, w.sites.labels, 'labels stay one array');
+  assert.equal(worldHash(w), worldHash(W7));
+  for (let q = 0; q < 400; q++) {
+    const x = -1500 + (q * 7919) % 3000 + 0.37, z = -1500 + (q * 104729) % 3000 + 0.61;
+    assert.equal(w.heightAt(x, z), W7.heightAt(x, z));
+    assert.deepEqual(w.normalAt(x, z), W7.normalAt(x, z));
+    assert.equal(w.waterAt(x, z), W7.waterAt(x, z));
+    assert.equal(w.surfaceAt(x, z), W7.surfaceAt(x, z));
+    assert.equal(w.biomeAt(x, z), W7.biomeAt(x, z));
+    assert.equal(w.roadDistAt(x, z), W7.roadDistAt(x, z));
   }
 });

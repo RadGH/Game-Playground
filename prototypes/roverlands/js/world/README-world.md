@@ -8,6 +8,8 @@ A 1536 m square world generated from a seed, the same on every machine, plus the
 * `roads.js` — routing, smoothing, height profile and carving of the road network.
 * `scatter.js` — where every tree, bush, reed bed, rock and log goes, and the ground decor.
 * `wmath.js` — maths that agrees bit for bit across browsers (see "Same world everywhere").
+* `world-async.js` + `world-worker.js` — `generateWorldAsync(opts, onProgress)`: the same generator in a module worker,
+  the accessors rebuilt on the page (`attachWorldFns`); falls back to the direct call.
 * `world-data.js` — every table: SURFACES, biomes, biome anchors, fixed places, road classes, object kinds, scatter rules.
 * `../client/world-view/` — the renderer (`index.js` is the entry point; see "The view").
 * `../../world.html` — a dev page to fly round a world: `world.html?seed=7&quality=medium&at=canyon`.
@@ -167,8 +169,8 @@ crate = its box), never a size the kit picked.
 ### Performance (seed 7, measured 2026-10-25)
 
 * Generation: ~1.0-1.1 s in Node 22 and in headless Chromium on this VM (land 280 ms, roads 290, surfaces 215,
-  planting 145, river 100). Phones will be 2-3x slower; moving `generateWorld` into a worker is the next step if the
-  load screen feels long.
+  planting 145, river 100). The game builds every world in a worker (`world-async.js`, see "Wayfare County"), so
+  the load screen keeps moving on a phone.
 * Draw calls on **medium** (1280 x 720, shadow passes included): 80-190 depending on where you look. Triangles
   0.5-0.8 M. Low (402 x 780): see the spec log line `low {...}`.
 
@@ -197,17 +199,23 @@ world (no Math.sin/cos/exp/pow/hypot in anything that decides a height, surface 
 untouched: `tests/county.test.js` pins its hash (seed 7 = `7ddb12eb`, seed 1234 = `2ef6b2b2`).
 
 * **3072 m square, 2 m cell, dim 1537** (2.36 M samples; heights + water + roadDist are 9.4 MB each).
-* **Generation**: ~3.2-3.7 s in Node 22 on this VM, ~2.4 s in headless Chromium (seed 7). Steps (ms, Node): masks
-  ~450, land ~1000, plateau + river ~250, stamps ~90, roads ~330, water + surfaces ~650, objects ~450. Phones will be
-  2-3x slower — a worker is the next step if the load screen feels long. `world.stats.steps` has the split.
-* **Slopes** (share of dry land, seed 7): past 45 deg 6.8 % (classic 1.9 %), past 63 deg 2.24 % (classic 0.31 %).
-  Highest ground ~350 m (classic 138 m).
+* **Generation**: ~3.3-3.8 s in Node 22 on this VM (seed 7), and **in a worker** in the page (`world-async.js`
+  `generateWorldAsync()` -> `world-worker.js`; the accessors are rebuilt on the page from the transferred arrays;
+  `?worker=0` or a failed worker builds on the page instead). `world.builtIn` says which. `world.stats.steps` has the
+  split (ms, Node): masks ~250, land ~1450, scree ~45, plateau + river ~190, stamps ~150, roads ~380, water + surfaces
+  ~480, objects ~380.
+* **V8 and big functions**: V8 will not optimise a function with too much bytecode, and `generateCountySteps` is past
+  that limit — everything in it ran 2-3x slower (7.7 s instead of 3.4 s) the moment it grew. Every hot loop in it is
+  therefore its own closure (`(() => { for ... })()`), which V8 optimises on its own. Keep new per-sample loops in a
+  closure (or a top-level function) too.
+* **Slopes** (share of dry land): past 63 deg seed 7 ~2.3 %, seed 1234 ~2.6 % (before M3b: 2.24 % / 1.83 %; classic
+  0.31 %); past 45 deg ~9 % (classic 1.9 %). Highest ground ~390 m (Thornhorn; classic 138 m).
 
 ### The layout
 
 ```
- z = -1536 north   Greyspine Mountains (ridged, strata cliff bands, snow > ~225 m)   Rustwild badlands (terraced mesas)
-                   Elderwood (giant trees)   Highgate on its plateau (176 m, sheer 74 m rim, switchback up the south face)
+ z = -1536 north   Greyspine Mountains (Thornhorn, Wardenspire; snow > ~225 m)     Rustwild badlands (terraced mesas)
+                   Elderwood (giant trees)   Highgate on its plateau (176 m, sheer 74 m rim, switchback up a spur to the south)
                    Brokenback Scarp: a 30 m cliff step across the vale (ramps at its gaps)
                    Lindell Water + Port Lindell       Vale Crossroads        Tollen Gorge (40-90 m sheer walls)
            ~~~~~~~~~~~~ Tollen River, west -> east: through the lake, a ford, the gorge, out east ~~~~~~~~~~~~
@@ -215,12 +223,24 @@ untouched: `tests/county.test.js` pins its hash (seed 7 = `7ddb12eb`, seed 1234 
  z = +1536 south                    Wayfare Field (1.1 km runway)                          Skyreach Launch Site
 ```
 
-* **Terrain**: a rolling base; ridged vale hills wherever nothing else is; the **mountains** (ridged noise, and in
-  places stepped into 26 m strata cliff bands); the **Copper Hills** (ridged, half-terraced); the **Rustwild**
-  (terraced mesas: 15 m steps with sheer risers); the **plateau** (flat top, a 74 m cliff over 13 m, a talus skirt);
+* **Terrain**: a rolling base; ridged vale hills wherever nothing else is; the **mountains**; the **Copper Hills**
+  (ridged, half-terraced); the **Rustwild** (terraced mesas: 15 m steps with sheer risers); the **plateau** (flat top, a 74 m cliff over 13 m, a talus skirt);
   the **scarp** (a cuesta: 30 m cliff, long gentle dip slope behind it); the **river** (a function of x like the
   classic river, so the water view works unchanged) with a flat **lake** stretch, a **ford** (Pebblerun Ford) and the
   **gorge** stretch where the bed narrows between sheer walls that climb until they meet the land.
+* **Mountains, hills, mesas use GRADIENT noise** (`gnoise` / `ridgedG` / `gfbm` in countygen.js: twelve slope
+  directions, each octave turned 36.87 degrees — the rotation (0.8, 0.6) is exact — and 2.03x finer; integer hashes and
+  + - * only, so the same everywhere). wmath's value noise interpolates heights on a square lattice and its ridges ran
+  along the lattice: from the air the range read as blocks. The mountains are 3 octaves with gain 0.36 (big smooth
+  forms; a crest rounded over a few metres by a soft abs, which also keeps the share past 63 deg where it was), seen
+  through a 150 m domain warp; 26 m strata cliff bands only where a slow mask says so. The vale hills come from a 4 m
+  lattice of the same noise (the old 8 m lattice creased them along its rows).
+* **Named peaks** (`C.peaks`): Thornhorn (~390 m) and Wardenspire (~350 m). Within `r` the range's own ridged noise is
+  lifted toward the peak's height (no strata rings round a summit), so each is a massif whose ridges run up to a top.
+  Each is a `sites.survey` summit and a map label.
+* **Scree** (`C.scree`, step 2c): the land is box-blurred over 13 samples; wherever the blur is above the ground (the
+  concave foot of a cliff) the ground rises part of the way to it (mountains 0.7, hills 0.5, badlands 0.42). Only
+  concave ground moves, so crests and cliff tops stay sharp. Where it rose > 1 m the surface is gravel.
 * **Biomes** appended to `BIOMES` (ids 10-21, `c_*`; `river` reuses id 4). Rows may carry `forest` (how much grass
   draws as forest floor) and `tintK` (tint strength) — ground.js reads both, classic rows leave them out.
 
@@ -232,10 +252,21 @@ Classes appended to `ROAD_CLASSES` (the profile clamp is the cap; the finished g
 | class | width | clamp (cap) | finished-ground limit in the test | used for |
 |---|---|---|---|---|
 | `highway` | 9.2 m | 7 % | 10 % | town to town (Marrow Flats - Port Lindell - Crossroads - Copperton, Marrow Flats - Copperton) |
-| `lane` | 7.2 m | 11 % | 16 % | the switchback (one steady ~10 % grade), airfield, launch site, east bridge, Rustwild Gate |
+| `lane` | 7.2 m | 11 % | 16 % | the switchback (10 % legs, 5.5 % hairpins), airfield, launch site, east bridge, Rustwild Gate |
 | `street` | 8.4 m | flat | 12 % | town grids |
 | `mountain` (gravel) | 6 m | 12 % | 17 % | Highgate to Greyspine Lookout, Port Lindell to the Elderwood; the router's own grade limit is 15 %, so it zig-zags |
 | `dirt` | 4 m | 22 % | 34 % | Elderwood loop, Rustwild camps, the ford track, farm tracks, hill viewpoints |
+
+Highways, lanes and streets are **asphalt** (surface 11), yards / plazas / the runway, taxiway, apron and launch pad
+**concrete** (12) — both county-only SURFACES with the road's grip, sink and drag, so they drive exactly like `road`;
+the classic map never paints either, and its roads still draw with the `road` layer (`tests/county.test.js` checks).
+
+Gravel and dirt roads **meander** (`meander()`): after smoothing, each point is pushed across the road by a
+displacement field (low-frequency noise, a bend every ~90 m, up to 7 m on mountain roads, 5 m on dirt), faded out at
+both ends and wherever the road already turns hard. It is ONE field for the whole county, not a wander per road: two
+roads routed onto the same grid cells get the same push and stay together (a per-road wander pulled shared tracks
+apart and carved 1 m steps between them). `snapToBuilt()` then pulls a later rough road onto an earlier one wherever
+they run within 9 m, so where they part they part smoothly.
 
 Router additions (`roads.js`, opt-in, classic unchanged): `heur` (heuristic weight — 1.1 makes county routes fast),
 `box` (stay inside the ends' bounding box + m, so a failed search costs milliseconds), `reuse` per call (dirt uses 0.8 so
@@ -243,11 +274,30 @@ tracks do not run side by side), and `profile({ cones: true })` (every sample st
 pins, so a pinned end is never dragged off its height). `unloop()` in countygen.js cuts knots out of a routed path (a
 path crossing itself carved a cliff across the road).
 
-The **switchback** is drawn by hand (`switchbackTrack`): a run-in from the south, 7 legs of 154 m 22 m apart, 6
-half-circle hairpins (R 11 m), a level run onto the plateau. The apron under it takes the height of the nearest bit of
-track and is smoothed between the benches, so the slope between legs is a steep bank you cannot shortcut.
+The **switchback** climbs a **spur**, not the cliff (`C.switchback`, `spurS` + `traceSwitchback()`):
+
+1. *The spur*: a ramp of ground that runs out of the plateau's south rim down to the vale — its crest falls at 35 %
+   (`gA`) and wanders sideways (`wobble`), its core is ~125 m either side of the crest (the width varies down its
+   length) and 10 m lower at the edges, then the flanks steepen to ~40 degrees. Past the rim its shoulders round off
+   along a wavy line, so it grows out of the cliff. Land rises to it (plus 3 m of noise) wherever it is higher.
+2. *The road* is surveyed onto it: a walker steps 2 m at a time across the slope at the angle that makes the ground
+   rise at the road's grade (sin a = 0.10 / slope), nudged gently by how far the road has drifted from the ground
+   (never more than gently downhill), turning no tighter than a 45 m radius — so each leg curves with the land and
+   runs diagonally across the face. Near the flank (a different distance for every leg, 62-118 m from the crest) it
+   turns uphill round a hairpin (R 14-18 m, 5.5 % grade) that stops turning when it lines up with the next leg. Once
+   the road can reach the top by the crest at the rim it heads there, then runs level onto the plateau.
+   Seed 7: 7 legs, 6 hairpins, ~1.6 km, 141 m of climb at an average 9.1 %.
+3. *Earthworks*: within 46 m of the road the ground may be no higher than a 1.05 cut bank and no lower than a 0.72
+   fill bank reaching out from the road's edge (+0.6 m), so the cuts and fills are planar banks like a real road's,
+   painted raw earth / gravel / rock (paint 5). Each hairpin's bowl is level and paved 4 m wider on its inside
+   (paint 6), so a long vehicle can swing round.
+4. *Guard posts*: `guard_post` objects (white, red band, r 0.12 m, break at 7000 N s) every ~4 m round the outside
+   of every hairpin.
+
+`world.switchback = { pts, legs, hairpins: [{ x, z, r, y }], grade }`.
 **Bridges** (straight north-south decks, `bridge_deck` / `bridge_rail` / `bridge_pier`): Lindell Crossing (low),
-Tollen Gorge Bridge (on the rims, ~50 m over the water, 3 tall piers), Eastwater Bridge (low). No tunnels.
+Tollen Gorge Bridge (on the rims, ~50 m over the water, 3 tall piers), Eastwater Bridge (low). No tunnels: the ground is one heightfield (for the drawing AND the physics), which cannot have
+an overhang — a tunnel needs its own collider mesh and a hole in the heightfield, not done yet.
 
 ### Sites — the contract later milestones read (`world.sites`)
 
@@ -276,18 +326,21 @@ sites.airport   { name, y, runway, taxiway: {x0,z0,x1,z1,w,y}, apron: {x0,z0,x1,
 sites.runway    { x0, z0, x1, z1, w, y }                // = airport.runway: 1100 x 30 m, east-west, flat to +-0.35 m
 sites.launch    { name, x, z, y, r, pad: { x, z, r }, tower, control, road }   // Skyreach: paved disc, > 700 m from towns
 sites.survey    [{ id, name, kind: 'summit'|'rim'|'basin'|'mesa', x, z, y }]   // Greyspine Lookout (road to it),
-                //  Greyspine Crown, Copper Knoll, Highgate Rim, Gorge Overlook, Vale Basin, Redstep Mesa
+                //  Thornhorn + Wardenspire (the named peaks, ids thornhorn / wardenspire), Copper Knoll, Highgate Rim,
+                //  Gorge Overlook, Vale Basin, Redstep Mesa
 sites.bridges   [{ x0, z0, x1, z1, w, y, id, name, high }]
 sites.ramps     [{ x, z, yaw, len, h, id }]            // six kickers on the dirt tracks
 sites.labels    [{ x, z, text, kind: 'city'|'region'|'water'|'crossing'|'place'|'shop'|'base'|'camp'|'view' }]
 ```
 
-World fields added: `map: 'county'`, `name`, `plateau`, `gorge`, `switchback { pts, legs, grade }`; `roads[]` carry
+World fields added: `map: 'county'`, `name`, `plateau`, `gorge`, `switchback { pts, legs, hairpins, grade }`; `roads[]` carry
 `town` for streets; `roadGraph.nodes[]` carry `town` for gates. Survey kits (M10) may use anywhere the rules allow —
 the viewpoints are only named spots.
 
 ### Objects (seed 7: ~11.8k collidable, ~29k decor)
 
+* `guard_post` — white posts round the switchback's hairpins (~50 on seed 7), drawn in things.js (look
+  `guard_post`), breakable.
 * `building` — `{ shape: box (the walls, to the eaves), role, roof: 'flat'|'gable', colour, roofColour, floors,
   windows, town }`, unbreakable. ~240: town lots (`house`, `shop`, `block`), landmarks (role = the place kind),
   `barn`, `hay_barn`, `hangar`, `control_tower`, `jump_point`, `launch_tower`, `launch_control`, `raider_shack`.
@@ -306,11 +359,21 @@ the viewpoints are only named spots.
   its own `defines` (enhance() keys programs by option flags only — without it three reused the rock program and the
   walls came out black).
 * `things.js` — `tree_giant` has its own draw distances (`giant`: 1.5x the tree ones); `building` is skipped.
+* `ground.js` — two more texture layers, `asphalt` (the kit's gravel, greyed and flattened) and `concrete` (the kit's
+  sand, light grey, saw-cut joints every 4 m); a 4th weight attribute `aW3` carries them. The classic map's layers and
+  weights are unchanged (its weight for both is always 0).
+* `markings.js` — road paint, county only: highways a dashed yellow centre line + white edge lines, lanes a dashed
+  white centre line, the switchback a double yellow line; the runway's edge lines, 30 m centre dashes, threshold bars
+  and touchdown blocks; the taxiway's yellow line; a yellow ring and cross on the launch pad. Lines stop short of
+  junctions and skip bridges. Thin quads 3.5 cm over the ground, one merged mesh per 128 m cell, shown only while
+  that cell's ground is at its finest level (coarser ground can sit above or below the true heights).
+  `view.debug().markings`.
 * `ground.js` — the weight blur keeps three rows of scratch instead of a whole-map float array (113 MB for the county).
 * `mapimage.js` — highways in yellow, streets, lanes, mountain gravel, dirt dashed; building footprints.
 * `simple-view.js` — buildings are boxes in their own colour.
-* `world.html?map=county&at=<place>` — places: home, marrow_flats, port_lindell, highgate, copperton, switchback,
-  gorge, giants, runway, launch, rustwild, summit, scarp, lake, farm. `&view=simple` draws with the plain view.
+* `world.html?map=county&at=<place>` — places: home, marrow_flats, port_lindell, street, highway, highgate, copperton,
+  switchback, hairpin, peaks, gorge, giants, runway, launch, rustwild, summit, scarp, lake, farm. `&worker=0` builds
+  the world on the page. `&view=simple` draws with the plain view.
 * Draw calls (seed 7, measured 2026-11-09, shadow passes included): **medium** 1280x720: 96-195 (giant wood 195 /
   1.1 M triangles, towns ~160 / 0.6 M, switchback 156, gorge 178); **low** 402x780: 40-54 calls, 87-188 k triangles.
 * Spec: `tests/county.spec.js` (shots `tests/shots/county-*.png`, ~7 min under software rendering). Node:

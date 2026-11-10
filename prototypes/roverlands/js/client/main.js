@@ -7,7 +7,7 @@
 // window.roverlands / window.gameEye.state() for tests and Claude's game-eye.
 import * as THREE from 'three';
 import RAPIER from '../../../../vendor/rapier/rapier.mjs';
-import { generateWorld } from '../world/worldgen.js';
+import { generateWorldAsync } from '../world/world-async.js';
 import { mapFor } from '../net/places.js';
 import { createSimpleView } from './simple-view.js';
 import { createUI } from './ui/index.js';
@@ -44,7 +44,7 @@ async function buildWorld(seed, progress = () => {}, map = 'classic') {
   if (worldSeed === seed && worldMap === map && world) return world;
   progress(0.05);
   await new Promise(r => setTimeout(r, 0));
-  world = generateWorld({ seed, map });       // until the county map lands, worldgen ignores `map` (the classic world)
+  world = await generateWorldAsync({ seed, map }, f => progress(0.05 + f * 0.5));   // in a worker (falls back to the page)
   worldSeed = seed; worldMap = map;
   progress(0.55);
   scene = new THREE.Scene();

@@ -33,7 +33,7 @@ export async function openLookEditor({ layers, nav, me, account = null, color = 
   const rec = layers.push(node, { kind: 'look', onBack: () => b.close(), ownPad: false });
   rec.onEdges = e => { pending = e; return true; };
   const b = openBuilder({
-    player: { look: look || cur.look, name: cur.name, color, dev: null }, view, nav, root: node, sounds: null, account: account ? account.button('builder') : null, limit,
+    player: { look: look || cur.look, name: cur.name, color, dev: null }, view, nav, root: node, sounds: null, account: account ? account.button('builder') : null, limit, races: ['human'],
     onChange: ({ look, name }) => { me.set({ look, ...(name && name.trim() ? { name: name.trim() } : {}) }); },
     onClose: () => { closed = true; cancelAnimationFrame(raf); rec.close(); try { renderer?.dispose(); renderer?.forceContextLoss?.(); } catch { /* gone */ } done(); },
   });

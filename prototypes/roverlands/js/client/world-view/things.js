@@ -132,6 +132,14 @@ export async function createThings({ world, quality, csm, scene }) {
       g.computeBoundingBox(); g.translate(0, -g.boundingBox.min.y, 0);
       out = { parts: [{ geo: g, mat: M.hay }] };
     } else if (look === 'fence_post') out = { parts: [{ geo: boxGeometry(0.16, 1.25, 0.16, [0.55, 0.45, 0.34]), mat: M.wood }] };
+    else if (look === 'guard_post') {
+      // a white roadside post with a red reflector band near the top (Wayfare County hairpins)
+      const b = new Builder();
+      b.box(0, 0.37, 0, 0.1, 0.37, 0.1, [0.92, 0.92, 0.88]);
+      b.box(0, 0.8, 0, 0.1, 0.06, 0.1, [0.78, 0.1, 0.08]);
+      b.box(0, 0.93, 0, 0.1, 0.07, 0.1, [0.92, 0.92, 0.88]);
+      out = { parts: [{ geo: b.build(), mat: M.prop }] };
+    }
     else return null;
     const box = new THREE.Box3();
     for (const p of out.parts) { p.geo.computeBoundingBox(); box.union(p.geo.boundingBox); }

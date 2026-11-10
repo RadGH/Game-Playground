@@ -24,9 +24,9 @@ export const LAYERS = [
   { key: 'forest', recipe: 'forest_floor', scale: 0.13, rough: 1.00 },
   { key: 'dirt',   recipe: 'dirt',         scale: 0.14, rough: 1.00 },
   { key: 'mud',    recipe: 'mud',          scale: 0.11, rough: 0.55 },   // wet: glossy in the low spots
-  { key: 'sand',   recipe: 'sand',         scale: 0.13, rough: 1.00 },
+  { key: 'sand',   recipe: 'sand',         scale: 0.13, rough: 1.00, moon: { recipe: 'dirt', seed: 21, contrast: 0.9, flat: 0.45 } },   // = regolith on the Moon (no dune ripples)
   { key: 'gravel', recipe: 'gravel',       scale: 0.17, rough: 1.00, bright: 1.2 },
-  { key: 'rock',   recipe: 'rock',         scale: 0.055, rough: 1.00, triplanar: true, bright: 0.72 },
+  { key: 'rock',   recipe: 'rock',         scale: 0.055, rough: 1.00, triplanar: true, bright: 0.72, moon: { contrast: 0.7 } },
   { key: 'snow',   recipe: 'snow',         scale: 0.09, rough: 0.85, bright: 0.84 },
   { key: 'road',   recipe: 'dirt',         scale: 0.20, rough: 0.95, tint: '#d9ccb2', seed: 5, bright: 1.15 },
   { key: 'ice',    recipe: 'snow',         scale: 0.05, rough: 0.16, tint: '#9cc2dc', seed: 9, bright: 0.8 },
@@ -36,22 +36,25 @@ export const LAYERS = [
   // recipe is turned grey at `lum` with `contrast` of its own variation kept, its relief flattened by `flat`, and
   // `joints` slab lines drawn across the tile.
   { key: 'asphalt',  recipe: 'gravel', scale: 0.30, rough: 0.82, seed: 12, paved: { lum: 0.23, contrast: 0.42, flat: 0.75, warm: 0.012 } },
-  { key: 'concrete', recipe: 'sand',   scale: 0.125, rough: 0.9, seed: 13, paved: { lum: 0.58, contrast: 0.30, flat: 0.85, warm: 0.02, joints: 2 } },
+  { key: 'concrete', recipe: 'sand',   scale: 0.125, rough: 0.9, seed: 13, paved: { lum: 0.58, contrast: 0.30, flat: 0.85, warm: 0.02, joints: 2 }, moon: { recipe: 'dirt', seed: 22 } },
 ];
 const L = LAYERS.length;
 /** SURFACES id -> layer index */
-const SURF_LAYER = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+const SURF_LAYER = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 4, 6];   // ... regolith -> the sand layer, moonrock -> rock (the Moon greys both)
 const ROCK = 6, FOREST = 1, GRASS = 0;
 
-/** Paint every layer with the highdef kit and pack them into two texture arrays. */
-export function buildGroundTextures(size, anisotropy = 8) {
+/** Paint every layer with the highdef kit and pack them into two texture arrays.
+ *  palette 'moon': every layer turned grey (its own light and dark kept, a touch cool) — the Moon's regolith is the
+ *  sand layer and its bare rock the rock layer, so nothing new is painted. Any other palette: the normal colours. */
+export function buildGroundTextures(size, anisotropy = 8, palette = 'earth') {
   const N = size * size * 4;
   const alb = new Uint8Array(N * L), nrm = new Uint8Array(N * L);
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const g = cv.getContext('2d', { willReadFrequently: true });
   const read = (tex) => { g.clearRect(0, 0, size, size); g.drawImage(tex.image, 0, 0, size, size); return g.getImageData(0, 0, size, size).data; };
   LAYERS.forEach((layer, li) => {
-    const s = makeSurface(layer.recipe, { size, seed: layer.seed ?? 7, tint: layer.tint || null });
+    const mo = palette === 'moon' ? layer.moon || {} : null;   // the Moon may paint a layer from another recipe
+    const s = makeSurface(mo?.recipe || layer.recipe, { size, seed: mo?.seed ?? layer.seed ?? 7, tint: mo ? null : layer.tint || null });
     const c = read(s.map), r = read(s.roughnessMap), n = read(s.normalMap), o = read(s.aoMap);
     const base = li * N;
     for (let y = 0; y < size; y++) {
@@ -84,6 +87,12 @@ export function buildGroundTextures(size, anisotropy = 8) {
           const k = 0.84 + 0.16 * f;
           cr *= k; cg *= k; cb *= k;
           ny = Math.max(0, Math.min(255, ny + df * 55));
+        }
+        if (mo && !layer.paved) {
+          const l = (0.3 * cr + 0.59 * cg + 0.11 * cb) / 255;
+          const v = Math.max(0, Math.min(1, 0.5 + (l - 0.45) * (mo.contrast ?? 1.2))) * 255;
+          cr = v * 0.985; cg = v * 0.99; cb = v;
+          if (mo.flat) { nx = 128 + (nx - 128) * (1 - mo.flat); ny = 128 + (ny - 128) * (1 - mo.flat); }
         }
         alb[di] = cr; alb[di + 1] = cg; alb[di + 2] = cb; alb[di + 3] = r[si];
         nrm[di] = nx; nrm[di + 1] = ny; nrm[di + 2] = n[si + 2]; nrm[di + 3] = o[si];

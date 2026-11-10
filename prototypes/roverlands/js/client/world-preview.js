@@ -2,6 +2,9 @@
 // URL: world.html?seed=7&quality=medium&at=home|sandbox|river|bog|canyon|summit|ford_w|ford_e|bridge|switchback
 //      &map=county (Wayfare County; at= home|marrow_flats|port_lindell|highgate|copperton|switchback|gorge|giants|runway|
 //                   launch|rustwild|summit|scarp|lake|farm)
+//      &map=moon (the Moon; at= home|base|landing|depot|orrin|kestle|vandry|breach|rille|ridge|mare|boulders|jump|
+//                 overview|planet)
+//      &map=station (Lantern Station; at= dock|hub|cupola|lab|greenhouse|sleep|airlock|outside)
 //      &x=..&z=..&h=(metres above ground)&yaw=(deg)&pitch=(deg)&time=10.5
 // window.rlWorld = { ready, world, view, setCam(x, y, z, yawDeg, pitchDeg), placeCam(name), debug() }   (for tests)
 
@@ -13,7 +16,7 @@ import { createSimpleView } from './simple-view.js';
 import { worldToMap } from './world-view/mapimage.js';
 
 const Q = new URLSearchParams(location.search);
-const MAP = Q.get('map') === 'county' ? 'county' : 'classic';
+const MAP = ['county', 'moon', 'station'].includes(Q.get('map')) ? Q.get('map') : 'classic';
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
 $('seed').value = Q.get('seed') || 7;
@@ -85,6 +88,8 @@ function applyLook() { camera.rotation.set(look.pitch, look.yaw, 0); }
 function placeCam(name) {
   const s = world.sites;
   if (world.map === 'county') return placeCountyCam(name);
+  if (world.map === 'moon') return placeMoonCam(name);
+  if (world.map === 'station') return placeStationCam(name);
   const flag = s.flags.find(f => f.id === name);
   const node = world.roadGraph.nodes.find(n => n.id === name || n.id === name + '_s');
   let tx, tz, back = 40, up = 14;
@@ -146,6 +151,56 @@ function placeCountyCam(name) {
   setCam(cx, cy, cz, (Math.atan2(-dx, -dz) * 180) / Math.PI, (Math.atan2(dy, Math.hypot(dx, dz)) * 180) / Math.PI);
   view?.preload(camera.position);
 }
+/** Moon views: [target x, z, camera back (m), up (m), from which side]. */
+function placeMoonCam(name) {
+  const s = world.sites;
+  const crater = s.craters.find(c => c.id === name);
+  let tx = 0, tz = 0, back = 60, up = 20, dir = [0.35, 1];
+  if (name === 'home') { tx = s.home.x; tz = s.home.z; back = 45; up = 10; }
+  else if (name === 'base') { tx = s.base.x; tz = s.base.z - 20; back = 150; up = 45; dir = [0.6, 1]; }
+  else if (name === 'landing') { tx = s.landing.x; tz = s.landing.z; back = 80; up = 25; dir = [1, 0.5]; }
+  else if (name === 'depot') { tx = s.depot.x; tz = s.depot.z; back = 90; up = 25; }
+  else if (crater) { tx = crater.x; tz = crater.z; back = crater.R * 2.1; up = crater.R * 0.55; dir = [0.5, 1]; }
+  else if (name === 'breach') { const c = s.craters.find(q => q.id === 'orrin'); tx = c.x; tz = c.z; back = c.R * 1.25; up = 12; dir = [c.breach.x - c.x, c.breach.z - c.z]; }
+  else if (name === 'rille') {
+    // down the channel from just above its floor
+    const p = world.rille.pts, i = Math.floor(p.length * 0.45), a = p[i], b = p[i + 6];
+    setCam(a[0], a[2] + 3, a[1], (Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])) * 180) / Math.PI, -4);
+    view?.preload(camera.position); return;
+  }
+  else if (name === 'ridge') { const c = world.ridge.crest; tx = c.x; tz = c.z; back = 760; up = 70; dir = [-0.75, 1]; }
+  else if (name === 'mare') { const v = s.survey.find(q => q.id === 'hush_flat'); tx = v.x; tz = v.z; back = 20; up = 2.5; dir = [0.2, 1]; }
+  else if (name === 'boulders') { const f = s.fields[0]; tx = f.x; tz = f.z; back = 70; up = 8; }
+  else if (name === 'jump') { const r = s.ramps.find(q => !q.ramp.startsWith('practice')) || s.ramps[0]; tx = r.x; tz = r.z; back = 26; up = 4; dir = [-Math.sin(r.yaw), -Math.cos(r.yaw)]; }
+  else if (name === 'overview') { tx = -120; tz = 200; back = 560; up = 300; dir = [0.2, 1]; }
+  else if (name === 'planet') {
+    // stand at the base and look toward the planet over the north horizon
+    const d = world.space.planet.dir, v = s.survey.find(q => q.id === 'hush_flat');
+    setCam(v.x, world.heightAt(v.x, v.z) + 2.5, v.z, (Math.atan2(-d[0], -d[2]) * 180) / Math.PI, 12);
+    view?.preload(camera.position); return;
+  }
+  const l = Math.hypot(dir[0], dir[1]);
+  const cx = tx + back * dir[0] / l, cz = tz + back * dir[1] / l;
+  const cy = world.heightAt(cx, cz) + up;
+  const dx = tx - cx, dz = tz - cz, dy = world.heightAt(tx, tz) - cy;
+  setCam(cx, cy, cz, (Math.atan2(-dx, -dz) * 180) / Math.PI, (Math.atan2(dy, Math.hypot(dx, dz)) * 180) / Math.PI);
+  view?.preload(camera.position);
+}
+/** Lantern Station views: inside each module (from one end, looking along it), and outside. */
+function placeStationCam(name) {
+  const st = world.station, room = st.rooms.find(r => r.id === name);
+  if (name === 'outside') { setCam(28, 22, 46, 20, -26); return; }
+  if (name === 'cupola') { setCam(0, -6.4, 2.2, 0, -62); return; }
+  if (name === 'dock') { setCam(-17, 0.4, 0, -90, -4); return; }
+  if (room) {
+    const long = room.h[0] >= room.h[2] ? 0 : 2;
+    const p = room.c.slice(); p[long] += room.h[long] - 0.8; p[1] += 0.6;
+    const yaw = long === 0 ? 90 : 0;     // look back along the long axis (yaw 90 = toward -x, 0 = toward -z)
+    setCam(p[0], p[1], p[2], yaw, -6);
+    return;
+  }
+  setCam(0, 0, 3.2, 0, 0);
+}
 api.setCam = setCam;
 api.placeCam = placeCam;
 api.debug = () => ({ ...view.debug(), genMs: api.genMs, objects: world.objects.length, decor: world.decor.length });
@@ -182,7 +237,11 @@ $('quality').addEventListener('change', async () => { if (view) await view.setQu
 $('time').addEventListener('input', () => view?.setTime(Number($('time').value)));
 function fillJump() {
   const j = $('jump');
-  const names = world.map === 'county'
+  const names = world.map === 'moon'
+    ? ['home', 'base', 'landing', 'depot', 'orrin', 'breach', 'kestle', 'vandry', 'rille', 'ridge', 'mare', 'boulders', 'jump', 'planet', 'overview']
+    : world.map === 'station'
+    ? ['dock', 'hub', 'cupola', 'lab', 'greenhouse', 'sleep', 'airlock', 'outside']
+    : world.map === 'county'
     ? ['home', 'marrow_flats', 'port_lindell', 'street', 'highway', 'highgate', 'copperton', 'switchback', 'hairpin', 'peaks', 'gorge', 'giants', 'runway', 'launch', 'rustwild', 'summit', 'scarp', 'lake', 'farm']
     : ['home', 'sandbox', 'river', 'bog', 'canyon', 'summit', 'switchback', 'bridge', 'ford_w', 'ford_e', 'junction', 'farm', 'dunes'];
   for (const n of names) {
@@ -234,7 +293,7 @@ function frame() {
   if (keys.has('KeyE')) camera.position.y += sp;
   if (keys.has('KeyQ')) camera.position.y -= sp;
   const g = world.heightAt(camera.position.x, camera.position.z);
-  if (camera.position.y < g + 1.2) camera.position.y = g + 1.2;
+  if (!world.interior && camera.position.y < g + 1.2) camera.position.y = g + 1.2;
   view.update(dt, camera);
   view.render(dt);
   if ((mapT -= dt) <= 0) { mapT = 0.25; drawMapPanel(); updateStats(); }

@@ -3,17 +3,20 @@
 // world.labels / world.sites and worldToMap() below.
 
 import { BIOMES, SURF } from '../../world/world-data.js';
+import { drawStationMap } from './station.js';
 
 const SURF_COLOUR = {
   [SURF.road]: [122, 116, 104], [SURF.gravel]: [150, 142, 126], [SURF.mud]: [92, 74, 52], [SURF.snow]: [236, 240, 244],
   [SURF.ice]: [190, 220, 238], [SURF.sand]: [222, 200, 146], [SURF.rock]: [128, 120, 112], [SURF.farm]: [176, 146, 94],
   [SURF.shallows]: [120, 168, 180],
   [SURF.asphalt]: [92, 92, 94], [SURF.concrete]: [184, 180, 172],
+  [SURF.regolith]: [150, 148, 144], [SURF.moonrock]: [112, 110, 108],   // the Moon
 };
 
 function hex(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
 
 export function drawMap(world, size = 1024) {
+  if (world.map === 'station') return drawStationMap(world, size);   // an interior: a plan of the modules
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const g = c.getContext('2d');

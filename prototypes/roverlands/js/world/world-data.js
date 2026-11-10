@@ -22,6 +22,9 @@ export const SURFACES = [
   // Wayfare County only (the classic world never paints them): the same grip as `road`, a paved look
   { id: 11, name: 'asphalt',  grip: 1.15, sink: 0.00, drag: 0.9, rut: 0.05, dust: '#5e5d5a' },
   { id: 12, name: 'concrete', grip: 1.15, sink: 0.00, drag: 0.9, rut: 0.04, dust: '#a8a49c' },
+  // The Moon only (map 'moon', moon/): loose grey dust over rock, and bare rock on steep walls and fresh rims
+  { id: 13, name: 'regolith', grip: 0.78, sink: 0.04, drag: 1.25, rut: 0.85, dust: '#9c9a96' },
+  { id: 14, name: 'moonrock', grip: 1.00, sink: 0.00, drag: 1.0, rut: 0.02, dust: '#7a7876' },
 ];
 export const SURF = Object.fromEntries(SURFACES.map(s => [s.name, s.id]));
 
@@ -52,6 +55,13 @@ export const BIOMES = [
   { id: 19, key: 'c_shore',     label: 'Lakeshore',           map: '#8fae6a', tint: [0.96, 1.02, 0.94] },
   { id: 20, key: 'c_gorge',     label: 'Tollen Gorge',        map: '#8c6a52', tint: [1.18, 0.90, 0.74], tintK: 0.85 },
   { id: 21, key: 'c_airfield',  label: 'Wayfare Field',       map: '#93a45c', tint: [1.00, 1.00, 0.92] },
+  // The Moon (map 'moon', moon/) and Lantern Station (map 'station', station/). Appended: no other map uses them.
+  { id: 22, key: 'm_mare',      label: 'Hush Sea',            map: '#6c6c70', tint: [0.86, 0.86, 0.88], tintK: 1 },
+  { id: 23, key: 'm_highland',  label: 'Moon highlands',      map: '#9a9894', tint: [1.04, 1.03, 1.00], tintK: 1 },
+  { id: 24, key: 'm_crater',    label: 'Crater',              map: '#85837f', tint: [0.96, 0.95, 0.93], tintK: 1 },
+  { id: 25, key: 'm_rille',     label: 'Silverthread Rille',  map: '#5e5e62', tint: [0.80, 0.80, 0.82], tintK: 1 },
+  { id: 26, key: 'm_base',      label: 'Greywatch Base',      map: '#b4b2ac', tint: [1.00, 1.00, 1.00], tintK: 1 },
+  { id: 27, key: 's_station',   label: 'Lantern Station',     map: '#2a3140', tint: [1.00, 1.00, 1.00] },
 ];
 export const BIOME = Object.fromEntries(BIOMES.map(b => [b.key, b.id]));
 
@@ -148,6 +158,8 @@ export const KINDS = {
   tree_giant:  { h: 50, r: 1.72, colH: 30, mass: 90000, breakAt: null, fall: 'topple' },   // r = h / 29: 2.8-4.1 m across
   building:    { breakAt: null },   // box collider, sized per object; role/roof/colour carried on the object
   guard_post:  { r: 0.12, colH: 1.0, mass: 45, breakAt: 7000, fall: 'topple' },   // white posts round the switchback's hairpins
+  // Lantern Station (map 'station'): a wall / floor / ceiling panel of a module (box collider; `glass: true` = a window)
+  hull:        { breakAt: null },
 };
 
 /**

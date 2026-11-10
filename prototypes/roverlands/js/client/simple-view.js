@@ -2,16 +2,26 @@
 // one terrain mesh coloured by surface, flat-shaded instanced shapes for the objects, a water sheet, tyre tracks and
 // dust. It is the fallback when the full view fails to load, the "Simple" graphics setting for weak phones, and what
 // the lead tuned the driving on before the full view existed. `?view=simple` forces it.
+// The Moon (world.sky === 'black'): black sky, stars and the planet, a hard sun, no fog. Lantern Station
+// (world.map === 'station'): the interior from world-view/station.js with point lights off.
+import { createSpaceBackdrop } from './world-view/space.js';
+import { buildStation, drawStationMap } from './world-view/station.js';
+
 export function createSimpleView({ THREE, renderer, scene, camera, world }) {
-  const SURF_COL = ['#6f8f3e', '#8a6a44', '#4a3a28', '#d8c08a', '#9a948a', '#8a8580', '#eef2f6', '#5d5a55', '#cfe6f5', '#9a7a4a', '#7fa0aa', '#4a4a4c', '#b4b0a8'];   // ... asphalt, concrete (county)
-  scene.background = new THREE.Color('#a9c6e0');
-  scene.fog = new THREE.Fog('#b8cde0', 120, 700);
-  const hemi = new THREE.HemisphereLight('#dfeeff', '#5a5a40', 1.1); scene.add(hemi);
-  const sun = new THREE.DirectionalLight('#fff4e0', 2.0);
+  if (world.map === 'station') return simpleStation({ THREE, scene, world });
+  const black = world.sky === 'black';
+  const SURF_COL = ['#6f8f3e', '#8a6a44', '#4a3a28', '#d8c08a', '#9a948a', '#8a8580', '#eef2f6', '#5d5a55', '#cfe6f5', '#9a7a4a', '#7fa0aa', '#4a4a4c', '#b4b0a8',   // ... asphalt, concrete (county)
+    '#8f8d8a', '#6c6a68'];   // regolith, moonrock (the Moon)
+  scene.background = new THREE.Color(black ? '#000000' : '#a9c6e0');
+  scene.fog = black ? null : new THREE.Fog('#b8cde0', 120, 700);
+  const hemi = new THREE.HemisphereLight(black ? '#8c96a8' : '#dfeeff', black ? '#3a3a3c' : '#5a5a40', black ? 0.25 : 1.1); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(black ? '#ffffff' : '#fff4e0', black ? 3.2 : 2.0);
+  const space = black ? createSpaceBackdrop(THREE, world.space, { stars: 1500 }) : null;
+  if (space) scene.add(space.group);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 400 });
   scene.add(sun, sun.target);
-  const sunDir = new THREE.Vector3(0.45, 0.8, 0.35).normalize();
+  const sunDir = space ? space.sunDir.clone() : new THREE.Vector3(0.45, 0.8, 0.35).normalize();
 
   // terrain: every second sample (4 m), coloured by the surface under each vertex
   const step = 2, n = Math.floor((world.dim - 1) / step) + 1, half = world.size / 2, cs = world.cell * step;
@@ -29,7 +39,8 @@ export function createSimpleView({ THREE, renderer, scene, camera, world }) {
   const ground = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
   ground.receiveShadow = true; scene.add(ground);
 
-  // water: a sheet wherever the world says there is water
+  // water: a sheet wherever the world says there is water (none on the Moon)
+  if (!black) {
   const wgeo = new THREE.PlaneGeometry(world.size, world.size, n - 1, n - 1); wgeo.rotateX(-Math.PI / 2);
   const wp = wgeo.attributes.position;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
@@ -39,6 +50,7 @@ export function createSimpleView({ THREE, renderer, scene, camera, world }) {
   }
   wgeo.computeVertexNormals();
   scene.add(new THREE.Mesh(wgeo, new THREE.MeshStandardMaterial({ color: '#3d7896', transparent: true, opacity: 0.72, roughness: 0.15, metalness: 0.1 })));
+  }
 
   // objects: instanced by shape + kind colour
   const KCOL = { tree: '#3c5e2e', sapling: '#5a8a3a', bush: '#4e7a36', fern: '#5e8f40', reeds: '#8a9a50', fence: '#8a6a44', post: '#6a5034', log: '#6b4a30',
@@ -134,6 +146,7 @@ export function createSimpleView({ THREE, renderer, scene, camera, world }) {
     sunDir, csm: null,
     enhance: m => m,
     update(dt, cam) {
+      space?.update(cam);
       sun.position.copy(cam.position).addScaledVector(sunDir, 120);
       sun.target.position.copy(cam.position);
       for (let i = puffs.length - 1; i >= 0; i--) {
@@ -181,6 +194,25 @@ export function createSimpleView({ THREE, renderer, scene, camera, world }) {
       g.putImageData(img, 0, 0);
       return cv;
     },
+    setQuality() {},
+  };
+}
+
+/** Lantern Station in the plain view: the same interior meshes, hemisphere light only, the space backdrop. */
+function simpleStation({ THREE, scene, world }) {
+  scene.background = new THREE.Color('#000000');
+  scene.fog = null;
+  const built = buildStation(THREE, world, { pointLights: false });
+  scene.add(built.group);
+  const space = createSpaceBackdrop(THREE, world.space, { stars: 1200 });
+  scene.add(space.group);
+  const noop = () => {};
+  return {
+    sunDir: space.sunDir, csm: null, enhance: m => m,
+    update(dt, cam) { space.update(cam); },
+    breakObject: noop, objectPiece: () => null,
+    tracks: { add: noop, lift: noop }, dust: noop, splash: noop,
+    mapImage: (size = 512) => drawStationMap(world, size),
     setQuality() {},
   };
 }

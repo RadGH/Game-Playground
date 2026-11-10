@@ -476,7 +476,7 @@ sideways (at most 2.6 m/s); **Space** (A, **PUSH**) pushes off the nearest wall 
 and bounce softly off the hull (`floatStep` in js/game/space.js: a ball against the hull's boxes, one axis at a time).
 Friends float too (drawn with the `float` clip, js/client/space-clips.js). The rooms: Docking Port, Hub, Lab (a window),
 Greenhouse (glass roof), Bunkroom, Airlock, and the **Observation Cupola** under the hub with the planet in its window.
-Float through every room for **Grand tour**. At the **docking hatch**, E opens a menu: **Head home** or **Go to the Moon**.
+Float through every room for **Grand tour**. **R** (d-pad right, the SPIN button when no handrail is near) turns a somersault; three in a row, each within 3 s of the last, earns **Zero-g somersault** (the room counts them: `step: 'spin'` in js/net/room-core.js). At the **docking hatch**, E opens a menu: **Head home** or **Go to the Moon**.
 
 **The Moon** (its jobs: "Moon jobs" below): you land on **Greywatch Landing** beside a **Crater Crawler** (the room parks one by
 the pad and four at the garage, place `moon`, `moonParking()`); gravity is 1.62 m/s² for vehicles and walking (the

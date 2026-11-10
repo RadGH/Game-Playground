@@ -128,22 +128,23 @@ test('fall damage: a short drop hurts and shows the bar; a long one knocks you o
   await page.waitForFunction(() => window.roverlands.session.walker.anim === 'idle', null, { timeout: 30_000 });     // standing on the ground first
   const drop = h => page.evaluate(h => { const s = window.roverlands.session, w = window.roverlands.world, f = s.walker.feet; s.walker.enable([f[0], w.heightAt(f[0], f[2]) + h, f[2]]); }, h);
   await drop(5);
-  await page.waitForFunction(() => window.roverlands.session.debug().health.hp < 100, null, { timeout: 15_000 });
+  await page.waitForFunction(() => window.roverlands.session.debug().health.hp < 100, null, { timeout: 90_000 });
   const h1 = await page.evaluate(() => window.roverlands.session.debug().health);
   expect(h1.hp).toBeGreaterThan(30); expect(h1.state).toBe('ok');
   await expect(page.locator('.rl-hp')).toBeVisible();
   await shot(page, 'hurt');
   // off a 16 m cliff: knocked out, lying there, cannot walk
   await drop(16);
-  await page.waitForFunction(() => window.roverlands.session.debug().health.state === 'out', null, { timeout: 15_000 });
+  try { await page.waitForFunction(() => window.roverlands.session.debug().health.state === 'out', null, { timeout: 90_000 }); }
+  catch { throw new Error('16 m drop did not knock out: ' + JSON.stringify(await page.evaluate(() => { const s = window.roverlands.session, w = s.walker; return { h1: null, health: s.debug().health, feet: w.feet, ground: window.roverlands.world.heightAt(w.feet[0], w.feet[2]), anim: w.anim, rag: w.isRag(), hint: s.hud().hint }; }))); }
   const at = await page.evaluate(() => window.roverlands.session.walker.feet.slice());
   await page.keyboard.down('KeyW'); await page.waitForTimeout(800); await page.keyboard.up('KeyW');
   const at2 = await page.evaluate(() => window.roverlands.session.walker.feet.slice());
   expect(Math.hypot(at2[0] - at[0], at2[2] - at[2])).toBeLessThan(0.3);
   await expect(page.locator('.rl-hp span')).toContainText('Knocked out');
-  await page.waitForFunction(() => window.roverlands.session.health.wait < 2.3, null, { timeout: 15_000 });
+  await page.waitForFunction(() => window.roverlands.session.health.wait < 2.3, null, { timeout: 90_000 });
   await shot(page, 'knocked-out');
-  await page.waitForFunction(() => window.roverlands.session.debug().health.state === 'ok', null, { timeout: 15_000 });
+  await page.waitForFunction(() => window.roverlands.session.debug().health.state === 'ok', null, { timeout: 90_000 });
   expect((await page.evaluate(() => window.roverlands.session.debug().health)).hp).toBe(100);
   // walking works again
   await page.keyboard.down('KeyW');

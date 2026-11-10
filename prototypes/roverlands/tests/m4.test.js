@@ -57,7 +57,8 @@ test('levels: 1 is open, N opens once N-1 was done once, a level done twice is s
 });
 
 test('pay per level: the level own pay, else the job base, else the sum of steps, else 50', () => {
-  assert.equal(levelPay(T.get('fire'), 1), 60);
+  assert.equal(levelPay({ levels: [{ n: 1 }], pay: { base: 60 } }, 1), 60);
+  assert.equal(levelPay(T.get('fire'), 1), T.get('fire').levels[0].pay, 'fire levels carry their own pay (M7)');
   assert.equal(levelPay(T.get('farming'), 1), T.get('farming').levels[0].pay, 'farming levels carry their own pay (M6)');
   assert.equal(levelPay({ levels: [{ n: 1 }], steps: { cut: 12, plant: 8, water: 6, deliver_per_unit: 3 } }, 1), 12 + 8 + 6 + 3);
   assert.equal(levelPay({ levels: [{ n: 1, pay: 77 }] }, 1), 77);

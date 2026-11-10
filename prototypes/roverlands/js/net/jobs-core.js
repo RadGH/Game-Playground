@@ -32,15 +32,27 @@
 //   levelDone(pid, level, { at, vehicle })    -> room-core jobDone (the level pay to every helper, recorded for each)
 //   send(pid, payload) / cast(payload)        -> `{ t:'job', id, …payload }` to one player / everyone in the job's place
 //   deny(pid, why)                            -> `{ t:'deny', what:'job', why }` (the toast says it)
+//   payTo({ pids, gold, at, vehicle, why })   (M7) -> pids paid: `pids` (everyone who worked the job, e.g. every truck
+//        that sprayed a fire) plus the usual helpers (in `vehicle` / within 30 m of `at`), each the whole amount, once
+//   spawn({ kind, p, yaw, owner, noSeat }) -> entId | null   (M7) a job vehicle in the job's place (a runaway car, a
+//        wreck), simulated by `owner`'s machine; `noSeat` = nobody may sit in it (a wreck is towed, not driven)
+//   remove(entId)                             (M7) take a job vehicle away again (a wreck dropped at the yard)
 //
 // A referee returns { step(pid, msg), tick?(), resync?(pid), fixtures?(), profileChanged?(pid) } (or null: nothing to
 // referee on this map, e.g. no farm plots in the old world).
 import { jobState, unlockedLevels, nextLevel } from '../game/jobs/registry.js';
 import { farmingReferee } from '../game/jobs/farming.js';
 import { skydiveReferee } from '../game/jobs/skydive.js';
+import { fireReferee } from '../game/jobs/fire.js';
+import { ambulanceReferee } from '../game/jobs/ambulance.js';
+import { patrolReferee } from '../game/jobs/patrol.js';
+import { towReferee } from '../game/jobs/tow.js';
+import { haulReferee } from '../game/jobs/haul.js';
 import { sharesView } from './places.js';
 
-export const REFEREES = Object.freeze({ farming: farmingReferee, skydive: skydiveReferee });
+export const REFEREES = Object.freeze({ farming: farmingReferee, skydive: skydiveReferee,
+  // M7: the emergency and haul jobs (they need world.sites.jobSpots: County only)
+  fire: fireReferee, ambulance: ambulanceReferee, patrol: patrolReferee, tow: towReferee, haul: haulReferee, });
 export const JOB_BATCH = 10;
 
 export function createJobsCore({ jobs = new Map(), sites = {}, seed = 1, now = () => Date.now(), room, referees = REFEREES }) {
@@ -81,6 +93,12 @@ export function createJobsCore({ jobs = new Map(), sites = {}, seed = 1, now = (
         if (!list.includes(pid)) list.unshift(pid);
         return list.filter(q => room.grant(q, gold, why, { events: list.length > 1 ? ['coop_pay'] : [], extra: { job: id } }) > 0);
       },
+      payTo({ pids = [], gold, at = null, vehicle = null, why = '' }) {
+        const list = [...new Set([...pids, ...(at || vehicle != null ? room.payees({ place, at, vehicle }) : [])])];
+        return list.filter(q => room.grant(q, gold, why, { events: list.length > 1 ? ['coop_pay'] : [], extra: { job: id } }) > 0);
+      },
+      spawn: o => room.spawn?.({ ...o, place, job: id }) ?? null,
+      remove: id2 => room.remove?.(id2),
       levelDone: (pid, level, { at = null, vehicle = null } = {}) => room.jobDone(pid, id, level, { at, vehicle, place }),
       send: (pid, payload) => room.send(pid, { t: 'job', id, ...payload }),
       cast: payload => room.castIn(place, { t: 'job', id, ...payload }),

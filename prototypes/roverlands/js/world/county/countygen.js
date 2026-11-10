@@ -19,6 +19,7 @@ import { createRouter, chaikin, resample, profile, createCarve } from '../roads.
 import { scatterObjects } from '../scatter.js';
 import { C, CITIES, PLACE_LABELS, GARAGE_VEHICLES, DEPOT_VEHICLES, REGION_LABELS, CAMPS, COUNTY_SCATTER } from './county-data.js';
 import { planCity } from './cities.js';
+import { jobSpots } from './job-spots.js';
 
 const SIZE = 3072, CELL = 2, DIM = 1537, HALF = 1536;
 const LS = 8, LD = SIZE / LS + 1;          // mask lattice: 8 m, 385 across
@@ -1072,6 +1073,8 @@ export function* generateCountySteps(opts = {}) {
   world.lakes = [{ x: LK.x, z: lakeZ, r: LK.r, level: LAKE_LEVEL, name: LK.name }];
   world.plateau = { x: PL.x, z: PL.z, r: PL.r, top: PL.top, name: PL.name };
   world.gorge = { x0: G.x0, x1: G.x1, name: 'Tollen Gorge' };
+  // M7: where the emergency and haul jobs happen (js/world/county/job-spots.js; read by the job referees)
+  sites.jobSpots = jobSpots({ roads: world.roads, heightAt: (x, z) => world.heightAt(x, z), waterAt: waterAtImpl, riverZ: x => rz[colOf(x)], gorge: G, cities: sites.cities });
   world.switchback = { pts: sb.pts.map(p => [r2(p[0]), r2(p[1])]), legs: sb.legs, hairpins: sb.bowls.map(b => ({ x: r2(b.x), z: r2(b.z), r: r2(b.r), y: r2(b.y) })), grade: r3((sb.prof[sb.prof.length - 1] - sb.footH) / sb.climbLen) };
   const byKind = {};
   for (const o of objects) byKind[o.kind] = (byKind[o.kind] || 0) + 1;

@@ -300,6 +300,7 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     if (!sharesView(p.place, e.place)) return deny(p.pid, 'seat', 'That vehicle is somewhere else.', { id });
     if (!Number.isInteger(i) || i < 0 || i >= e.seats.length) return deny(p.pid, 'seat', 'No such seat.', { id });
     if (e.seats[i] != null && e.seats[i] !== p.pid) return deny(p.pid, 'seat', 'Someone is sitting there.', { id });
+    if (e.noSeat) return deny(p.pid, 'seat', 'That one is broken down — hook it to a tow truck.', { id });     // M7: a wreck
     const me = p.me?.p, at = entPos(e);
     const sameVehicle = p.seat && p.seat[0] === id;
     if (!sameVehicle && (!me || !at || dist(me, at) > SEAT_RANGE)) return deny(p.pid, 'seat', 'Get closer to it first.', { id });
@@ -832,6 +833,14 @@ export function createRoomCore({ code = 'SOLO', mode = 'flag', seed = 1, flagId 
     grant: (pid, gold, why, o) => grant(pid, gold, why, o),
     jobDone: (pid, jobId, level, o) => jobDone(pid, jobId, level, o),
     send: (pid, m) => to(pid, m), castIn: (place, m) => castIn(place, m), deny: (pid, what, why) => deny(pid, what, why),
+    // M7: a job's own vehicle (a runaway car, a wreck to tow): simulated by `owner`'s machine, gone again at a reset
+    spawn({ kind, p, yaw = 0, owner, place = base(), noSeat = false, job = null }) {
+      const o = players.get(owner);
+      if (!kinds[kind] || !o || !Array.isArray(p) || ents.size >= MAX_ENTS) return null;
+      const e = putDown({ ...o, place }, kind, p, yaw, { spawnedBy: 0, jobVeh: job, ...(noSeat ? { noSeat: true } : {}) });
+      syncEnts(); return e.id;
+    },
+    remove(id) { const e = ents.get(id); if (!e?.jobVeh) return false; for (const q of players.values()) if (q.seat?.[0] === id) clearSeat(q); ents.delete(id); syncEnts(); return true; },
   } });
   makeParked();
   return {

@@ -23,16 +23,17 @@
       ]
     },
     {
-      "id": "fire", "name": "Firefighting", "place": "county", "where": "Fire stations in Port Lindell and Copperton",
+      "id": "fire", "name": "Firefighting", "place": "county", "where": "Fire stations in Marrow Flats and Port Lindell",
       "vehicles": ["fire_truck"],
       "blurb": "Something is burning. Drive there, spray it out. Pay grows with the distance and how bad the fire got.",
+      "_doc": "M7 (js/game/jobs/fire.js). A fire's severity (1-10) climbs one step every 45 s nobody sprays it; grass fires spread. Water from a fire truck's cannon that lands in it puts it out; pay = pay.base + km from the nearest fire station x pay.per_km + the highest severity it reached x pay.per_severity, to everyone who sprayed it, everyone in their trucks and anyone within 30 m. level.need = the goal (fire.js fireMeets): kind, maxR (its radius when it went out), minSev (level 5's fire starts at that severity). level.pay = the bonus when it is first met. level.kinds = the fires a call may be once every level is done.",
       "pay": { "base": 60, "per_km": 40, "per_severity": 25 },
       "levels": [
-        { "n": 1, "title": "Hay fire", "goal": "Put out a burning hay stack", "kinds": ["hay"] },
-        { "n": 2, "title": "Barn fire", "goal": "Save a burning barn", "kinds": ["hay", "barn"] },
-        { "n": 3, "title": "Grass fire", "goal": "Stop a grass fire before it spreads past 40 m", "kinds": ["hay", "barn", "grass"] },
-        { "n": 4, "title": "House fire", "goal": "Put out a house fire in town", "kinds": ["barn", "grass", "house"] },
-        { "n": 5, "title": "Big one", "goal": "Put out a severity 8 fire", "kinds": ["grass", "house", "warehouse"] }
+        { "n": 1, "title": "Hay fire", "goal": "Put out a burning hay stack", "kinds": ["hay"], "pay": 120, "need": { "kind": "hay" } },
+        { "n": 2, "title": "Barn fire", "goal": "Save a burning barn", "kinds": ["hay", "barn"], "pay": 200, "need": { "kind": "barn" } },
+        { "n": 3, "title": "Grass fire", "goal": "Stop a grass fire before it spreads past 40 m", "kinds": ["hay", "barn", "grass"], "pay": 300, "need": { "kind": "grass", "maxR": 40 } },
+        { "n": 4, "title": "House fire", "goal": "Put out a house fire in town", "kinds": ["barn", "grass", "house"], "pay": 450, "need": { "kind": "house" } },
+        { "n": 5, "title": "Big one", "goal": "Put out a severity 8 fire", "kinds": ["grass", "house", "warehouse"], "pay": 700, "need": { "minSev": 8 } }
       ],
       "upgrades": [
         { "id": "fire_long_hose", "name": "Long-reach cannon", "cost": 800, "effect": "The water cannon reaches 40% further" },
@@ -44,12 +45,13 @@
       "id": "ambulance", "name": "Ambulance", "place": "county", "where": "Hospitals in Port Lindell and Highgate",
       "vehicles": ["ambulance", "helicopter"],
       "blurb": "Pick someone up and get them to hospital. Quick pays more. Gentle driving pays a bonus.",
+      "_doc": "M7 (js/game/jobs/ambulance.js). Load a patient into an ambulance or the helicopter (stop beside them; stay at the wheel or hold E beside them), drop them at a hospital. pay = pay.base + km (patient -> hospital) x pay.per_km, +25% when quick, + pay.gentle_bonus x that x (1 - hard bumps / 3). level.need (ambulance.js ambMeets): gentle (most hard bumps allowed), spot (crash / farm / hiker / gorge), by (the vehicle kind). level.spots = where a call may be.",
       "pay": { "base": 50, "per_km": 45, "gentle_bonus": 0.5 },
       "levels": [
-        { "n": 1, "title": "Twisted ankle", "goal": "Bring a patient to hospital" },
-        { "n": 2, "title": "Gentle ride", "goal": "Deliver a patient without a hard bump" },
-        { "n": 3, "title": "Mountain rescue", "goal": "Fetch a hiker from the Highgate switchbacks" },
-        { "n": 4, "title": "Air rescue", "goal": "Fly a patient from the gorge by helicopter" }
+        { "n": 1, "title": "Twisted ankle", "goal": "Bring a patient to hospital", "spots": ["crash", "farm"], "pay": 120, "need": {} },
+        { "n": 2, "title": "Gentle ride", "goal": "Deliver a patient without a hard bump", "spots": ["crash", "farm"], "pay": 200, "need": { "gentle": 0 } },
+        { "n": 3, "title": "Mountain rescue", "goal": "Fetch a hiker from the Highgate switchbacks", "pay": 350, "need": { "spot": "hiker" } },
+        { "n": 4, "title": "Air rescue", "goal": "Fly a patient from the gorge by helicopter", "pay": 600, "need": { "spot": "gorge", "by": "helicopter" } }
       ],
       "upgrades": [
         { "id": "amb_soft_ride", "name": "Soft suspension", "cost": 600, "effect": "Bumps count less against the gentle bonus" },
@@ -57,15 +59,16 @@
       ]
     },
     {
-      "id": "patrol", "name": "Highway Patrol", "place": "county", "where": "Any city",
+      "id": "patrol", "name": "Highway Patrol", "place": "county", "where": "Garages in every city",
       "vehicles": ["police_car", "motorcycle"],
       "blurb": "A runaway car is speeding through the county. Catch it and bump it to a stop.",
+      "_doc": "M7 (js/game/jobs/patrol.js). A runaway car drives a county road; hits from a patrol car or motorcycle with its siren on fill its stop meter. pay = pay.base + pay.per_speed x every second under 120 the chase took, to everyone who hit it, their passengers and anyone within 30 m. level.need (patrol.js patrolMeets): route (vale / mountain / highway), convoy (cars in one chase), fast (a runaway 30% faster).",
       "pay": { "base": 80, "per_speed": 4 },
       "levels": [
-        { "n": 1, "title": "Speeder", "goal": "Stop a speeding car" },
-        { "n": 2, "title": "Mountain chase", "goal": "Stop a runaway on the switchbacks" },
-        { "n": 3, "title": "Convoy", "goal": "Stop two cars in one chase" },
-        { "n": 4, "title": "Night chase", "goal": "Stop a fast car at night" }
+        { "n": 1, "title": "Speeder", "goal": "Stop a speeding car", "pay": 150, "need": {} },
+        { "n": 2, "title": "Mountain chase", "goal": "Stop a runaway on the switchbacks", "pay": 300, "need": { "route": "mountain" } },
+        { "n": 3, "title": "Convoy", "goal": "Stop two cars in one chase", "pay": 450, "need": { "convoy": 2 } },
+        { "n": 4, "title": "Night chase", "goal": "Stop a fast car at night", "pay": 650, "need": { "fast": true, "route": "highway" } }
       ],
       "upgrades": [
         { "id": "patrol_engine", "name": "Pursuit engine", "cost": 1200, "effect": "The patrol car's top speed goes up" },
@@ -76,29 +79,31 @@
       "id": "tow", "name": "Tow Truck", "place": "county", "where": "Tow yards",
       "vehicles": ["tow_truck"],
       "blurb": "Wrecks and broken-down cars all over the county. Hook them up and bring them to the yard.",
+      "_doc": "M7 (js/game/jobs/tow.js). Back the tow truck up to a wreck's front, T to lift it (hold T further off to winch it in), drop it in a tow yard. pay = pay.base + km (wreck -> yard) x pay.per_km. level.need.spot: shoulder / ditch / cliff / heavy (a broken-down semi: the tow truck crawls with it unless you have the Heavy hitch).",
       "pay": { "base": 40, "per_km": 50 },
       "levels": [
-        { "n": 1, "title": "Flat tyre", "goal": "Tow a car to the yard" },
-        { "n": 2, "title": "In the ditch", "goal": "Pull a car out of a ditch and tow it" },
-        { "n": 3, "title": "Cliff edge", "goal": "Recover a wreck from a mountain road" },
-        { "n": 4, "title": "Heavy lift", "goal": "Tow a broken-down truck" }
+        { "n": 1, "title": "Flat tyre", "goal": "Tow a car to the yard", "pay": 120, "need": { "spot": "shoulder" } },
+        { "n": 2, "title": "In the ditch", "goal": "Pull a car out of a ditch and tow it", "pay": 220, "need": { "spot": "ditch" } },
+        { "n": 3, "title": "Cliff edge", "goal": "Recover a wreck from a mountain road", "pay": 380, "need": { "spot": "cliff" } },
+        { "n": 4, "title": "Heavy lift", "goal": "Tow a broken-down truck", "pay": 600, "need": { "spot": "heavy" } }
       ],
       "upgrades": [
         { "id": "tow_winch", "name": "Strong winch", "cost": 700, "effect": "The winch pulls twice as hard" },
-        { "id": "tow_heavy", "name": "Heavy hitch", "cost": 1400, "effect": "Tow trucks and buses" }
+        { "id": "tow_heavy", "name": "Heavy hitch", "cost": 1400, "effect": "Tow a broken-down truck at full speed (without it you crawl)" }
       ]
     },
     {
       "id": "haul", "name": "Hauling", "place": "county", "where": "Depots in every city",
       "vehicles": ["semi_truck", "army_truck", "delivery_van"],
       "blurb": "Cargo between the cities. Bigger loads, longer roads, better pay. Arrive with the cargo in one piece.",
+      "_doc": "M7 (js/game/jobs/haul.js). Stop in a depot yard with the right rig to load: Parcel Van = parcels to stops in that town; semi + box trailer (or the Trailhauler) = to another town's depot; semi + tanker = to Highgate; semi + flatbed = to the Skyreach launch site. pay = (pay.base + km x pay.per_km + tonnes x pay.per_tonne) x (0.6 + 0.4 x condition) (x1.3 on a long haul). level.need: cargo (parcels / box / tanker / machine / rocket).",
       "pay": { "base": 40, "per_km": 35, "per_tonne": 15 },
       "levels": [
-        { "n": 1, "title": "Parcels", "goal": "Deliver parcels around one city in the van" },
-        { "n": 2, "title": "Box trailer", "goal": "Haul a box trailer between two cities" },
-        { "n": 3, "title": "Tanker", "goal": "Haul a tanker over the mountain road" },
-        { "n": 4, "title": "Wide load", "goal": "Haul a machine on the flatbed to the launch site" },
-        { "n": 5, "title": "Rocket parts", "goal": "Deliver rocket parts to Skyreach", "unlocks": "rocket_discount" }
+        { "n": 1, "title": "Parcels", "goal": "Deliver parcels around one city in the van", "pay": 150, "need": { "cargo": "parcels" } },
+        { "n": 2, "title": "Box trailer", "goal": "Haul a box trailer between two cities", "pay": 250, "need": { "cargo": "box" } },
+        { "n": 3, "title": "Tanker", "goal": "Haul a tanker over the mountain road", "pay": 400, "need": { "cargo": "tanker" } },
+        { "n": 4, "title": "Wide load", "goal": "Haul a machine on the flatbed to the launch site", "pay": 550, "need": { "cargo": "machine" } },
+        { "n": 5, "title": "Rocket parts", "goal": "Deliver rocket parts to Skyreach", "unlocks": "rocket_discount", "pay": 800, "need": { "cargo": "rocket" } }
       ],
       "upgrades": [
         { "id": "haul_air_ride", "name": "Air-ride trailer", "cost": 1000, "effect": "Cargo takes less damage on bumps" },

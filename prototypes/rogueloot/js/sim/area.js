@@ -24,6 +24,14 @@ export function testField(seed = 7) {
     area.props.push({ kind: 'torch', x, z, r: 0.2, yaw: 0, s: 1 });
     area.blockers.push({ x, z, r: 0.2, kind: 'torch' });
   }
+  // monster packs in a ring around the start, further out = a level higher
+  area.spawns = [];
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * Math.PI * 2 + 0.3, d = 20 + (i % 3) * 11;
+    let x = Math.cos(a) * d, z = 6 + Math.sin(a) * d;
+    for (const b of area.blockers) if (Math.hypot(x - b.x, z - b.z) < b.r + 2) { x += 2.5; }
+    area.spawns.push({ x, z, level: 1 + (i % 3) });
+  }
   for (let i = -6; i <= 6; i++) area.props.push({ kind: 'flowers', x: (rng() * 2 - 1) * 20, z: (rng() * 2 - 1) * 20, r: 0, yaw: rng() * 6, s: 1 });
   return area;
 }

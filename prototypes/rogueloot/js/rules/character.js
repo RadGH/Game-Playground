@@ -37,7 +37,7 @@ export function gainXp(ch, amount) {
 export function derived(ch) {
   const a = ch.attrs, L = ch.level;
   return {
-    maxHp: Math.round(40 + 12 * L + 6 * (a.vit - START_ATTR) + 2 * (a.str - START_ATTR) * 0.5),
+    maxHp: Math.round(56 + 14 * L + 6 * (a.vit - START_ATTR) + (a.str - START_ATTR)),
     maxMana: Math.round(30 + 6 * L + 5 * (a.int - START_ATTR) + 2 * (a.spi - START_ATTR)),
     hpRegen: +(0.4 + 0.08 * L + 0.12 * (a.spi - START_ATTR)).toFixed(2),          // per second, slow (ruling 23)
     manaRegen: +(1 + 0.15 * L + 0.25 * (a.spi - START_ATTR)).toFixed(2),

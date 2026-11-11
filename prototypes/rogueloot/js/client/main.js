@@ -10,6 +10,9 @@ import { testField } from '../sim/area.js';
 import { walk, PLAYER_RADIUS } from '../sim/move.js';
 import { DT } from '../sim/world.js';
 import { createHeroes } from './heroes.js';
+import { createFoes } from './foes.js';
+import { createHud } from './hud.js';
+import { loadContentAsync } from '../sim/content.js';
 import { cleanCode } from '../net/protocol.js';
 import { qrSvg, joinUrl } from '../../../tumblefair/js/client/qr.js';
 
@@ -21,6 +24,9 @@ document.body.classList.toggle('no-server', !ONLINE);
 const quality = store.get('quality', isTouch() ? 'low' : 'high');
 const view = createScene($('#view'), { quality });
 const actors = createActors(view, $('#tags'));
+const content = await loadContentAsync(f => fetch(new URL('../../data/' + f, import.meta.url)).then(r => r.json()));
+const foes = createFoes(view, $('#tags'), { content });
+const hud = createHud($('#fight'), { skills: content.skills, isTouch: isTouch(), onUse: id => useSkill(id), onTargetNext: () => targetNext(), onRelease: () => G.link?.send({ t: 'act', do: 'release' }) });
 const input = createInput();
 const touch = createTouch($('#touch'), input);
 
@@ -65,6 +71,8 @@ function onMessage(m) {
   if (m.t === 'left') { actors.remove(m.id); return; }
   if (m.t === 'roster') { G.roster = new Map(m.players.map(p => [p.id, p])); G.host = m.host; G.isPublic = m.public; for (const p of m.players) actors.get(p.id)?.tag.classList.toggle('away', !!p.away); refreshInvite(); return; }
   if (m.t === 'list') return showList(m.rooms);
+  if (m.t === 'nope') return hud.nope(m.msg);
+  if (m.t === 'char') { const cur = heroes.current(); if (cur && m.character?.id === cur.id) heroes.save({ ...cur, ...m.character }); return; }
   if (m.t === 'pong') { G.ping = performance.now() - m.at; return; }
   if (m.t === 'removed') { leaveGame(); titleMsg(m.msg); return; }
   if (m.t === 'closed') {
@@ -124,7 +132,7 @@ function enterGame(m) {
   G.area = testField(m.seed);
   if (G.areaGroup) view.scene.remove(G.areaGroup);
   G.areaGroup = buildArea(view, G.area);
-  $('#title').hidden = true; $('#hud').hidden = false;
+  $('#title').hidden = true; $('#hud').hidden = false; $('#fight').hidden = false; document.body.classList.add('in-game');
   $('.hud-area').textContent = G.area.name;
   const codeEl = $('.hud-code'); codeEl.hidden = !G.code; codeEl.textContent = G.code ? `Code ${G.code}` : ''; codeEl.onclick = openInvite;
   touch.show(isTouch());
@@ -135,12 +143,13 @@ function leaveGame() {
   if (G.link?.kind === 'solo') G.link.close();
   G.link = null; G.me = null; G.code = null; G.area = null;
   for (const id of [...actors.list.keys()]) actors.remove(id);
-  $('#title').hidden = false; $('#hud').hidden = true; touch.show(false);
+  $('#title').hidden = false; $('#hud').hidden = true; $('#fight').hidden = true; document.body.classList.remove('in-game'); touch.show(false);
+  for (const id of [...foes.list.keys()]) { const f = foes.get(id); view.scene.remove(f.group); f.tag.remove(); foes.list.delete(id); }
   history.replaceState(null, '', location.pathname);
 }
 function onSnap(s) {
   const now = performance.now();
-  G.snap = s;
+  G.snap = s; G.snapPlayers = new Map(s.players.map(p => [p.id, p]));
   G.lastSnap = now;
   const seen = new Set();
   for (const p of s.players) {
@@ -157,7 +166,76 @@ function onSnap(s) {
     } else actors.push(p.id, p, now);
   }
   for (const id of [...actors.list.keys()]) if (!seen.has(id)) actors.remove(id);
+  foes.sync(s.foes || [], now);
+  G.meSnap = s.players.find(p => p.id === G.me) || null;
+  if (G.meSnap) G.target = G.meSnap.tg ?? (G.pendingTarget || G.target);
+  for (const e of s.events || []) onEvent(e, now);
+  const tf = G.target && (foes.get(G.target) || null), tp = G.target && s.players.find(p => p.id === G.target);
+  hud.update(G.meSnap, heroes.current(), tf && tf.st !== 'dead' ? { name: tf.name, lvl: tf.lvl, hp: tf.hp, mhp: tf.mhp, cast: tf.cast, rk: tf.rk } : tp ? { name: tp.name, lvl: tp.lvl, hp: tp.hp, mhp: tp.mhp } : null);
 }
+const worldAt = (x, z, y = 1.6) => { const v = new view.THREE.Vector3(x, y, z).project(view.camera); const c = view.renderer.domElement; return [(v.x * 0.5 + 0.5) * c.clientWidth, (-v.y * 0.5 + 0.5) * c.clientHeight]; };
+function posOf(id) { const f = foes.get(id); if (f) return [f.x, f.z, (f.group.userData.height || 1.5)]; const a = actors.get(id); return a ? [a.x, a.z, 2] : null; }
+function onEvent(e, now) {
+  if (e.k === 'dmg') {
+    const at = posOf(e.t); if (!at) return;
+    const [x, y] = worldAt(at[0], at[1], at[2]);
+    const mine = e.s === G.me, onMe = e.t === G.me;
+    const text = e.r === 'miss' ? 'Miss' : e.r === 'dodge' ? 'Dodge' : e.r === 'resist' ? 'Resist' : (e.r === 'block' ? `${e.n} (blocked)` : String(e.n));
+    if (mine || onMe || G.target === e.t) hud.float(x + (Math.random() * 30 - 15), y, text + (e.r === 'crit' ? '!' : ''), (onMe ? 'hurt' : 'deal') + (e.r === 'crit' ? ' crit' : '') + ' ty-' + e.ty);
+    const f = foes.get(e.t); if (f && e.n > 0) f.hitAt = now;
+  } else if (e.k === 'heal') { const at = posOf(e.t); if (at) { const [x, y] = worldAt(at[0], at[1], at[2]); hud.float(x, y, '+' + e.n, 'heal'); } }
+  else if (e.k === 'swing') { const f = foes.get(e.s); if (f) f.swingAt = now; else actors.get(e.s)?.swing?.(); }
+  else if (e.k === 'xp' && e.t === G.me) { const a = actors.get(G.me); if (a) { const [x, y] = worldAt(a.x, a.z, 2.3); hud.float(x, y - 20, `+${e.n} xp`, 'xp'); } }
+  else if (e.k === 'level' && e.t === G.me) banner2(`Level ${e.lvl}!`);
+  else if (e.k === 'interrupt') { const at = posOf(e.t); if (at) { const [x, y] = worldAt(at[0], at[1], at[2] + 0.4); hud.float(x, y, 'Interrupted!', 'int'); } }
+  else if (e.k === 'die' && e.t === G.target && foes.get(e.t)) { /* keep the target until it fades so the last number reads */ }
+}
+function banner2(text) { const b = document.createElement('div'); b.className = 'big-banner'; b.textContent = text; document.body.append(b); setTimeout(() => b.remove(), 2200); }
+
+// ---- targeting + skills ---------------------------------------------------------------------------------------------
+function setTarget(id) { G.target = id; G.pendingTarget = id; G.link?.send({ t: 'act', do: 'target', target: id }); }
+function useSkill(id) {
+  if (!G.me) return;
+  const sk = content.skills[id]; if (!sk) return;
+  let t = G.target;
+  if (sk.target === 'enemy' && (!t || !foes.get(t) || foes.get(t).st === 'dead')) { t = nearestFoe(); if (t) setTarget(t); else { hud.nope('No enemy targeted.'); return; } }
+  // a press in the last half second of the global cooldown is held and sent the moment it ends (spell queue)
+  const left = sk.kind !== 'auto' && (sk.gcd ?? true) ? (G.meSnap?.gcd || 0) : 0;
+  const send = () => G.link?.send({ t: 'act', do: 'use', skill: id, target: sk.target === 'ally' ? (G.target && actors.get(G.target) ? G.target : G.me) : t });
+  if (left > 0 && left < 0.5) { clearTimeout(G.queued); G.queued = setTimeout(send, left * 1000 + 30); return; }
+  send();
+}
+function nearestFoe(exclude = null) {
+  const me = actors.get(G.me); if (!me) return null;
+  let best = null, bd = 30 * 30;
+  for (const f of foes.list.values()) { if (f.st === 'dead' || f.id === exclude) continue; const d = (f.x - me.x) ** 2 + (f.z - me.z) ** 2; if (d < bd) { bd = d; best = f.id; } }
+  return best;
+}
+/** Tab / Next: the nearest enemy that isn't the current one, cycling by distance. */
+function targetNext() {
+  const me = actors.get(G.me); if (!me) return;
+  const live = [...foes.list.values()].filter(f => f.st !== 'dead' && (f.x - me.x) ** 2 + (f.z - me.z) ** 2 < 30 * 30).sort((a, b) => ((a.x - me.x) ** 2 + (a.z - me.z) ** 2) - ((b.x - me.x) ** 2 + (b.z - me.z) ** 2));
+  if (!live.length) return;
+  const i = live.findIndex(f => f.id === G.target);
+  setTarget(live[(i + 1) % live.length].id);
+}
+// click / tap an enemy: target it and start swinging (one tap does what you mean); click the ground: clear
+view.renderer.domElement.addEventListener('pointerdown', e => {
+  if (!G.me) return;
+  const id = foes.pick(e.clientX, e.clientY);
+  if (id) { setTarget(id); if (e.button === 2 || !isTouch()) G.link?.send({ t: 'act', do: 'use', skill: 'attack', target: id }); return; }
+  // a fallen friend under the tap: revive
+  for (const a of actors.list.values()) { if (a.id === G.me) continue; const snap = G.snapPlayers?.get(a.id); if (!snap?.dead) continue; const [x, y] = worldAt(a.x, a.z, 0.5); if ((x - e.clientX) ** 2 + (y - e.clientY) ** 2 < 50 * 50) { G.link?.send({ t: 'act', do: 'revive', target: a.id }); return; } }
+});
+view.renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => {
+  if (!G.me || e.target?.tagName === 'INPUT' || document.querySelector('.modal')) return;
+  if (e.code === 'Tab') { e.preventDefault(); targetNext(); }
+  const n = /^Digit([1-9])$/.exec(e.code)?.[1];
+  if (n) { const id = ['sure_strike', 'spark', 'field_mend', 'shove'][+n - 1]; if (id) useSkill(id); }
+  if (e.code === 'KeyF' || e.code === 'KeyR') useSkill('attack');
+  if (e.code === 'KeyE') { const me = actors.get(G.me); for (const a of actors.list.values()) { if (a.id !== G.me && G.snapPlayers?.get(a.id)?.dead && Math.hypot(a.x - me.x, a.z - me.z) < 3) { G.link?.send({ t: 'act', do: 'revive', target: a.id }); break; } } }
+});
 function fixedStep() {
   const a = actors.get(G.me); if (!a || !G.area) return;
   const mv = input.move(), [mx, mz] = view.screenToWorld(mv.x, mv.y);
@@ -179,6 +257,8 @@ function frame(t) {
     const me = actors.get(G.me); if (me) view.follow(me.x, me.z, dt);
   }
   actors.update(dt, t - 110);
+  foes.update(dt, t - 110, t, G.target);
+  padCombat();
   view.render();
 }
 requestAnimationFrame(frame);
@@ -192,7 +272,7 @@ const menu = createMenu([
   { label: 'Credits', act: () => credits.open() },
   { label: 'Leave game', when: () => !!G.me, act: leaveGame },
 ]);
-addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('.modal')) menu.open(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector('.modal')) return; if (G.me && G.target) { setTarget(null); return; } menu.open(); });
 
 function shot() {
   try { view.render(); const src = view.renderer.domElement, k = Math.min(1, 900 / Math.max(src.width, src.height)); const c = document.createElement('canvas'); c.width = src.width * k; c.height = src.height * k; c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.72); } catch { return null; }
@@ -203,7 +283,20 @@ function debug() { return { screen: G.me ? 'game' : 'title', link: G.link?.kind 
 window.gameEye = {
   state: () => {
     const me = actors.get(G.me);
-    return { screen: G.me ? 'game' : 'title', link: G.link?.kind || null, code: G.code, host: G.host === G.me, ping: G.ping && Math.round(G.ping), reconnecting: !!G.retry, area: G.area?.id || null, me: me ? { x: +me.x.toFixed(2), z: +me.z.toFixed(2), yaw: +me.yaw.toFixed(2), moving: !!me.moving, bodyReady: !!me.body } : null, players: [...actors.list.values()].map(a => ({ id: a.id, x: +a.x.toFixed(2), z: +a.z.toFixed(2) })), server: G.snap ? G.snap.players.map(p => ({ id: p.id, x: p.x, z: p.z })) : null, fps: Math.round(G.fps || 0) };
+    return { target: G.target || null, foes: [...foes.list.values()].map(f => ({ id: f.id, name: f.name, x: +f.x.toFixed(1), z: +f.z.toFixed(1), hp: f.hp, mhp: f.mhp, st: f.st })), hero: heroes.current() && { level: heroes.current().level, xp: heroes.current().xp }, me2: G.meSnap && { hp: G.meSnap.hp, mhp: G.meSnap.mhp, mp: G.meSnap.mp, dead: !!G.meSnap.dead }, screen: G.me ? 'game' : 'title', link: G.link?.kind || null, code: G.code, host: G.host === G.me, ping: G.ping && Math.round(G.ping), reconnecting: !!G.retry, area: G.area?.id || null, me: me ? { x: +me.x.toFixed(2), z: +me.z.toFixed(2), yaw: +me.yaw.toFixed(2), moving: !!me.moving, bodyReady: !!me.body } : null, players: [...actors.list.values()].map(a => ({ id: a.id, x: +a.x.toFixed(2), z: +a.z.toFixed(2) })), server: G.snap ? G.snap.players.map(p => ({ id: p.id, x: p.x, z: p.z })) : null, fps: Math.round(G.fps || 0) };
   },
   health: () => ({ ok: true, errors: 0 }),
 };
+
+// controller: A = attack (targets the nearest), X/Y/B/RB = skills 1-4, LB = next target (game standards §1)
+let padPrev = {};
+function padCombat() {
+  if (!G.me) return;
+  const g = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null; if (!g) return;
+  const now = { a: g.buttons[0]?.pressed, b: g.buttons[1]?.pressed, x: g.buttons[2]?.pressed, y: g.buttons[3]?.pressed, lb: g.buttons[4]?.pressed, rb: g.buttons[5]?.pressed };
+  const tap = k => now[k] && !padPrev[k];
+  if (tap('a')) { if (!G.target || !foes.get(G.target)) { const t = nearestFoe(); if (t) setTarget(t); } useSkill('attack'); }
+  if (tap('x')) useSkill('sure_strike'); if (tap('y')) useSkill('spark'); if (tap('b')) useSkill('field_mend'); if (tap('rb')) useSkill('shove');
+  if (tap('lb')) targetNext();
+  padPrev = now;
+}

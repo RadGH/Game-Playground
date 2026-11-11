@@ -11,8 +11,8 @@ export const CRIT_MULT = 1.5;
 export function monsterBaseline(L) {
   const weaponDps = 4 + 1.5 * L + 0.02 * L * L;
   return {
-    hp: Math.round(weaponDps * 1.5 * 7 + 20),
-    dmg: +(2.5 + 1.25 * L + 0.025 * L * L).toFixed(1),       // per hit, ~1 hit every 2 s
+    hp: Math.round(weaponDps * 6.5 + 6),                       // ~7-9 weapon swings; skills make it fewer
+    dmg: +(1.8 + 1.0 * L + 0.02 * L * L).toFixed(1),          // per hit, ~1 hit every 2 s
     armour: Math.round(8 + 6 * L),
     attackSpeed: 0.5,
   };

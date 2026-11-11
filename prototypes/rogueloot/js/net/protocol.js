@@ -4,7 +4,7 @@ export const MAX_FRAME = 64 * 1024;            // a character sheet with a full 
 export const SNAP_EVERY = 2;                    // snapshots every 2nd sim step (10 Hz at 20 Hz)
 const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ';  // no I, L, O: they look like 1 and 0
 /** Messages a browser may send, and how many of each per second (token bucket). */
-export const LIMITS = { hello: 2, create: 1, join: 2, leave: 2, input: 40, ping: 4, chat: 3, list: 2, host: 4 };
+export const LIMITS = { hello: 2, create: 1, join: 2, leave: 2, input: 40, ping: 4, chat: 3, list: 2, host: 4, act: 16 };
 
 export function parseFrame(text) {
   if (typeof text !== 'string' || text.length > MAX_FRAME) return { bad: 'size' };

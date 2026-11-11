@@ -11,6 +11,8 @@ import { dirname, resolve, join } from 'node:path';
 import { WebSocketServer } from 'ws';
 import { createStaticHandler } from './static.js';
 import { createHub } from '../js/net/hub.js';
+import { validateCharacter } from '../js/rules/validate.js';
+import { loadContent } from '../js/sim/content.js';
 import { createFeedback } from '../../tumblefair/server/feedback.mjs';
 import { createInsights } from '../../tumblefair/server/insights.mjs';
 import { createAdminFeed } from '../../tumblefair/server/rgs.mjs';
@@ -27,7 +29,8 @@ mkdirSync(dataDir, { recursive: true });
 const log = (what, d) => console.log(new Date().toISOString(), what, JSON.stringify(d));
 const insights = createInsights(dataDir, { build });
 const feedback = createFeedback(dataDir, { build });
-const hub = createHub({ build, log });
+const content = loadContent(f => JSON.parse(readFileSync(join(GAME, 'data', f), 'utf8')));
+const hub = createHub({ build, log, content, checkCharacter: ch => validateCharacter(ch) });
 const started = Date.now();
 const admin = createAdminFeed({ game: 'rogueloot', build, dataDir, started, online: () => hub.status(), ratingKey: 'zone', names: {} });
 

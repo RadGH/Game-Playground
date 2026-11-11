@@ -16,7 +16,7 @@ export const SEAT_KEEP_MS = 90_000;
 export const EMPTY_KEEP_MS = 120_000;
 export const PUBLIC_LIST_MAX = 30;
 
-export function createHub({ now = () => Date.now(), build = 'dev', seed = Date.now(), maxRooms = 200, log = () => {}, checkCharacter = c => ({ ok: true, character: c }) } = {}) {
+export function createHub({ now = () => Date.now(), build = 'dev', seed = Date.now(), maxRooms = 200, log = () => {}, checkCharacter = c => ({ ok: true, character: c }), content = null } = {}) {
   const rooms = new Map();
   let s = seed >>> 0, serial = 0;
   const rand = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
@@ -24,7 +24,7 @@ export function createHub({ now = () => Date.now(), build = 'dev', seed = Date.n
 
   function makeRoom(isPublic) {
     const code = newCode(rand, c => rooms.has(c)); if (!code) return null;
-    const room = { code, world: World.createWorld({ seed: (rand() * 2 ** 31) >>> 0 }), seats: new Map(), host: null, made: now(), public: !!isPublic, banned: new Set(), emptySince: null };
+    const room = { code, world: World.createWorld({ seed: (rand() * 2 ** 31) >>> 0, content }), seats: new Map(), host: null, made: now(), public: !!isPublic, banned: new Set(), emptySince: null };
     rooms.set(code, room); log('room', { code, public: room.public });
     return room;
   }
@@ -110,6 +110,7 @@ export function createHub({ now = () => Date.now(), build = 'dev', seed = Date.n
         case 'list': return send({ t: 'list', rooms: publicList() });
         case 'leave': return leave();
         case 'input': if (S.room) World.setInput(S.room.world, S.id, msg); return;
+        case 'act': { if (!S.room) return; const r = World.act(S.room.world, S.id, msg); if (r?.err) send({ t: 'nope', msg: r.err, n: msg.n }); return; }
         case 'host': {
           const room = S.room; if (!room || room.host !== S.id) return;
           if (typeof msg.public === 'boolean') { room.public = msg.public; roster(room); }
@@ -147,6 +148,9 @@ export function createHub({ now = () => Date.now(), build = 'dev', seed = Date.n
         if (!room.seats.size || t - room.emptySince > EMPTY_KEEP_MS) { rooms.delete(room.code); log('room-closed', { code: room.code }); continue; }
       }
       World.step(room.world);
+      // a hero's saved sheet changed (experience, levels): hand it back to its own browser, which saves it (ruling 1)
+      for (const id of room.world.charDirty) { const p = room.world.players.get(id), seat = room.seats.get(id); if (p && seat?.conn) seat.conn.send(JSON.stringify({ t: 'char', character: p.char })); }
+      room.world.charDirty.clear();
       if (room.world.tick % SNAP_EVERY === 0) broadcast(room, { t: 'snap', ...World.snapshot(room.world) });
     }
   }

@@ -1,28 +1,36 @@
-// The world sim: pure, fixed 20 Hz step, seeded rng, time passed in. Runs in the solo Worker and on the room server.
-//   const w = createWorld({ seed });  addPlayer(w, id, character);  setInput(w, id, { mx, mz, seq });  step(w);
-//   snapshot(w) -> plain object the client draws.
+// The world sim: pure, fixed 20 Hz step, seeded rng, content passed in. Runs in the solo Worker and on the room server.
+//   const w = createWorld({ seed, content });  addPlayer(w, id, character);  setInput(w, id, { mx, mz, seq });
+//   act(w, id, { do: 'use'|'target'|'release'|'revive', ... });  step(w);  snapshot(w) -> what browsers draw.
+// Heroes and foes are both "actors" (js/sim/actors.js); combat in js/sim/fight.js; monster brains in js/sim/brain.js.
 import { makeRng } from './rng.js';
 import { testField } from './area.js';
 import { walk, PLAYER_RADIUS } from './move.js';
+import { makeHero, makeFoe, heroRegen } from './actors.js';
+import { useSkill, stepCasts, stepAuto, stepShots, setTarget, release, startRevive, KEEP_CORPSE } from './fight.js';
+import { stepBrains } from './brain.js';
+import { spawnArea } from './spawn.js';
 
 export const STEP_HZ = 20;
 export const DT = 1 / STEP_HZ;
 
-export function createWorld({ seed = 1, area = null } = {}) {
-  return { seed, rng: makeRng(seed), tick: 0, area: area || testField(seed), players: new Map() };
+export function createWorld({ seed = 1, area = null, content = null, players = 1 } = {}) {
+  const w = { seed, rng: makeRng(seed), tick: 0, time: 0, area: area || testField(seed), content: content || { monsters: {}, skills: {}, bases: {} },
+    players: new Map(), foes: new Map(), shots: [], events: [], nextId: 1, charDirty: new Set() };
+  spawnArea(w);
+  return w;
 }
 
 export function addPlayer(w, id, character = {}) {
   const s = w.area.spawn, n = w.players.size;
-  const p = { id, name: String(character.name || 'Wanderer').slice(0, 20), look: cleanLook(character.look),
-    x: s.x + (n % 2 ? 1.2 : -1.2) * Math.ceil(n / 2), z: s.z, yaw: Math.PI, r: PLAYER_RADIUS, moving: false,
-    input: { mx: 0, mz: 0, seq: 0 }, queue: [], seq: 0 };
+  const p = makeHero(w, id, character);
+  p.x = s.x + (n % 2 ? 1.2 : -1.2) * Math.ceil(n / 2); p.z = s.z; p.yaw = Math.PI;
   w.players.set(id, p);
   return p;
 }
-/** A look is drawn by other browsers: keep it small and plain (M3's light checks go further). */
-function cleanLook(l) { if (!l || typeof l !== 'object') return null; const s = JSON.stringify(l); return s.length > 4000 ? null : JSON.parse(s); }
-export const removePlayer = (w, id) => w.players.delete(id);
+export function removePlayer(w, id) {
+  w.players.delete(id);
+  for (const f of w.foes.values()) { f.threat.delete(id); if (f.target === id) f.target = null; }
+}
 
 /** An input from a player's browser. The browser sends one per sim step (20 a second, numbered by `seq`); the sim
  *  walks EVERY input exactly once, from a short queue, so the browser's own prediction (the same walk(), the same
@@ -38,23 +46,55 @@ export function setInput(w, id, inp) {
   p.queue.push(i); if (p.queue.length > MAX_QUEUE) p.queue.shift();
 }
 function inputsThisStep(p) {
-  if (!p.queue.length) return p.input.seq == null && (p.input.mx || p.input.mz) ? [p.input] : [];
+  if (!p.queue.length) return [];
   const n = p.queue.length > CATCH_UP ? 2 : 1, out = p.queue.splice(0, n);
   p.input = out[out.length - 1]; p.seq = p.input.seq;
   return out;
 }
 
-export function step(w) {
-  w.tick++;
-  for (const p of w.players.values()) {
-    const list = inputsThisStep(p);
-    if (!list.length) p.moving = false;
-    for (const i of list) walk(w.area, p, i.mx, i.mz, DT);
+/** A player's action (not movement): use a skill, pick a target, release after death, revive a friend. */
+export function act(w, id, a) {
+  const p = w.players.get(id); if (!p || !a) return { err: 'no' };
+  switch (a.do) {
+    case 'use': return useSkill(w, p, String(a.skill || ''), a.target ?? p.target);
+    case 'target': return setTarget(w, p, a.target ?? null);
+    case 'release': return release(w, p);
+    case 'revive': return startRevive(w, p, a.target);
+    case 'stop': p.autoOn = false; if (p.cast) { p.cast = null; w.events.push({ k: 'cancel', s: p.id }); } return { ok: true };
   }
+  return { err: 'unknown action' };
 }
 
+export function step(w) {
+  w.tick++; w.time = +(w.tick * DT).toFixed(4);
+  for (const p of w.players.values()) {
+    const list = p.dead ? [] : inputsThisStep(p);
+    if (p.dead) { p.queue.length = 0; p.moving = false; continue; }
+    if (!list.length) p.moving = false;
+    for (const i of list) walk(w.area, p, i.mx, i.mz, DT, p.speed);
+    if (p.moving && p.cast) { w.events.push({ k: 'cancel', s: p.id, why: 'moved' }); p.cast = null; }
+    heroRegen(w, p, DT);
+  }
+  stepBrains(w, DT);
+  stepCasts(w);
+  stepAuto(w);
+  stepShots(w, DT);
+  // corpses fade, then go (fresh each game session: nothing respawns, ruling 25)
+  for (const f of [...w.foes.values()]) if (f.dead && w.time - f.diedAt > KEEP_CORPSE) w.foes.delete(f.id);
+}
+
+const r2 = v => Math.round(v * 100) / 100;
 export function snapshot(w) {
-  const players = [];
-  for (const p of w.players.values()) players.push({ id: p.id, name: p.name, x: +p.x.toFixed(3), z: +p.z.toFixed(3), yaw: +p.yaw.toFixed(3), moving: p.moving, seq: p.seq });
-  return { tick: w.tick, players };
+  const players = [], foes = [];
+  for (const p of w.players.values()) players.push({ id: p.id, name: p.name, x: r2(p.x), z: r2(p.z), yaw: r2(p.yaw), moving: p.moving, seq: p.seq,
+    lvl: p.level, hp: Math.round(p.hp), mhp: p.maxHp, mp: Math.round(p.mana), mmp: p.maxMana, dead: p.dead || undefined, tg: p.target || undefined,
+    cast: p.cast ? { sk: p.cast.skill, t: r2(p.cast.end - p.cast.start), left: r2(p.cast.end - w.time) } : undefined,
+    gcd: p.gcdUntil > w.time ? r2(p.gcdUntil - w.time) : undefined,
+    cds: Object.keys(p.cds).length ? Object.fromEntries(Object.entries(p.cds).filter(([, t]) => t > w.time).map(([k, t]) => [k, r2(t - w.time)])) : undefined });
+  for (const f of w.foes.values()) foes.push({ id: f.id, d: f.def.id, n: f.name, x: r2(f.x), z: r2(f.z), yaw: r2(f.yaw), lvl: f.level, hp: Math.round(f.hp), mhp: f.maxHp,
+    st: f.dead ? 'dead' : f.state, rk: f.rank !== 'normal' ? f.rank : undefined,
+    cast: f.cast ? { sk: f.cast.name, t: r2(f.cast.end - f.cast.start), left: r2(f.cast.end - w.time), int: f.cast.interruptible || undefined } : undefined, tg: f.target || undefined });
+  const shots = w.shots.map(s => ({ id: s.id, x: r2(s.x), z: r2(s.z), ty: s.type }));
+  const events = w.events; w.events = [];
+  return { tick: w.tick, time: w.time, players, foes, shots, events };
 }

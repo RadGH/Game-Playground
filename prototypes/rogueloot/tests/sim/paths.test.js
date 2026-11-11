@@ -15,7 +15,7 @@ const atLevel = L => { const c = gainXp(newCharacter({}), xpAtLevel(L)); delete 
 const run = (w, s) => { for (let i = 0; i < s / DT; i++) step(w); };
 
 test('every Path skill uses only the engine vocabulary and its prerequisites exist', () => {
-  const ok = new Set(['weapon', 'damage', 'bolt', 'area', 'dot', 'heal', 'hot', 'shield', 'buff', 'debuff', 'taunt', 'interrupt', 'dash', 'pull', 'resource', 'cleanse', 'revive', 'mark', 'stance', 'summon', 'coat', 'zone']);
+  const ok = new Set(['weapon', 'damage', 'bolt', 'area', 'dot', 'heal', 'hot', 'shield', 'buff', 'debuff', 'taunt', 'interrupt', 'dash', 'pull', 'resource', 'cleanse', 'revive', 'mark', 'stance', 'summon', 'coat', 'zone', 'link', 'shieldPct']);
   const walk = es => { for (const e of es || []) { assert.ok(ok.has(e.do), `unknown effect ${e.do}`); walk(e.effects); } };
   for (const s of Object.values(content.skills)) { walk(s.effects); for (const p of s.prereq || []) assert.ok(content.skills[p], `${s.id} needs ${p}`); }
   assert.equal(Object.keys(content.paths).length, 4);
@@ -106,4 +106,24 @@ test('wishes made real: behind-only, spend-all, coat, lasting zones', () => {
   const g = makeFoe(w, brute, 10, 6, 6); const hp = g.hp;
   assert.ok(act(w, 'm', { do: 'use', skill: 'mage_thunderhead', target: g.id, at: { x: 6, z: 6 } }).ok);
   run(w, 3.5); assert.ok(g.hp < hp - 1, 'the storm zone kept hitting');
+});
+test('dodge and move-speed buffs are read', async () => {
+  const { withArmour, speedFactor } = await import('../../js/sim/status.js');
+  const a = { armour: 100, dodge: 5, fx: [{ kind: 'buff', stat: 'dodge', pct: 20 }, { kind: 'buff', stat: 'moveSpeed', pct: 30 }] };
+  assert.equal(withArmour(a).dodge, 25); assert.ok(Math.abs(speedFactor(a) - 1.3) < 1e-9);
+});
+test('bolts chain, decoys stay, links share hits', () => {
+  const w = createWorld({ seed: 31, content, area: area() });
+  const m = addPlayer(w, 'm', { ...atLevel(12), path: 'mage', spec: 'stormcaller', skills: { sto_forked_bolt: 1 } }); m.mana = m.maxMana = 999;
+  const fs = [0, 1, 2].map(i => makeFoe(w, brute, 12, 8 + i * 1.5, 0, { pack: 'cb' })); const hp = fs.map(f => f.hp);
+  assert.ok(act(w, 'm', { do: 'use', skill: 'sto_forked_bolt', target: fs[0].id }).ok); run(w, 3);
+  assert.ok(fs.filter((f, i) => f.hp < hp[i]).length >= 2, 'the bolt jumped');
+  const a = addPlayer(w, 'a', { ...atLevel(12), path: 'rogue', spec: 'assassin', skills: { asn_decoy: 1 } }); a.energy = 100; a.x = -20; a.z = 0;
+  assert.ok(act(w, 'a', { do: 'use', skill: 'asn_decoy', target: 'a' }).ok);
+  const decoy = [...w.allies.values()].find(x => x.owner === 'a'); const at = [decoy.x, decoy.z];
+  a.x = -40; run(w, 2); assert.ok(Math.hypot(decoy.x - at[0], decoy.z - at[1]) < 1, 'the decoy stayed where it was dropped');
+  const k = addPlayer(w, 'k', { ...atLevel(12), path: 'fighter', spec: 'knight', skills: { kni_sworn_guard: 1 } }); k.rage = 100; k.x = -10;
+  const fr = addPlayer(w, 'f', atLevel(12)); fr.x = -11;
+  assert.ok(act(w, 'k', { do: 'use', skill: 'kni_sworn_guard', target: 'f' }).ok);
+  assert.ok(fr.fx.some(f => f.kind === 'link'));
 });

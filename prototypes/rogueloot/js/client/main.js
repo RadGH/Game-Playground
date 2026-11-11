@@ -19,6 +19,7 @@ import { createSheetUI } from './sheet-ui.js';
 import { createSkillsUI } from './skills-ui.js';
 import { createTravelUI } from './travel-ui.js';
 import { createTownUI } from './town-ui.js';
+import { createPartyUI } from './party-ui.js';
 import { randomLook } from '../../../knockabout/js/client/look.js';
 import { makeRng, hashStr } from '../sim/rng.js';
 import { createGround } from './ground.js';
@@ -52,6 +53,7 @@ const sendAct = a => G.link?.send({ t: 'act', ...a });
 const townUI = createTownUI({ content, send: sendAct, getChar: () => heroes.current() });
 const travelUI = createTravelUI({ view, content, labelRoot: $('#tags'), send: sendAct, getChar: () => heroes.current(), getMe: () => actors.get(G.me), getArea: () => G.area,
   onNpc: (id) => { if (id === 'stash') townUI.openStash(); else sendAct({ do: 'shop', npc: id }); } });
+const partyUI = createPartyUI({ content, send: sendAct, getChar: () => heroes.current(), zoneName: id => content.zones?.[id]?.name || id || '' });
 const hud = createHud($('#fight'), { skills: content.skills, isTouch: isTouch(), onUse: id => useSkill(id), onTargetNext: () => targetNext(), onRelease: () => G.link?.send({ t: 'act', do: 'release' }), onBag: () => sheetUI.toggle(), onDrink: kind => G.link?.send({ t: 'act', do: 'drink', kind }) });
 const input = createInput();
 const touch = createTouch($('#touch'), input);
@@ -97,7 +99,7 @@ function onMessage(m) {
   if (m.t === 'snap') { if (m.area && G.area && m.area !== G.area.id) return; return onSnap(m); }
   if (m.t === 'area') { showArea(m.area, m.seed); townUI.close(); travelUI.closeMap(); return; }
   if (m.t === 'left') { actors.remove(m.id); return; }
-  if (m.t === 'roster') { G.roster = new Map(m.players.map(p => [p.id, p])); G.host = m.host; G.isPublic = m.public; for (const p of m.players) actors.get(p.id)?.tag.classList.toggle('away', !!p.away); refreshInvite(); return; }
+  if (m.t === 'roster') { G.roster = new Map(m.players.map(p => [p.id, p])); partyUI.setRoster(m.players, G.me); G.host = m.host; G.isPublic = m.public; for (const p of m.players) actors.get(p.id)?.tag.classList.toggle('away', !!p.away); refreshInvite(); return; }
   if (m.t === 'list') return showList(m.rooms);
   if (m.t === 'nope') return hud.nope(m.msg);
   if (m.t === 'char') { const cur = heroes.current(); if (cur && m.character?.id === cur.id) { heroes.save({ ...cur, ...m.character }); sheetUI.refresh(); skillsUI.check(heroes.current()); if (townUI.open) townUI.refresh(); } return; }
@@ -210,6 +212,7 @@ function onSnap(s) {
   if (G.jump) { const me = actors.get(G.me), sp = s.players.find(p => p.id === G.me); if (me && sp) { me.x = sp.x; me.z = sp.z; view.snapTo(sp.x, sp.z); G.jump = false; } }
   foes.sync(s.foes || [], now);
   ground.syncChests(s.chests, G.me);
+  partyUI.update(G.snapPlayers, G.area?.id);
   fx.syncShots(s.shots);
   G.meSnap = s.players.find(p => p.id === G.me) || null;
   if (G.meSnap) G.target = G.meSnap.tg ?? (G.pendingTarget || G.target);
@@ -221,6 +224,7 @@ const worldAt = (x, z, y = 1.6) => { const v = new view.THREE.Vector3(x, y, z).p
 function posOf(id) { const f = foes.get(id); if (f) return [f.x, f.z, (f.group.userData.height || 1.5)]; const a = actors.get(id); return a ? [a.x, a.z, 2] : null; }
 function onEvent(e, now) {
   if (e.k === 'tele') { fx.tele(e, now); return; }
+  if (e.k?.startsWith('trade') && partyUI.onEvent(e)) return;
   if (e.k === 'drop') { ground.add(e); if (e.what === 'shard') play('loot.uncommon'); else if (e.what === 'item') play(LOOT_SOUND[e.real] || 'loot.normal'); else if (e.what === 'gold') play('loot.common'); return; }
   if (e.k === 'gone') { const it = ground.items.get(e.gid); if (it && e.got) { const [x, y] = worldAt(it.x, it.z, 0.6); hud.float(x, y, e.got, 'gold'); } if (it && it.what === 'gold') play('loot.common'); ground.remove(e.gid); return; }
   if (e.k === 'chest') { play('ui.open'); return; }

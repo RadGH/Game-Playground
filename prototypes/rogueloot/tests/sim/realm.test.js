@@ -58,3 +58,17 @@ test('monsters stay dead in an area for the whole session', () => {
   assert.ok(n0 > 0); assert.equal([...R.worlds.get('one').foes.values()].filter(f => !f.dead).length, 0);
   void act;
 });
+test('trading anywhere: both say yes, items and gold change hands; a changed offer clears the yeses', async () => {
+  const { makeItem } = await import('../../js/rules/items.js'); const { makeRng } = await import('../../js/sim/rng.js'); const rng = makeRng(9);
+  const R = createRealm({ seed: 6, content });
+  const sword = { ...makeItem(base.items, rng, 3, { base: 'footman_sword', rarity: 'magic' }), pos: { x: 0, y: 0 } };
+  R.join('a', { ...newCharacter({ name: 'A' }), bag: [sword], gold: 0 }); R.join('b', { ...newCharacter({ name: 'B' }), gold: 100 });
+  let [, a] = at(R, 'a'); a.x = 10; R.travel('a', { via: 'portal', to: 'one' });           // different areas
+  assert.ok(R.trades.act('a', { op: 'ask', to: 'b' }).ok); assert.ok(R.trades.act('b', { op: 'accept', from: 'a' }).ok);
+  R.trades.act('a', { op: 'offer', items: [sword.uid], gold: 0 }); R.trades.act('b', { op: 'offer', items: [], gold: 60 });
+  R.trades.act('a', { op: 'ok' }); R.trades.act('b', { op: 'offer', items: [], gold: 50 });
+  assert.ok(R.trades.of('a'), 'still open: the yes was cleared');
+  R.trades.act('a', { op: 'ok' }); assert.ok(R.trades.act('b', { op: 'ok' }).ok);
+  [, a] = at(R, 'a'); const [, b] = at(R, 'b');
+  assert.equal(a.char.gold, 50); assert.equal(b.char.gold, 50); assert.equal(b.char.bag[0].uid, sword.uid); assert.equal(a.char.bag.length, 0);
+});

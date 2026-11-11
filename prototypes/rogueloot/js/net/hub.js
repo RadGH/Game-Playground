@@ -115,7 +115,7 @@ export function createHub({ now = () => Date.now(), build = 'dev', seed = Date.n
         case 'act': {
           if (!S.room) return;
           const realm = S.room.realm, before = realm.where.get(S.id);
-          const r = msg.do === 'travel' ? realm.travel(S.id, msg) : World.act(realm.worldOf(S.id), S.id, msg);
+          const r = msg.do === 'travel' ? realm.travel(S.id, msg) : msg.do === 'trade' ? realm.trades.act(S.id, msg) : World.act(realm.worldOf(S.id), S.id, msg);
           if (r?.err) send({ t: 'nope', msg: r.err, n: msg.n });
           const after = realm.where.get(S.id);
           if (after !== before) { const w = realm.worldOf(S.id); send({ t: 'area', area: after, seed: w.seed }); roster(S.room); }

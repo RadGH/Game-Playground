@@ -7,6 +7,7 @@
 // and dungeon entrances (by walking into their marker), and each hero's own reusable recall portal.
 import { createWorld, addPlayer, removePlayer, rescaleFoes, step as stepWorld, initResource } from './world.js';
 import { hashStr } from './rng.js';
+import { createTrades } from './trade.js';
 
 export const TOWN = 'brightwater', REACH = 4.5;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -25,7 +26,7 @@ export function createRealm({ seed = 1, content, start = null }) {
     touchWaypoint(w, w.players.get(pid));
     return w;
   }
-  function leave(pid) { const w = worldOf(pid); if (w) removePlayer(w, pid); where.delete(pid); }
+  function leave(pid) { trades.drop(pid); const w = worldOf(pid); if (w) removePlayer(w, pid); where.delete(pid); }
   /** Move a hero object from one area to another, at a point there. */
   function move(pid, area, at) {
     const from = worldOf(pid), p = from?.players.get(pid); if (!p) return { err: 'Not here.' };
@@ -111,5 +112,7 @@ export function createRealm({ seed = 1, content, start = null }) {
     }
   }
   const forEachWorld = fn => { for (const [area, w] of worlds) fn(w, area); };
-  return { seed, content, worlds, where, world, worldOf, join, leave, travel, move, step, forEachWorld, unlocked, recallSpot, get startArea() { return startArea; } };
+  const self = { seed, content, worlds, where, world, worldOf, join, leave, travel, move, step, forEachWorld, unlocked, recallSpot, get startArea() { return startArea; } };
+  const trades = createTrades(self); self.trades = trades;
+  return self;
 }

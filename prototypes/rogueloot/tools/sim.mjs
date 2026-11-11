@@ -48,6 +48,8 @@ function play(path, seed) {
   const rng = makeRng(seed * 7919 + path.length);
   let ch = freshHero(rng, path), w = null, p = null, seq = 0, sessions = 0;
   const R = { path, seed, levelAt: { 1: 0 }, deaths: 0, kills: 0, drops: { normal: 0, magic: 0, rare: 0, unique: 0, legendary: 0 }, gold: 0, potions: 0, sessions: 0, gsAt: {}, timeouts: 0 };
+  const avoid = new Map();          // packs that killed us: a player gives them a wide berth for a while
+  const avoided = f => (avoid.get(f.pack || f.id) || 0) > (w ? w.time : 0) && !(f.state === 'chase' || f.state === 'attack');
   const newSession = () => { w = createWorld({ seed: seed * 1000 + sessions++, content, zone: ZONE }); p = addPlayer(w, 'bot', ch); R.sessions++; };
   newSession();
   const steps = MINUTES * 60 / DT; let lastLevel = ch.level, stuckT = 0, lastPos = [p.x, p.z];
@@ -61,7 +63,7 @@ function play(path, seed) {
       if (e.k === 'die' && e.s === 'bot' && w.foes.has(e.t)) R.kills++;
       if (e.k === 'dmg' && e.s === 'bot') R.dealt = (R.dealt || 0) + e.n;
       if (e.k === 'dmg' && e.t === 'bot') R.taken = (R.taken || 0) + e.n;
-      if (e.k === 'die' && e.t === 'bot') { R.deaths++; if (process.env.TRACE) console.log('death', (t / 60).toFixed(1), 'by', w.foes.get(e.s)?.def.id, 'attackers', [...w.foes.values()].filter(f => !f.dead && f.target === 'bot').length, 'at', p.x.toFixed(0), p.z.toFixed(0), 'level', ch.level, ch.path); }
+      if (e.k === 'die' && e.t === 'bot') { R.deaths++; const k = w.foes.get(e.s); if (k) avoid.set(k.pack || k.id, w.time + 300); if (process.env.TRACE) console.log('death', (t / 60).toFixed(1), 'by', w.foes.get(e.s)?.def.id, 'attackers', [...w.foes.values()].filter(f => !f.dead && f.target === 'bot').length, 'at', p.x.toFixed(0), p.z.toFixed(0), 'level', ch.level, ch.path); }
       if (e.k === 'drop' && e.to === 'bot' && e.what === 'item') R.drops[e.real]++;
     }
     w.events.length = 0;
@@ -106,7 +108,7 @@ function play(path, seed) {
     if (!hunted && (p.hp < p.maxHp * 0.6 || ((ch.path === 'mage' || ch.path === 'healer') && p.mana < p.maxMana * 0.3))) { R.rest = (R.rest || 0) + 4 * DT; if (p.hp < p.maxHp * 0.6) R.restHp = (R.restHp || 0) + 4 * DT; p.target = null; p.autoOn = false; return; }
     // fight: the target, else the nearest living foe, else loot, else wander toward the nearest foe anywhere
     let tg = p.target && w.foes.get(p.target);
-    if (!tg || tg.dead) { tg = nearest([...w.foes.values()].filter(f => !f.dead && (f.state === 'chase' || f.state === 'attack') && f.target === 'bot')) || nearest([...w.foes.values()].filter(f => !f.dead)); if (tg) act(w, 'bot', { do: 'target', target: tg.id }); }
+    if (!tg || tg.dead) { tg = nearest([...w.foes.values()].filter(f => !f.dead && (f.state === 'chase' || f.state === 'attack') && f.target === 'bot')) || nearest([...w.foes.values()].filter(f => !f.dead && !avoided(f))); if (tg) act(w, 'bot', { do: 'target', target: tg.id }); }
     const loot = nearest([...(w.ground?.values() || [])].filter(g => g.owner === 'bot' && !g.gold));
     const fighting = tg && (tg.state === 'chase' || tg.state === 'attack');
     if (loot && !fighting && Math.hypot(loot.x - p.x, loot.z - p.z) < 20) return goTo(loot.x, loot.z);

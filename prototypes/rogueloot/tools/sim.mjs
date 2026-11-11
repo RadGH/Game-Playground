@@ -19,7 +19,7 @@ import { clearLine, flowTo, downhill } from '../js/sim/paths.js';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const MINUTES = +arg('minutes', 60), SEEDS = +arg('seeds', 2), ZONE = arg('zone', 'proving_meadow'), START = +arg('level', 1);
-const PATHS = arg('paths', 'fighter,rogue,mage,healer').split(',');
+const PATHS = arg('paths', 'fighter,rogue,mage,healer').split(','), SPEC = arg('spec', null);
 const content = loadContent(f => JSON.parse(readFileSync(new URL('../data/' + f, import.meta.url))));
 const D = content.items, S = content.skills;
 const MAIN = { fighter: 'str', rogue: 'agi', mage: 'int', healer: 'spi', wanderer: 'str' };
@@ -28,7 +28,16 @@ function freshHero(rng, path) {
   const kit = Object.fromEntries(Object.entries(STARTER_KIT).map(([s, b]) => [s, makeItem(D, rng, 1, { base: b })]));
   const c = newCharacter({ name: path, kit }); c.belt = [makePotion(rng, 'health', 'minor', 3), makePotion(rng, 'mana', 'minor', 2)];
   c.wantPath = path;
-  if (START > 1) { const g = gainXp(c, xpAtLevel(START)); delete g.levelled; return g; }
+  if (START > 1) {
+    const g = gainXp(c, xpAtLevel(START)); delete g.levelled;
+    // a hero arriving at level N has found gear on the way: magic items, the best base this Path can wear at N
+    const WEAPON = { fighter: 'sword', rogue: 'dagger', mage: 'staff', healer: 'mace' };
+    const asPath = { ...g, path }, big = { str: 99, agi: 99, int: 99, vit: 99, spi: 99 };
+    const best = slot => Object.values(D.bases).filter(b => b.slot === slot && (slot !== 'weapon' || b.kind === WEAPON[path]) && (b.levelReq || 1) <= START)
+      .filter(b => canEquip(D, asPath, { base: b.id, affixes: [], ilvl: START }, slot, big).ok).sort((a, b) => (b.levelReq || 1) - (a.levelReq || 1) || (b.armour || b.damage?.dps || 0) - (a.armour || a.damage?.dps || 0))[0];
+    for (const slot of ['weapon', 'chest', 'head', 'hands', 'feet', 'belt']) { const b = best(slot); if (b) g.equip = { ...g.equip, [slot]: makeItem(D, rng, START, { base: b.id, rarity: 'magic' }) }; }
+    return g;
+  }
   return c;
 }
 const score = (ch, it) => { const st = sheet({ ...ch, equip: { ...ch.equip, [slotOf(it)]: it } }, D); return st.weapon.max + st.weapon.min + st.armour * 0.5 + st.maxHp * 0.3 + st.maxMana * 0.1 + (st.attrs[MAIN[ch.path || 'wanderer']] * 1.5); };
@@ -74,8 +83,10 @@ function play(path, seed) {
     if (p.dead) { act(w, 'bot', { do: 'release' }); return; }
     // housekeeping: path, points, skills, gear, identify
     if (!ch.path && ch.level >= 3) act(w, 'bot', { do: 'path', path });
+    // a spec at 10: --spec <id>, or the first wave-1 spec open to this Path (so spec skills are played, not only the Path's)
+    if (ch.path && !ch.spec && ch.level >= 10) { const pick = SPEC && content.specs[SPEC]?.paths?.includes(ch.path) ? SPEC : Object.entries(content.specs).find(([, s]) => s.paths?.includes(ch.path) && s.wave === 1)?.[0]; if (pick) act(w, 'bot', { do: 'spec', spec: pick }); }
     if (ch.unspent > 0) act(w, 'bot', { do: 'spend', attr: ch.unspent % 5 === 0 ? 'vit' : MAIN[ch.path || 'wanderer'], n: 1 });
-    if (ch.skillPoints > 0 && ch.path) { const opts = Object.values(S).filter(s => s.owner === ch.path && (rankOf(ch, s) < (s.maxRank || 1)) && ch.level >= (s.reqLevel || 1) && (s.prereq || []).every(x => ch.skills?.[x] > 0)); opts.sort((a, b) => (b.kind === 'active') - (a.kind === 'active') || rankOf(ch, a) - rankOf(ch, b)); if (opts[0]) act(w, 'bot', { do: 'learn', skill: opts[0].id }); }
+    if (ch.skillPoints > 0 && ch.path) { const opts = Object.values(S).filter(s => (s.owner === ch.path || (ch.spec && s.owner === ch.spec)) && s.tree && (rankOf(ch, s) < (s.maxRank || 1)) && ch.level >= (s.reqLevel || 1) && (s.prereq || []).every(x => ch.skills?.[x] > 0)); opts.sort((a, b) => (b.kind === 'active') - (a.kind === 'active') || rankOf(ch, a) - rankOf(ch, b)); if (opts[0]) act(w, 'bot', { do: 'learn', skill: opts[0].id }); }
     for (const it of ch.bag || []) {
       if (it.base === 'potion') { act(w, 'bot', { do: 'belt', uid: it.uid }); continue; }
       if (it.ided === false) { act(w, 'bot', { do: 'identify', uid: it.uid }); continue; }

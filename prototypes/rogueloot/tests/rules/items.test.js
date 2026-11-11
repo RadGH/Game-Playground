@@ -63,3 +63,10 @@ test('the sheet adds gear: a sword hits harder than fists, armour counts, uniden
   const ring = makeItem(data, rng, 30, { rarity: 'rare', base: Object.values(data.bases).find(b => b.slot === 'ring').id });
   assert.equal(Object.keys(itemMods(data, ring)).length, 0, 'unidentified'); assert.ok(Object.keys(itemMods(data, identify(ring))).length > 0);
 });
+test('light blades (dagger, one-hand sword) are finesse weapons; a greatsword is not', async () => {
+  const { weaponDamage } = await import('../../js/rules/items.js');
+  const D = JSON.parse((await import('node:fs')).readFileSync(new URL('../../data/item-bases.json', import.meta.url)));
+  const data = { bases: Object.fromEntries(D.bases.map(b => [b.id, b])) };
+  const of = kind => weaponDamage(data, { base: D.bases.find(b => b.kind === kind).id, affixes: [], quality: 0 });
+  assert.ok(of('dagger').finesse && of('sword').finesse && !of('greatsword').finesse && !of('mace').finesse);
+});

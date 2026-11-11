@@ -14,6 +14,7 @@ import { makePotion } from '../js/rules/potions.js';
 import { sheet } from '../js/rules/sheet.js';
 import { makeRng } from '../js/sim/rng.js';
 import { rankOf, costOf, atRank } from '../js/sim/skills.js';
+import { clearLine, flowTo, downhill } from '../js/sim/paths.js';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const MINUTES = +arg('minutes', 60), SEEDS = +arg('seeds', 2), ZONE = arg('zone', 'proving_meadow');
@@ -103,7 +104,11 @@ function play(path, seed) {
     for (const id of bar) { const s = S[id]; if (!s || s.target === 'ally') continue; const r = act(w, 'bot', { do: 'use', skill: id, target: tg.id, at: { x: tg.x, z: tg.z } }); if (r.ok) break; }
   }
   function nearest(list) { let b = null, bd = Infinity; for (const x of list) { const d = Math.hypot(x.x - p.x, x.z - p.z); if (d < bd) { bd = d; b = x; } } return b; }
-  function goTo(x, z) { const dx = x - p.x, dz = z - p.z, l = Math.hypot(dx, dz) || 1; move = { mx: dx / l, mz: dz / l }; }
+  function goTo(x, z) {
+    // round cliffs and water on the walk grid, like a player's click-to-move
+    if (!clearLine(w.area, p.x, p.z, x, z, 0.4)) { const n = downhill(w, flowTo(w, x, z, 2), p.x, p.z); if (n) { x = n[0]; z = n[1]; } }
+    const dx = x - p.x, dz = z - p.z, l = Math.hypot(dx, dz) || 1; move = { mx: dx / l, mz: dz / l };
+  }
 }
 
 const runs = [];

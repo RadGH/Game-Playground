@@ -15,7 +15,7 @@ console.log('foes', s.foes.length, 'me', JSON.stringify(s.me));
 // walk toward the nearest foe with the keyboard (W = north = -z)
 async function walkTo(x, z) {
   for (let i = 0; i < 60; i++) {
-    s = await st(); const dx = x - s.me.x, dz = z - s.me.z, d = Math.hypot(dx, dz); if (d < 6) break;
+    s = await st(); const dx = x - s.me.x, dz = z - s.me.z, d = Math.hypot(dx, dz); if (d < (x === 9 ? 2 : 6)) break;
     const keys = []; if (dz < -1) keys.push('KeyW'); if (dz > 1) keys.push('KeyS'); if (dx < -1) keys.push('KeyA'); if (dx > 1) keys.push('KeyD');
     for (const k of keys) await p.keyboard.down(k); await p.waitForTimeout(250); for (const k of keys) await p.keyboard.up(k);
   }
@@ -36,6 +36,12 @@ for (let i = 0; i < 90; i++) {
   if (s.hero.xp > xp0 && killed >= 2) break;
 }
 s = await st();
+console.log('ground', JSON.stringify(s.ground.slice(0, 4)), 'gold', s.gold);
+// open the chest north-east of the start: walk next to it and press Space
+await walkTo(9, -4); s = await st(); console.log('near chest at', JSON.stringify(s.me));
+for (let i = 0; i < 6; i++) { await p.keyboard.press('Space'); await p.waitForTimeout(700); }
+s = await st(); console.log('chests', JSON.stringify(s.chests), 'ground now', s.ground.length);
+await p.screenshot({ path: SP + `/loot-${W}.png` });
 console.log('xp', xp0, '->', s.hero.xp, 'level', s.hero.level, 'hp', JSON.stringify(s.me2), 'killed', killed);
 await p.screenshot({ path: SP + `/fight-end-${W}.png` });
 console.log('errors', errs.length, errs.slice(0, 5));

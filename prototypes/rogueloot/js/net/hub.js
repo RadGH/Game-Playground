@@ -151,7 +151,12 @@ export function createHub({ now = () => Date.now(), build = 'dev', seed = Date.n
       // a hero's saved sheet changed (experience, levels): hand it back to its own browser, which saves it (ruling 1)
       for (const id of room.world.charDirty) { const p = room.world.players.get(id), seat = room.seats.get(id); if (p && seat?.conn) seat.conn.send(JSON.stringify({ t: 'char', character: p.char })); }
       room.world.charDirty.clear();
-      if (room.world.tick % SNAP_EVERY === 0) broadcast(room, { t: 'snap', ...World.snapshot(room.world) });
+      if (room.world.tick % SNAP_EVERY === 0) {
+        // events marked `to` (personal loot) go only to that player; everything else to everyone
+        const snap = World.snapshot(room.world), pub = snap.events.filter(e => !e.to), mine = snap.events.filter(e => e.to);
+        if (!mine.length) broadcast(room, { t: 'snap', ...snap });
+        else for (const seat of room.seats.values()) seat.conn?.send(JSON.stringify({ t: 'snap', ...snap, events: [...pub, ...mine.filter(e => e.to === seat.id)] }));
+      }
     }
   }
   const status = () => ({ rooms: rooms.size, players: [...rooms.values()].reduce((n, r) => n + present(r).length, 0), public: [...rooms.values()].filter(r => r.public).length });

@@ -12,6 +12,7 @@ import { spawnArea } from './spawn.js';
 import { speedFactor, stepFx } from './status.js';
 import { hurt } from './fight.js';
 import { inventoryAct } from './inventory.js';
+import { stepLoot, pickup, openChest, placeChests } from './loot.js';
 
 export const STEP_HZ = 20;
 export const DT = 1 / STEP_HZ;
@@ -19,7 +20,7 @@ export const DT = 1 / STEP_HZ;
 export function createWorld({ seed = 1, area = null, content = null, players = 1 } = {}) {
   const w = { seed, rng: makeRng(seed), tick: 0, time: 0, area: area || testField(seed), content: content || { monsters: {}, skills: {}, bases: {} },
     players: new Map(), foes: new Map(), shots: [], events: [], nextId: 1, charDirty: new Set() };
-  spawnArea(w);
+  spawnArea(w); placeChests(w);
   return w;
 }
 
@@ -66,6 +67,8 @@ export function act(w, id, a) {
     case 'release': return release(w, p);
     case 'revive': return startRevive(w, p, a.target);
     case 'equip': case 'unequip': case 'move': case 'identify': case 'spend': case 'swap': case 'drink': case 'belt': case 'unbelt': return inventoryAct(w, p, a);
+    case 'pickup': return pickup(w, p, String(a.gid || ''));
+    case 'open': return openChest(w, p, String(a.id || ''));
     case 'stop': p.autoOn = false; if (p.cast) { p.cast = null; w.events.push({ k: 'cancel', s: p.id }); } return { ok: true };
   }
   return { err: 'unknown action' };
@@ -88,6 +91,7 @@ export function step(w) {
   stepCasts(w);
   stepAuto(w);
   stepShots(w, DT);
+  stepLoot(w);
   // corpses fade, then go (fresh each game session: nothing respawns, ruling 25)
   for (const f of [...w.foes.values()]) if (f.dead && w.time - f.diedAt > KEEP_CORPSE) w.foes.delete(f.id);
 }
@@ -105,9 +109,10 @@ export function snapshot(w) {
     st: f.dead ? 'dead' : f.state, rk: f.rank !== 'normal' ? f.rank : undefined,
     fx: f.fx?.length ? f.fx.map(x => x.kind) : undefined,
     cast: f.cast ? { sk: f.cast.name, t: r2(f.cast.end - f.cast.start), left: r2(f.cast.end - w.time), int: f.cast.interruptible || undefined } : undefined, tg: f.target || undefined });
+  const chests = [...(w.chests?.values() || [])].map(c => ({ id: c.id, x: c.x, z: c.z, tier: c.tier, by: c.openedBy.size ? [...c.openedBy] : undefined }));
   const shots = w.shots.map(s => ({ id: s.id, x: r2(s.x), z: r2(s.z), ty: s.type }));
   const events = w.events; w.events = [];
-  return { tick: w.tick, time: w.time, players, foes, shots, events };
+  return { tick: w.tick, time: w.time, players, foes, shots, chests, events };
 }
 
 /** More heroes, tougher monsters (ruling 5): health follows the bestiary's playersScaling; a hurt monster keeps its share. */

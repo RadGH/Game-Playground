@@ -5,6 +5,7 @@ import { gainXp } from '../rules/character.js';
 import { partyShares } from '../rules/progression.js';
 import { has } from './status.js';
 import { applyRider } from './abilities.js';
+import { lootFoe } from './loot.js';
 
 export const KEEP_CORPSE = 10;           // seconds a dead monster lies there
 export const REVIVE_TIME = 3;            // seconds a friend channels to bring you back
@@ -127,6 +128,8 @@ function die(w, t, killer) {
     const near = [...w.players.values()].filter(p => !p.dead && dist(p, t) < 60);
     const shares = partyShares(t.level, near.map(p => p.level), t.rank === 'normal' ? (t.def.boss ? 'boss' : 'normal') : t.rank, t.def.xp || 1);
     near.forEach((p, i) => { if (shares[i] > 0) giveXp(w, p, shares[i]); });
+    lootFoe(w, t, near);
+    for (const p of near) if (p.st.manaOnKill) p.mana = Math.min(p.maxMana, p.mana + p.st.manaOnKill);
   } else {
     t.autoOn = false; t.target = null; t.queue.length = 0;
     // soft death (ruling 7): every worn item loses a tenth of its durability; nothing drops

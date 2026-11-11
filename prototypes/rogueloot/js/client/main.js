@@ -14,6 +14,8 @@ import { createFoes } from './foes.js';
 import { createHud } from './hud.js';
 import { createFx } from './fx.js';
 import { createSheetUI } from './sheet-ui.js';
+import { createGround } from './ground.js';
+import { play, LOOT_SOUND } from './sound.js';
 import { loadContentAsync } from '../sim/content.js';
 import { cleanCode } from '../net/protocol.js';
 import { qrSvg, joinUrl } from '../../../tumblefair/js/client/qr.js';
@@ -29,6 +31,13 @@ const actors = createActors(view, $('#tags'));
 const content = await loadContentAsync(f => fetch(new URL('../../data/' + f, import.meta.url)).then(r => r.json()));
 const foes = createFoes(view, $('#tags'), { content });
 const fx = createFx(view);
+const ground = createGround(view, $('#tags'), { onPick: (gid, x, z) => goAndDo(x, z, { t: 'act', do: 'pickup', gid }), onOpen: (id, x, z) => goAndDo(x, z, { t: 'act', do: 'open', id }) });
+/** Walk to a spot and then send an action (click a drop or a chest from further away). Any manual move cancels it. */
+function goAndDo(x, z, msg) {
+  const me = actors.get(G.me); if (!me) return;
+  if (Math.hypot(me.x - x, me.z - z) < 2.8) { G.link?.send(msg); return; }
+  G.goto = { x, z, msg };
+}
 const heroes = createHeroes({ root: $('#heroes'), onChange: () => {}, items: content.items });
 const sheetUI = createSheetUI({ potions: content.potions, items: content.items, send: a => G.link?.send({ t: 'act', ...a }), getChar: () => heroes.current() });
 const hud = createHud($('#fight'), { skills: content.skills, isTouch: isTouch(), onUse: id => useSkill(id), onTargetNext: () => targetNext(), onRelease: () => G.link?.send({ t: 'act', do: 'release' }), onBag: () => sheetUI.toggle(), onDrink: kind => G.link?.send({ t: 'act', do: 'drink', kind }) });
@@ -151,6 +160,7 @@ function leaveGame() {
   sheetUI.toggle(false);
   $('#title').hidden = false; $('#hud').hidden = true; $('#fight').hidden = true; document.body.classList.remove('in-game'); touch.show(false);
   for (const id of [...foes.list.keys()]) { const f = foes.get(id); view.scene.remove(f.group); f.tag.remove(); foes.list.delete(id); }
+  ground.clear(); G.goto = null;
   history.replaceState(null, '', location.pathname);
 }
 function onSnap(s) {
@@ -173,6 +183,7 @@ function onSnap(s) {
   }
   for (const id of [...actors.list.keys()]) if (!seen.has(id)) actors.remove(id);
   foes.sync(s.foes || [], now);
+  ground.syncChests(s.chests, G.me);
   fx.syncShots(s.shots);
   G.meSnap = s.players.find(p => p.id === G.me) || null;
   if (G.meSnap) G.target = G.meSnap.tg ?? (G.pendingTarget || G.target);
@@ -184,6 +195,9 @@ const worldAt = (x, z, y = 1.6) => { const v = new view.THREE.Vector3(x, y, z).p
 function posOf(id) { const f = foes.get(id); if (f) return [f.x, f.z, (f.group.userData.height || 1.5)]; const a = actors.get(id); return a ? [a.x, a.z, 2] : null; }
 function onEvent(e, now) {
   if (e.k === 'tele') { fx.tele(e, now); return; }
+  if (e.k === 'drop') { ground.add(e); if (e.what === 'item') play(LOOT_SOUND[e.real] || 'loot.normal'); else if (e.what === 'gold') play('loot.common'); return; }
+  if (e.k === 'gone') { const it = ground.items.get(e.gid); if (it && e.got) { const [x, y] = worldAt(it.x, it.z, 0.6); hud.float(x, y, e.got, 'gold'); } if (it && it.what === 'gold') play('loot.common'); ground.remove(e.gid); return; }
+  if (e.k === 'chest') { play('ui.open'); return; }
   if (e.k === 'fability' || e.k === 'fcast') { const at = posOf(e.s); if (at && e.k === 'fability') { const [x, y] = worldAt(at[0], at[1], at[2] + 0.6); hud.float(x, y, e.sk, 'ab'); } return; }
   if (e.k === 'fx' && e.t === G.me) { hud.nope({ slow: 'Slowed!', stun: 'Stunned!', silence: 'Silenced!', dot: 'Poisoned!' }[e.kind] || ''); return; }
   if (e.k === 'dmg') {
@@ -242,6 +256,7 @@ view.renderer.domElement.addEventListener('contextmenu', e => e.preventDefault()
 addEventListener('keydown', e => {
   if (!G.me || e.target?.tagName === 'INPUT' || document.querySelector('.modal')) return;
   if (e.code === 'Tab') { e.preventDefault(); targetNext(); }
+  if (e.code === 'Space') { e.preventDefault(); const me = actors.get(G.me), n = me && ground.nearest(me.x, me.z, 6); if (n) goAndDo(n.x, n.z, n.kind === 'chest' ? { t: 'act', do: 'open', id: n.id } : { t: 'act', do: 'pickup', gid: n.id }); }
   if (e.code === 'KeyC' || e.code === 'KeyI' || e.code === 'KeyB') sheetUI.toggle();
   if (e.code === 'KeyX') G.link?.send({ t: 'act', do: 'swap' });
   if (e.code === 'KeyQ' && !e.repeat) G.link?.send({ t: 'act', do: 'drink', kind: 'health' });
@@ -253,7 +268,10 @@ addEventListener('keydown', e => {
 });
 function fixedStep() {
   const a = actors.get(G.me); if (!a || !G.area) return;
-  const mv = input.move(), [mx, mz] = view.screenToWorld(mv.x, mv.y);
+  const mv = input.move();
+  let [mx, mz] = view.screenToWorld(mv.x, mv.y);
+  if (mv.x || mv.y) G.goto = null;
+  else if (G.goto) { const dx = G.goto.x - a.x, dz = G.goto.z - a.z, d = Math.hypot(dx, dz); if (d < 2.6) { G.link.send(G.goto.msg); G.goto = null; mx = mz = 0; } else { mx = dx / d; mz = dz / d; } }
   G.seq++;
   G.link.send({ t: 'input', mx: +mx.toFixed(3), mz: +mz.toFixed(3), seq: G.seq });
   const spd = WALK_SPEED * (G.meSnap?.spd ?? 1);
@@ -275,6 +293,7 @@ function frame(t) {
   actors.update(dt, t - 110);
   foes.update(dt, t - 110, t, G.target);
   fx.update(dt, t);
+  ground.update(dt, t);
   padCombat();
   view.render();
 }
@@ -301,7 +320,7 @@ function debug() { return { screen: G.me ? 'game' : 'title', link: G.link?.kind 
 window.gameEye = {
   state: () => {
     const me = actors.get(G.me);
-    return { target: G.target || null, foes: [...foes.list.values()].map(f => ({ id: f.id, name: f.name, x: +f.x.toFixed(1), z: +f.z.toFixed(1), hp: f.hp, mhp: f.mhp, st: f.st })), hero: heroes.current() && { level: heroes.current().level, xp: heroes.current().xp }, me2: G.meSnap && { hp: G.meSnap.hp, mhp: G.meSnap.mhp, mp: G.meSnap.mp, dead: !!G.meSnap.dead }, screen: G.me ? 'game' : 'title', link: G.link?.kind || null, code: G.code, host: G.host === G.me, ping: G.ping && Math.round(G.ping), reconnecting: !!G.retry, area: G.area?.id || null, me: me ? { x: +me.x.toFixed(2), z: +me.z.toFixed(2), yaw: +me.yaw.toFixed(2), moving: !!me.moving, bodyReady: !!me.body } : null, players: [...actors.list.values()].map(a => ({ id: a.id, x: +a.x.toFixed(2), z: +a.z.toFixed(2) })), server: G.snap ? G.snap.players.map(p => ({ id: p.id, x: p.x, z: p.z })) : null, fps: Math.round(G.fps || 0) };
+    return { ground: [...ground.items.values()].map(g => ({ gid: g.gid, what: g.what, r: g.real || g.r, name: g.name, x: +g.x.toFixed(1), z: +g.z.toFixed(1) })), chests: [...ground.chests.values()].map(c => ({ id: c.id, x: c.x, z: c.z, open: c.open })), gold: heroes.current()?.gold, target: G.target || null, foes: [...foes.list.values()].map(f => ({ id: f.id, name: f.name, x: +f.x.toFixed(1), z: +f.z.toFixed(1), hp: f.hp, mhp: f.mhp, st: f.st })), hero: heroes.current() && { level: heroes.current().level, xp: heroes.current().xp }, me2: G.meSnap && { hp: G.meSnap.hp, mhp: G.meSnap.mhp, mp: G.meSnap.mp, dead: !!G.meSnap.dead }, screen: G.me ? 'game' : 'title', link: G.link?.kind || null, code: G.code, host: G.host === G.me, ping: G.ping && Math.round(G.ping), reconnecting: !!G.retry, area: G.area?.id || null, me: me ? { x: +me.x.toFixed(2), z: +me.z.toFixed(2), yaw: +me.yaw.toFixed(2), moving: !!me.moving, bodyReady: !!me.body } : null, players: [...actors.list.values()].map(a => ({ id: a.id, x: +a.x.toFixed(2), z: +a.z.toFixed(2) })), server: G.snap ? G.snap.players.map(p => ({ id: p.id, x: p.x, z: p.z })) : null, fps: Math.round(G.fps || 0) };
   },
   health: () => ({ ok: true, errors: 0 }),
 };
@@ -313,7 +332,7 @@ function padCombat() {
   const g = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null; if (!g) return;
   const now = { a: g.buttons[0]?.pressed, b: g.buttons[1]?.pressed, x: g.buttons[2]?.pressed, y: g.buttons[3]?.pressed, lb: g.buttons[4]?.pressed, rb: g.buttons[5]?.pressed, lt: g.buttons[6]?.pressed, rt: g.buttons[7]?.pressed, back: g.buttons[8]?.pressed };
   const tap = k => now[k] && !padPrev[k];
-  if (tap('a')) { if (!G.target || !foes.get(G.target)) { const t = nearestFoe(); if (t) setTarget(t); } useSkill('attack'); }
+  if (tap('a')) { const me = actors.get(G.me), n = me && ground.nearest(me.x, me.z, 3); if (n && !(G.target && foes.get(G.target)?.st === 'attack')) { goAndDo(n.x, n.z, n.kind === 'chest' ? { t: 'act', do: 'open', id: n.id } : { t: 'act', do: 'pickup', gid: n.id }); } else { if (!G.target || !foes.get(G.target)) { const t = nearestFoe(); if (t) setTarget(t); } useSkill('attack'); } }
   if (tap('x')) useSkill('sure_strike'); if (tap('y')) useSkill('spark'); if (tap('b')) useSkill('field_mend'); if (tap('rb')) useSkill('shove');
   if (tap('lb')) targetNext();
   if (tap('lt')) G.link?.send({ t: 'act', do: 'drink', kind: 'health' }); if (tap('rt')) G.link?.send({ t: 'act', do: 'drink', kind: 'mana' });

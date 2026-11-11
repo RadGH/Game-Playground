@@ -49,7 +49,7 @@ function spawnPacks(w) {
 }
 /** Roll one composition from a table list: [{ w, of: { id: n | [min, max] }, minLevel }]. */
 export function rollComposition(w, rows, level, floor = 1) {
-  const ok = (rows || []).filter(r => !(r.minLevel > level) && (r.floor == null || r.floor === floor));
+  const ok = (rows || []).filter(r => !(r.minLevel > level) && (r.floor == null || (Array.isArray(r.floor) ? r.floor.includes(floor) : r.floor === floor)));
   if (!ok.length) return null;
   const tot = ok.reduce((s, r) => s + (+r.w || +r.weight || 1), 0); let k = w.rng() * tot;
   for (const r of ok) {

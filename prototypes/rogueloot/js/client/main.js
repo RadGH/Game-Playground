@@ -16,6 +16,7 @@ import { createFoes } from './foes.js';
 import { createHud } from './hud.js';
 import { createFx } from './fx.js';
 import { createSheetUI } from './sheet-ui.js';
+import { createSkillsUI } from './skills-ui.js';
 import { createGround } from './ground.js';
 import { play, LOOT_SOUND } from './sound.js';
 import { loadContentAsync } from '../sim/content.js';
@@ -41,7 +42,8 @@ function goAndDo(x, z, msg) {
   G.goto = { x, z, msg };
 }
 const heroes = createHeroes({ root: $('#heroes'), onChange: () => {}, items: content.items });
-const sheetUI = createSheetUI({ potions: content.potions, items: content.items, send: a => G.link?.send({ t: 'act', ...a }), getChar: () => heroes.current() });
+const sheetUI = createSheetUI({ onSkills: () => skillsUI.toggle(true), potions: content.potions, items: content.items, send: a => G.link?.send({ t: 'act', ...a }), getChar: () => heroes.current() });
+const skillsUI = createSkillsUI({ content, send: a => G.link?.send({ t: 'act', ...a }), getChar: () => heroes.current() });
 const hud = createHud($('#fight'), { skills: content.skills, isTouch: isTouch(), onUse: id => useSkill(id), onTargetNext: () => targetNext(), onRelease: () => G.link?.send({ t: 'act', do: 'release' }), onBag: () => sheetUI.toggle(), onDrink: kind => G.link?.send({ t: 'act', do: 'drink', kind }) });
 const input = createInput();
 const touch = createTouch($('#touch'), input);
@@ -89,7 +91,7 @@ function onMessage(m) {
   if (m.t === 'roster') { G.roster = new Map(m.players.map(p => [p.id, p])); G.host = m.host; G.isPublic = m.public; for (const p of m.players) actors.get(p.id)?.tag.classList.toggle('away', !!p.away); refreshInvite(); return; }
   if (m.t === 'list') return showList(m.rooms);
   if (m.t === 'nope') return hud.nope(m.msg);
-  if (m.t === 'char') { const cur = heroes.current(); if (cur && m.character?.id === cur.id) { heroes.save({ ...cur, ...m.character }); sheetUI.refresh(); } return; }
+  if (m.t === 'char') { const cur = heroes.current(); if (cur && m.character?.id === cur.id) { heroes.save({ ...cur, ...m.character }); sheetUI.refresh(); skillsUI.check(heroes.current()); } return; }
   if (m.t === 'pong') { G.ping = performance.now() - m.at; return; }
   if (m.t === 'removed') { leaveGame(); titleMsg(m.msg); return; }
   if (m.t === 'closed') {
@@ -160,7 +162,7 @@ function leaveGame() {
   if (G.link?.kind === 'solo') G.link.close();
   G.link = null; G.me = null; G.code = null; G.area = null;
   for (const id of [...actors.list.keys()]) actors.remove(id);
-  sheetUI.toggle(false);
+  sheetUI.toggle(false); skillsUI.toggle(false);
   $('#title').hidden = false; $('#hud').hidden = true; $('#fight').hidden = true; document.body.classList.remove('in-game'); touch.show(false);
   for (const id of [...foes.list.keys()]) { const f = foes.get(id); view.scene.remove(f.group); f.tag.remove(); foes.list.delete(id); }
   ground.clear(); G.goto = null;
@@ -222,10 +224,12 @@ function banner2(text) { const b = document.createElement('div'); b.className = 
 
 // ---- targeting + skills ---------------------------------------------------------------------------------------------
 function setTarget(id) { G.target = id; G.pendingTarget = id; G.link?.send({ t: 'act', do: 'target', target: id }); }
+const barOf = () => { const c = heroes.current(); return c?.bar?.length ? c.bar : ['sure_strike', 'spark', 'field_mend', 'shove', null, null]; };
 function useSkill(id) {
-  if (!G.me) return;
+  if (!G.me || !id) return;
   const sk = content.skills[id]; if (!sk) return;
   let t = G.target;
+  if (sk.target === 'ground') { const me = actors.get(G.me); const at = !isTouch() && G.mouse ? G.mouse : (t && foes.get(t) ? { x: foes.get(t).x, z: foes.get(t).z } : null); G.link?.send({ t: 'act', do: 'use', skill: id, target: t, at }); return; }
   if (sk.target === 'enemy' && (!t || !foes.get(t) || foes.get(t).st === 'dead')) { t = nearestFoe(); if (t) setTarget(t); else { hud.nope('No enemy targeted.'); return; } }
   // a press in the last half second of the global cooldown is held and sent the moment it ends (spell queue)
   const left = sk.kind !== 'auto' && (sk.gcd ?? true) ? (G.meSnap?.gcd || 0) : 0;
@@ -256,6 +260,9 @@ view.renderer.domElement.addEventListener('pointerdown', e => {
   for (const a of actors.list.values()) { if (a.id === G.me) continue; const snap = G.snapPlayers?.get(a.id); if (!snap?.dead) continue; const [x, y] = worldAt(a.x, a.z, 0.5); if ((x - e.clientX) ** 2 + (y - e.clientY) ** 2 < 50 * 50) { G.link?.send({ t: 'act', do: 'revive', target: a.id }); return; } }
 });
 view.renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+// where the mouse points on the ground (ground-targeted skills land there)
+const ray = new view.THREE.Raycaster(), plane = new view.THREE.Plane(new view.THREE.Vector3(0, 1, 0), 0), hitP = new view.THREE.Vector3();
+view.renderer.domElement.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = view.renderer.domElement.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -((e.clientY - r.top) / r.height * 2 - 1) }, view.camera); if (ray.ray.intersectPlane(plane, hitP)) G.mouse = { x: +hitP.x.toFixed(2), z: +hitP.z.toFixed(2) }; });
 addEventListener('keydown', e => {
   if (!G.me || e.target?.tagName === 'INPUT' || document.querySelector('.modal')) return;
   if (e.code === 'Tab') { e.preventDefault(); targetNext(); }
@@ -264,8 +271,9 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyX') G.link?.send({ t: 'act', do: 'swap' });
   if (e.code === 'KeyQ' && !e.repeat) G.link?.send({ t: 'act', do: 'drink', kind: 'health' });
   if (e.code === 'KeyE' && !e.repeat) G.link?.send({ t: 'act', do: 'drink', kind: 'mana' });
-  const n = /^Digit([1-9])$/.exec(e.code)?.[1];
-  if (n) { const id = ['sure_strike', 'spark', 'field_mend', 'shove'][+n - 1]; if (id) useSkill(id); }
+  const n = /^Digit([1-6])$/.exec(e.code)?.[1];
+  if (n) { const id = barOf()[+n - 1]; if (id) useSkill(id); }
+  if (e.code === 'KeyK' || e.code === 'KeyT') skillsUI.toggle();
   if (e.code === 'KeyF') useSkill('attack');
   if (e.code === 'KeyR' && !e.repeat) { const me = actors.get(G.me); for (const a of actors.list.values()) { if (a.id !== G.me && G.snapPlayers?.get(a.id)?.dead && Math.hypot(a.x - me.x, a.z - me.z) < 3) { G.link?.send({ t: 'act', do: 'revive', target: a.id }); break; } } }
 });
@@ -306,6 +314,7 @@ const menu = createMenu([
   { label: 'Resume', act: () => {} , when: () => !!G.me },
   { label: 'Invite friends', when: () => !!G.code, act: () => openInvite() },
   { label: 'Character and bag (C)', when: () => !!G.me, act: () => sheetUI.toggle(true) },
+  { label: 'Skills (K)', when: () => !!G.me, act: () => skillsUI.toggle(true) },
   { label: "What's new", act: () => news.open() },
   { label: 'Report a bug', act: () => openReport({ debug, shot }) },
   { label: `Graphics: ${quality === 'low' ? 'Low' : 'High'} (tap to switch, reloads)`, act: () => { store.set('quality', quality === 'low' ? 'high' : 'low'); location.reload(); } },
@@ -336,7 +345,7 @@ function padCombat() {
   const now = { a: g.buttons[0]?.pressed, b: g.buttons[1]?.pressed, x: g.buttons[2]?.pressed, y: g.buttons[3]?.pressed, lb: g.buttons[4]?.pressed, rb: g.buttons[5]?.pressed, lt: g.buttons[6]?.pressed, rt: g.buttons[7]?.pressed, back: g.buttons[8]?.pressed };
   const tap = k => now[k] && !padPrev[k];
   if (tap('a')) { const me = actors.get(G.me), n = me && ground.nearest(me.x, me.z, 3); if (n && !(G.target && foes.get(G.target)?.st === 'attack')) { goAndDo(n.x, n.z, n.kind === 'chest' ? { t: 'act', do: 'open', id: n.id } : { t: 'act', do: 'pickup', gid: n.id }); } else { if (!G.target || !foes.get(G.target)) { const t = nearestFoe(); if (t) setTarget(t); } useSkill('attack'); } }
-  if (tap('x')) useSkill('sure_strike'); if (tap('y')) useSkill('spark'); if (tap('b')) useSkill('field_mend'); if (tap('rb')) useSkill('shove');
+  const bb = barOf(); if (tap('x')) useSkill(bb[0]); if (tap('y')) useSkill(bb[1]); if (tap('b')) useSkill(bb[2]); if (tap('rb')) useSkill(bb[3]);
   if (tap('lb')) targetNext();
   if (tap('lt')) G.link?.send({ t: 'act', do: 'drink', kind: 'health' }); if (tap('rt')) G.link?.send({ t: 'act', do: 'drink', kind: 'mana' });
   if (tap('back')) sheetUI.toggle();

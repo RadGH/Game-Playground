@@ -6,7 +6,7 @@
 import { monsterBaseline } from '../rules/combat.js';
 import { itemData } from '../rules/items.js';
 
-export const FILES = ['monsters.json', 'skills.json', 'item-bases.json', 'balance.json', 'affixes.json', 'rarity.json', 'uniques.json', 'legendaries.json', 'potions.json'];
+export const FILES = ['monsters.json', 'skills.json', 'skills-paths.json', 'item-bases.json', 'balance.json', 'affixes.json', 'rarity.json', 'uniques.json', 'legendaries.json', 'potions.json'];
 
 export function buildContent(raw) {
   const monsters = {};
@@ -15,11 +15,13 @@ export function buildContent(raw) {
   for (const [id, m] of Object.entries(raw['monsters.json']?.bosses || {})) monsters[id] = monsterDef(id, { ...m, boss: true });
   const skills = {};
   for (const [id, s] of Object.entries(raw['skills.json']?.skills || {})) skills[id] = { id, ...s };
+  // the Path skills (and the Wanderer's, rewritten in the same vocabulary) win over the M4 file
+  for (const [id, s] of Object.entries(raw['skills-paths.json']?.skills || {})) skills[id] = { id, ...s };
   const bases = {};
   for (const b of raw['item-bases.json']?.bases || []) bases[b.id] = b;
   const mj = raw['monsters.json'] || {};
   const items = itemData({ bases: raw['item-bases.json'], affixes: raw['affixes.json'], rarity: raw['rarity.json'], uniques: raw['uniques.json'], legendaries: raw['legendaries.json'] });
-  return { potions: raw['potions.json'] || { stack: 4, sizes: {} }, items, balance: raw['balance.json'] || {}, monsters, skills, bases, spawnTables: mj.spawnTables || {}, champions: mj.champions || {}, rares: mj.rares || {}, families: mj.families || {}, baseline: baselineFrom(mj.baseline) };
+  return { paths: raw['skills-paths.json']?.paths || {}, resources: raw['skills-paths.json']?.resources || {}, potions: raw['potions.json'] || { stack: 4, sizes: {} }, items, balance: raw['balance.json'] || {}, monsters, skills, bases, spawnTables: mj.spawnTables || {}, champions: mj.champions || {}, rares: mj.rares || {}, families: mj.families || {}, baseline: baselineFrom(mj.baseline) };
 }
 
 /** The bestiary's per-level baseline: formulas in L ("48 + 26*L + 1.4*L*L") compiled once, safely (digits, L, + - * / ( ) . only). */

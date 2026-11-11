@@ -60,7 +60,7 @@ function compare(items, it, worn) {
 }
 const delta = (label, d, dp = 0) => `<div class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲ +' : '▼ '}${d.toFixed(dp)} ${esc(label)}</div>`;
 
-export function createSheetUI({ items, send, getChar, nope, potions = null }) {
+export function createSheetUI({ items, send, getChar, nope, potions = null, onSkills = () => {} }) {
   const root = document.createElement('div'); root.className = 'sheet-ui'; root.hidden = true;
   document.body.append(root);
   let sel = null, tipEl = null;
@@ -71,7 +71,7 @@ export function createSheetUI({ items, send, getChar, nope, potions = null }) {
     const st = sheet(ch, items), base = xpAtLevel(ch.level), need = xpToNext(ch.level);
     const slot = s => { const it = ch.equip?.[s]; return `<button class="eq ${it ? rarityClass(it) : 'empty'}${it?.dur?.[0] <= 0 ? ' broken' : ''}" data-slot="${s}" title="${SLOT_LABEL[s]}">${it ? glyph(items, it) : ''}<small>${SLOT_LABEL[s]}</small></button>`; };
     root.innerHTML = `<div class="sheet-panel">
-      <header><h2>${esc(ch.name)}</h2><span>Level ${ch.level} ${esc(ch.spec || ch.path || 'Wanderer')} · Gear score ${st.gearScore}</span><button class="x" data-close aria-label="Close">×</button></header>
+      <header><h2>${esc(ch.name)}</h2><span>Level ${ch.level} ${esc(ch.spec || ch.path || 'Wanderer')} · Gear score ${st.gearScore}</span><button class="skills-open" data-skills>${ch.skillPoints ? `Skills (${ch.skillPoints})` : 'Skills'}</button><button class="x" data-close aria-label="Close">×</button></header>
       <div class="cols">
         <section class="equip">${['head', 'neck', 'chest', 'weapon', 'offhand', 'hands', 'belt', 'feet', 'ring1', 'ring2'].map(slot).join('')}<button class="swap" data-swap title="Swap weapon sets (X)">⇄ Weapon set ${ch.equip?.weapon2 || ch.equip?.offhand2 ? '' : '(empty)'}</button></section>
         <section class="attrs"><div class="xp">Experience ${Math.max(0, ch.xp - base)} / ${Number.isFinite(need) ? need : '—'}</div>
@@ -87,6 +87,7 @@ export function createSheetUI({ items, send, getChar, nope, potions = null }) {
       <div class="actions"></div>
     </div>`;
     root.querySelector('[data-close]').onclick = () => toggle(false);
+    root.querySelector('[data-skills]').onclick = () => { toggle(false); onSkills(); };
     root.querySelectorAll('[data-spend]').forEach(b => b.onclick = () => send({ do: 'spend', attr: b.dataset.spend, n: 1 }));
     root.querySelector('[data-swap]').onclick = () => send({ do: 'swap' });
     root.querySelectorAll('.item').forEach(b => {

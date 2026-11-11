@@ -21,7 +21,7 @@ export function inventoryAct(w, p, a) {
       const it = fromBag(ch, a.uid); if (!it) return { err: 'That is not in your bag.' };
       if (p.cast) return { err: 'Not while casting.' };
       const b = D.bases[it.base]; let slot = a.slot || defaultSlot(ch, b);
-      const st = sheet(ch, D);
+      const st = sheet(ch, D, w.content.skills);
       const r = canEquip(D, ch, it, slot, st.attrs); if (!r.ok) return { err: r.why };
       if (it.ided === false) return { err: 'Identify it first (right-click).' };
       // whatever was there goes into the item's old bag spot (or anywhere it fits)

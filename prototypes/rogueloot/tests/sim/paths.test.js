@@ -1,0 +1,74 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createWorld, addPlayer, act, step, snapshot, DT } from '../../js/sim/world.js';
+import { loadContent } from '../../js/sim/content.js';
+import { makeFoe } from '../../js/sim/actors.js';
+import { newCharacter, gainXp } from '../../js/rules/character.js';
+import { xpAtLevel } from '../../js/rules/progression.js';
+import { atRank, rankOf, costOf } from '../../js/sim/skills.js';
+
+const content = loadContent(f => JSON.parse(readFileSync(new URL('../../data/' + f, import.meta.url))));
+const area = () => ({ id: 'flat', level: 5, bounds: { x0: -60, z0: -60, x1: 60, z1: 60 }, spawn: { x: 0, z: 0 }, props: [], spawns: [], blockers: [], chests: [] });
+const brute = Object.values(content.monsters).find(m => m.role === 'brute' && m.abilities.length === 0) || Object.values(content.monsters).find(m => m.role === 'brute');
+const atLevel = L => { const c = gainXp(newCharacter({}), xpAtLevel(L)); delete c.levelled; return c; };
+const run = (w, s) => { for (let i = 0; i < s / DT; i++) step(w); };
+
+test('every Path skill uses only the engine vocabulary and its prerequisites exist', () => {
+  const ok = new Set(['weapon', 'damage', 'bolt', 'area', 'dot', 'heal', 'hot', 'shield', 'buff', 'debuff', 'taunt', 'interrupt', 'dash', 'pull', 'resource', 'cleanse', 'revive', 'mark', 'stance']);
+  const walk = es => { for (const e of es || []) { assert.ok(ok.has(e.do), `unknown effect ${e.do}`); walk(e.effects); } };
+  for (const s of Object.values(content.skills)) { walk(s.effects); for (const p of s.prereq || []) assert.ok(content.skills[p], `${s.id} needs ${p}`); }
+  assert.equal(Object.keys(content.paths).length, 4);
+});
+test('a Path is chosen at level 3, not before, and grants its starters', () => {
+  const w = createWorld({ seed: 1, content, area: area() });
+  const p = addPlayer(w, 'p', atLevel(2)); assert.match(act(w, 'p', { do: 'path', path: 'fighter' }).err, /level 3/);
+  const q = addPlayer(w, 'q', atLevel(3)); assert.ok(act(w, 'q', { do: 'path', path: 'fighter' }).ok);
+  for (const id of content.paths.fighter.starter) assert.equal(q.char.skills[id], 1);
+  assert.equal(q.res, 'rage'); assert.ok(act(w, 'q', { do: 'path', path: 'mage' }).err);
+  void p;
+});
+test('learning spends a point and follows level gates and prerequisites', () => {
+  const w = createWorld({ seed: 2, content, area: area() }); const p = addPlayer(w, 'p', atLevel(5));
+  act(w, 'p', { do: 'path', path: 'mage' });
+  const late = Object.values(content.skills).find(s => s.owner === 'mage' && s.reqLevel > 5);
+  assert.match(act(w, 'p', { do: 'learn', skill: late.id }).err, /Needs level|first/);
+  const pts = p.char.skillPoints; assert.ok(act(w, 'p', { do: 'learn', skill: 'mage_firebolt' }).ok);
+  assert.equal(p.char.skillPoints, pts - 1); assert.equal(p.char.skills.mage_firebolt, 2);
+  assert.match(act(w, 'p', { do: 'learn', skill: 'fighter_rend' }).err, /another Path/);
+});
+for (const path of ['fighter', 'rogue', 'mage', 'healer']) test(`${path}: every active skill fires without error against a pack`, () => {
+  const w = createWorld({ seed: 3, content, area: area() });
+  const ch = atLevel(10); ch.path = path; ch.skills = {}; for (const s of Object.values(content.skills)) if (s.owner === path) ch.skills[s.id] = s.maxRank || 1;
+  const p = addPlayer(w, 'p', ch); p.hp = p.maxHp = 1e6; p.rage = 100; p.energy = 100; p.mana = p.maxMana = 1e5;
+  const ally = addPlayer(w, 'a', atLevel(10)); ally.x = 2; ally.z = 0; ally.hp = 10;
+  let fired = 0;
+  for (const s of Object.values(content.skills).filter(s => s.owner === path && s.kind === 'active')) {
+    for (const f of [...w.foes.values()]) w.foes.delete(f.id);
+    const foes = [0, 1, 2].map(i => makeFoe(w, brute, 10, 1.6 + i * 0.6, (i - 1) * 1.2, { pack: 'k' }));
+    p.cast = null; p.gcdUntil = 0; p.cds = {}; p.rage = 100; p.energy = 100; p.mana = 1e5; p.x = 0; p.z = 0; p.dead = false;
+    foes[0].cast = { name: 'x', start: 0, end: 99, interruptible: true, ab: {} };
+    const tgt = s.target === 'ally' ? 'a' : foes[0].id;
+    const r = act(w, 'p', { do: 'use', skill: s.id, target: tgt, at: { x: 2, z: 0 } });
+    assert.ok(r.ok, `${s.id}: ${r.err}`);
+    const hp0 = foes.map(f => f.hp), aHp = ally.hp;
+    run(w, Math.max(0.2, (s.cast || 0) + (s.channel || 0) + 1.2));
+    const ev = snapshot(w).events.filter(e => e.s === 'p');
+    assert.ok(ev.length > 0 || foes.some((f, i) => f.hp < hp0[i]) || ally.hp > aHp || p.fx?.length, `${s.id} did nothing`);
+    fired++;
+  }
+  assert.ok(fired >= 6, `${fired} actives`);
+});
+test('Fighters build temper by hitting and being hit; Rogues refill energy', () => {
+  const w = createWorld({ seed: 4, content, area: area() });
+  const f = addPlayer(w, 'f', { ...atLevel(3), path: 'fighter' }); f.hp = f.maxHp = 1e6;
+  const m = makeFoe(w, brute, 3, 1.5, 0); act(w, 'f', { do: 'use', skill: 'attack', target: m.id }); run(w, 4);
+  assert.ok(f.rage > 0, `temper ${f.rage}`);
+  const r = addPlayer(w, 'r', { ...atLevel(3), path: 'rogue' }); r.energy = 0; run(w, 1); assert.ok(r.energy >= 9);
+});
+test('ranks scale effects and costs; synergies raise their skill', () => {
+  const s = content.skills.fighter_cleave; assert.ok(atRank(s, 5).effects[0].effects[0].mult > atRank(s, 1).effects[0].effects[0].mult);
+  const tb = content.skills.mage_thunderhead; assert.ok(costOf(content.skills, content.resources, { path: 'mage' }, tb, 5).n > costOf(content.skills, content.resources, { path: 'mage' }, tb, 1).n);
+  assert.equal(rankOf({ path: 'mage', skills: {} }, content.skills.spark), 1, 'everyone knows the Wanderer skills');
+  assert.equal(costOf(content.skills, content.resources, { path: 'rogue' }, content.skills.sure_strike, 1).kind, 'energy', 'Wanderer skills re-priced for a Rogue');
+});

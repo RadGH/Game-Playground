@@ -13,6 +13,8 @@ import { spawnArea } from './spawn.js';
 import { speedFactor, stepFx } from './status.js';
 import { hurt } from './fight.js';
 import { inventoryAct } from './inventory.js';
+import { pickPath, learn, setBar, resourceOf } from './skills.js';
+import { refreshHero } from './actors.js';
 import { stepLoot, pickup, openChest, placeChests } from './loot.js';
 
 export const STEP_HZ = 20;
@@ -30,6 +32,7 @@ export function createWorld({ seed = 1, area = null, content = null, zone = null
 export function addPlayer(w, id, character = {}) {
   const s = w.area.spawn, n = w.players.size;
   const p = makeHero(w, id, character);
+  initResource(w, p);
   rescaleFoes(w, n + 1);
   p.x = s.x + (n % 2 ? 1.2 : -1.2) * Math.ceil(n / 2); p.z = s.z; p.yaw = Math.PI;
   w.players.set(id, p);
@@ -65,7 +68,10 @@ function inputsThisStep(p) {
 export function act(w, id, a) {
   const p = w.players.get(id); if (!p || !a) return { err: 'no' };
   switch (a.do) {
-    case 'use': return useSkill(w, p, String(a.skill || ''), a.target ?? p.target);
+    case 'use': return useSkill(w, p, String(a.skill || ''), a.target ?? p.target, a.at && Number.isFinite(a.at.x) && Number.isFinite(a.at.z) ? { x: +a.at.x, z: +a.at.z } : null);
+    case 'path': { const r = pickPath(w, p, String(a.path || '')); if (r.ok) { w.charDirty.add(p.id); refreshHero(w, p); initResource(w, p); } return r; }
+    case 'learn': { const r = learn(w, p, String(a.skill || '')); if (r.ok) { w.charDirty.add(p.id); refreshHero(w, p); } return r; }
+    case 'bar': { const r = setBar(w, p, a.i | 0, a.skill ? String(a.skill) : null); if (r.ok) w.charDirty.add(p.id); return r; }
     case 'target': return setTarget(w, p, a.target ?? null);
     case 'release': return release(w, p);
     case 'revive': return startRevive(w, p, a.target);
@@ -89,6 +95,7 @@ export function step(w) {
     if (p.dead) continue;
     if (p.cast && (p.moving || p.fx?.some(f => f.kind === 'stun'))) { w.events.push({ k: 'cancel', s: p.id, why: 'moved' }); p.cast = null; }
     heroRegen(w, p, DT);
+    stepResource(w, p, DT);
   }
   stepBrains(w, DT);
   stepCasts(w);
@@ -103,7 +110,7 @@ const r2 = v => Math.round(v * 100) / 100;
 export function snapshot(w) {
   const players = [], foes = [];
   for (const p of w.players.values()) players.push({ id: p.id, name: p.name, x: r2(p.x), z: r2(p.z), yaw: r2(p.yaw), moving: p.moving, seq: p.seq,
-    lvl: p.level, hp: Math.round(p.hp), mhp: p.maxHp, mp: Math.round(p.mana), mmp: p.maxMana, dead: p.dead || undefined, tg: p.target || undefined,
+    lvl: p.level, hp: Math.round(p.hp), mhp: p.maxHp, mp: Math.round(p.mana), mmp: p.maxMana, res: p.res, rv: p.res === 'mana' ? undefined : Math.round(p.res === 'rage' ? p.rage : p.energy), dead: p.dead || undefined, tg: p.target || undefined,
     cast: p.cast ? { sk: p.cast.skill, t: r2(p.cast.end - p.cast.start), left: r2(p.cast.end - w.time) } : undefined,
     gcd: p.gcdUntil > w.time ? r2(p.gcdUntil - w.time) : undefined, spd: speedFactor(p) !== 1 ? r2(speedFactor(p)) : undefined,
     fx: p.fx?.length ? p.fx.map(f => ({ k: f.kind, left: r2(f.until - w.time), id: f.id })) : undefined,
@@ -128,4 +135,17 @@ export function rescaleFoes(w, n) {
     f.crowd = want; f.maxHp = Math.round(base * want); f.hp = Math.max(1, Math.round(f.maxHp * frac));
   }
   w.crowd = want;
+}
+
+/** The Path resource (data/skills-paths.json resources): Fighters build temper (stored as rage), Rogues refill energy. */
+export function initResource(w, p) {
+  p.res = resourceOf(p.char);
+  const R = w.content.resources || {};
+  if (p.res === 'rage') p.rage ??= R.rage?.start ?? 0;
+  if (p.res === 'energy') p.energy ??= R.energy?.start ?? 100;
+}
+function stepResource(w, p, dt) {
+  const R = w.content.resources || {};
+  if (p.res === 'energy') p.energy = Math.min(R.energy?.max ?? 100, (p.energy || 0) + (R.energy?.regenPerSecond ?? 10) * (1 + (p.st.energyRegen || 0) / 100) * dt);
+  if (p.res === 'rage' && w.time - p.lastFight > 5) p.rage = Math.max(0, (p.rage || 0) - (R.rage?.decayPerSecondOutOfCombat ?? 1) * dt);
 }

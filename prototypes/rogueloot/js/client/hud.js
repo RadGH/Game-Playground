@@ -7,7 +7,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const ICONS = { attack: '⚔', sword: '🗡', bolt: '⚡', heal: '✚', shove: '✋', potion: '⚗' };
 export const BAR = ['sure_strike', 'spark', 'field_mend', 'shove'];        // M9 makes the bar the player's own
 
-export function createHud(root, { skills, onUse, onTargetNext, onRelease, isTouch, onBag = () => {} }) {
+export function createHud(root, { skills, onUse, onTargetNext, onRelease, isTouch, onBag = () => {}, onDrink = () => {} }) {
   root.innerHTML = `
     <div class="me-frame"><div class="lvl"></div><div class="bars"><div class="nm"></div><i class="hp"><b></b><span></span></i><i class="mp"><b></b><span></span></i></div></div>
     <div class="tg-frame" hidden><div class="nm"></div><i class="hp"><b></b><span></span></i><div class="tcast" hidden><i><b></b></i><span></span></div></div>
@@ -32,6 +32,12 @@ export function createHud(root, { skills, onUse, onTargetNext, onRelease, isTouc
     a.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); onUse(s.id); });
     arc.append(a);
     btns.set(s.id, [b, a]);
+  }
+  // potions (ruling 21's potion button; health and mana)
+  const pots = {};
+  for (const [kind, key, ic] of [['health', 'Q', '❤'], ['mana', 'E', '💧']]) {
+    const mk = cls => { const b = document.createElement('button'); b.className = cls + ' pot pot-' + kind; b.innerHTML = `<span class="ic">${ic}</span><span class="key">${key}</span><b class="n">0</b><small>${kind === 'mana' ? 'Mana' : 'Healing'}</small>`; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); onDrink(kind); }); return b; };
+    const a = mk('slot'), c = mk('arc-btn'); bar.append(a); arc.append(c); pots[kind] = [a, c];
   }
   const next = document.createElement('button'); next.className = 'arc-btn next'; next.innerHTML = '<span class="ic">⟳</span><small>Next</small>';
   next.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); onTargetNext(); }); arc.append(next);
@@ -69,6 +75,7 @@ export function createHud(root, { skills, onUse, onTargetNext, onRelease, isTouc
     }
     $('.dead-panel').hidden = !me.dead;
     $('.bag-btn .dot').hidden = !(ch?.unspent > 0);
+    if (ch) for (const kind of ['health', 'mana']) { const n = (ch.belt || []).filter(x => x?.kind === kind).reduce((s, x) => s + x.n, 0) + (ch.bag || []).filter(x => x.base === 'potion' && x.kind === kind).reduce((s, x) => s + x.n, 0); for (const b of pots[kind]) { b.querySelector('.n').textContent = n; b.classList.toggle('poor', !n); } }
   }
   const bars = (el, v, m) => { el.querySelector('b').style.width = Math.max(0, Math.min(100, v / m * 100)) + '%'; el.querySelector('span').textContent = `${Math.max(0, Math.round(v))} / ${m}`; };
 

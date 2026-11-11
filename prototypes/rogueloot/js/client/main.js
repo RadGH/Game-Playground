@@ -30,8 +30,8 @@ const content = await loadContentAsync(f => fetch(new URL('../../data/' + f, imp
 const foes = createFoes(view, $('#tags'), { content });
 const fx = createFx(view);
 const heroes = createHeroes({ root: $('#heroes'), onChange: () => {}, items: content.items });
-const sheetUI = createSheetUI({ items: content.items, send: a => G.link?.send({ t: 'act', ...a }), getChar: () => heroes.current() });
-const hud = createHud($('#fight'), { skills: content.skills, isTouch: isTouch(), onUse: id => useSkill(id), onTargetNext: () => targetNext(), onRelease: () => G.link?.send({ t: 'act', do: 'release' }), onBag: () => sheetUI.toggle() });
+const sheetUI = createSheetUI({ potions: content.potions, items: content.items, send: a => G.link?.send({ t: 'act', ...a }), getChar: () => heroes.current() });
+const hud = createHud($('#fight'), { skills: content.skills, isTouch: isTouch(), onUse: id => useSkill(id), onTargetNext: () => targetNext(), onRelease: () => G.link?.send({ t: 'act', do: 'release' }), onBag: () => sheetUI.toggle(), onDrink: kind => G.link?.send({ t: 'act', do: 'drink', kind }) });
 const input = createInput();
 const touch = createTouch($('#touch'), input);
 
@@ -195,6 +195,7 @@ function onEvent(e, now) {
     const f = foes.get(e.t); if (f && e.n > 0) f.hitAt = now;
   } else if (e.k === 'heal') { const at = posOf(e.t); if (at) { const [x, y] = worldAt(at[0], at[1], at[2]); hud.float(x, y, '+' + e.n, 'heal'); } }
   else if (e.k === 'swing') { const f = foes.get(e.s); if (f) f.swingAt = now; else actors.get(e.s)?.swing?.(); }
+  else if (e.k === 'drink' && e.t === G.me) { const a = actors.get(G.me); if (a) { const [x, y] = worldAt(a.x, a.z, 2.2); hud.float(x, y, e.kind === 'mana' ? '💧' : '❤', e.kind === 'mana' ? 'xp' : 'heal'); } }
   else if (e.k === 'xp' && e.t === G.me) { const a = actors.get(G.me); if (a) { const [x, y] = worldAt(a.x, a.z, 2.3); hud.float(x, y - 20, `+${e.n} xp`, 'xp'); } }
   else if (e.k === 'level' && e.t === G.me) banner2(`Level ${e.lvl}!`);
   else if (e.k === 'interrupt') { const at = posOf(e.t); if (at) { const [x, y] = worldAt(at[0], at[1], at[2] + 0.4); hud.float(x, y, 'Interrupted!', 'int'); } }
@@ -243,6 +244,8 @@ addEventListener('keydown', e => {
   if (e.code === 'Tab') { e.preventDefault(); targetNext(); }
   if (e.code === 'KeyC' || e.code === 'KeyI' || e.code === 'KeyB') sheetUI.toggle();
   if (e.code === 'KeyX') G.link?.send({ t: 'act', do: 'swap' });
+  if (e.code === 'KeyQ' && !e.repeat) G.link?.send({ t: 'act', do: 'drink', kind: 'health' });
+  if (e.code === 'KeyE' && !e.repeat) G.link?.send({ t: 'act', do: 'drink', kind: 'mana' });
   const n = /^Digit([1-9])$/.exec(e.code)?.[1];
   if (n) { const id = ['sure_strike', 'spark', 'field_mend', 'shove'][+n - 1]; if (id) useSkill(id); }
   if (e.code === 'KeyF') useSkill('attack');
@@ -308,10 +311,12 @@ let padPrev = {};
 function padCombat() {
   if (!G.me) return;
   const g = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null; if (!g) return;
-  const now = { a: g.buttons[0]?.pressed, b: g.buttons[1]?.pressed, x: g.buttons[2]?.pressed, y: g.buttons[3]?.pressed, lb: g.buttons[4]?.pressed, rb: g.buttons[5]?.pressed };
+  const now = { a: g.buttons[0]?.pressed, b: g.buttons[1]?.pressed, x: g.buttons[2]?.pressed, y: g.buttons[3]?.pressed, lb: g.buttons[4]?.pressed, rb: g.buttons[5]?.pressed, lt: g.buttons[6]?.pressed, rt: g.buttons[7]?.pressed, back: g.buttons[8]?.pressed };
   const tap = k => now[k] && !padPrev[k];
   if (tap('a')) { if (!G.target || !foes.get(G.target)) { const t = nearestFoe(); if (t) setTarget(t); } useSkill('attack'); }
   if (tap('x')) useSkill('sure_strike'); if (tap('y')) useSkill('spark'); if (tap('b')) useSkill('field_mend'); if (tap('rb')) useSkill('shove');
   if (tap('lb')) targetNext();
+  if (tap('lt')) G.link?.send({ t: 'act', do: 'drink', kind: 'health' }); if (tap('rt')) G.link?.send({ t: 'act', do: 'drink', kind: 'mana' });
+  if (tap('back')) sheetUI.toggle();
   padPrev = now;
 }

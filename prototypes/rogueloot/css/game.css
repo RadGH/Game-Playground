@@ -184,3 +184,12 @@ body.no-server .online-only { display: none; }
   .bag { grid-template-rows: repeat(var(--h), 34px); aspect-ratio: auto; }
   .gold { margin-top: 4px; } .actions { margin-top: 4px; }
 }
+.slot.pot .n, .arc-btn.pot .n { position: absolute; right: 4px; top: 2px; font: 700 12px Spectral, serif; color: #fff; }
+.slot.pot-health { background: linear-gradient(#6a2a22, #3a1410); } .slot.pot-mana { background: linear-gradient(#223a6a, #101a3a); }
+#fight.touch .arc-btn.pot { width: 48px; height: 48px; } #fight.touch .arc-btn.pot .ic { font-size: 18px; line-height: 32px; }
+#fight.touch .arc-btn.pot-health { right: 168px; bottom: 6px; } #fight.touch .arc-btn.pot-mana { right: 166px; bottom: 62px; }
+.belt-row { display: flex; gap: 4px; margin-top: 6px; align-items: center; font-size: 13px; }
+.belt-row .bslot { width: 40px; height: 40px; min-height: 0; padding: 0; position: relative; background: #3a2c1c; color: #fff; border: 2px solid #6a5a40; border-radius: 8px; }
+.belt-row .bslot.empty { background: #d8c8a8; border-style: dashed; } .belt-row .bslot b { position: absolute; right: 2px; bottom: 0; font-size: 11px; }
+.drag-ghost { position: fixed; z-index: 40; pointer-events: none; font-size: 26px; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 4px #000); }
+.drop-ok { outline: 3px solid #3ecf5a !important; } 

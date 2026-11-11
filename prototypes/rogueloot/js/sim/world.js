@@ -65,7 +65,7 @@ export function act(w, id, a) {
     case 'target': return setTarget(w, p, a.target ?? null);
     case 'release': return release(w, p);
     case 'revive': return startRevive(w, p, a.target);
-    case 'equip': case 'unequip': case 'move': case 'identify': case 'spend': case 'swap': return inventoryAct(w, p, a);
+    case 'equip': case 'unequip': case 'move': case 'identify': case 'spend': case 'swap': case 'drink': case 'belt': case 'unbelt': return inventoryAct(w, p, a);
     case 'stop': p.autoOn = false; if (p.cast) { p.cast = null; w.events.push({ k: 'cancel', s: p.id }); } return { ok: true };
   }
   return { err: 'unknown action' };

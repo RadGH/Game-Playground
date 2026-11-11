@@ -55,3 +55,22 @@ test('dying wears gear down by a tenth', async () => {
   hurt(w, { id: 'x', team: 'foe', level: 1 }, p, { result: 'hit', amount: 9999 }, 'physical');
   assert.ok(p.dead); assert.equal(p.char.equip.weapon.dur[0], d0[0] - Math.ceil(d0[1] * 0.1));
 });
+test('potions: the belt feeds Q/E, two drinks stack two refills, bag potions are a fallback', async () => {
+  const { makePotion } = await import('../../js/rules/potions.js');
+  const w = createWorld({ seed: 6, content, area: area() });
+  const ch = { ...newCharacter({ kit: kit() }), belt: [makePotion(rng, 'health', 'minor', 2)], bag: [{ ...makePotion(rng, 'mana', 'minor', 1), pos: { x: 0, y: 0 } }] };
+  const p = addPlayer(w, 'p', ch); p.hp = 10;
+  assert.ok(act(w, 'p', { do: 'drink', kind: 'health' }).ok); assert.ok(act(w, 'p', { do: 'drink', kind: 'health' }).ok);
+  assert.equal(act(w, 'p', { do: 'drink', kind: 'health' }).err, 'No healing potions.');
+  assert.equal(p.fx.filter(f => f.kind === 'hot').length, 2, 'two refills running');
+  for (let i = 0; i < 20 * 3; i++) step(w);
+  assert.ok(p.hp > 10 + 30, `refilled to ${p.hp}`);
+  p.mana = 0; assert.ok(act(w, 'p', { do: 'drink', kind: 'mana' }).ok); assert.equal(p.char.bag.length, 0, 'the bag potion was used');
+});
+test('potions pass the server checks; a fake one does not', async () => {
+  const { makePotion } = await import('../../js/rules/potions.js');
+  const { checkAny } = await import('../../js/sim/content.js');
+  assert.ok(checkAny(content, makePotion(rng, 'health', 'minor', 4)).ok);
+  assert.equal(checkAny(content, { ...makePotion(rng, 'health', 'minor', 4), n: 99 }).ok, false);
+  assert.equal(checkAny(content, { ...makePotion(rng, 'health', 'mega', 1) }).ok, false);
+});

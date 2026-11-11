@@ -27,6 +27,24 @@ const unid = await p.evaluate(() => JSON.parse(localStorage.getItem('rogueloot.h
 await p.click('.bag .item:nth-of-type(2)', { button: 'right' }); await p.waitForTimeout(600);
 const wep = await p.evaluate(() => JSON.parse(localStorage.getItem('rogueloot.heroes.v1')).list[0].equip.weapon.rarity);
 console.log('ring identified:', unid, '· weapon now:', wep);
+// drag the hood onto the head slot
+const hood = await p.evaluate(() => JSON.parse(localStorage.getItem('rogueloot.heroes.v1')).list[0].bag.find(i => i.base === 'linen_hood')?.uid);
+async function dragTo(fromSel, toSel) {
+  const a = await p.locator(fromSel).boundingBox(), t = await p.locator(toSel).boundingBox();
+  await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down();
+  for (let i = 1; i <= 8; i++) await p.mouse.move(a.x + a.width / 2 + (t.x + t.width / 2 - a.x - a.width / 2) * i / 8, a.y + a.height / 2 + (t.y + t.height / 2 - a.y - a.height / 2) * i / 8);
+  await p.mouse.up(); await p.waitForTimeout(600);
+}
+if (hood) { await p.click(`.bag .item[data-uid="${hood}"]`, { button: 'right' }).catch(() => {}); await p.waitForTimeout(400); }
+const headNow = await p.evaluate(() => JSON.parse(localStorage.getItem('rogueloot.heroes.v1')).list[0].equip.head?.base);
+const someBag = await p.evaluate(() => JSON.parse(localStorage.getItem('rogueloot.heroes.v1')).list[0].bag[0]?.uid);
+if (someBag) await dragTo(`.bag .item[data-uid="${someBag}"]`, '.bag .cell[data-x="8"][data-y="2"]');
+const moved = await p.evaluate(u => JSON.parse(localStorage.getItem('rogueloot.heroes.v1')).list[0].bag.find(i => i.uid === u)?.pos, someBag);
+console.log('hood worn:', headNow, '· dragged to', JSON.stringify(moved));
+await p.keyboard.press('Escape'); await p.keyboard.press('KeyQ'); await p.waitForTimeout(500);
+const belt = await p.evaluate(() => JSON.parse(localStorage.getItem('rogueloot.heroes.v1')).list[0].belt.map(x => x && x.kind + x.n));
+console.log('belt after Q:', JSON.stringify(belt));
+await p.keyboard.press('KeyC'); await p.waitForTimeout(300);
 await p.screenshot({ path: SP + `/sheet2-${W}.png` });
 console.log('errors', errs.length, errs.slice(0, 4));
 await b.close();

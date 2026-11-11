@@ -1,12 +1,12 @@
 // Two-browser smoke test (desktop host + phone joiner + solo): node prototypes/rogueloot/tests/browser-smoke.mjs <shotDir>. Needs the dev server on 8581.
 import { chromium } from 'playwright';
-const SP = process.argv[2];
+const SP = process.argv[2], BASE = process.argv[3] || 'http://localhost:8581';
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const errs = [];
 async function page(w, h, mobile) {
   const p = await b.newPage({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile });
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8581/prototypes/rogueloot/'); return p;
+  await p.goto(BASE + '/prototypes/rogueloot/'); return p;
 }
 const a = await page(1280, 720, false);
 await a.waitForTimeout(1500);
@@ -29,7 +29,7 @@ console.log('server says (A view)', JSON.stringify(await a.evaluate(() => gameEy
 await a.screenshot({ path: SP + '/game-desktop.png' });
 await bp.waitForTimeout(1500); await bp.screenshot({ path: SP + '/game-phone.png' });
 // solo
-const c = await page(1280, 720, false); await c.waitForSelector('.hero.on'); await c.click('#solo');
+const c = await page(1280, 720, false); await c.waitForSelector('.create .nm'); await c.fill('.create .nm', 'Cy'); await c.click('[data-make]'); await c.waitForSelector('.hero.on'); await c.click('#solo');
 await c.waitForFunction(() => gameEye.state().screen === 'game', null, { timeout: 8000 });
 await c.keyboard.down('KeyD'); await c.waitForTimeout(800); await c.keyboard.up('KeyD');
 console.log('solo', JSON.stringify(await c.evaluate(() => gameEye.state().me)));

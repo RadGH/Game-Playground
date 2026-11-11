@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorld, addPlayer, setInput, step, snapshot, STEP_HZ } from '../../js/sim/world.js';
-import { walk, resolve } from '../../js/sim/move.js';
+import { walk, resolve, WALK_SPEED } from '../../js/sim/move.js';
 
 test('same seed, same field', () => {
   const a = createWorld({ seed: 9 }), b = createWorld({ seed: 9 });
@@ -12,7 +12,7 @@ test('walking north for one second moves ~WALK_SPEED metres toward -z', () => {
   const z0 = w.players.get('p1').z;
   for (let i = 0; i < STEP_HZ; i++) { setInput(w, 'p1', { mx: 0, mz: -1, seq: i + 1 }); step(w); }
   const z1 = w.players.get('p1').z;
-  assert.ok(z0 - z1 > 4.5 && z0 - z1 < 5.5, `moved ${z0 - z1}`);
+  assert.ok(Math.abs(z0 - z1 - WALK_SPEED) < 0.3, `moved ${z0 - z1}`);
 });
 test('nobody ends inside a blocker or outside the bounds after a long random walk', () => {
   const w = createWorld({ seed: 5 }); addPlayer(w, 'p', {});
@@ -54,5 +54,5 @@ test('a backed-up queue catches up without dropping an input', () => {
   for (let s = 1; s <= 8; s++) setInput(w, 'p', { mx: 1, mz: 0, seq: s });
   const x0 = w.players.get('p').x; let steps = 0;
   while (w.players.get('p').seq < 8) { step(w); steps++; }
-  assert.ok(steps < 8, 'caught up'); assert.ok(Math.abs(w.players.get('p').x - x0 - 8 * 5.2 / 20) < 1e-9);
+  assert.ok(steps < 8, 'caught up'); assert.ok(Math.abs(w.players.get('p').x - x0 - 8 * WALK_SPEED / 20) < 1e-9);
 });

@@ -7,11 +7,12 @@ import { createTouch, isTouch } from './touch.js';
 import { openSolo, openOnline, serverAvailable } from './link.js';
 import { createMenu, openReport, news, credits } from './menu.js';
 import { testField } from '../sim/area.js';
-import { walk, PLAYER_RADIUS } from '../sim/move.js';
+import { walk, PLAYER_RADIUS, WALK_SPEED } from '../sim/move.js';
 import { DT } from '../sim/world.js';
 import { createHeroes } from './heroes.js';
 import { createFoes } from './foes.js';
 import { createHud } from './hud.js';
+import { createFx } from './fx.js';
 import { loadContentAsync } from '../sim/content.js';
 import { cleanCode } from '../net/protocol.js';
 import { qrSvg, joinUrl } from '../../../tumblefair/js/client/qr.js';
@@ -26,6 +27,7 @@ const view = createScene($('#view'), { quality });
 const actors = createActors(view, $('#tags'));
 const content = await loadContentAsync(f => fetch(new URL('../../data/' + f, import.meta.url)).then(r => r.json()));
 const foes = createFoes(view, $('#tags'), { content });
+const fx = createFx(view);
 const hud = createHud($('#fight'), { skills: content.skills, isTouch: isTouch(), onUse: id => useSkill(id), onTargetNext: () => targetNext(), onRelease: () => G.link?.send({ t: 'act', do: 'release' }) });
 const input = createInput();
 const touch = createTouch($('#touch'), input);
@@ -160,13 +162,14 @@ function onSnap(s) {
       // reconcile: start from the server's answer, re-walk the inputs it has not applied yet
       const ghost = { x: p.x, z: p.z, yaw: p.yaw, r: PLAYER_RADIUS };
       G.pending = G.pending.filter(i => i.seq > p.seq);
-      for (const i of G.pending) walk(G.area, ghost, i.mx, i.mz, DT);
+      for (const i of G.pending) walk(G.area, ghost, i.mx, i.mz, DT, i.spd);
       const err = Math.hypot(ghost.x - a.x, ghost.z - a.z);
       if (err > 1.5) { a.x = ghost.x; a.z = ghost.z; } else if (err > 0.02) { a.x += (ghost.x - a.x) * 0.3; a.z += (ghost.z - a.z) * 0.3; }
     } else actors.push(p.id, p, now);
   }
   for (const id of [...actors.list.keys()]) if (!seen.has(id)) actors.remove(id);
   foes.sync(s.foes || [], now);
+  fx.syncShots(s.shots);
   G.meSnap = s.players.find(p => p.id === G.me) || null;
   if (G.meSnap) G.target = G.meSnap.tg ?? (G.pendingTarget || G.target);
   for (const e of s.events || []) onEvent(e, now);
@@ -176,6 +179,9 @@ function onSnap(s) {
 const worldAt = (x, z, y = 1.6) => { const v = new view.THREE.Vector3(x, y, z).project(view.camera); const c = view.renderer.domElement; return [(v.x * 0.5 + 0.5) * c.clientWidth, (-v.y * 0.5 + 0.5) * c.clientHeight]; };
 function posOf(id) { const f = foes.get(id); if (f) return [f.x, f.z, (f.group.userData.height || 1.5)]; const a = actors.get(id); return a ? [a.x, a.z, 2] : null; }
 function onEvent(e, now) {
+  if (e.k === 'tele') { fx.tele(e, now); return; }
+  if (e.k === 'fability' || e.k === 'fcast') { const at = posOf(e.s); if (at && e.k === 'fability') { const [x, y] = worldAt(at[0], at[1], at[2] + 0.6); hud.float(x, y, e.sk, 'ab'); } return; }
+  if (e.k === 'fx' && e.t === G.me) { hud.nope({ slow: 'Slowed!', stun: 'Stunned!', silence: 'Silenced!', dot: 'Poisoned!' }[e.kind] || ''); return; }
   if (e.k === 'dmg') {
     const at = posOf(e.t); if (!at) return;
     const [x, y] = worldAt(at[0], at[1], at[2]);
@@ -241,8 +247,9 @@ function fixedStep() {
   const mv = input.move(), [mx, mz] = view.screenToWorld(mv.x, mv.y);
   G.seq++;
   G.link.send({ t: 'input', mx: +mx.toFixed(3), mz: +mz.toFixed(3), seq: G.seq });
-  G.pending.push({ seq: G.seq, mx, mz }); if (G.pending.length > 60) G.pending.shift();
-  walk(G.area, a, mx, mz, DT);
+  const spd = WALK_SPEED * (G.meSnap?.spd ?? 1);
+  G.pending.push({ seq: G.seq, mx, mz, spd }); if (G.pending.length > 60) G.pending.shift();
+  if (!G.meSnap?.dead) walk(G.area, a, mx, mz, DT, spd);
 }
 
 let last = performance.now();
@@ -258,6 +265,7 @@ function frame(t) {
   }
   actors.update(dt, t - 110);
   foes.update(dt, t - 110, t, G.target);
+  fx.update(dt, t);
   padCombat();
   view.render();
 }

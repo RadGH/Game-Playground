@@ -3,6 +3,8 @@
 import { resolveHit, addThreat, GCD, THREAT } from '../rules/combat.js';
 import { gainXp } from '../rules/character.js';
 import { partyShares } from '../rules/progression.js';
+import { has } from './status.js';
+import { applyRider } from './abilities.js';
 
 export const KEEP_CORPSE = 10;           // seconds a dead monster lies there
 export const REVIVE_TIME = 3;            // seconds a friend channels to bring you back
@@ -31,7 +33,9 @@ export function setTarget(w, p, id) {
 /** Use a skill. Returns { ok } or { err: 'player text' } (the browser shows the reason). */
 export function useSkill(w, p, skillId, targetId) {
   if (p.dead) return { err: 'You are dead.' };
+  if (has(p, 'stun')) return { err: 'You are stunned.' };
   const sk = w.content.skills?.[skillId];
+  if (sk && sk.kind !== 'auto' && sk.kind !== 'melee' && has(p, 'silence')) return { err: 'You are silenced.' };
   if (!sk || !knows(p, sk)) return { err: "You don't know that." };
   if (sk.kind === 'auto') {
     const t = actorById(w, targetId); if (!alive(t) || t.team !== 'foe') return { err: 'No enemy targeted.' };
@@ -86,7 +90,11 @@ function weaponHit(w, p, t, mult, sk = null) {
   const power = wpn.ranged ? p.st.rangedPower : p.st.meleePower;
   const r = resolveHit(p, t, { amount: roll * mult * power, type: 'physical' }, w.rng);
   hurt(w, p, t, r, sk?.type || 'physical', (sk?.threat ?? 1));
-  if (sk?.interrupts && t.cast && r.amount > 0 && t.cast.interruptible !== false) { w.events.push({ k: 'interrupt', s: p.id, t: t.id, sk: t.cast.name }); t.cast = null; t.nextSwing = w.time + 1; }
+  if (sk?.interrupts && t.cast && r.amount > 0 && t.cast.interruptible !== false) {
+    w.events.push({ k: 'interrupt', s: p.id, t: t.id, sk: t.cast.name });
+    t.silencedUntil = w.time + (+t.cast.ab?.interruptLock || 2);          // the bestiary's lockout after a kick
+    t.cast = null; t.nextSwing = w.time + 1;
+  }
 }
 
 /** Apply a resolved blow: hp, threat, events, death. */
@@ -149,7 +157,7 @@ export function stepCasts(w) {
 }
 export function stepAuto(w) {
   for (const p of w.players.values()) {
-    if (!p.autoOn || p.dead || p.cast) continue;
+    if (!p.autoOn || p.dead || p.cast || has(p, 'stun')) continue;
     const t = actorById(w, p.target);
     if (!alive(t) || t.team !== 'foe') { p.autoOn = false; continue; }
     if (gap(p, t) > p.weapon.reach || w.time < p.nextSwing) continue;
@@ -170,6 +178,7 @@ export function stepShots(w, dt) {
       if (src) {
         const r = s.foeShot ? resolveHit(src, t, { amount: s.amount, type: s.type, spell: s.spell }, w.rng) : resolveHit(src, t, { amount: s.amount, type: s.type, spell: s.spell }, w.rng);
         hurt(w, src, t, r, s.type, s.threat ?? 1);
+        if (s.onHit && r.amount > 0) applyRider(w, src, t, { id: s.onHit.id, damageType: s.type }, s.onHit.fx);
       }
       continue;
     }

@@ -30,15 +30,15 @@ export function makeHero(w, id, ch) {
 export function cleanLook(l) { if (!l || typeof l !== 'object') return null; const s = JSON.stringify(l); return s.length > 4000 ? null : JSON.parse(s); }
 
 export function makeFoe(w, def, level, x, z, { rank = 'normal', pack = null, hpMult = 1, dmgMult = 1, name = null } = {}) {
-  const n = Math.max(1, w.players.size), crowd = 1 + 0.6 * (n - 1);     // more players -> tougher monsters (ruling 5)
-  const s = monsterStats(def, level, { hpMult: hpMult * crowd, dmgMult });
+  const crowd = w.crowd || 1;                                            // more players -> tougher monsters (ruling 5, world.rescaleFoes)
+  const s = monsterStats(def, level, { hpMult: hpMult * crowd, dmgMult, base: w.content.baseline, balance: w.content.balance });
   const id = 'm' + (w.nextId++);
   const f = {
     id, kind: 'foe', team: 'foe', def, name: name || def.name, level, rank, pack,
     x, z, yaw: w.rng() * Math.PI * 2, r: def.radius, speed: def.speed, home: { x, z },
     hp: s.maxHp, maxHp: s.maxHp, dmg: s.dmg, attackSpeed: s.attackSpeed, armour: s.armour, resists: def.resists || {},
     crit: 5, dodge: def.role === 'skirmisher' ? 8 : 3, block: null,
-    state: 'idle', target: null, threat: new Map(), nextSwing: 0, cast: null, abilityAt: {}, dead: false, diedAt: 0,
+    state: 'idle', target: null, threat: new Map(), nextSwing: 0, cast: null, abilityAt: {}, dead: false, diedAt: 0, crowd, hits: 0, flankUntil: 0, silencedUntil: 0, fx: [],
     vx: 0, vz: 0, wander: { at: w.time + 2 + w.rng() * 6, x, z }, stuck: 0,
   };
   w.foes.set(id, f);

@@ -138,3 +138,4 @@ body.no-server .online-only { display: none; }
   .me-frame .bars { width: min(190px, 48vw); }
   .tg-frame { left: 12px; transform: none; top: calc(68px + env(safe-area-inset-top)); width: min(260px, 64vw); }
 }
+.float.ab { color: #ffb070; font-size: 14px; font-style: italic; }

@@ -1,3 +1,4 @@
+import { slowAt } from './move.js';
 // Companions (M19, ruling 19): mercenaries now; pets and summons (spec skills, M20+) use the same brain. Pure.
 // The rules the owner set: intelligent, proactively defend the player, never get stuck, never ignore combat, never
 // stack in a pile. So, each step a companion:
@@ -141,7 +142,7 @@ function steer(w, a, tx, tz, speed, dt, blocked = false) {
   if (blocked || !clearLine(w.area, a.x, a.z, tx, tz, a.r * 0.9)) { const n = downhill(w, flowTo(w, tx, tz), a.x, a.z); if (n) { tx = n[0]; tz = n[1]; } }
   let dx = tx - a.x, dz = tz - a.z; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d;
   const [sx, sz] = sep(w, a); dx += sx * 1.6; dz += sz * 1.6;
-  const l = Math.hypot(dx, dz) || 1, step = Math.min(speed * dt, d), ox = a.x, oz = a.z;
+  const l = Math.hypot(dx, dz) || 1, step = Math.min(speed * slowAt(w.area, a.x, a.z) * dt, d), ox = a.x, oz = a.z;
   [a.x, a.z] = resolve(w.area, a.x + dx / l * step, a.z + dz / l * step, a.r);
   if (d > 0.05) a.yaw = Math.atan2(tx - a.x, tz - a.z);
   if (step > 0.01 && Math.hypot(a.x - ox, a.z - oz) < step * 0.2) { if (++a.stuck > 12) { const g = w.rng() * 6.283; [a.x, a.z] = resolve(w.area, a.x + Math.cos(g) * 0.8, a.z + Math.sin(g) * 0.8, a.r); a.stuck = 0; } } else a.stuck = 0;

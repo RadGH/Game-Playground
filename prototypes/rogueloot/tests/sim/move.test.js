@@ -56,3 +56,17 @@ test('a backed-up queue catches up without dropping an input', () => {
   while (w.players.get('p').seq < 8) { step(w); steps++; }
   assert.ok(steps < 8, 'caught up'); assert.ok(Math.abs(w.players.get('p').x - x0 - 8 * WALK_SPEED / 20) < 1e-9);
 });
+test('mud slows whoever walks through it', async () => {
+  const { slowAt, walk } = await import('../../js/sim/move.js');
+  const zone = { surfaces: [{ s: 'mud', circle: [0, 0, 6] }] };
+  const area = { bounds: { x0: -20, z0: -20, x1: 20, z1: 20 }, blockers: [], zone };
+  assert.equal(slowAt(area, 0, 0), 0.7); assert.equal(slowAt(area, 15, 15), 1);
+  const a = { x: -2, z: 0, r: 0.4 }, b = { x: 12, z: 0, r: 0.4 };
+  walk(area, a, 1, 0, 0.5, 5); walk(area, b, 1, 0, 0.5, 5);
+  assert.ok(Math.abs((a.x + 2) - 1.75) < 0.01 && Math.abs((b.x - 12) - 2.5) < 0.01, `${a.x} ${b.x}`);
+});
+test('a dungeon whose whole floor is mud is not slow; only painted patches are', async () => {
+  const { slowAt } = await import('../../js/sim/move.js');
+  const area = { bounds: { x0: -20, z0: -20, x1: 20, z1: 20 }, blockers: [], zone: { base: 'mud', surfaces: [{ s: 'stone', circle: [0, 0, 2] }] } };
+  assert.equal(slowAt(area, 10, 10), 1);
+});

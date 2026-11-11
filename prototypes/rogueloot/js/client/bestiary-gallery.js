@@ -40,7 +40,7 @@ const thumbs = (() => {
   function render(row, camKey) {
     const group = buildMonster(row, { content: data, rank: row.kind === 'rare' ? 'rare' : null });
     animateMonster(group, 'idle', 0.4, 0.016, {});
-    scene.add(group); const fr = frame(camera, group, CAMS[camKey], 1, 1.2); ground.position.set(fr.center.x, 0, fr.center.z); ground.scale.setScalar(Math.max(0.6, fr.r * 0.9));
+    scene.add(group); const fr = frame(camera, group, CAMS[camKey], 1, 1.2); ground.position.set(fr.center.x, 0, fr.center.z); ground.scale.setScalar(Math.max(0.6, fr.r * 1.6));
     renderer.render(scene, camera); scene.remove(group);
     return canvas.toDataURL('image/png');
   }

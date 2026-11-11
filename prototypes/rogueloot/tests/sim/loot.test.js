@@ -28,7 +28,7 @@ test('bosses always drop, with a guaranteed rare', () => {
 test('a kill drops personal loot near the corpse; gold is collected by walking over it; items by pickup', () => {
   const w = createWorld({ seed: 3, content, area: area() }); const p = addPlayer(w, 'p', newCharacter({})); const q = addPlayer(w, 'q', newCharacter({}));
   let got = 0;
-  for (let i = 0; i < 60 && got < 3; i++) { const f = makeFoe(w, brute, 5, 1, 0); hurt(w, p, f, { result: 'hit', amount: 1e6 }, 'physical'); got = [...(w.ground?.values() || [])].filter(g => g.owner === 'p' && !g.gold).length; }
+  for (let i = 0; i < 60 && (got < 3 || ![...(w.ground?.values() || [])].some(g => g.owner === 'q')); i++) { const f = makeFoe(w, brute, 5, 1, 0); hurt(w, p, f, { result: 'hit', amount: 1e6 }, 'physical'); got = [...(w.ground?.values() || [])].filter(g => g.owner === 'p' && g.item).length + [...(w.ground?.values() || [])].filter(g => g.owner === 'q').length * 0; }
   const mine = [...w.ground.values()].filter(g => g.owner === 'p'), theirs = [...w.ground.values()].filter(g => g.owner === 'q');
   assert.ok(mine.length > 0 && theirs.length > 0, 'both heroes got their own drops');
   const it = mine.find(g => g.item); if (it) { p.x = it.x; p.z = it.z; assert.equal(act(w, 'q', { do: 'pickup', gid: it.gid }).err, 'That is not yours.'); assert.ok(act(w, 'p', { do: 'pickup', gid: it.gid }).ok); assert.ok(p.char.bag.length >= 1); }

@@ -46,7 +46,7 @@ function goAndDo(x, z, msg) {
   G.goto = { x, z, msg };
 }
 const heroes = createHeroes({ root: $('#heroes'), onChange: () => {}, items: content.items });
-const sheetUI = createSheetUI({ onSkills: () => skillsUI.toggle(true), potions: content.potions, items: content.items, send: a => G.link?.send({ t: 'act', ...a }), getChar: () => heroes.current() });
+const sheetUI = createSheetUI({ onSkills: () => skillsUI.toggle(true), potions: content.potions, currency: content.currency, items: content.items, send: a => G.link?.send({ t: 'act', ...a }), getChar: () => heroes.current() });
 const skillsUI = createSkillsUI({ content, send: a => G.link?.send({ t: 'act', ...a }), getChar: () => heroes.current() });
 const sendAct = a => G.link?.send({ t: 'act', ...a });
 const townUI = createTownUI({ content, send: sendAct, getChar: () => heroes.current() });
@@ -221,13 +221,18 @@ const worldAt = (x, z, y = 1.6) => { const v = new view.THREE.Vector3(x, y, z).p
 function posOf(id) { const f = foes.get(id); if (f) return [f.x, f.z, (f.group.userData.height || 1.5)]; const a = actors.get(id); return a ? [a.x, a.z, 2] : null; }
 function onEvent(e, now) {
   if (e.k === 'tele') { fx.tele(e, now); return; }
-  if (e.k === 'drop') { ground.add(e); if (e.what === 'item') play(LOOT_SOUND[e.real] || 'loot.normal'); else if (e.what === 'gold') play('loot.common'); return; }
+  if (e.k === 'drop') { ground.add(e); if (e.what === 'shard') play('loot.uncommon'); else if (e.what === 'item') play(LOOT_SOUND[e.real] || 'loot.normal'); else if (e.what === 'gold') play('loot.common'); return; }
   if (e.k === 'gone') { const it = ground.items.get(e.gid); if (it && e.got) { const [x, y] = worldAt(it.x, it.z, 0.6); hud.float(x, y, e.got, 'gold'); } if (it && it.what === 'gold') play('loot.common'); ground.remove(e.gid); return; }
   if (e.k === 'chest') { play('ui.open'); return; }
   if (e.k === 'shop') { townUI.onShop(e); play('ui.open'); return; }
   if (e.k === 'stashed') { townUI.onStashed(e.item); return; }
   if (e.k === 'unstashed') { townUI.onUnstashed(e.uid); return; }
   if (e.k === 'sold') { play('loot.common'); return; }
+  if (e.k === 'crafted') { play('loot.magic'); return; }
+  if (e.k === 'salvaged') { play('ui.click'); return; }
+  if (e.k === 'phase') { banner2(e.name); play('ui.open'); return; }
+  if (e.k === 'enrage') { banner2('Enraged!'); return; }
+  if (e.k === 'burst' || e.k === 'area') { fx.burst?.(e); return; }
   if (e.k === 'waypoint') { banner2(`Waypoint found: ${e.name}`); play('ui.open'); return; }
   if (e.k === 'fability' || e.k === 'fcast') { const at = posOf(e.s); if (at && e.k === 'fability') { const [x, y] = worldAt(at[0], at[1], at[2] + 0.6); hud.float(x, y, e.sk, 'ab'); } return; }
   if (e.k === 'fx' && e.t === G.me) { hud.nope({ slow: 'Slowed!', stun: 'Stunned!', silence: 'Silenced!', dot: 'Poisoned!' }[e.kind] || ''); return; }

@@ -252,3 +252,7 @@ body.no-server .online-only { display: none; }
 .bag.stash { margin-bottom: 6px; }
 .modal[hidden] { display: none; }
 .foe-tag.warded .bar { outline: 2px solid #4ab8ff; }
+.bag .item .cnt { position: absolute; right: 2px; bottom: 0; font: 700 11px Spectral, serif; color: #fff; text-shadow: 0 1px 1px #000; }
+.bag .item.g1 { color: #b8c8c8; } .bag .item.g2 { color: #6cf; } .bag .item.g3 { color: #fc6; } .bag .item.g4 { color: #f6c; }
+.sheet-ui.shaping .bag .item:not(.g1):not(.g2):not(.g3):not(.g4) { outline: 2px dashed #6cf; }
+.lt-shard { color: #6cf; }

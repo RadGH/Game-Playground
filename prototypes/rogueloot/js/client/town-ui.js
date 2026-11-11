@@ -41,10 +41,17 @@ export function createTownUI({ content, send, getChar }) {
       body = `<h2>Stash</h2><p>Shared by every hero on this device. Tap an item to move it.</p>
         <div class="bag stash" style="--w:${STASH_W};--h:${STASH_H}">${st.map(it => { const g = it.base === 'potion' ? { w: 1, h: 1 } : (D.bases[it.base]?.grid || { w: 1, h: 1 }); return `<button class="item ${rarityClass(it)}" data-out="${it.uid}" style="grid-column:${it.pos.x + 1}/span ${g.w};grid-row:${it.pos.y + 1}/span ${g.h}">${glyph(D, it)}</button>`; }).join('')}${cells(STASH_W, STASH_H)}</div>
         <h3>Your bag</h3>${bagList('stash', () => '→ stash')}`;
+    } else if (state.npc === 'crafter') {
+      const C = content.currency, cur = (ch.bag || []).filter(i => i.base === 'shard' || i.base === 'dust');
+      body = `<h2>Crafter</h2><p>Shape items with shards from your bag (select a shard, then tap the item). Here I can turn ${C?.convert?.up?.ratio || 5} shards into one of the next grade, and ${C?.convert?.dustToGlimmer || 20} dust into a Glimmer Shard.</p>
+        <div class="tlist">${cur.map(it => `<button class="trow" data-conv="${it.uid}"><span class="g">${glyph(D, it)}</span><span class="nm">${esc(it.base === 'dust' ? `Shard Dust ×${it.n}` : `${C.grades[it.grade - 1]?.name} ${C.shards.find(x => x.id === it.shard)?.name} ×${it.n}`)}</span><span class="pr">${it.base === 'dust' ? '→ Glimmer' : it.grade < C.grades.length ? `→ ${C.grades[it.grade]?.name} (${C.convert.up.convertGoldPerGrade[it.grade - 1]} gold)` : ''}</span></button>`).join('') || '<p>You carry no shards.</p>'}</div>
+        <h3>Break items for shards</h3>${bagList('salvage', () => 'break')}`;
     } else body = `<h2>${esc(state.npc)}</h2><p>They have nothing for you yet.</p>`;
     root.innerHTML = `<div class="panel town-panel">${body}<div class="btns"><button data-close class="primary">Done</button></div></div>`;
     root.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => send({ do: 'buy', uid: b.dataset.buy }));
     root.querySelectorAll('[data-act="sell"]').forEach(b => b.onclick = () => send({ do: 'sell', uid: b.dataset.uid }));
+    root.querySelectorAll('[data-conv]').forEach(b => b.onclick = () => send({ do: 'convert', uid: b.dataset.conv }));
+    root.querySelectorAll('[data-act="salvage"]').forEach(b => b.onclick = () => { if (confirm('Break it for dust and shards?')) send({ do: 'salvage', uid: b.dataset.uid }); });
     root.querySelectorAll('[data-act="stash"]').forEach(b => b.onclick = () => send({ do: 'stash', uid: b.dataset.uid }));
     root.querySelectorAll('[data-out]').forEach(b => b.onclick = () => { const it = readStash().find(i => i.uid === b.dataset.out); if (it) send({ do: 'unstash', item: it }); });
     root.querySelectorAll('[data-pot]').forEach(b => b.onclick = () => { const [kind, size] = b.dataset.pot.split(':'); send({ do: 'buyPotion', kind, size }); });

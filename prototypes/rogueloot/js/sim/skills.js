@@ -67,12 +67,15 @@ export function castSkill(w, p, sk, targetId, point) {
   if ((row.gcd ?? true) && w.time < p.gcdUntil - 1e-6) return { err: 'Not ready yet.' };
   if ((p.cds[sk.id] || 0) > w.time + 1e-6) return { err: 'Not ready yet.' };
   const cost = costOf(S, R, ch, sk, rank);
+  if (row.weaponOnly === 'ranged' && !p.weapon.ranged) return { err: 'Needs a bow.' };
+  if (row.weaponOnly === 'melee' && p.weapon.ranged) return { err: 'Needs a melee weapon.' };
   if (have(p, cost.kind) < cost.n) return { err: cost.kind === 'rage' ? 'Not enough temper.' : cost.kind === 'energy' ? 'Not enough energy.' : 'Not enough mana.' };
   const reach = row.range > 0 ? row.range : p.weapon.reach;
   let t = null, at = null;
   if (row.target === 'enemy') {
     t = w.foes.get(targetId); if (!t || t.dead) return { err: 'No enemy targeted.' };
     if (gap(p, t) > reach) return { err: 'Too far away.' };
+    if (row.cond === 'behind') { const back = Math.atan2(p.x - t.x, p.z - t.z) - t.yaw, a = Math.abs(((back + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI); if (a < (120 * Math.PI / 180)) return { err: 'Get behind it.' }; }
     p.target = t.id;
   } else if (row.target === 'ally') {
     t = w.players.get(targetId); if (!t || (t.dead && !row.effects?.some(e => e.do === 'revive'))) t = p;
@@ -82,17 +85,19 @@ export function castSkill(w, p, sk, targetId, point) {
     at = point && Number.isFinite(point.x) ? { x: point.x, z: point.z } : f && !f.dead ? { x: f.x, z: f.z } : { x: p.x + Math.sin(p.yaw) * 6, z: p.z + Math.cos(p.yaw) * 6 };
     if (Math.hypot(at.x - p.x, at.z - p.z) > (row.range || 25) + 1) return { err: 'Too far away.' };
   } else t = p;
-  spend(p, cost.kind, cost.n);
+  let extra = 0;
+  if (row.spendAll) { extra = Math.max(0, have(p, cost.kind) - cost.n); spend(p, cost.kind, cost.n + extra); } else spend(p, cost.kind, cost.n);
+  const extraMult = row.perResourceSpent?.mult ? extra * row.perResourceSpent.mult : 0;
   if (row.gcd ?? true) p.gcdUntil = w.time + GCD;
   if (row.cd) p.cds[sk.id] = w.time + row.cd * (1 - Math.min(40, p.st.cooldownReduction || 0) / 100);
   if (t && t !== p) p.yaw = Math.atan2(t.x - p.x, t.z - p.z); else if (at) p.yaw = Math.atan2(at.x - p.x, at.z - p.z);
   const castT = (row.cast || 0) / (1 + (p.st.castSpeed || 0) / 100 + fxPct(p, 'castSpeed') / 100);
   if (castT > 0 || row.channel) {
-    p.cast = { skill: sk.id, rank, target: t?.id ?? null, at, start: w.time, end: w.time + (castT || row.channel), channel: !castT && row.channel ? row.channel : 0, ticks: 0 };
+    p.cast = { skill: sk.id, rank, extraMult, target: t?.id ?? null, at, start: w.time, end: w.time + (castT || row.channel), channel: !castT && row.channel ? row.channel : 0, ticks: 0 };
     w.events.push({ k: 'cast', s: p.id, sk: sk.id, t: castT || row.channel, ch: !castT && !!row.channel });
     return { ok: true };
   }
-  run(w, p, sk, rank, t, at);
+  run(w, p, sk, rank, t, at, false, extraMult);
   if (row.effects?.some(e => e.do === 'weapon') && row.target === 'enemy') p.autoOn = true;
   return { ok: true };
 }
@@ -109,14 +114,14 @@ export function stepSkillCast(w, p) {
   p.cast = null;
   if (sk.target === 'enemy' && (!t || t.dead)) return;
   if (sk.target === 'enemy' && gap(p, t) > (sk.range > 0 ? sk.range : p.weapon.reach) + 2) { w.events.push({ k: 'cancel', s: p.id, why: 'range' }); return; }
-  run(w, p, sk, c.rank, t, c.at);
+  run(w, p, sk, c.rank, t, c.at, false, c.extraMult || 0);
 }
 
 // ---- effects ----------------------------------------------------------------------------------------------------------
-function run(w, p, sk, rank, t, at, tick = false) {
+function run(w, p, sk, rank, t, at, tick = false, extraMult = 0) {
   const row = atRank(sk, rank), syn = synergyOf(w.content.skills, p.char, sk.id);
   p.lastFight = w.time;
-  for (const e of row.effects || []) apply(w, p, e, t, at, { sk, syn, rank, tick, row });
+  for (const e of row.effects || []) apply(w, p, e, t, at, { sk, syn, rank, tick, row, extraMult, crowd: 0 });
   w.events.push({ k: 'skill', s: p.id, sk: sk.id, t: t?.id, x: at?.x, z: at?.z });
 }
 const HELPFUL = new Set(['heal', 'hot', 'shield', 'buff', 'cleanse', 'revive']);
@@ -124,8 +129,10 @@ function apply(w, p, e, t, at, ctx) {
   const L = p.level, sp = (p.st.spellPower || 1) * (1 + fxPct(p, 'damage') / 100), hp = (p.st.healPower || 1);
   const base = b => b ? (b[0] + b[1] * L) : 0;
   switch (e.do) {
-    case 'weapon': return t && t.team === 'foe' && !t.dead && weaponBlow(w, p, t, e.mult * ctx.syn.damage, ctx);
-    case 'damage': return t && t.team === 'foe' && !t.dead && spellHit(w, p, t, base(e.base) * sp * ctx.syn.damage, e.type || 'storm', ctx);
+    case 'weapon': return t && t.team === 'foe' && !t.dead && weaponBlow(w, p, t, (e.mult + (ctx.extraMult || 0) + (ctx.crowd || 0)) * ctx.syn.damage * lowHp(e, t), ctx);
+    case 'damage': return t && t.team === 'foe' && !t.dead && spellHit(w, p, t, base(e.base) * sp * ctx.syn.damage * lowHp(e, t) * (1 + (ctx.crowd || 0)) * perDot(e, t), e.type || 'storm', ctx);
+    case 'coat': addFx(w, p, { id: 'coat:' + ctx.sk.id, kind: 'coat', type: e.type || 'poison', per: base(e.base) * sp * ctx.syn.damage, dot: e.secs || 6, secs: e.duration || 20, src: p.id }); return;
+    case 'zone': { w.zones ||= []; w.zones.push({ owner: p.id, sk: ctx.sk.id, shape: e.shape || 'circle', x: (at || t || p).x, z: (at || t || p).z, size: (e.size || 4) * ctx.syn.radius, until: w.time + (e.secs || 6) * ctx.syn.duration, next: w.time, tick: e.tick || 1, effects: e.effects || [], ctx: { ...ctx, tick: true } }); w.events.push({ k: 'area', s: p.id, shape: 'circle', x: +(at || t || p).x.toFixed(2), z: +(at || t || p).z.toFixed(2), r: (e.size || 4), zone: e.secs || 6, help: (e.effects || []).every(x => HELPFUL.has(x.do)) || undefined }); return; }
     case 'bolt': if (t && !t.dead) { w.shots.push({ id: 's' + (w.nextId++), from: p.id, to: t.id, x: p.x, z: p.z, speed: e.speed || 24, type: e.type || 'storm', amount: base(e.base) * sp * ctx.syn.damage * markOf(t), spell: (e.type || 'storm') !== 'physical' }); w.events.push({ k: 'shoot', s: p.id, t: t.id, ty: e.type }); } return;
     case 'area': {
       const helpful = (e.effects || []).every(x => HELPFUL.has(x.do));
@@ -135,15 +142,16 @@ function apply(w, p, e, t, at, ctx) {
       const size = (e.size || 4) * ctx.syn.radius, tele = { shape: e.shape, size, width: e.width, angle: e.angle };
       const from = e.at === 'self' ? p : centre;
       const pool = helpful ? [...w.players.values()].filter(x => !x.dead) : [...w.foes.values()].filter(x => !x.dead);
-      const hit = pool.filter(x => inside(e.shape === 'circle' ? 'circle' : e.shape, from, e.shape === 'circle' ? { x: centre.x, z: centre.z } : aim, tele, size, x));
+      let hit = pool.filter(x => inside(e.shape === 'circle' ? 'circle' : e.shape, from, e.shape === 'circle' ? { x: centre.x, z: centre.z } : aim, tele, size, x));
       if (!ctx.tick || ctx.tick && hit.length) w.events.push({ k: 'area', s: p.id, shape: e.shape, x: +centre.x.toFixed(2), z: +centre.z.toFixed(2), r: size, yaw: +aim.yaw.toFixed(2), ang: e.angle, w: e.width, help: helpful || undefined });
-      for (const x of hit) for (const inner of e.effects || []) apply(w, p, inner, x, at, { ...ctx, aoe: true });
+      const crowd = e.perTargetHit && !helpful ? Math.min(e.perTargetHit.max ?? 0.4, (e.perTargetHit.mult || 0.08) * Math.max(0, hit.length - 1)) : 0;
+      for (const x of hit) for (const inner of e.effects || []) apply(w, p, inner, x, at, { ...ctx, aoe: true, crowd });
       return;
     }
     case 'dot': if (t && !t.dead) addFx(w, t, { id: ctx.sk.id + ':dot', kind: 'dot', per: base(e.base) * sp * ctx.syn.damage, type: e.type || 'poison', secs: (e.secs || 5) * ctx.syn.duration, src: p.id }); return;
-    case 'heal': return t && !t.dead && healTarget(w, p, t, base(e.base) * hp * ctx.syn.heal);
+    case 'heal': { const who = e.who === 'self' ? p : t; return who && !who.dead && healTarget(w, p, who, base(e.base) * hp * ctx.syn.heal); }
     case 'hot': if (t && !t.dead) addFx(w, t, { id: ctx.sk.id + ':hot', kind: 'hot', per: base(e.base) * hp * ctx.syn.heal, secs: (e.secs || 8) * ctx.syn.duration, src: p.id }); return;
-    case 'shield': if (t && !t.dead) addFx(w, t, { id: ctx.sk.id + ':shield', kind: 'shield', left: base(e.base) * hp * ctx.syn.heal, secs: e.secs || 8, src: p.id }); return;
+    case 'shield': if (t && !t.dead) addFx(w, t, { id: ctx.sk.id + ':shield', kind: 'shield', left: base(e.base) * hp * ctx.syn.heal, secs: e.secs || 8, src: p.id, thorns: e.thorns ? { type: e.thorns.type || 'storm', n: base(e.thorns.base) * sp } : undefined }); return;
     case 'buff': { const who = e.who === 'party' ? [...w.players.values()].filter(x => !x.dead && dist(x, p) < 30) : [t && t.team === 'hero' ? t : p]; for (const x of who) addFx(w, x, { id: ctx.sk.id + ':' + e.stat, kind: 'buff', stat: e.stat, pct: e.pct, secs: (e.secs || 10) * ctx.syn.duration, src: p.id }); return; }
     case 'debuff': if (t && !t.dead && t.team === 'foe') { addFx(w, t, { id: ctx.sk.id + ':' + e.kind, kind: e.kind === 'armourDown' || e.kind === 'damageDown' || e.kind === 'weaken' ? 'buff' : e.kind, stat: e.kind === 'armourDown' ? 'armour' : 'damage', pct: e.kind === 'armourDown' || e.kind === 'damageDown' || e.kind === 'weaken' ? -(e.pct || 15) : e.pct, secs: e.secs || 3, src: p.id }); if (e.kind === 'silence') t.silencedUntil = Math.max(t.silencedUntil || 0, w.time + (e.secs || 2)); if (e.kind === 'stun' && t.cast?.interruptible !== false) t.cast = null; aggroOn(w, t, p, 5); } return;
     case 'taunt': if (t && t.team === 'foe' && !t.dead) { tauntTable(t.threat, p.id); t.target = p.id; if (t.state === 'idle' || t.state === 'wander') t.state = 'chase'; w.events.push({ k: 'taunt', s: p.id, t: t.id }); } return;
@@ -154,9 +162,23 @@ function apply(w, p, e, t, at, ctx) {
     case 'cleanse': if (t?.fx) t.fx = t.fx.filter(f => !['slow', 'stun', 'dot', 'root', 'silence'].includes(f.kind)); return;
     case 'revive': if (t && t.dead && w.time - (p.lastFight || -99) > 5) { t.dead = false; t.hp = Math.round(t.maxHp * (e.hpPct || 40) / 100); w.events.push({ k: 'revive', s: p.id, t: t.id }); } return;
     case 'mark': if (t && !t.dead) addFx(w, t, { id: ctx.sk.id + ':mark', kind: 'mark', pct: e.pct || 10, secs: e.secs || 8, src: p.id }); return;
-    case 'summon': summon(w, p.id, e); return;
+    case 'summon': summon(w, p.id, { ...e, dmgMult: (e.dmgMult || 0.6) * ctx.syn.damage }); return;
     case 'stance': p.fx = (p.fx || []).filter(f => f.kind !== 'stance'); addFx(w, p, { id: 'stance:' + e.id, kind: 'stance', stats: e.stats || {}, secs: 1e6, src: p.id }); return;
   }
+}
+const lowHp = (e, t) => e.cond?.targetHpBelow && t.hp / t.maxHp < e.cond.targetHpBelow ? (e.cond.mult || 1.5) : 1;
+const perDot = (e, t) => e.perDot ? 1 + Math.min(e.perDot.max ?? 1, (e.perDot.mult || 0.25) * (t.fx || []).filter(f => f.kind === 'dot').length) : 1;
+/** Lasting ground zones (Sanctify, Thunderhead…): apply their inner effects to whoever stands inside, each tick. */
+export function stepZones(w) {
+  if (!w.zones?.length) return;
+  for (const z of w.zones) {
+    if (w.time < z.next) continue; z.next = w.time + z.tick;
+    const p = w.players.get(z.owner); if (!p) { z.until = 0; continue; }
+    const helpful = z.effects.every(x => HELPFUL.has(x.do));
+    const pool = helpful ? [...w.players.values(), ...(w.allies?.values() || [])] : [...w.foes.values()];
+    for (const x of pool) if (!x.dead && Math.hypot(x.x - z.x, x.z - z.z) <= z.size + (x.r || 0) * 0.5) for (const inner of z.effects) apply(w, p, inner, x, z, z.ctx);
+  }
+  w.zones = w.zones.filter(z => z.until > w.time);
 }
 /** Sum of a buff stat's percent on an actor (buffs, stances, debuffs written as negative). */
 export function fxPct(a, stat) { let k = 0; for (const f of a.fx || []) { if (f.kind === 'buff' && f.stat === stat) k += f.pct; if (f.kind === 'stance' && f.stats?.[stat]) k += f.stats[stat]; } return k; }

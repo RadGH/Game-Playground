@@ -15,7 +15,7 @@ const atLevel = L => { const c = gainXp(newCharacter({}), xpAtLevel(L)); delete 
 const run = (w, s) => { for (let i = 0; i < s / DT; i++) step(w); };
 
 test('every Path skill uses only the engine vocabulary and its prerequisites exist', () => {
-  const ok = new Set(['weapon', 'damage', 'bolt', 'area', 'dot', 'heal', 'hot', 'shield', 'buff', 'debuff', 'taunt', 'interrupt', 'dash', 'pull', 'resource', 'cleanse', 'revive', 'mark', 'stance', 'summon']);
+  const ok = new Set(['weapon', 'damage', 'bolt', 'area', 'dot', 'heal', 'hot', 'shield', 'buff', 'debuff', 'taunt', 'interrupt', 'dash', 'pull', 'resource', 'cleanse', 'revive', 'mark', 'stance', 'summon', 'coat', 'zone']);
   const walk = es => { for (const e of es || []) { assert.ok(ok.has(e.do), `unknown effect ${e.do}`); walk(e.effects); } };
   for (const s of Object.values(content.skills)) { walk(s.effects); for (const p of s.prereq || []) assert.ok(content.skills[p], `${s.id} needs ${p}`); }
   assert.equal(Object.keys(content.paths).length, 4);
@@ -49,8 +49,11 @@ for (const path of ['fighter', 'rogue', 'mage', 'healer']) test(`${path}: every 
     p.cast = null; p.gcdUntil = 0; p.cds = {}; p.rage = 100; p.energy = 100; p.mana = 1e5; p.x = 0; p.z = 0; p.dead = false;
     foes[0].cast = { name: 'x', start: 0, end: 99, interruptible: true, ab: {} };
     const tgt = s.target === 'ally' ? 'a' : foes[0].id;
+    if (s.cond === 'behind') foes[0].yaw = Math.atan2(-foes[0].x, -foes[0].z) + Math.PI;     // face away so we stand behind it
+    if (s.weaponOnly === 'ranged') p.weapon = { ...p.weapon, ranged: true, reach: 24 };
     const r = act(w, 'p', { do: 'use', skill: s.id, target: tgt, at: { x: 2, z: 0 } });
     assert.ok(r.ok, `${s.id}: ${r.err}`);
+    if (s.weaponOnly) p.weapon = { ...p.weapon, ranged: false, reach: 1.9 };
     const hp0 = foes.map(f => f.hp), aHp = ally.hp;
     run(w, Math.max(0.2, (s.cast || 0) + (s.channel || 0) + 1.2));
     const ev = snapshot(w).events.filter(e => e.s === 'p');
@@ -89,4 +92,17 @@ for (const spec of ['vanguard', 'ranger', 'pyromancer', 'cleric', 'paladin', 'sp
     assert.ok(r.ok, `${s.id}: ${r.err}`);
     run(w, Math.max(0.2, (s.cast || 0) + (s.channel || 0) + 1));
   }
+});
+test('wishes made real: behind-only, spend-all, coat, lasting zones', () => {
+  const w = createWorld({ seed: 21, content, area: area() });
+  const r = addPlayer(w, 'r', { ...atLevel(10), path: 'rogue', skills: { rogue_backstab: 1, rogue_notch: 1, rogue_poison_coat: 1 } }); r.energy = 100;
+  const f = makeFoe(w, brute, 10, 1.5, 0); f.yaw = Math.atan2(r.x - f.x, r.z - f.z);              // facing the rogue
+  assert.equal(act(w, 'r', { do: 'use', skill: 'rogue_backstab', target: f.id }).err, 'Get behind it.');
+  assert.ok(act(w, 'r', { do: 'use', skill: 'rogue_poison_coat', target: 'r' }).ok); assert.ok(r.fx.some(x => x.kind === 'coat'));
+  const fi = addPlayer(w, 'f', { ...atLevel(10), path: 'fighter', skills: { fighter_breaker_blow: 1, fighter_rend: 1, fighter_cleave: 1 } }); fi.rage = 100; fi.x = 0; fi.z = 1;
+  assert.ok(act(w, 'f', { do: 'use', skill: 'fighter_breaker_blow', target: f.id }).ok); assert.ok(fi.rage < 20, 'the whole bar went (the blow earns a little back)');
+  const m = addPlayer(w, 'm', { ...atLevel(10), path: 'mage', skills: { mage_thunderhead: 1, mage_storm_lance: 1 } }); m.mana = m.maxMana = 999;
+  const g = makeFoe(w, brute, 10, 6, 6); const hp = g.hp;
+  assert.ok(act(w, 'm', { do: 'use', skill: 'mage_thunderhead', target: g.id, at: { x: 6, z: 6 } }).ok);
+  run(w, 3.5); assert.ok(g.hp < hp - 1, 'the storm zone kept hitting');
 });

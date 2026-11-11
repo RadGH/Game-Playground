@@ -25,6 +25,7 @@ import { randomLook } from '../../../knockabout/js/client/look.js';
 import { makeRng, hashStr } from '../sim/rng.js';
 import { createGround } from './ground.js';
 import { play, LOOT_SOUND, soundFor, ambience, setVolume, getVolume } from './sound.js';
+import { maybeRate, tally } from './rate.js';
 import { loadContentAsync } from '../sim/content.js';
 import { cleanCode } from '../net/protocol.js';
 import { qrSvg, joinUrl } from '../../../tumblefair/js/client/qr.js';
@@ -166,6 +167,9 @@ setInterval(() => { if (G.me && G.link?.kind === 'online' && G.link.alive) G.lin
 
 /** Draw an area (on joining, and every time the sim moves you to another one). */
 function showArea(areaId, seed) {
+  // leaving a zone or dungeon for the first time: ask how it was (once per place per device)
+  const prev = G.area; if (prev?.zone && prev.id !== areaId && prev.id !== 'brightwater' && prev.id !== 'proving_meadow') maybeRate(prev.id, prev.name, { level: heroes.current()?.level, players: G.roster?.size || 1 });
+  tally('zone', { z: areaId });
   G.area = content.zones?.[areaId] ? buildArea(content.zones[areaId]) : testField(seed);
   if (G.areaGroup) view.scene.remove(G.areaGroup);
   G.areaGroup = G.area.zone ? buildZoneView(view, G.area, { quality }) : buildTestArea(view, G.area);
@@ -179,6 +183,7 @@ function showArea(areaId, seed) {
   for (const m of G.area.markers || []) if (m.kind === 'npc') { const rng = makeRng(hashStr(m.id + ':' + areaId)); const a = actors.add('npc:' + m.id, { name: m.label || m.id, look: randomLook(rng) }); a.x = m.x; a.z = m.z; a.yaw = Math.atan2((G.area.spawn.x - m.x), (G.area.spawn.z - m.z)); a.npc = true; }
 }
 function enterGame(m) {
+  tally('play', { solo: G.link?.kind === 'solo' ? 1 : 0 });
   if (G.retry) { clearInterval(G.retry); G.retry = null; banner(null); }
   const again = G.me === m.you && G.area;
   G.me = m.you; G.code = G.link.kind === 'online' ? m.code : null; G.host = m.host; G.pending = [];
@@ -258,6 +263,7 @@ function onEvent(e, now) {
   if (e.k === 'quest-done') { banner2(`Quest complete: ${e.name}`); play('loot.rare'); return; }
   if (e.k === 'quest-new') { setTimeout(() => showQuest(e.name, e.text), 2400); return; }
   if (e.k === 'quest-progress') { hud.nope(`${e.n} / ${e.of}`); return; }
+  if (e.k === 'die' && foes.get(e.t)?.rk === 'boss') { const f = foes.get(e.t); setTimeout(() => maybeRate('boss_' + (content.monsters[[...Object.keys(content.monsters)].find(k => content.monsters[k].name === f.name)]?.id || 'boss'), f.name, { level: heroes.current()?.level }), 3000); }
   if (e.k === 'phase') { banner2(e.name); play('ui.open'); return; }
   if (e.k === 'enrage') { banner2('Enraged!'); return; }
   if (e.k === 'burst' || e.k === 'area') { fx.burst?.(e); return; }
@@ -276,7 +282,7 @@ function onEvent(e, now) {
   else if (e.k === 'swing') { const f = foes.get(e.s); if (f) f.swingAt = now; else actors.get(e.s)?.swing?.(); }
   else if (e.k === 'drink' && e.t === G.me) { const a = actors.get(G.me); if (a) { const [x, y] = worldAt(a.x, a.z, 2.2); hud.float(x, y, e.kind === 'mana' ? '💧' : '❤', e.kind === 'mana' ? 'xp' : 'heal'); } }
   else if (e.k === 'xp' && e.t === G.me) { const a = actors.get(G.me); if (a) { const [x, y] = worldAt(a.x, a.z, 2.3); hud.float(x, y - 20, `+${e.n} xp`, 'xp'); } }
-  else if (e.k === 'level' && e.t === G.me) banner2(`Level ${e.lvl}!`);
+  else if (e.k === 'level' && e.t === G.me) { banner2(`Level ${e.lvl}!`); tally('level', { l: e.lvl }); }
   else if (e.k === 'interrupt') { const at = posOf(e.t); if (at) { const [x, y] = worldAt(at[0], at[1], at[2] + 0.4); hud.float(x, y, 'Interrupted!', 'int'); } }
   else if (e.k === 'die' && e.t === G.target && foes.get(e.t)) { /* keep the target until it fades so the last number reads */ }
 }

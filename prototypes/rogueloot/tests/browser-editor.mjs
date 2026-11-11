@@ -1,0 +1,23 @@
+// Zone editor check: opens Proving Meadow, places a prop, a spawn and a water shape, undoes one, runs Check.
+import { chromium } from 'playwright';
+const SP = process.argv[2];
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1280, height: 760 } });
+const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+await p.goto('http://localhost:8581/prototypes/rogueloot/editor.html');
+await p.waitForFunction(() => window.editor?.zone, null, { timeout: 20000 }); await p.waitForTimeout(800);
+const n0 = await p.evaluate(() => editor.zone.props.length);
+const box = await p.locator('#view').boundingBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+await p.keyboard.press('2'); await p.click('[data-prop="boulder"]'); await p.mouse.click(cx + 120, cy - 60);
+await p.keyboard.press('8'); await p.mouse.click(cx - 150, cy + 40);
+await p.keyboard.press('5'); for (const [dx, dy] of [[200, 120], [260, 120], [260, 180], [200, 180]]) await p.mouse.click(cx + dx, cy + dy); await p.keyboard.press('Enter');
+await p.waitForTimeout(300);
+const after = await p.evaluate(() => ({ props: editor.zone.props.length, spawns: editor.zone.spawns.length, water: editor.zone.water.length }));
+await p.keyboard.press('Control+z'); await p.waitForTimeout(200);
+const undone = await p.evaluate(() => editor.zone.water.length);
+await p.click('#check'); await p.waitForTimeout(300);
+const check = await p.locator('#check-out h3').textContent();
+await p.screenshot({ path: SP + '/editor.png' });
+console.log('props', n0, '->', after.props, '· spawns', after.spawns, '· water', after.water, '-> undo ->', undone, '·', check);
+console.log('errors', errs.length, errs.slice(0, 3));
+await b.close();

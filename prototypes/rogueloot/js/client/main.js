@@ -72,7 +72,8 @@ function start(link, first) {
   G.link = link; link.on = onMessage;
   link.ready.then(() => link.send(first)).catch(e => titleMsg(e.message));
 }
-$('#solo').onclick = () => start(openSolo(), { t: 'create', character: character() });
+const wantZone = new URLSearchParams(location.search).get('zone');
+$('#solo').onclick = () => start(openSolo(), { t: 'create', character: character(), ...(wantZone ? { zone: wantZone } : {}) });
 $('#host').onclick = () => start(online(), { t: 'create', public: $('#host-public').checked, character: character() });
 $('#join').onclick = () => { const code = cleanCode($('#code').value); if (code.length !== 4) return titleMsg('Type the 4-letter code.'); start(online(), { t: 'join', code, character: character() }); };
 $('#code').addEventListener('keydown', e => { if (e.key === 'Enter') $('#join').click(); });

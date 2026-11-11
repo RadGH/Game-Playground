@@ -22,9 +22,10 @@ export function createHub({ now = () => Date.now(), build = 'dev', seed = Date.n
   const rand = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
   const token = () => { let t = ''; for (let i = 0; i < 24; i++) t += 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(rand() * 36)]; return t; };
 
-  function makeRoom(isPublic) {
+  function makeRoom(isPublic, zone = null) {
     const code = newCode(rand, c => rooms.has(c)); if (!code) return null;
-    const room = { code, world: World.createWorld({ seed: (rand() * 2 ** 31) >>> 0, content }), seats: new Map(), host: null, made: now(), public: !!isPublic, banned: new Set(), emptySince: null };
+    const z = zone && content?.zones?.[zone] ? zone : null;           // only zones the game has
+    const room = { code, world: World.createWorld({ seed: (rand() * 2 ** 31) >>> 0, content, zone: z }), seats: new Map(), host: null, made: now(), public: !!isPublic, banned: new Set(), emptySince: null };
     rooms.set(code, room); log('room', { code, public: room.public });
     return room;
   }
@@ -104,7 +105,7 @@ export function createHub({ now = () => Date.now(), build = 'dev', seed = Date.n
       switch (msg.t) {
         case 'create': {
           if (rooms.size >= maxRooms) return send({ t: 'err', code: 'busy', msg: 'The server is full right now. Try again soon.' });
-          const r = makeRoom(msg.public); if (r) enter(r, msg.character); return;
+          const r = makeRoom(msg.public, typeof msg.zone === 'string' ? msg.zone : null); if (r) enter(r, msg.character); return;
         }
         case 'join': { const r = rooms.get(cleanCode(msg.code)); if (!r) return send({ t: 'err', code: 'nocode', msg: 'No game with that code. It may have ended.' }); return enter(r, msg.character); }
         case 'list': return send({ t: 'list', rooms: publicList() });

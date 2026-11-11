@@ -5,6 +5,7 @@ import { itemName } from '../rules/items.js';
 import { sellPrice } from '../rules/loot.js';
 import { fits, findSpot } from '../rules/bag.js';
 import { hirePrice, revivePrice } from '../sim/mercs.js';
+import { respecPointsCost, respecSpecCost } from '../sim/skills.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const STASH_KEY = 'rogueloot.stash.v1', STASH_W = 10, STASH_H = 8;
@@ -56,10 +57,17 @@ export function createTownUI({ content, send, getChar }) {
           <button data-dismiss>Let ${esc(m.name)} go</button>` : `<p>Hire a companion who fights beside you, grows with you and wears what you give them. One at a time.</p>
           <label class="row">Name (optional) <input class="mname" maxlength="16" placeholder="${esc(M.names[0])}"></label>
           <div class="tlist">${Object.entries(M.kinds).map(([id, k]) => `<button class="trow" data-hire="${id}"><span class="g">${id === 'shieldbearer' ? '🛡' : id === 'archer' ? '🏹' : '🔥'}</span><span class="nm"><b>${esc(k.name)}</b><br><small>${esc(k.blurb)}</small></span><span class="pr ${hirePrice(M, id, ch.level) > (ch.gold || 0) ? 'bad' : ''}">${hirePrice(M, id, ch.level)}</span></button>`).join('')}</div>`}`;
+    } else if (state.npc === 'trainer') {
+      const others = Object.entries(content.specs || {}).filter(([id, sp]) => (sp.paths || []).includes(ch.path) && id !== ch.spec);
+      body = `<h2>Trainer</h2><span class="gold">🪙 ${ch.gold || 0} gold</span>
+        <h3>Unlearn your skills</h3><p>Every point you spent comes back to spend again (your Path's first skills stay).</p><button class="primary" data-respec-points>Unlearn everything: ${respecPointsCost(ch.level)} gold</button>
+        ${ch.spec && others.length ? `<h3>Change specialization</h3><p>Leave the ${esc(content.specs[ch.spec]?.name)} for another; your points come back too.</p><div class="tlist">${others.map(([id, sp]) => `<button class="trow" data-respec-spec="${id}"><span class="g">✦</span><span class="nm">${esc(sp.name)}</span><span class="pr ${respecSpecCost(ch.level) > (ch.gold || 0) ? 'bad' : ''}">${respecSpecCost(ch.level)}</span></button>`).join('')}</div>` : ch.path ? '<p>You choose a specialization at level 10.</p>' : ''}`;
     } else body = `<h2>${esc(state.npc)}</h2><p>They have nothing for you yet.</p>`;
     root.innerHTML = `<div class="panel town-panel">${body}<div class="btns"><button data-close class="primary">Done</button></div></div>`;
     root.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => send({ do: 'buy', uid: b.dataset.buy }));
     root.querySelectorAll('[data-act="sell"]').forEach(b => b.onclick = () => send({ do: 'sell', uid: b.dataset.uid }));
+    root.querySelector('[data-respec-points]')?.addEventListener('click', () => { if (confirm('Unlearn every skill point?')) send({ do: 'respec', op: 'points' }); });
+    root.querySelectorAll('[data-respec-spec]').forEach(b => b.onclick = () => { if (confirm(`Become a ${content.specs[b.dataset.respecSpec].name} instead?`)) send({ do: 'respec', op: 'spec', spec: b.dataset.respecSpec }); });
     root.querySelectorAll('[data-hire]').forEach(b => b.onclick = () => send({ do: 'merc', op: 'hire', kind: b.dataset.hire, name: root.querySelector('.mname')?.value || '' }));
     root.querySelector('[data-revive]')?.addEventListener('click', () => send({ do: 'merc', op: 'revive' }));
     root.querySelector('[data-dismiss]')?.addEventListener('click', () => { if (confirm('Let them go? Their gear comes back to your bag.')) send({ do: 'merc', op: 'dismiss' }); });

@@ -178,9 +178,8 @@ gullhawk flight on the hedgerow — and 2 rat swarms), 8 chests (4 crates, 3 che
 
 ## For the programmer
 
-- **The editor and the game page are currently broken for every zone**: `js/client/zone-view.js` line 61 reads
-  `under` four lines before its `const` (an uncommitted underground-lighting edit) — "Cannot access 'under' before
-  initialization". Not mine to touch; move the `const under` above the `lit` line.
+- While these were being built the editor and game page crashed for every zone ("Cannot access 'under' before
+  initialization" in `js/client/zone-view.js`); commit d45b59c4 fixed it. Mentioned so nobody blames the data.
 - `tools/zone-check.mjs` is lenient (anything within 2–3 m counts as reached). Worth adding: every cell of a `path`
   surface reachable, patrol route legs free of water, props on roads.
 - **Spawn fields the sim does not read yet** (left in the data on purpose, named after the bestiary's vocabulary):

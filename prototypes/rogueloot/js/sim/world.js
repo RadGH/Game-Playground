@@ -18,7 +18,7 @@ import { mercAct } from './mercs.js';
 import { inventoryAct } from './inventory.js';
 import { townAct } from './town.js';
 import { craftAct } from './craft.js';
-import { pickPath, learn, setBar, resourceOf } from './skills.js';
+import { pickPath, learn, setBar, resourceOf, pickSpec, respec } from './skills.js';
 import { refreshHero } from './actors.js';
 import { stepLoot, pickup, openChest, placeChests } from './loot.js';
 
@@ -77,6 +77,8 @@ export function act(w, id, a) {
   switch (a.do) {
     case 'use': return useSkill(w, p, String(a.skill || ''), a.target ?? p.target, a.at && Number.isFinite(a.at.x) && Number.isFinite(a.at.z) ? { x: +a.at.x, z: +a.at.z } : null);
     case 'path': { const r = pickPath(w, p, String(a.path || '')); if (r.ok) { w.charDirty.add(p.id); refreshHero(w, p); initResource(w, p); } return r; }
+    case 'spec': { const r = pickSpec(w, p, String(a.spec || '')); if (r.ok) { w.charDirty.add(p.id); refreshHero(w, p); } return r; }
+    case 'respec': { const r = respec(w, p, a); if (r.ok) { w.charDirty.add(p.id); refreshHero(w, p); } return r; }
     case 'learn': { const r = learn(w, p, String(a.skill || '')); if (r.ok) { w.charDirty.add(p.id); refreshHero(w, p); } return r; }
     case 'bar': { const r = setBar(w, p, a.i | 0, a.skill ? String(a.skill) : null); if (r.ok) w.charDirty.add(p.id); return r; }
     case 'target': return setTarget(w, p, a.target ?? null);

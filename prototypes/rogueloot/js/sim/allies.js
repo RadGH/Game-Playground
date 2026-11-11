@@ -23,15 +23,33 @@ export function allyStats(w, spec, level) {
   for (const it of Object.values(spec.equip || {})) { if (!it || !D?.bases?.[it.base]) continue; const b = D.bases[it.base]; if (b.damage) wdps = Math.max(wdps, (b.damage.min + b.damage.max) / 2 * b.damage.speed); if (b.armour) armour += b.armour; }
   return { maxHp: Math.round(base * (K.hpMult || 1)), dmg: +(wdps * (K.attackSecs || 2) * (K.dmgMult || 1)).toFixed(1), armour: Math.round(armour), range: K.range || 2, speed: K.speed || 4.4, attackSecs: K.attackSecs || 2, skills: K.skills || [], role: K.role || 'melee', type: K.type || 'physical', name: spec.name || K.name };
 }
-export function spawnAlly(w, owner, spec, kind = 'merc') {
+export function spawnAlly(w, owner, spec, kind = 'merc', idOverride = null) {
   const p = w.players.get(owner); if (!p) return null;
   w.allies ||= new Map();
-  const id = allyId(owner, kind), s = allyStats(w, spec, p.level);
+  const id = idOverride || allyId(owner, kind), s = allyStats(w, spec, p.level);
   const a = { id, kind: 'ally', akind: kind, team: 'hero', owner, name: s.name, look: spec.look || null, level: p.level, mercKind: spec.kind,
     x: p.x + 1.5, z: p.z + 1.5, yaw: p.yaw, r: 0.42, speed: s.speed, hp: s.maxHp, maxHp: s.maxHp, dmg: s.dmg, armour: s.armour, resists: {}, crit: 5, dodge: 4, block: null,
     range: s.range, attackSecs: s.attackSecs, skills: s.skills, role: s.role, dtype: s.type, cds: {}, fx: [], target: null, nextSwing: 0, dead: false, stuck: 0, moving: false, lastFight: -99 };
   w.allies.set(id, a);
   return a;
+}
+/** A spec's pet or minion (the skill engine's `summon` effect). Caps (ruling 35): one pet; minions up to MAX_MINIONS
+ *  (the oldest goes when a new one comes). `secs` 0 = stays until it dies or is called again. */
+export const MAX_MINIONS = 8;
+export function summon(w, owner, e) {
+  const p = w.players.get(owner); if (!p) return [];
+  w.allies ||= new Map();
+  const def = { hpMult: e.hpMult || 0.6, dmgMult: e.dmgMult || 0.6, role: e.role || 'melee', skills: e.skills || [], armour: 6, armourPerLevel: 3, range: e.role === 'ranged' || e.role === 'caster' ? 11 : 1.7, speed: 4.8, attackSecs: 1.8, type: e.type || 'physical' };
+  const made = [];
+  if ((e.kind || 'minion') === 'pet') { const id = `a:pet:${owner}`; w.allies.delete(id); made.push(spawnAlly(w, owner, { def, name: e.name || 'Pet' }, 'pet', id)); }
+  else for (let i = 0; i < (e.count || 1); i++) {
+    const mine = [...w.allies.values()].filter(a => a.owner === owner && a.akind === 'minion').sort((x, y) => x.born - y.born);
+    while (mine.length >= MAX_MINIONS) w.allies.delete(mine.shift().id);
+    made.push(spawnAlly(w, owner, { def, name: e.name || 'Minion' }, 'minion', `a:min:${owner}:${w.nextId++}`));
+  }
+  for (const a of made) { if (!a) continue; a.born = w.time; a.until = e.secs ? w.time + e.secs : 0; const g = w.rng() * 6.283; a.x = p.x + Math.cos(g) * 1.6; a.z = p.z + Math.sin(g) * 1.6; }
+  w.events.push({ k: 'summon', s: owner, n: made.length, name: e.name });
+  return made.filter(Boolean);
 }
 export const heroLike = (w, id) => w.players.get(id) || w.allies?.get(id) || null;
 
@@ -40,7 +58,8 @@ export function stepAllies(w, dt) {
   for (const a of w.allies.values()) {
     const p = w.players.get(a.owner);
     if (!p) { w.allies.delete(a.id); continue; }
-    if (a.dead) continue;
+    if (a.until && w.time > a.until) { w.allies.delete(a.id); w.events.push({ k: 'unsummon', t: a.id }); continue; }
+    if (a.dead) { if (a.akind !== 'merc') w.allies.delete(a.id); continue; }
     // regenerate between fights
     if (w.time - a.lastFight > 5) a.hp = Math.min(a.maxHp, a.hp + a.maxHp * 0.04 * dt);
     if (a.fx?.length) a.fx = a.fx.filter(f => f.until > w.time);
@@ -70,7 +89,9 @@ function choose(w, a, p) {
   return best;
 }
 function slotFor(a, p) {
-  const back = a.role === 'tank' ? -1.6 : a.role === 'ranged' || a.role === 'caster' ? 3 : 2, side = a.role === 'tank' ? 0 : a.akind === 'pet' ? -1.8 : 1.8;
+  // minions fan out round their master by their own number, so a crowd of eight is a ring, not a pile
+  const n = a.akind === 'minion' ? (parseInt(a.id.split(':').pop(), 10) || 0) : 0;
+  const back = a.role === 'tank' ? -1.6 : a.role === 'ranged' || a.role === 'caster' ? 3 : 2, side = a.role === 'tank' ? 0 : a.akind === 'pet' ? -1.8 : a.akind === 'minion' ? ((n % 5) - 2) * 1.3 : 1.8;
   const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
   return { x: p.x - fx * back + fz * side, z: p.z - fz * back - fx * side };
 }

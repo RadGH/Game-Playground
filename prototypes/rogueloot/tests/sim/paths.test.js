@@ -75,7 +75,7 @@ test('ranks scale effects and costs; synergies raise their skill', () => {
   assert.equal(rankOf({ path: 'mage', skills: {} }, content.skills.spark), 1, 'everyone knows the Wanderer skills');
   assert.equal(costOf(content.skills, content.resources, { path: 'rogue' }, content.skills.sure_strike, 1).kind, 'energy', 'Wanderer skills re-priced for a Rogue');
 });
-for (const spec of ['vanguard', 'ranger', 'pyromancer', 'cleric', 'paladin', 'spellblade', 'knight', 'assassin', 'frostbinder', 'stormcaller', 'oracle', 'swashbuckler']) test(`spec ${spec}: picked at 10, every active fires`, () => {
+for (const spec of ['vanguard', 'ranger', 'pyromancer', 'cleric', 'paladin', 'spellblade', 'knight', 'assassin', 'frostbinder', 'stormcaller', 'oracle', 'swashbuckler', 'necromancer', 'warlock', 'druid', 'weaponmaster', 'reckoner', 'dusk_priest', 'bard']) test(`spec ${spec}: picked at 10, every active fires`, () => {
   const S = content.specs[spec]; if (!S) return;
   const w = createWorld({ seed: 11, content, area: area() });
   const ch = atLevel(12); ch.path = S.paths[0];
@@ -88,8 +88,10 @@ for (const spec of ['vanguard', 'ranger', 'pyromancer', 'cleric', 'paladin', 'sp
     for (const f of [...w.foes.values()]) w.foes.delete(f.id);
     const foes = [0, 1, 2].map(i => makeFoe(w, brute, 12, 1.6 + i * 0.6, (i - 1) * 1.2, { pack: 'k' }));
     p.fx = []; p.cast = null; p.gcdUntil = 0; p.cds = {}; p.rage = 100; p.energy = 100; p.mana = 1e5; p.x = 0; p.z = 0; p.dead = false;
+    if (s.weaponOnly === 'ranged') p.weapon = { ...p.weapon, ranged: true, reach: 24 };        // the Reckoner's crossbow shots
     const r = act(w, 'p', { do: 'use', skill: s.id, target: s.target === 'ally' ? 'a' : foes[0].id, at: { x: 2, z: 0 } });
     assert.ok(r.ok, `${s.id}: ${r.err}`);
+    if (s.weaponOnly) p.weapon = { ...p.weapon, ranged: false, reach: 1.9 };
     run(w, Math.max(0.2, (s.cast || 0) + (s.channel || 0) + 1));
   }
 });
@@ -140,4 +142,60 @@ test('changing spec at the trainer: points back, the new spec\'s starters, nothi
   assert.equal(p.char.skillPoints, pts, 'every bought point came back, the free starters did not');
   for (const id of content.specs.knight.starter) assert.equal(p.char.skills[id], 1);
   assert.ok(!Object.keys(p.char.skills).some(id => content.skills[id]?.owner === 'vanguard'));
+});
+
+// Wave 3: a stance with a bar (Druid shapes, Weaponmaster stances, Bard songs) swaps the six slots, grants what is on
+// them at rank 1 once the hero is old enough, and the same stance pressed again leaves it.
+for (const spec of ['druid', 'weaponmaster', 'bard']) test(`spec ${spec}: every stance bar fires through the stance alone`, () => {
+  const S = content.specs[spec]; if (!S) return;
+  const stances = Object.values(content.skills).filter(s => s.owner === spec && s.effects?.some(e => e.do === 'stance' && e.bar));
+  assert.ok(stances.length >= 2, `${stances.length} stances with a bar`);
+  for (const st of stances) {
+    const w = createWorld({ seed: 31, content, area: area() });
+    const ch = atLevel(20); ch.path = S.paths[0]; ch.spec = spec; ch.skills = { [st.id]: 1 };          // ONLY the stance is learned
+    const p = addPlayer(w, 'p', ch); p.hp = p.maxHp = 1e6; p.mana = p.maxMana = 1e5; p.rage = 100; p.energy = 100;
+    const ally = addPlayer(w, 'a', atLevel(20)); ally.x = 2; ally.hp = 10;
+    const bar = st.effects.find(e => e.do === 'stance').bar;
+    for (const id of bar) assert.equal(content.skills[id]?.kind, 'active', `${st.id} bar: ${id}`);
+    assert.equal(bar[0], st.id, `${st.id}: its own bar leads with itself (the way out)`);
+    const foe = makeFoe(w, brute, 20, 1.6, 0, { pack: 'k' }); foe.cast = { name: 'x', start: 0, end: 99, interruptible: true, ab: {} };
+    const other = bar.find(id => id !== st.id);
+    assert.match(act(w, 'p', { do: 'use', skill: other, target: foe.id, at: { x: 2, z: 0 } }).err || '', /know/, `${other} is not known before the stance`);
+    assert.ok(act(w, 'p', { do: 'use', skill: st.id, target: 'p' }).ok, st.id);
+    assert.ok(p.fx.some(f => f.kind === 'stance' && f.bar), 'the stance holds a bar');
+    assert.deepEqual(snapshot(w).me?.sb || snapshot(w).players?.find?.(x => x.id === 'p')?.sb || bar, bar);
+    for (const id of bar) {
+      if (id === st.id) continue;
+      const s = content.skills[id];
+      p.cast = null; p.gcdUntil = 0; p.cds = {}; p.rage = 100; p.energy = 100; p.mana = 1e5; p.x = 0; p.z = 0;
+      if (s.weaponOnly === 'ranged') p.weapon = { ...p.weapon, ranged: true, reach: 24 };
+      const r = act(w, 'p', { do: 'use', skill: id, target: s.target === 'ally' ? 'a' : foe.id, at: { x: 2, z: 0 } });
+      assert.ok(r.ok, `${st.id} bar: ${id}: ${r.err}`);
+      if (s.weaponOnly) p.weapon = { ...p.weapon, ranged: false, reach: 1.9 };
+      run(w, Math.max(0.2, (s.cast || 0) + (s.channel || 0) + 1));
+      assert.ok(p.fx.some(f => f.kind === 'stance'), `${id} did not end the stance`);
+    }
+    p.cast = null; p.gcdUntil = 0; p.cds = {};
+    assert.ok(act(w, 'p', { do: 'use', skill: st.id, target: 'p' }).ok); assert.ok(!p.fx.some(f => f.kind === 'stance'), 'pressed again, the stance ends');
+    p.gcdUntil = 0;
+    assert.match(act(w, 'p', { do: 'use', skill: other, target: foe.id, at: { x: 2, z: 0 } }).err || '', /know/, `${other} is gone with the stance`);
+  }
+  // the level gate holds: a level-12 hero in the stance cannot use a bar skill that needs 20
+  const w = createWorld({ seed: 32, content, area: area() }); const st = stances[0];
+  const ch = atLevel(12); ch.path = S.paths[0]; ch.spec = spec; ch.skills = { [st.id]: 1 };
+  const p = addPlayer(w, 'p', ch); p.mana = p.maxMana = 1e5; p.rage = 100; p.energy = 100;
+  assert.ok(act(w, 'p', { do: 'use', skill: st.id, target: 'p' }).ok); p.gcdUntil = 0;
+  const late = st.effects.find(e => e.do === 'stance').bar.map(id => content.skills[id]).find(s => s.reqLevel > 12);
+  if (late) { const foe = makeFoe(w, brute, 12, 1.6, 0, {}); assert.match(act(w, 'p', { do: 'use', skill: late.id, target: foe.id, at: { x: 2, z: 0 } }).err || '', /know/, `${late.id} needs level ${late.reqLevel}`); }
+});
+test('a revive skill brings a fallen friend back', () => {
+  const rev = Object.values(content.skills).find(s => s.kind === 'active' && s.target === 'ally' && JSON.stringify(s.effects).includes('"revive"'));
+  assert.ok(rev, 'some skill revives');
+  const w = createWorld({ seed: 51, content, area: area() });
+  const ch = atLevel(20); ch.path = content.specs[rev.owner]?.paths?.[0] || rev.owner; if (content.specs[rev.owner]) ch.spec = rev.owner; ch.skills = { [rev.id]: 1 };
+  const p = addPlayer(w, 'p', ch); p.mana = p.maxMana = 1e5; p.rage = 100; p.energy = 100;
+  const f = addPlayer(w, 'f', atLevel(20)); f.x = 2; f.hp = 0; f.dead = true;
+  const r = act(w, 'p', { do: 'use', skill: rev.id, target: 'f' }); assert.ok(r.ok, r.err);
+  run(w, (rev.cast || 0) + (rev.channel || 0) + 1);
+  assert.ok(!f.dead, `${rev.id} revived`);
 });

@@ -229,3 +229,11 @@ test('health costs, cooldown refunds, a random element, gambles and healing from
   d.gcdUntil = 0; act(w, 'd', { do: 'use', skill: 'dsk_shadow_lance', target: f.id }); run(w, 3);
   assert.ok(hurtFriend.hp > before, 'the most hurt friend was healed from the hit');
 });
+test('a newly learned skill lands on the bar over a Wanderer skill', () => {
+  const w = createWorld({ seed: 71, content, area: area() });
+  const ch = atLevel(6); const p = addPlayer(w, 'p', ch); act(w, 'p', { do: 'path', path: 'mage' });
+  const before = [...p.char.bar];
+  const s = Object.values(content.skills).find(x => x.owner === 'mage' && x.kind === 'active' && !p.char.skills?.[x.id] && x.reqLevel <= 6 && !(x.prereq || []).length);
+  assert.ok(act(w, 'p', { do: 'learn', skill: s.id }).ok);
+  assert.ok(p.char.bar.includes(s.id), `bar ${before} -> ${p.char.bar}`);
+});

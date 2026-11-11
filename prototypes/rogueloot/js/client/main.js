@@ -244,7 +244,9 @@ function onSnap(s) {
       G.pending = G.pending.filter(i => i.seq > p.seq);
       for (const i of G.pending) walk(G.area, ghost, i.mx, i.mz, DT, i.spd);
       const err = Math.hypot(ghost.x - a.x, ghost.z - a.z);
-      if (err > 1.5) { a.x = ghost.x; a.z = ghost.z; } else if (err > 0.02) { a.x += (ghost.x - a.x) * 0.3; a.z += (ghost.z - a.z) * 0.3; }
+      // take the server's answer at once in the sim, but hide the jump: the drawn hero keeps its spot and the gap fades
+      if (err > 1.5) { a.x = a.px = ghost.x; a.z = a.pz = ghost.z; a.ox = a.oz = 0; }
+      else if (err > 0.005) { const dx = ghost.x - a.x, dz = ghost.z - a.z; a.x += dx; a.z += dz; a.px = (a.px ?? a.x) + dx; a.pz = (a.pz ?? a.z) + dz; a.ox = (a.ox || 0) - dx; a.oz = (a.oz || 0) - dz; }
     } else actors.push(p.id, p, now);
   }
   // companions (mercenaries now, pets later): Chibi 2.6 bodies like heroes, interpolated the same way
@@ -409,7 +411,19 @@ function fixedStep() {
   G.link.send({ t: 'input', mx: +mx.toFixed(3), mz: +mz.toFixed(3), seq: G.seq });
   const spd = WALK_SPEED * (G.meSnap?.spd ?? 1);
   G.pending.push({ seq: G.seq, mx, mz, spd }); if (G.pending.length > 60) G.pending.shift();
+  a.px = a.x; a.pz = a.z;                                 // where this step starts: frames draw between here and the step's end
   if (!G.meSnap?.dead) walk(G.area, a, mx, mz, DT, spd);
+}
+/**
+ * Where to DRAW your hero this frame (owner 2026-11-11: "the character jitters and blurs while the world moves smooth").
+ * The sim walks in 50 ms steps; a 144 Hz screen draws ~7 frames per step. Drawing the hero at its last step made it jump
+ * forward every step while the camera glided, and server corrections pulled it back. Now: draw at the exact fraction of
+ * the way through the current step, and let a correction fade out over ~0.1 s instead of moving the hero at once.
+ */
+function smoothMe(a, dt) {
+  const k = Math.min(1, G.acc / DT), px = a.px ?? a.x, pz = a.pz ?? a.z;
+  const fade = Math.exp(-dt * 14); a.ox = (a.ox || 0) * fade; a.oz = (a.oz || 0) * fade;
+  a.rx = px + (a.x - px) * k + a.ox; a.rz = pz + (a.z - pz) * k + a.oz;
 }
 
 let last = performance.now();
@@ -421,7 +435,7 @@ function frame(t) {
   if (G.me && G.link) {
     G.acc += dt;
     while (G.acc >= DT) { G.acc -= DT; fixedStep(); }
-    const me = actors.get(G.me); if (me) view.follow(me.x, me.z, dt);
+    const me = actors.get(G.me); if (me) { smoothMe(me, dt); view.follow(me.rx, me.rz, dt); }
     if (shakeT > 0 && !reduceMotion) { shakeT = Math.max(0, shakeT - dt); view.camera.position.x += (Math.random() - 0.5) * shakeT * 0.6; view.camera.position.y += (Math.random() - 0.5) * shakeT * 0.4; }
   }
   actors.update(dt, t - 110);
@@ -429,7 +443,7 @@ function frame(t) {
   fx.update(dt, t);
   ground.update(dt, t);
   travelUI.update(dt, t);
-  { const ch = heroes.current(), me = actors.get(G.me); if (ch && G.area) guide.update(content, { ...ch, quests: ch[questKey(G.difficulty)] || {} }, G.area, activeStep(content, ch, G.difficulty), me, t); }
+  { const ch = heroes.current(), me = actors.get(G.me); if (ch && G.area) guide.update(content, { ...ch, quests: ch[questKey(G.difficulty)] || {} }, G.area, activeStep(content, ch, G.difficulty), me && { x: me.rx ?? me.x, z: me.rz ?? me.z }, t); }
   padCombat();
   view.render();
 }
@@ -464,6 +478,8 @@ window.gameEye = {
     return { guide: guide.target ? { x: guide.target.x, z: guide.target.z, to: guide.target.to, hint: guide.target.hint } : null, area: G.area?.id || null, prompt: travelUI.current ? { kind: travelUI.current.kind, to: travelUI.current.to || travelUI.current.id } : null, waypoints: heroes.current()?.waypoints, ground: [...ground.items.values()].map(g => ({ gid: g.gid, what: g.what, r: g.real || g.r, name: g.name, x: +g.x.toFixed(1), z: +g.z.toFixed(1) })), chests: [...ground.chests.values()].map(c => ({ id: c.id, x: c.x, z: c.z, open: c.open })), gold: heroes.current()?.gold, target: G.target || null, foes: [...foes.list.values()].map(f => ({ id: f.id, name: f.name, x: +f.x.toFixed(1), z: +f.z.toFixed(1), hp: f.hp, mhp: f.mhp, st: f.st })), hero: heroes.current() && { level: heroes.current().level, xp: heroes.current().xp }, me2: G.meSnap && { hp: G.meSnap.hp, mhp: G.meSnap.mhp, mp: G.meSnap.mp, dead: !!G.meSnap.dead }, screen: G.me ? 'game' : 'title', link: G.link?.kind || null, code: G.code, host: G.host === G.me, ping: G.ping && Math.round(G.ping), reconnecting: !!G.retry, area: G.area?.id || null, me: me ? { x: +me.x.toFixed(2), z: +me.z.toFixed(2), yaw: +me.yaw.toFixed(2), moving: !!me.moving, bodyReady: !!me.body } : null, players: [...actors.list.values()].map(a => ({ id: a.id, x: +a.x.toFixed(2), z: +a.z.toFixed(2) })), server: G.snap ? G.snap.players.map(p => ({ id: p.id, x: p.x, z: p.z })) : null, fps: Math.round(G.fps || 0) };
   },
   health: () => ({ ok: true, errors: 0 }),
+  /** hero's drawn position on screen, per frame, for the smoothness test */
+  heroScreen: () => { const a = actors.get(G.me); if (!a) return null; const [x, y] = worldAt(a.group.position.x, a.group.position.z, 1); return { x, y, t: performance.now() }; },
   screenOfPoint: (x, z) => { const [sx, sy] = worldAt(x, z, 0); return { x: sx, y: sy }; },
   screenOf: id => { const f = foes.get(id) || actors.get(id); if (!f) return null; const [x, y] = worldAt(f.x, f.z, 0.8); return { x, y }; },
   perf: () => ({ fps: Math.round(G.fps || 0), calls: view.renderer.info.render.calls, triangles: view.renderer.info.render.triangles, foes: foes.list.size, drawnFoes: [...foes.list.values()].filter(f => f.group.visible).length }),

@@ -11,8 +11,8 @@ export const FILES = ['monsters.json', 'skills.json', 'skills-paths.json', 'item
 export function buildContent(raw) {
   const monsters = {};
   const src = raw['monsters.json']?.monsters || {};
-  for (const [id, m] of Object.entries(src)) monsters[id] = monsterDef(id, m);
-  for (const [id, m] of Object.entries(raw['monsters.json']?.bosses || {})) monsters[id] = monsterDef(id, { ...m, boss: true });
+  for (const [id, m] of Object.entries(src)) if (!id.startsWith('_')) monsters[id] = monsterDef(id, m);
+  for (const [id, m] of Object.entries(raw['monsters.json']?.bosses || {})) if (!id.startsWith('_')) monsters[id] = monsterDef(id, { ...m, boss: true });
   const skills = {};
   for (const [id, s] of Object.entries(raw['skills.json']?.skills || {})) skills[id] = { id, ...s };
   // the Path skills (and the Wanderer's, rewritten in the same vocabulary) win over the M4 file

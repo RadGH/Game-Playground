@@ -23,6 +23,11 @@ export function spawnArea(w) {
 function spawnPacks(w) {
   let packN = 0;
   for (const sp of w.area.spawns || []) {
+    if (sp.boss) {                                         // a dungeon boss's marker: { x, z, boss: '<id>' }
+      const def = w.content.monsters[sp.boss]; if (!def) continue;
+      const f = makeFoe(w, def, def.raw?.level || sp.level || def.levelRange[0], sp.x, sp.z, { rank: 'boss', pack: 'boss-' + sp.boss });
+      f.leashBig = true; continue;
+    }
     const ids = sp.pack || pickPack(w, sp);
     const pack = 'k' + (++packN);
     const n = ids.length, ring = n > 6 ? 2.6 : 1.5;

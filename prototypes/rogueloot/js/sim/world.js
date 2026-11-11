@@ -136,7 +136,9 @@ export function rescaleFoes(w, n) {
   for (const f of w.foes.values()) {
     if (f.dead) continue;
     const base = f.maxHp / (f.crowd || 1), frac = f.hp / f.maxHp;
-    f.crowd = want; f.maxHp = Math.round(base * want); f.hp = Math.max(1, Math.round(f.maxHp * frac));
+    const own = f.def.boss && f.def.raw?.scaling ? f.def.raw.scaling[Math.max(0, Math.min(f.def.raw.scaling.length - 1, Math.max(1, n) - 1))] : null;
+    f.crowd = own ?? want;
+    f.maxHp = Math.round(base * f.crowd); f.hp = Math.max(1, Math.round(f.maxHp * frac));
   }
   w.crowd = want;
 }

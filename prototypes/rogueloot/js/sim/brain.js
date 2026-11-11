@@ -18,6 +18,7 @@ import { flowTo, downhill, clearLine } from './paths.js';
 import { speedFactor, dmgFactor, stepFx, has, addFx } from './status.js';
 import { readyAbility, startAbility, stepAbility } from './abilities.js';
 import { modsTick, modsHitDealt } from './champions.js';
+import { bossTick } from './bosses.js';
 
 export const AGGRO = 9, LEASH = 36, SEP = 0.35;
 const RANGED = new Set(['archer', 'caster', 'shaman']);
@@ -30,6 +31,7 @@ export function stepBrains(w, dt) {
     stepFx(w, f, (src, t, n, type) => hurt(w, w.players.get(src) || f, t, { result: 'hit', amount: Math.max(1, Math.round(n)), mitigated: 0 }, type));
     if (f.dead) continue;
     if (f.mods) modsTick(w, f);
+    if (f.def.boss) bossTick(w, f);
     if (has(f, 'stun')) continue;
     // notice: sight radius, line of sight; a pack wakes together
     if (f.state === 'idle' || f.state === 'wander' || f.state === 'patrol') {
@@ -45,7 +47,8 @@ export function stepBrains(w, dt) {
     if (!tid) { f.state = 'return'; f.target = null; f.cast = null; continue; }
     f.target = tid;
     const t = w.players.get(tid);
-    if (dist(f, f.home) > (f.def.ai.leash || LEASH) + 10 || (dist(f, f.home) > (f.def.ai.leash || LEASH) && dist(f, t) > 6)) { f.state = 'return'; f.threat.clear(); f.target = null; f.cast = null; continue; }
+    const leash = f.leashBig ? 70 : (f.def.ai.leash || LEASH);
+    if (dist(f, f.home) > leash + 10 || (dist(f, f.home) > leash && dist(f, t) > 6)) { f.state = 'return'; f.threat.clear(); f.target = null; f.cast = null; continue; }
     // leader: run for help at 25%
     if (f.def.role === 'leader' && !f.fled && f.hp < f.maxHp * 0.25) { startFlee(w, f); continue; }
     if (f.cast) { f.yaw = Math.atan2(t.x - f.x, t.z - f.z); stepAbility(w, f, t); continue; }
@@ -220,7 +223,7 @@ function cohesion(w, f) {
 function attack(w, f, t) {
   f.nextSwing = w.time + 1 / (f.attackSpeed || 0.5);
   const ab = readyAbility(w, f, a => a.kind !== 'heal' && a.kind !== 'buff' && a.kind !== 'pack_buff' && a.kind !== 'passive' && a.kind !== 'flee_call');
-  if (ab && w.rng() < 0.45) return startAbility(w, f, t, ab);
+  if (ab && w.rng() < (f.def.boss ? 0.8 : 0.45)) return startAbility(w, f, t, ab);
   const amount = f.dmg * dmgFactor(f) * (0.85 + w.rng() * 0.3);
   if (RANGED.has(f.def.role) && f.def.attackRange > 4) {
     w.shots.push({ id: 's' + (w.nextId++), from: f.id, to: t.id, x: f.x, z: f.z, speed: 18, type: f.def.damageType, amount, spell: f.def.role !== 'archer', foeShot: true });

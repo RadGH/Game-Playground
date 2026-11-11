@@ -70,3 +70,15 @@ test('light blades (dagger, one-hand sword) are finesse weapons; a greatsword is
   const of = kind => weaponDamage(data, { base: D.bases.find(b => b.kind === kind).id, affixes: [], quality: 0 });
   assert.ok(of('dagger').finesse && of('sword').finesse && !of('greatsword').finesse && !of('mace').finesse);
 });
+test('no item is ever made with nothing on it (owner: a bare necklace dropped)', async () => {
+  const { makeItem, hasBaseStat } = await import('../../js/rules/items.js');
+  const { readFileSync } = await import('node:fs');
+  const J = f => JSON.parse(readFileSync(new URL('../../data/' + f, import.meta.url)));
+  const { loadContent } = await import('../../js/sim/content.js');
+  const D = loadContent(f => J(f)).items;
+  let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const base of Object.keys(D.bases)) for (const rarity of ['normal', 'magic']) for (let i = 0; i < 3; i++) {
+    const it = makeItem(D, rng, 1 + (i * 7), { base, rarity }); if (!it) continue;
+    assert.ok(hasBaseStat(D.bases[it.base]) || it.affixes.length || it.unique || it.power, `${base} ${rarity}: no stat at all`);
+  }
+});

@@ -14,7 +14,7 @@ import { clearLine, flowTo, downhill } from '../sim/paths.js';
 import { DT } from '../sim/world.js';
 import { createHeroes } from './heroes.js';
 import { createFoes } from './foes.js';
-import { createHud } from './hud.js';
+import { setAttackSkill, createHud } from './hud.js';
 import { createFx } from './fx.js';
 import { createSheetUI } from './sheet-ui.js';
 import { createSkillsUI } from './skills-ui.js';
@@ -78,7 +78,7 @@ const guide = createGuideView(view);
 const travelUI = createTravelUI({ view, content, labelRoot: $('#tags'), send: sendAct, getChar: () => heroes.current(), getMe: () => actors.get(G.me), getArea: () => G.area, getDifficulty: () => G.difficulty,
   onNpc: (id) => { if (id === 'stash') townUI.openStash(); else if (id === 'elder') { const q = activeStep(content, heroes.current() || {}, G.difficulty); if (q) showQuest(q.name, q.text); else showQuest('The coast is safe', 'For now. Rest in Brightwater, hero.'); } else sendAct({ do: 'shop', npc: id }); } });
 const partyUI = createPartyUI({ content, send: sendAct, getChar: () => heroes.current(), zoneName: id => content.zones?.[id]?.name || id || '' });
-const hud = createHud($('#fight'), { skills: content.skills, isTouch: isTouch(), onUse: id => useSkill(id), onTargetNext: () => targetNext(), onRelease: () => G.link?.send({ t: 'act', do: 'release' }), onBag: () => sheetUI.toggle(), onDrink: kind => G.link?.send({ t: 'act', do: 'drink', kind }),
+const hud = createHud($('#fight'), { skills: content.skills, isTouch: isTouch(), onUse: id => useSkill(id), onTargetNext: () => targetNext(), onRelease: () => G.link?.send({ t: 'act', do: 'release' }), onBag: () => sheetUI.toggle(), onDrink: kind => G.link?.send({ t: 'act', do: 'drink', kind }), onRecall: () => sendAct({ do: 'travel', via: 'recall' }),
   quest: ch => { const q = activeStep(content, ch, G.difficulty); if (!q) return null; const r = q.rule || {}; const n = ch[questKey(G.difficulty)]?.[q.id]?.n || 0; return { name: q.name, hint: guide.target?.hint || '', progress: r.kind === 'kill' ? `Defeat foes in ${content.zones?.[r.node]?.name || r.node}: ${n} / ${r.n}` : r.kind === 'boss' ? `Defeat ${content.monsters?.[r.boss]?.name || 'the boss'}` : r.kind === 'reach' ? `Reach ${content.zones?.[r.to]?.name || content.acts?.[0]?.nodes?.find(x => x.id === r.to)?.name || r.to}` : '' }; } });
 const input = createInput();
 const touch = createTouch($('#touch'), input);
@@ -238,6 +238,7 @@ function onSnap(s) {
     seen.add(p.id);
     let a = actors.get(p.id);
     if (!a) { a = actors.add(p.id, { name: p.name, look: (p.id === G.me ? heroes.current()?.look : null) || G.roster?.get(p.id)?.look || null, me: p.id === G.me }); a.x = p.x; a.z = p.z; a.yaw = p.yaw; if (p.id === G.me) view.snapTo(p.x, p.z); }
+    a.casting = !!p.cast;
     if (p.id === G.me) {
       // reconcile: start from the server's answer, re-walk the inputs it has not applied yet
       const ghost = { x: p.x, z: p.z, yaw: p.yaw, r: PLAYER_RADIUS };
@@ -303,7 +304,10 @@ function onEvent(e, now) {
     if (mine || onMe || G.target === e.t) hud.float(x + (Math.random() * 30 - 15), y, text + (e.r === 'crit' ? '!' : ''), (onMe ? 'hurt' : 'deal') + (e.r === 'crit' ? ' crit' : '') + ' ty-' + e.ty);
     const f = foes.get(e.t); if (f && e.n > 0) f.hitAt = now;
   } else if (e.k === 'heal') { const at = posOf(e.t); if (at) { const [x, y] = worldAt(at[0], at[1], at[2]); hud.float(x, y, '+' + e.n, 'heal'); } }
-  else if (e.k === 'swing') { const f = foes.get(e.s); if (f) f.swingAt = now; else actors.get(e.s)?.swing?.(); }
+  else if (e.k === 'swing') { const f = foes.get(e.s); if (f) f.swingAt = now; else { const tg = G.snapPlayers?.get(e.s)?.tg; actors.get(e.s)?.swing?.(tg ? (foes.get(tg) || actors.get(tg)) : null); } }
+  // a hero's skill hit also swings / casts and faces what it hit (skills send dmg / shoot / area, not swing)
+  if (e.k === 'dmg' && actors.get(e.s) && e.r !== 'link' && e.t !== e.s) { const t = foes.get(e.t) || actors.get(e.t); if (e.ty === 'physical') actors.get(e.s).swing(t); else actors.get(e.s).face(t); }
+  if (e.k === 'shoot' && actors.get(e.s)) { const t = foes.get(e.t) || actors.get(e.t); actors.get(e.s).swing(t, 'cast'); }
   else if (e.k === 'drink' && e.t === G.me) { const a = actors.get(G.me); if (a) { const [x, y] = worldAt(a.x, a.z, 2.2); hud.float(x, y, e.kind === 'mana' ? '💧' : '❤', e.kind === 'mana' ? 'xp' : 'heal'); } }
   else if (e.k === 'xp' && e.t === G.me) { const a = actors.get(G.me); if (a) { const [x, y] = worldAt(a.x, a.z, 2.3); hud.float(x, y - 20, `+${e.n} xp`, 'xp'); } }
   else if (e.k === 'level' && e.t === G.me) { banner2(`Level ${e.lvl}!`); tally('level', { l: e.lvl }); }
@@ -387,20 +391,32 @@ view.renderer.domElement.addEventListener('pointermove', e => { if (e.pointerTyp
 addEventListener('keydown', e => {
   if (!G.me || e.target?.tagName === 'INPUT' || document.querySelector('.modal:not([hidden])')) return;
   if (e.code === 'Tab') { e.preventDefault(); targetNext(); }
-  if (e.code === 'Space') { e.preventDefault(); const me = actors.get(G.me), n = me && ground.nearest(me.x, me.z, 6); if (n) goAndDo(n.x, n.z, n.kind === 'chest' ? { t: 'act', do: 'open', id: n.id } : { t: 'act', do: 'pickup', gid: n.id }); else travelUI.use(); }
+  // E = interact (owner 2026-11-11): revive a fallen friend beside you, else pick up / open, else portal / talk
+  if ((e.code === 'KeyE' || e.code === 'Space') && !e.repeat) { e.preventDefault(); interact(); }
   if (e.code === 'KeyJ' || e.code === 'KeyL') openQuestLog();
   if (e.code === 'KeyM') { if (travelUI.mapOpen) travelUI.closeMap(); else travelUI.openMap(false); }
   if (e.code === 'KeyT') sendAct({ do: 'travel', via: 'recall' });
   if (e.code === 'KeyC' || e.code === 'KeyI' || e.code === 'KeyB') sheetUI.toggle();
   if (e.code === 'KeyX') G.link?.send({ t: 'act', do: 'swap' });
-  if (e.code === 'KeyQ' && !e.repeat) G.link?.send({ t: 'act', do: 'drink', kind: 'health' });
-  if (e.code === 'KeyE' && !e.repeat) G.link?.send({ t: 'act', do: 'drink', kind: 'mana' });
-  const n = /^Digit([1-6])$/.exec(e.code)?.[1];
-  if (n) { const id = barOf()[+n - 1]; if (id) useSkill(id); }
+  if (e.code === 'KeyR' && !e.repeat) G.link?.send({ t: 'act', do: 'drink', kind: 'health' });     // R health, F mana (owner 2026-11-11)
+  if (e.code === 'KeyF' && !e.repeat) G.link?.send({ t: 'act', do: 'drink', kind: 'mana' });
+  // 1 = Attack (or your class's own auto-attack), 2-7 = the six skills on your bar
+  const n = /^Digit([1-7])$/.exec(e.code)?.[1];
+  if (n === '1') useSkill(attackId()); else if (n) { const id = barOf()[+n - 2]; if (id) useSkill(id); }
   if (e.code === 'KeyK') skillsUI.toggle();
-  if (e.code === 'KeyF') useSkill('attack');
-  if (e.code === 'KeyR' && !e.repeat) { const me = actors.get(G.me); for (const a of actors.list.values()) { if (a.id !== G.me && G.snapPlayers?.get(a.id)?.dead && Math.hypot(a.x - me.x, a.z - me.z) < 3) { G.link?.send({ t: 'act', do: 'revive', target: a.id }); break; } } }
 });
+/** E: the nearest thing you can use, in this order: a fallen friend (revive), loot or a chest, a portal / person / sign. */
+function interact() {
+  const me = actors.get(G.me); if (!me) return;
+  for (const a of actors.list.values()) if (a.id !== G.me && G.snapPlayers?.get(a.id)?.dead && Math.hypot(a.x - me.x, a.z - me.z) < 3) { G.link?.send({ t: 'act', do: 'revive', target: a.id }); return; }
+  const n = ground.nearest(me.x, me.z, 6);
+  if (n) { goAndDo(n.x, n.z, n.kind === 'chest' ? { t: 'act', do: 'open', id: n.id } : { t: 'act', do: 'pickup', gid: n.id }); return; }
+  travelUI.use();
+}
+setAttackSkill(() => attackId());
+/** the Attack slot: your class's own auto-attack once learned (data: skill `autoAttack: true`), else plain Attack */
+function attackId() { const ch = heroes.current(); const S = content.skills; const own = Object.keys(ch?.skills || {}).filter(id => S[id]?.autoAttack && (S[id].owner === ch.spec || S[id].owner === ch.path)); return own.sort((a, b) => (S[b].reqLevel || 1) - (S[a].reqLevel || 1))[0] || 'attack'; }
+
 function fixedStep() {
   const a = actors.get(G.me); if (!a || !G.area) return;
   const mv = input.move();

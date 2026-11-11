@@ -16,3 +16,9 @@ test('every prop kind has a mesh builder and every builder a kind', () => {
 });
 test('a blocked start is caught', () => { const z = rd(`zones/${ids[0]}.json`); const bad = { ...z, props: [...z.props, { k: 'boulder', x: 0, z: 6 }] }; assert.ok(checkZone(bad).problems.some(p => /start/.test(p))); });
 test('buildArea gives the sim a spawn, bounds and blockers', () => { const a = buildArea(rd(`zones/${ids[0]}.json`)); assert.ok(a.blockers.length > 50 && a.bounds.x1 > a.bounds.x0 && Number.isFinite(a.spawn.x)); });
+test('every ground type a zone paints is a known surface (an unknown one falls back to grass green)', async () => {
+  const { SURFACES } = await import('../../js/world/zone.js');
+  const { readFileSync } = await import('node:fs');
+  const ids = JSON.parse(readFileSync(new URL('../../data/zones/index.json', import.meta.url))).zones;
+  for (const id of ids) { const z = JSON.parse(readFileSync(new URL(`../../data/zones/${id}.json`, import.meta.url))); for (const s of [z.base, ...(z.surfaces || []).map(x => x.s)]) assert.ok(SURFACES[s], `${id}: ${s}`); }
+});

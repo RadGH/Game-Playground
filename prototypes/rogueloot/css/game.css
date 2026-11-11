@@ -251,3 +251,4 @@ body.no-server .online-only { display: none; }
 .town-panel .gold { font-weight: 700; } .town-panel .mend { margin-top: 10px; width: 100%; } .town-panel .ok { color: #1e7a2e; }
 .bag.stash { margin-bottom: 6px; }
 .modal[hidden] { display: none; }
+.foe-tag.warded .bar { outline: 2px solid #4ab8ff; }

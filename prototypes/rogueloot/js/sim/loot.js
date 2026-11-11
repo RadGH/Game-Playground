@@ -24,7 +24,7 @@ export function lootFoe(w, f, heroes) {
   const D = w.content.items; if (!D?.bases) return;
   const kind = f.def.boss ? (f.def.raw?.actBoss ? 'actBoss' : 'boss') : f.rank === 'normal' ? 'normal' : f.rank;
   for (const p of heroes) {
-    const r = dropsFor(D, w.content.potions, w.rng, { level: f.level, kind, players: heroes.length, mf: p.st.magicFind || 0, gf: p.st.goldFind || 0, ch: p.char });
+    const r = dropsFor(D, w.content.potions, w.rng, { level: f.level, kind, players: heroes.length, mf: p.st.magicFind || 0, gf: p.st.goldFind || 0, ch: p.char, minFirst: f.rank === 'rare' ? 'rare' : f.rank === 'champion' ? (w.content.champions?.championStats?.minDropRarity || 'magic') : null });
     if (r.gold) dropAt(w, p.id, f.x, f.z, { gold: r.gold });
     for (const it of r.items) dropAt(w, p.id, f.x, f.z, { item: it });
     for (const pt of r.potions) dropAt(w, p.id, f.x, f.z, { potion: pt });

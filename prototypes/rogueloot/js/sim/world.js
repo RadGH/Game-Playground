@@ -12,6 +12,7 @@ import { stepBrains } from './brain.js';
 import { spawnArea } from './spawn.js';
 import { speedFactor, stepFx } from './status.js';
 import { hurt } from './fight.js';
+import { stepPending } from './champions.js';
 import { inventoryAct } from './inventory.js';
 import { townAct } from './town.js';
 import { pickPath, learn, setBar, resourceOf } from './skills.js';
@@ -104,6 +105,7 @@ export function step(w) {
   stepAuto(w);
   stepShots(w, DT);
   stepLoot(w);
+  stepPending(w);
   // corpses fade, then go (fresh each game session: nothing respawns, ruling 25)
   for (const f of [...w.foes.values()]) if (f.dead && w.time - f.diedAt > KEEP_CORPSE) w.foes.delete(f.id);
 }
@@ -119,7 +121,7 @@ export function snapshot(w) {
     cds: Object.keys(p.cds).length ? Object.fromEntries(Object.entries(p.cds).filter(([, t]) => t > w.time).map(([k, t]) => [k, r2(t - w.time)])) : undefined });
   for (const f of w.foes.values()) foes.push({ id: f.id, d: f.def.id, n: f.name, x: r2(f.x), z: r2(f.z), yaw: r2(f.yaw), lvl: f.level, hp: Math.round(f.hp), mhp: f.maxHp,
     st: f.dead ? 'dead' : f.state, rk: f.rank !== 'normal' ? f.rank : undefined,
-    fx: f.fx?.length ? f.fx.map(x => x.kind) : undefined,
+    fx: f.fx?.length ? f.fx.map(x => x.kind) : undefined, mods: f.mods?.length ? f.mods : undefined, ward: f.ward ? Math.round(f.ward / f.wardMax * 100) : undefined,
     cast: f.cast ? { sk: f.cast.name, t: r2(f.cast.end - f.cast.start), left: r2(f.cast.end - w.time), int: f.cast.interruptible || undefined } : undefined, tg: f.target || undefined });
   const chests = [...(w.chests?.values() || [])].map(c => ({ id: c.id, x: c.x, z: c.z, tier: c.tier, by: c.openedBy.size ? [...c.openedBy] : undefined }));
   const shots = w.shots.map(s => ({ id: s.id, x: r2(s.x), z: r2(s.z), ty: s.type }));

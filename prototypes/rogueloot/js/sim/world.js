@@ -13,6 +13,8 @@ import { spawnArea } from './spawn.js';
 import { speedFactor, stepFx } from './status.js';
 import { hurt } from './fight.js';
 import { stepPending } from './champions.js';
+import { stepAllies, spawnAlly } from './allies.js';
+import { mercAct } from './mercs.js';
 import { inventoryAct } from './inventory.js';
 import { townAct } from './town.js';
 import { craftAct } from './craft.js';
@@ -39,10 +41,12 @@ export function addPlayer(w, id, character = {}) {
   rescaleFoes(w, n + 1);
   p.x = s.x + (n % 2 ? 1.2 : -1.2) * Math.ceil(n / 2); p.z = s.z; p.yaw = Math.PI;
   w.players.set(id, p);
+  if (character.merc && !character.merc.dead) spawnAlly(w, id, character.merc);
   return p;
 }
 export function removePlayer(w, id) {
   w.players.delete(id);
+  if (w.allies) for (const [k, a] of w.allies) if (a.owner === id) w.allies.delete(k);
   rescaleFoes(w, w.players.size);
   for (const f of w.foes.values()) { f.threat.delete(id); if (f.target === id) f.target = null; }
 }
@@ -81,6 +85,7 @@ export function act(w, id, a) {
     case 'equip': case 'unequip': case 'move': case 'identify': case 'spend': case 'swap': case 'drink': case 'belt': case 'unbelt': return inventoryAct(w, p, a);
     case 'shop': case 'buy': case 'buyPotion': case 'sell': case 'repair': case 'gamble': case 'stash': case 'unstash': return townAct(w, p, a);
     case 'craft': case 'salvage': case 'convert': return craftAct(w, p, a);
+    case 'merc': return mercAct(w, p, a);
     case 'pickup': return pickup(w, p, String(a.gid || ''));
     case 'open': return openChest(w, p, String(a.id || ''));
     case 'stop': p.autoOn = false; if (p.cast) { p.cast = null; w.events.push({ k: 'cancel', s: p.id }); } return { ok: true };
@@ -103,6 +108,7 @@ export function step(w) {
     stepResource(w, p, DT);
   }
   stepBrains(w, DT);
+  stepAllies(w, DT);
   stepCasts(w);
   stepAuto(w);
   stepShots(w, DT);
@@ -125,10 +131,11 @@ export function snapshot(w) {
     st: f.dead ? 'dead' : f.state, rk: f.rank !== 'normal' ? f.rank : undefined,
     fx: f.fx?.length ? f.fx.map(x => x.kind) : undefined, mods: f.mods?.length ? f.mods : undefined, ward: f.ward ? Math.round(f.ward / f.wardMax * 100) : undefined,
     cast: f.cast ? { sk: f.cast.name, t: r2(f.cast.end - f.cast.start), left: r2(f.cast.end - w.time), int: f.cast.interruptible || undefined } : undefined, tg: f.target || undefined });
+  const allies = [...(w.allies?.values() || [])].map(a => ({ id: a.id, o: a.owner, n: a.name, x: r2(a.x), z: r2(a.z), yaw: r2(a.yaw), moving: a.moving, hp: Math.round(a.hp), mhp: a.maxHp, dead: a.dead || undefined, k: a.mercKind || a.akind, look: a.look }));
   const chests = [...(w.chests?.values() || [])].map(c => ({ id: c.id, x: c.x, z: c.z, tier: c.tier, by: c.openedBy.size ? [...c.openedBy] : undefined }));
   const shots = w.shots.map(s => ({ id: s.id, x: r2(s.x), z: r2(s.z), ty: s.type }));
   const events = w.events; w.events = [];
-  return { tick: w.tick, time: w.time, players, foes, shots, chests, events };
+  return { tick: w.tick, time: w.time, players, foes, allies, shots, chests, events };
 }
 
 /** More heroes, tougher monsters (ruling 5): health follows the bestiary's playersScaling; a hurt monster keeps its share. */

@@ -457,7 +457,7 @@
     {"x": 66, "z": -116, "level": 5, "tag": "pack", "marker": "burrow", "note": "two churnmoles on the stream bank"},
     {"x": -62, "z": 70, "level": 3, "tag": "patrol", "route": [[-62, 70], [-42, 46], [-20, 20], [2, 4], [-20, 20], [-42, 46]]},
     {"x": 84, "z": -76, "level": 5, "tag": "patrol", "route": [[84, -76], [100, -100], [118, -126], [100, -100]]},
-    {"x": 20, "z": 24, "level": 4, "tag": "patrol", "route": [[20, 24], [40, 14], [44, 40], [10, 44]]}
+    {"x": -50, "z": 30, "level": 4, "tag": "patrol", "route": [[-50, 30], [-10, 30], [36, 24], [-10, 30]]}
   ],
   "chests": [
     {"x": -88, "z": 92, "tier": "crate", "level": 3},

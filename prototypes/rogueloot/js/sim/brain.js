@@ -19,13 +19,14 @@ import { speedFactor, dmgFactor, stepFx, has, addFx } from './status.js';
 import { readyAbility, startAbility, stepAbility } from './abilities.js';
 import { modsTick, modsHitDealt } from './champions.js';
 import { bossTick } from './bosses.js';
+import { heroLike } from './allies.js';
 
 export const AGGRO = 9, LEASH = 36, SEP = 0.35;
 const RANGED = new Set(['archer', 'caster', 'shaman']);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export function stepBrains(w, dt) {
-  const heroes = [...w.players.values()].filter(p => !p.dead);
+  const heroes = [...w.players.values(), ...(w.allies?.values() || [])].filter(p => !p.dead);
   for (const f of w.foes.values()) {
     if (f.dead) continue;
     stepFx(w, f, (src, t, n, type) => hurt(w, w.players.get(src) || f, t, { result: 'hit', amount: Math.max(1, Math.round(n)), mitigated: 0 }, type));
@@ -42,11 +43,11 @@ export function stepBrains(w, dt) {
     if (f.state === 'return') { goHome(w, f, dt); continue; }
     if (f.state === 'flee') { flee(w, f, dt); continue; }
     const ranged = RANGED.has(f.def.role);
-    let tid = pickTarget(f.threat, f.target, id => { const a = w.players.get(id); return !!a && !a.dead; }, ranged);
+    let tid = pickTarget(f.threat, f.target, id => { const a = heroLike(w, id); return !!a && !a.dead; }, ranged);
     if (f.def.role === 'skirmisher' && tid) tid = softestInReach(w, f) || tid;
     if (!tid) { f.state = 'return'; f.target = null; f.cast = null; continue; }
     f.target = tid;
-    const t = w.players.get(tid);
+    const t = heroLike(w, tid);
     const leash = f.leashBig ? 70 : (f.def.ai.leash || LEASH);
     if (dist(f, f.home) > leash + 10 || (dist(f, f.home) > leash && dist(f, t) > 6)) { f.state = 'return'; f.threat.clear(); f.target = null; f.cast = null; continue; }
     // leader: run for help at 25%

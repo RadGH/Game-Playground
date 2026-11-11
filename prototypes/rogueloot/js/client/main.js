@@ -208,6 +208,13 @@ function onSnap(s) {
       if (err > 1.5) { a.x = ghost.x; a.z = ghost.z; } else if (err > 0.02) { a.x += (ghost.x - a.x) * 0.3; a.z += (ghost.z - a.z) * 0.3; }
     } else actors.push(p.id, p, now);
   }
+  // companions (mercenaries now, pets later): Chibi 2.6 bodies like heroes, interpolated the same way
+  for (const a of s.allies || []) {
+    seen.add(a.id);
+    let x = actors.get(a.id);
+    if (!x) { const rng = makeRng(hashStr(a.id + (a.n || ''))); x = actors.add(a.id, { name: `${a.n} · ${content.mercs?.kinds?.[a.k]?.name || a.k}`, look: a.look || randomLook(rng) }); x.x = a.x; x.z = a.z; x.tag.classList.add('ally'); }
+    actors.push(a.id, a, now); x.tag.classList.toggle('away', !!a.dead); x.group.visible = !a.dead;
+  }
   for (const id of [...actors.list.keys()]) if (!seen.has(id) && !id.startsWith('npc:')) actors.remove(id);
   if (G.jump) { const me = actors.get(G.me), sp = s.players.find(p => p.id === G.me); if (me && sp) { me.x = sp.x; me.z = sp.z; view.snapTo(sp.x, sp.z); G.jump = false; } }
   foes.sync(s.foes || [], now);

@@ -264,3 +264,4 @@ body.no-server .online-only { display: none; }
 .trade-panel { width: min(640px, 100%) !important; } .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .bagpick { max-height: 30vh; overflow: auto; }
 .trade-panel .ok { color: #1e7a2e; font-weight: 700; } .trade-panel .row { display: flex; gap: 6px; align-items: center; margin-top: 6px; } .trade-panel .row input { width: 100px; }
 @media (max-width: 560px) { .cols2 { grid-template-columns: 1fr; } }
+.tag.ally { color: #9fe8a0; } .mrow { display: flex; gap: 8px; align-items: center; margin: 4px 0; } .mrow button { min-height: 32px; padding: 2px 10px; }

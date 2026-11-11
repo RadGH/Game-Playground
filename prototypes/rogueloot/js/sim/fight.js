@@ -17,7 +17,7 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const gap = (a, b) => dist(a, b) - (a.r || 0) - (b.r || 0);
 const face = (a, b) => { a.yaw = Math.atan2(b.x - a.x, b.z - a.z); };
 
-export const actorById = (w, id) => w.players.get(id) || w.foes.get(id) || null;
+export const actorById = (w, id) => w.players.get(id) || w.foes.get(id) || w.allies?.get(id) || null;
 const alive = a => a && !a.dead;
 /** Which skills a hero has: everyone's, their Path's and (M20+) their spec's. */
 export function knows(p, skill) {
@@ -146,6 +146,11 @@ function die(w, t, killer) {
     near.forEach((p, i) => { if (shares[i] > 0) giveXp(w, p, shares[i]); });
     lootFoe(w, t, near);
     for (const p of near) if (p.st.manaOnKill) p.mana = Math.min(p.maxMana, p.mana + p.st.manaOnKill);
+  } else if (t.kind === 'ally') {
+    // a companion falls: mercenaries wait in town to be revived for gold; pets come back when called again
+    for (const f of w.foes.values()) { f.threat.delete(t.id); if (f.target === t.id) f.target = null; }
+    const owner = w.players.get(t.owner);
+    if (owner && t.akind === 'merc' && owner.char.merc) { owner.char = { ...owner.char, merc: { ...owner.char.merc, dead: true } }; w.charDirty.add(owner.id); }
   } else {
     t.autoOn = false; t.target = null; t.queue.length = 0;
     // soft death (ruling 7): every worn item loses a tenth of its durability; nothing drops

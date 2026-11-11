@@ -89,7 +89,7 @@ const rider = (ab, fx) => (fx.slow || fx.stun || fx.dot || fx.silence) ? { id: a
 /** Land a telegraphed shape: every hero inside takes the hit. */
 function landShape(w, f, ab, aim, mult, quiet = false) {
   const tele = ab.telegraph, size = +tele.size || 3, fx = parseEffect(ab.effect);
-  for (const p of w.players.values()) {
+  for (const p of [...w.players.values(), ...(w.allies?.values() || [])]) {
     if (p.dead || !inside(tele.shape, f, aim, tele, size, p)) continue;
     strike(w, f, p, ab, mult, fx, quiet);
   }

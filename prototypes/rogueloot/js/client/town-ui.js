@@ -4,6 +4,7 @@ import { itemTip, glyph, rarityClass } from './sheet-ui.js';
 import { itemName } from '../rules/items.js';
 import { sellPrice } from '../rules/loot.js';
 import { fits, findSpot } from '../rules/bag.js';
+import { hirePrice, revivePrice } from '../sim/mercs.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const STASH_KEY = 'rogueloot.stash.v1', STASH_W = 10, STASH_H = 8;
@@ -46,10 +47,24 @@ export function createTownUI({ content, send, getChar }) {
       body = `<h2>Crafter</h2><p>Shape items with shards from your bag (select a shard, then tap the item). Here I can turn ${C?.convert?.up?.ratio || 5} shards into one of the next grade, and ${C?.convert?.dustToGlimmer || 20} dust into a Glimmer Shard.</p>
         <div class="tlist">${cur.map(it => `<button class="trow" data-conv="${it.uid}"><span class="g">${glyph(D, it)}</span><span class="nm">${esc(it.base === 'dust' ? `Shard Dust ×${it.n}` : `${C.grades[it.grade - 1]?.name} ${C.shards.find(x => x.id === it.shard)?.name} ×${it.n}`)}</span><span class="pr">${it.base === 'dust' ? '→ Glimmer' : it.grade < C.grades.length ? `→ ${C.grades[it.grade]?.name} (${C.convert.up.convertGoldPerGrade[it.grade - 1]} gold)` : ''}</span></button>`).join('') || '<p>You carry no shards.</p>'}</div>
         <h3>Break items for shards</h3>${bagList('salvage', () => 'break')}`;
+    } else if (state.npc === 'mercenary') {
+      const M = content.mercs, m = ch.merc, K = m && M.kinds[m.kind];
+      const gearRow = slot => { const it = m?.equip?.[slot]; return `<div class="mrow"><b>${{ weapon: 'Weapon', chest: 'Chest', head: 'Head' }[slot]}</b> ${it ? `<span class="${rarityClass(it)}">${esc(itemName(D, it))}</span> <button data-take="${slot}">Take back</button>` : '<em>nothing</em>'}</div>`; };
+      body = `<h2>Mercenary hall</h2><span class="gold">🪙 ${ch.gold || 0} gold</span>
+        ${m ? `<h3>${esc(m.name)}, your ${esc(K?.name || m.kind)} (level ${ch.level})</h3><p>${esc(K?.blurb || '')}</p>${m.dead ? `<button class="primary" data-revive>Bring ${esc(m.name)} back: ${revivePrice(M, ch.level)} gold</button>` : '<p class="ok">Ready and at your side.</p>'}
+          ${['weapon', 'chest', 'head'].map(gearRow).join('')}<h3>Give from your bag</h3><div class="tlist">${(ch.bag || []).filter(it => ['weapon', 'chest', 'head'].includes(D.bases[it.base]?.slot)).map(it => `<button class="trow ${rarityClass(it)}" data-give="${it.uid}" data-slot="${D.bases[it.base].slot}"><span class="g">${glyph(D, it)}</span><span class="nm">${esc(itemName(D, it))}</span><span class="pr">give</span></button>`).join('') || '<p>Nothing they could wear.</p>'}</div>
+          <button data-dismiss>Let ${esc(m.name)} go</button>` : `<p>Hire a companion who fights beside you, grows with you and wears what you give them. One at a time.</p>
+          <label class="row">Name (optional) <input class="mname" maxlength="16" placeholder="${esc(M.names[0])}"></label>
+          <div class="tlist">${Object.entries(M.kinds).map(([id, k]) => `<button class="trow" data-hire="${id}"><span class="g">${id === 'shieldbearer' ? '🛡' : id === 'archer' ? '🏹' : '🔥'}</span><span class="nm"><b>${esc(k.name)}</b><br><small>${esc(k.blurb)}</small></span><span class="pr ${hirePrice(M, id, ch.level) > (ch.gold || 0) ? 'bad' : ''}">${hirePrice(M, id, ch.level)}</span></button>`).join('')}</div>`}`;
     } else body = `<h2>${esc(state.npc)}</h2><p>They have nothing for you yet.</p>`;
     root.innerHTML = `<div class="panel town-panel">${body}<div class="btns"><button data-close class="primary">Done</button></div></div>`;
     root.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => send({ do: 'buy', uid: b.dataset.buy }));
     root.querySelectorAll('[data-act="sell"]').forEach(b => b.onclick = () => send({ do: 'sell', uid: b.dataset.uid }));
+    root.querySelectorAll('[data-hire]').forEach(b => b.onclick = () => send({ do: 'merc', op: 'hire', kind: b.dataset.hire, name: root.querySelector('.mname')?.value || '' }));
+    root.querySelector('[data-revive]')?.addEventListener('click', () => send({ do: 'merc', op: 'revive' }));
+    root.querySelector('[data-dismiss]')?.addEventListener('click', () => { if (confirm('Let them go? Their gear comes back to your bag.')) send({ do: 'merc', op: 'dismiss' }); });
+    root.querySelectorAll('[data-give]').forEach(b => b.onclick = () => send({ do: 'merc', op: 'give', uid: b.dataset.give, slot: b.dataset.slot }));
+    root.querySelectorAll('[data-take]').forEach(b => b.onclick = () => send({ do: 'merc', op: 'take', slot: b.dataset.take }));
     root.querySelectorAll('[data-conv]').forEach(b => b.onclick = () => send({ do: 'convert', uid: b.dataset.conv }));
     root.querySelectorAll('[data-act="salvage"]').forEach(b => b.onclick = () => { if (confirm('Break it for dust and shards?')) send({ do: 'salvage', uid: b.dataset.uid }); });
     root.querySelectorAll('[data-act="stash"]').forEach(b => b.onclick = () => send({ do: 'stash', uid: b.dataset.uid }));

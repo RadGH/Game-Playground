@@ -11,6 +11,8 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 ## Every game (also in `~/claude/CLAUDE.md`)
 
 - Read `~/claude/docs/game-standards.md` and `~/claude/docs/lessons-from-games.md` before building or changing a game.
+- **Every publish runs `tools/prepublish-check.sh <game>`**: game-lint, every module connected (`tools/game-reach.mjs`), and a walk through every screen on desktop + phone (`tools/walk-screens.mjs` + the game's `tests/walk.mjs` — add a line there for every new screen). A failing game is not published. `tests/game-quality.test.js` holds every game to it.
+- **README status block**: every game README opens with **Status / Play / Next / Parked** lines — update them at the end of every round.
 - **game-lint runs by itself**: a hook (`tools/hooks/game-lint-hook.mjs`, wired in `~/.claude/settings.json`) lints every game file you edit when you finish a turn and sends you back once to fix problems. You can still run `node tools/game-lint.mjs prototypes/<game>` by hand. Mark a true exception with `// lint-ok: <why>`.
 - **What's new** (`shared/whats-new.js`, the game's `data/changelog.json`): append a player-language entry at every publish. **Credits** (`shared/credits.js`, `shared/credits.json`): add a row when a game starts using someone else's work.
 - **No third-party IP in player-facing text or data** — invent original names; other games may be named only in chat and Claude docs. Banned names are listed in `docs/banned-names.md`. Never use "muster"; stop reaching for "ember" and "veil".

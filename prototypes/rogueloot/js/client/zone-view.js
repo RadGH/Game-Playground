@@ -46,6 +46,8 @@ export function buildZoneView(view, area, { quality = 'high' } = {}) {
       }
     }
   }
+  // underground: dark sky, near fog, dim daylight, the torches carry the scene
+  const under = ['cave', 'crypt', 'catacomb', 'mine', 'cellar'].includes(area.theme);
   // props, instanced per kind x part
   const byKind = {}; for (const p of area.props) (byKind[p.k] ||= []).push(p);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3();
@@ -61,8 +63,6 @@ export function buildZoneView(view, area, { quality = 'high' } = {}) {
   const lit = area.props.filter(p => LIGHTS[p.k]).sort((a, b) => Math.hypot(a.x - area.spawn.x, a.z - area.spawn.z) - Math.hypot(b.x - area.spawn.x, b.z - area.spawn.z)).slice(0, quality === 'low' ? 2 : under ? 10 : 6);
   for (const p of lit) { const L = LIGHTS[p.k], l = new THREE.PointLight(L.color, L.i, L.d, 1.6); l.position.set(p.x, heightAt(zone, p.x, p.z) + L.y * (p.s || 1), p.z); g.add(l); }
   // the sky + fog by theme
-  // underground: dark sky, near fog, dim daylight, the torches carry the scene
-  const under = ['cave', 'crypt', 'catacomb', 'mine', 'cellar'].includes(area.theme);
   if (view.sun) view.sun.intensity = under ? 0.35 : 2.1;
   if (view.hemi) { view.hemi.intensity = under ? 0.5 : 1.25; view.hemi.color.set(under ? '#9aa8c8' : '#fff6dc'); }
   view.dark = under;

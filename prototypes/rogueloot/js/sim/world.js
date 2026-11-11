@@ -13,6 +13,7 @@ import { spawnArea } from './spawn.js';
 import { speedFactor, stepFx } from './status.js';
 import { hurt } from './fight.js';
 import { inventoryAct } from './inventory.js';
+import { townAct } from './town.js';
 import { pickPath, learn, setBar, resourceOf } from './skills.js';
 import { refreshHero } from './actors.js';
 import { stepLoot, pickup, openChest, placeChests } from './loot.js';
@@ -76,6 +77,7 @@ export function act(w, id, a) {
     case 'release': return release(w, p);
     case 'revive': return startRevive(w, p, a.target);
     case 'equip': case 'unequip': case 'move': case 'identify': case 'spend': case 'swap': case 'drink': case 'belt': case 'unbelt': return inventoryAct(w, p, a);
+    case 'shop': case 'buy': case 'buyPotion': case 'sell': case 'repair': case 'gamble': case 'stash': case 'unstash': return townAct(w, p, a);
     case 'pickup': return pickup(w, p, String(a.gid || ''));
     case 'open': return openChest(w, p, String(a.id || ''));
     case 'stop': p.autoOn = false; if (p.cast) { p.cast = null; w.events.push({ k: 'cancel', s: p.id }); } return { ok: true };

@@ -47,7 +47,7 @@ test('personal loot events reach only their owner through the hub', () => {
   for (const H of [A, B]) H.message(JSON.stringify({ t: 'hello', v: PROTOCOL }));
   A.message(JSON.stringify({ t: 'create', character: newCharacter({ name: 'A' }) })); const code = a.got.find(m => m.t === 'joined').code;
   B.message(JSON.stringify({ t: 'join', code, character: newCharacter({ name: 'B' }) }));
-  const room = hub.rooms.get(code), w = room.world, pa = w.players.get(a.got.find(m => m.t === 'joined').you);
+  const room = hub.rooms.get(code), pid = a.got.find(m => m.t === 'joined').you, w = room.realm.worldOf(pid), pa = w.players.get(pid);
   for (let i = 0; i < 40; i++) { const f = makeFoe(w, brute, 5, pa.x + 1, pa.z); hurt(w, pa, f, { result: 'hit', amount: 1e6 }, 'physical'); }
   hub.step(); hub.step();
   const dropsA = a.got.filter(m => m.t === 'snap').flatMap(m => m.events).filter(e => e.k === 'drop');

@@ -1,0 +1,60 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRealm } from '../../js/sim/realm.js';
+import { loadContent } from '../../js/sim/content.js';
+import { act } from '../../js/sim/world.js';
+import { newCharacter } from '../../js/rules/character.js';
+
+const base = loadContent(f => JSON.parse(readFileSync(new URL('../../data/' + f, import.meta.url))));
+const Z = (id, extra) => ({ id, name: id, levels: [1, 2], table: 'saltgrass_shore', bounds: [-40, -40, 40, 40], props: [], spawns: [], chests: [], ...extra });
+const content = { ...base, acts: [{ nodes: [{ id: 'brightwater', kind: 'town' }, { id: 'one', kind: 'zone' }, { id: 'two', kind: 'zone' }] }],
+  zones: {
+    brightwater: Z('brightwater', { markers: [{ kind: 'start', x: 0, z: 0 }, { kind: 'waypoint', id: 'brightwater', x: 0, z: 5 }, { kind: 'portal', to: 'one', x: 10, z: 0 }, { kind: 'portal', to: 'two', x: -10, z: 0 }] }),
+    one: Z('one', { markers: [{ kind: 'start', x: 0, z: 30 }, { kind: 'waypoint', id: 'one', x: 0, z: 0 }, { kind: 'exit', to: 'two', x: 0, z: -35 }], spawns: [{ x: 20, z: 20, level: 1 }] }),
+    two: Z('two', { markers: [{ kind: 'start', x: 0, z: 30 }, { kind: 'exit', to: 'one', x: 0, z: 35 }, { kind: 'waypoint', id: 'two', x: 0, z: 0 }] }),
+  } };
+const at = (R, pid) => { const w = R.worldOf(pid), p = w.players.get(pid); return [w.area.id, p]; };
+
+test('heroes start in town; party members can be in different areas', () => {
+  const R = createRealm({ seed: 1, content }); R.join('a', newCharacter({})); R.join('b', newCharacter({}));
+  assert.equal(at(R, 'a')[0], 'brightwater');
+  const [, a] = at(R, 'a'); a.x = 10; a.z = 0;
+  assert.ok(R.travel('a', { via: 'portal', to: 'one' }).ok); assert.equal(at(R, 'a')[0], 'one'); assert.equal(at(R, 'b')[0], 'brightwater');
+  R.step(); assert.equal(R.worlds.get('one').players.size, 1);
+});
+test('portals open only to unlocked zones; an exit unlocks the next', () => {
+  const R = createRealm({ seed: 2, content }); R.join('a', newCharacter({}));
+  let [, a] = at(R, 'a'); a.x = -10; a.z = 0;
+  assert.match(R.travel('a', { via: 'portal', to: 'two' }).err, /not open/);
+  a.x = 10; R.travel('a', { via: 'portal', to: 'one' }); [, a] = at(R, 'a');
+  a.x = 0; a.z = -34; assert.ok(R.travel('a', { via: 'exit', to: 'two' }).ok);
+  [, a] = at(R, 'a'); assert.equal(at(R, 'a')[0], 'two'); assert.ok(a.char.unlocked.includes('two'));
+  assert.ok(Math.hypot(a.x - 0, a.z - 35) < 5, 'arrived at the exit that leads back');
+});
+test('waypoints are found by walking onto them and then take you there', () => {
+  const R = createRealm({ seed: 3, content }); R.join('a', newCharacter({}));
+  let [, a] = at(R, 'a'); a.x = 10; R.travel('a', { via: 'portal', to: 'one' }); [, a] = at(R, 'a');
+  a.x = 0; a.z = 1; for (let i = 0; i < 12; i++) R.step();
+  assert.ok(a.char.waypoints.includes('one'));
+  assert.ok(R.travel('a', { via: 'waypoint', to: 'brightwater' }).ok); [, a] = at(R, 'a');
+  assert.match(R.travel('a', { via: 'waypoint', to: 'two' }).err, /haven't found/);
+  assert.ok(R.travel('a', { via: 'waypoint', to: 'one' }).ok);
+});
+test('the recall portal: to town from anywhere, then back to the same spot', () => {
+  const R = createRealm({ seed: 4, content }); R.join('a', newCharacter({}));
+  let [, a] = at(R, 'a'); a.x = 10; R.travel('a', { via: 'portal', to: 'one' }); [, a] = at(R, 'a');
+  a.x = 13.5; a.z = -7.25;
+  assert.ok(R.travel('a', { via: 'recall' }).ok); assert.equal(at(R, 'a')[0], 'brightwater');
+  [, a] = at(R, 'a'); assert.deepEqual(a.char.recall, { area: 'one', x: 13.5, z: -7.25 });
+  assert.ok(R.travel('a', { via: 'recall' }).ok); [, a] = at(R, 'a');
+  assert.equal(at(R, 'a')[0], 'one'); assert.equal(a.x, 13.5); assert.equal(a.char.recall, null);
+});
+test('monsters stay dead in an area for the whole session', () => {
+  const R = createRealm({ seed: 5, content }); R.join('a', newCharacter({}));
+  let [, a] = at(R, 'a'); a.x = 10; R.travel('a', { via: 'portal', to: 'one' });
+  const w = R.worlds.get('one'), n0 = [...w.foes.values()].length; for (const f of w.foes.values()) { f.dead = true; f.diedAt = -999; }
+  R.step(); [, a] = at(R, 'a'); R.travel('a', { via: 'recall' }); R.travel('a', { via: 'recall' });
+  assert.ok(n0 > 0); assert.equal([...R.worlds.get('one').foes.values()].filter(f => !f.dead).length, 0);
+  void act;
+});

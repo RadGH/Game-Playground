@@ -237,3 +237,14 @@ test('a newly learned skill lands on the bar over a Wanderer skill', () => {
   assert.ok(act(w, 'p', { do: 'learn', skill: s.id }).ok);
   assert.ok(p.char.bar.includes(s.id), `bar ${before} -> ${p.char.bar}`);
 });
+test('a class auto-attack: learned at 4, repeats on its own from its own range, costs nothing, stays out of slots 2-7', () => {
+  const w = createWorld({ seed: 81, content, area: area() });
+  const ch = atLevel(5); const p = addPlayer(w, 'p', ch); act(w, 'p', { do: 'path', path: 'mage' });
+  assert.ok(act(w, 'p', { do: 'learn', skill: 'mage_arcane_dart' }).ok);
+  assert.ok(!p.char.bar.includes('mage_arcane_dart'), 'not put on the skill slots');
+  const f = makeFoe(w, brute, 5, 12, 0, { pack: 'ad' }); const hp = f.hp, mana = p.mana;
+  assert.ok(act(w, 'p', { do: 'use', skill: 'mage_arcane_dart', target: f.id }).ok);
+  run(w, 4);
+  assert.ok(f.hp < hp, 'it hit from 12 m'); assert.ok(p.mana >= mana - 1, 'it cost nothing');
+  assert.ok(Math.hypot(p.x, p.z) < 1, 'it did not walk up to melee');
+});

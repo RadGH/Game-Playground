@@ -47,3 +47,11 @@ test('named rares sometimes appear in their zone', () => {
   for (let s = 1; s <= 40; s++) { const z = { ...content.zones.proving_meadow, id: rare[1].zone }; const w = createWorld({ seed: s, content: { ...content, zones: { ...content.zones, [rare[1].zone]: z } }, zone: rare[1].zone }); if ([...w.foes.values()].some(f => f.rareId === rare[0])) seen++; }
   assert.ok(seen > 5 && seen < 25, `${seen} of 40 sessions`);
 });
+test('a marked spawn spot rolls the rows written for it (a perch in Thornwood gets spinners)', () => {
+  for (let seed = 1; seed <= 6; seed++) {
+    const a = { id: 'thornwood', table: 'thornwood', level: 6, bounds: { x0: -60, z0: -60, x1: 60, z1: 60 }, spawn: { x: 0, z: 0 }, props: [], blockers: [], chests: [], spawns: [{ x: 30, z: 30, level: 6, marker: 'perch' }] };
+    const w = createWorld({ seed, content, area: a });
+    const ids = [...w.foes.values()].filter(f => Math.hypot(f.x - 30, f.z - 30) < 8 && f.rank === 'normal').map(f => f.def.id);
+    assert.ok(ids.length && ids.every(id => id === 'web_spinner'), `seed ${seed}: ${ids}`);
+  }
+});

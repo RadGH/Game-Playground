@@ -75,7 +75,7 @@ test('ranks scale effects and costs; synergies raise their skill', () => {
   assert.equal(rankOf({ path: 'mage', skills: {} }, content.skills.spark), 1, 'everyone knows the Wanderer skills');
   assert.equal(costOf(content.skills, content.resources, { path: 'rogue' }, content.skills.sure_strike, 1).kind, 'energy', 'Wanderer skills re-priced for a Rogue');
 });
-for (const spec of ['vanguard', 'ranger', 'pyromancer', 'cleric', 'paladin', 'spellblade', 'knight', 'assassin', 'frostbinder', 'stormcaller', 'oracle', 'swashbuckler', 'necromancer', 'warlock', 'druid', 'weaponmaster', 'reckoner', 'dusk_priest', 'bard']) test(`spec ${spec}: picked at 10, every active fires`, () => {
+for (const spec of ['vanguard', 'ranger', 'pyromancer', 'cleric', 'paladin', 'spellblade', 'knight', 'assassin', 'frostbinder', 'stormcaller', 'oracle', 'swashbuckler', 'necromancer', 'warlock', 'druid', 'weaponmaster', 'reckoner', 'dusk_priest', 'bard', 'wyrmblood', 'tinker', 'chronomancer', 'spirit_speaker', 'hexbreaker', 'monk']) test(`spec ${spec}: picked at 10, every active fires`, () => {
   const S = content.specs[spec]; if (!S) return;
   const w = createWorld({ seed: 11, content, area: area() });
   const ch = atLevel(12); ch.path = S.paths[0];
@@ -146,7 +146,7 @@ test('changing spec at the trainer: points back, the new spec\'s starters, nothi
 
 // Wave 3: a stance with a bar (Druid shapes, Weaponmaster stances, Bard songs) swaps the six slots, grants what is on
 // them at rank 1 once the hero is old enough, and the same stance pressed again leaves it.
-for (const spec of ['druid', 'weaponmaster', 'bard']) test(`spec ${spec}: every stance bar fires through the stance alone`, () => {
+for (const spec of ['druid', 'weaponmaster', 'bard', 'wyrmblood']) test(`spec ${spec}: every stance bar fires through the stance alone`, () => {
   const S = content.specs[spec]; if (!S) return;
   const stances = Object.values(content.skills).filter(s => s.owner === spec && s.effects?.some(e => e.do === 'stance' && e.bar));
   assert.ok(stances.length >= 2, `${stances.length} stances with a bar`);

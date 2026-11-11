@@ -64,7 +64,8 @@ export function stepAllies(w, dt) {
     if (w.time - a.lastFight > 5) a.hp = Math.min(a.maxHp, a.hp + a.maxHp * 0.04 * dt);
     if (a.fx?.length) a.fx = a.fx.filter(f => f.until > w.time);
     // too far behind (a different screen): catch up at once, like a D2 hireling
-    if (a.stay) { const t = choose(w, a, a.stay); a.target = t?.id || null; if (t && dist(a, t) < (a.range || 1.7) + (t.r || 0) + 0.6) fight(w, a, t, dt); continue; }   // a decoy stands where it was dropped
+    if (a.stay) { if (Math.hypot(a.x - a.stay.x, a.z - a.stay.z) > 0.3) { a.x = a.stay.x; a.z = a.stay.z; }   // nothing shoves a post or a decoy off its spot
+      const t = choose(w, a, a.stay); a.target = t?.id || null; if (t && dist(a, t) < (a.range || 1.7) + (t.r || 0) + 0.6) fight(w, a, t, dt); continue; }   // a decoy stands where it was dropped
     if (dist(a, p) > 30) { [a.x, a.z] = resolve(w.area, p.x + 1.5, p.z + 1.5, a.r); a.target = null; }
     const t = choose(w, a, p);
     a.target = t?.id || null;

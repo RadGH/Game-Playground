@@ -20,7 +20,7 @@ import { createSkillsUI } from './skills-ui.js';
 import { createTravelUI } from './travel-ui.js';
 import { createTownUI } from './town-ui.js';
 import { createPartyUI } from './party-ui.js';
-import { activeStep } from '../sim/quests.js';
+import { activeStep, questKey } from '../sim/quests.js';
 import { randomLook } from '../../../knockabout/js/client/look.js';
 import { makeRng, hashStr } from '../sim/rng.js';
 import { createGround } from './ground.js';
@@ -55,10 +55,10 @@ const skillsUI = createSkillsUI({ content, send: a => G.link?.send({ t: 'act', .
 const sendAct = a => G.link?.send({ t: 'act', ...a });
 const townUI = createTownUI({ content, send: sendAct, getChar: () => heroes.current() });
 const travelUI = createTravelUI({ view, content, labelRoot: $('#tags'), send: sendAct, getChar: () => heroes.current(), getMe: () => actors.get(G.me), getArea: () => G.area,
-  onNpc: (id) => { if (id === 'stash') townUI.openStash(); else if (id === 'elder') { const q = activeStep(content, heroes.current() || {}); if (q) showQuest(q.name, q.text); else showQuest('The coast is safe', 'For now. Rest in Brightwater, hero.'); } else sendAct({ do: 'shop', npc: id }); } });
+  onNpc: (id) => { if (id === 'stash') townUI.openStash(); else if (id === 'elder') { const q = activeStep(content, heroes.current() || {}, G.difficulty); if (q) showQuest(q.name, q.text); else showQuest('The coast is safe', 'For now. Rest in Brightwater, hero.'); } else sendAct({ do: 'shop', npc: id }); } });
 const partyUI = createPartyUI({ content, send: sendAct, getChar: () => heroes.current(), zoneName: id => content.zones?.[id]?.name || id || '' });
 const hud = createHud($('#fight'), { skills: content.skills, isTouch: isTouch(), onUse: id => useSkill(id), onTargetNext: () => targetNext(), onRelease: () => G.link?.send({ t: 'act', do: 'release' }), onBag: () => sheetUI.toggle(), onDrink: kind => G.link?.send({ t: 'act', do: 'drink', kind }),
-  quest: ch => { const q = activeStep(content, ch, G.difficulty); if (!q) return null; const r = q.rule || {}; const n = ch.quests?.[q.id]?.n || 0; return { name: q.name, progress: r.kind === 'kill' ? `Defeat foes in ${content.zones?.[r.node]?.name || r.node}: ${n} / ${r.n}` : r.kind === 'boss' ? `Defeat ${content.monsters?.[r.boss]?.name || 'the boss'}` : r.kind === 'reach' ? `Reach ${content.zones?.[r.to]?.name || content.acts?.[0]?.nodes?.find(x => x.id === r.to)?.name || r.to}` : '' }; } });
+  quest: ch => { const q = activeStep(content, ch, G.difficulty); if (!q) return null; const r = q.rule || {}; const n = ch[questKey(G.difficulty)]?.[q.id]?.n || 0; return { name: q.name, progress: r.kind === 'kill' ? `Defeat foes in ${content.zones?.[r.node]?.name || r.node}: ${n} / ${r.n}` : r.kind === 'boss' ? `Defeat ${content.monsters?.[r.boss]?.name || 'the boss'}` : r.kind === 'reach' ? `Reach ${content.zones?.[r.to]?.name || content.acts?.[0]?.nodes?.find(x => x.id === r.to)?.name || r.to}` : '' }; } });
 const input = createInput();
 const touch = createTouch($('#touch'), input);
 
@@ -293,9 +293,9 @@ function showQuest(name, text) {
   el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) el.remove(); }); document.body.append(el);
 }
 function openQuestLog() {
-  const ch = heroes.current(); if (!ch) return; const steps = content.acts?.[0]?.mainQuests || [], cur = activeStep(content, ch);
+  const ch = heroes.current(); if (!ch) return; const steps = content.acts?.[0]?.mainQuests || [], cur = activeStep(content, ch, G.difficulty), Q = ch[questKey(G.difficulty)] || {};
   const el = document.createElement('div'); el.className = 'modal quest-card';
-  el.innerHTML = `<div class="panel"><h2>Quests</h2>${steps.map(q => { const done = ch.quests?.[q.id]?.done, now = cur?.id === q.id; return done || now ? `<div class="ql ${done ? 'done' : 'now'}"><b>${done ? '✔' : '◆'} ${esc(q.name)}</b>${now ? `<p>${esc(q.text)}</p>` : ''}</div>` : ''; }).join('')}<p class="sub">${esc(content.acts?.[0]?.story || '')}</p><div class="btns"><button data-close class="primary">Close</button></div></div>`;
+  el.innerHTML = `<div class="panel"><h2>Quests</h2>${steps.map(q => { const done = Q[q.id]?.done, now = cur?.id === q.id; return done || now ? `<div class="ql ${done ? 'done' : 'now'}"><b>${done ? '✔' : '◆'} ${esc(q.name)}</b>${now ? `<p>${esc(q.text)}</p>` : ''}</div>` : ''; }).join('')}<p class="sub">${esc(content.acts?.[0]?.story || '')}</p><div class="btns"><button data-close class="primary">Close</button></div></div>`;
   el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) el.remove(); }); document.body.append(el);
 }
 let shakeT = 0;
@@ -424,6 +424,7 @@ window.gameEye = {
     return { area: G.area?.id || null, prompt: travelUI.current ? { kind: travelUI.current.kind, to: travelUI.current.to || travelUI.current.id } : null, waypoints: heroes.current()?.waypoints, ground: [...ground.items.values()].map(g => ({ gid: g.gid, what: g.what, r: g.real || g.r, name: g.name, x: +g.x.toFixed(1), z: +g.z.toFixed(1) })), chests: [...ground.chests.values()].map(c => ({ id: c.id, x: c.x, z: c.z, open: c.open })), gold: heroes.current()?.gold, target: G.target || null, foes: [...foes.list.values()].map(f => ({ id: f.id, name: f.name, x: +f.x.toFixed(1), z: +f.z.toFixed(1), hp: f.hp, mhp: f.mhp, st: f.st })), hero: heroes.current() && { level: heroes.current().level, xp: heroes.current().xp }, me2: G.meSnap && { hp: G.meSnap.hp, mhp: G.meSnap.mhp, mp: G.meSnap.mp, dead: !!G.meSnap.dead }, screen: G.me ? 'game' : 'title', link: G.link?.kind || null, code: G.code, host: G.host === G.me, ping: G.ping && Math.round(G.ping), reconnecting: !!G.retry, area: G.area?.id || null, me: me ? { x: +me.x.toFixed(2), z: +me.z.toFixed(2), yaw: +me.yaw.toFixed(2), moving: !!me.moving, bodyReady: !!me.body } : null, players: [...actors.list.values()].map(a => ({ id: a.id, x: +a.x.toFixed(2), z: +a.z.toFixed(2) })), server: G.snap ? G.snap.players.map(p => ({ id: p.id, x: p.x, z: p.z })) : null, fps: Math.round(G.fps || 0) };
   },
   health: () => ({ ok: true, errors: 0 }),
+  perf: () => ({ fps: Math.round(G.fps || 0), calls: view.renderer.info.render.calls, triangles: view.renderer.info.render.triangles, foes: foes.list.size, drawnFoes: [...foes.list.values()].filter(f => f.group.visible).length }),
 };
 
 // controller: A = attack (targets the nearest), X/Y/B/RB = skills 1-4, LB = next target (game standards §1)

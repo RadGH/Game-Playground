@@ -16,7 +16,7 @@ export function createTravelUI({ view, content, labelRoot, send, getChar, getMe,
     for (const p of plates) p.el.remove(); plates = [];
     if (portalMesh) { view.scene.remove(portalMesh); portalMesh = null; }
     for (const m of area.markers || []) {
-      const text = m.kind === 'exit' || m.kind === 'entrance' ? `To ${zoneName(m.to)}` : m.kind === 'portal' ? `Portal: ${zoneName(m.to)}` : m.kind === 'waypoint' ? 'Waypoint' : m.kind === 'npc' ? (m.label || m.id) : null;
+      const text = m.kind === 'exit' || m.kind === 'entrance' ? `To ${zoneName(m.to)}` : m.kind === 'portal' ? `Portal: ${zoneName(m.to)}` : m.kind === 'waypoint' ? 'Waypoint' : null;          // (an NPC's name rides on its body's own tag)
       if (!text) continue;
       const el = document.createElement('div'); el.className = 'plate pl-' + m.kind; el.textContent = text; labelRoot.append(el);
       plates.push({ el, m });

@@ -242,11 +242,11 @@ addEventListener('keydown', e => {
   if (!G.me || e.target?.tagName === 'INPUT' || document.querySelector('.modal')) return;
   if (e.code === 'Tab') { e.preventDefault(); targetNext(); }
   if (e.code === 'KeyC' || e.code === 'KeyI' || e.code === 'KeyB') sheetUI.toggle();
-  if (e.code === 'KeyQ') G.link?.send({ t: 'act', do: 'swap' });
+  if (e.code === 'KeyX') G.link?.send({ t: 'act', do: 'swap' });
   const n = /^Digit([1-9])$/.exec(e.code)?.[1];
   if (n) { const id = ['sure_strike', 'spark', 'field_mend', 'shove'][+n - 1]; if (id) useSkill(id); }
-  if (e.code === 'KeyF' || e.code === 'KeyR') useSkill('attack');
-  if (e.code === 'KeyE') { const me = actors.get(G.me); for (const a of actors.list.values()) { if (a.id !== G.me && G.snapPlayers?.get(a.id)?.dead && Math.hypot(a.x - me.x, a.z - me.z) < 3) { G.link?.send({ t: 'act', do: 'revive', target: a.id }); break; } } }
+  if (e.code === 'KeyF') useSkill('attack');
+  if (e.code === 'KeyR' && !e.repeat) { const me = actors.get(G.me); for (const a of actors.list.values()) { if (a.id !== G.me && G.snapPlayers?.get(a.id)?.dead && Math.hypot(a.x - me.x, a.z - me.z) < 3) { G.link?.send({ t: 'act', do: 'revive', target: a.id }); break; } } }
 });
 function fixedStep() {
   const a = actors.get(G.me); if (!a || !G.area) return;

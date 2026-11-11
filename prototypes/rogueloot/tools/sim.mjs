@@ -117,6 +117,12 @@ function play(path, seed) {
     // rest after a respawn or a hard fight: nothing hunting us and health low -> stand still and let it come back
     const hunted = [...w.foes.values()].some(f => !f.dead && f.target === 'bot' && (f.state === 'chase' || f.state === 'attack'));
     if (!hunted && (p.hp < p.maxHp * 0.6 || ((ch.path === 'mage' || ch.path === 'healer') && p.mana < p.maxMana * 0.3))) { R.rest = (R.rest || 0) + 4 * DT; if (p.hp < p.maxHp * 0.6) R.restHp = (R.restHp || 0) + 4 * DT; p.target = null; p.autoOn = false; return; }
+    // step out of a telegraphed attack about to land (a player watches the ground; standing in it is the bot's fault)
+    for (const f of w.foes.values()) {
+      const c = f.cast, tele = c?.ab?.telegraph; if (f.dead || !tele || !tele.shape || tele.shape === 'none' || !c.aim) continue;
+      const size = +tele.size || 3, cx = tele.shape === 'circle' ? c.aim.x : f.x, cz = tele.shape === 'circle' ? c.aim.z : f.z, d = Math.hypot(p.x - cx, p.z - cz);
+      if (d < size + 1) { const l = d || 1; move = { mx: (p.x - cx) / l || 1, mz: (p.z - cz) / l }; return; }
+    }
     // fight: the target, else the nearest living foe, else loot, else wander toward the nearest foe anywhere
     let tg = p.target && w.foes.get(p.target);
     if (!tg || tg.dead) { tg = nearest([...w.foes.values()].filter(f => !f.dead && (f.state === 'chase' || f.state === 'attack') && f.target === 'bot')) || nearest([...w.foes.values()].filter(f => !f.dead && !avoided(f))); if (tg) act(w, 'bot', { do: 'target', target: tg.id }); }

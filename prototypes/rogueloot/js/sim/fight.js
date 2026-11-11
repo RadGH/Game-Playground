@@ -7,6 +7,7 @@ import { has, withArmour, dmgFactor, addFx } from './status.js';
 import { applyRider } from './abilities.js';
 import { lootFoe } from './loot.js';
 import { questKill } from './quests.js';
+import { leechPct } from './legendary.js';
 import { wireChampions, modsHitTaken, modsDeath, soakWard } from './champions.js';
 import { makeFoe } from './actors.js';
 import { rankOf, castSkill, stepSkillCast, wireSkills, fxPct, markOf, armourAfter, gain } from './skills.js';
@@ -109,6 +110,7 @@ function weaponHit(w, p, t, mult, sk = null) {
     t.silencedUntil = w.time + (+t.cast.ab?.interruptLock || 2);          // the bestiary's lockout after a kick
     t.cast = null; t.nextSwing = w.time + 1;
   }
+  return r;
 }
 
 /** Apply a resolved blow: hp, threat, events, death. */
@@ -199,7 +201,7 @@ export function stepAuto(w) {
     face(p, t);
     p.nextSwing = w.time + 1 / p.weapon.speed;
     if (p.weapon.ranged) { const roll = p.weapon.min + w.rng() * (p.weapon.max - p.weapon.min); w.shots.push({ id: 's' + (w.nextId++), from: p.id, to: t.id, x: p.x, z: p.z, speed: 30, type: 'physical', amount: roll * p.st.rangedPower, spell: false }); w.events.push({ k: 'shoot', s: p.id, t: t.id, ty: 'arrow' }); }
-    else { weaponHit(w, p, t, 1); w.events.push({ k: 'swing', s: p.id }); }
+    else { const r = weaponHit(w, p, t, 1); w.events.push({ k: 'swing', s: p.id }); const lp = leechPct(w, p); if (lp && r?.amount > 0) p.hp = Math.min(p.maxHp, p.hp + r.amount * lp / 100); }
     p.lastFight = w.time;
   }
 }

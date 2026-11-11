@@ -29,7 +29,7 @@ function frame(camera, group, cam, aspect = 1, pad = 1.25) {
   const dist = r / Math.sin(THREE.MathUtils.degToRad(camera.fov) / 2) / Math.min(1, aspect);
   camera.aspect = aspect; camera.position.set(c.x + Math.sin(cam.yaw) * Math.cos(cam.pitch) * dist, c.y + Math.sin(cam.pitch) * dist, c.z + Math.cos(cam.yaw) * Math.cos(cam.pitch) * dist);
   camera.lookAt(c); camera.updateProjectionMatrix();
-  return { center: c, dist };
+  return { center: c, dist, r };
 }
 const thumbs = (() => {
   const size = 224, canvas = document.createElement('canvas'); canvas.width = canvas.height = size;
@@ -38,9 +38,9 @@ const thumbs = (() => {
   const { scene, ground } = makeScene(); const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
   const cache = new Map(), queue = []; let busy = false;
   function render(row, camKey) {
-    const group = buildMonster(row, { content: data });
+    const group = buildMonster(row, { content: data, rank: row.kind === 'rare' ? 'rare' : null });
     animateMonster(group, 'idle', 0.4, 0.016, {});
-    scene.add(group); const fr = frame(camera, group, CAMS[camKey], 1, 1.2); ground.position.set(fr.center.x, 0, fr.center.z); ground.scale.setScalar(Math.max(0.6, group.userData.radius * 1.4));
+    scene.add(group); const fr = frame(camera, group, CAMS[camKey], 1, 1.2); ground.position.set(fr.center.x, 0, fr.center.z); ground.scale.setScalar(Math.max(0.6, fr.r * 0.9));
     renderer.render(scene, camera); scene.remove(group);
     return canvas.toDataURL('image/png');
   }

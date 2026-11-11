@@ -7,6 +7,7 @@ import { addFx } from './status.js';
 import { resolve } from './move.js';
 import { inside } from './abilities.js';
 import { summon } from './allies.js';
+import { shapeSkill } from './legendary.js';
 
 export const RES_OF = { fighter: 'rage', rogue: 'energy' };          // everyone else: mana
 export const resourceOf = ch => RES_OF[ch?.path] || 'mana';
@@ -62,10 +63,11 @@ export function castSkill(w, p, sk, targetId, point) {
   if (!rank) return { err: "You don't know that." };
   if (sk.kind !== 'active') return { err: 'That one works on its own.' };
   const S = w.content.skills, R = w.content.resources;
-  const row = atRank(sk, rank);
+  const shaped = shapeSkill(w, p, sk, atRank(sk, rank)), row = shaped.row, lctx = shaped.ctx;
   if (p.cast) return { err: 'Already casting.' };
   if ((row.gcd ?? true) && w.time < p.gcdUntil - 1e-6) return { err: 'Not ready yet.' };
-  if ((p.cds[sk.id] || 0) > w.time + 1e-6) return { err: 'Not ready yet.' };
+  if (lctx.charges) { p.charge ||= {}; const used = (p.charge[sk.id] || []).filter(t => t > w.time); p.charge[sk.id] = used; if (used.length >= lctx.charges) return { err: 'Not ready yet.' }; }
+  else if ((p.cds[sk.id] || 0) > w.time + 1e-6) return { err: 'Not ready yet.' };
   const cost = costOf(S, R, ch, sk, rank);
   if (row.weaponOnly === 'ranged' && !p.weapon.ranged) return { err: 'Needs a bow.' };
   if (row.weaponOnly === 'melee' && p.weapon.ranged) return { err: 'Needs a melee weapon.' };
@@ -75,6 +77,7 @@ export function castSkill(w, p, sk, targetId, point) {
   if (row.target === 'enemy') {
     t = w.foes.get(targetId); if (!t || t.dead) return { err: 'No enemy targeted.' };
     if (gap(p, t) > reach) return { err: 'Too far away.' };
+    if (lctx.frontMult) { const back = Math.atan2(p.x - t.x, p.z - t.z) - t.yaw, a = Math.abs(((back + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI); if (a < 120 * Math.PI / 180) lctx.weaponScale = lctx.frontMult; }
     if (row.cond === 'behind') { const back = Math.atan2(p.x - t.x, p.z - t.z) - t.yaw, a = Math.abs(((back + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI); if (a < (120 * Math.PI / 180)) return { err: 'Get behind it.' }; }
     p.target = t.id;
   } else if (row.target === 'ally') {
@@ -89,15 +92,18 @@ export function castSkill(w, p, sk, targetId, point) {
   if (row.spendAll) { extra = Math.max(0, have(p, cost.kind) - cost.n); spend(p, cost.kind, cost.n + extra); } else spend(p, cost.kind, cost.n);
   const extraMult = row.perResourceSpent?.mult ? extra * row.perResourceSpent.mult : 0;
   if (row.gcd ?? true) p.gcdUntil = w.time + GCD;
-  if (row.cd) p.cds[sk.id] = w.time + row.cd * (1 - Math.min(40, p.st.cooldownReduction || 0) / 100);
+  const cdSecs = (row.cd || 0) * (1 - Math.min(40, p.st.cooldownReduction || 0) / 100);
+  if (lctx.charges) { if (cdSecs) { const used = p.charge[sk.id]; used.push(Math.max(w.time, ...used) + cdSecs); } }
+  else if (row.cd) p.cds[sk.id] = w.time + cdSecs;
+  lctx.costN = cost.n; lctx.skill = sk.id;
   if (t && t !== p) p.yaw = Math.atan2(t.x - p.x, t.z - p.z); else if (at) p.yaw = Math.atan2(at.x - p.x, at.z - p.z);
   const castT = (row.cast || 0) / (1 + (p.st.castSpeed || 0) / 100 + fxPct(p, 'castSpeed') / 100);
   if (castT > 0 || row.channel) {
-    p.cast = { skill: sk.id, rank, extraMult, target: t?.id ?? null, at, start: w.time, end: w.time + (castT || row.channel), channel: !castT && row.channel ? row.channel : 0, ticks: 0 };
+    p.cast = { skill: sk.id, rank, extraMult, shaped, target: t?.id ?? null, at, start: w.time, end: w.time + (castT || row.channel), channel: !castT && row.channel ? row.channel : 0, ticks: 0 };
     w.events.push({ k: 'cast', s: p.id, sk: sk.id, t: castT || row.channel, ch: !castT && !!row.channel });
     return { ok: true };
   }
-  run(w, p, sk, rank, t, at, false, extraMult);
+  run(w, p, sk, rank, t, at, false, extraMult, shaped);
   if (row.effects?.some(e => e.do === 'weapon') && row.target === 'enemy') p.autoOn = true;
   return { ok: true };
 }
@@ -106,7 +112,7 @@ export function stepSkillCast(w, p) {
   const c = p.cast, sk = w.content.skills[c.skill]; if (!sk) { p.cast = null; return; }
   const t = c.target ? (w.foes.get(c.target) || w.players.get(c.target)) : null;
   if (c.channel) {
-    if (w.time >= c.start + c.ticks + 1 - 1e-6) { c.ticks++; run(w, p, sk, c.rank, t, c.at, true); }
+    if (w.time >= c.start + c.ticks + 1 - 1e-6) { c.ticks++; run(w, p, sk, c.rank, t, c.at, true, 0, c.shaped); }
     if (w.time >= c.end - 1e-6) p.cast = null;
     return;
   }
@@ -114,14 +120,14 @@ export function stepSkillCast(w, p) {
   p.cast = null;
   if (sk.target === 'enemy' && (!t || t.dead)) return;
   if (sk.target === 'enemy' && gap(p, t) > (sk.range > 0 ? sk.range : p.weapon.reach) + 2) { w.events.push({ k: 'cancel', s: p.id, why: 'range' }); return; }
-  run(w, p, sk, c.rank, t, c.at, false, c.extraMult || 0);
+  run(w, p, sk, c.rank, t, c.at, false, c.extraMult || 0, c.shaped);
 }
 
 // ---- effects ----------------------------------------------------------------------------------------------------------
-function run(w, p, sk, rank, t, at, tick = false, extraMult = 0) {
-  const row = atRank(sk, rank), syn = synergyOf(w.content.skills, p.char, sk.id);
+function run(w, p, sk, rank, t, at, tick = false, extraMult = 0, shaped = null) {
+  const row = shaped?.row || atRank(sk, rank), syn = synergyOf(w.content.skills, p.char, sk.id);
   p.lastFight = w.time;
-  for (const e of row.effects || []) apply(w, p, e, t, at, { sk, syn, rank, tick, row, extraMult, crowd: 0 });
+  for (const e of row.effects || []) apply(w, p, e, t, at, { sk, syn, rank, tick, row, extraMult, crowd: 0, L: shaped?.ctx || {} });
   w.events.push({ k: 'skill', s: p.id, sk: sk.id, t: t?.id, x: at?.x, z: at?.z });
 }
 const HELPFUL = new Set(['heal', 'hot', 'shield', 'buff', 'cleanse', 'revive']);
@@ -129,9 +135,29 @@ function apply(w, p, e, t, at, ctx) {
   const L = p.level, sp = (p.st.spellPower || 1) * (1 + fxPct(p, 'damage') / 100), hp = (p.st.healPower || 1);
   const base = b => b ? (b[0] + b[1] * L) : 0;
   switch (e.do) {
-    case 'weapon': return t && t.team === 'foe' && !t.dead && weaponBlow(w, p, t, (e.mult + (ctx.extraMult || 0) + (ctx.crowd || 0)) * ctx.syn.damage * lowHp(e, t), ctx);
-    case 'damage': return t && t.team === 'foe' && !t.dead && spellHit(w, p, t, base(e.base) * sp * ctx.syn.damage * lowHp(e, t) * (1 + (ctx.crowd || 0)) * perDot(e, t), e.type || 'storm', ctx);
-    case 'coat': addFx(w, p, { id: 'coat:' + ctx.sk.id, kind: 'coat', type: e.type || 'poison', per: base(e.base) * sp * ctx.syn.damage, dot: e.secs || 6, secs: e.duration || 20, src: p.id }); return;
+    case 'weapon': {
+      if (!t || t.team !== 'foe' || t.dead) return;
+      const r = weaponBlow(w, p, t, (e.mult + (ctx.extraMult || 0) + (ctx.crowd || 0)) * ctx.syn.damage * lowHp(e, t) * (ctx.L.weaponScale || 1), ctx);
+      if (ctx.L.refund && r) { if (r.result === 'crit') gain(p, ctx.L.refund.kind, ctx.L.refund.onCrit, w.content.resources); if (t.dead) gain(p, ctx.L.refund.kind, ctx.L.refund.onKill, w.content.resources); }
+      if (ctx.L.chargeOnKill && t.dead && p.charge?.[ctx.L.skill]?.length) p.charge[ctx.L.skill].shift();
+      return;
+    }
+    case 'shieldPct': addFx(w, p, { id: ctx.sk.id + ':pshield', kind: 'shield', left: p.maxHp * (e.pct || 15) / 100, secs: e.secs || 6, src: p.id }); return;
+    case 'damage': {
+      if (!t || t.team !== 'foe' || t.dead) return;
+      const amt = base(e.base) * sp * ctx.syn.damage * lowHp(e, t) * (1 + (ctx.crowd || 0)) * perDot(e, t);
+      const r = spellHit(w, p, t, amt, e.type || 'storm', ctx);
+      // legendary: chain to more foes nearby; turn damage into healing for the hurt friend
+      if (ctx.L.chain && !ctx.chained) { let n = 0; for (const o of w.foes.values()) { if (n >= ctx.L.chain.count) break; if (o === t || o.dead || Math.hypot(o.x - t.x, o.z - t.z) > ctx.L.chain.range) continue; spellHit(w, p, o, amt * ctx.L.chain.mult, e.type || 'storm', { ...ctx, chained: true }); n++; } }
+      if (ctx.L.healFrom && r?.amount > 0) { const ally = [...w.players.values()].filter(x => !x.dead && Math.hypot(x.x - p.x, x.z - p.z) < ctx.L.healFrom.range).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]; if (ally) healTarget(w, p, ally, r.amount * ctx.L.healFrom.pct / 100); }
+      return;
+    }
+    case 'coat': {
+      const c = { id: 'coat:' + ctx.sk.id, kind: 'coat', type: e.type || 'poison', per: base(e.base) * sp * ctx.syn.damage, dot: e.secs || 6, secs: e.duration || 20, src: p.id };
+      addFx(w, p, c);
+      if (ctx.L.shareCoat) for (const x of w.players.values()) if (x !== p && !x.dead && Math.hypot(x.x - p.x, x.z - p.z) < ctx.L.shareCoat.range) addFx(w, x, { ...c, secs: c.secs * ctx.L.shareCoat.durationMult });
+      return;
+    }
     case 'zone': { w.zones ||= []; w.zones.push({ owner: p.id, sk: ctx.sk.id, shape: e.shape || 'circle', x: (at || t || p).x, z: (at || t || p).z, size: (e.size || 4) * ctx.syn.radius, until: w.time + (e.secs || 6) * ctx.syn.duration, next: w.time, tick: e.tick || 1, effects: e.effects || [], ctx: { ...ctx, tick: true } }); w.events.push({ k: 'area', s: p.id, shape: 'circle', x: +(at || t || p).x.toFixed(2), z: +(at || t || p).z.toFixed(2), r: (e.size || 4), zone: e.secs || 6, help: (e.effects || []).every(x => HELPFUL.has(x.do)) || undefined }); return; }
     case 'bolt': if (t && !t.dead) { w.shots.push({ id: 's' + (w.nextId++), from: p.id, to: t.id, x: p.x, z: p.z, speed: e.speed || 24, type: e.type || 'storm', amount: base(e.base) * sp * ctx.syn.damage * markOf(t), spell: (e.type || 'storm') !== 'physical' }); w.events.push({ k: 'shoot', s: p.id, t: t.id, ty: e.type }); } return;
     case 'area': {
@@ -151,13 +177,13 @@ function apply(w, p, e, t, at, ctx) {
     case 'dot': if (t && !t.dead) addFx(w, t, { id: ctx.sk.id + ':dot', kind: 'dot', per: base(e.base) * sp * ctx.syn.damage, type: e.type || 'poison', secs: (e.secs || 5) * ctx.syn.duration, src: p.id }); return;
     case 'heal': { const who = e.who === 'self' ? p : t; return who && !who.dead && healTarget(w, p, who, base(e.base) * hp * ctx.syn.heal); }
     case 'hot': if (t && !t.dead) addFx(w, t, { id: ctx.sk.id + ':hot', kind: 'hot', per: base(e.base) * hp * ctx.syn.heal, secs: (e.secs || 8) * ctx.syn.duration, src: p.id }); return;
-    case 'shield': if (t && !t.dead) addFx(w, t, { id: ctx.sk.id + ':shield', kind: 'shield', left: base(e.base) * hp * ctx.syn.heal, secs: e.secs || 8, src: p.id, thorns: e.thorns ? { type: e.thorns.type || 'storm', n: base(e.thorns.base) * sp } : undefined }); return;
+    case 'shield': if (t && !t.dead) addFx(w, t, { id: ctx.sk.id + ':shield', kind: 'shield', left: base(e.base) * hp * ctx.syn.heal + (ctx.L.wardPerMana ? ctx.L.wardPerMana * (ctx.L.costN || 0) : 0), secs: e.secs || 8, src: p.id, thorns: e.thorns ? { type: e.thorns.type || 'storm', n: base(e.thorns.base) * sp } : undefined }); return;
     case 'buff': { const who = e.who === 'party' ? [...w.players.values()].filter(x => !x.dead && dist(x, p) < 30) : [t && t.team === 'hero' ? t : p]; for (const x of who) addFx(w, x, { id: ctx.sk.id + ':' + e.stat, kind: 'buff', stat: e.stat, pct: e.pct, secs: (e.secs || 10) * ctx.syn.duration, src: p.id }); return; }
     case 'debuff': if (t && !t.dead && t.team === 'foe') { addFx(w, t, { id: ctx.sk.id + ':' + e.kind, kind: e.kind === 'armourDown' || e.kind === 'damageDown' || e.kind === 'weaken' ? 'buff' : e.kind, stat: e.kind === 'armourDown' ? 'armour' : 'damage', pct: e.kind === 'armourDown' || e.kind === 'damageDown' || e.kind === 'weaken' ? -(e.pct || 15) : e.pct, secs: e.secs || 3, src: p.id }); if (e.kind === 'silence') t.silencedUntil = Math.max(t.silencedUntil || 0, w.time + (e.secs || 2)); if (e.kind === 'stun' && t.cast?.interruptible !== false) t.cast = null; aggroOn(w, t, p, 5); } return;
     case 'taunt': if (t && t.team === 'foe' && !t.dead) { tauntTable(t.threat, p.id); t.target = p.id; if (t.state === 'idle' || t.state === 'wander') t.state = 'chase'; w.events.push({ k: 'taunt', s: p.id, t: t.id }); } return;
     case 'interrupt': if (t && t.team === 'foe' && t.cast && t.cast.interruptible !== false) { w.events.push({ k: 'interrupt', s: p.id, t: t.id, sk: t.cast.name }); t.silencedUntil = w.time + (e.lock || 2); t.cast = null; t.nextSwing = w.time + 1; } return;
     case 'dash': { const d = e.dist || 6; let dx = Math.sin(p.yaw), dz = Math.cos(p.yaw); if (e.to === 'back') { dx = -dx; dz = -dz; } let go = d; if (e.to === 'target' && t) { const l = dist(p, t) || 1; dx = (t.x - p.x) / l; dz = (t.z - p.z) / l; go = Math.max(0, Math.min(d, l - (t.r || 0) - p.r - 0.4)); } [p.x, p.z] = resolve(w.area, p.x + dx * go, p.z + dz * go, p.r); w.events.push({ k: 'dash', s: p.id }); return; }
-    case 'pull': if (t && t.team === 'foe' && !t.dead) { const l = dist(p, t) || 1, go = Math.min(e.dist || 4, l - (t.r || 0) - p.r - 0.5); if (go > 0) [t.x, t.z] = resolve(w.area, t.x - (t.x - p.x) / l * go, t.z - (t.z - p.z) / l * go, t.r); } return;
+    case 'pull': if (t && t.team === 'foe' && !t.dead && !t.noKnock) { const l = dist(p, t) || 1, go = (e.dist || 4) < 0 ? e.dist : Math.min(e.dist || 4, l - (t.r || 0) - p.r - 0.5); if (go) [t.x, t.z] = resolve(w.area, t.x - (t.x - p.x) / l * go, t.z - (t.z - p.z) / l * go, t.r); } return;
     case 'resource': gain(p, e.kind, e.n, w.content.resources); return;
     case 'cleanse': if (t?.fx) t.fx = t.fx.filter(f => !['slow', 'stun', 'dot', 'root', 'silence'].includes(f.kind)); return;
     case 'revive': if (t && t.dead && w.time - (p.lastFight || -99) > 5) { t.dead = false; t.hp = Math.round(t.maxHp * (e.hpPct || 40) / 100); w.events.push({ k: 'revive', s: p.id, t: t.id }); } return;
@@ -187,10 +213,11 @@ function aggroOn(w, f, p, n) { if (f.team !== 'foe') return; addThreat(f.threat,
 let hurtFn = null, weaponFn = null;
 /** fight.js hands in its damage functions (avoids an import cycle). */
 export function wireSkills({ hurt, weaponHit }) { hurtFn = hurt; weaponFn = weaponHit; }
-function weaponBlow(w, p, t, mult, ctx) { weaponFn(w, p, t, mult * (1 + fxPct(p, 'damage') / 100) * markOf(t), { threat: ctx.row.threat ?? 1 }); }
+function weaponBlow(w, p, t, mult, ctx) { return weaponFn(w, p, t, mult * (1 + fxPct(p, 'damage') / 100) * markOf(t), { threat: ctx.row.threat ?? 1 }); }
 function spellHit(w, p, t, amount, type, ctx) {
   const r = resolveHit({ ...p, crit: p.crit + fxPct(p, 'crit') }, armourAfter(t), { amount: amount * markOf(t), type, spell: type !== 'physical' }, w.rng);
   hurtFn(w, p, t, r, type, (ctx.row.threat ?? 1) * (1 + (p.st.threat || 0) / 100));
+  return r;
 }
 export const armourAfter = t => { const k = fxPct(t, 'armour'); return k ? { ...t, armour: Math.max(0, t.armour * (1 + k / 100)) } : t; };
 function healTarget(w, p, t, n) {

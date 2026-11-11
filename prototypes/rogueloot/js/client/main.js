@@ -20,6 +20,7 @@ import { createSkillsUI } from './skills-ui.js';
 import { createTravelUI } from './travel-ui.js';
 import { createTownUI } from './town-ui.js';
 import { createPartyUI } from './party-ui.js';
+import { activeStep } from '../sim/quests.js';
 import { randomLook } from '../../../knockabout/js/client/look.js';
 import { makeRng, hashStr } from '../sim/rng.js';
 import { createGround } from './ground.js';
@@ -52,9 +53,10 @@ const skillsUI = createSkillsUI({ content, send: a => G.link?.send({ t: 'act', .
 const sendAct = a => G.link?.send({ t: 'act', ...a });
 const townUI = createTownUI({ content, send: sendAct, getChar: () => heroes.current() });
 const travelUI = createTravelUI({ view, content, labelRoot: $('#tags'), send: sendAct, getChar: () => heroes.current(), getMe: () => actors.get(G.me), getArea: () => G.area,
-  onNpc: (id) => { if (id === 'stash') townUI.openStash(); else sendAct({ do: 'shop', npc: id }); } });
+  onNpc: (id) => { if (id === 'stash') townUI.openStash(); else if (id === 'elder') { const q = activeStep(content, heroes.current() || {}); if (q) showQuest(q.name, q.text); else showQuest('The coast is safe', 'For now. Rest in Brightwater, hero.'); } else sendAct({ do: 'shop', npc: id }); } });
 const partyUI = createPartyUI({ content, send: sendAct, getChar: () => heroes.current(), zoneName: id => content.zones?.[id]?.name || id || '' });
-const hud = createHud($('#fight'), { skills: content.skills, isTouch: isTouch(), onUse: id => useSkill(id), onTargetNext: () => targetNext(), onRelease: () => G.link?.send({ t: 'act', do: 'release' }), onBag: () => sheetUI.toggle(), onDrink: kind => G.link?.send({ t: 'act', do: 'drink', kind }) });
+const hud = createHud($('#fight'), { skills: content.skills, isTouch: isTouch(), onUse: id => useSkill(id), onTargetNext: () => targetNext(), onRelease: () => G.link?.send({ t: 'act', do: 'release' }), onBag: () => sheetUI.toggle(), onDrink: kind => G.link?.send({ t: 'act', do: 'drink', kind }),
+  quest: ch => { const q = activeStep(content, ch); if (!q) return null; const r = q.rule || {}; const n = ch.quests?.[q.id]?.n || 0; return { name: q.name, progress: r.kind === 'kill' ? `Defeat foes in ${content.zones?.[r.node]?.name || r.node}: ${n} / ${r.n}` : r.kind === 'boss' ? `Defeat ${content.monsters?.[r.boss]?.name || 'the boss'}` : r.kind === 'reach' ? `Reach ${content.zones?.[r.to]?.name || content.acts?.[0]?.nodes?.find(x => x.id === r.to)?.name || r.to}` : '' }; } });
 const input = createInput();
 const touch = createTouch($('#touch'), input);
 
@@ -241,6 +243,9 @@ function onEvent(e, now) {
   if (e.k === 'sold') { play('loot.common'); return; }
   if (e.k === 'crafted') { play('loot.magic'); return; }
   if (e.k === 'salvaged') { play('ui.click'); return; }
+  if (e.k === 'quest-done') { banner2(`Quest complete: ${e.name}`); play('loot.rare'); return; }
+  if (e.k === 'quest-new') { setTimeout(() => showQuest(e.name, e.text), 2400); return; }
+  if (e.k === 'quest-progress') { hud.nope(`${e.n} / ${e.of}`); return; }
   if (e.k === 'phase') { banner2(e.name); play('ui.open'); return; }
   if (e.k === 'enrage') { banner2('Enraged!'); return; }
   if (e.k === 'burst' || e.k === 'area') { fx.burst?.(e); return; }
@@ -261,6 +266,18 @@ function onEvent(e, now) {
   else if (e.k === 'level' && e.t === G.me) banner2(`Level ${e.lvl}!`);
   else if (e.k === 'interrupt') { const at = posOf(e.t); if (at) { const [x, y] = worldAt(at[0], at[1], at[2] + 0.4); hud.float(x, y, 'Interrupted!', 'int'); } }
   else if (e.k === 'die' && e.t === G.target && foes.get(e.t)) { /* keep the target until it fades so the last number reads */ }
+}
+/** The quest text in a small card (the Elder's words, the quest log). */
+function showQuest(name, text) {
+  const el = document.createElement('div'); el.className = 'modal quest-card';
+  el.innerHTML = `<div class="panel"><h2>${esc(name)}</h2><p>${esc(text)}</p><div class="btns"><button data-close class="primary">On my way</button></div></div>`;
+  el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) el.remove(); }); document.body.append(el);
+}
+function openQuestLog() {
+  const ch = heroes.current(); if (!ch) return; const steps = content.acts?.[0]?.mainQuests || [], cur = activeStep(content, ch);
+  const el = document.createElement('div'); el.className = 'modal quest-card';
+  el.innerHTML = `<div class="panel"><h2>Quests</h2>${steps.map(q => { const done = ch.quests?.[q.id]?.done, now = cur?.id === q.id; return done || now ? `<div class="ql ${done ? 'done' : 'now'}"><b>${done ? '✔' : '◆'} ${esc(q.name)}</b>${now ? `<p>${esc(q.text)}</p>` : ''}</div>` : ''; }).join('')}<p class="sub">${esc(content.acts?.[0]?.story || '')}</p><div class="btns"><button data-close class="primary">Close</button></div></div>`;
+  el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) el.remove(); }); document.body.append(el);
 }
 function banner2(text) { const b = document.createElement('div'); b.className = 'big-banner'; b.textContent = text; document.body.append(b); setTimeout(() => b.remove(), 2200); }
 
@@ -309,6 +326,7 @@ addEventListener('keydown', e => {
   if (!G.me || e.target?.tagName === 'INPUT' || document.querySelector('.modal:not([hidden])')) return;
   if (e.code === 'Tab') { e.preventDefault(); targetNext(); }
   if (e.code === 'Space') { e.preventDefault(); const me = actors.get(G.me), n = me && ground.nearest(me.x, me.z, 6); if (n) goAndDo(n.x, n.z, n.kind === 'chest' ? { t: 'act', do: 'open', id: n.id } : { t: 'act', do: 'pickup', gid: n.id }); else travelUI.use(); }
+  if (e.code === 'KeyJ' || e.code === 'KeyL') openQuestLog();
   if (e.code === 'KeyM') { if (travelUI.mapOpen) travelUI.closeMap(); else travelUI.openMap(false); }
   if (e.code === 'KeyT') sendAct({ do: 'travel', via: 'recall' });
   if (e.code === 'KeyC' || e.code === 'KeyI' || e.code === 'KeyB') sheetUI.toggle();
@@ -361,6 +379,7 @@ const menu = createMenu([
   { label: 'Character and bag (C)', when: () => !!G.me, act: () => sheetUI.toggle(true) },
   { label: 'Skills (K)', when: () => !!G.me, act: () => skillsUI.toggle(true) },
   { label: 'Map (M)', when: () => !!G.me, act: () => travelUI.openMap(false) },
+  { label: 'Quests (J)', when: () => !!G.me, act: () => openQuestLog() },
   { label: 'Recall portal (T)', when: () => !!G.me, act: () => sendAct({ do: 'travel', via: 'recall' }) },
   { label: "What's new", act: () => news.open() },
   { label: 'Report a bug', act: () => openReport({ debug, shot }) },

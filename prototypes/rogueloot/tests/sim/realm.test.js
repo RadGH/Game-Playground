@@ -72,3 +72,13 @@ test('trading anywhere: both say yes, items and gold change hands; a changed off
   [, a] = at(R, 'a'); const [, b] = at(R, 'b');
   assert.equal(a.char.gold, 50); assert.equal(b.char.gold, 50); assert.equal(b.char.bag[0].uid, sword.uid); assert.equal(a.char.bag.length, 0);
 });
+test('quests: kills count for everyone in the area, a step gives a skill point, reach steps fire on the exit', async () => {
+  const { activeStep } = await import('../../js/sim/quests.js'); const { hurt } = await import('../../js/sim/fight.js'); const { makeFoe } = await import('../../js/sim/actors.js');
+  const qc = { ...content, acts: [{ nodes: content.acts[0].nodes, mainQuests: [{ id: 'q1', name: 'Q1', node: 'one' }, { id: 'q2', name: 'Q2', node: 'one' }] }], quests: { steps: { q1: { kind: 'kill', node: 'one', n: 3, gold: 10 }, q2: { kind: 'reach', node: 'one', to: 'two' } } } };
+  const R = createRealm({ seed: 7, content: qc }); R.join('a', newCharacter({})); R.join('b', newCharacter({}));
+  for (const id of ['a', 'b']) { const [, p] = at(R, id); p.x = 10; p.z = 0; R.travel(id, { via: 'portal', to: 'one' }); }
+  const w = R.worlds.get('one'), a = w.players.get('a');
+  for (let i = 0; i < 3; i++) { const f = makeFoe(w, Object.values(base.monsters)[0], 1, a.x + 2, a.z); hurt(w, a, f, { result: 'hit', amount: 1e9 }, 'physical'); }
+  for (const id of ['a', 'b']) { const p = w.players.get(id); assert.ok(p.char.quests.q1?.done, id); assert.equal(p.char.skillPoints, 1); assert.equal(activeStep(qc, p.char).id, 'q2'); }
+  a.x = 0; a.z = -34; R.travel('a', { via: 'exit', to: 'two' }); assert.ok(R.worldOf('a').players.get('a').char.quests.q2?.done);
+});

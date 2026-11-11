@@ -8,6 +8,7 @@
 import { createWorld, addPlayer, removePlayer, rescaleFoes, step as stepWorld, initResource } from './world.js';
 import { hashStr } from './rng.js';
 import { createTrades } from './trade.js';
+import { questReach } from './quests.js';
 
 export const TOWN = 'brightwater', REACH = 4.5;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -64,7 +65,11 @@ export function createRealm({ seed = 1, content, start = null }) {
     if (area === TOWN || area === startArea) return true;
     const order = content.acts?.[0]?.nodes?.filter(n => n.kind === 'zone').map(n => n.id) || Object.keys(content.zones || {});
     if (order[0] === area) return true;
-    return (ch.waypoints || []).includes(area) || (ch.unlocked || []).includes(area);
+    if ((ch.waypoints || []).includes(area) || (ch.unlocked || []).includes(area)) return true;
+    const node = content.acts?.[0]?.nodes?.find(n => n.id === area), after = node?.portalAfter;
+    if (!after) return false;
+    const steps = (content.acts?.[0]?.mainQuests || []).filter(q => q.node === after || q.node?.startsWith(after));
+    return steps.length > 0 && steps.every(q => ch.quests?.[q.id]?.done);
   }
   /** a.via: waypoint | portal | exit | recall. */
   function travel(pid, a) {
@@ -100,6 +105,7 @@ export function createRealm({ seed = 1, content, start = null }) {
       const m = near('exit') || near('entrance'); if (!m) return { err: 'Nothing leads on from here.' };
       const to = m.to; if (!content.zones?.[to]) return { err: 'That way is not open yet.' };
       p.char = { ...ch, unlocked: [...new Set([...(ch.unlocked || []), to])] }; w.charDirty.add(pid);
+      questReach(w, p, here, to);
       return move(pid, to, arrival(to, here));
     }
     return { err: 'unknown travel' };

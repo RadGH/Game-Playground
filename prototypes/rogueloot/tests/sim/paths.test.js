@@ -15,7 +15,7 @@ const atLevel = L => { const c = gainXp(newCharacter({}), xpAtLevel(L)); delete 
 const run = (w, s) => { for (let i = 0; i < s / DT; i++) step(w); };
 
 test('every Path skill uses only the engine vocabulary and its prerequisites exist', () => {
-  const ok = new Set(['weapon', 'damage', 'bolt', 'area', 'dot', 'heal', 'hot', 'shield', 'buff', 'debuff', 'taunt', 'interrupt', 'dash', 'pull', 'resource', 'cleanse', 'revive', 'mark', 'stance']);
+  const ok = new Set(['weapon', 'damage', 'bolt', 'area', 'dot', 'heal', 'hot', 'shield', 'buff', 'debuff', 'taunt', 'interrupt', 'dash', 'pull', 'resource', 'cleanse', 'revive', 'mark', 'stance', 'summon']);
   const walk = es => { for (const e of es || []) { assert.ok(ok.has(e.do), `unknown effect ${e.do}`); walk(e.effects); } };
   for (const s of Object.values(content.skills)) { walk(s.effects); for (const p of s.prereq || []) assert.ok(content.skills[p], `${s.id} needs ${p}`); }
   assert.equal(Object.keys(content.paths).length, 4);
@@ -71,4 +71,22 @@ test('ranks scale effects and costs; synergies raise their skill', () => {
   const tb = content.skills.mage_thunderhead; assert.ok(costOf(content.skills, content.resources, { path: 'mage' }, tb, 5).n > costOf(content.skills, content.resources, { path: 'mage' }, tb, 1).n);
   assert.equal(rankOf({ path: 'mage', skills: {} }, content.skills.spark), 1, 'everyone knows the Wanderer skills');
   assert.equal(costOf(content.skills, content.resources, { path: 'rogue' }, content.skills.sure_strike, 1).kind, 'energy', 'Wanderer skills re-priced for a Rogue');
+});
+for (const spec of ['vanguard', 'ranger', 'pyromancer', 'cleric', 'paladin', 'spellblade']) test(`spec ${spec}: picked at 10, every active fires`, () => {
+  const S = content.specs[spec]; if (!S) return;
+  const w = createWorld({ seed: 11, content, area: area() });
+  const ch = atLevel(12); ch.path = S.paths[0];
+  const p = addPlayer(w, 'p', ch); assert.ok(act(w, 'p', { do: 'spec', spec }).ok);
+  for (const id of S.starter || []) assert.equal(p.char.skills[id], 1);
+  const all = Object.values(content.skills).filter(s => s.owner === spec); assert.ok(all.length >= 20, `${all.length} skills`);
+  p.char.skills = Object.fromEntries(all.map(s => [s.id, s.maxRank || 1])); p.hp = p.maxHp = 1e6; p.mana = p.maxMana = 1e5;
+  const ally = addPlayer(w, 'a', atLevel(12)); ally.x = 2; ally.hp = 10;
+  for (const s of all.filter(s => s.kind === 'active')) {
+    for (const f of [...w.foes.values()]) w.foes.delete(f.id);
+    const foes = [0, 1, 2].map(i => makeFoe(w, brute, 12, 1.6 + i * 0.6, (i - 1) * 1.2, { pack: 'k' }));
+    p.cast = null; p.gcdUntil = 0; p.cds = {}; p.rage = 100; p.energy = 100; p.mana = 1e5; p.x = 0; p.z = 0; p.dead = false;
+    const r = act(w, 'p', { do: 'use', skill: s.id, target: s.target === 'ally' ? 'a' : foes[0].id, at: { x: 2, z: 0 } });
+    assert.ok(r.ok, `${s.id}: ${r.err}`);
+    run(w, Math.max(0.2, (s.cast || 0) + (s.channel || 0) + 1));
+  }
 });

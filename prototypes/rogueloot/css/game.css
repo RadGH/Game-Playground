@@ -271,3 +271,4 @@ body.no-server .online-only { display: none; }
 .quest-track[hidden] { display: none; } .quest-track .qn { font: 700 13px Cinzel, serif; color: #ffd890; } .quest-track .qt { margin: 2px 0 0; font-size: 12px; }
 @media (max-width: 600px) { .quest-track { display: none !important; } }
 .quest-card .ql { margin: 6px 0; } .quest-card .ql.done { opacity: .6; } .quest-card .ql p { margin: 2px 0 0 18px; font-size: 14px; } .quest-card .sub { font-size: 13px; opacity: .75; }
+body.hurt-flash #fight::before { content: ''; position: fixed; inset: 0; box-shadow: inset 0 0 80px rgba(220,30,20,.55); pointer-events: none; }

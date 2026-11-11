@@ -5,7 +5,7 @@ const [SP, W = '1280', H = '720', MOB = ''] = process.argv.slice(2);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage({ viewport: { width: +W, height: +H }, isMobile: !!MOB, hasTouch: !!MOB });
 const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-await p.goto('http://localhost:8581/prototypes/rogueloot/');
+await p.goto('http://localhost:8581/prototypes/rogueloot/?zone=proving_meadow');
 await p.waitForSelector('.create .nm'); await p.fill('.create .nm', 'Sheet'); await p.click('[data-make]'); await p.waitForSelector('.hero.on');
 // give the saved hero a few rolled items (a rare ring, a magic sword) before starting
 await p.evaluate(async () => {

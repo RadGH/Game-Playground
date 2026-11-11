@@ -24,7 +24,7 @@ import { activeStep } from '../sim/quests.js';
 import { randomLook } from '../../../knockabout/js/client/look.js';
 import { makeRng, hashStr } from '../sim/rng.js';
 import { createGround } from './ground.js';
-import { play, LOOT_SOUND } from './sound.js';
+import { play, LOOT_SOUND, soundFor, ambience, setVolume, getVolume } from './sound.js';
 import { loadContentAsync } from '../sim/content.js';
 import { cleanCode } from '../net/protocol.js';
 import { qrSvg, joinUrl } from '../../../tumblefair/js/client/qr.js';
@@ -32,6 +32,7 @@ import { qrSvg, joinUrl } from '../../../tumblefair/js/client/qr.js';
 const $ = s => document.querySelector(s);
 const store = { get(k, d) { try { const v = localStorage.getItem('rogueloot.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('rogueloot.' + k, JSON.stringify(v)); } catch { /* private */ } } };
 const ONLINE = serverAvailable();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.body.classList.toggle('no-server', !ONLINE);
 
 const quality = store.get('quality', isTouch() ? 'low' : 'high');
@@ -173,6 +174,7 @@ function showArea(areaId, seed) {
   ground.clear(); G.goto = null; G.pending = []; G.jump = true; G.target = null;
   $('.hud-area').textContent = G.area.name + (G.difficulty && G.difficulty !== 'normal' ? ` · ${content.difficulty.tiers[G.difficulty]?.name}` : '');
   travelUI.enterArea(G.area);
+  ambience(G.area.theme);
   // the town's people stand at their markers (Chibi 2.6 bodies, a look seeded from who they are)
   for (const m of G.area.markers || []) if (m.kind === 'npc') { const rng = makeRng(hashStr(m.id + ':' + areaId)); const a = actors.add('npc:' + m.id, { name: m.label || m.id, look: randomLook(rng) }); a.x = m.x; a.z = m.z; a.yaw = Math.atan2((G.area.spawn.x - m.x), (G.area.spawn.z - m.z)); a.npc = true; }
 }
@@ -240,6 +242,7 @@ function onSnap(s) {
 const worldAt = (x, z, y = 1.6) => { const v = new view.THREE.Vector3(x, y, z).project(view.camera); const c = view.renderer.domElement; return [(v.x * 0.5 + 0.5) * c.clientWidth, (-v.y * 0.5 + 0.5) * c.clientHeight]; };
 function posOf(id) { const f = foes.get(id); if (f) return [f.x, f.z, (f.group.userData.height || 1.5)]; const a = actors.get(id); return a ? [a.x, a.z, 2] : null; }
 function onEvent(e, now) {
+  soundFor(e, id => posOf(id), actors.get(G.me), G.me);
   if (e.k === 'tele') { fx.tele(e, now); return; }
   if (e.k?.startsWith('trade') && partyUI.onEvent(e)) return;
   if (e.k === 'drop') { ground.add(e); if (e.what === 'shard') play('loot.uncommon'); else if (e.what === 'item') play(LOOT_SOUND[e.real] || 'loot.normal'); else if (e.what === 'gold') play('loot.common'); return; }
@@ -266,6 +269,7 @@ function onEvent(e, now) {
     const [x, y] = worldAt(at[0], at[1], at[2]);
     const mine = e.s === G.me, onMe = e.t === G.me;
     const text = e.r === 'miss' ? 'Miss' : e.r === 'dodge' ? 'Dodge' : e.r === 'resist' ? 'Resist' : (e.r === 'block' ? `${e.n} (blocked)` : String(e.n));
+    if (onMe && e.n > (G.meSnap?.mhp || 100) * 0.12) shake(0.25);
     if (mine || onMe || G.target === e.t) hud.float(x + (Math.random() * 30 - 15), y, text + (e.r === 'crit' ? '!' : ''), (onMe ? 'hurt' : 'deal') + (e.r === 'crit' ? ' crit' : '') + ' ty-' + e.ty);
     const f = foes.get(e.t); if (f && e.n > 0) f.hitAt = now;
   } else if (e.k === 'heal') { const at = posOf(e.t); if (at) { const [x, y] = worldAt(at[0], at[1], at[2]); hud.float(x, y, '+' + e.n, 'heal'); } }
@@ -288,6 +292,8 @@ function openQuestLog() {
   el.innerHTML = `<div class="panel"><h2>Quests</h2>${steps.map(q => { const done = ch.quests?.[q.id]?.done, now = cur?.id === q.id; return done || now ? `<div class="ql ${done ? 'done' : 'now'}"><b>${done ? '✔' : '◆'} ${esc(q.name)}</b>${now ? `<p>${esc(q.text)}</p>` : ''}</div>` : ''; }).join('')}<p class="sub">${esc(content.acts?.[0]?.story || '')}</p><div class="btns"><button data-close class="primary">Close</button></div></div>`;
   el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) el.remove(); }); document.body.append(el);
 }
+let shakeT = 0;
+function shake(k) { shakeT = Math.max(shakeT, k); document.body.classList.add('hurt-flash'); setTimeout(() => document.body.classList.remove('hurt-flash'), 140); }
 function banner2(text) { const b = document.createElement('div'); b.className = 'big-banner'; b.textContent = text; document.body.append(b); setTimeout(() => b.remove(), 2200); }
 
 // ---- targeting + skills ---------------------------------------------------------------------------------------------
@@ -371,6 +377,7 @@ function frame(t) {
     G.acc += dt;
     while (G.acc >= DT) { G.acc -= DT; fixedStep(); }
     const me = actors.get(G.me); if (me) view.follow(me.x, me.z, dt);
+    if (shakeT > 0 && !reduceMotion) { shakeT = Math.max(0, shakeT - dt); view.camera.position.x += (Math.random() - 0.5) * shakeT * 0.6; view.camera.position.y += (Math.random() - 0.5) * shakeT * 0.4; }
   }
   actors.update(dt, t - 110);
   foes.update(dt, t - 110, t, G.target, actors.get(G.me));
@@ -393,6 +400,7 @@ const menu = createMenu([
   { label: "What's new", act: () => news.open() },
   { label: 'Report a bug', act: () => openReport({ debug, shot }) },
   { label: `Graphics: ${quality === 'low' ? 'Low' : 'High'} (tap to switch, reloads)`, act: () => { store.set('quality', quality === 'low' ? 'high' : 'low'); location.reload(); } },
+  { label: `Sound: ${Math.round(getVolume() * 100)}% (tap to change)`, act: () => { const v = getVolume(); setVolume(v >= 0.8 ? 0 : v >= 0.4 ? 0.8 : 0.4); location.reload(); } },
   { label: 'Credits', act: () => credits.open() },
   { label: 'Leave game', when: () => !!G.me, act: leaveGame },
 ]);

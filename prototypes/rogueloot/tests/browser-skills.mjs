@@ -6,7 +6,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const p = await b.newPage({ viewport: { width: +W, height: +H }, isMobile: !!MOB, hasTouch: !!MOB });
 const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
 p.on('dialog', d => d.accept());
-await p.goto('http://localhost:8581/prototypes/rogueloot/');
+await p.goto('http://localhost:8581/prototypes/rogueloot/?zone=proving_meadow');
 await p.waitForSelector('.create .nm'); await p.fill('.create .nm', 'Skill'); await p.click('[data-make]'); await p.waitForSelector('.hero.on');
 await p.evaluate(async () => {
   const { gainXp } = await import('./js/rules/character.js'); const { xpAtLevel } = await import('./js/rules/progression.js');

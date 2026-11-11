@@ -13,6 +13,7 @@ import { createHeroes } from './heroes.js';
 import { createFoes } from './foes.js';
 import { createHud } from './hud.js';
 import { createFx } from './fx.js';
+import { createSheetUI } from './sheet-ui.js';
 import { loadContentAsync } from '../sim/content.js';
 import { cleanCode } from '../net/protocol.js';
 import { qrSvg, joinUrl } from '../../../tumblefair/js/client/qr.js';
@@ -28,12 +29,14 @@ const actors = createActors(view, $('#tags'));
 const content = await loadContentAsync(f => fetch(new URL('../../data/' + f, import.meta.url)).then(r => r.json()));
 const foes = createFoes(view, $('#tags'), { content });
 const fx = createFx(view);
-const hud = createHud($('#fight'), { skills: content.skills, isTouch: isTouch(), onUse: id => useSkill(id), onTargetNext: () => targetNext(), onRelease: () => G.link?.send({ t: 'act', do: 'release' }) });
+const heroes = createHeroes({ root: $('#heroes'), onChange: () => {}, items: content.items });
+const sheetUI = createSheetUI({ items: content.items, send: a => G.link?.send({ t: 'act', ...a }), getChar: () => heroes.current() });
+const hud = createHud($('#fight'), { skills: content.skills, isTouch: isTouch(), onUse: id => useSkill(id), onTargetNext: () => targetNext(), onRelease: () => G.link?.send({ t: 'act', do: 'release' }), onBag: () => sheetUI.toggle() });
 const input = createInput();
 const touch = createTouch($('#touch'), input);
 
 // ---- title -----------------------------------------------------------------------------------------------------------
-const heroes = createHeroes({ root: $('#heroes'), onChange: () => {} });
+
 $('#news-slot').append(news.button({ label: "What's new" }));
 $('#credits').onclick = () => credits.open();
 const character = () => heroes.current();
@@ -74,7 +77,7 @@ function onMessage(m) {
   if (m.t === 'roster') { G.roster = new Map(m.players.map(p => [p.id, p])); G.host = m.host; G.isPublic = m.public; for (const p of m.players) actors.get(p.id)?.tag.classList.toggle('away', !!p.away); refreshInvite(); return; }
   if (m.t === 'list') return showList(m.rooms);
   if (m.t === 'nope') return hud.nope(m.msg);
-  if (m.t === 'char') { const cur = heroes.current(); if (cur && m.character?.id === cur.id) heroes.save({ ...cur, ...m.character }); return; }
+  if (m.t === 'char') { const cur = heroes.current(); if (cur && m.character?.id === cur.id) { heroes.save({ ...cur, ...m.character }); sheetUI.refresh(); } return; }
   if (m.t === 'pong') { G.ping = performance.now() - m.at; return; }
   if (m.t === 'removed') { leaveGame(); titleMsg(m.msg); return; }
   if (m.t === 'closed') {
@@ -145,6 +148,7 @@ function leaveGame() {
   if (G.link?.kind === 'solo') G.link.close();
   G.link = null; G.me = null; G.code = null; G.area = null;
   for (const id of [...actors.list.keys()]) actors.remove(id);
+  sheetUI.toggle(false);
   $('#title').hidden = false; $('#hud').hidden = true; $('#fight').hidden = true; document.body.classList.remove('in-game'); touch.show(false);
   for (const id of [...foes.list.keys()]) { const f = foes.get(id); view.scene.remove(f.group); f.tag.remove(); foes.list.delete(id); }
   history.replaceState(null, '', location.pathname);
@@ -237,6 +241,8 @@ view.renderer.domElement.addEventListener('contextmenu', e => e.preventDefault()
 addEventListener('keydown', e => {
   if (!G.me || e.target?.tagName === 'INPUT' || document.querySelector('.modal')) return;
   if (e.code === 'Tab') { e.preventDefault(); targetNext(); }
+  if (e.code === 'KeyC' || e.code === 'KeyI' || e.code === 'KeyB') sheetUI.toggle();
+  if (e.code === 'KeyQ') G.link?.send({ t: 'act', do: 'swap' });
   const n = /^Digit([1-9])$/.exec(e.code)?.[1];
   if (n) { const id = ['sure_strike', 'spark', 'field_mend', 'shove'][+n - 1]; if (id) useSkill(id); }
   if (e.code === 'KeyF' || e.code === 'KeyR') useSkill('attack');
@@ -274,13 +280,14 @@ requestAnimationFrame(frame);
 const menu = createMenu([
   { label: 'Resume', act: () => {} , when: () => !!G.me },
   { label: 'Invite friends', when: () => !!G.code, act: () => openInvite() },
+  { label: 'Character and bag (C)', when: () => !!G.me, act: () => sheetUI.toggle(true) },
   { label: "What's new", act: () => news.open() },
   { label: 'Report a bug', act: () => openReport({ debug, shot }) },
   { label: `Graphics: ${quality === 'low' ? 'Low' : 'High'} (tap to switch, reloads)`, act: () => { store.set('quality', quality === 'low' ? 'high' : 'low'); location.reload(); } },
   { label: 'Credits', act: () => credits.open() },
   { label: 'Leave game', when: () => !!G.me, act: leaveGame },
 ]);
-addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector('.modal')) return; if (G.me && G.target) { setTarget(null); return; } menu.open(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector('.modal')) return; if (sheetUI.open) { sheetUI.toggle(false); return; } if (G.me && G.target) { setTarget(null); return; } menu.open(); });
 
 function shot() {
   try { view.render(); const src = view.renderer.domElement, k = Math.min(1, 900 / Math.max(src.width, src.height)); const c = document.createElement('canvas'); c.width = src.width * k; c.height = src.height * k; c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.72); } catch { return null; }

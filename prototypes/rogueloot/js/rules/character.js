@@ -8,7 +8,9 @@ export const CHAR_VERSION = 1;
 export const NAME_MAX = 20;
 export const cleanName = n => String(n || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX) || 'Wanderer';
 
-export function newCharacter({ name, look, id = null, now = Date.now() } = {}) {
+/** The kit every Wanderer starts with (bases from data/item-bases.json): a short sword, a linen robe, a rope sash. */
+export const STARTER_KIT = { weapon: 'footman_sword', chest: 'linen_robe', belt: 'rope_sash' };
+export function newCharacter({ name, look, id = null, now = Date.now(), kit = null } = {}) {
   return {
     v: CHAR_VERSION, id: id || 'c' + now.toString(36) + Math.floor(Math.random() * 1e6).toString(36),
     name: cleanName(name), look: look || null, created: now, played: 0,
@@ -16,7 +18,7 @@ export function newCharacter({ name, look, id = null, now = Date.now() } = {}) {
     attrs: Object.fromEntries(ATTRS.map(a => [a, START_ATTR])), unspent: 0, bonusAttr: 0,
     path: null, spec: null,
     skills: {}, skillPoints: 0, questPoints: 0, bar: [],
-    gold: 0, equip: {}, bag: [], belt: [],
+    gold: 0, equip: kit || {}, bag: [], belt: [],
     quests: {}, waypoints: ['brightwater'], difficulty: 'normal',
   };
 }

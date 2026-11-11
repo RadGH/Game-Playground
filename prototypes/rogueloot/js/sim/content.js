@@ -4,8 +4,9 @@
 //   browser/worker: await loadContentAsync(p => fetch(new URL('../../data/' + p, import.meta.url)).then(r => r.json()))
 // Every raw row goes through one normaliser here, so a field renamed in the data is fixed in ONE place.
 import { monsterBaseline } from '../rules/combat.js';
+import { itemData } from '../rules/items.js';
 
-export const FILES = ['monsters.json', 'skills.json', 'item-bases.json', 'balance.json'];
+export const FILES = ['monsters.json', 'skills.json', 'item-bases.json', 'balance.json', 'affixes.json', 'rarity.json', 'uniques.json', 'legendaries.json'];
 
 export function buildContent(raw) {
   const monsters = {};
@@ -17,7 +18,8 @@ export function buildContent(raw) {
   const bases = {};
   for (const b of raw['item-bases.json']?.bases || []) bases[b.id] = b;
   const mj = raw['monsters.json'] || {};
-  return { balance: raw['balance.json'] || {}, monsters, skills, bases, spawnTables: mj.spawnTables || {}, champions: mj.champions || {}, rares: mj.rares || {}, families: mj.families || {}, baseline: baselineFrom(mj.baseline) };
+  const items = itemData({ bases: raw['item-bases.json'], affixes: raw['affixes.json'], rarity: raw['rarity.json'], uniques: raw['uniques.json'], legendaries: raw['legendaries.json'] });
+  return { items, balance: raw['balance.json'] || {}, monsters, skills, bases, spawnTables: mj.spawnTables || {}, champions: mj.champions || {}, rares: mj.rares || {}, families: mj.families || {}, baseline: baselineFrom(mj.baseline) };
 }
 
 /** The bestiary's per-level baseline: formulas in L ("48 + 26*L + 1.4*L*L") compiled once, safely (digits, L, + - * / ( ) . only). */

@@ -1,5 +1,7 @@
 # Roverlands
 
+> **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh roverlands` from the playground and fix what it finds — game-lint (on 2026-11-11: 8 browser-tooltip, 1 browser-popup), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; none yet). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `roverlands` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass.
+
 A co-op vehicle game prototype: a big, varied landscape, vehicles that feel good to drive, and a goal to drive for.
 **Flag Run** — pick a vehicle at home base, cross the country, get out, grab the flag, get back in and bring it home
 (fastest time wins; drive together: one at the wheel, one on the gun, one riding along). **Sandbox** — every vehicle

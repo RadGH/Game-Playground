@@ -1,5 +1,7 @@
 # Rogueloot
 
+> **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh rogueloot` from the playground and fix what it finds — game-lint (on 2026-11-11: 7 browser-tooltip, 3 banned-name), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; one exists — extend it). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `rogueloot` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass. Known: `js/client/icons.js` (the skill-medallion picker from commit ca2625bd) is loaded by nothing, so the new icon style is not in the game yet — wire it. A first walk found browser tooltips on the sheet, skills and action bar, and skill tooltips reading "A careful blow for … of your weapon's damage" (a missing number).
+
 A co-op action RPG for 1–4 players: Thousandvale's items and mechanics under a Diablo-style angled camera, with combat
 paced like vanilla WoW (1.5 s global cooldown, cast bars). Act 1 covers levels 1–20. Chibi 2.6 characters, no voices.
 

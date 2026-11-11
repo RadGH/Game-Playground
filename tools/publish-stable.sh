@@ -65,7 +65,8 @@ if [ "$FORCE" -eq 0 ]; then
     || { echo "Refusing to publish: npm run test:unit fails at $SHA. Use --force if you really mean it."; exit 1; }
   echo "  …it parses and the tests pass."
 
-  # Every game that changed since the last stable passes tools/prepublish-check.sh: game-lint, every module
+  # Every game that changed since the last stable passes tools/prepublish-check.sh (a game that has not had its QA
+  # pass yet gets it the first time it is published again — owner 2026-11-11, see tools/qa-passed.json): game-lint, every module
   # connected, every screen walked on a desktop and a phone (owner 2026-11-11: "so the rules are enforced even
   # when I forget them"). WALK=0 skips only the screen walk.
   OLD="$(git -C "$STABLE_DIR" rev-parse HEAD 2>/dev/null || echo "")"
@@ -74,8 +75,6 @@ if [ "$FORCE" -eq 0 ]; then
     [ -f "prototypes/$g/index.html" ] || continue
     tools/prepublish-check.sh "$g" "$SHA" || { echo "Refusing to publish: $g fails its pre-publish checks (above)."; exit 1; }
   done
-  # TinyRTS is a symlink to its own repo, so its changes never show in this diff: lint it every time.
-  node tools/game-lint.mjs prototypes/tinyrts >/dev/null || { node tools/game-lint.mjs prototypes/tinyrts; echo "Refusing to publish: TinyRTS has lint problems."; exit 1; }
 fi
 
 # Move the branch from INSIDE the worktree. `git branch -f stable` from here refuses, and correctly

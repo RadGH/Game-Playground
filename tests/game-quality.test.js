@@ -3,7 +3,7 @@
 //    blocked file names, "muster", banned names in data, a path starting with /, a missing What's new),
 //  - tools/game-reach.mjs finds no module that no page, worker or server loads, except the reviewed ones in
 //    tools/reach-baseline.json, and that list has no stale entry,
-//  - every live game has a screen walk (tests/walk.mjs, run by tools/walk-screens.mjs at publish),
+//  - every QA-passed game has a screen walk (tests/walk.mjs, run by tools/walk-screens.mjs at publish),
 //  - every game README opens with a status block.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,8 +12,10 @@ import { join, basename } from 'node:path';
 import { lintGame, allGames } from '../tools/game-lint.mjs';
 import { reach, baseline } from '../tools/game-reach.mjs';
 
-const games = allGames();
-const LIVE = ['thousandvale', 'rogueloot', 'roverlands', 'knockabout', 'tumblefair', 'farhold', 'oddhaven', 'voidwright', 'spirehold', 'stoneward', 'kindlewild', 'emberveil'];
+// Only games that have had their QA pass (tools/qa-passed.json). Owner 2026-11-11: no sweep of every game; each one
+// gets its pass the next time it is worked on, then joins the list (the note at the top of its README says so).
+const passed = JSON.parse(readFileSync(new URL('../tools/qa-passed.json', import.meta.url), 'utf8')).games;
+const games = allGames().filter(g => passed.includes(basename(g)));
 
 for (const g of games) {
   const name = basename(g);
@@ -35,7 +37,17 @@ for (const g of games) {
   });
 }
 
-test('every live game has a screen walk (tests/walk.mjs)', () => {
-  const missing = LIVE.filter(n => !existsSync(join('prototypes', n, 'tests', 'walk.mjs')));
+test('every QA-passed game has a screen walk (tests/walk.mjs)', () => {
+  const missing = passed.filter(n => !existsSync(join('prototypes', n, 'tests', 'walk.mjs')));
   assert.deepEqual(missing, []);
+});
+
+test('the reach baseline names no module that is now loaded or gone', () => {
+  const base = baseline(), stale = [];
+  for (const [name, files] of Object.entries(base)) {
+    if (name.startsWith('_')) continue;
+    const r = reach(join('prototypes', name));
+    for (const f of Object.keys(files)) if (!r.unreached.includes(f)) stale.push(`${name}/${f}`);
+  }
+  assert.deepEqual(stale, []);
 });

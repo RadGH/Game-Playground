@@ -1,5 +1,7 @@
 # Frontier Foundry (`prototypes/frontier-foundry/`)
 
+> **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh frontier-foundry` from the playground and fix what it finds — game-lint (on 2026-11-11: 2 browser-tooltip, 1 browser-popup, 1 no-whats-new), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; none yet). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `frontier-foundry` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass.
+
 A 4X + RTS automation prototype: land on a planet, scan for what is under the ground, mine it, haul
 it, refine it, build a factory, research your way up the tree, hold off waves of local wildlife, and
 leave on a rocket carrying whatever you can fit in the hold. Then do it again on a world that breaks

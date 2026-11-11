@@ -1,5 +1,7 @@
 # Farhold (prototype — ten phases, plus round 4: the RPG expansion)
 
+> **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh farhold` from the playground and fix what it finds — game-lint (on 2026-11-11: 17 browser-tooltip, 2 browser-popup, 5 muster, 3 banned-name, 1 no-whats-new), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; none yet). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `farhold` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass.
+
 A third-person action RPG on a whole procedural planet. You land on a real world of a real star
 system, walk it out to the horizon, fight what lives there, and wear what it drops — and the other
 planets of that system are genuinely in the sky above you.

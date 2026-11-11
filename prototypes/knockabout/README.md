@@ -1,5 +1,7 @@
 # Knockabout
 
+> **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh knockabout` from the playground and fix what it finds — game-lint (on 2026-11-11: 3 browser-tooltip, 1 no-whats-new), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; none yet). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `knockabout` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass.
+
 A floppy physics brawler for the couch: grab, punch, wobble, and toss your friends out of the arena or into its traps.
 Up to 8 fighters on one screen (each controller and each half of the keyboard is its own player, plus CPU players),
 three modes (Versus, Teams, Waves) and seven arenas, each with its own trick. Chibi 2.5 characters (the same avatars as

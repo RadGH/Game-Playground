@@ -1,5 +1,7 @@
 # Kindlewild
 
+> **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh kindlewild` from the playground and fix what it finds — game-lint (on 2026-11-11: 2 browser-tooltip, 1 banned-name), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; none yet). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `kindlewild` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass.
+
 A pixel god-game sandbox in a medieval fantasy realm (independent project by Radley Sustaire, sandbox). You are the
 sky above a small realm: paint the land, drop creatures into it, and cast spells the world answers with real physics —
 fire that runs with the wind, lava that floods downhill and cools to stone, water that pools in craters, blasts that

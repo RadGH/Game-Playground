@@ -1,5 +1,7 @@
 # Tumblefair
 
+> **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh tumblefair` from the playground and fix what it finds — game-lint (on 2026-11-11: 40 browser-tooltip, 3 browser-popup, 2 json-import, 1 muster), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; none yet). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `tumblefair` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass.
+
 A couch party game for 2–4 players, played on phones. Everyone opens one link (or scans the QR code on the host's
 screen), picks a look for their character, and the match runs: roll dice round a fairground board, vote for a
 minigame, play it, collect tickets, buy prize ribbons — most ribbons after the last round wins. A TV or laptop can

@@ -1,5 +1,7 @@
 # Stoneward
 
+> **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh stoneward` from the playground and fix what it finds — game-lint (on 2026-11-11: 11 browser-tooltip, 1 muster), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; none yet). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `stoneward` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass.
+
 A medieval castle-era **city sim** on a whole generated planet, built on Kindlewild-style pixel physics (independent
 project by Radley Sustaire, sandbox). The map wraps east–west and zooms out to a spinning globe. Towns grow on their
 own; the player expands, connects and defends. Resources are found as nodes, mined, and hauled home along roads.

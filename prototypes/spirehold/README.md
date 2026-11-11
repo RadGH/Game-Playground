@@ -1,5 +1,7 @@
 # Spirehold
 
+> **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh spirehold` from the playground and fix what it finds — game-lint (on 2026-11-11: 5 browser-tooltip, 1 root-path), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; none yet). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `spirehold` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass.
+
 A semi-idle city defence game (2026-11-08). Owner brief, verbatim in `docs/PLAN.md`: a city sim to play for ~40 hours
 and keep building bigger cities, **without micromanaging the city** — only the defence: huge sieges, spells, explosions
 and meteors from towers and mages, D&D-style adventuring parties sent on quests of varying difficulty (rewards on a win,

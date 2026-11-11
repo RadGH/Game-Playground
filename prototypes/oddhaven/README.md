@@ -1,5 +1,7 @@
 # Oddhaven
 
+> **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh oddhaven` from the playground and fix what it finds — game-lint (on 2026-11-11: none), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; none yet). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `oddhaven` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass.
+
 Working title. A modern life sim with fantasy races: **the town keeps living without you, and you can jump into anyone
 in it.** The spec is `docs/PLAN.md` (rules in §0, decisions in §2, milestones in §3); the owner's words are
 `docs/OWNER-BRIEF.md`; the reasoning is in `docs/research/`.

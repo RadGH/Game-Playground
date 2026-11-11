@@ -1,5 +1,7 @@
 # Voidwright
 
+> **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh voidwright` from the playground and fix what it finds — game-lint (on 2026-11-11: 3 browser-tooltip, 1 root-path), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; none yet). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `voidwright` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass.
+
 A 2D top-down space game: **build your ship from blocks → kill things or work for things → upgrade → kill bigger
 things.** You start in a tiny mining skiff at the edge of a galaxy and can grow into a dreadnought about 100 times
 its mass. Started 2026-11-06 from the owner's brief (`docs/OWNER-BRIEF.md`); his 20 rulings are `docs/PLAN.md` §0 —

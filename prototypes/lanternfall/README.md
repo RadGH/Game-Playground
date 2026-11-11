@@ -1,5 +1,7 @@
 # Lanternfall
 
+> **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh lanternfall` from the playground and fix what it finds — game-lint (on 2026-11-11: 1 browser-tooltip, 1 no-whats-new), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; none yet). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `lanternfall` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass.
+
 A side-scrolling pixel action RPG in a drowned chasm-city, **Vessmere**. It has falling-sand physics (every cell
 is simulated: water, wax, oil, fire, steam, sand, rubble), spells you build from parts, and six acts going *down*
 through the city. Each act ends by relighting one of its Great Lamps. It is a playground prototype: plain ES

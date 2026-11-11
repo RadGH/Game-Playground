@@ -39,6 +39,10 @@ export const PROP_KIT = {
   war_tent: { r: 2.4, name: 'War tent', group: 'built' }, drake_post: { r: 0.3, name: 'Drake post', group: 'built' }, skull_pole: { r: 0.2, name: 'Skull pole', group: 'built' },
   firepot_stack: { r: 0.5, name: 'Firepot stack', group: 'small' }, red_spire: { r: 1.2, name: 'Red spire', group: 'stone' }, rail: { r: 0, name: 'Mine rail', group: 'cave' },
   ore_rock: { r: 0.9, name: 'Ore rock', group: 'cave' }, powder_keg: { r: 0.4, name: 'Powder keg', group: 'small' },
+  // the Sunken Ruins, Gravewatch Hills and the Deep Catacomb (2026-11-11)
+  altar: { r: 1.0, name: 'Altar', group: 'stone' }, drowned_statue: { r: 0.6, name: 'Drowned statue', group: 'stone' }, kelp: { r: 0, name: 'Kelp', group: 'plants' },
+  seal_sigil: { r: 0, name: 'Seal sigil', group: 'marker' }, barrow_mound: { r: 3.0, name: 'Barrow', group: 'built' }, obelisk: { r: 0.5, name: 'Obelisk', group: 'stone' },
+  bone_cage: { r: 0.6, name: 'Bone cage', group: 'crypt' }, throne: { r: 1.2, name: 'Throne', group: 'crypt' }, bone_pillar: { r: 1.0, name: 'Bone pillar', group: 'crypt' }, candle_cluster: { r: 0, name: 'Candles', group: 'small' },
   // markers drawn in the world (portals, waypoints)
   waypoint_stone: { r: 0.8, name: 'Waypoint', group: 'marker' }, portal_ring: { r: 1.2, name: 'Portal', group: 'marker' }, cave_mouth: { r: 0, name: 'Cave mouth', group: 'marker' },
 };

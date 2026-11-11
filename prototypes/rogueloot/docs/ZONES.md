@@ -765,3 +765,101 @@ plus `rails`, `braziers` and `tent` positions nothing reads yet.
   through walls, so leave open floor between the ruins.
 - **Gravewatch Hills (18-20)** and the **Deep Catacomb**: the catacomb is the crypt recipe at its biggest; four seal points
   for Harrowmund's chanters as `spots`, niches for the Ossuary Knights as `coffins`.
+
+## Act 1, part 5: the Sunken Ruins, Gravewatch Hills and the Deep Catacomb
+
+Written by Fable, 2026-11-11, to the same rulings and checks as parts 2-4. Three nodes, five files: `sunken_ruins`,
+`gravewatch_hills`, `deep_catacomb` + `_2` + `_3`. With these every node in `acts.json` is `built`. Ten kinds added to the
+kit: the ruins' `altar` (lit), `drowned_statue` and `kelp` (r 0) and the `seal_sigil` (a gold ring on the floor, r 0);
+the hills' `barrow_mound` (a grassed mound with a stone door, r 3) and `obelisk` (black, gold-tipped, lit); the catacomb's
+`bone_cage`, `throne`, `bone_pillar` and `candle_cluster` (lit, r 0). Draw-call floors at Low: Ruins 70, Hills 86,
+Catacomb 28 / 29 / 29.
+
+### Sunken Ruins (levels 17-18, 320 x 320 m, table `sunken_ruins`, theme `ruins`)
+
+A drowned city. The **sea** is two big water polygons on the north and west edges (the world's edge, as the shore did);
+the **drowned quarters are painted `mud`**, so wading slows, and the **causeway is `cobble`** above the flood. Arrive
+from Redcliff's north exit, so the gate is the SOUTH edge; the exit to Gravewatch is on the east. The Landward Gate (a
+ruined arch beside the road - an arch OVER a road blocks the lane with its centre circle, so no arch stands on one) ->
+the **Flooded Halls** west (a roofless hall of walls and pillars in the water: two tide wardens pinned - Whirlpool pulls
+you into mud that slows you; a `rune_watcher` on a pillar with `marker: "perch"`; the `flooded_halls` patrol wading a
+loop) -> the **Drowned Plaza** waypoint (the stone on a raised square, a ring of statues, a cracked seal) -> the
+**Drowned Market** east (stalls fallen in the water, four shades, a warden at the wreck) -> the **Drowned Altar**
+north-west (the Bride's altar on its island, statues of the wedding party, kelp; the shade pack pinned with
+`rare: "the_kept_bride"`) -> the **Sea Temple** north (a pillar ring on the last dry stone, a sealed door in its back
+wall: the candlebearer's procession in the forecourt - the Gravesworn's leader - and keeper + two chanters at the door,
+`marker: "door"`; the locked chest beside it) -> the **causeway east** (the `causeway` patrol: a candlebearer leading
+three diggers) -> the **Watergate** (two short cliff walls flanking the road, a seal in the paving, the `cairn_sentinel`
++ `rune_watcher` pinned with `marker: "chokepoint"`). 28 spawns (2 patrols), 8 chests, 11 pinned.
+
+### Gravewatch Hills (levels 18-20, 320 x 320 m, table `gravewatch_hills`, theme `grave`)
+
+Barrow country under a dusk sky: a **`barrow_mound` on its own hill** at each landmark (door, two obelisks, a ring of
+gravestones), dead trees and gravestones everywhere, the burnt north painted `ash`. Arrive from the Ruins' east exit,
+so the gate is the WEST edge; the **Cairn Road** (`cobble`) runs east to the Great Barrow in the north-east. The
+**First Cairn** (husks out of the door with archers on the hill) -> the **Gravewatch Stones** waypoint (a standing-stone
+ring north of the road, candles kept lit) with the `cairn_road` patrol (a knight and two hounds) walking the road past
+it -> the **Reeve's Barrow** south-west (the reeve's pack; the `cairn_to_cairn` patrol rides between it and the Shroud
+Hollow and back) -> the **Shroud Hollow** south (a shroudmother at her loom - a `bone_cage` - among dug-up coffins) ->
+the **Knights' Field** north (four rows of gravestones; two knights and a gravecandle, the minLevel-19 row; a knight's
+pack at the far cairn) -> the **Gravesworn's tower** north-east (a watchtower, tents, the procession camped: keeper,
+chanter, candlebearer at once) -> **Morrow's barrow** south-east (the knight pack pinned with
+`rare: "morrow_the_unburied"`, the locked chest behind his obelisk) -> the **obelisk road** and the **Great Barrow**: a
+rock face with the catacomb door (`cave_mouth` + `crypt_door`), a seal in the ground, the Gravesworn's last camp and two
+knights on the seal. 28 spawns (2 patrols), 8 chests, 10 pinned.
+
+### Deep Catacomb (levels 19-20, three floors, theme `catacomb`, table `deep_catacomb`)
+
+**Floors 1 and 2 are the crypt recipe at its biggest**: `crypt_wall` runs round wide halls with `niche`s, `bone_pillar`s,
+`bone_cage`s, `sconce`s and `candle_cluster`s. **Floor 1, the Ossuary Galleries (19)**: the mouth -> the **Gallery** (a
+68 x 20 m hall of niches: a knight's pack; the `galleries` patrol of two knights and two hounds walking it end to end)
+-> the **Weaver's Dais** west (a stone dais in a bone-pillar ring, cages round it; the first `boneweaver` pinned with
+`marker: "dais"` - it weaves NEW adds) -> the **Keeper's Door** (keeper + two chanters, `marker: "door"`) -> the
+**Knights' Hall** -> the **Kennels** east (a shroudmother with four husks and two hounds - seven) -> the stair. **Floor
+2, the Hall of Knights (19-20)**: the landing -> the **Knights' Hall** (two rows of four bone pillars; a knight's pack
+west, two `rune_watcher`s on the pillars with `marker: "perch"` - the floor-2/3 row; the patrol between the rows) ->
+the **Candle Chapel** west (an altar and candles everywhere; a reeve's court) -> the **second dais** east (the boneweaver
+among four cages) -> the **last door** -> the shroudmother's pack at the stair. **Floor 3, the Sealed Throne (20)** is
+the cave recipe in black stone (`color: "#3a3440"`) so the throne room can be ROUND: the Procession (bone pillars, candles)
+-> the **Antechamber** (the floor-3 row: a reeve's court; the last chanters at the last door in the west wall; two
+obelisks at the Seal Walk) -> **the throne room**, 26 m across: the `seal_sigil` on the floor (Harrowmund stands on it,
+6.5 m before his `throne`), **twelve `coffin`s standing in the wall** as the niches, **four `bone_pillar`s** with a
+`sconce` beside each, candles. Behind the throne a 5 m passage leads east to **the Vault Below**: a 34 x 30 m hall with a
+**bone-river of painted `mud`** (3 m, north to south; it slows 0.7x), six bone pillars round the rim, his true throne at
+the far end and the hoard nook north of it. The boss marker carries `spots` (the four seal points at 7 m: the Four
+Chanters), `coffins` (the floor before each of the twelve niches: Coffin Knights), `pillars` (the feet of the four
+pillars: cover for Grave Wave), the hints `sconces`, `throne`, `seal`, and `vault` (its centre, six pillar positions,
+the river's line, the true throne) for the arena change, which the engine does not do yet - the Vault is reachable on
+foot so the hoard can be opened.
+
+### For the programmer (part 5)
+
+- **Harrowmund's helper lists**: `spots` (4), `coffins` (12), `pillars` (4) - all read; `sconces`, `throne`, `seal` and
+  `vault` are not. The arena change (ruling 46) needs a teleport of everyone to `vault.x/z` at 40% and the river's
+  widening + shadow tick; the slow is already real through the mud paint.
+- **Shallow water for wading is mud paint** (the Ruins' quarters, the bone-river). If a `shallows` surface with its own
+  colour is wanted, add it to `SURFACES` (zone.js) and `SLOW_GROUND` (move.js); the Ruins would read better in blue-grey.
+- **An arch over a road** (`ruin_arch`, r 0.6) blocks the lane's centre; every arch in parts 2-5 stands beside a road.
+  A walk-through arch needs two leg blockers instead of one centre circle.
+- **Barrow doors** face +z local (yaw 0 = south); the generator's `barrow()` takes the facing and puts the obelisks and
+  the gravestone gap in front of the door.
+- Every `acts.json` node is now `built: true`; the index lists 29 zone files in map order.
+
+### Engine hints still unread, across all parts (ranked by what each would add)
+
+1. **Spawn `marker` values** (`perch`, `bush`, `burrow`, `egg_sac`, `crossfire`, `markers`, `clearing`, `log`,
+   `leech_pool`, `door`, `drake_post`, `chokepoint`, `dais`) - the table rows carry the same key and `spawn.js` ignores
+   it, so a `perch` marker can roll wolves and a `door` marker can roll husks. Reading it (prefer rows whose `marker`
+   matches, fall back to any) would make every unpinned spawn fit its spot; it is one filter in `pickPack`. Biggest win.
+2. **`rare` spots** (`old_pincer`, `grandmother_root`, `sergeant_krull`, `the_lamplighter`, `velka_thricewed`,
+   `bogmother_sulk`, `hoarfang`, `captain_vosk`, `the_kept_bride`, `morrow_the_unburied`) - `spawnRares` places rares on
+   its own; using the marked spot would put each rare where its lore says, with its signature's arena around it.
+3. **Boss arena hints**: Mother Thrum's `doors` (web walls that seal), Reeve Oswin's `braziers` / `lectern` / `dais`,
+   Ildreth's `well` (melee reach), Sister Vennel's `sconces` + `bell`, Ruhk's `rails` + `braziers` + `tent`,
+   Harrowmund's `sconces` / `throne` / `seal` / `vault` (the arena change). The sconces matter twice (Vennel's
+   Lights Out, Harrowmund's Crown of Candles): an interactable `sconce` prop with a lit state would serve both.
+4. **The Redcliff table's destructible tents** ("tents are destructible props that drop loot") - `war_tent` / `tent`
+   are plain props; a prop with hit points and a loot table is new engine work, and only the warband's zones use it.
+5. **Breakable egg sacs** (the Hollow's `sacs`, read for spawn points but not breakable) and **web-wall doors** - a prop
+   with a radius and hit points, like the tents.
+6. **`note` strings** on spawns - documentation only; nothing should read them.

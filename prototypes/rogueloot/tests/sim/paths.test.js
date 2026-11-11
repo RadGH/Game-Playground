@@ -127,3 +127,17 @@ test('bolts chain, decoys stay, links share hits', () => {
   assert.ok(act(w, 'k', { do: 'use', skill: 'kni_sworn_guard', target: 'f' }).ok);
   assert.ok(fr.fx.some(f => f.kind === 'link'));
 });
+test('changing spec at the trainer: points back, the new spec\'s starters, nothing paid twice', () => {
+  const w = createWorld({ seed: 41, content, area: { ...area(), markers: [{ kind: 'npc', id: 'trainer', x: 0, z: 0 }] } });
+  const ch = atLevel(14); ch.path = 'fighter'; ch.gold = 1e6;
+  const p = addPlayer(w, 'p', ch);
+  assert.ok(act(w, 'p', { do: 'spec', spec: 'vanguard' }).ok);
+  const pts = p.char.skillPoints;
+  const buy = Object.values(content.skills).find(s => s.owner === 'vanguard' && s.reqLevel <= 14 && !(s.prereq || []).length && !content.specs.vanguard.starter.includes(s.id));
+  assert.ok(act(w, 'p', { do: 'learn', skill: buy.id }).ok);
+  assert.ok(act(w, 'p', { do: 'respec', op: 'spec', spec: 'knight' }).ok);
+  assert.equal(p.char.spec, 'knight');
+  assert.equal(p.char.skillPoints, pts, 'every bought point came back, the free starters did not');
+  for (const id of content.specs.knight.starter) assert.equal(p.char.skills[id], 1);
+  assert.ok(!Object.keys(p.char.skills).some(id => content.skills[id]?.owner === 'vanguard'));
+});

@@ -297,8 +297,11 @@ export const respecSpecCost = L => Math.round(500 + 60 * L * L);
 export function respec(w, p, a) {
   const ch = p.char, near = (w.area.markers || []).some(m => m.kind === 'npc' && m.id === 'trainer' && Math.hypot(p.x - m.x, p.z - m.z) < 5);
   if (!near) return { err: 'The trainer in town does that.' };
-  const refunded = Object.entries(ch.skills || {}).reduce((n, [id, r]) => { const s = w.content.skills[id]; if (!s || s.owner === 'wanderer') return n; const free = (w.content.paths?.[ch.path]?.starter || []).includes(id) ? 1 : 0; return n + Math.max(0, r - free); }, 0);
-  const keep = Object.fromEntries((w.content.paths?.[ch.path]?.starter || []).map(id => [id, 1]));
+  // the Path's and the spec's starter skills were free (rank 1): they are not refunded, and stay (or swap to the new spec's)
+  const freeIds = new Set([...(w.content.paths?.[ch.path]?.starter || []), ...(w.content.specs?.[ch.spec]?.starter || [])]);
+  const refunded = Object.entries(ch.skills || {}).reduce((n, [id, r]) => { const s = w.content.skills[id]; if (!s || s.owner === 'wanderer') return n; return n + Math.max(0, r - (freeIds.has(id) ? 1 : 0)); }, 0);
+  const startersOf = spec => Object.fromEntries([...(w.content.paths?.[ch.path]?.starter || []), ...(w.content.specs?.[spec]?.starter || [])].filter(id => w.content.skills[id]).map(id => [id, 1]));
+  const keep = startersOf(ch.spec);
   if (a.op === 'points') {
     const cost = respecPointsCost(ch.level); if ((ch.gold || 0) < cost) return { err: `It costs ${cost} gold.` };
     p.char = { ...ch, gold: ch.gold - cost, skills: keep, skillPoints: (ch.skillPoints || 0) + refunded, bar: defaultBar(w.content.skills, { ...ch, skills: keep }) };
@@ -308,7 +311,8 @@ export function respec(w, p, a) {
     const S = w.content.specs?.[a.spec]; if (!S || !(S.paths || []).includes(ch.path)) return { err: 'That specialization is not open to your Path.' };
     if (a.spec === ch.spec) return { err: 'You already follow it.' };
     const cost = respecSpecCost(ch.level); if ((ch.gold || 0) < cost) return { err: `Changing costs ${cost} gold.` };
-    p.char = { ...ch, gold: ch.gold - cost, spec: a.spec, skills: keep, skillPoints: (ch.skillPoints || 0) + refunded, bar: defaultBar(w.content.skills, { ...ch, spec: a.spec, skills: keep }) };
+    const fresh = startersOf(a.spec);
+    p.char = { ...ch, gold: ch.gold - cost, spec: a.spec, skills: fresh, skillPoints: (ch.skillPoints || 0) + refunded, bar: defaultBar(w.content.skills, { ...ch, spec: a.spec, skills: fresh }) };
     return { ok: true };
   }
   return { err: 'unknown' };

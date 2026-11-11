@@ -1050,7 +1050,7 @@
     },
     {
      "do": "damage",
-     "type": "storm",
+     "type": "random",
      "base": [
       5,
       2.5
@@ -1237,6 +1237,22 @@
      "mult": 3.5,
      "perRank": {
       "mult": 0.15
+     },
+     "randomMult": {
+      "values": [
+       0.2,
+       0.6,
+       1,
+       2,
+       5
+      ],
+      "weights": [
+       1,
+       3,
+       4,
+       2,
+       1
+      ]
      }
     },
     {
@@ -1897,16 +1913,35 @@
    "effects": [
     {
      "do": "weapon",
-     "mult": 2.5,
+     "mult": 2.0,
      "cond": {
       "targetHpBelow": 0.35,
       "mult": 2.0
      },
      "perRank": {
       "mult": 0.12
+     },
+     "randomMult": {
+      "values": [
+       0.5,
+       1,
+       1.5,
+       2.5,
+       4
+      ],
+      "weights": [
+       2,
+       4,
+       3,
+       2,
+       1
+      ]
      }
     }
-   ]
+   ],
+   "goldOnKill": {
+    "n": 25
+   }
   },
   "str_star_dart": {
    "name": "Star Dart",
@@ -2955,7 +2990,7 @@
    "effects": [
     {
      "do": "bolt",
-     "type": "storm",
+     "type": "random",
      "base": [
       10,
       5.5
@@ -3319,7 +3354,7 @@
    "kind": "active",
    "desc": "Pull more through than is safe: +25% damage and +20% cast speed for 10 seconds. Free; the price is on the wishlist.",
    "cost": {
-    "mana": 0
+    "health": 20
    },
    "cast": 0,
    "cd": 30,
@@ -3391,7 +3426,7 @@
    "kind": "active",
    "desc": "A ward written in your own blood: {dmg} absorbed for 8 seconds and 20 mana back.",
    "cost": {
-    "mana": 0
+    "health": 20
    },
    "cast": 0,
    "cd": 20,
@@ -3521,7 +3556,7 @@
    "kind": "active",
    "desc": "Open the veins: +40% damage and +40% cast speed for 8 seconds, 60 mana, and {dmg} fire damage to everything within 6 m as the magic comes out of you. The Overchannel capstone.",
    "cost": {
-    "mana": 0
+    "health": 20
    },
    "cast": 0,
    "cd": 90,
@@ -3979,8 +4014,8 @@
    "effects": [
     {
      "do": "debuff",
-     "kind": "stun",
-     "secs": 3,
+     "kind": "sleep",
+     "secs": 6,
      "perRank": {
       "secs": 0.1
      }
@@ -4085,8 +4120,8 @@
      "effects": [
       {
        "do": "debuff",
-       "kind": "stun",
-       "secs": 2,
+       "kind": "sleep",
+       "secs": 4,
        "perRank": {
         "secs": 0.1
        }
@@ -4224,8 +4259,8 @@
      "effects": [
       {
        "do": "debuff",
-       "kind": "stun",
-       "secs": 4,
+       "kind": "sleep",
+       "secs": 8,
        "perRank": {
         "secs": 0.1
        }
@@ -4268,18 +4303,10 @@
    "effects": [
     {
      "do": "debuff",
-     "kind": "stun",
-     "secs": 2,
+     "kind": "charm",
+     "secs": 5.0,
      "perRank": {
-      "secs": 0.1
-     }
-    },
-    {
-     "do": "mark",
-     "pct": 20,
-     "secs": 6,
-     "perRank": {
-      "pct": 1
+      "secs": 0.3
      }
     }
    ]
@@ -4531,18 +4558,10 @@
    "effects": [
     {
      "do": "debuff",
-     "kind": "stun",
-     "secs": 4,
+     "kind": "charm",
+     "secs": 10.0,
      "perRank": {
-      "secs": 0.1
-     }
-    },
-    {
-     "do": "mark",
-     "pct": 30,
-     "secs": 8,
-     "perRank": {
-      "pct": 1
+      "secs": 0.3
      }
     },
     {
@@ -4850,8 +4869,8 @@
      "effects": [
       {
        "do": "debuff",
-       "kind": "stun",
-       "secs": 3,
+       "kind": "sleep",
+       "secs": 6,
        "perRank": {
         "secs": 0.1
        }
@@ -5761,21 +5780,6 @@
  },
  "wishlist": [
   {
-   "field": "randomType (a random element per cast)",
-   "on": "sor_wild_bolt, scv_loaded_dice, scv_lucky_strike",
-   "rule": "`type: 'random'` on a damage/bolt/weapon-rider effect: the sim rolls one of fire/frost/storm/poison/shadow per cast from w.rng (deterministic), the event carries the rolled type for the picture. Written today as a fixed element per skill (the Sorcerer's Wild tree spreads the elements across skills instead)."
-  },
-  {
-   "field": "randomMult (a fifth or five times)",
-   "on": "scv_big_score, scv_jackpot",
-   "rule": "`randomMult: { min: 0.2, max: 5, weights: [...] }` on a weapon effect: the multiplier is rolled per cast from w.rng. Big Score today is spendAll + 1.5% per energy, doubled under 35%; Jackpot a flat 3.5x."
-  },
-  {
-   "field": "goldOnKill",
-   "on": "scv_big_score",
-   "rule": "`goldOnKill: { n: 25 }` on a skill: a kill with it pays the caster gold through the loot path (and a `gold` event). Nothing today."
-  },
-  {
    "field": "counter: runes / starlight (a real stack on the target or caster)",
    "on": "rns_runebreaker, rns_great_anvil, str_star_shard, str_constellation, str_skyfall, str_heavens_barrage",
    "rule": "`stack: { id: 'rune', max: 5, secs: 8 }` on an effect adds one; `perStack: { id, mult, consume: true }` on another reads and spends them. Written today as dots counted by `perDot`, which already means \"one more thing on the target pays off the big hit\"; the difference is that a Starcaller's starlight was meant to be on the CASTER (any target's stars count) and that other dots (a Rogue's poison) count too."
@@ -5786,24 +5790,9 @@
    "rule": "`perDebuffKind: { mult: 0.35, max: 1.4 }`: +mult per DISTINCT fx kind on the target (dot, slow, root, stun, silence, armourDown, mark...). perDot today counts dots only."
   },
   {
-   "field": "healthCost",
-   "on": "sor_overchannel, sor_blood_ward, sor_burning_veins",
-   "rule": "As waves 3-4: `cost: { health: 20 }` (percent of max), refused under 30%. Free today."
-  },
-  {
    "field": "polymorph (turned into something harmless)",
    "on": "sor_transmute",
    "rule": "`polymorph: { secs: 4 }`: the target walks slowly, casts nothing, hits for nothing and breaks on damage; the browser swaps its look. Written today as a 3 s stun + 30% weaken."
-  },
-  {
-   "field": "sleep (a stun that breaks on damage)",
-   "on": "enc_drowse, enc_mass_drowse, enc_deep_sleep, enc_grand_enthrallment",
-   "rule": "`debuff kind: 'sleep'`: as a stun, but the first damage taken ends it (the Enchanter picks the fight by putting the rest down and NOT hitting them). Written today as a plain stun, which holds through damage and so is stronger than the design in a fight and weaker as a crowd-control opener (an area attack wakes nothing)."
-  },
-  {
-   "field": "charm (a foe turned on its friends)",
-   "on": "enc_beguile, enc_puppet",
-   "rule": "`debuff kind: 'charm'` with secs: the target's threat table is cleared and it attacks the nearest other foe for the duration (allies.js's brain for a foe), breaking on damage from a hero. Written today as a stun + a mark (it stands there and takes more)."
   },
   {
    "field": "afterimage (a delayed repeat of the hit)",

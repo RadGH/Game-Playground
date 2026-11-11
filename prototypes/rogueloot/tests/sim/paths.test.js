@@ -199,3 +199,33 @@ test('a revive skill brings a fallen friend back', () => {
   run(w, (rev.cast || 0) + (rev.channel || 0) + 1);
   assert.ok(!f.dead, `${rev.id} revived`);
 });
+test('sleep breaks on the first hit; charm turns a monster on its pack until a hero hits it', () => {
+  const w = createWorld({ seed: 61, content, area: area() });
+  const ch = atLevel(14); ch.path = 'mage'; ch.spec = 'enchanter'; ch.skills = { enc_drowse: 1, enc_beguile: 1 };
+  const p = addPlayer(w, 'p', ch); p.mana = p.maxMana = 1e5;
+  const a = makeFoe(w, brute, 14, 6, 0), b = makeFoe(w, brute, 14, 7, 1.5);
+  assert.ok(act(w, 'p', { do: 'use', skill: 'enc_drowse', target: a.id }).ok); run(w, 0.5);
+  assert.ok(a.fx.some(f => f.kind === 'sleep'));
+  p.gcdUntil = 0; p.cast = null; p.autoOn = false;
+  assert.ok(act(w, 'p', { do: 'use', skill: 'enc_beguile', target: b.id }).ok); run(w, 4);
+  assert.ok(b.fx.some(f => f.kind === 'charm'), 'still charmed (no hero hit it)');
+  assert.ok(!a.fx.some(f => f.kind === 'sleep'), 'the charmed monster woke the sleeper by hitting it');
+  assert.ok(a.hp < a.maxHp, 'the charmed monster fought its friend');
+});
+test('health costs, cooldown refunds, a random element, gambles and healing from damage', () => {
+  const w = createWorld({ seed: 62, content, area: area() });
+  const wl = addPlayer(w, 'w', { ...atLevel(14), path: 'mage', spec: 'warlock', skills: { wlk_soul_pact: 1 } }); wl.hp = wl.maxHp;
+  assert.ok(act(w, 'w', { do: 'use', skill: 'wlk_soul_pact', target: 'w' }).ok); assert.ok(wl.hp < wl.maxHp * 0.85, 'paid in health');
+  wl.hp = wl.maxHp * 0.35; wl.cds = {}; wl.gcdUntil = 0; wl.cast = null;
+  assert.ok(!act(w, 'w', { do: 'use', skill: 'wlk_soul_pact', target: 'w' }).ok, 'refused when it would take you under 30%');
+  const c = addPlayer(w, 'c', { ...atLevel(14), path: 'mage', spec: 'chronomancer', skills: { chr_quicken: 1 } }); c.mana = 1e5;
+  assert.ok(act(w, 'c', { do: 'use', skill: 'chr_quicken', target: 'c' }).ok); assert.ok(c.fx.some(f => f.kind === 'buff' && f.stat === 'cdRefund'));
+  const s = addPlayer(w, 's', { ...atLevel(14), path: 'mage', spec: 'sorcerer', skills: { sor_wild_bolt: 1 } }); s.mana = 1e5;
+  const f = makeFoe(w, brute, 14, 10, 0, { pack: 'x' }); const types = new Set();
+  for (let i = 0; i < 12; i++) { s.gcdUntil = 0; s.cast = null; act(w, 's', { do: 'use', skill: 'sor_wild_bolt', target: f.id }); for (let k = 0; k < 2.2 / DT; k++) { step(w); for (const e of w.events) if (e.k === 'dmg' && e.s === 's') types.add(e.ty); } f.hp = f.maxHp; }
+  assert.ok(types.size >= 3, `Wild Bolt rolled ${[...types]}`);
+  const d = addPlayer(w, 'd', { ...atLevel(14), path: 'healer', spec: 'dusk_priest', skills: { dsk_shadow_lance: 1 } }); d.mana = 1e5; d.x = 8;
+  const hurtFriend = addPlayer(w, 'h', atLevel(14)); hurtFriend.x = 9; hurtFriend.hp = 20; const before = hurtFriend.hp;
+  d.gcdUntil = 0; act(w, 'd', { do: 'use', skill: 'dsk_shadow_lance', target: f.id }); run(w, 3);
+  assert.ok(hurtFriend.hp > before, 'the most hurt friend was healed from the hit');
+});

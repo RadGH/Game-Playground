@@ -12,7 +12,7 @@ export function createGround(view, labelRoot, { onPick, onOpen }) {
   const flat = c => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
   function add(e) {
     if (items.has(e.gid)) return;
-    const g = new THREE.Group(); g.position.set(e.x, 0, e.z);
+    const g = new THREE.Group(); g.position.set(e.x, view.groundY ? view.groundY(e.x, e.z) : 0, e.z);
     if (e.what === 'gold') { for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(coinGeo, flat('#ffcc33')); c.position.set((i - 1) * 0.12, 0.04 + i * 0.03, (i % 2) * 0.1); g.add(c); } }
     else if (e.what === 'potion') { const m = new THREE.Mesh(sackGeo, flat(e.b === 'mana' ? '#3a6aff' : '#e2382c')); m.position.y = 0.22; g.add(m); }
     else { const m = new THREE.Mesh(sackGeo, flat('#8a6a3a')); m.position.y = 0.2; m.scale.set(1.2, 0.8, 1.2); g.add(m); }
@@ -35,7 +35,7 @@ export function createGround(view, labelRoot, { onPick, onOpen }) {
         const box = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.6).translate(0, 0.25, 0), wood); box.castShadow = true; g.add(box);
         const lid = new THREE.Group(); lid.position.set(0, 0.5, -0.3); const lm = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.18, 0.62).translate(0, 0.09, 0.31), wood); lid.add(lm); g.add(lid);
         if (c.tier !== 'crate') { const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.08, 0.64).translate(0, 0.3, 0), band); g.add(b1); }
-        g.position.set(c.x, 0, c.z); view.scene.add(g);
+        g.position.set(c.x, view.groundY ? view.groundY(c.x, c.z) : 0, c.z); view.scene.add(g);
         const tag = document.createElement('button'); tag.className = 'loot-tag chest-tag'; tag.textContent = c.tier === 'lockedChest' ? 'Locked chest' : c.tier === 'crate' ? 'Crate' : 'Chest';
         tag.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); onOpen(c.id, c.x, c.z); });
         labelRoot.append(tag);

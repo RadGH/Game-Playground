@@ -4,6 +4,7 @@
 // Heroes and foes are both "actors" (js/sim/actors.js); combat in js/sim/fight.js; monster brains in js/sim/brain.js.
 import { makeRng } from './rng.js';
 import { testField } from './area.js';
+import { buildArea } from '../world/zone.js';
 import { walk, PLAYER_RADIUS } from './move.js';
 import { makeHero, makeFoe, heroRegen } from './actors.js';
 import { useSkill, stepCasts, stepAuto, stepShots, setTarget, release, startRevive, KEEP_CORPSE } from './fight.js';
@@ -17,8 +18,10 @@ import { stepLoot, pickup, openChest, placeChests } from './loot.js';
 export const STEP_HZ = 20;
 export const DT = 1 / STEP_HZ;
 
-export function createWorld({ seed = 1, area = null, content = null, players = 1 } = {}) {
-  const w = { seed, rng: makeRng(seed), tick: 0, time: 0, area: area || testField(seed), content: content || { monsters: {}, skills: {}, bases: {} },
+export const START_ZONE = 'proving_meadow';
+export function createWorld({ seed = 1, area = null, content = null, zone = null } = {}) {
+  const z = content?.zones?.[zone || START_ZONE];
+  const w = { seed, rng: makeRng(seed), tick: 0, time: 0, area: area || (z ? buildArea(z) : testField(seed)), content: content || { monsters: {}, skills: {}, bases: {} },
     players: new Map(), foes: new Map(), shots: [], events: [], nextId: 1, charDirty: new Set() };
   spawnArea(w); placeChests(w);
   return w;

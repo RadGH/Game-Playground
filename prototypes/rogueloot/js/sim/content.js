@@ -37,8 +37,18 @@ export function baselineFrom(b) {
     attackSpeed: +b.attackSpeed || 2, playersScaling: b.playersScaling || { hp: [1, 1.75, 2.5, 3.2], damage: [1, 1.1, 1.2, 1.3], drops: [1, 1.4, 1.8, 2.2] },
   };
 }
-export function loadContent(readJson) { const raw = {}; for (const f of FILES) { try { raw[f] = readJson(f); } catch { raw[f] = null; } } return buildContent(raw); }
-export async function loadContentAsync(readJson) { const raw = {}; await Promise.all(FILES.map(async f => { try { raw[f] = await readJson(f); } catch { raw[f] = null; } })); return buildContent(raw); }
+export function loadContent(readJson) {
+  const raw = {}; for (const f of FILES) { try { raw[f] = readJson(f); } catch { raw[f] = null; } }
+  const c = buildContent(raw); c.zones = {};
+  try { for (const id of readJson('zones/index.json').zones) c.zones[id] = readJson(`zones/${id}.json`); } catch { /* no zones yet */ }
+  return c;
+}
+export async function loadContentAsync(readJson) {
+  const raw = {}; await Promise.all(FILES.map(async f => { try { raw[f] = await readJson(f); } catch { raw[f] = null; } }));
+  const c = buildContent(raw); c.zones = {};
+  try { const idx = await readJson('zones/index.json'); await Promise.all(idx.zones.map(async id => { c.zones[id] = await readJson(`zones/${id}.json`); })); } catch { /* no zones yet */ }
+  return c;
+}
 
 const num = (v, d) => (Number.isFinite(+v) ? +v : d);
 const pickNum = (...vs) => { for (const v of vs) if (Number.isFinite(+v) && v !== null && v !== '') return +v; return undefined; };

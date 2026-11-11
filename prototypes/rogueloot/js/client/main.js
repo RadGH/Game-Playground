@@ -1,12 +1,14 @@
 // Rogueloot page: title -> game. Solo runs the room code in a Worker; online talks to the room server. Either way the
 // page sends inputs and draws snapshots, predicting its own walking with the SAME rule the sim uses (js/sim/move.js).
-import { createScene, buildArea } from './scene.js';
+import { createScene, buildArea as buildTestArea } from './scene.js';
 import { createActors } from './actors.js';
 import { createInput } from './input.js';
 import { createTouch, isTouch } from './touch.js';
 import { openSolo, openOnline, serverAvailable } from './link.js';
 import { createMenu, openReport, news, credits } from './menu.js';
 import { testField } from '../sim/area.js';
+import { buildArea } from '../world/zone.js';
+import { buildZoneView } from './zone-view.js';
 import { walk, PLAYER_RADIUS, WALK_SPEED } from '../sim/move.js';
 import { DT } from '../sim/world.js';
 import { createHeroes } from './heroes.js';
@@ -143,9 +145,9 @@ function enterGame(m) {
   const again = G.me === m.you && G.area;
   G.me = m.you; G.code = G.link.kind === 'online' ? m.code : null; G.host = m.host; G.pending = [];
   if (again) return;
-  G.area = testField(m.seed);
+  G.area = content.zones?.[m.area] ? buildArea(content.zones[m.area]) : testField(m.seed);
   if (G.areaGroup) view.scene.remove(G.areaGroup);
-  G.areaGroup = buildArea(view, G.area);
+  G.areaGroup = G.area.zone ? buildZoneView(view, G.area, { quality }) : buildTestArea(view, G.area);
   $('#title').hidden = true; $('#hud').hidden = false; $('#fight').hidden = false; document.body.classList.add('in-game');
   $('.hud-area').textContent = G.area.name;
   const codeEl = $('.hud-code'); codeEl.hidden = !G.code; codeEl.textContent = G.code ? `Code ${G.code}` : ''; codeEl.onclick = openInvite;

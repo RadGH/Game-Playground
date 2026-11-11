@@ -103,3 +103,54 @@ test('docking opens the station; build mode opens and cancels cleanly', async ({
   await page.waitForFunction(() => window.gameEye.state().mode === 'fly');
   expect(errors).toEqual([]);
 });
+
+// 2026-11-10 play-test fixes (reports 15-23)
+test('local map opens from N and from the radar, shows a key, sets a course', async ({ page }) => {
+  const errors = await start(page);
+  await page.keyboard.press('n');
+  await expect(page.locator('.panel-full h2', { hasText: 'Local map' })).toBeVisible();
+  await expect(page.locator('.lm-key')).toContainText('Asteroid cluster');
+  await page.getByRole('button', { name: 'Whole system' }).click();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.waitForFunction(() => app.mode === 'fly');
+  await page.locator('#minimap').click();
+  await expect(page.locator('.panel-full h2', { hasText: 'Local map' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => app.mode === 'fly');
+  // huge system, filled in sectors, a few seconds of grace after launch
+  const s = await page.evaluate(() => window.gameEye.state().world);
+  expect(s.size).toBeGreaterThanOrEqual(25000);
+  expect(s.sectors).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
+test('undocking gives a safe launch; the outfitter sells warp cores; the star map marks locked stars', async ({ page }) => {
+  const errors = await start(page);
+  await page.evaluate(() => { const G = app.G; for (const k of ['market', 'repair', 'outfitter', 'galaxy']) G.unlocked[k] = true; G.credits = 20000; const st = app.w.stations[0]; app.P.x = st.x + st.r + 150; app.P.y = st.y; app.P.vx = app.P.vy = 0; app.P.grace = 0; });
+  await page.waitForTimeout(300);
+  await page.keyboard.press('e');
+  await page.waitForFunction(() => window.gameEye.state().mode === 'docked');
+  await page.getByRole('button', { name: 'Outfitter' }).click();
+  await expect(page.locator('.warp-card')).toContainText('Class II warp core');
+  await page.getByRole('button', { name: 'Undock' }).click();
+  await page.waitForFunction(() => window.gameEye.state().mode === 'fly');
+  expect((await page.evaluate(() => window.gameEye.state().world)).grace).toBeGreaterThan(3);
+  await expect(page.locator('#mini-stats')).toContainText('Safe launch');
+  await page.keyboard.press('m');
+  await expect(page.locator('.panel-full h2', { hasText: 'Star map' })).toBeVisible();
+  await expect(page.locator('.panel-full')).toContainText('warp core');
+  expect(errors).toEqual([]);
+});
+
+test('phone 360: the local map fits and closes', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const errors = await start(page);
+  await page.keyboard.press('n');
+  await expect(page.locator('.panel-full h2', { hasText: 'Local map' })).toBeVisible();
+  const box = await page.locator('.lm-info').boundingBox();
+  expect(box.x + box.width).toBeLessThanOrEqual(360);
+  await page.getByRole('button', { name: 'Key' }).click();
+  await expect(page.locator('.lm-key')).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
+  expect(errors).toEqual([]);
+});

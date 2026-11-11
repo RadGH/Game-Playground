@@ -10,32 +10,49 @@ test('same seed, same field', () => {
 test('walking north for one second moves ~WALK_SPEED metres toward -z', () => {
   const w = createWorld({ seed: 3 }); addPlayer(w, 'p1', { name: 'A' });
   const z0 = w.players.get('p1').z;
-  setInput(w, 'p1', { mx: 0, mz: -1 });
-  for (let i = 0; i < STEP_HZ; i++) step(w);
+  for (let i = 0; i < STEP_HZ; i++) { setInput(w, 'p1', { mx: 0, mz: -1, seq: i + 1 }); step(w); }
   const z1 = w.players.get('p1').z;
   assert.ok(z0 - z1 > 4.5 && z0 - z1 < 5.5, `moved ${z0 - z1}`);
 });
 test('nobody ends inside a blocker or outside the bounds after a long random walk', () => {
   const w = createWorld({ seed: 5 }); addPlayer(w, 'p', {});
   const p = w.players.get('p');
-  for (let i = 0; i < 4000; i++) { if (i % 40 === 0) setInput(w, 'p', { mx: Math.sin(i * 1.7), mz: Math.cos(i * 0.9) }); step(w); }
+  let mx = 0, mz = 0;
+  for (let i = 0; i < 4000; i++) { if (i % 40 === 0) { mx = Math.sin(i * 1.7); mz = Math.cos(i * 0.9); } setInput(w, 'p', { mx, mz, seq: i + 1 }); step(w); }
   for (const b of w.area.blockers) assert.ok(Math.hypot(p.x - b.x, p.z - b.z) >= b.r + p.r - 1e-6);
   const B = w.area.bounds; assert.ok(p.x >= B.x0 && p.x <= B.x1 && p.z >= B.z0 && p.z <= B.z1);
 });
 test('client prediction and server agree exactly (same function)', () => {
   const w = createWorld({ seed: 11 }); addPlayer(w, 'p', {});
   const ghost = { ...w.players.get('p') };
-  setInput(w, 'p', { mx: 0.7, mz: -0.7 });
-  for (let i = 0; i < 100; i++) { step(w); walk(w.area, ghost, 0.7, -0.7, 1 / STEP_HZ); }
+  // bursty delivery: inputs arrive 0, 1 or 2 per step, yet every input is used exactly once
+  let seq = 0;
+  for (let i = 0; i < 100; i++) { const n = i % 3; for (let k = 0; k < n; k++) setInput(w, 'p', { mx: 0.7, mz: -0.7, seq: ++seq }); step(w); }
+  for (let i = 0; i < 40; i++) step(w);
+  for (let i = 0; i < seq; i++) walk(w.area, ghost, 0.7, -0.7, 1 / STEP_HZ);
   const p = w.players.get('p'); assert.equal(p.x, ghost.x); assert.equal(p.z, ghost.z);
 });
 test('bad input is clamped, not trusted', () => {
   const w = createWorld({ seed: 1 }); addPlayer(w, 'p', {});
-  setInput(w, 'p', { mx: 1e9, mz: NaN }); step(w);
+  setInput(w, 'p', { mx: 1e9, mz: NaN, seq: 1 }); step(w);
   assert.ok(snapshot(w).players[0]);
   assert.equal(w.players.get('p').input.mz, 0);
 });
 test('resolve pushes a circle out of a blocker', () => {
   const area = { blockers: [{ x: 0, z: 0, r: 1 }], bounds: { x0: -9, z0: -9, x1: 9, z1: 9 } };
   const [x, z] = resolve(area, 0.1, 0, 0.5); assert.ok(Math.hypot(x, z) >= 1.5 - 1e-9);
+});
+
+test('a stalled browser stands still (the server never guesses a step)', () => {
+  const w = createWorld({ seed: 2 }); addPlayer(w, 'p', {});
+  setInput(w, 'p', { mx: 1, mz: 0, seq: 1 }); step(w);
+  const x1 = w.players.get('p').x; for (let i = 0; i < 20; i++) step(w);
+  assert.equal(w.players.get('p').x, x1); assert.equal(w.players.get('p').moving, false);
+});
+test('a backed-up queue catches up without dropping an input', () => {
+  const w = createWorld({ seed: 2 }); addPlayer(w, 'p', {});
+  for (let s = 1; s <= 8; s++) setInput(w, 'p', { mx: 1, mz: 0, seq: s });
+  const x0 = w.players.get('p').x; let steps = 0;
+  while (w.players.get('p').seq < 8) { step(w); steps++; }
+  assert.ok(steps < 8, 'caught up'); assert.ok(Math.abs(w.players.get('p').x - x0 - 8 * 5.2 / 20) < 1e-9);
 });

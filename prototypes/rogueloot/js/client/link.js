@@ -2,9 +2,12 @@
 //   const link = openSolo() | await openOnline();   link.send({ t, ... });   link.on = msg => {...};   link.close()
 import { PROTOCOL } from '../net/protocol.js';
 
+// The "same browser as before" key lives in sessionStorage: per TAB (two tabs = two players, as a friend on the same
+// computer expects) but it survives a refresh or a phone waking up, which is what seat-keeping needs.
 const TOKEN_KEY = 'rogueloot.token';
-const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; } };
-const putToken = t => { try { localStorage.setItem(TOKEN_KEY, t); } catch { /* private window */ } };
+let memToken = '';
+const getToken = () => { try { return sessionStorage.getItem(TOKEN_KEY) || memToken; } catch { return memToken; } };
+const putToken = t => { memToken = t; try { sessionStorage.setItem(TOKEN_KEY, t); } catch { /* private window */ } };
 
 function wrap(kind, post, closer) {
   const link = { kind, on: () => {}, send: m => post(JSON.stringify(m)), close: closer, ready: null };

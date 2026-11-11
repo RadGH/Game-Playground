@@ -22,7 +22,7 @@ const s0 = await a.evaluate(() => gameEye.state().me);
 await a.keyboard.down('KeyW'); await a.waitForTimeout(1200); await a.keyboard.up('KeyW');
 await a.waitForTimeout(600);
 const s1 = await a.evaluate(() => gameEye.state().me);
-const seenByB = await bp.evaluate(() => gameEye.state().players);
+await bp.waitForTimeout(1500); const seenByB = await bp.evaluate(() => gameEye.state().players);
 console.log('moved north', (s0.z - s1.z).toFixed(2), 'x drift', (s1.x - s0.x).toFixed(2));
 console.log('B sees', JSON.stringify(seenByB), 'A me', JSON.stringify(s1));
 await a.screenshot({ path: SP + '/game-desktop.png' });

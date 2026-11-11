@@ -46,7 +46,7 @@ for (const path of ['fighter', 'rogue', 'mage', 'healer']) test(`${path}: every 
   for (const s of Object.values(content.skills).filter(s => s.owner === path && s.kind === 'active')) {
     for (const f of [...w.foes.values()]) w.foes.delete(f.id);
     const foes = [0, 1, 2].map(i => makeFoe(w, brute, 10, 1.6 + i * 0.6, (i - 1) * 1.2, { pack: 'k' }));
-    p.cast = null; p.gcdUntil = 0; p.cds = {}; p.rage = 100; p.energy = 100; p.mana = 1e5; p.x = 0; p.z = 0; p.dead = false;
+    p.fx = []; p.cast = null; p.gcdUntil = 0; p.cds = {}; p.rage = 100; p.energy = 100; p.mana = 1e5; p.x = 0; p.z = 0; p.dead = false;
     foes[0].cast = { name: 'x', start: 0, end: 99, interruptible: true, ab: {} };
     const tgt = s.target === 'ally' ? 'a' : foes[0].id;
     if (s.cond === 'behind') foes[0].yaw = Math.atan2(-foes[0].x, -foes[0].z) + Math.PI;     // face away so we stand behind it
@@ -75,7 +75,7 @@ test('ranks scale effects and costs; synergies raise their skill', () => {
   assert.equal(rankOf({ path: 'mage', skills: {} }, content.skills.spark), 1, 'everyone knows the Wanderer skills');
   assert.equal(costOf(content.skills, content.resources, { path: 'rogue' }, content.skills.sure_strike, 1).kind, 'energy', 'Wanderer skills re-priced for a Rogue');
 });
-for (const spec of ['vanguard', 'ranger', 'pyromancer', 'cleric', 'paladin', 'spellblade']) test(`spec ${spec}: picked at 10, every active fires`, () => {
+for (const spec of ['vanguard', 'ranger', 'pyromancer', 'cleric', 'paladin', 'spellblade', 'knight', 'assassin', 'frostbinder', 'stormcaller', 'oracle', 'swashbuckler']) test(`spec ${spec}: picked at 10, every active fires`, () => {
   const S = content.specs[spec]; if (!S) return;
   const w = createWorld({ seed: 11, content, area: area() });
   const ch = atLevel(12); ch.path = S.paths[0];
@@ -87,7 +87,7 @@ for (const spec of ['vanguard', 'ranger', 'pyromancer', 'cleric', 'paladin', 'sp
   for (const s of all.filter(s => s.kind === 'active')) {
     for (const f of [...w.foes.values()]) w.foes.delete(f.id);
     const foes = [0, 1, 2].map(i => makeFoe(w, brute, 12, 1.6 + i * 0.6, (i - 1) * 1.2, { pack: 'k' }));
-    p.cast = null; p.gcdUntil = 0; p.cds = {}; p.rage = 100; p.energy = 100; p.mana = 1e5; p.x = 0; p.z = 0; p.dead = false;
+    p.fx = []; p.cast = null; p.gcdUntil = 0; p.cds = {}; p.rage = 100; p.energy = 100; p.mana = 1e5; p.x = 0; p.z = 0; p.dead = false;
     const r = act(w, 'p', { do: 'use', skill: s.id, target: s.target === 'ally' ? 'a' : foes[0].id, at: { x: 2, z: 0 } });
     assert.ok(r.ok, `${s.id}: ${r.err}`);
     run(w, Math.max(0.2, (s.cast || 0) + (s.channel || 0) + 1));
@@ -97,7 +97,8 @@ test('wishes made real: behind-only, spend-all, coat, lasting zones', () => {
   const w = createWorld({ seed: 21, content, area: area() });
   const r = addPlayer(w, 'r', { ...atLevel(10), path: 'rogue', skills: { rogue_backstab: 1, rogue_notch: 1, rogue_poison_coat: 1 } }); r.energy = 100;
   const f = makeFoe(w, brute, 10, 1.5, 0); f.yaw = Math.atan2(r.x - f.x, r.z - f.z);              // facing the rogue
-  assert.equal(act(w, 'r', { do: 'use', skill: 'rogue_backstab', target: f.id }).err, 'Get behind it.');
+  const hp0 = f.hp; assert.ok(act(w, 'r', { do: 'use', skill: 'rogue_backstab', target: f.id }).ok, 'a cut from the front still lands'); assert.ok(f.hp < hp0);
+  r.gcdUntil = 0; r.cast = null; r.energy = 100;
   assert.ok(act(w, 'r', { do: 'use', skill: 'rogue_poison_coat', target: 'r' }).ok); assert.ok(r.fx.some(x => x.kind === 'coat'));
   const fi = addPlayer(w, 'f', { ...atLevel(10), path: 'fighter', skills: { fighter_breaker_blow: 1, fighter_rend: 1, fighter_cleave: 1 } }); fi.rage = 100; fi.x = 0; fi.z = 1;
   assert.ok(act(w, 'f', { do: 'use', skill: 'fighter_breaker_blow', target: f.id }).ok); assert.ok(fi.rage < 20, 'the whole bar went (the blow earns a little back)');

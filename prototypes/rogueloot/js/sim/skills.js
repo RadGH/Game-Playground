@@ -78,7 +78,8 @@ export function castSkill(w, p, sk, targetId, point) {
   if (row.target === 'enemy') {
     t = w.foes.get(targetId); if (!t || t.dead) return { err: 'No enemy targeted.' };
     if (gap(p, t) > reach) return { err: 'Too far away.' };
-    if (lctx.frontMult) { const back = Math.atan2(p.x - t.x, p.z - t.z) - t.yaw, a = Math.abs(((back + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI); if (a < 120 * Math.PI / 180) lctx.weaponScale = lctx.frontMult; }
+    if (row.cond === 'behindBonus' && !lctx.frontMult) lctx.frontMult = row.frontMult ?? 0.6;
+    if (lctx.frontMult && lctx.frontMult < 1) { const back = Math.atan2(p.x - t.x, p.z - t.z) - t.yaw, a = Math.abs(((back + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI); if (a < 120 * Math.PI / 180) lctx.weaponScale = lctx.frontMult; }
     if (row.cond === 'behind') { const back = Math.atan2(p.x - t.x, p.z - t.z) - t.yaw, a = Math.abs(((back + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI); if (a < (120 * Math.PI / 180)) return { err: 'Get behind it.' }; }
     p.target = t.id;
   } else if (row.target === 'ally') {

@@ -33,3 +33,21 @@ test('party size scales a boss by its own table', () => {
   assert.equal(Math.round(f.maxHp / solo * 100) / 100, Math.round(b.raw.scaling[1] / b.raw.scaling[0] * 100) / 100);
   assert.ok(phaseOf(f) === 0 && phaseAbilities(f, 0).length > 0);
 });
+test('a boss\'s helpers come out of its room features (pillars, chutes, egg sacs, coffins)', () => {
+  const spots = [[10, 10], [-10, 10], [10, -10], [-10, -10]]; let called = 0;
+  for (const b of bosses) {
+    const a = arena(b.id); a.spawns[0].pillars = spots;
+    const w = createWorld({ seed: 9, content, area: a });
+    const p = addPlayer(w, 'p', newCharacter({})); p.hp = p.maxHp = 1e9; p.x = 0; p.z = 3;
+    const f = [...w.foes.values()].find(x => x.def.id === b.id); f.state = 'chase'; f.threat.set('p', 10);
+    assert.equal(f.addSpots.length, 4);
+    const before = new Set(w.foes.keys());
+    for (let i = 0; i < 120 / DT; i++) { if (i % 400 === 0 && f.hp > f.maxHp * 0.1) f.hp -= f.maxHp * 0.08; step(w); }
+    const adds = [...w.foes.values()].filter(x => !before.has(x.id) && x.owner === f.id);
+    if (!adds.length) continue;                                         // this boss calls no helpers
+    called++;
+    const born = adds.map(x => x.home || x);
+    assert.ok(born.every(h => spots.some(([sx, sz]) => Math.hypot(h.x - sx, h.z - sz) < 2.5)), `${b.id}: helpers came out of the room's features`);
+  }
+  assert.ok(called >= 3, `bosses that called helpers: ${called}`);
+});

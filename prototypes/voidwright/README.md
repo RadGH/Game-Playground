@@ -86,3 +86,12 @@ No build step; ES modules. `index.html` → `js/main.js`.
 loot, shields, determinism, mining, harpoon, destruction, galaxy, economy, quests; `playtest-1110.test.mjs` = one
 test per play-test report 15-23) and
 `npx playwright test prototypes/voidwright/tests/game.spec.js` (desktop + phone, zero console errors).
+
+
+## Project history (moved from playground CLAUDE.md, 2026-11-11)
+
+This was the table row for this folder in `playground/CLAUDE.md`, kept word for word when that file was cut down to a short index. Newer notes belong in this README, not in CLAUDE.md.
+
+**Voidwright** (2026-11-06 →): 2D top-down space game — ships are grids of SQUARE blocks (slopes are a cosmetic smoothing pass in `js/render/bake.js`), arcade flight with the nose following travel, turrets with arcs, 41 weapons over 5 damage types × 3 hit sizes, bubble + deflector shields, 14 armour materials, mining asteroids cell by cell and planets from low orbit, harpoon tether, drones that fly ahead, 7 factions (3 human, 4 alien), a 46-star galaxy whose danger grows with distance, station shops (market with price memory, outfitter, shipyard, refinery, repair, crew, insurance, drones, research, salvage, bounties, black market), 8 hull classes up to a dreadnought ~100× the starter's mass, an 18-goal quest that drip-feeds features. Pure sim in `js/sim/` (seeded via `rand.js`), WebGL2 post pass (bloom, light map, shockwave ripples) in `js/render/post.js`. Read `README.md` + `docs/PLAN.md` §0 (owner's 20 rulings) first
+
+**Status / key files:** playable 2026-11-06

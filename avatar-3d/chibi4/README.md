@@ -398,3 +398,14 @@ MakeHuman/MPFB output and the asset packs used (skins incl. the bearded one, hai
 Universal Animation Library: CC0. meshoptimizer's decoder (vendored) and gltfpack (build-time devDependency): MIT. Codex
 pictures: generated for this project. MPFB's code (GPL) runs only at build
 time and is not shipped.
+
+
+## Project history (moved from playground CLAUDE.md, 2026-11-11)
+
+This was the table row for this folder in `playground/CLAUDE.md`, kept word for word when that file was cut down to a short index. Newer notes belong in this README, not in CLAUDE.md.
+
+**Chibi 4** (2026-10-15..16): a step-by-step trial of a more realistic character system to replace Chibi 2, every step scored on the same two test characters (robed mage, elf warrior; Codex reference sheets in `ref/`) on a review page (`index.html` + `data/steps.json`). Winner path: **MakeHuman/MPFB 2 bodies** (CC0 output, headless Blender `~/opt/blender`) from sliders at 6.6-6.8 heads, **Codex-painted head + hair** keeping the UV layout (Codex refuses whole-body skin atlases — only the head goes; `tools/textures.py`), **our own garments measured off the body** with the body under them deleted (`tools/blender/c4clothes.py`: shells, outline lofts, sleeves, boots, pauldrons, tabards; paint = reference pictures projected where each camera sees, baked), **skirt bones driven by both thighs + a robe-aware stride** with a per-frame feet-through-robe check that fails the build (`c4anim.py`; Quaternius CC0 clips retargeted by bone name), and a **runtime**: one GLB per character (one mesh per LOD, one WebP atlas, 61 bones, 8 clips) loaded by `js/chibi4.js` `createChibi4Character()` with Chibi 2's call shape; `compare.html` side by side + crowd fps; Thousandvale `?renderer=chibi4` swaps the PLAYER only (7 lines in `js/client/actors.js`, falls back to Chibi 2). **Step 9 (2026-10-16) — the modular KIT**: per body type (male/female) ONE skeleton + body GLB and every garment (13), hair (6) and hat its own skinned GLB with a **hide mask** (COLOR_0 bits: which garments cover each vertex; the runtime drops covered triangles), one shared atlas + tint mask (two colours per garment + skin tone in the shader); `js/chibi4-kit.js` assembles from Chibi 2's avatar JSON (`js/chibi4-outfit.js` is the pure mapping + slot rules + all 96 Chibi 2 clip names), merges a character into one draw call per LOD, caches by outfit; 67 clips (Quaternius CC0 copies, mirrored left-hand strikes, authored emotes, `*_robe` stride twins checked foot-vs-hem); everything meshopt-compressed with gltfpack (`vendor/meshopt/`); Thousandvale hook shows Chibi 2 at once and swaps. Not yet: weapons in hand, mounts, more outfits/builds. Rebuild: README "Rebuild"
+
+**Status / key files:** prototype 2026-10-16
+
+**Status / key files:** `avatar-3d/chibi4/README.md`, `js/chibi4.js`, `js/chibi4-kit.js`, `js/chibi4-outfit.js`, `tools/blender/{c4mh,c4clothes,c4anim,c4kit,c4emotes,step4..7,step9_kit}.py`, `models/*.glb`, `models/kit/`

@@ -87,3 +87,12 @@ chains, refunds, damage turned to healing…) or a basic action (life leech on a
 each body with the kit, rebuilds a boss when its phase changes, and passes the body through `js/client/mesh-merge.js`
 (still parts under the same parent with the same material become one mesh: ~23 -> ~16 draws a monster).
 `tests/browser-perf.mjs` reads draws / triangles at phone size per zone.
+
+
+## Project history (moved from playground CLAUDE.md, 2026-11-11)
+
+This was the table row for this folder in `playground/CLAUDE.md`, kept word for word when that file was cut down to a short index. Newer notes belong in this README, not in CLAUDE.md.
+
+**Rogueloot** (2026-11-10 →): co-op (1-4) action RPG under a Diablo-style angled camera with vanilla-WoW pacing (1.5 s global cooldown, cast bars), Thousandvale's items/mechanics, Act 1 levels 1-20; Wanderer → Path at 3 (Fighter/Rogue/Mage/Healer) → spec at 10 (~28 incl. hybrids, 3 trees each), D2 grid bags, stingy tiered loot (item level ≠ character level, gear score), PoE-style currency shards, Chibi 2.6, no voices. Pure sim `js/sim/` + pure room hub `js/net/hub.js` shared by the server and the solo Worker; own server stable :8580/https :8582, dev :8581/:8583 (units `rogueloot`, `rogueloot-dev`); public https://rogueloot.games.radgh.com/ (live from day one). Fable designed the bestiary and the item data. **Read `docs/PLAN.md` §0 (owner rulings) first**
+
+**Status / key files:** M1 2026-11-10

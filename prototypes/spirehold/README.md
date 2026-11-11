@@ -60,3 +60,12 @@ spells, meteor delay, quest odds, win/lose rewards, time away, save/export, new 
 every bonus stat is read). `npx playwright test prototypes/spirehold/tests/game.spec.js` (desktop + phone: found a city,
 tap the wall to build, cast, every tab, no sideways scroll, save/continue; hire a party and send a quest).
 `tools/shot.mjs` / `tools/shot2.mjs` take screenshots.
+
+
+## Project history (moved from playground CLAUDE.md, 2026-11-11)
+
+This was the table row for this folder in `playground/CLAUDE.md`, kept word for word when that file was cut down to a short index. Newer notes belong in this README, not in CLAUDE.md.
+
+**Spirehold** (2026-11-08 →): a semi-idle city defence game from the owner's 40-hour brief (`docs/PLAN.md`). The city grows by itself (people → taxes → city levels → wider walls with more tower spots, landmarks); you hold the walls: 9 towers with path choices at 10 and 30 and damage doubling every 25 levels, 7 schools of court mages who cast on their own, 8 spells (Fireball, Chain Lightning, Frost Bloom, Meteor, Earthshake, Aegis Ward, Arcane Barrage, Skyfall) with apprentice auto-cast, sieges every 10th wave with named leaders (never "Horde" — banned). Adventuring parties stop at the tavern; hire them and send them on 5 min–8 h real-time quests with odds in words; win = gold/lore/starshards/relics, lose = nothing. Time away pays 50%+ (capped 12 h); optional Royal Steward spends gold. From wave 100 found a new realm (6 realms) for Crowns → multiplying Legacy. Pure sim in `js/sim/` (all curves in `rules.js` `TUNE`), canvas 2D art drawn at load, pacing bot `tools/sim.mjs`. Read `README.md` first
+
+**Status / key files:** playable 2026-11-08

@@ -82,3 +82,14 @@ test('quests: kills count for everyone in the area, a step gives a skill point, 
   for (const id of ['a', 'b']) { const p = w.players.get(id); assert.ok(p.char.quests.q1?.done, id); assert.equal(p.char.skillPoints, 1); assert.equal(activeStep(qc, p.char).id, 'q2'); }
   a.x = 0; a.z = -34; R.travel('a', { via: 'exit', to: 'two' }); assert.ok(R.worldOf('a').players.get('a').char.quests.q2?.done);
 });
+test('difficulty: Veteran lifts monsters 20 levels and cuts resists; the act boss step unlocks it', async () => {
+  const { createHub } = await import('../../js/net/hub.js'); const { PROTOCOL } = await import('../../js/net/protocol.js');
+  const N = createRealm({ seed: 9, content, difficulty: 'normal' }), V = createRealm({ seed: 9, content, difficulty: 'veteran' });
+  N.join('a', newCharacter({})); V.join('a', newCharacter({}));
+  let [, a] = at(N, 'a'); a.x = 10; N.travel('a', { via: 'portal', to: 'one' }); [, a] = at(V, 'a'); a.x = 10; V.travel('a', { via: 'portal', to: 'one' });
+  const ln = [...N.worlds.get('one').foes.values()][0].level, lv = [...V.worlds.get('one').foes.values()][0].level;
+  assert.equal(lv - ln, 20); assert.equal(V.worldOf('a').players.get('a').resistPenalty, 30);
+  const hub = createHub({ seed: 1, content }); const got = []; const H = hub.accept({ send: d => got.push(JSON.parse(d)) });
+  H.message(JSON.stringify({ t: 'hello', v: PROTOCOL })); H.message(JSON.stringify({ t: 'create', difficulty: 'veteran', character: newCharacter({}) }));
+  assert.equal(got.find(m => m.t === 'err')?.code, 'difficulty');
+});

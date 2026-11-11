@@ -13,11 +13,11 @@ import { questReach } from './quests.js';
 export const TOWN = 'brightwater', REACH = 4.5;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
-export function createRealm({ seed = 1, content, start = null }) {
+export function createRealm({ seed = 1, content, start = null, difficulty = 'normal' }) {
   const worlds = new Map(), where = new Map();
   const startArea = start || (content?.zones?.[TOWN] ? TOWN : Object.keys(content?.zones || {})[0] || null);
   function world(area) {
-    if (!worlds.has(area)) worlds.set(area, createWorld({ seed: (seed ^ hashStr(area || 'none')) >>> 0, content, zone: area }));
+    if (!worlds.has(area)) worlds.set(area, createWorld({ seed: (seed ^ hashStr(area || 'none')) >>> 0, content, zone: area, difficulty }));
     return worlds.get(area);
   }
   const worldOf = pid => worlds.get(where.get(pid)) || null;
@@ -122,7 +122,7 @@ export function createRealm({ seed = 1, content, start = null }) {
     }
   }
   const forEachWorld = fn => { for (const [area, w] of worlds) fn(w, area); };
-  const self = { seed, content, worlds, where, world, worldOf, join, leave, travel, move, step, forEachWorld, unlocked, recallSpot, get startArea() { return startArea; } };
+  const self = { difficulty, seed, content, worlds, where, world, worldOf, join, leave, travel, move, step, forEachWorld, unlocked, recallSpot, get startArea() { return startArea; } };
   const trades = createTrades(self); self.trades = trades;
   return self;
 }

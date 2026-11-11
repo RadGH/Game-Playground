@@ -56,7 +56,7 @@ const travelUI = createTravelUI({ view, content, labelRoot: $('#tags'), send: se
   onNpc: (id) => { if (id === 'stash') townUI.openStash(); else if (id === 'elder') { const q = activeStep(content, heroes.current() || {}); if (q) showQuest(q.name, q.text); else showQuest('The coast is safe', 'For now. Rest in Brightwater, hero.'); } else sendAct({ do: 'shop', npc: id }); } });
 const partyUI = createPartyUI({ content, send: sendAct, getChar: () => heroes.current(), zoneName: id => content.zones?.[id]?.name || id || '' });
 const hud = createHud($('#fight'), { skills: content.skills, isTouch: isTouch(), onUse: id => useSkill(id), onTargetNext: () => targetNext(), onRelease: () => G.link?.send({ t: 'act', do: 'release' }), onBag: () => sheetUI.toggle(), onDrink: kind => G.link?.send({ t: 'act', do: 'drink', kind }),
-  quest: ch => { const q = activeStep(content, ch); if (!q) return null; const r = q.rule || {}; const n = ch.quests?.[q.id]?.n || 0; return { name: q.name, progress: r.kind === 'kill' ? `Defeat foes in ${content.zones?.[r.node]?.name || r.node}: ${n} / ${r.n}` : r.kind === 'boss' ? `Defeat ${content.monsters?.[r.boss]?.name || 'the boss'}` : r.kind === 'reach' ? `Reach ${content.zones?.[r.to]?.name || content.acts?.[0]?.nodes?.find(x => x.id === r.to)?.name || r.to}` : '' }; } });
+  quest: ch => { const q = activeStep(content, ch, G.difficulty); if (!q) return null; const r = q.rule || {}; const n = ch.quests?.[q.id]?.n || 0; return { name: q.name, progress: r.kind === 'kill' ? `Defeat foes in ${content.zones?.[r.node]?.name || r.node}: ${n} / ${r.n}` : r.kind === 'boss' ? `Defeat ${content.monsters?.[r.boss]?.name || 'the boss'}` : r.kind === 'reach' ? `Reach ${content.zones?.[r.to]?.name || content.acts?.[0]?.nodes?.find(x => x.id === r.to)?.name || r.to}` : '' }; } });
 const input = createInput();
 const touch = createTouch($('#touch'), input);
 
@@ -87,8 +87,15 @@ function start(link, first) {
   link.ready.then(() => link.send(first)).catch(e => titleMsg(e.message));
 }
 const wantZone = new URLSearchParams(location.search).get('zone');
-$('#solo').onclick = () => start(openSolo(), { t: 'create', character: character(), ...(wantZone ? { zone: wantZone } : {}) });
-$('#host').onclick = () => start(online(), { t: 'create', public: $('#host-public').checked, character: character() });
+const diffOf = () => $('#difficulty').value || 'normal';
+function refreshDifficulty() {
+  const ch = heroes.current(), have = ch?.difficulties || ['normal'], T = content.difficulty?.tiers || {};
+  $('#difficulty').innerHTML = Object.entries(T).filter(([id]) => have.includes(id)).map(([id, t]) => `<option value="${id}">${t.name}</option>`).join('');
+  $('.diff-row').hidden = have.length < 2;
+}
+setInterval(refreshDifficulty, 1500); refreshDifficulty();
+$('#solo').onclick = () => start(openSolo(), { t: 'create', difficulty: diffOf(), character: character(), ...(wantZone ? { zone: wantZone } : {}) });
+$('#host').onclick = () => start(online(), { t: 'create', difficulty: diffOf(), public: $('#host-public').checked, character: character() });
 $('#join').onclick = () => { const code = cleanCode($('#code').value); if (code.length !== 4) return titleMsg('Type the 4-letter code.'); start(online(), { t: 'join', code, character: character() }); };
 $('#code').addEventListener('keydown', e => { if (e.key === 'Enter') $('#join').click(); });
 $('#find').onclick = () => { const l = online(); G.link = l; l.ready.then(() => l.send({ t: 'list' })); };
@@ -127,7 +134,7 @@ function reconnect() {
 function banner(text) { let b = $('#banner'); if (!b) { b = document.createElement('div'); b.id = 'banner'; document.body.append(b); } b.textContent = text || ''; b.hidden = !text; }
 function showList(rooms) {
   const root = document.createElement('div'); root.className = 'modal';
-  root.innerHTML = `<div class="panel"><h2>Find a game</h2>${rooms.length ? `<div class="menu-list">${rooms.map(r => `<button data-code="${r.code}">${esc(r.host)}'s game · ${r.players}/4 · ${esc(r.area)}</button>`).join('')}</div>` : '<p>No public games right now. Host one and tick “List it publicly”.</p>'}<div class="btns" style="margin-top:12px"><button data-close>Close</button></div></div>`;
+  root.innerHTML = `<div class="panel"><h2>Find a game</h2>${rooms.length ? `<div class="menu-list">${rooms.map(r => `<button data-code="${r.code}">${esc(r.host)}'s game · ${r.players}/4 · ${esc(r.area)}${r.difficulty && r.difficulty !== 'normal' ? ' · ' + esc(content.difficulty.tiers[r.difficulty]?.name) : ''}</button>`).join('')}</div>` : '<p>No public games right now. Host one and tick “List it publicly”.</p>'}<div class="btns" style="margin-top:12px"><button data-close>Close</button></div></div>`;
   root.addEventListener('click', e => { const c = e.target.closest('[data-code]')?.dataset.code; if (c) { root.remove(); start(online(), { t: 'join', code: c, character: character() }); } else if (e.target === root || e.target.closest('[data-close]')) root.remove(); });
   document.body.append(root); root.querySelector('button')?.focus();
 }
@@ -164,7 +171,7 @@ function showArea(areaId, seed) {
   for (const id of [...foes.list.keys()]) { const f = foes.get(id); view.scene.remove(f.group); f.tag.remove(); foes.list.delete(id); }
   for (const id of [...actors.list.keys()]) if (id !== G.me) actors.remove(id);
   ground.clear(); G.goto = null; G.pending = []; G.jump = true; G.target = null;
-  $('.hud-area').textContent = G.area.name;
+  $('.hud-area').textContent = G.area.name + (G.difficulty && G.difficulty !== 'normal' ? ` · ${content.difficulty.tiers[G.difficulty]?.name}` : '');
   travelUI.enterArea(G.area);
   // the town's people stand at their markers (Chibi 2.6 bodies, a look seeded from who they are)
   for (const m of G.area.markers || []) if (m.kind === 'npc') { const rng = makeRng(hashStr(m.id + ':' + areaId)); const a = actors.add('npc:' + m.id, { name: m.label || m.id, look: randomLook(rng) }); a.x = m.x; a.z = m.z; a.yaw = Math.atan2((G.area.spawn.x - m.x), (G.area.spawn.z - m.z)); a.npc = true; }
@@ -174,9 +181,10 @@ function enterGame(m) {
   const again = G.me === m.you && G.area;
   G.me = m.you; G.code = G.link.kind === 'online' ? m.code : null; G.host = m.host; G.pending = [];
   if (again) return;
+  G.difficulty = m.difficulty || 'normal';
   showArea(m.area, m.seed);
   $('#title').hidden = true; $('#hud').hidden = false; $('#fight').hidden = false; document.body.classList.add('in-game');
-  $('.hud-area').textContent = G.area.name;
+  $('.hud-area').textContent = G.area.name + (G.difficulty && G.difficulty !== 'normal' ? ` · ${content.difficulty.tiers[G.difficulty]?.name}` : '');
   const codeEl = $('.hud-code'); codeEl.hidden = !G.code; codeEl.textContent = G.code ? `Code ${G.code}` : ''; codeEl.onclick = openInvite;
   touch.show(isTouch());
   if (G.code) history.replaceState(null, '', `?code=${G.code}`);
@@ -243,6 +251,7 @@ function onEvent(e, now) {
   if (e.k === 'sold') { play('loot.common'); return; }
   if (e.k === 'crafted') { play('loot.magic'); return; }
   if (e.k === 'salvaged') { play('ui.click'); return; }
+  if (e.k === 'difficulty-unlocked') { banner2(`${e.name} unlocked!`); return; }
   if (e.k === 'quest-done') { banner2(`Quest complete: ${e.name}`); play('loot.rare'); return; }
   if (e.k === 'quest-new') { setTimeout(() => showQuest(e.name, e.text), 2400); return; }
   if (e.k === 'quest-progress') { hud.nope(`${e.n} / ${e.of}`); return; }
@@ -364,7 +373,7 @@ function frame(t) {
     const me = actors.get(G.me); if (me) view.follow(me.x, me.z, dt);
   }
   actors.update(dt, t - 110);
-  foes.update(dt, t - 110, t, G.target);
+  foes.update(dt, t - 110, t, G.target, actors.get(G.me));
   fx.update(dt, t);
   ground.update(dt, t);
   travelUI.update(dt, t);

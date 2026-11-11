@@ -44,3 +44,4 @@ x, z, yaw, moving, seq}]}` at 10 Hz, `left {id, host}`, `err {code, msg}`.
 
 Third-party things this game uses are listed in `shared/credits.json` (`games` includes `rogueloot`) and shown by the
 Credits button. Add a row whenever something made by someone else comes in (ruling 49).
+- **Codex art (2026-11-10):** `assets/art/key-art.webp` (title backdrop) and the games.radgh.com card are one Codex image (prompt in the M1 commit notes; original design).

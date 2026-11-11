@@ -5,7 +5,7 @@ import { PROTOCOL } from '../../js/net/protocol.js';
 
 const sock = () => { const got = []; return { got, send: d => got.push(JSON.parse(d)), last: t => [...got].reverse().find(m => m.t === t) }; };
 test('two browsers share one room and see each other move', () => {
-  let t = 0; const hub = createHub({ now: () => (t += 50), seed: 4 });
+  let t = 0; const hub = createHub({ now: () => (t += 50), seed: 4 });  // default checkCharacter lets any shape through
   const a = sock(), b = sock(), A = hub.accept(a), B = hub.accept(b);
   A.message(JSON.stringify({ t: 'hello', v: PROTOCOL })); B.message(JSON.stringify({ t: 'hello', v: PROTOCOL }));
   A.message(JSON.stringify({ t: 'create', character: { name: 'Ana' } }));
@@ -71,4 +71,13 @@ test('everyone dropping at once keeps the room for a while, then closes it', () 
   const a = sock(), A = hub.accept(a); hello(A); A.message(JSON.stringify({ t: 'create', character: {} }));
   A.close(); hub.step(); assert.equal(hub.status().rooms, 1);
   t += 125_000; hub.step(); hub.step(); assert.equal(hub.status().rooms, 0);
+});
+test('the server refuses an impossible character with a reason', async () => {
+  const { validateCharacter } = await import('../../js/rules/validate.js');
+  const { newCharacter } = await import('../../js/rules/character.js');
+  const hub = createHub({ seed: 9, checkCharacter: validateCharacter }); const a = sock(), A = hub.accept(a); hello(A);
+  A.message(JSON.stringify({ t: 'create', character: { ...newCharacter({ name: 'Cheat' }), level: 20 } }));
+  assert.equal(a.last('err').code, 'character'); assert.match(a.last('err').msg, /experience/);
+  const b = sock(), B = hub.accept(b); hello(B);   // (create is rate-limited to one a second per socket)
+  B.message(JSON.stringify({ t: 'create', character: newCharacter({ name: 'Fair' }) })); assert.ok(b.last('joined'));
 });

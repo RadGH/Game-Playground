@@ -20,8 +20,7 @@
   <div class="title-card">
     <h1>Rogueloot</h1>
     <p class="tag-line">A co-op adventure for one to four heroes.</p>
-    <label class="field">Your name <input id="name" maxlength="20" autocomplete="off" placeholder="Wanderer"></label>
-    <div class="look-row"><span id="look-race"></span><button id="reroll" type="button">New look</button></div>
+    <div id="heroes"></div>
     <div class="btns col">
       <button id="solo" class="primary">Play solo</button>
       <button id="host" class="online-only">Host an online game</button>
@@ -30,7 +29,7 @@
       <button id="find" class="online-only">Find a game</button>
     </div>
     <p class="msg" id="title-msg"></p>
-    <div class="small-btns"><span id="news-slot"></span><button id="credits">Credits</button></div>
+    <div class="small-btns"><span id="news-slot"></span><button id="credits">Credits</button><span id="account-slot"></span></div>
   </div>
 </section>
 <script type="module" src="js/client/main.js"></script>

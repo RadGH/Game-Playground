@@ -9,7 +9,7 @@ import { createMenu, openReport, news, credits } from './menu.js';
 import { testField } from '../sim/area.js';
 import { walk, PLAYER_RADIUS } from '../sim/move.js';
 import { DT } from '../sim/world.js';
-import { loadLookData, randomLook, RACE_NAMES } from '../../../knockabout/js/client/look.js';
+import { createHeroes } from './heroes.js';
 import { cleanCode } from '../net/protocol.js';
 import { qrSvg, joinUrl } from '../../../tumblefair/js/client/qr.js';
 
@@ -25,14 +25,10 @@ const input = createInput();
 const touch = createTouch($('#touch'), input);
 
 // ---- title -----------------------------------------------------------------------------------------------------------
-let look = store.get('look', null);
-$('#name').value = store.get('name', '');
-const showLook = () => { $('#look-race').textContent = look ? `${RACE_NAMES[look.race] || 'Human'} wanderer` : ''; };
-loadLookData().then(() => { if (!look) { look = randomLook(); store.set('look', look); } showLook(); });
-$('#reroll').onclick = () => { look = randomLook(); store.set('look', look); showLook(); };
+const heroes = createHeroes({ root: $('#heroes'), onChange: () => {} });
 $('#news-slot').append(news.button({ label: "What's new" }));
 $('#credits').onclick = () => credits.open();
-const character = () => { const name = $('#name').value.trim().slice(0, 20) || 'Wanderer'; store.set('name', name); return { name, look }; };
+const character = () => heroes.current();
 const titleMsg = t => { $('#title-msg').textContent = t || ''; };
 
 // ---- the game --------------------------------------------------------------------------------------------------------
@@ -50,6 +46,7 @@ function online() {
 }
 function start(link, first) {
   titleMsg('');
+  if (!heroes.current()) { titleMsg('Create a hero first.'); return; }
   G.link = link; link.on = onMessage;
   link.ready.then(() => link.send(first)).catch(e => titleMsg(e.message));
 }
@@ -143,12 +140,13 @@ function leaveGame() {
 }
 function onSnap(s) {
   const now = performance.now();
+  G.snap = s;
   G.lastSnap = now;
   const seen = new Set();
   for (const p of s.players) {
     seen.add(p.id);
     let a = actors.get(p.id);
-    if (!a) { a = actors.add(p.id, { name: p.name, look: p.id === G.me ? look : (G.roster?.get(p.id)?.look || null), me: p.id === G.me }); a.x = p.x; a.z = p.z; a.yaw = p.yaw; if (p.id === G.me) view.snapTo(p.x, p.z); }
+    if (!a) { a = actors.add(p.id, { name: p.name, look: (p.id === G.me ? heroes.current()?.look : null) || G.roster?.get(p.id)?.look || null, me: p.id === G.me }); a.x = p.x; a.z = p.z; a.yaw = p.yaw; if (p.id === G.me) view.snapTo(p.x, p.z); }
     if (p.id === G.me) {
       // reconcile: start from the server's answer, re-walk the inputs it has not applied yet
       const ghost = { x: p.x, z: p.z, yaw: p.yaw, r: PLAYER_RADIUS };
@@ -173,6 +171,7 @@ let last = performance.now();
 function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (t - last) / 1000); last = t;
+  G.fps = G.fps ? G.fps * 0.95 + (1 / Math.max(dt, 1e-3)) * 0.05 : 30;
   if (input.take('menu')) menu.open();
   if (G.me && G.link) {
     G.acc += dt;
@@ -204,7 +203,7 @@ function debug() { return { screen: G.me ? 'game' : 'title', link: G.link?.kind 
 window.gameEye = {
   state: () => {
     const me = actors.get(G.me);
-    return { screen: G.me ? 'game' : 'title', link: G.link?.kind || null, code: G.code, host: G.host === G.me, ping: G.ping && Math.round(G.ping), reconnecting: !!G.retry, area: G.area?.id || null, me: me ? { x: +me.x.toFixed(2), z: +me.z.toFixed(2), yaw: +me.yaw.toFixed(2), moving: !!me.moving, bodyReady: !!me.body } : null, players: [...actors.list.values()].map(a => ({ id: a.id, x: +a.x.toFixed(2), z: +a.z.toFixed(2) })) };
+    return { screen: G.me ? 'game' : 'title', link: G.link?.kind || null, code: G.code, host: G.host === G.me, ping: G.ping && Math.round(G.ping), reconnecting: !!G.retry, area: G.area?.id || null, me: me ? { x: +me.x.toFixed(2), z: +me.z.toFixed(2), yaw: +me.yaw.toFixed(2), moving: !!me.moving, bodyReady: !!me.body } : null, players: [...actors.list.values()].map(a => ({ id: a.id, x: +a.x.toFixed(2), z: +a.z.toFixed(2) })), server: G.snap ? G.snap.players.map(p => ({ id: p.id, x: p.x, z: p.z })) : null, fps: Math.round(G.fps || 0) };
   },
   health: () => ({ ok: true, errors: 0 }),
 };

@@ -37,7 +37,7 @@ const { findHaulPath } = await import('../js/haulpath.js');
 const { townExtent } = await import('../js/town-plan.js');
 const { createPets } = await import('../js/pets.js');
 const G = await import('../js/ground.js');
-const { compactCreature } = await import('../js/mesh-merge.js');
+const { compactCreature } = await import('../../../avatar-3d/js/mesh-merge.js');
 const { createCreature, CREATURE_TYPES } = await import('../../../avatar-3d/js/creatures.js');
 
 const read = f => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8'));

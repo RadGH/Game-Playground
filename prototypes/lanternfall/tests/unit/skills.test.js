@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadJson } from './helpers.js';
-import { boardFor, canTake, take, untake, skillEffects, describeNode, branchPoints, nodeSummary } from '../../js/rpg/skills.js';
+import { boardFor, canTake, take, untake, skillEffects, describeNode, branchPoints, nodeSummary } from '../../js/rpg/boards.js';
 import { hasLongDecimal } from '../../../../shared/format.js';
 
 const boards = loadJson('data/boards.json'), classes = loadJson('data/classes.json');

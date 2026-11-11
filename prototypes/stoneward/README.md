@@ -631,7 +631,7 @@ of its calculable stats listed… on mobile you should be able to click a button
 
 - `js/planet/`: `noise.js` (a copy of `worldgen/js/noise.js`, made to be copied), `macro.js`, `biomes.js`,
   `chunkgen.js`, `chunks.js`
-- `js/sim/`: `materials.js` (Kindlewild's compiler plus `tall`), `rng.js`
+- `js/sim/`: `materials.js` (Kindlewild's compiler plus `tall`) (seeded random lives in `js/planet/noise.js`)
 - `js/render/`: `paint.js`, `gl.js`
 - `js/client/`: `link.js` (talks to the worker), `stream.js` (decides which chunks to request and turns them into
   textures)

@@ -4,6 +4,7 @@
 > **Play:** LAN `http://<LAN IP>:8580/` (stable, own server; https 8582 for a controller) · public https://rogueloot.games.radgh.com/ (not updated while on hold)
 > **Next:** the overhaul list in `~/claude/agent/rogueloot-overhaul-checklist.md` (title/creator screens, gear on the body + gear icons, D2 skill trees and shop, PoE world map, river/bridge) and M33 balance (`tools/sim.mjs`)
 > **Parked:** the whole game is on hold until the owner asks; overhaul items C4-C23 + B1 in that checklist; skill-engine wishlists in each `data/skills-specs-*.json` `wishlist`
+> **Ask the owner when this game is next worked on:** `model-library/` has 12 Meshy-made rigged + animated enemy models (goblin warrior/shaman/shieldbearer ≈ Hollowhorn, skeletons ≈ Restless, zombie, orc, ogre, bandits, cultist ≈ Gravesworn, lizardfolk ≈ Mirefolk). Owner 2026-11-11: plan for it, but do not put them in until he decides.
 
 A co-op action RPG for 1–4 players: Thousandvale's items and mechanics under a Diablo-style angled camera, with combat
 paced like vanilla WoW (1.5 s global cooldown, cast bars). Act 1 covers levels 1–20. Chibi 2.6 characters, no voices.

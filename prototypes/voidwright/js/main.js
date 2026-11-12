@@ -264,7 +264,9 @@ function frame(dt, raw) {
   if (live) { spawner(dt); prompts(); droneUpkeep(dt); weather(dt); stream(dt); wingTick(app, dt); colonyTick(app, dt); app.encTick?.(dt); }   // [wing] [outpost] [encounters: ui/missions.js]
   if (app.mode === 'dead') { app.deadT -= dt; if (app.deadT <= 0 && !app.deathShown) { app.deathShown = true; deathPanel(); } }
   if (app.mode === 'jumping') jumpTick(dt);
-  if (P && P.dead && app.mode === 'fly') onPlayerDeath();
+  // app.P, not the P read at the top of the frame: Escape / Start can undock mid-frame (closeTopPanel → undock), which
+  // retires the old ship (old.dead = true) — checking that one made "Undock with Escape" show Ship destroyed (2026-11-12)
+  if (app.P && app.P.dead && app.mode === 'fly') onPlayerDeath();
   if (G && app.mode === 'fly') { app.saveT -= dt; if (app.saveT <= 0) { app.saveT = 60; storeWing(app); storeShip(G, P); save(G); } moveBosses(); }
   // draw everything between the last two sim steps (report #35 judder), and point the camera at the DRAWN ship
   blendIn(w, simOn ? app.acc * 60 : 1);

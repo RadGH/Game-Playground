@@ -107,7 +107,7 @@ function factionFor(kind, sys, r) {
 // ------------------------------------------------------------------ state
 export function encState(w) { return (w.enc ||= { list: [], n: 0, spawnT: 75, evT: 0, r: rng(hash(w.seed || 1, 'enc')), wanted: {}, ionized: new Set(), ionWarn: -99 }); }
 const say = (w, m) => (w.encMsgs ||= []).push(m);
-const memOf = (w, key) => { const G = w.game; if (!G || !w.system || !key) return null; const M = sysMem(G, w.system.id); M.enc ||= {}; return M.enc; };
+const memOf = (w, key) => { const G = w.game; if (!G?.sys || !w.system || !key) return null; /* test worlds may carry a bare game */ const M = sysMem(G, w.system.id); M.enc ||= {}; return M.enc; };
 const isDone = (w, key) => !!memOf(w, key)?.[key]?.done;
 function markDone(w, e) { if (e.missionId || !e.key || e.timed) return; const m = memOf(w, e.key); if (m) (m[e.key] ||= {}).done = true; }
 export const byPlayer = (w, s) => !!s && (s.lastAttacker === w.player || s.lastAttacker?.team === 'player' || (!!w.player && s.lastAttacker?.owner === w.player));
@@ -204,11 +204,11 @@ export function spawnEncounter(w, kind, x, y, opts = {}) {
     case 'raid': {
       const owner = FACTIONS[sys?.owner]?.human && !FACTIONS[sys.owner].hostile ? sys.owner : 'guild';
       e.owner = owner;
-      for (let k = 0; k < 3; k++) {
-        const s = generateShip({ cls: k === 0 && tier >= 3 ? 'frigate' : r.pick(['corvette', 'skiff', 'corvette']), faction: owner, tier, seed: hash(seed, 'convoy', k), role: k === 2 ? 'escort' : 'trader' });
-        s.x = x + k * 110; s.y = y + r.range(-60, 60); s.convoy = e.id; s.name = `Convoy ${s.name}`;
-        // half their hull is already gone: the raid started before you came
-        for (const b of s.grid.blocks) if (!b.def.core && r() < 0.15) b.hp *= 0.4;
+      // two traders and two escorts: sturdy enough to hold out until you arrive (it spawns ~2.6 km away)
+      for (let k = 0; k < 4; k++) {
+        const s = generateShip({ cls: k === 0 && tier >= 3 ? 'frigate' : r.pick(['corvette', 'corvette', 'skiff']), faction: owner, tier, seed: hash(seed, 'convoy', k), role: k >= 2 ? 'escort' : 'trader' });
+        s.x = x + (k % 2) * 140; s.y = y + Math.floor(k / 2) * 140; s.convoy = e.id; s.name = `Convoy ${s.name}`;
+        toughen(s, 1.6);
         w.bodies.push(s); e.ships.push(s);
       }
       e.st.raiders = spawnGroup(w, { x: x - 420, y: y + 260 }, faction, tier, r, 'pack');

@@ -104,7 +104,7 @@ const MAKE = {
     const value = (GOODS[good]?.base || MATERIALS[good]?.price || 10) * n;
     return { title: `Deliver ${n} ${matName(good)}`, text: `Bring ${n} ${matName(good)} to ${to.id === sys.id ? board.outpost ? `${sys.name} Station` : 'this station' : `${to.name} Station`}.${timed ? ' On a clock.' : ''}`,
       good, need: n, to: { system: to.id, id: to.id === sys.id && board.outpost ? `S${sys.id}` : `S${to.id}`, name: to.id === sys.id && !board.outpost ? board.name : `${to.name} Station` },
-      limit: timed ? 600 + Math.floor(r() * 600) : 0, base: value * 0.5 + 120 * (to.id !== sys.id ? 2 : 1) * (timed ? 1.5 : 1) };
+      limit: timed ? 600 + Math.floor(r() * 600) : 0, value: value * 0.6, base: 120 * (to.id !== sys.id ? 2 : 1) * (timed ? 1.5 : 1) };
   },
   clear(r, board, sys) {
     const kinds = ['camp', 'vault'].concat(sys.tier >= 2 ? ['nest'] : []);
@@ -132,7 +132,7 @@ const MAKE = {
       const t = matTier(sys.tier);
       const mat = matOf(r() < 0.6 ? 'exotic' : 'energy', t);
       const n = MATERIALS[mat].role === 'exotic' ? 6 + Math.floor(r() * 10) : 15 + Math.floor(r() * 20);
-      return { title: `Find ${n} ${MATERIALS[mat].name}`, text: `Mine it, buy it or salvage it — bring ${n} ${MATERIALS[mat].name} to ${board.name}.`, want: { mat }, need: n, base: MATERIALS[mat].price * n * 0.7 };
+      return { title: `Find ${n} ${MATERIALS[mat].name}`, text: `Mine it, buy it or salvage it — bring ${n} ${MATERIALS[mat].name} to ${board.name}.`, want: { mat }, need: n, value: MATERIALS[mat].price * n * 1.4, base: 150 };
     }
     const cat = r.pick(Object.keys(PART_SORTS)); const rar = sys.tier >= 5 ? 'epic' : 'rare';
     return { title: `Find a ${RARITY_BY_ID[rar].name.toLowerCase()} ${PART_SORTS[cat]}`, text: `${board.name} wants a ${RARITY_BY_ID[rar].name.toLowerCase()}-or-better ${PART_SORTS[cat]} from your parts hold. Loot it, buy it or craft it.`, want: { cat, rarity: rar }, need: 1, base: 900 };
@@ -140,8 +140,9 @@ const MAKE = {
 };
 
 function reward(m, tier, r) {
+  // base pay grows with danger; goods are already priced by tier, so their value (m.value) is added as it is
   const k = Math.pow(tier, 1.2);
-  const cr = Math.round((m.base * k) / 10) * 10;
+  const cr = Math.round((m.base * k + (m.value || 0)) / 10) * 10;
   return { cr, rep: 3 + Math.floor(r() * 4), part: r() < (m.kind === 'clear' || m.kind === 'escort' ? 0.55 : 0.3) };
 }
 

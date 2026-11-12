@@ -256,7 +256,7 @@ function street(cfg, wx, wy, cm, tex, o) {
   const x = wx + ox, y = wy + oy;
   const MJ = 120, MN = 30;
   const mx = ((x % MJ) + MJ) % MJ, my = ((y % MJ) + MJ) % MJ, nx = ((x % MN) + MN) % MN, ny = ((y % MN) + MN) % MN;
-  const dens = cm;   // fewer buildings toward the edge of a district
+  const dens = Math.min(1, cm * 1.6);   // fewer buildings toward the edge of a district
   const major = mx < 7 || my < 7, minor = nx < 2.6 || ny < 2.6;
   if (major || (minor && dens > 0.35)) {
     const c = major ? [52, 54, 60] : [72, 72, 76]; mixc(o, o, c, Math.min(1, 0.4 + dens));
@@ -545,7 +545,7 @@ export function createPlanets(R) {
     },
     /** Finish every picture now (tools/tests only): returns ms spent. */
     finish(w) { const t0 = performance.now(); for (const p of w.planets || []) { const st = state(p, w); while (st.job) { if (st.job.next().done) st.job = null; } } return performance.now() - t0; },
-    stats() { return { planets: P.size, tiles: tiles.size, ready: [...P.values()].filter(s => s.ready).length, clouds: [...P.values()].filter(s => s.clouds).length }; },
+    stats() { return { planets: P.size, tiles: tiles.size, ready: [...P.values()].filter(s => s.ready).length, clouds: [...P.values()].filter(s => s.clouds).length, rings: [...P.values()].filter(s => s.ring).length }; },
   };
 
   function drawRing(g, st, t, back) {

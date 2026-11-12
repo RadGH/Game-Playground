@@ -7,7 +7,7 @@
 .mc-stat { display: flex; flex-direction: column; gap: 1px; min-width: 90px; }
 .mc-stat b { font-family: var(--head); font-size: 1.1rem; color: var(--ink); }
 .mc-empty { margin: 4px 0 2px; }
-.mc-cards { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+.mc-cards { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; align-items: start; }
 .mc-card { gap: 8px; border-width: 1px; }
 .mc-head { display: flex; align-items: center; gap: 12px; }
 .mc-emblem { flex: 0 0 auto; filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.6)); }

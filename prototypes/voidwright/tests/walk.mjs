@@ -24,6 +24,9 @@ const shop = (id, label) => ({
   open: async page => { const b = page.locator('#panels button', { hasText: new RegExp('^' + label + '$') }); if (await b.count()) await b.first().click(); },
 });
 
+// expansion screens: nothing hostile around, and a long safe launch
+const safe = () => { for (const b of app.w.bodies) if (b.team === 'hostile' && b.kind === 'ship') b.dead = true; app.w.shots.length = 0; app.P.grace = app.w.t + 600; app.w.combatT = -99; };
+
 export default {
   path: 'prototypes/voidwright/',
   ignoreErrors: [/api\/(report|inbox)/],
@@ -34,7 +37,7 @@ export default {
     { name: 'fly', open: async page => {
       await page.getByRole('button', { name: 'Launch' }).click();
       await page.waitForFunction(() => window.gameEye.state().mode === 'fly');
-      await page.evaluate(() => { const G = app.G; for (const k of ['market', 'outfitter', 'shipyard', 'refinery', 'repair', 'crew', 'insurance', 'drones', 'lab', 'salvage', 'bounty', 'blackmarket', 'build', 'galaxy']) G.unlocked[k] = true; G.credits = 50000; });
+      await page.evaluate(() => { const G = app.G; for (const k of ['market', 'outfitter', 'shipyard', 'refinery', 'repair', 'crew', 'insurance', 'drones', 'lab', 'salvage', 'bounty', 'missions', 'blackmarket', 'build', 'galaxy']) G.unlocked[k] = true; G.credits = 50000; });
     } },
     { name: 'menu', open: p => p.click('#btn-menu'), close: toFly },
     viaMenu('goals', 'Goals'),
@@ -56,10 +59,12 @@ export default {
     } },
     shop('market', 'Market'), shop('outfitter', 'Outfitter'), shop('shipyard', 'Shipyard'), shop('refinery', 'Refinery'),
     shop('repair', 'Repairs'), shop('crew', 'Crew hall'), shop('insurance', 'Insurance'), shop('drones', 'Drone shop'),
-    shop('lab', 'Research lab'), shop('salvage', 'Salvage yard'), shop('bounty', 'Bounty board'),
+    shop('lab', 'Research lab'), shop('salvage', 'Salvage yard'), shop('missions', 'Missions'),
     { name: 'undocked', open: async page => { await page.getByRole('button', { name: 'Undock' }).click(); await page.waitForFunction(() => window.gameEye.state().mode === 'fly'); } },
     // expansion (sim/mercs.js, sim/colony.js): the Mercenaries board + details, founding an outpost, its screen, the maps
+    // (each step clears hostiles first and gives a long safe-launch, so a roaming pack cannot end the walk)
     { name: 'mercs-board', open: async page => {
+      await page.evaluate(safe);
       await page.evaluate(async () => {
         const M = await import(new URL('js/sim/mercs.js', location.href).href);
         const { buildPremade } = await import(new URL('js/sim/shipgen.js', location.href).href);
@@ -81,14 +86,24 @@ export default {
     { name: 'mercs-details', open: async page => { await page.locator('.mc-row button', { hasText: 'View details' }).first().click(); await page.waitForSelector('.mc-modal'); }, close: toFly },
     { name: 'wing-flying', open: async page => { await page.waitForTimeout(800); await page.evaluate(() => { app.cam.zoomMul = 0.6; }); await page.waitForTimeout(600); } },
     { name: 'outpost-found', open: async page => {
+      await page.evaluate(safe);
       await page.evaluate(() => {
-        const G = app.G; const p = app.w.planets[0]; app.P.x = p.x; app.P.y = p.y; app.P.vx = app.P.vy = 0;
+        const G = app.G; const w = app.w;
+        // a spot over a planet that is not in docking range of a station (the Dock prompt comes first)
+        let best = null;
+        for (const p of w.planets) for (let a = 0; a < 6.28; a += 0.5) {
+          const x = p.x + Math.cos(a) * p.r * 0.6, y = p.y + Math.sin(a) * p.r * 0.6;
+          const d = Math.min(...w.stations.map(s => Math.hypot(s.x - x, s.y - y) - s.r));
+          if (!best || d > best.d) best = { x, y, d };
+        }
+        app.P.x = best.x; app.P.y = best.y; app.P.vx = app.P.vy = 0;
         for (const m of ['ferrite', 'carbon', 'quartz', 'titanium', 'cobalt', 'diamond', 'iridium', 'helium3', 'starglass', 'rock']) G.cargo[m] = 400;
         app.P.stats.cargo = 1e5;
       });
       await page.waitForTimeout(300); await page.keyboard.press('e'); await page.waitForSelector('.co-found');
     }, close: async page => { await page.locator('.co-found button', { hasText: 'Found outpost' }).click(); await toFly(page); } },
     { name: 'outpost', open: async page => {
+      await page.evaluate(safe);
       await page.evaluate(async () => {
         const C = await import(new URL('js/sim/colony.js', location.href).href);
         const G = app.G; const c = G.colonies[0];
@@ -103,5 +118,61 @@ export default {
     }, close: toFly },
     { name: 'local-map-outpost', open: p => p.keyboard.press('n'), close: toFly },
     { name: 'star-map-outpost', open: p => p.keyboard.press('m'), close: toFly },
+    // encounters / outposts / missions / galaxy events (sim/encounters.js, sim/missions.js, sim/events.js, ui/missions.js)
+    { name: 'missions-board', open: async page => {
+      await page.evaluate(safe);
+      await page.evaluate(() => { const st = app.w.stations[0]; app.G.unlocked.missions = true; app.P.x = st.x + st.r + 150; app.P.y = st.y; app.P.vx = app.P.vy = 0; app.w.combatT = -99; });
+      await page.waitForTimeout(300); await page.keyboard.press('e');
+      await page.waitForFunction(() => window.gameEye.state().mode === 'docked');
+      await page.locator('#panels button', { hasText: /^Missions$/ }).first().click();
+      await page.locator('.ms-card button', { hasText: 'Accept' }).first().click();
+      await page.locator('.ms-card button', { hasText: 'Accept' }).first().click();
+    } },
+    { name: 'missions-hud', open: async page => {
+      await page.getByRole('button', { name: 'Undock' }).click(); await page.waitForFunction(() => window.gameEye.state().mode === 'fly');
+      await page.evaluate(safe); await page.waitForSelector('#mission-hud .ms-line');
+    } },
+    viaMenu('goals-jobs', 'Goals'),
+    { name: 'space-outpost', open: async page => {
+      await page.evaluate(safe);
+      await page.evaluate(async () => {
+        const E = await import(new URL('js/sim/encounters.js', location.href).href);
+        const P = app.P; const e = E.spawnEncounter(app.w, 'outpost', P.x + 900, P.y + 900, { timed: true, type: 'scrap' });
+        const st = e.ships[0]; P.x = st.x + st.r + 120; P.y = st.y; P.vx = P.vy = 0; app.w.combatT = -99;
+      });
+      await page.waitForTimeout(300); await page.keyboard.press('e');
+      await page.waitForFunction(() => window.gameEye.state().mode === 'docked');
+      await page.locator('#panels button', { hasText: /^Missions$/ }).first().click();
+    }, close: async page => { await page.getByRole('button', { name: 'Undock' }).click(); await page.waitForFunction(() => window.gameEye.state().mode === 'fly'); } },
+    { name: 'merchant', open: async page => {
+      await page.evaluate(safe);
+      await page.evaluate(async () => {
+        const E = await import(new URL('js/sim/encounters.js', location.href).href);
+        const P = app.P; const e = E.spawnEncounter(app.w, 'merchant', P.x - 2000, P.y - 1500, { timed: true });
+        const s = e.ships[0]; P.x = s.x + s.r + 90; P.y = s.y; P.vx = P.vy = 0; s.vx = s.vy = 0;
+      });
+      await page.waitForTimeout(200); await page.keyboard.press('e'); await page.waitForSelector('.panel-full .st-tabs');
+    } },
+    { name: 'merchant-sell', open: async page => { await page.locator('.panel-full .st-tabs button', { hasText: 'Sell parts' }).click(); }, close: toFly },
+    { name: 'encounters-fly', open: async page => {
+      await page.evaluate(safe);
+      await page.evaluate(async () => {
+        const E = await import(new URL('js/sim/encounters.js', location.href).href);
+        const P = app.P; const x = P.x + 6000, y = P.y - 6000;
+        E.spawnEncounter(app.w, 'rift', x, y, { timed: true }); E.spawnEncounter(app.w, 'ion', x + 1400, y + 300, { timed: true });
+        const r = E.spawnEncounter(app.w, 'ruin', x - 1500, y + 900, { timed: true });
+        P.x = x - 700; P.y = y + 500; P.vx = P.vy = 0; app.cam.zoomMul = 0.45; void r;
+      });
+      await page.waitForTimeout(1200);
+    }, close: async page => { await page.evaluate(() => { app.cam.zoomMul = 1; }); } },
+    { name: 'local-map-encounters', open: p => p.keyboard.press('n'), close: toFly },
+    { name: 'star-map-events', open: async page => {
+      await page.evaluate(async () => {
+        const Ev = await import(new URL('js/sim/events.js', location.href).href);
+        const G = app.G; G.seenSystems = app.galaxy.systems.map(s => s.id);
+        for (let t = G.playTime; t < G.playTime + 40000; t += 300) if (Ev.activeEvents(app.galaxy, t).length >= 2) { G.playTime = t; break; }
+      });
+      await page.keyboard.press('m');
+    }, close: toFly },
   ],
 };

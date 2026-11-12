@@ -106,7 +106,7 @@ export function missionsTab(S, box, bountyTab) {
   const full = M.active.length >= MAX_ACTIVE;
   for (const m of offers) {
     const K = MISSION_KINDS[m.kind];
-    const where = m.system === -1 ? 'Any system' : m.kind === 'delivery' ? `To ${m.to.name}${m.to.system !== sys.id ? ` (${app.galaxy.systems[m.to.system].name})` : ''}` : m.kind === 'acquire' ? `Bring it here` : 'In this system';
+    const where = m.system === -1 ? 'Any system' : m.kind === 'delivery' ? `To ${m.to.name}${m.to.system !== sys.id ? ' (one jump)' : ''}` : m.kind === 'acquire' ? `Bring it here` : 'In this system';
     const dist = m.target ? km(Math.hypot(m.target.x - st.x, m.target.y - st.y)) : m.site ? km(Math.hypot(m.site.x - st.x, m.site.y - st.y)) : m.to?.x != null ? km(Math.hypot(m.to.x - st.x, m.to.y - st.y)) : '';
     const c = el('div', { class: 'card ms-card', style: `--k:${K.color}` },
       el('div', { class: 'ms-top' }, el('span', { class: 'ms-kind' }, K.name), el('span', { class: 'ms-pay' }, `${fmt(m.reward.cr)} cr`)),
@@ -196,7 +196,7 @@ function drawWorld(app, g, z) {
         g.beginPath(); g.ellipse(e.x, e.y, 70 + i * 55 + Math.sin(t * 2 + i) * 10, 200 + i * 40, a, 0, 7); g.stroke();
       }
       g.fillStyle = 'rgba(255,220,255,0.85)'; g.beginPath(); g.ellipse(e.x, e.y, 18, 120, Math.sin(t) * 0.2, 0, 7); g.fill();
-      app.fx?.lights?.push({ x: e.x, y: e.y, r: 700, color: '#d06aff', life: 0.05, max: 0.05, k: 0.6 });
+      app.fx?.lights?.push({ x: e.x, y: e.y, r: 700, color: '#d06aff', life: 0.016, max: 0.016, k: 0.6 });
     } else if (e.kind === 'ruin' && inView(e.x, e.y, 900)) {
       for (const q of e.sections) {
         const s = 22; g.save(); g.translate(q.x, q.y); g.rotate(Math.PI / 4);
@@ -209,7 +209,7 @@ function drawWorld(app, g, z) {
       g.fillStyle = `rgba(255,216,74,${0.7 * p})`; g.fillRect(e.cache.x - 9, e.cache.y - 9, 18, 18);
       g.strokeStyle = '#ffd84a'; g.lineWidth = 2; g.strokeRect(e.cache.x - 14, e.cache.y - 14, 28, 28);
       label(g, 'Sealed cache', e.cache.x, e.cache.y - 26, '#ffd84a', k);
-      app.fx?.lights?.push({ x: e.cache.x, y: e.cache.y, r: 160, color: '#ffd84a', life: 0.05, max: 0.05, k: 0.5 });
+      app.fx?.lights?.push({ x: e.cache.x, y: e.cache.y, r: 160, color: '#ffd84a', life: 0.016, max: 0.016, k: 0.5 });
     } else if (e.kind === 'elite' && !e.ships[0].dead && inView(e.ships[0].x, e.ships[0].y, 400)) {
       const s = e.ships[0]; label(g, `WANTED · ${e.name} · ${fmt(e.reward)} cr`, s.x, s.y - s.r - 26 * k, '#ff7a3a', k);
     } else if (e.kind === 'vault' && e.open && !e.cracked) {

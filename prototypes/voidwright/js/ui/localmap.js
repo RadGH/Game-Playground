@@ -69,7 +69,7 @@ export function openLocalMap(app) {
       const K = SECTOR_KINDS[s.kind]; const x = X(s.x), y = Y(s.y);
       const rr = Math.max(5 * d, 800 * k);
       ctx.globalAlpha = s.cleared ? 0.3 : 0.8;
-      if (s.kind === 'field' || s.kind === 'rich' || K.mapAs === 'field') {   // [encounters] an ambush looks like a field ctx.fillStyle = K.color; for (let i = 0; i < 5; i++) { const a = i * 1.3 + s.x * 0.001, q = rr * (0.3 + (i % 3) * 0.25); ctx.beginPath(); ctx.arc(x + Math.cos(a) * q, y + Math.sin(a) * q, Math.max(1.5 * d, rr * 0.18), 0, 7); ctx.fill(); } }
+      if (s.kind === 'field' || s.kind === 'rich' || K.mapAs === 'field') { /* [encounters] an ambush looks like a field */ ctx.fillStyle = K.color; for (let i = 0; i < 5; i++) { const a = i * 1.3 + s.x * 0.001, q = rr * (0.3 + (i % 3) * 0.25); ctx.beginPath(); ctx.arc(x + Math.cos(a) * q, y + Math.sin(a) * q, Math.max(1.5 * d, rr * 0.18), 0, 7); ctx.fill(); } }
       else { ctx.strokeStyle = K.color; ctx.lineWidth = 2 * d; ctx.beginPath(); ctx.arc(x, y, rr * 0.6, 0, 7); ctx.stroke(); ctx.fillStyle = K.color; ctx.beginPath(); ctx.arc(x, y, 2.5 * d, 0, 7); ctx.fill(); }
       ctx.globalAlpha = 1; ctx.lineWidth = 1;
       picks.push({ x: s.x, y: s.y, label: K.name, what: s.kind === 'camp' ? 'Enemy camp — a pack waits here.' : s.kind === 'swarm' ? 'An alien swarm drifts here.' : s.kind === 'gnats' ? 'A pack of gnats — small, unshielded, easy kills.' : s.kind === 'wrecks' ? 'Old wrecks — cut them up for salvage.' : s.kind === 'convoy' ? 'Friendly traders.' : s.kind === 'rich' ? 'Asteroids full of better ore.' : K.what || 'Asteroids to mine.' });   // [encounters] K.what

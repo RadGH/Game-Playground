@@ -75,6 +75,7 @@ export function sectorsAround(w, x, y, radius) {
     const info = sectorInfo(sys, sx, sy, w); if (!info) continue;
     const mem = w.sectors?.mem?.[info.key];
     if (mem?.cleared) info.cleared = true;
+    if (info.enc && w.game?.sys?.[sys.id]?.enc?.[info.key]?.done) info.cleared = true;   // [encounters] finished for good
     out.push(info);
   }
   return out;

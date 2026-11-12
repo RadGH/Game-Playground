@@ -132,7 +132,7 @@ function rateText(kind, L, mt) {
   const v = MODULES[kind].rate(L, mt);
   if (kind === 'storage') return `${v}× room`;
   if (kind === 'turrets') return `${v} turrets`;
-  return `${fmt(v)} ${MODULES[kind].unit}`;
+  return `${fmt(v)} ${v === 1 ? MODULES[kind].unit.replace(/^parts /, 'part ') : MODULES[kind].unit}`;
 }
 function costRow(G, cost) {
   const items = [el('span', { class: 'co-cost' + (G.credits >= cost.cr ? '' : ' bad') }, `${fmt(cost.cr)} cr`)];

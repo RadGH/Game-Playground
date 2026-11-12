@@ -114,7 +114,7 @@ function doHire(S, m) {
 }
 function details(S, m) {
   const { G } = S;
-  modal(`${m.callsign} — ${m.name}`, (box, close) => {
+  modal('Mercenary for hire', (box, close) => {
     box.classList.add('mc-modal');
     box.append(head(m), facts(m));
     box.append(el('h3', { class: 'st-h' }, 'Your ships they could fly'));

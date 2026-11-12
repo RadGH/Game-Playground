@@ -29,7 +29,7 @@ await p.waitForTimeout(800);
 await p.evaluate(() => { for (let i = 0; i < 30; i++) window.__pump(16.7); });
 await p.click('text=New game'); await p.waitForTimeout(100);
 await p.click('text=Launch'); await p.waitForTimeout(300);
-await p.evaluate(() => { for (let i = 0; i < 60; i++) window.__pump(16.7); try { window.app.P.grace = 0; } catch { /* */ } });
+await p.evaluate(() => { for (let i = 0; i < 60; i++) window.__pump(16.7); try { const P = window.app.P; P.grace = 0; window.app.spawnT = 1e9; window.app.w.bodies = window.app.w.bodies.filter(b => b === P || b.kind === 'station' || b.kind === 'rock'); } catch { /* */ } });   // no enemies: keep the speed steady so only judder is measured
 
 const results = {};
 for (const [name, gap] of Object.entries(PACINGS)) {

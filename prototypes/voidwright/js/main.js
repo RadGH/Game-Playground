@@ -261,7 +261,7 @@ function frame(dt, raw) {
   boostSound(boostOn, boostOn ? 0.6 + 0.4 * (P.boostFuel ?? 1) : 0);
   // notes (kills, pickups, reputation…)
   if (G) handleNotes(w.notes); w.notes.length = 0;
-  if (live) { spawner(dt); prompts(); droneUpkeep(dt); weather(dt); stream(dt); wingTick(app, dt); colonyTick(app, dt); }   // [wing] [outpost]
+  if (live) { spawner(dt); prompts(); droneUpkeep(dt); weather(dt); stream(dt); wingTick(app, dt); colonyTick(app, dt); app.encTick?.(dt); }   // [wing] [outpost] [encounters: ui/missions.js]
   if (app.mode === 'dead') { app.deadT -= dt; if (app.deadT <= 0 && !app.deathShown) { app.deathShown = true; deathPanel(); } }
   if (app.mode === 'jumping') jumpTick(dt);
   if (P && P.dead && app.mode === 'fly') onPlayerDeath();
@@ -270,7 +270,7 @@ function frame(dt, raw) {
   blendIn(w, simOn ? app.acc * 60 : 1);
   if (app.mode === 'title') { const t = w.t * 0.05; app.cam.x = 2450 + Math.cos(t) * 300; app.cam.y = Math.sin(t) * 200; app.cam.zoom = 0.8; }
   else if (P) updateCamera(dt, inp);
-  try { app.R.frame(w, app.cam, app.fx, { overlay: drawOverlay, worldOverlay: app.worldOverlay || null, ambient: 0.8, bloom: app.settings.quality >= 1 ? 0.75 : 0.5, boost: app.boostFx || 0 }); }
+  try { app.R.frame(w, app.cam, app.fx, { overlay: drawOverlay, worldOverlay: app.worldOverlay || app.encOverlay || null, ambient: 0.8, bloom: app.settings.quality >= 1 ? 0.75 : 0.5, boost: app.boostFx || 0 }); }
   finally { blendOut(w); }
   if (G && app.mode !== 'title') updateHud();
 }
@@ -323,6 +323,7 @@ const soundFor = id => WSOUND[id] || (id?.startsWith('drone_') ? id : null);
 function handleNotes(notes) {
   const G = app.G; const w = app.w;
   for (const n of notes) {
+    app.encNote?.(n);   // [encounters] wanted bounties + galaxy-event bounties (ui/missions.js)
     switch (n.t) {
       case 'kill': {
         if (n.kind === 'ground') { const s = w.bodies.find(b => b.id === n.id); if (s?.gid) sysMem(G, G.system).dead.push(s.gid); }
@@ -334,6 +335,7 @@ function handleNotes(notes) {
       }
       case 'collect': {
         if (n.kind === 'mat' && n.ore) G.stats.mined += n.n;
+        if (n.kind === 'drone') { const D = DRONES[n.item?.kind]; const R = RARITY_BY_ID[n.rarity || 'common']; toast(`Drone recovered: ${R.index ? R.name + ' ' : ''}${D?.name || 'drone'} — fit it in Build mode`, 'loot', R.color); }
         if (n.kind === 'cache') toast('Sealed cache recovered — open it at any station workshop', 'good', '#ffd84a');
         if (n.kind === 'data') toast(`+${n.n} data core${n.n > 1 ? 's' : ''} (research labs buy them)`, 'good', '#7af7ff');
         if (n.kind === 'specimen') { G.stats.specimens++; toast(`Recovered: ${n.name}`, 'good', '#c8ff6a'); }
@@ -435,6 +437,7 @@ const DRONE_RESPAWN = 12;
 function nearestInteract() {
   const w = app.w, P = app.P; if (!P) return null;
   for (const s of w.stations || []) if (!s.dead && s.dockable && s.team !== 'hostile' && Math.hypot(s.x - P.x, s.y - P.y) < s.r + 260 + P.r) return { kind: 'dock', s, label: `Dock at ${s.name}` };
+  { const ex = app.encInteract?.(); if (ex) return ex; }   // [encounters] outposts, merchants, caches, vaults, ruins (sim/encounters.js)
   for (const p of w.poi || []) {
     const d = Math.hypot(p.x - P.x, p.y - P.y);
     if (p.kind === 'beacon' && !p.done && d < 320 + P.r) return { kind: 'beacon', p, label: 'Answer the distress call' };
@@ -458,6 +461,7 @@ function interact() {
   const it = nearestInteract(); if (!it) return;
   const G = app.G, w = app.w, P = app.P;
   if (it.kind === 'dock') { if (w.t - app.combatOK() < 4) { toast('Cannot dock under fire.', 'bad'); return; } dockAt(it.s); }
+  else if (it.kind === 'enc') it.run();   // [encounters]
   else if (it.kind === 'beacon') {
     it.p.done = true; sysMem(G, G.system).looted.push('beacon');
     const r = rng(hash(G.seed, G.system, 'beacon', G.playTime | 0));
@@ -660,7 +664,7 @@ function drawOverlay(c, o) {
   for (const s of w.stations || []) if (!s.dead) marks.push({ x: s.x, y: s.y, color: s.team === 'hostile' ? '#ff5a6a' : '#5fd8ff', label: s.name });
   if (app.waypoint) { if (Math.hypot(app.waypoint.x - P.x, app.waypoint.y - P.y) < 400) { app.waypoint = null; toast('You have arrived.'); } else marks.push({ x: app.waypoint.x, y: app.waypoint.y, color: '#ffd27a', label: `Course: ${app.waypoint.label}` }); }
   if (P.grace > w.t) { const k = Math.min(1, (P.grace - w.t) / 2); c.strokeStyle = `rgba(110,255,170,${0.25 + 0.35 * k})`; c.lineWidth = 2 * o.ok; c.setLineDash([6 * o.ok, 6 * o.ok]); c.beginPath(); c.arc(o.ox(P.x), o.oy(P.y), (P.r + 30) * o.oz, 0, 7); c.stroke(); c.setLineDash([]); }
-  for (const p of w.poi || []) if (!p.done && !(p.body && p.body.dead)) marks.push({ x: p.body?.x ?? p.x, y: p.body?.y ?? p.y, color: p.kind === 'boss' ? '#ff3b5c' : p.kind === 'beacon' ? '#ffc45a' : p.kind === 'claim' ? '#5fff9a' : p.kind === 'stronghold' ? '#ff5a6a' : '#c48cff', label: p.kind === 'boss' ? p.name : p.kind === 'beacon' ? 'Distress call' : p.kind === 'claim' ? (app.G.unlocked.claims ? 'Rich field (claim)' : 'Rich field') : p.kind === 'stronghold' ? 'Stronghold' : 'Derelict' });
+  for (const p of w.poi || []) if (!p.done && !(p.body && p.body.dead)) marks.push({ x: p.body?.x ?? p.x, y: p.body?.y ?? p.y, color: p.color || (p.kind === 'boss' ? '#ff3b5c' : p.kind === 'beacon' ? '#ffc45a' : p.kind === 'claim' ? '#5fff9a' : p.kind === 'stronghold' ? '#ff5a6a' : '#c48cff'), label: p.label || (p.kind === 'boss' ? p.name : p.kind === 'beacon' ? 'Distress call' : p.kind === 'claim' ? (app.G.unlocked.claims ? 'Rich field (claim)' : 'Rich field') : p.kind === 'stronghold' ? 'Stronghold' : 'Derelict') });   // [encounters] POIs may carry their own colour + label
   c.font = `600 ${Math.round(11 * o.ok)}px Rajdhani, system-ui`; c.textAlign = 'center';
   // scanned asteroids: their ore type under them while on screen (plain rock stays quiet)
   for (const b of w.bodies) {
@@ -821,6 +825,9 @@ function openQuests() { import('./ui/quests-ui.js').then(m => m.openQuests(app))
 function openHold(tab) { import('./ui/hold.js').then(m => m.openHold(app, tab)).catch(e => console.error(e)); }
 app.openHold = openHold; app.openMap = openMap; app.updateQuest = updateQuest; app.save = () => { if (app.P && app.mode !== 'docked') storeShip(app.G, app.P); return save(app.G); };
 app.toast = toast; app.banner = banner;
+app.dockAt = dockAt;   // [encounters] friendly outposts dock through the same path
+// [encounters] missions, encounters, outposts and galaxy events hook in here (sets app.encTick / encNote / encInteract / encOverlay)
+import('./ui/missions.js').then(m => m.initExpansion(app)).catch(e => console.error(e));
 
 // ------------------------------------------------------------------ for Claude's game-eye and tests
 window.gameEye = {

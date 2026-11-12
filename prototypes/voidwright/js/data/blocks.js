@@ -58,11 +58,11 @@ structure('cpu_rack', { name: 'Logic rack', cat: 'cpu', hp: 30, mass: 0.6, armor
 const mod = (id, def) => add(id, { module: true, ...def });
 
 // cores: losing the core loses the ship
-mod('bridge', { name: 'Bridge', cat: 'core', hp: 120, mass: 2, armor: 'steel', core: true, power: 4, cpuCap: 6, crewCap: 2, repair: 1.5, cost: { cr: 200 }, blurb: 'The heart of a small ship. Lose it and the ship is lost. Its crew patch the hull out of combat.' });
+mod('bridge', { name: 'Bridge', cat: 'core', hp: 120, mass: 2, armor: 'steel', core: true, power: 4, cpuCap: 6, crewCap: 2, repair: 1.5, cost: { cr: 200 }, blurb: 'The heart of a small ship. Lose it and the ship is lost. Gives 2 automatic weapon slots; its crew patch the hull out of combat.' });
 // enemy-only: the flimsy pilot pod of a gnat (play-test #24: "gnats final core block has too much hp")
 add('gnat_core', { name: 'Gnat pod', cat: 'core', hp: 30, mass: 0.8, armor: 'frame', core: true, power: 3, cpuCap: 3, crewCap: 1, enemyOnly: true, blurb: '' });
-mod('command_deck', { name: 'Command Deck', cat: 'core', size: 2, tier: 3, hp: 700, mass: 8, armor: 'titanium', core: true, power: 20, cpuCap: 30, crewCap: 10, repair: 10, cost: { cr: 6000 }, blurb: 'A frigate-class bridge.' });
-mod('flag_bridge', { name: 'Flag Bridge', cat: 'core', size: 4, tier: 5, hp: 4200, mass: 40, armor: 'iridium', core: true, power: 120, cpuCap: 160, crewCap: 40, repair: 60, cost: { cr: 90000 }, blurb: 'The command centre of a capital ship.' });
+mod('command_deck', { name: 'Command Deck', cat: 'core', size: 2, tier: 3, hp: 700, mass: 8, armor: 'titanium', core: true, power: 20, cpuCap: 30, crewCap: 10, repair: 10, cost: { cr: 6000 }, blurb: 'A frigate-class bridge. Gives 4 automatic weapon slots.' });
+mod('flag_bridge', { name: 'Flag Bridge', cat: 'core', size: 4, tier: 5, hp: 4200, mass: 40, armor: 'iridium', core: true, power: 120, cpuCap: 160, crewCap: 40, repair: 60, cost: { cr: 90000 }, blurb: 'The command centre of a capital ship. Gives 10 automatic weapon slots.' });
 
 // power
 mod('battery', { name: 'Fuel cell', cat: 'power', hp: 30, mass: 0.8, power: 6, cost: { cr: 120 }, explode: 20, blurb: '+6 power.' });

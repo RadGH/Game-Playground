@@ -219,6 +219,7 @@ export function handleEvent(fx, e, ctx) {
       text(fx, e.x, e.y - 12, label, col || '#fff', e.kind === 'item' ? 15 : 12);
       break;
     }
+    case 'scanpulse': add(fx, { k: 'scan', x: e.x, y: e.y, vx: 0, vy: 0, life: 1.1, r: e.r || 1500, a0: Math.random() * 6, prio: 1 }); light(fx, e.x, e.y, 160, '#7af7ff', 0.3); break;
     case 'launch': ring(fx, e.x, e.y, 20, e.color, 0.3, 2); break;
     case 'hook': sparks(fx, e.x, e.y, '#ffffff', 10, 220, 0.3); ring(fx, e.x, e.y, 24, '#d0d8e0', 0.25, 2); fx.shake = Math.max(fx.shake, 3); break;
     case 'snap': sparks(fx, e.x, e.y, '#d0d8e0', 14, 260, 0.4); break;

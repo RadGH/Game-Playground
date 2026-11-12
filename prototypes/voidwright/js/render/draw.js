@@ -188,7 +188,9 @@ export function createRenderer(view, overlay, opts = {}) {
       if (s.kind === 'wreck') continue;
       const P = b.px; const k = CELL / P;
       g.save(); g.translate(s.x, s.y); g.rotate(s.a); g.scale(k, k); g.translate(-s.ox * P - b.pad, -s.oy * P - b.pad);
-      g.globalAlpha = s.emp > 0 ? 0.2 + Math.random() * 0.3 : 0.9; g.drawImage(b.glow, 0, 0); g.restore();
+      g.globalAlpha = s.emp > 0 ? 0.2 + Math.random() * 0.3 : 0.9; g.drawImage(b.glow, 0, 0);
+      if (s.kind === 'rock' && s.scanned) { g.globalAlpha = 0.45 + 0.25 * Math.sin(t * 2.5 + s.id); g.drawImage(b.glow, 0, 0); }   // scanned: ore veins shine brighter
+      g.restore();
       if (s.kind === 'ship' || s.kind === 'station') { const c = paletteFor(s).light; for (const L of s.lights) { if (!L.b.alive) continue; const [lx, ly] = toWorld(s, L.cx, L.cy); lc_light(lx, ly, 22 + L.n * 18, c, 0.16); } }
       if (s.burn > 0) lc_light(s.x, s.y, s.r * 1.5, '#ff6a2a', 0.4);
       if (s.kind === 'wreck' && s.burnFx > 0) { s.burnFx -= 1 / 60; }
@@ -226,10 +228,10 @@ export function createRenderer(view, overlay, opts = {}) {
     g.globalCompositeOperation = 'lighter';
     for (const p of w.pickups) {
       if (!vis(p.x, p.y, 200)) continue;
-      const col = p.kind === 'mat' ? MATERIALS[p.mat]?.color || '#fff' : p.kind === 'item' ? RARITY_BY_ID[p.rarity]?.color : p.kind === 'cr' ? '#ffd84a' : p.kind === 'pod' ? '#ffffff' : '#c8ff6a';
+      const col = p.kind === 'mat' ? MATERIALS[p.mat]?.color || '#fff' : (p.kind === 'item' || p.kind === 'drone') ? RARITY_BY_ID[p.rarity]?.color || '#c9ccd4' : p.kind === 'cr' || p.kind === 'cache' ? '#ffd84a' : p.kind === 'data' ? '#7af7ff' : p.kind === 'pod' ? '#ffffff' : '#c8ff6a';
       const bob = Math.sin(t * 3 + p.id) * 1.5;
-      if (p.kind === 'item') {
-        const RR = RARITY_BY_ID[p.rarity]; const big = RR.index;
+      if (p.kind === 'item' || p.kind === 'drone') {
+        const RR = RARITY_BY_ID[p.rarity] || RARITY_BY_ID.common; const big = RR.index;
         if (big >= 1) {
           // light pillar up the screen: short for uncommon/rare, tall and pulsing for epic and up
           const grand = big >= 3; const pulse = grand ? 0.75 + 0.25 * Math.sin(t * 3 + p.id) : 1;
@@ -261,10 +263,33 @@ export function createRenderer(view, overlay, opts = {}) {
         g.drawImage(glowSprite(col), p.x - 16, p.y - 16 + bob, 32, 32);
         g.globalCompositeOperation = 'source-over';
         g.save(); g.translate(p.x, p.y + bob); g.rotate(p.spin + t * 0.5);
-        g.fillStyle = '#20242c'; g.fillRect(-5, -5, 10, 10); g.strokeStyle = col; g.lineWidth = 1.6; g.strokeRect(-5, -5, 10, 10);
-        g.fillStyle = col; g.fillRect(-2, -2, 4, 4); g.restore();
+        if (p.kind === 'drone') { g.fillStyle = '#2a3038'; g.beginPath(); g.moveTo(7, 0); g.lineTo(-5, -5); g.lineTo(-2, 0); g.lineTo(-5, 5); g.closePath(); g.fill(); g.strokeStyle = col; g.lineWidth = 1.4; g.stroke(); }
+        else { g.fillStyle = '#20242c'; g.fillRect(-5, -5, 10, 10); g.strokeStyle = col; g.lineWidth = 1.6; g.strokeRect(-5, -5, 10, 10); g.fillStyle = col; g.fillRect(-2, -2, 4, 4); }
+        g.restore();
         g.globalCompositeOperation = 'lighter';
         lc_light(p.x, p.y, (80 + big * 40) * (big >= 3 ? 2 : 1), col, big >= 3 ? 0.9 : 0.6);
+      } else if (p.kind === 'cache') {
+        // a sealed gold crate: slow pulse, a glint sweeping across the lid, light rays
+        const pulse = 0.7 + 0.3 * Math.sin(t * 2.2 + p.id);
+        g.globalAlpha = 0.6 * pulse; g.drawImage(glowSprite(col), p.x - 26, p.y - 26 + bob, 52, 52); g.globalAlpha = 1;
+        g.save(); g.translate(p.x, p.y + bob); g.rotate(t * 0.5);
+        for (let i = 0; i < 6; i++) { g.rotate(Math.PI / 3); g.fillStyle = hexA(col, 0.1 * pulse); g.beginPath(); g.moveTo(0, 0); g.lineTo(30, -2.5); g.lineTo(30, 2.5); g.fill(); }
+        g.restore();
+        g.globalCompositeOperation = 'source-over';
+        g.save(); g.translate(p.x, p.y + bob); g.rotate((p.spin || 0) + t * 0.3);
+        g.fillStyle = '#5a4416'; g.fillRect(-7, -6, 14, 12); g.fillStyle = '#c89a2a'; g.fillRect(-7, -6, 14, 3); g.fillRect(-1.2, -6, 2.4, 12);
+        g.strokeStyle = '#ffe48a'; g.lineWidth = 1.2; g.strokeRect(-7, -6, 14, 12);
+        const gl = ((t * 0.7 + p.id * 0.13) % 2) - 0.5;   // glint passes every couple of seconds
+        if (gl > 0 && gl < 1) { g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,250,220,0.8)'; g.beginPath(); const gx = -9 + gl * 18; g.moveTo(gx, -6); g.lineTo(gx + 3, -6); g.lineTo(gx - 1, 6); g.lineTo(gx - 4, 6); g.fill(); }
+        g.restore(); g.globalCompositeOperation = 'lighter';
+        lc_light(p.x, p.y, 90, col, 0.5 * pulse);
+      } else if (p.kind === 'data') {
+        // a small cyan data core: a spinning hexagon with a bright centre
+        g.drawImage(glowSprite(col), p.x - 12, p.y - 12 + bob, 24, 24);
+        g.save(); g.translate(p.x, p.y + bob); g.rotate(t * 1.6 + p.id);
+        g.strokeStyle = col; g.lineWidth = 1.3; g.beginPath(); for (let i = 0; i < 6; i++) g.lineTo(Math.cos(i * Math.PI / 3) * 5, Math.sin(i * Math.PI / 3) * 5); g.closePath(); g.stroke();
+        g.fillStyle = '#ffffff'; g.fillRect(-1.5, -1.5, 3, 3); g.restore();
+        lc_light(p.x, p.y, 50, col, 0.4);
       } else if (p.kind === 'pod') {
         g.globalCompositeOperation = 'source-over';
         g.fillStyle = '#d8dde4'; g.beginPath(); g.ellipse(p.x, p.y, 6, 4, p.spin + t * 0.4, 0, 7); g.fill();
@@ -342,6 +367,12 @@ export function createRenderer(view, overlay, opts = {}) {
         case 'ring': { g.globalAlpha = f; g.strokeStyle = p.color; g.lineWidth = p.w * f + 0.5; const r = p.r0 + (p.r1 - p.r0) * Math.sqrt(p.age / p.life); g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.stroke(); break; }
         case 'bolt': { g.globalAlpha = Math.min(1, f * 1.5); g.strokeStyle = p.color; g.lineWidth = p.w * 2.6; poly(g, p.pts); g.strokeStyle = '#ffffff'; g.lineWidth = p.w * 0.8; poly(g, p.pts); break; }
         case 'line': { g.globalAlpha = f; g.lineCap = 'round'; g.strokeStyle = hexA(p.color, 0.5); g.lineWidth = p.w * 2 * f; line(g, p.x, p.y, p.x2, p.y2); g.strokeStyle = '#ffffff'; g.lineWidth = p.w * 0.5 * f; line(g, p.x, p.y, p.x2, p.y2); g.lineCap = 'butt'; break; }
+        case 'scan': { // a scanner pulse: an expanding cyan ring with a radar sweep behind it
+          const k = p.age / p.life; const rr = p.r * Math.sqrt(k); const sw = t * 6 + p.a0;
+          g.globalAlpha = f; g.strokeStyle = '#7af7ff'; g.lineWidth = (3 + 4 * f) / Math.sqrt(Math.max(0.1, z)); g.beginPath(); g.arc(p.x, p.y, rr, 0, 7); g.stroke();
+          g.globalAlpha = f * 0.25; g.fillStyle = '#7af7ff'; g.beginPath(); g.moveTo(p.x, p.y); g.arc(p.x, p.y, rr, sw - 0.7, sw); g.closePath(); g.fill();
+          break;
+        }
         case 'pillar': { // a column of light shooting up from a rare drop, fading from the bottom up
           const k = p.age / p.life; const hh = p.h * Math.min(1, k * 5) / Math.sqrt(Math.max(0.15, z)); const ww = p.w * (1 - k * 0.6) / Math.sqrt(Math.max(0.3, z));
           const gr = g.createLinearGradient(p.x, p.y, p.x, p.y - hh);

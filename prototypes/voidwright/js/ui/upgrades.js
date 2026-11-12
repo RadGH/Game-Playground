@@ -28,7 +28,7 @@ export function openUpgrades(app) {
   for (const to of next) {
     const N = CLASSES[to]; const cost = growCost(to);
     B.append(el('div', { class: 'card' }, el('b', {}, `${N.name}: ${N.grid}×${N.grid} build area, parts up to ${N.maxBlock}×${N.maxBlock}`),
-      ways(['yard', `Grow hull at a shipyard at danger ${N.tier - 1}+ for ${fmt(cost.cr)} cr`], ['craft', `…or pay ${oreText(cost.mats)} + ${fmt(cost.fee)} cr`], ['buy', 'or buy a ready-made ship there'])));
+      ways(['yard', `Grow hull at ${N.tier <= 2 ? 'any shipyard' : `a shipyard at danger ${N.tier - 1}+`} for ${fmt(cost.cr)} cr`], ['craft', `…or pay ${oreText(cost.mats)} + ${fmt(cost.fee)} cr`], ['buy', 'or buy a ready-made ship there'])));
   }
   // 2. weak spots, worst first
   const tips = [];

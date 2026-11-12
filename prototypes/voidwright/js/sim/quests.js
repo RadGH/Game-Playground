@@ -12,7 +12,7 @@ export const CHAPTERS = [
   // play-test #27 (2026-11-12): the old "Hook, line" goal is gone, and finishing this goal (where it used to sit)
   // opens EVERY feature that is still locked — the drip-feed only covers the first few minutes now
   { id: 'jump', title: 'Further out', text: 'Open the star map (M) and jump to another system. Further from home means tougher enemies — and better loot and shops.', goal: g => g.stats.jumps, need: 1, unit: 'jumps', unlock: ['ALL'], reward: { cr: 600 } },
-  { id: 'craft', title: 'Made by hand', text: 'Craft a part from ore at a station Fabricator (or with a Fabricator on your ship).', goal: g => g.stats.crafted || 0, need: 1, unit: 'parts crafted', unlock: [], reward: { cr: 600 } },
+  { id: 'craft', title: 'Made by hand', text: 'Craft a part from ore at a station Workshop (or anywhere with a Fabricator part on your ship).', goal: g => g.stats.crafted || 0, need: 1, unit: 'parts crafted', unlock: [], reward: { cr: 600 } },
   { id: 'trade', title: 'Buy low, sell high', text: 'Make 3,000 credits of profit from trading goods between stations.', goal: g => Math.floor(g.stats.tradeProfit), need: 3000, unit: 'cr profit', unlock: [], reward: { cr: 800 } },
   { id: 'drones', title: 'Wings', text: 'Fit a drone port, then fit drones to it in build mode (Drones tab). They fly ahead of you, ready for action.', goal: g => g.stats.drones, need: 2, unit: 'drones launched', unlock: [], reward: { cr: 1000 } },
   { id: 'mission', title: 'Odd jobs', text: 'Finish a mission from a station or outpost mission board.', goal: g => g.stats.missions || 0, need: 1, unit: 'missions', unlock: [], reward: { cr: 1200 } },

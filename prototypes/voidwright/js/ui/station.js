@@ -29,12 +29,13 @@ import { bakeBody } from '../render/bake.js';
 import { rng, hash, clamp } from '../core/math.js';
 import { unlockFromFind, UNLOCK_NAMES } from '../sim/quests.js';
 import { tabMercs, hangarExtras } from './mercs.js';   // Mercenaries board (play-test #29)
+import { missionsTab } from './missions.js';   // [encounters] Missions board (E8); bounties are a section of it
 import { PROJECTS, projectBlock, doProject, applyResearch, researchBonus, hasLicence, priceEdge, salvageEdge, researchLootBonus, specimenPoints } from '../sim/research.js';
 
 const SERVICES = [
   ['market', 'Market'], ['outfitter', 'Outfitter'], ['shipyard', 'Shipyard'], ['refinery', 'Refinery'], ['repair', 'Repairs'],
   ['crew', 'Crew hall'], ['insurance', 'Insurance'], ['drones', 'Drone shop'], ['lab', 'Research lab'], ['salvage', 'Salvage yard'],
-  ['bounty', 'Bounty board'], ['blackmarket', 'Black market'], ['workshop', 'Workshop'], ['mercs', 'Mercenaries'],
+  ['missions', 'Missions'], ['blackmarket', 'Black market'], ['workshop', 'Workshop'], ['mercs', 'Mercenaries'],
 ];
 const CAT_ORDER = ['Basics', 'Industry', 'Military', 'Luxury', 'Science', 'Raw'];
 const DAY = 600;                                   // shop stock changes every 10 minutes of play
@@ -55,8 +56,7 @@ const RANK_OF = cls => CLASSES[cls]?.rank ?? 0;
 /** Biggest block size the player may be offered: their best hull, or what quests unlocked. */
 function sizeLimit(G) {
   let n = Math.max(CLASSES[G.ship.cls]?.maxBlock || 1, ...(G.hangar || []).map(h => CLASSES[h.cls]?.maxBlock || 1));
-  if (G.unlocked.big) n = Math.max(n, 2);
-  if (G.unlocked.capital) n = Math.max(n, 4);
+  // the size of parts your best hull can mount (Grow hull raises it); unlock flags no longer widen it
   return n;
 }
 /** A ship body from a saved ship record { cls, grid }, with research bonuses. */
@@ -113,7 +113,8 @@ export function openStation(app, st, onUndock) {
     done: (msg, kind = 'good') => { if (msg) toast(msg, kind); app.save?.(); render(); },
   };
 
-  const services = SERVICES.filter(([id]) => st.services?.includes(id) && (id !== 'blackmarket' || pirate));
+  // [encounters] every trade station, and any station or outpost with a bounty board, has a Missions tab (bounties live inside it)
+  const services = SERVICES.filter(([id]) => (st.services?.includes(id) || (id === 'missions' && (st.services?.includes('bounty') || st.stationKind === 'trade'))) && (id !== 'blackmarket' || pirate));
   const open = id => !!G.unlocked[id];
   let tab = services.find(([id]) => id === lastTab && open(id))?.[0] || services.find(([id]) => open(id))?.[0] || null;
 
@@ -859,4 +860,5 @@ const TABS = {
   market: tabMarket, outfitter: tabOutfitter, shipyard: tabShipyard, refinery: tabRefinery, repair: tabRepair, crew: tabCrew,
   insurance: tabInsurance, drones: tabDrones, lab: tabLab, salvage: tabSalvage, bounty: tabBounty, blackmarket: tabBlack,
   mercs: tabMercs,
+  missions: (S, box) => missionsTab(S, box, tabBounty),   // [encounters]
 };

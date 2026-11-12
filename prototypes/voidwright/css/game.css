@@ -87,7 +87,7 @@ h1, h2, h3 { font-family: var(--head); margin: 0; letter-spacing: 0.04em; }
 /* panels (station, build, map, menu, hold) */
 #panels { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
 #panels > * { pointer-events: auto; }
-.panel-full { position: absolute; inset: 0; background: rgba(4, 6, 14, 0.86); display: flex; flex-direction: column; padding: calc(8px + var(--safe-t)) calc(8px + var(--safe-r)) calc(8px + var(--safe-b)) calc(8px + var(--safe-l)); }
+.panel-full { position: absolute; inset: 0; background: rgba(4, 6, 14, 0.96); backdrop-filter: blur(6px); display: flex; flex-direction: column; padding: calc(8px + var(--safe-t)) calc(8px + var(--safe-r)) calc(8px + var(--safe-b)) calc(8px + var(--safe-l)); }
 .panel-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .panel-head h2 { font-size: 1.3rem; color: var(--cyan); }
 .panel-body { flex: 1; overflow: auto; padding-top: 8px; min-height: 0; }

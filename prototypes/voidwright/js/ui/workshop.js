@@ -71,12 +71,13 @@ function craftTab(box, ctx) {
   for (const d of list) {
     const rec = recipe(d.id); const { row, b } = boostRow(d.id, rec.tier, ctx);
     const cost = craftCost(rec, b); const miss = missing(G, cost);
-    const card = itemCard(d.id, { compact: true, compare: ctx.app.P || null, actions: [btn('Craft', () => {
+    const card = itemCard(d.id, { compact: true, compare: ctx.app.P || null });
+    card.append(costChips(G, cost), row, oddsBar(craftOdds(rec.tier * 2 - 1, b, ctx.edge || 0)));
+    card.append(el('div', { class: 'row end it-foot' }, btn('Craft', () => {
       const res = craft(G, rng(hash(G.seed, 'craft', G.stats.crafted || 0, Math.floor(G.playTime * 10))), d.id, b, ctx.edge || 0);
       if (!res.ok) { toast(res.miss ? `Short of ${res.miss.map(([m, n]) => `${fmt(n)} ${matName(m)}`).join(', ')}.` : res.why, 'bad'); return; }
       landed(ctx, res.item, 'Crafted');
-    }, miss.length ? 'off' : 'primary')] });
-    card.append(costChips(G, cost), row, oddsBar(craftOdds(rec.tier * 2 - 1, b, ctx.edge || 0)));
+    }, miss.length ? 'off' : 'primary')));
     cards.append(card);
   }
   if (!list.length) cards.append(el('p', { class: 'hint' }, 'Nothing of this kind can be made here.'));

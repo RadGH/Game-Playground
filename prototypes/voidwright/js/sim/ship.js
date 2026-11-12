@@ -50,7 +50,7 @@ export function recompute(s) {
     if (mo.motherlode) st.motherlode = true;
     st.repair += partStat(d, it, 'repair'); st.scan = Math.max(st.scan, d.scan || 0); st.scanRange = Math.max(st.scanRange || 0, partStat(d, it, 'scanRange'));
     st.jump = Math.max(st.jump, d.jump || 0); st.fab = Math.max(st.fab || 0, d.fab || 0);
-    st.autoSlots = (st.autoSlots || 0) + partStat(d, it, 'autoSlots') + (d.core ? (d.size >= 4 ? 8 : d.size >= 2 ? 3 : 1) : 0);
+    st.autoSlots = (st.autoSlots || 0) + partStat(d, it, 'autoSlots') + (d.core && !d.enemyOnly ? (d.size >= 4 ? 10 : d.size >= 2 ? 4 : 2) : 0);
     st.magnet = Math.max(st.magnet, d.magnet || 0); st.drones += partStat(d, it, 'drones'); st.cloak = Math.max(st.cloak, d.cloak || 0);
     st.boost += d.boost || 0; st.regrow += d.regrow || 0;
     if (d.core && !st.core) st.core = b;

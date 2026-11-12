@@ -9,6 +9,7 @@ import { FACTIONS } from '../data/factions.js';
 import { CLASSES } from '../data/hulls.js';
 import { ALL_WEAPONS } from '../data/weapons.js';
 import { UNIQUES } from '../data/uniques.js';
+import { DRONES } from '../data/drones.js';
 
 let uidCounter = 1;
 export const setItemCounter = n => { uidCounter = Math.max(uidCounter, n); };
@@ -138,6 +139,11 @@ export function rollLoot(r, s, luck = 0) {
   const uq = s.boss ? rollUnique(r, 'boss', 0.35) : s.stronghold ? rollUnique(r, 'stronghold', 0.25) : s.wanted ? rollUnique(r, 'wanted', 0.2)
     : s.nest ? rollUnique(r, 'nest', 0.2) : luck >= 0.5 ? rollUnique(r, 'treasure', 0.03 + cls.rank * 0.02) : tier >= 7 ? rollUnique(r, 'deep', 0.006 + cls.rank * 0.006) : null;
   if (uq) out.push({ kind: 'item', item: uq, rarity: 'legendary' });
+  // drones as loot (play-test #31: drones are their own objects)
+  if (F?.human && r() < 0.05 + cls.rank * 0.03) {
+    const kinds = Object.values(DRONES).filter(d => !d.enemy && d.tier <= Math.ceil(tier / 2) + 1);
+    if (kinds.length) out.push({ kind: 'drone', drone: r.pick(kinds).id, rarity: rollRarity(r, tier, luck).id });
+  }
   // sealed caches (owner E4): cracked open at a station workshop, always rare or better inside
   if (r() < 0.02 + cls.rank * 0.02 + (s.elite ? 0.15 : 0) + (s.boss ? 1 : 0)) out.push({ kind: 'cache', tier, n: 1 });
   // people or specimens

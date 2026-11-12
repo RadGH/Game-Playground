@@ -13,6 +13,7 @@ import { weaponStat } from './partstats.js';
 import { rng, clamp, angDiff, turnToward, TAU } from '../core/math.js';
 import { rollLoot } from './loot.js';
 import { researchLootBonus } from './research.js';
+import { makeDroneItem } from './state.js';
 import { think } from './ai.js';
 
 const HASH = 400;
@@ -736,7 +737,7 @@ function upkeep(w, s, dt) {
   s.emp = Math.max(0, s.emp - dt); s.cloak = Math.max(0, s.cloak - dt); s.slow = Math.max(0, (s.slow || 0) - dt);
   for (const sh of s.shields) {
     if (!sh.b.alive) { sh.cur = 0; continue; }
-    if (w.t - s.lastHit > sh.delay && !w.storm) sh.cur = Math.min(sh.max, sh.cur + sh.regen * dt * st.efficiency);
+    if (w.t - s.lastHit > sh.delay && !w.storm && !s.ionized) sh.cur = Math.min(sh.max, sh.cur + sh.regen * dt * st.efficiency);   // s.ionized: inside an ion cloud (encounters.js)
   }
   if (s.burn > 0) {
     s.burn -= dt; s.burnTick = (s.burnTick || 0) - dt;
@@ -841,7 +842,7 @@ export function destroy(w, s) {
   if (s === w.player || s.wing) return;   // a mercenary wingman's ship drops no loot (it is yours)
   // loot fountain
   const r = rng((s.id * 7919) ^ Math.floor(w.t * 1000));
-  for (const l of rollLoot(r, s, (w.game ? researchLootBonus(w.game) : 0) + (w.system?.traits?.luck || 0))) {
+  for (const l of rollLoot(r, s, (w.game ? researchLootBonus(w.game) : 0) + (w.system?.traits?.luck || 0) + (w.eventLuck || 0))) {   // eventLuck: galaxy events / treasure systems (events.js via encounters.js)
     const a = r() * TAU, sp = 60 + r() * 160;
     spawnPickup(w, l, s.x + Math.cos(a) * s.r * 0.3, s.y + Math.sin(a) * s.r * 0.3, s.vx * 0.5 + Math.cos(a) * sp, s.vy * 0.5 + Math.sin(a) * sp, 0);
   }
@@ -866,7 +867,7 @@ export function repChange(w, faction, d, why) {
 export function spawnPickup(w, l, x, y, vx = 0, vy = 0, jitter = 40) {
   const a = w.r() * TAU, j = w.r() * jitter;
   w.pickups.push({ id: newId(), ...l, x, y, vx: vx + Math.cos(a) * j, vy: vy + Math.sin(a) * j, age: 0, spin: w.r() * TAU });
-  if (l.kind === 'item') emit(w, { t: 'drop', x, y, rarity: l.rarity });
+  if (l.kind === 'item' || l.kind === 'drone') emit(w, { t: 'drop', x, y, rarity: l.rarity });
 }
 
 function pickups(w, dt) {
@@ -875,7 +876,7 @@ function pickups(w, dt) {
   for (const p of w.pickups) {
     if (p.dead) continue;
     p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.pow(0.4, dt); p.vy *= Math.pow(0.4, dt);
-    if (p.age > (p.kind === 'item' ? 240 : 120)) { p.dead = true; continue; }
+    if (p.age > (p.kind === 'item' || p.kind === 'cache' ? 240 : 120)) { p.dead = true; continue; }
     if (!P || P.dead || p.age < 0.6) continue;
     const dx = P.x - p.x, dy = P.y - p.y; const d = Math.hypot(dx, dy);
     if (d < magnet) {
@@ -903,6 +904,7 @@ function collect(w, p) {
     } }
   else if (p.kind === 'item') { G.parts.push(p.item); if (p.item.unique && !(G.uniques ||= []).includes(p.item.unique)) G.uniques.push(p.item.unique); }
   else if (p.kind === 'cache') (G.caches ||= []).push({ tier: p.tier || 1 });
+  else if (p.kind === 'drone') { const d = makeDroneItem(p.drone, p.rarity); (G.droneItems ||= []).push(d); p.item = d; }
   else if (p.kind === 'pod') {
     // crew are just a number (owner #33): they fill empty room; with no room the pod is towed to safety
     const room = Math.max(0, w.player.stats.crewCap - w.player.crew); const n = Math.min(room, p.n);

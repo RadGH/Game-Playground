@@ -133,7 +133,7 @@ export function gridFromRows(rows, legend = LEGEND, pad = 0) {
 /** Serialise / restore (saves, designs). */
 export function gridToJSON(g) {
   // 7th field: 1 = this weapon fires on its own (needs a targeting slot, sim/ship.js autoSlots)
-  return { w: g.w, h: g.h, b: g.blocks.map(b => [b.id, b.x, b.y, b.rot, b.alive ? Math.round(b.hp) : 0, b.item || 0, b.auto ? 1 : 0]) };
+  return { w: g.w, h: g.h, b: g.blocks.map(b => [b.id, b.x, b.y, b.rot, b.alive ? Math.round(b.hp) : 0, b.item || 0, b.auto == null ? null : b.auto ? 1 : 0]) };
 }
 export function gridFromJSON(j) {
   const g = createGrid(j.w, j.h);

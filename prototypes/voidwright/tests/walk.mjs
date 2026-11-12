@@ -58,5 +58,50 @@ export default {
     shop('repair', 'Repairs'), shop('crew', 'Crew hall'), shop('insurance', 'Insurance'), shop('drones', 'Drone shop'),
     shop('lab', 'Research lab'), shop('salvage', 'Salvage yard'), shop('bounty', 'Bounty board'),
     { name: 'undocked', open: async page => { await page.getByRole('button', { name: 'Undock' }).click(); await page.waitForFunction(() => window.gameEye.state().mode === 'fly'); } },
+    // expansion (sim/mercs.js, sim/colony.js): the Mercenaries board + details, founding an outpost, its screen, the maps
+    { name: 'mercs-board', open: async page => {
+      await page.evaluate(async () => {
+        const M = await import(new URL('js/sim/mercs.js', location.href).href);
+        const { buildPremade } = await import(new URL('js/sim/shipgen.js', location.href).href);
+        const { gridToJSON } = await import(new URL('js/sim/grid.js', location.href).href);
+        const G = app.G; G.unlocked.mercs = G.unlocked.colonies = true; G.credits = 500000;
+        const st = app.w.stations[0]; if (!st.services.includes('mercs')) st.services.push('mercs');
+        const b = buildPremade('wasp'); G.hangar.push({ design: 'wasp', cls: b.cls, name: 'Wasp', grid: gridToJSON(b.grid), crew: 0 });
+        const b2 = buildPremade('bastion'); G.hangar.push({ design: 'bastion', cls: b2.cls, name: 'Bastion', grid: gridToJSON(b2.grid), crew: 0 });
+        const offer = M.mercsForHire(G, app.galaxy.systems[G.system]);
+        M.hire(G, offer[0]); M.assign(G, G.mercs[0].id, G.hangar[0]);
+        M.hire(G, offer[1]);
+        app.P.x = st.x + st.r + 150; app.P.y = st.y; app.P.vx = app.P.vy = 0; app.P.grace = 0; app.w.combatT = -99;
+      });
+      await page.waitForTimeout(300); await page.keyboard.press('e');
+      await page.waitForFunction(() => window.gameEye.state().mode === 'docked');
+      await page.locator('#panels button', { hasText: /^Mercenaries$/ }).first().click();
+      await page.locator('.mc-card button', { hasText: /ship/ }).first().click();
+    } },
+    { name: 'mercs-details', open: async page => { await page.locator('.mc-row button', { hasText: 'View details' }).first().click(); await page.waitForSelector('.mc-modal'); }, close: toFly },
+    { name: 'wing-flying', open: async page => { await page.waitForTimeout(800); await page.evaluate(() => { app.cam.zoomMul = 0.6; }); await page.waitForTimeout(600); } },
+    { name: 'outpost-found', open: async page => {
+      await page.evaluate(() => {
+        const G = app.G; const p = app.w.planets[0]; app.P.x = p.x; app.P.y = p.y; app.P.vx = app.P.vy = 0;
+        for (const m of ['ferrite', 'carbon', 'quartz', 'titanium', 'cobalt', 'diamond', 'iridium', 'helium3', 'starglass', 'rock']) G.cargo[m] = 400;
+        app.P.stats.cargo = 1e5;
+      });
+      await page.waitForTimeout(300); await page.keyboard.press('e'); await page.waitForSelector('.co-found');
+    }, close: async page => { await page.locator('.co-found button', { hasText: 'Found outpost' }).click(); await toFly(page); } },
+    { name: 'outpost', open: async page => {
+      await page.evaluate(async () => {
+        const C = await import(new URL('js/sim/colony.js', location.href).href);
+        const G = app.G; const c = G.colonies[0];
+        for (const k of ['ore', 'lab', 'factory', 'trade', 'turrets']) C.buildModule(G, c, k);
+        C.buildModule(G, c, 'ore'); G.playTime += 5400; C.refreshOutpost(app, c);
+        c.raid.at = G.playTime + 150; c.raid.warned = true;
+        const st = app.w.stations.find(s => s.colony === c.id);
+        app.P.x = st.x + st.r + 150; app.P.y = st.y; app.P.vx = app.P.vy = 0; app.w.combatT = -99;
+      });
+      await page.waitForTimeout(300); await page.keyboard.press('e');
+      await page.waitForSelector('.co-store');
+    }, close: toFly },
+    { name: 'local-map-outpost', open: p => p.keyboard.press('n'), close: toFly },
+    { name: 'star-map-outpost', open: p => p.keyboard.press('m'), close: toFly },
   ],
 };

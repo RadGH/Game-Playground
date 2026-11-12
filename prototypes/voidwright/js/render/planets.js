@@ -23,21 +23,28 @@ const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 // ---------------------------------------------------------------- 3D gradient noise (seeded)
+const GX = new Float64Array([1, -1, 1, -1, 1, -1, 1, -1, 0, 0, 0, 0, 1, 0, -1, 0]);
+const GY = new Float64Array([1, 1, -1, -1, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 1, -1]);
+const GZ = new Float64Array([0, 0, 0, 0, 1, 1, -1, -1, 1, 1, -1, -1, 0, 1, 0, -1]);
 function perlin3(seed) {
-  const r = rng(seed); const p = new Uint8Array(512); const a = [...Array(256).keys()];
+  const r = rng(seed); const p = new Int32Array(512); const a = [...Array(256).keys()];
   for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
   for (let i = 0; i < 512; i++) p[i] = a[i & 255];
-  const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
-  const grad = (h, x, y, z) => { const k = h & 15, u = k < 8 ? x : y, v = k < 4 ? y : k === 12 || k === 14 ? x : z; return ((k & 1) ? -u : u) + ((k & 2) ? -v : v); };
   return (x, y, z) => {
-    const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
-    x -= X; y -= Y; z -= Z; const xi = X & 255, yi = Y & 255, zi = Z & 255;
-    const u = fade(x), v = fade(y), w = fade(z);
-    const A = p[xi] + yi, AA = p[A] + zi, AB = p[A + 1] + zi, B = p[xi + 1] + yi, BA = p[B] + zi, BB = p[B + 1] + zi;
-    const l1 = grad(p[AA], x, y, z) + u * (grad(p[BA], x - 1, y, z) - grad(p[AA], x, y, z));
-    const l2 = grad(p[AB], x, y - 1, z) + u * (grad(p[BB], x - 1, y - 1, z) - grad(p[AB], x, y - 1, z));
-    const l3 = grad(p[AA + 1], x, y, z - 1) + u * (grad(p[BA + 1], x - 1, y, z - 1) - grad(p[AA + 1], x, y, z - 1));
-    const l4 = grad(p[AB + 1], x, y - 1, z - 1) + u * (grad(p[BB + 1], x - 1, y - 1, z - 1) - grad(p[AB + 1], x, y - 1, z - 1));
+    let X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
+    x -= X; y -= Y; z -= Z; X &= 255; Y &= 255; Z &= 255;
+    const u = x * x * x * (x * (x * 6 - 15) + 10), v = y * y * y * (y * (y * 6 - 15) + 10), w = z * z * z * (z * (z * 6 - 15) + 10);
+    const A = p[X] + Y, AA = p[A] + Z, AB = p[A + 1] + Z, B = p[X + 1] + Y, BA = p[B] + Z, BB = p[B + 1] + Z;
+    let h, x1 = x - 1, y1 = y - 1, z1 = z - 1;
+    h = p[AA] & 15; const g000 = GX[h] * x + GY[h] * y + GZ[h] * z;
+    h = p[BA] & 15; const g100 = GX[h] * x1 + GY[h] * y + GZ[h] * z;
+    h = p[AB] & 15; const g010 = GX[h] * x + GY[h] * y1 + GZ[h] * z;
+    h = p[BB] & 15; const g110 = GX[h] * x1 + GY[h] * y1 + GZ[h] * z;
+    h = p[AA + 1] & 15; const g001 = GX[h] * x + GY[h] * y + GZ[h] * z1;
+    h = p[BA + 1] & 15; const g101 = GX[h] * x1 + GY[h] * y + GZ[h] * z1;
+    h = p[AB + 1] & 15; const g011 = GX[h] * x + GY[h] * y1 + GZ[h] * z1;
+    h = p[BB + 1] & 15; const g111 = GX[h] * x1 + GY[h] * y1 + GZ[h] * z1;
+    const l1 = g000 + u * (g100 - g000), l2 = g010 + u * (g110 - g010), l3 = g001 + u * (g101 - g001), l4 = g011 + u * (g111 - g011);
     const m1 = l1 + v * (l2 - l1), m2 = l3 + v * (l4 - l3);
     return m1 + w * (m2 - m1);
   };
@@ -130,7 +137,7 @@ function sample(cfg, nx, ny, nz, wx, wy, oct, tex, o) {
   const col = o; // write albedo directly
   if (cfg.gas) {
     // bands by latitude, bent by turbulence; storms are big swirling ovals
-    const turb = fbm(N2, nx * 2.2, ny * 9, nz * 2.2, Math.min(oct, 6));
+    const turb = fbm(N2, nx * 2.2, ny * 9, nz * 2.2, Math.min(oct - 2, 8));
     const b = Math.sin(ny * cfg.bands + turb * 3.2 + fbm(N, nx * 1.2, ny * 3, nz * 1.2, 3) * 2) * 0.5 + 0.5;
     const fine = fbm(N3, nx * 6, ny * 30, nz * 6, Math.min(oct, 5)) * 0.5 + 0.5;
     if (b < 0.5) mixc(col, cfg.dark, cfg.base, b * 2); else mixc(col, cfg.base, cfg.light, (b - 0.5) * 2);
@@ -142,7 +149,7 @@ function sample(cfg, nx, ny, nz, wx, wy, oct, tex, o) {
     return;
   }
   // domain warp: bends continents into natural shapes
-  const wq = 0.55, ax = fbm(N2, X * 0.8, Y * 0.8, Z * 0.8, 3), ay = fbm(N2, X * 0.8 + 5.2, Y * 0.8 + 1.3, Z * 0.8 + 7.7, 3);
+  const wq = 0.55, ax = fbm(N2, X * 0.8, Y * 0.8, Z * 0.8, 2), ay = fbm(N2, X * 0.8 + 5.2, Y * 0.8 + 1.3, Z * 0.8 + 7.7, 2);
   X += ax * wq; Y += ay * wq; Z += (ax - ay) * wq * 0.5;
   const e = fbm(N, X, Y, Z, oct); const h = clamp01(e * 1.25 + 0.5);
   const lat = Math.abs(ny);
@@ -151,7 +158,7 @@ function sample(cfg, nx, ny, nz, wx, wy, oct, tex, o) {
   switch (cfg.kind) {
     case 'rocky': {
       if (h < 0.5) mixc(col, cfg.dark, cfg.base, h * 2); else mixc(col, cfg.base, cfg.light, (h - 0.5) * 1.6);
-      const m = ridged(N3, X * 2, Y * 2, Z * 2, Math.min(oct, 6)); const t = smooth(0.55, 0.9, m) * 0.35; mixc(col, col, cfg.light, t);
+      const m = ridged(N3, X * 2, Y * 2, Z * 2, Math.min(oct - 2, 8)); const t = smooth(0.55, 0.9, m) * 0.35; mixc(col, col, cfg.light, t);
       if (h < cfg.sea) { const s = h / cfg.sea; mixc(col, SEA_DEEP.rocky, SEA_SHALLOW.rocky, s * s); land = 0; }
       const c = crater(X, Y, Z, 0.7, 0.35, cfg.s, Lx, Ly) + crater(X, Y, Z, 0.23, 0.3, cfg.s + 50, Lx, Ly) + (oct > 7 ? crater(X, Y, Z, 0.06, 0.3, cfg.s + 90, Lx, Ly) : 0);
       const k = 1 + c * land; col[0] *= k; col[1] *= k; col[2] *= k;
@@ -166,7 +173,7 @@ function sample(cfg, nx, ny, nz, wx, wy, oct, tex, o) {
     }
     case 'ice': {
       mixc(col, cfg.base, cfg.light, smooth(0.3, 0.8, h));
-      const cr = ridged(N3, X * 3, Y * 3, Z * 3, Math.min(oct, 6)); const t = Math.pow(cr, 9);
+      const cr = ridged(N3, X * 3, Y * 3, Z * 3, Math.min(oct - 2, 8)); const t = Math.pow(cr, 9);
       mixc(col, col, [60, 110, 170], t * 0.7);
       if (h > 0.78) mixc(col, col, cfg.dark, (h - 0.78) * 2.5);
       mixc(col, col, [250, 252, 255], smooth(0.62, 0.8, lat + e * 0.2));
@@ -174,7 +181,7 @@ function sample(cfg, nx, ny, nz, wx, wy, oct, tex, o) {
     }
     case 'lava': {
       mixc(col, cfg.dark, cfg.base, h);
-      const cr = ridged(N3, X * 2.6, Y * 2.6, Z * 2.6, Math.min(oct, 6)); const g = Math.pow(cr, 7) * (0.6 + (1 - h) * 0.8);
+      const cr = ridged(N3, X * 2.6, Y * 2.6, Z * 2.6, Math.min(oct - 2, 8)); const g = Math.pow(cr, 7) * (0.6 + (1 - h) * 0.8);
       const lake = smooth(0.32, 0.18, h);
       const em = Math.min(1.4, g * 1.6 + lake);
       mixc(col, col, [40, 12, 6], em * 0.5);
@@ -191,14 +198,15 @@ function sample(cfg, nx, ny, nz, wx, wy, oct, tex, o) {
         if (cfg.kind === 'desert') {
           const dune = Math.sin(X * 14 + fbm(N2, X * 2, Y * 2, Z * 2, 3) * 12) * 0.5 + 0.5;
           mixc(col, cfg.base, cfg.light, t * 0.7 + dune * 0.15);
-          const cy = ridged(N3, X * 1.8, Y * 1.8, Z * 1.8, Math.min(oct, 6)); mixc(col, col, cfg.dark, Math.pow(cy, 10) * 0.8);
+          const cy = ridged(N3, X * 1.8, Y * 1.8, Z * 1.8, Math.min(oct - 2, 8)); mixc(col, col, cfg.dark, Math.pow(cy, 10) * 0.8);
         } else if (cfg.kind === 'toxic') {
           mixc(col, cfg.dark, cfg.light, t * 0.9);
           const m = fbm(N3, X * 4, Y * 4, Z * 4, 4); mixc(col, col, cfg.base, smooth(-0.1, 0.3, m) * 0.5);
         } else {
           // greens near the coast and in the lowlands, brown hills, grey-white peaks
-          const forest = fbm(N3, X * 3, Y * 3, Z * 3, Math.min(oct, 6)) * 0.5 + 0.5;
-          mixc(col, cfg.base, cfg.dark, forest * 0.7);
+          const forest = fbm(N3, X * 3, Y * 3, Z * 3, Math.min(oct - 2, 8)) * 0.5 + 0.5;
+          if (cfg.kind === 'ocean') mixc(col, [92, 128, 62], [52, 86, 40], forest * 0.8);   // islands: green, not the sea's blue
+          else mixc(col, cfg.base, cfg.dark, forest * 0.7);
           if (t < 0.04) mixc(col, col, [200, 190, 140], (0.04 - t) * 15);
           if (t > 0.55) mixc(col, col, [120, 100, 76], smooth(0.55, 0.8, t));
           if (t > 0.82) mixc(col, col, [235, 235, 240], smooth(0.82, 0.95, t));
@@ -218,6 +226,12 @@ function sample(cfg, nx, ny, nz, wx, wy, oct, tex, o) {
       break;
     }
     default: mixc(col, cfg.dark, cfg.light, h);
+  }
+  // fine grain in low orbit, so a close-up of the ground is never a smooth smear (features ~6-20 texels across)
+  if (tex < 3) {
+    const F = cfg.p.r / (12 * tex);
+    const gr = N3(nx * F + 0.5, ny * F + 0.5, nz * F + 0.5) * 0.6 + N2(nx * F * 2.7, ny * F * 2.7, nz * F * 2.7) * 0.4;
+    const k = 1 + gr * 0.16 * smooth(3, 1, tex); o[0] *= k; o[1] *= k; o[2] *= k;
   }
   // civilization: city districts on land (inhabited worlds)
   if (cfg.inhabited && land) {
@@ -372,13 +386,13 @@ export function createPlanets(R) {
       for (let j = 0; j < CS; j++) {
         for (let i = 0; i < CS; i++) {
           const u = (i + 0.5) / CS * 2 - 1, v = (j + 0.5) / CS * 2 - 1; const d2 = u * u + v * v; if (d2 > 1) continue;
-          const nz = Math.sqrt(1 - d2); const X = u * 2.2, Y = v * 2.2 * 1.6, Z = nz * 2.2;   // stretched a bit: weather streams
-          const wv = fbm(N2, X, Y, Z, 3) * 1.2;
+          const nz = Math.sqrt(1 - d2); const X = u * 2.2, Y = v * 2.2 * 1.25, Z = nz * 2.2;   // stretched a bit: weather streams
+          const wv = fbm(N2, X, Y, Z, 2) * 1.2;
           const n = fbm(N, X + wv, Y + wv * 0.5, Z, 5);
-          let a = smooth(0.5 - cover * 0.55, 0.62 - cover * 0.45, n * 0.5 + 0.5);
+          const thr = 0.66 - cover * 0.3; let a = smooth(thr, thr + 0.22, n * 0.5 + 0.5);
           a *= 0.92 * smooth(1, 0.94, Math.sqrt(d2)) + 0.08;
           if (a < 0.01) continue;
-          const o = (j * CS + i) * 4; cimg.data[o] = cr; cimg.data[o + 1] = cgc; cimg.data[o + 2] = cb; cimg.data[o + 3] = 255 * a * 0.9;
+          const o = (j * CS + i) * 4; cimg.data[o] = cr; cimg.data[o + 1] = cgc; cimg.data[o + 2] = cb; cimg.data[o + 3] = 255 * a * 0.82;
         }
         if ((j & 15) === 15) yield;
       }
@@ -498,11 +512,13 @@ export function createPlanets(R) {
         // emissive: city lights / lava / crystal edges, after the shade so they shine on the night side
         g.globalCompositeOperation = 'lighter';
         const flick = 0.88 + 0.12 * Math.sin(t * 0.9 + cfg.s);
-        if (st.lights) { g.globalAlpha = flick; g.drawImage(st.lights, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); }
+        // the far-away light speckle fades out once the low-orbit tiles (with their own streets) take over
+        const baseLights = lvlTiles ? Math.max(0, 1 - (texBase * z - 1.4) / 1.5) : 1;
+        if (st.lights && baseLights > 0.01) { g.globalAlpha = flick * baseLights; g.drawImage(st.lights, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); }
         if (lvlTiles) { g.globalAlpha = 1; for (const tt of lvlTiles) if (tt.lc) g.drawImage(tt.lc, p.x + tt.x0, p.y + tt.y0, tt.TS + 0.6 / z, tt.TS + 0.6 / z); }
         g.globalAlpha = 1;
         // a few city lights twinkle
-        if (st.twinkle.length && (!lvlTiles || texBase * z < 4)) {
+        if (st.twinkle.length && baseLights > 0.3) {
           const n = R.quality >= 1 ? 14 : 6; const tr = rng((frame >> 3) ^ cfg.s);
           for (let i = 0; i < n; i++) { const [u, v] = st.twinkle[Math.floor(tr() * st.twinkle.length)]; const s = (3 + tr() * 4) / Math.max(0.15, z) * 0.6; g.globalAlpha = 0.5 + tr() * 0.5; g.drawImage(glowSprite('#ffd9a0'), p.x + u * p.r - s, p.y + v * p.r - s, s * 2, s * 2); }
           g.globalAlpha = 1;
@@ -516,8 +532,6 @@ export function createPlanets(R) {
           g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
         }
         if (st.ring) drawRing(g, st, t, false);
-        // the world lights its surroundings a little (light map)
-        if (st.air) light(p.x + cfg.L2[0] * p.r * 0.5, p.y + cfg.L2[1] * p.r * 0.5, p.r * 1.4, cfg.look.air || cfg.pk.light, 0.06);
       }
       // make the wanted tiles, nearest the middle of the screen first, within the time left
       want.sort((a, b) => a.d - b.d);

@@ -25,7 +25,11 @@ test('desktop: fly, fire, mine, menus open with no errors', async ({ page }) => 
   // put an asteroid in front and hold fire: ore should come in
   await page.evaluate(() => { const P = app.P; const r = app.w.bodies.filter(b => b.kind === 'rock').sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0]; P.x = r.x - r.r - 100; P.y = r.y; P.vx = P.vy = 0; app.cam.x = P.x; app.cam.y = P.y; window._rock = r; window._rb = r.stats.blocks; });
   await page.waitForTimeout(400);
-  const vp = page.viewportSize(); await page.mouse.move(vp.width / 2 + 160, vp.height / 2); await page.mouse.down(); await page.waitForTimeout(6000); await page.mouse.up();
+  // keep the cursor on the rock's near edge (the ship can drift a little, and a fixed screen spot then misses big rocks)
+  const aimAtRock = () => page.evaluate(() => { const r = window._rock, P = app.P, c = app.cam, d = Math.hypot(r.x - P.x, r.y - P.y) || 1, k = Math.max(0, d - r.r * 0.6) / d; return [(P.x + (r.x - P.x) * k - c.x) * c.zoom + innerWidth / 2, (P.y + (r.y - P.y) * k - c.y) * c.zoom + innerHeight / 2]; });
+  let [mx, my] = await aimAtRock(); await page.mouse.move(mx, my); await page.mouse.down();
+  for (let i = 0; i < 12; i++) { await page.waitForTimeout(500); [mx, my] = await aimAtRock(); await page.mouse.move(mx, my); }
+  await page.mouse.up();
   // the laser cut cells out of the rock (ore may or may not have dropped from plain rock)
   const cut = await page.evaluate(() => window._rb - (window._rock.dead ? 0 : window._rock.stats.blocks));
   expect(cut).toBeGreaterThan(0);
@@ -55,14 +59,14 @@ test('phone size: HUD fits and the game runs', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('phone touch: the Dock button and the "Dock at" pill both dock; tapping the stats opens the cargo list', async ({ browser }) => {
+test('phone touch: the "Dock at" pill docks (report #49: no separate Dock button); tapping the stats opens the cargo list', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   const errors = await start(page);
   const near = () => page.evaluate(() => { app.G.unlocked.cargo = true; const st = app.w.stations.find(s => s.dockable); app.P.x = st.x + st.r + 150; app.P.y = st.y; app.P.vx = app.P.vy = 0; app.P.lastHit = -99; });
   // the station screen is loaded on demand: wait for its Undock button before pressing it (mode flips to 'docked' first)
   const undock = async () => { await page.waitForSelector('#panels .panel-head button.primary'); await page.evaluate(() => document.querySelector('#panels .panel-head button.primary')?.click()); };
-  for (const sel of ['#touch [data-act=interact]', '#prompt']) {
+  for (const sel of ['#prompt']) {
     await near(); await page.waitForTimeout(600);
     await page.locator(sel).tap();
     await page.waitForFunction(() => app.mode === 'docked', null, { timeout: 3000 });

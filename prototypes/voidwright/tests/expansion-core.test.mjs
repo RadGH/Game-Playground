@@ -6,6 +6,7 @@ import { BLOCKS } from '../js/data/blocks.js';
 import { ALL_WEAPONS } from '../js/data/weapons.js';
 import { rng } from '../js/core/math.js';
 import { makeRock, generateGalaxy } from '../js/sim/galaxy.js';
+import { ORE_NODE_MIN, ORE_NODE_SHARE } from '../js/sim/scan.js';
 import { makeItem, AFFIX, rollLoot } from '../js/sim/loot.js';
 import { partStat, weaponStat } from '../js/sim/partstats.js';
 import { createGrid, place, gridToJSON, gridFromJSON } from '../js/sim/grid.js';
@@ -34,11 +35,13 @@ test('#32 asteroids are typed: one ore per rock, mixed clusters rare', () => {
   let mixed = 0, single = 0, plain = 0;
   for (let i = 0; i < 300; i++) {
     const rock = makeRock(1000 + i, 5, 3);
-    const ores = new Set(rock.grid.blocks.filter(b => b.def.ore).map(b => b.def.ore));
-    if (rock.oreType === 'mixed') { mixed++; continue; }
-    if (rock.oreType === 'rock') { plain++; assert.equal(ores.size, 0); continue; }
-    single++; assert.ok(ores.size <= 1, `${rock.oreType} rock has ${[...ores]}`);
-    if (ores.size) assert.equal([...ores][0], rock.oreType);
+    // the type names only ores with a decent node (sim/scan.js rockOre, report #50); a few stray cells do not count
+    const n = {}; for (const b of rock.grid.blocks) if (b.def.ore) n[b.def.ore] = (n[b.def.ore] || 0) + 1;
+    const need = Math.max(ORE_NODE_MIN, Math.ceil(rock.grid.blocks.length * ORE_NODE_SHARE));
+    const nodes = Object.keys(n).filter(m => n[m] >= need);
+    if (rock.oreType === 'mixed') { mixed++; assert.ok(nodes.length >= 2); continue; }
+    if (rock.oreType === 'rock') { plain++; assert.equal(nodes.length, 0); continue; }
+    single++; assert.deepEqual(nodes, [rock.oreType], `${rock.oreType} rock has nodes of ${nodes}`);
   }
   assert.ok(mixed > 0 && mixed < single / 4, `mixed ${mixed} vs single ${single}`);
   assert.ok(plain > 0);
@@ -95,7 +98,8 @@ test('#33/#34 crew: least to fly, needed, room; pods say "+N Crew"', () => {
   P.crew = 0;
   w.pickups.push({ id: 1, kind: 'pod', n: 3, x: P.x, y: P.y, vx: 0, vy: 0, age: 1 });
   step(w, 1 / 60, {});
-  const note = w.notes.find(n => n.t === 'crew'); assert.ok(note, 'crew note'); assert.equal(note.n + note.full, 3);
+  // report #55: just the number that came aboard — no "dropped off" count
+  const note = w.notes.find(n => n.t === 'crew'); assert.ok(note, 'crew note'); assert.equal(note.n, Math.min(3, P.stats.crewCap)); assert.equal(note.full, undefined);
   assert.equal(G.passengers, undefined);
 });
 

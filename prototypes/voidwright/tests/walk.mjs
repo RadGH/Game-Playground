@@ -46,6 +46,27 @@ export default {
     { ...viaMenu('report-bug', 'Report a bug'), close: async page => { await page.getByRole('button', { name: 'Cancel' }).click(); await toFly(page); } },
     viaMenu('whats-new', "What's new", '.wn-modal'),
     holdTab('Parts'), holdTab('Cargo'), holdTab('Drones'), holdTab('Ships'), holdTab('Factions'), holdTab('Finds'),
+    // report #53: the drone picker with drones flying, one stored, and a swap waiting
+    { name: 'hold-drone-picker', open: async page => {
+      await page.evaluate(async () => {
+        const S = await import(new URL('js/sim/state.js', location.href).href);
+        const G = app.G; app.P.stats.droneCap = 2;
+        for (const [k, r] of [['dart', 'common'], ['miner', 'rare'], ['excavator', 'epic']]) G.droneItems.push(S.makeDroneItem(k, r));
+        G.ship.drones = G.droneItems.slice(0, 2).map(d => d.uid);
+        app.openHold('drones');
+      });
+      await page.waitForSelector('.drone-picker'); await page.locator('.drone-picker button', { hasText: 'Swap in' }).first().click();
+    }, close: toFly },
+    // report #62: the rarity reel mid-spin (crafting, drone building and sealed caches all use it)
+    { name: 'rarity-reel', open: async page => {
+      await page.evaluate(async () => {
+        const R = await import(new URL('js/ui/reel.js', location.href).href);
+        const C = await import(new URL('js/sim/craft.js', location.href).href);
+        const M = await import(new URL('js/core/math.js', location.href).href);
+        R.spinReel({ odds: C.craftOdds(3, 2), result: 'epic', label: 'Overcharged Pulse Laser', names: ['Pulse Laser', 'Gatling', 'Reactor', 'Thruster', 'Shield bubble'], r: M.rng(4), heading: 'Crafting Pulse Laser' });
+      });
+      await page.waitForSelector('.reel-shade'); await page.waitForTimeout(900);
+    }, close: async page => { await page.locator('.reel-shade').click(); await page.waitForSelector('.reel-shade', { state: 'detached' }); } },
     viaMenu('upgrades', 'Ship upgrades'),
     { name: 'local-map', open: p => p.keyboard.press('n'), close: toFly },
     { name: 'star-map', open: p => p.keyboard.press('m'), close: toFly },
@@ -60,9 +81,15 @@ export default {
       await page.waitForTimeout(300); await page.keyboard.press('e');
       await page.waitForFunction(() => window.gameEye.state().mode === 'docked');
     } },
-    shop('market', 'Market'), shop('outfitter', 'Outfitter'), shop('shipyard', 'Shipyard'), shop('refinery', 'Refinery'),
+    shop('market', 'Market'), shop('outfitter', 'Outfitter'), 
+    // the Bridge shelf (report #61: better bridges raise the CPU / power part limits)
+    { name: 'outfitter-bridges', open: p => p.locator('.st-sub button', { hasText: 'Bridge' }).click() },
+    shop('shipyard', 'Shipyard'), shop('refinery', 'Refinery'),
     shop('repair', 'Repairs'), shop('crew', 'Crew hall'), shop('insurance', 'Insurance'), shop('drones', 'Drone shop'),
-    shop('lab', 'Research lab'), shop('salvage', 'Salvage yard'), shop('missions', 'Missions'), shop('workshop', 'Workshop'),
+    shop('lab', 'Research lab'), shop('salvage', 'Salvage yard'),
+    // buying a wreck lot shows what it gave and where it went (report #45); skipped where the station has no yard
+    { name: 'salvage-bought', open: async page => { const b = page.locator('#panels button', { hasText: /^Buy and strip it/ }); if (await b.count()) await b.first().click(); } },
+    shop('missions', 'Missions'), shop('workshop', 'Workshop'),
     { name: 'workshop-drones', open: p => p.locator('.st-sub button', { hasText: 'Build drones' }).click() },
     { name: 'workshop-caches', open: async p => { await p.evaluate(() => { app.G.caches.push({ tier: 1 }); }); await p.locator('.st-sub button', { hasText: 'Re-roll a bonus' }).click(); await p.locator('.st-sub button', { hasText: 'Sealed caches' }).click(); } },
     { name: 'undocked', open: async page => { await page.getByRole('button', { name: 'Undock' }).click(); await page.waitForFunction(() => window.gameEye.state().mode === 'fly'); } },

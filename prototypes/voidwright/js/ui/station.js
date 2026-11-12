@@ -294,9 +294,13 @@ function shopStock(S, kind) {
       for (const sl of SLOTS) {
         const pool = basePool.filter(b => sl.cats.includes(b.cat) && (!b.race || hasLicence(G, b.race)) && !sure.includes(b.id));
         const n = sl.n + Math.min(sl.id === 'weapon' ? 6 : 2, Math.floor(sys.tier / 2));
-        for (let i = 0; i < n && pool.length; i++) {
+        // a shelf that covers two kinds (Crew & cargo, Engines & gyros) always shows at least one of
+        // each kind first, so cargo pods never go missing behind a row of hab modules
+        const picks = sl.cats.map(c => pool.filter(b => b.cat === c)).filter(p => p.length).map(p => r.pick(p));
+        while (picks.length < n && pool.length) picks.push(r.pick(pool));
+        for (const b of picks.slice(0, Math.max(n, sl.cats.length))) {
           let rar = rollRarity(r, sys.tier); if (RARITY_BY_ID[rar.id].index > 3) rar = RARITY[3];
-          stock.push(makeItem(r, r.pick(pool).id, rar.id));
+          stock.push(makeItem(r, b.id, rar.id));
         }
       }
     } else {

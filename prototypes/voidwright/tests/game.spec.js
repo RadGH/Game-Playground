@@ -132,6 +132,10 @@ test('undocking gives a safe launch; the outfitter sells warp cores; the star ma
   await page.keyboard.press('e');
   await page.waitForFunction(() => window.gameEye.state().mode === 'docked');
   await page.getByRole('button', { name: 'Outfitter', exact: true }).click();
+  // the Crew & cargo shelf always has at least one cargo part (owner 2026-11-12: "no way to raise cargo size")
+  await page.locator('.st-sub button', { hasText: 'Crew & cargo' }).click();
+  await expect(page.locator('.cards')).toContainText('Cargo pod');
+  await page.screenshot({ path: 'test-results/voidwright-crew-cargo-shelf.png' });
   await page.locator('.st-sub button', { hasText: 'Warp core' }).click();
   await expect(page.locator('.warp-card')).toContainText('Class II warp core');
   await page.getByRole('button', { name: 'Undock' }).click();

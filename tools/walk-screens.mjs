@@ -48,6 +48,7 @@ for (const v of VIEWS) {
   const report = (screen, problems) => {
     failures += problems.length;
     lines.push(`${v.id.padEnd(7)} ${screen.padEnd(14)} ${problems.length ? 'PROBLEMS\n' + problems.map(p => '          - ' + p).join('\n') : 'ok'}`);
+    process.stderr.write(lines[lines.length - 1] + '\n');   // as it goes, so a stuck screen does not hide the rest
   };
   try {
     await page.goto(`${BASE}/${cfg.path.replace(/^\//, '')}`, { waitUntil: 'domcontentloaded' });

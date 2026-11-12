@@ -93,22 +93,41 @@ test('#19 no hostile camps or roamers on a friendly station doorstep', () => {
     const w = createWorld({ seed: 1, game: game() }); populate(w, sys, {}, {});
     const st = w.stations[0];
     for (const b of w.bodies) if (b.kind === 'ship' && b.team === 'hostile' && !b.boss) assert.ok(Math.hypot(b.x - st.x, b.y - st.y) > SAFE_RADIUS, `${sys.name}: a hostile spawned at the station`);
-    for (const s of sectorsAround(w, st.x, st.y, SAFE_RADIUS)) assert.ok(s.kind !== 'camp' && s.kind !== 'swarm' || Math.hypot(s.x - st.x, s.y - st.y) > SAFE_RADIUS, 'no camp sector by the station');
+    for (const s of sectorsAround(w, st.x, st.y, SAFE_RADIUS)) assert.ok(s.kind !== 'camp' && s.kind !== 'swarm' && s.kind !== 'gnats' || Math.hypot(s.x - st.x, s.y - st.y) > SAFE_RADIUS, 'no camp sector by the station');
   }
 });
 
-test('#21 enemies are tougher: more hull per block, slower guns; a missile no longer erases a skiff', () => {
+test('#21 enemy guns are slower; hull and missile blasts are back to normal on enemies (2026-11-11), capped on you', () => {
   const s = generateShip({ cls: 'skiff', faction: 'redfang', tier: 2, seed: 9 });
   const hp0 = s.stats.maxHp; hardenEnemy(s);
-  assert.ok(Math.abs(s.stats.maxHp - hp0 * ENEMY_HP(2)) < 1, 'hull scaled');
+  assert.ok(Math.abs(s.stats.maxHp - hp0 * ENEMY_HP(2)) < 1, 'hull follows ENEMY_HP');
+  assert.ok(ENEMY_HP(5) === 1, 'no extra hull on enemies');
   assert.ok(s.fireMul < 1);
-  // splash total per body is capped
   const w = createWorld({ seed: 1, game: game() }); const P = playerAt(w, -2000, 0);
+  const sum = b => b.grid.blocks.reduce((a, x) => a + Math.max(0, x.hp), 0);
+  // an enemy takes the whole blast
   const t = generateShip({ cls: 'corvette', faction: 'redfang', tier: 1, seed: 4 }); t.shields.length = 0; w.bodies.push(t);
-  const before = t.grid.blocks.reduce((a, b) => a + b.hp, 0);
-  splash(w, t.x, t.y, 60, 100, 'explosive', 'm', P);
-  const after = t.grid.blocks.reduce((a, b) => a + Math.max(0, b.hp), 0);
-  assert.ok(before - after <= 100 * 1.5 + 1, `one blast dealt ${Math.round(before - after)} (cap 150)`);
+  P.shields.length = 0; t.ai = null; step(w, 1e-6, { mx: 0, my: 0 });   // builds the lookup grid splash() reads
+  let before = sum(t); splash(w, t.x, t.y, 60, 100, 'explosive', 'm', P);
+  assert.ok(before - sum(t) > 150, `an enemy took only ${Math.round(before - sum(t))}`);
+  // your ship is still protected by the cap
+  P.grace = 0; before = sum(P);
+  splash(w, P.x, P.y, 60, 100, 'explosive', 'm', t, { noTeam: true });
+  assert.ok(before - sum(P) <= 100 * 1.5 + 1, `one blast dealt you ${Math.round(before - sum(P))} (cap 150)`);
+});
+
+test('gnats: small, shieldless, one gun, weaker than a skiff; they come in packs of 5-9', () => {
+  for (const faction of ['redfang', 'vesh', 'kharr', 'lattice']) for (const tier of [1, 4, 8]) for (const seed of [1, 2, 3]) {
+    const g = generateShip({ faction, tier, seed, gnat: true });
+    const sk = generateShip({ cls: 'skiff', faction, tier, seed });
+    assert.equal(g.shields.length, 0, 'no shields');
+    assert.ok(g.turrets.length <= 1, `${g.turrets.length} guns`);
+    assert.ok(g.stats.maxHp < sk.stats.maxHp * 0.6, `gnat ${Math.round(g.stats.maxHp)} vs skiff ${Math.round(sk.stats.maxHp)}`);
+    assert.ok(g.dmgMul < sk.dmgMul && g.role === 'swarm' && g.gnat);
+  }
+  const w = createWorld({ seed: 3, game: game() });
+  const list = spawnGroup(w, { x: 0, y: 0 }, 'redfang', 2, rng(5), 'gnats');
+  assert.ok(list.length >= 5 && list.length <= 9 && list.every(s => s.gnat && s.team === 'hostile'));
 });
 
 test('#23 hostile bases carry a handful of guns, not a ring of them', () => {
@@ -161,7 +180,7 @@ test('#17 about three times the hostiles of before in a starting system', () => 
   assert.ok(roamers >= 4, `roaming hostiles: ${roamers}`);
 });
 
-test('#21 a tier-1 pack takes more than a couple of missile volleys', () => {
+test('#21 a tier-1 pack dies to missiles at the old pace again (tougher hulls taken back 2026-11-11)', () => {
   const w = createWorld({ seed: 2, game: game() });
   const P = makeBody('ship', gridFromRows([' SmS ', 'EBYmS', ' SmS ']).grid, { cls: 'skiff', team: 'player', faction: 'player' });
   P.invuln = true; w.bodies.push(P); w.player = P;
@@ -169,5 +188,5 @@ test('#21 a tier-1 pack takes more than a couple of missile volleys', () => {
   for (const s of g) { s.static = true; s.turrets.length = 0; }
   const T = g[0]; let t = 0;
   for (; t < 30 && !T.dead; t += 1 / 60) { step(w, 1 / 60, { mx: 0, my: 0, ax: T.x, ay: T.y, missile: true, lock: T }); w.events.length = 0; w.notes.length = 0; }
-  assert.ok(t > 4, `three missile racks killed it in ${t.toFixed(1)}s (was ~1.7s)`);
+  assert.ok(T.dead && t < 3, `three missile racks took ${t.toFixed(1)}s (about 1.7s before the tougher hulls, ~5s with them)`);
 });

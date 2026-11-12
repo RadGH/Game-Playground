@@ -1,6 +1,9 @@
 # Voidwright
 
-> **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh voidwright` from the playground and fix what it finds — game-lint (on 2026-11-11: 3 browser-tooltip, 1 root-path), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; none yet). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `voidwright` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass.
+> **Status:** live on games.radgh.com · QA pass done 2026-11-11 (lint clean, every screen walked on desktop + phone) · enemy toughness taken back + gnat packs 2026-11-11 · checked 2026-11-11
+> **Play:** LAN `http://<LAN IP>:8400/prototypes/voidwright/` (stable; https 8442 for a controller) · public https://games.radgh.com/voidwright/
+> **Next:** the owner's next play-test — watch whether enemies now feel right and gnat packs are fun; tune `ENEMY_HP` / gnat numbers in `js/sim/shipgen.js` from what he reports
+> **Parked:** co-op (the input shape is ready, `docs/PLAN.md`); nothing else on hold
 
 A 2D top-down space game: **build your ship from blocks → kill things or work for things → upgrade → kill bigger
 things.** You start in a tiny mining skiff at the edge of a galaxy and can grow into a dreadnought about 100 times
@@ -39,9 +42,15 @@ ports (8442 stable / 8441 dev).
   exchange with an enemy (`world.js noteCombat`). Stations never turn hostile over reputation. **Safe launch**:
   `P.grace` for 6 s after undocking/arriving — nothing can hurt or target you, your auto turrets hold fire, firing
   yourself ends it; hostiles are moved off a friendly station's doorstep (`SAFE_RADIUS` 3.5 km, also kept free of
-  spawns/camps). Enemies are hardened (`shipgen.js hardenEnemy`: ×2+ hull, guns ×0.75 rate; hostile stations ×0.45
-  rate, ×0.6 damage, at most 3+danger big guns) and one blast deals at most 1.5× its damage to a body
-  (`SPLASH_CAP`), so missiles no longer erase a ship per volley.
+  spawns/camps). Enemies are hardened (`shipgen.js hardenEnemy`: guns ×0.75 rate; hostile stations ×0.45
+  rate, ×0.6 damage, at most 3+danger big guns). One blast deals at most 1.5× its damage to YOUR ship
+  (`SPLASH_CAP`). The ×2+ enemy hull and the blast cap on enemies were taken back on 2026-11-11 (owner: "now they
+  are too strong") — `ENEMY_HP` is 1.
+- **Gnats** (2026-11-11, owner: "low level enemies easy to kill in small swarms without shields"): `generateShip({
+  gnat: true })` makes a 3-4 cell dart with one small gun, frame hull, no shield, 60% damage (Gnat-123 for human
+  factions, Mite-123 for aliens). `spawnGroup(..., 'gnats')` makes a pack of 5-9; about a quarter of roaming groups
+  near home are gnat packs (fewer further out), and the sector streamer adds **Gnat pack** sectors (orange on the
+  local map).
 - The **quest line** (Goals, J/Tab) gives one vague goal at a time ("mine 25 ore", "make 3,000 profit trading") that
   can be done anywhere; each one unlocks the next part of the game (drip-feed). Finding certain parts unlocks their
   feature early.

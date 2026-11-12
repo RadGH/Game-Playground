@@ -668,6 +668,15 @@ function drawOverlay(c, o) {
   if (P.grace > w.t) { const k = Math.min(1, (P.grace - w.t) / 2); c.strokeStyle = `rgba(110,255,170,${0.25 + 0.35 * k})`; c.lineWidth = 2 * o.ok; c.setLineDash([6 * o.ok, 6 * o.ok]); c.beginPath(); c.arc(o.ox(P.x), o.oy(P.y), (P.r + 30) * o.oz, 0, 7); c.stroke(); c.setLineDash([]); }
   for (const p of w.poi || []) if (!p.done && !(p.body && p.body.dead)) marks.push({ x: p.body?.x ?? p.x, y: p.body?.y ?? p.y, color: p.color || (p.kind === 'boss' ? '#ff3b5c' : p.kind === 'beacon' ? '#ffc45a' : p.kind === 'claim' ? '#5fff9a' : p.kind === 'stronghold' ? '#ff5a6a' : '#c48cff'), label: p.label || (p.kind === 'boss' ? p.name : p.kind === 'beacon' ? 'Distress call' : p.kind === 'claim' ? (app.G.unlocked.claims ? 'Rich field (claim)' : 'Rich field') : p.kind === 'stronghold' ? 'Stronghold' : 'Derelict') });   // [encounters] POIs may carry their own colour + label
   c.font = `600 ${Math.round(11 * o.ok)}px Rajdhani, system-ui`; c.textAlign = 'center';
+  // wingmen: their callsign and hull bar over the ship, in their emblem colour
+  for (const b of w.bodies) {
+    if (!b.wing || b.dead) continue;
+    const m = (app.G.mercs || []).find(x => x.id === b.merc); const x = o.ox(b.x), y = o.oy(b.y) - b.r * o.oz - 10 * o.ok;
+    if (x < -40 || y < -40 || x > o.ow + 40 || y > o.oh + 40) continue;
+    const col = m?.color || '#6ff0d0'; const k = Math.max(0, Math.min(1, b.stats.hp / Math.max(1, b.stats.maxHp)));
+    c.fillStyle = col; c.globalAlpha = 0.9; c.fillText(m?.callsign || b.name || 'Wingman', x, y);
+    c.globalAlpha = 0.5; c.fillRect(x - 18 * o.ok, y + 3 * o.ok, 36 * o.ok, 3 * o.ok); c.globalAlpha = 1; c.fillStyle = k < 0.35 ? '#ff6a6a' : col; c.fillRect(x - 18 * o.ok, y + 3 * o.ok, 36 * o.ok * k, 3 * o.ok);
+  }
   // scanned asteroids: their ore type under them while on screen (plain rock stays quiet)
   for (const b of w.bodies) {
     if (!b.scanned || b.dead || b.kind !== 'rock' || b.oreType === 'rock') continue;

@@ -60,7 +60,8 @@ test('phone touch: the Dock button and the "Dock at" pill both dock; tapping the
   const page = await ctx.newPage();
   const errors = await start(page);
   const near = () => page.evaluate(() => { app.G.unlocked.cargo = true; const st = app.w.stations.find(s => s.dockable); app.P.x = st.x + st.r + 150; app.P.y = st.y; app.P.vx = app.P.vy = 0; app.P.lastHit = -99; });
-  const undock = () => page.evaluate(() => document.querySelector('#panels .panel-head button.primary')?.click());
+  // the station screen is loaded on demand: wait for its Undock button before pressing it (mode flips to 'docked' first)
+  const undock = async () => { await page.waitForSelector('#panels .panel-head button.primary'); await page.evaluate(() => document.querySelector('#panels .panel-head button.primary')?.click()); };
   for (const sel of ['#touch [data-act=interact]', '#prompt']) {
     await near(); await page.waitForTimeout(600);
     await page.locator(sel).tap();
@@ -130,7 +131,8 @@ test('undocking gives a safe launch; the outfitter sells warp cores; the star ma
   await page.waitForTimeout(300);
   await page.keyboard.press('e');
   await page.waitForFunction(() => window.gameEye.state().mode === 'docked');
-  await page.getByRole('button', { name: 'Outfitter' }).click();
+  await page.getByRole('button', { name: 'Outfitter', exact: true }).click();
+  await page.locator('.st-sub button', { hasText: 'Warp core' }).click();
   await expect(page.locator('.warp-card')).toContainText('Class II warp core');
   await page.getByRole('button', { name: 'Undock' }).click();
   await page.waitForFunction(() => window.gameEye.state().mode === 'fly');

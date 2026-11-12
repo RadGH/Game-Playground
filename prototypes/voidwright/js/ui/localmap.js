@@ -104,7 +104,7 @@ export function openLocalMap(app) {
       const col = q.color || (q.kind === 'boss' ? '#ff3b5c' : q.kind === 'beacon' ? '#ffc45a' : q.kind === 'claim' ? '#5fff9a' : q.kind === 'stronghold' ? '#ff5a6a' : '#c48cff');   // [encounters] POIs may carry their own colour + label
       const label = q.label || (q.kind === 'boss' ? q.name : q.kind === 'beacon' ? 'Distress call' : q.kind === 'claim' ? 'Rich field (claim)' : q.kind === 'stronghold' ? 'Stronghold' : 'Derelict');
       ctx.strokeStyle = col; ctx.lineWidth = 2 * d; ctx.strokeRect(x - 5 * d, y - 5 * d, 10 * d, 10 * d); ctx.lineWidth = 1;
-      ctx.fillStyle = col; ctx.fillText(label, x, y - 9 * d);
+      ctx.fillStyle = col; if (q.body?.kind !== 'station') ctx.fillText(label, x, y - 9 * d);   // [encounters] a station already prints its own name
       picks.push({ x: qx, y: qy, label, what: '' });
     }
     // loot on the map

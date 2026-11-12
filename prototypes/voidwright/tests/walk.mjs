@@ -120,6 +120,8 @@ export default {
     { name: 'star-map-outpost', open: p => p.keyboard.press('m'), close: toFly },
     // encounters / outposts / missions / galaxy events (sim/encounters.js, sim/missions.js, sim/events.js, ui/missions.js)
     { name: 'missions-board', open: async page => {
+      // start from plain flight even if an earlier step left a panel or a pause behind
+      await toFly(page).catch(() => {}); await page.evaluate(() => { if (!document.querySelector('#panels').children.length && app.mode !== 'fly') app.mode = 'fly'; });
       await page.evaluate(safe);
       await page.evaluate(() => { const st = app.w.stations[0]; app.G.unlocked.missions = true; app.P.x = st.x + st.r + 150; app.P.y = st.y; app.P.vx = app.P.vy = 0; app.w.combatT = -99; });
       await page.waitForTimeout(300); await page.keyboard.press('e');
@@ -148,8 +150,9 @@ export default {
       await page.evaluate(safe);
       await page.evaluate(async () => {
         const E = await import(new URL('js/sim/encounters.js', location.href).href);
-        const P = app.P; const e = E.spawnEncounter(app.w, 'merchant', P.x - 2000, P.y - 1500, { timed: true });
-        const s = e.ships[0]; P.x = s.x + s.r + 90; P.y = s.y; P.vx = P.vy = 0; s.vx = s.vy = 0;
+        const P = app.P; const st = app.w.stations[0]; const a = Math.atan2(P.y - st.y, P.x - st.x);
+        const e = E.spawnEncounter(app.w, 'merchant', st.x + Math.cos(a) * 9000, st.y + Math.sin(a) * 9000, { timed: true });   // well clear of every station's dock prompt
+        const s = e.ships[0]; s.route = [{ x: s.x, y: s.y }]; P.x = s.x + s.r + 90; P.y = s.y; P.vx = P.vy = 0; s.vx = s.vy = 0;
       });
       await page.waitForTimeout(200); await page.keyboard.press('e'); await page.waitForSelector('.panel-full .st-tabs');
     } },

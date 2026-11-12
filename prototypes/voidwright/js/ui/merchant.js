@@ -27,7 +27,7 @@ export function openMerchant(app, e) {
   function render() {
     const scroll = p.body.scrollTop;
     info.innerHTML = '';
-    info.append(el('span', { class: 'stat amber' }, `${fmt(G.credits)} cr`), el('span', { class: 'stat' }, `${fmt(G.parts.length)} parts in your hold`));
+    info.append(el('span', { class: 'stat amber' }, `${fmt(G.credits)} cr`), el('span', { class: 'stat' }, `${fmt(G.parts.length)} part${G.parts.length === 1 ? '' : 's'} in your hold`));
     tabsBar.innerHTML = '';
     for (const [id, label] of [['buy', 'Their wares'], ['sell', 'Sell parts']]) tabsBar.append(btn(label, () => { tab = id; render(); p.body.scrollTop = 0; }, id === tab ? 'on' : ''));
     content.innerHTML = '';

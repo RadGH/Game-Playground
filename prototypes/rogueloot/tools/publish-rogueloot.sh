@@ -12,7 +12,7 @@ REF="${1:-HEAD}"; SHA="$(git rev-parse --verify "$REF^{commit}")"; SHORT="${SHA:
 BASE="$HOME/.local/share/rogueloot"; PORT=8580
 # exactly what server/static.js ALLOWs, plus the server's own imports (Tumblefair's feedback, insights and rgs modules)
 ALLOW=(prototypes/rogueloot prototypes/knockabout/js/client/look.js prototypes/tumblefair/js/client/look-tidy.js prototypes/tumblefair/js/client/qr.js prototypes/tumblefair/data/cosmetics.json
-  prototypes/thousandvale/js shared avatar-3d avatar-2d vendor/three vendor/qrcode-generator sfx assets
+  prototypes/thousandvale/js shared avatar-3d avatar-2d vendor/three vendor/qrcode-generator sfx assets icons/js icons/data
   prototypes/tumblefair/server/feedback.mjs prototypes/tumblefair/server/insights.mjs prototypes/tumblefair/server/rgs.mjs)
 NOT_PUBLIC=(prototypes/rogueloot/server prototypes/rogueloot/ops prototypes/rogueloot/tests prototypes/rogueloot/tools prototypes/rogueloot/docs
   prototypes/rogueloot/package.json prototypes/rogueloot/package-lock.json prototypes/tumblefair/server prototypes/thousandvale/js/sim prototypes/thousandvale/js/net avatar-3d/kestrel)

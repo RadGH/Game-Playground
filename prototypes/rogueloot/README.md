@@ -1,6 +1,9 @@
 # Rogueloot
 
-> **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh rogueloot` from the playground and fix what it finds — game-lint (on 2026-11-11: 7 browser-tooltip, 3 banned-name), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; one exists — extend it). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `rogueloot` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass. Known: `js/client/icons.js` (the skill-medallion picker from commit ca2625bd) is loaded by nothing, so the new icon style is not in the game yet — wire it. A first walk found browser tooltips on the sheet, skills and action bar, and skill tooltips reading "A careful blow for … of your weapon's damage" (a missing number).
+> **Status:** live on games.radgh.com · on hold since 2026-11-11 (owner), QA pass + loot-game hand/compare rules done 2026-11-11 · checked 2026-11-11
+> **Play:** LAN `http://<LAN IP>:8580/` (stable, own server; https 8582 for a controller) · public https://rogueloot.games.radgh.com/ (not updated while on hold)
+> **Next:** the overhaul list in `~/claude/agent/rogueloot-overhaul-checklist.md` (title/creator screens, gear on the body + gear icons, D2 skill trees and shop, PoE world map, river/bridge) and M33 balance (`tools/sim.mjs`)
+> **Parked:** the whole game is on hold until the owner asks; overhaul items C4-C23 + B1 in that checklist; skill-engine wishlists in each `data/skills-specs-*.json` `wishlist`
 
 A co-op action RPG for 1–4 players: Thousandvale's items and mechanics under a Diablo-style angled camera, with combat
 paced like vanilla WoW (1.5 s global cooldown, cast bars). Act 1 covers levels 1–20. Chibi 2.6 characters, no voices.
@@ -13,11 +16,31 @@ everything else. §3 lists the 33 milestones. Checklist: `~/claude/agent/roguelo
 | What | Where |
 |---|---|
 | Dev server (working tree) | `node server/main.mjs --port 8581 --https-port 8583` → `http://<LAN IP>:8581/` |
-| Stable LAN copy | 8580 / https 8582 (publish script comes in M2) |
+| Stable LAN copy | 8580 / https 8582 — `tools/publish-rogueloot.sh` (runs the pre-publish checks) |
 | Live | https://rogueloot.games.radgh.com/ (`cd ~/claude/rads-game-server && tools/deploy.sh update playground rogueloot`, after `tools/publish-stable.sh` + `tools/publish-pages.sh` in the playground) |
-| Unit tests | `node --test tests/sim/*.test.js` |
+| Unit tests | `node --test tests/sim/*.test.js tests/rules/*.test.js tests/world/*.test.js` |
 
 `npm install` once in this folder for `ws` (or copy Knockabout's `node_modules`).
+
+## Hands, the off hand and item cards (game standards §5b, 2026-11-11)
+
+- **`hand` on every weapon/off-hand base** (`data/item-bases.json`) is the one field: `one` One-handed, `two` Two-handed,
+  `main` Main hand only (wands, sceptres), `off` Off hand only (shields, foci, quivers). `js/rules/hands.js` is the only
+  reader: `handOf`/`handText` (the item card's first line), `handRefusal` (the equip rule `canEquip` and the sim share),
+  `handsBumped` (what an equip sends to the bag), `compareSlots`/`firstCompareSlot`.
+- **Off hand:** a shield or focus beside a one-hander (a shield next to a bow sends the bow to the bag); a quiver only
+  beside a bow or crossbow and it stays when you swap bows (`pairsWith`).
+- **Dual wielding is data:** `proficiency.<path>.dualWield` + `dualWieldClasses` — the Rogue Path (daggers, swords,
+  axes) and the Weaponmaster spec (`specAdds.weaponmaster`, maces too). `profOf` now reads `specAdds` (it never did, so
+  Fighter specs had not been getting plate at 10 either). The off-hand weapon is `st.offWeapon` → `hero.offWeapon` and
+  swings on its own clock in `fight.js stepAuto` for `balance.json hero.offHandDamage` (0.5) of its damage.
+- **Doubled Grasp** (`van_doubled_grasp`, Vanguard, Breaking Line tree, level 18, one rank): `passive.stat: 'doubleGrip'`
+  lets a melee two-hander go in the off hand too (never a bow or crossbow).
+- **Item cards** (`js/rules/card.js cardStats`): the base's damage/armour/block line absorbs the same stat from its
+  affixes and quality ("+24 Armour (20 base +4)"), so no stat is listed twice. **Compare** (`sheet-ui.js
+  compareTipHtml`): the item and what it would replace side by side with green/red differences; when two slots could take
+  it (rings, a dual-wielder's hands) Shift, the controller's Y or the **Compare: …** button switch the slot, and Equip
+  uses the slot being compared. Tests: `tests/rules/hands.test.js`, `tests/rules/card.test.js`.
 
 ## How it fits together
 

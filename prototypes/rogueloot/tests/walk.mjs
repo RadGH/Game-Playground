@@ -6,9 +6,15 @@ let markers = null;
 async function walkTo(page, id) {
   if (!markers) markers = (await page.evaluate(async url => (await (await fetch(url)).json()).markers, '/' + ZONE));
   const m = markers.find(x => x.id === id); if (!m) throw new Error('no marker ' + id);
-  for (let i = 0; i < 160; i++) {
+  let best = Infinity, stuck = 0, side = 0;
+  for (let i = 0; i < 200; i++) {
     const me = await page.evaluate(() => gameEye.state().me);
-    const dx = m.x - me.x, dz = m.z - me.z; if (Math.hypot(dx, dz) < 2.5) break;
+    const dx = m.x - me.x, dz = m.z - me.z, d = Math.hypot(dx, dz); if (d < 2.5) break;
+    if (d < best - 0.2) { best = d; stuck = 0; } else if (++stuck >= 3) {
+      // blocked (a waypoint stone, a cart): step sideways round it, then carry on
+      const k = Math.abs(dx) > Math.abs(dz) ? (side++ % 2 ? 'KeyW' : 'KeyS') : (side++ % 2 ? 'KeyA' : 'KeyD');
+      await page.keyboard.down(k); await page.waitForTimeout(700); await page.keyboard.up(k); stuck = 0; best = Infinity; continue;
+    }
     const keys = []; if (dz < -0.8) keys.push('KeyW'); if (dz > 0.8) keys.push('KeyS'); if (dx < -0.8) keys.push('KeyA'); if (dx > 0.8) keys.push('KeyD');
     for (const k of keys) await page.keyboard.down(k); await page.waitForTimeout(200); for (const k of keys) await page.keyboard.up(k);
   }

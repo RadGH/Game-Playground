@@ -1,8 +1,8 @@
 # Voidwright
 
-> **Status:** live on games.radgh.com · QA pass done 2026-11-11 (lint clean, every screen walked on desktop + phone) · enemy toughness taken back + gnat packs 2026-11-11 · checked 2026-11-11
+> **Status:** live on games.radgh.com · Expansion 1 "Shipwright" 2026-11-12 (play-test reports #24-#41 + owner rulings E1-E10, `docs/PLAN.md` §E1) · lint clean, every screen walked desktop + phone
 > **Play:** LAN `http://<LAN IP>:8400/prototypes/voidwright/` (stable; https 8442 for a controller) · public https://games.radgh.com/voidwright/
-> **Next:** the owner's next play-test — watch whether enemies now feel right and gnat packs are fun; tune `ENEMY_HP` / gnat numbers in `js/sim/shipgen.js` from what he reports
+> **Next:** the owner's play-test of the expansion — watch crafting costs (`sim/craft.js ORE_SHARE`), grow-hull prices (`sim/hullgrow.js`), legendary strength (`types.js RARITY.bonus`), merc wages and outpost output; boost now stacks on cruise (very fast) — check it feels right
 > **Parked:** co-op (the input shape is ready, `docs/PLAN.md`); nothing else on hold
 
 A 2D top-down space game: **build your ship from blocks → kill things or work for things → upgrade → kill bigger
@@ -131,7 +131,7 @@ No build step; ES modules. `index.html` → `js/main.js`.
 | `js/core/` | `math.js` (seeded rng, noise, angles), `input.js` (keys/mouse, gamepad, two touch sticks → one input object), `audio.js` (a synthesized voice per weapon + the shared `sfx/` library for explosions/loot/UI; positional; beam/mining loops) |
 | `js/data/` | Plain data: `types.js` (5 damage types × 3 hit sizes, 14 armour materials, 17 materials, 6 rarities), `weapons.js` (36 weapons/tools incl. 13 alien), `blocks.js` (≈150 blocks: structure in 1×1/2×2/4×4, modules, rock/ore cells), `hulls.js` (8 hull classes + 13 shipyard ships), `factions.js` (3 human + 4 alien), `drones.js` |
 | `js/sim/` | The pure simulation (no DOM, no clock): `grid.js` (block grids, connectivity), `ship.js` (bodies, stats, damage, breaking apart), `world.js` (the step: flight, collisions, turrets, shots, beams, shields, splash, destruction, loot, drones, harpoon), `ai.js`, `shipgen.js` (procedural ships + stations from a seed), `galaxy.js` (galaxy, star traits, warp cores, system population, asteroids, outposts, encounter groups), `sectors.js` (big systems filled in as you fly), `loot.js`, `economy.js`, `quests.js`, `state.js` (the save), `rand.js` |
-| `js/render/` | `post.js` (WebGL2: bloom, coloured light map, up to 16 shockwave ripples with colour split, vignette), `bake.js` (grid → hull picture with the cosmetic slope smoothing + a glow layer), `turret-art.js` (per-weapon turret drawings with recoil), `fx.js` (particles, lights, waves, shake; sim events → visuals), `draw.js` (the frame) |
+| `js/render/` | `planets.js` (procedural planets: lighting, air, clouds, rings, city lights, low-orbit tiles), `smooth.js` (draws moving things between sim steps — play-test #35), `post.js` (WebGL2: bloom, coloured light map, up to 16 shockwave ripples with colour split, vignette), `bake.js` (grid → hull picture with the cosmetic slope smoothing + a glow layer), `turret-art.js` (per-weapon turret drawings with recoil), `fx.js` (particles, lights, waves, shake; sim events → visuals), `draw.js` (the frame) |
 | `js/ui/` | `dom.js` helpers, `station.js`, `build.js`, `galaxy.js` (star map), `localmap.js` (local system map), `hold.js`, `quests-ui.js`, `minimap.js`, `items.js` |
 
 ### Gotcha

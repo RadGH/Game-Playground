@@ -8,7 +8,7 @@
 // so the shipyard / repairs / crew just change G.ship. Prices are 15% worse when your standing with the
 // station's faction is below zero.
 
-import { panel, el, btn, toast, banner, fmt, esc } from './dom.js';
+import { panel, el, btn, toast, banner, fmt, esc, showSelected } from './dom.js';
 import { SLOTS, itemCard } from './items.js';
 import { drawWorkshop } from './workshop.js';
 import { makeDroneItem } from '../sim/state.js';
@@ -368,10 +368,10 @@ function tabOutfitter(S, box) {
   // one row of slot buttons, then that shelf (plus Warp core and Sell parts as their own shelves)
   const shelves = [...SLOTS.map(sl => ({ id: sl.id, name: sl.name, n: stock.filter((it, i) => !gone.includes(i) && sl.cats.includes(BLOCKS[it.block].cat)).length })), { id: 'warp', name: 'Warp core' }, { id: 'sell', name: 'Sell parts', n: G.parts.length }];
   if (!shelves.some(x => x.id === outfitSlot)) outfitSlot = 'weapon';
-  box.append(el('div', { class: 'tabs st-sub' }, ...shelves.map(x => {
+  box.append(showSelected(el('div', { class: 'tabs st-sub' }, ...shelves.map(x => {
     const b = btn(x.name, () => { outfitSlot = x.id; S.render(); }, x.id === outfitSlot ? 'on' : '');
     if (x.n) b.append(el('i', { class: 'bm-badge' }, String(x.n))); return b;
-  })));
+  }))));
   if (outfitSlot === 'warp') { warpSection(S, box); return; }
   if (outfitSlot === 'sell') { partsForSale(S, box, 1, 'The outfitter pays about a third of the list price.'); return; }
   const sl = SLOTS.find(x => x.id === outfitSlot);

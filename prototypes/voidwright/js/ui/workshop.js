@@ -3,7 +3,7 @@
 // space when a Fabricator part is fitted (out of combat; on-board fabricators make lower-tier parts only).
 // The maths lives in sim/craft.js; this file only draws it.
 
-import { el, btn, toast, fmt, panel } from './dom.js';
+import { el, btn, toast, fmt, panel, showSelected } from './dom.js';
 import { itemCard, SLOTS, rarityColor } from './items.js';
 import { BLOCKS } from '../data/blocks.js';
 import { DRONES } from '../data/drones.js';
@@ -28,7 +28,7 @@ export function drawWorkshop(box, ctx) {
   const tabs = [['craft', 'Craft parts'], ['drones', 'Build drones'], ['reroll', 'Re-roll a bonus'], ['caches', `Sealed caches${(G.caches || []).length ? ` (${G.caches.length})` : ''}`]];
   const shown = tabs.filter(([id]) => ctx.station || id === 'craft' || id === 'drones');
   if (!shown.some(([id]) => id === sub)) sub = 'craft';
-  box.append(el('div', { class: 'tabs st-sub' }, ...shown.map(([id, label]) => btn(label, () => { sub = id; ctx.render(); }, id === sub ? 'on' : ''))));
+  box.append(showSelected(el('div', { class: 'tabs st-sub' }, ...shown.map(([id, label]) => btn(label, () => { sub = id; ctx.render(); }, id === sub ? 'on' : '')))));
   if (sub === 'craft') craftTab(box, ctx);
   else if (sub === 'drones') droneTab(box, ctx);
   else if (sub === 'reroll') rerollTab(box, ctx);
@@ -63,7 +63,7 @@ function landed(ctx, it, what) {
 function craftTab(box, ctx) {
   const { G } = ctx;
   box.append(el('h3', { class: 'st-h' }, 'Craft parts from ore'), el('p', { class: 'hint' }, `Parts here are made from structural and energy ore of their tier; computing parts need exotic ore. Bonuses are rolled like loot.${ctx.edge ? ' This fabricator adds better odds.' : ''}`));
-  box.append(el('div', { class: 'tabs st-sub' }, ...SLOTS.map(sl => btn(sl.name, () => { slot = sl.id; ctx.render(); }, sl.id === slot ? 'on' : ''))));
+  box.append(showSelected(el('div', { class: 'tabs st-sub' }, ...SLOTS.map(sl => btn(sl.name, () => { slot = sl.id; ctx.render(); }, sl.id === slot ? 'on' : '')))));
   const sl = SLOTS.find(x => x.id === slot);
   const list = Object.values(BLOCKS).filter(d => craftable(d) && sl.cats.includes(d.cat) && d.tier <= ctx.tierCap && (d.size || 1) <= ctx.sizeCap)
     .sort((a, b) => a.tier - b.tier || (a.size || 1) - (b.size || 1) || a.name.localeCompare(b.name));

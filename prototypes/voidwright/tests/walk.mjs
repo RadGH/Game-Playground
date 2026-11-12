@@ -37,7 +37,7 @@ export default {
     { name: 'fly', open: async page => {
       await page.getByRole('button', { name: 'Launch' }).click();
       await page.waitForFunction(() => window.gameEye.state().mode === 'fly');
-      await page.evaluate(() => { const G = app.G; for (const k of ['market', 'outfitter', 'shipyard', 'refinery', 'repair', 'crew', 'insurance', 'drones', 'lab', 'salvage', 'bounty', 'missions', 'blackmarket', 'build', 'galaxy']) G.unlocked[k] = true; G.credits = 50000; });
+      await page.evaluate(() => { const G = app.G; for (const k of ['market', 'outfitter', 'shipyard', 'refinery', 'repair', 'crew', 'insurance', 'drones', 'lab', 'salvage', 'bounty', 'missions', 'blackmarket', 'build', 'galaxy', 'workshop', 'mercs', 'colonies']) G.unlocked[k] = true; for (const m of ['rock', 'ferrite', 'carbon', 'quartz']) G.cargo[m] = 40; G.credits = 50000; });
     } },
     { name: 'menu', open: p => p.click('#btn-menu'), close: toFly },
     viaMenu('goals', 'Goals'),
@@ -46,12 +46,15 @@ export default {
     { ...viaMenu('report-bug', 'Report a bug'), close: async page => { await page.getByRole('button', { name: 'Cancel' }).click(); await toFly(page); } },
     viaMenu('whats-new', "What's new", '.wn-modal'),
     holdTab('Parts'), holdTab('Cargo'), holdTab('Drones'), holdTab('Ships'), holdTab('Factions'), holdTab('Finds'),
+    viaMenu('upgrades', 'Ship upgrades'),
     { name: 'local-map', open: p => p.keyboard.press('n'), close: toFly },
     { name: 'star-map', open: p => p.keyboard.press('m'), close: toFly },
     { name: 'build', open: async page => {
       await page.evaluate(() => { app.P.lastHit = -99; app.w.combatT = -99; });
       await page.keyboard.press('b'); await page.waitForFunction(() => window.gameEye.state().mode === 'build');
-    }, close: async page => { await page.getByRole('button', { name: 'Cancel' }).click(); await page.waitForFunction(() => window.gameEye.state().mode === 'fly'); } },
+    } },
+    { name: 'build-weapons', open: p => p.evaluate(() => app.buildUI.tab('weapon')) },
+    { name: 'build-drones', open: p => p.evaluate(() => app.buildUI.tab('drone')), close: async page => { await page.getByRole('button', { name: 'Cancel' }).click(); await page.waitForFunction(() => window.gameEye.state().mode === 'fly'); } },
     { name: 'docked', open: async page => {
       await page.evaluate(() => { const st = app.w.stations[0]; app.P.x = st.x + st.r + 150; app.P.y = st.y; app.P.vx = app.P.vy = 0; app.P.grace = 0; });
       await page.waitForTimeout(300); await page.keyboard.press('e');
@@ -59,7 +62,9 @@ export default {
     } },
     shop('market', 'Market'), shop('outfitter', 'Outfitter'), shop('shipyard', 'Shipyard'), shop('refinery', 'Refinery'),
     shop('repair', 'Repairs'), shop('crew', 'Crew hall'), shop('insurance', 'Insurance'), shop('drones', 'Drone shop'),
-    shop('lab', 'Research lab'), shop('salvage', 'Salvage yard'), shop('missions', 'Missions'),
+    shop('lab', 'Research lab'), shop('salvage', 'Salvage yard'), shop('missions', 'Missions'), shop('workshop', 'Workshop'),
+    { name: 'workshop-drones', open: p => p.locator('.st-sub button', { hasText: 'Build drones' }).click() },
+    { name: 'workshop-caches', open: async p => { await p.evaluate(() => { app.G.caches.push({ tier: 1 }); }); await p.locator('.st-sub button', { hasText: 'Re-roll a bonus' }).click(); await p.locator('.st-sub button', { hasText: 'Sealed caches' }).click(); } },
     { name: 'undocked', open: async page => { await page.getByRole('button', { name: 'Undock' }).click(); await page.waitForFunction(() => window.gameEye.state().mode === 'fly'); } },
     // expansion (sim/mercs.js, sim/colony.js): the Mercenaries board + details, founding an outpost, its screen, the maps
     // (each step clears hostiles first and gives a long safe-launch, so a roaming pack cannot end the walk)

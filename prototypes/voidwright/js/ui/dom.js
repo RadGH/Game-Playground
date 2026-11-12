@@ -65,3 +65,6 @@ export function tip(target, html) {
   target.addEventListener('mouseleave', () => { tipEl?.remove(); tipEl = null; });
 }
 export const clearTip = () => { tipEl?.remove(); tipEl = null; };
+
+/** A sideways row of tabs on a phone: keep the selected one in view after a redraw. */
+export function showSelected(row) { requestAnimationFrame(() => { const on = row.querySelector('.on'); if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - 16); }); return row; }

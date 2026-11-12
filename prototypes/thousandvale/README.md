@@ -2,6 +2,8 @@
 
 > **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh thousandvale` from the playground and fix what it finds — game-lint (on 2026-11-11: 1 raw-decimal, 11 browser-tooltip, 12 browser-popup, 16 banned-name, 2 muster, 1 no-whats-new), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; none yet). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `thousandvale` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass.
 
+> **Ask the owner when this game is next worked on:** `model-library/` has 12 Meshy-made rigged + animated enemy models (goblins, skeletons, zombie, orc, ogre, bandits — the Road Brigand look —, cultist — Sky Cultist —, lizardfolk) that could replace Thousandvale monsters. Owner 2026-11-11: plan for it, but do not put them in until he decides.
+
 The full spec is `docs/PLAN.md`; the history is `docs/CHANGELOG.md`; read `docs/ON-HOLD.md` first when work resumes.
 
 ## Project history (moved from playground CLAUDE.md, 2026-11-11)

@@ -43,7 +43,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `lingo/` | Text language: templates, lexicon, traits, memory (`MEMORY.md`), scene awareness, relationships (`RELATIONS.md`) |
 | `avatar-2d/` | SVG paper-doll builder; `js/parts/chibi2-parts.js` registers every Chibi 2 part id |
 | `avatar-3d/` | Three.js characters (Chibi 2/2.5 — read `CHIBI2.md`), creatures, spell effects, vehicles + catalog, mounts |
-| `avatar-3d/chibi3`, `chibi4/`, `kestrel/` | Character-system trials (on hold / in trial) — `CHIBI3.md`, `chibi4/README.md`, `kestrel/README.md` |
+| `avatar-3d/chibi3`, `chibi4/`, `kestrel/` | Character-system trials (on hold / in trial) — `CHIBI3.md`, `chibi4/README.md`, `kestrel/README.md`. Kestrel's Meshy male/female are NOT for games (owner 2026-11-11) |
 | `namegen/` | Name Forge: per-race languages and names for people, places, artifacts |
 | `items/` | Item Vault: tagged item catalog, materials, loot roller |
 | `library/` | Blueprint library (characters, npcs, items, parties, enemies) + sync to Claude |
@@ -56,6 +56,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `proctown/` | Procedural towns (streets from cuts, cultures, building kit, prop kit) |
 | `highdef-3d/` | High-detail outdoor world in plain three.js (lighting, grass, post effects) |
 | `armory/` | Review page for every wearable/holdable Chibi 2 model |
+| `model-library/` | Meshy-made rigged + animated enemy models (goblins, skeletons, orc, ogre, bandits…) with their Codex sheets and prompts — **no game uses them yet: remind the owner when Thousandvale or Rogueloot is worked on; he decides** |
 | `combined/` | Two full characters talking in one 3D scene |
 
 ## Prototypes (games)

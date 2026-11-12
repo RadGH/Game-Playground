@@ -1,0 +1,258 @@
+{
+ "_doc": "Every Meshy job the Model Library paid for (rebuilt from runs/ by tools/sync.py).",
+ "total": 630,
+ "tasks": [
+  {
+   "model": "goblin_warrior",
+   "step": "model",
+   "credits": 30,
+   "task_id": "01a1cd10-3718-7540-af69-4945639d9430"
+  },
+  {
+   "model": "goblin_warrior",
+   "step": "rig",
+   "credits": 5,
+   "task_id": "01a1cd13-62af-70bc-8242-230a487ea5e9"
+  },
+  {
+   "model": "goblin_warrior",
+   "step": "anim",
+   "credits": 18,
+   "task_id": "01a1cd13-c434-7585-871b-4409ad8aaffc"
+  },
+  {
+   "model": "goblin_shaman",
+   "step": "model",
+   "credits": 30,
+   "task_id": "01a1cd17-3443-73b3-a704-f584fe4a960f"
+  },
+  {
+   "model": "goblin_shaman",
+   "step": "rig",
+   "credits": 5,
+   "task_id": "01a1cd1b-3cfc-736b-b295-8848083a9eab"
+  },
+  {
+   "model": "goblin_shaman",
+   "step": "anim",
+   "credits": 15,
+   "task_id": "01a1cd1b-9fe2-7253-8608-aa774bb66007"
+  },
+  {
+   "model": "goblin_shaman",
+   "step": "anim2",
+   "credits": 3,
+   "task_id": "01a1cd30-20a9-7392-abd2-62ac84f040d5"
+  },
+  {
+   "model": "goblin_guard",
+   "step": "model",
+   "credits": 30,
+   "task_id": "01a1cd17-3442-719e-a369-38fbdf192284"
+  },
+  {
+   "model": "goblin_guard",
+   "step": "rig",
+   "credits": 5,
+   "task_id": "01a1cd1b-166c-733b-a2a9-c18870da7602"
+  },
+  {
+   "model": "goblin_guard",
+   "step": "anim",
+   "credits": 18,
+   "task_id": "01a1cd1b-7705-75b5-a1d3-1f2de3257dcf"
+  },
+  {
+   "model": "skeleton_warrior",
+   "step": "model",
+   "credits": 30,
+   "task_id": "01a1cd17-3443-7667-85de-90d72ce064f9"
+  },
+  {
+   "model": "skeleton_warrior",
+   "step": "rig",
+   "credits": 5,
+   "task_id": "01a1cd1a-c657-75fe-9b30-7e704a4468de"
+  },
+  {
+   "model": "skeleton_warrior",
+   "step": "anim",
+   "credits": 18,
+   "task_id": "01a1cd1b-26e9-773e-bdb9-d2fafd875179"
+  },
+  {
+   "model": "skeleton_archer",
+   "step": "model",
+   "credits": 30,
+   "task_id": "01a1cd1c-bf63-739d-a854-c920cc813dd4"
+  },
+  {
+   "model": "skeleton_archer",
+   "step": "rig",
+   "credits": 5,
+   "task_id": "01a1cd21-61e7-7475-980e-8077fb3a5e42"
+  },
+  {
+   "model": "skeleton_archer",
+   "step": "anim",
+   "credits": 12,
+   "task_id": "01a1cd21-d66e-7358-ab8f-124313bc50e5"
+  },
+  {
+   "model": "skeleton_archer",
+   "step": "anim2",
+   "credits": 3,
+   "task_id": "01a1cd30-5017-7707-bbe1-063a54f62547"
+  },
+  {
+   "model": "zombie",
+   "step": "model",
+   "credits": 30,
+   "task_id": "01a1cd1c-fa81-72b6-bce0-bd55b6b38ae6"
+  },
+  {
+   "model": "zombie",
+   "step": "rig",
+   "credits": 5,
+   "task_id": "01a1cd21-4c02-7265-911a-51fecf859574"
+  },
+  {
+   "model": "zombie",
+   "step": "anim",
+   "credits": 18,
+   "task_id": "01a1cd21-af19-771a-aa44-796754b646ea"
+  },
+  {
+   "model": "orc_warrior",
+   "step": "model",
+   "credits": 30,
+   "task_id": "01a1cd1d-11ac-7566-82bd-1d239e0517a8"
+  },
+  {
+   "model": "orc_warrior",
+   "step": "rig",
+   "credits": 5,
+   "task_id": "01a1cd21-b849-774e-b255-10f4be3d66a9"
+  },
+  {
+   "model": "orc_warrior",
+   "step": "anim",
+   "credits": 18,
+   "task_id": "01a1cd22-459e-726f-ab5a-63b98e617154"
+  },
+  {
+   "model": "ogre",
+   "step": "model",
+   "credits": 30,
+   "task_id": "01a1cd24-35df-7405-9618-ef4e4bc93b40"
+  },
+  {
+   "model": "ogre",
+   "step": "rig",
+   "credits": 5,
+   "task_id": "01a1cd27-0eb1-71bc-9db6-d39bba5c76fd"
+  },
+  {
+   "model": "ogre",
+   "step": "anim",
+   "credits": 15,
+   "task_id": "01a1cd27-7bf2-74e4-9895-e8521d0205d0"
+  },
+  {
+   "model": "ogre",
+   "step": "anim2",
+   "credits": 3,
+   "task_id": "01a1cd30-7e0b-708b-82c1-1ac323c97fb4"
+  },
+  {
+   "model": "bandit",
+   "step": "model",
+   "credits": 30,
+   "task_id": "01a1cd24-6ff8-7262-96d1-0ca472e3abff"
+  },
+  {
+   "model": "bandit",
+   "step": "rig",
+   "credits": 5,
+   "task_id": "01a1cd27-0372-7105-8ce8-795cd85406a3"
+  },
+  {
+   "model": "bandit",
+   "step": "anim",
+   "credits": 18,
+   "task_id": "01a1cd27-65ce-728c-984a-ced0b9db2c13"
+  },
+  {
+   "model": "bandit_archer",
+   "step": "model",
+   "credits": 30,
+   "task_id": "01a1cd19-43f7-7153-b722-ba9aa8a73d9f"
+  },
+  {
+   "model": "bandit_archer",
+   "step": "rig",
+   "credits": 5,
+   "task_id": "01a1cd1c-0612-73b9-b603-5d074e9903e7"
+  },
+  {
+   "model": "bandit_archer",
+   "step": "anim",
+   "credits": 12,
+   "task_id": "01a1cd1c-6407-773f-8f6c-fcf8d7a12828"
+  },
+  {
+   "model": "bandit_archer",
+   "step": "anim2",
+   "credits": 3,
+   "task_id": "01a1cd30-ae7c-7154-a469-66802b165b5d"
+  },
+  {
+   "model": "cultist",
+   "step": "model",
+   "credits": 30,
+   "task_id": "01a1cd24-a18b-7669-b4bc-08160fd5b362"
+  },
+  {
+   "model": "cultist",
+   "step": "rig",
+   "credits": 5,
+   "task_id": "01a1cd28-0b3d-779f-a3cc-b6b41d80bec8"
+  },
+  {
+   "model": "cultist",
+   "step": "anim",
+   "credits": 15,
+   "task_id": "01a1cd28-6a70-7205-a0c7-19af449625f5"
+  },
+  {
+   "model": "cultist",
+   "step": "anim2",
+   "credits": 3,
+   "task_id": "01a1cd30-df67-7516-8af9-332ec83df0f3"
+  },
+  {
+   "model": "lizardfolk",
+   "step": "model",
+   "credits": 30,
+   "task_id": "01a1cd28-d03f-754b-a4f8-eb08f8c3cb57"
+  },
+  {
+   "model": "lizardfolk",
+   "step": "rig",
+   "credits": 5,
+   "task_id": "01a1cd2c-00aa-77b4-bc8b-54613fdbb287"
+  },
+  {
+   "model": "lizardfolk",
+   "step": "anim",
+   "credits": 15,
+   "task_id": "01a1cd2c-6b90-717f-9e44-8dc687008a49"
+  },
+  {
+   "model": "lizardfolk",
+   "step": "anim2",
+   "credits": 3,
+   "task_id": "01a1cd31-0c87-7430-9767-79af4b6b212e"
+  }
+ ]
+}

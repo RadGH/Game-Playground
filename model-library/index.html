@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Library</title>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/tooltip.css">
+<link rel="stylesheet" href="css/library.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../">← Playground</a>
+  <h1>Model Library</h1>
+  <p class="muted">Enemy models made with Meshy from Codex reference sheets, rigged and animated. None is used by a game yet.</p>
+  <div class="filters" id="filters"></div>
+</header>
+<main class="layout">
+  <section class="grid" id="grid" aria-label="Models"></section>
+  <section class="detail" id="detail" hidden>
+    <div class="stage-wrap">
+      <canvas id="stage"></canvas>
+      <div class="stage-bar">
+        <div class="clips" id="clips"></div>
+        <div class="stage-tools">
+          <label><input type="checkbox" id="turn" checked> Turn</label>
+          <label><input type="checkbox" id="wire"> Wireframe</label>
+          <label><input type="checkbox" id="grid-floor" checked> Floor grid</label>
+        </div>
+      </div>
+    </div>
+    <div class="info" id="info"></div>
+  </section>
+</main>
+<script type="module" src="js/library.js"></script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # Kestrel — the next character system (trial)
 
+> **Not for games (owner 2026-11-11):** the Meshy male/female bodies made here are a trial only and must not be used in any game. Enemy models made the same way live in `model-library/`.
+
 **Codename Kestrel** (started 2026-10-27). The owner's brief: a modular character like Chibi 2.5, but with realistic
 proportions (~7 heads tall) and more detail, still low-poly enough for phones, and easy to swap into the old games.
 The owner's design is `ref/source/owner-mockup.png`: male and female base bodies in charcoal underwear, six

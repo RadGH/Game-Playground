@@ -4,6 +4,7 @@
 import { panel, el, btn, toast, fmt } from './dom.js';
 import { FACTIONS } from '../data/factions.js';
 import { STAR_KINDS, traitWords, warpCore, canWarpTo, coreFor } from '../sim/galaxy.js';
+const SERVICE_NAMES = { market: 'Market', outfitter: 'Outfitter', shipyard: 'Shipyard', refinery: 'Refinery', repair: 'Repairs', crew: 'Crew hall', insurance: 'Insurance', drones: 'Drone shop', lab: 'Research lab', salvage: 'Salvage yard', bounty: 'Bounty board', blackmarket: 'Black market', workshop: 'Workshop', mercs: 'Mercenaries', missions: 'Missions' };
 
 const tierColor = t => t >= 8 ? '#ff3b5c' : t >= 6 ? '#ff7a3a' : t >= 4 ? '#ffc45a' : t >= 2 ? '#9fe870' : '#5fd8ff';
 
@@ -71,7 +72,9 @@ export function openGalaxy(app) {
     info.append(
       el('h3', { style: `color:${tierColor(s.tier)}` }, `${s.name}`),
       el('div', {}, `Danger ${s.tier} · ${F.name}`, el('span', { class: rep < 0 ? 'bad' : 'good' }, ` (you: ${rep})`)),
-      el('div', { class: 'hint' }, s.station === 'trade' ? `Station: ${s.shops.length} services` : s.station === 'pirate' ? 'Corsair den (black market)' : s.station === 'hive' ? 'Alien hive — no docking' : 'No station'),
+      el('div', { class: 'hint' }, s.station === 'trade' ? 'Trade station' : s.station === 'pirate' ? 'Corsair den (black market)' : s.station === 'hive' ? 'Alien hive — no docking' : 'No station'),
+      // play-test #29: what you can do there, not just how many services
+      (s.station === 'trade' || s.station === 'pirate') && s.shops?.length ? el('div', { class: 'gx-svc' }, ...s.shops.filter(x => x !== 'blackmarket' || s.station === 'pirate').map(id => el('span', { class: 'chip' + (app.G.unlocked[id] === false || !app.G.unlocked[id] ? ' dim' : '') }, SERVICE_NAMES[id] || id))) : '',
       el('div', { class: 'hint' }, `${s.planets} planet${s.planets > 1 ? 's' : ''}, ${s.belts} asteroid belt${s.belts > 1 ? 's' : ''}${s.features.includes('derelict') ? ', a derelict' : ''}${s.features.includes('beacon') ? ', a distress signal' : ''}${s.features.includes('pirateBase') ? ', an enemy stronghold' : ''}${s.features.includes('claimable') ? ', a rich field' : ''}`),
       boss ? el('div', { class: 'bad' }, `Rumour: ${boss.name} (${boss.cls}) is here.`) : '',
     );

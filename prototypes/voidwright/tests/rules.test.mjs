@@ -6,7 +6,7 @@ import { createGrid, place, remove, components, gridToJSON, gridFromJSON, gridFr
 import { makeBody, recompute, splitOff, resetIds } from '../js/sim/ship.js';
 import { BLOCKS } from '../js/data/blocks.js';
 import { ALL_WEAPONS, dps } from '../js/data/weapons.js';
-import { ARMOR, armorDamage, DAMAGE_IDS, MATERIALS } from '../js/data/types.js';
+import { ARMOR, armorDamage, DAMAGE_IDS, MATERIALS, MAT_ROLES } from '../js/data/types.js';
 import { FACTIONS } from '../js/data/factions.js';
 import { PREMADES, CLASSES } from '../js/data/hulls.js';
 import { DRONES } from '../js/data/drones.js';
@@ -86,7 +86,7 @@ test('armour: plate shrugs off small hits, heavy hits go through; materials favo
 test('faction weapon pools and drops all exist', () => {
   for (const [id, F] of Object.entries(FACTIONS)) {
     for (const k of ['s', 'm', 'l']) for (const w of F.style.weapons[k]) assert.ok(ALL_WEAPONS[w], `${id} ${w}`);
-    for (const m of F.drops) assert.ok(MATERIALS[m], `${id} drop ${m}`);
+    for (const m of F.drops) assert.ok(MAT_ROLES[m], `${id} drop role ${m}`);
     for (const a of F.style.armor) assert.ok(ARMOR[a] && BLOCKS[a], `${id} armour ${a}`);
     for (const r of F.rivals) assert.ok(FACTIONS[r]);
   }
@@ -208,12 +208,16 @@ test('economy: buying raises the price, selling lowers it; recipes use real thin
 
 test('quests: no goal is locked behind its own reward (the star map was)', () => {
   // what each goal needs open before you can do it
-  const NEEDS = { sell: ['market'], build: ['build'], jump: ['galaxy'], trade: ['market'], drones: ['drones'], corvette: ['shipyard'], frigate: ['shipyard'], cruiser: ['shipyard'], dread: ['shipyard'], alien: ['loot'] };
+  const NEEDS = { sell: ['market'], build: ['build'], jump: ['galaxy'], trade: ['market'], drones: ['drones'], craft: ['fabricator'], mission: ['missions'], colony: ['colonies'], merc: ['mercs'], grow: ['shipyard'], frigate: ['shipyard'], cruiser: ['shipyard'], dread: ['shipyard'], alien: ['loot'] };
   const open = new Set();
   for (const ch of CHAPTERS) {
-    for (const f of NEEDS[ch.id] || []) assert.ok(open.has(f), `"${ch.title}" needs ${f}, which is not unlocked before it`);
+    for (const f of NEEDS[ch.id] || []) assert.ok(open.has(f) || open.has('ALL'), `"${ch.title}" needs ${f}, which is not unlocked before it`);
     for (const u of ch.unlock) open.add(u);
   }
+  // play-test #27: finishing "Further out" opens everything, and "Hook, line" is gone
+  assert.ok(!CHAPTERS.some(c => c.id === 'harpoon'));
+  { const G2 = newGame({ seed: 5 }); for (const ch of CHAPTERS.slice(0, 5)) G2.quest.done.push(ch.id); G2.quest.chapter = 5; G2.stats.jumps = 1; checkQuests(G2);
+    for (const k of Object.keys(UNLOCK_NAMES)) assert.ok(G2.unlocked[k], `ALL opens ${k}`); }
   // an old save sitting on "Further out" without the map gets it back on load
   const G = newGame({ seed: 4 });
   for (const ch of CHAPTERS.slice(0, 5)) G.quest.done.push(ch.id);

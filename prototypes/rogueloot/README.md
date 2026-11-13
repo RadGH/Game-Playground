@@ -79,6 +79,15 @@ Credits button. Add a row whenever something made by someone else comes in (ruli
   `js/client/zone-view.js` draws it from the same samplers. Prop kinds: `js/world/props.js` (collision radius) +
   `js/client/prop-meshes.js` (mesh); a test fails if the two lists differ.
 - `node tools/zone-check.mjs [id]`: everything reachable from the start, no unknown props, a start marker.
+- **Early-game ramp (owner 2026-11-13: more 1v1 fights early, swarms and group fights a few levels later).**
+  `data/balance.json groups`, read by `js/sim/spawn.js rampGroup`, keyed by the spawn MARKER's level: a group is at
+  most 1 monster at level 1, 2 at levels 2-3 (and most of those are cut to one by `soloChance`), 3 at level 4, 4 at 5,
+  5 at 6, the table's full roll from 7. A swarm marker below `swarmMinLevel` (5) spawns only that cap of its swarm;
+  a champion stands alone up to level 3; pinned `pack` arrays keep their size up to the cap (the early zones' pinned
+  packs were cut to it by hand). Nothing is lost: each monster the cap trims off is placed as its own single 11-18 m
+  from the marker in the open (`placeStray`: a clear line back to the marker, 10 m from other strays and markers,
+  never on the start), so a zone keeps its monster count and XP and the ~30 min a level pace holds. Tests:
+  `tests/sim/spawn.test.js`.
 - **Editor:** `editor.html` (`http://<LAN IP>:8581/prototypes/rogueloot/editor.html`). Tools 1-9 (select, prop, paint,
   hill, water, cliff, scatter, spawn, patrol, chest, marker), right-drag pans, wheel zooms, Enter finishes a shape,
   Ctrl+Z/Y, Delete, R turns a prop. **Save** writes the file through the DEV server only (`POST /editor/save`,

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createWorld, addPlayer, act, step, snapshot, DT } from '../../js/sim/world.js';
 import { loadContent } from '../../js/sim/content.js';
 import { makeFoe } from '../../js/sim/actors.js';
+import { giveXp } from '../../js/sim/fight.js';
 import { newCharacter, gainXp } from '../../js/rules/character.js';
 import { xpAtLevel } from '../../js/rules/progression.js';
 import { atRank, rankOf, costOf } from '../../js/sim/skills.js';
@@ -20,22 +21,34 @@ test('every Path skill uses only the engine vocabulary and its prerequisites exi
   for (const s of Object.values(content.skills)) { walk(s.effects); for (const p of s.prereq || []) assert.ok(content.skills[p], `${s.id} needs ${p}`); }
   assert.equal(Object.keys(content.paths).length, 4);
 });
-test('a Path is chosen at level 3, not before, and grants its starters', () => {
+test('a class is chosen once (at creation, or before playing on an old save); its skills open by level', () => {
   const w = createWorld({ seed: 1, content, area: area() });
-  const p = addPlayer(w, 'p', atLevel(2)); assert.match(act(w, 'p', { do: 'path', path: 'fighter' }).err, /level 3/);
-  const q = addPlayer(w, 'q', atLevel(3)); assert.ok(act(w, 'q', { do: 'path', path: 'fighter' }).ok);
-  for (const id of content.paths.fighter.starter) assert.equal(q.char.skills[id], 1);
+  const q = addPlayer(w, 'q', atLevel(1)); assert.ok(act(w, 'q', { do: 'path', path: 'fighter' }).ok);
   assert.equal(q.res, 'rage'); assert.ok(act(w, 'q', { do: 'path', path: 'mage' }).err);
-  void p;
+  for (const id of content.paths.fighter.starter) { assert.equal(rankOf(q.char, content.skills[id]), 1, id); assert.ok(q.char.bar.includes(id), id + ' on the bar'); }
+  const later = Object.values(content.skills).find(s => s.owner === 'fighter' && s.kind === 'active' && s.reqLevel > 1);
+  assert.equal(rankOf(q.char, later), 0, 'not open yet');
+  assert.equal(rankOf({ ...q.char, level: later.reqLevel }, later), 1, 'opens at its level');
+  assert.equal(rankOf({ ...q.char, level: later.reqLevel + 4 }, later), Math.min(later.maxRank, 3), 'a rank every 2 levels');
 });
-test('learning spends a point and follows level gates and prerequisites', () => {
-  const w = createWorld({ seed: 2, content, area: area() }); const p = addPlayer(w, 'p', atLevel(5));
-  act(w, 'p', { do: 'path', path: 'mage' });
-  const late = Object.values(content.skills).find(s => s.owner === 'mage' && s.reqLevel > 5);
-  assert.match(act(w, 'p', { do: 'learn', skill: late.id }).err, /Needs level|first/);
-  const pts = p.char.skillPoints; assert.ok(act(w, 'p', { do: 'learn', skill: 'mage_firebolt' }).ok);
-  assert.equal(p.char.skillPoints, pts - 1); assert.equal(p.char.skills.mage_firebolt, 2);
-  assert.match(act(w, 'p', { do: 'learn', skill: 'fighter_rend' }).err, /another Path/);
+test('levelling up opens skills by itself and puts them on a free bar slot', () => {
+  const w = createWorld({ seed: 1, content, area: area() });
+  const p = addPlayer(w, 'p', newCharacter({ path: 'mage', bar: ['mage_firebolt', 'mage_frost_ring', null, null, null, null] }));
+  const at2 = Object.values(content.skills).filter(s => s.owner === 'mage' && s.kind === 'active' && !s.autoAttack && s.reqLevel === 2);
+  giveXp(w, p, xpAtLevel(2));
+  for (const s of at2) assert.ok(p.char.bar.includes(s.id), s.id);
+  if (at2.length) assert.ok(snapshot(w).events.some(e => e.k === 'unlock' && e.ids.includes(at2[0].id)));
+});
+test('talent points buy talents only, following rows, prerequisites, ranks and `when`', () => {
+  const w = createWorld({ seed: 2, content, area: area() }); const p = addPlayer(w, 'p', { ...atLevel(5), path: 'mage' });
+  assert.match(act(w, 'p', { do: 'learn', skill: 'mage_firebolt' }).err, /by themselves/);
+  const T = Object.values(content.skills).filter(s => s.owner === 'mage' && ['passive', 'synergy', 'talent'].includes(s.kind));
+  const late = T.find(s => s.reqLevel > 5); if (late) assert.match(act(w, 'p', { do: 'learn', skill: late.id }).err, /Needs level|first|specialization/);
+  const first = T.find(s => s.reqLevel <= 5 && !(s.prereq || []).length && !s.when);
+  const pts = p.char.skillPoints; assert.ok(act(w, 'p', { do: 'learn', skill: first.id }).ok);
+  assert.equal(p.char.skillPoints, pts - 1); assert.equal(p.char.skills[first.id], 1);
+  const ft = Object.values(content.skills).find(s => s.owner === 'fighter' && ['passive', 'synergy', 'talent'].includes(s.kind));
+  assert.match(act(w, 'p', { do: 'learn', skill: ft.id }).err, /another class/);
 });
 for (const path of ['fighter', 'rogue', 'mage', 'healer']) test(`${path}: every active skill fires without error against a pack`, () => {
   const w = createWorld({ seed: 3, content, area: area() });
@@ -78,15 +91,14 @@ test('ranks scale effects and costs; synergies raise their skill', () => {
 for (const spec of ['vanguard', 'ranger', 'pyromancer', 'cleric', 'paladin', 'spellblade', 'knight', 'assassin', 'frostbinder', 'stormcaller', 'oracle', 'swashbuckler', 'necromancer', 'warlock', 'druid', 'weaponmaster', 'reckoner', 'dusk_priest', 'bard', 'wyrmblood', 'tinker', 'chronomancer', 'spirit_speaker', 'hexbreaker', 'monk', 'runesmith', 'scavenger', 'starcaller', 'sorcerer', 'enchanter', 'shade_dancer']) test(`spec ${spec}: picked at 10, every active fires`, () => {
   const S = content.specs[spec]; if (!S) return;
   const w = createWorld({ seed: 11, content, area: area() });
-  const ch = atLevel(12); ch.path = S.paths[0];
+  const ch = atLevel(20); ch.path = S.paths[0];
   const p = addPlayer(w, 'p', ch); assert.ok(act(w, 'p', { do: 'spec', spec }).ok);
-  for (const id of S.starter || []) assert.equal(p.char.skills[id], 1);
   const all = Object.values(content.skills).filter(s => s.owner === spec); assert.ok(all.length >= 20, `${all.length} skills`);
   p.char.skills = Object.fromEntries(all.map(s => [s.id, s.maxRank || 1])); p.hp = p.maxHp = 1e6; p.mana = p.maxMana = 1e5;
-  const ally = addPlayer(w, 'a', atLevel(12)); ally.x = 2; ally.hp = 10;
-  for (const s of all.filter(s => s.kind === 'active')) {
+  const ally = addPlayer(w, 'a', atLevel(20)); ally.x = 2; ally.hp = 10;
+  for (const s of all.filter(s => s.kind === 'active' && !s.stanceOnly)) {
     for (const f of [...w.foes.values()]) w.foes.delete(f.id);
-    const foes = [0, 1, 2].map(i => makeFoe(w, brute, 12, 1.6 + i * 0.6, (i - 1) * 1.2, { pack: 'k' }));
+    const foes = [0, 1, 2].map(i => makeFoe(w, brute, 20, 1.6 + i * 0.6, (i - 1) * 1.2, { pack: 'k' }));
     p.fx = []; p.cast = null; p.gcdUntil = 0; p.cds = {}; p.rage = 100; p.energy = 100; p.mana = 1e5; p.x = 0; p.z = 0; p.dead = false;
     if (s.weaponOnly === 'ranged') p.weapon = { ...p.weapon, ranged: true, reach: 24 };        // the Reckoner's crossbow shots
     const r = act(w, 'p', { do: 'use', skill: s.id, target: s.target === 'ally' ? 'a' : foes[0].id, at: { x: 2, z: 0 } });
@@ -129,19 +141,20 @@ test('bolts chain, decoys stay, links share hits', () => {
   assert.ok(act(w, 'k', { do: 'use', skill: 'kni_sworn_guard', target: 'f' }).ok);
   assert.ok(fr.fx.some(f => f.kind === 'link'));
 });
-test('changing spec at the trainer: points back, the new spec\'s starters, nothing paid twice', () => {
+test('changing spec at the trainer: every talent point back, the new spec\'s skills by level, nothing paid twice', () => {
   const w = createWorld({ seed: 41, content, area: { ...area(), markers: [{ kind: 'npc', id: 'trainer', x: 0, z: 0 }] } });
   const ch = atLevel(14); ch.path = 'fighter'; ch.gold = 1e6;
   const p = addPlayer(w, 'p', ch);
   assert.ok(act(w, 'p', { do: 'spec', spec: 'vanguard' }).ok);
   const pts = p.char.skillPoints;
-  const buy = Object.values(content.skills).find(s => s.owner === 'vanguard' && s.reqLevel <= 14 && !(s.prereq || []).length && !content.specs.vanguard.starter.includes(s.id));
+  const buy = Object.values(content.skills).find(s => s.owner === 'vanguard' && ['passive', 'synergy', 'talent'].includes(s.kind) && s.reqLevel <= 14 && !(s.prereq || []).length && !s.when);
   assert.ok(act(w, 'p', { do: 'learn', skill: buy.id }).ok);
   assert.ok(act(w, 'p', { do: 'respec', op: 'spec', spec: 'knight' }).ok);
   assert.equal(p.char.spec, 'knight');
-  assert.equal(p.char.skillPoints, pts, 'every bought point came back, the free starters did not');
-  for (const id of content.specs.knight.starter) assert.equal(p.char.skills[id], 1);
+  assert.equal(p.char.skillPoints, pts, 'every talent point came back');
   assert.ok(!Object.keys(p.char.skills).some(id => content.skills[id]?.owner === 'vanguard'));
+  const kn = Object.values(content.skills).find(s => s.owner === 'knight' && s.kind === 'active' && s.reqLevel === 10 && !s.stanceOnly);
+  assert.ok(rankOf(p.char, kn) >= 1, 'the knight skills are open');
 });
 
 // Wave 3: a stance with a bar (Druid shapes, Weaponmaster stances, Bard songs) swaps the six slots, grants what is on
@@ -214,7 +227,7 @@ test('sleep breaks on the first hit; charm turns a monster on its pack until a h
 });
 test('health costs, cooldown refunds, a random element, gambles and healing from damage', () => {
   const w = createWorld({ seed: 62, content, area: area() });
-  const wl = addPlayer(w, 'w', { ...atLevel(14), path: 'mage', spec: 'warlock', skills: { wlk_soul_pact: 1 } }); wl.hp = wl.maxHp;
+  const wl = addPlayer(w, 'w', { ...atLevel(20), path: 'mage', spec: 'warlock', skills: { wlk_soul_pact: 1 } }); wl.hp = wl.maxHp;
   assert.ok(act(w, 'w', { do: 'use', skill: 'wlk_soul_pact', target: 'w' }).ok); assert.ok(wl.hp < wl.maxHp * 0.85, 'paid in health');
   wl.hp = wl.maxHp * 0.35; wl.cds = {}; wl.gcdUntil = 0; wl.cast = null;
   assert.ok(!act(w, 'w', { do: 'use', skill: 'wlk_soul_pact', target: 'w' }).ok, 'refused when it would take you under 30%');
@@ -225,22 +238,14 @@ test('health costs, cooldown refunds, a random element, gambles and healing from
   for (let i = 0; i < 12; i++) { s.gcdUntil = 0; s.cast = null; act(w, 's', { do: 'use', skill: 'sor_wild_bolt', target: f.id }); for (let k = 0; k < 2.2 / DT; k++) { step(w); for (const e of w.events) if (e.k === 'dmg' && e.s === 's') types.add(e.ty); } f.hp = f.maxHp; }
   assert.ok(types.size >= 3, `Wild Bolt rolled ${[...types]}`);
   const d = addPlayer(w, 'd', { ...atLevel(14), path: 'healer', spec: 'dusk_priest', skills: { dsk_shadow_lance: 1 } }); d.mana = 1e5; d.x = 8;
-  const hurtFriend = addPlayer(w, 'h', atLevel(14)); hurtFriend.x = 9; hurtFriend.hp = 20; const before = hurtFriend.hp;
-  d.gcdUntil = 0; act(w, 'd', { do: 'use', skill: 'dsk_shadow_lance', target: f.id }); run(w, 3);
+  const hurtFriend = addPlayer(w, 'h', atLevel(14)); hurtFriend.x = 8; hurtFriend.z = -14; hurtFriend.hp = 20;  const before = hurtFriend.hp;
+  const f2 = makeFoe(w, brute, 14, 10, 0, { pack: 'y' }); d.gcdUntil = 0; act(w, 'd', { do: 'use', skill: 'dsk_shadow_lance', target: f2.id }); run(w, 3);
   assert.ok(hurtFriend.hp > before, 'the most hurt friend was healed from the hit');
 });
-test('a newly learned skill lands on the bar over a Wanderer skill', () => {
-  const w = createWorld({ seed: 71, content, area: area() });
-  const ch = atLevel(6); const p = addPlayer(w, 'p', ch); act(w, 'p', { do: 'path', path: 'mage' });
-  const before = [...p.char.bar];
-  const s = Object.values(content.skills).find(x => x.owner === 'mage' && x.kind === 'active' && !p.char.skills?.[x.id] && x.reqLevel <= 6 && !(x.prereq || []).length);
-  assert.ok(act(w, 'p', { do: 'learn', skill: s.id }).ok);
-  assert.ok(p.char.bar.includes(s.id), `bar ${before} -> ${p.char.bar}`);
-});
-test('a class auto-attack: learned at 4, repeats on its own from its own range, costs nothing, stays out of slots 2-7', () => {
+test('a class auto-attack: opens at 2, repeats on its own from its own range, costs nothing, stays out of slots 2-7', () => {
   const w = createWorld({ seed: 81, content, area: area() });
   const ch = atLevel(5); const p = addPlayer(w, 'p', ch); act(w, 'p', { do: 'path', path: 'mage' });
-  assert.ok(act(w, 'p', { do: 'learn', skill: 'mage_arcane_dart' }).ok);
+  assert.equal(content.skills.mage_arcane_dart.reqLevel, 2); assert.ok(rankOf(p.char, content.skills.mage_arcane_dart) >= 1);
   assert.ok(!p.char.bar.includes('mage_arcane_dart'), 'not put on the skill slots');
   const f = makeFoe(w, brute, 5, 12, 0, { pack: 'ad' }); const hp = f.hp, mana = p.mana;
   assert.ok(act(w, 'p', { do: 'use', skill: 'mage_arcane_dart', target: f.id }).ok);

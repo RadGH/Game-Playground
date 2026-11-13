@@ -35,11 +35,19 @@ test('a cast bar finishes into a bolt; moving cancels it', () => {
   run(w, 0.1); act(w, 'p', { do: 'use', skill: 'spark', target: f.id }); assert.ok(p.cast);
   setInput(w, 'p', { mx: 1, mz: 0, seq: 1 }); step(w); assert.equal(p.cast, null, 'moving cancels a cast');
 });
-test('Shove interrupts a monster cast', () => {
-  const { w, p } = arena(6); const f = makeFoe(w, FALLBACK.test_hexer, 2, 1.5, 0);
+test("a class interrupt (the Mage's Stifle) stops a monster cast", () => {
+  const w = createWorld({ seed: 6, content, area: emptyArea() }); const p = addPlayer(w, 'p', newCharacter({ name: 'T', path: 'mage' }));
+  p.char = { ...p.char, level: 3 }; p.level = 3;
+  const f = makeFoe(w, FALLBACK.test_hexer, 2, 1.5, 0);
   f.state = 'chase'; f.threat.set('p', 5); f.cast = { name: 'Cinder Bolt', ab: FALLBACK.test_hexer.abilities[0], start: 0, end: 99, interruptible: true };
-  let hit = false; for (let i = 0; i < 20 && !hit; i++) { act(w, 'p', { do: 'use', skill: 'shove', target: f.id }); step(w); if (!f.cast) hit = true; p.cds = {}; }
+  let hit = false; for (let i = 0; i < 20 && !hit; i++) { act(w, 'p', { do: 'use', skill: 'mage_stifle', target: f.id }); step(w); if (!f.cast) hit = true; p.cds = {}; p.mana = 100; }
   assert.ok(hit, 'the cast was stopped');
+});
+test('Shove is gone: no skill, no bar slot, and an old save loses it', () => {
+  assert.equal(content.skills.shove, undefined);
+  assert.ok(!newCharacter({}).bar.includes('shove'));
+  const w = createWorld({ seed: 6, content, area: emptyArea() }); const p = addPlayer(w, 'p', { ...newCharacter({ name: 'Old' }), bar: ['sure_strike', 'shove', null, null, null, null] });
+  assert.ok(!p.char.bar.includes('shove'));
 });
 test('a pack never piles into one spot', () => {
   const { w, p } = arena(7);

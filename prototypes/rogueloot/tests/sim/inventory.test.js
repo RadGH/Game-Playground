@@ -38,14 +38,17 @@ test('rares must be identified (free) before wearing', () => {
   assert.match(act(w, 'p', { do: 'equip', uid: ring.uid }).err || '', /Identify|Needs/);
   assert.ok(act(w, 'p', { do: 'identify', uid: ring.uid }).ok); assert.equal(p.char.bag[0].ided, true);
 });
-test('moving in the grid respects shapes; spending points raises the sheet', () => {
+test('every item takes one square; moving onto another swaps them; spending points raises the sheet', () => {
   const w = createWorld({ seed: 4, content, area: area() });
   const a = makeItem(D, rng, 1, { base: 'linen_robe' }); a.pos = { x: 0, y: 0 };
   const b = makeItem(D, rng, 1, { base: 'copper_ring' }); b.pos = { x: 5, y: 0 };
   const ch = gainXp({ ...newCharacter({ kit: kit() }), bag: [a, b] }, xpAtLevel(2)); delete ch.levelled;
   const p = addPlayer(w, 'p', ch);
-  assert.ok(act(w, 'p', { do: 'move', uid: b.uid, x: 1, y: 1 }).err, 'into the robe');
-  assert.ok(act(w, 'p', { do: 'move', uid: b.uid, x: 9, y: 3 }).ok);
+  assert.ok(act(w, 'p', { do: 'move', uid: b.uid, x: 1, y: 0 }).ok, 'right next to the robe: one square each');
+  assert.ok(act(w, 'p', { do: 'move', uid: b.uid, x: 0, y: 0 }).ok, 'onto the robe');
+  assert.deepEqual(p.char.bag.find(i => i.uid === b.uid).pos, { x: 0, y: 0 }); assert.deepEqual(p.char.bag.find(i => i.uid === a.uid).pos, { x: 1, y: 0 }, 'they swapped');
+  assert.ok(act(w, 'p', { do: 'move', uid: b.uid, x: 10, y: 0 }).err, 'outside the bag');
+  assert.ok(Object.values(D.bases).every(base => !base.grid), 'no item shapes left');
   const hp0 = p.maxHp; assert.ok(act(w, 'p', { do: 'spend', attr: 'vit', n: 5 }).ok); assert.ok(p.maxHp > hp0);
 });
 test('dying wears gear down by a tenth', async () => {

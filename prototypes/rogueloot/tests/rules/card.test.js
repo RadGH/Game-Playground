@@ -7,7 +7,7 @@ import '../../js/sim/world.js';
 import { loadContent } from '../../js/sim/content.js';
 import { makeItem, itemArmour } from '../../js/rules/items.js';
 import { cardStats, FOLDED } from '../../js/rules/card.js';
-import { skillText } from '../../js/client/skills-ui.js';
+import { skillText } from '../../js/rules/skill-text.js';
 import { makeRng } from '../../js/sim/rng.js';
 
 const content = loadContent(f => JSON.parse(readFileSync(new URL('../../data/' + f, import.meta.url))));

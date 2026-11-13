@@ -2,7 +2,7 @@
 // your cast bar, the action bar (desktop) / skill arc (phone, ruling 21), floating numbers, the "why not" line, and the
 // death panel. Pure DOM; main.js feeds it snapshots and wires the buttons.
 import { xpAtLevel, xpToNext } from '../rules/progression.js';
-import { RES_NAME, skillText } from './skills-ui.js';
+import { RES_NAME, skillText } from '../rules/skill-text.js';
 import { skillIcon, uiIcon, itemIcon } from './icons.js';
 import { rankOf } from '../sim/skills.js';
 import { registerTip } from '../../../../shared/tooltip.js';

@@ -116,6 +116,13 @@ export default {
       await page.locator('.mc-card button', { hasText: /ship/ }).first().click();
     } },
     { name: 'mercs-details', open: async page => { await page.locator('.mc-row button', { hasText: 'View details' }).first().click(); await page.waitForSelector('.mc-modal'); }, close: toFly },
+    // Parts hold > Ships in space (owner 2026-11-13): the mercs hired above, the pilot picker open on a hangar ship
+    { name: 'hold-ships-pilots', open: async page => {
+      await page.evaluate(() => { app.w.combatT = -99; app.openHold('ships'); });
+      await page.waitForSelector('.sh-card');
+      await page.locator('.sh-cards .sh-card button', { hasText: /pilot/ }).first().click();
+      await page.waitForSelector('.sh-pilot');
+    }, close: toFly },
     { name: 'wing-flying', open: async page => { await page.waitForTimeout(800); await page.evaluate(() => { app.cam.zoomMul = 0.6; }); await page.waitForTimeout(600); } },
     { name: 'outpost-found', open: async page => {
       await page.evaluate(safe);

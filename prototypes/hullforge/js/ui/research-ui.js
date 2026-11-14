@@ -3,7 +3,7 @@
 // The numbers live in sim/research.js.
 
 import { el, btn, panel, toast, num, credits as cr } from './dom.js';
-import { BRANCHES, NODES, NODE_BY_ID, TIER_COST, nodeCost, nodeBlock, isDone, doResearch, nodeLines, researchBonus, BONUS_WORDS } from '../sim/research.js';
+import { BRANCHES, NODES, NODE_BY_ID, TIER_COST, nodeCost, nodeBlock, isDone, doResearch, nodeLines, researchBonus, BONUS_WORDS, RP_VALUE } from '../sim/research.js';
 import { save } from '../sim/state.js';
 import { ORES, TIER_NAMES } from '../data/blocks.js';
 import { fmt } from '../../../../shared/format.js';
@@ -45,7 +45,7 @@ export function openResearch(app, redraw) {
     for (const n of NODES) {
       const p = pos(n); const st = state(n); const br = BRANCHES.find(b => b.id === n.branch);
       const b = btn('', () => { selected = n.id; draw(); }, `rs-node ${st}${selected === n.id ? ' sel' : ''}`, { style: `left:${p.x}px;top:${p.y}px;width:${NODE_W}px;height:${NODE_H}px;--bc:${br.color}`, 'data-node': n.id });
-      const c = nodeCost(n);
+      const c = nodeCost(n, G);
       b.append(el('b', {}, n.name), el('span', { class: 'rs-eff' }, nodeLines(n, f1)[0]),
         el('small', {}, st === 'done' ? 'Researched' : `${cr(c.cr)} · ${Object.entries(c.ore).map(([o, k]) => `${num(k)} ${ORES[o].name.replace(' ore', '')}`).join(' · ')}`));
       kids.push(b);
@@ -55,7 +55,7 @@ export function openResearch(app, redraw) {
   }
 
   function drawSide() {
-    const n = NODE_BY_ID[selected]; const br = BRANCHES.find(b => b.id === n.branch); const c = nodeCost(n);
+    const n = NODE_BY_ID[selected]; const br = BRANCHES.find(b => b.id === n.branch); const c = nodeCost(n, G);
     const why = nodeBlock(G, n); const done = isDone(G, n.id);
     const chip = (label, ok) => el('span', { class: 'rs-chip ' + (ok ? 'ok' : 'no') }, label);
     const box = el('div', { class: 'section rs-detail', style: `--bc:${br.color}` },
@@ -65,6 +65,7 @@ export function openResearch(app, redraw) {
       n.need?.length ? el('p', { class: 'hint' }, 'Needs: ', ...n.need.map((id, i) => [i ? ', ' : '', el('b', { class: isDone(G, id) ? 'good' : 'bad' }, NODE_BY_ID[id].name)]).flat()) : '',
       done ? el('p', { class: 'good' }, 'Researched. The bonus is already on your ship.') : el('div', { class: 'rs-cost' },
         chip(cr(c.cr), G.credits >= c.cr),
+        c.rp ? chip(`${num(c.rp)} research points (−${cr(c.crFull - c.cr)})`, true) : '',
         ...Object.entries(c.ore).map(([o, k]) => chip(`${num(k)} ${ORES[o].name} (you have ${num(G.cargo[o] || 0)})`, (G.cargo[o] || 0) >= k))),
       done ? '' : btn(why ? why : `Research ${n.name}`, () => {
         if (!doResearch(G, n.id)) return;
@@ -82,7 +83,8 @@ export function openResearch(app, redraw) {
     if (b.shopTier) lines.push(`Outfitters stock ${num(b.shopTier)} Mk higher`);
     const done = NODES.filter(n => isDone(G, n.id)).length;
     return el('div', { class: 'section' }, el('div', { class: 'row between' }, el('h3', {}, 'Your research'), el('span', { class: 'dim' }, `${num(done)} of ${num(NODES.length)}`)),
-      lines.length ? el('ul', { class: 'rs-gives' }, ...lines.map(l => el('li', {}, l))) : el('p', { class: 'hint' }, 'Nothing yet. Mk I nodes need iron ore: mine some, or keep it instead of selling it.'));
+      lines.length ? el('ul', { class: 'rs-gives' }, ...lines.map(l => el('li', {}, l))) : el('p', { class: 'hint' }, 'Nothing yet. Mk I nodes need iron ore: mine some, or keep it instead of selling it.'),
+      el('p', { class: 'hint' }, `Research points: ${num(Math.floor(G.researchPoints || 0))} — each pays ${num(RP_VALUE)} cr of a node's cost. An outpost's R&D lab makes them.`));
   }
   draw();
 }

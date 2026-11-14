@@ -86,7 +86,7 @@ export function turretDps(it) {
 /** Shop price of an item. */
 export function itemPrice(it) {
   const def = itemDef(it); const tierP = [1, 3.2, 9, 24][it.tier - 1]; const rarP = [1, 1.6, 2.8, 5, 9][it.rarity];
-  const basis = { bridge: 600, reactor: 180, thruster: 120, gyro: 140, shield: 220, cargo: 90, targeting: 260 }[it.kind] ?? (def?.cat === 'turret' ? 260 : 150);
+  const basis = { bridge: 600, reactor: 180, thruster: 120, gyro: 140, shield: 220, cargo: 90, targeting: 260, dronebay: 320, scanner: 240 }[it.kind] ?? (def?.cat === 'turret' ? 260 : 150);   // world: + drone bay, scanner
   return Math.round(basis * tierP * rarP / 10) * 10;
 }
 
@@ -95,8 +95,8 @@ export function rollRarity(r, luck = 0) {
   const w = [60 - luck * 30, 26, 10 + luck * 14, 3.4 + luck * 8, 0.6 + luck * 3];
   return r.weighted(w.map((x, i) => ({ i, weight: Math.max(0.1, x) }))).i;
 }
-const LOOT_KINDS = ['autocannon', 'gatling', 'laser', 'railgun', 'flak', 'missile', 'plasma', 'mining', 'reactor', 'thruster', 'gyro', 'shield', 'cargo', 'targeting', 'bridge'];
-const LOOT_WEIGHT = { autocannon: 10, gatling: 8, laser: 8, railgun: 5, flak: 6, missile: 5, plasma: 5, mining: 4, reactor: 7, thruster: 7, gyro: 5, shield: 6, cargo: 4, targeting: 3, bridge: 1.5 };
+const LOOT_KINDS = ['autocannon', 'gatling', 'laser', 'railgun', 'flak', 'missile', 'plasma', 'mining', 'reactor', 'thruster', 'gyro', 'shield', 'cargo', 'targeting', 'bridge', 'dronebay', 'scanner'];   // world: + drone bay, scanner
+const LOOT_WEIGHT = { autocannon: 10, gatling: 8, laser: 8, railgun: 5, flak: 6, missile: 5, plasma: 5, mining: 4, reactor: 7, thruster: 7, gyro: 5, shield: 6, cargo: 4, targeting: 3, bridge: 1.5, dronebay: 2.5, scanner: 3 };
 /** One random loot item for a danger level. */
 export function rollLootItem(seed, danger, luck = 0) {
   const r = rng(seed);
@@ -130,6 +130,8 @@ export function itemLines(it) {
     if (it.kind === 'shield') { L.push(['Shield', (n(s.shield))]); L.push(['Refill', `${n(s.regen, 1)}/s after 3 s out of fire`]); L.push(['Power use', (n(s.power, 1))]); }
     if (it.kind === 'cargo') L.push(['Ore room', (n(s.cargo))]);
     if (it.kind === 'targeting') { L.push(['Auto-aim turrets', `+${s.auto}`]); L.push(['Power use', (n(s.power, 1))]); }
+    if (it.kind === 'dronebay') { L.push(['Drones', `${s.bays} (rebuilt free 12 s after one is lost)`]); L.push(['Power use', (n(s.power, 1))]); }   // world:
+    if (it.kind === 'scanner') { L.push(['Scan reach', `${n(s.scan / 1000, 1)} km (bridge alone: 1.5 km)`]); L.push(['Power use', (n(s.power, 1))]); }
   }
   L.push(['Block health', String(Math.round(BLOCKS[it.kind].hp * s.hpMul))]);
   return L;

@@ -21,6 +21,7 @@ export function computeStats(g, bonus = g.bonus) {
   let mass = 0, cx = 0, cy = 0, cz = 0, hp = 0, maxHp = 0;
   const thrust = [0, 0, 0, 0, 0, 0];    // push along each DIRS direction
   let torque = 0, powerMade = 0, powerUse = 0, shield = 0, regen = 0, cargo = 30, auto = 0, maxBlocks = 0, dps = 0;
+  let scanRange = 0; const bays = [];   // world: scanner reach, drone bays
   let bridge = null; const turrets = []; let structure = 0, parts = 0, r2max = 0;
   for (const b of g.cells.values()) {
     const def = BLOCKS[b.t]; if (!def) continue;
@@ -39,6 +40,8 @@ export function computeStats(g, bonus = g.bonus) {
       case 'shield': shield += s.shield; regen += s.regen; powerUse += s.power; break;
       case 'cargo': cargo += s.cargo; break;
       case 'targeting': auto += s.auto; powerUse += s.power; break;
+      case 'scanner': scanRange = Math.max(scanRange, s.scan); powerUse += s.power; break;   // world:
+      case 'dronebay': bays.push(b); powerUse += s.power; break;   // world:
       default:
         if (TURRETS[b.t]) { turrets.push(b); powerUse += s.power; dps += turretDps(b.item); }
     }
@@ -66,6 +69,7 @@ export function computeStats(g, bonus = g.bonus) {
     shield, regen: regen * powerRatio, cargo: Math.round(cargo), auto, maxBlocks, dps: dps * powerRatio, rating,
     turretTurn: B.turretTurn ?? 1,   // economy: body.js multiplies each turret's turn rate by this
     hasBridge: !!bridge, bridge, turrets,
+    scanRange, bays,   // world:
   };
 }
 

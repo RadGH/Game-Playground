@@ -124,7 +124,7 @@ export function enterSystem(sysId, { docked = false } = {}) {
   G.stats.maxDanger = Math.max(G.stats.maxDanger || 1, sys.danger);
   G.stock[sysId] = { visits: (G.stock[sysId]?.visits || 0) + 1, sold: [] };
   views.clear(); fx.clear();
-  sky?.dispose(); sky = buildSky(scene, sys, sunOf(sys));
+  sky?.dispose(); sky = buildSky(scene, sys, sunOf(sys)); app.sky = sky;   // world: outposts sit toward the planet
   sunLight.color.set(sunOf(sys).light); sunLight.position.copy(sky.sunDir).multiplyScalar(100);
   fillLight.position.copy(sky.sunDir).multiplyScalar(-100).add(new THREE.Vector3(0, -30, 0));
   const w = createWorld(hash(G.galaxySeed, sysId, G.stock[sysId].visits)); w.brain = think;
@@ -322,6 +322,7 @@ function flyFrame(inp, dt, now, panelsOpen) {
     app.aimHit = hit;
     if (inp.pressed.has('lock')) lockTarget();
     if (inp.pressed.has('use') && canDock()) { dock(); return; }
+    if (inp.pressed.has('use')) runHooks('action', 'use');   // world: F at an outpost, a merchant, a convoy
     // step the sim
     acc += dt;
     let n = 0;
@@ -477,4 +478,5 @@ applyPrefs();
 import('./ui/menu.js').then(m => m.initMenu(app)).catch(e => console.error(e));
 import('./ui/title.js').then(m => m.showTitle(app)).catch(e => console.error(e));
 import('./ui/economy-ext.js').then(m => m.initEconomy(app)).catch(e => console.error(e));   // economy: trade, research, workshop, insurance
+import('./ui/world-ext.js').then(m => m.initWorld(app)).catch(e => console.error(e));   // world: factions, jobs, encounters, outposts, drones, harpoon, scan
 requestAnimationFrame(frame);

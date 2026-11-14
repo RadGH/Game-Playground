@@ -9,7 +9,7 @@ import { fmt } from '../../../../shared/format.js';
 export function mainValue(it) {
   const s = partStats(it); const d = itemDef(it);
   if (d.cat === 'turret') return { label: 'damage per second', v: turretDps(it) };
-  return ({ bridge: { label: 'block limit', v: s.maxBlocks }, reactor: { label: 'power', v: s.power }, thruster: { label: 'thrust', v: s.thrust }, gyro: { label: 'turning force', v: s.torque }, shield: { label: 'shield', v: s.shield }, cargo: { label: 'ore room', v: s.cargo }, targeting: { label: 'auto-aim turrets', v: s.auto } })[it.kind] || { label: 'value', v: 0 };
+  return ({ bridge: { label: 'block limit', v: s.maxBlocks }, reactor: { label: 'power', v: s.power }, thruster: { label: 'thrust', v: s.thrust }, gyro: { label: 'turning force', v: s.torque }, shield: { label: 'shield', v: s.shield }, cargo: { label: 'ore room', v: s.cargo }, targeting: { label: 'auto-aim turrets', v: s.auto }, dronebay: { label: 'drones', v: s.bays }, scanner: { label: 'm scan reach', v: s.scan } })[it.kind]   /* world: + drone bay, scanner */ || { label: 'value', v: 0 };
 }
 
 /**

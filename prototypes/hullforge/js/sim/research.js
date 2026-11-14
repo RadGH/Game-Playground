@@ -73,7 +73,14 @@ export const BONUS_WORDS = {
 };
 export const UNLOCK_WORDS = { blocks2x2: 'Unlocks 2×2 structure blocks in the Shipyard' };
 
-export const nodeCost = n => TIER_COST[n.tier - 1];
+/** Research points (made by outpost R&D labs) pay part of a node's credit cost: each point pays RP_VALUE credits. */
+export const RP_VALUE = 25;
+/** A node's cost; with G, the research points you hold are spent first ({ cr, ore, rp: points used, crFull }). */
+export function nodeCost(n, G = null) {
+  const base = TIER_COST[n.tier - 1];
+  const rp = G ? Math.min(Math.floor(G.researchPoints || 0), Math.ceil(base.cr / RP_VALUE)) : 0;
+  return { ...base, cr: Math.max(0, base.cr - rp * RP_VALUE), rp, crFull: base.cr };
+}
 const doneList = G => G?.research?.done || [];
 export const isDone = (G, id) => doneList(G).includes(id);
 export const researchUnlocked = (G, unlock) => doneList(G).some(id => NODE_BY_ID[id]?.unlock === unlock);
@@ -91,7 +98,7 @@ export function nodeBlock(G, n) {
   if (isDone(G, n.id)) return 'Done';
   const miss = (n.need || []).filter(id => !isDone(G, id));
   if (miss.length) return `Needs ${miss.map(id => NODE_BY_ID[id].name).join(' and ')} first`;
-  const short = shortOf(G, nodeCost(n));
+  const short = shortOf(G, nodeCost(n, G));
   if (short.length) return 'Short of ' + short.map(([k, v]) => (k === 'cr' ? `${fmt(Math.ceil(v), { decimals: 0 })} cr` : `${fmt(v, { decimals: 0 })} ${ORES[k].name}`)).join(', ');
   return '';
 }
@@ -99,8 +106,8 @@ export function nodeBlock(G, n) {
 /** Research a node: pays its cost. Returns true when done. */
 export function doResearch(G, id) {
   const n = NODE_BY_ID[id]; if (!n || nodeBlock(G, n)) return false;
-  const c = nodeCost(n);
-  G.credits -= c.cr;
+  const c = nodeCost(n, G);
+  G.credits -= c.cr; G.researchPoints = Math.max(0, (G.researchPoints || 0) - c.rp);
   for (const [o, k] of Object.entries(c.ore)) { G.cargo[o] -= k; if (G.cargo[o] <= 0) delete G.cargo[o]; }
   (G.research ||= { done: [] }).done.push(id);
   G.stats.researched = (G.stats.researched || 0) + 1;

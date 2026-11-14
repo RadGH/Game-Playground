@@ -22,6 +22,7 @@ export function newGame({ slot = 0, starter = 'wasp', captain = 'Captain', shipN
     goals: { done: [], seen: [] }, stats: { kills: 0, mined: 0, earned: 0, sold: 0, jumps: 0, bosses: 0, deaths: 0, maxDanger: 1 },
     ...economyDefaults(),
   };
+  worldDefaults(G);   // world: standing, jobs, freight, outposts, drones
   const newItem = (kind, tier, rarity) => { const it = makeItem(kind, tier, rarity); G.items.push(it); return it; };
   const g = buildStarter(starter, newItem, paint, accent);
   G.design = gridToSave(g);
@@ -69,7 +70,7 @@ export function repairCost(G) {
 }
 
 /** Cargo room in use: ore AND trade goods share the one hold (economy). */
-export function cargoUsed(G) { return oreUsed(G) + Object.values(G.goods || {}).reduce((a, b) => a + b, 0); }
+export function cargoUsed(G) { return oreUsed(G) + Object.values(G.goods || {}).reduce((a, b) => a + b, 0) + Object.values(G.freight || {}).reduce((a, b) => a + b, 0); }   // world: + job freight
 export function oreUsed(G) { return Object.values(G.cargo).reduce((a, b) => a + b, 0); }
 export function cargoValue(G, prices) { return Object.entries(G.cargo).reduce((a, [o, n]) => a + n * (prices?.[o] ?? ORES[o]?.price ?? 0), 0); }
 
@@ -79,7 +80,7 @@ export function shopStock(sys, visits, tierBonus = 0) {
   const r = rng(hash(sys.seed, 'shop', visits));
   const out = [];
   const tierMax = Math.min(4, 1 + Math.floor((sys.danger - 1) / 1.5) + tierBonus);   // economy: tierBonus from research
-  const kinds = ['autocannon', 'gatling', 'laser', 'railgun', 'flak', 'missile', 'plasma', 'mining', 'reactor', 'thruster', 'gyro', 'shield', 'cargo', 'targeting', 'bridge'];
+  const kinds = ['autocannon', 'gatling', 'laser', 'railgun', 'flak', 'missile', 'plasma', 'mining', 'reactor', 'thruster', 'gyro', 'shield', 'cargo', 'targeting', 'bridge', 'dronebay', 'scanner'];   // world: + drone bay, scanner
   for (const k of kinds) {
     const n = k === 'bridge' ? 1 : r() < 0.75 ? 1 : 2;
     for (let i = 0; i < n; i++) {
@@ -94,7 +95,7 @@ export function shopStock(sys, visits, tierBonus = 0) {
 /** Ore prices at a station (a little different in each system). */
 export function orePrices(sys) {
   const r = rng(hash(sys.seed, 'ore')); const out = {};
-  for (const [id, o] of Object.entries(ORES)) out[id] = Math.round(o.price * (0.85 + r() * 0.35) * (1 + sys.danger * 0.04));
+  for (const [id, o] of Object.entries(ORES)) out[id] = Math.round(o.price * (0.85 + r() * 0.35) * (1 + sys.danger * 0.04) * (sys.oreMul || 1));   // world: oreMul = the owner's standing
   return out;
 }
 
@@ -128,6 +129,21 @@ export function migrate(G) {
   const d = economyDefaults();
   for (const k of Object.keys(d)) if (G[k] === undefined || (k !== 'insurance' && G[k] == null)) G[k] = d[k];
   G.research.done ||= [];
+  worldDefaults(G);   // world:
+  return G;
+}
+// world: round 2 save fields (standing, jobs, job freight, outposts, drones, research points from outpost labs).
+// Every one has its default here, used by both newGame and migrate.
+export function worldDefaults(G) {
+  G.rep = { traders: 0, navy: 0, pirate: -40, swarm: -60, ...(G.rep || {}) };
+  G.missions ||= { active: [], taken: [], done: 0 }; G.missions.active ||= []; G.missions.taken ||= []; G.missions.done ||= 0;
+  G.freight ||= {};
+  G.outposts ||= [];
+  G.drones ||= []; G.droneBays ||= {}; if (G.dronesOut == null) G.dronesOut = true;
+  G.researchPoints ||= 0;
+  for (const k of ['missions', 'salvaged', 'scans', 'encounters']) G.stats[k] ||= 0;
+  for (const d of G.drones) setNextUid(d.uid + 1);
+  for (const o of G.outposts) for (const it of o.store?.parts || []) setNextUid(it.uid + 1);   // parts waiting at an outpost keep their ids
   return G;
 }
 export { put, createGrid, key };

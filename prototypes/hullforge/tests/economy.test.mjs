@@ -236,3 +236,13 @@ test('save → load keeps every new field; old saves get the defaults', () => {
   assert.equal(cargoUsed(back), cargoUsed(G), 'goods still count after a reload');
   void turretDps;
 });
+
+test('outpost research points pay part of a research node, and are spent', async () => {
+  const R = await import('../js/sim/research.js');
+  const { newGame } = await import('../js/sim/state.js');
+  const G = newGame({ starter: 'wasp' }); G.credits = 10000; G.cargo.iron = 50; G.researchPoints = 8;
+  const n = R.NODES.find(x => x.tier === 1);
+  const c = R.nodeCost(n, G); assert.equal(c.rp, 8); assert.equal(c.cr, c.crFull - 8 * R.RP_VALUE);
+  const before = G.credits; assert.ok(R.doResearch(G, n.id));
+  assert.equal(before - G.credits, c.cr); assert.equal(G.researchPoints, 0);
+});

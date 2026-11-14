@@ -47,6 +47,10 @@ export const PARTS = {
   gyro: { name: 'Gyroscope', cat: 'part', hp: 35, mass: 1.6, color: '#7c6f58', glow: '#ffd166', desc: 'Turns the ship faster.', base: { torque: 34 } },
   shield: { name: 'Shield emitter', cat: 'part', hp: 32, mass: 1.4, color: '#4d6e8a', glow: '#7ad8ff', desc: 'A bubble that soaks damage and refills after 3 s out of fire.', base: { shield: 70, regen: 9, power: 4 } },
   cargo: { name: 'Cargo bay', cat: 'part', hp: 35, mass: 1, color: '#7a6a4d', desc: 'Room for ore.', base: { cargo: 40 } },
+  // world: round 2 parts — each Drone bay holds one drone (sim/drones.js); a Scanner reaches further than the bridge's
+  // own 1.5 km scan (sim/scan.js)
+  dronebay: { name: 'Drone bay', cat: 'part', hp: 45, mass: 1.8, color: '#5f7a6a', glow: '#7affd8', desc: 'Launches and rebuilds one drone (B).', base: { bays: 1, power: 2 } },
+  scanner: { name: 'Scanner', cat: 'part', hp: 22, mass: 0.9, color: '#4f6a86', glow: '#9fdcff', desc: 'Your scan pulse (V) reaches further.', base: { scan: 2500, power: 1.5 }, tierScale: { scan: [2500, 3500, 5000, 7000] } },
   targeting: { name: 'Targeting computer', cat: 'part', hp: 25, mass: 0.8, color: '#3f5a52', glow: '#73f0b4', desc: 'Lets more turrets aim and fire on their own.', base: { auto: 2, power: 1 }, tierScale: { auto: [2, 3, 4, 6] } },
 };
 

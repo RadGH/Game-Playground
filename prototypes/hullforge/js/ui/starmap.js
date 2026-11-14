@@ -5,6 +5,8 @@ import { $, el, btn, panel, num } from './dom.js';
 import { DANGER_NAMES, SUGGESTED, sunOf } from '../sim/galaxy.js';
 import { computeStats } from '../sim/stats.js';
 import { designGrid } from '../sim/state.js';
+import { FACTIONS, stationOwner, repLevel } from '../sim/factions.js';   // world: station owners, outposts, jobs
+import { missionState } from '../sim/missions.js';
 
 const DCOL = ['#62f0a8', '#9fe06a', '#ffd25a', '#ffa04a', '#ff6a4a', '#ff3a6a'];
 export function openStarMap(app) {
@@ -19,6 +21,9 @@ export function openStarMap(app) {
   const rating = computeStats(designGrid(G)).rating;
   const NS = 'http://www.w3.org/2000/svg';
   const s = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+  // world: which systems hold your outposts and your jobs' places
+  const jobSys = id => missionState(G).active.filter(m => (m.kind === 'delivery' ? m.to.system : m.kind === 'acquire' ? m.board.system : m.system) === id);
+  const outpostAt = id => (G.outposts || []).find(o => o.system === id);
   function drawMap() {
     const svg = s('svg', { viewBox: '0 0 1000 620', preserveAspectRatio: 'xMidYMid meet' });
     const X = x => 40 + x * 920, Y = y => 30 + y * 560;
@@ -30,6 +35,8 @@ export function openStarMap(app) {
       if (sy.id === sel.id) g.append(s('circle', { cx: X(sy.x), cy: Y(sy.y), r: 26, fill: 'none', stroke: '#ffc45a', 'stroke-width': 2, 'stroke-dasharray': '4 3' }));
       g.append(s('circle', { cx: X(sy.x), cy: Y(sy.y), r: 13, fill: col, opacity: 0.18 }));
       g.append(s('circle', { cx: X(sy.x), cy: Y(sy.y), r: 7, fill: sunOf(sy).color, stroke: col, 'stroke-width': 2.5 }));
+      if (outpostAt(sy.id)) g.append(s('rect', { x: X(sy.x) + 11, y: Y(sy.y) - 17, width: 9, height: 9, rx: 2, fill: '#62f0a8', stroke: '#05070c', 'stroke-width': 1.5 }));   // world: your outpost
+      if (jobSys(sy.id).length) g.append(s('circle', { cx: X(sy.x), cy: Y(sy.y), r: 16, fill: 'none', stroke: '#ffd27a', 'stroke-width': 2, 'stroke-dasharray': '2 3' }));   // world: a job takes you here
       const t = s('text', { x: X(sy.x), y: Y(sy.y) + 34, fill: G.visited.includes(sy.id) ? '#e4ecf7' : '#93a3bd', 'font-size': 15, 'text-anchor': 'middle', 'font-family': 'Oxanium, sans-serif' }); t.textContent = sy.name; g.append(t);
       const d = s('text', { x: X(sy.x), y: Y(sy.y) + 50, fill: col, 'font-size': 12, 'text-anchor': 'middle', 'font-family': 'Barlow, sans-serif' }); d.textContent = `danger ${sy.danger}`; g.append(d);
       g.addEventListener('click', () => { sel = sy; draw(); });
@@ -51,7 +58,10 @@ export function openStarMap(app) {
         el('span', {}, 'Ore'), el('b', {}, sel.rich ? 'Rich fields' : 'Normal fields'),
         el('span', {}, 'Suggested rating'), el('b', { class: rating >= sug ? 'good' : 'bad' }, sug ? `${num(sug)} (yours ${num(rating)})` : `Any (yours ${num(rating)})`),
         el('span', {}, 'Visited'), el('b', {}, G.visited.includes(sel.id) ? 'Yes' : 'Not yet'),
-        sel.danger >= 4 ? el('span', {}, 'Capital ship') : '', sel.danger >= 4 ? el('b', { class: 'bad' }, 'One patrols here') : ''),
+        sel.danger >= 4 ? el('span', {}, 'Capital ship') : '', sel.danger >= 4 ? el('b', { class: 'bad' }, 'One patrols here') : '',
+        el('span', {}, 'Station run by'), el('b', { style: `color:${FACTIONS[stationOwner(sel)].color}` }, `${FACTIONS[stationOwner(sel)].short} · you are ${repLevel(G, stationOwner(sel)).name}`),   // world:
+        el('span', {}, 'Your outpost'), el('b', { class: outpostAt(sel.id) ? 'good' : 'dim' }, outpostAt(sel.id) ? outpostAt(sel.id).name : 'None'),
+        jobSys(sel.id).length ? el('span', {}, 'Your jobs') : '', jobSys(sel.id).length ? el('b', { class: 'amber' }, jobSys(sel.id).map(m => m.title).join(' · ')) : ''),
       sel.id === here.id ? el('p', { class: 'hint' }, 'You are here.')
         : linked ? btn(`Jump to ${sel.name}`, () => { if (app.jumpTo(sel.id)) P.root.remove(); }, 'primary')
           : el('p', { class: 'hint' }, `No direct link from ${here.name}. Jump along the lines.`),

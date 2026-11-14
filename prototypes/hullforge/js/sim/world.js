@@ -69,22 +69,32 @@ export function createWorld(seed) {
 }
 export function addBody(w, b) { b.born = w.t; w.bodies.push(b); return b; }
 export const ships = w => w.bodies.filter(b => b.kind === 'ship' && !b.dead);
-export const hostile = (a, b) => (a.team === 'player' && b.team === 'hostile') || (a.team === 'hostile' && b.team === 'player');
+// world: who fights whom. Teams: player, hostile (pirates, Hive), neutral (traders), ally (the patrol), friendly
+// (stations). A ship marked `angry` (you robbed its convoy, or its faction hates you) fights the player; one under
+// `truce` (raiders you joined) does not. Shots and blasts only hit ships their shooter is hostile to, so you can never
+// hit a trader or the patrol by accident.
+const FOES = { player: ['hostile'], hostile: ['player', 'neutral', 'ally'], neutral: ['hostile'], ally: ['hostile'] };
+export const hostile = (a, b) => {
+  if ((a.truce && b.team === 'player') || (b.truce && a.team === 'player')) return false;
+  if ((a.team === 'player' && b.angry) || (b.team === 'player' && a.angry)) return true;
+  return !!FOES[a.team]?.includes(b.team);
+};
 export const inSafeZone = (w, p) => w.station && vdist(p, w.station.pos) < SAFE_RADIUS;
 const ev = (w, e) => { w.events.push(e); return e; };
 
 // ------------------------------------------------------------------ the step
 export function step(w) {
   w.t += DT; w.beams.length = 0;
-  if (w.brain) for (const b of w.bodies) if (!b.dead && b.kind === 'ship' && b.team === 'hostile') w.brain(w, b);
+  // world: a ship with its own pilot (traders, escorts, drones…) runs it; other hostile ships use w.brain
+  for (const b of w.bodies) if (!b.dead && b.kind === 'ship' && b !== w.player) { if (b.think) b.think(w, b); else if (w.brain && b.team === 'hostile') w.brain(w, b); }
   for (const b of w.bodies) if (!b.dead) moveBody(w, b);
   collide(w);
-  for (const b of w.bodies) if (!b.dead && b.kind === 'ship') { shields(w, b); turrets(w, b); }
+  for (const b of w.bodies) if (!b.dead && (b.kind === 'ship' || b.armed)) { shields(w, b); turrets(w, b); }   // world: `armed` = an outpost's guns
   stepShots(w);
   stepPickups(w);
   if (w.hooks) for (const h of w.hooks) h(w);      // per-step systems (harpoon, drones, encounters…) push themselves here
   // wrecks fade, far junk goes
-  for (const b of w.bodies) if (b.kind === 'wreck' && w.t - b.born > 40) b.dead = true;
+  for (const b of w.bodies) if (b.kind === 'wreck' && !b.keep && w.t - b.born > 40) b.dead = true;   // world: `keep` = a job's wreck, a cache
   if (w.bodies.some(b => b.dead)) w.bodies = w.bodies.filter(b => !b.dead || b === w.player);
 }
 
@@ -275,14 +285,14 @@ function fireTurret(w, b, t, fr, dir, tgt, manual) {
     const n = s.salvo || 1;
     for (let i = 0; i < n; i++) {
       const side = vscale(fr.r, (i - (n - 1) / 2) * 0.5);
-      w.shots.push({ kind: 'missile', pos: vadd(muzzle, side), vel: vadd(b.vel, vscale(vnorm(vadd(dir, vscale(fr.u, 0.25))), 40)), team, owner: b.id, dmg: s.dmg * mul, type: def.dmgType, splash: s.splash, life: s.range / s.speed + 3, speed: s.speed, target: tgt || null, color: def.glow, arm: 0.25, vis, rc });
+      w.shots.push({ who: b, kind: 'missile', pos: vadd(muzzle, side), vel: vadd(b.vel, vscale(vnorm(vadd(dir, vscale(fr.u, 0.25))), 40)), team, owner: b.id, dmg: s.dmg * mul, type: def.dmgType, splash: s.splash, life: s.range / s.speed + 3, speed: s.speed, target: tgt || null, color: def.glow, arm: 0.25, vis, rc });
     }
     return;
   }
   const spread = (s.spread || 0.004) * (manual ? 0.7 : 1);
   const r = w.rand; const jit = { x: (r() - 0.5) * spread * 2, y: (r() - 0.5) * spread * 2, z: (r() - 0.5) * spread * 2 };
   const d2 = vnorm(vadd(dir, jit));
-  w.shots.push({ kind: def.fire, pos: muzzle, vel: vadd(b.vel, vscale(d2, s.speed)), team, owner: b.id, dmg: s.dmg * mul, type: def.dmgType, splash: s.splash || 0, life: (s.range * (manual ? 1.15 : 1)) / s.speed, color: def.glow, pierce: def.fire === 'rail' ? 3 : 0, target: tgt && def.fire === 'flak' ? tgt : null, vis, rc, gun: t.kind });
+  w.shots.push({ who: b, kind: def.fire, pos: muzzle, vel: vadd(b.vel, vscale(d2, s.speed)), team, owner: b.id, dmg: s.dmg * mul, type: def.dmgType, splash: s.splash || 0, life: (s.range * (manual ? 1.15 : 1)) / s.speed, color: def.glow, pierce: def.fire === 'rail' ? 3 : 0, target: tgt && def.fire === 'flak' ? tgt : null, vis, rc, gun: t.kind });
 }
 const st = b => b.stats || { mass: 1, maxSpeed: 60 };
 function noteCombatIfClose(w, b) { if (!w.player) return; if (b === w.player || vdist(b.pos, w.player.pos) < 1400) w.combatT = w.t; }
@@ -317,7 +327,7 @@ function stepShots(w) {
       if (vdist2(m.pos, s.pos) < (s.kind === 'flak' ? 36 : 4)) { m.dead = true; ev(w, { type: 'boom', pos: m.pos, size: 1.5, color: m.color }); if (s.kind === 'flak') explode(w, s.pos, s.splash * 0.5, s.dmg * 0.5, s.team, s.owner, s.type, true); done = !s.pierce; break; }
     }
     if (done) continue;
-    const hit = rayWorld(w.bodies, s.pos, dir, len, o => o.id !== s.owner && o.kind !== 'station' && !(o.kind === 'ship' && o.team === s.team));
+    const hit = rayWorld(w.bodies, s.pos, dir, len, o => o.id !== s.owner && o.kind !== 'station' && !(o.kind === 'ship' && !hostile(s.who || s, o)));   // world: only ships the shooter fights
     if (hit) {
       const p = vadd(s.pos, vscale(dir, hit.t));
       if (s.splash) { explode(w, p, s.splash, s.dmg, s.team, s.owner, s.type); continue; }
@@ -340,7 +350,7 @@ const ownerOf = (w, id) => w.bodies.find(b => b.id === id) || null;
 export function explode(w, p, r, dmg, team, owner, type = 'explosive', air = false) {
   ev(w, { type: 'boom', pos: p, size: Math.max(1.2, r), color: type === 'energy' ? '#8dff6a' : '#ff9b52', air, dmgType: type });
   for (const b of w.bodies) {
-    if (b.dead || b.kind === 'station' || (b.kind === 'ship' && b.team === team) || b.id === owner) continue;
+    if (b.dead || b.kind === 'station' || (b.kind === 'ship' && team !== 'none' && !hostile(ownerOf(w, owner) || { team }, b)) || b.id === owner) continue;   // world: blasts spare friends
     if (vdist(b.pos, p) > b.radius + r) continue;
     const lp = toLocal(b, p); const R = Math.ceil(r);
     const hits = []; const seenBlk = new Map();
@@ -444,7 +454,7 @@ function spawnChunk(w, parent, g, kind) {
 /** The bridge is gone: the ship comes apart, drops its loot. */
 function shipDestroyed(w, b, src) {
   b.dead = true; b.destroyedAt = w.t;
-  ev(w, { type: 'shipDown', pos: { ...b.pos }, body: b, size: b.radius, player: b === w.player });
+  ev(w, { type: 'shipDown', pos: { ...b.pos }, body: b, size: b.radius, player: b === w.player, src: src || null });   // world: src → standing
   ev(w, { type: 'boom', pos: { ...b.pos }, size: Math.max(4, b.radius * 0.9), color: '#ffb35a', big: true });
   // break into chunks: knock out a few more blocks, then every face-joined piece floats off
   const cells = [...b.grid.cells.values()];
@@ -455,7 +465,9 @@ function shipDestroyed(w, b, src) {
     const ch = spawnChunk(w, b, g, 'wreck'); ch.vel = vadd(ch.vel, vscale(vrand(w.rand), 3 + w.rand() * 5));
   }
   if (b === w.player) return;
-  if (b.team === 'hostile') {
+  // world: a kill made by a trader or the patrol is not yours (goals must not finish while you watch)
+  const byOther = src && src !== b && src.kind === 'ship' && src.team !== 'player';
+  if (b.team === 'hostile' && !byOther) {
     w.stats.kills++; if (b.boss) w.stats.bosses = (w.stats.bosses || 0) + 1;
     ev(w, { type: 'kill', body: b, boss: !!b.boss });
     // loot: credits, ore, and some of its parts (a boss always drops several)

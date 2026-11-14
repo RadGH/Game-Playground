@@ -1,7 +1,7 @@
 # Hullforge
 
 **Status:** round 2 done 2026-11-14 — on top of round 1 (Shipyard with automatic corners, eight animated turrets, 6-direction flight, mining, stations, star map): Voidwright-style effects (spiral beams, tracers, debris, knockback), trade goods, research, insurance, Workshop crafting, blueprints, turret arc preview, 2×2×2 big blocks, factions + standing, jobs, encounters, planet outposts with raids, drones, harpoon, scanning. Desktop only (owner ruling). Lint clean, every module connected, every screen walked.
-**Play:** LAN `http://<LAN IP>:8400/prototypes/hullforge/` (stable; https 8442 for a controller) · dev 8401 · not on games.radgh.com yet (owner decides)
+**Play:** LAN `http://<LAN IP>:8400/prototypes/hullforge/` (stable; https 8442 for a controller) · dev 8401 · public https://games.radgh.com/hullforge/ (live 2026-11-14)
 **Next:** the owner's first play-test (he hasn't played yet) — mouse flight feel, corner looks on his builds, effects, then pacing of jobs/outposts/research money
 **Parked:** mercenaries/wingmen (owner 2026-11-14) — see `docs/PLAN.md` §3
 

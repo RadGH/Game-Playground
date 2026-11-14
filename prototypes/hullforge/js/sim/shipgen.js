@@ -61,6 +61,7 @@ export function buildStarter(id, newItem, paint = 0, accent = 2) {
     fill(g, -2, 0, 2, 2, 1, 2, 'armor', P); fill(g, -1, 2, -2, 1, 2, 1, 'hull', A);
     put(g, { x: 0, y: 2, z: 0, t: 'bridge', r: R.fwd, item: it('bridge') }); put(g, { x: 0, y: 2, z: 1, t: 'window' });
     put(g, { x: 0, y: 1, z: -1, t: 'shield', item: it('shield') }); put(g, { x: 0, y: 0, z: 0, t: 'reactor', item: it('reactor') });
+    put(g, { x: 0, y: 1, z: -2, t: 'gyro', item: it('gyro') });
     for (const x of [-1, 1]) for (const y of [0, 1]) put(g, { x, y, z: -4, t: 'thruster', r: R.back, item: it('thruster') });
     put(g, { x: 0, y: 3, z: -1, t: 'flak', r: R.up, item: it('flak') });
     put(g, { x: 0, y: -1, z: 1, t: 'autocannon', r: R.down, item: it('autocannon') });

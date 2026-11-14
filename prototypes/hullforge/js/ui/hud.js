@@ -43,7 +43,7 @@ export function createHud(app) {
     if (st.powerRatio < 1) setBar(bars.power, st.powerRatio, `Power ${Math.round(st.powerRatio * 100)}% — guns slowed`);
     for (const k of ['hull', 'shield']) { flashT[k] = Math.max(0, flashT[k] - dt * 3); bars[k].style.boxShadow = flashT[k] > 0 ? `0 0 ${12 * flashT[k]}px ${k === 'hull' ? '#ff7a4a' : '#5fc8ff'}` : ''; }
     $('#st-credits').textContent = cr(G.credits);
-    const used = cargoUsed(G); $('#st-cargo').textContent = `Ore ${num(used)} / ${num(st.cargo)}`;
+    const used = cargoUsed(G); $('#st-cargo').textContent = `${Object.keys(G.freight || {}).length ? 'Hold' : 'Ore'} ${num(used)} / ${num(st.cargo)}`;   // world: job freight shares the hold
     $('#st-cargo').classList.toggle('bad', used >= st.cargo);
     $('#st-speed').textContent = `${num(vlen(P.vel))} m/s`;
     const sys = w.sys; $('#st-system').textContent = `${sys.name} · danger ${sys.danger}`;
@@ -119,6 +119,8 @@ export function createHud(app) {
       const s = project(k.pos); if (!s.front) continue;
       label(s.x, s.y - 16, `${RARITY[k.item.rarity].name} ${itemName(k.item)}`, RARITY[k.item.rarity].color);
     }
+    // world: markers from other systems (jobs, encounters, scan marks, the orbit spot) — ui/world-ext.js
+    for (const m of app.hudMarkers || []) m.overlay?.({ g, project, label, bracket, W, H, cx, cy, P, w });
     // nose marker: where the ship points now (it turns toward the crosshair)
     const nose = project({ x: P.pos.x + forward(P).x * 1000, y: P.pos.y + forward(P).y * 1000, z: P.pos.z + forward(P).z * 1000 });
     if (nose.front) { g.strokeStyle = 'rgba(180,220,255,0.55)'; g.lineWidth = 1.5; g.beginPath(); g.arc(nose.x, nose.y, 5, 0, 7); g.stroke(); g.beginPath(); g.moveTo(nose.x - 12, nose.y); g.lineTo(nose.x - 7, nose.y); g.moveTo(nose.x + 7, nose.y); g.lineTo(nose.x + 12, nose.y); g.stroke(); }
@@ -157,10 +159,11 @@ export function createHud(app) {
     for (const b of w.bodies) {
       if (b.dead || b === P) continue;
       if (b.kind === 'station') dot(b.pos, '#62f0a8', 5);
-      else if (b.kind === 'ship') dot(b.pos, b === P.target ? '#ffc45a' : '#ff5a4a', b.boss ? 5 : 3);
+      else if (b.kind === 'ship') dot(b.pos, b === P.target ? '#ffc45a' : hostile(P, b) ? '#ff5a4a' : b.team === 'player' ? '#5fd8ff' : b.team === 'ally' ? '#7ad8ff' : '#ffd27a', b.boss ? 5 : b.team === 'player' ? 2 : 3);   // world: friends are not red
       else if (b.kind === 'rock' && vlen(vsub(b.pos, P.pos)) < range) dot(b.pos, 'rgba(190,170,150,0.55)', 1.6, false);
     }
     for (const k of w.pickups) if (k.kind === 'item') dot(k.pos, RARITY[k.item.rarity].color, 2.2, false);
+    for (const m of app.hudMarkers || []) m.radar?.({ dot, rg, c, R, range, P, w });   // world:
     rg.fillStyle = '#dff4ff'; rg.beginPath(); rg.moveTo(c, c - 7); rg.lineTo(c + 5, c + 5); rg.lineTo(c - 5, c + 5); rg.closePath(); rg.fill();
   }
   return { update, resize, flash(k) { flashT[k] = 1; }, goal() { goalKey = ''; } };

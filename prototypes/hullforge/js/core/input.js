@@ -19,6 +19,13 @@ export const BINDINGS = [
   { id: 'hold', keys: ['KeyI'], label: 'Hold (parts and ore)', pad: 'D-pad down', btn: 13, edge: true },
   { id: 'goals', keys: ['KeyJ'], label: 'Goals', pad: 'D-pad up', btn: 12, edge: true },
   { id: 'menu', keys: ['Escape'], label: 'Menu', pad: 'Start', btn: 9, edge: true },
+  // world: round 2 (ui/world-ext.js owns these)
+  { id: 'harpoon', keys: ['KeyG'], label: 'Harpoon: fire at the crosshair / let go', pad: 'B', btn: 1, edge: true },
+  { id: 'reel', keys: ['KeyT'], label: 'Reel the harpoon in (hold)', pad: 'LT (hold)', btn: 6 },
+  { id: 'scan', keys: ['KeyV'], label: 'Scan pulse (marks ore, finds hidden things)', pad: 'Right stick press', btn: 11, edge: true },
+  { id: 'drones', keys: ['KeyB'], label: 'Launch / recall drones', pad: 'Left stick press', btn: 10, edge: true },
+  { id: 'jobs', keys: ['KeyK'], label: 'Jobs you have taken', edge: true },
+  { id: 'factions', keys: ['KeyL'], label: 'Standing with the factions', edge: true },
 ];
 const byKey = new Map(); for (const b of BINDINGS) for (const k of b.keys) byKey.set(k, b.id);
 export const keyLabel = code => ({ Space: 'Space', ControlLeft: 'Ctrl', ShiftLeft: 'Shift', ShiftRight: 'Shift', Escape: 'Esc' }[code] || code.replace(/^Key/, '').replace(/^Digit/, ''));
@@ -42,7 +49,7 @@ export function createInput(canvas) {
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('wheel', e => { wheel += Math.sign(e.deltaY); e.preventDefault(); }, { passive: false });
 
-  const padPrev = new Map();
+  const padPrev = new Map(); let last = null;
   function poll() {
     const k = id => BINDINGS.find(b => b.id === id).keys.some(c => down.has(c));
     const out = {
@@ -50,6 +57,7 @@ export function createInput(canvas) {
       roll: (k('rollR') ? 1 : 0) - (k('rollL') ? 1 : 0),
       boost: k('boost'), fire: mouseBtn.has(0),
       look: { x: mx, y: my }, wheel, pressed: new Set(edges), device: lastDevice, padLook: { x: 0, y: 0 },
+      held: new Set(BINDINGS.filter(b => b.keys.some(c => down.has(c))).map(b => b.id)),   // world: held actions (reel)
     };
     mx = 0; my = 0; wheel = 0; edges.clear();
     // controller
@@ -71,10 +79,12 @@ export function createInput(canvas) {
         if (b.id === 'up') out.thrust.y = 1; if (b.id === 'down') out.thrust.y = -1;
         if (b.id === 'rollL') out.roll = -1; if (b.id === 'rollR') out.roll = 1;
         if (b.id === 'boost') out.boost = true; if (b.id === 'fire') out.fire = true;
+        out.held.add(b.id);   // world:
       }
     }
     out.device = lastDevice;
+    last = out;   // world: the latest poll, for systems outside the main loop (held reel)
     return out;
   }
-  return { poll, get device() { return lastDevice; }, clear() { down.clear(); mouseBtn.clear(); edges.clear(); } };
+  return { poll, get device() { return lastDevice; }, get last() { return last; }, clear() { down.clear(); mouseBtn.clear(); edges.clear(); } };
 }

@@ -9,7 +9,7 @@ export function think(w, b) {
   const P = w.player; const inp = b.input;
   b.thinkT = (b.thinkT || 0) - 1 / 60; if (b.thinkT > 0) return;
   b.thinkT = 0.15 + (b.id % 7) * 0.01;
-  const sight = 520 + b.danger * 50 + (b.boss ? 300 : 0);
+  const sight = (520 + b.danger * 50 + (b.boss ? 300 : 0)) * (w.sightMul ? w.sightMul(b) : 1);   // world: pirates who like you look away
   const home = b.post || b.pos;
   const st = w.station;
   const playerSafe = !P || P.dead || (st && vdist(P.pos, st.pos) < SAFE_RADIUS + 150);

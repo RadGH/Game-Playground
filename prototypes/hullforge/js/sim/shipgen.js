@@ -75,6 +75,7 @@ export const FACTIONS = {
   pirate: { name: 'Pirates', paints: [7, 2, 10], kinds: ['autocannon', 'gatling', 'flak', 'autocannon', 'missile', 'railgun'], glow: '#ff7a4a' },
   swarm: { name: 'Hive', paints: [9, 5, 4], kinds: ['plasma', 'laser', 'gatling', 'plasma'], glow: '#8dff6a' },
   navy: { name: 'Patrol', paints: [3, 1, 0], kinds: ['autocannon', 'laser', 'railgun', 'missile', 'flak'], glow: '#7ad8ff' },
+  traders: { name: 'Traders', paints: [6, 1, 10], kinds: ['autocannon', 'gatling', 'flak'], glow: '#ffd27a' },   // world: convoys, merchants, escorts
 };
 
 /**
@@ -215,4 +216,74 @@ export function generateStation(seed) {
   for (let i = 0; i < 40; i++) { const x = r.int(-5, 5), y = r.int(-10, 10), z = r.int(-5, 5); const b = get(g, x, y, z); if (b && b.t === 'station') b.t = 'station_lit'; }
   return g;
 }
+// ------------------------------------------------------------------ world: round 2 bodies
+/**
+ * A drone: five blocks — bridge, engine, nose, two fins — plus its tool on top (combat: a gun; mining: a cutter;
+ * repair: a lit arm). `items` = { bridge, thruster, tool } made by the caller.
+ */
+export function generateDrone(kind, items, paint = 0, accent = 2) {
+  const g = createGrid();
+  put(g, { x: 0, y: 0, z: 0, t: 'bridge', r: R.fwd, item: items.bridge, p: paint });
+  put(g, { x: 0, y: 0, z: -1, t: 'thruster', r: R.back, item: items.thruster });
+  put(g, { x: 0, y: 0, z: 1, t: 'hull', p: accent });
+  put(g, { x: -1, y: 0, z: 0, t: 'hull', p: paint }); put(g, { x: 1, y: 0, z: 0, t: 'hull', p: paint });
+  if (kind === 'fighter') put(g, { x: 0, y: 1, z: 0, t: items.tool.kind, r: R.up, item: items.tool });
+  else if (kind === 'miner') put(g, { x: 0, y: 0, z: 2, t: 'mining', r: R.fwd, item: items.tool });
+  else put(g, { x: 0, y: 1, z: 0, t: 'window', p: accent });
+  return g;
+}
+
+/** Slots where an outpost's guns go (top and bottom corners of the hub), in build order. */
+const OUTPOST_GUNS = [[-3, 6, -3, R.up], [3, 6, 3, R.up], [3, -6, -3, R.down], [-3, -6, 3, R.down], [3, 6, -3, R.up], [-3, 6, 3, R.up]];
+/**
+ * Your planet outpost: a small station in your colours (a hub, a ring on four spokes, a docking arm with green
+ * lights). It grows a piece for every module you build: ore site = a drill under the hub, R&D lab = a glass dome on
+ * top, factory = a works block, trade post = an antenna, storage = cargo pods, defence guns = real turrets (2 a level).
+ * `makeGun(slot)` returns each turret's item.
+ */
+export function generateOutpost(levels = {}, { paint = 0, accent = 2, makeGun = null, reactor = null } = {}) {
+  const g = createGrid(); const L = k => levels[k] || 0;
+  fill(g, -4, -5, -4, 4, 5, 4, 'hull', paint);
+  for (const y of [-3, 3]) for (let i = -4; i <= 4; i++) for (const [x, z] of [[i, -4], [i, 4], [-4, i], [4, i]]) put(g, { x, y, z, t: 'station_lit' });
+  if (reactor) put(g, { x: 0, y: 0, z: 0, t: 'reactor', item: reactor });
+  // the ring on four spokes
+  for (let a = 0; a < 360; a += 1.5) { const rad = a * Math.PI / 180; const x = Math.round(Math.cos(rad) * 12), z = Math.round(Math.sin(rad) * 12); for (const y of [-1, 0]) put(g, { x, y, z, t: 'hull', p: accent }); }
+  for (let d = 5; d <= 11; d++) for (const [x, z] of [[d, 0], [-d, 0], [0, d], [0, -d]]) put(g, { x, y: 0, z, t: 'frame', p: paint });
+  // docking arm along +x, green lights at its mouth
+  fill(g, 13, 0, 0, 18, 0, 0, 'hull', paint); for (const y of [-1, 1]) put(g, { x: 18, y, z: 0, t: 'station_dock' });
+  if (L('ore')) { fill(g, 0, -6, 0, 0, -6 - L('ore') * 3, 0, 'frame', accent); put(g, { x: 0, y: -7 - L('ore') * 3, z: 0, t: 'station_lit' }); }
+  if (L('lab')) { fill(g, -1, 6, -1, 1, 6, 1, 'window'); if (L('lab') >= 2) put(g, { x: 0, y: 7, z: 0, t: 'window' }); if (L('lab') >= 3) for (const [x, z] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) put(g, { x, y: 6, z, t: 'window' }); }
+  if (L('factory')) fill(g, -2, -2, -5, 2, 1, -4 - L('factory') * 2, 'hull', accent);
+  if (L('trade')) { fill(g, 1, 1, 5, 1, 1, 5 + L('trade') * 3, 'frame', paint); put(g, { x: 1, y: 1, z: 6 + L('trade') * 3, t: 'station_lit' }); }
+  if (L('storage')) fill(g, -5, -2, -1, -4 - L('storage'), 1, 1, 'cargo', paint);
+  const guns = Math.min(OUTPOST_GUNS.length, L('turrets') * 2);
+  for (let i = 0; i < guns; i++) { const [x, y, z, r] = OUTPOST_GUNS[i]; const it = makeGun ? makeGun(i) : null; if (it) put(g, { x, y, z, t: it.kind, r, item: it }); }
+  return g;
+}
+
+/** A derelict station: a hollow, holed shell (a 5 m wide way in on one side) and a broken ring. */
+export function generateDerelict(seed) {
+  const r = rng(seed); const g = createGrid(); const Rr = 14;
+  for (let x = -Rr; x <= Rr; x++) for (let y = -Rr; y <= Rr; y++) for (let z = -Rr; z <= Rr; z++) {
+    const d = Math.hypot(x, y * 1.15, z); if (d > Rr || d < Rr - 2) continue;
+    if (x > 0 && Math.abs(y) <= 2 && Math.abs(z) <= 2) continue;        // the way in
+    if (r() < 0.06) continue;                                         // holes
+    put(g, { x, y, z, t: r() < 0.25 ? 'armor' : r() < 0.08 ? 'frame' : 'hull', p: r() < 0.7 ? 2 : 7 });
+  }
+  const a0 = Math.PI / 2 - 0.2 - r() * 1.8;     // the ring's arc always crosses +z, where the spoke meets it
+  for (let a = 0; a < 2.2; a += 0.012) for (let w = -1; w <= 1; w++) for (const h of [-1, 0]) {
+    const R2 = 24 + w; const x = Math.round(Math.cos(a0 + a) * R2), z = Math.round(Math.sin(a0 + a) * R2);
+    if (r() < 0.04) continue;
+    put(g, { x, y: h, z, t: 'hull', p: 2 });
+  }
+  for (let z = Rr - 2; z <= 25; z++) for (const x of [-1, 0]) put(g, { x, y: 0, z, t: 'frame', p: 2 });   // a spoke holds the ring on
+  return g;
+}
+/** A sealed cache: a little glowing crate. */
+export function generateCache() {
+  const g = createGrid();
+  fill(g, 0, 0, 0, 1, 1, 1, 'station_lit');
+  return g;
+}
+
 export { R as FACE, fill, part, remove, key };

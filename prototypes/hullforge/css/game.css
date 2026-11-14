@@ -141,7 +141,9 @@ input[type=range] { width: 100%; accent-color: var(--cyan); }
 .svc b { font-size: 1.12rem; }
 .svc small { font-family: var(--font); color: var(--dim); font-weight: 500; font-size: 0.88rem; }
 .svc.launch { border-color: var(--green); background: linear-gradient(#173a2c, #10261d); }
-.station-side { width: min(560px, 100%); }
+.station-side { width: min(860px, 100%); }
+.station-side .station-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.station-side .svc { min-height: 82px; }
 
 /* ---------------- star map */
 .starmap { position: relative; width: 100%; height: 100%; min-height: 420px; }

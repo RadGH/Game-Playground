@@ -28,7 +28,12 @@ Add corners automatically for both 1x1 and 1x2 style gaps and make weapon turret
 
 ## §2 Built (2026-11-14) — see README.
 
-## §3 Parked (owner chose "core loop first")
-From Voidwright, not in v1: trading goods between stations, mercenaries / wingmen, drones, outposts, crafting and
-re-rolls, missions and encounters, factions + reputation, harpoon, scanning, insurance, research. Also possible for 3D:
-bigger 2×2 blocks for capital ships, a turret arc preview in the Shipyard, saved blueprints / copy-paste in the builder.
+## §3 Round 2 (owner 2026-11-14): "Implement the other features except for mercenaries for now. Ensure the graphics
+are updated like we did in voidwright with multiple spiral beams for mining lasers and extra effects for everything else."
+Built: everything that was parked here except mercenaries/wingmen — trade goods, drones, outposts + raids, crafting +
+re-rolls, missions (jobs) + encounters, factions + standing, harpoon, scanning, insurance, research, 2×2×2 big blocks,
+turret arc preview, saved blueprints — plus the Voidwright-style effects pass. Copy/paste of designs (optional) was not
+built.
+
+## §4 Parked
+Mercenaries / wingmen (owner: "except for mercenaries for now"); copy/paste in the Shipyard.

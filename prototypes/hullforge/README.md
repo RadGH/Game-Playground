@@ -1,8 +1,8 @@
 # Hullforge
 
-**Status:** new 2026-11-14 — first full build: Shipyard builder with automatic corners, eight animated turret kinds, 6-direction flight, mining, loot, stations (Outfitter, Market, Repair), a 14-system star map, goals, saves. Desktop only (owner ruling). Lint clean, every screen walked.
+**Status:** round 2 done 2026-11-14 — on top of round 1 (Shipyard with automatic corners, eight animated turrets, 6-direction flight, mining, stations, star map): Voidwright-style effects (spiral beams, tracers, debris, knockback), trade goods, research, insurance, Workshop crafting, blueprints, turret arc preview, 2×2×2 big blocks, factions + standing, jobs, encounters, planet outposts with raids, drones, harpoon, scanning. Desktop only (owner ruling). Lint clean, every module connected, every screen walked.
 **Play:** LAN `http://<LAN IP>:8400/prototypes/hullforge/` (stable; https 8442 for a controller) · dev 8401 · not on games.radgh.com yet (owner decides)
-**Next:** the owner's first play-test — how flying feels with the mouse, whether the corners read well on his own builds, turret looks; then the parked list below
+**Next:** the owner's first play-test (he hasn't played yet) — mouse flight feel, corner looks on his builds, effects, then pacing of jobs/outposts/research money
 **Parked:** mercenaries/wingmen (owner 2026-11-14) — see `docs/PLAN.md` §3
 
 A 3D space game where you build your ship out of cubes, like stacking blocks, then fly it in every direction, mine,
@@ -106,6 +106,36 @@ Plugged in from `js/ui/economy-ext.js` through `app.services` / `app.hooks`; mat
   you own, lists missing ones, charges structure minus a refund of the current hull, one undo step. Turret arc preview
   (`ui/turret-arc.js`): a dome over the mount face, −17° … 86°, while placing a turret or pointing at one.
 
+## Effects (round 2, owner: "graphics updated like we did in voidwright with multiple spiral beams for mining lasers and extra effects for everything else")
+- Beams (`js/render/beams.js`): soft glow + coloured mid + white core, emitter glow, hit bloom (blue on shields), helix
+  strands round the beam — 1 → 2 → 3 → 4 strands as `vis` = (Mk − 1) + rarity grows; mining lasers always at least 2,
+  epic+ parts use their rarity colour; sparkles at vis 3+ (not on Low graphics); pulse lasers shimmer with heat.
+- Every line-like effect (beams, strands, tracers, rail lines, muzzle cones, spark streaks, engine trails) is a
+  camera-facing ribbon in ONE batched mesh (`js/render/streaks.js`), never thinner than ~1.4 px.
+- Per-weapon muzzle flashes, tracers and impacts in the damage colour; railgun line + shock rings; plasma scorch marks
+  that ride on the hull; burning/smoking damaged blocks; red-hot tumbling cube debris (pooled InstancedMesh);
+  bigger explosions (capital deaths huge); engine trails when boosting; a red screen-edge flash when your ship is hit.
+- Knockback (`js/sim/world.js` KNOCK_* constants): hits shove ships by damage over mass, explosions push outward,
+  railguns/plasma kick back; stations never move, big rocks barely. All effect pools are warmed at load (rule 29).
+
+## World systems (round 2) — full write-up in `docs/WORLD.md`
+- **Factions + standing** (`sim/factions.js`, L): traders, patrol, pirates, the Hive; hurting one pleases its rivals;
+  standing changes job pay, ore prices, job count; Hated factions shoot you, Liked pirates leave you alone.
+- **Jobs board** (`sim/missions.js`, K): recovery (harpoon it home), delivery, clear a site, escort, survey (scan),
+  acquisition; up to 3 at once, HUD markers, abandon with a styled confirm.
+- **Encounters** (`sim/encounters.js`): convoys under attack (help or rob), wandering merchants, anomalies, derelicts,
+  distress calls, wanted captains, ambushes.
+- **Planet outposts** (`sim/outposts.js`): found at the orbit spot (F), modules × 3 levels, output piles up over play
+  time, warned raids every 30-55 min (fight them here, or settled on paper by turret level — never destroyed). Their
+  R&D lab makes research points that pay part of research (`sim/research.js RP_VALUE`).
+- **Drones** (Drone bay part, B), **harpoon** (G fire / let go, T reel in), **scanning** (V; Scanner part for range).
+
+## Big blocks (round 2)
+2×2×2 Heavy frame / Heavy hull / Heavy armor (`data/blocks.js`, `size: 2`), unlocked by the Heavy frames research.
+One block toward the bridge's limit — the way to build capital ships. The grid keeps two maps: `g.cells` (one entry per
+block) and `g.occ` (one per cell; `get`/`has` read it) — add/remove only through `put`/`remove`. Capital enemies are
+plated with big armor (`shipgen.js bigify`). Tests: `tests/bigblocks.test.mjs`.
+
 ## Code map
 - `js/sim/` (pure, node-testable): `grid.js` (block grid, packed keys, save rows), `corners.js`, `stats.js`, `items.js`,
   `body.js` (bodies, turret frames `FACE_BASIS`), `hit.js` (ray walk through the grid), `world.js` (60 Hz step:
@@ -123,6 +153,9 @@ Plugged in from `js/ui/economy-ext.js` through `app.services` / `app.hooks`; mat
   enemy, a rock and the eight turrets in a turntable view (dev only).
 
 ## History
+- 2026-11-14 round 2 — owner: implement the parked systems except mercenaries + Voidwright-style graphics. Built by
+  three helpers in parallel (effects / economy / world) on plug-in points (`app.hooks`, `app.services`, `app.menuItems`,
+  `w.hooks`), merged and joined up by the lead (research points, 2×2 blocks).
 - 2026-11-14 — started from the owner's request (3D Voidwright, Minecraft-like blocks, automatic 1×1 and 1×2 corners,
   distinct moving turrets). First build done the same day. Found and fixed during the build: blast damage counted per
   block (13× too strong), danger-1 pirates 4× too big, starter thrust too low.

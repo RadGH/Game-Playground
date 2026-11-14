@@ -61,7 +61,7 @@ const MAKE = {
     const what = r.pick(['rock', 'rock', 'wreck', 'ship']);
     const at = spot(r, 2000, 3400);
     const ore = r.pick(ORE_BY_DANGER[sys.danger - 1]);
-    const title = what === 'rock' ? `Tow in a ${ORES[ore].name.replace(' ore', '')} asteroid` : what === 'wreck' ? 'Recover a lost hull' : 'Tow in a disabled freighter';
+    const oreWord = ORES[ore].name.replace(' ore', ''); const title = what === 'rock' ? `Tow in ${/^[AEIOU]/.test(oreWord) ? 'an' : 'a'} ${oreWord} asteroid` : what === 'wreck' ? 'Recover a lost hull' : 'Tow in a disabled freighter';
     return { title, text: `Harpoon it (G) and tow it into ${board.name}'s safe zone.`, target: { what, ore, pos: at, seed: Math.floor(r() * 1e9) }, need: 1, base: 360 + Math.hypot(at.x, at.z) / 9 };
   },
   delivery(r, board, sys, gal) {

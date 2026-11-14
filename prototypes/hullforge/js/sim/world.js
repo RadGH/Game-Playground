@@ -38,6 +38,7 @@ export function step(w) {
   for (const b of w.bodies) if (!b.dead && b.kind === 'ship') { shields(w, b); turrets(w, b); }
   stepShots(w);
   stepPickups(w);
+  if (w.hooks) for (const h of w.hooks) h(w);      // per-step systems (harpoon, drones, encounters…) push themselves here
   // wrecks fade, far junk goes
   for (const b of w.bodies) if (b.kind === 'wreck' && w.t - b.born > 40) b.dead = true;
   if (w.bodies.some(b => b.dead)) w.bodies = w.bodies.filter(b => !b.dead || b === w.player);

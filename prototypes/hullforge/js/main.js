@@ -46,6 +46,18 @@ export const app = {
   savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(app.prefs)); } catch { /* blocked */ } applyPrefs(); },
 };
 window.app = app;
+// Plug-in points so each system lives in its own module (round 2): a module pushes functions here.
+//   event(e)        every sim event after the built-in handling
+//   frame(dt, now)  every flying frame after the sim stepped (not while paused)
+//   enter(sys, w)   a system was entered (world populated, player placed)
+//   dock() / launch()
+//   action(id)      a pressed input action the main loop does not own (harpoon, scan, drones…)
+// Station services: app.services = [{ id, title, sub(app), open(app, redraw), when?(app) }] (shown in order after the built-ins).
+// Menu items: app.menuItems = [{ label, run(app), when?(app) }].
+app.hooks = { event: [], frame: [], enter: [], dock: [], launch: [], action: [] };
+app.services = []; app.menuItems = [];
+const runHooks = (k, ...a) => { for (const f of app.hooks[k]) { try { f(...a); } catch (err) { console.error(err); } } };
+app.runHooks = runHooks;
 
 // ------------------------------------------------------------------ renderer
 const renderer = new THREE.WebGLRenderer({ canvas: view, antialias: true, powerPreference: 'high-performance' });
@@ -120,6 +132,7 @@ export function enterSystem(sysId, { docked = false } = {}) {
   populate(w, sys);
   app.w = w;
   makePlayer(docked);
+  runHooks('enter', sys, w);
   if (docked) dock(); else { app.mode = 'fly'; banner(sys.name, `Danger ${sys.danger} · ${sys.faction === 'swarm' ? 'Hive space' : 'Pirate space'}`); }
 }
 function makePlayer(docked) {
@@ -148,7 +161,7 @@ export function dock() {
   const G = app.G; app.mode = 'docked';
   if (app.P && !app.P.dead) storeDamage(G, app.P.grid);
   document.exitPointerLock?.();
-  play('dock'); save(G);
+  play('dock'); runHooks('dock'); save(G);
   import('./ui/station.js').then(m => m.openStation(app)).catch(e => console.error(e));
 }
 export function launch() {
@@ -160,6 +173,7 @@ export function launch() {
   app.mode = 'fly';
   for (const p of [...$('#panels').children]) p.remove();
   toast('Launched. Safe launch: nothing can hurt you for 6 s.', 'good');
+  runHooks('launch');
 }
 export function jumpTo(sysId) {
   const G = app.G;
@@ -217,6 +231,7 @@ function handleEvents(w) {
       }
       case 'pickup': collect(e.pickup); break;
     }
+    runHooks('event', e);
   }
   w.events.length = 0;
 }
@@ -283,6 +298,7 @@ function flyFrame(inp, dt, now, panelsOpen) {
     let n = 0;
     while (acc >= DT && n < 6) { snapPrev(w); step(w); handleEvents(w); acc -= DT; n++; }
     if (acc > DT * 6) acc = 0;
+    runHooks('frame', dt, now);
     alpha = acc / DT;
     // keep the fight going: new groups arrive now and then, away from you
     if (w.t > w.nextSpawn) { w.nextSpawn = w.t + 70 + Math.random() * 60; const hostiles = w.bodies.filter(b => b.kind === 'ship' && b.team === 'hostile' && !b.dead).length; if (hostiles < 3 + w.sys.danger * 2 && w.posts?.length) { const post = w.posts[Math.floor(Math.random() * w.posts.length)]; if (vdist(post, P.pos) > 1600) spawnGroup(w, post, w.sys, Math.floor(Math.random() * 1e9)); } }
@@ -295,6 +311,7 @@ function flyFrame(inp, dt, now, panelsOpen) {
     if (inp.pressed.has('map')) openMap();
     if (inp.pressed.has('hold')) openHold();
     if (inp.pressed.has('goals')) openGoals();
+    for (const id of inp.pressed) if (!['menu', 'map', 'hold', 'goals', 'lock', 'use'].includes(id)) runHooks('action', id);
   }
   views.sync(w, now, dt, pose);
   placeCamera(dt, now);

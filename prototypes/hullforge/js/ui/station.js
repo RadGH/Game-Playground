@@ -38,6 +38,7 @@ export function openStation(app) {
         svc('Star map', 'Plan a jump', () => app.openMap()),
         svc('Hold', 'Your parts and ore', () => app.openHold()),
         svc('Goals', 'What to try next', () => app.openGoals()),
+        ...app.services.filter(x => !x.when || x.when(app)).map(x => svc(x.title, typeof x.sub === 'function' ? x.sub(app) : x.sub || '', () => x.open(app, draw), x.cls || '')),
       ),
     );
   }

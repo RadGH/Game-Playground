@@ -30,6 +30,7 @@ function openMenu(app) {
     add('Controls', () => openControls(app));
     add('Settings', () => openSettings(app));
     list.append(btn("What's new", () => { close(); news.open(); }), btn('Credits', () => { close(); creditsBox.open(); }));
+    for (const it of app.menuItems) if (!it.when || it.when(app)) add(it.label, () => it.run(app));
     add('Report a bug', () => openReport(app));
     if (app.G) {
       add('Save game', () => { if (app.P && !app.P.dead && app.mode === 'fly') storeDamage(app.G, app.P.grid); toast(save(app.G) ? 'Saved.' : 'Could not save (storage full or blocked).', 'good'); });

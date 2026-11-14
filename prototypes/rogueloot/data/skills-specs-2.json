@@ -73,8 +73,8 @@
    "desc": "A vow is a heavier thing than plate. More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "kni_intercept": {
@@ -2522,8 +2522,8 @@
    "desc": "Numb to it. More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "fro_blizzard": {
@@ -3931,8 +3931,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "sto_crackle": {
@@ -4682,8 +4682,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "ora_clear_the_fog": {
@@ -5903,8 +5903,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "swb_the_exit": {

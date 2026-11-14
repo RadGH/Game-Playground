@@ -539,8 +539,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "wyr_glacier_slam": {
@@ -771,8 +771,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "wyr_wyrmfall": {
@@ -1666,8 +1666,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "tnk_twin_sentries": {
@@ -2887,8 +2887,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "chr_rewind": {
@@ -3949,8 +3949,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "spk_spirit_mend": {
@@ -4831,8 +4831,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "hex_tighter_net": {
@@ -5839,8 +5839,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "mnk_slow_pulse": {

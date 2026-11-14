@@ -73,7 +73,7 @@ function walkToward(a) {
 const meleeReach = () => { const b = content.items?.bases?.[heroes.current()?.equip?.weapon?.base]; return b?.ranged ? 20 : 2.1; };
 const heroes = createHeroes({ root: $('#heroes'), onChange: () => {}, items: content.items, content });
 const sheetUI = createSheetUI({ onSkills: pg => skillsUI.toggle(true, pg), isTouch, content, potions: content.potions, currency: content.currency, items: content.items, skills: content.skills, send: a => G.link?.send({ t: 'act', ...a }), getChar: () => heroes.current() });
-const skillsUI = createSkillsUI({ content, send: a => G.link?.send({ t: 'act', ...a }), getChar: () => heroes.current(), isTouch });
+const skillsUI = createSkillsUI({ content, send: a => G.link?.send({ t: 'act', ...a }), getChar: () => heroes.current(), isTouch }); 
 const sendAct = a => G.link?.send({ t: 'act', ...a });
 const townUI = createTownUI({ content, send: sendAct, getChar: () => heroes.current() });
 const guide = createGuideView(view);

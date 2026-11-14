@@ -11,12 +11,12 @@ async function page(w, h, mobile) {
 const a = await page(1280, 720, false);
 await a.waitForTimeout(1500);
 await a.screenshot({ path: SP + '/title.png' });
-await a.waitForSelector('.create .nm'); await a.fill('.create .nm', 'Ana'); await a.click('[data-make]'); await a.waitForSelector('.hero.on'); await a.click('#host');
+await a.waitForSelector('.create .nm'); await a.fill('.create .nm', 'Ana'); await a.click('[data-class="fighter"]'); await a.click('[data-make]'); await a.waitForSelector('.hero.on'); await a.click('#host');
 await a.waitForFunction(() => window.gameEye.state().code, null, { timeout: 20000 });
 const code = (await a.evaluate(() => gameEye.state())).code;
 const bp = await page(402, 780, true);
-await bp.waitForSelector('.create .nm'); await bp.fill('.create .nm', 'Bo'); await bp.click('[data-make]'); await bp.waitForSelector('.hero.on'); await bp.screenshot({ path: SP + '/title-phone.png' }); await bp.fill('#code', code); await bp.click('#join');
-await bp.waitForFunction(() => window.gameEye.state().players.length === 2, null, { timeout: 20000 });
+await bp.waitForSelector('.create .nm'); await bp.fill('.create .nm', 'Bo'); await bp.click('[data-class="fighter"]'); await bp.click('[data-make]'); await bp.waitForSelector('.hero.on'); await bp.screenshot({ path: SP + '/title-phone.png' }); await bp.fill('#code', code); await bp.click('#join');
+await bp.waitForFunction(() => window.gameEye.state().players.filter(x => !String(x.id).startsWith('npc:')).length === 2, null, { timeout: 20000 });
 await a.waitForFunction(() => gameEye.state().me?.bodyReady, null, { timeout: 30000 }).catch(() => console.log('body not ready'));
 const s0 = await a.evaluate(() => gameEye.state().me);
 await a.keyboard.down('KeyW'); await a.waitForTimeout(1200); await a.keyboard.up('KeyW');
@@ -29,7 +29,7 @@ console.log('server says (A view)', JSON.stringify(await a.evaluate(() => gameEy
 await a.screenshot({ path: SP + '/game-desktop.png' });
 await bp.waitForTimeout(1500); await bp.screenshot({ path: SP + '/game-phone.png' });
 // solo
-const c = await page(1280, 720, false); await c.waitForSelector('.create .nm'); await c.fill('.create .nm', 'Cy'); await c.click('[data-make]'); await c.waitForSelector('.hero.on'); await c.click('#solo');
+const c = await page(1280, 720, false); await c.waitForSelector('.create .nm'); await c.fill('.create .nm', 'Cy'); await c.click('[data-class="fighter"]'); await c.click('[data-make]'); await c.waitForSelector('.hero.on'); await c.click('#solo');
 await c.waitForFunction(() => gameEye.state().screen === 'game', null, { timeout: 20000 });
 await c.keyboard.down('KeyD'); await c.waitForTimeout(800); await c.keyboard.up('KeyD');
 console.log('solo', JSON.stringify(await c.evaluate(() => gameEye.state().me)));

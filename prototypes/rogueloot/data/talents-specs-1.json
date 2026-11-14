@@ -449,7 +449,7 @@
    ],
    "passive": {
     "stat": "maxHp",
-    "value": 5,
+    "value": 10,
     "perRank": 0
    },
    "flavour": "Behind you there is only the party."

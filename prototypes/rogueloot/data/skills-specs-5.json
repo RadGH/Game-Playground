@@ -434,8 +434,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "rns_harder_skin": {
@@ -1552,8 +1552,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "scv_bottle_rocket": {
@@ -2705,8 +2705,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "str_star_ward": {
@@ -3563,8 +3563,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "sor_scarred": {
@@ -3904,8 +3904,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "sor_sixfold_ruin": {
@@ -4693,8 +4693,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "enc_mirror_ward": {
@@ -5580,8 +5580,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "shd_sharper_shade": {

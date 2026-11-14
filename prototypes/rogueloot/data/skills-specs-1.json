@@ -390,8 +390,8 @@
    "desc": "More health. Simply more.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "van_bulwark_blow": {
@@ -4076,8 +4076,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 4,
-    "perRank": 4
+    "value": 8,
+    "perRank": 8
    }
   },
   "pal_martyr": {

@@ -17,7 +17,7 @@ for (const [w, h, mob] of [[1280, 800, false], [390, 844, true]]) {
   };
   await p.goto(BASE + '/prototypes/rogueloot/');
   await p.waitForSelector('.create .nm, .hero', { timeout: 30000 }); await check('title');
-  if (await p.$('.create .nm')) { await p.fill('.create .nm', 'Screens'); await p.click('[data-make]'); }
+  if (await p.$('.create .nm')) { await p.fill('.create .nm', 'Screens'); await p.click('[data-class="fighter"]'); await p.click('[data-make]'); }
   await p.waitForSelector('.hero.on'); await p.click('#solo');
   await p.waitForFunction(() => gameEye.state().me?.bodyReady, null, { timeout: 40000 });
   for (const m of await p.$$('.modal.welcome [data-close]')) await m.click();

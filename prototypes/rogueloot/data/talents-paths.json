@@ -56,8 +56,8 @@
    ],
    "passive": {
     "stat": "maxHp",
-    "value": 2,
-    "perRank": 2
+    "value": 4,
+    "perRank": 4
    }
   },
   "fighter_ragged_edge": {
@@ -450,7 +450,7 @@
    ],
    "passive": {
     "stat": "maxHp",
-    "value": 5,
+    "value": 10,
     "perRank": 0
    },
    "flavour": "The line does one or the other. You choose."

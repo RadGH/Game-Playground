@@ -5,7 +5,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
 await p.goto(BASE + '/prototypes/rogueloot/?zone=proving_meadow');
-await p.waitForSelector('.create .nm'); await p.fill('.create .nm', 'Clicky'); await p.click('[data-make]'); await p.waitForSelector('.hero.on'); await p.click('#solo');
+await p.waitForSelector('.create .nm'); await p.fill('.create .nm', 'Clicky'); await p.click('[data-class="fighter"]'); await p.click('[data-make]'); await p.waitForSelector('.hero.on'); await p.click('#solo');
 await p.waitForFunction(() => gameEye.state().me?.bodyReady, null, { timeout: 30000 }); await p.waitForTimeout(800);
 const s0 = await p.evaluate(() => gameEye.state().me);
 await p.mouse.click(900, 360);                       // right of centre on screen = east

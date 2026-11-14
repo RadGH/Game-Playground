@@ -287,8 +287,8 @@
    "desc": "You have stood in a lot of graveyards. More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "nec_fouler_rot": {
@@ -1611,8 +1611,8 @@
    "desc": "Some of its hide rubbed off on you. More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "wlk_fouler_fiend": {
@@ -2602,8 +2602,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "dru_thornhide": {
@@ -3943,8 +3943,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "wpm_sweeping_guard": {
@@ -5270,8 +5270,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "rck_fury_hound": {
@@ -6560,8 +6560,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "dsk_circle_of_dawn": {
@@ -7078,8 +7078,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "brd_sharper_strike": {
@@ -7874,8 +7874,8 @@
    "desc": "More health.",
    "passive": {
     "stat": "maxHp",
-    "value": 5,
-    "perRank": 4
+    "value": 10,
+    "perRank": 8
    }
   },
   "brd_lasting_chorus": {

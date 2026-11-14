@@ -38,7 +38,7 @@ export function createSkillsUI({ content, send, getChar, isTouch = () => false }
   // ---------------------------------------------------------------- the frame
   function draw(ch = ch0()) {
     if (root.hidden || !ch) return;
-    const keep = root.querySelector('.bk-scroll'); if (keep) scrolls[keep.dataset.page] = keep.scrollTop;
+    const keep = root.querySelector('.bk-scroll'); if (keep) scrolls[keep.dataset.keep] = keep.scrollTop;
     if (!ch.path) return drawClassPick(ch);
     const pts = ch.skillPoints || 0;
     const tabs = `<nav class="bk-pages" role="tablist">
@@ -49,14 +49,14 @@ export function createSkillsUI({ content, send, getChar, isTouch = () => false }
       ${page === 'skills' ? skillsPage(ch) : talentsPage(ch)}</div>`;
     root.querySelector('[data-close]').onclick = () => toggle(false);
     root.querySelectorAll('[data-page]').forEach(b => b.onclick = () => { page = b.dataset.page; draw(); });
-    const sc = root.querySelector('.bk-scroll'); if (sc && scrolls[sc.dataset.page] != null) sc.scrollTop = scrolls[sc.dataset.page];
+    const sc = root.querySelector('.bk-scroll'); if (sc && scrolls[sc.dataset.keep] != null) sc.scrollTop = scrolls[sc.dataset.keep];
     if (page === 'skills') wireSkills(ch); else wireTalents(ch);
   }
 
   // ---------------------------------------------------------------- class choice (old saves without one)
   function drawClassPick(ch) {
     root.innerHTML = `<div class="bk-panel bk-class"><header class="bk-top"><div class="bk-who">${esc(ch.name)} · Level ${ch.level}</div><h2>Choose a class</h2><button class="x" data-close aria-label="Close">×</button></header>
-      <div class="bk-scroll" data-page="class"><p class="bk-lead">Heroes now pick their class when they are made. Pick ${esc(ch.name)}'s to keep playing; it is for good.</p>
+      <div class="bk-scroll" data-keep="class"><p class="bk-lead">Heroes now pick their class when they are made. Pick ${esc(ch.name)}'s to keep playing; it is for good.</p>
       ${classTiles(content, pickClass)}${classDetail(content, pickClass)}
       <div class="btns"><button class="primary" data-become ${pickClass ? '' : 'disabled'}>${pickClass ? `Become a ${esc(P[pickClass].name)}` : 'Pick a class first'}</button></div></div></div>`;
     root.querySelector('[data-close]').onclick = () => toggle(false);
@@ -89,7 +89,7 @@ export function createSkillsUI({ content, send, getChar, isTouch = () => false }
         <span class="tx"><b>${esc(s.name)}</b><small>${locked ? `Opens at level ${s.reqLevel || 1}` : `Rank ${r} of ${s.maxRank || 1} · ${esc(lineOf(ch, s, r).slice(0, 2).join(' · '))}`}</small></span></button>`;
     };
     return `<div class="bk-body bk-skills-body">
-      <div class="bk-scroll bk-list" data-page="skills">${groups.map(([name, list]) => `<h3>${esc(name)}</h3>${list.map(row).join('')}`).join('')}</div>
+      <div class="bk-scroll bk-list" data-keep="skills">${groups.map(([name, list]) => `<h3>${esc(name)}</h3>${list.map(row).join('')}`).join('')}</div>
       <section class="bk-detail">${skillDetail(ch, S[selSkill], bar)}</section>
       <section class="bk-bar"><h3>Action bar</h3><div class="bk-slots">${bar.map((id, i) => `<button class="bk-slot${id ? '' : ' empty'}${id && id === selSkill ? ' sel' : ''}" data-slot="${i}" aria-label="Slot ${i + 1}${id ? ': ' + esc(S[id]?.name) : ', empty'}"><kbd>${i + 1}</kbd>${id ? icon(S[id], 34) : ''}<small>${id ? esc(S[id]?.name || '') : 'Empty'}</small></button>`).join('')}</div></section>
     </div>`;
@@ -186,7 +186,7 @@ export function createSkillsUI({ content, send, getChar, isTouch = () => false }
       return `<div class="bk-trow${open ? ' open' : ''}"><span class="bk-lv" aria-label="Level ${L}">${L}</span>${cells}</div>`;
     }).join('');
     return `<div class="bk-body bk-talents-body">${tabs}${pts}
-      <div class="bk-scroll bk-treewrap" data-page="talents-${tree}"><div class="bk-tree" data-tree-grid>${grid}<svg class="bk-arrows" aria-hidden="true"></svg></div></div>
+      <div class="bk-scroll bk-treewrap" data-keep="talents-${tree}"><div class="bk-tree" data-tree-grid>${grid}<svg class="bk-arrows" aria-hidden="true"></svg></div></div>
       <section class="bk-detail">${talentDetail(ch, S[selTalent])}${tr.owner === ch.spec && tr.blurb ? `<p class="bk-tblurb"><b>${esc(tr.name)}:</b> ${esc(tr.blurb)}</p>` : ''}</section></div>`;
   }
   function talentDetail(ch, t) {
@@ -211,7 +211,7 @@ export function createSkillsUI({ content, send, getChar, isTouch = () => false }
     if (!pickSpec || !list.some(([id]) => id === pickSpec)) pickSpec = list[0]?.[0];
     const sp = SP[pickSpec], can = ch.level >= 10;
     const starters = Object.values(S).filter(s => isSkill(s) && s.owner === pickSpec && !s.hidden).sort((a, b) => (a.reqLevel || 0) - (b.reqLevel || 0)).slice(0, 4);
-    return `<div class="bk-scroll bk-specs" data-page="specs"><div class="bk-speclist">${list.map(([id, s]) => `<button class="bk-spec${id === pickSpec ? ' on' : ''}" data-spec="${id}"><b>${esc(s.name)}</b><small>${(s.paths || []).length > 1 ? 'Hybrid · ' : ''}${esc(s.role || '')}</small></button>`).join('')}</div></div>
+    return `<div class="bk-scroll bk-specs" data-keep="specs"><div class="bk-speclist">${list.map(([id, s]) => `<button class="bk-spec${id === pickSpec ? ' on' : ''}" data-spec="${id}"><b>${esc(s.name)}</b><small>${(s.paths || []).length > 1 ? 'Hybrid · ' : ''}${esc(s.role || '')}</small></button>`).join('')}</div></div>
       <section class="bk-detail bk-specdetail">${sp ? `<h3>${esc(sp.name)}</h3><small>${esc(sp.role || '')}${(sp.armour || []).length ? ` · wears ${esc(sp.armour.join(', '))}` : ''}</small><p>${esc(sp.blurb || '')}</p>
         <h4>Three talent trees</h4><ul class="bk-sptrees">${(sp.trees || []).map(t => `<li><b>${esc(t.name)}</b> ${esc(t.blurb || '')}</li>`).join('')}</ul>
         ${starters.length ? `<h4>New skills</h4><ul class="bk-spskills">${starters.map(s => `<li>${icon(s, 26)}<span><b>${esc(s.name)}</b> <small>level ${s.reqLevel || 10}</small></span></li>`).join('')}</ul>` : ''}

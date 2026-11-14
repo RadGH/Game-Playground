@@ -6,7 +6,7 @@ const [SP, BASE = 'http://localhost:8581'] = process.argv.slice(2);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage({ viewport: { width: 1000, height: 640 } });
 await p.goto(BASE + '/prototypes/rogueloot/?zone=proving_meadow');
-await p.waitForSelector('.create .nm'); await p.fill('.create .nm', 'Glide'); await p.click('[data-make]'); await p.waitForSelector('.hero.on'); await p.click('#solo');
+await p.waitForSelector('.create .nm'); await p.fill('.create .nm', 'Glide'); await p.click('[data-class="fighter"]'); await p.click('[data-make]'); await p.waitForSelector('.hero.on'); await p.click('#solo');
 await p.waitForFunction(() => gameEye.state().me?.bodyReady, null, { timeout: 40000 }); await p.waitForTimeout(800);
 for (const m of await p.$$('.modal [data-close]')) await m.click().catch(() => {});
 await p.evaluate(() => { window.__s = []; const tick = () => { const h = gameEye.heroScreen(); if (h) window.__s.push(h); if (window.__s.length < 400) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });

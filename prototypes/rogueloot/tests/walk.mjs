@@ -47,7 +47,7 @@ async function seedBag() {
   localStorage.setItem(k, JSON.stringify(d));
 }
 // hover on a desktop, tap on a phone (a tap selects it and shows the card + the actions row)
-const pointAt = async (page, ctx, sel) => { if (ctx.phone) await page.tap(sel); else await page.hover(sel); await page.waitForSelector('.tip-float'); };
+const pointAt = async (page, ctx, sel) => { if (ctx.phone) await page.tap(sel); else await page.hover(sel); await page.waitForSelector('.sheet-ui .sh-detail.on'); };
 const bagItem = n => `.sheet-ui .bag .item:nth-of-type(${n})`;
 const sheetScreen = (name, open) => ({ name, open: async (p, ctx) => { await p.mouse.move(2, 2); if (!(await p.$('.sheet-ui:not([hidden]) .sheet-panel'))) await p.keyboard.press('KeyI'); await p.waitForSelector('.sheet-panel'); await open(p, ctx); }, close: async p => { await p.mouse.move(2, 2); await p.keyboard.press('KeyI'); await p.waitForTimeout(150); } });
 
@@ -58,7 +58,7 @@ export default {
   screens: [
     { name: 'title' },
     { name: 'town', open: async page => {
-      if (await page.$('.create .nm')) { await page.fill('.create .nm', 'Walker'); await page.click('[data-make]'); }
+      if (await page.$('.create .nm')) { await page.fill('.create .nm', 'Walker'); await page.click('[data-class="fighter"]'); await page.click('[data-make]'); }
       await page.waitForSelector('.hero.on');
       await page.evaluate(seedBag); await page.reload(); await page.waitForSelector('.hero.on');
       await page.click('#solo');
@@ -71,6 +71,10 @@ export default {
     sheetScreen('compare-ring', (p, ctx) => pointAt(p, ctx, bagItem(2))),
     sheetScreen('compare-ring2', async (p, ctx) => { await pointAt(p, ctx, bagItem(2)); const was = await p.textContent('.cmp-head b.on'); if (ctx.phone) await p.tap('.sheet-ui [data-cmp]'); else await p.keyboard.press('Shift'); await p.waitForFunction(w => document.querySelector('.cmp-head b.on')?.textContent !== w, was); }),
     { name: 'skills', open: p => p.keyboard.press('KeyK'), close: p => p.keyboard.press('KeyK') },
+    { name: 'skills-pick', open: async p => { await p.keyboard.press('KeyK'); await p.click('.bk-row >> nth=1'); await p.waitForSelector('.bk-row.sel >> nth=0'); }, close: p => p.keyboard.press('KeyK') },
+    { name: 'talents', open: async p => { await p.keyboard.press('KeyN'); await p.waitForSelector('.bk-tal'); }, close: p => p.keyboard.press('KeyN') },
+    { name: 'talent-detail', open: async p => { await p.keyboard.press('KeyN'); await p.click('.bk-tal >> nth=3'); await p.waitForSelector('.bk-learn'); }, close: p => p.keyboard.press('KeyN') },
+    { name: 'specializations', open: async p => { await p.keyboard.press('KeyN'); await p.click('[data-tree="@spec"]'); await p.waitForSelector('.bk-spec'); }, close: p => p.keyboard.press('KeyN') },
     { name: 'map', open: p => p.keyboard.press('KeyM'), close: async p => { await p.keyboard.press('Escape'); await p.waitForSelector('.map-modal', { state: 'detached' }); } },
     { name: 'menu', open: p => p.click('.menu-btn'), close: p => p.evaluate(() => document.querySelectorAll('.modal.menu').forEach(n => n.remove())) },
     { name: 'quests', open: async p => { await p.evaluate(() => gameEye.quests()); }, close: p => p.evaluate(() => document.querySelectorAll('.modal:not(.town-ui)').forEach(n => n.remove())) },

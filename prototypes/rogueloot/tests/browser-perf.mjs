@@ -9,7 +9,7 @@ for (const zone of ZONES) {
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(BASE + '/prototypes/rogueloot/?zone=' + zone);
-  await p.waitForSelector('.create .nm'); await p.fill('.create .nm', 'Phone'); await p.click('[data-make]'); await p.waitForSelector('.hero.on'); await p.click('#solo');
+  await p.waitForSelector('.create .nm'); await p.fill('.create .nm', 'Phone'); await p.click('[data-class="fighter"]'); await p.click('[data-make]'); await p.waitForSelector('.hero.on'); await p.click('#solo');
   await p.waitForFunction(() => gameEye.state().me?.bodyReady, null, { timeout: 40000 }); await p.waitForTimeout(3000);
   const perf = await p.evaluate(() => gameEye.perf());
   if (SP) await p.screenshot({ path: `${SP}/perf-${zone}.png` });

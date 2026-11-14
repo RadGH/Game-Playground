@@ -7,7 +7,7 @@ for (const [w, h, mob] of [[1280, 720, false], [402, 780, true]]) {
   const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(BASE + '/prototypes/rogueloot/');
-  await p.waitForSelector('.create .nm'); await p.fill('.create .nm', 'Look'); await p.click('[data-make]'); await p.waitForSelector('.hero.on'); await p.click('#solo');
+  await p.waitForSelector('.create .nm'); await p.fill('.create .nm', 'Look'); await p.click('[data-class="fighter"]'); await p.click('[data-make]'); await p.waitForSelector('.hero.on'); await p.click('#solo');
   await p.waitForFunction(() => gameEye.state().me?.bodyReady, null, { timeout: 40000 }); await p.waitForTimeout(1500);
   for (const m of await p.$$('.modal.welcome [data-close]')) await m.click();
   await p.waitForTimeout(800);

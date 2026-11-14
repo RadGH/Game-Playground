@@ -447,4 +447,5 @@ import('../../../shared/rgs-cloudsave.js').then(({ cloudSave }) => {
 applyPrefs();
 import('./ui/menu.js').then(m => m.initMenu(app)).catch(e => console.error(e));
 import('./ui/title.js').then(m => m.showTitle(app)).catch(e => console.error(e));
+import('./ui/economy-ext.js').then(m => m.initEconomy(app)).catch(e => console.error(e));   // economy: trade, research, workshop, insurance
 requestAnimationFrame(frame);

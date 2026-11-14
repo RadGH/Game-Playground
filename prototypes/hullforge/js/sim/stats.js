@@ -8,8 +8,16 @@ import { partStats, turretDps } from './items.js';
 export const SHIELD_DELAY = 3;          // seconds out of fire before shields refill
 export const BASE_TURN = 0.55;          // rad/s with no gyroscopes on a small ship
 export const BREAK_AT = 0.3;            // a ship comes apart below this share of its full block health (or when the bridge goes)
+const NO_BONUS = {};                    // economy: no research bonuses (enemies, starters)
 
-export function computeStats(g) {
+/**
+ * @param g the block grid
+ * @param bonus economy: research bonuses (sim/research.js researchBonus) — multipliers for thrust, turn, shield, regen,
+ *   power, cargo, turretTurn. Defaults to `g.bonus`, which state.js designGrid / liveGrid set for the player's ship,
+ *   so every recompute (a block shot off, the Shipyard) keeps them. Enemies have none. This is the ONE place they apply.
+ */
+export function computeStats(g, bonus = g.bonus) {
+  const B = bonus || NO_BONUS;
   let mass = 0, cx = 0, cy = 0, cz = 0, hp = 0, maxHp = 0;
   const thrust = [0, 0, 0, 0, 0, 0];    // push along each DIRS direction
   let torque = 0, powerMade = 0, powerUse = 0, shield = 0, regen = 0, cargo = 30, auto = 0, maxBlocks = 0, dps = 0;
@@ -34,6 +42,9 @@ export function computeStats(g) {
         if (TURRETS[b.t]) { turrets.push(b); powerUse += s.power; dps += turretDps(b.item); }
     }
   }
+  // economy: research bonuses
+  for (let i = 0; i < 6; i++) thrust[i] *= B.thrust ?? 1;
+  shield *= B.shield ?? 1; regen *= B.regen ?? 1; powerMade *= B.power ?? 1; cargo *= B.cargo ?? 1;
   const n = g.cells.size || 1;
   const com = mass ? { x: cx / mass, y: cy / mass, z: cz / mass } : { x: 0, y: 0, z: 0 };
   for (const b of g.cells.values()) { const d = (b.x - com.x) ** 2 + (b.y - com.y) ** 2 + (b.z - com.z) ** 2; if (d > r2max) r2max = d; }
@@ -44,14 +55,15 @@ export function computeStats(g) {
   const fwd = accel[4];                  // +z is forward
   const maxSpeed = Math.min(160, 30 + fwd * 3.2);
   const inertia = Math.max(1, mass) ** 0.85;
-  const turn = Math.min(2.4, BASE_TURN * (14 / (8 + inertia ** 0.55)) + (torque / inertia) * 1.2);
+  const turn = Math.min(2.4 * (B.turn ?? 1), (BASE_TURN * (14 / (8 + inertia ** 0.55)) + (torque / inertia) * 1.2) * (B.turn ?? 1));
   const powerRatio = powerUse <= 0 ? 1 : Math.min(1, powerMade / powerUse);
   const rating = Math.round(maxHp / 30 + shield / 10 + dps * 1.5 + Math.min(40, fwd * 1.5));
   return {
     mass, com, radius, hp, maxHp, blocks: n, structure, parts,
     thrust, accel, maxSpeed, turn, torque,
     powerMade, powerUse, powerRatio,
-    shield, regen: regen * powerRatio, cargo, auto, maxBlocks, dps: dps * powerRatio, rating,
+    shield, regen: regen * powerRatio, cargo: Math.round(cargo), auto, maxBlocks, dps: dps * powerRatio, rating,
+    turretTurn: B.turretTurn ?? 1,   // economy: body.js multiplies each turret's turn rate by this
     hasBridge: !!bridge, bridge, turrets,
   };
 }

@@ -10,6 +10,7 @@ import { checkGoals } from '../sim/goals.js';
 import { ORES, STRUCTURE } from '../data/blocks.js';
 import { play } from '../core/audio.js';
 import { ask } from '../../../../shared/dialog.js';
+import { researchBonus } from '../sim/research.js';   // economy
 
 const SELL_SHARE = 0.3;
 
@@ -28,7 +29,7 @@ export function openStation(app) {
     const cost = repairCost(G); const used = cargoUsed(G);
     body.replaceChildren(
       el('div', { class: 'section' }, el('div', { class: 'row between' }, el('div', {}, el('h3', {}, G.shipName), el('span', { class: 'dim' }, `${num(st.blocks)} blocks · rating ${num(st.rating)} · ${num(st.turrets.length)} turrets`)),
-        el('div', { style: 'text-align:right' }, el('div', { class: 'big-stat amber' }, cr(G.credits)), el('span', { class: 'dim' }, `Ore ${num(used)} / ${num(st.cargo)}`)))),
+        el('div', { style: 'text-align:right' }, el('div', { class: 'big-stat amber' }, cr(G.credits)), el('span', { class: 'dim' }, `Cargo ${num(used)} / ${num(st.cargo)}`)))),
       el('div', { class: 'station-grid' },
         svc('Launch', 'Back out into the system', () => app.launch(), 'launch', 'F'),
         svc('Shipyard', 'Build, refit and paint your ship', () => openShipyard(app, draw)),
@@ -65,7 +66,7 @@ function openOutfitter(app, redraw) {
   const T = tabs(P.body, [
     { id: 'buy', label: 'Buy', render(host) {
       const visit = G.stock[G.system] || { visits: 1, sold: [] };
-      const stock = shopStock(sys, visit.visits);
+      const stock = shopStock(sys, visit.visits, researchBonus(G).shopTier);   // economy: research can raise the Mk on sale
       const cards = el('div', { class: 'cards' }); host.append(cards);
       stock.forEach((s, i) => {
         if (visit.sold.includes(i)) return;

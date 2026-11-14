@@ -37,8 +37,43 @@ export function partStats(it) {
     else out[k] = v;
   }
   if (it.kind === 'bridge') out.power = def.base.power * tl;
+  // economy: a workshop bonus ({ stat, amount }) is applied here and nowhere else
+  if (it.bonus) applyBonus(out, it.bonus);
   return out;
 }
+
+// ------------------------------------------------------------------ workshop bonuses (economy)
+// A crafted or re-rolled part carries one bonus: item.bonus = { stat, amount } (amount 0.07 = +7%).
+// Which stats each kind can roll, and the words for them. `powerLess` = less power drawn; `hp` = block health.
+const TURRET_BONUS = ['dmg', 'rate', 'range', 'turn', 'hp'];
+export const BONUS_STATS = {
+  autocannon: TURRET_BONUS, gatling: TURRET_BONUS, laser: TURRET_BONUS, railgun: TURRET_BONUS, flak: TURRET_BONUS,
+  missile: TURRET_BONUS, plasma: TURRET_BONUS, mining: ['dmg', 'range', 'turn', 'hp'],
+  bridge: ['hp', 'power'], reactor: ['power', 'hp'], thruster: ['thrust', 'hp'], gyro: ['torque', 'hp'],
+  shield: ['shield', 'regen', 'powerLess'], cargo: ['cargo', 'hp'], targeting: ['powerLess', 'hp'],
+};
+export const BONUS_WORDS = {
+  dmg: 'damage', rate: 'fire rate', range: 'range', turn: 'turn speed', hp: 'block health', power: 'power output',
+  thrust: 'thrust', torque: 'turning force', shield: 'shield strength', regen: 'shield refill', cargo: 'cargo room', powerLess: 'less power used',
+};
+/** Bonus size range (at common); each rarity step adds 30%. */
+export const BONUS_RANGE = [0.04, 0.1];
+export const BONUS_RARITY_STEP = 0.3;
+function applyBonus(out, b) {
+  const k = 1 + (b.amount || 0);
+  if (b.stat === 'hp') out.hpMul *= k;
+  else if (b.stat === 'powerLess') { if (out.power != null) out.power /= k; }
+  else if (out[b.stat] != null) out[b.stat] *= k;
+}
+/** Roll a bonus for an item (its rarity sets the size). `r` = core/math.js rng. */
+export function rollBonus(r, it) {
+  const list = BONUS_STATS[it.kind]; if (!list) return null;
+  const stat = list[Math.floor(r() * list.length)];
+  const amount = (BONUS_RANGE[0] + r() * (BONUS_RANGE[1] - BONUS_RANGE[0])) * (1 + it.rarity * BONUS_RARITY_STEP);
+  return { stat, amount: Math.round(amount * 1000) / 1000 };
+}
+/** "+7% damage" (or '' when the part has no bonus). */
+export const bonusText = it => (it?.bonus ? `+${fmt(it.bonus.amount * 100, { decimals: 1 })}% ${BONUS_WORDS[it.bonus.stat] || it.bonus.stat}` : '');
 
 /** Damage per second of a turret item (for cards and ratings). */
 export function turretDps(it) {

@@ -46,6 +46,7 @@ export function refresh(b, first = false) {
   b.turrets = b.stats.turrets.map(blk => {
     const k = key(blk.x, blk.y, blk.z); const prev = old.get(k);
     const def = TURRETS[blk.t]; const s = partStats(blk.item);
+    s.turn *= b.stats.turretTurn || 1;   // economy: research turret turn speed (stats.js computeStats)
     return prev && prev.blk === blk ? prev : {
       key: k, blk, kind: blk.t, def, s, item: blk.item, face: blk.r,
       yaw: 0, pitch: 0.15, cd: (k % 97) / 194, charge: 0, beamT: 0, auto: false, firing: false, aim: null, salvoLeft: 0, idle: (k % 61) / 10,

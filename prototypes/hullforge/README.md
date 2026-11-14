@@ -3,7 +3,7 @@
 **Status:** new 2026-11-14 — first full build: Shipyard builder with automatic corners, eight animated turret kinds, 6-direction flight, mining, loot, stations (Outfitter, Market, Repair), a 14-system star map, goals, saves. Desktop only (owner ruling). Lint clean, every screen walked.
 **Play:** LAN `http://<LAN IP>:8400/prototypes/hullforge/` (stable; https 8442 for a controller) · dev 8401 · not on games.radgh.com yet (owner decides)
 **Next:** the owner's first play-test — how flying feels with the mouse, whether the corners read well on his own builds, turret looks; then the parked list below
-**Parked:** trade beyond selling ore, mercenaries/wingmen, outposts, crafting (Voidwright systems, owner chose "core loop first" 2026-11-14) — see `docs/PLAN.md` §3
+**Parked:** mercenaries/wingmen (owner 2026-11-14) — see `docs/PLAN.md` §3
 
 A 3D space game where you build your ship out of cubes, like stacking blocks, then fly it in every direction, mine,
 fight and grow it. The 3D cousin of Voidwright (`../voidwright/`). Owner's request and answers: `docs/PLAN.md` §0.
@@ -80,6 +80,31 @@ Rarity shows as a coloured band round the base; Mk II-IV turrets are bigger.
   before that rule one missile did ~13× its damage (found by the duel test, 2026-11-14). 6 s safe launch; no fighting in
   the station's 750 m safe zone; ally bumps never hurt.
 - Duel check: `tests/sim.test.mjs` "Wasp vs one danger-1 pirate" — resolves in 4-90 s with both sides shooting.
+
+## Economy and stations (round 2, 2026-11-14 — owner: "implement the other features except for mercenaries")
+Plugged in from `js/ui/economy-ext.js` through `app.services` / `app.hooks`; maths in pure `js/sim/` files, tested in
+`tests/economy.test.mjs`.
+- **Trade** (`sim/economy.js`, `ui/trade.js`): 12 goods; each station runs one of 7 economies that makes some goods
+  (55-72% of base price, big stock) and needs others (130-160%, small stock). Price = base × (normal stock ÷ stock)^0.35
+  (clamped 0.5-2.6) × event, ±6% buy/sell spread, so a round trip at one station always loses. Buying/selling moves
+  stock; stock drifts back (63% in 10 min of play). Events per 15-min window, 35% chance: shortages ×1.5-2.1, gluts
+  ×0.55-0.6. Prices are remembered on every dock; the screen shows the best sale seen elsewhere, profit per unit and
+  how many fit. Goods share the hold with ore (`state.js cargoUsed`; HUD says "Cargo").
+- **Research lab** (`sim/research.js`, `ui/research-ui.js`): 19 nodes in 5 branches × Mk I-IV, costs 500/1,400/3,600/
+  8,000 cr plus ore (iron → iridium). Ship bonuses ride on the grid (`g.bonus`, set by `designGrid`/`liveGrid`) and are
+  applied ONLY in `stats.js computeStats` (turret turn: `body.js refresh`); repair discount in `repairCost`; Outfitter
+  Mk in `shopStock`; mining yield in the ore-pickup hook; trade edge in `prices`; craft luck in `craftOdds`.
+  "Heavy frames" sets `researchUnlocked(G, 'blocks2x2')` for the Shipyard's 2×2 blocks.
+- **Insurance** (`sim/insurance.js`, `ui/insurance-ui.js`): Basic 50% off the rebuild bill (premium 18% of the bill),
+  Full 90% off + cargo kept (40%); one claim per policy; upgrading costs the difference. `death.js` reads `deathBill`.
+- **Workshop** (`sim/craft.js`, `ui/workshop.js`, `ui/reel.js`): craft any part Mk I-IV from its Mk's two ores (55% of
+  the shop price in ore + 10% fee); up to 3 steps of the next band's ore raise rarity odds (weights 60/26/10/3.4/0.6 ×
+  e^(rarity × luck × 0.8)). Every craft rolls one workshop bonus (`item.bonus`, 4-10% at common, +30% per rarity step,
+  applied in `items.js partStats`, shown on the card). Improve: re-roll the bonus, or try for a better rarity (never
+  goes down). A rarity reel (from Voidwright) spins on the real odds.
+- **Shipyard**: Blueprints (save / load / delete; `sim/blueprints.js`, `ui/blueprints-ui.js`) — loading fits the parts
+  you own, lists missing ones, charges structure minus a refund of the current hull, one undo step. Turret arc preview
+  (`ui/turret-arc.js`): a dome over the mount face, −17° … 86°, while placing a turret or pointing at one.
 
 ## Code map
 - `js/sim/` (pure, node-testable): `grid.js` (block grid, packed keys, save rows), `corners.js`, `stats.js`, `items.js`,

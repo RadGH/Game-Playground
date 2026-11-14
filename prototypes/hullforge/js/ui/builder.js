@@ -26,6 +26,8 @@ import { makeEnvironment } from '../render/env.js';
 import { mainValue, itemCard } from './cards.js';
 import { play } from '../core/audio.js';
 import { ask } from '../../../../shared/dialog.js';
+import { openBlueprints } from './blueprints-ui.js';   // economy: saved blueprints
+import { createArc } from './turret-arc.js';          // economy: turret arc preview
 
 const mirrorR = r => (r === 0 ? 1 : r === 1 ? 0 : r);
 
@@ -56,6 +58,7 @@ export function openBuilder(app, onDone) {
   const arrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 1.2, 0xffc45a, 0.4, 0.25); ghost.add(arrow);
   const ghost2 = ghost.clone(); ghost2.material = ghost.material.clone(); ghost2.material.opacity = 0.18; scene.add(ghost2);
   const delBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.06, 1.06, 1.06)), new THREE.LineBasicMaterial({ color: 0xff6a5a })); scene.add(delBox);
+  const arc = createArc(); scene.add(arc.root);   // economy: turret firing arc preview
   const mirrorPlane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xc48cff, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false })); scene.add(mirrorPlane);
 
   const bridgeX = () => { for (const b of grid.cells.values()) if (b.t === 'bridge') return b.x; return 0; };
@@ -93,6 +96,7 @@ export function openBuilder(app, onDone) {
   root.closePanel = () => finish();
   const credLine = el('div', { class: 'stat amber' });
   top.append(el('h2', {}, 'Shipyard'), el('span', { class: 'dim' }, G.shipName), el('div', { class: 'grow' }), credLine,
+    btn('Blueprints', () => openBlueprints({ G, grid: () => grid, apply: loadPlan }), 'small', { 'data-act': 'blueprints' }),   // economy
     btn('Undo', () => doUndo(), 'small', { 'data-tip': 'Ctrl+Z' }), btn('Redo', () => doRedo(), 'small', { 'data-tip': 'Ctrl+Y' }),
     btn('Discard changes', () => discard(), 'small danger'), btn('Done', () => finish(), 'primary'));
 
@@ -167,7 +171,16 @@ export function openBuilder(app, onDone) {
   // ---------------------------------------------------------------- editing
   const snapshot = () => ({ rows: gridToSave(grid), credits: G.credits });
   function restore(s) { grid = rowsToGrid(s.rows); G.credits = s.credits; state.dirty = true; drawLeft(); drawRight(); }
-  function rowsToGrid(rows) { const g = createGrid(); for (const [x, y, z, t, r, p, uid] of rows) put(g, { x, y, z, t, r, p, item: uid ? byUid.get(uid) : null }); return g; }
+  function rowsToGrid(rows) { const g = createGrid(); g.bonus = grid.bonus; for (const [x, y, z, t, r, p, uid] of rows) put(g, { x, y, z, t, r, p, item: uid ? byUid.get(uid) : null }); return g; }
+  // economy: load a blueprint plan (sim/blueprints.js planBlueprint) as one undoable step
+  function loadPlan(plan) {
+    const before = snapshot();
+    plan.grid.bonus = grid.bonus; grid = plan.grid; G.credits -= plan.net;
+    const next = spare()[0]; if (state.tool.type === 'item' && !spare().some(i => i.uid === state.tool.uid)) state.tool = next ? { type: 'item', uid: next.uid } : { type: 'structure', t: 'hull' };
+    commit(before); play('rebuilt');
+    { const bb = bounds(grid); orbit.target.set((bb.x0 + bb.x1 + 1) / 2, (bb.y0 + bb.y1 + 1) / 2, (bb.z0 + bb.z1 + 1) / 2); }
+    toast(`Loaded: ${num(plan.placed)} blocks${plan.missing.length ? `, ${num(plan.missing.reduce((a, x) => a + x.n, 0))} parts missing` : ''}.`, plan.missing.length ? '' : 'good');
+  }
   function commit(before) { undo.push(before); if (undo.length > 200) undo.shift(); redo.length = 0; state.dirty = true; drawLeft(); drawRight(); }
   function doUndo() { const s = undo.pop(); if (!s) return; redo.push(snapshot()); restore(s); }
   function doRedo() { const s = redo.pop(); if (!s) return; undo.push(snapshot()); restore(s); }
@@ -275,7 +288,7 @@ export function openBuilder(app, onDone) {
   const onWheel = e => { if (e.target !== canvas) return; orbit.dist = Math.max(5, Math.min(160, orbit.dist * (1 + Math.sign(e.deltaY) * 0.1))); e.preventDefault(); };
   const onKey = e => {
     if (e.target.closest?.('input, textarea')) return;
-    if (e.code === 'Escape') { e.stopImmediatePropagation(); if ($('#panels').lastElementChild === root) finish(); return; }
+    if (e.code === 'Escape') { if ($('#panels').lastElementChild !== root) return; e.stopImmediatePropagation(); finish(); return; }   // economy: a window on top (Blueprints) closes itself
     if (e.ctrlKey && e.code === 'KeyZ') { e.preventDefault(); doUndo(); }
     else if (e.ctrlKey && e.code === 'KeyY') { e.preventDefault(); doRedo(); }
     else if (e.code === 'KeyX') toggleMirror();
@@ -323,7 +336,7 @@ export function openBuilder(app, onDone) {
     cam.lookAt(orbit.target);
     // hover preview
     const hit = padHit || (mouse.over && !drag?.moved ? pick(mouse.x, mouse.y) : null);
-    ghost.visible = ghost2.visible = delBox.visible = false; tipBox.classList.add('hidden');
+    ghost.visible = ghost2.visible = delBox.visible = false; tipBox.classList.add('hidden'); arc.hide();
     if (hit) {
       delBox.visible = true; delBox.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
       if (state.tool.type !== 'paint' && hit.face >= 0) {
@@ -336,11 +349,22 @@ export function openBuilder(app, onDone) {
         arrow.visible = !!(TURRETS[kind] || kind === 'thruster'); if (arrow.visible) arrow.setDirection(new THREE.Vector3(n.x, n.y, n.z));
         if (state.mirror) { const mx = 2 * bridgeX() - c.x; if (mx !== c.x) { ghost2.visible = true; ghost2.position.set(mx + 0.5, c.y + 0.5, c.z + 0.5); } }
         const label = swap ? `Swap in ${itemName(byUid.get(state.tool.uid))}` : why || (STRUCTURE[kind] ? `${BLOCKS[kind].name} · ${cr(STRUCTURE[kind].cost)}` : `${BLOCKS[kind].name}${kind === 'thruster' ? ' — pushes the ship the other way' : ''}`);
-        tipBox.textContent = label; tipBox.classList.toggle('bad', !!why); tipBox.classList.remove('hidden');
+        // economy: a turret about to be placed shows its firing arc from that face
+        const ghostArc = TURRETS[kind] && !swap && !why && !TURRETS[hit.blk.t]; const toolItem = state.tool.type === 'item' ? byUid.get(state.tool.uid) : null;
+        if (ghostArc) arc.show(c, hit.face, kind, toolItem);
+        tipBox.textContent = ghostArc ? arc.label(toolItem, kind) : label; tipBox.classList.toggle('bad', !!why); tipBox.classList.remove('hidden');
         const tx = padHit ? innerWidth / 2 : mouse.x, ty = padHit ? innerHeight / 2 : mouse.y;
-        tipBox.style.left = Math.min(innerWidth - 300, tx + 18) + 'px'; tipBox.style.top = (ty + 18) + 'px';
+        tipBox.style.left = Math.min(innerWidth - (ghostArc ? 480 : 300), tx + 18) + 'px'; tipBox.style.top = (ty + 18) + 'px';
       }
     }
+    // economy: pointing at a fitted turret shows its arc
+    if (hit && TURRETS[hit.blk.t]) {
+      arc.show(hit.blk, hit.blk.r, hit.blk.t, hit.blk.item);
+      tipBox.textContent = arc.label(hit.blk.item, hit.blk.t); tipBox.classList.remove('bad', 'hidden');
+      const tx = padHit ? innerWidth / 2 : mouse.x, ty = padHit ? innerHeight / 2 : mouse.y;
+      tipBox.style.left = Math.min(innerWidth - 480, tx + 18) + 'px'; tipBox.style.top = (ty + 18) + 'px';
+    }
+    arc.frame(dt);
     for (const T of model?.userData.turrets || []) T.yaw.rotation.y += dt * 0.25;
     app.renderer.render(scene, cam);
   }
@@ -364,6 +388,7 @@ export function openBuilder(app, onDone) {
     removeEventListener('pointerdown', onDown); removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp);
     canvas.removeEventListener('wheel', onWheel); removeEventListener('keydown', onKey, true);
     if (model) { scene.remove(model); model.userData.dispose?.(); }
+    arc.dispose();   // economy
     scene.environment?.dispose();
     root.remove(); for (const p of hiddenPanels) p.style.display = ''; app.builder = null; app.mode = prevMode;
     onDone?.();

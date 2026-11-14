@@ -2,7 +2,7 @@
 // numbers); a compare line shows the change against the best part of the same kind already on your ship.
 
 import { el } from './dom.js';
-import { itemLines, itemName, rarityOf, partStats, turretDps, itemDef } from '../sim/items.js';
+import { itemLines, itemName, rarityOf, partStats, turretDps, itemDef, bonusText } from '../sim/items.js';
 import { fmt } from '../../../../shared/format.js';
 
 /** The main number of a part, for compare. */
@@ -25,6 +25,7 @@ export function itemCard(it, o = {}) {
   const rows = el('div', { class: 'rows' });
   for (const [a, b] of itemLines(it)) rows.append(el('span', {}, a), el('b', {}, b));
   card.append(rows);
+  if (it.bonus) card.append(el('span', { class: 'bonus' }, `Workshop bonus: ${bonusText(it)}`));   // economy: rolled bonus (already in the numbers above)
   const same = (o.fitted || []).filter(f => f.kind === it.kind && f.uid !== it.uid);
   if (same.length) {
     const best = same.reduce((a, b) => (mainValue(b).v > mainValue(a).v ? b : a));

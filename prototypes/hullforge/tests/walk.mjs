@@ -37,10 +37,28 @@ export default {
     svc('repair', 'Repair'),
     svc('hold', 'Hold'),
     svc('hold-fitted', 'Hold', async page => { await page.locator('.tabs button', { hasText: 'On your ship' }).click(); }),
-    svc('hold-ore', 'Hold', async page => { await page.locator('.tabs button', { hasText: 'Ore' }).click(); }),
+    svc('hold-ore', 'Hold', async page => { await page.locator('.tabs button', { hasText: 'Cargo' }).click(); }),
     svc('goals', 'Goals'),
+    // economy (2026-11-14): Trade, Research lab, Workshop (+ the rarity reel), Insurance
+    svc('trade', 'Trade', async page => { await page.locator('.tr-row[data-good="tea"]').click(); }),
+    svc('research', 'Research lab', async page => { await page.locator('.rs-node[data-node="thrust1"]').click(); }),
+    svc('workshop', 'Workshop'),
+    { name: 'workshop-reel', open: async page => {
+      await page.evaluate(() => { app.G.cargo.iron = 40; app.G.cargo.copper = 20; });   // enough ore for one Mk I craft
+      await page.locator('.svc[data-svc="workshop"]').click(); await page.locator('[data-act="craft"]').click();
+      await page.waitForSelector('.reel-shade'); await page.waitForTimeout(700);
+    }, close: toStation },
+    svc('workshop-improve', 'Workshop', async page => { await page.waitForSelector('.reel-shade', { state: 'detached', timeout: 8000 }).catch(() => {}); await page.locator('.tabs button', { hasText: 'Improve a part' }).click(); }),
+    svc('insurance', 'Insurance'),
     svc('star-map', 'Star map'),
     { name: 'shipyard', open: async page => { await page.locator('.svc[data-svc="shipyard"]').click(); await page.waitForSelector('.builder'); }, settle: 900 },
+    // economy: a fitted turret's firing arc, then the Blueprints window
+    { name: 'shipyard-arc', open: async page => {
+      const p = await page.evaluate(() => { const g = app.builder.grid; const t = [...g.cells.values()].find(b => b.item && b.item.kind !== 'mining' && b.t !== 'bridge' && ['autocannon', 'gatling', 'laser', 'railgun', 'flak', 'missile', 'plasma'].includes(b.t)); for (let y = 90; y < 700; y += 5) for (let x = 330; x < 960; x += 5) { const h = app.builder.pick(x, y); if (h && h.blk === t) return { x, y }; } return null; });
+      if (p) await page.mouse.move(p.x, p.y);
+    }, settle: 500, close: async page => { await page.mouse.move(640, 760); } },
+    { name: 'shipyard-blueprints', open: async page => { await page.locator('[data-act="blueprints"]').click(); await page.locator('.bp-save button', { hasText: 'Save' }).click(); await page.waitForSelector('.bp-row'); }, close: async page => { await page.keyboard.press('Escape'); await page.waitForSelector('.bp-back', { state: 'detached' }); } },
+    { name: 'shipyard-blueprint-load', open: async page => { await page.locator('[data-act="blueprints"]').click(); await page.locator('.bp-row button', { hasText: 'Load' }).first().click(); }, close: async page => { await page.keyboard.press('Escape'); await page.waitForSelector('.bp-back', { state: 'detached' }); } },
     { name: 'shipyard-parts', open: async page => { await page.locator('.b-left .tabs button', { hasText: 'Parts' }).click(); await page.mouse.move(640, 400); }, close: async page => { await page.getByRole('button', { name: 'Done' }).click(); await page.waitForFunction(() => window.gameEye.state().mode === 'docked'); } },
     { name: 'station-menu', open: p => p.locator('.panel-head button', { hasText: '☰' }).click(), close: toStation },
     { name: 'fly', open: async page => {

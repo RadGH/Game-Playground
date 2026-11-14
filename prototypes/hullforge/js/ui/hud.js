@@ -43,7 +43,7 @@ export function createHud(app) {
     if (st.powerRatio < 1) setBar(bars.power, st.powerRatio, `Power ${Math.round(st.powerRatio * 100)}% — guns slowed`);
     for (const k of ['hull', 'shield']) { flashT[k] = Math.max(0, flashT[k] - dt * 3); bars[k].style.boxShadow = flashT[k] > 0 ? `0 0 ${12 * flashT[k]}px ${k === 'hull' ? '#ff7a4a' : '#5fc8ff'}` : ''; }
     $('#st-credits').textContent = cr(G.credits);
-    const used = cargoUsed(G); $('#st-cargo').textContent = `Ore ${num(used)} / ${num(st.cargo)}`;
+    const used = cargoUsed(G); $('#st-cargo').textContent = `Cargo ${num(used)} / ${num(st.cargo)}`;   // economy: ore + goods share the hold
     $('#st-cargo').classList.toggle('bad', used >= st.cargo);
     $('#st-speed').textContent = `${num(vlen(P.vel))} m/s`;
     const sys = w.sys; $('#st-system').textContent = `${sys.name} · danger ${sys.danger}`;

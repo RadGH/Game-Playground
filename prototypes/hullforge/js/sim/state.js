@@ -7,6 +7,7 @@ import { makeItem, setNextUid, itemPrice } from './items.js';
 import { buildStarter } from './shipgen.js';
 import { STRUCTURE, ORES, BLOCKS } from '../data/blocks.js';
 import { rng, hash } from '../core/math.js';
+import { researchBonus } from './research.js';   // economy: research bonuses ride on the ship grid
 
 export const SAVE_VERSION = 1;
 export const SLOTS = 3;
@@ -19,6 +20,7 @@ export function newGame({ slot = 0, starter = 'wasp', captain = 'Captain', shipN
     credits: 400, cargo: {}, items: [], design: null, hp: {}, starter,
     galaxySeed: seed, system: 0, visited: [0], stock: {}, playTime: 0,
     goals: { done: [], seen: [] }, stats: { kills: 0, mined: 0, earned: 0, sold: 0, jumps: 0, bosses: 0, deaths: 0, maxDanger: 1 },
+    ...economyDefaults(),
   };
   const newItem = (kind, tier, rarity) => { const it = makeItem(kind, tier, rarity); G.items.push(it); return it; };
   const g = buildStarter(starter, newItem, paint, accent);
@@ -28,9 +30,14 @@ export function newGame({ slot = 0, starter = 'wasp', captain = 'Captain', shipN
   return G;
 }
 
+// economy: trade goods, markets, research, insurance, saved blueprints (each has a default so old saves load)
+export function economyDefaults() {
+  return { goods: {}, goodsPaid: {}, markets: {}, priceSeen: {}, research: { done: [] }, insurance: null, blueprints: [] };
+}
+
 export const itemsByUid = G => new Map(G.items.map(i => [i.uid, i]));
-/** The ship's design as a grid at full health. */
-export function designGrid(G) { return gridFromSave(G.design, itemsByUid(G)); }
+/** The ship's design as a grid at full health. Carries the research bonuses (stats.js computeStats reads g.bonus). */
+export function designGrid(G) { const g = gridFromSave(G.design, itemsByUid(G)); g.bonus = researchBonus(G); return g; }
 /** The ship as it is now: the design, damaged blocks at their saved hit points, shot-off blocks missing. */
 export function liveGrid(G) {
   const g = designGrid(G);
@@ -58,18 +65,20 @@ export function repairCost(G) {
     const blockPrice = STRUCTURE[b.t]?.cost ?? (b.item ? itemPrice(b.item) * 0.05 : 10);
     cost += missing * (6 + blockPrice * (hp <= 0 ? 0.6 : 0.25));
   }
-  return Math.round(cost);
+  return Math.round(cost * researchBonus(G).repair);   // economy: research makes repairs (and rebuilds) cheaper
 }
 
-export function cargoUsed(G) { return Object.values(G.cargo).reduce((a, b) => a + b, 0); }
+/** Cargo room in use: ore AND trade goods share the one hold (economy). */
+export function cargoUsed(G) { return oreUsed(G) + Object.values(G.goods || {}).reduce((a, b) => a + b, 0); }
+export function oreUsed(G) { return Object.values(G.cargo).reduce((a, b) => a + b, 0); }
 export function cargoValue(G, prices) { return Object.entries(G.cargo).reduce((a, [o, n]) => a + n * (prices?.[o] ?? ORES[o]?.price ?? 0), 0); }
 
 // --------------------------------------------------------------- shops
 /** What the outfitter sells here: seeded by the system and how many times you have arrived (restocks on arrival). */
-export function shopStock(sys, visits) {
+export function shopStock(sys, visits, tierBonus = 0) {
   const r = rng(hash(sys.seed, 'shop', visits));
   const out = [];
-  const tierMax = Math.min(4, 1 + Math.floor((sys.danger - 1) / 1.5));
+  const tierMax = Math.min(4, 1 + Math.floor((sys.danger - 1) / 1.5) + tierBonus);   // economy: tierBonus from research
   const kinds = ['autocannon', 'gatling', 'laser', 'railgun', 'flak', 'missile', 'plasma', 'mining', 'reactor', 'thruster', 'gyro', 'shield', 'cargo', 'targeting', 'bridge'];
   for (const k of kinds) {
     const n = k === 'bridge' ? 1 : r() < 0.75 ? 1 : 2;
@@ -115,6 +124,10 @@ export function migrate(G) {
   G.cargo ||= {}; G.hp ||= {}; G.goals ||= { done: [], seen: [] }; G.stats ||= {}; G.visited ||= [0]; G.stock ||= {};
   for (const k of ['kills', 'mined', 'earned', 'sold', 'jumps', 'bosses', 'deaths']) G.stats[k] ||= 0;
   G.stats.maxDanger ||= 1;
+  // economy: new fields default in (older saves have none of them)
+  const d = economyDefaults();
+  for (const k of Object.keys(d)) if (G[k] === undefined || (k !== 'insurance' && G[k] == null)) G[k] = d[k];
+  G.research.done ||= [];
   return G;
 }
 export { put, createGrid, key };

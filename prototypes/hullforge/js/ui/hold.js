@@ -5,6 +5,7 @@ import { itemCard } from './cards.js';
 import { looseItems, designGrid, cargoUsed } from '../sim/state.js';
 import { computeStats } from '../sim/stats.js';
 import { ORES } from '../data/blocks.js';
+import { GOODS } from '../sim/economy.js';   // economy: trade goods share the hold
 import { $ } from './dom.js';
 
 export function openHold(app) {
@@ -26,12 +27,14 @@ export function openHold(app) {
       const c = el('div', { class: 'cards' }); host.append(c);
       for (const it of fittedItems().sort((a, b) => a.kind.localeCompare(b.kind))) c.append(itemCard(it));
     } },
-    { id: 'ore', label: 'Ore', render(host) {
+    { id: 'ore', label: 'Cargo', render(host) {
       const room = computeStats(designGrid(G)).cargo;
-      const box = el('div', { class: 'section', style: 'max-width:620px' }, el('h3', {}, `Ore ${num(cargoUsed(G))} of ${num(room)}`)); host.append(box);
+      const box = el('div', { class: 'section', style: 'max-width:620px' }, el('h3', {}, `Cargo ${num(cargoUsed(G))} of ${num(room)}`)); host.append(box);
       let any = false;
       for (const [id, o] of Object.entries(ORES)) { const n = G.cargo[id] || 0; if (!n) continue; any = true; box.append(el('div', { class: 'ore-row', style: 'grid-template-columns:22px 1fr 80px 120px' }, el('i', { class: 'swatch', style: `background:${o.color};color:${o.color}` }), el('span', {}, o.name), el('b', {}, num(n)), el('span', { class: 'dim' }, `about ${cr(o.price)} each`))); }
-      if (!any) box.append(el('p', { class: 'hint' }, 'Empty. Point a mining laser at an asteroid and hold Fire.'));
+      // economy: trade goods
+      for (const [id, n] of Object.entries(G.goods || {})) { if (!n) continue; any = true; box.append(el('div', { class: 'ore-row', style: 'grid-template-columns:22px 1fr 80px 120px' }, el('i', { class: 'swatch', style: `background:${GOODS[id].color};color:${GOODS[id].color}` }), el('span', {}, GOODS[id].name), el('b', {}, num(n)), el('span', { class: 'dim' }, `trade goods`))); }
+      if (!any) box.append(el('p', { class: 'hint' }, 'Empty. Point a mining laser at an asteroid and hold Fire, or buy goods at a station’s Trade screen.'));
     } },
   ]);
 }

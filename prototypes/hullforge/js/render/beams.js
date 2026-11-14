@@ -37,15 +37,17 @@ export function drawBeams(beams, fx, camPos, now) {
     const wd = (mining ? 0.1 : 0.13) * (1 + Math.min(4, vis) * 0.08);      // core half-width (m)
     const fl = 0.85 + Math.random() * 0.3;                                   // flicker
     // the layers: wide soft glow, coloured middle, white centre
-    S.add(ax, ay, az, bm.to.x, bm.to.y, bm.to.z, wd * 4 * fl, C.r, C.g, C.b, 0.2, 0.15, 1.8);
-    S.add(ax, ay, az, bm.to.x, bm.to.y, bm.to.z, wd * 1.4, C.r * 1.5, C.g * 1.5, C.b * 1.5, 0.75, 0.65, 1.1);
-    S.add(ax, ay, az, bm.to.x, bm.to.y, bm.to.z, wd * 0.4, 1.4, 1.4, 1.4, 1, 0.9, 0.7);
+    // mining beams run right past your own camera most of the time, so they glow softer (no white-out under bloom)
+    const k = mining ? 0.6 : 1;
+    S.add(ax, ay, az, bm.to.x, bm.to.y, bm.to.z, wd * 4 * fl, C.r * k, C.g * k, C.b * k, 0.2 * k, 0.15 * k, 1.8);
+    S.add(ax, ay, az, bm.to.x, bm.to.y, bm.to.z, wd * 1.4, C.r * 1.5 * k, C.g * 1.5 * k, C.b * 1.5 * k, 0.75, 0.65, 1.1);
+    S.add(ax, ay, az, bm.to.x, bm.to.y, bm.to.z, wd * 0.4, 1.4 * k, 1.4 * k, 1.4 * k, 1, 0.9, 0.7);
     // heat shimmer on pulse lasers: a faint sheath that wavers sideways along the beam
     if (!mining) heatSheath(S, bm, L, wd, now);
     // the emitter: a pulsing glow at the muzzle so you can see where the beam comes from
     const pulse = 0.8 + 0.2 * Math.sin(now * 30 + (bm.tkey || 0));
-    fx.glowOnce(ax, ay, az, C.r, C.g, C.b, (0.9 + wd * 4) * pulse * fl);
-    fx.glowOnce(ax, ay, az, 1, 1, 1, 0.35 * pulse);
+    fx.glowOnce(ax, ay, az, C.r, C.g, C.b, (0.9 + wd * 4) * pulse * fl * k);
+    fx.glowOnce(ax, ay, az, 1, 1, 1, 0.35 * pulse * k);
     if (vis >= 1 || mining) helix(S, fx, bm, L, wd, vis, mining, camPos, now);
     if (!bm.hit) continue;
     // where it lands: a bloom (blue on a shield), sparks, and on rock a puff of dust

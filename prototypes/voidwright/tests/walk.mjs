@@ -13,6 +13,12 @@ const viaMenu = (name, label, wait) => ({
   open: async page => { await page.click('#btn-menu'); await page.locator('#panels button', { hasText: label }).first().click(); if (wait) await page.waitForSelector(wait, { timeout: 8000 }); },
   close: toFly,
 });
+// the ship screens deck (round 4): its own top-bar button, a tile per screen
+const viaDeck = (name, id, wait) => ({
+  name,
+  open: async page => { await page.click('#btn-nav'); await page.click(`.nav-tile[data-nav=${id}]`); if (wait) await page.waitForSelector(wait, { timeout: 8000 }); },
+  close: toFly,
+});
 const holdTab = tab => ({
   name: 'hold-' + tab.toLowerCase(),
   open: async page => { await page.evaluate(() => app.openHold()); await page.waitForSelector('.panel-full .tabs button'); await page.locator('.panel-full .tabs button', { hasText: tab }).click(); },
@@ -40,7 +46,10 @@ export default {
       await page.evaluate(() => { const G = app.G; for (const k of ['market', 'outfitter', 'shipyard', 'refinery', 'repair', 'crew', 'insurance', 'drones', 'lab', 'salvage', 'bounty', 'missions', 'blackmarket', 'build', 'galaxy', 'workshop', 'mercs', 'colonies']) G.unlocked[k] = true; for (const m of ['rock', 'ferrite', 'carbon', 'quartz']) G.cargo[m] = 40; G.credits = 50000; });
     } },
     { name: 'menu', open: p => p.click('#btn-menu'), close: toFly },
-    viaMenu('goals', 'Goals'),
+    { name: 'nav-deck', open: p => p.click('#btn-nav'), close: toFly },
+    // the deck from inside a ship screen: the hold's "Screens" button, Cargo lit
+    { name: 'nav-deck-in-hold', open: async page => { await page.click('#btn-nav'); await page.click('.nav-tile[data-nav=cargo]'); await page.waitForSelector('.panel-full .nav-head-btn'); await page.click('.panel-full .nav-head-btn'); await page.waitForSelector('.nav-tile.on'); }, close: toFly },
+    viaDeck('goals', 'goals'),
     viaMenu('settings', 'Settings'),
     viaMenu('controls', 'Controls'),
     { ...viaMenu('report-bug', 'Report a bug'), close: async page => { await page.getByRole('button', { name: 'Cancel' }).click(); await toFly(page); } },
@@ -67,7 +76,7 @@ export default {
       });
       await page.waitForSelector('.reel-shade'); await page.waitForTimeout(900);
     }, close: async page => { await page.locator('.reel-shade').click(); await page.waitForSelector('.reel-shade', { state: 'detached' }); } },
-    viaMenu('upgrades', 'Ship upgrades'),
+    viaDeck('upgrades', 'upgrades'),
     { name: 'local-map', open: p => p.keyboard.press('n'), close: toFly },
     { name: 'star-map', open: p => p.keyboard.press('m'), close: toFly },
     { name: 'build', open: async page => {
@@ -173,7 +182,7 @@ export default {
       await page.getByRole('button', { name: 'Undock' }).click(); await page.waitForFunction(() => window.gameEye.state().mode === 'fly');
       await page.evaluate(safe); await page.waitForSelector('#mission-hud .ms-line');
     } },
-    viaMenu('goals-jobs', 'Goals'),
+    viaDeck('goals-jobs', 'goals'),
     { name: 'space-outpost', open: async page => {
       await page.evaluate(safe);
       await page.evaluate(async () => {

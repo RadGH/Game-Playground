@@ -31,12 +31,12 @@ export const STRUCTURE = {
   frame: { name: 'Light frame', cat: 'structure', hp: 14, mass: 0.45, cost: 6, smooth: true, desc: 'Cheap and light. Fills out a shape.' },
   hull: { name: 'Hull block', cat: 'structure', hp: 30, mass: 1, cost: 14, smooth: true, desc: 'The everyday building block.' },
   armor: { name: 'Armor block', cat: 'structure', hp: 85, mass: 2.6, cost: 45, smooth: true, resist: { kinetic: 0.55, explosive: 0.75, energy: 0.9 }, desc: 'Heavy plating. Takes 45% less from kinetic hits.' },
+  window: { name: 'Window', cat: 'structure', hp: 12, mass: 0.5, cost: 18, smooth: true, glow: '#9fdcff', desc: 'Lit glass. Looks only.' },
   // big blocks (round 2): a 2×2×2 cube that counts as ONE block toward the bridge's block limit, a little tougher and
   // cheaper per cell than eight small ones. Unlocked by the Heavy frames research.
   frame2: { name: 'Heavy frame (2×2)', cat: 'structure', size: 2, hp: 146, mass: 3.4, cost: 41, smooth: true, big: 'frame', needs: 'blocks2x2', desc: 'Eight light frames in one: counts as one block.' },
   hull2: { name: 'Heavy hull (2×2)', cat: 'structure', size: 2, hp: 312, mass: 7.6, cost: 95, smooth: true, big: 'hull', needs: 'blocks2x2', desc: 'Eight hull blocks in one: counts as one block.' },
   armor2: { name: 'Heavy armor (2×2)', cat: 'structure', size: 2, hp: 884, mass: 19.8, cost: 306, smooth: true, big: 'armor', needs: 'blocks2x2', resist: { kinetic: 0.55, explosive: 0.75, energy: 0.9 }, desc: 'Eight armor blocks in one: counts as one block. Takes 45% less from kinetic hits.' },
-  window: { name: 'Window', cat: 'structure', hp: 12, mass: 0.5, cost: 18, smooth: true, glow: '#9fdcff', desc: 'Lit glass. Looks only.' },
 };
 
 /** Ship systems (items). `base` holds the Mk I common numbers that partStats scales. */

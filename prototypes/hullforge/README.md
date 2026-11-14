@@ -1,0 +1,103 @@
+# Hullforge
+
+**Status:** new 2026-11-14 — first full build: Shipyard builder with automatic corners, eight animated turret kinds, 6-direction flight, mining, loot, stations (Outfitter, Market, Repair), a 14-system star map, goals, saves. Desktop only (owner ruling). Lint clean, every screen walked.
+**Play:** LAN `http://<LAN IP>:8400/prototypes/hullforge/` (stable; https 8442 for a controller) · dev 8401 · not on games.radgh.com yet (owner decides)
+**Next:** the owner's first play-test — how flying feels with the mouse, whether the corners read well on his own builds, turret looks; then the parked list below
+**Parked:** trade beyond selling ore, mercenaries/wingmen, outposts, crafting (Voidwright systems, owner chose "core loop first" 2026-11-14) — see `docs/PLAN.md` §3
+
+A 3D space game where you build your ship out of cubes, like stacking blocks, then fly it in every direction, mine,
+fight and grow it. The 3D cousin of Voidwright (`../voidwright/`). Owner's request and answers: `docs/PLAN.md` §0.
+
+## How it plays
+- **Fly**: W/S forward/back, A/D slide, Space/C rise/sink, Q/E roll, Shift boost (cruise ×3.4 when no enemy is within
+  1.5 km). The mouse aims: the ship's nose turns toward the crosshair at its turn rate (a small ring shows where the nose
+  points now). Click the view to capture the mouse; Esc frees it and opens the menu.
+- **Fire**: hold left mouse — every turret that can reach the crosshair fires at it (a tick per turret on the crosshair
+  ring shows how many can). Turrets also aim and fire **on their own** at the nearest enemy (or your locked target),
+  as many as your bridge + targeting computers allow; mining lasers only fire when you hold Fire.
+- **Lock** (R / right mouse): the enemy nearest the crosshair. A lead marker shows where to aim so shells meet it;
+  missile pods fire only at a locked target.
+- **Dock** (F) near a station. Station: Launch, **Shipyard** (build), Outfitter (buy/sell parts, stock changes on each
+  arrival), Market (sell ore, prices differ per system), Repair, Star map, Hold, Goals.
+- **Star map** (M): jump along the lines to linked systems, out of combat. Danger 1-6 rises with distance from home;
+  each star shows a suggested ship rating against yours. Danger 4+ systems have a capital ship.
+- **Losing**: a ship comes apart when its **bridge** is destroyed or it is down to **30%** of its block health
+  (`stats.js BREAK_AT`). You wake at the station with the ship rebuilt; ore is lost, parts never are, the rebuild bill is
+  60% of a full repair (only as much as you have).
+
+## Building (the Shipyard, `js/ui/builder.js`)
+- Cubes only, one 1 m cell each. Left click a face to place the selected block there, right click to remove (refund).
+  Drag / arrow keys turn the camera, wheel zooms, middle click picks a block's type and paint. X = mirror across the
+  bridge's column; Ctrl+Z / Ctrl+Y undo/redo (200 steps). Paint any structure block with 12 paints.
+- Structure blocks (`data/blocks.js STRUCTURE`): Light frame, Hull, Armor (45% less from kinetic), Window (lit glass,
+  looks only) — bought per block. Everything else is a **part item** from the hold (Mk I-IV × 5 rarities).
+- **Facing** comes from the face you click: a thruster put on a back face points its nozzle back (pushes forward); a
+  turret put on a top face looks up. A turret's gun cell and a thruster's flame cell must stay empty (refused with the
+  reason on the cursor).
+- **Swapping**: click a fitted part with another part of the same kind selected → they swap (this is how you fit a
+  bigger bridge). The bridge can't be removed; nothing may be cut loose from it (refused, with the count).
+- **Block limit** comes from the bridge (Mk I 90, II 180, III 360, IV 720; rarity adds a little).
+- Live numbers: speed, pushes per direction, turning, hull, shield, power made/used, damage per second, auto-aim count,
+  automatic corner count, with plain-language problems (can't launch) and warnings.
+
+## Automatic corners (`js/sim/corners.js`, owner 2026-11-14)
+Wherever cubes make a staircase, a cosmetic wedge fills the gap — computed as plain data (`cornerPlan`), drawn by
+`render/ship-mesh.js`, tested in `tests/corners.test.mjs`:
+- **1×1 gap** (a step one cell high and one cell long) → a 45° wedge in the gap cell.
+- **1×2 gap** (one high, two long) → a half slope spread over two cells (`w12a` 1 → ½ high, `w12b` ½ → 0); turned on
+  its side it also smooths steep 2-up-1-over steps.
+- Treads 3+ long stay square (a flat deck beside a tall wall), one-wide notches stay square, pockets with a ceiling stay
+  empty. All 24 orientations are tried (6 floor directions × 4 wall directions). Only structure/rock/station blocks make
+  corners; parts never do, and the cell in front of a turret or a nozzle is never filled.
+- A 45° wedge takes its colour from one of its two legs (never a window). The Shipyard's "Show automatic corners"
+  switch draws the ship without them to compare. Corners have no hit points and no mass; they are rebuilt whenever a
+  block is placed or shot off.
+
+## Turrets (`js/render/turrets.js` draws; `js/sim/world.js turrets()` aims)
+Each turret is base → yaw ring (turns about its mount face) → pitch cradle → barrels, aimed every step by the sim with a
+turn-rate limit (`partStats(...).turn`), with a slow idle sweep when there's nothing to shoot. Arc: anything above the
+mount face and a little below it (pitch −17° … 86°); shots pass through your own hull (Voidwright ruling 8). Kinds:
+
+| Kind | Look and motion | Fire |
+|---|---|---|
+| Autocannon | boxy housing, twin barrels that kick back one after the other | shells |
+| Gatling | drum + six barrels that spin up while firing and wind down after | fast shells |
+| Pulse laser | hex emitter, three focusing rings that light up, lens at the tip | instant beam pulses |
+| Railgun | two long rails, coils fill with blue light while charging, the slide slams back | one piercing slug (up to 3 blocks) |
+| Flak cannon | squat armoured box, four short barrels firing in turn, a radar fin always turning | bursting shells, shoots missiles first |
+| Missile pod | tube box with hatch doors that open when it has a target, tube caps flash on launch | 2 homing missiles at the lock |
+| Plasma lance | glass bulb of green plasma that pulses and swells before a shot, ribbed barrel | slow splashing bolts |
+| Mining laser | yellow-striped arm, crystal emitter, rings spinning round the beam | continuous beam, ×5 on rock |
+
+Rarity shows as a coloured band round the base; Mk II-IV turrets are bigger.
+
+## Numbers that matter
+- One function makes every part number: `sim/items.js partStats` (Mk lift `TIER_LIFT` 1/1.5/2.2/3.1, rarity lift
+  1/1.14/1.32/1.58/1.95). Ship stats from blocks: `sim/stats.js computeStats`.
+- Fairness (lessons-from-games rules 39, 54): enemy guns ×0.72 (`world.js ENEMY_DMG`); no enemy missiles before danger 2,
+  no railguns/lasers before danger 3 (hive ships excepted), at most one missile pod per enemy ship (`shipgen.js`);
+  a blast's damage is **shared** between the blocks it reaches, at most `BLAST_SHARE` (2×) its listed damage in total —
+  before that rule one missile did ~13× its damage (found by the duel test, 2026-11-14). 6 s safe launch; no fighting in
+  the station's 750 m safe zone; ally bumps never hurt.
+- Duel check: `tests/sim.test.mjs` "Wasp vs one danger-1 pirate" — resolves in 4-90 s with both sides shooting.
+
+## Code map
+- `js/sim/` (pure, node-testable): `grid.js` (block grid, packed keys, save rows), `corners.js`, `stats.js`, `items.js`,
+  `body.js` (bodies, turret frames `FACE_BASIS`), `hit.js` (ray walk through the grid), `world.js` (60 Hz step:
+  flight, collisions, turrets, shots, blasts, break-off, loot), `ai.js`, `galaxy.js` (14 systems, `populate`),
+  `shipgen.js` (starters, enemies, rocks, stations), `state.js` (save, design vs damage, shops, repair), `goals.js`.
+- `js/render/`: `ship-mesh.js` (hull geometry + corner wedges, one shared material with tinted glow), `atlas.js`
+  (block face textures drawn at load), `turrets.js`, `views.js` (one view per body, flames, shield bubble, `buildModel`),
+  `fx.js` (pooled particles, tracers, beams, flashes — no materials made or disposed mid-fight), `sky.js`, `env.js`.
+- `js/ui/`: `hud.js`, `title.js`, `menu.js`, `station.js`, `builder.js`, `starmap.js`, `hold.js`, `goals-ui.js`,
+  `death.js`, `cards.js`, `dom.js`, `padnav.js` (copied from Voidwright).
+- `js/main.js`: modes, smooth drawing between sim steps (`snapPrev` / `pose`), the mouse-aim camera rig, events → effects
+  and sound, docking, jumps, death, `window.gameEye`.
+- Tests: `node --test prototypes/hullforge/tests/*.test.mjs` (corners, sim, saves, duel); `node tools/walk-screens.mjs
+  hullforge` (every screen, desktop only via `views` in `tests/walk.mjs`). `tools/look.html` shows the starters, an
+  enemy, a rock and the eight turrets in a turntable view (dev only).
+
+## History
+- 2026-11-14 — started from the owner's request (3D Voidwright, Minecraft-like blocks, automatic 1×1 and 1×2 corners,
+  distinct moving turrets). First build done the same day. Found and fixed during the build: blast damage counted per
+  block (13× too strong), danger-1 pirates 4× too big, starter thrust too low.

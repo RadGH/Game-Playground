@@ -98,7 +98,7 @@ function play(path, seed) {
       const heal = own.find(s => s.target === 'ally' || s.effects?.some(e => e.do === 'heal')) || own.find(s => s.target === 'self' && /"stat":"(armour|dodge)"|"do":"shield"/.test(JSON.stringify(s.effects || [])));
       const dmg = own.filter(s => s !== heal && s.target !== 'ally').slice(0, heal ? 5 : 6);
       const want = [...dmg, ...(heal ? [heal] : [])].map(s => s.id);
-      for (const id of ['sure_strike', 'spark', 'field_mend', 'shove']) if (want.length < 6) want.push(id);
+      for (const id of ['sure_strike', 'spark', 'field_mend']) if (want.length < 6) want.push(id);
       want.forEach((id, k) => { if (ch.bar?.[k] !== id) act(w, 'bot', { do: 'bar', i: k, skill: id }); });
     }
     for (const it of ch.bag || []) {
@@ -136,7 +136,7 @@ function play(path, seed) {
     if (caster && d > 16) goTo(tg.x, tg.z); else if (!caster && d > reach) goTo(tg.x, tg.z);
     act(w, 'bot', { do: 'use', skill: 'attack', target: tg.id });
     // skills: heal self when low (healer / field mend), else the first usable damage skill on the bar
-    const bar = (ch.bar?.length ? ch.bar : ['sure_strike', 'spark', 'field_mend', 'shove']).filter(Boolean);
+    const bar = (ch.bar?.length ? ch.bar : ['sure_strike', 'spark', 'field_mend']).filter(Boolean);
     const heal = bar.find(id => S[id]?.effects?.some(e => e.do === 'heal' || e.do === 'hot' || e.do === 'shield'));
     if (heal && p.hp < p.maxHp * 0.55) { act(w, 'bot', { do: 'use', skill: heal, target: 'bot' }); return; }
     // under pressure: a defensive skill first (armour/dodge buff, ward, shield), as a player would

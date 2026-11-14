@@ -8,7 +8,7 @@ import { rankOf } from '../sim/skills.js';
 import { registerTip } from '../../../../shared/tooltip.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const BAR = ['sure_strike', 'spark', 'field_mend', 'shove', null, null];        // a hero with no bar yet
+export const BAR = ['sure_strike', 'spark', 'field_mend', null, null, null];        // a hero with no bar yet
 
 const ATK_NONE = () => 'attack';
 let ATK = ATK_NONE;

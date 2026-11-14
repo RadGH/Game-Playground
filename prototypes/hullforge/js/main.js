@@ -207,21 +207,32 @@ function handleEvents(w) {
   for (const e of w.events) {
     switch (e.type) {
       case 'fire': {
+        // every gun has its own muzzle flash (render/fx.js muzzle), in its glow colour, bigger for better parts
         const m = views.turretShot(e.body, e.turret) || e.pos;
         const k = e.kind; const glow = e.turret.def.glow;
-        if (k === 'railgun') { fx.flash(m, glow, 3.4, 0.2); fx.ring(m, 1.2, glow, 0.35, camera); }
-        else if (k === 'laser') fx.flash(m, glow, 1.6, 0.12);
-        else if (k === 'plasma') fx.flash(m, glow, 2.4, 0.18);
-        else if (k === 'missile') { fx.flash(m, '#ffb070', 2, 0.2); fx.spark(m, '#ffb070', 4, 8, 0.4, 0.6); }
-        else fx.flash(m, glow, k === 'gatling' ? 0.9 : k === 'flak' ? 1.3 : 1.4, 0.07);
+        fx.muzzle(k, m, m.dir || e.dir, e.body.faction === 'swarm' ? '#8dff6a' : glow, e.vis || 0, e.rc || null);
         play(TURRET_VOICE[k] || 'cannon_light', m, E, e.body === app.P ? 0.55 : 0.8, 700);
         break;
       }
-      case 'spark': fx.spark(e.pos, e.color || '#ffcf7a', e.small ? 2 : 5, 14, 0.35, 0.45); if (!e.small) play(e.shield ? 'shield' : 'hit_kinetic', e.pos, E, 0.6, 500); break;
-      case 'shieldHit': views.shieldHit(e.body, e.pos); if (e.body === app.P) app.hud.flash('shield'); break;
-      case 'boom': fx.explosion(e.pos, e.size, e.color, camera, e.big); play('boom', e.pos, E, Math.min(1.4, 0.4 + e.size * 0.12), 1500); if (app.P && vdist(e.pos, app.P.pos) < 60) app.shake = Math.max(app.shake, Math.min(1, e.size / 8)); break;
-      case 'blockLost': fx.debris(e.pos, e.color, 4); play('blockdie', e.pos, E, 0.6, 600); if (e.body === app.P) { app.hud.flash('hull'); app.shake = Math.max(app.shake, 0.35); } break;
-      case 'bump': play('clang', e.pos, E, 0.8); break;
+      case 'spark':
+        // impact sparks in the damage colour; a shield hit only ripples the bubble (no debris)
+        fx.impact(e.pos, e);
+        if (e.kind === 'rail' && !e.shield) shakeAt(e.pos, 0.35, 40);
+        if (!e.small) play(e.shield ? 'shield' : 'hit_kinetic', e.pos, E, 0.6, 500);
+        break;
+      case 'shieldHit': views.shieldHit(e.body, e.pos); if (e.body === app.P) { app.hud.flash('shield'); edgeFlash(0.16); } break;
+      case 'boom':
+        fx.explosion(e.pos, e.size, e.color, camera, e.big);
+        if (e.dmgType === 'energy' && !e.air) views.scorchAt(w.bodies, e.pos, e.color);      // plasma scorches the hull
+        play('boom', e.pos, E, Math.min(1.4, 0.4 + e.size * 0.12), 1500);
+        shakeAt(e.pos, Math.min(1, e.size / 8), 40 + e.size * 25);
+        if (app.P && vdist(e.pos, app.P.pos) < app.P.radius + e.size) edgeFlash(0.4);
+        break;
+      case 'blockLost':
+        fx.blockLost(e.pos, e.body, e.color); play('blockdie', e.pos, E, 0.6, 600);
+        if (e.body === app.P) { app.hud.flash('hull'); app.shake = Math.max(app.shake, 0.35); edgeFlash(0.55); }
+        break;
+      case 'bump': play('clang', e.pos, E, 0.8); fx.spark(e.pos, '#ffd9a0', 8, 10, 0.4, 0.35); shakeAt(e.pos, 0.3, 30); break;
       case 'shipDown': if (e.player) { play('death'); playerDied(); } else play('death', e.pos, E, 0.8, 2500); break;
       case 'kill': {
         G.stats.kills++; if (e.boss) G.stats.bosses++;
@@ -234,6 +245,24 @@ function handleEvents(w) {
     runHooks('event', e);
   }
   w.events.length = 0;
+}
+/** Shake the camera by `amount` (0..1) for something at p, fading to nothing `reach` metres away. */
+function shakeAt(p, amount, reach) {
+  if (!app.P || app.prefs.shake === 'off') return;
+  const d = vdist(p, camera.position); const k = Math.max(0, 1 - d / Math.max(1, reach));
+  if (k > 0) app.shake = Math.max(app.shake, Math.min(1, amount * k));
+}
+/** Your own ship took a heavy hit: the screen edges flash red (block losses more than shield hits). */
+// It fades by a CSS transition, so it also fades on the death screen and while a window pauses the game.
+const hitflash = $('#hitflash'); let edgeA = 0, edgeT = 0;
+function edgeFlash(a) {
+  if (!hitflash) return;
+  const now = performance.now() / 1000; const cur = edgeA * Math.max(0, 1 - (now - edgeT) / 0.5);
+  if (a <= cur + 0.05) return;
+  edgeA = Math.min(0.9, a); edgeT = now;
+  hitflash.style.transition = 'none'; hitflash.style.opacity = edgeA.toFixed(2);
+  void hitflash.offsetWidth;                         // apply the jump before starting the fade
+  hitflash.style.transition = 'opacity 0.5s ease-out'; hitflash.style.opacity = '0';
 }
 function collect(k) {
   const G = app.G;
@@ -343,7 +372,7 @@ function placeCamera(dt, now) {
     const k = app.shake * (app.prefs.shake === 'gentle' ? 0.35 : 1);
     camera.rotation.x += (Math.random() - 0.5) * 0.02 * k; camera.rotation.y += (Math.random() - 0.5) * 0.02 * k;
     app.shake = Math.max(0, app.shake - dt * 2.5);
-  }
+  } else app.shake = 0;
   camLight.intensity = 1.2;
   if (sky) sky.root.position.copy(camera.position);
 }

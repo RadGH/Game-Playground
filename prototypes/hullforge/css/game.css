@@ -9,6 +9,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
 canvas#view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
 canvas#overlay { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
 #jumpfade { position: fixed; inset: 0; background: radial-gradient(circle, #dff4ff, #5fd8ff 40%, #000 100%); opacity: 0; pointer-events: none; z-index: 50; transition: opacity 0.1s; }
+/* your own ship hit hard: the screen edges flash red (opacity set by main.js placeCamera) */
+#hitflash { position: fixed; inset: 0; pointer-events: none; z-index: 4; opacity: 0; background: radial-gradient(ellipse at center, rgba(255, 40, 20, 0) 55%, rgba(255, 50, 25, 0.35) 80%, rgba(200, 20, 10, 0.75) 100%); }
 h1, h2, h3, h4 { font-family: var(--head); margin: 0; letter-spacing: 0.02em; }
 .hidden { display: none !important; }
 .row { display: flex; gap: 8px; align-items: center; }

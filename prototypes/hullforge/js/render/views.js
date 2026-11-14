@@ -1,11 +1,15 @@
 // One drawn view per body: its hull mesh (rebuilt when blocks change), its turret models (aimed every frame from
-// the sim), engine flames that grow with thrust, and a shield bubble that ripples where it is hit.
+// the sim), engine flames that grow with thrust (with a faint trail while boosting or cruising), a shield bubble
+// that ripples where it is hit, small fires + sparks on badly damaged blocks (smoke when nearly gone), and scorch
+// marks that plasma leaves on a hull (pooled sprites that ride on the body and fade).
 // Bodies are drawn between the last two sim steps (smooth at any refresh rate): see main.js `drawAlpha`.
 
 import * as THREE from 'three';
 import { buildHullGeometry, hullMaterial } from './ship-mesh.js';
 import { buildTurret, animateTurret, turretFired } from './turrets.js';
-import { FACE_BASIS } from '../sim/body.js';
+import { FACE_BASIS, toLocal } from '../sim/body.js';
+import { bus } from './fxbus.js';
+import { softGlow } from './sky.js';
 import { DIRV, OPP } from '../core/math.js';
 import { TURRETS } from '../data/blocks.js';
 import { key } from '../sim/grid.js';
@@ -19,7 +23,7 @@ function flameMat(hex) {
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     uniforms: { c: { value: new THREE.Color(hex) }, t: { value: 0 } },
     vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 c; uniform float t; varying vec3 vP; void main(){ float k = clamp(vP.z, 0.0, 1.0); float a = (1.0-k)*(0.8+0.2*sin(t*60.0+vP.z*20.0)); gl_FragColor = vec4(mix(vec3(1.0), c, k)*a*1.8, a); }',
+    fragmentShader: 'uniform vec3 c; uniform float t; varying vec3 vP; void main(){ float k = clamp(vP.z, 0.0, 1.0); float a = (1.0-k)*(0.8+0.2*sin(t*60.0+vP.z*20.0)); gl_FragColor = vec4(mix(vec3(1.0), c, min(1.0, k*1.8))*a*1.35, a); }',
   }));
   return flameMats.get(hex);
 }
@@ -34,9 +38,24 @@ const shieldBase = new THREE.ShaderMaterial({
       float k = (f*0.55 + ring*1.4 + smoothstep(0.5,0.0,d)*0.6) * a * hex; gl_FragColor = vec4(c*k, k); }`,
 });
 
+/** A block below this share of its health burns; below SMOKE_AT it also trails smoke. */
+export const BURN_AT = 0.4, SMOKE_AT = 0.15;
+const BURN_MAX = 5;          // burning spots per body (the worst blocks)
+const BURN_RATE = 7;         // fire puffs per second per burning block
+const TRAIL_W = 0.22;        // engine trail half-width at full thrust (m)
+
 export function createViews(scene) {
   const views = new Map();
-  const tmpQ = new THREE.Quaternion(), tmpV = new THREE.Vector3();
+  const tmpQ = new THREE.Quaternion(), tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
+  // scorch marks: a dark smudge + a glowing rim, pooled (materials made once here, never per hit)
+  const scorches = [];
+  for (let i = 0; i < 24; i++) {
+    const dark = new THREE.Sprite(new THREE.SpriteMaterial({ map: softGlow(), color: 0x000000, transparent: true, opacity: 0, depthWrite: false }));
+    const hot = new THREE.Sprite(new THREE.SpriteMaterial({ map: softGlow(), color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    dark.visible = hot.visible = false;
+    scorches.push({ dark, hot, v: null, life: 0, max: 1, col: new THREE.Color() });
+  }
+  function freeScorch(sc) { sc.dark.removeFromParent(); sc.hot.removeFromParent(); sc.dark.visible = sc.hot.visible = false; sc.v = null; sc.life = 0; }
 
   function make(b) {
     const group = new THREE.Group(); const inner = new THREE.Group(); group.add(inner);
@@ -72,10 +91,11 @@ export function createViews(scene) {
       const pos = new THREE.Vector3(blk.x + 0.5 + n.x * 0.5, blk.y + 0.5 + n.y * 0.5, blk.z + 0.5 + n.z * 0.5);
       const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(n.x, n.y, n.z));
       const noz = new THREE.Mesh(nozzleGeo, nozzleMat); noz.position.copy(pos).addScaledVector(new THREE.Vector3(n.x, n.y, n.z), 0.16); noz.quaternion.copy(q);
-      const flame = new THREE.Mesh(flameGeo, flameMat(b.faction === 'swarm' ? '#8dff6a' : b.team === 'hostile' ? '#ff9a5a' : '#69c8ff'));
+      v.flameHex = b.faction === 'swarm' ? '#8dff6a' : b.team === 'hostile' ? '#ff9a5a' : '#69c8ff';
+      const flame = new THREE.Mesh(flameGeo, flameMat(v.flameHex));
       flame.position.copy(pos).addScaledVector(new THREE.Vector3(n.x, n.y, n.z), 0.3); flame.quaternion.copy(q);
       v.inner.add(noz); v.inner.add(flame);
-      v.flames.push({ noz, flame, push: OPP[blk.r], level: 0 });
+      v.flames.push({ noz, flame, push: OPP[blk.r], level: 0, dir: new THREE.Vector3(n.x, n.y, n.z), last: null });
     }
     if (b.kind === 'ship' && b.stats.shield > 0 && !v.shield) {
       v.shield = new THREE.Mesh(shieldGeo, shieldBase.clone()); v.shield.visible = true; v.shield.material.uniforms.a.value = 0;
@@ -111,15 +131,73 @@ export function createViews(scene) {
           f.level += (want - f.level) * Math.min(1, dt * 10);
           f.flame.scale.set(0.8 + f.level * 0.3, 0.8 + f.level * 0.3, 0.4 + f.level * 2.6 * (0.9 + Math.random() * 0.2));
           f.flame.material.uniforms.t.value = now;
+          // a faint trail behind each nozzle while boosting or cruising
+          const boosting = b.cruise || (b.input?.boost && b.boostE > 0.02);
+          if (boosting && f.level > 0.45 && bus.fx) {
+            tmpV.copy(f.flame.position).addScaledVector(f.dir, 0.4 + f.level * 0.6).sub(tmpV2.set(b.pivot.x, b.pivot.y, b.pivot.z)).applyQuaternion(v.group.quaternion).add(v.group.position);
+            if (f.last && f.last.distanceToSquared(tmpV) < 60 * 60) bus.fx.trail(f.last, tmpV, TRAIL_W * Math.min(1.6, f.level), v.flameHex, b.cruise ? 0.6 : 0.4);
+            (f.last || (f.last = new THREE.Vector3())).copy(tmpV);
+          } else f.last = null;
         }
       }
+      if (b.kind === 'ship' || b.kind === 'wreck') burnDamaged(v, b, now, dt);
       if (v.shield) {
         v.shieldA = Math.max(0, v.shieldA - dt * 1.6); v.shieldT = Math.min(1, v.shieldT + dt * 1.8);
         v.shield.visible = v.shieldA > 0.01;
         v.shield.material.uniforms.a.value = v.shieldA; v.shield.material.uniforms.t.value = v.shieldT;
       }
     }
-    for (const [id, v] of views) if (!seen.has(id)) { scene.remove(v.group); v.mesh?.geometry.dispose(); views.delete(id); }
+    for (const [id, v] of views) if (!seen.has(id)) { for (const sc of scorches) if (sc.v === v) freeScorch(sc); scene.remove(v.group); v.mesh?.geometry.dispose(); views.delete(id); }
+    // scorch marks fade: the glow cools in about a second, the smudge lingers a few
+    for (const sc of scorches) {
+      if (!sc.v) continue;
+      sc.life -= dt; if (sc.life <= 0) { freeScorch(sc); continue; }
+      const f = sc.life / sc.max; const hot = Math.max(0, (f - 0.7) / 0.3);
+      sc.hot.material.opacity = hot; sc.hot.material.color.copy(sc.col).multiplyScalar(1 + hot * 2);
+      sc.dark.material.opacity = Math.min(0.7, f * 1.4);
+    }
+  }
+
+  /** Small fires and sparks on blocks below BURN_AT health (the worst few); smoke below SMOKE_AT. */
+  function burnDamaged(v, b, now, dt) {
+    if (v.hurtV !== b.version && now - (v.hurtAt || 0) > 0.4) {
+      v.hurtV = b.version; v.hurtAt = now;
+      const list = [];
+      for (const blk of b.grid.cells.values()) { const r = blk.hp / (blk.maxHp || 1); if (r < BURN_AT) list.push([r, blk]); }
+      list.sort((a, c) => a[0] - c[0]);
+      v.hurt = list.slice(0, BURN_MAX);
+    }
+    if (!v.hurt?.length || !bus.fx) return;
+    const q = bus.fx.quality;
+    for (const [, blk] of v.hurt) {
+      if (Math.random() > dt * BURN_RATE * q) continue;
+      const r = blk.hp / (blk.maxHp || 1); if (r <= 0 || b.grid.cells.get(key(blk.x, blk.y, blk.z)) !== blk) continue;
+      tmpV.set(blk.x + 0.5 - b.pivot.x, blk.y + 0.5 - b.pivot.y, blk.z + 0.5 - b.pivot.z).applyQuaternion(v.group.quaternion).add(v.group.position);
+      bus.fx.burn(tmpV, 1 - r / BURN_AT, r < SMOKE_AT, b.vel);
+    }
+  }
+
+  /** Plasma scorched a hull at world point p: a fading mark that rides on the body. */
+  function scorch(b, p, hex = '#8dff6a') {
+    const v = views.get(b.id); if (!v) return;
+    const sc = scorches.find(s => !s.v) || scorches.reduce((a, c) => (c.life < a.life ? c : a));
+    if (sc.v) freeScorch(sc);
+    // a little out from the hull toward the outside, so the mark is not buried in the blocks
+    tmpV.set(p.x, p.y, p.z); tmpV2.copy(tmpV).sub(v.group.position).normalize().multiplyScalar(0.35); tmpV.add(tmpV2);
+    v.inner.updateWorldMatrix(true, false); v.inner.worldToLocal(tmpV);
+    for (const s of [sc.dark, sc.hot]) { s.position.copy(tmpV); v.inner.add(s); s.visible = true; }
+    const size = 1.6 + Math.random() * 0.6; sc.dark.scale.setScalar(size); sc.hot.scale.setScalar(size * 0.8);
+    sc.col.set(hex); sc.v = v; sc.life = sc.max = 4 + Math.random() * 1.5;
+  }
+  /** Find the body a plasma blast at p landed on (a block within ~1.5 m) and scorch it. */
+  function scorchAt(bodies, p, hex) {
+    for (const b of bodies) {
+      if (b.dead || b.kind === 'station' || !views.has(b.id)) continue;
+      const dx = b.pos.x - p.x, dy = b.pos.y - p.y, dz = b.pos.z - p.z; const R = (b.radius || 2) + 3; if (dx * dx + dy * dy + dz * dz > R * R) continue;
+      const lp = toLocal(b, p); const cx = Math.floor(lp.x), cy = Math.floor(lp.y), cz = Math.floor(lp.z);
+      for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) if (b.grid.cells.has(key(cx + x, cy + y, cz + z))) { scorch(b, p, hex); return b; }
+    }
+    return null;
   }
 
   /** A shield was hit at world point p. */
@@ -132,14 +210,16 @@ export function createViews(scene) {
   function turretShot(b, t) {
     const v = views.get(b.id); const T = v?.turrets.get(t.key); if (!T) return null;
     const i = turretFired(T); const m = T.muzzles[i]; if (!m) return null;
-    m.updateWorldMatrix(true, false); return new THREE.Vector3().setFromMatrixPosition(m.matrixWorld);
+    m.updateWorldMatrix(true, false); const out = new THREE.Vector3().setFromMatrixPosition(m.matrixWorld);
+    out.dir = new THREE.Vector3(0, 0, 1).applyQuaternion(m.getWorldQuaternion(tmpQ)).normalize();   // the barrel's direction
+    return out;
   }
   function muzzleOf(b, t) {
     const v = views.get(b.id); const T = v?.turrets.get(t.key); if (!T) return null;
     const m = T.muzzles[0]; m.updateWorldMatrix(true, false); return new THREE.Vector3().setFromMatrixPosition(m.matrixWorld);
   }
-  function clear() { for (const v of views.values()) { scene.remove(v.group); v.mesh?.geometry.dispose(); } views.clear(); }
-  return { views, sync, shieldHit, turretShot, muzzleOf, clear };
+  function clear() { for (const sc of scorches) if (sc.v) freeScorch(sc); for (const v of views.values()) { scene.remove(v.group); v.mesh?.geometry.dispose(); } views.clear(); }
+  return { views, sync, shieldHit, turretShot, muzzleOf, scorch, scorchAt, clear };
 }
 
 /**

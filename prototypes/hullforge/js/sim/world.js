@@ -5,7 +5,7 @@
 // Flight is arcade 6-direction flight: thrust input asks for a velocity and the ship's thrusters get it there
 // (flight assist), the nose turns toward the aim direction at the ship's turn rate, Q/E roll.
 
-import { BLOCKS, TURRETS, ORES } from '../data/blocks.js';
+import { BLOCKS, TURRETS, ORES, RARITY } from '../data/blocks.js';
 import { rng, clamp, vadd, vsub, vscale, vdot, vlen, vnorm, vdist, vdist2, vcross, qrot, qinv, qmul, qaxis, qnorm, v3, vrand, DIRS } from '../core/math.js';
 import { createGrid, put, remove, key, components, findType } from './grid.js';
 import { createBody, refresh, toWorld, toLocal, forward, turretFrame, turretDir, aimAngles, PITCH_MIN, PITCH_MAX } from './body.js';
@@ -19,6 +19,50 @@ export const ENEMY_DMG = 0.72;           // enemy guns hit a bit softer than you
 export const BOOST_MUL = 1.7, CRUISE_MUL = 3.4;
 export const MAGNET = 90;
 export const BLAST_SHARE = 2;          // a blast's total damage over all blocks = at most 2× its listed damage
+
+// ------------------------------------------------------------------ knockback (combat feel, round 2)
+/**
+ * Hits shove the body they land on, like Voidwright. The push is a change of speed: damage × KNOCK_K × how much the
+ * shot carries momentum (KNOCK_KIND) ÷ the body's mass, so a light skiff gets shoved and a big hull barely moves.
+ * One hit changes speed by at most KNOCK_CAP (KNOCK_CAP_PLAYER for your own ship, so it never takes the controls
+ * away), and recent pushes share a pool (KNOCK_POOL × the cap, draining at KNOCK_DRAIN caps per second) so a hail of
+ * rounds cannot fling a ship across the map. Shield hits push at KNOCK_SHIELD strength (the bubble spreads the
+ * blow). Off-centre hits add a little spin (at most KNOCK_SPIN rad/s per hit). Stations never move; rocks bigger than
+ * BIG_ROCK_CELLS cells move only BIG_ROCK_DAMP as much. Mining lasers never push (you would chase your rock).
+ */
+export const KNOCK_K = 2.5;
+export const KNOCK_KIND = { rail: 2.2, shell: 1.2, flak: 0.6, plasma: 0.8, missile: 1, blast: 1.6, beam: 0.3, mine: 0 };
+export const KNOCK_CAP = 12, KNOCK_CAP_PLAYER = 6, KNOCK_POOL = 1.6, KNOCK_DRAIN = 4, KNOCK_SHIELD = 0.5, KNOCK_SPIN = 0.25;
+export const BIG_ROCK_CELLS = 300, BIG_ROCK_DAMP = 0.05;
+/** Heavy guns kick the ship that fires them back a little: RECOIL_K × damage × RECOIL_KIND ÷ mass, at most RECOIL_MAX of top speed. */
+export const RECOIL_K = 1.2, RECOIL_KIND = { rail: 1, plasma: 0.6 }, RECOIL_MAX = 0.06;
+/** The push (m/s, before caps) that `dmg` of a shot kind gives body b. */
+export const knockDv = (b, dmg, kind) => (b?.stats ? dmg * KNOCK_K * (KNOCK_KIND[kind] ?? 0.5) / Math.max(1, b.stats.mass) : 0);
+/** Shove body b along `dir` (world) by `dv` m/s, hit at world point p (for spin). Returns the speed change used. */
+export function knock(w, b, p, dir, dv) {
+  if (!b || b.dead || b.kind === 'station' || !b.stats || !(dv > 0)) return 0;
+  const L = vlen(dir); if (!L) return 0;
+  if (b.kind === 'rock' && b.grid.cells.size > BIG_ROCK_CELLS) dv *= BIG_ROCK_DAMP;
+  const cap = b === w.player ? KNOCK_CAP_PLAYER : KNOCK_CAP;
+  const k = b.kb || (b.kb = { v: 0, t: w.t });
+  k.v = Math.max(0, k.v - (w.t - k.t) * KNOCK_DRAIN * cap); k.t = w.t;
+  const v = Math.min(dv, cap, Math.max(0, cap * KNOCK_POOL - k.v)); if (v <= 0.001) return 0;
+  k.v += v;
+  const u = vscale(dir, 1 / L);
+  b.vel = vadd(b.vel, vscale(u, v));
+  if (p) {
+    // off-centre: torque = r × push, scaled by the body's size so big hulls hardly turn; angVel is in the body's frame
+    const r = vsub(p, b.pos); const R = Math.max(2, b.radius || 2);
+    const tq = vscale(vcross(r, u), v / (R * R) * 0.5); const tl = qinv(b.quat, tq);
+    const m = vlen(tl); const sc = m > KNOCK_SPIN ? KNOCK_SPIN / m : 1;
+    b.angVel = vadd(b.angVel || v3(), vscale(tl, sc));
+  }
+  return v;
+}
+/** How fancy a part's effects are: (Mk − 1) + rarity index (0 = plain Mk I common). */
+export const itemVis = it => (it ? Math.max(0, (it.tier || 1) - 1) + (it.rarity || 0) : 0);
+/** Epic and better parts tint their effects with the rarity colour. */
+export const itemRc = it => (it && it.rarity >= 3 ? RARITY[it.rarity].color : null);
 
 export function createWorld(seed) {
   return { t: 0, seed, rand: rng(seed), bodies: [], shots: [], beams: [], pickups: [], events: [], player: null, station: null, combatT: -99, nextSpawn: 30, stats: { kills: 0 } };
@@ -191,21 +235,25 @@ function nearestInRange(list, p, range) { const n = nearest(list, p); return n &
 function fireTurret(w, b, t, fr, dir, tgt, manual) {
   const def = t.def, s = t.s; const mul = b.team === 'hostile' ? ENEMY_DMG : 1;
   const muzzle = vadd(fr.mount, vadd(vscale(fr.u, 0.3), vscale(dir, 0.9)));
+  const vis = itemVis(t.item), rc = itemRc(t.item);     // for the drawing only (helix strands, flash size, tint)
   if (def.fire === 'beam' || def.fire === 'mine') {
     // pulse laser: on for `pulse` seconds every 1/rate; mining laser: continuous while it has a target
     if (def.fire === 'beam') {
-      if (t.beamT <= 0 && t.cd <= 0) { t.beamT = s.pulse; t.cd = 1 / s.rate; ev(w, { type: 'fire', body: b, turret: t, kind: t.kind, pos: muzzle }); }
+      if (t.beamT <= 0 && t.cd <= 0) { t.beamT = s.pulse; t.cd = 1 / s.rate; ev(w, { type: 'fire', body: b, turret: t, kind: t.kind, pos: muzzle, dir, vis, rc }); }
       if (t.beamT <= 0) return;
       t.beamT -= DT;
     }
     t.beam = true;
     const hit = rayWorld(w.bodies, muzzle, dir, s.range * (manual ? 1.15 : 1), o => o !== b && o.kind !== 'station' && !(o.kind === 'ship' && !hostile(b, o)));
     const end = hit ? vadd(muzzle, vscale(dir, hit.t)) : vadd(muzzle, vscale(dir, s.range));
-    w.beams.push({ from: muzzle, to: end, kind: t.kind, color: def.glow, owner: b.id, tkey: t.key, hit: !!hit });
+    const bm = { from: muzzle, to: end, kind: t.kind, color: def.glow, owner: b.id, tkey: t.key, hit: !!hit, vis, rc, shield: false };
+    w.beams.push(bm);
     if (hit) {
       const rock = hit.body.kind === 'rock' || hit.body.kind === 'wreck';
       const dmg = s.dmg * DT * mul * (def.fire === 'mine' ? (rock ? s.rockMul : 0.35) : 1);
       hitBlock(w, hit.body, hit.blk, dmg, def.dmgType, b, end);
+      bm.shield = !!hit.body.shieldHit;
+      knock(w, hit.body, end, dir, knockDv(hit.body, dmg, def.fire) * (bm.shield ? KNOCK_SHIELD : 1));
       if (w.rand() < 0.25) ev(w, { type: 'spark', pos: end, color: def.glow, small: true });
     }
     return;
@@ -217,22 +265,26 @@ function fireTurret(w, b, t, fr, dir, tgt, manual) {
     t.charge = 0;
   } else if (t.cd > 0) return;
   t.cd = 1 / s.rate;
-  ev(w, { type: 'fire', body: b, turret: t, kind: t.kind, pos: muzzle });
+  ev(w, { type: 'fire', body: b, turret: t, kind: t.kind, pos: muzzle, dir, vis, rc });
+  // heavy guns kick back a little
+  const rk = RECOIL_KIND[def.fire];
+  if (rk) { const dv = Math.min(RECOIL_K * s.dmg * mul * rk / Math.max(1, st(b).mass), RECOIL_MAX * (st(b).maxSpeed || 60)); b.vel = vsub(b.vel, vscale(dir, dv)); }
   if (b === w.player || tgt?.team === 'player' || hostile(b, w.player || b)) noteCombatIfClose(w, b);
   const team = b.team;
   if (def.fire === 'missile') {
     const n = s.salvo || 1;
     for (let i = 0; i < n; i++) {
       const side = vscale(fr.r, (i - (n - 1) / 2) * 0.5);
-      w.shots.push({ kind: 'missile', pos: vadd(muzzle, side), vel: vadd(b.vel, vscale(vnorm(vadd(dir, vscale(fr.u, 0.25))), 40)), team, owner: b.id, dmg: s.dmg * mul, type: def.dmgType, splash: s.splash, life: s.range / s.speed + 3, speed: s.speed, target: tgt || null, color: def.glow, arm: 0.25 });
+      w.shots.push({ kind: 'missile', pos: vadd(muzzle, side), vel: vadd(b.vel, vscale(vnorm(vadd(dir, vscale(fr.u, 0.25))), 40)), team, owner: b.id, dmg: s.dmg * mul, type: def.dmgType, splash: s.splash, life: s.range / s.speed + 3, speed: s.speed, target: tgt || null, color: def.glow, arm: 0.25, vis, rc });
     }
     return;
   }
   const spread = (s.spread || 0.004) * (manual ? 0.7 : 1);
   const r = w.rand; const jit = { x: (r() - 0.5) * spread * 2, y: (r() - 0.5) * spread * 2, z: (r() - 0.5) * spread * 2 };
   const d2 = vnorm(vadd(dir, jit));
-  w.shots.push({ kind: def.fire, pos: muzzle, vel: vadd(b.vel, vscale(d2, s.speed)), team, owner: b.id, dmg: s.dmg * mul, type: def.dmgType, splash: s.splash || 0, life: (s.range * (manual ? 1.15 : 1)) / s.speed, color: def.glow, pierce: def.fire === 'rail' ? 3 : 0, target: tgt && def.fire === 'flak' ? tgt : null });
+  w.shots.push({ kind: def.fire, pos: muzzle, vel: vadd(b.vel, vscale(d2, s.speed)), team, owner: b.id, dmg: s.dmg * mul, type: def.dmgType, splash: s.splash || 0, life: (s.range * (manual ? 1.15 : 1)) / s.speed, color: def.glow, pierce: def.fire === 'rail' ? 3 : 0, target: tgt && def.fire === 'flak' ? tgt : null, vis, rc, gun: t.kind });
 }
+const st = b => b.stats || { mass: 1, maxSpeed: 60 };
 function noteCombatIfClose(w, b) { if (!w.player) return; if (b === w.player || vdist(b.pos, w.player.pos) < 1400) w.combatT = w.t; }
 
 // ------------------------------------------------------------------ shots
@@ -269,8 +321,11 @@ function stepShots(w) {
     if (hit) {
       const p = vadd(s.pos, vscale(dir, hit.t));
       if (s.splash) { explode(w, p, s.splash, s.dmg, s.team, s.owner, s.type); continue; }
+      const dmg0 = s.dmg;
       const left = hitBlock(w, hit.body, hit.blk, s.dmg, s.type, ownerOf(w, s.owner), p);
-      ev(w, { type: 'spark', pos: p, color: s.color, shield: hit.body.shieldHit });
+      const sh = !!hit.body.shieldHit;
+      knock(w, hit.body, p, dir, knockDv(hit.body, dmg0, s.kind) * (sh ? KNOCK_SHIELD : 1));
+      ev(w, { type: 'spark', pos: p, color: s.color, shield: sh, body: hit.body, dir, kind: s.kind, gun: s.gun, dmgType: s.type, vis: s.vis || 0, rc: s.rc || null });
       if (s.pierce > 0 && left > 0) { s.pierce--; s.dmg = left; s.pos = vadd(p, vscale(dir, 0.6)); keep.push(s); continue; }
       continue;
     }
@@ -283,7 +338,7 @@ const ownerOf = (w, id) => w.bodies.find(b => b.id === id) || null;
 
 /** A blast: damages every block within `r` of p on bodies the team can hurt. */
 export function explode(w, p, r, dmg, team, owner, type = 'explosive', air = false) {
-  ev(w, { type: 'boom', pos: p, size: Math.max(1.2, r), color: type === 'energy' ? '#8dff6a' : '#ff9b52', air });
+  ev(w, { type: 'boom', pos: p, size: Math.max(1.2, r), color: type === 'energy' ? '#8dff6a' : '#ff9b52', air, dmgType: type });
   for (const b of w.bodies) {
     if (b.dead || b.kind === 'station' || (b.kind === 'ship' && b.team === team) || b.id === owner) continue;
     if (vdist(b.pos, p) > b.radius + r) continue;
@@ -298,7 +353,10 @@ export function explode(w, p, r, dmg, team, owner, type = 'explosive', air = fal
     // the blast's damage is SHARED between the blocks it reaches (closest take most): a blast deals at most
     // BLAST_SHARE × its listed damage in total, however many blocks are inside it
     const tot = hits.reduce((a, h) => a + h[1], 0); const scale = Math.min(1, BLAST_SHARE / tot);
-    for (const [blk, f] of hits) if (b.grid.cells.has(key(blk.x, blk.y, blk.z))) hitBlock(w, b, blk, dmg * f * scale, type, ownerOf(w, owner), p, true);
+    let dealt = 0, sh = false;
+    for (const [blk, f] of hits) if (b.grid.cells.has(key(blk.x, blk.y, blk.z))) { hitBlock(w, b, blk, dmg * f * scale, type, ownerOf(w, owner), p, true); dealt += dmg * f * scale; sh = sh || !!b.shieldHit; }
+    // explosions push outward from the blast centre
+    if (!b.dead) knock(w, b, null, vsub(b.pos, p), knockDv(b, dealt, 'blast') * (sh ? KNOCK_SHIELD : 1));
   }
 }
 

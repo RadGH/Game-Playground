@@ -28,6 +28,7 @@ export default {
     { name: 'station', open: async page => {
       await page.getByRole('button', { name: 'Start' }).click();
       await page.waitForFunction(() => window.gameEye.state().mode === 'docked', null, { timeout: 20000 });
+      await page.waitForFunction(() => typeof app.redrawStation === 'function', null, { timeout: 20000 });   // the station screen loads a moment after docking
       // a few things to look at: spare parts, ore to sell, some damage to repair
       await page.evaluate(async () => { const { makeItem } = await import('./js/sim/items.js'); const G = app.G; for (const [k, t, r] of [['railgun', 2, 3], ['shield', 1, 2], ['laser', 1, 4], ['bridge', 2, 0], ['targeting', 1, 1]]) G.items.push(makeItem(k, t, r)); G.cargo = { iron: 12, copper: 5 }; G.credits = 9000; const k = Object.keys(Object.fromEntries(G.design.map(r => [r[0] + 512 + (r[1] + 512) * 1024 + (r[2] + 512) * 1048576, 1])))[3]; G.hp[k] = 0; app.redrawStation(); });
     }, settle: 900 },

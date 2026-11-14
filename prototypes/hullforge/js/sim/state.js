@@ -2,7 +2,7 @@
 // in the Shipyard: every block, paint and fitted part) and its DAMAGE (hit points of each block right now; a block
 // shot off has 0 until it is repaired). Items are stored once in G.items and referenced by uid.
 
-import { gridFromSave, gridToSave, key, put, createGrid } from './grid.js';
+import { gridFromSave, gridToSave, key, put, createGrid, remove } from './grid.js';
 import { makeItem, setNextUid, itemPrice } from './items.js';
 import { buildStarter } from './shipgen.js';
 import { STRUCTURE, ORES, BLOCKS } from '../data/blocks.js';
@@ -43,7 +43,7 @@ export function liveGrid(G) {
   const g = designGrid(G);
   for (const [k, hp] of Object.entries(G.hp || {})) {
     const b = g.cells.get(+k); if (!b) continue;
-    if (hp <= 0) g.cells.delete(+k); else b.hp = Math.min(b.maxHp, hp);
+    if (hp <= 0) remove(g, b.x, b.y, b.z); else b.hp = Math.min(b.maxHp, hp);
   }
   return g;
 }

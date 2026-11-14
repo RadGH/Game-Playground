@@ -33,7 +33,7 @@ export function rayGrid(g, o, d, maxT, bb = null) {
   const dx = Math.abs(1 / D[0]), dy = Math.abs(1 / D[1]), dz = Math.abs(1 / D[2]);
   let t = t0, face = enterAxis < 0 ? -1 : enterAxis * 2 + (D[enterAxis] > 0 ? 1 : 0);
   for (let i = 0; i < 512 && t <= t1 + eps; i++) {
-    const blk = g.cells.get(key(x, y, z));
+    const blk = g.occ.get(key(x, y, z));
     if (blk) return { blk, t, face, x, y, z };
     if (tx < ty && tx < tz) { t = tx; tx += dx; x += sx; face = sx > 0 ? 1 : 0; }
     else if (ty < tz) { t = ty; ty += dy; y += sy; face = sy > 0 ? 3 : 2; }

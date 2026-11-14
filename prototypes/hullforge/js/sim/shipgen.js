@@ -4,6 +4,7 @@
 //
 // Ship axes: +z forward, +y up, +x right. Facing `r` indexes DIRS: 0 +x, 1 −x, 2 +y, 3 −y, 4 +z, 5 −z.
 
+import { BLOCKS } from '../data/blocks.js';
 import { createGrid, put, get, has, remove, key } from './grid.js';
 import { makeItem, rollRarity } from './items.js';
 import { rng, DIRS, clamp } from '../core/math.js';
@@ -154,11 +155,25 @@ export function generateShip(seed, { danger = 1, faction = 'pirate', boss = fals
     placed += tx === 0 ? 1 : 2;
   }
   clearMounts(g);
+  // capital ships (and big ships deep out) are plated with 2×2×2 blocks wherever eight plain hull cells form a cube
+  if (boss || danger >= 5) bigify(g, boss ? 'armor2' : 'hull2', boss ? 1 : 0.5, r);
   return { grid: g, items };
+}
+/** Swap 2×2×2 cubes of plain hull/armor for one big block (share = how many of the cubes found are swapped). */
+export function bigify(g, t, share = 1, r = Math.random) {
+  const plain = b => b && !b.item && (b.t === 'hull' || b.t === 'armor');
+  for (const b of [...g.cells.values()]) {
+    if (!plain(b) || !g.cells.has(key(b.x, b.y, b.z)) || r() > share) continue;
+    const cells = []; let ok = true;
+    for (let i = 0; i < 2 && ok; i++) for (let j = 0; j < 2 && ok; j++) for (let k = 0; k < 2 && ok; k++) { const c = get(g, b.x + i, b.y + j, b.z + k); if (!plain(c) || (BLOCKS[c.t]?.size || 1) > 1) ok = false; else cells.push(c); }
+    if (!ok) continue;
+    const p = b.p; for (const c of cells) remove(g, c.x, c.y, c.z);
+    put(g, { x: b.x, y: b.y, z: b.z, t, p });
+  }
 }
 /** Remove any block that sits in a turret's gun cell or a thruster's flame cell. */
 function clearMounts(g) {
-  for (const k of keepClearCells(g)) { const b = g.cells.get(k); if (b && !b.item) g.cells.delete(k); }
+  for (const k of keepClearCells(g)) { const b = g.occ.get(k); if (b && !b.item) remove(g, b.x, b.y, b.z); }
 }
 
 // ------------------------------------------------------------------ asteroids

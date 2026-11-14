@@ -172,7 +172,7 @@ export function createViews(scene) {
     for (const [, blk] of v.hurt) {
       if (Math.random() > dt * BURN_RATE * q) continue;
       const r = blk.hp / (blk.maxHp || 1); if (r <= 0 || b.grid.cells.get(key(blk.x, blk.y, blk.z)) !== blk) continue;
-      tmpV.set(blk.x + 0.5 - b.pivot.x, blk.y + 0.5 - b.pivot.y, blk.z + 0.5 - b.pivot.z).applyQuaternion(v.group.quaternion).add(v.group.position);
+      const hs = (blk.t.endsWith('2') ? 1 : 0.5); tmpV.set(blk.x + hs - b.pivot.x, blk.y + hs - b.pivot.y, blk.z + hs - b.pivot.z).applyQuaternion(v.group.quaternion).add(v.group.position);
       bus.fx.burn(tmpV, 1 - r / BURN_AT, r < SMOKE_AT, b.vel);
     }
   }
@@ -195,7 +195,7 @@ export function createViews(scene) {
       if (b.dead || b.kind === 'station' || !views.has(b.id)) continue;
       const dx = b.pos.x - p.x, dy = b.pos.y - p.y, dz = b.pos.z - p.z; const R = (b.radius || 2) + 3; if (dx * dx + dy * dy + dz * dz > R * R) continue;
       const lp = toLocal(b, p); const cx = Math.floor(lp.x), cy = Math.floor(lp.y), cz = Math.floor(lp.z);
-      for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) if (b.grid.cells.has(key(cx + x, cy + y, cz + z))) { scorch(b, p, hex); return b; }
+      for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) if (b.grid.occ.has(key(cx + x, cy + y, cz + z))) { scorch(b, p, hex); return b; }
     }
     return null;
   }

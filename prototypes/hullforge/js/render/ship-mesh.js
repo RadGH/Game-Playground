@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { BLOCKS, PAINTS } from '../data/blocks.js';
 import { DIRS, DIRV, faceAxes, hash } from '../core/math.js';
-import { key } from '../sim/grid.js';
+import { key, cellsOf, sizeOf } from '../sim/grid.js';
 import { cornerPlan, PROFILES } from '../sim/corners.js';
 import { TILE, tileUV, makeAtlases } from './atlas.js';
 
@@ -36,7 +36,7 @@ const defCache = new Map();
 function hexColor(h) { if (!defCache.has(h)) defCache.set(h, new THREE.Color(h)); return defCache.get(h); }
 
 function tileFor(b) {
-  const t = b.t;
+  const t = BLOCKS[b.t]?.big || b.t;   // a big block uses its small block's face, stretched over the panel
   if (TILE[t] != null) return TILE[t];
   const def = BLOCKS[t];
   if (def?.cat === 'turret') return TILE.turret;
@@ -47,7 +47,7 @@ function tileFor(b) {
 /** Base colour of a block (before wear and damage). */
 function baseColor(b, out) {
   const def = BLOCKS[b.t];
-  if (def.cat === 'structure') { out.copy(b.t === 'window' ? hexColor('#b9c3cc') : paintColor(b.p)); if (b.t === 'armor') out.multiplyScalar(0.82); if (b.t === 'frame') out.lerp(hexColor('#9aa1a8'), 0.35); }
+  if (def.cat === 'structure') { out.copy(b.t === 'window' ? hexColor('#b9c3cc') : paintColor(b.p)); const base = def.big || b.t; if (base === 'armor') out.multiplyScalar(0.82); if (base === 'frame') out.lerp(hexColor('#9aa1a8'), 0.35); }
   else if (def.cat === 'rock' || def.cat === 'station') out.copy(hexColor(def.color || '#8a9098'));
   else out.copy(hexColor(def.color || '#8a9098')).lerp(paintColor(b.p), 0.18);
   return out;
@@ -68,7 +68,7 @@ export function buildHullGeometry(g, opts = {}) {
   const pos = [], nor = [], col = [], uv = [], glo = [];
   const c = new THREE.Color(), gc = new THREE.Color();
   const wreck = !!opts.wreck;
-  const occ = (x, y, z) => g.cells.has(key(x, y, z));
+  const occ = (x, y, z) => g.occ.has(key(x, y, z));
 
   const shade = (b, out) => {
     baseColor(b, out);
@@ -84,12 +84,21 @@ export function buildHullGeometry(g, opts = {}) {
   for (const b of g.cells.values()) {
     const def = BLOCKS[b.t]; if (!def) continue;
     shade(b, c); glowFor(b, gc); if (wreck) gc.multiplyScalar(0.1);
-    const [u0, v0, u1, v1] = tileUV(tileFor(b));
-    for (let d = 0; d < 6; d++) {
+    const [tu0, tv0, tu1, tv1] = tileUV(tileFor(b));
+    const S = sizeOf(b);
+    // a big block's faces are drawn cell by cell, each cell showing its share of one big panel
+    for (const [ox, oy, oz] of cellsOf(b)) for (let d = 0; d < 6; d++) {
       const [dx, dy, dz] = DIRS[d];
-      if (occ(b.x + dx, b.y + dy, b.z + dz)) continue;
+      if (occ(ox + dx, oy + dy, oz + dz)) continue;
       const { n, u, v } = faceAxes(d);
-      const cx = b.x + 0.5 + n.x * 0.5, cy = b.y + 0.5 + n.y * 0.5, cz = b.z + 0.5 + n.z * 0.5;
+      let u0 = tu0, v0 = tv0, u1 = tu1, v1 = tv1;
+      if (S > 1) {
+        const rx = ox - b.x, ry = oy - b.y, rz = oz - b.z;
+        const a = (((rx * u.x + ry * u.y + rz * u.z) % S) + S) % S, bb = (((rx * v.x + ry * v.y + rz * v.z) % S) + S) % S;
+        const du = (tu1 - tu0) / S, dv = (tv1 - tv0) / S;
+        u0 = tu0 + du * a; u1 = u0 + du; v0 = tv0 + dv * bb; v1 = v0 + dv;
+      }
+      const cx = ox + 0.5 + n.x * 0.5, cy = oy + 0.5 + n.y * 0.5, cz = oz + 0.5 + n.z * 0.5;
       const P = (a, bb) => ({ x: cx + (u.x * a + v.x * bb) * 0.5, y: cy + (u.y * a + v.y * bb) * 0.5, z: cz + (u.z * a + v.z * bb) * 0.5 });
       const p00 = P(-1, -1), p10 = P(1, -1), p11 = P(1, 1), p01 = P(-1, 1);
       // turret / thruster blocks: their mount face is drawn darker (the model sits there)

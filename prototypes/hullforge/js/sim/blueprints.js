@@ -6,7 +6,7 @@
 // left out too. Structure is charged at the Shipyard price, and the current hull is refunded as if removed.
 // Pure: no DOM.
 
-import { createGrid, put, connectedFrom, findType } from './grid.js';
+import { createGrid, put, connectedFrom, findType, remove } from './grid.js';
 import { STRUCTURE, BLOCKS, TIER_NAMES } from '../data/blocks.js';
 
 export const MAX_BLUEPRINTS = 20;
@@ -66,7 +66,7 @@ export function planBlueprint(bp, items, current) {
   const br = findType(g, 'bridge');
   if (br) {
     const keep = connectedFrom(g, br.x, br.y, br.z);
-    for (const [k, b] of [...g.cells]) if (!keep.has(k)) { g.cells.delete(k); dropped++; void b; }
+    for (const [k, b] of [...g.cells]) if (!keep.has(k)) { remove(g, b.x, b.y, b.z); dropped++; }
     g.version++;
   }
   for (const b of g.cells.values()) if (STRUCTURE[b.t]) cost += STRUCTURE[b.t].cost;

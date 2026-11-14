@@ -24,7 +24,8 @@ export function computeStats(g, bonus = g.bonus) {
   let bridge = null; const turrets = []; let structure = 0, parts = 0, r2max = 0;
   for (const b of g.cells.values()) {
     const def = BLOCKS[b.t]; if (!def) continue;
-    mass += def.mass; cx += b.x * def.mass; cy += b.y * def.mass; cz += b.z * def.mass;
+    const h = ((def.size || 1) - 1) / 2;   // a big block's centre
+    mass += def.mass; cx += (b.x + h) * def.mass; cy += (b.y + h) * def.mass; cz += (b.z + h) * def.mass;
     hp += b.hp; maxHp += b.maxHp;
     if (def.cat === 'structure') { structure++; continue; }
     if (!b.item) continue;
@@ -47,7 +48,7 @@ export function computeStats(g, bonus = g.bonus) {
   shield *= B.shield ?? 1; regen *= B.regen ?? 1; powerMade *= B.power ?? 1; cargo *= B.cargo ?? 1;
   const n = g.cells.size || 1;
   const com = mass ? { x: cx / mass, y: cy / mass, z: cz / mass } : { x: 0, y: 0, z: 0 };
-  for (const b of g.cells.values()) { const d = (b.x - com.x) ** 2 + (b.y - com.y) ** 2 + (b.z - com.z) ** 2; if (d > r2max) r2max = d; }
+  for (const b of g.cells.values()) { const h = ((BLOCKS[b.t]?.size || 1) - 1) / 2; const d = (b.x + h - com.x) ** 2 + (b.y + h - com.y) ** 2 + (b.z + h - com.z) ** 2 + h * h * 3; if (d > r2max) r2max = d; }
   const radius = Math.sqrt(r2max) + 1;
   const totalThrust = thrust.reduce((a, b) => a + b, 0);
   // every thruster helps a little in every direction (manoeuvring jets); the ones pointing the right way help most

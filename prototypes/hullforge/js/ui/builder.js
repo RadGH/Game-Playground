@@ -12,7 +12,8 @@
 
 import * as THREE from 'three';
 import { $, el, btn, toast, num, credits as cr, dec } from './dom.js';
-import { createGrid, put, remove, get, has, key, gridToSave, connectedFrom, bounds } from '../sim/grid.js';
+import { createGrid, put, remove, get, has, key, gridToSave, connectedFrom, bounds, fits, cellsOf, sizeOf } from '../sim/grid.js';
+import { researchUnlocked } from '../sim/research.js';
 import { computeStats, designProblems, designWarnings } from '../sim/stats.js';
 import { cornerPlan, keepClearCells } from '../sim/corners.js';
 import { rayGrid } from '../sim/hit.js';
@@ -108,8 +109,10 @@ export function openBuilder(app, onDone) {
     if (palTab === 'blocks') {
       for (const [t, d] of Object.entries(STRUCTURE)) {
         const on = state.tool.type === 'structure' && state.tool.t === t;
-        const b = btn('', () => { state.tool = { type: 'structure', t }; drawLeft(); }, 'b-tool' + (on ? ' on' : ''));
-        b.append(el('i', { class: 'b-chip', style: `background:${t === 'window' ? '#9fdcff' : PAINTS[state.paint].color}` }), el('span', {}, el('b', {}, d.name), el('small', {}, `${cr(d.cost)} · ${num(d.hp)} health · ${d.desc}`)));
+        const locked = d.needs && !researchUnlocked(G, d.needs);
+        if (d.size > 1 && !left.querySelector('.b-big')) left.append(el('h4', { class: 'b-big' }, 'Big blocks (2×2×2, count as one block)'));
+        const b = btn('', () => { if (locked) { toast('Research Heavy frames at a station’s Research lab to build with big blocks.'); return; } state.tool = { type: 'structure', t }; drawLeft(); }, 'b-tool' + (on ? ' on' : '') + (locked ? ' locked' : ''));
+        b.append(el('i', { class: 'b-chip' + (d.size > 1 ? ' big' : ''), style: `background:${t === 'window' ? '#9fdcff' : PAINTS[state.paint].color}` }), el('span', {}, el('b', {}, d.name), el('small', {}, locked ? 'Needs the Heavy frames research (Research lab, Shipyard branch)' : `${cr(d.cost)} · ${num(d.hp)} health · ${d.desc}`)));
         left.append(b);
       }
       left.append(el('h4', {}, 'Paint'));
@@ -189,20 +192,30 @@ export function openBuilder(app, onDone) {
   const cached = (k, fn) => { const c = cache.get(k); if (c && c.g === grid && c.v === grid.version) return c.val; const val = fn(); cache.set(k, { g: grid, v: grid.version, val }); return val; };
   /** Can a block of `kind` facing `r` go in cell c? Returns a reason or ''. */
   function placeWhy(c, kind, r, ignore = null) {
-    if (has(grid, c.x, c.y, c.z)) return 'Something is already there.';
+    const big = (BLOCKS[kind]?.size || 1) > 1;
+    if (!fits(grid, c.x, c.y, c.z, kind)) return big ? 'A big block needs a free 2×2×2 space there.' : 'Something is already there.';
     const clear = cached('clear', () => keepClearCells(grid));
-    if (clear.has(key(c.x, c.y, c.z))) return 'That spot has to stay clear (a turret or a nozzle needs it).';
+    if (cellsOf({ x: c.x, y: c.y, z: c.z, t: kind }).some(([x, y, z]) => clear.has(key(x, y, z)))) return 'That spot has to stay clear (a turret or a nozzle needs it).';
     if (TURRETS[kind] || kind === 'thruster') { const [dx, dy, dz] = DIRS[r]; if (has(grid, c.x + dx, c.y + dy, c.z + dz)) return kind === 'thruster' ? 'The nozzle would point into a block.' : 'The gun would sit inside a block.'; }
     const st = cached('stats', () => computeStats(grid));
     if (st.maxBlocks && st.blocks + 1 > st.maxBlocks) return `Block limit reached (${st.maxBlocks}). Fit a bigger bridge to build more.`;
     return '';
   }
+  /** The corner cell of a block placed against face `face` of the hit cell: big blocks grow out from the face. */
+  function originFor(hit, face, kind) {
+    const n = DIRV[face]; const S = BLOCKS[kind]?.size || 1;
+    const c = { x: hit.x + n.x, y: hit.y + n.y, z: hit.z + n.z };
+    if (S > 1) { if (n.x < 0) c.x -= S - 1; if (n.y < 0) c.y -= S - 1; if (n.z < 0) c.z -= S - 1; }
+    return c;
+  }
+  /** Where the mirror copy of a block of `kind` with corner c goes (across the bridge's column). */
+  const mirrorX = (x, kind) => 2 * bridgeX() - x - ((BLOCKS[kind]?.size || 1) - 1);
   function placeAt(hit) {
     const tool = state.tool;
     const before = snapshot();
     if (tool.type === 'paint') {
       const b = hit.blk; if (!STRUCTURE[b.t]) { toast('Only hull blocks take paint.'); return; }
-      const targets = [b]; if (state.mirror) { const m = get(grid, 2 * bridgeX() - b.x, b.y, b.z); if (m && STRUCTURE[m.t]) targets.push(m); }
+      const targets = [b]; if (state.mirror) { const m = get(grid, mirrorX(b.x, b.t), b.y, b.z); if (m && m !== b && STRUCTURE[m.t]) targets.push(m); }
       if (targets.every(t => t.p === state.paint)) return;
       for (const t of targets) t.p = state.paint; grid.version++; commit(before); play('rebuilt'); return;
     }
@@ -217,15 +230,14 @@ export function openBuilder(app, onDone) {
       }
     }
     const face = hit.face; if (face < 0) return;
-    const n = DIRV[face];
-    const c = { x: hit.x + n.x, y: hit.y + n.y, z: hit.z + n.z };
     const kind = tool.type === 'structure' ? tool.t : byUid.get(tool.uid)?.kind;
     if (!kind) return;
+    const c = originFor(hit, face, kind);
     if (kind === 'bridge' && [...grid.cells.values()].some(b => b.t === 'bridge')) { toast('A ship has one bridge. Click your bridge with this one selected to swap them.', 'bad'); return; }
     const r = face;
     const why = placeWhy(c, kind, r); if (why) { toast(why, 'bad'); play('warn'); return; }
     const cost = STRUCTURE[kind]?.cost || 0;
-    const mx = 2 * bridgeX() - c.x; const mirrorCell = state.mirror && mx !== c.x ? { x: mx, y: c.y, z: c.z } : null;
+    const mx = mirrorX(c.x, kind); const mirrorCell = state.mirror && mx !== c.x && !(mx < c.x + sizeOf({ t: kind }) && c.x < mx + sizeOf({ t: kind })) ? { x: mx, y: c.y, z: c.z } : null;
     let mirrorItem = null;
     if (mirrorCell && tool.type === 'item') {
       const it = byUid.get(tool.uid);
@@ -251,7 +263,7 @@ export function openBuilder(app, onDone) {
     if (b.t === 'bridge') { toast('The bridge stays. To change it, select another bridge part and click this one.', 'bad'); return; }
     const before = snapshot();
     const targets = [b];
-    if (state.mirror) { const m = get(grid, 2 * bridgeX() - b.x, b.y, b.z); if (m && m !== b && m.t === b.t) targets.push(m); }
+    if (state.mirror) { const m = get(grid, mirrorX(b.x, b.t), b.y, b.z); if (m && m !== b && m.t === b.t) targets.push(m); }
     for (const t of targets) remove(grid, t.x, t.y, t.z);
     const br = [...grid.cells.values()].find(x => x.t === 'bridge');
     const joined = br ? connectedFrom(grid, br.x, br.y, br.z).size : 0;
@@ -321,7 +333,7 @@ export function openBuilder(app, onDone) {
     return hit;
   }
   function cycleTool(dir) {
-    const tools = [...Object.keys(STRUCTURE).map(t => ({ type: 'structure', t })), ...spare().map(i => ({ type: 'item', uid: i.uid }))];
+    const tools = [...Object.keys(STRUCTURE).filter(t => !STRUCTURE[t].needs || researchUnlocked(G, STRUCTURE[t].needs)).map(t => ({ type: 'structure', t })), ...spare().map(i => ({ type: 'item', uid: i.uid }))];
     const i = tools.findIndex(t => t.type === state.tool.type && (t.t === state.tool.t && t.t || t.uid === state.tool.uid && t.uid));
     state.tool = tools[(i + dir + tools.length) % tools.length]; palTab = state.tool.type === 'item' ? 'parts' : 'blocks'; drawLeft();
   }
@@ -338,16 +350,17 @@ export function openBuilder(app, onDone) {
     const hit = padHit || (mouse.over && !drag?.moved ? pick(mouse.x, mouse.y) : null);
     ghost.visible = ghost2.visible = delBox.visible = false; tipBox.classList.add('hidden'); arc.hide();
     if (hit) {
-      delBox.visible = true; delBox.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
+      { const HS = sizeOf(hit.blk); delBox.visible = true; delBox.position.set(hit.blk.x + HS / 2, hit.blk.y + HS / 2, hit.blk.z + HS / 2); delBox.scale.setScalar(HS); }
       if (state.tool.type !== 'paint' && hit.face >= 0) {
-        const n = DIRV[hit.face]; const c = { x: hit.x + n.x, y: hit.y + n.y, z: hit.z + n.z };
+        const n = DIRV[hit.face];
         const kind = state.tool.type === 'structure' ? state.tool.t : byUid.get(state.tool.uid)?.kind;
+        const c = originFor(hit, hit.face, kind); const GS = BLOCKS[kind]?.size || 1;
         const swap = state.tool.type === 'item' && hit.blk.item && hit.blk.t === kind;
         const why = swap ? '' : kind === 'bridge' ? 'Click your bridge to swap it.' : placeWhy(c, kind, hit.face);
-        ghost.visible = !swap; ghost.position.set(c.x + 0.5, c.y + 0.5, c.z + 0.5);
+        ghost.visible = !swap; ghost.position.set(c.x + GS / 2, c.y + GS / 2, c.z + GS / 2); ghost.scale.setScalar(GS); ghost2.scale.setScalar(GS);
         ghost.material.color.set(why ? 0xff6a5a : 0x5fd8ff);
         arrow.visible = !!(TURRETS[kind] || kind === 'thruster'); if (arrow.visible) arrow.setDirection(new THREE.Vector3(n.x, n.y, n.z));
-        if (state.mirror) { const mx = 2 * bridgeX() - c.x; if (mx !== c.x) { ghost2.visible = true; ghost2.position.set(mx + 0.5, c.y + 0.5, c.z + 0.5); } }
+        if (state.mirror) { const mx = mirrorX(c.x, kind); if (mx !== c.x) { ghost2.visible = true; ghost2.position.set(mx + GS / 2, c.y + GS / 2, c.z + GS / 2); } }
         const label = swap ? `Swap in ${itemName(byUid.get(state.tool.uid))}` : why || (STRUCTURE[kind] ? `${BLOCKS[kind].name} · ${cr(STRUCTURE[kind].cost)}` : `${BLOCKS[kind].name}${kind === 'thruster' ? ' — pushes the ship the other way' : ''}`);
         // economy: a turret about to be placed shows its firing arc from that face
         const ghostArc = TURRETS[kind] && !swap && !why && !TURRETS[hit.blk.t]; const toolItem = state.tool.type === 'item' ? byUid.get(state.tool.uid) : null;

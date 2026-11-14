@@ -7,7 +7,7 @@
 
 import { BLOCKS, TURRETS, ORES, RARITY } from '../data/blocks.js';
 import { rng, clamp, vadd, vsub, vscale, vdot, vlen, vnorm, vdist, vdist2, vcross, qrot, qinv, qmul, qaxis, qnorm, v3, vrand, DIRS } from '../core/math.js';
-import { createGrid, put, remove, key, components, findType } from './grid.js';
+import { createGrid, put, remove, key, components, findType, centreOf, sizeOf } from './grid.js';
 import { createBody, refresh, toWorld, toLocal, forward, turretFrame, turretDir, aimAngles, PITCH_MIN, PITCH_MAX } from './body.js';
 import { rayBody, rayWorld } from './hit.js';
 import { SHIELD_DELAY, BREAK_AT } from './stats.js';
@@ -141,10 +141,10 @@ function collide(w) {
         const p = vadd(m.pos, vscale(f, k * R));
         const lp = toLocal(s, p); const cx = Math.floor(lp.x), cy = Math.floor(lp.y), cz = Math.floor(lp.z);
         let hitBlk = null;
-        for (let dx = -1; dx <= 1 && !hitBlk; dx++) for (let dy = -1; dy <= 1 && !hitBlk; dy++) for (let dz = -1; dz <= 1 && !hitBlk; dz++) hitBlk = s.grid.cells.get(key(cx + dx, cy + dy, cz + dz));
+        for (let dx = -1; dx <= 1 && !hitBlk; dx++) for (let dy = -1; dy <= 1 && !hitBlk; dy++) for (let dz = -1; dz <= 1 && !hitBlk; dz++) hitBlk = s.grid.occ.get(key(cx + dx, cy + dy, cz + dz));
         if (!hitBlk) continue;
         // push out along the line from the solid's block to us, kill the inward speed
-        const bc = toWorld(s, { x: hitBlk.x + 0.5, y: hitBlk.y + 0.5, z: hitBlk.z + 0.5 });
+        const bc = toWorld(s, centreOf(hitBlk));
         const n = vnorm(vsub(p, bc)); const vn = vdot(vsub(m.vel, s.vel), n);
         m.pos = vadd(m.pos, vscale(n, 0.6));
         if (vn < 0) {
@@ -343,11 +343,12 @@ export function explode(w, p, r, dmg, team, owner, type = 'explosive', air = fal
     if (b.dead || b.kind === 'station' || (b.kind === 'ship' && b.team === team) || b.id === owner) continue;
     if (vdist(b.pos, p) > b.radius + r) continue;
     const lp = toLocal(b, p); const R = Math.ceil(r);
-    const hits = [];
+    const hits = []; const seenBlk = new Map();
     for (let x = Math.floor(lp.x - R); x <= lp.x + R; x++) for (let y = Math.floor(lp.y - R); y <= lp.y + R; y++) for (let z = Math.floor(lp.z - R); z <= lp.z + R; z++) {
-      const blk = b.grid.cells.get(key(x, y, z)); if (!blk) continue;
+      const blk = b.grid.occ.get(key(x, y, z)); if (!blk) continue;
       const d = Math.hypot(x + 0.5 - lp.x, y + 0.5 - lp.y, z + 0.5 - lp.z); if (d > r) continue;
-      hits.push([blk, 1 - (d / r) * 0.7]);
+      const f = 1 - (d / r) * 0.7; const prev = seenBlk.get(blk);
+      if (prev == null) { seenBlk.set(blk, hits.length); hits.push([blk, f]); } else if (f > hits[prev][1]) hits[prev][1] = f;   // a big block is hit once, at its closest cell
     }
     if (!hits.length) continue;
     // the blast's damage is SHARED between the blocks it reaches (closest take most): a blast deals at most
@@ -363,7 +364,7 @@ export function explode(w, p, r, dmg, team, owner, type = 'explosive', air = fal
 /** Damage near a world point (bumps). */
 export function damageAt(w, b, p, dmg, type, src) {
   const lp = toLocal(b, p); let best = null, bd = Infinity;
-  for (const blk of b.grid.cells.values()) { const d = (blk.x + 0.5 - lp.x) ** 2 + (blk.y + 0.5 - lp.y) ** 2 + (blk.z + 0.5 - lp.z) ** 2; if (d < bd) { bd = d; best = blk; } }
+  for (const blk of b.grid.cells.values()) { const c = centreOf(blk); const d = (c.x - lp.x) ** 2 + (c.y - lp.y) ** 2 + (c.z - lp.z) ** 2; if (d < bd) { bd = d; best = blk; } }
   if (best) hitBlock(w, b, best, dmg, type, src, p);
 }
 
@@ -396,7 +397,7 @@ export function hitBlock(w, b, blk, dmg, type, src, p, splash = false) {
 /** A block breaks: remove it, drop ore, check what is still attached. */
 export function destroyBlock(w, b, blk, src) {
   remove(b.grid, blk.x, blk.y, blk.z);
-  const wp = toWorld(b, { x: blk.x + 0.5, y: blk.y + 0.5, z: blk.z + 0.5 });
+  const wp = toWorld(b, centreOf(blk));
   ev(w, { type: 'blockLost', pos: wp, body: b, t: blk.t, color: BLOCKS[blk.t]?.fleck || BLOCKS[blk.t]?.color });
   const ore = BLOCKS[blk.t]?.ore;
   if (ore) w.pickups.push({ kind: 'ore', ore, qty: 1 + Math.floor((ORES[ore].price > 20 ? 1 : 0) + w.rand() * 1.5), pos: wp, vel: vadd(b.vel, vscale(vrand(w.rand), 6)), life: 90 });

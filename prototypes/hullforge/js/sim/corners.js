@@ -28,7 +28,7 @@
 
 import { BLOCKS } from '../data/blocks.js';
 import { DIRS, OPP } from '../core/math.js';
-import { key, get } from './grid.js';
+import { key, get, cellsOf } from './grid.js';
 
 /** Cells that must stay clear: where a turret's gun sits and where a thruster's flame goes. */
 export function keepClearCells(g) {
@@ -48,7 +48,7 @@ export function keepClearCells(g) {
  */
 export function cornerPlan(g) {
   const clear = keepClearCells(g);
-  const occ = (x, y, z) => g.cells.has(key(x, y, z));
+  const occ = (x, y, z) => g.occ.has(key(x, y, z));
   const smoothAt = (x, y, z) => { const b = get(g, x, y, z); return b && BLOCKS[b.t]?.smooth ? b : null; };
   const free = (x, y, z) => !occ(x, y, z) && !clear.has(key(x, y, z));
 
@@ -56,8 +56,8 @@ export function cornerPlan(g) {
   const cand = new Map();
   for (const b of g.cells.values()) {
     if (!BLOCKS[b.t]?.smooth) continue;
-    for (const [dx, dy, dz] of DIRS) {
-      const x = b.x + dx, y = b.y + dy, z = b.z + dz; const k = key(x, y, z);
+    for (const [bx, by, bz] of cellsOf(b)) for (const [dx, dy, dz] of DIRS) {
+      const x = bx + dx, y = by + dy, z = bz + dz; const k = key(x, y, z);
       if (!cand.has(k) && free(x, y, z)) cand.set(k, [x, y, z]);
     }
   }

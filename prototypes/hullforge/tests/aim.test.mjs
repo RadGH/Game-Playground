@@ -97,3 +97,18 @@ test('holding Fire leads a moving ship under the crosshair', () => {
   }
   assert.ok(hp0 - e.stats.hp > 100, `shells meet a ship crossing at 25 m/s (${Math.round(hp0 - e.stats.hp)} damage)`);
 });
+
+test('every starter ship: every gun engages an enemy 70 m dead ahead when you hold Fire on it', () => {
+  for (const starter of ['wasp', 'mule', 'bulwark']) {
+    const { w, P, e } = fight(starter, 70);
+    const on = new Set();
+    for (let i = 0; i < 180; i++) {
+      e.pos = vadd(P.pos, { x: 0, y: 0, z: 70 }); e.vel = { x: 0, y: 0, z: 0 };
+      P.input = { thrust: { x: 0, y: 0, z: 0 }, aimDir: { x: 0, y: 0, z: 1 }, fire: true, aimPoint: { ...e.pos }, aimBody: e, roll: 0 };
+      step(w); w.events.length = 0;
+      P.turrets.forEach((t, k) => { if (t.firing || t.beam) on.add(k); });
+    }
+    const idle = P.turrets.filter((t, k) => !on.has(k)).map(t => t.kind);
+    assert.deepEqual(idle, [], `${starter}: guns that never fired: ${idle.join(', ')}`);
+  }
+});

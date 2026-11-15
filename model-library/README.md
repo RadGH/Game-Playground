@@ -1,6 +1,6 @@
 # Model Library
 
-> **Status:** models only, built 2026-11-11 · not used by any game yet (owner decides per game)
+> **Status:** models built 2026-11-11 · used by **Grimring** (`prototypes/grimring/`, 2026-11-15, an arena to see them fight); not used by Thousandvale or Rogueloot yet (owner decides per game)
 > **Play:** LAN `http://<LAN IP>:8400/model-library/` (stable) · not public (left out of GitHub Pages: the GLBs are big)
 > **Next:** when Thousandvale or Rogueloot is worked on, remind the owner these exist and ask whether to use them
 > **Parked:** four-legged creatures (wolf, horse, dragon, boar…) — Meshy's auto-rig only does two-legged characters, so

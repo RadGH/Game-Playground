@@ -158,10 +158,34 @@ console.log('behind', JSON.stringify(behind));
 ok(behind.worstSpin < 5, `turning to face behind never snaps the view (worst ${behind.worstSpin}° more than the view turned)`);
 ok(behind.noseOff < 10, `the ship comes round to the aim (${behind.noseOff}° off)`);
 
+// 2d) (owner 2026-11-15: "I randomly get turned around like 180 degrees") a slow ship + a long fast swing: the view
+// never leads the nose by more than LEAD_MAX; and a single glitchy mouse reading (a huge jump) is thrown away
+await ev(() => { window.__leadMax = 0; app.P.stats.turn = 0.05; app.hooks.frame.push(() => { const q = app.P.quat;
+  const f = { x: 2 * (q.x * q.z + q.w * q.y), y: 2 * (q.y * q.z - q.w * q.x), z: 1 - 2 * (q.x * q.x + q.y * q.y) };
+  window.__leadMax = Math.max(window.__leadMax, Math.acos(Math.max(-1, Math.min(1, f.x * app.rig.aim.x + f.y * app.rig.aim.y + f.z * app.rig.aim.z))) * 57.3); }); });
+await page.mouse.move(100, 400); await page.mouse.down({ button: 'middle' });
+for (let i = 1; i <= 12; i++) { await page.mouse.move(100 + i * 90, 400); await page.waitForTimeout(60); }
+await page.mouse.up({ button: 'middle' });
+const leadMax = await ev(() => { app.hooks.frame.pop(); app.P.stats.turn = app.P.baseTurn; window.__t0 = app.w.t; return Math.round(window.__leadMax); });
+await page.waitForFunction(() => app.w.t - window.__t0 > 2, null, { timeout: 60000 });   // the ship catches up with the view
+const glitch = await ev(() => {
+  const a0 = { ...app.rig.aim }; const s0 = app.input.spikes;
+  for (let i = 0; i < 20; i++) dispatchEvent(new MouseEvent('mousemove', { movementX: 3, movementY: 0 }));   // normal small moves first
+  dispatchEvent(new MouseEvent('mousemove', { movementX: 1400, movementY: -30 }));                           // then one glitch
+  return new Promise(res => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const a = app.rig.aim; const turned = Math.acos(Math.max(-1, Math.min(1, a.x * a0.x + a.y * a0.y + a.z * a0.z))) * 57.3;
+    res({ turned: Math.round(turned), spikes: app.input.spikes - s0 });
+  })));
+});
+console.log('lead + glitch', JSON.stringify(glitch));
+ok(leadMax <= 32, `the view never leads the nose by more than 30° (worst ${leadMax}°)`);
+ok(glitch.spikes === 1 && glitch.turned < 10, `a 1400-pixel glitch is thrown away (${glitch.spikes} skipped, view turned ${glitch.turned}° — 20 small moves ≈ 5°)`);
+
 // 3) hold Fire with the crosshair on the enemy 80 m ahead: it is picked, and all three guns engage it
 await page.mouse.move(640, 400); await page.waitForTimeout(300);
 await ev(() => { const P = app.P, e = window.__foe; const f = app.rig.aim;
   e.pos = { x: P.pos.x + f.x * 80, y: P.pos.y + f.y * 80, z: P.pos.z + f.z * 80 }; e.vel = { ...P.vel };
+  e.think = () => { e.input.thrust = { x: 0, y: 0, z: 0 }; };   // holds still (its pilot would back off to its gun range)
   window.__aimIv = setInterval(() => app.aimAt(window.__foe.pos), 30);
   window.__log.fire = {}; window.__log.hitsOnFoe = 0; window.__t0 = app.w.t; });
 await page.mouse.down();

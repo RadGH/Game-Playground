@@ -3,7 +3,7 @@
 // ship rolls to the camera; a gun on the nose hits what is dead ahead; holding Fire always shoots toward the crosshair.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRig, turnRig, rollRig, aimRigAt, rightOf } from '../js/core/rig.js';
+import { createRig, turnRig, rollRig, aimRigAt, rightOf, limitLead, leadOf, LEAD_MAX } from '../js/core/rig.js';
 import { createWorld, step, addBody } from '../js/sim/world.js';
 import { generateGalaxy, spawnShip } from '../js/sim/galaxy.js';
 import { newGame, liveGrid } from '../js/sim/state.js';
@@ -110,5 +110,104 @@ test('every starter ship: every gun engages an enemy 70 m dead ahead when you ho
     }
     const idle = P.turrets.filter((t, k) => !on.has(k)).map(t => t.kind);
     assert.deepEqual(idle, [], `${starter}: guns that never fired: ${idle.join(', ')}`);
+  }
+});
+
+// Second report (owner 2026-11-15): "I randomly get turned around like 180 degrees", "an enemy passes me and the ship
+// flips over all weird and I continue movement the other way", "weapons cannot engage far enough away".
+const LEAD_DEG = LEAD_MAX * 180 / Math.PI;
+
+test('a mouse glitch (one huge jump) can lead the nose by no more than LEAD_MAX, and the horizon doesn\'t twist', () => {
+  const r = createRig(); const nose = { x: 0, y: 0, z: 1 };
+  const was = leadOf(r, nose);
+  turnRig(r, Math.PI * 0.95, 0);                       // a 171° jump in one event
+  limitLead(r, nose, was);
+  assert.ok(deg(r.aim, nose) <= LEAD_DEG + 0.01, `view stays within ${LEAD_DEG}° of the nose (${deg(r.aim, nose).toFixed(1)}°)`);
+  assert.ok(deg(r.up, { x: 0, y: 1, z: 0 }) < 0.5, 'and the horizon is still level');
+  // the ship's own turning or a hit that spins it never drags the view: a lead bigger than the cap is kept, not pulled
+  aimRigAt(r, { x: 0, y: 0, z: -1 }); const big = leadOf(r, nose);
+  limitLead(r, nose, big); assert.ok(Math.abs(leadOf(r, nose) - big) < 1e-6, 'an existing lead is never yanked back');
+});
+
+/** Fly the player with the "mouse" chasing `target()` every frame (big deltas, as a player flicks), view lead limited. */
+function chaseWithMouse(w, P, target, frames, thrustZ = 0) {
+  const r = createRig(forward(P), upOf(P)); let worstLead = 0, worstUp = 0;
+  for (let i = 0; i < frames; i++) {
+    const was = leadOf(r, forward(P));
+    const want = vnorm(vsub(target(i), P.pos));
+    // a flick toward the target: yaw/pitch in the view's own frame, up to 25° per frame
+    const right = rightOf(r); const x = vdot(want, right), y = vdot(want, r.up), z = vdot(want, r.aim);
+    const yaw = Math.atan2(-x, z), pitch = Math.atan2(y, Math.hypot(x, z));
+    const c = a => Math.max(-0.44, Math.min(0.44, a));
+    turnRig(r, c(yaw), c(pitch)); limitLead(r, forward(P), was);
+    P.input = { thrust: { x: 0, y: 0, z: thrustZ }, aimDir: r.aim, upDir: r.up, roll: 0 };
+    step(w); w.events.length = 0;
+    worstLead = Math.max(worstLead, leadOf(r, forward(P)) * 180 / Math.PI);
+    worstUp = Math.max(worstUp, deg(upOf(P), r.up));
+  }
+  return { r, worstLead, worstUp };
+}
+
+test('an enemy screams past: chasing it round with the mouse, the ship never flips over or trails the view', () => {
+  for (const starter of ['wasp', 'mule', 'bulwark']) {
+    const { w, P, e } = fight(starter, 60);
+    e.think = null;
+    // it passes 25 m over our left shoulder at 120 m/s and keeps going behind us
+    const tgt = i => vadd(P.pos, { x: 25, y: 12, z: 60 - i * 2 });
+    const { worstLead, worstUp } = chaseWithMouse(w, P, tgt, 360);
+    assert.ok(worstLead <= LEAD_DEG + 2, `${starter}: the view leads the nose by ${worstLead.toFixed(1)}° at most`);
+    assert.ok(worstUp < 50, `${starter}: the ship's top stays with the camera's up (worst ${worstUp.toFixed(1)}° — a flip is ~180°)`);
+    assert.ok(deg(forward(P), vnorm(vsub(tgt(359), P.pos))) < LEAD_DEG + 5, `${starter}: and it ends up facing where it passed`);
+  }
+});
+
+test('holding W while turning round, the ship flies where you look, not where the nose used to point', () => {
+  const { w, P } = fight('wasp', 3000);
+  for (let i = 0; i < 300; i++) { P.input = { thrust: { x: 0, y: 0, z: 1 }, aimDir: { x: 0, y: 0, z: 1 }, upDir: { x: 0, y: 1, z: 0 }, roll: 0 }; step(w); w.events.length = 0; }
+  const behind = vadd(P.pos, { x: 0, y: 0, z: -5000 });
+  const { r } = chaseWithMouse(w, P, () => behind, 900, 1);
+  assert.ok(deg(vnorm(P.vel), r.aim) < 10, `flying toward the crosshair after the turn (${deg(vnorm(P.vel), r.aim).toFixed(1)}° off)`);
+  // and the keys push along the view while the nose still lags it: strafe right = screen-right, W = into the screen
+  const { w: w2, P: P2 } = fight('bulwark', 3000);
+  const view = vnorm({ x: 0.5, y: 0, z: 1 }), up = { x: 0, y: 1, z: 0 };
+  for (let i = 0; i < 12; i++) { P2.input = { thrust: { x: 0, y: 0, z: 1 }, aimDir: view, upDir: up, roll: 0 }; step(w2); w2.events.length = 0; }
+  assert.ok(deg(vnorm(P2.vel), view) < 12, `W pushes toward the crosshair even before the nose arrives (${deg(vnorm(P2.vel), view).toFixed(1)}° off)`);
+});
+
+test('every starter reaches an enemy 300 m away: its guns fire on their own and do damage', () => {
+  for (const starter of ['wasp', 'mule', 'bulwark']) {
+    const { w, P, e } = fight(starter, 300); e.think = null;
+    const gunRanges = P.turrets.filter(t => t.kind !== 'mining').map(t => t.s.range);
+    assert.ok(Math.max(...gunRanges) >= 330, `${starter}: longest gun reaches ${Math.max(...gunRanges)} m`);
+    const hpOf = b => { let s = 0; for (const c of b.grid.cells.values()) s += c.hp || 0; return s; };
+    const hp0 = hpOf(e);
+    for (let i = 0; i < 600; i++) {
+      e.pos = vadd(P.pos, { x: 0, y: 0, z: 300 }); e.vel = { x: 0, y: 0, z: 0 };
+      P.input = { thrust: { x: 0, y: 0, z: 0 }, aimDir: { x: 0, y: 0, z: 1 }, roll: 0 }; step(w); w.events.length = 0;
+    }
+    assert.ok(hp0 - hpOf(e) > 60, `${starter}: hurts a ship 300 m off in 10 s (${Math.round(hp0 - hpOf(e))})`);
+  }
+});
+
+test('enemy pilots fight from range instead of brushing past: they hold at 120 m or more', async () => {
+  const { think } = await import('../js/sim/ai.js');
+  const { w, P, e } = fight('wasp', 900); w.brain = think;
+  e.think = null; P.grace = 0;
+  let close = 0, n = 0;
+  for (let i = 0; i < 1800; i++) {
+    P.input = { thrust: { x: 0, y: 0, z: 0 }, aimDir: forward(P), roll: 0 }; step(w); w.events.length = 0;
+    if (P.dead || e.dead) break;
+    if (i > 600) { n++; if (Math.hypot(e.pos.x - P.pos.x, e.pos.y - P.pos.y, e.pos.z - P.pos.z) < 80) close++; }
+  }
+  assert.ok(n === 0 || close / n < 0.15, `the enemy spends ${Math.round(close / Math.max(1, n) * 100)}% of the fight within 80 m`);
+});
+
+test('D slides the ship to the right of the screen, A to the left (they were swapped before 2026-11-15)', () => {
+  for (const [x, sign] of [[1, 1], [-1, -1]]) {
+    const { w, P } = fight('wasp', 3000);
+    const r = createRig(forward(P), upOf(P));
+    for (let i = 0; i < 60; i++) { P.input = { thrust: { x, y: 0, z: 0 }, aimDir: r.aim, upDir: r.up, roll: 0 }; step(w); w.events.length = 0; }
+    const along = vdot(P.vel, rightOf(r));   // rightOf = the screen's right (the camera's +x)
+    assert.ok(along * sign > 2, `${x > 0 ? 'D' : 'A'} moves ${x > 0 ? 'right' : 'left'} on screen (${along.toFixed(1)} m/s along screen-right)`);
   }
 });

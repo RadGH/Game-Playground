@@ -226,7 +226,7 @@ test('every power effect has a handler and every powers.json number changes the 
 // ── names ──
 test('no "Muster" (or other banned names) in stream I files', () => {
   const files = ['data/items-bl.json', 'data/shop.json', 'data/upgrades.json', 'data/powers.json', 'data/buildings.json',
-    'js/sim/items.js', 'js/sim/shop.js', 'js/sim/upgrades.js', 'js/sim/powers.js', 'js/sim/buildings.js', 'tools/build-items-bl.mjs'];
+    'js/sim/items.js', 'js/sim/ai/shop.js', 'js/sim/upgrades.js', 'js/sim/powers.js', 'js/sim/buildings.js', 'tools/build-items-bl.mjs'];
   const banned = /muster|\bember|veil\b|heroic|mythic|hearthstone|soulbound|counterspell|lay on hands|consecration|healing wave|last stand|mirror image|hellfire|starfall|barkskin|blink\b/i;
   for (const f of files) {
     const text = readFileSync(join(ROOT, f), 'utf8');

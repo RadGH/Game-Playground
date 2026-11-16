@@ -62,9 +62,7 @@ const ALLOW = {
 // narrower exceptions: [file suffix, rule, the line must match this] — the rule still applies to
 // every other line of that file
 const ALLOW_LINES = [
-  // Farhold's roller defaults rng to Math.random; js/sim/adapters/affixes.js always passes the sim's
-  // stream and throws without one, so the default never fires inside the sim
-  ['farhold/js/affixes.js', 'Math.random (use js/sim/rng.js)', /\brng\s*=\s*Math\.random\b/],
+  // (none at the moment — the old Farhold affix adapter was removed 2026-11-15, nothing used it)
 ];
 
 function importsOf(file, src) {

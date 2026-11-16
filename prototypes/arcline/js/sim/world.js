@@ -44,7 +44,7 @@ function regionName(R) { const a = R.pick(SYL), b = R.pick(SYL); const n = (a + 
  * nests, coast, river }], grid: Int16Array cell → region index }
  * Packing: big regions first at random free spots, then medium, then small fills every gap (no holes).
  */
-export function generateWorld({ seed = 1, cells = 12, mix = { large: 0.18, medium: 0.32 } } = {}) {
+export function generateWorld({ seed = 1, cells = 12, mix = { large: 0.42, medium: 0.33 } } = {}) {
   const R = rng(seed * 31 + 7);
   const grid = new Int16Array(cells * cells).fill(-1);
   const regions = [];
@@ -52,7 +52,10 @@ export function generateWorld({ seed = 1, cells = 12, mix = { large: 0.18, mediu
   const place = (cx, cz, s) => { const id = regions.length; for (let z = 0; z < s; z++) for (let x = 0; x < s; x++) grid[(cz + z) * cells + cx + x] = id; regions.push({ id, cx, cz, span: s }); };
   const tries = (s, share) => {
     const want = Math.floor((cells * cells * share) / (s * s));
-    for (let k = 0, n = 0; k < want * 30 && n < want; k++) { const cx = R.int(0, cells - s), cz = R.int(0, cells - s); if (free(cx, cz, s)) { place(cx, cz, s); n++; } }
+    // try every free spot in a shuffled order (random tries alone leave most big regions unplaced)
+    const spots = []; for (let cz = 0; cz <= cells - s; cz++) for (let cx = 0; cx <= cells - s; cx++) spots.push([cx, cz]);
+    for (let i = spots.length - 1; i > 0; i--) { const j = R.int(0, i); [spots[i], spots[j]] = [spots[j], spots[i]]; }
+    let n = 0; for (const [cx, cz] of spots) { if (n >= want) break; if (free(cx, cz, s)) { place(cx, cz, s); n++; } }
   };
   tries(SIZES.large, mix.large); tries(SIZES.medium, mix.medium);
   for (let cz = 0; cz < cells; cz++) for (let cx = 0; cx < cells; cx++) if (grid[cz * cells + cx] < 0) place(cx, cz, 1);

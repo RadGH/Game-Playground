@@ -36,7 +36,7 @@ useCatalog(await (await fetch(new URL('../data/catalog.json', import.meta.url)))
 installTooltips();
 
 const app = {
-  root: $('#app'), settings: loadSettings(), mode: 'boot',
+  root: $('#screens'), settings: loadSettings(), mode: 'boot',   // the screens replace this layer's children; the city lives beside it
   r: null, world: null, worldSave: null, regionId: null,
   speed: 1, tool: 'query', tools: toolDefs(), selected: null,
   sim: null, last: performance.now(), acc: 0,
@@ -82,7 +82,7 @@ app.playRegion = async (worldSave, regionId) => {
 function enterCity() {
   const r = app.r;
   opt.screens?.leaveScreens?.();
-  app.mode = 'city'; app.root.querySelectorAll('.screen').forEach(s => s.hidden = true); $('#city').hidden = false;
+  app.mode = 'city'; app.root.replaceChildren(); app.root.hidden = true; $('#city').hidden = false;
   view.setRegion(r);
   buildHud(app);
   setupBattle();
@@ -115,7 +115,7 @@ function foundAt(x, z) {
   if (app.world) app.world.regions[app.regionId].city = { name: r.name, people: 0 };
   banner('Landfall', `${r.name} is founded. Lay roads and zone homes for the settlers.`, 3500);
   r.log.push({ day: r.day, text: 'Landfall: the Colony Core is down.' });
-  autosave();
+  afterBuild(); autosave();
 }
 
 // ------------------------------------------------------------------ battle (creatures + turrets)
@@ -254,7 +254,7 @@ function onNewDay(day) {
   if (day % 30 === 0) autosave();
   // ships + nests (modules from the parallel build)
   if (opt.ships?.shipsTick) for (const ev of opt.ships.shipsTick(r, 1) || []) onShipEvent(ev);
-  if (opt.nests?.siegeNests) for (const n of opt.nests.siegeNests(r, 1) || []) toast('A nest near your turrets was destroyed.', 'good');
+  if (opt.nests?.siegeNests) for (const n of opt.nests.siegeNests(r, 1)?.cleared || []) toast('A nest near your turrets was destroyed.', 'good');
   if (opt.transit?.transitMonth && day % 30 === 0 && app.world) { const a = opt.transit.transitMonth(app.world, r, o => !!o.city); if (a?.people) toast(`${fmt(a.people)} people came over from your other cities.`, 'good'); }
 }
 function spawnTick(dt) {
@@ -432,7 +432,7 @@ async function autosave(say = false) {
   try { app.r.lastActive = Date.now(); const res = await opt.save.saveRegionTo(app.worldSave.meta?.id ?? app.worldSave.id, app.r); if (res && res.ok === false) throw new Error(res.reason); if (say) toast('Saved.', 'good'); } catch (e) { console.warn('[arcline] save failed', e); toast(e?.message === 'full' ? 'Could not save: the browser storage is full. Delete an old world from Load world.' : 'Could not save this time.', 'bad'); }
 }
 async function leaveCity(to = 'map') {
-  await autosave(); app.mode = 'world'; $('#city').hidden = true; app.sim = null;
+  await autosave(); app.mode = 'world'; $('#city').hidden = true; app.sim = null; app.root.hidden = false;
   if (to === 'title') { opt.screens?.showTitle?.(app); return; }
   const id = app.worldSave?.meta?.id; const ws = id && opt.save?.loadWorld ? await opt.save.loadWorld(id) : app.worldSave;
   if (opt.screens?.showWorldMap && ws) opt.screens.showWorldMap(app, ws, { focus: app.regionId }); else opt.screens?.showTitle?.(app);

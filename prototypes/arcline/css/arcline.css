@@ -154,3 +154,7 @@ button:disabled { opacity: .45; cursor: default; }
 .shiplines { margin: 0; padding-left: 18px; color: var(--text); font-size: 14px; display: flex; flex-direction: column; gap: 3px; }
 .ac-modal button small, .gr-modal button small { display: block; font-size: 12px; font-weight: 400; opacity: .85; }
 .ac-modal button small.why { color: #ffc2ba; }
+
+#screens { position: absolute; inset: 0; z-index: 2; }
+#screens:empty { display: none; }
+.ac-overlays button { white-space: nowrap; }

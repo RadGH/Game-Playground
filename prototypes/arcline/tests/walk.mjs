@@ -11,10 +11,10 @@ const touchDrag = async page => {
   const b = await page.locator('#map').boundingBox(), cdp = await page.context().newCDPSession(page);
   const pt = (x, y) => [{ x: b.x + b.width * x, y: b.y + b.height * y, id: 1 }];
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(0.5, 0.5) });
-  for (let k = 1; k <= 6; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(0.5 - k * 0.04, 0.5 - k * 0.04) });
+  for (let k = 1; k <= 6; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(0.5 - k * 0.06, 0.5 - k * 0.05) });   // long: the ground repeats, a short slide changes few pixels
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 };
-const dragMap = async page => { const b = await page.locator('#map').boundingBox(); await page.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.55); await page.mouse.down(); await page.mouse.move(b.x + b.width * 0.35, b.y + b.height * 0.4, { steps: 6 }); await page.mouse.up(); };
+const dragMap = async page => { const b = await page.locator('#map').boundingBox(); await page.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.55); await page.mouse.down(); await page.mouse.move(b.x + b.width * 0.1, b.y + b.height * 0.2, { steps: 8 }); await page.mouse.up(); };   // a long drag: the ground is repeating tiles, so a short slide changes few pixels
 
 export default {
   path: 'prototypes/arcline/dev-screens.html?clear=1',
@@ -46,7 +46,9 @@ export default {
       // let the founding pod rain land and the sprites finish baking: before that the screen changes more on its own
       // than a drag does, and a busy machine failed "controls do little" (2026-11-16)
       await page.waitForFunction(() => window.gameEye.state().baking === 0, null, { timeout: 30000 }).catch(() => {});
-      await page.waitForTimeout(6000);
+      // weather off for this check: rain or mist animates the whole screen (67% change while waiting) and drowned the drag
+      await page.evaluate(() => { window.app.settings.weather = false; });
+      await page.waitForTimeout(2500);
     }, live: true, input: dragMap, inputPhone: touchDrag, settle: 600 },
     tray('roads-tray', 'roads'), tray('zones-tray', 'zones'), tray('defence-tray', 'defence'), tray('services-tray', 'services'),
     { name: 'tool-chosen', open: async page => { await page.locator('.ac-group[data-group="roads"]').click(); await page.locator('[data-tool="street"]').click(); await page.waitForTimeout(300); }, close: async page => { await page.keyboard.press('Escape'); } },

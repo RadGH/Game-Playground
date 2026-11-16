@@ -2,7 +2,7 @@
 
 > **Status:** live on games.radgh.com · resumed 2026-11-13 (owner): round 2 done — class at creation, no Shove, 1x1 bag, skills by level + 64 talent trees, Skills/Talents/Character screens rebuilt, 1v1 early game · 2026-11-16 (report #3): new heroes start with only Attack and learn skills with skill points; specialization at 5 · checked 2026-11-13
 > **Play:** LAN `http://<LAN IP>:8580/` (stable, own server; https 8582 for a controller) · public https://rogueloot.games.radgh.com/
-> **Next:** play-test the talent trees (numbers are first-pass; `tools/sim.mjs` for pacing), then the overhaul list in `~/claude/agent/rogueloot-overhaul-checklist.md` (gear on the body, PoE world map, river/bridge) and M33 balance
+> **Next:** play-test the talent trees (numbers are first-pass; `tools/sim.mjs` for pacing), then the overhaul list in `~/claude/agent/rogueloot-overhaul-checklist.md` (PoE world map, river/bridge) and M33 balance
 > **Parked:** overhaul items C4-C23 + B1 in that checklist; talents are number-only (no new mechanics on capstones); skill-engine wishlists in each `data/skills-specs-*.json` `wishlist`
 > **Ask the owner when this game is next worked on:** `model-library/` has 12 Meshy-made rigged + animated enemy models (goblin warrior/shaman/shieldbearer ≈ Hollowhorn, skeletons ≈ Restless, zombie, orc, ogre, bandits, cultist ≈ Gravesworn, lizardfolk ≈ Mirefolk). Owner 2026-11-11: plan for it, but do not put them in until he decides.
 
@@ -44,6 +44,34 @@ everything else. §3 lists the 33 milestones. Checklist: `~/claude/agent/roguelo
 - Tests: `tests/browser-skills.mjs` (class pick, bar by button + drag, learn, locked talent, spec tab, old save),
   walk screens `skills-pick`, `talents`, `talent-detail`, `specializations`.
 
+## Gear on the body (live report #4, 2026-11-16)
+
+"Character does not appear to wear weapons. We had this all figured out in Thousandvale." Heroes now wear what they
+equip, the Thousandvale way: an equipped item becomes a Chibi 2 part in the avatar JSON, and avatar-3d builds it ON THE
+HAND BONES (`gripR`; the off hand on `gripL`, strapped shields on the forearm) inside the body's skinned mesh.
+
+- **Data:** `data/gear-looks.json` — every item base to a model from `avatar-3d/data/gear-catalog.json` (byBase, then
+  byKind for weapons / off hands, byProf for armour), colours, rarity detail. `js/rules/gear-look.js` (pure, copied from
+  `thousandvale/js/client/gear-look.js`): `heroAvatar(avatar, equip, { table, bases })`, `gearSig`, `compactGear`.
+  The main hand is always what is equipped; a weapon in the off hand (dual wield, Doubled Grasp) is drawn as a weapon;
+  an empty armour slot keeps the creator's clothes; gloves merge into the top, rings into the accessory.
+- **World:** `js/client/actors.js` — `add(id, { gear })`, `setGear(id, equip)`. A change is baked in slices
+  (`prepareChibi2`) and swapped onto the SAME body (`setAvatar`); `park: true` keeps a look taken off, so swapping sets
+  back and forth never disposes a material (lessons rule 29). Your own gear comes from `char`, everyone else's from
+  `roster` (`hub.js` resends it when an action changes someone's `gearSig`).
+- **Swings:** `body.hold` (what the hands hold) picks the strike: `attack` becomes a cut / stab / slam / bow draw /
+  staff cast; two weapons alternate (Thousandvale's `swingClip`, `dualAttackByCount`); the sim's `swing {off: 1}` plays
+  the off hand's own strike; an arrow plays the bow's shot; a spell casts through a wand / staff (`spellClip`).
+- **Character screen:** `js/client/hero-preview.js` — the same body (same template) in the middle of the equipment, on
+  its own small renderer made once and kept; drag to turn. Five slots down each side (`css/sheet.css .doll`).
+- Tests: `tests/rules/gear-look.test.js` (every base resolves to a catalog model of the right slot; a real Chibi 2.6
+  body has the sword on `gripR` and changes on a live swap), `tests/sim/hub-gear.test.js` (roster gear + resend),
+  `tests/browser-gear.mjs <shots> [w h mobile]` (town, swap, character screen, fight on the dev server),
+  `tests/browser-gear-coop.mjs <shots>` (two browsers: the host sees the guest's dagger, then the bow after X).
+  `gameEye.heroBody(id?)` and `gameEye.sheetPreview()` report what a body holds.
+- Not yet: mercenaries still carry their seeded look (they wear weapon/chest/head by ruling 31, but the sim does not
+  send their gear yet).
+
 ## Hands, the off hand and item cards (game standards §5b, 2026-11-11)
 
 - **`hand` on every weapon/off-hand base** (`data/item-bases.json`) is the one field: `one` One-handed, `two` Two-handed,
@@ -84,7 +112,7 @@ everything else. §3 lists the 33 milestones. Checklist: `~/claude/agent/roguelo
 
 Browser → server: `hello {v, token}`, `create {character}`, `join {code, character}`, `input {mx, mz, seq}` (world-space
 move vector, ≤ 1), `leave`, `ping`. Server → browser: `welcome {token}`, `joined {code, you, host, seed, area}`,
-`roster {host, players:[{id,name,look}]}` (on every join/leave; looks never ride in snapshots), `snap {tick, players:[{id,
+`roster {host, players:[{id,name,look,gear}]}` (on every join/leave, and when an action changes what someone has equipped; looks and gear never ride in snapshots), `snap {tick, players:[{id,
 x, z, yaw, moving, seq}]}` at 10 Hz, `left {id, host}`, `err {code, msg}`.
 
 ## Maps (live report #2, 2026-11-16)

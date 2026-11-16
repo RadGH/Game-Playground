@@ -1,6 +1,19 @@
 {
   "entries": [
     {
+      "id": "2026-11-16-gear-on-heroes",
+      "date": "2026-11-16",
+      "title": "Heroes wear their gear",
+      "items": [
+        "Your hero now holds the weapon you equip: swords, daggers, axes, maces, sceptres, greatswords, mauls, spears, polearms, bows, crossbows, staves and wands each have their own model, and better items show more detail.",
+        "Shields ride your forearm, foci and orbs sit in your off hand, and quivers hang on your back or hip. Two daggers or two blades are carried one in each hand.",
+        "Helmets, hoods, chest armour, gloves, boots, belts, amulets and rings show on your hero as well.",
+        "Attacks swing the weapon you hold: a sword cuts, a dagger stabs, a greatsword slams, a bow draws, a staff or wand casts, and two weapons strike in turn.",
+        "Swapping weapon sets (X) changes what your hero holds straight away, and the other players in your game see your new weapon and armour too.",
+        "The character screen (C) shows your hero in 3D in the middle of your equipment, wearing exactly what is in the slots. Drag to turn them."
+      ]
+    },
+    {
       "id": "2026-11-16-maps",
       "date": "2026-11-16",
       "title": "A minimap and a map of each area",

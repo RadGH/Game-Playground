@@ -14,6 +14,7 @@ import { itemIcon } from './icons.js';
 import { gearIcon } from './gear-icons.js';
 import { itemIconSvg } from '../../../../icons/js/game-icons.js';
 import { freeSlots } from '../rules/bag.js';
+import { createHeroPreview } from './hero-preview.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SLOT_LABEL = { head: 'Head', chest: 'Chest', hands: 'Hands', belt: 'Belt', feet: 'Feet', neck: 'Neck', ring1: 'Ring', ring2: 'Ring', weapon: 'Main hand', offhand: 'Off hand' };
@@ -87,7 +88,8 @@ export function createSheetUI({ items, send, getChar, nope, potions = null, curr
   const root = document.createElement('div'); root.className = 'sheet-ui'; root.hidden = true;
   document.body.append(root);
   let sel = null, tipEl = null;
-  function toggle(force) { root.hidden = force != null ? !force : !root.hidden; sel = null; if (!root.hidden) refresh(); hideTip(); }
+  const preview = createHeroPreview();          // the real 3D hero in the middle of the equipment (live report #4)
+  function toggle(force) { root.hidden = force != null ? !force : !root.hidden; sel = null; if (!root.hidden) refresh(); else preview.hide(); hideTip(); }
   function refresh(ch = getChar()) {
     if (root.hidden || !ch) return;
     hideTip();
@@ -108,7 +110,7 @@ export function createSheetUI({ items, send, getChar, nope, potions = null, curr
         <button class="x" data-close aria-label="Close">×</button></header>
       <div class="sh-body">
         <section class="sh-hero">
-          <div class="doll">${['weapon', 'head', 'neck', 'offhand', 'chest', 'ring1', 'hands', 'belt', 'ring2', 'feet'].map(slot).join('')}</div>
+          <div class="doll">${['head', 'weapon', 'chest', 'hands', 'ring1', 'neck', 'offhand', 'belt', 'feet', 'ring2'].map(slot).join('')}<div class="doll-figure"></div></div>
           <button class="swap" data-swap>⇄ Swap weapon set${isTouch() ? '' : ' <kbd>X</kbd>'}${ch.equip?.weapon2 || ch.equip?.offhand2 ? '' : ' <small>(the other set is empty)</small>'}</button>
         </section>
         <section class="sh-stats">
@@ -129,6 +131,7 @@ export function createSheetUI({ items, send, getChar, nope, potions = null, curr
       </div>
     </div>`;
     root.querySelector('[data-close]').onclick = () => toggle(false);
+    preview.show(root.querySelector('.doll-figure'), ch.look, ch.equip, items?.bases);
     root.querySelector('[data-skills]').onclick = () => { toggle(false); onSkills('skills'); };
     root.querySelector('[data-talents]').onclick = () => { toggle(false); onSkills('talents'); };
     root.querySelectorAll('[data-spend]').forEach(b => b.onclick = () => send({ do: 'spend', attr: b.dataset.spend, n: 1 }));
@@ -236,5 +239,5 @@ export function createSheetUI({ items, send, getChar, nope, potions = null, curr
   function backToSel(ch) { const it = sel && ch?.bag?.find(i => i.uid === sel); const el = it && root.querySelector(`.bag .item[data-uid="${it.uid}"]`); if (el) showTip(el, it, ch); else hideTip(); }
   root.addEventListener('click', e => { if (e.target === root) toggle(false); });
   void nope;
-  return { toggle, refresh, cycleCompare, get open() { return !root.hidden; } };
+  return { toggle, refresh, cycleCompare, preview, get open() { return !root.hidden; } };
 }

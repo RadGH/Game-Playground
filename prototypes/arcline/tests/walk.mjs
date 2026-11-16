@@ -43,7 +43,10 @@ export default {
         // the middle wasn't flat: land on the first flat spot near it
         await page.evaluate(() => { const r = window.app.r, N = r.size, v = window.gameEye.view; for (let d = 0; d < 40; d++) for (let k = -d; k <= d; k++) for (const [x, z] of [[Math.round(v.cam.x) + k, Math.round(v.cam.z) - d]]) { let ok = true; const h = r.ter.height[z * N + x]; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const t = (z + j) * N + x + i; if (r.ter.water[t] || r.ter.height[t] !== h) ok = false; } if (ok && window.gameEye.state().founding) window.gameEye.foundAt(x, z); } });
       });
-      await page.waitForTimeout(2500);
+      // let the founding pod rain land and the sprites finish baking: before that the screen changes more on its own
+      // than a drag does, and a busy machine failed "controls do little" (2026-11-16)
+      await page.waitForFunction(() => window.gameEye.state().baking === 0, null, { timeout: 30000 }).catch(() => {});
+      await page.waitForTimeout(6000);
     }, live: true, input: dragMap, inputPhone: touchDrag, settle: 600 },
     tray('roads-tray', 'roads'), tray('zones-tray', 'zones'), tray('defence-tray', 'defence'), tray('services-tray', 'services'),
     { name: 'tool-chosen', open: async page => { await page.locator('.ac-group[data-group="roads"]').click(); await page.locator('[data-tool="street"]').click(); await page.waitForTimeout(300); }, close: async page => { await page.keyboard.press('Escape'); } },

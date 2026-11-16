@@ -101,7 +101,19 @@ export default {
     shop('missions', 'Missions'), shop('workshop', 'Workshop'),
     { name: 'workshop-drones', open: p => p.locator('.st-sub button', { hasText: 'Build drones' }).click() },
     { name: 'workshop-caches', open: async p => { await p.evaluate(() => { app.G.caches.push({ tier: 1 }); }); await p.locator('.st-sub button', { hasText: 'Re-roll a bonus' }).click(); await p.locator('.st-sub button', { hasText: 'Sealed caches' }).click(); } },
+    // reports #67/#68: a part's Tier 1 / 2 / 3 (1×1 / 2×2 / 4×4) switch in the workshop
+    { name: 'workshop-sizes', open: async p => {
+      await p.evaluate(() => { for (const m of ['titanium', 'cobalt', 'diamond', 'iridium', 'helium3']) app.G.cargo[m] = 60; });
+      await p.locator('.st-sub button', { hasText: 'Craft parts' }).click(); await p.locator('.st-sub button', { hasText: 'Engines' }).click();
+      await p.locator('.ws-size', { hasText: '2×2' }).first().click(); await p.waitForSelector('.ws-size.on');
+    } },
     { name: 'undocked', open: async page => { await page.getByRole('button', { name: 'Undock' }).click(); await page.waitForFunction(() => window.gameEye.state().mode === 'fly'); } },
+    // the on-board Fabricator (☰ deck) makes up to 2×2: the 4×4 says why on its card
+    { name: 'fabricator-onboard', open: async page => {
+      await page.evaluate(() => { app.P.stats.fab = 2; app.w.combatT = -99; });
+      await page.click('#btn-nav'); await page.click('.nav-tile[data-nav=fab]'); await page.waitForSelector('.ws-sizes');
+      await page.locator('.ws-size', { hasText: '4×4' }).first().click(); await page.waitForSelector('.ws-why');
+    }, close: toFly },
     // expansion (sim/mercs.js, sim/colony.js): the Mercenaries board + details, founding an outpost, its screen, the maps
     // (each step clears hostiles first and gives a long safe-launch, so a roaming pack cannot end the walk)
     { name: 'mercs-board', open: async page => {

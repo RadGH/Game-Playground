@@ -2,7 +2,7 @@
 
 **Status:** QA pass done 2026-11-15 (game-lint clean, every module connected, every screen walked on desktop + phone); ready for games.radgh.com
 **Play:** LAN stable http://192.168.1.34:8400/prototypes/frontier-foundry/ · public https://games.radgh.com/frontier-foundry/
-**Next:** owner playtest of a full run (land → rocket); phone layout is usable but cramped — a phone-first pass on the surface screen
+**Next:** owner playtest of a full run (land → rocket), on a phone too (2026-11-15: stacked top bar, the log is a drawer behind the Log button)
 **Parked:** shared accounts, ratings and in-game bug reports (no game server yet); the world-layer plan in `PLAN-world-layer.md`
 
 A 4X + RTS automation prototype: land on a planet, scan for what is under the ground, mine it, haul

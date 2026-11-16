@@ -116,6 +116,8 @@ class App {
     $('btn-route').addEventListener('click', () => this.routeTool.start());
     $('btn-routes').addEventListener('click', () => this.showRoutes());
     $('btn-grid').addEventListener('click', () => { this.surface.showGrid = !this.surface.showGrid; this.sound.ui('tab'); });
+    // phones: the log is a drawer over the map instead of a fixed column (style.css, max-width 600px)
+    $('btn-log').addEventListener('click', () => { document.body.classList.toggle('feed-open'); this.sound.ui('tab'); });
     $('menu-dialog').addEventListener('click', e => {
       const b = e.target.closest('[data-menu]');
       if (b) this.menuAction(b.dataset.menu);

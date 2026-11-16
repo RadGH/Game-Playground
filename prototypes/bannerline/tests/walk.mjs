@@ -38,7 +38,10 @@ export default {
     { name: 'outfitter', open: async page => { await page.keyboard.press('KeyO'); await page.waitForSelector('.tp-shop'); }, close: page => page.keyboard.press('Escape') },
     { name: 'drill-yard', open: async page => { await page.keyboard.press('KeyU'); await page.waitForTimeout(300); }, close: page => page.keyboard.press('Escape') },
     { name: 'sanctum', open: async page => { await page.keyboard.press('KeyP'); await page.waitForTimeout(300); }, close: page => page.keyboard.press('Escape') },
-    { name: 'paused', open: async page => { await page.waitForTimeout(200); await page.keyboard.press('Escape'); await page.waitForSelector('.pause-menu:not([hidden])'); } },
+    { name: 'paused', open: async page => {   // Esc closes an open town panel first, so press until the menu shows
+      for (let i = 0; i < 4 && !(await page.isVisible('.pause-menu')); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+      await page.waitForSelector('.pause-menu:not([hidden])', { timeout: 5000 });
+    } },
     { name: 'pause-news', open: async page => { await page.click('.pause-menu [data-act="news"]'); await page.waitForSelector('.wn-modal'); }, close: closeShared },
     { name: 'pause-credits', open: async page => { await page.click('.pause-menu [data-act="credits"]'); await page.waitForSelector('.cr-modal .cr-list li');
       await page.evaluate(() => document.querySelectorAll('.cr-modal .cr-list li').forEach(n => n.setAttribute('data-lint-skip', ''))); }, close: closeShared },

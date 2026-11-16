@@ -1,0 +1,6 @@
+// Loads every recipe file so the catalog is complete. Add a line here for each new kit file.
+import './buildings.js';
+import './buildings2.js';
+import './defence.js';
+import './creatures.js';
+import './vehicles.js';

@@ -15,7 +15,7 @@ test('every recipe builds inside its lot and bakes a picture with lights', async
     const out = [];
     for (const [id, r] of Object.entries(RECIPES)) {
       const g = build(id, {});
-      const box = new THREE.Box3().setFromObject(g);
+      const box = new THREE.Box3().setFromObject(g, true);   // precise: rotated cylinders would otherwise inflate the box
       const [w, d] = r.size || [1, 1];
       const outside = r.size && (box.min.x < -w / 2 - 0.02 || box.max.x > w / 2 + 0.02 || box.min.z < -d / 2 - 0.02 || box.max.z > d / 2 + 0.02);
       const pair = window.citykit.pairFor(id, { ...Object.fromEntries((r.params || []).map(k => [k.key, k.def])), style: 'chrome', seed: 1 }, 0, r.anims ? Object.keys(r.anims)[0] : null, 0, 2);

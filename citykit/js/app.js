@@ -84,8 +84,9 @@ function pairFor(id, params, rot, anim = null, frame = 0, dir = 0) {
   const k = JSON.stringify([id, params, rot, anim, frame, dir]);
   if (!cache.has(k)) {
     const g = build(id, params);
-    if (anim && g.userData.pose) g.userData.pose(anim, frame / RECIPES[id].anims[anim].frames, headingOfDir(dir, RECIPES[id].dirs || 8, rot));
-    else if (g.userData.face) g.userData.face(headingOfDir(dir, RECIPES[id].dirs || 8, rot));
+    // a facing sprite is the same at every view turn (directions are measured on screen), so bake it at turn 0
+    if (anim && g.userData.pose) g.userData.pose(anim, frame / RECIPES[id].anims[anim].frames, headingOfDir(dir, RECIPES[id].dirs || 8, 0));
+    else if (g.userData.face) g.userData.face(headingOfDir(dir, RECIPES[id].dirs || 8, 0));
     const pair = baker.bakePair(g, { rot: g.userData.pose || g.userData.face ? 0 : rot, shadow: true });
     cache.set(k, pair);
     if (cache.size > 600) cache.delete(cache.keys().next().value);

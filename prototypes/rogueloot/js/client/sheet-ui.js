@@ -54,7 +54,7 @@ export function itemTip(items, it, ch, worn = null, potions = null, currency = n
   const prof = ch && b.slot && !canUseByPath(items, ch, b) ? `<div class="bad">Your class can't use this.</div>` : '';
   const cmp = worn && worn.uid !== it.uid ? compare(items, it, worn) : '';
   const uniq = it.unique && it.ided !== false ? items.uniques[it.unique] : null;
-  return `<div class="tip ${rarityClass(it)}">${label ? `<div class="worn-label">${esc(label)}</div>` : ''}<h4>${esc(itemName(items, it))}</h4>${card.hand ? `<div class="hand">${esc(card.hand)}</div>` : ''}<div class="sub">${esc(cap(it.rarity))} ${esc(b.name || '')} · item level ${it.ilvl}</div>
+  return `<div class="tip ${rarityClass(it)}">${label ? `<div class="worn-label">${esc(label)}</div>` : ''}<h4>${esc(itemName(items, it))}</h4>${card.hand ? `<div class="hand">${esc(card.hand)}</div>` : ''}<div class="sub">${esc(cap(it.rarity))} ${esc(b.name || '')}${Number.isFinite(Number(it.ilvl)) ? ` · item level ${it.ilvl}` : ''}</div>
     ${lines.join('')}${uniq?.lore ? `<div class="lore">“${esc(uniq.lore)}”</div>` : ''}
     <div class="req">Requires ${reqs.join(' · ')}</div>${prof}${it.dur ? `<div class="dur${it.dur[0] <= 0 ? ' bad' : ''}">Durability ${it.dur[0]} / ${it.dur[1]}${it.dur[0] <= 0 ? ' — broken, repair in town' : ''}</div>` : ''}${cmp}</div>`;
 }

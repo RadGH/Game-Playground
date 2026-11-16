@@ -45,3 +45,12 @@ test('the stash: items leave the bag to the device and come back only if they pa
   assert.match(act(w, 'p', { do: 'unstash', item: st.item }).err, /already/);
   assert.match(act(w, 'p', { do: 'unstash', item: { ...st.item, uid: 'x', ilvl: 99 } }).err, /cannot come in/);
 });
+
+test('an item with no item level still sells for real gold, and never wipes the purse (live reports #1, #5)', () => {
+  const w = createWorld({ seed: 4, content, area: town() });
+  const it = makeItem(D, rng, 5, { base: STARTER_KIT.main || Object.values(STARTER_KIT)[0] }); delete it.ilvl;
+  const ch = { ...hero(500), bag: [{ ...it, pos: [0, 0] }] };
+  const p = addPlayer(w, 'p', ch); p.x = 1;
+  assert.ok(act(w, 'p', { do: 'sell', uid: it.uid }).ok);
+  assert.ok(Number.isFinite(p.char.gold) && p.char.gold > 500, `gold ${p.char.gold}`);
+});

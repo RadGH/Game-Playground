@@ -93,3 +93,22 @@ test('difficulty: Veteran lifts monsters 20 levels and cuts resists; the act bos
   H.message(JSON.stringify({ t: 'hello', v: PROTOCOL })); H.message(JSON.stringify({ t: 'create', difficulty: 'veteran', character: newCharacter({}) }));
   assert.equal(got.find(m => m.t === 'err')?.code, 'difficulty');
 });
+
+test('travelling between areas keeps cooldowns honest: a long stay in town never blocks combat in a fresh zone (owner 2026-11-15: "combat gets disabled")', () => {
+  const R = createRealm({ seed: 9, content }); R.join('a', newCharacter({}));
+  const town = R.worlds.get('brightwater');
+  let [, a] = at(R, 'a');
+  // an hour in town: its clock runs far ahead of any zone made later
+  town.tick = 30 * 3600; town.time = 3600;
+  a.gcdUntil = town.time + 1.5; a.cds = { zap: town.time + 8 }; a.lastFight = town.time; a.nextSwing = town.time + 1;
+  a.x = 10; a.z = 0; assert.ok(R.travel('a', { via: 'portal', to: 'one' }).ok);
+  [, a] = at(R, 'a'); const zone = R.worlds.get('one');
+  assert.ok(zone.time < 10, 'the zone is new');
+  assert.ok(a.gcdUntil - zone.time <= 1.5 + 1e-6, `global cooldown ${a.gcdUntil - zone.time}s away, not an hour`);
+  assert.ok(a.cds.zap - zone.time <= 8 + 1e-6, 'skill cooldowns moved with the hero');
+  assert.ok(a.nextSwing - zone.time <= 1 + 1e-6);
+  // and travelling back the other way
+  a.x = 0; a.z = 1; for (let i = 0; i < 12; i++) R.step();
+  assert.ok(R.travel('a', { via: 'waypoint', to: 'brightwater' }).ok); [, a] = at(R, 'a');
+  assert.ok(a.gcdUntil - town.time <= 1.5 + 1e-6, 'and back to town');
+});

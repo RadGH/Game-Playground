@@ -66,7 +66,7 @@ export class Fx {
   /** The death burst: 8-12 bits in the creature's own colours. */
   burst(x, z, colors, n = 10) {
     for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = rnd(1.5, 4);
-      this._add({ kind: 'chunk', x, z, y: 0.15, vx: Math.cos(a) * s, vz: Math.sin(a) * s, vy: rnd(2, 4), life: rnd(4, 8), age: 0, size: rnd(2, 3.5), bounced: false, hot: 0, color: colors[i % colors.length], spin: rnd(-8, 8), rot: 0, glow: i % 3 === 0 ? colors[1] : null }); }
+      this._add({ kind: 'chunk', x, z, y: 0.15, vx: Math.cos(a) * s, vz: Math.sin(a) * s, vy: rnd(2, 4), life: rnd(2, 4), age: 0, size: rnd(2, 3.5), bounced: false, hot: 0, color: i % 2 ? colors[0] : colors[2] || colors[0], spin: rnd(-8, 8), rot: 0, glow: i % 4 === 0 ? colors[1] : null }); }
   }
 
   // ---------------- update (real time) ----------------
@@ -129,12 +129,13 @@ export class Fx {
       ctx.globalAlpha = Math.min(1, k * k * l.strength); ctx.drawImage(glowSprite(l.color), sx - rx, sy - rx / 2, rx * 2, rx);
     }
     for (const p of this.parts) {
-      if (p.kind === 'spark' || p.kind === 'ember' || (p.kind === 'chunk' && (p.hot > 0 || p.glow))) {
+      const glowing = p.glow && p.age < 0.6;
+      if (p.kind === 'spark' || p.kind === 'ember' || (p.kind === 'chunk' && (p.hot > 0 || glowing))) {
         const k = 1 - p.age / p.life, fade = k < 0.35 ? k / 0.35 : 1;
         const { sx, sy } = P(p.x, p.z, p.y);
-        const col = p.kind === 'spark' ? p.color : p.kind === 'ember' ? heat(0.25 + (1 - k) * 0.5) : p.glow || heat(1 - p.hot / 4);
+        const col = p.kind === 'spark' ? p.color : p.kind === 'ember' ? heat(0.25 + (1 - k) * 0.5) : glowing ? p.glow : heat(1 - p.hot / 4);
         const s = (p.kind === 'chunk' ? p.size * 3 : p.size * 3.5) * zoom * (0.5 + 0.5 * fade);
-        ctx.globalAlpha = fade * (p.kind === 'chunk' && !p.glow ? Math.min(1, p.hot / 2) : 1);
+        ctx.globalAlpha = fade * (p.kind === 'chunk' ? (glowing ? 1 - p.age / 0.6 : Math.min(1, p.hot / 2)) : 1);
         ctx.drawImage(glowSprite(col), sx - s, sy - s, s * 2, s * 2);
       }
     }

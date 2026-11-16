@@ -7,10 +7,10 @@ import { T } from './field.js';
 /** Creature kinds. hp, speed (tiles/s), radius (tiles), chew (wall damage/s), mass (how hard to push), colours for the
  *  death burst. Recipe ids match citykit/js/kit/creatures.js. */
 export const KINDS = {
-  swarmer: { recipe: 'cr-swarmer', hp: 22, speed: 2.1, radius: 0.16, chew: 5, mass: 1, colors: ['#9b5cff', '#3fffd2', '#2a1840'] },
-  breaker: { recipe: 'cr-breaker', hp: 140, speed: 0.95, radius: 0.26, chew: 26, mass: 3, colors: ['#c87a3a', '#ffcf6a', '#3a2414'] },
-  sapper:  { recipe: 'cr-sapper', hp: 38, speed: 1.45, radius: 0.2, chew: 70, mass: 1.2, colors: ['#7dff6a', '#d4ff3f', '#1c3a14'] },
-  brute:   { recipe: 'cr-brute', hp: 700, speed: 0.75, radius: 0.48, chew: 45, mass: 9, colors: ['#5ab0ff', '#d6f3ff', '#152a40'] },
+  swarmer: { recipe: 'cr-swarmer', hp: 22, speed: 2.1, radius: 0.16, chew: 5, mass: 1, colors: ['#4a3168', '#3fffd2', '#22152f'] },
+  breaker: { recipe: 'cr-breaker', hp: 140, speed: 0.95, radius: 0.26, chew: 26, mass: 3, colors: ['#6e4a2c', '#ffcf6a', '#2e1d10'] },
+  sapper:  { recipe: 'cr-sapper', hp: 38, speed: 1.45, radius: 0.2, chew: 70, mass: 1.2, colors: ['#3d5a2e', '#d4ff3f', '#1a2a12'] },
+  brute:   { recipe: 'cr-brute', hp: 700, speed: 0.75, radius: 0.48, chew: 45, mass: 9, colors: ['#3b4f66', '#d6f3ff', '#18222e'] },
 };
 
 export class Horde {

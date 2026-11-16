@@ -116,9 +116,21 @@ app.playRegion = async (worldSave, regionId) => {
   enterCity();
   if (away?.length) sheet('While you were away', (m, close) => { m.append(el('ul', { class: 'shiplines' }, ...away.map(t => el('li', {}, t))), btn('Back to the city', close, 'primary')); });
 };
+/** Everything the city view keeps between frames belongs to ONE region: clear it before showing another, or the last
+ *  city's cars, sparks, pods and alerts show up on the new map (owner report #75, 2026-11-16). */
+function resetCityView() {
+  traffic.reset();
+  for (const k of ['parts', 'lights', 'rings', 'decals', 'bodies', 'beams', 'arcs']) if (Array.isArray(fx[k])) fx[k].length = 0;
+  fx.trauma = 0; fx.flash = 0;
+  Object.assign(app, { acc: 0, hitStop: 0, alert: null, aiming: false, drag: null, selected: null, hoverPoint: null, founding: false, _lastLots: null, _sig: null });
+  view.ghost = null; view.hover = null; view._edgeList = null;
+  $('#h-info') && ($('#h-info').hidden = true);
+}
+app.resetCityView = resetCityView;
 function enterCity() {
   const r = app.r;
   opt.screens?.leaveScreens?.();
+  resetCityView();
   app.mode = 'city'; app.root.replaceChildren(); app.root.hidden = true; $('#city').hidden = false;
   view.setRegion(r, app.world);
   buildHud(app);

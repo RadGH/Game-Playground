@@ -29,9 +29,9 @@ button:disabled { opacity: .45; cursor: default; }
 .ac-menu { width: 44px; font-size: 20px; padding: 0; }
 .ac-money, .ac-people, .ac-date { display: flex; flex-direction: column; justify-content: center; text-align: left; padding: 2px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); min-width: 0; }
 .ac-money { cursor: pointer; }
-.ac-top .lbl { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+.ac-top .lbl { font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
 .ac-top b { font-size: 16px; font-variant-numeric: tabular-nums; line-height: 1.15; }
-.ac-top small { font-size: 11.5px; color: var(--dim); }
+.ac-top small { font-size: 12px; color: var(--dim); }
 .ac-top small.good { color: var(--good); } .ac-top small.bad { color: var(--bad); }
 .ac-date { flex: 1 1 auto; overflow: hidden; } .ac-date b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
 .ac-date .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -43,11 +43,11 @@ button:disabled { opacity: .45; cursor: default; }
 .ac-row2 { position: absolute; top: calc(64px + var(--safe-t)); left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; z-index: 4; pointer-events: none; }
 .ac-row2 > * { pointer-events: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 10px; font-size: 13px; min-height: 32px; display: inline-flex; align-items: center; gap: 6px; }
 .ac-demand { gap: 4px; padding: 3px 8px; }
-.dm { position: relative; width: 16px; height: 26px; background: rgba(255, 255, 255, 0.06); border-radius: 4px; overflow: hidden; }
+.dm { position: relative; width: 18px; height: 28px; background: rgba(255, 255, 255, 0.06); border-radius: 4px; overflow: hidden; }
 .dm i { position: absolute; left: 2px; right: 2px; border-radius: 2px; }
 .dm.r i { background: #56d678; } .dm.c i { background: #50a0ff; } .dm.i i { background: #ffbe46; }
 .dm i.down { opacity: .35; }
-.dm em { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font: 700 9px var(--font); color: rgba(255, 255, 255, 0.8); font-style: normal; }
+.dm em { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font: 700 12px/1 var(--font); color: rgba(255, 255, 255, 0.8); font-style: normal; }
 .ac-chip .gly { width: 14px; height: 14px; color: var(--amber); }
 #h-water .gly { color: #4ab0ff; }
 .ac-chip.bad { border-color: rgba(255, 106, 90, 0.7); color: #ffc2ba; }
@@ -142,7 +142,7 @@ button:disabled { opacity: .45; cursor: default; }
 
 /* ---------- ships overhead + strikes ---------- */
 .ac-ship { display: grid; grid-template-columns: auto; gap: 1px; min-width: 150px; text-align: left; padding: 6px 10px; border-radius: 12px; background: var(--panel2); }
-.ac-ship .k { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
+.ac-ship .k { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
 .ac-ship b { font-size: 14px; white-space: nowrap; }
 .ac-ship .bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 3px; }
 .ac-ship .bar i { display: block; height: 100%; background: var(--cyan); }

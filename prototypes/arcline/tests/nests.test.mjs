@@ -26,7 +26,7 @@ test('calm days after founding: no creatures, then the wildlife notices', () => 
   assert.ok(calmLeft(r) > 0);
   const calm = run(r, T.calmDays - 0.2);
   assert.equal(calm.spawns.length, 0, 'nothing during the calm');
-  const after = run(r, 4);
+  const after = run(r, 20);   // a gentle trickle: give it a few game days
   assert.ok(after.events.some(e => e.type === 'calm-over'));
   assert.ok(after.spawns.length > 0, 'creatures come once the calm is over');
   for (const s of after.spawns) { assert.ok(['swarmer', 'breaker', 'sapper', 'brute'].includes(s.kind)); assert.ok(Math.hypot(s.x - r.nests[0].x, s.z - r.nests[0].z) < 4, 'from the nest'); }
@@ -41,7 +41,8 @@ test('creatures are bolder at night, with more people and with angrier nests', (
   assert.ok(Math.abs(midnight / noon - T.nightBoldness) < 1e-6, `night ×${midnight / noon}`);
   r.day = cyc * 0.25;
   r.people.total = 2000; assert.ok(spawnRate(r) > noon * 2);
-  r.people.total = 0; r.nests[0].angry = 2; assert.ok(Math.abs(spawnRate(r) - noon * 3) < 1e-6);
+  r.people.total = 0; r.nests[0].angry = 2; const angry = spawnRate(r); assert.ok(angry > noon * 1.5, 'angrier nests send more');
+  r.nests[0].angry = 50; assert.ok(spawnRate(r) <= noon * 3 + 1e-9, 'but never more than three times as many');
   T.pressure = 0; assert.equal(spawnRate(r), 0); freshTuning();
 });
 

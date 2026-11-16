@@ -1,0 +1,57 @@
+// Every Arcline screen on a desktop and a phone, for tools/walk-screens.mjs (strict: new game from 2026-11-15 — small
+// or low-contrast text, overlapping text, controls that do nothing and frozen screens all fail).
+const esc = async page => { for (let i = 0; i < 5 && await page.evaluate(() => !!document.querySelector('.modal-back, .gdlg-modal, .wn-modal, .cr-modal')); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); } };
+const toTitle = async page => { await esc(page); };
+const titleBtn = (name, label, wait) => ({ name, open: async page => { await page.locator('#screens button', { hasText: label }).first().click(); if (wait) await page.waitForSelector(wait, { timeout: 15000 }); await page.waitForTimeout(400); }, close: toTitle });
+const tray = (name, group) => ({ name, open: async page => { await page.locator(`.ac-group[data-group="${group}"]`).click(); await page.waitForTimeout(500); }, close: async page => { await page.locator(`.ac-group[data-group="${group}"]`).click(); await page.waitForTimeout(200); } });
+const sheetFromMenu = (name, label, wait) => ({ name, open: async page => { await page.locator('.ac-menu').click(); await page.locator('.ac-modal button', { hasText: label }).first().click(); if (wait) await page.waitForSelector(wait, { timeout: 15000 }); await page.waitForTimeout(400); }, close: esc });
+// drag the map: the view must move (controls do something)
+const dragMap = async page => { const b = await page.locator('#map').boundingBox(); await page.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.55); await page.mouse.down(); await page.mouse.move(b.x + b.width * 0.35, b.y + b.height * 0.4, { steps: 6 }); await page.mouse.up(); };
+
+export default {
+  path: 'prototypes/arcline/dev-screens.html?clear=1',
+  strict: true,
+  ignoreErrors: [/api\/(report|inbox)/, /Failed to load resource/],
+  ready: async page => {
+    // clear old saves, then open the real game
+    await page.waitForTimeout(800);
+    await page.goto(page.url().replace(/dev-screens\.html.*$/, ''));
+    await page.waitForFunction(() => window.gameEye?.state().screens?.screen === 'title', null, { timeout: 90000 });
+    await page.waitForTimeout(1500);
+  },
+  screens: [
+    { name: 'title', settle: 800 },
+    titleBtn('whats-new', "What's new", '.wn-modal'),
+    titleBtn('settings', 'Settings', '.ac-modal'),
+    titleBtn('report-bug', 'Report a bug', '.ac-modal textarea'),
+    { ...titleBtn('credits', 'Credits', '.cr-modal .cr-list li'), open: async page => { await page.locator('#screens button', { hasText: 'Credits' }).first().click(); await page.waitForSelector('.cr-modal .cr-list li'); await page.evaluate(() => document.querySelectorAll('.cr-modal .cr-list li').forEach(n => n.setAttribute('data-lint-skip', ''))); } },
+    { name: 'new-world', open: async page => { await page.locator('#screens button', { hasText: 'New world' }).first().click(); await page.waitForTimeout(800); } },
+    { name: 'world-map', open: async page => { await page.locator('.ac-create', { hasText: 'Create' }).click(); await page.waitForFunction(() => window.gameEye.state().screens?.screen === 'map', null, { timeout: 60000 }); await page.waitForTimeout(1200); }, settle: 600 },
+    { name: 'landing', open: async page => { await page.locator('button', { hasText: /Found a city/ }).first().click(); await page.waitForFunction(() => window.gameEye.state().mode === 'city', null, { timeout: 60000 }); await page.waitForTimeout(1500); }, settle: 600 },
+    { name: 'city', open: async page => {
+      const b = await page.locator('#map').boundingBox();
+      await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+      await page.waitForFunction(() => !window.gameEye.state().founding, null, { timeout: 20000 }).catch(async () => {
+        // the middle wasn't flat: land on the first flat spot near it
+        await page.evaluate(() => { const r = window.app.r, N = r.size, v = window.gameEye.view; for (let d = 0; d < 40; d++) for (let k = -d; k <= d; k++) for (const [x, z] of [[Math.round(v.cam.x) + k, Math.round(v.cam.z) - d]]) { let ok = true; const h = r.ter.height[z * N + x]; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const t = (z + j) * N + x + i; if (r.ter.water[t] || r.ter.height[t] !== h) ok = false; } if (ok && window.gameEye.state().founding) window.gameEye.foundAt(x, z); } });
+      });
+      await page.waitForTimeout(2500);
+    }, live: true, input: dragMap, settle: 600 },
+    tray('roads-tray', 'roads'), tray('zones-tray', 'zones'), tray('defence-tray', 'defence'), tray('services-tray', 'services'),
+    { name: 'tool-chosen', open: async page => { await page.locator('.ac-group[data-group="roads"]').click(); await page.locator('[data-tool="street"]').click(); await page.waitForTimeout(300); }, close: async page => { await page.keyboard.press('Escape'); } },
+    { name: 'underground', open: async page => { await page.locator('[data-overlay="pipes"]').click(); await page.waitForTimeout(400); }, close: async page => { await page.locator('[data-overlay=""]').click(); } },
+    { name: 'info-core', open: async page => { await page.evaluate(() => { const app = window.app; const l = app.r.lots[0]; app.selected = l; }); await page.evaluate(async () => { const { showInfo } = await import('./js/ui/hud.js'); showInfo(window.app, window.app.r.lots[0]); }); await page.waitForTimeout(300); }, close: async page => { await page.locator('#h-info button', { hasText: 'Close' }).click(); } },
+    { name: 'budget', open: async page => { await page.locator('.ac-money').click(); await page.waitForSelector('.ac-modal .bud'); await page.waitForTimeout(300); }, close: esc },
+    { name: 'ship', open: async page => {
+      // a settler ship overhead (as if a Comms Array heard one), then its offer
+      await page.evaluate(async () => { const S = await import('./js/sim/ships.js'); const r = window.app.r; S.ensureShips(r); r.ships.nextDay = r.day; r._forceComms = true; for (let i = 0; i < 3 && !r.ships.passing.length; i++) S.shipsTick(r, 0.01); });
+      const has = await page.evaluate(() => window.app.r.ships.passing.length);
+      if (has) { await page.evaluate(() => window.gameEye.state()); await page.locator('#h-sky button').first().click({ timeout: 5000 }).catch(() => {}); }
+      await page.waitForTimeout(400);
+    }, close: esc },
+    sheetFromMenu('menu', 'Back to the city'),
+    { name: 'menu-open', open: async page => { await page.locator('.ac-menu').click(); await page.waitForTimeout(300); }, close: esc },
+    sheetFromMenu('city-settings', 'Settings', '.ac-modal'),
+    { name: 'back-to-map', open: async page => { await page.locator('.ac-menu').click(); await page.locator('.ac-modal button', { hasText: 'Back to the world map' }).click(); await page.waitForFunction(() => window.gameEye.state().screens?.screen === 'map', null, { timeout: 30000 }); await page.waitForTimeout(800); } },
+  ],
+};

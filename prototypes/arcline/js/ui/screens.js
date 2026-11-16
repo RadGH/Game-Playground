@@ -136,16 +136,16 @@ function refreshTitle(app) {
 function drawTitleMenu(app, menu, small, corner) {
   const last = S.lastWorld(), count = S.listWorlds().length;
   const big = (title, sub, fn, cls = '') => btn([el('b', {}, title), sub ? el('small', {}, sub) : null], fn, `ac-big ${cls}`);
-  menu.replaceChildren(
+  menu.replaceChildren(...[   // filter: a null would print the word "null"
     last ? big('Continue', `${last.name} · ${worldLine(last).replace(/^[A-Za-z]+ world · /, '')}`, () => openWorld(app, last.id), 'primary') : null,
     big('New world', 'Generate a planet', () => showNewWorld(app), last ? '' : 'primary'),
     count ? big('Load world', plural(count, 'saved world'), () => openLoadWorlds(app)) : null,
-  );
-  small.replaceChildren(
+  ].filter(Boolean));
+  small.replaceChildren(...[
     btn('Settings', () => openSettings(app), 'ac-chip'),
     app.news ? (() => { const b = app.news.button({ label: "What's new" }); b.classList.add('ac-chip'); return b; })() : null,
     btn('Credits', () => openCredits(app), 'ac-chip'),
-    btn('Report a bug', () => openReport(app), 'ac-chip'));
+    btn('Report a bug', () => openReport(app), 'ac-chip')].filter(Boolean));
   if (app.account && !corner.contains(app.account)) corner.replaceChildren(app.account);
 }
 async function openWorld(app, id) {

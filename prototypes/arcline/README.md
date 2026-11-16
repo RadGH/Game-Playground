@@ -1,8 +1,8 @@
 # Arcline
 
-**Status:** building (started 2026-11-15) — round 0 (City Kit art) done; rounds 1–4 (world, city sim, defence, depth) in progress.
+**Status:** first playable build (2026-11-16) — rounds 0–4 built: City Kit art, world + regions, the city sim, defence, ships, transit, weather; round 5 (house standard + publish) in progress.
 **Play:** http://192.168.1.34:8400/prototypes/arcline/ (stable, LAN) · live: https://games.radgh.com/arcline/ once published.
-**Next:** finish the city view (ships strip, nests + attacks wired), title + world map screens, then round 5 polish and publish.
+**Next:** publish to games.radgh.com; then owner play-testing — balance from the tuning panel and the feel log.
 **Parked:** trade routes between your own cities (owner: "tbd"); shared online world; controller support. See `docs/PLAN.md`.
 
 A SimCity 4-style isometric city builder: a futuristic cyber city (skyscrapers, hotels, neon) on an alien world,
@@ -25,3 +25,6 @@ way a city grows), zoning decides where they live and work.
 
 - 2026-11-15 — planned in a Q&A with the owner; City Kit (round 0) built; sim core (world, terrain, networks, zoning
   growth, arrivals-first population, budget, land value, industry, milestones); city renderer + tools + HUD.
+- 2026-11-16 — title, new world, world map, saves; ships (settlers, warships, merchants), orbital strikes + Lance;
+  nests with constant pressure and warned swarms; away earnings; transit + neighbour arrivals; wall repair; guide;
+  traffic. Tests: 60+ node, Playwright player path + W-is-up, strict screen walk.

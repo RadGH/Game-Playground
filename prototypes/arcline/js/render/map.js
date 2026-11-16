@@ -171,7 +171,7 @@ export class MapView {
       ctx.beginPath(); ctx.moveTo(p.sx, p.sy); ctx.lineTo(q.sx, q.sy); ctx.stroke(); ctx.setLineDash([]);
     }
     // street lights glow at night
-    if (night > 0.4 && (x + z) % 3 === 0) { const g = this.P(x + 0.15, z + 0.15, lvl); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (night - 0.4) * 1.2; ctx.fillStyle = '#ffd99a'; const s = 10 * this.cam.zoom; const gr = ctx.createRadialGradient(g.sx, g.sy, 0, g.sx, g.sy, s); gr.addColorStop(0, 'rgba(255,220,160,0.55)'); gr.addColorStop(1, 'rgba(255,220,160,0)'); ctx.fillStyle = gr; ctx.fillRect(g.sx - s, g.sy - s, s * 2, s * 2); }
+    if (night > 0.4 && (x * 3 + z) % 4 === 0) { const g = this.P(x + 0.12, z + 0.12, lvl); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.8, (night - 0.4) * 1.4); const s = 7 * this.cam.zoom; const gr = ctx.createRadialGradient(g.sx, g.sy, 0, g.sx, g.sy, s); gr.addColorStop(0, 'rgba(255,214,140,0.9)'); gr.addColorStop(0.25, 'rgba(255,190,110,0.35)'); gr.addColorStop(1, 'rgba(255,170,90,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(g.sx, g.sy, s, s * 0.55, 0, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   }
   _overlayTile(ctx, i, c, hw, hh) {
@@ -205,7 +205,8 @@ export class MapView {
   _walls(items, night) {
     const r = this.r, N = this.N;
     // walls are few: walk them all (cheap), cull by screen
-    if (!r._wallList || r.wallsChanged) { r._wallList = []; for (let i = 0; i < N * N; i++) if (r.tiles.wall[i]) r._wallList.push(i); r.wallsChanged = false; }
+    // rescan a few times a second (cheap) — other code clears r.wallsChanged, so the renderer keeps its own clock
+    if (!r._wallList || (this._wallScan = (this._wallScan || 0) + 1) % 10 === 0) { r._wallList = []; for (let i = 0; i < N * N; i++) if (r.tiles.wall[i]) r._wallList.push(i); }
     for (const i of r._wallList) {
       const x = i % N, z = (i / N) | 0; if (!r.tiles.wall[i] || !this._near(x + 0.5, z + 0.5)) continue;
       items.push({ d: this.depth(x + 0.5, z + 0.5), draw: () => this._wall(this.ctx, x, z, night) });

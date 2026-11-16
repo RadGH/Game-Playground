@@ -1,6 +1,6 @@
 // Roads, power and water: what's connected to what, and whether there's enough.
 //   Roads (tiles.road 1 street, 2 avenue, 3 highway): a lot grows only beside a road that reaches the Colony Core.
-//   Power: cables run inside every road, plus power lines (tiles.power = 1) you draw out to far outposts and turrets.
+//   Power: cables run inside every road and every wall, plus power lines (tiles.power = 1) you draw to far outposts.
 //          A building is on the grid if it touches a road or line that reaches a plant. Short supply = a brownout:
 //          everything gets the same share, turrets fire slower and nothing grows.
 //   Water: pipes (tiles.pipe = 1, drawn in the underground view) from pumps; a building within PIPE_REACH tiles of a
@@ -35,7 +35,8 @@ export function touchesRoad(r, reach, x, z, w, d) {
 /** Power: which lots are on a grid with a plant, and supply/demand. Sets lot.powered and r.power = { supply, demand, share }. */
 export function solvePower(r) {
   const N = r.size, cond = new Uint8Array(N * N);
-  for (let i = 0; i < N * N; i++) if (r.tiles.road[i] || r.tiles.power[i]) cond[i] = 1;
+  // cables run in roads, power lines AND walls (so turrets behind a wall line are powered along it)
+  for (let i = 0; i < N * N; i++) if (r.tiles.road[i] || r.tiles.power[i] || r.tiles.wall[i]) cond[i] = 1;
   for (const l of r.lots) for (let k = 0; k < l.d; k++) for (let j = 0; j < l.w; j++) cond[(l.z + k) * N + l.x + j] = 2;   // buildings conduct too
   for (const t of r.turrets) cond[t.z * N + t.x] = 2;
   // flood each connected piece; a piece with a plant is live

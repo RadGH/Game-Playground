@@ -42,22 +42,23 @@ const app = {
   sim: null, last: performance.now(), acc: 0,
 };
 window.app = app;
-const sprites = new Sprites({ scale: 2 });
+// automated test browsers draw 3D in software: half-size pictures keep their screen walks fast (players get full size)
+const sprites = new Sprites({ scale: navigator.webdriver ? 1 : 2 });
 const view = new MapView($('#map'), sprites);
 const fx = new Fx({ phone: matchMedia('(max-width: 700px)').matches });
 const weather = new Weather({ onThunder: p => snd.play('thunder', { pan: p, gain: 0.7 }) });
 const traffic = new Traffic();
 tunePanel({ game: 'arcline', tuning });
 
-// optional modules from the parallel build (each guarded so the game runs without them)
+// ships, nests, away earnings, transit, saves and the screens (?noopt runs the bare city for tests)
+import * as shipsMod from './sim/ships.js';
+import * as nestsMod from './sim/nests.js';
+import * as awayMod from './sim/away.js';
+import * as transitMod from './sim/transit.js';
+import * as saveMod from './save.js';
+import * as screensMod from './ui/screens.js';
 const opt = {};
-async function loadOptional() {
-  const tryImport = async (k, url) => { try { opt[k] = await import(url); } catch (e) { console.info(`[arcline] ${k} not available yet`, e.message); } };
-  await Promise.all([
-    tryImport('ships', './sim/ships.js'), tryImport('nests', './sim/nests.js'), tryImport('away', './sim/away.js'), tryImport('transit', './sim/transit.js'),
-    tryImport('save', './save.js'), tryImport('screens', './ui/screens.js'),
-  ]);
-}
+function loadOptional() { Object.assign(opt, { ships: shipsMod, nests: nestsMod, away: awayMod, transit: transitMod, save: saveMod, screens: screensMod }); }
 
 // ------------------------------------------------------------------ settings
 function loadSettings() { const d = { volume: 0.8, muted: false, shake: true, effects: 'full', weather: true, edgeScroll: false }; try { return { ...d, ...JSON.parse(localStorage.getItem('arcline.settings') || '{}') }; } catch { return d; } }
@@ -460,7 +461,8 @@ window.gameEye = {
   view, sprites, B, foundAt, setupBattle, afterBuild, podRain,
 };
 
-if (!new URLSearchParams(location.search).has('noopt')) await loadOptional();
+if (!new URLSearchParams(location.search).has('noopt')) loadOptional();
+else Object.assign(opt, { save: saveMod });
 const extras = Promise.allSettled([
   import('../../../shared/whats-new.js').then(({ createWhatsNew }) => { app.news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'arcline', title: "What's new" }); }),
 ]);

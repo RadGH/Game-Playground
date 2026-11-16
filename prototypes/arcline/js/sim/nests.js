@@ -65,7 +65,8 @@ export function spawnRate(r) {
   const anger = r.nests.reduce((s, n) => s + n.angry, 0) / r.nests.length;
   const size = 1 + Math.sqrt(Math.max(0, r.people.total) / 200);
   const nests = Math.min(1.5, 0.4 + 0.15 * r.nests.length);
-  return (T.spawnPerDay ?? 4) * (T.pressure ?? 1) * (r.pressureMul ?? 1) * size * (1 + anger) * nests * (1 + ((T.nightBoldness ?? 1.6) - 1) * night);
+  // anger at most triples the stream (a game day is only a few real seconds — keep this a trickle you can hold)
+  return (T.spawnPerDay ?? 0.35) * (T.pressure ?? 1) * (r.pressureMul ?? 1) * size * (1 + Math.min(2, anger * 0.5)) * nests * (1 + ((T.nightBoldness ?? 1.6) - 1) * night);
 }
 
 /**

@@ -29,7 +29,7 @@ export class Baker {
     this.hemi = new THREE.HemisphereLight('#dbe8ff', '#4a4038', 0.95);
     this.sun = new THREE.DirectionalLight('#fff3e0', 3.4);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.mapSize.set(1024 * scale, 1024 * scale);
     this.sun.shadow.bias = -0.0008;
     this.sun.shadow.normalBias = 0.02;
     this.scene.add(this.hemi, this.sun, this.sun.target);

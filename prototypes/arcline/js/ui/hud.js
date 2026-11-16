@@ -10,6 +10,8 @@ import { item, cat, unlocked, materials } from '../sim/catalog.js';
 import { T, milestones } from '../sim/tuning.js';
 import { GROUPS } from './tools.js';
 import { moveProblem, moveFee } from '../sim/build.js';
+import { priceOf } from '../sim/arms.js';
+import { decorateCard } from './builder.js';
 
 const MONTHS = ['Dawnmonth', 'Bloom', 'Highsun', 'Glow', 'Drift', 'Harvest', 'Duskfall', 'Frost', 'Deepnight', 'Thaw', 'Spark', 'Turn'];
 const MAT_NAME = { metal: 'Metal', stone: 'Stone', crystal: 'Crystal', steel: 'Steel', concrete: 'Concrete', cells: 'Power cells' };
@@ -138,11 +140,12 @@ export function openTray(game, groupId) {
     const e = t.entry, open = !e || unlocked(game.r, e);
     const mats = e ? materials(e) : {};
     const perTile = t.level || t.transit || t.wall || t.layer;
-    const price = e?.cost != null ? money(e.cost) + (perTile ? ' a tile' : '') + (Object.keys(mats).length ? ' + ' + Object.entries(mats).map(([k, v]) => `${v} ${MAT_NAME[k]}`).join(', ') : '') : '';
-    const card = btn('', () => { if (!open) { toast(`${t.name} unlocks at milestone ${e.unlock} (${fmt(milestones()[e.unlock - 1])} people).`); return; } game.setTool(id); tray.hidden = true; document.querySelectorAll('.ac-group').forEach(b => b.classList.remove('on')); }, 'ac-tcard' + (open ? '' : ' locked'), { 'data-tool': id });
+    const price = e?.cost != null ? money(priceOf(game.r, e)) + (perTile ? ' a tile' : '') + (Object.keys(mats).length ? ' + ' + Object.entries(mats).map(([k, v]) => `${v} ${MAT_NAME[k]}`).join(', ') : '') : '';
+    const card = btn('', () => { if (!open) { toast(`${t.name} unlocks at milestone ${e.unlock} (${fmt(milestones()[e.unlock - 1])} people).`); return; } if (t.action) game[t.action](); else game.setTool(id); tray.hidden = true; document.querySelectorAll('.ac-group').forEach(b => b.classList.remove('on')); }, 'ac-tcard' + (open ? '' : ' locked'), { 'data-tool': id });
     const thumb = el('canvas', { class: 'thumb', width: 96, height: 72 });
     card.append(thumb, el('span', { class: 'nm' }, t.name), el('span', { class: 'pr' }, open ? price : `Milestone ${e.unlock}`));
     if (e?.blurb) card.dataset.tip = e.blurb + (open ? '' : ` Unlocks at ${fmt(milestones()[e.unlock - 1])} people.`);
+    decorateCard(game, card, id, t);   // Mk name, key numbers on the card, the full stat card on hover/focus (#78, #81)
     tray.append(card);
     game.thumb(thumb, t);
   }

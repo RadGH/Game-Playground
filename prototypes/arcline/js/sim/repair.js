@@ -99,7 +99,7 @@ export function bulkPlan(r, { buildings = true, defences = true, walls = true } 
     out.ghosts.push(g); out.cost += q.cost; for (const [k, v] of Object.entries(q.mats)) out.mats[k] = (out.mats[k] || 0) + v;
     out.counts[g.kind === 'lot' ? 'buildings' : g.kind === 'turret' ? 'turrets' : 'walls']++;
   }
-  if (walls && defences) { const t = damagedWalls(r); if (t.length) { const q = quoteFree(r, () => B.quoteRepair(r, t)); out.repair = { cost: q.cost || 0, tiles: t.length }; } }
+  if (walls) { const t = damagedWalls(r); if (t.length) { const q = quoteFree(r, () => B.quoteRepair(r, t)); out.repair = { cost: q.cost || 0, tiles: t.length }; } }
   out.total = out.cost + out.repair.cost;
   const lackMoney = r.money < out.total ? `Needs ¢${Math.ceil(out.total - r.money).toLocaleString('en-US')} more` : null;
   const lackMat = Object.entries(out.mats).find(([k, v]) => (r.stock[k] || 0) < v);

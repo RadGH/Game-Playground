@@ -105,10 +105,13 @@ export function statRows(r, e) {
   if (e.deposit) rows.push(['Mines', `${fmt(T.outpostRate ?? 9)} ${cap(e.deposit)} a day while powered`]);
   if (e.refine) rows.push(['Refines', `${fmt((T.refineRate ?? 6) * (T.refineIn ?? 2))} ${cap(e.refine.from)} → ${fmt(T.refineRate ?? 6)} ${e.refine.to === 'cells' ? 'Power cells' : cap(e.refine.to)} a day`]);
   if (e.size && (e.size[0] > 1 || e.size[1] > 1)) rows.push(['Size', `${e.size[0]} × ${e.size[1]} tiles`]);
-  if (e.upkeep) rows.push(['Upkeep', `¢${fmt(e.upkeep, { decimals: e.upkeep < 10 ? 1 : 0 })} a month`]);
+  if (e.upkeep) rows.push(['Upkeep', `${perDay(e.upkeep / DAYS_PER_MONTH)} a day`]);   // money is paid daily (report #85)
   return rows;
 }
 const cap = s => s[0].toUpperCase() + s.slice(1);
+const DAYS_PER_MONTH = 30;   // city.js DAYS_PER_MONTH (not imported: city.js → build.js → arms.js)
+/** Same rule as the HUD's perDay: whole credits from 100, one decimal from 1, two below (never "¢0"). */
+const perDay = n => { const a = Math.abs(n), d = a >= 100 ? 0 : a >= 1 ? 1 : 2; return `¢${fmt(Math.round(a * 10 ** d) / 10 ** d, { decimals: d })}`; };
 
 /** The short line printed ON a tray card (so a phone or controller sees the key numbers without hovering). */
 export function keyLine(r, e) {

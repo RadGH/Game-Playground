@@ -13,6 +13,7 @@ import { pylonPlan, bridgeDecks } from '../sim/networks.js';
 import { CELL, regionAt } from '../sim/world.js';
 import { PYLON } from '../../../../citykit/js/kit/power.js';
 import { PX_PER_HEIGHT } from '../../../../citykit/js/iso.js';
+import { wallFrac, wallLook, wallUnderAttack } from '../sim/repair.js';
 
 export const LEVEL = 0.26;               // one height level in tile heights (≈10 px at 1×)
 const BIDS = Object.keys(BIOMES);
@@ -148,6 +149,8 @@ export class MapView {
       items.push({ d: best - 0.5, draw: () => this._lot(ctx, l, night) });
     }
     this._walls(items, night);
+    // ghosts of what creatures destroyed: tap to rebuild (report #73)
+    for (const g of r.ghosts || []) { if (!this._near(g.x + g.w / 2, g.z + g.d / 2, Math.max(g.w, g.d) + 4)) continue; let best = -Infinity; for (const [ox, oz] of [[0, 0], [g.w, 0], [0, g.d], [g.w, g.d]]) best = Math.max(best, this.depth(g.x + ox, g.z + oz)); items.push({ d: best - 0.5, draw: () => this._ghost(ctx, g, night) }); }
     if (defence) for (const tu of defence.turrets) { if (!this._near(tu.x, tu.z)) continue; items.push({ d: this.depth(tu.x + 0.5, tu.z + 0.5), draw: () => this._turret(ctx, tu, night) }); }
     if (horde) for (const c of horde.list) {
       const x = lerp(c.px ?? c.x, c.x, alpha), z = lerp(c.pz ?? c.z, c.z, alpha); if (!this._near(x, z)) continue;
@@ -299,7 +302,8 @@ export class MapView {
   }
   _wall(ctx, x, z, night) {
     const r = this.r, N = this.N, i = z * N + x, v = r.tiles.wall[i], gate = v === 9, tier = gate ? 2 : v;
-    const max = [0, 220, 520, 1100][tier] || 300, hp = r.tiles.wallHp[i], damage = hp > max * 0.66 ? 0 : hp > max * 0.33 ? 1 : 2;
+    // looks whole above half health (and then heals itself); cracked / battered below — repair.js wallLook (report #82)
+    const frac = wallFrac(r, i), damage = gate ? 0 : wallLook(frac);
     const at = (dx, dz) => { const nx = x + dx, nz = z + dz; return nx >= 0 && nz >= 0 && nx < N && nz < N && r.tiles.wall[nz * N + nx] > 0; };
     const ax = at(1, 0) || at(-1, 0), az = at(0, 1) || at(0, -1);
     let id = 'wall-straight', params = { tier, damage }, rot = this.cam.rot;
@@ -310,6 +314,27 @@ export class MapView {
     const pair = this.sprites.building(id, params, rot), g = this.G(x + 0.5, z + 0.5);
     if (!pair || pair.failed) { ctx.fillStyle = '#7a8290'; ctx.fillRect(g.sx - 12 * this.cam.zoom, g.sy - 18 * this.cam.zoom, 24 * this.cam.zoom, 18 * this.cam.zoom); return; }
     composite(ctx, pair, g.sx, g.sy, night, this.cam.zoom / this.sprites.scale);
+    // a health bar while it's being hit or once it's damaged, so "looks fine" is never a guess (report #82)
+    if (frac < 0.999 && (frac <= 0.5 || wallUnderAttack(r, i)) && this.cam.zoom >= 0.5) {
+      const zm = this.cam.zoom, w = 22 * zm, y = g.sy - 30 * zm;
+      ctx.fillStyle = 'rgba(8,10,18,0.75)'; ctx.fillRect(g.sx - w / 2 - 1, y - 1, w + 2, 4 * zm + 2);
+      ctx.fillStyle = frac > 0.5 ? '#6bf09a' : frac > 0.25 ? '#ffc04a' : '#ff6a5a'; ctx.fillRect(g.sx - w / 2, y, w * frac, 4 * zm);
+    }
+  }
+  /** A ghost: what stood here before the creatures broke it, drawn see-through with a dashed outline (report #73). */
+  _ghost(ctx, gh, night) {
+    const r = this.r, N = this.N, zm = this.cam.zoom, base = r.ter.height[gh.z * N + gh.x] * LEVEL, t = performance.now() / 1000;
+    let pair = null;
+    if (gh.kind === 'lot') pair = this.sprites.building(gh.recipe, { ...gh.params }, (this.cam.rot + (gh.face || 0)) & 3);
+    else if (gh.kind === 'wall') { const along = [[0, 1], [0, -1]].some(([dx, dz]) => { const j = (gh.z + dz) * N + gh.x + dx; return r.tiles.wall[j] || r.ghosts.some(o => o.kind === 'wall' && o.x === gh.x + dx && o.z === gh.z + dz); }); pair = this.sprites.building(gh.v === 9 ? 'wall-gate' : 'wall-straight', gh.v === 9 ? { tier: 2, open: 0 } : { tier: gh.v || 1, damage: 0 }, along ? (this.cam.rot + 1) & 3 : this.cam.rot); }
+    else if (gh.kind === 'turret') { const rec = TURRETS[item0(gh.id)]?.recipe; if (rec) pair = this.sprites.facing(rec, { tier: gh.tier || 1 }, 0, this.sprites.recipe(rec)?.dirs || 32); }
+    const g = this.P(gh.x + gh.w / 2, gh.z + gh.d / 2, base);
+    ctx.save();
+    if (pair && !pair.failed) { ctx.globalAlpha = 0.3 + 0.06 * Math.sin(t * 2.4); composite(ctx, pair, g.sx, g.sy, night, zm / this.sprites.scale); }
+    ctx.globalAlpha = 0.85; ctx.strokeStyle = '#7fe8ff'; ctx.lineWidth = Math.max(1, 1.5 * zm); ctx.setLineDash([5 * zm, 4 * zm]); ctx.lineDashOffset = -t * 8;
+    const c = [[0, 0], [gh.w, 0], [gh.w, gh.d], [0, gh.d]].map(([ox, oz]) => this.P(gh.x + ox, gh.z + oz, base));
+    ctx.beginPath(); c.forEach((p, k) => k ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy)); ctx.closePath(); ctx.stroke();
+    ctx.restore();
   }
   _turret(ctx, tu, night) {
     const kind = TURRETS[tu.kind], rec = this.sprites.recipe(kind.recipe), g = this.G(tu.x + 0.5, tu.z + 0.5);
@@ -512,6 +537,8 @@ function diamond(ctx, x, y, hw, hh, col) { ctx.fillStyle = col; ctx.beginPath();
 function diamondFill(ctx, x, y, hw, hh, col) { diamond(ctx, x, y, hw, hh, col); }
 function diamondStroke(ctx, x, y, hw, hh) { ctx.beginPath(); ctx.moveTo(x, y - hh); ctx.lineTo(x + hw, y); ctx.lineTo(x, y + hh); ctx.lineTo(x - hw, y); ctx.closePath(); ctx.stroke(); }
 const lerp = (a, b, t) => a + (b - a) * t;
+/** A turret catalog id → its kind ('tur-pulse' → 'pulse'). */
+const item0 = id => String(id || '').replace(/^tur-/, '');
 export function mix(a, b, t) {
   const p = s => s.startsWith('rgb') ? s.match(/[\d.]+/g).slice(0, 3).map(Number) : [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
   const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`;

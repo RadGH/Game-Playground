@@ -8,7 +8,7 @@ import { bindLive, T, milestones } from './sim/tuning.js';
 import { useCatalog, item, cat } from './sim/catalog.js';
 import { generateWorld, BIOMES } from './sim/world.js';
 import { newRegion, found, saveRegion, loadRegion } from './sim/region.js';
-import { tick, census, solveLandValue } from './sim/city.js';
+import { tick, census, solveLandValue, appeal, immigrationRate } from './sim/city.js';
 import { solvePower, solveWater } from './sim/networks.js';
 import { isFlat } from './sim/terrain.js';
 import * as B from './sim/build.js';
@@ -116,7 +116,7 @@ function foundAt(x, z) {
   setupBattle();
   if (opt.ships?.foundingDrop) landPods(opt.ships.foundingDrop(r)); else podRain(x + 1.5, z + 1.5, 14, 2.4);
   if (app.world) app.world.regions[app.regionId].city = { name: r.name, people: 0 };
-  banner('Landfall', `${r.name} is founded. Lay roads and zone homes for the settlers.`, 3500);
+  banner('Landfall', `${r.name} is founded. Lay roads and zone homes: people move in when there are homes and jobs.`, 3500);
   r.log.push({ day: r.day, text: 'Landfall: the Colony Core is down.' });
   afterBuild(); autosave();
 }
@@ -272,7 +272,7 @@ function spawnTick(dt) {
   for (const ev of res.events || []) {
     if (ev.type === 'swarm-warning') { app.alert = { text: ev.text || `A swarm is coming from the ${ev.dir}`, until: performance.now() + Math.max(6, ev.inSec || 10) * 1000 }; banner('Swarm incoming', ev.text || `From the ${ev.dir}`, 2600); snd.play('quake.rumble', { gain: 0.35, pitch: 1.4 }); }
     else if (ev.type === 'calm-over') toast(ev.text || 'The wildlife has noticed the colony.', 'bad');
-    else if (ev.type === 'nest-spread') app.r.log.push({ day: app.r.day, text: ev.text || 'A new nest has appeared.' });
+    else if (ev.type === 'nest-spread') { app.r.log.push({ day: app.r.day, text: ev.text || 'A new nest has appeared.' }); if (ev.migrated) toast(ev.text || 'Wildlife from beyond the region has made a new nest.', 'bad'); }
   }
   // what the creatures broke: copy back into the city about once a second
   if ((S.syncT += dt) >= 1 || S.fieldDirty) {
@@ -295,7 +295,7 @@ function onShipEvent(ev) {
   else if (ev.type === 'visit-missed') toast(`The ${ev.name.toLowerCase()} passed by: no Comms Array was listening.`, 'bad');
   else if (ev.type === 'comms-online') toast('Comms Array online: you can hear passing ships now.', 'good');
   else if (ev.type === 'comms-offline') toast('Comms Array has no power: ships can\'t reach you.', 'bad');
-  else if (ev.type === 'landing' || ev.type === 'founding') landPods(ev);
+  else if (ev.type === 'landing' || ev.type === 'founding') { landPods(ev); if (ev.text) toast(ev.text, 'good'); }
   drawSky();
 }
 function landPods(ev) {
@@ -333,7 +333,7 @@ function shipSheet(id) {
     }
   });
 }
-app.alertText = () => app.alert && performance.now() < app.alert.until ? app.alert.text : (app.r?.shutdown ? 'Out of money: services are off' : app.r?.people.arriving > 0 && census(app.r).homes <= app.r.people.total ? `${fmt(app.r.people.arriving)} settlers need homes — zone more` : null);
+app.alertText = () => app.alert && performance.now() < app.alert.until ? app.alert.text : (app.r?.shutdown ? 'Out of money: services are off' : app.r?.people.arriving > 0 && census(app.r).homes <= app.r.people.total ? `${fmt(app.r.people.arriving)} people need homes — zone more` : null);
 
 // ------------------------------------------------------------------ tools + input
 app.setTool = id => {
@@ -514,7 +514,19 @@ function loop(now) {
 }
 
 // ------------------------------------------------------------------ tooltips with live content
-registerTip('people', () => { const r = app.r; if (!r) return ''; const c = census(r); return `${fmt(r.people.total)} people live here. Homes for ${fmt(c.homes)}. ${fmt(r.people.arriving)} on their way or waiting. Jobs: ${fmt(c.jobs)}.`; });
+registerTip('people', () => {
+  const r = app.r; if (!r) return ''; const c = census(r), a = appeal(r), p = a.parts, why = [];
+  if (c.homes <= r.people.total) why.push('no free homes: zone more homes');
+  if (p.jobs < -0.1) why.push('too few jobs: zone shops and industry');
+  if (p.power < 1) why.push('not enough power');
+  if (p.water < 1) why.push('not enough water');
+  if (p.tax > 0) why.push('homes tax above 9%');
+  if (p.scared) why.push('a wall was breached recently');
+  if (r.shutdown) why.push('the city is broke');
+  if (p.links > 0) why.push('linked to another city (more people come)');
+  const rate = immigrationRate(r) * 30;
+  return `${fmt(r.people.total)} people live here. Homes for ${fmt(c.homes)}, jobs for ${fmt(c.jobs)}. About ${fmt(Math.round(rate))} newcomers a month while there are free homes.${why.length ? ' ' + why.map(w => w[0].toUpperCase() + w.slice(1)).join('. ') + '.' : ''}`;
+});
 registerTip('milestone', () => { const r = app.r; if (!r) return ''; const ms = milestones(); return r.milestone < ms.length ? `Reach ${fmt(ms[r.milestone])} people to unlock milestone ${r.milestone + 1}.` : 'Every milestone reached.'; });
 
 // ------------------------------------------------------------------ for Claude's game-eye and tests

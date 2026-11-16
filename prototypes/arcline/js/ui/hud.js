@@ -174,8 +174,8 @@ export function budgetSheet(game) {
       box.append(el('h3', {}, 'Taxes'), el('p', { class: 'dim' }, 'Above 9% slows growth in that zone.'), tax('R'), tax('C'), tax('I'));
       const line = (k, v, cls = '') => el('div', { class: 'bl ' + cls }, el('span', {}, k), el('b', {}, money(v)));
       box.append(el('h3', {}, 'Each month'),
-        line('Homes tax', b.income.R), line('Shops & offices tax', b.income.C), line('Industry tax', b.income.I),
-        line('Buildings upkeep', -b.upkeep.buildings), line('Roads', -b.upkeep.roads), line('Walls', -b.upkeep.walls), line('Turrets', -b.upkeep.turrets), line('Loans', -b.upkeep.loans),
+        line('Homes tax', b.income.R), line('Shops & offices tax', b.income.C), line('Industry tax', b.income.I), ...(b.income.grant ? [line('Colony grant (fades as you grow)', b.income.grant)] : []),
+        line('Buildings upkeep', -b.upkeep.buildings), line('Roads', -b.upkeep.roads), line('Walls', -b.upkeep.walls), line('Turrets', -b.upkeep.turrets), ...(b.upkeep.transit ? [line('Transit', -b.upkeep.transit)] : []), line('Loans', -b.upkeep.loans),
         line('Balance', b.net, b.net >= 0 ? 'good total' : 'bad total'));
       box.append(el('h3', {}, 'Loans'), el('p', { class: 'dim' }, r.loans.length ? r.loans.map(l => `${money(l.amount)}, ${l.left} months left`).join(' · ') : 'No loans.'),
         btn(`Take a loan of ${money(T.loanSize)}`, () => { if (takeLoan(r)) { toast(`Loan of ${money(T.loanSize)} taken.`, 'good'); draw(); } else toast('Three loans at once is the limit.', 'bad'); }, '', { disabled: r.loans.length >= 3 || null }));

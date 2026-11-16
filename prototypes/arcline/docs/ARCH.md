@@ -30,8 +30,8 @@ prototypes/arcline/
                         pylonPlan() spaces pylons along lines (≤ PYLON_SPAN apart) for the renderer
       services.js       education + leisure coverage, land value
       transit.js        mass transit lines + stations; interstate links at region edges
-      ships.js          Comms Array range, passing ships (settlers, warships, merchants), offers, landings (pods →
-                        Landing Pad priority), founding drop
+      ships.js          Comms Array range, passing ships (warships, merchants), offers, supply landings (pods →
+                        Landing Pad priority), founding drop. People arrive by immigration (city.js appeal / immigrate).
       schedule.js       the Comms timetable: a merchant convoy + warship patrol on a fixed beat, and ships you call
                         for a fee (requestVisit); visits become ordinary passing ships
       industry.js       outposts on deposits (send home on their own when powered), refineries

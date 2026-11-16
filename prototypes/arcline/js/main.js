@@ -241,7 +241,8 @@ function cityFrame(real) {
   if (app.settings.weather) weather.update(real, view.W, view.H, nt); else weather.update(real, view.W, view.H, 0);
   sprites.work(sprites.queue.length > 40 ? 14 : 6);
   // test browsers draw 3D and 2D in software: redraw a few times a second there so screenshots aren't starved
-  if (navigator.webdriver && (app._drawT = (app._drawT || 0) + real) < 0.25) return; app._drawT = 0;
+  const sig = `${view.cam.x},${view.cam.z},${view.cam.zoom},${view.cam.rot},${app.tool},${!!view.ghost}`;   // a moved view always redraws at once
+  if (navigator.webdriver && sig === app._sig && (app._drawT = (app._drawT || 0) + real) < 0.25) return; app._drawT = 0; app._sig = sig;
   view.draw({ night: nt, fx, weather: app.settings.weather ? weather : null, horde: S.horde, defence: S.defence, alpha: app.acc / STEP, pods: S.pods, vehicles: app.settings.effects === 'light' ? traffic.list.slice(0, 20) : traffic.list, strikeDraw: drawStrikes });
   if ((app._hudT = (app._hudT || 0) + real) > 0.2) { app._hudT = 0; updateHud(app); if ((app._guideT = (app._guideT || 0) + 1) % 5 === 0) updateGuide(app); }
 }

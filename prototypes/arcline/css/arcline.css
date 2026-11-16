@@ -158,3 +158,5 @@ button:disabled { opacity: .45; cursor: default; }
 #screens { position: absolute; inset: 0; z-index: 2; }
 #screens:empty { display: none; }
 .ac-overlays button { white-space: nowrap; }
+/* the guide steps aside while the build tray or the info panel is open */
+.ac-tray:not([hidden]) ~ .ac-guide, .ac-info:not([hidden]) ~ .ac-guide { display: none; }

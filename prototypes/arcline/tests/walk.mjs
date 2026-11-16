@@ -57,9 +57,21 @@ export default {
       if (has) { await page.evaluate(() => window.gameEye.state()); await page.locator('#h-sky button').first().click({ timeout: 5000 }).catch(() => {}); }
       await page.waitForTimeout(400);
     }, close: esc },
+    // the Comms panel from its button on the second row (ships overhead, timetable, call a ship)
+    { name: 'comms', open: async page => { await page.locator('#h-comms').click(); await page.waitForSelector('.cm-sheet'); await page.waitForTimeout(400); }, close: esc },
+    // picking up a placed building: the Colony Core's Move button, then a ghost follows the pointer; Esc puts it back
+    { name: 'move-building', open: async page => {
+      await page.evaluate(async () => { const app = window.app, l = app.r.lots.find(x => x.id === 'col-core'); app.selected = l; const { showInfo } = await import('./js/ui/hud.js'); showInfo(app, l); });
+      await page.locator('#h-move').click(); await page.waitForTimeout(200);
+      const b = await page.locator('#map').boundingBox(); await page.mouse.move(b.x + b.width * 0.62, b.y + b.height * 0.6); await page.waitForTimeout(400);
+    }, close: async page => { await page.keyboard.press('Escape'); await page.waitForTimeout(150); } },
+    // the power view: lines, and how far power reaches
+    { name: 'power-view', open: async page => { await page.locator('[data-overlay="power"]').click(); await page.waitForTimeout(400); }, close: async page => { await page.locator('[data-overlay=""]').click(); } },
     sheetFromMenu('menu', 'Back to the city'),
     { name: 'menu-open', open: async page => { await page.locator('.ac-menubtn').click(); await page.waitForTimeout(300); }, close: esc },
     sheetFromMenu('city-settings', 'Settings', '.ac-modal'),
+    // back on the world map the city is drawn as it really is (its saved picture), with a quiet name plate
     { name: 'back-to-map', open: async page => { await page.locator('.ac-menubtn').click(); await page.locator('.ac-modal button', { hasText: 'Back to the world map' }).click(); await page.waitForFunction(() => window.gameEye.state().screens?.screen === 'map', null, { timeout: 30000 }); await page.waitForTimeout(800); } },
+    { name: 'world-map-city', open: async page => { for (let i = 0; i < 3; i++) { await page.keyboard.press('Equal'); await page.waitForTimeout(150); } await page.waitForTimeout(600); } },
   ],
 };

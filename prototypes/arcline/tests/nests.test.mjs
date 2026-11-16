@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startCity, freshTuning } from './arcline-setup.mjs';
 import { T } from '../js/sim/tuning.js';
-import { place, buildWall, lineTiles, buildRoad } from '../js/sim/build.js';
+import { place, buildWall, lineTiles, buildRoad, GATE } from '../js/sim/build.js';
 import { nestsTick, ensureThreat, spawnRate, dayNight, calmLeft, makeField, syncField, damageNests, siegeNests, nestSpotOk,
   nestView, threatView, where, SRC } from '../js/sim/nests.js';
 import { T as K } from '../../../citykit/js/world/field.js';
@@ -171,7 +171,7 @@ test('creatures from the spawner walk the path map to the wall and chew it (city
   const a = x0 - 2, b = z0 - 2, c = x0 + 16, d = z0 + 14;
   const ring = [...lineTiles(a, b, c, b), ...lineTiles(c, b, c, d), ...lineTiles(c, d, a, d), ...lineTiles(a, d, a, b)];
   assert.ok(buildWall(r, ring).ok);
-  assert.ok(buildWall(r, [[c, z0 + 3]], 'gate').ok, 'a gate where the road leaves');
+  assert.equal(r.tiles.wall[(z0 + 3) * r.size + c], GATE, 'a wall drawn across the road leaves a gate where the road leaves');
   let g = makeField(r);
   const h = new Horde(g);
   r.day = T.calmDays;

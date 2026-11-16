@@ -39,3 +39,11 @@ way a city grows), zoning decides where they live and work.
   (`render/traffic.js`); a zoned lot laid sideways (1×2) now turns its building with it — `lot.face` (networks.js
   `lotFace`: the model turn that puts its front on a road; old saves get one on load) — and only grows where its front
   meets a road. Tests: `tests/alignment.test.mjs`, `tests/alignment.spec.js`.
+- 2026-11-16 — owner reports #72 #73 #76 #77 #78 #81 #82 #86 (builder's tools). Turrets aim from their tile's middle
+  and bake 32 facings, creatures 16 (citykit `Defence.centre`, recipe `dirs`). `sim/arms.js` is the one source for
+  turret/wall numbers and merchant upgrades (`refreshArms`: Mk II/III refit every turret of a kind; wall/range
+  blueprints, landmark discounts — none were read before). `sim/repair.js`: ghosts of destroyed walls/turrets/placed
+  buildings (tap → rebuild; Tools › Bulk repair), walls heal above 50% after `wallRegenQuietSec`. `sim/undo.js`: every
+  build action is a tile diff, undone with a full refund for `undoSec` (Ctrl+Z, the tool bar's Undo). Right-click or
+  Esc during a drag cancels it. `ui/builder.js`: tray stat cards, turret/wall/ghost panels, Bulk repair, Undo. No
+  pylon on a turret/wall/building tile. Tests: `tests/builder-1116.test.mjs`, `tests/builder.spec.js`, walk lines.

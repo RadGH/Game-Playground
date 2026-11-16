@@ -12,6 +12,7 @@ import { tick, census, solveLandValue, appeal, immigrationRate, dailyNet, dayPro
 import { solvePower, solveWater } from './sim/networks.js';
 import { isFlat } from './sim/terrain.js';
 import * as B from './sim/build.js';
+import { turretStats } from './sim/arms.js';
 import { MapView, LEVEL } from './render/map.js';
 import { Sprites } from './render/sprites.js';
 import { Traffic } from './render/traffic.js';
@@ -133,6 +134,7 @@ function enterCity() {
   resetCityView();
   app.mode = 'city'; app.root.replaceChildren(); app.root.hidden = true; $('#city').hidden = false;
   view.setRegion(r, app.world);
+  opt.ships?.ensureShips?.(r);   // reads the merchant upgrades the city owns (arms.js) before the turrets are set up
   buildHud(app);
   setupBattle();
   solvePower(r); solveWater(r); solveLandValue(r);
@@ -203,7 +205,7 @@ function simpleGrid(r) {
 }
 function syncTurrets() {
   const d = app.sim.defence, r = app.r, old = new Map(d.turrets.map(t => [`${t.x},${t.z}`, t]));
-  d.turrets = r.turrets.map(rt => { const o = old.get(`${rt.x},${rt.z}`); const t = o || d.add(rt.kind, rt.x, rt.z); t.kind = rt.kind; t.tier = rt.tier || 1; t.powered = rt.powered ?? 1; t.ref = rt; return t; }).filter(Boolean);
+  d.turrets = r.turrets.map(rt => { const o = old.get(`${rt.x},${rt.z}`); const t = o || d.add(rt.kind, rt.x, rt.z); t.kind = rt.kind; t.tier = rt.tier || 1; t.stats = turretStats(r, rt.kind, t.tier); t.powered = rt.powered ?? 1; t.ref = rt; return t; }).filter(Boolean);   // t.stats: its Mk + range blueprint (arms.js)
   d.turrets = [...new Set(d.turrets)];
 }
 function syncWallBroken(x, z) { const r = app.r, i = z * r.size + x; r.tiles.wall[i] = 0; r.tiles.wallHp[i] = 0; r.wallsChanged = true; app.sim.grid.solve(goalTiles()); }
@@ -343,6 +345,7 @@ function onShipEvent(ev) {
   else if (ev.type === 'comms-online') toast('Comms Array online: you can hear passing ships now.', 'good');
   else if (ev.type === 'comms-offline') toast('Comms Array has no power: ships can\'t reach you.', 'bad');
   else if (ev.type === 'landing' || ev.type === 'founding') { landPods(ev); if (ev.text) toast(ev.text, 'good'); }
+  if (app.sim) syncTurrets();   // a part in a crate refits turrets (Mk II/III): they fire harder from now
   drawSky();
 }
 function landPods(ev) {
@@ -371,6 +374,7 @@ function shipSheet(id) {
         close();
         if (!res.ok) { toast(res.why || 'Can\'t do that', 'bad'); return; }
         if (res.text) toast(res.text, 'good');
+        if (res.upgrade) { syncTurrets(); afterBuild(); }   // refits and tougher walls take effect at once
         for (const ev of res.events || []) onShipEvent(ev);
         drawSky(); updateHud(app);
       }, c.choice === 'refuse' ? '' : 'primary', { disabled: c.ok ? null : true });

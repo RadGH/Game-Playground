@@ -140,10 +140,12 @@ export function reachOf(r, tiles, reach = POWER_REACH, sum = reach) {
  * → { poles: [{ x, z, axis: 'x'|'z', corner }], spans: [[a, b, axis]] } (a, b = indices into poles)
  */
 export function pylonPlan(r) {
-  const key = `${r.lineRev || 0}|${r.lots.length}|${r.size}`;
+  const tur = new Set((r.turrets || []).map(t => t.z * r.size + t.x));
+  const key = `${r.lineRev || 0}|${r.lots.length}|${r.size}|${[...tur].join(',')}`;
   if (r._pylons?.key === key) return r._pylons;
   const N = r.size, P = r.tiles.power, isP = (x, z) => x >= 0 && z >= 0 && x < N && z < N && P[z * N + x] > 0;
-  const blocked = i => r.tiles.road[i] || r.tiles.lot[i] >= 0 || r.tiles.wall[i];
+  // never a pylon on a road, building, wall or turret (report #86: one stood on a turret and couldn't be removed)
+  const blocked = i => r.tiles.road[i] || r.tiles.lot[i] >= 0 || r.tiles.wall[i] || tur.has(i);
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const dirsAt = (x, z) => DIRS.map(([dx, dz], k) => isP(x + dx, z + dz) ? k : -1).filter(k => k >= 0);
   const isNode = (x, z) => { const ds = dirsAt(x, z); return ds.length !== 2 || (ds[0] >> 1) !== (ds[1] >> 1); };

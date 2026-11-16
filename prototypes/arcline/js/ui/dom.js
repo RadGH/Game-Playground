@@ -35,8 +35,10 @@ export const hideBanner = () => { clearTimeout(bannerT); $('#banner')?.classList
 export function sheet(title, build, opts = {}) {
   const back = el('div', { class: 'modal-back' }); const m = el('div', { class: 'modal ac-modal', role: 'dialog', 'aria-label': title }, el('h2', {}, title));
   back.append(m); $('#panels').append(back);
+  // the city behind a sheet is background: out of reach for clicks, keys and screen readers until it closes
+  const city = $('#city'); if (city) { city.setAttribute('aria-hidden', 'true'); city.inert = true; }
   let closed = false;
-  const close = () => { if (closed) return; closed = true; back.remove(); opts.onClose?.(); };
+  const close = () => { if (closed) return; closed = true; back.remove(); if (city && !topSheet()) { city.removeAttribute('aria-hidden'); city.inert = false; } opts.onClose?.(); };
   back._close = close;
   back.addEventListener('click', e => { if (e.target === back) close(); });
   build(m, close);

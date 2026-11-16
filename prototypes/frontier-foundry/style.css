@@ -407,7 +407,7 @@ dialog {
   border: 1px solid var(--line2); color: var(--text); max-width: min(620px, 92vw); border-radius: 4px;
   background: linear-gradient(180deg, #101923, #0a0f16);
 }
-dialog::backdrop { background: rgba(3, 5, 9, .74); backdrop-filter: blur(2px); }
+dialog::backdrop { background: rgba(3, 5, 9, .78); }   /* no blur: re-blurring a live map every frame is costly on weak GPUs */
 .menu-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
 .menu-section summary { cursor: pointer; color: var(--cyan); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; padding: 6px 0; }
 .settings-body { display: grid; gap: 8px; padding-top: 6px; }

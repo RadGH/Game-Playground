@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 import { loadData } from '../js/data.js';
 import { Game } from '../js/game.js';
-import { Bot, PLAN } from '../js/ai.js';
+import { Bot, PLAN } from '../tools/bot.js';
 import { localPlanets, generatePlanetMap, makePlanet } from '../js/planets.js';
 
 const data = await loadData();
@@ -154,7 +154,7 @@ test('a scarce resource always has a patch, and the starter patches never eat th
 // the two tests below are skipped and `npm run test:unit` runs the cheaper in-process bot tests at
 // the top of this file instead, which play the same engine and the same bot for three and six hours
 // on one world and cost seconds rather than minutes. Run the full thing before changing anything in
-// `js/ai.js`, `data/balance.json` or the engine's tick - it is what the numbers in
+// `tools/bot.js`, `data/balance.json` or the engine's tick - it is what the numbers in
 // `research/sim-report.md` are taken from.
 
 import { spawn } from 'node:child_process';
@@ -214,7 +214,7 @@ test('the milestone run: three worlds, six hours, and the pod is still standing'
 // three worlds. It was a todo for two rounds - the bot got to the launch pad and no further, because
 // the top of the chain (alloy plate, superalloy, control units, heat shields, rocket fuel) is fed by
 // single scarce seams and it spent every plate the moment it landed. The reservation ledger in
-// `js/ai.js` fixed the spending, and a dozen places the bot quietly gave up (pole lines and store
+// `tools/bot.js` fixed the spending, and a dozen places the bot quietly gave up (pole lines and store
 // rescues dropped by the queue cap, "first N" retry lists, machines that could not run counted as
 // capacity, a full route list, a placement search that stopped at 90 tiles) are what actually got a
 // rocket off; research/sim-report.md §0 has the before and after. The margin is thin - volcanic

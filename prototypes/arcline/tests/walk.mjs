@@ -4,7 +4,7 @@ const esc = async page => { for (let i = 0; i < 5 && await page.evaluate(() => !
 const toTitle = async page => { await esc(page); };
 const titleBtn = (name, label, wait) => ({ name, open: async page => { await page.locator('#screens button', { hasText: label }).first().click(); if (wait) await page.waitForSelector(wait, { timeout: 15000 }); await page.waitForTimeout(400); }, close: toTitle });
 const tray = (name, group) => ({ name, open: async page => { await page.locator(`.ac-group[data-group="${group}"]`).click(); await page.waitForTimeout(500); }, close: async page => { await page.locator(`.ac-group[data-group="${group}"]`).click(); await page.waitForTimeout(200); } });
-const sheetFromMenu = (name, label, wait) => ({ name, open: async page => { await page.locator('.ac-menu').click(); await page.locator('.ac-modal button', { hasText: label }).first().click(); if (wait) await page.waitForSelector(wait, { timeout: 15000 }); await page.waitForTimeout(400); }, close: esc });
+const sheetFromMenu = (name, label, wait) => ({ name, open: async page => { await page.locator('.ac-menubtn').click(); await page.locator('.ac-modal button', { hasText: label }).first().click(); if (wait) await page.waitForSelector(wait, { timeout: 15000 }); await page.waitForTimeout(400); }, close: esc });
 // drag the map: the view must move (controls do something)
 // a real finger drag on a phone (touch events through the browser's input layer)
 const touchDrag = async page => {
@@ -58,8 +58,8 @@ export default {
       await page.waitForTimeout(400);
     }, close: esc },
     sheetFromMenu('menu', 'Back to the city'),
-    { name: 'menu-open', open: async page => { await page.locator('.ac-menu').click(); await page.waitForTimeout(300); }, close: esc },
+    { name: 'menu-open', open: async page => { await page.locator('.ac-menubtn').click(); await page.waitForTimeout(300); }, close: esc },
     sheetFromMenu('city-settings', 'Settings', '.ac-modal'),
-    { name: 'back-to-map', open: async page => { await page.locator('.ac-menu').click(); await page.locator('.ac-modal button', { hasText: 'Back to the world map' }).click(); await page.waitForFunction(() => window.gameEye.state().screens?.screen === 'map', null, { timeout: 30000 }); await page.waitForTimeout(800); } },
+    { name: 'back-to-map', open: async page => { await page.locator('.ac-menubtn').click(); await page.locator('.ac-modal button', { hasText: 'Back to the world map' }).click(); await page.waitForFunction(() => window.gameEye.state().screens?.screen === 'map', null, { timeout: 30000 }); await page.waitForTimeout(800); } },
   ],
 };

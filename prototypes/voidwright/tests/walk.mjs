@@ -75,7 +75,10 @@ export default {
         R.spinReel({ odds: C.craftOdds(3, 2), result: 'epic', label: 'Overcharged Pulse Laser', names: ['Pulse Laser', 'Gatling', 'Reactor', 'Thruster', 'Shield bubble'], r: M.rng(4), heading: 'Crafting Pulse Laser' });
       });
       await page.waitForSelector('.reel-shade'); await page.waitForTimeout(900);
-    }, close: async page => { await page.locator('.reel-shade').click(); await page.waitForSelector('.reel-shade', { state: 'detached' }); } },
+    }, close: async page => {
+      // a real tap in the shade's corner: clicking the locator aims at the middle, where the reel is still spinning, and
+      // Playwright waited for it to hold still (30 s time-outs in the 2026-11-16 publishes). Any tap on the shade closes it.
+      await page.mouse.click(6, 6); await page.waitForSelector('.reel-shade', { state: 'detached' }); } },
     viaDeck('upgrades', 'upgrades'),
     { name: 'local-map', open: p => p.keyboard.press('n'), close: toFly },
     { name: 'star-map', open: p => p.keyboard.press('m'), close: toFly },

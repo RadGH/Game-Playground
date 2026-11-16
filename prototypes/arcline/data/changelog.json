@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-11-16e",
+      "date": "2026-11-16",
+      "title": "Builder's tools",
+      "items": [
+        "Turrets now point exactly at what they shoot — they used to be turned about 15° off. Creatures face the way they walk more closely too.",
+        "Destroyed walls, gates, turrets and buildings leave a see-through ghost. Tap a ghost to rebuild it at its normal price, or use Tools › Bulk repair to rebuild every ghost at once and patch damaged walls — it shows the total first and lets you choose defences, buildings or both.",
+        "Undo: Ctrl+Z (or the Undo button at the left of the tool bar) takes back what you just built — a whole road or wall run counts as one — with a full refund, for 60 seconds.",
+        "Right-click while dragging a road, wall, power line or zone cancels that drag without building anything; right-click again (or Esc) puts the tool away.",
+        "Merchant upgrades now work and show: Mk II and Mk III parts refit every turret of that kind, standing and new, and the build tray, the turret's panel and a message say what changed (Pulse Gun Mk II: 7 → 10 damage a bolt). The wall blueprint, the range blueprint and the landmark discounts now work too.",
+        "The build trays show each part's numbers: damage a second and range on turret cards, health on walls, power or water on plants and pumps — and the full list (damage per shot, fire rate, range, power, upkeep) when you hover or select it.",
+        "Walls heal themselves a few seconds after the fighting stops, as long as they're above half health. Below half they look cracked and stay damaged until you repair them, so a wall that looks whole really is. Tap a wall to see its health, and a bar shows over walls under attack.",
+        "Tap a turret to see its Mk, damage, fire rate and range; tap a wall for its health and a one-tap repair.",
+        "Power pylons no longer stand on top of turrets, walls or buildings."
+      ]
+    },
+    {
       "id": "2026-11-16d",
       "date": "2026-11-16",
       "title": "Tidier streets",

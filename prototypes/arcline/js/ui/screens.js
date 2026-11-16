@@ -196,14 +196,19 @@ export function openSettings(app) {
   const s = app.settings;
   const changed = () => { S.saveSettings(s); app.onSettings?.(s); titleScene?.set({ light: s.effects === 'light', sky: s.weather !== false }); };
   sheet('Settings', (m, close) => {
-    const volText = el('output', {}, pct(s.volume));
-    const vol = el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.volume, 'aria-label': 'Volume', oninput: e => { s.volume = +e.target.value; volText.textContent = pct(s.volume); changed(); } });
+    // one slider per sound layer; each saves as it moves (Volume = everything, then music / effects / ambience)
+    const slider = (label, keyName, def, note) => {
+      if (!Number.isFinite(+s[keyName])) s[keyName] = def;
+      const out = el('output', {}, pct(s[keyName]));
+      const input = el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s[keyName], 'aria-label': label, 'data-setting': keyName, oninput: e => { s[keyName] = +e.target.value; out.textContent = pct(s[keyName]); changed(); } });
+      return el('label', { class: 'ac-field' }, el('span', {}, `${label} `, out), input, note ? el('small', { class: 'dim' }, note) : null);
+    };
     const toggle = (label, keyName, note) => el('label', { class: 'ac-toggle' }, el('input', { type: 'checkbox', checked: s[keyName] || null, onchange: e => { s[keyName] = e.target.checked; changed(); } }), el('span', { class: 'ac-switch', 'aria-hidden': 'true' }), el('span', { class: 'ac-toggle-text' }, el('b', {}, label), note ? el('small', {}, note) : null));
     const seg = el('div', { class: 'ac-seg', role: 'group', 'aria-label': 'Effects' });
     const drawSeg = () => seg.replaceChildren(...[['full', 'Full', 'Every particle'], ['light', 'Light', 'For phones']].map(([v, label, sub]) => btn([el('b', {}, label), el('small', {}, sub)], () => { s.effects = v; changed(); drawSeg(); }, s.effects === v ? 'on' : '')));
     drawSeg();
     m.append(
-      el('div', { class: 'ac-group' }, el('h3', {}, 'Sound'), el('label', { class: 'ac-field' }, el('span', {}, 'Volume ', volText), vol), toggle('Mute everything', 'muted')),
+      el('div', { class: 'ac-group' }, el('h3', {}, 'Sound'), slider('Volume', 'volume', 0.8), slider('Music', 'musicVol', 0.5), slider('Effects', 'sfxVol', 1, 'Turrets and blasts. They get quieter as you zoom out.'), slider('Ambience', 'ambVol', 0.7, 'The city and the wilds around it. Louder as you zoom out.'), toggle('Mute everything', 'muted')),
       el('div', { class: 'ac-group' }, el('h3', {}, 'Look'), el('div', { class: 'ac-field' }, el('span', {}, 'Effects'), seg), toggle('Weather and sky shows', 'weather', 'Rain, lightning, auroras, shooting stars'), toggle('Screen shake', 'shake', 'On big blasts')),
       el('div', { class: 'ac-group' }, el('h3', {}, 'Controls'), toggle('Edge scroll', 'edgeScroll', 'Move the view when the mouse touches the screen edge')),
       btn('Done', close, 'primary'));

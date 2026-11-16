@@ -6,7 +6,7 @@
 //     arcline.worlds                       { v, worlds: [meta…] }   meta = { id, v, name, seed, cells, pressure,
 //                                          created, lastPlayed, regions: { [regionId]: summary } }
 //     arcline.last                         id of the world played last
-//     arcline.settings                     the settings sheet (volume, muted, shake, effects, weather, edgeScroll)
+//     arcline.settings                     the settings sheet (volume, musicVol, sfxVol, ambVol, muted, shake, effects, weather, edgeScroll)
 //     arcline.region.<worldId>.<regionId>  one city: sim/region.js saveRegion() JSON, gzipped + base64 ('gz1:…'),
 //                                          or plain JSON ('js1:…') where the browser has no CompressionStream
 //     arcline.snap.<worldId>.<regionId>    the city's picture for the world map: { w, h, top, url } (a small WebP,
@@ -58,7 +58,7 @@ export const storage = {
 };
 
 // ------------------------------------------------------------------ settings
-export const DEFAULT_SETTINGS = { volume: 0.8, muted: false, shake: true, effects: 'full', weather: true, edgeScroll: true };
+export const DEFAULT_SETTINGS = { volume: 0.8, musicVol: 0.5, sfxVol: 1, ambVol: 0.7, muted: false, shake: true, effects: 'full', weather: true, edgeScroll: true };
 export function loadSettings() { return { ...DEFAULT_SETTINGS, ...storage.getJSON(KEYS.settings, {}) }; }
 export function saveSettings(s) { return storage.set(KEYS.settings, JSON.stringify({ ...DEFAULT_SETTINGS, ...s })); }
 

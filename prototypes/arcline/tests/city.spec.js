@@ -62,3 +62,50 @@ test('W moves the view up the screen at every map turn (lessons rule 26)', async
     expect(Math.abs(after[0] - before[0]), `turn ${rot}: not sideways`).toBeLessThan(2);
   }
 });
+
+test('sound: music starts on the first tap, effects drop and the ambient bed rises when zoomed out, sliders save', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(e.message));
+  await page.goto('/prototypes/arcline/?dev');   // the full game: the menu's Settings sheet lives in ui/screens.js
+  await page.waitForFunction(() => window.gameEye?.state().mode === 'city', null, { timeout: 60000 });
+  const audio = () => page.evaluate(() => window.gameEye.audio());
+  let a = await audio();
+  expect(a.music, 'no music before a tap (browser autoplay rules)').toBeNull();
+  expect(a.mix.attached).toBe(false);
+  // the first tap: a real click on the map
+  const box = await page.locator('#map').boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForFunction(() => { const a = window.gameEye.audio(); return a.music?.playing && a.music.notes > 8 && a.mix.attached; }, null, { timeout: 30000 });
+  a = await audio();
+  expect(a.music.mood).toBe('calm');
+  // zoomed in on a fight: effects at full; zoomed all the way out: a quarter, and the bed comes up
+  await page.evaluate(() => { window.gameEye.view.cam.zoom = 2; });
+  await page.waitForTimeout(400);
+  const close = (await audio()).mix;
+  expect(close.effects).toBe(1);
+  await page.evaluate(() => { window.gameEye.view.cam.zoom = 0.35; });
+  await page.waitForTimeout(1500);
+  const wide = (await audio()).mix;
+  expect(wide.effects).toBeCloseTo(0.25, 2);
+  expect(wide.ambience).toBeGreaterThan(close.ambience * 2);
+  expect(wide.bedGains.wind, 'the wind layer is really louder on the audio graph').toBeGreaterThan(close.bedGains.wind);
+  // a big blast ducks the music for a moment
+  await page.evaluate(() => window.gameEye.audio && import('/citykit/js/world/mix.js').then(m => m.mix.effectGain('explosion.large')));
+  await page.waitForTimeout(150);
+  expect((await audio()).music.duck).toBeLessThan(0.7);
+  // Settings: separate sliders save with the other settings and reach the mixer
+  await page.evaluate(() => window.app.openMenu());
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  for (const name of ['Volume', 'Music', 'Effects', 'Ambience']) await expect(page.getByRole('slider', { name, exact: true })).toBeVisible();
+  await page.getByRole('slider', { name: 'Music', exact: true }).fill('0.3');
+  await page.getByRole('slider', { name: 'Effects', exact: true }).fill('0.6');
+  await page.getByRole('slider', { name: 'Ambience', exact: true }).fill('0.2');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('arcline.settings')));
+  expect(saved).toMatchObject({ musicVol: 0.3, sfxVol: 0.6, ambVol: 0.2 });
+  const lv = (await audio()).mix.levels;
+  expect(lv).toMatchObject({ music: 0.3, effects: 0.6, ambience: 0.2 });
+  // and they come back after a reload
+  await page.reload();
+  await page.waitForFunction(() => window.gameEye?.state().mode === 'city', null, { timeout: 60000 });
+  expect(await page.evaluate(() => [window.app.settings.musicVol, window.app.settings.sfxVol, window.app.settings.ambVol])).toEqual([0.3, 0.6, 0.2]);
+  expect(errs).toEqual([]);
+});

@@ -342,7 +342,7 @@
    "href": "citykit/",
    "folder": "citykit",
    "summary": "Arcline's procedural futuristic city, drawn the SimCity 4 way: three.js models baked into isometric 2D pictures with a matching night-lights layer. Review every building (the same Hotel from 1 to 48 storeys), wall, turret, creature and vehicle from all four view turns, from noon to night, with sliders for every setting.",
-   "status": "building",
+   "status": "prototype",
    "date": "2026-11-15",
    "isNew": true,
    "tags": [

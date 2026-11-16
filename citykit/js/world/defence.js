@@ -36,7 +36,7 @@ export class Defence {
     for (const t of this.turrets) {
       const s = TURRETS[t.kind];
       t.cool -= dt; t.recoil = Math.max(0, t.recoil - dt * 6);
-      if (!this.powered) continue;
+      if (!this.powered || (t.powered != null && t.powered <= 0)) continue;   // no power: the turret sits idle
       if (!t.target || t.target.hp <= 0 || !h.list.includes(t.target) || Math.hypot(t.target.x - t.x, t.target.z - t.z) > s.range) t.target = this._pick(t);
       const c = t.target; if (!c) continue;
       // turn the head toward where the target will be (lead for slow shots)
@@ -44,7 +44,7 @@ export class Defence {
       const ax = c.x + c.vx * lead, az = c.z + c.vz * lead;
       t.heading = Math.atan2(az - t.z, ax - t.x);
       if (t.cool > 0) continue;
-      t.cool = s.every; t.recoil = 1;
+      t.cool = s.every / Math.max(0.25, t.powered ?? 1); t.recoil = 1;   // a brownout slows the rate of fire
       const m = this.hooks.muzzle?.(t) || { x: t.x + 0.5, z: t.z + 0.5, y: 0.5 };
       if (t.kind === 'pulse') {
         const dx = ax - m.x, dz = az - m.z, l = Math.hypot(dx, dz) || 1;

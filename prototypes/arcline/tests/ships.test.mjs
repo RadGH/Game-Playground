@@ -1,6 +1,7 @@
-// Ships overhead: a powered Comms Array hears them, they pass on their own schedule with a timer, settlers land in
-// pods (open ground near the city, or the Landing Pad once one exists), warships sell strike charges, merchants sell
-// exclusive goods, and a struggling city hears more warships. Strikes and the Orbital Lance.
+// Ships overhead: a powered Comms Array hears them, they pass on their own schedule with a timer, warships sell strike
+// charges, merchants sell exclusive goods and supply crates, and a struggling city hears more warships. Round 2: no
+// ship carries people — drop pods bring supplies (free sponsor crates land on open ground near the city, or the
+// Landing Pad once one exists). Strikes and the Orbital Lance.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startCity, freshTuning } from './arcline-setup.mjs';
@@ -8,7 +9,8 @@ import { T } from '../js/sim/tuning.js';
 import { place } from '../js/sim/build.js';
 import { solvePower } from '../js/sim/networks.js';
 import { shipsTick, answer, commsTier, commsView, interval, struggling, strikeReady, useStrike, strikeImpact, foundingDrop,
-  goodsEffect, GOODS, openGround, ensureShips, shipView } from '../js/sim/ships.js';
+  goodsEffect, GOODS, SUPPLIES, KIND_NAMES, openGround, ensureShips, shipView, supplyDrop } from '../js/sim/ships.js';
+import { rng } from '../../../citykit/js/kit/rng.js';
 import { Grid } from '../../../citykit/js/world/field.js';
 import { Horde } from '../../../citykit/js/world/horde.js';
 import { hasLongDecimal } from '../../../shared/format.js';
@@ -56,32 +58,54 @@ test('a ship nobody answers flies off after its timer', () => {
   assert.equal(ensureShips(r).history.at(-1).how, 'missed');
 });
 
-test('settlers: accepting adds the whole ship to arrivals and lands pods safely on open ground', () => {
+test('no ship brings people any more: only warships and merchants pass, an old save\'s settler ship is dropped', () => {
   freshTuning();
   const { r } = startCity({ comms: true });
-  const s = shipOfKind(r, 'settlers'); assert.ok(s, 'a settler ship came');
-  const before = r.people.arriving;
-  const res = answer(r, s.id, 'accept'); assert.ok(res.ok);
-  const n = before + 0; assert.ok(r.people.arriving > n);
-  const land = res.events[0];
-  assert.equal(land.type, 'landing'); assert.equal(land.onPad, false);
-  assert.equal(land.pods.reduce((a, p) => a + p.count, 0), land.count);
-  assert.equal(r.people.arriving - before, land.count);
-  for (const p of land.pods) {
-    assert.ok(openGround(r, Math.floor(p.x), Math.floor(p.z)), `pod on open ground ${p.x},${p.z}`);
-    assert.ok(r.nests.every(nn => Math.hypot(nn.x - p.x, nn.z - p.z) > 10), 'never beside a nest');
-  }
-  assert.equal(ensureShips(r).passing.length, 0, 'the ship moves on');
+  assert.deepEqual(Object.keys(KIND_NAMES).sort(), ['merchant', 'warship']);
+  const people = r.people.total + r.people.arriving;
+  for (let k = 0; k < 20; k++) { const s = nextShip(r); assert.ok(s.kind === 'warship' || s.kind === 'merchant', s.kind); answer(r, s.id, 'refuse'); }
+  assert.equal(r.people.total + r.people.arriving, people, 'ships never add people');
+  ensureShips(r).passing.push({ id: 999, kind: 'settlers', offer: { people: 30 }, leaves: r.day + 5 });
+  ensureShips(r); assert.ok(!ensureShips(r).passing.some(s => s.kind === 'settlers'));
 });
 
-test('settlers land on the Landing Pad once one exists', () => {
+test('free supply crates: every T.supplyEveryDays (no Comms Array needed), on open ground away from nests', () => {
   freshTuning();
-  const { r, x0, z0 } = startCity({ comms: true });
+  const { r } = startCity();   // no array
+  const drops = [];
+  for (let d = 0; d < 400; d++) { r.day += 1; for (const e of shipsTick(r, 1)) if (e.type === 'landing') drops.push({ day: r.day, e }); }
+  const want = 400 / T.supplyEveryDays;
+  assert.ok(drops.length >= want * 0.7 && drops.length <= want * 1.6, `${drops.length} drops in 400 days (about ${want})`);
+  for (const { e } of drops) {
+    assert.ok(Object.values(e.supply).some(v => v > 0), 'something inside');
+    assert.equal(e.onPad, false);
+    assert.equal(e.pods.length, 1);
+    for (const p of e.pods) {
+      assert.ok(openGround(r, Math.floor(p.x), Math.floor(p.z)), `pod on open ground ${p.x},${p.z}`);
+      assert.ok(r.nests.every(nn => Math.hypot(nn.x - p.x, nn.z - p.z) > 10), 'never beside a nest');
+    }
+    assert.ok(!hasLongDecimal(e.text) && /supply crate/.test(e.text), e.text);
+  }
+  // the crate is really in the stockpile
+  const R = rng(5), before = { ...r.stock }, e = supplyDrop(r, R);
+  for (const [k, v] of Object.entries(e.supply)) assert.equal(r.stock[k], before[k] + v);
+});
+
+test('supply crates land on the Landing Pad once one exists; later crates carry refined goods and sometimes a rare part', () => {
+  freshTuning();
+  const { r, x0, z0 } = startCity();
   assert.ok(place(r, 'col-pad', x0 + 9, z0 + 4).ok); solvePower(r);
-  const s = shipOfKind(r, 'settlers');
-  const land = answer(r, s.id, 'accept').events[0];
-  assert.equal(land.onPad, true);
-  for (const p of land.pods) assert.ok(p.x >= x0 + 9 && p.x <= x0 + 11 && p.z >= z0 + 4 && p.z <= z0 + 6, `on the pad ${p.x},${p.z}`);
+  r.milestone = 2;
+  const R = rng(9); let refined = 0, parts = 0;
+  for (let k = 0; k < 200; k++) {
+    const e = supplyDrop(r, R);
+    assert.equal(e.onPad, true);
+    for (const p of e.pods) assert.ok(p.x >= x0 + 9 && p.x <= x0 + 11 && p.z >= z0 + 4 && p.z <= z0 + 6, `on the pad ${p.x},${p.z}`);
+    if (e.supply.steel || e.supply.concrete) refined++;
+    if (e.part) { parts++; assert.ok(ensureShips(r).goods[e.part] != null, 'the part is owned'); assert.ok(!GOODS.find(g => g.id === e.part).rare); }
+  }
+  assert.ok(refined > 40, `refined in ${refined} of 200`);
+  assert.ok(parts > 0, 'a rare part now and then');
 });
 
 test('a warship sells strike charges for Credits + Crystal; not enough crystal says so', () => {
@@ -98,15 +122,23 @@ test('a warship sells strike charges for Credits + Crystal; not enough crystal s
   assert.equal(r.money, m0 - T.strikePrice); assert.equal(r.stock.crystal, 1000 - T.strikeCrystal);
 });
 
-test('merchants sell only exclusive goods; Mk III parts need Mk II first and a big array', () => {
+test('merchants sell exclusive goods and supply crates; Mk III parts need Mk II first and a big array', () => {
   freshTuning();
   const { r } = startCity({ comms: true });
   r.milestone = 3; r.money = 1e6; r.stock.crystal = 1e5;
   const s = shipOfKind(r, 'merchant'); assert.ok(s, 'a merchant came');
   const offered = ensureShips(r).passing[0].offer.goods;
-  assert.ok(offered.length >= 2);
-  for (const id of offered) { const g = GOODS.find(x => x.id === id); assert.ok(g); assert.ok(!g.rare, 'no rare goods with a small array'); }
-  const buy = offered[0];
+  const goods = offered.filter(id => GOODS.find(x => x.id === id)), crates = offered.filter(id => SUPPLIES.find(x => x.id === id));
+  assert.ok(goods.length >= 1 && crates.length >= 1, `offer ${offered}`);
+  for (const id of goods) assert.ok(!GOODS.find(x => x.id === id).rare, 'no rare goods with a small array');
+  // a crate: credits only, straight into the stockpile, not "owned"
+  const c = SUPPLIES.find(x => x.id === crates[0]), [k, v] = Object.entries(c.give)[0], had = r.stock[k], m0 = r.money;
+  const rc = answer(r, s.id, c.id); assert.ok(rc.ok, rc.why);
+  assert.equal(r.stock[k], had + v); assert.equal(r.money, m0 - c.credits);
+  assert.equal(ensureShips(r).goods[c.id], undefined);
+  assert.deepEqual(rc.events[0].supply, c.give);
+  // an exclusive good
+  const buy = goods[0];
   const res = answer(r, s.id, buy); assert.ok(res.ok, res.why);
   assert.ok(ensureShips(r).goods[buy] != null);
   const g = GOODS.find(x => x.id === buy);
@@ -118,17 +150,17 @@ test('merchants sell only exclusive goods; Mk III parts need Mk II first and a b
   ensureShips(r).goods['piece-spaceport'] = 1; assert.equal(goodsEffect(r, 'discount', 'lm-spaceport'), 0.3);
 });
 
-test('a struggling city hears fewer settler ships and more warships', () => {
+test('a struggling city hears fewer merchants and more warships', () => {
   freshTuning();
   const count = money => {
     const { r } = startCity({ comms: true, seed: 12 }); r.money = money;
-    const kinds = { settlers: 0, warship: 0, merchant: 0 };
+    const kinds = { warship: 0, merchant: 0 };
     for (let k = 0; k < 120; k++) { const s = nextShip(r); kinds[s.kind]++; r.money = money; answer(r, s.id, 'refuse'); }
     return kinds;
   };
   const good = count(50000), bad = count(-2000);
-  assert.ok(good.settlers > bad.settlers * 1.5, `settlers ${good.settlers} vs ${bad.settlers}`);
-  assert.ok(bad.warship > good.warship * 1.5, `warships ${bad.warship} vs ${good.warship}`);
+  assert.ok(good.merchant > bad.merchant * 1.5, `merchants ${good.merchant} vs ${bad.merchant}`);
+  assert.ok(bad.warship > good.warship * 1.3, `warships ${bad.warship} vs ${good.warship}`);
 });
 
 test('ships come more often with reputation, a bigger array and the Spaceport', () => {

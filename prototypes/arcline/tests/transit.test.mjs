@@ -1,13 +1,16 @@
 // Mass transit: lines + stations, a line works with two stations, working stations cut traffic and lift land value.
 // Interstate links: a city road or transit line at the edge next to one of your cities links them; linked cities
-// send arrivals each month (more over transit), and the world map can list every link.
+// send arrivals each month (more over transit), raise each other's Residential + Commercial demand and how fast
+// newcomers move in (transit more than a road), on BOTH sides; the world map can list every link.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startCity, freshTuning } from './arcline-setup.mjs';
 import { T } from '../js/sim/tuning.js';
 import { lineTiles, buildRoad } from '../js/sim/build.js';
 import { quoteTransit, buildTransit, quoteStation, placeStation, transitLines, cutTraffic, transitLandValue, transitUpkeep,
-  edgeLinks, neighbourArrivals, worldLinkPairs } from '../js/sim/transit.js';
+  edgeLinks, neighbourArrivals, worldLinkPairs, linkBoost, linksFrom } from '../js/sim/transit.js';
+import { targets, appeal, immigrationRate } from '../js/sim/city.js';
+import { newRegion, found } from '../js/sim/region.js';
 import { regionAt } from '../js/sim/world.js';
 
 test('transit lines unlock by milestone, cost more over water, and refuse buildings', () => {
@@ -98,4 +101,37 @@ test('a road that does not reach the core does not link', () => {
   r.money = 1e6; buildRoad(r, lineTiles(c.x0 + 38, z, N - 1, z));
   const o = regionAt(world, wr.cx + wr.span, wr.cz + Math.floor(z / 64)); o.city = { name: 'x' };
   assert.equal(edgeLinks(world, r).length, 0);
+});
+
+test('links raise Residential and Commercial demand and how fast newcomers come — transit more than a road', () => {
+  freshTuning();
+  const { r } = startCity();
+  r.people.total = 400;
+  const at = links => { r.links = links; return { t: targets(r), a: appeal(r).value, imm: immigrationRate(r), b: linkBoost(r) }; };
+  const none = at([]), road = at([{ id: 1, by: 'road' }]), rail = at([{ id: 1, by: 'transit' }]), two = at([{ id: 1, by: 'both' }, { id: 2, by: 'transit' }]);
+  assert.deepEqual(none.b, { R: 0, C: 0, appeal: 0 });
+  for (const k of ['R', 'C']) { assert.ok(road.t[k] > none.t[k], `${k}: road ${road.t[k]} > none ${none.t[k]}`); assert.ok(rail.t[k] > road.t[k], `${k}: transit beats road`); }
+  assert.ok(road.imm > none.imm && rail.imm > road.imm, `newcomers a day: ${none.imm} / ${road.imm} / ${rail.imm}`);
+  assert.ok(two.b.R >= rail.b.R && two.b.R <= T.linkCap + 1e-9, 'links add up, to a cap');
+  r.links = [];
+});
+
+test('a link works for both cities: the neighbour gets it from our side, and loses it when ours goes', () => {
+  freshTuning();
+  const { world, wr, r, o } = linkedPair();
+  o.city = { name: 'Second city' }; wr.city = { name: r.name };
+  neighbourArrivals(world, r);
+  assert.deepEqual(world.regions[r.id].links, [{ id: o.id, by: 'road' }]);
+  // the neighbour city never built a road to the edge itself
+  const n = newRegion(world, o); found(n, 30, 30);
+  assert.deepEqual(edgeLinks(world, n), []);
+  assert.deepEqual(linksFrom(world, n).map(l => l.id), [r.id]);
+  const before = n.people.arriving, got = neighbourArrivals(world, n);
+  assert.deepEqual(n.links, [{ id: r.id, name: r.name, by: 'road' }]);
+  assert.equal(n.people.arriving - before, T.neighbourTrickle, 'people come over to them too');
+  assert.ok(linkBoost(n).R > 0 && got.from[0].by === 'road');
+  assert.deepEqual(world.regions[n.id].links, [], 'their record lists only what they built');
+  // our road goes: next month they lose the link (no ghost link kept alive by copying)
+  world.regions[r.id].links = [];
+  neighbourArrivals(world, n); assert.deepEqual(n.links, []);
 });

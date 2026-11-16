@@ -1,16 +1,18 @@
 // The threat: calm after founding, then steady creatures (bolder at night, more as nests get angry), big swarms
 // announced before they come, nests spreading (never onto water, buildings or near the core), nests stirred by
 // building and mining, cleared by strikes and turrets; the path map built from the region and damage synced back.
+// Round 2: the wilds beyond the map never stop (edge packs, edge swarms, nests migrating in) and gates draw hordes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startCity, freshTuning } from './arcline-setup.mjs';
 import { T } from '../js/sim/tuning.js';
-import { place, buildWall, lineTiles, buildRoad, GATE } from '../js/sim/build.js';
+import { place, buildWall, buildTurret, lineTiles, buildRoad, GATE } from '../js/sim/build.js';
 import { nestsTick, ensureThreat, spawnRate, dayNight, calmLeft, makeField, syncField, damageNests, siegeNests, nestSpotOk,
-  nestView, threatView, where, SRC } from '../js/sim/nests.js';
+  nestView, threatView, where, SRC, migrateEvery, edgeSpot, gateCost } from '../js/sim/nests.js';
 import { T as K } from '../../../citykit/js/world/field.js';
 import { Horde } from '../../../citykit/js/world/horde.js';
 import { hasLongDecimal } from '../../../shared/format.js';
+import { rng } from '../../../citykit/js/kit/rng.js';
 
 /** A city with one nest placed at a known spot ~30 tiles east of the core. */
 function cityWithNest(opts) {
@@ -29,7 +31,12 @@ test('calm days after founding: no creatures, then the wildlife notices', () => 
   const after = run(r, 20);   // a gentle trickle: give it a few game days
   assert.ok(after.events.some(e => e.type === 'calm-over'));
   assert.ok(after.spawns.length > 0, 'creatures come once the calm is over');
-  for (const s of after.spawns) { assert.ok(['swarmer', 'breaker', 'sapper', 'brute'].includes(s.kind)); assert.ok(Math.hypot(s.x - r.nests[0].x, s.z - r.nests[0].z) < 4, 'from the nest'); }
+  const N = r.size, nearEdge = s => Math.min(s.x, s.z, N - s.x, N - s.z) < 8;
+  for (const s of after.spawns) {
+    assert.ok(['swarmer', 'breaker', 'sapper', 'brute'].includes(s.kind));
+    if (s.wild) assert.ok(nearEdge(s), `a wild one comes in from the edge: ${s.x},${s.z}`);
+    else assert.ok(Math.hypot(s.x - r.nests[0].x, s.z - r.nests[0].z) < 4, 'from the nest');
+  }
 });
 
 test('creatures are bolder at night, with more people and with angrier nests', () => {
@@ -184,4 +191,74 @@ test('creatures from the spawner walk the path map to the wall and chew it (city
   }
   assert.ok(h.list.length > 0, 'creatures out');
   assert.ok(chewed, 'a wall is being chewed');
+});
+
+test('clearing every nest never ends it: the wilds send creatures and swarms in from the region edges', () => {
+  freshTuning();
+  const { r } = cityWithNest();
+  r.nests = [];
+  T.migrateEveryDays = 1e6;   // no nest moves in during this test (the knob, moved)
+  assert.ok(spawnRate(r) > 0, 'pressure with no nests');
+  const o = run(r, T.calmDays + T.swarmEveryDays * 1.5, 0.1);
+  const N = r.size;
+  assert.ok(o.spawns.length > 20, `creatures: ${o.spawns.length}`);
+  for (const s of o.spawns) assert.ok(Math.min(s.x, s.z, N - s.x, N - s.z) < 10, `from an edge: ${s.x},${s.z}`);
+  assert.ok(o.spawns.every(s => s.wild || s.swarm));
+  const warn = o.events.find(e => e.type === 'swarm-warning'), go = o.events.find(e => e.type === 'swarm');
+  assert.ok(warn && go && o.events.indexOf(warn) < o.events.indexOf(go), 'an edge swarm is still announced first');
+  assert.ok(warn.dir !== 'here' && !hasLongDecimal(warn.text));
+  assert.ok(ensureThreat(r).wild > 0);
+  // and the edge spot is dry, open and has a way to the city on the path map
+  const g = makeField(r);
+  const e = edgeSpot(r, rng(4), g); assert.ok(e); assert.equal(r.ter.water[e.z * N + e.x], 0); assert.ok(Number.isFinite(g.dist[e.z * N + e.x]));
+  freshTuning();
+});
+
+test('nests migrate in from the edges over time, more often for a bigger city', () => {
+  freshTuning();
+  const { r } = cityWithNest();
+  T.nestSpreadDays = 1e6;   // only migrations make new nests here
+  r.people.total = 50; const small = migrateEvery(r);
+  r.people.total = 5000; const big = migrateEvery(r);
+  assert.ok(big < small * 0.5, `big city every ${big} days, small every ${small}`);
+  r.people.total = 50;
+  const o = run(r, T.calmDays + T.migrateEveryDays * 5, 0.5);
+  const moved = o.events.filter(e => e.type === 'nest-spread' && e.migrated);
+  assert.ok(moved.length >= 3, `migrations: ${moved.length}`);
+  const N = r.size;
+  for (const e of moved) {
+    assert.ok(Math.min(e.x, e.z, N - 1 - e.x, N - 1 - e.z) <= 10, `near an edge: ${e.x},${e.z}`);
+    assert.ok(nestSpotOk({ ...r, nests: r.nests.filter(n => n.x !== e.x || n.z !== e.z) }, e.x, e.z), 'a spot a nest may take');
+    assert.match(e.text, /beyond the region/); assert.ok(!hasLongDecimal(e.text));
+  }
+  freshTuning();
+});
+
+test('gates: a horde near a gate breaks the gate, not the wall in front of it; far away it takes the nearest wall', () => {
+  freshTuning();
+  const { r, x0, z0 } = cityWithNest();
+  const N = r.size;
+  for (let z = z0 - 16; z < z0 + 46; z++) for (let x = x0 - 5; x < x0 + 30; x++) r.ter.water[z * N + x] = 0;
+  r.nests = []; r.money = 1e6;
+  // a long east wall with the road's gate at z0+3; walls round the other three sides
+  const a = x0 - 2, b = z0 - 15, c = x0 + 16, d = z0 + 44;
+  const ring = [...lineTiles(a, b, c, b), ...lineTiles(c, b, c, d), ...lineTiles(c, d, a, d), ...lineTiles(a, d, a, b)];
+  assert.ok(buildWall(r, ring).ok);
+  assert.equal(r.tiles.wall[(z0 + 3) * N + c], GATE);
+  // the city reaches right up to the wall in the south too (a turret just inside), so far down the wall the nearest
+  // way in really is the wall in front
+  assert.ok(buildTurret(r, 'tur-pulse', c - 2, z0 + 35).ok);
+  /** Walk downhill from just outside the east wall, `off` tiles south of the gate: which wall tile does it attack? */
+  const target = off => {
+    const g = makeField(r); let x = c + 2.5, z = z0 + 3 + off + 0.5;
+    for (let s = 0; s < 400; s++) { const bl = g.blocker(x, z); if (bl && g.at(bl[0], bl[1]) === K.WALL) return bl; const [fx, fz] = g.flow(x, z); if (!fx && !fz) return null; x += fx * 0.3; z += fz * 0.3; }
+    return null;
+  };
+  const isGate = t => t && t[0] === c && t[1] === z0 + 3;
+  assert.ok(gateCost() < 30, 'a gate costs less to path through than a wall');
+  for (const off of [3, 6, 8]) assert.ok(isGate(target(off)), `${off} tiles from the gate: goes for the gate (${target(off)})`);
+  const far = target(32); assert.ok(far && !isGate(far) && far[0] === c, `32 tiles away: the wall in front (${far})`);
+  // the rule, not luck: with no gate pull the same creature 8 tiles off attacks the wall in front of it
+  T.gatePull = 0; assert.ok(!isGate(target(8)), 'without the pull it takes the wall in front');
+  freshTuning();
 });

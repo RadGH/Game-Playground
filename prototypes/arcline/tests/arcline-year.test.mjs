@@ -1,5 +1,6 @@
-// One game year of a founded city, everything running together the way main.js will: the city tick, passing ships
-// answered automatically (settlers accepted, strikes bought and fired at the big swarm), nests sending creatures into a
+// One game year of a founded city, everything running together the way main.js will: the city tick (people moving in
+// on their own), passing ships answered automatically (strikes bought and fired at the big swarm, supply crates
+// landing), nests and the wilds sending creatures into a
 // real citykit horde that flocks along the path map and chews the walls, turrets shooting back, damage synced into the
 // region. Then the player leaves and the city keeps earning.
 import test from 'node:test';
@@ -14,7 +15,7 @@ import { awayTick, awaySummary } from '../js/sim/away.js';
 import { Horde } from '../../../citykit/js/world/horde.js';
 import { Defence } from '../../../citykit/js/world/defence.js';
 
-test('a year in a founded city: ships grow it, the calm holds, swarms are announced, nests spread, walls get chewed, away earns', () => {
+test('a year in a founded city: people move in, supplies land, the calm holds, swarms are announced, nests spread, walls get chewed, away earns', () => {
   freshTuning();
   T.shipEveryMin = 3;            // ~30 game days between ships so a year sees plenty (the knob, moved for the test)
   const { r, x0, z0 } = startCity({ comms: true });
@@ -53,17 +54,18 @@ test('a year in a founded city: ships grow it, the calm holds, swarms are announ
   const horde = new Horde(g), def = new Defence(horde);
   for (const t of r.turrets) def.add(t.kind, t.x, t.z);
 
-  const log = { firstSpawnDay: null, settlers: 0, warnings: [], swarms: [], swarmSpawnsBeforeWarning: 0, spreads: 0, minWallHp: Infinity, wallsBroken: 0, strikes: 0, strikeKills: 0, spawned: 0 };
+  const log = { firstSpawnDay: null, supplies: 0, warnings: [], swarms: [], swarmSpawnsBeforeWarning: 0, spreads: 0, minWallHp: Infinity, wallsBroken: 0, strikes: 0, strikeKills: 0, spawned: 0 };
   const DT = 1 / 30, days = DT / T.dayLengthSec, wallMax = 220;
   const pendingStrikes = [];
   for (let step = 0; r.day < 360; step++) {
     tick(r, days);
-    // ships: accept every settler ship; buy a strike charge when we can; refuse merchants
+    // ships: buy a strike charge when we can; refuse merchants; count the free supply crates
     for (const e of shipsTick(r, days)) {
+      if (e.type === 'landing' && e.supply) { log.supplies++; continue; }
       if (e.type !== 'ship-arrived') continue;
       const s = e.ship;
-      if (s.kind === 'settlers') { const res = answer(r, s.id, 'accept'); assert.ok(res.ok); log.settlers += res.events[0].count; }
-      else if (s.kind === 'warship' && s.choices[0].ok) assert.ok(answer(r, s.id, 1).ok);
+      assert.notEqual(s.kind, 'settlers', 'no ship brings people');
+      if (s.kind === 'warship' && s.choices[0].ok) assert.ok(answer(r, s.id, 1).ok);
       else answer(r, s.id, 'refuse');
     }
     // the threat
@@ -96,10 +98,10 @@ test('a year in a founded city: ships grow it, the calm holds, swarms are announ
     }
   }
 
-  // people grow via ships
-  assert.ok(log.settlers > 0, 'settler ships landed people');
-  assert.ok(r.people.total + r.people.arriving > T.foundingSettlers + log.settlers * 0.5, `people ${r.people.total} + ${r.people.arriving} waiting`);
-  assert.ok(r.people.total > T.foundingSettlers, `moved in: ${r.people.total}`);
+  // people move in on their own (immigration), and supply crates came down
+  assert.ok(r.people.moved > 0, 'newcomers moved in');
+  assert.ok(r.people.total > T.foundingSettlers * 2, `living here: ${r.people.total}`);
+  assert.ok(log.supplies >= 360 / T.supplyEveryDays * 0.6, `supply crates: ${log.supplies}`);
   // creatures, but none in the calm
   assert.ok(log.spawned > 50, `creatures came: ${log.spawned}`);
   assert.ok(log.firstSpawnDay >= T.calmDays, `first creature on day ${log.firstSpawnDay}`);
@@ -125,5 +127,5 @@ test('a year in a founded city: ships grow it, the calm holds, swarms are announ
   assert.ok(Math.abs(r.money - m0 - want) < 1e-6, `away money ${r.money - m0} vs ${want}`);
   assert.equal(r.lots.length, lots); assert.equal(r.people.total, people);
   assert.ok(awaySummary(r).lines.length >= 3);
-  console.log(`year: ${log.settlers} settlers landed, ${r.people.total} living here, ${log.spawned} creatures, ${log.swarms.length} swarms, ${log.spreads} new nests (${r.nests.length} now), ${log.wallsBroken} wall tiles broken, lowest wall ${Math.round(log.minWallHp)} hp, ${log.strikes} strikes (${log.strikeKills} killed), ${r.lots.length} lots`);
+  console.log(`year: ${r.people.moved} moved in, ${log.supplies} supply crates, ${r.people.total} living here, ${log.spawned} creatures, ${log.swarms.length} swarms, ${log.spreads} new nests (${r.nests.length} now), ${log.wallsBroken} wall tiles broken, lowest wall ${Math.round(log.minWallHp)} hp, ${log.strikes} strikes (${log.strikeKills} killed), ${r.lots.length} lots`);
 });

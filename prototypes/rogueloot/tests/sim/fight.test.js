@@ -9,7 +9,7 @@ import { newCharacter } from '../../js/rules/character.js';
 
 const content = loadContent(f => JSON.parse(readFileSync(new URL('../../data/' + f, import.meta.url))));
 const emptyArea = () => ({ id: 'flat', name: 'Flat', level: 1, bounds: { x0: -80, z0: -80, x1: 80, z1: 80 }, spawn: { x: 0, z: 0 }, blockers: [], props: [], spawns: [] });
-function arena(seed = 1) { const w = createWorld({ seed, content, area: emptyArea() }); const p = addPlayer(w, 'p', newCharacter({ name: 'T' })); return { w, p }; }
+function arena(seed = 1) { const w = createWorld({ seed, content, area: emptyArea() }); const p = addPlayer(w, 'p', { ...newCharacter({ name: 'T' }), skills: { sure_strike: 1, spark: 1, field_mend: 1 } }); return { w, p }; }   // skills are learned (owner 2026-11-16)
 const run = (w, secs) => { for (let i = 0; i < secs / DT; i++) step(w); };
 
 test('auto-attack kills a monster and pays experience', () => {
@@ -37,7 +37,7 @@ test('a cast bar finishes into a bolt; moving cancels it', () => {
 });
 test("a class interrupt (the Mage's Stifle) stops a monster cast", () => {
   const w = createWorld({ seed: 6, content, area: emptyArea() }); const p = addPlayer(w, 'p', newCharacter({ name: 'T', path: 'mage' }));
-  p.char = { ...p.char, level: 3 }; p.level = 3;
+  p.char = { ...p.char, level: 3, skills: { mage_stifle: 1 } }; p.level = 3;
   const f = makeFoe(w, FALLBACK.test_hexer, 2, 1.5, 0);
   f.state = 'chase'; f.threat.set('p', 5); f.cast = { name: 'Cinder Bolt', ab: FALLBACK.test_hexer.abilities[0], start: 0, end: 99, interruptible: true };
   let hit = false; for (let i = 0; i < 20 && !hit; i++) { act(w, 'p', { do: 'use', skill: 'mage_stifle', target: f.id }); step(w); if (!f.cast) hit = true; p.cds = {}; p.mana = 100; }

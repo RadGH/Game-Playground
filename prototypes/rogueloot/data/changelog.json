@@ -1,6 +1,19 @@
 {
   "entries": [
     {
+      "id": "2026-11-16-learn-skills",
+      "date": "2026-11-16",
+      "title": "Learn your skills, specialize at level 5",
+      "items": [
+        "A new hero starts with only Attack. Every other skill is yours to choose: you get a skill point each level (the first one right away), and learning a skill costs 1 point. Open Skills (K) and press Learn.",
+        "A learned skill goes straight onto the first empty button of your bar, and still gets stronger every two levels.",
+        "Skill points and talent points are separate, so learning skills never costs you a talent.",
+        "Pick your specialization at level 5 instead of 10. Specialization skills and talent rows open earlier to match.",
+        "Heroes from before keep every skill on their bar, and get skill points for the rest of their levels to spend however they like.",
+        "The trainer in town now gives back skill points as well as talent points when you unlearn everything."
+      ]
+    },
+    {
       "id": "2026-11-13-classes-talents",
       "date": "2026-11-13",
       "title": "Pick your class at the start, talent trees, a simpler bag",

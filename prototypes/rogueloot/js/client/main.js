@@ -314,7 +314,7 @@ function onEvent(e, now) {
   else if (e.k === 'drink' && e.t === G.me) { const a = actors.get(G.me); if (a) { const [x, y] = worldAt(a.x, a.z, 2.2); hud.float(x, y, e.kind === 'mana' ? '💧' : '❤', e.kind === 'mana' ? 'xp' : 'heal'); } }
   else if (e.k === 'xp' && e.t === G.me) { const a = actors.get(G.me); if (a) { const [x, y] = worldAt(a.x, a.z, 2.3); hud.float(x, y - 20, `+${e.n} xp`, 'xp'); } }
   else if (e.k === 'level' && e.t === G.me) { banner2(`Level ${e.lvl}!`); tally('level', { l: e.lvl }); }
-  else if (e.k === 'unlock' && e.t === G.me) { const names = (e.ids || []).map(id => content.skills[id]?.name).filter(Boolean); if (names.length) setTimeout(() => banner2(`New skill: ${names.join(', ')}`), 1600); }
+  else if (e.k === 'unlock' && e.t === G.me) { const names = (e.ids || []).map(id => content.skills[id]?.name).filter(Boolean); if (names.length) setTimeout(() => banner2(`New skill to learn: ${names.join(', ')}${isTouch() ? '' : ' (K)'}`), 1600); }
   else if (e.k === 'interrupt') { const at = posOf(e.t); if (at) { const [x, y] = worldAt(at[0], at[1], at[2] + 0.4); hud.float(x, y, 'Interrupted!', 'int'); } }
   else if (e.k === 'die' && e.t === G.target && foes.get(e.t)) { /* keep the target until it fades so the last number reads */ }
 }

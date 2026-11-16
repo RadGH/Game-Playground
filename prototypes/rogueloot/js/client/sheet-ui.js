@@ -104,7 +104,7 @@ export function createSheetUI({ items, send, getChar, nope, potions = null, curr
     const pts = ch.skillPoints || 0;
     root.innerHTML = `<div class="sheet-panel">
       <header class="sh-top"><div class="sh-name"><h2>${esc(ch.name)}</h2><span>Level ${ch.level} ${esc(content?.specs?.[ch.spec]?.name || content?.paths?.[ch.path]?.name || '')} · Gear score ${st.gearScore}</span></div>
-        <div class="sh-links"><button data-skills>Skills${isTouch() ? '' : ' <kbd>K</kbd>'}</button><button data-talents>Talents${pts ? ` <span class="pip">${pts}</span>` : ''}${isTouch() ? '' : ' <kbd>N</kbd>'}</button></div>
+        <div class="sh-links"><button data-skills>Skills${ch.learnPoints ? ` <span class="pip">${ch.learnPoints}</span>` : ''}${isTouch() ? '' : ' <kbd>K</kbd>'}</button><button data-talents>Talents${pts ? ` <span class="pip">${pts}</span>` : ''}${isTouch() ? '' : ' <kbd>N</kbd>'}</button></div>
         <button class="x" data-close aria-label="Close">×</button></header>
       <div class="sh-body">
         <section class="sh-hero">

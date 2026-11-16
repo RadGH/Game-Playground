@@ -1,6 +1,6 @@
 # Rogueloot
 
-> **Status:** live on games.radgh.com · resumed 2026-11-13 (owner): round 2 done — class at creation, no Shove, 1x1 bag, skills by level + 64 talent trees, Skills/Talents/Character screens rebuilt, 1v1 early game · checked 2026-11-13
+> **Status:** live on games.radgh.com · resumed 2026-11-13 (owner): round 2 done — class at creation, no Shove, 1x1 bag, skills by level + 64 talent trees, Skills/Talents/Character screens rebuilt, 1v1 early game · 2026-11-16 (report #3): new heroes start with only Attack and learn skills with skill points; specialization at 5 · checked 2026-11-13
 > **Play:** LAN `http://<LAN IP>:8580/` (stable, own server; https 8582 for a controller) · public https://rogueloot.games.radgh.com/
 > **Next:** play-test the talent trees (numbers are first-pass; `tools/sim.mjs` for pacing), then the overhaul list in `~/claude/agent/rogueloot-overhaul-checklist.md` (gear on the body, PoE world map, river/bridge) and M33 balance
 > **Parked:** overhaul items C4-C23 + B1 in that checklist; talents are number-only (no new mechanics on capstones); skill-engine wishlists in each `data/skills-specs-*.json` `wishlist`
@@ -28,14 +28,16 @@ everything else. §3 lists the 33 milestones. Checklist: `~/claude/agent/roguelo
 - **Class at creation** (`js/client/class-pick.js`, `heroes.js`): four tiles + the picked class's details; Create is
   disabled until one is picked. `rules/character.js starterKitFor(path)` gives a weapon the class can hold. A hero
   saved without a class gets the same choice in the skill book before anything else (`skills-ui.js drawClassPick`).
-- **Skills vs talents** (`docs/TALENTS.md`, `js/sim/talents.js`): actives unlock by level (rank every 2 levels),
-  points buy talents only. Trees: `data/talents-*.json` + the old passive/synergy rows; checked by
+- **Skills vs talents** (`docs/TALENTS.md`, `js/sim/talents.js`): **since 2026-11-16 (live report #3) a new hero has
+  only Attack and learns every other skill with a skill point** (1 a level from level 1, `ch.learnPoints`; rank still
+  grows every 2 levels), talent points buy talents only, and the **specialization is picked at 5** (spec trees/skills
+  shifted to rows 5 8 11 14 17 20). Tests: `tests/sim/learn.test.js`. Trees: `data/talents-*.json` + the old passive/synergy rows; checked by
   `tests/rules/talents-data.test.js` (rows, columns, prereqs, counts, synergy targets, ≤ +30% on one skill, no arrow
   through another talent). `js/rules/skill-text.js` prints every number from the data.
 - **Skill book** (`js/client/skills-ui.js`, `css/book.css`): Skills (K) = spellbook list, detail (rank now/next,
   price, talents for it), six-slot bar (slot buttons or drag). Talents (N) = tree tabs with points spent, a grid of
   rows × 4 columns with a level rail, SVG arrows, detail with this rank / next / requirements and Learn, and a
-  Specialization tab (look at every spec; choose at 10). Talent pictures: `icons.js talentIcon` (whole library).
+  Specialization tab (look at every spec; choose at 5). Talent pictures: `icons.js talentIcon` (whole library).
 - **Bag** (`js/rules/bag.js`): one item a square, 10 × 4, moving onto an item swaps. Gear pictures:
   `js/client/gear-icons.js`. Character screen (`sheet-ui.js`, `css/sheet.css`): equipment doll, stats, the bag, belt,
   and the item card in a fixed place under the bag.

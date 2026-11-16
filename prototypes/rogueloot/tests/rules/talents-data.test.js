@@ -6,7 +6,11 @@ import { loadContent } from '../../js/sim/content.js';
 
 const content = loadContent(f => JSON.parse(readFileSync(new URL('../../data/' + f, import.meta.url))));
 const S = content.skills, specs = content.specs, paths = content.paths;
-export const PATH_ROWS = [2, 4, 6, 8, 11, 14, 17, 20], SPEC_ROWS = [10, 12, 14, 16, 18, 20];
+import { PATH_ROWS, SPEC_ROWS } from '../../js/sim/talents.js';
+import { SPEC_LEVEL } from '../../js/rules/progression.js';
+export { PATH_ROWS, SPEC_ROWS };
+test('spec trees open at the spec pick and end at the cap', () => { assert.equal(SPEC_ROWS[0], SPEC_LEVEL); assert.equal(SPEC_ROWS.at(-1), 20); });
+test('every spec skill opens at or after the spec pick', () => { for (const s of Object.values(S)) if (specs[s.owner] && s.kind === 'active') assert.ok((s.reqLevel || 1) >= SPEC_LEVEL, s.id); });
 const STATS = new Set(['damage', 'heal', 'duration', 'radius', 'cost', 'cooldown', 'cast', 'crit']);
 const PASSIVE = new Set(['crit', 'maxHp', 'resistAll', 'moveSpeed', 'manaRegen', 'spellPower', 'dodge', 'castSpeed', 'meleePower', 'lifeOnHit', 'attackSpeed', 'maxMana', 'armourPct', 'healPower', 'energyRegen', 'rageGen', 'rangedPower', 'threat', 'hpRegen', 'critDamage', 'blockChance', 'doubleGrip']);
 const TYPES = new Set(['physical', 'fire', 'frost', 'storm', 'poison', 'shadow', 'heal']);

@@ -34,6 +34,7 @@ export function buildHud(game) {
       <div class="ac-chip" id="h-power" data-tip="Power made / used"><i></i> <b>—</b></div>
       <div class="ac-chip" id="h-water" data-tip="Water pumped / used"><i></i> <b>—</b></div>
       <div class="ac-mile" data-tip-render="milestone"><span id="h-mile-label">Next milestone</span><div class="bar"><i id="h-mile"></i></div></div>
+      <button type="button" class="ac-strikebtn" id="h-strike" hidden data-tip="Aim an orbital strike (F)">Orbital strike <b>0</b></button>
       <div class="ac-stock" id="h-stock" data-tip="Materials in store"></div>
       <div class="ac-alert" id="h-alert" hidden></div>
     </div>
@@ -55,6 +56,7 @@ export function buildHud(game) {
   for (const [id, label] of [[null, 'City'], ['pipes', 'Underground'], ['power', 'Power'], ['value', 'Land value'], ['traffic', 'Traffic']]) ov.append(btn(label, () => { game.setOverlay(id); }, id === null ? 'on' : '', { 'data-overlay': id ?? '' }));
   hud.querySelector('.ac-menu').addEventListener('click', () => game.openMenu());
   hud.querySelector('.ac-money').addEventListener('click', () => budgetSheet(game));
+  hud.querySelector('#h-strike').addEventListener('click', () => game.armStrike());
   hud.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => game.setSpeed(+b.dataset.speed)));
   return hud;
 }
@@ -99,8 +101,9 @@ export function openTray(game, groupId) {
     if (t.group !== groupId) continue;
     const e = t.entry, open = !e || unlocked(game.r, e);
     const mats = e ? materials(e) : {};
-    const price = e?.cost != null ? money(e.cost) + (Object.keys(mats).length ? ' + ' + Object.entries(mats).map(([k, v]) => `${v} ${MAT_NAME[k]}`).join(', ') : '') : e?.entry?.cost != null ? money(e.entry.cost) : t.level ? `${money(t.entry.cost)} a tile` : '';
-    const card = btn('', () => { if (!open) { toast(`${t.name} unlocks at milestone ${e.unlock} (${fmt(milestones()[e.unlock - 1])} people).`); return; } game.setTool(id); tray.hidden = true; document.querySelectorAll('.ac-group').forEach(b => b.classList.remove('on')); }, 'ac-card' + (open ? '' : ' locked'), { 'data-tool': id });
+    const perTile = t.level || t.transit || t.wall;
+    const price = e?.cost != null ? money(e.cost) + (perTile ? ' a tile' : '') + (Object.keys(mats).length ? ' + ' + Object.entries(mats).map(([k, v]) => `${v} ${MAT_NAME[k]}`).join(', ') : '') : '';
+    const card = btn('', () => { if (!open) { toast(`${t.name} unlocks at milestone ${e.unlock} (${fmt(milestones()[e.unlock - 1])} people).`); return; } game.setTool(id); tray.hidden = true; document.querySelectorAll('.ac-group').forEach(b => b.classList.remove('on')); }, 'ac-tcard' + (open ? '' : ' locked'), { 'data-tool': id });
     const thumb = el('canvas', { class: 'thumb', width: 96, height: 72 });
     card.append(thumb, el('span', { class: 'nm' }, t.name), el('span', { class: 'pr' }, open ? price : `Milestone ${e.unlock}`));
     if (e?.blurb) card.dataset.tip = e.blurb + (open ? '' : ` Unlocks at ${fmt(milestones()[e.unlock - 1])} people.`);

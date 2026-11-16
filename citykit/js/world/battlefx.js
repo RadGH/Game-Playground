@@ -44,9 +44,11 @@ export function battleFx({ fx, pan = () => 0, onScreen = () => true, deathSprite
       snd.play('stone.crumble', { pan: pan(x, z), gain: 0.6 });
     },
     /** The orbital strike's impact: the blast rule + the full boom. Returns { hit, killed }. */
-    strike(horde, x, z, { radius = 4.5, damage = 520 } = {}) {
+    strike(horde, x, z, { radius = 4.5, damage = 520, apply = null } = {}) {
+      // `apply` lets the owner run its own damage step (Arcline's ships.strikeImpact also hurts nests); kills inside
+      // it still fly far because blastKill is set around it
       blastKill = true;
-      const r = horde.blast(x, z, { radius, damage, core: radius * 0.6, edge: 0.2, push: 9, lift: 5, stun: 0.5 });
+      const r = apply ? apply() : horde.blast(x, z, { radius, damage, core: radius * 0.6, edge: 0.2, push: 9, lift: 5, stun: 0.5 });
       blastKill = false;
       fx.screenFlash(0.8); fx.light(x, z, radius * 2.2, 0.8, '#ffd6a0', 1.5); fx.light(x, z, 3, 0.5, '#ffffff', 1.5);
       fx.ring(x, z, radius * 1.55, 0.35, 'rgba(255,245,220,0.95)', 5); fx.ring(x, z, radius * 1.1, 1, 'rgba(120,96,70,0.8)', 8);

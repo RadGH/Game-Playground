@@ -7,7 +7,7 @@ import { ZONE } from './region.js';
 import { T } from './tuning.js';
 
 const inMap = (r, x, z) => x >= 0 && z >= 0 && x < r.size && z < r.size;
-const occupied = (r, i) => r.tiles.lot[i] >= 0 || r.tiles.wall[i] > 0;
+const occupied = (r, i) => r.tiles.lot[i] >= 0 || r.tiles.wall[i] > 0 || r.turrets.some(t => t.z * r.size + t.x === i);
 
 /** Tiles along an L-shaped drag from (x0,z0) to (x1,z1): straight along the longer axis first (roads, walls, lines). */
 export function lineTiles(x0, z0, x1, z1) {
@@ -138,7 +138,7 @@ export function buildTurret(r, id, x, z) {
   const q = quoteTurret(r, id, x, z); if (!q.ok) return q;
   const e = item(id);
   r.turrets.push({ id, kind: e.turret, x, z, power: -(e.power ?? -3), upkeep: e.upkeep, built: r.day, heading: -Math.PI / 4 });
-  r.tiles.wall[z * r.size + x] = 0; r.ter.flora[z * r.size + x] = 0;
+  r.tiles.wall[z * r.size + x] = 0; r.ter.flora[z * r.size + x] = 0; r.tiles.zone[z * r.size + x] = 0;   // nothing grows on a turret
   pay(r, q.cost, q.mats); r.dirty = true; r.wallsChanged = true; return q;
 }
 
@@ -166,3 +166,18 @@ export function quoteLevel(r, x, z, w, d, to) {
 }
 export function levelGround(r, x, z, w, d, to) { const q = quoteLevel(r, x, z, w, d, to); if (!q.ok) return q; level(r.ter, x, z, w, d, to); pay(r, q.cost); r.dirty = true; r.terrainChanged = true; return q; }
 export { ZONE };
+
+// ---------------- repair walls ----------------
+const WALL_MAX = { 1: 220, 2: 520, 3: 1100, 9: 300 };
+export function wallMax(r, i) { const v = r.tiles.wall[i]; return (WALL_MAX[v] || 300) * (r.wallHpMul || 1); }
+/** Repair every damaged wall in the tiles: 1 credit per 2 points of wall health restored. */
+export function quoteRepair(r, tiles) {
+  let pts = 0; for (const [x, z] of tiles) { if (!inMap(r, x, z)) continue; const i = z * r.size + x; if (r.tiles.wall[i]) pts += Math.max(0, wallMax(r, i) - r.tiles.wallHp[i]); }
+  const cost = Math.ceil(pts / 2), broke = afford(r, cost);
+  return { ok: pts > 0 && !broke, why: broke || (pts ? null : 'Nothing damaged here'), cost };
+}
+export function repairWalls(r, tiles) {
+  const q = quoteRepair(r, tiles); if (!q.ok) return q;
+  for (const [x, z] of tiles) { if (!inMap(r, x, z)) continue; const i = z * r.size + x; if (r.tiles.wall[i]) r.tiles.wallHp[i] = wallMax(r, i); }
+  pay(r, q.cost); r.wallsChanged = true; return q;
+}

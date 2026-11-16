@@ -117,6 +117,7 @@ export class MapView {
       const zn = r.tiles.zone[i]; if (zn && r.tiles.lot[i] < 0) { diamondFill(ctx, c.sx, c.sy, hw * 0.86, hh * 0.86, ZONE_TINT[zn]); }
       if (this.overlay) this._overlayTile(ctx, i, c, hw, hh);
       if (r.tiles.power[i] && !road) items.push({ d: this.depth(x + 0.5, z + 0.5), draw: () => this._pylon(ctx, x, z, night) });
+      if (r.tiles.transit[i]) items.push({ d: this.depth(x + 0.5, z + 0.5) + 0.05, draw: () => this._track(ctx, x, z, r.tiles.transit[i], night) });
       if (r.ter.flora[i] && !road && r.tiles.lot[i] < 0 && !r.tiles.wall[i]) items.push({ d: this.depth(x + 0.5, z + 0.5) - 0.01, draw: () => this._plant(ctx, x, z, r.ter.flora[i], night) });
     }
     // nests
@@ -275,6 +276,22 @@ export class MapView {
       ctx.globalAlpha = 1; ctx.fillStyle = '#fffbe8'; ctx.beginPath(); ctx.arc(p.sx, p.sy, 2.5 * zoom, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
+  }
+  /** Elevated track: a pillar at each tile, beams to every neighbouring tile of the same line. */
+  _track(ctx, x, z, level, night) {
+    const r = this.r, N = this.N, zm = this.cam.zoom, deck = 0.62, base = r.ter.height[z * N + x] * LEVEL;
+    const g = this.P(x + 0.5, z + 0.5, base), top = this.P(x + 0.5, z + 0.5, base + deck);
+    ctx.strokeStyle = mix('#8f98a4', '#2a303c', night * 0.7); ctx.lineWidth = Math.max(2, 4 * zm);
+    ctx.beginPath(); ctx.moveTo(g.sx, g.sy); ctx.lineTo(top.sx, top.sy); ctx.stroke();
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, nz = z + dz; if (nx < 0 || nz < 0 || nx >= N || nz >= N || r.tiles.transit[nz * N + nx] !== level) continue;
+      const nb = r.ter.height[nz * N + nx] * LEVEL, b = this.P(x + 0.5 + dx * 0.5, z + 0.5 + dz * 0.5, (base + nb) / 2 + deck);
+      ctx.strokeStyle = mix('#b8c0cb', '#353c4a', night * 0.7); ctx.lineWidth = Math.max(3, 7 * zm);
+      ctx.beginPath(); ctx.moveTo(top.sx, top.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+      ctx.save(); ctx.globalCompositeOperation = night > 0.3 ? 'lighter' : 'source-over';
+      ctx.strokeStyle = level === 2 ? `rgba(183,125,255,${0.5 + night * 0.4})` : `rgba(63,240,255,${0.45 + night * 0.45})`; ctx.lineWidth = Math.max(1, 1.6 * zm);
+      ctx.beginPath(); ctx.moveTo(top.sx, top.sy - 2 * zm); ctx.lineTo(b.sx, b.sy - 2 * zm); ctx.stroke(); ctx.restore();
+    }
   }
   _pylon(ctx, x, z, night) {
     const g = this.G(x + 0.5, z + 0.5), t = this.G(x + 0.5, z + 0.5, 0.55), zm = this.cam.zoom;

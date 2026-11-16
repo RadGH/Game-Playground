@@ -99,16 +99,66 @@ export class WorldView {
       this.ox = this.anim.fx + (this.anim.tx - this.anim.fx) * e; this.oy = this.anim.fy + (this.anim.ty - this.anim.fy) * e;
       if (k >= 1) this.anim = null;
     }
-    const g = this.ctx, d = this.dpr, n = this.world.cells, s = this.s;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.cv.width, this.cv.height);
+    const d = this.dpr, n = this.world.cells, s = this.s;
+    // the still layer (slab, ground, outlines, claimed tint) is drawn only when the view or the cities change
+    const claimed = this.world.regions.reduce((a, r) => a + (r.city?.founded ? 1 + r.id : 0), 0);
+    const key = `${this.ox}|${this.oy}|${s}|${this.cv.width}|${this.cv.height}|${claimed}`;
+    if (key !== this._key) { this._key = key; this.drawBase(); }
+    const g = this.ctx;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.cv.width, this.cv.height); g.drawImage(this._base, 0, 0);
+    g.setTransform(d, 0, 0, d, 0, 0); g.lineJoin = 'round';
+    const poly = r => { const a = this.toScreen(r.cx, r.cz), b = this.toScreen(r.cx + r.span, r.cz), c = this.toScreen(r.cx + r.span, r.cz + r.span), e = this.toScreen(r.cx, r.cz + r.span); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(c.x, c.y); g.lineTo(e.x, e.y); g.closePath(); };
+    if (this.hover && this.hover !== this.sel) { poly(this.hover); g.fillStyle = 'rgba(255, 255, 255, 0.08)'; g.fill(); g.strokeStyle = 'rgba(255, 255, 255, 0.7)'; g.lineWidth = 1.5; g.stroke(); }
+    if (this.sel) {
+      poly(this.sel); g.fillStyle = 'rgba(63, 240, 255, 0.14)'; g.fill();
+      g.strokeStyle = 'rgba(63, 240, 255, 0.28)'; g.lineWidth = 8 + Math.sin(t * 3) * 2; g.stroke(); g.strokeStyle = '#3ff0ff'; g.lineWidth = 2.5; g.stroke();   // a glow without shadowBlur (cheap on phones)
+    }
+    if (!this.showCities) return;
+    // interstate links between neighbouring cities
+    const founded = this.world.regions.filter(r => r.city?.founded);
+    const done = new Set();
+    g.save(); g.lineCap = 'round';
+    for (const r of founded) for (const o of neighbours(this.world, r)) {
+      if (!o.city?.founded) continue; const key = Math.min(r.id, o.id) + ':' + Math.max(r.id, o.id); if (done.has(key)) continue; done.add(key);
+      const a = this.centre(r), b = this.centre(o);
+      g.strokeStyle = 'rgba(255, 176, 46, 0.35)'; g.lineWidth = 6; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+      g.strokeStyle = '#ffb02e'; g.lineWidth = 2; g.setLineDash([8, 7]); g.lineDashOffset = -t * 18; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]);
+    }
+    g.restore();
+    // city markers: a beam of light, a pulsing ring, the name and people
+    this.placed = [];
+    const later = [];
+    for (const r of founded) {
+      const c = this.centre(r), pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + r.id), beam = 16 + Math.min(40, s * 0.9);
+      g.save(); g.globalCompositeOperation = 'lighter';
+      const bg = g.createLinearGradient(0, c.y - beam, 0, c.y); bg.addColorStop(0, 'rgba(255,79,216,0)'); bg.addColorStop(1, 'rgba(255,79,216,0.85)');
+      g.fillStyle = bg; g.fillRect(c.x - 1.5, c.y - beam, 3, beam);
+      const rg = g.createRadialGradient(c.x, c.y, 0, c.x, c.y, 14 + pulse * 6); rg.addColorStop(0, 'rgba(255,120,230,0.9)'); rg.addColorStop(1, 'rgba(255,79,216,0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(c.x, c.y, 14 + pulse * 6, 0, Math.PI * 2); g.fill();
+      g.restore();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(c.x, c.y, 3.5, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#ff4fd8'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(c.x, c.y, 9 + pulse * 3, (9 + pulse * 3) / 2, 0, 0, Math.PI * 2); g.stroke();
+      if (this.labels) later.push([r === this.sel ? 0 : 1, c.x, c.y + 14, r.city.name || r.name, cities.peopleText?.(r) || '']);
+    }
+    // the hovered / selected region's name (desktop hover, controller, keys)
+    for (const r of [this.sel, this.hover]) if (r && !r.city?.founded && this.labels) { const c = this.centre(r); later.push([r === this.sel ? 0 : 2, c.x, c.y - 8, r.name, '', true]); }
+    // the picked one first, then the rest, each nudged off the ones already drawn (no label on top of another)
+    later.sort((a, b) => a[0] - b[0]);
+    for (const [, x, y, name, sub, quiet] of later) this.label(x, y, name, sub, quiet);
+  }
+  drawBase() {
+    const d = this.dpr, n = this.world.cells, s = this.s;
+    if (!this._base || this._base.width !== this.cv.width || this._base.height !== this.cv.height) { this._base = document.createElement('canvas'); this._base.width = this.cv.width; this._base.height = this.cv.height; }
+    const g = this._base.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this._base.width, this._base.height);
     g.setTransform(d, 0, 0, d, 0, 0);
     // the slab under the map (gives the planet piece some thickness)
     const L = this.toScreen(0, n), B = this.toScreen(n, n), R = this.toScreen(n, 0), T = this.toScreen(0, 0), depth = Math.max(6, s * 0.5);
     g.save();
-    g.shadowColor = 'rgba(63, 240, 255, 0.25)'; g.shadowBlur = 30;
     g.beginPath(); g.moveTo(L.x, L.y); g.lineTo(B.x, B.y); g.lineTo(R.x, R.y); g.lineTo(R.x, R.y + depth); g.lineTo(B.x, B.y + depth); g.lineTo(L.x, L.y + depth); g.closePath();
     const sg = g.createLinearGradient(0, B.y - depth, 0, B.y + depth); sg.addColorStop(0, '#16223a'); sg.addColorStop(1, '#070b16');
     g.fillStyle = sg; g.fill();
+    g.strokeStyle = 'rgba(63, 240, 255, 0.16)'; g.lineWidth = 10; g.stroke(); g.strokeStyle = 'rgba(63, 240, 255, 0.35)'; g.lineWidth = 1.5; g.stroke();   // rim light (no shadowBlur: cheap)
     g.restore();
     // the picture, sheared into the diamond
     const p = this.pic.canvas, k = s / this.ppc;
@@ -125,44 +175,15 @@ export class WorldView {
     for (const r of this.world.regions) { poly(r); g.stroke(); }
     // claimed regions get a faint tint
     for (const r of this.world.regions) if (r.city?.founded) { poly(r); g.fillStyle = 'rgba(255, 79, 216, 0.08)'; g.fill(); g.strokeStyle = 'rgba(255, 79, 216, 0.45)'; g.lineWidth = 1.2; g.stroke(); }
-    if (this.hover && this.hover !== this.sel) { poly(this.hover); g.fillStyle = 'rgba(255, 255, 255, 0.08)'; g.fill(); g.strokeStyle = 'rgba(255, 255, 255, 0.7)'; g.lineWidth = 1.5; g.stroke(); }
-    if (this.sel) {
-      poly(this.sel); g.fillStyle = 'rgba(63, 240, 255, 0.14)'; g.fill();
-      g.save(); g.shadowColor = '#3ff0ff'; g.shadowBlur = 14; g.strokeStyle = '#3ff0ff'; g.lineWidth = 2.5 + Math.sin(t * 3) * 0.6; g.stroke(); g.restore();
-    }
-    if (!this.showCities) return;
-    // interstate links between neighbouring cities
-    const founded = this.world.regions.filter(r => r.city?.founded);
-    const done = new Set();
-    g.save(); g.lineCap = 'round';
-    for (const r of founded) for (const o of neighbours(this.world, r)) {
-      if (!o.city?.founded) continue; const key = Math.min(r.id, o.id) + ':' + Math.max(r.id, o.id); if (done.has(key)) continue; done.add(key);
-      const a = this.centre(r), b = this.centre(o);
-      g.strokeStyle = 'rgba(255, 176, 46, 0.35)'; g.lineWidth = 6; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
-      g.strokeStyle = '#ffb02e'; g.lineWidth = 2; g.setLineDash([8, 7]); g.lineDashOffset = -t * 18; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]);
-    }
-    g.restore();
-    // city markers: a beam of light, a pulsing ring, the name and people
-    for (const r of founded) {
-      const c = this.centre(r), pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + r.id), beam = 16 + Math.min(40, s * 0.9);
-      g.save(); g.globalCompositeOperation = 'lighter';
-      const bg = g.createLinearGradient(0, c.y - beam, 0, c.y); bg.addColorStop(0, 'rgba(255,79,216,0)'); bg.addColorStop(1, 'rgba(255,79,216,0.85)');
-      g.fillStyle = bg; g.fillRect(c.x - 1.5, c.y - beam, 3, beam);
-      const rg = g.createRadialGradient(c.x, c.y, 0, c.x, c.y, 14 + pulse * 6); rg.addColorStop(0, 'rgba(255,120,230,0.9)'); rg.addColorStop(1, 'rgba(255,79,216,0)');
-      g.fillStyle = rg; g.beginPath(); g.arc(c.x, c.y, 14 + pulse * 6, 0, Math.PI * 2); g.fill();
-      g.restore();
-      g.fillStyle = '#fff'; g.beginPath(); g.arc(c.x, c.y, 3.5, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = '#ff4fd8'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(c.x, c.y, 9 + pulse * 3, (9 + pulse * 3) / 2, 0, 0, Math.PI * 2); g.stroke();
-      if (this.labels) this.label(c.x, c.y + 14, r.city.name || r.name, cities.peopleText?.(r) || '');
-    }
-    // the hovered / selected region's name (desktop hover, controller, keys)
-    for (const r of [this.hover, this.sel]) if (r && !r.city?.founded && this.labels) { const c = this.centre(r); this.label(c.x, c.y - 8, r.name, '', true); }
   }
   label(x, y, name, sub, quiet = false) {
     const g = this.ctx;
     g.font = '600 13px "Exo 2", system-ui, sans-serif';
     const w1 = g.measureText(name).width; g.font = '500 12px "Exo 2", system-ui, sans-serif'; const w2 = sub ? g.measureText(sub).width : 0;
     const w = Math.max(w1, w2) + 16, h = sub ? 38 : 22;
+    const hits = yy => (this.placed || []).some(p => x - w / 2 < p.x + p.w && x + w / 2 > p.x && yy < p.y + p.h && yy + h > p.y);
+    for (const dy of [0, h + 4, -(h + 36), 2 * (h + 4), -(2 * h + 40)]) if (!hits(y + dy)) { y += dy; break; }
+    (this.placed ||= []).push({ x: x - w / 2 - 2, y: y - 2, w: w + 4, h: h + 4 });
     g.save();
     g.fillStyle = quiet ? 'rgba(7, 11, 22, 0.72)' : 'rgba(9, 12, 26, 0.86)'; g.strokeStyle = quiet ? 'rgba(255,255,255,0.25)' : 'rgba(255, 79, 216, 0.6)'; g.lineWidth = 1;
     roundRect(g, x - w / 2, y, w, h, 7); g.fill(); g.stroke();

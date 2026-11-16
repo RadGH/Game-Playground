@@ -166,7 +166,7 @@
     "unit": "cr"
   },
   "taxPerJob": {
-    "value": 4.0,
+    "value": 4,
     "min": 0.2,
     "max": 8,
     "step": 0.1,
@@ -379,5 +379,174 @@
     "step": 0.05,
     "label": "Share of income a city earns while you're away",
     "group": "Regions"
+  },
+  "shipPassMinSec": {
+    "value": 60,
+    "min": 20,
+    "max": 180,
+    "step": 5,
+    "label": "Shortest time a ship stays in range",
+    "group": "Ships",
+    "unit": "s"
+  },
+  "shipPassMaxSec": {
+    "value": 90,
+    "min": 30,
+    "max": 240,
+    "step": 5,
+    "label": "Longest time a ship stays in range",
+    "group": "Ships",
+    "unit": "s"
+  },
+  "lanceCrystal": {
+    "value": 60,
+    "min": 0,
+    "max": 500,
+    "step": 5,
+    "label": "Orbital Lance shot (crystal)",
+    "group": "Ships"
+  },
+  "spawnPerDay": {
+    "value": 1.2,
+    "min": 0,
+    "max": 20,
+    "step": 0.1,
+    "label": "Creatures a game day (base, before city size/anger/night)",
+    "group": "Threat"
+  },
+  "swarmEveryDays": {
+    "value": 14,
+    "min": 3,
+    "max": 90,
+    "step": 1,
+    "label": "Days between big swarms",
+    "group": "Threat",
+    "unit": "days"
+  },
+  "swarmSize": {
+    "value": 30,
+    "min": 5,
+    "max": 200,
+    "step": 5,
+    "label": "Creatures in a big swarm (base)",
+    "group": "Threat"
+  },
+  "swarmWarnSec": {
+    "value": 10,
+    "min": 3,
+    "max": 30,
+    "step": 1,
+    "label": "Warning before a big swarm",
+    "group": "Threat",
+    "unit": "s"
+  },
+  "nestCap": {
+    "value": 14,
+    "min": 2,
+    "max": 60,
+    "step": 1,
+    "label": "Most nests per 64×64 tiles",
+    "group": "Threat"
+  },
+  "nestHp": {
+    "value": 1500,
+    "min": 200,
+    "max": 10000,
+    "step": 100,
+    "label": "Nest health (average size)",
+    "group": "Threat"
+  },
+  "nestNoticeRadius": {
+    "value": 16,
+    "min": 4,
+    "max": 40,
+    "step": 1,
+    "label": "How far nests notice building",
+    "group": "Threat",
+    "unit": "tiles"
+  },
+  "nestCoreClear": {
+    "value": 22,
+    "min": 8,
+    "max": 60,
+    "step": 1,
+    "label": "Nests never spread this close to the core",
+    "group": "Threat",
+    "unit": "tiles"
+  },
+  "buildingHp": {
+    "value": 600,
+    "min": 50,
+    "max": 5000,
+    "step": 50,
+    "label": "Building toughness per tile",
+    "group": "Defence"
+  },
+  "turretHp": {
+    "value": 300,
+    "min": 50,
+    "max": 3000,
+    "step": 25,
+    "label": "Turret toughness",
+    "group": "Defence"
+  },
+  "stationRadius": {
+    "value": 9,
+    "min": 3,
+    "max": 24,
+    "step": 1,
+    "label": "Station reach",
+    "group": "Transit",
+    "unit": "tiles"
+  },
+  "transitTrafficCut": {
+    "value": 0.4,
+    "min": 0,
+    "max": 0.9,
+    "step": 0.05,
+    "label": "Traffic cut next to a station",
+    "group": "Transit"
+  },
+  "transitValue": {
+    "value": 0.12,
+    "min": 0,
+    "max": 0.5,
+    "step": 0.01,
+    "label": "Land value next to a station",
+    "group": "Transit"
+  },
+  "transitTrickleMul": {
+    "value": 2,
+    "min": 1,
+    "max": 6,
+    "step": 0.5,
+    "label": "Extra arrivals from a city linked by transit",
+    "group": "Arrivals"
+  },
+  "awayMaxDays": {
+    "value": 360,
+    "min": 30,
+    "max": 3600,
+    "step": 30,
+    "label": "Most days a city earns while you are away",
+    "group": "Regions",
+    "unit": "days"
+  },
+  "creatureCap": {
+    "value": 300,
+    "min": 50,
+    "max": 2000,
+    "step": 25,
+    "label": "Most creatures out at once (steady stream pauses)",
+    "group": "Threat"
+  },
+  "nestBuildingClear": {
+    "value": 8,
+    "min": 2,
+    "max": 30,
+    "step": 1,
+    "label": "Nests never spread this close to a building or turret",
+    "group": "Threat",
+    "unit": "tiles"
   }
 }

@@ -68,11 +68,11 @@ button:disabled { opacity: .45; cursor: default; }
 .ac-group.on { border-color: var(--cyan); color: var(--cyan); }
 .ac-tray { position: absolute; left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); bottom: calc(68px + var(--safe-b)); display: flex; gap: 8px; padding: 10px; background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; z-index: 6; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
 .ac-tray[hidden] { display: none; }
-.ac-card { flex: none; width: 128px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px; border-radius: 12px; text-align: center; }
-.ac-card .thumb { width: 96px; height: 72px; }
-.ac-card .nm { font-size: 13px; font-weight: 600; line-height: 1.2; }
-.ac-card .pr { font-size: 12px; color: var(--amber); }
-.ac-card.locked { opacity: .5; } .ac-card.locked .pr { color: var(--dim); }
+.ac-tcard { flex: none; width: 128px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px; border-radius: 12px; text-align: center; }
+.ac-tcard .thumb { width: 96px; height: 72px; }
+.ac-tcard .nm { font-size: 13px; font-weight: 600; line-height: 1.2; }
+.ac-tcard .pr { font-size: 12px; color: var(--amber); }
+.ac-tcard.locked { opacity: .5; } .ac-tcard.locked .pr { color: var(--dim); }
 .ac-toolchip { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(68px + var(--safe-b)); display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; background: var(--panel2); border: 1px solid var(--cyan); border-radius: 22px; z-index: 6; max-width: calc(100% - 16px); font-size: 14px; }
 .ac-toolchip[hidden] { display: none; }
 .ac-toolchip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -126,3 +126,31 @@ button:disabled { opacity: .45; cursor: default; }
   .ac-overlays { flex-direction: row; bottom: calc(64px + var(--safe-b)); right: 8px; left: 8px; overflow-x: auto; }
   .ac-info { top: auto; bottom: calc(112px + var(--safe-b)); }
 }
+
+/* ---------- getting started ---------- */
+.ac-guide { position: absolute; right: calc(8px + var(--safe-r)); top: calc(110px + var(--safe-t)); width: min(300px, calc(100% - 16px)); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; z-index: 4; font-size: 13.5px; }
+.ac-guide header { display: flex; align-items: center; gap: 8px; }
+.ac-guide header b { flex: 1; color: var(--cyan); }
+.ac-guide header .dim { color: var(--dim); font-size: 12px; }
+.ac-guide ol { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.ac-guide li { color: var(--dim); }
+.ac-guide li.ok { color: var(--good); text-decoration: line-through; text-decoration-color: rgba(107, 240, 154, 0.5); }
+.ac-guide li.next { color: var(--text); font-weight: 600; }
+.ac-guide p { margin: 6px 0 0; }
+.ac-guide ol + .nextline { display: none; }
+@media (max-width: 640px) { .ac-guide { top: auto; bottom: calc(118px + var(--safe-b)); left: 8px; right: auto; width: calc(100% - 16px); } .ac-guide ol { display: none; } .ac-guide ol + .nextline { display: block; } }
+
+/* ---------- ships overhead + strikes ---------- */
+.ac-ship { display: grid; grid-template-columns: auto; gap: 1px; min-width: 150px; text-align: left; padding: 6px 10px; border-radius: 12px; background: var(--panel2); }
+.ac-ship .k { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
+.ac-ship b { font-size: 14px; white-space: nowrap; }
+.ac-ship .bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 3px; }
+.ac-ship .bar i { display: block; height: 100%; background: var(--cyan); }
+.ac-ship.settlers { border-color: rgba(107, 240, 154, 0.6); } .ac-ship.settlers .bar i { background: var(--good); }
+.ac-ship.warship { border-color: rgba(255, 106, 90, 0.6); } .ac-ship.warship .bar i { background: var(--bad); }
+.ac-ship.merchant { border-color: rgba(255, 176, 46, 0.6); } .ac-ship.merchant .bar i { background: var(--amber); }
+.ac-row2 .ac-strikebtn { pointer-events: auto; background: #2a1408; border-color: #ff9a3a; color: #ffd6a0; font-weight: 600; min-height: 32px; }
+.ac-row2 .ac-strikebtn.ready { box-shadow: 0 0 12px rgba(255, 154, 58, 0.55); }
+.shiplines { margin: 0; padding-left: 18px; color: var(--text); font-size: 14px; display: flex; flex-direction: column; gap: 3px; }
+.ac-modal button small, .gr-modal button small { display: block; font-size: 12px; font-weight: 400; opacity: .85; }
+.ac-modal button small.why { color: #ffc2ba; }

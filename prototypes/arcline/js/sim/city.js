@@ -9,6 +9,7 @@ import { isFlat } from './terrain.js';
 import { addLot, reindexLots } from './build.js';
 import { ZONE, RAW, REFINED } from './region.js';
 import { rng } from '../../../../citykit/js/kit/rng.js';
+import { cutTraffic, transitLandValue, transitUpkeep } from './transit.js';
 
 const ZKEY = { 1: 'R', 2: 'C', 3: 'I' };
 
@@ -161,6 +162,7 @@ export function monthBudget(r) {
     buildings: r.lots.reduce((s, l) => s + (l.upkeep || 0), 0), roads: roadUp, walls: wallUp,
     turrets: r.turrets.reduce((s, t) => s + (t.upkeep || 0), 0),
     loans: r.loans.reduce((s, l) => s + l.amount * (T.loanInterest ?? 0.04) / 12 + l.amount / l.months, 0),
+    transit: transitUpkeep(r),
   };
   const inTotal = income.R + income.C + income.I, outTotal = Object.values(upkeep).reduce((a, b) => a + b, 0);
   return { income, upkeep, inTotal, outTotal, net: inTotal - outTotal };
@@ -221,12 +223,12 @@ function dayTick(r, day) {
   for (const k of [...RAW, ...REFINED]) r.rates[k] = r.rates[k] * 0.9 + made[k] * 0.1;
   r.rates.money = r.rates.money * 0.9 + (shut ? b.inTotal / 30 : net) * 0.1;
   if (day % 30 === 0) monthTick(r, R);
-  else if (day % 3 === 0) { solveLandValue(r); grow(r, R); }
+  else if (day % 3 === 0) { solveLandValue(r); transitLandValue(r); grow(r, R); }
   checkMilestone(r);
 }
 function monthTick(r, R) {
-  solveTraffic(r, cat().roads);
-  solveLandValue(r);
+  solveTraffic(r, cat().roads); cutTraffic(r);
+  solveLandValue(r); transitLandValue(r);
   grow(r, R);
   // births (once the city is settled)
   if (r.people.total >= (T.birthsFrom ?? 500)) { const born = Math.round(r.people.total * (T.birthsPerMonth ?? 0.003)); r.people.arriving += born; r.people.born += born; }

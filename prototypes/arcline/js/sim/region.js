@@ -34,7 +34,7 @@ export function newRegion(world, wr) {
 /** Found the city: the Colony Core lands at (x, z) (top-left of its 3×3), nests near it are cleared, money given. */
 export function found(region, x, z) {
   const R = rng(region.seed + 17);
-  region.founded = true; region.core = { x, z };
+  region.founded = true; region.core = { x, z }; region.foundedDay = region.day;
   region.money = T.foundingMoney;
   region.people.arriving = T.foundingSettlers;
   // nests too close to the landing are gone (the drop scares them off): a fair start (lessons rule 39)

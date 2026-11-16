@@ -4,3 +4,4 @@ import './buildings2.js';
 import './defence.js';
 import './creatures.js';
 import './vehicles.js';
+import './transit.js';

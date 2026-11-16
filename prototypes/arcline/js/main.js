@@ -14,6 +14,7 @@ import { isFlat } from './sim/terrain.js';
 import * as B from './sim/build.js';
 import { MapView, LEVEL } from './render/map.js';
 import { Sprites } from './render/sprites.js';
+import { Traffic } from './render/traffic.js';
 import { toWorld, toScreen } from '../../../citykit/js/iso.js';
 import { Horde, KINDS } from '../../../citykit/js/world/horde.js';
 import { Defence, TURRETS } from '../../../citykit/js/world/defence.js';
@@ -25,6 +26,7 @@ import * as snd from '../../../citykit/js/world/sound.js';
 import { $, el, btn, toast, banner, sheet, topSheet, closeTopSheet } from './ui/dom.js';
 import { buildHud, updateHud, openTray, showInfo, budgetSheet, money, dateText } from './ui/hud.js';
 import { toolDefs, plan, apply } from './ui/tools.js';
+import { updateGuide } from './ui/guide.js';
 
 export const BUILD = '2026-11-16.1';
 const STEP = 1 / 30;
@@ -44,6 +46,7 @@ const sprites = new Sprites({ scale: 2 });
 const view = new MapView($('#map'), sprites);
 const fx = new Fx({ phone: matchMedia('(max-width: 700px)').matches });
 const weather = new Weather({ onThunder: p => snd.play('thunder', { pan: p, gain: 0.7 }) });
+const traffic = new Traffic();
 tunePanel({ game: 'arcline', tuning });
 
 // optional modules from the parallel build (each guarded so the game runs without them)
@@ -65,14 +68,20 @@ fx.shakeScale = app.settings.shake ? 1 : 0;
 // ------------------------------------------------------------------ playing a region
 app.playRegion = async (worldSave, regionId) => {
   app.worldSave = worldSave; app.world = worldSave.world; app.regionId = regionId;
+  app.pressure = worldSave.meta?.pressure ?? 1;
   const wr = app.world.regions[regionId];
   const saved = worldSave.regions?.[regionId];
+  for (const [id, sv] of Object.entries(worldSave.regions || {})) if (sv?.founded && app.world.regions[id]) app.world.regions[id].city = { name: sv.name, people: sv.people?.total || 0 };
   app.r = saved ? loadRegion(saved) : newRegion(app.world, wr);
-  if (saved && opt.away && app.r.lastActive) { /* the world screen already showed the away summary */ }
+  app.r.pressureMul = app.pressure;   // the world's Calm / Normal / Fierce choice
+  let away = null;
+  if (saved && opt.away?.awayCatchUp && app.r.lastActive && app.r.founded) { opt.away.awayCatchUp(app.r, (Date.now() - app.r.lastActive) / 1000); away = opt.away.awaySummary(app.r); opt.away.clearAway(app.r); }
   enterCity();
+  if (away?.length) sheet('While you were away', (m, close) => { m.append(el('ul', { class: 'shiplines' }, ...away.map(t => el('li', {}, t))), btn('Back to the city', close, 'primary')); });
 };
 function enterCity() {
   const r = app.r;
+  opt.screens?.leaveScreens?.();
   app.mode = 'city'; app.root.querySelectorAll('.screen').forEach(s => s.hidden = true); $('#city').hidden = false;
   view.setRegion(r);
   buildHud(app);
@@ -101,20 +110,22 @@ function foundAt(x, z) {
   // a short street out of the core so the first homes have somewhere to go
   app.founding = false;
   view.ghost = null;
-  podRain(x + 1.5, z + 1.5, 14, 2.4);
+  setupBattle();
+  if (opt.ships?.foundingDrop) landPods(opt.ships.foundingDrop(r)); else podRain(x + 1.5, z + 1.5, 14, 2.4);
+  if (app.world) app.world.regions[app.regionId].city = { name: r.name, people: 0 };
   banner('Landfall', `${r.name} is founded. Lay roads and zone homes for the settlers.`, 3500);
   r.log.push({ day: r.day, text: 'Landfall: the Colony Core is down.' });
-  setupBattle(); autosave();
+  autosave();
 }
 
 // ------------------------------------------------------------------ battle (creatures + turrets)
 function setupBattle() {
   const r = app.r;
-  const grid = opt.nests?.gridFromRegion ? opt.nests.gridFromRegion(r) : simpleGrid(r);
+  const grid = opt.nests?.makeField ? opt.nests.makeField(r) : simpleGrid(r);
   const handlers = battleFx({ fx, pan: (x, z) => (view.G(x, z).sx / Math.max(1, view.W)) * 2 - 1, onScreen: (x, z) => view._near(x, z, 0), deathSprite: c => deathSprite(c) });
   const horde = new Horde(grid, {
     onKill: (c, from) => handlers.onKill(c, from),
-    onWallBroken: (x, z) => { handlers.onWallBroken(x, z); syncWallBroken(x, z); },
+    onWallBroken: (x, z) => { handlers.onWallBroken(x, z); app.sim && (app.sim.fieldDirty = true); },
   });
   const defence = new Defence(horde, {
     muzzle: t => {
@@ -124,7 +135,7 @@ function setupBattle() {
     onFire: (t, kind, d) => handlers.onFire(t, kind, d),
     onImpact: (kind, d) => handlers.onImpact(kind, d),
   });
-  app.sim = { grid, horde, defence, handlers, strikes: [], pods: [], vehicles: [], spawnClock: 0 };
+  app.sim = { grid, horde, defence, handlers, strikes: [], pods: [], vehicles: [], spawnClock: 0, syncT: 0 };
   syncTurrets();
 }
 /** Fallback path map until nests.js lands: water blocks, walls chewable, the city is the goal. */
@@ -149,7 +160,7 @@ function syncWallBroken(x, z) { const r = app.r, i = z * r.size + x; r.tiles.wal
 function goalTiles() { const r = app.r; return r.core ? [[r.core.x + 1, r.core.z + 1]] : []; }
 /** After the player builds: copy walls/buildings into the path map and re-solve. */
 function syncGrid() {
-  if (opt.nests?.syncGrid) { opt.nests.syncGrid(app.r, app.sim.grid); return; }
+  if (opt.nests?.makeField) { const g = opt.nests.makeField(app.r); app.sim.grid = g; app.sim.horde.grid = g; return; }
   const r = app.r, g = app.sim.grid, N = r.size;
   for (let i = 0; i < N * N; i++) {
     const x = i % N, z = (i / N) | 0;
@@ -182,7 +193,7 @@ function updateStrikes(dt) {
   for (const s of app.sim.strikes) {
     s.age += dt; const k = Math.min(1, s.age / s.fall);
     fx.light(s.x, s.z, 1 + 3 * k * k, 0.05, '#ff9a3a', 0.4 + k * 0.6);
-    if (s.age >= s.fall && !s.done) { s.done = true; const res = app.sim.handlers.strike(app.sim.horde, s.x, s.z, { radius: T.strikeRadius, damage: T.strikeDamage }); app.hitStop = 0.07; if (res.killed) toast(`Orbital strike: ${fmt(res.killed)} creatures destroyed.`, 'good'); opt.nests?.damageNests?.(app.r, s.x, s.z, T.strikeRadius, 1); }
+    if (s.age >= s.fall && !s.done) { s.done = true; const res = app.sim.handlers.strike(app.sim.horde, s.x, s.z, { radius: s.radius || T.strikeRadius, damage: s.damage || T.strikeDamage, apply: opt.ships?.strikeImpact ? () => opt.ships.strikeImpact(app.r, app.sim.horde, s) : null }); app.hitStop = 0.07; toast(`Orbital strike: ${fmt(res.killed || 0)} creatures destroyed${res.cleared?.length ? `, ${res.cleared.length} nest${res.cleared.length > 1 ? 's' : ''} gone` : ''}.`, 'good'); }
   }
   app.sim.strikes = app.sim.strikes.filter(s => !s.done);
 }
@@ -190,7 +201,7 @@ function drawStrikes(ctx) {
   for (const s of app.sim.strikes) {
     const k = Math.min(1, s.age / s.fall), e = k * k, g = view.G(s.x, s.z);
     const sx = g.sx + (1 - e) * view.W * 0.12, sy = g.sy - (1 - e) * view.H * 0.7;
-    const rr = T.strikeRadius * 32 * view.cam.zoom;
+    const rr = (s.radius || T.strikeRadius) * 32 * view.cam.zoom;
     ctx.save(); ctx.setLineDash([8, 6]); ctx.lineDashOffset = -performance.now() / 40;
     ctx.strokeStyle = `rgba(255,${120 - k * 80},60,${0.4 + k * 0.5})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(g.sx, g.sy, rr * (1 - k * 0.6), rr * (1 - k * 0.6) / 2, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,200,120,0.35)'; ctx.beginPath(); ctx.ellipse(g.sx, g.sy, rr, rr / 2, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
@@ -223,12 +234,13 @@ function cityFrame(real) {
   }
   if (r.dirty === false && app._lastLots !== r.lots.length) { app._lastLots = r.lots.length; }
   updatePods(real); updateStrikes(real);
+  if (app.speed > 0 && !app.founding) traffic.update(r, real * Math.min(2, app.speed));
   fx.update(real);
   const nt = night();
   if (app.settings.weather) weather.update(real, view.W, view.H, nt); else weather.update(real, view.W, view.H, 0);
   sprites.work(sprites.queue.length > 40 ? 14 : 6);
-  view.draw({ night: nt, fx, weather: app.settings.weather ? weather : null, horde: S.horde, defence: S.defence, alpha: app.acc / STEP, pods: S.pods, strikeDraw: drawStrikes });
-  if ((app._hudT = (app._hudT || 0) + real) > 0.2) { app._hudT = 0; updateHud(app); }
+  view.draw({ night: nt, fx, weather: app.settings.weather ? weather : null, horde: S.horde, defence: S.defence, alpha: app.acc / STEP, pods: S.pods, vehicles: app.settings.effects === 'light' ? traffic.list.slice(0, 20) : traffic.list, strikeDraw: drawStrikes });
+  if ((app._hudT = (app._hudT || 0) + real) > 0.2) { app._hudT = 0; updateHud(app); if ((app._guideT = (app._guideT || 0) + 1) % 5 === 0) updateGuide(app); }
 }
 function onNewDay(day) {
   const r = app.r;
@@ -242,18 +254,72 @@ function onNewDay(day) {
   if (day % 30 === 0) autosave();
   // ships + nests (modules from the parallel build)
   if (opt.ships?.shipsTick) for (const ev of opt.ships.shipsTick(r, 1) || []) onShipEvent(ev);
-  if (opt.transit?.monthTick && day % 30 === 0) opt.transit.monthTick(r, app.world, app.worldSave);
+  if (opt.nests?.siegeNests) for (const n of opt.nests.siegeNests(r, 1) || []) toast('A nest near your turrets was destroyed.', 'good');
+  if (opt.transit?.transitMonth && day % 30 === 0 && app.world) { const a = opt.transit.transitMonth(app.world, r, o => !!o.city); if (a?.people) toast(`${fmt(a.people)} people came over from your other cities.`, 'good'); }
 }
 function spawnTick(dt) {
-  if (!opt.nests?.spawnTick) return;
-  for (const s of opt.nests.spawnTick(app.r, dt / (T.dayLengthSec || 6), night()) || []) {
-    if (s.kind === 'announce') { toast(s.text || 'A big swarm is gathering.', 'bad'); app.alert = { text: s.text, until: performance.now() + 8000 }; continue; }
-    app.sim.horde.spawn(s.kind, s.x + 0.5, s.z + 0.5);
+  const N = opt.nests; if (!N?.nestsTick) return;
+  const S = app.sim, days = dt / (T.dayLengthSec || 6);
+  const res = N.nestsTick(app.r, days, { field: S.grid, alive: S.horde.list.length });
+  for (const sp of res.spawns || []) S.horde.spawn(sp.kind, sp.x + 0.5, sp.z + 0.5);
+  for (const ev of res.events || []) {
+    if (ev.type === 'swarm-warning') { app.alert = { text: ev.text || `A swarm is coming from the ${ev.dir}`, until: performance.now() + Math.max(6, ev.inSec || 10) * 1000 }; banner('Swarm incoming', ev.text || `From the ${ev.dir}`, 2600); snd.play('quake.rumble', { gain: 0.35, pitch: 1.4 }); }
+    else if (ev.type === 'calm-over') toast(ev.text || 'The wildlife has noticed the colony.', 'bad');
+    else if (ev.type === 'nest-spread') app.r.log.push({ day: app.r.day, text: ev.text || 'A new nest has appeared.' });
+  }
+  // what the creatures broke: copy back into the city about once a second
+  if ((S.syncT += dt) >= 1 || S.fieldDirty) {
+    S.syncT = 0; S.fieldDirty = false;
+    const out = N.syncField(app.r, S.grid);
+    for (const ev of out.events || []) {
+      if (ev.type === 'turret-wrecked') toast('A turret was wrecked.', 'bad');
+      else if (ev.type === 'building-wrecked') toast(`${ev.name || 'A building'} was wrecked.`, 'bad');
+      else if (ev.type === 'core-hit') { app.alert = { text: 'The Colony Core is under attack!', until: performance.now() + 5000 }; }
+    }
+    if (out.changed) { app.r.dirty = true; syncTurrets(); syncGrid(); }
   }
 }
 function onShipEvent(ev) {
-  if (ev.kind === 'arrive' || ev.type === 'arrive') toast(ev.text || 'A ship is passing overhead.', '');
-  if (ev.kind === 'landing' || ev.type === 'landing') podRain(ev.x + 0.5, ev.z + 0.5, Math.min(16, Math.ceil((ev.count || 10) / 4)), ev.onPad ? 0.6 : 3);
+  if (ev.type === 'ship-arrived') { const v = opt.ships.shipView(app.r, ev.ship); toast(`${v.kindName}: ${v.name} is passing overhead.`); snd.play('spell.arcane.impact', { gain: 0.25, pitch: 1.4 }); }
+  else if (ev.type === 'comms-online') toast('Comms Array online: you can hear passing ships now.', 'good');
+  else if (ev.type === 'comms-offline') toast('Comms Array has no power: ships can\'t reach you.', 'bad');
+  else if (ev.type === 'landing' || ev.type === 'founding') landPods(ev);
+  drawSky();
+}
+function landPods(ev) {
+  for (const p of ev.pods || [{ x: ev.x, z: ev.z, count: ev.count, delay: 0 }]) app.sim.pods.push({ x: p.x + 0.5, z: p.z + 0.5, age: -(p.delay || 0), fall: 1.4 + Math.random() * 0.4 });
+}
+/** The ships strip at the top of the map: each ship overhead with its kind and time left; tap to answer it. */
+function drawSky() {
+  const box = $('#h-sky'); if (!box || !opt.ships?.commsView) return;
+  const cv = opt.ships.commsView(app.r);
+  box.replaceChildren(...cv.ships.map(v => {
+    const b = btn('', () => shipSheet(v.id), 'ac-ship ' + v.kind, { 'data-tip': v.text });
+    b.append(el('span', { class: 'k' }, v.kindName), el('b', {}, v.name), el('span', { class: 'bar' }, el('i', { style: `width:${Math.round((1 - v.progress) * 100)}%` })));
+    return b;
+  }));
+  const st = cv.strikes, sb = $('#h-strike');
+  if (sb) { sb.hidden = !(st.charges > 0 || st.lance); sb.querySelector('b').textContent = st.lance ? (st.lance.ready ? 'Lance ready' : `${fmt(st.charges)}`) : fmt(st.charges); sb.classList.toggle('ready', st.ready); }
+}
+function shipSheet(id) {
+  const sh = app.r.ships.passing.find(s => s.id === id); if (!sh) { toast('That ship has moved on.'); drawSky(); return; }
+  const v = opt.ships.shipView(app.r, sh);
+  sheet(v.name, (m, close) => {
+    m.append(el('p', { class: 'dim' }, `${v.kindName} · leaves in ${fmt(v.secondsLeft)} s`), el('p', {}, v.text), el('ul', { class: 'shiplines' }, ...v.lines.map(t => el('li', {}, t))));
+    for (const c of v.choices) {
+      const b = btn('', () => {
+        const res = opt.ships.answer(app.r, id, c.choice);
+        close();
+        if (!res.ok) { toast(res.why || 'Can\'t do that', 'bad'); return; }
+        if (res.text) toast(res.text, 'good');
+        for (const ev of res.events || []) onShipEvent(ev);
+        drawSky(); updateHud(app);
+      }, c.choice === 'refuse' ? '' : 'primary', { disabled: c.ok ? null : true });
+      b.append(el('span', {}, c.label), c.cost ? el('small', { class: 'cost' }, c.cost) : null, !c.ok && c.why ? el('small', { class: 'why' }, c.why) : null);
+      if (c.blurb) b.dataset.tip = c.blurb;
+      m.append(b);
+    }
+  });
 }
 app.alertText = () => app.alert && performance.now() < app.alert.until ? app.alert.text : (app.r?.shutdown ? 'Out of money: services are off' : app.r?.people.arriving > 0 && census(app.r).homes <= app.r.people.total ? `${fmt(app.r.people.arriving)} settlers need homes — zone more` : null);
 
@@ -272,7 +338,7 @@ app.setOverlay = id => { app.overlay = id; view.overlay = id; document.querySele
 app.setSpeed = s => { app.speed = s; updateHud(app); };
 app.bulldozeLot = lot => { const res = B.bulldoze(app.r, [[lot.x, lot.z]]); if (res.ok) { afterBuild(); showInfo(app, null); toast('Cleared.'); } else toast(res.why, 'bad'); };
 app.thumb = (canvas, t) => {
-  const e = t.entry; const id = e?.recipe || (t.level ? null : null); if (!id) { const c = canvas.getContext('2d'); c.fillStyle = t.color || '#556'; c.fillRect(20, 20, 56, 32); return; }
+  const e = t.entry; const id = e?.recipe; if (!id || !sprites.has(id)) { const c = canvas.getContext('2d'); c.fillStyle = t.color || '#556'; c.fillRect(20, 20, 56, 32); return; }
   const draw = () => { const pair = sprites.building(id, { ...(e.params || {}), seed: 1 }, 0, true); if (!pair) return requestAnimationFrame(draw); if (pair.failed) return; const c = canvas.getContext('2d'); const s = Math.min(canvas.width / pair.w, canvas.height / pair.h) * 0.92; c.clearRect(0, 0, canvas.width, canvas.height); c.drawImage(pair.day, (canvas.width - pair.w * s) / 2, (canvas.height - pair.h * s) / 2, pair.w * s, pair.h * s); };
   draw();
 };
@@ -301,7 +367,7 @@ cv.addEventListener('pointermove', e => {
 const up = e => {
   const tap = moved < 8 && ptrs.size === 1;
   if (app.founding && tap) { const p = view.pick(e.offsetX, e.offsetY); if (p) foundAt(p[0] - 1, p[1] - 1); }
-  else if (app.aiming && tap) { const p = view.pick(e.offsetX, e.offsetY); if (p) { app.aiming = false; useStrikeAt(p[2], p[3]); } }
+  else if (app.aiming && tap) { const p = view.pick(e.offsetX, e.offsetY); if (p) { app.strikeSource = app.aiming; app.aiming = false; useStrikeAt(p[2], p[3]); } }
   else if (app.drag) { const res = apply(app.r, app.tools[app.tool], app.drag.a, app.drag.b); if (res.ok) { afterBuild(); snd.play('fragment.crash.small', { gain: 0.15, pitch: 1.6 }); if (res.cost) toast(`${money(-res.cost)}`, ''); } else if (res.why) toast(res.why, 'bad'); app.drag = null; refreshGhost(); }
   else if (tap && app.tool === 'query') { const p = view.pick(e.offsetX, e.offsetY); if (p) { const li = app.r.tiles.lot[p[1] * app.r.size + p[0]]; app.selected = li >= 0 ? app.r.lots[li] : null; showInfo(app, app.selected); } }
   ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) pan = null;
@@ -324,7 +390,7 @@ const KEYS = {
   KeyA: () => nudge(-1, 0), ArrowLeft: () => nudge(-1, 0), KeyD: () => nudge(1, 0), ArrowRight: () => nudge(1, 0),
   KeyQ: () => { view.cam.rot = (view.cam.rot + 3) & 3; }, KeyE: () => { view.cam.rot = (view.cam.rot + 1) & 3; },
   Space: () => app.setSpeed(app.speed ? 0 : 1), Digit1: () => app.setSpeed(1), Digit2: () => app.setSpeed(2), Digit3: () => app.setSpeed(4),
-  KeyB: () => budgetSheet(app), KeyR: () => openTray(app, 'roads'), KeyZ: () => openTray(app, 'zones'), KeyX: () => app.setTool('bulldoze'),
+  KeyB: () => budgetSheet(app), KeyF: () => app.armStrike(), KeyR: () => openTray(app, 'roads'), KeyZ: () => openTray(app, 'zones'), KeyX: () => app.setTool('bulldoze'),
   Equal: () => { view.cam.zoom = clamp(view.cam.zoom * 1.2, 0.35, 3); }, Minus: () => { view.cam.zoom = clamp(view.cam.zoom / 1.2, 0.35, 3); },
   Escape: () => { if (closeTopSheet()) return; if (app.aiming) { app.aiming = false; return; } if (app.tool !== 'query') { app.setTool('query'); return; } $('#h-tray') && ($('#h-tray').hidden = true); app.openMenu(); },
 };
@@ -332,8 +398,18 @@ function nudge(sx, sy) { const step = 120 / view.cam.zoom, [dx, dz] = toWorld(sx
 addEventListener('keydown', e => { if (app.mode !== 'city' || e.target.matches('input,textarea,select')) return; const f = KEYS[e.code]; if (f) { e.preventDefault(); f(); } });
 
 // ------------------------------------------------------------------ orbital strikes (charges bought from warships; the Lance)
-app.armStrike = () => { if (!(opt.ships?.strikeReady?.(app.r))) { toast('No strike charges — buy them from a warship passing overhead.', 'bad'); return; } app.aiming = true; toast('Tap where the strike should land.'); };
-function useStrikeAt(x, z) { if (opt.ships?.useStrike?.(app.r) === false) return; app.castStrike(x, z); }
+app.armStrike = () => {
+  const st = opt.ships?.strikeReady?.(app.r);
+  if (!st?.ready) { toast(st?.lance?.why || 'No strike charges — buy them from a warship passing overhead.', 'bad'); return; }
+  app.aiming = st.charges > 0 ? 'charge' : 'lance'; toast('Tap where the strike should land. Esc cancels.');
+};
+function useStrikeAt(x, z) {
+  const res = opt.ships.useStrike(app.r, x, z, app.strikeSource || 'charge');
+  if (!res.ok) { toast(res.why, 'bad'); return; }
+  app.sim.strikes.push({ ...res.strike, age: 0, fall: res.strike.fallSec });
+  snd.play('meteor.fall', { pan: (view.G(x, z).sx / view.W) * 2 - 1, gain: 0.9, delay: Math.max(0, res.strike.fallSec - 2.15) });
+  drawSky();
+}
 
 // ------------------------------------------------------------------ menu, saving
 app.openMenu = () => {
@@ -343,18 +419,24 @@ app.openMenu = () => {
       btn('Save now', () => { autosave(true); close(); }),
       btn('Budget', () => { close(); budgetSheet(app); }),
       btn('Back to the world map', () => { close(); leaveCity(); }),
-      btn('Settings', () => { close(); opt.screens?.settingsSheet ? opt.screens.settingsSheet(app) : toast('Settings are on the title screen.'); }),
-      btn("What's new", () => { close(); app.news?.open?.(); }),
-      btn('Report a bug', () => { close(); opt.screens?.reportSheet ? opt.screens.reportSheet(app) : toast('Reports are on the title screen.'); }),
-      btn('Quit to title', () => { close(); leaveCity(); opt.screens?.showTitle?.(app); }),
+      btn('Settings', () => { close(); opt.screens?.openSettings?.(app); }),
+      btn("What's new", () => { close(); opt.screens?.openWhatsNew ? opt.screens.openWhatsNew(app) : app.news?.open?.(); }),
+      btn('Report a bug', () => { close(); opt.screens?.openReport?.(app); }),
+      btn('Credits', () => { close(); opt.screens?.openCredits?.(app); }),
+      btn('Quit to title', () => { close(); leaveCity('title'); }),
     );
   });
 };
 async function autosave(say = false) {
   if (!app.r || !opt.save?.saveRegionTo || !app.worldSave) return;
-  try { app.r.lastActive = Date.now(); await opt.save.saveRegionTo(app.worldSave.meta?.id ?? app.worldSave.id, app.r); if (say) toast('Saved.', 'good'); } catch (e) { console.warn('[arcline] save failed', e); if (say) toast('Could not save — the browser storage may be full.', 'bad'); }
+  try { app.r.lastActive = Date.now(); const res = await opt.save.saveRegionTo(app.worldSave.meta?.id ?? app.worldSave.id, app.r); if (res && res.ok === false) throw new Error(res.reason); if (say) toast('Saved.', 'good'); } catch (e) { console.warn('[arcline] save failed', e); toast(e?.message === 'full' ? 'Could not save: the browser storage is full. Delete an old world from Load world.' : 'Could not save this time.', 'bad'); }
 }
-async function leaveCity() { await autosave(); app.mode = 'world'; $('#city').hidden = true; if (opt.screens?.showWorldMap && app.worldSave) opt.screens.showWorldMap(app, app.worldSave); }
+async function leaveCity(to = 'map') {
+  await autosave(); app.mode = 'world'; $('#city').hidden = true; app.sim = null;
+  if (to === 'title') { opt.screens?.showTitle?.(app); return; }
+  const id = app.worldSave?.meta?.id; const ws = id && opt.save?.loadWorld ? await opt.save.loadWorld(id) : app.worldSave;
+  if (opt.screens?.showWorldMap && ws) opt.screens.showWorldMap(app, ws, { focus: app.regionId }); else opt.screens?.showTitle?.(app);
+}
 addEventListener('visibilitychange', () => { if (document.hidden && app.mode === 'city') autosave(); });
 
 // ------------------------------------------------------------------ loop
@@ -373,7 +455,7 @@ window.gameEye = {
   state() {
     const r = app.r;
     return { mode: app.mode, build: BUILD, founding: !!app.founding, tool: app.tool, speed: app.speed, region: r ? { name: r.name, size: r.size, day: Math.floor(r.day), people: r.people.total, waiting: r.people.arriving, money: Math.round(r.money), lots: r.lots.length, milestone: r.milestone, turrets: r.turrets.length } : null,
-      creatures: app.sim?.horde.list.length ?? 0, cam: { ...view.cam }, baking: sprites.queue.length };
+      creatures: app.sim?.horde.list.length ?? 0, cam: { ...view.cam }, baking: sprites.queue.length, screens: opt.screens?.screenState?.() ?? null };
   },
   view, sprites, B, foundAt, setupBattle, afterBuild, podRain,
 };
@@ -383,6 +465,8 @@ const extras = Promise.allSettled([
   import('../../../shared/whats-new.js').then(({ createWhatsNew }) => { app.news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'arcline', title: "What's new" }); }),
 ]);
 await extras;
+app.padBusy = () => app.mode === 'city' && !topSheet();
+app.build = BUILD;
 app.mode = 'title';
 if (opt.screens?.showTitle && !new URLSearchParams(location.search).has('dev')) opt.screens.showTitle(app);
 else devStart();

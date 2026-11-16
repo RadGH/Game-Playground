@@ -10,6 +10,7 @@ import { BIOMES } from '../sim/world.js';
 import { MAX } from '../sim/terrain.js';
 import { ZONE } from '../sim/region.js';
 import { pylonPlan, bridgeDecks } from '../sim/networks.js';
+import { streetPlan } from './street.js';
 import { CELL, regionAt } from '../sim/world.js';
 import { PYLON } from '../../../../citykit/js/kit/power.js';
 import { PX_PER_HEIGHT } from '../../../../citykit/js/iso.js';
@@ -148,6 +149,9 @@ export class MapView {
       let best = -Infinity; for (const [ox, oz] of [[0, 0], [l.w, 0], [0, l.d], [l.w, l.d]]) best = Math.max(best, this.depth(l.x + ox, l.z + oz));
       items.push({ d: best - 0.5, draw: () => this._lot(ctx, l, night) });
     }
+    // street lights and neon signs (report #71): models from citykit street.js, placed by render/street.js
+    if (zoom >= 0.45) for (const s of streetPlan(r)) { if (!this._near(s.x, s.z, 2)) continue; if (s.id === 'st-lamp' && zoom < 0.6 && !s.params.kind) { if (night > 0.4) items.push({ d: -1e9, draw: () => this._lampPool(ctx, s, night) }); continue; } items.push({ d: this.depth(s.x, s.z) + 0.02, draw: () => this._street(ctx, s, night) }); }
+    else if (night > 0.4) for (const s of streetPlan(r)) { if (s.id === 'st-lamp' && this._near(s.x, s.z, 1)) items.push({ d: -1e9, draw: () => this._lampPool(ctx, s, night) }); }
     this._walls(items, night);
     // ghosts of what creatures destroyed: tap to rebuild (report #73)
     for (const g of r.ghosts || []) { if (!this._near(g.x + g.w / 2, g.z + g.d / 2, Math.max(g.w, g.d) + 4)) continue; let best = -Infinity; for (const [ox, oz] of [[0, 0], [g.w, 0], [0, g.d], [g.w, g.d]]) best = Math.max(best, this.depth(g.x + ox, g.z + oz)); items.push({ d: best - 0.5, draw: () => this._ghost(ctx, g, night) }); }
@@ -252,8 +256,21 @@ export class MapView {
       ctx.lineWidth = Math.max(1, (level === 1 ? 1 : 1.6) * this.cam.zoom); ctx.setLineDash(level === 1 ? [4 * this.cam.zoom, 5 * this.cam.zoom] : []);
       ctx.beginPath(); ctx.moveTo(p.sx, p.sy); ctx.lineTo(q.sx, q.sy); ctx.stroke(); ctx.setLineDash([]);
     }
-    // street lights glow at night
-    if (night > 0.4 && (x * 3 + z) % 4 === 0) { const g = this.P(x + 0.12, z + 0.12, lvl); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.8, (night - 0.4) * 1.4); const s = 7 * this.cam.zoom; const gr = ctx.createRadialGradient(g.sx, g.sy, 0, g.sx, g.sy, s); gr.addColorStop(0, 'rgba(255,214,140,0.9)'); gr.addColorStop(0.25, 'rgba(255,190,110,0.35)'); gr.addColorStop(1, 'rgba(255,170,90,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(g.sx, g.sy, s, s * 0.55, 0, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
+  /** A street light or neon sign: the baked model (lights at night through composite), and under a lamp a warm pool
+   *  of light on the road once it's dark. */
+  _street(ctx, s, night) {
+    if (s.id === 'st-lamp' && night > 0.4) this._lampPool(ctx, s, night);
+    const pair = this.sprites.building(s.id, s.params, (this.cam.rot + s.turn) & 3); if (!pair || pair.failed) return;
+    const g = this.G(s.x, s.z); composite(ctx, pair, g.sx, g.sy, night, this.cam.zoom / this.sprites.scale);
+  }
+  _lampPool(ctx, s, night) {
+    // one pre-drawn warm glow, stretched into the ground ellipse (cheap: no gradient made per lamp per frame)
+    const pool = this._poolImg ??= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,220,150,0.85)'); gr.addColorStop(0.3, 'rgba(255,196,120,0.32)'); gr.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; })();
+    const zm = this.cam.zoom, rr = 15 * zm;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.75, (night - 0.4) * 1.3);
+    for (const k of s.params.kind ? [1, -1] : [1]) { const g = this.G(s.x + s.arm[0] * 0.19 * k, s.z + s.arm[1] * 0.19 * k); ctx.drawImage(pool, g.sx - rr, g.sy - rr * 0.55, rr * 2, rr * 1.1); }
     ctx.restore();
   }
   _overlayTile(ctx, i, c, hw, hh) {

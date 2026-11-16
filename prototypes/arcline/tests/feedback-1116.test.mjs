@@ -5,6 +5,7 @@
 //   #85 income per day (the actual pay-out), #79 the day bar's progress to it
 //   #84 zoned buildings show how close they are to levelling up and what they need — and actually do level up
 //   #80 power / water warnings near and over the limit
+//   #71 street lights along the roads and neon signs at the shops
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startCity, freshTuning } from './arcline-setup.mjs';
@@ -21,6 +22,7 @@ import { summarize } from '../js/save.js';
 import { utilityStatus, limitLevel, demandInfo } from '../js/sim/advice.js';
 import { rng } from '../../../citykit/js/kit/rng.js';
 import { cat } from '../js/sim/catalog.js';
+import { streetPlan, LAMP_EVERY } from '../js/render/street.js';
 
 // ------------------------------------------------------------------ #75
 test('#75 traffic belongs to one region: switching to another leaves no car from the last city', () => {
@@ -219,4 +221,41 @@ test('#80 power and water: ok under 85% use, near from 85%, over past 100%, with
   assert.ok(water.builds.some(b => b.id === 'svc-water'), 'suggests a Water Pump');
   const dm = demandInfo(r);
   for (const z of ['R', 'C', 'I']) { assert.ok(dm[z].reasons.length >= 1, `${z} has a reason`); assert.ok(Number.isFinite(dm[z].value)); }
+});
+
+// ------------------------------------------------------------------ #71
+test('#71 street lights every few tiles on straight roads (none on crossings or corners), arms over the road; signs at the shops', () => {
+  freshTuning();
+  const { r, x0, z0 } = startCity();
+  const N = r.size;
+  assert.ok(buildRoad(r, lineTiles(x0 + 12, z0 + 4, x0 + 12, z0 + 20)).ok);   // a side street south off the main road
+  // a shop beside the side street
+  const t1 = cat().zones.C.find(t => t.tier === 1);
+  assert.ok(paintZone(r, rectTiles(x0 + 13, z0 + 8, x0 + 13, z0 + 8), ZONE.C).ok);
+  const shops = [];
+  for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) { const lot = addLot(r, { n: seed, id: 'zone-C-1', kind: 'zoned', zone: 'C', tier: 1, x: x0 + 13, z: z0 + 4 + seed * 2, w: 1, d: 1, face: 1, recipe: t1.recipe, params: { seed }, people: 0, jobs: 6, power: -1, built: 0 }); shops.push(lot); }
+  r.lineRev = (r.lineRev || 0) + 1;
+  const plan = streetPlan(r), lamps = plan.filter(s => s.id === 'st-lamp'), signs = plan.filter(s => s.id === 'st-billboard');
+  assert.ok(lamps.length >= 8, `${lamps.length} lamps`);
+  for (const l of lamps) {
+    const tx = Math.floor(l.x), tz = Math.floor(l.z), i = tz * N + tx;
+    assert.ok(r.tiles.road[i], 'a lamp stands on a road tile');
+    const isR = (x, z) => r.tiles.road[z * N + x] > 0, ax = isR(tx + 1, tz) || isR(tx - 1, tz), az = isR(tx, tz + 1) || isR(tx, tz - 1);
+    assert.notEqual(ax, az, `no lamp on a crossing or corner (${tx},${tz})`);
+    assert.equal((ax ? tx : tz) % LAMP_EVERY, 0, 'spaced along the road');
+    // the arm reaches back toward the middle of the road
+    const toMid = [tx + 0.5 - l.x, tz + 0.5 - l.z];
+    if (!l.params.kind) assert.ok(toMid[0] * l.arm[0] + toMid[1] * l.arm[1] > 0.3, 'arm over the road');
+    assert.equal([[1, 0], [0, 1], [-1, 0], [0, -1]][l.turn].join(), l.arm.join(), 'the model turn matches the arm');
+  }
+  assert.ok(signs.length >= 3 && signs.length <= shops.length, `${signs.length} signs for ${shops.length} shops (most, not all)`);
+  for (const s of signs) {
+    const i = Math.floor(s.z) * N + Math.floor(s.x);
+    assert.ok(r.tiles.road[i], 'a sign stands on the pavement of a road');
+    assert.ok(shops.some(l => Math.abs(l.x + 0.5 - s.x) <= 1.05 && Math.abs(l.z + 0.5 - s.z) <= 1.05), 'beside its shop');
+    const lampHere = lamps.find(l => Math.floor(l.x) === Math.floor(s.x) && Math.floor(l.z) === Math.floor(s.z));
+    if (lampHere) assert.ok(Math.hypot(lampHere.x - s.x, lampHere.z - s.z) > 0.5, 'the lamp keeps clear of the sign');
+  }
+  // homes and industry get no signs
+  assert.ok(signs.every(s => r.tiles.zone[Math.floor(s.z) * N + Math.floor(s.x)] !== ZONE.R));
 });

@@ -109,8 +109,10 @@ app.playRegion = async (worldSave, regionId) => {
   app.pressure = worldSave.meta?.pressure ?? 1;
   const wr = app.world.regions[regionId];
   const saved = worldSave.regions?.[regionId];
-  for (const [id, sv] of Object.entries(worldSave.regions || {})) if (sv?.founded && app.world.regions[id]) app.world.regions[id].city = { name: sv.name, people: sv.people?.total || 0 };
+  // keep each city's whole saved summary (its border roads line new neighbours up and decide road links — #74)
+  for (const [id, sv] of Object.entries(worldSave.regions || {})) if (sv?.founded && app.world.regions[id]) app.world.regions[id].city = { ...(worldSave.meta?.regions?.[id] || app.world.regions[id].city || {}), founded: true, name: sv.name, people: sv.people?.total || 0 };
   app.r = saved ? loadRegion(saved) : newRegion(app.world, wr);
+  if (!saved) transitMod.seedEdgeRoads(app.world, app.r);   // a new region starts with a road wherever a neighbour's road meets the border
   app.r.pressureMul = app.pressure;   // the world's Calm / Normal / Fierce choice
   let away = null;
   if (saved && opt.away?.awayCatchUp && app.r.lastActive && app.r.founded) { opt.away.awayCatchUp(app.r, (Date.now() - app.r.lastActive) / 1000); away = opt.away.awaySummary(app.r); opt.away.clearAway(app.r); }
@@ -311,7 +313,7 @@ function onNewDay(day) {
   if (opt.ships?.shipsTick) for (const ev of opt.ships.shipsTick(r, 1) || []) onShipEvent(ev);
   if (opt.ships) for (const ev of scheduleMod.scheduleTick(r)) onShipEvent(ev);
   if (opt.nests?.siegeNests) for (const n of opt.nests.siegeNests(r, 1)?.cleared || []) toast('A nest near your turrets was destroyed.', 'good');
-  if (opt.transit?.transitMonth && day % 30 === 0 && app.world) { const a = opt.transit.transitMonth(app.world, r, o => !!o.city); if (a?.people) toast(`${fmt(a.people)} people came over from your other cities.`, 'good'); }
+  if (opt.transit?.transitMonth && day % 30 === 0 && app.world) { const a = opt.transit.transitMonth(app.world, r, o => !!o.city?.founded); if (a?.people) toast(`${fmt(a.people)} people came over from your other cities.`, 'good'); }
 }
 function spawnTick(dt) {
   const N = opt.nests; if (!N?.nestsTick) return;
@@ -598,6 +600,7 @@ window.gameEye = {
       creatures: app.sim?.horde.list.length ?? 0, cam: { ...view.cam }, baking: sprites.queue.length, screens: opt.screens?.screenState?.() ?? null };
   },
   view, sprites, B, foundAt, setupBattle, afterBuild, podRain,
+  vehicles: () => traffic.list.length,   // tests: a new region starts with none (#75)
   audio: () => ({ mix: mix.state(), music: music?.state() ?? null }),
 };
 

@@ -8,7 +8,7 @@ import { startCity, freshTuning } from './arcline-setup.mjs';
 import { T } from '../js/sim/tuning.js';
 import { lineTiles, buildRoad } from '../js/sim/build.js';
 import { quoteTransit, buildTransit, quoteStation, placeStation, transitLines, cutTraffic, transitLandValue, transitUpkeep,
-  edgeLinks, neighbourArrivals, worldLinkPairs, linkBoost, linksFrom } from '../js/sim/transit.js';
+  edgeLinks, neighbourArrivals, worldLinkPairs, linkBoost, linksFrom, edgeRoadTiles, seedEdgeRoads, citiesLinked } from '../js/sim/transit.js';
 import { targets, appeal, immigrationRate } from '../js/sim/city.js';
 import { newRegion, found } from '../js/sim/region.js';
 import { regionAt } from '../js/sim/world.js';
@@ -63,12 +63,18 @@ function linkedPair() {
   assert.ok(buildRoad(r, lineTiles(c.x0 + 34, zEdge, N - 1, zEdge)).ok);
   return { ...c, o, zEdge };
 }
+/** The neighbour east of the pair as a saved city whose own border road meets ours (or not, meet = false). */
+const cityNextDoor = (wr, o, zEdge, meet = true) => ({ name: 'Second city', founded: true, edgeRoads: meet ? [[0, wr.wz + zEdge - o.wz, 1]] : [] });
 
-test('interstate: a city road at the edge links to a neighbouring city — none until it is founded', () => {
+test('interstate: a border road links to a neighbouring city only where its own border road meets ours (#74)', () => {
   freshTuning();
-  const { world, r, o } = linkedPair();
+  const { world, wr, r, o, zEdge } = linkedPair();
   assert.deepEqual(edgeLinks(world, r), [], 'no city next door yet');
-  o.city = { name: 'Second city' };
+  o.city = cityNextDoor(wr, o, zEdge, false);
+  assert.deepEqual(edgeLinks(world, r), [], 'a city next door but no road of theirs at the border: no link');
+  o.city = { ...cityNextDoor(wr, o, zEdge), edgeRoads: [[0, wr.wz + zEdge - o.wz + 3, 1]] };
+  assert.deepEqual(edgeLinks(world, r), [], 'their road meets the border 3 tiles away: no link');
+  o.city = cityNextDoor(wr, o, zEdge);
   const links = edgeLinks(world, r);
   assert.equal(links.length, 1); assert.equal(links[0].id, o.id); assert.equal(links[0].road, true); assert.equal(links[0].transit, false);
   const before = r.people.arriving;
@@ -81,8 +87,8 @@ test('interstate: a city road at the edge links to a neighbouring city — none 
 
 test('a transit line to the edge brings more arrivals than a road', () => {
   freshTuning();
-  const { world, r, o, x0, z0 } = linkedPair();
-  o.city = { name: 'Second city' };
+  const { world, wr, r, o, x0, z0, zEdge } = linkedPair();
+  o.city = cityNextDoor(wr, o, zEdge);
   r.milestone = 3;
   const zl = z0 + 12, N = r.size;
   for (let x = 0; x < N; x++) { r.ter.water[zl * N + x] = 0; r.ter.height[zl * N + x] = 2; }
@@ -93,14 +99,16 @@ test('a transit line to the edge brings more arrivals than a road', () => {
   assert.equal(r.links[0].by, 'both');
 });
 
-test('a road that does not reach the core does not link', () => {
+test('a border road that meets the neighbour\'s links even before it joins the city (owner #74: lining up is enough)', () => {
   freshTuning();
   const c = startCity(); const { world, wr, r, z0 } = c;
   const N = r.size, z = z0 + 30;
   for (let x = 0; x < N; x++) { r.ter.water[z * N + x] = 0; r.ter.height[z * N + x] = 2; }
   r.money = 1e6; buildRoad(r, lineTiles(c.x0 + 38, z, N - 1, z));
-  const o = regionAt(world, wr.cx + wr.span, wr.cz + Math.floor(z / 64)); o.city = { name: 'x' };
-  assert.equal(edgeLinks(world, r).length, 0);
+  const o = regionAt(world, wr.cx + wr.span, wr.cz + Math.floor(z / 64)); o.city = { name: 'x', founded: true };
+  assert.equal(edgeLinks(world, r).length, 0, 'no road of theirs');
+  o.city = cityNextDoor(wr, o, z);
+  assert.equal(edgeLinks(world, r).length, 1);
 });
 
 test('links raise Residential and Commercial demand and how fast newcomers come — transit more than a road', () => {
@@ -118,20 +126,23 @@ test('links raise Residential and Commercial demand and how fast newcomers come 
 
 test('a link works for both cities: the neighbour gets it from our side, and loses it when ours goes', () => {
   freshTuning();
-  const { world, wr, r, o } = linkedPair();
-  o.city = { name: 'Second city' }; wr.city = { name: r.name };
+  const { world, wr, r, o, zEdge } = linkedPair();
+  o.city = cityNextDoor(wr, o, zEdge); wr.city = { name: r.name, founded: true, edgeRoads: edgeRoadTiles(r) };
   neighbourArrivals(world, r);
   assert.deepEqual(world.regions[r.id].links, [{ id: o.id, by: 'road' }]);
-  // the neighbour city never built a road to the edge itself
-  const n = newRegion(world, o); found(n, 30, 30);
-  assert.deepEqual(edgeLinks(world, n), []);
+  // the neighbour city, opened for the first time, starts with our road's stub at the border (seedEdgeRoads)
+  const n = newRegion(world, o);
+  assert.ok(seedEdgeRoads(world, n) >= 1, 'a stub was laid');
+  assert.ok(n.tiles.road[(wr.wz + zEdge - o.wz) * n.size + 0], 'on the tile across from our road');
+  found(n, 30, 30);
+  assert.deepEqual(edgeLinks(world, n).map(l => [l.id, l.road]), [[r.id, true]], 'their stub meets our road');
   assert.deepEqual(linksFrom(world, n).map(l => l.id), [r.id]);
   const before = n.people.arriving, got = neighbourArrivals(world, n);
   assert.deepEqual(n.links, [{ id: r.id, name: r.name, by: 'road' }]);
   assert.equal(n.people.arriving - before, T.neighbourTrickle, 'people come over to them too');
   assert.ok(linkBoost(n).R > 0 && got.from[0].by === 'road');
-  assert.deepEqual(world.regions[n.id].links, [], 'their record lists only what they built');
+  assert.deepEqual(world.regions[n.id].links, [{ id: r.id, by: 'road' }], 'their record lists their own road link');
   // our road goes: next month they lose the link (no ghost link kept alive by copying)
-  world.regions[r.id].links = [];
+  world.regions[r.id].links = []; wr.city.edgeRoads = [];
   neighbourArrivals(world, n); assert.deepEqual(n.links, []);
 });

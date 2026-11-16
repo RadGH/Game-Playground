@@ -9,7 +9,7 @@ import { TURRETS, Defence } from '../../../../citykit/js/world/defence.js';
 import { BIOMES } from '../sim/world.js';
 import { MAX } from '../sim/terrain.js';
 import { ZONE } from '../sim/region.js';
-import { pylonPlan } from '../sim/networks.js';
+import { pylonPlan, bridgeDecks } from '../sim/networks.js';
 import { CELL, regionAt } from '../sim/world.js';
 import { PYLON } from '../../../../citykit/js/kit/power.js';
 import { PX_PER_HEIGHT } from '../../../../citykit/js/iso.js';
@@ -29,10 +29,12 @@ export class MapView {
     this.hover = null;
   }
   /** world (optional) = the generated world, for naming the neighbours at the region's edge. */
-  setRegion(r, world = null) { this.r = r; this.N = r.size; this._colors = null; this.world = world; this._edgeKey = null; }
+  setRegion(r, world = null) { this.r = r; this.N = r.size; this._colors = null; this.world = world; this._edgeKey = null; this._decks = null; }
+  /** Height level of tile i as drawn: a bridge's deck (sim/networks.js bridgeDecks), else the ground. */
+  lvAt(i) { const d = this._decks?.get(i); return d ?? this.r.ter.height[i]; }
 
   // ---------------- projection ----------------
-  h(x, z) { const N = this.N, tx = Math.max(0, Math.min(N - 1, Math.floor(x))), tz = Math.max(0, Math.min(N - 1, Math.floor(z))); return this.r.ter.height[tz * N + tx] * LEVEL; }
+  h(x, z) { const N = this.N, tx = Math.max(0, Math.min(N - 1, Math.floor(x))), tz = Math.max(0, Math.min(N - 1, Math.floor(z))); return this.lvAt(tz * N + tx) * LEVEL; }
   P = (x, z, y = 0) => {
     const { sx, sy } = toScreen(x - this.cam.x, z - this.cam.z, y, this.cam.rot);
     return { sx: this.W / 2 + sx * this.cam.zoom + this.shk.x, sy: this.H / 2 + sy * this.cam.zoom + this.shk.y };
@@ -45,7 +47,7 @@ export class MapView {
       const [x, z] = toWorld((px - this.W / 2 - this.shk.x) / this.cam.zoom, (py - this.H / 2 - this.shk.y) / this.cam.zoom + lv * LEVEL * 39.19, this.cam.rot);
       const tx = Math.floor(x + this.cam.x), tz = Math.floor(z + this.cam.z);
       if (tx < 0 || tz < 0 || tx >= this.N || tz >= this.N) continue;
-      if (this.r.ter.height[tz * this.N + tx] === lv) return [tx, tz, x + this.cam.x, z + this.cam.z];
+      if (this.lvAt(tz * this.N + tx) === lv) return [tx, tz, x + this.cam.x, z + this.cam.z];
     }
     const [x, z] = toWorld((px - this.W / 2) / this.cam.zoom, (py - this.H / 2) / this.cam.zoom, this.cam.rot);
     const tx = Math.floor(x + this.cam.x), tz = Math.floor(z + this.cam.z);
@@ -83,6 +85,8 @@ export class MapView {
   draw({ night = 0, fx = null, weather = null, horde = null, defence = null, alpha = 1, shots = true, vehicles = [], strikeDraw = null, pods = [], dt = 0 }) {
     this.resize();
     const ctx = this.ctx, W = this.W, H = this.H, r = this.r, N = this.N, zoom = this.cam.zoom, rot = this.cam.rot;
+    // bridge decks: refreshed a few times a second (roads and ground change rarely)
+    if (!this._decks || this._deckRev !== r.lineRev || (this._deckT = (this._deckT || 0) + 1) % 20 === 0) { this._decks = bridgeDecks(r); this._deckRev = r.lineRev; }
     this.shk = fx ? fx.shakeOffset(14) : { x: 0, y: 0 };
     // sky
     const rain = weather?.raining ? 0.35 : 0;
@@ -115,10 +119,11 @@ export class MapView {
         col = shade(col, (lv - 2) * 0.035);
         if (r.ter.deposit[i]) col = mix(col, DEP_COLOR[r.ter.deposit[i]], ((x * 31 + z * 17) % 3) * 0.08 + 0.18);
       }
-      const road = r.tiles.road[i];
-      if (road) col = road === 3 ? '#3a3e45' : road === 2 ? '#454a52' : '#50565e';
+      const road = r.tiles.road[i], deck = road && wat ? this._decks.get(i) : undefined;
+      if (road && deck === undefined) col = road === 3 ? '#3a3e45' : road === 2 ? '#454a52' : '#50565e';
       diamond(ctx, c.sx, c.sy, hw, hh, mix(col, wat ? '#0b1730' : '#141a26', nightK));
-      if (road) this._roadMarks(ctx, x, z, c, hw, hh, road, night, wat);
+      if (deck !== undefined) items.push({ d: this.depth(x + 0.5, z + 0.5) - 1.05, draw: () => this._bridge(ctx, x, z, i, deck, road, hw, hh, night, nightK) });
+      else if (road) this._roadMarks(ctx, x, z, c, hw, hh, road, night, wat);
       const zn = r.tiles.zone[i]; if (zn && r.tiles.lot[i] < 0) { diamondFill(ctx, c.sx, c.sy, hw * 0.86, hh * 0.86, ZONE_TINT[zn]); }
       if (this.overlay) this._overlayTile(ctx, i, c, hw, hh);
       if (r.tiles.transit[i]) items.push({ d: this.depth(x + 0.5, z + 0.5) + 0.05, draw: () => this._track(ctx, x, z, r.tiles.transit[i], night) });
@@ -208,10 +213,29 @@ export class MapView {
   }
   _near(x, z, pad = 4) { const p = this.P(x, z, 0); const m = pad * TILE_W * this.cam.zoom; return p.sx > -m && p.sx < this.W + m && p.sy > -m * 3 && p.sy < this.H + m; }
 
+  /** A bridge tile: a pillar down to the water every other tile, the deck at bank height (bridgeDecks), its edge
+   *  faces where nothing as high stands in front, then the usual road marks and rails on top (owner report #83). */
+  _bridge(ctx, x, z, i, deck, road, hw, hh, night, nightK) {
+    const r = this.r, N = this.N, zm = this.cam.zoom, wl = r.ter.height[i] * LEVEL, top = deck * LEVEL, c = this.P(x + 0.5, z + 0.5, top);
+    const lp = LEVEL * 39.19 * zm, thick = Math.max(3, 0.32 * lp);
+    if ((x + z) % 2 === 0) {
+      const a = this.P(x + 0.5, z + 0.5, wl), w = Math.max(2, 7 * zm);
+      ctx.fillStyle = mix('#6d747e', '#151a24', nightK); ctx.fillRect(a.sx - w / 2, c.sy, w, a.sy - c.sy);
+      ctx.fillStyle = mix('#565c66', '#10141c', nightK); ctx.fillRect(a.sx, c.sy, w / 2, a.sy - c.sy);
+    }
+    const [fx1, fz1] = frontNeighbours(this.cam.rot);
+    for (const [dx, dz, side] of [[fx1[0], fx1[1], 0], [fz1[0], fz1[1], 1]]) {
+      const nx = x + dx, nz = z + dz, nlv = nx >= 0 && nz >= 0 && nx < N && nz < N ? this.lvAt(nz * N + nx) : 0;
+      if (nlv >= deck) continue;
+      ctx.fillStyle = mix(side ? '#7b828c' : '#646b75', '#0d1018', nightK); cliff(ctx, c.sx, c.sy, hw, hh, Math.min(thick, (deck - nlv) * lp), side);
+    }
+    diamond(ctx, c.sx, c.sy, hw, hh, mix(road === 3 ? '#3a3e45' : road === 2 ? '#454a52' : '#50565e', '#141a26', nightK));
+    this._roadMarks(ctx, x, z, c, hw, hh, road, night, true);
+  }
   _roadMarks(ctx, x, z, c, hw, hh, level, night, wat) {
     const r = this.r, N = this.N, con = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => { const nx = x + dx, nz = z + dz; return nx >= 0 && nz >= 0 && nx < N && nz < N && r.tiles.road[nz * N + nx] > 0; });
     const along = (con[0] || con[1]) && !(con[2] || con[3]) ? 'x' : (con[2] || con[3]) && !(con[0] || con[1]) ? 'z' : null;
-    const lvl = this.r.ter.height[z * N + x] * LEVEL;
+    const lvl = this.lvAt(z * N + x) * LEVEL;
     ctx.save();
     if (wat) {   // bridge deck rails
       ctx.strokeStyle = mix('#9aa2ac', '#2a3040', night * 0.7); ctx.lineWidth = Math.max(1, 2 * this.cam.zoom);

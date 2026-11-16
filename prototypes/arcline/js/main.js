@@ -342,10 +342,41 @@ app.setOverlay = id => { app.overlay = id; view.overlay = id; document.querySele
 app.setSpeed = s => { app.speed = s; updateHud(app); };
 app.bulldozeLot = lot => { const res = B.bulldoze(app.r, [[lot.x, lot.z]]); if (res.ok) { afterBuild(); showInfo(app, null); toast('Cleared.'); } else toast(res.why, 'bad'); };
 app.thumb = (canvas, t) => {
-  const e = t.entry; const id = e?.recipe; if (!id || !sprites.has(id)) { const c = canvas.getContext('2d'); c.fillStyle = t.color || '#556'; c.fillRect(20, 20, 56, 32); return; }
+  const e = t.name === 'Repair walls' ? { recipe: 'wall-straight', params: { tier: 2, damage: 1 } } : t.entry; const id = e?.recipe;
+  if (!id || !sprites.has(id)) { drawToolGlyph(canvas.getContext('2d'), t); return; }
   const draw = () => { const pair = sprites.building(id, { ...(e.params || {}), seed: 1 }, 0, true); if (!pair) return requestAnimationFrame(draw); if (pair.failed) return; const c = canvas.getContext('2d'); const s = Math.min(canvas.width / pair.w, canvas.height / pair.h) * 0.92; c.clearRect(0, 0, canvas.width, canvas.height); c.drawImage(pair.day, (canvas.width - pair.w * s) / 2, (canvas.height - pair.h * s) / 2, pair.w * s, pair.h * s); };
   draw();
 };
+/** Small drawn pictures for tools that aren't a building (roads, zones, lines, bulldoze, level). */
+function drawToolGlyph(c, t) {
+  const W = 96, H = 72, cx = 48, cy = 40, hw = 34, hh = 17;
+  const dia = (fill, y = cy, k = 1) => { c.fillStyle = fill; c.beginPath(); c.moveTo(cx, y - hh * k); c.lineTo(cx + hw * k, y); c.lineTo(cx, y + hh * k); c.lineTo(cx - hw * k, y); c.closePath(); c.fill(); };
+  c.clearRect(0, 0, W, H); c.lineCap = 'round';
+  if (t.level) {
+    dia(['#50565e', '#454a52', '#3a3e45'][t.level - 1]);
+    c.strokeStyle = t.level === 3 ? '#ffc850' : '#ebebe1'; c.lineWidth = t.level === 1 ? 1.5 : 2.5; c.setLineDash(t.level === 1 ? [4, 4] : []);
+    c.beginPath(); c.moveTo(cx - hw / 2, cy - hh / 2); c.lineTo(cx + hw / 2, cy + hh / 2); c.stroke(); c.setLineDash([]);
+    if (t.level >= 2) { c.strokeStyle = 'rgba(235,235,225,0.5)'; c.lineWidth = 1; for (const o of [-6, 6]) { c.beginPath(); c.moveTo(cx - hw / 2 + o, cy - hh / 2 - o / 2); c.lineTo(cx + hw / 2 + o, cy + hh / 2 - o / 2); c.stroke(); } }
+  } else if (t.zone !== undefined) {
+    dia('#5f7a58'); dia(t.color || 'rgba(200,200,200,0.4)', cy, 0.86);
+    c.fillStyle = '#ffffffcc'; c.font = '700 18px system-ui'; c.textAlign = 'center'; c.fillText(t.zone ? ['', 'R', 'C', 'I'][t.zone] : '×', cx, cy + 6);
+  } else if (t.layer === 'power') {
+    dia('#5f7a58'); c.strokeStyle = '#c9ced6'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(cx - 9, cy + 6); c.lineTo(cx, cy - 26); c.lineTo(cx + 9, cy + 6); c.moveTo(cx - 13, cy - 18); c.lineTo(cx + 13, cy - 18); c.stroke();
+    c.strokeStyle = '#ffd34a'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(2, cy - 10); c.quadraticCurveTo(cx - 20, cy - 8, cx - 13, cy - 18); c.moveTo(cx + 13, cy - 18); c.quadraticCurveTo(cx + 26, cy - 8, W - 2, cy - 12); c.stroke();
+  } else if (t.layer === 'pipe') {
+    dia('#3a2f2a'); c.strokeStyle = '#4ab0ff'; c.lineWidth = 7; c.beginPath(); c.moveTo(cx - hw / 2 - 6, cy - hh / 2 - 3); c.lineTo(cx + hw / 2 + 6, cy + hh / 2 + 3); c.stroke();
+    c.strokeStyle = '#bfe3ff'; c.lineWidth = 2; c.beginPath(); c.moveTo(cx - hw / 2 - 4, cy - hh / 2 - 5); c.lineTo(cx + hw / 2 + 4, cy + hh / 2 + 1); c.stroke();
+  } else if (t.transit) {
+    dia('#5f7a58'); c.strokeStyle = '#8f98a4'; c.lineWidth = 3; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx, cy - 20); c.stroke();
+    c.strokeStyle = '#b8c0cb'; c.lineWidth = 6; c.beginPath(); c.moveTo(6, cy - 4); c.lineTo(W - 6, cy - 34); c.stroke();
+    c.strokeStyle = t.transit === 2 ? '#b77dff' : '#3ff0ff'; c.lineWidth = 2; c.beginPath(); c.moveTo(6, cy - 7); c.lineTo(W - 6, cy - 37); c.stroke();
+  } else if (t.name === 'Bulldoze') {
+    dia('#6b5a4a'); c.strokeStyle = '#ff6a5a'; c.lineWidth = 5; c.beginPath(); c.moveTo(cx - 12, cy - 12); c.lineTo(cx + 12, cy + 8); c.moveTo(cx + 12, cy - 12); c.lineTo(cx - 12, cy + 8); c.stroke();
+  } else if (t.name === 'Level ground') {
+    dia('#7a6650', cy + 6); dia('#9a8466', cy - 2, 0.7); dia('#b9a07c', cy - 9, 0.4);
+  } else { dia('#556'); }
+}
 function afterBuild() { app.r.dirty = true; solvePower(app.r); solveWater(app.r); syncTurrets(); syncGrid(); updateHud(app); }
 
 const cv = $('#map'); const ptrs = new Map(); let pan = null, pinch = null, moved = 0;

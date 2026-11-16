@@ -876,6 +876,25 @@
     "action",
     "meshy"
    ]
+  },
+  {
+   "id": "arcline",
+   "group": "prototypes",
+   "title": "Arcline",
+   "href": "prototypes/arcline/",
+   "folder": "prototypes/arcline",
+   "summary": "A SimCity 4-style isometric city builder: a futuristic cyber city on an alien world. Zone homes, shops and industry, run power and water, settle the people your ships bring down, and hold the line with walls and turrets against flocking alien wildlife. Generated worlds of mixed-size regions.",
+   "status": "prototype",
+   "statusNote": "Building",
+   "date": "2026-11-15",
+   "isNew": true,
+   "tags": [
+    "city",
+    "iso",
+    "2d",
+    "defence",
+    "sci-fi"
+   ]
   }
  ]
 }

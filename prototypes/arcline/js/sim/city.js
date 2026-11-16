@@ -97,7 +97,7 @@ export function grow(r, R) {
       Object.assign(l, makeLot(r, next, l.zone, l.x, l.z, value, R), { n: l.n }); grown++;
     }
   }
-  if (grown) r.dirty = true;
+  if (grown) { solvePower(r); solveWater(r); }
   return grown;
 }
 function lotValue(r, x, z, w, d) { let s = 0; for (let k = 0; k < d; k++) for (let j = 0; j < w; j++) s += r.tiles.value[(z + k) * r.size + x + j]; return s / (w * d); }

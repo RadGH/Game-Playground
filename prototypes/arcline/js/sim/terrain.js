@@ -48,7 +48,7 @@ export function generateTerrain(world, region) {
     }
   }
   // plants: per biome density, never on water or deposits
-  for (let i = 0; i < N * N; i++) if (!water[i] && !deposit[i]) { const x = i % N, z = (i / N) | 0; const v = fbm(seed + 616, wx0 + x, wz0 + z, 12, 2); if (v > 0.6) flora[i] = 1 + (hash2(seed, wx0 + x, wz0 + z) * 3 | 0); }
+  for (let i = 0; i < N * N; i++) if (!water[i] && !deposit[i]) { const x = i % N, z = (i / N) | 0; const v = fbm(seed + 616, wx0 + x, wz0 + z, 14, 2), keep = hash2(seed + 3, wx0 + x, wz0 + z); if (v > 0.62 && keep < 0.45) flora[i] = 1 + (hash2(seed, wx0 + x, wz0 + z) * 3 | 0); }
   // nests: spread over land, not on ore, not too close to each other
   const nests = [];
   for (let k = 0, tries = 0; k < region.nests && tries < region.nests * 60; tries++) {

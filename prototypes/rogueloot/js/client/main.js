@@ -19,6 +19,7 @@ import { createFx } from './fx.js';
 import { createSheetUI } from './sheet-ui.js';
 import { createSkillsUI } from './skills-ui.js';
 import { createTravelUI } from './travel-ui.js';
+import { createMaps } from './maps.js';
 import { createGuideView } from './guide-view.js';
 import { createTownUI } from './town-ui.js';
 import { createPartyUI } from './party-ui.js';
@@ -78,7 +79,10 @@ const sendAct = a => G.link?.send({ t: 'act', ...a });
 const townUI = createTownUI({ content, send: sendAct, getChar: () => heroes.current() });
 const guide = createGuideView(view);
 const travelUI = createTravelUI({ view, content, labelRoot: $('#tags'), send: sendAct, getChar: () => heroes.current(), getMe: () => actors.get(G.me), getArea: () => G.area, getDifficulty: () => G.difficulty,
-  onNpc: id => openNpc(id) });
+  onNpc: id => openNpc(id), onRegion: () => maps.openRegion() });
+// the minimap (top-right corner) and the region map (M) — live report #2, 2026-11-16; the world map above is its other tab
+const maps = createMaps({ content, onWorld: () => travelUI.openMap(false), world: { isOpen: () => travelUI.mapOpen, close: () => travelUI.closeMap() },
+  state: () => { const me = actors.get(G.me), ch = heroes.current(); return { area: G.area, heroId: ch?.id, ch, me: me && { x: me.rx ?? me.x, z: me.rz ?? me.z, yaw: me.yaw }, party: [...actors.list.values()].filter(a => a.id !== G.me && !a.npc).map(a => ({ x: a.x, z: a.z, name: G.roster?.get(a.id)?.name || '' })), foes: [...foes.list.values()].filter(f => f.st !== 'dead').map(f => ({ x: f.x, z: f.z, rk: f.rk, role: f.row?.role, name: f.name, lvl: f.lvl })), chests: [...ground.chests.values()], goal: guide.target }; } });
 function openNpc(id) { if (id === 'stash') townUI.openStash(); else if (id === 'elder') { const q = activeStep(content, heroes.current() || {}, G.difficulty); if (q) showQuest(q.name, q.text); else showQuest('The coast is safe', 'For now. Rest in Brightwater, hero.'); } else sendAct({ do: 'shop', npc: id }); }
 const partyUI = createPartyUI({ content, send: sendAct, getChar: () => heroes.current(), zoneName: id => content.zones?.[id]?.name || id || '' });
 const hud = createHud($('#fight'), { skills: content.skills, content, isTouch: isTouch(), onUse: id => useSkill(id), onTargetNext: () => targetNext(), onRelease: () => G.link?.send({ t: 'act', do: 'release' }), onBag: () => sheetUI.toggle(), onDrink: kind => G.link?.send({ t: 'act', do: 'drink', kind }), onRecall: () => sendAct({ do: 'travel', via: 'recall' }),
@@ -398,7 +402,7 @@ addEventListener('keydown', e => {
   // E = interact (owner 2026-11-11): revive a fallen friend beside you, else pick up / open, else portal / talk
   if ((e.code === 'KeyE' || e.code === 'Space') && !e.repeat) { e.preventDefault(); interact(); }
   if (e.code === 'KeyJ' || e.code === 'KeyL') openQuestLog();
-  if (e.code === 'KeyM') { if (travelUI.mapOpen) travelUI.closeMap(); else travelUI.openMap(false); }
+  if (e.code === 'KeyM') maps.toggleRegion();          // M = this area's map; the world map is its Tab (region-map.js)
   if (e.code === 'KeyT') sendAct({ do: 'travel', via: 'recall' });
   if (e.code === 'KeyC' || e.code === 'KeyI' || e.code === 'KeyB') sheetUI.toggle();
   if (e.code === 'KeyX') G.link?.send({ t: 'act', do: 'swap' });
@@ -464,6 +468,7 @@ function frame(t) {
   fx.update(dt, t);
   ground.update(dt, t);
   travelUI.update(dt, t);
+  maps.update(t);
   { const ch = heroes.current(), me = actors.get(G.me); if (ch && G.area) guide.update(content, { ...ch, quests: ch[questKey(G.difficulty)] || {} }, G.area, activeStep(content, ch, G.difficulty), me && { x: me.rx ?? me.x, z: me.rz ?? me.z }, t); }
   padCombat();
   view.render();
@@ -476,7 +481,8 @@ const menu = createMenu([
   { label: 'Character and bag' + (isTouch() ? '' : ' (C)'), when: () => !!G.me, act: () => sheetUI.toggle(true) },
   { label: 'Skills' + (isTouch() ? '' : ' (K)'), when: () => !!G.me, act: () => skillsUI.toggle(true, 'skills') },
   { label: 'Talents' + (isTouch() ? '' : ' (N)'), when: () => !!G.me, act: () => skillsUI.toggle(true, 'talents') },
-  { label: 'Map' + (isTouch() ? '' : ' (M)'), when: () => !!G.me, act: () => travelUI.openMap(false) },
+  { label: 'Map' + (isTouch() ? '' : ' (M)'), when: () => !!G.me, act: () => maps.openRegion() },
+  { label: 'World map', when: () => !!G.me, act: () => travelUI.openMap(false) },
   { label: 'Quests' + (isTouch() ? '' : ' (J)'), when: () => !!G.me, act: () => openQuestLog() },
   { label: 'Recall portal' + (isTouch() ? '' : ' (T)'), when: () => !!G.me, act: () => sendAct({ do: 'travel', via: 'recall' }) },
   { label: "What's new", act: () => news.open() },
@@ -509,6 +515,9 @@ window.gameEye = {
   screenOf: id => { const f = foes.get(id) || actors.get(id); if (!f) return null; const [x, y] = worldAt(f.x, f.z, 0.8); return { x, y }; },
   perf: () => ({ fps: Math.round(G.fps || 0), calls: view.renderer.info.render.calls, triangles: view.renderer.info.render.triangles, foes: foes.list.size, drawnFoes: [...foes.list.values()].filter(f => f.group.visible).length }),
 };
+
+window.gameEye.maps = () => maps.state();
+window.gameEye.minimapPoint = (x, z) => maps.screenOf(x, z);
 
 // controller: A = attack (targets the nearest), X/Y/B/RB = skills 1-4, LB = next target (game standards §1)
 let padPrev = {};

@@ -1,6 +1,18 @@
 {
   "entries": [
     {
+      "id": "2026-11-16-maps",
+      "date": "2026-11-16",
+      "title": "A minimap and a map of each area",
+      "items": [
+        "A round minimap sits in the top-right corner: you (pointing the way you face), your party, nearby monsters (champions, rares and bosses ringed), unopened chests, people, ways out, waypoints, portals and your next quest goal. Arrows on its rim point to your goal and to party members off the edge.",
+        "Press M (or tap the minimap) for a big map of the whole area, with every way out named, dungeon entrances, the waypoint and quest spots. Drag or pinch to move and zoom, and pick a place from the list to find it on the map.",
+        "Places you have not explored yet stay dark until you walk there, and each hero remembers what they have explored.",
+        "The waypoint map of the whole act is now the World map tab of the same window (Tab switches between them).",
+        "The minimap can be tucked away with its corner button and stays that way until you bring it back."
+      ]
+    },
+    {
       "id": "2026-11-16-learn-skills",
       "date": "2026-11-16",
       "title": "Learn your skills, specialize at level 5",

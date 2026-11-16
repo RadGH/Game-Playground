@@ -87,6 +87,32 @@ move vector, ≤ 1), `leave`, `ping`. Server → browser: `welcome {token}`, `jo
 `roster {host, players:[{id,name,look}]}` (on every join/leave; looks never ride in snapshots), `snap {tick, players:[{id,
 x, z, yaw, moving, seq}]}` at 10 Hz, `left {id, host}`, `err {code, msg}`.
 
+## Maps (live report #2, 2026-11-16)
+
+- **Minimap** (`js/client/maps.js`, `css/map.css`): round, top-right under the bag/☰ buttons (176 px; 100 px on an
+  upright phone; 96 px left of the buttons on a phone on its side, where the skill arc owns the right). The quest
+  tracker moved under it. Draws the zone picture, fog, you (arrow = facing), party, monsters by rank (ring: blue
+  champion/elite, gold rare; boss = big diamond) and role (caster/shaman diamond, archer triangle), unopened chests,
+  people, exits (chevron points out), dungeon entrances, waypoint, portals, quest spots, your portal and the guide's
+  goal; rim arrows for the goal and party members off the edge; N on the rim. Map up = screen up (`CAM.yaw`; W = north).
+  No tooltip of its own (only the pins have a card: Thousandvale W16). +/− and the wheel zoom (`rogueloot.mm.zoom`); the
+  corner button hides it to a map button (`rogueloot.mm.hidden`, body class `mm-off`); click/tap opens the region map.
+- **Region map** (`js/client/region-map.js`): **M** opens/closes (Esc and the ✕ close too; **Tab** or the tab button
+  switches to the World map, the old waypoint map in `travel-ui.js`, which now has a "This area" tab back). Whole zone,
+  named exits/entrances/portals/people, a place list (Quests, Ways on, Waypoint, People) with live distance + compass;
+  pressing a row centres the map on it. Drag / wheel / pinch; controller: padnav walks the list, right stick pans,
+  LB/RB zoom. Monsters only within 30 m of you. Labels are decluttered (an overlapping label is left off).
+- **Shared** (`js/client/map-core.js`, pure): `mapView` (world ↔ map with the camera yaw, plus the canvas matrix),
+  `fitScale`, `compass`, the explored grid (6 m cells, 24 m reveal radius, `encodeExplored`/`decodeExplored`, a zone
+  whose bounds changed starts fresh), `exploredStore` — saved per hero per zone under `rogueloot.explored.v1` (kept out
+  of the character because the room server drops unknown fields and caps frame size), `placesOf`, `foePin`.
+  `js/client/map-paint.js` paints the zone ONCE per area at 3 px/m from the same shapes as the 3D ground; the town and
+  the Proving Meadow have no fog.
+- Tests: `tests/world/map-core.test.js` (node), `tests/browser-maps.mjs <shotDir>` (desktop, 390 and 360 px phones:
+  minimap shows the hero + Thornwood exit, keeps clear of the HUD, M / tap opens, list centring, drag, Tab ↔ World,
+  Esc / M close, hide sticks over a reload, explored cells saved). Walk screens `region-map` and `map`.
+  `gameEye.maps()` reports both.
+
 ## Credits
 
 Third-party things this game uses are listed in `shared/credits.json` (`games` includes `rogueloot`) and shown by the

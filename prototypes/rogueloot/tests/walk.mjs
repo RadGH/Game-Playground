@@ -75,7 +75,9 @@ export default {
     { name: 'talents', open: async p => { await p.keyboard.press('KeyN'); await p.waitForSelector('.bk-tal'); }, close: p => p.keyboard.press('KeyN') },
     { name: 'talent-detail', open: async p => { await p.keyboard.press('KeyN'); await p.click('.bk-tal >> nth=3'); await p.waitForSelector('.bk-learn'); }, close: p => p.keyboard.press('KeyN') },
     { name: 'specializations', open: async p => { await p.keyboard.press('KeyN'); await p.click('[data-tree="@spec"]'); await p.waitForSelector('.bk-spec'); }, close: p => p.keyboard.press('KeyN') },
-    { name: 'map', open: p => p.keyboard.press('KeyM'), close: async p => { await p.keyboard.press('Escape'); await p.waitForSelector('.map-modal', { state: 'detached' }); } },
+    // M = this area's map (live report #2, 2026-11-16); the world map is its other tab (Tab)
+    { name: 'region-map', open: async p => { await p.keyboard.press('KeyM'); await p.waitForSelector('.rmap .rm-row'); }, close: async p => { await p.keyboard.press('Escape'); await p.waitForSelector('.rmap', { state: 'detached' }); } },
+    { name: 'map', open: async p => { await p.keyboard.press('KeyM'); await p.waitForSelector('.rmap'); await p.keyboard.press('Tab'); await p.waitForSelector('.map-modal'); }, close: async p => { await p.keyboard.press('Escape'); await p.waitForSelector('.map-modal', { state: 'detached' }); } },
     { name: 'menu', open: p => p.click('.menu-btn'), close: p => p.evaluate(() => document.querySelectorAll('.modal.menu').forEach(n => n.remove())) },
     { name: 'quests', open: async p => { await p.evaluate(() => gameEye.quests()); }, close: p => p.evaluate(() => document.querySelectorAll('.modal:not(.town-ui)').forEach(n => n.remove())) },
     viaMenu('whats-new', "What's new", '.wn-modal'),

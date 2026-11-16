@@ -7,6 +7,16 @@ const tray = (name, group) => ({ name, open: async page => { await page.locator(
 const sheetFromMenu = (name, label, wait) => ({ name, open: async page => { await page.locator('.ac-menubtn').click(); await page.locator('.ac-modal button', { hasText: label }).first().click(); if (wait) await page.waitForSelector(wait, { timeout: 15000 }); await page.waitForTimeout(400); }, close: esc });
 // drag the map: the view must move (controls do something)
 // a real finger drag on a phone (touch events through the browser's input layer)
+// zoom changes nearly every pixel; a pan over the repeating ground did not stand out from traffic and pods
+// ("controls do little" refused publishes 2026-11-16 although panning worked)
+const wheelZoom = async page => { const b = await page.locator('#map').boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); for (let k = 0; k < 4; k++) await page.mouse.wheel(0, -240); };
+const pinchZoom = async page => {
+  const b = await page.locator('#map').boundingBox(), cdp = await page.context().newCDPSession(page);
+  const two = d => [{ x: b.x + b.width * (0.5 - d), y: b.y + b.height * 0.5, id: 1 }, { x: b.x + b.width * (0.5 + d), y: b.y + b.height * 0.5, id: 2 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: two(0.08) });
+  for (let k = 1; k <= 8; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: two(0.08 + k * 0.035) });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+};
 const touchDrag = async page => {
   const b = await page.locator('#map').boundingBox(), cdp = await page.context().newCDPSession(page);
   const pt = (x, y) => [{ x: b.x + b.width * x, y: b.y + b.height * y, id: 1 }];
@@ -49,7 +59,7 @@ export default {
       // weather off for this check: rain or mist animates the whole screen (67% change while waiting) and drowned the drag
       await page.evaluate(() => { window.app.settings.weather = false; });
       await page.waitForTimeout(2500);
-    }, live: true, input: dragMap, inputPhone: touchDrag, settle: 600 },
+    }, live: true, input: wheelZoom, inputPhone: pinchZoom, settle: 600 },
     tray('roads-tray', 'roads'), tray('zones-tray', 'zones'), tray('defence-tray', 'defence'), tray('services-tray', 'services'),
     { name: 'tool-chosen', open: async page => { await page.locator('.ac-group[data-group="roads"]').click(); await page.locator('[data-tool="street"]').click(); await page.waitForTimeout(300); }, close: async page => { await page.keyboard.press('Escape'); } },
     { name: 'underground', open: async page => { await page.locator('[data-overlay="pipes"]').click(); await page.waitForTimeout(400); }, close: async page => { await page.locator('[data-overlay=""]').click(); } },

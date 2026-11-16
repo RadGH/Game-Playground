@@ -142,6 +142,7 @@ function foundAt(x, z) {
   const r = app.r;
   if (!isFlat(r.ter, x, z, 3, 3)) { toast('The Core needs flat, dry ground — try another spot.', 'bad'); return; }
   found(r, x, z);
+  const sm = app.worldSave?.meta?.startMoney; if (sm) r.money = sm;   // the world's difficulty (Easy 60,000 / Normal 35,000)
   const res = B.place(r, 'col-core', x, z);
   if (!res.ok) { toast(res.why || 'Can\'t land there', 'bad'); r.founded = false; return; }
   // a short street out of the core so the first homes have somewhere to go

@@ -252,7 +252,7 @@ export function openCredits(app) { boot(app); app.credits?.open(); }
 // ================================================================== NEW WORLD
 export function showNewWorld(app) {
   boot(app);
-  const st = { seed: S.randomSeed(), size: 'medium', pressure: 'normal', name: '', named: false };
+  const st = { seed: S.randomSeed(), size: 'medium', pressure: 'normal', difficulty: 'normal', name: '', named: false };
   st.name = S.planetName(st.seed);
   const cv = el('canvas', { class: 'ac-preview-cv', 'aria-label': 'Preview of the world' });
   const facts = el('div', { class: 'ac-facts' }), biomes = el('div', { class: 'ac-biomes' });
@@ -260,15 +260,17 @@ export function showNewWorld(app) {
   const seedIn = el('input', { type: 'text', inputmode: 'numeric', value: st.seed, maxlength: 7, autocomplete: 'off', 'aria-label': 'Seed', oninput: e => { const v = e.target.value.replace(/\D/g, '').slice(0, 7); if (v !== e.target.value) e.target.value = v; if (+v > 0) { st.seed = +v; follow(); redraw(); } } });
   const follow = () => { if (!st.named) { st.name = S.planetName(st.seed); nameIn.value = st.name; } };
   const sizeSeg = el('div', { class: 'ac-seg three', role: 'group', 'aria-label': 'World size' });
-  const presSeg = el('div', { class: 'ac-seg three', role: 'group', 'aria-label': 'Creature pressure' });
+  const presSeg = el('div', { class: 'ac-seg', role: 'group', 'aria-label': 'Creature pressure' });
+  const diffSeg = el('div', { class: 'ac-seg', role: 'group', 'aria-label': 'Difficulty' });
   const drawSegs = () => {
     sizeSeg.replaceChildren(...S.WORLD_SIZES.map(z => btn([el('b', {}, z.label), el('small', {}, `${z.cells} × ${z.cells} cells`)], () => { st.size = z.id; drawSegs(); redraw(); }, st.size === z.id ? 'on' : '')));
     presSeg.replaceChildren(...S.PRESSURES.map(p => btn([el('b', {}, p.label), el('small', {}, `Attacks ×${fmt(p.value)}`)], () => { st.pressure = p.id; drawSegs(); }, st.pressure === p.id ? 'on' : '', { 'data-tip': p.note })));
+    diffSeg.replaceChildren(...S.DIFFICULTIES.map(d => btn([el('b', {}, d.label), el('small', {}, `${fmt(d.money)} credits`)], () => { st.difficulty = d.id; drawSegs(); }, st.difficulty === d.id ? 'on' : '', { 'data-tip': d.note })));
   };
   drawSegs();
   const create = () => {
     const name = nameIn.value.trim() || S.planetName(st.seed);
-    const ws = S.newWorldSave({ name, seed: st.seed, cells: S.WORLD_SIZES.find(z => z.id === st.size).cells, pressure: S.PRESSURES.find(p => p.id === st.pressure).value });
+    const ws = S.newWorldSave({ name, seed: st.seed, cells: S.WORLD_SIZES.find(z => z.id === st.size).cells, pressure: S.PRESSURES.find(p => p.id === st.pressure).value, difficulty: st.difficulty });
     if (!ws.ok) toast('This browser would not save it. You can play, but the world will not be kept.', 'bad');
     showWorldMap(app, ws, { fresh: true });
   };
@@ -282,6 +284,7 @@ export function showNewWorld(app) {
         el('label', { class: 'ac-field' }, el('span', {}, 'Planet name'), el('div', { class: 'ac-inline' }, nameIn, btn('New name', () => { st.named = false; st.name = S.planetName(S.randomSeed()); nameIn.value = st.name; st.named = true; }, 'ac-mini'))),
         el('label', { class: 'ac-field' }, el('span', {}, 'Seed'), el('div', { class: 'ac-inline' }, seedIn, btn('Reroll', () => { st.seed = S.randomSeed(); seedIn.value = st.seed; follow(); redraw(); }, 'ac-mini'))),
         el('div', { class: 'ac-field' }, el('span', {}, 'World size'), sizeSeg),
+        el('div', { class: 'ac-field' }, el('span', {}, 'Difficulty'), diffSeg),
         el('div', { class: 'ac-field' }, el('span', {}, 'Creature pressure'), presSeg),
         btn([el('b', {}, 'Create world'), kbd('Enter')], create, 'ac-big primary ac-create'))));
 
@@ -302,7 +305,7 @@ export function showNewWorld(app) {
     back: () => { showTitle(app); return true; },
     key: e => { if (e.key === 'Enter') { e.preventDefault(); create(); } },
     destroy: () => { clearTimeout(timer); ro?.disconnect(); },
-    state: () => ({ seed: st.seed, size: st.size, pressure: st.pressure, name: nameIn.value }),
+    state: () => ({ seed: st.seed, size: st.size, pressure: st.pressure, difficulty: st.difficulty, name: nameIn.value }),
   });
   ro = new ResizeObserver(() => { size(); view?.draw(0); }); ro.observe(cv);
   paint();

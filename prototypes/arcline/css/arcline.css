@@ -200,3 +200,6 @@ button:disabled { opacity: .45; cursor: default; }
 .ac-movebtn small { font-size: 12px; color: var(--good); font-variant-numeric: tabular-nums; }
 /* a chosen tool's chip sits where the phone's map views row is: lift the views above it */
 @media (max-width: 640px) { .ac-toolchip:not([hidden]) ~ .ac-overlays { bottom: calc(114px + var(--safe-b)); } .ac-toolchip:not([hidden]) ~ .ac-guide { bottom: calc(164px + var(--safe-b)); } }
+/* the tool bar's text wraps instead of running off a phone screen (walk 2026-11-16: "Move Colony Core · free · …") */
+.ac-toolchip span { min-width: 0; flex: 1 1 auto; white-space: normal; line-height: 1.25; }
+@media (max-width: 640px) { .ac-toolchip { width: calc(100% - 16px); border-radius: 16px; font-size: 13px; } }

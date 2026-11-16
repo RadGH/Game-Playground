@@ -504,10 +504,10 @@ player gets in five seconds — HOLD a button and let go while the meter is in t
   1v2 in the brief; solo is 1v1 against Hopper. A without the ball while your CPU teammate has it = "pass it here".
   The tip-off bounces toward a random side (the first version always gave red the first ball: a 13-7 edge over 24
   bot games).
-- **Letter Shot** (`letter-shot`, screen, 1-4, 90 s): call-your-shot. The setter taps one of 7 marks on a little
+- **Letter Shot** (`letter-shot`, screen, 1-4, 150 s — was 90 s until live report #49 "need more time", 2026-11-16): call-your-shot. The setter taps one of 7 marks on a little
   court map, then shoots; if it drops, EVERYONE ELSE shoots that mark at the same moment (no queue — this is what
   keeps the dead time short) and each miss earns the next letter of F-A-I-R; 4 letters = out, last one in wins.
-  Setter misses = nothing, the next player sets. Timers: 5 s to pick, 6 s to shoot (then the clock throws a bad one
+  Setter misses = nothing, the next player sets. Timers: 7 s to pick, 8 s to shoot (then the clock throws a bad one
   for you). In the second half a missed copy costs TWO letters, so most games finish with one player left; at the bell
   the fewest letters wins. Solo: you against Rimsby (CPU). Scores are letters (`scoring: 'survival'`, fewer = better).
 - **`js/games/hoops-kit.js`** (pure, sim + view): a real ball flight — gravity, a rim you can bounce off, a backboard
@@ -1376,6 +1376,35 @@ and passwords included); each game keeps its own save on it.
   2-minute leave, a sleeping room, catch-up) and `tests/reports-ui.spec.js` (Playwright, own server: the line-up race,
   the second-tab message, the 💬 position + bubbles + markup as text, the wheel's size at 402x684, the away badge, and
   Letter Shot's hoop on screen between the bars and the panel).
+
+## Live reports #47-#50: golfers, rules, time and bots (2026-11-16)
+
+All four from 2-person rooms (Rad + another person; no CPU fairgoers seated — `cpus: 0` in the reports).
+- **#47 Mini Golf (👍) "when ur turn over remove the player so they don't stand in the way".** A golfer whose ball is
+  in (or picked up) cheers for 1.3 s (0.5 s after a pick-up) and then steps off the course: the shared putting view
+  hides the character and its name tag until the next hole (`js/games/golf-view.js` `offAt`, so Putt Party and Haunted
+  Hole get it too). Fairway Golf stood finished golfers in a ring 2.2 yd from the cup — on the green, in the putting
+  line — and now hides them 1.8 s after the ball drops (`js/games/fairway-golf/view.js`).
+- **#48 Pattern Impostor (👎) "each color had its own nuymber of shapes???????"** — he was quoting the round-5 reveal
+  ("Each colour had its own number of shapes: every red one had two…"). Nothing on screen let him check it, the
+  pairing kind of rule was never explained before it came up, and a small picture of three shapes drew each shape as big
+  as a big picture of one. Now: plain rule text with numerals ("The rule: the colour tells you how many shapes. Every
+  red picture had 2 shapes, … — but this red picture had 1 shape."); at the reveal every tile carries a label with the
+  features the rule uses ("red · 2 shapes"), the impostor's in red, and only the pictures fade; rounds 5-6 show "Example:
+  every star is red and every circle is blue. Find the picture that breaks the pairing." while you look; a clue names
+  the features halfway through every round (`clueOf`, `CLUE_AT`); rounds take 10/10/13/13/16/16 s (`ROUND_TIMES`), the
+  reveal 5.5 s; a small picture is the whole group shrunk to the middle (`SMALL` in view.js); the end screen lists the
+  six rules with their impostors (`recap`). Game 122 s (was 88). Tests: `tests/pattern-impostor.test.js` (#48 cases).
+- **#49 Letter Shot (👎) "need more time".** His game rang the bell at 90 s with both players on F-A-I. Now 150 s, 7 s
+  to pick and 8 s to shoot (were 5 and 6), double letters in the second half (last 75 s). A test plays two people at a
+  person's pace who sink 55% of shots: 1 game in 10 reached a winner at 90 s, about half now (the rest still end by
+  fewest letters).
+- **#50 Snowman Styling (👎) "go away bot"** (owner: "the bot is the AI character that participated"). Two people got
+  one CPU builder, Mitten, whose anonymous snowman took both their votes and the judge's: Mitten 4, both people 0. CPU
+  builders now come only when you play alone; two people get two CPU judges (they vote, never score) and no builder.
+  The class is checked for every minigame: `tests/no-cpu-entrants.test.js` plays each game with 2 and 3 people and
+  fails if any reports a CPU entrant's score (`result().cpu`) or a solo `beat` — computer extras with 2+ people may be
+  judges, targets to bump (Bumper Boats, Sled Bash) or a fill-in teammate (Court Clash), never rivals for the win.
 
 ## CPU Fairgoers (Expansion 1, M1, 2026-11-07)
 

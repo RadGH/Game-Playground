@@ -120,5 +120,30 @@ test('nonsense is refused; same seed, same game; small updates; meta', () => {
   assert.equal(run(), run());
   const g3 = make(4, 9); let max = 0; for (let i = 0; i < 400; i++) { g3.step(0.05); g3.events.length = 0; max = Math.max(max, JSON.stringify(g3.state()).length); } assert.ok(max < 200, `${max}`);
   assert.ok(meta.how.length >= 2 && meta.how.length <= 4); assert.match(meta.blurb, /!$/);
-  assert.ok(LEVELS.hard.cpu < LEVELS.easy.cpu && LEVELS.hard.tol < LEVELS.easy.tol); assert.ok(TIMES.pick <= 6 && TIMES.shoot <= 7);
+  assert.ok(LEVELS.hard.cpu < LEVELS.easy.cpu && LEVELS.hard.tol < LEVELS.easy.tol); assert.ok(TIMES.pick >= 6 && TIMES.shoot >= 7, 'room to aim on a phone (#49)'); assert.ok(TIMES.pick + TIMES.shoot <= 20, 'a stalled turn never eats the game');
+});
+
+test('#49 "need more time": two people who mostly copy each other usually play on until someone spells FAIR (90 s: 1 game in 10)', () => {
+  // each player sinks a shot with chance `p` (set or copy), at a person's pace (2-3 s to pick, 2-4 s to shoot)
+  let decided = 0, runs = 0;
+  for (let seed = 1; seed <= 30; seed++) {
+    const rng = makeRng(seed * 31), g = game.create({ rng: makeRng(seed), players: [{ pid: 1, seat: 0, name: 'A' }, { pid: 2, seat: 1, name: 'B' }], difficulty: 'normal' });
+    const wait = { 1: 0, 2: 0 }; let steps = 0;
+    while (!g.over && steps < (meta.seconds + 5) * 20) {
+      const s = g.state();
+      for (const pid of [1, 2]) {
+        const i = pid - 1, mine = s.s === i;
+        const need = (s.ph === PH.PICK && mine) || (s.ph === PH.SET && mine) || (s.ph === PH.COPY && !mine && !s.r[i][2]);
+        if (!need) { wait[pid] = 0; continue; }
+        if (!wait[pid]) wait[pid] = steps + Math.round((2 + rng() * 2) * 20);
+        if (steps < wait[pid]) continue;
+        wait[pid] = 0;
+        if (s.ph === PH.PICK) g.act(pid, 'pick', Math.floor(rng() * SPOTS.length));
+        else { const ok = rng() < 0.55, ideal = idealPower(SPOTS[s.sp].d); g.act(pid, 'shoot', { p: ok ? ideal : Math.min(1, ideal + 0.25) }); }
+      }
+      g.step(0.05); steps++; g.events.length = 0;
+    }
+    runs++; const r = g.result(); if (r.order.length === 2 && r.scores[r.order[1][0]] >= OUT_AT) decided++;
+  }
+  assert.ok(decided / runs >= 0.5, `${decided} of ${runs} games ended with someone spelling FAIR`);
 });

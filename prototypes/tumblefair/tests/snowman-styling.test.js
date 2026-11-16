@@ -77,7 +77,7 @@ for (const n of [1, 2, 3, 4]) test(`${n} player(s): a whole bot game ends inside
   for (let i = 1; i < r.order.length; i++) assert.ok(r.scores[r.order[i - 1][0]] > r.scores[r.order[i][0]], 'groups best first');
   for (const grp of r.order) for (const p of grp) assert.equal(r.scores[p], r.scores[grp[0]], 'a group is a tie');
   assert.ok(big < 400, `state ${big} chars`);
-  if (n <= 2) assert.ok(r.cpu, 'CPU builders reported'); else assert.equal(r.cpu, undefined);
+  if (n === 1) assert.ok(r.cpu, 'CPU builders reported'); else assert.equal(r.cpu, undefined, 'no CPU builder competes with 2+ people (#50)');
 });
 
 test('a slow game (nobody presses ready) still ends by the clock', () => {
@@ -133,4 +133,17 @@ test('"Rival when alone" off: no builders or judges, no vote, the snowman is sco
   assert.deepEqual(idle.result().order, [[1]]); assert.equal(idle.result().scores[1], 0);
   const on = create({ seed: 3, rng: makeRng(3), players: [{ pid: 1, seat: 0, name: 'P1' }], difficulty: 'normal', rivals: true });
   assert.deepEqual(on.init(), mk(1, 3).init(), 'rivals on = as before');
+});
+
+test('#50 "go away bot": with 2+ people no CPU snowman stands in the yard, so the votes go only to people', () => {
+  for (const n of [2, 3, 4]) for (let seed = 1; seed <= 12; seed++) {
+    const g = mk(n, seed), bots = all(n).map(p => snowBot(g, p, { fit: 0.6, seed }));
+    assert.deepEqual(g.init().cpus, [], `${n} players: no builders`);
+    play(g, bots);
+    const st = g.state(); assert.equal(st.show.length, n, 'one snowman per person');
+    assert.ok(st.rv.who.every(w => typeof w === 'number'), 'every snowman in the row belongs to a person');
+    const total = Object.values(g.result().scores).reduce((a, b) => a + b, 0);
+    assert.ok(total >= 1, 'the points (votes, judges, ribbon) all land on people');
+  }
+  const g2 = mk(2, 5); assert.equal(g2.init().judges.length, 2, 'two judges break the 1-1 vote of a pair');
 });

@@ -453,6 +453,11 @@ cv.addEventListener('pointermove', e => {
 });
 const up = e => {
   const tap = moved < 8 && ptrs.size === 1;
+  // right-click (without dragging) cancels the build/bulldoze tool, a move or an aimed strike (owner 2026-11-16)
+  if (e.button === 2 && tap && !app.founding && (app.tool !== 'query' || app.aiming)) {
+    app.drag = null; app.aiming = false; app.setTool('query'); refreshGhost();
+    ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) pan = null; return;
+  }
   if (app.founding && tap) { const p = view.pick(e.offsetX, e.offsetY); if (p) foundAt(p[0] - 1, p[1] - 1); }
   else if (app.aiming && tap) { const p = view.pick(e.offsetX, e.offsetY); if (p) { app.strikeSource = app.aiming; app.aiming = false; useStrikeAt(p[2], p[3]); } }
   else if (app.drag) {

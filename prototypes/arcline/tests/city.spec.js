@@ -109,3 +109,15 @@ test('sound: music starts on the first tap, effects drop and the ambient bed ris
   expect(await page.evaluate(() => [window.app.settings.musicVol, window.app.settings.sfxVol, window.app.settings.ambVol])).toEqual([0.3, 0.6, 0.2]);
   expect(errs).toEqual([]);
 });
+
+test('a right-click cancels the build tool (owner 2026-11-16)', async ({ page }) => {
+  await page.goto('/prototypes/arcline/?dev&noopt');
+  await page.waitForFunction(() => window.gameEye?.state().mode === 'city', null, { timeout: 60000 });
+  await page.evaluate(() => { const r = window.app.r, N = r.size, v = window.gameEye.view; for (let d = 0; d < 40; d++) for (let k = -d; k <= d; k++) { const x = Math.round(v.cam.x) + k, z = Math.round(v.cam.z) - d; let ok = true; const h = r.ter.height[z * N + x]; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const t = (z + j) * N + x + i; if (r.ter.water[t] || r.ter.height[t] !== h) ok = false; } if (ok && window.gameEye.state().founding) window.gameEye.foundAt(x, z); } });
+  await page.getByRole('button', { name: 'Tools', exact: true }).click();
+  await page.locator('[data-tool="bulldoze"]').click();
+  expect(await page.evaluate(() => window.gameEye.state().tool)).toBe('bulldoze');
+  const b = await page.locator('#map').boundingBox();
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2, { button: 'right' });
+  expect(await page.evaluate(() => window.gameEye.state().tool)).toBe('query');
+});

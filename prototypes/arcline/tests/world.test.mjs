@@ -74,3 +74,20 @@ test('levelling makes a lot flat and costs money per level moved', () => {
   level(t, spot[0], spot[1], 3, 3, 2);
   assert.ok(isFlat(t, spot[0], spot[1], 3, 3));
 });
+
+test('rivers are never above their banks, however wide (owner report #70)', () => {
+  for (const seed of [3, 7, 11, 19]) {
+    const w = generateWorld({ seed, cells: 10 });
+    for (const r of w.regions.filter(x => x.river).slice(0, 6)) {
+      const t = generateTerrain(w, r), N = t.size;
+      for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
+        const i = z * N + x; if (t.water[i] !== 1) continue;
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = x + dx, nz = z + dz; if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+          const j = nz * N + nx;
+          if (t.water[j] === 0) assert.ok(t.height[i] < t.height[j] || t.height[j] === 0, `seed ${seed} ${r.name}: river at ${x},${z} (${t.height[i]}) not below its bank (${t.height[j]})`);
+        }
+      }
+    }
+  }
+});

@@ -121,11 +121,22 @@ export default {
     { name: 'tray-stat-card', open: async page => { await page.locator('.ac-group[data-group="defence"]').click(); await page.waitForTimeout(400); await page.locator('[data-tool="tur-pulse"]').focus(); await page.waitForTimeout(400); }, close: async page => { await page.locator('.ac-group[data-group="defence"]').click(); await page.waitForTimeout(200); } },
     { name: 'bulk-repair', open: async page => { await page.locator('.ac-group[data-group="tools"]').click(); await page.waitForTimeout(300); await page.locator('[data-tool="bulkrepair"]').click(); await page.waitForSelector('.ac-bulk'); await page.waitForTimeout(300); }, close: esc },
     { name: 'undo-button', open: async page => { await page.locator('.ac-group[data-group="tools"]').click(); await page.waitForTimeout(300); await page.locator('[data-tool="bulkrepair"]').click(); await page.locator('.ac-modal .ac-bulkgo').click(); await page.waitForSelector('#h-undo:not([hidden])'); await page.waitForTimeout(400); }, close: async page => { await page.locator('#h-undo').click().catch(() => {}); await page.waitForTimeout(300); } },
+    // Statistics (owner 2026-11-17): from the ☰ menu, each section; a month of history first so the charts have lines
+    { name: 'stats-overview', open: async page => {
+      await page.evaluate(async () => { const r = window.app.r, city = await import('./js/sim/city.js'), st = await import('./js/sim/stats.js'); for (let d = 0; d < 40; d++) { city.tick(r, 1); st.noteKill(r, d % 5); st.recordDay(r); } });
+      await page.locator('.ac-menubtn').click(); await page.locator('.ac-modal button', { hasText: 'Statistics' }).click(); await page.waitForSelector('.ac-statsheet .ac-tile'); await page.waitForTimeout(400);
+    }, close: esc },
+    ...[['stats-history', 'History'], ['stats-neighbours', 'Neighbours'], ['stats-defence', 'Defence']].map(([name, tab]) => ({ name, open: async page => {
+      await page.locator('.ac-menubtn').click(); await page.locator('.ac-modal button', { hasText: 'Statistics' }).click(); await page.waitForSelector('.ac-statsheet');
+      await page.locator('.ac-stats-tabs button', { hasText: tab }).click(); await page.waitForTimeout(500);
+    }, close: esc })),
     sheetFromMenu('menu', 'Back to the city'),
     { name: 'menu-open', open: async page => { await page.locator('.ac-menubtn').click(); await page.waitForTimeout(300); }, close: esc },
     sheetFromMenu('city-settings', 'Settings', '.ac-modal'),
     // back on the world map the city is drawn as it really is (its saved picture), with a quiet name plate
     { name: 'back-to-map', open: async page => { await page.locator('.ac-menubtn').click(); await page.locator('.ac-modal button', { hasText: 'Back to the world map' }).click(); await page.waitForFunction(() => window.gameEye.state().screens?.screen === 'map', null, { timeout: 30000 }); await page.waitForTimeout(800); } },
     { name: 'world-map-city', open: async page => { for (let i = 0; i < 3; i++) { await page.keyboard.press('Equal'); await page.waitForTimeout(150); } await page.waitForTimeout(600); } },
+    // the city's card lists its neighbours, how each links and what it gives (owner 2026-11-17)
+    { name: 'world-map-neighbours', open: async page => { await page.evaluate(() => { const n = document.querySelector('.ac-card .ac-nbs'), b = n.closest('.ac-card-body'); b.scrollTop = n.offsetTop - b.offsetTop - 8; }); await page.waitForTimeout(400); } },
   ],
 };

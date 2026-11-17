@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startCity, freshTuning } from './arcline-setup.mjs';
 import { T } from '../js/sim/tuning.js';
-import { regionAt } from '../js/sim/world.js';
+import { regionAt, generateWorld } from '../js/sim/world.js';
 import { newRegion, found, saveRegion, loadRegion } from '../js/sim/region.js';
 import { buildRoad, lineTiles, place } from '../js/sim/build.js';
 import { tick } from '../js/sim/city.js';
@@ -248,4 +248,11 @@ test('(c) late stubs only on free tiles: a building on the border tile means no 
   const res = lateEdgeRoads(world, n);
   assert.equal(res.laid, 0); assert.deepEqual(res.from, []);
   assert.equal(n.tiles.road[zl * n.size + 1], 0, 'nothing laid behind it either');
+});
+
+test('no two regions of a world share a name (seed 4242 had two side by side)', () => {
+  for (const [seed, cells] of [[4242, 10], [4242, 14], [12, 8], [1, 18]]) {
+    const names = generateWorld({ seed, cells }).regions.map(r => r.name);
+    assert.equal(new Set(names).size, names.length, `seed ${seed}, ${cells} cells`);
+  }
 });

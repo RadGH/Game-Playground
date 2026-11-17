@@ -1,6 +1,18 @@
 {
   "entries": [
     {
+      "id": "2026-11-17",
+      "date": "2026-11-17",
+      "title": "Bigger blocks, parks and research",
+      "items": [
+        "Statistics: open it from the ☰ menu (or press G). Overview gives people, jobs, credits, income per day, power, water, attractiveness, land value and R/C/I demand at a glance. History charts people, credits, income, demand, power and water use against what you make, and attractiveness over the last 30 or 120 days or the whole game. Tap or drag across a chart to read any day. Neighbours lists the cities next door and what each link gives you. Defence shows your turrets, walls and wall health, creatures killed, swarms held and damage taken, with charts.",
+        "The world map card now lists a city's neighbours: how each one is linked (road, transit or not yet) and what it gives in numbers: extra home and shop demand, faster move-ins and people a month, plus the total. Transit links show as their own cyan line on the map.",
+        "A transit link between two cities now needs a line with a station reaching the shared border on both sides, the same way roads already have to meet.",
+        "Cities saved before border roads were recorded keep their road links. The game works them out from the saved city, so you don't have to open and save each one again.",
+        "If a neighbour builds a road to your border after you last played, your city now gets a short road to meet it the next time you open it (when the ground there is free), with a message saying so."
+      ]
+    },
+    {
       "id": "2026-11-16e",
       "date": "2026-11-16",
       "title": "Builder's tools",

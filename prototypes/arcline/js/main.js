@@ -34,6 +34,8 @@ import { buildHud, updateHud, openTray, showInfo, budgetSheet, money, perDay, da
 import { toolDefs, plan, apply } from './ui/tools.js';
 import { updateGuide } from './ui/guide.js';
 import { openComms } from './ui/comms.js';
+import { openResearch } from './ui/research.js';
+import { TECH_BY_ID } from './sim/research-data.js';
 import * as scheduleMod from './sim/schedule.js';
 import * as statsMod from './sim/stats.js';
 import { openStats } from './ui/stats.js';
@@ -290,7 +292,7 @@ function cityFrame(real) {
       const days = STEP / (T.dayLengthSec || 6);
       const before = Math.floor(r.day);
       tick(r, days);
-      if (Math.floor(r.day) !== before) onNewDay(Math.floor(r.day));
+      if (Math.floor(r.day) !== before) { onNewDay(Math.floor(r.day)); researchNews(); }
       spawnTick(STEP);
       S.horde.step(STEP); S.defence.step(STEP);
       app.acc -= STEP;
@@ -396,7 +398,7 @@ function shipSheet(id) {
         for (const ev of res.events || []) onShipEvent(ev);
         drawSky(); updateHud(app);
       }, c.choice === 'refuse' ? '' : 'primary', { disabled: c.ok ? null : true });
-      b.append(...[el('span', {}, c.label), c.cost ? el('small', { class: 'cost' }, c.cost) : null, !c.ok && c.why ? el('small', { class: 'why' }, c.why) : null].filter(Boolean));
+      b.append(...[el('span', {}, c.label), c.unlocks ? el('small', { class: 'unlocks' }, c.unlocks) : null, c.cost ? el('small', { class: 'cost' }, c.cost) : null, !c.ok && c.why ? el('small', { class: 'why' }, c.why) : null].filter(Boolean));
       if (c.blurb) b.dataset.tip = c.blurb;
       m.append(b);
     }
@@ -418,6 +420,15 @@ app.setTool = id => {
 app.setOverlay = id => { app.overlay = id; view.overlay = id; document.querySelectorAll('[data-overlay]').forEach(b => b.classList.toggle('on', (b.dataset.overlay || null) === id)); };
 app.setSpeed = s => { app.speed = s; updateHud(app); };
 app.openStats = tab => { if (app.mode !== 'city' || !app.r) return; const open = !!document.querySelector('.ac-statsheet'); if (topSheet()) closeTopSheet(); if (!open || tab) openStats(app, tab); };   // G again closes it
+/** R&D (owner 2026-11-17): the research screen; focus = a tech id to show (a locked tray card opens it there). */
+app.openResearch = (focus = null) => { if (app.mode !== 'city' || !app.r) return; openResearch(app, typeof focus === 'string' ? focus : null); };
+/** Research that finished on a day tick: a toast, and turrets/walls refitted at once. */
+function researchNews() {
+  const list = app.r?.researchNews; if (!list?.length) return;
+  app.r.researchNews = [];
+  for (const n of list) { const t = TECH_BY_ID[n.id]; if (n.how === 'research' && t) { toast(`Research done: ${t.name}. ${t.what}`, 'good'); } }
+  syncTurrets(); afterBuild();
+}
 app.openComms = () => { if (app.mode !== 'city' || !app.r) return; if (!opt.ships) { toast('Ships are off in this test mode.'); return; } openComms(app); };
 app.onShipEvents = evs => { for (const ev of evs) onShipEvent(ev); };
 app.refresh = () => { drawSky(); updateHud(app); };
@@ -573,7 +584,7 @@ const KEYS = {
   KeyA: () => nudge(-1, 0), ArrowLeft: () => nudge(-1, 0), KeyD: () => nudge(1, 0), ArrowRight: () => nudge(1, 0),
   KeyQ: () => { view.cam.rot = (view.cam.rot + 3) & 3; }, KeyE: () => { view.cam.rot = (view.cam.rot + 1) & 3; },
   Space: () => app.setSpeed(app.speed ? 0 : 1), Digit1: () => app.setSpeed(1), Digit2: () => app.setSpeed(2), Digit3: () => app.setSpeed(4),
-  KeyB: () => budgetSheet(app), KeyG: () => app.openStats(), KeyC: () => app.openComms(), KeyF: () => app.armStrike(), KeyR: () => openTray(app, 'roads'), KeyZ: () => openTray(app, 'zones'), KeyX: () => app.setTool('bulldoze'),
+  KeyB: () => budgetSheet(app), KeyG: () => app.openStats(), KeyC: () => app.openComms(), KeyF: () => app.armStrike(), KeyR: () => openTray(app, 'roads'), KeyZ: () => openTray(app, 'zones'), KeyX: () => app.setTool('bulldoze'), KeyP: () => openTray(app, 'parks'), KeyT: () => app.openResearch(),
   Equal: () => { view.cam.zoom = clamp(view.cam.zoom * 1.2, 0.35, 3); }, Minus: () => { view.cam.zoom = clamp(view.cam.zoom / 1.2, 0.35, 3); },
   Escape: () => { if (closeTopSheet()) return; if (app.drag) { app.drag = null; refreshGhost(); return; } if (app.aiming) { app.aiming = false; return; } if (app.tool !== 'query') { app.setTool('query'); return; } $('#h-tray') && ($('#h-tray').hidden = true); app.openMenu(); },
 };

@@ -14,6 +14,7 @@ import { ZONE, RAW, REFINED } from './region.js';
 import { rng } from '../../../../citykit/js/kit/rng.js';
 import { cutTraffic, transitLandValue, transitUpkeep, linkBoost } from './transit.js';
 import { plots, plotOf, rectAccess, inwardFace, zoneDepth } from './plots.js';
+import { effect, researchTick, policyUpkeep } from './research.js';
 
 const ZKEY = { 1: 'R', 2: 'C', 3: 'I' };
 /** Share of residents who work (jobs wanted = people × this). */
@@ -37,7 +38,7 @@ export function targets(r) {
   const openJobs = Math.max(0, c.jobs - p * WORK_SHARE) / WORK_SHARE;
   return {
     R: Math.round(p + coming + ahead + openJobs * 0.5),
-    C: Math.round((p * 0.24 + 6) * (1 + link.C)),
+    C: Math.round((p * 0.24 + 6) * (1 + link.C) * effect(r, 'demandC')),   // R&D policy: Night Market Licences
     I: Math.round(p * 0.34 + 6),
   };
 }
@@ -50,6 +51,12 @@ export function demand(r) {
 }
 
 // ---------------- land value ----------------
+/** How strongly a building lifts the leisure/education layer at its middle: its catalog `boost` (parks and plazas
+ *  differ), else 1.2 for a landmark and 0.8 for the rest; parks × the Green City Charter policy (R&D). */
+function boostOf(r, e, l) {
+  const b = e?.boost ?? (l.landmark ? 1.2 : 0.8);
+  return e?.cat === 'park' || e?.cat === 'leisure' ? b * effect(r, 'parks') : b;
+}
 export function solveLandValue(r) {
   const N = r.size, v = r.tiles.value, edu = r.tiles.edu, lei = r.tiles.leisure;
   edu.fill(0); lei.fill(0);
@@ -59,7 +66,7 @@ export function solveLandValue(r) {
     for (const [key, rad] of Object.entries(cover)) {
       const arr = key === 'education' ? edu : lei;
       for (let z = Math.max(0, Math.floor(cz - rad)); z < Math.min(N, cz + rad); z++) for (let x = Math.max(0, Math.floor(cx - rad)); x < Math.min(N, cx + rad); x++) {
-        const d = Math.hypot(x + 0.5 - cx, z + 0.5 - cz); if (d < rad) arr[z * N + x] = Math.min(1, arr[z * N + x] + (1 - d / rad) * (l.landmark ? 1.2 : 0.8));
+        const d = Math.hypot(x + 0.5 - cx, z + 0.5 - cz); if (d < rad) arr[z * N + x] = Math.min(1, arr[z * N + x] + (1 - d / rad) * boostOf(r, e, l));
       }
     }
   }
@@ -294,13 +301,20 @@ export function appeal(r) {
     rep: r.reputation || 0,
     scared: r.threat?.lastBreach != null && r.day - r.threat.lastBreach < (T.breachScareDays ?? 8),
     links: linkBoost(r).appeal,
+    parks: parksNearHomes(r) * (T.parkAppeal ?? 0.3),   // parks and plazas near homes draw newcomers
   };
-  let v = 0.6 + 0.55 * parts.land + 0.25 * parts.jobs + 0.25 * parts.rep + parts.links - parts.tax;
+  let v = (0.6 + 0.55 * parts.land + 0.25 * parts.jobs + 0.25 * parts.rep + parts.links + parts.parks - parts.tax) * effect(r, 'appeal');
   v *= 0.35 + 0.65 * parts.power;
   v *= 0.75 + 0.25 * parts.water;
   if (parts.scared) v *= T.breachScare ?? 0.7;
   if (r.shutdown) v *= 0.3;
   return { value: clamp(v, 0.1, 2), parts };
+}
+/** Share 0..1 of residents whose home sits in a park's or plaza's reach (the leisure layer, averaged by people). */
+export function parksNearHomes(r) {
+  let s = 0, n = 0; const N = r.size;
+  for (const l of r.lots) if (l.people && l.zone === 'R') { s += Math.min(1, (r.tiles.leisure?.[(l.z + (l.d >> 1)) * N + l.x + (l.w >> 1)] || 0) * 1.5) * l.people; n += l.people; }
+  return n ? s / n : 0;
 }
 /** People a game day who'd move in right now if there were room: (T.immigrateBase + T.immigrateSqrt × √people) × appeal. */
 export function immigrationRate(r) {
@@ -343,10 +357,11 @@ export function monthBudget(r) {
   let wallUp = 0; for (let i = 0; i < r.size * r.size; i++) { const v = r.tiles.wall[i]; if (v) wallUp += wallRate[v] ?? 1; }
   const upkeepOf = (id, fallback) => { const e = id ? item(id) : null; return e && e.upkeep != null ? e.upkeep : (fallback || 0); };
   const upkeep = {
-    buildings: r.lots.reduce((s, l) => s + (l.kind === 'placed' ? upkeepOf(l.id, l.upkeep) : (l.upkeep || 0)), 0), roads: roadUp, walls: wallUp,
+    buildings: r.lots.reduce((s, l) => s + (l.kind === 'placed' ? upkeepOf(l.id, l.upkeep) : (l.upkeep || 0)), 0) * effect(r, 'upkeep'), roads: roadUp, walls: wallUp,
     turrets: r.turrets.reduce((s, t) => s + upkeepOf(t.id, t.upkeep), 0),
     loans: r.loans.reduce((s, l) => s + l.amount * (T.loanInterest ?? 0.04) / 12 + l.amount / l.months, 0),
     transit: transitUpkeep(r),
+    policies: policyUpkeep(r),
   };
   const inTotal = income.R + income.C + income.I + income.grant, outTotal = Object.values(upkeep).reduce((a, b) => a + b, 0);
   return { income, upkeep, inTotal, outTotal, net: inTotal - outTotal };
@@ -370,12 +385,12 @@ export function industry(r, days) {
     const e = item(l.id); if (!e) continue;
     if (e.deposit && (l.powered ?? 0) > 0) {
       let left = 0, tiles = []; for (let k = 0; k < l.d; k++) for (let j = 0; j < l.w; j++) { const i = (l.z + k) * N + l.x + j; if (r.ter.amount[i] && ['', 'metal', 'stone', 'crystal'][r.ter.deposit[i]] === e.deposit) { left += r.ter.amount[i]; tiles.push(i); } }
-      const take = Math.min(left, (T.outpostRate ?? 9) * days * l.powered);
+      const take = Math.min(left, (T.outpostRate ?? 9) * effect(r, 'mine') * days * l.powered);
       for (const i of tiles) { const t = Math.min(r.ter.amount[i], take / tiles.length + 0.5); r.ter.amount[i] -= t; if (r.ter.amount[i] <= 0) r.ter.deposit[i] = 0; }
       r.stock[e.deposit] += take; made[e.deposit] += take; l.dry = left - take <= 0;
     }
     if (e.refine && (l.powered ?? 0) > 0) {
-      const want = (T.refineRate ?? 6) * days * l.powered, need = want * (T.refineIn ?? 2);
+      const want = (T.refineRate ?? 6) * effect(r, 'refine') * days * l.powered, need = want * (T.refineIn ?? 2);
       const can = Math.min(want, r.stock[e.refine.from] / (T.refineIn ?? 2));
       r.stock[e.refine.from] -= can * (T.refineIn ?? 2); r.stock[e.refine.to] += can; made[e.refine.to] += can; l.starved = can < want * 0.5;
     }
@@ -420,6 +435,7 @@ function dayTick(r, day) {
   if (day % 30 === 0) monthTick(r, R);
   else if (day % 3 === 0) { solveLandValue(r); transitLandValue(r); grow(r, R); }
   checkMilestone(r);
+  researchTick(r);   // R&D finishes on a day tick (also while away)
 }
 function monthTick(r, R) {
   solveTraffic(r, cat().roads); cutTraffic(r);
@@ -433,7 +449,7 @@ function monthTick(r, R) {
   // loans pay down
   for (const l of r.loans) l.left--; r.loans = r.loans.filter(l => l.left > 0);
   // reputation drifts toward how well the city is doing
-  const target = clamp((r.rates.money > 0 ? 0.2 : -0.2) + Math.min(0.4, r.lots.filter(l => item(l.id)?.landmark).length * 0.15) + (r.shutdown ? -0.4 : 0) + Math.min(0.3, r.people.total / 20000), -1, 1);
+  const target = clamp((r.rates.money > 0 ? 0.2 : -0.2) + Math.min(0.4, r.lots.filter(l => item(l.id)?.landmark).length * 0.15) + Math.min(0.2, r.lots.reduce((t, l) => t + (item(l.id)?.rep || 0), 0)) + (r.shutdown ? -0.4 : 0) + Math.min(0.3, r.people.total / 20000), -1, 1);
   r.reputation += (target - r.reputation) * 0.2;
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

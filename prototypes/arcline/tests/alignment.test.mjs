@@ -15,6 +15,7 @@ import { rng } from '../../../citykit/js/kit/rng.js';
 import { lotFace } from '../js/sim/networks.js';
 import { saveRegion, loadRegion, ZONE } from '../js/sim/region.js';
 import { cat } from '../js/sim/catalog.js';
+import { plots } from '../js/sim/plots.js';
 
 const near = (a, b, e = 1e-9) => Math.abs(a - b) < e;
 
@@ -95,12 +96,17 @@ test('zoned lots: the building is turned to fit its lot, faces a road, and old s
   assert.ok(sideways.length >= 2 && upright.length >= 2, `both ways round grew (sideways ${sideways.length}, upright ${upright.length})`);
   for (const l of zoned) {
     assert.deepEqual(drawnFootprint(l), [l.w, l.d], `${l.recipe} ${l.w}×${l.d} face ${l.face} draws outside its lot`);
-    // the front side (model +z turned by face) touches a road
-    const [fx, fz] = turnXZ(0, 1, l.face);
-    let road = 0;
-    if (fz) { const tz = fz > 0 ? l.z + l.d : l.z - 1; for (let j = 0; j < l.w; j++) road += r.tiles.road[tz * r.size + l.x + j] ? 1 : 0; }
-    else { const tx = fx > 0 ? l.x + l.w : l.x - 1; for (let k = 0; k < l.d; k++) road += r.tiles.road[(l.z + k) * r.size + tx] ? 1 : 0; }
-    assert.ok(road > 0, `${l.recipe} at ${l.x},${l.z} (${l.w}×${l.d}) faces ${l.face} but there is no road on that side`);
+    // the front side (model +z turned by face) touches a road — or, for a building inside a block (2026-11-17: zoned
+    // land fills its middle), faces the way out: no allowed side is closer to a road than its front
+    const P = plots(r), N = r.size, at = (tx, tz) => (r.tiles.road[tz * N + tx] ? 0 : P.dist[tz * N + tx]);
+    const sideMin = q => { let m = 999; const [sx, sz] = turnXZ(0, 1, q);
+      if (sz) { const tz = sz > 0 ? l.z + l.d : l.z - 1; for (let j = 0; j < l.w; j++) m = Math.min(m, at(l.x + j, tz)); }
+      else { const tx = sx > 0 ? l.x + l.w : l.x - 1; for (let k = 0; k < l.d; k++) m = Math.min(m, at(tx, l.z + k)); }
+      return m; };
+    const size = sizeOf(l.recipe), allowed = size[0] === size[1] ? [0, 1, 2, 3] : l.w === size[0] ? [0, 2] : [1, 3];
+    const front = sideMin(l.face);
+    if (lotFace(r, l.x, l.z, l.w, l.d, size).road) assert.equal(front, 0, `${l.recipe} at ${l.x},${l.z} (${l.w}×${l.d}) faces ${l.face} but there is no road on that side`);
+    else assert.ok(allowed.every(q => sideMin(q) >= front), `${l.recipe} at ${l.x},${l.z} inside its block faces ${l.face}, away from the way out`);
   }
   // an old save: no faces stored → loading picks the same footprint rule
   const json = JSON.parse(JSON.stringify(saveRegion(r)));

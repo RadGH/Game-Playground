@@ -18,7 +18,6 @@ import { T, milestones } from '../js/sim/tuning.js';
 import { item } from '../js/sim/catalog.js';
 import { lineTiles, rectTiles, buildRoad, paintZone, place, buildLine, buildWall, buildTurret, bulldoze, repairWalls, ZONE } from '../js/sim/build.js';
 import * as city from '../js/sim/city.js';
-import { roadReach, touchesRoad } from '../js/sim/networks.js';
 import * as ships from '../js/sim/ships.js';
 import * as nests from '../js/sim/nests.js';
 import { Horde } from '../../../citykit/js/world/horde.js';
@@ -73,17 +72,8 @@ export function play({ years = 3, seed = 12, fight = true, log = () => {} } = {}
     if (use === 'R' || use === 'C' || use === 'I') paintZone(r, rectTiles(b.x, b.z, b.x + 4, b.z + 4), ZONE[use]);
     return b;
   }
-  // zoned tiles that can still grow: empty and beside a connected road (what city.grow() seeds from)
-  // (industry needs 2×2 room: count the 2×2 spots instead)
-  const emptyZoned = z => {
-    const reach = roadReach(r), w = z === ZONE.I ? 2 : 1, free = i => r.tiles.zone[i] === z && r.tiles.lot[i] < 0;
-    let n = 0;
-    for (let zz = 0; zz < N - w; zz++) for (let x = 0; x < N - w; x++) {
-      let ok = true; for (let k = 0; k < w && ok; k++) for (let j = 0; j < w && ok; j++) ok = free((zz + k) * N + x + j);
-      if (ok && touchesRoad(r, reach, x, zz, w, w)) n += w === 2 ? 4 : 1;
-    }
-    return n;
-  };
+  // zoned tiles that can still grow: empty, in a plot a road reaches (city.growableTiles — what city.grow() builds on)
+  const emptyZoned = z => city.growableTiles(r, { [ZONE.R]: 'R', [ZONE.C]: 'C', [ZONE.I]: 'I' }[z]);
   function placeIn(id, use) {
     const e = item(id); const b = blocks.find(b => b.use === 'svc' && b.free?.length) || openBlock('svc');
     if (!b) return false; b.free ??= [[b.x, b.z], [b.x + 3, b.z], [b.x, b.z + 3], [b.x + 3, b.z + 3]];

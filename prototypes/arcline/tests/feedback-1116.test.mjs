@@ -173,31 +173,35 @@ function homeReadyToGrow() {
 test('#84 levelUp: a ready home lists every need met; a missing one shows as a plain-words need and lowers the bar', () => {
   freshTuning();
   const { r, lot } = homeReadyToGrow();
+  // 2026-11-17: a 1×1 home on a 2×2 plot's next step is to combine into a building the plot's size
   const u = levelUp(r, lot);
-  assert.equal(u.top, false); assert.equal(u.nextTier, 2);
+  assert.equal(u.top, false); assert.equal(u.kind, 'combine'); assert.equal(u.nextTier, 1);
+  assert.deepEqual([u.spot.w, u.spot.d], [2, 2]);
   assert.ok(u.ready, 'ready: ' + u.needs.filter(n => !n.ok).map(n => n.text).join(' / '));
   assert.equal(u.progress, 1);
-  lot.wet = 0; lot.built = r.day - 30;
+  lot.built = r.day - 30;
   const v = levelUp(r, lot), missing = v.needs.filter(n => !n.ok).map(n => n.key).sort();
-  assert.deepEqual(missing, ['age', 'water']);
+  assert.deepEqual(missing, ['age']);
   assert.ok(v.progress < 1 && v.progress > 0.5, `progress ${v.progress}`);
-  assert.match(v.needs.find(n => n.key === 'water').text, /pipe/);
   assert.match(v.needs.find(n => n.key === 'age').text, /30 more days/);
-  // no zoned room for a 2-tile building: the need says so
-  lot.wet = 1; lot.built = r.day - 100; r.tiles.zone[(lot.z) * r.size + lot.x + 1] = 0; r.tiles.zone[(lot.z + 1) * r.size + lot.x] = 0;
-  const w = levelUp(r, lot); assert.equal(w.ready, false); assert.match(w.needs.find(n => n.key === 'room').text, /room to grow/);
+  // the plot isn't flat: the room need says so
+  lot.built = r.day - 100; r.ter.height[(lot.z + 1) * r.size + lot.x + 1] += 1;
+  const w = levelUp(r, lot); assert.equal(w.ready, false); assert.match(w.needs.find(n => n.key === 'room').text, /flat/);
 });
-test('#84 a ready home really levels up, growing into the zoned land beside it', () => {
+test('#84 a ready home really combines into its plot, then aims a level up (with water)', () => {
   freshTuning();
   const { r, lot } = homeReadyToGrow();
   const keep = lot.n;
   grow(r, rng(5));
   const now = r.lots.find(l => l.n === keep);
   assert.ok(now, 'the same building (it keeps its number)');
-  assert.equal(now.tier, 2, 'one level up');
-  assert.equal(now.w * now.d, 2, 'on a 2-tile footprint');
+  assert.equal(now.tier, 1, 'same level');
+  assert.deepEqual([now.w, now.d], [2, 2], 'on its whole 2×2 plot');
   for (let k = 0; k < now.d; k++) for (let j = 0; j < now.w; j++) assert.equal(r.lots[r.tiles.lot[(now.z + k) * r.size + now.x + j]], now, 'its tiles point at it');
-  assert.equal(levelUp(r, now).nextTier, 3, 'and now aims for the next level');
+  now.built = r.day - 100; now.powered = 1; now.wet = 0;
+  const u = levelUp(r, now);
+  assert.equal(u.kind, 'level'); assert.equal(u.nextTier, 2, 'and now aims for the next level');
+  assert.ok(u.needs.some(n => n.key === 'water' && !n.ok && /pipe/.test(n.text)), 'level 2 needs water');
 });
 
 // ------------------------------------------------------------------ #80

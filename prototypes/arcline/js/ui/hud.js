@@ -3,7 +3,7 @@
 // Top bar holds only what is always there (lessons rule 14); new indicators go on the row below.
 import { $, el, btn, sheet, toast } from './dom.js';
 import { fmt, pct } from '../../../../shared/format.js';
-import { census, demand, monthBudget, nextMilestone, takeLoan, dailyNet, dayProgress, levelUp, DAYS_PER_MONTH } from '../sim/city.js';
+import { census, demand, monthBudget, nextMilestone, takeLoan, dailyNet, dayProgress, levelUp, designName, DAYS_PER_MONTH } from '../sim/city.js';
 import { utilityStatus, demandInfo } from '../sim/advice.js';
 import { POWER_REACH, PIPE_REACH } from '../sim/networks.js';
 import { item, cat, unlocked, materials } from '../sim/catalog.js';
@@ -178,7 +178,7 @@ export function showInfo(game, lot) {
   box.hidden = false;
   updateMoveButton(game);
 }
-const zoneName = l => ({ R: ['Habitat Pods', 'Terrace Homes', 'Apartment Block', 'Residential Tower'], C: ['Street Market', 'Shop Row', 'Hotel', 'Office Tower'], I: ['Fab Workshop', 'Logistics Depot'] }[l.zone]?.[l.tier - 1] || 'Building');
+const zoneName = l => designName(l);   // the growth table's name for its size + level (catalog.json zones)
 const zoneBlurb = l => l.zone === 'R' ? 'Homes for the people who land here.' : l.zone === 'C' ? 'Shops and offices: jobs, and somewhere to spend.' : 'Workshops and depots: jobs for your workers.';
 
 // ---------------- budget ----------------
@@ -220,9 +220,9 @@ function levelBox(r, lot) {
   if (u.top) return el('div', { class: 'ac-level top' }, el('div', { class: 'hd' }, el('span', {}, `Level ${lot.tier}`), el('b', {}, 'Top level')));
   const pc = Math.round(u.progress * 100);
   return el('div', { class: 'ac-level' + (u.ready ? ' ready' : '') },
-    el('div', { class: 'hd' }, el('span', {}, `Level ${lot.tier} → ${u.nextTier}: ${zoneName({ zone: lot.zone, tier: u.nextTier })}`), el('b', {}, `${pc}%`)),
+    el('div', { class: 'hd' }, el('span', {}, u.title), el('b', {}, `${pc}%`)),
     el('div', { class: 'bar', role: 'progressbar', 'aria-valuenow': pc, 'aria-valuemin': 0, 'aria-valuemax': 100 }, el('i', { style: `width:${Math.max(2, pc)}%` })),
-    u.ready ? el('p', { class: 'ok' }, 'Ready: it will rebuild taller soon.') : null,
+    u.ready ? el('p', { class: 'ok' }, u.kind === 'combine' ? 'Ready: it will combine with its plot soon.' : 'Ready: it will rebuild taller soon.') : null,
     el('ul', {}, ...u.needs.filter(n => !n.ok).concat(u.needs.filter(n => n.ok)).map(n => el('li', { class: n.ok ? 'ok' : 'no' }, el('span', { class: 'l' }, n.text), el('span', { class: 's' }, n.short)))));
 }
 

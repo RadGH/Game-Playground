@@ -4,11 +4,12 @@
     "R": [
       {
         "tier": 1,
-        "recipe": "res-pods",
         "size": [
           1,
           1
         ],
+        "recipe": "res-pods",
+        "name": "Habitat Pods",
         "floors": [
           1,
           3
@@ -19,12 +20,64 @@
         "unlock": 0
       },
       {
-        "tier": 2,
-        "recipe": "res-terrace",
+        "tier": 1,
         "size": [
           2,
           1
         ],
+        "recipe": "res-duplex",
+        "name": "Garden Duplex",
+        "floors": [
+          1,
+          3
+        ],
+        "perFloor": 13,
+        "minValue": 0,
+        "water": false,
+        "unlock": 0
+      },
+      {
+        "tier": 1,
+        "size": [
+          2,
+          2
+        ],
+        "recipe": "res-court",
+        "name": "Pod Court",
+        "floors": [
+          1,
+          3
+        ],
+        "perFloor": 27,
+        "minValue": 0,
+        "water": false,
+        "unlock": 0
+      },
+      {
+        "tier": 2,
+        "size": [
+          1,
+          1
+        ],
+        "recipe": "res-townhouse",
+        "name": "Townhouse",
+        "floors": [
+          2,
+          5
+        ],
+        "perFloor": 6,
+        "minValue": 0.25,
+        "water": true,
+        "unlock": 0
+      },
+      {
+        "tier": 2,
+        "size": [
+          2,
+          1
+        ],
+        "recipe": "res-terrace",
+        "name": "Terrace Homes",
         "floors": [
           2,
           5
@@ -35,12 +88,64 @@
         "unlock": 0
       },
       {
-        "tier": 3,
-        "recipe": "res-block",
+        "tier": 2,
         "size": [
           2,
           2
         ],
+        "recipe": "res-walkup",
+        "name": "Garden Walk-ups",
+        "floors": [
+          2,
+          5
+        ],
+        "perFloor": 26,
+        "minValue": 0.25,
+        "water": true,
+        "unlock": 0
+      },
+      {
+        "tier": 3,
+        "size": [
+          1,
+          1
+        ],
+        "recipe": "res-slim",
+        "name": "Slim Apartments",
+        "floors": [
+          4,
+          12
+        ],
+        "perFloor": 4,
+        "minValue": 0.45,
+        "water": true,
+        "unlock": 2
+      },
+      {
+        "tier": 3,
+        "size": [
+          2,
+          1
+        ],
+        "recipe": "res-midrise",
+        "name": "Midrise Bar",
+        "floors": [
+          4,
+          14
+        ],
+        "perFloor": 8,
+        "minValue": 0.45,
+        "water": true,
+        "unlock": 2
+      },
+      {
+        "tier": 3,
+        "size": [
+          2,
+          2
+        ],
+        "recipe": "res-block",
+        "name": "Apartment Block",
         "floors": [
           4,
           16
@@ -52,11 +157,46 @@
       },
       {
         "tier": 4,
-        "recipe": "res-tower",
+        "size": [
+          1,
+          1
+        ],
+        "recipe": "res-needle",
+        "name": "Needle Tower",
+        "floors": [
+          10,
+          32
+        ],
+        "perFloor": 3,
+        "minValue": 0.68,
+        "water": true,
+        "unlock": 4
+      },
+      {
+        "tier": 4,
+        "size": [
+          2,
+          1
+        ],
+        "recipe": "res-twin",
+        "name": "Twin Residences",
+        "floors": [
+          10,
+          40
+        ],
+        "perFloor": 6,
+        "minValue": 0.68,
+        "water": true,
+        "unlock": 4
+      },
+      {
+        "tier": 4,
         "size": [
           2,
           2
         ],
+        "recipe": "res-tower",
+        "name": "Residential Tower",
         "floors": [
           12,
           60
@@ -70,11 +210,12 @@
     "C": [
       {
         "tier": 1,
-        "recipe": "com-market",
         "size": [
           1,
           1
         ],
+        "recipe": "com-market",
+        "name": "Street Market",
         "floors": [
           1,
           1
@@ -86,12 +227,64 @@
         "param": "stalls"
       },
       {
-        "tier": 2,
-        "recipe": "com-shops",
+        "tier": 1,
         "size": [
           2,
           1
         ],
+        "recipe": "com-kiosks",
+        "name": "Kiosk Row",
+        "floors": [
+          1,
+          2
+        ],
+        "perFloor": 7,
+        "minValue": 0,
+        "water": false,
+        "unlock": 0
+      },
+      {
+        "tier": 1,
+        "size": [
+          2,
+          2
+        ],
+        "recipe": "com-mart",
+        "name": "Corner Mart",
+        "floors": [
+          1,
+          2
+        ],
+        "perFloor": 14,
+        "minValue": 0,
+        "water": false,
+        "unlock": 0
+      },
+      {
+        "tier": 2,
+        "size": [
+          1,
+          1
+        ],
+        "recipe": "com-corner",
+        "name": "Corner Shop",
+        "floors": [
+          1,
+          4
+        ],
+        "perFloor": 4,
+        "minValue": 0.2,
+        "water": true,
+        "unlock": 0
+      },
+      {
+        "tier": 2,
+        "size": [
+          2,
+          1
+        ],
+        "recipe": "com-shops",
+        "name": "Shop Row",
         "floors": [
           1,
           4
@@ -102,12 +295,64 @@
         "unlock": 0
       },
       {
-        "tier": 3,
-        "recipe": "com-hotel",
+        "tier": 2,
         "size": [
           2,
           2
         ],
+        "recipe": "com-gallery",
+        "name": "Gallery Mall",
+        "floors": [
+          1,
+          4
+        ],
+        "perFloor": 15,
+        "minValue": 0.2,
+        "water": true,
+        "unlock": 0
+      },
+      {
+        "tier": 3,
+        "size": [
+          1,
+          1
+        ],
+        "recipe": "com-studio",
+        "name": "Studio Offices",
+        "floors": [
+          3,
+          10
+        ],
+        "perFloor": 3,
+        "minValue": 0.4,
+        "water": true,
+        "unlock": 1
+      },
+      {
+        "tier": 3,
+        "size": [
+          2,
+          1
+        ],
+        "recipe": "com-capsule",
+        "name": "Capsule Hotel",
+        "floors": [
+          3,
+          12
+        ],
+        "perFloor": 5,
+        "minValue": 0.4,
+        "water": true,
+        "unlock": 1
+      },
+      {
+        "tier": 3,
+        "size": [
+          2,
+          2
+        ],
+        "recipe": "com-hotel",
+        "name": "Hotel",
         "floors": [
           2,
           30
@@ -119,11 +364,46 @@
       },
       {
         "tier": 4,
-        "recipe": "com-office",
+        "size": [
+          1,
+          1
+        ],
+        "recipe": "com-spire",
+        "name": "Data Spire",
+        "floors": [
+          8,
+          30
+        ],
+        "perFloor": 3,
+        "minValue": 0.6,
+        "water": true,
+        "unlock": 3
+      },
+      {
+        "tier": 4,
+        "size": [
+          2,
+          1
+        ],
+        "recipe": "com-exchange",
+        "name": "Trade Exchange",
+        "floors": [
+          8,
+          40
+        ],
+        "perFloor": 5,
+        "minValue": 0.6,
+        "water": true,
+        "unlock": 3
+      },
+      {
+        "tier": 4,
         "size": [
           2,
           2
         ],
+        "recipe": "com-office",
+        "name": "Office Tower",
         "floors": [
           6,
           70
@@ -137,16 +417,53 @@
     "I": [
       {
         "tier": 1,
-        "recipe": "ind-workshop",
         "size": [
-          2,
-          2
+          1,
+          1
         ],
+        "recipe": "ind-shed",
+        "name": "Fab Shed",
         "floors": [
           1,
           2
         ],
-        "perFloor": 14,
+        "perFloor": 4,
+        "minValue": 0,
+        "water": false,
+        "unlock": 0,
+        "education": 0
+      },
+      {
+        "tier": 1,
+        "size": [
+          2,
+          1
+        ],
+        "recipe": "ind-yard",
+        "name": "Parts Yard",
+        "floors": [
+          1,
+          2
+        ],
+        "perFloor": 7,
+        "minValue": 0,
+        "water": false,
+        "unlock": 0,
+        "education": 0
+      },
+      {
+        "tier": 1,
+        "size": [
+          2,
+          2
+        ],
+        "recipe": "ind-workshop",
+        "name": "Fab Workshop",
+        "floors": [
+          1,
+          2
+        ],
+        "perFloor": 15,
         "minValue": 0,
         "water": false,
         "unlock": 0,
@@ -154,11 +471,66 @@
       },
       {
         "tier": 2,
-        "recipe": "ind-depot",
+        "size": [
+          1,
+          1
+        ],
+        "recipe": "ind-printworks",
+        "name": "Print Works",
+        "floors": [
+          1,
+          3
+        ],
+        "perFloor": 4,
+        "minValue": 0,
+        "water": true,
+        "unlock": 1,
+        "education": 0.2
+      },
+      {
+        "tier": 2,
+        "size": [
+          2,
+          1
+        ],
+        "recipe": "ind-chemworks",
+        "name": "Chem Works",
+        "floors": [
+          1,
+          3
+        ],
+        "perFloor": 8,
+        "minValue": 0,
+        "water": true,
+        "unlock": 1,
+        "education": 0.2
+      },
+      {
+        "tier": 2,
+        "size": [
+          2,
+          2
+        ],
+        "recipe": "ind-freight",
+        "name": "Freight Depot",
+        "floors": [
+          1,
+          3
+        ],
+        "perFloor": 17,
+        "minValue": 0,
+        "water": true,
+        "unlock": 1,
+        "education": 0.2
+      },
+      {
+        "tier": 2,
         "size": [
           3,
           2
         ],
+        "recipe": "ind-depot",
+        "name": "Logistics Depot",
         "floors": [
           1,
           3
@@ -167,7 +539,62 @@
         "minValue": 0,
         "water": true,
         "unlock": 1,
-        "education": 0.2
+        "education": 0.2,
+        "legacy": true
+      },
+      {
+        "tier": 3,
+        "size": [
+          1,
+          1
+        ],
+        "recipe": "ind-cleanlab",
+        "name": "Clean Lab",
+        "floors": [
+          2,
+          4
+        ],
+        "perFloor": 5,
+        "minValue": 0.2,
+        "water": true,
+        "unlock": 3,
+        "education": 0.4
+      },
+      {
+        "tier": 3,
+        "size": [
+          2,
+          1
+        ],
+        "recipe": "ind-assembly",
+        "name": "Drone Assembly",
+        "floors": [
+          1,
+          4
+        ],
+        "perFloor": 10,
+        "minValue": 0.2,
+        "water": true,
+        "unlock": 3,
+        "education": 0.4
+      },
+      {
+        "tier": 3,
+        "size": [
+          2,
+          2
+        ],
+        "recipe": "ind-robotics",
+        "name": "Robot Plant",
+        "floors": [
+          1,
+          4
+        ],
+        "perFloor": 22,
+        "minValue": 0.2,
+        "water": true,
+        "unlock": 3,
+        "education": 0.4
       }
     ]
   },

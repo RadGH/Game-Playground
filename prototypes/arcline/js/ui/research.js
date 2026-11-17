@@ -4,6 +4,7 @@
 // a tree in three tiers — columns on a desktop, one column with tier headings on a phone. A card shows what the tech
 // does in numbers, its price (what you're short of in red), the time, what it needs, what it unlocks, and whether
 // passing merchants sell it (the same tech, cheaper and at once). Rules live in sim/research.js; this only shows them.
+// No toasts on success: the screen itself shows the change (a toast sat on top of the sheet's buttons).
 import { el, btn, sheet, toast } from './dom.js';
 import { fmt } from '../../../../shared/format.js';
 import * as RS from '../sim/research.js';
@@ -50,7 +51,7 @@ export function openResearch(game, focus = null) {
 function activeBox(game, v, redraw) {
   const a = v.active, r = game.r;
   if (!a) return el('div', { class: 'rd-active idle' }, el('b', {}, 'Nothing being researched'), el('small', {}, 'Pick a card below: the price is paid when you start, and the tech is yours when the time runs out (the game must be running).'));
-  const stop = btn('Stop and get it back', () => { const res = RS.cancelResearch(r); toast(res.ok ? res.text : res.why, res.ok ? 'good' : 'bad'); game.refresh?.(); redraw(); }, 'small danger');
+  const stop = btn('Stop and get it back', () => { const res = RS.cancelResearch(r); if (!res.ok) toast(res.why, 'bad'); game.refresh?.(); redraw(); }, 'small danger');
   return el('div', { class: 'rd-active' },
     el('div', { class: 'rd-atext' }, el('small', {}, 'Researching'), el('b', {}, a.name), el('small', {}, `${Math.round(a.progress * 100)}% · about ${secText(a.secLeft)} left at 1× (${fmt(Math.ceil(a.daysLeft))} days)`)),
     el('div', { class: 'rd-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(a.progress * 100), 'aria-label': `${a.name} progress` }, el('i', { style: `width:${Math.max(2, Math.round(a.progress * 100))}%` })),
@@ -91,9 +92,9 @@ function card(game, t, redraw, hi) {
   // the action
   if (t.policy && t.state === 'done') {
     const on = t.policy.on;
-    c.append(btn(on ? 'On — switch off' : 'Off — switch on', () => { const res = RS.setPolicy(r, t.id, !on); toast(res.ok ? `${t.name} ${res.on ? 'on' : 'off'}.` : res.why, res.ok ? 'good' : 'bad'); game.refresh?.(); redraw(); }, on ? 'primary small rd-go' : 'small rd-go', { 'aria-pressed': on ? 'true' : 'false' }));
+    c.append(btn(on ? 'On — switch off' : 'Off — switch on', () => { const res = RS.setPolicy(r, t.id, !on); if (!res.ok) toast(res.why, 'bad'); game.refresh?.(); redraw(); }, on ? 'primary small rd-go' : 'small rd-go', { 'aria-pressed': on ? 'true' : 'false' }));
   } else if (t.state === 'ready' || t.state === 'blocked') {
-    const b = btn('', () => { const res = RS.startResearch(r, t.id); toast(res.ok ? res.text : res.why, res.ok ? 'good' : 'bad'); game.refresh?.(); redraw(); }, 'primary small rd-go', { disabled: t.state === 'ready' ? null : true });
+    const b = btn('', () => { const res = RS.startResearch(r, t.id); if (!res.ok) toast(res.why, 'bad'); game.refresh?.(); redraw(); }, 'primary small rd-go', { disabled: t.state === 'ready' ? null : true });
     b.append(el('span', {}, 'Research'));
     c.append(b);
     if (t.why) c.append(el('p', { class: 'rd-why' }, t.why));

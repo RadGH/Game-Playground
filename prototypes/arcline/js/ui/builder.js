@@ -158,7 +158,7 @@ export function refreshUndo(game) {
   const b = $('#h-undo'); if (!b || !game.r) return;
   const u = nextUndo(game.r);
   b.hidden = !u; if (!u) return;
-  if (b._at !== u.at) { b._at = u.at; b.parentElement?.scrollTo?.({ left: 0, behavior: 'smooth' }); }   // a new step: bring Undo into view on a phone
+  if (b._at !== u.at) { b._at = u.at; document.querySelector('.ac-tabs')?.scrollTo?.({ left: 0, behavior: 'smooth' }); }   // a new step: the tabs roll back to the start beside Undo (phones)
   const key = matchMedia('(pointer: coarse)').matches ? '' : ' · Ctrl+Z';
   b.querySelector('span').textContent = `Undo ${u.label}`;
   b.querySelector('small').textContent = `${fmt(u.secondsLeft)} s left${u.cost ? ` · ${money(u.cost)} back` : ''}${key}`;

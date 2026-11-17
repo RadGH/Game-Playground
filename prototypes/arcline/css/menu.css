@@ -19,11 +19,11 @@
 .ac-rdbar { display: none; position: absolute; left: 8px; right: 8px; bottom: 4px; height: 3px; border-radius: 2px; background: rgba(200, 168, 255, 0.2); overflow: hidden; }
 .ac-rdbar b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #a77bff, #e3d0ff); }
 .ac-group.busy .ac-rdbar { display: block; }
-/* scroll arrows + end fades: only while there is more that way */
-.ac-tabarrow { display: none; position: absolute; top: 7px; bottom: calc(7px + var(--safe-b)); width: 34px; min-height: 0; padding: 0; font-size: 24px; line-height: 1; z-index: 2; border-radius: 10px;
-  color: var(--cyan); border-color: rgba(63, 240, 255, 0.45); }
-.ac-tabarrow.l { left: calc(4px + var(--safe-l)); background: linear-gradient(90deg, rgba(10, 14, 24, 1) 55%, rgba(10, 14, 24, 0.7)); }
-.ac-tabarrow.r { right: calc(4px + var(--safe-r)); background: linear-gradient(270deg, rgba(10, 14, 24, 1) 55%, rgba(10, 14, 24, 0.7)); }
+/* scroll arrows + end fades: only while there is more that way. The arrows sit in the row beside the tabs (not on top
+   of them), so no tab name is ever hidden under one: Undo · ‹ · tabs · › */
+#h-undo { order: 0; } .ac-tabarrow.l { order: 1; } .ac-tabs { order: 2; } .ac-tabarrow.r { order: 3; }
+.ac-tabarrow { display: none; flex: none; width: 30px; min-height: 0; padding: 0; font-size: 24px; line-height: 1; border-radius: 10px;
+  color: var(--cyan); border-color: rgba(63, 240, 255, 0.45); background: rgba(63, 240, 255, 0.08); }
 .ac-tools.more-l .ac-tabarrow.l, .ac-tools.more-r .ac-tabarrow.r { display: block; }
 .ac-tools.more-r .ac-tabs { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
 .ac-tools.more-l .ac-tabs { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px); mask-image: linear-gradient(90deg, transparent, #000 56px); }
@@ -43,9 +43,11 @@
   .ac-group .gl { display: none; }
   .ac-group .gs { display: block; font-size: 12px; font-weight: 600; line-height: 1.1; max-width: 62px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ac-group.on { box-shadow: inset 0 -3px 0 var(--cyan); }
-  .ac-tabarrow { top: 6px; bottom: calc(6px + var(--safe-b)); width: 30px; }
-  .ac-undo { width: 66px; min-height: 60px; padding: 4px 6px; align-items: center; text-align: center; }
-  .ac-undo span { max-width: 58px; font-size: 12.5px; }
+  /* Undo: name on one line, the seconds and refund wrap onto two short lines inside the button */
+  .ac-tools .ac-undo { width: 78px; min-height: 60px; padding: 3px 5px; align-items: center; text-align: center; overflow: hidden; }
+  .ac-tools .ac-undo span { display: none; }   /* "Undo Bulk repair" can't fit: the word alone, the step is in its tip */
+  .ac-tools .ac-undo::before { content: 'Undo'; font-weight: 700; font-size: 13px; }
+  .ac-tools .ac-undo small { white-space: normal; line-height: 1.15; max-width: 68px; }
   /* everything that sits above the bar */
   .ac-tray { bottom: calc(var(--bar-h) + 6px + var(--safe-b)); }
   .ac-toolchip { bottom: calc(var(--bar-h) + 6px + var(--safe-b)); }
@@ -54,7 +56,10 @@
   .ac-overlays { left: auto; right: calc(8px + var(--safe-r)); bottom: calc(var(--bar-h) + 6px + var(--safe-b)); flex-direction: column-reverse; align-items: stretch; overflow: visible; gap: 4px; }
   .ac-overlays > button[data-overlay] { display: none; min-height: 44px; font-size: 14px; }
   .ac-overlays.open > button[data-overlay] { display: block; }
-  .ac-overlays.open { background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 6px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+  /* the getting-started card sits above the View button, and the open list goes over it */
+  .ac-guide { bottom: calc(var(--bar-h) + 58px + var(--safe-b)); }
+  .ac-toolchip:not([hidden]) ~ .ac-guide { bottom: calc(var(--bar-h) + 110px + var(--safe-b)); }
+  .ac-overlays.open { z-index: 7; background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 6px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
   .ac-overlays .ac-viewbtn { display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 44px; line-height: 1.1; padding: 4px 12px; background: var(--panel); }
   .ac-viewbtn .lbl { font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
   .ac-viewbtn b { font-size: 14px; color: var(--cyan); }

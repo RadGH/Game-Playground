@@ -1,6 +1,9 @@
 # Tumblefair
 
-> **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh tumblefair` from the playground and fix what it finds — game-lint (on 2026-11-11: 40 browser-tooltip, 3 browser-popup, 2 json-import, 1 muster), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; none yet). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `tumblefair` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass.
+> **Status:** live on tumblefair.games.radgh.com · 2026-11-16 (dev, not yet published): live reports #47-#50 (golfers step off the course, Pattern Impostor rules checkable, Letter Shot 150 s, no CPU snowman builder with 2+ people) + the QA pass (lint clean, styled tooltips and dialogs, every screen walked on desktop + phone by `tests/walk.mjs`)
+> **Play:** public https://tumblefair.games.radgh.com/ · LAN stable `http://<LAN IP>:8480/` · dev `:8483` (start it with `tools/game-servers.sh start tumblefair-dev`; local game servers are off by default)
+> **Next:** publish this batch (`tools/publish-tumblefair.sh`, then the RGS deploy — see Publish below); then the next live reports (`tools/feedback-report.mjs` on the droplet)
+> **Parked:** the RPG one-shot mode and branching paths, more boards, tuning after real play (see "Not built yet" near the end)
 
 A couch party game for 2–4 players, played on phones. Everyone opens one link (or scans the QR code on the host's
 screen), picks a look for their character, and the match runs: roll dice round a fairground board, vote for a
@@ -1796,6 +1799,25 @@ comfort settings.
   minigame contract.
 - The page asked the server hello before it had loaded its data, so the reply could arrive before anything listened:
   handlers registered late now replay the last welcome.
+
+## QA pass (2026-11-16)
+
+The playground's per-game QA pass (`tools/prepublish-check.sh tumblefair`; the game is now in `tools/qa-passed.json`):
+- **game-lint, 43 → 0.** 37 browser `title=` tooltips became the shared styled tooltip (`data-tip`, `shared/tooltip.js`
+  installed once in `js/client/main.js`, coloured in the fair's ink/sun via `--tip-*` in `css/tumblefair.css`) — the
+  ☰/QR/!/💬 corner buttons, lobby buttons, board item cards, CPU tags, every minigame's player faces. The costume shop's
+  `confirm()` is the shared in-game dialog (`shared/dialog.js` `ask`, themed with `--dlg-*`; a controller's B presses its
+  Cancel). Cups and Ball had a local function named `prompt()` (renamed `doLine`). Caption Clash and Draw the Disaster
+  read their JSON with import attributes (which kill Steam Deck browsers): now `js/shared/load-json.js` (file read on
+  the server, fetch in the browser). "muster" is out of Word Relay's dictionary and on `tools/build-words.py`'s blocklist.
+- **Screen walk:** `tests/walk.mjs` (needs the dev server on 8483) visits, on a desktop and a phone: title, look editor,
+  costumes, the buy question, My games, Comfort, Find a game, Spectate, What's new, the report form, lobby (3 CPU
+  fairgoers), ☰ menu, Fair Pass, minigame pool, big QR, chat, board, board turn, vote, Custom pick, intro, an arena game
+  (Paint Panic), results, final standings, a phone-screen game (Tile Flip Race) and back to the title.
+- **Fixed from the screenshots:** on a wide screen the title panel hid your character (only the hair showed) — the title
+  now stands them to the left of the panel (`safeFor('home')`); the ✨ What's new button was white text on the bright
+  stage — it has a dark backing now; a Custom-mode pick of 2-5 games sat stranded at the left of the screen — centred;
+  Fair Pass sticker pop-ups landed on a minigame's score strip — they wait for the results now (`pass.js`, `pass.css`).
 
 ## Tests
 

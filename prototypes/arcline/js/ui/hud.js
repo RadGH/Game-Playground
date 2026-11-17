@@ -223,7 +223,7 @@ function levelBox(r, lot) {
     el('div', { class: 'hd' }, el('span', {}, `Level ${lot.tier} → ${u.nextTier}: ${zoneName({ zone: lot.zone, tier: u.nextTier })}`), el('b', {}, `${pc}%`)),
     el('div', { class: 'bar', role: 'progressbar', 'aria-valuenow': pc, 'aria-valuemin': 0, 'aria-valuemax': 100 }, el('i', { style: `width:${Math.max(2, pc)}%` })),
     u.ready ? el('p', { class: 'ok' }, 'Ready: it will rebuild taller soon.') : null,
-    el('ul', {}, ...u.needs.filter(n => !n.ok).concat(u.needs.filter(n => n.ok)).map(n => el('li', { class: n.ok ? 'ok' : 'no' }, n.text))));
+    el('ul', {}, ...u.needs.filter(n => !n.ok).concat(u.needs.filter(n => n.ok)).map(n => el('li', { class: n.ok ? 'ok' : 'no' }, el('span', { class: 'l' }, n.text), el('span', { class: 's' }, n.short)))));
 }
 
 // ---------------- power / water warnings + the pill sheets (owner report #80) ----------------

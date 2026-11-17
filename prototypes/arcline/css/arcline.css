@@ -243,4 +243,14 @@ button:disabled { opacity: .45; cursor: default; }
 .ac-level p.ok { margin: 0; font-size: 13px; color: var(--good); }
 .ac-level.ready { border-color: rgba(107, 240, 154, 0.45); }
 .ac-info { max-height: calc(100vh - var(--hud-bottom, 120px) - 130px); overflow-y: auto; }
-@media (max-width: 640px) { .ac-info { max-height: 52vh; } }
+/* the panel's buttons stay in reach while its middle scrolls */
+.ac-info > .row:last-child { position: sticky; bottom: -12px; margin: 0 -14px -12px; padding: 8px 14px 12px; background: var(--panel2); border-radius: 0 0 14px 14px; }
+/* phones: short words, only what's still missing (as chips), and no scrolling box (nothing hidden under the views row) */
+.ac-level .s { display: none; }
+@media (max-width: 640px) {
+  .ac-info { max-height: none; overflow: visible; }
+  .ac-level .l { display: none; } .ac-level .s { display: inline; }
+  .ac-level ul { flex-direction: row; flex-wrap: wrap; padding: 0; list-style: none; gap: 4px; }
+  .ac-level li { padding: 2px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.07); }
+  .ac-level li.ok { display: none; }
+}

@@ -85,7 +85,7 @@ test('interstate: a border road links to a neighbouring city only where its own 
   assert.deepEqual([pairs[0].a, pairs[0].b].sort(), [r.id, o.id].sort()); assert.equal(pairs[0].by, 'road');
 });
 
-test('a transit line to the edge brings more arrivals than a road', () => {
+test('a transit line to the edge (on both sides) brings more arrivals than a road', () => {
   freshTuning();
   const { world, wr, r, o, x0, z0, zEdge } = linkedPair();
   o.city = cityNextDoor(wr, o, zEdge);
@@ -94,6 +94,10 @@ test('a transit line to the edge brings more arrivals than a road', () => {
   for (let x = 0; x < N; x++) { r.ter.water[zl * N + x] = 0; r.ter.height[zl * N + x] = 2; }
   assert.ok(buildTransit(r, lineTiles(x0 + 6, zl, N - 1, zl), 1).ok);
   assert.ok(placeStation(r, x0 + 8, zl + 1, 1).ok);
+  // one end only: the road still links, the line doesn't (2026-11-17: transit needs both ends, like roads)
+  assert.equal(neighbourArrivals(world, r).people, T.neighbourTrickle);
+  assert.equal(r.links[0].by, 'road');
+  o.city.edgeTransit = [[0, wr.wz + zl - o.wz, 1]];   // their line with a station reaches the shared border too
   const got = neighbourArrivals(world, r);
   assert.equal(got.people, T.neighbourTrickle * T.transitTrickleMul);
   assert.equal(r.links[0].by, 'both');

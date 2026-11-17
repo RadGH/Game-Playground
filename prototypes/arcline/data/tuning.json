@@ -650,6 +650,30 @@
     "label": "Most demand + appeal from all links together",
     "group": "Transit"
   },
+  "statsRecentDays": {
+    "value": 120,
+    "min": 30,
+    "max": 720,
+    "step": 10,
+    "label": "Statistics: days kept one row a day (older days are folded)",
+    "group": "Statistics"
+  },
+  "statsOldRows": {
+    "value": 150,
+    "min": 20,
+    "max": 600,
+    "step": 10,
+    "label": "Statistics: most folded rows before they merge in pairs",
+    "group": "Statistics"
+  },
+  "swarmHoldDays": {
+    "value": 3,
+    "min": 1,
+    "max": 10,
+    "step": 1,
+    "label": "Days after a swarm sets out that count toward holding it",
+    "group": "Statistics"
+  },
   "supplyEveryDays": {
     "value": 25,
     "min": 3,

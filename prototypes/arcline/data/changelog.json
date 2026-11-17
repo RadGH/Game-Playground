@@ -9,7 +9,11 @@
         "The world map card now lists a city's neighbours: how each one is linked (road, transit or not yet) and what it gives in numbers: extra home and shop demand, faster move-ins and people a month, plus the total. Transit links show as their own cyan line on the map.",
         "A transit link between two cities now needs a line with a station reaching the shared border on both sides, the same way roads already have to meet.",
         "Cities saved before border roads were recorded keep their road links. The game works them out from the saved city, so you don't have to open and save each one again.",
-        "If a neighbour builds a road to your border after you last played, your city now gets a short road to meet it the next time you open it (when the ground there is free), with a message saying so."
+        "If a neighbour builds a road to your border after you last played, your city now gets a short road to meet it the next time you open it (when the ground there is free), with a message saying so.",
+        "New Parks tab (P): 13 new parks and plazas from a Pocket Park, Playground and Fountain Square to a Sports Court, Promenade, Skate Park, Founders' Memorial, Neon Night Plaza, Central Park, Amphitheatre and a Grand Biodome. Each lifts land value around it (the card says how much and how far), pulls in more newcomers while homes sit in its reach, and lights up at night. Holding one shows the Land value view and its reach.",
+        "New R&D tab (T): spend credits and materials to research upgrades — stronger pumps and power plants, better drills and refineries, cheaper upkeep, turret Mk II and Mk III refits, tougher walls, new parks, plans that open buildings before their milestone, and city policies you switch on and off. Each card shows what it does in numbers, its price, its time and what it needs. One at a time; stopping gives everything back.",
+        "Passing merchants sell many of the same techs, cheaper and at once: an R&D card says when a merchant offers it (and when one is overhead now), and a merchant's offer says which R&D tech it unlocks. Whichever way you get a tech, it's the same one.",
+        "The tool bar on phones: icons over short names, arrows and a fade at the ends when there are more tabs, a clear highlight on the open tab, and the map views fold into one View button so nothing covers the tool you're holding."
       ]
     },
     {

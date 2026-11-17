@@ -37,7 +37,7 @@ export function toolDefs() {
     const group = e.cat === 'defence' ? 'defence' : e.cat === 'landmark' ? 'landmarks' : e.cat === 'colony' ? 'colony' : e.cat === 'outpost' || e.cat === 'industry' ? 'industry'
       : e.cat === 'park' || e.cat === 'leisure' ? 'parks' : 'services';
     // parks and plazas: the Land value view shows while one is held, and the ghost shows its reach (owner 2026-11-17)
-    if (group === 'parks') { t[e.id] = { name: e.name, kind: 'point', group, place: e.id, entry: e, overlay: 'value', reachColor: 'rgba(120,255,160,0.16)' }; continue; }
+    if (group === 'parks') { t[e.id] = { name: e.name, kind: 'point', group, place: e.id, entry: e, overlay: 'value', reachColor: 'rgba(150,255,180,0.3)' }; continue; }
     t[e.id] = e.wall ? { name: e.name, kind: 'line', group, wall: e.id, entry: e } : e.turret ? { name: e.name, kind: 'point', group, turret: e.id, entry: e } : { name: e.name, kind: 'point', group, place: e.id, entry: e };
   }
   return t;

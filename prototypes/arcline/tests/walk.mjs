@@ -4,6 +4,8 @@ const esc = async page => { for (let i = 0; i < 5 && await page.evaluate(() => !
 const toTitle = async page => { await esc(page); };
 const titleBtn = (name, label, wait) => ({ name, open: async page => { await page.locator('#screens button', { hasText: label }).first().click(); if (wait) await page.waitForSelector(wait, { timeout: 15000 }); await page.waitForTimeout(400); }, close: toTitle });
 const tray = (name, group) => ({ name, open: async page => { await page.locator(`.ac-group[data-group="${group}"]`).click(); await page.waitForTimeout(500); }, close: async page => { await page.locator(`.ac-group[data-group="${group}"]`).click(); await page.waitForTimeout(200); } });
+// a map view: on a phone the views fold into one View button (owner 2026-11-17 phone menu), so open it first
+const viewOf = id => async page => { const v = page.locator('.ac-viewbtn'); if (await v.isVisible()) { await v.click(); await page.waitForTimeout(150); } await page.locator(`[data-overlay="${id}"]`).click(); await page.waitForTimeout(400); };
 const sheetFromMenu = (name, label, wait) => ({ name, open: async page => { await page.locator('.ac-menubtn').click(); await page.locator('.ac-modal button', { hasText: label }).first().click(); if (wait) await page.waitForSelector(wait, { timeout: 15000 }); await page.waitForTimeout(400); }, close: esc });
 // drag the map: the view must move (controls do something)
 // a real finger drag on a phone (touch events through the browser's input layer)
@@ -62,7 +64,7 @@ export default {
     }, live: true, input: wheelZoom, inputPhone: pinchZoom, settle: 600 },
     tray('roads-tray', 'roads'), tray('zones-tray', 'zones'), tray('defence-tray', 'defence'), tray('services-tray', 'services'),
     { name: 'tool-chosen', open: async page => { await page.locator('.ac-group[data-group="roads"]').click(); await page.locator('[data-tool="street"]').click(); await page.waitForTimeout(300); }, close: async page => { await page.keyboard.press('Escape'); } },
-    { name: 'underground', open: async page => { await page.locator('[data-overlay="pipes"]').click(); await page.waitForTimeout(400); }, close: async page => { await page.locator('[data-overlay=""]').click(); } },
+    { name: 'underground', open: viewOf('pipes'), close: viewOf('') },
     { name: 'info-core', open: async page => { await page.evaluate(() => { const app = window.app; const l = app.r.lots[0]; app.selected = l; }); await page.evaluate(async () => { const { showInfo } = await import('./js/ui/hud.js'); showInfo(window.app, window.app.r.lots[0]); }); await page.waitForTimeout(300); }, close: async page => { await page.locator('#h-info button', { hasText: 'Close' }).click(); } },
     { name: 'budget', open: async page => { await page.locator('.ac-money').click(); await page.waitForSelector('.ac-modal .bud'); await page.waitForTimeout(300); }, close: esc },
     // the second row's pills open sheets (owner report #80): power, water, and R/C/I demand with their reasons
@@ -99,7 +101,7 @@ export default {
       const b = await page.locator('#map').boundingBox(); await page.mouse.move(b.x + b.width * 0.62, b.y + b.height * 0.6); await page.waitForTimeout(400);
     }, close: async page => { await page.keyboard.press('Escape'); await page.waitForTimeout(150); } },
     // the power view: lines, and how far power reaches
-    { name: 'power-view', open: async page => { await page.locator('[data-overlay="power"]').click(); await page.waitForTimeout(400); }, close: async page => { await page.locator('[data-overlay=""]').click(); } },
+    { name: 'power-view', open: viewOf('power'), close: viewOf('') },
     // builder's tools (owner reports #73 #76 #81 #82, 2026-11-16): a turret, a damaged wall and three ghosts by the core,
     // then the turret's and the wall's and a ghost's panels, a tray card's stat card, the Bulk repair dialog, and Undo
     { name: 'turret-info', open: async page => {
@@ -121,6 +123,15 @@ export default {
     { name: 'tray-stat-card', open: async page => { await page.locator('.ac-group[data-group="defence"]').click(); await page.waitForTimeout(400); await page.locator('[data-tool="tur-pulse"]').focus(); await page.waitForTimeout(400); }, close: async page => { await page.locator('.ac-group[data-group="defence"]').click(); await page.waitForTimeout(200); } },
     { name: 'bulk-repair', open: async page => { await page.locator('.ac-group[data-group="tools"]').click(); await page.waitForTimeout(300); await page.locator('[data-tool="bulkrepair"]').click(); await page.waitForSelector('.ac-bulk'); await page.waitForTimeout(300); }, close: esc },
     { name: 'undo-button', open: async page => { await page.locator('.ac-group[data-group="tools"]').click(); await page.waitForTimeout(300); await page.locator('[data-tool="bulkrepair"]').click(); await page.locator('.ac-modal .ac-bulkgo').click(); await page.waitForSelector('#h-undo:not([hidden])'); await page.waitForTimeout(400); }, close: async page => { await page.locator('#h-undo').click().catch(() => {}); await page.waitForTimeout(300); } },
+    // Parks & plazas, R&D and the phone tool bar (owner 2026-11-17): the parks tray; holding a park shows its reach on
+    // the Land value view; the R&D screen; a locked park's card opens R&D at its tech; the tool bar scrolled to its end
+    // with the View picker open (phones: arrows + fades show there is more)
+    tray('parks-tray', 'parks'),
+    { name: 'park-chosen', open: async page => { await page.locator('.ac-group[data-group="parks"]').click(); await page.waitForTimeout(300); await page.locator('[data-tool="pk-fountain"]').click(); const b = await page.locator('#map').boundingBox(); await page.mouse.move(b.x + b.width * 0.55, b.y + b.height * 0.45); await page.waitForTimeout(400); }, close: async page => { await page.keyboard.press('Escape'); await page.waitForTimeout(150); } },
+    { name: 'research', open: async page => { await page.evaluate(() => { const r = window.app.r; r.stock.metal = Math.max(r.stock.metal || 0, 120); }); await page.locator('.ac-group[data-group="research"]').click(); await page.waitForSelector('.ac-rd .rd-card'); await page.waitForTimeout(300); }, close: esc },
+    { name: 'research-card', open: async page => { await page.locator('.ac-group[data-group="parks"]').click(); await page.waitForTimeout(300); await page.locator('[data-tool="pk-garden"]').click(); await page.waitForSelector('.ac-rd .rd-card.hi'); await page.waitForTimeout(400); }, close: esc },
+    { name: 'research-running', open: async page => { await page.evaluate(() => { const r = window.app.r; r.stock.metal = Math.max(r.stock.metal || 0, 120); r.money = Math.max(r.money, 20000); if (r.research) r.research.active = null; }); await page.locator('.ac-group[data-group="research"]').click(); await page.waitForSelector('.ac-rd .rd-tabs'); await page.locator('.rd-tabs [data-branch="city"]').click(); await page.waitForSelector('.ac-rd .rd-card'); await page.locator('.rd-card[data-tech="rd-pumps"] .rd-go').click(); await page.waitForSelector('.rd-active:not(.idle)'); await page.waitForTimeout(300); }, close: async page => { await page.locator('.rd-active button').click().catch(() => {}); await esc(page); } },
+    { name: 'phone-menu', open: async page => { await page.evaluate(() => { const t = document.querySelector('.ac-tabs'); t.style.scrollBehavior = 'auto'; t.scrollLeft = t.scrollWidth; }); await page.waitForTimeout(200); const v = page.locator('.ac-viewbtn'); if (await v.isVisible()) await v.click(); await page.waitForTimeout(300); }, close: async page => { const v = page.locator('.ac-viewbtn'); if (await v.isVisible()) await v.click(); await page.evaluate(() => { document.querySelector('.ac-tabs').scrollLeft = 0; }); await page.waitForTimeout(200); } },
     // Statistics (owner 2026-11-17): from the ☰ menu, each section; a month of history first so the charts have lines
     { name: 'stats-overview', open: async page => {
       await page.evaluate(async () => { const r = window.app.r, city = await import('./js/sim/city.js'), st = await import('./js/sim/stats.js'); for (let d = 0; d < 40; d++) { city.tick(r, 1); st.noteKill(r, d % 5); st.recordDay(r); } });

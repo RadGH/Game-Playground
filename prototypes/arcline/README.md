@@ -72,3 +72,20 @@ way a city grows), zoning decides where they live and work.
   edgesFromSave`), or fall back on their own link list; a saved region gets the starter road stub for a neighbour road
   built since (`transit.js lateEdgeRoads`, offered once — `r.stubs`), with a notice. Region names are unique per world.
   Tests: `tests/stats-1117.test.mjs`, `tests/stats-1117.spec.js`, walk lines (stats-*, world-map-neighbours).
+- 2026-11-17 — owner round 4 (Helper B): **Parks tab** — 13 new parks and plazas (`pk-*` in data/catalog.json, cat `park`;
+  City Kit `citykit/js/kit/parks.js`, 1×1 to 4×4, night lights) plus the Park & Plaza and Arena moved in. Each has a
+  `cover.leisure` reach and a `boost` (city.js `boostOf` → land value), and homes in park reach raise appeal
+  (`parksNearHomes` × `T.parkAppeal`); the Memorial adds reputation (`rep`). Holding one shows the Land value view and
+  its reach. **R&D** — `sim/research-data.js` (the tree: 28 techs in City / Defence / Buildings / Policies, 3 tiers)
+  + `sim/research.js` (rules: pay up front, one at a time, full refund on stop, `researchTick` on the day tick,
+  `effect(r, key)` read by networks.js (pumps, plants), city.js (upkeep, mines, refineries, parks, appeal, shop demand)
+  and arms.js (stat cards); policies cost credits a month while on, a budget line). **One system with merchants**:
+  the Mk parts/blueprints keep their ids; every other merchant tech is a good in ships.js GOODS (`tech: true`, priced
+  at `T.rdMerchantShare` of research credits); `catalog.techDone` (= research.has) is true either way; `goodOpen` is
+  the one filter for merchant offers, supply-crate parts and called ships. `catalog.unlocked` reads techs (`unlocks`
+  = needs the tech, `early` = opens before its milestone); `lockText` says why. UI: `ui/research.js` + `css/research.css`
+  (tree in tier columns, one column on phones; cards with numbers, price chips red when short, merchant line, needs),
+  comms offers say "Unlocks: X (R&D)". **Phone tool bar** (`css/menu.css`): icon tabs, scroll arrows + end fades only
+  when there is more, Undo pinned, the map views fold into a View button. Keys: P parks, T R&D. Tests:
+  `tests/research-parks.test.mjs`, walk lines parks-tray, park-chosen, research, research-card, research-running,
+  phone-menu.

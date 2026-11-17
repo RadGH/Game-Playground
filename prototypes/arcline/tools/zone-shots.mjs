@@ -55,7 +55,7 @@ for (const [label, vp] of [['desktop', { width: 1280, height: 800 }], ['phone', 
     }, [value, days, passes]);
   }
   async function shoot(name, night) {
-    await page.evaluate(night => { const r = window.app.r; const cyc = 4; r.day = Math.floor(r.day / cyc) * cyc + (night ? 3 : 1); }, night);
+    await page.evaluate(night => { const r = window.app.r; const cyc = 4; r.day = Math.floor(r.day / cyc) * cyc + (night ? 2 : 0.02); }, night);   // main.js night(): full night half a cycle in
     await page.waitForFunction(() => window.gameEye.state().baking === 0, null, { timeout: 400000 }).catch(() => {});
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${out}/${label}-${name}-${night ? 'night' : 'day'}.png` });

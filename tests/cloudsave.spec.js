@@ -29,3 +29,14 @@ for (const view of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phon
     expect(await page.evaluate(async () => (await import('/shared/rgs-cloudsave.js')).deviceName('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1'))).toBe('iPhone · Safari');
   });
 }
+
+// owner 2026-11-17: the phone said "just now" for saves untouched in days. An unknown time must say so and never be
+// marked Newer.
+test('an unknown last-played time says so and is never marked Newer', async ({ page }) => {
+  await page.goto('/shared/tune-demo.html');
+  await page.evaluate(async () => { const m = await import('/shared/rgs-cloudsave.js');
+    window.__p = m.chooseCopy({ device: { at: 0, device: 'iPhone · Safari', lines: [] }, account: { at: Date.now() - 3600e3, device: 'Windows · Chrome', lines: ['Paxessa: 2 cities'] } }); });
+  await expect(page.locator('.rcs-card').first()).toContainText('not recorded on this device');
+  await expect(page.locator('.rcs-newer')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+});

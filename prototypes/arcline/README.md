@@ -57,3 +57,18 @@ way a city grows), zoning decides where they live and work.
   a road stub at every neighbour road (`transit.js seedEdgeRoads`, summaries save `edgeRoads`); the world map draws a
   link only then. The city view resets traffic/effects per region (`main.js resetCityView`). Tests:
   `tests/feedback-1116.test.mjs`, `tests/feedback-1116.spec.js`, walk lines (power/water/demand sheets, info-home).
+- 2026-11-17 — round 4, statistics + links (owner: "statistics to map view that lists the bonuses from neighboring
+  cities, and an in game statistics menu"). **Statistics** (☰ menu or G, `ui/stats.js`, charts `ui/chart.js` — small
+  SVG line/bar charts, labelled axes, tap/drag to read a day, legend shows the latest numbers): Overview tiles, History
+  (people, credits, income/day, R/C/I demand, power and water made vs used, attractiveness + land value; 30 / 120 days /
+  all), Neighbours, Defence (turrets, walls, wall health, kills, swarms held, damage taken + charts). History lives in
+  the region save (`sim/stats.js`: `r.history` = one row a day for `statsRecentDays` days, older days folded into
+  blocks that merge in pairs past `statsOldRows`; old saves start recording when opened; `r.stats` = defence tallies).
+  **Neighbours** (Statistics tab + the world map card, one printer `neighbourList`, one rule `transit.js linkReport` /
+  `linkValue` / `linkKind`): each neighbouring city, its link (road / transit / both / none) and what it gives (homes +
+  shops demand, move-in speed, arrivals a month) and the capped total; the map draws transit links cyan. Links:
+  transit needs a line with a station at the shared border on **both** sides (summaries save `edgeTransit`); summaries
+  from before 2026-11-16 get `edgeRoads`/`edgeTransit` worked out from the city's save on load (`save.js
+  edgesFromSave`), or fall back on their own link list; a saved region gets the starter road stub for a neighbour road
+  built since (`transit.js lateEdgeRoads`, offered once — `r.stubs`), with a notice. Region names are unique per world.
+  Tests: `tests/stats-1117.test.mjs`, `tests/stats-1117.spec.js`, walk lines (stats-*, world-map-neighbours).

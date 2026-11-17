@@ -250,7 +250,7 @@ body[data-phase=game] .fb-btn { width: 28px; height: 28px; font-size: 15px; opac
 /* narrow phones: a results row is place | name | award, with the game score on a second line under the name */
 @media (max-width: 440px) {
   .places li { grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: 'pl who award' 'pl score score'; row-gap: 0; }
-  .places .pl { grid-area: pl; } .places li > .chip { grid-area: who; } .places .award { grid-area: award; } .places .score { grid-area: score; font-size: 12px; }
+  .places .pl { grid-area: pl; } .places li > .chip { grid-area: who; } .places .award { grid-area: award; } .places .score { grid-area: score; font-size: 12px; padding-left: 44px; }   /* QA pass 2026-11-16: clear of the face's CPU and level badges */
 }
 .pool-g.asleep { opacity: .45; } .pool-g.asleep small { color: #8a3ad8; font-weight: 800; }
 /* ---- round 6: the Halloween theme for the menus (body[data-season] is set from the room, or the date before one) ---- */
@@ -459,7 +459,10 @@ body[data-phase=results] #game-ui > .game > * { visibility: hidden; }
    score bar or title row loses room); bubbles stack top-left under the score bar and fade. js/client/chat.js */
 .chat-btn { position: fixed; z-index: 45; top: calc(var(--st) + 50px); right: calc(var(--sr) + 50px); width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; color: var(--ink); font: 400 16px/1 var(--font); box-shadow: 0 3px 0 var(--ink); opacity: .8; cursor: pointer; padding: 0; }
 .chat-btn:hover { opacity: 1; } .chat-btn[hidden] { display: none; }
-body[data-phase=game] .chat-btn { width: 28px; height: 28px; font-size: 13px; opacity: .6; top: calc(var(--st) + 40px); right: calc(var(--sr) + 42px); }
+/* QA pass 2026-11-16: in a minigame the 💬 joins the top corner row (it sat on the second row, over a game's own score
+   chips — Tile Flip Race's CPU score); the QR button moves one place left to make room, and the score bar leaves it room */
+body[data-phase=game] .chat-btn { width: 28px; height: 28px; font-size: 13px; opacity: .6; top: calc(var(--st) + 8px); right: calc(var(--sr) + 76px); }
+body[data-phase=game] .qr-btn { right: calc(var(--sr) + 110px); }
 .chat-dot { position: absolute; top: -4px; right: -4px; width: 11px; height: 11px; border-radius: 50%; background: #e84a4a; border: 2px solid var(--ink); pointer-events: none; }
 .chat-dot[hidden] { display: none; }
 .chat-feed { position: fixed; z-index: 58; top: calc(var(--st) + 96px); left: calc(var(--sl) + 8px); width: min(76vw, 340px); display: flex; flex-direction: column; align-items: flex-start; gap: 5px; pointer-events: none; }

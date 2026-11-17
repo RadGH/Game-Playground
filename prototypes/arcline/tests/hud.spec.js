@@ -17,3 +17,16 @@ for (const v of [{ name: 'owner laptop', width: 1278, height: 590 }, { name: 'ph
     await ctx.close();
   });
 }
+
+// big numbers widen Credits and People: the speed buttons must still be on screen on a 360 px phone (2026-11-17)
+test('speed buttons stay on screen with big numbers on a 360 px phone', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.goto('/prototypes/arcline/?dev&noopt');
+  await page.waitForFunction(() => window.gameEye?.state().mode === 'city', null, { timeout: 60000 });
+  await page.evaluate(() => { window.app.r.money = 1234567; window.app.r.people.total = 12345; window.app.r.people.arriving = 480; });
+  await page.waitForTimeout(1500);
+  const right = await page.evaluate(() => Math.max(...[...document.querySelectorAll('.ac-top button')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect().right)));
+  expect(right).toBeLessThanOrEqual(360);
+  await ctx.close();
+});

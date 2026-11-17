@@ -118,7 +118,9 @@ export function glyph(kind) {
 export function updateHud(game) {
   const r = game.r; if (!r || !$('#h-money')) return;
   const c = census(r), dm = demand(r);
-  $('#h-money').textContent = money(r.money);
+  // phones: big balances shortened so the speed buttons stay on screen (360 px, owner rule 14) — the tip has the exact sum
+  const narrow = innerWidth < 480, m = Math.round(r.money);
+  $('#h-money').textContent = narrow && Math.abs(m) >= 1e6 ? `¢${(m / 1e6).toFixed(2)}M` : narrow && Math.abs(m) >= 1e5 ? `¢${Math.round(m / 1e3)}k` : money(r.money);
   // what the next pay day adds (money is paid once a game day — owner #85: "income per day")
   const net = r.budget ? dailyNet(r, r.budget) : 0;
   $('#h-net').textContent = `${net >= 0 ? '+' : ''}${perDay(net)}/day`; $('#h-net').className = net >= 0 ? 'good' : 'bad';

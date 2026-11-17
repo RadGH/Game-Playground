@@ -64,3 +64,8 @@ plays with a friend, Diablo-style loot, Warframe crits.
 Claude's own calls: no Q/E view turning in v1 (owner finds it disorienting); buildings in front of a mech fade
 see-through instead. Player mechs = layered baked parts (legs / core / arms / weapons baked separately, stacked at
 run time; legs face movement, upper body faces aim; paint via a baked colour mask).
+
+## Main menu (owner 2026-11-17)
+"I'd also like the main menu to feature a mech in a workshop being maintained, with sparks flying and other industrial
+features. It should be designed so the mech looks very large scale. Maybe have some forklifts, semi trucks, or other
+recognizable objects in the surroundings to give it that sense of scale."

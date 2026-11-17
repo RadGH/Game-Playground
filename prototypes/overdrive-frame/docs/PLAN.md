@@ -35,6 +35,7 @@ Sandbox (playground prototype). Everything the owner said: `docs/OWNER-BRIEF.md`
 | Hub | 3D-looking hangar you **walk your mech around**; shops/stations are bays; friends there too. Not menus |
 | Story | In-world: comms characters (shown as their machine + callsign + waveform), dropship arrival/extraction, letters, news. No big centre text. Voice later |
 | Places | Neon city first. Moon, station hull, space, ice, volcanic, desert, jungle: planned, minimal later |
+| Main menu | Giant mech in a maintenance workshop: sparks, industrial features; forklifts, semi trucks and other everyday objects for scale (owner 2026-11-17) |
 | Platform | Desktop + controller first; phone usable if possible |
 
 ## Rounds
@@ -45,10 +46,10 @@ games.radgh.com (owner: always push live), checklist `~/claude/agent/overdrive-f
 - **R0 — Kits.** City Kit: genre/game category filter (Arcline's = "neon"), damage stages (whole → cracked →
   burning → rubble) for buildings, swarm + army enemy recipes. New **Mech Kit** experiment (`mechkit/`): parts per
   maker and slot, layered bake (8/16 directions × anims: idle, walk, boost, jump, fire recoil, down), paint masks,
-  dress-up page with stats, every combo stays aligned (tests).
+  dress-up page with stats, every combo stays aligned (tests). Workshop props for the title scene (forklift, semi truck, gantry crane, scaffolding, cable reels, tool carts, tiny crew figures).
 - **R1 — One mission, solo.** City block map from City Kit, mech movement + energy + heat, free aim + locks,
   ~8 weapons, swarm with grid buckets, destruction, drop-in + extraction, damage numbers, grades. Sim written so the
-  co-op server can run it unchanged. Title, ☰ menu, bug reports, What's new. **Goes live.**
+  co-op server can run it unchanged. Title scene: the player's own mech on a maintenance lift in a huge workshop, baked from a low camera looking up, with live layers on top (welding sparks, hanging lights swaying, crane hook drifting, steam, a forklift crossing); menu along one side. ☰ menu, bug reports, What's new. **Goes live.**
 - **R2 — Hangar.** Walkable hangar hub, parts dealer, workshop (recipes: known / locked / secret), loot with rolled
   bonuses + rarity, 3 materials, scrap, firmware chips, saved builds, test range, paint bay.
 - **R3 — Campaign.** District map, contracts board, mission types, comms characters + dialogue, rival ace, first

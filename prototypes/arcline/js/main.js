@@ -628,15 +628,15 @@ function loop(now) {
 }
 
 // ------------------------------------------------------------------ tooltips with live content
-registerTip('people', () => {
-  const r = app.r; if (!r) return ''; const c = census(r), a = appeal(r), p = a.parts, why = [];
-  if (c.homes <= r.people.total) why.push('no free homes: zone more homes');
-  if (p.jobs < -0.1) why.push('too few jobs: zone shops and industry');
 registerTip('payday', () => {
   const r = app.r; if (!r) return '';
   const net = r.budget ? dailyNet(r, r.budget) : 0, left = (1 - dayProgress(r)) * (T.dayLengthSec || 6) / Math.max(1, app.speed || 1);
   return `Taxes and upkeep are paid once a game day. Next pay day: ${net >= 0 ? '+' : ''}${perDay(net)}${app.speed ? ` in ${fmt(Math.ceil(left))} s` : ' (paused)'}. Tap Credits for the budget (B).`;
 });
+registerTip('people', () => {
+  const r = app.r; if (!r) return ''; const c = census(r), a = appeal(r), p = a.parts, why = [];
+  if (c.homes <= r.people.total) why.push('no free homes: zone more homes');
+  if (p.jobs < -0.1) why.push('too few jobs: zone shops and industry');
   if (p.power < 1) why.push('not enough power');
   if (p.water < 1) why.push('not enough water');
   if (p.tax > 0) why.push('homes tax above 9%');

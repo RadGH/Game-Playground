@@ -201,7 +201,9 @@ test('clearing every nest never ends it: the wilds send creatures and swarms in 
   assert.ok(spawnRate(r) > 0, 'pressure with no nests');
   const o = run(r, T.calmDays + T.swarmEveryDays * 1.5, 0.1);
   const N = r.size;
-  assert.ok(o.spawns.length > 20, `creatures: ${o.spawns.length}`);
+  // the steady stream keeps coming from the edges AND a swarm comes (counts follow the tuning, so assert the rule)
+  assert.ok(o.spawns.filter(s => s.wild && !s.swarm).length >= 3, `steady wild creatures: ${o.spawns.length}`);
+  assert.ok(o.spawns.filter(s => s.swarm).length >= T.swarmSize * 0.5, `a swarm: ${o.spawns.length}`);
   for (const s of o.spawns) assert.ok(Math.min(s.x, s.z, N - s.x, N - s.z) < 10, `from an edge: ${s.x},${s.z}`);
   assert.ok(o.spawns.every(s => s.wild || s.swarm));
   const warn = o.events.find(e => e.type === 'swarm-warning'), go = o.events.find(e => e.type === 'swarm');

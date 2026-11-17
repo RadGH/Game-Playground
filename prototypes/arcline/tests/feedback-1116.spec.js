@@ -70,7 +70,7 @@ for (const v of [{ name: 'desktop', width: 1278, height: 640 }, { name: 'phone',
     // a home: the info panel shows its level-up bar and needs
     await page.evaluate(async () => { const app = window.app, hud = await import('/prototypes/arcline/js/ui/hud.js'); const l = app.r.lots.find(l => l.zone === 'R'); app.selected = l; hud.showInfo(app, l); });
     await expect(page.locator('.ac-level')).toBeVisible();
-    await expect(page.locator('.ac-level .hd')).toContainText(/Level 1 → 2|Top level/);
+    await expect(page.locator('.ac-level .hd')).toContainText(/Level 1 → 2|Combine into \d × \d|Top level/);   // 2026-11-17: a piece's next step can be to combine
     await page.screenshot({ path: `test-results/arcline-1116-info-${v.name}.png` });
     expect(errors).toEqual([]);
     await ctx.close();

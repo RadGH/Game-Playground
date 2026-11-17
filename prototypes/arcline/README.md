@@ -89,3 +89,34 @@ way a city grows), zoning decides where they live and work.
   when there is more, Undo pinned, the map views fold into a View button. Keys: P parks, T R&D. Tests:
   `tests/research-parks.test.mjs`, walk lines parks-tray, park-chosen, research, research-card, research-running,
   phone-menu.
+- 2026-11-17 — **zoning, bigger blocks, balance** (owner: "I painted 4x8 rci regions but residential only took 1x1
+  squares on the edge and left the middle empty… multiple size buildings 1x1 and 1x2 and 2x2 for each rci… a 4x2 region
+  fits two 2x2 houses"). `sim/plots.js`: every painted block (one zone, 4-neighbour, incl. its own buildings) is cut into
+  plots — 2×2 first, swept from each of the 4 corners rows- or columns-first, the plan with the most 2×2, fewest 1×1,
+  no standing building cut, most big plots on a road wins; leftovers pair into 2×1/1×2 strips along one edge. **Access
+  rule:** a plot grows if it is within `zoneDepth` (8) tiles of a road that reaches the Core, walking through the same
+  zone's block (so a 4×8 block fills from either side); buildings that don't touch a road with their front face the way
+  out (`inwardFace`). Growth puts the whole plot up on better land, else a 2×1 or 1×1 piece at the front;
+  `levelUp()` is now the next step of either kind — **combine** (the piece is smaller than its plot: once it and every
+  piece in the plot have settled 60 days, power, land value and demand are met and the plot is flat, they become one
+  building the plot's size at the best piece's level) or **level** (fills its plot: one level up, same footprint). The
+  info panel title says which ("Combine into 2 × 2: Pod Court" / "Level 2 → 3: Midrise Bar"). Combines run before new
+  growth each pass. catalog.json `zones`: 1×1, 2×1 and 2×2 at every level for R (4 levels), C (4) and I (3, new) —
+  24 new City Kit recipes in `citykit/js/kit/zoned.js`; the old 3×2 Logistics Depot is `legacy` (old saves keep it,
+  never grown). Names come from the table (`city.designName`). Tests: `tests/zoning-1117.test.mjs` (4×2 → two 2×2, 4×8
+  fills with 8×2×2, odd widths edge-only, L-shapes, depth rule, combine + its needs, old saves), alignment updated for
+  inward-facing lots. Shots: `node tools/zone-shots.mjs` → `test-results/arcline-zones/`.
+- 2026-11-17 — **balance pass.** Why the bot stalled at 150–200 people: (1) only road-touching zoned tiles grew (the
+  bot's 5×5 blocks never filled their middle — even with no creatures it sat at 204 people for 300 days); (2) the bot
+  walled a 164-tile ring at founding (33k of the 35k start), then every credit went on rebuilding chewed walls, so it
+  never bought guns, and it waited for 90% of its wanted ring guns before zoning anything — a lock; (3) nests doubled
+  every few months (13 → 42 in a year) and the stream + swarms grew with them, so buildings were wrecked (~300 a year)
+  faster than they regrew. Bot now: first ring half-size 14, zones whenever the city wants and there's money after the
+  guns. Tuning (data/tuning.json): nestSpreadDays 18 → 30, migrateEveryDays 40 → 60, spawnPerDay 0.35 → 0.28,
+  swarmSize 18 → 14, calmDays 6 → 20, colonyGrant 700 → 1100, grantFadePop 1500 → 2000. Bot, 8 seeds × 3 years, same
+  bot both ways (median): **before** 443 / 441 / 533 people at years 1/2/3, worst 172, M3 never, ~181 buildings wrecked
+  and 55 wall tiles broken a year, 20 turrets, ~2.6k credits; **after** 711 / 898 / 1,695, M2 at 14 min, M3 in 6 of 8
+  games (median 67 min), M4 in 1 of 8, ~14 wrecked and 23 walls broken a year, 60 turrets, net 1.2k → 3.9k → 8.8k a
+  month (money tight for the first months, comfortable by year 3); **Easy (60,000)**: 852 / 1,154 / 2,387, M3 in 8 of
+  8 (56 min), M4 in 6 of 8, worst 1,872. One game day is 6 s, so a year is 36 real minutes. The fight rolls
+  Math.random, so single runs swing a lot — compare medians (`tools/balance.mjs --seed N --set k=v,k=v --ring 14`).

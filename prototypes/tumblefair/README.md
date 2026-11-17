@@ -1818,6 +1818,9 @@ The playground's per-game QA pass (`tools/prepublish-check.sh tumblefair`; the g
   now stands them to the left of the panel (`safeFor('home')`); the ✨ What's new button was white text on the bright
   stage — it has a dark backing now; a Custom-mode pick of 2-5 games sat stranded at the left of the screen — centred;
   Fair Pass sticker pop-ups landed on a minigame's score strip — they wait for the results now (`pass.js`, `pass.css`).
+  In a minigame the 💬 chat button sat on the second row, over Tile Flip Race's CPU score — it joins the ☰/! corner row now
+  and the shared score bar leaves room for three buttons (`games.css` `.scorebar` right: 110px); on a narrow phone a results
+  row's score line ran under the face's CPU/level badges — indented clear of them.
 
 ## Tests
 

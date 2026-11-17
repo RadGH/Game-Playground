@@ -54,7 +54,7 @@ export function nextUndo(r, now = Date.now()) {
   const s = stack(r);
   while (s.length && now - s[s.length - 1].at > undoSec() * 1000) s.pop();   // expired steps are gone for good
   const st = s[s.length - 1]; if (!st) return null;
-  return { label: st.label, cost: st.cost, mats: st.mats, secondsLeft: Math.max(0, Math.ceil(undoSec() - (now - st.at) / 1000)) };
+  return { label: st.label, at: st.at, cost: st.cost, mats: st.mats, secondsLeft: Math.max(0, Math.ceil(undoSec() - (now - st.at) / 1000)) };
 }
 /** Forget every step (a new region, a load). */
 export function clearUndo(r) { stacks.delete(r); }

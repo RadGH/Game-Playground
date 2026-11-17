@@ -124,7 +124,7 @@ export function bulkSheet(game) {
       const res = game.bulkRebuild(opts);
       if (!res.ok) { toast(res.why || 'Nothing to rebuild', 'bad'); draw(); return; }
       close();
-      toast(`Rebuilt ${fmt(res.rebuilt)} and repaired ${fmt(res.repaired)} wall tile${res.repaired === 1 ? '' : 's'} for ${money(res.cost)}. Ctrl+Z undoes it for a minute.`, 'good');
+      toast(`Rebuilt ${fmt(res.rebuilt)} and repaired ${fmt(res.repaired)} wall tile${res.repaired === 1 ? '' : 's'} for ${money(res.cost)}. ${matchMedia('(pointer: coarse)').matches ? 'Undo on the tool bar' : 'Ctrl+Z'} takes it back for a minute.`, 'good');
     }, 'primary ac-bulkgo');
     const draw = () => {
       const p = bulkPlan(r, opts), c = p.counts;
@@ -158,6 +158,7 @@ export function refreshUndo(game) {
   const b = $('#h-undo'); if (!b || !game.r) return;
   const u = nextUndo(game.r);
   b.hidden = !u; if (!u) return;
+  if (b._at !== u.at) { b._at = u.at; b.parentElement?.scrollTo?.({ left: 0, behavior: 'smooth' }); }   // a new step: bring Undo into view on a phone
   const key = matchMedia('(pointer: coarse)').matches ? '' : ' · Ctrl+Z';
   b.querySelector('span').textContent = `Undo ${u.label}`;
   b.querySelector('small').textContent = `${fmt(u.secondsLeft)} s left${u.cost ? ` · ${money(u.cost)} back` : ''}${key}`;

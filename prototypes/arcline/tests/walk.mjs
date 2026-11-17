@@ -65,6 +65,24 @@ export default {
     { name: 'underground', open: async page => { await page.locator('[data-overlay="pipes"]').click(); await page.waitForTimeout(400); }, close: async page => { await page.locator('[data-overlay=""]').click(); } },
     { name: 'info-core', open: async page => { await page.evaluate(() => { const app = window.app; const l = app.r.lots[0]; app.selected = l; }); await page.evaluate(async () => { const { showInfo } = await import('./js/ui/hud.js'); showInfo(window.app, window.app.r.lots[0]); }); await page.waitForTimeout(300); }, close: async page => { await page.locator('#h-info button', { hasText: 'Close' }).click(); } },
     { name: 'budget', open: async page => { await page.locator('.ac-money').click(); await page.waitForSelector('.ac-modal .bud'); await page.waitForTimeout(300); }, close: esc },
+    // the second row's pills open sheets (owner report #80): power, water, and R/C/I demand with their reasons
+    { name: 'power-sheet', open: async page => { await page.locator('#h-power').click(); await page.waitForSelector('.ac-modal.ac-util'); await page.waitForTimeout(300); }, close: esc },
+    { name: 'water-sheet', open: async page => { await page.locator('#h-water').click(); await page.waitForSelector('.ac-modal.ac-util'); await page.waitForTimeout(300); }, close: esc },
+    { name: 'demand-sheet', open: async page => { await page.locator('#h-demand').click(); await page.waitForSelector('.ac-modal .ac-dem'); await page.waitForTimeout(300); }, close: esc },
+    // a home's panel: its level-up bar and what it still needs (owner report #84)
+    { name: 'info-home', open: async page => {
+      await page.evaluate(async () => {
+        const app = window.app, r = app.r, N = r.size, c = r.core, { addLot } = await import('./js/sim/build.js'), { cat } = await import('./js/sim/catalog.js');
+        let l = r.lots.find(x => x.kind === 'zoned' && x.zone === 'R');
+        if (!l) {
+          const t = cat().zones.R[0]; let spot = null;
+          for (let d = 4; d < 30 && !spot; d++) for (let k = -d; k <= d && !spot; k++) { const x = c.x + k, z = c.z - d; if (x >= 0 && z >= 0 && x < N && z < N && !r.ter.water[z * N + x] && r.tiles.lot[z * N + x] < 0 && !r.tiles.road[z * N + x]) spot = [x, z]; }
+          l = addLot(r, { n: 9999, id: 'zone-R-1', kind: 'zoned', zone: 'R', tier: 1, x: spot[0], z: spot[1], w: 1, d: 1, face: 0, recipe: t.recipe, params: { seed: 1, floors: 2 }, people: 12, jobs: 0, power: -1, water: 0, upkeep: 0, built: r.day });
+        }
+        app.selected = l; const { showInfo } = await import('./js/ui/hud.js'); showInfo(app, l);
+      });
+      await page.waitForSelector('#h-info .ac-level'); await page.waitForTimeout(300);
+    }, close: async page => { await page.locator('#h-info button', { hasText: 'Close' }).click(); } },
     { name: 'ship', open: async page => {
       // a settler ship overhead (as if a Comms Array heard one), then its offer
       await page.evaluate(async () => { const S = await import('./js/sim/ships.js'); const r = window.app.r; S.ensureShips(r); r.ships.nextDay = r.day; r._forceComms = true; for (let i = 0; i < 3 && !r.ships.passing.length; i++) S.shipsTick(r, 0.01); });
@@ -82,6 +100,27 @@ export default {
     }, close: async page => { await page.keyboard.press('Escape'); await page.waitForTimeout(150); } },
     // the power view: lines, and how far power reaches
     { name: 'power-view', open: async page => { await page.locator('[data-overlay="power"]').click(); await page.waitForTimeout(400); }, close: async page => { await page.locator('[data-overlay=""]').click(); } },
+    // builder's tools (owner reports #73 #76 #81 #82, 2026-11-16): a turret, a damaged wall and three ghosts by the core,
+    // then the turret's and the wall's and a ghost's panels, a tray card's stat card, the Bulk repair dialog, and Undo
+    { name: 'turret-info', open: async page => {
+      await page.evaluate(async () => {
+        const app = window.app, r = app.r, B = window.gameEye.B, { addGhost } = await import('./js/sim/repair.js'), c = r.core, N = r.size;
+        r.money = Math.max(r.money, 100000);
+        const free = (x, z) => !r.ter.water[z * N + x] && r.tiles.lot[z * N + x] < 0 && !r.tiles.road[z * N + x] && !r.tiles.wall[z * N + x] && !r.turrets.some(t => t.x === x && t.z === z);
+        let spot = null; for (let dz = 5; dz < 20 && !spot; dz++) for (let dx = -3; dx < 4 && !spot; dx++) { const x = c.x + dx, z = c.z + dz; if ([0, 1, 2, 3, 4].every(k => free(x + k, z) && free(x + k, z + 2))) spot = [x, z]; }
+        const [x, z] = spot; app._walkSpot = spot;
+        B.buildTurret(r, 'tur-pulse', x, z); B.buildWall(r, [[x + 1, z + 2], [x + 2, z + 2]], 'wall-1'); r.tiles.wallHp[(z + 2) * N + x + 1] = 80;
+        addGhost(r, { kind: 'wall', x: x + 3, z: z + 2, v: 1 }); addGhost(r, { kind: 'turret', x: x + 2, z, id: 'tur-pulse' });
+        window.gameEye.afterBuild(); const v = window.gameEye.view; v.cam.x = x + 2; v.cam.z = z + 1;
+        const { showTurret } = await import('./js/ui/builder.js'); showTurret(app, r.turrets.find(t => t.x === x && t.z === z));
+      });
+      await page.waitForTimeout(500);
+    }, close: async page => { await page.locator('#h-info button', { hasText: 'Close' }).click(); } },
+    { name: 'wall-info', open: async page => { await page.evaluate(async () => { const [x, z] = window.app._walkSpot, { showWall } = await import('./js/ui/builder.js'); showWall(window.app, x + 1, z + 2); }); await page.waitForTimeout(400); }, close: async page => { await page.locator('#h-info button', { hasText: 'Close' }).click(); } },
+    { name: 'ghost-info', open: async page => { await page.evaluate(async () => { const [x, z] = window.app._walkSpot, { showGhost } = await import('./js/ui/builder.js'), { ghostAt } = await import('./js/sim/repair.js'); showGhost(window.app, ghostAt(window.app.r, x + 3, z + 2)); }); await page.waitForTimeout(400); }, close: async page => { await page.locator('#h-info button', { hasText: 'Close' }).click(); } },
+    { name: 'tray-stat-card', open: async page => { await page.locator('.ac-group[data-group="defence"]').click(); await page.waitForTimeout(400); await page.locator('[data-tool="tur-pulse"]').focus(); await page.waitForTimeout(400); }, close: async page => { await page.locator('.ac-group[data-group="defence"]').click(); await page.waitForTimeout(200); } },
+    { name: 'bulk-repair', open: async page => { await page.locator('.ac-group[data-group="tools"]').click(); await page.waitForTimeout(300); await page.locator('[data-tool="bulkrepair"]').click(); await page.waitForSelector('.ac-bulk'); await page.waitForTimeout(300); }, close: esc },
+    { name: 'undo-button', open: async page => { await page.locator('.ac-group[data-group="tools"]').click(); await page.waitForTimeout(300); await page.locator('[data-tool="bulkrepair"]').click(); await page.locator('.ac-modal .ac-bulkgo').click(); await page.waitForSelector('#h-undo:not([hidden])'); await page.waitForTimeout(400); }, close: async page => { await page.locator('#h-undo').click().catch(() => {}); await page.waitForTimeout(300); } },
     sheetFromMenu('menu', 'Back to the city'),
     { name: 'menu-open', open: async page => { await page.locator('.ac-menubtn').click(); await page.waitForTimeout(300); }, close: esc },
     sheetFromMenu('city-settings', 'Settings', '.ac-modal'),

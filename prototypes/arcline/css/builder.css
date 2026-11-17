@@ -3,8 +3,8 @@
 
 /* tray cards: the key numbers printed on the card (phones and controllers see them without hovering) */
 .ac-tcard { position: relative; }
-.ac-tcard .kl { font-size: 11.5px; color: var(--cyan); line-height: 1.2; font-variant-numeric: tabular-nums; }
-.ac-tcard .mk { position: absolute; top: 6px; right: 6px; padding: 1px 6px; border-radius: 8px; font-size: 11px; font-weight: 700; color: #031418;
+.ac-tcard .kl { font-size: 12px; color: var(--cyan); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ac-tcard .mk { position: absolute; top: 6px; right: 6px; padding: 1px 6px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #031418;
   background: linear-gradient(180deg, #ffd36a, #ffb02e); box-shadow: 0 0 10px rgba(255, 176, 46, 0.45); }
 .ac-tcard.locked .kl { color: var(--dim); }
 
@@ -22,11 +22,11 @@
 .ac-info[data-kind="ghost"] { border-color: rgba(127, 232, 255, 0.45); border-style: dashed; }
 .ac-info dl.ac-stats { font-size: 14px; margin: 0 0 10px; }
 
-/* the tool bar's Undo: first on the bar so a phone sees it without scrolling */
+/* the tool bar's Undo: first on the bar; the bar scrolls back to show it when a new step appears (phones) */
 .ac-undo { flex: none; display: inline-flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: 44px; line-height: 1.15;
-  border-color: rgba(255, 176, 46, 0.6); background: linear-gradient(180deg, rgba(60, 44, 18, 0.95), rgba(40, 30, 14, 0.95)); }
+  border-color: rgba(255, 176, 46, 0.6); background: linear-gradient(180deg, rgb(60, 44, 18), rgb(40, 30, 14)); }
 .ac-undo span { font-weight: 600; font-size: 13.5px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ac-undo small { font-size: 11.5px; color: var(--amber); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ac-undo small { font-size: 12px; color: var(--amber); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Bulk repair */
 .ac-bulk { display: flex; flex-direction: column; gap: 4px; }

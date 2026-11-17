@@ -148,6 +148,6 @@ export default {
     { name: 'back-to-map', open: async page => { await page.locator('.ac-menubtn').click(); await page.locator('.ac-modal button', { hasText: 'Back to the world map' }).click(); await page.waitForFunction(() => window.gameEye.state().screens?.screen === 'map', null, { timeout: 30000 }); await page.waitForTimeout(800); } },
     { name: 'world-map-city', open: async page => { for (let i = 0; i < 3; i++) { await page.keyboard.press('Equal'); await page.waitForTimeout(150); } await page.waitForTimeout(600); } },
     // the city's card lists its neighbours, how each links and what it gives (owner 2026-11-17)
-    { name: 'world-map-neighbours', open: async page => { await page.evaluate(() => { const n = document.querySelector('.ac-card .ac-nbs'), b = n.closest('.ac-card-body'); b.scrollTop = n.offsetTop - b.offsetTop - 8; }); await page.waitForTimeout(400); } },
+    { name: 'world-map-neighbours', open: async page => { await page.evaluate(() => { const n = document.querySelector('.ac-card .ac-nbs'), b = n.closest('.ac-card-body'); b.scrollTop = n.offsetTop - b.offsetTop - 8; const top = b.getBoundingClientRect().top; for (const e of b.querySelectorAll('*')) if (e.getBoundingClientRect().bottom <= top + 2) e.setAttribute('data-lint-skip', ''); /* text scrolled out of the card body is clipped, not overlapping */ }); await page.waitForTimeout(400); } },
   ],
 };

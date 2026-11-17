@@ -79,3 +79,6 @@
 /* the card's "Your city" badge carries class "city", which the city view's `.city { position: absolute; inset: 0 }`
    also matched: it sat on top of the card's title (seen 2026-11-17 while adding the Neighbours list) */
 .ac-badge.city { position: static; inset: auto; }
+/* a banner ("Swarm incoming") waits under an open sheet instead of printing across it (walk 2026-11-17: it covered the
+   Statistics tiles); it shows again when the sheet closes, if still on */
+#panels:has(.modal-back) ~ #banner { visibility: hidden; }

@@ -47,3 +47,13 @@ way a city grows), zoning decides where they live and work.
   build action is a tile diff, undone with a full refund for `undoSec` (Ctrl+Z, the tool bar's Undo). Right-click or
   Esc during a drag cancels it. `ui/builder.js`: tray stat cards, turret/wall/ghost panels, Bulk repair, Undo. No
   pylon on a turret/wall/building tile. Tests: `tests/builder-1116.test.mjs`, `tests/builder.spec.js`, walk lines.
+- 2026-11-16 — owner reports #71 #74 #75 #79 #80 #83 #84 #85 (city, world, HUD). Street lights every 3 tiles on
+  straight roads + neon billboards / blade signs at most shops (`render/street.js` plan, `citykit/js/kit/street.js`
+  models). Money shown per day = what each day pays (`city.js dailyNet`), a pay-day bar under the date (on the Credits
+  pill on phones). Power/Water pills amber ≥ 85% use, red over, a toast when it gets worse; the R/C/I, Power and Water
+  pills open sheets (`sim/advice.js`). Zoned lots level up through `city.js levelUp()` — the same check the info panel
+  shows as a bar + needs — and grow into neighbouring zoned land (1×1 homes could never upgrade before). Bridges sit at
+  bank height (`networks.js bridgeDecks`). Road links need roads meeting on both sides of the border; a new region gets
+  a road stub at every neighbour road (`transit.js seedEdgeRoads`, summaries save `edgeRoads`); the world map draws a
+  link only then. The city view resets traffic/effects per region (`main.js resetCityView`). Tests:
+  `tests/feedback-1116.test.mjs`, `tests/feedback-1116.spec.js`, walk lines (power/water/demand sheets, info-home).

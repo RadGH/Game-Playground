@@ -34,6 +34,7 @@ export function buildMissionDef(m, opts = {}) {
     waves: m.waves || [], enemies: (m.enemies || []).filter(e => !e.place), place: (m.enemies || []).filter(e => e.place), objectives,
     convoy: m.convoy || null, orbital: !!m.orbital, orbitalDmg: m.orbitalDmg, extract: m.extract ? map.extract : null,
     par: m.par || {}, pay: m.pay, payPerScore: m.payPerScore, tier: m.tier || 1, comms: m.comms || [], collateral, length: m.length,
+    versus: m.versus || null,                                              // versus (sim/versus.js): { mode, wins }
     stages, allWaves: stages ? stages.flatMap(s => s.waves) : (m.waves || []),
   };
 }

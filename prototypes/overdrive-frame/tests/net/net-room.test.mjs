@@ -297,3 +297,15 @@ test('a long mission lost in co-op: the host launches it again from the checkpoi
   a.send({ t: 'end' }); a.send({ t: 'pick', story: 'm01-drop-zone' });
   assert.equal(a.room.pick.checkpoint, null);
 });
+
+test('versus in a room: both browsers see the same sides, and the score reaches them', () => {
+  const { a, b, code, step, room } = lobbyOfTwo('v01-crossfire');
+  a.send({ t: 'start' }); a.send({ t: 'loaded' }); b.send({ t: 'loaded' });
+  step(4);
+  const S = room(code).S;
+  assert.deepEqual(S.mechs.map(m => m.team), ['red', 'blue']);
+  for (const c of [a, b]) assert.deepEqual(c.M.mechs.map(m => m.team), ['red', 'blue']);
+  const blue = S.mechs[1]; blue.hp = 0; blue.down = true; blue.downT = 0;
+  step(0.5);
+  for (const c of [a, b]) assert.equal(c.M.versus.score.red, 1);
+});

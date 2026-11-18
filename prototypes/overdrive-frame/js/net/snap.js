@@ -21,7 +21,8 @@ const M_FIELDS = [['x', 'x', 'q'], ['z', 'z', 'q'], ['y', 'y', 'q'], ['f', 'face
   ['h', 'hp', 'i'], ['H', 'hpMax', 'i'], ['e', 'energy', 'i'], ['t', 'heat', 'i'], ['o', 'overheated', 'b'], ['s', 'stall', 'q'],
   ['D', 'down', 'b'], ['T', 'downT', 'q'], ['R', 'reviveT', 'q'], ['L', 'lockOn', 's'], ['b', 'boosting', 'b'], ['v', 'hovering', 'b'],
   ['k', 'kills', 'i'], ['u', 'hurtT', 'q'], ['X', 'dead', 'b'], ['S', 'state', 's'], ['g', 'onGround', 'b'],
-  ['O', 'od', 'q'], ['P', 'odT', 'q'], ['Q', 'odK', 's']];                          // the Overload bar, time left, which one
+  ['O', 'od', 'q'], ['P', 'odT', 'q'], ['Q', 'odK', 's'],                         // the Overload bar, time left, which one
+  ['W', 'team', 's']];                                                              // versus sides (else 'player' / 'enemy')
 // the moving parts of your OWN frame, for correcting what your browser predicted
 const ME_FIELDS = ['x', 'z', 'y', 'vx', 'vz', 'vy', 'face', 'qbT', 'qbCd', 'qbX', 'qbZ', 'airT', 'regenWait', 'stall', 'energy', 'heat'];
 const ME_FLAGS = ['onGround', 'boosting', 'hovering', 'overheated'];
@@ -56,7 +57,7 @@ const objView = S => S.objectives.map(o => { const { points, core, ...rest } = o
  *  pack({ full: true }) is everything, for a player arriving now (it does not disturb the change list). */
 export function createPacker() {
   const lastE = new Map(), lastBoss = new Map(), lastLots = new Map();
-  let lastObj = '', lastOps = '', lastStats = '';
+  let lastObj = '', lastOps = '', lastStats = '', lastVs = '';
   return {
     pack(S, { full = false } = {}) {
       const out = { tm: r2(S.time), ph: S.phase, pt: r2(S.phaseT) };
@@ -102,6 +103,7 @@ export function createPacker() {
       const ob = JSON.stringify(objView(S)); if (full || ob !== lastObj) { out.o = ob; if (!full) lastObj = ob; }
       const op = JSON.stringify(opsView(S)); if (full || op !== lastOps) { out.O = op; if (!full) lastOps = op; }
       const st = JSON.stringify({ ...S.stats, revives: S.revives }); if (full || st !== lastStats) { out.st = st; if (!full) lastStats = st; }
+      if (S.versus) { const vs = JSON.stringify({ score: S.versus.score, round: S.versus.round, resetT: Math.round(S.versus.resetT * 10) / 10 }); if (full || vs !== lastVs) { out.V = vs; if (!full) lastVs = vs; } }
       if (S.result) out.res = S.result;
       if (full) out.full = 1;
       return out;
@@ -199,6 +201,7 @@ export function applySnap(M, snap, ctx = {}) {
     }
   }
   if (snap.st) { const st = JSON.parse(snap.st); M.revives = st.revives; delete st.revives; M.stats = st; }
+  if (snap.V && M.versus) Object.assign(M.versus, JSON.parse(snap.V));
   if (snap.res && !M.result) M.result = snap.res;
   return { events: snap.ev || [] };
 }

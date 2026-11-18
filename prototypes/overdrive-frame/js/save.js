@@ -55,6 +55,12 @@ export function writeSave(s, stamp = true) { if (stamp) s.playedAt = Date.now();
  */
 export function applyResult(s, result, missionId, ctx, pid = 'p1') {
   const me = result.perPlayer.find(p => p.id === pid) || result.perPlayer[0];
+  if (result.versus) {                       // versus (sim/versus.js): no loot, no grade — experience, and a purse for the winners
+    const before = rankOf(s.xp), win = me?.team === result.winner, xp = 400 + (win ? 600 : 0) + (me?.kills || 0) * 50;
+    s.xp = (s.xp || 0) + xp; s.credits += win ? 1500 : 500; s.played++;
+    const after = rankOf(s.xp);
+    return { items: [], chips: [], mats: {}, learned: [], crates: 0, xp, won: win, ...(after.rank > before.rank ? { rankUp: after } : {}) };
+  }
   const mission = ctx.mission || ctx.MISSIONS?.find(m => m.id === missionId);
   const tier = ctx.tier || mission?.tier || 1;
   const before = rankOf(s.xp);

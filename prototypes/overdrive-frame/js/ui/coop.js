@@ -237,7 +237,9 @@ export class Coop {
     const so = h('ol', 'of-board-list'), co = h('ol', 'of-board-list');
     so.append(...story.map(x => card(x.mission, { story: x.mission.id })));
     co.append(...contracts.map((m, i) => card(m, { contract: i, played: g.save.played || 0, grades: g.save.grades })));
-    lists.append(h('h3', null, 'Story'), so, h('h3', null, 'Contracts'), co);
+    const vo = h('ol', 'of-board-list');
+    vo.append(...g.MISSIONS.filter(m => m.versus).map(m => { const li = card(m, { story: m.id }); li.querySelector('.of-card-pay').textContent = m.versus.mode === 'ffa' ? 'Every frame for itself' : 'Red against blue'; return li; }));
+    lists.append(h('h3', null, 'Story'), so, h('h3', null, 'Contracts'), co, h('h3', null, 'Versus'), vo);
     box.append(lists);
   }
   _bigQr() {

@@ -82,6 +82,12 @@ export class Hud {
     }
     if (ev.type === 'overheat' && ev.id === this.play.mech.id) this.notice('Overheating — ease off', 2.5);
     if (ev.type === 'checkpoint') this.notice(`Checkpoint — ${ev.label}`, 3);
+    if (ev.type === 'roundEnd') {
+      const mine = ev.winner && ev.winner === this.play.mech.team, who = ev.winner === 'red' ? 'Red' : ev.winner === 'blue' ? 'Blue' : S.mechs.find(x => x.team === ev.winner)?.name || 'The other side';
+      this.notice(!ev.winner ? 'Nobody standing — a draw round' : mine ? `You take round ${ev.round}` : `${who} takes round ${ev.round}`, 3);
+    }
+    if (ev.type === 'roundStart') this.notice(`Round ${ev.round} — fight`, 2);
+    if (ev.type === 'frameDown' && ev.by === this.play.mech.id) this.notice(`You downed ${S.byId?.get(ev.id)?.name || 'a frame'}`, 2);
     if (ev.type === 'odReady' && ev.id === this.play.mech.id) this.notice(`Overload ready${this._dev === 'touch' ? '' : ` — ${hintFor('overload', this._dev, this.play.controls.glyphs || 'xbox')}`}`, 2.5);
   }
 
@@ -170,6 +176,12 @@ export class Hud {
       return `<li class="${o.done ? 'of-done' : o.failed ? 'of-failed' : ''}${o.optional ? ' of-opt' : ''}"><span>${o.label}</span><small>${o.done ? 'Done' : o.failed ? 'Missed' : prog}</small></li>`;
     });
     if (S.phase === 'extract') rows.push('<li class="of-extract"><span>Reach the dropship</span><small>Marked green</small></li>');
+    if (S.versus) {                                   // versus: the score instead of objectives
+      const V = S.versus, me = this.play?.mech?.team, name = t => (t === 'red' ? 'Red' : t === 'blue' ? 'Blue' : S.mechs.find(x => x.team === t)?.name || 'Pilot');
+      rows.length = 0;
+      for (const t of Object.keys(V.score)) rows.push(`<li class="of-vs of-vs-${t === me ? 'me' : 'them'}${t === 'red' || t === 'blue' ? ' of-vs-' + t : ''}"><span>${name(t)}${t === me ? ' (you)' : ''}</span><small>${V.score[t]} / ${V.wins}</small></li>`);
+      rows.push(`<li class="of-vs-round"><span>Round ${V.round}</span><small>${V.resetT > 0 ? `next in ${Math.ceil(V.resetT)} s` : 'fight'}</small></li>`);
+    }
     if (S.def.stages?.length > 1 && S.phase !== 'extract') rows.unshift(`<li class="of-stage"><span>${S.def.stages[S.stage].label}</span><small>Part ${S.stage + 1} of ${S.def.stages.length}</small></li>`);
     const html = rows.join(''); if (html !== this._obj) { ol.innerHTML = html; this._obj = html; }
 

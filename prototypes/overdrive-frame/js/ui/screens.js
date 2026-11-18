@@ -376,6 +376,7 @@ export class Screens {
 
   // ---------------------------------------------------------------- results
   results(m, result, S, opts = {}) {
+    if (result.versus) return this._versusResults(m, result, opts);
     const g = this.g, pid = opts.pid || 'p1';
     const gained = g.applyResult(result, m, S, pid, !!opts.coop); g.saveNow();
     const me = result.perPlayer.find(p => p.id === pid) || result.perPlayer[0];
@@ -428,6 +429,28 @@ export class Screens {
     }
     this._show('results', el);
     sound(result.won ? 'quest.complete' : 'ui.error', { global: true, gain: 0.6 });
+  }
+
+  /** Versus results: who took the match, the score, everyone's downs and damage; experience (and a purse) for playing. */
+  _versusResults(m, result, opts) {
+    const g = this.g, pid = opts.pid || 'p1', gained = g.applyResult(result, m, null, pid, true); g.saveNow();
+    const me = result.perPlayer.find(p => p.id === pid), win = me?.team === result.winner;
+    const side = t => (t === 'red' ? 'Red' : t === 'blue' ? 'Blue' : result.perPlayer.find(p => p.team === t)?.name || 'Pilot');
+    const rk = rankOf(g.save.xp);
+    const el = h('section', 'of-results' + (win ? '' : ' of-lost'));
+    el.innerHTML = `
+      <div class="of-res-card">
+        <header><span class="of-res-kicker">${win ? 'Victory' : 'Defeat'}</span><h1>${m.name}</h1></header>
+        <p class="of-res-vs">${Object.entries(result.score).map(([t, n]) => `<span class="of-vs-side of-vs-${t}${t === me?.team ? ' of-vs-mine' : ''}">${side(t)} <b>${n}</b></span>`).join('<i>·</i>')}</p>
+        <section class="of-res-team"><h2>Pilots</h2><ul>${result.perPlayer.slice().sort((a, b) => b.kills - a.kills).map(p => `<li class="of-vs-${p.team}"><b>${p.name || 'Pilot'}${p.id === pid ? ' (you)' : ''}</b><span>${side(p.team)} · ${fmt(p.kills, { decimals: 0 })} downs · ${fmt(p.dealt, { decimals: 0 })} damage${p.bot ? ' · bot' : ''}</span></li>`).join('')}</ul></section>
+        <dl class="of-res-nums"><div><dt>Rounds</dt><dd>${result.rounds}</dd></div><div><dt>Purse</dt><dd>${win ? '1,500' : '500'} cr</dd></div><div><dt>Experience</dt><dd>+${fmt(gained.xp, { decimals: 0 })}</dd></div></dl>
+        <div class="of-res-rank"><span>${gained.rankUp ? `<b>Rank up!</b> Rank ${rk.rank} · ${rk.name}` : `Rank ${rk.rank} · ${rk.name}`}</span><i style="--v:${rk.max ? 100 : Math.round(rk.into / rk.need * 100)}%"></i><small>${rk.max ? 'Top rank' : `${fmt(rk.need - rk.into, { decimals: 0 })} to rank ${rk.rank + 1}`}</small></div>
+        <div class="of-res-actions"><button type="button" class="of-btn of-primary" data-a="room">Back to the room</button><button type="button" class="of-btn" data-a="leave">Leave the room</button></div>
+      </div>`;
+    el.querySelector('[data-a="room"]').addEventListener('click', () => { click(); g.coop.sendMe(); g.coop.roomScreen(); });
+    el.querySelector('[data-a="leave"]').addEventListener('click', () => { click(); g.coop.leave(); this.hangar(); });
+    this._show('results', el);
+    sound(win ? 'quest.complete' : 'ui.error', { global: true, gain: 0.6 });
   }
 
   // ---------------------------------------------------------------- ☰ pause menu + settings

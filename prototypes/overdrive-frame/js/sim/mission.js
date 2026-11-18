@@ -20,6 +20,7 @@ import { gradeOf } from './grade.js';
 import { botInputs } from './bots.js';
 import { chargeOverload, triggerOverload, stepOverload, afterWeapons, overloadTaken } from './overload.js';
 import { setupStages, nextStage } from './stages.js';
+import { setupVersus, joinVersus, buildVersusGrids, useGrid, versusHurt, stepVersus, versusResult } from './versus.js';
 import { makeFlow, updateFlow, flowDist } from './flow.js';
 
 export const PHASES = ['drop', 'fight', 'extract', 'won', 'failed'];
@@ -47,6 +48,7 @@ export function createMission(def, { kinds, T, players = [], seed = def.seed || 
   for (const p of def.enemies || []) spawn(S, p.kind, p.x, p.z, { warn: 0, elite: p.elite, boss: p.boss });
   setupOps(S);          // mission types: placed enemies, masts, the data core, convoys, orbital drop (ops.js)
   setupStages(S, checkpoint);   // long missions: stages + checkpoints (stages.js); S.waves = the waves this run uses
+  setupVersus(S);               // versus: teams, spawns, rounds (versus.js)
   return S;
 }
 
@@ -130,7 +132,7 @@ function attachHelpers(S) {
   S.canSee = (a, b) => (a.flying || b.y > 0.5) ? true : !rayLot(S.world, a.x, a.z, b.x, b.z, 0.25);
   S.spawn = (kind, x, z, o) => spawn(S, kind, x, z, o);
   S.dropLoot = (e, K) => dropLoot(S, e, K);
-  S.hurtPlayer = (m, amount, dtype, from) => { let n = mitigate(amount, dtype, m) * overloadTaken(S, m); const src = from?.id && S.byId.get(from.id);
+  S.hurtPlayer = (m, amount, dtype, from) => { let n = (from?.mitigated ? amount : mitigate(amount, dtype, m)) * overloadTaken(S, m);   // mitigated: a versus hit already went through resolveHit const src = from?.id && S.byId.get(from.id);
     const sh = m.weapons.find(w => w.spec.kind === 'shield' && w.held); if (sh && src && Math.abs(angleDiff(Math.atan2(src.z - m.z, src.x - m.x), m.aim)) < 1.1) { n *= 1 - sh.spec.block; S.events.push({ type: 'block', id: m.id }); } const got = hurtMech(m, n, S.events, from?.id); if (got > 0) S.events.push({ type: 'phit', id: m.id, amount: got, dtype, x: m.x, z: m.z, from: from?.id || null }); };
   S.damageEnemy = (e, amount, dtype, by, tier = 0, hx = e.x, hz = e.z) => damageEnemy(S, e, amount, dtype, by, tier, hx, hz);
   S.killEnemy = (e, by, burst = false) => killEnemy(S, e, by, burst);
@@ -146,6 +148,7 @@ function damageEnemy(S, e, amount, dtype, by, tier, hx, hz) {
   // test-range dummies take every point (the meter reads the real hit) but never drop below 1 and never die
   if (e.dummy) { e.hp = Math.max(1, e.hp - amount); e.quiet = 0; S.events.push({ type: 'hit', id: e.id, amount, tier, dtype, x: hx, z: hz, y: e.flying || 0.2, by, dummy: true }); return amount; }
   if (e.ace) return hurtAce(S, e, amount, dtype, by, tier, hx, hz);          // a rival ace (a mech: sim/ace.js)
+  if (S.versus && e.pid) { const got = versusHurt(S, e, amount, dtype, by); if (got > 0) S.events.push({ type: 'hit', id: e.id, amount: got, tier, dtype, x: hx, z: hz, y: 0.4, by }); return got; }   // versus: a frame
   let shown = null, part = null;
   if (e.parts) ({ amount, shown, part } = bossHit(S, e, amount, hx, hz, by));   // boss: the part where it landed (sim/boss.js)
   const n = Math.min(e.hp, amount); e.hp -= n; e.lastHitBy = by;
@@ -264,8 +267,9 @@ function deploy(S, shot, m, spec, aim) {
 function stepDeployed(S, dt) {
   for (const d of S.deployed) {
     d.life -= dt; d.cd -= dt;
+    const team = S.byId.get(d.owner)?.team || 'player'; useGrid(S, team);           // versus: its owner's targets
     if (d.kind === 'mine') {
-      for (const e of S.grid.within(d.x, d.z, 0.4)) if (!e.dead && !e.flying && !e.hidden) { blast(S, { owner: d.owner, team: 'player', dtype: 'explosive', dmg: d.spec.dmg, crit: 0 }, d.x, d.z, d.spec.splash || 0.8); d.life = 0; break; }
+      for (const e of S.grid.within(d.x, d.z, 0.4)) if (!e.dead && !e.flying && !e.hidden) { blast(S, { owner: d.owner, team, dtype: 'explosive', dmg: d.spec.dmg, crit: 0 }, d.x, d.z, d.spec.splash || 0.8); d.life = 0; break; }
       continue;
     }
     if (d.kind === 'drone') {   // drones circle their owner and shoot what comes near
@@ -277,7 +281,7 @@ function stepDeployed(S, dt) {
     if (!best) continue;
     d.cd = 1 / (d.spec.turretRate || 4);
     const a = Math.atan2(best.z - d.z, best.x - d.x), sp = 10; d.aim = a;
-    S.shots.push({ owner: d.owner, team: 'player', kind: 'bullet', dtype: 'kinetic', dmg: d.spec.turretDmg || 12, x: d.x, z: d.z, y: 0.25, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, life: d.spec.range / sp, age: 0, hits: [], pierce: 0, crit: 0 });
+    S.shots.push({ owner: d.owner, team, kind: 'bullet', dtype: 'kinetic', dmg: d.spec.turretDmg || 12, x: d.x, z: d.z, y: 0.25, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, life: d.spec.range / sp, age: 0, hits: [], pierce: 0, crit: 0 });
     S.events.push({ type: 'fire', id: d.id, kind: 'bullet', x: d.x, z: d.z, y: 0.25, dir: a, turret: true });
   }
   S.deployed = S.deployed.filter(d => d.life > 0);
@@ -287,6 +291,7 @@ function stepShots(S, dt) {
   const T = S.T, keep = [];
   for (const s of S.shots) {
     s.age += dt;
+    if (S.versus && s.team !== 'enemy') useGrid(S, s.team);                            // versus: this team's targets
     if (s.target && !s.vertical) {                    // homing
       const t = S.byId.get(s.target);
       if (t && !t.dead) { const want = Math.atan2(t.z - s.z, t.x - s.x), cur = Math.atan2(s.vz, s.vx), sp = Math.hypot(s.vx, s.vz); const a = cur + Math.max(-s.turn * dt, Math.min(s.turn * dt, angleDiff(want, cur))); s.vx = Math.cos(a) * sp; s.vz = Math.sin(a) * sp; }
@@ -414,6 +419,7 @@ export function stepMission(S, inputs, dt) {
   S.time += dt;
   const evStart = 0;
   S.grid.clear(); for (const e of S.enemies) if (!e.dead) S.grid.add(e);
+  if (S.versus) buildVersusGrids(S);                                                  // versus: a target grid per team
   for (const a of S.mechs) if (a.team === 'enemy' && !a.dead) S.grid.add(a);   // rival aces: player shots find them like any enemy
 
   if (S.phase === 'drop') { S.phaseT -= dt; if (S.phaseT <= 0) { S.phase = 'fight'; S.events.push({ type: 'phase', phase: 'fight' }); } }
@@ -421,6 +427,7 @@ export function stepMission(S, inputs, dt) {
   if (S.players.some(p => p.bot)) { inputs = { ...inputs }; botInputs(S, inputs, dt); }   // bot teammates (sim/bots.js)
 
   for (const p of S.players) {
+    useGrid(S, p.mech.team);                                                       // versus: this frame's targets
     const m = p.mech, inp = (S.phase === 'drop' ? null : inputs[p.id]) || {};
     m.padAim = !!inp.pad;
     stepMech(m, inp, dt, T, worldApi, S.events);
@@ -468,11 +475,12 @@ export function stepMission(S, inputs, dt) {
     const ex = S.def.extract, up = S.mechs.filter(m => !m.down && m.team !== 'enemy');
     if (up.length && up.every(m => Math.hypot(m.x - ex.x, m.z - ex.z) < ex.r)) { S.phase = 'won'; S.events.push({ type: 'phase', phase: 'won' }); }
   }
-  if ((S.phase === 'fight' || S.phase === 'extract') && S.mechs.some(m => m.team !== 'enemy') && S.mechs.every(m => m.team === 'enemy' || m.down && m.downT > 1.5)) {
+  stepVersus(S, dt);                                                                  // versus: rounds and the match
+  if (!S.versus && (S.phase === 'fight' || S.phase === 'extract') && S.mechs.some(m => m.team !== 'enemy') && S.mechs.every(m => m.team === 'enemy' || m.down && m.downT > 1.5)) {
     S.phase = 'failed'; S.events.push({ type: 'phase', phase: 'failed' });
   }
   if ((S.phase === 'won' || S.phase === 'failed') && !S.result) {
-    S.result = gradeOf(S);
+    S.result = S.versus ? versusResult(S) : gradeOf(S);
     if (!S.result.won && S.checkpoint) S.result.checkpoint = { stage: S.checkpoint.stage, label: S.checkpoint.label };   // fly it again from here
   }
   return S.events;
@@ -496,6 +504,7 @@ export function addPlayer(S, p) {
     const l = lotAt(S.world, x, z); if (x > 0.4 && z > 0.4 && x < S.world.w - 0.4 && z < S.world.h - 0.4 && !(l && l.solid && l.stage < 3)) { spot = { x, z }; break; }
   }
   const m = p.mech; m.x = spot.x; m.z = spot.z; m.y = 0; m.pid = p.id;
+  if (S.versus) joinVersus(S, m);                                     // versus: a team and its spawn
   p.mats = { scrap: 0, alloy: 0, exotic: 0 }; p.loot = [];
   S.players.push(p); S.mechs.push(m); S.byId.set(m.id, m);
   partyScale(S);

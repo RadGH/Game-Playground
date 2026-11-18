@@ -115,3 +115,9 @@
 .of-tbtn-od { border-color: var(--of-violet) !important; color: #e8c8ff !important; }
 .of-hud-obj li.of-stage { border-right-color: var(--of-cyan); }
 .of-hud-obj li.of-stage span, .of-hud-obj li.of-stage small { color: var(--of-cyan); }
+/* versus: the score where the objectives go */
+.of-hud-obj li.of-vs-red { border-right-color: #ff5a5a; } .of-hud-obj li.of-vs-red small { color: #ff8a8a; }
+.of-hud-obj li.of-vs-blue { border-right-color: #4aa8ff; } .of-hud-obj li.of-vs-blue small { color: #8ac8ff; }
+.of-hud-obj li.of-vs-me span { color: var(--of-text); font-weight: 700; }
+.of-hud-obj li.of-vs-them:not(.of-vs-red):not(.of-vs-blue) { border-right-color: #ff9a2e; }
+.of-hud-obj li.of-vs-round { border-right-color: var(--of-line-2); } .of-hud-obj li.of-vs-round small { color: var(--of-dim); }

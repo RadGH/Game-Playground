@@ -191,6 +191,7 @@ export class View {
   draw(S, lerp, me, dt, t) {
     const ctx = this.ctx; ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.localPid = S.localPid; this.reviveTime = S.T?.reviveTime || 3;
+    this.localTeam = S.versus ? S.mechs.find(m => m.pid === S.localPid)?.team : null;
     this.fx.update(dt);
     const sh = this.fx.shakeOffset(14); this.shx = sh?.x || sh?.[0] || 0; this.shy = sh?.y || sh?.[1] || 0;
     const map = S.def.map;
@@ -224,7 +225,7 @@ export class View {
     let dropAlt = 0;
     if (S.phase === 'drop' && S.def.drop && S.def.orbital) {       // orbital drop: a burning streak falling onto the landing reticle
       for (const q of mechPts) items.push({ d: q.p.x + q.p.z + 60, draw: () => this._fall(ctx, q.m, q.p, t) });
-    } else if (S.phase === 'drop' && S.def.drop) {
+    } else if (S.phase === 'drop' && S.def.drop && !S.versus) {        // versus: the sides start on the ground
       const k = 1 - Math.max(0, S.phaseT) / S.def.drop, st = S.def.start[0];      // 0 → 1 over the drop
       const shipY = k < 0.55 ? 3.6 - k / 0.55 * 2.0 : k < 0.7 ? 1.6 : 1.6 + (k - 0.7) * 12;
       dropAlt = k < 0.6 ? shipY - 0.75 : 0.85 * (1 - ((k - 0.6) / 0.4) ** 2);       // let go at 0.6, lands as the drop ends
@@ -359,9 +360,10 @@ export class View {
     // a teammate: name and health over the frame (yours is in the cockpit arcs)
     if (m.pid && m.pid !== this.localPid) {
       const y = q.sy - 1.15 * PX_PER_HEIGHT * this.zoom, w = 46, f = Math.max(0, m.hp / (m.hpMax || 1));
+      const foe = this.localTeam && m.team !== this.localTeam, side = m.team === 'red' ? '#ff8a8a' : m.team === 'blue' ? '#8ac8ff' : foe ? '#ffb46a' : null;   // versus: by side
       ctx.save(); ctx.font = '600 12px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(m.name || 'Pilot', q.sx, y - 5); ctx.fillStyle = m.down ? '#ff8a6a' : '#bff8ff'; ctx.fillText(m.name || 'Pilot', q.sx, y - 5);
-      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(q.sx - w / 2 - 1, y - 1, w + 2, 5); ctx.fillStyle = f > 0.35 ? '#3ff0ff' : '#ff5a3a'; ctx.fillRect(q.sx - w / 2, y, w * f, 3);
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(m.name || 'Pilot', q.sx, y - 5); ctx.fillStyle = m.down ? '#ff8a6a' : side || '#bff8ff'; ctx.fillText(m.name || 'Pilot', q.sx, y - 5);
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(q.sx - w / 2 - 1, y - 1, w + 2, 5); ctx.fillStyle = foe ? '#ff5a3a' : f > 0.35 ? '#3ff0ff' : '#ff5a3a'; ctx.fillRect(q.sx - w / 2, y, w * f, 3);
       ctx.restore();
     }
   }

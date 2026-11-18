@@ -313,16 +313,20 @@ function buildDish(p) {
   cyl(g, 0.3, 0.06, M(RED, 0.3, 0.5), -0.1, y0 + 0.42, -0.1, { seg: 16 });
   const yoke = new THREE.Group(); yoke.position.set(-0.1, y0 + 0.62, -0.1); yoke.rotation.y = Math.PI / 4 + R.range(-0.2, 0.2); g.add(yoke);
   for (const s of [-1, 1]) box(yoke, 0.06, 0.32, 0.08, M(PANEL, 0.4, 0.5), s * 0.3, -0.18, 0);
-  const tilt = new THREE.Group(); tilt.rotation.x = 0.85; yoke.add(tilt);
-  const dishMat = cached('sdish', () => new THREE.MeshStandardMaterial({ color: '#f1f3f5', metalness: 0.25, roughness: 0.45, side: THREE.DoubleSide }));
-  const bowl = add(tilt, G('sdishg', () => new THREE.SphereGeometry(0.85, 28, 8, 0, Math.PI * 2, 0, 0.55)), dishMat, 0, 0.75, 0); bowl.rotation.x = Math.PI;
-  const rimR = 0.85 * Math.sin(0.55), rimY = 0.75 - 0.85 * Math.cos(0.55);
-  const rim = add(tilt, G('sdishrim', () => new THREE.TorusGeometry(rimR, 0.028, 6, 36)), iceMat(), 0, rimY, 0); rim.rotation.x = Math.PI / 2;
-  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + R.range(-0.1, 0.1), L = R.range(0.06, 0.16); const ic = add(tilt, G(`icl${f3(L)}`, () => new THREE.ConeGeometry(0.016, L, 5)), iceMat(), Math.cos(a) * rimR, rimY - L / 2, Math.sin(a) * rimR); ic.rotation.x = Math.PI; }
-  for (const a of [0, 2.1, 4.2]) rod(tilt, [Math.cos(a) * rimR * 0.9, rimY, Math.sin(a) * rimR * 0.9], [0, 0.58, 0], 0.008, M(STEEL), 4);
-  cyl(tilt, 0.04, 0.1, M(DARK), 0, 0.5, 0, { seg: 8 }); ball(tilt, 0.025, neonMat(CYAN, 0.5), 0, 0.62, 0, 8);
+  const tilt = new THREE.Group(); tilt.rotation.x = 0.8; yoke.add(tilt);
+  const dishMat = cached('sdish', () => new THREE.MeshStandardMaterial({ color: '#eef1f4', metalness: 0.25, roughness: 0.5, side: THREE.DoubleSide }));
+  // the bowl: a shallow parabola turned on a lathe (opens up, rim at y = depth), a dark back plate under it
+  const rimR = 0.7, depth = 0.22;
+  const prof = []; for (let k = 0; k <= 10; k++) { const r = 0.03 + (rimR - 0.03) * k / 10; prof.push(new THREE.Vector2(r, depth * (r / rimR) ** 2)); }
+  add(tilt, G('sdishbowl', () => new THREE.LatheGeometry(prof, 32)), dishMat, 0, 0, 0);
+  cyl(tilt, 0.14, 0.06, M(PANEL, 0.4, 0.5), 0, -0.05, 0, { seg: 12 });
+  const rimY = depth;
+  const rim = add(tilt, G('sdishrim2', () => new THREE.TorusGeometry(rimR, 0.03, 6, 36)), iceMat(), 0, rimY, 0); rim.rotation.x = Math.PI / 2;
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + R.range(-0.1, 0.1), Ln = R.range(0.06, 0.16); const ic = add(tilt, G(`icl${f3(Ln)}`, () => new THREE.ConeGeometry(0.016, Ln, 5)), iceMat(), Math.cos(a) * rimR, rimY - Ln / 2, Math.sin(a) * rimR); ic.rotation.x = Math.PI; }
+  for (const a of [0, 2.1, 4.2]) rod(tilt, [Math.cos(a) * rimR * 0.92, rimY, Math.sin(a) * rimR * 0.92], [0, 0.5, 0], 0.008, M(STEEL), 4);
+  cyl(tilt, 0.04, 0.1, M(DARK), 0, 0.46, 0, { seg: 8 }); ball(tilt, 0.025, neonMat(CYAN, 0.5), 0, 0.58, 0, 8);
   // snow lying in the bowl's low side
-  const sn = add(tilt, G('sdishsnow', () => new THREE.SphereGeometry(0.5, 16, 6, 0, Math.PI * 2, 0, 0.5)), snowMat(), 0, 0.45, 0.25); sn.rotation.x = Math.PI; sn.scale.set(0.9, 0.5, 0.6);
+  const sn = dome(tilt, 0.32, snowMat(), 0, 0.03, 0.22, { squash: 0.35, seg: 16 }); sn.scale.x = 1.4;
   // the hut
   box(g, 0.36, 0.26, 0.3, M(RED, 0.25, 0.55), 0.62, y0, 0.62);
   roofSnow(g, 0.36, 0.3, 0.62, y0 + 0.26, 0.62);

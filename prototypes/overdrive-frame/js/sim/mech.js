@@ -5,6 +5,9 @@
 //   heatMax, coolMul, jumpMul, hoverMul, qbMul, qbCostMul, turnMul, legs: 'biped'|'reverse'|'quad'|'treads'|'hover',
 //   radius, overweight (0 = within carry limit, 0.2 = 20% over) }
 
+import { STATUS } from './damage.js';
+const SLOW_MUL = STATUS.slow.mul;
+
 export const DEFAULT_STATS = {
   hp: 1000, armour: 40, speedMul: 1, boostMul: 1, accelMul: 1, energyMax: 0, regenMul: 1, heatMax: 0, coolMul: 1,
   jumpMul: 1, hoverMul: 1, qbMul: 1, qbCostMul: 1, turnMul: 1, legs: 'biped', radius: 0.2, overweight: 0, critChance: 0,
@@ -75,6 +78,7 @@ export function stepMech(m, inp, dt, T, world, ev = []) {
   const stunned = (m.status?.shock || 0) > 0;
   const heavy = 1 / (1 + Math.max(0, S.overweight) * 1.5);        // over the carry limit = sluggish, never blocked
   const hot = m.overheated ? T.overheatSlow : 1;
+  const gas = (m.status?.slow || 0) > 0 ? SLOW_MUL : 1;            // round 5: inside spore gas (and 2 s after) — damage.js STATUS.slow
 
   // move intent
   let mx = stunned ? 0 : inp.mx || 0, mz = stunned ? 0 : inp.mz || 0;
@@ -85,7 +89,7 @@ export function stepMech(m, inp, dt, T, world, ev = []) {
   m.boosting = boosting;
   if (boosting) addHeat(m, T.boostHeat * dt, T);
 
-  const speed = (boosting ? T.boostSpeed * S.boostMul * (L.boost ?? 1) : T.walkSpeed * S.speedMul * (L.speed ?? 1)) * heavy * hot;
+  const speed = (boosting ? T.boostSpeed * S.boostMul * (L.boost ?? 1) : T.walkSpeed * S.speedMul * (L.speed ?? 1)) * heavy * hot * gas;
   const grip = (boosting ? T.boostAccel : T.walkAccel) * S.accelMul * (L.accel ?? 1) * (m.onGround ? 1 : 0.45);
 
   // quick boost: a sharp burst the way you push (or straight back from the aim when standing still)

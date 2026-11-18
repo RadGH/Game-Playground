@@ -28,6 +28,7 @@ function compositeA(ctx, pair, x, y, t, scale, a) {
 import { Fx } from '../../../../citykit/js/world/fx.js';
 import { DIRS } from './sprites.js';
 import { drawBoss, drawBossMarks, drawEnemyMech } from './boss-art.js';
+import { drawRoles } from './roles-art.js';          // round 5: bulwark domes, heal beams, flamer cones, spore clouds
 
 const C = {
   ground: '#1b1f27', groundNight: '#0c0f16', road: '#262a33', lane: '#c9b04a', walk: '#343944', plaza: '#2c313b', curb: '#4a5160',
@@ -234,6 +235,7 @@ export class View {
     for (const q of mechPts) items.push({ d: q.p.x + q.p.z + 0.01, draw: () => this._mech(ctx, q.m, { ...q.p, y: (q.p.y || 0) + (q.m.pid === S.localPid ? dropAlt : 0) }, t) });
     items.sort((a, b) => a.d - b.d);
     for (const it of items) it.draw();
+    drawRoles(ctx, this, S, lerp, t);     // round 5 roles, over the scene (render/roles-art.js)
 
     this._shots(ctx, S, t);
     this._pings(ctx, S, lerp, dt, t);

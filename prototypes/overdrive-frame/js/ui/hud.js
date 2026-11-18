@@ -9,6 +9,7 @@ import { TILE_W } from '../../../../citykit/js/iso.js';
 import { aceSpeaker } from './speakers.js';
 
 /** Mission comms lines can wait for these sim events (sim/boss.js, sim/ace.js); a line may narrow with part / phase / ace. */
+const ROLE_NOTES = { bulwark: 'Shield projector: its dome shields the army inside — kill it first', medic: 'Medic drone: it repairs the army — shoot it down' };
 const EVENT_COMMS = new Set(['boss', 'bossPart', 'bossOpen', 'bossPhase', 'bossDown', 'aceIn', 'aceDown']);
 
 const SLOT_NAMES = ['Left arm', 'Right arm', 'Left shoulder', 'Right shoulder'];
@@ -68,6 +69,8 @@ export class Hud {
     if (ev.type === 'escaped') this.notice('A hauler got away', 2);
     // co-op: who came and went, who needs picking up
     const who = id => S.byId?.get(id)?.name || 'A teammate';
+    // round 5 roles: one short note the first time each support unit shows up in a mission
+    if (ev.type === 'espawn' && ROLE_NOTES[ev.kind] && !(S._roleNotes ||= new Set()).has(ev.kind)) { S._roleNotes.add(ev.kind); this.notice(ROLE_NOTES[ev.kind], 3); }
     if (ev.type === 'joined' && ev.id !== this.play.mech.id) this.notice(`${ev.name || 'A pilot'} dropped in`, 2.5);
     if (ev.type === 'left') this.notice(`${ev.name || 'A pilot'} left`, 2.5);
     if (ev.type === 'down' && ev.id !== this.play.mech.id && S.byId?.get(ev.id)?.pid) this.notice(`${who(ev.id)} is down — stand next to them to revive`, 3);
@@ -93,7 +96,7 @@ export class Hud {
    *  whole (its own health), armoured (locked weak point), or broken. Hidden when no boss or ace is in the fight. */
   bossBar(S) {
     const bosses = S.enemies.filter(e => e.boss && e.parts && !e.dead && e.state !== 'warn');
-    const aces = S.mechs.filter(m => m.ace && !m.dead && m.state !== 'warn');
+    const aces = S.mechs.filter(m => m.ace && !m.grunt && !m.dead && m.state !== 'warn');   // line frames (round 5) get no bar
     let el = this.el.querySelector('.of-boss');
     if (!bosses.length && !aces.length) { if (el) el.hidden = true; return; }
     if (!el) { el = document.createElement('div'); el.className = 'of-boss'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Big target'); this.el.append(el); }
@@ -123,7 +126,7 @@ export class Hud {
     this.el.querySelector('.of-ap').textContent = hpFmt(m.hp);
     const bar = this.el.querySelector(".of-hud-armour .of-ap-bar i"); bar.style.width = (share * 100).toFixed(1) + '%';
     bar.parentElement.classList.toggle('of-low', share < 0.3);
-    const st = []; if (m.overheated) st.push('Overheated'); if (m.stall > 0) st.push('Energy stall'); if (m.status?.burn > 0) st.push('Burning'); if (m.status?.shock > 0) st.push('Shocked');
+    const st = []; if (m.overheated) st.push('Overheated'); if (m.stall > 0) st.push('Energy stall'); if (m.status?.burn > 0) st.push('Burning'); if (m.status?.shock > 0) st.push('Shocked'); if (m.status?.slow > 0) st.push('Slowed');
     this.el.querySelector('.of-status').textContent = st.join(' · ');
     // hurt vignette
     const v = this.play.view; v.hurt = Math.max(0, (v.hurt || 0) - dt * 1.5);

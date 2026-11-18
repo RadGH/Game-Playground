@@ -15,7 +15,8 @@ const r2 = v => Math.round(v * 100) / 100;
 // enemy fields: [wire key, property, kind] — q = hundredths, i = whole number, s = text, b = flag
 const E_FIELDS = [['x', 'x', 'q'], ['z', 'z', 'q'], ['y', 'flying', 'q'], ['f', 'face', 'q'], ['a', 'aim', 'q'], ['n', 'anim', 's'],
   ['h', 'hp', 'i'], ['H', 'hpMax', 'i'], ['s', 'state', 's'], ['l', 'elite', 'b'], ['d', 'hidden', 'b'], ['g', 'tag', 's'],
-  ['r', 'r', 'q'], ['D', 'dead', 'b'], ['t', 'stateT', 'q']];
+  ['r', 'r', 'q'], ['D', 'dead', 'b'], ['t', 'stateT', 'q'],
+  ['w', 'shielded', 'b'], ['m', 'healing', 's']];   // round 5 roles: inside a bulwark's dome; a medic's patient id (append only: index 13 = dead)
 // a mech (players, bots, rival aces): sent whole every snapshot — there are only a few
 const M_FIELDS = [['x', 'x', 'q'], ['z', 'z', 'q'], ['y', 'y', 'q'], ['f', 'face', 'q'], ['a', 'aim', 'q'], ['n', 'anim', 's'],
   ['h', 'hp', 'i'], ['H', 'hpMax', 'i'], ['e', 'energy', 'i'], ['t', 'heat', 'i'], ['o', 'overheated', 'b'], ['s', 'stall', 'q'],
@@ -65,6 +66,8 @@ export function createPacker() {
         for (const [w, p, k] of M_FIELDS) { const v = enc(m[p], k); if (v !== 0 && v !== '') r[w] = v; }
         if (m.pid) r.p = m.pid;
         if (m.team === 'enemy') { r.E = 1; r.K = m.kind; r.A = m.ace; }
+        if (m.status?.slow > 0) r.sl = q(m.status.slow);            // round 5: spore gas (the HUD and your prediction read it)
+        if (m.status?.burn > 0) r.bu = q(m.status.burn);
         return r;
       });
       // enemies (changes)
@@ -95,6 +98,7 @@ export function createPacker() {
       // shots: every one, each time (they live a second at most)
       if (S.shots.length) out.s = S.shots.map(s => [q(s.x), q(s.z), q(s.y ?? 0.4), q(s.vx), q(s.vz), s.kind || 'bullet', s.dtype || 'kinetic', s.team === 'enemy' ? 1 : 0,
         s.lob ? 1 : 0, s.flame ? q(s.age / (s.life || 1)) : -1, s.tx != null ? q(s.tx) : null, s.tz != null ? q(s.tz) : null, q(s.splash || 0)]);
+      if (S.clouds?.length) out.c = S.clouds.map(c => [c.id, q(c.x), q(c.z), q(c.r), q(c.t), q(c.life)]);   // round 5: spore clouds
       if (S.strikes.length) out.k = S.strikes.map(k => [q(k.x), q(k.z), q(k.r), q(k.t)]);
       if (S.deployed.length) out.d = S.deployed.map(d => [d.id, d.kind, q(d.x), q(d.z), q(d.y || d.flying || 0)]);
       if (S.allies?.length) out.a = S.allies.map(a => [a.id, q(a.x), q(a.z), q(a.face || 0), Math.round(a.hp), Math.round(a.hpMax), a.down ? 1 : 0, a.arrived ? 1 : 0, q(a.r)]);
@@ -148,6 +152,7 @@ export function applySnap(M, snap, ctx = {}) {
       m[p] = nv;
     }
     if (r.p) m.pid = r.p;
+    m.status ||= {}; m.status.slow = r.sl ? uq(r.sl) : 0; m.status.burn = r.bu ? uq(r.bu) : 0;   // round 5: gas + fire on frames
   }
   // mechs the server no longer has (a player left, an ace gone) leave the mirror too
   if (snap.m) M.mechs = M.mechs.filter(m => { if (live.has(m.id)) return true; M.byId.delete(m.id); return false; });
@@ -176,6 +181,7 @@ export function applySnap(M, snap, ctx = {}) {
   // shots, strikes, deployed, convoy trucks
   M.shots = (snap.s || []).map(s => ({ x: uq(s[0]), z: uq(s[1]), y: uq(s[2]), vx: uq(s[3]), vz: uq(s[4]), kind: s[5], dtype: s[6], team: s[7] ? 'enemy' : 'player',
     lob: !!s[8], flame: s[9] >= 0, age: s[9] >= 0 ? uq(s[9]) : 0, life: 1, tx: s[10] != null ? uq(s[10]) : null, tz: s[11] != null ? uq(s[11]) : null, splash: uq(s[12]) }));
+  M.clouds = (snap.c || []).map(c => ({ id: c[0], x: uq(c[1]), z: uq(c[2]), r: uq(c[3]), t: uq(c[4]), life: uq(c[5]) }));   // round 5
   M.strikes = (snap.k || []).map(k => ({ x: uq(k[0]), z: uq(k[1]), r: uq(k[2]), t: uq(k[3]) }));
   M.deployed = (snap.d || []).map(d => ({ id: d[0], kind: d[1], x: uq(d[2]), z: uq(d[3]), y: uq(d[4]) }));
   if (snap.a) {

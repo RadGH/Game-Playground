@@ -19,6 +19,7 @@ import { mitigate, tickStatus } from './damage.js';
 import { gradeOf } from './grade.js';
 import { botInputs } from './bots.js';
 import { makeFlow, updateFlow, flowDist } from './flow.js';
+import { stepRoles, shieldMul, addCloud } from './roles.js';      // round 5 roles: bulwark domes, spore clouds
 
 export const PHASES = ['drop', 'fight', 'extract', 'won', 'failed'];
 
@@ -28,7 +29,7 @@ export function createMission(def, { kinds, T, players = [], seed = def.seed || 
     def, T, kinds, seed, rng: makeRng(mixSeed(seed, def.id)), time: 0, phase: 'drop', phaseT: def.drop ?? 3,
     world, grid: new Grid(world.w, world.h, 1), mechs: [], enemies: [], byId: new Map(), shots: [], strikes: [], delayed: [],
     pickups: [], deployed: [], events: [], nextId: 1, waveDone: new Set(), objectives: [], stats: { kills: 0, score: 0, structures: 0, collateral: 0 },
-    revives: 0, checkpoint: null, result: null, flow: null, flowT: 0,
+    revives: 0, checkpoint: null, result: null, flow: null, flowT: 0, clouds: [],   // clouds: spore gas (sim/roles.js)
   };
   S.flow = makeFlow(world);
   // players drop in at the start points
@@ -144,10 +145,11 @@ function damageEnemy(S, e, amount, dtype, by, tier, hx, hz) {
   if (e.dummy) { e.hp = Math.max(1, e.hp - amount); e.quiet = 0; S.events.push({ type: 'hit', id: e.id, amount, tier, dtype, x: hx, z: hz, y: e.flying || 0.2, by, dummy: true }); return amount; }
   if (e.ace) return hurtAce(S, e, amount, dtype, by, tier, hx, hz);          // a rival ace (a mech: sim/ace.js)
   let shown = null, part = null;
+  const shield = shieldMul(S, e); if (shield < 1) amount *= shield;          // round 5: inside a living bulwark's dome (sim/roles.js)
   if (e.parts) ({ amount, shown, part } = bossHit(S, e, amount, hx, hz, by));   // boss: the part where it landed (sim/boss.js)
   const n = Math.min(e.hp, amount); e.hp -= n; e.lastHitBy = by;
   const m = by && S.byId.get(by); if (m && m.dealt != null) m.dealt += n;
-  S.events.push({ type: 'hit', id: e.id, amount: shown ?? n, tier, dtype, x: hx, z: hz, y: e.flying || 0.2, by, part });
+  S.events.push({ type: 'hit', id: e.id, amount: shown ?? n, tier, dtype, x: hx, z: hz, y: e.flying || 0.2, by, part, shield: shield < 1 || undefined });
   if (e.hp <= 0) killEnemy(S, e, by);
   return n;
 }
@@ -161,6 +163,7 @@ function killEnemy(S, e, by, burst = false) {
   const m = by && S.byId.get(by); if (m && m.kills != null) m.kills++;
   S.events.push({ type: 'kill', id: e.id, kind: e.kind, x: e.x, z: e.z, y: e.flying || 0, by, big: (K.radius || 0) > 0.2 || !!K.structure, elite: e.elite });
   // bloaters (and anything with a burst) explode, hurting everything near — friends too
+  if (K.cloud) addCloud(S, e, K);                                         // round 5: a spore drifter leaves a slowing cloud
   if (K.job === 'burst') blast(S, { owner: e.id, team: 'neutral', dtype: K.dtype || 'fire', dmg: K.dmg * S.T.enemyDamage, crit: 0 }, e.x, e.z, K.splash, true);
   for (const o of S.objectives) if (!o.done && (o.type === 'kill' && (!o.kind || o.kind === e.kind) && (!o.tag || o.tag === e.tag) || o.type === 'killAll')) o.progress++;
   if (e.parts) bossDied(S, e);
@@ -440,7 +443,7 @@ export function stepMission(S, inputs, dt) {
   S.flowT -= dt;
   if (S.flowT <= 0) { S.flowT = 0.4; updateFlow(S.flow, S.world, [...S.mechs.filter(m => !m.down && m.team !== 'enemy'), ...(S.allies || []).filter(a => !a.down && !a.arrived)]); }   // escort trucks are worth walking to
   if (S.phase === 'fight' || S.phase === 'extract') { runWaves(S); stepEnemies(S, dt, T); stepAces(S, dt, worldApi); }
-  stepShots(S, dt); stepStrikes(S, dt); stepDeployed(S, dt); stepPickups(S, dt);
+  stepShots(S, dt); stepStrikes(S, dt); stepRoles(S, dt); stepDeployed(S, dt); stepPickups(S, dt);
   stepOps(S, inputs, dt);
   handleWorldEvents(S, evStart);
   aceAfterStep(S);

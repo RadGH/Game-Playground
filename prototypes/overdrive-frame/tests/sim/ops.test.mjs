@@ -14,6 +14,7 @@ import { arm } from '../../js/sim/weapons.js';
 import { makeRng } from '../../js/sim/rng.js';
 import { districtStates, storyList, contractsFor, makeContract, applyCampaign, licenceOf } from '../../js/sim/campaign.js';
 import { starterBuild } from './balance-fixtures.mjs';
+import { aceKinds } from '../../js/sim/ace.js';
 
 const ROOT = new URL('../../', import.meta.url);
 const J = p => JSON.parse(readFileSync(new URL(p, ROOT)));
@@ -21,6 +22,7 @@ const MISSIONS = J('data/missions.json').missions, CAMP = J('data/campaign.json'
 const PARTS = J('../../mechkit/data/parts.json'), P = partsIndex(PARTS);
 const T = makeTuning(J('data/tuning.json'));
 const KINDS = J('data/enemies.json'); delete KINDS._doc;
+Object.assign(KINDS, aceKinds(J('data/aces.json'), P));     // the page and the server merge these too (aces + round 5 line frames)
 const M = id => MISSIONS.find(m => m.id === id);
 
 function mission(m, { noWaves = false } = {}) {

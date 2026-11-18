@@ -80,11 +80,12 @@ export class NetPlay extends Play {
     this.snapT += dt; this.snapAlpha = Math.min(1, this.snapT / SNAP_DT);
   }
 
-  /** A mech the server mentions that this copy does not have: a rival ace (built from its kind). */
+  /** A mech the server mentions that this copy does not have: a rival ace or a line frame (built from its kind). */
   _newMech(r) {
     if (!r.E || !r.K) return null;
     const K = this.S.kinds[r.K]; if (!K?.ace) return null;
-    return { id: r.i, team: 'enemy', ace: r.A, kind: r.K, build: K.ace.build, paint: K.ace.paint, name: K.ace.callsign, x: 0, z: 0, y: 0, face: 0, aim: 0, anim: 'idle', animT: 0, hp: 1, hpMax: 1, r: 0.22, weapons: [], status: {}, boss: true };
+    return { id: r.i, team: 'enemy', ace: r.A, kind: r.K, build: K.ace.build, paint: K.ace.paint, name: K.ace.callsign, x: 0, z: 0, y: 0, face: 0, aim: 0, anim: 'idle', animT: 0, hp: 1, hpMax: 1, r: 0.22, weapons: [], status: {},
+      boss: !K.ace.grunt, grunt: !!K.ace.grunt, elite: !!K.ace.grunt };   // round 5: Halden-Voss line frames come through here too
   }
 
   _advance(dt) {

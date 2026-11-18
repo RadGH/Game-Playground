@@ -14,3 +14,4 @@ import './army.js';
 import './workshop.js';
 import './hangar.js';
 import './moon.js';       // Overdrive Frame round 5: the moon outpost
+import './snow.js';       // Overdrive Frame round 6: Frostline, the snowfield station

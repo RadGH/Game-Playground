@@ -1,14 +1,6 @@
 // Shared by tests and tools/balance.mjs: a starter build per maker, the kiting bot, and the balance missions.
 
-export function starterBuild(PARTS, maker) {
-  const first = slot => PARTS.parts.find(p => p.maker === maker && p.slot === slot && (p.tier || 1) === 1 && (slot !== 'legs' || p.type === 'biped'))?.id
-    || PARTS.parts.find(p => p.maker === maker && p.slot === slot)?.id;
-  const arms = PARTS.parts.filter(p => p.slot === 'weapon' && p.mount === 'arm' && p.hand === 'one' && !['shield', 'repair', 'laser-blade', 'pile', 'saw'].includes(p.kind));
-  const shoulders = PARTS.parts.filter(p => p.slot === 'weapon' && p.mount === 'shoulder' && ['missile-pod', 'swarm-pod', 'mortar'].includes(p.kind));
-  const own = l => l.filter(p => p.maker === maker).concat(l.filter(p => p.maker !== maker));
-  return { head: first('head'), core: first('core'), arms: first('arms'), legs: first('legs'), booster: first('booster'), generator: first('generator'), cooling: first('cooling'), cpu: first('cpu'),
-    weapons: [own(arms)[0].id, own(arms)[1].id, own(shoulders)[0].id, null] };
-}
+export { starterBuild } from '../../js/sim/starters.js';
 
 /** Kites like a player: keeps away from the crowd, circles, boosts out of trouble, fires at the nearest. */
 export function botInput(S, m) {

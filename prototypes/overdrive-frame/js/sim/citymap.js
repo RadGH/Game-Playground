@@ -7,13 +7,15 @@
 import { makeRng } from './rng.js';
 
 export const FLOOR = 0.22;
+/** City Kit building styles (citykit/js/kit/materials.js STYLE_IDS — copied here so the rules need no three.js). */
+export const STYLES = ['chrome', 'pearl', 'copper', 'concrete'];
 
 /** District styles: which buildings fill the blocks and how tall they grow. weight = how often picked. */
 export const DISTRICTS = {
   downtown: { label: 'Downtown', street: 2, block: [6, 8], plaza: 0.18, fuel: 0.05, lots: [
-    { recipe: 'com-office', size: [2, 2], floors: [10, 34], w: 3 }, { recipe: 'com-hotel', size: [2, 2], floors: [6, 22], w: 2 },
-    { recipe: 'res-tower', size: [2, 2], floors: [14, 30], w: 1 }, { recipe: 'com-shops', size: [2, 1], floors: [1, 3], w: 3 },
-    { recipe: 'res-slim', size: [1, 1], floors: [6, 12], w: 2 }, { recipe: 'com-market', size: [1, 1], floors: [1, 1], w: 2, low: 0.25 },
+    { recipe: 'com-office', size: [2, 2], floors: [8, 18], w: 2 }, { recipe: 'com-hotel', size: [2, 2], floors: [4, 12], w: 2 },
+    { recipe: 'res-tower', size: [2, 2], floors: [12, 20], w: 0.6 }, { recipe: 'com-shops', size: [2, 1], floors: [1, 3], w: 3 },
+    { recipe: 'res-slim', size: [1, 1], floors: [4, 9], w: 2 }, { recipe: 'com-market', size: [1, 1], floors: [1, 1], w: 2, low: 0.25 },
     { recipe: 'res-midrise', size: [2, 1], floors: [4, 8], w: 2 } ] },
   residential: { label: 'Residential', street: 1, block: [5, 7], plaza: 0.22, fuel: 0.03, lots: [
     { recipe: 'res-terrace', size: [2, 1], floors: [2, 4], w: 3 }, { recipe: 'res-block', size: [2, 2], floors: [4, 10], w: 2 },
@@ -71,7 +73,7 @@ export function makeCityMap({ seed, w = 40, h = 40, district = 'downtown', mix =
     const floors = R.int(c.floors[0], c.floors[1]);
     const height = c.h ?? (floors * FLOOR + 0.12);
     const hp = c.hp ?? Math.round(500 * sw * sd * (1 + Math.min(floors, 30) * 0.18));
-    lots.push({ id: 'L' + lots.length, x, z, w: sw, d: sd, h: +height.toFixed(3), hp, recipe: c.recipe, params: { floors, seed: R.int(1, 9999), rot: pick.turn ? 1 : 0, style: R.int(0, 3) }, explosive: c.explosive || 0 });
+    lots.push({ id: 'L' + lots.length, x, z, w: sw, d: sd, h: +height.toFixed(3), hp, recipe: c.recipe, params: { floors, seed: R.int(1, 9999), rot: pick.turn ? 1 : 0, style: STYLES[R.int(0, STYLES.length - 1)] }, explosive: c.explosive || 0 });
     for (let j = z; j < z + sd; j++) for (let i = x; i < x + sw; i++) set(i, j, 2);
   }
   // every open area must reach the streets: carve a 2-wide lane from the start and the extraction to the nearest road,

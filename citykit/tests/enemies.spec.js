@@ -39,7 +39,7 @@ test('every swarm and army recipe poses every animation at all 16 facings', asyn
     }
     return out;
   });
-  expect(report.ids.length).toBe(19);
+  expect(report.ids.length).toBe(23);   // round 5: + ar-flamer, ar-bulwark, ar-medic, sw-drifter
   expect(report.bad).toEqual([]);
   expect(report.poses).toBeGreaterThan(5000);
   expect(errs).toEqual([]);

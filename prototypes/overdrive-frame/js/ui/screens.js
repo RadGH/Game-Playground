@@ -340,6 +340,7 @@ export class Screens {
       for (let d = 0; d < 16; d++) {
         for (let f = 0; f < g.sprites.frames(K.recipe, walk); f++) jobs.push(() => g.sprites.facing(K.recipe, { seed: 1 }, d, walk, f, true));
         if (die) jobs.push(() => g.sprites.facing(K.recipe, { seed: 1 }, d, die, g.sprites.frames(K.recipe, die) - 1, true));
+        for (const a of K.prebake || []) { const an = g.sprites.animOf(K.recipe, a); for (let f = 0; f < g.sprites.frames(K.recipe, an); f++) jobs.push(() => g.sprites.facing(K.recipe, { seed: 1 }, d, an, f, true)); }   // round 5: a kind's job pose (flamer's flicker…), never a blink on first use
       }
     }
     for (const w of m.waves) {                   // bosses' attack poses and rival aces' frames

@@ -11,12 +11,13 @@
 //   Shield bearer      — a heavy walker behind a tall shield with a glowing rim; braces it into the street
 //   Jammer truck       — raises a mast with a spinning dish; jams the mech's radar (used sparingly)
 //   Sniper walker      — a long-legged walker carrying a rail gun; a laser sight glows while it aims
+//   Flamer, Bulwark, Field medic drone — round 5 roles, at the end of this file
 // Enemy mechs come from mechkit/, not here. Scale (ARCH.md): 1 unit = 16 m; a mech is 0.75 tall; a trooper 0.16.
 import * as THREE from 'three';
 import { addRecipes } from './buildings.js';
 import {
   put, geo, cbox, seg, ball, spike, disc, wheel, ringFlat, profile, group, marker, V, clamp01, ease, lerp, lerpV, TAU, bump, ik, step,
-  frame, torsoGroup, C, dim, lit, neonMat, shade, SCORCH, SOOT, FIRE, throws, flight, chunk, fireball, flames, poseable, aimLocal, jitter,
+  frame, torsoGroup, C, dim, lit, neonMat, shade, SCORCH, SOOT, FIRE, FIRE_HOT, throws, flight, chunk, fireball, flames, poseable, aimLocal, jitter,
 } from './enemy-bits.js';
 
 // ---------- paint + faction stripe ----------
@@ -639,5 +640,174 @@ addRecipes({
     ...common, name: 'Sniper Walker', anims: A_SNIPER, dims: { h: 0.4 },
     blurb: 'A tall long-legged walker with a rail gun longer than itself. A red laser shows where it is aiming.',
     params: [paintParam, stripeParam], build: poseable(A_SNIPER, sniperLook, drawSniper),
+  },
+});
+
+// =====================================================================================================================
+// Round 5 roles (Overdrive Frame R5 — "full enemy role list"):
+//   Flamer          — one heavy trooper (0.2 tall) with twin fuel tanks and a flame lance; a pilot light flickers
+//                     at the nozzle (`light`) before the short fire jet (`fire`); the tanks burst when it dies
+//   Bulwark         — a squat four-legged walker carrying a tall emitter mast; the ring at the top spins and glows
+//                     while it holds its dome up (`project` — the game draws the dome itself)
+//   Field medic     — a pale twin-fan drone with a green emitter lens underneath; `heal` lowers the lens and lights it
+// =====================================================================================================================
+const A_FLAMER = { walk: { label: 'Walk', frames: 8, fps: 10 }, light: { label: 'Pilot light', frames: 6, fps: 12 }, fire: { label: 'Spray', frames: 6, fps: 14 }, die: { label: 'Die', frames: 10, fps: 12, once: true } };
+function flamerLook(p) { const L = looks(p); return { ...L, tank: C('#7a3020', 0.5, 0.4), plate: L.hullLight, flyTank: throws(L.R.fork(21), 2, { spread: 0.25, up: 0.6 }) }; }
+function drawFlamer(root, L, anim, t) {
+  const dead = anim === 'die' && t > 0.15;
+  let hipY = 0.09, lean = 0.06, stride = 0.06, legPh = 0, aim = 0, pilot = 0, jet = 0, fall = 0;
+  if (anim === 'walk') { legPh = t; hipY += 0.005 * Math.abs(Math.cos(t * TAU)); }
+  else if (anim === 'light') { aim = 1; stride = 0; lean = 0.02; pilot = 0.5 + 0.5 * Math.abs(Math.sin(t * TAU * 3)); }
+  else if (anim === 'fire') { aim = 1; stride = 0; lean = -0.03; jet = 0.8 + 0.2 * Math.sin(t * TAU * 2); }
+  else if (anim === 'die') { fall = ease(clamp01((t - 0.1) / 0.6)); stride = 0; }
+  const f = frame(-0.01 * jet, hipY - 0.06 * fall, 0, -lean - 1.2 * fall, 0.25 * fall, 0);
+  const T = torsoGroup(root, f);
+  // body: a barrel chest of armour plates, a striped collar, a helmet with a narrow glowing slit
+  cbox(T, 0.044, 0.026, 0.056, L.hullDark, 0, 0.005, 0);
+  cbox(T, 0.05, 0.058, 0.064, burnt(L, dead, L.hull), 0, 0.045, 0);
+  cbox(T, 0.01, 0.04, 0.054, burnt(L, dead, L.plate), 0.026, 0.046, 0);
+  cbox(T, 0.042, 0.007, 0.066, dead ? SOOT : L.stripe, 0, 0.074, 0);
+  for (const s of [1, -1]) ball(T, 0.02, burnt(L, dead, L.hull), 0.0, 0.07, s * 0.04, 1.1, 0.8, 1, 10);
+  ball(T, 0.02, burnt(L, dead, L.hullLight), 0.004, 0.1, 0, 1.1, 1, 0.95, 12);
+  cbox(T, 0.006, 0.006, 0.026, lit(L.stripeColor, !dead, 0.7), 0.022, 0.101, 0);
+  // twin fuel tanks on the back with stripe bands (they fly off and burst when it dies)
+  for (const [i, s] of [[0, 1], [1, -1]]) {
+    const at = [-0.04, 0.05, s * 0.018];
+    if (anim === 'die' && t > 0.12) { const { p } = flight(f.tp(at), L.flyTank[i].v, clamp01((t - 0.12) / 0.6), 0.015); const o = seg(root, [p[0], p[1] - 0.03, p[2]], [p[0], p[1] + 0.03, p[2]], 0.014, 0.014, SCORCH, 10); o.rotation.z = (t - 0.12) * 6 * s; continue; }
+    seg(T, [at[0], at[1] - 0.035, at[2]], [at[0], at[1] + 0.035, at[2]], 0.015, 0.015, burnt(L, dead, L.tank), 10);
+    ball(T, 0.015, burnt(L, dead, L.tank), at[0], at[1] + 0.035, at[2], 1, 0.6, 1, 10);
+    disc(T, 0.0155, 0.006, dead ? SOOT : L.stripe, at[0], at[1] + 0.01, at[2], 10);
+  }
+  // the flame lance: held low on the walk, levelled at the hip when lit; a hose from the tanks
+  const back = aim ? [0.0, 0.03, -0.03] : [-0.005, 0.02, -0.03];
+  const muz = aim ? [0.12, 0.034, -0.03] : [0.08, -0.012, -0.022];
+  const grip = lerpV(back, muz, 0.15);
+  seg(T, back, muz, 0.009, 0.007, L.metal, 8);
+  seg(T, grip, [grip[0], grip[1] - 0.018, -0.03], 0.006, 0.006, L.metal, 6);
+  ball(T, 0.011, L.trim, ...lerpV(back, muz, 0.92), 1.4, 1, 1, 8);
+  seg(T, [-0.04, 0.02, 0], lerpV(back, muz, 0.2), 0.004, 0.004, L.rubber, 5);
+  marker(T, 'muzzle', ...muz);
+  const dir = V(muz[0] - back[0], muz[1] - back[1], muz[2] - back[2]).normalize();
+  const along = k => [muz[0] + dir.x * k, muz[1] + dir.y * k, muz[2] + dir.z * k];
+  if (pilot > 0 && !dead) { ball(T, 0.005 + 0.005 * pilot, neonMat('#6ad8ff', 1), ...along(0.006), 1, 1, 1, 8); ball(T, 0.004 + 0.006 * pilot, neonMat(FIRE_HOT, 1), ...along(0.013), 1.3, 1, 1, 8); }
+  if (jet > 0) for (let i = 0; i < 6; i++) {          // the jet: a widening tongue of fire, hot near the nozzle
+    const k = (i + 1) / 6, w = 0.008 + 0.03 * k * jet, wob = 0.006 * Math.sin((t * 4 + i * 0.3) * TAU);
+    const p = along(0.18 * k * jet); ball(T, w, neonMat(i < 2 ? FIRE_HOT : FIRE, 0.95), p[0], p[1] + wob + 0.01 * k, p[2] + wob, 1.4, 0.8, 1, 10).castShadow = false;
+  }
+  // arms reach the lance
+  for (const s of [1, -1]) {
+    const sh = [0.0, 0.066, s * 0.04];
+    const hand = s < 0 ? lerpV(back, muz, 0.35) : lerpV(back, muz, 0.65);
+    const [el, h] = ik(sh, [hand[0], hand[1], hand[2] + (s > 0 ? 0.01 : 0)], 0.036, 0.036, [-0.4, -1, s * 0.6]);
+    seg(T, sh, el, 0.012, 0.01, burnt(L, dead, L.hull), 6); seg(T, el, h, 0.01, 0.009, L.hullDark, 6);
+  }
+  // legs: heavy armoured thighs and boots
+  for (const s of [1, -1]) {
+    const hip = f.tp([0, -0.005, s * 0.016]);
+    const st = step(legPh + (s > 0 ? 0 : 0.5), 0.6);
+    let foot = [st.u * stride + (aim ? s * 0.014 : 0), 0.02 * st.lift + 0.007, s * (aim ? 0.026 : 0.02)];
+    if (fall) foot = lerpV(foot, [0.04 * s, 0.01, s * 0.03], fall);
+    const [kn, ft] = ik(hip, foot, 0.045, 0.045, [1, 0, 0]);
+    seg(root, hip, kn, 0.014, 0.012, burnt(L, dead, L.hull), 6); seg(root, kn, ft, 0.012, 0.01, L.hullDark, 6);
+    cbox(root, 0.028, 0.012, 0.018, L.metal, ft[0] + 0.005, ft[1], ft[2]);
+  }
+  if (anim === 'die') { fireball(root, -0.03, 0.06, 0, 0.1, t / 0.6); if (t > 0.45) flames(root, [[-0.02, 0.03, 0.0, 0.016], [0.03, 0.02, 0.02, 0.01]], t); }
+}
+
+const A_BULWARK = { walk: { label: 'Walk', frames: 8, fps: 8 }, project: { label: 'Project', frames: 8, fps: 10 }, die: { label: 'Die', frames: 12, fps: 10, once: true } };
+function bulwarkLook(p) { return looks(p, { mastFly: throws(p.R.fork(22), 1, { spread: 0.2, up: 0.4 })[0], field: '#6fe8ff' }); }
+function drawBulwark(root, L, anim, t) {
+  const dead = anim === 'die' && t > 0.15;
+  let hipY = 0.1, legPh = 0, stride = 0.06, pulse = 0.35, spin = t * TAU * 0.5, buckle = 0, roll = 0;
+  if (anim === 'walk') { legPh = t; hipY += 0.005 * Math.cos(t * TAU * 2); roll = 0.025 * Math.sin(t * TAU); }
+  else if (anim === 'project') { stride = 0; hipY -= 0.015; pulse = 0.55 + 0.45 * Math.sin(t * TAU) ** 2; spin = t * TAU; }
+  else if (anim === 'die') { buckle = ease(t / 0.7); hipY = lerp(0.1, 0.045, buckle); roll = 0.35 * buckle; stride = 0; pulse = 0; }
+  const f = frame(0, hipY, 0, -0.1 * buckle, roll, 0);
+  const T = torsoGroup(root, f);
+  // a low armoured body with sloped plates, generator vents on the sides, the faction stripe round its skirt
+  cbox(T, 0.2, 0.05, 0.16, burnt(L, dead, L.hull), 0, 0.03, 0);
+  const top = cbox(T, 0.17, 0.02, 0.13, burnt(L, dead, L.hullLight), 0, 0.064, 0); top.rotation.z = 0.04;
+  cbox(T, 0.202, 0.008, 0.162, dead ? SOOT : L.stripe, 0, 0.012, 0);
+  for (const s of [1, -1]) for (let i = 0; i < 3; i++) cbox(T, 0.03, 0.026, 0.003, lit(L.field, !dead, 0.35 * pulse + 0.1), -0.05 + i * 0.045, 0.034, s * 0.081);
+  cbox(T, 0.04, 0.03, 0.05, L.metal, 0.09, 0.036, 0);
+  cbox(T, 0.006, 0.01, 0.034, lit(L.stripeColor, !dead, 0.7), 0.111, 0.04, 0);
+  // the emitter mast: a braced pylon, three fins, a ring that spins and a core that glows (the dome's source)
+  const M = group(buckle > 0.35 ? root : T, 'mast');
+  if (buckle > 0.35) { const { p, k } = flight(f.tp([-0.02, 0.07, 0]), L.mastFly.v, (buckle - 0.35) / 0.65, 0.02); M.position.set(...p); M.rotation.set(0.4 * k, 0, -1.3 * k); }
+  else M.position.set(-0.02, 0.07, 0);
+  seg(M, [0, 0, 0], [0, 0.17, 0], 0.016, 0.01, L.metal, 8);
+  for (let i = 0; i < 3; i++) { const a = i * TAU / 3; const fin = cbox(M, 0.004, 0.09, 0.03, burnt(L, dead, L.hullDark), Math.cos(a) * 0.018, 0.06, Math.sin(a) * 0.018); fin.rotation.y = -a; }
+  const R = group(M, 'ring', 0, 0.19, 0); R.rotation.y = spin;
+  ringFlat(R, 0.045, 0.006, lit(L.field, !dead, 0.5 + 0.4 * pulse), 0, 0, 0);
+  for (let i = 0; i < 4; i++) { const a = i * TAU / 4; cbox(R, 0.014, 0.01, 0.01, L.trim, Math.cos(a) * 0.045, 0, Math.sin(a) * 0.045).rotation.y = -a; }
+  ball(M, 0.02 + 0.006 * pulse, lit(L.field, !dead, 0.6 + 0.4 * pulse), 0, 0.19, 0, 1, 1, 1, 12);
+  for (const y of [0.2, 0.218]) disc(M, 0.012, 0.004, L.metal, 0, y, 0, 10);
+  // four stubby legs with wide feet, set out to the corners
+  for (const [hx, hz, off] of [[0.07, 1, 0], [0.07, -1, 0.5], [-0.07, 1, 0.5], [-0.07, -1, 0]]) {
+    const hip = f.tp([hx, 0.0, hz * 0.07]);
+    const stp = step(legPh + off, 0.6);
+    let foot = [hx * 1.3 + stp.u * stride, 0.02 * stp.lift, hz * 0.12];
+    if (buckle) foot = lerpV(foot, [hx * 1.6, 0, hz * 0.15], buckle);
+    const [kn, ft] = ik(hip, foot, 0.06, 0.08, [0, 1, hz]);
+    seg(root, hip, kn, 0.018, 0.014, burnt(L, dead, L.hull), 7); seg(root, kn, ft, 0.013, 0.01, L.metal, 7);
+    cbox(root, 0.04, 0.01, 0.034, L.metal, ft[0], ft[1] + 0.005, ft[2]);
+  }
+  if (anim === 'die') {
+    fireball(root, 0, hipY + 0.05, 0, 0.1, t / 0.6);
+    for (let i = 0; i < 8; i++) chunk(root, [0, hipY + 0.04, 0], L.bits[i], clamp01(t / 0.8), i % 2 ? SCORCH : L.metal);
+    if (t > 0.4) flames(root, [[0.02, hipY + 0.05, 0.03, 0.02], [-0.06, hipY + 0.04, -0.03, 0.014]], t);
+  }
+}
+
+const A_MEDIC = { fly: { label: 'Fly', frames: 4, fps: 12 }, heal: { label: 'Heal', frames: 6, fps: 12 }, die: { label: 'Die', frames: 10, fps: 12, once: true } };
+function medicLook(p) { return looks(p, { alt: p.alt, shell: C('#d8dde3', 0.3, 0.35), shellDark: C('#9aa2ac', 0.4, 0.4), green: '#5dff8a' }); }
+function drawMedic(root, L, anim, t) {
+  const dead = anim === 'die' && t > 0.1;
+  let alt = L.alt, pitch = -0.08, roll = 0, yaw = 0, spin = t * TAU * 2, k = 0, lens = 0.3;
+  if (anim === 'fly') { alt += 0.006 * Math.sin(t * TAU); roll = 0.05 * Math.sin(t * TAU); }
+  else if (anim === 'heal') { pitch = 0.05; lens = 0.7 + 0.3 * Math.sin(t * TAU * 2); alt += 0.003 * Math.sin(t * TAU); }
+  else if (anim === 'die') { k = ease(t / 0.7); alt = lerp(L.alt, 0.02, k); roll = -1.3 * k; yaw = -t * TAU; pitch = -0.5 * k; lens = 0; }
+  const f = frame(0, alt, 0, pitch, roll, yaw);
+  const B = torsoGroup(root, f, 'airframe');
+  // a rounded pale body, a green band, a sensor eye at the front
+  ball(B, 0.034, dead ? SCORCH : L.shell, 0, 0, 0, 1.45, 0.62, 1.05, 14);
+  ball(B, 0.026, dead ? SOOT : L.shellDark, -0.012, 0.012, 0, 1.3, 0.5, 1, 12);
+  cbox(B, 0.006, 0.008, 0.07, lit(L.green, !dead, 0.6), 0.0, 0.01, 0);
+  cbox(B, 0.03, 0.004, 0.012, lit(L.green, !dead, 0.6), 0.0, 0.019, 0);
+  ball(B, 0.008, lit('#eaffef', !dead, 0.9), 0.048, 0.0, 0, 1, 1, 1, 8);
+  cbox(B, 0.018, 0.012, 0.006, dead ? SOOT : L.stripe, -0.036, 0.004, 0);
+  // two side fans in ducts on short booms
+  for (const s of [1, -1]) {
+    if (dead && k > 0.45 && s > 0) continue;               // a fan torn off
+    seg(B, [0, 0.004, s * 0.03], [0, 0.008, s * 0.062], 0.005, 0.004, L.metal, 5);
+    const ring = put(B, geo('medic-duct', () => new THREE.TorusGeometry(1, 0.16, 6, 18)), dead ? SCORCH : L.shellDark, 0, 0.01, s * 0.075); ring.scale.setScalar(0.026); ring.rotation.x = Math.PI / 2;
+    const bl = cbox(B, 0.044, 0.002, 0.006, L.metal, 0, 0.011, s * 0.075); bl.rotation.y = spin * s;
+    disc(B, 0.023, 0.002, lit('#bfffd2', !dead, 0.25), 0, 0.006, s * 0.075, 12).castShadow = false;
+  }
+  // the emitter: a lens on a short arm under the body; lowered and bright while it heals
+  const ly = -0.022 - (anim === 'heal' ? 0.012 : 0);
+  seg(B, [0.006, -0.012, 0], [0.012, ly, 0], 0.005, 0.004, L.metal, 5);
+  ball(B, 0.009, lit(L.green, !dead && lens > 0, 0.4 + 0.6 * lens), 0.012, ly - 0.004, 0, 1, 0.8, 1, 10);
+  ringFlat(B, 0.012, 0.0025, lit(L.green, !dead, 0.3 + 0.5 * lens), 0.012, ly, 0);
+  marker(B, 'muzzle', 0.012, ly - 0.01, 0);
+  if (anim === 'heal') spike(B, [0.012, ly - 0.01, 0], [0.012, ly - 0.06 * lens, 0], 0.005 * lens, neonMat(L.green, 0.9), 6).castShadow = false;
+  if (anim === 'die') { fireball(B, 0, 0, 0, 0.032, t / 0.6); if (t > 0.65) { fireball(root, 0, 0, 0, 0.05, (t - 0.65) / 0.35); for (let i = 0; i < 5; i++) chunk(root, [0, 0.03, 0], L.bits[i], (t - 0.65) / 0.35, i % 2 ? SCORCH : L.metal); } }
+}
+
+addRecipes({
+  'ar-flamer': {
+    ...common, name: 'Flamer', anims: A_FLAMER, dims: { h: 0.2 },
+    blurb: 'A heavy trooper with twin fuel tanks and a flame lance. A pilot light flickers before it sprays: back off.',
+    params: [paintParam, stripeParam], build: poseable(A_FLAMER, flamerLook, drawFlamer),
+  },
+  'ar-bulwark': {
+    ...common, name: 'Bulwark', anims: A_BULWARK, dims: { len: 0.32, h: 0.34 },
+    blurb: 'A squat four-legged shield projector. The ring on its mast holds a dome over the army round it: kill it first.',
+    params: [paintParam, stripeParam], build: poseable(A_BULWARK, bulwarkLook, drawBulwark),
+  },
+  'ar-medic': {
+    ...common, name: 'Field Medic Drone', anims: A_MEDIC, dims: { len: 0.11, h: 0.07 }, flyer: true,
+    blurb: 'A pale twin-fan drone that patches up the army with a green beam from the lens underneath. Shoot it first.',
+    params: [altParam(0.2, 0.1, 0.6), paintParam, stripeParam], build: poseable(A_MEDIC, medicLook, drawMedic),
   },
 });

@@ -130,8 +130,8 @@ export function drawEnemyMech(ctx, view, m, p, t, before) {
     return true;
   }
   if (m.dead) return false;
-  const top = view.P(p.x, p.z, (p.y || 0) + 0.95), w = 46 * Math.min(1.4, view.zoom / 2.5);
-  ctx.save(); ctx.textAlign = 'center'; ctx.font = `800 ${Math.round(12 * Math.min(1.3, view.zoom / 2.5))}px "Barlow Condensed", system-ui, sans-serif`;
+  const top = view.P(p.x, p.z, (p.y || 0) + 0.95), w = (m.grunt ? 32 : 46) * Math.min(1.4, view.zoom / 2.5);   // line frames: a smaller tag
+  ctx.save(); ctx.textAlign = 'center'; ctx.font = `800 ${Math.round((m.grunt ? 10 : 12) * Math.min(1.3, view.zoom / 2.5))}px "Barlow Condensed", system-ui, sans-serif`;
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.strokeText(m.name || 'Ace', top.sx, top.sy - 6);
   ctx.fillStyle = '#ff5a4a'; ctx.fillText(m.name || 'Ace', top.sx, top.sy - 6);
   ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(top.sx - w / 2 - 1, top.sy - 1, w + 2, 5);

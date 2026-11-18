@@ -11,6 +11,7 @@ import { chipsIndex } from './sim/chips.js';
 import { resolveBuild, activeBuild } from './sim/inventory.js';
 import { rankOf } from './sim/progress.js';
 import { applyCampaign } from './sim/campaign.js';
+import { aceKinds } from './sim/ace.js';
 import { Sprites } from './render/sprites.js';
 import { MechArt } from './render/mechs.js';
 import { Play } from './play.js';
@@ -23,14 +24,15 @@ import './render/props.js';
 
 const url = p => new URL(p, import.meta.url);
 const json = p => fetch(url(p)).then(r => r.json());
-const [T, kindsRaw, missionsRaw, CRAFTED, CHIPS_J, RECIPES_J, PAINTS, CAMP] = await Promise.all([
+const [T, kindsRaw, missionsRaw, CRAFTED, CHIPS_J, RECIPES_J, PAINTS, CAMP, ACES] = await Promise.all([
   loadTuning(url('../data/tuning.json'), { game: 'overdrive-frame' }),
-  json('../data/enemies.json'), json('../data/missions.json'), json('../data/crafted.json'), json('../data/chips.json'), json('../data/recipes.json'), json('../data/paints.json'), json('../data/campaign.json'),
+  json('../data/enemies.json'), json('../data/missions.json'), json('../data/crafted.json'), json('../data/chips.json'), json('../data/recipes.json'), json('../data/paints.json'), json('../data/campaign.json'), json('../data/aces.json'),
 ]);
 const KINDS = Object.fromEntries(Object.entries(kindsRaw).filter(([k]) => !k.startsWith('_')));
 const MISSIONS = missionsRaw.missions;
 const P = partsIndex(PARTS_JSON, CRAFTED);
 const C = chipsIndex(CHIPS_J), CHIPS = CHIPS_J.chips, RECIPES = RECIPES_J.recipes;
+Object.assign(KINDS, aceKinds(ACES, P, C));            // rival aces are enemy kinds 'ace:<id>' (sim/ace.js)
 const STARTERS = Object.fromEntries(MAKER_LIST.map(m => [m.id, starterBuild(PARTS_JSON, m.id)]));
 
 installTooltips();

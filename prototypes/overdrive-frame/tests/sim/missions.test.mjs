@@ -16,6 +16,8 @@ const MISSIONS = JSON.parse(readFileSync(new URL('data/missions.json', ROOT))).m
 const PARTS = JSON.parse(readFileSync(new URL('../../mechkit/data/parts.json', ROOT))); const P = partsIndex(PARTS);
 const T = makeTuning(JSON.parse(readFileSync(new URL('data/tuning.json', ROOT))));
 const KINDS = JSON.parse(readFileSync(new URL('data/enemies.json', ROOT))); delete KINDS._doc;
+import { aceKinds } from '../../js/sim/ace.js';
+Object.assign(KINDS, aceKinds(JSON.parse(readFileSync(new URL('data/aces.json', ROOT))), P, null));   // rival aces are kinds too
 
 const run = (def, input, seconds) => {
   const b = starterBuild(PARTS, 'brannoch'), st = mechStats(b, P);

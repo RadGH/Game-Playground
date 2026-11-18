@@ -13,7 +13,7 @@ export const SAVE_KEY = 'overdrive-frame:save';
 export const SAVE_VERSION = 2;
 
 export function freshSave(ctx) {
-  const s = { v: SAVE_VERSION, callsign: 'Frame', credits: 0, xp: 0, mats: { scrap: 0, alloy: 0, exotic: 0 }, grades: {}, items: [], chips: [], builds: [], active: null,
+  const s = { v: SAVE_VERSION, callsign: 'Frame', credits: 0, xp: 0, mats: { scrap: 0, alloy: 0, exotic: 0, chitin: 0 }, grades: {}, items: [], chips: [], builds: [], active: null,
     seen: [], learned: [], dealer: { turn: -1, sold: [] }, played: 0, playedAt: null, settings: { night: 'mission' } };
   if (ctx) Object.assign(s, starterLocker(ctx.PARTS, ctx.MAKERS));
   return s;
@@ -23,7 +23,7 @@ export function freshSave(ctx) {
 export function upgradeSave(old, ctx) {
   if (!old || typeof old !== 'object') return freshSave(ctx);
   if (old.v === SAVE_VERSION) {
-    const s = { ...freshSave(null), ...old, mats: { scrap: 0, alloy: 0, exotic: 0, ...(old.mats || {}) } };
+    const s = { ...freshSave(null), ...old, mats: { scrap: 0, alloy: 0, exotic: 0, chitin: 0, ...(old.mats || {}) } };
     if (!s.builds?.length && ctx) Object.assign(s, starterLocker(ctx.PARTS, ctx.MAKERS));
     if (!s.builds.some(b => b.id === s.active)) s.active = s.builds[0]?.id || null;
     return s;

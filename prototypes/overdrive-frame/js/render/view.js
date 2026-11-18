@@ -204,10 +204,12 @@ export class View {
 
     const items = [];
     const mechPts = S.mechs.map(m => { const p = lerp(m); return { m, p, s: this.P(p.x, p.z, (p.y || 0) + 0.4) }; });
+    // a boss stands as tall as the buildings: those in front of her fade too, so she is never lost behind a tower
+    const fadePts = mechPts.concat(S.enemies.filter(e => e.parts && !e.dead).map(e => { const p = lerp(e); return { m: e, p, s: this.P(p.x, p.z, 0.5) }; }));
     for (const l of S.world.lots) {
       if (!this.visible(l.x + l.w / 2, l.z + l.d / 2, 2 + Math.max(l.w, l.d))) continue;
       const depth = l.x + l.w + l.z + l.d - 1;
-      items.push({ d: depth, draw: () => this._lot(ctx, l, depth, mechPts, dt) });
+      items.push({ d: depth, draw: () => this._lot(ctx, l, depth, fadePts, dt) });
     }
     for (const e of S.enemies) {
       if (e.dead && !e.deadT) continue;

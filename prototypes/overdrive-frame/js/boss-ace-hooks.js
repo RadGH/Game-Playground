@@ -1,13 +1,11 @@
 // Round 3 boss + rival ace wiring (main.js imports this once at the end): the aces from data/aces.json become enemy
 // kinds 'ace:<id>' (sim/ace.js aceKinds), and ?mission=<id> launches any mission — the campaign's or one from
 // data/test-missions.json (m09-brood-queen, m07-ace) — straight into the drop, for testing.
-import { aceKinds } from './sim/ace.js';
 import { bossBakeJobs, aceBakeJobs } from './render/boss-art.js';
 
 export async function install(game) {
   const get = p => fetch(new URL(p, import.meta.url)).then(r => r.json());
-  const [aces, tests] = await Promise.all([get('../data/aces.json'), get('../data/test-missions.json')]);
-  Object.assign(game.KINDS, aceKinds(aces, game.P, game.C));
+  const tests = await get('../data/test-missions.json');
   game.TEST_MISSIONS = tests.missions;
   const id = new URLSearchParams(location.search).get('mission');
   const m = id && (game.MISSIONS.find(x => x.id === id) || tests.missions.find(x => x.id === id));

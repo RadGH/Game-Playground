@@ -23,7 +23,9 @@ export function districtStates(save, CAMP) {
 /** The story missions in order, each with its district and whether it can be flown. */
 export function storyList(save, CAMP, MISSIONS) {
   const st = districtStates(save, CAMP);
-  return st.map(d => ({ district: d, mission: MISSIONS.find(m => m.id === d.story), open: d.storyOpen, done: d.freed })).filter(x => x.mission);
+  const rank = x => (x.open ? 0 : x.done ? 1 : 2);               // ready first, then flown (to replay), then locked
+  return st.map(d => ({ district: d, mission: MISSIONS.find(m => m.id === d.story), open: d.storyOpen, done: d.freed })).filter(x => x.mission)
+    .sort((a, b) => rank(a) - rank(b) || MISSIONS.indexOf(a.mission) - MISSIONS.indexOf(b.mission));
 }
 
 const pickW = (R, list) => { const tot = list.reduce((s, x) => s + (x.w || 1), 0); let v = R.next() * tot; for (const x of list) { v -= x.w || 1; if (v <= 0) return x; } return list[0]; };

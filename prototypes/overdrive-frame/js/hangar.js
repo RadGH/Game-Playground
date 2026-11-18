@@ -137,7 +137,7 @@ export class Hangar {
     for (const b of this.bays) {
       const on = this.near === b, p = this.view.P(b.x, b.z), rx = b.r * TILE_W * 0.5 * z * Math.SQRT2, ry = b.r * TILE_H * 0.5 * z * Math.SQRT2;
       ctx.save(); ctx.strokeStyle = b.color; ctx.lineWidth = (on ? 2.5 : 1.5) * z * 0.6;
-      ctx.globalAlpha = on ? 0.75 + 0.25 * Math.sin(t * 5) : 0.38; ctx.setLineDash(on ? [] : [6 * z, 5 * z]);
+      ctx.globalAlpha = on ? 0.75 + 0.25 * Math.sin(t * 5) : 0.32 + 0.1 * Math.sin(t * 1.6 + b.x); ctx.setLineDash(on ? [] : [6 * z, 5 * z]); ctx.lineDashOffset = -t * 9 * z;   // idle circles slowly march: the hall is never still
       ctx.beginPath(); ctx.ellipse(p.sx, p.sy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
       if (on) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, rx); g.addColorStop(0, hexA(b.color, 0.22)); g.addColorStop(1, hexA(b.color, 0)); ctx.fillStyle = g; ctx.translate(p.sx, p.sy); ctx.scale(1, ry / rx); ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();

@@ -18,7 +18,7 @@ export default {
     { name: 'credits', open: async page => { await page.locator('#screens [data-go="credits"]').click(); await page.waitForSelector('.cr-modal .cr-list li'); await page.evaluate(() => document.querySelectorAll('.cr-modal .cr-list li').forEach(n => n.setAttribute('data-lint-skip', ''))); }, close: esc },
     { name: 'settings', open: async page => { await page.locator('#screens [data-go="settings"]').click(); await page.waitForSelector('.of-pause .of-set'); }, close: esc },
     { name: 'contracts', open: async page => { await page.locator('#screens [data-go="missions"]').click(); await page.waitForSelector('.of-brief .of-launch'); await page.waitForFunction(() => window.gameEye.state().previewsLeft === 0, null, { timeout: 180000 }); await page.waitForTimeout(800); },
-      input: async page => { await page.locator('.of-card').nth(1).click(); await page.waitForTimeout(400); }, inputPhone: async page => { await page.locator('.of-card').nth(2).tap(); await page.waitForTimeout(400); } },
+      input: async page => { await page.locator('[data-l="contracts"] .of-card').nth(1).click(); await page.waitForTimeout(400); }, inputPhone: async page => { await page.locator('[data-l="contracts"] .of-card').nth(2).tap(); await page.waitForTimeout(400); } },
     { name: 'mission', open: async page => {
         await page.locator('.of-card').first().click(); await page.locator('.of-launch').click();
         await page.waitForFunction(() => window.gameEye?.state()?.play?.phase === 'fight', null, { timeout: 300000 });
@@ -33,6 +33,26 @@ export default {
         await page.waitForFunction(() => window.gameEye?.state()?.play?.phase === 'fight', null, { timeout: 300000 });
         await page.keyboard.press('Escape'); await page.waitForSelector('.of-pause'); await page.waitForTimeout(300);
       }, close: async page => { await page.evaluate(() => { document.querySelectorAll('.of-pause').forEach(n => n.remove()); window.gameEye.game.quitMission(); }); await toTitle(page); } },
+    { name: 'hangar', open: async page => { await toTitle(page); await page.locator('#screens [data-go="hangar"]').click(); await page.waitForFunction(() => window.gameEye.state().hangar && !window.gameEye.state().hangar.baking, null, { timeout: 240000 }).catch(() => {}); await page.waitForTimeout(1500); },
+      live: true,
+      input: async page => { await page.keyboard.down('KeyD'); await page.waitForTimeout(700); await page.keyboard.up('KeyD'); },
+      inputPhone: false, inputPhoneReason: 'The touch stick is checked by the mission screen; the hangar uses the same one.',
+      close: async page => { await page.evaluate(() => window.gameEye.game.screens.title()); await page.waitForTimeout(600); } },
+    ...['assembly', 'dealer', 'workshop', 'paint'].map(id => ({ name: 'bay-' + id,
+      open: async page => {
+        if (!(await page.evaluate(() => !!window.gameEye.state().hangar))) { await toTitle(page); await page.locator('#screens [data-go="hangar"]').click(); await page.waitForFunction(() => window.gameEye.state().hangar, null, { timeout: 120000 }); }
+        await page.evaluate(id => { const h = window.gameEye.game.screens.hangarNow, b = h.def.map.bays.find(b => b.id === id); h.mech.x = b.x; h.mech.z = b.z; }, id);
+        await page.waitForFunction(id => window.gameEye.state().hangar?.near === id, id, { timeout: 10000 });
+        await page.keyboard.press('KeyG'); await page.waitForSelector('.of-bay'); await page.waitForTimeout(800);
+      },
+      input: async page => { const t = page.locator('.of-bay .of-tab').nth(1); if (await t.count()) await t.click(); else await page.locator('.of-bay .of-place, .of-bay .of-scheme').nth(2).click(); await page.waitForTimeout(400); },
+      inputPhone: async page => { const t = page.locator('.of-bay .of-tab').nth(1); if (await t.count()) await t.tap(); else await page.locator('.of-bay .of-place, .of-bay .of-scheme').nth(2).tap(); await page.waitForTimeout(400); },
+      close: async page => { await page.locator('.of-bay [data-a="cancel"]').click(); await page.waitForTimeout(400); } })),
+    { name: 'range', open: async page => { await page.evaluate(() => window.gameEye.game.screens.range()); await page.waitForFunction(() => window.gameEye.state().range, null, { timeout: 120000 }); await page.waitForTimeout(3000); },
+      live: true,
+      input: async page => { await page.mouse.move(700, 300); await page.mouse.down(); await page.waitForTimeout(1000); await page.mouse.up(); },
+      inputPhone: false, inputPhoneReason: 'Desktop + controller first (owner ruling).',
+      close: async page => { await page.evaluate(() => window.gameEye.game.screens.title()); await page.waitForTimeout(600); } },
     { name: 'results', open: async page => {
         await page.evaluate(() => {
           const g = window.gameEye.game, m = g.MISSIONS[0];

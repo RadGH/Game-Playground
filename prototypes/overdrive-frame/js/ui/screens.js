@@ -17,13 +17,14 @@ import { SPEAKER_INFO } from './speakers.js';
 import { drawFit } from './fit.js';
 import { openAssembly, openPaint } from './bays.js';
 import { openDealer, openWorkshop } from './shop.js';
+import { bossBakeJobs, aceBakeJobs } from '../render/boss-art.js';
 import { installPadNav } from './padnav.js';
 import { openReport } from './report.js';
 import { play as sound } from '../../../../citykit/js/world/sound.js';
 
 const LENGTH = { short: '4–8 min', mid: '8–15 min', long: '15+ min' };
 const DISTRICT = { downtown: 'Downtown', residential: 'Residential', industrial: 'Industrial' };
-const MAT_NAMES = { scrap: 'Scrap', alloy: 'Alloy', exotic: 'Exotic' };
+const MAT_NAMES = { scrap: 'Scrap', alloy: 'Alloy', exotic: 'Exotic', chitin: 'Chitin' };
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const click = () => sound('ui.click', { global: true, gain: 0.4 });
 
@@ -154,7 +155,7 @@ export class Screens {
     const all = [...story.filter(x => x.open || x.done).map(x => x.mission), ...contracts];
     const el = h('section', 'of-board');
     el.innerHTML = `
-      <header class="of-bar"><button type="button" class="of-btn of-back" aria-label="Back">‹ Back</button><h1>${CAMP.city.name} operations</h1><span class="of-bar-credits">${fmt(g.save.credits, { decimals: 0 })} credits</span></header>
+      <header class="of-bar"><button type="button" class="of-btn of-back" aria-label="Back">‹ Back</button><h1>${CAMP.city.name} <span class="of-wide">operations</span></h1><span class="of-bar-credits">${fmt(g.save.credits, { decimals: 0 })} credits</span></header>
       <div class="of-board-body">
         <div class="of-board-side">
           <canvas class="of-city" width="420" height="330" aria-label="City map: freed districts glow, dark ones are held by the enemy"></canvas>
@@ -331,6 +332,11 @@ export class Screens {
         for (let f = 0; f < g.sprites.frames(K.recipe, walk); f++) jobs.push(() => g.sprites.facing(K.recipe, { seed: 1 }, d, walk, f, true));
         if (die) jobs.push(() => g.sprites.facing(K.recipe, { seed: 1 }, d, die, g.sprites.frames(K.recipe, die) - 1, true));
       }
+    }
+    for (const w of m.waves) {                   // bosses' attack poses and rival aces' frames
+      const K = g.KINDS[w.kind];
+      if (K?.job === 'boss') jobs.push(...bossBakeJobs(g.sprites, K));
+      if (K?.job === 'ace') jobs.push(...aceBakeJobs(g.mechArt, K.ace.build));
     }
     for (let f = 0; f < 4; f++) jobs.push(() => g.sprites.facing('of-dropship', { cargo: 0 }, 5, 'hover', f, true));
     for (const sp of Object.values(SPEAKER_INFO)) jobs.push(() => g.sprites.icon(sp.recipe, sp.params || {}, sp.dir));

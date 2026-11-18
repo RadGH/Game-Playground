@@ -11,7 +11,7 @@
     { "id": "saltmarsh", "name": "Saltmarsh Docks", "type": "industrial", "x": 2, "y": 1, "held": "army", "story": "m04-cold-cargo", "after": ["m02-fuel-line"], "tier": 2 },
     { "id": "linden", "name": "Linden Heights", "type": "residential", "x": 0, "y": 2, "held": "swarm", "story": "m03-hold-the-line", "after": ["m01-drop-zone"], "tier": 1 },
     { "id": "glasswell", "name": "Glasswell", "type": "downtown", "x": 1, "y": 2, "held": "swarm", "story": "m01-drop-zone", "after": [], "tier": 1, "start": true },
-    { "id": "kettle", "name": "Kettle Row", "type": "industrial", "x": 2, "y": 2, "held": "army", "story": "m02-fuel-line", "after": ["m01-drop-zone"], "tier": 1 }
+    { "id": "kettle", "name": "Kettle Row", "type": "industrial", "x": 2, "y": 2, "held": "army", "story": "m02-fuel-line", "after": ["m01-drop-zone"], "tier": 1, "more": [{ "story": "m10-iron-stride", "after": ["m07-ace"] }] }
   ],
   "factions": {
     "swarm": { "label": "Swarm", "colour": "#ff5a3a",

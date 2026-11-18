@@ -11,7 +11,7 @@ import { aceSpeaker } from './speakers.js';
 
 /** Mission comms lines can wait for these sim events (sim/boss.js, sim/ace.js); a line may narrow with part / phase / ace. */
 const ROLE_NOTES = { bulwark: 'Shield projector: its dome shields the army inside — kill it first', medic: 'Medic drone: it repairs the army — shoot it down' };
-const EVENT_COMMS = new Set(['boss', 'bossPart', 'bossOpen', 'bossPhase', 'bossDown', 'aceIn', 'aceDown', 'stage', 'checkpoint', 'objective']);   // stage / checkpoint: long missions (sim/stages.js); objective: a line when one is done (c.objective = its id)
+const EVENT_COMMS = new Set(['boss', 'bossPart', 'bossOpen', 'bossPhase', 'bossDown', 'bossKneel', 'aceIn', 'aceDown', 'stage', 'checkpoint', 'objective']);   // stage / checkpoint: long missions (sim/stages.js); objective: a line when one is done (c.objective = its id)
 
 const SLOT_NAMES = ['Left arm', 'Right arm', 'Left shoulder', 'Right shoulder'];
 const SLOT_KEYS = ['fireL', 'fireR', 'fireSL', 'fireSR'];

@@ -39,7 +39,7 @@ test('every swarm and army recipe poses every animation at all 16 facings', asyn
     }
     return out;
   });
-  expect(report.ids.length).toBe(23);   // round 5: + ar-flamer, ar-bulwark, ar-medic, sw-drifter
+  expect(report.ids.length).toBe(24);   // round 5: + ar-flamer, ar-bulwark, ar-medic, sw-drifter, ar-juggernaut
   expect(report.bad).toEqual([]);
   expect(report.poses).toBeGreaterThan(5000);
   expect(errs).toEqual([]);
@@ -104,6 +104,17 @@ test('the broodmother loses each part on its own, by call or by setting', async 
   for (const s of r.steps) expect(s, s.name).toEqual({ name: s.name, gone: true, stump: true, others: true, fewer: true });
   expect(r.back).toBe(true);
   expect(r.byParam).toBe(true);
+});
+
+test('the juggernaut loses each part on its own (cannon, racks, generator, four legs), by setting', async ({ page }) => {
+  await open(page);
+  const r = await page.evaluate(async () => {
+    const { build, RECIPES } = await import('/citykit/js/kit/buildings.js');
+    const parts = RECIPES['ar-juggernaut'].parts, has = (g, n) => !!g.getObjectByName(n);
+    return { parts, each: parts.map(n => { const g = build('ar-juggernaut', { ['brk_' + n.replace(/-/g, '_')]: 1 }); return { n, ok: !has(g, 'part:' + n) && has(g, 'stump:' + n) && parts.filter(p => p !== n).every(p => has(g, 'part:' + p)) }; }) };
+  });
+  expect(r.parts).toEqual(['cannon', 'rack-left', 'rack-right', 'generator', 'leg-fl', 'leg-fr', 'leg-rl', 'leg-rr']);
+  for (const x of r.each) expect(x.ok, x.n).toBe(true);
 });
 
 test('turrets point where they are told, and hull and turret bake apart', async ({ page }) => {

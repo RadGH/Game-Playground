@@ -12,12 +12,13 @@
 //   Jammer truck       — raises a mast with a spinning dish; jams the mech's radar (used sparingly)
 //   Sniper walker      — a long-legged walker carrying a rail gun; a laser sight glows while it aims
 //   Flamer, Bulwark, Field medic drone — round 5 roles, at the end of this file
+//   Juggernaut         — the boss: a siege walker on four legs, main cannon, two missile racks, a shield generator
 // Enemy mechs come from mechkit/, not here. Scale (ARCH.md): 1 unit = 16 m; a mech is 0.75 tall; a trooper 0.16.
 import * as THREE from 'three';
 import { addRecipes } from './buildings.js';
 import {
   put, geo, cbox, seg, ball, spike, disc, wheel, ringFlat, profile, group, marker, V, clamp01, ease, lerp, lerpV, TAU, bump, ik, step,
-  frame, torsoGroup, C, dim, lit, neonMat, shade, SCORCH, SOOT, FIRE, FIRE_HOT, throws, flight, chunk, fireball, flames, poseable, aimLocal, jitter,
+  frame, torsoGroup, C, dim, lit, neonMat, shade, SCORCH, SOOT, FIRE, FIRE_HOT, throws, flight, chunk, fireball, flames, poseable, aimLocal, jitter, partKey,
 } from './enemy-bits.js';
 
 // ---------- paint + faction stripe ----------
@@ -587,6 +588,170 @@ function drawSniper(root, L, anim, t) {
   }
 }
 
+// =====================================================================================================================
+// Juggernaut — the army's siege-walker boss (Overdrive Frame's second boss): ~1.9 long with its gun, ~1.05 tall (a
+// mech is 0.75). An armoured hull on four splayed spider legs, a turret with one long main cannon, a missile rack on
+// each flank and a shield generator mast on its back. Breakable parts (named groups `part:<name>`, a wreck stump when
+// broken): cannon, rack-left, rack-right, generator, leg-fl, leg-fr, leg-rl, leg-rr. A broken leg leaves a torn
+// thigh and that corner of the hull sags — two gone and it walks bent over.
+// =====================================================================================================================
+const JUG_PARTS = ['cannon', 'rack-left', 'rack-right', 'generator', 'leg-fl', 'leg-fr', 'leg-rl', 'leg-rr'];
+const JUG_LABELS = { cannon: 'Main cannon', 'rack-left': 'Left missile rack', 'rack-right': 'Right missile rack', generator: 'Shield generator', 'leg-fl': 'Front left leg', 'leg-fr': 'Front right leg', 'leg-rl': 'Rear left leg', 'leg-rr': 'Rear right leg' };
+const A_JUG = {
+  walk: { label: 'Walk', frames: 8, fps: 8 }, fire: { label: 'Cannon', frames: 8, fps: 12 }, slam: { label: 'Stomp', frames: 10, fps: 10 },
+  deploy: { label: 'Launch', frames: 8, fps: 10 }, roar: { label: 'Reel', frames: 8, fps: 10 }, die: { label: 'Die', frames: 14, fps: 10, once: true },
+};
+// legs: [name, side (+1 = left, +z), front (+1) / rear (−1), gait phase] — one foot moves at a time
+const JUG_LEGS = [['leg-fl', 1, 1, 0], ['leg-fr', -1, 1, 0.5], ['leg-rl', 1, -1, 0.75], ['leg-rr', -1, -1, 0.25]];
+const GEN_GLOW = '#5fe8ff', HAZARD = '#e8b21c';
+function jugLook(p) {
+  const L = looks(p, { flameSpots: [[0.1, 0.62, 0.12, 0.04], [-0.3, 0.6, -0.1, 0.035], [0.35, 0.55, -0.15, 0.03], [-0.15, 0.58, 0.2, 0.03]] });
+  return { ...L, hazard: C(HAZARD, 0.3, 0.5), bits: throws(L.R, 18, { spread: 0.9, up: 0.9, size: [0.06, 0.12] }), legFly: throws(p.R.fork(21), 4, { spread: 0.5, up: 0.6 }) };
+}
+function drawJuggernaut(root, L, anim, t, st, p) {
+  const dead = anim === 'die' && t > 0.18;
+  const broken = name => st.broken.has(name) || !!p[partKey(name)];
+  let hipY = 0.56, pitch = 0, roll = 0, legPh = 0, stride = 0.22, recoil = 0, flashOn = false, rise = 0, slamK = -1, rackUp = 0, launch = -1, reel = 0, die = 0;
+  if (anim === 'walk') { legPh = t; hipY += 0.012 * Math.cos(t * TAU * 4); roll = 0.015 * Math.sin(t * TAU * 2); pitch = 0.01 * Math.sin(t * TAU * 4); }
+  else if (anim === 'fire') { stride = 0; recoil = t < 0.25 ? ease(t / 0.25) : 1 - ease((t - 0.25) / 0.7); flashOn = t > 0.2 && t < 0.45; pitch = 0.03 * recoil; }
+  else if (anim === 'slam') { stride = 0; rise = t < 0.55 ? ease(t / 0.55) : 1 - ease((t - 0.55) / 0.1); if (t > 0.62) slamK = (t - 0.62) / 0.38; pitch = 0.16 * rise - (slamK >= 0 ? 0.04 * (1 - slamK) : 0); hipY += 0.1 * rise - (slamK >= 0 ? 0.07 * (1 - slamK) : 0); }
+  else if (anim === 'deploy') { stride = 0; rackUp = ease(Math.min(1, t / 0.4)); if (t > 0.45) launch = (t - 0.45) / 0.55; hipY -= 0.02 * rackUp; }
+  else if (anim === 'roar') { stride = 0; reel = 1; roll = 0.05 * Math.sin(t * TAU * 2); pitch = -0.04 + 0.02 * Math.sin(t * TAU * 3); hipY -= 0.03; }
+  else if (anim === 'die') { stride = 0; die = ease(t / 0.7); hipY = lerp(0.56, 0.14, die); pitch = -0.12 * die; roll = 0.22 * die; }
+  // broken legs: that corner of the hull sags (the stump can't hold it up)
+  const sag = {}; let nBroken = 0;
+  for (const [name] of JUG_LEGS) if (broken(name)) { nBroken++; sag[name] = 1; }
+  const dF = 0.08 * ((sag['leg-fl'] || 0) + (sag['leg-fr'] || 0)), dB = 0.08 * ((sag['leg-rl'] || 0) + (sag['leg-rr'] || 0));
+  const dL = 0.08 * ((sag['leg-fl'] || 0) + (sag['leg-rl'] || 0)), dR = 0.08 * ((sag['leg-fr'] || 0) + (sag['leg-rr'] || 0));
+  if (!die) { hipY -= 0.04 * nBroken; pitch += (dB - dF) * 0.9; roll += (dL - dR) * 0.9; }
+  const f = frame(0, hipY, 0, pitch, roll, 0);
+  const T = torsoGroup(root, f, 'hull');
+  const hull = burnt(L, dead, L.hull), hullLight = burnt(L, dead, L.hullLight), hullDark = burnt(L, dead, L.hullDark), stripe = dead ? SOOT : L.stripe;
+  // ---- hull: a long armoured body with a sloped glacis, side skirts carrying the faction stripe, a belly keel ----
+  profile(T, 'jug-hull', [[-0.6, 0.0], [0.44, 0.0], [0.62, 0.09], [0.52, 0.2], [-0.44, 0.25], [-0.62, 0.15]], 0.56, hull, 0.01);
+  profile(group(T, '', 0, -0.06, 0), 'jug-keel', [[-0.45, 0.0], [0.35, 0.0], [0.45, 0.06], [-0.5, 0.07]], 0.36, hullDark, 0.008);
+  for (const s of [1, -1]) {
+    cbox(T, 0.9, 0.11, 0.025, hullLight, -0.05, 0.11, s * 0.29);                 // side skirt
+    cbox(T, 0.78, 0.016, 0.006, stripe, -0.05, 0.13, s * 0.304);                  // faction stripe (glows at night)
+    for (let i = 0; i < 5; i++) cbox(T, 0.012, 0.09, 0.03, hullDark, -0.42 + i * 0.18, 0.11, s * 0.3);   // skirt ribs
+    cbox(T, 0.006, 0.02, 0.05, lit(HEAD, !dead, 0.9), 0.585, 0.11, s * 0.2);     // head lamps on the glacis
+    cbox(T, 0.006, 0.02, 0.03, lit(TAIL, !dead, 0.6), -0.615, 0.16, s * 0.22);   // tail lamps
+  }
+  for (let i = 0; i < 4; i++) cbox(T, 0.03, 0.012, 0.5, i % 2 ? L.metal : L.hazard, 0.47 + i * 0.03, 0.03 + i * 0.03, 0).rotation.z = 0.6;   // hazard bands on the nose
+  cbox(T, 0.3, 0.03, 0.4, hullDark, -0.2, 0.245, 0);                               // engine deck
+  for (let i = 0; i < 5; i++) cbox(T, 0.02, 0.012, 0.34, L.metal, -0.32 + i * 0.055, 0.265, 0);    // grille
+  for (const s of [1, -1]) { cbox(T, 0.06, 0.04, 0.04, L.metal, -0.08, 0.26, s * 0.2); ball(T, 0.014, lit('#ff9a2e', !dead, 0.8), -0.08, 0.29, s * 0.2, 1, 1, 1, 8); }   // beacons
+  if (reel && !dead) for (const [x, z] of [[-0.25, 0.1], [0.1, -0.15]]) ball(T, 0.03, neonMat(FIRE, 0.9), x, 0.27, z, 1, 0.6, 1, 8);   // reeling: sparks off the deck
+  // ---- turret + main cannon (breakable: 'cannon') ----
+  const Tu = group(T, '', 0.18, 0.22, 0);
+  if (!broken('cannon')) {
+    const Cn = group(Tu, 'part:cannon');
+    profile(Cn, 'jug-turret', [[-0.22, 0.0], [0.15, 0.0], [0.24, 0.06], [0.16, 0.13], [-0.18, 0.14], [-0.25, 0.07]], 0.36, hullLight, 0.008);
+    for (const s of [1, -1]) { cbox(Cn, 0.3, 0.012, 0.004, stripe, -0.02, 0.09, s * 0.181); cbox(Cn, 0.08, 0.06, 0.05, L.metal, -0.12, 0.17, s * 0.1); }
+    cbox(Cn, 0.03, 0.02, 0.07, lit(L.stripeColor, !dead, 0.8), 0.18, 0.1, 0.0);        // sight
+    const gx = 0.2 - 0.12 * recoil;
+    seg(Cn, [gx - 0.06, 0.07, 0], [gx + 0.66, 0.07, 0], 0.046, 0.036, L.metal, 12);
+    seg(Cn, [gx + 0.2, 0.07, 0], [gx + 0.3, 0.07, 0], 0.05, 0.05, L.trim, 12);           // fume extractor
+    disc(Cn, 0.05, 0.1, L.metal, gx + 0.66, 0.07, 0, 10).rotation.z = Math.PI / 2;      // muzzle brake
+    for (const s of [1, -1]) cbox(Cn, 0.05, 0.02, 0.03, L.trim, gx + 0.66, 0.07, s * 0.05);
+    marker(Cn, 'muzzle', gx + 0.72, 0.07, 0);
+    if (flashOn) { flash(Cn, [gx + 0.74, 0.07, 0], [1, 0, 0], 0.12); for (const s of [1, -1]) flash(Cn, [gx + 0.66, 0.07, s * 0.07], [0, 0, s], 0.05); }
+    seg(Cn, [-0.15, 0.14, 0.06], [-0.18, 0.3, 0.06], 0.004, 0.002, L.metal, 4);          // antenna
+  } else {
+    const Sb = group(Tu, 'stump:cannon');
+    profile(Sb, 'jug-turret-wreck', [[-0.22, 0.0], [0.12, 0.0], [0.18, 0.05], [0.1, 0.1], [-0.18, 0.12], [-0.25, 0.07]], 0.34, SCORCH, 0.008);
+    seg(Sb, [0.1, 0.06, 0], [0.32, 0.05, 0.01], 0.046, 0.044, SOOT, 12);
+    for (let i = 0; i < 5; i++) { const a = i * TAU / 5; spike(Sb, [0.31, 0.05 + Math.cos(a) * 0.03, Math.sin(a) * 0.03], [0.37 + (i % 2) * 0.03, 0.05 + Math.cos(a) * 0.045, Math.sin(a) * 0.045], 0.014, SOOT, 4); }
+    if (!dead) ball(Sb, 0.03, neonMat(FIRE_HOT, 0.8), 0.32, 0.05, 0.01, 1, 1, 1, 8);    // the torn barrel still glows
+    if (!dead) ball(Sb, 0.045, neonMat(FIRE, 0.7), -0.02, 0.12, 0, 1.4, 0.5, 1.2, 8);
+  }
+  // ---- missile racks on each flank (breakable): two rows of three tubes, raised to fire ----
+  for (const [name, s] of [['rack-left', 1], ['rack-right', -1]]) {
+    const at = [-0.12, 0.17, s * 0.39];
+    seg(T, [-0.12, 0.13, s * 0.29], at, 0.03, 0.03, L.metal, 6);                     // bracket arm
+    if (!broken(name)) {
+      const R = group(T, 'part:' + name, ...at); R.rotation.z = 0.7 * rackUp;
+      cbox(R, 0.34, 0.17, 0.13, hullLight, 0, 0.04, 0);
+      cbox(R, 0.3, 0.012, 0.004, stripe, -0.01, 0.1, s * 0.066);
+      cbox(R, 0.02, 0.15, 0.12, L.metal, 0.17, 0.04, 0);
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+        const y = r * 0.075, z = (c - 1) * 0.038, n = r * 3 + c;
+        disc(R, 0.015, 0.006, C('#151719', 0.2, 0.8), 0.181, y, z, 10).rotation.z = Math.PI / 2;
+        const fired = launch >= 0 && n < launch * 6;
+        if (!fired) ball(R, 0.012, lit('#ff3b30', !dead, 0.6), 0.178, y, z, 0.6, 1, 1, 8);
+        else if (launch * 6 - n < 1.2) rocket(R, [0.2 + (launch * 6 - n) * 0.4, y, z], [1, 0, 0], 0.08, 0.012, L.trim);
+        marker(R, 'muzzle:' + name + ':' + n, 0.19, y, z);
+      }
+      if (launch >= 0 && launch < 0.9) flash(R, [-0.19, 0.04, 0], [-1, 0, 0], 0.05);     // back-blast
+    } else {
+      const R = group(T, 'stump:' + name, ...at); R.rotation.set(0.25 * s, 0, -0.35);
+      cbox(R, 0.18, 0.08, 0.1, SCORCH, -0.06, 0.0, 0);
+      for (let i = 0; i < 4; i++) spike(R, [0.02, -0.03 + i * 0.025, (i - 1.5) * 0.025], [0.09 + (i % 2) * 0.04, i * 0.03, (i - 1.5) * 0.04], 0.012, SOOT, 4);
+      if (!dead) ball(R, 0.035, neonMat(FIRE, 0.8), 0.0, 0.03, 0, 1.2, 0.8, 1, 8);
+    }
+  }
+  // ---- shield generator mast on its back (breakable): a pylon, two coil rings and a glowing emitter ----
+  if (!broken('generator')) {
+    const Gn = group(T, 'part:generator', -0.44, 0.22, 0);
+    cbox(Gn, 0.2, 0.05, 0.3, hullDark, 0, 0.02, 0);
+    disc(Gn, 0.06, 0.16, L.metal, 0, 0.12, 0, 10);
+    for (const s of [1, -1]) { seg(Gn, [0, 0.05, s * 0.12], [0, 0.2, s * 0.05], 0.014, 0.01, L.trim, 6); cbox(Gn, 0.05, 0.08, 0.008, hullLight, 0.02, 0.08, s * 0.15); }
+    const glow = lit(GEN_GLOW, !dead, 0.9);
+    ringFlat(Gn, 0.085, 0.012, glow, 0, 0.15, 0); ringFlat(Gn, 0.06, 0.01, glow, 0, 0.21, 0);
+    ball(Gn, 0.055, glow, 0, 0.26, 0, 1, 0.9, 1, 14);
+    spike(Gn, [0, 0.3, 0], [0, 0.38, 0], 0.012, L.metal, 6);
+    for (const s of [1, -1]) cbox(Gn, 0.004, 0.04, 0.05, lit(GEN_GLOW, !dead, 0.6), 0.101, 0.08, s * 0.07);
+  } else {
+    const Sb = group(T, 'stump:generator', -0.44, 0.22, 0);
+    cbox(Sb, 0.2, 0.05, 0.3, SCORCH, 0, 0.02, 0);
+    seg(Sb, [0, 0.04, 0], [0.02, 0.1, 0.01], 0.06, 0.05, SOOT, 10);
+    for (let i = 0; i < 5; i++) { const a = i * TAU / 5; spike(Sb, [Math.cos(a) * 0.04, 0.09, Math.sin(a) * 0.04], [Math.cos(a) * 0.07, 0.15 + (i % 2) * 0.03, Math.sin(a) * 0.07], 0.012, SOOT, 4); }
+    if (!dead) ball(Sb, 0.03, neonMat(GEN_GLOW, 0.5), 0.0, 0.1, 0, 1, 0.6, 1, 8);       // a last flicker in the torn coil
+    if (!dead) ball(Sb, 0.04, neonMat(FIRE, 0.7), 0.04, 0.07, -0.05, 1, 0.6, 1, 8);
+  }
+  // ---- four splayed legs: hip on a hull corner, an armoured thigh up to a high knee, a shin down to a broad
+  //      three-toed foot ----
+  JUG_LEGS.forEach(([name, s, fb, off], i) => {
+    const hip = f.tp([fb * 0.4, 0.02, s * 0.28]);
+    if (broken(name)) {        // torn at the knee: the thigh hangs, a cable trails, sparks at the break
+      const Sb = group(root, 'stump:' + name);
+      const end = f.tp([fb * 0.6, -0.2, s * 0.46]);
+      seg(Sb, hip, end, 0.06, 0.05, dead ? SCORCH : L.hullDark, 6);
+      ball(Sb, 0.07, SCORCH, ...hip, 1, 1, 1, 10);
+      for (let k = 0; k < 3; k++) spike(Sb, end, [end[0] + fb * 0.03 * (k - 1), end[1] - 0.05 - k * 0.02, end[2] + s * 0.02 * k], 0.016, SOOT, 4);
+      seg(Sb, end, [end[0] + fb * 0.02, Math.max(0.02, end[1] - 0.14), end[2] + s * 0.03], 0.006, 0.004, C('#1a1a1a', 0, 0.9), 4);   // cable
+      if (!dead) ball(Sb, 0.025, neonMat(FIRE_HOT, 0.9), ...end, 1, 1, 1, 8);
+      return;
+    }
+    const Lg = group(root, 'part:' + name);
+    const stp = step(legPh + off, 0.75);
+    let foot = [fb * 0.66 + stp.u * stride, 0.09 * stp.lift, s * 0.62];
+    if (anim === 'slam' && fb > 0) foot = slamK >= 0 ? [fb * 0.72, 0, s * 0.66] : [fb * 0.66 + 0.08 * rise, 0.24 * rise, s * 0.62];
+    if (die) { const lf = L.legFly[i]; foot = lerpV(foot, [fb * 0.85 + lf.v[0] * 0.1, 0, s * (0.82 + Math.abs(lf.v[2]) * 0.1)], die); }
+    const [kn, ft] = ik(hip, foot, 0.44, 0.56, [fb * 0.25, 1, s * 0.5]);
+    seg(Lg, hip, kn, 0.075, 0.06, hull, 6);                                            // thigh (six-sided: armoured)
+    seg(Lg, lerpV(hip, kn, 0.15), lerpV(hip, kn, 0.75), 0.088, 0.07, hullLight, 4);   // thigh plate
+    seg(Lg, f.tp([fb * 0.3, 0.12, s * 0.27]), lerpV(hip, kn, 0.6), 0.016, 0.014, L.trim, 6);   // hydraulic ram
+    ball(Lg, 0.07, L.metal, ...hip, 1, 1, 1, 10);
+    ball(Lg, 0.06, hullDark, ...kn, 1, 1, 1, 10);
+    disc(Lg, 0.05, 0.12, L.metal, ...kn, 10).rotation.x = Math.PI / 2;                   // knee actuator
+    seg(Lg, kn, ft, 0.052, 0.04, L.metal, 8);                                          // shin
+    seg(Lg, kn, lerpV(kn, ft, 0.5), 0.055, 0.045, hull, 6);                            // shin guard
+    cbox(Lg, 0.012, 0.06, 0.012, stripe, ...lerpV(kn, ft, 0.25));
+    disc(Lg, 0.08, 0.035, hullDark, ft[0], ft[1] + 0.018, ft[2], 8);                    // foot pad
+    for (const a of [-0.7, 0, 0.7]) { const d = Math.atan2(s, fb) + a; spike(Lg, [ft[0], ft[1] + 0.012, ft[2]], [ft[0] + Math.cos(d) * 0.13, ft[1] + 0.006, ft[2] + Math.sin(d) * 0.13], 0.018, L.metal, 4); }
+  });
+  // ---- the stomp lands: a ring of dust thrown out round its feet ----
+  if (slamK >= 0 && slamK < 0.95) { const k = ease(slamK); ringFlat(root, 0.7 + 1.0 * k, 0.03 * (1 - k) + 0.006, C('#8a8478', 0, 1), 0, 0.02, 0); ringFlat(root, 0.5 + 0.7 * k, 0.02 * (1 - k) + 0.004, C('#a39a8a', 0, 1), 0, 0.03, 0); }
+  // ---- death: the legs give, a fireball in the hull, plates and parts thrown, then it burns ----
+  if (anim === 'die') {
+    fireball(root, 0, hipY + 0.15, 0, 0.32, t / 0.55);
+    if (t > 0.3) fireball(root, -0.35, hipY + 0.2, 0.1, 0.2, (t - 0.3) / 0.5);
+    for (let i = 0; i < 14; i++) chunk(root, [(i % 5 - 2) * 0.12, hipY + 0.2, (i % 3 - 1) * 0.15], L.bits[i], clamp01(t / 0.85), i % 3 ? SCORCH : L.metal, i % 4 ? 'box' : 'ball');
+    if (t > 0.4) flames(root, L.flameSpots.map(([x, y, z, r]) => [x, y - (0.56 - hipY), z, r]), t);
+  }
+}
+
 // ---------- recipes ----------
 const common = { group: 'army', genre: ['military'], dirs: 16, noStyle: true, size: [1, 1] };
 const altParam = (def, min, max) => ({ key: 'alt', label: 'Altitude', min, max, step: 0.05, def, unit: 'tiles' });
@@ -640,6 +805,12 @@ addRecipes({
     ...common, name: 'Sniper Walker', anims: A_SNIPER, dims: { h: 0.4 },
     blurb: 'A tall long-legged walker with a rail gun longer than itself. A red laser shows where it is aiming.',
     params: [paintParam, stripeParam], build: poseable(A_SNIPER, sniperLook, drawSniper),
+  },
+  'ar-juggernaut': {
+    ...common, name: 'Juggernaut', size: [2, 2], anims: A_JUG, dims: { len: 2.0, h: 1.15 }, parts: JUG_PARTS,
+    blurb: 'Boss, a siege walker about 30 m long on four splayed legs: a main cannon, two missile racks and a shield generator on its back. Every one of them, and each leg, can be shot off.',
+    params: [paintParam, stripeParam, ...JUG_PARTS.map(n => ({ key: partKey(n), label: JUG_LABELS[n], min: 0, max: 1, step: 1, def: 0, names: ['Whole', 'Shot off'] }))],
+    build: poseable(A_JUG, jugLook, drawJuggernaut, { parts: JUG_PARTS }),
   },
 });
 

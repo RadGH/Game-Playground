@@ -4,6 +4,7 @@
 import { play } from '../../../../citykit/js/world/sound.js';
 import { SHOT_COLOURS } from './view.js';
 import { domeHit } from './roles-art.js';
+import { walkerFx } from './walker-art.js';
 
 export function makeEventFx(view, { localId = () => null, pan = () => 0, deathSprite = () => null } = {}) {
   const fx = view.fx;
@@ -11,6 +12,7 @@ export function makeEventFx(view, { localId = () => null, pan = () => 0, deathSp
   const snd = (id, x, z, o = {}) => play(id, { pan: pan(x, z), x, z, ...o });
 
   return function handle(ev, S) {
+    if ((ev.type.startsWith('boss') || ev.type.startsWith('mine')) && walkerFx(ev, S, fx, view, snd)) return;   // the Juggernaut's own look (render/walker-art.js)
     switch (ev.type) {
       case 'fire': {
         const col = SHOT_COLOURS[S.byId.get(ev.id)?.weapons?.[ev.slot]?.spec?.dtype] || '#ffd27a';

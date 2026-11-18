@@ -9,3 +9,4 @@ import './power.js';
 import './street.js';
 import './parks.js';
 import './zoned.js';
+import './workshop.js';

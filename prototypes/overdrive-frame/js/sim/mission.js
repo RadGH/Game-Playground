@@ -18,11 +18,13 @@ import { triggerWeapon, updateLocks, resolveHit, angleDiff } from './weapons.js'
 import { mitigate, tickStatus } from './damage.js';
 import { gradeOf } from './grade.js';
 import { botInputs } from './bots.js';
+import { chargeOverload, triggerOverload, stepOverload, afterWeapons, overloadTaken } from './overload.js';
+import { setupStages, nextStage } from './stages.js';
 import { makeFlow, updateFlow, flowDist } from './flow.js';
 
 export const PHASES = ['drop', 'fight', 'extract', 'won', 'failed'];
 
-export function createMission(def, { kinds, T, players = [], seed = def.seed || 1 }) {
+export function createMission(def, { kinds, T, players = [], seed = def.seed || 1, checkpoint = null }) {
   const world = makeWorld(def.map);
   const S = {
     def, T, kinds, seed, rng: makeRng(mixSeed(seed, def.id)), time: 0, phase: 'drop', phaseT: def.drop ?? 3,
@@ -44,6 +46,7 @@ export function createMission(def, { kinds, T, players = [], seed = def.seed || 
   attachHelpers(S);
   for (const p of def.enemies || []) spawn(S, p.kind, p.x, p.z, { warn: 0, elite: p.elite, boss: p.boss });
   setupOps(S);          // mission types: placed enemies, masts, the data core, convoys, orbital drop (ops.js)
+  setupStages(S, checkpoint);   // long missions: stages + checkpoints (stages.js); S.waves = the waves this run uses
   return S;
 }
 
@@ -99,7 +102,7 @@ function edgePoint(S, i) {
 }
 
 function runWaves(S) {
-  for (const [i, w] of (S.def.waves || []).entries()) {
+  for (const [i, w] of (S.waves || S.def.waves || []).entries()) {
     const key = i + ':' + (w.every ? Math.floor((S.time - w.at) / w.every) : 0);
     if (S.time < w.at || S.waveDone.has(key)) continue;
     if (w.until != null && S.time > w.until) continue;
@@ -127,7 +130,7 @@ function attachHelpers(S) {
   S.canSee = (a, b) => (a.flying || b.y > 0.5) ? true : !rayLot(S.world, a.x, a.z, b.x, b.z, 0.25);
   S.spawn = (kind, x, z, o) => spawn(S, kind, x, z, o);
   S.dropLoot = (e, K) => dropLoot(S, e, K);
-  S.hurtPlayer = (m, amount, dtype, from) => { let n = mitigate(amount, dtype, m); const src = from?.id && S.byId.get(from.id);
+  S.hurtPlayer = (m, amount, dtype, from) => { let n = mitigate(amount, dtype, m) * overloadTaken(S, m); const src = from?.id && S.byId.get(from.id);
     const sh = m.weapons.find(w => w.spec.kind === 'shield' && w.held); if (sh && src && Math.abs(angleDiff(Math.atan2(src.z - m.z, src.x - m.x), m.aim)) < 1.1) { n *= 1 - sh.spec.block; S.events.push({ type: 'block', id: m.id }); } const got = hurtMech(m, n, S.events, from?.id); if (got > 0) S.events.push({ type: 'phit', id: m.id, amount: got, dtype, x: m.x, z: m.z, from: from?.id || null }); };
   S.damageEnemy = (e, amount, dtype, by, tier = 0, hx = e.x, hz = e.z) => damageEnemy(S, e, amount, dtype, by, tier, hx, hz);
   S.killEnemy = (e, by, burst = false) => killEnemy(S, e, by, burst);
@@ -146,7 +149,7 @@ function damageEnemy(S, e, amount, dtype, by, tier, hx, hz) {
   let shown = null, part = null;
   if (e.parts) ({ amount, shown, part } = bossHit(S, e, amount, hx, hz, by));   // boss: the part where it landed (sim/boss.js)
   const n = Math.min(e.hp, amount); e.hp -= n; e.lastHitBy = by;
-  const m = by && S.byId.get(by); if (m && m.dealt != null) m.dealt += n;
+  const m = by && S.byId.get(by); if (m && m.dealt != null) { m.dealt += n; chargeOverload(S, m, n); }
   S.events.push({ type: 'hit', id: e.id, amount: shown ?? n, tier, dtype, x: hx, z: hz, y: e.flying || 0.2, by, part });
   if (e.hp <= 0) killEnemy(S, e, by);
   return n;
@@ -377,7 +380,7 @@ function stepObjectives(S) {
   const requiredDone = S.objectives.filter(o => !o.optional).every(o => o.done);
   for (const o of S.objectives) {
     if (o.done || o.failed) continue;
-    if (o.type === 'beat' && S.time - (S.def.drop ?? 3) > o.time) { o.failed = true; S.events.push({ type: 'objectiveFailed', id: o.id, label: o.label }); continue; }
+    if (o.type === 'beat' && S.time - (o.t0 ?? (S.def.drop ?? 3)) > o.time) { o.failed = true; S.events.push({ type: 'objectiveFailed', id: o.id, label: o.label }); continue; }
     if (o.type === 'keepLots' || o.type === 'beat') { if (requiredDone && S.objectives.filter(x => !x.optional).length) { o.done = true; S.events.push({ type: 'objective', id: o.id, label: o.label }); } continue; }
     const ops = opsObjective(S, o);
     if (ops) {
@@ -386,12 +389,12 @@ function stepObjectives(S) {
       else if (S.phase !== 'drop' && o.progress >= o.goal) { o.done = true; S.events.push({ type: 'objective', id: o.id, label: o.label }); }
       continue;
     }
-    if (o.type === 'survive') o.progress = Math.min(o.time, S.time - (S.def.drop ?? 3));
+    if (o.type === 'survive') o.progress = Math.min(o.time, S.time - (o.t0 ?? (S.def.drop ?? 3)));   // t0: a later stage's start
     if (o.type === 'reach') o.progress = S.mechs.some(m => !m.down && m.team !== 'enemy' && Math.hypot(m.x - o.x, m.z - o.z) < o.r) ? 1 : 0;
     let met;
     if (o.type === 'killAll') {
       const left = S.enemies.filter(e => !e.dead && (!o.kind || e.kind === o.kind)).length + S.mechs.filter(m => m.ace && !m.dead && (!o.kind || m.kind === o.kind)).length;
-      const pending = (S.def.waves || []).some(w => S.time < w.at || (w.every && (w.until == null || S.time < w.until)));
+      const pending = (S.waves || S.def.waves || []).some(w => S.time < w.at || (w.every && (w.until == null || S.time < w.until)));
       o.left = left; met = S.phase !== 'drop' && left === 0 && !pending && o.progress > 0;
     } else {
       const goal = o.type === 'survive' ? o.time : o.type === 'reach' ? 1 : o.type === 'destroy' ? o.lots.length : o.count;
@@ -406,7 +409,9 @@ function stepObjectives(S) {
  *   lockOn: bool (sticky lock button), pad: bool } }. dt in seconds (fixed step, e.g. 1/30).
  */
 export function stepMission(S, inputs, dt) {
-  const T = S.T; S.events.length = 0; S.time += dt;
+  const T = S.T; S.events.length = 0;
+  if (S.announceStage) { S.announceStage = false; const st = S.def.stages[S.stage]; S.events.push({ type: 'stage', stage: S.stage, label: st.label, of: S.def.stages.length, again: !!S.fromCheckpoint }); }
+  S.time += dt;
   const evStart = 0;
   S.grid.clear(); for (const e of S.enemies) if (!e.dead) S.grid.add(e);
   for (const a of S.mechs) if (a.team === 'enemy' && !a.dead) S.grid.add(a);   // rival aces: player shots find them like any enemy
@@ -432,7 +437,12 @@ export function stepMission(S, inputs, dt) {
     const aim = stuck && !stuck.dead ? { x: stuck.x, z: stuck.z } : { x: inp.ax ?? m.x + Math.cos(m.aim), z: inp.az ?? m.z + Math.sin(m.aim) };
     if (stuck && !stuck.dead && !m.down) m.aim = Math.atan2(stuck.z - m.z, stuck.x - m.x);
     if (m.down || S.phase === 'drop') { for (const w of m.weapons) w.held = false; continue; }
+    // the Overload core's ultimate (sim/overload.js): the button, then its effect around the weapons
+    const odBlast = (shot, x, z, r) => blast(S, shot, x, z, r);
+    if (inp.overload) triggerOverload(S, m, odBlast);
+    const heldHeat = stepOverload(S, m, dt, odBlast);
     m.weapons.forEach((w, i) => { updateLocks(S, m, w, dt, T, aim.x, aim.z); triggerWeapon(S, m, w, !!inp.fire?.[i], dt, T, aim); });
+    afterWeapons(m, heldHeat, dt);
     // revive: stand next to a downed teammate
     for (const o of S.mechs) if (o !== m && o.down && o.team === m.team && !o.dead && Math.hypot(o.x - m.x, o.z - m.z) < 0.7) { o.reviveT += dt; if (o.reviveT >= (T.reviveTime || 3)) { o.down = false; o.hp = o.hpMax * 0.35; o.reviveT = 0; S.revives++; S.events.push({ type: 'revive', id: o.id, by: m.id }); } }
   }
@@ -451,7 +461,7 @@ export function stepMission(S, inputs, dt) {
 
   // phases: all required objectives → extract; at extraction with everyone standing (or all who are up) → won
   const required = S.objectives.filter(o => !o.optional);
-  if (S.phase === 'fight' && required.length && required.every(o => o.done)) {
+  if (S.phase === 'fight' && required.length && required.every(o => o.done) && !nextStage(S)) {   // a long mission's next stage, else done
     S.phase = S.def.extract ? 'extract' : 'won'; S.events.push({ type: 'phase', phase: S.phase });
   }
   if (S.phase === 'extract') {
@@ -461,7 +471,10 @@ export function stepMission(S, inputs, dt) {
   if ((S.phase === 'fight' || S.phase === 'extract') && S.mechs.some(m => m.team !== 'enemy') && S.mechs.every(m => m.team === 'enemy' || m.down && m.downT > 1.5)) {
     S.phase = 'failed'; S.events.push({ type: 'phase', phase: 'failed' });
   }
-  if ((S.phase === 'won' || S.phase === 'failed') && !S.result) S.result = gradeOf(S);
+  if ((S.phase === 'won' || S.phase === 'failed') && !S.result) {
+    S.result = gradeOf(S);
+    if (!S.result.won && S.checkpoint) S.result.checkpoint = { stage: S.checkpoint.stage, label: S.checkpoint.label };   // fly it again from here
+  }
   return S.events;
 }
 

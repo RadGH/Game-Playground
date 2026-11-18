@@ -56,7 +56,14 @@ export function botBuild(PARTS, MAKERS, i = 0) {
 
 /** Fill in the inputs of every bot player for this step (human entries are never touched). */
 export function botInputs(S, inputs, dt) {
-  for (const p of S.players) if (p.bot) inputs[p.id] = botInput(S, p.mech, dt);
+  for (const p of S.players) if (p.bot) { const inp = inputs[p.id] = botInput(S, p.mech, dt); inp.overload = wantsOverload(S, p.mech); }
+}
+
+/** An Overload core (sim/overload.js) with a full bar: fire it when the fight is close — a crowd near, or a teammate down. */
+export function wantsOverload(S, m) {
+  if (!m.stats?.overload || (m.od || 0) < 1 || m.odT > 0) return false;
+  let near = 0; for (const e of S.candidates(m.x, m.z, 3.5)) { near++; if (e.boss || near >= 6) return true; }
+  return m.stats.overload === 'bastion' && S.mechs.some(o => o.team === m.team && o !== m && o.down && Math.hypot(o.x - m.x, o.z - m.z) < 3);
 }
 
 // ---- knobs (plain rules of thumb, not balance numbers) ----

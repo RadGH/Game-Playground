@@ -337,6 +337,13 @@ export class View {
   _mech(ctx, m, p, t) {
     const q = this.P(p.x, p.z, p.y || 0), g = this.P(p.x, p.z, 0);
     if (m.team === 'enemy' && drawEnemyMech(ctx, this, m, p, t, true)) return;   // a rival ace dropping in
+    if (m.odT > 0) {                               // an Overload running: an aura on the ground in its colour
+      const col = m.odK === 'surge' ? '255,176,46' : m.odK === 'bastion' ? '63,240,255' : '196,107,255', rx = (0.55 + 0.08 * Math.sin(t * 9)) * TILE_W * 0.5 * this.zoom * Math.SQRT2;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createRadialGradient(g.sx, g.sy, 0, g.sx, g.sy, rx);
+      gr.addColorStop(0, `rgba(${col},0.55)`); gr.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(g.sx, g.sy, rx, rx / 2, 0, 0, Math.PI * 2); ctx.fill();
+      if (m.odK === 'bastion') { ctx.strokeStyle = `rgba(${col},0.5)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(g.sx, g.sy - 0.45 * PX_PER_HEIGHT * this.zoom, rx * 0.9, 0.6 * PX_PER_HEIGHT * this.zoom, 0, Math.PI, 0); ctx.stroke(); }
+      ctx.restore();
+    }
     if (this.mechDrawer) this.mechDrawer(ctx, m, g.sx, g.sy, this.zoom, this.night * UNIT_NIGHT, t, p.y || 0);
     else { ctx.fillStyle = '#9aa4b4'; ctx.fillRect(q.sx - 8, q.sy - 40, 16, 40); }
     if (m.team === 'enemy') { drawEnemyMech(ctx, this, m, p, t, false); return; }

@@ -20,7 +20,8 @@ const E_FIELDS = [['x', 'x', 'q'], ['z', 'z', 'q'], ['y', 'flying', 'q'], ['f', 
 const M_FIELDS = [['x', 'x', 'q'], ['z', 'z', 'q'], ['y', 'y', 'q'], ['f', 'face', 'q'], ['a', 'aim', 'q'], ['n', 'anim', 's'],
   ['h', 'hp', 'i'], ['H', 'hpMax', 'i'], ['e', 'energy', 'i'], ['t', 'heat', 'i'], ['o', 'overheated', 'b'], ['s', 'stall', 'q'],
   ['D', 'down', 'b'], ['T', 'downT', 'q'], ['R', 'reviveT', 'q'], ['L', 'lockOn', 's'], ['b', 'boosting', 'b'], ['v', 'hovering', 'b'],
-  ['k', 'kills', 'i'], ['u', 'hurtT', 'q'], ['X', 'dead', 'b'], ['S', 'state', 's'], ['g', 'onGround', 'b']];
+  ['k', 'kills', 'i'], ['u', 'hurtT', 'q'], ['X', 'dead', 'b'], ['S', 'state', 's'], ['g', 'onGround', 'b'],
+  ['O', 'od', 'q'], ['P', 'odT', 'q'], ['Q', 'odK', 's']];                          // the Overload bar, time left, which one
 // the moving parts of your OWN frame, for correcting what your browser predicted
 const ME_FIELDS = ['x', 'z', 'y', 'vx', 'vz', 'vy', 'face', 'qbT', 'qbCd', 'qbX', 'qbZ', 'airT', 'regenWait', 'stall', 'energy', 'heat'];
 const ME_FLAGS = ['onGround', 'boosting', 'hovering', 'overheated'];

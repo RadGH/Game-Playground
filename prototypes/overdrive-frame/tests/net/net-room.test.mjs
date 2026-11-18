@@ -273,3 +273,27 @@ test('your own frame: the browser\'s prediction agrees with the server even when
   assert.ok(snaps > 150);
   assert.ok(fixes <= snaps * 0.05, `${fixes} corrections in ${snaps} snapshots`);
 });
+
+test('a long mission lost in co-op: the host launches it again from the checkpoint, and every mirror builds the same', () => {
+  const { a, b, code, step, room } = lobbyOfTwo('m12-long-night');
+  a.send({ t: 'start' }); a.send({ t: 'loaded' }); b.send({ t: 'loaded' });
+  step(6);
+  let S = room(code).S;
+  const lot = S.world.lots.find(l => l.recipe && l.solid); lot.hp = 1; lot.stage = 2;
+  for (const o of S.objectives) if (!o.optional) o.done = true;
+  step(0.5);
+  assert.equal(S.stage, 1);
+  for (const m of S.mechs) { m.hp = 0; m.down = true; m.downT = 0; }
+  step(3);
+  assert.equal(a.results.length, 1); assert.ok(!a.results[0].result.won);
+  assert.equal(a.room.pick.checkpoint.label, 'Break the siege guns');
+  b.send({ t: 'ready', on: true });
+  a.send({ t: 'start', fromCheckpoint: true });
+  S = room(code).S;
+  assert.equal(S.stage, 1, 'starts at the second part');
+  assert.equal(S.world.lots[lot.i].stage, 2, 'with the city as it was');
+  for (const c of [a, b]) { assert.equal(c.M.stage, 1); assert.deepEqual(c.M.world.lots.map(l => l.stage), S.world.lots.map(l => l.stage)); }
+  // picking another mission forgets the checkpoint
+  a.send({ t: 'end' }); a.send({ t: 'pick', story: 'm01-drop-zone' });
+  assert.equal(a.room.pick.checkpoint, null);
+});

@@ -152,7 +152,7 @@ export class Coop {
         <div class="of-room-main">
           <section class="of-panel of-room-mission"></section>
           <section class="of-panel of-frames"><h2>Your frame <small>the saved build you bring</small></h2><div class="of-frame-row"></div><div class="of-frame-stats"></div></section>
-          <div class="of-room-go"><p class="of-room-why" role="status"></p><button type="button" class="of-btn of-primary" data-a="go"></button></div>
+          <div class="of-room-go"><p class="of-room-why" role="status"></p><button type="button" class="of-btn" data-a="cp" hidden></button><button type="button" class="of-btn of-primary" data-a="go"></button></div>
         </div>
       </div>`;
     el.querySelector('[data-a="leave"]').addEventListener('click', async () => {
@@ -164,6 +164,7 @@ export class Coop {
     el.querySelector('[data-a="bigqr"]').addEventListener('click', () => { click(); this._bigQr(); });
     el.querySelectorAll('[data-bots]').forEach(b => b.addEventListener('click', () => { click(); this.net.send({ t: 'opt', key: 'bots', value: +b.dataset.bots }); }));
     el.querySelectorAll('[data-pub]').forEach(b => b.addEventListener('click', () => { click(); this.net.send({ t: 'opt', key: 'public', value: b.dataset.pub === '1' }); }));
+    el.querySelector('[data-a="cp"]').addEventListener('click', () => { click(); this.net.send({ t: 'start', fromCheckpoint: true }); });
     el.querySelector('[data-a="go"]').addEventListener('click', () => {
       click();
       if (this.isHost) this.net.send({ t: 'start' });
@@ -210,6 +211,8 @@ export class Coop {
     if (r.phase !== 'lobby') { go.textContent = 'Mission under way…'; go.disabled = true; why.textContent = 'Your frame drops in beside the team as soon as it\'s loaded.'; }
     else if (host) { go.textContent = 'Launch'; go.disabled = !r.pick || waiting.length > 0 || !me?.hasBuild; why.textContent = !r.pick ? 'Pick a mission.' : waiting.length ? `Waiting for ${waiting.map(s => s.name).join(', ')} to be ready.` : 'Everyone is ready.'; }
     else { go.textContent = me?.ready ? 'Not ready' : 'Ready'; go.disabled = !me?.hasBuild || !r.pick; go.setAttribute('aria-pressed', me?.ready ? 'true' : 'false'); why.textContent = !r.pick ? 'The host is picking a mission.' : me?.ready ? 'Waiting for the host to launch.' : 'Say when you\'re ready.'; }
+    const cpBtn = el.querySelector('[data-a="cp"]'), cp = r.pick?.checkpoint;
+    cpBtn.hidden = !(host && cp && r.phase === 'lobby'); if (cp) { cpBtn.textContent = `From the checkpoint: ${cp.label}`; cpBtn.disabled = go.disabled; if (!go.disabled) go.textContent = 'Launch from the start'; }
     this._dot();
   }
   /** The mission panel: what's picked (everyone), and for the host, the list to pick from (their own city board). */

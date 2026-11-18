@@ -180,7 +180,7 @@ export class Screens {
       li.append(b); return li;
     };
     const draw = () => {
-      el.querySelector('[data-l="story"]').replaceChildren(...story.map(x => card(x.mission, x.open || x.done ? null : x.district.reached ? 'Finish the missions before it first' : `Free a district next to ${x.district.name} first`)));
+      el.querySelector('[data-l="story"]').replaceChildren(...story.map(x => card(x.mission, x.open || x.done ? null : x.after && !x.district.freed ? `Free ${x.district.name} first` : x.district.reached ? 'Finish the missions before it first' : `Free a district next to ${x.district.name} first`)));
       el.querySelector('[data-l="contracts"]').replaceChildren(...contracts.map(m => card(m)));
       this._brief(brief, sel);
       this._city(el.querySelector('.of-city'), sel);
@@ -228,7 +228,7 @@ export class Screens {
       </div>
       <p class="of-brief-text">${m.brief}</p>
       <div class="of-brief-cols">
-        <section><h3>Objectives</h3><ul class="of-obj-list">${def.objectives.map(o => `<li class="${o.optional ? 'of-opt' : ''}">${o.label}${o.optional ? ' <small>bonus</small>' : ''}</li>`).join('')}${def.extract ? '<li>Reach the dropship when done</li>' : ''}</ul></section>
+        <section><h3>${def.stages ? `In ${def.stages.length} parts <small>a checkpoint after each</small>` : 'Objectives'}</h3><ul class="of-obj-list">${def.stages ? def.stages.map((st, i) => `<li>${i + 1}. ${st.label}</li>`).join('') : def.objectives.map(o => `<li class="${o.optional ? 'of-opt' : ''}">${o.label}${o.optional ? ' <small>bonus</small>' : ''}</li>`).join('')}${def.extract ? '<li>Reach the dropship when done</li>' : ''}</ul></section>
         <section><h3>Expect</h3><ul class="of-expect">${kinds.map(k => `<li><canvas width="56" height="56" data-kind="${k}" aria-hidden="true"></canvas><span>${g.KINDS[k].name}</span></li>`).join('')}</ul></section>
       </div>
       <section class="of-frames"><h3>Frame <small>saved builds — change parts in the hangar's assembly bay</small></h3><div class="of-frame-row"></div><div class="of-frame-stats"></div></section>
@@ -369,7 +369,7 @@ export class Screens {
     });
     this.root.hidden = true; this.current = 'mission';
     if (coop) { const r = await g.startCoop(coop, opts.net); return { ...r, m }; }   // the room shows the results (ui/coop.js)
-    const { result, S } = await g.startMission(m, build, g.save.bots || 0);
+    const { result, S } = await g.startMission(m, build, g.save.bots || 0, opts.checkpoint || null);
     this.results(m, result, S);
     return {};
   }
@@ -402,7 +402,8 @@ export class Screens {
         ${Object.keys(gained.rep || {}).length ? `<p class="of-res-rep">${Object.entries(gained.rep).filter(([, v]) => v > 0).map(([k, v]) => `<span>+${fmt(v, { decimals: 0 })} ${g.MAKERS.find(x => x.id === k)?.short} reputation</span>`).join('')}</p>` : ''}
         ${gained.items.length || gained.chips.length || gained.learned.length ? `<section class="of-res-loot"><h2>${gained.crates ? `${gained.crates} crate${gained.crates > 1 ? 's' : ''} opened · ` : ''}Found</h2><ul class="of-loot-row"></ul></section>` : ''}
         ${team.length ? `<section class="of-res-team"><h2>The team</h2><ul>${team.map(p => `<li><b>${p.name || 'Pilot'}</b><span>${fmt(p.kills, { decimals: 0 })} kills · ${fmt(p.dealt, { decimals: 0 })} damage${p.bot ? ' · bot' : ''}</span></li>`).join('')}</ul></section>` : ''}
-        <div class="of-res-actions">${opts.coop ? '<button type="button" class="of-btn of-primary" data-a="room">Back to the room</button><button type="button" class="of-btn" data-a="leave">Leave the room</button>' : '<button type="button" class="of-btn of-primary" data-a="hangar">Back to the hangar</button><button type="button" class="of-btn" data-a="again">Run it again</button><button type="button" class="of-btn" data-a="board">Contracts</button>'}</div>
+        ${!result.won && result.checkpoint && S?.checkpoint && !opts.coop ? `<p class="of-res-cp">Checkpoint: <b>${result.checkpoint.label}</b> — fly it again from there with what you've picked up so far.</p>` : ''}
+        <div class="of-res-actions">${!result.won && result.checkpoint && S?.checkpoint && !opts.coop ? '<button type="button" class="of-btn of-primary" data-a="cp">Retry from the checkpoint</button>' : ''}${opts.coop ? '<button type="button" class="of-btn of-primary" data-a="room">Back to the room</button><button type="button" class="of-btn" data-a="leave">Leave the room</button>' : `<button type="button" class="of-btn${!result.won && result.checkpoint && S?.checkpoint ? '' : ' of-primary'}" data-a="hangar">Back to the hangar</button><button type="button" class="of-btn" data-a="again">Run it again</button><button type="button" class="of-btn" data-a="board">Contracts</button>`}</div>
       </div>`;
     const row = el.querySelector('.of-loot-row');
     if (row) {
@@ -420,6 +421,7 @@ export class Screens {
       el.querySelector('[data-a="room"]').addEventListener('click', () => { click(); g.coop.sendMe(); g.coop.roomScreen(); });
       el.querySelector('[data-a="leave"]').addEventListener('click', () => { click(); g.coop.leave(); this.hangar(); });
     } else {
+      el.querySelector('[data-a="cp"]')?.addEventListener('click', () => { click(); this.drop(m, { checkpoint: S.checkpoint }); });
       el.querySelector('[data-a="hangar"]').addEventListener('click', () => { click(); this.hangar(); });
       el.querySelector('[data-a="again"]').addEventListener('click', () => { click(); this.drop(m); });
       el.querySelector('[data-a="board"]').addEventListener('click', () => { click(); this.missions(m.id, 'hangar'); });

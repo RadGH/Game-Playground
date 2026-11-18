@@ -104,6 +104,10 @@ export function makeEventFx(view, { localId = () => null, pan = () => 0, deathSp
       case 'objectiveFailed': snd('ui.error', 0, 0, { global: true, gain: 0.5 }); break;
       case 'down': fx.light(ev.x, ev.z, 2, 0.4, '#ff5a3a', 1.2); fx.smoke(ev.x, ev.z, 4, { life: [1.5, 2.2], rise: 0.4 }); snd('hvf.down', ev.x, ev.z, { gain: 0.8 }); break;
       case 'revive': snd('hvf.revive', 0, 0, { global: true, gain: 0.7 }); break;
+      case 'overload': { const col = ev.kind === 'surge' ? '#ffb02e' : ev.kind === 'bastion' ? '#3ff0ff' : '#c46bff';
+        fx.light(ev.x, ev.z, 3.2, 0.6, col, 1.6); fx.shake?.(ev.kind === 'cascade' ? 0.5 : 0.25); fx.spark(ev.x, ev.z, 0.5, 24, { speed: [3, 7], life: [0.2, 0.5], color: col });
+        snd(ev.kind === 'cascade' ? 'spell.lightning.impact' : 'spell.lightning.launch', ev.x, ev.z, { gain: 0.9 }); break; }
+      case 'odPulse': fx.light(ev.x, ev.z, ev.r * 1.4, 0.25, '#c46bff', 1); snd('spell.lightning.travel', ev.x, ev.z, { gain: 0.4 }); break;
       case 'ping': view.ping(ev); snd('hvf.bell', 0, 0, { global: true, gain: 0.35, pitch: ev.kind === 'enemy' ? 0.85 : 1.2 }); break;
       case 'joined': fx.light(ev.x, ev.z, 1.6, 0.5, '#3ff0ff', 1); snd('ui.open', 0, 0, { global: true, gain: 0.5 }); break;
       case 'leap': snd('beast.growl', ev.x, ev.z, { gain: 0.3, pitch: 1.4 }); break;

@@ -109,7 +109,7 @@ export class NetPlay extends Play {
       if (this.pending.length > 90) this.pending.shift();
       if (this.S.phase !== 'drop' && !this.mech.down) stepMech(this.mech, copy, STEP, this.S.T, this.worldApi, []);
       this.controls.consume();
-      inp.qb = inp.jumpPressed = inp.lockOnPressed = inp.ping = inp.interact = inp.swap = false;
+      inp.qb = inp.jumpPressed = inp.lockOnPressed = inp.ping = inp.interact = inp.swap = inp.overload = false;
       this.acc -= STEP; steps++;
     }
     if (steps === 8) this.acc = 0;

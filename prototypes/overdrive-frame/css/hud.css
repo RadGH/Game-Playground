@@ -100,3 +100,18 @@
   .of-boss-hp { height: 5px; margin-top: 3px; }
   .of-boss-parts { grid-template-columns: repeat(5, 1fr); gap: 3px; margin-top: 4px; } .of-boss-parts li { font-size: 9px; padding: 1px 3px 4px; }
 }
+
+/* the Overload core's bar, inside the armour panel (round 5) */
+.of-od { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin-top: 8px; font: 600 12px var(--of-font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--of-dim); }
+.of-od[hidden] { display: none; }
+.of-od-bar { height: 5px; background: rgba(255, 255, 255, 0.1); }
+.of-od-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #a35cff, var(--of-violet)); }
+.of-od-key { font: 600 12px var(--of-num); color: var(--of-faint); }
+.of-od-ready { color: var(--of-violet); }
+.of-od-ready .of-od-bar i { box-shadow: 0 0 10px var(--of-violet); animation: of-od-pulse 0.9s ease-in-out infinite alternate; }
+.of-od-on { color: #f0d6ff; }
+.of-od-on .of-od-bar i { background: linear-gradient(90deg, #ffd34a, #ff9a2e); }
+@keyframes of-od-pulse { from { opacity: 0.65; } to { opacity: 1; } }
+.of-tbtn-od { border-color: var(--of-violet) !important; color: #e8c8ff !important; }
+.of-hud-obj li.of-stage { border-right-color: var(--of-cyan); }
+.of-hud-obj li.of-stage span, .of-hud-obj li.of-stage small { color: var(--of-cyan); }

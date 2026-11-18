@@ -4,12 +4,13 @@
 // comms from a character on the left — never big text in the middle of the screen (owner ruling, lessons 42).
 import { fmt, hp as hpFmt } from '../../../../shared/format.js';
 import { hintFor } from '../input/bindings.js';
+import { OVERLOAD } from '../sim/overload.js';
 import { energyMaxOf, heatMaxOf } from '../sim/mech.js';
 import { TILE_W } from '../../../../citykit/js/iso.js';
 import { aceSpeaker } from './speakers.js';
 
 /** Mission comms lines can wait for these sim events (sim/boss.js, sim/ace.js); a line may narrow with part / phase / ace. */
-const EVENT_COMMS = new Set(['boss', 'bossPart', 'bossOpen', 'bossPhase', 'bossDown', 'aceIn', 'aceDown']);
+const EVENT_COMMS = new Set(['boss', 'bossPart', 'bossOpen', 'bossPhase', 'bossDown', 'aceIn', 'aceDown', 'stage', 'checkpoint']);   // stage / checkpoint: long missions (sim/stages.js)
 
 const SLOT_NAMES = ['Left arm', 'Right arm', 'Left shoulder', 'Right shoulder'];
 const SLOT_KEYS = ['fireL', 'fireR', 'fireSL', 'fireSR'];
@@ -20,7 +21,7 @@ export class Hud {
     this.el = document.createElement('div'); this.el.className = 'of-hud';
     this.el.innerHTML = `
       <canvas class="of-hud-arcs" aria-hidden="true"></canvas>
-      <div class="of-hud-armour" role="group" aria-label="Armour"><span class="of-hud-label">Armour</span><b class="of-ap">0</b><div class="of-ap-bar"><i></i></div><small class="of-status"></small></div>
+      <div class="of-hud-armour" role="group" aria-label="Armour"><span class="of-hud-label">Armour</span><b class="of-ap">0</b><div class="of-ap-bar"><i></i></div><small class="of-status"></small><div class="of-od" hidden><span class="of-od-name"></span><div class="of-od-bar"><i></i></div><span class="of-od-key"></span></div></div>
       <ol class="of-hud-obj" aria-label="Objectives"></ol>
       <div class="of-hud-weapons" aria-label="Weapons"></div>
       <div class="of-comms" aria-live="polite" hidden><canvas class="of-comms-face" width="96" height="96" aria-hidden="true"></canvas><div><b class="of-comms-who"></b><p class="of-comms-text"></p><canvas class="of-comms-wave" width="160" height="18" aria-hidden="true"></canvas></div></div>
@@ -48,6 +49,7 @@ export class Hud {
     const dev = this.play?.controls.device || 'keys', gl = this.play?.controls.glyphs || 'xbox';
     this.el.querySelectorAll('.of-w').forEach((d, i) => { d.querySelector('.of-w-key').textContent = hintFor(SLOT_KEYS[i], dev, gl); });
     this.el.querySelector('.of-menu-btn').dataset.key = hintFor('menu', dev, gl);
+    this.el.querySelector('.of-od-key').textContent = dev === 'touch' ? '' : hintFor('overload', dev, gl);
     this._dev = dev;
   }
 
@@ -79,12 +81,15 @@ export class Hud {
       this.say(ev.who, ev.text);
     }
     if (ev.type === 'overheat' && ev.id === this.play.mech.id) this.notice('Overheating — ease off', 2.5);
+    if (ev.type === 'checkpoint') this.notice(`Checkpoint — ${ev.label}`, 3);
+    if (ev.type === 'odReady' && ev.id === this.play.mech.id) this.notice(`Overload ready${this._dev === 'touch' ? '' : ` — ${hintFor('overload', this._dev, this.play.controls.glyphs || 'xbox')}`}`, 2.5);
   }
 
   _commsEvent(name, ev = null) {
     for (const c of this.commsLines || []) {
       if (c.event !== name || this.saidAt.has(c)) continue;
       if (c.part && c.part !== ev?.part) continue; if (c.phase != null && c.phase !== ev?.phase) continue; if (c.ace && c.ace !== ev?.ace) continue;
+      if (c.stage != null && c.stage !== ev?.stage) continue; if (c.again != null && !!c.again !== !!ev?.again) continue;
       this.saidAt.add(c); this.say(c.who, c.text);
     }
   }
@@ -122,6 +127,15 @@ export class Hud {
     const share = Math.max(0, m.hp / m.hpMax);
     this.el.querySelector('.of-ap').textContent = hpFmt(m.hp);
     const bar = this.el.querySelector(".of-hud-armour .of-ap-bar i"); bar.style.width = (share * 100).toFixed(1) + '%';
+    // the Overload core's bar (sim/overload.js): fills with damage dealt, glows when ready, counts down while running
+    const od = this.el.querySelector('.of-od'), kind = m.stats?.overload;
+    od.hidden = !kind;
+    if (kind) {
+      const running = m.odT > 0, full = !running && (m.od || 0) >= 1;
+      od.classList.toggle('of-od-ready', full); od.classList.toggle('of-od-on', running);
+      od.querySelector('.of-od-name').textContent = running ? `${OVERLOAD[kind].label} ${Math.ceil(m.odT)} s` : full ? `${OVERLOAD[kind].label} ready` : 'Overload';
+      od.querySelector('.of-od-bar i').style.width = (running ? m.odT / OVERLOAD[kind].time * 100 : Math.min(1, m.od || 0) * 100).toFixed(1) + '%';
+    }
     bar.parentElement.classList.toggle('of-low', share < 0.3);
     const st = []; if (m.overheated) st.push('Overheated'); if (m.stall > 0) st.push('Energy stall'); if (m.status?.burn > 0) st.push('Burning'); if (m.status?.shock > 0) st.push('Shocked');
     this.el.querySelector('.of-status').textContent = st.join(' · ');
@@ -156,6 +170,7 @@ export class Hud {
       return `<li class="${o.done ? 'of-done' : o.failed ? 'of-failed' : ''}${o.optional ? ' of-opt' : ''}"><span>${o.label}</span><small>${o.done ? 'Done' : o.failed ? 'Missed' : prog}</small></li>`;
     });
     if (S.phase === 'extract') rows.push('<li class="of-extract"><span>Reach the dropship</span><small>Marked green</small></li>');
+    if (S.def.stages?.length > 1 && S.phase !== 'extract') rows.unshift(`<li class="of-stage"><span>${S.def.stages[S.stage].label}</span><small>Part ${S.stage + 1} of ${S.def.stages.length}</small></li>`);
     const html = rows.join(''); if (html !== this._obj) { ol.innerHTML = html; this._obj = html; }
 
     this._arcs(S, m, inp);

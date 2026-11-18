@@ -39,7 +39,7 @@ export class Screens {
 
   // ---------------------------------------------------------------- title
   title() {
-    this._leaveNow();
+    this._leaveNow(); this.g.quitMission?.();          // no mission keeps running (and drawing) behind another screen
     const g = this.g;
     const el = h('section', 'of-title');
     const cv = h('canvas', 'of-title-scene'); cv.setAttribute('aria-hidden', 'true');
@@ -93,7 +93,7 @@ export class Screens {
   /** The walkable hub (owner: "walk your mech around the hangar hub — menus are lame"). The hangar runs on the stage
    *  like a mission; each bay opens its sheet over it and the mech waits until you close it. */
   async hangar() {
-    this._leaveNow();
+    this._leaveNow(); this.g.quitMission?.();
     const g = this.g;
     this.root.replaceChildren(); this.root.hidden = true; this.current = 'hangar';
     const { Hangar } = await import('../hangar.js');

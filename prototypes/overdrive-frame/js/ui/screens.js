@@ -251,7 +251,7 @@ export class Screens {
       ctx.fillStyle = 'rgba(6, 8, 12, 0.7)'; ctx.fillRect(x, y, w, 26); ctx.fillRect(x, y + hh - 24, w, 24);
       ctx.font = '600 13px "Chakra Petch", system-ui'; ctx.fillStyle = d.freed ? '#d9fff0' : d.reached ? '#f0e2c0' : '#8a93a6'; ctx.fillText(d.name, x + 8, y + 18);
       ctx.font = '500 12px "Chakra Petch", system-ui'; ctx.fillStyle = d.freed ? '#5fffb0' : d.storyOpen ? '#ffb02e' : '#8a93a6';
-      ctx.fillText(d.freed ? `Freed · ${Math.round(d.control * 100)}%` : d.storyOpen ? 'Story mission ready' : d.reached ? 'Held' : 'Free the area before it', x + 8, y + hh - 8);
+      ctx.fillText(d.freed ? `Freed · ${Math.round(d.control * 100)}%` : d.storyOpen ? 'Story ready' : d.reached ? 'Held' : 'Locked', x + 8, y + hh - 8);
     }
   }
 

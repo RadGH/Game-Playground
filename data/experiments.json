@@ -336,6 +336,25 @@
    ]
   },
   {
+   "id": "mechkit",
+   "group": "characters",
+   "title": "Mech Kit",
+   "href": "mechkit/",
+   "folder": "mechkit",
+   "summary": "Overdrive Frame's mech parts from four makers with four looks (sleek, chunky, rounded, scrap-built): dress up a mech part by part, paint it, turn the legs and the aim separately, play every animation from noon to night and read every stat, all drawn from the same layered baked pictures the game uses.",
+   "status": "prototype",
+   "date": "2026-11-17",
+   "isNew": true,
+   "tags": [
+    "3d",
+    "2d",
+    "iso",
+    "mech",
+    "dress-up",
+    "review"
+   ]
+  },
+  {
    "id": "citykit",
    "group": "world",
    "title": "City Kit",

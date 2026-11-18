@@ -60,6 +60,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `armory/` | Review page for every wearable/holdable Chibi 2 model |
 | `model-library/` | Meshy-made rigged + animated enemy models (goblins, skeletons, orc, ogre, bandits…) with their Codex sheets and prompts — **no game uses them yet: remind the owner when Thousandvale or Rogueloot is worked on; he decides** |
 | `combined/` | Two full characters talking in one 3D scene |
+| `mechkit/` | Overdrive Frame's mech parts (4 makers, 116 parts with stats), layered baked sprites + paint masks, dress-up page |
 | `citykit/` | Arcline's procedural iso city: three.js models baked to 2D day + night pictures; review page for buildings, walls, turrets, creatures, vehicles |
 
 ## Prototypes (games)

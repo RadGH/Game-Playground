@@ -386,6 +386,15 @@ export class View {
       if (!edge(p.x, p.z, col, who)) { ctx.save(); ctx.globalAlpha = fade; ctx.font = '700 13px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = col; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.lineWidth = 3; ctx.strokeText(who, top.sx, top.sy - 4); ctx.fillText(who, top.sx, top.sy - 4); ctx.restore(); }
     }
     for (const m of S.mechs) if (m.pid && m.pid !== S.localPid && m.team !== 'enemy') { const q = lerp(m); edge(q.x, q.z, m.down ? '#ff8a6a' : '#3ff0ff', m.name || ''); }
+    // the job's done: the way to the dropship (owner report 2026-11-18 "an arrow pointing to the dropship after quests")
+    if (S.phase === 'extract' && S.def.extract) {
+      const ex = S.def.extract, me = S.mechs.find(m => m.pid === S.localPid), d = me ? Math.hypot(ex.x - me.x, ex.z - me.z) : 0;
+      if (!edge(ex.x, ex.z, '#5fffb0', `Dropship ${Math.round(d * 16)} m`)) {
+        const a = this.P(ex.x, ex.z, 0), b = this.P(ex.x, ex.z, 3), k = 0.5 + 0.5 * Math.sin(t * 4);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createLinearGradient(a.sx, a.sy, b.sx, b.sy); gr.addColorStop(0, 'rgba(95,255,176,0.8)'); gr.addColorStop(1, 'rgba(95,255,176,0)');
+        ctx.strokeStyle = gr; ctx.lineWidth = 6; ctx.globalAlpha = 0.55 + 0.35 * k; ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); ctx.restore();
+      }
+    }
   }
 
   _dropship(ctx, st, y, t) {

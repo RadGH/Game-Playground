@@ -364,5 +364,15 @@
     "group": "Co-op",
     "unit": "s",
     "note": "Stand next to a downed teammate this long"
+  },
+  "cameraZoom": {
+    "value": 3,
+    "min": 1.5,
+    "max": 4.5,
+    "step": 0.1,
+    "label": "Camera zoom",
+    "group": "View",
+    "unit": "×",
+    "note": "How close the camera sits; pictures bake at this size"
   }
 }

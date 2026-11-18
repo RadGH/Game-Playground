@@ -100,8 +100,11 @@ const JOBS = {
       if (e.stateT <= 0 || e.bumped) { e.state = 'move'; e.cd = K.cd * 0.6; e.bumped = false; }
       return;
     }
-    e.face = e.face + Math.max(-dt * 2, Math.min(dt * 2, angleDiff(g.toP, e.face)));
-    if (g.dist < 4 && e.cd <= 0 && Math.abs(angleDiff(g.toP, e.face)) < 0.25) { e.state = 'charge'; e.stateT = 1.4; S.events.push({ type: 'charge', id: e.id, x: e.x, z: e.z, dir: e.face }); }
+    // walk the streets (the flow field's way) until the target is in plain view, then turn and charge in a line
+    const open = g.dist < 4 && S.canSee(e, P);
+    const want = open ? g.toP : Math.atan2(g.uz, g.ux);
+    e.face = e.face + Math.max(-dt * 2.5, Math.min(dt * 2.5, angleDiff(want, e.face)));
+    if (open && e.cd <= 0 && Math.abs(angleDiff(g.toP, e.face)) < 0.25) { e.state = 'charge'; e.stateT = 1.4; S.events.push({ type: 'charge', id: e.id, x: e.x, z: e.z, dir: e.face }); }
     else { seek(e, K, Math.cos(e.face), Math.sin(e.face), K.speed * g.slow, dt, 3); e.anim = 'walk'; }
   },
   burrow(S, e, K, P, g, dt) {

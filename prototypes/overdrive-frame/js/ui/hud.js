@@ -134,6 +134,15 @@ export class Hud {
       for (const w of m.weapons) for (const id of w.locks) { const e = S.byId.get(id); if (!e || e.dead) continue; const q = v.P(e.x, e.z, (e.flying || 0) + 0.15); g.strokeStyle = '#ffcf4a'; g.lineWidth = 2; g.strokeRect(q.sx - 8, q.sy - 8, 16, 16); }
     }
     if (m.lockOn) { const e = S.byId.get(m.lockOn); if (e && !e.dead) { const q = v.P(e.x, e.z, (e.flying || 0) + 0.2); g.strokeStyle = '#ff5adf'; g.lineWidth = 2.5; g.beginPath(); g.arc(q.sx, q.sy, 16, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.moveTo(q.sx - 22, q.sy); g.lineTo(q.sx - 12, q.sy); g.moveTo(q.sx + 12, q.sy); g.lineTo(q.sx + 22, q.sy); g.stroke(); } }
+    // the last few of a "clear them all" objective: an amber arrow at the screen edge points at each one off screen
+    const ka = S.objectives.find(o => o.type === 'killAll' && !o.done);
+    if (ka && ka.left > 0 && ka.left <= 6) for (const e of S.enemies) {
+      if (e.dead || e.state === 'warn') continue;
+      const q = v.P(e.x, e.z, 0.2); if (q.sx > 30 && q.sx < v.W - 30 && q.sy > 30 && q.sy < v.H - 30) continue;
+      const a = Math.atan2(q.sy - v.H / 2, q.sx - v.W / 2), r = Math.min(v.W, v.H) / 2 - 40, x = v.W / 2 + Math.cos(a) * r * (v.W / Math.min(v.W, v.H)) * 0.92, y = v.H / 2 + Math.sin(a) * r;
+      g.save(); g.translate(Math.max(28, Math.min(v.W - 28, x)), Math.max(28, Math.min(v.H - 28, y))); g.rotate(a);
+      g.fillStyle = '#ffb02e'; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -9); g.lineTo(-4, 0); g.lineTo(-8, 9); g.closePath(); g.fill(); g.restore();
+    }
     // incoming sniper / missile warnings: a line from the threat
     for (const e of S.enemies) if (!e.dead && e.state === 'aim' && e.target === m.id) { const a = v.P(e.x, e.z, 0.3), b = v.P(me.x, me.z, 0.4); g.strokeStyle = 'rgba(255,60,40,0.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(a.sx, a.sy); g.lineTo(b.sx, b.sy); g.stroke(); }
   }

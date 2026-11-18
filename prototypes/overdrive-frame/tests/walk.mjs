@@ -27,13 +27,11 @@ export default {
       live: true,
       input: async page => { await page.keyboard.down('KeyS'); await page.mouse.move(300, 600); await page.mouse.down(); await page.waitForTimeout(1200); await page.mouse.up(); await page.keyboard.up('KeyS'); },
       inputPhone: false, inputPhoneReason: 'Desktop + controller first (owner ruling); the touch layout comes after round 1.',
-      close: async page => { await page.evaluate(() => { window.gameEye.game.quitMission(); }); await toTitle(page); } },
+      close: async () => {} },     // the mission keeps running: the pause step opens its menu (no second drop)
     { name: 'pause', open: async page => {
-        await page.locator('#screens [data-go="missions"]').click(); await page.locator('.of-launch').click();
-        await page.waitForFunction(() => window.gameEye?.state()?.play?.phase === 'fight', null, { timeout: 300000 });
         await page.keyboard.press('Escape'); await page.waitForSelector('.of-pause'); await page.waitForTimeout(300);
       }, close: async page => { await page.evaluate(() => { document.querySelectorAll('.of-pause').forEach(n => n.remove()); window.gameEye.game.quitMission(); }); await toTitle(page); } },
-    { name: 'hangar', open: async page => { await toTitle(page); await page.locator('#screens [data-go="hangar"]').click(); await page.waitForFunction(() => window.gameEye.state().hangar && !window.gameEye.state().hangar.baking, null, { timeout: 240000 }).catch(() => {}); await page.waitForTimeout(1500); },
+    { name: 'hangar', open: async page => { await toTitle(page); await page.locator('#screens [data-go="hangar"]').click(); await page.waitForFunction(() => window.gameEye.state().hangar, null, { timeout: 60000 }); await page.waitForTimeout(5000); },   // pictures keep baking nearest-first; the hall is usable before they all finish
       live: true,
       input: async page => { await page.keyboard.down('KeyD'); await page.waitForTimeout(700); await page.keyboard.up('KeyD'); },
       inputPhone: false, inputPhoneReason: 'The touch stick is checked by the mission screen; the hangar uses the same one.',

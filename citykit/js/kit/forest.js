@@ -142,7 +142,9 @@ function spots(R, w, d, n) {
 /** A stand of pines on a w×d lot, at a damage stage (0 whole, 1 damaged, 2 burning, 3 felled). */
 function stand(p, w, d, n) {
   const g = new THREE.Group(), R = p.R, st = Math.round(p.damage || 0), hw = w / 2 - 0.02, hd = d / 2 - 0.02;
-  const y0 = floor(g, w, d, st >= 2 ? ASH : '#3a4a2a');
+  // no floor of its own while it stands: the game's ground draws the needle floor, so neighbouring stands join up
+  // without a seam (a pad per lot showed the tile grid); burnt ground from stage 2
+  const y0 = st >= 2 ? floor(g, w, d, ASH) : 0;
   const trees = spots(R, w, d, n).sort((a, b) => b.H - a.H);
   // undergrowth: ferns and a few stones between the trunks (burnt away from stage 2)
   if (st < 2) for (let i = 0; i < Math.round(w * d * 4); i++) fern(g, R.range(-hw + 0.08, hw - 0.08), R.range(-hd + 0.08, hd - 0.08), y0, R.range(0.7, 1.3), R.chance(0.5) ? '#4f8a3a' : '#5c9440');
@@ -189,7 +191,7 @@ function boulder(g, x, z, r, squash, R, { burnt = false, moss = true, y = 0 } = 
 }
 function outcrop(p, w, d) {
   const g = new THREE.Group(), R = p.R, st = Math.round(p.damage || 0), hw = w / 2, hd = d / 2;
-  const y0 = floor(g, w, d, st >= 2 ? ASH : '#4a5634');
+  const y0 = st >= 2 ? floor(g, w, d, ASH) : 0;
   const big = w * d >= 4, n = big ? R.int(3, 4) : R.int(1, 2);
   const rocks = [];
   for (let i = 0; i < n; i++) {
@@ -364,7 +366,7 @@ function buildTower(p) {
 
 function buildDam(p) {
   const g = new THREE.Group(), R = p.R;
-  const conc = M(CONCRETE, 0.05, 0.9), water = cached('fwater', () => new THREE.MeshStandardMaterial({ color: '#3d7f95', roughness: 0.12, metalness: 0.25 }));
+  const conc = M(CONCRETE, 0.05, 0.9), water = cached('fwater', () => new THREE.MeshStandardMaterial({ color: '#2c6f88', roughness: 0.12, metalness: 0.25 }));
   const foam = cached('ffoam', () => new THREE.MeshStandardMaterial({ color: '#dff0f2', roughness: 0.5, metalness: 0, emissive: '#bfe8ff', emissiveIntensity: 0.08 }));
   // the reservoir held behind the wall (upstream, −z) and the tail water below it (downstream, +z)
   box(g, 3.9, 0.36, 0.56, water, 0, 0, -0.7);

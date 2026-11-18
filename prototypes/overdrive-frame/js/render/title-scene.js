@@ -129,10 +129,11 @@ export class TitleScene {
   /** Live layers: sparks, steam, the beacon, light dust. Call every frame. */
   frame(dt) {
     const g = this.ctx, cw = this.cv.width, ch = this.cv.height; this.t += dt;
-    if (!this.img) { g.fillStyle = '#0a0d14'; g.fillRect(0, 0, cw, ch); return; }
-    // cover-fit the picture
-    const k = Math.max(cw / this.img.width, ch / this.img.height), iw = this.img.width * k, ih = this.img.height * k, ox = (cw - iw) / 2, oy = (ch - ih) / 2;
-    g.drawImage(this.img, ox, oy, iw, ih);
+    // cover-fit the picture (until it is ready: a dark bay with the live layers already moving)
+    const img = this.img || { width: cw, height: ch };
+    const k = Math.max(cw / img.width, ch / img.height), iw = img.width * k, ih = img.height * k, ox = (cw - iw) / 2, oy = (ch - ih) / 2;
+    if (this.img) g.drawImage(this.img, ox, oy, iw, ih);
+    else { const gr = g.createRadialGradient(cw * 0.6, ch * 0.45, 0, cw * 0.6, ch * 0.45, Math.max(cw, ch) * 0.7); gr.addColorStop(0, '#1a2233'); gr.addColorStop(1, '#07090f'); g.fillStyle = gr; g.fillRect(0, 0, cw, ch); }
     const at = a => [ox + a[0] * iw, oy + a[1] * ih];
     const [wx, wy] = at(this.anchors.weld || [0.5, 0.6]);
     // welding: bursts of sparks that fall and bounce, a flickering blue-white glow

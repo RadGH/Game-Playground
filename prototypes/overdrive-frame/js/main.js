@@ -69,9 +69,11 @@ window.gameEye = { state: () => ({ screen: screens.current, play: play?.state() 
 // While a sheet or a shared dialog is open, everything behind it is hidden from screen readers and can't take focus
 // (and the screen checks read only what's on top).
 const SHEETS = '.of-pause, .wn-root, .cr-root, .wn-modal, .cr-modal, .rgs-signin, .gdlg-modal, .tune-panel';
-new MutationObserver(() => {
-  const open = !!document.querySelector(SHEETS);
+let lastOpen = null;
+setInterval(() => {
+  const open = [...document.querySelectorAll(SHEETS)].some(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+  if (open === lastOpen) return; lastOpen = open;
   for (const el of [document.getElementById('screens'), document.getElementById('stage')]) {
     if (open) { el.setAttribute('aria-hidden', 'true'); el.inert = true; } else { el.removeAttribute('aria-hidden'); el.inert = false; }
   }
-}).observe(document.body, { childList: true, subtree: false });
+}, 120);

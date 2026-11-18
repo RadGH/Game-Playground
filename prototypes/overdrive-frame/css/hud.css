@@ -125,3 +125,14 @@
 .of-hud-obj li.of-vs-me span { color: var(--of-text); font-weight: 700; }
 .of-hud-obj li.of-vs-them:not(.of-vs-red):not(.of-vs-blue) { border-right-color: #ff9a2e; }
 .of-hud-obj li.of-vs-round { border-right-color: var(--of-line-2); } .of-hud-obj li.of-vs-round small { color: var(--of-dim); }
+/* phones: a boss's parts as one row of pips (each keeps its name for screen readers) — eight labelled parts took three
+   rows over the top half of the screen (round 5 Juggernaut) */
+@media (max-width: 760px) {
+  .of-boss { min-width: 0; }
+  .of-boss-row { padding: 5px 8px 6px; }
+  .of-boss-parts { display: flex; gap: 3px; margin-top: 5px; }
+  .of-boss-parts li { flex: 1; min-width: 0; height: 7px; padding: 0; }
+  .of-boss-parts li span { display: none; }
+  .of-boss-parts li i { height: 100%; }
+  .of-boss-parts li.of-broken i { background: rgba(255, 255, 255, 0.12); }
+}

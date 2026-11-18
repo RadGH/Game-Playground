@@ -14,3 +14,4 @@ import './army.js';
 import './workshop.js';
 import './hangar.js';
 import './moon.js';       // Overdrive Frame round 5: the moon outpost
+import './forest.js';     // Overdrive Frame: Pinewatch, the pine-forest ridge

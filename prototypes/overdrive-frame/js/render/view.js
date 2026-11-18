@@ -29,6 +29,7 @@ import { Fx } from '../../../../citykit/js/world/fx.js';
 import { DIRS } from './sprites.js';
 import { drawBoss, drawBossMarks, drawEnemyMech } from './boss-art.js';
 import { drawMoonGround } from './moon-ground.js';   // round 5: the moon's dust, craters, mine and pads
+import { drawForestGround } from './forest-ground.js';   // Pinewatch: grass, woods floor, trails, road, river
 import { drawRoles } from './roles-art.js';
 import { objectiveTargets } from './targets.js';     // the mission's targets: edge arrows here, the minimap in ui/minimap.js          // round 5: bulwark domes, heal beams, flamer cones, spore clouds
 
@@ -84,6 +85,7 @@ export class View {
   _ground(ctx, map) {
     if (map.interior) return this._interior(ctx, map);
     if (map.moon) { drawMoonGround(this, ctx, map); return this._scorch(ctx); }   // round 5: the moon outpost
+    if (map.forest) { drawForestGround(this, ctx, map); return this._scorch(ctx); }   // Pinewatch: the pine forest
     const n = this.night;
     ctx.fillStyle = mixHex(C.ground, C.groundNight, n); ctx.fillRect(0, 0, this.W, this.H);
     // sidewalks under every block, then roads with lane marks, then plazas
@@ -264,7 +266,7 @@ export class View {
       const sp = 6 + r2 * 14, x = ((r1 * W * 1.3 + t * sp * (indoor ? 0.6 : 1.4) - cx * 0.3) % (W * 1.1) + W * 1.1) % (W * 1.1) - W * 0.05;
       const y = ((r2 * H * 1.2 + t * sp * (indoor ? -0.35 : 0.8) + Math.sin(t * 0.7 + i) * 8 - cz * 0.3) % (H * 1.1) + H * 1.1) % (H * 1.1) - H * 0.05;
       const a = (indoor ? 0.18 : 0.22) * (0.5 + 0.5 * Math.sin(t * (0.8 + r1) + i));
-      ctx.fillStyle = indoor ? `rgba(255,232,190,${a.toFixed(3)})` : `rgba(150,140,130,${a.toFixed(3)})`;
+      ctx.fillStyle = indoor ? `rgba(255,232,190,${a.toFixed(3)})` : S.def.map.forest ? `rgba(236,232,170,${a.toFixed(3)})` : `rgba(150,140,130,${a.toFixed(3)})`;   // forest: pollen and seed fluff in the sun
       const sz = 2 + r1 * 2.2; ctx.fillRect(x, y, sz, sz);
     }
     ctx.restore();

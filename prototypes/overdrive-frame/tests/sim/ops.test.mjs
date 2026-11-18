@@ -121,12 +121,17 @@ test('hunt: the marked target is placed far from the drop and killing it is the 
 
 test('campaign: districts free in order, contracts only in reached districts, same board until a mission is flown', () => {
   const save = { grades: {}, played: 0 };
+  const city = list => list.filter(d => d.region === 'city'), out = list => list.filter(d => d.region === 'outskirts');
   let st = districtStates(save, CAMP);
-  assert.deepEqual(st.filter(d => d.storyOpen).map(d => d.id), ['glasswell']);
-  assert.ok(st.filter(d => d.reached).every(d => d.id === 'glasswell'));
+  assert.deepEqual(city(st).filter(d => d.storyOpen).map(d => d.id), ['glasswell']);
+  assert.ok(city(st).filter(d => d.reached).every(d => d.id === 'glasswell'));
+  // the outskirts (round 6): Pinewatch is open from the start, the next area only once it is freed — never via the city
+  assert.deepEqual(out(st).filter(d => d.reached).map(d => d.id), ['pinewatch']);
   save.grades['m01-drop-zone'] = 'B';
   st = districtStates(save, CAMP);
-  assert.deepEqual(st.filter(d => d.storyOpen).map(d => d.id).sort(), ['kettle', 'linden']);
+  assert.deepEqual(city(st).filter(d => d.storyOpen).map(d => d.id).sort(), ['kettle', 'linden']);
+  assert.deepEqual(out(st).filter(d => d.reached).map(d => d.id), ['pinewatch']);
+  assert.ok(districtStates({ grades: { 'm13-pinewatch': 'B' } }, CAMP).find(d => d.id === 'redmesa').reached, 'freeing Pinewatch opens Red Mesa');
   const a = contractsFor(save, CAMP, MAKERS), b = contractsFor(save, CAMP, MAKERS);
   assert.deepEqual(a.map(c => c.id), b.map(c => c.id));
   const reached = new Set(st.filter(d => d.reached).map(d => d.id));

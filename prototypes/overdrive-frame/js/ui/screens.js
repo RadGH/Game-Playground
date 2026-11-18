@@ -111,6 +111,7 @@ export class Screens {
     hg = new Hangar({ root: g.stage, T: g.T, P: g.P, C: g.C, kinds: g.KINDS, sprites: g.sprites, mechArt: g.mechArt, build: g.build(), pilotName: g.save.callsign,
       onBay: open, onMenu: () => { hg.pause(true); this.hangarMenu(hg, resume); } });
     this.hangarNow = hg;
+    g.sprites.keepBuildingsFor(hg.def.map.lots);   // the last district's buildings aren't needed in here
     this._leave = () => { hg.dispose(); this.hangarNow = null; this.root.hidden = false; };
   }
 
@@ -324,6 +325,7 @@ export class Screens {
     // only what the first minute needs: the buildings round the drop point and the first waves' enemies — the rest
     // bakes in the background while you play (owner report: "loading screen takes a while"). Daytime: no night lights.
     g.sprites.lights = (m.night ?? 0.72) >= 0.15;
+    g.sprites.keepBuildingsFor(def.map.lots);      // let go of the last district's buildings (memory on phones)
     const st0 = def.map.start;
     for (const l of def.map.lots) if (Math.hypot(l.x + l.w / 2 - st0.x, l.z + l.d / 2 - st0.z) < 11) jobs.push(() => g.sprites.building(l.recipe, l.params, 0, true));
     for (const k of new Set(m.waves.filter(w => w.at < 30).map(w => w.kind))) {

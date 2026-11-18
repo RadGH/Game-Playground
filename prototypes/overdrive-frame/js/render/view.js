@@ -244,7 +244,7 @@ export class View {
   /** Drifting motes over the whole view — dust under the hangar lights, ash over a city at war. Cheap (a few dozen
    *  dots in screen space, tied to the camera so they read as being in the air), and the scene is never dead still. */
   _ambient(ctx, S, t) {
-    const indoor = !!S.def.map.interior || S.def.kind === 'hangar' || S.def.kind === 'range', n = indoor ? 36 : 28;
+    const indoor = !!S.def.map.interior || S.def.kind === 'hangar' || S.def.kind === 'range', n = indoor ? 60 : 44;
     const W = this.W, H = this.H, cx = this.cam.x * 40, cz = this.cam.z * 40;
     ctx.save(); ctx.globalCompositeOperation = indoor ? 'lighter' : 'source-over';
     for (let i = 0; i < n; i++) {
@@ -253,7 +253,7 @@ export class View {
       const y = ((r2 * H * 1.2 + t * sp * (indoor ? -0.35 : 0.8) + Math.sin(t * 0.7 + i) * 8 - cz * 0.3) % (H * 1.1) + H * 1.1) % (H * 1.1) - H * 0.05;
       const a = (indoor ? 0.18 : 0.22) * (0.5 + 0.5 * Math.sin(t * (0.8 + r1) + i));
       ctx.fillStyle = indoor ? `rgba(255,232,190,${a.toFixed(3)})` : `rgba(150,140,130,${a.toFixed(3)})`;
-      ctx.fillRect(x, y, 1.5 + r1 * 1.5, 1.5 + r1 * 1.5);
+      const sz = 2 + r1 * 2.2; ctx.fillRect(x, y, sz, sz);
     }
     ctx.restore();
   }

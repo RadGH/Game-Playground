@@ -77,6 +77,15 @@ left is rebuilt column by column with its facade texture mapped to the same wind
   stubs and one to three taller stubs toward the back, charred tree stumps, embers and a few small fires.
 Decals (`userData.decal`) darken what is behind them in the lights picture instead of blacking out a square (bake.js).
 
+### Moon outpost (`js/kit/moon.js`, group `outposts`, genre `moon`)
+Overdrive Frame round 5: a mining and research outpost on grey dust. `moon-dome` (2×2 greenhouse dome), `moon-hab`
+(2×1 habitat modules, 1–2 storeys), `moon-lab` (1×1 research tower, 2–4 storeys), `moon-mast` (1×1 comms mast),
+`moon-silo` (2×1 ore silos + conveyor), `moon-garage` (2×2 rover garage), `moon-solar` (2×1 solar array), `moon-tank`
+(1×1 oxygen spheres — the game makes them explode) and `moon-drill` (2×2 mine drill rig). White panels, orange bands,
+gold foil, lit portholes and beacons; every one sits on a dust-coloured pad and gets the four wreck stages.
+The game's map: `prototypes/overdrive-frame/js/sim/moonmap.js`; its ground (craters, mine pit, pads):
+`prototypes/overdrive-frame/js/render/moon-ground.js`.
+
 ### Workshop props (`js/kit/workshop.js`, group `workshop`, genre `industrial`)
 For Overdrive Frame's title workshop and hangar (`prototypes/overdrive-frame/docs/ARCH.md`). **True to scale: 1 unit =
 16 m** (`M = 1/16`). Forklift (forks down/up, paint), Semi Truck (cab colour; box van / flatbed / tanker), Gantry Crane

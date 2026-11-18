@@ -22,7 +22,8 @@ export class NetPlay extends Play {
     this.net = o.net; this.data = o.data;
     this.seq = 0; this.pending = []; this.queue = []; this.snapT = 0; this.snapAlpha = 1; this.relT = 0; this.ownPrev = null; this.tickAlpha = 1;
     this.netStats = { snaps: 0, late: 0, corrections: 0, lastFix: 0 };
-    this.worldApi = { groundAt: (x, z) => groundAt(this.S.world, x, z), pushOut: (b, r) => pushOut(this.S.world, b, r) };
+    // gravity: the same share the server's mission runs (the moon is 0.4), or prediction would jump to the wrong height
+    this.worldApi = { groundAt: (x, z) => groundAt(this.S.world, x, z), pushOut: (b, r) => pushOut(this.S.world, b, r), gravity: this.S.def.gravity ?? 1 };
     this.offs = [
       this.net.on('s', m => this._onSnap(m)),
       this.net.on('roster', m => applyRoster(this.S, m.roster, this.data)),

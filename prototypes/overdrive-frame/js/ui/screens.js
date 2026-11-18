@@ -23,7 +23,7 @@ import { openReport } from './report.js';
 import { play as sound } from '../../../../citykit/js/world/sound.js';
 
 const LENGTH = { short: '4–8 min', mid: '8–15 min', long: '15+ min' };
-const DISTRICT = { downtown: 'Downtown', residential: 'Residential', industrial: 'Industrial' };
+const DISTRICT = { downtown: 'Downtown', residential: 'Residential', industrial: 'Industrial', moon: 'Moon outpost' };   // moon: round 5
 const MAT_NAMES = { scrap: 'Scrap', alloy: 'Alloy', exotic: 'Exotic', chitin: 'Chitin' };
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const click = () => sound('ui.click', { global: true, gain: 0.4 });

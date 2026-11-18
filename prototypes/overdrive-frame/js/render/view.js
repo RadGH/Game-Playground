@@ -28,6 +28,7 @@ function compositeA(ctx, pair, x, y, t, scale, a) {
 import { Fx } from '../../../../citykit/js/world/fx.js';
 import { DIRS } from './sprites.js';
 import { drawBoss, drawBossMarks, drawEnemyMech } from './boss-art.js';
+import { drawMoonGround } from './moon-ground.js';   // round 5: the moon's dust, craters, mine and pads
 
 const C = {
   ground: '#1b1f27', groundNight: '#0c0f16', road: '#262a33', lane: '#c9b04a', walk: '#343944', plaza: '#2c313b', curb: '#4a5160',
@@ -80,6 +81,7 @@ export class View {
   }
   _ground(ctx, map) {
     if (map.interior) return this._interior(ctx, map);
+    if (map.moon) { drawMoonGround(this, ctx, map); return this._scorch(ctx); }   // round 5: the moon outpost
     const n = this.night;
     ctx.fillStyle = mixHex(C.ground, C.groundNight, n); ctx.fillRect(0, 0, this.W, this.H);
     // sidewalks under every block, then roads with lane marks, then plazas
@@ -93,7 +95,10 @@ export class View {
       if (Math.min(w, d) >= 2) { ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
     }
     ctx.restore();
-    // scorch decals (stay all mission)
+    this._scorch(ctx);
+  }
+  /** Scorch decals (stay all mission). */
+  _scorch(ctx) {
     for (const d of this.decals) {
       if (!this.visible(d.x, d.z, 1)) continue;
       const p = this.P(d.x, d.z), rx = d.r * TILE_W * 0.5 * this.zoom;
@@ -467,6 +472,8 @@ export class View {
       const l = S.world.lots.find(x => x.id === id); if (!l || l.stage >= 3) continue;
       ring(l.x + l.w / 2, l.z + l.d / 2, Math.max(l.w, l.d) * 0.75, '#ffb02e', 0.5 + 0.4 * pulse, [8, 6]);
     }
+    // round 5: a zone to hold (survive with x/z/r — the moon's landing pad): solid while a frame holds it, dashed when empty
+    for (const o of S.objectives) if (o.type === 'survive' && o.r && !o.done) { ring(o.x, o.z, o.r, '#3ff0ff', o.held ? 0.75 : 0.45 + 0.4 * pulse, o.held ? null : [10, 6]); if (!o.held) beacon(o.x, o.z, '#3ff0ff'); }
     if (S.phase === 'extract' && S.def.extract) { const e = S.def.extract; ring(e.x, e.z, e.r, '#5fffb0', 0.6 + 0.4 * pulse); ring(e.x, e.z, e.r * (1 + pulse * 0.3), '#5fffb0', 0.3); }
     for (const p of S.pickups) {
       if (p.owner !== S.localPid) continue;

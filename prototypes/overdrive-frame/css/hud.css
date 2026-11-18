@@ -61,6 +61,10 @@
   .of-w { position: static; width: auto; padding: 5px 7px 6px; grid-template-columns: auto 1fr; }
   .of-w-2 { order: -2; } .of-w-3 { order: -1; }
   .of-w b { font-size: 12px; white-space: normal; line-height: 1.15; } .of-w-ammo { grid-column: 1 / -1; font-size: 13px; }
+  /* round 5: a third / fourth objective row (an optional one, the extraction line) pushes the weapon strip down
+     instead of running under it (Quiet Dust on a phone) */
+  .of-hud:has(.of-hud-obj li:nth-child(3)) .of-hud-weapons { top: calc(194px + var(--safe-t)); }
+  .of-hud:has(.of-hud-obj li:nth-child(4)) .of-hud-weapons { top: calc(238px + var(--safe-t)); }
   .of-comms { top: auto; bottom: calc(286px + var(--safe-b)); width: calc(100vw - 24px); }
   .of-comms-face { width: 48px; height: 48px; }
 }

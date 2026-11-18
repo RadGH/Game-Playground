@@ -23,6 +23,7 @@ export function buildMissionDef(m, opts = {}) {
     const r = { ...o };
     if (o.pickLots) r.lots = pick(o.pickLots);
     if (o.type === 'keepLots') r.lots = pick({ recipe: o.recipe, count: o.count || 1 });
+    if (o.zone === 'start') { r.x = map.start.x; r.z = map.start.z; r.r = o.r || 3; }   // round 5: hold the landing pad (survive in a zone)
     return r;
   });
   const collateral = objectives.filter(o => o.type === 'keepLots').flatMap(o => o.lots);
@@ -31,5 +32,6 @@ export function buildMissionDef(m, opts = {}) {
     waves: m.waves || [], enemies: (m.enemies || []).filter(e => !e.place), place: (m.enemies || []).filter(e => e.place), objectives,
     convoy: m.convoy || null, orbital: !!m.orbital, orbitalDmg: m.orbitalDmg, extract: m.extract ? map.extract : null,
     par: m.par || {}, pay: m.pay, payPerScore: m.payPerScore, tier: m.tier || 1, comms: m.comms || [], collateral, length: m.length,
+    gravity: m.gravity ?? 1,       // round 5: the moon is 0.4 (sim/mech.js, lobbed shots in sim/mission.js)
   };
 }

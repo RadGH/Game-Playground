@@ -5,7 +5,8 @@ export { starterBuild } from '../../js/sim/starters.js';
 /** Kites like a player: keeps away from the crowd, circles, boosts out of trouble, fires at the nearest. */
 export function botInput(S, m) {
   let best = null, bd = Infinity, cx = 0, cz = 0, n = 0;
-  for (const e of S.enemies) { if (e.dead || e.state === 'warn' || e.hidden) continue; const d = Math.hypot(e.x - m.x, e.z - m.z); if (d < bd) { bd = d; best = e; } if (d < 4) { cx += e.x; cz += e.z; n++; } }
+  // rival aces (enemy mechs) are targets too
+  for (const e of [...S.enemies, ...S.mechs.filter(o => o.team === 'enemy')]) { if (e.dead || e.state === 'warn' || e.hidden) continue; const d = Math.hypot(e.x - m.x, e.z - m.z); if (d < bd) { bd = d; best = e; } if (d < 4) { cx += e.x; cz += e.z; n++; } }
   if (!best) return {};
   let ux = (best.x - m.x) / (bd || 1), uz = (best.z - m.z) / (bd || 1);
   if (n) { const tx = cx / n - m.x, tz = cz / n - m.z, tl = Math.hypot(tx, tz) || 1; ux = tx / tl; uz = tz / tl; }

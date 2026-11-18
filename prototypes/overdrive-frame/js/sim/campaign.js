@@ -34,7 +34,7 @@ export function storyList(save, CAMP, MISSIONS) {
 
 const pickW = (R, list) => { const tot = list.reduce((s, x) => s + (x.w || 1), 0); let v = R.next() * tot; for (const x of list) { v -= x.w || 1; if (v <= 0) return x; } return list[0]; };
 const range = (R, [a, b]) => Math.round(a + (b - a) * R.next());
-const TALL = { downtown: 'com-office', industrial: 'ind-depot', residential: 'res-block' };
+const TALL = { downtown: 'com-office', industrial: 'ind-depot', residential: 'res-block', desert: 'desert-hangar' };   // desert: Red Mesa (never the rock: mesas take a siege)
 const PAY = { 1: 3800, 2: 5600, 3: 7600 };
 
 /** Waves for a contract: one faction's (or both, for a contested district) units, spread over the mission's length. */

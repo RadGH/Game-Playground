@@ -16,7 +16,7 @@ export function buildMissionDef(m, opts = {}) {
   const pick = ({ recipe, count }) => {
     const size = l => l.w * l.d * 10 + l.h;
     let list = map.lots.filter(l => l.recipe === recipe && !used.has(l.id)).sort((a, b) => size(b) - size(a));
-    if (list.length < count) list = list.concat(map.lots.filter(l => !used.has(l.id) && !list.includes(l) && l.w * l.d >= 2).sort((a, b) => size(b) - size(a)));
+    if (list.length < count) list = list.concat(map.lots.filter(l => !used.has(l.id) && !list.includes(l) && l.w * l.d >= 2 && !l.natural).sort((a, b) => size(b) - size(a)));   // natural: rock (Red Mesa) is never a stand-in target
     const out = list.slice(0, count); out.forEach(l => used.add(l.id)); return out.map(l => l.id);
   };
   const objectives = (m.objectives || []).map(o => {

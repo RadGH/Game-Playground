@@ -36,6 +36,7 @@ export const CATEGORIES = [
   { id: 'military', label: 'Military' },
   { id: 'alien', label: 'Alien' },
   { id: 'moon', label: 'Moon outpost' },     // Overdrive Frame round 5 (kit/moon.js)
+  { id: 'desert', label: 'Desert badlands' },  // Overdrive Frame Red Mesa (kit/desert.js)
 ];
 /** Groups whose recipes are buildings: each gets the common `damage` setting (whole → damaged → burning → rubble). */
 export const WRECK_GROUPS = ['homes', 'shops', 'industry', 'services', 'parks', 'colony', 'landmarks', 'outposts'];

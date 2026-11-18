@@ -2,6 +2,9 @@
 // 2026-11-15 — small or low-contrast text, overlapping text, controls that do nothing and frozen screens all fail).
 const esc = async page => { for (let i = 0; i < 5 && await page.evaluate(() => !!document.querySelector('.of-pause, .wn-modal, .cr-modal')); i++) { await page.keyboard.press('Escape'); const b = page.locator('.of-pause .of-btn.of-primary').first(); if (await b.count()) await b.click().catch(() => {}); await page.waitForTimeout(150); } };
 const back = async page => { await esc(page); const b = page.locator('.of-back'); if (await b.count()) { await b.click(); await page.waitForTimeout(300); } };
+// let the picture queue drain before a check: on the VM's software graphics a screen still baking can take longer than
+// a screenshot may (round 5: phone bay screenshots timed out mid-bake); real devices bake far faster
+const settle = (page, ms = 90000) => page.waitForFunction(() => (window.gameEye.game.sprites.queue?.length || 0) < 3, null, { timeout: ms, polling: 500 }).catch(() => {});
 const toTitle = async page => { await esc(page); await page.evaluate(() => window.gameEye.game.screens.title()); await page.waitForTimeout(600); };
 
 export default {
@@ -23,7 +26,7 @@ export default {
     { name: 'mission', open: async page => {
         await page.locator('.of-card').first().click(); await page.locator('.of-launch').click();
         await page.waitForFunction(() => window.gameEye?.state()?.play?.phase === 'fight', null, { timeout: 300000 });
-        await page.waitForTimeout(1500);
+        await settle(page, 60000); await page.waitForTimeout(1500);
       },
       live: true,
       input: async page => { await page.keyboard.down('KeyS'); await page.mouse.move(300, 600); await page.mouse.down(); await page.waitForTimeout(1200); await page.mouse.up(); await page.keyboard.up('KeyS'); },
@@ -42,12 +45,12 @@ export default {
         if (!(await page.evaluate(() => !!window.gameEye.state().hangar))) { await toTitle(page); await page.locator('#screens [data-go="hangar"]').click(); await page.waitForFunction(() => window.gameEye.state().hangar, null, { timeout: 120000 }); }
         await page.evaluate(id => { const h = window.gameEye.game.screens.hangarNow, b = h.def.map.bays.find(b => b.id === id); h.mech.x = b.x; h.mech.z = b.z; }, id);
         await page.waitForFunction(id => window.gameEye.state().hangar?.near === id, id, { timeout: 10000 });
-        await page.keyboard.press('KeyG'); await page.waitForSelector('.of-bay'); await page.waitForTimeout(800);
+        await page.keyboard.press('KeyG'); await page.waitForSelector('.of-bay'); await settle(page); await page.waitForTimeout(800);
       },
       input: async page => { const t = page.locator('.of-bay .of-tab').nth(1); if (await t.count()) await t.click(); else await page.locator('.of-bay .of-place, .of-bay .of-scheme').nth(2).click(); await page.waitForTimeout(400); },
       inputPhone: async page => { const t = page.locator('.of-bay .of-tab').nth(1); if (await t.count()) await t.tap(); else await page.locator('.of-bay .of-place, .of-bay .of-scheme').nth(2).tap(); await page.waitForTimeout(400); },
       close: async page => { await page.locator('.of-bay [data-a="cancel"]').click(); await page.waitForTimeout(400); } })),
-    { name: 'range', open: async page => { await page.evaluate(() => window.gameEye.game.screens.range()); await page.waitForFunction(() => window.gameEye.state().range, null, { timeout: 120000 }); await page.waitForTimeout(3000); },
+    { name: 'range', open: async page => { await page.evaluate(() => window.gameEye.game.screens.range()); await page.waitForFunction(() => window.gameEye.state().range, null, { timeout: 120000 }); await settle(page); await page.waitForTimeout(3000); },
       live: true,
       input: async page => { await page.mouse.move(700, 300); await page.mouse.down(); await page.waitForTimeout(1000); await page.mouse.up(); },
       inputPhone: false, inputPhoneReason: 'Desktop + controller first (owner ruling).',

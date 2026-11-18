@@ -1,0 +1,46 @@
+// Shared by tests and tools/balance.mjs: a starter build per maker, the kiting bot, and the balance missions.
+
+export function starterBuild(PARTS, maker) {
+  const first = slot => PARTS.parts.find(p => p.maker === maker && p.slot === slot && (p.tier || 1) === 1 && (slot !== 'legs' || p.type === 'biped'))?.id
+    || PARTS.parts.find(p => p.maker === maker && p.slot === slot)?.id;
+  const arms = PARTS.parts.filter(p => p.slot === 'weapon' && p.mount === 'arm' && p.hand === 'one' && !['shield', 'repair', 'laser-blade', 'pile', 'saw'].includes(p.kind));
+  const shoulders = PARTS.parts.filter(p => p.slot === 'weapon' && p.mount === 'shoulder' && ['missile-pod', 'swarm-pod', 'mortar'].includes(p.kind));
+  const own = l => l.filter(p => p.maker === maker).concat(l.filter(p => p.maker !== maker));
+  return { head: first('head'), core: first('core'), arms: first('arms'), legs: first('legs'), booster: first('booster'), generator: first('generator'), cooling: first('cooling'), cpu: first('cpu'),
+    weapons: [own(arms)[0].id, own(arms)[1].id, own(shoulders)[0].id, null] };
+}
+
+/** Kites like a player: keeps away from the crowd, circles, boosts out of trouble, fires at the nearest. */
+export function botInput(S, m) {
+  let best = null, bd = Infinity, cx = 0, cz = 0, n = 0;
+  for (const e of S.enemies) { if (e.dead || e.state === 'warn' || e.hidden) continue; const d = Math.hypot(e.x - m.x, e.z - m.z); if (d < bd) { bd = d; best = e; } if (d < 4) { cx += e.x; cz += e.z; n++; } }
+  if (!best) return {};
+  let ux = (best.x - m.x) / (bd || 1), uz = (best.z - m.z) / (bd || 1);
+  if (n) { const tx = cx / n - m.x, tz = cz / n - m.z, tl = Math.hypot(tx, tz) || 1; ux = tx / tl; uz = tz / tl; }
+  const k = bd > 4 ? 0.6 : -0.8, midx = S.world.w / 2 - m.x, midz = S.world.h / 2 - m.z, ml = Math.hypot(midx, midz) || 1;
+  let mx = ux * k - uz * 0.9 + midx / ml * 0.35, mz = uz * k + ux * 0.9 + midz / ml * 0.35, boost = bd < 2.5, qb = bd < 1.2 && S.time % 1 < 0.05;
+  // dodge like a player: step out of marked artillery circles, quick-boost sideways from shots about to land
+  for (const st of S.strikes) { const dx = m.x - st.x, dz = m.z - st.z, d = Math.hypot(dx, dz); if (d < st.r + 0.4) { mx = dx / (d || 1); mz = dz / (d || 1); boost = true; if (st.t < 0.5) qb = true; } }
+  for (const sh of S.shots) {
+    if (sh.team !== 'enemy') continue;
+    const rx = m.x - sh.x, rz = m.z - sh.z, d = Math.hypot(rx, rz); if (d > 1.6) continue;
+    const sp = Math.hypot(sh.vx, sh.vz) || 1; if ((rx * sh.vx + rz * sh.vz) / sp < d * 0.8) continue;   // not coming at us
+    if (sh.dmg > 120 || sh.kind === 'missile') { mx = -sh.vz / sp; mz = sh.vx / sp; qb = m.energy > 60; }
+  }
+  return { mx, mz, ax: best.x, az: best.z, fire: [bd < 9, bd < 9, bd < 10, bd < 10], boost, qb };
+}
+
+const CITY = { w: 32, h: 32, lots: [
+  { x: 12, z: 8, w: 2, d: 2, h: 1, hp: 3000 }, { x: 6, z: 16, w: 2, d: 1, h: 0.6, hp: 2000 }, { x: 18, z: 18, w: 3, d: 2, h: 1.4, hp: 5000 },
+  { x: 22, z: 6, w: 1, d: 1, h: 0.3, hp: 400, explosive: 900 }, { x: 8, z: 24, w: 2, d: 2, h: 0.8, hp: 2500 }, { x: 25, z: 25, w: 2, d: 2, h: 0.5, hp: 1500 },
+] };
+const ring = (at, kind, count, extra = {}) => [0, 1, 2, 3].map(i => ({ at: at + i * 0.5, kind, count: Math.ceil(count / 4), from: 'edge', spread: 2.5, ...extra }));
+
+export const BALANCE_MISSIONS = [
+  { id: 'b-swarm', name: 'Swarm (4–8 min mission scale): 300 swarmers + leapers + spitters + 2 brutes', map: CITY, start: [{ x: 16, z: 16 }], drop: 1, par: { time: 300 },
+    waves: [...ring(2, 'swarmer', 60), ...ring(20, 'swarmer', 80), ...ring(25, 'leaper', 12), ...ring(30, 'spitter', 8), ...ring(45, 'swarmer', 100), { at: 50, kind: 'brute', count: 2, from: 'edge' }, ...ring(70, 'swarmer', 60), ...ring(72, 'leaper', 12)],
+    objectives: [{ id: 'clear', type: 'killAll' }] },
+  { id: 'b-army', name: 'Army: troopers, tanks, artillery, gunship, drones', map: CITY, start: [{ x: 4, z: 4 }], drop: 1, par: { time: 300 },
+    waves: [...ring(2, 'trooper', 12), { at: 8, kind: 'tank', count: 2, from: 'edge' }, { at: 12, kind: 'artillery', count: 1, from: 'edge' }, ...ring(20, 'drone', 16), { at: 30, kind: 'gunship', count: 1, from: 'edge' }, { at: 35, kind: 'sniper', count: 1, from: 'edge' }, ...ring(40, 'trooper', 16), { at: 45, kind: 'shieldbearer', count: 2, from: 'edge' }],
+    objectives: [{ id: 'clear', type: 'killAll' }] },
+];

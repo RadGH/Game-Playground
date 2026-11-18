@@ -81,7 +81,7 @@ export function stepMech(m, inp, dt, T, world, ev = []) {
   const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
   const wantBoost = !!inp.boost && ml > 0.1 && m.stall <= 0 && S.boostMul > 0;
   let boosting = false;
-  if (wantBoost) boosting = spendEnergy(m, T.boostEnergy * dt, T, true);
+  if (wantBoost) boosting = spendEnergy(m, T.boostEnergy * (S.boostCostMul || 1) * dt, T, true);
   m.boosting = boosting;
   if (boosting) addHeat(m, T.boostHeat * dt, T);
 
@@ -93,7 +93,7 @@ export function stepMech(m, inp, dt, T, world, ev = []) {
     let qx = mx, qz = mz; if (ml < 0.1) { qx = -Math.cos(m.aim); qz = -Math.sin(m.aim); }
     const ql = Math.hypot(qx, qz) || 1;
     if (spendEnergy(m, T.quickBoostEnergy * S.qbCostMul, T)) {
-      m.qbX = qx / ql; m.qbZ = qz / ql; m.qbT = T.quickBoostTime; m.qbCd = T.quickBoostCooldown;
+      m.qbX = qx / ql; m.qbZ = qz / ql; m.qbT = T.quickBoostTime; m.qbCd = T.quickBoostCooldown * (S.qbCooldown ? S.qbCooldown / 0.6 : 1);
       addHeat(m, T.quickBoostHeat, T);
       ev.push({ type: 'qb', id: m.id, x: m.x, z: m.z, dx: m.qbX, dz: m.qbZ });
     }

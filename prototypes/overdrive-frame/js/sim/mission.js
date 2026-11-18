@@ -101,7 +101,8 @@ function attachHelpers(S) {
   S.jammedAt = (x, z) => S.enemies.some(e => e.jamming && !e.dead && Math.hypot(e.x - x, e.z - z) < S.kinds[e.kind].range);
   S.canSee = (a, b) => (a.flying || b.y > 0.5) ? true : !rayLot(S.world, a.x, a.z, b.x, b.z, 0.25);
   S.spawn = (kind, x, z, o) => spawn(S, kind, x, z, o);
-  S.hurtPlayer = (m, amount, dtype, from) => { const n = mitigate(amount, dtype, m); const got = hurtMech(m, n, S.events, from?.id); if (got > 0) S.events.push({ type: 'phit', id: m.id, amount: got, dtype, x: m.x, z: m.z, from: from?.id || null }); };
+  S.hurtPlayer = (m, amount, dtype, from) => { let n = mitigate(amount, dtype, m); const src = from?.id && S.byId.get(from.id);
+    const sh = m.weapons.find(w => w.spec.kind === 'shield' && w.held); if (sh && src && Math.abs(angleDiff(Math.atan2(src.z - m.z, src.x - m.x), m.aim)) < 1.1) { n *= 1 - sh.spec.block; S.events.push({ type: 'block', id: m.id }); } const got = hurtMech(m, n, S.events, from?.id); if (got > 0) S.events.push({ type: 'phit', id: m.id, amount: got, dtype, x: m.x, z: m.z, from: from?.id || null }); };
   S.damageEnemy = (e, amount, dtype, by, tier = 0, hx = e.x, hz = e.z) => damageEnemy(S, e, amount, dtype, by, tier, hx, hz);
   S.killEnemy = (e, by, burst = false) => killEnemy(S, e, by, burst);
   S.hitLine = (shot, x, z, y, dir, len, pierce, width) => hitLine(S, shot, x, z, y, dir, len, pierce, width);
@@ -215,7 +216,7 @@ function repairLine(S, shot, m, dir, range, heal) {
 }
 
 function deploy(S, shot, m, spec, aim) {
-  const d = { id: 'd' + (S.nextId++), owner: m.id, kind: spec.deploy, x: m.x + Math.cos(m.aim) * 0.4, z: m.z + Math.sin(m.aim) * 0.4, hp: spec.hp || 300, life: spec.life || 20, cd: 0, spec };
+  const d = { id: 'd' + (S.nextId++), owner: m.id, kind: spec.deploy, flying: spec.deploy === 'drone' ? 0.6 : 0, x: m.x + Math.cos(m.aim) * 0.4, z: m.z + Math.sin(m.aim) * 0.4, hp: spec.hp || 300, life: spec.life || 20, cd: 0, spec };
   pushOut(S.world, d, 0.12); S.deployed.push(d); S.events.push({ type: 'deploy', id: d.id, kind: d.kind, x: d.x, z: d.z, owner: m.id });
 }
 
@@ -225,6 +226,9 @@ function stepDeployed(S, dt) {
     if (d.kind === 'mine') {
       for (const e of S.grid.within(d.x, d.z, 0.4)) if (!e.dead && !e.flying && !e.hidden) { blast(S, { owner: d.owner, team: 'player', dtype: 'explosive', dmg: d.spec.dmg, crit: 0 }, d.x, d.z, d.spec.splash || 0.8); d.life = 0; break; }
       continue;
+    }
+    if (d.kind === 'drone') {   // drones circle their owner and shoot what comes near
+      const o = S.byId.get(d.owner); if (o) { d.orbit = (d.orbit || 0) + dt * 1.6; const k = S.deployed.indexOf(d); d.x = o.x + Math.cos(d.orbit + k * 2.1) * 0.55; d.z = o.z + Math.sin(d.orbit + k * 2.1) * 0.55; d.y = 0.6; }
     }
     if (d.cd > 0) continue;
     let best = null, bd = d.spec.range * d.spec.range;

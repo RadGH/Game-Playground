@@ -10,6 +10,7 @@ import { makeRng, mixSeed } from './rng.js';
 import { Grid } from './grid.js';
 import { makeWorld, groundAt, pushOut, lotAt, rayLot, damageLot } from './world.js';
 import { stepMech, hurtMech, energyMaxOf } from './mech.js';
+import { setupOps, stepOps, opsObjective } from './ops.js';
 import { makeEnemy, stepEnemies } from './enemies.js';
 import { triggerWeapon, updateLocks, resolveHit, angleDiff } from './weapons.js';
 import { mitigate, tickStatus } from './damage.js';
@@ -38,6 +39,7 @@ export function createMission(def, { kinds, T, players = [], seed = def.seed || 
   for (const o of def.objectives || []) S.objectives.push({ ...o, progress: 0, done: false, failed: false });
   attachHelpers(S);
   for (const p of def.enemies || []) spawn(S, p.kind, p.x, p.z, { warn: 0, elite: p.elite, boss: p.boss });
+  setupOps(S);          // mission types: placed enemies, masts, the data core, convoys, orbital drop (ops.js)
   return S;
 }
 
@@ -146,7 +148,7 @@ function killEnemy(S, e, by, burst = false) {
   S.events.push({ type: 'kill', id: e.id, kind: e.kind, x: e.x, z: e.z, y: e.flying || 0, by, big: (K.radius || 0) > 0.2 || !!K.structure, elite: e.elite });
   // bloaters (and anything with a burst) explode, hurting everything near — friends too
   if (K.job === 'burst') blast(S, { owner: e.id, team: 'neutral', dtype: K.dtype || 'fire', dmg: K.dmg * S.T.enemyDamage, crit: 0 }, e.x, e.z, K.splash, true);
-  for (const o of S.objectives) if (!o.done && (o.type === 'kill' && (!o.kind || o.kind === e.kind) || o.type === 'killAll')) o.progress++;
+  for (const o of S.objectives) if (!o.done && (o.type === 'kill' && (!o.kind || o.kind === e.kind) && (!o.tag || o.tag === e.tag) || o.type === 'killAll')) o.progress++;
   dropLoot(S, e, K);
 }
 
@@ -357,6 +359,13 @@ function stepObjectives(S) {
     if (o.done || o.failed) continue;
     if (o.type === 'beat' && S.time - (S.def.drop ?? 3) > o.time) { o.failed = true; S.events.push({ type: 'objectiveFailed', id: o.id, label: o.label }); continue; }
     if (o.type === 'keepLots' || o.type === 'beat') { if (requiredDone && S.objectives.filter(x => !x.optional).length) { o.done = true; S.events.push({ type: 'objective', id: o.id, label: o.label }); } continue; }
+    const ops = opsObjective(S, o);
+    if (ops) {
+      o.progress = ops.progress; o.goal = ops.goal;
+      if (ops.failed) { o.failed = true; S.events.push({ type: 'objectiveFailed', id: o.id, label: o.label }); if (!o.optional && S.phase !== 'won') { S.phase = 'failed'; S.events.push({ type: 'phase', phase: 'failed' }); } }
+      else if (S.phase !== 'drop' && o.progress >= o.goal) { o.done = true; S.events.push({ type: 'objective', id: o.id, label: o.label }); }
+      continue;
+    }
     if (o.type === 'survive') o.progress = Math.min(o.time, S.time - (S.def.drop ?? 3));
     if (o.type === 'reach') o.progress = S.mechs.some(m => !m.down && Math.hypot(m.x - o.x, m.z - o.z) < o.r) ? 1 : 0;
     let met;
@@ -406,9 +415,10 @@ export function stepMission(S, inputs, dt) {
   }
 
   S.flowT -= dt;
-  if (S.flowT <= 0) { S.flowT = 0.4; updateFlow(S.flow, S.world, S.mechs.filter(m => !m.down)); }
+  if (S.flowT <= 0) { S.flowT = 0.4; updateFlow(S.flow, S.world, [...S.mechs.filter(m => !m.down && m.team !== 'enemy'), ...(S.allies || []).filter(a => !a.down && !a.arrived)]); }   // escort trucks are worth walking to
   if (S.phase === 'fight' || S.phase === 'extract') { runWaves(S); stepEnemies(S, dt, T); }
   stepShots(S, dt); stepStrikes(S, dt); stepDeployed(S, dt); stepPickups(S, dt);
+  stepOps(S, inputs, dt);
   handleWorldEvents(S, evStart);
   stepObjectives(S);
 

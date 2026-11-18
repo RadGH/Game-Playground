@@ -28,7 +28,7 @@ export const priceOf = (part, rarity = 'common') => Math.round((part.cost || 500
  * are never sold. Items come pre-rolled so what you see is exactly what you buy.
  * @returns {{ turn: number, items: Array<item & { price }> }}
  */
-export function dealerStock(P, { rank = 1, played = 0, seed = 7 }) {
+export function dealerStock(P, { rank = 1, played = 0, seed = 7, licences = {} }) {
   const turn = Math.floor(played / 2), R = makeRng(seed * 977 + turn * 131 + rank);
   const ceil = dealerTier(rank);
   const pool = Object.values(P).filter(p => !p.crafted && (p.tier || 1) <= ceil);
@@ -43,6 +43,17 @@ export function dealerStock(P, { rank = 1, played = 0, seed = 7 }) {
       items.push({ ...it, price: priceOf(part, rar) });
     }
   }
+  // maker licences: that maker's parts on the shelf (up to the licence's tier, even above your rank) and a discount
+  for (const [maker, L] of Object.entries(licences)) {
+    if (!L?.level) continue;
+    const list = Object.values(P).filter(p => !p.crafted && p.maker === maker && (p.tier || 1) <= Math.max(ceil, L.tier || 1) && !items.some(i => i.id === p.id));
+    for (let i = 0; i < (L.extra || 2) && list.length; i++) {
+      const part = list.splice(Math.floor(R.next() * list.length), 1)[0];
+      const rar = R.next() < 0.35 ? 'refined' : 'common';
+      items.push({ uid: 'd' + turn + '-' + items.length, id: part.id, rarity: rar, rolls: rollLines(R, part, rar), price: priceOf(part, rar), licence: maker });
+    }
+  }
+  for (const it of items) { const L = licences[P[it.id].maker]; if (L?.off) { it.full = it.price; it.price = Math.round(it.price * (1 - L.off) / 50) * 50; } }
   return { turn, items };
 }
 

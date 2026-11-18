@@ -10,6 +10,7 @@ import { RARITY_BY_ID } from '../sim/loadout.js';
 import { rankOf } from '../sim/progress.js';
 import { lineText } from '../sim/loot.js';
 import { buildProblems } from '../sim/inventory.js';
+import { districtStates, storyList, contractsFor } from '../sim/campaign.js';
 import { TitleScene } from '../render/title-scene.js';
 import { composeMech } from '../../../../mechkit/js/bake-mech.js';
 import { SPEAKER_INFO } from './speakers.js';
@@ -147,39 +148,75 @@ export class Screens {
   // ---------------------------------------------------------------- missions board
   missions(selId = null, from = this._from || 'title') {
     this._leaveNow(); this._from = from;
-    const g = this.g, M = g.MISSIONS;
+    const g = this.g, CAMP = g.CAMP;
+    const story = storyList(g.save, CAMP, g.MISSIONS), contracts = contractsFor(g.save, CAMP, g.MAKERS);
+    const all = [...story.filter(x => x.open || x.done).map(x => x.mission), ...contracts];
     const el = h('section', 'of-board');
     el.innerHTML = `
-      <header class="of-bar"><button type="button" class="of-btn of-back" aria-label="Back">‹ Back</button><h1>Contracts</h1><span class="of-bar-credits">${fmt(g.save.credits, { decimals: 0 })} credits</span></header>
+      <header class="of-bar"><button type="button" class="of-btn of-back" aria-label="Back">‹ Back</button><h1>${CAMP.city.name} operations</h1><span class="of-bar-credits">${fmt(g.save.credits, { decimals: 0 })} credits</span></header>
       <div class="of-board-body">
-        <ol class="of-board-list" aria-label="Missions"></ol>
+        <div class="of-board-side">
+          <canvas class="of-city" width="420" height="330" aria-label="City map: freed districts glow, dark ones are held by the enemy"></canvas>
+          <div class="of-board-lists"><h3>Story</h3><ol class="of-board-list" data-l="story" aria-label="Story missions"></ol><h3>Contracts <small>new ones after every mission</small></h3><ol class="of-board-list" data-l="contracts" aria-label="Contracts"></ol></div>
+        </div>
         <article class="of-brief" aria-live="polite"></article>
       </div>`;
     el.querySelector('.of-back').addEventListener('click', () => { click(); if (from === 'hangar') this.hangar(); else this.title(); });
-    const list = el.querySelector('.of-board-list'), brief = el.querySelector('.of-brief');
-    let sel = M.find(m => m.id === selId) || M[0];
+    const brief = el.querySelector('.of-brief');
+    let sel = all.find(m => m.id === selId) || story.find(x => x.open)?.mission || all[0];
+    const card = (m, locked = null) => {
+      const li = h('li'); const b = h('button', 'of-card' + (m === sel ? ' on' : '') + (locked ? ' of-card-locked' : '')); b.type = 'button';
+      const best = g.save.grades[m.id], d = CAMP.districts.find(x => x.id === (m.district || CAMP.districts.find(y => y.story === m.id)?.id));
+      const tag = m.contract ? `<span class="of-card-client">${g.MAKERS.find(x => x.id === m.client)?.short}</span>` : best ? `<span class="of-grade of-grade-${best}">${best}</span>` : locked ? '' : '<span class="of-card-new">New</span>';
+      b.innerHTML = `<span class="of-card-name">${m.name}</span><span class="of-card-meta">${locked || `${d?.name || DISTRICT[m.map.district]} · ${LENGTH[m.length]}`}</span><span class="of-card-pay">${locked ? '' : fmt(m.pay, { decimals: 0 }) + ' cr'}</span>${tag}`;
+      if (locked) b.disabled = true; else b.addEventListener('click', () => { click(); sel = m; draw(); });
+      li.append(b); return li;
+    };
     const draw = () => {
-      list.replaceChildren(...M.map(m => {
-        const li = h('li'); const b = h('button', 'of-card' + (m === sel ? ' on' : ''));
-        b.type = 'button';
-        const best = g.save.grades[m.id];
-        b.innerHTML = `<span class="of-card-name">${m.name}</span><span class="of-card-meta">${DISTRICT[m.map.district]} · ${LENGTH[m.length]}</span><span class="of-card-pay">${fmt(m.pay, { decimals: 0 })} cr</span>${best ? `<span class="of-grade of-grade-${best}">${best}</span>` : '<span class="of-card-new">New</span>'}`;
-        b.addEventListener('click', () => { click(); sel = m; draw(); });
-        li.append(b); return li;
-      }));
+      el.querySelector('[data-l="story"]').replaceChildren(...story.map(x => card(x.mission, x.open || x.done ? null : x.district.reached ? 'Finish the missions before it first' : `Free a district next to ${x.district.name} first`)));
+      el.querySelector('[data-l="contracts"]').replaceChildren(...contracts.map(m => card(m)));
       this._brief(brief, sel);
+      this._city(el.querySelector('.of-city'), sel);
     };
     draw();
     this._show('missions', el);
   }
 
+  /** The city map: districts glow as they are freed and cleaned up (owner: "the city recovers visibly"); dark ones
+   *  carry the colour of whoever holds them. The selected mission's district is outlined. */
+  _city(cv, sel) {
+    const g = this.g, ctx = cv.getContext('2d'), st = districtStates(g.save, g.CAMP), W = cv.width, H = cv.height;
+    ctx.fillStyle = '#060a12'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#0a1a2a'; ctx.fillRect(0, H - 34, W, 34);                  // the sea along the south edge
+    ctx.strokeStyle = 'rgba(63, 240, 255, 0.15)'; for (let x = 0; x < W; x += 14) { ctx.beginPath(); ctx.moveTo(x, H - 20 + Math.sin(x) * 2); ctx.lineTo(x + 7, H - 20); ctx.stroke(); }
+    const cw = (W - 40) / 3, ch = (H - 74) / 3, R = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647)(7);
+    const selD = sel && (sel.district || g.CAMP.districts.find(d => d.story === sel.id)?.id);
+    for (const d of st) {
+      const x = 20 + d.x * cw + 4, y = 20 + d.y * ch + 4, w = cw - 8, hh = ch - 8;
+      const held = g.CAMP.factions[d.held === 'both' ? 'army' : d.held]?.colour || '#888';
+      ctx.fillStyle = d.freed ? '#10221f' : d.reached ? '#1a1712' : '#0d0f14'; ctx.fillRect(x, y, w, hh);
+      // street grid + lit windows: more lights the more the district has recovered
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)'; for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(x + w * k / 4, y); ctx.lineTo(x + w * k / 4, y + hh); ctx.moveTo(x, y + hh * k / 4); ctx.lineTo(x + w, y + hh * k / 4); ctx.stroke(); }
+      const lights = Math.round(10 + d.control * 90);
+      for (let k = 0; k < 100; k++) { const lx = x + 4 + R() * (w - 8), ly = y + 4 + R() * (hh - 8); if (k >= lights) continue; ctx.fillStyle = d.freed ? (k % 5 ? '#7dffd0' : '#ffcf4a') : k % 3 ? held : '#3a3a3a'; ctx.globalAlpha = d.freed ? 0.75 : 0.35; ctx.fillRect(lx, ly, 2, 2); }
+      ctx.globalAlpha = 1;
+      if (!d.freed) { ctx.fillStyle = held + (d.reached ? '22' : '14'); ctx.fillRect(x, y, w, hh); }
+      ctx.lineWidth = d.id === selD ? 3 : 1; ctx.strokeStyle = d.id === selD ? '#ffb02e' : d.freed ? '#5fffb0' : d.reached ? '#6a5a3a' : '#2a3140'; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, hh - 1);
+      ctx.font = '600 13px "Chakra Petch", system-ui'; ctx.fillStyle = d.freed ? '#d9fff0' : d.reached ? '#f0e2c0' : '#8a93a6'; ctx.fillText(d.name, x + 8, y + 18);
+      ctx.font = '500 12px "Chakra Petch", system-ui'; ctx.fillStyle = d.freed ? '#5fffb0' : d.storyOpen ? '#ffb02e' : '#8a93a6';
+      ctx.fillText(d.freed ? `Freed · ${Math.round(d.control * 100)}%` : d.storyOpen ? 'Story mission ready' : d.reached ? `Held by ${g.CAMP.factions[d.held === 'both' ? 'army' : d.held].label}${d.held === 'both' ? ' + swarm' : ''}` : 'Out of reach', x + 8, y + hh - 9);
+    }
+  }
+
   _brief(el, m) {
     const g = this.g;
     const def = buildMissionDef(m);
-    const kinds = [...new Set(m.waves.map(w => w.kind))];
+    const kinds = [...new Set([...(m.enemies || []).map(e => e.kind), ...m.waves.map(w => w.kind), ...(m.convoy?.side === 'enemy' ? [m.convoy.kind] : [])])].filter(k => g.KINDS[k]);
+    const dist = g.CAMP.districts.find(x => x.id === (m.district || g.CAMP.districts.find(y => y.story === m.id)?.id));
+    const client = m.contract ? g.MAKERS.find(x => x.id === m.client) : null;
     el.innerHTML = `
       <div class="of-brief-top">
-        <div><h2>${m.name}</h2><p class="of-brief-meta">${DISTRICT[m.map.district]} district · ${LENGTH[m.length]} · Pay ${fmt(m.pay, { decimals: 0 })} credits + more for every kill · Loot tier ${m.tier}</p></div>
+        <div><h2>${m.name}</h2><p class="of-brief-meta">${m.contract ? `Contract for ${client?.name || 'a client'} · ` : 'Story · '}${dist?.name || DISTRICT[m.map.district]} (${DISTRICT[m.map.district].toLowerCase()}) · ${LENGTH[m.length]} · Pay ${fmt(m.pay, { decimals: 0 })} credits + more for every kill · Loot tier ${m.tier}</p></div>
         <canvas class="of-minimap" width="220" height="140" aria-label="District map"></canvas>
       </div>
       <p class="of-brief-text">${m.brief}</p>
@@ -322,7 +359,7 @@ export class Screens {
   // ---------------------------------------------------------------- results
   results(m, result, S) {
     const g = this.g;
-    const gained = g.applyResult(result, m.id, S); g.saveNow();
+    const gained = g.applyResult(result, m, S); g.saveNow();
     const me = result.perPlayer[0];
     const el = h('section', 'of-results' + (result.won ? '' : ' of-lost'));
     const mats = Object.entries(gained.mats).filter(([, v]) => v > 0);
@@ -343,6 +380,7 @@ export class Screens {
           <div><dt>Experience</dt><dd>+${fmt(gained.xp, { decimals: 0 })}</dd></div>
         </dl>
         <div class="of-res-rank"><span>${gained.rankUp ? `<b>Rank up!</b> Rank ${rk.rank} · ${rk.name}` : `Rank ${rk.rank} · ${rk.name}`}</span><i style="--v:${rk.max ? 100 : Math.round(rk.into / rk.need * 100)}%"></i><small>${rk.max ? 'Top rank' : `${fmt(rk.need - rk.into, { decimals: 0 })} to rank ${rk.rank + 1}`}</small></div>
+        ${Object.keys(gained.rep || {}).length ? `<p class="of-res-rep">${Object.entries(gained.rep).filter(([, v]) => v > 0).map(([k, v]) => `<span>+${fmt(v, { decimals: 0 })} ${g.MAKERS.find(x => x.id === k)?.short} reputation</span>`).join('')}</p>` : ''}
         ${gained.items.length || gained.chips.length || gained.learned.length ? `<section class="of-res-loot"><h2>${gained.crates ? `${gained.crates} crate${gained.crates > 1 ? 's' : ''} opened · ` : ''}Found</h2><ul class="of-loot-row"></ul></section>` : ''}
         <div class="of-res-actions"><button type="button" class="of-btn of-primary" data-a="hangar">Back to the hangar</button><button type="button" class="of-btn" data-a="again">Run it again</button><button type="button" class="of-btn" data-a="board">Contracts</button></div>
       </div>`;

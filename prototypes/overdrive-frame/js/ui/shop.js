@@ -7,6 +7,7 @@ import { rankOf, dealerStock, bought } from '../sim/progress.js';
 import { sellValue, salvageValue, lineText } from '../sim/loot.js';
 import { recipeState, canAfford, craft, fabOptions, itemOptions, salvage, COST_KEYS } from '../sim/craft.js';
 import { buildsUsing, activeBuild, itemByUid } from '../sim/inventory.js';
+import { licenceOf } from '../sim/campaign.js';
 import { itemCard, SLOT_LABEL, esc } from './itemcard.js';
 import { baySheet, BAY_INFO, click } from './bays.js';
 import { play as sound } from '../../../../citykit/js/world/sound.js';
@@ -27,22 +28,32 @@ const inFilter = (p, f) => f === 'all' || (f === 'weapon' ? p.slot === 'weapon' 
 export function openDealer(screens, { onClose, onChange } = {}) {
   const g = screens.g, save = g.save;
   let tab = 'buy', filter = 'all';
-  const sheet = baySheet(screens, 'dealer', { title: BAY_INFO.dealer.name, tabs: [['buy', 'Buy'], ['sell', 'Sell']], tab, onTab: t => { tab = t; draw(); }, onClose });
+  const sheet = baySheet(screens, 'dealer', { title: BAY_INFO.dealer.name, tabs: [['buy', 'Buy'], ['sell', 'Sell'], ['licences', 'Licences']], tab, onTab: t => { tab = t; draw(); }, onClose });
   const draw = () => {
     const rk = rankOf(save.xp).rank;
     if (tab === 'buy') {
-      const stock = dealerStock(g.P, { rank: rk, played: save.played });
+      const licences = Object.fromEntries(g.MAKERS.map(m => [m.id, licenceOf(save, g.CAMP, m.id)]));
+      const stock = dealerStock(g.P, { rank: rk, played: save.played, licences });
       if (save.dealer?.turn !== stock.turn) save.dealer = { turn: stock.turn, sold: [] };
       for (const it of stock.items) if (!save.seen.includes(it.id)) save.seen.push(it.id);   // seen at the dealer = the workshop can build it
       const left = stock.items.filter(it => !save.dealer.sold.includes(it.uid) && inFilter(g.P[it.id], filter));
       const turnsLeft = 2 - (save.played % 2);
       sheet.body.innerHTML = `<p class="of-note">New stock after ${turnsLeft} more mission${turnsLeft > 1 ? 's' : ''}. Better parts come in as your rank rises.</p>${filterRow(filter)}
-        <div class="of-grid">${left.length ? left.map(it => itemCard(g, it, { vs: fittedFor(g, g.P[it.id]), extra: `<div class="of-buy"><span class="of-price">${fmt(it.price, { decimals: 0 })} cr</span><button type="button" class="of-btn of-small of-primary" data-buy="${it.uid}"${save.credits < it.price ? ' disabled' : ''}>${save.credits < it.price ? 'Not enough credits' : 'Buy'}</button></div>` })).join('') : '<p class="of-empty">Sold out. Fly a mission or two for new stock.</p>'}</div>`;
+        <div class="of-grid">${left.length ? left.map(it => itemCard(g, it, { vs: fittedFor(g, g.P[it.id]), extra: `${it.licence ? `<small class="of-lic">On the shelf through your ${esc(g.MAKERS.find(m => m.id === it.licence)?.short)} licence</small>` : ''}<div class="of-buy"><span class="of-price">${it.full ? `<s>${fmt(it.full, { decimals: 0 })}</s> ` : ''}${fmt(it.price, { decimals: 0 })} cr</span><button type="button" class="of-btn of-small of-primary" data-buy="${it.uid}"${save.credits < it.price ? ' disabled' : ''}>${save.credits < it.price ? 'Not enough credits' : 'Buy'}</button></div>` })).join('') : '<p class="of-empty">Sold out. Fly a mission or two for new stock.</p>'}</div>`;
       sheet.body.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
         const it = stock.items.find(x => x.uid === b.dataset.buy); if (!it || save.credits < it.price) return;
         save.credits -= it.price; save.items.push(bought(it)); save.dealer.sold.push(it.uid);
         sound('loot.normal', { global: true, gain: 0.5 }); g.saveNow(); onChange?.(); sheet.wallet(); draw();
       }));
+    } else if (tab === 'licences') {
+      sheet.body.innerHTML = `<p class="of-note">${g.CAMP.licences.text}</p><div class="of-grid of-lics">${g.MAKERS.map(mk => {
+        const L = licenceOf(save, g.CAMP, mk.id), next = L.next;
+        const prev = g.CAMP.licences.levels[L.level].rep, span = next ? next.rep - prev : 1, into = next ? L.rep - prev : 1;
+        return `<article class="of-item of-lic-card" style="--rc:${mk.colours.glow}"><header><b>${esc(mk.name)}</b><small>${L.label}${L.off ? ` · ${Math.round(L.off * 100)}% off their parts` : ''}</small></header>
+          <p>${esc(mk.leaning)}</p>
+          <div class="of-fw"><i style="--v:${next ? Math.round(into / span * 100) : 100}%"></i>${next ? `${fmt(L.rep, { decimals: 0 })} / ${fmt(next.rep, { decimals: 0 })} reputation` : 'Top licence'}</div>
+          <small class="of-used">${next ? `Next: ${next.label} — ${next.extra} of their parts on the shelf up to their tier ${next.tier} designs, ${Math.round(next.off * 100)}% off.` : 'Every design they make can turn up here.'} Earn it by flying ${esc(mk.short)} contracts.</small></article>`;
+      }).join('')}</div>`;
     } else {
       const mine = save.items.filter(it => inFilter(g.P[it.id], filter)).sort((a, b) => RANK_ORDER(a.rarity) - RANK_ORDER(b.rarity));
       sheet.body.innerHTML = `<p class="of-note">The dealer pays about a third of what it charges (more for rarer parts). Parts in a saved build can't be sold — take them off first.</p>${filterRow(filter)}

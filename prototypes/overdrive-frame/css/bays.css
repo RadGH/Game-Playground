@@ -161,3 +161,9 @@
   .of-asm-bacts { margin-left: 0; }
   .of-res-rank { grid-template-columns: 1fr; gap: 4px; }
 }
+
+/* ---- licences + reputation ---- */
+.of-lic { color: var(--of-cyan); font-size: 13px; }
+.of-price s { color: var(--of-faint); font-size: 14px; }
+.of-lic-card p { margin: 0; font-size: 14px; color: var(--of-dim); line-height: 1.4; }
+.of-res-rep { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--of-cyan); }

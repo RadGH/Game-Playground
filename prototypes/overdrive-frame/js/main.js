@@ -10,6 +10,7 @@ import { starterBuild } from './sim/starters.js';
 import { chipsIndex } from './sim/chips.js';
 import { resolveBuild, activeBuild } from './sim/inventory.js';
 import { rankOf } from './sim/progress.js';
+import { applyCampaign } from './sim/campaign.js';
 import { Sprites } from './render/sprites.js';
 import { MechArt } from './render/mechs.js';
 import { Play } from './play.js';
@@ -22,9 +23,9 @@ import './render/props.js';
 
 const url = p => new URL(p, import.meta.url);
 const json = p => fetch(url(p)).then(r => r.json());
-const [T, kindsRaw, missionsRaw, CRAFTED, CHIPS_J, RECIPES_J, PAINTS] = await Promise.all([
+const [T, kindsRaw, missionsRaw, CRAFTED, CHIPS_J, RECIPES_J, PAINTS, CAMP] = await Promise.all([
   loadTuning(url('../data/tuning.json'), { game: 'overdrive-frame' }),
-  json('../data/enemies.json'), json('../data/missions.json'), json('../data/crafted.json'), json('../data/chips.json'), json('../data/recipes.json'), json('../data/paints.json'),
+  json('../data/enemies.json'), json('../data/missions.json'), json('../data/crafted.json'), json('../data/chips.json'), json('../data/recipes.json'), json('../data/paints.json'), json('../data/campaign.json'),
 ]);
 const KINDS = Object.fromEntries(Object.entries(kindsRaw).filter(([k]) => !k.startsWith('_')));
 const MISSIONS = missionsRaw.missions;
@@ -48,7 +49,7 @@ const stage = document.getElementById('stage');
 let play = null;
 
 const game = {
-  T, KINDS, MISSIONS, P, C, CHIPS, RECIPES, PAINTS, PARTS: PARTS_JSON, MAKERS: MAKER_LIST, STARTERS, sprites, mechArt, news, credits, ctx,
+  T, KINDS, MISSIONS, P, C, CHIPS, RECIPES, PAINTS, CAMP, PARTS: PARTS_JSON, MAKERS: MAKER_LIST, STARTERS, sprites, mechArt, news, credits, ctx,
   get save() { return save; },
   /** Swap in a different save (a cloud copy picked on sign-in): same object, new contents, so every screen keeps it. */
   replaceSave(next) { for (const k of Object.keys(save)) delete save[k]; Object.assign(save, next); },
@@ -58,7 +59,11 @@ const game = {
   rank() { return rankOf(save.xp); },
   saveNow(stamp = true) { if (game.noSave) return; writeSave(save, stamp); game.cloud?.saveSoon?.(); },
   noSave: false, cloud: null,
-  applyResult(result, missionId, S = null) { const st = S?.mechs?.[0]?.stats; return applyResult(save, result, missionId, { ...ctx, stats: st }); },
+  applyResult(result, mission, S = null) {
+    const st = S?.mechs?.[0]?.stats, gained = applyResult(save, result, mission.id, { ...ctx, stats: st, mission });
+    gained.rep = applyCampaign(save, mission, result).rep;
+    return gained;
+  },
   /** Start a mission with a build. Resolves with the result when it ends. */
   startMission(mission, build) {
     return new Promise(resolve => {

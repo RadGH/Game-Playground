@@ -100,6 +100,11 @@ export class Hud {
       if (o.type === 'destroy') prog = `${o.progress} / ${o.lots.length}`;
       if (o.type === 'survive') prog = clock(Math.max(0, o.time - o.progress));
       if (o.type === 'beat') prog = clock(Math.max(0, o.time - (S.time - (S.def.drop ?? 3))));
+      if (o.type === 'kill' && o.count > 1) prog = `${fmt(Math.min(o.count, o.progress), { decimals: 0 })} / ${fmt(o.count, { decimals: 0 })}`;
+      if (o.type === 'plant' || o.type === 'intercept' || o.type === 'escort') prog = `${o.progress ?? 0} / ${o.goal ?? o.count}`;
+      if (o.type === 'carry') prog = S.ops?.core?.carrier ? (S.ops.core.carrier === this.play?.mech?.id ? 'You have it' : 'A teammate has it') : 'On the ground';
+      if (o.type === 'escort' && S.ops) prog += ` · ${S.ops.lost} lost`;
+      if (o.type === 'intercept' && S.ops) prog += ` · ${S.ops.escaped} got away`;
       return `<li class="${o.done ? 'of-done' : o.failed ? 'of-failed' : ''}${o.optional ? ' of-opt' : ''}"><span>${o.label}</span><small>${o.done ? 'Done' : o.failed ? 'Missed' : prog}</small></li>`;
     });
     if (S.phase === 'extract') rows.push('<li class="of-extract"><span>Reach the dropship</span><small>Marked green</small></li>');

@@ -55,7 +55,7 @@ export function writeSave(s, stamp = true) { if (stamp) s.playedAt = Date.now();
  */
 export function applyResult(s, result, missionId, ctx, pid = 'p1') {
   const me = result.perPlayer.find(p => p.id === pid) || result.perPlayer[0];
-  const mission = ctx.MISSIONS?.find(m => m.id === missionId);
+  const mission = ctx.mission || ctx.MISSIONS?.find(m => m.id === missionId);
   const tier = mission?.tier || 1;
   const before = rankOf(s.xp);
   const gained = { items: [], chips: [], mats: { ...(me?.mats || {}) }, learned: [], crates: result.crates || 0 };
@@ -75,11 +75,12 @@ export function applyResult(s, result, missionId, ctx, pid = 'p1') {
   const xp = xpFor(result, me); s.xp = (s.xp || 0) + xp; gained.xp = xp;
   if (result.won) {
     s.credits += result.pay;
+    if (mission?.contract) { s.contractsDone = (s.contractsDone || 0) + 1; return finish(); }
     const order = ['S', 'A', 'B', 'C', 'D'], old = s.grades[missionId];
     if (!old || order.indexOf(result.grade) < order.indexOf(old)) s.grades[missionId] = result.grade;
   }
-  const after = rankOf(s.xp); if (after.rank > before.rank) gained.rankUp = after;
-  return gained;
+  return finish();
+  function finish() { const after = rankOf(s.xp); if (after.rank > before.rank) gained.rankUp = after; return gained; }
 }
 
 export { activeBuild };

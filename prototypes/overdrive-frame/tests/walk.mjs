@@ -60,5 +60,19 @@ export default {
         });
         await page.waitForTimeout(500);
       }, close: toTitle },
+    // co-op (round 4): the Co-op screen (host / join / find) and a room with a mission picked and a bot in a seat;
+    // the co-op server is the game's dev server (prepublish-check starts overdrive-frame-dev for the walk)
+    { name: 'coop', open: async page => { await toTitle(page); await page.locator('#screens [data-go="coop"]').click(); await page.waitForSelector('.of-coop .of-code-in'); await page.waitForTimeout(1500); },
+      close: async page => { await page.locator('.of-back').click(); await page.waitForTimeout(400); } },
+    { name: 'room', open: async page => {
+        await page.locator('#screens [data-go="coop"]').click(); await page.waitForSelector('.of-coop [data-a="host"]');
+        await page.locator('[data-a="host"]').click();
+        await page.waitForSelector('.of-room .of-room-mission .of-card', { timeout: 20000 });
+        await page.locator('.of-room [data-bots="2"]').click();
+        await page.locator('.of-room-mission .of-card').first().click();
+        await page.waitForFunction(() => window.gameEye.game.coop.room?.pick && window.gameEye.state().previewsLeft === 0, null, { timeout: 120000 });
+        await page.waitForTimeout(800);
+      },
+      close: async page => { await page.evaluate(() => { const g = window.gameEye.game; g.coop.leave(); g.screens.title(); }); await page.waitForTimeout(600); } },
   ],
 };

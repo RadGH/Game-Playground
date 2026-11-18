@@ -124,6 +124,7 @@ export class Screens {
     el.innerHTML = `<div class="of-pause-card"><h2>Hangar</h2>
       <button type="button" class="of-btn of-primary" data-a="resume">Back to the hangar</button>
       <button type="button" class="of-btn" data-a="missions">Contracts</button>
+      <button type="button" class="of-btn" data-a="coop">Co-op</button>
       <button type="button" class="of-btn" data-a="controls">Controls</button>
       <button type="button" class="of-btn" data-a="settings">Settings</button>
       <span class="of-news-slot"></span>
@@ -133,6 +134,7 @@ export class Screens {
     const shut = () => { el.remove(); this.pad.popLayer(); };
     el.querySelector('[data-a="resume"]').addEventListener('click', () => { shut(); resume(); });
     el.querySelector('[data-a="missions"]').addEventListener('click', () => { shut(); this.missions(null, 'hangar'); });
+    el.querySelector('[data-a="coop"]').addEventListener('click', () => { shut(); if (g.coop.active) g.coop.roomScreen(); else g.coop.entry(); });
     el.querySelector('[data-a="controls"]').addEventListener('click', () => this._controls(el));
     el.querySelector('[data-a="settings"]').addEventListener('click', () => this.settings(el));
     el.querySelector('[data-a="report"]').addEventListener('click', () => openReport(g, hg));

@@ -65,6 +65,12 @@ for g in "${GAMES[@]}"; do
   SLUGS+=("$(node -e 'const [s, r] = process.argv.slice(1); const g = JSON.parse(require("fs").readFileSync(r + "/games.json", "utf8")).games.find(x => x.slug === s || x.path === `prototypes/${s}/`); console.log(g.slug)' "$g" "$RGS")")
 done
 ( cd "$RGS" && tools/deploy.sh update playground "${SLUGS[@]}" )
+# a playground game with its own co-op room server (games.json "server": { unit, port, ws }) gets that rebuilt too
+for s in "${SLUGS[@]}"; do
+  if node -e 'const [s, r] = process.argv.slice(1); const g = JSON.parse(require("fs").readFileSync(r + "/games.json", "utf8")).games.find(x => x.slug === s); process.exit(g?.server?.unit ? 0 : 1)' "$s" "$RGS"; then
+    echo "== $s: its room server"; ssh -o ServerAliveInterval=30 "${RGS_HOST:-rgs}" "rgs update $s"
+  fi
+done
 
 # ---- 4: record it ----
 if ! git -C "$RGS" diff --quiet -- games.json; then

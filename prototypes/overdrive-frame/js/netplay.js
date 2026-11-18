@@ -100,7 +100,7 @@ export class NetPlay extends Play {
     if (inp.menu) { this.controls.consume(); this.hud?.openMenu(); }
     if (this.paused) inp = { mx: 0, mz: 0, ax: inp.ax, az: inp.az, fire: [false, false, false, false] };   // the ☰ menu is open: stand still (the mission goes on)
     let steps = 0;
-    while (this.acc >= STEP && steps < 4) {
+    while (this.acc >= STEP && steps < 8) {              // a slow device still sends 30 a second (the server counts on it)
       this.ownPrev = [this.mech.x, this.mech.z, this.mech.y || 0];
       const s = ++this.seq;
       this.net.send({ t: 'in', s, i: packInput(inp) });
@@ -112,7 +112,7 @@ export class NetPlay extends Play {
       inp.qb = inp.jumpPressed = inp.lockOnPressed = inp.ping = inp.interact = inp.swap = false;
       this.acc -= STEP; steps++;
     }
-    if (steps === 4) this.acc = 0;
+    if (steps === 8) this.acc = 0;
     this.tickAlpha = Math.min(1, this.acc / STEP);
     this.alpha = this.snapAlpha;
     this.lastInput = inp;

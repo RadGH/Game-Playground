@@ -7,6 +7,7 @@ const toTitle = async page => { await esc(page); await page.evaluate(() => windo
 export default {
   path: 'prototypes/overdrive-frame/',
   strict: true,
+  budgetSec: 1500,      // 18 screens × desktop + phone, each baking its pictures in software graphics on the VM (900 s was cut off 2026-11-18)
   ignoreErrors: [/api\/(report|inbox)/, /Failed to load resource/, /PCFSoftShadowMap/],
   ready: async page => {
     await page.waitForFunction(() => window.gameEye?.state().screen === 'title', null, { timeout: 90000 });

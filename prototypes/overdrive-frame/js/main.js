@@ -64,7 +64,7 @@ game.screens = screens;
 screens.title();
 
 // Claude's game-eye and the tests read the game through this
-window.gameEye = { state: () => ({ screen: screens.current, play: play?.state() || null, save: { credits: save.credits, grades: save.grades } }), game };
+window.gameEye = { state: () => ({ screen: screens.current, previewsLeft: screens._previewQ?.length || 0, play: play?.state() || null, save: { credits: save.credits, grades: save.grades } }), game };
 
 // While a sheet or a shared dialog is open, everything behind it is hidden from screen readers and can't take focus
 // (and the screen checks read only what's on top).

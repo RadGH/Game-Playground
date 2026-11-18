@@ -17,7 +17,7 @@ export default {
     { name: 'whats-new', open: async page => { await page.locator('#screens .wn-open').first().click(); await page.waitForSelector('.wn-modal, .wn-panel'); await page.waitForTimeout(300); }, close: esc },
     { name: 'credits', open: async page => { await page.locator('#screens [data-go="credits"]').click(); await page.waitForSelector('.cr-modal .cr-list li'); await page.evaluate(() => document.querySelectorAll('.cr-modal .cr-list li').forEach(n => n.setAttribute('data-lint-skip', ''))); }, close: esc },
     { name: 'settings', open: async page => { await page.locator('#screens [data-go="settings"]').click(); await page.waitForSelector('.of-pause .of-set'); }, close: esc },
-    { name: 'contracts', open: async page => { await page.locator('#screens [data-go="missions"]').click(); await page.waitForSelector('.of-brief .of-launch'); await page.waitForTimeout(1200); },
+    { name: 'contracts', open: async page => { await page.locator('#screens [data-go="missions"]').click(); await page.waitForSelector('.of-brief .of-launch'); await page.waitForFunction(() => window.gameEye.state().previewsLeft === 0, null, { timeout: 180000 }); await page.waitForTimeout(800); },
       input: async page => { await page.locator('.of-card').nth(1).click(); await page.waitForTimeout(400); }, inputPhone: async page => { await page.locator('.of-card').nth(2).tap(); await page.waitForTimeout(400); } },
     { name: 'mission', open: async page => {
         await page.locator('.of-card').first().click(); await page.locator('.of-launch').click();

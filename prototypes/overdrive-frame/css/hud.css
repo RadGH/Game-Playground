@@ -29,7 +29,7 @@
 .of-hud-weapons { position: absolute; inset: auto calc(12px + var(--safe-r)) calc(12px + var(--safe-b)) calc(12px + var(--safe-l)); height: 120px; }
 .of-w { position: absolute; width: min(230px, 42vw); padding: 7px 10px 9px; background: rgba(10, 14, 22, 0.78); border-bottom: 2px solid var(--of-line-2); display: grid; grid-template-columns: auto 1fr auto; column-gap: 8px; align-items: baseline; }
 .of-w-0 { left: 0; bottom: 0; } .of-w-1 { right: 0; bottom: 0; } .of-w-2 { left: 0; bottom: 58px; } .of-w-3 { right: 0; bottom: 58px; }
-.of-w b { font: 600 14px var(--of-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.of-w b { font: 600 14px/1.15 var(--of-font); min-width: 0; overflow-wrap: anywhere; }
 .of-w-key { font: 700 13px var(--of-num); color: #1a1206; background: var(--of-amber); padding: 1px 5px; border-radius: 2px; min-width: 12px; text-align: center; }
 .of-w-key:empty { display: none; }
 .of-w-ammo { font: 600 16px var(--of-num); color: var(--of-text); white-space: nowrap; }

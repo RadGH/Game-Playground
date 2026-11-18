@@ -19,7 +19,7 @@ import { blocked, rayLot } from './world.js';
 import { makeFlow, updateFlow, flowDir } from './flow.js';
 
 /** Twelve original callsigns for the computer's pilots. */
-export const BOT_NAMES = ['Tally', 'Rivet', 'Halyard', 'Bramble', 'Quill', 'Sprocket', 'Dunlin', 'Corvo', 'Mica', 'Ostler', 'Tamber', 'Wicket'];
+export const BOT_NAMES = ['Tally', 'Rivet', 'Marlin', 'Bramble', 'Quill', 'Sprocket', 'Dunlin', 'Corvo', 'Mica', 'Pylon', 'Tamber', 'Wicket'];
 export const botName = i => BOT_NAMES[((i % BOT_NAMES.length) + BOT_NAMES.length) % BOT_NAMES.length];
 
 // Paint schemes from data/paints.json (rank 0, so nothing locked) — each bot's frame wears a different one, so you can

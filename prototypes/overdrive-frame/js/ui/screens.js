@@ -6,11 +6,16 @@ import { ask } from '../../../../shared/dialog.js';
 import { accountButton } from '../../../../shared/rgs-signin.js';
 import { mechStats, weaponSpec, RARITY } from '../sim/loadout.js';
 import { buildMissionDef } from '../sim/missiondef.js';
-import { applyResult } from '../save.js';
+import { RARITY_BY_ID } from '../sim/loadout.js';
+import { rankOf } from '../sim/progress.js';
+import { lineText } from '../sim/loot.js';
+import { buildProblems } from '../sim/inventory.js';
 import { TitleScene } from '../render/title-scene.js';
 import { composeMech } from '../../../../mechkit/js/bake-mech.js';
 import { SPEAKER_INFO } from './speakers.js';
 import { drawFit } from './fit.js';
+import { openAssembly, openPaint } from './bays.js';
+import { openDealer, openWorkshop } from './shop.js';
 import { installPadNav } from './padnav.js';
 import { openReport } from './report.js';
 import { play as sound } from '../../../../citykit/js/world/sound.js';
@@ -32,6 +37,7 @@ export class Screens {
 
   // ---------------------------------------------------------------- title
   title() {
+    this._leaveNow();
     const g = this.g;
     const el = h('section', 'of-title');
     const cv = h('canvas', 'of-title-scene'); cv.setAttribute('aria-hidden', 'true');
@@ -41,8 +47,8 @@ export class Screens {
       <div class="of-logo"><span>OVERDRIVE</span><span>FRAME</span></div>
       <p class="of-tag">Mech contracts. Swarms by the hundred.</p>
       <nav class="of-title-menu" aria-label="Main menu">
-        <button type="button" class="of-btn of-primary" data-go="missions">Missions</button>
-        <button type="button" class="of-btn of-locked" data-go="hangar" aria-disabled="true">Hangar <small>opens next update</small></button>
+        <button type="button" class="of-btn of-primary" data-go="hangar">Hangar <small>walk to the bays, launch from the pad</small></button>
+        <button type="button" class="of-btn" data-go="missions">Contracts</button>
         <button type="button" class="of-btn" data-go="settings">Settings</button>
         <div class="of-title-small">
           <span class="of-news-slot"></span>
@@ -53,13 +59,14 @@ export class Screens {
       <div class="of-title-pilot"></div>`;
     el.append(col);
     const pilot = col.querySelector('.of-title-pilot');
-    pilot.innerHTML = `<span>${fmt(g.save.credits, { decimals: 0 })} credits</span>${Object.entries(g.save.mats).map(([k, v]) => `<span class="of-mat of-mat-${k}">${MAT_NAMES[k]} ${fmt(v, { decimals: 0 })}</span>`).join('')}`;
+    const rk = rankOf(g.save.xp);
+    pilot.innerHTML = `<span class="of-rank">Rank ${rk.rank} · ${rk.name}</span><span>${fmt(g.save.credits, { decimals: 0 })} credits</span>${Object.entries(g.save.mats).map(([k, v]) => `<span class="of-mat of-mat-${k}">${MAT_NAMES[k]} ${fmt(v, { decimals: 0 })}</span>`).join('')}`;
     col.querySelector('.of-news-slot').append(g.news.button({ className: 'of-btn of-small' }));
     try { col.querySelector('.of-acct-slot').append(accountButton({ game: 'overdrive-frame', gameName: 'Overdrive Frame' })); } catch { /* accounts optional */ }
     col.querySelector('[data-go="missions"]').addEventListener('click', () => { click(); this.missions(); });
     col.querySelector('[data-go="settings"]').addEventListener('click', () => { click(); this.settings(); });
     col.querySelector('[data-go="credits"]').addEventListener('click', () => { click(); g.credits.open(); });
-    col.querySelector('[data-go="hangar"]').addEventListener('click', () => { click(); this._toast(col, 'The hangar opens in the next update: walk your mech to the parts dealer, workshop and paint bay.'); });
+    col.querySelector('[data-go="hangar"]').addEventListener('click', () => { click(); this.hangar(); });
     this._show('title', el);
 
     // the workshop picture (rendered once per size; your own frame stands in the cradle)
@@ -69,8 +76,8 @@ export class Screens {
     let alive = true, last = performance.now();
     const loop = now => { if (!alive || this.current !== 'title') return; const dt = Math.min(0.05, (now - last) / 1000); last = now; scene.frame(dt); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
-    setTimeout(() => scene.render(g.buildOf(g.save.frame), innerWidth, innerHeight).catch(e => console.warn('[overdrive] title scene', e)), 30);
-    let rt = 0; const onResize = () => { size(); clearTimeout(rt); rt = setTimeout(() => scene.render(g.buildOf(g.save.frame), innerWidth, innerHeight), 400); };
+    setTimeout(() => scene.render(g.build(), innerWidth, innerHeight).catch(e => console.warn('[overdrive] title scene', e)), 30);
+    let rt = 0; const onResize = () => { size(); clearTimeout(rt); rt = setTimeout(() => scene.render(g.build(), innerWidth, innerHeight), 400); };
     addEventListener('resize', onResize);
     this._leave = () => { alive = false; removeEventListener('resize', onResize); };
   }
@@ -78,9 +85,68 @@ export class Screens {
   _toast(parent, text) { const t = h('div', 'of-toast', text); parent.append(t); setTimeout(() => t.remove(), 4200); }
   _leaveNow() { this._leave?.(); this._leave = null; }
 
-  // ---------------------------------------------------------------- missions board
-  missions(selId = null) {
+  // ---------------------------------------------------------------- the hangar (walk your mech to the bays)
+  /** The walkable hub (owner: "walk your mech around the hangar hub — menus are lame"). The hangar runs on the stage
+   *  like a mission; each bay opens its sheet over it and the mech waits until you close it. */
+  async hangar() {
     this._leaveNow();
+    const g = this.g;
+    this.root.replaceChildren(); this.root.hidden = true; this.current = 'hangar';
+    const { Hangar } = await import('../hangar.js');
+    if (this.current !== 'hangar') return;
+    g.sprites.lights = true;
+    let hg = null;
+    const resume = () => { if (this.current === 'hangar' && hg) hg.pause(false); };
+    const changed = () => { hg?.setBuild(g.build()); };
+    const open = id => {
+      if (!hg || hg.paused) return;
+      const opts = { onClose: resume, onChange: changed };
+      if (id === 'terminal' || id === 'pad') { this._leaveNow(); this.missions(null, 'hangar'); return; }
+      if (id === 'range') { this._leaveNow(); this.range(); return; }
+      hg.pause(true);
+      ({ assembly: openAssembly, dealer: openDealer, workshop: openWorkshop, paint: openPaint })[id]?.(this, opts);
+    };
+    hg = new Hangar({ root: g.stage, T: g.T, P: g.P, C: g.C, kinds: g.KINDS, sprites: g.sprites, mechArt: g.mechArt, build: g.build(), pilotName: g.save.callsign,
+      onBay: open, onMenu: () => { hg.pause(true); this.hangarMenu(hg, resume); } });
+    this.hangarNow = hg;
+    this._leave = () => { hg.dispose(); this.hangarNow = null; this.root.hidden = false; };
+  }
+
+  /** ☰ in the hangar: resume, settings, controls, What's new, report, back to the title. */
+  hangarMenu(hg, resume) {
+    const g = this.g;
+    const el = h('div', 'of-pause'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Menu');
+    el.innerHTML = `<div class="of-pause-card"><h2>Hangar</h2>
+      <button type="button" class="of-btn of-primary" data-a="resume">Back to the hangar</button>
+      <button type="button" class="of-btn" data-a="missions">Contracts</button>
+      <button type="button" class="of-btn" data-a="controls">Controls</button>
+      <button type="button" class="of-btn" data-a="settings">Settings</button>
+      <span class="of-news-slot"></span>
+      <button type="button" class="of-btn" data-a="report">Report a bug</button>
+      <button type="button" class="of-btn" data-a="title">Title screen</button></div>`;
+    el.querySelector('.of-news-slot').append(g.news.button({ className: 'of-btn' }));
+    const shut = () => { el.remove(); this.pad.popLayer(); };
+    el.querySelector('[data-a="resume"]').addEventListener('click', () => { shut(); resume(); });
+    el.querySelector('[data-a="missions"]').addEventListener('click', () => { shut(); this.missions(null, 'hangar'); });
+    el.querySelector('[data-a="controls"]').addEventListener('click', () => this._controls(el));
+    el.querySelector('[data-a="settings"]').addEventListener('click', () => this.settings(el));
+    el.querySelector('[data-a="report"]').addEventListener('click', () => openReport(g, hg));
+    el.querySelector('[data-a="title"]').addEventListener('click', () => { shut(); this.title(); });
+    el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); shut(); resume(); } });
+    document.body.append(el); this.pad.pushLayer(el);
+  }
+
+  /** The test range: your frame against target dummies, damage per second on screen, never ends. */
+  async range() {
+    this._leaveNow();
+    const g = this.g;
+    this.root.replaceChildren(); this.root.hidden = true; this.current = 'range';
+    await g.startRange(g.build(), () => this.hangar());
+  }
+
+  // ---------------------------------------------------------------- missions board
+  missions(selId = null, from = this._from || 'title') {
+    this._leaveNow(); this._from = from;
     const g = this.g, M = g.MISSIONS;
     const el = h('section', 'of-board');
     el.innerHTML = `
@@ -89,7 +155,7 @@ export class Screens {
         <ol class="of-board-list" aria-label="Missions"></ol>
         <article class="of-brief" aria-live="polite"></article>
       </div>`;
-    el.querySelector('.of-back').addEventListener('click', () => { click(); this.title(); });
+    el.querySelector('.of-back').addEventListener('click', () => { click(); if (from === 'hangar') this.hangar(); else this.title(); });
     const list = el.querySelector('.of-board-list'), brief = el.querySelector('.of-brief');
     let sel = M.find(m => m.id === selId) || M[0];
     const draw = () => {
@@ -121,7 +187,7 @@ export class Screens {
         <section><h3>Objectives</h3><ul class="of-obj-list">${def.objectives.map(o => `<li class="${o.optional ? 'of-opt' : ''}">${o.label}${o.optional ? ' <small>bonus</small>' : ''}</li>`).join('')}${def.extract ? '<li>Reach the dropship when done</li>' : ''}</ul></section>
         <section><h3>Expect</h3><ul class="of-expect">${kinds.map(k => `<li><canvas width="56" height="56" data-kind="${k}" aria-hidden="true"></canvas><span>${g.KINDS[k].name}</span></li>`).join('')}</ul></section>
       </div>
-      <section class="of-frames"><h3>Frame</h3><div class="of-frame-row"></div><div class="of-frame-stats"></div></section>
+      <section class="of-frames"><h3>Frame <small>saved builds — change parts in the hangar's assembly bay</small></h3><div class="of-frame-row"></div><div class="of-frame-stats"></div></section>
       <div class="of-brief-go"><button type="button" class="of-btn of-primary of-launch">Launch</button></div>`;
     this._minimap(el.querySelector('.of-minimap'), def);
     el.querySelectorAll('[data-kind]').forEach(c => this._enemyIcon(c, c.dataset.kind));
@@ -151,18 +217,18 @@ export class Screens {
 
   /** A frame's picture for its card: baked once per build and kept, and only one per animation frame so the board
    *  never freezes while the four are prepared. */
-  _preview(cv, maker) {
-    const g = this.g, key = JSON.stringify(g.buildOf(maker));
+  _preview(cv, b) {
+    const g = this.g, build = g.build(b), key = JSON.stringify([build, b.paint]);
     this._previews ||= new Map(); this._previewQ ||= [];
     const done = this._previews.get(key);
     if (done) { drawFit(cv, done, null, 0.04); return; }
-    this._previewQ.push({ cv, maker, key });
+    this._previewQ.push({ cv, build, key });
     if (this._previewQ.length > 1) return;
     const next = () => {
       const job = this._previewQ[0]; if (!job) return;
       try {
         let off = this._previews.get(job.key);
-        if (!off) { off = document.createElement('canvas'); off.width = 300; off.height = 320; composeMech(off.getContext('2d'), g.mechArt.layersFor(g.buildOf(job.maker)), 6, 6, 0, 'maker', 0, { x: 150, y: 290, zoom: 1, shadow: false }); this._previews.set(job.key, off); }
+        if (!off) { off = document.createElement('canvas'); off.width = 300; off.height = 320; composeMech(off.getContext('2d'), g.mechArt.layersFor(job.build), 6, 6, 0, job.build.paint || 'maker', 0, { x: 150, y: 290, zoom: 1, shadow: false }); this._previews.set(job.key, off); }
         if (job.cv.isConnected) drawFit(job.cv, off, null, 0.04);
       } catch (e) { console.warn(e); }
       this._previewQ.shift(); if (this._previewQ.length) setTimeout(next, 30);
@@ -172,17 +238,21 @@ export class Screens {
 
   _frames(row, stats) {
     const g = this.g;
-    const pick = maker => { g.save.frame = maker; g.saveNow(); this._frames(row, stats); };
-    row.replaceChildren(...g.MAKERS.map(mk => {
-      const b = h('button', 'of-frame' + (g.save.frame === mk.id ? ' on' : '')); b.type = 'button';
+    const pick = b => { g.save.active = b.id; g.saveNow(false); this._frames(row, stats); };
+    row.replaceChildren(...g.save.builds.map(b => {
+      const bad = buildProblems(g.build(b), g.P, g.C).errors.length;
+      const on = g.save.active === b.id;
+      const btn = h('button', 'of-frame' + (on ? ' on' : '') + (bad ? ' of-frame-bad' : '')); btn.type = 'button';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       const cv = h('canvas'); cv.width = 160; cv.height = 160; cv.setAttribute('aria-hidden', 'true');
-      b.append(cv, h('span', 'of-frame-name', mk.short), h('small', null, mk.look === 'sleek' ? 'Fast, energy weapons' : mk.look === 'chunky' ? 'Heavy armour, big guns' : mk.look === 'rounded' ? 'Balanced, tough shell' : 'Cheap, scrappy, odd'));
-      b.addEventListener('click', () => { click(); pick(mk.id); });
-      this._preview(cv, mk.id);
-      return b;
+      const core = g.P[g.build(b).core?.id];
+      btn.append(cv, h('span', 'of-frame-name', b.name), h('small', null, bad ? 'Needs fixing in the assembly bay' : `${core ? g.MAKERS.find(m => m.id === core.maker)?.short : ''} core · ${fmt(mechStats(g.build(b), g.P, g.C).hp, { decimals: 0 })} armour`));
+      btn.addEventListener('click', () => { click(); pick(b); });
+      this._preview(cv, b);
+      return btn;
     }));
-    const b = g.buildOf(g.save.frame), st = mechStats(b, g.P);
-    const ws = b.weapons.filter(Boolean).map(id => g.P[id]);
+    const b = g.build(), st = mechStats(b, g.P, g.C);
+    const ws = b.weapons.map(w => w && { part: g.P[w.id], it: w });
     stats.innerHTML = `
       <dl class="of-stats">
         <div><dt>Armour</dt><dd>${fmt(st.hp, { decimals: 0 })}</dd></div>
@@ -192,13 +262,15 @@ export class Screens {
         <div><dt>Cooling</dt><dd>${fmt(st.coolMul * 100, { decimals: 0 })}%</dd></div>
         <div><dt>Weight</dt><dd class="${st.overweight > 0 ? 'of-bad' : ''}">${fmt(st.load, { decimals: 1 })} / ${fmt(st.carry, { decimals: 0 })} t</dd></div>
       </dl>
-      <ul class="of-wlist">${ws.map((w, i) => `<li><small>${['Left arm', 'Right arm', 'Left shoulder', 'Right shoulder'][i]}</small><b>${w.name}</b><span>${fmt(w.damage, { decimals: 0 })} dmg · ${fmt(w.rate, { decimals: 1 })}/s</span></li>`).join('')}</ul>`;
+      <ul class="of-wlist">${ws.map((w, i) => w ? `<li><small>${['Left arm', 'Right arm', 'Left shoulder', 'Right shoulder'][i]}</small><b style="color:${RARITY_BY_ID[w.it.rarity]?.colour}">${w.part.name}</b><span>${fmt(w.part.damage, { decimals: 0 })} dmg · ${fmt(w.part.rate, { decimals: 1 })}/s</span></li>` : '').join('')}</ul>`;
+    const launch = row.closest('.of-brief')?.querySelector('.of-launch');
+    if (launch) { const bad = buildProblems(b, g.P, g.C).errors; launch.disabled = bad.length > 0; launch.title = ''; launch.textContent = bad.length ? 'Fix the frame first' : 'Launch'; }
   }
 
   // ---------------------------------------------------------------- the drop (load + bake while the dropship flies)
   async drop(m) {
     this._leaveNow();
-    const g = this.g, build = g.buildOf(g.save.frame);
+    const g = this.g, build = g.build();
     const el = h('section', 'of-drop');
     el.innerHTML = `
       <canvas class="of-drop-ship" width="420" height="300" aria-hidden="true"></canvas>
@@ -250,9 +322,11 @@ export class Screens {
   // ---------------------------------------------------------------- results
   results(m, result, S) {
     const g = this.g;
-    applyResult(g.save, result, m.id); g.saveNow();
+    const gained = g.applyResult(result, m.id, S); g.saveNow();
     const me = result.perPlayer[0];
     const el = h('section', 'of-results' + (result.won ? '' : ' of-lost'));
+    const mats = Object.entries(gained.mats).filter(([, v]) => v > 0);
+    const rk = rankOf(g.save.xp);
     el.innerHTML = `
       <div class="of-res-card">
         <header><span class="of-res-kicker">${result.won ? 'Contract complete' : 'Frame recovered'}</span><h1>${m.name}</h1></header>
@@ -265,15 +339,28 @@ export class Screens {
           <div><dt>Kills</dt><dd>${fmt(me.kills, { decimals: 0 })}</dd></div>
           <div><dt>Damage dealt</dt><dd>${fmt(me.dealt, { decimals: 0 })}</dd></div>
           <div><dt>Time</dt><dd>${Math.floor(result.time / 60)}:${String(Math.floor(result.time % 60)).padStart(2, '0')}</dd></div>
-          ${Object.entries(me.mats).map(([k, v]) => `<div><dt>${MAT_NAMES[k]}</dt><dd class="of-mat-${k}">+${fmt(v, { decimals: 0 })}</dd></div>`).join('')}
-          <div><dt>Parts found</dt><dd>${fmt(me.loot.length, { decimals: 0 })}${result.crates ? ` + ${result.crates} crate${result.crates > 1 ? 's' : ''}` : ''}</dd></div>
+          ${mats.map(([k, v]) => `<div><dt>${MAT_NAMES[k]}</dt><dd class="of-mat-${k}">+${fmt(v, { decimals: 0 })}</dd></div>`).join('')}
+          <div><dt>Experience</dt><dd>+${fmt(gained.xp, { decimals: 0 })}</dd></div>
         </dl>
-        ${me.loot.length || result.crates ? '<p class="of-res-note">Parts and crates wait in the hangar (opens next update).</p>' : ''}
-        <div class="of-res-actions"><button type="button" class="of-btn of-primary" data-a="again">Run it again</button><button type="button" class="of-btn" data-a="board">Contracts</button><button type="button" class="of-btn" data-a="title">Title</button></div>
+        <div class="of-res-rank"><span>${gained.rankUp ? `<b>Rank up!</b> Rank ${rk.rank} · ${rk.name}` : `Rank ${rk.rank} · ${rk.name}`}</span><i style="--v:${rk.max ? 100 : Math.round(rk.into / rk.need * 100)}%"></i><small>${rk.max ? 'Top rank' : `${fmt(rk.need - rk.into, { decimals: 0 })} to rank ${rk.rank + 1}`}</small></div>
+        ${gained.items.length || gained.chips.length || gained.learned.length ? `<section class="of-res-loot"><h2>${gained.crates ? `${gained.crates} crate${gained.crates > 1 ? 's' : ''} opened · ` : ''}Found</h2><ul class="of-loot-row"></ul></section>` : ''}
+        <div class="of-res-actions"><button type="button" class="of-btn of-primary" data-a="hangar">Back to the hangar</button><button type="button" class="of-btn" data-a="again">Run it again</button><button type="button" class="of-btn" data-a="board">Contracts</button></div>
       </div>`;
+    const row = el.querySelector('.of-loot-row');
+    if (row) {
+      const cards = [
+        ...gained.items.map(it => { const p = g.P[it.id], r = RARITY_BY_ID[it.rarity]; return `<li class="of-loot of-r-${it.rarity}" style="--rc:${r.colour}"><small>${r.label} ${p.slot === 'weapon' ? 'weapon' : p.slot}</small><b>${p.name}</b>${it.rolls.map(x => `<span>${lineText(x)}</span>`).join('')}</li>`; }),
+        ...gained.chips.map(c => { const ch = g.C[c.id]; return `<li class="of-loot of-loot-chip" style="--rc:${ch.colour}"><small>Firmware chip · ${ch.cost} firmware</small><b>${ch.name}</b><span>${ch.text}</span></li>`; }),
+        ...gained.learned.map(r => `<li class="of-loot of-loot-recipe"><small>Secret recipe learned</small><b>${r.name}</b><span>Make it at the workshop.</span></li>`),
+      ];
+      row.innerHTML = cards.join('');
+      [...row.children].forEach((li, i) => { li.style.animationDelay = `${0.25 + i * 0.18}s`; });
+      const best = gained.items.reduce((b, it) => Math.max(b, ['common', 'refined', 'rare', 'prototype', 'experimental'].indexOf(it.rarity)), 0);
+      setTimeout(() => sound(best >= 2 ? 'loot.rare' : best ? 'loot.uncommon' : 'loot.common', { global: true, gain: 0.5 }), 400);
+    }
+    el.querySelector('[data-a="hangar"]').addEventListener('click', () => { click(); this.hangar(); });
     el.querySelector('[data-a="again"]').addEventListener('click', () => { click(); this.drop(m); });
-    el.querySelector('[data-a="board"]').addEventListener('click', () => { click(); this.missions(m.id); });
-    el.querySelector('[data-a="title"]').addEventListener('click', () => { click(); this.title(); });
+    el.querySelector('[data-a="board"]').addEventListener('click', () => { click(); this.missions(m.id, 'hangar'); });
     this._show('results', el);
     sound(result.won ? 'quest.complete' : 'ui.error', { global: true, gain: 0.6 });
   }
@@ -303,6 +390,23 @@ export class Screens {
     document.body.append(el); this.pad.pushLayer(el);
   };
 
+  /** ☰ on the test range. */
+  rangeMenu = ({ resume, play }) => {
+    const el = h('div', 'of-pause'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Menu');
+    el.innerHTML = `<div class="of-pause-card"><h2>Test range</h2>
+      <button type="button" class="of-btn of-primary" data-a="resume">Keep shooting</button>
+      <button type="button" class="of-btn" data-a="controls">Controls</button>
+      <button type="button" class="of-btn" data-a="report">Report a bug</button>
+      <button type="button" class="of-btn" data-a="leave">Leave the range</button></div>`;
+    const close = () => { el.remove(); this.pad.popLayer(); resume(); };
+    el.querySelector('[data-a="resume"]').addEventListener('click', close);
+    el.querySelector('[data-a="controls"]').addEventListener('click', () => this._controls(el));
+    el.querySelector('[data-a="report"]').addEventListener('click', () => openReport(this.g, play));
+    el.querySelector('[data-a="leave"]').addEventListener('click', () => { el.remove(); this.pad.popLayer(); this.g.quitMission(); this.hangar(); });
+    el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); close(); } });
+    document.body.append(el); this.pad.pushLayer(el);
+  };
+
   _controls(parent) {
     import('../input/bindings.js').then(({ ACTIONS, hintFor }) => {
       const dev = this.g.play?.controls.device || 'keys', gl = this.g.play?.controls.glyphs || 'xbox';
@@ -320,7 +424,17 @@ export class Screens {
       <label class="of-set"><span>Callsign</span><input type="text" maxlength="16" value="${(g.save.callsign || '').replace(/"/g, '')}" data-k="callsign"></label>
       <label class="of-set"><span>Screen shake</span><input type="range" min="0" max="1" step="0.1" value="${s.shake ?? 1}" data-k="shake"></label>
       <label class="of-set"><span>Damage numbers</span><input type="checkbox" ${s.numbers === false ? '' : 'checked'} data-k="numbers"></label>
+      <div class="of-set-cloud"></div>
       <button type="button" class="of-btn of-primary">Done</button></div>`;
+    const bk = g.cloud?.backup?.();
+    if (bk) {
+      const box = el.querySelector('.of-set-cloud');
+      box.innerHTML = `<p class="of-note">Kept from ${bk.kind === 'account' ? 'your account' : 'this device'}${bk.at ? ` (${new Date(bk.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })})` : ''}: ${(bk.lines || []).join(' · ')}</p><button type="button" class="of-btn" data-a="restore">Bring the other saves back</button>`;
+      box.querySelector('[data-a="restore"]').addEventListener('click', async () => {
+        if (!(await ask({ title: 'Swap to the other saves?', text: 'The saves you have now are kept as the backup, so you can swap back.', ok: 'Swap' }))) return;
+        await g.cloud.restoreBackup();
+      });
+    }
     el.querySelector('[data-k="callsign"]').addEventListener('change', e => { g.save.callsign = e.target.value.trim().slice(0, 16) || 'Frame'; g.saveNow(); });
     el.querySelector('[data-k="shake"]').addEventListener('input', e => { s.shake = +e.target.value; g.saveNow(); });
     el.querySelector('[data-k="numbers"]').addEventListener('change', e => { s.numbers = e.target.checked; g.saveNow(); });

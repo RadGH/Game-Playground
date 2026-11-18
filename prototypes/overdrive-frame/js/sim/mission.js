@@ -127,6 +127,8 @@ function attachHelpers(S) {
 
 function damageEnemy(S, e, amount, dtype, by, tier, hx, hz) {
   if (e.dead || e.state === 'warn' || amount <= 0) return 0;
+  // test-range dummies take every point (the meter reads the real hit) but never drop below 1 and never die
+  if (e.dummy) { e.hp = Math.max(1, e.hp - amount); e.quiet = 0; S.events.push({ type: 'hit', id: e.id, amount, tier, dtype, x: hx, z: hz, y: e.flying || 0.2, by, dummy: true }); return amount; }
   const n = Math.min(e.hp, amount); e.hp -= n; e.lastHitBy = by;
   const m = by && S.byId.get(by); if (m && m.dealt != null) m.dealt += n;
   S.events.push({ type: 'hit', id: e.id, amount: n, tier, dtype, x: hx, z: hz, y: e.flying || 0.2, by });
@@ -135,7 +137,7 @@ function damageEnemy(S, e, amount, dtype, by, tier, hx, hz) {
 }
 
 function killEnemy(S, e, by, burst = false) {
-  if (e.dead) return; e.dead = true; e.hp = 0; S._dead = (S._dead || 0) + 1;
+  if (e.dead || e.dummy) return; e.dead = true; e.hp = 0; S._dead = (S._dead || 0) + 1;
   const K = S.kinds[e.kind];
   if (e.parent) { const p = S.byId.get(e.parent); if (p) p.out = Math.max(0, p.out - 1); }
   S.stats.kills++; S.stats.score += (K.score || 1) * (e.elite ? 3 : 1);
@@ -152,12 +154,17 @@ function killEnemy(S, e, by, burst = false) {
 function dropLoot(S, e, K) {
   const mats = K.mats || {};
   for (const p of S.players) {
-    for (const [mat, chance] of Object.entries(mats)) {
+    const st = p.mech.stats || {};
+    for (const [mat, chance0] of Object.entries(mats)) {
+      const chance = chance0 * (1 + (st.matBonus || 0));      // Magnet Hook chip
       let n = Math.floor(chance) + (S.rng.next() < chance % 1 ? 1 : 0);
       if (e.elite) n += S.rng.next() < 0.5 ? 1 : 0;
       for (let i = 0; i < n; i++) S.pickups.push({ id: 'p' + (S.nextId++), owner: p.id, mat, n: 1, x: e.x + S.rng.range(-0.15, 0.15), z: e.z + S.rng.range(-0.15, 0.15), t: 0 });
     }
-    if ((e.elite || K.structure || e.boss) && S.def.partDrops !== false) S.pickups.push({ id: 'p' + (S.nextId++), owner: p.id, part: true, tier: S.def.tier || 1, boss: !!e.boss, x: e.x, z: e.z, t: 0 });
+    if ((e.elite || K.structure || e.boss) && S.def.partDrops !== false) {
+      const extra = st.partLuck && S.rng.next() < st.partLuck ? 2 : 1;   // Salvage Eye chip: sometimes a second part
+      for (let i = 0; i < extra; i++) S.pickups.push({ id: 'p' + (S.nextId++), owner: p.id, part: true, tier: S.def.tier || 1, boss: !!e.boss, x: e.x + i * 0.2, z: e.z, t: 0 });
+    }
   }
 }
 

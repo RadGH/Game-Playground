@@ -238,7 +238,14 @@ export function botInput(S, m, dt) {
         if (A.kind === 'dash' && eFrac > 0.1) qb = true;
       }
     }
+    // the Juggernaut (sim/juggernaut.js): its cannon lane, its stomp ring, its mines
+    if (A.kind === 'cannon') {
+      const cx = Math.cos(A.dir), cz = Math.sin(A.dir), rx = m.x - A.x0, rz = m.z - A.z0, along = rx * cx + rz * cz, side = -rx * cz + rz * cx;
+      if (along > -0.5 && along < A.len + 0.5 && Math.abs(side) < A.w / 2 + m.r + 0.35) { danger = true; const sg = side >= 0 ? 1 : -1; mx = -cz * sg; mz = cx * sg; boost = eFrac > 0.12; if (A.t > A.wind - 0.35 && eFrac > 0.1) qb = true; }
+    }
+    if (A.kind === 'stomp') { const sx = m.x - A.x0, sz = m.z - A.z0, sd = Math.hypot(sx, sz); if (sd < A.r + m.r + 0.4) { danger = true; mx = sx / (sd || 1); mz = sz / (sd || 1); boost = eFrac > 0.12; if (A.t > A.wind - 0.35 && eFrac > 0.1) qb = true; } }
   }
+  for (const e of S.enemies) for (const n of e.mines || []) { const dx = m.x - n.x, dz = m.z - n.z, d = Math.hypot(dx, dz); if (d < 0.8) { danger = true; mx = dx / (d || 1); mz = dz / (d || 1); } }
   if (B.dodgeCd <= 0 && eFrac > (reserve + qbCost) / eMax * 0.8) for (const s of S.shots) {
     if (s.team === m.team || s.lob) continue;
     const rx = m.x - s.x, rz = m.z - s.z, d = Math.hypot(rx, rz); if (d > 1.8 || d < 0.02) continue;

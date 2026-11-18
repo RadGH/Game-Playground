@@ -33,7 +33,9 @@ const dec = (v, k) => k === 'q' ? uq(v) : k === 'b' ? !!v : k === 's' ? (v === '
 function bossExtra(e) {
   if (!e.parts) return null;
   return JSON.stringify({ parts: e.parts.map(p => ({ id: p.id, label: p.label, hp: Math.round(p.hp), hpMax: Math.round(p.hpMax), broken: p.broken, locked: p.locked, at: r2(p.at), arc: r2(p.arc) })),
-    atk: e.atk ? roundObj(e.atk) : null, phase: e.phase, stagger: r2(e.stagger || 0), diedAt: e.diedAt ?? null, bodyR: e.bodyR, boss: true });
+    atk: e.atk ? roundObj(e.atk) : null, phase: e.phase, stagger: r2(e.stagger || 0), diedAt: e.diedAt ?? null, bodyR: e.bodyR, boss: true,
+    // the Juggernaut (sim/juggernaut.js): its dome, whether it kneels, its mines on the ground (atk carries the cannon lane / stomp ring / mine spots)
+    ...(e.mines ? { shield: !!e.shield, kneel: !!e.kneel, mines: e.mines.map(n => ({ x: r2(n.x), z: r2(n.z), arm: n.arm > 0 ? 1 : 0, life: n.life < 2 ? 1 : 9 })) } : {}) });
 }
 function roundObj(o) {
   const out = {};

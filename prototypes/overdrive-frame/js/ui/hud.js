@@ -9,7 +9,7 @@ import { TILE_W } from '../../../../citykit/js/iso.js';
 import { aceSpeaker } from './speakers.js';
 
 /** Mission comms lines can wait for these sim events (sim/boss.js, sim/ace.js); a line may narrow with part / phase / ace. */
-const EVENT_COMMS = new Set(['boss', 'bossPart', 'bossOpen', 'bossPhase', 'bossDown', 'aceIn', 'aceDown']);
+const EVENT_COMMS = new Set(['boss', 'bossPart', 'bossOpen', 'bossPhase', 'bossDown', 'bossKneel', 'aceIn', 'aceDown']);   // bossKneel: the Juggernaut's second leg
 
 const SLOT_NAMES = ['Left arm', 'Right arm', 'Left shoulder', 'Right shoulder'];
 const SLOT_KEYS = ['fireL', 'fireR', 'fireSL', 'fireSR'];

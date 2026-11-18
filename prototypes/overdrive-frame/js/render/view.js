@@ -471,7 +471,7 @@ export class View {
     for (const p of S.pickups) {
       if (p.owner !== S.localPid) continue;
       const q = this.P(p.x, p.z, 0.08 + Math.sin(t * 4 + p.x) * 0.03);
-      const col = p.part ? '#c46bff' : p.mat === 'chitin' ? '#a8ff2e' : p.mat === 'exotic' ? '#ff9a2e' : p.mat === 'alloy' ? '#4aa8ff' : '#c9ced6';
+      const col = p.part ? '#c46bff' : p.mat === 'chitin' ? '#a8ff2e' : p.mat === 'siegeplate' ? '#ffd24a' : p.mat === 'exotic' ? '#ff9a2e' : p.mat === 'alloy' ? '#4aa8ff' : '#c9ced6';
       ctx.save(); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 8; ctx.beginPath();
       const s = (p.part ? 6 : 4) * this.zoom * 0.5; ctx.moveTo(q.sx, q.sy - s); ctx.lineTo(q.sx + s, q.sy); ctx.lineTo(q.sx, q.sy + s); ctx.lineTo(q.sx - s, q.sy); ctx.fill(); ctx.restore();
     }

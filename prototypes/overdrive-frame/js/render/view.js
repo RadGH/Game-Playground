@@ -215,9 +215,12 @@ export class View {
       items.push({ d: p.x + p.z, draw: () => this._enemy(ctx, S, e, p, t) });
     }
     for (const d of S.deployed) items.push({ d: d.x + d.z, draw: () => this._deployed(ctx, d, t) });
+    for (const a of S.allies || []) if (!a.arrived && this.visible(a.x, a.z, 1)) { const p = lerp(a); items.push({ d: p.x + p.z, draw: () => this._ally(ctx, S, a, p, t) }); }
     // the drop-in: the dropship comes down over the start with your frame under it, lets go, and climbs away
     let dropAlt = 0;
-    if (S.phase === 'drop' && S.def.drop) {
+    if (S.phase === 'drop' && S.def.drop && S.def.orbital) {       // orbital drop: a burning streak falling onto the landing reticle
+      for (const q of mechPts) items.push({ d: q.p.x + q.p.z + 60, draw: () => this._fall(ctx, q.m, q.p, t) });
+    } else if (S.phase === 'drop' && S.def.drop) {
       const k = 1 - Math.max(0, S.phaseT) / S.def.drop, st = S.def.start[0];      // 0 → 1 over the drop
       const shipY = k < 0.55 ? 3.6 - k / 0.55 * 2.0 : k < 0.7 ? 1.6 : 1.6 + (k - 0.7) * 12;
       dropAlt = k < 0.6 ? shipY - 0.75 : 0.85 * (1 - ((k - 0.6) / 0.4) ** 2);       // let go at 0.6, lands as the drop ends
@@ -326,9 +329,66 @@ export class View {
     this.fx.light(st.x, st.z, 0.9, 0.05, '#3ff0ff', 0.5);
   }
 
+  /** A friendly convoy truck (escort missions): the City Kit hauler in cobalt, a cyan ring, a health bar once hit. */
+  _ally(ctx, S, a, p, t) {
+    const sc = this.zoom / this.sprites.scale, dir = dirOfHeading(a.face || 0, DIRS, 0), q = this.P(p.x, p.z);
+    ctx.save(); ctx.strokeStyle = a.down ? 'rgba(255,90,58,0.6)' : 'rgba(63,240,255,0.65)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(q.sx, q.sy, a.r * TILE_W * this.zoom * 1.1, a.r * TILE_H * this.zoom * 1.1, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    const sp = this.sprites.facing('veh-hauler', { paint: a.down ? 5 : 3 }, dir, 'drive', a.down ? 0 : Math.floor(t * 8) % 2);
+    if (sp) { ctx.save(); if (a.down) ctx.filter = 'brightness(0.45)'; composite(ctx, sp, q.sx, q.sy, this.night * UNIT_NIGHT, sc); ctx.restore(); }
+    if (!a.down && a.hp < a.hpMax) {
+      const w = 34 * this.zoom * 0.5, y = q.sy - 0.75 * PX_PER_HEIGHT * this.zoom;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(q.sx - w / 2 - 1, y - 1, w + 2, 5);
+      ctx.fillStyle = a.hp / a.hpMax > 0.35 ? '#3ff0ff' : '#ff5a3a'; ctx.fillRect(q.sx - w / 2, y, w * a.hp / a.hpMax, 3);
+    }
+  }
+
+  /** Orbital drop: the frame falls as a burning streak; a reticle on the ground shows where it will land. */
+  _fall(ctx, m, p, t) {
+    const g = this.P(p.x, p.z), k = 0.5 + 0.5 * Math.sin(t * 10), rx = 1.6 * TILE_W * 0.5 * this.zoom * Math.SQRT2;
+    ctx.save(); ctx.strokeStyle = '#ffb060'; ctx.lineWidth = 2; ctx.globalAlpha = 0.6 + 0.3 * k;
+    ctx.beginPath(); ctx.ellipse(g.sx, g.sy, rx, rx / 2, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.ellipse(g.sx, g.sy, rx * 0.5, rx * 0.25, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    for (const a of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) { ctx.beginPath(); ctx.moveTo(g.sx + Math.cos(a) * rx * 0.6, g.sy + Math.sin(a) * rx * 0.3); ctx.lineTo(g.sx + Math.cos(a) * rx * 1.15, g.sy + Math.sin(a) * rx * 0.575); ctx.stroke(); }
+    ctx.restore();
+    const alt = Math.min(p.y || 0, 4.5);                         // drawn height: high enough to read as falling, still on screen
+    const hi = this.P(p.x, p.z, alt + 0.4);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const grad = ctx.createLinearGradient(hi.sx, hi.sy - 160 * this.zoom, hi.sx, hi.sy);
+    grad.addColorStop(0, 'rgba(255,120,40,0)'); grad.addColorStop(1, 'rgba(255,200,120,0.9)');
+    ctx.strokeStyle = grad; ctx.lineWidth = 10 * this.zoom * 0.5; ctx.beginPath(); ctx.moveTo(hi.sx, hi.sy - 160 * this.zoom); ctx.lineTo(hi.sx, hi.sy); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,220,160,0.95)'; ctx.beginPath(); ctx.arc(hi.sx, hi.sy, (7 + 3 * k) * this.zoom * 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    this._mech(ctx, m, { ...p, y: alt }, t);
+  }
+
   _markers(ctx, S, t) {
     const pulse = 0.5 + 0.5 * Math.sin(t * 4);
     const ring = (x, z, r, color, alpha = 0.8, dash = null) => { const p = this.P(x, z); ctx.save(); ctx.strokeStyle = color; ctx.globalAlpha = alpha; ctx.lineWidth = 2; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.ellipse(p.sx, p.sy, r * TILE_W * 0.5 * this.zoom * Math.SQRT2, r * TILE_H * 0.5 * this.zoom * Math.SQRT2, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); };
+    const beacon = (x, z, color) => { const a = this.P(x, z, 0), b = this.P(x, z, 2.2); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(a.sx, a.sy, b.sx, b.sy); g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.strokeStyle = g; ctx.lineWidth = 4; ctx.globalAlpha = 0.5 + 0.3 * pulse; ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); ctx.restore(); };
+    const O = S.ops;
+    if (O) {
+      // sabotage masts: an amber ring that fills as the charge is set
+      for (const m of O.plants) {
+        const q = this.P(m.x, m.z), rx = 0.6 * TILE_W * 0.5 * this.zoom * Math.SQRT2, f = Math.min(1, m.t / 3);
+        ctx.save(); ctx.strokeStyle = m.done ? '#5fffb0' : '#ffb02e'; ctx.lineWidth = 2; ctx.globalAlpha = m.done ? 0.5 : 0.7 + 0.3 * pulse;
+        ctx.beginPath(); ctx.ellipse(q.sx, q.sy, rx, rx / 2, 0, 0, Math.PI * 2); ctx.stroke();
+        if (!m.done && f > 0) { ctx.fillStyle = 'rgba(255,176,46,0.35)'; ctx.beginPath(); ctx.ellipse(q.sx, q.sy, rx * f, rx * f / 2, 0, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore(); if (!m.done) beacon(m.x, m.z, '#ffb02e');
+      }
+      // the data core: a cyan crystal on the ground (or over its carrier)
+      const c = O.core;
+      if (c && !c.home) {
+        const q = this.P(c.x, c.z, c.carrier ? 1.0 : 0.15 + Math.sin(t * 3) * 0.04), s = 6 * this.zoom * 0.5;
+        ctx.save(); ctx.fillStyle = '#3ff0ff'; ctx.shadowColor = '#3ff0ff'; ctx.shadowBlur = 12; ctx.beginPath(); ctx.moveTo(q.sx, q.sy - s * 1.6); ctx.lineTo(q.sx + s, q.sy); ctx.lineTo(q.sx, q.sy + s * 1.6); ctx.lineTo(q.sx - s, q.sy); ctx.fill(); ctx.restore();
+        if (!c.carrier) { beacon(c.x, c.z, '#3ff0ff'); if (c.pick > 0) { const g = this.P(c.x, c.z); ctx.save(); ctx.strokeStyle = '#3ff0ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(g.sx, g.sy - 18, 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, c.pick / 1.2)); ctx.stroke(); ctx.restore(); } }
+        else if (S.def.extract) { const e = S.def.extract; ring(e.x, e.z, e.r, '#3ff0ff', 0.5 + 0.4 * pulse); }
+      }
+      // convoys: where the trucks are heading (red = stop them before it, cyan = get them there)
+      if (O.route && S.def.convoy) { const x = O.route.exit, col = S.def.convoy.side === 'ally' ? '#3ff0ff' : '#ff5a3a'; ring(x.x, x.z, 1.4, col, 0.4 + 0.4 * pulse, [10, 6]); beacon(x.x, x.z, col); }
+      for (const e of O.convoyUnits) if (!e.dead && this.visible(e.x, e.z, 1)) ring(e.x, e.z, 0.4, '#ff5a3a', 0.5 + 0.3 * pulse);
+    }
+    for (const e of S.enemies) if (e.tag === 'target' && !e.dead) { ring(e.x, e.z, e.r + 0.35, '#ff3b3b', 0.6 + 0.4 * pulse, [6, 4]); beacon(e.x, e.z, '#ff3b3b'); }
     for (const k of S.strikes) {                                  // artillery: a red circle that fills as the shell falls
       const p = this.P(k.x, k.z), rx = k.r * TILE_W * 0.5 * this.zoom * Math.SQRT2, ry = rx / 2, fill = Math.max(0, 1 - k.t / 1.6);
       ctx.save(); ctx.fillStyle = 'rgba(255,60,40,0.18)'; ctx.strokeStyle = '#ff4030'; ctx.lineWidth = 2;

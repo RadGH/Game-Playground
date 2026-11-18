@@ -89,6 +89,23 @@ truck, pallet jack and crew face a way (`dirs: 8`, `userData.face`). Shapes to b
 `lotPad`). Materials: `js/kit/materials.js` (`STYLES`, `bodyMat`, `trimMat`, `glassMat`, `neonMat(color, dayGlow)` —
 anything that should light up at night must use a material with `userData.glow`). Heights: `FLOOR` (one storey).
 
+## Enemies (Overdrive Frame, `swarm.js` + `army.js`)
+
+Every enemy faces 16 screen directions and is rebuilt per frame by `userData.pose(anim, phase, heading)`; each kind has
+its own animation list in `anims` (walk/attack/die, plus leap, spit, charge, slam, emerge, burrow, swell, burst,
+spawn, summon, roar, deploy, fire, open, hover, jam, brace, aim…). Extra contract, all from `enemy-bits.js`:
+
+- `dims: { len?, h? }` on the recipe: its size in tiles (1 = 16 m; a mech is 0.75 tall), checked by `tests/enemies.spec.js`.
+- `userData.face(aim)` turns a turret / launcher to a world heading on its own; `layers: ['hull', 'turret']` recipes
+  also have `userData.only('hull' | 'turret' | null)` so the game bakes hulls and turrets apart (same frame and anchor)
+  and pairs any hull facing with any turret facing.
+- `userData.muzzles()` → every barrel / nozzle / tube tip (`muzzle`, `muzzle:<n>`) in model units, for spawning shots.
+- Boss parts: `parts` on the recipe, `userData.breakPart(name, on)`; the model has `part:<name>` groups, or a
+  `stump:<name>` once shot off. The review page has a Whole / Shot off setting per part (`brk_<name>`).
+- Flyers (`flyer: true`) hover at the `alt` setting; the baker's shadow sits on the ground under them.
+- Glows: eyes, sacs, pores, vents, visors, the army's faction stripe, head/tail lights, engine glow — all glow
+  materials, so the lights layer carries them at night. Deaths throw pieces and fire; glows go dark.
+
 ## The page
 
 - **Catalog**: every item by group, its settings as sliders (style, seed, storeys…), the 4 view turns (Q / E),
@@ -120,5 +137,9 @@ anything that should light up at night must use a material with `userData.glow`)
 | `js/kit/parks.js` | Parks & plazas group (Arcline round 4): `pk-pocket`, `pk-fountain`, `pk-playground` (1×1), `pk-court` (2×1), `pk-promenade` (3×1), `pk-garden`, `pk-skate`, `pk-memorial`, `pk-neon`, `pk-terrace` (2×2), `pk-central`, `pk-amphi` (3×3), `pk-biodome` (4×4); moves the Park & Plaza and Arena into the group |
 | `js/kit/wreck.js` | `wreck()`: damage stages 1–3 for any building model (`DAMAGE_NAMES`); `tests/wreck.spec.js` |
 | `js/kit/workshop.js` | Workshop & industrial props, true to scale (`crewFigure`, `M`); `tests/workshop.spec.js` measures them |
+| `js/kit/enemy-bits.js` | Shared pieces for posable enemies: mesh builders, two-bone IK + gait steps, thrown debris / fireballs / flames for deaths, and `poseable()` (the pose wrapper with `face`, `only`, `breakPart`, `muzzles`, and a ground clamp so nothing is drawn under the street) |
+| `js/kit/swarm.js` | Overdrive Frame's alien Swarm (group `swarm`, category Alien): `sw-swarmer`, `sw-leaper`, `sw-spitter`, `sw-brute`, `sw-burrower`, `sw-bloater`, `sw-hive` (1×1), `sw-hive-great` (2×2), `sw-broodmother` (boss, 2×2, breakable parts) |
+| `js/kit/army.js` | Overdrive Frame's rival army (group `army`, category Military): `ar-troopers`, `ar-tank`, `ar-rocket-truck`, `ar-apc`, `ar-gunship`, `ar-drone`, `ar-aa`, `ar-shield`, `ar-jammer`, `ar-sniper`; paint + faction stripe settings |
+| `tests/enemies.spec.js` | Every swarm/army recipe × animation × 16 facings poses cleanly and stays above the street; sizes match `dims` and ARCH.md; the broodmother loses each part alone; turrets point within 6° of their aim; hull/turret layers split |
 | `js/kit/all.js` | Imports every kit file |
 | `js/app.js` | The review page |

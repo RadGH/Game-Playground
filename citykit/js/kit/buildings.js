@@ -24,6 +24,8 @@ export const GROUPS = [
   { id: 'defence', label: 'Walls & turrets' },
   { id: 'creatures', label: 'Creatures' },
   { id: 'vehicles', label: 'Vehicles' },
+  { id: 'swarm', label: 'Swarm' },
+  { id: 'army', label: 'Rival army' },
 ];
 
 /** Categories to filter the catalog by game or genre (a recipe's optional `genre`: an array of these ids). Arcline's

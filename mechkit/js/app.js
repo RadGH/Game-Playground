@@ -564,7 +564,7 @@ function drawCard(c, p, opts = {}) {
     composeMech(g, ly, dir, dir, 0, opts.paint ?? state.paint, t, { x: gx, y: y0, zoom: zoom * k });
   } else {
     const L = sharpMb().icon(p.id);
-    const zoom = Math.min(1.8, (W * 0.84) / L.w, (gy - 12) / Math.max(1, L.ay));
+    const zoom = Math.min(4, (W * 0.84) / L.w, (gy - 12) / Math.max(1, L.ay));
     skyAndGround(g, W, H, gx, gy, zoom * 2, t);
     drawPart(g, L, gx - (L.w / 2 - L.ax) * zoom, gy, zoom, state.paint, t);
   }

@@ -142,7 +142,8 @@ export class Screens {
     this._leaveNow();
     const g = this.g;
     this.root.replaceChildren(); this.root.hidden = true; this.current = 'range';
-    await g.startRange(g.build(), () => this.hangar());
+    await g.startRange(g.build(), () => { this._leave = null; this.hangar(); });
+    this._leave = () => { g.range?.dispose(); g.range = null; this.root.hidden = false; };
   }
 
   // ---------------------------------------------------------------- missions board
@@ -301,7 +302,7 @@ export class Screens {
       </dl>
       <ul class="of-wlist">${ws.map((w, i) => w ? `<li><small>${['Left arm', 'Right arm', 'Left shoulder', 'Right shoulder'][i]}</small><b style="color:${RARITY_BY_ID[w.it.rarity]?.colour}">${w.part.name}</b><span>${fmt(w.part.damage, { decimals: 0 })} dmg · ${fmt(w.part.rate, { decimals: 1 })}/s</span></li>` : '').join('')}</ul>`;
     const launch = row.closest('.of-brief')?.querySelector('.of-launch');
-    if (launch) { const bad = buildProblems(b, g.P, g.C).errors; launch.disabled = bad.length > 0; launch.title = ''; launch.textContent = bad.length ? 'Fix the frame first' : 'Launch'; }
+    if (launch) { const bad = buildProblems(b, g.P, g.C).errors; launch.disabled = bad.length > 0; launch.textContent = bad.length ? 'Fix the frame first' : 'Launch'; }
   }
 
   // ---------------------------------------------------------------- the drop (load + bake while the dropship flies)
@@ -429,7 +430,7 @@ export class Screens {
   };
 
   /** ☰ on the test range. */
-  rangeMenu = ({ resume, play }) => {
+  rangeMenu = ({ resume, leave }) => {
     const el = h('div', 'of-pause'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Menu');
     el.innerHTML = `<div class="of-pause-card"><h2>Test range</h2>
       <button type="button" class="of-btn of-primary" data-a="resume">Keep shooting</button>
@@ -439,8 +440,8 @@ export class Screens {
     const close = () => { el.remove(); this.pad.popLayer(); resume(); };
     el.querySelector('[data-a="resume"]').addEventListener('click', close);
     el.querySelector('[data-a="controls"]').addEventListener('click', () => this._controls(el));
-    el.querySelector('[data-a="report"]').addEventListener('click', () => openReport(this.g, play));
-    el.querySelector('[data-a="leave"]').addEventListener('click', () => { el.remove(); this.pad.popLayer(); this.g.quitMission(); this.hangar(); });
+    el.querySelector('[data-a="report"]').addEventListener('click', () => openReport(this.g, this.g.range?.play));
+    el.querySelector('[data-a="leave"]').addEventListener('click', () => { el.remove(); this.pad.popLayer(); leave(); });
     el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); close(); } });
     document.body.append(el); this.pad.pushLayer(el);
   };

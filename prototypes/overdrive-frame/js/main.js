@@ -77,15 +77,16 @@ const game = {
   },
   quitMission() { play?.dispose(); play = null; },
   stage,
-  /** The test range (round 2): a Play on the range map that never ends; onLeave goes back to the hangar. */
+  /** The test range (round 2): your build against target dummies (js/range.js), never ends; onLeave → the hangar. */
   async startRange(build, onLeave) {
-    const { RANGE_MISSION, rangeExtras } = await import('./range.js');
-    play?.dispose();
-    const hud = new Hud(stage, { comms: [], speakers: SPEAKERS(sprites, mechArt, build), menu: screens.rangeMenu });
-    play = new Play({ root: stage, mission: RANGE_MISSION, build, P, C, kinds: KINDS, T, sprites, mechArt, mechDrawer: mechArt.draw, hud, pilotName: save.callsign, night: RANGE_MISSION.night ?? 0.35, onEnd: () => {} });
-    const fx = play.fxOf; play.fxOf = (ev, S) => { if (ev.type === 'fire' && ev.slot != null) mechArt.fired(ev.id, ev.slot); fx(ev, S); };
-    rangeExtras?.(play, { onLeave: () => { play?.dispose(); play = null; onLeave(); } });
+    const { Range } = await import('./range.js');
+    play?.dispose(); play = null;
+    const r = new Range({ root: stage, T, P, C, kinds: KINDS, sprites, mechArt, build, pilotName: save.callsign,
+      onLeave: () => { r.dispose(); if (game.range === r) game.range = null; onLeave(); },
+      onMenu: ({ resume, leave }) => screens.rangeMenu({ resume, leave }) });
+    game.range = r;
   },
+
   get play() { return play; },
 };
 const screens = new Screens(document.getElementById('screens'), game);
@@ -125,7 +126,7 @@ async function checkStale() {
 game.checkStale = checkStale;
 
 // Claude's game-eye and the tests read the game through this
-window.gameEye = { state: () => ({ screen: screens.current, hangar: screens.hangarNow?.state?.() || null, noSave: game.noSave, previewsLeft: screens._previewQ?.length || 0, play: play?.state() || null, save: { credits: save.credits, grades: save.grades, items: save.items.length, xp: save.xp } }), game };
+window.gameEye = { state: () => ({ screen: screens.current, range: game.range?.state?.() || null, hangar: screens.hangarNow?.state?.() || null, noSave: game.noSave, previewsLeft: screens._previewQ?.length || 0, play: play?.state() || null, save: { credits: save.credits, grades: save.grades, items: save.items.length, xp: save.xp } }), game };
 
 // While a sheet or a shared dialog is open, everything behind it is hidden from screen readers and can't take focus
 // (and the screen checks read only what's on top).
@@ -138,3 +139,6 @@ setInterval(() => {
     if (open) { el.setAttribute('aria-hidden', 'true'); el.inert = true; } else { el.removeAttribute('aria-hidden'); el.inert = false; }
   }
 }, 120);
+
+// Round 3: rival aces become enemy kinds; ?mission=<id> launches a mission directly for testing (js/boss-ace-hooks.js)
+import('./boss-ace-hooks.js').then(m => m.install(game)).catch(e => console.warn('[overdrive] boss/ace hooks', e));

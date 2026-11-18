@@ -106,12 +106,12 @@ export function stepOps(S, inputs, dt) {
   if (c && !c.home) {
     if (c.carrier) {
       const m = S.byId.get(c.carrier);
-      if (!m || m.down) { S.events.push({ type: 'coreDrop', x: c.x, z: c.z }); c.carrier = null; c.pick = 0; if (m) m.carrying = false; }
-      else { c.x = m.x; c.z = m.z; const ex = S.def.extract; if (ex && Math.hypot(m.x - ex.x, m.z - ex.z) < (ex.r || 1.4)) { c.home = true; m.carrying = false; S.events.push({ type: 'coreHome', x: c.x, z: c.z }); } }
+      if (!m || m.down) { S.events.push({ type: 'coreDrop', x: c.x, z: c.z }); c.carrier = null; c.pick = 0; if (m) carry(m, false); }
+      else { c.x = m.x; c.z = m.z; const ex = S.def.extract; if (ex && Math.hypot(m.x - ex.x, m.z - ex.z) < (ex.r || 1.4)) { c.home = true; carry(m, false); S.events.push({ type: 'coreHome', x: c.x, z: c.z }); } }
     } else {
       const m = S.mechs.find(q => !q.down && q.team !== 'enemy' && Math.hypot(q.x - c.x, q.z - c.z) < 0.5);
       c.pick = m ? c.pick + dt : 0;
-      if (m && c.pick > 1.2) { c.carrier = m.id; m.carrying = true; S.events.push({ type: 'corePick', id: m.id, x: c.x, z: c.z }); }
+      if (m && c.pick > 1.2) { c.carrier = m.id; carry(m, true); S.events.push({ type: 'corePick', id: m.id, x: c.x, z: c.z }); }
     }
   }
   // convoys
@@ -153,6 +153,13 @@ function routeDir(S, F, a) {
   if (n < 0 || n === i) return null;
   const ax = (n % w) + 0.5 - a.x, az = ((n / w) | 0) + 0.5 - a.z, l = Math.hypot(ax, az) || 1;
   return [ax / l, az / l];
+}
+
+/** The core is heavy: a quarter off running and boosting while you hold it. */
+function carry(m, on) {
+  if (!!m.carrying === on) return;
+  m.carrying = on; const k = on ? 0.75 : 1 / 0.75;
+  m.stats = { ...m.stats, speedMul: m.stats.speedMul * k, boostMul: m.stats.boostMul * k };
 }
 
 function pushFree(S, m) {

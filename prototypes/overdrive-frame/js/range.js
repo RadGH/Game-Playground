@@ -24,7 +24,7 @@ export class Range {
     o.sprites.lights = true;
     const self = this;
     const stub = { attach() {}, detach() {}, onEvent() {}, frame() {}, openMenu() { const p = self.play; p.paused = true; if (o.onMenu) o.onMenu({ resume: () => { p.paused = false; }, leave: () => self.leave() }); else self.leave(); } };
-    this.play = new Play({ root: o.root, mission: RANGE_MISSION, build: o.build, P: o.P, kinds: o.kinds, T: o.T, sprites: o.sprites, mechArt: o.mechArt,
+    this.play = new Play({ root: o.root, mission: RANGE_MISSION, build: o.build, P: o.P, C: o.C, kinds: o.kinds, T: o.T, sprites: o.sprites, mechArt: o.mechArt,
       mechDrawer: o.mechArt.draw, hud: o.hud || stub, pilotName: o.pilotName, night: RANGE_MISSION.night, onEnd() {} });
     this.play.view.zoom = (o.T.cameraZoom || 2.5) * 0.7;      // wider than a mission: the near rows are in sight from the line
     this.meter = new Meter(); this.meter.startFight('range');

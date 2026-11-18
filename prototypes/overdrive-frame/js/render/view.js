@@ -27,6 +27,7 @@ function compositeA(ctx, pair, x, y, t, scale, a) {
 }
 import { Fx } from '../../../../citykit/js/world/fx.js';
 import { DIRS } from './sprites.js';
+import { drawBoss, drawBossMarks, drawEnemyMech } from './boss-art.js';
 
 const C = {
   ground: '#1b1f27', groundNight: '#0c0f16', road: '#262a33', lane: '#c9b04a', walk: '#343944', plaza: '#2c313b', curb: '#4a5160',
@@ -77,6 +78,7 @@ export class View {
     ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.lineTo(c.sx, c.sy); ctx.lineTo(e.sx, e.sy); ctx.closePath(); ctx.fill();
   }
   _ground(ctx, map) {
+    if (map.interior) return this._interior(ctx, map);
     const n = this.night;
     ctx.fillStyle = mixHex(C.ground, C.groundNight, n); ctx.fillRect(0, 0, this.W, this.H);
     // sidewalks under every block, then roads with lane marks, then plazas
@@ -99,6 +101,86 @@ export class View {
       ctx.save(); ctx.translate(p.sx, p.sy); ctx.scale(1, 0.5); ctx.translate(-p.sx, -p.sy); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.sx, p.sy, rx, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
   }
+  /** Inside a hangar (map.interior): a concrete floor in big slabs, pools of light from the ceiling and the bays' neon,
+   *  painted bay boxes with hazard stripes at their mouths, walkway lanes, the launch pad, and each bay's name
+   *  stencilled on the floor (map.decor — see sim/hangarmap.js). Outside the walls is dark. */
+  _interior(ctx, map) {
+    const D = map.decor || {}, z = this.zoom;
+    ctx.fillStyle = '#05070b'; ctx.fillRect(0, 0, this.W, this.H);
+    this._diamond(ctx, 0, 0, map.w, map.h, '#2a2e35');
+    // slab seams every 2 tiles + fine expansion joints
+    ctx.save(); ctx.lineWidth = 1;
+    for (let x = 0; x <= map.w; x += 1) { const a = this.P(x, 0), b = this.P(x, map.h); ctx.strokeStyle = x % 2 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
+    for (let q = 0; q <= map.h; q += 1) { const a = this.P(0, q), b = this.P(map.w, q); ctx.strokeStyle = q % 2 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
+    ctx.restore();
+    // light pools (ceiling lamps, bay neon) — added light
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const L of D.lights || []) {
+      if (!this.visible(L.x, L.z, L.r + 1)) continue;
+      const p = this.P(L.x, L.z), rx = L.r * TILE_W * 0.5 * z * Math.SQRT2;
+      const g = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, rx);
+      g.addColorStop(0, hexA(L.color, L.a ?? 0.2)); g.addColorStop(0.55, hexA(L.color, (L.a ?? 0.2) * 0.35)); g.addColorStop(1, hexA(L.color, 0));
+      ctx.save(); ctx.translate(p.sx, p.sy); ctx.scale(1, 0.5); ctx.translate(-p.sx, -p.sy); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.sx, p.sy, rx, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    ctx.restore();
+    const outline = (x, q, w, d, color, width, dash = null) => { const a = this.P(x, q), b = this.P(x + w, q), c = this.P(x + w, q + d), e = this.P(x, q + d); ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.lineTo(c.sx, c.sy); ctx.lineTo(e.sx, e.sy); ctx.closePath(); ctx.stroke(); ctx.restore(); };
+    // walkway lanes: dashed double lines
+    for (const [x, q, w, d] of D.walkways || []) for (const off of [-0.18, 0.18]) {
+      const a = this.P(x + (d ? off : 0), q + (w ? off : 0)), b = this.P(x + w + (d ? off : 0), q + d + (w ? off : 0));
+      ctx.save(); ctx.strokeStyle = 'rgba(214,190,90,0.38)'; ctx.lineWidth = Math.max(1, 0.8 * z); ctx.setLineDash([5 * z, 4 * z]); ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); ctx.restore();
+    }
+    // bay boxes: a faint wash of the bay's colour, a painted yellow edge, a thin neon inner line
+    for (const b of D.bays || []) {
+      this._diamond(ctx, b.x, b.z, b.w, b.d, hexA(b.color, 0.07));
+      outline(b.x + 0.06, b.z + 0.06, b.w - 0.12, b.d - 0.12, 'rgba(222,186,64,0.8)', Math.max(1.5, 1.1 * z));
+      outline(b.x + 0.22, b.z + 0.22, b.w - 0.44, b.d - 0.44, hexA(b.color, 0.35), 1, [3 * z, 3 * z]);
+    }
+    // hazard stripes (bay mouths, the firing line)
+    for (const s of D.stripes || []) this._stripes(ctx, s.x, s.z, s.w, s.d);
+    // the launch pad: rings, a landing cross, corner chevrons and blinking edge lights
+    if (D.pad) {
+      const { x, z: q, r, color } = D.pad, p = this.P(x, q), rx = r * TILE_W * 0.5 * z * Math.SQRT2;
+      ctx.save(); ctx.translate(p.sx, p.sy); ctx.scale(1, 0.5);
+      ctx.fillStyle = 'rgba(30,38,52,0.55)'; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 3 * z; ctx.strokeStyle = 'rgba(222,186,64,0.85)'; ctx.beginPath(); ctx.arc(0, 0, rx * 0.97, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1.2 * z; ctx.strokeStyle = hexA(color, 0.55); ctx.setLineDash([8 * z, 6 * z]); ctx.beginPath(); ctx.arc(0, 0, rx * 0.8, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      const t = performance.now() / 1000;
+      for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, on = (Math.floor(t * 2) + i) % 3 === 0; ctx.fillStyle = on ? '#ffd27a' : 'rgba(255,210,122,0.25)'; ctx.beginPath(); ctx.arc(Math.cos(a) * rx * 0.97, Math.sin(a) * rx * 0.97, (on ? 2.6 : 1.8) * z, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+    }
+    // stencilled names on the floor (always visible: a new player sees where everything is)
+    for (const L of D.labels || []) this._floorText(ctx, L);
+    // the floor's open edges: a painted kerb line
+    outline(0.02, 0.02, map.w - 0.04, map.h - 0.04, 'rgba(222,186,64,0.45)', Math.max(1, 0.8 * z));
+  }
+
+  /** Yellow/black diagonal stripes filling a floor rectangle (tiles). */
+  _stripes(ctx, x, q, w, d) {
+    const a = this.P(x, q), b = this.P(x + w, q), c = this.P(x + w, q + d), e = this.P(x, q + d);
+    ctx.save(); ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.lineTo(c.sx, c.sy); ctx.lineTo(e.sx, e.sy); ctx.closePath();
+    ctx.fillStyle = 'rgba(20,20,22,0.85)'; ctx.fill(); ctx.clip();
+    const minX = Math.min(a.sx, b.sx, c.sx, e.sx), maxX = Math.max(a.sx, b.sx, c.sx, e.sx), minY = Math.min(a.sy, b.sy, c.sy, e.sy), maxY = Math.max(a.sy, b.sy, c.sy, e.sy), st = 7 * this.zoom;
+    ctx.strokeStyle = 'rgba(226,182,46,0.85)'; ctx.lineWidth = st * 0.5;
+    for (let k = minX - (maxY - minY); k < maxX + st; k += st) { ctx.beginPath(); ctx.moveTo(k, maxY); ctx.lineTo(k + (maxY - minY), minY); ctx.stroke(); }
+    ctx.restore();
+  }
+
+  /** A word painted flat on the floor: { text, x, z, axis: 'x' (reads along +x, wall at −z) | 'z' (reads along −z, wall at −x), size (tiles), color }. */
+  _floorText(ctx, L) {
+    if (!this.visible(L.x, L.z, 4)) return;
+    const o = this.P(L.x, L.z), k = 1 / 100;                         // draw at 100 px per tile, then map onto the floor
+    const ux = L.axis === 'x' ? this.P(L.x + 1, L.z) : this.P(L.x, L.z - 1), vx = L.axis === 'x' ? this.P(L.x, L.z + 1) : this.P(L.x + 1, L.z);
+    ctx.save();
+    ctx.transform((ux.sx - o.sx) * k, (ux.sy - o.sy) * k, (vx.sx - o.sx) * k, (vx.sy - o.sy) * k, o.sx, o.sy);
+    ctx.font = `800 ${Math.round(L.size * 100)}px "Barlow Condensed", system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    try { ctx.letterSpacing = `${Math.round(L.size * 12)}px`; } catch { /* older canvas */ }
+    const text = String(L.text).toUpperCase();
+    if (L.maxW) { const w = ctx.measureText(text).width; if (w > L.maxW * 100) { const k2 = L.maxW * 100 / w; ctx.scale(k2, k2); } }   // long names shrink to fit their bay
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillText(text, 3, 3);
+    ctx.fillStyle = hexA(L.color || '#e2b62e', 0.82); ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+
   scorch(x, z, r) { this.decals.push({ x, z, r }); if (this.decals.length > 400) this.decals.shift(); }
 
   // ---------- one frame ----------
@@ -114,9 +196,11 @@ export class View {
     this._ground(ctx, map);
     const P = (x, z, y) => this.P(x, z, y);
     this.fx.drawGround?.(ctx, P, this.zoom);
+    this.underlay?.(ctx, P, t);           // a screen's own floor marks (the hangar's bay rings)
 
     // markers on the ground: objectives, extraction, artillery circles, pickups
     this._markers(ctx, S, t);
+    drawBossMarks(ctx, this, S, t);       // boss wind-ups: the claw sweep and charge lane fill before they land
 
     const items = [];
     const mechPts = S.mechs.map(m => { const p = lerp(m); return { m, p, s: this.P(p.x, p.z, (p.y || 0) + 0.4) }; });
@@ -153,7 +237,8 @@ export class View {
 
   _lot(ctx, l, depth, mechPts, dt) {
     const params = l.params || {};
-    const sp = this.sprites.building(l.recipe || 'fuel-tanks', params, l.stage);
+    // props that face a way (forklifts, crew, the parked dropship) bake per screen direction; buildings per wreck stage
+    const sp = l.face != null ? this.sprites.facing(l.recipe, params, l.face) : this.sprites.building(l.recipe || 'fuel-tanks', params, l.stage);
     // fade when it stands in front of a mech and covers it on screen
     let want = 1;
     for (const q of mechPts) {
@@ -179,6 +264,7 @@ export class View {
   }
 
   _enemy(ctx, S, e, p, t) {
+    if (e.parts) return drawBoss(ctx, this, S, e, p, t);    // part-breakable bosses (render/boss-art.js)
     const K = S.kinds[e.kind];
     const sc = this.zoom / this.sprites.scale;
     const dir = dirOfHeading(e.anim === 'fire' || e.anim === 'aim' ? e.aim ?? e.face : e.face, DIRS, 0);
@@ -224,8 +310,10 @@ export class View {
 
   _mech(ctx, m, p, t) {
     const q = this.P(p.x, p.z, p.y || 0), g = this.P(p.x, p.z, 0);
+    if (m.team === 'enemy' && drawEnemyMech(ctx, this, m, p, t, true)) return;   // a rival ace dropping in
     if (this.mechDrawer) this.mechDrawer(ctx, m, g.sx, g.sy, this.zoom, this.night * UNIT_NIGHT, t, p.y || 0);
     else { ctx.fillStyle = '#9aa4b4'; ctx.fillRect(q.sx - 8, q.sy - 40, 16, 40); }
+    if (m.team === 'enemy') { drawEnemyMech(ctx, this, m, p, t, false); return; }
     if (m.down) { ctx.save(); ctx.fillStyle = '#ff5a3a'; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 6); ctx.beginPath(); ctx.arc(q.sx, q.sy - 0.9 * PX_PER_HEIGHT * this.zoom, 6, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
   }
 
@@ -255,7 +343,7 @@ export class View {
     for (const p of S.pickups) {
       if (p.owner !== S.localPid) continue;
       const q = this.P(p.x, p.z, 0.08 + Math.sin(t * 4 + p.x) * 0.03);
-      const col = p.part ? '#c46bff' : p.mat === 'exotic' ? '#ff9a2e' : p.mat === 'alloy' ? '#4aa8ff' : '#c9ced6';
+      const col = p.part ? '#c46bff' : p.mat === 'chitin' ? '#a8ff2e' : p.mat === 'exotic' ? '#ff9a2e' : p.mat === 'alloy' ? '#4aa8ff' : '#c9ced6';
       ctx.save(); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 8; ctx.beginPath();
       const s = (p.part ? 6 : 4) * this.zoom * 0.5; ctx.moveTo(q.sx, q.sy - s); ctx.lineTo(q.sx + s, q.sy); ctx.lineTo(q.sx, q.sy + s); ctx.lineTo(q.sx - s, q.sy); ctx.fill(); ctx.restore();
     }
@@ -311,6 +399,9 @@ const UNIT_NIGHT = 0.5;
 
 export const SHOT_COLOURS = { kinetic: '#ffd27a', energy: '#7fe8ff', explosive: '#ffb35a', fire: '#ff8a3a', electric: '#b49bff' };
 export const CRIT_COLOURS = ['#f2f4f8', '#ffe14a', '#ff9a2e', '#ff3b3b', '#ff5adf'];
+
+/** '#rrggbb' + alpha → rgba(). */
+function hexA(h, a) { const v = parseInt(h.slice(1), 16); return `rgba(${(v >> 16) & 255},${(v >> 8) & 255},${v & 255},${a})`; }
 
 function mixHex(a, b, t) {
   const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);

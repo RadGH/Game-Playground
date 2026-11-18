@@ -131,7 +131,16 @@ export class View {
       items.push({ d: p.x + p.z, draw: () => this._enemy(ctx, S, e, p, t) });
     }
     for (const d of S.deployed) items.push({ d: d.x + d.z, draw: () => this._deployed(ctx, d, t) });
-    for (const q of mechPts) items.push({ d: q.p.x + q.p.z + 0.01, draw: () => this._mech(ctx, q.m, q.p, t) });
+    // the drop-in: the dropship comes down over the start with your frame under it, lets go, and climbs away
+    let dropAlt = 0;
+    if (S.phase === 'drop' && S.def.drop) {
+      const k = 1 - Math.max(0, S.phaseT) / S.def.drop, st = S.def.start[0];      // 0 → 1 over the drop
+      const shipY = k < 0.55 ? 3.6 - k / 0.55 * 2.0 : k < 0.7 ? 1.6 : 1.6 + (k - 0.7) * 12;
+      dropAlt = k < 0.6 ? shipY - 0.75 : 0.85 * (1 - ((k - 0.6) / 0.4) ** 2);       // let go at 0.6, lands as the drop ends
+      items.push({ d: st.x + st.z + 50, draw: () => this._dropship(ctx, st, shipY, t) });
+    }
+    this.dropAlt = dropAlt;
+    for (const q of mechPts) items.push({ d: q.p.x + q.p.z + 0.01, draw: () => this._mech(ctx, q.m, { ...q.p, y: (q.p.y || 0) + (q.m.pid === S.localPid ? dropAlt : 0) }, t) });
     items.sort((a, b) => a.d - b.d);
     for (const it of items) it.draw();
 
@@ -220,6 +229,15 @@ export class View {
     if (m.down) { ctx.save(); ctx.fillStyle = '#ff5a3a'; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 6); ctx.beginPath(); ctx.arc(q.sx, q.sy - 0.9 * PX_PER_HEIGHT * this.zoom, 6, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
   }
 
+  _dropship(ctx, st, y, t) {
+    const sp = this.sprites.facing('of-dropship', { cargo: 0 }, 5, 'hover', Math.floor(t * 8) % 4);
+    const g = this.P(st.x, st.z, 0); ctx.save(); ctx.globalAlpha = 0.3; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(g.sx, g.sy, 0.7 * TILE_W * this.zoom * 0.5, 0.7 * TILE_H * this.zoom * 0.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    if (!sp) return;
+    // the ship model hovers 1.1 tiles up inside its own picture; lift the whole picture so its belly is at y
+    const q = this.P(st.x, st.z, y - 1.1); composite(ctx, sp, q.sx, q.sy, this.night * UNIT_NIGHT, this.zoom / this.sprites.scale);
+    this.fx.light(st.x, st.z, 0.9, 0.05, '#3ff0ff', 0.5);
+  }
+
   _markers(ctx, S, t) {
     const pulse = 0.5 + 0.5 * Math.sin(t * 4);
     const ring = (x, z, r, color, alpha = 0.8, dash = null) => { const p = this.P(x, z); ctx.save(); ctx.strokeStyle = color; ctx.globalAlpha = alpha; ctx.lineWidth = 2; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.ellipse(p.sx, p.sy, r * TILE_W * 0.5 * this.zoom * Math.SQRT2, r * TILE_H * 0.5 * this.zoom * Math.SQRT2, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); };
@@ -252,7 +270,7 @@ export class View {
         const b = this.P(s.x - s.vx * 0.05, s.z - s.vz * 0.05, s.y ?? 0.4);
         ctx.strokeStyle = '#ffe2a8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
         ctx.fillStyle = '#ffb35a'; ctx.beginPath(); ctx.arc(b.sx, b.sy, 3, 0, Math.PI * 2); ctx.fill();
-        if (Math.random() < 0.5) this.fx.smoke(s.x, s.z, 1, { life: [0.4, 0.8], size: [3, 6], spread: 0.02, rise: 0.1, color: '#8a8a90' });
+        if (Math.random() < 0.18) this.fx.smoke(s.x, s.z, 1, { life: [0.3, 0.5], size: [2, 4], spread: 0.02, rise: 0.1, color: '#9a9aa0' });
         continue;
       }
       if (s.lob) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(a.sx, a.sy, s.team === 'enemy' ? 4 : 3.5, 0, Math.PI * 2); ctx.fill(); if (s.team === 'enemy' && s.tx != null) { const g = this.P(s.tx, s.tz); ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = 'rgba(255,90,50,0.6)'; ctx.beginPath(); ctx.ellipse(g.sx, g.sy, (s.splash || 0.4) * TILE_W * 0.7 * this.zoom, (s.splash || 0.4) * TILE_H * 0.7 * this.zoom, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } continue; }

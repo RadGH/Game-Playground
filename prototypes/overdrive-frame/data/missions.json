@@ -2,7 +2,7 @@
   "_doc": "Missions. map = citymap.js options (seed + district). waves: at (s after drop), kind, count, from ('edge' = the district's road ends, 'nest', or {x,z}), spread, every (repeat), until, elite (chance). objectives: kill / killAll / destroy (lots by index into the generated map's biggest lots of a recipe: pickLots) / survive / reach. optional objectives raise the grade. par.time = the time an A-grade run takes. pay = base pay. tier = loot tier (1 early … 5 late). length = 'short' 4-8 min | 'mid' 8-15 | 'long' 15+. comms = lines said in-world (who + text + when). night = time of day, 0 noon … 1 deep night.",
   "missions": [
     {
-      "id": "m01-drop-zone", "name": "Drop Zone", "length": "short", "night": 0.7, "tier": 1, "pay": 4200, "payPerScore": 6,
+      "id": "m01-drop-zone", "name": "Drop Zone", "length": "short", "night": 0.7, "drop": 4.5, "tier": 1, "pay": 4200, "payPerScore": 6,
       "map": { "seed": 1101, "district": "downtown", "w": 40, "h": 40 },
       "brief": "The swarm has broken into the Glasswell business district. Drop in, clear the streets, get out.",
       "waves": [
@@ -27,7 +27,7 @@
       ]
     },
     {
-      "id": "m02-fuel-line", "name": "Fuel Line", "length": "short", "night": 0.1, "tier": 1, "pay": 5200, "payPerScore": 5,
+      "id": "m02-fuel-line", "name": "Fuel Line", "length": "short", "night": 0.1, "drop": 4.5, "tier": 1, "pay": 5200, "payPerScore": 5,
       "map": { "seed": 2207, "district": "industrial", "w": 40, "h": 40 },
       "brief": "A rival company is pumping our refineries dry. Burn their three tank farms before the convoy leaves.",
       "waves": [
@@ -51,7 +51,7 @@
       ]
     },
     {
-      "id": "m03-hold-the-line", "name": "Hold the Line", "length": "mid", "night": 0.45, "tier": 2, "pay": 8800, "payPerScore": 5,
+      "id": "m03-hold-the-line", "name": "Hold the Line", "length": "mid", "night": 0.45, "drop": 4.5, "tier": 2, "pay": 8800, "payPerScore": 5,
       "map": { "seed": 3319, "district": "residential", "w": 44, "h": 44 },
       "brief": "Evacuation trains are leaving the Kettle Row station. Keep the swarm off it until the last one is out.",
       "waves": [

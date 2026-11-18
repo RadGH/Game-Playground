@@ -14,8 +14,16 @@ export const ANIM_FRAMES = { walk: 6, run: 6, drive: 2, fly: 4, hover: 4, attack
 export class Sprites {
   constructor({ scale = 2.5 } = {}) {
     this.baker = new Baker({ scale }); this.map = new Map(); this.queue = []; this.queued = new Set(); this.baked = 0; this.failed = 0;
+    this.lights = true;     // false on daytime missions: no night-light layer is baked (about half the work per picture)
   }
   get scale() { return this.baker.scale; }
+  /** Day + lights, or day only when lights are off (an empty lights layer, same shape). */
+  _pair(g, opts) {
+    if (this.lights) return this.baker.bakePair(g, opts);
+    const d = this.baker.bake(g, { ...opts, layer: 'day' });
+    return { day: d.canvas, lights: EMPTY, w: d.w, h: d.h, ax: d.ax, ay: d.ay };
+  }
+  get lk() { return this.lights ? 'n' : 'd'; }
   has(id) { return !!RECIPES[id]; }
   recipe(id) { return RECIPES[id]; }
 
@@ -25,12 +33,18 @@ export class Sprites {
     return null;
   }
 
-  /** A building (any wreck stage 0..3) for map turn 0. */
+  /** A building (any wreck stage 0..3) for map turn 0. No baked smoke: the game draws its own, live. */
+  buildingKey(id, params, stage) { const p = { ...params, damage: stage, smoke: 0 }; delete p.rot; return `b|${this.lk}|${id}|${stable(p)}|${params?.rot || 0}`; }
   building(id, params, stage = 0, urgent = false) {
     if (!RECIPES[id]) return null;
-    const p = { ...params, damage: stage }; delete p.rot;
-    return this._get(`b|${id}|${stable(p)}|${params?.rot || 0}`, () => this.baker.bakePair(build(id, p), { rot: params?.rot || 0 }), urgent);
+    const p = { ...params, damage: stage, smoke: 0 }; delete p.rot;
+    const got = this._get(this.buildingKey(id, params, stage), () => this._pair(build(id, p), { rot: params?.rot || 0 }), urgent);
+    if (got) return got;
+    // not baked yet: show the nearest stage that is (a hit building keeps its old look a moment instead of hitching)
+    for (const s of [stage - 1, stage - 2, stage - 3, stage + 1]) { if (s < 0 || s > 3) continue; const q = this.map.get(this.buildingKey(id, params, s)); if (q && !q.failed) return q; }
+    return null;
   }
+  hasKey(key) { return this.map.has(key); }
 
   /** Which animation names a recipe really has (falls back to the closest it offers). */
   animOf(id, want) {
@@ -46,16 +60,16 @@ export class Sprites {
   facing(id, params, dir, anim = null, frame = 0, urgent = false) {
     const r = RECIPES[id]; if (!r) return null;
     const n = r.dirs || DIRS, d = Math.round(dir * n / DIRS) % n;
-    const key = `f|${id}|${stable(params)}|${d}|${anim}|${frame}`;
+    const key = `f|${this.lk}|${id}|${stable(params)}|${d}|${anim}|${frame}`;
     const got = this._get(key, () => {
       const g = build(id, params), h = headingOfDir(d, n, 0);
       if (anim && g.userData.pose) g.userData.pose(anim, frame / this.frames(id, anim), h); else g.userData.face?.(h);
-      return this.baker.bakePair(g, { rot: 0 });
+      return this._pair(g, { rot: 0 });
     }, urgent);
     if (got) return got;
     // not ready yet: any frame of the same animation and facing, then any facing at all
-    for (let f = 0; f < 8; f++) { const s = this.map.get(`f|${id}|${stable(params)}|${d}|${anim}|${f}`); if (s && !s.failed) return s; }
-    for (let k = 1; k < n; k++) for (const dd of [(d + k) % n, (d - k + n) % n]) { const s = this.map.get(`f|${id}|${stable(params)}|${dd}|${anim}|0`); if (s && !s.failed) return s; }
+    for (let f = 0; f < 8; f++) { const s = this.map.get(`f|${this.lk}|${id}|${stable(params)}|${d}|${anim}|${f}`); if (s && !s.failed) return s; }
+    for (let k = 1; k < n; k++) for (const dd of [(d + k) % n, (d - k + n) % n]) { const s = this.map.get(`f|${this.lk}|${id}|${stable(params)}|${dd}|${anim}|0`); if (s && !s.failed) return s; }
     return null;
   }
 
@@ -84,4 +98,5 @@ export class Sprites {
     return this.queue.length;
   }
 }
+const EMPTY = (() => { try { const c = document.createElement('canvas'); c.width = c.height = 1; return c; } catch { return null; } })();
 export const stable = o => JSON.stringify(Object.keys(o || {}).sort().map(k => [k, o[k]]));

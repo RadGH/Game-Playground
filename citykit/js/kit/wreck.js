@@ -192,7 +192,7 @@ function uvMaps(geo) {
  * Turn a finished recipe model into damage stage `stage` (0..3). Mutates and returns `root`.
  * opts: size [w, d] (the lot, tiles; nothing is added outside ±size/2), style (for rubble colours).
  */
-export function wreck(root, stage, seed = 1, { size = null, style = 'chrome' } = {}) {
+export function wreck(root, stage, seed = 1, { size = null, style = 'chrome', smoke: withSmoke = true } = {}) {
   stage = clamp(Math.round(stage || 0), 0, 3);
   if (!stage) return root;
   const R = rng(seed * 7919 + stage * 131 + 17);
@@ -469,7 +469,7 @@ export function wreck(root, stage, seed = 1, { size = null, style = 'chrome' } =
       }
     });
   }
-  if (stage === 2 && blastC) smoke(clamp(blasts[0].x, -lim.x, lim.x), T.max.y, clamp(blasts[0].z, -lim.z, lim.z), clamp(blasts[0].rh * 0.32, 0.05, 0.22));
+  if (stage === 2 && blastC && withSmoke) smoke(clamp(blasts[0].x, -lim.x, lim.x), T.max.y, clamp(blasts[0].z, -lim.z, lim.z), clamp(blasts[0].rh * 0.32, 0.05, 0.22));
 
   // ---- soot, smashed windows and windows on fire on the walls left standing (faces the camera sees first: +x, +z)
   const faces = shuffle(sideFaces.filter(sf => sf.root.y > GROUND), R).sort((a, b) => (b.sg > 0 ? 1 : 0) - (a.sg > 0 ? 1 : 0) || 0);

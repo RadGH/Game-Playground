@@ -50,7 +50,7 @@ const game = {
     return new Promise(resolve => {
       play?.dispose();
       const hud = new Hud(stage, { comms: mission.comms, speakers: SPEAKERS(sprites, mechArt, build), menu: screens.pauseMenu });
-      play = new Play({ root: stage, mission, build, P, kinds: KINDS, T, sprites, mechDrawer: mechArt.draw, hud, pilotName: save.callsign, night: mission.night ?? 0.72,
+      play = new Play({ root: stage, mission, build, P, kinds: KINDS, T, sprites, mechArt, mechDrawer: mechArt.draw, hud, pilotName: save.callsign, night: mission.night ?? 0.72,
         onEnd: (result, S) => { const p = play; resolve({ result, S, mission, build }); setTimeout(() => { if (play === p) { play.dispose(); play = null; } }, 0); } });
       // the upper body plays its recoil when a weapon fires
       const fx = play.fxOf; play.fxOf = (ev, S) => { if (ev.type === 'fire' && ev.slot != null) mechArt.fired(ev.id, ev.slot); fx(ev, S); };

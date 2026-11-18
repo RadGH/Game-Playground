@@ -232,7 +232,7 @@ export function build(id, params = {}) {
   p.R = rng(p.seed * 9973 + id.length);
   const g = r.build(p);
   // wreck stages are a post-process on the finished model, so every building gets them without its own code
-  if (common.length && p.damage > 0) wreck(g, Math.round(p.damage), p.seed, { size: r.size, style: STYLES[p.style] ? p.style : 'concrete' });
+  if (common.length && p.damage > 0) wreck(g, Math.round(p.damage), p.seed, { size: r.size, style: STYLES[p.style] ? p.style : 'concrete', smoke: p.smoke !== 0 });   // smoke: 0 = no baked smoke (a game draws its own, live)
   g.userData.recipe = id; g.userData.params = { ...p, R: undefined };
   return g;
 }

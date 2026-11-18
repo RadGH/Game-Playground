@@ -67,7 +67,9 @@ export class Play {
         this.prev.clear();
         for (const m of this.S.mechs) this.prev.set(m.id, [m.x, m.z, m.y]);
         for (const e of this.S.enemies) if (!e.dead) this.prev.set(e.id, [e.x, e.z, e.flying || 0]);
+        const wasDrop = this.S.phase === 'drop';
         const ev = stepMission(this.S, { [this.pid]: inp }, STEP);
+        if (wasDrop && this.S.phase !== 'drop') ev.push({ type: 'land', id: this.mech.id, x: this.mech.x, z: this.mech.z, hard: true });
         for (const e of ev) { this.fxOf(e, this.S); this.hud?.onEvent(e, this.S); }
         this.controls.consume();
         this.acc -= STEP; steps++;
@@ -80,11 +82,44 @@ export class Play {
     const me = this.lerp(this.mech);
     const ax = this.lastInput?.ax ?? me.x, az = this.lastInput?.az ?? me.z;
     this.view.follow(me.x, me.z, ax, az, dt);
+    this._feed();
     this.sprites.work(this.paused ? 12 : 4);
     this.view.draw(this.S, this.lerp, this.mech, dt, this.t);
     this.hud?.frame(this.S, this.mech, dt, this.lastInput);
     if (this.S.result && !this.ended) { this.ended = true; setTimeout(() => this.onEnd?.(this.S.result, this.S), this.S.result.won ? 2600 : 2200); }
   };
+
+  /** Background baking while you play (owner report: "lag when attacking buildings for the first time"): every third
+   *  frame, one picture the fight will soon need — the damaged looks of the buildings nearest your frame first, then
+   *  buildings further out, then the enemies of later waves. A hit building keeps its old look until its new one is
+   *  ready (sprites.building falls back), so nothing ever bakes in the middle of a hit. */
+  _feed() {
+    this._feedN = (this._feedN || 0) + 1;
+    // first: the frame's own poses not baked at load (boost, dash, hover, recoil) — one per frame, they're needed soonest
+    this._mechRest ||= [...this.mechArt.prebakeSteps(this.build, 'rest')];
+    if (this._mechRest.length) {
+      // during the drop-in (you can't move yet) bake as much as fits in a frame; after it, one every fourth frame
+      const t0 = performance.now(), dropping = this.S.phase === 'drop';
+      if (!dropping && this._feedN % 4) return;
+      do { try { this._mechRest.shift()(); } catch (e) { console.warn(e); } } while (dropping && this._mechRest.length && performance.now() - t0 < 30);
+      return;
+    }
+    if (this._feedN % 3 || this.sprites.queue.length > 1) return;
+    if (!this._todo || this._feedN % 90 === 0) {
+      const m = this.mech, lots = this.S.world.lots.filter(l => l.recipe).map(l => [Math.hypot(l.x + l.w / 2 - m.x, l.z + l.d / 2 - m.z), l]).sort((a, b) => a[0] - b[0]);
+      const todo = [];
+      const add = (maxD, st) => { for (const [d, l] of lots) if (d < maxD && l.stage <= st && !this.sprites.hasKey(this.sprites.buildingKey(l.recipe, l.params, st))) todo.push([l, st]); };
+      add(18, 0); add(9, 1); add(9, 2); add(9, 3); add(16, 1); add(99, 0); add(16, 2);
+      for (const w of this.def.waves) { const K = this.kinds[w.kind]; const walk = this.sprites.animOf(K.recipe, 'walk'); for (let d = 0; d < 16; d++) for (let f = 0; f < this.sprites.frames(K.recipe, walk); f++) todo.push([null, 0, K.recipe, walk, d, f]); }
+      this._todo = todo;
+    }
+    while (this._todo.length) {
+      const [l, st, recipe, anim, d, f] = this._todo.shift();
+      if (l) { if (l.stage > st || this.sprites.hasKey(this.sprites.buildingKey(l.recipe, l.params, st))) continue; this.sprites.building(l.recipe, l.params, st); return; }
+      if (this.sprites.facing(recipe, { seed: 1 }, d, anim, f)) continue;
+      return;
+    }
+  }
 
   /** The state for Claude's game-eye and the tests. */
   state() {

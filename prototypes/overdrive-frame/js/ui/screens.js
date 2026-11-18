@@ -165,9 +165,9 @@ export class Screens {
         if (!off) { off = document.createElement('canvas'); off.width = 300; off.height = 320; composeMech(off.getContext('2d'), g.mechArt.layersFor(g.buildOf(job.maker)), 6, 6, 0, 'maker', 0, { x: 150, y: 290, zoom: 1, shadow: false }); this._previews.set(job.key, off); }
         if (job.cv.isConnected) drawFit(job.cv, off, null, 0.04);
       } catch (e) { console.warn(e); }
-      this._previewQ.shift(); if (this._previewQ.length) setTimeout(() => requestAnimationFrame(next), 16);
+      this._previewQ.shift(); if (this._previewQ.length) setTimeout(next, 30);
     };
-    setTimeout(() => requestAnimationFrame(next), 60);
+    setTimeout(next, 60);
   }
 
   _frames(row, stats) {
@@ -210,15 +210,20 @@ export class Screens {
     // the work: the frame's pictures, then the district's buildings, then each enemy kind's walk + death
     const def = buildMissionDef(m);
     const jobs = [...g.mechArt.prebakeSteps(build)];
-    const recipes = new Map(); for (const l of def.map.lots) { const k = l.recipe + '|' + l.params.floors + '|' + l.params.style + '|' + (l.params.seed % 3) + '|' + l.params.rot; if (!recipes.has(k)) recipes.set(k, l); }
-    for (const l of recipes.values()) jobs.push(() => g.sprites.building(l.recipe, l.params, 0, true));
-    for (const k of new Set(m.waves.map(w => w.kind))) {
+    // only what the first minute needs: the buildings round the drop point and the first waves' enemies — the rest
+    // bakes in the background while you play (owner report: "loading screen takes a while"). Daytime: no night lights.
+    g.sprites.lights = (m.night ?? 0.72) >= 0.15;
+    const st0 = def.map.start;
+    for (const l of def.map.lots) if (Math.hypot(l.x + l.w / 2 - st0.x, l.z + l.d / 2 - st0.z) < 11) jobs.push(() => g.sprites.building(l.recipe, l.params, 0, true));
+    for (const k of new Set(m.waves.filter(w => w.at < 30).map(w => w.kind))) {
       const K = g.KINDS[k], walk = g.sprites.animOf(K.recipe, 'walk'), die = g.sprites.animOf(K.recipe, 'die');
       for (let d = 0; d < 16; d++) {
         for (let f = 0; f < g.sprites.frames(K.recipe, walk); f++) jobs.push(() => g.sprites.facing(K.recipe, { seed: 1 }, d, walk, f, true));
         if (die) jobs.push(() => g.sprites.facing(K.recipe, { seed: 1 }, d, die, g.sprites.frames(K.recipe, die) - 1, true));
       }
     }
+    for (let f = 0; f < 4; f++) jobs.push(() => g.sprites.facing('of-dropship', { cargo: 0 }, 5, 'hover', f, true));
+    for (const sp of Object.values(SPEAKER_INFO)) jobs.push(() => g.sprites.icon(sp.recipe, sp.params || {}, sp.dir));
     const total = jobs.length; let done = 0, t = 0;
     await new Promise(res => {
       const tick = () => {
@@ -226,7 +231,7 @@ export class Screens {
         while (done < total && performance.now() - t0 < 14) { try { jobs[done](); } catch (e) { console.warn(e); } done++; }
         g.sprites.work(10);
         t += 1 / 60;
-        const shipSp = g.sprites.facing('of-dropship', { cargo: 1 }, 4, 'hover', Math.floor(t * 8) % 4, true);
+        const shipSp = g.sprites.facing('of-dropship', { cargo: 0 }, 5, 'hover', Math.floor(t * 8) % 4, true);   // the same pictures the drop-in uses
         sctx.clearRect(0, 0, ship.width, ship.height);
         if (shipSp) { const k = Math.min(ship.width / shipSp.w, ship.height / shipSp.h) * 0.9; sctx.drawImage(shipSp.day, (ship.width - shipSp.w * k) / 2, (ship.height - shipSp.h * k) / 2 + Math.sin(t * 2) * 4, shipSp.w * k, shipSp.h * k); sctx.globalCompositeOperation = 'lighter'; sctx.drawImage(shipSp.lights, (ship.width - shipSp.w * k) / 2, (ship.height - shipSp.h * k) / 2 + Math.sin(t * 2) * 4, shipSp.w * k, shipSp.h * k); sctx.globalCompositeOperation = 'source-over'; }
         const queued = g.sprites.queue.length;

@@ -32,6 +32,7 @@ export function createMission(def, { kinds, T, players = [], seed = def.seed || 
     world, grid: new Grid(world.w, world.h, 1), mechs: [], enemies: [], byId: new Map(), shots: [], strikes: [], delayed: [],
     pickups: [], deployed: [], events: [], nextId: 1, waveDone: new Set(), objectives: [], stats: { kills: 0, score: 0, structures: 0, collateral: 0 },
     revives: 0, checkpoint: null, result: null, flow: null, flowT: 0,
+    gravity: def.gravity ?? 1,     // round 5: share of normal gravity (the moon is 0.4) — mech jumps/hover + lobbed shots
   };
   S.flow = makeFlow(world);
   // players drop in at the start points
@@ -290,6 +291,9 @@ function stepDeployed(S, dt) {
 function stepShots(S, dt) {
   const T = S.T, keep = [];
   for (const s of S.shots) {
+    // low gravity (round 5): a lobbed shot keeps its arc's shape and landing spot but hangs in the air longer —
+    // the whole flight is slowed by sqrt(gravity), once, when it is first seen (so snapshots carry its real speed)
+    if (s.lob && S.gravity !== 1 && !s.gDone) { const k = Math.sqrt(S.gravity); s.vx *= k; s.vz *= k; s.vy *= k; s.g *= S.gravity; s.life /= k; s.gDone = true; }
     s.age += dt;
     if (S.versus && s.team !== 'enemy') useGrid(S, s.team);                            // versus: this team's targets
     if (s.target && !s.vertical) {                    // homing
@@ -394,7 +398,10 @@ function stepObjectives(S) {
       else if (S.phase !== 'drop' && o.progress >= o.goal) { o.done = true; S.events.push({ type: 'objective', id: o.id, label: o.label }); }
       continue;
     }
-    if (o.type === 'survive') o.progress = Math.min(o.time, S.time - (o.t0 ?? (S.def.drop ?? 3)));   // t0: a later stage's start
+    if (o.type === 'survive' && o.r) {        // round 5: a held zone (the moon's landing pad) — the clock only runs while a standing frame is in it
+      o.held = S.phase !== 'drop' && S.mechs.some(m => !m.down && m.team !== 'enemy' && Math.hypot(m.x - o.x, m.z - o.z) < o.r);
+      o.progress = Math.min(o.time, o.progress + (o.held ? S.time - (o.lastT ?? S.time) : 0)); o.lastT = S.time;
+    } else if (o.type === 'survive') o.progress = Math.min(o.time, S.time - (o.t0 ?? (S.def.drop ?? 3)));   // t0: a later stage's start
     if (o.type === 'reach') o.progress = S.mechs.some(m => !m.down && m.team !== 'enemy' && Math.hypot(m.x - o.x, m.z - o.z) < o.r) ? 1 : 0;
     let met;
     if (o.type === 'killAll') {
@@ -423,7 +430,7 @@ export function stepMission(S, inputs, dt) {
   for (const a of S.mechs) if (a.team === 'enemy' && !a.dead) S.grid.add(a);   // rival aces: player shots find them like any enemy
 
   if (S.phase === 'drop') { S.phaseT -= dt; if (S.phaseT <= 0) { S.phase = 'fight'; S.events.push({ type: 'phase', phase: 'fight' }); } }
-  const worldApi = { groundAt: (x, z) => groundAt(S.world, x, z), pushOut: (b, r) => pushOut(S.world, b, r) };
+  const worldApi = { groundAt: (x, z) => groundAt(S.world, x, z), pushOut: (b, r) => pushOut(S.world, b, r), gravity: S.gravity };
   if (S.players.some(p => p.bot)) { inputs = { ...inputs }; botInputs(S, inputs, dt); }   // bot teammates (sim/bots.js)
 
   for (const p of S.players) {

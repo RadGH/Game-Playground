@@ -4,7 +4,7 @@
   "rival": { "name": "Halden-Voss Security", "short": "Halden-Voss" },
   "districts": [
     { "id": "thornfield", "name": "Thornfield", "type": "residential", "x": 0, "y": 0, "held": "swarm", "story": "m08-long-fall", "after": ["m06-last-bus", "m07-ace"], "tier": 3 },
-    { "id": "crown", "name": "The Crown", "type": "downtown", "x": 1, "y": 0, "held": "swarm", "story": "m09-brood-queen", "after": ["m08-long-fall"], "tier": 3 },
+    { "id": "crown", "name": "The Crown", "type": "downtown", "x": 1, "y": 0, "held": "swarm", "story": "m09-brood-queen", "after": ["m08-long-fall"], "tier": 3, "more": [{ "story": "m11-quiet-dust", "after": ["m09-brood-queen"] }] },
     { "id": "foundry", "name": "Foundry Flats", "type": "industrial", "x": 2, "y": 0, "held": "army", "story": "m07-ace", "after": ["m04-cold-cargo"], "tier": 2 },
     { "id": "ashgrove", "name": "Ashgrove", "type": "residential", "x": 0, "y": 1, "held": "swarm", "story": "m06-last-bus", "after": ["m05-dead-air"], "tier": 2 },
     { "id": "spindle", "name": "Spindle Quarter", "type": "downtown", "x": 1, "y": 1, "held": "both", "story": "m05-dead-air", "after": ["m03-hold-the-line", "m04-cold-cargo"], "afterAny": true, "tier": 2, "more": [{ "story": "m12-long-night", "after": ["m09-brood-queen"] }] },

@@ -10,7 +10,7 @@ import { TILE_W } from '../../../../citykit/js/iso.js';
 import { aceSpeaker } from './speakers.js';
 
 /** Mission comms lines can wait for these sim events (sim/boss.js, sim/ace.js); a line may narrow with part / phase / ace. */
-const EVENT_COMMS = new Set(['boss', 'bossPart', 'bossOpen', 'bossPhase', 'bossDown', 'aceIn', 'aceDown', 'stage', 'checkpoint']);   // stage / checkpoint: long missions (sim/stages.js)
+const EVENT_COMMS = new Set(['boss', 'bossPart', 'bossOpen', 'bossPhase', 'bossDown', 'aceIn', 'aceDown', 'stage', 'checkpoint', 'objective']);   // stage / checkpoint: long missions (sim/stages.js); objective: a line when one is done (c.objective = its id)
 
 const SLOT_NAMES = ['Left arm', 'Right arm', 'Left shoulder', 'Right shoulder'];
 const SLOT_KEYS = ['fireL', 'fireR', 'fireSL', 'fireSR'];
@@ -95,7 +95,7 @@ export class Hud {
     for (const c of this.commsLines || []) {
       if (c.event !== name || this.saidAt.has(c)) continue;
       if (c.part && c.part !== ev?.part) continue; if (c.phase != null && c.phase !== ev?.phase) continue; if (c.ace && c.ace !== ev?.ace) continue;
-      if (c.stage != null && c.stage !== ev?.stage) continue; if (c.again != null && !!c.again !== !!ev?.again) continue;
+      if (c.stage != null && c.stage !== ev?.stage) continue; if (c.again != null && !!c.again !== !!ev?.again) continue; if (c.objective && c.objective !== ev?.id) continue;
       this.saidAt.add(c); this.say(c.who, c.text);
     }
   }

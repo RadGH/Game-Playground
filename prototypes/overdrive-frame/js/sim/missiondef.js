@@ -23,6 +23,7 @@ export function buildMissionDef(m, opts = {}) {
     const r = { ...o };
     if (o.pickLots) r.lots = pick(o.pickLots);
     if (o.type === 'keepLots') r.lots = pick({ recipe: o.recipe, count: o.count || 1 });
+    if (o.zone === 'start') { r.x = map.start.x; r.z = map.start.z; r.r = o.r || 3; }   // round 5: hold the landing pad (survive in a zone)
     return r;
   });
   // a long mission (round 5): stage 1 is the mission's own objectives + waves; `stages` names it and adds the rest
@@ -36,5 +37,6 @@ export function buildMissionDef(m, opts = {}) {
     par: m.par || {}, pay: m.pay, payPerScore: m.payPerScore, tier: m.tier || 1, comms: m.comms || [], collateral, length: m.length,
     versus: m.versus || null,                                              // versus (sim/versus.js): { mode, wins }
     stages, allWaves: stages ? stages.flatMap(s => s.waves) : (m.waves || []),
+    gravity: m.gravity ?? 1,       // round 5: the moon is 0.4 (sim/mech.js, lobbed shots in sim/mission.js)
   };
 }

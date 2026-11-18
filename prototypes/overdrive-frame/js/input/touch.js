@@ -15,6 +15,7 @@ export function installTouch(controls, root) {
       <button type="button" data-act="fireSL">Left pod</button><button type="button" data-act="fireSR">Right pod</button>
     </div>`;
   root.append(el);
+  controls.device = 'touch';             // hints follow the device: no keyboard letters on a phone
   const stick = (node, set) => {
     let id = null, ox = 0, oy = 0; const knob = node.querySelector('i'), R = 56;
     node.addEventListener('pointerdown', e => { id = e.pointerId; node.setPointerCapture(id); const r = node.getBoundingClientRect(); ox = r.left + r.width / 2; oy = r.top + r.height / 2; move(e); e.preventDefault(); });

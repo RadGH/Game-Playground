@@ -149,6 +149,27 @@ export class Screens {
     tryDraw();
   }
 
+  /** A frame's picture for its card: baked once per build and kept, and only one per animation frame so the board
+   *  never freezes while the four are prepared. */
+  _preview(cv, maker) {
+    const g = this.g, key = JSON.stringify(g.buildOf(maker));
+    this._previews ||= new Map(); this._previewQ ||= [];
+    const done = this._previews.get(key);
+    if (done) { drawFit(cv, done, null, 0.04); return; }
+    this._previewQ.push({ cv, maker, key });
+    if (this._previewQ.length > 1) return;
+    const next = () => {
+      const job = this._previewQ[0]; if (!job) return;
+      try {
+        let off = this._previews.get(job.key);
+        if (!off) { off = document.createElement('canvas'); off.width = 300; off.height = 320; composeMech(off.getContext('2d'), g.mechArt.layersFor(g.buildOf(job.maker)), 6, 6, 0, 'maker', 0, { x: 150, y: 290, zoom: 1, shadow: false }); this._previews.set(job.key, off); }
+        if (job.cv.isConnected) drawFit(job.cv, off, null, 0.04);
+      } catch (e) { console.warn(e); }
+      this._previewQ.shift(); if (this._previewQ.length) setTimeout(() => requestAnimationFrame(next), 16);
+    };
+    setTimeout(() => requestAnimationFrame(next), 60);
+  }
+
   _frames(row, stats) {
     const g = this.g;
     const pick = maker => { g.save.frame = maker; g.saveNow(); this._frames(row, stats); };
@@ -157,7 +178,7 @@ export class Screens {
       const cv = h('canvas'); cv.width = 160; cv.height = 160; cv.setAttribute('aria-hidden', 'true');
       b.append(cv, h('span', 'of-frame-name', mk.short), h('small', null, mk.look === 'sleek' ? 'Fast, energy weapons' : mk.look === 'chunky' ? 'Heavy armour, big guns' : mk.look === 'rounded' ? 'Balanced, tough shell' : 'Cheap, scrappy, odd'));
       b.addEventListener('click', () => { click(); pick(mk.id); });
-      requestAnimationFrame(() => { try { const off = document.createElement('canvas'); off.width = 300; off.height = 320; composeMech(off.getContext('2d'), g.mechArt.layersFor(g.buildOf(mk.id)), 6, 6, 0, 'maker', 0, { x: 150, y: 290, zoom: 1, shadow: false }); drawFit(cv, off, null, 0.04); } catch (e) { console.warn(e); } });
+      this._preview(cv, mk.id);
       return b;
     }));
     const b = g.buildOf(g.save.frame), st = mechStats(b, g.P);

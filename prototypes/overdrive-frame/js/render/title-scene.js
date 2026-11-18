@@ -67,7 +67,7 @@ export class TitleScene {
   async render(build, w, h) {
     const kb = kitBuild(build);
     const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-    const W = Math.round(Math.min(2400, w * dpr)), H = Math.round(Math.min(1500, h * dpr));
+    const fit = Math.min(1, 1600 / (w * dpr), 1000 / (h * dpr)), W = Math.round(w * dpr * fit), H = Math.round(h * dpr * fit);   // a backdrop: 1600 × 1000 is plenty, keeps the one-off render quick
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     renderer.setSize(W, H, false); renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -165,6 +165,7 @@ export class TitleScene {
     if (on) { const gr = g.createRadialGradient(bx, by, 0, bx, by, 40); gr.addColorStop(0, 'rgba(255,170,60,0.9)'); gr.addColorStop(1, 'rgba(255,120,30,0)'); g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.beginPath(); g.arc(bx, by, 40, 0, Math.PI * 2); g.fill(); }
     g.restore();
     // a soft vignette so the menu reads over the picture
+    if (cw < ch) return;                    // portrait: the screen's own column shading does it
     const v = g.createLinearGradient(0, 0, cw * 0.55, 0); v.addColorStop(0, 'rgba(5,7,12,0.88)'); v.addColorStop(0.6, 'rgba(5,7,12,0.35)'); v.addColorStop(1, 'rgba(5,7,12,0)');
     g.fillStyle = v; g.fillRect(0, 0, cw, ch);
   }

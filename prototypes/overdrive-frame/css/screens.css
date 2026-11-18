@@ -100,8 +100,9 @@
 .of-res-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
 
 @media (max-width: 760px) {
-  .of-title-col { width: 100%; padding: calc(28px + var(--safe-t)) 20px calc(20px + var(--safe-b)); background: linear-gradient(180deg, rgba(5, 7, 12, 0.2), rgba(5, 7, 12, 0.85) 55%); justify-content: flex-end; }
-  .of-title-menu { width: 100%; }
+  .of-title-col { width: 100%; padding: calc(28px + var(--safe-t)) 20px calc(20px + var(--safe-b)); background: linear-gradient(180deg, rgba(5, 7, 12, 0.55), rgba(5, 7, 12, 0) 22%, rgba(5, 7, 12, 0) 48%, rgba(5, 7, 12, 0.9) 66%); }
+  .of-title-menu { width: 100%; margin-top: auto; }
+  .of-title-pilot { margin-top: 12px; }
   .of-board-body { grid-template-columns: 1fr; }
   .of-brief { padding: 16px; }
   .of-brief-cols { grid-template-columns: 1fr; }

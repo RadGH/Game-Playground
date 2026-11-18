@@ -5,6 +5,7 @@
 import { fmt, hp as hpFmt } from '../../../../shared/format.js';
 import { hintFor } from '../input/bindings.js';
 import { OVERLOAD } from '../sim/overload.js';
+import { MiniMap } from './minimap.js';
 import { energyMaxOf, heatMaxOf } from '../sim/mech.js';
 import { TILE_W } from '../../../../citykit/js/iso.js';
 import { aceSpeaker } from './speakers.js';
@@ -28,9 +29,12 @@ export class Hud {
       <div class="of-comms" aria-live="polite" hidden><canvas class="of-comms-face" width="96" height="96" aria-hidden="true"></canvas><div><b class="of-comms-who"></b><p class="of-comms-text"></p><canvas class="of-comms-wave" width="160" height="18" aria-hidden="true"></canvas></div></div>
       <div class="of-alert" hidden></div>
       <div class="of-hurt" aria-hidden="true"></div>
-      <button type="button" class="of-menu-btn" aria-label="Menu">☰</button>`;
+      <button type="button" class="of-menu-btn" aria-label="Menu">☰</button>
+      <button type="button" class="of-map-btn" aria-label="Mission map">Map</button>`;
     this.arcs = this.el.querySelector('.of-hud-arcs'); this.ax = this.arcs.getContext('2d');
     this.el.querySelector('.of-menu-btn').addEventListener('click', () => this.openMenu());
+    this.map = new MiniMap(this.el);                     // minimap + mission map (ui/minimap.js)
+    this.el.querySelector('.of-map-btn').addEventListener('click', () => this.map.toggle());
     this.commsQueue = []; this.commsT = 0; this.alertT = 0; this.saidAt = new Set();
   }
 
@@ -44,12 +48,13 @@ export class Hud {
     });
     this._keys();
   }
-  detach() { this.el.remove(); this.play = null; }
+  detach() { this.el.remove(); this.play = null; this.map?.toggle(false); }
 
   _keys() {
     const dev = this.play?.controls.device || 'keys', gl = this.play?.controls.glyphs || 'xbox';
     this.el.querySelectorAll('.of-w').forEach((d, i) => { d.querySelector('.of-w-key').textContent = hintFor(SLOT_KEYS[i], dev, gl); });
     this.el.querySelector('.of-menu-btn').dataset.key = hintFor('menu', dev, gl);
+    this.el.querySelector('.of-map-btn').dataset.key = dev === 'touch' ? '' : hintFor('map', dev, gl);
     this.el.querySelector('.of-od-key').textContent = dev === 'touch' ? '' : hintFor('overload', dev, gl);
     this._dev = dev;
   }
@@ -125,6 +130,8 @@ export class Hud {
 
   frame(S, m, dt, inp) {
     if (!this.play) return;
+    if (inp?.map && performance.now() - (this._mapAt || 0) > 300) { this._mapAt = performance.now(); this.map.toggle(); }   // a press can be seen by two frames between steps
+    this.map.frame(S, m, this.play.t || 0);
     if (this.play.controls.device !== this._dev) this._keys();
     // timed comms lines
     for (const c of this.commsLines || []) if (c.at != null && !this.saidAt.has(c) && S.time >= c.at) { this.saidAt.add(c); this.say(c.who, c.text); }

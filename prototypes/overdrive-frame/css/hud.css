@@ -136,3 +136,18 @@
   .of-boss-parts li i { height: 100%; }
   .of-boss-parts li.of-broken i { background: rgba(255, 255, 255, 0.12); }
 }
+
+/* minimap (wide screens, under the armour panel) + the mission map sheet (owner report 2026-11-18: no minimap) */
+.of-hud .of-map-btn { pointer-events: auto; position: absolute; top: calc(10px + var(--safe-t)); right: calc(62px + var(--safe-r)); min-width: 52px; height: 44px; padding: 0 10px; font: 600 14px var(--of-font); color: var(--of-text); background: rgba(12, 16, 24, 0.75); border: 1px solid var(--of-line-2); border-radius: var(--of-r); cursor: pointer; }
+.of-hud .of-map-btn::after { content: attr(data-key); position: absolute; right: -2px; bottom: -14px; font: 600 11px var(--of-num); color: var(--of-dim); }
+.of-minimap-hud { position: absolute; top: calc(118px + var(--safe-t)); left: calc(12px + var(--safe-l)); width: 180px; height: 120px; pointer-events: none; background: rgba(10, 14, 22, 0.85); border: 1px solid var(--of-line-2); border-left: 3px solid var(--of-cyan); }
+.of-mapsheet { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(4, 6, 10, 0.55); pointer-events: auto; z-index: 60; }
+.of-mapsheet[hidden] { display: none; }
+.of-mapsheet-card { width: min(940px, calc(100vw - 24px)); padding: 14px 16px; background: rgba(12, 16, 24, 0.94); border: 1px solid var(--of-line-2); border-top: 3px solid var(--of-cyan); border-radius: var(--of-r); display: grid; gap: 10px; }
+.of-mapsheet-card header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.of-mapsheet-card h2 { margin: 0; font: 600 14px var(--of-font); letter-spacing: 0.16em; text-transform: uppercase; color: var(--of-dim); }
+.of-mapsheet-card canvas { display: block; margin: 0 auto; }
+.of-map-key { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; color: var(--of-dim); }
+.of-map-key i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: var(--c); vertical-align: -1px; }
+.of-map-key i.of-ring { background: none; border: 2px solid var(--c); }
+@media (max-width: 760px) { .of-minimap-hud { display: none; } }

@@ -51,29 +51,29 @@
       ]
     },
     {
-      "id": "m03-hold-the-line", "name": "Hold the Line", "length": "mid", "night": 0.45, "drop": 4.5, "tier": 2, "pay": 8800, "payPerScore": 5,
+      "id": "m03-hold-the-line", "name": "Hold the Line", "length": "short", "night": 0.45, "drop": 4.5, "tier": 2, "pay": 8800, "payPerScore": 5,
       "map": { "seed": 3319, "district": "residential", "w": 44, "h": 44 },
       "brief": "Evacuation trains are leaving the Kettle Row station. Keep the swarm off it until the last one is out.",
       "waves": [
-        { "at": 3, "kind": "swarmer", "count": 50, "from": "edge", "every": 25, "until": 520, "spread": 2.5 },
-        { "at": 20, "kind": "leaper", "count": 6, "from": "edge", "every": 40, "until": 520 },
-        { "at": 60, "kind": "spitter", "count": 4, "from": "edge", "every": 45, "until": 520 },
-        { "at": 120, "kind": "brute", "count": 1, "from": "edge", "every": 60, "until": 520 },
-        { "at": 200, "kind": "bloater", "count": 2, "from": "edge" },
-        { "at": 300, "kind": "burrower", "count": 3, "from": "edge" },
-        { "at": 420, "kind": "swarmer", "count": 160, "from": "edge", "spread": 3.5, "elite": 0.05 },
-        { "at": 425, "kind": "brute", "count": 3, "from": "edge" }
+        { "at": 3, "kind": "swarmer", "count": 55, "from": "edge", "every": 20, "until": 230, "spread": 2.5 },
+        { "at": 15, "kind": "leaper", "count": 6, "from": "edge", "every": 30, "until": 230 },
+        { "at": 35, "kind": "spitter", "count": 4, "from": "edge", "every": 35, "until": 230 },
+        { "at": 60, "kind": "brute", "count": 1, "from": "edge", "every": 40, "until": 230 },
+        { "at": 90, "kind": "bloater", "count": 2, "from": "edge" },
+        { "at": 130, "kind": "burrower", "count": 3, "from": "edge" },
+        { "at": 185, "kind": "swarmer", "count": 160, "from": "edge", "spread": 3.5, "elite": 0.05 },
+        { "at": 190, "kind": "brute", "count": 3, "from": "edge" }
       ],
       "objectives": [
-        { "id": "hold", "type": "survive", "time": 540, "label": "Hold until the last train leaves" },
+        { "id": "hold", "type": "survive", "time": 240, "label": "Hold until the last train leaves" },
         { "id": "station", "type": "keepLots", "optional": true, "label": "Keep the station standing", "recipe": "res-block", "count": 1 }
       ],
-      "extract": true, "par": { "time": 560 },
+      "extract": true, "par": { "time": 270 },
       "comms": [
-        { "at": 0, "who": "handler", "text": "Nine minutes, Frame. The trains don't stop for anything." },
-        { "at": 199, "who": "handler", "text": "Swollen ones coming in. Don't let them reach you — pop them at range." },
-        { "at": 299, "who": "handler", "text": "Ground's moving under the station. Something's digging." },
-        { "at": 418, "who": "handler", "text": "Last train's boarding. This is everything they've got." }
+        { "at": 0, "who": "handler", "text": "Four minutes, Frame. The trains don't stop for anything." },
+        { "at": 89, "who": "handler", "text": "Swollen ones coming in. Don't let them reach you — pop them at range." },
+        { "at": 129, "who": "handler", "text": "Ground's moving under the station. Something's digging." },
+        { "at": 183, "who": "handler", "text": "Last train's boarding. This is everything they've got." }
       ]
     },    {
       "id": "m04-cold-cargo", "name": "Cold Cargo", "length": "short", "night": 0.85, "drop": 4.5, "tier": 2, "pay": 6400, "payPerScore": 5,

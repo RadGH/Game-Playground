@@ -29,7 +29,8 @@ import { Fx } from '../../../../citykit/js/world/fx.js';
 import { DIRS } from './sprites.js';
 import { drawBoss, drawBossMarks, drawEnemyMech } from './boss-art.js';
 import { drawMoonGround } from './moon-ground.js';   // round 5: the moon's dust, craters, mine and pads
-import { drawRoles } from './roles-art.js';          // round 5: bulwark domes, heal beams, flamer cones, spore clouds
+import { drawRoles } from './roles-art.js';
+import { objectiveTargets } from './targets.js';     // the mission's targets: edge arrows here, the minimap in ui/minimap.js          // round 5: bulwark domes, heal beams, flamer cones, spore clouds
 
 const C = {
   ground: '#1b1f27', groundNight: '#0c0f16', road: '#262a33', lane: '#c9b04a', walk: '#343944', plaza: '#2c313b', curb: '#4a5160',
@@ -402,15 +403,25 @@ export class View {
       if (!edge(p.x, p.z, col, who)) { ctx.save(); ctx.globalAlpha = fade; ctx.font = '700 13px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = col; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.lineWidth = 3; ctx.strokeText(who, top.sx, top.sy - 4); ctx.fillText(who, top.sx, top.sy - 4); ctx.restore(); }
     }
     for (const m of S.mechs) if (m.pid && m.pid !== S.localPid && m.team !== 'enemy') { const q = lerp(m); edge(q.x, q.z, m.down ? '#ff8a6a' : '#3ff0ff', m.name || ''); }
-    // the job's done: the way to the dropship (owner report 2026-11-18 "an arrow pointing to the dropship after quests")
-    if (S.phase === 'extract' && S.def.extract) {
-      const ex = S.def.extract, me = S.mechs.find(m => m.pid === S.localPid), d = me ? Math.hypot(ex.x - me.x, ex.z - me.z) : 0;
-      if (!edge(ex.x, ex.z, '#5fffb0', `Dropship ${Math.round(d * 16)} m`)) {
-        const a = this.P(ex.x, ex.z, 0), b = this.P(ex.x, ex.z, 3), k = 0.5 + 0.5 * Math.sin(t * 4);
-        ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createLinearGradient(a.sx, a.sy, b.sx, b.sy); gr.addColorStop(0, 'rgba(95,255,176,0.8)'); gr.addColorStop(1, 'rgba(95,255,176,0)');
-        ctx.strokeStyle = gr; ctx.lineWidth = 6; ctx.globalAlpha = 0.55 + 0.35 * k; ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); ctx.restore();
+    // where the job is (owner reports 2026-11-18: an arrow to the dropship after the job; "I don't know what the tank
+    // farms look like — no indicators"): an arrow at the screen edge to each target off screen (the nearest few, with
+    // their distance), a beam on each one on screen. One list: render/targets.js (the minimap reads it too).
+    const me = S.mechs.find(m => m.pid === S.localPid) || S.mechs[0];
+    const list = objectiveTargets(S).map(g => ({ ...g, d: me ? Math.hypot(g.x - me.x, g.z - me.z) : 0 })).sort((a, b) => a.d - b.d);
+    const k = 0.5 + 0.5 * Math.sin(t * 4), groups = [];
+    for (const g of list) {
+      const p = this.P(g.x, g.z, 0.4), m = 28, onScreen = p.sx > m && p.sx < this.W - m && p.sy > m && p.sy < this.H - m;
+      if (!onScreen) {                                // off screen: one arrow per direction (the nearest leads, the rest count)
+        const ang = Math.atan2(p.sy - this.H / 2, p.sx - this.W / 2), grp = groups.find(q => q.label === g.label && Math.abs(Math.atan2(Math.sin(q.ang - ang), Math.cos(q.ang - ang))) < 0.3);
+        if (grp) grp.n++; else groups.push({ ...g, ang, n: 1 });
+        continue;
       }
+      const a = this.P(g.x, g.z, 0), b = this.P(g.x, g.z, g.kind === 'build' ? (g.lot?.h || 1) + 1.6 : 2.6);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createLinearGradient(a.sx, a.sy, b.sx, b.sy);
+      gr.addColorStop(0, g.color); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.strokeStyle = gr; ctx.lineWidth = g.kind === 'extract' ? 6 : 4;
+      ctx.globalAlpha = 0.45 + 0.35 * k; ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); ctx.restore();
     }
+    for (const q of groups.slice(0, 4)) edge(q.x, q.z, q.color, `${q.n > 1 ? `${q.n} ${q.label.toLowerCase()}s` : q.label} ${Math.round(q.d * 16)} m`);
   }
 
   _dropship(ctx, st, y, t) {

@@ -26,12 +26,17 @@ export default {
     { name: 'mission', open: async page => {
         await page.locator('.of-card').first().click(); await page.locator('.of-launch').click();
         await page.waitForFunction(() => window.gameEye?.state()?.play?.phase === 'fight', null, { timeout: 300000 });
-        await settle(page, 60000); await page.waitForTimeout(1500);
+        await settle(page, 60000);
+        // like a player: walk a little (the stick held gently) — a still, empty street is calm but a dead game won't move
+        await page.evaluate(() => { const c = window.gameEye.game.play?.controls; if (c?.touch) c.touch.move = [0.35, 0.2]; });
+        await page.waitForTimeout(1500);
       },
       live: true,
       input: async page => { await page.keyboard.down('KeyS'); await page.mouse.move(300, 600); await page.mouse.down(); await page.waitForTimeout(1200); await page.mouse.up(); await page.keyboard.up('KeyS'); },
       inputPhone: false, inputPhoneReason: 'Desktop + controller first (owner ruling); the touch layout comes after round 1.',
       close: async () => {} },     // the mission keeps running: the pause step opens its menu (no second drop)
+    { name: 'mission-map', open: async page => { await page.locator('.of-map-btn').click(); await page.waitForSelector('.of-mapsheet:not([hidden])'); await page.waitForTimeout(1200); },   // owner report 2026-11-18: no minimap
+      close: async page => { await page.locator('.of-mapsheet [data-a="close"]').click(); await page.waitForTimeout(300); } },
     { name: 'pause', open: async page => {
         await page.keyboard.press('Escape'); await page.waitForSelector('.of-pause'); await page.waitForTimeout(300);
       }, close: async page => { await page.evaluate(() => { document.querySelectorAll('.of-pause').forEach(n => n.remove()); window.gameEye.game.quitMission(); }); await toTitle(page); } },

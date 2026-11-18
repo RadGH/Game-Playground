@@ -5,15 +5,26 @@
 import { TILE_W, TILE_H, PX_PER_HEIGHT, toScreen, toWorld, dirOfHeading } from '../../../../citykit/js/iso.js';
 import { composite } from '../../../../citykit/js/bake.js';
 
-/** composite() with an overall alpha that also applies to the night lights (City Kit's sets its own alpha for them). */
+/** composite() with an overall alpha that also applies to the night lights (City Kit's sets its own alpha for them).
+ *  Its own night-tint cache, so a faded building costs the same as a solid one. */
+const tints = new WeakMap();
+function nightTint(pair, t) {
+  const q = Math.round(t * 10) / 10;
+  let m = tints.get(pair); if (!m) { m = new Map(); tints.set(pair, m); }
+  if (!m.has(q)) {
+    const c = document.createElement('canvas'); c.width = pair.w; c.height = pair.h;
+    const g = c.getContext('2d'); g.drawImage(pair.day, 0, 0); g.globalCompositeOperation = 'source-in';
+    g.fillStyle = `rgba(8, 12, 34, ${0.78 * q})`; g.fillRect(0, 0, c.width, c.height); m.set(q, c);
+  }
+  return m.get(q);
+}
 function compositeA(ctx, pair, x, y, t, scale, a) {
   if (a >= 0.999) return composite(ctx, pair, x, y, t, scale);
   const dx = x - pair.ax * scale, dy = y - pair.ay * scale, w = pair.w * scale, h = pair.h * scale;
-  ctx.save(); ctx.globalAlpha = a; composite(ctx, { ...pair, lights: EMPTY }, x, y, t, scale);
-  if (t > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * Math.min(1, t * 1.4); ctx.drawImage(pair.lights, dx, dy, w, h); }
+  ctx.save(); ctx.globalAlpha = a; ctx.drawImage(pair.day, dx, dy, w, h);
+  if (t > 0) { ctx.drawImage(nightTint(pair, t), dx, dy, w, h); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * Math.min(1, t * 1.4); ctx.drawImage(pair.lights, dx, dy, w, h); }
   ctx.restore();
 }
-const EMPTY = (() => { try { const c = document.createElement('canvas'); c.width = c.height = 1; return c; } catch { return null; } })();
 import { Fx } from '../../../../citykit/js/world/fx.js';
 import { DIRS } from './sprites.js';
 
@@ -51,8 +62,9 @@ export class View {
   }
 
   /** Camera: between the mech and its aim point, eased (the drawn mech position, never the raw one — lessons 51). */
-  follow(mx, mz, ax, az, dt, lead = 0.28) {
-    const tx = mx + (ax - mx) * lead, tz = mz + (az - mz) * lead;
+  follow(mx, mz, ax, az, dt, lead = 0.28, maxLead = 2.2) {
+    let lx = (ax - mx) * lead, lz = (az - mz) * lead; const ll = Math.hypot(lx, lz); if (ll > maxLead) { lx *= maxLead / ll; lz *= maxLead / ll; }
+    const tx = mx + lx, tz = mz + lz;
     const k = 1 - Math.exp(-dt * 6);
     this.cam.x += (tx - this.cam.x) * k; this.cam.z += (tz - this.cam.z) * k;
   }
@@ -98,6 +110,7 @@ export class View {
     this.fx.update(dt);
     const sh = this.fx.shakeOffset(14); this.shx = sh?.x || sh?.[0] || 0; this.shy = sh?.y || sh?.[1] || 0;
     const map = S.def.map;
+    this.fadedNow = 0;
     this._ground(ctx, map);
     const P = (x, z, y) => this.P(x, z, y);
     this.fx.drawGround?.(ctx, P, this.zoom);
@@ -139,6 +152,7 @@ export class View {
       const a = this.P(l.x, l.z + l.d), b = this.P(l.x + l.w, l.z), top = this.P(l.x + l.w / 2, l.z + l.d / 2, l.h);
       if (q.s.sx > a.sx - 10 && q.s.sx < b.sx + 10 && q.s.sy > top.sy - 20 && q.s.sy < this.P(l.x + l.w, l.z + l.d).sy) { want = 0.28; break; }
     }
+    if (want < 1) this.fadedNow = (this.fadedNow || 0) + 1;
     const cur = this.fade.get(l.id) ?? 1, a = cur + (want - cur) * Math.min(1, dt * 8); this.fade.set(l.id, a);
     const c = this.P(l.x + l.w / 2, l.z + l.d / 2);
     if (sp) compositeA(ctx, sp, c.sx, c.sy, this.night, this.zoom / this.sprites.scale, a);

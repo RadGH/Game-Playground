@@ -1,6 +1,7 @@
 // Who talks on comms, and the picture beside their words: the speaker's own machine, rendered from its real model
 // (owner: "Their machine" — house rule: character pictures come from the 3D model, never a separate 2D drawing).
 import { composeMech } from '../../../../mechkit/js/bake-mech.js';
+import { drawFit } from './fit.js';
 
 export const SPEAKER_INFO = {
   handler: { name: 'Halyard', role: 'Your handler', colour: '#ffcf4a', recipe: 'of-command-drone', dir: 6 },
@@ -21,9 +22,6 @@ export function SPEAKERS(sprites, mechArt, build) {
 }
 
 function portrait(canvas, sprites, s) {
-  const g = canvas.getContext('2d'); g.clearRect(0, 0, canvas.width, canvas.height);
   const sp = sprites.facing(s.recipe, s.params || {}, s.dir, null, 0, true); if (!sp) return;
-  const k = Math.min(canvas.width * 0.9 / sp.w, canvas.height * 0.9 / sp.h);
-  g.drawImage(sp.day, (canvas.width - sp.w * k) / 2, (canvas.height - sp.h * k) / 2, sp.w * k, sp.h * k);
-  g.globalCompositeOperation = 'lighter'; g.drawImage(sp.lights, (canvas.width - sp.w * k) / 2, (canvas.height - sp.h * k) / 2, sp.w * k, sp.h * k); g.globalCompositeOperation = 'source-over';
+  drawFit(canvas, sp.day, sp.lights, 0.06);
 }

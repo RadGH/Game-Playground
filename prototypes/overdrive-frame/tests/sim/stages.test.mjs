@@ -100,3 +100,15 @@ test('the campaign opens the long night in the Spindle once the Broodmother is d
   assert.ok(save.grades['m09-brood-queen']);
   assert.ok(find().open);
 });
+
+test('the Proving Ground: five rounds of rival frames, aces in the last two, a checkpoint after each', () => {
+  const m = MISSIONS.find(x => x.id === 'a01-proving-ground'), def = buildMissionDef(m);
+  assert.equal(def.stages.length, 5);
+  const kinds = def.allWaves.map(w => w.kind);
+  const ACES = J('data/aces.json'), frames = new Set([...ACES.aces.map(a => 'ace:' + a.id), ...(ACES.grunts || []).map(a => a.id)]);
+  for (const k of kinds) assert.ok(KINDS[k] || frames.has(k), k);
+  assert.ok(kinds.includes('ace:lancet') && kinds.includes('ace:sawtooth') && kinds.includes('hv-heavy'));
+  const save = { grades: {}, played: 0 };
+  for (let i = 0; i < 12; i++) for (const x of storyList(save, CAMP, MISSIONS)) if (x.open && x.mission.id !== 'a01-proving-ground') save.grades[x.mission.id] = 'B';
+  assert.ok(storyList(save, CAMP, MISSIONS).find(x => x.mission.id === 'a01-proving-ground').open, 'opens in the Foundry after Sawtooth');
+});

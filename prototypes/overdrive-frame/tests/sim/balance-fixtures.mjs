@@ -19,6 +19,14 @@ export function botInput(S, m) {
   if (n) { const tx = cx / n - m.x, tz = cz / n - m.z, tl = Math.hypot(tx, tz) || 1; ux = tx / tl; uz = tz / tl; }
   const k = bd > 4 ? 0.6 : -0.8, midx = S.world.w / 2 - m.x, midz = S.world.h / 2 - m.z, ml = Math.hypot(midx, midz) || 1;
   let mx = ux * k - uz * 0.9 + midx / ml * 0.35, mz = uz * k + ux * 0.9 + midz / ml * 0.35, boost = bd < 2.5, qb = bd < 1.2 && S.time % 1 < 0.05;
+  // streets: if the wanted way is blocked within a tile, pick the open direction closest to it (like a player steering)
+  const open = (x, z) => { const l = S.world.cells[Math.floor(z) * S.world.w + Math.floor(x)]; return x > 0.3 && z > 0.3 && x < S.world.w - 0.3 && z < S.world.h - 0.3 && (l == null || l < 0 || S.world.lots[l].stage >= 3); };
+  const wl = Math.hypot(mx, mz) || 1;
+  if (!open(m.x + mx / wl * 0.9, m.z + mz / wl * 0.9)) {
+    let bestA = null, bestS = -Infinity;
+    for (let a = 0; a < 16; a++) { const ax = Math.cos(a * Math.PI / 8), az = Math.sin(a * Math.PI / 8); if (!open(m.x + ax * 0.9, m.z + az * 0.9) || !open(m.x + ax * 1.8, m.z + az * 1.8)) continue; const sc = (ax * mx + az * mz) / wl; if (sc > bestS) { bestS = sc; bestA = [ax, az]; } }
+    if (bestA) { mx = bestA[0]; mz = bestA[1]; }
+  }
   // dodge like a player: step out of marked artillery circles, quick-boost sideways from shots about to land
   for (const st of S.strikes) { const dx = m.x - st.x, dz = m.z - st.z, d = Math.hypot(dx, dz); if (d < st.r + 0.4) { mx = dx / (d || 1); mz = dz / (d || 1); boost = true; if (st.t < 0.5) qb = true; } }
   for (const sh of S.shots) {
@@ -44,3 +52,11 @@ export const BALANCE_MISSIONS = [
     waves: [...ring(2, 'trooper', 12), { at: 8, kind: 'tank', count: 2, from: 'edge' }, { at: 12, kind: 'artillery', count: 1, from: 'edge' }, ...ring(20, 'drone', 16), { at: 30, kind: 'gunship', count: 1, from: 'edge' }, { at: 35, kind: 'sniper', count: 1, from: 'edge' }, ...ring(40, 'trooper', 16), { at: 45, kind: 'shieldbearer', count: 2, from: 'edge' }],
     objectives: [{ id: 'clear', type: 'killAll' }] },
 ];
+
+/** Walk to a point through the streets (a flow field from the point). */
+import { makeFlow, updateFlow, flowDir } from '../../js/sim/flow.js';
+export function goTo(S, m, p) {
+  if (!S._botFlow || S._botFlowFor !== p) { S._botFlow = makeFlow(S.world); updateFlow(S._botFlow, S.world, [p]); S._botFlowFor = p; }
+  const f = flowDir(S._botFlow, m.x, m.z) || [p.x - m.x, p.z - m.z];
+  return { mx: f[0], mz: f[1], boost: true };
+}

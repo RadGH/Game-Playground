@@ -4,6 +4,7 @@
 import { angleDiff } from './weapons.js';
 import { isStunned, tickStatus } from './damage.js';
 import { pushOut } from './world.js';
+import { flowDir, flowDist } from './flow.js';
 
 /** A new enemy. warn = seconds it shows as a flash before it is real (spawn warning — never a surprise). */
 export function makeEnemy(kind, K, x, z, T, { id, warn = 0, elite = false, boss = false } = {}) {
@@ -41,7 +42,10 @@ export function stepEnemies(S, dt, T) {
     const P = nearestPlayer(S, e); e.target = P ? P.id : null;
     e.cd = Math.max(0, e.cd - dt);
     if (!P) { e.vx *= 0.9; e.vz *= 0.9; moveBody(S, e, dt); continue; }
-    const dx = P.x - e.x, dz = P.z - e.z, dist = Math.hypot(dx, dz) || 1e-6, ux = dx / dist, uz = dz / dist;
+    const dx = P.x - e.x, dz = P.z - e.z, dist = Math.hypot(dx, dz) || 1e-6;
+    let ux = dx / dist, uz = dz / dist;
+    // through the streets: when the way round is clearly longer than a straight line, follow the shared flow field
+    if (S.flow && !e.flying && !e.hidden && dist > 0.9 && flowDist(S.flow, e.x, e.z) > dist * 1.12 + 0.6) { const f = flowDir(S.flow, e.x, e.z); if (f) { ux = f[0]; uz = f[1]; } }
     const toP = Math.atan2(dz, dx);
     const job = JOBS[K.job] || JOBS.chase;
     job(S, e, K, P, { dx, dz, dist, ux, uz, toP, slow }, dt, T);

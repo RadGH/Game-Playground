@@ -14,6 +14,7 @@ import { makeEnemy, stepEnemies } from './enemies.js';
 import { triggerWeapon, updateLocks, resolveHit, angleDiff } from './weapons.js';
 import { mitigate, tickStatus } from './damage.js';
 import { gradeOf } from './grade.js';
+import { makeFlow, updateFlow, flowDist } from './flow.js';
 
 export const PHASES = ['drop', 'fight', 'extract', 'won', 'failed'];
 
@@ -23,8 +24,9 @@ export function createMission(def, { kinds, T, players = [], seed = def.seed || 
     def, T, kinds, seed, rng: makeRng(mixSeed(seed, def.id)), time: 0, phase: 'drop', phaseT: def.drop ?? 3,
     world, grid: new Grid(world.w, world.h, 1), mechs: [], enemies: [], byId: new Map(), shots: [], strikes: [], delayed: [],
     pickups: [], deployed: [], events: [], nextId: 1, waveDone: new Set(), objectives: [], stats: { kills: 0, score: 0, structures: 0, collateral: 0 },
-    revives: 0, checkpoint: null, result: null,
+    revives: 0, checkpoint: null, result: null, flow: null, flowT: 0,
   };
+  S.flow = makeFlow(world);
   // players drop in at the start points
   players.forEach((p, i) => {
     const st = def.start[i % def.start.length];
@@ -51,14 +53,20 @@ export function spawn(S, kind, x, z, opts = {}) {
 }
 
 /** Safe spot near (x, z) for a spawn: outside buildings and at least spawnSafeRadius from every player. */
-function safeSpot(S, x, z) {
-  const R = S.T.spawnSafeRadius;
-  for (let k = 0; k < 12; k++) {
-    const px = Math.max(0.3, Math.min(S.world.w - 0.3, x + (k ? S.rng.range(-1.5, 1.5) * k * 0.3 : 0)));
-    const pz = Math.max(0.3, Math.min(S.world.h - 0.3, z + (k ? S.rng.range(-1.5, 1.5) * k * 0.3 : 0)));
-    const l = lotAt(S.world, px, pz); if (l && l.solid && l.stage < 3) continue;
-    if (S.mechs.some(m => Math.hypot(m.x - px, m.z - pz) < R)) continue;
-    return { x: px, z: pz };
+function safeSpot(S, x, z, opts = null) {
+  const R = S.T.spawnSafeRadius, W = S.world;
+  const ok = (px, pz) => {
+    if (px < 0.25 || pz < 0.25 || px > W.w - 0.25 || pz > W.h - 0.25) return false;
+    const l = lotAt(W, px, pz); if (l && l.solid && l.stage < 3) return false;
+    if (S.mechs.some(m => !m.down && Math.hypot(m.x - px, m.z - pz) < R)) return false;
+    if (S.flow && !Number.isFinite(flowDist(S.flow, px, pz)) && !opts?.anywhere) return false;   // never in a sealed-off pocket
+    return true;
+  };
+  if (ok(x, z)) return { x, z };
+  // search outward ring by ring for the nearest open, reachable, safe spot (keeps the wave's shape)
+  for (let r = 0.5; r <= 4; r += 0.5) {
+    const n = Math.ceil(r * 8), a0 = S.rng.next() * Math.PI * 2;
+    for (let k = 0; k < n; k++) { const a = a0 + k / n * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (ok(px, pz)) return { x: px, z: pz }; }
   }
   return null;
 }
@@ -66,6 +74,11 @@ function safeSpot(S, x, z) {
 function edgePoint(S, i) {
   // spread around the map edge, away from the players' average position
   const ax = S.mechs.reduce((s, m) => s + m.x, 0) / Math.max(1, S.mechs.length), az = S.mechs.reduce((s, m) => s + m.z, 0) / Math.max(1, S.mechs.length);
+  const E = S.def.map.edges;
+  if (E?.length) {        // the district's road ends: enemies pour in along the streets
+    const far = E.filter(p => Math.hypot(p.x - ax, p.z - az) > S.T.spawnSafeRadius * 1.5);
+    return S.rng.pick(far.length ? far : E);
+  }
   for (let k = 0; k < 8; k++) {
     const side = S.rng.int(0, 3), t = S.rng.next();
     const p = side === 0 ? { x: t * S.world.w, z: 0.4 } : side === 1 ? { x: S.world.w - 0.4, z: t * S.world.h } : side === 2 ? { x: t * S.world.w, z: S.world.h - 0.4 } : { x: 0.4, z: t * S.world.h };
@@ -312,7 +325,10 @@ function handleWorldEvents(S, from) {
     const r = Math.max(ev.w, ev.d) * 0.5 * S.T.crushRadius + 0.3;
     for (const e of S.grid.within(ev.x, ev.z, r)) if (!e.dead && !e.flying) damageEnemy(S, e, S.T.crushDamage, 'kinetic', null, 0);
     if (ev.explosive) blast(S, { owner: null, team: 'neutral', dtype: 'explosive', dmg: ev.explosive, crit: 0 }, ev.x, ev.z, r + 0.6, true);
-    for (const o of S.objectives) if (!o.done && o.type === 'destroy' && o.lots?.includes(ev.lot)) o.progress++;
+    for (const o of S.objectives) {
+      if (!o.done && o.type === 'destroy' && o.lots?.includes(ev.lot)) o.progress++;
+      if (o.type === 'keepLots' && o.lots?.includes(ev.lot) && !o.failed) { o.failed = true; S.events.push({ type: 'objectiveFailed', id: o.id, label: o.label }); }
+    }
   }
 }
 
@@ -329,8 +345,11 @@ function stepPickups(S, dt) {
 }
 
 function stepObjectives(S) {
+  const requiredDone = S.objectives.filter(o => !o.optional).every(o => o.done);
   for (const o of S.objectives) {
-    if (o.done) continue;
+    if (o.done || o.failed) continue;
+    if (o.type === 'beat' && S.time - (S.def.drop ?? 3) > o.time) { o.failed = true; S.events.push({ type: 'objectiveFailed', id: o.id, label: o.label }); continue; }
+    if (o.type === 'keepLots' || o.type === 'beat') { if (requiredDone && S.objectives.filter(x => !x.optional).length) { o.done = true; S.events.push({ type: 'objective', id: o.id, label: o.label }); } continue; }
     if (o.type === 'survive') o.progress = Math.min(o.time, S.time - (S.def.drop ?? 3));
     if (o.type === 'reach') o.progress = S.mechs.some(m => !m.down && Math.hypot(m.x - o.x, m.z - o.z) < o.r) ? 1 : 0;
     let met;
@@ -379,6 +398,8 @@ export function stepMission(S, inputs, dt) {
     for (const o of S.mechs) if (o !== m && o.down && Math.hypot(o.x - m.x, o.z - m.z) < 0.7) { o.reviveT += dt; if (o.reviveT >= (T.reviveTime || 3)) { o.down = false; o.hp = o.hpMax * 0.35; o.reviveT = 0; S.revives++; S.events.push({ type: 'revive', id: o.id, by: m.id }); } }
   }
 
+  S.flowT -= dt;
+  if (S.flowT <= 0) { S.flowT = 0.4; updateFlow(S.flow, S.world, S.mechs.filter(m => !m.down)); }
   if (S.phase === 'fight' || S.phase === 'extract') { runWaves(S); stepEnemies(S, dt, T); }
   stepShots(S, dt); stepStrikes(S, dt); stepDeployed(S, dt); stepPickups(S, dt);
   handleWorldEvents(S, evStart);

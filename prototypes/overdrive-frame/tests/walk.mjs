@@ -23,6 +23,8 @@ export default {
     { name: 'settings', open: async page => { await page.locator('#screens [data-go="settings"]').click(); await page.waitForSelector('.of-pause .of-set'); }, close: esc },
     { name: 'contracts', open: async page => { await page.locator('#screens [data-go="missions"]').click(); await page.waitForSelector('.of-brief .of-launch'); await page.waitForFunction(() => window.gameEye.state().previewsLeft === 0, null, { timeout: 180000 }); await page.waitForTimeout(800); },
       input: async page => { await page.locator('[data-l="contracts"] .of-card').nth(1).click(); await page.waitForTimeout(400); }, inputPhone: async page => { await page.locator('[data-l="contracts"] .of-card').nth(2).tap(); await page.waitForTimeout(400); } },
+    { name: 'outskirts', open: async page => { await page.locator('[data-region="outskirts"]').click(); await page.waitForTimeout(800); },   // round 6: the campaign map's second region
+      close: async page => { await page.locator('[data-region="city"]').click(); await page.waitForTimeout(300); } },
     { name: 'mission', open: async page => {
         await page.locator('.of-card').first().click(); await page.locator('.of-launch').click();
         await page.waitForFunction(() => window.gameEye?.state()?.play?.phase === 'fight', null, { timeout: 300000 });

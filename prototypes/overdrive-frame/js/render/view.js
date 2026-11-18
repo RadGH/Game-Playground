@@ -31,6 +31,7 @@ import { drawBoss, drawBossMarks, drawEnemyMech } from './boss-art.js';
 import { drawMoonGround } from './moon-ground.js';   // round 5: the moon's dust, craters, mine and pads
 import { drawForestGround } from './forest-ground.js';   // Pinewatch: grass, woods floor, trails, road, river
 import { drawSnowGround, drawSnowOver, drawSnowfall } from './snow-ground.js';   // round 6: the snowfield (ground, lift cables, snowfall)
+import { drawDesertGround } from './desert-ground.js';   // Red Mesa: sand, washes, the highway, the base basin
 import { drawRoles } from './roles-art.js';
 import { objectiveTargets } from './targets.js';     // the mission's targets: edge arrows here, the minimap in ui/minimap.js          // round 5: bulwark domes, heal beams, flamer cones, spore clouds
 
@@ -88,6 +89,7 @@ export class View {
     if (map.moon) { drawMoonGround(this, ctx, map); return this._scorch(ctx); }   // round 5: the moon outpost
     if (map.forest) { drawForestGround(this, ctx, map); return this._scorch(ctx); }   // Pinewatch: the pine forest
     if (map.snow) { drawSnowGround(this, ctx, map); return this._scorch(ctx); }   // round 6: the snowfield
+    if (map.desert) { drawDesertGround(this, ctx, map); return this._scorch(ctx); }   // Red Mesa: the desert badlands
     const n = this.night;
     ctx.fillStyle = mixHex(C.ground, C.groundNight, n); ctx.fillRect(0, 0, this.W, this.H);
     // sidewalks under every block, then roads with lane marks, then plazas

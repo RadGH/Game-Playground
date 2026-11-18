@@ -3,6 +3,10 @@
 import { makeCityMap } from './citymap.js';
 import { makeHangarMap, makeRangeMap } from './hangarmap.js';
 
+// trees and rock are never stand-in demolition targets ("bring down the strongpoints" picking a pine stand) — Red Mesa marks
+// its rock `natural`; the forest's and the snowfield's woods and ridges are listed here (round 6)
+const NATURAL = new Set(['forest-pine', 'forest-pines', 'forest-thicket', 'forest-rock', 'forest-crag', 'snow-pines', 'snow-spruce', 'snow-ridge']);
+
 export function buildMissionDef(m, opts = {}) {
   // the hangar hub and the test range: fixed maps, no waves or objectives, never end (no drop-in either)
   const kind = m.map?.kind;
@@ -16,7 +20,7 @@ export function buildMissionDef(m, opts = {}) {
   const pick = ({ recipe, count }) => {
     const size = l => l.w * l.d * 10 + l.h;
     let list = map.lots.filter(l => l.recipe === recipe && !used.has(l.id)).sort((a, b) => size(b) - size(a));
-    if (list.length < count) list = list.concat(map.lots.filter(l => !used.has(l.id) && !list.includes(l) && l.w * l.d >= 2).sort((a, b) => size(b) - size(a)));
+    if (list.length < count) list = list.concat(map.lots.filter(l => !used.has(l.id) && !list.includes(l) && l.w * l.d >= 2 && !l.natural && !NATURAL.has(l.recipe)).sort((a, b) => size(b) - size(a)));   // natural: rock (Red Mesa) is never a stand-in target
     const out = list.slice(0, count); out.forEach(l => used.add(l.id)); return out.map(l => l.id);
   };
   const objectives = (m.objectives || []).map(o => {

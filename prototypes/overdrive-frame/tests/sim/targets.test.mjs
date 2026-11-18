@@ -37,3 +37,15 @@ test('masts, nests, marked targets and the dropship all point somewhere', () => 
   const S = start('m09-brood-queen'); S.phase = 'extract';
   const ex = objectiveTargets(S); assert.equal(ex.length, 1); assert.equal(ex[0].kind, 'extract');
 });
+
+test('outdoor demolition contracts never ask you to bring down trees or rock', async () => {
+  const { makeContract } = await import('../../js/sim/campaign.js');
+  const { makeRng } = await import('../../js/sim/rng.js');
+  const CAMP = J('data/campaign.json'), MAKERS = J('../../mechkit/data/makers.json').makers;
+  const tpl = CAMP.contracts.find(t => t.type === 'demolition');
+  for (const id of ['pinewatch', 'redmesa', 'frostline']) for (let seed = 1; seed <= 6; seed++) {
+    const d = { ...CAMP.districts.find(x => x.id === id), tier: 3 };
+    const def = buildMissionDef(makeContract(makeRng(seed), CAMP, MAKERS, d, tpl, 0, seed));
+    for (const lid of def.objectives.find(o => o.type === 'destroy').lots) { const l = def.map.lots.find(x => x.id === lid); assert.ok(!/pine|thicket|rock|crag|spruce|ridge|mesa|butte|canyon|boulder/.test(l.recipe), `${id}: ${l.recipe}`); }
+  }
+});

@@ -30,6 +30,7 @@ import { DIRS } from './sprites.js';
 import { drawBoss, drawBossMarks, drawEnemyMech } from './boss-art.js';
 import { drawMoonGround } from './moon-ground.js';   // round 5: the moon's dust, craters, mine and pads
 import { drawForestGround } from './forest-ground.js';   // Pinewatch: grass, woods floor, trails, road, river
+import { drawSnowGround, drawSnowOver, drawSnowfall } from './snow-ground.js';   // round 6: the snowfield (ground, lift cables, snowfall)
 import { drawRoles } from './roles-art.js';
 import { objectiveTargets } from './targets.js';     // the mission's targets: edge arrows here, the minimap in ui/minimap.js          // round 5: bulwark domes, heal beams, flamer cones, spore clouds
 
@@ -86,6 +87,7 @@ export class View {
     if (map.interior) return this._interior(ctx, map);
     if (map.moon) { drawMoonGround(this, ctx, map); return this._scorch(ctx); }   // round 5: the moon outpost
     if (map.forest) { drawForestGround(this, ctx, map); return this._scorch(ctx); }   // Pinewatch: the pine forest
+    if (map.snow) { drawSnowGround(this, ctx, map); return this._scorch(ctx); }   // round 6: the snowfield
     const n = this.night;
     ctx.fillStyle = mixHex(C.ground, C.groundNight, n); ctx.fillRect(0, 0, this.W, this.H);
     // sidewalks under every block, then roads with lane marks, then plazas
@@ -245,6 +247,7 @@ export class View {
     items.sort((a, b) => a.d - b.d);
     for (const it of items) it.draw();
     drawRoles(ctx, this, S, lerp, t);     // round 5 roles, over the scene (render/roles-art.js)
+    if (map.snow) drawSnowOver(ctx, this, map, t);   // round 6: the ski lift's cables and cabins, over everything on the ground
 
     this._shots(ctx, S, t);
     this._pings(ctx, S, lerp, dt, t);
@@ -258,6 +261,7 @@ export class View {
   /** Drifting motes over the whole view — dust under the hangar lights, ash over a city at war. Cheap (a few dozen
    *  dots in screen space, tied to the camera so they read as being in the air), and the scene is never dead still. */
   _ambient(ctx, S, t) {
+    if (S.def.map.snow) return drawSnowfall(this, ctx, t);           // round 6: falling snow instead of ash
     const indoor = !!S.def.map.interior || S.def.kind === 'hangar' || S.def.kind === 'range', n = indoor ? 60 : 44;
     const W = this.W, H = this.H, cx = this.cam.x * 40, cz = this.cam.z * 40;
     ctx.save(); ctx.globalCompositeOperation = indoor ? 'lighter' : 'source-over';

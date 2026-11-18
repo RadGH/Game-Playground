@@ -24,6 +24,7 @@ export function buildMissionDef(m, opts = {}) {
     if (o.pickLots) r.lots = pick(o.pickLots);
     if (o.type === 'keepLots') r.lots = pick({ recipe: o.recipe, count: o.count || 1 });
     if (o.zone === 'start') { r.x = map.start.x; r.z = map.start.z; r.r = o.r || 3; }   // round 5: hold the landing pad (survive in a zone)
+    else if (o.zone && map.zones?.[o.zone]) { const q = map.zones[o.zone]; r.x = q.x; r.z = q.z; r.r = o.r || q.r; }   // round 6: a named spot (the snowfield's station yard)
     return r;
   });
   // a long mission (round 5): stage 1 is the mission's own objectives + waves; `stages` names it and adds the rest

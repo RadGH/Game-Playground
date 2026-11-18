@@ -14,7 +14,7 @@ export function SPEAKERS(sprites, mechArt, build) {
   const out = {};
   for (const [id, s] of Object.entries(SPEAKER_INFO)) {
     out[id] = { ...s, draw(canvas) { portrait(canvas, sprites, s); } };
-    sprites.facing(s.recipe, s.params || {}, s.dir, null, 0, true);   // bake ahead so it's ready when they speak
+    sprites.icon(s.recipe, s.params || {}, s.dir);   // bake ahead so it's ready when they speak
   }
   // you (the frame) — your own mech on the channel
   out.you = { name: 'You', colour: '#e4e8ee', draw(canvas) { const g = canvas.getContext('2d'); g.clearRect(0, 0, canvas.width, canvas.height); try { composeMech(g, mechArt.layersFor(build), 6, 6, 0, build.paint || 'maker', 0, { x: canvas.width / 2, y: canvas.height * 0.92, zoom: 0.55, shadow: false }); } catch { /* not baked yet */ } } };
@@ -22,6 +22,6 @@ export function SPEAKERS(sprites, mechArt, build) {
 }
 
 function portrait(canvas, sprites, s) {
-  const sp = sprites.facing(s.recipe, s.params || {}, s.dir, null, 0, true); if (!sp) return;
-  drawFit(canvas, sp.day, sp.lights, 0.06);
+  const sp = sprites.icon(s.recipe, s.params || {}, s.dir); if (!sp) return;
+  drawFit(canvas, sp.day, sp.lights, 0.06, false);
 }

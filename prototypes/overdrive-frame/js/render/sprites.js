@@ -59,6 +59,17 @@ export class Sprites {
     return null;
   }
 
+  /** A picture for a menu icon: no ground shadow, so the frame is tight around the model (no cropping needed). */
+  icon(id, params, dir, anim = null, frame = 0) {
+    const r = RECIPES[id]; if (!r) return null;
+    const n = r.dirs || DIRS, d = Math.round(dir * n / DIRS) % n;
+    return this._get(`i|${id}|${stable(params)}|${d}|${anim}|${frame}`, () => {
+      const g = build(id, params), h = headingOfDir(d, n, 0);
+      if (anim && g.userData.pose) g.userData.pose(anim, frame / this.frames(id, anim), h); else g.userData.face?.(h);
+      return this.baker.bakePair(g, { rot: 0, shadow: false });
+    }, true);
+  }
+
   /** Queue everything a mission will draw (enemy kinds × facings × animations, buildings' whole stage). */
   plan(list) { for (const it of list) it(); }
 

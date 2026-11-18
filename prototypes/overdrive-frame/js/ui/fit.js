@@ -14,8 +14,8 @@ function bbox(cv) {
   bboxCache.set(cv, b); return b;
 }
 /** Draw a picture (and its night lights) fitted into a canvas, cropped to what's visible. */
-export function drawFit(dst, src, lights = null, pad = 0.08) {
-  const [x, y, w, h] = bbox(src), g = dst.getContext('2d'), k = Math.min(dst.width * (1 - pad * 2) / w, dst.height * (1 - pad * 2) / h);
+export function drawFit(dst, src, lights = null, pad = 0.08, crop = true) {
+  const [x, y, w, h] = crop ? bbox(src) : [0, 0, src.width, src.height], g = dst.getContext('2d'), k = Math.min(dst.width * (1 - pad * 2) / w, dst.height * (1 - pad * 2) / h);
   const dx = (dst.width - w * k) / 2, dy = (dst.height - h * k) / 2;
   g.clearRect(0, 0, dst.width, dst.height); g.drawImage(src, x, y, w, h, dx, dy, w * k, h * k);
   if (lights) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6; g.drawImage(lights, x, y, w, h, dx, dy, w * k, h * k); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }

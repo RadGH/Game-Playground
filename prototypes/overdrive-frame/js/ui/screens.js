@@ -142,9 +142,9 @@ export class Screens {
   _enemyIcon(cv, kind) {
     const K = this.g.KINDS[kind], sp = this.g.sprites;
     const tryDraw = () => {
-      const s = sp.facing(K.recipe, { seed: 1 }, 6, sp.animOf(K.recipe, 'walk'), 0, true);
+      const s = sp.icon(K.recipe, { seed: 1 }, 6, sp.animOf(K.recipe, 'walk'), 0);
       if (!s) { sp.work(20); return requestAnimationFrame(tryDraw); }
-      drawFit(cv, s.day, s.lights, 0.06);
+      drawFit(cv, s.day, s.lights, 0.06, false);
     };
     tryDraw();
   }

@@ -25,6 +25,8 @@ const M_FIELDS = [['x', 'x', 'q'], ['z', 'z', 'q'], ['y', 'y', 'q'], ['f', 'face
 const ME_FIELDS = ['x', 'z', 'y', 'vx', 'vz', 'vy', 'face', 'qbT', 'qbCd', 'qbX', 'qbZ', 'airT', 'regenWait', 'stall', 'energy', 'heat'];
 const ME_FLAGS = ['onGround', 'boosting', 'hovering', 'overheated'];
 
+// your own frame's moving parts come from your browser's prediction (and packMe), not from the shared list
+const OWN_PREDICTED = new Set(['x', 'z', 'y', 'face', 'aim', 'anim', 'boosting', 'hovering', 'onGround', 'energy', 'heat', 'stall', 'overheated']);
 const enc = (v, k) => k === 'q' ? q(v) : k === 'i' ? Math.round(v || 0) : k === 'b' ? (v ? 1 : 0) : (v ?? '');
 const dec = (v, k) => k === 'q' ? uq(v) : k === 'b' ? !!v : k === 's' ? (v === '' ? null : v) : v;
 
@@ -140,7 +142,7 @@ export function applySnap(M, snap, ctx = {}) {
     live.add(m.id);
     const own = ctx.skipPos === m.id;
     for (const [w, p, k] of M_FIELDS) {
-      if (own && (p === 'x' || p === 'z' || p === 'y' || p === 'face' || p === 'aim' || p === 'boosting' || p === 'hovering' || p === 'onGround' || p === 'energy' || p === 'heat' || p === 'stall' || p === 'overheated')) continue;
+      if (own && OWN_PREDICTED.has(p)) continue;
       const v = r[w] ?? (k === 's' ? '' : 0); const nv = dec(v, k);
       if (p === 'anim' && m.anim !== nv) m.animT = 0;
       m[p] = nv;
@@ -149,8 +151,9 @@ export function applySnap(M, snap, ctx = {}) {
   }
   // mechs the server no longer has (a player left, an ace gone) leave the mirror too
   if (snap.m) M.mechs = M.mechs.filter(m => { if (live.has(m.id)) return true; M.byId.delete(m.id); return false; });
-  // enemies
+  // enemies (a full snapshot lists every one: any other this copy still has are gone)
   let gone = false;
+  if (snap.full) { const ids = new Set((snap.e || []).map(r => r.i)); for (const e of M.enemies) if (!ids.has(e.id)) { e.dead = true; M.byId.delete(e.id); gone = true; } }
   for (const r of snap.e || []) {
     let e = M.byId.get(r.i);
     if (r.gone) { if (e) { e.dead = true; gone = true; M.byId.delete(r.i); } continue; }

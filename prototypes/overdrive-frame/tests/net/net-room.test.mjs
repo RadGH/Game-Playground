@@ -8,8 +8,10 @@ import assert from 'node:assert/strict';
 import { createHub } from '../../server/hub.js';
 import { loadData } from '../../server/data.js';
 import { PROTOCOL, packInput, STEP_HZ, cleanBuild } from '../../js/net/protocol.js';
-import { makeMirror, applyRoster, asItems } from '../../js/net/mirror.js';
-import { applySnap, applyMe } from '../../js/net/snap.js';
+import { makeMirror, applyRoster, asItems, frameFor } from '../../js/net/mirror.js';
+import { applySnap, applyMe, setPhys } from '../../js/net/snap.js';
+import { stepMech } from '../../js/sim/mech.js';
+import { groundAt, pushOut } from '../../js/sim/world.js';
 import { starterBuild } from '../../js/sim/starters.js';
 import { contractsFor } from '../../js/sim/campaign.js';
 import { makeFlow, updateFlow, flowDir } from '../../js/sim/flow.js';
@@ -237,4 +239,37 @@ test('bots fill seats, and the whole mission runs to a result with each player\'
   assert.ok(r.result.won, 'won with bots');
   assert.ok(r.result.perPlayer.some(p => p.id === a.start.you));
   assert.equal(env.room(code).phase, 'lobby', 'back to the room');
+});
+
+test('your own frame: the browser\'s prediction agrees with the server even when inputs arrive late and in bursts', () => {
+  const { a, b, step, room, code } = lobbyOfTwo();
+  a.send({ t: 'start' }); a.send({ t: 'loaded' }); b.send({ t: 'loaded' });
+  step(0.2);
+  const S = room(code).S, M = a.M, me = frameFor(data, a.start.you, a.start.roster.find(r => r.pid === a.start.you).build, 'me');   // the predicted frame (NetPlay keeps the mirror's own mech out of the shared list)
+  const W = { groundAt: (x, z) => groundAt(M.world, x, z), pushOut: (bb, r) => pushOut(M.world, bb, r) };
+  let seq = 0, pending = [], held = [], fixes = 0, snaps = 0, worst = 0;
+  // the browser's side of NetPlay: predict at once, correct on each snapshot
+  const onSnap = snap => {
+    if (!snap.me) return;
+    pending = pending.filter(p => p.s > snap.me.ack);
+    if (snap.ph === 'drop') { setPhys(me, snap.me.phys); return; }
+    snaps++;
+    const was = { x: me.x, z: me.z };
+    setPhys(me, snap.me.phys);
+    for (const p of pending) stepMech(me, p.inp, 1 / 30, M.T, W, []);
+    const err = Math.hypot(me.x - was.x, me.z - was.z); worst = Math.max(worst, err); if (err > 0.05) fixes++;
+  };
+  a.inbox.length = 0;
+  const angle = i => Math.floor(i / 60) * 1.3;              // turn every two seconds, like someone steering round a block
+  step(16, i => {
+    const inp = { mx: Math.cos(angle(i)), mz: Math.sin(angle(i)), boost: i % 90 < 30 };
+    const s = ++seq; pending.push({ s, inp }); if (M.phase !== 'drop') stepMech(me, inp, 1 / 30, M.T, W, []);
+    held.push({ t: 'in', s, i: packInput(inp) });
+    // a jittery line: sometimes nothing for a few steps, then a burst
+    if (i % 7 !== 3 && i % 11 !== 5) { for (const m of held) a.send(m); held = []; }
+    for (const m of a.inbox.splice(0)) if (m.t === 's') onSnap(m);
+  });
+  console.log(`   ${snaps} snapshots, ${fixes} visible corrections, worst ${worst.toFixed(3)} tiles`);
+  assert.ok(snaps > 150);
+  assert.ok(fixes <= snaps * 0.05, `${fixes} corrections in ${snaps} snapshots`);
 });

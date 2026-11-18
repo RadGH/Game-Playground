@@ -66,6 +66,12 @@ export class Hud {
     if (ev.type === 'allyDown') this.notice('A truck is lost', 2.5);
     if (ev.type === 'allyArrived') this.notice('A truck made it through', 2);
     if (ev.type === 'escaped') this.notice('A hauler got away', 2);
+    // co-op: who came and went, who needs picking up
+    const who = id => S.byId?.get(id)?.name || 'A teammate';
+    if (ev.type === 'joined' && ev.id !== this.play.mech.id) this.notice(`${ev.name || 'A pilot'} dropped in`, 2.5);
+    if (ev.type === 'left') this.notice(`${ev.name || 'A pilot'} left`, 2.5);
+    if (ev.type === 'down' && ev.id !== this.play.mech.id && S.byId?.get(ev.id)?.pid) this.notice(`${who(ev.id)} is down — stand next to them to revive`, 3);
+    if (ev.type === 'revive' && ev.id === this.play.mech.id) this.notice(`${who(ev.by)} got you back up`, 2.5);
     if (ev.type === 'phase' && ev.phase === 'extract') this._commsEvent('extract');
     if (EVENT_COMMS.has(ev.type)) this._commsEvent(ev.type, ev);
     if (ev.type === 'say') {             // a rival ace on the open channel: its own frame is the picture

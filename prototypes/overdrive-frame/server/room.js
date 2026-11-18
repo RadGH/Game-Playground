@@ -164,7 +164,7 @@ export function createRoom({ code, serial = 0, now = () => Date.now(), seed = 1,
   function launch() {
     const def = buildMissionDef(pick.m);
     const players = [];
-    for (const s of seats) if (s.build) { players.push({ id: s.pid, mech: frameFor(data, s.pid, s.build, s.name), rank: s.rank }); s.loaded = false; s.inputs = []; s.last = null; s.ack = 0; s.ready = false; }
+    for (const s of seats) if (s.build) { players.push({ id: s.pid, mech: frameFor(data, s.pid, s.build, s.name), rank: s.rank }); s.loaded = false; s.inputs = []; s.last = null; s.ack = 0; s.owed = 0; s.missed = 0; s.ready = false; }
     for (let i = 0; i < opts.bots && players.length < MAX_SEATS; i++) {
       const id = 'b' + (i + 1), b = asItems(botBuild(data.PARTS, data.MAKERS, i + serial));
       players.push({ id, bot: true, mech: frameFor(data, id, b, botName(i + serial)), rank: 1 });
@@ -195,10 +195,15 @@ export function createRoom({ code, serial = 0, now = () => Date.now(), seed = 1,
       if (p.bot) continue;
       const s = seats.find(x => x.pid === p.id);
       if (!s || s.away || !s.loaded) { inputs[p.id] = botInput(S, p.mech, DT); continue; }   // a bot flies it while they're gone
+      // during the drop nobody can move: keep only the newest two inputs, a cushion for a jittery line once the fight starts
+      if (S.phase === 'drop') { while (s.inputs.length > 2) { const [seq, inp] = s.inputs.shift(); s.ack = seq; mergePresses(s.inputs[0][1], inp); } inputs[p.id] = {}; continue; }
+      // one input a step. An input that comes late is stood in for by the last one ("owed"); when it arrives it counts
+      // as already used, so the server and the browser's prediction agree on how many steps the frame has moved.
+      while (s.owed > 0 && s.inputs.length) { const [seq, inp] = s.inputs.shift(); s.ack = seq; s.owed--; if (s.inputs.length) mergePresses(s.inputs[0][1], inp); }
       let use = null;
-      if (s.inputs.length) { const [seq, inp] = s.inputs.shift(); use = inp; s.ack = seq; while (s.inputs.length > 3) { const [sq, more] = s.inputs.shift(); use = mergePresses(more, use); s.ack = sq; } }
-      inputs[p.id] = use || (s.last ? clearPresses(s.last) : {});
-      if (use) s.last = use;
+      if (s.inputs.length) { const [seq, inp] = s.inputs.shift(); use = inp; s.ack = seq; while (s.inputs.length > 4) { const [sq, more] = s.inputs.shift(); use = mergePresses(more, use); s.ack = sq; } }
+      if (use) { s.last = use; s.missed = 0; inputs[p.id] = use; }
+      else { s.missed = (s.missed || 0) + 1; if (s.missed <= 8 && s.last) { inputs[p.id] = clearPresses(s.last); s.owed = (s.owed || 0) + 1; } else { inputs[p.id] = {}; s.owed = 0; } }
     }
     const ev = stepMission(S, inputs, DT);
     for (const e of ev) evBuf.push(e);

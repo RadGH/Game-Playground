@@ -483,7 +483,9 @@ export class Screens {
     el.querySelector('[data-k="callsign"]').addEventListener('change', e => { g.save.callsign = e.target.value.trim().slice(0, 16) || 'Frame'; g.saveNow(); });
     el.querySelector('[data-k="shake"]').addEventListener('input', e => { s.shake = +e.target.value; g.saveNow(); });
     el.querySelector('[data-k="numbers"]').addEventListener('change', e => { s.numbers = e.target.checked; g.saveNow(); });
-    el.querySelector('.of-btn').addEventListener('click', () => { el.remove(); this.pad.popLayer(); });
+    const close = () => { el.remove(); this.pad.popLayer(); };
+    el.querySelector('.of-btn.of-primary').addEventListener('click', close);
+    el.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('.gdlg-modal')) { e.preventDefault(); close(); } });
     document.body.append(el); this.pad.pushLayer(el);
   }
 }

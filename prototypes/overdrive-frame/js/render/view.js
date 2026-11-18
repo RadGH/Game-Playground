@@ -236,8 +236,26 @@ export class View {
     this._shots(ctx, S, t);
     this.fx.drawSolid(ctx, P, this.zoom);
     this.fx.drawLights(ctx, P, this.zoom);
+    this._ambient(ctx, S, t);
     this._numbers(ctx, dt);
     this.fx.drawFlash?.(ctx, this.W, this.H);
+  }
+
+  /** Drifting motes over the whole view — dust under the hangar lights, ash over a city at war. Cheap (a few dozen
+   *  dots in screen space, tied to the camera so they read as being in the air), and the scene is never dead still. */
+  _ambient(ctx, S, t) {
+    const indoor = !!S.def.map.interior || S.def.kind === 'hangar' || S.def.kind === 'range', n = indoor ? 36 : 28;
+    const W = this.W, H = this.H, cx = this.cam.x * 40, cz = this.cam.z * 40;
+    ctx.save(); ctx.globalCompositeOperation = indoor ? 'lighter' : 'source-over';
+    for (let i = 0; i < n; i++) {
+      const h1 = Math.sin(i * 12.9898) * 43758.5453, h2 = Math.sin(i * 78.233) * 12543.123, r1 = h1 - Math.floor(h1), r2 = h2 - Math.floor(h2);
+      const sp = 6 + r2 * 14, x = ((r1 * W * 1.3 + t * sp * (indoor ? 0.6 : 1.4) - cx * 0.3) % (W * 1.1) + W * 1.1) % (W * 1.1) - W * 0.05;
+      const y = ((r2 * H * 1.2 + t * sp * (indoor ? -0.35 : 0.8) + Math.sin(t * 0.7 + i) * 8 - cz * 0.3) % (H * 1.1) + H * 1.1) % (H * 1.1) - H * 0.05;
+      const a = (indoor ? 0.18 : 0.22) * (0.5 + 0.5 * Math.sin(t * (0.8 + r1) + i));
+      ctx.fillStyle = indoor ? `rgba(255,232,190,${a.toFixed(3)})` : `rgba(150,140,130,${a.toFixed(3)})`;
+      ctx.fillRect(x, y, 1.5 + r1 * 1.5, 1.5 + r1 * 1.5);
+    }
+    ctx.restore();
   }
 
   _lot(ctx, l, depth, mechPts, dt) {

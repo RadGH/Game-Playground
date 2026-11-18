@@ -61,6 +61,16 @@ export default {
         });
         await page.waitForTimeout(500);
       }, close: toTitle },
+    { name: 'results-versus', open: async page => {                 // round 5: a versus match's results (needs no room)
+        await page.evaluate(() => {
+          const g = window.gameEye.game, m = g.MISSIONS.find(x => x.versus);
+          const result = { versus: true, won: true, winner: 'red', score: { red: 3, blue: 1 }, rounds: 4, mode: 'teams', time: 260, pay: 0, grade: null, points: 0, parts: [], crates: 0,
+            perPlayer: [{ id: 'p1', name: 'Quickspur', team: 'red', kills: 4, dealt: 18234, taken: 9000, mats: {}, loot: [] }, { id: 'p2', name: 'Arclark', team: 'blue', kills: 2, dealt: 12100, taken: 15000, mats: {}, loot: [] },
+              { id: 'b1', name: 'Tally', bot: true, team: 'red', kills: 1, dealt: 6400, taken: 7000, mats: {}, loot: [] }] };
+          g.screens.results(m, result, null, { coop: true, pid: 'p1' });
+        });
+        await page.waitForTimeout(500);
+      }, close: toTitle },
     // co-op (round 4): the Co-op screen (host / join / find) and a room with a mission picked and a bot in a seat;
     // the co-op server is the game's dev server (prepublish-check starts overdrive-frame-dev for the walk)
     { name: 'coop', open: async page => { await toTitle(page); await page.locator('#screens [data-go="coop"]').click(); await page.waitForSelector('.of-coop .of-code-in'); await page.waitForTimeout(1500); },

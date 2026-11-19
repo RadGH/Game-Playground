@@ -51,12 +51,21 @@ export function botBuild(PARTS, MAKERS, i = 0) {
   const k = Math.floor(i / makers.length);                 // the 5th bot (2nd round of makers) gets the next pair of guns
   const a1 = arms[(k * 2) % arms.length], a2 = arms[(k * 2 + 1) % arms.length];
   return { head: first('head'), core: first('core'), arms: first('arms'), legs: first('legs'), booster: first('booster'), generator: first('generator'),
-    cooling: first('cooling'), cpu: first('cpu'), weapons: [a1.id, a2.id, shoulders[k % shoulders.length].id, null], paint: { ...BOT_PAINTS[i % BOT_PAINTS.length] } };
+    cooling: first('cooling'), cpu: first('cpu'), weapons: [a1.id, a2.id, shoulders[k % shoulders.length].id, null], paint: { ...BOT_PAINTS[i % BOT_PAINTS.length] },
+    kit: 1, skill: ['repulse', 'dome', 'nova', 'decoy'][i % 4] };   // round 7: every bot carries a repair kit and a skill
 }
 
 /** Fill in the inputs of every bot player for this step (human entries are never touched). */
 export function botInputs(S, inputs, dt) {
-  for (const p of S.players) if (p.bot) { if (S.versus) S.grid = S.versus.grids.get(p.mech.team) || S.grid; const inp = inputs[p.id] = botInput(S, p.mech, dt); inp.overload = wantsOverload(S, p.mech); }
+  for (const p of S.players) if (p.bot) { if (S.versus) S.grid = S.versus.grids.get(p.mech.team) || S.grid; const inp = inputs[p.id] = botInput(S, p.mech, dt); inp.overload = wantsOverload(S, p.mech); inp.kit = wantsKit(p.mech); inp.skill = wantsSkill(S, p.mech); }
+}
+
+/** Round 7: the repair kit when badly hurt; the skill when a crowd is close (sim/perks.js). */
+export const wantsKit = m => !!(m.kit?.n > 0 && m.kit.cd <= 0 && !m.down && m.hp < m.hpMax * 0.35);
+export function wantsSkill(S, m) {
+  if (!m.skill || m.skill.n <= 0 || m.down || !(S.phase === 'fight' || S.phase === 'extract')) return false;
+  let near = 0; for (const e of S.candidates(m.x, m.z, 3)) { near++; if (e.boss || near >= 5) return true; }
+  return false;
 }
 
 /** An Overload core (sim/overload.js) with a full bar: fire it when the fight is close — a crowd near, or a teammate down. */

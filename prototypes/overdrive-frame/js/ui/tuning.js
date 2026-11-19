@@ -29,7 +29,7 @@ export function openTuning(screens, { onClose, onChange } = {}) {
     sheet.body.innerHTML = `<div class="of-tune-head"><p><b class="of-tune-pts">${pts - used}</b> of ${pts} points free <small>2 a rank · 1 a story mission flown</small></p>
         <p class="of-note">Tuning <b>${esc(b.name)}</b>. Each saved build keeps its own tuning; taking points out is free.</p>
         <button type="button" class="of-btn of-small" data-reset${used ? '' : ' disabled'}>Take every point out</button></div>
-      <div class="of-boards">${BOARDS.map(bd => `<section class="of-board" style="--bc:${bd.colour}" aria-label="${bd.name}"><header><b>${bd.name}</b><small>${bd.blurb} · ${boardSpent(b.tuning, bd.id)} in</small></header>
+      <div class="of-boards">${BOARDS.map(bd => `<section class="of-tboard" style="--bc:${bd.colour}" aria-label="${bd.name}"><header><b>${bd.name}</b><small>${bd.blurb} · ${boardSpent(b.tuning, bd.id)} in</small></header>
         ${[1, 2, 3, 4, 5].map(row => `<div class="of-trow${NODES.some(n => n.board === bd.id && n.row === row && n.pick) ? ' of-trow-key' : ''}">
           ${row > 1 ? `<small class="of-trow-need">Row ${row} · ${rowNeed(row)} points above${NODES.some(n => n.board === bd.id && n.row === row && n.pick) ? ' · pick one' : ''}</small>` : ''}
           ${NODES.filter(n => n.board === bd.id && n.row === row).map(n => node(n, b.tuning, pts)).join('')}</div>`).join('')}

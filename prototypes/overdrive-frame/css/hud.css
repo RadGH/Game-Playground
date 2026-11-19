@@ -57,7 +57,7 @@
   .of-hud-armour { width: 44vw; padding: 8px; } .of-ap { font-size: 24px; }
   .of-hud-obj { top: calc(62px + var(--safe-t)); width: 48vw; } .of-hud-obj li { font-size: 12px; padding: 5px 8px; }
   /* weapons: a 2 × 2 strip under the armour and objectives, so the bottom stays free for the thumbs */
-  .of-perks { display: none; }   /* phone: the kit charges and the skill recharge show on the Fix and Skill buttons instead (round 7) */
+  .of-hud .of-perks { display: none; }   /* phone: the kit charges and the skill recharge show on the Fix and Skill buttons instead (round 7) */
   .of-hud-weapons { inset: calc(150px + var(--safe-t)) calc(8px + var(--safe-r)) auto calc(8px + var(--safe-l)); height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
   .of-w { position: static; width: auto; padding: 5px 7px 6px; grid-template-columns: auto 1fr; }
   .of-w-2 { order: -2; } .of-w-3 { order: -1; }
@@ -165,5 +165,5 @@
 .of-map-key i.of-ring { background: none; border: 2px solid var(--c); }
 @media (max-width: 760px) { .of-minimap-hud { display: none; } }
 
-.of-tbtns button small { display: block; font: 600 11px var(--of-num); letter-spacing: 0.04em; opacity: 0.85; }
+.of-tbtns button small { display: block; font: 600 12px var(--of-num); letter-spacing: 0.04em; opacity: 0.85; }
 .of-tbtns button.of-tbtn-wait { opacity: 0.55; }

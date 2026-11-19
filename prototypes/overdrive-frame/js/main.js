@@ -70,7 +70,7 @@ const game = {
     const st = (S?.mechs?.find(m => m.pid === pid) || S?.mechs?.[0])?.stats;
     // co-op: the host's mission, your rewards at your own level (owner ruling)
     const gained = applyResult(save, result, mission.id, { ...ctx, stats: st, mission, ...(coop ? { tier: levelTier(rankOf(save.xp).rank) } : {}) }, pid);
-    gained.rep = applyCampaign(save, mission, result).rep;
+    applyCampaign(save, mission, result);
     return gained;
   },
   /** Bot teammates for solo play (sim/bots.js): starter frames from each maker, built like a co-op seat. */

@@ -441,7 +441,7 @@ export class Screens {
           <div><dt>Experience</dt><dd>+${fmt(gained.xp, { decimals: 0 })}</dd></div>
         </dl>
         <div class="of-res-rank"><span>${gained.rankUp ? `<b>Rank up!</b> Rank ${rk.rank} · ${rk.name}` : `Rank ${rk.rank} · ${rk.name}`}</span><i style="--v:${rk.max ? 100 : Math.round(rk.into / rk.need * 100)}%"></i><small>${rk.max ? 'Top rank' : `${fmt(rk.need - rk.into, { decimals: 0 })} to rank ${rk.rank + 1}`}</small></div>
-        ${Object.keys(gained.rep || {}).length ? `<p class="of-res-rep">${Object.entries(gained.rep).filter(([, v]) => v > 0).map(([k, v]) => `<span>+${fmt(v, { decimals: 0 })} ${g.MAKERS.find(x => x.id === k)?.short} reputation</span>`).join('')}</p>` : ''}
+        
         ${gained.items.length || gained.chips.length || gained.learned.length ? `<section class="of-res-loot"><h2>${gained.crates ? `${gained.crates} crate${gained.crates > 1 ? 's' : ''} opened · ` : ''}Found</h2><ul class="of-loot-row"></ul></section>` : ''}
         ${team.length ? `<section class="of-res-team"><h2>The team</h2><ul>${team.map(p => `<li><b>${p.name || 'Pilot'}</b><span>${fmt(p.kills, { decimals: 0 })} kills · ${fmt(p.dealt, { decimals: 0 })} damage${p.bot ? ' · bot' : ''}</span></li>`).join('')}</ul></section>` : ''}
         ${!result.won && result.checkpoint && S?.checkpoint && !opts.coop ? `<p class="of-res-cp">Checkpoint: <b>${result.checkpoint.label}</b> — fly it again from there with what you've picked up so far.</p>` : ''}

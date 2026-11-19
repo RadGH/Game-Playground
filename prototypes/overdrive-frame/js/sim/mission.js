@@ -24,6 +24,7 @@ import { setupVersus, joinVersus, buildVersusGrids, useGrid, versusHurt, stepVer
 import { makeFlow, updateFlow, flowDist } from './flow.js';
 import { stepRoles, shieldMul, addCloud } from './roles.js';      // round 5 roles: bulwark domes, spore clouds
 import { gripFor } from './snowmap.js';                             // round 6: slippery lake ice (null off the snowfield)
+import { stepPerks, afterPerks, perkEvents, perkTaken, paintedMul, paintFrom, stepPerkWorld, isDecoy } from './perks.js';   // round 7: kit, skill, frame rules
 
 export const PHASES = ['drop', 'fight', 'extract', 'won', 'failed'];
 
@@ -135,7 +136,11 @@ function attachHelpers(S) {
   S.canSee = (a, b) => (a.flying || b.y > 0.5) ? true : !rayLot(S.world, a.x, a.z, b.x, b.z, 0.25);
   S.spawn = (kind, x, z, o) => spawn(S, kind, x, z, o);
   S.dropLoot = (e, K) => dropLoot(S, e, K);
-  S.hurtPlayer = (m, amount, dtype, from) => { let n = (from?.mitigated ? amount : mitigate(amount, dtype, m)) * overloadTaken(S, m);   // mitigated: a versus hit already went through resolveHit const src = from?.id && S.byId.get(from.id);
+  S.hurtPlayer = (m, amount, dtype, from) => {
+    if (isDecoy(m)) { m.hp -= amount; return; }                                   // round 7: a Decoy Holo soaks the hit (sim/perks.js)
+    let n = (from?.mitigated ? amount : mitigate(amount, dtype, m)) * overloadTaken(S, m);   // mitigated: a versus hit already went through resolveHit
+    n = perkTaken(S, m, n);                                                        // round 7: phase dash, reactive plate, domes, last stand… (sim/perks.js)
+    const src = from?.id && S.byId.get(from.id);
     const sh = m.weapons.find(w => w.spec.kind === 'shield' && w.held); if (sh && src && Math.abs(angleDiff(Math.atan2(src.z - m.z, src.x - m.x), m.aim)) < 1.1) { n *= 1 - sh.spec.block; S.events.push({ type: 'block', id: m.id }); } const got = hurtMech(m, n, S.events, from?.id); if (got > 0) S.events.push({ type: 'phit', id: m.id, amount: got, dtype, x: m.x, z: m.z, from: from?.id || null }); };
   S.damageEnemy = (e, amount, dtype, by, tier = 0, hx = e.x, hz = e.z) => damageEnemy(S, e, amount, dtype, by, tier, hx, hz);
   S.killEnemy = (e, by, burst = false) => killEnemy(S, e, by, burst);
@@ -153,6 +158,7 @@ function damageEnemy(S, e, amount, dtype, by, tier, hx, hz) {
   if (e.ace) return hurtAce(S, e, amount, dtype, by, tier, hx, hz);          // a rival ace (a mech: sim/ace.js)
   if (S.versus && e.pid) { const got = versusHurt(S, e, amount, dtype, by); if (got > 0) S.events.push({ type: 'hit', id: e.id, amount: got, tier, dtype, x: hx, z: hz, y: 0.4, by }); return got; }   // versus: a frame
   let shown = null, part = null;
+  if (e.painted > S.time) amount *= paintedMul(S, e);                       // round 7: Target Painter (sim/perks.js)
   const shield = shieldMul(S, e); if (shield < 1) amount *= shield;          // round 5: inside a living bulwark's dome (sim/roles.js)
   if (e.parts) ({ amount, shown, part } = bossHit(S, e, amount, hx, hz, by));   // boss: the part where it landed (sim/boss.js)
   const n = Math.min(e.hp, amount); e.hp -= n; e.lastHitBy = by;
@@ -441,7 +447,9 @@ export function stepMission(S, inputs, dt) {
     useGrid(S, p.mech.team);                                                       // versus: this frame's targets
     const m = p.mech, inp = (S.phase === 'drop' ? null : inputs[p.id]) || {};
     m.padAim = !!inp.pad;
+    const evMech = S.events.length;
     stepMech(m, inp, dt, T, worldApi, S.events);
+    perkEvents(S, m, evMech);                                                      // round 7: afterburner, shock landing, thermal vent…
     const burn = tickStatus(m, dt); if (burn) hurtMech(m, burn, S.events);
     // sticky lock-on: the button grabs the enemy nearest the aim and the aim follows it until pressed again
     if (inp.lockOnPressed) {
@@ -454,13 +462,15 @@ export function stepMission(S, inputs, dt) {
     if (stuck && stuck.dead) m.lockOn = null;
     const aim = stuck && !stuck.dead ? { x: stuck.x, z: stuck.z } : { x: inp.ax ?? m.x + Math.cos(m.aim), z: inp.az ?? m.z + Math.sin(m.aim) };
     if (stuck && !stuck.dead && !m.down) m.aim = Math.atan2(stuck.z - m.z, stuck.x - m.x);
+    stepPerks(S, m, S.phase === 'drop' ? {} : inp, dt);                           // round 7: repair kit, skill, frame rules
     if (m.down || S.phase === 'drop') { for (const w of m.weapons) w.held = false; continue; }
     // the Overload core's ultimate (sim/overload.js): the button, then its effect around the weapons
     const odBlast = (shot, x, z, r) => blast(S, shot, x, z, r);
     if (inp.overload) triggerOverload(S, m, odBlast);
     const heldHeat = stepOverload(S, m, dt, odBlast);
     m.weapons.forEach((w, i) => { updateLocks(S, m, w, dt, T, aim.x, aim.z); triggerWeapon(S, m, w, !!inp.fire?.[i], dt, T, aim); });
-    afterWeapons(m, heldHeat, dt);
+    afterWeapons(m, heldHeat, dt); afterPerks(m);
+    paintFrom(S, evMech);                                                          // locks, sticks and pings this step
     // revive: stand next to a downed teammate
     for (const o of S.mechs) if (o !== m && o.down && o.team === m.team && !o.dead && Math.hypot(o.x - m.x, o.z - m.z) < 0.7) { o.reviveT += dt; if (o.reviveT >= (T.reviveTime || 3)) { o.down = false; o.hp = o.hpMax * 0.35; o.reviveT = 0; S.revives++; S.events.push({ type: 'revive', id: o.id, by: m.id }); } }
   }
@@ -468,7 +478,7 @@ export function stepMission(S, inputs, dt) {
   S.flowT -= dt;
   if (S.flowT <= 0) { S.flowT = 0.4; updateFlow(S.flow, S.world, [...S.mechs.filter(m => !m.down && m.team !== 'enemy'), ...(S.allies || []).filter(a => !a.down && !a.arrived)]); }   // escort trucks are worth walking to
   if (S.phase === 'fight' || S.phase === 'extract') { runWaves(S); stepEnemies(S, dt, T); stepAces(S, dt, worldApi); }
-  stepShots(S, dt); stepStrikes(S, dt); stepRoles(S, dt); stepDeployed(S, dt); stepPickups(S, dt);
+  stepShots(S, dt); stepStrikes(S, dt); stepPerkWorld(S, dt); stepRoles(S, dt); stepDeployed(S, dt); stepPickups(S, dt);
   stepOps(S, inputs, dt);
   handleWorldEvents(S, evStart);
   aceAfterStep(S);

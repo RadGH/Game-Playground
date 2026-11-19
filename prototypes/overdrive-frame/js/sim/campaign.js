@@ -1,6 +1,5 @@
 // The campaign: which districts of the city are freed, reached or still dark; which story mission is next; the
-// contracts on the board (made from data/campaign.json templates, the same until another mission is flown); maker
-// reputation and licences. Pure: everything comes from the save + the data, so the board and a co-op host agree.
+// contracts on the board (made from data/campaign.json templates, the same until another mission is flown). Pure: everything comes from the save + the data, so the board and a co-op host agree.
 import { makeRng } from './rng.js';
 
 const ORDER = ['S', 'A', 'B', 'C', 'D'];
@@ -113,24 +112,14 @@ export function contractsFor(save, CAMP, MAKERS, { n = 5 } = {}) {
   return out;
 }
 
-/** Reputation → licence level for one maker. */
-export function licenceOf(save, CAMP, maker) {
-  const rep = save.rep?.[maker] || 0, L = CAMP.licences.levels;
-  let lv = 0; for (let i = 0; i < L.length; i++) if (rep >= L[i].rep) lv = i;
-  return { level: lv, rep, ...L[lv], next: L[lv + 1] || null };
-}
-
-/** After a mission: a contract cleans up its district and earns its client reputation; a story mission earns a little
- *  with every maker. Returns { rep: { maker: n } } for the results screen. */
+/** After a mission: a contract cleans up its district (the city map recovers). Round 7: reputation and maker licences
+ *  are gone (owner: "you just get rep with all 4 factions at once … remove that unless we actually develop the
+ *  factions more"); the dealer's rarer shelves took over what licences did. */
 export function applyCampaign(save, mission, result) {
-  if (!result.won) return { rep: {} };
-  save.rep ||= {}; save.cleanup ||= {};
-  const rep = {};
-  const amount = Math.round((result.pay || 0) * 0.5);
-  if (mission.contract) { rep[mission.client] = amount; save.cleanup[mission.district] = (save.cleanup[mission.district] || 0) + 1; }
-  else for (const mk of ['celerity', 'brannoch', 'calyx', 'patchwork']) rep[mk] = Math.round(amount * 0.3);
-  for (const [k, v] of Object.entries(rep)) save.rep[k] = (save.rep[k] || 0) + v;
-  return { rep };
+  if (!result.won) return {};
+  save.cleanup ||= {};
+  if (mission.contract) save.cleanup[mission.district] = (save.cleanup[mission.district] || 0) + 1;
+  return {};
 }
 
 export { ORDER };

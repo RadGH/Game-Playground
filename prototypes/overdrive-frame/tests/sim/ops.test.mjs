@@ -12,7 +12,7 @@ import { mechStats, weaponSpec, partsIndex } from '../../js/sim/loadout.js';
 import { makeMech } from '../../js/sim/mech.js';
 import { arm } from '../../js/sim/weapons.js';
 import { makeRng } from '../../js/sim/rng.js';
-import { districtStates, storyList, contractsFor, makeContract, applyCampaign, licenceOf } from '../../js/sim/campaign.js';
+import { districtStates, storyList, contractsFor, makeContract, applyCampaign } from '../../js/sim/campaign.js';
 import { starterBuild } from './balance-fixtures.mjs';
 import { aceKinds } from '../../js/sim/ace.js';
 
@@ -154,11 +154,10 @@ test('every contract template builds a mission that runs and is not won by idlin
   }
 });
 
-test('reputation: contracts earn their client reputation; licences rise with it', () => {
+test('contracts clean up their district; no reputation any more (round 7)', () => {
   const save = {};
   applyCampaign(save, { contract: true, client: 'calyx', district: 'linden' }, { won: true, pay: 8000 });
-  assert.equal(save.rep.calyx, 4000); assert.equal(save.cleanup.linden, 1);
-  assert.equal(licenceOf(save, CAMP, 'calyx').level, 1); assert.equal(licenceOf(save, CAMP, 'brannoch').level, 0);
+  assert.equal(save.cleanup.linden, 1); assert.equal(save.rep, undefined);
   applyCampaign(save, { contract: true, client: 'calyx', district: 'linden' }, { won: false, pay: 0 });
-  assert.equal(save.rep.calyx, 4000, 'a lost contract earns nothing');
+  assert.equal(save.cleanup.linden, 1, 'a lost contract cleans nothing');
 });

@@ -7,6 +7,9 @@
 //   rightShoulder], hangar?: weapon } — each entry is a part id OR an owned item { id, rarity, rolls: [{ stat, value }] }.
 
 import { applyChips } from './chips.js';
+import { applyTuning } from './tuning.js';
+import { applyWeaponMods, frameRules } from './mods.js';
+import { applySets } from './frames.js';
 
 export const SLOTS = ['head', 'core', 'arms', 'legs', 'booster', 'generator', 'cooling', 'cpu'];
 export const WEAPON_SLOTS = [
@@ -104,7 +107,14 @@ export function mechStats(build, P, C = null) {
     boostEff: core ? (core.boostEff || 100) / 100 : 1,
     overload: gen?.overload || null,                                       // an Overload core's ultimate (sim/overload.js)
   };
-  return applyChips(st, build.chips, C);
+  // round 7: frame rules from part mods, Frame Tuning (before chips: Firmware Expansion makes room for them), set
+  // bonuses, then chips; the repair kit's Mk and the skill ride along for perks.js
+  st.rules = frameRules(all.filter(([p]) => p.slot !== 'weapon').map(([, it]) => it)); st.wmods = [];
+  st.kitLevel = Math.max(1, Math.min(5, build.kit | 0 || 1)); st.skill = build.skill || null;
+  applyTuning(st, build.tuning);
+  applySets(st, build, P);
+  applyChips(st, build.chips, C);
+  return st;
 }
 
 const KIND_MAP = {
@@ -147,5 +157,17 @@ export function weaponSpec(part, item = null, stats = null) {
   if (map.kind === 'shield') spec.block = (part.block || 50) / 100;
   if (map.kind === 'missile') { spec.turn = (part.kind === 'swarm-pod' ? 6 : 4) * (stats?.wfx?.missileTurn || 1); spec.dmg *= stats?.wfx?.missileDmg || 1; }
   if (part.burn && map.kind !== 'flame') spec.burn = part.burn;
+  // round 7: frame-wide weapon changes (Ordnance Racks, Twin Lock, Brawler Servos), then the item's own mods, then the
+  // mods every weapon gets from tuning keystones / set bonuses (each only where it fits — mods.js)
+  const wfx = stats?.wfx, R = stats?.rules || {};
+  if (wfx?.salvo && map.kind === 'missile') spec.count += wfx.salvo;
+  if (wfx?.splash && spec.splash) spec.splash *= wfx.splash;
+  if (R.twinlock && spec.lock) { spec.lock.count += 2; spec.lock.time *= 0.5; }
+  if (R.brawler && map.kind === 'blade') { spec.dtype = 'electric'; spec.status = Math.max(spec.status || 0, 0.5); spec.knock = 6; }
+  applyWeaponMods(spec, typeof item === 'object' ? item?.mods : null);
+  applyWeaponMods(spec, stats?.wmods);
   return spec;
 }
+
+/** A weapon's plain spec (no item, no frame) — what mods.js tests a mod against when rolling. */
+export const plainSpec = part => weaponSpec(part, null, null);

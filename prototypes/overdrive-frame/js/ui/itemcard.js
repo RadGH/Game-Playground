@@ -4,10 +4,12 @@
 import { fmt } from '../../../../shared/format.js';
 import { partNum, RARITY_BY_ID, mechStats } from '../sim/loadout.js';
 import { lineText } from '../sim/loot.js';
+import { MOD_BY_ID } from '../sim/mods.js';
+import { SETS, SET_NEED } from '../sim/frames.js';
 
 export const SLOT_LABEL = { head: 'Head', core: 'Core', arms: 'Arms', legs: 'Legs', booster: 'Booster', generator: 'Generator', cooling: 'Cooling', cpu: 'CPU', weapon: 'Weapon' };
 export const PLACE_LABEL = { w0: 'Left arm', w1: 'Right arm', w2: 'Left shoulder', w3: 'Right shoulder' };
-const TYPE = { kinetic: 'Kinetic', energy: 'Energy', explosive: 'Explosive', fire: 'Fire', electric: 'Electric' };
+const TYPE = { kinetic: 'Kinetic', energy: 'Energy', explosive: 'Explosive', fire: 'Fire', electric: 'Electric', cryo: 'Cryo', void: 'Void' };
 const LEGS = { biped: 'Two legs', reverse: 'Reverse joint', quad: 'Four legs', treads: 'Treads', hover: 'Hover' };
 
 /** The numbers a card shows per slot: [key, label, unit, decimals, lowerIsBetter]. */
@@ -23,6 +25,12 @@ const NUMS = {
   cpu: [['firmware', 'Firmware', '', 0], ['lockCount', 'Lock targets', '', 0], ['lockSpeed', 'Lock time', ' s', 2, 1], ['lockRange', 'Lock range', ' m', 0], ['weight', 'Weight', ' t', 1, 1]],
 };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/** A part's mods (round 7): each a named line that changes how the part works. */
+export function modsHtml(it) {
+  const list = (it?.mods || []).map(id => MOD_BY_ID[id]).filter(Boolean);
+  return list.length ? `<ul class="of-item-mods">${list.map(m => `<li><b>${esc(m.name)}</b> ${esc(m.text)}</li>`).join('')}</ul>` : '';
+}
 
 export function itemName(P, it) { return P[it.id]?.name || 'Unknown part'; }
 
@@ -44,7 +52,9 @@ export function itemCard(g, it, { vs = null, extra = '', compact = false, tag = 
   return `<article class="of-item${compact ? ' of-item-sm' : ''}" style="--rc:${r.colour}">
     <header><b>${esc(p.name)}</b>${tag}<small>${r.label} · ${mk?.short || ''} ${SLOT_LABEL[p.slot]}${kind ? ' · ' + kind : ''}${p.crafted ? ' · crafted' : ''}</small></header>
     <dl class="of-item-nums">${rows}</dl>
+    ${modsHtml(it)}
     ${it.rolls?.length ? `<ul class="of-item-rolls">${it.rolls.map(x => `<li>${lineText(x)}</li>`).join('')}</ul>` : ''}
+    ${!compact && p.line && SETS[p.line] ? `<p class="of-item-set"><b>${esc(SETS[p.line].name)} frame</b> — wear ${SET_NEED} of its parts: ${esc(SETS[p.line].text)}</p>` : ''}
     ${!compact && p.blurb ? `<p class="of-item-blurb">${esc(p.blurb)}</p>` : ''}
     ${extra}
   </article>`;

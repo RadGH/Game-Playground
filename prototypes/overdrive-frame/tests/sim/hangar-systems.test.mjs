@@ -11,7 +11,7 @@ import { makeRng } from '../../js/sim/rng.js';
 import { craft, recipeState, learn, salvage, fabOptions } from '../../js/sim/craft.js';
 import { rankOf, dealerStock } from '../../js/sim/progress.js';
 import { resolveBuild, buildProblems, equip, buildsUsing, starterLocker, copyBuild, activeBuild } from '../../js/sim/inventory.js';
-import { upgradeSave, freshSave, applyResult } from '../../js/save.js';
+import { upgradeSave, freshSave, applyResult, chooseFirstFrame } from '../../js/save.js';
 
 const ROOT = new URL('../../', import.meta.url);
 const J = p => JSON.parse(readFileSync(new URL(p, ROOT)));
@@ -24,8 +24,8 @@ test('loot: the same seed rolls the same part; rare stays rare at tier 1', () =>
   assert.deepEqual({ ...rollItem(P, { tier: 1, seed: 42 }), uid: 0, found: 0 }, { ...rollItem(P, { tier: 1, seed: 42 }), uid: 0, found: 0 });
   const count = t => { const n = {}; for (let i = 0; i < 4000; i++) { const r = pickRarity(makeRng(i * 7 + 1), t); n[r] = (n[r] || 0) + 1; } return n; };
   const t1 = count(1), t5 = count(5);
-  assert.ok((t1.rare || 0) / 4000 < 0.08, 'rare under 8% at tier 1');
-  assert.equal(t1.prototype || 0, 0); assert.equal(t1.experimental || 0, 0);
+  assert.ok((t1.rare || 0) / 4000 < 0.13, 'rare about 1 in 10 at tier 1 (round 7: a step rarer)');
+  assert.ok((t1.prototype || 0) / 4000 < 0.04); assert.equal(t1.experimental || 0, 0);
   assert.ok((t5.prototype || 0) + (t5.experimental || 0) > (t1.prototype || 0) + 100, 'late tiers drop the best');
   // tier 1 never drops higher Mech Kit tiers, and crafted weapons never drop
   for (let i = 0; i < 300; i++) { const it = rollItem(P, { tier: 1, seed: i + 1 }); assert.equal(P[it.id].tier || 1, 1); assert.ok(!P[it.id].crafted); }
@@ -60,7 +60,7 @@ test('crates: always a part, materials, sometimes chips and schematics', () => {
 test('chips: each chip changes the stat it says, and only within firmware', () => {
   const lock = starterLocker(PARTS, MAKERS, 'calyx');
   const save = { ...freshSave(null), ...lock };
-  const base = resolveBuild(save, activeBuild(save), P);
+  const base = { ...resolveBuild(save, activeBuild(save), P), chips: [] };   // round 7: the starter comes with its chip fitted
   const st0 = mechStats(base, P, C);
   const with_ = ids => mechStats({ ...base, chips: ids }, P, C);
   assert.ok(with_(['keen-edge']).critChance > st0.critChance);
@@ -144,20 +144,26 @@ test('rank: rises with experience; the dealer stocks more with rank and turns ov
   const a = dealerStock(P, { rank: 1, played: 0 }), b = dealerStock(P, { rank: 1, played: 1 }), c = dealerStock(P, { rank: 1, played: 2 });
   assert.deepEqual(a.items.map(i => i.id), b.items.map(i => i.id));
   assert.notDeepEqual(a.items.map(i => i.id), c.items.map(i => i.id));
-  assert.ok(a.items.every(i => (P[i.id].tier || 1) === 1 && !P[i.id].crafted && i.price > 0));
+  assert.ok(a.items.filter(i => !i.featured).every(i => (P[i.id].tier || 1) === 1 && !P[i.id].crafted && i.price > 0));
+  // round 7: never a Common on the shelf; one featured Prototype-or-better; firmware chips for sale
+  assert.ok(a.items.every(i => i.rarity !== 'common'));
+  const f = a.items.filter(i => i.featured); assert.equal(f.length, 1); assert.ok(['prototype', 'experimental'].includes(f[0].rarity)); assert.ok(f[0].mods.length >= 1);
+  assert.equal(dealerStock(P, { rank: 1, played: 0, CHIPS }).chips.length, 2);
+  const rareShare = r => { let n = 0, t = 0; for (let k = 0; k < 20; k++) for (const i of dealerStock(P, { rank: r, played: k * 2 }).items) { t++; if (i.rarity !== 'refined') n++; } return n / t; };
+  assert.ok(rareShare(7) > rareShare(1), 'rarer shelves at a higher rank');
   assert.ok(dealerStock(P, { rank: 8, played: 0 }).items.some(i => (P[i.id].tier || 1) > 1));
 });
 
 test('save: a round 1 save upgrades without losing anything', () => {
   const v1 = { v: 1, callsign: 'Mech', credits: 12345, mats: { scrap: 50, alloy: 4, exotic: 0 }, grades: { 'm01-drop-zone': 'A' }, frame: 'celerity', builds: {}, loot: [{ tier: 1, seed: 9 }, { tier: 1, seed: 10 }], played: 3, settings: { shake: 0.5 } };
   const s = upgradeSave(v1, ctx);
-  assert.equal(s.v, 2); assert.equal(s.credits, 12345); assert.equal(s.callsign, 'Mech'); assert.deepEqual(s.grades, v1.grades);
+  assert.equal(s.v, 3); assert.equal(s.credits, 12345); assert.equal(s.callsign, 'Mech'); assert.deepEqual(s.grades, v1.grades);
   assert.equal(s.mats.scrap, 50); assert.equal(s.played, 3); assert.equal(s.settings.shake, 0.5);
   assert.equal(s.active, 'b-celerity'); assert.equal(s.builds.length, 4);
   assert.equal(s.items.filter(i => i.found).length, 2, 'the two pickups became parts');
   for (const b of s.builds) assert.deepEqual(buildProblems(resolveBuild(s, b, P), P, C).errors, [], b.name);
   assert.equal(upgradeSave(s, ctx).items.length, s.items.length, 'upgrading twice changes nothing');
-  assert.equal(upgradeSave(null, ctx).builds.length, 4);
+  assert.equal(upgradeSave(null, ctx).builds.length, 0, 'a new pilot picks a first frame (round 7)');
 });
 
 test('results: pickups become parts, crates open, pay + experience, a lost run still earns a little', () => {
@@ -172,7 +178,7 @@ test('results: pickups become parts, crates open, pay + experience, a lost run s
 });
 
 test('builds: copies share parts; every starter build is legal', () => {
-  const s = freshSave(ctx);
+  const s = freshSave(ctx); for (const mk of MAKERS) chooseFirstFrame(s, ctx, mk.id);
   const nb = copyBuild(s, s.builds[0], 'Mine'); assert.equal(s.builds.length, 5); assert.deepEqual(nb.parts, s.builds[0].parts); assert.notEqual(nb.id, s.builds[0].id);
   for (const b of s.builds) assert.deepEqual(buildProblems(resolveBuild(s, b, P), P, C).errors, []);
 });

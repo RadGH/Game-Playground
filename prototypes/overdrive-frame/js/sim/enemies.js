@@ -28,6 +28,7 @@ function nearestPlayer(S, e) {
   for (const m of S.mechs) { if (m.down || m.team === 'enemy') continue; const d = D2(m, e); if (d < bd) { bd = d; best = m; } }   // never a rival ace
   // escort missions: the convoy's trucks are targets too (a little less tempting than a mech that's shooting you)
   if (S.allies) for (const a of S.allies) { if (a.down || a.arrived) continue; const d = D2(a, e) * 1.3; if (d < bd) { bd = d; best = a; } }
+  if (S.decoys) for (const a of S.decoys) { if (a.down) continue; const d = D2(a, e) * 0.5; if (d < bd) { bd = d; best = a; } }   // round 7: a Decoy Holo is the most tempting thing in sight
   return best;
 }
 

@@ -24,6 +24,7 @@ import { setupVersus, joinVersus, buildVersusGrids, useGrid, versusHurt, stepVer
 import { makeFlow, updateFlow, flowDist } from './flow.js';
 import { stepRoles, shieldMul, addCloud } from './roles.js';      // round 5 roles: bulwark domes, spore clouds
 import { gripFor } from './snowmap.js';                             // round 6: slippery lake ice (null off the snowfield)
+import { afterHit, afterBlast, landFx, specialShot, seekStep, ricochet, stepWeaponFx } from './weapon-fx.js';   // round 7: weapon effects
 
 export const PHASES = ['drop', 'fight', 'extract', 'won', 'failed'];
 
@@ -33,6 +34,7 @@ export function createMission(def, { kinds, T, players = [], seed = def.seed || 
     def, T, kinds, seed, rng: makeRng(mixSeed(seed, def.id)), time: 0, phase: 'drop', phaseT: def.drop ?? 3,
     world, grid: new Grid(world.w, world.h, 1), mechs: [], enemies: [], byId: new Map(), shots: [], strikes: [], delayed: [],
     pickups: [], deployed: [], events: [], nextId: 1, waveDone: new Set(), objectives: [], stats: { kills: 0, score: 0, structures: 0, collateral: 0 },
+    zones: [], bomblets: [], echoes: [],          // round 7 (sim/weapon-fx.js): gravity wells, burning ground, nanite clouds, storms, orbital marks
     revives: 0, checkpoint: null, result: null, flow: null, flowT: 0, clouds: [],   // clouds: spore gas (sim/roles.js)
     gravity: def.gravity ?? 1,     // round 5: share of normal gravity (the moon is 0.4) — mech jumps/hover + lobbed shots
   };
@@ -144,6 +146,23 @@ function attachHelpers(S) {
   S.melee = (shot, m, dir, range, arc) => melee(S, shot, m, dir, range, arc);
   S.repairLine = (shot, m, dir, range, heal) => repairLine(S, shot, m, dir, range, heal);
   S.deploy = (shot, m, spec, aim) => deploy(S, shot, m, spec, aim);
+  // round 7 (sim/weapon-fx.js)
+  S.hitEnemy = (shot, e, scale, hx, hz, rx, rz) => hitEnemy(S, shot, e, scale, hx, hz, rx, rz);
+  S.blast = (shot, x, z, r) => blast(S, shot, x, z, r);
+  S.useGrid = team => useGrid(S, team);
+  S.lotAt = (x, z) => lotAt(S.world, x, z);
+  S.damageLot = (l, dmg) => damageLot(S.world, l, dmg / S.T.buildingArmour, S.events);
+}
+
+/** One player hit on an enemy, start to finish: crit + resistances + status (resolveHit), the damage, then the round 7
+ *  weapon effects (leech, chain sparks, overkill…). scale = falloff; (hx, hz) = where the number shows; (rx, rz) = the
+ *  hit point a void rift tugs toward (a blast's centre). Returns the damage dealt. */
+function hitEnemy(S, shot, e, scale = 1, hx = e.x, hz = e.z, rx = null, rz = null) {
+  const { amount, tier } = resolveHit(S, shot, e, S.T, scale, rx, rz);
+  const was = e.dead, n = damageEnemy(S, e, amount, shot.dtype, shot.owner, tier, hx, hz);
+  if (e.justFroze) { e.justFroze = false; S.events.push({ type: 'freeze', id: e.id, x: e.x, z: e.z }); }
+  if (shot.fx) afterHit(S, shot, e, n || 0, !was && !!e.dead, scale);
+  return n;
 }
 
 function damageEnemy(S, e, amount, dtype, by, tier, hx, hz) {
@@ -203,7 +222,7 @@ function blast(S, shot, x, z, r, fromEnemyBurst = false) {
   if (shot.team !== 'enemy') for (const e of S.grid.within(x, z, r)) {
     if (e.dead || e.hidden || e.state === 'warn') continue;
     const d = Math.hypot(e.x - x, e.z - z), fall = 1 - 0.5 * Math.min(1, d / Math.max(0.01, r + e.r));
-    const { amount, tier } = resolveHit(S, shot, e, S.T, fall); damageEnemy(S, e, amount, shot.dtype, shot.owner, tier, e.x, e.z);
+    hitEnemy(S, shot, e, fall, e.x, e.z, x, z);
   }
   if (shot.team === 'enemy' || fromEnemyBurst) for (const m of S.mechs) {
     if (m.down || m.team === 'enemy') continue; const d = Math.hypot(m.x - x, m.z - z); if (d > r + m.r) continue;
@@ -215,6 +234,7 @@ function blast(S, shot, x, z, r, fromEnemyBurst = false) {
     const l = lotAt(S.world, tx + 0.5, tz + 0.5); if (!l || seen.has(l)) continue; seen.add(l);
     damageLot(S.world, l, shot.dmg * 0.6 / S.T.buildingArmour, S.events);
   }
+  if (shot.fx) afterBlast(S, shot, x, z, r);                         // round 7: cluster bomblets, burning ground, gravity wells
 }
 
 function hitLine(S, shot, x, z, y, dir, len, pierce, width) {
@@ -230,11 +250,13 @@ function hitLine(S, shot, x, z, y, dir, len, pierce, width) {
   }
   hits.sort((a, b) => a[0] - b[0]);
   let n = 0;
-  for (const [, e] of hits) { const { amount, tier } = resolveHit(S, { ...shot, vx: Math.cos(dir), vz: Math.sin(dir) }, e, S.T); damageEnemy(S, e, amount, shot.dtype, shot.owner, tier); if (++n > pierce) break; }
+  const lineShot = { ...shot, vx: Math.cos(dir), vz: Math.sin(dir) };
+  for (const [, e] of hits) { hitEnemy(S, lineShot, e, 1, e.x, e.z); if (++n > pierce) break; }
   const endLen = n > pierce && hits[n - 1] ? hits[n - 1][0] : stopAt;
   if (wall && (pierce < 99) && endLen >= stopAt - 1e-6) damageLot(S.world, wall.lot, shot.dmg / S.T.buildingArmour, S.events);
   if (pierce >= 99 && wall) damageLot(S.world, wall.lot, shot.dmg * 0.5 / S.T.buildingArmour, S.events);
-  S.events.push({ type: 'line', owner: shot.owner, x, z, y, x2: x + Math.cos(dir) * endLen, z2: z + Math.sin(dir) * endLen, dtype: shot.dtype, weapon: shot.weapon });
+  S.events.push({ type: 'line', owner: shot.owner, x, z, y, x2: x + Math.cos(dir) * endLen, z2: z + Math.sin(dir) * endLen, dtype: shot.dtype, weapon: shot.weapon, look: shot.look || undefined });
+  return { x2: x + Math.cos(dir) * endLen, z2: z + Math.sin(dir) * endLen, first: hits[0]?.[1] || null };   // round 7: the prism splits here
 }
 
 function chain(S, shot, x, z, dir, range, jumps, jr) {
@@ -243,7 +265,7 @@ function chain(S, shot, x, z, dir, range, jumps, jr) {
   const pts = [[x, z]];
   for (let j = 0; cur && j <= jumps; j++) {
     hit.add(cur.id); pts.push([cur.x, cur.z]);
-    const { amount, tier } = resolveHit(S, shot, cur, S.T, Math.pow(0.85, j)); damageEnemy(S, cur, amount, shot.dtype, shot.owner, tier);
+    hitEnemy(S, shot, cur, Math.pow(0.85, j), cur.x, cur.z);
     from = cur; cur = null; best = Infinity;
     for (const e of S.candidates(from.x, from.z, jr)) { if (hit.has(e.id)) continue; const d = Math.hypot(e.x - from.x, e.z - from.z); if (d < best) { best = d; cur = e; } }
   }
@@ -252,7 +274,7 @@ function chain(S, shot, x, z, dir, range, jumps, jr) {
 
 function melee(S, shot, m, dir, range, arc) {
   let n = 0;
-  for (const e of S.candidates(m.x, m.z, range + 0.3)) { const a = Math.abs(angleDiff(Math.atan2(e.z - m.z, e.x - m.x), dir)); if (a > arc / 2) continue; const { amount, tier } = resolveHit(S, shot, e, S.T); damageEnemy(S, e, amount, shot.dtype, shot.owner, tier); e.vx += Math.cos(dir) * (shot.knock || 2); e.vz += Math.sin(dir) * (shot.knock || 2); n++; }
+  for (const e of S.candidates(m.x, m.z, range + 0.3)) { const a = Math.abs(angleDiff(Math.atan2(e.z - m.z, e.x - m.x), dir)); if (a > arc / 2) continue; hitEnemy(S, shot, e, 1, e.x, e.z, m.x, m.z); e.vx += Math.cos(dir) * (shot.knock || 2); e.vz += Math.sin(dir) * (shot.knock || 2); n++; }
   const l = lotAt(S.world, m.x + Math.cos(dir) * range, m.z + Math.sin(dir) * range); if (l) damageLot(S.world, l, shot.dmg / S.T.buildingArmour, S.events);
   S.events.push({ type: 'slash', owner: m.id, x: m.x, z: m.z, dir, range, arc, n });
 }
@@ -298,8 +320,11 @@ function stepShots(S, dt) {
     // low gravity (round 5): a lobbed shot keeps its arc's shape and landing spot but hangs in the air longer —
     // the whole flight is slowed by sqrt(gravity), once, when it is first seen (so snapshots carry its real speed)
     if (s.lob && S.gravity !== 1 && !s.gDone) { const k = Math.sqrt(S.gravity); s.vx *= k; s.vz *= k; s.vy *= k; s.g *= S.gravity; s.life /= k; s.gDone = true; }
-    s.age += dt;
     if (S.versus && s.team !== 'enemy') useGrid(S, s.team);                            // versus: this team's targets
+    const special = specialShot(S, s, dt);                                             // round 7: seeker orbs, the returning disc
+    if (special) { if (special === 'keep') keep.push(s); continue; }
+    s.age += dt;
+    if (s.fx?.seek && !s.lob && !s.target && s.team !== 'enemy') seekStep(S, s, dt);   // round 7: bullets that curve in
     if (s.target && !s.vertical) {                    // homing
       const t = S.byId.get(s.target);
       if (t && !t.dead) { const want = Math.atan2(t.z - s.z, t.x - s.x), cur = Math.atan2(s.vz, s.vx), sp = Math.hypot(s.vx, s.vz); const a = cur + Math.max(-s.turn * dt, Math.min(s.turn * dt, angleDiff(want, cur))); s.vx = Math.cos(a) * sp; s.vz = Math.sin(a) * sp; }
@@ -331,13 +356,14 @@ function stepShots(S, dt) {
     S.grid.near((s.x + ox) / 2, (s.z + oz) / 2, 0.6 + Math.sqrt(sl2) / 2, e => {
       if (e.dead || e.hidden || e.state === 'warn' || s.hits.includes(e.id)) return;
       if (e.flying && s.kind !== 'missile' && s.y < e.flying - 0.6 && !s.flame) { /* flyers are hit by anything aimed at them */ }
-      const rr = e.r + (s.flame ? 0.12 : 0.04);
+      const rr = e.r + (s.flame ? 0.12 : s.wave ? 0.3 : 0.04);
       const k = Math.max(0, Math.min(1, ((e.x - ox) * sx0 + (e.z - oz) * sz0) / sl2));
       if ((e.x - (ox + sx0 * k)) ** 2 + (e.z - (oz + sz0 * k)) ** 2 > rr * rr) return;
       if (s.splash > 0 && !s.flame) { land(S, s, s.x, s.z); stop = true; return true; }
-      const { amount, tier } = resolveHit(S, s, e, T); damageEnemy(S, e, amount, s.dtype, s.owner, tier, s.x, s.z);
+      hitEnemy(S, s, e, 1, s.x, s.z);
       if (s.knock) { const k = s.knock / Math.max(0.5, e.r * 6); e.vx += s.vx / Math.hypot(s.vx, s.vz) * k; e.vz += s.vz / Math.hypot(s.vx, s.vz) * k; }
       s.hits.push(e.id);
+      if (s.fx?.ricochet && ricochet(S, s, e)) return true;                           // round 7: bounced to the next enemy
       if (s.hits.length > s.pierce) { stop = true; return true; }
     });
     if (!stop) keep.push(s);
@@ -346,6 +372,7 @@ function stepShots(S, dt) {
 }
 
 function land(S, s, x, z) {
+  if (s.zone && landFx(S, s, x, z)) return;                          // round 7: a nanite canister opens a cloud
   if (s.splash > 0) blast(S, s, x, z, s.splash);
   else S.events.push({ type: 'spark', x, z, y: 0.1, dtype: s.dtype });
 }
@@ -468,7 +495,7 @@ export function stepMission(S, inputs, dt) {
   S.flowT -= dt;
   if (S.flowT <= 0) { S.flowT = 0.4; updateFlow(S.flow, S.world, [...S.mechs.filter(m => !m.down && m.team !== 'enemy'), ...(S.allies || []).filter(a => !a.down && !a.arrived)]); }   // escort trucks are worth walking to
   if (S.phase === 'fight' || S.phase === 'extract') { runWaves(S); stepEnemies(S, dt, T); stepAces(S, dt, worldApi); }
-  stepShots(S, dt); stepStrikes(S, dt); stepRoles(S, dt); stepDeployed(S, dt); stepPickups(S, dt);
+  stepShots(S, dt); stepWeaponFx(S, dt); stepStrikes(S, dt); stepRoles(S, dt); stepDeployed(S, dt); stepPickups(S, dt);
   stepOps(S, inputs, dt);
   handleWorldEvents(S, evStart);
   aceAfterStep(S);

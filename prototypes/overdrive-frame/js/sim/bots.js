@@ -17,6 +17,7 @@ import { energyMaxOf, heatMaxOf } from './mech.js';
 import { angleDiff } from './weapons.js';
 import { blocked, rayLot } from './world.js';
 import { makeFlow, updateFlow, flowDir } from './flow.js';
+import { BOT_USE } from './weapon-kinds.js';                     // round 7: how bots use the new kinds
 
 /** Twelve original callsigns for the computer's pilots. */
 export const BOT_NAMES = ['Tally', 'Rivet', 'Marlin', 'Bramble', 'Quill', 'Sprocket', 'Dunlin', 'Corvo', 'Mica', 'Pylon', 'Tamber', 'Wicket'];
@@ -96,7 +97,9 @@ function wayTo(S, m, B, p) {
 const ready = w => w.reloadT <= 0 && (w.inMag == null || w.inMag > 0) && (w.ammo == null || w.ammo > 0);
 
 /** A shooting kind: shots fly straight along the aim (a teammate in the way would be in the line of fire). */
-const STRAIGHT = new Set(['bullet', 'pellets', 'rail', 'beam', 'flame', 'plasma', 'chain']);
+const STRAIGHT = new Set(['bullet', 'pellets', 'rail', 'beam', 'flame', 'plasma', 'chain', ...Object.keys(BOT_USE).filter(k => BOT_USE[k] === 'straight')]);
+/** Round 7 kinds that land on a spot (no sight line needed) — like a lobbed shell. */
+const GROUND = new Set(['lob', ...Object.keys(BOT_USE).filter(k => BOT_USE[k] === 'ground')]);
 
 /**
  * One bot's hands on the controls. Same shape as Controls.read():
@@ -312,13 +315,14 @@ export function botInput(S, m, dt) {
     if (!ready(w)) return;
     if (sp.heat > 0 && (B.cooling || m.overheated || (m.heat + sp.heat) / hMax > 0.95)) return;
     if (sp.energy && energy - sp.energy < reserve) return;
-    const reach = (sp.kind === 'blade' ? sp.range + (tgt.r || 0.15) : sp.range * 0.95 + (tgt.r || 0) * 0.5);
+    if (BOT_USE[sp.kind] === 'aura') { inp.fire[i] = countNear(S, m, sp.range) > 0; return; }        // round 7: the arc coil hits around the frame
+    const reach = (sp.kind === 'blade' ? sp.range + (tgt.r || 0.15) : sp.kind === 'scythe' ? (sp.waveRange || sp.range) * 0.85 : sp.range * 0.95 + (tgt.r || 0) * 0.5);
     if (tdist > reach) return;
     if (sp.kind === 'deploy') { inp.fire[i] = tdist < Math.min(sp.range, 6); return; }
     if (sp.kind === 'lob' && tdist < (sp.splash || 0.5) + 0.4) return;
     const homing = sp.kind === 'missile' && (w.locks?.length || sp.vertical);
-    if (!see && !homing && sp.kind !== 'lob' && !tgt.flying) return;
-    if (!homing && aimErr > (sp.kind === 'blade' ? 0.6 : 0.35)) return;
+    if (!see && !homing && !GROUND.has(sp.kind) && !tgt.flying) return;
+    if (!homing && aimErr > (sp.kind === 'blade' || sp.kind === 'scythe' ? 0.6 : 0.35)) return;
     if (STRAIGHT.has(sp.kind) && blockedByMate) return;
     if (sp.charge) { inp.fire[i] = w.charge < sp.charge; return; }   // hold to charge, let go when full
     inp.fire[i] = true;

@@ -23,13 +23,18 @@ function view(build, sharp) { return sharp ? { ly: mechLayers(sharpMb(), build),
 const SLOT_LABEL = { head: 'Head', core: 'Core', arms: 'Arms', legs: 'Legs', booster: 'Booster', generator: 'Generator', cooling: 'Cooler', cpu: 'CPU (fire control)' };
 const LEG_TYPE = { biped: 'Two legs', reverse: 'Bird legs', quad: 'Four legs', treads: 'Treads', hover: 'Hover' };
 const CLASS = { light: 'Light', medium: 'Medium', heavy: 'Heavy' };
-const TYPE = { kinetic: 'Kinetic', energy: 'Energy', explosive: 'Explosive', fire: 'Fire', electric: 'Electric' };
+const TYPE = { kinetic: 'Kinetic', energy: 'Energy', explosive: 'Explosive', fire: 'Fire', electric: 'Electric', cryo: 'Cryo', void: 'Void' };
 const LOCK = { none: 'No lock', aim: 'Free aim', homing: 'Homing', multi: 'Multi-lock' };
 const KIND = {
   rifle: 'Rifle', mg: 'Machine gun', shotgun: 'Shotgun', 'laser-rifle': 'Laser rifle', pulse: 'Pulse gun', grenade: 'Grenade launcher', rivet: 'Rivet gun',
   flamer: 'Flamethrower', chain: 'Chain lightning', repair: 'Repair beam', railgun: 'Railgun', gatling: 'Gatling', 'laser-blade': 'Laser blade', pile: 'Pile driver',
   saw: 'Buzzsaw', shield: 'Shield', sniper: 'Sniper cannon', 'vertical-pod': 'Vertical missiles', 'swarm-pod': 'Homing swarm', 'missile-pod': 'Missile pod',
   mortar: 'Mortar', plasma: 'Plasma cannon', 'drone-bay': 'Drone bay', 'mine-layer': 'Mine layer', 'turret-deployer': 'Turret deployer',
+  // round 7 (Overdrive Frame "Variety")
+  'sweep-lance': 'Sweep lance', prism: 'Prism laser', 'orbital-lance': 'Orbital lance', scythe: 'Wave scythe', 'rift-needler': 'Rift needler',
+  'cluster-mortar': 'Cluster mortar', 'grav-anchor': 'Gravity well launcher', 'cryo-projector': 'Cryo projector', 'tesla-coil': 'Arc coil',
+  'orb-launcher': 'Seeker orbs', 'storm-caller': 'Storm caller', 'nanite-sprayer': 'Nanite sprayer', firepot: 'Firepot lobber',
+  glaive: 'Returning disc', pinball: 'Ricochet gun', sparkplug: 'Spark carbine',
 };
 const DIR_NAME = ['up', 'up, a bit right', 'up-right', 'right, a bit up', 'right', 'right, a bit down', 'down-right', 'down, a bit right', 'down', 'down, a bit left', 'down-left', 'left, a bit down', 'left', 'left, a bit up', 'up-left', 'up, a bit left'];
 const partsOf = slot => Object.values(PARTS).filter(p => p.slot === slot);

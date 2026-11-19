@@ -170,6 +170,9 @@ export class Hud {
       sk.querySelector('.of-pk-cd').style.width = (m.skill.n < m.skill.max ? (1 - m.skill.cd / m.skill.cdMax) * 100 : 100).toFixed(1) + '%';
       sk.classList.toggle('of-pk-ready', m.skill.n > 0); sk.style.setProperty('--pk', K.colour);
     }
+    // the minimap sits under the armour block, which grows with the kit/skill row, an Overload bar and status words
+    this._mmT = (this._mmT || 0) - dt;
+    if (this._mmT <= 0) { this._mmT = 0.5; const a = this.el.querySelector('.of-hud-armour'), mm = this.el.querySelector('.of-minimap-hud'); if (a && mm) { const top = a.offsetTop + a.offsetHeight + 8; if (top !== this._mmTop) { this._mmTop = top; mm.style.top = top + 'px'; } } }
     bar.parentElement.classList.toggle('of-low', share < 0.3);
     const st = []; if (m.overheated) st.push('Overheated'); if (m.stall > 0) st.push('Energy stall'); if (m.status?.burn > 0) st.push('Burning'); if (m.status?.shock > 0) st.push('Shocked'); if (m.status?.slow > 0) st.push('Slowed'); if (m.status?.chill > 0) st.push('Chilled'); if (m.status?.frozen > 0) st.push('Frozen'); if (m.phaseT > 0) st.push('Phased'); if (m.shieldT > 0) st.push('Patched');
     this.el.querySelector('.of-status').textContent = st.join(' · ');

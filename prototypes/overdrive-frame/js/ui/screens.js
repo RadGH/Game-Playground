@@ -9,13 +9,17 @@ import { buildMissionDef } from '../sim/missiondef.js';
 import { RARITY_BY_ID } from '../sim/loadout.js';
 import { rankOf } from '../sim/progress.js';
 import { lineText } from '../sim/loot.js';
-import { buildProblems } from '../sim/inventory.js';
+import { buildProblems, STARTER_CHIP } from '../sim/inventory.js';
+import { asItems } from '../net/mirror.js';
+import { chooseFirstFrame, needsFirstFrame } from '../save.js';
 import { districtStates, storyList, contractsFor } from '../sim/campaign.js';
 import { TitleScene } from '../render/title-scene.js';
 import { composeMech } from '../../../../mechkit/js/bake-mech.js';
 import { SPEAKER_INFO } from './speakers.js';
 import { drawFit } from './fit.js';
-import { openAssembly, openPaint } from './bays.js';
+import { openAssembly, openPaint, mechPreview } from './bays.js';
+import { openTuning } from './tuning.js';
+import { esc } from './itemcard.js';
 import { openDealer, openWorkshop } from './shop.js';
 import { bossBakeJobs, aceBakeJobs } from '../render/boss-art.js';
 import { installPadNav } from './padnav.js';
@@ -66,11 +70,12 @@ export class Screens {
     pilot.innerHTML = `<span class="of-rank">Rank ${rk.rank} · ${rk.name}</span><span>${fmt(g.save.credits, { decimals: 0 })} credits</span>${Object.entries(g.save.mats).map(([k, v]) => `<span class="of-mat of-mat-${k}">${MAT_NAMES[k]} ${fmt(v, { decimals: 0 })}</span>`).join('')}`;
     col.querySelector('.of-news-slot').append(g.news.button({ className: 'of-btn of-small' }));
     try { col.querySelector('.of-acct-slot').append(accountButton({ game: 'overdrive-frame', gameName: 'Overdrive Frame' })); } catch { /* accounts optional */ }
-    col.querySelector('[data-go="missions"]').addEventListener('click', () => { click(); this.missions(); });
+    const first = go => () => { click(); if (needsFirstFrame(g.save)) this.firstFrame(go); else go(); };   // round 7: a new pilot picks one maker's frame first
+    col.querySelector('[data-go="missions"]').addEventListener('click', first(() => this.missions()));
     col.querySelector('[data-go="settings"]').addEventListener('click', () => { click(); this.settings(); });
-    col.querySelector('[data-go="coop"]').addEventListener('click', () => { click(); if (g.coop.active) g.coop.roomScreen(); else g.coop.entry(); });
+    col.querySelector('[data-go="coop"]').addEventListener('click', first(() => { if (g.coop.active) g.coop.roomScreen(); else g.coop.entry(); }));
     col.querySelector('[data-go="credits"]').addEventListener('click', () => { click(); g.credits.open(); });
-    col.querySelector('[data-go="hangar"]').addEventListener('click', () => { click(); this.hangar(); });
+    col.querySelector('[data-go="hangar"]').addEventListener('click', first(() => this.hangar()));
     this._show('title', el);
 
     // the workshop picture (rendered once per size; your own frame stands in the cradle)
@@ -84,6 +89,48 @@ export class Screens {
     let rt = 0; const onResize = () => { size(); clearTimeout(rt); rt = setTimeout(() => scene.render(g.build(), innerWidth, innerHeight), 400); };
     addEventListener('resize', onResize);
     this._leave = () => { alive = false; removeEventListener('resize', onResize); };
+  }
+
+  // ---------------------------------------------------------------- first frame (round 7)
+  /** A new pilot's one choice: which maker's starter frame to fly (owner: "choose just one of the four bots to start
+   *  with and start with only those parts"). Look at each (picture, leaning, numbers, guns, chip), then commit. */
+  firstFrame(then) {
+    this._leaveNow();
+    const g = this.g, makers = g.MAKERS;
+    let sel = makers[0].id;
+    const el = h('section', 'of-first');
+    el.innerHTML = `<header class="of-bar"><button type="button" class="of-btn of-back">‹ Title</button><h1>Choose your first frame</h1></header>
+      <div class="of-first-body"><p class="of-first-lead">Each maker lends one starter frame. The others' parts turn up later in crates and at the dealer.</p>
+      <div class="of-first-grid" role="radiogroup" aria-label="Makers"></div>
+      <div class="of-first-go"><button type="button" class="of-btn of-primary of-first-pick"></button></div></div>`;
+    const grid = el.querySelector('.of-first-grid'), go = el.querySelector('.of-first-pick');
+    const cards = makers.map(mk => {
+      const b = asItems({ ...g.STARTERS[mk.id], kit: 1, skill: 'repulse' }), st = mechStats(b, g.P, g.C);
+      const chip = g.C[STARTER_CHIP[mk.id]];
+      const btn = h('button', 'of-first-card'); btn.type = 'button'; btn.setAttribute('role', 'radio'); btn.dataset.mk = mk.id; btn.style.setProperty('--mk', mk.colours.glow);
+      const cv = h('canvas', 'of-first-pic'); cv.width = 220; cv.height = 220; cv.setAttribute('aria-hidden', 'true');
+      btn.append(cv, h('div', 'of-first-info', `<b>${esc(mk.name)}</b><p>${esc(mk.leaning)}</p>
+        <dl class="of-stats"><div><dt>Armour</dt><dd>${fmt(st.hp, { decimals: 0 })}</dd></div><div><dt>Speed</dt><dd>${fmt(st.speedMul * 100, { decimals: 0 })}%</dd></div>
+        <div><dt>Energy</dt><dd>${fmt(g.T.energyMax + st.energyMax, { decimals: 0 })}</dd></div><div><dt>Carries</dt><dd>${fmt(st.carry, { decimals: 0 })} t</dd></div></dl>
+        <ul class="of-first-guns">${b.weapons.filter(Boolean).map(w => `<li>${esc(g.P[w.id].name)}</li>`).join('')}</ul>
+        ${chip ? `<small class="of-first-chip">Firmware: <b>${esc(chip.name)}</b> — ${esc(chip.text)}</small>` : ''}`));
+      btn.addEventListener('click', () => { click(); sel = mk.id; draw(); });
+      mechPreview(g, cv, () => b, { dir: 6 });
+      return btn;
+    });
+    grid.append(...cards);
+    const draw = () => {
+      for (const c of cards) { const on = c.dataset.mk === sel; c.classList.toggle('on', on); c.setAttribute('aria-checked', on ? 'true' : 'false'); }
+      go.textContent = `Fly the ${makers.find(m => m.id === sel).short} starter`;
+    };
+    draw();
+    go.addEventListener('click', () => {
+      chooseFirstFrame(g.save, g.ctx, sel); g.saveNow();
+      sound('build.done', { global: true, gain: 0.5 });
+      then ? then() : this.title();
+    });
+    el.querySelector('.of-back').addEventListener('click', () => { click(); this.title(); });
+    this._show('firstFrame', el);
   }
 
   _toast(parent, text) { const t = h('div', 'of-toast', text); parent.append(t); setTimeout(() => t.remove(), 4200); }
@@ -108,7 +155,7 @@ export class Screens {
       if (id === 'terminal' || id === 'pad') { this._leaveNow(); this.missions(null, 'hangar'); return; }
       if (id === 'range') { this._leaveNow(); this.range(); return; }
       hg.pause(true);
-      ({ assembly: openAssembly, dealer: openDealer, workshop: openWorkshop, paint: openPaint })[id]?.(this, opts);
+      ({ assembly: openAssembly, dealer: openDealer, workshop: openWorkshop, paint: openPaint, tuning: openTuning })[id]?.(this, opts);
     };
     hg = new Hangar({ root: g.stage, T: g.T, P: g.P, C: g.C, kinds: g.KINDS, sprites: g.sprites, mechArt: g.mechArt, build: g.build(), pilotName: g.save.callsign,
       onBay: open, onMenu: () => { hg.pause(true); this.hangarMenu(hg, resume); } });

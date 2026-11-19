@@ -18,7 +18,7 @@ const ROOT = new URL('../../', import.meta.url);
 const PARTS = JSON.parse(readFileSync(new URL('../../mechkit/data/parts.json', ROOT))); const P = partsIndex(PARTS);
 const T = makeTuning(JSON.parse(readFileSync(new URL('data/tuning.json', ROOT))));
 const KINDS = JSON.parse(readFileSync(new URL('data/enemies.json', ROOT))); delete KINDS._doc;
-const EXPECTED = ['terminal', 'assembly', 'dealer', 'workshop', 'paint', 'range', 'pad'];
+const EXPECTED = ['terminal', 'assembly', 'dealer', 'workshop', 'paint', 'range', 'tuning', 'pad'];
 
 const player = (maker = 'brannoch') => {
   const b = starterBuild(PARTS, maker), st = mechStats(b, P);
@@ -40,7 +40,7 @@ for (const [name, make] of [['hangar', makeHangarMap], ['range', makeRangeMap]])
   });
 }
 
-test('hangar: exactly the seven bays, each circle on open floor, apart from each other, reachable on foot from the start', () => {
+test('hangar: exactly the eight bays (round 7: the Tuning rig), each circle on open floor, apart from each other, reachable on foot from the start', () => {
   const m = makeHangarMap();
   assert.deepEqual(m.bays.map(b => b.id).sort(), [...EXPECTED].sort());
   assert.deepEqual([...BAY_IDS].sort(), [...EXPECTED].sort());

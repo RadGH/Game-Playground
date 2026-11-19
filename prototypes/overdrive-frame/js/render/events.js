@@ -37,7 +37,7 @@ export function makeEventFx(view, { localId = () => null, pan = () => 0, deathSp
       case 'hit': {
         const big = ev.amount > 300;
         if (near(ev.x, ev.z)) {
-          fx.spark(ev.x, ev.z, ev.y ?? 0.2, big ? 8 : 3, { speed: [2, 5], life: [0.08, 0.2], color: SHOT_COLOURS[ev.dtype] || '#ffd27a' });
+          if (ev.dtype !== 'cryo' || Math.random() < 0.25) fx.spark(ev.x, ev.z, ev.y ?? 0.2, big ? 8 : ev.dtype === 'cryo' ? 1 : 3, { speed: [2, 5], life: [0.08, 0.2], color: SHOT_COLOURS[ev.dtype] || '#ffd27a' });   // round 7: a cryo stream hits 36 times a second — keep it from glaring white
           if (ev.by === localId() || !ev.by) view.number(ev.x, ev.z, ev.y ?? 0.2, ev.amount, ev.tier, ev.dtype);
         }
         const e = S.byId.get(ev.id); if (e) e.lastHit = S.time;

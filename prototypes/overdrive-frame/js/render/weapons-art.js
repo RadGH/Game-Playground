@@ -107,9 +107,20 @@ export function drawWeaponOver(ctx, view, S, lerp, t) {
       for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.ellipse(g.sx, g.sy, rx * 1.2, rx * 0.6, 0, t * 6 + k * Math.PI, t * 6 + k * Math.PI + 2.2); ctx.stroke(); }
     }
   }
+  if (view._lances?.size) {                          // the Sweep Lance's held beam: glow, body and a white core that shimmers
+    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    for (const [id, b] of view._lances) {
+      if (S.time - b.at > 0.15 || S.time < b.at) { view._lances.delete(id); continue; }    // sim time: a slow frame never drops the beam
+      const a = view.P(b.x, b.z, b.y), c = view.P(b.x2, b.z2, b.y), k = 1 + 0.18 * Math.sin(t * 70), zz = view.zoom * 0.5;
+      for (const [col, w] of [['rgba(255,170,60,0.22)', 16], ['rgba(255,214,120,0.7)', 6], ['rgba(255,255,240,0.95)', 2]]) {
+        ctx.strokeStyle = col; ctx.lineWidth = w * zz * k; ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(c.sx, c.sy); ctx.stroke();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
   for (const z of S.zones || []) {                    // storm clouds hang over their area
     if (z.kind !== 'storm' || !view.visible(z.x, z.z, z.r + 1)) continue;
-    const a = Math.max(0, fadeOf(z)), c = view.P(z.x, z.z, 1.5), rx = rxOf(view, z.r) * 0.9;
+    const a = Math.max(0, fadeOf(z)), c = view.P(z.x, z.z, 1.0), rx = rxOf(view, z.r) * 0.9;
     for (let i = 0; i < 7; i++) {
       const ang = i / 7 * Math.PI * 2 + t * 0.3, x = c.sx + Math.cos(ang) * rx * 0.55, y = c.sy + Math.sin(ang) * rx * 0.18, s = rx * (0.38 + ((i * 7) % 5) * 0.04);
       ctx.fillStyle = `rgba(${48 + i * 4},${44 + i * 3},${70 + i * 5},${(0.8 * a).toFixed(2)})`; ctx.beginPath(); ctx.ellipse(x, y, s, s * 0.45, 0, 0, Math.PI * 2); ctx.fill();
@@ -165,9 +176,11 @@ export function drawShotFx(ctx, view, s, t) {
       return true;
     }
     case 'cryo-projector': {
-      const k = s.age / (s.life || 1);
-      ctx.fillStyle = k < 0.35 ? 'rgba(240,252,255,0.9)' : `rgba(150,220,255,${(0.75 * (1 - k)).toFixed(2)})`;
-      ctx.beginPath(); ctx.arc(a.sx, a.sy, (3 + k * 11) * z, 0, Math.PI * 2); ctx.fill();
+      const k = s.age / (s.life || 1);              // normal blending: thirty puffs at the nozzle must not add up to white
+      ctx.save(); ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = k < 0.3 ? 'rgba(205,240,255,0.3)' : `rgba(150,215,250,${(0.26 * (1 - k)).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(a.sx, a.sy, (3 + k * 12) * z, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      if (k > 0.3 && k < 0.7) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(a.sx + Math.sin(s.x * 40) * 6 * z, a.sy + Math.cos(s.z * 40) * 4 * z, 1.5, 1.5); }   // a glint of ice in the mist
       return true;
     }
     case 'firepot': case 'nanite-sprayer': case 'cluster-mortar': {
@@ -204,24 +217,24 @@ export function weaponEventFx(ev, S, fx, view, snd, localId) {
     case 'fire': {
       const look = ev.look; if (!look || !FIRE_SOUND[look]) return false;
       const col = FLASH[look] || '#ffd27a', mx = ev.x + Math.cos(ev.dir) * 0.08, mz = ev.z + Math.sin(ev.dir) * 0.08;
-      if (look !== 'tesla-coil' && look !== 'storm-caller' && look !== 'orbital-lance') { fx.light(mx, mz, look === 'grav-anchor' ? 1.2 : 0.6, 0.06, col, 0.9); fx.spark(mx, mz, ev.y ?? 0.45, 2, { speed: [2, 4], life: [0.04, 0.09], color: col }); }
-      else fx.light(ev.x, ev.z, 0.8, 0.12, col, 0.9);
+      const rapid = look === 'sweep-lance' || look === 'cryo-projector' || look === 'rift-needler';
+      if (look === 'tesla-coil' || look === 'storm-caller' || look === 'orbital-lance') fx.light(ev.x, ev.z, 0.8, 0.12, col, 0.6);
+      else if (!rapid || Math.random() < 0.2) { fx.light(mx, mz, look === 'grav-anchor' ? 1.2 : 0.6, 0.06, col, rapid ? 0.5 : 0.9); fx.spark(mx, mz, ev.y ?? 0.45, 2, { speed: [2, 4], life: [0.04, 0.09], color: col }); }
       if (ev.id === localId() && (look === 'grav-anchor' || look === 'cluster-mortar')) fx.shake(0.12);
       const s = FIRE_SOUND[look];
       if (!ev.echo || Math.random() < 0.5) snd(s[0], ev.x, ev.z, { gain: s[1] * (ev.echo ? 0.6 : 1), pitch: s[2] * (0.94 + Math.random() * 0.12) });
       return true;
     }
     case 'line': {
-      if (ev.look === 'sweep-lance') {
-        fx.beam(ev.x, ev.z, ev.y ?? 0.45, ev.x2, ev.z2, ev.y ?? 0.4, { life: 0.1, color: 'rgba(255,214,120,0.8)', width: 4.5 });
-        fx.beam(ev.x, ev.z, ev.y ?? 0.45, ev.x2, ev.z2, ev.y ?? 0.4, { life: 0.1, color: '#fffbe8', width: 1.5 });
-        if (near(ev.x2, ev.z2) && Math.random() < 0.5) fx.spark(ev.x2, ev.z2, 0.3, 3, { speed: [2, 5], life: [0.1, 0.25], color: '#ffd27a' });
-        fx.light(ev.x2, ev.z2, 0.7, 0.08, '#ffd27a', 0.8);
+      if (ev.look === 'sweep-lance') {          // a held beam: drawn every frame while the events keep coming (drawWeaponOver)
+        (view._lances ||= new Map()).set(ev.owner, { x: ev.x, z: ev.z, y: ev.y ?? 0.45, x2: ev.x2, z2: ev.z2, at: S.time });
+        if (near(ev.x2, ev.z2) && Math.random() < 0.4) fx.spark(ev.x2, ev.z2, 0.3, 2, { speed: [2, 5], life: [0.1, 0.25], color: '#ffd27a' });
+        if (Math.random() < 0.25) fx.light(ev.x2, ev.z2, 0.6, 0.1, '#ffd27a', 0.5);
         return true;
       }
       if (ev.look === 'prism') {
-        fx.beam(ev.x, ev.z, ev.y ?? 0.45, ev.x2, ev.z2, ev.y ?? 0.4, { life: 0.2, color: 'rgba(200,246,255,0.8)', width: ev.y != null && ev.y < 0.35 ? 1.8 : 3.2 });
-        fx.beam(ev.x, ev.z, ev.y ?? 0.45, ev.x2, ev.z2, ev.y ?? 0.4, { life: 0.2, color: '#ffffff', width: 1 });
+        fx.beam(ev.x, ev.z, ev.y ?? 0.45, ev.x2, ev.z2, ev.y ?? 0.4, { life: 0.28, color: 'rgba(200,246,255,0.85)', width: ev.y != null && ev.y < 0.35 ? 1.8 : 3.2 });
+        fx.beam(ev.x, ev.z, ev.y ?? 0.45, ev.x2, ev.z2, ev.y ?? 0.4, { life: 0.28, color: '#ffffff', width: 1 });
         fx.spark(ev.x2, ev.z2, 0.3, 4, { speed: [2, 5], life: [0.15, 0.3], color: ['#ff9de2', '#9df7ff', '#fff69d'][Math.floor(Math.random() * 3)] });
         return true;
       }
@@ -229,20 +242,20 @@ export function weaponEventFx(ev, S, fx, view, snd, localId) {
     }
     case 'tesla': {
       fx.ring(ev.x, ev.z, ev.r * 0.9, 0.18, 'rgba(160,220,255,0.55)', 2);
-      for (const p of ev.pts) { fx.arc([[ev.x, ev.z], [(ev.x + p[0]) / 2 + (Math.random() - 0.5) * 0.3, (ev.z + p[1]) / 2 + (Math.random() - 0.5) * 0.3], p], { life: 0.14, color: '#a8d8ff' }); fx.light(p[0], p[1], 0.7, 0.14, '#a8d8ff', 0.9); }
+      ev.pts.forEach((p, i) => { fx.arc([[ev.x, ev.z], [(ev.x + p[0]) / 2 + (Math.random() - 0.5) * 0.3, (ev.z + p[1]) / 2 + (Math.random() - 0.5) * 0.3], p], { life: 0.2, color: '#a8d8ff' }); if (i < 2) fx.light(p[0], p[1], 0.5, 0.12, '#a8d8ff', 0.45); });
       if (ev.pts.length) snd('spell.lightning.impact', ev.x, ev.z, { gain: 0.35, pitch: 1.3 });
       return true;
     }
     case 'zap': {
       for (const p of ev.pts) fx.arc([[ev.x, ev.z], p], { life: 0.1, color: '#c8e8ff' });
-      fx.light(ev.x, ev.z, 0.6, 0.1, '#c8e8ff', 0.8);
+      fx.light(ev.x, ev.z, 0.5, 0.1, '#c8e8ff', 0.4);
       snd('spell.lightning.travel', ev.x, ev.z, { gain: 0.18, pitch: 1.6 });
       return true;
     }
     case 'bolt': {
-      fx.beam(ev.x + (Math.random() - 0.5) * 0.2, ev.z + (Math.random() - 0.5) * 0.2, 2.4, ev.x, ev.z, 0, { life: 0.12, color: 'rgba(210,190,255,0.85)', width: 2.5 });
-      fx.beam(ev.x, ev.z, 2.4, ev.x, ev.z, 0, { life: 0.12, color: '#ffffff', width: 1 });
-      fx.light(ev.x, ev.z, 1.4, 0.18, '#d8ccff', 1.2); fx.spark(ev.x, ev.z, 0.1, 6, { speed: [2, 5], life: [0.15, 0.35], color: '#e2d8ff', up: [1, 3] });
+      fx.beam(ev.x + (Math.random() - 0.5) * 0.2, ev.z + (Math.random() - 0.5) * 0.2, 1.0, ev.x, ev.z, 0, { life: 0.12, color: 'rgba(210,190,255,0.85)', width: 2.5 });
+      fx.beam(ev.x, ev.z, 1.0, ev.x, ev.z, 0, { life: 0.12, color: '#ffffff', width: 1 });
+      fx.light(ev.x, ev.z, 1.1, 0.16, '#d8ccff', 0.7); fx.spark(ev.x, ev.z, 0.1, 6, { speed: [2, 5], life: [0.15, 0.35], color: '#e2d8ff', up: [1, 3] });
       view.scorch(ev.x, ev.z, 0.25);
       if (Math.random() < 0.6) snd('thunder', ev.x, ev.z, { gain: 0.3, pitch: 0.9 + Math.random() * 0.5 });
       return true;

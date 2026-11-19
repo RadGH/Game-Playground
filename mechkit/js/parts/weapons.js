@@ -296,9 +296,12 @@ W['cluster-mortar'] = (K, g, p, side) => {         // Brannoch shoulder: a fat s
   pivot(K, g);
   rbox(g, 0.1, 0.04, 0.08, 0.01, K.S, -0.01, 0.035, 0);
   const t = at(g, 0.0, 0.055, 0, 0, 0, 0.7);
-  cyl(t, 0.034, 0.1, K.P, 'x', 0.045, 0, 0, { seg: 14 });
-  ring(t, 0.035, 0.006, K.A, 'x', 0.09, 0, 0);
-  hazard(K, t, 0.04, 0.0, 0.0345, 0.06, 0.02, 4);
+  for (const [y, z] of [[0.02, 0], [-0.014, -0.022], [-0.014, 0.022]]) {        // a rack of three short tubes: a hail of shells
+    cyl(t, 0.019, 0.09, K.P, 'x', 0.045, y, z, { seg: 12 });
+    ring(t, 0.02, 0.005, K.A, 'x', 0.088, y, z);
+  }
+  block(K, t, 0.05, 0.03, 0.07, K.S, 0.0, 0.0, 0);
+  hazard(K, t, 0.0, 0.0155, 0, 0.05, 0.012, 4);
   for (let i = 0; i < 3; i++) ball(g, 0.012, 0.012, 0.012, K.D, -0.045 + i * 0.022, 0.06, -side * 0.045, 10);   // bomblets in a side rack
   box(g, 0.08, 0.008, 0.012, K.D, -0.02, 0.048, -side * 0.045);
   muzzle(g, 0.075, 0.13, 0);

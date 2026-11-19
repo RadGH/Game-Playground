@@ -100,6 +100,56 @@ test('names are original: nothing banned', () => {
   for (const w of ['muster', 'ember', 'veil', ...list.map(s => s.toLowerCase())]) assert.ok(!new RegExp(`\\b${w.replace(/[+]/g, '\\+')}\\b`).test(text), `banned word: ${w}`);
 });
 
+const LINES = read('data/lines.json').lines;
+const FRAME = ['head', 'core', 'arms', 'booster', 'legs'];
+
+test('frame lines: every frame part names its line, every line is described, nothing else has one', () => {
+  const ids = new Set(LINES.map(l => l.id));
+  assert.equal(ids.size, LINES.length, 'line ids are unique');
+  for (const p of LIST) {
+    if (FRAME.includes(p.slot)) { assert.ok(ids.has(p.line), `${p.id}: line ${p.line}`); assert.equal(LINES.find(l => l.id === p.line).maker, p.maker, `${p.id}: line of another maker`); }
+    else assert.equal(p.line, undefined, `${p.id} (${p.slot}) must not have a line`);
+  }
+  for (const l of LINES) {
+    assert.ok(l.name && l.look && l.role && MAKERS.some(m => m.id === l.maker), l.id);
+    assert.deepEqual([...l.parts].sort(), LIST.filter(p => p.line === l.id).map(p => p.id).sort(), `${l.id}: parts list matches parts.json`);
+    const set = l.parts.length >= 3;
+    assert.equal(typeof l.suggestedBonus === 'string', set, `${l.id}: a set bonus idea exactly when 3+ parts make a set`);
+  }
+});
+
+test('every maker has 2+ new full frame lines with their own legs, and new lines turn up at every tier', () => {
+  const fresh = LINES.filter(l => l.isNew);
+  for (const m of MAKERS) {
+    const mine = fresh.filter(l => l.maker === m.id);
+    assert.ok(mine.length >= 2, `${m.id}: ${mine.length} new lines`);
+    for (const l of mine) {
+      const slots = l.parts.map(id => PARTS[id].slot).sort();
+      assert.deepEqual(slots, [...FRAME].sort(), `${l.id}: a full set`);
+      assert.equal(new Set(l.parts.map(id => PARTS[id].tier)).size, 1, `${l.id}: one tier`);
+      assert.ok(DATA.legTypes.includes(PARTS[l.parts.find(id => PARTS[id].slot === 'legs')].type), `${l.id}: an existing leg type`);
+    }
+    assert.notEqual(...mine.slice(0, 2).map(l => l.legType), `${m.id}: its two new lines stand on different leg types`);
+  }
+  for (const t of [1, 2, 3]) assert.ok(fresh.some(l => l.tier === t), `a new line at tier ${t}`);
+});
+
+test('new line parts stay inside the existing number bands of their slot', () => {
+  const fresh = new Set(LINES.filter(l => l.isNew).map(l => l.id));
+  const old = LIST.filter(p => FRAME.includes(p.slot) && !fresh.has(p.line));
+  const bad = [];
+  for (const p of LIST.filter(p => fresh.has(p.line))) {
+    for (const [k, v] of Object.entries(p)) {
+      if (typeof v !== 'number' || k === 'tier') continue;
+      const vals = old.filter(o => o.slot === p.slot).map(o => o[k]).filter(x => typeof x === 'number');
+      if (!vals.length) continue;
+      const lo = Math.min(...vals), hi = Math.max(...vals);
+      if (v < lo * 0.8 || v > hi * 1.2) bad.push(`${p.id}: ${k} = ${v} is outside the ${p.slot} band ${lo}…${hi} (±20%)`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
 const STARTER = { head: 'celerity-head-2', core: 'celerity-core-2', arms: 'celerity-arms-1', legs: 'celerity-legs-2', booster: 'celerity-booster-2', generator: 'celerity-generator-2', cooling: 'celerity-cooling-1', cpu: 'celerity-cpu-1',
   weapons: { armL: 'sliver-laser-blade', armR: 'glint-laser-rifle', shoulderL: 'hornet-swarm-pod', shoulderR: 'farsight-sniper-cannon' } };
 

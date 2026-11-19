@@ -116,7 +116,10 @@ test('the upper body sits on the hip: every leg part, animation frame and direct
     const cores = Object.values(PARTS).filter(p => p.slot === 'core'), armsList = Object.values(PARTS).filter(p => p.slot === 'arms');
     const base = { head: null, booster: null, weapons: {} };
     const solo = part => { const c = part.clone(true); part.matrixWorld.decompose(c.position, c.quaternion, c.scale); return c; };
-    for (const core of cores) for (const arms of [armsList.find(a => a.maker === core.maker), armsList[(cores.indexOf(core) * 5) % armsList.length]]) for (const dir of [0, 5, 9, 14]) {
+    // each core with its maker's first arms, a rotating stranger's arms, and its own line's arms (every frame line's
+    // matching set is checked, so a new line's shoulders must meet its own core)
+    const armsFor = core => [...new Set([armsList.find(a => a.maker === core.maker), armsList[(cores.indexOf(core) * 5) % armsList.length], armsList.find(a => a.line === core.line)].filter(Boolean))];
+    for (const core of cores) for (const arms of armsFor(core)) for (const dir of [0, 5, 9, 14]) {
       const b = { ...base, core: core.id, arms: arms.id, legs: 'celerity-legs-1' };
       const U = mb.upper(b, 'idle', 0, dir);
       const rig = mb.upperRig(b); rig.pose('idle', 0); rig.group.position.set(0, mb.hipRef, 0); rig.group.rotation.set(0, -headingOf(dir), 0); rig.group.updateMatrixWorld(true);

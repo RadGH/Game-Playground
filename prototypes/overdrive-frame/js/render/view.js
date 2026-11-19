@@ -33,6 +33,7 @@ import { drawForestGround } from './forest-ground.js';   // Pinewatch: grass, wo
 import { drawSnowGround, drawSnowOver, drawSnowfall } from './snow-ground.js';   // round 6: the snowfield (ground, lift cables, snowfall)
 import { drawDesertGround } from './desert-ground.js';   // Red Mesa: sand, washes, the highway, the base basin
 import { drawRoles } from './roles-art.js';
+import { drawPerks } from './perks-art.js';   // round 7: skills + frame rules
 import { objectiveTargets } from './targets.js';     // the mission's targets: edge arrows here, the minimap in ui/minimap.js          // round 5: bulwark domes, heal beams, flamer cones, spore clouds
 
 const C = {
@@ -249,6 +250,7 @@ export class View {
     items.sort((a, b) => a.d - b.d);
     for (const it of items) it.draw();
     drawRoles(ctx, this, S, lerp, t);     // round 5 roles, over the scene (render/roles-art.js)
+    drawPerks(ctx, this, S, lerp, t, dt);  // round 7: domes, wells, decoys, fire trails (render/perks-art.js)
     if (map.snow) drawSnowOver(ctx, this, map, t);   // round 6: the ski lift's cables and cabins, over everything on the ground
 
     this._shots(ctx, S, t);

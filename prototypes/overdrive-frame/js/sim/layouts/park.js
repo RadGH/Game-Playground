@@ -32,7 +32,9 @@ export function park(K) {
   const gates = [{ x: gx + 1, z: z0 - 0.5 }, { x: gx + 1, z: z1 + 0.5 }, { x: x0 - 0.5, z: gz + 1 }, { x: x1 + 0.5, z: gz + 1 }];
   const around = (a, b) => { const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2, dx = mx - pond.x, dz = mz - pond.z, d = Math.hypot(dx, dz) || 1, need = Math.max(pond.rx, pond.rz) * 1.6 + 1.2; return d < need ? { x: pond.x + dx / d * need, z: pond.z + dz / d * need } : { x: mx, z: mz }; };
   const paths = [];
-  const path = pts => { const s = spline(wander(R, pts, 1.6)); paths.push(K.band(s, 0.62, 'path', { o: O.OPEN })); };
+  // a path never runs through the pond: points inside the shore are pushed out round it
+  const shore = p => { const dx = (p.x - pond.x) / (pond.rx * 1.35), dz = (p.z - pond.z) / (pond.rz * 1.35), d = Math.hypot(dx, dz); return d >= 1 || d < 1e-6 ? p : { x: pond.x + dx / d * pond.rx * 1.35, z: pond.z + dz / d * pond.rz * 1.35 }; };
+  const path = pts => { const s = spline(wander(R, pts, 1.6)).map(shore); paths.push(K.band(s, 0.52, 'path', { o: O.OPEN })); };
   path([gates[0], around(gates[0], gates[2]), gates[2]]);
   path([gates[1], around(gates[1], gates[3]), gates[3]]);
   path([gates[0], around(gates[0], gates[1]), gates[1]]);

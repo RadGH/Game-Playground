@@ -10,7 +10,7 @@ import { TILE_W } from '../../../../citykit/js/iso.js';
 export const GROUND = {
   '.': '#343944', r: '#262a33', R: '#343944', a: '#2c313b', A: '#343944', w: '#1f5470', b: '#4b505a', q: '#5d5a54',
   g: '#3e6b33', p: '#8a7a5c', o: '#3e6b33', t: '#4d4842', T: '#58534c', P: '#77736c', x: '#262a33', d: '#4f5359',
-  e: '#6b5844', c: '#4d4740', s: '#5a544c', m: '#3b414c',
+  e: '#6b5844', c: '#615649', s: '#6e6457', m: '#3b414c',
 };
 /** Small-map colours (minimap, briefing map): the same ground, brighter where it matters (water, grass, rails). */
 export const MAP_GROUND = {
@@ -88,7 +88,7 @@ function shape(view, ctx, sh) { if (sh.poly) poly(view, ctx, sh.poly); else { ct
 export function drawCityGround(view, ctx, map) {
   const D = prep(map), Cm = map.city, z = view.zoom, t = performance.now() / 1000, w = map.w, h = map.h;
   const sea = !!Cm.harbour;
-  ctx.fillStyle = sea ? '#163f58' : '#1b1f27'; ctx.fillRect(0, 0, view.W, view.H);
+  ctx.fillStyle = '#1b1f27'; ctx.fillRect(0, 0, view.W, view.H);
   if (sea) view._diamond(ctx, -12, -12, w + 24, 12, GROUND.w);       // the open sea runs on past the map's north edge
   // water that reaches the map edge carries on past it (the canal out of the district)
   for (const [x, q, n, c] of D.runs) if (c === 'w') { if (x === 0) view._diamond(ctx, -10, q, 10, 1, GROUND.w); if (x + n === w) view._diamond(ctx, w, q, 10, 1, GROUND.w); }
@@ -131,11 +131,10 @@ export function drawCityGround(view, ctx, map) {
 
   // smooth bands: paths (gravel, a soft edge) and roads (asphalt, a kerb, a dashed centre line)
   ctx.save(); ctx.lineJoin = 'round';
-  for (const b of D.bands) {
-    if (b.kind === 'path') { shape(view, ctx, b.edge); ctx.fillStyle = 'rgba(40,34,22,0.35)'; ctx.fill('evenodd'); shape(view, ctx, b.shape); ctx.fillStyle = GROUND.p; ctx.fill('evenodd'); }
-  }
-  for (const b of D.bands) if (b.kind === 'road') { shape(view, ctx, b.edge); ctx.fillStyle = '#4a5160'; ctx.fill('evenodd'); }
-  for (const b of D.bands) if (b.kind === 'road') { shape(view, ctx, b.shape); ctx.fillStyle = GROUND.r; ctx.fill('evenodd'); }
+  for (const b of D.bands) if (b.kind === 'path') { shape(view, ctx, b.edge); ctx.fillStyle = '#2f4a26'; ctx.fill(b.shape.poly ? 'nonzero' : 'evenodd'); }   // all the soft edges first,
+  for (const b of D.bands) if (b.kind === 'path') { shape(view, ctx, b.shape); ctx.fillStyle = GROUND.p; ctx.fill(b.shape.poly ? 'nonzero' : 'evenodd'); }   // then the gravel, so crossings stay clean
+  for (const b of D.bands) if (b.kind === 'road') { shape(view, ctx, b.edge); ctx.fillStyle = '#4a5160'; ctx.fill(b.edge.poly ? 'nonzero' : 'evenodd'); }
+  for (const b of D.bands) if (b.kind === 'road') { shape(view, ctx, b.shape); ctx.fillStyle = GROUND.r; ctx.fill(b.shape.poly ? 'nonzero' : 'evenodd'); }
   ctx.strokeStyle = C.lane; ctx.globalAlpha = 0.55; ctx.lineWidth = Math.max(1, 0.9 * z); ctx.setLineDash([6 * z, 7 * z]);
   for (const b of D.bands) if (b.kind === 'road') { line(view, ctx, b.pts); ctx.stroke(); }
   ctx.restore();
@@ -144,17 +143,22 @@ export function drawCityGround(view, ctx, map) {
   for (const [x, q, sw, sd] of Cm.streets || []) { if (Math.min(sw, sd) < 2) continue; if (sw > sd) seg(view, ctx, Math.max(0, x), q + sd / 2, Math.min(w, x + sw), q + sd / 2); else seg(view, ctx, x + sw / 2, Math.max(0, q), x + sw / 2, Math.min(h, q + sd)); }
   ctx.stroke(); ctx.restore();
 
+  // dusk: the ground darkens the way the baked buildings do (their night tint); the lines drawn after it (quay coping,
+  // ripples, rails, bridge walls, painted lines) stay a little brighter, catching the city's light, so the water's
+  // edge and the tracks still read at night
+  if (view.night > 0) { ctx.fillStyle = `rgba(6, 9, 20, ${(0.62 * view.night).toFixed(3)})`; ctx.fillRect(0, 0, view.W, view.H); }
+  const lit = 1 - 0.35 * view.night;
   // water: a darker band along every quay wall, ripples drifting along
-  ctx.save(); ctx.lineCap = 'round';
+  ctx.save(); ctx.lineCap = 'round'; ctx.globalAlpha = lit;
   ctx.strokeStyle = 'rgba(8,20,30,0.55)'; ctx.lineWidth = Math.max(2, 2.4 * z); ctx.beginPath();
   for (const [x, q, s] of D.shore) { const [a, b, c, e] = side(x, q, s); const ix = s === 'w' ? 0.12 : s === 'e' ? -0.12 : 0, iz = s === 'n' ? 0.12 : s === 's' ? -0.12 : 0; seg(view, ctx, a + ix, b + iz, c + ix, e + iz); }
   ctx.stroke();
   ctx.strokeStyle = C.ripple; ctx.lineWidth = Math.max(1, 0.8 * z);
   for (const r of D.ripples) {
     const x = r.x + ((t * 0.25 + r.k * 3) % 1) * 0.6 - 0.3; if (!view.visible(x, r.z, 1)) continue;
-    ctx.globalAlpha = 0.35 + 0.35 * Math.sin(t * 1.4 + r.ph); ctx.beginPath(); seg(view, ctx, x, r.z, x + 0.45, r.z); ctx.stroke();
+    ctx.globalAlpha = (0.35 + 0.35 * Math.sin(t * 1.4 + r.ph)) * lit; ctx.beginPath(); seg(view, ctx, x, r.z, x + 0.45, r.z); ctx.stroke();
   }
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = lit;
   // the quay walls: a pale stone coping along the land side
   ctx.strokeStyle = C.quayEdge; ctx.lineWidth = Math.max(1.5, 1.4 * z); ctx.beginPath();
   for (const [x, q, s] of D.shore) { const [a, b, c, e] = side(x, q, s); seg(view, ctx, a, b, c, e, 0.02); }
@@ -206,8 +210,6 @@ export function drawCityGround(view, ctx, map) {
     ctx.stroke(); ctx.restore();
   }
 
-  // dusk: the ground darkens the way the baked buildings do (their night tint)
-  if (view.night > 0) { ctx.fillStyle = `rgba(6, 9, 20, ${(0.62 * view.night).toFixed(3)})`; ctx.fillRect(0, 0, view.W, view.H); }
   void TILE_W;
 }
 

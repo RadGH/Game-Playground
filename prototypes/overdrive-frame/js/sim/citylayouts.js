@@ -29,6 +29,8 @@ export const LAYOUTS = {
   megablock: { label: 'Megablocks', line: 'A few giant towers on podiums with wide plazas between.', fits: { downtown: 2, residential: 1 }, make: megablock, salt: 241 },
 };
 export const LAYOUT_IDS = Object.keys(LAYOUTS);
+/** ' · Canal quarter' for a mission on a non-grid layout, '' otherwise (the board's cards and the briefing). */
+export const layoutTag = map => (map?.layout && LAYOUTS[map.layout]?.make ? ` · ${LAYOUTS[map.layout].label}` : '');
 
 /** The layouts a district type can have (grid first). */
 export const layoutsFor = district => LAYOUT_IDS.filter(id => LAYOUTS[id].fits[district]);

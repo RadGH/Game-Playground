@@ -11,6 +11,7 @@ import { rankOf } from '../sim/progress.js';
 import { lineText } from '../sim/loot.js';
 import { buildProblems } from '../sim/inventory.js';
 import { districtStates, storyList, contractsFor } from '../sim/campaign.js';
+import { layoutTag } from '../sim/citylayouts.js'; import { drawMapGround } from '../render/city-ground.js';   // round 7 map layouts
 import { TitleScene } from '../render/title-scene.js';
 import { composeMech } from '../../../../mechkit/js/bake-mech.js';
 import { SPEAKER_INFO } from './speakers.js';
@@ -176,7 +177,7 @@ export class Screens {
       const li = h('li'); const b = h('button', 'of-card' + (m === sel ? ' on' : '') + (locked ? ' of-card-locked' : '')); b.type = 'button';
       const best = g.save.grades[m.id], d = CAMP.districts.find(x => x.id === (m.district || CAMP.districts.find(y => y.story === m.id)?.id));
       const tag = m.contract ? `<span class="of-card-client">${g.MAKERS.find(x => x.id === m.client)?.short}</span>` : best ? `<span class="of-grade of-grade-${best}">${best}</span>` : locked ? '' : '<span class="of-card-new">New</span>';
-      b.innerHTML = `<span class="of-card-name">${m.name}</span><span class="of-card-meta">${locked || `${d?.name || DISTRICT[m.map.district]} · ${LENGTH[m.length]}`}</span><span class="of-card-pay">${locked ? '' : fmt(m.pay, { decimals: 0 }) + ' cr'}</span>${tag}`;
+      b.innerHTML = `<span class="of-card-name">${m.name}</span><span class="of-card-meta">${locked || `${d?.name || DISTRICT[m.map.district]}${layoutTag(m.map)} · ${LENGTH[m.length]}`}</span><span class="of-card-pay">${locked ? '' : fmt(m.pay, { decimals: 0 }) + ' cr'}</span>${tag}`;
       if (locked) b.disabled = true; else b.addEventListener('click', () => { click(); sel = m; region = regionOfMission(m); draw(); });
       li.append(b); return li;
     };
@@ -263,7 +264,7 @@ export class Screens {
     const client = m.contract ? g.MAKERS.find(x => x.id === m.client) : null;
     el.innerHTML = `
       <div class="of-brief-top">
-        <div><h2>${m.name}</h2><p class="of-brief-meta">${m.contract ? `Contract for ${client?.name || 'a client'} · ` : 'Story · '}${dist?.name || DISTRICT[m.map.district]} (${DISTRICT[m.map.district].toLowerCase()}) · ${LENGTH[m.length]} · Pay ${fmt(m.pay, { decimals: 0 })} credits + more for every kill · Loot tier ${m.tier}</p></div>
+        <div><h2>${m.name}</h2><p class="of-brief-meta">${m.contract ? `Contract for ${client?.name || 'a client'} · ` : 'Story · '}${dist?.name || DISTRICT[m.map.district]} (${DISTRICT[m.map.district].toLowerCase()})${layoutTag(m.map)} · ${LENGTH[m.length]} · Pay ${fmt(m.pay, { decimals: 0 })} credits + more for every kill · Loot tier ${m.tier}</p></div>
         <canvas class="of-minimap" width="220" height="140" aria-label="District map"></canvas>
       </div>
       <p class="of-brief-text">${m.brief}</p>
@@ -284,6 +285,7 @@ export class Screens {
     const g = cv.getContext('2d'), M = def.map, k = Math.min(cv.width / M.w, cv.height / M.h) * 0.95, ox = (cv.width - M.w * k) / 2, oy = (cv.height - M.h * k) / 2;
     g.fillStyle = '#10141c'; g.fillRect(0, 0, cv.width, cv.height);
     g.fillStyle = '#2a2f3a'; for (const [x, z, w, d] of M.roads) g.fillRect(ox + x * k, oy + z * k, w * k, d * k);
+    drawMapGround(M, (x, z, w, d, col) => { g.fillStyle = col; g.fillRect(ox + x * k, oy + z * k, w * k, d * k); });
     for (const l of M.lots) { g.fillStyle = l.explosive ? '#a8542a' : '#4a5262'; g.fillRect(ox + l.x * k + 0.5, oy + l.z * k + 0.5, l.w * k - 1, l.d * k - 1); }
     for (const o of def.objectives) for (const id of o.lots || []) { const l = M.lots.find(x => x.id === id); if (l) { g.strokeStyle = o.optional ? '#7dff6a' : '#ffb02e'; g.lineWidth = 2; g.strokeRect(ox + l.x * k, oy + l.z * k, l.w * k, l.d * k); } }
     const dot = (p, c) => { g.fillStyle = c; g.beginPath(); g.arc(ox + p.x * k, oy + p.z * k, 4, 0, Math.PI * 2); g.fill(); };

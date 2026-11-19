@@ -40,16 +40,16 @@ export const O = { FREE: 0, ROAD: 1, LOT: 2, OPEN: 3, WATER: 4 };
  * and parks.js). h = height in tiles (a frame is 0.75 tall); natural / prop = never a stand-in demolition target.
  */
 export const PIECES = {
-  tree: { recipe: 'qt-tree', size: [1, 1], h: 0.9, hp: 520, natural: true, seeds: 8 },
-  grove: { recipe: 'qt-grove', size: [2, 2], h: 1.0, hp: 1200, natural: true, seeds: 8 },
+  tree: { recipe: 'qt-tree', size: [1, 1], h: 0.82, hp: 520, natural: true, seeds: 8 },
+  grove: { recipe: 'qt-grove', size: [2, 2], h: 0.92, hp: 1200, natural: true, seeds: 8 },
   planter: { recipe: 'qt-planter', size: [1, 1], h: 0.16, hp: 600, natural: true, seeds: 8 },
   boxcar: { recipe: 'qt-boxcar', size: [2, 1], h: 0.3, hp: 1500, prop: true },
   tanker: { recipe: 'qt-boxcar', size: [2, 1], h: 0.3, hp: 1100, prop: true, explosive: 1000 },
   signal: { recipe: 'qt-signal', size: [1, 1], h: 0.95, hp: 900, prop: true },
-  station: { recipe: 'qt-station', size: [3, 2], h: 0.62, hp: 4200 },
+  station: { recipe: 'qt-station', size: [3, 2], h: 1.0, hp: 4200 },
   crane: { recipe: 'qt-crane', size: [2, 2], h: 2.3, hp: 3400, prop: true },
   containers: { recipe: 'qt-containers', size: [2, 1], floors: [1, 4], prop: true },   // h from the stack: see containerH
-  megatower: { recipe: 'qt-megatower', size: [4, 4], floors: [14, 24] },
+  megatower: { recipe: 'qt-megatower', size: [4, 4], floors: [14, 24], extraFloors: 3 },   // + the 3-storey podium
   memorial: { recipe: 'pk-memorial', size: [2, 2], h: 1.0, hp: 2600 },
   fountain: { recipe: 'pk-fountain', size: [1, 1], h: 0.35, hp: 700 },
   playground: { recipe: 'pk-playground', size: [1, 1], h: 0.35, hp: 700 },
@@ -156,7 +156,7 @@ export function makeKit({ seed, w, h, district, D, FLOOR, STYLES, layout, salt }
     /** Put a lot down. c: { recipe, size, floors?, h?, hp?, explosive?, natural?, prop? }. */
     place(c, x, z, sw, sd, turn = false, { floors = null, style = null, params = null } = {}) {
       const fl = floors ?? (c.floors ? R.int(c.floors[0], c.floors[1]) : 1);
-      const height = c.h ?? (fl * FLOOR + 0.12);
+      const height = c.h ?? ((fl + (c.extraFloors || 0)) * FLOOR + 0.12);
       const hp = c.hp ?? Math.round(500 * sw * sd * (1 + Math.min(fl, 30) * 0.18));
       const lot = { id: 'L' + lots.length, x, z, w: sw, d: sd, h: +height.toFixed(3), hp, recipe: c.recipe,
         params: { floors: fl, seed: c.seeds ? R.int(1, c.seeds) : R.int(1, 9999), rot: turn ? 1 : 0, style: style || STYLES[R.int(0, STYLES.length - 1)], ...(params || {}) }, explosive: c.explosive || 0 };

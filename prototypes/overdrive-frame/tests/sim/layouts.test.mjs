@@ -70,7 +70,7 @@ for (const layout of NEW) for (const district of Object.keys(LAYOUTS[layout].fit
     assert.equal(a.layout, layout); assert.equal(a.city.layout, layout); assert.equal(a.district, district);
     const G = a.city.ground; assert.equal(G.length, size * size);
     assert.ok(a.lots.length >= 25, `${seed}: lots ${a.lots.length}`);
-    for (const id of new Set(a.lots.map(l => l.recipe))) assert.ok(process.env.SKIPKIT || id === 'fuel-tanks' || KIT.includes(`'${id}'`), `City Kit has no recipe ${id}`);
+    for (const id of new Set(a.lots.map(l => l.recipe))) assert.ok(id === 'fuel-tanks' || KIT.includes(`'${id}'`), `City Kit has no recipe ${id}`);
     // no lot off the map, on a street, in the water, or on another lot
     const seen = new Set();
     for (const l of a.lots) {

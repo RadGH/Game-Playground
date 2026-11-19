@@ -40,6 +40,7 @@ export function partNum(part, item, key) {
   const r = typeof item === 'object' && item ? RARITY_BY_ID[item.rarity] : null;
   if (r && LIFTED.has(key)) v = key === 'lockCount' || key === 'firmware' ? v + Math.round(r.lift * 2) : v * (1 + r.lift);
   if (typeof item === 'object' && item?.rolls) for (const roll of item.rolls) if (roll.stat === key) v = roll.pct ? v * (1 + roll.value / 100) : v + roll.value;
+  if (key === 'block') v = Math.min(90, v);              // a shield never stops more than 90% (round 7: a Prototype read 105%)
   return v;
 }
 
@@ -154,7 +155,7 @@ export function weaponSpec(part, item = null, stats = null) {
     if (map.deploy === 'mine') { spec.splash = Math.max(spec.splash, 0.6); spec.life = 60; }
     spec.rate = map.deploy === 'mine' ? 2 : 0.5;
   }
-  if (map.kind === 'shield') spec.block = (part.block || 50) / 100;
+  if (map.kind === 'shield') spec.block = (n('block') || 50) / 100;          // rarity raises it (to 90% at most) — the card and the mission agree
   if (map.kind === 'missile') { spec.turn = (part.kind === 'swarm-pod' ? 6 : 4) * (stats?.wfx?.missileTurn || 1); spec.dmg *= stats?.wfx?.missileDmg || 1; }
   if (part.burn && map.kind !== 'flame') spec.burn = part.burn;
   // round 7: frame-wide weapon changes (Ordnance Racks, Twin Lock, Brawler Servos), then the item's own mods, then the

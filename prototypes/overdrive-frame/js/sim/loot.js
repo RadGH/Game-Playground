@@ -61,7 +61,7 @@ const FRAME_SLOTS = new Set(['head', 'core', 'arms', 'legs']);
 export function poolFor(part) {
   if (part.slot === 'weapon') {
     // lines a weapon can't use are left out (no reload on a beam with no magazine, no shot energy on a gun)
-    return ROLL_POOLS.weapon.filter(r => (r.stat !== 'reload' || part.mag) && (r.stat !== 'shotEnergy' || part.shotEnergy) && (r.stat !== 'heatPerShot' || part.heatPerShot) && (r.stat !== 'rate' || part.rate));
+    return ROLL_POOLS.weapon.filter(r => (!['damage', 'crit'].includes(r.stat) || part.damage > 0) && (r.stat !== 'reload' || part.mag) && (r.stat !== 'shotEnergy' || part.shotEnergy) && (r.stat !== 'heatPerShot' || part.heatPerShot) && (r.stat !== 'rate' || part.rate));
   }
   return [...(ROLL_POOLS[part.slot] || []), ...(FRAME_SLOTS.has(part.slot) ? ROLL_POOLS.frame : [])].filter(r => r.stat === 'lockCount' || r.stat === 'firmware' || typeof part[r.stat] === 'number' || r.flat);
 }

@@ -173,6 +173,11 @@ export class Hud {
     // the minimap sits under the armour block, which grows with the kit/skill row, an Overload bar and status words
     this._mmT = (this._mmT || 0) - dt;
     if (this._mmT <= 0) { this._mmT = 0.5; const a = this.el.querySelector('.of-hud-armour'), mm = this.el.querySelector('.of-minimap-hud'); if (a && mm) { const top = a.offsetTop + a.offsetHeight + 8; if (top !== this._mmTop) { this._mmTop = top; mm.style.top = top + 'px'; } } }
+    // phone: the same state on the Fix and Skill buttons (the row above is hidden on narrow screens)
+    this._tb ||= { kit: document.querySelector('.of-tbtn-kit'), skill: document.querySelector('.of-tbtn-skill') };
+    if (this._tb.kit?.isConnected && m.kit) { const t = `Fix<small>${'●'.repeat(m.kit.n)}${'○'.repeat(Math.max(0, m.kit.max - m.kit.n))}</small>`; if (this._tb.kitT !== t) { this._tb.kitT = t; this._tb.kit.innerHTML = t; } this._tb.kit.classList.toggle('of-tbtn-wait', m.kit.n <= 0 || m.kit.cd > 0); }
+    else if (this._tb.kit && !this._tb.kit.isConnected) this._tb = null;
+    if (this._tb?.skill?.isConnected && m.skill) { const t = `Skill<small>${m.skill.n > 0 ? 'ready' : Math.ceil(m.skill.cd) + ' s'}</small>`; if (this._tb.skT !== t) { this._tb.skT = t; this._tb.skill.innerHTML = t; } this._tb.skill.classList.toggle('of-tbtn-wait', m.skill.n <= 0); }
     bar.parentElement.classList.toggle('of-low', share < 0.3);
     const st = []; if (m.overheated) st.push('Overheated'); if (m.stall > 0) st.push('Energy stall'); if (m.status?.burn > 0) st.push('Burning'); if (m.status?.shock > 0) st.push('Shocked'); if (m.status?.slow > 0) st.push('Slowed'); if (m.status?.chill > 0) st.push('Chilled'); if (m.status?.frozen > 0) st.push('Frozen'); if (m.phaseT > 0) st.push('Phased'); if (m.shieldT > 0) st.push('Patched');
     this.el.querySelector('.of-status').textContent = st.join(' · ');

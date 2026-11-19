@@ -131,7 +131,7 @@ export function drawCityGround(view, ctx, map) {
 
   // smooth bands: paths (gravel, a soft edge) and roads (asphalt, a kerb, a dashed centre line)
   ctx.save(); ctx.lineJoin = 'round';
-  for (const b of D.bands) if (b.kind === 'path') { shape(view, ctx, b.edge); ctx.fillStyle = '#2f4a26'; ctx.fill(b.shape.poly ? 'nonzero' : 'evenodd'); }   // all the soft edges first,
+  for (const b of D.bands) if (b.kind === 'path') { shape(view, ctx, b.edge); ctx.fillStyle = '#365a2c'; ctx.fill(b.shape.poly ? 'nonzero' : 'evenodd'); }   // all the soft edges first,
   for (const b of D.bands) if (b.kind === 'path') { shape(view, ctx, b.shape); ctx.fillStyle = GROUND.p; ctx.fill(b.shape.poly ? 'nonzero' : 'evenodd'); }   // then the gravel, so crossings stay clean
   for (const b of D.bands) if (b.kind === 'road') { shape(view, ctx, b.edge); ctx.fillStyle = '#4a5160'; ctx.fill(b.edge.poly ? 'nonzero' : 'evenodd'); }
   for (const b of D.bands) if (b.kind === 'road') { shape(view, ctx, b.shape); ctx.fillStyle = GROUND.r; ctx.fill(b.shape.poly ? 'nonzero' : 'evenodd'); }

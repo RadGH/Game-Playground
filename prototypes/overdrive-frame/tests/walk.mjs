@@ -10,7 +10,7 @@ const toTitle = async page => { await esc(page); await page.evaluate(() => windo
 export default {
   path: 'prototypes/overdrive-frame/',
   strict: true,
-  budgetSec: 1500,      // 18 screens × desktop + phone, each baking its pictures in software graphics on the VM (900 s was cut off 2026-11-18)
+  budgetSec: 1800,      // 18 screens × desktop + phone, each baking its pictures in software graphics on the VM (900 s was cut off 2026-11-18)
   ignoreErrors: [/api\/(report|inbox)/, /Failed to load resource/, /PCFSoftShadowMap/],
   ready: async page => {
     await page.waitForFunction(() => window.gameEye?.state().screen === 'title', null, { timeout: 90000 });
@@ -21,6 +21,9 @@ export default {
     { name: 'whats-new', open: async page => { await page.locator('#screens .wn-open').first().click(); await page.waitForSelector('.wn-modal, .wn-panel'); await page.waitForTimeout(300); }, close: esc },
     { name: 'credits', open: async page => { await page.locator('#screens [data-go="credits"]').click(); await page.waitForSelector('.cr-modal .cr-list li'); await page.evaluate(() => document.querySelectorAll('.cr-modal .cr-list li').forEach(n => n.setAttribute('data-lint-skip', ''))); }, close: esc },
     { name: 'settings', open: async page => { await page.locator('#screens [data-go="settings"]').click(); await page.waitForSelector('.of-pause .of-set'); }, close: esc },
+    { name: 'first-frame', open: async page => { await page.locator('#screens [data-go="missions"]').click(); await page.waitForSelector('.of-first-card'); await settle(page); await page.waitForTimeout(800); },   // round 7: a new pilot picks one maker's frame
+      input: async page => { await page.locator('.of-first-card').nth(1).click(); await page.waitForTimeout(300); }, inputPhone: async page => { await page.locator('.of-first-card').nth(2).tap(); await page.waitForTimeout(300); },
+      close: async page => { await page.locator('.of-first-pick').click(); await page.waitForTimeout(800); await toTitle(page); } },
     { name: 'contracts', open: async page => { await page.locator('#screens [data-go="missions"]').click(); await page.waitForSelector('.of-brief .of-launch'); await page.waitForFunction(() => window.gameEye.state().previewsLeft === 0, null, { timeout: 180000 }); await page.waitForTimeout(800); },
       input: async page => { await page.locator('[data-l="contracts"] .of-card').nth(1).click(); await page.waitForTimeout(400); }, inputPhone: async page => { await page.locator('[data-l="contracts"] .of-card').nth(2).tap(); await page.waitForTimeout(400); } },
     { name: 'outskirts', open: async page => { await page.locator('[data-region="outskirts"]').click(); await page.waitForTimeout(800); },   // round 6: the campaign map's second region
@@ -47,7 +50,7 @@ export default {
       input: async page => { await page.keyboard.down('KeyD'); await page.waitForTimeout(700); await page.keyboard.up('KeyD'); },
       inputPhone: false, inputPhoneReason: 'The touch stick is checked by the mission screen; the hangar uses the same one.',
       close: async page => { await page.evaluate(() => window.gameEye.game.screens.title()); await page.waitForTimeout(600); } },
-    ...['assembly', 'dealer', 'workshop', 'paint'].map(id => ({ name: 'bay-' + id,
+    ...['assembly', 'dealer', 'workshop', 'paint', 'tuning'].map(id => ({ name: 'bay-' + id,
       open: async page => {
         if (!(await page.evaluate(() => !!window.gameEye.state().hangar))) { await toTitle(page); await page.locator('#screens [data-go="hangar"]').click(); await page.waitForFunction(() => window.gameEye.state().hangar, null, { timeout: 120000 }); }
         await page.evaluate(id => { const h = window.gameEye.game.screens.hangarNow, b = h.def.map.bays.find(b => b.id === id); h.mech.x = b.x; h.mech.z = b.z; }, id);

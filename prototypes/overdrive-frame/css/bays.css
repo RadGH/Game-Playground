@@ -216,3 +216,7 @@
 .of-kit-steps li small { color: var(--of-faint); font-size: 12px; }
 .of-kit-steps li.on { border-color: var(--of-green); }
 .of-kit-steps li.on b { color: var(--of-green); }
+.of-asm-sets { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.of-asm-sets li { padding: 5px 8px; font-size: 13px; line-height: 1.35; color: var(--of-dim); border-left: 2px solid var(--of-line-2); background: var(--of-panel-2); }
+.of-asm-sets li.on { color: var(--of-text); border-left-color: var(--of-green); }
+.of-asm-sets b { color: var(--of-green); margin-right: 4px; }

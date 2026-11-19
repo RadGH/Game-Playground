@@ -15,7 +15,7 @@
 // Per-bot memory lives on the mech as m.bot. Pure: S.rng only, no clock.
 import { energyMaxOf, heatMaxOf } from './mech.js';
 import { angleDiff } from './weapons.js';
-import { blocked, rayLot } from './world.js';
+import { blocked, rayLot, wetLine } from './world.js';   // wetLine: round 7 canals (a bot never walks straight into deep water)
 import { makeFlow, updateFlow, flowDir } from './flow.js';
 import { BOT_USE } from './weapon-kinds.js';                     // round 7: how bots use the new kinds
 
@@ -93,7 +93,7 @@ const open = (S, x, z) => {
 /** The way to walk from the mech to point p: straight when the street is clear, else along a flow field (cached). */
 function wayTo(S, m, B, p) {
   const dx = p.x - m.x, dz = p.z - m.z, d = Math.hypot(dx, dz) || 1e-6;
-  if (d < 1.2 || !rayLot(S.world, m.x, m.z, p.x, p.z, 0.05) && !rayLot(S.world, m.x + dz / d * 0.22, m.z - dx / d * 0.22, p.x, p.z, 0.05) && !rayLot(S.world, m.x - dz / d * 0.22, m.z + dx / d * 0.22, p.x, p.z, 0.05)) return [dx / d, dz / d];
+  if (d < 1.2 || !wetLine(S.world, m.x, m.z, p.x, p.z) && !rayLot(S.world, m.x, m.z, p.x, p.z, 0.05) && !rayLot(S.world, m.x + dz / d * 0.22, m.z - dx / d * 0.22, p.x, p.z, 0.05) && !rayLot(S.world, m.x - dz / d * 0.22, m.z + dx / d * 0.22, p.x, p.z, 0.05)) return [dx / d, dz / d];
   const tile = Math.floor(p.z) * S.world.w + Math.floor(p.x);
   if (!B.flow) B.flow = makeFlow(S.world);
   if ((B.flowTile !== tile && B.flowT <= 0) || B.flowTile == null || B.flowT < -3) {

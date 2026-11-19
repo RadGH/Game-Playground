@@ -32,6 +32,7 @@ import { drawMoonGround } from './moon-ground.js';   // round 5: the moon's dust
 import { drawForestGround } from './forest-ground.js';   // Pinewatch: grass, woods floor, trails, road, river
 import { drawSnowGround, drawSnowOver, drawSnowfall } from './snow-ground.js';   // round 6: the snowfield (ground, lift cables, snowfall)
 import { drawDesertGround } from './desert-ground.js';   // Red Mesa: sand, washes, the highway, the base basin
+import { drawCityGround } from './city-ground.js';   // round 7: city layouts (canal, ring, park, old town, rail yard, harbour, megablocks)
 import { drawRoles } from './roles-art.js';
 import { drawPerks } from './perks-art.js';   // round 7: skills + frame rules
 import { drawWeaponGround, drawWeaponOver, drawShotFx, ELEMENT_COLOURS } from './weapons-art.js';   // round 7: wells, burning ground, storms, orbs, frozen enemies
@@ -92,6 +93,7 @@ export class View {
     if (map.forest) { drawForestGround(this, ctx, map); return this._scorch(ctx); }   // Pinewatch: the pine forest
     if (map.snow) { drawSnowGround(this, ctx, map); return this._scorch(ctx); }   // round 6: the snowfield
     if (map.desert) { drawDesertGround(this, ctx, map); return this._scorch(ctx); }   // Red Mesa: the desert badlands
+    if (map.city) { drawCityGround(this, ctx, map); return this._scorch(ctx); }   // round 7: a city layout's water, rails, parks…
     const n = this.night;
     ctx.fillStyle = mixHex(C.ground, C.groundNight, n); ctx.fillRect(0, 0, this.W, this.H);
     // sidewalks under every block, then roads with lane marks, then plazas

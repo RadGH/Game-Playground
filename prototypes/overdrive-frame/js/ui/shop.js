@@ -108,9 +108,9 @@ export function openWorkshop(screens, { onClose, onChange } = {}) {
       const opts = itemOptions(r, save).sort((a, b) => RANK_ORDER(b.rarity) - RANK_ORDER(a.rarity));
       pick = opts.find(i => i.uid === pick) ? pick : opts[0]?.uid;
       const it = opts.find(i => i.uid === pick);
-      picker = opts.length ? `<label class="of-pick"><span>Part</span><select data-pick>${opts.map(i => `<option value="${i.uid}"${i.uid === pick ? ' selected' : ''}>${RARITY_BY_ID[i.rarity].label} ${esc(g.P[i.id].name)}${r.type === 'remod' ? ' — ' + i.mods.map(x => MOD_BY_ID[x]?.name || '').join(', ') : i.rolls.length ? ' — ' + i.rolls.map(lineText).join(', ') : ''}</option>`).join('')}</select></label>
+      picker = opts.length ? `<label class="of-pick"><span>Part</span><select data-pick>${opts.map(i => `<option value="${i.uid}"${i.uid === pick ? ' selected' : ''}>${RARITY_BY_ID[i.rarity].label} ${esc(g.P[i.id].name)}${r.type === 'remod' ? ' — ' + i.mods.map(x => MOD_BY_ID[x]?.name || '').join(', ') : i.rolls.length ? ' — ' + i.rolls.map(x => lineText(x, g.P[i.id].slot)).join(', ') : ''}</option>`).join('')}</select></label>
         ${r.type === 'remod' && it ? `<div class="of-lines" role="group" aria-label="Mod to swap">${it.mods.map((x, j) => `<button type="button" class="of-btn of-chip${j === line ? ' on' : ''}" data-line="${j}" aria-pressed="${j === line}">${esc(MOD_BY_ID[x]?.name || 'Old mod')}</button>`).join('')}</div>` : ''}
-        ${r.type === 'refit' && it ? `<div class="of-lines" role="group" aria-label="Bonus line to re-roll">${it.rolls.map((x, j) => `<button type="button" class="of-btn of-chip${j === line ? ' on' : ''}" data-line="${j}" aria-pressed="${j === line}">${lineText(x)}</button>`).join('')}</div>` : ''}
+        ${r.type === 'refit' && it ? `<div class="of-lines" role="group" aria-label="Bonus line to re-roll">${it.rolls.map((x, j) => `<button type="button" class="of-btn of-chip${j === line ? ' on' : ''}" data-line="${j}" aria-pressed="${j === line}">${lineText(x, g.P[it.id].slot)}</button>`).join('')}</div>` : ''}
         ${it ? itemCard(g, it) : ''}`
         : `<p class="of-empty">${r.type === 'refit' ? 'No parts with a bonus line yet.' : r.type === 'remod' ? 'No parts with a mod yet. Refined parts sometimes carry one; Rare and better always do.' : 'No parts of the right rarity.'}</p>`;
       ready &&= !!pick;

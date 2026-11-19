@@ -9,6 +9,7 @@ import { buildMissionDef } from '../sim/missiondef.js';
 import { RARITY_BY_ID } from '../sim/loadout.js';
 import { rankOf } from '../sim/progress.js';
 import { lineText } from '../sim/loot.js';
+import { MOD_BY_ID } from '../sim/mods.js';
 import { buildProblems, STARTER_CHIP } from '../sim/inventory.js';
 import { asItems } from '../net/mirror.js';
 import { chooseFirstFrame, needsFirstFrame } from '../save.js';
@@ -497,7 +498,7 @@ export class Screens {
     const row = el.querySelector('.of-loot-row');
     if (row) {
       const cards = [
-        ...gained.items.map(it => { const p = g.P[it.id], r = RARITY_BY_ID[it.rarity]; return `<li class="of-loot of-r-${it.rarity}" style="--rc:${r.colour}"><small>${r.label} ${p.slot === 'weapon' ? 'weapon' : p.slot}</small><b>${p.name}</b>${it.rolls.map(x => `<span>${lineText(x)}</span>`).join('')}</li>`; }),
+        ...gained.items.map(it => { const p = g.P[it.id], r = RARITY_BY_ID[it.rarity]; return `<li class="of-loot of-r-${it.rarity}" style="--rc:${r.colour}"><small>${r.label} ${p.slot === 'weapon' ? 'weapon' : p.slot}</small><b>${p.name}</b>${it.rolls.map(x => `<span>${lineText(x, p.slot)}</span>`).join('')}${(it.mods || []).map(id => MOD_BY_ID[id] ? `<span class="of-loot-mod">${esc(MOD_BY_ID[id].name)}</span>` : '').join('')}</li>`; }),
         ...gained.chips.map(c => { const ch = g.C[c.id]; return `<li class="of-loot of-loot-chip" style="--rc:${ch.colour}"><small>Firmware chip · ${ch.cost} firmware</small><b>${ch.name}</b><span>${ch.text}</span></li>`; }),
         ...gained.learned.map(r => `<li class="of-loot of-loot-recipe"><small>Secret recipe learned</small><b>${r.name}</b><span>Make it at the workshop.</span></li>`),
       ];

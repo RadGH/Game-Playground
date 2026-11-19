@@ -141,8 +141,10 @@ export function sellValue(part, item) {
 }
 
 /** One bonus line as words: "+7% damage", "−9% heat per shot", "+1 lock targets", "+4% crit chance". */
-export function lineText(roll) {
-  const all = Object.values(ROLL_POOLS).flat(); const L = all.find(l => l.stat === roll.stat);
+export function lineText(roll, slot = null) {
+  // the part's own slot first: 'rate' is fire rate on a weapon but cooling rate on a cooler
+  const own = slot ? [...(ROLL_POOLS[slot === 'weapon' ? 'weapon' : slot] || []), ...ROLL_POOLS.frame] : [];
+  const L = own.find(l => l.stat === roll.stat) || Object.values(ROLL_POOLS).flat().find(l => l.stat === roll.stat);
   const label = L?.label || roll.stat;
   const sign = roll.value < 0 ? '−' : '+';
   if (roll.pct) return `${sign}${Math.abs(roll.value)}% ${label}`;

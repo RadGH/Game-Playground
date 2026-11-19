@@ -40,7 +40,7 @@ export function baySheet(screens, id, { title, tabs = null, tab = null, onTab = 
   wallet();
   const close = () => { el.remove(); screens.pad.popLayer(); sound('ui.close', { global: true, gain: 0.4 }); onClose?.(); };
   el.querySelector('[data-a="cancel"]').addEventListener('click', close);
-  el.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('.gdlg-modal')) { e.preventDefault(); close(); } });
+  el.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('.gdlg-modal')) { e.preventDefault(); e.stopPropagation(); close(); } });   // stop: the hangar wakes on close and would read this Esc as its menu key
   el.querySelectorAll('.of-tab').forEach(b => b.addEventListener('click', () => {
     click(); el.querySelectorAll('.of-tab').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
     onTab?.(b.dataset.tab);

@@ -73,7 +73,7 @@ export const pointsBelow = (t, board, row) => Object.entries(t || {}).reduce((s,
 /** The text of a node at a rank (rank 0 shows rank 1's numbers). */
 export function nodeText(n, rank) {
   const r = Math.max(1, rank);
-  return n.text.replace('{v}', String(Math.round((n.per || 0) * r * 10) / 10)).replace('{w}', String(Math.round((n.per2 || 0) * r)));
+  return n.text.replaceAll('{v}', String(Math.round((n.per || 0) * r * 10) / 10)).replaceAll('{w}', String(Math.round((n.per2 || 0) * r)));
 }
 
 /** Can one more rank go in? Returns null, or the reason in plain words. */

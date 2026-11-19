@@ -53,7 +53,7 @@ export function itemCard(g, it, { vs = null, extra = '', compact = false, tag = 
     <header><b>${esc(p.name)}</b>${tag}<small>${r.label} · ${mk?.short || ''} ${SLOT_LABEL[p.slot]}${kind ? ' · ' + kind : ''}${p.crafted ? ' · crafted' : ''}</small></header>
     <dl class="of-item-nums">${rows}</dl>
     ${modsHtml(it)}
-    ${it.rolls?.length ? `<ul class="of-item-rolls">${it.rolls.map(x => `<li>${lineText(x)}</li>`).join('')}</ul>` : ''}
+    ${it.rolls?.length ? `<ul class="of-item-rolls">${it.rolls.map(x => `<li>${lineText(x, p.slot)}</li>`).join('')}</ul>` : ''}
     ${!compact && p.line && SETS[p.line] ? `<p class="of-item-set"><b>${esc(SETS[p.line].name)} frame</b> — wear ${SET_NEED} of its parts: ${esc(SETS[p.line].text)}</p>` : ''}
     ${!compact && p.blurb ? `<p class="of-item-blurb">${esc(p.blurb)}</p>` : ''}
     ${extra}

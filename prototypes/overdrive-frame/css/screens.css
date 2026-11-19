@@ -148,3 +148,4 @@
 .of-first-chip b { color: var(--of-cyan); font-size: 13px; }
 .of-first-go { position: sticky; bottom: 0; display: flex; justify-content: center; padding: 10px 0 4px; background: linear-gradient(180deg, transparent, var(--of-bg) 40%); }
 .of-first-go .of-btn { min-width: min(320px, 100%); font-size: 18px; padding: 14px 22px; }
+.of-loot .of-loot-mod { color: var(--rc); font-weight: 700; }

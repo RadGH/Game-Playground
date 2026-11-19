@@ -59,7 +59,8 @@ export function dealerStock(P, { rank = 1, played = 0, seed = 7, CHIPS = [] }) {
   const weapons = pool.filter(p => p.slot === 'weapon'), frame = pool.filter(p => p.slot !== 'weapon');
   for (let i = 0; i < 5 && weapons.length; i++) add(take(weapons), dealerRarity(R, rank));
   for (let i = 0; i < 5 && frame.length; i++) add(take(frame), dealerRarity(R, rank));
-  const high = Object.values(P).filter(p => !p.crafted && (p.tier || 1) <= Math.min(3, ceil + 1) && !items.some(i => i.id === p.id));
+  const highAll = Object.values(P).filter(p => !p.crafted && (p.tier || 1) <= Math.min(3, ceil + 1) && !items.some(i => i.id === p.id));
+  const high = R.next() < 0.65 ? highAll.filter(p => p.slot === 'weapon') : highAll;   // the featured slot is usually a weapon
   if (high.length) add(take(high), dealerRarity(R, rank + 4, 'prototype'), { featured: true });
   const chipPool = CHIPS.filter(c => (c.rank || 1) <= rank + 1), chips = [];
   for (let i = 0; i < 2 && chipPool.length; i++) { const c = take(chipPool); chips.push({ uid: 'dc' + turn + '-' + i, id: c.id, price: chipPrice(c) }); }

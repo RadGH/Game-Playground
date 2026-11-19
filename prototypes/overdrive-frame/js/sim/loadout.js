@@ -163,6 +163,7 @@ export function weaponSpec(part, item = null, stats = null) {
   if (wfx?.salvo && map.kind === 'missile') spec.count += wfx.salvo;
   if (wfx?.splash && spec.splash) spec.splash *= wfx.splash;
   if (R.twinlock && spec.lock) { spec.lock.count += 2; spec.lock.time *= 0.5; }
+  if (R.deployBoost && map.kind === 'deploy') { spec.hp *= 1 + 0.3 * R.deployBoost; spec.life *= 1 + 0.25 * R.deployBoost; }   // Hauler set
   if (R.brawler && map.kind === 'blade') { spec.dtype = 'electric'; spec.status = Math.max(spec.status || 0, 0.5); spec.knock = 6; }
   applyWeaponMods(spec, typeof item === 'object' ? item?.mods : null);
   applyWeaponMods(spec, stats?.wmods);

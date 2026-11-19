@@ -24,7 +24,7 @@ import { setupVersus, joinVersus, buildVersusGrids, useGrid, versusHurt, stepVer
 import { makeFlow, updateFlow, flowDist } from './flow.js';
 import { stepRoles, shieldMul, addCloud } from './roles.js';      // round 5 roles: bulwark domes, spore clouds
 import { gripFor } from './snowmap.js';                             // round 6: slippery lake ice (null off the snowfield)
-import { stepPerks, afterPerks, perkEvents, perkTaken, paintedMul, paintFrom, stepPerkWorld, isDecoy } from './perks.js';   // round 7: kit, skill, frame rules
+import { stepPerks, afterPerks, perkEvents, perkLate, perkTaken, paintedMul, paintFrom, stepPerkWorld, isDecoy } from './perks.js';   // round 7: kit, skill, frame rules
 
 export const PHASES = ['drop', 'fight', 'extract', 'won', 'failed'];
 
@@ -478,7 +478,9 @@ export function stepMission(S, inputs, dt) {
   S.flowT -= dt;
   if (S.flowT <= 0) { S.flowT = 0.4; updateFlow(S.flow, S.world, [...S.mechs.filter(m => !m.down && m.team !== 'enemy'), ...(S.allies || []).filter(a => !a.down && !a.arrived)]); }   // escort trucks are worth walking to
   if (S.phase === 'fight' || S.phase === 'extract') { runWaves(S); stepEnemies(S, dt, T); stepAces(S, dt, worldApi); }
+  const evLate = S.events.length;
   stepShots(S, dt); stepStrikes(S, dt); stepPerkWorld(S, dt); stepRoles(S, dt); stepDeployed(S, dt); stepPickups(S, dt);
+  for (const p of S.players) perkLate(S, p.mech, evLate);                          // round 7: kills and pickups this step (reaper, scavenger)
   stepOps(S, inputs, dt);
   handleWorldEvents(S, evStart);
   aceAfterStep(S);

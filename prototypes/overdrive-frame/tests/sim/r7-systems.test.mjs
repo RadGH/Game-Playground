@@ -19,6 +19,7 @@ import { buildMissionDef } from '../../js/sim/missiondef.js';
 import { frameFor } from '../../js/net/mirror.js';
 import { freshSave, chooseFirstFrame, upgradeSave, applyResult, needsFirstFrame } from '../../js/save.js';
 import { resolveBuild, activeBuild, buildProblems } from '../../js/sim/inventory.js';
+import { SETS, activeSets, linesWorn, SET_NEED } from '../../js/sim/frames.js';
 import { makeTuning } from '../../../../shared/tune.js';
 
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url)));
@@ -185,4 +186,34 @@ test('workshop: Rewire a mod swaps one mod; raising to Rare adds one', () => {
 test('applyWeaponMods ignores ids it doesn\'t know (an older client, a newer save)', () => {
   const s = applyWeaponMods({ kind: 'bullet', dmg: 10, count: 1, spread: 0.03 }, ['nope', 'split']);
   assert.deepEqual(s.mods, ['split']);
+});
+
+test('frame lines: every set-making line has a bonus; 3 parts of a line switch it on and change the frame', () => {
+  const lines = {}; for (const p of PARTS.parts) if (p.line) (lines[p.line] ||= new Set()).add(p.slot);
+  for (const [id, slots] of Object.entries(lines)) if (slots.size >= SET_NEED) assert.ok(SETS[id], `${id} has ${slots.size} slots but no set bonus`);
+  for (const [id, s] of Object.entries(SETS)) { assert.ok(lines[id], `${id} is a real line`); assert.ok(s.text.length > 20 && s.fx, id); }
+  const makers = {}; for (const s of Object.values(SETS)) makers[s.maker] = (makers[s.maker] || 0) + 1;
+  for (const mk of MAKERS) assert.ok(makers[mk.id] >= 4, `${mk.id} has several mechs (owner: "multiple mechs, not just one frame")`);
+  // wear the Redoubt: three of its parts switch the bonus on; two don't
+  const of = (line, slot) => PARTS.parts.find(p => p.line === line && p.slot === slot)?.id;
+  const { b } = starter('brannoch');
+  const two = { ...b, head: { id: of('redoubt', 'head') }, core: { id: of('redoubt', 'core') } };
+  const three = { ...two, legs: { id: of('redoubt', 'legs') } };
+  assert.equal(activeSets(two, P).length, 0); assert.deepEqual(activeSets(three, P).map(s => s.line), ['redoubt']);
+  const st = mechStats(three, P, C); assert.equal(st.rules.brace, 0.25); assert.equal(st.rules.anchor, 0.35);
+  const mule = { ...b, head: { id: of('mule', 'head') }, core: { id: of('mule', 'core') }, arms: { id: of('mule', 'arms') } };
+  if (activeSets(mule, P).some(s => s.line === 'mule')) assert.ok(weaponSpec(P['bulwark-rifle'], null, mechStats(mule, P, C)).splash > 0, 'Mule set: bullets burst');
+});
+
+test('set rules in a mission: Breaker rams, Bloom\'s kit repairs a teammate', () => {
+  const { b } = starter();
+  { const a = arena(b); a.step({}, 1); a.m.stats.rules.ram = 1; a.m.perks = false; a.step({}, 1);
+    const e = foe(a.S, 'brute', a.m.x + 3, a.m.z); e.hp = e.hpMax = 1e6; let hit = false;
+    for (let i = 0; i < 60 && !hit; i++) { e.x = a.m.x + 0.35; e.z = a.m.z; a.step({ mx: 1, boost: true }); hit = e.hp < 1e6; }
+    assert.ok(hit, 'boosting into it rammed it'); }
+  { const def = buildMissionDef({ id: 'r7-two', name: 'T', map: { seed: 3, district: 'downtown', w: 30, h: 30 }, drop: 0, waves: [], objectives: [{ id: 'x', type: 'survive', time: 999 }], tier: 1 });
+    const m1 = frameFor(DATA, 'p1', b, 'A'), m2 = frameFor(DATA, 'p2', b, 'B');
+    const S = createMission(def, { kinds: KINDS, T, players: [{ id: 'p1', mech: m1 }, { id: 'p2', mech: m2 }] }); S.phase = 'fight';
+    stepMission(S, {}, 1 / 30); m1.stats.rules.kitShare = 1; m1.hp = m1.hpMax * 0.5; m2.hp = m2.hpMax * 0.5;
+    stepMission(S, { p1: { kit: true } }, 1 / 30); assert.ok(m2.hp > m2.hpMax * 0.75, 'the teammate was repaired too'); }
 });

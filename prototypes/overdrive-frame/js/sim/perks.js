@@ -62,6 +62,19 @@ export function stepPerks(S, m, inp, dt) {
   m.stats.dmgMulAll = mul;
   // static shell: whatever touches the frame takes electric damage, a quarter second at a time
   if (R.static && fighting) { m.staticT -= dt; if (m.staticT <= 0) { m.staticT = 0.25; if (area(S, m, m.x, m.z, m.r + 0.35, 120 * 0.25 * R.static * tierScale(S), 'electric', 0.2)) S.events.push({ type: 'static', id: m.id, x: m.x, z: m.z }); } }
+  // Breaker's ram: boosting (or a quick boost) into an enemy hits it hard and throws it, once per enemy every 0.6 s
+  if (R.ram && fighting && (m.boosting || m.qbT > 0)) {
+    for (const e of S.candidates(m.x, m.z, m.r + 0.3)) {
+      if ((e.rammedT || 0) > S.time) continue; e.rammedT = S.time + 0.6;
+      const d = Math.hypot(e.x - m.x, e.z - m.z) || 1, shot = { owner: m.id, team: 'player', dtype: 'kinetic', dmg: 380 * R.ram * tierScale(S), crit: 0, status: 0 };
+      const { amount, tier } = resolveHit(S, shot, e, S.T); S.damageEnemy(e, amount, 'kinetic', m.id, tier, e.x, e.z);
+      if (!e.boss && !e.structure) { const k = 8 / Math.max(0.5, (e.r || 0.2) * 6); e.vx = (e.vx || 0) + (e.x - m.x) / d * k; e.vz = (e.vz || 0) + (e.z - m.z) / d * k; }
+      S.events.push({ type: 'ram', id: m.id, x: e.x, z: e.z });
+    }
+  }
+  // Sickle's reaper: the speed after a kill
+  if (m.baseSpeed == null) m.baseSpeed = m.stats.speedMul;
+  m.stats.speedMul = m.baseSpeed * (S.time < (m.reapT || 0) ? 1 + (R.reaper || 0) : 1);
   // nanite weave: repairs once nothing has hit for 4 s
   if (R.nanite && m.quietT > 4 && m.hp < m.hpMax) m.hp = Math.min(m.hpMax, m.hp + m.hpMax * R.nanite * dt);
   // double dash: one extra quick boost, ready again a second after the last
@@ -82,6 +95,9 @@ export function useKit(S, m) {
   const was = m.hp; m.hp = Math.min(m.hpMax, m.hp + m.hpMax * K.heal);
   if (K.cleanse && m.status) { m.status.burn = 0; m.status.slow = 0; m.burnDps = 0; }
   if (m.stats.rules.kitShield) m.shieldT = m.stats.rules.kitShield;
+  if (m.stats.rules.kitShare) for (const o of S.mechs) if (o !== m && o.team === m.team && !o.down && !o.decoy && Math.hypot(o.x - m.x, o.z - m.z) < 3 && o.hp < o.hpMax) {   // Bloom: the kit reaches teammates
+    const w0 = o.hp; o.hp = Math.min(o.hpMax, o.hp + o.hpMax * K.heal); S.events.push({ type: 'kit', id: o.id, x: o.x, z: o.z, amount: Math.round(o.hp - w0), by: m.id });
+  }
   S.events.push({ type: 'kit', id: m.id, x: m.x, z: m.z, amount: Math.round(m.hp - was), left: K.n });
   return true;
 }
@@ -124,7 +140,8 @@ export function perkEvents(S, m, from) {
   const R = m.stats.rules; if (!R || m.down) return;
   const end = S.events.length;
   for (let i = from; i < end; i++) {
-    const ev = S.events[i]; if (ev.id !== m.id) continue;
+    const ev = S.events[i];
+    if (ev.id !== m.id) continue;
     if (ev.type === 'qb') {
       m.dashT = S.time;
       if (R.phase) { m.phaseT = R.phase; S.events.push({ type: 'phase', id: m.id, x: m.x, z: m.z, t: R.phase }); }
@@ -148,6 +165,17 @@ export function perkEvents(S, m, from) {
   }
 }
 
+/** Kills and pickups from the rest of the step (shots, blasts, pickups run after the frames): Sickle's reaper, Tinker's
+ *  scavenger. */
+export function perkLate(S, m, from) {
+  const R = m.stats?.rules; if (!R || m.down || !(R.reaper || R.scavenge)) return;
+  for (let i = from; i < S.events.length; i++) {
+    const ev = S.events[i];
+    if (ev.type === 'kill' && R.reaper && ev.by === m.id && Math.hypot(ev.x - m.x, ev.z - m.z) < 2) { m.qbCd = 0; m.reapT = S.time + 3; }
+    else if (ev.type === 'pickup' && R.scavenge && ev.owner === m.pid) m.hp = Math.min(m.hpMax, m.hp + m.hpMax * R.scavenge);
+  }
+}
+
 /** How much of a hit a player frame takes after its perks (and the domes it stands in). Also: dynamo, quiet timer. */
 export function perkTaken(S, m, n) {
   if (!m.perks || n <= 0) return n;
@@ -156,6 +184,7 @@ export function perkTaken(S, m, n) {
   if (R.reactive && m.reactT <= 0 && n > 20) { m.reactT = R.reactive; S.events.push({ type: 'reactive', id: m.id, x: m.x, z: m.z }); return 0; }
   if (S.domes) for (const d of S.domes) if (d.team === m.team && Math.hypot(d.x - m.x, d.z - m.z) < d.r) { n *= 1 - d.cut; break; }
   if (m.shieldT > 0) n *= 0.5;
+  if (R.brace && m.stillT > 1) n *= 1 - Math.min(0.5, R.brace);                     // Redoubt: braced legs
   if (R.laststand && m.hp < m.hpMax * 0.3) n *= 1 - Math.min(0.5, R.laststand);
   m.quietT = 0;
   if (R.dynamo) m.energy = Math.min(energyMaxOf(m, S.T), (m.energy || 0) + n / 100 * R.dynamo);

@@ -45,6 +45,9 @@ export function perkFx(ev, S, view, snd, localId) {
     case 'reactive':
       fx.ring(ev.x, ev.z, 0.6, 0.2, 'rgba(255,210,90,0.95)', 4); fx.spark(ev.x, ev.z, 0.45, 10, { speed: [3, 6], life: [0.1, 0.25], color: '#ffe08a' });
       snd('melee.block', ev.x, ev.z, { gain: 0.8, pitch: 1.3 }); return true;
+    case 'ram':
+      fx.spark(ev.x, ev.z, 0.3, 12, { speed: [3, 6], life: [0.1, 0.25], color: '#ffd27a' }); fx.ring(ev.x, ev.z, 0.5, 0.15, 'rgba(255,210,120,0.9)', 3);
+      if (mine) fx.shake(0.15); snd('melee.hit', ev.x, ev.z, { gain: 0.8, pitch: 0.55 }); return true;
     case 'static':
       if (view.visible(ev.x, ev.z, 1)) fx.arc([[ev.x - 0.25, ev.z], [ev.x + 0.25, ev.z + 0.1]], { life: 0.08, color: '#c8b8ff' });
       if (Math.random() < 0.3) snd('spell.lightning.travel', ev.x, ev.z, { gain: 0.15, pitch: 1.6 });

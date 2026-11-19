@@ -2,7 +2,8 @@
 // lines — loadout.partNum, the same numbers the mission uses), bonus lines, and, when something is fitted there, the
 // change to that number (green better, red worse). Lessons: stats with numbers, rounded, no code names.
 import { fmt } from '../../../../shared/format.js';
-import { partNum, RARITY_BY_ID, mechStats } from '../sim/loadout.js';
+import { partNum, RARITY_BY_ID, mechStats, plainSpec } from '../sim/loadout.js';
+import { FX_TEXT, KIND_LABELS } from '../sim/weapon-kinds.js';
 import { lineText } from '../sim/loot.js';
 import { MOD_BY_ID } from '../sim/mods.js';
 import { SETS, SET_NEED } from '../sim/frames.js';
@@ -26,6 +27,12 @@ const NUMS = {
 };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+/** What a weapon does by its own design (round 7 weapons: bounces, wells, bomblets…), before any mod. */
+function builtInHtml(p) {
+  const sp = plainSpec(p), lines = Object.entries(FX_TEXT).filter(([k]) => sp[k] != null && sp[k] !== 0).map(([k, f]) => f(sp[k]));
+  return lines.length ? `<ul class="of-item-builtin">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : '';
+}
+
 /** A part's mods (round 7): each a named line that changes how the part works. */
 export function modsHtml(it) {
   const list = (it?.mods || []).map(id => MOD_BY_ID[id]).filter(Boolean);
@@ -48,10 +55,11 @@ export function itemCard(g, it, { vs = null, extra = '', compact = false, tag = 
     }
     return `<div><dt>${label}</dt><dd>${fmt(v, { decimals: dec })}${unit}${d}</dd></div>`;
   }).join('');
-  const kind = p.slot === 'weapon' ? `${TYPE[p.type] || ''} · ${p.hand === 'two' ? 'two-handed' : p.mount === 'shoulder' ? 'shoulder' : 'arm'}` : p.slot === 'legs' ? LEGS[p.type] || '' : '';
+  const kind = p.slot === 'weapon' ? `${KIND_LABELS[p.kind] ? KIND_LABELS[p.kind] + ' · ' : ''}${TYPE[p.type] || ''} · ${p.hand === 'two' ? 'two-handed' : p.mount === 'shoulder' ? 'shoulder' : 'arm'}` : p.slot === 'legs' ? LEGS[p.type] || '' : '';
   return `<article class="of-item${compact ? ' of-item-sm' : ''}" style="--rc:${r.colour}">
     <header><b>${esc(p.name)}</b>${tag}<small>${r.label} · ${mk?.short || ''} ${SLOT_LABEL[p.slot]}${kind ? ' · ' + kind : ''}${p.crafted ? ' · crafted' : ''}</small></header>
     <dl class="of-item-nums">${rows}</dl>
+    ${p.slot === 'weapon' ? builtInHtml(p) : ''}
     ${modsHtml(it)}
     ${it.rolls?.length ? `<ul class="of-item-rolls">${it.rolls.map(x => `<li>${lineText(x, p.slot)}</li>`).join('')}</ul>` : ''}
     ${!compact && p.line && SETS[p.line] ? `<p class="of-item-set"><b>${esc(SETS[p.line].name)} frame</b> — wear ${SET_NEED} of its parts: ${esc(SETS[p.line].text)}</p>` : ''}

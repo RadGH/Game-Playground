@@ -220,3 +220,4 @@
 .of-asm-sets li { padding: 5px 8px; font-size: 13px; line-height: 1.35; color: var(--of-dim); border-left: 2px solid var(--of-line-2); background: var(--of-panel-2); }
 .of-asm-sets li.on { color: var(--of-text); border-left-color: var(--of-green); }
 .of-asm-sets b { color: var(--of-green); margin-right: 4px; }
+.of-item-builtin { margin: 6px 0 0; padding: 0 0 0 10px; list-style: none; display: grid; gap: 2px; font-size: 13px; color: var(--of-text); border-left: 2px solid var(--of-line-2); }

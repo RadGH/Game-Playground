@@ -10,6 +10,7 @@ import { applyChips } from './chips.js';
 import { applyTuning } from './tuning.js';
 import { applyWeaponMods, frameRules } from './mods.js';
 import { applySets } from './frames.js';
+import { extraSpec, NEW_KINDS } from './weapon-kinds.js';      // round 7: new weapon kinds + effect fields
 
 export const SLOTS = ['head', 'core', 'arms', 'legs', 'booster', 'generator', 'cooling', 'cpu'];
 export const WEAPON_SLOTS = [
@@ -127,6 +128,7 @@ const KIND_MAP = {
   plasma: { kind: 'plasma', speed: 5 }, chain: { kind: 'chain' }, repair: { kind: 'repair' },
   'drone-bay': { kind: 'deploy', deploy: 'drone' }, 'mine-layer': { kind: 'deploy', deploy: 'mine' }, 'turret-deployer': { kind: 'deploy', deploy: 'turret' },
   flamer: { kind: 'flame', speed: 4.5 }, 'laser-blade': { kind: 'blade' }, pile: { kind: 'blade' }, saw: { kind: 'blade' }, shield: { kind: 'shield' },
+  ...NEW_KINDS,     // round 7: sweep-lance, prism, orbital-lance, scythe, rift-needler, cluster-mortar, grav-anchor, cryo-projector, tesla-coil, orb-launcher, storm-caller, nanite-sprayer, firepot, glaive, pinball, sparkplug (sim/weapon-kinds.js)
 };
 const M = 16;   // metres per tile
 
@@ -158,6 +160,7 @@ export function weaponSpec(part, item = null, stats = null) {
   if (map.kind === 'shield') spec.block = (n('block') || 50) / 100;          // rarity raises it (to 90% at most) — the card and the mission agree
   if (map.kind === 'missile') { spec.turn = (part.kind === 'swarm-pod' ? 6 : 4) * (stats?.wfx?.missileTurn || 1); spec.dmg *= stats?.wfx?.missileDmg || 1; }
   if (part.burn && map.kind !== 'flame') spec.burn = part.burn;
+  extraSpec(part, spec, n, stats);                                        // round 7: new kinds + effect fields (weapon-kinds.js)
   // round 7: frame-wide weapon changes (Ordnance Racks, Twin Lock, Brawler Servos), then the item's own mods, then the
   // mods every weapon gets from tuning keystones / set bonuses (each only where it fits — mods.js)
   const wfx = stats?.wfx, R = stats?.rules || {};

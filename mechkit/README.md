@@ -21,8 +21,8 @@ makers looks odd on purpose. Mechs can be drones (no pilot).
 
 ## Parts (`data/parts.json` — the game reads this same file)
 
-156 parts: per maker 5 heads, 5 cores, 5 arms, 5 boosters, 5–6 legs, 2 generators, 2 coolers, 2 CPUs (126 frame
-parts) + 30 weapons (7–8 per maker). Every head / core / arms / booster / legs part carries `line` — its frame line. Every part: `{ id, name, slot, maker, class, tier, weight, energy, heat, cost, … }`
+172 parts: per maker 5 heads, 5 cores, 5 arms, 5 boosters, 5–6 legs, 2 generators, 2 coolers, 2 CPUs (126 frame
+parts) + 46 weapons (11–12 per maker; 16 added in Overdrive Frame round 7). Every head / core / arms / booster / legs part carries `line` — its frame line. Every part: `{ id, name, slot, maker, class, tier, weight, energy, heat, cost, … }`
 plus its slot's numbers — armour parts `ap` + `res` (% resisted per damage type); head `scan`, `stability`; core
 `supply` (% of generator output), `boostEff`, `stability`; arms `aim`, `recoil`, `melee`, `handLoad`; legs `type`,
 `speed`, `jump`, `carry`, `turn`, `stability` (`hoverTime` on hover); booster `thrust`, `qbThrust`, `qbCost`,
@@ -31,6 +31,12 @@ plus its slot's numbers — armour parts `ap` + `res` (% resisted per damage typ
 (one | two), `type` (kinetic | energy | explosive | fire | electric), `damage`, `rate`, `range`, `ammo`, `mag`,
 `reload`, `heatPerShot`, `shotEnergy`, `lock` (none | aim | homing | multi), `impact`, and extras (`salvo`, `pellets`,
 `blast`, `chain`, `heal`, `block`, `drones`, `turrets`, `mines`, `burn`, `charge`, `pierce`, `melee`).
+Round 7 kinds (weapons that do something other than shoot bullets — models in `js/parts/weapons.js`, numbers in the game's
+`js/sim/weapon-kinds.js`): sweep lance, prism laser, orbital lance, wave scythe, rift needler, cluster mortar, gravity well
+launcher, cryo projector, arc coil, seeker orbs, storm caller, nanite sprayer, firepot lobber, returning saw disc, ricochet
+gun, spark carbine. `elementTypes` (cryo, void) are weapon-only damage types: armour carries no resistance to them.
+Effect fields a weapon part may carry: `ricochet`, `chainJumps` + `chainChance`, `seek`, `echo`, `wellRadius` +
+`wellTime` + `wellPull` + `wellDps`, `cluster`, `napalm`, `leech`, `overkill` (units in the file's `about`).
 Weapon kinds: rifle, machine gun, shotgun, laser rifle, pulse gun, laser blade, pile driver, buzzsaw, shield (slab and
 energy petals), single / salvo / vertical missile pods, homing swarm pods, grenade launcher, mortar, railgun, gatling,
 sniper cannon, flamethrower, chain lightning, plasma cannon, repair beam, drone bay, mine layer, turret deployer, rivet gun.

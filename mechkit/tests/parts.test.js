@@ -66,7 +66,7 @@ test('slot stats are present and in range', () => {
         assert.ok(['arm', 'shoulder'].includes(p.mount), `${p.id}: mount`);
         assert.ok(['one', 'two'].includes(p.hand), `${p.id}: hand`);
         assert.ok(p.mount === 'arm' || p.hand === 'one', `${p.id}: shoulder weapons take one shoulder`);
-        assert.ok(DATA.damageTypes.includes(p.type), `${p.id}: damage type ${p.type}`);
+        assert.ok([...DATA.damageTypes, ...(DATA.elementTypes || [])].includes(p.type), `${p.id}: damage type ${p.type}`);
         assert.ok(['none', 'aim', 'homing', 'multi'].includes(p.lock), `${p.id}: lock`);
         R(p, 'damage', 0, 5000); R(p, 'rate', 0.1, 30); R(p, 'range', 5, 1200); R(p, 'impact', 0, 600); R(p, 'heatPerShot', 0, 100);
         assert.ok(p.ammo == null || p.ammo > 0, `${p.id}: ammo`);
@@ -80,7 +80,7 @@ test('the weapon list covers every kind the brief asked for', () => {
   const kinds = new Set(LIST.filter(p => p.slot === 'weapon').map(p => p.kind));
   for (const k of ['rifle', 'mg', 'shotgun', 'laser-rifle', 'laser-blade', 'pile', 'shield', 'missile-pod', 'vertical-pod', 'swarm-pod', 'grenade', 'mortar', 'railgun',
     'flamer', 'chain', 'plasma', 'repair', 'drone-bay', 'mine-layer', 'turret-deployer', 'sniper', 'gatling']) assert.ok(kinds.has(k), `no ${k}`);
-  for (const t of DATA.damageTypes) assert.ok(LIST.some(p => p.slot === 'weapon' && p.type === t), `no ${t} weapon`);
+  for (const t of [...DATA.damageTypes, ...DATA.elementTypes]) assert.ok(LIST.some(p => p.slot === 'weapon' && p.type === t), `no ${t} weapon`);
   // single, salvo and vertical missiles
   assert.ok(LIST.some(p => p.kind === 'missile-pod' && p.salvo <= 2) && LIST.some(p => p.kind === 'missile-pod' && p.salvo >= 4) && LIST.some(p => p.kind === 'vertical-pod'));
 });

@@ -2,6 +2,10 @@
 // contracts on the board (made from data/campaign.json templates, the same until another mission is flown); maker
 // reputation and licences. Pure: everything comes from the save + the data, so the board and a co-op host agree.
 import { makeRng } from './rng.js';
+import { layoutFor } from './citylayouts.js';
+/** Round 7: a contract's street layout comes from its own map seed (citylayouts.js), so the board shows a mix and the
+ *  co-op server rebuilding the contract gets the same one. */
+const withLayout = map => ({ ...map, layout: layoutFor(map.district, map.seed) });
 
 const ORDER = ['S', 'A', 'B', 'C', 'D'];
 export const missionDone = (save, id) => !!save.grades?.[id];
@@ -70,7 +74,7 @@ export function makeContract(R, CAMP, MAKERS, d, tpl, idx, turn) {
     id: `c${turn}-${idx}-${tpl.type}`, contract: true, client, district: d.id, type: tpl.type,
     name: `${tpl.name}: ${d.name}`, length: tpl.length, night: Math.round(R.next() * 9) / 10, drop: 4.5, tier,
     pay: Math.round(PAY[tier] * (mid ? 1.5 : 1) / 100) * 100, payPerScore: 5,
-    map: { seed: 5000 + turn * 97 + idx * 13 + Math.floor(R.next() * 1000), district: d.type, w: 40, h: 40 },
+    map: withLayout({ seed: 5000 + turn * 97 + idx * 13 + Math.floor(R.next() * 1000), district: d.type, w: 40, h: 40 }),
     brief: tpl.brief.replace('{client}', clientName).replace('{district}', d.name).replace('{count}', count),
     waves: makeWaves(R, CAMP, d.held, tier, seconds, { every: tpl.type === 'defend' }), enemies: [], objectives: [], extract: true,
     par: { time: Math.round(seconds * 1.1) }, comms: [],

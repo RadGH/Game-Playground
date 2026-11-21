@@ -1,0 +1,130 @@
+// Saves (lessons rule 36): every field round-trips through the real write/load; describe() gives the "which save?"
+// choice real lines and never invents a time; fight events land on the right hero (loot in that pid's bag, gold, xp,
+// levels); a full bag sells the find; a cleared chapter opens the next place. Run: node --test prototypes/wyrmroad/tests/ui/
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const D = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'data');
+const data = Object.fromEntries(['classes', 'enemies', 'chapters', 'items', 'story'].map(k => [k, JSON.parse(readFileSync(join(D, `${k}.json`), 'utf8'))]));
+
+// a tiny localStorage for node
+const store = new Map();
+globalThis.localStorage = { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k), clear: () => store.clear() };
+
+const S = await import('../../js/save.js');
+const { createLocalSession } = await import('../../js/game.js');
+
+function sample() {
+  const save = S.freshSave();
+  const a = S.newHero(data, { name: 'Ash', cls: 'vanguard', look: { body: { form: 'fem', chestSize: 'round' }, hair: { id: 'bob', color: '#a8642a' }, eyes: { id: 'almond', color: '#3a6a9a' }, brows: { id: 'arched' }, extras: { id: 'freckles' }, facialHair: { id: 'none' }, skin: { color: '#c98e66' } } });
+  const b = S.newHero(data, { name: 'Bryn', cls: 'arcanist' });
+  a.gold = 123; a.xp = 200; a.level = 3; a.bag.push({ uid: 'x1', base: 'briarwood_vanguard_weapon', rarity: 'rare', bonus: [{ stat: 'crit', v: 2 }, { stat: 'hp', v: 9 }] });
+  a.story = { reached: 2, done: ['millbrook', 'thornwood'], ending: null }; a.playTime = 1234.5; a.best = { millbrook: 301 }; a.spells = ['ground_slam', 'war_shout'];
+  a.shop = { turn: 3, stock: [{ uid: 's1', base: 'homespun_vanguard_head', rarity: 'fine', bonus: [{ stat: 'def', v: 1 }] }] };
+  save.heroes.push(a, b); save.lastHero = a.id;
+  return save;
+}
+
+test('every field of every hero survives write → load', () => {
+  store.clear();
+  const save = sample();
+  assert.ok(S.writeSave(save));
+  assert.ok(save.playedAt > 0, 'writing play stamps the time');
+  const back = S.loadSave(data);
+  assert.deepEqual(back, JSON.parse(JSON.stringify(save)));
+  // and every key a new hero has is one that comes back
+  for (const k of Object.keys(save.heroes[0])) assert.ok(k in back.heroes[0], `hero.${k} round-trips`);
+});
+
+test('a broken or foreign save never crashes and keeps what it can', () => {
+  store.clear();
+  store.set(S.SAVE_KEY, '{nope');
+  assert.deepEqual(S.loadSave(data).heroes, []);
+  store.set(S.SAVE_KEY, JSON.stringify({ v: 1, heroes: [{ name: 'Odd', cls: 'nobody' }, { name: 'Real', cls: 'warden', xp: 400, gear: { weapon: { junk: 1 } } }] }));
+  const s = S.loadSave(data);
+  assert.equal(s.heroes.length, 1);
+  assert.equal(s.heroes[0].name, 'Real');
+  assert.equal(s.heroes[0].level, 4, 'level comes from experience (400 xp)');
+  assert.equal(s.heroes[0].gear.weapon, undefined, 'a broken item is dropped');
+  assert.equal(s.playedAt, 0, 'no time recorded → 0, never "now"');
+});
+
+test('describe() shows heroes, levels and chapters, and never invents a time', () => {
+  const save = sample(); save.playedAt = 1_700_000_000_000;
+  const d = S.describeSaves({ save: JSON.stringify(save) }, data);
+  assert.equal(d.playedAt, 1_700_000_000_000);
+  assert.match(d.lines[0], /^Ash: level 3 Vanguard, at Saltmere Docks, 123 gold$/);
+  assert.match(d.lines[1], /^Bryn: level 1 Arcanist, at Millbrook/);
+  assert.match(d.lines.at(-1), /2 chapters cleared, 21 min played/);
+  const noTime = S.describeSaves({ save: JSON.stringify({ ...save, playedAt: undefined }) }, data);
+  assert.equal(noTime.playedAt, 0);
+  assert.deepEqual(S.describeSaves({ save: null }).lines, ['No heroes saved']);
+  assert.deepEqual(S.describeSaves({ save: '{' }).lines, ['No heroes saved']);
+  for (let i = 0; i < 4; i++) save.heroes.push(S.newHero(data, { name: `H${i}`, cls: 'duelist' }));
+  assert.ok(S.describeSaves({ save: JSON.stringify(save) }, data).lines.some(l => /and 3 more heroes/.test(l)));
+});
+
+test('fight events land on the right hero: loot to that pid, gold, experience, levels', () => {
+  const save = sample(), [a, b] = save.heroes;
+  const heroOf = pid => ({ p1: a, p2: b }[pid] || null);
+  const it = { uid: 'n1', base: 'homespun_arcanist_head', rarity: 'common', bonus: [] };
+  const bagA = a.bag.length, bagB = b.bag.length;
+  S.applyEvents(save, data, heroOf, [
+    { type: 'loot', pid: 'p2', item: it }, { type: 'gold', pid: 'p1', amount: 17 }, { type: 'xp', pid: 'p2', amount: 70 },
+    { type: 'levelUp', pid: 'p2', level: 2 }, { type: 'gold', pid: 'bot', amount: 99 }, { type: 'loot', pid: 'bot', item: it },
+  ]);
+  assert.equal(a.bag.length, bagA); assert.equal(b.bag.length, bagB + 1); assert.equal(b.bag.at(-1).uid, 'n1');
+  assert.equal(a.gold, 140); assert.equal(b.gold, 0);
+  assert.equal(b.xp, 70); assert.equal(b.level, 2);
+});
+
+test('a full bag sells the find for gold instead of losing it', () => {
+  const save = sample(), [a] = save.heroes;
+  while (a.bag.length < S.BAG_SIZE) a.bag.push({ uid: `f${a.bag.length}`, base: 'homespun_vanguard_head', rarity: 'common', bonus: [] });
+  const notes = S.applyEvents(save, data, () => a, [{ type: 'loot', pid: 'p1', item: { uid: 'z', base: 'homespun_vanguard_feet', rarity: 'rare', bonus: [] } }], { salvage: () => 12 });
+  assert.equal(a.bag.length, S.BAG_SIZE);
+  assert.equal(a.gold, 135);
+  assert.equal(notes[0].kind, 'bagFull');
+});
+
+test('clearing a chapter marks it, opens the next place and keeps the best time', () => {
+  const h = S.newHero(data, { name: 'C', cls: 'warden' }), ch = data.chapters.chapters;
+  S.chapterCleared(h, 0, 400, ch); S.chapterCleared(h, 0, 350, ch); S.chapterCleared(h, 0, 500, ch);
+  assert.deepEqual(h.story.done, ['millbrook']); assert.equal(h.story.reached, 1); assert.equal(h.best.millbrook, 350);
+  S.chapterCleared(h, 5, 600, ch); assert.equal(h.story.reached, 5, 'never past the last chapter');
+});
+
+test('equip: a two-handed weapon empties the off hand; other classes cannot wear it', () => {
+  const h = S.newHero(data, { name: 'W', cls: 'warden' });
+  assert.ok(h.gear.offhand, 'the Warden starts with a shield');
+  h.bag.push({ uid: 'v', base: 'briarwood_vanguard_weapon', rarity: 'common', bonus: [] });
+  assert.equal(S.equip(data, h, 'v'), false);
+  const two = data.items.items.find(b => b.hand === 'two' && b.cls.includes('vanguard'));
+  const v = S.newHero(data, { name: 'V', cls: 'vanguard' });
+  v.gear.offhand = { uid: 'o', base: 'homespun_warden_offhand', rarity: 'common', bonus: [] };
+  v.bag.push({ uid: 't', base: two.id, rarity: 'fine', bonus: [] });
+  assert.ok(S.equip(data, v, 't'));
+  assert.equal(v.gear.weapon.uid, 't'); assert.equal(v.gear.offhand, undefined);
+  assert.ok(v.bag.some(x => x.uid === 'o'), 'the off hand went back in the bag');
+});
+
+test('the local session never drops a press that lands between steps', () => {
+  const T = Object.fromEntries(Object.entries(JSON.parse(readFileSync(join(D, 'tuning.json'), 'utf8'))).filter(([k]) => !k.startsWith('_')).map(([k, v]) => [k, v.value]));
+  const s = createLocalSession({ data, T, chapter: 'millbrook', heroes: [{ pid: 'p1', name: 'A', cls: 'duelist', level: 1 }], seed: 5 });
+  // a 144 Hz frame: no step yet, but the press is remembered…
+  let r = s.tick(1 / 144, { p1: { jump: true } });
+  assert.equal(r.events.length, 0);
+  // …and the next frame's step jumps
+  r = s.tick(1 / 60, { p1: {} });
+  assert.ok(r.events.some(e => e.type === 'move' && e.anim === 'jump'), 'the jump pressed between steps happened');
+  assert.ok(r.alpha >= 0 && r.alpha < 1);
+  const h = s.G.heroes[0];
+  assert.ok('px' in h && 'pz' in h, 'previous positions are set for smooth drawing');
+  // paused: presses are not kept for later
+  s.pause(); s.tick(1 / 60, { p1: { dash: true } }); s.resume();
+  r = s.tick(1 / 30, { p1: {} });
+  assert.ok(!r.events.some(e => e.kind === 'dash'), 'a press during the pause does not fire after it');
+});

@@ -104,6 +104,20 @@ function registerTwoHandClips() {
       },
     };
   }
+  // AT REST, a two-hander is held low in both hands, its point toward the ground ahead (a resting low guard): the fists
+  // at the belt, so the chest and the face stay clear (the creator shows the body). Walking and running keep Chibi's
+  // own carry over the shoulder, with the second hand on the handle.
+  const idle = MOTION_KIT.clip('idle');
+  defs[W2('idle')] = {
+    seconds: CHIBI2_CLIP_SECONDS.idle || 3.2,
+    pose(p, u, cy, ctx, o) {
+      idle(p, u, cy, ctx, o);
+      if (ctx.hold.right !== 'heavy') return MOTION_KIT.carry(p, ctx, 'idle');
+      const breath = Math.sin(cy * 2);
+      p.armR = [-0.32 + breath * 0.02, 0, -0.2]; p.elbowR = [-0.62, 0, 0];
+      return { R: [-0.72 + breath * 0.02, 0, 0.12] };
+    },
+  };
   registerClips(defs);
 }
 /**
@@ -147,12 +161,12 @@ function registerStaffClips() {
 /** The clip a body plays for `name` (a two-hander's strike, a staff's carry — or the name itself). */
 export function clipFor(name, kind) {
   if (kind === 'staff') return STAFF_CARRY[name] ? WS(name) : name;
-  return kind && TWO_HAND_STRIKES.includes(name) ? W2(name) : name;
+  return kind && (TWO_HAND_STRIKES.includes(name) || name === 'idle') ? W2(name) : name;
 }
 /** Every extra clip a body holding this kind needs ('staff', or any other truthy kind for a two-hander). */
 export function twoHandClips(kind) {
   if (kind === 'staff') { registerStaffClips(); return Object.keys(STAFF_CARRY).map(WS); }
-  registerTwoHandClips(); return TWO_HAND_STRIKES.map(W2);
+  registerTwoHandClips(); return [...TWO_HAND_STRIKES, 'idle'].map(W2);
 }
 
 // ------------------------------------------------------------------------------------------------ the left hand's reach
@@ -161,10 +175,12 @@ const LEFT_FREE = new Set(['cast', 'castPoint', 'throw', 'dead', 'wave', 'talk',
 /** Staves: the hands stacked at rest, a forearm apart in a fight (metres along the shaft toward the staff's head). */
 const STAFF_REST = new Set(['idle', 'walk', 'run', 'jump']);
 
-const _S = new THREE.Vector3(), _E = new THREE.Vector3(), _H = new THREE.Vector3(), _T = new THREE.Vector3(), _P = new THREE.Vector3();
-const _Y = new THREE.Vector3(), _yL = new THREE.Vector3(), _o = new THREE.Vector3(), _dir = new THREE.Vector3(), _pole = new THREE.Vector3();
-const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _q = new THREE.Quaternion(), _qw = new THREE.Quaternion(), _qp = new THREE.Quaternion();
-const _Ep = new THREE.Vector3(), _D = new THREE.Quaternion(), _sc = new THREE.Vector3(), _cx = new THREE.Vector3(), _cy = new THREE.Vector3(), _cz = new THREE.Vector3(), _C = new THREE.Vector3();
+const _T = new THREE.Vector3(), _P = new THREE.Vector3(), _Y = new THREE.Vector3(), _yL = new THREE.Vector3(), _dir = new THREE.Vector3();
+const _pole = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _Ep = new THREE.Vector3(), _sc = new THREE.Vector3();
+const _q = new THREE.Quaternion(), _qw = new THREE.Quaternion(), _qp = new THREE.Quaternion();
+const _cx = new THREE.Vector3(), _cy = new THREE.Vector3(), _cz = new THREE.Vector3(), _C = new THREE.Vector3();
+const _R = new THREE.Vector3(), _R2 = new THREE.Vector3(), _Q = new THREE.Vector3(), _M = new THREE.Vector3(), _oR = new THREE.Vector3(), _oL = new THREE.Vector3();
+const _SL = new THREE.Vector3(), _SR = new THREE.Vector3(), _ThL = new THREE.Vector3(), _ThR = new THREE.Vector3(), _DL = new THREE.Quaternion(), _DR = new THREE.Quaternion();
 
 /** Turn `bone` (in world space) so the direction from it to `from` points at `to`, blended by w. */
 function swing(bone, from, to, w) {
@@ -178,10 +194,42 @@ function swing(bone, from, to, w) {
   bone.quaternion.slerp(_qw, w);
   bone.updateWorldMatrix(false, true);
 }
+/** Set `bone`'s world rotation to `D` (blended by w). */
+function setWorldQuat(bone, D, w) {
+  bone.parent.getWorldQuaternion(_qp).invert();
+  _qw.copy(D).premultiply(_qp);
+  bone.quaternion.slerp(_qw, w);
+  bone.updateWorldMatrix(false, true);
+}
+/** Shoulder → elbow → hand reach: the hand's pivot to `Th`, the elbow bending down, out to its own side and back. */
+function reach(arm, elbow, hand, Th, w, chest) {
+  const S = arm.getWorldPosition(new THREE.Vector3()), E = elbow.getWorldPosition(new THREE.Vector3()), H = hand.getWorldPosition(new THREE.Vector3());
+  const a = S.distanceTo(E), b = E.distanceTo(H);
+  _dir.subVectors(Th, S); let d = _dir.length(); _dir.divideScalar(d || 1);
+  d = Math.max(Math.abs(a - b) + 1e-4, Math.min(a + b - 1e-4, d));
+  const cosA = (a * a + d * d - b * b) / (2 * a * d), sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+  const c = chest.matrixWorld.elements;
+  _cx.set(c[0], c[1], c[2]).normalize(); _cy.set(c[4], c[5], c[6]).normalize(); _cz.set(c[8], c[9], c[10]).normalize();
+  chest.getWorldPosition(_C);
+  const side = Math.sign(_a.subVectors(S, _C).dot(_cx)) || 1;
+  _pole.copy(_cx).multiplyScalar(side * 0.55).addScaledVector(_cy, -1).addScaledVector(_cz, -0.35);
+  _pole.addScaledVector(_dir, -_pole.dot(_dir)).normalize();
+  _Ep.copy(S).addScaledVector(_dir, a * cosA).addScaledVector(_pole, a * sinA);
+  swing(arm, E, _Ep, w);
+  hand.getWorldPosition(H);
+  swing(elbow, H, Th, w);
+}
+const armLength = (arm, elbow, hand) => arm.getWorldPosition(_a).distanceTo(elbow.getWorldPosition(_b)) + _b.distanceTo(hand.getWorldPosition(_P));
 
 /**
  * The hands layer for one Chibi body, or null when it holds nothing that needs it.
  * `look` is the dressed look the body was built from (its held id names the weapon kind).
+ *
+ * The two-handed hold, each frame after the clip: the weapon keeps the angle the clip gave it. The second fist goes
+ * on the handle at its usual spot (or slides along the handle toward the first fist if the arm is short of it); when the
+ * clip swings the weapon out where both arms cannot hold it (a one-handed cut swung wide), the weapon is drawn in toward
+ * the front of the chest — the least distance that lets both hands hold it — and BOTH arms reach it, so the strike
+ * keeps its line through the air with two fists on the hilt. Only if even that is impossible does the left hand let go.
  */
 export function handsFor(chibi, look) {
   const B = chibi.parts, hold = chibi.hold || {};
@@ -196,23 +244,24 @@ export function handsFor(chibi, look) {
   const butt = ext.hi * scale, polearm = hold.right === 'polearm';
   const swordish = weaponKind(id) === 'greatsword' || weaponKind(id) === 'flamberge';
   const offFight = staff ? 0.36 : polearm ? -0.5 : Math.max(0.1, Math.min(swordish ? 0.15 : 0.26, butt - 0.07));
-  const offRest = staff ? 0.17 : offFight;
-  let w = 1;                                  // how far the left hand has reached (eases between clips)
-  const gripL = B.gripL, handL = B.handL, elbowL = B.elbowL, armL = B.armL, chest = B.chest;
+  const offRest = staff ? 0.17 : offFight, offMin = Math.sign(offFight) * 0.085;
+  let w = 1;                                  // how far the hold has taken over from the clip (eases between clips)
+  const R = { arm: B.armR, elbow: B.elbowR, hand: B.handR }, L = { arm: B.armL, elbow: B.elbowL, hand: B.handL }, chest = B.chest;
   // three.js's mixer only writes a bone when its own value CHANGES, so what we change after it would stick (and the
   // grip scale would grow every frame): the clip's own values are kept here and put back before the mixer runs
-  const fk = { arm: new THREE.Quaternion(), elbow: new THREE.Quaternion(), hand: new THREE.Quaternion(), gy: 1, saved: false };
+  const bones = [B.armL, B.elbowL, B.handL, B.armR, B.elbowR, B.handR], fk = bones.map(() => new THREE.Quaternion());
+  let gy = 1, saved = false;
   return {
     twoHand, scale, kind: twoHand ? (staff ? 'staff' : 'two') : null,
     /** Right BEFORE the mixer: the bones get the clip's own values back. */
     pre() {
-      if (!fk.saved) return;
-      B.gripR.scale.y = fk.gy;
-      if (twoHand) { armL.quaternion.copy(fk.arm); elbowL.quaternion.copy(fk.elbow); handL.quaternion.copy(fk.hand); }
+      if (!saved) return;
+      B.gripR.scale.y = gy;
+      if (twoHand) bones.forEach((b, i) => b.quaternion.copy(fk[i]));
     },
     /** Right after the mixer. `anim` = the clip playing; `dt` for the blend. */
     update(dt, anim = 'idle') {
-      fk.gy = B.gripR.scale.y; fk.arm.copy(armL.quaternion); fk.elbow.copy(elbowL.quaternion); fk.hand.copy(handL.quaternion); fk.saved = true;
+      gy = B.gripR.scale.y; bones.forEach((b, i) => fk[i].copy(b.quaternion)); saved = true;
       if (scale !== 1) B.gripR.scale.y *= scale;
       if (!twoHand) return;
       const base = anim.replace(/^w2s?_/, '');
@@ -220,47 +269,58 @@ export function handsFor(chibi, look) {
       let want = held && !LEFT_FREE.has(base) ? 1 : 0;
       if (want === 0 && w < 0.01) { w = 0; return; }
       B.gripR.updateWorldMatrix(true, false);
-      armL.updateWorldMatrix(false, true);
-      // the weapon's axis and the point on its handle the left fist takes
+      B.armL.updateWorldMatrix(false, true);
+      chest.matrixWorld.decompose(_C, _qp, _sc);
+      const s = _sc.x;
+      // the weapon as the clip holds it: grip point R, axis Y (+ toward the pommel / a staff's head)
       const m = B.gripR.matrixWorld.elements;
       _Y.set(m[4], m[5], m[6]).normalize();
-      B.gripR.getWorldPosition(_T);
-      chest.matrixWorld.decompose(_C, _qp, _sc);
-      const s = _sc.x, off = (staff && STAFF_REST.has(base) ? offRest : offFight);
-      _T.addScaledVector(_Y, off * s);
-      // the left hand turned so its grip runs along the same axis (the fists wrap one handle)
-      const g = gripL.matrixWorld.elements;
+      B.gripR.getWorldPosition(_R);
+      // each fist's pivot sits a palm's breadth from its grip: the right hand keeps its turn; the left turns onto the axis
+      B.handR.getWorldQuaternion(_DR);
+      _oR.copy(B.gripR.position).multiplyScalar(s).applyQuaternion(_DR);
+      const g = B.gripL.matrixWorld.elements;
       _yL.set(g[4], g[5], g[6]).normalize();
       _q.setFromUnitVectors(_yL, _Y);
-      handL.getWorldQuaternion(_D); _D.premultiply(_q);
-      _o.copy(gripL.position).multiplyScalar(s).applyQuaternion(_D);
-      const Th = _T.sub(_o);                                      // where the hand's own pivot must go
-      // out of reach (a clip that swings the weapon far to the side): the left arm keeps the clip's own pose rather
-      // than stretching stiff toward a handle it cannot hold
-      armL.getWorldPosition(_S); elbowL.getWorldPosition(_E); handL.getWorldPosition(_H);
-      if (_S.distanceTo(Th) > (_S.distanceTo(_E) + _E.distanceTo(_H)) * 1.03) want = 0;
+      B.handL.getWorldQuaternion(_DL); _DL.premultiply(_q);
+      _oL.copy(B.gripL.position).multiplyScalar(s).applyQuaternion(_DL);
+      L.arm.getWorldPosition(_SL); R.arm.getWorldPosition(_SR);
+      const reachL = armLength(L.arm, L.elbow, L.hand) * 0.985, reachR = armLength(R.arm, R.elbow, R.hand) * 0.995;
+      const okL = (grip, off) => _ThL.copy(grip).addScaledVector(_Y, off * s).sub(_oL).distanceTo(_SL) <= reachL;
+      const okR = grip => _ThR.copy(grip).sub(_oR).distanceTo(_SR) <= reachR;
+      // 1. the usual spot, or slide along the handle toward the first fist
+      let off = staff && STAFF_REST.has(base) ? offRest : offFight, moved = false;
+      _R2.copy(_R);
+      if (!okL(_R2, off)) {
+        let lo = offMin, hi = off;
+        if (okL(_R2, lo)) { for (let k = 0; k < 8; k++) { const mid = (lo + hi) / 2; if (okL(_R2, mid)) lo = mid; else hi = mid; } off = lo; }
+        else {
+          // 2. draw the weapon in toward the front of the chest, as little as both hands need
+          const c = chest.matrixWorld.elements;
+          _cz.set(c[8], c[9], c[10]).normalize();
+          _M.addVectors(_SL, _SR).multiplyScalar(0.5);
+          _Q.copy(_M).addScaledVector(_cz, 0.26 * s); _Q.y = THREE.MathUtils.clamp(_R.y, _M.y - 0.35 * s, _M.y + 0.4 * s);
+          const at = k => _R2.lerpVectors(_R, _Q, k);
+          off = offMin + (off - offMin) * 0.5;
+          if (!(okL(at(1), off) && okR(at(1)))) _Q.y = _M.y - 0.15 * s;           // still short: in front of the chest itself
+          if (okL(at(1), off) && okR(at(1))) {
+            let lo2 = 0, hi2 = 1;
+            for (let k = 0; k < 10; k++) { const mid = (lo2 + hi2) / 2; if (okL(at(mid), off) && okR(at(mid))) hi2 = mid; else lo2 = mid; }
+            at(hi2); moved = true;
+          } else want = 0;                                       // 3. nothing works: the left hand lets go
+        }
+      }
       w += (want - w) * Math.min(1, dt * 14);
       if (w < 0.01) { w = 0; return; }
-      // two-bone reach: shoulder S, elbow E, hand H
-      const a = _S.distanceTo(_E), b = _E.distanceTo(_H);
-      _dir.subVectors(Th, _S); let d = _dir.length(); _dir.divideScalar(d || 1);
-      d = Math.max(Math.abs(a - b) + 1e-4, Math.min(a + b - 1e-4, d));
-      const cosA = (a * a + d * d - b * b) / (2 * a * d), sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
-      // the elbow bends down, out to its own side and a little back
-      const c = chest.matrixWorld.elements;
-      _cx.set(c[0], c[1], c[2]).normalize(); _cy.set(c[4], c[5], c[6]).normalize(); _cz.set(c[8], c[9], c[10]).normalize();
-      const side = Math.sign(_a.subVectors(_S, _C).dot(_cx)) || 1;
-      _pole.copy(_cx).multiplyScalar(side * 0.55).addScaledVector(_cy, -1).addScaledVector(_cz, -0.35);
-      _pole.addScaledVector(_dir, -_pole.dot(_dir)).normalize();
-      _Ep.copy(_S).addScaledVector(_dir, a * cosA).addScaledVector(_pole, a * sinA);
-      swing(armL, _E, _Ep, w);
-      handL.getWorldPosition(_H);
-      swing(elbowL, _H, Th, w);
-      // the fist turned onto the handle
-      handL.parent.getWorldQuaternion(_qp).invert();
-      _D.premultiply(_qp);
-      handL.quaternion.slerp(_D, w);
-      handL.updateWorldMatrix(false, true);
+      if (moved) {
+        // the right fist carries the weapon in; its hand keeps the turn it had, so the blade keeps its angle
+        reach(R.arm, R.elbow, R.hand, _ThR.copy(_R2).sub(_oR), w, chest);
+        setWorldQuat(R.hand, _DR, w);
+        B.gripR.updateWorldMatrix(true, false); B.gripR.getWorldPosition(_R2);
+      }
+      _T.copy(_R2).addScaledVector(_Y, off * s).sub(_oL);
+      reach(L.arm, L.elbow, L.hand, _T, w, chest);
+      setWorldQuat(L.hand, _DL, w);                              // the fist turned onto the handle
     },
   };
 }

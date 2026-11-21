@@ -10,7 +10,11 @@ export const SPELL = { quake: 'quake.rumble', gale: 'blade.whirl', iron: 'status
   cuts: 'melee.swing', fire: 'spell.fire.launch', frost: 'spell.ice.launch', meteor: 'meteor.fall', heal: 'heal', smite: 'spell.holy.impact', sanctuary: 'spell.holy.launch' };
 // every shot by how it looks: only the crossbow's bolt is a bow sound; magic sounds like magic (#113)
 export const SHOT = { bolt: 'arrow.shot', spark: 'magic.missile', arcane: 'spell.arcane.launch', blade: 'spell.physical.launch', fire: 'spell.fire.launch',
-  wyrmfire: 'spell.fire.launch', thorn: 'spell.nature.launch', lantern: 'spell.holy.launch', hook: 'grapple.fire', chain: 'grapple.fire' };
+  wyrmfire: 'spell.fire.launch', thorn: 'spell.nature.launch', lantern: 'spell.holy.launch', bluelamp: 'spell.ice.launch', hook: 'grapple.fire', chain: 'grapple.fire',
+  arrow: 'arrow.shot', net: 'grapple.fire', glass: 'spell.arcane.launch' };   // a thrown road weapon ('thrown:…') whooshes
+/** An area blow's landing by how it looks (fire, roots, glass…); anything else is a small blast. */
+const zoneSound = look => (/fire|ember|molten|wyrm/.test(look || '') ? 'spell.fire.impact' : /root|thorn|nature/.test(look || '') ? 'spell.nature.impact'
+  : /glass|frost|ice/.test(look || '') ? 'spell.ice.impact' : /quake|slam/.test(look || '') ? 'stone.crumble' : 'explosion.small');
 // ids this game never plays: the cartoon fanfare becomes the grounded horn (#108) wherever a screen asks for it
 const ALIAS = { 'quest.complete': 'victory.horn', 'crowd.cheer': 'victory.horn' };
 
@@ -58,7 +62,7 @@ export function soundEvents(G, events, pan = () => 0) {
       case 'land': if (e.hard) play('travel.step', p); break;
       case 'kill': play(e.boss ? 'death.construct' : who?.def?.body === 'creature' ? 'death.beast' : 'death.humanoid', p); break;
       case 'spell': play1(SPELL[e.fx] || 'cast.start', p); break;
-      case 'zoneHit': play(e.look === 'fire' ? 'spell.fire.impact' : 'explosion.small', p); break;
+      case 'zoneHit': play1(zoneSound(e.look), p); break;
       case 'shot': play1(SHOT[e.look] || 'spell.physical.launch', p); break;
       case 'crate': play1('crate.break', p); break;
       case 'food': play('heal', p); break;

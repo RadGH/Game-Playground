@@ -2,7 +2,7 @@
 // crowd cheering; #113: the Arcanist's magic made a bow sound). Reads the real data files and the real audio.js tables.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { SPELL, SHOT } from '../../js/audio.js';
 
 const here = new URL('../../', import.meta.url);
@@ -30,13 +30,14 @@ test('every spell has its own sound, and no spell sounds like a crowd', () => {
   }
 });
 
-test('every shot has a sound; only the crossbow bolt sounds like a bow', () => {
-  const looks = new Set([...shotLooks(classes), ...shotLooks(enemies)]);
+test('every shot has a sound; only real bows and crossbows sound like a bow', () => {
+  // every data file (enemies, classes, chapters, the later acts…): a new shooter without a sound fails here
+  const looks = new Set(readdirSync(new URL('data/', here)).filter(f => f.endsWith('.json')).flatMap(f => [...shotLooks(json(`data/${f}`))]));
   assert.ok(looks.size >= 5, 'found the shots');
   for (const look of looks) {
     assert.ok(SHOT[look], `shot look "${look}" has a sound in audio.js SHOT`);
     assert.ok(catalog.has(SHOT[look]), `${SHOT[look]} is in the sound pack`);
-    if (look !== 'bolt') assert.notEqual(SHOT[look], 'arrow.shot', `${look} is not a bow sound`);
+    if (!['bolt', 'arrow', 'arrows'].includes(look)) assert.notEqual(SHOT[look], 'arrow.shot', `${look} is not a bow sound`);
   }
   for (const look of ['spark', 'arcane']) assert.match(SHOT[look], /magic|arcane/, `the Arcanist's ${look} sounds like magic`);
 });

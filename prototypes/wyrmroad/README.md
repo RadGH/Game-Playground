@@ -15,12 +15,21 @@ Radley Sustaire.
 Read first: `docs/PLAN.md` (§0: every decision, the story, classes, gear), `docs/ARCH.md` (code map + contracts).
 
 ## How it plays
-- **Move** along the street and up/down its depth (W = up the screen). **Attack** strings three hits; the third knocks
+- **Controls (PC):** WASD to move, left mouse = Attack, right mouse = Heavy, 1/2 = spells, Space = jump, Shift =
+  block, Q = dash, E = grab, R = Breaker. The old key layout is one switch away in Controls. The mouse pointer hides
+  while you play with keys or a controller.
+- **Move** along the street and up/down its depth (W = up the screen). You can turn round mid-combo. **Attack** strings three hits; the third knocks
   the enemy off their feet. **Heavy** breaks shields and launches. **Jump** + Attack strikes from the air; **Dash**
   (or double-tap a direction) + Attack lunges. Walk into an enemy to **grab** it — Attack knees, Heavy throws, and a
   thrown enemy bowls over whoever it hits. **Block** (hold) cuts frontal blows; block just before a hit to stagger
   the attacker. Two **spells** use mana (mana also comes back from landing hits). **Breaker** clears everyone around
-  you for a little of your health — it never kills you.
+  you for a little of your health — it never kills you; it has a short cooldown and costs more if you spam it.
+- **Class moves** (every class upgrades its dash and block): Vanguard — Shoulder Charge, Brace, and the channelled
+  **Iron Gale** spin; Duelist — Slipstream, and **Riposte** (block at the right moment to counter); Arcanist — **Rift
+  Step** (teleport dash), Mana Ward, Rift Burst; Warden — Shield Rush, Shield Wall. A fourth move opens at level 13;
+  levels go to 20.
+- **Co-op scales:** more players means more enemies at once, tougher foes and bosses. Health comes back between fights,
+  not during them. Each hero has their own bag and gear, and heroes can trade items.
 - **Stop and go:** the screen locks at each fight until every wave is beaten, then GO points on. Crates hold food,
   gold, gear or a weapon to pick up for a few swings (pitchfork, mossy log, anchor, candelabra, wyrm scale, chain).
 - **Lives:** three per chapter. A downed hero can be picked up by a partner standing beside them; otherwise they lose a
@@ -29,36 +38,50 @@ Read first: `docs/PLAN.md` (§0: every decision, the story, classes, gear), `doc
   float and shoot, Lantern guards hold a shield to the front (hit from behind or use Heavy), crossbows line up a shot,
   priests heal the others (hit them first), zealots charge and burst into fire when they fall, stoneskins shrug off
   light blows, wyrmlings spit fire. Only two enemies swing at one hero at a time; the rest circle. Every attack winds
-  up visibly first.
+  up visibly first. Some get knocked back instead of down, some get up quickly; bosses can't be knocked down over and
+  over. Acts II–III add hollowborn, root callers, drowned ringers, Silver knights and archers, bounty hunters, kiln
+  monks, wingspawn, brood drakes, lantern wisps and Order wraiths, plus giant bosses at the back of the street.
+- **Story:** cinematics stage the characters in the street. A short scene plays before every Act II/III boss. Two
+  choices (end of Act I, end of Act II) pick the road; the map shows the roads you have walked and the endings found.
 
 ## Files
 | Path | What |
 |---|---|
 | `js/sim/brawl.js` | the rules: state, step, moves, damage, blocks, grabs/throws, spells, Breaker, crates, pickups, lives/revive |
 | `js/sim/foes.js` | enemy brains (attack tokens, slots, ranged spacing, boss phases, summons) |
-| `js/sim/stage.js` | stop-and-go sections, waves, bosses, chapter won/lost |
+| `js/sim/stage.js` | stop-and-go sections, waves (scaled by player count), bosses, pre-boss hold, chapter won/lost |
+| `js/sim/big.js` | giant bosses at the back edge (exposed weak points) and Ossmara's sky fire on the friendly roads |
+| `js/sim/route.js` | the hero's road: Act I + the two choices → chapter list, progress, old-save migration |
 | `js/sim/bots.js` | hero bots (solo companion, dropped online players, tests) |
 | `js/sim/items.js` | THE stat function (`heroStats`), item numbers, loot rolls, the dressed Chibi look |
-| `data/` | classes + spells, enemies + bosses, chapters (+ ground weapons, ally), story (scenes, lines, speakers, choice), items (generated), tuning |
+| `data/` | classes + spells + class moves, enemies + bosses, chapters (+ ground weapons, ally), story (scenes, lines, speakers, choice), `acts.json` + `story-acts.json` (Acts II/III, merged at load), items (generated), tuning |
 | `tools/build-items.mjs` | the gear design tables → `data/items.json` |
 | `tools/botrun.mjs`, `tools/stall.mjs` | bots play chapters; find fights that never end |
-| `js/render/` | three.js drawing: `view.js` (createView, createPreview, renderPortrait, renderItemIcon), `actors.js`, `themes.js` (six streets + the wyrm's spine), `fx.js`, `props.js`, `kit.js` |
-| `js/main.js`, `js/game.js`, `js/save.js`, `js/ui/`, `js/input/`, `js/audio.js` | screens, local session, saves + cloud conflict kit, HUD, touch/keys/pads (one table: `js/input/bindings.js`), sound |
+| `js/render/` | three.js drawing: `view.js` (createView, createPreview, renderPortrait, renderItemIcon), `actors.js`, `themes.js` (Act I streets) + `themes-acts.js` (18 Act II/III streets), `hands.js` (two-handed grips), `stage.js` (staged cinematics), `fx.js`, `props.js`, `kit.js` |
+| `js/main.js`, `js/game.js`, `js/save.js`, `js/ui/`, `js/input/`, `js/audio.js` | screens (map with acts and roads: `js/ui/map.js`; pre-boss scenes: `js/ui/bossscene.js`), local session, saves + cloud conflict kit, HUD, touch/keys/pads/mouse (one table: `js/input/bindings.js`; pointer hiding: `js/input/cursor.js`), sound |
 | `server/`, `js/net/`, `js/ui/online.js`, `ops/` | online rooms — see `docs/ONLINE.md` |
 
 ## Tests
-- `node --test prototypes/wyrmroad/tests/sim/` (in `npm run test:unit`) — 17 rule tests: every chapter finished by one
-  bot and by four, same seed = same chapter, W = up the screen, combos, lane-align, blocks/perfect blocks, shields,
+- `node --test prototypes/wyrmroad/tests/sim/` (in `npm run test:unit`) — rule tests: every one of the 24 chapters
+  finished by one bot and by four, every road's route and choices (`route.test.js`, `acts.test.mjs`), round 2 rules
+  (`round2.test.mjs`: co-op scaling, Breaker cooldown, knockdown kinds, kit moves, the 1-HP bug), same seed = same chapter, W = up the screen, combos, lane-align, blocks/perfect blocks, shields,
   grabs and throws, Breaker, spells, attack tokens, revives, tuning numbers are read, crates/pickups, gear rules
   (rarer = stronger, legendary > rare, stats add up once), every clip and story id exists.
 
-- `node --test prototypes/wyrmroad/tests/net/` — 30 online tests (rooms, snapshots, rejoin, drop-in, host tools, live server).
-- `node --test prototypes/wyrmroad/tests/ui/` — save round-trip, conflict summary, loot to the right hero.
+- `node --test prototypes/wyrmroad/tests/net/` — online tests (rooms, snapshots, rejoin, drop-in, host tools, live server,
+  the host's road, pre-boss scene hold + release over real sockets).
+- `node --test prototypes/wyrmroad/tests/ui/` — save round-trip (old saves → Act I choice), conflict summary, loot to the
+  right hero, sound map. Render: `tests/render/` (stage director, two-handed grips), `tests/render-geometry.mjs` (roofs
+  sit on walls).
+- `tests/ui/layout-browser.mjs` — map places line up with their buttons at 8 window sizes, no layout shift from boss bars.
 - Browser: `tests/walk.mjs` (strict, 31 screens × desktop + phone), `tests/controls-browser.mjs` (keys, touch, pads),
   `tests/net/online-browser.mjs` (desktop host + phone guest through the real play screen), `tests/render-shots.mjs`,
   `tests/ui/tour.mjs`, `tests/card-shot.mjs` (the games.radgh.com picture).
 
 ## History
+- 2026-11-21 — round 2: Acts II and III (four roads, four endings, 18 new chapters and bosses, giant back-edge bosses,
+  Ossmara as friend/foe), staged cinematics, class moves, Iron Gale, co-op scaling, mouse controls, two-handed grips,
+  body forms, softer face outlines, fixed roofs/boats, and all 23 round-1 reports (helpers: sim, render, screens).
 - 2026-11-20 — round 1 live: render, screens/HUD/saves and online built by three helpers; review fixes (phone camera,
   touch labels, creator close-up, skin colour reaching the body, item icons drawn from the 3D models, floating numbers
   stacking, online ready-up, phone touch stick on real Chrome).

@@ -1,6 +1,24 @@
 {
   "entries": [
     {
+      "id": "2026-11-21-acts-two-and-three",
+      "date": "2026-11-21",
+      "title": "Acts II and III: four roads, four endings",
+      "items": [
+        "The story goes on after the wyrm's crown. Whether you broke the chain or took the lantern sends you down a different Act II, with its own places, bosses and scenes.",
+        "Act II ends in a second choice, and Act III splits four ways. Each road has its own three chapters, its own final boss and its own ending. The wyrm, Ossmara, can be your friend, your weapon, or your last fight.",
+        "The map now shows the acts and the roads. Roads you have walked stay on it, roads you haven't are a dotted line of question marks, and stars mark the endings you have found.",
+        "Story scenes now put the characters in the street, moving and talking. A short scene plays before every Act II and III boss.",
+        "Giant bosses fight from the back of the street. Watch where their strikes land, then hit the part they leave on the road.",
+        "Every class has new moves on its dash and block. The Duelist can counter with a well-timed block, and the Arcanist can teleport. The Vanguard's War Shout is now Iron Gale, a spin you can hold.",
+        "Harder fights: more enemies with two or more players, tougher foes, health that only comes back between fights, and a cooldown on Breaker. Some enemies get knocked back instead of down, and bosses can't be knocked down over and over.",
+        "The Vanguard holds two-handed weapons in both hands. Masculine bodies are flat and feminine bodies are rounder (the separate chest option is gone), and faces have softer lines.",
+        "Rooftops sit properly on their houses, boats look like boats, the flamberge is taller and the ham bone sits in the meat.",
+        "Fixes: you can turn round mid-combo, the boss's long grab is now a thrown hook you can dodge, and enemies can hit you again after Breaker leaves you at 1 health.",
+        "Levels now go to 20, with gear for every new chapter."
+      ]
+    },
+    {
       "id": "2026-11-21-controls-and-bags",
       "date": "2026-11-21",
       "title": "Mouse controls, co-op bags and cleaner sound",

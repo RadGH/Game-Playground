@@ -117,6 +117,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
   function dropLabel(L) { for (const g of L.glyphs) give('glyph', g.o); labels.splice(labels.indexOf(L), 1); }
   /** Rising text over a spot: a number string ("1,204", "+12 xp · +4 gold") or a word from WORDS. kind: 'damage' | 'word' | 'gain'. */
   function text(x, y, z, str, color, size0 = 0.42, { life = 0.85, rise = 1.1, word = false, kind = 'damage' } = {}) {
+    if (kind === 'damage' && !api.showDamage) return;      // the player turned damage numbers off (gains and words stay)
     if (labels.length >= MAX_LABELS) {
       const oldGain = labels.find(L => L.kind === 'gain');
       if (oldGain) dropLabel(oldGain); else if (kind === 'gain') return;
@@ -460,7 +461,8 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
 
   // ---------------------------------------------------------------- per frame
   let visible = true;
-  return {
+  const api = {
+    showDamage: true,
     root,
     handle,
     sync(G, alpha, dt) { syncShots(G, dt); syncZones(G); },
@@ -491,6 +493,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
     dispose() { this.clear(); scene.remove(root); },
     get liveCount() { return live.length; },
   };
+  return api;
 }
 
 // ------------------------------------------------------------------------------------------------ ground weapons

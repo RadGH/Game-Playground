@@ -55,6 +55,7 @@ export function createProps({ scene, data, quality = 'high', fx }) {
     root.add(g); return g;
   }
   return {
+    root,
     sync(G, dt) {
       const seen = new Set(), t = G.t;
       for (const p of G.props) {

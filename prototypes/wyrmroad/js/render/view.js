@@ -46,9 +46,24 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
   const lamps = [new THREE.PointLight(0xffb060, 0, 16, 1.6), new THREE.PointLight(0xffb060, 0, 16, 1.6)];
   for (const l of lamps) scene.add(l);
 
-  const actors = createActors({ scene, data, quality });
-  const fx = createFx({ scene, data, quality, camera, size: () => ({ w: cam.w, h: cam.h }) });
-  const props = createProps({ scene, data, quality, fx });
+  // the parts that depend on quality (body detail, outlines, effect counts) are rebuilt when quality changes
+  let actors, fx, props, partsQuality = null;
+  function makeParts(q) {
+    if (actors) { actors.clear(); scene.remove(actors.root); fx.dispose(); props.clear(); scene.remove(props.root); }
+    actors = createActors({ scene, data, quality: q });
+    fx = createFx({ scene, data, quality: q, camera, size: () => ({ w: cam.w, h: cam.h }) });
+    props = createProps({ scene, data, quality: q, fx });
+    partsQuality = q;
+  }
+  makeParts(quality);
+  /** Quality from the settings: shadows and sharpness change at once; bodies, outlines and street detail on the next chapter load. */
+  function applyQuality(q) {
+    if (q !== 'low' && q !== 'high') return;
+    quality = q; const lowNow = q === 'low';
+    renderer.shadowMap.enabled = !lowNow; sun.castShadow = !lowNow;
+    scene.traverse(o => { if (o.material && !Array.isArray(o.material)) o.material.needsUpdate = true; });   // a settings change, not mid-fight
+    cam.w = 0; resize();
+  }
   let theme = null, themeId = null, chapterId = null, loading = null, lastG = null;
   const cam = { x: 8, shake: 0, t: 0, scenic: false, scenicT: 0, w: 1, h: 1, width: 17 };
   let tun = T || DEFAULT_T;
@@ -59,25 +74,35 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
     if (!w || !h) return;
     if (w === cam.w && h === cam.h) return;
     cam.w = w; cam.h = h;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, low ? 1 : 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === 'low' ? 1 : 1.75));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     fitCamera();
   }
   /** Fit the road: viewWidth metres across at the middle of the street (z = 0); narrower (≥ 10 m) on a portrait phone. */
   function fitCamera() {
-    const V = tun.viewWidth || 17, aspect = cam.w / cam.h;
-    // landscape: the whole locked screen; portrait phone: 10 m (characters stay readable), the camera follows the heroes
-    cam.width = aspect >= 1 ? V : (aspect < 0.7 ? Math.min(V, 10) : Math.min(V, Math.max(10, V * aspect * 1.25)));
-    cam.pitch = aspect >= 1 ? null : THREE.MathUtils.degToRad(aspect < 0.7 ? 22 : 16);
-    const dist = tun.camDistance || 15, ch = cam.pitch == null ? (tun.camHeight || 3.2) : dist * Math.tan(cam.pitch);
-    const hf = Math.atan((cam.width / 2) / Math.hypot(dist, ch));
-    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hf) / aspect));
+    const V = tun.viewWidth || 17, aspect = cam.w / cam.h, dist = tun.camDistance || 15;
+    // Heroes at least ~70 px tall: a hero's height on screen is 1.75 m × canvas width ÷ road width, so the road width
+    // is at most width/40 px-metres (≥ 8 m). A wide desktop keeps the whole locked screen (viewWidth) and the tuning's
+    // own camera; a portrait or short canvas ("narrow") follows the heroes and frames the depth strip to its height.
+    cam.width = Math.max(8, Math.min(V, cam.w / 48));     // /48 not /40: the narrow camera sits higher, so the road is a little farther than the fit point
+    cam.narrow = cam.width < V - 0.01 || aspect < 1.2;
+    if (!cam.narrow) { cam.pitch = null; cam.lookY = 1.4; }
+    else cam.pitch = THREE.MathUtils.degToRad(aspect < 0.7 ? 26 : 20);
+    const ch0 = cam.pitch == null ? (tun.camHeight || 3.2) : dist * Math.tan(cam.pitch);
+    const D = Math.hypot(dist, ch0), hf = Math.atan((cam.width / 2) / D), vh = Math.atan(Math.tan(hf) / aspect);
+    camera.fov = THREE.MathUtils.radToDeg(2 * vh);
     camera.updateProjectionMatrix();
+    if (cam.narrow) {
+      // the bottom edge of the picture meets the ground a little past the road's front lip (z ≈ 5), so the street fills
+      // the canvas from the bottom up and the backdrop takes the rest — no empty foreground
+      const camY = (dist - 5) * Math.tan(cam.pitch + vh);
+      cam.lookY = Math.max(1.0, Math.min(4.5, camY - ch0));
+    }
   }
 
   function placeCamera(G, dt) {
-    const V = tun.viewWidth || 17, dist = tun.camDistance || 15, lookY = 1.4;
+    const V = tun.viewWidth || 17, dist = tun.camDistance || 15, lookY = cam.lookY ?? 1.4;
     const ch = cam.pitch == null ? (tun.camHeight || 3.2) : dist * Math.tan(cam.pitch);   // portrait: steeper, so the street has depth
     let want;
     if (cam.scenic) {
@@ -99,6 +124,7 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
       cam.x += (want - cam.x) * (1 - Math.exp(-dt * 7));
     }
     if (G && G.quakeT > 0) cam.shake = Math.max(cam.shake, 0.12);
+    if (view.options?.shake === false) cam.shake = 0;          // the player turned screen shake off
     const sx = cam.shake > 0 ? (Math.random() - 0.5) * cam.shake : 0, sy = cam.shake > 0 ? (Math.random() - 0.5) * cam.shake * 0.7 : 0;
     cam.shake = Math.max(0, cam.shake - dt * 1.6);
     camera.position.set(cam.x + sx, lookY + ch + sy, dist);
@@ -116,9 +142,10 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
     chapterId = ch.id;
     const job = (async () => {
       const chIndex = data.chapters.chapters.indexOf(ch);
-      const next = await buildTheme(ch.theme, { length: ch.length, chIndex, quality, chapter: ch });
+      const next = await buildTheme(ch.theme, { length: ch.length, chIndex, quality, chapter: ch });   // quality read now: a change applies here
       if (chapterId !== ch.id) { next.dispose(); return; }
       if (theme) { scene.remove(theme.group); theme.dispose(); }
+      if (partsQuality !== quality) makeParts(quality);
       theme = next; themeId = ch.theme; scene.add(theme.group);
       const env = theme.env;
       scene.background = env.sky; scene.fog.color.set(env.fog[0]); scene.fog.near = env.fog[1]; scene.fog.far = env.fog[2];
@@ -142,7 +169,10 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
   function draw() { renderer.render(scene, camera); }
 
   const view = {
-    renderer, scene, camera, actors, fx, props,
+    renderer, scene, camera,
+    get actors() { return actors; }, get fx() { return fx; }, get props() { return props; },
+    /** Set by the UI: { shake, damageNumbers, quality }. Read every frame. */
+    options: { shake: true, damageNumbers: true, quality },
     get chapter() { return chapterId; },
     get loading() { return !!loading; },
     setChapter,
@@ -152,6 +182,9 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
     /** Every animation frame. Builds the chapter on its own if G is on a different one. */
     update(G, alpha = 1, dt = 1 / 60) {
       dt = Math.min(0.1, Math.max(0, dt));
+      const op = view.options || {};
+      fx.showDamage = op.damageNumbers !== false;
+      if (op.quality && op.quality !== quality) applyQuality(op.quality);
       cam.t += dt;
       if (G) { lastG = G; if (G.T && G.T !== tun) { tun = G.T; fitCamera(); } }
       if (G && G.ch && G.ch.id !== chapterId) setChapter(G.ch.id);

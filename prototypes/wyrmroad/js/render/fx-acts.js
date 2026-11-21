@@ -158,7 +158,7 @@ export function createActsFx({ root, pool, take, give, spawn, sparks, flash, rin
   const passes = [];
   function skyPass(ev, G) {
     const gold = ev.fire !== 'green', L = ZONE_LOOKS[gold ? 'skyfire_gold' : 'skyfire_green'];
-    const from = (Math.random() < 0.5 ? -1 : 1), x0 = G.camX - from * 26, x1 = G.camX + from * 26, dly = ev.delay || 1.2;
+    const from = (Math.random() < 0.5 ? -1 : 1), x0 = G.camX - from * 22, x1 = G.camX + from * 22, dly = ev.delay || 1.2;
     passes.push({ t: 0, dly, x0, x1, z: ev.z, L, dir: from });
     // a roar and a shadow running ahead of her along the road
     spawn('disc', dly + 0.6, (o, k) => { const x = x0 + (x1 - x0) * Math.min(1, k * 1.05); o.position.set(x, 0.03, ev.z); o.scale.set(4.5, 1, 1.6); o.material.opacity = 0.32 * Math.sin(Math.PI * k); }, o => { o.material.color.set('#000000'); });
@@ -167,18 +167,22 @@ export function createActsFx({ root, pool, take, give, spawn, sparks, flash, rin
     if (flyer) flyer.obj.visible = passes.length > 0;
     for (let i = passes.length - 1; i >= 0; i--) {
       const P = passes[i]; P.t += dt;
-      const total = P.dly + 0.9, k = Math.min(1, P.t / total);
-      const x = P.x0 + (P.x1 - P.x0) * k, y = 9.5 - Math.sin(k * Math.PI) * 2.5, z = P.z - 5.5;
+      // she sweeps along just behind the street's back edge, above the rooftops' eaves and in front of the houses, dipping
+      // as she breathes — her body and wings fill the top of the screen
+      const total = P.dly + 1.5, k = Math.min(1, P.t / total);
+      const x = P.x0 + (P.x1 - P.x0) * k, y = -0.2 - Math.sin(k * Math.PI) * 0.9, z = -5.2;     // (her feet; her back and wings reach ~8 m above)
       if (flyer) {
-        flyer.obj.position.set(x, y, z); flyer.obj.rotation.set(0.25 * Math.sin(k * Math.PI), P.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0);
+        // turned along her flight, nose dipped toward the street (pitch about her own side axis) so her head and the fire
+        // are in the frame, dipping more as she breathes
+        flyer.obj.rotation.set(0.22 + 0.16 * Math.sin(k * Math.PI), P.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0, 'YXZ'); flyer.obj.position.set(x, y + 1.2, z);
         flyer.update(dt);
       }
       // the breath: from her mouth down to the lane, from just before the warning ends until it has passed
-      if (P.t > P.dly - 0.35 && P.t < P.dly + 0.55) {
-        const mx = x + P.dir * 3.2, my = y - 0.6;
-        for (let j = 0; j < (low ? 2 : 5); j++) {
+      if (P.t > P.dly - 0.45 && P.t < P.dly + 0.6) {
+        const mx = x + P.dir * 4.6, my = y + 3.4;
+        for (let j = 0; j < (low ? 3 : 8); j++) {
           const u = Math.random(), sx = mx + (Math.random() - 0.5) * 1.4, tx = mx + P.dir * 2 + (Math.random() - 0.5) * 3;
-          spawn('spark', 0.35, (o, kk) => { o.position.set(sx + (tx - sx) * kk, my + (0.2 - my) * kk, z + (P.z - z) * kk); o.scale.setScalar(1.4 + kk * 1.6); o.material.opacity = 0.9 * (1 - kk * kk); }, o => { o.material.color.set(u < 0.4 ? P.L.core : P.L.color); });
+          spawn('spark', 0.45, (o, kk) => { o.position.set(sx + (tx - sx) * kk, my + (0.3 - my) * kk, z + (P.z - z) * kk); o.scale.setScalar(0.8 + kk * 1.5); o.material.opacity = 0.85 * (1 - kk * kk); }, o => { o.material.color.set(u < 0.4 ? P.L.core : P.L.color); });
         }
       }
       if (P.t >= total) passes.splice(i, 1);
@@ -243,6 +247,7 @@ export function createActsFx({ root, pool, take, give, spawn, sparks, flash, rin
 
   return {
     handle, syncZones, ZONE_LOOKS,
+    get flyer() { return flyer; }, get passes() { return passes.length; },
     update(dt) { updatePasses(dt); },
     /** The Ossmara body that flies over (view.js builds it with a chapter that has sky fire); null to drop it. */
     setFlyer(b) { if (flyer?.obj) flyer.obj.visible = false; flyer = b; if (b) { b.obj.visible = false; root.add(b.obj); } },

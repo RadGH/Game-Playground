@@ -27,7 +27,7 @@ export function mat(kind = 'batch', o = {}) {
   const key = kind + JSON.stringify(o);
   if (matCache.has(key)) return matCache.get(key);
   let m;
-  if (kind === 'glow') m = new THREE.MeshBasicMaterial({ vertexColors: true, fog: true, ...o });
+  if (kind === 'glow') m = new THREE.MeshBasicMaterial({ vertexColors: true, fog: true, toneMapped: false, ...o });   // lit glass keeps its colour
   else if (kind === 'water') m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp(), transparent: true, opacity: 0.86, depthWrite: false, ...o });
   else if (kind === 'mist') m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.32, depthWrite: false, fog: true, ...o });
   else m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonRamp(), ...o });

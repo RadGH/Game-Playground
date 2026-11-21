@@ -103,7 +103,8 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
     camera.position.set(cam.x + sx, lookY + ch + sy, dist);
     camera.lookAt(cam.x + sx * 0.5, lookY, 0);
     // light rig follows the screen
-    sun.position.set(cam.x + theme?.env.sunDir[0] * 30, theme?.env.sunDir[1] * 30, theme?.env.sunDir[2] * 30 || 20);
+    const sd = theme?.env.sunDir || [-0.5, 0.8, 0.6];
+    sun.position.set(cam.x + sd[0] * 30, sd[1] * 30, sd[2] * 30);
     sun.target.position.set(cam.x, 0, -1); sun.target.updateMatrixWorld();
     lamps[0].position.set(cam.x - 5, 2.6, -3.2); lamps[1].position.set(cam.x + 5.5, 2.6, -3.2);
   }
@@ -126,8 +127,11 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
       renderer.toneMappingExposure = env.exposure || 1.08;
       fx.clear(); props.clear(); actors.clear();
       cam.x = 8; cam.scenicT = 0;
-      await actors.preload(ch, lastG?.heroes || []);
+      const warm = await actors.preload(ch, lastG?.heroes || []);
+      // shader warm-up: every pooled effect and one body per foe kind are compiled now, not on their first hit
+      fx.warm(true);
       try { await renderer.compileAsync(scene, camera); } catch { /* older drivers: compiled on first draw */ }
+      fx.warm(false); warm?.done();
     })();
     loading = job;
     await job;

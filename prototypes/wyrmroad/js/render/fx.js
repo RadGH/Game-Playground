@@ -193,9 +193,10 @@ export function createFx({ scene, data, quality = 'high' }) {
         let d = domes.get(zn.id);
         if (!d) { d = { dome: take('dome'), ring: take('ring'), disc: take('disc') }; domes.set(zn.id, d); d.dome.material.color.set('#ffe9a0'); d.ring.material.color.set('#fff2c0'); d.disc.material.color.set('#ffe08a'); }
         const life = zn.life || 7, k = zn.t / life, fade = k > 0.85 ? (1 - k) / 0.15 : Math.min(1, zn.t * 3);
-        d.dome.position.set(zn.x, 0, zn.z); d.dome.scale.set(zn.r, zn.r * 0.75, zn.r * 0.62); d.dome.material.opacity = 0.16 * fade + 0.04 * Math.sin(zn.t * 4) * fade;
-        d.ring.position.set(zn.x, 0.05, zn.z); d.ring.scale.set(zn.r, 1, zn.r * 0.62 / 1); d.ring.material.opacity = 0.8 * fade;
-        d.disc.position.set(zn.x, 0.04, zn.z); d.disc.scale.set(zn.r, 1, zn.r * 0.62); d.disc.material.opacity = 0.12 * fade;
+        // the sanctuary's rule is a true circle on the ground (brawl.js stepZones), so it is drawn as one
+        d.dome.position.set(zn.x, 0, zn.z); d.dome.scale.set(zn.r, zn.r * 0.75, zn.r); d.dome.material.opacity = 0.16 * fade + 0.04 * Math.sin(zn.t * 4) * fade;
+        d.ring.position.set(zn.x, 0.05, zn.z); d.ring.scale.set(zn.r, 1, zn.r); d.ring.material.opacity = 0.8 * fade;
+        d.disc.position.set(zn.x, 0.04, zn.z); d.disc.scale.set(zn.r, 1, zn.r); d.disc.material.opacity = 0.12 * fade;
         if (Math.random() < 0.25) sparks(zn.x + (Math.random() - 0.5) * zn.r * 1.6, 0.2, zn.z + (Math.random() - 0.5) * zn.r, '#fff0b0', 1, { speed: 0.2, up: 2.4, grav: -1, life: 0.9, size: 0.14 });
         continue;
       }

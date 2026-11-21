@@ -19,7 +19,7 @@ export const HERO_COLORS = ['#f2c14e', '#3ec7c0', '#ef5b4c', '#a77df0'];
 export const HERO_HEIGHT = 1.75;
 const THREAT = new THREE.Color('#ff6a3a');
 const FRIEND_TELL = new THREE.Color('#ffd36a');
-const ICE = new THREE.Color('#a9dcff');
+const ICE = new THREE.Color('#5aa8ff');
 const breathe = () => new Promise(r => setTimeout(r, 0));
 const TURN = 0.44;   // ~25°: heroes face partly toward the camera so faces read
 
@@ -147,14 +147,13 @@ function standIn(color, h) {
 
 // ------------------------------------------------------------------------------------------------ the cast
 /**
- * createActors({ scene, data, quality }) → { sync(G, alpha, dt), handle(events, G), get(id), clear(), preloadChapter(ch), hide(on) }
+ * createActors({ scene, data, quality }) → { sync(G, alpha, dt), handle(events, G), get(id), clear(), preload(ch, heroes), setVisible(on) }
  */
 export function createActors({ scene, data, quality = 'high' }) {
   const low = quality === 'low';
   const root = new THREE.Group(); root.name = 'actors'; scene.add(root);
   const actors = new Map();           // entity id → actor
   const pool = new Map();             // body key → [bodies] (foes that left, ready for the next of their kind)
-  const building = new Map();         // body key → promise
   const atlas = glyphAtlas();
   const blobMat = new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false, color: 0xffffff });
   const blobGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
@@ -224,10 +223,9 @@ export function createActors({ scene, data, quality = 'high' }) {
 
     const a = {
       id: e.id, hero, side: e.side, kind: e.kind, def, height, group, yawG, pivot, holder, blob, ring, revive, clock, tell, color,
-      body: null, spec: null, want: null, wantKey: '', swapping: false,
+      body: null, spec: null, wantKey: '',
       yaw: (e.dir || 1) > 0 ? Math.PI / 2 : -Math.PI / 2, shotT: 0, shotAnim: null, prevState: e.state, stateT: 0,
-      flash: 0, flashColor: new THREE.Color(1, 1, 1), windT: 0, windDur: 0, beamT: 0, fade: 1, seen: true, spin: 0, lean: 0, scale: 1,
-      dirty: true, lastTint: '',
+      flash: 0, flashColor: new THREE.Color(1, 1, 1), windT: 0, windDur: 0, fade: 1, spin: 0, lean: 0, scale: 1, lastTint: '',
     };
     setBody(a, standIn(color, height), null);
     requestBody(a, e);
@@ -240,7 +238,7 @@ export function createActors({ scene, data, quality = 'high' }) {
     a.body = body; a.spec = spec; a.holder.add(body.obj);
     a.scale = a.height / body.h; body.obj.scale.setScalar(a.scale);
     if (body.kind === 'creature') body.obj.position.y = 0;   // creature feet are at y=0
-    a.dirty = true; a.lastTint = '';
+    a.lastTint = '';
     // keep the clip the old body was playing
     if (a.shotAnim && a.shotT > 0) body.play(a.shotAnim, { dur: a.shotT });
     else body.loop(a.loopName || 'idle');
@@ -380,11 +378,11 @@ export function createActors({ scene, data, quality = 'high' }) {
 
   /** Flash / tell / burn / ice / fade on this actor's own materials (uniform changes only). */
   function tint(a, e, G, dt) {
-    if (a.flash > 0) a.flash = Math.max(0, a.flash - dt * 7);
+    if (a.flash > 0) a.flash = Math.max(0, a.flash - dt * 9);
     const body = a.body; if (!body) return;
     let em = null, ek = 0;
-    if (a.flash > 0.01) { em = a.flashColor; ek = a.flash * 0.45; }
-    else if (a.windT > 0) { const k = 1 - Math.max(0, a.windT) / Math.max(0.05, a.windDur); em = e.team === 0 ? FRIEND_TELL : THREAT; ek = 0.25 + 0.45 * k * (0.75 + 0.25 * Math.sin(G.t * 40)); }
+    if (a.flash > 0.01) { em = a.flashColor; ek = a.flash * 0.26; }      // a short, light flash: the body still reads under it
+    else if (a.windT > 0) { const k = 1 - Math.max(0, a.windT) / Math.max(0.05, a.windDur); em = e.team === 0 ? FRIEND_TELL : THREAT; ek = 0.12 + 0.3 * k * (0.7 + 0.3 * Math.sin(G.t * 40)); }
     else if (e.burnT > 0) { em = tmpC.setRGB(1, 0.45, 0.1); ek = 0.25 + 0.25 * Math.abs(Math.sin(G.t * 23)); }
     const ice = e.freezeT > 0;
     const key = (em ? em.getHexString() + ek.toFixed(2) : '-') + (ice ? 'i' : '') + a.fade.toFixed(2);
@@ -397,7 +395,7 @@ export function createActors({ scene, data, quality = 'high' }) {
       if (!m.userData.baseColor) { m.userData.baseColor = m.color.clone(); m.userData.baseEmissive = m.userData.baseEmissive || m.emissive.clone(); m.userData.baseEI = m.userData.baseEI ?? m.emissiveIntensity; }
       if (em) { m.emissive.copy(em); m.emissiveIntensity = ek; }
       else { m.emissive.copy(m.userData.baseEmissive); m.emissiveIntensity = m.userData.baseEI; }
-      if (ice) m.color.copy(m.userData.baseColor).lerp(ICE, 0.6); else m.color.copy(m.userData.baseColor);
+      if (ice) { m.color.copy(m.userData.baseColor).lerp(ICE, 0.55); if (!em) { m.emissive.set('#1a4a8a'); m.emissiveIntensity = 0.35; } } else m.color.copy(m.userData.baseColor);
     }
   }
 
@@ -449,6 +447,14 @@ export function createActors({ scene, data, quality = 'high' }) {
       }
       for (const h of heroes) jobs.push(prepareChibi2(heroLook(h), { v25: true, v26: true, anims: CHIBI_ANIMS, ...(low ? { graphics: 'low' } : {}), slice: breathe, budget: 8 }).catch(() => {}));
       await Promise.all(jobs);
+      // one ready body per foe kind waits in the pool, so the first spawn of a kind never builds (or compiles) mid-fight
+      const warm = [];
+      for (const k of kinds) {
+        const spec = bodyKeyFor({ side: 'foe', kind: k }); if (!spec) continue;
+        if ((pool.get(spec.key) || []).length) continue;
+        try { const b = await spec.make(); b.obj.position.set(0, -60, 0); root.add(b.obj); warm.push([spec, b]); } catch (err) { console.error('wyrmroad: preload failed', k, err); }
+      }
+      return { warm, done: () => { for (const [spec, b] of warm) { b.obj.position.set(0, 0, 0); release(spec, b); } } };
     },
     clear() { for (const a of [...actors.values()]) removeActor(a); },
     setVisible(on) { root.visible = on; },

@@ -1,7 +1,9 @@
 // Render demo: bot heroes fight through a chapter with the real sim, drawn by js/render/view.js.
 //   tests/render-demo.html?ch=thornwood&n=4&skip=20&foes=12&q=low&seed=3&pause=1
-// ch: chapter id · n: heroes (1–4) · skip: seconds simulated before drawing · foes: extra foes spawned at the first fight
-// · q: quality · pause: stop the sim (the frame keeps drawing) · scenic: story-scene pan. window.demo exposes G, view, timing.
+// ch: chapter id · n: heroes (1–4) · sec: start at this section (the boss is the last) · skip: seconds simulated before
+// drawing · foes: extra foes spawned at the first fight · q: quality · pause: stop the sim (the frame keeps drawing)
+// · scenic: story-scene pan · out=1: the first hero is down and being revived · pickup=<id>: the first hero holds a ground
+// weapon. window.demo exposes G, view, timing.
 import { loadTuning } from '../../../../shared/tune.js';
 import { createBrawl, step, spawnFoe, STEP } from '../../js/sim/brawl.js';
 import { starterGear } from '../../js/sim/items.js';
@@ -18,7 +20,7 @@ const ch = data.chapters.chapters.find(c => c.id === chapter) || data.chapters.c
 const classes = ['vanguard', 'arcanist', 'duelist', 'warden'];
 const level = +(q.get('level') || ch.level || 1);
 const heroes = Array.from({ length: n }, (_, i) => ({ pid: 'p' + (i + 1), name: ['Ash', 'Wren', 'Corin', 'Isla'][i], cls: classes[i], level, xp: data.classes.levels[level - 1] || 0, gear: starterGear(data.items, classes[i]), ctrl: 'bot' }));
-let G = createBrawl({ data, T, chapter: ch.id, heroes, seed: +(q.get('seed') || 3) });
+let G = createBrawl({ data, T, chapter: ch.id, heroes, seed: +(q.get('seed') || 3), section: Math.min(ch.sections.length - 1, +(q.get('sec') || 0)) });
 
 const view = await createView({ canvas: document.getElementById('view'), data, quality: q.get('q') || 'high', T });
 await view.setChapter(ch.id);
@@ -41,6 +43,8 @@ function simStep() {
 const skip = +(q.get('skip') || 0);
 for (let i = 0; i < skip * 60 && !G.over; i++) simStep();
 if (G.phase === 'fight') addExtras();
+if (q.get('pickup')) G.heroes[0].pickup = { id: q.get('pickup'), uses: 99 };
+if (q.get('out') === '1') { const h = G.heroes[0]; Object.assign(h, { state: 'out', hp: 0, downClock: T.downTime * 0.6, reviveT: T.reviveTime * 0.45, ctrl: 'player' }); }
 
 const paused = q.get('pause') === '1';
 if (q.get('scenic') === '1') view.scenic(true);

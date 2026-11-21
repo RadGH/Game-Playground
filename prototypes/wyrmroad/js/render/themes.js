@@ -169,7 +169,8 @@ function streetBase(C, o) {
     if (o.frontCurb !== false) box(near, x + 0.3, 0, ROAD_HALF + 0.12, 0.58, 0.12, 0.26, o.curb, { jitter: 0.12, rand: C.rand });
   }
 }
-function scatter(C, x0, x1, step, f) { for (let x = x0; x < x1; x += step * (0.6 + C.rand() * 0.8)) f(x); }
+/** Repeat along the road at ~`step` metres; low quality spaces decoration out (fewer props, fewer draw-time triangles). */
+function scatter(C, x0, x1, step, f) { const k = C.low ? 1.6 : 1; for (let x = x0; x < x1; x += step * k * (0.6 + C.rand() * 0.8)) f(x); }
 
 /**
  * The SIGNATURE: the stone wyrm's spine along the horizon — one long, continuous stone back (a half-tube whose height
@@ -179,13 +180,16 @@ function scatter(C, x0, x1, step, f) { for (let x = x0; x < x1; x += step * (0.6
 function wyrmSpine(C, { z, elev, color, plate, fade, fog, moving = 0, plateK = 1 }) {
   const d = 15 - z, top = 4.6 + d * Math.tan(elev * Math.PI / 180);
   const halfVis = (d / 15) * 13, from = -halfVis - 20, to = C.L + halfVis + 30;
-  const bodyH = top * 0.7, width = Math.max(6, d * 0.12);
-  const prof = x => bodyH * (0.82 + 0.12 * Math.sin(x * 0.021) + 0.08 * Math.sin(x * 0.057 + 1.3));
+  const bodyH = top * (d < 70 ? 0.5 : 0.7), width = Math.max(6, d * 0.12);
+  const prof = x => bodyH * (0.8 + 0.16 * Math.sin(x * 0.021) + 0.1 * Math.sin(x * 0.057 + 1.3));
   // body: a half-tube along x
   const segX = Math.max(1.5, d * 0.02), nx = Math.ceil((to - from) / segX) + 1, nr = 9;
   const pos = new Float32Array(nx * nr * 3), idx = [];
   for (let i = 0; i < nx - 1; i++) for (let j = 0; j < nr - 1; j++) { const a = i * nr + j, b = a + nr; idx.push(a, b, a + 1, b, b + 1, a + 1); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(idx);
+  const uv = new Float32Array(nx * nr * 2), tile = Math.max(3, d * 0.06);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nr; j++) { uv[(i * nr + j) * 2] = (i * segX) / tile; uv[(i * nr + j) * 2 + 1] = (j / (nr - 1)) * (Math.PI * width) / tile; }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   const ring = [];
   for (let j = 0; j < nr; j++) { const th = Math.PI * j / (nr - 1); ring.push([Math.cos(th), Math.sin(th)]); }
   function shape(t) {
@@ -197,7 +201,10 @@ function wyrmSpine(C, { z, elev, color, plate, fade, fog, moving = 0, plateK = 1
   }
   shape(0); geo.computeBoundingSphere();
   const gm = mat('batch').gradientMap;
-  const bodyMat = new THREE.MeshToonMaterial({ color: new THREE.Color(mixHex(color, fog, fade)), gradientMap: gm, fog: false });
+  // near (chapters 5–6) the body shows its scales; far away it is a clean silhouette faded toward the sky
+  const near = d < 70, scales = near ? roadTex('scales', 5) : null;
+  const bodyMat = new THREE.MeshToonMaterial({ map: scales, color: new THREE.Color(mixHex(color, fog, fade)).multiplyScalar(near ? 2.4 : 1), gradientMap: gm, fog: false });
+  if (scales) C.disposables.push(scales);
   const body = new THREE.Mesh(geo, bodyMat); body.frustumCulled = false;
   // plates
   const step = Math.max(3, d * 0.055), n = Math.ceil((to - from) / step);
@@ -243,11 +250,16 @@ function clouds(C, color, n = 10, yMin = 22, yMax = 55) {
 function village(C) {
   const { near, far, glow, rand, L } = C;
   const bx = L - 14, bw = 9;          // the mill bridge: the river crosses under the road here
-  streetBase(C, { road: 'cobble', curb: '#8a7e70', backGround: '#6a8a4a', frontGround: '#5e8040', ground: 'grass', gap: [bx - bw / 2 + 0.45, bx + bw / 2 - 0.45] });
+  streetBase(C, { road: 'cobble', curb: '#8a7e70', backGround: '#6a8a4a', frontGround: '#6a9048', ground: 'grass', gap: [bx - bw / 2 + 0.45, bx + bw / 2 - 0.45] });
   const walls = ['#e8dcc0', '#d8c8a4', '#eadfcf', '#cfc0a0', '#e2d2b8'], roofs = ['#8a4a32', '#6a4a3a', '#a85a3a', '#7a5a3a', '#5a4a3e'];
   // the square at the start: bell tower with an EMPTY bell frame, and the bell-stone plinth with nothing on it
   const tx = 3, tz = -9;
   box(near, tx, 0, tz, 3.2, 9.5, 3.2, '#a8a090', { jitter: 0.04, rand });
+  for (let y = 0.9; y < 9.4; y += 0.9) box(near, tx, y, tz + 1.61, 3.24, 0.06, 0.04, '#8a8274');
+  for (let y = 0; y < 9.4; y += 0.6) for (const sx of [-1, 1]) box(near, tx + sx * 1.55, y, tz + 1.62, 0.32, 0.5, 0.06, (y * 10) % 12 < 6 ? '#bab2a2' : '#9a9282');
+  near.add(prim('arch'), { x: tx, y: 0, z: tz + 1.62, sx: 1.6, sy: 2.4, sz: 0.4 }, '#8a8274');
+  box(near, tx, 0, tz + 1.55, 1.08, 1.5, 0.06, '#4a3424'); cone(near, tx, 1.5, tz + 1.55, 0.54, 0.4, '#4a3424', 8, { sz: 0.03 });
+  for (const y of [4.2, 6.2]) box(glow, tx, y, tz + 1.63, 0.18, 0.8, 0.04, '#ffc068');
   box(near, tx, 9.5, tz, 3.5, 0.3, 3.5, '#8a8274');
   for (const [ox, oz] of [[-1.45, -1.45], [1.45, -1.45], [-1.45, 1.45], [1.45, 1.45]]) box(near, tx + ox, 9.8, tz + oz, 0.4, 2.4, 0.4, '#a8a090');
   box(near, tx, 12.2, tz, 3.6, 0.3, 3.6, '#8a8274'); cone(near, tx, 12.5, tz, 2.6, 3.2, '#6a4a3a', 4, { ry: Math.PI / 4 });
@@ -324,13 +336,13 @@ function village(C) {
 // ------------------------------------------------------------------------------------------------ 2 · Thornwood (forest at green dusk)
 function forest(C) {
   const { near, far, glow, rand, L } = C;
-  streetBase(C, { road: 'dirt', curb: '#4a5a3a', backGround: '#2e3a22', frontGround: '#34422a', ground: 'litter' });
+  streetBase(C, { road: 'dirt', curb: '#4a5a3a', backGround: '#3a4a2a', frontGround: '#4a6038', ground: 'litter' });
   const bark = ['#3a2e24', '#4a3a2a', '#32281e'];
   // giant trunks behind the path, their tops above the screen; roots flare onto the ground
   scatter(C, C.x0, C.x1, 7.5, x => {
     const z = -6 - rand() * 9, r = 0.8 + rand() * 0.9, c = bark[Math.floor(rand() * 3)];
     cyl(near, x, 0, z, r, 34, c, 9, { jitter: 0.08, rand });
-    for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 + rand(); cone(near, x + Math.cos(a) * r * 0.9, 0, z + Math.sin(a) * r * 0.9, r * 0.45, 1.6, c, 5, { rz: Math.cos(a) * 0.5, rx: -Math.sin(a) * 0.5 }); }
+    for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 + rand(); near.add(prim('sphere', 6, 4), { x: x + Math.cos(a) * r * 1.05, y: 0.05, z: z + Math.sin(a) * r * 1.05, sx: r * 0.75, sy: 0.35, sz: r * 0.3, ry: -a }, c); }
     ball(near, x + r * 0.6, 2 + rand() * 4, z + r * 0.7, r * 0.35, '#4a6a2a', 1, 1.4, 0.4);    // moss
     if (rand() < 0.4) { box(glow, x + (rand() - 0.5) * r, 0.3, z + r + 0.05, 0.12, 0.18, 0.12, '#9af0c0'); ball(glow, x + (rand() - 0.5) * r, 0.5, z + r + 0.1, 0.16, '#7ae8d0', 1, 0.5, 1); C.halos.push([x, 0.6, z + r + 0.3, '#7ae8d0', 1.2]); }
   });
@@ -349,8 +361,8 @@ function forest(C) {
   // further trunks into the mist
   scatter(C, C.x0 - 40, C.x1 + 40, 4, x => cyl(far, x, 0, -20 - rand() * 50, 0.9 + rand() * 1.2, 40, '#2a3424', 7));
   // mist layers
-  for (const [z, op] of [[-9, 0.22], [-16, 0.3], [-28, 0.4]]) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0 + 80, 5), new THREE.MeshBasicMaterial({ map: mistTex().clone(), color: '#a8c8a0', transparent: true, opacity: op, depthWrite: false, fog: true }));
+  for (const [z, op] of [[-9, 0.12], [-16, 0.18], [-28, 0.26]]) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(C.x1 - C.x0 + 80, 5), new THREE.MeshBasicMaterial({ map: mistTex().clone(), color: '#9ac090', transparent: true, opacity: op, depthWrite: false, fog: true }));
     m.position.set((C.x0 + C.x1) / 2, 1.6, z); C.group.add(m); C.disposables.push(m.geometry, m.material);
     C.updates.push((dt, t) => { m.material.map.offset.x = t * 0.004 * (z / -9); });
   }
@@ -364,7 +376,7 @@ function forest(C) {
   C.ridge = { z: -125, elev: 2.9, color: '#4a5a54', plate: '#5a6a60', fade: 0.5, moving: 0 };
   C.env = {
     sky: skyTex([[0, '#0c1814'], [0.5, '#24402e'], [0.82, '#6a9a62'], [1, '#a8c888']]),
-    fog: ['#4a6a4a', 14, 150], hemi: ['#8ab8a0', '#2a3020', 1.0], sun: ['#c8e0a0', 1.6], sunDir: [-0.4, 0.8, 0.55], lamp: ['#8af0c0', 2], exposure: 1.25,
+    fog: ['#4e7050', 16, 160], hemi: ['#a0c8b0', '#3a4228', 1.25], sun: ['#d8f0a8', 2.0], sunDir: [-0.4, 0.8, 0.6], lamp: ['#8af0c0', 3], exposure: 1.35,
   };
 }
 function briar(C, b, x, z, s = 1) {
@@ -409,10 +421,10 @@ function docks(C) {
     if (i % 2 === 0) {
       const w = 12 + rand() * 6, h = 3.4 + rand() * 0.8;
       box(near, x + w / 2, 0, -7.6, w, h, 4, ['#6a5a4a', '#5a5048', '#7a6a58'][i % 3], { jitter: 0.04, rand });
-      roof(near, x + w / 2, h, -7.6, w + 0.4, 1.4, 4.6, '#3a3e48');
+      roof(near, x + w / 2, h, -7.6, w + 0.4, 1.0, 4.6, '#4a4e5a'); box(near, x + w / 2, h - 0.25, -5.5, w + 0.5, 0.25, 0.2, '#3a2e24');
       for (let k = 0; k < Math.floor(w / 1.1); k++) box(near, x + 0.55 + k * 1.1, 0, -5.58, 0.06, h, 0.06, '#4a3e34');
       box(near, x + w * 0.35, 0, -5.56, 2.4, 2.6, 0.06, '#2a221c'); box(glow, x + w * 0.35, 0.05, -5.54, 2.0, 2.3, 0.04, '#5a3a20');
-      for (const wx of [0.12, 0.65, 0.85]) box(glow, x + w * wx, 1.6, -5.55, 0.9, 0.6, 0.04, '#ffb860');
+      for (const wx of [0.12, 0.65, 0.85]) { box(near, x + w * wx, 1.52, -5.57, 1.06, 0.76, 0.05, '#2a2018'); box(glow, x + w * wx, 1.6, -5.53, 0.9, 0.6, 0.04, '#ff9a40'); box(near, x + w * wx, 1.6, -5.5, 0.06, 0.6, 0.04, '#2a2018'); C.halos.push([x + w * wx, 1.9, -5.2, '#ffa050', 1.4]); }
       x += w + 2;
     } else {
       const w = 16 + rand() * 10;
@@ -427,11 +439,11 @@ function docks(C) {
     i++;
   }
   // far shore: town silhouettes, a lighthouse, hills
-  scatter(C, C.x0 - 80, C.x1 + 80, 6, x => box(far, x, -0.7, -95 - rand() * 10, 4 + rand() * 6, 3 + rand() * 6, 4, rand() < 0.5 ? '#5a4a5a' : '#4a4058'));
+  scatter(C, C.x0 - 80, C.x1 + 80, 6, x => { const hh = 3 + rand() * 4; box(far, x, -0.7, -95 - rand() * 10, 4 + rand() * 5, hh, 4, rand() < 0.5 ? '#3e344e' : '#463c56'); if (rand() < 0.5) box(glow, x, hh * 0.5, -92.9, 0.6, 0.5, 0.05, '#ffb060'); });
   const lx = L * 0.55;
   cyl(far, lx, -0.7, -90, 2.2, 14, '#e8e0d8', 10); for (let k = 0; k < 3; k++) cyl(far, lx, 2 + k * 4, -90, 2.25, 1.2, '#b83a3a', 10);
   cyl(glow, lx, 13.3, -90, 1.6, 2, '#ffe8a0', 8); C.halos.push([lx, 14.2, -88, '#ffe0a0', 10]);
-  scatter(C, C.x0 - 100, C.x1 + 100, 30, x => hill(C, far, x, -120 - rand() * 30, 40 + rand() * 20, 10 + rand() * 8, '#4a3a58'));
+  scatter(C, C.x0 - 100, C.x1 + 100, 30, x => hill(C, far, x, -120 - rand() * 30, 40 + rand() * 20, 10 + rand() * 8, '#3a3050'));
   // gulls wheeling over the water
   const gullM = new THREE.MeshToonMaterial({ color: '#f4f0ea', gradientMap: mat('batch').gradientMap, side: THREE.DoubleSide });
   C.disposables.push(gullM);
@@ -473,7 +485,7 @@ function waterTex() {
 // ------------------------------------------------------------------------------------------------ 4 · Greyspire Abbey (lantern-green cloister)
 function abbey(C) {
   const { near, far, glow, rand, L } = C;
-  streetBase(C, { road: 'flag', curb: '#6a6e68', backGround: '#2a3228', frontGround: '#34402e', ground: 'grass' });
+  streetBase(C, { road: 'flag', curb: '#6a6e68', backGround: '#4a5644', frontGround: '#587050', ground: 'grass' });
   const stone = '#8a8e88', dark = '#5a5e5a';
   // cloister colonnade: round arches on columns, a lean-to slate roof, the inner wall with green sconces
   for (let x = C.x0; x < C.x1; x += 2.6) {
@@ -486,15 +498,17 @@ function abbey(C) {
   scatter(C, C.x0, C.x1, 6.5, x => { box(near, x, 1.8, -6.85, 0.3, 0.5, 0.2, '#2a2e2a'); box(glow, x, 2.0, -6.72, 0.2, 0.3, 0.1, '#c6ff5a'); C.halos.push([x, 2.1, -6.4, '#c6ff5a', 1.4]); });
   // the church behind: a long nave wall with buttresses and tall stained glass, towers here and there
   for (let x = C.x0; x < C.x1; x += 8) {
-    box(near, x, 0, -13, 8, 6.2, 2, '#7a7e78', { jitter: 0.03, rand });
+    box(near, x, 0, -13, 8, 6.4, 2, '#767a74', { jitter: 0.03, rand });
     box(near, x - 4, 0, -11.6, 0.9, 5.4, 1.2, dark);
-    const panes = ['#c6ff5a', '#ffc85a', '#e85a4a', '#5a8aff', '#c6ff5a'];
-    for (let k = 0; k < 5; k++) box(glow, x - 1.2 + (k % 3) * 1.2 - (k > 2 ? 0.6 : 0), 1.6 + Math.floor(k / 3) * 1.6, -11.98, 1.0, 1.4, 0.04, panes[(k + Math.floor(x)) % 5]);
-    box(near, x, 1.5, -11.95, 3.6, 0.14, 0.1, '#3a3e3a'); box(near, x, 4.6, -11.95, 3.6, 0.14, 0.1, '#3a3e3a');
-    cone(near, x, 4.6, -11.95, 1.9, 1.2, '#7a7e78', 3, { sz: 0.15 });
-    C.halos.push([x, 3, -11.6, '#e8ffb0', 3.2]);
+    // one tall lancet window per bay, leaded in lantern green, gold, red and blue panes
+    const panes = ['#8ac83a', '#d89a3a', '#b8382a', '#3a6ad8'];
+    for (let k = 0; k < 8; k++) box(glow, x + (k % 2 ? 0.36 : -0.36), 3.0 + Math.floor(k / 2) * 0.62, -11.98, 0.68, 0.56, 0.04, panes[(k + Math.floor(x / 8)) % 4]);
+    cone(glow, x, 5.48, -11.98, 0.72, 0.6, panes[Math.floor(x / 8) % 4], 3, { sz: 0.03 });
+    box(near, x, 2.9, -11.94, 1.7, 0.1, 0.12, '#3a3e3a'); box(near, x, 2.9, -11.94, 0.08, 2.6, 0.12, '#3a3e3a');
+    for (let k = 1; k < 4; k++) box(near, x, 2.9 + k * 0.62, -11.94, 1.5, 0.05, 0.1, '#3a3e3a');
+    C.halos.push([x, 4.2, -11.5, '#c8f08a', 2.6]);
   }
-  roof(near, (C.x0 + C.x1) / 2, 6.2, -13, C.x1 - C.x0, 2, 2.6, '#3a4048');
+  roof(near, (C.x0 + C.x1) / 2, 6.4, -13, C.x1 - C.x0, 1.2, 2.6, '#3a4048');
   for (const tx of [C.x0 + 22, L * 0.45, L * 0.8]) { box(near, tx, 0, -14.5, 4, 13, 4, '#7a7e78'); cone(near, tx, 13, -14.5, 3.2, 8, '#3a4048', 4, { ry: Math.PI / 4 }); box(glow, tx, 9, -12.48, 1, 2.2, 0.04, '#c6ff5a'); }
   // the garth wall and clipped hedges in front, lanterns on short posts
   for (let x = C.x0; x < C.x1; x += 0.9) box(near, x, 0, ROAD_HALF + 0.45, 0.86, 0.42, 0.4, '#7a7e78', { jitter: 0.08, rand });
@@ -505,21 +519,24 @@ function abbey(C) {
   C.ridge = { z: -55, elev: 4.6, color: '#3a4844', plate: '#4a5a54', fade: 0.3, moving: 0 };
   C.env = {
     sky: skyTex([[0, '#070b14'], [0.5, '#16222e'], [0.82, '#2e4a40'], [1, '#4a6a4a']]),
-    fog: ['#22302c', 22, 160], hemi: ['#8aa0b8', '#2a3028', 0.85], sun: ['#b8c8ff', 1.3], sunDir: [-0.3, 0.8, 0.6], lamp: ['#b8ff6a', 9], exposure: 1.3,
+    fog: ['#26342e', 24, 170], hemi: ['#9ab0c8', '#323a30', 1.0], sun: ['#c0d0ff', 1.5], sunDir: [-0.3, 0.8, 0.6], lamp: ['#b8ff6a', 9], exposure: 1.35,
   };
 }
 
 // ------------------------------------------------------------------------------------------------ 5 · The Spine (the wyrm's back, awake)
 function spine(C) {
   const { near, far, rand, L } = C;
-  streetBase(C, { road: 'scales', curb: null, backGround: '#4a5458', frontGround: null, ground: 'rock' });
+  const cb0 = [];       // cloud puffs far below the front edge
+  streetBase(C, { road: 'scales', curb: null, backGround: '#7a8488', frontGround: null, ground: 'rock' });
   // the back curves down in front: rows of scales stepping down toward the drop
-  for (let row = 0; row < 4; row++) for (let x = C.x0; x < C.x1; x += 1.4) near.add(prim('sphere', 7, 4), { x: x + (row % 2) * 0.7, y: -0.25 - row * 0.55, z: ROAD_HALF + 0.4 + row * 0.9, sx: 0.8, sy: 0.35, sz: 0.7, rx: 0.5 }, row % 2 ? '#4a5860' : '#56646a', { jitter: 0.08, rand });
+  for (let row = 0; row < 5; row++) for (let x = C.x0; x < C.x1; x += 1.1) near.add(prim('sphere', 7, 4), { x: x + (row % 2) * 0.55, y: -0.12 - row * row * 0.32, z: ROAD_HALF + 0.35 + row * 0.75, sx: 0.62, sy: 0.16, sz: 0.55, rx: 0.35 + row * 0.18 }, ['#5e6c72', '#52606a', '#485660', '#3e4c56', '#36444e'][row], { jitter: 0.07, rand });
+  for (let x = C.x0 - 120; x < C.x1 + 120; x += 10) cb0.push([x, -14 + rand() * 4, 20 + rand() * 40]);
   // boulders and rubble along the back
   scatter(C, C.x0, C.x1, 2.5, x => rock(C, near, x, 0, -3.6 - rand() * 1.5, 0.4 + rand() * 0.5, '#6a6e70'));
   // the sea of clouds far below and mountain peaks poking through
   const cloudM = new THREE.MeshBasicMaterial({ color: '#e8e0d8', fog: true }); C.disposables.push(cloudM);
   const cb = new Batch(80);
+  for (const [x, y, z] of cb0) cb.add(prim('sphere', 10, 6), { x, y, z, sx: 12 + rand() * 8, sy: 3 + rand() * 2, sz: 8 }, rand() < 0.5 ? '#f4ece4' : '#e0d8d4');
   for (let x = C.x0 - 120; x < C.x1 + 120; x += 9) cb.add(prim('sphere', 10, 6), { x, y: -8 + rand() * 3, z: -40 - rand() * 120, sx: 14 + rand() * 10, sy: 4 + rand() * 3, sz: 10 }, rand() < 0.5 ? '#f0e8e0' : '#d8d0d0');
   C.group.add(cb.build(cloudM));
   scatter(C, C.x0 - 100, C.x1 + 100, 25, x => cone(far, x, -10, -90 - rand() * 60, 10 + rand() * 8, 22 + rand() * 14, '#6a7088', 5));
@@ -546,7 +563,7 @@ function spine(C) {
   });
   // the road itself heaves with the quake
   C.updates.push((dt, t, camX, quake) => { C.group.position.y = quake > 0 ? Math.sin(t * 22) * 0.04 * Math.min(1, quake * 2) : C.group.position.y * 0.8; });
-  C.ridge = { z: -18, elev: 9, color: '#5a6468', plate: '#6a7478', fade: 0.18, moving: 1, plateK: 0.8 };
+  C.ridge = { z: -22, elev: 8, color: '#4a5458', plate: '#7a8488', fade: 0.2, moving: 1, plateK: 1 };
   C.env = {
     sky: skyTex([[0, '#24345a'], [0.45, '#6a84a8'], [0.8, '#c8c4c0'], [1, '#e8d4b0']]),
     fog: ['#b8b8c0', 40, 240], hemi: ['#c8d4f0', '#5a5048', 1.05], sun: ['#ffe0b0', 2.4], sunDir: [-0.5, 0.6, 0.6], lamp: ['#ffb060', 0], exposure: 1.05,
@@ -557,9 +574,9 @@ function spine(C) {
 // ------------------------------------------------------------------------------------------------ 6 · Crownhollow (the wyrm's head)
 function crown(C) {
   const { near, far, glow, rand, L } = C;
-  streetBase(C, { road: 'gold', curb: '#8a7058', backGround: '#6a5040', frontGround: '#6a4e3a', ground: 'rock' });
+  streetBase(C, { road: 'gold', curb: '#8a7058', backGround: '#9a7c62', frontGround: '#9a7a5e', ground: 'rock' });
   // horn spires rising out of the crown (their tips leave the top of the screen)
-  scatter(C, C.x0, C.x1, 11, x => { const s = 3 + rand() * 3, z = -9 - rand() * 10; near.add(prim('horn'), { x, y: -0.5, z, sx: s, sy: s * (4 + rand() * 2.5), sz: s, ry: (rand() < 0.5 ? 0 : Math.PI) + (rand() - 0.5) * 0.6 }, rand() < 0.5 ? '#c8b89a' : '#b0a088', { jitter: 0.05, rand }); });
+  scatter(C, C.x0, C.x1, 17, x => { const s = 2.6 + rand() * 2.6, z = -10 - rand() * 12; near.add(prim('horn'), { x, y: -0.5, z, sx: s, sy: s * (4 + rand() * 2.5), sz: s, ry: (rand() < 0.5 ? 0 : Math.PI) + (rand() - 0.5) * 0.6 }, rand() < 0.5 ? '#d8ccb4' : '#c4b69c', { jitter: 0.05, rand }); });
   scatter(C, C.x0 - 40, C.x1 + 40, 9, x => far.add(prim('horn'), { x, y: -1, z: -40 - rand() * 40, sx: 6, sy: 30 + rand() * 20, sz: 6, ry: rand() * 6 }, '#a08878'));
   // rocky crown ridges along the back, spiked
   scatter(C, C.x0, C.x1, 2.2, x => { rock(C, near, x, 0, -3.7 - rand(), 0.5 + rand() * 0.6, '#7a6454'); if (rand() < 0.5) cone(near, x + 0.4, 0, -4.2, 0.25, 1.2 + rand(), '#9a8470', 4); });
@@ -582,9 +599,9 @@ function crown(C) {
   for (let k = 0; k < 14; k++) near.add(prim('torus', 0.22, 10), { x: cx - k * 0.55, y: 2.6 + k * 1.1, z: -5.5 - k * 0.9, s: 0.5, ry: k % 2 ? Math.PI / 2 : 0, rz: -0.45 }, '#3e3e46');
   // front edge: the crown's rim
   scatter(C, C.x0, C.x1, 2.4, x => { rock(C, near, x, -0.2, ROAD_HALF + 0.9 + rand() * 0.6, 0.35 + rand() * 0.25, '#6a5444'); });
-  C.ridge = { z: -30, elev: 7, color: '#8a7462', plate: '#a08a74', fade: 0.25, moving: 0.8, plateK: 1 };
+  C.ridge = { z: -30, elev: 6, color: '#6a5444', plate: '#8a7260', fade: 0.3, moving: 0.8, plateK: 1 };
   C.env = {
-    sky: skyTex([[0, '#4a2214'], [0.4, '#a8541e'], [0.75, '#eaa040'], [1, '#ffe0a0']]),
+    sky: skyTex([[0, '#3a2a3a'], [0.4, '#9a5a3a'], [0.75, '#e8a850'], [1, '#ffe4a8']]),
     fog: ['#e0a060', 40, 240], hemi: ['#ffd8a0', '#6a4030', 1.1], sun: ['#ffd890', 2.6], sunDir: [0.3, 0.55, 0.7], lamp: ['#d8ff6a', 6], exposure: 1.05,
   };
   clouds(C, '#ffd0a0', 10, 18, 45);
@@ -604,6 +621,8 @@ export async function buildTheme(id, { length = 150, chIndex = 0, quality = 'hig
   C.group.add(C.glow.build(mat('glow'), { name: 'glow' }));
   await breathe();
   addHalos(C);
+  // shadows never go black: the sky fill is at least 1.15 and the sun sits high enough for short shadows
+  C.env.hemi[2] = Math.max(1.15, C.env.hemi[2] * 1.15); C.env.sunDir[1] = Math.max(C.env.sunDir[1], 0.75);
   const R = C.ridge;
   wyrmSpine(C, { ...R, fog: C.env.fog[0] });
   return {

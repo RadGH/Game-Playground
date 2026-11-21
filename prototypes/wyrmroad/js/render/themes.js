@@ -80,9 +80,9 @@ function roadTex(kind, seed = 3) {
       if (kind === 'ash') for (let i = 0; i < 700; i++) { g.fillStyle = r() < 0.08 ? `rgba(255,${120 + r() * 80},40,${0.5 + r() * 0.4})` : `rgba(${90 + r() * 60},${85 + r() * 50},${80 + r() * 40},${0.15 + r() * 0.2})`; g.beginPath(); g.ellipse(r() * W, r() * H, 1 + r() * 5, 1 + r() * 3, r() * 3, 0, Math.PI * 2); g.fill(); }
       if (kind === 'mud') for (let i = 0; i < 260; i++) { g.fillStyle = r() < 0.5 ? `rgba(20,24,10,${0.2 + r() * 0.2})` : `rgba(120,130,80,${0.08 + r() * 0.1})`; g.beginPath(); g.ellipse(r() * W, r() * H, 6 + r() * 20, 3 + r() * 8, r() * 3, 0, Math.PI * 2); g.fill(); }
       // cracks: dark, and for the root-split capital a cold blue glow down them
-      g.lineWidth = kind === 'cracked' ? 3 : 2;
-      for (let i = 0; i < (kind === 'cracked' ? 7 : 3); i++) {
-        g.strokeStyle = kind === 'cracked' && i % 2 ? 'rgba(110,190,255,0.75)' : kind === 'bronze' ? 'rgba(255,150,50,0.55)' : 'rgba(10,8,6,0.6)';
+      g.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        g.strokeStyle = kind === 'cracked' && i === 1 ? 'rgba(110,190,255,0.45)' : kind === 'bronze' ? 'rgba(255,150,50,0.45)' : 'rgba(10,8,6,0.55)';
         g.beginPath(); let x = r() * W, y = 0; g.moveTo(x, y); while (y < H) { y += 14; x += (r() - 0.5) * 26; g.lineTo(x, y); } g.stroke();
       }
     } else if (kind === 'glass' || kind === 'void') {

@@ -41,7 +41,8 @@ function waterTexOf([a, b, glint]) {
 /** Flickering fires (two nested cone layers, instanced): list of [x, y, z, size]. `colors` = [outer, core]. */
 function fires(C, list, colors = ['#ff7a20', '#ffe080'], halo = true) {
   if (!list.length) return;
-  const [m1, m2] = colors.map(c => new THREE.MeshBasicMaterial({ color: c, fog: true }));
+  // additive, see-through layers: a fire reads as light, not as a solid yellow cone
+  const [m1, m2] = colors.map((c, i) => new THREE.MeshBasicMaterial({ color: c, fog: true, transparent: true, opacity: i ? 0.95 : 0.7, blending: THREE.AdditiveBlending, depthWrite: false }));
   C.disposables.push(m1, m2);
   const a = new THREE.InstancedMesh(prim('cone', 6), m1, list.length), b = new THREE.InstancedMesh(prim('cone', 6), m2, list.length);
   a.frustumCulled = b.frustumCulled = false; C.group.add(a, b);
@@ -50,7 +51,8 @@ function fires(C, list, colors = ['#ff7a20', '#ffe080'], halo = true) {
   C.updates.push((dt, t) => {
     list.forEach(([x, y, z, s], i) => {
       const f = 0.8 + Math.sin(t * 11 + i * 1.7) * 0.15 + Math.sin(t * 23 + i) * 0.1;
-      P.set(x, y + 0.45 * s * f, z); S.set(0.42 * s, 0.95 * s * f, 0.42 * s); M.compose(P, Q, S); a.setMatrixAt(i, M);
+      const w = 1 + Math.sin(t * 17 + i * 3.1) * 0.12;
+      P.set(x, y + 0.45 * s * f, z); S.set(0.42 * s * w, 0.95 * s * f, 0.42 * s / w); M.compose(P, Q, S); a.setMatrixAt(i, M);
       P.set(x, y + 0.28 * s * f, z + 0.04); S.set(0.22 * s, 0.55 * s * f, 0.22 * s); M.compose(P, Q, S); b.setMatrixAt(i, M);
     });
     a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = true;
@@ -190,19 +192,21 @@ function underway(C) {
   K.scatter(C, C.x0 - 30, C.x1 + 30, 3.2, x => K.rock(C, near, x, -1, -11 - rand() * 4, 3 + rand() * 2.5, rand() < 0.5 ? '#3a3844' : '#32303c'));
   K.scatter(C, C.x0 - 30, C.x1 + 30, 6, x => K.rock(C, far, x, 4, -14 - rand() * 6, 5 + rand() * 3, '#2a2834'));
   K.scatter(C, C.x0, C.x1, 2.4, x => K.cone(near, x, 8 + rand() * 3, -5 - rand() * 7, 0.3 + rand() * 0.4, 1.5 + rand() * 2.5, '#3e3c48', 5, { rx: Math.PI }));
-  // the ribs: an old wyrm's skeleton lying along the cave, each rib curving up and over toward the street
-  for (let x = C.x0 + 6; x < C.x1; x += 4.2) {
-    for (const s of [1]) near.add(prim('horn'), { x, y: -0.6, z: -9.5, sx: 1.6, sy: 9 + Math.sin(x * 0.07) * 1.5, sz: 1.6, rx: 0.42, ry: -Math.PI / 2 * s }, '#cfc3a6', { jitter: 0.05, rand });
-  }
-  K.cyl(near, (C.x0 + C.x1) / 2, -0.2, -9.8, 0.7, C.x1 - C.x0, '#bfb398', 10, { rz: Math.PI / 2 });         // its spine
+  // the ribs: an older wyrm's skeleton lying along the cave — its ribs arch over the back of the cave from its spine
+  const ribG = new THREE.TorusGeometry(1, 0.05, 6, 18, Math.PI);
+  for (let x = C.x0 + 6; x < C.x1; x += 3.6) { const r = 5.2 + Math.sin(x * 0.07) * 0.6; near.add(ribG, { x, y: -0.4, z: -10, sx: r, sy: r, sz: r * 1.3, ry: Math.PI / 2 }, '#d0c4a6', { jitter: 0.05, rand }); }
+  K.cyl(near, (C.x0 + C.x1) / 2, 5, -10, 0.55, C.x1 - C.x0, '#bfb398', 10, { rz: Math.PI / 2 });              // its spine along the top
   K.scatter(C, C.x0, C.x1, 21, x => { K.ball(near, x, 0.8, -8.6, 1.3, '#d0c4a8', 1.6, 0.9, 1.1); K.ball(near, x + 0.8, 1.0, -7.7, 0.35, '#1a1414'); });   // older skulls
-  // roots glowing blue down the walls and across the floor
-  K.scatter(C, C.x0, C.x1, 1.8, x => {
-    const z = -4 - rand() * 4, h = 3 + rand() * 6;
-    K.cyl(glow, x, 0, z, 0.05 + rand() * 0.04, h, '#5ac8ff', 5, { rz: (rand() - 0.5) * 0.6, rx: (rand() - 0.5) * 0.3 });
-    if (rand() < 0.35) C.halos.push([x, h * 0.6, z + 0.3, '#5ab8ff', 1.8]);
+  // roots creeping down the cave wall in wandering lines, glowing a soft blue where they are thin
+  K.scatter(C, C.x0, C.x1, 2.2, x => {
+    const z = -6.5 - rand() * 2.5; let px = x, py = 7 + rand() * 4, a = Math.PI + (rand() - 0.5) * 0.5;
+    for (let k = 0; k < 8 && py > 0; k++) {
+      const len = 0.7 + rand() * 0.6, nx = px + Math.sin(a) * len * 0.6, ny = py - len;
+      K.cyl(k > 4 ? glow : near, (px + nx) / 2, (py + ny) / 2 - len / 2, z, 0.08 - k * 0.006, len, k > 4 ? '#4aa8e8' : '#2a3a4a', 5, { rz: Math.atan2(-(nx - px), ny - py) });
+      px = nx; py = ny; a += (rand() - 0.5) * 0.9;
+    }
+    if (rand() < 0.4) C.halos.push([px, Math.max(0.4, py), z + 0.4, '#4aa8e8', 1.4]);
   });
-  K.scatter(C, C.x0, C.x1, 6, x => K.cyl(glow, x, 0.02, RH + 0.6 + rand(), 0.06, 2.6, '#6ad0ff', 5, { rz: Math.PI / 2 + (rand() - 0.5) * 0.5, ry: rand() * 3 }));
   K.scatter(C, C.x0, C.x1, 2.8, x => K.rock(C, near, x, 0, 3.6 + rand() * 2, 0.35, '#3a3844'));
   particles(C, { n: 110, color: '#8ad8ff', size: 0.16, area: { x0: C.x0, x1: C.x1, y0: 0.2, y1: 6, z0: -8, z1: 2 }, rise: 0.25, life: 8, additive: true, opacity: 0.8, sway: 1.2 });
   mistBands(C, '#3a6a9a', [[-6, 1, 0.18], [-12, 2, 0.25]]);
@@ -222,8 +226,8 @@ function lake(C) {
   const mirror = new Batch(64), Cm = { ...C, near: mirror, buildings: [] };
   let x = C.x0 + 4, i = 0;
   while (x < C.x1 + 20) {
-    const z = -8 - rand() * 12;
-    if (i % 3 === 2) { const h = 6 + rand() * 2.5; for (const B of [C, Cm]) bellTower(B, x, z, { h, y0: -2.6, stone: '#7a7e8a', roofC: '#2e3442', bellC: '#c8a050' }); }
+    const z = -9 - rand() * 12;
+    if (i % 3 === 2) { const h = 3 + rand() * 1.6; for (const B of [C, Cm]) bellTower(B, x, z, { h, y0: -2.6, stone: '#7a7e8a', roofC: '#2e3442', bellC: '#c8a050' }); }
     else {
       const w = 3.6 + rand() * 2, top = 0.3 + rand() * 1.1, d = 3.4, wc = rand() < 0.5 ? '#6a6e74' : '#5e6268';
       for (const B of [C, Cm]) {
@@ -245,7 +249,7 @@ function lake(C) {
   // reeds and lily pads at the boardwalk's edges, mist on the water
   K.scatter(C, C.x0, C.x1, 1.4, xx => { const z = (rand() < 0.5 ? -1 : 1) * (RH + 0.9 + rand() * 1.5); for (let k = 0; k < 4; k++) K.cone(near, xx + (rand() - 0.5) * 0.5, -0.6, z, 0.05, 0.9 + rand() * 0.7, '#3a5040', 3, { rz: (rand() - 0.5) * 0.4 }); });
   K.scatter(C, C.x0, C.x1, 2.2, xx => K.cyl(near, xx, -0.59, RH + 1.2 + rand() * 2, 0.35, 0.02, '#3a6a4a', 8));
-  mistBands(C, '#c8d8f0', [[-5, -0.2, 0.3, 3], [-12, 0.2, 0.35, 4], [-22, 0.6, 0.4, 5]]);
+  mistBands(C, '#c8d8f0', [[-6, -0.3, 0.16, 2], [-16, 0, 0.2, 3]]);
   K.scatter(C, C.x0 - 80, C.x1 + 80, 26, xx => K.hill(C, C.far, xx, -110 - rand() * 40, 40 + rand() * 20, 7 + rand() * 6, '#1a2234'));
   C.ridge = null;
   env(C, [[0, '#04081a'], [0.55, '#14203e'], [0.85, '#2e3e64'], [1, '#4a5a80']], { fog: ['#2a3858', 25, 220], hemi: ['#9ab0e8', '#1e2434', 1.05], sun: ['#c8d4ff', 1.6], sunDir: [0.2, 0.8, 0.5], lamp: ['#ffd890', 4], exposure: 1.3 });
@@ -370,11 +374,14 @@ function capital(C) {
     x += w + 0.2; i++;
   }
   // the roots: up through the cobbles and the curb, glowing in their cracks
-  K.scatter(C, C.x0, C.x1, 7, xx => {
-    const z = -3.4 - rand() * 0.6, s = 1 + rand() * 1.5;
-    near.add(prim('horn'), { x: xx, y: -0.3, z, sx: 0.8 * s, sy: 3.5 * s, sz: 0.8 * s, ry: rand() * 6 }, '#3a2a22', { jitter: 0.06, rand });
-    K.cyl(glow, xx, 0, z + 0.3, 0.04, 2 * s, '#6ac8ff', 4, { rz: (rand() - 0.5) * 0.8 }); C.halos.push([xx, 0.8, z + 0.5, '#5ab8ff', 1.6]);
+  const loopG = new THREE.TorusGeometry(1, 0.16, 6, 12, Math.PI);
+  K.scatter(C, C.x0, C.x1, 5.5, xx => {
+    const z = -3.3 - rand() * 0.5, r = 0.5 + rand() * 0.7;
+    near.add(loopG, { x: xx, y: -0.15, z, sx: r, sy: r * 0.8, sz: r, ry: rand() * 0.8 - 0.4 }, '#5a3a26', { jitter: 0.06, rand });   // a root loop heaving up out of the curb
+    near.add(loopG, { x: xx + r * 1.6, y: -0.2, z: z + 0.2, sx: r * 0.6, sy: r * 0.5, sz: r * 0.6, ry: rand() }, '#4a3020');
+    K.cyl(glow, xx, 0.01, z + 0.5, 0.03, 1.4, '#6ac8ff', 4, { rz: Math.PI / 2, ry: rand() * 0.6 - 0.3 }); C.halos.push([xx, 0.5, z + 0.6, '#5ab8ff', 1.3]);
   });
+  K.scatter(C, C.x0, C.x1, 11, xx => { let px = xx, py = 0; for (let k = 0; k < 7; k++) { const nx = px + (rand() - 0.5) * 0.5, ny = py + 0.6; K.cyl(near, (px + nx) / 2, py, -4.3, 0.09, 0.62, '#4a3020', 5, { rz: -Math.atan2(nx - px, 0.6) }); px = nx; py = ny; } });   // roots climbing the house fronts
   K.scatter(C, C.x0, C.x1, 14, xx => K.lampPost(C, xx, -3.6, '#ffc060', '#1e2028', 3));
   K.scatter(C, C.x0, C.x1, 5, xx => K.rock(C, near, xx, 0, 3.8 + rand() * 1.5, 0.3, '#5a5a62'));
   // the palace far off, lit, and the city's roofs between
@@ -419,6 +426,7 @@ function sky(C) {
   C.disposables.push(cm, cm2);
   const cb = new Batch(80);
   for (let x = C.x0 - 120; x < C.x1 + 120; x += 9) cb.add(prim('sphere', 10, 6), { x, y: -14 + rand() * 4, z: -30 - rand() * 120, sx: 16 + rand() * 10, sy: 4 + rand() * 3, sz: 12 }, rand() < 0.5 ? '#f4ece4' : '#e4dcd8');
+  for (let x = C.x0 - 60; x < C.x1 + 60; x += 7) cb.add(prim('sphere', 10, 6), { x, y: -9 + rand() * 3, z: 10 + rand() * 30, sx: 12 + rand() * 8, sy: 3 + rand() * 2, sz: 9 }, rand() < 0.5 ? '#f8f0e8' : '#ece4e0');   // and below her, in front
   C.group.add(cb.build(cm));
   const puffs = [];
   for (let k = 0; k < (C.low ? 10 : 24); k++) { const p = new THREE.Mesh(prim('sphere', 10, 6), cm2); p.scale.set(6 + rand() * 6, 1.6 + rand() * 1.5, 4); p.userData = { x: rand() * 120 - 60, y: -6 + rand() * 18, z: (rand() < 0.4 ? 1 : -1) * (12 + rand() * 30), s: 14 + rand() * 18 }; C.group.add(p); puffs.push(p); }
@@ -572,11 +580,13 @@ function belltower(C) {
 function siege(C) {
   const { near, far, rand } = C;
   K.streetBase(C, { road: 'dirt', curb: '#6a5a44', backGround: '#5a6a3a', frontGround: '#5e6e3c', ground: 'grass' });
-  K.box(near, (C.x0 + C.x1) / 2, -K.SINK, -16, C.x1 - C.x0 + 60, 11 + K.SINK, 3, '#a8a090', { jitter: 0.03, rand });
-  for (let x = C.x0 - 30; x < C.x1 + 30; x += 1.8) K.box(near, x, 11, -14.6, 1, 1, 0.8, '#a09888');
+  // the city wall, set back so its battlements and towers show against the sky
+  K.box(near, (C.x0 + C.x1) / 2, -K.SINK, -26, C.x1 - C.x0 + 80, 8 + K.SINK, 3, '#948c7c', { jitter: 0.03, rand });
+  for (let y = 1; y < 8; y += 1) K.box(near, (C.x0 + C.x1) / 2, y, -24.48, C.x1 - C.x0 + 80, 0.05, 0.05, '#7a7262');
+  for (let x = C.x0 - 40; x < C.x1 + 40; x += 1.8) K.box(near, x, 8, -24.8, 1, 1, 0.8, '#8a8272');
   const green = [];
-  K.scatter(C, C.x0, C.x1, 22, x => { const t = K.cyl(near, x, -K.SINK, -15, 3, 14 + K.SINK, '#b0a898', 12); K.building(C, 'wall tower', t, K.cone(near, x, 14, -15, 3.6, 5, '#3a4a8a', 12)); if (rand() < 0.5) green.push([x + 1, 9, -12.5, 1.6]); });
-  const gx = C.L * 0.5; near.add(prim('arch'), { x: gx, y: 0, z: -14.4, sx: 6, sy: 8, sz: 2 }, '#8a8070');
+  K.scatter(C, C.x0, C.x1, 22, x => { const t = K.cyl(near, x, -K.SINK, -25, 2.6, 11 + K.SINK, '#a09888', 12); K.building(C, 'wall tower', t, K.cone(near, x, 11, -25, 3.1, 4.5, '#3a4a8a', 12)); if (rand() < 0.5) green.push([x + 1, 7, -22.4, 1.6]); });
+  const gx = C.L * 0.5; near.add(prim('arch'), { x: gx, y: 0, z: -24.4, sx: 6, sy: 7, sz: 2 }, '#6a6254');
   // the Order's camp: trebuchets, tents, stakes; green fire in the grass and on the wall
   K.scatter(C, C.x0 + 6, C.x1, 26, x => {
     const z = -7.5;
@@ -642,7 +652,7 @@ function lanternvoid(C) {
   C.updates.push((dt, t) => { for (const g of items) { const u = g.userData; g.position.set(u.x + Math.sin(t * 0.2 + u.r) * 2, u.y + Math.sin(t * u.s + u.r) * 0.8, u.z); g.rotation.set(t * 0.1 * u.s, t * 0.2 + u.r, Math.sin(t * 0.3 + u.r) * 0.4); } });
   // the wick: a great black cord at the end with the flame on it
   const wx = C.L - 16;
-  K.cyl(near, wx, -0.1, -7, 1.2, 9, '#141414', 10); fires(C, [[wx, 9, -7, 4]], ['#3aff6a', '#f0fff0']); pulseGlow(C, wx, 11, -6.5, '#5aff7a', 16, { rate: 0.8, depth: 0.25 });
+  K.cyl(near, wx, -0.1, -16, 0.9, 10, '#141414', 10); fires(C, [[wx, 10, -16, 4]], ['#3aff6a', '#f0fff0']); pulseGlow(C, wx, 12, -15.5, '#5aff7a', 16, { rate: 0.8, depth: 0.25 });
   particles(C, { n: 140, color: '#7aff9a', size: 0.2, area: { x0: C.x0, x1: C.x1, y0: 0, y1: 8, z0: -14, z1: 4 }, rise: 1.2, life: 6, additive: true, opacity: 0.8, sway: 1.2 });
   C.ridge = null;
   env(C, [[0, '#010402'], [0.5, '#041a0a'], [0.85, '#0e4a1e'], [1, '#1e8a3a']], { fog: ['#06200e', 18, 160], hemi: ['#9affb0', '#041008', 1.2], sun: ['#c8ffd0', 1.6], sunDir: [-0.2, 0.9, 0.5], lamp: ['#3aff6a', 8], exposure: 1.45 });
@@ -677,7 +687,7 @@ function abbey_wraith(C) {
   particles(C, { n: 90, color: '#7affa0', size: 0.3, area: { x0: C.x0, x1: C.x1, y0: 0.4, y1: 5, z0: -8, z1: 3 }, rise: 0.3, life: 7, additive: true, opacity: 0.8, sway: 1.6 });
   mistBands(C, '#7affa0', [[-5.5, 0.6, 0.2, 3], [-11, 1.4, 0.28, 5]]);
   C.ridge = null;
-  C.env = { ...C.env, sky: skyTex([[0, '#010402'], [0.5, '#06140c'], [0.85, '#123a22'], [1, '#1e5a32']]), fog: ['#0a2414', 18, 150], hemi: ['#9affc0', '#10140e', 1.0], sun: ['#b8ffd0', 1.3], lamp: ['#7affa0', 10], exposure: 1.45 };
+  C.env = { ...C.env, sky: skyTex([[0, '#010402'], [0.5, '#06140c'], [0.85, '#123a22'], [1, '#1e5a32']]), fog: ['#0a2414', 18, 150], hemi: ['#7ad8a0', '#0a100c', 0.85], sun: ['#9ae8b8', 0.9], lamp: ['#7affa0', 10], exposure: 1.05 };
 }
 
 /** THE BURNING CROWN: Crownhollow on fire — the horn spires blackened, fires along the crown's ridges, smoke and embers,

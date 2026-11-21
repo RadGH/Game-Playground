@@ -140,7 +140,7 @@ for (const view of Object.keys(part && part !== 'acts' ? {} : contexts)) {
   for (const c of ACTS) if (!onlyCh || onlyCh === c.id) jobs.push(async () => (await demo(view, `act-${c.id}`, `ch=${c.id}&n=2&skip=9`, 3000)).close());
   for (const b of BIG) {
     const c = ACTS.find(x => x.sections.some(sec => sec.boss === b)); if (!c || (onlyCh && onlyCh !== c.id)) continue;
-    jobs.push(async () => (await demo(view, `big-${b}`, `ch=${c.id}&n=2&sec=${c.sections.findIndex(sec => sec.boss === b)}&skip=7`, 5000)).close());
+    jobs.push(async () => (await demo(view, `big-${b}`, `ch=${c.id}&n=2&sec=${c.sections.findIndex(sec => sec.boss === b)}&skip=13`, 5000)).close());   // 13 s: the boss has walked in and is fighting
   }
 }
 for (const view of Object.keys(gameContexts)) {

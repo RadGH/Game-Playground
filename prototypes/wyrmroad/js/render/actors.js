@@ -211,13 +211,58 @@ async function buildCreature(spec, { low, outline = true, render = null } = {}) 
     dispose() { for (const m of mats) m.dispose(); aura?.dispose(); c.dispose(); },
   };
 }
+/**
+ * THE UNDERMAW'S HAND (owner brief: "a giant root hand out of the water"): a forearm of twisted root rising out of the
+ * lake, a palm, four fingers and a thumb of three knuckles each, rootlets hanging, and pale-blue knots at the fingertips
+ * (its weak points glow when it is down to be hit). Made of a few cylinders and spheres with its own little rig: it
+ * sways at rest, curls its fingers when it talks, and slams forward (the whole arm pitches down toward the street).
+ */
+function buildRootHand() {
+  const bark = new THREE.MeshToonMaterial({ color: '#4a3a2e' }), dark = new THREE.MeshToonMaterial({ color: '#2e241c' }), tip = new THREE.MeshToonMaterial({ color: '#9ad8ff', emissive: '#5ab8ff', emissiveIntensity: 0.6 });
+  const mats = [bark, dark, tip];
+  const root = new THREE.Group(), arm = new THREE.Group(); root.add(arm);
+  const seg = (parent, r0, r1, len, m = bark) => { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, 7), m); c.position.y = len / 2; c.castShadow = true; g.add(c); parent.add(g); return { g, len }; };
+  const fore = seg(arm, 0.75, 0.55, 5.2); fore.g.position.y = -1.6;
+  for (let i = 0; i < 9; i++) { const k = new THREE.Mesh(new THREE.SphereGeometry(0.22 + Math.random() * 0.15, 6, 4), dark); const a = i * 1.7; k.position.set(Math.cos(a) * 0.6, 0.4 + i * 0.55, Math.sin(a) * 0.6); fore.g.add(k); }
+  const palm = new THREE.Group(); palm.position.y = fore.len; fore.g.add(palm);
+  const pm = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), bark); pm.scale.set(1.15, 0.9, 0.5); pm.position.y = 0.6; pm.castShadow = true; palm.add(pm);
+  const fingers = [];
+  for (let f = 0; f < 5; f++) {
+    const thumb = f === 4, base = new THREE.Group();
+    base.position.set(thumb ? -1.05 : -0.75 + f * 0.5, thumb ? 0.4 : 1.35, 0.05); base.rotation.z = thumb ? 0.9 : (f - 1.5) * -0.12; palm.add(base);
+    let parent = base; const knuckles = [];
+    for (let k = 0; k < 3; k++) { const L = (thumb ? 0.55 : 0.75) * (1 - k * 0.15); const s = seg(parent, 0.22 - k * 0.04, 0.18 - k * 0.04, L); s.g.position.y = k ? parent.userData.len : 0; s.g.userData.len = L; knuckles.push(s.g); parent = s.g; }
+    const t = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), tip); t.position.y = parent.userData.len; parent.add(t);
+    fingers.push(knuckles);
+  }
+  for (let i = 0; i < 7; i++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.05, 1 + Math.random(), 4), dark); r.position.set((Math.random() - 0.5) * 1.6, 0.2, (Math.random() - 0.5) * 0.4); r.rotation.z = (Math.random() - 0.5) * 0.5; palm.add(r); }
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root);
+  let cur = 'idle', t = 0, slam = 0, slamDur = 0.8;
+  return {
+    obj: root, kind: 'creature', h: box.max.y, mats, front: Math.max(box.max.z, 1.5),
+    get anim() { return cur; },
+    play(name, { dur = 0 } = {}) { cur = name === 'dead' ? 'dead' : name === 'talk' || name === 'hit' ? 'talk' : 'attack'; if (cur === 'attack') { slam = 0.0001; slamDur = dur || 0.8; } },
+    loop(name) { if (cur !== 'attack' || slam <= 0) cur = name === 'dead' ? 'dead' : 'idle'; },
+    update(dt) {
+      t += dt;
+      let pitch = Math.sin(t * 0.7) * 0.06, curl = 0.25 + Math.sin(t * 1.1) * 0.08;
+      if (slam > 0) { slam += dt; const k = Math.min(1, slam / slamDur), u = k < 0.45 ? -0.3 * (k / 0.45) : k < 0.6 ? -0.3 + 1.3 * ((k - 0.45) / 0.15) : 1 - (k - 0.6) / 0.4; pitch = u; curl = k < 0.5 ? 0.1 : 0.7; if (k >= 1) slam = 0; }
+      if (cur === 'talk') curl = 0.3 + Math.abs(Math.sin(t * 5)) * 0.5;
+      if (cur === 'dead') { pitch = Math.min(1.3, (arm.rotation.x || 0) + dt * 0.8); curl = 0.9; }
+      arm.rotation.x = pitch; arm.rotation.z = Math.sin(t * 0.5) * 0.05;
+      fingers.forEach((kn, f) => kn.forEach((g, k) => { g.rotation.x = curl * (k ? 0.9 : 0.5) + Math.sin(t * 1.3 + f) * 0.04; }));
+    },
+    dispose() { for (const m of mats) m.dispose(); root.traverse(o => o.geometry?.dispose()); },
+  };
+}
 function flameAura(group, box, color) {
   const m = new THREE.SpriteMaterial({ map: glowTex(), color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.6 });
-  const n = 14, list = [], H = box.max.y - box.min.y, Wd = Math.max(box.max.x - box.min.x, 0.5);
+  const n = 24, list = [], H = box.max.y - box.min.y, Wd = Math.max(box.max.x - box.min.x, 0.5);
   for (let i = 0; i < n; i++) { const sp = new THREE.Sprite(m); sp.userData = { x: (Math.random() - 0.5) * Wd * 0.7, z: (Math.random() - 0.5) * Wd * 0.4, y0: box.min.y + Math.random() * H * 0.6, p: Math.random() }; group.add(sp); list.push(sp); }
   let t = 0;
   return {
-    update(dt) { t += dt; for (const sp of list) { const u = sp.userData, k = (t * 0.6 + u.p) % 1; sp.position.set(u.x * (1 - k * 0.5), u.y0 + k * H * 0.7, u.z); sp.scale.setScalar(H * 0.3 * (1 - k) + 0.05); } },
+    update(dt) { t += dt; for (const sp of list) { const u = sp.userData, k = (t * 0.6 + u.p) % 1; sp.position.set(u.x * (1 - k * 0.5), u.y0 + k * H * 0.7, u.z); sp.scale.setScalar(H * 0.42 * (1 - k) + 0.05); } },
     dispose() { m.dispose(); },
   };
 }
@@ -260,13 +305,14 @@ function applyHints(body, r) {
     if (m.side === THREE.BackSide) continue;
     if (r.pale) m.color.lerp(new THREE.Color('#dcdcd2'), 0.42);
     if (r.wet) { m.color.multiplyScalar(0.78); if (m.roughness != null) m.roughness = Math.min(m.roughness, 0.38); }
-    if (tint) { m.color.lerp(tint, r.ghost ? 0.55 : 0.3); if (m.emissive) { m.emissive.copy(tint); m.emissiveIntensity = r.ghost ? 0.45 : 0.18; } }
+    const flame = r.big === 'flame_ghost';
+    if (tint) { m.color.lerp(tint, r.ghost || flame ? 0.6 : 0.3); if (m.emissive) { m.emissive.copy(tint); m.emissiveIntensity = flame ? 0.65 : r.ghost ? 0.45 : 0.18; } }
     if (r.veins && m.emissive && !tint) { m.emissive.set(r.veins); m.emissiveIntensity = 0.22; }
     if (glass && m.emissive) { m.color.lerp(glass, 0.25); m.emissive.copy(glass); m.emissiveIntensity = 0.3; }
     if (m.emissive) { m.userData.baseEmissive = m.emissive.clone(); m.userData.baseEI = m.emissiveIntensity; }
     m.userData.baseColor = m.color.clone();
   }
-  body.alpha = r.ghost ? 0.6 : r.glass ? 0.88 : 1;
+  body.alpha = r.ghost ? 0.6 : r.big === 'flame_ghost' ? 0.82 : r.glass ? 0.88 : 1;
 }
 
 // ------------------------------------------------------------------------------------------------ the cast
@@ -296,6 +342,7 @@ export function createActors({ scene, data, quality = 'high' }) {
     if (e.lookDirect) return { key: 'n' + lookKey(e.lookDirect), make: () => buildChibi(e.lookDirect, { low, outline: !low }) };
     const def = data.enemies.foes[e.kind] || data.enemies.bosses[e.kind];
     if (!def) return null;
+    if (def.render?.big === 'maw_hand') return { key: 'roothand', make: async () => buildRootHand(), height: def.height };
     if (def.body === 'creature') return { key: 'c' + lookKey(def.look) + (def.render?.big || ''), make: () => buildCreature(def.look, { low, outline: !low, render: def.render }), height: def.height };
     return { key: 'f' + lookKey(def.look), make: () => buildChibi(def.look, { low, outline: !low }), height: def.height };
   }

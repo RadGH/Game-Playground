@@ -170,7 +170,10 @@ function streetBase(C, o) {
   }
 }
 /** Repeat along the road at ~`step` metres; low quality spaces decoration out (fewer props, fewer draw-time triangles). */
-function scatter(C, x0, x1, step, f) { const k = C.low ? 1.6 : 1; for (let x = x0; x < x1; x += step * k * (0.6 + C.rand() * 0.8)) f(x); }
+function scatter(C, x0, x1, step, f) {
+  const k = C.low ? 1.6 : 1;
+  for (let x = x0; x < x1; x += step * k * (0.6 + C.rand() * 0.8)) if (!C.gap || x < C.gap[0] - 2 || x > C.gap[1] + 2) f(x);   // nothing stands in the river (rule 25)
+}
 
 /**
  * The SIGNATURE: the stone wyrm's spine along the horizon — one long, continuous stone back (a half-tube whose height
@@ -251,6 +254,7 @@ function village(C) {
   const { near, far, glow, rand, L } = C;
   const bx = L - 14, bw = 9;          // the mill bridge: the river crosses under the road here
   streetBase(C, { road: 'cobble', curb: '#8a7e70', backGround: '#6a8a4a', frontGround: '#6a9048', ground: 'grass', gap: [bx - bw / 2 + 0.45, bx + bw / 2 - 0.45] });
+  C.gap = [bx - bw / 2, bx + bw / 2];
   const walls = ['#e8dcc0', '#d8c8a4', '#eadfcf', '#cfc0a0', '#e2d2b8'], roofs = ['#8a4a32', '#6a4a3a', '#a85a3a', '#7a5a3a', '#5a4a3e'];
   // the square at the start: bell tower with an EMPTY bell frame, and the bell-stone plinth with nothing on it
   const tx = 3, tz = -9;
@@ -300,7 +304,7 @@ function village(C) {
     box(near, bx + s * (bw / 2), -1.2, 20, 0.9, 1.25, 30, '#7a7264');
   }
   // cut the green ground away over the river with a dark channel
-  box(near, bx, -1.4, -40, bw - 1.2, 1.3, 75, '#3a4a58'); box(near, bx, -1.4, 22, bw - 1.2, 1.3, 36, '#3a4a58');
+  box(near, bx, -1.8, -40, bw - 1.2, 1.1, 75, '#2a3a48'); box(near, bx, -1.8, 22, bw - 1.2, 1.1, 36, '#2a3a48');   // river bed, under the water
   // parapets of the bridge (front one low so it never hides a fighter's feet)
   for (let k = 0; k < 9; k++) { box(near, bx - bw / 2 + 0.5 + k * (bw - 1) / 8, 0, -ROAD_HALF - 0.45, (bw - 1) / 8 - 0.06, 0.95, 0.5, '#a8a090', { jitter: 0.06, rand }); box(near, bx - bw / 2 + 0.5 + k * (bw - 1) / 8, 0, ROAD_HALF + 0.42, (bw - 1) / 8 - 0.06, 0.45, 0.45, '#a8a090', { jitter: 0.06, rand }); }
   // mill house upstream with a turning wheel
@@ -316,6 +320,7 @@ function village(C) {
   // beyond the gardens: crop fields, hedges, trees, hills
   for (let k = 0; k < 14; k++) {
     const fx = C.x0 + k * ((C.x1 - C.x0) / 14), fw = (C.x1 - C.x0) / 14 - 1.2, fz = -26 - (k % 3) * 6;
+    if (fx + fw / 2 > C.gap[0] - 1 && fx - fw / 2 < C.gap[1] + 1) continue;     // the river runs through here
     const cols = [['#7a944a', '#86a052'], ['#b8a452', '#c4b060'], ['#62843e', '#6e9046']][k % 3];
     for (let r = 0; r < 6; r++) box(far, fx, -0.05, fz + r * 1.5, fw, 0.12, 0.9, cols[r % 2]);
     for (let hx = fx - fw / 2; hx < fx + fw / 2; hx += 1.3) ball(far, hx, 0.35, fz + 9.2, 0.75, '#4a6a30', 1.1, 0.8, 0.8);

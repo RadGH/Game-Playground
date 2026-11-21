@@ -13,7 +13,7 @@ const OUT = new URL('./shots/render/', import.meta.url).pathname; mkdirSync(OUT,
 const DEMO = `${BASE}/prototypes/wyrmroad/tests/render-demo.html`;
 // [chapter, seconds simulated before drawing (lands in the first fights), heroes]
 const CHAPTERS = [['millbrook', 9, 2], ['thornwood', 9, 3], ['saltmere', 9, 2], ['greyspire', 9, 3], ['spine', 9, 2], ['crownhollow', 9, 4]];
-const SPECIAL = [['boss-grell', 'ch=millbrook&n=2&sec=4&skip=5'], ['boss-golem', 'ch=greyspire&n=3&sec=4&skip=13'], ['boss-lamplord', 'ch=crownhollow&n=4&sec=4&skip=7'],
+const SPECIAL = [['boss-grell', 'ch=millbrook&n=2&sec=4&skip=9'], ['boss-golem', 'ch=greyspire&n=3&sec=5&skip=8'], ['boss-lamplord', 'ch=crownhollow&n=4&sec=4&skip=7'],
   ['revive-and-pitchfork', 'ch=millbrook&n=3&skip=8&out=1&pickup=pitchfork&pause=1'], ['scenic-crownhollow', 'ch=crownhollow&scenic=1']];
 const VIEWS = { desktop: { width: 1280, height: 720 }, phone: { width: 402, height: 780, mobile: true } };
 

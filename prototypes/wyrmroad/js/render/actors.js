@@ -264,6 +264,7 @@ export function createActors({ scene, data, quality = 'high' }) {
 
   // ---------------------------------------------------------------------------------------------- per-frame
   const tmpC = new THREE.Color();
+  let frameNo = 0, crowd = false;   // the view never writes to G
   function loopFor(a, e, G, speed) {
     switch (e.state) {
       case 'dash': return ['run', 1.5];
@@ -332,7 +333,11 @@ export function createActors({ scene, data, quality = 'high' }) {
     a.pivot.rotation.x = spin;
     a.pivot.rotation.z = 0;
     a.holder.rotation.x = a.lean;
-    if (body) body.update(e.freezeT > 0 ? 0 : dt);
+    // crowd throttle: with many Chibis on screen, foes that are only idling or walking animate on alternate frames
+    // (twice the step) — heroes, and anyone striking, hurt or falling, every frame
+    a.animAcc = (a.animAcc || 0) + (e.freezeT > 0 ? 0 : dt);
+    const busy = a.hero || a.shotT > 0 || lying || st === 'hurt' || st === 'held' || a.flash > 0;
+    if (body && (busy || !crowd || ((a.id + frameNo) & 1) === 0)) { body.update(a.animAcc); a.animAcc = 0; }
 
     // blob shadow shrinks with height; hero ring
     const hs = Math.max(0.35, 1 - y * 0.35), bw = (a.body?.kind === 'creature' ? 1.1 : 0.8) * Math.max(0.8, a.height / 1.7);
@@ -403,6 +408,9 @@ export function createActors({ scene, data, quality = 'high' }) {
   return {
     root, actors,
     sync(G, alpha, dt) {
+      frameNo++;
+      let chibis = 0; for (const x of actors.values()) if (x.body?.kind === 'chibi') chibis++;
+      crowd = chibis > 8;
       const seen = new Set();
       for (const e of G.heroes) { seen.add(e.id); syncOne(actors.get(e.id) || makeActor(e, G), e, G, alpha, dt); }
       for (const e of G.foes) { seen.add(e.id); syncOne(actors.get(e.id) || makeActor(e, G), e, G, alpha, dt); }

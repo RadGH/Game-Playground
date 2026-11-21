@@ -24,7 +24,7 @@ const STAGE_AT = {
   forest: { start: 24, end: -18 }, docks: { start: 30, end: -20 }, abbey: { start: 26, end: -18 },
   spine: { start: 28, end: -20 }, crown: { start: 22, end: -16 },          // crown's end: below the last chain
   // Acts II/III: the end is where the boss stood; a set piece sits just behind it (the Great Bell, the wick, the mill)
-  belltower: { start: 20, end: -23 }, lanternvoid: { start: 18, end: -21 }, ashfall: { start: 18, end: -20 }, crown_burning: { start: 22, end: -16 },
+  belltower: { start: 20, end: -13 }, lanternvoid: { start: 18, end: -21 }, ashfall: { start: 18, end: -20 }, crown_burning: { start: 22, end: -16 },
 };
 const WALK = 1.7, ENTER_FROM = 4.8;
 const MOODS = new Set(['neutral', 'happy', 'sad', 'angry', 'surprised', 'afraid']);
@@ -228,7 +228,7 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
       else if (!sa && spk === 'voice' && resolve('hero')) frame([resolve('hero')], { tight: true });     // the lantern on the hero's belt speaks
       else if (!sa || camDir === 'sky') skyShot();
       else if (camDir === 'pullback') { wideShot(); if (shot.want) { const [px, py, pz] = shot.want.pos, [tx, ty, tz] = shot.want.target; shot.want = { pos: [px, py + 3.5, tz + (pz - tz) * 1.8], target: [tx, ty + 1.2, tz] }; shot.glide = 0.6; } }
-      else if (camDir === 'low') { frame([sa], { tight: true }); if (shot.want) { shot.want.pos[1] = 0.55; shot.want.target[1] = (sa.e.height || HERO_HEIGHT) * 0.85; } }
+      else if (camDir === 'low') { const t2 = sa.goal ? { ...sa, e: { ...sa.e, x: sa.goal.x, z: sa.goal.z } } : sa; frame([t2], { tight: 'mid', pad: 0.9 }); if (shot.want) { shot.want.pos[1] = 0.6; shot.want.target[1] = (sa.e.height || HERO_HEIGHT) * 0.7; } }
       else if (sa.giant) { const narrow = (view.size?.w || 16) / (view.size?.h || 9) < 1.05; frame(narrow || !to ? [sa] : [sa, to], { tight: narrow ? 'mid' : false }); }
       else if (camDir === 'wide') wideShot();
       else if (camDir && camDir !== 'speaker' && camDir !== 'two' && resolve(camDir)) frame([resolve(camDir)], { tight: true });
@@ -320,11 +320,13 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
     const p = a ? { x: a.e.x, y: a.e.y || 0, z: a.e.z } : { x: at, y: 0, z: Z0 };
     switch (name) {
       case 'bell': {
-        const b = view.marks?.bell || [p.x, 3, p.z];
+        // three strokes: the bell flashes and rings of sound spread out from it (facing the camera, faint); a street with
+        // no bell of its own (every bell in the land ringing) rings far off behind the stage, high up
+        const b = view.marks?.bell || [at + 2, 7, -30];
         for (let i = 0; i < 3; i++) fx.after(i * 1.3, () => {
-          fx.flash(b[0], b[1], b[2] + 1, '#fff0c0', 6, 0.35); view.shake(0.22);
-          for (let k = 0; k < 4; k++) fx.after(k * 0.12, () => fx.ring(b[0], b[2] + 3, 5 + k * 3, '#ffd36a', 1.4, { y: 0.1 + k * 0.4, opacity: 0.8 }));
-          fx.sparks(b[0], b[1], b[2] + 1, '#ffe8a0', 16, { speed: 4, up: 3, grav: 1, life: 1.2, size: 0.25 });
+          fx.flash(b[0], b[1], b[2] + 1, '#fff0c0', view.marks?.bell ? 6 : 10, 0.35); view.shake(view.marks?.bell ? 0.22 : 0.08);
+          for (let k = 0; k < 3; k++) fx.after(k * 0.15, () => fx.ring(b[0], b[2] + 0.5, 3 + k * 2.5, '#ffd36a', 1.6, { y: b[1], vertical: true, face: 0, opacity: 0.45 }));
+          if (view.marks?.bell) fx.sparks(b[0], b[1], b[2] + 1, '#ffe8a0', 16, { speed: 4, up: 3, grav: 1, life: 1.2, size: 0.25 });
         });
         break;
       }

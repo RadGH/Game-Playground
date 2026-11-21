@@ -256,6 +256,65 @@ function buildRootHand() {
     dispose() { for (const m of mats) m.dispose(); root.traverse(o => o.geometry?.dispose()); },
   };
 }
+/**
+ * THE UNDERMAW (brief: "ring of roots + eye + heart stages"): a ring of huge roots arching up out of the pit behind the
+ * street, an eye in the middle of the ring, a heart under it. Its parts come down to be hit in turn (sim `part`: root →
+ * eye → heart, one per phase): a root slams onto the street (the nearest root lashes forward), the eye drops low and
+ * stares, the heart swells and beats bright. The part being hit is lit (actors.js tint) and its own glow brightens.
+ */
+function buildUndermaw() {
+  const flesh = new THREE.MeshToonMaterial({ color: '#4a2a2e' }), dark = new THREE.MeshToonMaterial({ color: '#2a161a' }), tooth = new THREE.MeshToonMaterial({ color: '#e8dcc0' });
+  const eyeW = new THREE.MeshToonMaterial({ color: '#f0e0c0', emissive: '#ff6a5a', emissiveIntensity: 0.25 }), pupil = new THREE.MeshBasicMaterial({ color: '#1a0406' });
+  const heartM = new THREE.MeshToonMaterial({ color: '#c8303a', emissive: '#ff3a4a', emissiveIntensity: 0.5 });
+  const mats = [flesh, dark, tooth, eyeW, pupil, heartM];
+  const root = new THREE.Group(), roots = [];
+  const tube = (pts, r) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 16, r, 7, false);
+  for (let i = 0; i < 9; i++) {
+    const a = -1.25 + i * (2.5 / 8), x = Math.sin(a) * 6.5, z = -Math.cos(a) * 2.2, h = 6 + (i % 3) * 1.4;
+    const g = new THREE.Group(); g.position.set(x, 0, z); root.add(g);
+    const m = new THREE.Mesh(tube([[0, -1, 0], [0.4 * Math.sign(-x || 1), h * 0.45, 0.6], [-0.2 * Math.sign(x || 1), h * 0.85, 1.6], [-0.9 * Math.sign(x || 1), h, 2.6]], 0.55 - (i % 2) * 0.12), i % 2 ? dark : flesh);
+    m.castShadow = true; g.add(m);
+    for (let k = 0; k < 4; k++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.7, 5), tooth); t.position.set(0, h * (0.3 + k * 0.17), 0.55); t.rotation.x = Math.PI / 2; g.add(t); }
+    roots.push({ g, base: x, i });
+  }
+  const eye = new THREE.Group(); eye.position.set(0, 5.2, 0.2); root.add(eye);
+  const eb = new THREE.Mesh(new THREE.SphereGeometry(1.5, 18, 14), eyeW); eye.add(eb);
+  const pu = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 10), pupil); pu.scale.set(0.45, 1, 0.4); pu.position.z = 1.3; eye.add(pu);
+  const lid = new THREE.Mesh(new THREE.SphereGeometry(1.62, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), flesh); eye.add(lid);
+  const heart = new THREE.Mesh(new THREE.SphereGeometry(1.3, 16, 12), heartM); heart.position.set(0, 1.6, 0.4); heart.scale.set(1, 1.2, 0.9); root.add(heart);
+  for (let k = 0; k < 6; k++) { const v = new THREE.Mesh(tube([[0, 0, 0], [Math.cos(k) * 1.6, 0.8, Math.sin(k)], [Math.cos(k) * 3, -0.6, Math.sin(k) * 1.5]], 0.14), dark); v.position.copy(heart.position); root.add(v); }
+  root.updateMatrixWorld(true);
+  let cur = 'idle', t = 0, strike = 0, part = null;
+  return {
+    obj: root, kind: 'creature', h: 9, mats, front: 3.5,
+    get anim() { return cur; },
+    /** The part the sim has down (root | eye | heart): it drives which piece comes forward. */
+    setPart(p) { part = p; },
+    play(name, { dur = 0 } = {}) { cur = name === 'dead' ? 'dead' : name === 'talk' || name === 'hit' ? 'talk' : 'attack'; if (cur === 'attack') strike = 0.0001; },
+    loop(name) { if (cur !== 'attack' || strike <= 0) cur = name === 'dead' ? 'dead' : 'idle'; },
+    update(dt) {
+      t += dt;
+      if (strike > 0) { strike += dt; if (strike > 0.9) strike = 0; }
+      const lash = strike > 0 ? Math.sin(Math.min(1, strike / 0.9) * Math.PI) : 0;
+      for (const r of roots) {
+        const near = Math.abs(r.base) < 2.5;
+        r.g.rotation.x = Math.sin(t * 0.8 + r.i) * 0.06 + (near ? lash * 0.9 : lash * 0.15) + (part === 'root' && near ? 0.75 : 0);
+        r.g.rotation.z = Math.sin(t * 0.6 + r.i * 1.3) * 0.05;
+      }
+      const look = cur === 'talk' || part === 'eye';
+      eye.position.y += ((part === 'eye' ? 2.4 : 5.2) - eye.position.y) * Math.min(1, dt * 4);
+      eye.position.z += ((part === 'eye' ? 2.2 : 0.2) - eye.position.z) * Math.min(1, dt * 4);
+      lid.rotation.x = look ? -0.9 : -0.35 + Math.max(0, Math.sin(t * 0.4)) ** 20 * 1.2;
+      pu.position.x = Math.sin(t * 0.7) * 0.35; eyeW.emissiveIntensity = part === 'eye' ? 0.8 : 0.25;
+      const beat = Math.pow(Math.max(0, Math.sin(t * (part === 'heart' ? 5 : 2.6))), 8);
+      const hs = (part === 'heart' ? 1.45 : 1) * (1 + beat * 0.12);
+      heart.scale.set(hs, hs * 1.2, hs * 0.9); heart.position.z += ((part === 'heart' ? 2.4 : 0.4) - heart.position.z) * Math.min(1, dt * 3);
+      heartM.emissiveIntensity = (part === 'heart' ? 1.1 : 0.45) + beat * 0.6;
+      if (cur === 'dead') { root.position.y = Math.max(-9, root.position.y - dt * 1.5); }
+    },
+    dispose() { for (const m of mats) m.dispose(); root.traverse(o => o.geometry?.dispose()); },
+  };
+}
 function flameAura(group, box, color) {
   const m = new THREE.SpriteMaterial({ map: glowTex(), color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.6 });
   const n = 24, list = [], H = box.max.y - box.min.y, Wd = Math.max(box.max.x - box.min.x, 0.5);
@@ -284,8 +343,10 @@ function standIn(color, h) {
  * leans down so its front reaches that spot, glows (tint) and a gold ring marks the spot.
  */
 function placeGiant(a, e, dt) {
+  a.body?.setPart?.(e.hidden ? null : e.part);
   const front = (a.body?.front || 1.5) * (a.scale || 1), down = e.part && !e.hidden && e.state !== 'dead';
-  const want = down ? e.z - front * 0.92 : (e.homeZ ?? Math.min(e.z, -3.4)) - front * 0.25 - 0.6;
+  // hidden: its head just behind the back edge (head at homeZ + 1.4 ≈ 1 m behind the curb); down: its head on the spot
+  const want = down ? e.z - front * 0.92 : (e.homeZ ?? Math.min(e.z, -3.4)) + 1.4 - front;
   a.bz = a.bz == null ? want : a.bz + (want - a.bz) * Math.min(1, dt * (down ? 9 : 3));
   a.group.position.z = a.bz;
   a.giantLean = (a.giantLean || 0) + ((down ? 0.32 : 0) - (a.giantLean || 0)) * Math.min(1, dt * 8);
@@ -343,6 +404,7 @@ export function createActors({ scene, data, quality = 'high' }) {
     const def = data.enemies.foes[e.kind] || data.enemies.bosses[e.kind];
     if (!def) return null;
     if (def.render?.big === 'maw_hand') return { key: 'roothand', make: async () => buildRootHand(), height: def.height };
+    if (def.render?.big === 'undermaw') return { key: 'undermaw', make: async () => buildUndermaw(), height: def.height };
     if (def.body === 'creature') return { key: 'c' + lookKey(def.look) + (def.render?.big || ''), make: () => buildCreature(def.look, { low, outline: !low, render: def.render }), height: def.height };
     return { key: 'f' + lookKey(def.look), make: () => buildChibi(def.look, { low, outline: !low }), height: def.height };
   }

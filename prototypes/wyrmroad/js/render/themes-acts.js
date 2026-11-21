@@ -547,7 +547,7 @@ function belltower(C) {
   for (let x = C.x0; x < C.x1; x += 1.6) { K.box(near, x, 0, -7.6, 1.55, 0.9, 0.5, '#585c66'); K.box(near, x, 0.9, -7.6, 0.8, 0.7, 0.5, '#585c66'); }
   // turrets and, at the end, the Great Bell in its frame
   K.scatter(C, C.x0 + 10, C.L - 40, 34, x => { const t = K.cyl(near, x, -K.SINK, -6, 1.6, 5 + K.SINK, '#626670', 10); K.building(C, 'turret', t, K.cone(near, x, 5, -6, 2.0, 3.2, '#2a3040', 10)); K.box(glow, x, 2.2, -4.42, 0.4, 0.8, 0.05, '#ffc070'); });
-  const bx = C.L - 18;
+  const bx = C.L - 6;                 // just past the last fight's screen: it frames the closing scene, never the fight with her
   for (const s of [-1, 1]) K.box(near, bx + s * 4.2, 0, -5.8, 0.8, 9, 0.8, '#4a3a2a');
   K.box(near, bx, 9, -5.8, 9.2, 0.8, 1, '#4a3a2a');
   bell(near, bx, 3.8, -5.8, 2.8, '#c89a4a');

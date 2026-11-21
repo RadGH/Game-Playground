@@ -51,7 +51,7 @@ if (q.get('out') === '1') { const h = G.heroes[0]; Object.assign(h, { state: 'ou
 
 const paused = q.get('pause') === '1';
 // sky=<s>: Ossmara's fly-over is forced s seconds after the page is ready (review shots of the sky fire)
-if (q.get('sky')) setTimeout(() => { skyPass(G, G.heroes[0]?.z ?? 0); window.demo.skyAt = performance.now(); }, +q.get('sky') * 1000);
+if (q.get('sky')) setTimeout(() => { skyPass(G, G.heroes[0]?.z ?? 0); view.handle(G.events.splice(0)); window.demo.skyAt = performance.now(); }, +q.get('sky') * 1000);   // outside a step: its events go straight to the view
 if (q.get('scenic') === '1') view.scenic(true);
 let acc = 0, last = performance.now(), frames = 0, cpu = 0, worst = 0, gap = 0;
 const stamp = { frameMs: 0, cpuMs: 0, worstMs: 0, fps: 0 };

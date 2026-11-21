@@ -48,15 +48,23 @@ export function playScreen(app, opts = {}) {
   const touchSlot = party.find(s => s.device === 'touch') || (party.length && party.filter(s => !s.bot).length === 1 && matchMedia('(pointer: coarse)').matches ? party.find(s => s.device === 'solo' && !s.bot) || null : null);
   app.ui.innerHTML = `<section class="wr-play${touchSlot ? ' wr-touch-on' : ''}${party.filter(s => !s.bot).length > 2 ? ' wr-play-many' : ''}">
     <div class="wr-hud-top"><div class="wr-panels"></div><button type="button" class="wr-icon-btn wr-pause-btn" data-act="pause" aria-label="Menu">${icon('menu')}</button></div>
-    <div class="wr-hud-info"></div>
-    <div class="wr-stage" aria-label="${ch.name}"></div>
+    <div class="wr-stage" aria-label="${ch.name}"><div class="wr-stage-top"><div class="wr-hud-info"></div></div>
+      <div class="wr-stage-cover" role="status"><div class="wr-spinner"></div><p><small>Chapter ${chIndex + 1}</small><b>${ch.name}</b></p></div></div>
     <div class="wr-touch-band"></div>
   </section>`;
   const root = app.ui.firstElementChild, stage = root.querySelector('.wr-stage');
   app.viewBox(stage);
   const ro = new ResizeObserver(() => app.viewBox(stage)); ro.observe(stage); ro.observe(root.querySelector('.wr-hud-top'));
   app.view.scenic(false);
-  Promise.resolve(app.view.setChapter(ch.id)).catch(e => console.warn(e));
+  // the street is built behind a cover and shown only when it is ready (#104: a flash of the last chapter showed
+  // first); the fight does not run while it is covered
+  const cover = root.querySelector('.wr-stage-cover');
+  let ready = false, shownFrames = 0;
+  (async () => {
+    try { await app.view.setChapter(ch.id); } catch (e) { console.warn(e); }
+    for (let i = 0; i < 600 && app.view.loading; i++) await new Promise(r => setTimeout(r, 30));   // a build already under way (the map started it)
+    ready = true;
+  })();
   app.audio.ambience(ch.id);
 
   // online: this device's player always has controls, even while waiting to walk in mid-chapter (session.waiting)
@@ -68,6 +76,7 @@ export function playScreen(app, opts = {}) {
     if (tr) touch = createTouchControls(root.querySelector('.wr-touch-band'), tr);
   }
   const hud = createHud(app, session, party, root);
+  app.hud = hud;
   let menu = null, endT = 0, ended = null, saveClock = 0;
 
   const pan = x => Math.max(-1, Math.min(1, (x - G.camX) / (T.viewWidth / 2)));
@@ -89,6 +98,13 @@ export function playScreen(app, opts = {}) {
     const busy = anySheet();
     for (const [pid, r] of Object.entries(readers)) { const inp = r.read(); if (inp.pause && !busy) pause(); inputs[pid] = busy ? { mx: 0, mz: 0 } : inp; }
     if (busy && !session.online && !session.paused) session.pause();
+    app.lastInputs = inputs;           // game-eye + tests: what each player's devices said this frame
+    if (!ready || shownFrames < 2) {
+      // still building: the view draws the new street under the cover for two frames (camera placed, shaders warm)
+      // before it lifts; online the room goes on regardless (its session keeps its own clock)
+      if (ready) { try { app.view.update(G, 1, dt); } catch (e) { console.error(e); } if (++shownFrames >= 2) { cover.classList.add('wr-cover-off'); setTimeout(() => { cover.hidden = true; }, 400); } }
+      if (!session.online) { hud.update(0); return; }
+    }
     const { events, alpha } = session.tick(dt * (app.speed || 1), inputs);   // app.speed: tests run the clock faster
     try { app.view.update(G, alpha, dt); if (events.length) app.view.handle(events); } catch (e) { console.error(e); }
     if (events.length) {
@@ -153,7 +169,7 @@ export function playScreen(app, opts = {}) {
     ro.disconnect(); hud.destroy(); touch?.destroy();
     for (const r of Object.values(readers)) r.release();
     try { session.leave(); } catch { /* fine */ }
-    app.session = null; app.leaveChapter = null;
+    app.session = null; app.leaveChapter = null; app.hud = null;
     app.saveNow();
     app.audio.ambience(null);
   };

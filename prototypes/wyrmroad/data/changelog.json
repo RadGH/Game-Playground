@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-11-21-controls-and-bags",
+      "date": "2026-11-21",
+      "title": "Mouse controls, co-op bags and cleaner sound",
+      "items": [
+        "Keyboard and mouse is the new way to play on a computer: WASD to walk, left click to attack, right click for Heavy, 1 and 2 for spells, Space to jump, hold Shift to block, Q to dash, E to grab and R for Breaker. The old keys-only layout is still in Settings.",
+        "The mouse pointer hides while you fight with keys or a controller and comes back as soon as you move the mouse.",
+        "Enemy and boss health bars and story lines now sit over the top of the street, so the fight never jumps in size when one appears.",
+        "In co-op, the bag has a tab for each hero, and you can give items to each other.",
+        "Your hero's numbers in the bag are shorter: point at one, or tap it, to see what it does.",
+        "The chapter map's places now line up with what you pick, on every window size.",
+        "A new chapter loads behind a cover, so you never see a flash of the last one.",
+        "New sounds: wolves and hounds sound like one animal, crates break with a light crack, spells sound like magic (no more bow twang for the Arcanist), and a won chapter ends on a low horn instead of a cartoon fanfare.",
+        "The account menu on the title screen no longer opens off the edge of the screen."
+      ]
+    },
+    {
       "id": "2026-11-21-phone-creator",
       "date": "2026-11-21",
       "title": "Phone fix: making a hero",

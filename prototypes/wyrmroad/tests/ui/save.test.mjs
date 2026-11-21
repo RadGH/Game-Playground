@@ -128,3 +128,22 @@ test('the local session never drops a press that lands between steps', () => {
   r = s.tick(1 / 30, { p1: {} });
   assert.ok(!r.events.some(e => e.kind === 'dash'), 'a press during the pause does not fire after it');
 });
+
+test('co-op trading: Give moves a bag item (or a worn one) to the other hero, and the save keeps it (#111)', () => {
+  const a = S.newHero(data, { name: 'Ash', cls: 'vanguard', look: {} }), b = S.newHero(data, { name: 'Bryn', cls: 'arcanist', look: {} });
+  const item = { uid: 'g1', base: data.items.items[0].id, rarity: 'fine', bonus: [] };
+  a.bag.push(item);
+  assert.equal(S.giveItem(a, b, { uid: 'g1' })?.uid, 'g1');
+  assert.ok(!a.bag.some(i => i.uid === 'g1') && b.bag.some(i => i.uid === 'g1'));
+  const worn = Object.keys(a.gear)[0];
+  if (worn) { const it = a.gear[worn]; assert.equal(S.giveItem(a, b, { slot: worn }), it); assert.ok(!a.gear[worn] && b.bag.includes(it)); }
+  while (b.bag.length < S.BAG_SIZE) b.bag.push({ uid: `f${b.bag.length}`, base: item.base, rarity: 'common', bonus: [] });
+  a.bag.push({ uid: 'g2', base: item.base, rarity: 'common', bonus: [] });
+  assert.equal(S.giveItem(a, b, { uid: 'g2' }), null, 'a full bag refuses');
+  assert.equal(S.giveItem(a, a, { uid: 'g2' }), null, 'not to yourself');
+  // round trip through the real save calls
+  store.clear();
+  S.writeSave({ v: 1, heroes: [a, b], settings: {} });
+  const back = S.loadSave(data);
+  assert.ok(back.heroes[1].bag.some(i => i.uid === 'g1') && !back.heroes[0].bag.some(i => i.uid === 'g1'));
+});

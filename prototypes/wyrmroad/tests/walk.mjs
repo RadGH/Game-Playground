@@ -60,7 +60,7 @@ export default {
     { name: 'story', open: async (page, ctx) => { await click(page, '[data-act="start"]', ctx); await screen(page, 'story'); await page.waitForTimeout(2500); },
       input: ['Space', 'Space', 'wait:600'], inputPhone: async page => { await page.locator('.wr-story-box').tap(); await page.locator('.wr-story-box').tap(); await page.waitForTimeout(600); } },
     { name: 'play', open: async (page, ctx) => { await click(page, '[data-act="skip"]', ctx); await screen(page, 'play'); await page.waitForFunction(() => window.gameEye.state().players.length > 0); await page.waitForTimeout(3000); },
-      live: true, input: ['KeyD:900', 'KeyJ', 'wait:300'], inputPhone: stickRight },
+      live: true, input: ['KeyD:900', 'Space', 'wait:300'], inputPhone: stickRight },
     { name: 'pause', open: async (page, ctx) => { await click(page, '.wr-pause-btn', ctx); await page.waitForSelector('.wr-menu'); }, close: esc },
     menu('play-bag', 'bag', '.wr-inv .wr-slot'),
     menu('play-spells', 'spells', '.wr-spell-card'),

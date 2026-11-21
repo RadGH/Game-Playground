@@ -1,9 +1,10 @@
-// The play HUD. Rows ABOVE the street, never over the fight (lessons rule 15): one panel per hero across the top
-// (portrait from the 3D model, name, level, lives, health + mana with numbers, both spells with a cooldown sweep, mana
-// cost and this player's key, Breaker with its key), and below it one info row — the speech strip (story lines, queued,
-// never the same line twice at once — rule 42) beside the last enemy hit and the boss bar (name, title, phase marks).
-// On the street itself only small things at its edges: GO →, arrows to heroes and enemies off screen, at most three
-// loot toasts, the level-up banner. Updated in place every frame (no redraws — lessons H3).
+// The play HUD. One row of hero panels ABOVE the street (portrait from the 3D model, name, level, lives, health + mana
+// with numbers, both spells with a cooldown sweep, mana cost and this player's key, Breaker with its key) — fixed
+// height: nothing that comes and goes changes it. Over the top edge of the street (owner #91: the street must never
+// change size when a bar appears) a see-through info row — the speech strip (story lines, queued, never the same line
+// twice at once — rule 42), the last enemy hit and the boss bar (name, title, phase marks) — with the level-up banner
+// stacked under it. Elsewhere on the street only small things at its edges: GO →, arrows to heroes and enemies off
+// screen, at most three loot toasts. Updated in place every frame (no redraws — lessons H3).
 import { icon } from './icons.js';
 import { esc, itemName, rarityName, rarityColor } from './text.js';
 import { hp as n } from '../../../../shared/format.js';
@@ -16,7 +17,7 @@ export function createHud(app, session, partyIn, root) {
   let party = partyIn;
   const { data } = app;
   const G = () => session.G;
-  const top = root.querySelector('.wr-hud-top .wr-panels'), info = root.querySelector('.wr-hud-info'), stage = root.querySelector('.wr-stage');
+  const top = root.querySelector('.wr-hud-top .wr-panels'), info = root.querySelector('.wr-hud-info'), stage = root.querySelector('.wr-stage'), stageTop = root.querySelector('.wr-stage-top');
   const slotOf = pid => party.find(s => s.pid === pid) || { pid, device: 'kb', color: '#ccc' };
   const panels = new Map();
   const touchOn = () => root.classList.contains('wr-touch-on');
@@ -86,7 +87,7 @@ export function createHud(app, session, partyIn, root) {
       if (h.state === 'gone') { note = 'Out of lives'; cls = 'wr-bad'; }
       else if (h.state === 'out') {
         const partner = G().heroes.some(o => o !== h && !['out', 'gone', 'dead'].includes(o.state)) || G().foes.some(f => f.side === 'ally' && f.state !== 'dead');
-        note = h.reviveT > 0.05 ? `Getting up… ${n(Math.round(h.reviveT / app.T.reviveTime * 100))}%` : partner ? `Down! A partner can stand by you to help you up (${n(Math.ceil(Math.max(0, h.downClock)))} s)` : `Down: back in ${n(Math.ceil(Math.max(0, h.downClock)))} s`;
+        note = h.reviveT > 0.05 ? `Getting up… ${n(Math.round(h.reviveT / app.T.reviveTime * 100))}%` : partner ? `Down: stand by them to help up · ${n(Math.ceil(Math.max(0, h.downClock)))} s` : `Down: back in ${n(Math.ceil(Math.max(0, h.downClock)))} s`;
         cls = 'wr-bad';
       } else if (h.pickup) { const pk = data.chapters.pickups[h.pickup.id]; note = `${pk?.name || 'Road weapon'}: ${n(h.pickup.uses)} swings left · Heavy throws it`; }
       set(P, 'note', note + cls, () => { P.note.textContent = note; P.note.className = `wr-hp-note ${cls}`; });
@@ -136,12 +137,13 @@ export function createHud(app, session, partyIn, root) {
       fb.el.hidden = false; fb.name.textContent = f.name; fb.hp.textContent = `${n(Math.max(0, f.hp))} / ${n(f.max)}`;
       fb.bar.style.width = `${Math.max(0, f.hp / f.max * 100)}%`;
     } else fb.el.hidden = true;
-    info.classList.toggle('wr-info-empty', sp.el.hidden && fb.el.hidden && bb.el.hidden);
+    info.classList.toggle('wr-info-empty', sp.el.hidden && fb.el.hidden && bb.el.hidden);   // an overlay: changes no layout
   }
 
   // ---------------------------------------------------------- the stage edges: GO, pointers, toasts, banner
-  stage.insertAdjacentHTML('beforeend', `<div class="wr-go" hidden><b>GO</b>${icon('next')}</div><div class="wr-pointers"></div><div class="wr-toasts" aria-live="polite"></div><div class="wr-banner" hidden></div>`);
-  const goEl = stage.querySelector('.wr-go'), ptrBox = stage.querySelector('.wr-pointers'), toasts = stage.querySelector('.wr-toasts'), banner = stage.querySelector('.wr-banner');
+  stage.insertAdjacentHTML('beforeend', `<div class="wr-go" hidden><b>GO</b>${icon('next')}</div><div class="wr-pointers"></div><div class="wr-toasts" aria-live="polite"></div>`);
+  stageTop.insertAdjacentHTML('beforeend', '<div class="wr-banner" hidden></div>');
+  const goEl = stage.querySelector('.wr-go'), ptrBox = stage.querySelector('.wr-pointers'), toasts = stage.querySelector('.wr-toasts'), banner = stageTop.querySelector('.wr-banner');
   let goT = 0, bannerT = 0;
   const pool = [];
   function updatePointers() {
@@ -198,8 +200,15 @@ export function createHud(app, session, partyIn, root) {
         }
         case 'levelUp': {
           const h = heroById(e.id) || G().heroes.find(x => x.pid === e.pid); if (!h) break;
-          const learned = data.classes.classes[h.cls].spells.map(id => data.classes.spells[id]).find(S => S.level === e.level);
-          showBanner(`${h.name} reached level ${n(e.level)}`, learned ? `Learned ${learned.name}${h.spells.includes(Object.keys(data.classes.spells).find(k => data.classes.spells[k] === learned)) ? '' : ': put it in a slot from Spells'}` : `Health ${n(h.max)}, mana ${n(h.mpMax)}`);
+          // what this level brought: a new spell (the sim names it; older events: looked up by level) and a new
+          // dash / block move (round 2 class kit — `learnedMove`)
+          const spell = data.classes.classes[h.cls].spells.map(id => [id, data.classes.spells[id]]).find(([, S]) => S.level === e.level);
+          const spellName = e.learnedSpell || spell?.[1].name || null;
+          const unslotted = spell && !h.spells.includes(spell[0]);
+          const parts = [];
+          if (spellName) parts.push(`Learned ${spellName}${unslotted ? ' (put it in a slot from Spells)' : ''}`);
+          if (e.learnedMove) parts.push(`New move: ${e.learnedMove}`);
+          showBanner(`${h.name} reached level ${n(e.level)}`, parts.join(' · ') || `Health ${n(h.max)}, mana ${n(h.mpMax)}`);
           break;
         }
         case 'pickup': { const pk = data.chapters.pickups[e.pickup]; const h = heroById(e.id); if (pk && h) toast(`${icon('weapon')}<b>${esc(pk.name)}</b> <span>${multi ? esc(h.name) : 'picked up'}</span>`, '#d8c8a0'); break; }

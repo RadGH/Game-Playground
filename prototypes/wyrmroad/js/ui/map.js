@@ -101,7 +101,7 @@ export function mapScreen(app, opts = {}) {
       <div class="wr-gold-pill">${icon('gold')}<b data-gold></b></div>
       <button type="button" class="wr-icon-btn" data-act="menu" aria-label="Menu">${icon('menu')}</button></header>
     <div class="wr-map-body">
-      <div class="wr-map-frame"><div class="wr-map-art"></div><div class="wr-map-hits"></div></div>
+      <div class="wr-map-frame"><div class="wr-map-box"><div class="wr-map-art"></div><div class="wr-map-hits"></div></div></div>
       <aside class="wr-map-panel" aria-live="polite"></aside>
     </div>
     <footer class="wr-map-foot">
@@ -111,6 +111,16 @@ export function mapScreen(app, opts = {}) {
     </footer>
   </section>`;
   const root = app.ui.firstElementChild;
+  // The drawing keeps its shape inside whatever box the layout gives the frame; the place buttons live in a box of
+  // EXACTLY the drawing's size and spot (#98: on wide, short windows the drawing sat letterboxed in the middle of the
+  // frame while the buttons were spread over the whole frame — up to 90 px off). tests/ui/layout-browser.mjs checks it.
+  const frame = root.querySelector('.wr-map-frame'), mbox = root.querySelector('.wr-map-box');
+  function fit() {
+    const fw = frame.clientWidth, fh = frame.clientHeight; if (!fw || !fh) return;
+    const k = Math.min(fw / W, fh / H), w = Math.floor(W * k), h = Math.floor(H * k);
+    Object.assign(mbox.style, { width: `${w}px`, height: `${h}px`, left: `${Math.floor((fw - w) / 2)}px`, top: `${Math.floor((fh - h) / 2)}px` });
+  }
+  const ro = new ResizeObserver(fit); ro.observe(frame);
 
   function draw() {
     const P = points();
@@ -170,4 +180,6 @@ export function mapScreen(app, opts = {}) {
   app.view.setChapter(chapters[st.sel].id); app.view.scenic(true);
   app.audio.ambience(null);
   setTimeout(() => root.querySelector('[data-act="start"]')?.focus({ preventScroll: true }), 40);
+  fit();
+  return () => ro.disconnect();
 }

@@ -97,12 +97,14 @@ export function cleanHero(data, h) {
 }
 
 // ------------------------------------------------------------------------------------------------ inputs
-/** Input packed small: [mx, mz, bits] — move in hundredths, block held + the press edges as bits. */
+/** Input packed small: [mx, mz, bits] — move in hundredths, the held buttons (block, spell1Held / spell2Held for a
+ *  channelled spell) + the press edges as bits. */
 export const EDGES = ['attack', 'heavy', 'jump', 'dash', 'grab', 'spell1', 'spell2', 'breaker'];
-export const BITS = Object.freeze({ block: 1, attack: 2, heavy: 4, jump: 8, dash: 16, grab: 32, spell1: 64, spell2: 128, breaker: 256 });
+export const BITS = Object.freeze({ block: 1, attack: 2, heavy: 4, jump: 8, dash: 16, grab: 32, spell1: 64, spell2: 128, breaker: 256, spell1Held: 512, spell2Held: 1024 });
+export const HELD = ['block', 'spell1Held', 'spell2Held'];
 export function packInput(inp = {}) {
   let b = 0;
-  for (const k of ['block', ...EDGES]) if (inp[k]) b |= BITS[k];
+  for (const k of [...HELD, ...EDGES]) if (inp[k]) b |= BITS[k];
   const r = v => Math.max(-100, Math.min(100, Math.round((v || 0) * 100)));
   return [r(inp.mx), r(inp.mz), b];
 }
@@ -110,7 +112,7 @@ export function unpackInput(a) {
   if (!Array.isArray(a) || a.length !== 3 || !a.every(Number.isInteger)) return null;
   const [mx, mz, b] = a, cl = v => Math.max(-1, Math.min(1, v / 100));
   const out = { mx: cl(mx), mz: cl(mz) };
-  for (const k of ['block', ...EDGES]) out[k] = !!(b & BITS[k]);
+  for (const k of [...HELD, ...EDGES]) out[k] = !!(b & BITS[k]);
   return out;
 }
 /** A press in `from` is kept in `into` (two inputs used as one: a tap in either still counts — never dropped). */

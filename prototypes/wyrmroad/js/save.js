@@ -14,7 +14,7 @@ export const SETTINGS_KEY = 'wyrmroad.settings.v1';
 export const SAVE_VERSION = 1;
 export const BAG_SIZE = 36;
 
-export const DEFAULT_SETTINGS = { volume: 0.8, quality: 'high', shake: true, damageNumbers: true, music: true };
+export const DEFAULT_SETTINGS = { volume: 0.8, quality: 'high', shake: true, damageNumbers: true, music: true, keys: 'kbm' };
 
 export function freshSave() { return { v: SAVE_VERSION, playedAt: 0, heroes: [], lastHero: null }; }
 
@@ -127,6 +127,16 @@ export function equip(data, h, uidOf, slot = null) {
 export function unequip(h, slot) {
   if (!h.gear[slot] || h.bag.length >= BAG_SIZE) return false;
   h.bag.push(h.gear[slot]); delete h.gear[slot]; return true;
+}
+/** Co-op trading (#111): move one item from a hero's bag — or, with `slot`, take it off and hand it over in one go —
+ *  into another hero's bag. Refused when the other bag is full or it is the same hero. Returns the item or null. */
+export function giveItem(from, to, { uid = null, slot = null } = {}) {
+  if (!from || !to || from === to || from.id === to.id || to.bag.length >= BAG_SIZE) return null;
+  let it = null;
+  if (slot) { it = from.gear[slot]; if (!it) return null; delete from.gear[slot]; }
+  else { const i = from.bag.findIndex(x => x.uid === uid); if (i < 0) return null; it = from.bag.splice(i, 1)[0]; }
+  to.bag.push(it);
+  return it;
 }
 
 /** What a set of saves holds, for the "which save to keep?" choice (shared/rgs-cloudsave.js describe hook). */

@@ -622,6 +622,15 @@ kbd:empty { display: none; }
 .wr-res-items { display: flex; flex-wrap: wrap; gap: 6px; }
 .wr-res-item { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rar); color: var(--rar); font-weight: 700; font-size: 14px; background: #141a26; }
 .wr-res-item small { color: var(--ink2); font-weight: 500; }
+/* the end of an Act III road (results) */
+.wr-ending-card { width: min(700px, 100%); margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 20px; border-radius: var(--r); text-align: center; background: radial-gradient(120% 140% at 50% 0%, rgba(240, 180, 74, .22), rgba(22, 28, 41, .95) 60%); border: 1px solid #8a6a3a; box-shadow: 0 10px 40px rgba(0, 0, 0, .45); }
+.wr-ending-card h3 { display: flex; align-items: center; gap: 10px; font-size: 28px; color: var(--amber2); }
+.wr-ending-card h3 .ic { width: 26px; height: 26px; }
+.wr-ending-line { font-size: 17px; color: #f0e6d2; }
+.wr-ending-hint { display: flex; align-items: center; gap: 8px; color: var(--ink2); font-size: 14px; }
+.wr-ending-hint .ic { width: 18px; height: 18px; flex: none; }
+.wr-road-note { width: min(700px, 100%); margin: 0 auto; display: flex; align-items: center; gap: 8px; justify-content: center; color: var(--ink2); font-size: 15px; }
+.wr-road-note .ic { width: 18px; height: 18px; }
 .wr-rate { width: min(700px, 100%); margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; border-radius: var(--r); background: rgba(22, 28, 41, .9); border: 1px solid #323d52; }
 .wr-rate h3 { font-size: 20px; }
 .wr-rate-thumbs { display: flex; gap: 10px; }

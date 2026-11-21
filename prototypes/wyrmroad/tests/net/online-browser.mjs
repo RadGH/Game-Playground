@@ -16,7 +16,9 @@ const BASE = process.argv[2] || 'http://192.168.1.34:8401';
 const URL0 = `${BASE}/prototypes/wyrmroad/`;
 const SHOTS = resolve(HERE, '../shots/online'); mkdirSync(SHOTS, { recursive: true });
 const D = resolve(HERE, '../../data');
-const data = Object.fromEntries(['classes', 'enemies', 'chapters', 'items', 'story'].map(k => [k, JSON.parse(readFileSync(`${D}/${k}.json`, 'utf8'))]));
+const data = Object.fromEntries(['classes', 'enemies', 'chapters', 'items', 'story', 'acts'].map(k => [k, JSON.parse(readFileSync(`${D}/${k}.json`, 'utf8'))]));
+data.storyActs = JSON.parse(readFileSync(`${D}/story-acts.json`, 'utf8'));
+(await import('../../js/sim/route.js')).mergeActs(data);
 const saveWith = (name, cls) => { const s = freshSave(); const h = newHero(data, { name, cls }); s.heroes.push(h); s.lastHero = h.id; s.playedAt = Date.now(); return JSON.stringify(s); };
 
 const errors = [];

@@ -8,7 +8,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const D = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'data');
-const data = Object.fromEntries(['classes', 'enemies', 'chapters', 'items', 'story'].map(k => [k, JSON.parse(readFileSync(join(D, `${k}.json`), 'utf8'))]));
+const data = Object.fromEntries(['classes', 'enemies', 'chapters', 'items', 'story', 'acts'].map(k => [k, JSON.parse(readFileSync(join(D, `${k}.json`), 'utf8'))]));
+data.storyActs = JSON.parse(readFileSync(join(D, 'story-acts.json'), 'utf8'));
+const { mergeActs, routeFor, progressOf } = await import('../../js/sim/route.js');
+mergeActs(data);
 
 // a tiny localStorage for node
 const store = new Map();
@@ -22,7 +25,10 @@ function sample() {
   const a = S.newHero(data, { name: 'Ash', cls: 'vanguard', look: { body: { form: 'fem', chestSize: 'round', skin: '#c98e66' }, hair: { id: 'bob', color: '#a8642a' }, eyes: { id: 'almond', color: '#3a6a9a' }, brows: { id: 'arched' }, extras: { id: 'freckles' }, facialHair: { id: 'none' }, skin: { color: '#c98e66' } } });
   const b = S.newHero(data, { name: 'Bryn', cls: 'arcanist' });
   a.gold = 123; a.xp = 200; a.level = 3; a.bag.push({ uid: 'x1', base: 'briarwood_vanguard_weapon', rarity: 'rare', bonus: [{ stat: 'crit', v: 2 }, { stat: 'hp', v: 9 }] });
-  a.story = { reached: 2, done: ['millbrook', 'thornwood'], ending: null }; a.playTime = 1234.5; a.best = { millbrook: 301 }; a.spells = ['ground_slam', 'iron_gale'];
+  // Acts II/III: both choices, an ending found on another road earlier (rule 36: every new field round-trips)
+  a.story = { reached: 9, done: ['millbrook', 'thornwood', 'saltmere', 'greyspire', 'spine', 'crownhollow', 'brokenreach', 'underway', 'bellwater', 'ashfall'],
+    ending: 'free', choices: { act1: 'free', act2: 'bond' }, finale: 'song', endings: ['song'] };
+  b.story = { reached: 2, done: ['millbrook', 'thornwood'], ending: null, choices: {}, finale: null, endings: [] }; a.playTime = 1234.5; a.best = { millbrook: 301 }; a.spells = ['ground_slam', 'iron_gale'];
   a.shop = { turn: 3, stock: [{ uid: 's1', base: 'homespun_vanguard_head', rarity: 'fine', bonus: [{ stat: 'def', v: 1 }] }] };
   save.heroes.push(a, b); save.lastHero = a.id;
   return save;
@@ -56,9 +62,9 @@ test('describe() shows heroes, levels and chapters, and never invents a time', (
   const save = sample(); save.playedAt = 1_700_000_000_000;
   const d = S.describeSaves({ save: JSON.stringify(save) }, data);
   assert.equal(d.playedAt, 1_700_000_000_000);
-  assert.match(d.lines[0], /^Ash: level 3 Vanguard, at Saltmere Docks, 123 gold$/);
-  assert.match(d.lines[1], /^Bryn: level 1 Arcanist, at Millbrook/);
-  assert.match(d.lines.at(-1), /2 chapters cleared, 21 min played/);
+  assert.match(d.lines[0], /^Ash: level 3 Vanguard, at Halvenhold, 123 gold$/);
+  assert.match(d.lines[1], /^Bryn: level 1 Arcanist, at Saltmere Docks/);
+  assert.match(d.lines.at(-1), /12 chapters cleared, 21 min played/);
   const noTime = S.describeSaves({ save: JSON.stringify({ ...save, playedAt: undefined }) }, data);
   assert.equal(noTime.playedAt, 0);
   assert.deepEqual(S.describeSaves({ save: null }).lines, ['No heroes saved']);
@@ -90,11 +96,44 @@ test('a full bag sells the find for gold instead of losing it', () => {
   assert.equal(notes[0].kind, 'bagFull');
 });
 
-test('clearing a chapter marks it, opens the next place and keeps the best time', () => {
-  const h = S.newHero(data, { name: 'C', cls: 'warden' }), ch = data.chapters.chapters;
-  S.chapterCleared(h, 0, 400, ch); S.chapterCleared(h, 0, 350, ch); S.chapterCleared(h, 0, 500, ch);
+test('clearing a chapter marks it, opens the next place on the hero\'s own road and keeps the best time', () => {
+  const h = S.newHero(data, { name: 'C', cls: 'warden' });
+  S.chapterCleared(data, h, 'millbrook', 400); S.chapterCleared(data, h, 'millbrook', 350); S.chapterCleared(data, h, 'millbrook', 500);
   assert.deepEqual(h.story.done, ['millbrook']); assert.equal(h.story.reached, 1); assert.equal(h.best.millbrook, 350);
-  S.chapterCleared(h, 5, 600, ch); assert.equal(h.story.reached, 5, 'never past the last chapter');
+  for (const id of ['thornwood', 'saltmere', 'greyspire', 'spine', 'crownhollow']) S.chapterCleared(data, h, id, 600);
+  assert.equal(h.story.reached, 5, 'no choice made yet: the road ends at Crownhollow, which offers the choice again');
+});
+
+test('Acts II/III: old saves, choices, the road, the finale and every ending found (rule 36)', () => {
+  // a round-1 save: `ending` was the Act I choice
+  store.clear();
+  const save = S.freshSave(), old = S.newHero(data, { name: 'Old', cls: 'duelist' });
+  old.story = { reached: 5, done: ['millbrook', 'thornwood', 'saltmere', 'greyspire', 'spine', 'crownhollow'], ending: 'hold' };
+  save.heroes.push(old); S.writeSave(save);
+  let h = S.loadSave(data).heroes[0];
+  assert.equal(h.story.choices.act1, 'hold');
+  assert.equal(routeFor(data, h.story.choices)[h.story.reached], 'kingsway', 'an old hold-road hero stands at Kingsway');
+  // play the hold road to the Kiln, choose "break", walk Act III to its end
+  for (const id of ['kingsway', 'rookhaven', 'kiln']) S.chapterCleared(data, h, id, 300);
+  assert.equal(h.story.reached, 8, 'the Kiln waits for its choice');
+  h.story.choices.act2 = 'break';
+  for (const id of ['wildwyrm', 'wraithlight']) assert.deepEqual(S.chapterCleared(data, h, id, 300), { finale: null });
+  assert.deepEqual(S.chapterCleared(data, h, 'burningcrown', 300), { finale: 'unbound' });
+  assert.equal(h.story.finale, 'unbound'); assert.deepEqual(h.story.endings, ['unbound']);
+  // co-op: a friend's road puts this hero on it for the run
+  const f = S.newHero(data, { name: 'Friend', cls: 'arcanist' });
+  S.chapterCleared(data, f, 'brokenreach', 200);
+  assert.equal(f.story.choices.act1, 'free', 'playing a free-road chapter puts the hero on the free road');
+  // everything comes back from the real save
+  const s2 = S.freshSave(); s2.heroes.push(h, f); S.writeSave(s2);
+  const back = S.loadSave(data);
+  assert.deepEqual(back.heroes[0].story, JSON.parse(JSON.stringify(h.story)));
+  assert.equal(progressOf(data, back.heroes[0].story).act, 3);
+  // junk is cleaned, never crashes
+  const junk = S.freshSave(); junk.heroes.push({ ...S.newHero(data, { name: 'J', cls: 'vanguard' }), story: { done: ['nowhere', 'millbrook'], choices: { act1: 'sideways', act2: 'crown' }, endings: ['made_up', 'song'], finale: 'nope' } });
+  S.writeSave(junk);
+  const j = S.loadSave(data).heroes[0].story;
+  assert.deepEqual(j.done, ['millbrook']); assert.deepEqual(j.choices, {}); assert.deepEqual(j.endings, ['song']); assert.equal(j.finale, null); assert.equal(j.reached, 1);
 });
 
 test('equip: a two-handed weapon empties the off hand; other classes cannot wear it', () => {

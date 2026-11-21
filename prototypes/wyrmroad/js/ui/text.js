@@ -154,3 +154,25 @@ export function sheetRows(CLASSES, ITEMS, hero, T = {}) {
 }
 
 export const timeText = secs => { const s = Math.max(0, Math.round(secs || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+/**
+ * Where a chapter sits in the story (Acts I–III, data/acts.json): { act: 1|2|3, actName: 'Act II', road: 'The Undermaw',
+ * n: 2, of: 3, path: 'free' | 'free.bond' | null } — n is its place in its own act's road. One printer for every
+ * screen that names a chapter's place (map card, results, play cover, hero cards).
+ */
+export function chapterPlace(data, id) {
+  const A = data.acts, c = data.chapters.chapters.find(x => x.id === id);
+  if (!c) return { act: 1, actName: 'Act I', road: '', n: 1, of: 1, path: null };
+  if (!A) { const i = data.chapters.chapters.indexOf(c); return { act: 1, actName: 'Act I', road: 'The Wyrmroad', n: i + 1, of: data.chapters.chapters.length, path: null }; }
+  const act = c.act || 1, path = c.path || null;
+  const list = act === 1 ? A.routes.act1 : act === 2 ? A.routes.act2[path] : A.routes.act3[path];
+  const t = A.acts?.[act - 1]?.title;
+  const road = typeof t === 'string' ? t : (t && t[path]) || '';
+  return { act, actName: A.acts?.[act - 1]?.name || `Act ${act}`, road, n: (list || []).indexOf(id) + 1, of: (list || []).length, path };
+}
+/** "Act II · The Undermaw · chapter 2 of 3" */
+export const placeLine = (data, id) => { const p = chapterPlace(data, id); return `${p.actName} · ${p.road} · chapter ${whole(p.n)} of ${whole(p.of)}`; };
+/** An ending's name and line (data/acts.json endings), or null. */
+export const endingOf = (data, id) => (id && data.acts?.endings?.[id]) || null;
+/** "Act II · chapter 2 of 3" */
+export const placeShort = (data, id) => { const p = chapterPlace(data, id); return `${p.actName} · chapter ${whole(p.n)} of ${whole(p.of)}`; };

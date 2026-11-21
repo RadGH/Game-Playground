@@ -12,6 +12,7 @@ import { accountButton, openSignIn } from '../../../shared/rgs-signin.js';
 import { account } from '../../../shared/rgs-account.js';
 import { dressedLook } from './sim/items.js';
 import { createBrawl, step } from './sim/brawl.js';
+import { mergeActs } from './sim/route.js';
 import { loadSave, writeSave, loadSettings, writeSettings, SAVE_KEY, describeSaves } from './save.js';
 import { createInput } from './input/devices.js';
 import { setKeyboardLayout } from './input/bindings.js';
@@ -51,8 +52,8 @@ async function boot() {
   installTooltips();
   say('Loading the road…');
   const json = n => fetch(`data/${n}.json`).then(r => { if (!r.ok) throw new Error(`data/${n}.json ${r.status}`); return r.json(); });
-  const [classes, enemies, chapters, items, story] = await Promise.all(['classes', 'enemies', 'chapters', 'items', 'story'].map(json));
-  app.data = { classes, enemies, chapters, items, story };
+  const [classes, enemies, chapters, items, story, acts, storyActs] = await Promise.all(['classes', 'enemies', 'chapters', 'items', 'story', 'acts', 'story-acts'].map(json));
+  app.data = mergeActs({ classes, enemies, chapters, items, story, acts, storyActs });   // Acts II/III join the chapter list + story (js/sim/route.js)
   app.T = await loadTuning('data/tuning.json', { game: 'wyrmroad' });
   tunePanel({ game: 'wyrmroad', tuning: app.T });
   app.save = loadSave(app.data);

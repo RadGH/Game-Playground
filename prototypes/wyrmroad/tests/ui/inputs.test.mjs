@@ -36,7 +36,9 @@ test('held spell buttons travel through the online input packing', () => {
 test('the local session hands the held flag to every step: holding the button keeps Iron Gale spinning longer', async () => {
   const { readFileSync } = await import('node:fs');
   const D = new URL('../../data/', import.meta.url);
-  const data = Object.fromEntries(['classes', 'enemies', 'chapters', 'items', 'story'].map(k => [k, JSON.parse(readFileSync(new URL(`${k}.json`, D), 'utf8'))]));
+  const data = Object.fromEntries(['classes', 'enemies', 'chapters', 'items', 'story', 'acts'].map(k => [k, JSON.parse(readFileSync(new URL(`${k}.json`, D), 'utf8'))]));
+  data.storyActs = JSON.parse(readFileSync(new URL('story-acts.json', D), 'utf8'));
+  (await import('../../js/sim/route.js')).mergeActs(data);
   const { createLocalSession } = await import('../../js/game.js');
   const T = Object.fromEntries(Object.entries(JSON.parse(readFileSync(new URL('tuning.json', D), 'utf8'))).map(([k, v]) => [k, v && typeof v === 'object' && 'value' in v ? v.value : v]));
   if (!data.classes.spells.iron_gale?.channel) return;   // the channelled spell is the sim's; nothing to hold without it

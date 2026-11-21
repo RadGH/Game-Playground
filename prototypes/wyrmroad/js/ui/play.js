@@ -5,6 +5,7 @@
 // fight or back to the map.
 import { createLocalSession } from '../game.js';
 import { applyEvents, chapterCleared } from '../save.js';
+import { placeShort, esc } from './text.js';
 import { readersFor, COLORS } from './party.js';
 import { createHud } from './hud.js';
 import { createTouchControls } from '../input/touch.js';
@@ -49,7 +50,7 @@ export function playScreen(app, opts = {}) {
   app.ui.innerHTML = `<section class="wr-play${touchSlot ? ' wr-touch-on' : ''}${party.filter(s => !s.bot).length > 2 ? ' wr-play-many' : ''}">
     <div class="wr-hud-top"><div class="wr-panels"></div><button type="button" class="wr-icon-btn wr-pause-btn" data-act="pause" aria-label="Menu">${icon('menu')}</button></div>
     <div class="wr-stage" aria-label="${ch.name}"><div class="wr-stage-top"><div class="wr-hud-info"></div></div>
-      <div class="wr-stage-cover" role="status"><div class="wr-spinner"></div><p><small>Chapter ${chIndex + 1}</small><b>${ch.name}</b></p></div></div>
+      <div class="wr-stage-cover" role="status"><div class="wr-spinner"></div><p><small>${esc(placeShort(data, ch.id))}</small><b>${esc(ch.name)}</b></p></div></div>
     <div class="wr-touch-band"></div>
   </section>`;
   const root = app.ui.firstElementChild, stage = root.querySelector('.wr-stage');
@@ -130,14 +131,20 @@ export function playScreen(app, opts = {}) {
   function finish(how) {
     app.loop = () => { try { app.view.update(G, 1, 1 / 60); } catch { /* fine */ } };
     if (how === 'won') {
-      for (const s of party) { const h = heroOfPid(s.pid); if (h) chapterCleared(h, chIndex, G.stats.time, chapters); }
+      const roads = {};          // pid → { finale, was } : an ending found, and the road a hero was put on (co-op)
+      for (const s of party) {
+        const h = heroOfPid(s.pid); if (!h) continue;
+        const was = { ...(h.story?.choices || {}) };
+        roads[s.pid] = { ...chapterCleared(data, h, ch.id, G.stats.time), was, now: { ...h.story.choices } };
+      }
       app.saveNow();
       const result = {
         chapter: ch.id, chIndex, time: G.stats.time, kills: G.stats.kills, online: !!session.online,
         rows: party.map(s => {
           const h = s.bot || app.hero(s.heroId), e = G.heroes.find(x => x.pid === s.pid);
           return { pid: s.pid, bot: !!s.bot, heroId: s.heroId, name: h.name, cls: h.cls, color: s.color, damage: G.stats.damage[s.pid] || 0, kills: e?.kills || 0,
-            xp: e?.xpGained || 0, gold: e?.gold || 0, from: start.levels[s.pid], to: s.bot ? e?.level : h.level, items: found[s.pid] || [], lives: e?.lives ?? 0, look: s.bot && !s.remote ? app.heroLook(s.bot) : null, best: start.best[s.pid] || null };
+            xp: e?.xpGained || 0, gold: e?.gold || 0, from: start.levels[s.pid], to: s.bot ? e?.level : h.level, items: found[s.pid] || [], lives: e?.lives ?? 0, look: s.bot && !s.remote ? app.heroLook(s.bot) : null, best: start.best[s.pid] || null,
+            finale: roads[s.pid]?.finale || null, roadChanged: !!roads[s.pid] && roads[s.pid].was.act1 !== roads[s.pid].now.act1 && !!roads[s.pid].was.act1 };
         }),
       };
       app.go('results', { result, leadId: opts.leadId || party.find(s => !s.bot)?.heroId, party });

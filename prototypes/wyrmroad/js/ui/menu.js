@@ -144,7 +144,7 @@ export function openControls(app) {
     else if (id === 'pad') body.innerHTML = table([['Controller', padOf]]) + '<p class="wr-dim">In menus: the d-pad or stick moves, A presses, B goes back. Flick the stick twice to dash.</p>';
     else body.innerHTML = `<ul class="wr-touch-help"><li>${icon('touch')}<span><b>Stick</b> bottom left: walk, and up or down the street</span></li>
       <li>${icon('attack')}<span><b>Attack, Heavy, Jump, Dash, Block</b>: hold Block to keep your guard up</span></li>
-      <li>${icon('spell')}<span><b>Spell buttons</b> show the spell's name; greyed out while it recharges or you lack mana</span></li>
+      <li>${icon('spell')}<span><b>Spell buttons</b> show the spell's name; greyed out while it recharges or you lack mana. Hold one to keep a spinning spell going</span></li>
       <li>${icon('breaker')}<span><b>Breaker</b> knocks everyone around you back for ${pct(app.T.breakerCost)} of your health</span></li>
       <li>${icon('grab')}<span><b>Grab</b> appears when a road weapon is at your feet</span></li></ul>`;
   }

@@ -98,7 +98,7 @@ export function createHud(app, session, partyIn, root) {
   // ---------------------------------------------------------- the info row: speech strip, last enemy, boss
   info.innerHTML = `<div class="wr-speech" hidden><div class="wr-portrait wr-portrait-xs"></div><p><b></b><span></span></p></div>
     <div class="wr-foebar" hidden><p><b></b><span></span></p><div class="wr-meter wr-meter-foe"><i></i></div></div>
-    <div class="wr-bossbar" hidden><p><b></b><span></span></p><div class="wr-meter wr-meter-boss"><i></i><em></em></div></div>`;
+    <div class="wr-bosses" hidden></div>`;
   const sp = { el: info.querySelector('.wr-speech'), face: info.querySelector('.wr-speech .wr-portrait'), who: info.querySelector('.wr-speech b'), text: info.querySelector('.wr-speech span') };
   const queue = [], said = new Set(); let speaking = null, speakT = 0;
   function sayLine(id) {
@@ -122,22 +122,37 @@ export function createHud(app, session, partyIn, root) {
   }
 
   const fb = { el: info.querySelector('.wr-foebar'), name: info.querySelector('.wr-foebar b'), hp: info.querySelector('.wr-foebar span'), bar: info.querySelector('.wr-meter-foe i') };
-  const bb = { el: info.querySelector('.wr-bossbar'), name: info.querySelector('.wr-bossbar b'), title: info.querySelector('.wr-bossbar span'), bar: info.querySelector('.wr-meter-boss i'), marks: info.querySelector('.wr-meter-boss em') };
-  let foeId = null, foeT = 0, bossId = null;
+  // boss bars: one per boss on the street, stacked (a boss pair shows two — owner batch 2); all over the street, so a
+  // second bar never moves anything. A boss that calms down (Ossmara, Maddened) says so on its bar, never "defeated".
+  const bossBox = info.querySelector('.wr-bosses');
+  const bosses = [];                 // { id, el, bar, calm, goneT }
+  function addBoss(e) {
+    if (!e.partnerOf) { bosses.length = 0; bossBox.innerHTML = ''; }
+    if (bosses.some(b => b.id === e.id)) return;
+    const el = document.createElement('div');
+    el.className = 'wr-bossbar';
+    el.innerHTML = `<p><b>${esc(e.name || 'Boss')}</b><span>${esc(e.title || '')}</span></p><div class="wr-meter wr-meter-boss"><i></i><em>${((data.enemies.bosses[e.boss] || {}).phases || []).map(p => `<s style="left:${p * 100}%"></s>`).join('')}</em></div>`;
+    bossBox.append(el);
+    bosses.push({ id: e.id, el, bar: el.querySelector('i'), calm: false, goneT: 0 });
+  }
+  let foeId = null, foeT = 0;
   function updateBars(dt) {
     const g = G();
-    const boss = bossId != null && g.foes.find(f => f.id === bossId);
-    if (boss && boss.state !== 'dead') {
-      bb.el.hidden = false;
-      bb.bar.style.width = `${Math.max(0, boss.hp / boss.max * 100)}%`;
-    } else if (!bb.el.hidden) { bb.el.hidden = true; bossId = null; }
+    for (const B of [...bosses]) {
+      const f = g.foes.find(x => x.id === B.id);
+      if (f && f.state === 'calm' && !B.calm) { B.calm = true; B.el.classList.add('wr-boss-calm'); B.el.querySelector('span').textContent = 'Calm: the fight is over'; B.goneT = 3; }
+      if (f && !B.calm && f.state !== 'dead') B.bar.style.width = `${Math.max(0, f.hp / f.max * 100)}%`;
+      if ((!f || f.state === 'dead') && !B.goneT) B.goneT = 0.6;
+      if (B.goneT) { B.goneT -= dt; if (B.goneT <= 0) { B.el.remove(); bosses.splice(bosses.indexOf(B), 1); } }
+    }
+    bossBox.hidden = !bosses.length;
     foeT -= dt;
     const f = foeId != null && g.foes.find(x => x.id === foeId);
-    if (f && f.id !== bossId && (f.state !== 'dead' || foeT > 1.5) && foeT > 0) {
+    if (f && !bosses.some(B => B.id === f.id) && (f.state !== 'dead' || foeT > 1.5) && foeT > 0) {
       fb.el.hidden = false; fb.name.textContent = f.name; fb.hp.textContent = `${n(Math.max(0, f.hp))} / ${n(f.max)}`;
       fb.bar.style.width = `${Math.max(0, f.hp / f.max * 100)}%`;
     } else fb.el.hidden = true;
-    info.classList.toggle('wr-info-empty', sp.el.hidden && fb.el.hidden && bb.el.hidden);   // an overlay: changes no layout
+    info.classList.toggle('wr-info-empty', sp.el.hidden && fb.el.hidden && bossBox.hidden);   // an overlay: changes no layout
   }
 
   // ---------------------------------------------------------- the stage edges: GO, pointers, toasts, banner
@@ -181,9 +196,8 @@ export function createHud(app, session, partyIn, root) {
     for (const e of events) {
       switch (e.type) {
         case 'line': sayLine(e.line); break;
-        case 'boss': bossId = e.id; bb.name.textContent = e.name; bb.title.textContent = e.title || '';
-          { const def = data.enemies.bosses[e.boss]; bb.marks.innerHTML = (def?.phases || []).map(p => `<s style="left:${p * 100}%"></s>`).join(''); }
-          break;
+        case 'boss': addBoss(e); break;
+        case 'calm': { const f = G().foes.find(x => x.id === e.id), nm = f?.name || data.enemies.bosses[e.kind]?.name || 'The wyrm'; showBanner(`${nm.split(',')[0]} calms`, 'The fight is over'); break; }
         case 'hit': { const by = heroById(e.by); if (by && G().foes.some(f => f.id === e.id && f.team === 1)) { foeId = e.id; foeT = 4; } break; }
         case 'go': goT = 5; goEl.hidden = false; break;
         case 'fight': goT = 0; goEl.hidden = true; break;

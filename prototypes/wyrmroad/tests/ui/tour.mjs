@@ -90,7 +90,7 @@ await page.evaluate(() => { const G = window.app.session.G; G.heroes[0].ctrl = '
 let shotFight = false, shotBoss = false;
 for (let i = 0; i < 200 && !shotFight; i++) { const s = await st(); if (s.phase === 'fight' && s.foes >= 2) { shotFight = true; await shot('play-fight', 800); } else await page.waitForTimeout(250); }
 if (!FULL) await page.evaluate(() => window.gameEye.test.boss());
-for (let i = 0; i < 240 && !shotBoss; i++) { if (await page.evaluate(() => !document.querySelector('.wr-bossbar')?.hidden)) { shotBoss = true; await shot('play-boss', 1500); } else await page.waitForTimeout(250); }
+for (let i = 0; i < 240 && !shotBoss; i++) { if (await page.evaluate(() => !!document.querySelector('.wr-bosses:not([hidden]) .wr-bossbar'))) { shotBoss = true; await shot('play-boss', 1500); } else await page.waitForTimeout(250); }
 if (!FULL) await page.evaluate(() => window.gameEye.test.win());
 await page.waitForFunction(() => window.gameEye.state().screen === 'results', null, { timeout: 60000 });
 await shot('results', 2500);

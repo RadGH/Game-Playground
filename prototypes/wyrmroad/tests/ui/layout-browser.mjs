@@ -103,14 +103,24 @@ for (const [w, h, phone] of [[1280, 720, false], [402, 780, true]]) {
   // the boss bar
   await page.evaluate(() => { const G = window.app.session.G; G.heroes[0].state = 'idle'; window.gameEye.test.boss(); });
   await page.keyboard.down('KeyD');   // walk into the boss's fight
-  await page.waitForFunction(() => !document.querySelector('.wr-bossbar').hidden, null, { timeout: 30000 }).catch(() => {});
+  await page.waitForFunction(() => !!document.querySelector('.wr-bosses:not([hidden]) .wr-bossbar'), null, { timeout: 30000 }).catch(() => {});
   await page.keyboard.up('KeyD');
-  const boss = await page.evaluate(() => !document.querySelector('.wr-bossbar').hidden);
+  const boss = await page.evaluate(() => !!document.querySelector('.wr-bosses:not([hidden]) .wr-bossbar'));
   const after = await size();
   ok(boss, 'the boss bar appeared');
   ok(after === before, `street keeps its size with the boss bar (${before} → ${after})`);
   const over = await page.evaluate(() => { const s = document.querySelector('.wr-stage').getBoundingClientRect(), i = document.querySelector('.wr-bossbar').getBoundingClientRect(); return i.top >= s.top - 1 && i.bottom <= s.bottom; });
   ok(over, 'the boss bar lies over the street');
+  // a boss pair (batch 2: the second boss event carries partnerOf): two bars, stacked, nothing moves
+  await page.evaluate(() => {
+    const G = window.app.session.G, f = G.foes.filter(x => x.team === 1 && x.state !== 'dead');
+    const a = f[0], b2 = f[1] || f[0];
+    window.app.hud.handle([{ type: 'boss', id: a.id, boss: 'grell_last', name: 'Grell', title: 'The Last Hook' }, { type: 'boss', id: b2.id, boss: 'tamsin_last', name: 'Tamsin', title: 'Millbrook\'s Own', partnerOf: a.id }]);
+  });
+  await page.waitForTimeout(300);
+  const pair = await page.evaluate(() => document.querySelectorAll('.wr-bosses .wr-bossbar').length);
+  ok(pair === 2, `a boss pair shows two bars (${pair})`);
+  ok((await size()) === before, 'the street keeps its size with two boss bars');
   await ctx.close();
 }
 

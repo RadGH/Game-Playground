@@ -21,7 +21,7 @@ Act II  The Undermaw: Brokenreach → The Underway → Bellwater   The Lantern C
 Act III  Wings over         The Wyrm's Wrath                     Crown of Lanterns     Unbound Fire
          Halvenmark         Ashfall → Bell Foundry →             Siege of Halvenhold → The Wild Wyrm →
          Halvenhold → On    The Great Bell Tower                 Millbrook's Last      Wraithlight Abbey →
-         the Wyrm's Back →  FINAL: Ossmara the                   Stand → Inside the    The Burning Crown
+         the Wyrm's Back →  FINAL: Ossmara the                   the Gate → Inside the    The Burning Crown
          The Undermaw       Unforgiving                          Lantern               FINAL: the Lantern
          FINAL: the                                              FINAL: Aldric         Wraith (Ossmara
          Undermaw (Ossmara                                       Eternal (Ossmara      fights beside you)
@@ -97,7 +97,7 @@ You hold the lantern; the wyrm's leash is in your hand. Aldric's body fell, but 
 
 **Hold + crown: "Crown of Lanterns"** (Ossmara, leashed, breathes green fire for you — a grim help)
 - 10 **The Siege of Halvenhold** — you march on the capital. Boss **Queen Isolde** (silver armour, the real queen).
-- 11 **Millbrook's Last Stand** — home, at night, barricaded against you. Boss **Grell and Tamsin** together.
+- 11 **Millbrook Bars the Gate** — home, at night, barricaded against you. Boss **Grell and Tamsin** together.
 - 12 **Inside the Lantern** — the lantern burns your hand; you fight inside the glass. **FINAL: Aldric Eternal**.
   Ending **"The Lantern Crown"**: you win the lantern for yourself. You rule. The wyrm waits.
 

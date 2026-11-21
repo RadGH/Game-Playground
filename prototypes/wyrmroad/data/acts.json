@@ -14,7 +14,7 @@
     "act3": {
       "free.bond": ["halvenhold", "wyrmback", "undermaw"],
       "free.seal": ["ashfall", "foundry", "belltower"],
-      "hold.crown": ["siege", "laststand", "lanternvoid"],
+      "hold.crown": ["siege", "homefront", "lanternvoid"],
       "hold.break": ["wildwyrm", "wraithlight", "burningcrown"]
     }
   },
@@ -157,7 +157,7 @@
         { "at": 146, "waves": [["knight", "knight", "knight", "knight@l"], ["archer", "archer", "priest", "priest", "hunter"]], "crates": [{ "x": 140, "z": 1.4, "holds": "food" }] },
         { "at": 172, "boss": "isolde", "waves": [["knight", "archer"]], "crates": [{ "x": 164, "z": -1.5, "holds": "food" }, { "x": 166, "z": 1.7, "holds": "food" }] }
       ] },
-    { "id": "laststand", "act": 3, "path": "hold.crown", "name": "Millbrook's Last Stand", "sub": "Home, barred against you", "theme": "village_night", "tier": 10, "length": 170, "level": 16,
+    { "id": "homefront", "act": 3, "path": "hold.crown", "name": "Millbrook Bars the Gate", "sub": "Home, barred against you", "theme": "village_night", "tier": 10, "length": 170, "level": 16,
       "intro": "ls_intro", "bossScene": "ls_boss", "outro": "ls_outro", "sky": { "who": "ossmara", "fire": "green", "every": 20 },
       "sections": [
         { "at": 16, "banter": "ls_b1", "waves": [["thug", "thug", "knifer", "knifer@l"], ["bruiser", "hunter", "thug"]], "crates": [{ "x": 12, "z": -1.2, "holds": "food" }] },

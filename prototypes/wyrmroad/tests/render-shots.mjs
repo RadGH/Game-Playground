@@ -20,6 +20,8 @@ const DEMO = `${BASE}/prototypes/wyrmroad/tests/render-demo.html`;
 const CHAPTERS = [['millbrook', 9, 2], ['thornwood', 9, 3], ['saltmere', 9, 2], ['greyspire', 9, 3], ['spine', 9, 2], ['crownhollow', 9, 4]];
 const SPECIAL = [['boss-grell', 'ch=millbrook&n=2&sec=4&skip=9'], ['boss-golem', 'ch=greyspire&n=3&sec=5&skip=8'], ['boss-lamplord', 'ch=crownhollow&n=4&sec=4&skip=7'],
   ['revive-and-pitchfork', 'ch=millbrook&n=3&skip=8&out=1&pickup=pitchfork&pause=1'], ['scenic-crownhollow', 'ch=crownhollow&scenic=1']];
+// the sky fire (shot 1.1 s into a forced pass: Ossmara overhead, the warned lane, the breath starting) — `--part acts`
+const SKY = [['skyfire-gold', 'ch=halvenhold&n=2&skip=9&sky=2.9'], ['skyfire-green', 'ch=siege&n=2&skip=9&sky=2.9']];
 const VIEWS = { desktop: { width: 1280, height: 720 }, phone: { width: 402, height: 780, mobile: true } };
 const GAME_VIEWS = { desktop: { width: 1280, height: 800 }, phone: { width: 390, height: 664, mobile: true } };
 const part = flag('--part');
@@ -138,6 +140,7 @@ const jobs = [];
 for (const view of Object.keys(part && part !== 'acts' ? {} : contexts)) {
   if (only && only !== view) continue;
   for (const c of ACTS) if (!onlyCh || onlyCh === c.id) jobs.push(async () => (await demo(view, `act-${c.id}`, `ch=${c.id}&n=2&skip=9`, 3000)).close());
+  if (!onlyCh) for (const [name, qy] of SKY) jobs.push(async () => (await demo(view, name, qy, 4100)).close());
   for (const b of BIG) {
     const c = ACTS.find(x => x.sections.some(sec => sec.boss === b)); if (!c || (onlyCh && onlyCh !== c.id)) continue;
     jobs.push(async () => (await demo(view, `big-${b}`, `ch=${c.id}&n=2&sec=${c.sections.findIndex(sec => sec.boss === b)}&skip=13`, 5000)).close());   // 13 s: the boss has walked in and is fighting

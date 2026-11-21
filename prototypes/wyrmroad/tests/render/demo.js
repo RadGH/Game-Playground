@@ -9,6 +9,7 @@ import { createBrawl, step, spawnFoe, STEP, releaseHold } from '../../js/sim/bra
 import { starterGear } from '../../js/sim/items.js';
 import { createView } from '../../js/render/view.js';
 import { mergeActs } from '../../js/sim/route.js';
+import { skyPass } from '../../js/sim/big.js';
 
 const q = new URLSearchParams(location.search);
 const info = document.getElementById('info');
@@ -49,6 +50,8 @@ if (q.get('pickup')) G.heroes[0].pickup = { id: q.get('pickup'), uses: 99 };
 if (q.get('out') === '1') { const h = G.heroes[0]; Object.assign(h, { state: 'out', hp: 0, downClock: T.downTime * 0.6, reviveT: T.reviveTime * 0.45, ctrl: 'player' }); }
 
 const paused = q.get('pause') === '1';
+// sky=<s>: Ossmara's fly-over is forced s seconds after the page is ready (review shots of the sky fire)
+if (q.get('sky')) setTimeout(() => { skyPass(G, G.heroes[0]?.z ?? 0); window.demo.skyAt = performance.now(); }, +q.get('sky') * 1000);
 if (q.get('scenic') === '1') view.scenic(true);
 let acc = 0, last = performance.now(), frames = 0, cpu = 0, worst = 0, gap = 0;
 const stamp = { frameMs: 0, cpuMs: 0, worstMs: 0, fps: 0 };

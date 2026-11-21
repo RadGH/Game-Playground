@@ -1,13 +1,14 @@
 # Wyrmroad
 
-**Status:** round 1 LIVE 2026-11-20 — six chapters, four heroes, story with two endings, 144 gear pieces, local co-op 1–4 and online rooms. Not yet played by a person.
+**Status:** round 2 (2026-11-21) — three acts: Act I's six chapters, then two choices split the road four ways (24 chapters, 12 per play-through, four endings), staged cinematics, 286 gear pieces, levels to 20, local co-op 1–4 and online rooms. Owner played round 1 (23 reports, all fixed this round).
 **Play:** LAN stable http://192.168.1.34:8400/prototypes/wyrmroad/ (https for controllers: https://192.168.1.34:8442/prototypes/wyrmroad/) · dev 8401 · public https://games.radgh.com/wyrmroad/ · online rooms: LAN dev `tools/game-servers.sh start wyrmroad-dev` (8641 / wss 8643; stable 8640 / 8642), live wss://games.radgh.com/ws/wyrmroad
 **Next:** owner play-test (feel, difficulty, phone frame rate on a real device); read in-game reports first.
 **Parked:** enemy groups that work together beyond healers, a cart-ride bonus stage, New Game+, more heroes (genre sheet "grow it" list — docs/PLAN.md Rounds). Model Library Meshy enemies not used (owner decides).
 
 A side-scrolling 3D beat 'em up. Four Chibi 2.6 heroes — Vanguard, Duelist, Arcanist, Warden — fight down the
 Wyrmroad, an old road that runs along the back of a sleeping stone wyrm, chasing the gang that stole Millbrook's
-bell-stone. Six chapters, three twists, two endings. Every chapter has its own weapons and armour, worn on the body.
+bell-stone. Act I: six chapters and three twists; then the hero's choices pick one of four roads through Acts II and III
+(docs/STORY.md), each with its own chapters, bosses, cinematics and ending. Every chapter has its own weapons and armour, worn on the body.
 Play alone (with an optional bot companion), with up to four people on one screen, or online. Independent project by
 Radley Sustaire.
 

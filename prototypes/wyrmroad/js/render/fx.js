@@ -134,6 +134,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
       if (oldGain) dropLabel(oldGain); else if (kind === 'gain') return;
     }
     const keys = word ? [str] : [...String(str)].filter(c => atlas.rects[c] || c === ' ');
+    if (word && !atlas.rects[str]) { console.warn('wyrmroad: no glyph for the word', str); return; }   // kit.js WORDS lists every word
     const adv = k => (k === ' ' ? 0.32 : word ? atlas.rects[k].w / atlas.rects[k].h : atlas.rects[k].adv * 0.72) * size0;
     const total = keys.reduce((a, k) => a + adv(k), 0);
     // lift above any live label that is (or will be) within ~40 px on screen

@@ -23,6 +23,8 @@ const STAGE_AT = {
   village: { start: 11, end: -14 },     // the start: the square by the empty bell-stone plinth; the end: on the mill bridge
   forest: { start: 24, end: -18 }, docks: { start: 30, end: -20 }, abbey: { start: 26, end: -18 },
   spine: { start: 28, end: -20 }, crown: { start: 22, end: -16 },          // crown's end: below the last chain
+  // Acts II/III: the end is where the boss stood; a set piece sits just behind it (the Great Bell, the wick, the mill)
+  belltower: { start: 20, end: -23 }, lanternvoid: { start: 18, end: -21 }, ashfall: { start: 18, end: -20 }, crown_burning: { start: 22, end: -16 },
 };
 const WALK = 1.7, ENTER_FROM = 4.8;
 const MOODS = new Set(['neutral', 'happy', 'sad', 'angry', 'surprised', 'afraid']);

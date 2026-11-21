@@ -188,11 +188,12 @@ export function angleMaskTex() {
 
 // ------------------------------------------------------------------------------------------------ glyph atlas
 // White glyphs with a dark rim; tinted per sprite through SpriteMaterial.color. Digits and words used over the fight.
-export const WORDS = ['Blocked', 'Perfect!', 'Level up!', 'Armour', 'No mana', 'Revived'];
+/** Every word label the fx draw (fx.js / fx-acts.js text(…, { word: true })): a word not listed here can't be drawn. */
+export const WORDS = ['Blocked', 'Perfect!', 'Level up!', 'Armour', 'No mana', 'Revived', 'Broken!', 'Steady', 'Riposte!', 'Calmed', 'Enraged!'];
 let atlas = null;
 export function glyphAtlas() {
   if (atlas) return atlas;
-  const W = 512, H = 512, cw = 40, ch = 60, rects = {};
+  const W = 512, H = 1024, cw = 40, ch = 60, rects = {};     // 1024 tall: room for every word (2 rows of digits + 54 px a word)
   const tex = canvasTex(W, H, (g) => {
     g.textBaseline = 'middle'; g.textAlign = 'center'; g.lineJoin = 'round';
     const glyphs = '0123456789,+!−xpgold·';

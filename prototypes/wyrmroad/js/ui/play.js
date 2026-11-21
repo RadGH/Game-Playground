@@ -13,6 +13,9 @@ import { sellPrice } from './peddler.js';
 import { icon } from './icons.js';
 import { anySheet, openSheet } from './kit.js';
 import { soundEvents } from '../audio.js';
+import { releaseHold } from '../sim/brawl.js';
+import { openBossScene } from './bossscene.js';
+import { hintScheme } from './party.js';
 
 /** Online: the party is the room's heroes — this device's keep their saved hero, the rest are drawn from the room. */
 function onlineParty(session, mine) {
@@ -88,6 +91,20 @@ export function playScreen(app, opts = {}) {
   }
   root.querySelector('[data-act="pause"]').addEventListener('click', pause);
 
+  // the story scene before an Act II/III boss: the fight holds (G.hold) until it is read. Locally the reader releases it;
+  // online the host's device does (server/room.js `release`), guests read along and the scene closes as the boss walks in
+  let bscene = null;
+  function bossScene(e) {
+    if (bscene?.open) return;
+    const me = party.find(s => !s.bot && !s.remote), leadHero = me && G.heroes.find(h => h.pid === me.pid);
+    const host = !session.online || session.isHost?.();
+    bscene = openBossScene(app, { host: stage, sceneId: e.scene, lead: leadHero ? { name: leadHero.name, look: leadHero.look } : null, canSkip: host,
+      scheme: me ? hintScheme(me, app.input.last) : 'kb',
+      onDone: () => { if (!session.online) releaseHold(session.G); else if (host) session.release?.(); } });
+    app.bossScene = bscene;
+  }
+  app.testBossScene = id => bossScene({ scene: id || ch.bossScene });   // tests + the screen walk
+
   let heroCount = G.heroes.length;
   app.loop = dt => {
     if (session.closed) { try { app.view.update(G, 1, dt); } catch { /* fine */ } return; }   // the server ended play: online.js takes the screen
@@ -97,7 +114,16 @@ export function playScreen(app, opts = {}) {
     }
     const inputs = {};
     const busy = anySheet();
-    for (const [pid, r] of Object.entries(readers)) { const inp = r.read(); if (inp.pause && !busy) pause(); inputs[pid] = busy ? { mx: 0, mz: 0 } : inp; }
+    for (const [pid, r] of Object.entries(readers)) {
+      const inp = r.read();
+      if (bscene?.open && !busy) {
+        // the scene takes the buttons: Attack / Jump read on, Esc / Start skips (the host's choice online)
+        if (inp.attack || inp.jump) bscene.next(); else if (inp.pause) bscene.skip();
+        inputs[pid] = { mx: 0, mz: 0 }; continue;
+      }
+      if (inp.pause && !busy) pause();
+      inputs[pid] = busy ? { mx: 0, mz: 0 } : inp;
+    }
     if (busy && !session.online && !session.paused) session.pause();
     app.lastInputs = inputs;           // game-eye + tests: what each player's devices said this frame
     if (!ready || shownFrames < 2) {
@@ -114,6 +140,10 @@ export function playScreen(app, opts = {}) {
       const notes = applyEvents(app.save, data, heroOfPid, events, { salvage: it => sellPrice(data.items, it) });
       for (const e of events) if (e.type === 'loot' && heroOfPid(e.pid)) (found[e.pid] ||= []).push(e.item);
       hud.handle(events); for (const nt of notes) hud.note(nt);
+      for (const e of events) {
+        if (e.type === 'bossScene') bossScene(e);
+        else if ((e.type === 'boss' || e.type === 'fight') && bscene?.open && session.online && !session.isHost?.()) bscene.close();   // the host let the boss in
+      }
       for (const e of events) {
         // online: online.js shows the closing scene / results / the host's retry and writes the story progress itself
         if (e.type === 'chapterClear' && !ended && !session.online) { ended = 'won'; endT = performance.now() + 2200; }
@@ -176,6 +206,7 @@ export function playScreen(app, opts = {}) {
     ro.disconnect(); hud.destroy(); touch?.destroy();
     for (const r of Object.values(readers)) r.release();
     try { session.leave(); } catch { /* fine */ }
+    bscene?.close(); app.bossScene = null; app.testBossScene = null;
     app.session = null; app.leaveChapter = null; app.hud = null;
     app.saveNow();
     app.audio.ambience(null);

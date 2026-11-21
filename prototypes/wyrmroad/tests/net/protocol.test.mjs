@@ -57,7 +57,7 @@ test('junk heroes are refused, each with a reason the screen can show', () => {
   // odd but harmless fields are cleaned, not refused
   const r = cleanHero(data, { ...ok, name: '', xp: 1e12, look: { hair: { id: 'x'.repeat(80), color: '#fff' }, 'bad key': 1, deep: { a: { b: 1 } } }, story: { reached: 99 } });
   assert.ok(!r.error); assert.equal(r.name, 'Vanguard'); assert.equal(r.xp, data.classes.levels[2] - 1, 'xp kept inside the level');
-  assert.equal(r.reached, data.chapters.chapters.length - 1); assert.deepEqual(r.look, { hair: { color: '#fff' }, deep: {} });
+  assert.equal(r.reached, 5, 'no choices yet: the road ends at Crownhollow (Acts II/III follow choices)'); assert.deepEqual(r.look, { hair: { color: '#fff' }, deep: {} });
 });
 
 test('inputs: packed small, presses survive being used together', () => {

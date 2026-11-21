@@ -18,9 +18,11 @@ import { Net } from '../net/client.js';
 import { MAX_SEATS, cleanCode, CODE_LENGTH } from '../net/protocol.js';
 import { createNetSession } from '../net/session.js';
 import { dressedLook } from '../sim/items.js';
+import { applyChoice, progressOf } from '../sim/route.js';
+import { chapterCleared } from '../save.js';
 import { qrSvg } from '../../../tumblefair/js/client/qr.js';
 import { icon } from './icons.js';
-import { esc, CLASS_NAMES, timeText } from './text.js';
+import { esc, CLASS_NAMES, timeText, placeShort } from './text.js';
 import { openSheet, note } from './kit.js';
 
 const END_PAUSE_MS = { won: 1900, lost: 1300 };   // the last blow is seen, then the scene / results take over (before the play screen's own local end screens)
@@ -83,6 +85,7 @@ function createOnline(ctx0) {
   const click = () => C().sfx('ui.click');
   const chapters = () => C().data.chapters.chapters;
   const chapterOf = id => chapters().find(c => c.id === id) || null;
+  const atOf = h => { const p = progressOf(C().data, h.story || {}); return p.route[p.reached]; };   // where a hero stands on their own road
   const heroes = () => C().save?.heroes || [];
   const kb = kind => { const d = C().device(); if (d === 'touch') return ''; return kind === 'ok' ? (d === 'pad' ? 'A' : 'Enter') : kind === 'back' ? (d === 'pad' ? 'B' : 'Esc') : kind === 'next' ? (d === 'pad' ? 'A' : 'Space') : ''; };
   const kbd = kind => { const k = kb(kind); return k ? `<kbd>${esc(k)}</kbd>` : ''; };
@@ -132,7 +135,7 @@ function createOnline(ctx0) {
     const D = C().data, Cl = D.classes.classes[h.cls];
     const spells = (h.spells || []).filter(s => s && Cl.spells.includes(s) && D.classes.spells[s].level <= h.level);
     return { name: h.name, cls: h.cls, level: h.level, xp: h.xp, gear: h.gear, spells: spells.length ? spells : Cl.spells.slice(0, 1),
-      look: dressedLook(D.classes, D.items, { cls: h.cls, look: h.look, gear: h.gear }), story: { reached: h.story?.reached || 0 } };
+      look: dressedLook(D.classes, D.items, { cls: h.cls, look: h.look, gear: h.gear }), story: { reached: h.story?.reached || 0, choices: h.story?.choices || {} } };
   }
   function sendMe() { if (S.hero) S.net?.send({ t: 'me', hero: heroSummary(S.hero) }); }
   function lookSpec(h) { const D = C().data; return h ? { look: dressedLook(D.classes, D.items, { cls: h.cls, look: h.look, gear: h.gear }) } : null; }
@@ -156,6 +159,8 @@ function createOnline(ctx0) {
     const session = await createNetSession({ net: S.net, data, T, start: m });
     session.chapter = m.chapter; session.section = m.section; session.code = m.code;
     session.onLeave = () => leaveAll();          // the play screen's ☰ menu asks first
+    session.isHost = () => isHost();               // a pre-boss scene: the host reads it for the room (play.js)
+    session.release = () => S.net?.send({ t: 'release' });
     S.session = session;
     if (C().save && S.hero?.id) C().save.lastHero = S.hero.id;            // the play screen saves loot to the hero you brought
     takeScreen('play');
@@ -181,12 +186,13 @@ function createOnline(ctx0) {
     const h = S.hero, mine = res.players.find(p => p.pid === S.room?.you);
     if (C().onResult) { try { C().onResult(res, mine); } catch (e) { console.error(e); } return; }
     if (!h || res.outcome !== 'won') return;
-    const i = chapters().findIndex(c => c.id === res.chapter);
-    h.story ||= { reached: 0, done: [], ending: null };
-    if (i >= 0 && !h.story.done.includes(res.chapter)) h.story.done.push(res.chapter);
-    if (i >= 0) h.story.reached = Math.max(h.story.reached || 0, Math.min(chapters().length - 1, i + 1));
-    if (res.ending) h.story.ending = res.ending;
+    // the room walked the host's road: your hero's save follows it (chapterCleared puts you on that road), and a
+    // choice made at the end of this chapter is the host's choice for everyone (the results screen says so)
+    chapterCleared(C().data, h, res.chapter, res.time);
+    if (res.choice) { applyChoice(h.story, res.choice.key, res.choice.pick); h.story.reached = progressOf(C().data, h.story).reached; }
+    if (res.finale) { h.story.finale = res.finale; if (!h.story.endings.includes(res.finale)) h.story.endings.push(res.finale); }
     C().saveNow();
+    sendMe();
   }
 
   // ---------------------------------------------------------------- the screen
@@ -252,7 +258,7 @@ function createOnline(ctx0) {
   function heroCard(h, { change = true } = {}) {
     if (!h) return `<div class="wo-hero wo-hero-none"><div class="wo-face wo-face-big"><span class="wo-initial">?</span></div><div class="wo-hero-who"><b>No hero yet</b><span>Make one to play online.</span></div><button type="button" class="wr-btn wr-primary" data-act="create" data-primary>${icon('plus')}<span>Make a hero</span>${kbd('ok')}</button></div>`;
     return `<div class="wo-hero"><div class="wo-face wo-face-big" data-face="hero"><span class="wo-initial">${esc(h.name[0] || '?')}</span></div>
-      <div class="wo-hero-who"><b>${esc(h.name)}</b><span>Level ${whole(h.level)} ${esc(CLASS_NAMES[h.cls] || '')}</span><span class="wo-dim">${esc(chapterOf(chapters()[h.story?.reached || 0]?.id)?.name || '')} reached</span></div>
+      <div class="wo-hero-who"><b>${esc(h.name)}</b><span>Level ${whole(h.level)} ${esc(CLASS_NAMES[h.cls] || '')}</span><span class="wo-dim">${esc(chapterOf(atOf(h))?.name || '')} reached</span></div>
       ${change && heroes().length > 1 ? `<button type="button" class="wr-btn wr-small" data-act="pick-hero">${icon('swap')}<span>Change hero</span></button>` : ''}</div>`;
   }
   function face(el, h) {
@@ -262,7 +268,7 @@ function createOnline(ctx0) {
   }
   function entryNote(text) { const p = C().root.querySelector('.wo-entry .wo-note'); if (p) p.textContent = text || ''; }
   function entry(text = '') {
-    takeScreen('entry'); backdrop(chapters()[S.hero?.story?.reached || 0]?.id);
+    takeScreen('entry'); backdrop(S.hero ? atOf(S.hero) : chapters()[0].id);
     const root = C().root;
     root.innerHTML = `<section class="wo-screen wo-entry">${head('Online co-op')}
       <div class="wo-scroll"><div class="wo-wrap">
@@ -461,11 +467,13 @@ function createOnline(ctx0) {
     S.cdTimer = setTimeout(() => { if (S.room?.phase === 'ready' && S.screen === 'room') { S.room.left = Math.max(0, (S.room.left ?? 0) - 1); drawRoom(); } }, 1000);
   }
   function drawChapter(box) {
-    const r = S.room, hostMe = isHost(), ch = chapterOf(r.pick), idx = chapters().indexOf(ch);
-    const pickedHtml = ch ? `<div class="wo-ch-picked"><span class="wo-ch-no">Chapter ${whole(idx + 1)}</span><h2>${esc(ch.name)}</h2><p class="wo-dim">${esc(ch.sub || '')} · ${whole(ch.sections.length)} fights</p></div>` : '<div class="wo-ch-picked"><h2>No chapter yet</h2></div>';
+    const r = S.room, hostMe = isHost(), ch = chapterOf(r.pick);
+    const pickedHtml = ch ? `<div class="wo-ch-picked"><span class="wo-ch-no">${esc(placeShort(C().data, ch.id))}</span><h2>${esc(ch.name)}</h2><p class="wo-dim">${esc(ch.sub || '')} · ${whole(ch.sections.length)} fights</p></div>` : '<div class="wo-ch-picked"><h2>No chapter yet</h2></div>';
     if (!hostMe || r.phase !== 'lobby') { box.innerHTML = `<h2 class="wo-h-small">${icon('map')}Chapter</h2>${pickedHtml}${hostMe ? '' : '<p class="wo-dim">The host picks from their own story.</p>'}`; return; }
     const keep = box.querySelector('.wo-ch-list')?.scrollTop || 0;
-    box.innerHTML = `<h2 class="wo-h-small">${icon('map')}Chapter</h2><ol class="wo-ch-list">${chapters().map((c, i) => {
+    // the host's own road only (Acts II/III follow the host's choices — no other road is named here)
+    const list = (r.road || chapters().map(c => c.id)).map(chapterOf).filter(Boolean);
+    box.innerHTML = `<h2 class="wo-h-small">${icon('map')}Chapter</h2><ol class="wo-ch-list">${list.map((c, i) => {
       const open = r.pickable.includes(c.id);
       return `<li><button type="button" class="wo-ch ${c.id === r.pick ? 'wo-on' : ''}" data-ch="${esc(c.id)}" ${open ? '' : 'disabled'} aria-pressed="${c.id === r.pick}"><span class="wo-ch-no">${whole(i + 1)}</span><span class="wo-ch-name"><b>${esc(c.name)}</b><small>${open ? esc(c.sub || '') : 'Reach it in your own story first'}</small></span>${open ? '' : icon('lock')}</button></li>`;
     }).join('')}</ol>`;
@@ -574,6 +582,18 @@ function createOnline(ctx0) {
     setTimeout(() => card.querySelector('[data-primary]')?.focus({ preventScroll: true }), 40);
   }
   function resultsScreen() { takeScreen('results'); backdrop(S.room.pick); C().root.innerHTML = '<section class="wo-screen wo-end wo-results"><div class="wo-scroll"><div class="wo-card"></div></div></section>'; drawResults(); }
+  /** The host's choice at a fork, and an ending found: every save in the room follows the host's road. */
+  function choiceHtml(res) {
+    const D = C().data, out = [];
+    if (res.choice) {
+      const sc = Object.values(D.story.scenes).find(x => x.choice?.options?.some(o => o.id === res.choice.pick));   // option ids are unique across the forks
+      const opt = sc?.choice?.options?.find(o => o.id === res.choice.pick);
+      out.push(`<p class="wo-choice-made">${icon('map')}<span>${isHost() ? 'You chose' : 'The host chose'}: <b>${esc(opt?.label || 'a road')}</b>. Every hero here walks that road now.</span></p>`);
+    }
+    const E = res.finale && D.acts?.endings?.[res.finale];
+    if (E) out.push(`<section class="wr-ending-card"><p class="wr-kicker">Ending found</p><h3>${icon('star')}<span>${esc(E.name)}</span></h3><p class="wr-ending-line">${esc(E.line)}</p></section>`);
+    return out.join('');
+  }
   function drawResults() {
     const card = C().root.querySelector('.wo-results .wo-card'), res = S.result || S.room?.result; if (!card || !res) return;
     const won = res.outcome === 'won', next = res.next && chapterOf(res.next);
@@ -585,6 +605,7 @@ function createOnline(ctx0) {
     }).join('');
     card.innerHTML = `<p class="wo-kicker">${esc(res.name)}</p><h1>${won ? 'Chapter cleared' : 'The party turned back'}</h1>
       <p class="wo-dim">${timeText(res.time)} on the road · ${whole(res.kills)} foes beaten${won && next ? ` · ${esc(next.name)} is open now` : ''}</p>
+      ${choiceHtml(res)}
       <ol class="wo-res-list">${rows}</ol>
       <div class="wo-row wo-center">${isHost() ? `<button type="button" class="wr-btn wr-big wr-primary" data-act="back" data-primary>${icon('people')}<span>Back to the room</span>${kbd('ok')}</button>` : `<p class="wo-wait">Back to the room in ${whole(S.room.left ?? 0)} s, or when the host is ready.</p>`}</div>`;
     card.querySelector('[data-act="back"]')?.addEventListener('click', () => { click(); S.net.send({ t: 'back' }); });

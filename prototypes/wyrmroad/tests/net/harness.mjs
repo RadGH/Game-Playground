@@ -13,9 +13,9 @@ export const T = loadTuning();
 export const heroOf = (cls, name, o = {}) => ({ name, cls, level: 2, xp: data.classes.levels[1], gear: starterGear(data.items, cls),
   spells: data.classes.classes[cls].spells.slice(0, 1), look: { hair: { id: 'short', color: '#3a2a1a' } }, story: { reached: 2 }, ...o });
 
-export function setup({ seed = 7, maxRooms } = {}) {
+export function setup({ seed = 7, maxRooms, testHooks = true } = {}) {
   let t = 1e6;
-  const hub = createHub({ data, T, now: () => t, seed, maxRooms, clock: () => 0 });
+  const hub = createHub({ data, T, now: () => t, seed, maxRooms, clock: () => 0, testHooks });
   const clients = [];
   function client(name, token) {
     const c = { name, inbox: [], token: null, room: null, errs: [], scenes: [], starts: [], results: [], overs: [], session: null, bytes: 0, events: [] };

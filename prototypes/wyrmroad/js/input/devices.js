@@ -7,7 +7,7 @@
 import { SCHEMES, EDGE_ACTIONS, schemeFor } from './bindings.js';
 
 /** A click that belongs to the page, not the fight: buttons, fields, windows, the shared panels. */
-const UI_TARGET = 'button, a, input, select, textarea, label, [data-act], .wr-sheet, .modal, .rgs-signin, .wn-root, .cr-root, .tune-panel, .tipbox, #wr-note';
+const UI_TARGET = 'button, a, input, select, textarea, label, [data-act], .wr-sheet, .wr-bscene, .modal, .rgs-signin, .wn-root, .cr-root, .tune-panel, .tipbox, #wr-note';
 export const isUiTarget = t => !!t?.closest?.(UI_TARGET);
 
 const DOUBLE_TAP = 0.26;            // seconds between two taps of a direction that make a dash

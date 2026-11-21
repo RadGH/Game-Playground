@@ -198,3 +198,6 @@
   .wo-bar .wo-dot-text { display: none; }
   .wo-bar .wo-dot { padding: 8px; }
 }
+.wo-choice-made { display: flex; align-items: center; gap: 8px; justify-content: center; margin: 10px 0; color: var(--wo-dim); }
+.wo-choice-made b { color: var(--amber2, #f2c14e); }
+.wo-choice-made .ic { width: 18px; height: 18px; flex: none; }

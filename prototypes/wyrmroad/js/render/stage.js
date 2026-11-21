@@ -43,6 +43,7 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
     heroes: [], foes: [], props: [], shots: [], zones: [], quakeT: 0, over: false, outcome: null, events: [],
   };
   // ---------------------------------------------------------------------------------------- who is on stage
+  const heroId = k => (k === 'hero' || /^hero\d$/.test(k) ? k : null);
   const who = new Map();          // stage id ('hero', 'hero2', 'aldric', …) → { e, mark, goal, … }
   const HERO_Z = [0.15, 1.05, -0.65, 1.75], CAST_Z = [0.15, -0.75, 0.95, -1.4];
   heroes.slice(0, 4).forEach((h, i) => {
@@ -60,22 +61,31 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
     const foeId = sp.boss || sp.foe || id, def = data.enemies.bosses[foeId] || data.enemies.foes[foeId];
     return def ? { side: 'foe', kind: foeId, height: def.height } : null;
   }
-  /** Put a cast member on stage: standing on their mark, or walking in from one side. */
-  function addCast(id, { enter = null } = {}) {
-    if (who.has(id)) return who.get(id);
+  /** Put a cast member on stage: standing on their mark, or walking in from one side (`pre`: built now, enters later). */
+  function addCast(id, { enter = null, pre = false } = {}) {
+    if (who.has(id)) {
+      const a = who.get(id);
+      if (a.offstage && !pre) {                     // their entrance: from the side they were waiting on
+        a.offstage = false;
+        a.e.x = enter === 'left' ? at - ENTER_FROM : at + ENTER_FROM; a.e.px = a.e.x; a.goal = { ...a.mark };
+      }
+      return a;
+    }
     const spec = speakerSpec(id); if (!spec) return null;
     const j = castN++, mark = { x: at + 1.55 + j * 1.25, z: Z0 + CAST_Z[j % 4] - 0.15 };
     const from = enter === 'left' ? at - ENTER_FROM : enter ? at + ENTER_FROM + j * 0.6 : null;
-    const e = ent('st-' + id, { ...spec, x: from ?? mark.x, z: mark.z, dir: -1 });
+    const e = ent('st-' + id, { ...spec, x: pre ? at + ENTER_FROM + 2 : (from ?? mark.x), z: mark.z, dir: -1 });
     G.foes.push(e);
-    return who.set(id, actor(id, e, mark, { goal: from != null ? { ...mark } : null })).get(id);
+    return who.set(id, actor(id, e, mark, { goal: !pre && from != null ? { ...mark } : null, offstage: pre })).get(id);
   }
   function ent(eid, o) {
     return { id: eid, state: 'gone', anim: 'idle', y: 0, hp: 1, max: 1, invT: 0, freezeT: 0, burnT: 0, team: 0, turn: 0.62, ...o, px: o.x, py: 0, pz: o.z };
   }
   function actor(id, e, mark, o = {}) { return { id, e, mark, goal: null, then: [], delay: 0, faceTo: null, loop: null, stepped: false, ...o }; }
   for (const id of scene.cast || []) addCast(id);
-  // anyone who speaks later but is not in the cast walks in on their first line (see line())
+  // anyone who speaks later (or is directed) but is not in the cast is built now, off stage, and walks in on their
+  // first line (see line()) — so nobody waits on a body build mid-scene
+  for (const [spk, , dir] of scene.lines) for (const id of [spk, ...[].concat(dir || []).map(d => d.who || d.move)]) if (id && !heroId(id) && !who.has(id) && speakerSpec(id)) addCast(id, { pre: true });
 
   // ---------------------------------------------------------------------------------------- the camera
   const shot = { pos: new THREE.Vector3(at, 2.2, Z0 + 11), target: new THREE.Vector3(at, 1.2, Z0), want: null, fov: 32, glide: 2.2 };
@@ -102,7 +112,7 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
     const z = zs / n;
     shot.want = { pos: [cx - 0.35, camY, z + D], target: [cx, camY - D * Math.tan(pitch), z] };
   }
-  function wideShot() { frame([...who.values()].filter(a => !a.left).map(a => (a.goal ? { ...a, e: { ...a.e, x: a.goal.x, z: a.goal.z } } : a)), { tight: false }); }
+  function wideShot() { frame([...who.values()].filter(a => !a.left && !a.offstage).map(a => (a.goal ? { ...a, e: { ...a.e, x: a.goal.x, z: a.goal.z } } : a)), { tight: false }); }
   function skyShot() {
     // the wyrm speaks: low and wide, looking up past everyone to its spine on the horizon
     const xs = [...who.values()].map(a => a.e.x), cx = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : at;
@@ -110,7 +120,6 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
   }
 
   // ---------------------------------------------------------------------------------------- directions
-  const heroId = k => (k === 'hero' || /^hero\d$/.test(k) ? k : null);
   function resolve(k) { return who.get(k) || null; }
   function towardX(a, b, d) { return a.e.x + Math.sign(b.e.x - a.e.x || 1) * d; }
   function placeFor(a, to, z) {
@@ -125,7 +134,7 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
   function direct(d, speakerId) {
     const id = d.who || d.move || speakerId;
     let a = resolve(id);
-    if (!a && !heroId(id)) a = addCast(id, { enter: d.enter || 'right' });
+    if ((!a || a.offstage) && !heroId(id)) a = addCast(id, { enter: d.enter || 'right' });
     if (!a) return;
     a.delay = d.wait || 0;
     if (d.enter && a.e.state === 'gone' && !a.entered) { a.e.x = d.enter === 'left' ? at - ENTER_FROM : at + ENTER_FROM; a.goal = { ...a.mark }; }
@@ -154,11 +163,11 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
     const dirs = dir ? (Array.isArray(dir) ? dir : [dir]) : [];
     // a speaker who is not on stage yet walks in (or is only a voice: the wyrm)
     let sa = resolve(spk);
-    if (!sa && !heroId(spk) && speakerSpec(spk)) sa = addCast(spk, { enter: dirs.find(d => (d.who || spk) === spk)?.enter || 'right' });
+    if ((!sa || sa.offstage) && !heroId(spk) && speakerSpec(spk)) sa = addCast(spk, { enter: dirs.find(d => (d.who || spk) === spk)?.enter || 'right' });
     if (sa && !sa.hero) lastOther = sa;
     const to = sa ? (sa.hero ? (lastOther || [...who.values()].find(a => !a.hero) || null) : resolve('hero')) : null;
     // everyone looks at the speaker; the speaker at who they talk to
-    for (const a of who.values()) { a.faceTo = a === sa ? (to ? to.id : null) : (sa ? sa.id : 'camera'); if (a !== sa && a.mood && !dirs.some(d => (d.who || spk) === a.id && d.mood)) a.mood = null; }
+    for (const a of who.values()) { if (a.offstage) continue; a.faceTo = a === sa ? (to ? to.id : null) : (sa ? sa.id : 'camera'); if (a !== sa && a.mood && !dirs.some(d => (d.who || spk) === a.id && d.mood)) a.mood = null; }
     if (sa) {
       sa.mood = null;
       const own = dirs.filter(d => (d.who || d.move || spk) === spk);
@@ -216,12 +225,13 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
     if (!readyFlag) {
       // bodies still building: keep everyone hidden (no stand-in capsules on a story stage) and hold the wide shot
       // then the opening: a wide shot while the heroes walk on (1.4 s), and the first line is acted out
-      if ([...who.values()].every(bodyReady)) { readyFlag = true; introUntil = G.t + 1.4; for (const a of who.values()) if (!a.left) a.e.state = 'idle'; wideShot(); }
+      if ([...who.values()].every(bodyReady)) { readyFlag = true; introUntil = G.t + 1.4; for (const a of who.values()) if (!a.left && !a.offstage) a.e.state = 'idle'; wideShot(); }
     }
     if (readyFlag && pending && G.t >= introUntil) { pending = false; line(lineI); }
     for (const a of who.values()) {
       const e = a.e; e.px = e.x; e.pz = e.z;
       if (!readyFlag || a.left) continue;
+      if (a.offstage) continue;
       if (e.state === 'gone') { if (bodyReady(a)) e.state = 'idle'; else continue; }   // someone who joins mid-scene waits off stage until built
       if (a.delay > 0) { a.delay -= dt; continue; }
       if (a.goal) {
@@ -269,7 +279,7 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
     safe({ top, bottom }) { if (top != null) safeArea.top = top; if (bottom != null) safeArea.bottom = bottom; if (readyFlag) (reframe || wideShot)(); },
     wide() { focus = null; reframe = wideShot; wideShot(); },
     /** Who is on stage, where, facing which way, playing what (tests and the review page read this). */
-    cast() { return [...who.values()].map(a => ({ id: a.id, x: a.e.x, z: a.e.z, dir: a.e.dir, anim: view.actors?.get(a.e.id)?.body?.anim || null, state: a.e.state, built: bodyReady(a) })); },
+    cast() { return [...who.values()].filter(a => !a.offstage).map(a => ({ id: a.id, x: a.e.x, z: a.e.z, dir: a.e.dir, anim: view.actors?.get(a.e.id)?.body?.anim || null, state: a.e.state, built: bodyReady(a) })); },
     dispose() {
       view.setShot(null);
       G.heroes.length = 0; G.foes.length = 0;

@@ -71,7 +71,8 @@ export function openSettings(app) {
       <div class="wr-toggle">${['high', 'low'].map(q => `<button type="button" class="${S.quality === q ? 'on' : ''}" data-q="${q}" aria-pressed="${S.quality === q}">${q === 'high' ? 'High' : 'Low'}</button>`).join('')}</div></div>
     ${sw('shake', 'Screen shake', 'Big hits and the waking road shake the view')}
     ${sw('damageNumbers', 'Damage numbers', 'Numbers float up from every hit')}
-    <button type="button" class="wr-btn" data-act="controls">${icon('keyboard')}<span>Controls</span></button>` });
+    <button type="button" class="wr-btn" data-act="controls">${icon('keyboard')}<span>Controls</span></button>
+    ${backupRow(app)}` });
   const range = sh.body.querySelector('input[type=range]'), out = sh.body.querySelector('output');
   range.addEventListener('input', () => { app.setSetting('volume', +range.value); out.textContent = `${fmt(Math.round(+range.value * 100))}%`; });
   range.addEventListener('change', () => app.audio.play('ui.click'));
@@ -81,8 +82,22 @@ export function openSettings(app) {
     const q = e.target.closest('[data-q]');
     if (q) { app.setSetting('quality', q.dataset.q); sh.body.querySelectorAll('[data-q]').forEach(b => { const on = b.dataset.q === S.quality; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); return; }
     if (e.target.closest('[data-act="controls"]')) openControls(app);
+    if (e.target.closest('[data-act="restore"]')) restore(app);
   });
   return sh;
+}
+
+/** "Bring these saves back" (game-standards §3): the copy a sync replaced is kept in this browser; this puts it back. */
+function backupRow(app) {
+  const b = app.cloud?.backup?.();
+  if (!b) return '';
+  const when = b.at ? new Date(b.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'not recorded';
+  return `<div class="wr-set-row wr-backup"><div><b>Saves kept as a backup</b><small>${b.kind === 'account' ? 'Your account\u2019s copy' : 'This device\u2019s copy'}, put aside ${esc(when)}</small>
+    <ul>${(b.lines || []).map(l => `<li>${esc(l)}</li>`).join('')}</ul></div><button type="button" class="wr-btn" data-act="restore">${icon('swap')}<span>Bring these saves back</span></button></div>`;
+}
+async function restore(app) {
+  const yes = await ask({ title: 'Bring these saves back?', text: 'Your heroes now are kept as the backup instead, so you can switch again.', ok: 'Bring them back' });
+  if (yes) { app.noSave = true; await app.cloud.restoreBackup(); }
 }
 
 /** Every control, from the one binding table (rule 34), for each way to play. */

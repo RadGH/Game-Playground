@@ -37,7 +37,7 @@ const say = t => { const p = loading?.querySelector('p'); if (p) p.textContent =
 const app = {
   build: BUILD, ui, canvas, data: null, T: null, save: null, settings: loadSettings(), input: createInput(), view: null, render: null,
   screen: 'loading', screenOpts: null, loop: null, cleanup: null, session: null, party: [], audio,
-  go, saveNow, hero, heroLook, portrait, openMenu: () => openMenu(app), closeAllSheets, note,
+  go, saveNow, hero, heroLook, portrait, openMenu: (o) => openMenu(app, o), closeAllSheets, note,
   showcase, viewBox, signIn: () => openSignIn({ game: 'wyrmroad', gameName: 'Wyrmroad' }), user: null, noSave: false,
 };
 window.app = app;
@@ -85,7 +85,7 @@ app.setSetting = (k, v) => { app.settings[k] = v; writeSettings(app.settings); i
 
 function stubView() {
   // only while the 3D view is missing (it is built by another part of the team): screens still work, nothing is drawn
-  return { stub: true, options: {}, setChapter: async () => {}, update() {}, handle() {}, project: () => ({ x: -1, y: -1, visible: false }), resize() {}, dispose() {}, scenic() {} };
+  return { stub: true, options: {}, setChapter: async () => {}, update() {}, handle() {}, project: () => ({ x: -1, y: -1, visible: false }), setLocalPids() {}, resize() {}, dispose() {}, scenic() {} };
 }
 
 // ------------------------------------------------------------------ screens
@@ -119,7 +119,7 @@ function placeView() {
 new ResizeObserver(() => placeView()).observe(document.documentElement);
 
 function saveNow(stamp = true) { if (app.noSave) return; writeSave(app.save, stamp); app.cloud?.saveSoon?.(); }
-function hero(id) { return app.save.heroes.find(h => h.id === id) || null; }
+function hero(id) { return app.save?.heroes.find(h => h.id === id) || null; }
 function heroLook(h) { return dressedLook(app.data.classes, app.data.items, { cls: h.cls, look: h.look, gear: h.gear }); }
 
 const portraits = new Map();
@@ -148,7 +148,7 @@ function showcase(heroes) {
 let lastT = 0;
 function frame(t) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.1, Math.max(0, (t - (lastT || t)) / 1000)); lastT = t;
+  const dt = Math.min(0.1, Math.max(0, (t - (lastT || t)) / 1000)); lastT = t; app.frames = (app.frames || 0) + 1;
   if (app.loop) { try { app.loop(dt); } catch (e) { console.error(e); app.loop = null; } }
   else if (show) {
     // the line-up breathes: idle animations only, nobody moves
@@ -237,6 +237,7 @@ window.gameEye = {
   // test helpers (the screen walk + the tour use them to reach the results and lost screens quickly)
   test: {
     win() { const G = app.session?.G; if (!G) return; G.secI = G.ch.sections.length - 1; G.phase = 'fight'; G.waveI = G.ch.sections[G.secI].waves.length; G.foes = G.foes.filter(f => f.team === 0); },
+    boss() { const G = app.session?.G; if (!G) return; const k = G.ch.sections.findIndex(s => s.boss); G.secI = k; G.phase = 'walk'; G.foes = G.foes.filter(f => f.team === 0); const at = G.ch.sections[k].at; G.camX = at - 4; for (const h of G.heroes) { h.x = h.px = at - 3; } },
     lose() { const G = app.session?.G; if (!G) return; for (const h of G.heroes) { h.state = 'gone'; h.lives = 0; } },
   },
 };

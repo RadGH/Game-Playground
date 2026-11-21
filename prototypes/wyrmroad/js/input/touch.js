@@ -27,7 +27,7 @@ export function createTouchControls(host, reader) {
   el.addEventListener('touchstart', e => { if (e.touches.length === e.changedTouches.length) resetAll(); }, { passive: true });
 
   stick.addEventListener('pointerdown', e => {
-    e.preventDefault(); stick.setPointerCapture?.(e.pointerId);
+    e.preventDefault(); try { stick.setPointerCapture(e.pointerId); } catch { /* a pointer the browser no longer tracks */ }
     stickId = e.pointerId; const r = stick.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; move(e);
   });
   const move = e => {
@@ -44,7 +44,7 @@ export function createTouchControls(host, reader) {
 
   el.querySelector('.wr-tbtns').addEventListener('pointerdown', e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
-    e.preventDefault(); b.setPointerCapture?.(e.pointerId);
+    e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* a pointer the browser no longer tracks */ }
     const a = b.dataset.a; b.classList.add('on');
     if (a === 'block') { blockIds.add(e.pointerId); st.block = true; } else reader.press(a);
   });

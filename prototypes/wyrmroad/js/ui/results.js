@@ -16,14 +16,14 @@ export function resultsScreen(app, { result, leadId, party } = {}) {
   if (!result) { app.go('title'); return; }
   const ch = data.chapters.chapters[result.chIndex];
   const lead = app.hero(leadId);
-  const newBest = result.rows.some(r => !r.bot && r.best && Math.round(result.time) <= r.best);
+  const mine = result.rows.filter(r => !r.bot), first = mine.length > 0 && mine.every(r => !r.best), newBest = !first && mine.some(r => r.best && Math.round(result.time) < r.best);
   const vote = { up: null, reasons: new Set(), sent: false };
   app.ui.innerHTML = `<section class="wr-screen wr-results">
     <header class="wr-results-head">
       <p class="wr-kicker">Chapter ${n(result.chIndex + 1)} cleared</p>
       <h2>${esc(ch.name)}</h2>
       <div class="wr-results-sum">
-        <span>${icon('clock')}<b>${timeText(result.time)}</b>${newBest ? '<em>New best</em>' : ''}</span>
+        <span>${icon('clock')}<b>${timeText(result.time)}</b>${first ? '<em>First clear</em>' : newBest ? '<em>New best</em>' : ''}</span>
         <span>${icon('skull')}<b>${n(result.kills)}</b> defeated</span>
       </div>
       <button type="button" class="wr-icon-btn wr-results-menu" data-act="menu" aria-label="Menu">${icon('menu')}</button>

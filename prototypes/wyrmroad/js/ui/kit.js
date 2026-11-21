@@ -51,3 +51,13 @@ export function note(text, kind = '') {
   box.className = `wr-note show ${kind}`; box.textContent = text;
   clearTimeout(note.t); note.t = setTimeout(() => box.classList.remove('show'), 2600);
 }
+
+// While a window is open, everything under it is hidden from screen readers (and from the screen-text checks):
+// the screen (#ui) and any lower window. Shared windows (.modal: dialogs, What's new, credits, sign-in) count too.
+const layering = () => {
+  const layers = [...document.querySelectorAll('body > .wr-sheet, body > .modal, body > .rgs-signin')];
+  const ui = document.getElementById('ui');
+  if (ui) { if (layers.length) ui.setAttribute('aria-hidden', 'true'); else ui.removeAttribute('aria-hidden'); }
+  layers.forEach((el, i) => { if (i < layers.length - 1) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); });
+};
+new MutationObserver(layering).observe(document.body, { childList: true });

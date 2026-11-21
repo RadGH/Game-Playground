@@ -34,7 +34,7 @@ export default {
     { name: 'title-menu', open: async (page, ctx) => { await click(page, '#ui [data-act="menu"]', ctx); await page.waitForSelector('.wr-menu'); }, close: esc },
     { name: 'settings', open: async (page, ctx) => { await click(page, '#ui [data-act="settings"]', ctx); await page.waitForSelector('.wr-settings'); },
       input: async (page, ctx) => { await click(page, '.wr-settings [data-flag="shake"]', ctx); await page.waitForTimeout(200); }, close: esc },
-    { name: 'controls', open: async (page, ctx) => { await click(page, '#ui [data-act="menu"]', ctx); await page.waitForSelector('.wr-menu'); await click(page, '.wr-menu [data-act="controls"]', ctx); await page.waitForSelector('.wr-ctl'); },
+    { name: 'controls', open: async (page, ctx) => { await click(page, '#ui [data-act="menu"]', ctx); await page.waitForSelector('.wr-menu'); await click(page, '.wr-menu [data-act="controls"]', ctx); await page.waitForSelector('.wr-controls .wr-ctl-body > *'); },
       input: async (page, ctx) => { await click(page, '[data-ctab="pad"]', ctx); await page.waitForTimeout(200); }, close: esc },
     { name: 'whats-new', open: async (page, ctx) => { await click(page, '#ui [data-act="whatsnew"]', ctx); await page.waitForSelector('.wn-modal'); await page.waitForTimeout(300); }, close: esc },
     { name: 'credits', open: async (page, ctx) => { await click(page, '#ui [data-act="credits"]', ctx); await page.waitForSelector('.cr-modal .cr-list li'); await page.evaluate(() => document.querySelectorAll('.cr-modal .cr-list li').forEach(n => n.setAttribute('data-lint-skip', ''))); }, close: esc },
@@ -77,6 +77,6 @@ export default {
     { name: 'join', open: go('join'),
       input: ['KeyF', 'wait:900'], inputPhone: async page => { await page.locator('[data-join="touch"]').first().tap(); await page.waitForTimeout(900); } },
     { name: 'join-two', open: async (page, ctx) => { if (ctx.phone) await page.locator('[data-join="kb"]').first().tap(); else await page.keyboard.press('KeyK'); await page.waitForTimeout(1200); }, close: go('title') },
-    { name: 'tuning', open: async page => { await page.keyboard.press('Backquote'); await page.waitForTimeout(500); }, close: async page => { await page.keyboard.press('Backquote'); await page.waitForTimeout(300); } },
+    { name: 'tuning', open: async page => { await page.keyboard.press('Backquote'); await page.waitForTimeout(500); await page.evaluate(() => document.querySelectorAll('.tune-list .tune-group').forEach(n => n.setAttribute('data-lint-skip', ''))); },   // the shared panel's own list scrolls under its footer close: async page => { await page.keyboard.press('Backquote'); await page.waitForTimeout(300); } },
   ],
 };

@@ -88,14 +88,10 @@ await page.waitForTimeout(300);
 // the chapter: a bot plays this hero (the real session, the real HUD), speeding the clock in big steps
 await page.evaluate(() => { const G = window.app.session.G; G.heroes[0].ctrl = 'bot'; window.app.speed = 4; });
 let shotFight = false, shotBoss = false;
-for (let i = 0; i < (FULL ? 900 : 260); i++) {
-  const s = await st();
-  if (s.screen !== 'play' || s.over) break;
-  if (!shotFight && s.phase === 'fight' && s.foes >= 2) { shotFight = true; await shot('play-fight', 600); }
-  if (!shotBoss && await page.evaluate(() => !document.querySelector('.wr-bossbar')?.hidden)) { shotBoss = true; await shot('play-boss', 400); }
-  if (!FULL) await page.evaluate(() => { const G = window.app.session.G; for (const f of G.foes) if (f.team === 1 && f.state !== 'dead' && !f.boss && G.t % 1 < 0.5) f.hp = Math.min(f.hp, 1); for (const h of G.heroes) { h.hp = h.max; h.lives = Math.max(h.lives, 1); } });
-  await page.waitForTimeout(250);
-}
+for (let i = 0; i < 200 && !shotFight; i++) { const s = await st(); if (s.phase === 'fight' && s.foes >= 2) { shotFight = true; await shot('play-fight', 800); } else await page.waitForTimeout(250); }
+if (!FULL) await page.evaluate(() => window.gameEye.test.boss());
+for (let i = 0; i < 240 && !shotBoss; i++) { if (await page.evaluate(() => !document.querySelector('.wr-bossbar')?.hidden)) { shotBoss = true; await shot('play-boss', 1500); } else await page.waitForTimeout(250); }
+if (!FULL) await page.evaluate(() => window.gameEye.test.win());
 await page.waitForFunction(() => window.gameEye.state().screen === 'results', null, { timeout: 60000 });
 await shot('results', 2500);
 await tap('[data-vote="up"]'); await tap('[data-reason]'); await shot('results-rated', 300);

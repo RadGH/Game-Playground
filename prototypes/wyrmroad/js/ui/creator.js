@@ -112,7 +112,6 @@ export function creatorScreen(app, opts = {}) {
       + optRow('extras', 'Face marks', LOOK.extras, st.look.extras.id) + optRow('facialHair', 'Beard', LOOK.facialHair, st.look.facialHair.id);
     else if (st.tab === 'hair') body.innerHTML = optRow('hair', 'Style', LOOK.hair, st.look.hair.id) + swatches('hairColor', 'Colour', LOOK.hairColor, st.look.hair.color);
     else body.innerHTML = toggle('form', 'Body form', LOOK.form, st.look.body.form) + toggle('chest', 'Chest', LOOK.chest, st.look.body.chestSize, { disabled: !fem, note: 'With the feminine form' });
-    body.scrollTop = 0;
     sub();
   }
   const sub = () => { root.querySelector('.wr-create-sub').textContent = `${(st.name || '').trim() || 'Name your hero'} · ${CLASS_NAMES[st.cls]}`; };
@@ -120,7 +119,7 @@ export function creatorScreen(app, opts = {}) {
 
   root.addEventListener('click', async e => {
     const t = e.target;
-    const tab = t.closest('[data-tab]'); if (tab) { st.tab = tab.dataset.tab; app.audio.play('ui.tab'); return draw(); }
+    const tab = t.closest('[data-tab]'); if (tab) { st.tab = tab.dataset.tab; app.audio.play('ui.tab'); draw(); root.querySelector('.wr-creator-panel').scrollTop = 0; return; }
     const cls = t.closest('[data-cls]');
     if (cls) { st.cls = cls.dataset.cls; st.look.body.build = data.classes.classes[st.cls].look.body?.build; app.audio.play('ui.click'); draw(); refresh(); return; }
     const stp = t.closest('[data-step]');

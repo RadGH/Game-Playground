@@ -39,8 +39,9 @@ export function playScreen(app, opts = {}) {
     session = createLocalSession({ data, T, chapter: ch.id, heroes, section: opts.section || 0, seed: (Math.random() * 1e9) >>> 0 });
   }
   app.session = session;
+  app.view.setLocalPids(session.localPids);   // xp / gold labels over this device's own heroes only (render 7794c9bf)
   const G = session.G;
-  const start = { levels: Object.fromEntries(party.map(s => [s.pid, (s.bot || app.hero(s.heroId))?.level || 1])), section: G.secI };
+  const start = { levels: Object.fromEntries(party.map(s => [s.pid, (s.bot || app.hero(s.heroId))?.level || 1])), best: Object.fromEntries(party.map(s => [s.pid, s.bot ? null : app.hero(s.heroId)?.best?.[ch.id] || null])), section: G.secI };
   const found = {};                 // pid → items found this run
 
   // a touch player, or one player on a touch screen
@@ -98,15 +99,16 @@ export function playScreen(app, opts = {}) {
       hud.handle(events); for (const nt of notes) hud.note(nt);
       for (const e of events) {
         // online: online.js shows the closing scene / results / the host's retry and writes the story progress itself
-        if (e.type === 'chapterClear' && !ended && !session.online) { ended = 'won'; endT = 2.2; }
-        if (e.type === 'chapterLost' && !ended && !session.online) { ended = 'lost'; endT = 1.6; start.lostAt = e.section; }
+        if (e.type === 'chapterClear' && !ended && !session.online) { ended = 'won'; endT = performance.now() + 2200; }
+        if (e.type === 'chapterLost' && !ended && !session.online) { ended = 'lost'; endT = performance.now() + 1600; start.lostAt = e.section; }
       }
     }
     hud.update(dt);
     if (touch) touch.sync(G, G.heroes.find(h => h.pid === touchSlot.pid));
     if (!session.paused) for (const s of party) { const h = heroOfPid(s.pid); if (h) h.playTime += dt; }
     saveClock += dt; if (saveClock > 10) { saveClock = 0; app.saveNow(); }
-    if (ended && (endT -= dt) <= 0) { const how = ended; ended = 'done'; finish(how); }
+    if (ended && ended !== 'done' && performance.now() >= endT) {   // real time: a slow frame rate never stretches the pause
+    const how = ended; ended = 'done'; finish(how); }
   };
 
   function finish(how) {
@@ -119,7 +121,7 @@ export function playScreen(app, opts = {}) {
         rows: party.map(s => {
           const h = s.bot || app.hero(s.heroId), e = G.heroes.find(x => x.pid === s.pid);
           return { pid: s.pid, bot: !!s.bot, heroId: s.heroId, name: h.name, cls: h.cls, color: s.color, damage: G.stats.damage[s.pid] || 0, kills: e?.kills || 0,
-            xp: e?.xpGained || 0, gold: e?.gold || 0, from: start.levels[s.pid], to: s.bot ? e?.level : h.level, items: found[s.pid] || [], lives: e?.lives ?? 0, look: s.bot && !s.remote ? app.heroLook(s.bot) : null, best: !s.bot && h.best?.[ch.id] };
+            xp: e?.xpGained || 0, gold: e?.gold || 0, from: start.levels[s.pid], to: s.bot ? e?.level : h.level, items: found[s.pid] || [], lives: e?.lives ?? 0, look: s.bot && !s.remote ? app.heroLook(s.bot) : null, best: start.best[s.pid] || null };
         }),
       };
       app.go('results', { result, leadId: opts.leadId || party.find(s => !s.bot)?.heroId, party });

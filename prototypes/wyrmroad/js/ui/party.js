@@ -2,8 +2,9 @@
 //   { pid: 'p1', device: 'solo' | 'kb' | 'kbL' | 'kbR' | 'touch' | 'pad:0', heroId, color, bot?: hero }
 // 'solo' = one player on everything at once (whole keyboard + every controller + touch). A bot slot carries its own
 // (unsaved) hero and plays itself (sim/bots.js).
-export const COLORS = ['#f0b04a', '#5ab8e8', '#e8705a', '#8ad06a'];
-export const COLOR_NAMES = ['Gold', 'Blue', 'Red', 'Green'];
+// the same four colours as the rings the renderer draws under each player (js/render/actors.js HERO_COLORS)
+export const COLORS = ['#f2c14e', '#3ec7c0', '#ef5b4c', '#a77df0'];
+export const COLOR_NAMES = ['Gold', 'Teal', 'Red', 'Violet'];
 
 export const soloParty = hero => [{ pid: 'p1', device: 'solo', heroId: hero.id, color: COLORS[0] }];
 

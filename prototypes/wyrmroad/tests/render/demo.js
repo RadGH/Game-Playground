@@ -5,7 +5,7 @@
 // · scenic: story-scene pan · out=1: the first hero is down and being revived · pickup=<id>: the first hero holds a ground
 // weapon. window.demo exposes G, view, timing.
 import { loadTuning } from '../../../../shared/tune.js';
-import { createBrawl, step, spawnFoe, STEP } from '../../js/sim/brawl.js';
+import { createBrawl, step, spawnFoe, STEP, releaseHold } from '../../js/sim/brawl.js';
 import { starterGear } from '../../js/sim/items.js';
 import { createView } from '../../js/render/view.js';
 import { mergeActs } from '../../js/sim/route.js';
@@ -37,6 +37,7 @@ function addExtras() {
 function simStep() {
   for (const e of [...G.heroes, ...G.foes]) { e.px = e.x; e.py = e.y; e.pz = e.z; }
   step(G, {});
+  if (G.hold) releaseHold(G);          // a pre-boss story scene (played by the play screen in the game): the demo goes straight on
   if (G.phase === 'fight') addExtras();
   return G.events;
 }

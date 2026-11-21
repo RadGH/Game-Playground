@@ -1,6 +1,6 @@
 // Render screenshots for looking at by eye (ONE browser, two pages at a time, closed at the end):
 //   node prototypes/wyrmroad/tests/render-shots.mjs [--base http://192.168.1.34:8401] [--only desktop|phone] [--ch millbrook] [--jobs 2]
-//        [--part chapters|story|creator]   (default: all three)
+//        [--part chapters|acts|story|creator]   (default: all; acts = every Act II/III street mid-fight + each big boss)
 // story: the real game's staged story scenes (js/render/stage.js) at 1280×800 and 390×664 — a few lines of several
 // scenes, each checked: everyone built (no stand-ins), the speaker facing who they talk to and the listeners facing the
 // speaker, the speaker on screen above the speech box. creator: the hero creator (Class, Face close-up, Body with both
@@ -23,6 +23,10 @@ const SPECIAL = [['boss-grell', 'ch=millbrook&n=2&sec=4&skip=9'], ['boss-golem',
 const VIEWS = { desktop: { width: 1280, height: 720 }, phone: { width: 402, height: 780, mobile: true } };
 const GAME_VIEWS = { desktop: { width: 1280, height: 800 }, phone: { width: 390, height: 664, mobile: true } };
 const part = flag('--part');
+// Acts II/III: every chapter's street in its first fight, and every big boss in its own fight (shot after a few seconds,
+// so a giant's exposed part, a strip warning or the sky fire is usually on screen)
+const ACTS = JSON.parse((await import('node:fs')).readFileSync(new URL('../data/acts.json', import.meta.url))).chapters;
+const BIG = Object.entries(JSON.parse((await import('node:fs')).readFileSync(new URL('../data/enemies.json', import.meta.url))).bosses).filter(([, d]) => d.render?.big).map(([id]) => id);
 // [scene, chapter, lines to show (0-based)]
 const STORY = [['ch1_intro', 'millbrook', [0, 2, 3]], ['ch1_outro', 'millbrook', [0, 3]], ['ch3_outro', 'saltmere', [0, 3]], ['ch4_intro', 'greyspire', [1, 3]], ['ch5_outro', 'spine', [0]], ['end_free', 'crownhollow', [0]]];
 
@@ -126,6 +130,13 @@ async function creatorShots(view) {
 }
 
 const jobs = [];
+for (const view of Object.keys(part && part !== 'acts' ? {} : contexts)) {
+  for (const c of ACTS) if (!onlyCh || onlyCh === c.id) jobs.push(async () => (await demo(view, `act-${c.id}`, `ch=${c.id}&n=2&skip=9`, 3000)).close());
+  for (const b of BIG) {
+    const c = ACTS.find(x => x.sections.some(sec => sec.boss === b)); if (!c || (onlyCh && onlyCh !== c.id)) continue;
+    jobs.push(async () => (await demo(view, `big-${b}`, `ch=${c.id}&n=2&sec=${c.sections.findIndex(sec => sec.boss === b)}&skip=7`, 5000)).close());
+  }
+}
 for (const view of Object.keys(gameContexts)) {
   if (!part || part === 'story') jobs.push(() => storyShots(view));
   if (!part || part === 'creator') jobs.push(() => creatorShots(view));

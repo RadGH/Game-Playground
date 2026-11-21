@@ -638,7 +638,7 @@ export function createActors({ scene, data, quality = 'high' }) {
     if (a.flash > 0.01) { em = a.flashColor; ek = a.flash * 0.26; }      // a short, light flash: the body still reads under it
     else if (a.windT > 0) { const k = 1 - Math.max(0, a.windT) / Math.max(0.05, a.windDur); em = e.team === 0 ? FRIEND_TELL : THREAT; ek = 0.12 + 0.3 * k * (0.7 + 0.3 * Math.sin(G.t * 40)); }
     else if (e.burnT > 0) { em = tmpC.setRGB(1, 0.45, 0.1); ek = 0.25 + 0.25 * Math.abs(Math.sin(G.t * 23)); }
-    else if (a.back && e.part && !e.hidden && e.state !== 'dead') { em = HITME; ek = 0.3 + 0.22 * (0.5 + 0.5 * Math.sin(G.t * 9)); }   // its part is down: hit it now
+    else if (a.back && e.part && !e.hidden && e.state !== 'dead') { em = HITME; ek = 0.1 + 0.1 * (0.5 + 0.5 * Math.sin(G.t * 9)); }   // a warm pulse that keeps the body readable (the gold ring marks the spot)   // its part is down: hit it now
     else if (e.state === 'calm') { em = CALM; ek = 0.18; }
     const ice = e.freezeT > 0;
     const key = (em ? em.getHexString() + ek.toFixed(2) : '-') + (ice ? 'i' : '') + a.fade.toFixed(2);

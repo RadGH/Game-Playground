@@ -11,7 +11,7 @@ import { createCreature } from '../../../../avatar-3d/js/creatures.js';
 import { compactCreature } from '../../../../avatar-3d/js/mesh-merge.js';
 import { holdFor } from '../../../../avatar-3d/js/chibi2-weapon-ids.js';
 import { dressedLook } from '../sim/items.js';
-import { blobTex, angleMaskTex, glyphAtlas } from './kit.js';
+import { blobTex, angleMaskTex, glyphAtlas, glowTex } from './kit.js';
 import { handsFor, clipFor, twoHandClips } from './hands.js';
 
 /** Every clip a Wyrmroad Chibi is built with (classes.json / enemies.json name only clips from these lists). */
@@ -22,6 +22,7 @@ export const HERO_HEIGHT = 1.75;
 const THREAT = new THREE.Color('#ff6a3a');
 const FRIEND_TELL = new THREE.Color('#ffd36a');
 const ICE = new THREE.Color('#5aa8ff');
+const HITME = new THREE.Color('#ffe08a'), CALM = new THREE.Color('#fff0c8');
 const breathe = () => new Promise(r => setTimeout(r, 0));
 const TURN = 0.44;   // ~25°: heroes face partly toward the camera so faces read
 
@@ -163,7 +164,7 @@ function fallbackClip(name, anims) {
 }
 
 const CREATURE_LOOPS = new Set(['idle', 'walk', 'run', 'fly', 'talk']);
-async function buildCreature(spec, { low, outline = true } = {}) {
+async function buildCreature(spec, { low, outline = true, render = null } = {}) {
   const c = await createCreature(spec, { detail: low ? 0.5 : 0.85 });
   compactCreature(c);      // one skinned mesh per material kind instead of one mesh per bead (avatar-3d/js/mesh-merge.js)
   const mats = [];
@@ -188,9 +189,13 @@ async function buildCreature(spec, { low, outline = true } = {}) {
   }
   const box = new THREE.Box3().setFromObject(c.group);
   const h = Math.max(0.2, box.max.y - Math.min(0, box.min.y));
+  // a giant green-flame ghost (Aldric Eternal, the Lantern Wraith): tongues of flame licking up round its body
+  const aura = render?.big === 'flame_ghost' ? flameAura(c.group, box, render.tint || '#7affa0') : null;
   let cur = 'idle', oneT = 0;
   return {
     obj: c.group, kind: 'creature', h, mats, creature: c,
+    /** How far the body reaches in front of its feet when facing the camera (a giant's head and claws). */
+    front: Math.max(box.max.z, 0.5),
     get anim() { return cur; },
     play(name, { dur = 0 } = {}) {
       const n = name === 'dead' ? 'dead' : (name === 'talk' ? 'talk' : (name === 'hit' ? 'talk' : 'attack'));
@@ -202,8 +207,18 @@ async function buildCreature(spec, { low, outline = true } = {}) {
       if (cur !== n) { c.setAnim(n); cur = n; }
       c.setRate(rate);
     },
-    update(dt) { c.update(dt); if (oneT > 0) oneT -= dt; },
-    dispose() { for (const m of mats) m.dispose(); c.dispose(); },
+    update(dt) { c.update(dt); if (oneT > 0) oneT -= dt; aura?.update(dt); },
+    dispose() { for (const m of mats) m.dispose(); aura?.dispose(); c.dispose(); },
+  };
+}
+function flameAura(group, box, color) {
+  const m = new THREE.SpriteMaterial({ map: glowTex(), color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.6 });
+  const n = 14, list = [], H = box.max.y - box.min.y, Wd = Math.max(box.max.x - box.min.x, 0.5);
+  for (let i = 0; i < n; i++) { const sp = new THREE.Sprite(m); sp.userData = { x: (Math.random() - 0.5) * Wd * 0.7, z: (Math.random() - 0.5) * Wd * 0.4, y0: box.min.y + Math.random() * H * 0.6, p: Math.random() }; group.add(sp); list.push(sp); }
+  let t = 0;
+  return {
+    update(dt) { t += dt; for (const sp of list) { const u = sp.userData, k = (t * 0.6 + u.p) % 1; sp.position.set(u.x * (1 - k * 0.5), u.y0 + k * H * 0.7, u.z); sp.scale.setScalar(H * 0.3 * (1 - k) + 0.05); } },
+    dispose() { m.dispose(); },
   };
 }
 
@@ -214,6 +229,44 @@ function standIn(color, h) {
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, h - 0.9, 4, 10), m); body.position.y = h / 2 - 0.1; g.add(body);
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), m); head.position.y = h - 0.3; g.add(head);
   return { obj: g, kind: 'stand', h, mats: [m], play() {}, loop() {}, update() {}, dispose() { m.dispose(); body.geometry.dispose(); head.geometry.dispose(); } };
+}
+
+// ------------------------------------------------------------------------------------------------ giants and hints
+/**
+ * A giant that lives behind the street's back edge (Ossmara, the Undermaw, the Undermaw's Hand — sim: def.backEdge).
+ * It faces the street, most of it behind the back edge; while hidden it rears there (the sim says it can't be hit).
+ * When a part comes down (`expose`: e.part, not hidden, e.x/e.z where the strike landed) the body lunges forward and
+ * leans down so its front reaches that spot, glows (tint) and a gold ring marks the spot.
+ */
+function placeGiant(a, e, dt) {
+  const front = (a.body?.front || 1.5) * (a.scale || 1), down = e.part && !e.hidden && e.state !== 'dead';
+  const want = down ? e.z - front * 0.92 : (e.homeZ ?? Math.min(e.z, -3.4)) - front * 0.25 - 0.6;
+  a.bz = a.bz == null ? want : a.bz + (want - a.bz) * Math.min(1, dt * (down ? 9 : 3));
+  a.group.position.z = a.bz;
+  a.giantLean = (a.giantLean || 0) + ((down ? 0.32 : 0) - (a.giantLean || 0)) * Math.min(1, dt * 8);
+  if (a.hitRing) {
+    a.hitRing.visible = down;
+    if (down) { const k = 1 + 0.12 * Math.sin(performance.now() / 120); a.hitRing.position.set(e.x, 0.05, e.z); a.hitRing.scale.set(1.6 * k, 1, 1.2 * k); }
+  }
+}
+/**
+ * The renderer hints SIM puts on enemies (enemies.json `render`): ghost (see-through), glass (green-glass sheen), veins
+ * (a faint root-green glow), pale (bleached), wet (dark and glossy), tint (a colour cast). Colour and number changes on
+ * the body's own material clones only — no shader is rebuilt (rule 29: alphaHash is already on).
+ */
+function applyHints(body, r) {
+  const tint = r.tint ? new THREE.Color(r.tint) : null, glass = r.glass ? new THREE.Color(r.glass) : null;
+  for (const m of body.mats) {
+    if (m.side === THREE.BackSide) continue;
+    if (r.pale) m.color.lerp(new THREE.Color('#dcdcd2'), 0.42);
+    if (r.wet) { m.color.multiplyScalar(0.78); if (m.roughness != null) m.roughness = Math.min(m.roughness, 0.38); }
+    if (tint) { m.color.lerp(tint, r.ghost ? 0.55 : 0.3); if (m.emissive) { m.emissive.copy(tint); m.emissiveIntensity = r.ghost ? 0.45 : 0.18; } }
+    if (r.veins && m.emissive && !tint) { m.emissive.set(r.veins); m.emissiveIntensity = 0.22; }
+    if (glass && m.emissive) { m.color.lerp(glass, 0.25); m.emissive.copy(glass); m.emissiveIntensity = 0.3; }
+    if (m.emissive) { m.userData.baseEmissive = m.emissive.clone(); m.userData.baseEI = m.emissiveIntensity; }
+    m.userData.baseColor = m.color.clone();
+  }
+  body.alpha = r.ghost ? 0.6 : r.glass ? 0.88 : 1;
 }
 
 // ------------------------------------------------------------------------------------------------ the cast
@@ -243,7 +296,7 @@ export function createActors({ scene, data, quality = 'high' }) {
     if (e.lookDirect) return { key: 'n' + lookKey(e.lookDirect), make: () => buildChibi(e.lookDirect, { low, outline: !low }) };
     const def = data.enemies.foes[e.kind] || data.enemies.bosses[e.kind];
     if (!def) return null;
-    if (def.body === 'creature') return { key: 'c' + lookKey(def.look), make: () => buildCreature(def.look, { low, outline: !low }), height: def.height };
+    if (def.body === 'creature') return { key: 'c' + lookKey(def.look) + (def.render?.big || ''), make: () => buildCreature(def.look, { low, outline: !low, render: def.render }), height: def.height };
     return { key: 'f' + lookKey(def.look), make: () => buildChibi(def.look, { low, outline: !low }), height: def.height };
   }
   function heroLook(e) {
@@ -294,8 +347,11 @@ export function createActors({ scene, data, quality = 'high' }) {
     { const r = atlas.rects['!'], t = tellMat.map; t.needsUpdate = true; t.repeat.set(r.w / atlas.W, r.h / atlas.H); t.offset.set(r.x / atlas.W, 1 - (r.y + r.h) / atlas.H); }
     const tell = new THREE.Sprite(tellMat); tell.visible = false; tell.renderOrder = 20; tell.scale.set(0.42, 0.63, 1); group.add(tell);
 
+    // a giant at the street's back edge (enemies.json backEdge): a gold ring marks where its part has come down to be hit
+    let hitRing = null;
+    if (def?.backEdge) { hitRing = new THREE.Mesh(reviveGeo, new THREE.MeshBasicMaterial({ color: '#ffe08a', transparent: true, opacity: 0.9, depthWrite: false })); hitRing.visible = false; hitRing.renderOrder = 3; root.add(hitRing); }
     const a = {
-      id: e.id, hero, side: e.side, kind: e.kind, def, height, group, yawG, pivot, holder, blob, ring, revive, clock, tell, color,
+      id: e.id, hero, side: e.side, kind: e.kind, def, height, group, yawG, pivot, holder, blob, ring, revive, clock, tell, color, hitRing, back: !!def?.backEdge, bz: null,
       body: null, spec: null, wantKey: '',
       yaw: (e.dir || 1) > 0 ? Math.PI / 2 : -Math.PI / 2, shotT: 0, shotAnim: null, prevState: e.state, stateT: 0,
       flash: 0, flashColor: new THREE.Color(1, 1, 1), windT: 0, windDur: 0, fade: 1, spin: 0, lean: 0, scale: 1, lastTint: '',
@@ -311,6 +367,7 @@ export function createActors({ scene, data, quality = 'high' }) {
     a.body = body; a.spec = spec; a.holder.add(body.obj);
     a.scale = a.height / body.h; body.obj.scale.setScalar(a.scale);
     if (body.kind === 'creature') body.obj.position.y = 0;   // creature feet are at y=0
+    if (a.def?.render && !body.hinted) { applyHints(body, a.def.render); body.hinted = true; }
     a.lastTint = '';
     // keep the clip the old body was playing
     if (a.shotAnim && a.shotT > 0) body.play(a.shotAnim, { dur: a.shotT });
@@ -332,6 +389,7 @@ export function createActors({ scene, data, quality = 'high' }) {
     if (a.body) { a.holder.remove(a.body.obj); release(a.spec, a.body); a.body = null; }
     a.group.removeFromParent();
     a.tell.material.map.dispose(); a.tell.material.dispose();
+    if (a.hitRing) { root.remove(a.hitRing); a.hitRing.material.dispose(); }
     for (const m of [a.ring, a.revive, a.clock, a.revive?.userData.back]) if (m) m.material.dispose();
   }
 
@@ -345,6 +403,8 @@ export function createActors({ scene, data, quality = 'high' }) {
       case 'grab': return ['ready', 1];
       case 'enter': return ['walk', Math.max(0.7, Math.min(1.8, speed / 2.2))];
       case 'held': return ['hit', 0.6];
+      case 'rise': return [a.body?.kind === 'creature' ? 'idle' : 'jump', 0.5];
+      case 'calm': return ['idle', 0.6];
       default: break;
     }
     const an = e.anim || 'idle';
@@ -364,12 +424,16 @@ export function createActors({ scene, data, quality = 'high' }) {
     a.lastX = x; a.lastZ = z;
     a.group.position.set(x, y, z);
     a.drawn = a.group.position;
+    if (a.back) placeGiant(a, e, dt);
+    // climbing out of the ground / fading in (state 'rise', for def.rise seconds)
+    a.riseK = e.state === 'rise' ? Math.min(1, a.stateT / Math.max(0.2, a.def?.rise || 1)) : 1;
+    if (e.state === 'rise' && (a.def?.riseHow || 'ground') === 'ground') a.group.position.y = y - a.height * 0.95 * (1 - a.riseK) ** 1.5;
 
     // rebuild when the look changes (gear, look, a ground weapon picked up or broken)
     if (a.hero) { const k = 'h' + lookKey(heroLook(e)); if (k !== a.wantKey) requestBody(a, e); }
 
     // facing: heroes partly toward the camera; foes a little; creatures side-on
-    const turn = e.turn ?? (a.hero ? TURN : (a.body?.kind === 'creature' ? 0.12 : 0.28));   // a story stage sets its own
+    const turn = a.back ? Math.PI / 2 : e.turn ?? (a.hero ? TURN : (a.body?.kind === 'creature' ? 0.12 : 0.28));   // giants face the street; a story stage sets its own
     const want = (e.dir || 1) > 0 ? Math.PI / 2 - turn : -Math.PI / 2 + turn;
     let d = want - a.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
     a.yaw += d * Math.min(1, dt * 18);
@@ -404,7 +468,7 @@ export function createActors({ scene, data, quality = 'high' }) {
     if (st === 'held') lean = -0.35;
     if (st === 'hurt') lean = Math.max(0, 0.25 - a.stateT) * -1.2;
     a.lean += (lean - a.lean) * Math.min(1, dt * 14);
-    a.pivot.rotation.x = spin;
+    a.pivot.rotation.x = spin + (a.giantLean || 0);
     a.pivot.rotation.z = 0;
     a.holder.rotation.x = a.lean;
     // crowd throttle: with many Chibis on screen, foes that are only idling or walking animate on alternate frames
@@ -445,6 +509,8 @@ export function createActors({ scene, data, quality = 'high' }) {
     if (e.invT > 0 && st !== 'out' && st !== 'dead' && st !== 'down') vis = vis && (Math.floor(G.t * 14) % 2 === 0);
     a.group.visible = vis;
     if (st === 'dead') a.fade = Math.max(0, 1 - Math.max(0, a.stateT - 1.1) / 1.2); else a.fade = 1;
+    if (st === 'rise' && a.def?.riseHow === 'fade') a.fade *= a.riseK;
+    a.fade *= a.body?.alpha ?? 1;
     tint(a, e, G, dt);
   }
 
@@ -463,6 +529,8 @@ export function createActors({ scene, data, quality = 'high' }) {
     if (a.flash > 0.01) { em = a.flashColor; ek = a.flash * 0.26; }      // a short, light flash: the body still reads under it
     else if (a.windT > 0) { const k = 1 - Math.max(0, a.windT) / Math.max(0.05, a.windDur); em = e.team === 0 ? FRIEND_TELL : THREAT; ek = 0.12 + 0.3 * k * (0.7 + 0.3 * Math.sin(G.t * 40)); }
     else if (e.burnT > 0) { em = tmpC.setRGB(1, 0.45, 0.1); ek = 0.25 + 0.25 * Math.abs(Math.sin(G.t * 23)); }
+    else if (a.back && e.part && !e.hidden && e.state !== 'dead') { em = HITME; ek = 0.3 + 0.22 * (0.5 + 0.5 * Math.sin(G.t * 9)); }   // its part is down: hit it now
+    else if (e.state === 'calm') { em = CALM; ek = 0.18; }
     const ice = e.freezeT > 0;
     const key = (em ? em.getHexString() + ek.toFixed(2) : '-') + (ice ? 'i' : '') + a.fade.toFixed(2);
     if (key === a.lastTint) return;

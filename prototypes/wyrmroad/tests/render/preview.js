@@ -3,9 +3,10 @@
 // when all portraits are in.
 import { createPreview, renderPortrait, portraitSpec } from '../../js/render/view.js';
 import { starterGear, dressedLook } from '../../js/sim/items.js';
+import { mergeActs } from '../../js/sim/route.js';
 
 const base = new URL('../../data/', import.meta.url);
-const data = Object.fromEntries(await Promise.all(['classes', 'enemies', 'chapters', 'items', 'story'].map(async k => [k, await (await fetch(new URL(k + '.json', base))).json()])));
+const data = mergeActs(Object.fromEntries(await Promise.all([['classes', 'classes'], ['enemies', 'enemies'], ['chapters', 'chapters'], ['items', 'items'], ['story', 'story'], ['acts', 'acts'], ['storyActs', 'story-acts']].map(async ([k, f]) => [k, await (await fetch(new URL(f + '.json', base))).json()]))));   // Acts II/III too (js/sim/route.js)
 const q = new URLSearchParams(location.search);
 const cls = q.get('cls') || 'warden';
 const p = await createPreview(document.getElementById('preview'), { data });

@@ -41,6 +41,17 @@
 import { icon } from './icons.js';
 import { esc } from './text.js';
 import { keyLabel } from '../input/bindings.js';
+import { choiceAt, applyChoice } from '../sim/route.js';
+
+/** Each choice's icon (its colour is the matching .wr-choice-<id> rule in css/wyrmroad.css). */
+const CHOICE_ICON = { free: 'breaker', hold: 'holy_light', bond: 'heart', seal: 'lock', crown: 'star', break: 'breaker' };
+/** Act I's blurbs, for data that has none of its own (story-acts.json options carry `blurb`). */
+const BLURB = { free: 'Let the wyrm rise. The bell-stones stop being chains, and the road is only a road.', hold: 'Keep the wyrm on the leash, with your own hand on it instead of his.' };
+
+/** Play one story scene as its own screen (the map, results, the boss-scene flow): the same as app.go('story', …). */
+export function playScene(app, scene, { chapter = null, heroId = null, heroes = null, then = null, afterEnding = null } = {}) {
+  app.go('story', { scene, chapter, heroId: heroId ?? app.save?.lastHero, heroes, then, afterEnding });
+}
 
 const CPS = 70;                      // letters a second as a line appears
 
@@ -124,8 +135,7 @@ export function storyScreen(app, opts = {}) {
   function choose() {
     choosing = true;
     const c = scene.choice, box = root.querySelector('.wr-story-choice');
-    const blurb = { free: 'Let the wyrm rise. The bell-stones stop being chains, and the road is only a road.', hold: 'Keep the wyrm on the leash, with your own hand on it instead of his.' };
-    box.innerHTML = `<p class="wr-choice-prompt">${esc(c.prompt)}</p><div class="wr-choice-row">${c.options.map(o => `<button type="button" class="wr-choice wr-choice-${o.id}" data-pick="${o.id}">${icon(o.id === 'free' ? 'breaker' : 'holy_light')}<b>${esc(o.label)}</b><small>${esc(blurb[o.id] || '')}</small></button>`).join('')}</div>`;
+    box.innerHTML = `<p class="wr-choice-prompt">${esc(c.prompt)}</p><div class="wr-choice-row">${c.options.map(o => `<button type="button" class="wr-choice wr-choice-${esc(o.id)}" data-pick="${esc(o.id)}">${icon(CHOICE_ICON[o.id] || 'star')}<b>${esc(o.label)}</b><small>${esc(o.blurb || BLURB[o.id] || '')}</small></button>`).join('')}</div>`;
     box.hidden = false; root.querySelector('.wr-story-box').hidden = true; app.padBusy = false;
     stage?.wide(); safe();
     setTimeout(() => box.querySelector('button')?.focus({ preventScroll: true }), 40);
@@ -134,7 +144,8 @@ export function storyScreen(app, opts = {}) {
     const p = e.target.closest('[data-pick]');
     if (p) {
       const o = scene.choice.options.find(x => x.id === p.dataset.pick);
-      if (lead) { lead.story.ending = o.id; app.saveNow(); }
+      // the road this opens: Act I's choice at the crown, Act II's at Bellwater or the Kiln (js/sim/route.js)
+      if (lead) { applyChoice(lead.story, choiceAt(data, chapterId)?.key || 'act1', o.id); app.saveNow(); }
       app.audio.play('quest.complete');
       done = true;
       app.go('story', { scene: o.scene, chapter: chapterId, heroId: lead?.id, then: opts.afterEnding || (() => app.go('map', { heroId: lead?.id })) });

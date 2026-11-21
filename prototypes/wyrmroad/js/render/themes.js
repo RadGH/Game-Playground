@@ -10,6 +10,7 @@
 //   scene.add(th.group); th.env → sky, fog, lights; th.update(dt, t, camX, quakeT); th.dispose()
 import * as THREE from 'three';
 import { Batch, prim, mat, texMat, canvasTex, skyTex, rng, glowTex, mixHex } from './kit.js';
+import { ACT_THEMES } from './themes-acts.js';
 
 const breathe = () => new Promise(r => setTimeout(r, 0));
 const ROAD_HALF = 2.9;
@@ -66,6 +67,35 @@ function roadTex(kind, seed = 3) {
       }
       g.strokeStyle = 'rgba(240,190,60,0.7)'; g.lineWidth = 2;
       for (let i = 0; i < 5; i++) { g.beginPath(); let x = r() * W, y = 0; g.moveTo(x, y); while (y < H) { y += 16; x += (r() - 0.5) * 22; g.lineTo(x, y); } g.stroke(); }
+    }
+    // ---- Acts II/III surfaces (themes-acts.js)
+    else if (kind === 'cracked' || kind === 'ash' || kind === 'mud' || kind === 'bronze') {
+      const base = { cracked: '#4a4c56', ash: '#3a3432', mud: '#3e3a26', bronze: '#4a3a2c' }[kind];
+      fill(base);
+      if (kind === 'cracked' || kind === 'bronze') for (let row = 0; row < 12; row++) for (let i = 0; i < 9; i++) {
+        const x = i * 30 + (row % 2) * 15, y = row * 22, l = (kind === 'bronze' ? 24 : 30) + r() * 12;
+        g.fillStyle = kind === 'bronze' ? `hsl(${26 + r() * 10}, ${18 + r() * 10}%, ${l}%)` : `hsl(${220 + r() * 20}, ${6 + r() * 6}%, ${l}%)`;
+        g.beginPath(); g.ellipse(x + 13, y + 10, 12, 8.5, 0, 0, Math.PI * 2); g.fill();
+      }
+      if (kind === 'ash') for (let i = 0; i < 700; i++) { g.fillStyle = r() < 0.08 ? `rgba(255,${120 + r() * 80},40,${0.5 + r() * 0.4})` : `rgba(${90 + r() * 60},${85 + r() * 50},${80 + r() * 40},${0.15 + r() * 0.2})`; g.beginPath(); g.ellipse(r() * W, r() * H, 1 + r() * 5, 1 + r() * 3, r() * 3, 0, Math.PI * 2); g.fill(); }
+      if (kind === 'mud') for (let i = 0; i < 260; i++) { g.fillStyle = r() < 0.5 ? `rgba(20,24,10,${0.2 + r() * 0.2})` : `rgba(120,130,80,${0.08 + r() * 0.1})`; g.beginPath(); g.ellipse(r() * W, r() * H, 6 + r() * 20, 3 + r() * 8, r() * 3, 0, Math.PI * 2); g.fill(); }
+      // cracks: dark, and for the root-split capital a cold blue glow down them
+      g.lineWidth = kind === 'cracked' ? 3 : 2;
+      for (let i = 0; i < (kind === 'cracked' ? 7 : 3); i++) {
+        g.strokeStyle = kind === 'cracked' && i % 2 ? 'rgba(110,190,255,0.75)' : kind === 'bronze' ? 'rgba(255,150,50,0.55)' : 'rgba(10,8,6,0.6)';
+        g.beginPath(); let x = r() * W, y = 0; g.moveTo(x, y); while (y < H) { y += 14; x += (r() - 0.5) * 26; g.lineTo(x, y); } g.stroke();
+      }
+    } else if (kind === 'glass' || kind === 'void') {
+      fill(kind === 'glass' ? '#24302a' : '#0c1a10');
+      for (let row = 0; row < 8; row++) for (let i = 0; i < 8; i++) {
+        const l = (kind === 'glass' ? 18 : 10) + r() * 10;
+        g.fillStyle = `hsl(${128 + r() * 20}, ${30 + r() * 30}%, ${l}%)`; g.fillRect(i * 32 + 2, row * 32 + 2, 28, 28);
+        if (r() < 0.25) { g.fillStyle = `rgba(160,255,170,${0.15 + r() * 0.25})`; g.fillRect(i * 32 + 4, row * 32 + 4, 10 + r() * 14, 2); }
+      }
+    } else if (kind === 'roots') {
+      fill('#3a1e22');
+      for (let i = 0; i < 60; i++) { g.strokeStyle = `hsl(${350 + r() * 20}, ${30 + r() * 20}%, ${14 + r() * 14}%)`; g.lineWidth = 3 + r() * 9; g.beginPath(); let x = r() * W, y = r() * H; g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (r() - 0.5) * 80; y += (r() - 0.5) * 80; g.lineTo(x, y); } g.stroke(); }
+      for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,90,80,${0.08 + r() * 0.15})`; g.beginPath(); g.arc(r() * W, r() * H, 2 + r() * 6, 0, Math.PI * 2); g.fill(); }
     }
   }, { repeat: [1, 1] });
 }
@@ -720,7 +750,11 @@ function crown(C) {
   clouds(C, '#ffd0a0', 10, 18, 45);
 }
 
-const THEMES = { village, forest, docks, abbey, spine, crown };
+/** Everything the Acts II/III streets are built from (themes-acts.js). */
+export const K = { box, cyl, cone, ball, roof, house, roundTree, pine, fence, rock, hill, lampPost, streetBase, scatter, clouds, briar, mistTex, waterTex, boat, building, surface, roadTex, groundTex, SINK, ROAD_HALF, village, forest, docks, abbey, spine, crown };
+const THEMES = { village, forest, docks, abbey, spine, crown, ...ACT_THEMES };
+/** Every street id this file can build (tests walk them all). */
+export const THEME_IDS = Object.keys(THEMES);
 
 /** Build a chapter's street. Async: gives the thread back between layers. */
 export async function buildTheme(id, { length = 150, chIndex = 0, quality = 'high', chapter = null } = {}) {
@@ -737,11 +771,12 @@ export async function buildTheme(id, { length = 150, chIndex = 0, quality = 'hig
   // shadows never go black: the sky fill is at least 1.15 and the sun sits high enough for short shadows
   C.env.hemi[2] = Math.max(1.15, C.env.hemi[2] * 1.15); C.env.sunDir[1] = Math.max(C.env.sunDir[1], 0.75);
   const R = C.ridge;
-  wyrmSpine(C, { ...R, fog: C.env.fog[0] });
+  if (R) wyrmSpine(C, { ...R, fog: C.env.fog[0] });      // null where she is not on the horizon (risen, flying, or indoors)
   return {
     group: C.group, env: C.env, length, id,
     /** What the geometry test measures (tests/render-geometry.mjs): drawn building boxes and the surfaces they stand on. */
     buildings: C.buildings, grounds: C.grounds, gap: C.gap || null,
+    marks: C.marks || {},
     update(dt, t, camX, quake) { for (const f of C.updates) f(dt, t, camX, quake); },
     dispose() {
       C.group.traverse(o => { if (o.isMesh && o.geometry && !o.geometry.parameters) o.geometry.dispose(); });

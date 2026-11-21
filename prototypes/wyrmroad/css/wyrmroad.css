@@ -301,6 +301,11 @@ kbd:empty { display: none; }
 .wr-choice b { font: 700 24px var(--head); }
 .wr-choice small { color: var(--ink2); font-size: 15px; }
 .wr-choice-free .ic { color: #9ad0ff; } .wr-choice-hold .ic { color: var(--lantern); }
+/* render helper (story.js choices, Acts II/III): each road's colour — bond gold, seal iron, crown lantern-green, break ember */
+.wr-choice-bond .ic { color: #ffd36a; } .wr-choice-bond { border-color: #8a6a2a; }
+.wr-choice-seal .ic { color: #a8b4cc; } .wr-choice-seal { border-color: #4a5468; }
+.wr-choice-crown .ic { color: var(--lantern); } .wr-choice-crown { border-color: #4a6a2a; }
+.wr-choice-break .ic { color: #ff9a6a; } .wr-choice-break { border-color: #8a4a2a; }
 .wr-choice:hover { border-color: var(--amber); }
 @media (max-width: 640px) {
   .wr-story-box { grid-template-columns: 1fr; gap: 10px; padding: 14px; }

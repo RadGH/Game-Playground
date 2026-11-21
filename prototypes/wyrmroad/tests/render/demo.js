@@ -8,11 +8,12 @@ import { loadTuning } from '../../../../shared/tune.js';
 import { createBrawl, step, spawnFoe, STEP } from '../../js/sim/brawl.js';
 import { starterGear } from '../../js/sim/items.js';
 import { createView } from '../../js/render/view.js';
+import { mergeActs } from '../../js/sim/route.js';
 
 const q = new URLSearchParams(location.search);
 const info = document.getElementById('info');
 const base = new URL('../../data/', import.meta.url);
-const data = Object.fromEntries(await Promise.all(['classes', 'enemies', 'chapters', 'items', 'story'].map(async k => [k, await (await fetch(new URL(k + '.json', base))).json()])));
+const data = mergeActs(Object.fromEntries(await Promise.all([['classes', 'classes'], ['enemies', 'enemies'], ['chapters', 'chapters'], ['items', 'items'], ['story', 'story'], ['acts', 'acts'], ['storyActs', 'story-acts']].map(async ([k, f]) => [k, await (await fetch(new URL(f + '.json', base))).json()]))));   // Acts II/III too (js/sim/route.js)
 const T = await loadTuning(new URL('tuning.json', base));
 const chapter = q.get('ch') || 'millbrook';
 const n = Math.max(1, Math.min(4, +(q.get('n') || 2)));

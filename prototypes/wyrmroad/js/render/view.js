@@ -64,7 +64,7 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
     scene.traverse(o => { if (o.material && !Array.isArray(o.material)) o.material.needsUpdate = true; });   // a settings change, not mid-fight
     cam.w = 0; resize();
   }
-  let theme = null, themeId = null, chapterId = null, loading = null, lastG = null;
+  let theme = null, themeId = null, chapterId = null, loading = null, lastG = null, flyer = null;
   const cam = { x: 8, shake: 0, t: 0, scenic: false, scenicT: 0, w: 1, h: 1, width: 17, shot: null };
   let tun = T || DEFAULT_T;
   const timing = { actors: 0, world: 0, render: 0 };   // smoothed ms per frame: sync, world update, renderer.render
@@ -177,10 +177,17 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
       fx.clear(); props.clear(); actors.clear();
       cam.x = 8; cam.scenicT = 0;
       const warm = await actors.preload(ch, lastG?.heroes || []);
+      // a chapter with sky fire: Ossmara's body for the fly-over, built now so its first pass compiles nothing
+      if (ch.sky && !flyer) {
+        const def = data.enemies.bosses.ossmara_wrath;
+        if (def) try { const b = await buildCreature(def.look, { low: quality === 'low', outline: false }); b.obj.scale.setScalar(7 / b.h); b.loop('fly'); flyer = b; } catch (err) { console.error('wyrmroad: flyer', err); }
+      }
+      fx.acts.setFlyer(ch.sky && flyer ? { obj: flyer.obj, update: dt => flyer.update(dt) } : null);
+      if (ch.sky && flyer) { flyer.obj.visible = true; flyer.obj.position.set(cam.x, 8, -12); }
       // shader warm-up: every pooled effect and one body per foe kind are compiled now, not on their first hit
       fx.warm(true);
       try { await renderer.compileAsync(scene, camera); } catch { /* older drivers: compiled on first draw */ }
-      fx.warm(false); warm?.done();
+      fx.warm(false); warm?.done(); if (flyer) flyer.obj.visible = false;
     })();
     loading = job;
     await job;
@@ -237,6 +244,10 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
         else if (ev.type === 'kill' && ev.boss) cam.shake = Math.max(cam.shake, 0.35);
         else if (ev.type === 'zoneHit' && ev.r >= 3) cam.shake = Math.max(cam.shake, 0.14);
         else if (ev.type === 'quake' || ev.type === 'bossPhase') cam.shake = Math.max(cam.shake, 0.3);
+        else if (ev.type === 'zoneHit' && /^skyfire/.test(ev.look || '')) cam.shake = Math.max(cam.shake, 0.32);
+        else if (ev.type === 'zoneHit' && ['handslam', 'quake', 'claw', 'sweep', 'toll'].includes(ev.look)) cam.shake = Math.max(cam.shake, 0.2);
+        else if (ev.type === 'expose' && ev.on) cam.shake = Math.max(cam.shake, 0.3);
+        else if (ev.type === 'gust') cam.shake = Math.max(cam.shake, 0.08);
       }
     },
     project(x, y, z) {
@@ -257,6 +268,10 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
     get shot() { return cam.shot; },
     /** The canvas size in CSS px (the story director frames its shots to it). */
     get size() { return { w: cam.w, h: cam.h }; },
+    /** Shake the camera now (story moments: a bell, a roar). */
+    shake(k = 0.2) { cam.shake = Math.max(cam.shake, k); },
+    /** Named spots the street marks for story moments (the Great Bell…): { name: [x, y, z] }. */
+    get marks() { return theme?.marks || {}; },
     scenic(on) {
       cam.scenic = !!on; cam.scenicT = 0;
       actors.setVisible(!on); fx.setVisible(!on); props.setVisible(!on);

@@ -7,12 +7,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
 register('../../../../avatar-3d/tests/three-loader.mjs', import.meta.url);
-const { createStage } = await import('../../js/render/stage.js');
+// just enough canvas for the stage's few soft-glow textures (the lantern, the dawn) under node
+globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => new Proxy({}, { get: (t, k) => (k in t ? t[k] : (/^create.*Gradient$/.test(k) ? () => ({ addColorStop() {} }) : () => {})) }) }) };
+const { createStage, STAGE_FX, STAGE_CAMS, GIANTS } = await import('../../js/render/stage.js');
+const { mergeActs } = await import('../../js/sim/route.js');
 const { CHIBI_ANIMS } = await import('../../js/render/actors.js');
 
 const J = f => JSON.parse(readFileSync(new URL('../../data/' + f + '.json', import.meta.url)));
-const data = { story: J('story'), chapters: J('chapters'), enemies: J('enemies'), classes: J('classes'), items: J('items') };
-const THEMES = ['village', 'forest', 'docks', 'abbey', 'spine', 'crown'];
+const data = mergeActs({ story: J('story'), chapters: J('chapters'), enemies: J('enemies'), classes: J('classes'), items: J('items'), acts: J('acts'), storyActs: J('story-acts') });   // all three acts
+const THEMES = ['village', 'forest', 'docks', 'abbey', 'spine', 'crown', 'rift', 'underway', 'lake', 'kingsway', 'marsh', 'kiln', 'capital', 'sky', 'maw', 'ashfall', 'foundry', 'belltower', 'siege', 'village_night', 'lanternvoid', 'highlands', 'abbey_wraith', 'crown_burning'];
 const MOODS = ['neutral', 'happy', 'sad', 'angry', 'surprised', 'afraid'];
 
 /** A view that draws nothing: bodies are always built, and every event and expression is recorded. */
@@ -22,7 +25,9 @@ function fakeView(w = 1280, h = 800) {
   const body = id => { if (!bodies.has(id)) bodies.set(id, { kind: 'chibi', anim: 'idle', chibi: { setMouthShape() {}, setExpression: (m, k) => faces.push([id, m, k]) } }); return bodies.get(id); };
   return {
     events, faces, shots, size: { w, h },
-    actors: { get: id => ({ body: body(id), group: { position: { x: 0, y: 0, z: 0 } }, height: 1.75 }), clear() {} },
+    actors: { get: id => ({ body: body(id), group: { position: { x: 0, y: 0, z: 0 }, visible: true }, height: 1.75, yaw: 0 }), clear() {} },
+    scene: { add() {}, remove() {} }, marks: {}, shake() {},
+    fx: { sparks() {}, ring() {}, flash() {}, debris() {}, column() {}, after(t, f) { f(); }, acts: { handle() {} } },
     setShot(s) { if (s) shots.push(s); }, update() {}, handle(evs) { events.push(...evs); }, setChapter: async () => {},
   };
 }
@@ -43,10 +48,10 @@ test('every story scene acts out every line: the speaker gestures, everyone else
       if (i) { st.line(i); }
       run(st, 3);
       const [spk] = scene.lines[i], me = by(st, spk);
-      if (!me) { assert.ok(data.story.speakers[spk]?.voice, `${sceneId} line ${i + 1}: ${spk} is not on stage`); continue; }
+      if (!me) { assert.ok(data.story.speakers[spk]?.voice || GIANTS[spk], `${sceneId} line ${i + 1}: ${spk} is not on stage`); continue; }   // a voice (the wyrm in Act I, the lantern on your belt, the Undermaw in the dark)
       if (me.state === 'gone') continue;                      // walked off on purpose
       for (const c of st.cast()) {
-        if (c === me || c.state === 'gone' || Math.abs(c.x - me.x) < 0.3) continue;
+        if (c === me || c.giant || c.state === 'gone' || Math.abs(c.x - me.x) < 0.3) continue;   // giants face the street
         assert.equal(c.dir, Math.sign(me.x - c.x), `${sceneId} line ${i + 1}: ${c.id} faces ${spk}`);
       }
       assert.ok(view.shots.length, `${sceneId}: the camera is directed`);
@@ -113,8 +118,9 @@ test('the camera keeps the speaker above the speech box, on a phone too', () => 
 
 test('story.json: every stage direction names real people, clips, moods, cameras and streets', () => {
   const people = new Set([...Object.keys(data.story.speakers), 'hero', 'hero2', 'hero3', 'hero4']);
-  const faces = new Set([...people, 'camera', 'left', 'right']), cams = new Set([...people, 'speaker', 'two', 'wide', 'sky']);
-  const KEYS = new Set(['who', 'move', 'to', 'z', 'anim', 'loop', 'face', 'mood', 'cam', 'enter', 'exit', 'wait']);
+  const faces = new Set([...people, 'camera', 'left', 'right']), cams = new Set([...people, ...STAGE_CAMS]);
+  const KEYS = new Set(['who', 'move', 'to', 'z', 'anim', 'loop', 'face', 'mood', 'cam', 'enter', 'exit', 'wait', 'fx']);
+  const GIANT_MOVES = ['rise', 'sleep', 'fly', 'roar'];
   for (const [id, sc] of Object.entries(data.story.scenes)) {
     if (sc.stage) { const th = typeof sc.stage === 'string' ? sc.stage : sc.stage.theme; assert.ok(!th || THEMES.includes(th), `${id}: stage ${th} is a street`); }
     for (const c of sc.cast || []) assert.ok(people.has(c), `${id}: cast ${c}`);
@@ -125,7 +131,8 @@ test('story.json: every stage direction names real people, clips, moods, cameras
         for (const k of Object.keys(d)) assert.ok(KEYS.has(k), `${at}: unknown direction "${k}"`);
         if (d.who) assert.ok(people.has(d.who), `${at}: who ${d.who}`);
         if (d.to != null) assert.ok(typeof d.to === 'number' || people.has(d.to) || ['mark', 'off'].includes(d.to), `${at}: to ${d.to}`);
-        if (d.anim) assert.ok(CHIBI_ANIMS.includes(d.anim), `${at}: anim ${d.anim} is a Chibi clip`);
+        if (d.anim) assert.ok(CHIBI_ANIMS.includes(d.anim) || GIANT_MOVES.includes(d.anim), `${at}: anim ${d.anim} is a Chibi clip or a giant's move`);
+        if (d.fx) for (const f of [].concat(d.fx)) assert.ok(STAGE_FX.includes(f), `${at}: fx ${f}`);
         if (d.loop) assert.ok(d.loop === 'none' || CHIBI_ANIMS.includes(d.loop), `${at}: loop ${d.loop}`);
         if (d.face) assert.ok(faces.has(d.face), `${at}: face ${d.face}`);
         if (d.mood) assert.ok(MOODS.includes(d.mood), `${at}: mood ${d.mood}`);

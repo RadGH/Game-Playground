@@ -19,8 +19,8 @@
       ["grell", "Where she lay, the ground's split open. It breathes. Cold, like a cellar."],
       ["hero", "She's gone. Aldric's gone. What's left to be afraid of?"],
       ["maud", "Whatever she was lying on, little blade."],
-      ["maud", "You think the first Lamplords chained a wyrm for fun? She wasn't their prisoner. She was the lid."],
-      ["grell", "And you lifted it. Lovely. Rooks, with me."]
+      ["maud", "You think the first Lamplords chained a wyrm for fun? She wasn't their prisoner. She was the lid.", {"anim": "point", "cam": "two"}],
+      ["grell", "And you lifted it. Lovely. Rooks, with me.", [{"anim": "point"}, {"who": "grell", "exit": true, "wait": 1.4}]]
     ] },
     "br_boss": { "place": "The trench graveyard", "cast": ["marrow"], "lines": [
       ["marrow", "Shh. Shh. It's talking. It's been talking to me for forty years."],
@@ -54,9 +54,9 @@
       ["hollow_aldric", "...The roots let go. I can hear myself again."],
       ["hollow_aldric", "I heard it too, child. Years ago. I thought a leash on the wyrm was safer than an open door."],
       ["hero", "You could have told me."],
-      ["hollow_aldric", "You'd have freed her sooner. You did anyway. You were always better than me."],
-      ["hollow_aldric", "She's hurt. She flew to Bellwater to die. Ossmara. Her name is Ossmara."],
-      ["maud", "He's gone. Rest, old man."]
+      ["hollow_aldric", "You'd have freed her sooner. You did anyway. You were always better than me.", {"mood": "sad"}],
+      ["hollow_aldric", "She's hurt. She flew to Bellwater to die. Ossmara. Her name is Ossmara.", {"mood": "sad", "anim": "kneel"}],
+      ["maud", "He's gone. Rest, old man.", [{"anim": "pray"}, {"who": "hollow_aldric", "loop": "sleep"}]]
     ] },
     "bw_intro": { "place": "Bellwater, a drowned village", "cast": ["tamsin", "grell"], "lines": [
       ["tamsin", "The whole village is under the lake. You can see the bell towers under the water."],
@@ -66,33 +66,33 @@
       ["ossmara", "IT FOLLOWED ME UP. IT WANTS THE LAST OF US."]
     ] },
     "bw_boss": { "place": "The lake's heart", "cast": ["ossmara", "grell"], "lines": [
-      ["grell", "The water's moving. Something under it."],
-      ["ossmara", "ITS HAND. IT REACHES."],
-      ["hero", "Then we cut it off."]
+      ["grell", "The water's moving. Something under it.", {"anim": "point", "cam": "wide", "fx": "quake"}],
+      ["ossmara", "ITS HAND. IT REACHES.", {"anim": "rise", "fx": "rise", "cam": "ossmara"}],
+      ["hero", "Then we cut it off.", {"cam": "low"}]
     ] },
     "bw_outro": { "place": "Bellwater", "cast": ["ossmara", "maud", "tamsin"], "lines": [
       ["maud", "The pit's still open behind us, and that hand will grow back."],
       ["maud", "We have the bell-stones. Their song can do one of two things."],
       ["maud", "Ring them for her, and they'll heal her. She'll be strong again, and the pit stays open."],
       ["maud", "Or chain her over the pit, as the old Lamplords did. The mouth shuts. She'll never forgive you."],
-      ["ossmara", "...THE CHOICE IS YOURS, SMALL ONE. I HAVE MADE ENOUGH OF THEM."]
+      ["ossmara", "...THE CHOICE IS YOURS, SMALL ONE. I HAVE MADE ENOUGH OF THEM.", {"cam": "ossmara"}]
     ],
       "choice": { "prompt": "The bell-stones are in your hands.", "options": [
         { "id": "bond", "label": "Ring the bells for her", "scene": "bw_bond", "blurb": "Heal Ossmara. She will fight beside you. The pit stays open." },
         { "id": "seal", "label": "Chain her over the pit", "scene": "bw_seal", "blurb": "Shut the Undermaw's mouth. She will not forgive it." }
       ] } },
     "bw_bond": { "place": "Bellwater, at dawn", "cast": ["ossmara", "grell", "tamsin"], "lines": [
-      ["tamsin", "Listen. The towers under the water are ringing."],
-      ["ossmara", "...WARM. I HAD FORGOTTEN WARM."],
+      ["tamsin", "Listen. The towers under the water are ringing.", {"anim": "point", "fx": "bell", "cam": "wide"}],
+      ["ossmara", "...WARM. I HAD FORGOTTEN WARM.", {"fx": "heal", "cam": "ossmara"}],
       ["ossmara", "THE UNDERMAW WILL CLIMB TO THE CAPITAL. IT WANTS PEOPLE, MANY PEOPLE."],
-      ["ossmara", "CLIMB ON, SMALL ONE. WE HUNT IT TOGETHER."]
+      ["ossmara", "CLIMB ON, SMALL ONE. WE HUNT IT TOGETHER.", [{"anim": "roar", "cam": "pullback"}, {"who": "hero", "anim": "cheer", "wait": 0.8}]]
     ] },
     "bw_seal": { "place": "The pit's mouth", "cast": ["ossmara", "maud"], "lines": [
-      ["ossmara", "NO. NO. NOT AGAIN."],
-      ["maud", "The chains are taking. The mouth is shutting."],
-      ["ossmara", "I GAVE YOU MY NAME."],
-      ["hero", "I'm sorry. It was the only way to shut it."],
-      ["ossmara", "THEN I WILL BREAK THE WAY."]
+      ["ossmara", "NO. NO. NOT AGAIN.", {"anim": "roar", "mood": "angry", "cam": "ossmara"}],
+      ["maud", "The chains are taking. The mouth is shutting.", [{"who": "ossmara", "fx": "chains"}]],
+      ["ossmara", "I GAVE YOU MY NAME.", {"cam": "ossmara"}],
+      ["hero", "I'm sorry. It was the only way to shut it.", {"mood": "sad", "cam": "low"}],
+      ["ossmara", "THEN I WILL BREAK THE WAY.", {"anim": "roar", "fx": "quake", "cam": "pullback"}]
     ] },
 
     "kw_intro": { "place": "The Kingsway", "cast": ["grell", "herald"], "lines": [
@@ -153,25 +153,25 @@
         { "id": "break", "label": "Smash the lantern", "scene": "kiln_break", "blurb": "Free the wyrm, and whatever is inside the glass." }
       ] } },
     "kiln_crown": { "place": "The Kiln", "cast": ["sabel"], "lines": [
-      ["voice", "yes. YES."],
-      ["hero", "Not for you. For the road."],
+      ["voice", "yes. YES.", {"who": "hero", "fx": "crown"}],
+      ["hero", "Not for you. For the road.", {"cam": "low"}],
       ["voice", "of course, child. for the road."],
-      ["ossmara", "...THE LEASH TIGHTENS."],
+      ["ossmara", "...THE LEASH TIGHTENS.", [{"who": "sabel", "anim": "headShake"}]],
       ["sabel", "And so the Lamplords go on."]
     ] },
     "kiln_break": { "place": "The Kiln", "cast": ["sabel"], "lines": [
-      ["hero", "Enough."],
+      ["hero", "Enough.", {"anim": "slam", "fx": "lanternBreak", "cam": "low"}],
       ["voice", "child, WAIT—"],
-      ["sabel", "The glass! The green is getting out!"],
+      ["sabel", "The glass! The green is getting out!", {"anim": "point", "mood": "afraid", "cam": "wide"}],
       ["ossmara", "...FREE. FREE AND— IT HURTS. IT HURTS."],
-      ["voice", "you broke my house, child. now I need a bigger one."]
+      ["voice", "you broke my house, child. now I need a bigger one.", [{"who": "hero", "fx": "greenfire"}, {"who": "sabel", "anim": "kneel"}]]
     ] },
 
     "hh_intro": { "place": "Halvenhold, at night", "cast": ["ossmara", "grell", "maud"], "lines": [
-      ["ossmara", "THERE. IT COMES UP THROUGH THE CELLARS."],
+      ["ossmara", "THERE. IT COMES UP THROUGH THE CELLARS.", {"cam": "ossmara", "anim": "roar"}],
       ["grell", "The whole capital's crawling. Root-folk in the streets."],
       ["maud", "The Queen's knights are fighting. Some of them. The rest have roots in them."],
-      ["ossmara", "WHERE I SEE THEM, I WILL BURN THEM. KEEP YOUR HEADS DOWN."]
+      ["ossmara", "WHERE I SEE THEM, I WILL BURN THEM. KEEP YOUR HEADS DOWN.", {"anim": "roar", "fx": "fire", "cam": "pullback"}]
     ] },
     "hh_boss": { "place": "The palace steps", "cast": ["isolde"], "lines": [
       ["isolde", "Kneel. All of you. Kneel to the Undermaw."],
@@ -184,7 +184,7 @@
       ["ossmara", "THEN WE GO DOWN. HOLD ON TO MY SCALES, SMALL ONE."]
     ] },
     "wb_intro": { "place": "Above the clouds", "cast": ["ossmara", "grell"], "lines": [
-      ["grell", "I am not. Looking. Down."],
+      ["grell", "I am not. Looking. Down.", {"anim": "lookAround"}],
       ["ossmara", "THEY FOLLOW. THINGS WITH WINGS, MADE OF ROOT."],
       ["hero", "Then we fight up here."],
       ["ossmara", "STAND WIDE. I CANNOT BREATHE ON MY OWN BACK."]
@@ -206,14 +206,14 @@
     ] },
     "um_boss": { "place": "The heart's ring", "cast": ["ossmara"], "lines": [
       ["undermaw", "I ATE A THOUSAND WYRMS. I WILL NOT CHOKE ON ONE SMALL ONE."],
-      ["ossmara", "YOU WILL CHOKE ON TWO."]
+      ["ossmara", "YOU WILL CHOKE ON TWO.", {"anim": "roar", "fx": "fire", "cam": "ossmara"}]
     ] },
     "um_outro": { "place": "The pit, dawn coming through", "cast": ["ossmara", "grell", "tamsin", "maud"], "lines": [
-      ["undermaw", "...BURNING. I AM... BURNING."],
-      ["ossmara", "IT IS DONE. FOR THE FIRST TIME IN AN AGE, NOTHING IS HUNGRY UNDER THE WORLD."],
-      ["tamsin", "Every bell in Halvenmark is ringing."],
-      ["grell", "Rooks, the lot of us, and we saved the kingdom. Someone write that down."],
-      ["ossmara", "SMALL ONE. WHERE YOU WALK, I WILL FLY. CALL, AND I WILL COME."]
+      ["undermaw", "...BURNING. I AM... BURNING.", {"cam": "deep"}],
+      ["ossmara", "IT IS DONE. FOR THE FIRST TIME IN AN AGE, NOTHING IS HUNGRY UNDER THE WORLD.", {"fx": "dawn", "cam": "ossmara"}],
+      ["tamsin", "Every bell in Halvenmark is ringing.", {"fx": "bell", "anim": "point"}],
+      ["grell", "Rooks, the lot of us, and we saved the kingdom. Someone write that down.", {"anim": "cheer"}],
+      ["ossmara", "SMALL ONE. WHERE YOU WALK, I WILL FLY. CALL, AND I WILL COME.", [{"cam": "pullback"}, {"who": "ossmara", "anim": "fly", "wait": 1.4}]]
     ] },
 
     "af_intro": { "place": "Ashfall, the southern fields", "cast": ["tamsin", "grell"], "lines": [
@@ -251,27 +251,27 @@
     "bt_intro": { "place": "The Great Bell Tower, in the storm", "cast": ["ossmara", "grell"], "lines": [
       ["grell", "Her brood's on the stairs. All of them."],
       ["hero", "Get the Bell to the top. I'll clear the way."],
-      ["ossmara", "I GAVE YOU MY NAME, AND YOU GAVE ME A CHAIN."]
+      ["ossmara", "I GAVE YOU MY NAME, AND YOU GAVE ME A CHAIN.", {"anim": "roar", "mood": "angry", "cam": "ossmara"}]
     ] },
     "bt_boss": { "place": "The tower's crown", "cast": ["ossmara"], "lines": [
       ["ossmara", "NO MORE CHAINS. NO MORE SMALL ONES WITH LANTERNS AND STONES."],
       ["hero", "Ossmara, I'm sorry. I'm sorry. But I won't let you burn them."],
-      ["ossmara", "THEN STAND, AND BURN FIRST."]
+      ["ossmara", "THEN STAND, AND BURN FIRST.", {"anim": "roar", "fx": "fire", "cam": "ossmara"}]
     ] },
     "bt_outro": { "place": "The tower's crown", "cast": ["ossmara", "grell", "maud"], "lines": [
-      ["grell", "Ring it! Ring it now!"],
-      ["ossmara", "...THAT SONG."],
+      ["grell", "Ring it! Ring it now!", [{"anim": "point"}, {"who": "hero", "fx": "bell", "cam": "wide"}]],
+      ["ossmara", "...THAT SONG.", {"cam": "ossmara"}],
       ["ossmara", "MY MOTHER SANG IT. UNDER THE HILLS, BEFORE THE HUNGER CAME."],
-      ["hero", "Sleep. Please. Just sleep."],
-      ["ossmara", "...I AM SO TIRED, SMALL ONE. I WILL LIE DOWN. LET THEM BUILD ROADS ON ME AGAIN."],
-      ["maud", "She's lying down along the hills. Look. She's becoming the hills."]
+      ["hero", "Sleep. Please. Just sleep.", {"cam": "low", "mood": "sad"}],
+      ["ossmara", "...I AM SO TIRED, SMALL ONE. I WILL LIE DOWN. LET THEM BUILD ROADS ON ME AGAIN.", [{"anim": "sleep", "fx": "calm", "cam": "ossmara"}]],
+      ["maud", "She's lying down along the hills. Look. She's becoming the hills.", {"anim": "point", "fx": "dawn", "cam": "pullback"}]
     ] },
 
     "sg_intro": { "place": "Before Halvenhold's walls", "cast": ["voice", "ossmara"], "lines": [
       ["voice", "the Queen's walls. thirty feet of stone. how quaint."],
-      ["ossmara", "...WHERE DO YOU WANT THE FIRE, LAMPLORD."],
-      ["hero", "The gate. Only the gate."],
-      ["voice", "only the gate. for now."]
+      ["ossmara", "...WHERE DO YOU WANT THE FIRE, LAMPLORD.", {"cam": "ossmara"}],
+      ["hero", "The gate. Only the gate.", {"anim": "point"}],
+      ["voice", "only the gate. for now.", [{"who": "ossmara", "fx": "greenfire"}]]
     ] },
     "sg_boss": { "place": "The throne yard", "cast": ["isolde", "orsolya"], "lines": [
       ["isolde", "So. The farm-hand with the leash."],
@@ -303,20 +303,20 @@
     ] },
     "lv_intro": { "place": "Inside the lantern", "cast": ["voice"], "lines": [
       ["hero", "Where... is this?"],
-      ["voice", "home. mine. it's warm, isn't it? green and warm."],
+      ["voice", "home. mine. it's warm, isn't it? green and warm.", {"cam": "voice"}],
       ["voice", "a lantern only needs one mind. i was here first."],
-      ["hero", "Then I'll put you out."]
+      ["hero", "Then I'll put you out.", {"cam": "low"}]
     ] },
     "lv_boss": { "place": "The lantern's wick", "cast": ["voice"], "lines": [
       ["voice", "i taught you every move you know."],
       ["hero", "You taught me a thief can still be talked to. I'm done talking."]
     ] },
-    "lv_outro": { "place": "Crownhollow, after", "cast": ["ossmara", "isolde", "grell"], "lines": [
-      ["voice", "...the light... is yours..."],
-      ["ossmara", "...ONE MIND ON THE LEASH NOW. YOURS."],
+    "lv_outro": { "stage": "crown", "place": "Crownhollow, after", "cast": ["ossmara", "isolde", "grell"], "lines": [
+      ["voice", "...the light... is yours...", [{"who": "hero", "fx": "crown", "cam": "low"}]],
+      ["ossmara", "...ONE MIND ON THE LEASH NOW. YOURS.", {"cam": "ossmara"}],
       ["isolde", "Halvenmark has a new ruler, then. One with a wyrm."],
       ["grell", "We'll be on the marsh. When you get tired of it, we'll be there."],
-      ["ossmara", "I WILL WAIT, LAMPLORD. I AM VERY GOOD AT WAITING."]
+      ["ossmara", "I WILL WAIT, LAMPLORD. I AM VERY GOOD AT WAITING.", {"cam": "pullback"}]
     ] },
 
     "ww_intro": { "place": "The Hollow Fells", "cast": ["grell", "maud"], "lines": [
@@ -328,14 +328,14 @@
     ] },
     "ww_boss": { "place": "The burning heather", "cast": ["ossmara", "maud"], "lines": [
       ["maud", "Don't kill her. Wear her down. She has to see you."],
-      ["ossmara", "LANTERN. I SMELL THE LANTERN ON YOU."]
+      ["ossmara", "LANTERN. I SMELL THE LANTERN ON YOU.", {"anim": "roar", "mood": "angry", "cam": "ossmara"}]
     ] },
     "ww_outro": { "place": "The fells", "cast": ["ossmara", "grell", "maud"], "lines": [
-      ["ossmara", "...YOU. YOU BROKE THE GLASS."],
+      ["ossmara", "...YOU. YOU BROKE THE GLASS.", {"fx": "calm", "cam": "ossmara"}],
       ["hero", "I did. I'm sorry it took so long."],
       ["ossmara", "SOMETHING CAME OUT OF THE GLASS WHEN IT BROKE. IT WENT TO GREYSPIRE."],
       ["maud", "Aldric. What's left of him."],
-      ["ossmara", "THEN WE GO TO GREYSPIRE. I FLY ABOVE. YOU WALK BELOW."]
+      ["ossmara", "THEN WE GO TO GREYSPIRE. I FLY ABOVE. YOU WALK BELOW.", [{"cam": "pullback"}, {"who": "ossmara", "anim": "fly", "wait": 1.2}]]
     ] },
     "wl_intro": { "place": "Greyspire Abbey, at night", "cast": ["grell", "corwen"], "lines": [
       ["corwen", "The dead are walking the cloisters. Brothers I buried myself."],
@@ -356,22 +356,22 @@
     ] },
     "bc_intro": { "place": "Crownhollow, burning", "cast": ["ossmara", "grell", "maud"], "lines": [
       ["maud", "The whole crown's on fire. Green fire."],
-      ["voice", "MY STUDENT. YOU CAME TO WATCH ME WORK."],
-      ["ossmara", "HE IS TALLER THAN THE ABBEY NOW. HE HAS EATEN EVERY LANTERN IN THE LAND."],
+      ["voice", "MY STUDENT. YOU CAME TO WATCH ME WORK.", [{"who": "voice", "cam": "voice"}]],
+      ["ossmara", "HE IS TALLER THAN THE ABBEY NOW. HE HAS EATEN EVERY LANTERN IN THE LAND.", {"cam": "ossmara"}],
       ["hero", "Then he's got nothing left to hide in."]
     ] },
     "bc_boss": { "place": "The wyrm's old crown", "cast": ["voice", "ossmara"], "lines": [
-      ["voice", "i only ever wanted it to be safe. a leash is safe. a cage is safe."],
+      ["voice", "i only ever wanted it to be safe. a leash is safe. a cage is safe.", {"cam": "voice"}],
       ["hero", "You were afraid. That's all. You were always afraid."],
-      ["ossmara", "WHEN HE FALTERS, SMALL ONE, STAND CLEAR."]
+      ["ossmara", "WHEN HE FALTERS, SMALL ONE, STAND CLEAR.", {"anim": "roar"}]
     ] },
     "bc_outro": { "place": "Crownhollow, the fire going out", "cast": ["ossmara", "grell", "maud", "tamsin"], "lines": [
-      ["voice", "...child. it's dark in here. it's so quiet."],
-      ["voice", "...thank you. I think I'd like to rest."],
-      ["ossmara", "THE LAST LANTERN IS ASH. THE SKY IS OPEN."],
-      ["tamsin", "The bells are ringing. All the way back to Millbrook."],
-      ["grell", "No lanterns, no leashes, no Order. Just a road."],
-      ["ossmara", "AND A WYRM WHO REMEMBERS WHO BROKE THE GLASS."]
+      ["voice", "...child. it's dark in here. it's so quiet.", [{"who": "voice", "cam": "voice", "fx": "calm"}]],
+      ["voice", "...thank you. I think I'd like to rest.", [{"who": "voice", "anim": "sleep"}]],
+      ["ossmara", "THE LAST LANTERN IS ASH. THE SKY IS OPEN.", {"fx": "dawn", "cam": "ossmara"}],
+      ["tamsin", "The bells are ringing. All the way back to Millbrook.", {"fx": "bell"}],
+      ["grell", "No lanterns, no leashes, no Order. Just a road.", {"anim": "cheer"}],
+      ["ossmara", "AND A WYRM WHO REMEMBERS WHO BROKE THE GLASS.", [{"cam": "pullback"}, {"who": "ossmara", "anim": "fly", "wait": 1}]]
     ] }
   },
   "lines": {

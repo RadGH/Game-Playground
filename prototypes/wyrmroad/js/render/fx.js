@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { hp as fmtHp } from '../../../../shared/format.js';
 import { glowTex, glyphAtlas, clamp01, mergeGroup } from './kit.js';
+import { createActsFx } from './fx-acts.js';
 
 const SHOT_LOOKS = {
   spark: { color: '#9ff0ff', core: '#ffffff', size: 0.34, trail: '#5ac8ff' },
@@ -17,6 +18,11 @@ const SHOT_LOOKS = {
   lantern: { color: '#c6ff5a', core: '#f4ffd0', size: 0.48, trail: '#8ac020' },
   wyrmfire: { color: '#ff6a20', core: '#ffe080', size: 0.6, trail: '#d83010' },
   hook: { color: '#c8ccd2', core: '#ffffff', size: 0.2, trail: '#6a6e72', mesh: 'hook', chain: true },   // Grell's thrown hook (sim: shot.pull)
+  // Acts II/III
+  arrow: { color: '#c8b89a', core: '#ffffff', size: 0.14, trail: '#8a7a60', mesh: 'bolt' },
+  net: { color: '#c8b88a', core: '#fff4d8', size: 0.3, trail: '#8a7a5a', mesh: 'net' },
+  glass: { color: '#7affa0', core: '#e8ffe8', size: 0.36, trail: '#3aff7a', mesh: 'shard' },
+  bluelamp: { color: '#6ac8ff', core: '#e8f8ff', size: 0.5, trail: '#3a8aff' },
 };
 const CLASS_ARC = { vanguard: '#ffd27a', duelist: '#8ff0e8', arcanist: '#d4a8ff', warden: '#fff4d0' };
 const TEAM_WARN = ['#ffd36a', '#ff4a2a'];
@@ -101,6 +107,10 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
     }
   }
 
+  // Acts II/III: strips, looks, hazards, rises, giants, the sky fire (fx-acts.js); its pools are made here, at load
+  const actsKit = () => ({ root, pool, take, give, spawn, sparks, flash, ring, column, debris, text, after, low, flat, glow });
+  let acts = null;
+
   // ---------------------------------------------------------------- text (glyph sprites)
   function glyph(o, key) {
     const r = atlas.rects[key]; const t = o.material.map;
@@ -182,7 +192,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
     else if (L.mesh) body = shotMesh(L.mesh, L.color);
     return { core, halo, body, L, lastTrail: 0, x: s.x, y: s.y, z: s.z, chain: L?.chain ? chainMesh() : null };
   }
-  const meshCache = { blade: [], thorn: [], bolt: [], hook: [] }, thrownCache = new Map();
+  const meshCache = { blade: [], thorn: [], bolt: [], hook: [], net: [], shard: [] }, thrownCache = new Map();
   // a hook's chain: a thin rod from the thrower's hand to the hook, stretched every frame (owner from the 'shot' event)
   const shotOwner = new Map(), chainCache = [];
   function chainMesh() {
@@ -202,7 +212,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
   function shotMesh(kind, color) {
     let m = meshCache[kind].pop();
     if (!m) {
-      const g = kind === 'hook' ? new THREE.TorusGeometry(0.16, 0.035, 5, 10, Math.PI * 1.3).rotateZ(-Math.PI / 2) : kind === 'blade' ? new THREE.ConeGeometry(0.07, 0.55, 4).rotateZ(-Math.PI / 2) : kind === 'thorn' ? new THREE.ConeGeometry(0.08, 0.45, 5).rotateZ(-Math.PI / 2) : new THREE.CylinderGeometry(0.02, 0.02, 0.7, 5).rotateZ(Math.PI / 2);
+      const g = kind === 'net' ? new THREE.TorusGeometry(0.3, 0.025, 4, 12).rotateY(Math.PI / 2) : kind === 'shard' ? new THREE.OctahedronGeometry(0.2, 0).scale(1.6, 0.5, 0.5) : kind === 'hook' ? new THREE.TorusGeometry(0.16, 0.035, 5, 10, Math.PI * 1.3).rotateZ(-Math.PI / 2) : kind === 'blade' ? new THREE.ConeGeometry(0.07, 0.55, 4).rotateZ(-Math.PI / 2) : kind === 'thorn' ? new THREE.ConeGeometry(0.08, 0.45, 5).rotateZ(-Math.PI / 2) : new THREE.CylinderGeometry(0.02, 0.02, 0.7, 5).rotateZ(Math.PI / 2);
       m = new THREE.Mesh(g, new THREE.MeshToonMaterial({ color, emissive: color, emissiveIntensity: 0.5 })); m.userData.kind = kind; root.add(m);
     }
     m.visible = true; return m;
@@ -264,6 +274,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
         continue;
       }
       if (!(zn.delay > 0) || zn.t >= zn.delay) continue;
+      if (zn.shape === 'col' || zn.shape === 'row') continue;          // strips: fx-acts.js
       seenW.add(zn.id);
       let w = warns.get(zn.id);
       const c = TEAM_WARN[zn.team === 0 ? 0 : 1];
@@ -424,6 +435,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
         }
         case 'armor': { const a = actors.get(ev.id); if (a) { const p = a.group.position; sparks(p.x, p.y + 1.2, p.z + 0.3, '#d0d8e0', 5, { speed: 3, size: 0.12 }); } break; }
         case 'kill': {
+          acts.handle(ev, G, actors);
           sparks(ev.x, 0.6, ev.z, '#d8c8b0', ev.boss ? 30 : 8, { speed: ev.boss ? 7 : 3, up: 2, size: ev.boss ? 0.5 : 0.35, grav: 1, life: 0.8 });
           if (ev.boss) { ring(ev.x, ev.z, 6, '#ffe8a0', 1.0); column(ev.x, ev.z, 1.6, 9, '#fff0c0', 1.1); }
           break;
@@ -442,6 +454,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
         case 'crate': debris('plank', ev.x, 0.5, ev.z, low ? 4 : 7, '#9a6a3a', { speed: 5, up: 5 }); sparks(ev.x, 0.5, ev.z, '#d8c098', 6, { speed: 2, up: 1, grav: 1, size: 0.35, life: 0.5 }); break;
         case 'shot': { if (ev.look === 'hook') shotOwner.set(ev.id, ev.owner); const f = G.foes.find(o => o.id === ev.owner) || G.heroes.find(o => o.id === ev.owner); const L = SHOT_LOOKS[ev.look]; if (f) flash(ev.x, 1.1 + (f.def?.float || 0) * 0.3, ev.z + 0.1, L ? L.color : '#ffd890', 0.9, 0.1); break; }
         case 'zoneHit': {
+          if (acts.handle(ev, G, actors)) break;
           const team = ev.team ?? 0, look = ev.look;
           const c = look ? (SHOT_LOOKS[look]?.color || '#ffd890') : (team === 1 ? '#ff7a40' : '#ffe08a');
           ring(ev.x, ev.z, ev.r, c, 0.5); ring(ev.x, ev.z, ev.r * 0.7, '#ffffff', 0.35, { opacity: 0.6 });
@@ -487,7 +500,7 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
           break;
         }
         case 'bossPhase': { const a = actors.get(ev.id); if (a) { const p = a.group.position; ring(p.x, p.z, 4, '#c6ff5a', 0.8); flash(p.x, p.y + 1.6, p.z, '#d8ff6a', 3, 0.4); } break; }
-        default: break;
+        default: acts.handle(ev, G, actors); break;
       }
     }
     if (gain) gainText(gain);
@@ -501,16 +514,18 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
 
   // ---------------------------------------------------------------- per frame
   let visible = true;
+  acts = createActsFx(actsKit());
   const api = {
     showDamage: true,
     root,
     handle,
-    sync(G, alpha, dt) { syncShots(G, dt); syncZones(G); },
+    sync(G, alpha, dt) { syncShots(G, dt); syncZones(G); acts.syncZones(G); },
+    get acts() { return acts; },
     /** Whose xp/gold to show (session.localPids); null = one shared label per kill. */
     setLocalPids(pids) { localPids = pids && pids.length ? [...pids] : null; },
     get labelCount() { return labels.length; },
     update(dt) {
-      updateLabels(dt);
+      updateLabels(dt); acts.update(dt);
       for (let i = live.length - 1; i >= 0; i--) {
         const L = live[i]; L.t += dt;
         const k = L.t < 0 ? 0 : Math.min(1, L.t / L.life);
@@ -518,14 +533,14 @@ export function createFx({ scene, data, quality = 'high', camera, size = () => (
         if (L.t >= L.life) { if (L.o) give(L.name, L.o); live.splice(i, 1); }
       }
     },
-    text, sparks, ring, flash,
+    text, sparks, ring, flash, debris, column, after,
     clear() {
       for (const L of live) if (L.o) give(L.name, L.o); live.length = 0;
       while (labels.length) dropLabel(labels[0]);
       for (const v of shots.values()) dropShot(v); shots.clear();
       for (const w of warns.values()) { give('ring', w.ring); give('disc', w.disc); give('disc', w.fill); } warns.clear();
       for (const d of domes.values()) { give('dome', d.dome); give('ring', d.ring); give('disc', d.disc); } domes.clear();
-      beams.clear();
+      beams.clear(); acts.clear();
     },
     /** Show every pooled object for one compile pass (shader warm-up), then hide them again. */
     warm(on) { for (const p of Object.values(pools)) for (const o of p.all) if (p.free.includes(o)) { o.visible = on; if (on) o.position.set(0, -30, 0); } },

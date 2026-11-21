@@ -608,7 +608,7 @@ kbd:empty { display: none; }
 @media (max-width: 560px) {
   .wr-bar h2 { font-size: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .wr-map-hit:not(.on):not(.wr-map-hit-cart) span { display: none; }
-  .wr-tbtns { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .wr-map-hit span { top: auto; bottom: calc(100% - 6px); }
 }
 @media (max-width: 560px) {
   .wr-set-row { flex-wrap: wrap; }

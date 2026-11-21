@@ -18,7 +18,7 @@ const PAD = () => {
   const pad = { id: 'Test pad', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
   window.__pad = pad; navigator.getGamepads = () => [pad, null, null, null];
 };
-const press = async (page, i, ms = 120) => { await page.evaluate(i => { window.__pad.buttons[i] = { pressed: true, value: 1 }; }, i); await page.waitForTimeout(ms); await page.evaluate(i => { window.__pad.buttons[i] = { pressed: false, value: 0 }; }, i); await page.waitForTimeout(80); };
+const press = async (page, i, ms = 450) => { await page.evaluate(i => { window.__pad.buttons[i] = { pressed: true, value: 1 }; }, i); await page.waitForTimeout(ms); await page.evaluate(i => { window.__pad.buttons[i] = { pressed: false, value: 0 }; }, i); await page.waitForTimeout(80); };
 
 async function open(phone) {
   const ctx = await b.newContext({ viewport: phone ? { width: 402, height: 780 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone });
@@ -61,8 +61,9 @@ async function startChapter(page, phone) {
   ok(c.x > a.x + 1, `D walks right (x ${a.x.toFixed(2)} → ${c.x.toFixed(2)})`);
   let m0 = await moves(page); await page.keyboard.press('KeyJ'); await page.waitForTimeout(400);
   ok((await moves(page)) > m0, 'J swings (a move event)');
-  m0 = await moves(page); await page.keyboard.press('Space'); await page.waitForTimeout(400);
+  await page.waitForTimeout(700); m0 = await moves(page); await page.keyboard.press('Space'); await page.waitForTimeout(400);
   ok((await page.evaluate(() => (window.app.recent || []).some(e => e.type === 'move' && e.anim === 'jump'))), 'Space jumps');
+  await page.waitForTimeout(900);   // land first: a dash starts from the ground
   a = await me(page); await page.keyboard.press('KeyD'); await page.waitForTimeout(60); await page.keyboard.press('KeyD'); await page.waitForTimeout(300);
   ok(await page.evaluate(() => (window.app.recent || []).some(e => e.kind === 'dash')), 'tapping D twice dashes');
   const kb = await page.evaluate(() => [...document.querySelectorAll('.wr-hp kbd')].map(k => k.textContent).filter(Boolean));
@@ -83,14 +84,15 @@ async function startChapter(page, phone) {
   await page.evaluate(() => window.app.go('join'));
   await page.waitForFunction(() => window.gameEye.state().screen === 'join');
   await page.keyboard.press('Enter'); await page.waitForTimeout(200);
-  await press(page, 0); await page.waitForTimeout(300);
+  await press(page, 0, 600); await page.waitForTimeout(300);
   const seats = await page.evaluate(() => [...document.querySelectorAll('.wr-seat:not(.wr-seat-empty) .wr-seat-dev')].map(n => n.textContent.trim()));
   ok(seats.length === 2 && /Keyboard/.test(seats[0]) && /Controller 1/.test(seats[1]), `Enter and a controller's A take two seats (${seats.join(' | ')})`);
   await page.keyboard.press('KeyF'); await page.waitForTimeout(200);
   ok((await page.evaluate(() => document.querySelectorAll('.wr-seat:not(.wr-seat-empty)').length)) === 2, 'the left-half key cannot join while the whole keyboard is seated');
   // both ready up with their own buttons, then start: two heroes on the street
-  await page.keyboard.press('KeyJ'); await page.waitForTimeout(150); await press(page, 0); await page.waitForTimeout(150);
-  await page.evaluate(() => document.querySelector('[data-act="start"]').click());
+  await page.keyboard.press('KeyJ'); await page.waitForTimeout(150); await press(page, 0, 600); await page.waitForTimeout(300); await press(page, 0, 600); await page.waitForTimeout(300);   // seat 2 has no saved hero free: A makes a quick hero, A again readies
+  console.log('    join status:', await page.evaluate(() => document.querySelector('.wr-join-status')?.textContent + ' ' + [...document.querySelectorAll('.wr-seat')].map(n => n.className).join('|')));
+  await page.evaluate(() => document.querySelector('[data-act="start"]')?.click());
   await page.waitForFunction(() => window.gameEye.state().screen === 'map', null, { timeout: 15000 });
   ok((await page.evaluate(() => window.app.party.length)) === 2, 'two players set off from the map');
   await ctx.close();
@@ -103,7 +105,7 @@ async function startChapter(page, phone) {
   await page.evaluate(() => window.app.go('join'));
   await page.waitForFunction(() => window.gameEye.state().screen === 'join');
   await page.keyboard.press('KeyF'); await page.keyboard.press('KeyK'); await page.waitForTimeout(200);
-  await page.keyboard.press('KeyF'); await page.keyboard.press('KeyK'); await page.waitForTimeout(3200);
+  await page.keyboard.press('KeyF'); await page.keyboard.press('KeyK'); await page.waitForTimeout(300); await page.keyboard.press('KeyK'); await page.waitForTimeout(3200);   // K makes the quick hero, K again readies
   await page.waitForFunction(() => window.gameEye.state().screen === 'map', null, { timeout: 15000 });
   await startChapter(page, false);
   const both = () => page.evaluate(() => window.app.session.G.heroes.map(h => h.x));

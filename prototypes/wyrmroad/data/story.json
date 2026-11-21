@@ -1,14 +1,14 @@
 {
   "_doc": "Story scenes and lines. A scene is shown between chapters: a list of [speaker, text] lines, a place and who stands on stage. 'hero' = the leading player's hero (their own name is shown). Lines (banter + boss lines) are said during play in a speech strip at the top of the screen, never over the fight. choice: the last scene's two endings. speakers: who each speaker is and how they look (a foe/boss id to borrow the 3D look from, or a Chibi look).",
   "speakers": {
-    "aldric": { "name": "Brother Aldric", "look": { "hair": { "id": "long", "color": "#e8e4dc" }, "facialHair": { "id": "long", "color": "#e8e4dc" }, "top": { "id": "cassock", "color": "#4a4236", "color2": "#c6e05a" }, "shoes": { "id": "sandals", "color": "#6a5a44" }, "decor": { "id": "g5_hexlantern", "color": "#f2d070" }, "held": { "id": "staff_crook", "color": "#7a5a3a" } } },
+    "aldric": { "name": "Brother Aldric", "look": { "body": { "skin": "#f6d7bd" }, "hair": { "id": "long", "color": "#e8e4dc" }, "facialHair": { "id": "long", "color": "#e8e4dc" }, "top": { "id": "cassock", "color": "#4a4236", "color2": "#c6e05a" }, "shoes": { "id": "sandals", "color": "#6a5a44" }, "decor": { "id": "g5_hexlantern", "color": "#f2d070" }, "held": { "id": "staff_crook", "color": "#7a5a3a" } } },
     "lamplord": { "name": "The Lamplord", "boss": "lamplord" },
     "grell": { "name": "Grell", "boss": "grell" },
     "maud": { "name": "Maud", "boss": "maud" },
     "vessa": { "name": "Captain Vessa", "boss": "vessa" },
     "corwen": { "name": "High Zealot Corwen", "boss": "corwen" },
     "golem": { "name": "The Lantern Golem", "boss": "golem_boss" },
-    "tamsin": { "name": "Tamsin", "look": { "hair": { "id": "curly_bob", "color": "#c86a2a" }, "top": { "id": "apron", "color": "#8a6a4a" }, "bottom": { "id": "long_skirt", "color": "#5a4a3a" }, "shoes": { "id": "boots", "color": "#3a2a1a" } } },
+    "tamsin": { "name": "Tamsin", "look": { "body": { "skin": "#e7b48f", "form": "fem" }, "hair": { "id": "curly_bob", "color": "#c86a2a" }, "top": { "id": "apron", "color": "#8a6a4a" }, "bottom": { "id": "long_skirt", "color": "#5a4a3a" }, "shoes": { "id": "boots", "color": "#3a2a1a" } } },
     "wyrm": { "name": "The Wyrm", "voice": "deep" }
   },
   "scenes": {

@@ -118,6 +118,8 @@ export function starterGear(ITEMS, cls) {
 export function dressedLook(CLASSES, ITEMS, { cls, look = {}, gear = {} }) {
   const C = CLASSES.classes[cls];
   const out = JSON.parse(JSON.stringify({ ...C.look, ...look }));
+  // Chibi 2.6 reads skin from body.skin; older looks kept it in skin.color
+  if (out.skin?.color && !out.body?.skin) out.body = { ...(out.body || {}), skin: out.skin.color };
   for (const slot of SLOTS) {
     const it = gear[slot]; const b = it && baseOf(ITEMS, it);
     if (!b || !b.cls.includes(cls)) continue;

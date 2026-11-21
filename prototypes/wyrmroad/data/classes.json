@@ -7,7 +7,7 @@
       "name": "Vanguard", "line": "Heavy armour and a two-handed blade. Slow swings that send crowds flying.",
       "hp": 160, "mp": 60, "power": 15, "def": 14, "speed": 0.94,
       "weapon": "great", "offhand": false,
-      "look": { "body": { "build": "broad" }, "hair": { "id": "short", "color": "#5a3a22" }, "skin": { "color": "#e7b48f" } },
+      "look": { "body": { "build": "broad", "skin": "#e7b48f" }, "hair": { "id": "short", "color": "#5a3a22" } },
       "combo": [
         { "anim": "slash", "t": [0.16, 0.1, 0.18], "dmg": 1.0, "reach": 1.9, "kb": 1.5, "stun": 0.35, "move": 1.2 },
         { "anim": "slashBack", "t": [0.15, 0.1, 0.2], "dmg": 1.1, "reach": 1.9, "kb": 1.5, "stun": 0.38, "move": 1.2 },
@@ -23,7 +23,7 @@
       "name": "Duelist", "line": "Two blades and light leather. The fastest hands on the road.",
       "hp": 120, "mp": 70, "power": 10, "def": 7, "speed": 1.1,
       "weapon": "blade", "offhand": "blade",
-      "look": { "body": { "build": "slim" }, "hair": { "id": "ponytail", "color": "#1d1a22" }, "skin": { "color": "#c98e66" } },
+      "look": { "body": { "build": "slim", "skin": "#c98e66" }, "hair": { "id": "ponytail", "color": "#1d1a22" } },
       "combo": [
         { "anim": "jab", "t": [0.08, 0.07, 0.1], "dmg": 0.8, "reach": 1.5, "kb": 1, "stun": 0.28, "move": 1 },
         { "anim": "offSlash", "t": [0.08, 0.07, 0.1], "dmg": 0.8, "reach": 1.5, "kb": 1, "stun": 0.28, "move": 1 },
@@ -39,7 +39,7 @@
       "name": "Arcanist", "line": "A staff, a robe and fire at the fingertips. Fragile up close, deadly at range.",
       "hp": 105, "mp": 120, "power": 11, "def": 5, "speed": 1.0,
       "weapon": "staff", "offhand": false,
-      "look": { "body": { "build": "slim" }, "hair": { "id": "long", "color": "#d8d0c4" }, "skin": { "color": "#f0c9a8" } },
+      "look": { "body": { "build": "slim", "skin": "#f0c9a8" }, "hair": { "id": "long", "color": "#d8d0c4" } },
       "combo": [
         { "anim": "jab", "t": [0.1, 0.08, 0.14], "dmg": 0.8, "reach": 1.8, "kb": 1.2, "stun": 0.3, "move": 0.8 },
         { "anim": "slash", "t": [0.11, 0.08, 0.16], "dmg": 0.9, "reach": 1.9, "kb": 1.2, "stun": 0.3, "move": 0.8 },
@@ -58,7 +58,7 @@
       "name": "Warden", "line": "Mace, shield and the old light. Holds the line and keeps friends standing.",
       "hp": 145, "mp": 90, "power": 12, "def": 12, "speed": 0.98,
       "weapon": "mace", "offhand": "shield",
-      "look": { "body": { "build": "average" }, "hair": { "id": "bob", "color": "#a8642a" }, "skin": { "color": "#8d5a3c" } },
+      "look": { "body": { "build": "average", "skin": "#8d5a3c" }, "hair": { "id": "bob", "color": "#a8642a" } },
       "blockBonus": 0.1,
       "combo": [
         { "anim": "smash", "t": [0.13, 0.09, 0.16], "dmg": 1.0, "reach": 1.6, "kb": 1.5, "stun": 0.34, "move": 1 },

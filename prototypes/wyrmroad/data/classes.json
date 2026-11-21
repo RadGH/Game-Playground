@@ -2,7 +2,7 @@
   "_doc": "The four heroes and every move/spell. A move: anim (Chibi 2.6 clip), t [wind-up, hitting, recovery] seconds, dmg (× the hero's power), reach (m in front), depth (m up/down either side), kb (push m/s), up (launch m/s), down (knocks down), stun (s of flinch), guardBreak, hits (hits spread over the hitting time), mp (mana), move (m/s the hero slides forward while it plays). Spells add shot / aoe / self effects (js/sim/brawl.js reads every field): aoe.after = a second circle that follows, step.echo = cuts that open where each enemy stood, finish = a burst as the hitting ends, channel = keeps going while the button is held (mpPerSec, tick, r, dmg, speed = share of walk speed while spinning, min/max seconds), freeze + shatter = frozen enemies take that much more, buff.thorns = melee attackers take that × your power back. kit = dash and block upgrades by level (kind: charge | brace | parry | slip | teleport | ward | rush | wall). renamed = old spell ids in saves → new ones. Levels: hp/mp/power grow per level (perLevel).",
   "renamed": { "war_shout": "iron_gale" },
   "perLevel": { "hp": 0.09, "mp": 0.05, "power": 0.08 },
-  "levels": [0, 60, 160, 320, 540, 840, 1220, 1700, 2300, 3000, 3850, 4850],
+  "levels": [0, 60, 160, 320, 540, 840, 1220, 1700, 2300, 3000, 3850, 4850, 6000, 7300, 8750, 10350, 12100, 14000, 16050, 18250],
   "classes": {
     "vanguard": {
       "name": "Vanguard", "line": "Heavy armour and a two-handed blade. Slow swings that send crowds flying.",
@@ -20,7 +20,8 @@
       "grabHit": { "anim": "kick", "t": [0.1, 0.08, 0.16], "dmg": 0.8 },
       "spells": ["ground_slam", "iron_gale", "iron_skin"],
       "kit": {
-        "dash": [{ "level": 3, "id": "shoulder_charge", "name": "Shoulder Charge", "kind": "charge", "dmg": 1.4, "kb": 7 }],
+        "dash": [{ "level": 3, "id": "shoulder_charge", "name": "Shoulder Charge", "kind": "charge", "dmg": 1.4, "kb": 7 },
+          { "level": 13, "id": "landslide_charge", "name": "Landslide Charge", "kind": "charge", "dmg": 2.4, "kb": 9 }],
         "block": [{ "level": 7, "id": "brace", "name": "Brace", "kind": "brace" }]
       }
     },
@@ -40,7 +41,8 @@
       "grabHit": { "anim": "stab", "t": [0.07, 0.06, 0.12], "dmg": 0.7 },
       "spells": ["shadow_step", "blade_fan", "hundred_cuts"],
       "kit": {
-        "block": [{ "level": 3, "id": "riposte", "name": "Riposte", "kind": "parry", "window": 0.26, "dmg": 2.2, "kb": 6 }],
+        "block": [{ "level": 3, "id": "riposte", "name": "Riposte", "kind": "parry", "window": 0.26, "dmg": 2.2, "kb": 6 },
+          { "level": 13, "id": "storm_riposte", "name": "Storm Riposte", "kind": "parry", "window": 0.32, "dmg": 3.4, "kb": 8 }],
         "dash": [{ "level": 7, "id": "slipstream", "name": "Slipstream", "kind": "slip", "safe": 0.32 }]
       }
     },
@@ -65,7 +67,8 @@
       "kit": {
         "dash": [{ "level": 3, "id": "rift_step", "name": "Rift Step", "kind": "teleport", "dist": 4.5, "safe": 0.4 },
           { "level": 9, "id": "rift_burst", "name": "Rift Burst", "kind": "teleport", "dist": 5.5, "safe": 0.5, "dmg": 1.2, "r": 1.8 }],
-        "block": [{ "level": 7, "id": "mana_ward", "name": "Mana Ward", "kind": "ward", "mp": 8 }]
+        "block": [{ "level": 7, "id": "mana_ward", "name": "Mana Ward", "kind": "ward", "mp": 8 },
+          { "level": 13, "id": "glass_ward", "name": "Glass Ward", "kind": "ward", "mp": 4 }]
       }
     },
     "warden": {
@@ -85,7 +88,8 @@
       "grabHit": { "anim": "punch", "t": [0.09, 0.07, 0.14], "dmg": 0.8 },
       "spells": ["holy_light", "smite", "sanctuary"],
       "kit": {
-        "dash": [{ "level": 3, "id": "shield_rush", "name": "Shield Rush", "kind": "rush", "dmg": 1.1, "kb": 6 }],
+        "dash": [{ "level": 3, "id": "shield_rush", "name": "Shield Rush", "kind": "rush", "dmg": 1.1, "kb": 6 },
+          { "level": 13, "id": "bell_rush", "name": "Bell Rush", "kind": "rush", "dmg": 2.0, "kb": 8 }],
         "block": [{ "level": 7, "id": "shield_wall", "name": "Shield Wall", "kind": "wall", "r": 2.5 }]
       }
     }

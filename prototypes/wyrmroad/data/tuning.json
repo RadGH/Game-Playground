@@ -320,6 +320,26 @@
     "unit": "",
     "note": "Co-op extras stop at this many on screen"
   },
+  "riseClear": {
+    "value": 2,
+    "min": 0.5,
+    "max": 5,
+    "step": 0.1,
+    "label": "Rise-up clearance",
+    "group": "Enemies",
+    "unit": "m",
+    "note": "Enemies climbing out of the ground never come up closer than this to a hero"
+  },
+  "pairEnrage": {
+    "value": 0.25,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Pair boss fury",
+    "group": "Enemies",
+    "unit": "",
+    "note": "Extra power for the one left standing when a pair of bosses loses one"
+  },
   "lives": {
     "value": 3,
     "min": 1,
@@ -439,5 +459,35 @@
     "group": "Camera",
     "unit": "m",
     "note": ""
+  },
+  "skyAlly": {
+    "value": 1,
+    "min": 0,
+    "max": 1,
+    "step": 1,
+    "label": "Wyrm in the sky",
+    "group": "Allies",
+    "unit": "",
+    "note": "1 = Ossmara breathes fire on your foes in chapters where she flies with you; 0 = off"
+  },
+  "skyDamage": {
+    "value": 2.4,
+    "min": 0,
+    "max": 6,
+    "step": 0.1,
+    "label": "Sky fire damage",
+    "group": "Allies",
+    "unit": "×",
+    "note": "Times the heroes’ average power"
+  },
+  "skyDelay": {
+    "value": 1.2,
+    "min": 0.4,
+    "max": 3,
+    "step": 0.1,
+    "label": "Sky fire warning",
+    "group": "Allies",
+    "unit": "s",
+    "note": "Time the warning line shows before her fire lands"
   }
 }

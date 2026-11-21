@@ -163,7 +163,7 @@ test('knockdown kinds: quick get-up, guard + counter on get-up, and a boss knock
   assert.equal(bossDowns().downs, def.limit, `limit ${def.limit} in ${def.window} s`);
   assert.equal(bossDowns(3).downs, 3, 'the knob: limit 3 lets a third through');
   // every boss has a limit, and every counter / guard names a real move
-  for (const [id, B] of Object.entries(data.enemies.bosses)) assert.ok(B.down?.limit > 0, `${id} has a knockdown limit`);
+  for (const [id, B] of Object.entries(data.enemies.bosses)) if (!B.backEdge) assert.ok(B.down?.limit > 0, `${id} has a knockdown limit`);   // a back-edge body is never knocked down at all
   for (const [id, F] of Object.entries({ ...data.enemies.foes, ...data.enemies.bosses })) if (F.down?.counter) assert.ok(F.moves.some(m => m.id === F.down.counter), `${id} counter`);
 });
 

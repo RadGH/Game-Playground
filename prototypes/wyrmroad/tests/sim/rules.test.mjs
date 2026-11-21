@@ -217,7 +217,7 @@ test('every clip the data names exists, and every story id the chapters name exi
     for (const k of [ch.intro, ch.outro]) assert.ok(S.scenes[k], `${ch.id} scene ${k}`);
     for (const s of ch.sections) { if (s.banter) assert.ok(S.lines[s.banter], s.banter); for (const w of s.waves) for (const f of w) assert.ok(data.enemies.foes[f.split('@')[0]], f); if (s.boss) assert.ok(data.enemies.bosses[s.boss], s.boss); }
   }
-  for (const b of Object.values(data.enemies.bosses)) for (const l of Object.values(b.lines)) assert.ok(S.lines[l], l);
+  for (const b of Object.values(data.enemies.bosses)) for (const l of Object.values(b.lines || {})) assert.ok(S.lines[l], l);
   for (const sc of Object.values(S.scenes)) {
     for (const [who] of sc.lines) assert.ok(who === 'hero' || S.speakers[who], `speaker ${who}`);
     for (const o of sc.choice?.options || []) assert.ok(S.scenes[o.scene], o.scene);

@@ -127,6 +127,15 @@ async function startChapter(page, phone) {
   ok(await page.locator('.wr-stick').isVisible(), 'the stick is on screen');
   const sizes = await page.evaluate(() => [...document.querySelectorAll('.wr-tb')].filter(b => b.offsetParent).map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); }));
   ok(sizes.length >= 8 && sizes.every(s => s >= 44), `every touch button is at least 44 px (${sizes.map(Math.round).join(', ')})`);
+  const cut = () => page.evaluate(() => [...document.querySelectorAll('.wr-tb')].filter(b => b.offsetParent).filter(b => { const t = b.querySelector('span'), r = b.getBoundingClientRect(), q = t.getBoundingClientRect(); return t.scrollWidth > t.clientWidth + 1 || q.left < r.left - 1 || q.right > r.right + 1; }).map(b => b.textContent.trim()));
+  await page.waitForTimeout(600);
+  let c0 = await cut(); ok(!c0.length, `every touch label fits its button at 402 px (${c0.join(', ') || 'all fit'})`);
+  await page.setViewportSize({ width: 360, height: 740 }); await page.waitForTimeout(900);
+  await page.evaluate(() => document.querySelectorAll('.wr-tb[data-k]').forEach(b => delete b.dataset.k)); await page.waitForTimeout(500);
+  c0 = await cut(); ok(!c0.length, `every touch label fits its button at 360 px (${c0.join(', ') || 'all fit'})`);
+  const small = await page.evaluate(() => [...document.querySelectorAll('.wr-tb')].filter(b => b.offsetParent).map(b => parseFloat(getComputedStyle(b).fontSize)).filter(px => px < 12));
+  ok(!small.length, 'no touch label under 12 px');
+  await page.setViewportSize({ width: 402, height: 780 }); await page.waitForTimeout(600);
   const st = await page.evaluate(() => { const s = document.querySelector('.wr-stage').getBoundingClientRect(), t = document.querySelector('.wr-touch').getBoundingClientRect(); return { stageBottom: s.bottom, touchTop: t.top }; });
   ok(st.touchTop >= st.stageBottom - 1, 'in portrait the controls sit below the street, not over it');
   const box = await page.locator('.wr-stick').boundingBox(), s = page.locator('.wr-stick');

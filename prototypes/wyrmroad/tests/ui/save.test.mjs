@@ -19,7 +19,7 @@ const { createLocalSession } = await import('../../js/game.js');
 
 function sample() {
   const save = S.freshSave();
-  const a = S.newHero(data, { name: 'Ash', cls: 'vanguard', look: { body: { form: 'fem', chestSize: 'round' }, hair: { id: 'bob', color: '#a8642a' }, eyes: { id: 'almond', color: '#3a6a9a' }, brows: { id: 'arched' }, extras: { id: 'freckles' }, facialHair: { id: 'none' }, skin: { color: '#c98e66' } } });
+  const a = S.newHero(data, { name: 'Ash', cls: 'vanguard', look: { body: { form: 'fem', chestSize: 'round', skin: '#c98e66' }, hair: { id: 'bob', color: '#a8642a' }, eyes: { id: 'almond', color: '#3a6a9a' }, brows: { id: 'arched' }, extras: { id: 'freckles' }, facialHair: { id: 'none' }, skin: { color: '#c98e66' } } });
   const b = S.newHero(data, { name: 'Bryn', cls: 'arcanist' });
   a.gold = 123; a.xp = 200; a.level = 3; a.bag.push({ uid: 'x1', base: 'briarwood_vanguard_weapon', rarity: 'rare', bonus: [{ stat: 'crit', v: 2 }, { stat: 'hp', v: 9 }] });
   a.story = { reached: 2, done: ['millbrook', 'thornwood'], ending: null }; a.playTime = 1234.5; a.best = { millbrook: 301 }; a.spells = ['ground_slam', 'war_shout'];

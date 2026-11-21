@@ -64,8 +64,14 @@ export function createTouchControls(host, reader) {
       if (!hero) return;
       for (const k of [0, 1]) {
         const S = G.data.classes.spells[hero.spells[k]], b = el.querySelector(`[data-a="spell${k + 1}"]`);
-        const label = S ? S.name : 'Empty', locked = !S || S.level > hero.level, key = `${label}|${locked}`;
-        if (b.dataset.k !== key) { b.dataset.k = key; b.innerHTML = `${icon(S && !locked ? hero.spells[k] : 'lock')}<span>${esc(label)}</span>`; }
+        // the spell's own name when it fits the button, else "Spell 1" — never cut short (owner review 2026-11-20)
+        const locked = !S || S.level > hero.level, key = `${S?.name}|${locked}`;
+        if (b.dataset.k !== key) {
+          b.dataset.k = key;
+          b.innerHTML = `${icon(S && !locked ? hero.spells[k] : 'lock')}<span>${esc(S && !locked ? S.name : `Spell ${k + 1}`)}</span>`;
+          const sp = b.querySelector('span');
+          if (sp.scrollWidth > b.clientWidth - 4) sp.textContent = `Spell ${k + 1}`;
+        }
         b.classList.toggle('wr-tb-off', locked || hero.mp < (S?.mp || 0) || (hero.cds?.[hero.spells[k]] || 0) > 0);
       }
       const near = G.props.some(p => p.type === 'weapon' && !p.taken && Math.abs(p.x - hero.x) < 1.1 && Math.abs(p.z - hero.z) < 0.8);

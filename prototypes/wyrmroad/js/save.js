@@ -47,6 +47,8 @@ export function fixHero(data, h) {
   };
   out.level = Math.max(levelFor(data.classes, out.xp), Math.min(12, +h.level || 1));
   for (const s of SLOTS) if (okItem(h.gear?.[s])) out.gear[s] = h.gear[s];
+  // heroes made before 2026-11-20's fix kept their skin only in skin.color, which the 3D body never read
+  if (out.look.skin?.color && out.look.body && !out.look.body.skin) out.look.body.skin = out.look.skin.color;
   if (!out.spells[0]) out.spells[0] = C.spells[0];
   return out;
 }

@@ -137,7 +137,7 @@ function showcase(heroes) {
   const G = createBrawl({ data: app.data, T: app.T, chapter: 'millbrook', heroes: heroes.map((h, i) => ({ pid: 's' + i, name: h.name, cls: h.cls, level: h.level, gear: h.gear, look: heroLook(h) })), seed: 3, ally: false });
   const n = G.heroes.length;
   const off = innerWidth > 720 ? Math.min(4, innerWidth / innerHeight * 1.6) : 0;   // desktop: the line-up stands right of the menu
-  G.heroes.forEach((e, i) => { e.x = G.camX + off + (i - (n - 1) / 2) * 1.7; e.z = 0.6 - (i % 2) * 0.9; e.dir = i < n / 2 ? 1 : -1; e.px = e.x; e.py = e.y; e.pz = e.z; });
+  G.heroes.forEach((e, i) => { e.x = G.camX + off + (i - (n - 1) / 2) * 1.7; e.z = innerWidth > 720 ? 0.6 - (i % 2) * 0.9 : -1.8 - (i % 2) * 0.6;   /* phone: far side of the street, above the menu */ e.dir = i < n / 2 ? 1 : -1; e.px = e.x; e.py = e.y; e.pz = e.z; });
   G.props = [];
   show = G;
   app.view.setChapter('millbrook');

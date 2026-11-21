@@ -54,7 +54,7 @@ export function creatorScreen(app, opts = {}) {
   if (app.render?.createPreview) {
     app.render.createPreview(canvas, { data, quality: app.settings.quality }).then(p => {
       if (disposed) { p.dispose?.(); return; }
-      preview = p; p.setAnim('idle'); p.spin(st.spin); refresh();
+      preview = p; p.setAnim('idle'); refresh(); frame();
     }).catch(e => console.warn('[wyrmroad] preview', e?.message));
   }
 
@@ -79,7 +79,7 @@ export function creatorScreen(app, opts = {}) {
     extras: { list: LOOK.extras, get: () => st.look.extras.id, set: v => { st.look.extras.id = v; }, label: 'Face marks' },
     facialHair: { list: LOOK.facialHair, get: () => st.look.facialHair.id, set: v => { st.look.facialHair.id = v; }, label: 'Beard' },
     hair: { list: LOOK.hair, get: () => st.look.hair.id, set: v => { st.look.hair.id = v; }, label: 'Style' },
-    skin: { list: LOOK.skin, get: () => st.look.skin.color, set: v => { st.look.skin.color = v; }, label: 'Skin' },
+    skin: { list: LOOK.skin, get: () => st.look.skin.color, set: v => { st.look.skin.color = v; st.look.body.skin = v; }, label: 'Skin' },
     eyeColor: { list: LOOK.eyeColor, get: () => st.look.eyes.color, set: v => { st.look.eyes.color = v; }, label: 'Eye colour' },
     hairColor: { list: LOOK.hairColor, get: () => st.look.hair.color, set: v => { st.look.hair.color = v; }, label: 'Colour' },
     form: { list: LOOK.form, get: () => st.look.body.form, set: v => { st.look.body.form = v; if (v === 'masc') st.look.body.chestSize = 'flat'; }, label: 'Body form' },
@@ -115,11 +115,21 @@ export function creatorScreen(app, opts = {}) {
     sub();
   }
   const sub = () => { root.querySelector('.wr-create-sub').textContent = `${(st.name || '').trim() || 'Name your hero'} · ${CLASS_NAMES[st.cls]}`; };
+  /** Face and Hair: the hero faces you, still, framed on the head and shoulders. Class and Body: the whole body turning. */
+  function frame() {
+    const close = st.tab === 'face' || st.tab === 'hair';
+    root.querySelector('.wr-creator-stage').classList.toggle('wr-stage-close', close);
+    const b = root.querySelector('[data-act="spin"]');
+    b.setAttribute('aria-pressed', st.spin); b.classList.toggle('on', st.spin);
+    if (!preview) return;
+    preview.spin(st.spin);
+    if (!st.spin) preview.setYaw(close ? 0.18 : 0.35);
+  }
   function setField(key, v) { FIELDS[key].set(v); draw(); refresh(); }
 
   root.addEventListener('click', async e => {
     const t = e.target;
-    const tab = t.closest('[data-tab]'); if (tab) { st.tab = tab.dataset.tab; app.audio.play('ui.tab'); draw(); root.querySelector('.wr-creator-panel').scrollTop = 0; return; }
+    const tab = t.closest('[data-tab]'); if (tab) { const was = st.tab; st.tab = tab.dataset.tab; app.audio.play('ui.tab'); if (was !== st.tab) st.spin = !(st.tab === 'face' || st.tab === 'hair'); draw(); frame(); root.querySelector('.wr-creator-panel').scrollTop = 0; return; }
     const cls = t.closest('[data-cls]');
     if (cls) { st.cls = cls.dataset.cls; st.look.body.build = data.classes.classes[st.cls].look.body?.build; app.audio.play('ui.click'); draw(); refresh(); return; }
     const stp = t.closest('[data-step]');
@@ -131,7 +141,7 @@ export function creatorScreen(app, opts = {}) {
     if (b.hasAttribute('data-back')) return app.go(app.save.heroes.length ? 'heroes' : 'title');
     switch (b.dataset.act) {
       case 'menu': app.openMenu(); break;
-      case 'spin': st.spin = !st.spin; b.setAttribute('aria-pressed', st.spin); b.classList.toggle('on', st.spin); preview?.spin(st.spin); break;
+      case 'spin': st.spin = !st.spin; frame(); break;
       case 'random': st.look = randomLook(data.classes, st.cls); app.audio.play('ui.click'); draw(); refresh(); break;
       case 'rname': st.name = nameIn.value = randomName(Math.random, [st.name]); sub(); break;
       case 'create': create(); break;

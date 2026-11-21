@@ -1,5 +1,10 @@
 // Render screenshots for looking at by eye (ONE browser, two pages at a time, closed at the end):
 //   node prototypes/wyrmroad/tests/render-shots.mjs [--base http://192.168.1.34:8401] [--only desktop|phone] [--ch millbrook] [--jobs 2]
+//        [--part chapters|story|creator]   (default: all three)
+// story: the real game's staged story scenes (js/render/stage.js) at 1280×800 and 390×664 — a few lines of several
+// scenes, each checked: everyone built (no stand-ins), the speaker facing who they talk to and the listeners facing the
+// speaker, the speaker on screen above the speech box. creator: the hero creator (Class, Face close-up, Body with both
+// forms) at the same two sizes.
 // Every chapter mid-fight on a desktop (1280×720) and a phone (402×780), three bosses, a hero down being revived with a
 // ground weapon in hand, a story-scene pan, low quality, the hero preview with portraits, and a frame-time measurement
 // with 4 heroes + 12 foes (run alone at the end so nothing else shares the machine's time). Pictures land in
@@ -16,10 +21,15 @@ const CHAPTERS = [['millbrook', 9, 2], ['thornwood', 9, 3], ['saltmere', 9, 2], 
 const SPECIAL = [['boss-grell', 'ch=millbrook&n=2&sec=4&skip=9'], ['boss-golem', 'ch=greyspire&n=3&sec=5&skip=8'], ['boss-lamplord', 'ch=crownhollow&n=4&sec=4&skip=7'],
   ['revive-and-pitchfork', 'ch=millbrook&n=3&skip=8&out=1&pickup=pitchfork&pause=1'], ['scenic-crownhollow', 'ch=crownhollow&scenic=1']];
 const VIEWS = { desktop: { width: 1280, height: 720 }, phone: { width: 402, height: 780, mobile: true } };
+const GAME_VIEWS = { desktop: { width: 1280, height: 800 }, phone: { width: 390, height: 664, mobile: true } };
+const part = flag('--part');
+// [scene, chapter, lines to show (0-based)]
+const STORY = [['ch1_intro', 'millbrook', [0, 2, 3]], ['ch1_outro', 'millbrook', [0, 3]], ['ch3_outro', 'saltmere', [0, 3]], ['ch4_intro', 'greyspire', [1, 3]], ['ch5_outro', 'spine', [0]], ['end_free', 'crownhollow', [0]]];
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const contexts = {};
+const contexts = {}, gameContexts = {};
 for (const [id, v] of Object.entries(VIEWS)) if (!only || only === id) contexts[id] = await browser.newContext({ viewport: { width: v.width, height: v.height }, isMobile: !!v.mobile, hasTouch: !!v.mobile, deviceScaleFactor: 1 });
+for (const [id, v] of Object.entries(GAME_VIEWS)) if (!only || only === id) gameContexts[id] = await browser.newContext({ viewport: { width: v.width, height: v.height }, isMobile: !!v.mobile, hasTouch: !!v.mobile, deviceScaleFactor: 1 });
 const errors = [], report = { shots: [], frame: null };
 
 async function open(view, url) {
@@ -48,20 +58,90 @@ async function preview(view) {
   await page.close();
 }
 
+/** The real game, with one hero of each form made through the game's own save code. */
+async function game(view) {
+  const page = await gameContexts[view].newPage();
+  page.on('console', m => { if (m.type() === 'error') errors.push(`game ${view}: ${m.text()}`); });
+  page.on('pageerror', e => errors.push(`game ${view}: ${e.message}`));
+  await page.goto(`${BASE}/prototypes/wyrmroad/index.html`);
+  await page.waitForFunction(() => window.app?.view && window.app.screen === 'title', null, { timeout: 120000 });
+  await page.evaluate(async () => {
+    const S = await import('/prototypes/wyrmroad/js/save.js'), { randomLook } = await import('/prototypes/wyrmroad/js/ui/looks.js');
+    const a = window.app, look = randomLook(a.data.classes, 'vanguard', (() => { let x = 7; return () => (x = (x * 9301 + 49297) % 233280) / 233280; })());
+    look.body.form = 'fem'; look.hair = { id: 'long_braid', color: '#7a2e1a' };
+    const h = S.newHero(a.data, { name: 'Ash', cls: 'vanguard', look });
+    a.save.heroes.push(h); a.save.lastHero = h.id;
+  });
+  return page;
+}
+async function storyShots(view) {
+  const page = await game(view);
+  for (const [scene, chapter, lines] of STORY) {
+    await page.evaluate(([sc, ch]) => window.app.go('story', { scene: sc, chapter: ch, heroId: window.app.save.heroes[0].id, then: () => {} }), [scene, chapter]);
+    await page.waitForFunction(() => window.app.storyStage && window.app.storyStage.cast().every(c => c.built || c.state === 'gone'), null, { timeout: 180000 });
+    let at = 0;
+    for (const li of lines) {
+      while (at < li) { await page.keyboard.press('Space'); await page.keyboard.press('Space'); at++; await page.waitForTimeout(150); }
+      await page.waitForTimeout(3200);                    // walk in, gesture, the camera glides over
+      const name = `${view}-story-${scene}-${li + 1}`;
+      await page.screenshot({ path: `${OUT}${name}.png` });
+      const check = await page.evaluate(() => {
+        const st = window.app.storyStage, cast = st.cast(), sc = window.app.data.story.scenes[document.querySelector('.wr-story').dataset.scene];
+        const n = +document.querySelector('.wr-story-count').textContent.split('/')[0] - 1, spk = sc.lines[n][0];
+        const box = document.querySelector('.wr-story-box').getBoundingClientRect();
+        const me = cast.find(c => c.id === spk), out = { speaker: spk, problems: [] };
+        if (!cast.every(c => c.built || c.state === 'gone')) out.problems.push('a body is still a stand-in');
+        if (me) {
+          const ac = window.app.view.actors.get('st-' + spk), p = ac.group.position, head = window.app.view.project(p.x, p.y + ac.height * 0.9, p.z);
+          if (!head.visible || head.y > box.top) out.problems.push(`${spk}'s head is not on screen above the speech box (${Math.round(head.y)} vs ${Math.round(box.top)})`);
+          for (const c of cast) if (c !== me && c.state !== 'gone' && Math.abs(c.x - me.x) > 0.3 && Math.sign(me.x - c.x) !== c.dir) out.problems.push(`${c.id} is not facing ${spk}`);
+        }
+        return out;
+      });
+      console.log(name.padEnd(36), check.speaker, check.problems.join('; ') || 'ok');
+      if (check.problems.length) errors.push(`${name}: ${check.problems.join('; ')}`);
+      report.shots.push({ name, ...check });
+    }
+  }
+  await page.close();
+}
+async function creatorShots(view) {
+  const page = await game(view);
+  await page.evaluate(() => window.app.go('creator'));
+  await page.waitForSelector('.wr-creator .wr-preview'); await page.waitForTimeout(4500);
+  await page.screenshot({ path: `${OUT}${view}-creator-class.png` });
+  await page.click('[data-tab="face"]'); await page.waitForTimeout(2500);
+  await page.screenshot({ path: `${OUT}${view}-creator-face.png` });
+  await page.click('[data-tab="body"]'); await page.waitForTimeout(600);
+  for (const form of ['masc', 'fem']) {
+    await page.click(`[data-toggle="form"][data-v="${form}"]`); await page.click('[data-act="spin"]').catch(() => {}); await page.waitForTimeout(3500);
+    await page.screenshot({ path: `${OUT}${view}-creator-body-${form}.png` });
+    await page.click('[data-act="spin"]').catch(() => {});
+  }
+  const rows = await page.evaluate(() => [...document.querySelectorAll('.wr-tab-body [data-row]')].map(r => r.dataset.row));
+  if (rows.join() !== 'form') errors.push(`creator ${view}: the Body tab shows ${rows.join(', ')} (want only the body form)`);
+  console.log(`${view}-creator`.padEnd(36), 'Body tab rows:', rows.join(', '));
+  await page.close();
+}
+
 const jobs = [];
-for (const view of Object.keys(contexts)) {
+for (const view of Object.keys(gameContexts)) {
+  if (!part || part === 'story') jobs.push(() => storyShots(view));
+  if (!part || part === 'creator') jobs.push(() => creatorShots(view));
+}
+for (const view of Object.keys(part && part !== 'chapters' ? {} : contexts)) {
   for (const [ch, skip, n] of CHAPTERS) if (!onlyCh || onlyCh === ch) jobs.push(async () => (await demo(view, ch, `ch=${ch}&n=${n}&skip=${skip}`)).close());
   if (!onlyCh) {
     for (const [name, query] of SPECIAL) jobs.push(async () => (await demo(view, name, query, 4000)).close());
     jobs.push(() => preview(view));
   }
 }
-if (contexts.desktop && !onlyCh) jobs.push(async () => (await demo('desktop', 'low-quality-saltmere', 'ch=saltmere&n=2&skip=9&q=low')).close());
+if (contexts.desktop && !onlyCh && (!part || part === 'chapters')) jobs.push(async () => (await demo('desktop', 'low-quality-saltmere', 'ch=saltmere&n=2&skip=9&q=low')).close());
 let next = 0;
 await Promise.all(Array.from({ length: Math.max(1, JOBS) }, async () => { while (next < jobs.length) { const j = jobs[next++]; try { await j(); } catch (e) { errors.push(String(e)); console.log('FAILED', e.message); } } }));
 
 // frame time: 4 heroes + 12 extra foes, measured alone over a few seconds of play
-if (contexts.desktop) {
+if (contexts.desktop && (!part || part === 'chapters')) {
   const page = await demo('desktop', 'stress-4h-12f', `ch=${onlyCh || 'thornwood'}&n=4&skip=8&foes=12`, 6000);
   const samples = [];
   for (let i = 0; i < 4; i++) { await page.waitForTimeout(1100); samples.push(await page.evaluate(() => ({ ...window.demo.stamp, ...window.demo.view.stats(), foes: window.demo.G.foes.filter(f => f.state !== 'dead').length }))); }

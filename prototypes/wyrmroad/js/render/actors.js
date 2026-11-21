@@ -9,8 +9,10 @@ import { createChibi2Character, prepareChibi2 } from '../../../../avatar-3d/js/c
 import { CHIBI2_COMBAT_ALL, CHIBI2_MELEE_ANIMS, CHIBI2_EMOTE_ANIMS, CHIBI2_CLIP_SECONDS } from '../../../../avatar-3d/js/chibi2-motion.js';
 import { createCreature } from '../../../../avatar-3d/js/creatures.js';
 import { compactCreature } from '../../../../avatar-3d/js/mesh-merge.js';
+import { holdFor } from '../../../../avatar-3d/js/chibi2-weapon-ids.js';
 import { dressedLook } from '../sim/items.js';
 import { blobTex, angleMaskTex, glyphAtlas } from './kit.js';
+import { handsFor, clipFor, twoHandClips } from './hands.js';
 
 /** Every clip a Wyrmroad Chibi is built with (classes.json / enemies.json name only clips from these lists). */
 export const CHIBI_ANIMS = [...new Set([...CHIBI2_COMBAT_ALL, ...CHIBI2_MELEE_ANIMS, ...CHIBI2_EMOTE_ANIMS])];
@@ -47,41 +49,110 @@ function cloneMat(m) {
   return c;
 }
 
+// ------------------------------------------------------------------------------------------------ body shape
+/**
+ * The form alone decides the chest (owner 2026-11-21: "Masculine should always be flat and Feminine should always be
+ * round, and could be even a little more pronounced"): 'fem' → Chibi 2.6's fuller 'full' curve, anything else flat. A
+ * saved look's own body.chestSize (round 1 had a separate Chest row) is ignored. Applies to every Chibi we draw.
+ */
+export function bodyShape(look) {
+  if (!look || !look.body) return look;
+  const want = look.body.form === 'fem' ? 'full' : 'flat';
+  return look.body.chestSize === want ? look : { ...look, body: { ...look.body, chestSize: want } };
+}
+
+// ------------------------------------------------------------------------------------------------ outline hull minus the face
+/**
+ * The toon outline is an inverted hull: the body drawn again, a little fatter, back faces only, in ink. On a face that
+ * outlined every small feature — each lip, the nose, the brows, the lids — so a mouth read as 3–4 separate lines (owner
+ * 2026-11-21: "reduce the cell shading effect on facial details"). The hull keeps the body, clothes, hair and the head's
+ * silhouette and leaves out the face's features: every piece riding the eye, pupil, lid, mouth or jaw bones, and every
+ * small piece on the head bone that sits on the front of the face (smaller than about half the head). Pieces are found
+ * as connected parts of the merged mesh. One hull index per geometry (bodies of one look share it).
+ */
+const FACE_BONES = /^(eye|pupil|eyelid|mouth|jaw)/;
+const hullIndexOf = new WeakMap();
+function hullGeometry(mesh, headSize) {
+  const g = mesh.geometry;
+  if (hullIndexOf.has(g)) return hullIndexOf.get(g);
+  const idx = g.index.array, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = pos.count;
+  const names = mesh.skeleton.bones.map(b => b.name);
+  const head = names.indexOf('head'), headZ = head >= 0 ? new THREE.Vector3().setFromMatrixPosition(mesh.skeleton.boneInverses[head].clone().invert().premultiply(new THREE.Matrix4().copy(mesh.bindMatrixInverse))).z : 0;
+  const parent = new Int32Array(n); for (let i = 0; i < n; i++) parent[i] = i;
+  const find = i => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+  for (let t = 0; t < idx.length; t += 3) { const r = find(idx[t]); parent[find(idx[t + 1])] = r; parent[find(idx[t + 2])] = r; }
+  const parts = new Map();
+  for (let i = 0; i < n; i++) {
+    const r = find(i); let P = parts.get(r);
+    if (!P) parts.set(r, P = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, z0: Infinity, z1: -Infinity, face: 0, head: 0, n: 0 });
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    if (x < P.x0) P.x0 = x; if (x > P.x1) P.x1 = x; if (y < P.y0) P.y0 = y; if (y > P.y1) P.y1 = y; if (z < P.z0) P.z0 = z; if (z > P.z1) P.z1 = z;
+    const b = names[si.getX(i)] || '', w = sw.getX(i);
+    if (FACE_BONES.test(b)) P.face += w; else if (b === 'head') P.head += w;
+    P.n++;
+  }
+  const drop = new Set();
+  for (const [r, P] of parts) {
+    const size = Math.max(P.x1 - P.x0, P.y1 - P.y0, P.z1 - P.z0);
+    if (P.face > P.n * 0.5) drop.add(r);
+    else if (P.head + P.face > P.n * 0.5 && size < headSize * 0.55 && (P.z0 + P.z1) / 2 > headZ + 0.03) drop.add(r);
+  }
+  let out = g;
+  if (drop.size) {
+    const keep = [];
+    for (let t = 0; t < idx.length; t += 3) if (!drop.has(find(idx[t]))) keep.push(idx[t], idx[t + 1], idx[t + 2]);
+    out = new THREE.BufferGeometry();
+    for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) if (g.attributes[k]) out.setAttribute(k, g.attributes[k]);
+    out.setIndex(keep); out.boundingSphere = g.boundingSphere; out.boundingBox = g.boundingBox;
+  }
+  hullIndexOf.set(g, out);
+  return out;
+}
+
 // ------------------------------------------------------------------------------------------------ bodies
 /**
  * A body: { obj, kind, h (native height), play(name, { dur, fade, restart }), loop(name, rate), update(dt), mats, dispose() }.
  * Materials are per-actor clones (same shader program) so one actor can flash without flashing every look-alike.
+ * A body that holds a two-hander also gets the two-handed strikes and the left hand's reach (hands.js); a weapon drawn
+ * shorter than its kind is lengthened there too.
  */
 async function buildChibi(look, { low, anims = CHIBI_ANIMS, outline = true } = {}) {
+  look = bodyShape(look);
+  const h0 = holdFor(look), twoKind = h0.right === 'staff' && h0.left === 'none' ? 'staff' : (h0.twoHand ? 'two' : null);
+  if (twoKind && anims.length > 4) anims = [...anims, ...twoHandClips(twoKind)];
   const o = { v25: true, v26: true, anims, park: true, ...(low ? { graphics: 'low' } : {}) };
   try { await prepareChibi2(look, { ...o, slice: breathe, budget: 8 }); } catch { /* the build below reports it */ }
   const c = await createChibi2Character(look, o);
+  const hands = handsFor(c, look);
   const mats = [], outlines = [];
   const skinned = []; c.group.traverse(n => { if (n.isSkinnedMesh) skinned.push(n); });
+  const headSize = c.metrics().headHeight || c.metrics().height * 0.2;
   for (const n of skinned) {
     const m = cloneMat(n.material); m.alphaHash = true; n.material = m; n.castShadow = true; mats.push(m);
     if (outline) {
       const om = outlineBase(true).clone(); om.onBeforeCompile = outlineBase(true).onBeforeCompile; om.customProgramCacheKey = outlineBase(true).customProgramCacheKey;
-      const hull = new THREE.SkinnedMesh(n.geometry, om); hull.castShadow = false; hull.boundingSphere = n.boundingSphere;
+      const hull = new THREE.SkinnedMesh(hullGeometry(n, headSize), om); hull.castShadow = false; hull.boundingSphere = n.boundingSphere; hull.userData.outline = true;
       hull.bind(n.skeleton, n.bindMatrix); n.parent.add(hull); outlines.push(om); mats.push(om);
     }
   }
   const h = c.metrics().height || 1.3;
-  let cur = 'idle';
+  const two = hands?.kind || null;
+  let cur = 'idle', clip = 'idle';
+  const pick = name => { const k = clipFor(name, two); return anims.includes(k) ? k : name; };
   return {
-    obj: c.group, kind: 'chibi', h, mats, outlines, chibi: c,
+    obj: c.group, kind: 'chibi', h, mats, outlines, chibi: c, hands,
     get anim() { return cur; },
     play(name, { dur = 0, fade = 0.08, restart = true } = {}) {
       if (!anims.includes(name)) name = fallbackClip(name, anims);
-      c.setAnim(name, fade, restart); cur = name;
-      const len = CHIBI2_CLIP_SECONDS[name] || 0.6;
+      clip = pick(name); c.setAnim(clip, fade, restart); cur = name;
+      const len = CHIBI2_CLIP_SECONDS[clip] || CHIBI2_CLIP_SECONDS[name] || 0.6;
       c.setRate(dur > 0 ? len / dur : 1);
     },
     loop(name, rate = 1, fade = 0.15) {
       if (!anims.includes(name)) name = fallbackClip(name, anims);
-      if (cur !== name) c.setAnim(name, fade, false); cur = name; c.setRate(rate);
+      if (cur !== name) { clip = pick(name); c.setAnim(clip, fade, false); } cur = name; c.setRate(rate);
     },
-    update(dt) { c.update(dt); },
+    update(dt) { hands?.pre(); c.update(dt); hands?.update(dt, clip); },
     dispose() { for (const m of mats) m.dispose(); c.dispose(); },
   };
 }
@@ -168,6 +239,8 @@ export function createActors({ scene, data, quality = 'high' }) {
       const look = heroLook(e);
       return { key: 'h' + lookKey(look), make: () => buildChibi(look, { low, outline: !low }) };
     }
+    // a story-stage person with a look of their own (story.json speakers: Brother Aldric, Tamsin…)
+    if (e.lookDirect) return { key: 'n' + lookKey(e.lookDirect), make: () => buildChibi(e.lookDirect, { low, outline: !low }) };
     const def = data.enemies.foes[e.kind] || data.enemies.bosses[e.kind];
     if (!def) return null;
     if (def.body === 'creature') return { key: 'c' + lookKey(def.look), make: () => buildCreature(def.look, { low, outline: !low }), height: def.height };
@@ -198,8 +271,8 @@ export function createActors({ scene, data, quality = 'high' }) {
 
   function makeActor(e, G) {
     const hero = e.side === 'hero';
-    const def = hero ? null : (data.enemies.foes[e.kind] || data.enemies.bosses[e.kind]);
-    const height = hero ? HERO_HEIGHT : (def?.height || 1.7);
+    const def = hero || e.lookDirect ? null : (data.enemies.foes[e.kind] || data.enemies.bosses[e.kind]);
+    const height = hero ? HERO_HEIGHT : (e.height || def?.height || 1.7);
     const color = hero ? HERO_COLORS[(G.heroes.indexOf(e)) % 4] : (e.side === 'ally' ? '#c8a060' : '#6a7050');
     const group = new THREE.Group(); group.name = 'actor:' + e.id; root.add(group);
     const yawG = new THREE.Group(); group.add(yawG);            // facing
@@ -278,6 +351,7 @@ export function createActors({ scene, data, quality = 'high' }) {
     if (an === 'walk' || speed > 0.6) return speed > 5.5 ? ['run', Math.max(0.8, Math.min(1.6, speed / 6))] : ['walk', Math.max(0.6, Math.min(2, speed / (a.height * 1.25)))];
     if (an === 'run') return ['run', 1];
     if (an === 'jump' || e.y > 0.05) return [a.body?.kind === 'creature' ? 'idle' : 'jump', 1];
+    if (G.cinematic) return [e.loop || 'idle', 1];           // a story stage: standing at ease, or a held pose it asked for
     return [G.phase === 'fight' || !a.hero ? 'ready' : 'idle', 1];
   }
 
@@ -295,7 +369,7 @@ export function createActors({ scene, data, quality = 'high' }) {
     if (a.hero) { const k = 'h' + lookKey(heroLook(e)); if (k !== a.wantKey) requestBody(a, e); }
 
     // facing: heroes partly toward the camera; foes a little; creatures side-on
-    const turn = a.hero ? TURN : (a.body?.kind === 'creature' ? 0.12 : 0.28);
+    const turn = e.turn ?? (a.hero ? TURN : (a.body?.kind === 'creature' ? 0.12 : 0.28));   // a story stage sets its own
     const want = (e.dir || 1) > 0 ? Math.PI / 2 - turn : -Math.PI / 2 + turn;
     let d = want - a.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
     a.yaw += d * Math.min(1, dt * 18);
@@ -342,7 +416,7 @@ export function createActors({ scene, data, quality = 'high' }) {
     // blob shadow shrinks with height; hero ring
     const hs = Math.max(0.35, 1 - y * 0.35), bw = (a.body?.kind === 'creature' ? 1.1 : 0.8) * Math.max(0.8, a.height / 1.7);
     a.blob.position.y = 0.025 - y; a.blob.scale.set(bw * hs, 1, bw * 0.6 * hs);
-    if (a.ring) { a.ring.position.y = 0.03 - y; a.ring.visible = st !== 'gone' && st !== 'dead'; }
+    if (a.ring) { a.ring.position.y = 0.03 - y; a.ring.visible = st !== 'gone' && st !== 'dead' && !G.cinematic; }
 
     // revive ring + down clock for a hero who is out
     if (a.revive) {

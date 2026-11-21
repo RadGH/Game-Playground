@@ -8,19 +8,20 @@ export function botInput(G, h) {
   const inp = { mx: 0, mz: 0 };
   if (!alive(h) || h.state === 'held') return inp;
   const b = h.bot || (h.bot = { gap: 0, blockT: 0 });
+  const half = G.T.viewWidth / 2, seen = p => p.x > G.camX - half + 0.6 && p.x < G.camX + half - 0.6;   // the road only scrolls forward
   b.gap -= 1 / 60;
   // 1. a partner is down: go and pick them up
   const downed = G.heroes.find(o => o !== h && o.state === 'out');
   if (downed && !G.foes.some(f => f.team === 1 && f.state === 'move' && Math.abs(f.x - h.x) < 1.6)) return walkTo(h, downed.x - 0.6 * sgn(downed.x - h.x), downed.z, inp);
   // 2. hurt: food on the floor
-  if (h.hp < h.max * 0.5) { const food = G.props.find(p => p.type === 'food'); if (food) return walkTo(h, food.x, food.z, inp); }
+  if (h.hp < h.max * 0.5) { const food = G.props.find(p => p.type === 'food' && seen(p)); if (food) return walkTo(h, food.x, food.z, inp); }
   // 3. a weapon on the floor and nothing in hand
-  const wpn = !h.pickup && G.props.find(p => p.type === 'weapon' && Math.abs(p.x - h.x) < 4);
+  const wpn = !h.pickup && G.props.find(p => p.type === 'weapon' && seen(p) && Math.abs(p.x - h.x) < 4);
   if (wpn) { walkTo(h, wpn.x, wpn.z, inp); if (Math.abs(wpn.x - h.x) < 0.6 && Math.abs(wpn.z - h.z) < 0.5) inp.grab = true; return inp; }
   const t = nearestFoe(G, h);
   if (!t) {
     // nothing to fight: walk on (stay near the others) or smash the next crate
-    const crate = G.props.find(p => p.type === 'crate' && p.x > h.x - 2 && p.x < G.camX + G.T.viewWidth / 2);
+    const crate = G.props.find(p => p.type === 'crate' && seen(p) && p.x > h.x - 2);
     if (crate) { walkTo(h, crate.x - 1, crate.z, inp); if (Math.abs(crate.x - 1 - h.x) < 0.4 && Math.abs(crate.z - h.z) < 0.4) { inp.mx = 0.1; if (b.gap <= 0) { inp.attack = true; b.gap = 0.25; } } return inp; }
     if (G.phase === 'walk') { inp.mx = 1; inp.mz = h.z > 0.6 ? -0.5 : h.z < -0.6 ? 0.5 : 0; }
     return inp;

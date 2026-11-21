@@ -59,6 +59,14 @@ try {
   await click(host, '[data-act="go"]'); await host.waitForTimeout(800);
   const goBtn = host.locator('[data-act="go"]');
   if (await goBtn.isVisible().catch(() => false)) await goBtn.click().catch(() => {});
+  // the intro scene is staged in the street (js/render/stage.js) on every device: the party walks on, then skip on both
+  for (const [p, who] of [[host, 'host'], [guest, 'guest']]) {
+    const cast = await p.waitForFunction(() => window.app?.storyStage?.acting && window.app.storyStage.cast(), null, { timeout: 30000 })
+      .then(h => h.jsonValue()).catch(() => null);
+    if (cast && cast.filter(c => c.built).length >= 2) ok(`${who}: the intro scene is staged (${cast.length} on stage)`);
+    else fail(`${who}: the online intro scene has no staged cast`);
+    await p.screenshot({ path: `${SHOTS}/${who}-scene.png` });
+  }
   // the intro scene: skip on both
   for (const p of [host, guest]) { await p.waitForTimeout(1500); const sk = p.locator('[data-act="skip"]'); if (await sk.isVisible().catch(() => false)) await sk.click(); }
   const hs = await until(host, s => s.screen === 'play' && (s.players?.length || 0) >= 2, 'host on the play screen with 2 heroes', 60000);

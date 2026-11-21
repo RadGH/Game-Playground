@@ -51,6 +51,7 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
   let theme = null, themeId = null, chapterId = null, loading = null, lastG = null;
   const cam = { x: 8, shake: 0, t: 0, scenic: false, scenicT: 0, w: 1, h: 1, width: 17 };
   let tun = T || DEFAULT_T;
+  const timing = { actors: 0, world: 0, render: 0 };   // smoothed ms per frame: sync, world update, renderer.render
 
   function resize() {
     const w = canvas.clientWidth || canvas.width, h = canvas.clientHeight || canvas.height;
@@ -65,15 +66,18 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
   /** Fit the road: viewWidth metres across at the middle of the street (z = 0); narrower (≥ 10 m) on a portrait phone. */
   function fitCamera() {
     const V = tun.viewWidth || 17, aspect = cam.w / cam.h;
-    cam.width = aspect >= 1 ? V : Math.min(V, Math.max(10, V * aspect * 1.25));
-    const dist = tun.camDistance || 15;
-    const hf = Math.atan((cam.width / 2) / dist);
+    // landscape: the whole locked screen; portrait phone: 10 m (characters stay readable), the camera follows the heroes
+    cam.width = aspect >= 1 ? V : (aspect < 0.7 ? Math.min(V, 10) : Math.min(V, Math.max(10, V * aspect * 1.25)));
+    cam.pitch = aspect >= 1 ? null : THREE.MathUtils.degToRad(aspect < 0.7 ? 22 : 16);
+    const dist = tun.camDistance || 15, ch = cam.pitch == null ? (tun.camHeight || 3.2) : dist * Math.tan(cam.pitch);
+    const hf = Math.atan((cam.width / 2) / Math.hypot(dist, ch));
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hf) / aspect));
     camera.updateProjectionMatrix();
   }
 
   function placeCamera(G, dt) {
-    const V = tun.viewWidth || 17, dist = tun.camDistance || 15, ch = tun.camHeight || 3.2, lookY = 1.4;
+    const V = tun.viewWidth || 17, dist = tun.camDistance || 15, lookY = 1.4;
+    const ch = cam.pitch == null ? (tun.camHeight || 3.2) : dist * Math.tan(cam.pitch);   // portrait: steeper, so the street has depth
     let want;
     if (cam.scenic) {
       cam.scenicT += dt;
@@ -145,15 +149,20 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
       if (G) { lastG = G; if (G.T && G.T !== tun) { tun = G.T; fitCamera(); } }
       if (G && G.ch && G.ch.id !== chapterId) setChapter(G.ch.id);
       resize();
+      const t0 = performance.now();
       if (G && !cam.scenic && !loading) {
         actors.sync(G, alpha, dt);
         props.sync(G, dt);
         fx.sync(G, alpha, dt, actors);
       }
+      const t1 = performance.now();
       placeCamera(G, dt);
       if (theme) theme.update(dt, cam.t, cam.x, G?.quakeT || 0);
       fx.update(dt, camera);
+      const t2 = performance.now();
       draw();
+      const t3 = performance.now(), k = 0.05;
+      timing.actors += (t1 - t0 - timing.actors) * k; timing.world += (t2 - t1 - timing.world) * k; timing.render += (t3 - t2 - timing.render) * k;
     },
     handle(events) {
       if (!events || !events.length || cam.scenic) return;
@@ -180,7 +189,7 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
     },
     /** Render one frame without a game (title backdrops, story scenes before a fight starts). */
     frame(dt = 1 / 60) { view.update(null, 1, dt); },
-    stats() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs?.length || 0, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; },
+    stats() { return { timing: { ...timing }, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs?.length || 0, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; },
     dispose() {
       actors.clear(); fx.dispose(); props.clear();
       if (theme) { scene.remove(theme.group); theme.dispose(); theme = null; }
@@ -225,10 +234,10 @@ export async function createPreview(canvas, { data = null, quality = 'high', bac
     camera.aspect = w / h; camera.updateProjectionMatrix();
   }
   function frameCamera() {
-    const H = 1.75, aspect = camera.aspect || 1;
-    const vfov = THREE.MathUtils.degToRad(camera.fov), need = Math.max(H * 1.25, (H * 0.9) / aspect);
+    const H = 1.8, aspect = camera.aspect || 1;
+    const vfov = THREE.MathUtils.degToRad(camera.fov), need = Math.max(H * 1.32, (H * 0.95) / aspect);
     const d = (need / 2) / Math.tan(vfov / 2);
-    camera.position.set(0, H * 0.58, d); camera.lookAt(0, H * 0.48, 0);
+    camera.position.set(0, H * 0.6, d); camera.lookAt(0, H * 0.5, 0);
   }
   function loop() {
     if (disposed) return;
@@ -299,16 +308,25 @@ export function renderPortrait(spec, { size = 128, yaw = 0.42 } = {}) {
     const g = new THREE.Group(); g.add(body.obj); R.scene.add(g);
     try {
       body.loop('idle'); body.update(0.01);
-      g.rotation.y = yaw;
+      g.rotation.y = spec.creature ? 0.55 : yaw;
       g.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(body.obj);
-      const top = box.max.y, H = top - box.min.y;
       R.renderer.setSize(size, size, false); R.camera.aspect = 1; R.camera.updateProjectionMatrix();
-      const span = spec.creature ? H * 0.75 : H * 0.5;       // a person: head and shoulders; a creature: most of it
-      const cy = top - span * 0.48;
-      const cx = spec.creature ? (box.max.x + box.min.x) / 2 : 0, cz = (box.max.z + box.min.z) / 2;
+      let cx = 0, cy, cz = 0, span;
+      if (spec.creature) {
+        // a beast: its head end, from the bounding box (creatures have no parked parts)
+        const box = new THREE.Box3().setFromObject(body.obj), H = box.max.y - box.min.y;
+        const head = body.creature.parts?.head, hp = head ? head.getWorldPosition(new THREE.Vector3()) : null;
+        span = hp ? Math.max(0.35, H * 0.62) : Math.max(H * 0.8, (box.max.x - box.min.x) * 0.55);
+        if (hp) { cx = hp.x; cy = Math.min(hp.y, box.max.y - span * 0.4); cz = hp.z; }
+        else { cy = box.max.y - span * 0.5; cx = (box.max.x + box.min.x) / 2; cz = (box.max.z + box.min.z) / 2; }
+      } else {
+        // a person: head and shoulders from the rig's own numbers (a Chibi parks unused parts far below its feet,
+        // so a bounding box can reach y = -100)
+        const m = body.chibi.metrics(), top = m.height * 1.03, head = m.headHeight || m.height * 0.2;
+        span = Math.max(0.6, head * 2.05); cy = top - span * 0.5;
+      }
       const d = (span / 2) / Math.tan(THREE.MathUtils.degToRad(R.camera.fov) / 2) * 1.08;
-      R.camera.position.set(cx, cy + span * 0.05, cz + d); R.camera.lookAt(cx, cy, cz);
+      R.camera.position.set(cx, cy + span * 0.06, cz + d); R.camera.lookAt(cx, cy, cz);
       R.renderer.render(R.scene, R.camera);
       const c2 = document.createElement('canvas'); c2.width = c2.height = size;
       c2.getContext('2d').drawImage(R.canvas, 0, 0, size, size, 0, 0, size, size);

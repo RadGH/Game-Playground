@@ -5,7 +5,7 @@
 // fight, and no light is ever added or hidden (lessons rule 29).
 import * as THREE from 'three';
 import { hp as fmtHp } from '../../../../shared/format.js';
-import { glowTex, glyphAtlas, clamp01 } from './kit.js';
+import { glowTex, glyphAtlas, clamp01, mergeGroup } from './kit.js';
 
 const SHOT_LOOKS = {
   spark: { color: '#9ff0ff', core: '#ffffff', size: 0.34, trail: '#5ac8ff' },
@@ -150,7 +150,7 @@ export function createFx({ scene, data, quality = 'high' }) {
     const pid = Object.keys(data.chapters.pickups).find(k => data.chapters.pickups[k].held === part) || 'log';
     const list = thrownCache.get(pid) || []; thrownCache.set(pid, list);
     let m = list.pop();
-    if (!m) { m = groundWeaponMesh(pid, data.chapters.pickups[pid]?.color); m.userData.thrown = pid; root.add(m); }
+    if (!m) { m = mergeGroup(groundWeaponMesh(pid, data.chapters.pickups[pid]?.color)); m.userData.thrown = pid; root.add(m); }
     m.visible = true; return m;
   }
   function dropShot(v) {

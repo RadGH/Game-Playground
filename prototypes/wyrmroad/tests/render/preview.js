@@ -1,0 +1,31 @@
+// Preview + portraits: one dressed hero on the preview stage (cycling clips) and a portrait for every hero class, story
+// speaker, boss and a few creatures, each drawn from the real 3D model by renderPortrait. window.previewReady = true
+// when all portraits are in.
+import { createPreview, renderPortrait, portraitSpec } from '../../js/render/view.js';
+import { starterGear, dressedLook } from '../../js/sim/items.js';
+
+const base = new URL('../../data/', import.meta.url);
+const data = Object.fromEntries(await Promise.all(['classes', 'enemies', 'chapters', 'items', 'story'].map(async k => [k, await (await fetch(new URL(k + '.json', base))).json()])));
+const q = new URLSearchParams(location.search);
+const cls = q.get('cls') || 'warden';
+const p = await createPreview(document.getElementById('preview'), { data });
+await p.setLook({}, cls, starterGear(data.items, cls));
+p.setAnim(q.get('anim') || 'idle');
+document.getElementById('who').textContent = `${data.classes.classes[cls].name} — starter gear`;
+window.preview = p;
+
+const faces = document.getElementById('faces');
+const list = [
+  ...Object.keys(data.classes.classes).map(c => [data.classes.classes[c].name, { look: dressedLook(data.classes, data.items, { cls: c, look: {}, gear: starterGear(data.items, c) }) }]),
+  ...Object.keys(data.story.speakers).filter(k => k !== 'wyrm').map(k => [data.story.speakers[k].name, portraitSpec(data, k)]),
+  ...['thug', 'knifer', 'guard', 'wolf', 'hound', 'wyrmling'].map(k => [data.enemies.foes[k].name, portraitSpec(data, k)]),
+];
+for (const [name, spec] of list) {
+  if (!spec) continue;
+  const fig = document.createElement('figure'); fig.className = 'face';
+  const img = document.createElement('img'); img.alt = name;
+  const cap = document.createElement('span'); cap.textContent = name;
+  fig.append(img, cap); faces.append(fig);
+  img.src = await renderPortrait(spec, { size: 192 });
+}
+window.previewReady = true;

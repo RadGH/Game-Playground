@@ -2,7 +2,7 @@
 // kind is built once and pooled; pickups bob and glint so they read against the street.
 import * as THREE from 'three';
 import { groundWeaponMesh } from './fx.js';
-import { blobTex } from './kit.js';
+import { blobTex, mergeGroup } from './kit.js';
 
 const toon = c => new THREE.MeshToonMaterial({ color: c });
 function crateMesh() {
@@ -49,8 +49,8 @@ export function createProps({ scene, data, quality = 'high', fx }) {
     if (p.type === 'crate') m = crateMesh();
     else if (p.type === 'food') m = foodMesh(p.kind);
     else if (p.type === 'gold') m = goldMesh();
-    else { m = groundWeaponMesh(p.pickup, data.chapters.pickups[p.pickup]?.color); m.rotation.set(0, 0.5, 0); m.position.y = 0.12; }
-    const inner = new THREE.Group(); inner.add(m); g.add(inner); g.userData.inner = inner;
+    else { m = new THREE.Group(); const w = groundWeaponMesh(p.pickup, data.chapters.pickups[p.pickup]?.color); w.position.y = 0.12; m.add(w); }
+    const inner = new THREE.Group(); inner.add(mergeGroup(m)); g.add(inner); g.userData.inner = inner;
     const sh = new THREE.Mesh(shadowGeo, shadowMat); sh.scale.set(p.type === 'crate' ? 1.3 : 0.9, 1, p.type === 'crate' ? 1.0 : 0.6); sh.position.y = 0.02; g.add(sh);
     root.add(g); return g;
   }

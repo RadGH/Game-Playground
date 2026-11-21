@@ -1,0 +1,11 @@
+/* Preview + portrait test page: a stage on the left, a grid of portraits on the right (stacked on a phone). */
+html, body { margin: 0; background: #1a1714; color: #eadfcc; font: 14px/1.4 system-ui, sans-serif; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 16px; box-sizing: border-box; min-height: 100vh; }
+.stage { display: flex; flex-direction: column; align-items: center; background: radial-gradient(circle at 50% 40%, #3a3028, #1a1714 70%); border-radius: 12px; padding: 12px; }
+#preview { width: 100%; aspect-ratio: 3 / 4; max-height: 80vh; display: block; }
+#who { margin: 8px 0 0; }
+.faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; align-content: start; }
+.face { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; background: #2a2420; border-radius: 10px; padding: 8px; }
+.face img { width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(#4a3e34, #2a2420); border: 2px solid #c8a050; }
+.face span { font-size: 12px; text-align: center; }
+@media (max-width: 640px) { main { grid-template-columns: 1fr; } }

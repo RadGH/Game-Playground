@@ -218,3 +218,21 @@ export const hex = c => new THREE.Color(c);
 export function mixHex(a, b, k) { return '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString(); }
 export const clamp01 = v => Math.max(0, Math.min(1, v));
 export const lerp = (a, b, k) => a + (b - a) * k;
+
+/** Merge a little group of single-colour meshes (a crate, a pie, a ground weapon) into ONE vertex-coloured mesh. */
+export function mergeGroup(group, { material = null, shadows = true } = {}) {
+  group.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
+  const b = new Batch(1e9);
+  const m4 = new THREE.Matrix4();
+  group.traverse(o => {
+    if (!o.isMesh) return;
+    m4.multiplyMatrices(inv, o.matrixWorld);
+    b.add(o.geometry, { m: m4 }, '#' + (o.material.color ? o.material.color.getHexString() : 'ffffff'));
+    o.geometry.dispose(); o.material.dispose?.();
+  });
+  const out = b.build(material || mat('smooth'), { shadows, receive: true, flat: false, name: 'merged' });
+  const mesh = out.children[0];
+  mesh.matrixAutoUpdate = true;
+  return mesh;
+}

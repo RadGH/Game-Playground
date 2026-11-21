@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { createChibi2Character, prepareChibi2 } from '../../../../avatar-3d/js/chibi2.js';
 import { CHIBI2_COMBAT_ALL, CHIBI2_MELEE_ANIMS, CHIBI2_EMOTE_ANIMS, CHIBI2_CLIP_SECONDS } from '../../../../avatar-3d/js/chibi2-motion.js';
 import { createCreature } from '../../../../avatar-3d/js/creatures.js';
+import { compactCreature } from '../../../../avatar-3d/js/mesh-merge.js';
 import { dressedLook } from '../sim/items.js';
 import { blobTex, angleMaskTex, glyphAtlas } from './kit.js';
 
@@ -93,18 +94,27 @@ function fallbackClip(name, anims) {
 const CREATURE_LOOPS = new Set(['idle', 'walk', 'run', 'fly', 'talk']);
 async function buildCreature(spec, { low, outline = true } = {}) {
   const c = await createCreature(spec, { detail: low ? 0.5 : 0.85 });
+  compactCreature(c);      // one skinned mesh per material kind instead of one mesh per bead (avatar-3d/js/mesh-merge.js)
   const mats = [];
   const meshes = []; c.group.traverse(n => { if (n.isMesh) meshes.push(n); });
-  const om = outline ? outlineBase(false).clone() : null;
-  if (om) { om.onBeforeCompile = outlineBase(false).onBeforeCompile; om.customProgramCacheKey = outlineBase(false).customProgramCacheKey; mats.push(om); }
-  for (const n of meshes) {
-    n.material.alphaHash = true; n.material.userData.baseEmissive = n.material.emissive?.clone(); n.material.userData.baseEI = n.material.emissiveIntensity ?? 1;
-    mats.push(n.material);
-    // the hull only on the bigger pieces: small eyes and claws outlined read as dirt
-    if (om && n.geometry.boundingSphere == null) n.geometry.computeBoundingSphere();
-    if (om && n.geometry.boundingSphere.radius * Math.max(n.scale.x, n.scale.y, n.scale.z) > 0.12) { const hull = new THREE.Mesh(n.geometry, om); hull.castShadow = false; n.add(hull); }
-  }
   c.group.updateMatrixWorld(true);
+  const sizeOf = n => { if (!n.geometry.boundingSphere) n.geometry.computeBoundingSphere(); const v = new THREE.Vector3(); n.getWorldScale(v); return n.geometry.boundingSphere.radius * Math.max(v.x, v.y, v.z); };
+  // the folded body (skinned) gets the hull; of the pieces that move on their own only the two biggest do
+  const ranked = meshes.map(n => [n, sizeOf(n)]).sort((x, y) => (y[0].isSkinnedMesh - x[0].isSkinnedMesh) || (y[1] - x[1]));
+  let rigidHulls = 0;
+  for (const [n] of ranked) {
+    const m = n.material.clone(); if (n.material.onBeforeCompile) m.onBeforeCompile = n.material.onBeforeCompile;
+    m.alphaHash = true; m.userData.baseEmissive = m.emissive?.clone(); m.userData.baseEI = m.emissiveIntensity ?? 1;
+    n.material.dispose(); n.material = m; mats.push(m);    // the original was never drawn: no shader is released
+    if (!outline) continue;
+    if (n.isSkinnedMesh) {
+      const om = outlineBase(true).clone(); om.onBeforeCompile = outlineBase(true).onBeforeCompile; om.customProgramCacheKey = outlineBase(true).customProgramCacheKey;
+      const hull = new THREE.SkinnedMesh(n.geometry, om); hull.castShadow = false; hull.frustumCulled = false; hull.bind(n.skeleton, n.bindMatrix); n.parent.add(hull); mats.push(om);
+    } else if (rigidHulls < 2 && sizeOf(n) > 0.1) {
+      const om = outlineBase(false).clone(); om.onBeforeCompile = outlineBase(false).onBeforeCompile; om.customProgramCacheKey = outlineBase(false).customProgramCacheKey;
+      const hull = new THREE.Mesh(n.geometry, om); hull.castShadow = false; n.add(hull); mats.push(om); rigidHulls++;
+    }
+  }
   const box = new THREE.Box3().setFromObject(c.group);
   const h = Math.max(0.2, box.max.y - Math.min(0, box.min.y));
   let cur = 'idle', oneT = 0;

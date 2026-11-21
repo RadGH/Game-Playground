@@ -6,6 +6,7 @@
 //   view.handle(events);                    // fx, one-shot clips, damage numbers for this frame's events
 //   view.project(x, y, z) → { x, y, visible }   // world → CSS px in the canvas
 //   view.scenic(true);                      // story scenes: slow pan over the chapter, no actors
+//   view.setLocalPids(session.localPids);   // xp/gold labels only for this device's heroes
 //   view.resize(); view.dispose();
 //   const p = await createPreview(canvas, { data });  p.setLook(look, cls, gear); p.setAnim('cheer'); p.spin(true)
 //   const url = await renderPortrait({ look } | { creature }, { size: 128 });   // head and shoulders from the 3D model
@@ -46,7 +47,7 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
   for (const l of lamps) scene.add(l);
 
   const actors = createActors({ scene, data, quality });
-  const fx = createFx({ scene, data, quality, camera });
+  const fx = createFx({ scene, data, quality, camera, size: () => ({ w: cam.w, h: cam.h }) });
   const props = createProps({ scene, data, quality, fx });
   let theme = null, themeId = null, chapterId = null, loading = null, lastG = null;
   const cam = { x: 8, shake: 0, t: 0, scenic: false, scenicT: 0, w: 1, h: 1, width: 17 };
@@ -145,6 +146,8 @@ export async function createView({ canvas, data, quality = 'high', T = null }) {
     get chapter() { return chapterId; },
     get loading() { return !!loading; },
     setChapter,
+    /** The pids this device plays (session.localPids): only their xp/gold pops up. */
+    setLocalPids(pids) { fx.setLocalPids(pids); },
     setTuning(t) { tun = t || DEFAULT_T; fitCamera(); },
     /** Every animation frame. Builds the chapter on its own if G is on a different one. */
     update(G, alpha = 1, dt = 1 / 60) {

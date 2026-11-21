@@ -192,13 +192,13 @@ export function glyphAtlas() {
   const W = 512, H = 512, cw = 40, ch = 60, rects = {};
   const tex = canvasTex(W, H, (g) => {
     g.textBaseline = 'middle'; g.textAlign = 'center'; g.lineJoin = 'round';
-    const glyphs = '0123456789,+!−';
+    const glyphs = '0123456789,+!−xpgold·';
     g.font = '900 50px "Trebuchet MS", "Segoe UI", system-ui, sans-serif';
     [...glyphs].forEach((c, i) => {
       const x = (i % 12) * cw, y = Math.floor(i / 12) * ch;
       g.lineWidth = 9; g.strokeStyle = 'rgba(20,12,8,0.95)'; g.strokeText(c, x + cw / 2, y + ch / 2 + 2);
       g.fillStyle = '#ffffff'; g.fillText(c, x + cw / 2, y + ch / 2 + 2);
-      rects[c] = { x, y, w: cw, h: ch, adv: c === ',' ? 0.45 : c === '!' ? 0.55 : 0.78 };
+      rects[c] = { x, y, w: cw, h: ch, adv: c === ',' || c === '·' ? 0.45 : c === '!' || c === 'l' ? 0.5 : 0.78 };
     });
     g.font = '900 40px "Trebuchet MS", "Segoe UI", system-ui, sans-serif';
     WORDS.forEach((w, i) => {

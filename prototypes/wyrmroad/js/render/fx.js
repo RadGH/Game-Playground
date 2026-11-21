@@ -20,7 +20,7 @@ const SHOT_LOOKS = {
 const CLASS_ARC = { vanguard: '#ffd27a', duelist: '#8ff0e8', arcanist: '#d4a8ff', warden: '#fff4d0' };
 const TEAM_WARN = ['#ffd36a', '#ff4a2a'];
 
-export function createFx({ scene, data, quality = 'high' }) {
+export function createFx({ scene, data, quality = 'high', camera, size = () => ({ w: 1280, h: 720 }) }) {
   const low = quality === 'low';
   const root = new THREE.Group(); root.name = 'fx'; scene.add(root);
   const atlas = glyphAtlas();
@@ -84,7 +84,7 @@ export function createFx({ scene, data, quality = 'high' }) {
       o => { o.position.set(x, y, z); o.material.color.set(color); o.material.opacity = opacity; if (vertical) o.rotation.set(Math.PI / 2, 0, 0); if (vertical) o.rotation.y = face * Math.PI / 2; });
   }
   function column(x, z, r, h, color, life = 0.6, { grow = false } = {}) {
-    spawn('col', life, (o, k) => { o.scale.set(r * (1 - k * 0.5), grow ? h * Math.min(1, k * 4) : h, r * (1 - k * 0.5)); o.material.opacity = 0.75 * (1 - k); },
+    spawn('col', life, (o, k) => { o.scale.set(r * (1 - k * 0.5), grow ? h * Math.min(1, k * 4) : h, r * (1 - k * 0.5)); o.material.opacity = 0.32 * (1 - k); },   // light enough to see the hero inside
       o => { o.position.set(x, 0, z); o.material.color.set(color); o.material.opacity = 0.75; o.scale.set(r, h, r); });
   }
   function debris(name, x, y, z, n, color, { speed = 4, up = 5, life = 0.9 } = {}) {
@@ -106,23 +106,66 @@ export function createFx({ scene, data, quality = 'high' }) {
     t.repeat.set(r.w / atlas.W, r.h / atlas.H); t.offset.set(r.x / atlas.W, 1 - (r.y + r.h) / atlas.H);
     return r;
   }
-  /** Rising text over a spot: a number string ("1,204", "+35") or a word from WORDS. */
-  function text(x, y, z, str, color, size = 0.42, { life = 0.85, rise = 1.1, word = false, drift = 0 } = {}) {
-    const keys = word ? [str] : [...String(str)].filter(c => atlas.rects[c]);
-    const widths = keys.map(k => (word ? (atlas.rects[k].w / atlas.rects[k].h) : atlas.rects[k].adv * 0.72) * size);
-    const total = widths.reduce((a, b) => a + b, 0);
-    let cx = x - total / 2;
-    keys.forEach((k, i) => {
-      const w = widths[i], ox = cx + w / 2; cx += w;
-      const pop = 0.12;
-      spawn('glyph', life, (o, kk) => {
-        const sc = kk < pop ? 0.6 + (kk / pop) * 0.6 : (kk < pop * 2 ? 1.2 - ((kk - pop) / pop) * 0.2 : 1);
-        o.position.set(ox + drift * kk, y + rise * Math.sqrt(kk), z);
-        const r = atlas.rects[k]; const asp = r.w / r.h;
-        o.scale.set(size * sc * (word ? asp : 0.67), size * sc, 1);
-        o.material.opacity = kk > 0.7 ? 1 - (kk - 0.7) / 0.3 : 1;
-      }, o => { glyph(o, k); o.material.color.set(color); o.material.opacity = 1; o.position.set(ox, y, z); });
-    });
+  // ---------------------------------------------------------------- labels: rising text that never sits on other text
+  // Every floating number or word is ONE label (its glyph sprites move together). A new label that would land within
+  // ~40 px of a live one is lifted above it (rule 15), and at most MAX_LABELS live at once: over the cap the oldest
+  // GAIN label (xp/gold, heals, food) goes first; damage numbers and combat words are never dropped (rule 42).
+  const labels = [], MAX_LABELS = 12, NEAR_PX = 40;
+  const pv = new THREE.Vector3();
+  const screen = (x, y, z) => { pv.set(x, y, z).project(camera); const s2 = size(); return { x: (pv.x * 0.5 + 0.5) * s2.w, y: (-pv.y * 0.5 + 0.5) * s2.h }; };
+  const worldPerPx = (x, y, z) => { pv.set(x, y, z); const d = camera.position.distanceTo(pv); return (2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / Math.max(1, size().h); };
+  function dropLabel(L) { for (const g of L.glyphs) give('glyph', g.o); labels.splice(labels.indexOf(L), 1); }
+  /** Rising text over a spot: a number string ("1,204", "+12 xp · +4 gold") or a word from WORDS. kind: 'damage' | 'word' | 'gain'. */
+  function text(x, y, z, str, color, size0 = 0.42, { life = 0.85, rise = 1.1, word = false, kind = 'damage' } = {}) {
+    if (labels.length >= MAX_LABELS) {
+      const oldGain = labels.find(L => L.kind === 'gain');
+      if (oldGain) dropLabel(oldGain); else if (kind === 'gain') return;
+    }
+    const keys = word ? [str] : [...String(str)].filter(c => atlas.rects[c] || c === ' ');
+    const adv = k => (k === ' ' ? 0.32 : word ? atlas.rects[k].w / atlas.rects[k].h : atlas.rects[k].adv * 0.72) * size0;
+    const total = keys.reduce((a, k) => a + adv(k), 0);
+    // lift above any live label that is (or will be) within ~40 px on screen
+    const wpp = worldPerPx(x, y, z), wPx = total / wpp, hPx = size0 / wpp;
+    // try straight up first, then columns to the right and left; never above the top edge (room for the rise)
+    const top = rise / wpp + hPx + 12;
+    const hitAt = (sx, lift) => { const me = screen(x + sx, y + lift, z); return labels.find(L => { const o = screen(L.x, L.y + L.cur, L.z); return Math.abs(o.x - me.x) < Math.max(NEAR_PX, (L.wPx + wPx) * 0.6 + 10) && Math.abs(o.y - me.y) < Math.max(NEAR_PX * 0.75, (L.hPx + hPx) * 0.6 + 8); }); };   // 0.6: room for the pop-in scale
+    let place = null;
+    for (const col of [0, 1, -1, 2, -2]) {
+      const sx = col * (Math.max(NEAR_PX, wPx) + 8) * wpp;
+      let lift = 0;
+      for (let n = 0; n < 8; n++) {
+        if (screen(x + sx, y + lift, z).y < top) break;
+        const hit = hitAt(sx, lift);
+        if (!hit) { place = { sx, lift }; break; }
+        lift += (hit.hPx + hPx) / 2 * wpp + 6 * wpp + Math.max(0, screen(x + sx, y + lift, z).y - screen(hit.x, hit.y + hit.cur, hit.z).y) * wpp;
+      }
+      if (place) break;
+    }
+    if (!place) { if (kind === 'gain') return; place = { sx: 0, lift: 0 }; }      // no free spot: a gain waits for the next one
+    const L = { kind, x: x + place.sx, y, z, t: 0, life, rise, size: size0, lift: place.lift, cur: place.lift, wPx, hPx, word, glyphs: [] };
+    let cx = -total / 2;
+    for (const k of keys) {
+      const w = adv(k), ox = cx + w / 2; cx += w;
+      if (k === ' ') continue;
+      const o = take('glyph'); glyph(o, k); o.material.color.set(color); o.material.opacity = 1; o.position.set(L.x + ox, y + L.lift, z);
+      L.glyphs.push({ o, k, ox });
+    }
+    labels.push(L);
+  }
+  function updateLabels(dt) {
+    for (let i = labels.length - 1; i >= 0; i--) {
+      const L = labels[i]; L.t += dt;
+      const k = Math.min(1, L.t / L.life), pop = 0.12;
+      if (k >= 1) { dropLabel(L); continue; }
+      const sc = k < pop ? 0.6 + (k / pop) * 0.6 : (k < pop * 2 ? 1.2 - ((k - pop) / pop) * 0.2 : 1);
+      L.cur = L.lift + L.rise * k;      // every label rises at the same speed, so a stack keeps its spacing
+      for (const g of L.glyphs) {
+        const r = atlas.rects[g.k];
+        g.o.position.set(L.x + g.ox, L.y + L.cur, L.z);
+        g.o.scale.set(L.size * sc * (L.word ? r.w / r.h : 0.67), L.size * sc, 1);
+        g.o.material.opacity = k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1;
+      }
+    }
   }
 
   // ---------------------------------------------------------------- state-driven: shots, zones, sanctuary, beams
@@ -314,9 +357,24 @@ export function createFx({ scene, data, quality = 'high' }) {
 
   // ---------------------------------------------------------------- events
   function heroByPid(G, pid) { return G.heroes.find(h => h.pid === pid); }
+  // xp + gold from one kill → ONE label at the kill's spot. With local pids set (session.localPids) only their gains
+  // count; without, one shared label per kill (the first hero's share), never one per hero.
+  let localPids = null;
+  function gainText(g) {
+    const parts = [];
+    if (g.xp > 0) parts.push('+' + fmtHp(g.xp) + ' xp');
+    if (g.gold > 0) parts.push('+' + fmtHp(g.gold) + ' gold');
+    if (parts.length) text(g.x, 1.7, g.z + 0.2, parts.join(' · '), '#ffe08a', 0.3, { kind: 'gain', life: 1.1, rise: 0.7 });
+  }
   function handle(events, G, actors) {
     if (!G) return;
+    let gain = null;
+    const counts = pid => (localPids ? localPids.includes(pid) : (gain.pid == null || gain.pid === pid));
     for (const ev of events) {
+      if (ev.type === 'kill') { if (gain) gainText(gain); gain = { x: ev.x, z: ev.z, xp: 0, gold: 0, pid: null }; }
+      else if (ev.type === 'xp' && gain) { if (counts(ev.pid)) { gain.xp += ev.amount; if (!localPids) gain.pid = ev.pid; } }
+      else if (ev.type === 'gold' && gain && ev.x === gain.x && ev.z === gain.z) { if (counts(ev.pid)) { gain.gold += ev.amount; if (!localPids) gain.pid = ev.pid; } }
+      else if (ev.type === 'gold' && ev.x != null && (!localPids || localPids.includes(ev.pid))) gainText({ x: ev.x, z: ev.z, xp: 0, gold: ev.amount });
       switch (ev.type) {
         case 'hit': {
           const big = ev.crit || ev.heavy, x = ev.x, y = ev.y ?? 1.1, z = ev.z + 0.2;
@@ -325,13 +383,13 @@ export function createFx({ scene, data, quality = 'high' }) {
           sparks(x, y, z, ev.burn ? '#ff7a20' : (big ? '#ffd060' : '#fff0c0'), big ? 12 : 6, { speed: big ? 6 : 4, size: 0.16 });
           if (big) ring(x, z - 0.2, 1.2, '#fff0c0', 0.3, { y: 0.06 });
           const dmg = fmtHp(ev.dmg);
-          if (dmg && dmg !== '0') text(x, y + 0.5, z + 0.2, dmg, ev.burn ? '#ff9a40' : (isHero ? '#ff6a5a' : (ev.crit ? '#ffd23a' : '#ffffff')), ev.crit ? 0.62 : (ev.burn ? 0.3 : 0.42), { drift: (Math.random() - 0.5) * 0.6 });
+          if (dmg && dmg !== '0') text(x, y + 0.5, z + 0.2, dmg, ev.burn ? '#ff9a40' : (isHero ? '#ff6a5a' : (ev.crit ? '#ffd23a' : '#ffffff')), ev.crit ? 0.62 : (ev.burn ? 0.3 : 0.42), { kind: 'damage' });
           break;
         }
         case 'block': case 'shieldblock': {
           sparks(ev.x, ev.y ?? 1.1, ev.z + 0.2, '#bfe0ff', 7, { speed: 4, size: 0.15 });
           flash(ev.x, ev.y ?? 1.1, ev.z + 0.2, '#cfe6ff', 1.0, 0.14);
-          text(ev.x, (ev.y ?? 1.1) + 0.6, ev.z + 0.2, 'Blocked', '#bfe0ff', 0.34, { word: true });
+          text(ev.x, (ev.y ?? 1.1) + 0.6, ev.z + 0.2, 'Blocked', '#bfe0ff', 0.34, { word: true, kind: 'word' });
           break;
         }
         case 'perfect': {
@@ -339,7 +397,7 @@ export function createFx({ scene, data, quality = 'high' }) {
           flash(p.x, p.y + 1.1, p.z + 0.2, '#ffe28a', 2.4, 0.22);
           ring(p.x, p.z, 1.6, '#ffe28a', 0.4); ring(p.x, p.z, 1.6, '#ffffff', 0.35, { y: 1.1, vertical: true, face: 0 });
           sparks(p.x, p.y + 1.1, p.z, '#ffe28a', 14, { speed: 5, size: 0.18 });
-          text(p.x, p.y + 2.3, p.z + 0.2, 'Perfect!', '#ffe28a', 0.46, { word: true, life: 1.0 });
+          text(p.x, p.y + 2.3, p.z + 0.2, 'Perfect!', '#ffe28a', 0.46, { word: true, life: 1.0, kind: 'word' });
           break;
         }
         case 'armor': { const a = actors.get(ev.id); if (a) { const p = a.group.position; sparks(p.x, p.y + 1.2, p.z + 0.3, '#d0d8e0', 5, { speed: 3, size: 0.12 }); } break; }
@@ -351,12 +409,12 @@ export function createFx({ scene, data, quality = 'high' }) {
         case 'land': if (ev.hard) { sparks(ev.x, 0.15, ev.z, '#c8b8a0', 6, { speed: 2.5, up: 0.8, grav: 1, life: 0.5, size: 0.4 }); ring(ev.x, ev.z, 0.9, '#d8c8b0', 0.3, { opacity: 0.5 }); } break;
         case 'heroDown': { const a = actors.get(ev.id); if (a) { const p = a.group.position; ring(p.x, p.z, 1.4, '#ff6a50', 0.6); } break; }
         case 'revive': case 'respawn': { const a = actors.get(ev.id); if (a) { const p = a.group.position; column(p.x, p.z, 0.8, 4, ev.type === 'revive' ? '#9cffb0' : '#ffe9a0', 0.8, { grow: true }); ring(p.x, p.z, 1.6, '#ffffff', 0.5); sparks(p.x, 0.4, p.z, '#ffffff', 10, { speed: 2, up: 4, grav: 2, size: 0.2 }); } break; }
-        case 'heal': { const a = actors.get(ev.id); if (a) { const p = a.group.position; sparks(p.x, p.y + 0.6, p.z, '#9cffb0', 6, { speed: 0.8, up: 2.6, grav: -0.5, life: 0.8, size: 0.2 }); if (ev.amount > 0) text(p.x, p.y + 2.2, p.z + 0.2, '+' + fmtHp(ev.amount), '#8cf0a0', 0.34); } break; }
+        case 'heal': { const a = actors.get(ev.id); if (a) { const p = a.group.position; sparks(p.x, p.y + 0.6, p.z, '#9cffb0', 6, { speed: 0.8, up: 2.6, grav: -0.5, life: 0.8, size: 0.2 }); if (ev.amount > 0) text(p.x, p.y + 2.2, p.z + 0.2, '+' + fmtHp(ev.amount), '#8cf0a0', 0.34, { kind: 'gain' }); } break; }
         case 'buff': { const a = actors.get(ev.id); if (a) { const p = a.group.position; ring(p.x, p.z, 1.1, '#ffd36a', 0.5, { y: 0.06 }); } break; }
-        case 'levelUp': { const h = G.heroes.find(o => o.id === ev.id) || heroByPid(G, ev.pid); const a = h && actors.get(h.id); if (a) { const p = a.group.position; column(p.x, p.z, 0.9, 5, '#ffe08a', 1.2, { grow: true }); ring(p.x, p.z, 2.2, '#ffe08a', 0.8); sparks(p.x, 0.5, p.z, '#fff0b0', 22, { speed: 2.5, up: 6, grav: 3, life: 1.0, size: 0.2 }); text(p.x, p.y + 2.6, p.z + 0.2, 'Level up!', '#ffe08a', 0.5, { word: true, life: 1.4, rise: 0.8 }); } break; }
+        case 'levelUp': { const h = G.heroes.find(o => o.id === ev.id) || heroByPid(G, ev.pid); const a = h && actors.get(h.id); if (a) { const p = a.group.position; column(p.x, p.z, 0.9, 5, '#ffe08a', 1.2, { grow: true }); ring(p.x, p.z, 2.2, '#ffe08a', 0.8); sparks(p.x, 0.5, p.z, '#fff0b0', 22, { speed: 2.5, up: 6, grav: 3, life: 1.0, size: 0.2 }); text(p.x, p.y + 2.6, p.z + 0.2, 'Level up!', '#ffe08a', 0.5, { word: true, life: 1.4, rise: 0.8, kind: 'word' }); } break; }
         case 'loot': { const h = heroByPid(G, ev.pid); const a = h && actors.get(h.id); const c = rarityColor(ev.item?.rarity); flyTo(ev.x, 0.6, ev.z, a, c, { size: ev.boss ? 0.8 : 0.6, delay: 0.5, life: 0.8, arcUp: 2.2 }); ring(ev.x, ev.z, 1, c, 0.6); break; }
         case 'gold': { const h = heroByPid(G, ev.pid); const a = h && actors.get(h.id); if (ev.x != null) flyTo(ev.x, 0.4, ev.z, a, '#ffd23a', { size: 0.24, delay: 0.15, life: 0.5, n: low ? 2 : 4, arcUp: 1 }); break; }
-        case 'food': { const a = actors.get(ev.id); if (a) { const p = a.group.position; sparks(p.x, p.y + 0.8, p.z, '#ffb0a0', 8, { speed: 1, up: 2.4, grav: -0.5, life: 0.7, size: 0.2 }); text(p.x, p.y + 2.2, p.z + 0.2, '+' + fmtHp(ev.amount), '#8cf0a0', 0.4); } break; }
+        case 'food': { const a = actors.get(ev.id); if (a) { const p = a.group.position; sparks(p.x, p.y + 0.8, p.z, '#ffb0a0', 8, { speed: 1, up: 2.4, grav: -0.5, life: 0.7, size: 0.2 }); text(p.x, p.y + 2.2, p.z + 0.2, '+' + fmtHp(ev.amount), '#8cf0a0', 0.4, { kind: 'gain' }); } break; }
         case 'pickup': { const a = actors.get(ev.id); if (a) { const p = a.group.position; sparks(p.x, p.y + 1.0, p.z, '#ffe8a0', 8, { speed: 2, up: 2, size: 0.16 }); } break; }
         case 'pickupBreak': { const a = actors.get(ev.id); if (a) { const p = a.group.position; debris('plank', p.x + (a.yaw > 0 ? 0.5 : -0.5), p.y + 1.1, p.z, 4, data.chapters.pickups[ev.pickup]?.color || '#8a6a44', { speed: 3, up: 3 }); } break; }
         case 'crate': debris('plank', ev.x, 0.5, ev.z, low ? 4 : 7, '#9a6a3a', { speed: 5, up: 5 }); sparks(ev.x, 0.5, ev.z, '#d8c098', 6, { speed: 2, up: 1, grav: 1, size: 0.35, life: 0.5 }); break;
@@ -375,7 +433,7 @@ export function createFx({ scene, data, quality = 'high' }) {
         case 'breaker': { const a = actors.get(ev.id); const p = a ? a.group.position : ev; ring(p.x, p.z, 3.6, '#fff4d0', 0.5); ring(p.x, p.z, 2.6, '#ffd36a', 0.4); flash(p.x, (p.y || 0) + 1, p.z, '#ffffff', 3.5, 0.2); sparks(p.x, 1, p.z, '#fff0c0', 20, { speed: 8, up: 2, size: 0.2 }); break; }
         case 'grab': { const a = actors.get(ev.target); if (a) { const p = a.group.position; flash(p.x, p.y + 1.1, p.z + 0.2, '#ffffff', 0.8, 0.1); } break; }
         case 'throw': { const a = actors.get(ev.id); if (a) { const p = a.group.position; ring(p.x + (ev.dir || 1) * 0.8, p.z, 1, '#ffffff', 0.3, { y: 1, vertical: true, face: 1, opacity: 0.6 }); } break; }
-        case 'nomana': { const a = actors.get(ev.id); if (a && (!a.nomanaT || G.t - a.nomanaT > 1)) { a.nomanaT = G.t; const p = a.group.position; text(p.x, p.y + 2.2, p.z + 0.2, 'No mana', '#8ab8ff', 0.3, { word: true, life: 0.8, rise: 0.4 }); } break; }
+        case 'nomana': { const a = actors.get(ev.id); if (a && (!a.nomanaT || G.t - a.nomanaT > 1)) { a.nomanaT = G.t; const p = a.group.position; text(p.x, p.y + 2.2, p.z + 0.2, 'No mana', '#8ab8ff', 0.3, { word: true, life: 0.8, rise: 0.4, kind: 'word' }); } break; }
         case 'move': {
           const a = actors.get(ev.id); if (!a) break;
           if (a.hero) swingArc(a, G.heroes.find(h => h.id === ev.id), ev, G);
@@ -391,6 +449,7 @@ export function createFx({ scene, data, quality = 'high' }) {
         default: break;
       }
     }
+    if (gain) gainText(gain);
   }
   function selfWarn(f, a, r, wind) {
     const ringO = take('ring'), fill = take('disc');
@@ -405,7 +464,11 @@ export function createFx({ scene, data, quality = 'high' }) {
     root,
     handle,
     sync(G, alpha, dt) { syncShots(G, dt); syncZones(G); },
+    /** Whose xp/gold to show (session.localPids); null = one shared label per kill. */
+    setLocalPids(pids) { localPids = pids && pids.length ? [...pids] : null; },
+    get labelCount() { return labels.length; },
     update(dt) {
+      updateLabels(dt);
       for (let i = live.length - 1; i >= 0; i--) {
         const L = live[i]; L.t += dt;
         const k = L.t < 0 ? 0 : Math.min(1, L.t / L.life);
@@ -416,6 +479,7 @@ export function createFx({ scene, data, quality = 'high' }) {
     text, sparks, ring, flash,
     clear() {
       for (const L of live) if (L.o) give(L.name, L.o); live.length = 0;
+      while (labels.length) dropLabel(labels[0]);
       for (const v of shots.values()) dropShot(v); shots.clear();
       for (const w of warns.values()) { give('ring', w.ring); give('disc', w.disc); give('disc', w.fill); } warns.clear();
       for (const d of domes.values()) { give('dome', d.dome); give('ring', d.ring); give('disc', d.disc); } domes.clear();

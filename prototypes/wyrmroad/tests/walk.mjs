@@ -80,8 +80,8 @@ export default {
         await page.evaluate(() => { const G = window.app.session.G, k = G.ch.sections.findIndex(s => s.boss); G.secI = k; G.phase = 'walk'; G.foes = G.foes.filter(f => f.team === 0); const at = G.ch.sections[k].at; G.camX = at - 4; for (const h of G.heroes) { h.x = h.px = at - 1; } });
         await page.waitForSelector('.wr-bscene', { timeout: 15000 }); await page.waitForTimeout(800);
       },
-      input: async (page, ctx) => { await click(page, '.wr-bscene [data-bs="next"]', ctx); await page.waitForTimeout(200); await click(page, '.wr-bscene [data-bs="next"]', ctx); await page.waitForTimeout(600); } },
-    { name: 'boss-pair', open: async (page, ctx) => { await click(page, '.wr-bscene [data-bs="skip"]', ctx); await page.waitForFunction(() => document.querySelectorAll('.wr-bosses .wr-bossbar').length === 2, null, { timeout: 20000 }); await page.waitForTimeout(1500); },
+      input: async (page, ctx) => { await click(page, '.wr-bscene [data-bs="next"]', ctx); await page.waitForTimeout(600); } },   // finishes the first line
+    { name: 'boss-pair', open: async (page, ctx) => { if (await page.locator('.wr-bscene [data-bs="skip"]').count()) await click(page, '.wr-bscene [data-bs="skip"]', ctx); await page.waitForFunction(() => document.querySelectorAll('.wr-bosses .wr-bossbar').length === 2, null, { timeout: 20000 }); await page.waitForTimeout(1500); },
       live: true },
     { name: 'ending-results', open: async page => {
         await esc(page);

@@ -30,8 +30,8 @@ async function open(w, h, phone = false) {
   return { ctx, page, tap };
 }
 /** Centre of each place button minus the centre of its drawn disc, in px. */
-const mapOffsets = page => page.evaluate(() => [...document.querySelectorAll('.wr-map-hit[data-ch]')].map(btn => {
-  const i = +btn.dataset.ch, d = document.querySelectorAll('.wr-map-node .wr-map-disc')[i].getBoundingClientRect(), r = btn.getBoundingClientRect();
+const mapOffsets = page => page.evaluate(() => [...document.querySelectorAll('.wr-map-hit[data-ch]')].map((btn, i) => {
+  const d = document.querySelectorAll('.wr-map-node .wr-map-disc')[i].getBoundingClientRect(), r = btn.getBoundingClientRect();   // buttons and drawn places come in the same order
   return Math.hypot((r.left + r.width / 2) - (d.left + d.width / 2), (r.top + r.height / 2) - (d.top + d.height / 2));
 }));
 

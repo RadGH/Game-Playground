@@ -89,6 +89,7 @@ test('stage directions do what they say: walk to a mark, walk off, enter from a 
   assert.ok(by(st, 'maud').x < st.at, 'maud came in from the left');
   run(st, 6);
   assert.equal(st.G.foes.find(e => e.id === 'st-maud').loop, 'crossArms', 'maud holds her pose');
+  assert.equal(by(st, 'maud').state, 'idle', 'maud, who joined mid-scene, is on stage (not left hidden)');
   const shotsBefore = view.shots.length;
   st.line(2); run(st, 8);
   assert.equal(by(st, 'grell').state, 'gone', 'grell walked off');

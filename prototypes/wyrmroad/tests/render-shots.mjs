@@ -78,7 +78,7 @@ async function storyShots(view) {
   const page = await game(view);
   for (const [scene, chapter, lines] of STORY) {
     await page.evaluate(([sc, ch]) => window.app.go('story', { scene: sc, chapter: ch, heroId: window.app.save.heroes[0].id, then: () => {} }), [scene, chapter]);
-    await page.waitForFunction(() => window.app.storyStage && window.app.storyStage.cast().every(c => c.built || c.state === 'gone'), null, { timeout: 180000 });
+    await page.waitForFunction(() => window.app.storyStage?.acting, null, { timeout: 180000 });
     let at = 0;
     for (const li of lines) {
       while (at < li) { await page.keyboard.press('Space'); await page.keyboard.press('Space'); at++; await page.waitForTimeout(150); }
@@ -91,8 +91,9 @@ async function storyShots(view) {
         const box = document.querySelector('.wr-story-box').getBoundingClientRect();
         const me = cast.find(c => c.id === spk), out = { speaker: spk, problems: [] };
         if (!cast.every(c => c.built || c.state === 'gone')) out.problems.push('a body is still a stand-in');
-        if (me) {
-          const ac = window.app.view.actors.get('st-' + spk), p = ac.group.position, head = window.app.view.project(p.x, p.y + ac.height * 0.9, p.z);
+        const ac = window.app.view.actors.get('st-' + spk);
+        if (me && ac && me.state !== 'gone') {
+          const p = ac.group.position, head = window.app.view.project(p.x, p.y + ac.height * 0.9, p.z);
           if (!head.visible || head.y > box.top) out.problems.push(`${spk}'s head is not on screen above the speech box (${Math.round(head.y)} vs ${Math.round(box.top)})`);
           for (const c of cast) if (c !== me && c.state !== 'gone' && Math.abs(c.x - me.x) > 0.3 && Math.sign(me.x - c.x) !== c.dir) out.problems.push(`${c.id} is not facing ${spk}`);
         }

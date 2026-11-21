@@ -137,7 +137,7 @@ async function buildChibi(look, { low, anims = CHIBI_ANIMS, outline = true } = {
   }
   const h = c.metrics().height || 1.3;
   const two = hands?.kind || null;
-  let cur = 'idle', clip = 'idle';
+  let cur = '', clip = 'idle';           // '' until the first loop/play: the character starts on Chibi's own idle, which a two-hander swaps for w2_idle
   const pick = name => { const k = clipFor(name, two); return anims.includes(k) ? k : name; };
   return {
     obj: c.group, kind: 'chibi', h, mats, outlines, chibi: c, hands,

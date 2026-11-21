@@ -131,10 +131,11 @@ function registerTwoHandClips() {
  */
 const STAFF_CARRY = {
   idle: { armR: [-0.58, 0, -0.4], elbowR: -1.3, aim: [0.02, 0, -0.05] },
-  walk: { armR: [-0.4, 0, -0.05], elbowR: -1.05, aim: [0.1, 0, 0.8], swing: 0.12 },
-  run: { armR: [-0.5, 0, -0.05], elbowR: -1.2, aim: [-0.1, 0, 0.9], swing: 0.2 },
-  ready: { armR: [-0.5, 0, 0.0], elbowR: -1.05, aim: [-0.25, 0, 0.85] },
-  jump: { armR: [-0.6, 0, -0.05], elbowR: -1.0, aim: [-0.2, 0, 0.95] },
+  // (slanted ~33 degrees: the staff's head passes beside the far shoulder, not across the face)
+  walk: { armR: [-0.4, 0, 0.06], elbowR: -1.05, aim: [0.1, 0, 0.56], swing: 0.12 },
+  run: { armR: [-0.5, 0, 0.06], elbowR: -1.2, aim: [-0.1, 0, 0.62], swing: 0.2 },
+  ready: { armR: [-0.5, 0, 0.1], elbowR: -1.05, aim: [-0.25, 0, 0.6] },
+  jump: { armR: [-0.6, 0, 0.06], elbowR: -1.0, aim: [-0.2, 0, 0.66] },
   guard: { armR: [-0.95, 0, -0.15], elbowR: -1.0, aim: [-0.2, 0, 1.3] },
   block: { armR: [-0.95, 0, -0.15], elbowR: -1.0, aim: [-0.2, 0, 1.3] },
 };

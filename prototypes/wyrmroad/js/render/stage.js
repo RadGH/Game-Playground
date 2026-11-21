@@ -84,16 +84,17 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
   let focus = null, readyFlag = false, shown = 0, lineText = '', lineI = -1, mouthT = 0;
 
   /** Frame these actors (bodies from `y0k`×height up) into the clear band between the place label and the speech box. */
-  function frame(list, { tight = true, bias = null } = {}) {
+  function frame(list, { tight = true, bias = null, pad = 0.45 } = {}) {
     const { w, h } = view.size || { w: 16, h: 9 };
     const A = Math.max(0.3, (w || 16) / (h || 9)), vf = THREE.MathUtils.degToRad(shot.fov), tv = Math.tan(vf / 2);
     const top = Math.min(0.3, safeArea.top / (h || 1)), bot = 1 - Math.min(0.6, safeArea.bottom / (h || 1));
     const band = Math.max(0.3, bot - top), fc = (top + bot) / 2;
     let x0 = Infinity, x1 = -Infinity, y1 = 0, zs = 0, n = 0;
-    for (const a of list) { if (!a) continue; const p = a.e; x0 = Math.min(x0, p.x - 0.45); x1 = Math.max(x1, p.x + 0.45); y1 = Math.max(y1, (p.height || HERO_HEIGHT) + 0.18); zs += p.z; n++; }
+    for (const a of list) { if (!a) continue; const p = a.e; x0 = Math.min(x0, p.x - pad); x1 = Math.max(x1, p.x + pad); y1 = Math.max(y1, (p.height || HERO_HEIGHT) + 0.18); zs += p.z; n++; }
     if (!n) return;
-    const y0 = tight ? Math.max(0, y1 * 0.36) : -0.05;
-    const span = x1 - x0, cx = bias != null ? ease((x0 + x1) / 2, bias, 0.28) : (x0 + x1) / 2;
+    const y0 = tight === 'mid' ? y1 * 0.1 : tight ? Math.max(0, y1 * 0.36) : -0.05;
+    // leaning toward the speaker, but never so far that the one they talk to leaves the frame
+    const cx = bias != null ? ease((x0 + x1) / 2, bias, 0.2) : (x0 + x1) / 2, span = 2 * Math.max(cx - x0, x1 - cx);
     const Dv = (y1 - y0) / (band * 2 * tv), Dh = span / (2 * tv * A * 0.86);
     const D = THREE.MathUtils.clamp(Math.max(Dv, Dh), tight ? 3.4 : 5, 22);
     const hh = D * tv, pitch = 0.07, yc = (y0 + y1) / 2;
@@ -183,7 +184,9 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
         const narrow = (view.size?.w || 16) / (view.size?.h || 9) < 1.05;
         // where they will stand, not where they are mid-step: the shot is set once per line
         const at2 = a => (a?.goal ? { ...a, e: { ...a.e, x: a.goal.x, z: a.goal.z } } : a);
-        frame(camDir === 'two' || !narrow ? [at2(sa), at2(to)] : [at2(sa)], { tight: true, bias: (sa.goal || sa.e).x });
+        // a narrow phone: the speaker from the shins up with room either side (the one they talk to at the edge)
+        if (narrow && camDir !== 'two') frame([at2(sa)], { tight: 'mid', pad: 1.05 });
+        else frame([at2(sa), at2(to)], { tight: true, bias: (sa.goal || sa.e).x });
       }
     };
     reframe();
@@ -219,6 +222,7 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
     for (const a of who.values()) {
       const e = a.e; e.px = e.x; e.pz = e.z;
       if (!readyFlag || a.left) continue;
+      if (e.state === 'gone') { if (bodyReady(a)) e.state = 'idle'; else continue; }   // someone who joins mid-scene waits off stage until built
       if (a.delay > 0) { a.delay -= dt; continue; }
       if (a.goal) {
         const dx = a.goal.x - e.x, dz = a.goal.z - e.z, d = Math.hypot(dx, dz);
@@ -258,6 +262,8 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
   return {
     G, at,
     ready: (async () => { await view.setChapter(chId); })(),
+    /** Every body is built, the heroes have walked on and the lines are being acted (tests wait for this). */
+    get acting() { return readyFlag && !pending && G.t >= introUntil; },
     line, update,
     reveal(n) { shown = n; },
     safe({ top, bottom }) { if (top != null) safeArea.top = top; if (bottom != null) safeArea.bottom = bottom; if (readyFlag) (reframe || wideShot)(); },

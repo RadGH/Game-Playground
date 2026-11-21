@@ -462,6 +462,7 @@ function docks(C) {
       // a pier running on from the quay out into the harbour, with a boat moored alongside
       const px = x + w * 0.4, pz0 = QUAY_BACK + 0.4, pz1 = -24;
       box(near, px, -0.2, (pz0 + pz1) / 2, 2.4, 0.196, pz0 - pz1, '#5a4430');
+      for (let k = 1; k < 8; k++) box(near, px - 1.2 + k * 0.3, -0.006, (pz0 + pz1) / 2, 0.025, 0.004, pz0 - pz1, '#2e2216');   // plank seams along the pier
       for (let z = pz0 - 1.5; z > pz1; z -= 2.5) { cyl(near, px - 1.15, -2.4, z, 0.16, 2.6, '#3a2a1e', 6); cyl(near, px + 1.15, -2.4, z, 0.16, 2.6, '#3a2a1e', 6); }
       boat(C, px + 2.35, -17 - rand() * 3, rand(), 'row', Math.PI / 2);
       if (rand() < 0.75) boat(C, x + w * 0.85, -30 - rand() * 12, rand(), 'sail');

@@ -84,8 +84,12 @@ for (const [w, h, phone] of [[1280, 720, false], [390, 664, true]]) {
   ok(off1 < 3, `picked place 2 sits on its drawing (${off1.toFixed(1)} px)`);
   await page.locator('[data-actn="3"]').click(); await page.waitForTimeout(300);
   // spoilers: a road not walked shows no names (Act III on the hold + crown road: the free roads are unnamed)
-  const names = await page.evaluate(() => [...document.querySelectorAll('.wr-map-hit')].map(b => b.getAttribute('aria-label')));
-  ok(!names.some(n => /Halvenhold|Undermaw|Ashfall|Foundry|Bell Tower|Bellwater/.test(n)) && names.includes('Another road'), `roads not walked stay unnamed (${names.join(', ')})`);
+  const { names, hidden } = await page.evaluate(() => ({
+    names: [...document.querySelectorAll('.wr-map-hit')].map(b => b.getAttribute('aria-label').replace(/ \(locked\)$/, '')),
+    hidden: window.app.data.chapters.chapters.filter(c => String(c.path || '').startsWith('free')).map(c => c.name),   // the free roads: never walked here
+  }));
+  const leaked = names.filter(n => hidden.includes(n));
+  ok(!leaked.length && names.includes('Another road'), `roads not walked stay unnamed (${leaked.join(', ') || 'none named'})`);
   await ctx.close();
 }
 

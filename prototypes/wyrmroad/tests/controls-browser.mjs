@@ -85,7 +85,8 @@ async function startChapter(page, phone) {
   await page.waitForTimeout(900);
   await page.waitForTimeout(700); m0 = await moves(page); await page.keyboard.press('Space'); await page.waitForTimeout(400);
   ok((await page.evaluate(() => (window.app.recent || []).some(e => e.type === 'move' && e.anim === 'jump'))), 'Space jumps');
-  await page.waitForTimeout(900);   // land first: a dash starts from the ground
+  await page.waitForFunction(() => ['idle', 'walk'].includes(window.app.session.G.heroes[0].state) && window.app.session.G.heroes[0].y < 0.01, null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(300);   // land first: a dash starts from the ground
   a = await me(page); await page.keyboard.press('KeyD'); await page.waitForTimeout(60); await page.keyboard.press('KeyD'); await page.waitForTimeout(300);
   ok(await page.evaluate(() => (window.app.recent || []).some(e => e.kind === 'dash')), 'tapping D twice dashes');
   const kb = await page.evaluate(() => [...document.querySelectorAll('.wr-hp kbd')].map(k => k.textContent).filter(Boolean));

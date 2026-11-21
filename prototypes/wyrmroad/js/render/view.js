@@ -387,3 +387,4 @@ export function portraitSpec(data, id) {
   return def.body === 'creature' ? { creature: def.look } : { look: def.look };
 }
 export { CHIBI_ANIMS };
+export { renderItemIcon, itemIconUrl, itemIconHtml, paintItemIcons } from './item-icons.js';

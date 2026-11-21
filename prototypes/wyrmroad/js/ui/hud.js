@@ -187,7 +187,7 @@ export function createHud(app, session, partyIn, root) {
         case 'fight': goT = 0; goEl.hidden = true; break;
         case 'loot': {
           const h = G().heroes.find(x => x.pid === e.pid); if (!h || h.ctrl === 'bot') break;
-          toast(`${multi ? `<em>${esc(h.name)}</em> ` : ''}<b>${esc(itemName(data.items, e.item))}</b> <span>${esc(rarityName(data.items, e.item))}</span>`, rarityColor(data.items, e.item));
+          toast(`${app.render?.itemIconHtml(data, e.item, 28) || ''}${multi ? `<em>${esc(h.name)}</em> ` : ''}<b>${esc(itemName(data.items, e.item))}</b> <span>${esc(rarityName(data.items, e.item))}</span>`, rarityColor(data.items, e.item));
           break;
         }
         case 'gold': {

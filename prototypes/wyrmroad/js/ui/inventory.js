@@ -38,7 +38,7 @@ export function openInventory(app, h, { live = false, onChange = null } = {}) {
   const cellHtml = (it, attrs) => {
     const b = baseOf(data.items, it), ok = canUse(data.items, h.cls, it);
     const tint = b?.look ? Object.values(b.look)[0]?.color || '#999' : '#999';
-    return `<button type="button" class="wr-cell${sel?.uid === it.uid ? ' on' : ''}${ok ? '' : ' wr-cell-off'}" ${attrs} style="--rar:${rarityColor(data.items, it)};--tint:${tint}" aria-label="${esc(itemName(data.items, it))}">${icon(b?.slot || 'bag')}</button>`;
+    return `<button type="button" class="wr-cell${sel?.uid === it.uid ? ' on' : ''}${ok ? '' : ' wr-cell-off'}" ${attrs} style="--rar:${rarityColor(data.items, it)};--tint:${tint}" ${b ? `data-icon-base="${esc(b.id)}"` : ''} aria-label="${esc(itemName(data.items, it))}">${icon(b?.slot || 'bag')}</button>`;
   };
   function draw() {
     // slots
@@ -48,11 +48,14 @@ export function openInventory(app, h, { live = false, onChange = null } = {}) {
       el.className = `wr-slot${it ? ' full' : ''}${sel?.slot === s ? ' on' : ''}`;
       el.style.setProperty('--rar', it ? rarityColor(data.items, it) : 'transparent');
       el.innerHTML = `${icon(s)}<span><small>${SLOT_NAMES[s]}</small><b>${it ? esc(itemName(data.items, it)) : twoH ? 'Both hands on the weapon' : 'Empty'}</b></span>`;
+      // the drawn icon (from the worn model) replaces the slot glyph once it is ready
+      const ib = it && baseOf(data.items, it); if (ib) { el.dataset.iconBase = ib.id; el.dataset.iconPx = '36'; } else { delete el.dataset.iconBase; }
     });
     root.querySelector('.wr-doll-cls').textContent = `Level ${n(h.level)} ${CLASS_NAMES[h.cls]}`;
     root.querySelector('.wr-bag-count').textContent = `${n(h.bag.length)} of ${n(BAG_SIZE)}`;
     root.querySelector('.wr-inv-gold').textContent = n(h.gold);
     root.querySelector('.wr-bag').innerHTML = h.bag.map(it => cellHtml(it, `data-uid="${esc(it.uid)}"`)).join('') + Array.from({ length: Math.max(0, Math.min(6, BAG_SIZE - h.bag.length)) }, () => '<i class="wr-cell wr-cell-empty"></i>').join('');
+    app.render?.paintItemIcons(root, data);      // optional: no 3D view → the tinted slot glyphs stay
     sheet(); detail();
   }
   /** The stat sheet; with a bag item picked, what equipping it would change (green/red). */

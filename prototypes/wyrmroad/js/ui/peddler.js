@@ -48,7 +48,7 @@ export function openPeddler(app, h, { onChange = null } = {}) {
 
   const cell = (it, from) => {
     const b = baseOf(data.items, it), ok = canUse(data.items, h.cls, it);
-    return `<button type="button" class="wr-cell${sel?.uid === it.uid ? ' on' : ''}${ok ? '' : ' wr-cell-off'}" data-from="${from}" data-uid="${esc(it.uid)}" style="--rar:${rarityColor(data.items, it)};--tint:${b?.look ? Object.values(b.look)[0]?.color || '#999' : '#999'}" aria-label="${esc(itemName(data.items, it))}">${icon(b?.slot || 'bag')}${from === 'shop' ? `<small>${n(priceOf(data.items, it))}</small>` : ''}</button>`;
+    return `<button type="button" class="wr-cell${sel?.uid === it.uid ? ' on' : ''}${ok ? '' : ' wr-cell-off'}" data-from="${from}" data-uid="${esc(it.uid)}" style="--rar:${rarityColor(data.items, it)};--tint:${b?.look ? Object.values(b.look)[0]?.color || '#999' : '#999'}" ${b ? `data-icon-base="${esc(b.id)}"` : ''} aria-label="${esc(itemName(data.items, it))}">${icon(b?.slot || 'bag')}${from === 'shop' ? `<small>${n(priceOf(data.items, it))}</small>` : ''}</button>`;
   };
   function draw() {
     const stock = h.shop.stock, it = sel && (sel.from === 'shop' ? stock : h.bag).find(x => x.uid === sel.uid);
@@ -69,6 +69,7 @@ export function openPeddler(app, h, { onChange = null } = {}) {
           ? `<button type="button" class="wr-btn wr-primary" data-act="buy" ${can ? 'disabled' : ''}>${icon('gold')}<span>Buy for ${n(price)} gold</span></button>${can ? `<p class="wr-why">${esc(can)}</p>` : ''}`
           : `<button type="button" class="wr-btn" data-act="sell">${icon('gold')}<span>Sell for ${n(price)} gold</span></button>`}</div>`
         : '<p class="wr-dim wr-shop-hint">Pick something from the wares or your bag to see it beside what you wear.</p>'}</div>`;
+    app.render?.paintItemIcons(root, data);      // optional: no 3D view → the tinted slot glyphs stay
   }
   root.addEventListener('click', e => {
     const c = e.target.closest('[data-uid]');

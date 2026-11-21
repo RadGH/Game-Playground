@@ -66,9 +66,14 @@ view.update(G, alpha, dtReal)       // every animation frame: syncs actors/props
 view.handle(events)                 // fx + one-shot clips + damage numbers for this frame's events
 view.project(x, y, z) → { x, y, visible }   // world → CSS px in the canvas (HUD pins, off-screen arrows)
 view.resize(); view.dispose()
-view.scenic(on)                     // story scenes: slow pan over the current chapter, no actors
+view.scenic(on)                     // map/creator backdrops: slow pan over the current chapter, no actors
+view.setShot({ pos, target, fov } | null)   // a directed camera (story stage, review pages); null gives it back
+const st = createStage(view, { data, scene, chapter, where, heroes })   // story scenes acted in the street (stage.js):
+st.line(i); st.reveal(n); st.safe({ top, bottom }); st.wide(); st.update(dt); st.dispose()   // directions: top of js/ui/story.js
 const p = await createPreview(canvas);  p.setLook(look, cls); p.setAnim('idle' | 'cheer' | …); p.spin(on)
 const url = await renderPortrait({ look } | { creature }, { size: 128 })   // portrait drawn from the 3D model
+// hands.js: two-handers held in both hands in every clip (left-hand reach + w2_ strikes + w2s_ staff carries) and
+// WEAPON_LENGTH (least drawn length per weapon kind, also used by item icons); actors.js bodyShape: form decides the chest
 ```
 
 ## Save (UI helper — `js/save.js`)

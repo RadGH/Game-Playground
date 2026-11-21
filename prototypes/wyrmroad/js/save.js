@@ -39,7 +39,7 @@ export function fixHero(data, h) {
     id: h.id || uid(), name: String(h.name || C.name).slice(0, 16), cls: h.cls, look: h.look && typeof h.look === 'object' ? h.look : {},
     level: 1, xp: Math.max(0, +h.xp || 0), gold: Math.max(0, Math.round(+h.gold || 0)),
     gear: {}, bag: Array.isArray(h.bag) ? h.bag.filter(okItem) : [],
-    spells: Array.isArray(h.spells) && h.spells.length === 2 ? h.spells.map(s => (C.spells.includes(s) ? s : null)) : C.spells.slice(0, 2),
+    spells: Array.isArray(h.spells) && h.spells.length === 2 ? h.spells.map(s => data.classes.renamed?.[s] || s).map(s => (C.spells.includes(s) ? s : null)) : C.spells.slice(0, 2),
     story: { reached: Math.max(0, Math.min(5, +h.story?.reached || 0)), done: Array.isArray(h.story?.done) ? [...new Set(h.story.done)] : [],
       ending: ['free', 'hold'].includes(h.story?.ending) ? h.story.ending : null },
     playTime: Math.max(0, +h.playTime || 0), best: h.best && typeof h.best === 'object' ? { ...h.best } : {},

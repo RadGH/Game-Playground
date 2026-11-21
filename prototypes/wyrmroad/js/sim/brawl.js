@@ -279,7 +279,7 @@ function startDash(G, h) {
     const from = h.x, to = clampViewX(G, h.x + h.dir * K.dist);
     h.x = to; h.invT = Math.max(h.invT, K.safe); h.dashT = 0.12;
     G.events.push({ type: 'kit', id: h.id, pid: h.pid, move: K.id, kind: K.kind, from, to, z: h.z });
-    G.events.push({ type: 'move', id: h.id, anim: 'castPoint', kind: 'dash', dur: 0.2 });
+    G.events.push({ type: 'move', id: h.id, anim: 'castPoint', kind: 'teleport', dur: 0.2 });
     if (K.dmg) addZone(G, h, { x: from, z: h.z, r: K.r, delay: 0, def: { dmg: K.dmg, kb: 4, stun: 0.5 }, pw: h.stats.spell + h.stats.power * 0.5 });
     return;
   }

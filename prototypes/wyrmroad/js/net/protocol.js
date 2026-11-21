@@ -84,7 +84,8 @@ export function cleanHero(data, h) {
     const c = cleanItem(data.items, it, slot, h.cls); if (!c) return { error: 'An item in your gear is not valid.' };
     gear[slot] = c;
   }
-  const spells = Array.isArray(h.spells) ? h.spells : C.spells.slice(0, 2);
+  // a save from before a spell was replaced carries its old id (classes.json renamed: war_shout → iron_gale)
+  const spells = (Array.isArray(h.spells) ? h.spells : C.spells.slice(0, 2)).map(s => (typeof s === 'string' && Object.hasOwn(data.classes.renamed || {}, s) ? data.classes.renamed[s] : s));
   if (spells.length < 1 || spells.length > 2 || new Set(spells).size !== spells.length) return { error: 'Carry one or two different spells.' };
   for (const s of spells) {
     if (typeof s !== 'string' || !C.spells.includes(s)) return { error: 'A spell does not belong to this class.' };

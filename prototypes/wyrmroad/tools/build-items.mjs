@@ -45,7 +45,7 @@ const SETS = [
     warden: { weapon: ['Crown Sceptre', 'g5_crownsceptre', '#c6e05a'], offhand: ['Sun Scutcheon', 'g5_scutcheon', '#3e4a22', 'sun'], head: ['Plate Helm', 'plate_helm'], chest: ['Order Surcoat', 'surcoat'], legs: ['Order Chausses', 'g5_mail_chausses'], feet: ['Order Splints', 'g5_mail_splints'] },
   } },
   { ch: 4, set: 'Wyrmscale', pal: ['#4a5a68', '#e0b040'], cls: {
-    vanguard: { weapon: ['Spinebreaker Maul', 'g5_stonemaul', '#7a8a96'], head: ['Wyrm Helm', 'dragon_helm'], chest: ['Scale Plate', 'scale_plate'], legs: ['Scale Greaves', 'greaves'], feet: ['Clawed Sabatons', 'g5_plate_sabatons'] },
+    vanguard: { weapon: ['Spinebreaker Hammer', 'g5_stonemaul', '#7a8a96'], head: ['Wyrm Helm', 'dragon_helm'], chest: ['Scale Plate', 'scale_plate'], legs: ['Scale Greaves', 'greaves'], feet: ['Clawed Sabatons', 'g5_plate_sabatons'] },
     duelist: { weapon: ['Fang Kris', 'g5_kris', '#e0e8f0'], offhand: ['Fang Kris Twin', 'g5_kris', '#d0d8e0'], head: ['Scale Mask', 'war_helm'], chest: ['Scaled Doublet', 'doublet'], legs: ['Scaled Chaps', 'g5_leather_chaps'], feet: ['Ridge Boots', 'g5_leather_cuffboots'] },
     arcanist: { weapon: ['Horn Staff', 'g5_staff_horn', '#e0d0a0'], head: ['Horned Circlet', 'circlet'], chest: ['Smoke Vestment', 'g5_cloth_vestment'], legs: ['Ash Pleats', 'g5_cloth_pleats'], feet: ['Ash Curltoes', 'g5_cloth_curltoes'] },
     warden: { weapon: ['Spine Mallet', 'g5_mallet', '#8a96a2'], offhand: ['Scale Pavise', 'g5_pavise', '#4a5a68'], head: ['Crested Helm', 'horned_helm'], chest: ['Scale Hauberk', 'g5_mail_hauberk'], legs: ['Scale Chausses', 'g5_mail_chausses'], feet: ['Scale Splints', 'g5_mail_splints'] },

@@ -1,0 +1,4 @@
+/* Render demo page: the canvas fills the window; a small readout in the corner. */
+html, body { margin: 0; height: 100%; background: #101418; overflow: hidden; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#info { position: fixed; left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 6px; background: rgba(10, 12, 16, 0.6); color: #e8e0d0; font: 12px/1.4 system-ui, sans-serif; pointer-events: none; }

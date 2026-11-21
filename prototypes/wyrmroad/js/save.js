@@ -45,7 +45,7 @@ export function fixHero(data, h) {
     playTime: Math.max(0, +h.playTime || 0), best: h.best && typeof h.best === 'object' ? { ...h.best } : {},
     shop: { turn: +h.shop?.turn || 0, stock: Array.isArray(h.shop?.stock) ? h.shop.stock.filter(okItem) : [] }, created: +h.created || 0,
   };
-  out.level = Math.max(levelFor(data.classes, out.xp), Math.min(12, +h.level || 1));
+  out.level = Math.max(levelFor(data.classes, out.xp), Math.min(data.classes.levels.length, +h.level || 1));
   for (const s of SLOTS) if (okItem(h.gear?.[s])) out.gear[s] = h.gear[s];
   // heroes made before 2026-11-20's fix kept their skin only in skin.color, which the 3D body never read
   if (out.look.skin?.color && out.look.body && !out.look.body.skin) out.look.body.skin = out.look.skin.color;

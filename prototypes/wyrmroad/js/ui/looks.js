@@ -79,7 +79,7 @@ export function companionFor(data, lead, chIndex, seed = 7) {
   const cls = order.find(c => c !== lead.cls) || 'warden';
   const gear = starterGear(data.items, cls);
   for (const slot of ['head', 'chest', 'legs', 'feet']) {
-    const it = rollItem(data.items, { chapter: chIndex, cls, rand, slot, upTo: true });
+    const it = rollItem(data.items, { chapter: data.chapters.chapters[chIndex]?.tier ?? chIndex, cls, rand, slot, upTo: true });
     if (it) gear[slot] = { ...it, rarity: 'common', bonus: [] };
   }
   const C = data.classes.classes[cls], unlocked = C.spells.filter(s => data.classes.spells[s].level <= lead.level);

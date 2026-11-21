@@ -18,7 +18,7 @@
 // through or block; heroes turn between combo hits; each class has dash/block upgrades by level (classes.json `kit`).
 import { rng } from './rng.js';
 import { heroStats, rollItem, levelFor } from './items.js';
-import { thinkFoe } from './foes.js';
+import { thinkFoe, bossPhaseCheck } from './foes.js';
 import { stageStep, stageStart, bossArrives } from './stage.js';
 import { botInput } from './bots.js';
 import { stepBig, isBig, skyStep } from './big.js';
@@ -916,7 +916,7 @@ function stepFoe(G, f, dt) {
   if (f.hs > 0) { f.hs -= dt; return; }
   if (f.state === 'calm' || f.state === 'dead') { f.vx *= 0.9; return; }
   if (isBig(f.def)) return stepBig(G, f, dt);
-  if (f.boss && f.team === 1) bossHazards(G, f, dt);
+  if (f.boss && f.team === 1) { bossHazards(G, f, dt); if (f.state !== 'enter') bossPhaseCheck(G, f); }
   switch (f.state) {
     case 'rise': f.riseT -= dt; f.anim = 'idle'; if (f.riseT <= 0) { f.state = 'idle'; f.st = 0; f.invT = 0; } return;
     case 'enter': {   // walk in from the screen edge

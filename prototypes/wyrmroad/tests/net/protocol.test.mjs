@@ -40,7 +40,7 @@ test('a real hero passes: starter kit, rolled loot of every rarity, the spells i
 test('junk heroes are refused, each with a reason the screen can show', () => {
   const ok = heroOf('vanguard', 'Ann');
   const bad = [
-    null, [], { ...ok, cls: 'wizard' }, { ...ok, cls: '__proto__' }, { ...ok, level: 0 }, { ...ok, level: 13 }, { ...ok, level: 2.5 },
+    null, [], { ...ok, cls: 'wizard' }, { ...ok, cls: '__proto__' }, { ...ok, level: 0 }, { ...ok, level: 21 }, { ...ok, level: 2.5 },
     { ...ok, gear: { weapon: { uid: 'x', base: 'no_such_item', rarity: 'common', bonus: [] } } },
     { ...ok, gear: { head: { ...ok.gear.weapon } } },                                                       // a sword on the head
     { ...ok, gear: { weapon: { ...starterGear(data.items, 'duelist').weapon } } },                           // another class's weapon
@@ -57,7 +57,7 @@ test('junk heroes are refused, each with a reason the screen can show', () => {
   // odd but harmless fields are cleaned, not refused
   const r = cleanHero(data, { ...ok, name: '', xp: 1e12, look: { hair: { id: 'x'.repeat(80), color: '#fff' }, 'bad key': 1, deep: { a: { b: 1 } } }, story: { reached: 99 } });
   assert.ok(!r.error); assert.equal(r.name, 'Vanguard'); assert.equal(r.xp, data.classes.levels[2] - 1, 'xp kept inside the level');
-  assert.equal(r.reached, 5); assert.deepEqual(r.look, { hair: { color: '#fff' }, deep: {} });
+  assert.equal(r.reached, data.chapters.chapters.length - 1); assert.deepEqual(r.look, { hair: { color: '#fff' }, deep: {} });
 });
 
 test('inputs: packed small, presses survive being used together', () => {

@@ -169,7 +169,7 @@ function artFork(m) {
   const ends = m.act === 3 ? m.roads.map(r => { const last = r.pts.at(-1), id = { 'free.bond': 'friend', 'free.seal': 'song', 'hold.crown': 'crown', 'hold.break': 'unbound' }[r.key], got = m.endings.includes(id);
     return `<g class="wr-map-end${got ? ' got' : ''}" transform="translate(${last[0] + 70} ${last[1]})"><path d="M0-11 3.2-3.4 11-3.4 4.8 1.6 7 9.4 0 4.6-7 9.4-4.8 1.6-11-3.4-3.2-3.4z"/></g>`; }).join('') : '';
   return `<rect width="${W}" height="${H}" fill="url(#${a2 ? 'wrSky2' : 'wrSky3'})"/>${STARS(a2 ? 30 : 18, a2 ? 150 : 110)}
-    ${a2 ? '<circle cx="880" cy="70" r="26" fill="#cfe0f0" opacity=".55"/>' : '<circle cx="880" cy="66" r="30" fill="#f0a060" opacity=".35"/>'}
+    ${a2 ? '<circle cx="955" cy="46" r="22" fill="#cfe0f0" opacity=".55"/>' : '<circle cx="455" cy="34" r="24" fill="#f0a060" opacity=".35"/>'}
     ${land}${roads}${ends}`;
 }
 function nodesSvg(m, sel) {

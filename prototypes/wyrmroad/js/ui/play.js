@@ -45,7 +45,7 @@ export function playScreen(app, opts = {}) {
   const found = {};                 // pid → items found this run
 
   // a touch player, or one player on a touch screen
-  const touchSlot = party.find(s => s.device === 'touch') || (party.length && party.filter(s => !s.bot).length === 1 && party[0].device === 'solo' && matchMedia('(pointer: coarse)').matches ? party[0] : null);
+  const touchSlot = party.find(s => s.device === 'touch') || (party.length && party.filter(s => !s.bot).length === 1 && matchMedia('(pointer: coarse)').matches ? party.find(s => s.device === 'solo' && !s.bot) || null : null);
   app.ui.innerHTML = `<section class="wr-play${touchSlot ? ' wr-touch-on' : ''}${party.filter(s => !s.bot).length > 2 ? ' wr-play-many' : ''}">
     <div class="wr-hud-top"><div class="wr-panels"></div><button type="button" class="wr-icon-btn wr-pause-btn" data-act="pause" aria-label="Menu">${icon('menu')}</button></div>
     <div class="wr-hud-info"></div>

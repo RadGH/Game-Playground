@@ -299,3 +299,15 @@ test('the step cost: 4 heroes and 14 foes', () => {
   console.log(`   one step with 4 heroes + ~14 foes: ${ms.toFixed(3)} ms (budget at 60 steps/s: 16.7 ms)`);
   assert.ok(ms < 2, `${ms} ms`);
 });
+
+test('a guest who said Ready in the room stays ready: the host\'s Start goes straight on (repro: the room never started)', () => {
+  const env = setup();
+  const a = env.client('Ann'), b = env.client('Ben');
+  a.send({ t: 'create' }); b.send({ t: 'join', code: a.room.code });
+  assert.equal(a.room.seats.length, 2, "the host's list shows the guest at once");
+  a.send({ t: 'me', hero: heroOf('vanguard', 'Ann') }); b.send({ t: 'me', hero: heroOf('arcanist', 'Ben') });
+  b.send({ t: 'ready', on: true });
+  assert.ok(a.room.seats.find(s => s.name === 'Ben').ready, 'the host sees Ben ready');
+  a.send({ t: 'start' });
+  assert.equal(env.room(a.room.code).phase, 'intro', 'no second ready check when everyone is ready');
+});

@@ -24,7 +24,9 @@ export function createTouchControls(host, reader) {
   const R = () => Math.max(36, stick.clientWidth * 0.36);
 
   function resetAll() { stickId = null; st.mx = 0; st.mz = 0; knob.style.transform = ''; blockIds.clear(); st.block = false; el.querySelectorAll('.wr-tb.on').forEach(b => b.classList.remove('on')); }
-  el.addEventListener('touchstart', e => { if (e.touches.length === e.changedTouches.length) resetAll(); }, { passive: true });
+  // a fresh touch (the first finger of a new gesture) clears what iOS forgot — on pointerdown in the capture phase, so it
+  // runs BEFORE the stick takes this pointer (touchstart fires after pointerdown and wiped the stick's own finger)
+  el.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && e.isPrimary) resetAll(); }, { capture: true });
 
   stick.addEventListener('pointerdown', e => {
     e.preventDefault(); try { stick.setPointerCapture(e.pointerId); } catch { /* a pointer the browser no longer tracks */ }

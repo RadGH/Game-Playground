@@ -188,3 +188,13 @@
 /* the room's Start / Ready button stays in reach while the list scrolls (phones) */
 .wo-room .wo-go { position: sticky; bottom: 0; z-index: 2; padding: 10px 0 12px; background: linear-gradient(180deg, transparent, rgba(10, 14, 24, .92) 30%); }
 @media (min-width: 760px) { .wo-room .wo-go { position: static; background: none; padding: 0; } }
+/* the room title: the code is what a player must read — the word "Room" steps back, the code never cuts off */
+.wo-h-code { display: flex; align-items: baseline; gap: 10px; min-width: 0; overflow: visible; }
+.wo-h-code small { font-size: 1rem; color: var(--wo-dim); }
+.wo-h-code .wo-code { font-size: 1.7rem; white-space: nowrap; }
+@media (max-width: 480px) {
+  .wo-h-code { flex-direction: column; gap: 0; line-height: 1.05; }
+  .wo-h-code small { font-size: .8rem; }
+  .wo-bar .wo-dot-text { display: none; }
+  .wo-bar .wo-dot { padding: 8px; }
+}

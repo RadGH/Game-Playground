@@ -237,7 +237,7 @@ function createOnline(ctx0) {
 
   const head = (title, { backLabel = 'Back', code = '' } = {}) => `<header class="wo-bar">
       <button type="button" class="wr-btn wr-small wo-back" data-back>${icon('back')}<span>${esc(backLabel)}</span>${kbd('back')}</button>
-      <h1>${esc(title)}${code ? ` <b class="wo-code">${esc(code)}</b>` : ''}</h1>
+      <h1${code ? ' class="wo-h-code"' : ''}>${code ? `<small>${esc(title)}</small> <b class="wo-code">${esc(code)}</b>` : esc(title)}</h1>
       <span class="wo-dot" role="status" aria-label="Connection"><i></i><span class="wo-dot-text"></span></span>
     </header>`;
   function drawDot() {
@@ -448,7 +448,11 @@ function createOnline(ctx0) {
       why.textContent = waiting.length ? `Starting in ${whole(r.left ?? 0)} s — waiting for ${waiting.map(s => s.name).join(', ')}.` : 'Everyone is ready.';
       tickCountdown();
     } else if (r.phase === 'play') { setGo('Chapter under way', false); why.textContent = mine?.hero ? 'Your hero walks in at the start of the next fight.' : 'Bring a hero to join in.'; }
-    else if (hostMe) { setGo('Start the chapter', !!mine?.hero && !!r.pick); why.textContent = !mine?.hero ? 'Choose your hero first.' : 'Everyone gets 25 seconds to say they\'re ready.'; }
+    else if (hostMe) {
+      const notReady = r.seats.filter(s => s.pid !== r.you && !s.away && s.hero && !s.ready);
+      setGo('Start the chapter', !!mine?.hero && !!r.pick);
+      why.textContent = !mine?.hero ? 'Choose your hero first.' : notReady.length ? `${notReady.map(s => s.name).join(', ')} ${notReady.length > 1 ? 'aren\'t' : 'isn\'t'} ready yet — Start gives everyone 25 seconds.` : r.seats.length > 1 ? 'Everyone is ready.' : 'Start alone, or share the code first.';
+    }
     else { setGo(mine?.ready ? 'Not ready' : 'Ready', !!mine?.hero); why.textContent = 'The host picks the chapter and starts it.'; }
     drawDot();
   }

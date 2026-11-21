@@ -125,9 +125,11 @@ export function createRoom({ code, now = () => Date.now(), seed = 1, data, T, lo
         if (!isHost || phase !== 'lobby') return;
         keepPickValid();
         if (!seat.hero) return send(seat, { t: 'err', code: 'hero', msg: 'Bring a hero first.' });
-        phase = 'ready'; until = now() + READY_MS; for (const s of seats) s.ready = s === seat;
+        // whoever already said Ready in the room stays ready: everyone ready → straight on; else a 25 s ready check
+        phase = 'ready'; until = now() + READY_MS; seat.ready = true;
         log('room.ready', { code, chapter: pick });
-        return announce();
+        announce();
+        return checkReady();
       }
       case 'ready': {
         if (phase === 'ready' || phase === 'lobby') { seat.ready = msg.on && !!seat.hero; announce(); return checkReady(); }

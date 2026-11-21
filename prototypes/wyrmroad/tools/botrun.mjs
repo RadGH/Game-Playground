@@ -1,18 +1,20 @@
 #!/usr/bin/env node
 // Bots play chapters start to finish: node tools/botrun.mjs [chapter|all] [heroes=1] [seed=1]
 // Prints won/lost, time, kills, lives left and levels — read before changing strength.
+// Bots wear the PREVIOUS chapter's designed set at Fine (what a player arriving there plausibly has; gear: 'starter' for
+// the bare starting kit) — round 2 made enemies tougher, and bots never pick up loot.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { createBrawl, step } from '../js/sim/brawl.js';
-import { starterGear } from '../js/sim/items.js';
+import { starterGear, chapterGear } from '../js/sim/items.js';
 const D = resolve(dirname(fileURLToPath(import.meta.url)), '../data');
 export const loadData = () => Object.fromEntries(['classes', 'enemies', 'chapters', 'items', 'story'].map(k => [k, JSON.parse(readFileSync(`${D}/${k}.json`, 'utf8'))]));
 export const loadT = () => { const t = JSON.parse(readFileSync(`${D}/tuning.json`, 'utf8')); return Object.fromEntries(Object.entries(t).filter(([k]) => !k.startsWith('_')).map(([k, v]) => [k, v.value])); };
-export function play({ data, T, chapter, n = 1, seed = 1, level, maxT = 900 }) {
+export function play({ data, T, chapter, n = 1, seed = 1, level, maxT = 900, gear = 'fair' }) {
   const ch = data.chapters.chapters.find(c => c.id === chapter);
   const classes = ['vanguard', 'arcanist', 'duelist', 'warden'];
-  const heroes = Array.from({ length: n }, (_, i) => ({ pid: 'p' + i, cls: classes[i % 4], level: level ?? ch.level, xp: data.classes.levels[(level ?? ch.level) - 1], gear: starterGear(data.items, classes[i % 4]), ctrl: 'bot' }));
+  const heroes = Array.from({ length: n }, (_, i) => ({ pid: 'p' + i, cls: classes[i % 4], level: level ?? ch.level, xp: data.classes.levels[(level ?? ch.level) - 1], gear: gear === 'starter' ? starterGear(data.items, classes[i % 4]) : chapterGear(data.items, classes[i % 4], Math.max(0, data.chapters.chapters.indexOf(ch) - 1)), ctrl: 'bot' }));
   const G = createBrawl({ data, T, chapter, heroes, seed });
   const counts = {}; let bossAt = null; const bossTimes = [];
   while (!G.over && G.t < maxT) { step(G, {}); for (const e of G.events) { counts[e.type] = (counts[e.type] || 0) + 1; if (e.type === 'boss') bossAt = G.t; if (e.type === 'sectionClear' && bossAt != null) { bossTimes.push(Math.round(G.t - bossAt)); bossAt = null; } } }

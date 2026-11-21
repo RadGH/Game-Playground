@@ -75,7 +75,8 @@ export function thinkFoe(G, f, dt) {
       if (G.rand() < 0.01) ai.strafe = -ai.strafe;
       speed *= 0.6;
     }
-    if (D.ai === 'charger' || D.ai === 'lunger') { if (adx < 2.2 && !ai.token && !free) wantX = t.x - sgn(dx) * 4; }
+    // chargers and lungers without a turn back off to where their leap starts (not short of it: they hovered at the edge)
+    if (D.ai === 'charger' || D.ai === 'lunger') { const lo = Math.max(2.2, D.moves.find(m => m.range)?.range[0] || 0); if (adx < lo + 0.2 && !ai.token && !free) wantX = t.x - sgn(dx) * (lo + 1); }
   }
   const mx = wantX - f.x, mz = wantZ - f.z;
   f.vx = Math.abs(mx) > 0.15 ? sgn(mx) * speed : 0;

@@ -1,6 +1,6 @@
 // Stop-and-go: the road scrolls on until the lead hero reaches a section's fight; the screen locks there until every
 // wave (and the boss) is beaten, then GO points on. Pure — called once per step from brawl.js.
-import { addCrate, spawnFoe, alive, viewHalf } from './brawl.js';
+import { addCrate, spawnFoe, alive, viewHalf, heroCount } from './brawl.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -58,8 +58,23 @@ function startFight(G, sec) {
   if (sec.waves.length) spawnWave(G, sec, G.waveI++);
 }
 
+/**
+ * A wave as the chapter lists it, grown for co-op: every hero after the first adds T.coopFoes × the wave's size more
+ * enemies (taken from the same list, in order), never past T.maxFoes on screen at once.
+ */
+export function waveFor(G, wave) {
+  const n = heroCount(G), extra = Math.round(wave.length * G.T.coopFoes * (n - 1));
+  const room = Math.max(wave.length, G.T.maxFoes - G.foes.filter(f => f.team === 1 && f.state !== 'dead').length);
+  const out = [...wave];
+  for (let k = 0; k < extra && out.length < room; k++) {
+    const [type, side] = wave[k % wave.length].split('@');
+    out.push(`${type}@${side === 'l' ? 'r' : side === 'r' ? 'l' : (k % 2 ? 'l' : 'r')}`);   // the extras come from the other side
+  }
+  return out;
+}
+
 function spawnWave(G, sec, i) {
-  const wave = sec.waves[i]; G.waveTime = 0;
+  const wave = waveFor(G, sec.waves[i]); G.waveTime = 0;
   const half = G.T.viewWidth / 2;
   wave.forEach((spec, k) => {
     const [type, side] = spec.split('@');

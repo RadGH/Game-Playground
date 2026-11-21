@@ -209,10 +209,32 @@ kbd:empty { display: none; }
 .wr-map-hit-cart { width: 56px; height: 48px; }
 .wr-map-node .wr-map-disc { fill: #2a2f3c; stroke: #e3cf9b; stroke-width: 3; }
 .wr-map-node .wr-map-glyph { stroke: #f4e2b8; }
-.wr-map-node.done .wr-map-disc { fill: #3a3424; stroke: #f0c060; }
-.wr-map-node.locked .wr-map-disc { fill: #22252c; stroke: #6a6a6a; }
-.wr-map-node.locked .wr-map-glyph { stroke: #9a9a9a; }
+.wr-map-node.st-done .wr-map-disc { fill: #3a3424; stroke: #f0c060; }
+.wr-map-node.st-locked .wr-map-disc { fill: #22252c; stroke: #6a6a6a; }
+.wr-map-node.st-locked .wr-map-glyph { stroke: #9a9a9a; }
+.wr-map-node.st-walked .wr-map-disc { fill: #262a33; stroke: var(--ink); stroke-dasharray: 5 4; opacity: .85; }
+.wr-map-node.st-walked .wr-map-glyph { stroke: #c8c0ac; }
+.wr-map-node.st-unknown .wr-map-disc { fill: #1c1f26; stroke: #7a7a7a; stroke-dasharray: 3 4; }
+.wr-map-node.st-unknown .wr-map-glyph { stroke: #8a8a8a; }
+.wr-map-node.final:not(.st-unknown) .wr-map-disc { stroke-width: 4; }
 .wr-map-node.sel .wr-map-disc { stroke: #ffd27a; stroke-width: 4; }
+.wr-map-end path { fill: none; stroke: #8a8070; stroke-width: 2; stroke-linejoin: round; }
+.wr-map-end.got path { fill: #f2c14e; stroke: #6a4a10; }
+.wr-map-hit-other:not(.on) span { display: none; }
+/* the act tabs (Acts I–III) and the endings found, on their own row under the bar (rule 14: never in the top bar) */
+.wr-act-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.wr-act-tabs { display: flex; gap: 6px; }
+.wr-act-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-height: 48px; padding: 6px 14px; border-radius: 12px; border: 1px solid #3a465c; border-bottom: 3px solid transparent; background: #1a2130; color: var(--ink); cursor: pointer; text-align: left; }
+.wr-act-tab b { font: 700 16px var(--head); }
+.wr-act-tab small { color: var(--ink2); font-size: 12px; white-space: nowrap; }
+.wr-act-tab.on { background: #2a3246; border-bottom-color: var(--amber); }
+.wr-act-tab.on b { color: var(--amber2); }
+.wr-act-dim small { font-style: italic; }
+.wr-endings-found { display: flex; align-items: center; gap: 8px; margin-left: auto; color: var(--ink2); font-size: 15px; }
+.wr-endings-found b { color: var(--amber2); }
+.wr-endings-found .ic { width: 18px; height: 18px; color: var(--amber2); }
+.wr-road-other { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 10px; background: #1b2030; border: 1px dashed var(--edge2); color: #ddd2bd; font-size: 14px; }
+.wr-road-other .ic { width: 18px; height: 18px; flex: none; }
 .wr-map-halo { fill: rgba(255, 210, 122, .16); stroke: rgba(255, 210, 122, .55); stroke-width: 2; animation: wr-halo 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes wr-halo { 50% { transform: scale(1.12); opacity: .6; } }
 .wr-map-check circle { fill: #3e8a3a; stroke: #1a2a18; stroke-width: 2; }
@@ -684,6 +706,11 @@ kbd:empty { display: none; }
 @media (max-width: 560px) {
   .wr-bar h2 { font-size: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .wr-map-hit:not(.on):not(.wr-map-hit-cart) span { display: none; }
+  .wr-act-row { gap: 6px; }
+  .wr-act-tabs { flex: 1 1 100%; }
+  .wr-act-tab { flex: 1; min-width: 0; padding: 5px 8px; }
+  .wr-act-tab small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .wr-endings-found { margin-left: 0; font-size: 14px; }
   .wr-map-hit span { top: auto; bottom: calc(100% - 6px); }
 }
 @media (max-width: 560px) {

@@ -23,7 +23,13 @@
 //                            (default: everyone looks at the speaker, the speaker at who they talk to)
 //     "mood": "angry",       the face: neutral happy sad angry surprised afraid
 //     "cam": "wide",         the camera: "speaker" (default), "two" (speaker + who they face), "wide" (everyone),
-//                            "sky" (low, looking up to the wyrm on the horizon), or a speaker id
+//                            "sky" (low, looking up to the wyrm on the horizon), "deep" (low, down into the dark behind
+//                            the street — the Undermaw), "low" (the speaker from below, heroic), "pullback" (everyone,
+//                            then slowly far back and up — endings), "orbit" (keeps drifting round), or a speaker id
+//     "fx": "bell",          a story moment at `who` (one or a list): bell (rings at the street's Great Bell if it has
+//                            one), lanternBreak (the lantern on the hero's belt shatters), rise, roar, fire / greenfire
+//                            (a breath line across the stage), dawn (a warm sun climbs behind the stage and stays),
+//                            flash, quake, heal, crown, chains, calm
 //     "enter": "left",       which side someone not on stage yet walks in from
 //     "exit": true,          walk off after this line (same as "to": "off")
 //     "wait": 0.6 }          seconds before this direction starts
@@ -32,6 +38,12 @@
 //
 // A line with no direction: the speaker steps toward who they talk to and gestures (talk; point on "!", shrug on a
 // hero's "?", a shake of the head on "No…"/"Stop…"), the listeners turn to them, and the camera frames them.
+// GIANTS (js/render/stage.js GIANTS) stand behind the street facing it when the scene's cast or a direction names
+// them: Ossmara (not on her own back or inside the lantern), the Lantern's voice as its flame ghost (inside the lantern,
+// on the break road), the Undermaw (on the pit floor). Elsewhere they are voices: Ossmara's lines use the sky shot, the
+// Undermaw's the deep shot, and the Lantern's voice is the lantern on the lead hero's belt, glowing on its lines. A
+// giant's `anim` may also be rise (up out of the water/ground: it starts sunk), sleep (lies down into the land), fly
+// (up and away), roar.
 // A scene may also say WHERE it is staged: "stage": "docks" (any street theme in js/render/themes.js — also one that is
 // not this chapter's) or { "theme": "docks", "at": 60, "z": 0 } (metres along that street). Default: the chapter's
 // street, at its start for an intro and at its end (where its boss fell) for an outro or an ending. "cast" lists who is

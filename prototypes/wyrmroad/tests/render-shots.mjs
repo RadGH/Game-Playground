@@ -29,6 +29,11 @@ const ACTS = JSON.parse((await import('node:fs')).readFileSync(new URL('../data/
 const BIG = Object.entries(JSON.parse((await import('node:fs')).readFileSync(new URL('../data/enemies.json', import.meta.url))).bosses).filter(([, d]) => d.render?.big).map(([id]) => id);
 // [scene, chapter, lines to show (0-based)]
 const STORY = [['ch1_intro', 'millbrook', [0, 2, 3]], ['ch1_outro', 'millbrook', [0, 3]], ['ch3_outro', 'saltmere', [0, 3]], ['ch4_intro', 'greyspire', [1, 3]], ['ch5_outro', 'spine', [0]], ['end_free', 'crownhollow', [0]]];
+// Acts II/III: the big moments (Ossmara rising at Bellwater, the lantern breaking, the Bell, the four endings) and the
+// lantern's voice, the flame ghost, a giant on a street — `--part story-acts`
+const STORY_ACTS = [['bw_boss', 'bellwater', [1]], ['bw_bond', 'bellwater', [1, 3]], ['kiln_break', 'kiln', [0, 4]], ['bt_outro', 'belltower', [0, 4, 5]],
+  ['um_outro', 'undermaw', [1, 4]], ['lv_intro', 'lanternvoid', [1]], ['lv_outro', 'lanternvoid', [0, 4]], ['bc_outro', 'burningcrown', [0, 5]],
+  ['sg_intro', 'siege', [0, 1]], ['hh_intro', 'halvenhold', [3]], ['kw_outro', 'kingsway', [1]]];
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const contexts = {}, gameContexts = {};
@@ -78,9 +83,9 @@ async function game(view) {
   });
   return page;
 }
-async function storyShots(view) {
+async function storyShots(view, list = STORY) {
   const page = await game(view);
-  for (const [scene, chapter, lines] of STORY) {
+  for (const [scene, chapter, lines] of list) {
     await page.evaluate(([sc, ch]) => window.app.go('story', { scene: sc, chapter: ch, heroId: window.app.save.heroes[0].id, then: () => {} }), [scene, chapter]);
     await page.waitForFunction(() => window.app.storyStage?.acting, null, { timeout: 180000 });
     let at = 0;
@@ -96,10 +101,10 @@ async function storyShots(view) {
         const me = cast.find(c => c.id === spk), out = { speaker: spk, problems: [] };
         if (!cast.every(c => c.built || c.state === 'gone')) out.problems.push('a body is still a stand-in');
         const ac = window.app.view.actors.get('st-' + spk);
-        if (me && ac && me.state !== 'gone') {
+        if (me && ac && me.state !== 'gone' && !me.giant) {
           const p = ac.group.position, head = window.app.view.project(p.x, p.y + ac.height * 0.9, p.z);
           if (!head.visible || head.y > box.top) out.problems.push(`${spk}'s head is not on screen above the speech box (${Math.round(head.y)} vs ${Math.round(box.top)})`);
-          for (const c of cast) if (c !== me && c.state !== 'gone' && Math.abs(c.x - me.x) > 0.3 && Math.sign(me.x - c.x) !== c.dir) out.problems.push(`${c.id} is not facing ${spk}`);
+          for (const c of cast) if (c !== me && !c.giant && c.state !== 'gone' && Math.abs(c.x - me.x) > 0.3 && Math.sign(me.x - c.x) !== c.dir) out.problems.push(`${c.id} is not facing ${spk}`);
         }
         return out;
       });
@@ -131,6 +136,7 @@ async function creatorShots(view) {
 
 const jobs = [];
 for (const view of Object.keys(part && part !== 'acts' ? {} : contexts)) {
+  if (only && only !== view) continue;
   for (const c of ACTS) if (!onlyCh || onlyCh === c.id) jobs.push(async () => (await demo(view, `act-${c.id}`, `ch=${c.id}&n=2&skip=9`, 3000)).close());
   for (const b of BIG) {
     const c = ACTS.find(x => x.sections.some(sec => sec.boss === b)); if (!c || (onlyCh && onlyCh !== c.id)) continue;
@@ -139,6 +145,7 @@ for (const view of Object.keys(part && part !== 'acts' ? {} : contexts)) {
 }
 for (const view of Object.keys(gameContexts)) {
   if (!part || part === 'story') jobs.push(() => storyShots(view));
+  if (!part || part === 'story-acts') jobs.push(() => storyShots(view, STORY_ACTS));
   if (!part || part === 'creator') jobs.push(() => creatorShots(view));
 }
 for (const view of Object.keys(part && part !== 'chapters' ? {} : contexts)) {

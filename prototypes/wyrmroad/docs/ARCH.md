@@ -74,6 +74,10 @@ const p = await createPreview(canvas);  p.setLook(look, cls); p.setAnim('idle' |
 const url = await renderPortrait({ look } | { creature }, { size: 128 })   // portrait drawn from the 3D model
 // hands.js: two-handers held in both hands in every clip (left-hand reach + w2_ strikes + w2s_ staff carries) and
 // WEAPON_LENGTH (least drawn length per weapon kind, also used by item icons); actors.js bodyShape: form decides the chest
+// Acts II/III: themes-acts.js (18 streets, built with themes.js K), fx-acts.js (strips 'col'/'row', zone looks, hazard
+// patches, rise/expose/sky/gust/calm/enrage/burst; ZONE_LOOKS), actors.js giants (def.backEdge: behind the street,
+// lunging to e.x/e.z with a gold ring while `part` is down) + render hints (ghost/glass/veins/pale/wet/tint),
+// view.js builds Ossmara's fly-over body with a sky chapter. View state read: foes' hidden, part, homeZ, state rise/calm.
 ```
 
 ## Save (UI helper — `js/save.js`)

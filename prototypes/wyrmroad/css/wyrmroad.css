@@ -595,6 +595,11 @@ kbd:empty { display: none; }
 .wr-spell-card footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ink2); font-size: 14px; }
 .wr-spell-card footer .wr-good { display: inline-flex; gap: 4px; align-items: center; font-weight: 700; }
 
+/* the Moves section under the spells: a titled band of its own */
+.wr-moves-title { display: flex; align-items: center; gap: 10px; margin: 22px 0 4px; padding-top: 16px; border-top: 1px solid #323d52; font: 700 20px var(--head); color: var(--amber2); }
+.wr-moves-title + .wr-dim { margin-bottom: 10px; font-size: 14px; }
+.wr-moves .wr-spell-card header p { color: #c8b48a; }
+
 /* lost */
 .wr-lost-lead { color: #ddd2bd; }
 .wr-lost-acts { display: flex; flex-direction: column; gap: 10px; }

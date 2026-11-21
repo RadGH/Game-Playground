@@ -4,7 +4,7 @@
 // at, in plain words with numbers (classes.json kit; the sim reads the same entries — brawl.js kitMove).
 import { heroStats } from '../sim/items.js';
 import { hp as n } from '../../../../shared/format.js';
-import { icon } from './icons.js';
+import { icon, hasIcon } from './icons.js';
 import { esc, spellText, spellCost, kitText } from './text.js';
 import { openSheet } from './kit.js';
 import { keyLabel } from '../input/bindings.js';
@@ -49,7 +49,7 @@ export function openSpells(app, h, { live = false } = {}) {
     return `<h3 class="wr-moves-title">Moves</h3>
     <p class="wr-dim">Your dash and block get better as you level up. Each works by itself, with the same buttons.</p>
     <div class="wr-spell-cards wr-moves">${rows.map(({ slot, k, on, locked }) => `<article class="wr-spell-card${locked ? ' wr-locked' : ''}${on ? ' wr-in' : ''}">
-        <header>${icon(slot)}<div><h3>${esc(k.name)}</h3><p>${what[slot]} upgrade</p></div></header>
+        <header>${icon(hasIcon(k.kind) ? k.kind : slot)}<div><h3>${esc(k.name)}</h3><p>${what[slot]} upgrade</p></div></header>
         <p class="wr-spell-what">${esc(kitText(k, s.power))}</p>
         <footer><span class="${locked ? 'wr-warn' : ''}">${locked ? `Learned at level ${n(k.level)} (you are ${n(h.level)})` : `Learned at level ${n(k.level)}`}</span>
           ${locked ? `<span class="wr-lockmark">${icon('lock')}</span>` : on ? `<span class="wr-good">${icon('check')}In use</span>` : '<span class="wr-dim">Replaced by a better one</span>'}</footer>

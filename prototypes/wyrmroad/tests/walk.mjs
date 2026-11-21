@@ -49,8 +49,8 @@ export default {
       input: async (page, ctx) => { await click(page, '[data-toggle="form"][data-v="fem"]', ctx); await page.waitForTimeout(1500); } },
     { name: 'creator-list', open: async (page, ctx) => { await click(page, '[data-tab="hair"]', ctx); await click(page, '[data-list="hair"]', ctx); await page.waitForSelector('.wr-pick-grid'); }, close: esc },
     { name: 'map', open: async (page, ctx) => { await click(page, '[data-act="create"]', ctx); await screen(page, 'map'); await page.waitForTimeout(1200); },
-      input: async (page, ctx) => { await click(page, '[data-ch="2"]', ctx); await page.waitForTimeout(400); },
-      close: async (page, ctx) => { await click(page, '[data-ch="0"]', ctx); } },
+      input: async (page, ctx) => { await click(page, '[data-ch="saltmere"]', ctx); await page.waitForTimeout(400); },
+      close: async (page, ctx) => { await click(page, '[data-ch="millbrook"]', ctx); } },
     { name: 'peddler', open: async (page, ctx) => { await click(page, '.wr-map-foot [data-act="peddler"]', ctx); await page.waitForSelector('.wr-shop .wr-cell'); },
       input: async (page, ctx) => { await click(page, '.wr-shop [data-from="shop"]', ctx); await page.waitForTimeout(300); }, close: esc },
     { name: 'bag', open: async (page, ctx) => { await page.evaluate(() => { const h = window.app.save.heroes[0]; h.gold = 400; h.bag.push({ uid: 'walk1', base: 'briarwood_duelist_weapon', rarity: 'rare', bonus: [{ stat: 'crit', v: 2 }] }, { uid: 'walk2', base: 'leg_bellbreaker', rarity: 'legendary', bonus: [{ stat: 'power', v: 4 }] }); }); await click(page, '.wr-map-foot [data-act="bag"]', ctx); await page.waitForSelector('.wr-inv .wr-slot'); await page.waitForTimeout(2500); },
@@ -71,6 +71,28 @@ export default {
     { name: 'map-cleared', open: async (page, ctx) => { await click(page, '[data-act="skip"]', ctx); await screen(page, 'map'); await page.waitForTimeout(1200); } },
     { name: 'lost', open: async page => { await page.evaluate(id => window.app.go('play', { chapter: 'thornwood', party: [{ pid: 'p1', device: 'solo', heroId: id, color: '#f0b04a' }], leadId: id }), await page.evaluate(hero)); await screen(page, 'play'); await page.waitForTimeout(2500); await page.evaluate(() => window.gameEye.test.lose()); await page.waitForSelector('.wr-lost', { timeout: 20000 }); await page.waitForTimeout(500); },
       close: async (page, ctx) => { await click(page, '.wr-lost [data-act="map"]', ctx); await screen(page, 'map'); } },
+    // ---- Acts II/III (batch 2): a pre-boss scene on the street, the boss pair's two bars, the ending card, the act map
+    { name: 'boss-scene', open: async page => {
+        await esc(page);
+        await page.evaluate(id => { const H = window.app.hero(id); H.level = Math.max(H.level, 16); window.app.go('play', { chapter: 'homefront', party: [{ pid: 'p1', device: 'solo', heroId: id, color: '#f0b04a' }], leadId: id }); }, await page.evaluate(hero));
+        await screen(page, 'play'); await page.waitForFunction(() => document.querySelector('.wr-stage-cover')?.hidden, null, { timeout: 60000 });
+        // straight to the boss fight's door: the scene holds the street there
+        await page.evaluate(() => { const G = window.app.session.G, k = G.ch.sections.findIndex(s => s.boss); G.secI = k; G.phase = 'walk'; G.foes = G.foes.filter(f => f.team === 0); const at = G.ch.sections[k].at; G.camX = at - 4; for (const h of G.heroes) { h.x = h.px = at - 1; } });
+        await page.waitForSelector('.wr-bscene', { timeout: 15000 }); await page.waitForTimeout(800);
+      },
+      input: async (page, ctx) => { await click(page, '.wr-bscene [data-bs="next"]', ctx); await page.waitForTimeout(200); await click(page, '.wr-bscene [data-bs="next"]', ctx); await page.waitForTimeout(600); } },
+    { name: 'boss-pair', open: async (page, ctx) => { await click(page, '.wr-bscene [data-bs="skip"]', ctx); await page.waitForFunction(() => document.querySelectorAll('.wr-bosses .wr-bossbar').length === 2, null, { timeout: 20000 }); await page.waitForTimeout(1500); },
+      live: true },
+    { name: 'ending-results', open: async page => {
+        await esc(page);
+        await page.evaluate(id => { const H = window.app.hero(id); H.story.done = ['millbrook', 'thornwood', 'saltmere', 'greyspire', 'spine', 'crownhollow', 'brokenreach', 'underway', 'bellwater', 'halvenhold', 'wyrmback']; H.story.choices = { act1: 'free', act2: 'bond' }; window.app.go('play', { chapter: 'undermaw', party: [{ pid: 'p1', device: 'solo', heroId: id, color: '#f0b04a' }], leadId: id }); }, await page.evaluate(hero));
+        await screen(page, 'play'); await page.waitForFunction(() => document.querySelector('.wr-stage-cover')?.hidden, null, { timeout: 60000 });
+        await page.evaluate(() => window.gameEye.test.win());
+        await screen(page, 'results', 30000); await page.waitForSelector('.wr-ending-card'); await page.waitForTimeout(2000);
+      } },
+    { name: 'map-act3', open: go('map'), settle: 1500,
+      input: async (page, ctx) => { await click(page, '[data-actn="2"]', ctx); await page.waitForTimeout(600); } },
+    { name: 'map-other-road', open: async (page, ctx) => { await click(page, '.wr-map-hit-other', ctx); await page.waitForTimeout(500); } },
     { name: 'choice', open: async page => { await page.evaluate(id => window.app.go('story', { scene: 'ch6_outro', chapter: 'crownhollow', heroId: id }), await page.evaluate(hero)); await screen(page, 'story'); await page.waitForTimeout(1200); await page.locator('[data-act="skip"]').first().click(); await page.waitForSelector('.wr-choice'); await page.waitForTimeout(300); } },
     { name: 'ending', open: async (page, ctx) => { await click(page, '[data-pick="free"]', ctx); await page.waitForFunction(() => document.querySelector('.wr-story')?.dataset.scene === 'end_free'); await page.waitForTimeout(2000); } },
     { name: 'heroes', open: go('heroes'), settle: 2500 },

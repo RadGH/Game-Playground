@@ -67,13 +67,25 @@ for (const [w, h, phone] of [[1280, 720, false], [390, 664, true]]) {
       const off = await mapOffsets(page);
       ok(off.length === 6 && Math.max(...off) < 3, `${w}x${h}, ${cleared} cleared: every place button on its place (worst ${Math.max(...off).toFixed(1)} px)`);
     }
+    // Acts II and III (batch 2): the forking roads, one act at a time
+    await page.evaluate(() => { const H = window.app.save.heroes[0]; H.story.done = ['millbrook', 'thornwood', 'saltmere', 'greyspire', 'spine', 'crownhollow', 'kingsway', 'rookhaven', 'kiln']; H.story.choices = { act1: 'hold', act2: 'crown' }; window.app.go('map', { heroId: H.id }); });
+    for (const act of [2, 3]) {
+      await page.locator(`[data-actn="${act}"]`).click(); await page.waitForTimeout(300);
+      const off = await mapOffsets(page), want = act === 2 ? 7 : 14;
+      ok(off.length === want && Math.max(...off) < 3, `${w}x${h}, Act ${act}: ${off.length} places, every button on its place (worst ${Math.max(...off).toFixed(1)} px)`);
+    }
   }
   // the controller highlight lands on the second place where it is drawn
   await page.setViewportSize({ width: 1707, height: 1187 });
   await page.evaluate(() => window.app.go('map', { heroId: window.app.save.heroes[0].id })); await page.waitForTimeout(400);
-  await page.locator('[data-ch="1"]').click(); await page.waitForTimeout(200);
+  await page.locator('[data-actn="1"]').click(); await page.waitForTimeout(300);
+  await page.locator('[data-ch="thornwood"]').click(); await page.waitForTimeout(200);
   const off1 = (await mapOffsets(page))[1];
   ok(off1 < 3, `picked place 2 sits on its drawing (${off1.toFixed(1)} px)`);
+  await page.locator('[data-actn="3"]').click(); await page.waitForTimeout(300);
+  // spoilers: a road not walked shows no names (Act III on the hold + crown road: the free roads are unnamed)
+  const names = await page.evaluate(() => [...document.querySelectorAll('.wr-map-hit')].map(b => b.getAttribute('aria-label')));
+  ok(!names.some(n => /Halvenhold|Undermaw|Ashfall|Foundry|Bell Tower|Bellwater/.test(n)) && names.includes('Another road'), `roads not walked stay unnamed (${names.join(', ')})`);
   await ctx.close();
 }
 

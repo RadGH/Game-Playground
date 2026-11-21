@@ -264,7 +264,14 @@ kbd:empty { display: none; }
   .wr-map-body { grid-template-columns: 1fr; }
   .wr-map-hit { width: 48px; height: 48px; }
   .wr-map-hit span { font-size: 12px; }
-  .wr-map-foot { position: sticky; bottom: 0; padding: 8px 0 0; background: linear-gradient(180deg, rgba(12, 16, 25, 0), rgba(12, 16, 25, .95) 40%); }
+  /* phones: the page is the one scroller; Set off comes right under the chapter's name so it is reachable without
+     scrolling at 390x664 (rule 11); Bag / Spells / Peddler follow at the end (also in the ☰ menu) */
+  .wr-map-foot { padding: 4px 0 0; }
+  .wr-map-panel { padding: 14px; gap: 8px; }
+  .wr-map-panel .wr-kicker, .wr-map-panel h3 { order: -3; }
+  .wr-map-panel .wr-sub { order: -3; }
+  .wr-map-panel [data-act="start"], .wr-map-panel .wr-locked { order: -2; }
+  .wr-map-panel h3 { font-size: 26px; }
   .wr-map-foot .wr-btn { flex: 1; min-width: 0; }
 }
 

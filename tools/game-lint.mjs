@@ -102,6 +102,21 @@ export function lintGame(dir, { strict = false } = {}) {
     }
     for (const [cls, at] of where) { const files = [...new Set(at.map(x => x[0]))]; if (files.length > 1) push('css-class-twice', 'css/' + at[1][0], at[1][1], `${cls} also in css/${at[0][0]}:${at[0][1]}`, 'one class styled in two stylesheets: name classes after their screen (lessons rule 52)'); }
   }
+  // game-wide: a page that says user-scalable=no must also stop iPhone zoom itself — iOS ignores that setting, a pinch or
+  // double-tap zooms the game and the player can't get back out (Wyrmroad 2026-11-21, lessons H4). shared/no-zoom.js.
+  const indexFile = join(dir, 'index.html');
+  if (existsSync(indexFile) && /user-scalable\s*=\s*no/.test(readFileSync(indexFile, 'utf8'))) {
+    let stops = false;
+    (function walk(d) {
+      for (const n of readdirSync(d)) {
+        if (stops) return;
+        const p = join(d, n), st = statSync(p);
+        if (st.isDirectory()) { if (!SKIP_DIRS.has(n) && n !== 'server' && n !== 'tests') walk(p); continue; }
+        if (/\.(m?js|html)$/.test(n) && /no-zoom\.js|gesturestart/.test(readFileSync(p, 'utf8'))) stops = true;
+      }
+    })(dir);
+    if (!stops) push('ios-zoom', 'index.html', 0, 'user-scalable=no', 'iPhone ignores user-scalable=no: call stopPageZoom() from shared/no-zoom.js at start-up');
+  }
   // game-wide: a What's new button (shared/whats-new.js + data/changelog.json, or the game's own)
   const hasNews = existsSync(join(dir, 'data', 'changelog.json')) || existsSync(join(dir, '.lint-has-whats-new'));
   if (!hasNews) push('no-whats-new', '(game)', 0, basename(dir), "every published game has a What's new button: shared/whats-new.js + data/changelog.json");

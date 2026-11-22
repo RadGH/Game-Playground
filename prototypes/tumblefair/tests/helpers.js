@@ -1,5 +1,6 @@
 // A pretend server for tests: a hub on a clock the test moves by hand, and fake phones that record what they are sent.
 import { readFileSync } from 'node:fs';
+import { phaseAt as ccPhaseAt } from '../js/games/copycat-cha-cha/sim.js';
 import { fileURLToPath } from 'node:url';
 import { createHub } from '../js/sim/hub.js';
 import { createProfiles } from '../js/sim/profiles.js';
@@ -547,6 +548,14 @@ export const UI_BOTS = {
     const g = P.last.s?.g, k = P.last.phase, me = P.last.gp?.d; if (!g || !k || !me?.tray) return;
     if (g.phase === 'dress' && !k.ckDressed) { k.ckDressed = true; for (const s of ['hat', 'top', 'bottom', 'prop']) P.send({ t: 'act', a: 'wear', d: { s, i: P.pid % me.tray[s].length } }); P.send({ t: 'act', a: 'pose', d: P.pid % 4 }); P.send({ t: 'act', a: 'done', d: true }); }
     if (g.phase === 'vote' && !k.ckVoted && me.mine != null && g.show.length > 1) { k.ckVoted = true; P.send({ t: 'act', a: 'vote', d: (me.mine + 1) % g.show.length }); }
+  },
+  // copycat-cha-cha: dances each copy slot once, at the state's song time (every fourth move wrong)
+  'copycat-cha-cha': P => {
+    const g = P.last.s?.g, k = P.last.phase; if (g?.ph !== 'copy' || !g.seq || !k) return;
+    const init = k.ccInit || (k.ccInit = P.got.findLast(m => m.t === 'phase' && m.phase === 'intro')?.init); if (!init) return;
+    const at = ccPhaseAt(g.el, init.lens); if (at.ph !== 'copy') return;
+    const key = at.r * 100 + at.j; if (k.ccDone === key) return; k.ccDone = key;
+    P.send({ t: 'act', a: 'move', d: { t: g.el, m: (g.seq[at.j] + ((at.j + P.pid) % 4 === 0 ? 1 : 0)) % 4 } });
   },
   // one-button-orchestra: counts its own clock from the first 'play' state and judges each note just after its time
   // (every seventh one missed, every third one only good)

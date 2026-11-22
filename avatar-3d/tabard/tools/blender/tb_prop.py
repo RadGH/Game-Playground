@@ -118,6 +118,17 @@ def build_mesh(pid):
             arc = [Vector((0.03 + r * math.cos(a), r * 0.95 * math.sin(a), z)) for a in [(-70 + 140 * i / 8) * math.pi / 180 for i in range(9)]]
             top = [bm.verts.new(p + Vector((0.008, 0, 0.035))) for p in arc]; bot = [bm.verts.new(p) for p in arc]
             for i in range(8): bm.faces.new((bot[i], bot[i + 1], top[i + 1], top[i]))
+    elif pid == "hair_ponytail":
+        # two crossed cards hanging from the tie, slightly curved back; see-through between painted strand clumps
+        rows = 8
+        for axis in ("x", "y"):
+            vs = []
+            for r in range(rows + 1):
+                t = r / rows; w = 0.075 * (1 - 0.45 * t); z = -0.42 * t; back = 0.05 * t ** 1.5
+                a = Vector((-w, back, z)) if axis == "x" else Vector((0, back - w, z))
+                b = Vector((w, back, z)) if axis == "x" else Vector((0, back + w, z))
+                vs.append((bm.verts.new(a), bm.verts.new(b)))
+            for r in range(rows): bm.faces.new((vs[r][0], vs[r + 1][0], vs[r + 1][1], vs[r][1]))
     elif pid == "cape_wayfarer":
         cols, rows = 10, 12; vs = []
         for r in range(rows + 1):
@@ -131,7 +142,7 @@ def build_mesh(pid):
             for c in range(cols): bm.faces.new((vs[r][c], vs[r + 1][c], vs[r + 1][c + 1], vs[r][c + 1]))
     me = bpy.data.meshes.new(pid); bm.normal_update(); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new(pid, me); bpy.context.scene.collection.objects.link(o)
-    if pid != "cape_wayfarer":
+    if pid not in ("cape_wayfarer", "hair_ponytail"):
         for p in me.polygons: p.use_smooth = pid in ("helm_bulwark", "pauldron_bulwark", "staff_oak")
     return o
 
@@ -250,8 +261,14 @@ elif cmd == "sockets":
         chest_back = max(v.y for v in (bodyo.matrix_world @ v.co for v in bodyo.data.vertices) if abs(v.z - (hw("spine_03").z + 0.12)) < 0.03 and abs(v.x) < 0.1)
         for pid, pr in PROPS.items():
             a = pr["place"]["anchor"]; socks = []
-            if a == "palm_r":     # weapon: up the prop (+Z) points forward out of the fist (-Y at rest)
-                socks.append(("hand_r", M(palm, (1, 0, 0), (0, 0, 1), (0, -1, 0))))
+            if a == "palm_r":
+                # weapon: up the prop (+Z) leaves the fist on the thumb side (forward at rest), tilted back up the arm
+                # by `tilt` degrees, so with the arm hanging the blade or staff stands up at an angle instead of
+                # pointing level at the ground ahead (rest "back up the arm" = up once the arm hangs)
+                tl = math.radians(pr["place"].get("tilt", 40))
+                z = (Vector((0, -1, 0)) * math.cos(tl) + (-hand_dir) * math.sin(tl)).normalized()
+                y = (Vector((0, 0, 1)) - z * z.z).normalized(); x = y.cross(z)
+                socks.append(("hand_r", M(palm, tuple(x), tuple(y), tuple(z))))
             elif a == "forearm_l":  # shield on the back of the left forearm, face outward (+Z at rest), top toward the elbow
                 socks.append(("lowerarm_l", M(fore, (0, 1, 0), (0, 0, -1), (-fa_dir.x, -fa_dir.y, -fa_dir.z))))
             elif a == "head":
@@ -263,6 +280,9 @@ elif cmd == "sockets":
                     s = 1.0 if body == "male" else 0.88
                     m = M(loc, (sg, 0, 0), (0, 1, 0), (0, 0, 1), s)       # the right one is the left one mirrored
                     socks.append(("clavicle" + sd, m))
+            elif a == "head_back":   # ponytail tie: the back of the skull, a little above ear height
+                hb = hw("Head"); back_y = max(v.y for v in hv)
+                socks.append(("Head", M(Vector((0, back_y - 0.01, hb.z + 0.09)), (1, 0, 0), (0, 1, 0), (0, 0, 1), head_scale / 0.098)))
             elif a == "upper_back":
                 loc = Vector((0, chest_back + 0.025, hw("neck_01").z - 0.01))
                 socks.append(("spine_03", M(loc, (1, 0, 0), (0, 1, 0), (0, 0, 1), 1.0 if body == "male" else 0.93)))

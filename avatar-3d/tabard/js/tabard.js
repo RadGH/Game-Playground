@@ -157,6 +157,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     }
     tex.needsUpdate = true;
     for (const [k, m] of Object.entries(geosets)) m.visible = on.has(k) && !off.has(k);
+    hairRule();
   }
 
   async function attach(slot, id) {
@@ -186,7 +187,12 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       } });
       holder.add(inner); bone.add(holder); list.push(holder);
     }
-    attached[slot] = list;
+    attached[slot] = list; hairRule();
+  }
+
+  function hairRule() {   // a head item with hidesHair hides whatever the hair slot wears
+    const hide = !!D.items.items[worn.head]?.hidesHair;
+    for (const o of attached.hair || []) o.visible = !hide;
   }
 
   async function equip(slot, id) {

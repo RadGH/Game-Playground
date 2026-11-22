@@ -1,9 +1,9 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** round 1 (free path) built 2026-11-22: two bodies, bare + cloth + leather + plate outfits, 6 props, review page.
+> **Status:** round 1 (free path) built 2026-11-22: two bodies, bare + cloth + leather + plate outfits, 7 props (incl. a see-through ponytail), review page. Owner 2026-11-22: "I don't want to use quaternius… shelve", then "go ahead and finish up and we can compare it later" — finished, to be compared with the fal.ai version (`avatar-3d/fal/`).
 > **Play:** LAN `http://<LAN IP>:8400/avatar-3d/tabard/` (stable) · dev 8401 · tabs: Dressing room / Comparison / Crowd test
 > **Next:** owner looks and decides; a fal.ai version is being tried in parallel (`avatar-3d/fal/`); then more outfits,
-> hair pieces with see-through strands, the goblin and other races, and a Chibi 2.6 drop-in adapter for the games.
+> the goblin and other races, and a Chibi 2.6 drop-in adapter for the games — only if the owner picks this path.
 > **Parked:** a body Claude builds from scratch (not asked for; offered as an option); merging swap-in pieces into one
 > draw call; compressing the animation file.
 
@@ -28,8 +28,9 @@ and Codex pictures (the owner's ChatGPT plan). No paid 3D service.
    gauntlet cuffs. Items turn them on (`geosets`) or force them off (`hides`: a robe hides boot cuffs). They have
    their own boxes in the same texture and borrow their paint from the nearest painted body point (cuffs from a
    little further down the limb, where the painted boot top or glove is; the robe hem from higher up the shin).
-3. **Props on bones**: greathelm, pauldrons (one model, mirrored), a cape with a torn see-through hem, arming sword,
-   oak spellstaff, heater shield. `models/props/sockets.json` holds each prop's place in its bone's own frame, per
+3. **Props on bones**: greathelm, pauldrons (one model, mirrored), a cape with a torn see-through hem, a braided
+   ponytail of crossed see-through cards (Hair slot; a helm with `hidesHair` hides it), arming sword, oak spellstaff,
+   heater shield. Weapons lean back up the arm by `place.tilt` so they stand up when the arm hangs. `models/props/sockets.json` holds each prop's place in its bone's own frame, per
    body, computed in Blender from the rest pose (bone frames are identical in Blender and three.js; the prop file is
    turned +90° about X inside its holder to undo the file's Y-up conversion).
 
@@ -42,9 +43,11 @@ Body + swap-in pieces share one material; each prop adds one draw call.
    the outline mask.
 2. `tools/paint.mjs <body> <outfit>` asks Codex to paint over it. The bare **skin** is painted over the clay; every
    other outfit **edits the painted skin sheet** (one picture in). With two pictures in, Codex drew a new figure 17%
-   bigger that no longer lined up (2026-11-22). After each painting `tools/align.py` measures every figure; more than 3%
+   bigger that no longer lined up (2026-11-22). If Codex draws but does not save the picture, the runner takes it from
+   `~/.codex/generated_images/<session id>/`. After each painting `tools/align.py` measures every figure; more than 3%
    off the clay size and the job runs again (up to 3 tries). Codex sometimes returns no picture; the retry covers it.
-3. `tools/align.py` undoes small shifts/scale and cuts each view out, with the clay outline (pulled in 3 px) as alpha.
+3. `tools/align.py` undoes small shifts/scale (`--fit-width` measures by width when the painter added something on
+   top that the model lacks, e.g. the helm's plume) and cuts each view out, with the clay outline (pulled in 3 px) as alpha.
 4. `tools/blender/tb_bake.py` poses the body exactly as in the sheet and projects: per vertex, each view's weight is how
    squarely the surface faces it (to the 4th power), zero when something is in front (five spread rays, so the painted
    hand never lands on the thigh beside it) or outside the outline; spots no view sees take their neighbours' colour.

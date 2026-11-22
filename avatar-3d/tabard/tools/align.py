@@ -43,7 +43,9 @@ for v, d in meta["views"].items():
     solid_m = M[:, x0:x0 + w] > 128
     mx0, my0, mx1, my1 = box_of(solid_m)
     px0, py0, px1, py1 = box_of(solid_p); px0 += sx0 - x0; px1 += sx0 - x0
-    k = (py1 - py0) / (my1 - my0)                          # painted height / clay height
+    # painted size / clay size: by height, or by width (--fit-width) when the painter added something on top that is
+    # not in the model (a helm's plume) and would make the height lie
+    k = (px1 - px0) / (mx1 - mx0) if "--fit-width" in sys.argv else (py1 - py0) / (my1 - my0)
     cxm, cxp = (mx0 + mx1) / 2, (px0 + px1) / 2
     # clay pixel (x, y) -> painting pixel: soles anchor the vertical, box middles the horizontal
     ys = np.arange(H); xs = np.arange(w)

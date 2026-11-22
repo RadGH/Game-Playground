@@ -1,35 +1,73 @@
 {
-  "_doc": "Tabard attached props (tools/blender/tb_prop.py builds each model, Codex paints it like the bodies, the bake makes models/props/<id>.glb). Model space: long axis up (+Z in Blender, +Y in the file), front = -Y, origin = the attach point. place: how the prop sits on each body at rest (tb_prop.py computes models/props/sockets.json from it: one bone-space matrix per socket per body). seeThrough: the painting's background inside the outline becomes transparent (torn cape hems). look: what Codex paints (original designs).",
-  "props": {
-    "sword_arming": {
-      "name": "Arming Sword", "kind": "sword", "texture": 512,
-      "look": "a sturdy one-handed knight's arming sword in a chunky stylized fantasy MMO style: broad steel blade with a darker fuller groove down the middle and bright painted edge highlights, a heavy brass crossguard with flared ends, a grip wrapped in dark red leather strips, a round brass pommel with a small red gem",
-      "place": { "anchor": "palm_r" }
-    },
-    "staff_oak": {
-      "name": "Oak Spellstaff", "kind": "staff", "texture": 512,
-      "look": "a mage's spellstaff of gnarled dark oak with lighter worn grain, bound with brass bands and a blue cloth wrap at the grip, the top split into three curling wooden prongs that clasp a glowing pale-blue crystal",
-      "place": { "anchor": "palm_r" }
-    },
-    "shield_heater": {
-      "name": "Sunburst Heater Shield", "kind": "shield", "texture": 512,
-      "look": "a knight's heater shield: the FRONT painted deep red with a bold golden sunburst emblem in the middle and a thick riveted steel rim; the BACK (the side with the strap) plain dark wood planks with a leather arm strap and iron bands",
-      "place": { "anchor": "forearm_l" }
-    },
-    "helm_bulwark": {
-      "name": "Bulwark Greathelm", "kind": "helm", "texture": 512,
-      "look": "a heavy knight's great helm of polished steel: a flat-fronted face plate with a dark horizontal eye slit and small breathing holes, gold-trimmed edges, a raised ridge running front to back over the crown with a short red plume crest, rivets around the base",
-      "place": { "anchor": "head" }
-    },
-    "pauldron_bulwark": {
-      "name": "Bulwark Pauldron", "kind": "pauldron", "texture": 512,
-      "look": "a large layered steel shoulder guard: a rounded domed top plate with a gold-trimmed rolled edge and a red enamel sunburst on its outer face, two overlapping steel lames below it, big brass rivets, a strip of dark leather lining showing at the inner edge",
-      "place": { "anchor": "shoulder", "both": true }
-    },
-    "cape_wayfarer": {
-      "name": "Tattered Wayfarer Cape", "kind": "cape", "texture": 512, "seeThrough": true,
-      "look": "a long travelling cape of deep green wool with a woven gold border along the top, an embroidered pale tree emblem in the middle of the back, the lower half weathered and the bottom edge torn into long ragged strips and holes",
-      "place": { "anchor": "upper_back" }
-    }
+ "_doc": "Tabard attached props (tools/blender/tb_prop.py builds each model, Codex paints it like the bodies, the bake makes models/props/<id>.glb). Model space: long axis up (+Z in Blender, +Y in the file), front = -Y, origin = the attach point. place: how the prop sits on each body at rest (tb_prop.py computes models/props/sockets.json from it: one bone-space matrix per socket per body). seeThrough: the painting's background inside the outline becomes transparent (torn cape hems). look: what Codex paints (original designs). place.tilt (weapons): degrees the prop leans from 'out of the fist, forward' toward 'back up the arm' (= up when the arm hangs).",
+ "props": {
+  "sword_arming": {
+   "name": "Arming Sword",
+   "kind": "sword",
+   "texture": 512,
+   "look": "a sturdy one-handed knight's arming sword in a chunky stylized fantasy MMO style: broad steel blade with a darker fuller groove down the middle and bright painted edge highlights, a heavy brass crossguard with flared ends, a grip wrapped in dark red leather strips, a round brass pommel with a small red gem",
+   "place": {
+    "anchor": "palm_r",
+    "tilt": 35
+   }
+  },
+  "staff_oak": {
+   "name": "Oak Spellstaff",
+   "kind": "staff",
+   "texture": 512,
+   "look": "a mage's spellstaff of gnarled dark oak with lighter worn grain, bound with brass bands and a blue cloth wrap at the grip, the top split into three curling wooden prongs that clasp a glowing pale-blue crystal",
+   "place": {
+    "anchor": "palm_r",
+    "tilt": 65
+   }
+  },
+  "shield_heater": {
+   "name": "Sunburst Heater Shield",
+   "kind": "shield",
+   "texture": 512,
+   "look": "a knight's heater shield: the FRONT painted deep red with a bold golden sunburst emblem in the middle and a thick riveted steel rim; the BACK (the side with the strap) plain dark wood planks with a leather arm strap and iron bands",
+   "place": {
+    "anchor": "forearm_l"
+   }
+  },
+  "helm_bulwark": {
+   "name": "Bulwark Greathelm",
+   "kind": "helm",
+   "texture": 512,
+   "look": "a heavy knight's great helm of polished steel: a flat-fronted face plate with a dark horizontal eye slit and small breathing holes, gold-trimmed edges, a raised ridge running front to back over the crown with a short red plume crest, rivets around the base",
+   "place": {
+    "anchor": "head"
+   }
+  },
+  "pauldron_bulwark": {
+   "name": "Bulwark Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "look": "a large layered steel shoulder guard: a rounded domed top plate with a gold-trimmed rolled edge and a red enamel sunburst on its outer face, two overlapping steel lames below it, big brass rivets, a strip of dark leather lining showing at the inner edge",
+   "place": {
+    "anchor": "shoulder",
+    "both": true
+   }
+  },
+  "cape_wayfarer": {
+   "name": "Tattered Wayfarer Cape",
+   "kind": "cape",
+   "texture": 512,
+   "seeThrough": true,
+   "look": "a long travelling cape of deep green wool with a woven gold border along the top, an embroidered pale tree emblem in the middle of the back, the lower half weathered and the bottom edge torn into long ragged strips and holes",
+   "place": {
+    "anchor": "upper_back"
+   }
+  },
+  "hair_ponytail": {
+   "name": "Ponytail",
+   "kind": "hair",
+   "texture": 512,
+   "seeThrough": true,
+   "look": "a thick dark-brown braided ponytail of hand-painted stylized hair: chunky strand clumps with warm highlights and dark gaps, a leather tie at the top, the end splitting into loose tapered wisps",
+   "place": {
+    "anchor": "head_back"
+   }
   }
+ }
 }

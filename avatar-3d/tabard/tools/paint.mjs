@@ -2,7 +2,8 @@
 //   node avatar-3d/tabard/tools/paint.mjs <body> <outfit> [--again]
 // In:  ref/<body>/base.png (tools/sheet.py), data/outfits.json, ref/<body>/skin.png for every outfit but skin
 // Out: ref/<body>/<outfit>.png + ref/<body>/<outfit>.prompt.txt; the Codex log in ref/<body>/job-<outfit>/codex.log
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync, readdirSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -58,9 +59,19 @@ function runCodex() {
   const args = ['exec', '-s', 'danger-full-access', '--skip-git-repo-check'];
   for (const i of imgs) args.push('-i', i);
   args.push('-');
-  const r = spawnSync('codex', args, { cwd: job, input: prompt, encoding: 'utf8', timeout: 20 * 60e3 });
-  writeFileSync(join(job, 'codex.log'), (r.stdout || '').slice(-20000) + '\n--- stderr ---\n' + (r.stderr || '').slice(-20000));
-  return existsSync(join(job, 'painted.png'));
+  const r = spawnSync('codex', args, { cwd: job, input: prompt, encoding: 'utf8', timeout: 20 * 60e3, maxBuffer: 256 * 1024 * 1024 });
+  const strip = t => (t || '').replace(/[A-Za-z0-9+/=]{200,}/g, '<picture data>');   // keep the log readable
+  writeFileSync(join(job, 'codex.log'), strip(r.stdout).slice(-20000) + '\n--- stderr ---\n' + strip(r.stderr).slice(-20000));
+  if (existsSync(join(job, 'painted.png'))) return true;
+  // Codex sometimes draws the picture but never saves it where asked; it always keeps its own copy under
+  // ~/.codex/generated_images/<session id>/ — take the newest one from THIS run's session (2026-11-22, the helm)
+  const sid = ((r.stderr || '') + (r.stdout || '')).match(/session id: ([0-9a-f-]+)/)?.[1];
+  const gdir = sid && join(homedir(), '.codex', 'generated_images', sid);
+  if (gdir && existsSync(gdir)) {
+    const pics = readdirSync(gdir).filter(f => f.endsWith('.png')).map(f => join(gdir, f)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+    if (pics.length) { copyFileSync(pics[0], join(job, 'painted.png')); console.error(`${body}/${outfit}: took the picture from Codex's own folder`); return true; }
+  }
+  return false;
 }
 // alignment gate: the painted figures must be within 3% of the clay size, else try again (twice at most)
 for (let attempt = 1; attempt <= 3; attempt++) {

@@ -1,0 +1,505 @@
+{
+ "_doc": "Every paid fal.ai job (tools/fal-job.mjs). price = US$ from the model page at the time.",
+ "total": 5.2,
+ "jobs": [
+  {
+   "id": "male-rodin",
+   "endpoint": "fal-ai/hyper3d/rodin/v2",
+   "request_id": "01a20470-4e04-7a32-a9e4-c08322d44689",
+   "price": 0.4,
+   "input": {
+    "input_image_urls": [
+     "@ref/male-front.png",
+     "@ref/male-left.png",
+     "@ref/male-back.png"
+    ],
+    "quality_mesh_option": "4K Quad",
+    "TAPose": true,
+    "material": "All",
+    "geometry_file_format": "glb"
+   },
+   "note": "comparison: Rodin v2, 4K Quad, A-pose, 3 views",
+   "files": [
+    {
+     "file": "models/male-rodin/model_mesh-base_basic_pbr.glb",
+     "bytes": 6687628
+    },
+    {
+     "file": "models/male-rodin/model_meshes.0-base_basic_shaded.glb",
+     "bytes": 2918108
+    },
+    {
+     "file": "models/male-rodin/textures.0-preview.webp",
+     "bytes": 3160
+    }
+   ],
+   "submitted": "2026-11-22T18:06:38.641Z",
+   "done": "2026-11-22T18:09:02.306Z",
+   "seconds": 155
+  },
+  {
+   "id": "male-tripo",
+   "endpoint": "tripo3d/p1/image-to-3d",
+   "request_id": "01a20470-541c-78f2-b187-960f6891a19e",
+   "price": 0.5,
+   "input": {
+    "image_url": "@ref/male-front.png",
+    "face_limit": 8000,
+    "texture": true
+   },
+   "note": "comparison: Tripo P1, 8000 faces, textured",
+   "files": [
+    {
+     "file": "models/male-tripo/model_mesh-model.glb",
+     "bytes": 3233920
+    },
+    {
+     "file": "models/male-tripo/model_urls.glb-model.glb",
+     "bytes": 3233920
+    },
+    {
+     "file": "models/male-tripo/model_urls.pbr_model-model.glb",
+     "bytes": 3233920
+    },
+    {
+     "file": "models/male-tripo/rendered_image-preview.png",
+     "bytes": 80884
+    }
+   ],
+   "submitted": "2026-11-22T18:06:40.214Z",
+   "done": "2026-11-22T18:08:34.953Z",
+   "seconds": 128
+  },
+  {
+   "id": "male-hunyuan",
+   "endpoint": "fal-ai/hunyuan3d-v3/image-to-3d",
+   "request_id": "01a20470-8d23-7961-8657-d18c51c7b17d",
+   "price": 0.6,
+   "input": {
+    "input_image_url": "@ref/male-front.png",
+    "back_image_url": "@ref/male-back.png",
+    "left_image_url": "@ref/male-left.png",
+    "generate_type": "LowPoly",
+    "polygon_type": "triangle"
+   },
+   "note": "comparison: Hunyuan3D v3 LowPoly + multi-view",
+   "files": [
+    {
+     "file": "models/male-hunyuan/model_glb-model.glb",
+     "bytes": 10589200
+    },
+    {
+     "file": "models/male-hunyuan/thumbnail-preview.png",
+     "bytes": 81169
+    },
+    {
+     "file": "models/male-hunyuan/model_urls.glb-model.glb",
+     "bytes": 10589200
+    },
+    {
+     "file": "models/male-hunyuan/model_urls.obj-model.obj",
+     "bytes": 9574336
+    }
+   ],
+   "submitted": "2026-11-22T18:06:54.800Z",
+   "done": "2026-11-22T18:16:21.072Z",
+   "seconds": 594
+  },
+  {
+   "id": "male-rig",
+   "endpoint": "fal-ai/meshy/rigging",
+   "request_id": "01a20473-9fe6-73b2-9a02-e10aeff8dfc8",
+   "price": 0.2,
+   "input": {
+    "model_url": "https://v3b.fal.media/files/b/0ab384c5/qNcSOYjDz5K1-Jkr3AOe5_base_basic_shaded.glb",
+    "height_meters": 1.8,
+    "skeleton_template": "ue5_mannequin",
+    "include_fingers": false
+   },
+   "note": "Meshy rigging, ue5_mannequin skeleton, on Rodin shaded male",
+   "files": [
+    {
+     "file": "models/male-rig/rigged_character_glb-rigged_character.glb",
+     "bytes": 3096012
+    },
+    {
+     "file": "models/male-rig/rigged_character_fbx-rigged_character.fbx",
+     "bytes": 3147436
+    },
+    {
+     "file": "models/male-rig/basic_animations.walking_glb-walking.glb",
+     "bytes": 3228856
+    },
+    {
+     "file": "models/male-rig/basic_animations.walking_fbx-walking.fbx",
+     "bytes": 3196332
+    },
+    {
+     "file": "models/male-rig/basic_animations.walking_armature_glb-walking_armature.glb",
+     "bytes": 51808
+    },
+    {
+     "file": "models/male-rig/basic_animations.running_glb-running.glb",
+     "bytes": 3197588
+    },
+    {
+     "file": "models/male-rig/basic_animations.running_fbx-running.fbx",
+     "bytes": 3175644
+    },
+    {
+     "file": "models/male-rig/basic_animations.running_armature_glb-running_armature.glb",
+     "bytes": 40744
+    }
+   ],
+   "submitted": "2026-11-22T18:10:16.217Z",
+   "done": "2026-11-22T18:11:02.130Z",
+   "seconds": 47
+  },
+  {
+   "id": "goblin-rodin",
+   "endpoint": "fal-ai/hyper3d/rodin/v2",
+   "request_id": "01a20474-a0ae-74d1-a8c6-41c2e7774613",
+   "price": 0.4,
+   "input": {
+    "input_image_urls": [
+     "@ref/goblin-front.png",
+     "@ref/goblin-left.png",
+     "@ref/goblin-back.png"
+    ],
+    "quality_mesh_option": "4K Quad",
+    "TAPose": true,
+    "material": "All",
+    "geometry_file_format": "glb"
+   },
+   "note": "Rodin v2, 4K Quad, A-pose, 3 views",
+   "files": [
+    {
+     "file": "models/goblin-rodin/model_mesh-base_basic_pbr.glb",
+     "bytes": 6588748
+    },
+    {
+     "file": "models/goblin-rodin/model_meshes.0-base_basic_shaded.glb",
+     "bytes": 2680080
+    },
+    {
+     "file": "models/goblin-rodin/textures.0-preview.webp",
+     "bytes": 4302
+    }
+   ],
+   "submitted": "2026-11-22T18:11:21.951Z",
+   "done": "2026-11-22T18:14:20.067Z",
+   "seconds": 186
+  },
+  {
+   "id": "female-rodin",
+   "endpoint": "fal-ai/hyper3d/rodin/v2",
+   "request_id": "01a20474-af2f-7f30-bca5-fa58d260a286",
+   "price": 0.4,
+   "input": {
+    "input_image_urls": [
+     "@ref/female-front.png",
+     "@ref/female-left.png",
+     "@ref/female-back.png"
+    ],
+    "quality_mesh_option": "4K Quad",
+    "TAPose": true,
+    "material": "All",
+    "geometry_file_format": "glb"
+   },
+   "note": "Rodin v2, 4K Quad, A-pose, 3 views",
+   "files": [
+    {
+     "file": "models/female-rodin/model_mesh-base_basic_pbr.glb",
+     "bytes": 7241980
+    },
+    {
+     "file": "models/female-rodin/model_meshes.0-base_basic_shaded.glb",
+     "bytes": 3086784
+    },
+    {
+     "file": "models/female-rodin/textures.0-preview.webp",
+     "bytes": 2432
+    }
+   ],
+   "submitted": "2026-11-22T18:11:25.659Z",
+   "done": "2026-11-22T18:14:05.361Z",
+   "seconds": 171
+  },
+  {
+   "id": "test-trellis-plate4",
+   "endpoint": "fal-ai/trellis-2",
+   "request_id": "01a20476-d156-7661-8581-445154f2ecba",
+   "price": 0.25,
+   "input": {
+    "image_url": "@ref/sheet-plate4.png",
+    "resolution": 512,
+    "decimation_target": 10000,
+    "texture_size": 2048
+   },
+   "note": "gear test: Trellis-2 512p, 4 items in one 2x2 picture",
+   "files": [
+    {
+     "file": "models/test-trellis-plate4/model_glb-trellis2_70be3ba6b5e44c3cb5f613a88bf4b92e.glb",
+     "bytes": 1270712
+    }
+   ],
+   "submitted": "2026-11-22T18:13:45.477Z",
+   "done": "2026-11-22T18:14:04.152Z",
+   "seconds": 45
+  },
+  {
+   "id": "test-trellis-platechest",
+   "endpoint": "fal-ai/trellis-2",
+   "request_id": "01a20477-189d-7671-a911-1647c57111e3",
+   "price": 0.25,
+   "input": {
+    "image_url": "@ref/plate-chest.png",
+    "resolution": 512,
+    "decimation_target": 5000,
+    "texture_size": 1024
+   },
+   "note": "gear test: Trellis-2 512p, one item",
+   "files": [
+    {
+     "file": "models/test-trellis-platechest/model_glb-trellis2_c14c7a0827054c7fa23ed180b4071ab7.glb",
+     "bytes": 533284
+    }
+   ],
+   "submitted": "2026-11-22T18:14:03.726Z",
+   "done": "2026-11-22T18:14:16.989Z",
+   "seconds": 57
+  },
+  {
+   "id": "female-rig",
+   "endpoint": "fal-ai/meshy/rigging",
+   "request_id": "01a20478-7594-7702-a1d8-e570b823ca5d",
+   "price": 0.2,
+   "input": {
+    "model_url": "https://v3b.fal.media/files/b/0ab384e3/jp_eM8yJlanyNOI6P7S8-_base_basic_shaded.glb",
+    "height_meters": 1.7,
+    "skeleton_template": "ue5_mannequin",
+    "include_fingers": false
+   },
+   "note": "Meshy rigging, ue5_mannequin, on Rodin shaded female",
+   "files": [
+    {
+     "file": "models/female-rig/rigged_character_glb-rigged_character.glb",
+     "bytes": 3266680
+    },
+    {
+     "file": "models/female-rig/rigged_character_fbx-rigged_character.fbx",
+     "bytes": 3311452
+    },
+    {
+     "file": "models/female-rig/basic_animations.walking_glb-walking.glb",
+     "bytes": 3399640
+    },
+    {
+     "file": "models/female-rig/basic_animations.walking_fbx-walking.fbx",
+     "bytes": 3360364
+    },
+    {
+     "file": "models/female-rig/basic_animations.walking_armature_glb-walking_armature.glb",
+     "bytes": 52072
+    },
+    {
+     "file": "models/female-rig/basic_animations.running_glb-running.glb",
+     "bytes": 3368388
+    },
+    {
+     "file": "models/female-rig/basic_animations.running_fbx-running.fbx",
+     "bytes": 3339676
+    },
+    {
+     "file": "models/female-rig/basic_animations.running_armature_glb-running_armature.glb",
+     "bytes": 41012
+    }
+   ],
+   "submitted": "2026-11-22T18:15:33.065Z",
+   "done": "2026-11-22T18:16:11.996Z",
+   "seconds": 39
+  },
+  {
+   "id": "goblin-rig",
+   "endpoint": "fal-ai/meshy/rigging",
+   "request_id": "01a20478-7663-7320-94e4-df7e17494451",
+   "price": 0.2,
+   "input": {
+    "model_url": "https://v3b.fal.media/files/b/0ab384e5/DyPsOIiphlPrXy8ANo-7I_base_basic_shaded.glb",
+    "height_meters": 1,
+    "skeleton_template": "ue5_mannequin",
+    "include_fingers": false
+   },
+   "note": "Meshy rigging, ue5_mannequin, on Rodin shaded goblin",
+   "files": [
+    {
+     "file": "models/goblin-rig/rigged_character_glb-rigged_character.glb",
+     "bytes": 2849384
+    },
+    {
+     "file": "models/goblin-rig/rigged_character_fbx-rigged_character.fbx",
+     "bytes": 2929180
+    },
+    {
+     "file": "models/goblin-rig/basic_animations.walking_glb-walking.glb",
+     "bytes": 2982304
+    },
+    {
+     "file": "models/goblin-rig/basic_animations.walking_fbx-walking.fbx",
+     "bytes": 2978076
+    },
+    {
+     "file": "models/goblin-rig/basic_animations.walking_armature_glb-walking_armature.glb",
+     "bytes": 52076
+    },
+    {
+     "file": "models/goblin-rig/basic_animations.running_glb-running.glb",
+     "bytes": 2951096
+    },
+    {
+     "file": "models/goblin-rig/basic_animations.running_fbx-running.fbx",
+     "bytes": 2957388
+    },
+    {
+     "file": "models/goblin-rig/basic_animations.running_armature_glb-running_armature.glb",
+     "bytes": 41016
+    }
+   ],
+   "submitted": "2026-11-22T18:15:33.269Z",
+   "done": "2026-11-22T18:16:08.269Z",
+   "seconds": 36
+  },
+  {
+   "id": "sheet-weapons1",
+   "endpoint": "fal-ai/trellis-2",
+   "request_id": "01a2047f-dee4-7242-883a-4c7f0e20a649",
+   "price": 0.3,
+   "input": {
+    "image_url": "@ref/sheet-weapons1.png",
+    "resolution": 1024,
+    "decimation_target": 12000,
+    "texture_size": 2048
+   },
+   "note": "Trellis-2 1024p, several items in one picture (ref/sheet-weapons1.png)",
+   "files": [
+    {
+     "file": "models/sheet-weapons1/model_glb-trellis2_ba8af4de9549469faadd5af714e4c079.glb",
+     "bytes": 1373532
+    }
+   ],
+   "submitted": "2026-11-22T18:23:38.768Z",
+   "done": "2026-11-22T18:23:57.324Z",
+   "seconds": 28
+  },
+  {
+   "id": "sheet-weapons2",
+   "endpoint": "fal-ai/trellis-2",
+   "request_id": "01a2047f-e5d6-79c3-94c1-571899eb996d",
+   "price": 0.3,
+   "input": {
+    "image_url": "@ref/sheet-weapons2.png",
+    "resolution": 1024,
+    "decimation_target": 12000,
+    "texture_size": 2048
+   },
+   "note": "Trellis-2 1024p, several items in one picture (ref/sheet-weapons2.png)",
+   "files": [
+    {
+     "file": "models/sheet-weapons2/model_glb-trellis2_6225d5aef1ca45a98235869c69ad7f14.glb",
+     "bytes": 1671288
+    }
+   ],
+   "submitted": "2026-11-22T18:23:40.547Z",
+   "done": "2026-11-22T18:24:15.890Z",
+   "seconds": 46
+  },
+  {
+   "id": "sheet-cloth",
+   "endpoint": "fal-ai/trellis-2",
+   "request_id": "01a2047f-f27b-77e1-935e-169f6d5f150b",
+   "price": 0.3,
+   "input": {
+    "image_url": "@ref/sheet-cloth.png",
+    "resolution": 1024,
+    "decimation_target": 12000,
+    "texture_size": 2048
+   },
+   "note": "Trellis-2 1024p, several items in one picture (ref/sheet-cloth.png)",
+   "files": [
+    {
+     "file": "models/sheet-cloth/model_glb-trellis2_37837150e64c44a3bca8a0e20bdb6ce5.glb",
+     "bytes": 1139008
+    }
+   ],
+   "submitted": "2026-11-22T18:23:43.783Z",
+   "done": "2026-11-22T18:24:46.145Z",
+   "seconds": 76
+  },
+  {
+   "id": "sheet-mix1",
+   "endpoint": "fal-ai/trellis-2",
+   "request_id": "01a2047f-f286-7403-aa7d-ea334dcfbbeb",
+   "price": 0.3,
+   "input": {
+    "image_url": "@ref/sheet-mix1.png",
+    "resolution": 1024,
+    "decimation_target": 12000,
+    "texture_size": 2048
+   },
+   "note": "Trellis-2 1024p, several items in one picture (ref/sheet-mix1.png)",
+   "files": [
+    {
+     "file": "models/sheet-mix1/model_glb-trellis2_33c9d9f7c7fe41218a2bdad557784631.glb",
+     "bytes": 1425560
+    }
+   ],
+   "submitted": "2026-11-22T18:23:43.798Z",
+   "done": "2026-11-22T18:24:34.890Z",
+   "seconds": 65
+  },
+  {
+   "id": "sheet-mix2",
+   "endpoint": "fal-ai/trellis-2",
+   "request_id": "01a2047f-f39b-7600-a047-b43789c4bfc8",
+   "price": 0.3,
+   "input": {
+    "image_url": "@ref/sheet-mix2.png",
+    "resolution": 1024,
+    "decimation_target": 12000,
+    "texture_size": 2048
+   },
+   "note": "Trellis-2 1024p, several items in one picture (ref/sheet-mix2.png)",
+   "files": [
+    {
+     "file": "models/sheet-mix2/model_glb-trellis2_d7523268e63a4ac49dd790132baade22.glb",
+     "bytes": 1680440
+    }
+   ],
+   "submitted": "2026-11-22T18:23:44.067Z",
+   "done": "2026-11-22T18:25:02.977Z",
+   "seconds": 93
+  },
+  {
+   "id": "sheet-mix3",
+   "endpoint": "fal-ai/trellis-2",
+   "request_id": "01a2047f-f742-7893-bd57-3a226310a920",
+   "price": 0.3,
+   "input": {
+    "image_url": "@ref/sheet-mix3.png",
+    "resolution": 1024,
+    "decimation_target": 12000,
+    "texture_size": 2048
+   },
+   "note": "Trellis-2 1024p, several items in one picture (ref/sheet-mix3.png)",
+   "files": [
+    {
+     "file": "models/sheet-mix3/model_glb-trellis2_c1464e4fe02846b1862f8dfdc428c1bd.glb",
+     "bytes": 2431820
+    }
+   ],
+   "submitted": "2026-11-22T18:23:45.007Z",
+   "done": "2026-11-22T18:25:15.869Z",
+   "seconds": 106
+  }
+ ]
+}

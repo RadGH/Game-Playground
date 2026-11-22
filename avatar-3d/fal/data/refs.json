@@ -1,0 +1,287 @@
+{
+ "_doc": "Subjects for tools/refdraw.mjs (Codex redraws) and tools/fal-job.mjs (image-to-3D). Armour and weapons follow the Chibi 2.6 round-5 (g5_*) sets in avatar-3d/data/gear-catalog.json; `chibi` = that catalog id.",
+ "style": "stylized low-poly hand-painted fantasy online-RPG game art: chunky simple readable shapes, slightly exaggerated proportions, large hands and feet, hand-painted colour with soft painted-in highlights and shadows, crisp colour blocks, almost no fine surface noise, matte, NOT photoreal, NOT glossy, NOT a 3D render with realistic materials.",
+ "items": [
+  {
+   "id": "male",
+   "kind": "body",
+   "from": "male-original.jpg",
+   "look": "adult human man, heroic stylized proportions about 6.5 heads tall, broad shoulders and simple painted muscles (not bodybuilder detail), warm tan skin, messy dark-brown hair kept fairly close to the head so helmets fit over it, wearing ONLY plain dark-grey briefs, barefoot"
+  },
+  {
+   "id": "female",
+   "kind": "body",
+   "from": "female-original.jpg",
+   "look": "adult human woman, heroic athletic stylized proportions about 6.5 heads tall, warm tan skin, dark-brown hair tied back in a short high ponytail close to the head so helmets fit over it, teal eyes, wearing ONLY a plain dark-grey sports top and plain dark-grey briefs, barefoot"
+  },
+  {
+   "id": "goblin",
+   "kind": "body",
+   "from": "goblin-original.jpg",
+   "look": "small goblin about 3 heads tall, olive-green skin, very large pointed ears sticking out sideways, big round yellow eyes with black pupils, round head, two small lower fangs, small orange nose, stubby arms and legs, wearing ONLY a plain short brown cloth loincloth so armour can be put over it, barefoot"
+  },
+  {
+   "id": "cloth-chest",
+   "kind": "item",
+   "slot": "chest",
+   "set": "cloth",
+   "chibi": "g5_cloth_vestment",
+   "name": "Layered Vestment",
+   "view": "Front three-quarter view, as worn by an INVISIBLE person standing in an A-pose (arms angled 45 degrees down): the garment alone, hollow openings at neck, sleeve ends and hem.",
+   "look": "mage's layered robe top: long-sleeved deep-purple (#5a4a7a) tunic reaching mid-thigh with a cream (#d8c8a0) under-layer, wide cuffs and a sash at the waist"
+  },
+  {
+   "id": "cloth-legs",
+   "kind": "item",
+   "slot": "legs",
+   "set": "cloth",
+   "chibi": "g5_cloth_pleats",
+   "name": "Pleated Wideleg",
+   "view": "Front three-quarter view, as worn by an INVISIBLE person standing with feet apart: the trousers alone, hollow at waist and ankles.",
+   "look": "wide-legged pleated cloth trousers, dusky purple (#4a3f66) with cream (#d8c8a0) waistband and ankle bands"
+  },
+  {
+   "id": "cloth-feet",
+   "kind": "item",
+   "slot": "feet",
+   "set": "cloth",
+   "chibi": "g5_cloth_curltoes",
+   "name": "Curl-toe Slippers",
+   "view": "Front three-quarter view of a PAIR standing side by side, a hand's width apart, as if worn by an invisible person (hollow at the ankle).",
+   "look": "soft purple (#6a5a8a) cloth slippers with curled-up pointed toes and gold (#d8b040) trim"
+  },
+  {
+   "id": "cloth-hands",
+   "kind": "item",
+   "slot": "hands",
+   "set": "cloth",
+   "chibi": "g5_cloth_handwraps",
+   "name": "Cloth Gloves",
+   "view": "Back-of-hand view of ONE right glove, fingers pointing down, fingers together, hollow at the wrist.",
+   "look": "cream (#cfc9b8) cloth glove with a purple (#5a4a7a) wrist band"
+  },
+  {
+   "id": "cloth-head",
+   "kind": "item",
+   "slot": "head",
+   "set": "cloth",
+   "chibi": "g5_cloth_wrap",
+   "name": "Scholar's Headwrap",
+   "view": "Front three-quarter view, as worn by an INVISIBLE head (hollow inside, face opening empty).",
+   "look": "wrapped cloth head-wrap turban, muted violet (#7a6a8a) with a small gold (#d8b040) clasp at the front"
+  },
+  {
+   "id": "leather-chest",
+   "kind": "item",
+   "slot": "chest",
+   "set": "leather",
+   "chibi": "g5_leather_brigandine",
+   "name": "Studded Brigandine",
+   "view": "Front three-quarter view, as worn by an INVISIBLE person standing in an A-pose (arms angled 45 degrees down): the garment alone, hollow openings at neck, arms and waist.",
+   "look": "brown (#6a4a30) studded leather brigandine vest with short leather shoulder caps, tan (#b8a070) stitching, brass studs, a belt with buckle"
+  },
+  {
+   "id": "leather-legs",
+   "kind": "item",
+   "slot": "legs",
+   "set": "leather",
+   "chibi": "g5_leather_chaps",
+   "name": "Strapped Chaps",
+   "view": "Front three-quarter view, as worn by an INVISIBLE person standing with feet apart: the trousers alone, hollow at waist and ankles.",
+   "look": "dark-brown (#5a4030) leather trousers with tan (#b8a070) straps and buckles around the thighs and padded knee pieces"
+  },
+  {
+   "id": "leather-feet",
+   "kind": "item",
+   "slot": "feet",
+   "set": "leather",
+   "chibi": "g5_leather_cuffboots",
+   "name": "Cuffed Riding Boots",
+   "view": "Front three-quarter view of a PAIR standing side by side, a hand's width apart, as if worn by an invisible person (hollow at the top).",
+   "look": "chunky knee-high brown (#5a3a24) leather boots with wide folded-over tan (#b8a070) cuffs and thick soles"
+  },
+  {
+   "id": "leather-hands",
+   "kind": "item",
+   "slot": "hands",
+   "set": "leather",
+   "chibi": "g5_leather_gloves",
+   "name": "Studded Longgloves",
+   "view": "Back-of-hand view of ONE right glove, fingers pointing down, fingers together, hollow at the cuff.",
+   "look": "brown (#5a3a24) leather gauntlet glove with a long flared cuff to mid-forearm and tan (#b8a070) studs"
+  },
+  {
+   "id": "leather-head",
+   "kind": "item",
+   "slot": "head",
+   "set": "leather",
+   "chibi": "g5_leather_slouch",
+   "name": "Pinned Slouch Hat",
+   "view": "Front three-quarter view, as worn by an INVISIBLE head (hollow inside).",
+   "look": "brown (#6a4a30) leather slouch hat with a wide brim pinned up on one side and a cream (#c8b890) feather"
+  },
+  {
+   "id": "mail-chest",
+   "kind": "item",
+   "slot": "chest",
+   "set": "mail",
+   "chibi": "g5_mail_hauberk",
+   "name": "Yoked Hauberk",
+   "view": "Front three-quarter view, as worn by an INVISIBLE person standing in an A-pose (arms angled 45 degrees down): the garment alone, hollow openings at neck, sleeve ends and hem.",
+   "look": "chainmail hauberk shirt (painted chain pattern, steel grey #7a8088) with elbow-length sleeves, a brown leather (#6a4a30) yoke over the shoulders and a leather belt, hem to mid-thigh"
+  },
+  {
+   "id": "mail-legs",
+   "kind": "item",
+   "slot": "legs",
+   "set": "mail",
+   "chibi": "g5_mail_chausses",
+   "name": "Mail Chausses",
+   "view": "Front three-quarter view, as worn by an INVISIBLE person standing with feet apart: the leggings alone, hollow at waist and ankles.",
+   "look": "chainmail leggings (painted chain pattern, steel grey #7a8088) with brown leather (#6a4a30) knee guards and waist belt"
+  },
+  {
+   "id": "mail-feet",
+   "kind": "item",
+   "slot": "feet",
+   "set": "mail",
+   "chibi": "g5_mail_splints",
+   "name": "Splinted Boots",
+   "view": "Front three-quarter view of a PAIR standing side by side, a hand's width apart, as if worn by an invisible person (hollow at the top).",
+   "look": "dark-brown (#5a5048) leather boots reaching mid-shin with vertical steel (#8a9098) splints strapped on the front"
+  },
+  {
+   "id": "mail-hands",
+   "kind": "item",
+   "slot": "hands",
+   "set": "mail",
+   "chibi": "g5_mail_mitts",
+   "name": "Mail Mittens",
+   "view": "Back-of-hand view of ONE right mitten, fingers pointing down, hollow at the cuff.",
+   "look": "chainmail mitten (painted chain pattern, steel grey #7a8088) with a brown leather (#6a4a30) cuff and palm strap"
+  },
+  {
+   "id": "mail-head",
+   "kind": "item",
+   "slot": "head",
+   "set": "mail",
+   "chibi": "g5_mail_cap",
+   "name": "Banded Cap and Aventail",
+   "view": "Front three-quarter view, as worn by an INVISIBLE head (hollow inside, face opening empty).",
+   "look": "round steel (#8a9098) cap made of riveted bands with a chainmail curtain hanging down around the neck and back, teal-grey (#536a73) cloth lining at the rim"
+  },
+  {
+   "id": "plate-chest",
+   "kind": "item",
+   "slot": "chest",
+   "set": "plate",
+   "chibi": "g5_plate_cuirass",
+   "name": "Fluted Cuirass",
+   "view": "Front three-quarter view, as worn by an INVISIBLE person standing in an A-pose (arms angled 45 degrees down): the armour alone, hollow openings at neck, arms and waist.",
+   "look": "heavy steel (#a0a8b2) fluted breastplate with big rounded layered pauldrons on both shoulders, gold (#d8b040) trim on every edge, a short plated skirt"
+  },
+  {
+   "id": "plate-legs",
+   "kind": "item",
+   "slot": "legs",
+   "set": "plate",
+   "chibi": "g5_plate_cuisses",
+   "name": "Fan-kneed Cuisses",
+   "view": "Front three-quarter view, as worn by an INVISIBLE person standing with feet apart: the leg armour alone, hollow at waist and ankles.",
+   "look": "steel (#a0a8b2) plate leg armour: thigh plates and shin plates with big fan-shaped knee cops, gold (#d8b040) edge trim, over dark cloth"
+  },
+  {
+   "id": "plate-feet",
+   "kind": "item",
+   "slot": "feet",
+   "set": "plate",
+   "chibi": "g5_plate_sabatons",
+   "name": "Pointed Sabatons",
+   "view": "Front three-quarter view of a PAIR standing side by side, a hand's width apart, as if worn by an invisible person (hollow at the top).",
+   "look": "chunky steel (#a0a8b2) plate boots with layered toe plates ending in a point, gold (#d8b040) trim"
+  },
+  {
+   "id": "plate-hands",
+   "kind": "item",
+   "slot": "hands",
+   "set": "plate",
+   "chibi": "g5_plate_gauntlets",
+   "name": "Hourglass Gauntlets",
+   "view": "Back-of-hand view of ONE right gauntlet, fingers pointing down, fingers together, hollow at the cuff.",
+   "look": "steel (#a0a8b2) plate gauntlet with segmented fingers and a flared hourglass-shaped cuff, gold (#d8b040) trim"
+  },
+  {
+   "id": "plate-head",
+   "kind": "item",
+   "slot": "head",
+   "set": "plate",
+   "chibi": "g5_plate_armet",
+   "name": "Houndsnout Armet",
+   "view": "Front three-quarter view, as worn by an INVISIBLE head (hollow inside).",
+   "look": "closed steel (#a0a8b2) knight helmet with a pointed snout-shaped visor with eye slits, gold (#d8b040) trim and a short crest ridge"
+  },
+  {
+   "id": "sword",
+   "kind": "item",
+   "slot": "weapon",
+   "chibi": "g5_leafblade",
+   "name": "Marsh Leafblade",
+   "view": "Flat front view of the whole weapon standing upright, point up, orthographic.",
+   "look": "one-handed sword with a wide leaf-shaped steel blade, simple brass crossguard, leather-wrapped grip and round pommel; chunky and oversized like a game weapon"
+  },
+  {
+   "id": "axe",
+   "kind": "item",
+   "slot": "weapon",
+   "chibi": "g5_moonaxe",
+   "name": "Halfmoon Axe",
+   "view": "Flat side view of the whole weapon standing upright, head up, orthographic.",
+   "look": "one-handed axe with a big half-moon steel blade on one side, wooden haft with leather wrap and an iron cap; chunky and oversized"
+  },
+  {
+   "id": "mace",
+   "kind": "item",
+   "slot": "weapon",
+   "chibi": "g5_morningstar",
+   "name": "Thornhead Morningstar",
+   "view": "Flat front view of the whole weapon standing upright, head up, orthographic.",
+   "look": "one-handed morningstar mace: round iron head with thick conical spikes on a wooden handle with a leather grip"
+  },
+  {
+   "id": "dagger",
+   "kind": "item",
+   "slot": "weapon",
+   "chibi": "g5_kris",
+   "name": "Tidewater Kris",
+   "view": "Flat front view of the whole weapon standing upright, point up, orthographic.",
+   "look": "dagger with a wavy steel kris blade, teal-wrapped grip and small brass guard"
+  },
+  {
+   "id": "staff",
+   "kind": "item",
+   "slot": "weapon",
+   "chibi": "g5_staff_branch",
+   "name": "Stormbranch Staff",
+   "view": "Flat front view of the whole staff standing upright, orthographic, filling the height of the picture.",
+   "look": "tall gnarled wooden mage staff whose top splits into curling branches holding a glowing pale-blue crystal"
+  },
+  {
+   "id": "bow",
+   "kind": "item",
+   "slot": "weapon",
+   "chibi": "g5_recurve",
+   "name": "Horn Recurve",
+   "view": "Flat side view of the whole bow standing upright, string on the right, orthographic.",
+   "look": "recurve bow made of dark horn and wood with curled tips, leather-wrapped grip, taut string"
+  },
+  {
+   "id": "shield",
+   "kind": "item",
+   "slot": "offhand",
+   "chibi": "g5_almond",
+   "name": "Almond Kite",
+   "view": "Front three-quarter view of the shield face, orthographic.",
+   "look": "almond-shaped kite shield, steel-blue painted face (#8d97a3) with a steel rim and boss and a simple painted emblem of a bird"
+  }
+ ]
+}

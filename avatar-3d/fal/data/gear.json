@@ -1,0 +1,291 @@
+{
+ "_doc": "How each finished model was made. bodies: the paid jobs behind each body. items: kind wear|held, job = the fal job (often one picture holding several items, so its price is shared), hides = body regions covered while worn, grip = socket name for held items (data/sockets.json).",
+ "bodies": {
+  "male": {
+   "name": "Human man",
+   "jobs": [
+    "male-rodin",
+    "male-rig"
+   ]
+  },
+  "female": {
+   "name": "Human woman",
+   "jobs": [
+    "female-rodin",
+    "female-rig"
+   ]
+  },
+  "goblin": {
+   "name": "Goblin",
+   "jobs": [
+    "goblin-rodin",
+    "goblin-rig"
+   ],
+   "note": "The armour was drawn for human bodies. On the goblin it is far too long and the hats far too big: goblin gear needs its own pictures."
+  }
+ },
+ "items": {
+  "cloth-chest": {
+   "kind": "wear",
+   "job": "sheet-cloth",
+   "hides": [
+    "torso",
+    "upperarms",
+    "forearms",
+    "hips"
+   ],
+   "fit": {
+    "anchor": "neck"
+   }
+  },
+  "cloth-legs": {
+   "kind": "wear",
+   "job": "sheet-cloth",
+   "hides": [
+    "hips",
+    "thighs",
+    "shins"
+   ],
+   "fit": {
+    "anchor": "waist"
+   }
+  },
+  "cloth-feet": {
+   "kind": "wear",
+   "job": "sheet-cloth",
+   "hides": [
+    "feet"
+   ],
+   "fit": {
+    "anchor": "floor"
+   }
+  },
+  "cloth-head": {
+   "kind": "wear",
+   "job": "sheet-cloth",
+   "hides": [
+    "scalp"
+   ],
+   "fit": {
+    "anchor": "head"
+   }
+  },
+  "cloth-hands": {
+   "kind": "wear",
+   "job": "sheet-mix1",
+   "hides": [
+    "hands"
+   ],
+   "fit": {
+    "anchor": "hand"
+   }
+  },
+  "leather-chest": {
+   "kind": "wear",
+   "job": "sheet-mix1",
+   "hides": [
+    "torso"
+   ],
+   "fit": {
+    "anchor": "neck"
+   }
+  },
+  "leather-legs": {
+   "kind": "wear",
+   "job": "sheet-mix1",
+   "hides": [
+    "hips",
+    "thighs",
+    "shins"
+   ],
+   "fit": {
+    "anchor": "waist"
+   }
+  },
+  "leather-feet": {
+   "kind": "wear",
+   "job": "sheet-mix1",
+   "hides": [
+    "feet",
+    "shins"
+   ],
+   "fit": {
+    "anchor": "floor"
+   }
+  },
+  "leather-hands": {
+   "kind": "wear",
+   "job": "sheet-mix2",
+   "hides": [
+    "hands"
+   ],
+   "fit": {
+    "anchor": "hand"
+   }
+  },
+  "leather-head": {
+   "kind": "wear",
+   "job": "sheet-mix2",
+   "hides": [
+    "scalp"
+   ],
+   "fit": {
+    "anchor": "head"
+   }
+  },
+  "mail-chest": {
+   "kind": "wear",
+   "job": "sheet-mix2",
+   "hides": [
+    "torso",
+    "upperarms",
+    "hips"
+   ],
+   "fit": {
+    "anchor": "neck"
+   }
+  },
+  "mail-legs": {
+   "kind": "wear",
+   "job": "sheet-mix2",
+   "hides": [
+    "hips",
+    "thighs",
+    "shins"
+   ],
+   "fit": {
+    "anchor": "waist"
+   }
+  },
+  "mail-feet": {
+   "kind": "wear",
+   "job": "sheet-mix3",
+   "hides": [
+    "feet"
+   ],
+   "fit": {
+    "anchor": "floor"
+   }
+  },
+  "mail-hands": {
+   "kind": "wear",
+   "job": "sheet-mix3",
+   "hides": [
+    "hands"
+   ],
+   "fit": {
+    "anchor": "hand"
+   }
+  },
+  "mail-head": {
+   "kind": "wear",
+   "job": "sheet-mix3",
+   "hides": [
+    "scalp"
+   ],
+   "fit": {
+    "anchor": "head"
+   }
+  },
+  "plate-legs": {
+   "kind": "wear",
+   "job": "sheet-mix3",
+   "hides": [
+    "hips",
+    "thighs",
+    "shins"
+   ],
+   "fit": {
+    "anchor": "waist"
+   }
+  },
+  "plate-chest": {
+   "kind": "wear",
+   "job": "test-trellis-plate4",
+   "hides": [
+    "torso",
+    "upperarms",
+    "forearms",
+    "hips"
+   ],
+   "fit": {
+    "anchor": "neck"
+   }
+  },
+  "plate-head": {
+   "kind": "wear",
+   "job": "test-trellis-plate4",
+   "hides": [
+    "scalp",
+    "face"
+   ],
+   "fit": {
+    "anchor": "head"
+   }
+  },
+  "plate-feet": {
+   "kind": "wear",
+   "job": "test-trellis-plate4",
+   "hides": [
+    "feet"
+   ],
+   "fit": {
+    "anchor": "floor"
+   }
+  },
+  "plate-hands": {
+   "kind": "wear",
+   "job": "test-trellis-plate4",
+   "hides": [
+    "hands"
+   ],
+   "fit": {
+    "anchor": "hand"
+   }
+  },
+  "sword": {
+   "kind": "held",
+   "job": "sheet-weapons1",
+   "grip": "palm_r"
+  },
+  "axe": {
+   "kind": "held",
+   "job": "sheet-weapons1",
+   "grip": "palm_r"
+  },
+  "mace": {
+   "kind": "held",
+   "job": "sheet-weapons1",
+   "grip": "palm_r"
+  },
+  "staff": {
+   "kind": "held",
+   "job": "sheet-weapons1",
+   "grip": "palm_r"
+  },
+  "dagger": {
+   "kind": "held",
+   "job": "sheet-weapons2",
+   "grip": "palm_r"
+  },
+  "bow": {
+   "kind": "held",
+   "job": "sheet-weapons2",
+   "grip": "palm_l"
+  },
+  "shield": {
+   "kind": "held",
+   "job": "sheet-weapons2",
+   "grip": "forearm_l"
+  }
+ },
+ "bodyFit": {
+  "goblin": {
+   "head_core": [
+    "scalp"
+   ],
+   "head_goal": 0.8,
+   "_why": "the goblin head is far bigger and rounder than the human heads the helms were drawn for; size head pieces on the scalp only"
+  }
+ }
+}

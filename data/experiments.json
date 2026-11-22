@@ -140,6 +140,26 @@
    ]
   },
   {
+   "id": "fal-characters",
+   "group": "characters",
+   "title": "fal.ai characters",
+   "href": "avatar-3d/fal/",
+   "folder": "avatar-3d",
+   "readme": "avatar-3d/fal/README.md",
+   "summary": "A paid test of the fal.ai picture-to-3D service for low-poly, hand-painted characters: a man, a woman and a goblin made from redrawn reference pictures, rigged and moved onto the free animation skeleton, plus four armour sets (cloth, leather, mail, plate: head, chest, hands, legs, feet) fitted and swappable piece by piece, and seven weapons held in the hand. Shows triangles and the cost of every model; about five dollars in all.",
+   "status": "prototype",
+   "statusNote": "test 1, 2026-11-22",
+   "date": "2026-11-22",
+   "isNew": true,
+   "tags": [
+    "3d",
+    "character",
+    "armour",
+    "fal",
+    "ai-3d"
+   ]
+  },
+  {
    "id": "tabard",
    "group": "characters",
    "title": "Tabard",

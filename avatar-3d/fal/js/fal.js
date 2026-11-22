@@ -1,0 +1,169 @@
+// fal test runtime — bodies, armour and weapons made with fal.ai, on the free Universal Animation Library skeleton.
+//
+//   const c = await createFalCharacter('male');   scene.add(c.group);   c.play('walk');   c.update(dt) each frame
+//   await c.equip('chest', 'plate-chest');  await c.equip('weapon', 'sword');  await c.equip('chest', null)
+//
+// Bodies (models/final/<body>.glb): one textured mesh split into regions (Body_head, Body_torso, Body_upperarms …),
+//   skinned to the 65-bone UAL skeleton (tools/blender/to_ual.py).
+// Armour (models/final/gear/<item>-<body>.glb): a skinned mesh fitted over that body in Blender, weights copied from
+//   the body under it, with its OWN bind pose. Here its bones are swapped for the body's bones (same names), so the
+//   body's animation drives it. Each piece lists the body regions it covers (`hides`); those are hidden while worn.
+// Weapons (models/final/props/<item>.glb): rigid, origin at the grip, long axis +Z (Blender), held on a hand bone by a
+//   socket matrix in that bone's own frame (data/catalog.json sockets, tools/blender/sockets.py).
+// Clips: models/final/anims.glb — rotations only, plus the pelvis position re-based to each body's pelvis height.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
+const ROOT = new URL('../', import.meta.url);
+const at = p => new URL(p, ROOT).href;
+const loader = new GLTFLoader();
+const glbs = new Map();
+let CATALOG = null, ANIMS = null;
+
+export function glb(path) {
+  if (!glbs.has(path)) glbs.set(path, loader.loadAsync(at(path)));
+  return glbs.get(path);
+}
+
+export async function loadCatalog() {
+  if (!CATALOG) CATALOG = fetch(at('data/catalog.json')).then(r => { if (!r.ok) throw new Error('catalog ' + r.status); return r.json(); });
+  return CATALOG;
+}
+
+export const CLIPS = [
+  ['idle', 'Idle_Loop', 'Idle'], ['walk', 'Walk_Loop', 'Walk'], ['run', 'Jog_Fwd_Loop', 'Run'],
+  ['ready', 'Sword_Idle', 'Weapon ready'], ['attack', 'Sword_Attack', 'Swing'], ['cast', 'Spell_Simple_Shoot', 'Cast'],
+  ['punch', 'Punch_Jab', 'Punch'], ['dance', 'Dance_Loop', 'Dance'], ['death', 'Death01', 'Fall down'],
+];
+
+async function anims() {
+  if (!ANIMS) ANIMS = glb('models/final/anims.glb').then(g => {
+    let pelvisRest = null;
+    g.scene.traverse(o => { if (o.isBone && o.name === 'pelvis') pelvisRest = o.position.clone(); });
+    const clips = {};
+    for (const c of g.animations) {
+      const tracks = c.tracks.filter(t => t.name.endsWith('.quaternion') || t.name === 'pelvis.position');
+      clips[c.name] = new THREE.AnimationClip(c.name, c.duration, tracks);
+    }
+    return { clips, pelvisRest };
+  });
+  return ANIMS;
+}
+
+function paintedMaterial(src) {
+  // the textures already hold painted light and shade: a soft Lambert keeps them reading as painted
+  // (Rodin's "shaded" output keeps its painting in the emissive slot with a black base colour)
+  const map = src.map || src.emissiveMap || null;
+  if (map) map.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.MeshLambertMaterial({ map, color: map ? 0xffffff : src.color, side: THREE.FrontSide });
+}
+
+export async function createFalCharacter(bodyId) {
+  const cat = await loadCatalog();
+  const def = cat.bodies.find(b => b.id === bodyId);
+  if (!def) throw new Error('no body ' + bodyId);
+  const [src, A] = await Promise.all([glb(def.file), anims()]);
+  const root = SkeletonUtils.clone(src.scene);
+  const group = new THREE.Group(); group.add(root); group.userData.character = true;
+  const bones = {}, regions = {};
+  let skinParent = null;
+  root.traverse(o => {
+    if (o.isBone) bones[o.name] = o;
+    if (o.isSkinnedMesh) {
+      o.frustumCulled = false; o.castShadow = true;
+      o.material = paintedMaterial(o.material);
+      regions[o.name.replace(/^Body_/, '')] = o;
+      skinParent = o.parent;
+    }
+  });
+  // pelvis height: the library's clips were made for its own mannequin; scale their pelvis track to this body
+  const pelvisRest = bones.pelvis.position.clone();
+  const k = pelvisRest.length() / A.pelvisRest.length();
+  const clips = {};
+  for (const [key, name] of CLIPS) {
+    const c = A.clips[name]; if (!c) continue;
+    const tracks = c.tracks.map(t => {
+      if (t.name !== 'pelvis.position') return t;
+      const v = t.values.slice(); for (let i = 0; i < v.length; i++) v[i] *= k;
+      return new THREE.VectorKeyframeTrack(t.name, t.times, v);
+    });
+    clips[key] = new THREE.AnimationClip(name, c.duration, tracks);
+  }
+  const mixer = new THREE.AnimationMixer(root);
+  let action = null, clipKey = null;
+  function play(key, fade = 0.25) {
+    const c = clips[key]; if (!c) return;
+    const next = mixer.clipAction(c);
+    const once = key === 'death' || key === 'attack' || key === 'cast' || key === 'punch';
+    next.reset(); next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); next.clampWhenFinished = once;
+    if (action && action !== next) { next.play(); action.crossFadeTo(next, fade, false); } else next.play();
+    action = next; clipKey = key;
+  }
+
+  const worn = {}, pieces = {};
+  function refreshRegions() {
+    const hidden = new Set();
+    for (const s of Object.keys(worn)) { const it = cat.items.find(i => i.id === worn[s]); const h = it?.hides; for (const r of (Array.isArray(h) ? h : h?.[bodyId]) || []) hidden.add(r); }
+    for (const [r, m] of Object.entries(regions)) m.visible = !hidden.has(r);
+  }
+
+  async function equip(slot, itemId) {
+    for (const o of pieces[slot] || []) o.parent?.remove(o);
+    delete pieces[slot];
+    if (!itemId) { delete worn[slot]; refreshRegions(); return; }
+    const it = cat.items.find(i => i.id === itemId);
+    if (!it || it.slot !== slot) throw new Error(itemId + ' is not a ' + slot + ' item');
+    worn[slot] = itemId;
+    const list = [];
+    if (it.kind === 'wear') {
+      const file = it.files?.[bodyId];
+      if (!file) { refreshRegions(); return; }
+      const g = await glb(file);
+      if (worn[slot] !== itemId) return;               // changed again while loading
+      const copy = SkeletonUtils.clone(g.scene);
+      copy.updateMatrixWorld(true);
+      copy.traverse(o => {
+        if (!o.isSkinnedMesh) return;
+        // same bone names, the piece's own bind pose: swap its bones for the body's
+        const sk = o.skeleton;
+        const mapped = sk.bones.map(b => bones[b.name] || b);
+        const mesh = new THREE.SkinnedMesh(o.geometry, paintedMaterial(o.material));
+        mesh.name = it.id; mesh.frustumCulled = false; mesh.castShadow = true;
+        skinParent.add(mesh);
+        mesh.bind(new THREE.Skeleton(mapped, sk.boneInverses.map(m => m.clone())), o.bindMatrix.clone());
+        list.push(mesh);
+      });
+    } else {
+      const g = await glb(it.file);
+      if (worn[slot] !== itemId) return;
+      for (const s of cat.sockets[bodyId]?.[it.grip] || []) {
+        const bone = bones[s.bone]; if (!bone) continue;
+        const holder = new THREE.Group(); holder.matrixAutoUpdate = false; holder.matrix.fromArray(s.matrix);
+        const inner = g.scene.clone(true); inner.rotation.x = Math.PI / 2;   // the file is Y-up; the socket is Blender Z-up
+        inner.traverse(m => { if (m.isMesh) { m.material = paintedMaterial(m.material); m.castShadow = true; m.frustumCulled = false; } });
+        holder.add(inner); bone.add(holder); list.push(holder);
+      }
+    }
+    pieces[slot] = list;
+    refreshRegions();
+  }
+
+  function stats() {
+    let triangles = 0, draws = 0;
+    group.traverse(o => {
+      if (!o.isMesh || !o.visible) return;
+      let p = o.parent, vis = true; while (p) { if (!p.visible) vis = false; p = p.parent; }
+      if (!vis) return;
+      const g = o.geometry; triangles += (g.index ? g.index.count : g.attributes.position.count) / 3; draws++;
+    });
+    return { triangles: Math.round(triangles), draws, bones: Object.keys(bones).length };
+  }
+
+  play('idle', 0);
+  return {
+    group, bones, regions, def, worn, play, equip, stats,
+    get clip() { return clipKey; },
+    update(dt) { mixer.update(dt); },
+  };
+}

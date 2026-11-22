@@ -19,6 +19,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+const DEG = Math.PI / 180;
 
 const ROOT = new URL('../', import.meta.url);
 const at = p => new URL(p, ROOT).href;
@@ -135,7 +136,8 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
 
   // ---- equipment
   const worn = {};             // slot -> item id
-  const attached = {};         // slot -> [Object3D]
+  const attached = {};                              // slot -> [Object3D]
+  const hangers = [];   // props with place.hang (capes): kept hanging toward the ground
   let version = 0;
   async function paint() {
     const v = ++version;
@@ -161,7 +163,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   }
 
   async function attach(slot, id) {
-    for (const o of attached[slot] || []) o.parent?.remove(o);
+    for (const o of attached[slot] || []) { o.parent?.remove(o); for (let i = hangers.length - 1; i >= 0; i--) if (hangers[i].holder === o) hangers.splice(i, 1); }
     delete attached[slot];
     const it = id && D.items.items[id];
     if (!it?.attach) return;
@@ -185,9 +187,30 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         m.material = new THREE.MeshLambertMaterial({ map: m.material.map, alphaTest: 0.5, side: THREE.DoubleSide });
         if (m.material.map) m.material.map.colorSpace = THREE.SRGBColorSpace;
       } });
-      holder.add(inner); bone.add(holder); list.push(holder);
+      const hang = D.props[it.attach]?.place?.hang;
+      if (hang) {   // hangs from its top edge: a swing group turns it about its own side-to-side axis each frame (update)
+        const swing = new THREE.Group(); swing.add(inner); holder.add(swing);
+        hangers.push({ holder, swing, min: hang.min * DEG, max: hang.max * DEG });
+      } else holder.add(inner);
+      bone.add(holder); list.push(holder);
     }
     attached[slot] = list; hairRule();
+  }
+
+  // A cape is stiff (one piece on the upper back), so leaning forward would lift it out behind like a board. Each frame
+  // its swing angle about its own side-to-side axis is set so the bottom edge hangs back from straight down by
+  // between place.hang.min and .max degrees (min keeps it off the back and seat), eased so it sways instead of snapping.
+  const _d = new THREE.Vector3(), _b = new THREE.Vector3(), _m3 = new THREE.Matrix3();
+  function hangAll(dt) {
+    group.updateMatrixWorld(true);
+    for (const h of hangers) {
+      _m3.setFromMatrix4(h.holder.matrixWorld);
+      _d.set(0, 0, -1).applyMatrix3(_m3).normalize();      // the cape's 'down' (its top->bottom), without swing
+      _b.set(0, 1, 0).applyMatrix3(_m3).normalize();       // its 'back' (away from the body)
+      const now = Math.atan2(_d.dot(_b.set(_b.x, 0, _b.z).normalize()), -_d.y);   // how far the bottom is behind straight down
+      const want = Math.min(h.max, Math.max(h.min, now)) - now;
+      h.swing.rotation.x += (want - h.swing.rotation.x) * Math.min(1, dt * 8);
+    }
   }
 
   function hairRule() {   // a head item with hidesHair hides whatever the hair slot wears
@@ -217,13 +240,14 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     group, root, bones, canvas, body, calm,
     get worn() { return { ...worn }; },
     get clip() { return currentName; },
+    duration() { return current ? current.getClip().duration : 0; },
     play, equip, wearSet,
     update(dt) {
       mixer.update(dt);
       const k = api.calm;
       if (k > 0) {
-        for (const n of ['spine_01', 'spine_02', 'spine_03', 'neck_01']) {
-          const b = bones[n]; if (b) b.quaternion.slerp(_id, 0.35 * k);
+        for (const n of ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head']) {   // Head: the library idles look at the floor
+          const b = bones[n]; if (b) b.quaternion.slerp(_id, (n === 'Head' ? 0.5 : 0.35) * k);
         }
         // relaxed hands: fingers ease toward their rest (open, slightly curled by the blend), so no clenched fists
         for (const b of fingers) b.quaternion.slerp(_id, 0.7 * k);
@@ -236,6 +260,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
           b.quaternion.multiply(_qa.setFromAxisAngle(_v.normalize(), sgn * 0.24 * k));
         }
       }
+      if (hangers.length) hangAll(dt);
     },
     stats() {
       let triangles = 0, draws = 0;

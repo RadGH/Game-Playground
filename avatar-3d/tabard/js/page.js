@@ -15,6 +15,7 @@ window.addEventListener('unhandledrejection', e => T.errors.push(String(e.reason
 
 const D = await loadTabardData();
 const view = createScene($('#stage'), { background: 0x1c2029, ground: false });
+T.view = view;   // tests/qa-shots.mjs drives the camera
 view.renderer.toneMapping = THREE.NoToneMapping;
 // painted textures carry their own shading: a soft, even fill so they read as painted, with a gentle key light
 view.scene.add(new THREE.AmbientLight(0xfff4e6, 1.1));

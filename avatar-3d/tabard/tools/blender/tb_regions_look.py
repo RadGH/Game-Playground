@@ -3,7 +3,7 @@ import bpy, json, os, sys, colorsys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tb_lib as L, tb_pose as P
 body = sys.argv[sys.argv.index("--") + 1]
-bpy.ops.wm.open_mainfile(filepath=os.path.join(L.TABARD, "build", f"{body}_uv.blend"))
+bpy.ops.wm.open_mainfile(filepath=L.final_blend(body))
 REG = json.load(open(os.path.join(L.TABARD, "data", "regions.json")))
 mesh = bpy.data.objects["Body"]; me = mesh.data; arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 names = list(REG["regions"]); S = REG["size"]

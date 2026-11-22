@@ -77,7 +77,7 @@ function runCodex() {
 for (let attempt = 1; attempt <= 3; attempt++) {
   if (!runCodex()) { console.error(`${body}/${outfit}: Codex made no picture (try ${attempt}, see ${job}/codex.log)`); continue; }
   copyFileSync(join(job, 'painted.png'), out);
-  const a = spawnSync('python3', [join(ROOT, 'tools', 'align.py'), body, outfit, ...(o.prop?.seeThrough ? ['--see-through'] : [])], { encoding: 'utf8' });
+  const a = spawnSync('python3', [join(ROOT, 'tools', 'align.py'), body, outfit, ...(o.prop?.seeThrough ? ['--see-through'] : []), ...(o.prop?.fitWidth ? ['--fit-width'] : [])], { encoding: 'utf8' });
   const rep = JSON.parse(readFileSync(join(ROOT, 'build', `${body}_${outfit}_align.json`), 'utf8'));
   const worst = Math.max(...Object.values(rep).map(v => Math.abs(v.scale - 1)));
   if (worst <= 0.03) { console.log(`${body}/${outfit}: ref/${body}/${outfit}.png (try ${attempt}, worst scale off ${(worst * 100).toFixed(1)}%)`); process.exit(0); }

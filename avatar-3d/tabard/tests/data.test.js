@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const T = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -85,4 +86,22 @@ test('animation clips the page offers exist in the library file', () => {
   const clips = [...src.matchAll(/\b[a-z]+: '([A-Z][A-Za-z0-9_]+)'/g)].map(m => m[1]);
   assert.ok(clips.length > 10);
   for (const c of clips) assert.ok(have.has(c), `clip ${c} not in anims.glb`);
+});
+
+test('QA report is current and clean (tools/qa.sh after every model change)', () => {
+  const p = join(T, 'data', 'qa', 'report.json');
+  assert.ok(existsSync(p), 'no data/qa/report.json — run avatar-3d/tabard/tools/qa.sh');
+  const rep = JSON.parse(readFileSync(p, 'utf8'));
+  for (const [rel, hash] of Object.entries(rep.models)) {
+    const f = join(T, rel); assert.ok(existsSync(f), `${rel} is gone — run tools/qa.sh`);
+    const now = createHash('sha1').update(readFileSync(f)).digest('hex').slice(0, 12);
+    assert.equal(now, hash, `${rel} changed since the last QA run — run tools/qa.sh`);
+  }
+  for (const b of BODIES) {
+    assert.ok(rep.mesh[b] && Object.values(rep.mesh[b]).every(Boolean), `${b}: mesh check failed or missing`);
+    for (const [k, v] of Object.entries(rep.proportions[b] || {})) assert.ok(v.ok, `${b}: ${k} = ${v.value}, target ${v.target}`);
+    assert.ok(Object.keys(rep.proportions[b] || {}).length, `${b}: no proportions measured`);
+  }
+  assert.ok(rep.poke.length > 0, 'no poke-through results');
+  for (const r of rep.poke) assert.ok(r.ok, `${r.body} ${r.piece} ${r.clip}: ${(r.worst * 100).toFixed(1)}% through (limit ${r.limit * 100}%)`);
 });

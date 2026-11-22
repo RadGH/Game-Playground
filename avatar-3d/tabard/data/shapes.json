@@ -1,5 +1,5 @@
 {
- "_doc": "Tabard body reshaping (tools/blender/tb_body.py). radial = how far each vertex sits from its bone's line, x factor (1 = unchanged); grow = uniform scale about the bone's head (hands, feet, head). smooth = Taubin passes that iron out muscle grooves on the listed bones (head, hands, feet untouched). tris = decimate target.",
+ "_doc": "Tabard body reshaping (tools/blender/tb_body.py). radial = how far each vertex sits from its bone's line, x factor (1 = unchanged); grow = uniform scale about the bone's head (hands, feet, head). smooth = Taubin passes that iron out muscle grooves on the listed bones (head, hands, feet untouched). tris = decimate target. fit (tools/blender/tb_fit.py, run after tb_geo): size changes made AFTER painting \u2014 moves points only (same triangles, same texture layout), so the existing paintings still fit; scale = per bone, about the bone's head (hand_* also takes its fingers).",
  "male": {
   "src": "Superhero_Male_FullBody.gltf",
   "mesh": "SuperHero_Male",
@@ -47,7 +47,13 @@
     "calf_r"
    ]
   },
-  "tris": 3000
+  "tris": 3000,
+  "fit": {
+   "scale": {
+    "hand_l": 0.75,
+    "hand_r": 0.75
+   }
+  }
  },
  "female": {
   "src": "Superhero_Female_FullBody.gltf",
@@ -95,6 +101,12 @@
     "calf_r"
    ]
   },
-  "tris": 3000
+  "tris": 3000,
+  "fit": {
+   "scale": {
+    "hand_l": 0.9,
+    "hand_r": 0.9
+   }
+  }
  }
 }

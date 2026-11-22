@@ -34,3 +34,9 @@ def studio(bg=(0.32, 0.33, 0.36), sun=3.0):
 
 def tris(o):
     return sum(len(p.vertices) - 2 for p in o.data.polygons)
+
+
+def final_blend(body):
+    """The finished body for every step after the swap-in pieces: build/<body>_fit.blend (tb_fit.py), else _uv.blend."""
+    f = os.path.join(TABARD, "build", f"{body}_fit.blend")
+    return f if os.path.exists(f) else os.path.join(TABARD, "build", f"{body}_uv.blend")

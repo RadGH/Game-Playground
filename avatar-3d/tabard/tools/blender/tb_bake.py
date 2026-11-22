@@ -19,7 +19,7 @@ import tb_lib as L, tb_pose as P
 body, outfit = sys.argv[sys.argv.index("--") + 1:][:2]
 BUILD = os.path.join(L.TABARD, "build")
 meta = json.load(open(os.path.join(BUILD, f"{body}_views.json")))
-bpy.ops.wm.open_mainfile(filepath=os.path.join(BUILD, f"{body}_uv.blend"))
+bpy.ops.wm.open_mainfile(filepath=L.final_blend(body))
 mesh = bpy.data.objects["Body"]; arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 P.a_pose(arm, 62)
 
@@ -60,6 +60,38 @@ for g in [posed] + geos:
 # only the body can hide something from a camera (a robe must not hide the legs from the skin bake)
 _bm = [posed.matrix_world @ v.co for v in posed.data.vertices]
 bvh = BVHTree.FromPolygons(_bm, [tuple(p.vertices) for p in posed.data.polygons])
+
+# Hands shrunk by tb_fit.py AFTER painting: the painter still drew the old, bigger hand in front of the thigh. So the
+# old hands (from _uv.blend, posed the same) also hide things from the cameras — except from the new hands themselves,
+# which sit inside them. Without this the hand's paint lands on the thigh behind it (round 2, 2026-11-22).
+occl, occl_for = None, None
+_uv = os.path.join(BUILD, f"{body}_uv.blend")
+if L.final_blend(body) != _uv and os.path.exists(_uv):
+    with bpy.data.libraries.load(_uv) as (src, dst):
+        dst.meshes = [mesh.data.name]
+    old = bpy.data.objects.new("PaintedShape", dst.meshes[0]); bpy.context.scene.collection.objects.link(old)
+    old.matrix_world = mesh.matrix_world.copy()
+    for g in mesh.vertex_groups: old.vertex_groups.new(name=g.name)
+    for v_old, v_new in zip(old.data.vertices, mesh.data.vertices):
+        for g in v_new.groups: old.vertex_groups[mesh.vertex_groups[g.group].name].add([v_old.index], g.weight, "REPLACE")
+    md = old.modifiers.new("Armature", "ARMATURE"); md.object = arm
+    deps = bpy.context.evaluated_depsgraph_get()
+    em = old.evaluated_get(deps).to_mesh()
+    hands = [(_pose[h][0], _pose[h][1]) for h in ("hand_l", "hand_r")]
+
+    def in_hand(p, pad=0.0):
+        for h, t in hands:
+            ax = t - h; L_ = ax.length; ax = ax / L_; q = p - h; s_ = q.dot(ax)
+            if s_ > -0.02 - pad and (q - ax * s_).length < 0.13 + pad: return True
+        return False
+    ow = old.matrix_world
+    pts = [ow @ v.co for v in em.vertices]
+    faces = [tuple(f.vertices) for f in em.polygons if all(in_hand(pts[i]) for i in f.vertices)]
+    if faces:
+        occl = BVHTree.FromPolygons(pts, faces)
+        occl_for = lambda p: not in_hand(p, 0.01)
+    print("RES painted-hand occluder faces", len(faces))
+    old.to_mesh_clear(); bpy.data.objects.remove(old)
 for ob in bpy.context.view_layer.objects: ob.select_set(False)
 for ob in [posed] + geos: ob.select_set(True)
 bpy.context.view_layer.objects.active = posed; bpy.ops.object.join()
@@ -78,4 +110,5 @@ def proxy(i, p, n):
 
 
 pics = {k: os.path.join(BUILD, f"{body}_{outfit}_{k}.png") for k in TP.VIEWS}
-TP.project_bake(posed, bvh, meta, pics, os.path.join(BUILD, f"{body}_{outfit}_atlas.png"), 1024, proxy=proxy, label=f"{body}/{outfit}")
+TP.project_bake(posed, bvh, meta, pics, os.path.join(BUILD, f"{body}_{outfit}_atlas.png"), 1024, proxy=proxy, label=f"{body}/{outfit}",
+                occl=occl, occl_for=occl_for)

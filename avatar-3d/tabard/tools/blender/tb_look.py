@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tb_lib as L, tb_pose as P
 body, outfit = sys.argv[sys.argv.index("--") + 1:][:2]
 atlas = sys.argv[sys.argv.index("--") + 3] if len(sys.argv) > sys.argv.index("--") + 3 else os.path.join(L.TABARD, "build", f"{body}_{outfit}_atlas.png")
-bpy.ops.wm.open_mainfile(filepath=os.path.join(L.TABARD, "build", f"{body}_uv.blend"))
+bpy.ops.wm.open_mainfile(filepath=L.final_blend(body))
 mesh = bpy.data.objects["Body"]; arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 m = bpy.data.materials.new("look"); m.use_nodes = True
 b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); b.inputs["Roughness"].default_value = 1.0

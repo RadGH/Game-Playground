@@ -1,0 +1,467 @@
+{
+ "_doc": "Written by tools/qa.sh. tests/data.test.js checks every entry passed and the hashes match the model files.",
+ "models": {
+  "models/anims.glb": "7521f401205f",
+  "models/female.glb": "833a1910742b",
+  "models/female/cloth.webp": "4a05e232ae5f",
+  "models/female/leather.webp": "d5e9e5bde8f6",
+  "models/female/plate.webp": "48c6fa285103",
+  "models/female/skin.webp": "c578406404c2",
+  "models/male.glb": "328f96b72967",
+  "models/male/cloth.webp": "d9aaef92aaa0",
+  "models/male/leather.webp": "21aa79ac5b4d",
+  "models/male/plate.webp": "956f7473511f",
+  "models/male/skin.webp": "6d010bc38879",
+  "models/props/cape_wayfarer.glb": "5e3d3ac7069b",
+  "models/props/hair_ponytail.glb": "7e1b33049794",
+  "models/props/helm_bulwark.glb": "208c5fbbd558",
+  "models/props/pauldron_bulwark.glb": "123f21fc20a1",
+  "models/props/shield_heater.glb": "f71b8c312adf",
+  "models/props/staff_oak.glb": "0cf040eec228",
+  "models/props/sword_arming.glb": "54a8fcdfd677"
+ },
+ "mesh": {
+  "male": {
+   "Body": true,
+   "geo_bootcuff_l": true,
+   "geo_bootcuff_r": true,
+   "geo_glovecuff_l": true,
+   "geo_glovecuff_r": true,
+   "geo_robe": true
+  },
+  "female": {
+   "Body": true,
+   "geo_bootcuff_l": true,
+   "geo_bootcuff_r": true,
+   "geo_glovecuff_l": true,
+   "geo_glovecuff_r": true,
+   "geo_robe": true
+  }
+ },
+ "proportions": {
+  "male": {
+   "height": {
+    "value": 1.853,
+    "target": null,
+    "ok": true
+   },
+   "heads_tall": {
+    "value": 7.329,
+    "target": [
+     6.6,
+     7.6
+    ],
+    "ok": true
+   },
+   "hand_over_head": {
+    "value": 0.831,
+    "target": [
+     0.68,
+     0.86
+    ],
+    "ok": true
+   },
+   "hand_width_over_head": {
+    "value": 0.5,
+    "target": [
+     0.0,
+     0.55
+    ],
+    "ok": true
+   },
+   "shoulders_over_head": {
+    "value": 1.677,
+    "target": [
+     1.35,
+     1.8
+    ],
+    "ok": true
+   },
+   "fingertip_height": {
+    "value": 0.418,
+    "target": [
+     0.34,
+     0.42
+    ],
+    "ok": true
+   },
+   "foot_over_head": {
+    "value": 1.216,
+    "target": [
+     0.9,
+     1.25
+    ],
+    "ok": true
+   }
+  },
+  "female": {
+   "height": {
+    "value": 1.804,
+    "target": null,
+    "ok": true
+   },
+   "heads_tall": {
+    "value": 7.177,
+    "target": [
+     6.6,
+     7.6
+    ],
+    "ok": true
+   },
+   "hand_over_head": {
+    "value": 0.822,
+    "target": [
+     0.68,
+     0.86
+    ],
+    "ok": true
+   },
+   "hand_width_over_head": {
+    "value": 0.516,
+    "target": [
+     0.0,
+     0.55
+    ],
+    "ok": true
+   },
+   "shoulders_over_head": {
+    "value": 1.206,
+    "target": [
+     1.15,
+     1.6
+    ],
+    "ok": true
+   },
+   "fingertip_height": {
+    "value": 0.409,
+    "target": [
+     0.34,
+     0.42
+    ],
+    "ok": true
+   },
+   "foot_over_head": {
+    "value": 1.133,
+    "target": [
+     0.9,
+     1.25
+    ],
+    "ok": true
+   }
+  }
+ },
+ "poke": [
+  {
+   "body": "male",
+   "set": "cloth",
+   "piece": "geo_robe",
+   "clip": "idle",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "male",
+   "set": "cloth",
+   "piece": "geo_robe",
+   "clip": "walk",
+   "worst": 0.03,
+   "worst_i": 13,
+   "worstT": 0.8125,
+   "mean": 0.0119,
+   "limit": 0.05,
+   "ok": true
+  },
+  {
+   "body": "male",
+   "set": "cloth",
+   "piece": "geo_robe",
+   "clip": "run",
+   "worst": 0.1556,
+   "worst_i": 2,
+   "worstT": 0.125,
+   "mean": 0.0601,
+   "limit": 0.17,
+   "ok": true
+  },
+  {
+   "body": "male",
+   "set": "cloth",
+   "piece": "geo_robe",
+   "clip": "attack",
+   "worst": 0.1333,
+   "worst_i": 6,
+   "worstT": 0.375,
+   "mean": 0.0428,
+   "limit": 0.14,
+   "ok": true
+  },
+  {
+   "body": "male",
+   "set": "cloth",
+   "piece": "geo_robe",
+   "clip": "cast",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "male",
+   "set": "cloth",
+   "piece": "geo_robe",
+   "clip": "talk",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "male",
+   "set": "cloth",
+   "piece": "geo_robe",
+   "clip": "hit",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "male",
+   "set": "leather",
+   "piece": "geo_bootcuff_l",
+   "clip": "idle",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "male",
+   "set": "leather",
+   "piece": "geo_bootcuff_l",
+   "clip": "walk",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "male",
+   "set": "leather",
+   "piece": "geo_bootcuff_l",
+   "clip": "run",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "male",
+   "set": "plate",
+   "piece": "geo_glovecuff_r",
+   "clip": "idle",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "male",
+   "set": "plate",
+   "piece": "geo_glovecuff_r",
+   "clip": "walk",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "male",
+   "set": "plate",
+   "piece": "geo_glovecuff_r",
+   "clip": "attack",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "female",
+   "set": "cloth",
+   "piece": "geo_robe",
+   "clip": "idle",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "female",
+   "set": "cloth",
+   "piece": "geo_robe",
+   "clip": "walk",
+   "worst": 0.0457,
+   "worst_i": 6,
+   "worstT": 0.375,
+   "mean": 0.0164,
+   "limit": 0.05,
+   "ok": true
+  },
+  {
+   "body": "female",
+   "set": "cloth",
+   "piece": "geo_robe",
+   "clip": "run",
+   "worst": 0.1643,
+   "worst_i": 2,
+   "worstT": 0.125,
+   "mean": 0.078,
+   "limit": 0.17,
+   "ok": true
+  },
+  {
+   "body": "female",
+   "set": "cloth",
+   "piece": "geo_robe",
+   "clip": "attack",
+   "worst": 0.0831,
+   "worst_i": 6,
+   "worstT": 0.375,
+   "mean": 0.0323,
+   "limit": 0.14,
+   "ok": true
+  },
+  {
+   "body": "female",
+   "set": "cloth",
+   "piece": "geo_robe",
+   "clip": "cast",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "female",
+   "set": "cloth",
+   "piece": "geo_robe",
+   "clip": "talk",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "female",
+   "set": "cloth",
+   "piece": "geo_robe",
+   "clip": "hit",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "female",
+   "set": "leather",
+   "piece": "geo_bootcuff_l",
+   "clip": "idle",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "female",
+   "set": "leather",
+   "piece": "geo_bootcuff_l",
+   "clip": "walk",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "female",
+   "set": "leather",
+   "piece": "geo_bootcuff_l",
+   "clip": "run",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "female",
+   "set": "plate",
+   "piece": "geo_glovecuff_r",
+   "clip": "idle",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "female",
+   "set": "plate",
+   "piece": "geo_glovecuff_r",
+   "clip": "walk",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  },
+  {
+   "body": "female",
+   "set": "plate",
+   "piece": "geo_glovecuff_r",
+   "clip": "attack",
+   "worst": 0,
+   "worst_i": 0,
+   "worstT": 0,
+   "mean": 0,
+   "limit": 0.01,
+   "ok": true
+  }
+ ]
+}

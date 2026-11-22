@@ -81,6 +81,15 @@ def build(name, rings, n, rect, weights, uv_seam=0.0):
 
 
 back = Vector((0, 1, 0))
+# knobs (data/geosets.json would be nicer; kept here next to the code that uses them)
+ROBE_TOP_GAP = 0.016   # waist clearance (m)
+ROBE_GAP = 0.05        # clearance everywhere below
+ROBE_BLEND = 0.12      # width (m) over which the skirt hands over from the left leg to the right
+ROBE_LEG_RISE = 2.2    # how fast the legs take over from the pelvis going down (1 = only at the hem)
+ROBE_LEG_MAX = 1.0
+ROBE_CALF = 0.35       # share of the lowest skirt FRONT that bends with the knee
+ROBE_CALF_BACK = 0.9   # … and of the BACK, where a running heel kicks up into it
+BOOT_GROW = (0.016, 0.006)   # boot cuff clearance at its top (knee end) and bottom (m)
 # --- robe: from just below the waist to just above the ankles; cross-section of BOTH legs (and hips) together
 zt = B["spine_01"][0].z - 0.02; zb = B["foot_l"][0].z + 0.06
 N = 24; body_r = []
@@ -91,7 +100,7 @@ for k in range(9):
     body_r.append((c, s, u, ring_radii(c, ax, s, u, band, N, 0.0)))
 # a smooth cone: snug at the waist (the hip measurement), out to a flared oval hem (wider front-to-back so the
 # stride fits), and never inside the legs at any height
-top = [r + 0.008 for r in body_r[0][3]]
+top = [r + ROBE_TOP_GAP for r in body_r[0][3]]
 hx = max(top[N // 4], top[3 * N // 4]) * 1.22; hy = max(top[0], top[N // 2]) * 1.65
 rings = []
 for k, (c, s, u, br) in enumerate(body_r):
@@ -100,7 +109,7 @@ for k, (c, s, u, br) in enumerate(body_r):
     for i in range(N):
         a = 2 * math.pi * i / N
         hem = 1 / math.sqrt((math.cos(a) / hy) ** 2 + (math.sin(a) / hx) ** 2)
-        rad.append(max(top[i] * (1 - e) + hem * e, br[i] + 0.028))
+        rad.append(max(top[i] * (1 - e) + hem * e, br[i] + ROBE_GAP))
     rings.append([c, s, u, rad])
 for _ in range(2):    # smooth top to bottom so a calf bulge never makes a step
     for k in range(1, 8):
@@ -108,10 +117,16 @@ for _ in range(2):    # smooth top to bottom so a calf bulge never makes a step
 
 
 def robe_w(co):
+    """Robe skinning (checked by tests/qa-poke.mjs). Each side of the skirt follows its own leg firmly (a narrow
+    blend in the middle, not a 50/50 split across the whole width), the lower half also bends a little with the knee,
+    so a running stride or a lunge carries the cloth with the leg instead of the leg pushing through it."""
     t = max(0.0, min(1.0, (zt - co.z) / (zt - zb)))
-    side = max(0.0, min(1.0, 0.5 + co.x / 0.22))
-    leg = min(1.0, t * 1.4) * 0.85
-    return {"pelvis": 1 - leg, "thigh_l": leg * side, "thigh_r": leg * (1 - side)}
+    u = max(0.0, min(1.0, 0.5 + co.x / ROBE_BLEND)); side = u * u * (3 - 2 * u)
+    leg = min(1.0, t * ROBE_LEG_RISE) * ROBE_LEG_MAX
+    back_k = max(0.0, min(1.0, 0.5 + (co.y - B["calf_l"][0].y) / 0.16))      # 0 front of the shins … 1 behind the calves
+    c = max(0.0, min(1.0, (t - 0.45) / 0.55)) * (ROBE_CALF + (ROBE_CALF_BACK - ROBE_CALF) * back_k)
+    return {"pelvis": 1 - leg, "thigh_l": leg * side * (1 - c), "thigh_r": leg * (1 - side) * (1 - c),
+            "calf_l": leg * side * c, "calf_r": leg * (1 - side) * c}
 
 
 build("geo_robe", rings, N, REG["geosets"]["robe"]["rect"], robe_w)
@@ -133,7 +148,7 @@ def cuff(name, bone, t0, t1, grow0, grow1, flare_out, rect, wbone):
 
 for sd in ("_l", "_r"):
     # boot cuff: top of the calf, flares out toward the knee (its top edge)
-    cuff("geo_bootcuff" + sd, "calf" + sd, 0.10, 0.28, 0.028, 0.012, True, REG["geosets"]["bootcuff" + sd]["rect"], "calf" + sd)
+    cuff("geo_bootcuff" + sd, "calf" + sd, 0.10, 0.28, BOOT_GROW[0], BOOT_GROW[1], True, REG["geosets"]["bootcuff" + sd]["rect"], "calf" + sd)
     # gauntlet cuff: the wrist end of the forearm, flaring out toward the elbow
     cuff("geo_glovecuff" + sd, "lowerarm" + sd, 0.6, 0.9, 0.034, 0.009, True, REG["geosets"]["glovecuff" + sd]["rect"], "lowerarm" + sd)
 

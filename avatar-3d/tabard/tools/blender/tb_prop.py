@@ -42,7 +42,7 @@ def box(bm, c, sx, sy, sz):
 
 def head_size():
     """The male head's half-width, depth and top (helm fit), measured on the built body."""
-    bpy.ops.wm.open_mainfile(filepath=os.path.join(BUILD, "male_uv.blend"))
+    bpy.ops.wm.open_mainfile(filepath=L.final_blend("male"))
     o = bpy.data.objects["Body"]; a = next(x for x in bpy.data.objects if x.type == "ARMATURE")
     hb = a.matrix_world @ a.data.bones["Head"].head_local; nz = (a.matrix_world @ a.data.bones["neck_01"].head_local).z
     hv = [o.matrix_world @ v.co for v in o.data.vertices if (o.matrix_world @ v.co).z > nz + 0.03]
@@ -100,12 +100,23 @@ def build_mesh(pid):
         cy = (y0 + y1) / 2 - hb.y
         for z, k in ((-0.06, 1.06), (0.0, 1.08), (0.08, 1.12), (0.16, 1.12), (ztop - hb.z - 0.03, 1.08), (ztop - hb.z + 0.025, 0.86), (ztop - hb.z + 0.045, 0.45)):
             rings.append(ring(Vector((0, cy, z)), hx * k + 0.012, (y1 - y0) / 2 * k + 0.012, n, phase=-math.pi / 2))
-        # flatten the face plate a little
+        # flatten the face plate a little — but never behind the nose: the plate's flat sits 1.5 cm in front of the
+        # face's most forward point (round 1 flattened at a fixed depth and the nose came through the eye slit)
+        flat = (y0 - hb.y) - 0.015
         for r in rings:
             for p in r:
-                if p.y < cy - 0.07: p.y = cy - 0.07 - (p.y - (cy - 0.07)) * -0.25
+                if p.y < flat: p.y = flat + (p.y - flat) * 0.25
         loft(bm, rings, cap0=False)
-        box(bm, Vector((0, cy + 0.01, ztop - hb.z + 0.045)), 0.022, (y1 - y0) * 0.62, 0.045)                           # crest ridge
+        # plume crest: as tall as Codex paints it (about a quarter of the helm's height above the crown), so the painted
+        # red plume lands on real geometry (round 1 had a 2 cm ridge; the plume painting fell on nothing)
+        top = ztop - hb.z + 0.045
+        r = bmesh.ops.create_cube(bm, size=1.0)
+        for v in r["verts"]:
+            up = v.co.z > 0
+            v.co = Vector((v.co.x * (0.03 if up else 0.045), cy + 0.012 + v.co.y * (y1 - y0) * (0.72 if up else 0.5) + (0.012 if up else 0), top - 0.012 + (0.075 if up else 0)))
+        # points inside its faces: a bare box has only corners, all on the outline in every view, and the bake trims the
+        # outline (so background never bleeds in) — the plume came out unpainted in round 2's first try
+        bmesh.ops.subdivide_edges(bm, edges=list({e for v in r["verts"] for e in v.link_edges}), cuts=3, use_grid_fill=True)
     elif pid == "pauldron_bulwark":
         # left shoulder: a dome over the joint, its axis tipped outward, plus two lames below on the outer side
         n = 12; rings = []
@@ -231,7 +242,7 @@ elif cmd == "sockets":
     # Where each prop sits on each body at rest, as a matrix in its bone's own space (what three.js parents it to).
     res = {}
     for body in ("male", "female"):
-        bpy.ops.wm.open_mainfile(filepath=os.path.join(BUILD, f"{body}_uv.blend"))
+        bpy.ops.wm.open_mainfile(filepath=L.final_blend(body))
         arm = next(x for x in bpy.data.objects if x.type == "ARMATURE"); bodyo = bpy.data.objects["Body"]
         AW = arm.matrix_world
         B = {b.name: b for b in arm.data.bones}

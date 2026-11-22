@@ -1,5 +1,5 @@
 {
- "_doc": "Tabard attached props (tools/blender/tb_prop.py builds each model, Codex paints it like the bodies, the bake makes models/props/<id>.glb). Model space: long axis up (+Z in Blender, +Y in the file), front = -Y, origin = the attach point. place: how the prop sits on each body at rest (tb_prop.py computes models/props/sockets.json from it: one bone-space matrix per socket per body). seeThrough: the painting's background inside the outline becomes transparent (torn cape hems). look: what Codex paints (original designs). place.tilt (weapons): degrees the prop leans from 'out of the fist, forward' toward 'back up the arm' (= up when the arm hangs).",
+ "_doc": "Tabard attached props (tools/blender/tb_prop.py builds each model, Codex paints it like the bodies, the bake makes models/props/<id>.glb). Model space: long axis up (+Z in Blender, +Y in the file), front = -Y, origin = the attach point. place: how the prop sits on each body at rest (tb_prop.py computes models/props/sockets.json from it: one bone-space matrix per socket per body). seeThrough: the painting's background inside the outline becomes transparent (torn cape hems). look: what Codex paints (original designs). place.tilt (weapons): degrees the prop leans from 'out of the fist, forward' toward 'back up the arm' (= up when the arm hangs). fitWidth: line the painting up with the model by width, not height (the painter's plume or crest height varies). place.hang (capes): {min,max} degrees the bottom edge may hang behind straight down; js/tabard.js swings it there every frame.",
  "props": {
   "sword_arming": {
    "name": "Arming Sword",
@@ -8,7 +8,7 @@
    "look": "a sturdy one-handed knight's arming sword in a chunky stylized fantasy MMO style: broad steel blade with a darker fuller groove down the middle and bright painted edge highlights, a heavy brass crossguard with flared ends, a grip wrapped in dark red leather strips, a round brass pommel with a small red gem",
    "place": {
     "anchor": "palm_r",
-    "tilt": 35
+    "tilt": 18
    }
   },
   "staff_oak": {
@@ -37,7 +37,8 @@
    "look": "a heavy knight's great helm of polished steel: a flat-fronted face plate with a dark horizontal eye slit and small breathing holes, gold-trimmed edges, a raised ridge running front to back over the crown with a short red plume crest, rivets around the base",
    "place": {
     "anchor": "head"
-   }
+   },
+   "fitWidth": true
   },
   "pauldron_bulwark": {
    "name": "Bulwark Pauldron",
@@ -56,7 +57,11 @@
    "seeThrough": true,
    "look": "a long travelling cape of deep green wool with a woven gold border along the top, an embroidered pale tree emblem in the middle of the back, the lower half weathered and the bottom edge torn into long ragged strips and holes",
    "place": {
-    "anchor": "upper_back"
+    "anchor": "upper_back",
+    "hang": {
+     "min": 4,
+     "max": 15
+    }
    }
   },
   "hair_ponytail": {

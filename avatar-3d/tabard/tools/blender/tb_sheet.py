@@ -10,7 +10,7 @@ import tb_lib as L, tb_pose as P
 
 body = sys.argv[sys.argv.index("--") + 1]
 BUILD = os.path.join(L.TABARD, "build")
-bpy.ops.wm.open_mainfile(filepath=os.path.join(BUILD, f"{body}_uv.blend"))
+bpy.ops.wm.open_mainfile(filepath=L.final_blend(body))
 mesh = bpy.data.objects["Body"]; arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 P.a_pose(arm, 62)
 me = mesh.data; me.materials.clear(); me.materials.append(P.flat_material("clay", (0.78, 0.76, 0.74, 1), 0.85))

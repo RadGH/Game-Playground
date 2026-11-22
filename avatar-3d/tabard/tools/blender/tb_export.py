@@ -27,7 +27,7 @@ if what == "anims":
                               export_animation_mode="NLA_TRACKS", export_force_sampling=True, export_optimize_animation_size=True)
     print("RES anims", len(bpy.data.actions))
 else:
-    bpy.ops.wm.open_mainfile(filepath=os.path.join(L.TABARD, "build", f"{what}_uv.blend"))
+    bpy.ops.wm.open_mainfile(filepath=L.final_blend(what))
     arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     keep = [arm] + [o for o in bpy.data.objects if o.type == "MESH" and (o.name == "Body" or o.name.startswith("geo_"))]
     for o in bpy.data.objects:

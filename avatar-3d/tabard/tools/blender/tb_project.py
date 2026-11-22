@@ -37,7 +37,9 @@ class View:
         return self.px[min(self.H - 1, max(0, int(y))), min(self.w - 1, max(0, int(x)))]
 
 
-def project_bake(obj, bvh, meta, pics, out_png, size=1024, proxy=None, alpha=False, spread=0.015, label=""):
+def project_bake(obj, bvh, meta, pics, out_png, size=1024, proxy=None, alpha=False, spread=0.015, label="", occl=None, occl_for=None):
+    """occl (optional): extra things that hide spots from the cameras but are not baked (the painted, pre-fit hands);
+    occl_for(p) says whether a spot is tested against it."""
     views = {k: View(k, meta, p) for k, p in pics.items()}
     me = obj.data; mw = obj.matrix_world
     bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bm.normal_update()
@@ -59,6 +61,8 @@ def project_bake(obj, bvh, meta, pics, out_png, size=1024, proxy=None, alpha=Fal
             o0 = p + vw.dir * 0.004 + n * 0.002
             offs = (Vector(),) if not spread else (Vector(), hz * spread, hz * -spread, Vector((0, 0, spread)), Vector((0, 0, -spread)))
             if any(bvh.ray_cast(o0 + off + (vw.dir * 0.03 if off.length else Vector()), vw.dir, 10.0)[0] is not None for off in offs):
+                continue
+            if occl is not None and occl_for(p) and any(occl.ray_cast(o0 + off, vw.dir, 10.0)[0] is not None for off in offs):
                 continue
             c = vw.sample(p)
             if c[3] < 0.5 and not alpha: continue

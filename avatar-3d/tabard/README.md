@@ -1,8 +1,12 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** round 1 (free path) built 2026-11-22: two bodies, bare + cloth + leather + plate outfits, 7 props (incl. a see-through ponytail), review page. Owner 2026-11-22: "I don't want to use quaternius… shelve", then "go ahead and finish up and we can compare it later" — finished, to be compared with the fal.ai version (`avatar-3d/fal/`).
+> **Status:** round 2 (2026-11-22) self-QA pass: checks built (mesh health, proportions vs the owner's reference,
+> poke-through while animating, 9-angle turntables — `tools/qa.sh`) and their findings fixed: hands shrunk, robe follows
+> the legs, slimmer boot cuffs, helm nose/plume, sword grip, head level, cape hangs. Owner direction: Tabard for main
+> characters, fal.ai for monsters. **How to make the next model: `WORKFLOW.md`.**
 > **Play:** LAN `http://<LAN IP>:8400/avatar-3d/tabard/` (stable) · dev 8401 · tabs: Dressing room / Comparison / Crowd test
-> **Next:** owner looks and decides; a fal.ai version is being tried in parallel (`avatar-3d/fal/`); then more outfits,
+> **Next:** feedback button on the page (owner to pick: unlisted on games.radgh.com, or home only); known limits in
+> `WORKFLOW.md`; then a fal.ai version is being tried in parallel (`avatar-3d/fal/`); then more outfits,
 > the goblin and other races, and a Chibi 2.6 drop-in adapter for the games — only if the owner picks this path.
 > **Parked:** a body Claude builds from scratch (not asked for; offered as an option); merging swap-in pieces into one
 > draw call; compressing the animation file.

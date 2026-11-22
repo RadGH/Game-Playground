@@ -1,0 +1,45 @@
+{
+  "_doc": "Tabard equipment. Every item says which LAYERS it uses: paint = the outfit painting whose boxes it paints for its slot (data/outfits.json id; the boxes come from data/regions.json slots); geosets = swap-in mesh pieces it turns on; hides = pieces it forces off (a robe hides boot cuffs); attach = a separate model on a bone (data/props.json id). js/tabard.js reads this file only. Names are what a player sees.",
+  "slots": {
+    "head":      { "name": "Head" },
+    "shoulders": { "name": "Shoulders" },
+    "back":      { "name": "Back" },
+    "chest":     { "name": "Chest" },
+    "hands":     { "name": "Hands" },
+    "legs":      { "name": "Legs" },
+    "feet":      { "name": "Feet" },
+    "mainhand":  { "name": "Main hand" },
+    "offhand":   { "name": "Off hand" }
+  },
+  "items": {
+    "robe_wanderer":    { "slot": "chest", "name": "Wanderer's Robe", "paint": "cloth", "geosets": ["robe"], "hides": ["bootcuff_l", "bootcuff_r"] },
+    "tunic_wanderer":   { "slot": "chest", "name": "Wanderer's Tunic", "paint": "cloth" },
+    "jerkin_trail":     { "slot": "chest", "name": "Trailwarden Jerkin", "paint": "leather" },
+    "cuirass_bulwark":  { "slot": "chest", "name": "Bulwark Cuirass", "paint": "plate" },
+
+    "wraps_wanderer":   { "slot": "hands", "name": "Wanderer's Wraps", "paint": "cloth" },
+    "gloves_trail":     { "slot": "hands", "name": "Trailwarden Gloves", "paint": "leather" },
+    "gauntlets_bulwark":{ "slot": "hands", "name": "Bulwark Gauntlets", "paint": "plate", "geosets": ["glovecuff_l", "glovecuff_r"] },
+
+    "leggings_wanderer":{ "slot": "legs", "name": "Wanderer's Leggings", "paint": "cloth" },
+    "trousers_trail":   { "slot": "legs", "name": "Trailwarden Trousers", "paint": "leather" },
+    "legplates_bulwark":{ "slot": "legs", "name": "Bulwark Legplates", "paint": "plate" },
+
+    "shoes_wanderer":   { "slot": "feet", "name": "Wanderer's Shoes", "paint": "cloth" },
+    "boots_trail":      { "slot": "feet", "name": "Trailwarden Boots", "paint": "leather", "geosets": ["bootcuff_l", "bootcuff_r"] },
+    "sabatons_bulwark": { "slot": "feet", "name": "Bulwark Sabatons", "paint": "plate" },
+
+    "helm_bulwark":     { "slot": "head", "name": "Bulwark Greathelm", "attach": "helm_bulwark", "hidesHair": true },
+    "pauldrons_bulwark":{ "slot": "shoulders", "name": "Bulwark Pauldrons", "attach": "pauldron_bulwark" },
+    "cape_wanderer":    { "slot": "back", "name": "Tattered Wayfarer Cape", "attach": "cape_wayfarer" },
+    "sword_arming":     { "slot": "mainhand", "name": "Arming Sword", "attach": "sword_arming" },
+    "staff_oak":        { "slot": "mainhand", "name": "Oak Spellstaff", "attach": "staff_oak" },
+    "shield_heater":    { "slot": "offhand", "name": "Sunburst Heater Shield", "attach": "shield_heater" }
+  },
+  "sets": {
+    "bare":    { "name": "Bare", "items": [] },
+    "cloth":   { "name": "Wanderer (cloth)", "items": ["robe_wanderer", "wraps_wanderer", "leggings_wanderer", "shoes_wanderer", "staff_oak", "cape_wanderer"] },
+    "leather": { "name": "Trailwarden (leather)", "items": ["jerkin_trail", "gloves_trail", "trousers_trail", "boots_trail", "sword_arming"] },
+    "plate":   { "name": "Bulwark (plate)", "items": ["cuirass_bulwark", "gauntlets_bulwark", "legplates_bulwark", "sabatons_bulwark", "helm_bulwark", "pauldrons_bulwark", "sword_arming", "shield_heater"] }
+  }
+}

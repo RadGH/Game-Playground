@@ -1,0 +1,58 @@
+// Tabard page in a real browser: every tab loads without errors, equipping really repaints only that slot's boxes,
+// props attach, swap-in pieces turn on, and the page fits a phone.
+import { test, expect } from '@playwright/test';
+
+const URL = 'avatar-3d/tabard/index.html';
+const ready = page => page.waitForFunction(() => window.__tabard?.ready, null, { timeout: 90_000 });
+
+test('dressing room: a chest piece repaints the chest boxes and nothing else', async ({ page }) => {
+  await page.goto(URL + '?tab=dress&set=bare');
+  await ready(page);
+  const sample = () => page.evaluate(() => {
+    const c = document.querySelector('#d-atlas canvas'), g = c.getContext('2d');
+    const sum = (x, y, w, h) => { const d = g.getImageData(x, y, w, h).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return s; };
+    return { chest: sum(0, 0, 512, 288), head: sum(512, 0, 512, 448), legs: sum(0, 608, 512, 192) };
+  });
+  const before = await sample();
+  await page.getByRole('button', { name: 'Bulwark Cuirass' }).click();
+  await page.waitForFunction(() => window.__tabard.actors[0].worn.chest === 'cuirass_bulwark');
+  await page.waitForTimeout(600);
+  const after = await sample();
+  expect(after.chest).not.toBe(before.chest);
+  expect(after.head).toBe(before.head);
+  expect(after.legs).toBe(before.legs);
+  expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
+});
+
+test('dressing room: a robe turns its skirt on and hides boot cuffs; props hang on bones', async ({ page }) => {
+  await page.goto(URL + '?tab=dress&set=leather');
+  await ready(page);
+  const geo = () => page.evaluate(() => { const r = {}; window.__tabard.actors[0].root.traverse(o => { if (o.name.startsWith('geo_')) r[o.name] = o.visible; }); return r; });
+  expect((await geo()).geo_bootcuff_l).toBe(true);
+  await page.getByRole('button', { name: "Wanderer's Robe" }).click();
+  await page.waitForFunction(() => window.__tabard.actors[0].worn.chest === 'robe_wanderer');
+  await page.waitForTimeout(400);
+  const g = await geo();
+  expect(g.geo_robe).toBe(true);
+  expect(g.geo_bootcuff_l).toBe(false);
+  await page.getByRole('button', { name: 'Sunburst Heater Shield' }).click();
+  await page.waitForFunction(() => { let n = 0; window.__tabard.actors[0].root.traverse(o => { if (o.name === 'shield_heater@lowerarm_l') n++; }); return n === 1; }, null, { timeout: 15_000 });
+});
+
+test('comparison and crowd tabs load with no errors', async ({ page }) => {
+  await page.goto(URL + '?tab=compare');
+  await ready(page);
+  expect(await page.evaluate(() => window.__tabard.actors.length)).toBe(5);
+  await page.getByRole('tab', { name: 'Crowd test' }).click();
+  await page.waitForFunction(() => window.__tabard.tab === 'crowd' && window.__tabard.ready, null, { timeout: 90_000 });
+  expect(await page.evaluate(() => window.__tabard.actors.length)).toBe(24);
+  expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
+});
+
+test('fits a 360 px phone without sideways scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(URL + '?tab=dress');
+  await ready(page);
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(over).toBeLessThanOrEqual(0);
+});

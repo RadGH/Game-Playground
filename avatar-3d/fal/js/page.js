@@ -14,6 +14,7 @@ const num = v => Math.round(v).toLocaleString('en-US');
 const kbText = v => v >= 1024 ? (Math.round(v / 102.4) / 10) + ' MB' : v + ' KB';
 
 const view = createScene($('stage'), { background: 0x1e2128 });
+view.controls.maxDistance = 40;   // a line-up of big enemies needs room
 view.camera.position.set(0, 1.3, 3.6); view.controls.target.set(0, 0.9, 0); view.controls.update();
 
 let cat, char = null, tab = 'dress';
@@ -131,53 +132,116 @@ async function showMakers(spend) {
   view.controls.target.set(0, 0.95, 0); view.camera.position.set(0, 1.25, 4.6); view.controls.update();
 }
 
-// ---- complete enemies: every enemy body side by side, each holding its own weapon, one clip for all
-const enemies = state.enemies = [];
-let enemyClip = q.get('eclip') || 'ready', enemiesBuilt = false;
-async function showEnemies() {
-  const list = cat.bodies.filter(b => b.enemy);
-  if (!enemiesBuilt) {
-    enemiesBuilt = true; loading('Loading the goblins…');
-    for (const [i, b] of list.entries()) {
-      const c = await createFalCharacter(b.id);
-      if (b.weapon) await c.equip('weapon', b.weapon);
-      if (b.offhand) await c.equip('offhand', b.offhand);
-      c.play(enemyClip, 0);
-      view.addTicker(dt => c.update(dt));
-      enemyGroup.add(c.group); enemies.push(c);
-    }
-    const t = $('e-table'); t.replaceChildren();
-    const head = t.createTHead().insertRow(); for (const h of ['Goblin', 'Maker', 'Cost', 'Triangles']) { const th = document.createElement('th'); th.textContent = h; head.append(th); }
-    const tb = t.createTBody();
-    for (const b of list) {
-      const w = [b.weapon, b.offhand].map(id => cat.items.find(i => i.id === id)).filter(Boolean);
-      const tr = tb.insertRow();
-      tr.insertCell().textContent = b.name + (w.length ? ' (' + w.map(i => i.name.toLowerCase()).join(', ') + ')' : '');
-      tr.insertCell().textContent = b.maker || '—';
-      tr.insertCell().textContent = money(b.cost + w.reduce((a, i) => a + i.cost, 0));
-      tr.insertCell().textContent = num(b.triangles + w.reduce((a, i) => a + i.triangles, 0));
-    }
-    loading('');
-  }
-  const clips = $('e-clips'); clips.replaceChildren();
-  for (const [key, , label] of CLIPS) clips.append(chip(label, null, enemyClip === key, () => { enemyClip = key; for (const c of enemies) c.play(key); showEnemies(); }));
-  layoutEnemies();
+// ---- enemies: a picker for the whole roster; the stage shows the picked one, or the filtered group in a line-up at
+// real sizes (models are made 1 m tall; catalog `height` is the real size in metres)
+const enemies = state.enemies = [];          // characters on the stage now
+const loaded = new Map();                    // id -> Promise<character>, made once
+const GROUPS = [['all', 'All'], ['wyrmroad', 'Road foes'], ['boss', 'Bosses'], ['elemental', 'Elementals'], ['extra', 'Extras'], ['beast', 'Beasts'], ['goblin', 'Goblins']];
+const ROLE = { brawler: 'Brawler', rogue: 'Rogue', soldier: 'Soldier', archer: 'Archer', caster: 'Caster', undead: 'Undead', beast: 'Beast', construct: 'Construct', elemental: 'Elemental', boss: 'Boss' };
+const epick = { group: q.get('group') || 'all', id: q.get('enemy') || null, lineup: q.get('lineup') === '1', clip: q.get('eclip') || 'idle' };
+const ORDER = GROUPS.map(g => g[0]);
+const stageList = () => cat.bodies.filter(b => b.enemy && b.stage !== false && (epick.group === 'all' || b.group === epick.group))
+  .sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group));
+const weaponsOf = b => [b.weapon, b.offhand].map(id => cat.items.find(i => i.id === id)).filter(Boolean);
+
+function loadEnemy(b) {
+  if (!loaded.has(b.id)) loaded.set(b.id, (async () => {
+    const c = await createFalCharacter(b.id);
+    for (const it of weaponsOf(b)) await c.equip(it.slot, it.id);
+    const box = new THREE.Box3().setFromObject(c.group); const made = box.max.y - box.min.y || 1;
+    const k = (b.height || made) / made; c.group.scale.setScalar(k);
+    c._long = Math.max(box.max.z - box.min.z, box.max.x - box.min.x) * k;   // a beast is longer than it is tall
+    c._tick = dt => c.update(dt);
+    return c;
+  })());
+  return loaded.get(b.id);
 }
 
-// one row on a wide stage; two rows on a narrow one (a phone), the back row raised into view by a higher camera
+let enemyToken = 0;
+async function showEnemies() {
+  renderEnemyList();
+  const token = ++enemyToken;
+  const list = stageList();
+  if (!epick.id || !list.some(b => b.id === epick.id)) epick.id = list[0]?.id || null;
+  const want = epick.lineup ? list.slice(0, 24) : list.filter(b => b.id === epick.id);
+  loading('Loading ' + (want.length > 1 ? want.length + ' enemies' : (want[0]?.name || '').toLowerCase()) + '…');
+  const chars = [];
+  for (const b of want) chars.push(await loadEnemy(b));
+  if (token !== enemyToken) return;
+  for (const c of enemies) { enemyGroup.remove(c.group); view.removeTicker(c._tick); }
+  enemies.length = 0;
+  for (const c of chars) { c.play(epick.clip, 0); enemyGroup.add(c.group); view.addTicker(c._tick); enemies.push(c); }
+  loading('');
+  layoutEnemies();
+  renderEnemyList();
+}
+
+function renderEnemyList() {
+  const g = $('e-groups'); g.replaceChildren();
+  for (const [id, label] of GROUPS) {
+    const n = cat.bodies.filter(b => b.enemy && b.stage !== false && (id === 'all' || b.group === id)).length;
+    if (!n) continue;
+    g.append(chip(label, n + (n === 1 ? ' model' : ' models'), epick.group === id, () => { epick.group = id; showEnemies(); }));
+  }
+  const v = $('e-view'); v.replaceChildren(
+    chip('One at a time', null, !epick.lineup, () => { epick.lineup = false; showEnemies(); }),
+    chip('Line-up, real sizes', null, epick.lineup, () => { epick.lineup = true; showEnemies(); }));
+  const t = $('e-table'); t.replaceChildren();
+  const head = t.createTHead().insertRow(); for (const h of ['Enemy', 'Role', 'Height', 'Triangles', 'Cost']) { const th = document.createElement('th'); th.textContent = h; head.append(th); }
+  const tb = t.createTBody();
+  let sumT = 0, sumC = 0;
+  const list = stageList();
+  for (const b of list) {
+    const w = weaponsOf(b);
+    const tr = tb.insertRow(); tr.className = 'fl-pick' + (b.id === epick.id ? ' on' : ''); tr.tabIndex = 0;
+    const name = tr.insertCell(); name.textContent = b.name;
+    if (w.length) { const s = document.createElement('small'); s.textContent = w.map(i => i.name.toLowerCase()).join(', '); name.append(s); }
+    tr.insertCell().textContent = ROLE[b.role] || '—';
+    tr.insertCell().textContent = b.height ? b.height.toFixed(1) + ' m' : '—';
+    const tris = b.triangles + w.reduce((a, i) => a + i.triangles, 0), cost = b.cost + w.reduce((a, i) => a + i.cost, 0);
+    sumT += tris; sumC += cost;
+    tr.insertCell().textContent = num(tris);
+    tr.insertCell().textContent = money(cost);
+    const go = () => { epick.id = b.id; if (epick.lineup) { renderEnemyList(); focusEnemy(b.id); } else showEnemies(); };
+    tr.addEventListener('click', go);
+    tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  }
+  const f = t.createTFoot().insertRow();
+  f.insertCell().textContent = list.length + ' models'; f.insertCell(); f.insertCell();
+  f.insertCell().textContent = list.length ? num(sumT / list.length) + ' avg' : ''; f.insertCell().textContent = money(sumC);
+  const clips = $('e-clips'); clips.replaceChildren();
+  for (const [key, , label] of CLIPS) clips.append(chip(label, null, epick.clip === key, () => { epick.clip = key; for (const c of enemies) c.play(key); renderEnemyList(); }));
+}
+
+// one enemy: framed to its height. A line-up: one row on a wide stage, two on a narrow one (a phone)
 function layoutEnemies() {
   if (!enemies.length) return;
-  const cam = view.camera, n = enemies.length;
-  const cols = cam.aspect < 1 ? Math.ceil(n / 2) : n, rows = Math.ceil(n / cols), gap = 0.85;
-  enemies.forEach((c, i) => {
-    const r = Math.floor(i / cols), k = i % cols, inRow = Math.min(cols, n - r * cols);
-    c.group.position.set((k - (inRow - 1) / 2) * gap + (rows > 1 && r ? gap * 0.25 : 0), 0, -r * 1.5);
-  });
-  // fit the widest row to the stage width (and the height of a goblin to the stage height)
-  const half = cols * gap / 2 + 0.2, t = Math.tan(cam.fov * Math.PI / 360);
-  const dist = Math.max(1.6, half / (t * cam.aspect), (rows > 1 ? 1.3 : 0.75) / t);
-  view.controls.target.set(0, rows > 1 ? 0.3 : 0.5, -(rows - 1) * 0.75);
-  cam.position.set(0, rows > 1 ? 2.3 : 0.62, dist); view.controls.update();
+  const cam = view.camera, n = enemies.length, t = Math.tan(cam.fov * Math.PI / 360);
+  const hs = enemies.map(c => c.def.height || 1), H = Math.max(...hs);
+  if (n === 1) {
+    enemies[0].group.position.set(0, 0, 0);
+    const h = hs[0], w = Math.max(h * 0.9, enemies[0]._long || 0);
+    const dist = Math.max(h * 0.7 / t, w * 0.62 / (t * cam.aspect));
+    view.controls.target.set(0, h * 0.5, 0); cam.position.set(0, h * 0.62, dist); view.controls.update();
+    return;
+  }
+  const perRow = cam.aspect < 1 ? 5 : 10, rows = Math.ceil(n / perRow), cols = Math.ceil(n / rows);
+  const widths = enemies.map(c => Math.max(0.55, (c.def.height || 1) * 0.5, c.def.skeleton === 'quadruped' ? (c._long || 1) * 0.6 : 0));
+  for (let r = 0; r < rows; r++) {
+    const row = enemies.slice(r * cols, r * cols + cols), w = row.map((c, i) => widths[r * cols + i] + 0.15);
+    const total = w.reduce((a, v) => a + v, 0); let x = -total / 2;
+    row.forEach((c, i) => { c.group.position.set(x + w[i] / 2, 0, -r * H * 0.9); x += w[i]; });
+  }
+  const span = Math.max(...Array.from({ length: rows }, (_, r) => enemies.slice(r * cols, r * cols + cols).reduce((a, c, i) => a + widths[r * cols + i] + 0.15, 0)));
+  const dist = Math.max(span / 2 / (t * cam.aspect) + 0.4, (rows > 1 ? H * 1.25 : H * 0.62) / t);
+  view.controls.target.set(0, rows > 1 ? H * 0.45 : H * 0.48, -(rows - 1) * H * 0.45);
+  cam.position.set(0, rows > 1 ? H * 1.6 : H * 0.6, dist); view.controls.update();
+}
+function focusEnemy(id) {
+  const c = enemies.find(x => x.def.id === id); if (!c) return;
+  const h = c.def.height || 1, t = Math.tan(view.camera.fov * Math.PI / 360);
+  const p = c.group.position;
+  view.controls.target.set(p.x, h * 0.5, p.z); view.camera.position.set(p.x, h * 0.62, p.z + Math.max(h * 0.62 / t, h * 0.45 / (t * view.camera.aspect))); view.controls.update();
 }
 addEventListener('resize', () => { if (tab === 'enemies') layoutEnemies(); });
 

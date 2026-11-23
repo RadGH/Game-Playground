@@ -9,7 +9,7 @@
 <script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.js", "three/addons/": "../../vendor/three/addons/" } }</script>
 </head>
 <body class="fl">
-<!-- fal.ai test review page. ?body=male|female|goblin  ?set=bare|cloth|leather|mail|plate  ?clip=walk  ?weapon=sword  ?tab=dress|enemies|makers|costs  ?eclip=attack
+<!-- fal.ai test review page. ?body=male|female|goblin  ?set=bare|cloth|leather|mail|plate  ?clip=walk  ?weapon=sword  ?tab=dress|enemies|makers|costs  ?eclip=attack  ?group=wyrmroad|boss|elemental|extra|beast|goblin  ?enemy=<id>  ?lineup=1
      window.__fal = { ready, errors, character, stats() } for tests and screenshots (tools/shots.mjs). -->
 <header class="fl-top">
   <div class="fl-title">
@@ -58,13 +58,18 @@
 
     <div class="fl-pane" data-pane="enemies">
       <section class="fl-card">
-        <h2>Complete goblin enemies</h2>
-        <p class="fl-note">Each goblin is one model with its clothes made in, from one redrawn picture; only the weapon is separate. The warrior was made by two makers so you can compare them. The table follows the stage, left to right (on a phone: front row, then back row).</p>
-        <div class="fl-table-wrap"><table class="fl-table" id="e-table"></table></div>
+        <h2>Enemies</h2>
+        <p class="fl-note">Each enemy is one model with its clothes made in, from one redrawn picture (Tripo P1, about 3,000 triangles; bosses and big ones about 4,500); only the weapon is separate. Pick a row to see it on the stage.</p>
+        <div class="fl-chips" id="e-groups"></div>
+        <div class="fl-chips fl-gap" id="e-view"></div>
       </section>
       <section class="fl-card">
         <h2>Motion</h2>
         <div class="fl-chips" id="e-clips"></div>
+      </section>
+      <section class="fl-card">
+        <h2>Roster</h2>
+        <div class="fl-table-wrap"><table class="fl-table fl-roster" id="e-table"></table></div>
       </section>
     </div>
 

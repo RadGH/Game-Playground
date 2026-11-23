@@ -14,7 +14,7 @@ from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
 res = {}
-BODIES = list(json.load(open(os.path.join(ROOT, 'data', 'gear.json')))['bodies'])   # every finished body
+BODIES = [k for k, b in json.load(open(os.path.join(ROOT, 'data', 'gear.json')))['bodies'].items() if b.get('skeleton', 'biped') == 'biped']   # every finished two-legged body
 for body in BODIES:
     if not os.path.exists(os.path.join(ROOT, 'models', 'final', body + '.glb')): continue
     bpy.ops.wm.read_factory_settings(use_empty=True)

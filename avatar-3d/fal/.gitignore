@@ -28,3 +28,11 @@ models/*/model_urls.*
 models/upright/
 models/gob*-tripo/model_mesh-model.glb
 models/gobw-rodin/*.glb
+# Test 3: raw Tripo bodies (their rigged files hold the same mesh), except the two animals that quad_rig.py rigs from them;
+# the unused Tripo quadruped rig results; the face-count test; the per-body check pictures (tools/run-body.sh, seconds)
+models/*-tripo*/model_mesh-model.glb
+!models/wolf-tripo/model_mesh-model.glb
+!models/drake-tripo/model_mesh-model.glb
+models/wolf-rig/*.glb
+models/drake-rig/*.glb
+shots/check/

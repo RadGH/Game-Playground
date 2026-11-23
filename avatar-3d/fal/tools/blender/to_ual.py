@@ -1,7 +1,7 @@
 """Move a Meshy-rigged body (fal-ai/meshy/rigging, skeleton_template ue5_mannequin) onto the free Universal Animation
 Library skeleton, so every UAL clip plays on it unchanged.
 
-    ~/opt/blender/blender -b -P avatar-3d/fal/tools/blender/to_ual.py -- <rigged.glb> <UAL1_Standard.glb> <out.glb> [--tris N]
+    ~/opt/blender/blender -b -P avatar-3d/fal/tools/blender/to_ual.py -- <rigged.glb> <UAL1_Standard.glb> <out.glb> [--tris N] [--head-lift DEG] [--meshy-default]
 
 Steps
  1. Pose the Meshy skeleton into the UAL rest pose (T-pose): each arm / leg bone is turned so the line to its child
@@ -10,7 +10,14 @@ Steps
     UAL's own rest rotation, so the clips' rotations mean the same thing on this body. (Fingers, leaf bones and
     the root follow their nearest matched parent.)
  3. Rename / merge the Meshy weight groups onto UAL names (head -> Head, end bones -> their parent).
- 4. Optional --tris N: collapse-decimate to about N triangles (weights and UVs survive).
+ 4. --tris N (default 3000, 0 = keep all): collapse-decimate to about N triangles (weights and UVs survive). New
+    bodies are already cut down before rigging (tools/blender/lowpoly.py); this catches anything left over.
+ 5. Head lift (--head-lift DEG, default 15): the library's clips carry the head 13-26 degrees nose-down compared with
+    the mannequin's T-pose (idle 14, walk 13, weapon ready 26, run 21). On the plain mannequin nobody notices; on a
+    big-headed goblin it reads as "staring at the floor". The Head bone's rest is turned nose-down by DEG, so every
+    clip lifts the face by that much. The mesh is untouched; only Head's rest frame differs from UAL's (owner
+    2026-11-23: "heads tilt forward/down while animating"). Blender's own playback ignores this (its actions are
+    relative to the rest), three.js (js/fal.js) applies it.
 Prints one JSON line "TOUAL {...}" with the triangle count and the pelvis rest height (the page re-bases the
 clips' pelvis height with it).
 """
@@ -19,7 +26,8 @@ from mathutils import Vector, Matrix
 
 argv = sys.argv[sys.argv.index('--') + 1:]
 src, ual, out = argv[0], argv[1], argv[2]
-tris_target = int(argv[argv.index('--tris') + 1]) if '--tris' in argv else 0
+tris_target = int(argv[argv.index('--tris') + 1]) if '--tris' in argv else 3000
+head_lift = float(argv[argv.index('--head-lift') + 1]) if '--head-lift' in argv else 15.0
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -37,6 +45,13 @@ U.data.pose_position = 'REST'
 bpy.context.view_layer.update()
 
 NAME = {'Head': 'head'}  # UAL name -> Meshy name where they differ
+if '--meshy-default' in argv:
+    # Meshy's own default skeleton (used when it refuses ue5_mannequin, as for the long-coated bounty hunter):
+    # Mixamo-style names, spine counted downward, no hand-end bones
+    NAME = {'pelvis': 'Hips', 'spine_01': 'Spine02', 'spine_02': 'Spine01', 'spine_03': 'Spine', 'neck_01': 'neck', 'Head': 'Head'}
+    for s_, S_ in (('l', 'Left'), ('r', 'Right')):
+        NAME.update({f'thigh_{s_}': f'{S_}UpLeg', f'calf_{s_}': f'{S_}Leg', f'foot_{s_}': f'{S_}Foot', f'ball_{s_}': f'{S_}ToeBase',
+                     f'clavicle_{s_}': f'{S_}Shoulder', f'upperarm_{s_}': f'{S_}Arm', f'lowerarm_{s_}': f'{S_}ForeArm', f'hand_{s_}': f'{S_}Hand'})
 def mname(n): return NAME.get(n, n)
 
 def U_head(n):  # UAL rest joint, in M's armature space
@@ -100,11 +115,16 @@ for n in order:
     delta[n] = d
 for n in order:
     e = eb[n]; e.head += delta[n]; e.tail += delta[n]
+if head_lift and 'Head' in eb:   # see 5. above: nose-down rest = clips lift the face
+    e = eb['Head']; h = e.head.copy()
+    e.matrix = Matrix.Translation(h) @ Matrix.Rotation(math.radians(head_lift), 4, 'X') @ Matrix.Translation(-h) @ e.matrix
 bpy.ops.object.mode_set(mode='OBJECT')
 
 # ---- 3. weights onto UAL names
 MERGE = {'head': 'Head', 'head_end': 'Head', 'headfront': 'Head', 'LeftHand_End': 'hand_l', 'RightHand_End': 'hand_r',
          'LeftToe_end': 'ball_l', 'RightToe_end': 'ball_r'}
+if '--meshy-default' in argv:
+    MERGE.update({m: u for u, m in NAME.items() if m != u})
 vg = body.vertex_groups
 for old, new in MERGE.items():
     g = vg.get(old)
@@ -123,6 +143,10 @@ if tris_target:
     body.data.calc_loop_triangles()
     now = len(body.data.loop_triangles)
     if now > tris_target:
+        # weld points split along texture seams first, or the cut-down tears the shape into spikes
+        bpy.context.view_layer.objects.active = body
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.remove_doubles(threshold=0.0002); bpy.ops.object.mode_set(mode='OBJECT')
+        body.data.calc_loop_triangles(); now = len(body.data.loop_triangles)
         d = body.modifiers.new('dec', 'DECIMATE'); d.ratio = tris_target / now
         bpy.context.view_layer.objects.active = body
         bpy.ops.object.modifier_apply(modifier='dec')
@@ -186,7 +210,20 @@ for a in list(bpy.data.actions): bpy.data.actions.remove(a)
 
 pelvis = A.data.bones['pelvis'].head_local
 zs = [(o.matrix_world @ v.co).z for o in parts for v in o.data.vertices]
-info = {'triangles': n_tris, 'regions': sorted(o.name for o in parts), 'pelvis': round(pelvis.z, 4), 'height': round(max(zs) - min(zs), 3), 'feet': round(min(zs), 4)}
+info = {'triangles': n_tris, 'head_lift': head_lift, 'regions': sorted(o.name for o in parts), 'pelvis': round(pelvis.z, 4), 'height': round(max(zs) - min(zs), 3), 'feet': round(min(zs), 4)}
+# the page paints with the colour texture only (js/fal.js paintedMaterial): drop normal / metal / roughness maps,
+# which were ~85% of a Tripo body's file
+for m in bpy.data.materials:
+    if not m.use_nodes: continue
+    nt = m.node_tree
+    bsdf = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+    if not bsdf: continue
+    for name in ('Normal', 'Metallic', 'Roughness'):
+        for l in list(bsdf.inputs[name].links): nt.links.remove(l)
+    for n in list(nt.nodes):
+        if n.type in ('TEX_IMAGE', 'NORMAL_MAP', 'SEPARATE_COLOR', 'SEPRGB') and not any(o.links for o in n.outputs): nt.nodes.remove(n)
+    for n in list(nt.nodes):   # a second pass catches textures that only fed a removed normal-map node
+        if n.type == 'TEX_IMAGE' and not any(o.links for o in n.outputs): nt.nodes.remove(n)
 for o in bpy.context.selected_objects: o.select_set(False)
 A.select_set(True)
 for o in parts: o.select_set(True)

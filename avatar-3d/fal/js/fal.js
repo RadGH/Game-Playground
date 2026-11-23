@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { createBeastMotion } from './beast.js';
 
 const ROOT = new URL('../', import.meta.url);
 const at = p => new URL(p, ROOT).href;
@@ -53,16 +54,18 @@ async function anims() {
 
 function paintedMaterial(src) {
   // the textures already hold painted light and shade: a soft Lambert keeps them reading as painted
-  // (Rodin's "shaded" output keeps its painting in the emissive slot with a black base colour)
+  // (Rodin's "shaded" output keeps its painting in the emissive slot with a black base colour).
+  // Two-sided: generated clothes are single shells (a hood, a cape, a coat hem) that showed see-through from inside.
   const map = src.map || src.emissiveMap || null;
   if (map) map.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.MeshLambertMaterial({ map, color: map ? 0xffffff : src.color, side: THREE.FrontSide });
+  return new THREE.MeshLambertMaterial({ map, color: map ? 0xffffff : src.color, side: THREE.DoubleSide });
 }
 
 export async function createFalCharacter(bodyId) {
   const cat = await loadCatalog();
   const def = cat.bodies.find(b => b.id === bodyId);
   if (!def) throw new Error('no body ' + bodyId);
+  if (def.skeleton === 'quadruped') return createFalBeast(def);
   const [src, A] = await Promise.all([glb(def.file), anims()]);
   const root = SkeletonUtils.clone(src.scene);
   const group = new THREE.Group(); group.add(root); group.userData.character = true;
@@ -165,5 +168,32 @@ export async function createFalCharacter(bodyId) {
     group, bones, regions, def, worn, play, equip, stats,
     get clip() { return clipKey; },
     update(dt) { mixer.update(dt); },
+  };
+}
+
+// Four-legged bodies (catalog skeleton 'quadruped', rigged by tools/blender/quad_rig.py): the same object as a biped,
+// moved by js/beast.js instead of library clips. They hold nothing: equip() only accepts null.
+async function createFalBeast(def) {
+  const src = await glb(def.file);
+  const root = SkeletonUtils.clone(src.scene);
+  const group = new THREE.Group(); group.add(root); group.userData.character = true;
+  const bones = {}, regions = {};
+  root.traverse(o => {
+    if (o.isBone) bones[o.name] = o;
+    if (o.isSkinnedMesh) { o.frustumCulled = false; o.castShadow = true; o.material = paintedMaterial(o.material); regions[o.name.replace(/^Body_/, '')] = o; }
+  });
+  const motion = createBeastMotion(root, bones);
+  function stats() {
+    let triangles = 0, draws = 0;
+    group.traverse(o => { if (o.isMesh && o.visible) { const g = o.geometry; triangles += (g.index ? g.index.count : g.attributes.position.count) / 3; draws++; } });
+    return { triangles: Math.round(triangles), draws, bones: Object.keys(bones).length };
+  }
+  motion.play('idle', 0);
+  return {
+    group, bones, regions, def, worn: {}, stats,
+    play: (key, fade) => motion.play(key, fade),
+    async equip(slot, itemId) { if (itemId) throw new Error(def.id + ' cannot hold ' + itemId); },
+    get clip() { return motion.clip; },
+    update(dt) { motion.update(dt); },
   };
 }

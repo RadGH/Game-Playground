@@ -31,7 +31,9 @@ merged = []
 for r in runs:
     if merged and r[0] - merged[-1][1] < 25: merged[-1][1] = r[1]
     else: merged.append(r)
-want = 3 if W > H else 1
+import json
+kind = next((x.get('kind') for x in json.load(open(os.path.join(ROOT, 'data', 'refs.json')))['items'] if x['id'] == cid), None)
+want = 3 if (W > H and kind in (None, 'body')) else 1   # enemy / beast / item pictures hold one view
 if want == 1: merged = [[merged[0][0], merged[-1][1]]]
 if len(merged) != want:
     sys.exit(f'{cid}: found {len(merged)} figures, expected {want}')

@@ -4,7 +4,8 @@
 
 The pieces sit in the same grid as the picture (left to right, top to bottom). Loose parts are grouped by the widest
 empty gaps across X (columns) and Z (rows). Each item is saved as <out-dir>/<id>.glb with its texture (1024 px WebP),
-centred on X/Y with its lowest point at Z = 0, front still facing -Y. Prints "SPLIT {...}" with triangles per item.
+centred on X/Y with its lowest point at Z = 0, front still facing -Y. --flip: the result came back mirrored
+(left-right): the order AND each item are mirrored back (Test 3: sheet b; render with look.py and compare with the drawing). Prints "SPLIT {...}" with triangles per item.
 """
 import bpy, bmesh, sys, json, os
 from mathutils import Vector
@@ -73,6 +74,9 @@ for iid, objs in groups.items():
     o = bpy.context.view_layer.objects.active; o.name = iid
     if AX == 1:  # turn the row back so the item faces -Y like the others
         o.rotation_mode = "XYZ"; o.rotation_euler = (0, 0, 1.5707963); bpy.ops.object.transform_apply(rotation=True)
+    if flip:   # the whole sheet came back mirrored: mirror each item back (not just the order) and turn its faces out
+        o.scale = (-1, 1, 1); bpy.ops.object.transform_apply(scale=True)
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.flip_normals(); bpy.ops.object.mode_set(mode='OBJECT')
     lo, hi = bounds(o)
     off = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
     for v in o.data.vertices: v.co -= o.matrix_world.inverted().to_3x3() @ off

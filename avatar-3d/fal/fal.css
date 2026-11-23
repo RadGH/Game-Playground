@@ -50,3 +50,12 @@
 .fl-table td:first-child { white-space: normal; }
 .fl-table th { color: var(--ink2); font-weight: 500; }
 .fl-table tfoot td { color: var(--gold2); font-weight: 600; }
+
+.fl-gap { margin-top: 8px; }
+.fl-roster tbody tr.fl-pick { cursor: pointer; }
+.fl-roster tbody tr.fl-pick:hover td { background: #232833; }
+.fl-roster tbody tr.fl-pick:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.fl-roster tbody tr.fl-pick.on td { background: linear-gradient(#3a3122, #2b2519); color: #fff3d6; }
+.fl-roster td { height: 44px; }
+.fl-roster td small { display: block; color: var(--ink2); font-size: 11px; }
+.fl-roster tbody tr.fl-pick.on td small { color: #e8d6a8; }

@@ -52,7 +52,10 @@ from `tools/model-cards.mjs`); Settings → Characters switches it live (`settin
   story people are Tabard characters (`avatar-3d/tabard`, `js/tabard.js`). Both are imported straight from avatar-3d,
   never copied: a model fixed or added there shows up in Wyrmroad as is.
 - **One table:** `data/hd-models.json` — enemy/boss/speaker id → fal body (+ weapon, tint, glow), or `legacy`, or `tabard`
-  (built from their own look). Heroes: each look part their gear dresses them in (`dressedLook`) names outfit paints
+  (built from their own look). `body` may list several: the first in the fal catalog is drawn, so a planned model
+  (bruiser, grell, vessa, thornling, stone golem…) replaces its stand-in the moment it is added to avatar-3d/fal.
+  Bosses without a model of their own reuse their faction's, scaled by their height and tinted. Four-legged bodies
+  (wolf, drake) move by `avatar-3d/fal/js/beast.js`. Heroes: each look part their gear dresses them in (`dressedLook`) names outfit paints
   (cloth / leather / mail / plate / sage — a new Tabard outfit of that paint is used with no change here), helms,
   shoulders, weapons (`fal:<id>` = any fal weapon) and shields; the form picks the male or female body. `clips` maps every
   Wyrmroad clip to the model clips; `strike` times a model's blow to the sim's wind-up.

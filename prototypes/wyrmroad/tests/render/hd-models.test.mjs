@@ -29,21 +29,27 @@ const H = hdIndex(MAP, fal, tabard);
 const items = tabard.items.items;
 const lists = obj => Object.entries(obj || {}).filter(([k]) => k !== '_doc');
 
+// A body may be a list: the first in the catalog is drawn, so a planned model takes over when it lands. The LAST one is
+// the fallback and must exist; the ones before it may still be waiting to be made (printed, not failed).
 test('every fal body and weapon the table names is in the fal catalog', () => {
   const bodies = new Set(fal.bodies.map(b => b.id)), weapons = new Set(fal.items.filter(i => i.kind !== 'wear').map(i => i.id));
+  const waiting = new Set();
   for (const group of ['foes', 'bosses', 'speakers']) {
     for (const [id, e] of lists(MAP[group])) {
-      if (e.body) assert.ok(bodies.has(e.body), `${group}.${id}: fal body "${e.body}" is not in avatar-3d/fal/data/catalog.json`);
+      const list = [].concat(e.body || []);
+      if (list.length) assert.ok(bodies.has(list.at(-1)), `${group}.${id}: fal body "${list.at(-1)}" is not in avatar-3d/fal/data/catalog.json`);
+      for (const b of list) if (!bodies.has(b)) waiting.add(b);
       for (const k of ['weapon', 'offhand']) if (e[k]) assert.ok(weapons.has(e[k]), `${group}.${id}: fal ${k} "${e[k]}" is not in the catalog`);
       assert.ok(e.body || e.legacy || e.tabard, `${group}.${id} says nothing (body, legacy or tabard)`);
     }
   }
+  if (waiting.size) console.log('# high-detail models not made yet (their fallbacks are drawn):', [...waiting].join(', '));
 });
 
 test('every enemy and boss the table names exists in Wyrmroad', () => {
-  for (const id of Object.keys(MAP.foes)) assert.ok(data.enemies.foes[id], `foes.${id} is not an enemy`);
-  for (const id of Object.keys(MAP.bosses)) assert.ok(data.enemies.bosses[id], `bosses.${id} is not a boss`);
-  for (const id of Object.keys(MAP.speakers)) assert.ok(data.story.speakers[id]?.look, `speakers.${id} is not a story person with a look`);
+  for (const [id] of lists(MAP.foes)) assert.ok(data.enemies.foes[id], `foes.${id} is not an enemy`);
+  for (const [id] of lists(MAP.bosses)) assert.ok(data.enemies.bosses[id], `bosses.${id} is not a boss`);
+  for (const [id] of lists(MAP.speakers)) assert.ok(data.story.speakers[id]?.look, `speakers.${id} is not a story person with a look`);
 });
 
 test('every Tabard item the hero tables name exists (fal weapons as Tabard adds them)', () => {

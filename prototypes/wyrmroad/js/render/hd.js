@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createFalCharacter, loadCatalog, CLIPS as FAL_CLIPS, glb as falGlb } from '../../../../avatar-3d/fal/js/fal.js';
+import { BEAST_CLIPS } from '../../../../avatar-3d/fal/js/beast.js';
 import { createTabard, loadTabardData, CLIPS as TABARD_CLIPS } from '../../../../avatar-3d/tabard/js/tabard.js';
 import { hdIndex, hdSpecFor, pickClip } from './hd-map.js';
 
@@ -37,6 +38,9 @@ export function loadHdKit() {
 
 // ------------------------------------------------------------------------------------------------ shared pieces
 const FAL_KEYS = new Map(FAL_CLIPS.map(([k, lib]) => [k, lib]));
+// four-legged bodies (catalog skeleton 'quadruped') move by avatar-3d/fal/js/beast.js: its keys, and its one-shot lengths
+// (beast.js keeps them to itself: the same numbers here, only used to fit a one-shot to the sim's timing)
+const BEAST_LEN = { attack: 0.9, hit: 0.5, death: 1.3 };
 const heights = new Map();                  // model id → { h, minY } measured once at rest
 const mergedGeo = new Map();                // fal body id → the body's parts merged into one geometry (shared)
 
@@ -125,12 +129,11 @@ async function buildFal(kit, spec, { hull = null } = {}) {
   if (spec.tint) { const t = new THREE.Color(spec.tint); for (const m of bodyMats) { m.color.lerp(t, spec.tintK); m.userData.baseColor = m.color.clone(); } }
   if (spec.glow) for (const m of bodyMats) { m.emissive.set(spec.glow); m.emissiveIntensity = 0.55; m.userData.baseEmissive = m.emissive.clone(); m.userData.baseEI = 0.55; }
   if (hull && merged) { const om = hull(merged); if (om) mats.push(om); }
-  const d = driver(kit.H, {
-    has: k => FAL_KEYS.has(k) && !!kit.falLen[FAL_KEYS.get(k)],
-    len: k => kit.falLen[FAL_KEYS.get(k)] || 0,
-    play: (k, fade) => c.play(k, fade),
-    update: dt => c.update(dt),
-  }, kit.H.map.strike);
+  const beast = kit.H.bodies.get(spec.body)?.skeleton === 'quadruped';
+  const clipsOf = beast
+    ? { has: k => BEAST_CLIPS.includes(k), len: k => BEAST_LEN[k] || 1 }
+    : { has: k => FAL_KEYS.has(k) && !!kit.falLen[FAL_KEYS.get(k)], len: k => kit.falLen[FAL_KEYS.get(k)] || 0 };
+  const d = driver(kit.H, { ...clipsOf, play: (k, fade) => c.play(k, fade), update: dt => c.update(dt) }, kit.H.map.strike);
   return {
     obj, kind: 'fal', h: m0.h, mats, fal: c, hd: true,
     get anim() { return d.anim; }, play: d.play, loop: d.loop, update: d.update,

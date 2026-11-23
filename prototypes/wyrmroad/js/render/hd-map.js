@@ -65,12 +65,15 @@ export function tabardFromLook(H, look = {}) {
   return { body, items: [...bySlot.values()] };
 }
 
+/** entry.body may list several bodies: the first that is in the catalog wins (a planned model takes over when it lands). */
+export const bodyOf = (H, entry) => [].concat(entry?.body || []).find(id => H.bodies.has(id)) || null;
+
 function falSpec(H, entry, def) {
-  const b = H.bodies.get(entry.body); if (!b) return null;
+  const id = bodyOf(H, entry), b = id && H.bodies.get(id); if (!b) return null;
   const wep = k => { const v = entry[k] === undefined ? b[k] : entry[k]; return v && H.weapons.has(v) ? v : null; };
   return {
-    type: 'fal', body: entry.body, weapon: wep('weapon'), offhand: wep('offhand'), tint: entry.tint || null, tintK: entry.tintK ?? 0.35,
-    glow: entry.glow || null, quad: !!b.quad || !!entry.quad,
+    type: 'fal', body: id, weapon: wep('weapon'), offhand: wep('offhand'), tint: entry.tint || null, tintK: entry.tintK ?? 0.35,
+    glow: entry.glow || null,
   };
 }
 

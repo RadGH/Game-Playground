@@ -14,7 +14,9 @@ from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
 res = {}
-for body in ('male', 'female', 'goblin'):
+BODIES = list(json.load(open(os.path.join(ROOT, 'data', 'gear.json')))['bodies'])   # every finished body
+for body in BODIES:
+    if not os.path.exists(os.path.join(ROOT, 'models', 'final', body + '.glb')): continue
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, 'models', 'final', body + '.glb'))
     arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')

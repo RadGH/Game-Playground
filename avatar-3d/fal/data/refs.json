@@ -282,6 +282,62 @@
    "name": "Almond Kite",
    "view": "Front three-quarter view of the shield face, orthographic.",
    "look": "almond-shaped kite shield, steel-blue painted face (#8d97a3) with a steel rim and boss and a simple painted emblem of a bird"
+  },
+  {
+   "id": "gob-warrior",
+   "kind": "body",
+   "from": "goblin-original.jpg",
+   "fromNote": "The attached source.jpg is the owner's earlier goblin: keep its general species (green skin, big ears, small body) but NOT its friendly cute face — this goblin is a hostile enemy. IGNORE its layout, text and close-ups.",
+   "name": "Goblin warrior",
+   "look": "MEAN and menacing goblin face (NOT cute, NOT friendly): heavy angry brow ridge, narrowed slanted yellow eyes with small pupils, wide mouth with an underbite and two jutting lower tusks, long hooked nose, sneer; slightly hunched shoulders, wiry stubby limbs, very large pointed ears sticking out sideways, olive-green skin with darker green shading, about 3 heads tall, LARGE hands with exactly FIVE fingers each (four fingers and a thumb), hands OPEN and EMPTY; dressed as a scrappy goblin WARRIOR: dented iron half-helm with short horns, mismatched rusty iron plate pauldron on the left shoulder, studded brown leather jerkin, belt with bone trinkets, ragged red cloth loin skirt to mid-thigh, leather bracers, wrapped shins, bare clawed feet with three toes; clothes fit close to the body"
+  },
+  {
+   "id": "gob-rogue",
+   "kind": "body",
+   "from": "goblin-original.jpg",
+   "fromNote": "The attached source.jpg is the owner's earlier goblin: keep its general species (green skin, big ears, small body) but NOT its friendly cute face — this goblin is a hostile enemy. IGNORE its layout, text and close-ups.",
+   "name": "Goblin rogue",
+   "look": "MEAN and menacing goblin face (NOT cute, NOT friendly): heavy angry brow ridge, narrowed slanted yellow eyes with small pupils, wide mouth with an underbite and two jutting lower tusks, long hooked nose, sneer; slightly hunched shoulders, wiry stubby limbs, very large pointed ears sticking out sideways, olive-green skin with darker green shading, about 3 heads tall, LARGE hands with exactly FIVE fingers each (four fingers and a thumb), hands OPEN and EMPTY; dressed as a sneaky goblin ROGUE: dark hooded short cowl with the big ears poking out through slits, ragged dark-grey and purple patched leather vest with many small pouches and straps, cloth face wrap pulled down under the chin, tight dark wrapped trousers, crossed belts with an empty dagger sheath on the hip, bare clawed feet with three toes; clothes fit close to the body"
+  },
+  {
+   "id": "gob-mage",
+   "kind": "body",
+   "from": "goblin-original.jpg",
+   "fromNote": "The attached source.jpg is the owner's earlier goblin: keep its general species (green skin, big ears, small body) but NOT its friendly cute face — this goblin is a hostile enemy. IGNORE its layout, text and close-ups.",
+   "name": "Goblin shaman",
+   "look": "MEAN and menacing goblin face (NOT cute, NOT friendly): heavy angry brow ridge, narrowed slanted yellow eyes with small pupils, wide mouth with an underbite and two jutting lower tusks, long hooked nose, sneer; slightly hunched shoulders, wiry stubby limbs, very large pointed ears sticking out sideways, olive-green skin with darker green shading, about 3 heads tall, LARGE hands with exactly FIVE fingers each (four fingers and a thumb), hands OPEN and EMPTY; dressed as a goblin SHAMAN mage: tall crooked patched hat made of hide with small bones hanging from the brim, ragged mossy-green and brown hide robe to the knees with torn hem and tribal painted markings, necklace of teeth and a small skull, rope belt with herb pouches, glowing teal war-paint stripes on the face and arms, bare clawed feet with three toes; robe fits close to the body, arms bare from the elbow"
+  },
+  {
+   "id": "gob-cleaver",
+   "kind": "item",
+   "slot": "weapon",
+   "name": "Rusty Cleaver",
+   "view": "Flat side view of the whole weapon standing upright, blade up, orthographic.",
+   "look": "crude goblin war cleaver: a broad rectangular rusty iron blade with notches and a hooked tip, short wooden haft wrapped in dirty red cloth, iron rivets; chunky and oversized"
+  },
+  {
+   "id": "gob-shiv",
+   "kind": "item",
+   "slot": "weapon",
+   "name": "Jagged Shiv",
+   "view": "Flat front view of the whole weapon standing upright, point up, orthographic.",
+   "look": "goblin rogue dagger: a long jagged serrated dark-iron blade with a green poison sheen on the edge, bone grip bound with leather strips, small crossguard made of a bent nail"
+  },
+  {
+   "id": "gob-totem",
+   "kind": "item",
+   "slot": "weapon",
+   "name": "Skull Totem Staff",
+   "view": "Flat front view of the whole staff standing upright, orthographic, filling the height of the picture.",
+   "look": "goblin shaman staff: a crooked knobbly dark wooden stick, the top bound with rope to a small horned animal skull with glowing teal eye sockets, feathers and beads hanging below the skull"
+  },
+  {
+   "id": "gob-buckler",
+   "kind": "item",
+   "slot": "offhand",
+   "name": "Scrap Buckler",
+   "view": "Front three-quarter view of the shield face, orthographic.",
+   "look": "small round goblin shield made of rough wooden planks with a rusty iron rim, a sharp iron spike in the middle and a crude red painted goblin skull sign"
   }
  ]
 }

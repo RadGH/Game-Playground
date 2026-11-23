@@ -35,7 +35,7 @@ for (const [id, b] of Object.entries(gear.bodies)) {
   const file = `models/final/${id}.glb`;
   if (!existsSync(join(ROOT, file))) continue;
   const jobs = b.jobs.map(j => ({ id: j, price: price(j), endpoint: spend.jobs.find(x => x.id === j)?.endpoint }));
-  bodies.push({ id, name: b.name, note: b.note || null, file, triangles: glbTriangles(file), kb: kb(file), cost: round(jobs.reduce((a, j) => a + j.price, 0)), jobs });
+  bodies.push({ id, name: b.name, note: b.note || null, enemy: !!b.enemy, maker: b.maker || null, weapon: b.weapon || null, offhand: b.offhand || null, file, triangles: glbTriangles(file), kb: kb(file), cost: round(jobs.reduce((a, j) => a + j.price, 0)), jobs });
 }
 
 const items = [];

@@ -3,7 +3,8 @@
 //   node avatar-3d/fal/tools/refdraw.mjs <id>            → avatar-3d/fal/ref/<id>.png  (+ ref/<id>.prompt.txt)
 //   node avatar-3d/fal/tools/refdraw.mjs <id> --again    → draw again over the old one
 // Subjects live in data/refs.json: { style, items: [{ id, kind: 'body'|'item', from?, look }] }.
-// `from` is the owner's original picture (ref/*-original.jpg), attached as the style + likeness source.
+// `from` is the owner's original picture (ref/*-original.jpg), attached as the style + likeness source; `fromNote`
+// replaces the default "keep its likeness" line (complete goblin enemies keep the species, not the friendly face).
 // One Codex job per folder (two jobs in one folder swap each other's pictures) — pattern from model-library/tools/sheet.mjs.
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -28,7 +29,7 @@ Pose: neutral A-pose — standing straight, feet about shoulder width apart, arm
 Projection: orthographic, no perspective. Whole body from the top of the hair to the soles of the feet; nothing cropped. Margin around each figure.`;
 const item = `Layout: ONE object, centred, shown whole, large in the frame with a margin all round, as a 3D modeller's reference. ${m.view || 'Front view, straight on, orthographic, no perspective.'} Nothing else in the picture: no person, no mannequin, no stand, no hands.`;
 const prompt = `Use your image generation tool to create ONE image, ${m.kind === 'body' ? 'landscape 1536x1024' : 'square 1024x1024'} PNG, and save it in the current working directory as out.png. Do nothing else (do not write code, do not edit other files).
-${m.from ? 'The attached source.jpg is the owner\'s concept sheet: keep the character\'s likeness, hair, skin tone and proportions from it, but IGNORE its layout, text, close-ups and fists.\n' : ''}${m.kind === 'body' ? body : item}
+${m.from ? (m.fromNote || 'The attached source.jpg is the owner\'s concept sheet: keep the character\'s likeness, hair, skin tone and proportions from it, but IGNORE its layout, text, close-ups and fists.') + '\n' : ''}${m.kind === 'body' ? body : item}
 Subject: ${m.look}.
 Style: ${cat.style}
 Lighting/background: even flat lighting, soft shading that describes the forms, no harsh shadows, plain flat light-grey background (#c8c8c8), no floor shadow, no scenery.

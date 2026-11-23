@@ -7,7 +7,7 @@ clips drive every body that tools/blender/to_ual.py made.
 """
 import bpy, sys
 argv = sys.argv[sys.argv.index('--') + 1:]
-KEEP = ['Idle_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Sword_Idle', 'Sword_Attack', 'Spell_Simple_Shoot', 'Punch_Jab', 'Dance_Loop', 'Death01']
+KEEP = ['Idle_Loop', 'Walk_Loop', 'Jog_Fwd_Loop', 'Sword_Idle', 'Sword_Attack', 'Spell_Simple_Shoot', 'Punch_Jab', 'Dance_Loop', 'Death01', 'Hit_Chest']
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=argv[0])
 arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')

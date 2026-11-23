@@ -22,6 +22,48 @@
     "goblin-rig"
    ],
    "note": "The armour was drawn for human bodies. On the goblin it is far too long and the hats far too big: goblin gear needs its own pictures."
+  },
+  "gobw-rodin": {
+   "name": "Goblin warrior",
+   "maker": "Rodin v2",
+   "enemy": true,
+   "weapon": "gob-cleaver",
+   "offhand": "gob-buckler",
+   "jobs": [
+    "gobw-rodin",
+    "gobw-rodin-rig"
+   ]
+  },
+  "gobw-tripo": {
+   "name": "Goblin warrior",
+   "maker": "Tripo P1",
+   "enemy": true,
+   "weapon": "gob-cleaver",
+   "offhand": "gob-buckler",
+   "jobs": [
+    "gobw-tripo",
+    "gobw-tripo-rig"
+   ]
+  },
+  "gobr-tripo": {
+   "name": "Goblin rogue",
+   "maker": "Tripo P1",
+   "enemy": true,
+   "weapon": "gob-shiv",
+   "jobs": [
+    "gobr-tripo",
+    "gobr-tripo-rig"
+   ]
+  },
+  "gobm-tripo": {
+   "name": "Goblin shaman",
+   "maker": "Tripo P1",
+   "enemy": true,
+   "weapon": "gob-totem",
+   "jobs": [
+    "gobm-tripo",
+    "gobm-tripo-rig"
+   ]
   }
  },
  "items": {
@@ -276,6 +318,26 @@
   "shield": {
    "kind": "held",
    "job": "sheet-weapons2",
+   "grip": "forearm_l"
+  },
+  "gob-cleaver": {
+   "kind": "held",
+   "job": "sheet-goblin-weapons",
+   "grip": "palm_r"
+  },
+  "gob-shiv": {
+   "kind": "held",
+   "job": "sheet-goblin-weapons",
+   "grip": "palm_r"
+  },
+  "gob-totem": {
+   "kind": "held",
+   "job": "sheet-goblin-weapons",
+   "grip": "palm_r"
+  },
+  "gob-buckler": {
+   "kind": "held",
+   "job": "sheet-goblin-weapons",
    "grip": "forearm_l"
   }
  },

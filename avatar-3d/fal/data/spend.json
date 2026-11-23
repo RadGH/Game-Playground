@@ -1,6 +1,6 @@
 {
  "_doc": "Every paid fal.ai job (tools/fal-job.mjs). price = US$ from the model page at the time.",
- "total": 5.2,
+ "total": 8.2,
  "jobs": [
   {
    "id": "male-rodin",
@@ -500,6 +500,362 @@
    "submitted": "2026-11-22T18:23:45.007Z",
    "done": "2026-11-22T18:25:15.869Z",
    "seconds": 106
+  },
+  {
+   "id": "sheet-goblin-weapons",
+   "endpoint": "fal-ai/trellis-2",
+   "request_id": "01a20637-cb14-7f62-8569-605b4ae91cfd",
+   "price": 0.3,
+   "input": {
+    "image_url": "@ref/sheet-goblin-weapons.png",
+    "resolution": 1024,
+    "decimation_target": 12000,
+    "texture_size": 2048
+   },
+   "note": "goblin weapons sheet: cleaver, shiv, totem staff, buckler (trellis-2 1024)",
+   "files": [
+    {
+     "file": "models/sheet-goblin-weapons/model_glb-trellis2_7678f3fd98cd427fa33158e18898961a.glb",
+     "bytes": 1752296
+    }
+   ],
+   "submitted": "2026-11-23T02:24:09.530Z",
+   "done": "2026-11-23T02:24:44.607Z",
+   "seconds": 46
+  },
+  {
+   "id": "gobw-rodin",
+   "endpoint": "fal-ai/hyper3d/rodin/v2",
+   "request_id": "01a20636-c6ae-75b2-9c74-931bde4bfb4c",
+   "price": 0.4,
+   "input": {
+    "input_image_urls": [
+     "@ref/gob-warrior-front.png",
+     "@ref/gob-warrior-left.png",
+     "@ref/gob-warrior-back.png"
+    ],
+    "quality_mesh_option": "4K Quad",
+    "TAPose": true,
+    "material": "All",
+    "geometry_file_format": "glb"
+   },
+   "note": "goblin warrior, complete model: Rodin v2, 4K Quad, A-pose, 3 views",
+   "files": [
+    {
+     "file": "models/gobw-rodin/model_mesh-base_basic_pbr.glb",
+     "bytes": 9752864
+    },
+    {
+     "file": "models/gobw-rodin/model_meshes.0-base_basic_shaded.glb",
+     "bytes": 3907220
+    },
+    {
+     "file": "models/gobw-rodin/textures.0-preview.webp",
+     "bytes": 4198
+    }
+   ],
+   "submitted": "2026-11-23T02:23:02.868Z",
+   "done": "2026-11-23T02:25:32.072Z",
+   "seconds": 163
+  },
+  {
+   "id": "gobr-tripo",
+   "endpoint": "tripo3d/p1/image-to-3d",
+   "request_id": "01a20636-bc58-7df3-9147-55b66790a61f",
+   "price": 0.5,
+   "input": {
+    "image_url": "@ref/gob-rogue-front.png",
+    "face_limit": 8000,
+    "texture": true
+   },
+   "note": "goblin rogue, complete model: Tripo P1, 8000 faces, textured",
+   "files": [
+    {
+     "file": "models/gobr-tripo/model_mesh-model.glb",
+     "bytes": 2718920
+    },
+    {
+     "file": "models/gobr-tripo/model_urls.glb-model.glb",
+     "bytes": 2718920
+    },
+    {
+     "file": "models/gobr-tripo/model_urls.pbr_model-model.glb",
+     "bytes": 2718920
+    },
+    {
+     "file": "models/gobr-tripo/rendered_image-preview.png",
+     "bytes": 102116
+    }
+   ],
+   "submitted": "2026-11-23T02:23:00.233Z",
+   "done": "2026-11-23T02:26:31.892Z",
+   "seconds": 223
+  },
+  {
+   "id": "gobw-tripo",
+   "endpoint": "tripo3d/p1/image-to-3d",
+   "request_id": "01a20636-c1de-7fa1-9810-b85eaf01aae8",
+   "price": 0.5,
+   "input": {
+    "image_url": "@ref/gob-warrior-front.png",
+    "face_limit": 8000,
+    "texture": true
+   },
+   "note": "goblin warrior, complete model: Tripo P1, 8000 faces, textured",
+   "files": [
+    {
+     "file": "models/gobw-tripo/model_mesh-model.glb",
+     "bytes": 3687332
+    },
+    {
+     "file": "models/gobw-tripo/model_urls.glb-model.glb",
+     "bytes": 3687332
+    },
+    {
+     "file": "models/gobw-tripo/model_urls.pbr_model-model.glb",
+     "bytes": 3687332
+    },
+    {
+     "file": "models/gobw-tripo/rendered_image-preview.png",
+     "bytes": 124202
+    }
+   ],
+   "submitted": "2026-11-23T02:23:01.637Z",
+   "done": "2026-11-23T02:26:44.006Z",
+   "seconds": 235
+  },
+  {
+   "id": "gobm-tripo",
+   "endpoint": "tripo3d/p1/image-to-3d",
+   "request_id": "01a20636-cdca-7213-b29c-28331bb90c65",
+   "price": 0.5,
+   "input": {
+    "image_url": "@ref/gob-mage-front.png",
+    "face_limit": 8000,
+    "texture": true
+   },
+   "note": "goblin mage, complete model: Tripo P1, 8000 faces, textured",
+   "files": [
+    {
+     "file": "models/gobm-tripo/model_mesh-model.glb",
+     "bytes": 3134080
+    },
+    {
+     "file": "models/gobm-tripo/model_urls.glb-model.glb",
+     "bytes": 3134080
+    },
+    {
+     "file": "models/gobm-tripo/model_urls.pbr_model-model.glb",
+     "bytes": 3134080
+    },
+    {
+     "file": "models/gobm-tripo/rendered_image-preview.png",
+     "bytes": 101702
+    }
+   ],
+   "submitted": "2026-11-23T02:23:04.688Z",
+   "done": "2026-11-23T02:26:59.044Z",
+   "seconds": 250
+  },
+  {
+   "id": "gobr-tripo-rig",
+   "endpoint": "fal-ai/meshy/rigging",
+   "request_id": "01a2063d-b925-7dd3-aaa5-797a779cd51c",
+   "price": 0.2,
+   "input": {
+    "model_url": "@models/upright/gobr-tripo.glb",
+    "height_meters": 1,
+    "skeleton_template": "ue5_mannequin",
+    "include_fingers": false
+   },
+   "note": "Meshy rigging, ue5_mannequin, on Tripo goblin rogue (turned to face front)",
+   "files": [
+    {
+     "file": "models/gobr-tripo-rig/rigged_character_glb-rigged_character.glb",
+     "bytes": 2883108
+    },
+    {
+     "file": "models/gobr-tripo-rig/rigged_character_fbx-rigged_character.fbx",
+     "bytes": 5236716
+    },
+    {
+     "file": "models/gobr-tripo-rig/basic_animations.walking_glb-walking.glb",
+     "bytes": 3015840
+    },
+    {
+     "file": "models/gobr-tripo-rig/basic_animations.walking_fbx-walking.fbx",
+     "bytes": 5285612
+    },
+    {
+     "file": "models/gobr-tripo-rig/basic_animations.walking_armature_glb-walking_armature.glb",
+     "bytes": 52100
+    },
+    {
+     "file": "models/gobr-tripo-rig/basic_animations.running_glb-running.glb",
+     "bytes": 2984596
+    },
+    {
+     "file": "models/gobr-tripo-rig/basic_animations.running_fbx-running.fbx",
+     "bytes": 5264924
+    },
+    {
+     "file": "models/gobr-tripo-rig/basic_animations.running_armature_glb-running_armature.glb",
+     "bytes": 41040
+    }
+   ],
+   "submitted": "2026-11-23T02:30:38.152Z",
+   "done": "2026-11-23T02:31:41.920Z",
+   "seconds": 134
+  },
+  {
+   "id": "gobm-tripo-rig",
+   "endpoint": "fal-ai/meshy/rigging",
+   "request_id": "01a2063e-0e7b-7961-bf8e-a329f210a84d",
+   "price": 0.2,
+   "input": {
+    "model_url": "@models/upright/gobm-tripo.glb",
+    "height_meters": 1,
+    "skeleton_template": "ue5_mannequin",
+    "include_fingers": false
+   },
+   "note": "Meshy rigging, ue5_mannequin, on Tripo goblin shaman (turned to face front)",
+   "files": [
+    {
+     "file": "models/gobm-tripo-rig/rigged_character_glb-rigged_character.glb",
+     "bytes": 3590084
+    },
+    {
+     "file": "models/gobm-tripo-rig/rigged_character_fbx-rigged_character.fbx",
+     "bytes": 5591420
+    },
+    {
+     "file": "models/gobm-tripo-rig/basic_animations.walking_glb-walking.glb",
+     "bytes": 3722724
+    },
+    {
+     "file": "models/gobm-tripo-rig/basic_animations.walking_fbx-walking.fbx",
+     "bytes": 5640316
+    },
+    {
+     "file": "models/gobm-tripo-rig/basic_animations.walking_armature_glb-walking_armature.glb",
+     "bytes": 52084
+    },
+    {
+     "file": "models/gobm-tripo-rig/basic_animations.running_glb-running.glb",
+     "bytes": 3691452
+    },
+    {
+     "file": "models/gobm-tripo-rig/basic_animations.running_fbx-running.fbx",
+     "bytes": 5619628
+    },
+    {
+     "file": "models/gobm-tripo-rig/basic_animations.running_armature_glb-running_armature.glb",
+     "bytes": 41024
+    }
+   ],
+   "submitted": "2026-11-23T02:30:59.997Z",
+   "done": "2026-11-23T02:32:09.641Z",
+   "seconds": 161
+  },
+  {
+   "id": "gobw-tripo-rig",
+   "endpoint": "fal-ai/meshy/rigging",
+   "request_id": "01a2063e-2295-7a70-bce3-f7a335952119",
+   "price": 0.2,
+   "input": {
+    "model_url": "@models/upright/gobw-tripo.glb",
+    "height_meters": 1,
+    "skeleton_template": "ue5_mannequin",
+    "include_fingers": false
+   },
+   "note": "Meshy rigging, ue5_mannequin, on Tripo goblin warrior (turned to face front)",
+   "files": [
+    {
+     "file": "models/gobw-tripo-rig/rigged_character_glb-rigged_character.glb",
+     "bytes": 4112348
+    },
+    {
+     "file": "models/gobw-tripo-rig/rigged_character_fbx-rigged_character.fbx",
+     "bytes": 6743564
+    },
+    {
+     "file": "models/gobw-tripo-rig/basic_animations.walking_glb-walking.glb",
+     "bytes": 4244680
+    },
+    {
+     "file": "models/gobw-tripo-rig/basic_animations.walking_fbx-walking.fbx",
+     "bytes": 6792460
+    },
+    {
+     "file": "models/gobw-tripo-rig/basic_animations.walking_armature_glb-walking_armature.glb",
+     "bytes": 52008
+    },
+    {
+     "file": "models/gobw-tripo-rig/basic_animations.running_glb-running.glb",
+     "bytes": 4213440
+    },
+    {
+     "file": "models/gobw-tripo-rig/basic_animations.running_fbx-running.fbx",
+     "bytes": 6771772
+    },
+    {
+     "file": "models/gobw-tripo-rig/basic_animations.running_armature_glb-running_armature.glb",
+     "bytes": 40948
+    }
+   ],
+   "submitted": "2026-11-23T02:31:05.157Z",
+   "done": "2026-11-23T02:32:17.294Z",
+   "seconds": 169
+  },
+  {
+   "id": "gobw-rodin-rig",
+   "endpoint": "fal-ai/meshy/rigging",
+   "request_id": "01a2063e-4278-7820-8b92-b3f3447c317d",
+   "price": 0.2,
+   "input": {
+    "model_url": "@models/gobw-rodin/model_meshes.0-base_basic_shaded.glb",
+    "height_meters": 1,
+    "skeleton_template": "ue5_mannequin",
+    "include_fingers": false
+   },
+   "note": "Meshy rigging, ue5_mannequin, on Rodin goblin warrior",
+   "files": [
+    {
+     "file": "models/gobw-rodin-rig/rigged_character_glb-rigged_character.glb",
+     "bytes": 4106116
+    },
+    {
+     "file": "models/gobw-rodin-rig/rigged_character_fbx-rigged_character.fbx",
+     "bytes": 4149340
+    },
+    {
+     "file": "models/gobw-rodin-rig/basic_animations.walking_glb-walking.glb",
+     "bytes": 4238576
+    },
+    {
+     "file": "models/gobw-rodin-rig/basic_animations.walking_fbx-walking.fbx",
+     "bytes": 4198236
+    },
+    {
+     "file": "models/gobw-rodin-rig/basic_animations.walking_armature_glb-walking_armature.glb",
+     "bytes": 52008
+    },
+    {
+     "file": "models/gobw-rodin-rig/basic_animations.running_glb-running.glb",
+     "bytes": 4207280
+    },
+    {
+     "file": "models/gobw-rodin-rig/basic_animations.running_fbx-running.fbx",
+     "bytes": 4177548
+    },
+    {
+     "file": "models/gobw-rodin-rig/basic_animations.running_armature_glb-running_armature.glb",
+     "bytes": 40948
+    }
+   ],
+   "submitted": "2026-11-23T02:31:13.306Z",
+   "done": "2026-11-23T02:32:20.225Z",
+   "seconds": 172
   }
  ]
 }

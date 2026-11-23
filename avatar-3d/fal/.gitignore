@@ -22,3 +22,9 @@ models/female-rodin/*.glb
 models/goblin-rodin/*.glb
 # Codex redraws are kept as WebP copies (ref/<id>.webp, about a tenth of the size); the PNGs stay on this machine
 ref/*.png
+# Tripo's duplicate links to the same model; the turned-to-front copies (tools/blender/face_front.py, seconds);
+# the unrigged goblin enemies (their rigged files hold the same mesh)
+models/*/model_urls.*
+models/upright/
+models/gob*-tripo/model_mesh-model.glb
+models/gobw-rodin/*.glb

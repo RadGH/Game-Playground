@@ -1,8 +1,8 @@
 # fal.ai characters — a paid picture-to-3D test
 
-**Status:** test 1 done 2026-11-22. A man, a woman and a goblin made with fal.ai, rigged and moved onto the free animation skeleton. Four armour sets (cloth, leather, mail, plate; 5 pieces each) fitted to every body and swappable piece by piece. Seven weapons held in the hand. US$5.20 spent of a US$10 cap.
+**Status:** test 2 done 2026-11-22: **complete goblin enemies** (Enemies tab) — warrior (Rodin AND Tripo, to compare), rogue and shaman (Tripo), each one model with clothes made in, a meaner face, its own separate weapon, every free clip incl. get hit / fall down. US$8.20 spent of the US$10 cap. Test 1 (same day): A man, a woman and a goblin made with fal.ai, rigged and moved onto the free animation skeleton. Four armour sets (cloth, leather, mail, plate; 5 pieces each) fitted to every body and swappable piece by piece. Seven weapons held in the hand. US$5.20 spent of a US$10 cap.
 **Play:** `avatar-3d/fal/index.html` on the dev server (8401) or stable (8400): Dressing room, Makers (the same man from three services), Costs.
-**Next:** owner review. If kept: goblin-shaped head gear and clothes (one more $0.30 sheet each); cut each item's texture down to its own part of the sheet (files are ~0.5 MB because each carries the whole sheet's texture); finger bones (rig with `include_fingers`) so hands close on grips.
+**Next:** owner picks the maker for enemies (Tripo looked best on the man and on the goblins); then a dragon test is proposed (Tripo quadruped rig + added wing bones + spring-bone tail; clips by hand). Test-1 next steps: If kept: goblin-shaped head gear and clothes (one more $0.30 sheet each); cut each item's texture down to its own part of the sheet (files are ~0.5 MB because each carries the whole sheet's texture); finger bones (rig with `include_fingers`) so hands close on grips.
 **Parked:** game adoption (nothing uses these yet); more armour sets; capes; the remaining Chibi 2.6 catalog.
 
 ## What this tests
@@ -48,6 +48,25 @@ Every paid call is in `data/spend.json` (endpoint, inputs, price, request id, fi
 | Clips (9 from the CC0 Universal Animation Library) | — | 1.4 MB, shared |
 
 Per-item cost: a 4-item picture is $0.30, so a piece is $0.06 – $0.10. A full set of five pieces costs about $0.38.
+
+## Test 2: complete enemies (owner 2026-11-22)
+
+Owner: Tripo looked best in Makers (Rodin: blurry eyes, flat hair, six fingers, boot-like feet); the armour attachments
+"clearly don't work"; make goblin warrior, rogue and mage as complete models; the first goblin was too friendly.
+
+| Step | Tool | Cost per goblin |
+|---|---|---|
+| Turnaround drawing with clothes, mean face (`fromNote` in refs.json replaces "keep the likeness") | `refdraw.mjs gob-*`, Codex | free |
+| Picture → 3D | Tripo P1 (front view only) / Rodin v2 (3 views) | $0.50 / $0.40 |
+| Turn to face front (Tripo returns it facing +X) | `tools/blender/face_front.py <in> <out> -90` | free |
+| Rig | Meshy rigging, `ue5_mannequin`, height 1 m | $0.20 |
+| Onto the free skeleton + clips | `to_ual.py`, `anims.py` (now also `Hit_Chest`) | free |
+| Weapon (4 per Trellis-2 picture) | `sheet.py`, `split_sheet.py --flip`, `props.py -- <ids>`, `sockets.py` | ~$0.08 |
+| **Enemy with weapon** | | **$0.77 – 0.85** |
+
+Notes: Trellis returned the goblin weapon sheet mirrored (`--flip`; check by rendering, sizes alone fooled me once).
+The Tripo rogue's hood has a thin stray strand along its rim (a Tripo glitch). Enemy bodies are `enemy: true` in
+`data/gear.json` with their `weapon` / `offhand`; the Dressing room lists only the non-enemy bodies.
 
 ## How it works (all scripts are in `tools/`; Blender runs headless at `~/opt/blender/blender`)
 

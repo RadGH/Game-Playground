@@ -1,9 +1,9 @@
-// fal test review page: dressing room (bodies + armour + weapons + clips), makers compared, costs.
+// fal test review page: dressing room (bodies + armour + weapons + clips), complete enemies, makers compared, costs.
 import * as THREE from 'three';
 import { createScene } from '../../js/scene.js';
 import { createFalCharacter, loadCatalog, glb, CLIPS } from './fal.js';
 
-const state = window.__fal = { ready: false, errors: [], character: null, stats: () => state.character?.stats() };
+const state = window.__fal = { ready: false, errors: [], character: null, enemies: null, stats: () => state.character?.stats() };
 window.addEventListener('error', e => state.errors.push(String(e.message || e)));
 window.addEventListener('unhandledrejection', e => state.errors.push(String(e.reason?.message || e.reason)));
 
@@ -19,6 +19,7 @@ view.camera.position.set(0, 1.3, 3.6); view.controls.target.set(0, 0.9, 0); view
 let cat, char = null, tab = 'dress';
 const pick = { body: q.get('body') || 'male', clip: q.get('clip') || 'idle', set: q.get('set') || 'bare', worn: {} };
 const makersGroup = new THREE.Group(); view.scene.add(makersGroup);
+const enemyGroup = new THREE.Group(); view.scene.add(enemyGroup);
 
 function chip(label, sub, on, onClick) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'fl-chip' + (on ? ' on' : '');
@@ -63,7 +64,7 @@ async function wearSet(set) {
 
 function renderDress() {
   const body = $('d-body'); body.replaceChildren();
-  for (const b of cat.bodies) body.append(chip(b.name, num(b.triangles) + ' triangles', b.id === pick.body, () => setBody(b.id)));
+  for (const b of cat.bodies.filter(b => !b.enemy)) body.append(chip(b.name, num(b.triangles) + ' triangles', b.id === pick.body, () => setBody(b.id)));
   const sets = $('d-sets'); sets.replaceChildren(chip('Bare', null, pick.set === 'bare', () => wearSet('bare')));
   for (const [id, name] of cat.sets) sets.append(chip(name, null, pick.set === id, () => wearSet(id)));
   const slots = $('d-slots'); slots.replaceChildren();
@@ -130,6 +131,56 @@ async function showMakers(spend) {
   view.controls.target.set(0, 0.95, 0); view.camera.position.set(0, 1.25, 4.6); view.controls.update();
 }
 
+// ---- complete enemies: every enemy body side by side, each holding its own weapon, one clip for all
+const enemies = state.enemies = [];
+let enemyClip = q.get('eclip') || 'ready', enemiesBuilt = false;
+async function showEnemies() {
+  const list = cat.bodies.filter(b => b.enemy);
+  if (!enemiesBuilt) {
+    enemiesBuilt = true; loading('Loading the goblins…');
+    for (const [i, b] of list.entries()) {
+      const c = await createFalCharacter(b.id);
+      if (b.weapon) await c.equip('weapon', b.weapon);
+      if (b.offhand) await c.equip('offhand', b.offhand);
+      c.play(enemyClip, 0);
+      view.addTicker(dt => c.update(dt));
+      enemyGroup.add(c.group); enemies.push(c);
+    }
+    const t = $('e-table'); t.replaceChildren();
+    const head = t.createTHead().insertRow(); for (const h of ['Goblin', 'Maker', 'Cost', 'Triangles']) { const th = document.createElement('th'); th.textContent = h; head.append(th); }
+    const tb = t.createTBody();
+    for (const b of list) {
+      const w = [b.weapon, b.offhand].map(id => cat.items.find(i => i.id === id)).filter(Boolean);
+      const tr = tb.insertRow();
+      tr.insertCell().textContent = b.name + (w.length ? ' (' + w.map(i => i.name.toLowerCase()).join(', ') + ')' : '');
+      tr.insertCell().textContent = b.maker || '—';
+      tr.insertCell().textContent = money(b.cost + w.reduce((a, i) => a + i.cost, 0));
+      tr.insertCell().textContent = num(b.triangles + w.reduce((a, i) => a + i.triangles, 0));
+    }
+    loading('');
+  }
+  const clips = $('e-clips'); clips.replaceChildren();
+  for (const [key, , label] of CLIPS) clips.append(chip(label, null, enemyClip === key, () => { enemyClip = key; for (const c of enemies) c.play(key); showEnemies(); }));
+  layoutEnemies();
+}
+
+// one row on a wide stage; two rows on a narrow one (a phone), the back row raised into view by a higher camera
+function layoutEnemies() {
+  if (!enemies.length) return;
+  const cam = view.camera, n = enemies.length;
+  const cols = cam.aspect < 1 ? Math.ceil(n / 2) : n, rows = Math.ceil(n / cols), gap = 0.85;
+  enemies.forEach((c, i) => {
+    const r = Math.floor(i / cols), k = i % cols, inRow = Math.min(cols, n - r * cols);
+    c.group.position.set((k - (inRow - 1) / 2) * gap + (rows > 1 && r ? gap * 0.25 : 0), 0, -r * 1.5);
+  });
+  // fit the widest row to the stage width (and the height of a goblin to the stage height)
+  const half = cols * gap / 2 + 0.2, t = Math.tan(cam.fov * Math.PI / 360);
+  const dist = Math.max(1.6, half / (t * cam.aspect), (rows > 1 ? 1.3 : 0.75) / t);
+  view.controls.target.set(0, rows > 1 ? 0.3 : 0.5, -(rows - 1) * 0.75);
+  cam.position.set(0, rows > 1 ? 2.3 : 0.62, dist); view.controls.update();
+}
+addEventListener('resize', () => { if (tab === 'enemies') layoutEnemies(); });
+
 function renderCosts(spend) {
   $('c-total').textContent = `${spend.jobs.length} paid jobs, ${money(spend.total)} in all. A picture that held several items shares its price between them.`;
   const t = $('c-table'); t.replaceChildren();
@@ -143,9 +194,10 @@ async function setTab(t, spend) {
   tab = t;
   for (const b of document.querySelectorAll('.fl-tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === t));
   for (const p of document.querySelectorAll('.fl-pane')) p.classList.toggle('on', p.dataset.pane === t);
-  makersGroup.visible = t === 'makers';
-  if (char) char.group.visible = t !== 'makers';
+  makersGroup.visible = t === 'makers'; enemyGroup.visible = t === 'enemies';
+  if (char) char.group.visible = t !== 'makers' && t !== 'enemies';
   if (t === 'makers') await showMakers(spend);
+  else if (t === 'enemies') await showEnemies();
   else if (char) { const h = char.def.id === 'goblin' ? 1.05 : 1.8; view.controls.target.set(0, h * 0.52, 0); view.camera.position.set(0, h * 0.72, h * 2.1); view.controls.update(); }
 }
 
@@ -156,7 +208,7 @@ async function setTab(t, spend) {
     for (const b of document.querySelectorAll('.fl-tabs button')) b.addEventListener('click', () => setTab(b.dataset.tab, spend));
     $('d-spin').addEventListener('change', e => view.setTurntable(e.target.checked ? 0.5 : 0));
     renderCosts(spend);
-    if (!cat.bodies.some(b => b.id === pick.body)) pick.body = cat.bodies[0].id;
+    if (!cat.bodies.some(b => b.id === pick.body && !b.enemy)) pick.body = cat.bodies.find(b => !b.enemy).id;
     await setBody(pick.body);
     if (q.get('set')) await wearSet(q.get('set'));
     for (const [slot] of cat.slots) { const id = q.get(slot); if (id) await wear(slot, id); }

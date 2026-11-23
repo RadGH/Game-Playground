@@ -34,7 +34,7 @@ export async function loadCatalog() {
 export const CLIPS = [
   ['idle', 'Idle_Loop', 'Idle'], ['walk', 'Walk_Loop', 'Walk'], ['run', 'Jog_Fwd_Loop', 'Run'],
   ['ready', 'Sword_Idle', 'Weapon ready'], ['attack', 'Sword_Attack', 'Swing'], ['cast', 'Spell_Simple_Shoot', 'Cast'],
-  ['punch', 'Punch_Jab', 'Punch'], ['dance', 'Dance_Loop', 'Dance'], ['death', 'Death01', 'Fall down'],
+  ['punch', 'Punch_Jab', 'Punch'], ['dance', 'Dance_Loop', 'Dance'], ['hit', 'Hit_Chest', 'Get hit'], ['death', 'Death01', 'Fall down'],
 ];
 
 async function anims() {
@@ -95,7 +95,7 @@ export async function createFalCharacter(bodyId) {
   function play(key, fade = 0.25) {
     const c = clips[key]; if (!c) return;
     const next = mixer.clipAction(c);
-    const once = key === 'death' || key === 'attack' || key === 'cast' || key === 'punch';
+    const once = key === 'death' || key === 'attack' || key === 'cast' || key === 'punch' || key === 'hit';
     next.reset(); next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); next.clampWhenFinished = once;
     if (action && action !== next) { next.play(); action.crossFadeTo(next, fade, false); } else next.play();
     action = next; clipKey = key;

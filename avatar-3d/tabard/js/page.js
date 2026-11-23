@@ -24,7 +24,7 @@ const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshLamb
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; view.scene.add(floor);
 const BODY_NAMES = { male: 'Man', female: 'Woman' };
 const DRESS_CLIPS = ['idle', 'walk', 'run', 'ready', 'attack', 'cast', 'channel', 'talk', 'dance', 'hit', 'death', 'sit'];
-const SLOT_ORDER = ['head', 'hair', 'shoulders', 'back', 'chest', 'hands', 'legs', 'feet', 'mainhand', 'offhand'];
+const SLOT_ORDER = ['head', 'hair', 'shoulders', 'back', 'chest', 'tabard', 'hands', 'legs', 'feet', 'mainhand', 'offhand'];
 
 function chip(label, on, onClick) {
   const b = document.createElement('button'); b.className = 'tb-chip' + (on ? ' on' : ''); b.textContent = label;

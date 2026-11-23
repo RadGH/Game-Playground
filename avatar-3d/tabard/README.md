@@ -10,7 +10,7 @@
 > characters, fal.ai for monsters. **How to make the next model: `WORKFLOW.md`.**
 > **Play:** LAN `http://<LAN IP>:8400/avatar-3d/tabard/` (stable) · dev 8401 · tabs: Dressing room / Comparison / Crowd test
 > **Next:** owner look at the new gear (Dressing room sets: mail, Mossgrove, Starweaver, scout, warlord, herald,
-> knight, footman, pilgrim, raider); Wyrmroad high-detail mode wires items to these; then: feedback button on the page (owner to pick: unlisted on games.radgh.com, or home only); known limits in
+> knight, footman, pilgrim, raider, Tower banneret, Stag herald); Wyrmroad high-detail mode wires items to these; then: feedback button on the page (owner to pick: unlisted on games.radgh.com, or home only); known limits in
 > `WORKFLOW.md`; then a fal.ai version is being tried in parallel (`avatar-3d/fal/`); then more outfits,
 > the goblin and other races, and a Chibi 2.6 drop-in adapter for the games — only if the owner picks this path.
 > **Parked:** a body Claude builds from scratch (not asked for; offered as an option); merging swap-in pieces into one
@@ -39,7 +39,11 @@ and Codex pictures (the owner's ChatGPT plan). No paid 3D service.
    little further down the limb, where the painted boot top or glove is; the robe hem from higher up the shin).
 3. **Props on bones** (built from a variant table — `WORKFLOW.md` §2b): greathelm (plain / winged / horned), visored
    bascinet, nasal helm, kettle helm, leather cap, hood, mail coif, circlet, wizard hat, pauldrons (plate / spiked /
-   leather), capes, round / kite / tower / heater shields, plus every fal.ai weapon (`fal:<id>`, §2c). The first ones:
+   leather), capes, round / kite / tower / heater shields, tabards (slot `tabard`: a front flap only — the footman's
+   "bottom tabard" over pure mail legs —, front + back flaps, or a full WoW-style tabard: chest + back panels on the
+   chest bone plus the belt flaps; Tower (blue, white tower) and Stag (crimson, golden stag) designs; the flaps swing
+   out of the legs' way), plus every fal.ai weapon (`fal:<id>`, §2c; staffs / spears / two-handers held at a right
+   angle to the forearm with the elbow bent to carry them, oversized heads shrunk above the fist). The first ones:
    greathelm, pauldrons (one model, mirrored), a cape with a torn see-through hem, a braided
    ponytail of crossed see-through cards (Hair slot; a helm with `hidesHair` hides it), arming sword, oak spellstaff,
    heater shield. Weapons lean back up the arm by `place.tilt` so they stand up when the arm hangs. `models/props/sockets.json` holds each prop's place in its bone's own frame, per

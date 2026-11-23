@@ -45,7 +45,10 @@ test('every item names a real slot, painting, swap-in piece and prop', () => {
     }
     for (const g of [...(it.geosets || []), ...(it.hides || [])]) assert.ok(R.geosets[g], `${id}: unknown swap-in piece ${g}`);
     for (const g of it.geosets || []) assert.equal(R.geosets[g].slot, it.slot, `${id}: ${g} belongs to ${R.geosets[g].slot}`);
-    if (it.attach) assert.ok(P[it.attach], `${id}: unknown prop ${it.attach}`);
+    for (const a of [].concat(it.attach || [])) assert.ok(P[a], `${id}: unknown prop ${a}`);   // one prop or a list (full tabard)
+    for (const o of it.only || []) assert.ok([].concat(it.attach).some(a => (P[a].build?.parts || []).includes(o)), `${id}: only '${o}' is not a part of its props`);
+    if (it.hold) assert.equal(it.hold, 'pole', `${id}: hold is 'pole' or nothing`);
+    if (it.shrinkAbove) assert.ok(it.shrinkAbove.k > 0 && it.shrinkAbove.k <= 1 && it.shrinkAbove.from >= 0, `${id}: shrinkAbove {k: 0..1, from: metres above the fist}`);
     if (it.fal) {
       const f = FAL && FAL.items.find(x => x.id === it.fal);
       assert.ok(!FAL || f, `${id}: fal item ${it.fal} is not in avatar-3d/fal/data/catalog.json`);
@@ -75,9 +78,34 @@ test('head props clear both heads (tb_prop.py build writes build/prop_<id>_poke.
   }
 });
 
+test('head props leave the eyes clear (tb_prop.py build / check writes build/prop_<id>_eyes.json)', () => {
+  // rays from both eyes of both bodies, straight ahead, 15° either side and 6° up, must miss the prop; closed helms
+  // (place.coversFace) are exempt. Owner 2026-11-23: the kettle helm and the wizard hat covered the eyes.
+  for (const [id, p] of Object.entries(P)) {
+    if (p.place.anchor !== 'head') continue;
+    const f = join(T, 'build', `prop_${id}_eyes.json`);
+    if (!existsSync(f)) continue;               // build/ is local; the check runs where the props were built
+    const r = JSON.parse(readFileSync(f, 'utf8'));
+    if (p.place.coversFace) continue;
+    for (const b of BODIES) assert.equal(r[b].blocked, 0, `${id} on ${b}: ${r[b].blocked}/${r[b].rays} eye rays hit it (first at ${r[b].first_hit})`);
+  }
+});
+
+test('tabard slot: front flap, front + back flaps and a full tabard, worn by the footman', () => {
+  assert.ok(I.slots.tabard, 'no tabard slot');
+  const tab = Object.entries(I.items).filter(([, it]) => it.slot === 'tabard');
+  assert.ok(tab.some(([, it]) => (it.only || []).join() === 'front'), 'no front-flap-only tabard');
+  assert.ok(tab.some(([, it]) => !it.only && !Array.isArray(it.attach)), 'no front + back flaps tabard');
+  assert.ok(tab.some(([, it]) => Array.isArray(it.attach) && it.attach.some(a => P[a].place.anchor === 'chest')), 'no full tabard');
+  for (const [id, it] of tab) for (const a of [].concat(it.attach)) assert.ok(['belt', 'chest'].includes(P[a].place.anchor), `${id}: ${a} is not on the belt or chest`);
+  assert.ok(I.sets.footman.items.some(x => I.items[x].slot === 'tabard'), 'the footman wears no tabard');
+  const page = readFileSync(join(T, 'js', 'page.js'), 'utf8');
+  assert.ok(/SLOT_ORDER = \[[^\]]*'tabard'/.test(page), 'the dressing room does not list the tabard slot');
+});
+
 test('fal weapons: both bodies have every grip the fal catalog uses', () => {
   const socks = J('models/props/sockets.json');
-  for (const b of BODIES) for (const g of ['palm_r', 'palm_l', 'forearm_l']) {
+  for (const b of BODIES) for (const g of ['palm_r', 'palm_l', 'forearm_l', 'pole_r']) {
     const s = socks[b]._grips?.[g];
     assert.ok(Array.isArray(s) && s.length === 1 && s[0].matrix.length === 16, `${b}: no fal grip ${g}`);
   }

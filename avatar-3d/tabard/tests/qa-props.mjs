@@ -4,11 +4,11 @@
 // Output: <outDir>/props_<slot>_<body>.png. LOOK at them: floating props, heads through helms, paint smears.
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
-const [out = 'avatar-3d/tabard/shots/qa', bodies = 'male,female', slots = 'head,shoulders,back,offhand,mainhand', port = '8401'] = process.argv.slice(2);
+const [out = 'avatar-3d/tabard/shots/qa', bodies = 'male,female', slots = 'head,shoulders,back,tabard,offhand,mainhand', port = '8401'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const VIEW = { // slot -> [target xyz, distance, clip]
   head: [[0, 1.66, 0], 0.85, 'idle'], hair: [[0, 1.6, 0], 0.9, 'idle'], shoulders: [[0, 1.42, 0], 1.4, 'idle'],
-  back: [[0, 1.05, 0], 2.7, 'walk'], offhand: [[0, 1.0, 0], 2.5, 'idle'], mainhand: [[0, 1.05, 0], 2.7, 'ready'],
+  back: [[0, 1.05, 0], 2.7, 'walk'], tabard: [[0, 1.0, 0], 2.5, 'walk'], offhand: [[0, 1.0, 0], 2.5, 'idle'], mainhand: [[0, 1.05, 0], 2.7, 'ready'],
 };
 const ANG = [['front', 0], ['3/4', 45], ['side', 90], ['back', 180]];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

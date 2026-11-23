@@ -38,6 +38,33 @@ existing shape is **one props.json entry + one items.json entry, no code**:
 | `shield` (`outline`: round / kite / tower) | `boss` | shield_round, shield_kite, shield_tower (`shield_heater` is its own shape) |
 | `pauldron_bulwark` | `lames` (default), `spikes` | pauldron_bulwark, pauldron_spiked, pauldron_leather |
 | `cape_wayfarer` | — | cape_wayfarer, cape_crimson (same cloth, new painting) |
+| `tabard_flap` (anchor `belt` = pelvis) | `front`, `back` (one cloth sheet each; options `top`, `length`, `width`) | tabard_flaps_tower, tabard_flaps_stag |
+| `tabard_top` (anchor `chest` = spine_03) | — (front + back panel, collar to belt; options `top`, `width`) | tabard_top_tower, tabard_top_stag |
+
+**Tabards (round 4, 2026-11-23).** Slot `tabard` (between chest and hands in the dressing room). Three kinds of item:
+front flap only (`only: ["front"]` — the footman's "bottom tabard", a reverse cloak), front + back flaps, and the
+full WoW-style tabard (`attach: [<top>, <flaps>]` — chest + back panels on spine_03, flaps on the pelvis, so the chest
+panel follows the torso). Shapes come from `torso_fit()` in tb_prop.py: rays from the front and the back of BOTH
+bodies (the woman scaled by torso length, as her socket scales the prop) and `drape()` hangs each row straight down
+from whatever bulges above it (chest, bust, belly, seat) — cloth never dips back in under a bulge, and each row spans
+straight across (the first chest panel dipped between the pecs). The chest panel cinches into the belt over its last
+9 cm, where the flaps carry on. The bake splits the flaps into nodes `front` / `back` (an item's `only` keeps some).
+A new design = two props.json entries (top + flaps, same `build`, new `look`) + items; no code.
+**Flap swing** (`place.hang.clear`, js/tabard.js `flapAll`): each flap hinges at its own top edge, hangs toward the
+ground within `hang.min..max` degrees, and swings further out whenever a thigh or shin (spheres along thigh→calf→foot)
+would come through it — out fast, back slowly. `place.cloth` (js/cloth.js, §2d) also works on flaps (attach() gives
+each flap its own holder and its own `out`), but on 2026-11-23 a running thigh passed through its coarse grid and
+the front flap ended up behind the leg; flaps stay on the swing until cloth keeps a sheet in front of a moving leg.
+
+**Head props: seat + eye check (round 4).** `place.turn` (degrees the prop tips back about the side-to-side axis
+through the middle of the head — front edge up, a hat pushed back off the eyes) and `place.lift` (metres up) are a
+rigid move done in the socket, so the painting still fits: no repaint, no rebuild. `tb_prop.py -- check [id…]`
+re-runs both head checks on the built props without rebuilding them (build runs them too): POKE (head through it)
+and EYES (`build/prop_<id>_eyes.json`): rays from both eyes of both bodies — straight ahead, 15° to either side, 8° and
+15° up (idle/walk hold the head 12–18° down, so a camera at eye level sees the face from above its own forward) —
+must miss the prop. Eye centres come from `models/<body>_face.json` (the face layer's landmarks) or, without it, the
+pupils found on the painted skin's front view. Closed helms say `place.coversFace: true` (reported, never failed).
+Kettle helm: turn 18, lift 0.01; wizard hat: turn 18, lift 0.02 (both were 8/8 rays blocked).
 
 **Add a helm variant:** 1) props.json entry: `name`, `kind`, `texture: 512`, `build`, `look` (what Codex paints — an
 original design), `place: {anchor: "head"}` (+ `fitWidth: true` when the painter's height varies, e.g. crests);
@@ -62,7 +89,22 @@ fist (or an item's `gripShift`).
 `avatar-3d/fal/tools/blender/sockets.py` (scaled by body height / 1.8 m), except the right-hand tilt is Tabard's 18°
 (fal's 40° laid maces and axes along the forearm when swinging). `js/tabard.js` reads
 `avatar-3d/fal/data/catalog.json`: every `kind: held` item is offered as `fal:<id>` (slot from its grip), and an
-items.json entry with `fal: '<id>'` names one explicitly. New fal weapons appear with no change here.
+items.json entry with `fal: '<id>'` names one explicitly. New fal weapons appear with no change here. An entry KEYED
+`fal:<id>` keeps the automatic id (games map to it) and adds options.
+Options per item (round 4, 2026-11-23):
+- **`hold: "pole"`** — staffs, spears, greatswords, great axes. Held on the `pole_r` grip (`_grips.pole_r`: the shaft
+  straight through the fist at a right angle to the forearm — tilt 0; Tabard's own staff_oak has `place.tilt: 0`), and
+  in the carrying clips (idle, walk, run, talk, crouch: `HOLD_CLIPS` in tabard.js) the elbow bends 70° forward and the
+  wrist turns the shaft upright (8° forward, at most 60°), weighted by how much of the pose those clips make, so
+  swings and casts keep the clip's own arm. fal weapons 1.2 m or longer, or held more than 30% up the shaft, get it by
+  themselves; the Halfmoon Axe sets it. The pose runs after calm on the clean clip pose (lowerarm_r and hand_r are in
+  `calmClean`, §6 rule 1).
+- **`shrinkAbove: {k, from}`** — everything more than `from` metres above the fist (shaft + head) shrinks by `k`, the
+  handle in the fist keeps its size (a geometry copy, cached). Thornhead Morningstar 0.65; Spiked Club 0.75, Bone
+  Club 0.7, Rusty Cleaver 0.8 (the other oversized one-handers in the close-up sheet).
+- **`turn`** — degrees about the item's own long axis. fal bows (left-hand grip) default to 180: their file has the
+  string on +X and unturned the string faced away from the archer.
+- **`only`** — the named parts of a prop (tabard flaps). **`attach`** may be a list of props (the full tabard).
 
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → align + bake every painted outfit → export → prop places →
@@ -77,7 +119,11 @@ publish textures (≈1 min for both bodies; `SKIP_BAKE=1` for a mesh-only try). 
 | Poke-through | `tests/qa-poke.mjs` | body through robe/cuffs in every clip; saves `build/qa_poke_*.png` at the worst moment, poking points in red |
 | Turntables | `tests/qa-shots.mjs` | 9 angles × idle/walk per body × outfit → `shots/qa/` |
 | Item close-ups | `tests/qa-props.mjs` | every helm/hat/pauldron/cape/shield/weapon (fal too), 4 angles → `shots/qa/props_<slot>_<body>.png` |
-| Head clearance | `tb_prop.py build` POKE | head points through a helm/hat on either body (`build/prop_<id>_poke.json`) |
+| Head clearance | `tb_prop.py build` / `check` POKE | head points through a helm/hat on either body (`build/prop_<id>_poke.json`) |
+| Hair sheets | `tests/qa-hair.mjs` sheet | every hair style × body, front / side / back → `shots/qa/hair_<body>.png` (LOOK) |
+| Hair under headwear | `tests/qa-hair.mjs` hats | a hair edge passing THROUGH any `under` head item, every style × body, after the tails settle (`build/qa_hair_hats.json`, ≤ 2 mm; report `hairHats`) |
+| Hair + cloth stable | `tests/qa-hair.mjs` physics | 30–144 fps, a hitch, a 40 m teleport, roll / death / spin: nothing broken, tails within reach, capes on the back (`hairPhysics`) |
+| Eyes clear | `tb_prop.py build` / `check` EYES | a brim or hat over the eyes seen from the front at eye level (`build/prop_<id>_eyes.json`, data.test.js) |
 Then **look at every `shots/qa/*.png`**: numbers can't judge paint smears, props by the face, a cape sticking out.
 Write each finding into the round's checklist, fix, rebuild, re-run. Send the owner before/after pictures.
 
@@ -111,3 +157,54 @@ Each entry: the symptom the owner saw → the cause → the rule → the check t
   repaint that shifts the skin tone breaks this test). Scale relative to the tone the skin was PAINTED in
   (`PAINTED_SKIN` = the games' 'Warm'), never a tone measured from one body part: measuring the torso turned faces a
   pale green, and splitting light from colour blew fair skin to white. Check: look.mjs shots of fair / warm / deep.
+- **Staffs and two-handers lay along the upper arm** (owner 2026-11-23) → one grip rule for every right-hand weapon:
+  the prop leans back up the arm by `tilt` (18° fal, 65° for the oak staff) so a hanging arm points it up — fine for
+  a 70 cm sword, but a 1.7 m shaft then runs along the arm past the shoulder. Rule: long weapons are held at a right
+  angle to the forearm (`pole_r` grip, tilt 0) and the arm is posed to carry them (`hold: "pole"`, elbow forward +
+  wrist turned up, only in carrying clips, after calm on the clean pose). Check: look.mjs idle / walk / attack with a
+  staff and a spear, both bodies; qa-anim with a staff equipped stays OK.
+- **The bow was held backwards** → fal's bow file has its string on +X and the grip turned it away from the archer.
+  Rule: a held item's facing is checked from the side (string toward the archer, wood away); fix with `turn` (fal
+  bows default to 180). Check: look.mjs side view of bow_horn.
+- **Kettle helm and wizard hat covered the eyes** → their brims droop 4–5 cm and start just above the brow, and the
+  library's idle holds the head 12–18° down, so a camera at eye level looks at the face from above. Rule: every head
+  prop must leave rays from both eyes clear — straight, ±15°, 8° and 15° up — on both bodies; fix a finished prop by
+  tipping it back (`place.turn`/`lift`, a rigid move: the painting still fits). Check: `tb_prop.py -- check` (EYES) +
+  data.test.js. Also: `Matrix.Rotation(+t, 'X')` tips the FRONT DOWN (-Y toward -Z) — the first try made it worse; the
+  check caught it.
+- **The mail legs had a tabard painted between them** → the outfit description asked for "a surcoat strip down the
+  front", and a painted strip on the leg boxes splits between the legs. Rule: anything that hangs free (tabards,
+  loincloths, skirts) is a separate piece (slot `tabard`), never painted onto the leg boxes; outfit descriptions say
+  "pure … below the belt, no cloth strip". Check: look at the front view of every legs painting.
+- **The mace head was too big** → fal makes weapons at its own scale. Rule: shrink the part above the fist
+  (`shrinkAbove`), never the whole weapon (the handle must still fill the fist). Check: qa-props mainhand sheet.
+- **Cloth on a flap let the thigh through** (cloth.js trial on the tabard flaps) → a fast thigh crosses a coarse grid
+  between steps. Rule: a sheet hanging in front of a leg needs a hard guarantee (the flap swing pushes it out of the
+  leg's way every frame); use cloth for sheets that hang behind (capes). Check: look at run frames from the side.
+- **Shared head-check eye points came from the painting first** → detecting pupils on the painted sheet one side at
+  a time picked the man's brow. Rule: search both eyes as a mirrored pair, dark pupil with light eye-white beside it;
+  prefer the face layer's landmarks (`models/<body>_face.json`) when present.
+- **Hair lessons (round 4, hair + cloth track):**
+  - *A tail and a cape stood out like boards* → each point was pulled back to its modelled shape by 2–12% a step, but
+    gravity moves a point only ~0.7 mm per 1/120 s step, so the pull won. Rule: rest pulls on swinging things are tiny
+    (tails 0.8% → 0.04%, cloth 6% → 0.2%); shape comes from the sticks and the pinned root. Check: tails hang in the
+    hair sheet; capes in the run strip hang off the back.
+  - *A curly cap and its nape flared onto the shoulders (a "mullet" point)* → the scalp was measured as the farthest
+    skin along each ray; below the skull the rays pass behind the neck and hit the upper back 20 cm out. Rule: farthest
+    HEAD skin, else the nearest neck skin, and below the skull the scalp may not grow > 1 cm per 5°. Check:
+    `qa-hair` sheet back views; the scalp table (θ 120–150 at the back stays ≤ ~14 cm).
+  - *Hair checked "through the hat" that was really hanging below an ear flap* → testing points ("is it past the hat
+    seen from the skull?") flags hair that comes out from UNDER a rim. Rule: the check counts hair EDGES that cross a
+    hat triangle (a real crossing). Check: `qa-hair` hats.
+  - *Tails and curtains went through brims* → pressing each point radially inside the hat leaves triangles spanning
+    the hat's edge, and the 5° hat grid smoothed a brim away. Rule: under a hat, tails/curtains/buns START below the
+    rim (`K.below`), the hat's grid errs inward (nearest of 4 corners, coverage grown 10°), swinging points collide
+    with the hat's inside each step with room for their width, a rim lying on the skin pushes hair under the skin
+    (hidden), and a tie is never half-tucked. Check: `qa-hair` hats (both bodies, every under-item × style).
+  - *Tails stretched 40% when spun* → 3 solver passes for a 9-point chain. Rule: 6 passes for hair (cheap: few
+    points); collide once per step, not per pass (6× cheaper, same look). Check: `qa-hair` physics reach.
+  - *Strand tips looked like a comb* → single strands ending at random lengths. Rule: clumps of strands gather into a
+    point at their own length (`hair-paint.js paintStrands`). Check: the long curtain's hem in the hair sheet.
+  - *A bob / bangs flared out like a bell* → curtains hung straight down from the widest point of the head. Rule:
+    short curtains hug the head (`hang` 0.5, `flare` < 0) and straight-cut bangs are one `fringe` curtain, not
+    separate pointed locks (those read as tentacles).

@@ -759,7 +759,8 @@ export function createActors({ scene, data, quality = 'high', models = 'legacy' 
       m = m === 'hd' ? 'hd' : 'legacy';
       if (m === models) return;
       models = m;
-      if (m === 'hd') loadHd(); else refresh();
+      if (m === 'hd' && !hd) loadHd();          // the first load rebuilds everyone when it lands
+      else refresh();
     },
     get models() { return models; },
     setVisible(on) { root.visible = on; },

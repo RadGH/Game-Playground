@@ -26,7 +26,7 @@ const stickRight = async page => {
 export default {
   path: 'prototypes/wyrmroad/',
   strict: true,
-  budgetSec: 1500,
+  budgetSec: 2100,   // 1272 s alone with the high-detail models (2026-11-23); under load it ran past 1500
   ignoreErrors: [/api\/(report|inbox)/, /Failed to load resource/, /KHR_parallel_shader_compile/, /PCFSoftShadowMap/, /rgs\.|games\.radgh\.com/],
   // a first start asks which character models to use (js/ui/models.js); the walk picks High detail, so every screen after
   // it is walked with the high-detail models (the legacy ones are the round-1/2 walk, unchanged)

@@ -4,7 +4,7 @@
 
 Front view = looking at the model's front (-Y) from in front, so the model's own right hand is on the picture's
 LEFT. Use it to check a split sheet for mirroring (compare with the drawing), before/after low-poly, a body's face.
-Every model is scaled to the same height in its cell. Prints "LOOK <out> <triangles per file>".
+--mark puts a red ball at each file's origin (a prop's grip point). Every model is scaled to the same height in its cell. Prints "LOOK <out> <triangles per file>".
 """
 import bpy, sys, math, os
 from mathutils import Vector
@@ -15,6 +15,8 @@ view = 'front'
 for v in ('--side', '--back', '--top'):
     if v in rest: view = v[2:]; rest.remove(v)
 H = 360
+mark = '--mark' in rest
+if mark: rest.remove('--mark')
 if '--h' in rest: i = rest.index('--h'); H = int(rest[i + 1]); del rest[i:i + 2]
 files = rest
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -39,6 +41,10 @@ for f in files:
     root = bpy.data.objects.new('root', None); sc.collection.objects.link(root)
     for o in new:
         if o.parent is None: o.parent = root
+    if mark:   # a red ball at the file's origin (a prop's grip / a shield's arm point)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.025 / k, location=(0, 0, 0)); ball = bpy.context.active_object
+        mat = bpy.data.materials.new('mark'); mat.diffuse_color = (1, 0, 0, 1); mat.use_nodes = True; next(n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color'].default_value = (1, 0, 0, 1); ball.data.materials.append(mat); ball.parent = root
+        sc.display.shading.color_type = 'TEXTURE'
     root.scale = (k, k, k)
     c = (lo + hi) / 2
     width = (size.y if view == 'side' else size.x) * k

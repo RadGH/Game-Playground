@@ -38,6 +38,53 @@ export const CLIPS = [
   ['punch', 'Punch_Jab', 'Punch'], ['dance', 'Dance_Loop', 'Dance'], ['hit', 'Hit_Chest', 'Get hit'], ['death', 'Death01', 'Fall down'],
 ];
 
+// Hands (Test 3b, owner 2026-11-23: "none of them are grasping the weapon"). to_ual.py fits the library's finger bones
+// to each hand and weights the fingers to them. The clips curl fingers on their own; here:
+//   holding something in that hand (palm_r → right, palm_l / forearm_l → left): each finger is at least closed into a
+//     fist round the handle (a clip that already curls further keeps its own motion)
+//   empty hand: the clip's curl is mostly relaxed back toward the open, modelled hand (the library's idle is a loose fist)
+// The curl turns each finger joint toward the palm (palms face down in the rest T-pose), about its own axis.
+const GRIP = { thumb: [0.35, 0.55, 0.45], index: [1.25, 1.45, 0.95], middle: [1.3, 1.5, 1.0], ring: [1.3, 1.5, 1.0], pinky: [1.25, 1.45, 0.95] };
+const OPEN = 0.7;   // how far an empty hand relaxes back toward the open pose
+function handRig(root, bones) {
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Quaternion(); root.getWorldQuaternion(inv); inv.invert();
+  const down = new THREE.Vector3(0, -1, 0), wp = new THREE.Vector3(), cp = new THREE.Vector3(), wq = new THREE.Quaternion();
+  const side = { l: [], r: [] };
+  for (const [name, b] of Object.entries(bones)) {
+    const m = name.match(/^(thumb|index|middle|ring|pinky)_0([123])_([lr])$/); if (!m) continue;
+    const child = b.children.find(c => c.isBone); if (!child) continue;
+    b.getWorldPosition(wp); child.getWorldPosition(cp);
+    const dir = cp.sub(wp).normalize();
+    const axis = new THREE.Vector3().crossVectors(dir, down);
+    if (axis.lengthSq() < 1e-6) continue;
+    axis.normalize();
+    b.getWorldQuaternion(wq); wq.premultiply(inv);
+    const local = axis.applyQuaternion(wq.clone().invert());
+    const angle = GRIP[m[1]][+m[2] - 1];
+    const rest = b.quaternion.clone();
+    side[m[3]].push({ b, rest, fist: rest.clone().multiply(new THREE.Quaternion().setFromAxisAngle(local, angle)), angle });
+  }
+  const held = { l: new Set(), r: new Set() };
+  const q = new THREE.Quaternion();
+  return {
+    has: side.r.length + side.l.length > 0,
+    hold(slot, grip) {
+      for (const s of ['l', 'r']) held[s].delete(slot);
+      if (grip === 'palm_r') held.r.add(slot); else if (grip === 'palm_l' || grip === 'forearm_l') held.l.add(slot);
+    },
+    update() {
+      for (const s of ['l', 'r']) {
+        const grip = held[s].size > 0;
+        for (const f of side[s]) {
+          if (grip) { if (f.b.quaternion.angleTo(f.rest) < f.angle * 0.85) f.b.quaternion.copy(f.fist); }
+          else f.b.quaternion.slerp(f.rest, OPEN);
+        }
+      }
+    },
+  };
+}
+
 async function anims() {
   if (!ANIMS) ANIMS = glb('models/final/anims.glb').then(g => {
     let pelvisRest = null;
@@ -94,6 +141,7 @@ export async function createFalCharacter(bodyId) {
     clips[key] = new THREE.AnimationClip(name, c.duration, tracks);
   }
   const mixer = new THREE.AnimationMixer(root);
+  const hands = handRig(root, bones);
   let action = null, clipKey = null;
   function play(key, fade = 0.25) {
     const c = clips[key]; if (!c) return;
@@ -114,7 +162,7 @@ export async function createFalCharacter(bodyId) {
   async function equip(slot, itemId) {
     for (const o of pieces[slot] || []) o.parent?.remove(o);
     delete pieces[slot];
-    if (!itemId) { delete worn[slot]; refreshRegions(); return; }
+    if (!itemId) { delete worn[slot]; refreshRegions(); hands.hold(slot, null); return; }
     const it = cat.items.find(i => i.id === itemId);
     if (!it || it.slot !== slot) throw new Error(itemId + ' is not a ' + slot + ' item');
     worn[slot] = itemId;
@@ -150,6 +198,7 @@ export async function createFalCharacter(bodyId) {
     }
     pieces[slot] = list;
     refreshRegions();
+    hands.hold(slot, it.kind === 'held' ? it.grip : null);
   }
 
   function stats() {
@@ -167,7 +216,7 @@ export async function createFalCharacter(bodyId) {
   return {
     group, bones, regions, def, worn, play, equip, stats,
     get clip() { return clipKey; },
-    update(dt) { mixer.update(dt); },
+    update(dt) { mixer.update(dt); hands.update(); },
   };
 }
 

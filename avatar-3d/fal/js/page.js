@@ -14,6 +14,7 @@ const num = v => Math.round(v).toLocaleString('en-US');
 const kbText = v => v >= 1024 ? (Math.round(v / 102.4) / 10) + ' MB' : v + ' KB';
 
 const view = createScene($('stage'), { background: 0x1e2128 });
+state.view = view;   // tests and tools/closeups.mjs aim the camera
 view.controls.maxDistance = 40;   // a line-up of big enemies needs room
 view.camera.position.set(0, 1.3, 3.6); view.controls.target.set(0, 0.9, 0); view.controls.update();
 

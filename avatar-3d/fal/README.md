@@ -2,7 +2,7 @@
 
 **Status:** test 3 done 2026-11-23: **the creature roster** — 35 complete enemies on the Enemies tab (19 Wyrmroad foes, 4 bosses, 3 elementals, 4 extras, wolf + drake on four legs, the 3 Tripo goblins), all low poly (~3,000 triangles, big ones ~4,500; weapons ~500), 20 new weapons, heads no longer stare at the floor, two-sided clothes. US$32.80 spent in all (US$24.60 this round, cap US$33.20). Tests 1–2 (2026-11-22): human bodies + swappable armour, then complete goblins (see below).
 **Play:** `avatar-3d/fal/index.html` on the dev server (8401) or stable (8400): Enemies (picker, one at a time or a line-up at real sizes), Dressing room, Makers, Costs.
-**Next:** Wyrmroad high-detail mode uses these (Helper C); owner review by eye; fix the weak spots listed under Test 3 (imp wings follow the arm, bell maul lost its bell, bounty hunter's uneven knees).
+**Next:** Wyrmroad high-detail mode uses these (Helper C); owner review by eye (hands and shields fixed in Test 3b); remaining weak spots under Test 3 (imp wings follow the arm, bell maul lost its bell, bounty hunter's uneven knees).
 **Parked:** dragon (owner: not yet); goblin-shaped armour; capes; finger bones; the remaining Chibi 2.6 catalog.
 
 ## Who uses these files
@@ -195,6 +195,29 @@ The 8,000-face thug test ($0.50) is in the spend list but unused. Old Rodin warr
 - **Wolf:** Tripo dropped the lighter belly/chest colour (all dark grey).
 - Elementals and the golem animate with the human clips (fine for walk/swing; the air elemental's whirlwind legs step).
 - Aldric and Isolde wear floor-length robes/skirts weighted to the legs: they split a little when walking.
+
+### Test 3b: hands, grips and shields (owner 2026-11-23, no new spending)
+Owner on the goblins: weapons sat in the wrist, not the hand; nobody grasped their weapon; the shaman's staff was too
+thick to hold; the warrior's shield was on backwards (spike inward). Fixed in the pipeline, so every armed body
+(goblins and the whole roster) got it. Proof: `shots/grip-before.png` / `shots/grip-after.png` (chest and both hands,
+idle and weapon ready, front and side), `shots/grip-hand-r-after.png` and `shots/grip-hand-l-after.png` (each hand
+close), `shots/props-grips.png` (every weapon with its grip point as a red ball). Tool: `tools/closeups.mjs` (FOCUS=hand_r).
+- **Grip in the hand, not the wrist** (`sockets.py`): the hand bone starts at the wrist; the grip point is now measured
+  from each body's own hand mesh (along the hand to the knuckles, mid-thickness, a little toward the palm). Weapons
+  tilt 18 degrees back up the arm (was 40, which laid maces along the forearm; Tabard uses 18 too).
+- **Fingers that close** (`to_ual.py` step 3b + `js/fal.js`): Meshy rigged without fingers, so the whole hand moved
+  as one. The library's finger bones are now fitted to each hand (scaled to its measured length, never turned) and the
+  finger part of the skin is weighted to the nearest finger bone. A hand holding something closes into a fist round
+  the handle (a clip that already curls further keeps its own motion); an empty hand relaxes mostly open (the
+  library's idle hand is a loose fist). The human man and woman were not rebuilt (their fitted armour).
+- **Hand-sized handles** (`props.py`): the cross-section is measured in 1 cm slices over the surface; the thin run
+  round the grip (±8 cm on one-handers, the whole shaft on staffs and poles) is squeezed to 4 cm thick for the 1.8 m
+  man (bodies scale it). Length, heads, guards and blades are untouched. Not on the bow (it would pull the string in)
+  or the crossbow (a stock). Grip points (`grip_at` in gear.json) were moved by eye to the middle of each handle:
+  several sat on the pommel (swords, sabre, rapier) or low (maces, axes, cleaver).
+- **Shields face out** (`props.py`): Trellis built the goblin buckler with its spike on the back. A shield whose far
+  side bulges more is turned round; the arm point is the middle of the back (not the rim, which left the shield
+  floating), pressed onto the forearm (`sockets.py`). Kite shields were already right.
 
 ## How it works (all scripts are in `tools/`; Blender runs headless at `~/opt/blender/blender`)
 

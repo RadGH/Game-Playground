@@ -1,5 +1,5 @@
 {
- "_doc": "How each finished model was made. bodies: the paid jobs behind each body. items: kind wear|held, job = the fal job (often one picture holding several items, so its price is shared), hides = body regions covered while worn, grip = socket name for held items (data/sockets.json). tris = low-poly target for held props (tools/blender/props.py, default 500); length + grip_at = prop size in metres for the 1.8 m man and the grip as a fraction of its height from the bottom (null = shield, held at the middle of its back). Enemy bodies: role (brawler/rogue/soldier/archer/caster/undead/beast/construct/elemental/boss), group (wyrmroad/boss/elemental/extra/goblin), height = real height in metres (models are 1 m tall; scale by it), tris = Tripo face_limit asked, stage false = not on the Enemies stage.",
+ "_doc": "How each finished model was made. bodies: the paid jobs behind each body. items: kind wear|held, job = the fal job (often one picture holding several items, so its price is shared), hides = body regions covered while worn, grip = socket name for held items (data/sockets.json). tris = low-poly target for held props (tools/blender/props.py, default 500); length + grip_at = prop size in metres for the 1.8 m man and the grip as a fraction of its height from the bottom (null = shield, held at the middle of its back). Enemy bodies: role (brawler/rogue/soldier/archer/caster/undead/beast/construct/elemental/boss), group (wyrmroad/boss/elemental/extra/goblin), height = real height in metres (models are 1 m tall; scale by it), tris = Tripo face_limit asked, stage false = not on the Enemies stage. squeeze false = keep the handle's thickness (bow: the string would be pulled in; crossbow: a stock, not a pole). grip_at values checked by eye with look.py --mark (Test 3b).",
  "bodies": {
   "male": {
    "name": "Human man",
@@ -748,34 +748,47 @@
   "sword": {
    "kind": "held",
    "job": "sheet-weapons1",
-   "grip": "palm_r"
+   "grip": "palm_r",
+   "length": 0.95,
+   "grip_at": 0.19
   },
   "axe": {
    "kind": "held",
    "job": "sheet-weapons1",
-   "grip": "palm_r"
+   "grip": "palm_r",
+   "length": 0.75,
+   "grip_at": 0.2
   },
   "mace": {
    "kind": "held",
    "job": "sheet-weapons1",
-   "grip": "palm_r"
+   "grip": "palm_r",
+   "length": 0.72,
+   "grip_at": 0.18
   },
   "staff": {
    "kind": "held",
    "job": "sheet-weapons1",
    "grip": "palm_r",
-   "tris": 600
+   "tris": 600,
+   "length": 1.75,
+   "grip_at": 0.45
   },
   "dagger": {
    "kind": "held",
    "job": "sheet-weapons2",
-   "grip": "palm_r"
+   "grip": "palm_r",
+   "length": 0.42,
+   "grip_at": 0.2
   },
   "bow": {
    "kind": "held",
    "job": "sheet-weapons2",
    "grip": "palm_l",
-   "tris": 600
+   "tris": 600,
+   "length": 1.3,
+   "grip_at": 0.5,
+   "squeeze": false
   },
   "shield": {
    "kind": "held",
@@ -786,18 +799,24 @@
   "gob-cleaver": {
    "kind": "held",
    "job": "sheet-goblin-weapons",
-   "grip": "palm_r"
+   "grip": "palm_r",
+   "length": 0.85,
+   "grip_at": 0.2
   },
   "gob-shiv": {
    "kind": "held",
    "job": "sheet-goblin-weapons",
-   "grip": "palm_r"
+   "grip": "palm_r",
+   "length": 0.5,
+   "grip_at": 0.2
   },
   "gob-totem": {
    "kind": "held",
    "job": "sheet-goblin-weapons",
    "grip": "palm_r",
-   "tris": 600
+   "tris": 600,
+   "length": 1.8,
+   "grip_at": 0.42
   },
   "gob-buckler": {
    "kind": "held",
@@ -810,7 +829,7 @@
    "job": "sheet-foes-a",
    "grip": "palm_r",
    "length": 0.85,
-   "grip_at": 0.14,
+   "grip_at": 0.2,
    "tris": 500
   },
   "cutpurse-knife": {
@@ -835,14 +854,15 @@
    "grip": "palm_r",
    "length": 0.75,
    "grip_at": 0.22,
-   "tris": 600
+   "tris": 600,
+   "squeeze": false
   },
   "censer": {
    "kind": "held",
    "job": "sheet-foes-b",
    "grip": "palm_r",
    "length": 0.8,
-   "grip_at": 0.12,
+   "grip_at": 0.1,
    "tris": 500
   },
   "zealot-sickle": {
@@ -850,7 +870,7 @@
    "job": "sheet-foes-b",
    "grip": "palm_r",
    "length": 0.55,
-   "grip_at": 0.18,
+   "grip_at": 0.2,
    "tris": 500
   },
   "silver-longsword": {
@@ -858,7 +878,7 @@
    "job": "sheet-foes-b",
    "grip": "palm_r",
    "length": 1.15,
-   "grip_at": 0.1,
+   "grip_at": 0.2,
    "tris": 500
   },
   "kite-shield": {
@@ -898,7 +918,7 @@
    "job": "sheet-foes-c",
    "grip": "palm_r",
    "length": 1.25,
-   "grip_at": 0.2,
+   "grip_at": 0.3,
    "tris": 600
   },
   "wraith-greatsword": {
@@ -906,7 +926,7 @@
    "job": "sheet-foes-d",
    "grip": "palm_r",
    "length": 1.5,
-   "grip_at": 0.1,
+   "grip_at": 0.18,
    "tris": 600
   },
   "gang-hook": {
@@ -914,7 +934,7 @@
    "job": "sheet-foes-d",
    "grip": "palm_r",
    "length": 0.6,
-   "grip_at": 0.18,
+   "grip_at": 0.25,
    "tris": 500
   },
   "officer-sabre": {
@@ -922,7 +942,7 @@
    "job": "sheet-foes-d",
    "grip": "palm_r",
    "length": 0.95,
-   "grip_at": 0.08,
+   "grip_at": 0.18,
    "tris": 500
   },
   "lamplord-staff": {
@@ -938,7 +958,7 @@
    "job": "sheet-foes-e",
    "grip": "palm_r",
    "length": 1.05,
-   "grip_at": 0.08,
+   "grip_at": 0.16,
    "tris": 500
   },
   "orc-axe": {
@@ -946,7 +966,7 @@
    "job": "sheet-foes-e",
    "grip": "palm_r",
    "length": 0.95,
-   "grip_at": 0.16,
+   "grip_at": 0.2,
    "tris": 500
   },
   "bone-club": {
@@ -954,7 +974,7 @@
    "job": "sheet-foes-e",
    "grip": "palm_r",
    "length": 1.0,
-   "grip_at": 0.14,
+   "grip_at": 0.2,
    "tris": 500
   },
   "minotaur-greataxe": {
@@ -962,7 +982,7 @@
    "job": "sheet-foes-e",
    "grip": "palm_r",
    "length": 1.6,
-   "grip_at": 0.22,
+   "grip_at": 0.3,
    "tris": 600
   }
  },

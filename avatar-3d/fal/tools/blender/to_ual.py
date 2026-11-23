@@ -12,6 +12,8 @@ Steps
  3. Rename / merge the Meshy weight groups onto UAL names (head -> Head, end bones -> their parent).
  4. --tris N (default 3000, 0 = keep all): collapse-decimate to about N triangles (weights and UVs survive). New
     bodies are already cut down before rigging (tools/blender/lowpoly.py); this catches anything left over.
+ 3b. Fingers: the library's finger bones are fitted to this hand (scaled to its length) and the finger part of the
+    skin is weighted to them (nearest finger bone), so hands can close round a grip.
  5. Head lift (--head-lift DEG, default 15): the library's clips carry the head 13-26 degrees nose-down compared with
     the mannequin's T-pose (idle 14, walk 13, weapon ready 26, run 21). On the plain mannequin nobody notices; on a
     big-headed goblin it reads as "staring at the floor". The Head bone's rest is turned nose-down by DEG, so every
@@ -138,6 +140,58 @@ for old, new in MERGE.items():
                 t.add([v.index], w0 + ge.weight, 'REPLACE')
     vg.remove(g)
 
+# ---- 3b. fingers (owner 2026-11-23: "none of them are grasping the weapon"). Meshy rigged without finger bones, so
+# the whole hand followed hand_l/r and could not close. Fit the library's finger bones to THIS hand (scaled about the
+# wrist to the hand's measured length, never turned, so the clips' finger rotations still mean the same thing) and
+# hand each finger part of the skin to its nearest finger bone (a mitten split is fine). The clips then curl the
+# fingers, and js/fal.js closes them round a held handle.
+FINGERS = ('thumb', 'index', 'middle', 'ring', 'pinky')
+fingers_info = {}
+for o in bpy.context.selected_objects: o.select_set(False)
+bpy.context.view_layer.objects.active = A; A.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT')
+eb = A.data.edit_bones; Aw = A.matrix_world.copy()
+hand_frame = {}
+for s_ in 'lr':
+    hand = eb.get(f'hand_{s_}'); hg = body.vertex_groups.get(f'hand_{s_}')
+    if not hand or not hg or not eb.get(f'middle_01_{s_}'): continue
+    wrist = Aw @ hand.head
+    d = ((Aw @ eb[f'middle_01_{s_}'].head) - wrist).normalized()
+    hv = [v.co for v in body.data.vertices if any(g.group == hg.index and g.weight > 0.5 for g in v.groups)]
+    if len(hv) < 10: continue
+    Lh = max((p - wrist).dot(d) for p in hv)
+    tip = eb.get(f'middle_04_leaf_{s_}')
+    Lu = ((Aw @ (tip.head if tip else eb[f'middle_03_{s_}'].tail)) - wrist).dot(d)
+    f = Lh * 0.95 / Lu
+    for b in hand.children_recursive:
+        b.head = hand.head + (b.head - hand.head) * f; b.tail = hand.head + (b.tail - hand.head) * f
+    hand_frame[s_] = (wrist, d, Lh)
+    fingers_info[s_] = {'hand_length': round(Lh, 4), 'scale': round(f, 3)}
+segs = {s_: [(b.name, Aw @ b.head, Aw @ b.tail) for b in eb[f'hand_{s_}'].children_recursive if not b.name.split('_')[1].startswith('04')]
+        for s_ in hand_frame}
+for s_ in hand_frame:   # the palm itself: wrist to the middle knuckle
+    segs[s_].append((f'hand_{s_}', Aw @ eb[f'hand_{s_}'].head, Aw @ eb[f'middle_01_{s_}'].head))
+bpy.ops.object.mode_set(mode='OBJECT')
+def seg_dist(p, a, b):
+    ab = b - a; t = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-12)))
+    return (p - (a + ab * t)).length
+for s_, sg in segs.items():
+    hg = body.vertex_groups[f'hand_{s_}']
+    groups = {n: (body.vertex_groups.get(n) or body.vertex_groups.new(name=n)) for n, _, _ in sg}
+    moved = 0
+    for v in body.data.vertices:
+        w = next((g.weight for g in v.groups if g.group == hg.index), 0.0)
+        if w <= 0: continue
+        ds = sorted((seg_dist(v.co, a, b), n) for n, a, b in sg)[:2]
+        if ds[0][1] == f'hand_{s_}' and ds[1][0] > ds[0][0] * 1.3: continue
+        ws = [(1 / max(dd, 1e-5) ** 4, n) for dd, n in ds]; tot = sum(x for x, _ in ws)
+        hand_share = sum(x for x, n in ws if n == f'hand_{s_}') / tot
+        hg.add([v.index], w * hand_share, 'REPLACE')
+        for x, n in ws:
+            if n != f'hand_{s_}': groups[n].add([v.index], w * x / tot, 'ADD')
+        moved += 1
+    fingers_info[s_]['finger_points'] = moved
+
 # ---- 4. optional decimate
 if tris_target:
     body.data.calc_loop_triangles()
@@ -179,7 +233,8 @@ for p in body.data.polygons:
     acc = collections.Counter()
     for vi in p.vertices:
         for ge in body.data.vertices[vi].groups:
-            acc[REGION.get(gname.get(ge.group), 'torso')] += ge.weight
+            gn = gname.get(ge.group) or ''
+            acc[REGION.get(gn, 'hands' if gn.split('_')[0] in FINGERS else 'torso')] += ge.weight
     r = acc.most_common(1)[0][0] if acc else 'torso'
     if r == 'head': r = head_part(p.center)
     p.material_index = 1 + regions.index(r)
@@ -210,7 +265,7 @@ for a in list(bpy.data.actions): bpy.data.actions.remove(a)
 
 pelvis = A.data.bones['pelvis'].head_local
 zs = [(o.matrix_world @ v.co).z for o in parts for v in o.data.vertices]
-info = {'triangles': n_tris, 'head_lift': head_lift, 'regions': sorted(o.name for o in parts), 'pelvis': round(pelvis.z, 4), 'height': round(max(zs) - min(zs), 3), 'feet': round(min(zs), 4)}
+info = {'triangles': n_tris, 'head_lift': head_lift, 'fingers': fingers_info, 'regions': sorted(o.name for o in parts), 'pelvis': round(pelvis.z, 4), 'height': round(max(zs) - min(zs), 3), 'feet': round(min(zs), 4)}
 # the page paints with the colour texture only (js/fal.js paintedMaterial): drop normal / metal / roughness maps,
 # which were ~85% of a Tripo body's file
 for m in bpy.data.materials:

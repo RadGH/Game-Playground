@@ -43,7 +43,7 @@ function clearStage() {
 }
 const loading = (on, text = 'Loading characters…') => { $('#loading').textContent = text; $('#loading').classList.toggle('done', !on); };
 let tick = null;
-view.addTicker(dt => { for (const a of T.actors) a.update(dt); tick?.(dt); });
+view.addTicker(dt => { if (T.__freeze) return; for (const a of T.actors) a.update(dt); tick?.(dt); });   // __freeze: tests/look.mjs holds a pose
 
 // ------------------------------------------------------------------ dressing room
 const dress = { body: q.get('body') || 'male', set: q.get('set') || 'plate', clip: q.get('clip') || 'idle', calm: 60, spin: false, actor: null };

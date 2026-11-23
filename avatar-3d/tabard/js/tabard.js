@@ -20,6 +20,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { blendTo } from '../../js/anim-blend.js';
 const DEG = Math.PI / 180;
 
 const ROOT = new URL('../', import.meta.url);
@@ -101,7 +102,8 @@ export const CLIP_NAMES = {
 
 const _q = new THREE.Quaternion(), _qa = new THREE.Quaternion(), _v = new THREE.Vector3(), _id = new THREE.Quaternion();
 
-export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6 } = {}) {
+
+export async function createTabard({ body = 'male', items = [], clip = 'idle', calm = 0.6, look = null } = {}) {
   const D = await loadTabardData();
   const [g, A] = await Promise.all([glb(`models/${body}.glb`), anims()]);
   const root = SkeletonUtils.clone(g.scene);
@@ -149,12 +151,9 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   let current = null, currentName = null;
   function play(name, fade = 0.25) {
     const c = clipFor(name); if (!c) return false;
-    const a = mixer.clipAction(c);
-    a.reset(); a.enabled = true; a.setEffectiveWeight(1);
-    if (/Death|Roll|Attack|Shoot|Hit|Punch|Interact|Jump_Start|Jump_Land/.test(c.name)) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; }
-    else a.setLoop(THREE.LoopRepeat);
-    if (current && current !== a) a.crossFadeFrom(current, fade, false);
-    a.play(); current = a; currentName = name; return true;
+    const once = /Death|Roll|Attack|Shoot|Hit|Punch|Interact|Jump_Start|Jump_Land/.test(c.name);
+    blendTo(mixer, mixer.clipAction(c), fade, once);
+    current = mixer.clipAction(c); currentName = name; return true;
   }
 
   // ---- equipment
@@ -256,6 +255,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   function hairRule() {   // a head item with hidesHair hides whatever the hair slot wears
     const hide = !!D.items.items[worn.head]?.hidesHair;
     for (const o of attached.hair || []) o.visible = !hide;
+    layers.hair?.setHead(worn.head || null);        // the hair layer picks its own version under that headwear (hair.js)
   }
 
   async function equip(slot, id) {
@@ -271,19 +271,48 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     await Promise.all([paint(), ...set.items.map(id => attach(D.items.items[id].slot, id))]);
   }
 
+  // ---- look layers (round 4): the face (js/face.js — its own mesh + texture: eyes, brows, beard, marks) and the hair
+  // (js/hair.js — its own meshes, see-through strand edges, physics on tails). Both follow a Chibi 2.6 look, so a game's
+  // old character builder drives them as is: { skin:{color}, hair:{id,color}, eyes:{id,color}, brows:{id}, extras:{id},
+  // facialHair:{id} }. setLook() re-applies; skin colour is a paint-layer job (paint()).
+  const layers = { face: null, hair: null };
+  let curLook = look;
+  const ctxLayer = { THREE, D, body, bones, root, group, bodyMesh, geosets, at };
+  const [faceMod, hairMod] = await Promise.all([import('./face.js'), import('./hair.js')]);
+  [layers.face, layers.hair] = await Promise.all([faceMod.createFace(ctxLayer), hairMod.createHair(ctxLayer)]);
+  async function applyLook() {
+    const L = curLook || faceMod.defaultLook(body);
+    await Promise.all([paint(), layers.face?.set(L), layers.hair?.set(L.hair || null)]);
+  }
+
   for (const id of items) { const it = D.items.items[id]; if (it) worn[it.slot] = id; }
-  await Promise.all([paint(), ...items.map(id => D.items.items[id] && attach(D.items.items[id].slot, id))]);
+  await Promise.all([applyLook(), ...items.map(id => D.items.items[id] && attach(D.items.items[id].slot, id))]);
   play(clip, 0);
+  // bones the calm posture turns: their clean clip pose is kept so calm never stacks frame on frame (update)
+  const calmClean = new Map(['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head', 'upperarm_l', 'upperarm_r']
+    .map(n => bones[n]).concat(fingers).filter(Boolean).map(b => [b, b.quaternion.clone()]));
+  mixer.update(0);                                   // posed now: never drawn in the bind (T) pose for a frame
+  for (const [b, q] of calmClean) q.copy(b.quaternion);
 
   // ---- calm: soften the library's athletic posture after the mixer has posed the bones
   const api = {
-    group, root, bones, canvas, body, calm,
+    group, root, bones, canvas, body, calm, _mixer: mixer,   // _mixer: tests/qa-anim.mjs reads blend weights
     get worn() { return { ...worn }; },
     get clip() { return currentName; },
     duration() { return current ? current.getClip().duration : 0; },
     play, equip, wearSet,
+    get look() { return curLook; },
+    /** A Chibi 2.6 look (see above); null = the body's default look. */
+    async setLook(look) { curLook = look; await applyLook(); },
+    layers,
     update(dt) {
+      // three.js only writes a bone when the blended clip value CHANGED since the last frame. A clip held on its last
+      // frame (death, lying down) writes nothing, so the calm turn below landed on top of last frame's calm turn and the
+      // arms spun round and round (owner 2026-11-23: "getting knocked down the character twirls their arms in
+      // circles"). Put back the clean clip pose first, so calm is applied once per frame whatever the mixer does.
+      for (const [b, q] of calmClean) b.quaternion.copy(q);
       mixer.update(dt);
+      for (const [b, q] of calmClean) q.copy(b.quaternion);
       const k = api.calm;
       if (k > 0) {
         for (const n of ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head']) {   // Head: the library idles look at the floor
@@ -301,6 +330,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
         }
       }
       if (hangers.length) hangAll(dt);
+      layers.hair?.update(dt); layers.face?.update?.(dt);
     },
     stats() {
       let triangles = 0, draws = 0;
@@ -312,7 +342,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       return { triangles: Math.round(triangles), draws, bones: Object.keys(bones).length, texture: `${S}×${S}` };
     },
     dispose() {
-      mixer.stopAllAction(); tex.dispose(); mat.dispose(); matGeo.dispose();
+      mixer.stopAllAction(); tex.dispose(); mat.dispose(); matGeo.dispose(); layers.hair?.dispose(); layers.face?.dispose();
     },
   };
   return api;

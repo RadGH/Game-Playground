@@ -94,3 +94,15 @@ Write each finding into the round's checklist, fix, rebuild, re-run. Send the ow
   repaint (robe as its own painting).
 - Woman's shoulder joints are narrower than the reference (1.21 vs ~1.35 head-heights); widening means moving the
   skeleton — owner to decide.
+
+## 6. Lessons — what went wrong and the rule that stops it (round 4, 2026-11-23, owner: "note our fixes in the workflow")
+Each entry: the symptom the owner saw → the cause → the rule → the check that now catches it.
+- **Arms spin in circles while lying down** → the "calm posture" turned the upper arms ON TOP of the bone's value, and
+  three.js's mixer skips writing a bone whose blended value did not change (a held last frame), so the turn stacked
+  every frame. Rule: any code that adjusts bones after the mixer must restore the clean clip pose first (`calmClean`
+  in tabard.js). Check: `tests/qa-anim.mjs` "held death drift" must be none.
+- **One frame of T-pose** → three.js fills missing clip weight with the bind pose; its crossFadeFrom only fades the
+  last clip from full weight, so a clip change during another fade left the sum under 1. Rule: switch clips only with
+  `avatar-3d/js/anim-blend.js blendTo` (every clip fades from the weight it has now) and call `mixer.update(0)` when a
+  body is built. Check: qa-anim "lowest weight sum" must stay 1.000, and no jump > 45° on the first frame of a change.
+- qa-anim runs inside `tools/qa.sh` (report key `anim`).

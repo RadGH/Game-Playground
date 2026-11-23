@@ -6,6 +6,9 @@
 #   4. turntables   (tests/qa-shots.mjs)           9-angle contact sheets per body x outfit x idle/walk -> shots/qa/
 #   6. animation    (tests/qa-anim.mjs)            every clip + the game's clip chains: pops, T-pose leaks (weights
 #                                                  under 1), anything moving while a held clip lies still
+#   7. hair (tests/qa-hair.mjs)                    every style x body, front/side/back -> shots/qa/hair_<body>.png;
+#                                                  hair through any 'under' head item (both bodies) -> report key hairHats;
+#                                                  swinging hair + capes stay sane (frame rates, hitch, teleport) -> hairPhysics
 #   5. item close-ups (tests/qa-props.mjs)         every helm/hat/pauldron/cape/shield/weapon (fal ones too), 4 angles,
 #                                                  one sheet per slot per body -> shots/qa/props_<slot>_<body>.png
 # Writes data/qa/report.json with each model file's hash; tests/data.test.js fails when the report is missing, has a
@@ -22,6 +25,8 @@ done
 (cd "$P" && node avatar-3d/tabard/tests/qa-poke.mjs "${BODIES// /,}") ; POKE=$?
 for b in $BODIES; do (cd "$P" && node avatar-3d/tabard/tests/qa-anim.mjs "$b" --json "avatar-3d/tabard/build/qa_anim_$b.json" | tail -3); done
 [ -n "${NO_SHOTS:-}" ] || (cd "$P" && node avatar-3d/tabard/tests/qa-shots.mjs avatar-3d/tabard/shots/qa "${BODIES// /,}" >/dev/null && echo "turntables -> shots/qa/")
+# hair: every style x both bodies front/side/back -> shots/qa/hair_<body>.png, and hair under every 'under' head item
+(cd "$P" && node avatar-3d/tabard/tests/qa-hair.mjs avatar-3d/tabard/shots/qa "${BODIES// /,}" "${NO_SHOTS:+hats,physics}${NO_SHOTS:-sheet,hats,physics}" | grep -E "^hair|ERRORS")
 [ -n "${NO_SHOTS:-}" ] || (cd "$P" && node avatar-3d/tabard/tests/qa-props.mjs avatar-3d/tabard/shots/qa "${BODIES// /,}" | tail -1 && echo "item close-ups -> shots/qa/props_*.png")
 python3 - "$T" <<'PY'
 import json, os, sys, hashlib, glob
@@ -38,6 +43,10 @@ rep["anim"] = {}
 for b in ("male", "female"):
     a = os.path.join(B, f"qa_anim_{b}.json")
     if os.path.exists(a): rep["anim"][b] = json.load(open(a)).get("ok", False)
+hh = os.path.join(B, "qa_hair_hats.json")
+if os.path.exists(hh): rep["hairHats"] = json.load(open(hh)).get("ok", False)
+hp = os.path.join(B, "qa_hair_physics.json")
+if os.path.exists(hp): rep["hairPhysics"] = json.load(open(hp)).get("ok", False)
 pk = os.path.join(B, "qa_poke.json")
 if os.path.exists(pk): rep["poke"] = [{k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in json.load(open(pk))]
 os.makedirs(os.path.join(T, "data", "qa"), exist_ok=True)
@@ -45,6 +54,8 @@ json.dump(rep, open(os.path.join(T, "data", "qa", "report.json"), "w"), indent=1
 bad = [f"mesh {b}/{k}" for b, d in rep["mesh"].items() for k, ok in d.items() if not ok] + \
       [f"proportion {b}/{k}" for b, d in rep["proportions"].items() for k, v in d.items() if not v["ok"]] + \
       [f"poke {r['body']}/{r['piece']}/{r['clip']}" for r in rep["poke"] if not r["ok"]] + \
-      [f"animation {b}" for b, ok in rep["anim"].items() if not ok]
+      [f"animation {b}" for b, ok in rep["anim"].items() if not ok] + \
+      (["hair through headwear (build/qa_hair_hats.json)"] if rep.get("hairHats") is False else []) + \
+      (["hair/cloth physics (build/qa_hair_physics.json)"] if rep.get("hairPhysics") is False else [])
 print("QA report: data/qa/report.json —", "ALL PASS" if not bad else "FAILURES: " + ", ".join(bad))
 PY

@@ -45,12 +45,28 @@ and Codex pictures (the owner's ChatGPT plan). No paid 3D service.
    out of the legs' way), plus every fal.ai weapon (`fal:<id>`, §2c; staffs / spears / two-handers held at a right
    angle to the forearm with the elbow bent to carry them, oversized heads shrunk above the fist). The first ones:
    greathelm, pauldrons (one model, mirrored), a cape with a torn see-through hem, a braided
-   ponytail of crossed see-through cards (Hair slot; a helm with `hidesHair` hides it), arming sword, oak spellstaff,
+   ponytail of crossed cards (round 1; replaced in round 4 by the hair layer, 4. below), arming sword, oak spellstaff,
    heater shield. Weapons lean back up the arm by `place.tilt` so they stand up when the arm hangs. `models/props/sockets.json` holds each prop's place in its bone's own frame, per
    body, computed in Blender from the rest pose (bone frames are identical in Blender and three.js; the prop file is
    turned +90° about X inside its holder to undo the file's Y-up conversion).
 
-Body + swap-in pieces share one material; each prop adds one draw call.
+4. **Hair layer** (`js/hair.js`, round 4): its own mesh on the Head bone, separate from the face layer so each can be
+   tuned alone. All 25 Chibi 2.6 hair ids (`data/hair.json`, one line of knobs per piece), any colour. Built for THIS
+   body's head: rays from inside the skull measure the scalp, so every strand hugs the man's and the woman's head.
+   Pieces: a scalp shell with a ragged or fuzzy hairline (it covers the bald scalp itself), painted strand cards,
+   spikes, buns, curl fins, and SWINGING tails (ponytails, braids, locs, twin tails) and curtains (long hair) — small
+   point-and-stick simulations that collide with the head, neck, shoulders and back. One shared 1024² strand picture
+   painted in code (`js/hair-paint.js`, see-through tips, light/shade only — the material turns it into any colour).
+   Cost: 0–1,420 triangles and one draw call per hairdo. Under headwear each head item's `hair` rule applies
+   (`hide` | `under` | `keep`): `under` tucks the hair 4 mm inside the hat's real inner surface, drops buns and
+   spikes, moves tails and curtains to start below the rim. The old Hair-slot `ponytail` item now picks the ponytail
+   style (`hairStyle`). `createTabard` shows the look's hair (`js/face.js defaultLook` until a look is given).
+5. **Cloth** (`js/cloth.js`): any prop with `place.cloth` in props.json (both capes today; the tabard flaps use
+   `place.hang` with leg clearing — see WORKFLOW §2d) hangs as cloth —
+   a coarse grid of points over the sheet, the top edge sewn to its bone, sliding over capsules fitted to the body
+   (torso, hips, thighs, shins, arms) so legs never push through. Options in `WORKFLOW.md` §2d.
+
+Body + swap-in pieces share one material; each prop adds one draw call; the hair adds one.
 
 ## Painting: Codex paints the 3D body's own picture ("projected textures")
 
@@ -109,6 +125,10 @@ neutral, opens the hands, and brings the upper arms in.
 | `tests/qa-props.mjs` | close-ups of every attached item per slot per body (part of `tools/qa.sh`) |
 | `tests/data.test.js`, `tests/tabard.spec.js` | data rules; page tests (slot repaints only its boxes, robe/cuffs, props, tabs, phone) |
 
+| `js/hair.js`, `data/hair.json` | the hair layer: `createHair(ctx)` → `{ set({id, color} \| null), setHead(headItemId \| null), update(dt), settle(), stats(), dispose(), id, styles, ready }`; the 25 styles (+ aliases for the other Chibi ids) |
+| `js/hair-paint.js` | the shared hair picture, painted in code (cap strands, locks, wavy lock, tuft, braid, loc, curls, stubble, curl fringe, leather tie) |
+| `js/cloth.js` | `Verlet` (fixed 1/120 s steps, teleport reset), `bodyColliders()` (capsules fitted per body), `createCloth({ holder, bodyMesh, bones, opts })` → `{ update(dt), reset(), dispose() }` |
+| `tests/qa-hair.mjs` | hair sheets (`shots/qa/hair_<body>.png`), hair through headwear (`build/qa_hair_hats.json`), hair + cloth stability (`build/qa_hair_physics.json`) — part of `tools/qa.sh` |
 ## Rebuild
 
 ```

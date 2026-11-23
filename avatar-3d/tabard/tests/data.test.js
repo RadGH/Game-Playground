@@ -169,3 +169,49 @@ test('QA report is current and clean (tools/qa.sh after every model change)', ()
   assert.ok(rep.poke.length > 0, 'no poke-through results');
   for (const r of rep.poke) assert.ok(r.ok, `${r.body} ${r.piece} ${r.clip}: ${(r.worst * 100).toFixed(1)}% through (limit ${r.limit * 100}%)`);
 });
+
+// ---- hair layer (js/hair.js, data/hair.json) — round 4
+const HAIR = J('data/hair.json');
+const CHIBI26_HAIR = ['short', 'side_part', 'bangs', 'bob', 'long', 'wavy', 'ponytail', 'bun', 'braids', 'spiky', 'curly', 'afro', 'mohawk',
+  'undercut', 'topknot', 'high_ponytail', 'twin_tails', 'messy', 'locs', 'long_braid', 'wolf_cut', 'curly_bob', 'warrior_braids', 'buzz', 'bald'];
+
+test('hair: every Chibi 2.6 style id has a Tabard style, with a player-facing name and known pieces', () => {
+  const kinds = new Set(['cap', 'locks', 'spikes', 'knot', 'fins', 'fringe', 'tail', 'sheet']);
+  const regions = new Set(['cap', 'lock', 'wave', 'braid', 'tuft', 'loc', 'curl', 'buzz', 'fin', 'tie']);
+  for (const id of CHIBI26_HAIR) assert.ok(HAIR.styles[id], `hair style ${id} missing from data/hair.json`);
+  for (const [id, st] of Object.entries(HAIR.styles)) {
+    assert.ok(st.name && !/_/.test(st.name), `${id}: needs a player-facing name`);
+    for (const p of st.pieces) {
+      assert.ok(kinds.has(p.kind), `${id}: unknown piece kind ${p.kind}`);
+      if (p.tex) assert.ok(regions.has(p.tex), `${id}: unknown picture ${p.tex}`);
+      if (p.hat) assert.ok(['drop', 'only'].includes(p.hat), `${id}: hat must be drop or only`);
+      if (p.line) assert.equal(p.line.length, 6, `${id}: a hairline has 6 knots`);
+    }
+  }
+  for (const [from, to] of Object.entries(HAIR.aliases || {})) assert.ok(HAIR.styles[to], `alias ${from} -> unknown ${to}`);
+});
+
+test('hair: every head item says what the hair does under it; hair-slot style items name a real style', () => {
+  for (const [id, it] of Object.entries(I.items)) {
+    if (it.slot === 'head') for (const r of typeof it.hair === 'object' && it.hair ? BODIES.map(b => it.hair[b]) : [it.hair])
+      assert.ok(['hide', 'under', 'keep'].includes(r), `${id}: head item needs hair: 'hide' | 'under' | 'keep' (or one per body)`);
+    if (it.hairStyle) assert.ok(HAIR.styles[it.hairStyle], `${id}: unknown hair style ${it.hairStyle}`);
+  }
+});
+
+test('hair under headwear: tests/qa-hair.mjs found no hair through any head item (build/qa_hair_hats.json)', () => {
+  const f = join(T, 'build', 'qa_hair_hats.json');
+  if (!existsSync(f)) return;                        // build/ is local; the check runs where tools/qa.sh ran
+  const r = JSON.parse(readFileSync(f, 'utf8'));
+  const bad = r.rows.filter(x => x.worstMm > r.limitMm);
+  assert.equal(bad.length, 0, bad.slice(0, 6).map(x => `${x.body}/${x.item}/${x.style} ${x.worstMm} mm`).join(', '));
+});
+
+test('cloth props: place.cloth options are known', () => {
+  const known = new Set(['pin', 'pinRows', 'cols', 'rows', 'down', 'out', 'stiffness', 'topStiffness', 'damping', 'gravity', 'colliders', 'margin', 'oneSided', 'substeps']);
+  for (const [id, p] of Object.entries(P)) {
+    const c = p.place?.cloth; if (!c || c === true) continue;
+    for (const k of Object.keys(c)) assert.ok(known.has(k), `${id}: unknown cloth option ${k}`);
+    if (c.pin) assert.ok(/^top(-front|-back)?$/.test(c.pin), `${id}: pin must be top, top-front or top-back`);
+  }
+});

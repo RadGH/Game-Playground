@@ -46,11 +46,16 @@ let tick = null;
 view.addTicker(dt => { if (T.__freeze) return; for (const a of T.actors) a.update(dt); tick?.(dt); });   // __freeze: tests/look.mjs holds a pose
 
 // ------------------------------------------------------------------ dressing room
-const dress = { body: q.get('body') || 'male', set: q.get('set') || 'plate', clip: q.get('clip') || 'idle', calm: 60, spin: false, actor: null };
+// hair colours offered on the page (any colour works: the layer tints one shared picture)
+const HAIR_COLORS = [['Black', '#1d1714'], ['Dark brown', '#3b2618'], ['Brown', '#5a3a22'], ['Chestnut', '#7a4a2a'], ['Auburn', '#8a3a20'],
+  ['Ginger', '#b4602c'], ['Honey', '#b8894a'], ['Blonde', '#d8b878'], ['Ash', '#9a8f80'], ['Grey', '#8a8a8a'], ['White', '#e8e4dc'],
+  ['Teal', '#2f7f7a'], ['Violet', '#6a3f8f'], ['Rose', '#b04a6a']];
+const dress = { hair: q.get('hair') ? { id: q.get('hair'), color: q.get('hairColor') || '#3b2618' } : null, body: q.get('body') || 'male', set: q.get('set') || 'plate', clip: q.get('clip') || 'idle', calm: 60, spin: false, actor: null };
 async function showDress() {
   clearStage(); loading(true);
   const set = D.items.sets[dress.set];
   const a = await createTabard({ body: dress.body, items: set ? set.items : [], clip: dress.clip, calm: dress.calm / 100 });
+  if (dress.hair) await a.setLook({ ...(a.look || {}), hair: dress.hair });
   view.scene.add(a.group); T.actors = [a]; dress.actor = a;
   view.controls.target.set(0, 1.0, 0); view.camera.position.set(0.9, 1.5, 3.6); view.controls.update();
   tick = dt => { if (dress.spin) a.group.rotation.y += dt * 0.5; };
@@ -71,8 +76,32 @@ function drawDress() {
     for (const [id, label] of options) chips.append(chip(label, (worn[slot] || null) === id, async () => { dress.set = null; await a.equip(slot, id); drawDress(); }));
     row.append(name, chips); return row;
   }));
+  drawHair(a);
   chipsInto($('#d-clips'), DRESS_CLIPS.map(c => [c, CLIP_NAMES[c]]), id => id === dress.clip, id => { dress.clip = id; a.play(id); });
   $('#d-calm').value = dress.calm; $('#d-calm-out').textContent = `${fmt(dress.calm, { decimals: 0 })}%`;
+  const s = a.stats();
+  statsInto($('#d-stats'), [['Triangles', fmt(s.triangles, { decimals: 0 })], ['Draw calls', fmt(s.draws, { decimals: 0 })],
+    ['Bones', fmt(s.bones, { decimals: 0 })], ['Body texture', s.texture + ' px']]);
+}
+/** Hair: 25 style chips + colour swatches, driving the look's hair (api.setLook keeps the rest of the look). */
+function drawHair(a) {
+  const H = a.layers.hair; if (!H) return;
+  const cur = () => dress.hair || a.look?.hair || { id: H.id || 'bald', color: '#3b2618' };
+  const pick = async h => {
+    dress.hair = h; await a.setLook({ ...(a.look || {}), hair: h });
+    const u = new URL(location.href); u.searchParams.set('hair', h.id); u.searchParams.set('hairColor', h.color); history.replaceState(null, '', u);
+    drawHair(a); drawDressStats(a);
+  };
+  chipsInto($('#d-hair'), Object.entries(H.styles).map(([id, st]) => [id, st.name]), id => id === (H.id || 'bald'), id => pick({ ...cur(), id }));
+  $('#d-hair-color').replaceChildren(...HAIR_COLORS.map(([name, hex]) => {
+    const b = document.createElement('button'); b.className = 'tb-swatch' + (cur().color === hex ? ' on' : '');
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(cur().color === hex));
+    const sw = document.createElement('i'); sw.style.background = hex;   // dynamic colour: inline on purpose
+    const label = document.createElement('span'); label.textContent = name;
+    b.append(sw, label); b.addEventListener('click', () => pick({ ...cur(), color: hex })); return b;
+  }));
+}
+function drawDressStats(a) {
   const s = a.stats();
   statsInto($('#d-stats'), [['Triangles', fmt(s.triangles, { decimals: 0 })], ['Draw calls', fmt(s.draws, { decimals: 0 })],
     ['Bones', fmt(s.bones, { decimals: 0 })], ['Body texture', s.texture + ' px']]);

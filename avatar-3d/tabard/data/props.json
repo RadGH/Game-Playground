@@ -62,6 +62,12 @@
     "hang": {
      "min": 9,
      "max": 18
+    },
+    "cloth": {
+     "pin": "top",
+     "pinRows": 1,
+     "cols": 7,
+     "rows": 9
     }
    }
   },
@@ -319,6 +325,12 @@
     "hang": {
      "min": 9,
      "max": 18
+    },
+    "cloth": {
+     "pin": "top",
+     "pinRows": 1,
+     "cols": 7,
+     "rows": 9
     }
    }
   },

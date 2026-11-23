@@ -39,7 +39,7 @@ test('dressing room: a robe turns its skirt on and hides boot cuffs; props hang 
   await page.waitForFunction(() => { let n = 0; window.__tabard.actors[0].root.traverse(o => { if (o.name === 'shield_heater@lowerarm_l') n++; }); return n === 1; }, null, { timeout: 15_000 });
 });
 
-test('gear variants: a winged helm hides the ponytail, a fal.ai axe lands in the right hand', async ({ page }) => {
+test('gear variants: a winged helm hides the hair, a fal.ai axe lands in the right hand', async ({ page }) => {
   await page.goto(URL + '?tab=dress&set=bare&body=female');
   await ready(page);
   await page.evaluate(async () => { const a = window.__tabard.actors[0]; await a.equip('hair', 'ponytail'); await a.equip('head', 'helm_gullwing'); await a.equip('mainhand', 'axe_halfmoon'); });
@@ -48,9 +48,29 @@ test('gear variants: a winged helm hides the ponytail, a fal.ai axe lands in the
     return out;
   });
   expect(r['helm_bulwark_winged@Head']?.parent).toBe('Head');
-  expect(r['hair_ponytail@Head']?.visible).toBe(false);
+  // the old Hair-slot ponytail item now picks the hair layer's ponytail style; a closed helm ('hide') hides the hair
+  expect(await page.evaluate(() => [window.__tabard.actors[0].layers.hair.id, !!window.__tabard.actors[0].layers.hair.mesh])).toEqual(['ponytail', false]);
   expect(r['fal:axe@hand_r']?.parent).toBe('hand_r');
   expect(await page.evaluate(() => Object.keys(window.__tabard.data.items.items).filter(k => k.startsWith('fal:')).length)).toBeGreaterThan(3);
+  expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
+});
+
+test('hair: style chips and colour swatches change the hair layer; a hat tucks it, a closed helm hides it', async ({ page }) => {
+  await page.goto(URL + '?tab=dress&set=bare&body=male');
+  await ready(page);
+  await page.locator('#d-hair').getByRole('button', { name: 'Long', exact: true }).click();
+  await page.waitForFunction(() => window.__tabard.actors[0].layers.hair.id === 'long');
+  await page.locator('#d-hair-color').getByRole('radio', { name: 'Ginger' }).click();
+  await page.waitForFunction(() => window.__tabard.actors[0].look?.hair?.color === '#b4602c');
+  const st = await page.evaluate(() => window.__tabard.actors[0].layers.hair.stats());
+  expect(st.draws).toBe(1);
+  expect(st.triangles).toBeLessThan(1600);
+  expect(st.chains).toBeGreaterThan(5);                                 // the curtain swings
+  const tucked = await page.evaluate(async () => { const a = window.__tabard.actors[0]; await a.equip('head', 'helm_kettle'); await a.layers.hair.ready; return [a.layers.hair.rule, !!a.layers.hair.mesh]; });
+  expect(tucked).toEqual(['under', true]);
+  const hidden = await page.evaluate(async () => { const a = window.__tabard.actors[0]; await a.equip('head', 'helm_bulwark'); await a.layers.hair.ready; return !!a.layers.hair.mesh; });
+  expect(hidden).toBe(false);
+  expect(new URL(page.url()).searchParams.get('hair')).toBe('long');
   expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
 });
 

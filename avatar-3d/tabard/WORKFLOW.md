@@ -107,6 +107,48 @@ Options per item (round 4, 2026-11-23):
 - **`only`** — the named parts of a prop (tabard flaps). **`attach`** may be a list of props (the full tabard).
 
 ## 3. Bake + export
+### 2d. Hair + cloth (round 4, 2026-11-23) — code, no Blender
+**Hair** (`js/hair.js`, `data/hair.json`): a style is a list of pieces in head angles — θ from straight up (0 crown,
+90 ear height), φ round from the face (0) toward the character's left (+90) to the back (±180); lengths in metres on
+a 20 cm wide head (scaled to the real one). Tune a style by editing its line in hair.json and looking at
+`node tests/qa-hair.mjs <dir> male,female sheet`. Pieces and their main knobs:
+| Piece | Knobs |
+|---|---|
+| `cap` | `line` hairline θ at 6 bearings [front, temple, sideburn, ear, behind ear, nape]; `lift` volume [crown, front, side, back]; `edge` `tips` (ragged strand ends) or `soft` (short fuzz fading out); `flow: back` (combed back); `tex` cap / curl / buzz; `part` φ of a parting; `noise` lumpiness; `wobble`; `outer` (over the ears) |
+| `locks` | `at` [[θ, φ]…] or `row` {from, to, count, theta}; `length`, `width`, `lift`, `swing` (° off straight down the scalp, may be [first, last]), `hang` (how fast it falls), `curl`, `tex` lock / wave / tuft, `jitter` |
+| `fringe` | a straight-cut curtain over the forehead: `span` [φ from, φ to], `top` θ (or [ends, middle]), `length`, `jag` |
+| `spikes` | `at`/`row`, `length`, `width`, `up` (0 = out from the scalp, 1 = straight up), `tilt` (toward the nape) |
+| `knot` | bun / top knot: `at`, `size` [w, h, d], leather tie |
+| `fins` | curl outline fins on a curly shell: `rings` θ list, `count`, `height`, `lift` (= the shell's), `line` (none below it) |
+| `tail` | SWINGS: `at`, `style` tail / braid / loc, `length`, `width`, `segs`, `dir` (start direction), `droop`, `mirror`, `pull` [root, tip] |
+| `sheet` | SWINGS: a curtain `span` [φ from, φ to] (through the back when from < to), `top` θ, `length`, `rows`, `cols`, `flare`, `wave`, `taper`, `pinTheta` (held above this θ) |
+Every piece may say `hat: 'drop'` (gone under a hat) or `hat: 'only'` (the tucked alternative), and `under: {…}` (its
+knobs under a hat). Head items say `hair: 'hide' | 'under' | 'keep'` in items.json, or one per body
+(`{ "male": "under", "female": "hide" }` — the kettle helm today: tipped back, its brim rests on the woman's nape). Budget: ≤ ~1.5k
+triangles, 1 draw call, one shared picture.
+
+**Cloth** (`js/cloth.js`): props.json `place.cloth` (or `true`) turns a prop's sheet into cloth; it wins over `hang`.
+| Option | Default | Meaning |
+|---|---|---|
+| `pin` | `top` | which edge is sewn on: `top`, `top-front`, `top-back` (the same top edge; the name says where it hangs) |
+| `pinRows` | 1 | grid rows held by the holder (2 = a stiff yoke) |
+| `cols`, `rows` | 7, 9 | grid points (cost grows with cols × rows) |
+| `down`, `out` | [0,0,-1], [0,1,0] | the sheet's top→bottom and away-from-body directions in the holder's frame (the capes' file convention) |
+| `stiffness`, `topStiffness` | 0.002, 0.06 | pull back to the modelled shape per 1/120 s step, at the hem / under the seam |
+| `damping`, `gravity` | 0.04, 9.8 | speed lost per step; m/s² |
+| `colliders` | torso, pelvis, thighs, calves, arms | bone groups it slides over (`COLLIDER_GROUPS` in cloth.js: also shoulders, neck) |
+| `margin` | 0.025 | metres kept off a collider (the grid is coarse) |
+| `oneSided` | false | the sheet must stay on its `out` side of every collider: a point inside a limb OR in its shadow behind it is pushed back out to the front (for a sheet hanging in front of a leg) |
+| `substeps` | 1 | physics steps per 1/120 s (2 for fast limbs) |
+The prop's own vertices ride the grid (bilinear + their offset from it), so its modelled bow and see-through hem stay.
+**Which pieces use it (2026-11-23):** both capes. The tabard flaps use `place.hang` with `clear` (they swing out of
+the legs' way every frame, helper C). Trial of cloth on the front flap with `oneSided: true, substeps: 2, margin: 0.03,
+cols 6, rows 9, colliders pelvis/thighs/calves`: no flap point inside or behind a leg in run, attack and walk on both
+bodies (150 frames each), but sprint on the woman dipped up to 3.6 cm in 13 of 150 frames (the man 0.1 cm in 1) while
+the hang version showed none — so the flaps stay on hang. Without `oneSided` the running thigh went straight through.
+To retry: set `place.cloth` on `tabard_flaps_*` with those options and run the flap probe (front flap, run / attack /
+walk / sprint, both bodies) before switching.
+
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → align + bake every painted outfit → export → prop places →
 publish textures (≈1 min for both bodies; `SKIP_BAKE=1` for a mesh-only try). Props: `tb_prop.py bake <id>`, then
 `tb_prop.py sockets`. The bake treats the pre-fit hands as blockers (the painter drew them bigger).
@@ -208,3 +250,16 @@ Each entry: the symptom the owner saw → the cause → the rule → the check t
   - *A bob / bangs flared out like a bell* → curtains hung straight down from the widest point of the head. Rule:
     short curtains hug the head (`hang` 0.5, `flare` < 0) and straight-cut bangs are one `fringe` curtain, not
     separate pointed locks (those read as tentacles).
+  - *Under a wide brim the tails were pulled up into the head* → seen from inside the skull, hair hanging BELOW a
+    brim is also "behind" it. Rule: a tail / curtain / bun under a hat STARTS below the last angle where the hat is
+    within 3 cm of the scalp, by its own half-width more (never below the base of the skull, 140°); tucking then
+    only has to catch swinging points that wander back up. Check: `qa-hair` hats + LOOK at tails under the kettle.
+  - *Tucked tails flew metres away* → `rest.map(press)`: Array.map passes the index as press's second argument (the
+    extra room), so point 3 was pressed "3 m inside" the hat and came out on the other side. Rule: never hand a
+    function with optional arguments straight to map/forEach; wrap it (`p => press(p)`).
+  - *A thick ponytail's tie still reached into the rim* → roots placed at the rim line ignored their width. Rule:
+    roots and buns start half their width further down (`K.below(…, half)`).
+  - *A cloth flap in front of a running thigh ended up behind it* → the leg pushes points out along the SHORTEST way;
+    a thigh that moves past a point's middle pushes it out the back. Rule: a sheet in front of a limb collides
+    one-sided (`oneSided`: inside or in the shadow behind = back out to the front). Check: the flap probe above; the
+    flaps stay on hang until sprint is clean too.

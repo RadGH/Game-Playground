@@ -445,7 +445,8 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
   }
 
   function hairRule() {   // a head item's `hair` rule: 'hide' | 'under' | 'keep' (old data: hidesHair = 'hide')
-    const h = D.items.items[worn.head], hide = h ? (h.hair ? h.hair === 'hide' : !!h.hidesHair) : false;
+    const h = D.items.items[worn.head], rule = h?.hair && typeof h.hair === 'object' ? h.hair[body] : h?.hair;   // may be per body
+    const hide = h ? (rule ? rule === 'hide' : !!h.hidesHair) : false;
     for (const o of attached.hair || []) o.visible = !hide;
     layers.hair?.setHead(worn.head || null);        // the hair layer picks its own version under that headwear (hair.js)
   }

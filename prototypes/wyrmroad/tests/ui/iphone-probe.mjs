@@ -6,6 +6,7 @@
 // the screen is reachable by scrolling the ONE page scroller (no scroll box inside the page).
 import { chromium, webkit, devices } from 'playwright';
 import { mkdirSync } from 'node:fs';
+import { chooseModels } from '../models-choice.mjs';
 const ENGINE = process.argv[2] === 'chromium' ? chromium : webkit;
 const BASE = process.argv[3] || 'http://192.168.1.34:8401';
 mkdirSync('prototypes/wyrmroad/tests/shots/iphone', { recursive: true });
@@ -13,6 +14,7 @@ const fails = [];
 const b = await ENGINE.launch();
 for (const vp of [{ width: 390, height: 664 }, { width: 360, height: 600 }]) {
   const ctx = await b.newContext({ ...devices['iPhone 13'], viewport: vp, deviceScaleFactor: 2 });
+  await chooseModels(ctx);
   const p = await ctx.newPage(); const tag = `${process.argv[2] || 'webkit'}-${vp.width}x${vp.height}`;
   p.on('pageerror', e => fails.push(`${tag}: ${e.message}`));
   await p.goto(`${BASE}/prototypes/wyrmroad/`); await p.evaluate(() => { try { localStorage.clear(); } catch { } }); await p.reload();

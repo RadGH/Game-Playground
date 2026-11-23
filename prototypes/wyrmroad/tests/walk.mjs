@@ -28,12 +28,21 @@ export default {
   strict: true,
   budgetSec: 1500,
   ignoreErrors: [/api\/(report|inbox)/, /Failed to load resource/, /KHR_parallel_shader_compile/, /PCFSoftShadowMap/, /rgs\.|games\.radgh\.com/],
-  ready: async page => { await page.waitForFunction(() => window.gameEye?.state().screen === 'title' && window.gameEye.state().view === 'ready', null, { timeout: 120000 }); await page.waitForTimeout(2500); },
+  // a first start asks which character models to use (js/ui/models.js); the walk picks High detail, so every screen after
+  // it is walked with the high-detail models (the legacy ones are the round-1/2 walk, unchanged)
+  ready: async page => { await page.waitForFunction(() => window.gameEye?.state().screen === 'models' && window.gameEye.state().view === 'ready', null, { timeout: 120000 }); await page.waitForTimeout(2500); },
   screens: [
-    { name: 'title', settle: 800, live: true },
+    { name: 'models', settle: 800, live: true,
+      input: async (page, ctx) => { if (ctx.phone) await page.locator('[data-models="legacy"] .wr-model-text').hover(); else { await page.keyboard.press('ArrowRight'); } await page.waitForTimeout(300); } },
+    { name: 'title', open: async (page, ctx) => { await click(page, '[data-models="hd"]', ctx); await screen(page, 'title'); await page.waitForFunction(() => [...window.app.view.actors.actors.values()].filter(a => a.body?.hd).length >= 4, null, { timeout: 90000 }); await page.waitForTimeout(1500); },
+      settle: 800, live: true },
     { name: 'title-menu', open: async (page, ctx) => { await click(page, '#ui [data-act="menu"]', ctx); await page.waitForSelector('.wr-menu'); }, close: esc },
     { name: 'settings', open: async (page, ctx) => { await click(page, '#ui [data-act="settings"]', ctx); await page.waitForSelector('.wr-settings'); },
       input: async (page, ctx) => { await click(page, '.wr-settings [data-flag="shake"]', ctx); await click(page, '.wr-settings [data-act="controls"]', ctx); await page.waitForTimeout(300); }, close: esc },
+    { name: 'settings-models', open: async (page, ctx) => { await click(page, '#ui [data-act="settings"]', ctx); await page.waitForSelector('.wr-settings [data-models]'); },
+      // switch to Legacy and back: the line-up behind rebuilds live, and the setting is kept
+      input: async (page, ctx) => { await click(page, '.wr-settings [data-models="legacy"]', ctx); await page.waitForTimeout(1500); },
+      close: async (page, ctx) => { await click(page, '.wr-settings [data-models="hd"]', ctx); await page.waitForFunction(() => window.app.settings.models === 'hd'); await esc(page); } },
     { name: 'controls', open: async (page, ctx) => { await click(page, '#ui [data-act="menu"]', ctx); await page.waitForSelector('.wr-menu'); await click(page, '.wr-menu [data-act="controls"]', ctx); await page.waitForSelector('.wr-controls .wr-ctl-body > *'); },
       input: async (page, ctx) => { await click(page, '[data-ctab="pad"]', ctx); await page.waitForTimeout(200); }, close: esc },
     { name: 'whats-new', open: async (page, ctx) => { await click(page, '#ui [data-act="whatsnew"]', ctx); await page.waitForSelector('.wn-modal'); await page.waitForTimeout(300); }, close: esc },

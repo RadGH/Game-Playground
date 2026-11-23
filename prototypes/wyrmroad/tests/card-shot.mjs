@@ -4,9 +4,10 @@
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { chooseModels } from './models-choice.mjs';
 const BASE = process.argv[2] || 'http://192.168.1.34:8401';
 const OUT = resolve(dirname(fileURLToPath(import.meta.url)), 'shots/card.png');
-const b = await chromium.launch(); const page = await b.newPage({ viewport: { width: 1280, height: 720 } });
+const b = await chromium.launch(); const page = await b.newPage({ viewport: { width: 1280, height: 720 } }); await chooseModels(page);
 const st = () => page.evaluate(() => window.gameEye.state());
 await page.goto(`${BASE}/prototypes/wyrmroad/`); await page.evaluate(() => { try { localStorage.clear(); } catch { } }); await page.reload();
 await page.waitForFunction(() => window.gameEye?.state().screen === 'title', null, { timeout: 90000 });

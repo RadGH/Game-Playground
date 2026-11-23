@@ -1,8 +1,10 @@
 import { chromium } from 'playwright';
+import { chooseModels } from '../models-choice.mjs';
 const [w, h] = (process.argv[2] || '1280x800').split('x').map(Number);
 const out = process.argv[3] || '/tmp/claude-1000/-home-radgh-claude-playground/2d297c2f-3527-402c-83aa-49f793ab1c09/scratchpad/shot.png';
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage({ viewport: { width: w, height: h }, isMobile: w < 600, hasTouch: w < 600, deviceScaleFactor: 1 });
+await chooseModels(p);
 p.on('pageerror', e => console.log('PAGEERR', e.message));
 p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.type(), m.text().slice(0, 300)); });
 await p.goto('http://localhost:8401/prototypes/wyrmroad/');

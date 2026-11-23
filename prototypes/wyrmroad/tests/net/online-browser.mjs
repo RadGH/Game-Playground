@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { newHero, freshSave, SAVE_KEY } from '../../js/save.js';
+import { chooseModels } from '../models-choice.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BASE = process.argv[2] || 'http://192.168.1.34:8401';
@@ -28,6 +29,7 @@ const browser = await chromium.launch();
 async function open(name, cls, viewport, mobile) {
   const ctx = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
   await ctx.addInitScript(([k, v]) => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem(k, v); sessionStorage.setItem('seeded', '1'); } } catch { /* fine */ } }, [SAVE_KEY, saveWith(name, cls)]);
+  await chooseModels(ctx);
   const page = await ctx.newPage();
   page.on('console', m => { if (m.type() === 'error') errors.push(`${name}: ${m.text()}`); });
   page.on('pageerror', e => errors.push(`${name}: ${e.message}`));

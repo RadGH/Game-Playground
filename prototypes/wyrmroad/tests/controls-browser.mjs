@@ -7,6 +7,7 @@
 //   act; a controller pressing A on Local co-op takes a seat beside the keyboard player.
 //   node prototypes/wyrmroad/tests/controls-browser.mjs [--base http://localhost:8401]
 import { chromium } from 'playwright';
+import { chooseModels } from './models-choice.mjs';
 
 const args = process.argv.slice(2);
 const BASE = (args.includes('--base') ? args[args.indexOf('--base') + 1] : 'http://localhost:8401').replace(/\/$/, '');
@@ -26,6 +27,7 @@ const press = async (page, i, ms = 450) => { await page.evaluate(i => { window._
 async function open(phone) {
   const ctx = await b.newContext({ viewport: phone ? { width: 402, height: 780 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone });
   await ctx.addInitScript(PAD);
+  await chooseModels(ctx);
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|api\/(report|inbox)/.test(m.text())) errors.push(m.text()); });

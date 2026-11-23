@@ -1,6 +1,6 @@
 // Render screenshots for looking at by eye (ONE browser, two pages at a time, closed at the end):
 //   node prototypes/wyrmroad/tests/render-shots.mjs [--base http://192.168.1.34:8401] [--only desktop|phone] [--ch millbrook] [--jobs 2]
-//        [--part chapters|acts|story|creator]   (default: all; acts = every Act II/III street mid-fight + each big boss)
+//        [--part chapters|acts|story|creator] [--models hd]   (default: all; acts = every Act II/III street mid-fight + each big boss)
 // story: the real game's staged story scenes (js/render/stage.js) at 1280×800 and 390×664 — a few lines of several
 // scenes, each checked: everyone built (no stand-ins), the speaker facing who they talk to and the listeners facing the
 // speaker, the speaker on screen above the speech box. creator: the hero creator (Class, Face close-up, Body with both
@@ -11,10 +11,12 @@
 // tests/shots/render/. Exits 1 on any console error.
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { chooseModels } from './models-choice.mjs';
 
 const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const BASE = flag('--base', 'http://192.168.1.34:8401'), only = flag('--only'), onlyCh = flag('--ch'), JOBS = +flag('--jobs', 2);
-const OUT = new URL('./shots/render/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const MODELS = flag('--models', 'legacy');   // --models hd: every shot with the high-detail models (js/render/hd.js); names get an hd- prefix
+const OUT = new URL('./shots/render/' + (flag('--models', 'legacy') === 'hd' ? 'hd/' : ''), import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
 const DEMO = `${BASE}/prototypes/wyrmroad/tests/render-demo.html`;
 // [chapter, seconds simulated before drawing (lands in the first fights), heroes]
 const CHAPTERS = [['millbrook', 9, 2], ['thornwood', 9, 3], ['saltmere', 9, 2], ['greyspire', 9, 3], ['spine', 9, 2], ['crownhollow', 9, 4]];
@@ -51,7 +53,7 @@ async function open(view, url) {
   return page;
 }
 async function demo(view, name, query, wait = 2500) {
-  const page = await open(view, `${DEMO}?${query}`);
+  const page = await open(view, `${DEMO}?${query}&models=${MODELS}`);
   await page.waitForFunction(() => window.demo?.ready, null, { timeout: 180000 });
   await page.waitForTimeout(wait);
   await page.screenshot({ path: `${OUT}${view}-${name}.png` });
@@ -71,6 +73,7 @@ async function preview(view) {
 
 /** The real game, with one hero of each form made through the game's own save code. */
 async function game(view) {
+  await chooseModels(gameContexts[view], MODELS);
   const page = await gameContexts[view].newPage();
   page.on('console', m => { if (m.type() === 'error') errors.push(`game ${view}: ${m.text()}`); });
   page.on('pageerror', e => errors.push(`game ${view}: ${e.message}`));

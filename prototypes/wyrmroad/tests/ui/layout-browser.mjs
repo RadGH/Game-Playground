@@ -8,6 +8,7 @@
 //   #111 local co-op: the bag has a tab per hero, and Give moves an item to another hero's bag (and the save keeps it)
 //   node prototypes/wyrmroad/tests/ui/layout-browser.mjs [--base http://localhost:8401]
 import { chromium } from 'playwright';
+import { chooseModels } from '../models-choice.mjs';
 
 const args = process.argv.slice(2);
 const BASE = (args.includes('--base') ? args[args.indexOf('--base') + 1] : 'http://localhost:8401').replace(/\/$/, '');
@@ -19,6 +20,7 @@ const errors = [];
 
 async function open(w, h, phone = false) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: phone, hasTouch: phone });
+  await chooseModels(ctx);
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|api\/(report|inbox)|rgs\.|games\.radgh\.com/.test(m.text())) errors.push(m.text()); });
@@ -40,6 +42,7 @@ for (const [w, h, phone] of [[1280, 720, false], [390, 664, true]]) {
   console.log(`account menu on screen ${w}x${h}`);
   const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: phone, hasTouch: phone });
   await ctx.route('**/auth/session**', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ user: { id: 'u-test', username: 'Wanderer' } }) }));
+  await chooseModels(ctx);
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(URL);

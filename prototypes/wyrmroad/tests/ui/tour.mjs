@@ -7,6 +7,7 @@ import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chooseModels } from '../models-choice.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -17,6 +18,7 @@ const OUT = join(HERE, '..', 'shots', 'ui'); mkdirSync(OUT, { recursive: true })
 const phone = view === 'phone';
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const ctx = await b.newContext({ viewport: phone ? { width: 402, height: 780 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1 });
+await chooseModels(ctx);
 const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push('page: ' + e.message));

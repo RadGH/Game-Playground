@@ -1,12 +1,12 @@
 // Render demo: bot heroes fight through a chapter with the real sim, drawn by js/render/view.js.
 //   tests/render-demo.html?ch=thornwood&n=4&skip=20&foes=12&q=low&seed=3&pause=1
-// ch: chapter id · n: heroes (1–4) · sec: start at this section (the boss is the last) · skip: seconds simulated before
+// models: 'hd' for the high-detail models · gear / forms (below) · ch: chapter id · n: heroes (1–4) · sec: start at this section (the boss is the last) · skip: seconds simulated before
 // drawing · foes: extra foes spawned at the first fight · q: quality · pause: stop the sim (the frame keeps drawing)
 // · scenic: story-scene pan · out=1: the first hero is down and being revived · pickup=<id>: the first hero holds a ground
 // weapon. window.demo exposes G, view, timing.
 import { loadTuning } from '../../../../shared/tune.js';
 import { createBrawl, step, spawnFoe, STEP, releaseHold } from '../../js/sim/brawl.js';
-import { starterGear } from '../../js/sim/items.js';
+import { starterGear, chapterGear } from '../../js/sim/items.js';
 import { createView } from '../../js/render/view.js';
 import { mergeActs } from '../../js/sim/route.js';
 import { skyPass } from '../../js/sim/big.js';
@@ -21,10 +21,13 @@ const n = Math.max(1, Math.min(4, +(q.get('n') || 2)));
 const ch = data.chapters.chapters.find(c => c.id === chapter) || data.chapters.chapters[0];
 const classes = ['vanguard', 'arcanist', 'duelist', 'warden'];
 const level = +(q.get('level') || ch.level || 1);
-const heroes = Array.from({ length: n }, (_, i) => ({ pid: 'p' + (i + 1), name: ['Ash', 'Wren', 'Corin', 'Isla'][i], cls: classes[i], level, xp: data.classes.levels[level - 1] || 0, gear: starterGear(data.items, classes[i]), ctrl: 'bot' }));
+// gear=<chapter index>: that chapter's designed gear instead of the starter kit · forms=fem,masc,…: each hero's body form
+const gearAt = q.get('gear'), forms = (q.get('forms') || '').split(',');
+const heroes = Array.from({ length: n }, (_, i) => ({ pid: 'p' + (i + 1), name: ['Ash', 'Wren', 'Corin', 'Isla'][i], cls: classes[i], level, xp: data.classes.levels[level - 1] || 0,
+  gear: gearAt != null ? chapterGear(data.items, classes[i], +gearAt, 'rare') : starterGear(data.items, classes[i]), look: forms[i] ? { body: { ...data.classes.classes[classes[i]].look.body, form: forms[i] } } : undefined, ctrl: 'bot' }));
 let G = createBrawl({ data, T, chapter: ch.id, heroes, seed: +(q.get('seed') || 3), section: Math.min(ch.sections.length - 1, +(q.get('sec') || 0)) });
 
-const view = await createView({ canvas: document.getElementById('view'), data, quality: q.get('q') || 'high', T });
+const view = await createView({ canvas: document.getElementById('view'), data, quality: q.get('q') || 'high', T, models: q.get('models') || 'legacy' });
 await view.setChapter(ch.id);
 
 const extra = +(q.get('foes') || 0);

@@ -41,9 +41,9 @@ export function modelsScreen(app, { then = 'title' } = {}) {
   };
   addEventListener('keydown', onKey);
   setTimeout(() => (cards.find(c => c.dataset.models === cur) || cards[0]).focus({ preventScroll: true }), 50);
-  // the village street behind, slowly panning
+  // the village street behind, held still (a menu: only the player's choice moves on screen)
   app.view.setChapter?.('millbrook');
-  app.view.scenic?.(true);
+  app.view.scenic?.(false);
   app.audio.ambience?.('millbrook');
-  return () => { removeEventListener('keydown', onKey); app.view.scenic?.(false); };
+  return () => { removeEventListener('keydown', onKey); };
 }

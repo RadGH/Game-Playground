@@ -3,7 +3,7 @@
 // Output: <outDir>/<body>_<set>.png (3x4 grid). Review these after every model change (README "QA round").
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
-const [out = 'shots/qa', bodies = 'male,female', sets = 'bare,cloth,leather,plate', port = '8401'] = process.argv.slice(2);
+const [out = 'shots/qa', bodies = 'male,female', sets = 'bare,cloth,leather,plate,mail,sage', port = '8401'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const ANGLES = [ // [label, camera xyz, target xyz]
   ['front', [0, 1.1, 3.2], [0, 0.95, 0]], ['3/4', [2.2, 1.3, 2.3], [0, 0.95, 0]], ['side', [3.2, 1.1, 0], [0, 0.95, 0]],

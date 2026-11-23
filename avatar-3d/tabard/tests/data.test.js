@@ -10,6 +10,8 @@ const T = join(dirname(fileURLToPath(import.meta.url)), '..');
 const J = p => JSON.parse(readFileSync(join(T, p), 'utf8'));
 const R = J('data/regions.json'), I = J('data/items.json'), P = J('data/props.json').props, O = J('data/outfits.json');
 const BODIES = ['male', 'female'];
+const FALCAT = join(T, '..', 'fal', 'data', 'catalog.json');
+const FAL = existsSync(FALCAT) ? JSON.parse(readFileSync(FALCAT, 'utf8')) : null;
 
 function glbJson(path) {
   const b = readFileSync(path); const n = b.readUInt32LE(12);
@@ -44,6 +46,40 @@ test('every item names a real slot, painting, swap-in piece and prop', () => {
     for (const g of [...(it.geosets || []), ...(it.hides || [])]) assert.ok(R.geosets[g], `${id}: unknown swap-in piece ${g}`);
     for (const g of it.geosets || []) assert.equal(R.geosets[g].slot, it.slot, `${id}: ${g} belongs to ${R.geosets[g].slot}`);
     if (it.attach) assert.ok(P[it.attach], `${id}: unknown prop ${it.attach}`);
+    if (it.fal) {
+      const f = FAL && FAL.items.find(x => x.id === it.fal);
+      assert.ok(!FAL || f, `${id}: fal item ${it.fal} is not in avatar-3d/fal/data/catalog.json`);
+      if (f) assert.ok(f.kind === 'held' && ['palm_r', 'palm_l', 'forearm_l'].includes(f.grip), `${id}: fal ${it.fal} is not a held item`);
+    }
+  }
+});
+
+test('variant table: every built prop names a real shape and only parts that shape knows', () => {
+  const py = readFileSync(join(T, 'tools', 'blender', 'tb_prop.py'), 'utf8');
+  const shapes = new Set([...py.matchAll(/shape == "([a-z_]+)"/g)].map(m => m[1]));
+  const parts = new Set([...py.matchAll(/"([a-z]+)" in parts/g)].map(m => m[1]));
+  for (const [id, p] of Object.entries(P)) {
+    const b = p.build || {};
+    assert.ok(shapes.has(b.shape || id), `${id}: no shape ${b.shape || id} in tb_prop.py`);
+    for (const x of b.parts || []) assert.ok(parts.has(x), `${id}: unknown part ${x}`);
+  }
+});
+
+test('head props clear both heads (tb_prop.py build writes build/prop_<id>_poke.json)', () => {
+  for (const [id, p] of Object.entries(P)) {
+    if (p.place.anchor !== 'head') continue;
+    const f = join(T, 'build', `prop_${id}_poke.json`);
+    if (!existsSync(f)) continue;               // build/ is local; the check runs where the props were built
+    const r = JSON.parse(readFileSync(f, 'utf8'));
+    for (const b of BODIES) assert.ok(r[b].worst_mm <= 5, `${id} on ${b}: head ${r[b].worst_mm} mm through (${r[b].through} points)`);
+  }
+});
+
+test('fal weapons: both bodies have every grip the fal catalog uses', () => {
+  const socks = J('models/props/sockets.json');
+  for (const b of BODIES) for (const g of ['palm_r', 'palm_l', 'forearm_l']) {
+    const s = socks[b]._grips?.[g];
+    assert.ok(Array.isArray(s) && s.length === 1 && s[0].matrix.length === 16, `${b}: no fal grip ${g}`);
   }
 });
 

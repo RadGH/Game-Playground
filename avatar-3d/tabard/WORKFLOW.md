@@ -23,6 +23,47 @@ Rules learned: a thin part must have points INSIDE its faces (a bare box's corne
 trimmed — round 2 helm plume); a part the painter draws (plume, crest) must exist in the model at that size; use
 `fitWidth` in props.json when the painter's height varies.
 
+### 2b. Gear variants — the variant table (2026-11-23)
+Props are built from `data/props.json` → `build: { shape, parts, outline }`. `shape` picks a base model in
+`tools/blender/tb_prop.py` `build_mesh` (default: the prop's own id); `parts` adds pieces to it. A new variant of an
+existing shape is **one props.json entry + one items.json entry, no code**:
+
+| Shape | Parts it knows | Props built from it |
+|---|---|---|
+| `helm_bulwark` (greathelm) | `plume` (default), `wings`, `horns` | helm_bulwark, helm_bulwark_winged, helm_bulwark_horned |
+| `helm_open` (bascinet + snouted visor, shut) | — | helm_visor |
+| `cap` (dome to the brow, lower at the back) | `point`, `nasal`, `brim`, `earflaps` | helm_nasal, helm_kettle, cap_leather |
+| `hood` (open at the face, onto the neck) | `peak` (none = a tighter mail coif) | hood_wanderer, coif_mail |
+| `circlet`, `hat_wizard` | — | circlet_moon, hat_wizard |
+| `shield` (`outline`: round / kite / tower) | `boss` | shield_round, shield_kite, shield_tower (`shield_heater` is its own shape) |
+| `pauldron_bulwark` | `lames` (default), `spikes` | pauldron_bulwark, pauldron_spiked, pauldron_leather |
+| `cape_wayfarer` | — | cape_wayfarer, cape_crimson (same cloth, new painting) |
+
+**Add a helm variant:** 1) props.json entry: `name`, `kind`, `texture: 512`, `build`, `look` (what Codex paints — an
+original design), `place: {anchor: "head"}` (+ `fitWidth: true` when the painter's height varies, e.g. crests);
+2) `tb_prop.py -- build <id>` — prints triangles and **POKE** (head points of BOTH bodies through the prop;
+`build/prop_<id>_poke.json`, tests fail above 5 mm); 3) look at the clay on a head before paying for paint (a
+Blender preview: put `build/prop_<id>.blend` on the Head bone of each body's `_fit.blend`, scale head half-width/0.098);
+4) `tools/sheet.py prop_<id>`, `node tools/paint.mjs prop <id>`, `tb_prop.py -- bake <id>`, `tb_prop.py -- sockets`;
+5) items.json entry (`slot: head`, `attach: <prop id>`, `hidesHair: true` if it covers the back of the head);
+6) qa.sh → `shots/qa/props_head_<body>.png`. A new *part* = a `part_<name>` function or a branch in its shape, and
+the data test learns it automatically (it reads `"<part>" in parts` from tb_prop.py).
+Rules learned: tight parts hug the head's real outline (`hug_ring` / `hug_point`, both heads — the woman's forehead
+sits further out once scaled); a cap must start above the painted eyebrows (`brow` = 0.55 of the crown height);
+flat brims droop ≥ 20° or the side views never see them (the bake skips faces seen at < 0.15); an open shell (hood,
+hat, circlet) or a sheet (cape) must face OUT — `unwrap()` turns it outward, and a bake that reports a low "vertices
+seen" share (hood 18%, hat 1%) means it faced in; a cape facing the body showed its inside painting on the back and
+cut the strap notch out as a hole (2026-11-23, both capes; the cape's bow also curved into the back — now fixed).
+fal one-handers come with 10–17 cm of handle below the grip; `js/tabard.js` slides those up so ~6 cm stays below the
+fist (or an item's `gripShift`).
+
+### 2c. fal.ai weapons on Tabard bodies
+`tb_prop.py -- sockets` also writes `_grips` per body (palm_r, palm_l, forearm_l) with the SAME rule as
+`avatar-3d/fal/tools/blender/sockets.py` (scaled by body height / 1.8 m), except the right-hand tilt is Tabard's 18°
+(fal's 40° laid maces and axes along the forearm when swinging). `js/tabard.js` reads
+`avatar-3d/fal/data/catalog.json`: every `kind: held` item is offered as `fal:<id>` (slot from its grip), and an
+items.json entry with `fal: '<id>'` names one explicitly. New fal weapons appear with no change here.
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → align + bake every painted outfit → export → prop places →
 publish textures (≈1 min for both bodies; `SKIP_BAKE=1` for a mesh-only try). Props: `tb_prop.py bake <id>`, then
@@ -35,6 +76,8 @@ publish textures (≈1 min for both bodies; `SKIP_BAKE=1` for a mesh-only try). 
 | Proportions | `tb_measure.py` vs `data/proportions.json` | oversized hands, wrong head count, shoulders |
 | Poke-through | `tests/qa-poke.mjs` | body through robe/cuffs in every clip; saves `build/qa_poke_*.png` at the worst moment, poking points in red |
 | Turntables | `tests/qa-shots.mjs` | 9 angles × idle/walk per body × outfit → `shots/qa/` |
+| Item close-ups | `tests/qa-props.mjs` | every helm/hat/pauldron/cape/shield/weapon (fal too), 4 angles → `shots/qa/props_<slot>_<body>.png` |
+| Head clearance | `tb_prop.py build` POKE | head points through a helm/hat on either body (`build/prop_<id>_poke.json`) |
 Then **look at every `shots/qa/*.png`**: numbers can't judge paint smears, props by the face, a cape sticking out.
 Write each finding into the round's checklist, fix, rebuild, re-run. Send the owner before/after pictures.
 

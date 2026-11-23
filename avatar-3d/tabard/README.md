@@ -1,11 +1,16 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
-> **Status:** round 2 (2026-11-22) self-QA pass: checks built (mesh health, proportions vs the owner's reference,
+> **Status:** round 3 (2026-11-23) gear variety: 16 new painted props from a variant table (winged / horned greathelms,
+> visored helm, nasal + kettle helms, leather cap, hood, mail coif, circlet, wizard hat; round / kite / tower shields;
+> spiked + leather pauldrons; a crimson cape), two new outfit paintings (Ironlink mail, Mossgrove robe), 10 more
+> outfit sets, and **every fal.ai weapon wearable** (`equip('mainhand', 'fal:axe')`). Wyrmroad's high-detail mode maps
+> its items onto these. Earlier: round 2 (2026-11-22) self-QA pass: checks built (mesh health, proportions vs the owner's reference,
 > poke-through while animating, 9-angle turntables — `tools/qa.sh`) and their findings fixed: hands shrunk, robe follows
 > the legs, slimmer boot cuffs, helm nose/plume, sword grip, head level, cape hangs. Owner direction: Tabard for main
 > characters, fal.ai for monsters. **How to make the next model: `WORKFLOW.md`.**
 > **Play:** LAN `http://<LAN IP>:8400/avatar-3d/tabard/` (stable) · dev 8401 · tabs: Dressing room / Comparison / Crowd test
-> **Next:** feedback button on the page (owner to pick: unlisted on games.radgh.com, or home only); known limits in
+> **Next:** owner look at the new gear (Dressing room sets: mail, Mossgrove, Starweaver, scout, warlord, herald,
+> knight, footman, pilgrim, raider); Wyrmroad high-detail mode wires items to these; then: feedback button on the page (owner to pick: unlisted on games.radgh.com, or home only); known limits in
 > `WORKFLOW.md`; then a fal.ai version is being tried in parallel (`avatar-3d/fal/`); then more outfits,
 > the goblin and other races, and a Chibi 2.6 drop-in adapter for the games — only if the owner picks this path.
 > **Parked:** a body Claude builds from scratch (not asked for; offered as an option); merging swap-in pieces into one
@@ -32,7 +37,10 @@ and Codex pictures (the owner's ChatGPT plan). No paid 3D service.
    gauntlet cuffs. Items turn them on (`geosets`) or force them off (`hides`: a robe hides boot cuffs). They have
    their own boxes in the same texture and borrow their paint from the nearest painted body point (cuffs from a
    little further down the limb, where the painted boot top or glove is; the robe hem from higher up the shin).
-3. **Props on bones**: greathelm, pauldrons (one model, mirrored), a cape with a torn see-through hem, a braided
+3. **Props on bones** (built from a variant table — `WORKFLOW.md` §2b): greathelm (plain / winged / horned), visored
+   bascinet, nasal helm, kettle helm, leather cap, hood, mail coif, circlet, wizard hat, pauldrons (plate / spiked /
+   leather), capes, round / kite / tower / heater shields, plus every fal.ai weapon (`fal:<id>`, §2c). The first ones:
+   greathelm, pauldrons (one model, mirrored), a cape with a torn see-through hem, a braided
    ponytail of crossed see-through cards (Hair slot; a helm with `hidesHair` hides it), arming sword, oak spellstaff,
    heater shield. Weapons lean back up the arm by `place.tilt` so they stand up when the arm hangs. `models/props/sockets.json` holds each prop's place in its bone's own frame, per
    body, computed in Blender from the rest pose (bone frames are identical in Blender and three.js; the prop file is
@@ -84,7 +92,7 @@ neutral, opens the hands, and brings the upper arms in.
 | Path | What |
 |---|---|
 | `index.html`, `tabard.css`, `js/page.js` | review page (`?tab=dress|compare|crowd&body=&set=&clip=`; `window.__tabard` for tests) |
-| `js/tabard.js` | the runtime: `createTabard({ body, items, clip, calm })` → `{ group, equip, wearSet, play, update, stats }` |
+| `js/tabard.js` | the runtime: `createTabard({ body, items, clip, calm })` → `{ group, equip, wearSet, play, update, stats }`; `falItems()` lists the `fal:<id>` items |
 | `data/regions.json` | texture boxes, slots, swap-in pieces |
 | `data/items.json` | slots, items (paint / geosets / hides / attach), outfit sets |
 | `data/outfits.json` | what Codex paints per outfit (original designs) |
@@ -94,6 +102,7 @@ neutral, opens the hands, and brings the upper arms in.
 | `ref/` | clay sheets and Codex paintings (`job-*` folders are ignored by git) |
 | `tools/` | the pipeline (below) |
 | `assets/quaternius/` | the CC0 Universal Base Characters (free Standard pack: Superhero male + female) |
+| `tests/qa-props.mjs` | close-ups of every attached item per slot per body (part of `tools/qa.sh`) |
 | `tests/data.test.js`, `tests/tabard.spec.js` | data rules; page tests (slot repaints only its boxes, robe/cuffs, props, tabs, phone) |
 
 ## Rebuild
@@ -104,7 +113,7 @@ for b in male female; do $B -b --python tb_body.py -- $b; $B -b --python tb_uv.p
 node ../paint.mjs male skin; node ../paint.mjs male cloth   # … each body × skin, cloth, leather, plate (skin first)
 for b in male female; do for o in skin cloth leather plate; do $B -b --python tb_bake.py -- $b $o; done; $B -b --python tb_export.py -- $b; done
 $B -b --python tb_export.py -- anims; (cd ../.. && python3 tools/publish.py)
-for p in sword_arming staff_oak shield_heater helm_bulwark pauldron_bulwark cape_wayfarer; do $B -b --python tb_prop.py -- build $p; (cd ../.. && python3 tools/sheet.py prop_$p); node ../paint.mjs prop $p; $B -b --python tb_prop.py -- bake $p; done
+for p in $(python3 -c "import json; print(' '.join(json.load(open('../../data/props.json'))['props']))"); do $B -b --python tb_prop.py -- build $p; (cd ../.. && python3 tools/sheet.py prop_$p); node ../paint.mjs prop $p; $B -b --python tb_prop.py -- bake $p; done
 $B -b --python tb_prop.py -- sockets
 ```
 Check renders: `tb_regions_look.py <body>` (boxes coloured on the body), `tb_look.py <body> <outfit>` (TB_GEO=robe,…),

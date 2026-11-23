@@ -39,6 +39,21 @@ test('dressing room: a robe turns its skirt on and hides boot cuffs; props hang 
   await page.waitForFunction(() => { let n = 0; window.__tabard.actors[0].root.traverse(o => { if (o.name === 'shield_heater@lowerarm_l') n++; }); return n === 1; }, null, { timeout: 15_000 });
 });
 
+test('gear variants: a winged helm hides the ponytail, a fal.ai axe lands in the right hand', async ({ page }) => {
+  await page.goto(URL + '?tab=dress&set=bare&body=female');
+  await ready(page);
+  await page.evaluate(async () => { const a = window.__tabard.actors[0]; await a.equip('hair', 'ponytail'); await a.equip('head', 'helm_gullwing'); await a.equip('mainhand', 'axe_halfmoon'); });
+  const r = await page.evaluate(() => {
+    const out = {}; window.__tabard.actors[0].root.traverse(o => { if (o.name.includes('@')) out[o.name] = { visible: o.visible, parent: o.parent?.name }; });
+    return out;
+  });
+  expect(r['helm_bulwark_winged@Head']?.parent).toBe('Head');
+  expect(r['hair_ponytail@Head']?.visible).toBe(false);
+  expect(r['fal:axe@hand_r']?.parent).toBe('hand_r');
+  expect(await page.evaluate(() => Object.keys(window.__tabard.data.items.items).filter(k => k.startsWith('fal:')).length)).toBeGreaterThan(3);
+  expect(await page.evaluate(() => window.__tabard.errors)).toEqual([]);
+});
+
 test('comparison and crowd tabs load with no errors', async ({ page }) => {
   await page.goto(URL + '?tab=compare');
   await ready(page);

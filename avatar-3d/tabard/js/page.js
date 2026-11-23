@@ -14,6 +14,7 @@ window.addEventListener('error', e => T.errors.push(String(e.message)));
 window.addEventListener('unhandledrejection', e => T.errors.push(String(e.reason?.message || e.reason)));
 
 const D = await loadTabardData();
+T.data = D;   // tests/qa-props.mjs lists items from it
 const view = createScene($('#stage'), { background: 0x1c2029, ground: false });
 T.view = view;   // tests/qa-shots.mjs drives the camera
 view.renderer.toneMapping = THREE.NoToneMapping;

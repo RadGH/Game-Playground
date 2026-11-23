@@ -8,7 +8,7 @@ for body in "$@"; do
   $B -b --python "$BL/tb_geo.py" -- "$body" 2>&1 | grep -E "^RES|Error" || true
   $B -b --python "$BL/tb_fit.py" -- "$body" 2>&1 | grep -E "^FIT|Error" || true
   if [ -z "${SKIP_BAKE:-}" ]; then
-    for o in skin cloth leather plate; do
+    for o in $(python3 -c "import json; print(' '.join(json.load(open('$T/data/outfits.json'))['outfits']))"); do
       [ -f "$T/ref/$body/$o.png" ] || continue
       python3 "$T/tools/align.py" "$body" "$o" >/dev/null
       $B -b --python "$BL/tb_bake.py" -- "$body" "$o" 2>&1 | grep -E "^RES|Error" || true

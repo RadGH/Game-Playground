@@ -11,6 +11,7 @@
 //   2. geosets — swap-in mesh pieces inside the body file (robe skirt, boot cuffs, gauntlet cuffs), turned on by items
 //                (`geosets`) and forced off by others (`hides`). They share the body's painted texture.
 //   3. attach  — separate small models (helm, pauldrons, cape, weapons, shield) on bones (data/props.json sockets).
+//                Also every fal.ai weapon: equip('mainhand', 'fal:sword') (see loadTabardData / falItems).
 // Body + geosets = one material, one texture; each prop is one more draw call.
 //
 // Animation: the CC0 Universal Animation Library on the same 65-bone skeleton (models/anims.glb). Only rotations and
@@ -27,17 +28,39 @@ const loader = new GLTFLoader();
 const glbs = new Map(), images = new Map();
 let DATA = null, ANIMS = null;
 
+// fal.ai weapons (avatar-3d/fal): any held item in its catalog can be worn here — same skeleton; the grips for the
+// Tabard bodies are in models/props/sockets.json `_grips` (tools/blender/tb_prop.py sockets, fal's own rule).
+const FAL = new URL('../fal/', ROOT);
+const GRIP_SLOT = { palm_r: 'mainhand', palm_l: 'mainhand', forearm_l: 'offhand' };
+
 export async function loadTabardData() {
-  if (!DATA) {
+  if (!DATA) DATA = (async () => {
     const [regions, items, props, sockets] = await Promise.all(['data/regions.json', 'data/items.json', 'data/props.json', 'models/props/sockets.json']
       .map(p => fetch(at(p)).then(r => r.json())));
-    DATA = { regions, items, props: props.props, sockets };
-  }
+    // every held fal item becomes a Tabard item 'fal:<id>' (new fal weapons show up with no change here); an item in
+    // data/items.json with `fal: '<id>'` names one explicitly (its own name / slot win). A missing catalog is fine.
+    let fal = { items: {} };
+    try {
+      const cat = await fetch(new URL('data/catalog.json', FAL)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+      for (const it of cat.items || []) if (it.kind === 'held' && it.file && GRIP_SLOT[it.grip]) fal.items[it.id] = it;
+    } catch (e) { console.warn('Tabard: no fal catalog —', e.message); }
+    const named = new Set(Object.values(items.items).map(it => it.fal).filter(Boolean));
+    for (const [id, f] of Object.entries(fal.items)) {
+      if (!named.has(id)) items.items['fal:' + id] = { slot: GRIP_SLOT[f.grip], name: f.name, fal: id, auto: true };
+    }
+    return { regions, items, props: props.props, sockets, fal };
+  })();
   return DATA;
 }
 
-function glb(path) {
-  if (!glbs.has(path)) glbs.set(path, loader.loadAsync(at(path)));
+/** Tabard item ids for every fal weapon/shield ('fal:<id>'), for games mapping their items onto Tabard. */
+export async function falItems() {
+  const D = await loadTabardData();
+  return Object.entries(D.items.items).filter(([, it]) => it.fal).map(([id, it]) => ({ id, slot: it.slot, name: it.name, fal: it.fal }));
+}
+
+function glb(path) {   // a path inside tabard/, or a full URL (fal weapons)
+  if (!glbs.has(path)) glbs.set(path, loader.loadAsync(/^[a-z]+:/.test(path) ? path : at(path)));
   return glbs.get(path);
 }
 
@@ -166,28 +189,45 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     for (const o of attached[slot] || []) { o.parent?.remove(o); for (let i = hangers.length - 1; i >= 0; i--) if (hangers[i].holder === o) hangers.splice(i, 1); }
     delete attached[slot];
     const it = id && D.items.items[id];
-    if (!it?.attach) return;
-    const socks = D.sockets[body]?.[it.attach];
+    if (!it?.attach && !it?.fal) return;
+    const fi = it.fal && D.fal.items[it.fal];
+    if (it.fal && !fi) { console.warn('Tabard: no fal item', it.fal); return; }
+    const socks = fi ? D.sockets[body]?._grips?.[fi.grip] : D.sockets[body]?.[it.attach];
     if (!socks) return;
     let pg;
-    try { pg = await glb(`models/props/${it.attach}.glb`); }
-    catch (e) { console.warn('Tabard: no model for', it.attach); return; }
+    try { pg = await glb(fi ? new URL(fi.file, FAL).href : `models/props/${it.attach}.glb`); }
+    catch (e) { console.warn('Tabard: no model for', it.attach || it.fal); return; }
     if (worn[slot] !== id) return;                       // changed again while loading
     const list = [];
+    // fal one-handers (maces, axes) are made with their origin high on the handle: 10–17 cm of handle below the fist
+    // lay along the forearm like a sleeve (2026-11-23 QA). When less than 30% of the weapon is below the grip, slide it
+    // down so about 6 cm stays below the fist (capped at 10 cm). Staffs, spears and bows (held mid-shaft) are left as
+    // they are. Measured from the file itself, so new fal weapons get it too; an item may set gripShift (metres).
+    let shift = 0;
+    if (fi && fi.grip === 'palm_r') {
+      if (it.gripShift != null || fi.gripShift != null) shift = it.gripShift ?? fi.gripShift;
+      else {
+        const bb = new THREE.Box3().setFromObject(pg.scene);       // file is Y-up: Y = along the weapon
+        const below = -bb.min.y, len = bb.max.y - bb.min.y;
+        if (below > 0.07 && below / len < 0.3) shift = Math.min(0.1, below - 0.06);
+      }
+    }
     for (const s of socks) {
       const bone = bones[s.bone]; if (!bone) continue;
       // socket: the prop's place in the bone's own frame (tools/blender/tb_prop.py "sockets"; bone frames are the same
       // in Blender and here). The prop file itself is Y-up, so it turns +90° about X back into its modelled frame.
-      const holder = new THREE.Group(); holder.name = `${it.attach}@${s.bone}`;
+      const holder = new THREE.Group(); holder.name = `${it.attach || 'fal:' + it.fal}@${s.bone}`;
       holder.matrixAutoUpdate = false; holder.matrix.fromArray(s.matrix);
-      const inner = pg.scene.clone(true); inner.rotation.x = Math.PI / 2;
+      const inner = pg.scene.clone(true); inner.rotation.x = Math.PI / 2; inner.position.z = shift;   // up the weapon: its pommel end comes to the fist
       inner.traverse(m => { if (m.isMesh) {
         m.frustumCulled = false;
-        m.material = m.material.clone();
-        m.material = new THREE.MeshLambertMaterial({ map: m.material.map, alphaTest: 0.5, side: THREE.DoubleSide });
+        const src = m.material;
+        // fal files may keep their painting in the emissive slot (Rodin) and have no cut-out parts
+        m.material = fi ? new THREE.MeshLambertMaterial({ map: src.map || src.emissiveMap || null, color: (src.map || src.emissiveMap) ? 0xffffff : src.color, side: THREE.DoubleSide })
+          : new THREE.MeshLambertMaterial({ map: src.map, alphaTest: 0.5, side: THREE.DoubleSide });
         if (m.material.map) m.material.map.colorSpace = THREE.SRGBColorSpace;
       } });
-      const hang = D.props[it.attach]?.place?.hang;
+      const hang = it.attach && D.props[it.attach]?.place?.hang;
       if (hang) {   // hangs from its top edge: a swing group turns it about its own side-to-side axis each frame (update)
         const swing = new THREE.Group(); swing.add(inner); holder.add(swing);
         hangers.push({ holder, swing, min: hang.min * DEG, max: hang.max * DEG });

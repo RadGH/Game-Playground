@@ -4,8 +4,11 @@
 #   2. proportions  (tools/blender/tb_measure.py)  against data/proportions.json (owner's reference sheets)
 #   3. poke-through (tests/qa-poke.mjs)            body through robe / cuffs while animating (needs dev server 8401)
 #   4. turntables   (tests/qa-shots.mjs)           9-angle contact sheets per body x outfit x idle/walk -> shots/qa/
+#   5. item close-ups (tests/qa-props.mjs)         every helm/hat/pauldron/cape/shield/weapon (fal ones too), 4 angles,
+#                                                  one sheet per slot per body -> shots/qa/props_<slot>_<body>.png
 # Writes data/qa/report.json with each model file's hash; tests/data.test.js fails when the report is missing, has a
 # failure, or was made for different model files (so a rebuild without a QA run is caught).
+# Head props: tb_prop.py build also prints POKE (head points through the helm, both bodies) -> build/prop_<id>_poke.json.
 # Then LOOK at shots/qa/*.png (and build/qa_poke_*.png for any poke failure) — the numbers can't judge looks.
 set -uo pipefail
 T="$(cd "$(dirname "$0")/.." && pwd)"; P="$(cd "$T/../.." && pwd)"; B=~/opt/blender/blender
@@ -16,6 +19,7 @@ for b in $BODIES; do
 done
 (cd "$P" && node avatar-3d/tabard/tests/qa-poke.mjs "${BODIES// /,}") ; POKE=$?
 [ -n "${NO_SHOTS:-}" ] || (cd "$P" && node avatar-3d/tabard/tests/qa-shots.mjs avatar-3d/tabard/shots/qa "${BODIES// /,}" >/dev/null && echo "turntables -> shots/qa/")
+[ -n "${NO_SHOTS:-}" ] || (cd "$P" && node avatar-3d/tabard/tests/qa-props.mjs avatar-3d/tabard/shots/qa "${BODIES// /,}" | tail -1 && echo "item close-ups -> shots/qa/props_*.png")
 python3 - "$T" <<'PY'
 import json, os, sys, hashlib, glob
 T = sys.argv[1]; B = os.path.join(T, "build")

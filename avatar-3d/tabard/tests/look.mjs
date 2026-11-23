@@ -1,5 +1,5 @@
 // Close-up camera for checking a fix: node avatar-3d/tabard/tests/look.mjs <out-prefix> '<json list of shots>'
-// shot: { body, set, items:[..] (equip on top of set), clip, t (seconds into clip), at:[x,y,z] (look at), from:[x,y,z], w, h, name }
+// shot: { body, set, look, items:[..] (equip on top of set), clip, t (seconds into clip), at:[x,y,z] (look at), from:[x,y,z], w, h, name }
 // Writes <out-prefix><name>.png per shot. Dev server 8401.
 import { chromium } from 'playwright';
 const [prefix, json] = process.argv.slice(2);
@@ -21,6 +21,7 @@ for (const [i, s] of shots.entries()) {
     const T = window.__tabard, a = T.actors[0];
     if (s.set) await a.wearSet(s.set);
     for (const [slot, id] of Object.entries(s.equip || {})) await a.equip(slot, id);
+    if (s.look !== undefined) await a.setLook(s.look);   // a Chibi 2.6 look (face, hair, skin); null = the body's default
     a.group.rotation.y = s.yaw || 0;
     a.play(s.clip || 'idle', 0); a.update(s.t || 0.001);
     T.__freeze = true;

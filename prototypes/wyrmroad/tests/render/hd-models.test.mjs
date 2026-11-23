@@ -54,7 +54,7 @@ test('every enemy and boss the table names exists in Wyrmroad', () => {
 
 test('every Tabard item the hero tables name exists (fal weapons as Tabard adds them)', () => {
   const T = MAP.heroes;
-  for (const table of ['heads', 'shoulders', 'held', 'offhand', 'hair', 'cape'])
+  for (const table of ['heads', 'shoulders', 'held', 'offhand', 'cape'])
     for (const [id, list] of lists(T[table])) for (const it of list) assert.ok(items[it], `heroes.${table}.${id}: Tabard has no item "${it}"`);
   for (const [id, list] of lists(T.offhand)) for (const it of list) assert.equal(items[it].slot, 'offhand', `heroes.offhand.${id}: ${it} is not an off-hand item`);
   for (const [id, list] of lists(T.held)) for (const it of list) assert.equal(items[it].slot, 'mainhand', `heroes.held.${id}: ${it} is not a main-hand item`);

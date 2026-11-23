@@ -106,3 +106,8 @@ Each entry: the symptom the owner saw → the cause → the rule → the check t
   `avatar-3d/js/anim-blend.js blendTo` (every clip fades from the weight it has now) and call `mixer.update(0)` when a
   body is built. Check: qa-anim "lowest weight sum" must stay 1.000, and no jump > 45° on the first frame of a change.
 - qa-anim runs inside `tools/qa.sh` (report key `anim`).
+- **Skin colour on a painted body** (tabard.js `tintSkin`): only bare-skin pixels change — an outfit pixel that still
+  equals the skin painting at the same texel is skin (outfits are edits of the skin painting, keep it that way: a
+  repaint that shifts the skin tone breaks this test). Scale relative to the tone the skin was PAINTED in
+  (`PAINTED_SKIN` = the games' 'Warm'), never a tone measured from one body part: measuring the torso turned faces a
+  pale green, and splitting light from colour blew fair skin to white. Check: look.mjs shots of fair / warm / deep.

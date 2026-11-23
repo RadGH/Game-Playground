@@ -100,6 +100,48 @@ export const CLIP_NAMES = {
   jump: 'Jump', roll: 'Roll', interact: 'Use', formal: 'Stroll', crouch: 'Crouch',
 };
 
+// ---- skin colour. A body has ONE painted skin; every outfit painting was made by editing that skin painting, so where
+// an outfit pixel still matches the skin painting at the same spot, it IS bare skin (face, neck, arms, a sleeveless
+// top). Those pixels — and only those — take the wanted tone: each channel scaled by wanted / PAINTED_SKIN, so all the
+// painted light, shade and blush stay (a light/colour split measured from the torso turned faces green-pale). Fades out over a small colour difference so cloth edges don't get a hard rim.
+const skinCache = new Map();
+/** The skin painting's pixels and its average tone (bare torso box), measured once per body. */
+export async function skinInfo(body, img) {
+  if (!skinCache.has(body)) skinCache.set(body, (async () => {
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
+    const data = x.getImageData(0, 0, c.width, c.height).data;
+    const D = await loadTabardData(), [rx, ry, rw, rh] = D.regions.regions.torso_upper.rect, k = c.width / D.regions.size;
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let y = Math.round(ry * k); y < (ry + rh) * k; y += 3) for (let xx = Math.round(rx * k); xx < (rx + rw) * k; xx += 3) {
+      const i = (y * c.width + xx) * 4; if (data[i + 3] < 200) continue; r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
+    }
+    return { data, tone: hexRgb(PAINTED_SKIN), measured: [r / n, g / n, b / n] };
+  })());
+  return skinCache.get(body);
+}
+/** The tone the skin paintings were painted in (= the games' 'Warm'): that look leaves them as painted. */
+export const PAINTED_SKIN = '#e7b48f';
+const hexRgb = h => { const n = parseInt(String(h).replace('#', ''), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+/**
+ * Recolour skin pixels of `px` (RGBA, same size as `skin`) from the painted tone to `hex`. Returns false when nothing
+ * changes. `skin` null = every pixel is skin (the face layer's own base). Used by face.js for its texture too.
+ */
+export function tintSkin(px, skin, tone, hex, tol = 34) {
+  const t = hexRgb(hex), f = [t[0] / tone[0], t[1] / tone[1], t[2] / tone[2]];
+  if (Math.abs(f[0] - 1) + Math.abs(f[1] - 1) + Math.abs(f[2] - 1) < 0.03) return false;
+  for (let i = 0; i < px.length; i += 4) {
+    let w = 1;
+    if (skin) { const d = Math.abs(px[i] - skin[i]) + Math.abs(px[i + 1] - skin[i + 1]) + Math.abs(px[i + 2] - skin[i + 2]); if (d >= tol) continue; w = d < tol * 0.5 ? 1 : 2 - (2 * d) / tol; }
+    for (let c = 0; c < 3; c++) {
+      const v = px[i + c]; let o = v * f[c];
+      if (o > 215) o = 215 + (o - 215) / (1 + (o - 215) / 40);        // soft top: lit spots stay painted, never white
+      px[i + c] = v + (o - v) * w;
+    }
+  }
+  return true;
+}
+
 const _q = new THREE.Quaternion(), _qa = new THREE.Quaternion(), _v = new THREE.Vector3(), _id = new THREE.Quaternion();
 
 
@@ -178,6 +220,13 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
       const boxes = (D.regions.slots[slot] || []).map(r => D.regions.regions[r].rect)
         .concat((it.geosets || []).map(gs => D.regions.geosets[gs].rect));
       for (const [x, y, w, h] of boxes) ctx.drawImage(pics[it.paint], x, y, w, h, x, y, w, h);
+    }
+    const want = (curLook || null)?.skin?.color;
+    if (want) {                                      // skin colour: recolour only the bare-skin pixels (skinTint)
+      const sk = await skinInfo(body, pics.skin);
+      if (v !== version) return;
+      const im = ctx.getImageData(0, 0, S, S);
+      if (tintSkin(im.data, sk.data, sk.tone, want)) ctx.putImageData(im, 0, 0);
     }
     tex.needsUpdate = true;
     for (const [k, m] of Object.entries(geosets)) m.visible = on.has(k) && !off.has(k);

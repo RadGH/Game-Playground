@@ -123,7 +123,7 @@ export function open(app, opts = {}) {
         const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
         if (ptrs.size === 2 && pinch) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); const r = vp.getBoundingClientRect(); zoomAt(d / (pinch.d || d), (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch.d = d; return; }
         moved += Math.abs(dx) + Math.abs(dy);
-        if (moved > 4) { vp.setPointerCapture?.(e.pointerId); view.x += dx; view.y += dy; win.data.apply(); }
+        if (moved > 4) { try { vp.setPointerCapture?.(e.pointerId); } catch { /* the pointer already lifted */ } view.x += dx; view.y += dy; win.data.apply(); }
       });
       const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; };
       vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);

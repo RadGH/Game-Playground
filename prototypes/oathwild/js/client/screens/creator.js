@@ -40,7 +40,7 @@ export function createPreview(canvas, { quality = 'medium' } = {}) {
     camera.aspect = w / h; camera.updateProjectionMatrix();
   }
   const ro = new ResizeObserver(resize); ro.observe(canvas);
-  canvas.addEventListener('pointerdown', e => { st.drag = { x: e.clientX, id: e.pointerId }; st.spin = false; canvas.setPointerCapture?.(e.pointerId); });
+  canvas.addEventListener('pointerdown', e => { st.drag = { x: e.clientX, id: e.pointerId }; st.spin = false; try { canvas.setPointerCapture?.(e.pointerId); } catch { /* the finger already lifted */ } });
   canvas.addEventListener('pointermove', e => { if (st.drag && st.drag.id === e.pointerId) { st.yaw += (e.clientX - st.drag.x) * 0.012; st.drag.x = e.clientX; } });
   const end = e => { if (st.drag?.id === e.pointerId) st.drag = null; };
   canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);

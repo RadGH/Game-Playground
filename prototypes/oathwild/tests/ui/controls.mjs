@@ -17,7 +17,7 @@ await page.addInitScript(() => {
   window.__pad = pad; window.__padOn = false;
   navigator.getGamepads = () => (window.__padOn ? [pad] : []);
 });
-const pad = (fn) => page.evaluate(fn);
+const pad = (fn, arg) => page.evaluate(fn, arg);
 const results = [];
 const check = (name, ok, detail = '') => { results.push([ok, name, detail]); console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); };
 const me = () => page.evaluate(() => window.gameEye.state().me);

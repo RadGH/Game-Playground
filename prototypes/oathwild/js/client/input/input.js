@@ -52,9 +52,12 @@ export function createInput({ canvas, bindings, blocked = () => false }) {
     takeWheel() { const w = wheel; wheel = 0; return w; },
     lock() {
       if (I.locked || matchMedia('(pointer: coarse)').matches) return;
+      // A browser driven by a test (Playwright, game-eye) only PRETENDS to lock: a real pointer lock in headless Chrome
+      // leaks ~30 MB a second until the machine runs out of memory (2026-11-24 — it took down the tmux session).
+      if (navigator.webdriver) { I.locked = true; lockAt = performance.now(); return; }
       try { const r = canvas.requestPointerLock({ unadjustedMovement: true }); r?.catch?.(() => canvas.requestPointerLock()); } catch { try { canvas.requestPointerLock(); } catch { /* not allowed */ } }
     },
-    unlock() { if (document.pointerLockElement) document.exitPointerLock(); },
+    unlock() { if (document.pointerLockElement) document.exitPointerLock(); else if (navigator.webdriver) I.locked = false; },
     /** Read the controller once per frame (also the right stick into `look`). */
     poll(dt) {
       const pad = [...(navigator.getGamepads?.() || [])].find(p => p && p.connected) || null;

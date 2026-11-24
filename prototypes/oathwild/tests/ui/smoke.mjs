@@ -44,10 +44,12 @@ try {
   }
   await page.waitForTimeout(600);
   const b = await page.evaluate(() => window.gameEye.state().me);
-  log(`moved ${Math.hypot(b.x - a.x, b.z - a.z).toFixed(2)} m`);
+  const moved = Math.hypot(b.x - a.x, b.z - a.z); log(`moved ${moved.toFixed(2)} m`);
+  if (moved < 1) errors.push('the hero did not walk (' + moved.toFixed(2) + ' m)');
   await shot('6-walked');
   await page.evaluate(() => window.app.openWindow('bag')); await page.waitForTimeout(1200); await shot('7-bag');
   log('done');
-} catch (e) { console.log('FAILED', e.message); await shot('fail'); }
+} catch (e) { console.log('FAILED', e.message); errors.push('FAILED ' + e.message); await shot('fail').catch(() => {}); }
 console.log('console errors:', errors.length); for (const e of errors.slice(0, 15)) console.log('  ', e.slice(0, 300));
 await browser.close();
+process.exit(errors.length ? 1 : 0);

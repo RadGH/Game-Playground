@@ -23,6 +23,8 @@ export function createTouch(app, input, play) {
   const fingers = new Map();
   const T = input.touch;
   let stickId = null, sx = 0, sy = 0;
+  // capture throws when the pointer is already gone (a finger lifted between events): the stick still works without it
+  const capture = (el, e) => { try { el.setPointerCapture?.(e.pointerId); } catch { /* no capture */ } };
   const R = 56;
   function clearStale(e) {
     // iOS can skip pointerup: a primary pointerdown means every other finger is gone
@@ -31,7 +33,7 @@ export function createTouch(app, input, play) {
   function endStick() { stickId = null; T.move.x = T.move.y = 0; knob.style.transform = ''; }
   stick.addEventListener('pointerdown', e => {
     clearStale(e);
-    e.preventDefault(); stick.setPointerCapture?.(e.pointerId);
+    e.preventDefault(); capture(stick, e);
     const r = stick.getBoundingClientRect(); stickId = e.pointerId; sx = r.left + r.width / 2; sy = r.top + r.height / 2;
     move(e);
   });
@@ -47,7 +49,7 @@ export function createTouch(app, input, play) {
   const look = root.querySelector('[data-look]');
   look.addEventListener('pointerdown', e => {
     clearStale(e);
-    look.setPointerCapture?.(e.pointerId);
+    capture(look, e);
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 });
   });
   look.addEventListener('pointermove', e => {

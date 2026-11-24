@@ -68,7 +68,7 @@ export default {
     win('play-menu', '.ow-menu', { where: 'play' }),
     // the input picks a WORN item (the walker's bag itself is empty): its card opens — a real change to judge against the
     // world swaying behind the window
-    win('bag', '.win-bag .bag-slot', {}, async (page, ctx) => { await click(page, '.win-bag .bag-slot:not(.is-empty)', ctx); await page.waitForTimeout(400); }),
+    win('bag', '.win-bag .bag-slot', {}, async (page, ctx) => { await click(page, '.win-bag .bag-slot:not(.is-empty)', ctx); await page.waitForTimeout(1200); }),   // the card + tooltip fade in: let them finish before the walker's 'idle' look
     win('sheet', '.win-sheet .sheet-attr'),
     win('levelup', '.win-levelup'),
     win('classes', '.win-classes .cls-node', {}, async (page, ctx) => { await click(page, '.win-classes .cls-node', ctx); await page.waitForTimeout(400); }),

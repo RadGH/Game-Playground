@@ -119,27 +119,33 @@ neutral, opens the hands, and brings the upper arms in.
 | `data/props.json` | props: look, how they attach |
 | `data/shapes.json` | body reshaping knobs |
 | `models/` | `male.glb`, `female.glb` (+ `_asis` originals for the comparison), `anims.glb`, `<body>/<outfit>.webp`, `props/` |
+| `models/<body>_face.json`, `models/<body>/face.webp` | face layer data (round 4, `tools/blender/tb_face.py`): eyeballs (centre, radius, forward, lid lines, socket opening) in the Head bone's frame + face landmarks in the face texture (u right = character's left, v DOWN) and in the Head frame; the clean painted face (no brows/beard/eyes) in the `face_layer` mesh's own layout |
+| `tools/blender/tb_face.py` | builds `face_layer` (copy of the face, ear to ear, eye openings left open, same bone weights, 0.4 mm out, own longitude/latitude layout) into `build/<body>_fit.blend`, measures the eyes + landmarks; `TB_FACE_SHOTS=1` renders them as balls → `shots/<body>_face_*.png` |
+| `tools/head_clean.py` | bald, clean-shaven, browless head box in every body painting (from the Codex bald repaint `paint.mjs <body> head`, eyes and leftovers filled), and `models/<body>/face.webp`; `--debug` shows what it replaced |
 | `ref/` | clay sheets and Codex paintings (`job-*` folders are ignored by git) |
 | `tools/` | the pipeline (below) |
 | `assets/quaternius/` | the CC0 Universal Base Characters (free Standard pack: Superhero male + female) |
-| `tests/qa-props.mjs` | close-ups of every attached item per slot per body (part of `tools/qa.sh`) |
-| `tests/data.test.js`, `tests/tabard.spec.js` | data rules; page tests (slot repaints only its boxes, robe/cuffs, props, tabs, phone) |
-
 | `js/hair.js`, `data/hair.json` | the hair layer: `createHair(ctx)` → `{ set({id, color} \| null), setHead(headItemId \| null), update(dt), settle(), stats(), dispose(), id, styles, ready }`; the 25 styles (+ aliases for the other Chibi ids) |
 | `js/hair-paint.js` | the shared hair picture, painted in code (cap strands, locks, wavy lock, tuft, braid, loc, curls, stubble, curl fringe, leather tie) |
 | `js/cloth.js` | `Verlet` (fixed 1/120 s steps, teleport reset), `bodyColliders()` (capsules fitted per body), `createCloth({ holder, bodyMesh, bones, opts })` → `{ update(dt), reset(), dispose() }` |
 | `tests/qa-hair.mjs` | hair sheets (`shots/qa/hair_<body>.png`), hair through headwear (`build/qa_hair_hats.json`), hair + cloth stability (`build/qa_hair_physics.json`) — part of `tools/qa.sh` |
+| `tests/qa-props.mjs` | close-ups of every attached item per slot per body (part of `tools/qa.sh`) |
+| `tests/data.test.js`, `tests/tabard.spec.js` | data rules; page tests (slot repaints only its boxes, robe/cuffs, props, tabs, phone) |
+
 ## Rebuild
 
 ```
 B=~/opt/blender/blender; cd avatar-3d/tabard/tools/blender
 for b in male female; do $B -b --python tb_body.py -- $b; $B -b --python tb_uv.py -- $b; $B -b --python tb_geo.py -- $b; $B -b --python tb_sheet.py -- $b; (cd ../.. && python3 tools/sheet.py $b); done
 node ../paint.mjs male skin; node ../paint.mjs male cloth   # … each body × skin, cloth, leather, plate (skin first)
-for b in male female; do for o in skin cloth leather plate; do $B -b --python tb_bake.py -- $b $o; done; $B -b --python tb_export.py -- $b; done
+node ../paint.mjs male head; node ../paint.mjs female head   # the skin painting made bald + clean-shaven (head_clean.py)
+for b in male female; do $B -b --python tb_face.py -- $b; for o in skin cloth leather plate mail sage head clay; do $B -b --python tb_bake.py -- $b $o; done; (cd ../.. && python3 tools/head_clean.py $b); $B -b --python tb_export.py -- $b; done
 $B -b --python tb_export.py -- anims; (cd ../.. && python3 tools/publish.py)
 for p in $(python3 -c "import json; print(' '.join(json.load(open('../../data/props.json'))['props']))"); do $B -b --python tb_prop.py -- build $p; (cd ../.. && python3 tools/sheet.py prop_$p); node ../paint.mjs prop $p; $B -b --python tb_prop.py -- bake $p; done
 $B -b --python tb_prop.py -- sockets
 ```
+Day to day after the paintings exist: `tools/rebuild-body.sh male female` (`UV=1` after a texture layout change)
+does geo → fit → face layer → align + bake every painting (+ `head`, `clay`) → head_clean → export → sockets → publish.
 Check renders: `tb_regions_look.py <body>` (boxes coloured on the body), `tb_look.py <body> <outfit>` (TB_GEO=robe,…),
 `python3 tools/uv_picture.py <body>` (texture layout). Page shots: `node tests/shoot.mjs "<query>" out.png [w h wait]`.
 

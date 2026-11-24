@@ -130,6 +130,28 @@ test('body files carry the skeleton and every swap-in piece', () => {
   }
 });
 
+test('face layer: its own mesh in each body file, a clean face texture and the face data (tools/blender/tb_face.py)', () => {
+  const need = ['eye_l', 'eye_r', 'eye_inner_l', 'eye_outer_r', 'lid_upper_l', 'lid_lower_r', 'brow_inner_l', 'brow_peak_r',
+    'brow_outer_l', 'nose_tip', 'nostril_l', 'mouth_corner_l', 'mouth_corner_r', 'lip_upper', 'lip_lower', 'chin', 'jaw_l',
+    'sideburn_top_r', 'temple_l', 'hairline', 'cheekbone_r'];
+  for (const b of BODIES) {
+    const g = glbJson(join(T, 'models', b + '.glb'));
+    assert.ok(g.nodes.some(n => n.name === 'face_layer'), `${b}: no face_layer mesh`);
+    assert.ok(existsSync(join(T, 'models', b, 'face.webp')), `${b}: no models/${b}/face.webp`);
+    const F = J(`models/${b}_face.json`);
+    for (const s of ['l', 'r']) {
+      const e = F.eyes[s];
+      assert.equal(e.centre.length, 3); assert.ok(e.radius > 0.01 && e.radius < 0.03, `${b}: eye radius`);
+      assert.ok(e.lid_upper.length >= 5 && e.lid_lower.length >= 5 && e.opening.length >= 8, `${b}: lid lines`);
+    }
+    // left eye on the character's left: in the face texture, to the right of the nose
+    assert.ok(F.uv.eye_l[0] > F.uv.nose_tip[0] && F.uv.eye_r[0] < F.uv.nose_tip[0], `${b}: eyes swapped in uv`);
+    assert.ok(F.uv.eye_l[1] < F.uv.nose_tip[1] && F.uv.nose_tip[1] < F.uv.mouth[1] && F.uv.mouth[1] < F.uv.chin[1], `${b}: v must run down`);
+    for (const k of need) assert.ok(F.uv[k] && F.head[k], `${b}: landmark ${k}`);
+    for (const v of Object.values(F.uv)) for (const p of (Array.isArray(v[0]) ? v : [v])) assert.ok(p.every(x => x >= 0 && x <= 1), `${b}: uv outside 0..1`);
+  }
+});
+
 test('every prop has a model and a place on both bodies', () => {
   const socks = J('models/props/sockets.json');
   for (const [id, p] of Object.entries(P)) {

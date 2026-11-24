@@ -14,7 +14,8 @@ model each, no custom gear. Keep this file current whenever a step changes (it i
 `tb_body.py` (reshape, smooth, decimate; knobs in `data/shapes.json`) → `tb_uv.py` (joint cuts, one texture box per
 body part, `data/regions.json`) → `tb_geo.py` (swap-in pieces: robe, cuffs; knobs at the top of the file) →
 `tb_fit.py` (size changes AFTER painting: moves points only, keeps triangles and texture layout, so the paintings
-still fit — `shapes.json <body>.fit`).
+still fit — `shapes.json <body>.fit`) → `tb_face.py` (the `face_layer` mesh over the face with its own texture layout,
+eyeball places + face landmarks → `models/<body>_face.json`; `TB_FACE_SHOTS=1` draws them as balls to check).
 
 ## 2. Paint (Codex)
 `tb_sheet.py` + `tools/sheet.py` clay sheet → `node tools/paint.mjs <body> <outfit>` (skin first; outfits edit the
@@ -106,7 +107,6 @@ Options per item (round 4, 2026-11-23):
   string on +X and unturned the string faced away from the archer.
 - **`only`** — the named parts of a prop (tabard flaps). **`attach`** may be a list of props (the full tabard).
 
-## 3. Bake + export
 ### 2d. Hair + cloth (round 4, 2026-11-23) — code, no Blender
 **Hair** (`js/hair.js`, `data/hair.json`): a style is a list of pieces in head angles — θ from straight up (0 crown,
 90 ear height), φ round from the face (0) toward the character's left (+90) to the back (±180); lengths in metres on
@@ -149,8 +149,11 @@ the hang version showed none — so the flaps stay on hang. Without `oneSided` t
 To retry: set `place.cloth` on `tabard_flaps_*` with those options and run the flap probe (front flap, run / attack /
 walk / sprint, both bodies) before switching.
 
-`tools/rebuild-body.sh <body…>` = swap-in pieces → fit → align + bake every painted outfit → export → prop places →
-publish textures (≈1 min for both bodies; `SKIP_BAKE=1` for a mesh-only try). Props: `tb_prop.py bake <id>`, then
+## 3. Bake + export
+`tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
+bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in
+every painting + `models/<body>/face.webp`) → export → prop places → publish textures (≈5 min for both bodies;
+`SKIP_BAKE=1` for a mesh-only try; `UV=1` re-runs the texture layout first). Props: `tb_prop.py bake <id>`, then
 `tb_prop.py sockets`. The bake treats the pre-fit hands as blockers (the painter drew them bigger).
 
 ## 4. QA — `tools/qa.sh` (≈6 min, dev server 8401 must be up). NEVER skip; `npm run test:unit` fails without it.
@@ -199,6 +202,32 @@ Each entry: the symptom the owner saw → the cause → the rule → the check t
   repaint that shifts the skin tone breaks this test). Scale relative to the tone the skin was PAINTED in
   (`PAINTED_SKIN` = the games' 'Warm'), never a tone measured from one body part: measuring the torso turned faces a
   pale green, and splitting light from colour blew fair skin to white. Check: look.mjs shots of fair / warm / deep.
+- **Streaks on the shoulder tops** (the woman's left shoulder) → two causes. (1) The torso box is unrolled round the
+  spine like a tube, so the nearly flat shoulder tops got only a thin band of texture rows: whatever paint landed
+  there was stretched outward into streaks. (2) The decimated body is lumpy, so next-door points faced 60° apart and
+  the "best view" flipped point to point, interleaving two slightly misaligned paintings. Rule: a wrapped box must
+  give a flat top rows for its real width (`tb_uv.py` `LIFT`: going out along the shoulder top moves down the box);
+  the bake judges facing on neighbourhood-averaged normals (`smooth_normals=6`) and paints spots every view sees
+  edge-on (best facing < 0.4) from their well-seen neighbours (`grazing`). Check: look.mjs close-up from above each
+  shoulder; `TB_DEBUG_FILL=1 tb_bake.py` paints the neighbour-filled spots magenta to see where they are.
+- **A second eyebrow/eye smeared at the temple; eyes were holes with a picture over them** → the side views painted
+  the brow and eye where the side camera saw them, and the bake blended that with the front view at the temple; the
+  body has eye sockets but no eyeballs. Rule: the body painting's head is plain skin (bald, clean-shaven, no brows,
+  no painted eyes — `tools/head_clean.py`, from the Codex bald repaint `paint.mjs <body> head`); eyes, brows, beards
+  are drawn on the separate face layer (`face_layer` mesh, `models/<body>/face.webp`, `js/face.js`) and the eyeballs
+  are 3D, placed from `models/<body>_face.json` (measured from the original modelled eyes, grown with the head).
+  Check: `TB_FACE_SHOTS=1 tb_face.py <body>` → `shots/<body>_face_*.png` (landmarks as balls; eyeballs white in the
+  sockets); `head_clean.py <body> --debug` → `build/<body>_head_clean_debug.png` (replaced = magenta, kept = green).
+- **Filling a big area by blurring at a few sizes left rings and smears** → each blur size took over at a different
+  distance. Rule: fill holes with a smooth membrane solved coarse to fine (`head_clean.py membrane`), and for large
+  areas (a whole scalp) prefer a painter's repaint over any fill. Check: look at the head box picture, not only the 3D.
+- **The robe started at the waist as a ledge you could see into** → its top ring stood 1.6 cm off the body and was
+  open. Rule: a skirt-like piece starts INSIDE the body (a tuck ring 3.5 cm higher, 8 mm in) and its top takes the
+  body's own bone weights (nearest body points), handing over to the leg weights over 3 cm; the cone below keeps its
+  1.6 cm room for the legs and only the top ring comes in to 1 cm. Check: look.mjs at the
+  hips (front, side, walking) + qa-poke.
+- **A new mesh in the body file was taken for the body** (qa-poke's "every skinned mesh that is not `geo_`") → name
+  the body explicitly (`o.name === 'Body'`) wherever code picks it; tabard.js gives `face_layer` its own material.
 - **Staffs and two-handers lay along the upper arm** (owner 2026-11-23) → one grip rule for every right-hand weapon:
   the prop leans back up the arm by `tilt` (18° fal, 65° for the oak staff) so a hanging arm points it up — fine for
   a 70 cm sword, but a 1.7 m shaft then runs along the arm past the shoulder. Rule: long weapons are held at a right
@@ -243,13 +272,6 @@ Each entry: the symptom the owner saw → the cause → the rule → the check t
     rim (`K.below`), the hat's grid errs inward (nearest of 4 corners, coverage grown 10°), swinging points collide
     with the hat's inside each step with room for their width, a rim lying on the skin pushes hair under the skin
     (hidden), and a tie is never half-tucked. Check: `qa-hair` hats (both bodies, every under-item × style).
-  - *Tails stretched 40% when spun* → 3 solver passes for a 9-point chain. Rule: 6 passes for hair (cheap: few
-    points); collide once per step, not per pass (6× cheaper, same look). Check: `qa-hair` physics reach.
-  - *Strand tips looked like a comb* → single strands ending at random lengths. Rule: clumps of strands gather into a
-    point at their own length (`hair-paint.js paintStrands`). Check: the long curtain's hem in the hair sheet.
-  - *A bob / bangs flared out like a bell* → curtains hung straight down from the widest point of the head. Rule:
-    short curtains hug the head (`hang` 0.5, `flare` < 0) and straight-cut bangs are one `fringe` curtain, not
-    separate pointed locks (those read as tentacles).
   - *Under a wide brim the tails were pulled up into the head* → seen from inside the skull, hair hanging BELOW a
     brim is also "behind" it. Rule: a tail / curtain / bun under a hat STARTS below the last angle where the hat is
     within 3 cm of the scalp, by its own half-width more (never below the base of the skull, 140°); tucking then
@@ -259,7 +281,25 @@ Each entry: the symptom the owner saw → the cause → the rule → the check t
     function with optional arguments straight to map/forEach; wrap it (`p => press(p)`).
   - *A thick ponytail's tie still reached into the rim* → roots placed at the rim line ignored their width. Rule:
     roots and buns start half their width further down (`K.below(…, half)`).
+  - *Tails stretched 40% when spun* → 3 solver passes for a 9-point chain. Rule: 6 passes for hair (cheap: few
+    points); collide once per step, not per pass (6× cheaper, same look). Check: `qa-hair` physics reach.
+  - *Strand tips looked like a comb* → single strands ending at random lengths. Rule: clumps of strands gather into a
+    point at their own length (`hair-paint.js paintStrands`). Check: the long curtain's hem in the hair sheet.
+  - *A bob / bangs flared out like a bell* → curtains hung straight down from the widest point of the head. Rule:
+    short curtains hug the head (`hang` 0.5, `flare` < 0) and straight-cut bangs are one `fringe` curtain, not
+    separate pointed locks (those read as tentacles).
   - *A cloth flap in front of a running thigh ended up behind it* → the leg pushes points out along the SHORTEST way;
     a thigh that moves past a point's middle pushes it out the back. Rule: a sheet in front of a limb collides
     one-sided (`oneSided`: inside or in the shadow behind = back out to the front). Check: the flap probe above; the
     flaps stay on hang until sprint is clean too.
+- **A texture-layout change moved the poke-through numbers with no change in shape** → qa-poke counted every copy the
+  file makes of a point along texture seams, so a new layout changed the share. Rule: checks count each body point
+  once (by position), and a piece's deliberately hidden part (the robe's tucked top) is left out of its shell. The
+  robe ceilings were re-based on the new counting (old robe: run 19.7 / attack 16.9 / walk 4.6 %, man). Check: when a
+  number moves, measure the previous model file with today's check before calling it better or worse.
+- **A skin-coloured patch on the shoulder tops of mail and robes** → the head box (always painted from the bare skin:
+  no armour slot owns it) reached down past the neck onto the shoulder slope, because the neck's cut plane tilts
+  forward. Rule: below the Head bone only points within the neck's own width are "head" (`tb_uv.py` `NECK_R`, with
+  clean upright cuts there), and the lower half of the neck's FRONT belongs to the chest box (collars and coifs paint
+  it; a horizontal cut at mid-neck); a box no slot paints must hold only skin that every outfit really shows. Check: `tb_regions_look.py <body>` and a look.mjs
+  close-up of the collar in mail and a robe.

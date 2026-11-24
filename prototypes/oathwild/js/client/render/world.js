@@ -2,13 +2,17 @@
 // fields come from ground.js (grass tufts: grass.js), bridge decks at their deck height, props from data/placements.json, trees and decor from js/world/scatter.js.
 // Everything is cut into 128 m tiles so the camera only draws what is near (fog hides the edge).
 //
-// Art: data/art.json. A "ready" scenery piece loads its GLB (avatar-3d/fal models); a "placeholder" is drawn as the
-// shape art.json gives (box / cylinder / cone / house / rock / tree) at its real size and colour.
+// Art: data/art.json. A "ready" scenery piece loads its GLB (avatar-3d/fal models); a "kit" piece is built from unit
+// shapes by kit-props.js (the playground's set-piece + building kits, and Oathwild's own pieces in the same style) and
+// instanced by kit-draw.js (placed things: one InstancedMesh per shape per tile; trees / rocks / bushes: one baked mesh
+// per kind). Only an id with neither falls back to the plain shape below.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createGround, GROUND_CFG } from './ground.js';
 import { createGrass } from './grass.js';
+import { kitModel } from './kit-props.js';
+import { createKitDraw } from './kit-draw.js';
 
 const TILE = 128;
 const ROOT = new URL('../../../../../', import.meta.url);     // the playground folder
@@ -87,22 +91,30 @@ export function createWorldView(view, { T, placements, art, scattered, book, qua
     return m;
   }
   const pending = [];
+  const kit = createKitDraw({ root, tileGroup, tileKey: tileOf });
+  const seedAt = (x, z) => ((Math.floor(x * 7.31) * 73856093) ^ (Math.floor(z * 5.17) * 19349663)) >>> 0;
+  /** A kit model for an art row (null when the row has a GLB or no kit). Same spot, same seed, same model. */
+  const kitFor = (a, seed) => (a && a.status !== 'ready' ? kitModel(a.id, { seed, size: a.size || a.placeholder?.size }) : null);
   function place(id, x, z, y, facing = 0, { scale = 1, name = '' } = {}) {
     const a = artById.get(id);
     const holder = new THREE.Group();
-    holder.position.set(x, y ?? T.heightAt(x, z), z);
+    const gy = y ?? T.heightAt(x, z);
+    holder.position.set(x, gy, z);
     holder.rotation.y = facing || 0;
     holder.name = name || id;
     tileGroup(x, z).add(holder);
-    if (!a) { holder.add(placeholderMesh({ placeholder: { shape: 'box', size: [1, 1, 1], colour: '#8a7a64' } })); return holder; }
-    if (a.status === 'ready' && a.file) {
+    if (a?.status === 'ready' && a.file) {
       pending.push(glb(a.file).then(g => {
         const m = g.scene.clone(true);
         m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material?.map) o.material.map.colorSpace = THREE.SRGBColorSpace; } });
         m.scale.setScalar(scale);
         holder.add(m);
       }).catch(() => holder.add(placeholderMesh({ ...a, placeholder: { shape: 'box', size: a.size || [2, 2, 2], colour: '#8a7a64' } }))));
-    } else holder.add(placeholderMesh(a));
+      return holder;
+    }
+    const km = kitFor(a, seedAt(x, z) % 997 + 1);
+    if (km) { kit.place(km, x, gy, z, facing || 0); holder.userData.kit = a.id; return holder; }   // the holder stays as the named spot
+    holder.add(placeholderMesh(a || { placeholder: { shape: 'box', size: [1, 1, 1], colour: '#8a7a64' } }));
     if (scale !== 1 && holder.children[0]) holder.children[0].scale.multiplyScalar(scale);
     return holder;
   }
@@ -117,6 +129,7 @@ export function createWorldView(view, { T, placements, art, scattered, book, qua
     const h = o.art ? place(o.art, o.at[0], o.at[1], o.y, o.facing || 0, { name: o.name }) : (() => { const g = new THREE.Group(); g.position.set(o.at[0], o.y ?? T.heightAt(o.at[0], o.at[1]), o.at[1]); g.add(placeholderMesh({ placeholder: { ...(o.fallback || { shape: 'box', size: [1, 1, 1], colour: '#b08d3c' }) } })); tileGroup(o.at[0], o.at[1]).add(g); return g; })();
     objectMeshes.set(o.id, h);
   }
+  kit.build();
 
   // ---------------------------------------------------------------- trees and decor (instanced per art id and tile)
   const Q = { low: [0.55, 0.4], medium: [0.85, 0.75], high: [1, 1] }[quality] || [0.85, 0.75];
@@ -140,27 +153,31 @@ export function createWorldView(view, { T, placements, art, scattered, book, qua
   }
   const vcMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const geoCache = new Map();
-  function instGeo(id) {
-    if (geoCache.has(id)) return geoCache.get(id);
+  const VARIANTS = 3;       // each tree / rock / bush kind is baked three ways (lean, crown, which stones), picked by spot
+  function instGeo(id, v = 0) {
+    const key = id + '#' + v;
+    if (geoCache.has(key)) return geoCache.get(key);
     const a = artById.get(id) || { id, placeholder: { shape: 'rock', size: [1, 1, 1], colour: '#7a7a6a' } };
     let geo;
-    if (a.kind === 'tree' || a.placeholder?.shape === 'tree') geo = treeGeometry(a);
+    const km = kitFor(a, v + 1);
+    if (km) geo = kit.bake(km);
+    else if (a.kind === 'tree' || a.placeholder?.shape === 'tree') geo = treeGeometry(a);
     else { geo = shapeGeometry(a.placeholder || { shape: 'rock', size: a.size || [1, 1, 1], colour: '#7a7a6a' }); if (geo.index) geo = geo.toNonIndexed(); const c = new THREE.Color(a.placeholder?.colour || '#7a7a6a'); const n = geo.attributes.position.count; const cols = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const t = c.clone().offsetHSL(0, 0, (hash(i, 7) - 0.5) * 0.08); cols.set([t.r, t.g, t.b], i * 3); } geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); }
-    geoCache.set(id, geo);
+    geoCache.set(key, geo);
     return geo;
   }
   function instance(list, keep) {
     const groups = new Map();
-    list.forEach((t, n) => { if (!keep(n)) return; const k = `${tileOf(t.x, t.z)}|${t.art}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); });
+    list.forEach((t, n) => { if (!keep(n)) return; const v = Math.floor(hash(t.x * 0.37, t.z * 0.41) * VARIANTS) % VARIANTS; const k = `${tileOf(t.x, t.z)}|${t.art}|${v}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); });
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     for (const [k, items] of groups) {
-      const art = k.split('|')[1];
-      const mesh = new THREE.InstancedMesh(instGeo(art), vcMat, items.length);
+      const [tk, art, v] = k.split('|');
+      const mesh = new THREE.InstancedMesh(instGeo(art, Number(v)), vcMat, items.length);
       items.forEach((t, i) => { q.setFromAxisAngle(up, t.rot || 0); s.setScalar(t.scale || 1); p.set(t.x, (t.y ?? T.heightAt(t.x, t.z)) - 0.1, t.z); m4.compose(p, q, s); mesh.setMatrixAt(i, m4); });
       mesh.castShadow = artById.get(art)?.kind === 'tree'; mesh.receiveShadow = true;
       mesh.computeBoundingSphere();
       mesh.name = 'scatter ' + art;
-      const [i, j] = k.split('|')[0].split(',').map(Number);
+      const [i, j] = tk.split(',').map(Number);
       tileGroup((i + 0.5) * TILE, (j + 0.5) * TILE).add(mesh);
     }
   }
@@ -170,9 +187,10 @@ export function createWorldView(view, { T, placements, art, scattered, book, qua
   // ---------------------------------------------------------------- per frame
   let wt = 0;
   return {
-    root, tiles, chestMeshes, objectMeshes, shrineMarks, ground, grass, ready: () => Promise.allSettled([...pending, ground.ready]),
+    root, tiles, chestMeshes, objectMeshes, shrineMarks, ground, grass, kitStats: kit.stats, ready: () => Promise.allSettled([...pending, ground.ready]),
     update(dt, at) {
       wt += dt;
+      kit.update(dt, wt);
       ground.update(dt, at);
       grass.update(view.camera.position);
       const far = (view.camera.far || 300) + TILE * 0.75;

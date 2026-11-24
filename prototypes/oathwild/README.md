@@ -1,9 +1,9 @@
 # Oathwild
 
-**Status:** round 1 in progress: rules core (classes, levelling, spells, auras, combat sim, loot, tooltips, world state) and world content (map of both regions, placements, 23 quests, 34 people, quest engine — `docs/WORLD.md`) built and tested; client, server and art are being built by other helpers.
-**Play:** nothing to play yet — the rules run in tests and the tuning tool (`node prototypes/oathwild/tools/sim-levels.mjs --fight`).
-**Next:** the server wraps `js/rules/combat.js` at 20 Hz; the client draws `describe.js` tooltips, the class tree, loot windows and spell aiming; the server feeds combat events to `js/world/quests.js` and spawns camps with `js/world/encounters.js`; the client builds the ground from `js/world/terrain.js` (`docs/WORLD.md` "The code").
-**Parked:** Smithing / Alchemy benches and the Tinker class (later round); Chronomancer, Oracle, Dragon Knight, Starcaller (trees written, past round 1's cap or waiting on sim rules); charm/turn spells (Beguile, Grand Enthrallment); Farhold's resource / afterimage / "consumes" spell rules (dropped from reused rows until the sim runs them).
+**Status:** round 1 playable on the LAN: world server (shared saved worlds, ≤ 10 players, create/join by code) + the 3D client (title, character select, Tabard creator, world list, the world with over-the-shoulder aim, spells with ground indicators, loot windows, inventory, sheet, level-up, class trees, talents, spellbook, quests, map, people, shops, shrines, menus). Not yet played by a person; not published (the lead publishes).
+**Play:** LAN dev http://192.168.1.34:8401/prototypes/oathwild/ (start the world server first: `tools/game-servers.sh start oathwild-dev`; https for controllers: https://192.168.1.34:8441/prototypes/oathwild/). Stable 8400/8442 pairs with the `oathwild` unit (8660/8662) after publish-stable.
+**Next:** a person plays it; tune feel (`?tune`); item pictures drawn from the worn models (rule 20); buff/debuff visuals on bodies with the Spell Kit's aura phase; real horse/boss models as the art budget allows.
+**Parked:** Smithing / Alchemy benches and the Tinker class (later round); Chronomancer, Oracle, Dragon Knight, Starcaller; charm/turn spells; Farhold's resource / afterimage / "consumes" spell rules; playing offline without the world server; chat box (the server relays chat, no UI yet).
 
 A third-person open-world fantasy RPG for 1–10 players in one shared, saved world. The heart of it is levelling:
 every level you pick a class (27 to choose from, unlimited per character), each class is a mastery tree of spells,
@@ -47,6 +47,20 @@ Radley Sustaire.
 Data lives in `data/*.json` (each file's `_doc` says who reads it). `data/art.json` and `data/spell-visuals.json`
 belong to the art and spell-visual helpers.
 
+## Server and client (round 1, 2026-11-23)
+
+| Part | What it is |
+|---|---|
+| `server/main.mjs` | Node + ws world server: dev 8661 (wss 8663), stable 8660 (wss 8662), `/status`, admin feed; saves in `saves/<dev|stable>/` (JSON, gitignored) |
+| `server/hub.js` | Hello (device id or games.radgh.com account ticket → profile), characters, world list, create/join by code, reconnect keeps your hero 90 s, empty worlds saved and put away |
+| `server/world.js` | One world: the 20 Hz combat sim, the ground check, camps + roam packs, quests, loot per player, talk, level-up, gear, shops, shrines, travel, respawn; per-player snapshots (units within 95 m) |
+| `js/net/protocol.js` | The wire: message checks, rate limits, button bits |
+| `js/game/ground.js`, `gear.js` | Shared by server and browser: where a body may stand (prediction uses the same check); equip rules, prices, gear → Tabard pieces |
+| `js/client/` | `main.js` (the app contract), `screens/` (title, chars, creator, worlds, play), `play/` (camera + aim, prediction, HUD, minimap, touch), `render/` (view, world, actors, fx + Spell Kit), `ui/` (window kit, the ONE tooltip renderer `tip.js`, every window), `input/` (one binding table, keyboard/mouse/pad/touch, padnav) |
+| `ops/` | `oathwild` / `oathwild-dev` user units (linked, never enabled: `tools/game-servers.sh start oathwild-dev`) |
+
+Controls (rebind in Settings → Controls): WASD move, mouse look (click the world), left click attack, right click block, F power attack, Space dodge, Shift sprint, X sneak, R horse, E talk/loot/use/revive (hold), 1–8 spells (ground spells: hold to aim, release to cast), Tab target, B bag, C character, N level up, L classes, T talents, P spellbook, J quests, M map, Esc menu. Controller: left stick move, right stick look, RT attack, LT block, A dodge, X use, Y power, B sneak, LB/RB + A/B/X/Y spells, Start menu, d-pad up horse. Phone: stick + drag to look, Attack/Dodge/Block/Use/Run buttons, tap a ground spell then tap the ground.
+
 ## Tests and tools
 
 - `node --test prototypes/oathwild/tests/rules/*.test.mjs` — 145 tests: purity, drift guard (pins every borrowed
@@ -55,6 +69,8 @@ belong to the art and spell-visual helpers.
   fight), co-op camp clear, death/revive, forms, summons, taunt, sneak, leash, horse, same seed = same fight.
 - `node --test prototypes/oathwild/tests/world/*.test.mjs` — 35 tests: the map, placements, the quest engine and a
   campaign bot that plays all 23 quests from level 1 to 10 alone (warrior, cleric) and as a group of three.
+- `node --test prototypes/oathwild/tests/net/*.test.mjs` — the server: join, move, water stops you, sprint, fights, individual loot, spells, quest sharing, a whole quest with per-player rewards, level-up, gear, save/load, reconnect, protocol; and a 3-player co-op test through the real server process.
+- Browser (one at a time, needs oathwild-dev): `node prototypes/oathwild/tests/ui/smoke.mjs [--phone]` (title → hero → world → walk), `tests/ui/controls.mjs` (keys, mouse, mocked controller change the game), `node tools/walk-screens.mjs oathwild` (every screen, desktop + phone, `tests/walk.mjs`).
 - `node prototypes/oathwild/tools/map-preview.mjs [--text]` — draws `docs/map-overview.png`; `tools/place-world.mjs
   --write` rebuilds `data/placements.json` from its layout.
 - `node prototypes/oathwild/tools/sim-levels.mjs [--fight] [--class paladin | --plan warrior,cleric,… | --all]` —

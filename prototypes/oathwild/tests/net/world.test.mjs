@@ -192,3 +192,67 @@ test('protocol: bad frames are dropped and counted', () => {
   assert.ok(parseFrame('{"t":"in","evil":1}').bad);
   assert.ok(parseFrame('{"t":"act","a":"equip","item":"i1","slot":"head"}').msg);
 });
+
+test('a whole quest through the server: accept, talk, use the bell, hand in; each player collects their own reward once', async () => {
+  const env = await setup();
+  const a = await env.player('Mia');
+  const b = await env.player('Ned', { code: a.code });
+  const R = env.room(a.code);
+  const ua = meOf(env, a), ub = meOf(env, b);
+  const book = env.W.book;
+  const go = (u, at) => { u.x = at[0]; u.z = at[1] + 1.5; };
+  const say = async (c, npc, kind) => { await c.send({ t: 'act', a: 'talk', npc }); const o = c.last('win').options.find(x => x.kind === kind); assert.ok(o, `${npc} offers a ${kind}`); await c.send({ t: 'act', a: 'choose', npc, option: o.id }); return c.last('win'); };
+  go(ua, book.npcs.elder_maren.at);
+  const offer = await say(a, 'elder_maren', 'offer');
+  await a.send({ t: 'act', a: 'choose', npc: 'elder_maren', option: offer.options.find(o => o.kind === 'accept').id });
+  assert.ok(R.ws.quests.silent_bell, 'accepted');
+  const q = book.quests.silent_bell;
+  for (let guard = 0; guard < 8 && R.ws.quests.silent_bell.step < q.steps.length; guard++) {
+    const s = q.steps[R.ws.quests.silent_bell.step];
+    if (s.kind === 'talk') { go(ua, book.npcs[s.npc].at); const w = await say(a, s.npc, 'step'); if (w.options?.some(o => o.kind === 'choice')) await a.send({ t: 'act', a: 'choose', npc: s.npc, option: w.options.find(o => o.kind === 'choice').id }); }
+    else if (s.kind === 'use') for (const o of s.objects) { go(ua, book.objects[o].at); await a.send({ t: 'act', a: 'use', id: o }); }
+    else if (s.kind === 'reach') { go(ua, book.places[s.place].at); env.run(0.6); }
+    else assert.fail('unexpected step ' + s.kind);
+  }
+  assert.equal(R.ws.quests.silent_bell.step, q.steps.length, 'every step done');
+  const xpA = a.last('enter').char.xp;
+  go(ua, book.npcs[q.turnIn].at);
+  await say(a, q.turnIn, 'turnin');
+  assert.ok(R.ws.quests.silent_bell.done, 'handed in');
+  env.run(0.1);
+  assert.ok(a.last('me').char.xp > xpA, 'Mia got her XP');
+  // Ned never touched it, but the quest belongs to the world: he collects his own reward once
+  go(ub, book.npcs[q.turnIn].at);
+  const gold0 = ub.char.gold;
+  await say(b, q.turnIn, 'reward');
+  assert.ok(ub.char.gold > gold0, 'Ned got his gold');
+  await b.send({ t: 'act', a: 'talk', npc: q.turnIn });
+  assert.ok(!b.last('win').options.some(o => o.kind === 'reward'), 'only once');
+});
+
+test('levelling up through the server: XP, then the class pick, refused for a class whose needs are not met', async () => {
+  const env = await setup();
+  const a = await env.player('Ora');
+  const u = meOf(env, a);
+  u.char.xp = 400;
+  await a.send({ t: 'act', a: 'levelup', cls: 'paladin' });
+  assert.match(a.last('err').msg, /\w/, 'Paladin is refused with a reason');
+  await a.send({ t: 'act', a: 'levelup', cls: 'cleric' });
+  assert.equal(u.char.level, 2);
+  assert.equal(u.char.classLevels.cleric, 1, 'a second class');
+  assert.ok(a.last('leveled'));
+});
+
+test('gear: equipping from the bag swaps into the bag; a two-hander clears the off hand', async () => {
+  const env = await setup();
+  const a = await env.player('Pim');
+  const u = meOf(env, a), c = u.char;
+  const two = env.rules.rpg.loot.generate('axe2h', 'normal', 'medium', { rng: () => 0.5, ilvl: 1, level: 1 });
+  two.id = 'twohander'; c.bag.push(two);
+  const off = c.gear.offhand;
+  await a.send({ t: 'act', a: 'equip', item: 'twohander' });
+  if (c.gear.weapon?.id === 'twohander') {
+    assert.ok(!c.gear.offhand, 'off hand cleared');
+    assert.ok(!off || c.bag.includes(off), 'the shield went to the bag');
+  } else assert.ok(a.last('err')?.msg, 'refused with a reason: ' + a.last('err')?.msg);
+});

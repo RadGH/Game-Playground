@@ -1,4 +1,4 @@
-// Spell and combat visuals. When the Spell Kit (avatar-3d/spellkit, being built by the spell-visual helper) and its
+// Spell and combat visuals. When the Spell Kit (avatar-3d/spellkit) and its
 // data (data/spell-visuals.json) are there, it draws every phase: hands lighting up while you aim (windup), the
 // targeting indicator, missiles, impacts and lingering ground effects. Until then — or if it fails to load — this file
 // draws the same phases simply: a draped indicator on the ground, glowing bolts, a burst and a ring.
@@ -109,7 +109,8 @@ export async function createFx(view, { heightAt, quality = 'medium', spells = nu
         const col = ELEMENT_COLOUR[elementOf(spell)] || '#ffe6b0';
         p.s.material.color.set(col); p.s.scale.setScalar(p.base); p.s.visible = true;
         b = { p, x, z, dx, dz, speed, spell, col, kh: null };
-        if (kit && spell) { try { b.kh = kit.missile([x, heightAt(x, z) + 1.3, z], null, spell, { dir: new THREE.Vector3(dx, 0, dz), range: 30, speed }); } catch { b.kh = null; } }
+        // the Spell Kit draws a spell's missile (scaled up a little: small bolts read small from over the shoulder)
+        if (kit && spell) { try { b.kh = kit.missile([x, heightAt(x, z) + 1.3, z], null, spell, { dir: new THREE.Vector3(dx, 0, dz), range: 30, speed, scale: 1.4 }); b.kh?.catch?.(() => {}); p.s.visible = false; } catch { b.kh = null; } }
         bolts.set(id, b);
       }
       b.x = x; b.z = z; b.dx = dx; b.dz = dz; b.speed = speed;
@@ -148,7 +149,7 @@ export async function createFx(view, { heightAt, quality = 'medium', spells = nu
         p.s.material.opacity = 1 - k;
         if (p.life <= 0) { p.busy = false; p.s.visible = false; p.s.material.opacity = 1; }
       }
-      for (const b of bolts.values()) { b.x += b.dx * b.speed * dt; b.z += b.dz * b.speed * dt; b.p.s.position.set(b.x, heightAt(b.x, b.z) + 1.3, b.z); }
+      for (const b of bolts.values()) { b.x += b.dx * b.speed * dt; b.z += b.dz * b.speed * dt; b.p.s.position.set(b.x, heightAt(b.x, b.z) + 1.3, b.z); if (b.kh) b.p.s.visible = false; }
       for (const w of windups) { w.obj.getWorldPosition(w.p.s.position); w.p.s.position.y += 1.25; w.p.s.scale.setScalar(0.55 + Math.sin(performance.now() / 90) * 0.12); }
       for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.left -= dt; r.m.material.opacity = 0.35 + 0.2 * Math.sin(performance.now() / 160); if (r.left <= 0) { r.stop(); rings.splice(i, 1); } }
     },

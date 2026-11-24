@@ -128,6 +128,13 @@ async function boot() {
   // the controller walks every menu (lessons rule 27); in the world the hero has it unless a window is open
   app.padnav = createPadNav({ busy: () => app.screenName === 'play' && !windowsOpen(), back: () => { const w = topWin(); if (w) { w.close(); return true; } document.querySelector('#ui [data-back]')?.click(); return true; } });
   onWindows(() => app.emit('windows', windowsOpen()));
+  // a window on top hides what is under it from screen readers (and the walk's overlap check): the page and the HUD
+  // behind a shade are aria-hidden while it is open; a see-through window (loot) leaves the HUD as it is
+  const behind = () => {
+    const modal = !!document.querySelector('.ow-shade:not(.ow-clear), .wn-modal, .cr-modal, .gdlg, .rgs-signin');
+    for (const id of ['ui', 'hud']) { const n = document.getElementById(id); if (!n) continue; if (modal) n.setAttribute('aria-hidden', 'true'); else n.removeAttribute('aria-hidden'); }
+  };
+  new MutationObserver(behind).observe(document.body, { childList: true });
   import('../../../../sfx/js/sfx.js').then(({ Sfx }) => Sfx.create({ method: 'hybrid', volume: app.settings.volume })).then(s => { app.sound = s; }).catch(() => {});
   progress(1, 'Ready.');
   document.getElementById('loading').classList.add('gone');

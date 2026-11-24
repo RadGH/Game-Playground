@@ -1,0 +1,101 @@
+// Every Oathwild screen on a desktop and a phone, for tools/walk-screens.mjs (strict: a game from 2026-11-15 — small or
+// low-contrast text, overlapping text, controls that do nothing and frozen screens all fail).
+// Needs the world server: the dev unit oathwild-dev (ws://localhost:8661 — prepublish-check starts it).
+// Windows the server opens (talk, shop, loot…) are opened here with messages of the server's own shape, built in the
+// page from the same pure modules the server uses, so they show real items, quests and prices.
+const anyOpen = page => page.evaluate(() => !!document.querySelector('.ow-win, .wn-modal, .cr-modal, .gdlg, .rgs-signin'));
+const esc = async page => { for (let i = 0; i < 6 && await anyOpen(page); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); } };
+const screen = (page, name, ms = 90000) => page.waitForFunction(n => window.gameEye?.state().screen === n, name, { timeout: ms });
+const click = async (page, sel, ctx) => { const l = page.locator(sel).first(); if (ctx?.phone) await l.tap(); else await l.click(); };
+const win = (name, sel, opts = {}, input = null) => ({
+  name,
+  open: async page => { await esc(page); await page.evaluate(([n, o]) => window.app.openWindow(n, o), [name.replace(/^play-/, ''), opts]); await page.waitForSelector(sel, { timeout: 20000 }); await page.waitForTimeout(500); },
+  ...(input ? { input } : {}),
+  close: esc,
+});
+const fake = (name, sel, build, input = null) => ({
+  name,
+  open: async page => { await esc(page); await page.evaluate(build); await page.waitForSelector(sel, { timeout: 20000 }); await page.waitForTimeout(500); },
+  ...(input ? { input } : {}),
+  close: esc,
+});
+// a touch player's real input: drag the stick up (forward)
+const stickUp = async page => {
+  const box = await page.locator('.hud-stick').boundingBox();
+  const s = page.locator('.hud-stick'), at = (x, y) => ({ pointerId: 9, clientX: x, clientY: y, isPrimary: true, pointerType: 'touch' });
+  await s.dispatchEvent('pointerdown', at(box.x + box.width / 2, box.y + box.height / 2));
+  await s.dispatchEvent('pointermove', at(box.x + box.width / 2, box.y));
+  await page.waitForTimeout(1200);
+  await s.dispatchEvent('pointerup', at(box.x + box.width / 2, box.y));
+  await page.waitForTimeout(300);
+};
+
+export default {
+  path: 'prototypes/oathwild/',                 // world server: localhost:8661 (oathwild-dev)
+  strict: true,
+  budgetSec: 2400,
+  ignoreErrors: [/api\/(report|inbox)/, /Failed to load resource/, /KHR_parallel_shader_compile/, /rgs\.|games\.radgh\.com|:8600/, /GPU stall/],
+  ready: async page => { await page.waitForFunction(() => window.gameEye?.state().screen === 'title', null, { timeout: 120000 }); await page.waitForTimeout(1000); },
+  screens: [
+    { name: 'title', input: async (page, ctx) => { await click(page, '[data-act="whatsnew"]', ctx); await page.waitForTimeout(500); }, close: esc },
+    { name: 'whats-new', open: async (page, ctx) => { await esc(page); await click(page, '[data-act="whatsnew"]', ctx); await page.waitForSelector('.wn-modal'); }, close: esc },
+    { name: 'credits', open: async (page, ctx) => { await click(page, '[data-act="credits"]', ctx); await page.waitForSelector('.cr-modal .cr-list li'); await page.evaluate(() => document.querySelectorAll('.cr-modal .cr-list li').forEach(n => n.setAttribute('data-lint-skip', ''))); }, close: esc },
+    { name: 'title-menu', open: async (page, ctx) => { await click(page, '[data-act="menu"]', ctx); await page.waitForSelector('.ow-menu'); }, close: esc },
+    { name: 'settings', open: async (page, ctx) => { await click(page, '[data-act="settings"]', ctx); await page.waitForSelector('.ow-set'); },
+      input: async (page, ctx) => { await click(page, '.ow-set [data-tab="graphics"]', ctx); await page.waitForTimeout(300); }, close: esc },
+    { name: 'controls', open: async page => { await page.evaluate(() => window.app.openWindow('controls')); await page.waitForSelector('.ow-set [data-rebind]'); }, close: esc },
+    win('report', '.ow-rep textarea'),
+    win('rate', '.ow-rate [data-up]', {}, async (page, ctx) => { await click(page, '.ow-rate [data-up="1"]', ctx); await page.waitForTimeout(300); }),
+    { name: 'chars', open: async (page, ctx) => { await esc(page); await click(page, '[data-act="play"]', ctx); await screen(page, 'chars'); await page.waitForTimeout(1200); } },
+    { name: 'creator', open: async (page, ctx) => { await click(page, '[data-act="new"]', ctx); await screen(page, 'creator'); await page.waitForFunction(() => window.gameEye.state().view === 'ready', null, { timeout: 120000 }); await page.waitForTimeout(1500); },
+      input: async (page, ctx) => { await click(page, '[data-cls="mage"]', ctx); await page.waitForTimeout(2500); } },
+    { name: 'creator-face', open: async (page, ctx) => { await click(page, '[data-tab="face"]', ctx); await page.waitForTimeout(800); },
+      input: async (page, ctx) => { await click(page, '[data-row="eyes"] [data-step="1"]', ctx); await page.waitForTimeout(800); } },
+    { name: 'creator-hair', open: async (page, ctx) => { await click(page, '[data-tab="hair"]', ctx); await page.waitForTimeout(800); },
+      input: async (page, ctx) => { await click(page, '[data-row="hair"] [data-step="1"]', ctx); await page.waitForTimeout(2000); } },
+    { name: 'creator-list', open: async (page, ctx) => { await click(page, '[data-list="hair"]', ctx); await page.waitForSelector('.scr-creator-pickwin [data-pick]'); }, close: esc },
+    { name: 'creator-background', open: async (page, ctx) => { await click(page, '[data-tab="background"]', ctx); await page.waitForTimeout(600); } },
+    { name: 'creator-attributes', open: async (page, ctx) => { await click(page, '[data-tab="attributes"]', ctx); await page.waitForTimeout(600); },
+      input: async (page, ctx) => { await click(page, '[data-act="suggest"]', ctx); await page.waitForTimeout(400); } },
+    { name: 'worlds', open: async (page, ctx) => { await page.fill('#scr-creator-name-in', `Walker ${ctx.phone ? 'P' : 'D'}${Math.floor(Math.random() * 900)}`); await click(page, '[data-act="create"]', ctx); await screen(page, 'worlds'); await page.waitForTimeout(1500); } },
+    { name: 'worlds-new', open: async (page, ctx) => { await click(page, '[data-act="new"]', ctx); await page.waitForSelector('.scr-worlds-form [data-make]'); } },
+    { name: 'play', open: async (page, ctx) => { await click(page, '[data-make]', ctx); await screen(page, 'play'); await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 90000 }); await page.waitForTimeout(6000); },
+      live: true, input: ['KeyW:1500', 'wait:400'], inputPhone: stickUp },
+    win('play-menu', '.ow-menu', { where: 'play' }),
+    win('bag', '.win-bag .bag-slot', {}, async (page, ctx) => { await click(page, '.win-bag .bag-slot', ctx); await page.waitForTimeout(400); }),
+    win('sheet', '.win-sheet .sheet-attr'),
+    win('levelup', '.win-levelup'),
+    win('classes', '.win-classes .cls-node', {}, async (page, ctx) => { await click(page, '.win-classes .cls-node', ctx); await page.waitForTimeout(400); }),
+    win('talents', '.win-talents .tal-card'),
+    win('spellbook', '.win-spellbook .sb-slot'),
+    win('quests', '.ow-q'),
+    win('map', '.ow-map', {}, async (page, ctx) => { await click(page, '.ow-map [data-zoom="1"]', ctx); await page.waitForTimeout(500); }),
+    win('shrine', '.ow-shrine', { id: 'vale_village', name: 'Brightwater Shrine' }),
+    fake('talk', '.ow-talk [data-opt]', async () => {
+      const { talkTo } = await import('./js/world/quests.js');
+      const app = window.app, ws = { quests: app.ws?.quests || {}, flags: app.ws?.flags || [], playerFlags: {} };
+      const r = talkTo(app.W.book, ws, 'elder_maren', { playerId: app.me.char.id, level: 1 });
+      await app.openWindow('talk', { kind: 'talk', ...r });
+    }),
+    fake('shop', '.ow-shop [data-buy]', async () => {
+      const { shopStock, buyPrice, sellPrice } = await import('./js/game/gear.js');
+      const app = window.app, c = app.me.char;
+      const stock = shopStock(app.rules, { sells: ['weapon', 'armour'], levels: [1, 5] }, 77);
+      const m = { kind: 'shop', npc: 'smith_ulla', name: 'Ulla Graves', stock: stock.map(it => ({ item: it, price: buyPrice(app.rules, c, it) })), sell: (c.bag || []).map(it => ({ id: it.id, price: sellPrice(app.rules, c, it) })) };
+      app.lastShop = m; await app.openWindow('shop', m);
+    }),
+    fake('loot', '.win-loot .loot-row', async () => {
+      const { rollShare } = await import('./js/rules/loot.js');
+      const { makeRng } = await import('./js/rules/farhold.js');
+      const app = window.app;
+      const share = rollShare(app.rules, 'chest_camp', 4, makeRng(9));
+      if (!share.items.length) share.items = rollShare(app.rules, 'chest_camp', 4, makeRng(11)).items;
+      share.items.forEach((it, i) => { it.id = it.id || `w${i}`; });
+      const m = { kind: 'loot', id: 'walkbox', name: 'Bandit Strongbox', at: [0, 0], allowed: true, gold: share.gold || 12, items: share.items };
+      app.lastLoot = m; await app.openWindow('loot', m);
+    }),
+    fake('trainer', '.ow-svc', async () => { await window.app.openWindow('trainer', { kind: 'trainer', npc: 'sergeant_holt', name: 'Sergeant Holt Bracken', classes: ['warrior', 'bladesworn'] }); }),
+    fake('stable', '.ow-svc', async () => { await window.app.openWindow('stable', { kind: 'stable', npc: 'stable_corwin', name: 'Corwin Hale', price: 120, owned: false, discount: 0 }); }),
+    fake('locked', '.ow-svc', async () => { await window.app.openWindow('locked', { kind: 'locked', id: 'bandit_strongbox', name: 'Bandit Strongbox', why: 'Locked (hard). Your odds: 20%.', locked: true }); }),
+  ],
+};

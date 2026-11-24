@@ -47,8 +47,8 @@ export function createHud(app, play) {
   <div class="hud-wins"></div>
   <div class="hud-log" aria-live="polite"></div>
   <div class="hud-down" hidden></div>
-  <div class="hud-plates"></div>
-  <div class="hud-nums"></div>
+  <div class="hud-plates" aria-hidden="true"></div>
+  <div class="hud-nums" aria-hidden="true"></div>
   <div class="hud-net" hidden></div>`;
   const $ = s => root.querySelector(s);
   const el = {

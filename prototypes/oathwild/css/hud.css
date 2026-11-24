@@ -19,8 +19,8 @@ body.ow-nomouse[data-screen="play"] #view { cursor: none; }
 .hud-auras { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; pointer-events: auto; }
 .hud-aura { position: relative; width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: #2f4a2a; border: 1px solid #7ad07a; color: #e8ffe0; }
 .hud-aura.debuff, .hud-aura.control { background: #4a2420; border-color: #e07a5a; color: #ffe2d8; }
-.hud-aura i { position: absolute; right: 1px; top: 0; font-style: normal; font-size: 10px; }
-.hud-aura small { position: absolute; left: 0; right: 0; bottom: -13px; text-align: center; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000; }
+.hud-aura i { position: absolute; right: 1px; top: 0; font-style: normal; font-size: 12px; }
+.hud-aura small { position: absolute; left: 0; right: 0; bottom: -14px; text-align: center; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000; }
 .hud-party { position: absolute; left: calc(12px + var(--safe-l)); top: calc(150px + var(--safe-t)); display: grid; gap: 6px; width: 170px; }
 .hud-pm { padding: 5px 8px; background: rgba(26, 21, 15, .55); border: 1px solid rgba(107, 83, 50, .5); border-radius: 8px; font-size: 13px; }
 .hud-pm b { color: #bfe6ff; margin-right: 6px; } .hud-pm span { color: var(--ink-dim); font-size: 12px; }
@@ -60,7 +60,7 @@ body[data-device="touch"] .hud-key:empty, .hud-key:empty { display: none; }
 .hud-slot { position: relative; width: 52px; height: 52px; padding: 0; border-radius: 9px; border: 1px solid var(--edge); background: #1a150f; cursor: pointer; overflow: hidden; display: grid; place-items: center; }
 .hud-slot svg, .hud-slot .ow-motif { width: 44px; height: 44px; display: block; }
 .hud-slot.empty { background: rgba(0, 0, 0, .3); border-style: dashed; }
-.hud-slot .hud-key { position: absolute; left: 2px; top: 2px; font-size: 11px; line-height: 15px; min-width: 15px; padding: 0 3px; }
+.hud-slot .hud-key { position: absolute; left: 2px; top: 2px; font-size: 12px; line-height: 15px; min-width: 15px; padding: 0 3px; }
 .hud-slot .hud-cd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(0, 0, 0, .62); }
 .hud-slot .hud-cd-t { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; font-weight: 800; text-shadow: 0 1px 3px #000; }
 .hud-slot.nomana svg { filter: grayscale(.7) brightness(.6) sepia(.3) hue-rotate(180deg); }
@@ -71,7 +71,7 @@ body[data-device="touch"] .hud-key:empty, .hud-key:empty { display: none; }
 .hud-wins { position: absolute; right: calc(12px + var(--safe-r)); bottom: calc(12px + var(--safe-b)); display: flex; gap: 6px; }
 .hud-win-btn { pointer-events: auto; position: relative; width: 46px; height: 46px; border-radius: 9px; border: 1px solid var(--edge); background: rgba(26, 21, 15, .8); display: grid; place-items: center; cursor: pointer; color: var(--ink); }
 .hud-win-btn:hover, .hud-win-btn.pad-focus { border-color: var(--gold); }
-.hud-win-btn .hud-key { position: absolute; right: 1px; bottom: 1px; font-size: 10px; line-height: 14px; min-width: 14px; padding: 0 2px; }
+.hud-win-btn .hud-key { position: absolute; right: -3px; bottom: -3px; font-size: 12px; line-height: 15px; min-width: 15px; padding: 0 3px; }
 .hud-log { position: absolute; left: calc(12px + var(--safe-l)); bottom: calc(14px + var(--safe-b)); width: min(360px, 34vw); display: grid; gap: 2px; font-size: 14px; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
 .hud-log p { margin: 0; color: var(--ink); }
 .hud-log .quest, .hud-log .found { color: var(--gold); } .hud-log .xp { color: #d2b8ff; } .hud-log .loot, .hud-log .gold { color: #ffe08a; } .hud-log .bad { color: #ffb4a0; } .hud-log .join { color: #9fd6ff; } .hud-log .level { color: #c8f0a0; }
@@ -111,3 +111,6 @@ body.ow-touch .hud-wins, body.ow-touch .hud-tracker, body.ow-touch .hud-cross { 
   .hud-wins { display: none; }
 }
 #hud [hidden], .hud-touch [hidden] { display: none !important; }
+
+/* the shared What's new / Credits windows sit on a light card: their headings in a dark ink, not the HUD's gold */
+.wn-modal h2, .wn-modal h3, .cr-modal h2, .cr-modal h3 { color: #5a3a12; }

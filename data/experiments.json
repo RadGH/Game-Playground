@@ -1006,6 +1006,24 @@
     "2d",
     "sci-fi"
    ]
+  },
+  {
+   "id": "oathwild",
+   "group": "prototypes",
+   "title": "Oathwild",
+   "href": "prototypes/oathwild/",
+   "folder": "prototypes/oathwild",
+   "summary": "A third-person fantasy RPG for one to ten players in one shared, saved world: pick a class every level from 27 (as many as you like per hero), aim weapons and spells over the shoulder with ground markers, loot corpses and chests, and quest through Brightwater Vale and the Thornmere Wilds.",
+   "status": "prototype",
+   "statusNote": "Round 1",
+   "date": "2026-11-23",
+   "isNew": true,
+   "tags": [
+    "rpg",
+    "3d",
+    "co-op",
+    "open world"
+   ]
   }
  ]
 }

@@ -109,6 +109,9 @@ body.ow-touch .hud-wins, body.ow-touch .hud-tracker, body.ow-touch .hud-cross { 
   .hud-log { display: none; }
   .hud-tracker { display: none; }
   .hud-wins { display: none; }
+  /* a phone window covers the bottom of the screen: the touch buttons, action bar and "Talk to…" prompt step aside
+     instead of peeking out from under it (they come back when it closes) */
+  body:has(.ow-shade) .hud-touch, body:has(.ow-shade) .hud-slots, body:has(.ow-shade) .hud-prompt { visibility: hidden; }
 }
 #hud [hidden], .hud-touch [hidden] { display: none !important; }
 

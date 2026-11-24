@@ -83,6 +83,21 @@ export function open(app, opts = {}) {
       win.data.apply = () => {
         stage.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
         stage.style.setProperty('--inv', String(1 / view.z));
+        declutter();
+      };
+      // labels keep their size while the map zooms, so zoomed out they pile up: show them by importance and hide any
+      // that would land on one already shown (the pin stays; tapping it still names the place)
+      const PRIO = { town: 0, party: 1, quest: 2, shrine: 3, camp: 4, place: 5 };
+      const labels = [...stage.querySelectorAll('.ow-map-label')].map(el => ({ el, p: PRIO[[...el.parentElement.classList].find(c => c.startsWith('ow-map-') && c !== 'ow-map-mark' && c !== 'ow-map-on' && c !== 'ow-map-unfound')?.slice(7)] ?? 6 }))
+        .sort((a, b) => a.p - b.p);
+      const declutter = () => {
+        const shown = [];
+        for (const L of labels) {
+          L.el.style.visibility = '';
+          const r = L.el.getBoundingClientRect();
+          const hit = shown.some(o => r.left < o.right + 4 && r.right > o.left - 4 && r.top < o.bottom + 2 && r.bottom > o.top - 2);
+          if (hit) L.el.style.visibility = 'hidden'; else shown.push(r);
+        }
       };
       const fit = () => {
         const r = vp.getBoundingClientRect();

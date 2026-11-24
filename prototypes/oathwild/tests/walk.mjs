@@ -56,7 +56,7 @@ export default {
     { name: 'creator-list', open: async (page, ctx) => { await click(page, '[data-list="hair"]', ctx); await page.waitForSelector('.scr-creator-pickwin [data-pick]'); }, close: esc },
     { name: 'creator-background', open: async (page, ctx) => { await click(page, '[data-tab="background"]', ctx); await page.waitForTimeout(600); } },
     { name: 'creator-attributes', open: async (page, ctx) => { await click(page, '[data-tab="attributes"]', ctx); await page.waitForTimeout(600); },
-      input: async (page, ctx) => { await click(page, '[data-act="suggest"]', ctx); await page.waitForTimeout(400); } },
+      input: async (page, ctx) => { await click(page, '[data-attr-step="-1"]:not([disabled])', ctx); await page.waitForTimeout(400); } },
     { name: 'worlds', open: async (page, ctx) => { await page.fill('#scr-creator-name-in', `Walker ${ctx.phone ? 'P' : 'D'}${Math.floor(Math.random() * 900)}`); await click(page, '[data-act="create"]', ctx); await screen(page, 'worlds'); await page.waitForTimeout(1500); } },
     { name: 'worlds-new', open: async (page, ctx) => { await click(page, '[data-act="new"]', ctx); await page.waitForSelector('.scr-worlds-form [data-make]'); } },
     { name: 'play', open: async (page, ctx) => { await click(page, '[data-make]', ctx); await screen(page, 'play'); await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 90000 }); await page.waitForTimeout(6000); },

@@ -269,7 +269,8 @@ export async function show(app, opts = {}) {
     const left = pb.points - pointBuyCost(rules, st.attrs);
     const bonus = bgs[st.bg]?.attrs || {};
     return `<div class="scr-creator-points"><span>Points left</span><b class="${left < 0 ? 'ow-bad' : left === 0 ? '' : 'ow-gold'}">${fmt(left)} / ${fmt(pb.points)}</b>
-      <button type="button" class="ow-btn ow-small" data-act="suggest">${glyph('star', 18)}<span>Suggested for ${esc(clsName(st.cls))}</span></button></div>
+      ${(() => { const sug = suggestedSpread(rules, classDef(rules, st.cls).primary.slice(0, 3)); const same = ATTRS.every(k => sug[k] === st.attrs[k]);
+        return `<button type="button" class="ow-btn ow-small" data-act="suggest" ${same ? 'disabled' : ''}>${glyph(same ? 'check' : 'star', 18)}<span>${same ? 'Using the spread suggested for' : 'Suggested for'} ${esc(clsName(st.cls))}</span></button>`; })()}</div>
       ${ATTRS.map(k => {
         const v = st.attrs[k];
         const next = { ...st.attrs, [k]: v + 1 };

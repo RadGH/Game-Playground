@@ -1,0 +1,116 @@
+// node --test prototypes/oathwild/tests/rules/levels.test.mjs
+// Level 1 -> 10 for every round-1 class and several multiclass mixes; the level-up contract;
+// XP; attribute and talent points; respec; the character record survives a save.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { rules } from './setup.mjs';
+import { buildCharacter } from './bot.mjs';
+import { PLANS, PLAN_SKILLS, MIXES } from './plans.mjs';
+import { createCharacter, levelUp, addXp, xpToReach, levelForXp, killXp, pendingLevels, respec, respecPrice, blankCharacter, levelRefusal } from '../../js/rules/levels.js';
+import { pointBuyRefusal, pointBuyCost, suggestedSpread, attrPointsLeft, spendAttrPoint } from '../../js/rules/attributes.js';
+import { pointsLeft, totalLevel, classDef } from '../../js/rules/classes.js';
+import { talentPointsEarned } from '../../js/rules/talents.js';
+import { sheetOf } from '../../js/rules/sheet.js';
+import { makeRng } from '../../js/rules/farhold.js';
+
+for (const [name, plan] of Object.entries({ ...PLANS, ...MIXES })) {
+  test(`level 1 -> 10: ${name}`, () => {
+    const ch = buildCharacter(rules, plan, { seed: 11, skills: PLAN_SKILLS[name] || {} });
+    assert.equal(ch.level, 10);
+    assert.equal(totalLevel(ch), 10);
+    for (const c of Object.keys(ch.classLevels)) assert.ok(pointsLeft(rules, ch, c) >= 0);
+    const s = sheetOf(rules, ch);
+    for (const k of ['maxHp', 'maxMp', 'maxStamina', 'armor', 'critChance', 'moveSpeed', 'carry']) assert.ok(Number.isFinite(s[k]), `${name}: ${k}`);
+    assert.ok(ch.bar.length >= 3, `${name}: knows at least 3 spells (${ch.bar})`);
+    assert.deepEqual(s.unknownMods, []);
+  });
+}
+
+test('the record has every field and survives JSON', () => {
+  const ch = buildCharacter(rules, PLANS.paladin, { seed: 3 });
+  const keys = Object.keys(blankCharacter());
+  for (const k of keys) assert.ok(k in ch, k);
+  const back = JSON.parse(JSON.stringify(ch));
+  assert.deepEqual(sheetOf(rules, back).maxHp, sheetOf(rules, ch).maxHp);
+});
+
+test('point buy: 27 points, 8-15, D&D costs', () => {
+  assert.equal(pointBuyCost(rules, { str: 15, dex: 15, con: 15, int: 8, wis: 8, cha: 8 }), 27);
+  assert.equal(pointBuyRefusal(rules, { str: 15, dex: 15, con: 15, int: 8, wis: 8, cha: 8 }), null);
+  assert.match(pointBuyRefusal(rules, { str: 15, dex: 15, con: 15, int: 9, wis: 8, cha: 8 }), /costs 28 points/);
+  assert.match(pointBuyRefusal(rules, { str: 16 }), /above 15/);
+  const s = suggestedSpread(rules, ['int', 'wis']);
+  assert.equal(pointBuyRefusal(rules, s), null);
+  assert.equal(s.int, 15);
+});
+
+test('a new character must start in a base class; advanced classes need their requirements', () => {
+  const r = createCharacter(rules, { attributes: suggestedSpread(rules, ['str']), cls: 'paladin' }, makeRng(1));
+  assert.equal(r.ok, false);
+  assert.match(r.why, /unlocked in play/);
+  const ch = createCharacter(rules, { attributes: suggestedSpread(rules, ['str', 'wis']), cls: 'warrior' }, makeRng(1)).char;
+  addXp(rules, ch, 99999);
+  assert.match(levelUp(rules, ch, { cls: 'paladin' }).why, /Paladin needs Warrior 3 \(you have 1\), Cleric 1 \(you have 0\)/);
+  assert.match(levelUp(rules, ch, { cls: 'warlock' }).why, /pact/);
+  assert.match(levelUp(rules, ch, { cls: 'starcaller' }).why, /later round/);
+});
+
+test('XP: a level needs its XP, the cap is 10, kills share fairly', () => {
+  const ch = createCharacter(rules, { attributes: suggestedSpread(rules, ['dex']), cls: 'rogue' }, makeRng(2)).char;
+  assert.match(levelRefusal(rules, ch, 'rogue'), /need 150 experience for level 2/);
+  addXp(rules, ch, 150);
+  assert.equal(pendingLevels(rules, ch), 1);
+  assert.ok(levelUp(rules, ch, { cls: 'rogue' }).ok);
+  addXp(rules, ch, 1e9);
+  assert.equal(ch.xp, xpToReach(rules, 10));
+  assert.equal(levelForXp(rules, 1e9), 10);
+  for (let i = 0; i < 8; i++) levelUp(rules, ch, { cls: 'rogue' });
+  assert.equal(ch.level, 10);
+  assert.match(levelRefusal(rules, ch, 'rogue'), /as high as anyone can go/);
+  const solo = killXp(rules, { monsterXp: 20, monsterLevel: 5, playerLevel: 5, helpers: 1 });
+  const duo = killXp(rules, { monsterXp: 20, monsterLevel: 5, playerLevel: 5, helpers: 2 });
+  assert.ok(duo < solo && duo * 2 > solo, 'a group levels a little faster in total');
+  assert.equal(killXp(rules, { monsterXp: 20, monsterLevel: 1, playerLevel: 9 }), 0, 'grey monsters give nothing');
+  assert.ok(killXp(rules, { monsterXp: 20, monsterLevel: 7, playerLevel: 5 }) > solo);
+});
+
+test('attribute point at every even level; talent points at 3, 6, 9 and skill milestones', () => {
+  const ch = buildCharacter(rules, PLANS.warrior, { seed: 5 });
+  assert.equal(attrPointsLeft(rules, ch), 0, 'the bot spent them');
+  assert.equal(Object.values(ch.attrSpent).reduce((a, b) => a + b, 0), 5);
+  assert.equal(talentPointsEarned(rules, ch), 3 + 0);
+  const ch2 = createCharacter(rules, { attributes: suggestedSpread(rules, ['str']), cls: 'warrior' }, makeRng(3)).char;
+  assert.equal(spendAttrPoint(rules, ch2, 'str').ok, false);
+});
+
+test('level-up options are all-or-nothing', () => {
+  const ch = createCharacter(rules, { attributes: suggestedSpread(rules, ['str', 'con']), cls: 'warrior' }, makeRng(6)).char;
+  addXp(rules, ch, 99999);
+  const before = JSON.stringify(ch);
+  const r = levelUp(rules, ch, { cls: 'warrior', spend: ['warcry', 'groundbreaker'] });
+  assert.equal(r.ok, false);
+  assert.match(r.why, /Groundbreaker opens at Warrior level 10/);
+  assert.equal(JSON.stringify(ch), before);
+  assert.ok(levelUp(rules, ch, { cls: 'warrior', spend: ['warcry'] }).ok);
+});
+
+test('respec at a shrine: points are cheaper than classes and attributes; both refund properly', () => {
+  const ch = buildCharacter(rules, PLANS.paladin, { seed: 7 });
+  assert.ok(respecPrice(rules, ch, 'points') < respecPrice(rules, ch, 'full'));
+  ch.gold = 0;
+  assert.match(respec(rules, ch, 'points').why, /costs \d+ gold/);
+  ch.gold = 100000;
+  assert.ok(respec(rules, ch, 'points').ok);
+  assert.deepEqual(ch.talents, {});
+  for (const c of Object.keys(ch.classLevels)) assert.equal(pointsLeft(rules, ch, c), ch.classLevels[c] * rules.data.classes.rules.pointsPerLevel);
+  assert.equal(ch.level, 10);
+  assert.ok(respec(rules, ch, 'full').ok);
+  assert.equal(totalLevel(ch), 0);
+  assert.equal(pendingLevels(rules, ch), 10);
+  assert.match(levelUp(rules, ch, { cls: 'paladin' }).why, /Paladin needs/);
+  assert.ok(levelUp(rules, ch, { cls: 'cleric' }).ok);
+  const sneakBefore = ch.skills.sneak.v;
+  levelUp(rules, ch, { cls: 'rogue' });
+  assert.ok(ch.skills.sneak.v > sneakBefore, 'a new class gives its head start');
+  assert.ok(classDef(rules, 'warrior'));
+});

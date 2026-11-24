@@ -1,0 +1,123 @@
+// node --test prototypes/oathwild/tests/rules/gear.test.mjs
+// Proficiency (plate refused to a mage unless an enchantment or talent grants it — and Strength
+// still counts), carry weight, durability, enchanting and the horse.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { rules } from './setup.mjs';
+import { buildCharacter } from './bot.mjs';
+import { PLANS } from './plans.mjs';
+import { canWear, profSources, addProfAffix, profAffix, itemNeeds } from '../../js/rules/proficiency.js';
+import { takeTalent } from '../../js/rules/talents.js';
+import { sheetOf, attrTotals } from '../../js/rules/sheet.js';
+import { itemWeight, carriedWeight, wearOnRespawn, isBroken, repairItem, disenchant, enchant, enchantRefusal, mountRefusal } from '../../js/rules/inventory.js';
+import { makeRng } from '../../js/rules/farhold.js';
+import { createCharacter } from '../../js/rules/levels.js';
+import { suggestedSpread } from '../../js/rules/attributes.js';
+
+const plate = rng => rules.rpg.loot.generate('heavy_chest', 'normal', 'medium', { rng, ilvl: 5, level: 5 });
+
+test('a mage cannot wear plate; the refusal names what is missing in numbers', () => {
+  const mage = buildCharacter(rules, PLANS.mage, { seed: 2 });
+  const r = canWear(rules, mage, plate(makeRng(1)), { slot: 'chest' });
+  assert.equal(r.ok, false);
+  assert.match(r.why, /Plate armour needs training \(.*Plate Training.*of the Bulwark\) and 15 Strength \(you have \d+\)/);
+});
+
+test('an "of the Bulwark" enchantment grants plate training — on the item itself or worn elsewhere — but not the Strength', () => {
+  const mage = buildCharacter(rules, PLANS.mage, { seed: 2 });
+  const p = addProfAffix(plate(makeRng(2)), profAffix(rules, 'of_the_bulwark'));
+  let r = canWear(rules, mage, p, { slot: 'chest' });
+  assert.equal(r.ok, false);
+  assert.doesNotMatch(r.why, /training/);
+  assert.match(r.why, /15 Strength/);
+  mage.attributes.str = 15;
+  r = canWear(rules, mage, p, { slot: 'chest' });
+  assert.ok(r.ok, r.why);
+  // a ring of the Bulwark lets a plain plate chest on
+  const ring = addProfAffix(rules.rpg.loot.generate('ring', 'magic', 'medium', { rng: makeRng(3), ilvl: 5 }), profAffix(rules, 'of_the_bulwark'));
+  mage.gear.ring = ring;
+  assert.ok(canWear(rules, mage, plate(makeRng(4)), { slot: 'chest' }).ok);
+  assert.ok(profSources(rules, mage).plate.some(s => s.includes(ring.name)));
+});
+
+test('the Plate Training talent lets a mage wear plate (with Strength 15 and mail first)', () => {
+  const mage = buildCharacter(rules, PLANS.mage, { seed: 4 });
+  mage.attributes.str = 15;
+  mage.talents = {};
+  const ctx = () => ({ attrs: attrTotals(rules, mage), profs: profSources(rules, mage) });
+  assert.match(takeTalent(rules, mage, 'plate_training', ctx()).why, /Mail armour training first/);
+  assert.ok(takeTalent(rules, mage, 'leather_training', ctx()).ok);
+  assert.ok(takeTalent(rules, mage, 'mail_training', ctx()).ok);
+  assert.ok(takeTalent(rules, mage, 'plate_training', ctx()).ok);
+  assert.ok(canWear(rules, mage, plate(makeRng(5)), { slot: 'chest' }).ok);
+});
+
+test('a paladin wears plate from Paladin 2 when Strength allows', () => {
+  const pal = buildCharacter(rules, PLANS.paladin, { seed: 5 });
+  assert.ok(profSources(rules, pal).plate.some(s => /Plate Training \(Paladin 2\)/.test(s)));
+  assert.ok(canWear(rules, pal, plate(makeRng(6)), { slot: 'chest' }).ok);
+});
+
+test('weapons: martial and two-handed Strength; bows need bow training', () => {
+  const ch = createCharacter(rules, { attributes: suggestedSpread(rules, ['int', 'wis']), cls: 'mage' }, makeRng(7)).char;
+  const sword = rules.rpg.loot.generate('sword2h', 'normal', 'medium', { rng: makeRng(8), ilvl: 3 });
+  assert.equal(itemNeeds(rules, sword).str, 13);
+  assert.match(canWear(rules, ch, sword, { slot: 'weapon' }).why, /Martial weapons needs training.*and 13 Strength/);
+  const bow = rules.rpg.loot.generate('bow', 'normal', 'medium', { rng: makeRng(9), ilvl: 3 });
+  assert.match(canWear(rules, ch, bow, { slot: 'weapon' }).why, /Bows and crossbows/);
+  const dagger = rules.rpg.loot.generate('dagger', 'normal', 'medium', { rng: makeRng(9), ilvl: 3 });
+  assert.ok(canWear(rules, ch, dagger, { slot: 'weapon' }).ok, 'simple weapons for everyone');
+});
+
+test('carry weight: every item weighs something; over the limit you walk at half speed', () => {
+  const ch = buildCharacter(rules, PLANS.warrior, { seed: 9 });
+  for (const it of Object.values(ch.gear)) assert.ok(itemWeight(rules, it) > 0, it.name);
+  const s0 = sheetOf(rules, ch);
+  assert.equal(s0.overloaded, false);
+  for (let i = 0; i < 40; i++) ch.bag.push(rules.rpg.loot.generate('heavy_chest', 'normal', 'medium', { rng: makeRng(i), ilvl: 3 }));
+  const s1 = sheetOf(rules, ch);
+  assert.ok(carriedWeight(rules, ch) > s1.carry);
+  assert.equal(s1.overloaded, true);
+  assert.ok(Math.abs(s1.moveSpeed - s0.moveSpeed * rules.data.inventory.carry.overloadMove) < 0.05);
+  const strong = { ...ch, attributes: { ...ch.attributes, str: ch.attributes.str + 3 } };
+  assert.ok(sheetOf(rules, strong).carry > s1.carry, 'Strength raises the limit');
+});
+
+test('durability: respawning wears gear; a broken piece gives nothing until repaired', () => {
+  const ch = buildCharacter(rules, PLANS.warrior, { seed: 10 });
+  const armour = sheetOf(rules, ch).armor;
+  for (let i = 0; i < 10; i++) wearOnRespawn(rules, ch);
+  assert.ok(isBroken(rules, ch.gear.chest));
+  assert.ok(sheetOf(rules, ch).armor < armour);
+  ch.gold = 10000;
+  assert.ok(repairItem(rules, ch, ch.gear.chest).ok);
+  assert.equal(isBroken(rules, ch.gear.chest), false);
+});
+
+test('enchanting: break a magic item to learn an affix, put it on your own gear, Enchanting rises', () => {
+  const ch = buildCharacter(rules, PLANS.mage, { seed: 12 });
+  ch.gold = 1000;
+  const rng = makeRng(13);
+  let source;
+  for (let i = 0; i < 50 && !source; i++) { const it = rules.rpg.loot.generate('ring', 'rare', 'high', { rng, ilvl: 6 }); if (it.affixes.some(a => !a.baseIntrinsic)) source = it; }
+  const before = ch.skills.enchanting.v + ch.skills.enchanting.xp;
+  const d = disenchant(rules, ch, source, rng);
+  assert.ok(d.ok, d.why);
+  assert.ok(ch.enchant.known.length >= 1);
+  const target = ch.gear.chest;
+  const id = ch.enchant.known[0];
+  const why = enchantRefusal(rules, ch, target, id, { sheet: sheetOf(rules, ch) });
+  if (why) { assert.match(why, /cannot go on|already carries/); return; }
+  const e = enchant(rules, ch, target, id, rng, { sheet: sheetOf(rules, ch) });
+  assert.ok(e.ok, e.why);
+  assert.ok(target.affixes.some(a => a.enchanted));
+  assert.ok(ch.skills.enchanting.v + ch.skills.enchanting.xp > before);
+  assert.match(enchantRefusal(rules, ch, target, id, { sheet: sheetOf(rules, ch) }), /already/);
+  assert.equal(disenchant(rules, ch, rules.rpg.loot.generate('ring', 'normal', 'medium', { rng, ilvl: 2 }), rng).ok, false);
+});
+
+test('the horse: owned, standing still, and not in a fight', () => {
+  assert.match(mountRefusal(rules, { owned: false }), /stable sells one/);
+  assert.match(mountRefusal(rules, { owned: true, inCombatFor: 1 }), /middle of a fight/);
+  assert.equal(mountRefusal(rules, { owned: true, inCombatFor: 60 }), null);
+});

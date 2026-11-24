@@ -40,7 +40,7 @@ export async function show(app, { enter = null } = {}) {
     app.input.onDevice = d => { app.device = d; app.emit('device', d); };
   }
   const input = app.input;
-  const cam = createCamera(view, { heightAt, tuning: app.tuning || {}, settings: app.settings });
+  const cam = createCamera(view, { heightAt, tuning: app.tuning || {}, settings: app.settings, solidsNear: (x, z, r) => app.ground.solidsNear(x, z, r) });
   const pred = createPredictor({ ground: app.ground, combat: app.rules.data.combat });
 
   // ---------------------------------------------------------------- state
@@ -305,7 +305,7 @@ export async function show(app, { enter = null } = {}) {
     if (ndc.z > 1 || ndc.z < -1 || Math.abs(ndc.x) > 1.1 || Math.abs(ndc.y) > 1.1) return null;
     return { x: (ndc.x + 1) / 2 * view.size.w, y: (1 - ndc.y) / 2 * view.size.h };
   }
-  let npcTick = 0, slowTick = 0;
+  let npcTick = 0, slowTick = 0, bodyTick = 0;
   function frame(t) {
     if (!alive) return;
     raf = requestAnimationFrame(frame);
@@ -392,6 +392,7 @@ export async function show(app, { enter = null } = {}) {
     }
     // people: drawn while near, facing whoever comes close
     if (me && (npcTick += dt) > 0.5) { npcTick = 0; syncNpcs(); }
+    if ((bodyTick += dt) > 0.25) { bodyTick = 0; actors.budget(pred.state.x, pred.state.z); }   // nearest people get bodies first
     for (const n of S.npcs) { const a = actors.get('npc:' + n.id); if (!a) continue; const y = heightAt(n.x, n.z); let f = n.face ?? 0; const dx = pred.state.x - n.x, dz = pred.state.z - n.z; if (Math.hypot(dx, dz) < 7) f = Math.atan2(dx, dz); n.face = lerpAngle(n.face ?? f, f, Math.min(1, dt * 4)); a.place(n.x, y, n.z, n.face); actors.moveClip(a, 0); }
     // tags: enemies near, damaged ones, the party, people (with ! / ? for quests)
     S.tags = [];
@@ -400,10 +401,11 @@ export async function show(app, { enter = null } = {}) {
       if (u.id === S.meId) continue;
       const d = Math.hypot(u.x - pred.state.x, u.z - pred.state.z);
       if (d > tagR && u.info.k !== 'player') continue;
+      if (!actors.shown(u.id)) continue;                 // no floating name over a body that is still loading
       const cls = u.info.k === 'player' ? 'ally' : u.hostile ? `foe ${u.info.rank || ''}${S.target === u.id ? ' tgt' : ''}` : 'pet';
       S.tags.push({ id: u.id, x: u.x, y: u.y, z: u.z, h: actors.get(u.id)?.height || 1.8, name: u.info.k === 'monster' ? `${u.info.n} · ${u.info.lv}` : u.info.n, cls, hp: u.hostile || u.info.k === 'player' ? u.hp / Math.max(1, u.mh) : null });
     }
-    for (const n of S.npcs) if (Math.hypot(n.x - pred.state.x, n.z - pred.state.z) < 22) S.tags.push({ id: 'npc:' + n.id, x: n.x, y: heightAt(n.x, n.z), z: n.z, h: 1.85, name: `${n.mark ? n.mark + ' ' : ''}${n.name}`, cls: `npc${n.mark ? ' quest' : ''}`, hp: null });
+    for (const n of S.npcs) if (Math.hypot(n.x - pred.state.x, n.z - pred.state.z) < 22 && actors.shown('npc:' + n.id)) S.tags.push({ id: 'npc:' + n.id, x: n.x, y: heightAt(n.x, n.z), z: n.z, h: 1.85, name: `${n.mark ? n.mark + ' ' : ''}${n.name}`, cls: `npc${n.mark ? ' quest' : ''}`, hp: null });
     if ((slowTick += dt) > 0.5) {
       slowTick = 0;
       S.liveObjects = liveObjects(book, wsLike());

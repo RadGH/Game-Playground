@@ -216,7 +216,8 @@ function stepPlayer(world, u, input, dt) {
   if (input.mount) toggleMount(world, u, input);
 
   // movement
-  if (ctl.move && input.move && (input.move.x || input.move.z)) {
+  const dashing = u.dash && u.dash.steps > 0;
+  if (ctl.move && !dashing && input.move && (input.move.x || input.move.z)) {
     const dir = norm2(input.move.x, input.move.z);
     const b = auraTotalsOf(u);
     let speed = s.moveSpeed * (1 - slowOf(u)) * (1 + (b.move || 0));
@@ -230,12 +231,19 @@ function stepPlayer(world, u, input, dt) {
     u.x += dir.x * speed * dt; u.z += dir.z * speed * dt;
     if (u.channel) endChannel(world, u);
   }
-  if (input.dodge && ctl.move && u.stamina >= C.stamina.dodge) {
-    const d = input.move && (input.move.x || input.move.z) ? norm2(input.move.x, input.move.z) : { x: -Math.sin(u.facing), z: -Math.cos(u.facing) };
-    u.x += d.x * C.stamina.dodgeMetres; u.z += d.z * C.stamina.dodgeMetres;
+  // the dodge: a quick DASH over dodgeSeconds (not a 4 m jump in one step), the way you are moving, or toward the
+  // crosshair when standing still — js/client/play/predict.js does exactly the same, so the drawn hero never snaps back
+  if (input.dodge && ctl.move && !dashing && u.stamina >= C.stamina.dodge) {
+    const d = input.move && (input.move.x || input.move.z) ? norm2(input.move.x, input.move.z) : { x: Math.sin(u.facing), z: Math.cos(u.facing) };
+    u.dash = { x: d.x, z: d.z, steps: dashSteps(C, dt) };
     u.safeUntil = world.t + C.stamina.dodgeSafeSeconds;
     spendStamina(world, u, C.stamina.dodge);
     emit(world, { t: 'dodge', who: u.id });
+  }
+  if (u.dash && u.dash.steps > 0) {
+    const step = C.stamina.dodgeMetres / dashSteps(C, dt);
+    u.x += u.dash.x * step; u.z += u.dash.z * step;
+    if (--u.dash.steps <= 0) u.dash = null;
   }
   // sneaking unseen near an enemy trains Sneak
   if (u.sneaking) {
@@ -990,3 +998,6 @@ export function spawnRoamers(world, regionId, at, { packs = 1 } = {}) {
   }
   return out.filter(Boolean);
 }
+
+/** How many sim steps a dodge dash lasts (the browser's prediction uses the same count). */
+export function dashSteps(C, dt) { return Math.max(1, Math.round((C.stamina.dodgeSeconds ?? 0.25) / dt)); }

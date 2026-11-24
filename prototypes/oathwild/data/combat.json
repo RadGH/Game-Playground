@@ -17,6 +17,7 @@
     "sprintMult": 1.55,
     "dodge": 25,
     "dodgeMetres": 4,
+    "dodgeSeconds": 0.25,
     "dodgeSafeSeconds": 0.35,
     "powerAttack": 20,
     "powerHold": 0.6,

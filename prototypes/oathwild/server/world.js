@@ -143,7 +143,11 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     const P = players.get(key);
     if (!P) return;
     if (msg.t === 'in') {
-      if (P.inputs.length > 6) P.inputs.splice(0, P.inputs.length - 3);   // a burst after a stall: keep the newest
+      if (P.inputs.length > 6) {                      // a burst after a stall: keep the newest three …
+        const dropped = P.inputs.splice(0, P.inputs.length - 3);
+        const once = dropped.reduce((b, x) => b | ((x.b || 0) & (32 | 64 | 128)), 0);   // … but never lose a dodge / mount / respawn press
+        if (once) P.inputs[0] = { ...P.inputs[0], b: (P.inputs[0].b || 0) | once };
+      }
       P.inputs.push(msg);
       return;
     }

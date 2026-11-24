@@ -22,6 +22,8 @@ test('spend total is the sum of its jobs and stays under the caps (US$32.80 befo
   assert.ok(spend.total <= 57.8, "over the planned budget: $" + spend.total);
   const ow = spend.jobs.filter(j => (j.tag || "").startsWith("oathwild")).reduce((a, j) => a + j.price, 0);
   assert.ok(ow <= 25 + 1e-9, "Oathwild job over its US$25: $" + ow);
+  const ow2 = spend.jobs.filter(j => (j.tag || "").startsWith("oathwild2")).reduce((a, j) => a + j.price, 0);
+  assert.ok(ow2 <= 8.8 + 1e-9, "Oathwild round 2 over the owner's US$8.80: $" + ow2);
   assert.equal(new Set(spend.jobs.map(j => j.request_id)).size, spend.jobs.length, 'a job is listed twice');
 });
 

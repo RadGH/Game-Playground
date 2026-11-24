@@ -153,7 +153,7 @@ export function createWorldView(view, { T, placements, art, scattered, book, qua
   }
   const vcMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const geoCache = new Map();
-  const VARIANTS = 3;       // each tree / rock / bush kind is baked three ways (lean, crown, which stones), picked by spot
+  const VARIANTS = quality === 'low' ? 1 : 3;   // each rock / bush kind is baked three ways (lean, which stones), picked by spot; one on Low (fewer draw calls on phones)
   function instGeo(id, v = 0) {
     const key = id + '#' + v;
     if (geoCache.has(key)) return geoCache.get(key);

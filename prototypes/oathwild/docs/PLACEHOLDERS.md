@@ -21,11 +21,11 @@ Estimates add **30 % for retries** (a model that comes out wrong is made again).
 | Monsters still on stand-in bodies | 8 | Tripo + rig | $5.60 | $7.30 |
 | Horse | 1 | Tripo + quadruped rig | $0.80 | $1.05 |
 | Summons (turret) | 1 | Tripo | $0.50 | $0.65 |
-| Weapons + shields with no own model | 16 | Trellis sheets (4) | $1.20 | $1.55 |
-| Second armour look per tier | 20 | Trellis sheets (5) | $1.50 | $1.95 |
-| **Must-have total** | | | **$17.40** | **≈ $22.65** |
+| Weapons with no own model (after reusing 7 we already paid for, below) | 9 | Trellis sheets (3) | $0.90 | $1.15 |
+| Second armour look per tier | 20 | **free**: Tabard outfit paints | $0 | $0 |
+| **Must-have total** | | | **$15.60** | **≈ $20.30** |
 | Nature (rocks, trees, plants) — optional, the procedural ones are fine | 29 | Trellis sheets (8) | $2.40 | $3.10 |
-| **Everything** | | | **$19.80** | **≈ $25.75** |
+| **Everything** | | | **$18.00** | **≈ $23.40** |
 
 Item **icons** need no money: they are rendered from the worn 3D models (lessons rule 20).
 
@@ -57,11 +57,12 @@ Today each borrows another monster's body, tinted (`data/art.json` regions, `sta
 ## 5. Items
 Worn models today (`js/game/gear.js` WEAPON / SHIELD / PIECE): **15 weapon kinds share 5 models**, 6 shields share 4,
 four armour looks (one per tier: cloth / leather / mail / plate).
-- [ ] Weapons with their own model (Trellis sheets): dagger, rapier, longsword, two-handed sword, two-handed axe,
-      warhammer, spear, halberd/polearm, quarterstaff, crossbow, shortbow, javelin, wand, sceptre, orb, tome
-      (today: dagger/2h sword → arming sword, spear/polearm/javelin/wand → oak staff, crossbow → bow …)
-- [ ] Shields: buckler and tower shield their own (today shared)
-- [ ] A second look per armour tier (5 slots × 4 tiers = 20 pieces), so two players in the same tier don't match
+- [ ] **Free first** — already paid for, not used by any game yet (`avatar-3d/fal/data/gear.json`, see
+      `~/claude/docs/model-catalogue.md`): dagger, rapier, longsword, two-handed sword, two-handed axe, spear,
+      crossbow and the tower shield. Wiring them into `js/game/gear.js` costs nothing.
+- [ ] Still to make (Trellis sheets, ~$0.90): warhammer, halberd, quarterstaff, shortbow, javelin, **wand, sceptre,
+      orb, tome** (the new caster weapons are held as the oak staff today), buckler
+- [ ] A second look per armour tier — free: Tabard outfit paints (colour sets), no new models
 - [ ] Item icons rendered from the models (free) — today one sword or shield glyph for every item
 
 ## 6. Nature (optional, 29) — procedural ones are fine

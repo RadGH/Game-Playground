@@ -1,8 +1,8 @@
 # Oathwild
 
-**Status:** round 1 in progress: rules core (classes, levelling, spells, auras, combat sim, loot, tooltips, world state) built and tested; client, server, world and art are being built by other helpers.
+**Status:** round 1 in progress: rules core (classes, levelling, spells, auras, combat sim, loot, tooltips, world state) and world content (map of both regions, placements, 23 quests, 34 people, quest engine — `docs/WORLD.md`) built and tested; client, server and art are being built by other helpers.
 **Play:** nothing to play yet — the rules run in tests and the tuning tool (`node prototypes/oathwild/tools/sim-levels.mjs --fight`).
-**Next:** the server wraps `js/rules/combat.js` at 20 Hz; the client draws `describe.js` tooltips, the class tree, loot windows and spell aiming; the world builder fills quests and places camps (`data/regions.json` positions are placeholders).
+**Next:** the server wraps `js/rules/combat.js` at 20 Hz; the client draws `describe.js` tooltips, the class tree, loot windows and spell aiming; the server feeds combat events to `js/world/quests.js` and spawns camps with `js/world/encounters.js`; the client builds the ground from `js/world/terrain.js` (`docs/WORLD.md` "The code").
 **Parked:** Smithing / Alchemy benches and the Tinker class (later round); Chronomancer, Oracle, Dragon Knight, Starcaller (trees written, past round 1's cap or waiting on sim rules); charm/turn spells (Beguile, Grand Enthrallment); Farhold's resource / afterimage / "consumes" spell rules (dropped from reused rows until the sim runs them).
 
 A third-person open-world fantasy RPG for 1–10 players in one shared, saved world. The heart of it is levelling:
@@ -34,6 +34,16 @@ Radley Sustaire.
 | `describe.js` | The one tooltip text model for spells, items, auras, talents, class nodes, classes, skills. |
 | `world-state.js` | The shared saved world: flags, quests (per-player rewards), camps, chests, shrines. |
 
+## The world (`js/world/`, pure) — details in `docs/WORLD.md`
+
+| Module | What it does |
+|---|---|
+| `terrain.js` | The ground from `data/map.json`: heights (mesh = walked surface), rivers, marsh, graded roads, bridges and fords, biomes, forest, regions, level bands, walkable, reach on foot. |
+| `scatter.js` | Trees and small decor, the same everywhere, clear of roads, water and footprints. |
+| `encounters.js` | Camps and roam zones on top of the combat sim; bosses sized to the number of heroes (Guessed). |
+| `quests.js` | Quests (shared progress, per-player rewards), NPC talk with choices, escorts, services, the quest log model. |
+| `boot.js` | Loads map, placements, quests and NPCs; builds the terrain and the quest book. |
+
 Data lives in `data/*.json` (each file's `_doc` says who reads it). `data/art.json` and `data/spell-visuals.json`
 belong to the art and spell-visual helpers.
 
@@ -43,6 +53,10 @@ belong to the art and spell-visual helpers.
   number), class trees, level 1→10 for every round-1 class and several mixes, plate rules, ranks, tooltips (no NaN,
   no long decimals), individual loot, auras, use-skills, world state, combat bots (every class wins a level-matched
   fight), co-op camp clear, death/revive, forms, summons, taunt, sneak, leash, horse, same seed = same fight.
+- `node --test prototypes/oathwild/tests/world/*.test.mjs` — 35 tests: the map, placements, the quest engine and a
+  campaign bot that plays all 23 quests from level 1 to 10 alone (warrior, cleric) and as a group of three.
+- `node prototypes/oathwild/tools/map-preview.mjs [--text]` — draws `docs/map-overview.png`; `tools/place-world.mjs
+  --write` rebuilds `data/placements.json` from its layout.
 - `node prototypes/oathwild/tools/sim-levels.mjs [--fight] [--class paladin | --plan warrior,cleric,… | --all]` —
   every number per level for tuning.
 - `node prototypes/oathwild/tools/pin-drift.mjs` — re-pin the borrowed numbers after reviewing a change in
@@ -54,3 +68,7 @@ belong to the art and spell-visual helpers.
 - 2026-11-23 — round 1, rules core: 27 classes consolidated from Farhold / Thousandvale / Emberveil (8 base, 13
   advanced, 6 specialty), mastery trees with ranks and modifiers, attributes, talents, non-combat skills, plate and
   other training, auras, the world sim, individual loot, tooltips, world state; 145 tests.
+- 2026-11-23 — round 1, world content: a hand-shaped map of Brightwater Vale and Thornmere Wilds (rivers, marsh,
+  roads, four crossings, level bands), Larkford and Thornwatch, 11 camps, 17 roam zones, 7 shrines, 10 chests, 34
+  people with trainers for every round-1 class, the main thread (8 quests, a boss in each region, a hook north) and
+  15 side quests; 35 world tests including a level 1-10 campaign bot.

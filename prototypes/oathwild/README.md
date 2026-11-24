@@ -61,6 +61,21 @@ belong to the art and spell-visual helpers.
 
 Controls (rebind in Settings → Controls): WASD move, mouse look (click the world), left click attack, right click block, F power attack, Space dodge, Shift sprint, X sneak, R horse, E talk/loot/use/revive (hold), 1–8 spells (ground spells: hold to aim, release to cast), Tab target, B bag, C character, N level up, L classes, T talents, P spellbook, J quests, M map, Esc menu. Controller: left stick move, right stick look, RT attack, LT block, A dodge, X use, Y power, B sneak, LB/RB + A/B/X/Y spells, Start menu, d-pad up horse. Phone: stick + drag to look, Attack/Dodge/Block/Use/Run buttons, tap a ground spell then tap the ground.
 
+## The ground, sky and light (2026-11-24, "the world looks MVP")
+
+| File | What it does |
+|---|---|
+| `data/ground.json` | Every knob: the nine painted layers (surface, tint, metres per repeat, tone), biome → layer, how roads wear the ground, town paving (squares, cobbled streets, yards round buildings and yard props), the crops in each field, grass per quality. |
+| `js/client/render/ground-plan.js` | Pure (node-tested in `tests/world/ground.test.mjs`): paints two splat maps (1 m a texel; 2 m on Low) from the biomes, fields, roads, towns and placements, and plans the crops + fences (proctown `cropField` / `fenceLine`, none on a road, in water or in a footprint). |
+| `js/client/render/ground.js` | The ground mesh (the terrain's own grid, GRID SPLIT), its shader (up to nine texture layers mixed per pixel, rock by slope, a second larger sample on Medium/High so the repeat does not show), water, and the fields (swaying sheaves). Roads are worn into the ground, not laid on it. |
+| `js/client/render/grass.js` | Grass tufts on the graphics card round the camera (one draw call; a slot per lattice square, Farhold/Thousandvale's idea), grown from the splat, standing on the drawn triangles, fading out at the edge, a few flowers. |
+| `js/client/render/kit-props.js` | Pure (node-tested in `tests/world/kit-props.test.mjs`): every scenery piece without a GLB (98 ids: buildings, camp gear, shrines, stones, ruins, graves, chests, trees, rocks, plants) as unit-shape parts — proctown's set-piece kit (`propkit.js`), building kit (`buildkit.js` + `offices.js`) and Oathwild's own pieces in the same style — fitted to the art row's planned size (so placement radii and colliders still match) and turned so the front faces -Z like every placement. Gallery: `tools/kit-gallery.html` (`?group=building`); pictures: `tests/ui/kit-shots.mjs`. |
+| `js/client/render/kit-draw.js` | Draws them: every placed piece in a 128 m tile goes into one InstancedMesh per unit shape (plus an unlit one for glowing parts); trees / rocks / bushes are baked to one low-poly mesh per kind (three variants) for the scatter; campfires flicker, the mill wheel turns. Cost check: `tests/ui/perf-kit.mjs --spot larkford` (draw calls + triangles; `--swap` serves older files for a before/after). |
+| `js/client/render/view.js` | The painted sky (gradient, sun + glow, drifting clouds), warm sun + cool sky fill, horizon-coloured fog, shadow box that moves in whole texels (no crawling edges); soft shadows on High. |
+| `img/ground/*.webp` | The layer pictures, baked from highdef-3d's painted surfaces by `tools/bake-ground.mjs` (run it after changing `layers`). |
+
+Check: `node prototypes/oathwild/tests/ui/ground-probe.mjs --quality low|medium|high [--phone] [--at x,z]` (draw calls, triangles, forced frame time, who draws what, shader errors, a picture) and `tests/ui/look-shots.mjs --tag ground`.
+
 ## Tests and tools
 
 - `node --test prototypes/oathwild/tests/rules/*.test.mjs` — 145 tests: purity, drift guard (pins every borrowed

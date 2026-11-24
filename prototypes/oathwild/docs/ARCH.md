@@ -35,7 +35,8 @@ prototypes/oathwild/
   data/               Oathwild's own JSON (classes.json trees + ranks, attributes.json, skills-use.json,
                       talents.json, proficiency.json, regions.json, map.json, placements.json, quests.json, npcs.json, loot-tables.json,
                       spell-visuals.json, art.json (fal props + enemies per region — art helper writes it))
-  js/client/          three.js: terrain, props, actors (Tabard heroes, fal enemies), camera + aim, indicators,
+  js/client/          three.js: terrain (render/ground.js + ground-plan.js: painted layers, worn roads, town paving,
+                      fields; render/grass.js: GPU tufts; render/view.js: sky, sun, fog, shadows), props, actors (Tabard heroes, fal enemies), camera + aim, indicators,
                       spells (spellkit), HUD, windows (loot, character, class tree, talents, inventory, map)
   js/net/             client socket, snapshot apply, prediction (adapt T predict.js / snapshot.js, sized for 10)
   server/             Node + ws: one process hosts several worlds; 20 Hz sim; world saves (JSON on disk);

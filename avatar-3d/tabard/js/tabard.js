@@ -132,7 +132,15 @@ export function tintSkin(px, skin, tone, hex, tol = 34) {
   if (Math.abs(f[0] - 1) + Math.abs(f[1] - 1) + Math.abs(f[2] - 1) < 0.03) return false;
   for (let i = 0; i < px.length; i += 4) {
     let w = 1;
-    if (skin) { const d = Math.abs(px[i] - skin[i]) + Math.abs(px[i + 1] - skin[i + 1]) + Math.abs(px[i + 2] - skin[i + 2]); if (d >= tol) continue; w = d < tol * 0.5 ? 1 : 2 - (2 * d) / tol; }
+    if (skin) {
+      const d = Math.abs(px[i] - skin[i]) + Math.abs(px[i + 1] - skin[i + 1]) + Math.abs(px[i + 2] - skin[i + 2]); if (d >= tol) continue;
+      w = d < tol * 0.5 ? 1 : 2 - (2 * d) / tol;
+      // the skin painting itself also holds the plain under-clothes (cream shirt, linen shorts): real skin is warm
+      // (red well above blue) and not near-black; greyish cloth is not, so it keeps its colour (2026-11-23)
+      const r = skin[i], gg = skin[i + 1], b = skin[i + 2], warm = (r - b) / Math.max(1, r);
+      w *= Math.max(0, Math.min(1, (warm - 0.22) / 0.08)) * Math.max(0, Math.min(1, (r - 70) / 30)) * (r >= gg ? 1 : 0);
+      if (w <= 0) continue;
+    }
     for (let c = 0; c < 3; c++) {
       const v = px[i + c]; let o = v * f[c];
       if (o > 215) o = 215 + (o - 215) / (1 + (o - 215) / 40);        // soft top: lit spots stay painted, never white

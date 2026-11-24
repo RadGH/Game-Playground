@@ -135,3 +135,19 @@ test('no wisps in anything a player reads (owner 2026-11-23: "NO MORE WISPS. Mak
   assert.deepEqual(bad, []);
   assert.equal(data.enemies.foes.wisp.name, 'Lantern Elemental');
 });
+
+test('high detail: every face and hair choice in the hero creator has its Tabard equivalent (owner 2026-11-23)', async () => {
+  const { LOOK } = await import('../../js/ui/looks.js');
+  const { FACE_OPTIONS } = await import('../../../../avatar-3d/tabard/js/face.js');
+  const hair = JSON.parse(readFileSync(new URL('../../../../avatar-3d/tabard/data/hair.json', import.meta.url)));
+  const styles = new Set([...Object.keys(hair.styles), ...Object.keys(hair.aliases || {})]);
+  for (const [id] of LOOK.hair) assert.ok(styles.has(id), `hair style ${id} has no Tabard hair`);
+  for (const key of ['eyes', 'brows', 'extras', 'facialHair', 'skin', 'eyeColor']) {
+    const have = new Set(FACE_OPTIONS[key].map(o => o[0]));
+    for (const [id] of LOOK[key]) assert.ok(have.has(id), `${key} ${id} has no Tabard face option`);
+  }
+  // the hero's look reaches Tabard as is (face + hair fields)
+  const look = { body: { form: 'fem' }, skin: { color: '#8d5a3c' }, hair: { id: 'locs', color: '#1d1a22' }, eyes: { id: 'cat', color: '#4a7a4a' }, brows: { id: 'thin' }, extras: { id: 'freckles' }, facialHair: { id: 'none' } };
+  const t = tabardFromLook(H, look);
+  assert.deepEqual(t.look.hair, look.hair); assert.deepEqual(t.look.eyes, look.eyes); assert.equal(t.look.skin.color, '#8d5a3c');
+});

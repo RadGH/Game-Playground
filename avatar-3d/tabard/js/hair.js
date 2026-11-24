@@ -331,10 +331,17 @@ function buildCap(B, K, P) {
   };
   const b = B.st;
   if (!soft) {       // strands down to the hairline, then a band of ragged tips past it
+    // over the forehead the tips stay short (a full band of tips there read as a comb of teeth — owner review
+    // 2026-11-23); they grow to full length by the temples, where hair hangs. A soft fuzz band covers the front edge.
+    const tipK = ph => { const a = Math.abs(((ph + 540) % 360) - 180); return 0.3 + 0.7 * smooth((a - 35) / 55); };
     grid(rows + 1, (j, ph) => {
-      const edge = line(ph), t = Math.min(1, j / rows), th = j <= rows ? edge * t : edge + fr;
+      const edge = line(ph), t = Math.min(1, j / rows), th = j <= rows ? edge * t : edge + fr * tipK(ph);
       return [th, j > rows ? 0 : liftAt(t, ph, th), j <= rows ? 0.8 * t : 1, 1, partAO(ph, t) * (j > rows ? 0.85 : 1)];
     }, tex);
+    grid(2, (j, ph) => {
+      const edge = line(ph), k = 1 - tipK(ph) + 0.3, th = edge - 3 + (fr * 0.55 + 3) * j / 2;
+      return [th, 0.0012 * (2 - j), 0.3 + j * 0.3, [1, 0.6, 0.45 * Math.min(1, k)][j], 0.9];
+    }, 'buzz');
   } else {
     grid(rows, (j, ph) => {
       const edge = line(ph), t = j / rows, th = edge * t;

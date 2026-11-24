@@ -303,3 +303,18 @@ Each entry: the symptom the owner saw → the cause → the rule → the check t
   clean upright cuts there), and the lower half of the neck's FRONT belongs to the chest box (collars and coifs paint
   it; a horizontal cut at mid-neck); a box no slot paints must hold only skin that every outfit really shows. Check: `tb_regions_look.py <body>` and a look.mjs
   close-up of the collar in mail and a robe.
+- **Faces are a layer, not paint on the body** (js/face.js, round 4). Eyes are real eyeballs in the sockets with lid
+  caps (the lid edge height + tilt IS the eye shape; they blink); brows, beards, marks are drawn on the face mesh's
+  own texture from `models/<body>_face.json` landmarks. Rule: never paint features into the skin painting (a feature
+  baked into the body can't be changed, and side views duplicate it — the doubled brow at the temple). Check: the
+  face look sheet (tests/look.mjs with `look`) for every option on both bodies.
+- **Cloth that lives in the skin painting** (the bare under-clothes) matched "same as the skin painting" and turned
+  brown on deep skin. Rule: `tintSkin` also asks that the pixel be warm (red well above blue) and not near-black.
+  Check: a deep-skin look on the Bare set keeps a cream top.
+- **Comb-teeth hairline**: a full band of pointed strand tips round the hair cap made a regular comb over the
+  forehead. Rule: tips short over the forehead (`tipK` in hair.js buildCap), full length from the temples back, plus
+  a soft fuzz band on the front edge; the face layer also paints a fading hairline in the hair colour underneath.
+  Check: forehead close-ups of short styles.
+- **A partial look wipes the rest**: setting only `{ hair }` dropped the face back to nothing. Rule: start any
+  partial change from `api.look || defaultLook(body)`.
+

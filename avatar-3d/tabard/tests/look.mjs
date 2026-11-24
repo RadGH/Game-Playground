@@ -25,7 +25,8 @@ for (const [i, s] of shots.entries()) {
     a.group.rotation.y = s.yaw || 0;
     a.play(s.clip || 'idle', 0); a.update(s.t || 0.001);
     T.__freeze = true;
-    const v = T.view; v.controls.target.set(...(s.at || [0, 1, 0])); v.camera.position.set(...(s.from || [0, 1.2, 3])); v.controls.update();
+    const v = T.view; v.controls.minDistance = 0.05;   // close-ups (faces) sit nearer than the page allows
+    v.controls.target.set(...(s.at || [0, 1, 0])); v.camera.position.set(...(s.from || [0, 1.2, 3])); v.controls.update();
     await new Promise(r => setTimeout(r, 300));
   }, s);
   await page.waitForTimeout(400);

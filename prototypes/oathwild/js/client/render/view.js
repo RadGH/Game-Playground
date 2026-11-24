@@ -20,8 +20,8 @@ export function createView(canvas, { quality = 'medium' } = {}) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
-  // the shadow filter is fixed for the page (changing it later rebuilds every shader, lessons rule 29)
-  renderer.shadowMap.type = quality === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+  // PCF for every setting (r186 dropped PCFSoft); High softens it with a wider filter radius (sun.shadow.radius)
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
   const fogColour = new THREE.Color(SKY.horizon);
   scene.fog = new THREE.Fog(fogColour, 90, 300);

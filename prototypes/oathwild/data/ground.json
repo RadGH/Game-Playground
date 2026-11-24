@@ -59,7 +59,7 @@
   "grass": {
     "_doc": "radius = metres round the camera, spacing = metres between tufts, blades per tuft; none on a surface that is not grass.",
     "low": { "radius": 18, "spacing": 0.95, "blades": 5 },
-    "medium": { "radius": 30, "spacing": 0.72, "blades": 7 },
-    "high": { "radius": 42, "spacing": 0.6, "blades": 8 }
+    "medium": { "radius": 27, "spacing": 0.8, "blades": 6 },
+    "high": { "radius": 38, "spacing": 0.66, "blades": 7 }
   }
 }

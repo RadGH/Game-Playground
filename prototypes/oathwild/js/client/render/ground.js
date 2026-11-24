@@ -256,7 +256,7 @@ export function createGround(view, { T, placements, art, cfg, quality = 'medium'
           #endif`);
     };
   }
-  const sheaf = sheafGeometry(THREE, low ? 6 : high ? 16 : 12);
+  const sheaf = sheafGeometry(THREE, low ? 6 : high ? 16 : 9);
   // Low draws the round crop parts with fewer sides (a cabbage is 36 triangles, not 120)
   const LOW_UNIT = new Map();
   const unit = kind => {
@@ -272,9 +272,10 @@ export function createGround(view, { T, placements, art, cfg, quality = 'medium'
   };
   const byField = new Map(), fieldMeshes = [];
   // crops further than this are not drawn (the field shows as ploughed soil); Low draws only the near ones
-  const cropFar = low ? 110 : high ? 1e9 : 230;
+  const cropFar = low ? 95 : high ? 1e9 : 170;
   const fieldOf = p => { let best = null, bd = Infinity; for (const f of T.map.fields || []) { const d = Math.hypot(p.x - f.at[0], p.z - f.at[1]); if (d < bd) { bd = d; best = f; } } return best; };
-  for (const p of [...F.parts, ...F.fences]) { const f = fieldOf(p); if (!byField.has(f)) byField.set(f, []); byField.get(f).push(p); }
+  // Low plants every other grain clump (a field still reads as a standing mass, at half the triangles)
+  for (const p of [...F.parts.filter((q, i) => !low || q.mesh !== 'sheaf' || i % 2 === 0), ...F.fences]) { const f = fieldOf(p); if (!byField.has(f)) byField.set(f, []); byField.get(f).push(p); }
   const col = new THREE.Color(), m4 = new THREE.Matrix4();
   for (const [f, list] of byField) {
     const by = new Map();

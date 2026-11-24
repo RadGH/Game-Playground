@@ -72,7 +72,7 @@
     "dmgPerLevel": 1.1
   },
   "magicWeapon": {
-    "_doc": "A magic weapon (wand, staff, sceptre, orb) shoots a bolt of spell power instead of swinging (as in Thousandvale).",
+    "_doc": "A magic weapon attacks with spell power in its own style (js/rules/casters.js, data/casters.json): `mult` is every style's base share (a style's own share multiplies it); `element` and `range` are the plain bolt of a quarterstaff or an orb left in the main hand.",
     "mult": 0.8,
     "element": "arcane",
     "range": 32

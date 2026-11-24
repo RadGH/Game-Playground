@@ -231,6 +231,7 @@
   "clockwork_sentry": "ad010d78"
  },
  "bases": {
+  "arcane_bulwark": "36dee628",
   "axe2h": "8e260481",
   "battleaxe": "e432b50b",
   "bow": "c87e341a",
@@ -268,11 +269,13 @@
   "quiver": "bc40128a",
   "rapier": "12d9d58c",
   "ring": "5038691b",
+  "rune_aegis": "4a966a1f",
   "scepter": "c3395514",
   "shield": "dac3c088",
   "shortbow": "ec94ae8",
   "silver_amulet": "1bf29161",
   "spear": "3e994482",
+  "spellguard_orb": "8eb11428",
   "staff": "15ac2dcf",
   "sword": "70684d52",
   "sword2h": "bf022b39",
@@ -280,6 +283,11 @@
   "wand": "1c30a8cc",
   "warded_focus": "630b0ebf",
   "warhammer": "db58a797"
+ },
+ "casters": {
+  "forms": "1280c48b",
+  "wandBehaviours": "1159fb43",
+  "staffSpells": "89ea43c6"
  },
  "weapon": {
   "every": 0.64,

@@ -8,6 +8,7 @@ import { canWear, profSources } from '../../js/rules/proficiency.js';
 import { takeTalent, talentPointsLeft } from '../../js/rules/talents.js';
 import { attrTotals } from '../../js/rules/sheet.js';
 import { gainSkill } from '../../js/rules/skills-use.js';
+import { planReach } from '../../js/rules/casters.js';
 
 /** Talents the bot takes, in order, when it can (the first one it can take each time). */
 export const BOT_TALENTS = ['weapon_focus', 'arcane_focus', 'toughness', 'deep_reserves', 'iron_lungs', 'weapon_specialist', 'battle_caster', 'second_wind', 'pack_master', 'fleet_foot'];
@@ -69,9 +70,11 @@ export function botInput(world, u) {
   const d = dist(u, t);
   const dir = [(t.x - u.x) / (d || 1), 0, (t.z - u.z) / (d || 1)];
   const ranged = (u.sheet.holdsRanged || u.sheet.weapon?.weaponCategory === 'magic') && !u.form;
-  const want = ranged && !u.form ? 9 : 1.6;
+  // a magic weapon fights at its own reach (a ring or a cone of a staff is close work; a wand's bolt is not)
+  const reach = u.sheet.caster && !u.form ? planReach(u.sheet.caster) : null;
+  const want = reach != null ? Math.min(9, Math.max(1.6, reach * 0.75)) : ranged && !u.form ? 9 : 1.6;
   const move = d > want + 0.5 ? { x: dir[0], z: dir[2] } : (d < want - 3 && Math.hypot(u.x, u.z) < 20 ? { x: -dir[0], z: -dir[2] } : null);
-  const input = { aim: { origin: [u.x, 1.5, u.z], dir }, move, attack: d < (ranged ? 30 : 3.5) };
+  const input = { aim: { origin: [u.x, 1.5, u.z], dir }, move, attack: d < (reach != null ? reach + 0.5 : ranged ? 30 : 3.5) };
   // spells: heal when hurt, otherwise the first damaging one in range that is ready
   // every known spell, biggest cooldown first (a player would arrange their own bar the same way)
   const known = Object.keys(spellSources(world.rules, u.char)).map(id => castRow(world.rules, u.char, id)).sort((a, b) => (b.cooldown || 0) - (a.cooldown || 0)).map(r => r.id);

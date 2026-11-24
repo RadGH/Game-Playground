@@ -3,6 +3,7 @@
 // after a human has read the change in the other game and decided Oathwild should follow it.
 import {
   STATUS_POWER_SHARE, cooldownPower, OFFHAND_DAMAGE, TICK_EVERY, THREAT, swingTiming, strikeAt, hashStr, makeRng,
+  WAND_BEHAVIOURS, STAFF_SPELLS,
 } from '../../js/rules/farhold.js';
 
 const stable = o => JSON.stringify(o, Object.keys(o || {}).sort());
@@ -53,6 +54,8 @@ export function probe(rules) {
     const r = d.items.weaponBases[b] || d.items.armorBases[b];
     out.bases[b] = r ? h(Object.fromEntries(['dmg', 'armor', 'speed', 'twoHanded', 'subtype', 'weaponCategory', 'tier', 'slot', 'statScaling', 'ranged', 'blockChance', 'blockPower', 'barrier'].map(k => [k, r[k] ?? null]))) : 'missing';
   }
+  // the caster styles (Thousandvale's caster-forms.json, Farhold's wand behaviours and staff spells): js/rules/casters.js
+  out.casters = { forms: h(d.casterForms), wandBehaviours: h(WAND_BEHAVIOURS), staffSpells: h(STAFF_SPELLS) };
   // weapon timing and one seeded strike, as behaviour
   const sword = d.items.weaponBases.longsword;
   const st = swingTiming({ ...sword, type: 'weapon', baseKey: 'longsword' }, 0, 1);

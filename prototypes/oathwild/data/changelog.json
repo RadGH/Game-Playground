@@ -1,6 +1,19 @@
 {
   "entries": [
     {
+      "id": "2026-11-24-casters",
+      "date": "2026-11-24",
+      "title": "Wands with a will of their own",
+      "items": [
+        "Every wand now has its own attack: a straight bolt, a bursting one, a fan of three, a bolt that jumps between enemies, one that turns to follow, a slow heavy one, a cone, a beam, a ring around you, a lobbed blast, a forking bolt, a shielding bolt, or one that leaves the ground burning.",
+        "Tomes attack too, slower and harder: a Rune drawn on the ground, a Column of light, a Gale, or a Brand that scorches where it lands.",
+        "Staves cast their element's spell (a cone, a ring, a wave, a lobbed flask, a chain, or burning ground), or a Lance, or an Aegis Ring that shields you and your friends.",
+        "Sceptres swing in melee and hit with their element instead of steel.",
+        "An orb or focus in your off hand adds to a wand, tome or sceptre: an echo of every fourth attack, a burst round the enemy you hit, a shield, or mana back. A tome in the off hand echoes too.",
+        "Each item's card says exactly what its attack does, with your own damage numbers. Look out for the Wand of the Ninth Star and other named pieces from bosses, and the tome from The Lost Tome."
+      ]
+    },
+    {
       "id": "2026-11-23",
       "date": "2026-11-23",
       "title": "The first oath",

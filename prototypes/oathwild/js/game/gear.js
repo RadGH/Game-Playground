@@ -14,6 +14,7 @@ import { canWear } from '../rules/proficiency.js';
 import { priceMult } from '../rules/skills-use.js';
 import { sheetOf } from '../rules/sheet.js';
 import { makeRng } from '../rules/farhold.js';
+import { casterKind } from '../rules/casters.js';
 
 export const SLOTS = ['weapon', 'offhand', 'head', 'chest', 'legs', 'hands', 'feet', 'ring', 'ring2', 'necklace'];
 export const SLOT_NAME = { weapon: 'Main hand', offhand: 'Off hand', head: 'Head', chest: 'Chest', legs: 'Legs', hands: 'Hands', feet: 'Feet', ring: 'Ring', ring2: 'Ring', necklace: 'Neck' };
@@ -23,7 +24,7 @@ const isBowPair = (w, o) => w?.ranged && w?.subtype === 'bow' && o?.baseKey === 
 export function slotFor(item, char, want = null) {
   if (!item) return null;
   if (want && SLOTS.includes(want)) return want;
-  if (item.type === 'weapon') return 'weapon';
+  if (item.type === 'weapon') return casterKind(item) === 'orb' ? 'offhand' : 'weapon';     // an orb is an off-hand implement
   if (item.slot === 'ring') return !char.gear?.ring ? 'ring' : !char.gear?.ring2 ? 'ring2' : 'ring';
   return item.slot || null;
 }
@@ -34,6 +35,7 @@ export function equipRefusal(rules, char, item, slot) {
   const fits = item.type === 'weapon' ? (slot === 'weapon' || slot === 'offhand')
     : item.slot === 'ring' ? (slot === 'ring' || slot === 'ring2') : item.slot === slot;
   if (!fits) return `${item.name} does not go there.`;
+  if (slot === 'weapon' && casterKind(item) === 'orb') return `${item.name} is an off-hand implement — it has no attack of its own. Hold it in your off hand beside a wand, tome or sceptre.`;
   if ((char.level || 1) < (item.levelReq || 1)) return `${item.name} needs level ${item.levelReq}.`;
   const w = canWear(rules, char, item, { slot });
   if (!w.ok) return w.why;

@@ -18,7 +18,7 @@
 // SIZE. `size` = the art row's [w, h, d] (what collision and placement radii were laid out for). Each entry says how
 // it meets it: fit 'h' / 'w' scales the model to that height / width, a number scales by it, no fit = built to size.
 
-import { propModel, propContext, shade, PROP_COLOURS as C } from '../../../../../proctown/js/propkit.js';
+import { propModel, propContext, shade, mixHex, PROP_COLOURS as C } from '../../../../../proctown/js/propkit.js';
 import { describeBuilding, partsFor, describeStall, stallParts } from '../../../../../proctown/js/buildkit.js';
 import { officeDressing } from '../../../../../proctown/js/offices.js';
 
@@ -278,7 +278,7 @@ B['cliff-chunk'] = { src: 'oathwild', build: (k, { size }) => {
   k.on('rock', 0, -0.4, 0, W * 0.8, H, D * 0.75, k.tone('#7a7264', 0.04), { yaw: k.rng() });
   k.on('rock', W * 0.3, -0.3, D * 0.2, W * 0.55, H * 0.62, D * 0.6, k.tone('#857c6c', 0.05), { yaw: 1.1 });
   k.on('rock', -W * 0.3, -0.3, -D * 0.15, W * 0.5, H * 0.45, D * 0.55, k.tone('#6f6858', 0.05), { yaw: 2.3 });
-  k.on('dome', 0, H * 0.86, 0, W * 0.45, 0.35, D * 0.4, C.moss);
+  k.on('dome', 0, H * 0.5, 0, W * 0.5, 0.3, D * 0.42, C.moss);
 } };
 
 // ---- graves and ruins
@@ -316,7 +316,7 @@ function megalith(k, h, w, colour = '#787468') {
   k.group(0, -0.25, 0, { rz: lean, rx: (k.rng() - 0.5) * 0.08, yaw: k.rng() * 0.6 }, () => {
     k.on('rock', 0, 0, 0, w, h * 0.78, w * 0.68, k.tone(colour, 0.04));
     k.on('rock', 0.04, h * 0.62, 0, w * 0.66, h * 0.4, w * 0.48, k.tone(shade(colour, 0.04), 0.04), { yaw: 0.4 });
-    for (let i = 0; i < 3; i++) k.on('dome', (k.rng() - 0.5) * w * 0.4, h * (0.25 + i * 0.18), w * 0.3, w * 0.3, 0.05, w * 0.22, k.tone(k.pick([C.lichen, C.moss, '#7f8f4a']), 0.05), { rx: PI / 2 - 0.15 });
+    for (let i = 0; i < 2; i++) k.on('dome', (k.rng() - 0.5) * w * 0.3, h * (0.18 + i * 0.22), w * 0.24, w * 0.34, 0.03, w * 0.26, k.tone(mixHex(colour, C.lichen, 0.45), 0.04), { rx: PI / 2 - 0.15 });
   });
   k.on('dome', 0, 0, 0, w * 1.3, 0.12, w * 1.0, k.tone(C.moss, 0.06));
 }

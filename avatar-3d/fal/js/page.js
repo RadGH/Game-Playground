@@ -171,7 +171,7 @@ async function showMakers(spend) {
 const enemies = state.enemies = [];          // characters on the stage now
 const loaded = new Map();                    // id -> Promise<character>, made once
 const GROUPS = [['all', 'All'], ['wyrmroad', 'Road foes'], ['oathwild', 'Oathwild'], ['boss', 'Bosses'], ['elemental', 'Elementals'], ['extra', 'Extras'], ['beast', 'Beasts'], ['goblin', 'Goblins']];
-const ROLE = { brawler: 'Brawler', rogue: 'Rogue', soldier: 'Soldier', archer: 'Archer', caster: 'Caster', undead: 'Undead', beast: 'Beast', construct: 'Construct', elemental: 'Elemental', boss: 'Boss' };
+const ROLE = { brawler: 'Brawler', rogue: 'Rogue', soldier: 'Soldier', archer: 'Archer', caster: 'Caster', undead: 'Undead', beast: 'Beast', construct: 'Construct', elemental: 'Elemental', boss: 'Boss', mount: 'Mount' };
 const epick = { group: q.get('group') || 'all', id: q.get('enemy') || null, lineup: q.get('lineup') === '1', clip: q.get('eclip') || 'idle' };
 const ORDER = GROUPS.map(g => g[0]);
 const stageList = () => cat.bodies.filter(b => b.enemy && b.stage !== false && (epick.group === 'all' || b.group === epick.group) && inReview(b))

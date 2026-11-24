@@ -9,9 +9,11 @@ const screen = (page, name, ms = 90000) => page.waitForFunction(n => window.game
 const click = async (page, sel, ctx) => { const l = page.locator(sel).first(); if (ctx?.phone) await l.tap(); else await l.click(); };
 const win = (name, sel, opts = {}, input = null) => ({
   name,
-  open: async page => { await esc(page); await page.evaluate(([n, o]) => window.app.openWindow(n, o), [name.replace(/^play-/, ''), opts]); await page.waitForSelector(sel, { timeout: 20000 }); await page.waitForTimeout(500); },
-  ...(input ? { input } : {}),
-  close: esc,
+  open: async page => { await esc(page); await page.evaluate(([n, o]) => window.app.openWindow(n, o), [name.replace(/^play-/, ''), opts]); await page.waitForSelector(sel, { timeout: 20000 }); if (input) await page.evaluate(() => { const v = document.getElementById('view'); if (v) v.style.visibility = 'hidden'; }); await page.waitForTimeout(500); },
+  // a window's control is judged inside the window; the world (trees and grass swaying) shows through its see-through
+  // backing, so while a window's button is tested the 3D view is hidden, and shown again on close
+  ...(input ? { input, area: '.ow-win' } : {}),
+  close: async (page, ctx) => { await page.evaluate(() => { const v = document.getElementById('view'); if (v) v.style.visibility = ''; }); await esc(page, ctx); },
 });
 const fake = (name, sel, build, input = null) => ({
   name,

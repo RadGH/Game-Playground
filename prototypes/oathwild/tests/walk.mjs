@@ -55,7 +55,9 @@ export default {
       input: async (page, ctx) => { await click(page, '[data-row="hair"] [data-step="1"]', ctx); await page.waitForTimeout(2000); } },
     { name: 'creator-list', open: async (page, ctx) => { await click(page, '[data-list="hair"]', ctx); await page.waitForSelector('.scr-creator-pickwin [data-pick]'); }, close: esc },
     { name: 'creator-background', open: async (page, ctx) => { await click(page, '[data-tab="background"]', ctx); await page.waitForTimeout(600); } },
-    { name: 'creator-attributes', open: async (page, ctx) => { await click(page, '[data-tab="attributes"]', ctx); await page.waitForTimeout(600); },
+    // the preview's turntable is stopped first (its own Turn button), so "did the control change the screen" compares
+    // the press with a still picture, not with a hero spinning by itself
+    { name: 'creator-attributes', open: async (page, ctx) => { await click(page, '[data-tab="attributes"]', ctx); if (await page.$('[data-act="spin"][aria-pressed="true"]')) await click(page, '[data-act="spin"]', ctx); await page.waitForTimeout(600); },
       input: async (page, ctx) => { await click(page, '[data-attr-step="-1"]:not([disabled])', ctx); await page.waitForTimeout(400); } },
     { name: 'worlds', open: async (page, ctx) => { await page.fill('#scr-creator-name-in', `Walker ${ctx.phone ? 'P' : 'D'}${Math.floor(Math.random() * 900)}`); await click(page, '[data-act="create"]', ctx); await screen(page, 'worlds'); await page.waitForTimeout(1500); } },
     { name: 'worlds-new', open: async (page, ctx) => { await click(page, '[data-act="new"]', ctx); await page.waitForSelector('.scr-worlds-form [data-make]'); } },

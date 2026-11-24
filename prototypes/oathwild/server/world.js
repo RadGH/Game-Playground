@@ -32,7 +32,7 @@ const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const TALK_METRES = 7, LOOT_METRES = 6, USE_METRES = 5, SHRINE_METRES = 10, FIND_METRES = 30;
 const ZONE_RESPAWN_S = 90, CAMP_CLEAR_METRES = 45, SPAWN_SAFE_METRES = 35;
 
-export function createWorldRoom({ rules, W, ground, meta, state = null, log = () => {}, persist = () => {}, seed = 1 }) {
+export function createWorldRoom({ rules, W, ground, meta, state = null, log = () => {}, persist = () => {}, seed = 1, dev = false }) {
   const { book, terrain: T, data } = W;
   const placements = data.placements;
   const ws = state ? fromJSON(state) : createWorldState({ id: meta.code, name: meta.name, seed });
@@ -147,6 +147,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       P.inputs.push(msg);
       return;
     }
+    // dev builds only (the LAN dev server; never `stable…`): jump somewhere for screenshots and look checks
+    if (msg.t === 'devTp' && dev) { const u = unitOf(P); if (u && Number.isFinite(msg.x) && Number.isFinite(msg.z)) { u.x = msg.x; u.z = msg.z; u.safeUntil = world.t + 600; P.teleport = true; } return; }
     if (msg.t === 'act') act(P, msg);
   }
 

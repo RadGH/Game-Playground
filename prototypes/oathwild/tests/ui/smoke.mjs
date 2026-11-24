@@ -25,7 +25,7 @@ try {
   await tap('[data-act="new"]'); await screen('creator'); log('creator');
   await page.waitForFunction(() => window.gameEye.state().view === 'ready', null, { timeout: 90000 }); await page.waitForTimeout(1500); await shot('3-creator');
   await page.fill('#scr-creator-name-in', 'Smoke' + Math.floor(Math.random() * 900));
-  await tap('[data-act="create"]'); await screen('worlds'); log('worlds'); await page.waitForTimeout(800); await shot('4-worlds');
+  await tap('[data-go="attributes"]'); await page.waitForTimeout(500); await tap('[data-act="next"]'); await screen('worlds'); log('worlds'); await page.waitForTimeout(800); await shot('4-worlds');
   await tap('[data-act="new"]'); await page.waitForSelector('[data-make]'); await tap('[data-make]');
   await screen('play'); log('play');
   await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 60000 });

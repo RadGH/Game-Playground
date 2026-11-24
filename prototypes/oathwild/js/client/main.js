@@ -85,7 +85,7 @@ window.gameEye = {
   state() {
     const p = app.play;
     return {
-      screen: app.screenName, view: app.screen?.view || 'ready', world: app.world, connected: app.net?.state,
+      screen: app.screenName, view: app.screen?.view || 'ready', step: app.screen?.step || null, world: app.world, connected: app.net?.state,
       me: p?.meState?.() || null, players: p?.playersState?.() || [], target: p?.target || null,
       windows: [...document.querySelectorAll('.ow-win')].map(w => w.getAttribute('aria-label')),
       pending: app.me?.pending || 0, device: app.device,

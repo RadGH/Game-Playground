@@ -49,19 +49,27 @@ export default {
     win('report', '.ow-rep textarea'),
     win('rate', '.ow-rate [data-up]', {}, async (page, ctx) => { await click(page, '.ow-rate [data-up="1"]', ctx); await page.waitForTimeout(300); }),
     { name: 'chars', open: async (page, ctx) => { await esc(page); await click(page, '[data-act="play"]', ctx); await screen(page, 'chars'); await page.waitForTimeout(1200); } },
+    // the creator's four steps (owner 2026-11-24: class after the look on its own page with its tree; background and
+    // attributes on their own pages). Step 1 Look: Body / Face / Hair.
     { name: 'creator', open: async (page, ctx) => { await click(page, '[data-act="new"]', ctx); await screen(page, 'creator'); await page.waitForFunction(() => window.gameEye.state().view === 'ready', null, { timeout: 120000 }); await page.waitForTimeout(1500); },
-      input: async (page, ctx) => { await click(page, '[data-cls="mage"]', ctx); await page.waitForTimeout(2500); } },
+      input: async (page, ctx) => { await click(page, '[data-row="skin"] [data-swatch]:not([aria-pressed="true"])', ctx); await page.waitForTimeout(1200); } },
     { name: 'creator-face', open: async (page, ctx) => { await click(page, '[data-tab="face"]', ctx); await page.waitForTimeout(800); },
       input: async (page, ctx) => { await click(page, '[data-row="eyes"] [data-step="1"]', ctx); await page.waitForTimeout(800); } },
     { name: 'creator-hair', open: async (page, ctx) => { await click(page, '[data-tab="hair"]', ctx); await page.waitForTimeout(800); },
       input: async (page, ctx) => { await click(page, '[data-row="hair"] [data-step="1"]', ctx); await page.waitForTimeout(2000); } },
     { name: 'creator-list', open: async (page, ctx) => { await click(page, '[data-list="hair"]', ctx); await page.waitForSelector('.scr-creator-pickwin [data-pick]'); }, close: esc },
-    { name: 'creator-background', open: async (page, ctx) => { await click(page, '[data-tab="background"]', ctx); await page.waitForTimeout(600); } },
+    // step 2 Class: the eight classes and the chosen one's whole tree; a node opens its card under the tree
+    { name: 'creator-class', open: async (page, ctx) => { await click(page, '[data-act="next"]', ctx); await page.waitForFunction(() => window.gameEye.state().step === 'class'); await page.waitForTimeout(800); },
+      input: async (page, ctx) => { await click(page, '[data-cls="mage"]', ctx); await page.waitForTimeout(2500); } },
+    { name: 'creator-class-node', open: async (page, ctx) => { await click(page, '.scr-creator-cls .cls-node >> nth=1', ctx); await page.waitForSelector('.scr-creator-cls .cls-detail'); await page.waitForTimeout(400); } },
+    // step 3 Background, step 4 Attributes
+    { name: 'creator-background', open: async (page, ctx) => { await click(page, '[data-act="next"]', ctx); await page.waitForFunction(() => window.gameEye.state().step === 'background'); await page.waitForTimeout(600); },
+      input: async (page, ctx) => { await click(page, '[data-bg="scholar"]', ctx); await page.waitForTimeout(400); } },
     // the preview's turntable is stopped first (its own Turn button), so "did the control change the screen" compares
     // the press with a still picture, not with a hero spinning by itself
-    { name: 'creator-attributes', open: async (page, ctx) => { await click(page, '[data-tab="attributes"]', ctx); if (await page.$('[data-act="spin"][aria-pressed="true"]')) await click(page, '[data-act="spin"]', ctx); await page.waitForTimeout(600); },
+    { name: 'creator-attributes', open: async (page, ctx) => { await click(page, '[data-act="next"]', ctx); await page.waitForFunction(() => window.gameEye.state().step === 'attributes'); if (await page.$('[data-act="spin"][aria-pressed="true"]')) await click(page, '[data-act="spin"]', ctx); await page.waitForTimeout(600); },
       input: async (page, ctx) => { await click(page, '[data-attr-step="-1"]:not([disabled])', ctx); await page.waitForTimeout(400); } },
-    { name: 'worlds', open: async (page, ctx) => { await page.fill('#scr-creator-name-in', `Walker ${ctx.phone ? 'P' : 'D'}${Math.floor(Math.random() * 900)}`); await click(page, '[data-act="create"]', ctx); await screen(page, 'worlds'); await page.waitForTimeout(1500); } },
+    { name: 'worlds', open: async (page, ctx) => { await click(page, '[data-go="look"]', ctx); await page.fill('#scr-creator-name-in', `Walker ${ctx.phone ? 'P' : 'D'}${Math.floor(Math.random() * 900)}`); await click(page, '[data-go="attributes"]', ctx); await click(page, '[data-act="next"]', ctx); await screen(page, 'worlds'); await page.waitForTimeout(1500); } },
     { name: 'worlds-new', open: async (page, ctx) => { await click(page, '[data-act="new"]', ctx); await page.waitForSelector('.scr-worlds-form [data-make]'); } },
     { name: 'play', open: async (page, ctx) => { await click(page, '[data-make]', ctx); await screen(page, 'play'); await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 90000 }); await page.waitForTimeout(6000); },
       live: true, input: ['KeyW:1500', 'wait:400'], inputPhone: stickUp },

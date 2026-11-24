@@ -21,7 +21,8 @@ export function createTouch(app, input, play) {
   document.getElementById('hud').append(root);
   // the stick and buttons sit just above the action bar, however many rows it wraps to on this screen
   const bottom = document.querySelector('#hud .hud-bottom');
-  const lift = () => { const h = bottom ? Math.ceil(bottom.getBoundingClientRect().height) : 80; root.style.setProperty('--tb-lift', `${h + 22}px`); };
+  // (set on #hud so the interact prompt, which lives outside the touch layer, can sit above the buttons too)
+  const lift = () => { const h = bottom ? Math.ceil(bottom.getBoundingClientRect().height) : 80; document.getElementById('hud').style.setProperty('--tb-lift', `${h + 22}px`); };
   const ro = new ResizeObserver(lift); if (bottom) ro.observe(bottom); lift();
   const stick = root.querySelector('[data-stick]'), knob = stick.querySelector('i');
   const fingers = new Map();

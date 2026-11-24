@@ -59,7 +59,8 @@ Worn models today (`js/game/gear.js` WEAPON / SHIELD / PIECE): **15 weapon kinds
 four armour looks (one per tier: cloth / leather / mail / plate).
 - [ ] **Free first** — already paid for, not used by any game yet (`avatar-3d/fal/data/gear.json`, see
       `~/claude/docs/model-catalogue.md`): dagger, rapier, longsword, two-handed sword, two-handed axe, spear,
-      crossbow and the tower shield. Wiring them into `js/game/gear.js` costs nothing.
+      crossbow and the tower shield. No money, but real work: they are fal models in the fal body's format, so each must
+      be fitted to a Tabard hand socket first (the `avatar-3d/tabard` item pipeline), then mapped in `js/game/gear.js`.
 - [ ] Still to make (Trellis sheets, ~$0.90): warhammer, halberd, quarterstaff, shortbow, javelin, **wand, sceptre,
       orb, tome** (the new caster weapons are held as the oak staff today), buckler
 - [ ] A second look per armour tier — free: Tabard outfit paints (colour sets), no new models

@@ -15,8 +15,6 @@ for (const g of groups) {
   await page.waitForFunction(() => window.gallery?.ready, null, { timeout: 60000 });
   const n = await page.evaluate(() => window.gallery.rows.length);
   if (!n) continue;
-  // frame the whole group: back off with its size
-  await page.evaluate(() => { const { camera, controls } = window.gallery; const k = window.gallery.rows.length > 6 ? 1.35 : 1; camera.position.set(0, 7 * k, -15 * k); controls.target.set(0, 1.2, 4 * k); controls.update(); });
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${out}kit-${g}.png` });
   console.log(g, n);

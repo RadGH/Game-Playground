@@ -422,16 +422,17 @@ function tent(k, w, h, d, colour) {   // propkit's tent(), with a ridge pole, st
   for (const s of [-1, 1]) for (const z of [-d / 2, d / 2]) { k.rod([s * w * 0.5, 0.05, z], [s * w * 0.72, 0.01, z * 1.08], 0.02, C.clothD); k.block(s * w * 0.72, 0, z * 1.08, 0.05, 0.15, 0.05, C.woodD); }
   k.rod([0, h - 0.05, -d / 2 - 0.1], [0, h - 0.05, d / 2 + 0.1], 0.06, C.woodD);
   for (const z of [-d / 2 - 0.05, d / 2 + 0.05]) k.block(0, 0, z, 0.06, h + 0.12, 0.06, C.woodD);
-  for (let i = 0; i < 3; i++) k.block(0, h * (0.2 + i * 0.25), -d / 2 + 0.3 + i * 0.5, w * 0.98, 0.03, 0.06, shade(colour, -0.12), { rz: 0 });   // seams
+  k.on('gable', 0, 0, -d / 2 - 0.01, w, h, 0.04, shade(colour, -0.08));   // the back panel, a shade darker
 }
 B['tent-small'] = { src: 'oathwild', build: k => tent(k, 1.5, 1.45, 1.9, k.pick(['#b49a6e', '#a88f68', '#9c8a6a'])) };
 B['tent-large'] = { src: 'oathwild', build: k => {
   // a round pavilion: canvas wall, cone roof with a scalloped valance, a centre pole and a pennant
   const c = k.pick(['#8a4a3a', '#7a5a3a', '#6e4a3e']), r = 2.6;
   k.on('cyl', 0, 0, 0, r, 1.6, r, CANVAS);
-  for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; k.block(Math.sin(a) * r / 2, 0, Math.cos(a) * r / 2, 0.05, 1.6, 0.05, shade(CANVAS, -0.18), { yaw: a }); }
+  for (let i = 1; i < 10; i++) { const a = i / 10 * PI * 2; k.block(Math.sin(a) * r / 2, 0, Math.cos(a) * r / 2, 0.05, 1.6, 0.05, shade(CANVAS, -0.18), { yaw: a }); }   // seams (none across the door)
   k.on('cone', 0, 1.6, 0, r + 0.25, 1.55, r + 0.25, c);
-  for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2; k.on('gable', Math.sin(a) * (r + 0.2) / 2, 1.38, Math.cos(a) * (r + 0.2) / 2, 0.62, 0.24, 0.03, shade(c, -0.12), { yaw: a + PI / 2, rx: PI }); }
+  k.on('cyl', 0, 1.42, 0, r + 0.14, 0.2, r + 0.14, shade(c, -0.1));   // the valance band
+  for (let i = 0; i < 16; i++) { const a = (i + 0.5) / 16 * PI * 2; k.on('gable', Math.sin(a) * (r + 0.14) / 2, 1.44, Math.cos(a) * (r + 0.14) / 2, 0.5, 0.22, 0.03, shade(c, -0.1), { yaw: a, rx: PI }); }   // scallops hanging from it
   k.block(0, 0, r / 2 - 0.02, 0.9, 1.4, 0.06, C.void);
   for (const s of [-1, 1]) k.on('gable', s * 0.38, 0, r / 2 + 0.03, 0.4, 1.45, 0.05, shade(CANVAS, -0.1), { rz: s * 0.12 });
   k.block(0, 3.1, 0, 0.08, 0.7, 0.08, C.woodD);

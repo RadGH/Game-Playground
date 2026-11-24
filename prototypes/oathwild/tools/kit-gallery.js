@@ -47,4 +47,8 @@ renderer.setAnimationLoop(now => {
   kit.update(dt, t); controls.update(); renderer.render(scene, camera);
   labels.forEach((l, i) => { const p = l.at.clone().project(camera); const on = p.z < 1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1; els[i].style.display = on ? '' : 'none'; if (on) { els[i].style.left = `${(p.x + 1) / 2 * innerWidth}px`; els[i].style.top = `${(1 - p.y) / 2 * innerHeight}px`; } });
 });
-window.gallery = { camera, controls, rows: rows.map(r => r.id), ready: true };
+let widest = 0; { const xs = labels.map(l => Math.abs(l.at.x)); widest = Math.max(4, ...xs) * 2 + 6; }
+/** Back off far enough to see every piece in the group. */
+function frame() { const d = Math.max(widest * 0.62, z * 0.9, 12); camera.position.set(0, d * 0.42, -d * 0.62); controls.target.set(0, 1.2, z * 0.38); controls.update(); }
+frame();
+window.gallery = { camera, controls, frame, rows: rows.map(r => r.id), ready: true };

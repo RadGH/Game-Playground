@@ -110,7 +110,8 @@ export function createHub({ rules, W, ground, store, now = () => Date.now(), bui
       const msg = f.msg;
       if (!buckets.take(msg.t)) { stats.limited++; if (msg.t !== 'in') fail('slow', 'Slow down a little.'); return; }
       if (msg.t === 'ping') return send({ t: 'pong', at: msg.at });
-      if (msg.t === 'hello') return hello(msg);
+      if (msg.t === 'hello') { S.helloing = hello(msg); return S.helloing; }
+      if (S.helloing) await S.helloing;
       if (!S.key) return fail('hello', 'Say hello first.');
       if (S.room && (msg.t === 'in' || msg.t === 'act')) return S.room.message(S.key, msg);
       switch (msg.t) {

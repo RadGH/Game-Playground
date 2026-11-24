@@ -517,7 +517,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   }
   function gearLook(char) {
     const g = char.gear || {}, o = {};
-    for (const [s, it] of Object.entries(g)) if (it) o[s] = { b: it.baseKey, s: it.subtype || null, r: it.rarity || null, two: !!it.twoHanded };
+    for (const [s, it] of Object.entries(g)) if (it) o[s] = { b: it.baseKey, s: it.subtype || null, r: it.rarity || null, two: !!it.twoHanded, c: it.weaponCategory || null, sh: !!it.isShield };
     return o;
   }
   function flagsOf(u) {
@@ -561,7 +561,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         const list = [me, ...[...players.values()].map(unitOf).filter(x => x && x !== me)];
         const tg = P.target && world.units.get(P.target);
         if (tg && keep.has(tg.id)) list.push(tg);
-        for (const x of list) { const a = auraList(rules, x); if (a.length || x === me) au[x.id] = a.map(r => ({ id: r.id, n: r.name, k: r.kind, r: R2(r.remaining), to: R2(r.total), s: r.stacks, src: r.source })); }
+        for (const x of list) { const a = auraList(rules, x); if (a.length || x === me) au[x.id] = a.map(r => ({ id: r.id, n: r.name, k: r.kind, r: R2(r.remaining), to: R2(r.total), s: r.stacks, src: r.source, e: auraRaw(x.statuses?.[r.id]) })); }
+        if (au[me.id]) au.b = Math.round(me.barrier || 0);
         msg.au = au;
         msg.pj = world.projectiles.filter(p => Math.hypot(p.x - me.x, p.z - me.z) < VIEW_METRES).map(p => [p.id, R2(p.x), R2(p.z), R2(p.dx), R2(p.dz), p.speed, p.ctx?.spell || null]);
         msg.zn = world.zones.filter(z => Math.hypot(z.x - me.x, z.z - me.z) < VIEW_METRES).map(z => [z.id, R2(z.x), R2(z.z), z.radius, z.ctx?.spell || null, R2(z.until - world.t)]);
@@ -637,5 +638,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
 }
 
 const cap = s => String(s || '').replace(/^\w/, c => c.toUpperCase());
+/** The numbers of one status entry the tooltip needs (describe.js describeAura reads these off unit.statuses). */
+const AURA_FIELDS = ['perSecond', 'power', 'healPerSecond', 'damage', 'resist', 'takeMore', 'dealLess', 'haste', 'move', 'slow', 'armor', 'element', 'dispel', 'beneficial', 'name', 'kind', 'remaining', 'total', 'stacks'];
+function auraRaw(st) { if (!st) return null; const o = {}; for (const k of AURA_FIELDS) if (st[k] != null && (typeof st[k] !== 'number' || Number.isFinite(st[k]))) o[k] = typeof st[k] === 'number' ? R2(st[k]) : st[k]; return o; }
 // keep rarely used imports honest (castRefusal / spellPowerRange / addToBar are part of the contract tests read)
 export { castRefusal, spellPowerRange, addToBar };

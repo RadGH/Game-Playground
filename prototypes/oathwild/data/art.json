@@ -28,7 +28,7 @@
       "height": 1.95,
       "skeleton": "biped",
       "triangles": 4371,
-      "weapon": "orc-axe",
+      "weapon": "chief-axe",
       "offhand": "shield"
      },
      {
@@ -134,25 +134,25 @@
     "waiting": [
      {
       "id": "goblin-warchief",
-      "status": "placeholder",
+      "name": "Goblin warchief",
+      "status": "ready",
       "role": "boss",
-      "drawn": true,
-      "fallback": {
-       "body": "gobw-tripo",
-       "height": 1.35,
-       "tint": "#c04a2a"
-      }
+      "height": 1.35,
+      "skeleton": "biped",
+      "triangles": 4316,
+      "weapon": "warchief-cleaver",
+      "offhand": null
      },
      {
       "id": "shrine-cultist",
-      "status": "placeholder",
+      "name": "Hooded cultist",
+      "status": "ready",
       "role": "caster",
-      "drawn": true,
-      "fallback": {
-       "body": "zealot",
-       "height": 1.8,
-       "tint": "#a02828"
-      }
+      "height": 1.8,
+      "skeleton": "biped",
+      "triangles": 3813,
+      "weapon": "cutpurse-knife",
+      "offhand": null
      }
     ]
    }
@@ -314,47 +314,47 @@
     "waiting": [
      {
       "id": "marsh-hag",
-      "status": "placeholder",
+      "name": "Marsh hag",
+      "status": "ready",
       "role": "boss",
-      "drawn": true,
-      "fallback": {
-       "body": "root-caller",
-       "height": 1.8,
-       "tint": "#6f8a5a"
-      }
+      "height": 1.8,
+      "skeleton": "biped",
+      "triangles": 3674,
+      "weapon": "hag-staff",
+      "offhand": null
      },
      {
       "id": "barrow-king",
-      "status": "placeholder",
+      "name": "Barrow king",
+      "status": "ready",
       "role": "boss",
-      "drawn": true,
-      "fallback": {
-       "body": "wraith-knight",
-       "height": 2.1,
-       "tint": "#7a9a6a"
-      }
+      "height": 2.1,
+      "skeleton": "biped",
+      "triangles": 4371,
+      "weapon": "barrow-blade",
+      "offhand": null
      },
      {
       "id": "bog-lurker",
-      "status": "placeholder",
+      "name": "Bog lurker",
+      "status": "ready",
       "role": "brawler",
-      "drawn": true,
-      "fallback": {
-       "body": "drowned-brute",
-       "height": 2.1,
-       "tint": "#5a6a38"
-      }
+      "height": 2.1,
+      "skeleton": "biped",
+      "triangles": 3664,
+      "weapon": null,
+      "offhand": null
      },
      {
       "id": "barrow-ghoul",
-      "status": "placeholder",
+      "name": "Barrow ghoul",
+      "status": "ready",
       "role": "undead",
-      "drawn": true,
-      "fallback": {
-       "body": "hollowborn",
-       "height": 1.75,
-       "tint": "#8a9a78"
-      }
+      "height": 1.75,
+      "skeleton": "biped",
+      "triangles": 3969,
+      "weapon": null,
+      "offhand": null
      },
      {
       "id": "hill-ogre",
@@ -365,7 +365,9 @@
        "body": "bruiser",
        "height": 2.6,
        "tint": "#b09070"
-      }
+      },
+      "review": "problem",
+      "reviewNote": "His right arm was modelled against his belly: when the arm lifts it drags a long strip of side skin with it."
      },
      {
       "id": "fen-harpy",
@@ -376,7 +378,9 @@
        "body": "winged-imp",
        "height": 1.7,
        "tint": "#6a7a98"
-      }
+      },
+      "review": "problem",
+      "reviewNote": "The wings are joined to the arms (as feared): they hang from the arms and move with them, no wing motion of their own."
      }
     ]
    }
@@ -415,26 +419,20 @@
  "mounts": [
   {
    "id": "riding-horse",
-   "status": "placeholder",
+   "name": "Riding horse",
+   "status": "ready",
    "role": "mount",
-   "drawn": true,
-   "fallback": {
-    "body": "wolf",
-    "height": 1.75,
-    "tint": "#8a4a22",
-    "seat": [
-     0,
-     0.875,
-     0.5
-    ],
-    "note": "a four-legged stand-in with the same bone names (spine_2 for the seat); swap when the horse is made"
-   },
+   "height": 1.75,
+   "skeleton": "quadruped",
+   "triangles": 3997,
+   "weapon": null,
+   "offhand": null,
    "mount": {
     "bone": "spine_2",
     "seat": [
      0,
-     0.875,
-     0.5
+     1.38,
+     0.374
     ],
     "note": "seat = [x right, y up, z forward] metres from the body origin (three.js), on top of spine_2 (the middle back bone of the four-legged rig); follow spine_2 while it moves. Now measured on the fallback wolf at 1.75 m; re-measured when the horse is made."
    }
@@ -547,14 +545,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "buildkit:forge + offices:forge",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/smithy.glb",
    "size": [
-    4.88,
-    6,
-    3.91
+    4.72,
+    6.14,
+    7.14
    ],
-   "drawn": true
+   "triangles": 2944
   },
   {
    "id": "watermill",
@@ -563,14 +561,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "buildkit:house + propkit:watermill_wheel",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/watermill.glb",
    "size": [
-    5.88,
-    8,
-    4.71
+    5.89,
+    7.47,
+    8.55
    ],
-   "drawn": true
+   "triangles": 2977
   },
   {
    "id": "watchtower",
@@ -579,14 +577,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/watchtower.glb",
    "size": [
-    4.13,
-    10,
-    3.3
+    4.86,
+    9.81,
+    4.72
    ],
-   "drawn": true
+   "triangles": 1989
   },
   {
    "id": "well",
@@ -595,14 +593,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "propkit:well",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/well.glb",
    "size": [
-    1.73,
-    2.8,
-    1.38
+    2.4,
+    2.82,
+    1.85
    ],
-   "drawn": true
+   "triangles": 1182
   },
   {
    "id": "palisade-wall",
@@ -618,7 +616,9 @@
     3.07,
     0.45
    ],
-   "drawn": true
+   "drawn": true,
+   "review": "problem",
+   "reviewNote": "The stakes came back crumpled into sharp shards; the wall does not read as a row of logs."
   },
   {
    "id": "palisade-corner",
@@ -634,7 +634,9 @@
     4,
     0.71
    ],
-   "drawn": true
+   "drawn": true,
+   "review": "problem",
+   "reviewNote": "Crumpled like the wall piece: shards instead of round stakes."
   },
   {
    "id": "palisade-gate",
@@ -643,14 +645,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/palisade-gate.glb",
    "size": [
-    5,
-    3.69,
-    0.45
+    4.98,
+    4.49,
+    1.4
    ],
-   "drawn": true
+   "triangles": 1182
   },
   {
    "id": "fence-rail",
@@ -660,14 +662,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "propkit:wooden_fence",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/fence-rail.glb",
    "size": [
-    3,
-    1.44,
-    0.45
+    3.04,
+    1.28,
+    0.48
    ],
-   "drawn": true
+   "triangles": 296
   },
   {
    "id": "market-stall",
@@ -676,14 +678,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "buildkit:stall",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/market-stall.glb",
    "size": [
-    1.85,
-    2.8,
-    1.48
+    2.52,
+    2.79,
+    1.35
    ],
-   "drawn": true
+   "triangles": 1168
   },
   {
    "id": "cart",
@@ -692,14 +694,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "propkit:haycart",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/cart.glb",
    "size": [
-    3,
-    1.79,
-    1.5
+    3.01,
+    2.12,
+    1.98
    ],
-   "drawn": true
+   "triangles": 992
   },
   {
    "id": "haystack",
@@ -715,7 +717,9 @@
     2.4,
     1.71
    ],
-   "drawn": true
+   "drawn": true,
+   "review": "problem",
+   "reviewNote": "An open see-through lattice dome, not a solid haystack."
   },
   {
    "id": "signpost",
@@ -732,7 +736,9 @@
     2.6,
     0.95
    ],
-   "drawn": true
+   "drawn": true,
+   "review": "problem",
+   "reviewNote": "Came back with a second bare post standing beside the sign."
   },
   {
    "id": "lamp-post",
@@ -741,14 +747,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/lamp-post.glb",
    "size": [
-    1.48,
-    3.2,
-    1.19
+    1.86,
+    3.19,
+    0.74
    ],
-   "drawn": true
+   "triangles": 495
   },
   {
    "id": "anvil",
@@ -757,14 +763,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/anvil.glb",
    "size": [
-    0.61,
-    0.9,
-    0.49
+    0.66,
+    0.87,
+    0.67
    ],
-   "drawn": true
+   "triangles": 584
   },
   {
    "id": "stone-wall-low",
@@ -781,7 +787,9 @@
     1.56,
     0.45
    ],
-   "drawn": true
+   "drawn": true,
+   "review": "problem",
+   "reviewNote": "The woodpile's axe came back stuck into the end of this wall."
   },
   {
    "id": "woodpile",
@@ -798,7 +806,9 @@
     1.22,
     1
    ],
-   "drawn": true
+   "drawn": true,
+   "review": "problem",
+   "reviewNote": "Came back as one crumpled lump; the stacked logs do not read."
   },
   {
    "id": "barrel",
@@ -874,14 +884,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/bedroll.glb",
    "size": [
-    1.9,
-    1.13,
-    0.95
+    1.32,
+    0.86,
+    1.87
    ],
-   "drawn": true
+   "triangles": 295
   },
   {
    "id": "campfire",
@@ -891,14 +901,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "propkit:campfire",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/campfire.glb",
    "size": [
-    0.5,
-    0.6,
-    0.4
+    0.76,
+    0.58,
+    0.75
    ],
-   "drawn": true
+   "triangles": 591
   },
   {
    "id": "tent-small",
@@ -915,7 +925,9 @@
     1.6,
     1.17
    ],
-   "drawn": true
+   "drawn": true,
+   "review": "problem",
+   "reviewNote": "Only the pole frame came back: the canvas is missing, so you can see straight through it."
   },
   {
    "id": "tent-large",
@@ -924,14 +936,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/tent-large.glb",
    "size": [
-    2.71,
     3.4,
-    2.17
+    2.71,
+    3.53
    ],
-   "drawn": true
+   "triangles": 1172
   },
   {
    "id": "banner-bandit",
@@ -940,14 +952,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/banner-bandit.glb",
    "size": [
-    1.27,
+    2.52,
     3.2,
-    1.02
+    0.52
    ],
-   "drawn": true
+   "triangles": 382
   },
   {
    "id": "banner-village",
@@ -956,14 +968,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/banner-village.glb",
    "size": [
-    1.27,
-    3.2,
-    1.02
+    1.84,
+    3.19,
+    0.86
    ],
-   "drawn": true
+   "triangles": 395
   },
   {
    "id": "chest-common",
@@ -973,14 +985,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/chest-common.glb",
    "size": [
-    0.59,
-    0.7,
-    0.47
+    0.91,
+    0.68,
+    0.79
    ],
-   "drawn": true
+   "triangles": 498
   },
   {
    "id": "chest-rare",
@@ -990,14 +1002,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/chest-rare.glb",
    "size": [
-    0.65,
+    0.69,
     0.8,
-    0.52
+    0.48
    ],
-   "drawn": true
+   "triangles": 577
   },
   {
    "id": "chest-epic",
@@ -1006,14 +1018,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/chest-epic.glb",
    "size": [
-    0.73,
-    0.9,
-    0.59
+    0.97,
+    0.88,
+    0.95
    ],
-   "drawn": true
+   "triangles": 688
   },
   {
    "id": "loot-sack",
@@ -1023,14 +1035,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/loot-sack.glb",
    "size": [
-    0.44,
-    0.6,
-    0.35
+    0.5,
+    0.48,
+    0.49
    ],
-   "drawn": true
+   "triangles": 293
   },
   {
    "id": "crate-stack",
@@ -1047,7 +1059,9 @@
     1.6,
     0.91
    ],
-   "drawn": true
+   "drawn": true,
+   "review": "problem",
+   "reviewNote": "Open see-through lattice instead of solid crates (the same fault as the round-1 crate)."
   },
   {
    "id": "barrel-open",
@@ -1057,14 +1071,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/barrel-open.glb",
    "size": [
-    0.65,
     1,
-    0.52
+    1.01,
+    1.02
    ],
-   "drawn": true
+   "triangles": 360
   },
   {
    "id": "bridge-wood",
@@ -1074,14 +1088,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/bridge-wood.glb",
    "size": [
-    8,
-    1.6,
-    2
+    3.42,
+    3.1,
+    8.05
    ],
-   "drawn": true
+   "triangles": 1495
   },
   {
    "id": "bridge-stone",
@@ -1090,14 +1104,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/bridge-stone.glb",
    "size": [
-    12,
-    3,
-    3.5
+    4.74,
+    4.64,
+    11.98
    ],
-   "drawn": true
+   "triangles": 2486
   },
   {
    "id": "road-marker",
@@ -1107,14 +1121,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/road-marker.glb",
    "size": [
-    0.65,
+    0.96,
     1.2,
-    0.52
+    0.79
    ],
-   "drawn": true
+   "triangles": 273
   },
   {
    "id": "waystone",
@@ -1124,14 +1138,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/waystone.glb",
    "size": [
-    1.56,
+    2.28,
     3.2,
-    1.24
+    2.33
    ],
-   "drawn": true
+   "triangles": 881
   },
   {
    "id": "shrine-respawn",
@@ -1141,14 +1155,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/shrine-respawn.glb",
    "size": [
-    1.91,
-    3.5,
-    1.52
+    2.91,
+    3.47,
+    3.16
    ],
-   "drawn": true
+   "triangles": 1487
   },
   {
    "id": "standing-stone-a",
@@ -1158,14 +1172,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/standing-stone-a.glb",
    "size": [
-    1.15,
-    3,
-    0.92
+    1.56,
+    3.01,
+    1.63
    ],
-   "drawn": true
+   "triangles": 298
   },
   {
    "id": "standing-stone-b",
@@ -1174,14 +1188,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/standing-stone-b.glb",
    "size": [
-    2.5,
+    3.75,
     3.2,
-    2
+    1.73
    ],
-   "drawn": true
+   "triangles": 400
   },
   {
    "id": "druid-stone",
@@ -1190,14 +1204,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/druid-stone.glb",
    "size": [
-    1.65,
-    3.4,
-    1.32
+    2.06,
+    3.38,
+    1.34
    ],
-   "drawn": true
+   "triangles": 382
   },
   {
    "id": "ruin-wall",
@@ -1206,14 +1220,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "propkit:ruined_wall",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/ruin-wall.glb",
    "size": [
-    5,
-    4.53,
-    2.5
+    5.04,
+    5.25,
+    2.58
    ],
-   "drawn": true
+   "triangles": 792
   },
   {
    "id": "ruin-arch",
@@ -1222,14 +1236,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "propkit:ruined_arch",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/ruin-arch.glb",
    "size": [
-    3.02,
-    5,
-    2.41
+    4.64,
+    5.01,
+    1.32
    ],
-   "drawn": true
+   "triangles": 788
   },
   {
    "id": "ruin-pillar",
@@ -1238,14 +1252,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/ruin-pillar.glb",
    "size": [
-    1.19,
+    1.34,
     3,
-    0.96
+    1.39
    ],
-   "drawn": true
+   "triangles": 500
   },
   {
    "id": "ruin-tower",
@@ -1261,7 +1275,9 @@
     6,
     3.32
    ],
-   "drawn": true
+   "drawn": true,
+   "review": "problem",
+   "reviewNote": "Broke into floating pieces with holes; not a solid tower."
   },
   {
    "id": "barrow-entrance",
@@ -1277,7 +1293,9 @@
     4.5,
     3.62
    ],
-   "drawn": true
+   "drawn": true,
+   "review": "problem",
+   "reviewNote": "The stone doorway came back beside the mound instead of set into it; the mound is half a shape."
   },
   {
    "id": "sarcophagus",
@@ -1286,14 +1304,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "propkit:tomb_chest",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/sarcophagus.glb",
    "size": [
     2.4,
-    1.58,
-    1.2
+    1.25,
+    1.41
    ],
-   "drawn": true
+   "triangles": 677
   },
   {
    "id": "gravestone-a",
@@ -1302,14 +1320,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "propkit:gravestone",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/gravestone-a.glb",
    "size": [
-    0.69,
-    1.2,
-    0.55
+    1.03,
+    1.22,
+    0.41
    ],
-   "drawn": true
+   "triangles": 185
   },
   {
    "id": "gravestone-b",
@@ -1318,14 +1336,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "propkit:grave_cross",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/gravestone-b.glb",
    "size": [
-    0.55,
-    1.5,
-    0.44
+    0.87,
+    1.49,
+    0.43
    ],
-   "drawn": true
+   "triangles": 296
   },
   {
    "id": "gravestone-c",
@@ -1334,14 +1352,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "propkit:gravestone_leaning",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/gravestone-c.glb",
    "size": [
-    0.65,
-    0.9,
-    0.52
+    1.02,
+    0.89,
+    0.59
    ],
-   "drawn": true
+   "triangles": 183
   },
   {
    "id": "grave-fence",
@@ -1350,14 +1368,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "propkit:iron_fence",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/grave-fence.glb",
    "size": [
-    2,
-    1.35,
-    1
+    2.04,
+    1.41,
+    0.33
    ],
-   "drawn": true
+   "triangles": 400
   },
   {
    "id": "statue-broken",
@@ -1366,14 +1384,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "propkit:shrine_statue",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/statue-broken.glb",
    "size": [
-    1.15,
-    2.6,
-    0.92
+    1.6,
+    2.55,
+    1.25
    ],
-   "drawn": true
+   "triangles": 798
   },
   {
    "id": "rubble",
@@ -1382,14 +1400,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "propkit:rubble_heap",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/rubble.glb",
    "size": [
-    2.5,
-    1.22,
-    1.25
+    2.45,
+    1.27,
+    2.09
    ],
-   "drawn": true
+   "triangles": 461
   },
   {
    "id": "rock-small",
@@ -1868,7 +1886,9 @@
     3.5,
     2.19
    ],
-   "drawn": true
+   "drawn": true,
+   "review": "problem",
+   "reviewNote": "Came back as a thin open shell with gaps; you can see through the walls."
   },
   {
    "id": "goblin-totem",
@@ -1877,14 +1897,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/goblin-totem.glb",
    "size": [
-    1.59,
-    3,
-    1.27
+    2.4,
+    3.05,
+    0.93
    ],
-   "drawn": true
+   "triangles": 593
   },
   {
    "id": "spike-barricade",
@@ -1893,14 +1913,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/spike-barricade.glb",
    "size": [
-    3,
-    1.86,
-    0.45
+    3.04,
+    1.94,
+    0.79
    ],
-   "drawn": true
+   "triangles": 434
   },
   {
    "id": "junk-pile",
@@ -1909,14 +1929,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/junk-pile.glb",
    "size": [
-    2,
-    1.47,
-    1
+    1.98,
+    1.49,
+    1.48
    ],
-   "drawn": true
+   "triangles": 560
   },
   {
    "id": "wheelbarrow",
@@ -1925,14 +1945,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/wheelbarrow.glb",
    "size": [
-    1.5,
-    1.08,
-    0.75
+    0.68,
+    0.69,
+    1.49
    ],
-   "drawn": true
+   "triangles": 495
   },
   {
    "id": "trough",
@@ -1948,7 +1968,9 @@
     1.13,
     1
    ],
-   "drawn": true
+   "drawn": true,
+   "review": "problem",
+   "reviewNote": "A stray straw face (from the scarecrow on the same drawing) is stuck under the trough."
   },
   {
    "id": "pumpkins",
@@ -1957,14 +1979,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "propkit:pumpkin_pile",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/pumpkins.glb",
    "size": [
-    1.6,
-    1.05,
-    0.8
+    1.59,
+    1.26,
+    1.54
    ],
-   "drawn": true
+   "triangles": 459
   },
   {
    "id": "scarecrow-post",
@@ -1973,14 +1995,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "propkit:scarecrow",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/scarecrow-post.glb",
    "size": [
-    1.36,
-    2.2,
-    1.09
+    3.01,
+    2.25,
+    0.92
    ],
-   "drawn": true
+   "triangles": 485
   },
   {
    "id": "hag-hut",
@@ -1989,14 +2011,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/hag-hut.glb",
    "size": [
-    3.88,
-    6,
-    3.11
+    4.5,
+    5.93,
+    5.28
    ],
-   "drawn": true
+   "triangles": 2455
   },
   {
    "id": "boardwalk",
@@ -2012,7 +2034,9 @@
     1.6,
     2
    ],
-   "drawn": true
+   "drawn": true,
+   "review": "problem",
+   "reviewNote": "Came back as one bent plank, not a walkway."
   },
   {
    "id": "rowboat",
@@ -2022,14 +2046,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "propkit:rowboat",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/rowboat.glb",
    "size": [
-    3.5,
-    2.09,
-    1.05
+    1.69,
+    1.21,
+    3.5
    ],
-   "drawn": true
+   "triangles": 699
   },
   {
    "id": "fish-rack",
@@ -2039,14 +2063,14 @@
     "brightwater",
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/fish-rack.glb",
    "size": [
     2,
-    1.41,
-    1
+    1.48,
+    1.03
    ],
-   "drawn": true
+   "triangles": 484
   },
   {
    "id": "lookout",
@@ -2055,14 +2079,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/lookout.glb",
    "size": [
-    2.65,
-    5,
-    2.12
+    3.08,
+    5.06,
+    3.94
    ],
-   "drawn": true
+   "triangles": 1138
   },
   {
    "id": "cage",
@@ -2071,14 +2095,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/cage.glb",
    "size": [
-    1.55,
-    2.2,
-    1.24
+    1.83,
+    2.1,
+    2.34
    ],
-   "drawn": true
+   "triangles": 788
   },
   {
    "id": "stolen-goods",
@@ -2087,14 +2111,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/stolen-goods.glb",
    "size": [
-    2,
-    1.7,
-    1
+    1.77,
+    1.3,
+    1.97
    ],
-   "drawn": true
+   "triangles": 692
   },
   {
    "id": "wanted-board",
@@ -2103,14 +2127,14 @@
    "regions": [
     "brightwater"
    ],
-   "status": "kit",
-   "kit": "propkit:notice_post",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/wanted-board.glb",
    "size": [
-    1.8,
-    1.56,
-    0.9
+    1.79,
+    2.3,
+    1.54
    ],
-   "drawn": true
+   "triangles": 380
   },
   {
    "id": "druid-altar",
@@ -2119,14 +2143,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "propkit:altar_stone",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/druid-altar.glb",
    "size": [
     2.2,
-    1.07,
-    1.1
+    1.36,
+    1.28
    ],
-   "drawn": true
+   "triangles": 499
   },
   {
    "id": "antler-totem",
@@ -2135,14 +2159,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "propkit:trophy_post",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/antler-totem.glb",
    "size": [
-    1.46,
-    3,
-    1.17
+    1.92,
+    2.98,
+    0.88
    ],
-   "drawn": true
+   "triangles": 599
   },
   {
    "id": "wicker-effigy",
@@ -2151,14 +2175,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/wicker-effigy.glb",
    "size": [
-    1.25,
-    2.5,
-    1
+    1.65,
+    2.42,
+    0.92
    ],
-   "drawn": true
+   "triangles": 997
   },
   {
    "id": "spirit-pool",
@@ -2167,14 +2191,14 @@
    "regions": [
     "thornmere"
    ],
-   "status": "kit",
-   "kit": "oathwild",
+   "status": "ready",
+   "file": "avatar-3d/fal/models/final/scenery/spirit-pool.glb",
    "size": [
-    2.5,
-    1.14,
-    1.25
+    2.51,
+    0.4,
+    2.48
    ],
-   "drawn": true
+   "triangles": 598
   },
   {
    "id": "shrine-bell",

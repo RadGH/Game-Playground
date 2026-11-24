@@ -130,7 +130,10 @@ const PIECE = {
   feet: { wanderer: 'shoes_wanderer', trail: 'boots_trail', ironlink: 'boots_ironlink', bulwark: 'sabatons_bulwark' },
   head: { wanderer: 'hood_wanderer', trail: 'cap_trail', ironlink: 'coif_ironlink', bulwark: 'helm_bulwark' },
 };
-const WEAPON = { sword: 'sword_arming', sword2h: 'sword_arming', dagger: 'sword_arming', axe: 'axe_halfmoon', axe2h: 'axe_halfmoon', hammer: 'mace_thornhead', mace: 'mace_thornhead', staff: 'staff_oak', polearm: 'staff_oak', spear: 'staff_oak', scepter: 'mace_thornhead', wand: 'staff_oak', bow: 'bow_horn', crossbow: 'bow_horn', javelin: 'staff_oak' };
+// fal.ai hero weapons (avatar-3d/fal round 3, 2026-11-24) are Tabard items 'fal:<id>'; the shortbow waits for the owner's
+// review (its string did not come through), so bows keep the horn bow
+const WEAPON = { sword: 'sword_arming', sword2h: 'sword_arming', dagger: 'sword_arming', axe: 'axe_halfmoon', axe2h: 'axe_halfmoon', hammer: 'fal:ow-warhammer', mace: 'mace_thornhead', staff: 'fal:ow-quarterstaff', polearm: 'fal:ow-halberd', spear: 'staff_oak', scepter: 'mace_thornhead', wand: 'staff_oak', bow: 'bow_horn', crossbow: 'bow_horn', javelin: 'staff_oak' };
+const CASTER = { wand: 'fal:ow-wand', sceptre: 'fal:ow-sceptre', tome: 'fal:ow-tome', staff: 'staff_oak', pole: 'staff_oak' };
 const SHIELD = { buckler: 'shield_oakring', shield: 'shield_heater', kite_shield: 'shield_bluefield', tower_shield: 'shield_bastion', aegis_shield: 'shield_bastion', rune_aegis: 'shield_bastion' };
 
 /** The armour tier of a worn piece (Emberveil base tier → cloth / leather / mail / plate). */
@@ -153,10 +156,12 @@ export function tabardItems(rules, char) {
     if (id) out.push(id);
   }
   const w = g.weapon;
+  const ck = casterKind(w);
   if (w && w.weaponCategory !== 'magic') out.push(WEAPON[w.subtype] || 'sword_arming');
-  else if (w) out.push('staff_oak');
+  else if (w) out.push(CASTER[ck] || 'staff_oak');
   const o = g.offhand;
   if (o?.isShield) out.push(SHIELD[o.baseKey] || 'shield_heater');
+  else if (casterKind(o) === 'orb' && ck !== 'tome') out.push('fal:ow-orb');   // a tome already fills the left hand
   if (g.chest && tierOf(rules, g.chest) === 'plate') out.push('pauldrons_bulwark');
   return out;
 }

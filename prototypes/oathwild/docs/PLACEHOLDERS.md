@@ -12,7 +12,17 @@ Tripo P1 textured model **$0.50** · Meshy rigging **$0.20** · Tripo quadruped 
 four small items in one picture **$0.30** (≈ $0.08 an item). Reference pictures come from Codex (free).
 Estimates add **30 % for retries** (a model that comes out wrong is made again).
 
-## Budget summary
+## Round 3 (2026-11-24) — what got made
+Owner added US$50: "NO REDOS. Send them to me to review instead if there are problems." Spent **US$12.10**, **US$37.90
+left** for feedback. Every model was made once. A model with a problem is **flagged for review** on the asset page
+(`avatar-3d/fal/index.html?review=1` — Enemies, Scenery, Weapons) and stays OUT of the game: its id keeps the kit model /
+fallback body (art.json rows carry `review: 'problem'` + `reviewNote`). Ticked rows below are real models in the game now.
+
+**Waiting for the owner's review (not in the game):** palisade-wall, palisade-corner, woodpile, stone-wall-low,
+tent-small, crate-stack, ruin-tower, goblin-hut, haystack, signpost, trough, boardwalk, barrow-entrance (scenery);
+ow-shortbow (no string); hill-ogre (skin strip dragged by his arm) and fen-harpy (wings joined to the arms) — both still drawn on their stand-in bodies.
+
+## Budget summary (the plan before round 3)
 
 | Group | Count | How | Cost | + retries |
 |---|---|---|---|---|
@@ -30,27 +40,28 @@ Estimates add **30 % for retries** (a model that comes out wrong is made again).
 Item **icons** need no money: they are rendered from the worn 3D models (lessons rule 20).
 
 ## 1. Buildings (6) — Tripo, $0.50 each
-- [ ] smithy · [ ] watermill · [ ] watchtower · [ ] lookout · [ ] goblin-hut · [ ] hag-hut
+- [x] smithy · [x] watermill · [x] watchtower · [x] lookout · [ ] goblin-hut (made, flagged: open shell) · [x] hag-hut
 (Real already: cottage-thatch, cottage-stone, cottage-log, inn.)
 
 ## 2. Props (62) — Trellis sheets of four
-- [ ] Town (11): well, market-stall, cart, haystack, signpost, lamp-post, anvil, wheelbarrow, trough, scarecrow-post, wanted-board
-- [ ] Walls (6): palisade-wall, palisade-corner, palisade-gate, fence-rail, stone-wall-low, spike-barricade
-- [ ] Clutter (5): woodpile, crate, crate-stack, barrel-open, junk-pile — (real already: barrel, sacks, weapon-rack)
-- [ ] Camps (9): bedroll, campfire, tent-small, tent-large, banner-bandit, banner-village, goblin-totem, fish-rack, cage
-- [ ] Loot (5): chest-common, chest-rare, chest-epic, loot-sack, stolen-goods
-- [ ] Travel (5): bridge-wood, bridge-stone, road-marker, boardwalk, rowboat
-- [ ] Shrines (9): waystone, shrine-respawn, standing-stone-a, standing-stone-b, druid-stone, druid-altar, antler-totem, wicker-effigy, spirit-pool
-- [ ] Ruins (6): ruin-wall, ruin-arch, ruin-pillar, ruin-tower, statue-broken, rubble
-- [ ] Barrow (6): barrow-entrance, sarcophagus, gravestone-a, gravestone-b, gravestone-c, grave-fence
+Real now (round 3) unless named under "still waiting":
+- [x] Town (11): well, market-stall, cart, lamp-post, anvil, wheelbarrow, scarecrow-post, wanted-board — still waiting: haystack, signpost, trough (flagged)
+- [x] Walls (6): palisade-gate, fence-rail, spike-barricade — still waiting: palisade-wall, palisade-corner, stone-wall-low (flagged)
+- [x] Clutter (5): barrel-open, junk-pile — still waiting: woodpile, crate-stack (flagged), crate (round 1 lattice)
+- [x] Camps (9): bedroll, campfire, tent-large, banner-bandit, banner-village, goblin-totem, fish-rack, cage — still waiting: tent-small (flagged)
+- [x] Loot (5): chest-common, chest-rare, chest-epic, loot-sack, stolen-goods
+- [x] Travel (5): bridge-wood, bridge-stone, road-marker, rowboat — still waiting: boardwalk (flagged)
+- [x] Shrines (9): all nine
+- [x] Ruins (6): ruin-wall, ruin-arch, ruin-pillar, statue-broken, rubble — still waiting: ruin-tower (flagged)
+- [x] Barrow (6): sarcophagus, gravestone-a, gravestone-b, gravestone-c, grave-fence — still waiting: barrow-entrance (flagged)
 
 ## 3. Monsters on stand-in bodies (8) — Tripo + rig, $0.70 each
 Today each borrows another monster's body, tinted (`data/art.json` regions, `status: placeholder`).
-- [ ] goblin-warchief · [ ] shrine-cultist · [ ] marsh-hag · [ ] barrow-king (boss) · [ ] bog-lurker · [ ] barrow-ghoul · [ ] hill-ogre · [ ] fen-harpy
+- [x] goblin-warchief · [x] shrine-cultist · [x] marsh-hag · [x] barrow-king (boss) · [x] bog-lurker · [x] barrow-ghoul · [ ] hill-ogre (made, flagged) · [ ] fen-harpy (made, flagged)
 (Real already, 24: bristleback, bandit-chief, field-scarecrow, wolf, thug, knifer, crossbowman, bounty-hunter, three goblins, brown-bear, mountain-lion … from the fal roster.)
 
 ## 4. Horse and summons
-- [ ] riding-horse — today the wolf body scaled up (`mounts`, placeholder) — Tripo + quadruped rig $0.80
+- [x] riding-horse — real saddled horse (round 3), seat measured on spine_2; the quest mare uses it too
 - [ ] turret summon — Tripo $0.50
 - [ ] shade-double summon — no money needed: the caster's own Tabard body, darkened
 
@@ -61,8 +72,10 @@ four armour looks (one per tier: cloth / leather / mail / plate).
       `~/claude/docs/model-catalogue.md`): dagger, rapier, longsword, two-handed sword, two-handed axe, spear,
       crossbow and the tower shield. No money, but real work: they are fal models in the fal body's format, so each must
       be fitted to a Tabard hand socket first (the `avatar-3d/tabard` item pipeline), then mapped in `js/game/gear.js`.
-- [ ] Still to make (Trellis sheets, ~$0.90): warhammer, halberd, quarterstaff, shortbow, javelin, **wand, sceptre,
-      orb, tome** (the new caster weapons are held as the oak staff today), buckler
+- [x] Made round 3 and mapped in `js/game/gear.js` (Tabard `fal:<id>`): warhammer, halberd, quarterstaff, **wand, sceptre,
+      orb, tome**; boss weapons warchief-cleaver, hag-staff, barrow-blade, chief-axe (held by their monsters)
+- [ ] Still waiting: shortbow (made, flagged: no string — bows keep the horn bow), javelin, buckler, rusty-pitchfork,
+      cultist-knife, ogre-club, chief-buckler
 - [ ] A second look per armour tier — free: Tabard outfit paints (colour sets), no new models
 - [ ] Item icons rendered from the models (free) — today one sword or shield glyph for every item
 

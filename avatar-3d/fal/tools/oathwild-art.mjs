@@ -19,7 +19,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, '..', '..', 'prototypes', 'oathwild', 'data', 'art.json');
 const J = p => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const cat = J('data/catalog.json'), scen = J('data/scenery.json');
-const body = id => cat.bodies.find(b => b.id === id);
+// a model the owner has to review (catalog `review: 'problem'`, owner 2026-11-24 "NO REDOS … send them to me to review")
+// never goes into the game: its id keeps the fallback / kit / placeholder, and carries `review` so it is easy to find
+const flagged = x => x?.review === 'problem';
+const body = id => { const b = cat.bodies.find(b => b.id === id); return flagged(b) ? null : b; };
+const flaggedBody = id => cat.bodies.find(b => b.id === id && flagged(b));
+const heldOk = id => (id && !flagged(cat.items.find(i => i.id === id))) ? id : null;
 const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 
 // planned monsters not made yet → an existing body that reads close enough, at the planned height, tinted
@@ -38,10 +43,11 @@ const FALLBACK = {
 const ROLE = { 'riding-horse': 'mount', 'goblin-warchief': 'boss', 'marsh-hag': 'boss', 'barrow-king': 'boss', 'shrine-cultist': 'caster', 'bog-lurker': 'brawler', 'barrow-ghoul': 'undead', 'hill-ogre': 'brawler', 'fen-harpy': 'beast' };
 function enemy(id) {
   const b = body(id);
-  if (b) return { id, name: b.name, status: 'ready', role: b.role, height: b.height, skeleton: b.skeleton, triangles: b.triangles, weapon: b.weapon || null, offhand: b.offhand || null, ...(b.druidForm ? { druidForm: true } : {}) };
+  if (b) return { id, name: b.name, status: 'ready', role: b.role, height: b.height, skeleton: b.skeleton, triangles: b.triangles, weapon: heldOk(b.weapon), offhand: heldOk(b.offhand), ...(b.druidForm ? { druidForm: true } : {}) };
   const f = FALLBACK[id];
   if (!f || !body(f.body)) throw new Error('no model and no fallback for ' + id);
-  return { id, status: 'placeholder', role: ROLE[id], drawn: existsSync(join(ROOT, 'ref', id + '.webp')), fallback: f };
+  const fb = flaggedBody(id);
+  return { id, status: 'placeholder', role: ROLE[id], drawn: existsSync(join(ROOT, 'ref', id + '.webp')), fallback: f, ...(fb ? { review: 'problem', reviewNote: fb.reviewNote } : {}) };
 }
 
 // prop drawing proportions + colour from the cleaned sheet pictures (python: the bounding box of each quarter's object)
@@ -86,12 +92,13 @@ function placeholder(o) {
 
 const scenery = [];
 for (const s of scen.sheets) for (const o of s.objects) {
-  const c = (cat.scenery || []).find(x => x.id === o.id);
+  const c0 = (cat.scenery || []).find(x => x.id === o.id), c = flagged(c0) ? null : c0;
+  const rv = flagged(c0) ? { review: 'problem', reviewNote: c0.reviewNote } : {};
   scenery.push(c
     ? { id: o.id, name: o.name, kind: o.kind, regions: o.regions, status: 'ready', file: 'avatar-3d/fal/' + c.file, size: c.size, triangles: c.triangles }
     : KIT_SOURCE[o.id]
-      ? { id: o.id, name: o.name, kind: o.kind, regions: o.regions, status: 'kit', kit: KIT_SOURCE[o.id], size: placeholder(o).size, drawn: existsSync(join(ROOT, 'ref', s.id + '.webp')) }
-      : { id: o.id, name: o.name, kind: o.kind, regions: o.regions, status: 'placeholder', drawn: existsSync(join(ROOT, 'ref', s.id + '.webp')), placeholder: placeholder(o) });
+      ? { id: o.id, name: o.name, kind: o.kind, regions: o.regions, status: 'kit', kit: KIT_SOURCE[o.id], size: placeholder(o).size, drawn: existsSync(join(ROOT, 'ref', s.id + '.webp')), ...rv }
+      : { id: o.id, name: o.name, kind: o.kind, regions: o.regions, status: 'placeholder', drawn: existsSync(join(ROOT, 'ref', s.id + '.webp')), placeholder: placeholder(o), ...rv });
 }
 // pieces only the game's kit makes (no drawing sheet)
 const KIT_ONLY = [{ id: 'shrine-bell', name: 'Shrine bell', kind: 'shrine', regions: ['brightwater'], size: [1.53, 2.65, 0.87] }];
@@ -122,4 +129,4 @@ const art = {
 };
 writeFileSync(OUT, JSON.stringify(art, null, 1) + '\n');
 const n = k => scenery.filter(s => s.status === k).length;
-console.log(`art.json: ${n('ready')} props ready, ${n('kit')} built by the game's kit, ${n('placeholder')} placeholders; monsters waiting: ${[...art.regions.brightwater.enemies.waiting, ...art.regions.thornmere.enemies.waiting].length}; horse ${art.mounts[0].status}`);
+console.log(`art.json: ${n('ready')} props ready, ${n('kit')} built by the game's kit, ${n('placeholder')} placeholders; monsters still on stand-ins: ${[...art.regions.brightwater.enemies.waiting, ...art.regions.thornmere.enemies.waiting].filter(e => e.status !== 'ready').length}; horse ${art.mounts[0].status}`);

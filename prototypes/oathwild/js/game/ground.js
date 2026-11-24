@@ -33,7 +33,7 @@ export function createGround(T, placements = null, scattered = null) {
     for (const p of placements.props || []) if (p.r && p.r >= 0.6 && !p.walk) add(p.at[0], p.at[1], p.r * 0.8);
   }
   if (scattered) {
-    for (const t of scattered.trees || []) add(t.x, t.z, Math.max(0.3, (t.r || 0.5) * 0.7));
+    for (const t of scattered.trees || []) add(t.x, t.z, Math.max(0.3, (t.r || 0.5) * 0.85));     // the trunk (scatter.js TREE_SPECIES)
     for (const d of scattered.decor || []) if (d.solid) add(d.x, d.z, (d.r || 1) * 0.8);
   }
   function solidsNear(x, z, r = 2) {

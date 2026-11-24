@@ -13,6 +13,7 @@ import { createGround, GROUND_CFG } from './ground.js';
 import { createGrass } from './grass.js';
 import { kitModel } from './kit-props.js';
 import { createKitDraw } from './kit-draw.js';
+import { createTrees } from './trees.js';
 
 const TILE = 128;
 const ROOT = new URL('../../../../../', import.meta.url);     // the playground folder
@@ -181,16 +182,19 @@ export function createWorldView(view, { T, placements, art, scattered, book, qua
       tileGroup((i + 0.5) * TILE, (j + 0.5) * TILE).add(mesh);
     }
   }
-  instance(scattered.trees || [], n => (n % 100) / 100 < Q[0]);
+  // trees: big storybook trees, sized by js/world/scatter.js (trees.js)
+  let treeView = null;
+  pending.push(createTrees({ trees: (scattered.trees || []).filter((t, n) => (n % 100) / 100 < Q[0]), tileGroup, cell: TILE * 2, quality }).then(v => { treeView = v; }));
   instance(scattered.decor || [], n => (n % 100) / 100 < Q[1]);
 
   // ---------------------------------------------------------------- per frame
   let wt = 0;
   return {
-    root, tiles, chestMeshes, objectMeshes, shrineMarks, ground, grass, kitStats: kit.stats, ready: () => Promise.allSettled([...pending, ground.ready]),
+    root, tiles, chestMeshes, objectMeshes, shrineMarks, ground, grass, kitStats: kit.stats, get treeStats() { return treeView?.stats || null; }, ready: () => Promise.allSettled([...pending, ground.ready]),
     update(dt, at) {
       wt += dt;
       kit.update(dt, wt);
+      treeView?.update(wt);
       ground.update(dt, at);
       grass.update(view.camera.position);
       const far = (view.camera.far || 300) + TILE * 0.75;

@@ -245,7 +245,7 @@ export async function show(app, { enter = null } = {}) {
 
   // ---------------------------------------------------------------- the HUD
   app.play = {
-    S, slotDown, slotUp, cancelPlace, tapAt,
+    S, cam, slotDown, slotUp, cancelPlace, tapAt,
     get target() { return S.target; },
     auraUnit(id) {
       const list = S.auras.get(id) || [];

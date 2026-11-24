@@ -462,6 +462,11 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   function handleEvents(events) {
     for (const e of events) {
       if (e.t === 'death' && e.def) {
+    // deep water: everyone in it swims (slower, no sprint or dodge); a rider slips off the horse
+    for (const u of world.units.values()) {
+      u.swimming = ground.swimming(u.x, u.z);
+      if (u.swimming && u.mounted) { u.mounted = false; const P = byUnit(u.id); if (P) { P.meDirty = true; say(P, 'Your horse will not swim. You slide off.', 'info'); } }
+    }
         const m = unitMeta.get(e.who) || {};
         unitMeta.delete(e.who);
         if (m.zone) { const Z = zones.get(m.zone); if (Z && --Z.alive <= 0) { Z.alive = 0; Z.emptySince = ws.time; } }

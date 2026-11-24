@@ -8,6 +8,7 @@
 //   const P = createPredictor({ ground, combat })   P.reset(x, z)   P.step(dir{x,z}, opts) → { q, x, z }
 //   P.reconcile(ack, sx, sz, { snap })   P.drawn(alpha) → { x, z }   P.decay(dt, rate)
 export function createPredictor({ ground, combat }) {
+  const swimMult = combat.swimMult ?? 0.6;
   const S = combat.stamina;
   const st = { q: 0, x: 0, z: 0, px: 0, pz: 0, ox: 0, oz: 0, hist: [], stamina: 0, dash: null };
   const dashSteps = dt => Math.max(1, Math.round((S.dodgeSeconds ?? 0.25) / dt));   // = combat.js dashSteps
@@ -23,12 +24,14 @@ export function createPredictor({ ground, combat }) {
       if (o.canMove && !dashing && (dir.x || dir.z)) {
         let v = o.speed;
         if (o.sneak) v *= 0.55;
-        if (o.sprint && !o.mounted && !o.overloaded && o.stamina > 0) v *= S.sprintMult;
+        const swimming = ground.swimming?.(st.x, st.z);           // the server checks the same ground each step
+        if (swimming) v *= swimMult;
+        if (o.sprint && !o.mounted && !swimming && !o.overloaded && o.stamina > 0) v *= S.sprintMult;
         if (o.block) v *= 0.5;
         nx += dir.x * v * dt; nz += dir.z * v * dt;
       }
       // the dodge dash, step for step as the server runs it (js/rules/combat.js): the way you move, or the crosshair
-      if (o.dodge && o.canMove && !dashing && o.stamina >= S.dodge) {
+      if (o.dodge && o.canMove && !dashing && !ground.swimming?.(st.x, st.z) && o.stamina >= S.dodge) {
         const d = dir.x || dir.z ? dir : o.facingDir;
         const l = Math.hypot(d.x, d.z) || 1;
         st.dash = { x: d.x / l, z: d.z / l, steps: dashSteps(dt) };

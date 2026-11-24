@@ -223,7 +223,8 @@ function stepPlayer(world, u, input, dt) {
     let speed = s.moveSpeed * (1 - slowOf(u)) * (1 + (b.move || 0));
     if (u.sneaking) speed *= hasPerk(rules, u.char, 'soft_soles') ? 0.75 : 0.55;
     if (u.mounted) speed *= rules.data.inventory.mount.speedMult;
-    if (input.sprint && !u.mounted && !s.overloaded && u.stamina > 0) {
+    if (u.swimming) speed *= C.swimMult ?? 0.6;              // u.swimming: set by the host from the ground each step
+    if (input.sprint && !u.mounted && !u.swimming && !s.overloaded && u.stamina > 0) {
       speed *= C.stamina.sprintMult;
       spendStamina(world, u, C.stamina.sprintPerSecond * dt);
     }
@@ -233,7 +234,7 @@ function stepPlayer(world, u, input, dt) {
   }
   // the dodge: a quick DASH over dodgeSeconds (not a 4 m jump in one step), the way you are moving, or toward the
   // crosshair when standing still — js/client/play/predict.js does exactly the same, so the drawn hero never snaps back
-  if (input.dodge && ctl.move && !dashing && u.stamina >= C.stamina.dodge) {
+  if (input.dodge && ctl.move && !dashing && !u.swimming && u.stamina >= C.stamina.dodge) {
     const d = input.move && (input.move.x || input.move.z) ? norm2(input.move.x, input.move.z) : { x: Math.sin(u.facing), z: Math.cos(u.facing) };
     u.dash = { x: d.x, z: d.z, steps: dashSteps(C, dt) };
     u.safeUntil = world.t + C.stamina.dodgeSafeSeconds;

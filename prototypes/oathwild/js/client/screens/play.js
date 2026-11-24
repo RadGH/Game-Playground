@@ -384,7 +384,12 @@ export async function show(app, { enter = null } = {}) {
       }
       if (!Number.isFinite(face)) face = u.drawFacing || 0;
       u.drawFacing = lerpAngle(u.drawFacing ?? face, face, Math.min(1, dt * 12));
-      a.place(u.x, u.y, u.z, u.drawFacing);
+      a.swimming = app.ground.swimming(u.x, u.z);
+      // a swimmer: the library swim clips already drop the body (head ≈ 0.5 m above the base), so the base goes UP to
+      // just under the surface (the walked height is surface − wadeDepth): head and shoulders out of the water
+      const lift = a.swimming ? (a.clip === 'Swim_Fwd_Loop' ? (app.tuning?.swimLiftStroke ?? 0.8) : (app.tuning?.swimLift ?? 0.55)) : 0;   // the stroke lies flatter: a little higher so the back shows
+      a.lift = (a.lift ?? lift) + (lift - (a.lift ?? lift)) * Math.min(1, dt * 6);
+      a.place(u.x, u.y + a.lift, u.z, u.drawFacing);
       a.channeling = !!(u.fl & UF.channel);
       if (!!(u.fl & UF.mounted) !== !!a.mounted) actors.setMounted(a, !!(u.fl & UF.mounted));
       if (u.downed && !a.dead) a.act('death'); else if (!u.downed && a.dead && !dying.has(u.id)) a.revive();

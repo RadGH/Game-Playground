@@ -252,6 +252,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
       const h = a.mountBody; if (h) { const hw = speed < 0.35 ? 'idle' : speed < 5 ? 'walk' : 'run'; if (h.clip !== hw) h.play(hw, 0.2); }
     }
     if (want === 'sprint' && !b.isTabard) want = 'run';
+    if (a.swimming && b.isTabard && !a.formBody) want = speed < 0.35 ? 'Swim_Idle_Loop' : 'Swim_Fwd_Loop';   // the animation library's own swim clips
     if (a.clip !== want) { b.play(want, 0.22); a.clip = want; }
   }
 

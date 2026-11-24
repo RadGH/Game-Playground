@@ -79,9 +79,12 @@ prototypes/oathwild/
   number via `shared/format.js`. Standard layout: title · kind/rank line · cost / cast / cooldown / range row · body
   lines with live numbers · auras explained · "How it's worked out" (formula with the hero's numbers) · compare
   (items: green/red against what's worn).
-- **Spell visuals**: `avatar-3d/spellkit/` (new reusable experiment) — `createSpellKit({ scene, camera, textures })`
-  → `kit.windup(caster, spellVisualId)`, `kit.indicator(shape, opts)`, `kit.release(...)`, `kit.impact(at, id)`,
-  `kit.ground(at, id, seconds)`, `kit.update(dt)`; data `data/spell-visuals.json` (layers per phase, PLAN §0).
+- **Spell visuals**: `avatar-3d/spellkit/` (README has the full API) — `await createSpellKit({ THREE, scene, camera,
+  renderer, visuals, heightAt, quality })` → `kit.windup(caster, id, { hands })` → handle, `kit.indicator(shape, opts)`
+  → `{ set, stop }`, `kit.release(handle)`, `kit.missile(from, to, id)` → Promise, `kit.impact(at, id)`, `kit.ground(at,
+  id, { radius, seconds })`, `kit.aura(target, id)`, `kit.beam(from, points, id)`, `kit.trail(weapon, id)`,
+  `kit.visualFor(spellId, { kind, element })`, `kit.update(dt)`, `kit.warm()`; data `data/spell-visuals.json`
+  (`visuals` with layers per phase, `spells` id → visual for all spells, `fallback` by kind:element; PLAN §0).
 - **Art**: `data/art.json` (written by the art helper): enemy body ids per region, prop ids + kinds + sizes; models
   load through avatar-3d/fal (enemies: `createFalCharacter`; props: the props loader it documents).
 

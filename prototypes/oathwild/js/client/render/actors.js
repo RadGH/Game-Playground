@@ -73,6 +73,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
   const scene = view.scene;
   const actors = new Map();
   const falCache = new Map();         // body -> native height (measured once)
+  const statics = [];                 // standing animals (quest objects): drawn and animated, not units
   let tabardsLive = 0, loading = 0;
   const queue = [];
   const pump = () => { while (loading < 3 && queue.length) { const job = queue.shift(); loading++; job().finally(() => { loading--; pump(); }); } };
@@ -279,9 +280,24 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     setMounted,
     moveClip,
     budget,
+    /**
+     * A standing animal for a quest object whose art is the horse (Chestnut the mare): the mount's own body — the
+     * real horse once its model is ready, until then the same stand-in the riders use — idling where it was placed.
+     */
+    async standingHorse(x, y, z, facing = 0) {
+      const m = (art.mounts || [])[0] || {};
+      const spec = m.status === 'ready' ? { body: m.id, height: m.height || 1.75 } : { body: m.fallback?.body || 'wolf', height: m.fallback?.height || 1.75, tint: m.fallback?.tint || '#8a4a22' };
+      const c = await falBody(spec);
+      c.group.position.set(x, y, z); c.group.rotation.y = facing;
+      c.group.traverse(o => { if (o.isMesh) o.castShadow = true; });
+      scene.add(c.group); c.play?.('idle', 0);
+      statics.push(c);
+      return c;
+    },
     /** Has this actor a body on screen (a person waiting for theirs is not drawn, and neither is their name tag)? */
     shown: id => { const a = actors.get(id); return !!(a && (a.body || a.formBody || a.standin?.visible)); },
     update(dt) {
+      for (const c of statics) c.update?.(dt);
       const now = performance.now();
       for (const a of actors.values()) {
         (a.formBody || null)?.update(dt); a.body?.update(dt); if (a.mounted) a.mountBody?.update(dt);

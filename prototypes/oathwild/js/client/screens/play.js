@@ -33,6 +33,13 @@ export async function show(app, { enter = null } = {}) {
     app.worldView = createWorldView(app.view, { T, placements, art: app.art, scattered: app.scattered, book, quality: app.settings.quality });
     app.actors = createActors(app.view, { rules: app.rules, art: app.art, quality: app.settings.quality, maxTabards: app.settings.quality === 'low' ? 6 : 16 });
     app.fx = await createFx(app.view, { heightAt, quality: app.settings.quality });
+    // a quest object that is an animal (Chestnut the mare): a real body instead of the world's fallback box
+    const mountIds = new Set((app.art.mounts || []).map(m => m.id));
+    for (const o of placements.objects || []) {
+      if (!mountIds.has(o.art)) continue;
+      const box = app.worldView.objectMeshes.get(o.id); if (box) box.visible = false;
+      app.actors.standingHorse(o.at[0], o.y ?? heightAt(o.at[0], o.at[1]), o.at[1], o.facing || 0).catch(e => { console.warn('standing horse', e); if (box) box.visible = true; });
+    }
   }
   const view = app.view, actors = app.actors, fx = app.fx;
   // a wand / tome / staff / sceptre's own attack: how each style looks (data/casters.json look)

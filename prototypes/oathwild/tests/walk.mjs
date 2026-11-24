@@ -64,7 +64,9 @@ export default {
     { name: 'play', open: async (page, ctx) => { await click(page, '[data-make]', ctx); await screen(page, 'play'); await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 90000 }); await page.waitForTimeout(6000); },
       live: true, input: ['KeyW:1500', 'wait:400'], inputPhone: stickUp },
     win('play-menu', '.ow-menu', { where: 'play' }),
-    win('bag', '.win-bag .bag-slot', {}, async (page, ctx) => { await click(page, '.win-bag .bag-slot', ctx); await page.waitForTimeout(400); }),
+    // the input picks a WORN item (the walker's bag itself is empty): its card opens — a real change to judge against the
+    // world swaying behind the window
+    win('bag', '.win-bag .bag-slot', {}, async (page, ctx) => { await click(page, '.win-bag .bag-slot:not(.is-empty)', ctx); await page.waitForTimeout(400); }),
     win('sheet', '.win-sheet .sheet-attr'),
     win('levelup', '.win-levelup'),
     win('classes', '.win-classes .cls-node', {}, async (page, ctx) => { await click(page, '.win-classes .cls-node', ctx); await page.waitForTimeout(400); }),

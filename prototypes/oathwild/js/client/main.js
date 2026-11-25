@@ -132,8 +132,9 @@ async function boot() {
   progress(0.6, 'Planting the Hartwood…');
   await new Promise(r => setTimeout(r, 0));
   app.scattered = scatter(app.W.terrain, app.W.data.placements);
+  app.scattered.trees.push(...(app.W.town?.trees || []));                  // the towns' own big trees are drawn with the rest
   app.scattered.understory = understory(app.W.terrain, app.W.data.placements, app.scattered.trees);   // drawing only (no colliders)
-  app.ground = createGround(app.W.terrain, app.W.data.placements, app.scattered);
+  app.ground = createGround(app.W.terrain, app.W.data.placements, app.scattered, app.W.town);
   progress(0.85, 'Lighting the shrines…');
   try { app.tuning = await loadTuning(new URL('../../data/tuning.json', import.meta.url), { game: 'oathwild' }); tunePanel({ game: 'oathwild', tuning: app.tuning }); } catch (e) { console.warn('tuning', e); app.tuning = {}; }
   installTips(app);

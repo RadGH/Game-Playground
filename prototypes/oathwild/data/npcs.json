@@ -1,13 +1,13 @@
 {
   "_doc": "Oathwild's people (world builder 2026-11-23). js/world/quests.js reads it (talkTo / servicesOf / npcPresent / npcAt). `at` = [x, z] on data/map.json's map (tests/world check walkable ground). `body`: a Tabard hero look hint (the client builds the person; `fallback` = an avatar-3d/fal roster body while Tabard NPCs are not wired) or `{ kind: 'object', art }` for a voice in a thing. `lines`: what they say when spoken to — the first row whose `flag` is set in the world wins, else the row without a flag. `services`: shop (`sells` = loot-table kinds, `levels`), trainer (`classes` they teach; `focus` = a path they specialise in), stable (the horse, data/inventory.json `mount`; `discountFlag` makes it cheaper), respec (data/levels.json `respec`), pact. `name`: only the people of the main story (quests with kind 'main') have a personal name; everyone else is called by their job (`role: true`: the name IS the role, and sentences say \"the Blacksmith\" — js/world/quests.js npcCall; tests/world/npc-names.test.mjs checks it). `title` = a short second line under the name (never the role again). `appears` / `leaves` = world flags that bring or take them; `moves` = a flag that moves them to `at`.",
   "npcs": {
-    "elder_maren": { "name": "Maren Holloway", "title": "Elder of Larkford", "place": "larkford", "at": [-273, -19], "body": { "kind": "tabard", "sex": "female", "age": "old", "outfit": "robe", "colour": "#6b8f5e", "fallback": "female" },
+    "elder_maren": { "name": "Maren Holloway", "title": "Elder of Larkford", "place": "larkford", "at": [-309.6, -15.4], "body": { "kind": "tabard", "sex": "female", "age": "old", "outfit": "robe", "colour": "#6b8f5e", "fallback": "female" },
       "lines": [
         { "flag": "hook_frostreach", "say": ["The crown you brought back hums at night. It wants to go north.", "Rest a while, hero. The vale owes you more than bread."] },
         { "flag": "choir_broken", "say": ["The hill shrine burns again. I slept the whole night through for the first time this year."] },
         { "say": ["Welcome to Larkford. Mind the geese, they bite.", "If you have a strong arm and a little patience, I have work."] }
       ] },
-    "brother_tobin": { "name": "Brother Tobin", "title": "Keeper of the Brightwater Shrine", "place": "larkford", "at": [-246, -28], "body": { "kind": "tabard", "sex": "male", "age": "middle", "outfit": "robe", "colour": "#e8d9a8", "fallback": "male" },
+    "brother_tobin": { "name": "Brother Tobin", "title": "Keeper of the Brightwater Shrine", "place": "larkford", "at": [-249.2, -19.6], "body": { "kind": "tabard", "sex": "male", "age": "middle", "outfit": "robe", "colour": "#e8d9a8", "fallback": "male" },
       "lines": [
         { "flag": "choir_broken", "say": ["The bell rings true again. Listen!"] },
         { "say": ["The Light keeps the road, friend. The shrine will remember you if you fall."] }
@@ -16,54 +16,54 @@
         { "kind": "trainer", "classes": ["cleric"] },
         { "kind": "respec", "text": "Help me choose a new path (respec)." }
       ] },
-    "captain_edda": { "name": "Captain Edda Brandt", "title": "Captain of the Larkford Watch", "place": "larkford", "at": [-240, 10], "body": { "kind": "tabard", "sex": "female", "age": "middle", "outfit": "mail", "colour": "#3c5f8c", "fallback": "female" },
+    "captain_edda": { "name": "Captain Edda Brandt", "title": "Captain of the Larkford Watch", "place": "larkford", "at": [-232.4, -7.6], "body": { "kind": "tabard", "sex": "female", "age": "middle", "outfit": "mail", "colour": "#3c5f8c", "fallback": "female" },
       "lines": [
         { "flag": "bandits_broken", "say": ["The Ford Road is quiet. Quiet makes me nervous, but I will take it."] },
         { "say": ["Four guards, one tower and a wanted board. That is the whole watch. Can you help?"] }
       ] },
-    "sergeant_holt": { "name": "Weapons Master", "role": true, "place": "larkford", "at": [-234, 18], "body": { "kind": "tabard", "sex": "male", "age": "old", "outfit": "plate", "colour": "#8c3c3c", "fallback": "male" },
+    "sergeant_holt": { "name": "Weapons Master", "role": true, "place": "larkford", "at": [-228.6, 19.4], "body": { "kind": "tabard", "sex": "male", "age": "old", "outfit": "plate", "colour": "#8c3c3c", "fallback": "male" },
       "lines": [{ "say": ["Feet apart. Shield up. Again.", "Strength wins fights, but footwork wins wars."] }],
       "services": [{ "kind": "trainer", "classes": ["warrior", "bladesworn"] }] },
-    "wren_ashby": { "name": "Hunter", "role": true, "place": "larkford", "at": [-292, -22], "body": { "kind": "tabard", "sex": "female", "age": "young", "outfit": "leather", "colour": "#5e7a3c", "fallback": "female" },
+    "wren_ashby": { "name": "Hunter", "role": true, "place": "larkford", "at": [-280.2, -49.6], "body": { "kind": "tabard", "sex": "female", "age": "young", "outfit": "leather", "colour": "#5e7a3c", "fallback": "female" },
       "lines": [{ "say": ["Wind from the west. Good day for a long shot."] }],
       "services": [{ "kind": "trainer", "classes": ["ranger", "spellfletcher"] }] },
-    "nim_tallow": { "name": "Locksmith", "role": true, "place": "larkford", "at": [-286, 26], "body": { "kind": "tabard", "sex": "male", "age": "young", "outfit": "leather", "colour": "#3a3a46", "fallback": "male" },
+    "nim_tallow": { "name": "Locksmith", "role": true, "place": "larkford", "at": [-251.2, 2.5], "body": { "kind": "tabard", "sex": "male", "age": "young", "outfit": "leather", "colour": "#3a3a46", "fallback": "male" },
       "lines": [{ "say": ["I fix locks. Sometimes I fix them open. Want lessons?"] }],
       "services": [{ "kind": "trainer", "classes": ["rogue", "shadowdancer"] }] },
-    "magister_oriel": { "name": "Tower Mage", "role": true, "title": "The Lark Tower", "place": "larkford", "at": [-298, 4], "body": { "kind": "tabard", "sex": "male", "age": "old", "outfit": "robe", "colour": "#4a3c8c", "fallback": "male" },
+    "magister_oriel": { "name": "Tower Mage", "role": true, "title": "The Lark Tower", "place": "larkford", "at": [-323.6, -12.8], "body": { "kind": "tabard", "sex": "male", "age": "old", "outfit": "robe", "colour": "#4a3c8c", "fallback": "male" },
       "lines": [{ "say": ["Magic is mostly reading, and a little shouting.", "Fire, frost, the blade-song between them: I teach all three."] }],
       "services": [{ "kind": "trainer", "classes": ["mage", "spellblade", "pyromancer"] }] },
     "hedge_druid_moss": { "name": "Hedge Druid", "role": true, "place": "larkford", "at": [-206, -20], "body": { "kind": "tabard", "sex": "male", "age": "old", "outfit": "robe", "colour": "#5e6b3c", "fallback": "male" },
       "lines": [{ "say": ["The river talks if you sit long enough. Today it says rain."] }],
       "services": [{ "kind": "trainer", "classes": ["druid"] }] },
-    "lark_minstrel": { "name": "Minstrel", "role": true, "title": "The Fiddler's Rest", "place": "larkford", "at": [-276, 20], "body": { "kind": "tabard", "sex": "female", "age": "young", "outfit": "cloth", "colour": "#b5523b", "fallback": "female" },
+    "lark_minstrel": { "name": "Minstrel", "role": true, "title": "The Fiddler's Rest", "place": "larkford", "at": [-277.2, 11.6], "body": { "kind": "tabard", "sex": "female", "age": "young", "outfit": "cloth", "colour": "#b5523b", "fallback": "female" },
       "lines": [{ "say": ["Every hero needs a song. Every song needs a hero. Shall we help each other?"] }],
       "services": [{ "kind": "trainer", "classes": ["bard"] }] },
-    "grandmother_isk": { "name": "Spirit-Talker", "role": true, "place": "larkford", "at": [-302, -30], "body": { "kind": "tabard", "sex": "female", "age": "old", "outfit": "leather", "colour": "#7a5a3c", "fallback": "female" },
+    "grandmother_isk": { "name": "Spirit-Talker", "role": true, "place": "larkford", "at": [-290.6, -31.2], "body": { "kind": "tabard", "sex": "female", "age": "old", "outfit": "leather", "colour": "#7a5a3c", "fallback": "female" },
       "lines": [{ "say": ["The spirits of stone and storm are old friends. They might like you, too."] }],
       "services": [{ "kind": "trainer", "classes": ["shaman"] }] },
-    "smith_ulla": { "name": "Blacksmith", "role": true, "place": "larkford", "at": [-250, -40], "body": { "kind": "tabard", "sex": "female", "age": "middle", "outfit": "cloth", "colour": "#5a4a3a", "fallback": "female" },
+    "smith_ulla": { "name": "Blacksmith", "role": true, "place": "larkford", "at": [-219.6, -10.9], "body": { "kind": "tabard", "sex": "female", "age": "middle", "outfit": "cloth", "colour": "#5a4a3a", "fallback": "female" },
       "lines": [{ "say": ["Blades, mail, buckles. If it is iron, I made it or I can mend it."] }],
       "services": [{ "kind": "shop", "sells": ["weapon", "armour"], "levels": [1, 5] }, { "kind": "repair", "text": "Mend my gear." }] },
-    "merchant_pell": { "name": "Shopkeeper", "role": true, "title": "General goods", "place": "larkford", "at": [-262, -32], "body": { "kind": "tabard", "sex": "male", "age": "middle", "outfit": "cloth", "colour": "#8c7a3c", "fallback": "male" },
+    "merchant_pell": { "name": "Shopkeeper", "role": true, "title": "General goods", "place": "larkford", "at": [-272, -13.7], "body": { "kind": "tabard", "sex": "male", "age": "middle", "outfit": "cloth", "colour": "#8c7a3c", "fallback": "male" },
       "lines": [{ "say": ["Rope, rings, rare trinkets, a wand or two. Mostly rope."] }],
       "services": [{ "kind": "shop", "sells": ["jewellery", "armour", "magic"], "levels": [1, 5] }] },
-    "innkeeper_josse": { "name": "Innkeeper", "role": true, "title": "The Fiddler's Rest", "place": "larkford", "at": [-282, 16], "body": { "kind": "tabard", "sex": "male", "age": "middle", "outfit": "cloth", "colour": "#a0643c", "fallback": "male" },
+    "innkeeper_josse": { "name": "Innkeeper", "role": true, "title": "The Fiddler's Rest", "place": "larkford", "at": [-280.2, 4.2], "body": { "kind": "tabard", "sex": "male", "age": "middle", "outfit": "cloth", "colour": "#a0643c", "fallback": "male" },
       "lines": [
         { "flag": "josse_reported", "say": ["The captain fined me half my cellar. Fair, I suppose. Mostly fair."] },
         { "say": ["Hot stew, cold cider, and no questions. Well, few questions."] }
       ] },
-    "ser_dario": { "name": "Fencing Master", "role": true, "place": "larkford", "at": [-290, 30], "body": { "kind": "tabard", "sex": "male", "age": "middle", "outfit": "leather", "colour": "#6b2a4a", "fallback": "male" },
+    "ser_dario": { "name": "Fencing Master", "role": true, "place": "larkford", "at": [-221.4, 25.6], "body": { "kind": "tabard", "sex": "male", "age": "middle", "outfit": "leather", "colour": "#6b2a4a", "fallback": "male" },
       "lines": [{ "say": ["A blade in each hand and a smile on your face. That is the whole art."] }],
       "services": [{ "kind": "trainer", "classes": ["duelist"] }] },
     "miller_hobb": { "name": "Miller", "role": true, "place": "larkford_mill", "at": [-218, -50], "body": { "kind": "tabard", "sex": "male", "age": "old", "outfit": "cloth", "colour": "#d9c9a0", "fallback": "male" },
       "lines": [{ "say": ["Flour in my hair, flour in my beard, flour in my dreams."] }] },
-    "widow_perrin": { "name": "Weaver", "role": true, "place": "larkford", "at": [-226, 40], "body": { "kind": "tabard", "sex": "female", "age": "old", "outfit": "cloth", "colour": "#6b5e8c", "fallback": "female" },
+    "widow_perrin": { "name": "Weaver", "role": true, "place": "larkford", "at": [-258.5, 6.4], "body": { "kind": "tabard", "sex": "female", "age": "old", "outfit": "cloth", "colour": "#6b5e8c", "fallback": "female" },
       "lines": [
         { "flag": "perrin_fed", "say": ["Bless you. The little ones ate well this week."] },
         { "say": ["Three grandchildren and a loom. I manage."] }
       ] },
-    "stable_corwin": { "name": "Stable Master", "role": true, "place": "larkford", "at": [-226, -22], "body": { "kind": "tabard", "sex": "male", "age": "young", "outfit": "leather", "colour": "#7a4a2a", "fallback": "male" },
+    "stable_corwin": { "name": "Stable Master", "role": true, "place": "larkford", "at": [-217.6, 3.6], "body": { "kind": "tabard", "sex": "male", "age": "young", "outfit": "leather", "colour": "#7a4a2a", "fallback": "male" },
       "lines": [
         { "flag": "stable_friend", "say": ["Chestnut is home and happy. For you, the friend price, always."] },
         { "say": ["Best horses in the vale. Well, the only horses in the vale."] }

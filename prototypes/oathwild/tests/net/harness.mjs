@@ -17,7 +17,7 @@ async function boot() {
     const rules = await bootRules({ seed: 7 });
     const W = await bootWorld({ regions: rules.data.regions });
     const scattered = scatter(W.terrain, W.data.placements);
-    const ground = createGround(W.terrain, W.data.placements, scattered);
+    const ground = createGround(W.terrain, W.data.placements, scattered, W.town);
     return { rules, W, ground, scattered };
   })();
   return shared;

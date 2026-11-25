@@ -45,9 +45,10 @@ test('sprint uses stamina and goes faster', async () => {
   const a = await env.player('Cat');
   const u = meOf(env, a);
   let q = 0;
-  const z0 = u.z; env.run(1, () => a.send(input(++q, { mz: -1 }))); const walk = z0 - u.z;
+  // (south, across the open square: Larkford's terraces stand north of the spawn since the town round)
+  const z0 = u.z; env.run(1, () => a.send(input(++q, { mz: 1 }))); const walk = u.z - z0;
   const st0 = u.stamina; const z1 = u.z;
-  env.run(1, () => a.send(input(++q, { mz: -1, b: BTN.sprint }))); const run = z1 - u.z;
+  env.run(1, () => a.send(input(++q, { mz: 1, b: BTN.sprint }))); const run = u.z - z1;
   assert.ok(run > walk * 1.2, `sprinting is faster (${walk.toFixed(2)} vs ${run.toFixed(2)})`);
   assert.ok(u.stamina < st0, 'stamina spent');
 });

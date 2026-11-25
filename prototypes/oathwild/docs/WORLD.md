@@ -25,6 +25,13 @@ north is −z as in three.js). Mountains ring the edge; a 40 m border inside the
   (marsh, pools, a boardwalk), the **Troll Bridge** where the Lark Road crosses the Mirewater, the **Undead Barrow**
   on the downs in the north-east, **Ogre Hill** in the east and the **Drowned Ruins** out in the mire.
 
+**Towns (2026-11-25).** Larkford is a market town on a hillside falling east to the Brightwater: a cobbled square
+(fountain, three stalls) where the Lark Road, North Track, South Road and West Street meet; a ring lane ~40 m out (Bell
+Lane, Well Lane, Fiddle Lane, Tower Lane); two alleys (shrine to Bell Lane, square to Fiddle Lane); Mill Lane down to the
+river; the Lark Tower on a terrace at the top of West Street; the smithy, stable and training yard at the east way in.
+Thornwatch is a frontier outpost of log cabins on Ranger Row and the Grove Trail. Houses, yards, lamps and villagers
+come from `js/world/town.js` + `data/towns.json` (README "Towns").
+
 Roads: the **Lark Road** (Larkford → Lark Bridge → Thornmere Gate → Thornwatch → Troll Bridge → Ogre Hill) is the
 spine; trails branch to every place (North Track, Ford Road, Watch Lane, Old Hill Path, Fold Lane, Poacher's Path,
 Grove Trail, Barrow Road, Bearwood Trail, the Mire Way boardwalk, Redtusk Trail). Every place is within 80 m of a road

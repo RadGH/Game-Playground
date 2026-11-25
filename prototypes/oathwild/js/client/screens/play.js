@@ -268,7 +268,7 @@ export async function show(app, { enter = null } = {}) {
     for (const n of S.npcs) add({ kind: 'talk', id: n.id, name: n.name, r: NPC_R, bias: 0, h: 1.85, text: `Talk to ${npcCall(book.npcs[n.id] || n)}` }, n.x, n.z);
     for (const c of placements.chests) add({ kind: 'chest', id: c.id, name: c.name || 'the chest', r: OBJ_R, bias: 0, h: 0.9, text: `Open ${c.name || 'the chest'}` }, c.at[0], c.at[1]);
     for (const o of S.liveObjects || []) { const ob = book.objects[o.object]; if (ob) add({ kind: 'use', id: o.object, name: ob.name, r: OBJ_R + 0.5, bias: -0.5, h: 1.2, text: `${o.kind === 'use' ? 'Use' : 'Search'} ${ob.name}` }, ob.at[0], ob.at[1]); }
-    for (const sh of placements.shrines) add({ kind: 'shrine', id: sh.id, name: sh.name, r: SHRINE_R, bias: 0.5, h: 2.6, text: `${sh.name}: travel, enchant, change your path` }, sh.at[0], sh.at[1]);
+    for (const sh of placements.shrines) add({ kind: 'shrine', id: sh.id, name: sh.name, r: SHRINE_R, bias: 0.5, h: 2.6, text: `${sh.name}: travel, change your path` }, sh.at[0], sh.at[1]);
     return out;
   }
   function findInteract() {
@@ -431,7 +431,7 @@ export async function show(app, { enter = null } = {}) {
     input.poll(dt);
     // one-shot presses are taken here (frame rate) and handed to the next step
     if (input.take('menu')) { if (windowsOpen()) closeAll(); else { input.unlock(); app.openWindow('menu', { where: 'play' }); } }
-    for (const w of ['bag', 'sheet', 'levelup', 'classes', 'talents', 'spellbook', 'quests', 'map']) if (input.take(w)) { if (findWin(w)) findWin(w).close(); else { input.unlock(); app.openWindow(w); } }
+    for (const w of ['bag', 'sheet', 'levelup', 'classes', 'talents', 'spellbook', 'quests', 'trade', 'map']) if (input.take(w)) { if (findWin(w)) findWin(w).close(); else { input.unlock(); app.openWindow(w); } }
     if (input.take('dodge')) dodgePress = true;
     if (input.take('mount')) mountPress = true;
     if (input.take('power')) powerPress = true;

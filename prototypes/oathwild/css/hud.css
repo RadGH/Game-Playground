@@ -109,6 +109,8 @@ body.ow-touch .hud-slot.empty { display: none; }
 .hud-tb.on { border-color: var(--gold); color: var(--gold); }
 .hud-place { position: absolute; left: 50%; top: calc(70px + var(--safe-t)); transform: translateX(-50%); display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: rgba(26, 21, 15, .85); border: 1px solid var(--gold); border-radius: 10px; font-weight: 700; }
 body.ow-touch .hud-wins, body.ow-touch .hud-tracker, body.ow-touch .hud-cross { display: none; }
+/* eight window buttons in one row reach the action bar below ~1440 px: two rows of four instead */
+@media (max-width: 1440px) { .hud-wins { display: grid; grid-template-columns: repeat(4, 46px); } }
 @media (max-width: 760px) {
   .hud-me { width: min(220px, 52vw); padding: 6px 8px; }
   .hud-mini { right: calc(62px + var(--safe-r)); width: 108px; } .hud-mini canvas { width: 108px; height: 108px; }

@@ -85,19 +85,24 @@ export default {
     win('quests', '.ow-q'),
     win('map', '.ow-map', {}, async (page, ctx) => { await click(page, '.ow-map [data-zoom="1"]', ctx); await page.waitForTimeout(500); }),
     win('shrine', '.ow-shrine', { id: 'vale_village', name: 'Brightwater Shrine' }),
+    // Trade skills (key K; owner 2026-11-25): enchanting is the player's own window. The input picks a worn item: its
+    // card and the enchantment choices open in the pane (nothing is spent until the Enchant button)
+    win('trade', '.ow-trade .ow-trade-skill', {}, async (page, ctx) => { await click(page, '.ow-trade [data-pick]', ctx); await page.waitForTimeout(600); }),
     fake('talk', '.ow-talk [data-opt]', async () => {
       const { talkTo } = await import('./js/world/quests.js');
       const app = window.app, ws = { quests: app.ws?.quests || {}, flags: app.ws?.flags || [], playerFlags: {} };
       const r = talkTo(app.W.book, ws, 'elder_maren', { playerId: app.me.char.id, level: 1 });
       await app.openWindow('talk', { kind: 'talk', ...r });
     }),
-    fake('shop', '.ow-shop [data-buy]', async () => {
+    // look, then buy (owner 2026-11-25): the input picks an item — its card and the Buy button open in the pane
+    fake('shop', '.ow-shop [data-pick]', async () => {
       const { shopStock, buyPrice, sellPrice } = await import('./js/game/gear.js');
       const app = window.app, c = app.me.char;
       const stock = shopStock(app.rules, { sells: ['weapon', 'armour'], levels: [1, 5] }, 77);
       const m = { kind: 'shop', npc: 'smith_ulla', name: 'Blacksmith', stock: stock.map(it => ({ item: it, price: buyPrice(app.rules, c, it) })), sell: (c.bag || []).map(it => ({ id: it.id, price: sellPrice(app.rules, c, it) })) };
       app.lastShop = m; await app.openWindow('shop', m);
-    }),
+    }, async (page, ctx) => { await click(page, '.ow-shop [data-pick]', ctx); await page.waitForTimeout(600); }),
+    fake('repair', '.ow-repair', async () => { await window.app.openWindow('repair', { kind: 'repair', npc: 'smith_ulla', name: 'Blacksmith', items: [] }); }),
     fake('loot', '.win-loot .loot-row', async () => {
       const { rollShare } = await import('./js/rules/loot.js');
       const { makeRng } = await import('./js/rules/farhold.js');

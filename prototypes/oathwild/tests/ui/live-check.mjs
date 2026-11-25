@@ -33,7 +33,8 @@ try {
   const a = await page.evaluate(() => window.gameEye.state().me);
   if (phone) await page.evaluate(() => { window.app.input.touch.move.y = 1; });
   else { await page.mouse.click(640, 360); await page.keyboard.down('KeyW'); }
-  await page.waitForTimeout(1500);
+  // 3 s: the software renderer runs a few frames a second and drops sim time on slow frames (README: known issue)
+  await page.waitForTimeout(3000);
   if (phone) await page.evaluate(() => { window.app.input.touch.move.y = 0; }); else await page.keyboard.up('KeyW');
   await page.waitForTimeout(500);
   const b = await page.evaluate(() => window.gameEye.state().me);

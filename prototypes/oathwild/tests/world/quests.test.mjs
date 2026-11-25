@@ -136,11 +136,11 @@ test('escorts follow the hero along their footsteps (over the bridge, not into t
       if (Math.hypot(e.x - h.x, e.z - h.z) < 8) { const d = Math.hypot(tx - h.x, tz - h.z), k = Math.min(1, 0.4 / d); h.x += (tx - h.x) * k; h.z += (tz - h.z) * k; }
       const ev = QS.escortTick(book, ws, [h], 0.1, { walkable: W.terrain.walkable });
       const at = QS.npcAt(book, ws, 'pip_rowe');
-      if (ws.quests.pip_in_the_hartwood.step === 0) assert.ok(W.terrain.walkable(...at), `Pip walked into ${at}`);
+      if (ws.quests.pip_in_the_hartwood.step === 0) assert.ok(W.terrain.walkable(...at), `The farmer's boy walked into ${at}`);
       if (ev.some(e => e.t === 'quest-step')) done = true;
     }
   }
-  assert.ok(done, 'Pip reached Larkford');
+  assert.ok(done, 'the farmer\'s boy reached Larkford');
   // waits when nobody is near
   const ws2 = createWorldState({ seed: 4 });
   QS.accept(book, ws2, 'pip_in_the_hartwood', ctx(ws2, a));
@@ -149,7 +149,7 @@ test('escorts follow the hero along their footsteps (over the bridge, not into t
   assert.deepEqual(QS.npcAt(book, ws2, 'pip_rowe'), book.npcs.pip_rowe.at);
 });
 
-test('NPCs come and go with the world: Warden Ysolde after the grove trial, Pip leaves, Tamsin moves; stable discount', () => {
+test('NPCs come and go with the world: the grove warden after the grove trial, the farmer\'s boy leaves, the herbalist moves; stable discount', () => {
   const ws = createWorldState({ seed: 4 });
   const a = hero('a');
   assert.equal(QS.npcPresent(book, ws, 'warden_ysolde'), false);

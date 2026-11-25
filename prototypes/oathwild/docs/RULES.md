@@ -161,7 +161,7 @@ what the attack does not do. Oathwild's own knobs are in `data/casters.json`.
   Fan — Thousandvale's), Hearthkindle Wand (fire Lingering Bolt), Stormcatch Sceptre (lightning), Rimebough Staff
   (frost nova); **The Lost Tome** quest gives the Barrow-Lantern Tome (shadow Column).
 - **Where they come from**: the `magic` loot kind (wands most, then tomes and orbs, staves, sceptres and the four
-  foci) drops from people, elites, bosses and chests; Pell Dunmore (Larkford) and Quartermaster Bree (Thornwatch)
+  foci) drops from people, elites, bosses and chests; the Shopkeeper (Larkford) and the Quartermaster (Thornwatch)
   sell them.
 - **Aiming**: bolts, cones and beams go along the crosshair; a lob or placed style lands on the crosshair's ground
   point (the client sends it with the attack, the server clamps it to the reach) and shows the ground indicator while

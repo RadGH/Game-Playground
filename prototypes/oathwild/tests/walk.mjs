@@ -95,7 +95,7 @@ export default {
       const { shopStock, buyPrice, sellPrice } = await import('./js/game/gear.js');
       const app = window.app, c = app.me.char;
       const stock = shopStock(app.rules, { sells: ['weapon', 'armour'], levels: [1, 5] }, 77);
-      const m = { kind: 'shop', npc: 'smith_ulla', name: 'Ulla Graves', stock: stock.map(it => ({ item: it, price: buyPrice(app.rules, c, it) })), sell: (c.bag || []).map(it => ({ id: it.id, price: sellPrice(app.rules, c, it) })) };
+      const m = { kind: 'shop', npc: 'smith_ulla', name: 'Blacksmith', stock: stock.map(it => ({ item: it, price: buyPrice(app.rules, c, it) })), sell: (c.bag || []).map(it => ({ id: it.id, price: sellPrice(app.rules, c, it) })) };
       app.lastShop = m; await app.openWindow('shop', m);
     }),
     fake('loot', '.win-loot .loot-row', async () => {
@@ -108,8 +108,8 @@ export default {
       const m = { kind: 'loot', id: 'walkbox', name: 'Bandit Strongbox', at: [0, 0], allowed: true, gold: share.gold || 12, items: share.items };
       app.lastLoot = m; await app.openWindow('loot', m);
     }),
-    fake('trainer', '.ow-svc', async () => { await window.app.openWindow('trainer', { kind: 'trainer', npc: 'sergeant_holt', name: 'Sergeant Holt Bracken', classes: ['warrior', 'bladesworn'] }); }),
-    fake('stable', '.ow-svc', async () => { await window.app.openWindow('stable', { kind: 'stable', npc: 'stable_corwin', name: 'Corwin Hale', price: 120, owned: false, discount: 0 }); }),
+    fake('trainer', '.ow-svc', async () => { await window.app.openWindow('trainer', { kind: 'trainer', npc: 'sergeant_holt', name: 'Weapons Master', classes: ['warrior', 'bladesworn'] }); }),
+    fake('stable', '.ow-svc', async () => { await window.app.openWindow('stable', { kind: 'stable', npc: 'stable_corwin', name: 'Stable Master', price: 120, owned: false, discount: 0 }); }),
     fake('locked', '.ow-svc', async () => { await window.app.openWindow('locked', { kind: 'locked', id: 'bandit_strongbox', name: 'Bandit Strongbox', why: 'Locked (hard). Your odds: 20%.', locked: true }); }),
   ],
 };

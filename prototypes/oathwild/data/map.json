@@ -45,7 +45,7 @@
   "fields": [
     { "id": "west_fields", "name": "Larkford West Fields", "at": [-342, -38], "size": [70, 50], "angle": 0.1 },
     { "id": "south_fields", "name": "Larkford South Fields", "at": [-330, 42], "size": [60, 60], "angle": -0.05 },
-    { "id": "tansy_field", "name": "Tansy's Field", "at": [-205, 104], "size": [52, 38], "angle": 0.3 },
+    { "id": "tansy_field", "name": "the Miller's Field", "at": [-205, 104], "size": [52, 38], "angle": 0.3 },
     { "id": "north_fields", "name": "North Fields", "at": [-318, -112], "size": [50, 40], "angle": -0.2 }
   ],
   "forests": [
@@ -92,9 +92,9 @@
     "_doc": "Every named place. `flat` = radius of ground levelled for it (`lift` raises it above marsh water). `kind`: town, landmark, camp, shrine, pass, lair. Camps and shrines share ids with data/regions.json.",
     "larkford": { "name": "Larkford", "kind": "town", "region": "brightwater_vale", "at": [-265, -5], "radius": 55, "flat": 62 },
     "larkford_mill": { "name": "Larkford Mill", "kind": "landmark", "region": "brightwater_vale", "at": [-212, -44], "radius": 12, "flat": 12 },
-    "ada_fold": { "name": "Fenn's Fold", "kind": "landmark", "region": "brightwater_vale", "at": [-140, -108], "radius": 18, "flat": 18 },
+    "ada_fold": { "name": "the Shepherd's Fold", "kind": "landmark", "region": "brightwater_vale", "at": [-140, -108], "radius": 18, "flat": 18 },
     "hartwood": { "name": "the Hartwood", "kind": "landmark", "region": "brightwater_vale", "at": [-108, -200], "radius": 60 },
-    "tansy_field": { "name": "Tansy's Field", "kind": "landmark", "region": "brightwater_vale", "at": [-205, 104], "radius": 28 },
+    "tansy_field": { "name": "the Miller's Field", "kind": "landmark", "region": "brightwater_vale", "at": [-205, 104], "radius": 28 },
     "watchtower": { "name": "Watch Knoll Tower", "kind": "landmark", "region": "brightwater_vale", "at": [-12, 74], "radius": 12, "flat": 14 },
     "riverbank": { "name": "Lantern Reach", "kind": "landmark", "region": "brightwater_vale", "at": [-176, 128], "radius": 30 },
     "goblin_warren": { "name": "Goblin Warren", "kind": "camp", "region": "brightwater_vale", "at": [-405, -240], "radius": 26, "flat": 24 },

@@ -139,3 +139,10 @@ test('the spawn point and every shrine stand in the open (a wake-up spot is neve
   const spots = [map.spawn.at, ...placements.shrines.map(s => s.at)];
   for (const [x, z] of spots) for (const b of P.boxes) assert.ok(!inBox(b, x, z, 2), `${x},${z} is against ${b.house || 'a stall / wall'}`);
 });
+
+test('travellers walk the long roads out and back, every one with its own id', () => {
+  const tr = P.villagers.filter(v => v.traveller);
+  assert.ok(tr.length >= 8, `${tr.length} travellers`);
+  assert.equal(new Set(P.villagers.map(v => v.id)).size, P.villagers.length, 'ids are unique (one body each)');
+  for (const v of tr) for (const p of v.route) assert.ok(T.roads.some(rd => roadDist(rd, p.x, p.z) <= rd.width / 2 + 0.1), `${v.id} leaves the road at ${p.x},${p.z}`);
+});

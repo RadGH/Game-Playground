@@ -14,7 +14,7 @@ import { classRefusal } from '../../js/rules/classes.js';
 const T = W.terrain, P = W.data.placements, NPC = W.data.npcs.npcs, Q = W.data.quests.quests;
 const art = JSON.parse(readFileSync(new URL('../../data/art.json', import.meta.url), 'utf8'));
 const SCEN = new Set(art.scenery.map(s => s.id));
-const BODIES = new Set();
+const BODIES = new Set([...(new Set()), ...Object.keys(JSON.parse(readFileSync(new URL('../../data/critters.json', import.meta.url), 'utf8')).critters)]);   // fal bodies + Quaternius animals (data/critters.json)
 for (const r of Object.values(art.regions)) for (const g of ['ready', 'waiting']) for (const e of r.enemies[g] || []) BODIES.add(e.id);
 for (const m of art.mounts || []) SCEN.add(m.id);
 const R = rules.data.regions.regions;

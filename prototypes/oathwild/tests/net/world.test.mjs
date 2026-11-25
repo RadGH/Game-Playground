@@ -82,6 +82,35 @@ test('fighting: an attack aimed at a wolf hurts it; the kill leaves a corpse wit
   }
 });
 
+test('area looting: opening one body shows every body of mine within 10 m; Take all empties and removes them all', async () => {
+  const env = await setup();
+  const a = await env.player('Lyn');
+  const R = env.room(a.code);
+  const u = meOf(env, a);
+  const wolves = [...R.world.units.values()].filter(m => m.kind === 'monster' && m.defId === 'vale_wolf').slice(0, 3);
+  assert.equal(wolves.length, 3, 'three wolves in the world');
+  wolves.forEach((w, i) => { w.x = u.x - 1 + i; w.z = u.z - 1.4; w.home = { x: w.x, z: w.z }; w.hp = 1; });
+  u.safeUntil = 0;
+  let q = 0;
+  for (let k = 0; k < 6 && wolves.some(w => R.world.units.has(w.id)); k++) env.run(1, () => a.send(input(++q, { dx: 0, dz: -1, b: BTN.attack })));
+  const bodies = [...R.world.containers.values()].filter(c => c.kind === 'corpse');
+  assert.ok(bodies.length >= 2, `${bodies.length} bodies`);
+  const me = a.last('me').char.id;
+  for (const b of bodies) b.shares[me] = { gold: 5, items: [], opened: true };     // each body holds something
+  const gold0 = a.last('me').char.gold;
+  await a.send({ t: 'act', a: 'loot-open', id: bodies[0].id }); env.run(0.1);
+  const w = a.last('win');
+  assert.equal(w.kind, 'loot');
+  const holding = [...R.world.containers.values()].filter(c => c.kind === 'corpse').map(c => c.id).sort();
+  assert.equal(holding.length, bodies.length, 'every body holds something');
+  assert.deepEqual([...w.boxes].sort(), holding, 'every body in reach that holds something is in the one window (empty ones are cleared)');
+  await a.send({ t: 'act', a: 'loot-all', id: w.id }); env.run(0.1);
+  const after = a.last('win');
+  env.run(0.1); assert.equal(a.last('me').char.gold, gold0 + 5 * bodies.length, 'Take all took the gold of every body');
+  assert.equal(after.gold, 0, 'gold left ' + JSON.stringify({ g: after.gold, boxes: after.boxes, before: w.boxes, err: a.last('err'), bodies: [...R.world.containers.values()].map(c => [c.id, c.kind, JSON.stringify(c.shares)]) })); assert.equal(after.items.length, 0, `items left: ${JSON.stringify(after.items.map(i => i.name))} ${JSON.stringify(a.last('err'))}`);
+  assert.equal([...R.world.containers.values()].filter(c => c.kind === 'corpse').length, 0, 'emptied bodies are gone');
+});
+
 test('individual loot: a second player who helped gets their own share; one who did not gets nothing', async () => {
   const env = await setup();
   const a = await env.player('Eda');

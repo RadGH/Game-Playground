@@ -130,7 +130,13 @@ test('gear asks for attributes and training, hardly level (owner 2026-11-25)', a
   const ring = rules.rpg.loot.generate(rules.data.lootTables.kinds.jewellery[0], 'magic', 'high', { rng: makeRng(3), ilvl: 9, level: 9 });
   assert.equal(levelGate(rules, ring), 1, 'a magic item has no level gate');
   const rare = rules.rpg.loot.generate(rules.data.lootTables.kinds.jewellery[0], 'rare', 'high', { rng: makeRng(4), ilvl: 9, level: 9 });
-  assert.equal(levelGate(rules, rare), 9 - rules.data.proficiency.attrNeeds.levelGate.rare, 'a rare one asks well below its item level');
+  assert.equal(levelGate(rules, rare), 1, 'rings and amulets never ask for a level, whatever their rarity');
+  const rareSword = rules.rpg.loot.generate('sword', 'rare', 'high', { rng: makeRng(4), ilvl: 9, level: 9 });
+  assert.equal(levelGate(rules, rareSword), 9 - rules.data.proficiency.attrNeeds.levelGate.rare, 'a rare weapon asks well below its item level');
+  // a level-1 hero wears a legendary ring from their first kill
+  const fresh = createCharacter(rules, { attributes: suggestedSpread(rules, ['str', 'con']), cls: 'warrior' }, makeRng(7)).char;
+  const leg = rules.rpg.loot.generate(rules.data.lootTables.kinds.jewellery[0], 'legendary', 'high', { rng: makeRng(6), ilvl: 6, level: 6 });
+  assert.ok(canWear(rules, fresh, leg, { slot: 'ring' }).ok, canWear(rules, fresh, leg, { slot: 'ring' }).why);
   // the knob is read: a higher base asks for more
   const bow = rules.rpg.loot.generate('bow', 'normal', 'medium', { rng: makeRng(5), ilvl: 8 });
   const before = itemNeeds(rules, bow).attr.value;

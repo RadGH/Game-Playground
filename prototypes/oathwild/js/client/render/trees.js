@@ -8,8 +8,11 @@
 //   trees.update(t)    advance the wind (seconds)      trees.stats → { trees, meshes, triangles }
 import * as THREE from 'three';
 import { buildStoryTree } from './story-trees.js';
+import { tuftAtlas, tuftMaterials } from './tufts.js';
 import { STORY_TREES } from './story-trees-data.js';
-import { TREE_SPECIES } from '../../world/scatter.js';
+import { TREE_SPECIES, UNDERSTORY_SPECIES } from '../../world/scatter.js';
+// trees, saplings and shrubs share one renderer (one leaf look for the whole world); understory has no collider
+const SPECIES = { ...TREE_SPECIES, ...UNDERSTORY_SPECIES };
 import { loadFoliageAtlas, makeSurface } from '../../../../../highdef-3d/js/kit/textures.js';
 
 const wind = { value: 0 };
@@ -47,13 +50,15 @@ function twoSidedLeaf(material) {
 }
 async function materials(cheap) {
   const atlas = await loadFoliageAtlas();
+  // the fluffy leaf tufts (tufts.js): every broadleaf / pine crown; the old cards stay for skirts, strands and fronds
+  const tuft = tuftMaterials(tuftAtlas(), { cheap, wind: (m, a) => (cheap ? m : addWind(m, a)) });
   const bark = makeSurface('bark_pine', { size: 256, seed: 3 });
   bark.map.wrapS = bark.map.wrapT = THREE.RepeatWrapping;
   return cheap ? {
-    bark: new THREE.MeshLambertMaterial({ map: bark.map, vertexColors: true }),
+    tuft, bark: new THREE.MeshLambertMaterial({ map: bark.map, vertexColors: true }),
     leaf: twoSidedLeaf(new THREE.MeshLambertMaterial({ map: atlas.texture, alphaTest: 0.35, side: THREE.DoubleSide, vertexColors: true, emissive: '#1c2a12', emissiveMap: atlas.texture, emissiveIntensity: 0.5 })),
   } : {
-    bark: addWind(new THREE.MeshStandardMaterial({ map: bark.map, vertexColors: true, roughness: 0.95 }), 0.25),
+    tuft, bark: addWind(new THREE.MeshStandardMaterial({ map: bark.map, vertexColors: true, roughness: 0.95 }), 0.25),
     leaf: twoSidedLeaf(addWind(new THREE.MeshStandardMaterial({ map: atlas.texture, alphaTest: 0.3, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, emissive: '#1c2a12', emissiveMap: atlas.texture, emissiveIntensity: 0.55 }), 0.5)),
   };
 }
@@ -67,34 +72,37 @@ export async function createTrees({ trees = [], tileGroup, cell = 128, quality =
   const built = new Map();             // `${species}#${look}` → { bark, foliage, height }
   const geoFor = (species, look) => {
     const k = `${species}#${look}`;
-    if (!built.has(k)) built.set(k, buildStoryTree(species, { seed: 11 + look * 37, lod }));
+    if (!built.has(k)) built.set(k, buildStoryTree(species, { seed: 11 + look * 37, lod, tufts: tuftAtlas() }));
     return built.get(k);
   };
   const groups = new Map();
   for (const t of trees) {
-    const sp = TREE_SPECIES[t.art];
+    const sp = SPECIES[t.art];
     if (!sp || !STORY_TREES[sp.story]) continue;
     const look = Math.floor(Math.abs(Math.sin(t.x * 12.9898 + t.z * 78.233) * 43758.5453) % 1 * LOOKS);
-    const k = `${Math.floor(t.x / cell)},${Math.floor(t.z / cell)}|${sp.story}|${look}`;
+    const k = `${Math.floor(t.x / cell)},${Math.floor(t.z / cell)}|${sp.story}|${look}|${sp.shadow === false ? 0 : 1}`;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(t);
   }
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   let meshes = 0, triangles = 0, count = 0;
   for (const [k, items] of groups) {
-    const [tile, species, look] = k.split('|');
+    const [tile, species, look, shadow] = k.split('|');
+    const shrub = species.startsWith('shrub');
     const g = geoFor(species, Number(look));
     const native = g.height || STORY_TREES[species].h;
-    const bark = new THREE.InstancedMesh(g.bark, mats.bark, items.length);
+    const bark = shrub ? null : new THREE.InstancedMesh(g.bark, mats.bark, items.length);   // a shrub's stub never shows
     const leaf = g.foliage ? new THREE.InstancedMesh(g.foliage, mats.leaf, items.length) : null;
+    const tuft = g.tufts ? new THREE.InstancedMesh(g.tufts, mats.tuft.color, items.length) : null;
+    if (tuft) tuft.customDepthMaterial = mats.tuft.depth;
     items.forEach((t, i) => {
-      const k2 = (t.h || TREE_SPECIES[t.art].h) / native;          // drawn exactly as tall as scatter.js says
+      const k2 = (t.h || SPECIES[t.art].h) / native;          // drawn exactly as tall as scatter.js says
       q.setFromAxisAngle(up, t.rot || 0); s.setScalar(k2); p.set(t.x, t.y - 0.15, t.z); m4.compose(p, q, s);
-      bark.setMatrixAt(i, m4); leaf?.setMatrixAt(i, m4);
+      bark?.setMatrixAt(i, m4); leaf?.setMatrixAt(i, m4); tuft?.setMatrixAt(i, m4);
     });
-    for (const m of [bark, leaf]) {
+    for (const m of [bark, leaf, tuft]) {
       if (!m) continue;
-      m.castShadow = true; m.receiveShadow = true; m.computeBoundingSphere(); m.name = `tree ${species}`;
+      m.castShadow = shadow === '1'; m.receiveShadow = true;   // small clutter casts no shadow (cheaper, and no speckle) m.computeBoundingSphere(); m.name = `tree ${species}`;
       const [i, j] = tile.split(',').map(Number);
       tileGroup((i + 0.5) * cell, (j + 0.5) * cell).add(m); meshes++;
       triangles += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3 * items.length;

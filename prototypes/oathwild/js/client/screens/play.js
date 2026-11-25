@@ -2,6 +2,7 @@
 // and the crosshair, spells with their ground indicators, interaction (talk, loot, open, use, shrines, revive), the HUD
 // and the windows the server opens. Entered from the world list with the server's 'enter' message.
 import * as THREE from 'three';
+import { createAmbient } from '../render/ambient.js';
 import { createView } from '../render/view.js';
 import { createWorldView } from '../render/world.js';
 import { createActors } from '../render/actors.js';
@@ -42,6 +43,9 @@ export async function show(app, { enter = null } = {}) {
     }
   }
   const view = app.view, actors = app.actors, fx = app.fx;
+  view.tuning = app.tuning;          // the Look numbers (lighting, grade, bloom, mist, clouds) live from the ?tune panel
+  // ambient life round the camera (motes, leaves, chimney smoke, birds, butterflies) and the ambience bed for where you stand
+  const ambient = createAmbient(view, { T, trees: app.scattered.trees, chimneys: app.worldView.chimneys || [], quality: app.settings.quality, sound: () => (app.settings.sfxOn ? app.sound : null) });
   // a wand / tome / staff / sceptre's own attack: how each style looks (data/casters.json look)
   fx.looks = app.rules.data.casters?.look || {};
   const handV = new THREE.Vector3();
@@ -419,6 +423,7 @@ export async function show(app, { enter = null } = {}) {
     return { x: (ndc.x + 1) / 2 * view.size.w, y: (1 - ndc.y) / 2 * view.size.h };
   }
   let npcTick = 0, slowTick = 0, bodyTick = 0;
+  let watchT = 0, watchN = 0, watchSum = 0, slowChecked = !!navigator.webdriver;   // (automated checks run slow on purpose)
   function frame(t) {
     if (!alive) return;
     raf = requestAnimationFrame(frame);
@@ -544,6 +549,20 @@ export async function show(app, { enter = null } = {}) {
     actors.update(dt);
     fx.update(dt);
     app.worldView.update(dt, { x: pred.state.x, z: pred.state.z });
+    ambient.update(dt, { x: pred.state.x, z: pred.state.z });
+    // an automatic graphics pick that runs slow steps down once (from 8 s in, over 6 s: under ~24 frames a second)
+    if (app.settings.qualityAuto !== false && !slowChecked && app.settings.quality !== 'low') {
+      watchT += dt;
+      if (watchT > 8) { watchN++; watchSum += dt; }
+      if (watchT > 14) {
+        slowChecked = true;
+        if (watchSum / Math.max(1, watchN) > 1 / 24) {
+          const next = app.settings.quality === 'high' ? 'medium' : 'low';
+          app.settings.quality = next; app.saveSettings(); view.setQuality(next);
+          app.toast(`Graphics set to ${next === 'medium' ? 'Medium' : 'Low'} for smoother play. Change it in Settings.`, 'info', 5000);
+        }
+      }
+    }
     app.play.hud.update(dt, { ...S, meUnit: me, cooldowns: S.cooldowns }, project);
     view.render();
   }
@@ -583,6 +602,7 @@ export async function show(app, { enter = null } = {}) {
       for (const off of offs) off();
       stopAim();
       landFx?.stop(); landFx = null;
+      ambient.dispose();
       for (const id of [...S.units.keys()]) actors.drop(id);
       for (const n of S.npcs) actors.drop('npc:' + n.id);
       app.snapBuf = [];

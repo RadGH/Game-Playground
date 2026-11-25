@@ -14,6 +14,9 @@ import { createGrass } from './grass.js';
 import { kitModel } from './kit-props.js';
 import { createKitDraw } from './kit-draw.js';
 import { createTrees } from './trees.js';
+import { addContactShade } from './contact.js';
+import { ATMOS } from './atmos.js';
+import { UNDERSTORY_SPECIES } from '../../world/scatter.js';
 
 const TILE = 128;
 const ROOT = new URL('../../../../../', import.meta.url);     // the playground folder
@@ -36,7 +39,7 @@ export function createWorldView(view, { T, placements, art, scattered, book, qua
   const artById = new Map((art.scenery || []).map(a => [a.id, a]));
 
   // ---------------------------------------------------------------- ground, roads (worn into it), water, fields, grass: ground.js
-  const ground = createGround(view, { T, placements, art, cfg: GROUND_CFG, quality, tileGroup });
+  const ground = createGround(view, { T, placements, art, cfg: GROUND_CFG, quality, tileGroup, scattered });
   const grass = createGrass(view, ground, GROUND_CFG.grass[quality] || GROUND_CFG.grass.medium, { quality });
 
   // ---------------------------------------------------------------- bridges (decks at their deck height)
@@ -131,6 +134,9 @@ export function createWorldView(view, { T, placements, art, scattered, book, qua
     objectMeshes.set(o.id, h);
   }
   kit.build();
+  if (!new URLSearchParams(location.search).has('envoff')) addContactShade(view, { T, placements });
+  // the mist pools in the low ground: its base is set from this map's own heights (the lowest 4% of the land: river bottoms)
+  { const hs = Float32Array.from(T.grid.heights).sort(); ATMOS.set({ mist: { base: hs[Math.floor(hs.length * 0.04)] } }); }
 
   // ---------------------------------------------------------------- trees and decor (instanced per art id and tile)
   const Q = { low: [0.55, 0.4], medium: [0.85, 0.75], high: [1, 1] }[quality] || [0.85, 0.75];
@@ -184,13 +190,19 @@ export function createWorldView(view, { T, placements, art, scattered, book, qua
   }
   // trees: big storybook trees, sized by js/world/scatter.js (trees.js)
   let treeView = null;
-  pending.push(createTrees({ trees: (scattered.trees || []).filter((t, n) => (n % 100) / 100 < Q[0]), tileGroup, cell: TILE * 2, quality }).then(v => { treeView = v; }));
-  instance(scattered.decor || [], n => (n % 100) / 100 < Q[1]);
+  // bushes are leaf tufts like the trees now (the kit's bush balls looked faceted beside fluffy crowns); the understory
+  // (shrubs at tree feet, saplings + shrubs along wood edges: scatter.js understory()) joins them, thinned on Low
+  const BUSH_AS = { 'bush-a': 'shrub', 'bush-b': 'shrub-berry', 'bush-c': 'shrub-dry' };
+  const keepU = { low: 0.45, medium: 0.8, high: 1 }[quality] ?? 0.8;
+  const bushes = (scattered.decor || []).filter(d => BUSH_AS[d.art]).map(d => ({ ...d, art: BUSH_AS[d.art], h: UNDERSTORY_SPECIES[BUSH_AS[d.art]].h * (d.scale || 1) }));
+  const under = [...bushes, ...(scattered.understory || [])].filter((t, n) => (n % 100) / 100 < keepU);
+  pending.push(createTrees({ trees: [...(scattered.trees || []).filter((t, n) => (n % 100) / 100 < Q[0]), ...under], tileGroup, cell: TILE * 2, quality }).then(v => { treeView = v; }));
+  instance((scattered.decor || []).filter(d => !BUSH_AS[d.art]), n => (n % 100) / 100 < Q[1]);
 
   // ---------------------------------------------------------------- per frame
   let wt = 0;
   return {
-    root, tiles, chestMeshes, objectMeshes, shrineMarks, ground, grass, kitStats: kit.stats, get treeStats() { return treeView?.stats || null; }, ready: () => Promise.allSettled([...pending, ground.ready]),
+    root, tiles, chestMeshes, objectMeshes, shrineMarks, ground, grass, kitStats: kit.stats, chimneys: kit.chimneys, get treeStats() { return treeView?.stats || null; }, ready: () => Promise.allSettled([...pending, ground.ready]),
     update(dt, at) {
       wt += dt;
       kit.update(dt, wt);

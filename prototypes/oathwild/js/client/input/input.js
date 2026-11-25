@@ -14,7 +14,8 @@ export function createInput({ canvas, bindings, blocked = () => false }) {
   let wheel = 0;
   let lastMove = 0, lockAt = 0, avg = 8;
   const I = {
-    device: 'keys', bindings, locked: false, pad: null, wheelZoom: 0,
+    // a phone starts as 'touch' (hints say Tap, not E, before the first touch lands)
+    device: matchMedia('(pointer: coarse)').matches ? 'touch' : 'keys', bindings, locked: false, pad: null, wheelZoom: 0,
     touch: { move: { x: 0, y: 0 }, look: { dx: 0, dy: 0 }, held: new Set(), presses: new Set() },
     onDevice: null, onFreeClick: null,
     held(action) {

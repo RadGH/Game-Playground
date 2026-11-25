@@ -3,6 +3,7 @@
 // Block, and the action bar's own buttons cast (a ground spell then waits for a tap on the ground to place it).
 // Stuck fingers are cleared on a fresh pointerdown BEFORE the control takes the new finger (lessons rule 30).
 import { esc } from '../ui/kit.js';
+import { glyph } from '../ui/icons.js';
 
 export function createTouch(app, input, play) {
   const root = document.createElement('div');
@@ -11,7 +12,7 @@ export function createTouch(app, input, play) {
     <div class="hud-stick" data-stick><i></i></div>
     <div class="hud-look" data-look></div>
     <div class="hud-tbtns">
-      <button type="button" class="hud-tb big" data-tb="attack">Attack</button>
+      <button type="button" class="hud-tb big" data-tb="attack">${glyph('sword', 30)}<span>Attack</span></button>
       <button type="button" class="hud-tb" data-tb="dodge">Dodge</button>
       <button type="button" class="hud-tb" data-tb="block">Block</button>
       <button type="button" class="hud-tb" data-tb="interact">Use</button>

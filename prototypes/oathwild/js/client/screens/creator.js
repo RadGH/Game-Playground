@@ -398,8 +398,9 @@ export async function show(app, opts = {}) {
       if (st.step === 'look' && !st.name.trim()) { st.msg = 'Choose a name first.'; foot(); $('#scr-creator-name-in')?.focus(); return; }
       return stepIdx() === STEPS.length - 1 ? create() : go(STEPS[stepIdx() + 1][0]);
     }
-    if (t.dataset.cls) { if (st.cls === t.dataset.cls) return; st.cls = t.dataset.cls; st.sel = null; if (!st.attrsTouched) st.attrs = suggested(); return changed(true); }
+    // a tree node first: its tooltip attributes carry data-cls too, so it must not read as "pick this class"
     if (t.dataset.node) { st.sel = st.sel === t.dataset.node ? null : t.dataset.node; render(); main.querySelector('.cls-detail')?.scrollIntoView({ block: 'nearest' }); return; }
+    if (t.dataset.cls && t.classList.contains('scr-creator-class')) { if (st.cls === t.dataset.cls) return; st.cls = t.dataset.cls; st.sel = null; if (!st.attrsTouched) st.attrs = suggested(); return changed(true); }
     if (t.dataset.bg) { st.bg = t.dataset.bg; return render(); }
     if (t.dataset.swatch) { const row = rows(st, st.tab).find(r => r.key === t.closest('[data-row]').dataset.row); row?.set(t.dataset.swatch); return changed(); }
     if (t.dataset.list) { const row = rows(st, st.tab).find(r => r.key === t.dataset.list); if (row) openList(row); return; }

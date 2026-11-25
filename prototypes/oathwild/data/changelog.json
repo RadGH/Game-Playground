@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "2026-11-24-tap-trees",
+      "date": "2026-11-24",
+      "title": "Tap the world, fuller forests",
+      "items": [
+        "On a phone, tap a person to talk, tap a fallen enemy's remains to search them, tap a chest or a shrine to open it. If it's too far, your hero walks over first.",
+        "With a free mouse on a computer, clicking a person, remains, a chest or a shrine does the same.",
+        "\"Wake at the shrine\" works on phones when you fall (the button was hidden under the screen's look area).",
+        "The \"Talk to…\" / \"Search…\" prompt is a button you can tap. On phones it sits above your action buttons, out of the way of what's in front of you.",
+        "Making a hero is now four pages: your look, then your class with its whole skill tree to explore, then your background, then your attributes with the health, mana and damage you'll start with.",
+        "Trees have full, round crowns of big leaves, and pines are soft needle tiers, near and far and on every graphics setting. They used to be a few huge flat leaves on low graphics.",
+        "Phones: the Attack button looks like one, empty spell slots no longer fill two rows, and button hints say Tap instead of keyboard keys."
+      ]
+    },
+    {
       "id": "2026-11-24-world",
       "date": "2026-11-24",
       "title": "A world worth walking",

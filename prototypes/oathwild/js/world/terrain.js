@@ -273,7 +273,8 @@ export function createTerrain(map, { seed = map.seed } = {}) {
         const deck = kind === 'ford' ? surface - 0.35 : Math.max(sampleH(pa.x, pa.z), sampleH(pb.x, pb.z), surface + 1.2) + 0.15;
         const ang = Math.atan2(pb.x - pa.x, pb.z - pa.z);
         bridges.push({ id: decl?.id || `undeclared_${r.id}_${rv.id}`, name: decl?.name || null, road: r.id, river: rv.id, kind, art: decl?.art || null, at: [round2(c.x), round2(c.z)], a: [round2(pa.x), round2(pa.z)], b: [round2(pb.x), round2(pb.z)], width: r.width + 1, deck: round2(deck), surface: round2(surface), facing: round2(ang), s: sAt, reach });
-        for (let q = 0; q < pts.length; q++) if (Math.abs(pts[q].s - sAt) <= reach) pinned[q] = deck;
+        // (1.5 m past each end too, so the road never rises through the last planks — owner #129 follow-up)
+        for (let q = 0; q < pts.length; q++) if (Math.abs(pts[q].s - sAt) <= reach + (kind === "ford" ? 0 : 1.5)) pinned[q] = deck;
       }
     }
     // the profile: ground along the line, kept above marsh water, smoothed, grade-limited

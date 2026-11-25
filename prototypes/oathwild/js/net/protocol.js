@@ -60,7 +60,7 @@ export const ACTS = {
   buy: [['npc', S, 64], ['item', S, 64]], sell: [['npc', S, 64], ['item', S, 64]], repair: [['npc', S, 64], ['item', S, 64]],
   horse: [['npc', S, 64]], respec: [['kind', S, 16]], enchant: [['item', S, 64], ['affix', S, 64]], disenchant: [['item', S, 64]],
   travel: [['shrine', S, 64]], home: [['shrine', S, 64]], respawn: [], train: [['npc', S, 64], ['cls', S, 32]],
-  rate: [['up', B], ['why', A, 6], ['text', S, 600]], chat: [['text', S, 200]],
+  chat: [['text', S, 200]],
 };
 
 const MSGS = {

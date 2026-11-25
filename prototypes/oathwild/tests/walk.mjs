@@ -47,7 +47,6 @@ export default {
       input: async (page, ctx) => { await click(page, '.ow-set [data-tab="graphics"]', ctx); await page.waitForTimeout(300); }, close: esc },
     { name: 'controls', open: async page => { await page.evaluate(() => window.app.openWindow('controls')); await page.waitForSelector('.ow-set [data-rebind]'); }, close: esc },
     win('report', '.ow-rep textarea'),
-    win('rate', '.ow-rate [data-up]', {}, async (page, ctx) => { await click(page, '.ow-rate [data-up="1"]', ctx); await page.waitForTimeout(300); }),
     { name: 'chars', open: async (page, ctx) => { await esc(page); await click(page, '[data-act="play"]', ctx); await screen(page, 'chars'); await page.waitForTimeout(1200); } },
     // the creator's four steps (owner 2026-11-24: class after the look on its own page with its tree; background and
     // attributes on their own pages). Step 1 Look: Body / Face / Hair.

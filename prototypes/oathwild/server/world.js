@@ -422,7 +422,6 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         if (r) { u.safeUntil = world.t + 5; P.teleport = true; say(P, `You wake at the shrine. It cost ${r.gold} gold and some wear on your gear.`, 'bad'); changed(P, { refresh: false }); }
         return;
       }
-      case 'rate': log('world.rate', { code: meta.code, char: c.name, up: !!m.up, why: (m.why || []).slice(0, 6), text: String(m.text || '').slice(0, 600) }); return say(P, 'Thank you!');
       case 'chat': { const text = String(m.text || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 200); if (text) broadcast({ t: 'say', text: `${c.name}: ${text}`, kind: 'chat' }); return; }
       default: return;
     }

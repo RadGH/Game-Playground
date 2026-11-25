@@ -342,6 +342,10 @@ export function createTerrain(map, { seed = map.seed } = {}) {
   function deckAt(x, z) {
     for (const b of bridges) {
       if (b.kind !== 'bridge') continue;
+      // the deck is the rectangle between its two ends — not a rounded cap past them, which stood a metre below the
+      // road climbing away from the bridge and made an invisible ledge (owner report #131, 2026-11-25)
+      const dx = b.b[0] - b.a[0], dz = b.b[1] - b.a[1], L2 = dx * dx + dz * dz || 1, t = ((x - b.a[0]) * dx + (z - b.a[1]) * dz) / L2;
+      if (t < 0 || t > 1) continue;
       if (segDist(x, z, b.a[0], b.a[1], b.b[0], b.b[1]).d <= b.width / 2) return b;
     }
     return null;
@@ -353,7 +357,7 @@ export function createTerrain(map, { seed = map.seed } = {}) {
   }
   function walkHeightAt(x, z) {
     const b = deckAt(x, z);
-    if (b) return { y: b.deck, on: 'deck', bridge: b.id };
+    if (b) { const g = heightAt(x, z); if (g < b.deck) return { y: b.deck, on: 'deck', bridge: b.id }; }   // (at the ends the road is the higher one: walk on it)
     const w = waterAt(x, z), g = heightAt(x, z);
     // deeper than wading: swimming — the body floats at the same height a wader at the deepest wade has, so walking
     // into a river and swimming on is one smooth slope (no ledge at the edge); the client sinks the drawn body more

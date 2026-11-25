@@ -20,8 +20,8 @@ const segD = (x, z, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, L2 = dx * d
 const roadDist = (rd, x, z) => { let best = Infinity; for (let q = 0; q < rd.pts.length - 1; q++) best = Math.min(best, segD(x, z, rd.pts[q], rd.pts[q + 1])); return best; };
 const lark = P.houses.filter(h => h.town === 'larkford');
 
-test('Larkford is a crowded town: 45+ houses, most of two or three storeys, shops, yards, lamps, villagers', () => {
-  assert.ok(lark.length >= 45, `${lark.length} houses`);
+test('Larkford is a full town with room to breathe: 38+ houses, most of two or three storeys, shops, yards, lamps, villagers', () => {
+  assert.ok(lark.length >= 38, `${lark.length} houses`);
   assert.ok(lark.filter(h => h.storeys >= 2).length / lark.length > 0.7, 'mostly two or three storeys');
   assert.ok(lark.some(h => h.shop), 'some shop fronts');
   assert.ok(P.yards.length >= 20 && P.fences.length >= 40, `${P.yards.length} yards, ${P.fences.length} fence runs`);
@@ -145,4 +145,18 @@ test('travellers walk the long roads out and back, every one with its own id', (
   assert.ok(tr.length >= 8, `${tr.length} travellers`);
   assert.equal(new Set(P.villagers.map(v => v.id)).size, P.villagers.length, 'ids are unique (one body each)');
   for (const v of tr) for (const p of v.route) assert.ok(T.roads.some(rd => roadDist(rd, p.x, p.z) <= rd.width / 2 + 0.1), `${v.id} leaves the road at ${p.x},${p.z}`);
+});
+
+test('room to breathe (owner 2026-11-25: "too crowded with incredibly narrow streets, and houses have no yards"; #125 farm in town)', () => {
+  // town lanes are 4.5 m or wider (alleys 3 m); houses stand a metre back from their street
+  for (const rd of T.roads) if (rd.town) assert.ok(rd.width >= (rd.class === 'trail' && /alley/.test(rd.id) ? 3 : 4), `${rd.id} is ${rd.width} m wide`);
+  // every house beyond the core has a yard behind it
+  for (const h of P.houses) {
+    const def = towns[h.town], R = def.radius, d = Math.hypot(h.at[0] - T.places[h.town].at[0], h.at[1] - T.places[h.town].at[1]);
+    if (d <= R * 0.45 || /^square/.test(h.street)) continue;
+    assert.ok(P.yards.some(y => y.house === h.id), `${h.id} (${Math.round(d)} m out) has no yard`);
+  }
+  // no house or yard on a farm field
+  for (const h of P.houses) for (const [x, z] of samples(houseBox(h), 1)) assert.ok(!T.fieldAt(x, z), `${h.id} stands in a field`);
+  for (const y of P.yards) for (const [x, z] of samples({ x: y.at[0], z: y.at[1], hw: y.w / 2 - 0.1, hd: y.d / 2, facing: y.facing }, 1)) assert.ok(!T.fieldAt(x, z), `a yard of ${y.house} is in a field`);
 });

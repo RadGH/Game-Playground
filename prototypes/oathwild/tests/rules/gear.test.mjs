@@ -15,12 +15,13 @@ import { createCharacter } from '../../js/rules/levels.js';
 import { suggestedSpread } from '../../js/rules/attributes.js';
 
 const plate = rng => rules.rpg.loot.generate('heavy_chest', 'normal', 'medium', { rng, ilvl: 5, level: 5 });
+const PLATE_STR = () => rules.data.proficiency.attrNeeds.armour.plate.base + Math.floor(5 / rules.data.proficiency.attrNeeds.perLevels);   // what a level-5 plate chest asks
 
 test('a mage cannot wear plate; the refusal names what is missing in numbers', () => {
   const mage = buildCharacter(rules, PLANS.mage, { seed: 2 });
   const r = canWear(rules, mage, plate(makeRng(1)), { slot: 'chest' });
   assert.equal(r.ok, false);
-  assert.match(r.why, /Plate armour needs training \(.*Plate Training.*of the Bulwark\) and 15 Strength \(you have \d+\)/);
+  assert.match(r.why, new RegExp(`Plate armour needs training \\(.*Plate Training.*of the Bulwark\\) and ${PLATE_STR()} Strength \\(you have \\d+\\)`));
 });
 
 test('an "of the Bulwark" enchantment grants plate training — on the item itself or worn elsewhere — but not the Strength', () => {
@@ -29,8 +30,8 @@ test('an "of the Bulwark" enchantment grants plate training — on the item itse
   let r = canWear(rules, mage, p, { slot: 'chest' });
   assert.equal(r.ok, false);
   assert.doesNotMatch(r.why, /training/);
-  assert.match(r.why, /15 Strength/);
-  mage.attributes.str = 15;
+  assert.match(r.why, new RegExp(`${PLATE_STR()} Strength`));
+  mage.attributes.str = PLATE_STR();
   r = canWear(rules, mage, p, { slot: 'chest' });
   assert.ok(r.ok, r.why);
   // a ring of the Bulwark lets a plain plate chest on
@@ -61,8 +62,9 @@ test('a paladin wears plate from Paladin 2 when Strength allows', () => {
 test('weapons: martial and two-handed Strength; bows need bow training', () => {
   const ch = createCharacter(rules, { attributes: suggestedSpread(rules, ['int', 'wis']), cls: 'mage' }, makeRng(7)).char;
   const sword = rules.rpg.loot.generate('sword2h', 'normal', 'medium', { rng: makeRng(8), ilvl: 3 });
-  assert.equal(itemNeeds(rules, sword).str, 13);
-  assert.match(canWear(rules, ch, sword, { slot: 'weapon' }).why, /Martial weapons needs training.*and 13 Strength/);
+  const A = rules.data.proficiency.attrNeeds, want = A.weapons.sword2h.base + Math.floor(sword.ilvl / A.perLevels);
+  assert.equal(itemNeeds(rules, sword).attr.value, want);
+  assert.match(canWear(rules, ch, sword, { slot: 'weapon' }).why, new RegExp(`Martial weapons needs training.*and ${want} Strength`));
   const bow = rules.rpg.loot.generate('bow', 'normal', 'medium', { rng: makeRng(9), ilvl: 3 });
   assert.match(canWear(rules, ch, bow, { slot: 'weapon' }).why, /Bows and crossbows/);
   const dagger = rules.rpg.loot.generate('dagger', 'normal', 'medium', { rng: makeRng(9), ilvl: 3 });
@@ -120,4 +122,28 @@ test('the horse: owned, standing still, and not in a fight', () => {
   assert.match(mountRefusal(rules, { owned: false }), /stable sells one/);
   assert.match(mountRefusal(rules, { owned: true, inCombatFor: 1 }), /middle of a fight/);
   assert.equal(mountRefusal(rules, { owned: true, inCombatFor: 60 }), null);
+});
+
+test('gear asks for attributes and training, hardly level (owner 2026-11-25)', async () => {
+  const { levelGate, attrHave } = await import('../../js/rules/proficiency.js');
+  const { attrTotals } = await import('../../js/rules/sheet.js');
+  const ring = rules.rpg.loot.generate(rules.data.lootTables.kinds.jewellery[0], 'magic', 'high', { rng: makeRng(3), ilvl: 9, level: 9 });
+  assert.equal(levelGate(rules, ring), 1, 'a magic item has no level gate');
+  const rare = rules.rpg.loot.generate(rules.data.lootTables.kinds.jewellery[0], 'rare', 'high', { rng: makeRng(4), ilvl: 9, level: 9 });
+  assert.equal(levelGate(rules, rare), 9 - rules.data.proficiency.attrNeeds.levelGate.rare, 'a rare one asks well below its item level');
+  // the knob is read: a higher base asks for more
+  const bow = rules.rpg.loot.generate('bow', 'normal', 'medium', { rng: makeRng(5), ilvl: 8 });
+  const before = itemNeeds(rules, bow).attr.value;
+  rules.data.proficiency.attrNeeds.weapons.bow.base += 3;
+  assert.equal(itemNeeds(rules, bow).attr.value, before + 3);
+  rules.data.proficiency.attrNeeds.weapons.bow.base -= 3;
+  // either attribute meets an either-or need: a Wisdom druid wears leather, a Charisma bard holds a sword
+  for (const p of ['druid', 'bard', 'warrior', 'mage', 'rogue']) {
+    const ch = buildCharacter(rules, PLANS[p], { seed: 3 });
+    for (const [slot, it] of Object.entries(ch.gear)) {
+      const f = rules.rpg.loot.generate(it.baseKey, 'magic', 'high', { rng: makeRng(1), ilvl: 10, level: 10 });
+      const n = itemNeeds(rules, f);
+      if (n?.attr) assert.ok(attrHave(n.attr, attrTotals(rules, ch)) >= n.attr.value, `${p} cannot meet ${n.attr.name} ${n.attr.value} for ${f.name}`);
+    }
+  }
 });

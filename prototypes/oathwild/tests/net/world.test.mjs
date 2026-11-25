@@ -40,7 +40,7 @@ test('moving: input moves the hero, the ack follows, and water stops it', async 
   assert.ok(env.W.terrain.walkable(u.x, u.z), `still on walkable ground (${u.x.toFixed(1)}, ${u.z.toFixed(1)})`);
 });
 
-test('sprint uses stamina and goes faster', async () => {
+test('no run button: an old client\'s run / block bits are ignored (same speed, no stamina spent)', async () => {
   const env = await setup();
   const a = await env.player('Cat');
   const u = meOf(env, a);
@@ -48,9 +48,10 @@ test('sprint uses stamina and goes faster', async () => {
   // (south, across the open square: Larkford's terraces stand north of the spawn since the town round)
   const z0 = u.z; env.run(1, () => a.send(input(++q, { mz: 1 }))); const walk = u.z - z0;
   const st0 = u.stamina; const z1 = u.z;
-  env.run(1, () => a.send(input(++q, { mz: 1, b: BTN.sprint }))); const run = u.z - z1;
-  assert.ok(run > walk * 1.2, `sprinting is faster (${walk.toFixed(2)} vs ${run.toFixed(2)})`);
-  assert.ok(u.stamina < st0, 'stamina spent');
+  env.run(1, () => a.send(input(++q, { mz: 1, b: 4 | 8 }))); const old = u.z - z1;   // bits 4 / 8 were block / sprint
+  assert.ok(Math.abs(old - walk) < 0.05, `same speed (${walk.toFixed(2)} vs ${old.toFixed(2)})`);
+  assert.ok(walk > 5.5, `walking is the faster base speed (${walk.toFixed(2)} m in a second)`);
+  assert.equal(u.stamina, st0, 'no stamina spent');
 });
 
 test('fighting: an attack aimed at a wolf hurts it; the kill leaves a corpse with MY loot; gold must be taken', async () => {

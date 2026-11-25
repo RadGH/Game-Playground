@@ -191,14 +191,17 @@ test('the same seed gives the same fight, event for event', () => {
   assert.equal(run(), run());
 });
 
-test('stamina: sprinting and dodging spend it; a dodge roll avoids a hit', () => {
+test('stamina: walking is free (no run any more), a dodge spends it and the roll avoids a hit', () => {
   const ch = buildCharacter(rules, PLANS.rogue.slice(0, 2), { seed: 91 });
   const world = createWorld(rules, { seed: 11 });
   const p = addPlayer(world, ch);
   const full = p.stamina;
-  step(world, 0.05, { [p.id]: { move: { x: 1, z: 0 }, sprint: true } });
-  assert.ok(p.stamina < full);
+  const x0 = p.x;
+  step(world, 0.05, { [p.id]: { move: { x: 1, z: 0 }, sprint: true } });      // an old client's sprint: ignored
+  assert.equal(p.stamina, full, 'no stamina spent walking');
+  assert.ok(Math.abs((p.x - x0) - p.sheet.moveSpeed * 0.05) < 1e-6, 'plain walking speed');
   step(world, 0.05, { [p.id]: { dodge: true, move: { x: 1, z: 0 } } });
+  assert.ok(p.stamina < full);
   const m = spawnMonster(world, 'vale_wolf', 2, [p.x, p.z + 1]);
   assert.equal(hit(world, m, p, { mult: 1, applies: [] }, { basic: true }), null, 'inside the roll');
 });

@@ -77,12 +77,12 @@ export function createAmbient(view, { T, trees = [], chimneys = [], quality = 'm
   scene.add(leafMesh); parts.push(leafMesh);
   const broad = trees.filter(tr => /oak|birch|willow|marsh|sapling/.test(tr.art) && !/spruce/.test(tr.art));
 
-  // ---- chimney smoke: 9 puffs per chimney, the nearest 14 chimneys
+  // ---- chimney smoke: 9 puffs per chimney, the nearest 14 chimneys (a warm mid grey: light grey vanished against the sky)
   const PUFFS = 9, NC = Math.min(14, chimneys.length);
   const smokeGeo = new THREE.PlaneGeometry(1, 1);
   const fade = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, NC * PUFFS)), 1); fade.setUsage(THREE.DynamicDrawUsage);
   smokeGeo.setAttribute('aFade', fade);
-  const smoke = NC ? new THREE.InstancedMesh(smokeGeo, billboardMaterial({ map: dotTexture(0.6), color: '#cfcac2', opacity: 0.34 }), NC * PUFFS) : null;
+  const smoke = NC ? new THREE.InstancedMesh(smokeGeo, billboardMaterial({ map: dotTexture(0.6), color: '#8c857e', opacity: 0.55 }), NC * PUFFS) : null;
   if (smoke) { smoke.instanceMatrix.setUsage(THREE.DynamicDrawUsage); smoke.frustumCulled = false; smoke.name = 'ambient smoke'; scene.add(smoke); parts.push(smoke); }
   let nearChim = [];
 
@@ -167,10 +167,10 @@ export function createAmbient(view, { T, trees = [], chimneys = [], quality = 'm
             const i = k * PUFFS + j;
             if (!c) { smoke.setMatrixAt(i, m4.makeScale(0, 0, 0)); fade.array[i] = 0; continue; }
             const life = ((t * 0.16 + j / PUFFS + hash(k, 7)) % 1);
-            const rise = life * 7, size = 0.6 + life * 2.4;
+            const rise = life * 8, size = 0.8 + life * 3.2;
             v.set(c.x + wind.x * life * 4 + Math.sin(life * 6 + j) * 0.25, c.y + 0.2 + rise, c.z + wind.y * life * 4 + Math.cos(life * 5 + j) * 0.25);
             smoke.setMatrixAt(i, m4.compose(v, q.identity(), s.setScalar(size)));
-            fade.array[i] = Math.sin(Math.PI * Math.min(1, life * 1.15)) * (1 - life * 0.4);
+            fade.array[i] = Math.min(1, life * 9) * Math.pow(1 - life, 1.3);   // there at once at the chimney top, thinning as it rises
           }
         }
         smoke.instanceMatrix.needsUpdate = true; fade.needsUpdate = true;

@@ -58,6 +58,31 @@ const GradeShader = {
     }`,
 };
 
+// God rays (High only): bright sky seen through gaps in the leaves is smeared outward from the sun's place on screen, so
+// the leaves themselves cut the rays (no extra scene pass). Fades out as you turn from the sun. Kept faint (rule 75).
+export const RAYS = { strength: 0.16, threshold: 0.85, decay: 0.955, density: 0.55 };
+const RaysShader = {
+  name: 'OwRays',
+  uniforms: { tDiffuse: { value: null }, uSun: { value: new THREE.Vector2(0.5, 0.5) }, uFace: { value: 0 }, uCol: { value: new THREE.Color('#ffd6a4') },
+    uStrength: { value: RAYS.strength }, uThresh: { value: RAYS.threshold }, uDecay: { value: RAYS.decay }, uDensity: { value: RAYS.density } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: /* glsl */`
+    uniform sampler2D tDiffuse; uniform vec2 uSun; uniform float uFace, uStrength, uThresh, uDecay, uDensity; uniform vec3 uCol; varying vec2 vUv;
+    void main(){
+      vec4 src = texture2D(tDiffuse, vUv);
+      if (uFace <= 0.001) { gl_FragColor = src; return; }
+      vec2 step = (vUv - uSun) * (uDensity / 32.0);
+      vec2 uv = vUv; float illum = 1.0, acc = 0.0;
+      for (int i = 0; i < 32; i++) {
+        uv -= step;
+        vec3 s = texture2D(tDiffuse, clamp(uv, 0.0, 1.0)).rgb;
+        acc += max(dot(s, vec3(0.3, 0.59, 0.11)) - uThresh, 0.0) * illum;
+        illum *= uDecay;
+      }
+      gl_FragColor = vec4(src.rgb + uCol * acc * (uStrength / 32.0) * 8.0 * uFace, src.a);
+    }`,
+};
+
 export function createPost(view, quality) {
   if (quality === 'low') return null;
   const { renderer, scene, camera } = view;
@@ -69,10 +94,12 @@ export function createPost(view, quality) {
   let gtao = null;
   if (high) {
     gtao = new GTAOPass(scene, camera, w, h);
-    gtao.blendIntensity = 0.55;
+    gtao.blendIntensity = 0.35;   // 0.55 left the shade under a wood near black
     gtao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.6, thickness: 1.2, scale: 1, samples: 12 });
     composer.addPass(gtao);
   }
+  const rays = high ? new ShaderPass(RaysShader) : null;
+  if (rays) composer.addPass(rays);
   const bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), BLOOM.strength, BLOOM.radius, BLOOM.threshold);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
@@ -80,7 +107,16 @@ export function createPost(view, quality) {
   composer.addPass(grade);
   if (!high) composer.addPass(new SMAAPass());
   const post = {
-    composer, bloom, grade: grade.uniforms, gtao,
+    composer, bloom, grade: grade.uniforms, gtao, rays,
+    /** Where the sun is on screen and how much we face it (rays only when it is ahead of us). */
+    sun(dir) {
+      if (!rays) return;
+      const p = new THREE.Vector3().copy(camera.position).addScaledVector(dir, 500).project(camera);
+      const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+      const facing = Math.max(0, fwd.dot(dir) - 0.35) / 0.65;
+      rays.uniforms.uSun.value.set(p.x * 0.5 + 0.5, p.y * 0.5 + 0.5);
+      rays.uniforms.uFace.value = p.z < 1 ? facing * facing : 0;
+    },
     render() { composer.render(); },
     setSize(W, H) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(W, H); bloom.resolution.set(W / 2, H / 2); grade.uniforms.uAspect.value = W / Math.max(1, H); gtao?.setSize(W * renderer.getPixelRatio(), H * renderer.getPixelRatio()); },
     dispose() { composer.dispose(); },

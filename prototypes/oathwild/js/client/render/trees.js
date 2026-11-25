@@ -63,10 +63,13 @@ async function materials(cheap) {
   };
 }
 
-const LOOKS = 2;                       // each species is built from two seeds, picked by spot, so a wood is not one tree
+// each species is built from two seeds, picked by spot, so a wood is not one tree; Low draws one (half the draw calls)
+const LOOKS_BY_Q = { low: 1, medium: 2, high: 2 };
+// shrub kinds differ only in size and tint: below High they share one group (draw calls on phones; environment round)
+const SHRUB_AS = { shrub_tall: 'shrub', shrub_dry: 'shrub', shrub_berry: 'shrub' };
 // trees are grouped in `cell`-metre blocks (bigger than the world's tiles: fewer, larger draws — a phone pays per draw)
 export async function createTrees({ trees = [], tileGroup, cell = 128, quality = 'medium' }) {
-  const cheap = quality === 'low';
+  const cheap = quality === 'low', LOOKS = LOOKS_BY_Q[quality] ?? 2;
   const lod = quality === 'high' ? 0 : quality === 'medium' ? 1 : 2;   // story-trees: 0 near-detail, 2 two cards a clump
   const mats = await materials(cheap);
   const built = new Map();             // `${species}#${look}` → { bark, foliage, height }
@@ -79,8 +82,9 @@ export async function createTrees({ trees = [], tileGroup, cell = 128, quality =
   for (const t of trees) {
     const sp = SPECIES[t.art];
     if (!sp || !STORY_TREES[sp.story]) continue;
+    const story = quality !== 'high' && SHRUB_AS[sp.story] ? SHRUB_AS[sp.story] : sp.story;
     const look = Math.floor(Math.abs(Math.sin(t.x * 12.9898 + t.z * 78.233) * 43758.5453) % 1 * LOOKS);
-    const k = `${Math.floor(t.x / cell)},${Math.floor(t.z / cell)}|${sp.story}|${look}|${sp.shadow === false ? 0 : 1}`;
+    const k = `${Math.floor(t.x / cell)},${Math.floor(t.z / cell)}|${story}|${look}|${sp.shadow === false ? 0 : 1}`;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(t);
   }

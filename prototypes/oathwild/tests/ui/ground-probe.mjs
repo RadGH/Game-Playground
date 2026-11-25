@@ -53,7 +53,7 @@ const stats = await page.evaluate(async () => {
   const vis = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
   app.view.scene.traverse(o => {
     if (!o.isMesh || !vis(o)) return;
-    const k = /^ground/.test(o.name) ? 'ground' : /^water/.test(o.name) ? 'water' : /^field/.test(o.name) ? 'fields' : /^grass/.test(o.name) ? 'grass' : /^road/.test(o.name) ? 'roads' : 'other';
+    const k = /^ground/.test(o.name) ? 'ground' : /^water/.test(o.name) ? 'water' : /^field/.test(o.name) ? 'fields' : /^grass/.test(o.name) ? 'grass' : /^road/.test(o.name) ? 'roads' : /^tree /.test(o.name) ? 'trees+plants' : /^scatter /.test(o.name) ? 'rocks+decor' : /^kit|^part|^shape/.test(o.name) ? 'kit' : /^ambient/.test(o.name) ? 'ambient' : 'other';
     const g = o.geometry, tris = (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : g.isInstancedBufferGeometry ? g.instanceCount : 1);
     by[k] = by[k] || { meshes: 0, triangles: 0 }; by[k].meshes++; by[k].triangles += Math.round(tris);
   });

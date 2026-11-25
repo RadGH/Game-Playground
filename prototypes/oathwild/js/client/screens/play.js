@@ -325,7 +325,7 @@ export async function show(app, { enter = null } = {}) {
 
   // ---------------------------------------------------------------- the HUD
   app.play = {
-    S, cam, slotDown, slotUp, cancelPlace, tapAt,
+    S, cam, slotDown, slotUp, cancelPlace, tapAt, ambient,
     /** Where a world point is on screen (css px) or null — tests and game-eye aim taps with it. */
     screenOf(x, z, h = 1) { return project(x, heightAt(x, z) + h, z); },
     get target() { return S.target; },

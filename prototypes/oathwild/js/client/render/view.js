@@ -24,7 +24,7 @@ export const SKY = {
 };
 
 /** Exposure and the image-based light's share (checked on screenshots: enough to round shapes, never milky). */
-export const TONE = ENV_OFF ? { exposure: 1.0, envLight: 0, hemi: 1.15, sun: 2.7 } : { exposure: 1.0, envLight: 0.3, hemi: 0.85, sun: 2.9 };
+export const TONE = ENV_OFF ? { exposure: 1.0, envLight: 0, hemi: 1.15, sun: 2.7 } : { exposure: 1.0, envLight: 0.3, hemi: 1.0, sun: 2.9 };
 
 export function createView(canvas, { quality = 'medium' } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
@@ -182,7 +182,7 @@ export function createView(canvas, { quality = 'medium' } = {}) {
         g.uGreen.value = L.lookGreenCalm; g.uSat.value = L.lookSaturation; g.uCon.value = L.lookContrast; g.uLift.value = L.lookLift; g.uVig.value = L.lookVignette;
       }
     },
-    render() { clock += 1 / 60; skyU.time.value = clock; ATMOS.tick(clock); view.applyLook(view.tuning); if (post) post.render(); else renderer.render(scene, camera); },
+    render() { clock += 1 / 60; skyU.time.value = clock; ATMOS.tick(clock); view.applyLook(view.tuning); if (post) { post.sun(sunDir); post.render(); } else renderer.render(scene, camera); },
   };
   if (ENV_OFF) ATMOS.set({ cloud: { strength: 0 }, mist: { density: 0 } });
   addEventListener('resize', () => view.resize());

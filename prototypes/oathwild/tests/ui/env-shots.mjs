@@ -9,6 +9,7 @@ import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const quality = arg('quality', 'high'), tag = arg('tag', 'env'), phone = process.argv.includes('--phone'), extra = arg('extra', '');
 const only = arg('only', '') ? arg('only').split(',') : null;
+const pitchOver = arg('pitch', null);   // one tilt for every view (e.g. -0.45 to look up at the sun)
 const out = new URL('../../../../test-results/oathwild-env/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await (await browser.newContext(phone ? { viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 720 } })).newPage();
@@ -50,7 +51,7 @@ for (const v of views) {
   if (only && !only.includes(v.id)) continue;
   await page.evaluate(([x, z]) => window.app.net.send({ t: 'devTp', x, z }), v.at);
   await page.waitForTimeout(4500);
-  await page.evaluate(([yaw, p]) => { const cam = window.app.play.cam; cam.setYaw(yaw); cam.setPitch(p); }, [v.yaw, v.pitch]);
+  await page.evaluate(([yaw, p]) => { const cam = window.app.play.cam; cam.setYaw(yaw); cam.setPitch(p); }, [v.yaw, pitchOver != null ? Number(pitchOver) : v.pitch]);
   await page.waitForTimeout(2200);
   const f = `${out}${tag}-${quality}${phone ? '-phone' : ''}-${v.id}.png`;
   await page.screenshot({ path: f, timeout: 240000 });

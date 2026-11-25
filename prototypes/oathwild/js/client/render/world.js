@@ -218,8 +218,13 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
   const bushes = (scattered.decor || []).filter(d => BUSH_AS[d.art]).map(d => ({ ...d, art: BUSH_AS[d.art], h: UNDERSTORY_SPECIES[BUSH_AS[d.art]].h * (d.scale || 1) }));
   const under = [...bushes, ...(scattered.understory || [])].filter((t, n) => (n % 100) / 100 < keepU);
   pending.push(createTrees({ trees: [...(scattered.trees || []).filter((t, n) => (n % 100) / 100 < Q[0]), ...under], tileGroup: quality === 'low' ? () => root : tileGroup, cell: TILE * (quality === 'low' ? 4 : 2), quality }).then(v => { treeView = v; }));
+  // every tree is solid on the server, so the ones the full renderer leaves out on lower settings are still drawn — as
+  // the cheap kit tree at their own height (owner report #132, 2026-11-25: "invisible collision here")
+  instance((scattered.trees || []).filter((t, n) => (n % 100) / 100 >= Q[0]).map(t => { const a = artById.get(t.art); const sz = a?.size || a?.placeholder?.size || [5, 9, 4]; return { ...t, scale: (t.h || sz[1]) / sz[1] }; }), () => true);
   // (Low: 512 m blocks hang on the root — a far tile's hiding must not take a block whose near edge is beside you)
-  instance((scattered.decor || []).filter(d => !BUSH_AS[d.art]), n => (n % 100) / 100 < Q[1]);
+  // (anything solid is always drawn: a rock you bump into is never thinned away)
+  const decorList = (scattered.decor || []).filter(d => !BUSH_AS[d.art]);
+  instance(decorList, n => decorList[n].solid || (n % 100) / 100 < Q[1]);
 
   // ---------------------------------------------------------------- per frame
   let wt = 0;

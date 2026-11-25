@@ -292,3 +292,6 @@ export async function createTownView({ T, plan, quality = 'medium', tileGroup, c
   }
   return { stats: { houses, chunks: chunks.size, triangles: Math.round(triangles), drawCalls }, leftovers, meshes, materials: mats };
 }
+
+// Shared with js/client/render/bridge-draw.js (bridge newels and lantern posts): the same piece loader and painted palette.
+export { piece as kenneyPiece, paletteImage as kenneyPaletteImage, paintPalette as kenneyPalette };

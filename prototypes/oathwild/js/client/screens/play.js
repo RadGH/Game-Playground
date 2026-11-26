@@ -66,7 +66,7 @@ export async function show(app, { enter = null } = {}) {
   });
   // how every spell and attack looks and moves (render/spell-look.js + render/moves.js; docs/CASE-PALADIN.md recipe)
   const moves = createMoves(actors);
-  const rowFor = (spell, who) => { try { return who === S.meId ? castRow(app.rules, app.me.char, spell) : spellRow(app.rules, spell, { rank: 1 }); } catch { try { return spellRow(app.rules, spell, { rank: 1 }); } catch { return null; } } };
+  const rowFor = (spell, who) => { try { return (who === S.meId && castRow(app.rules, app.me.char, spell)) || spellRow(app.rules, spell, { rank: 1 }); } catch { try { return spellRow(app.rules, spell, { rank: 1 }); } catch { return null; } } };
   const handsOf = id => { const b = actors.get(id)?.body?.bones; return b?.hand_l && b?.hand_r && actors.shown?.(id) !== false ? [b.hand_l, b.hand_r] : null; };
   const look = createSpellLook({ fx, actors, moves, heightAt, rowOf: rowFor, unitOf: id => S.units.get(id), handsOf, meId: () => S.meId, shakeOn: () => app.settings.shake !== false });
   app.look = look;

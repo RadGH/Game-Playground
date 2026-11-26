@@ -17,7 +17,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 const page = await (await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 720 } })).newPage();
 const errors = [];
 page.on('pageerror', e => { errors.push(e.message); console.log('page error', e.message); });
-await page.goto(`${base}/prototypes/oathwild/?quality=${phone ? 'low' : 'high'}`);
+await page.goto(`${base}/prototypes/oathwild/?quality=${arg('quality', 'low')}`);   // low: the software renderer can't draw High + a storm of spells inside the screenshot timeout (and phones get the same spell counts anyway)
 await page.waitForFunction(() => window.gameEye?.state().screen === 'title', null, { timeout: 120000 });
 await page.evaluate(async () => {
   const app = window.app;
@@ -31,6 +31,11 @@ await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 900
 await page.evaluate(() => window.app.net.send({ t: 'devTp', x: -330, z: -30 }));
 await page.waitForTimeout(6000);
 await page.evaluate(() => window.app.net.send({ t: 'devDummy', n: 6 }));
+// the software renderer draws ~1 frame a second and a screenshot takes seconds: run the spells' clock 8x slower so
+// each picture lands inside the effect it is meant to show (the spells' own timings, not the world's, are slowed)
+const SLOW = Number(arg('slow', 8));
+await page.evaluate(k => { window.__slow = k; }, SLOW);
+await page.evaluate(k => { const kit = window.app.fx.kit; const u = kit.update.bind(kit); kit.update = dt => u(dt / k); }, SLOW);
 await page.waitForTimeout(3000);
 const counts = [];
 for (const spell of SPELLS) {
@@ -53,22 +58,22 @@ for (const spell of SPELLS) {
     if (row.shape === 'bolt') {
       const b = { x: me.x + d[0], z: me.z + d[1] }; const hand = p.S ? null : null;
       const m = kit.missile([b.x, (window.app.ground.y(b.x, b.z)) + 1.4, b.z], null, spell, { track: o => o.set(b.x, window.app.ground.y(b.x, b.z) + 1.3, b.z), scale: 1.15 });
-      const tick = setInterval(() => { b.x += d[0] * 0.9; b.z += d[1] * 0.9; if (Math.hypot(b.x - f.x, b.z - f.z) < 1) { clearInterval(tick); m.stop(); look.burst({ t: 'burst', who: me.id, spell, at: [b.x, b.z], radius: row.explode?.radius || 4 }); hit(); } }, 45);
+      const tick = setInterval(() => { b.x += d[0] * 0.9; b.z += d[1] * 0.9; if (Math.hypot(b.x - f.x, b.z - f.z) < 1) { clearInterval(tick); m.stop(); look.burst({ t: 'burst', who: me.id, spell, at: [b.x, b.z], radius: row.explode?.radius || 4 }); hit(); } }, 45 * window.__slow);
     } else if (row.shape === 'leap') {
       look.leap({ t: 'leap', who: me.id, spell, from: [me.x, me.z], to: at, air: 0.45 });
-      setTimeout(() => { look.land({ t: 'land', who: me.id, spell, at, radius: row.radius }); hit(); }, 450);
-    } else setTimeout(hit, (row.delay || 0) * 1000 + 120);
+      setTimeout(() => { look.land({ t: 'land', who: me.id, spell, at, radius: row.radius }); hit(); }, 450 * window.__slow);
+    } else setTimeout(hit, ((row.delay || 0) * 1000 + 120) * window.__slow);
     return true;
   }, spell);
   if (!ok) { console.log(spell.padEnd(14), 'not in the rules'); continue; }
-  const times = spell === 'fireball' || spell === 'meteor' ? [250, 450, 700] : [120, 280, 650];
+  const times = (spell === 'fireball' || spell === 'meteor' ? [250, 450, 700] : [120, 280, 650]).map(t => t * SLOW);
   let t = 0;
-  for (let i = 0; i < times.length; i++) { await page.waitForTimeout(times[i] - t); t = times[i]; await page.screenshot({ path: `${out}${spell}-${i + 1}.png` }); }
+  for (let i = 0; i < times.length; i++) { await page.waitForTimeout(times[i] - t); t = times[i]; await page.screenshot({ path: `${out}${spell}-${i + 1}.png`, timeout: 180000 }); }
   await page.waitForTimeout(400);
   const s = await page.evaluate(() => ({ spawned: window.__spawned, ...window.app.fx.kit.stats() }));
   counts.push([spell, s.spawned, s.particles, s.draws, s.lightsOn]);
   console.log(spell.padEnd(14), `spawned ${s.spawned}  live ${s.particles}  draws ${s.draws}  lights ${s.lightsOn}/${s.lights}`);
-  await page.waitForTimeout(2200);
+  await page.waitForTimeout(2200 * SLOW);
 }
 console.log(errors.length ? `errors: ${errors.slice(0, 5).join(' | ')}` : 'no page errors');
 await browser.close();

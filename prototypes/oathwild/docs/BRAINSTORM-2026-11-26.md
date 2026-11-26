@@ -67,12 +67,16 @@ stands, and the calls Claude made that he can overrule. Status: **done** · **in
 9. **Specialty classes** (Duelist, Shadowdancer, Spellfletcher, Bladesworn, Wrathborn, Gravecutter) are KEPT — they
    are separate prestige classes from your 2026-11-23 ruling, not subclasses inside a class. **See question A.**
 
-## 7. Questions
+## 7. Answers (owner 2026-11-26)
 
-- **A. Specialty (prestige) classes** — keep the six (unlocked by requirements, 5 levels), or cut them along with
-  the paths? Recommendation: keep them; they are their own classes, not paths.
-- **B. 22 classes at once** — "focus on combat for now": polish the 8 base classes to a high bar first and leave the
-  14 unlockable ones on the new rules but lightly tuned, or all 22 equally now? Recommendation: base 8 first.
-- **C. Wand basics** are the only bullets besides the Fireball. Bows: should a Ranger's plain bow shot also be a
-  bullet (like a wand), with every Ranger ABILITY an area (Multi Shot cone, Volley circle, Piercing Shot line)?
-  Recommendation: yes.
+- **A. Specialty classes: keep them** (they are their own classes, rebuilt to the new tree rules).
+- **B. Base 8 first**: Warrior, Ranger, Rogue, Mage, Cleric, Druid, Bard, Shaman get the full balance run, effects
+  and animation check this round; the 14 unlockable classes follow the rules and pass the tests, polished next round.
+- **C. Bows and wands**: "Ranger can keep a basic projectile attack, but their spells should be more elaborate. Wands
+  should not all be projectile, see Thousandvale. I want those wands, some shoot multiple projectiles, some cone of
+  fire, etc. Basic projectile wands are still lame, make them all interesting or else they aren't worth using."
+  → The Ranger's basic bow shot stays one arrow; every Ranger ability is an area. Wands never roll the plain
+  single-bullet styles (True Bolt, Seeking Bolt, Heavy Bolt) any more: they roll Bursting Bolt, Fan of Three, Chain
+  Bolt, Cone, Beam, Ring, Lobbed Blast, Forking Bolt, Warding Bolt or Lingering Bolt; old saved plain wands change once
+  to one of those; the starting wand fans three bolts (`data/casters.json` noPlainBolts). Every wand style gets the
+  3× look.

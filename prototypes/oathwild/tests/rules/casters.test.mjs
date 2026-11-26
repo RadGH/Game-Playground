@@ -28,7 +28,9 @@ function caster(base, { style = null, spell = null, el = 'arcane', id = null } =
   it.attune = el;
   if (style) it.castStyle = style;
   if (spell) it.staffSpell = spell;
-  return finishCaster(rules, it);
+  finishCaster(rules, it);
+  if (style) it.castStyle = style;   // a style's own mechanics are still tested, even the plain ones no wand drops with now
+  return it;
 }
 
 /** A world with the hero at the origin holding `weapon` (and `off`), crits off, nothing can hurt them. */
@@ -96,16 +98,21 @@ test('every magic base comes out of the item maker with an element and a style (
   }
 });
 
-test('wand styles drop weighted like Thousandvale (all 13 seen; bolt the most common), the same id always gives the same style', () => {
+test('wand styles drop weighted like Thousandvale, minus the plain single bullets (owner 2026-11-26); the same id always gives the same style', () => {
   const count = {};
   const rng = makeRng(5);
   for (let i = 0; i < 1500; i++) { const it = rules.rpg.loot.generate('wand', 'normal', 'medium', { rng, ilvl: 2, level: 2 }); count[it.castStyle] = (count[it.castStyle] || 0) + 1; }
-  const wandStyles = Object.entries(rules.data.casterForms.styles).filter(([, s]) => !s.tome).map(([k]) => k);
-  assert.deepEqual(Object.keys(count).sort(), wandStyles.sort());
-  assert.equal(Object.entries(count).sort((a, b) => b[1] - a[1])[0][0], 'bolt');
+  const plain = rules.data.casters.noPlainBolts.plain;
+  const wandStyles = Object.entries(rules.data.casterForms.styles).filter(([k, s]) => !s.tome && !plain.includes(k)).map(([k]) => k);
+  assert.deepEqual(Object.keys(count).sort(), wandStyles.sort(), 'every interesting style drops; no True / Seeking / Heavy Bolt');
   const a = caster('wand', { id: 'same-id' }), b = { ...caster('wand', { id: 'other' }), id: 'same-id', castStyle: null, castElement: null, affixes: [] };
   finishCaster(rules, b);
   assert.equal(a.castStyle, b.castStyle);
+  // an old saved wand with a plain style changes once, to the same interesting one every time
+  const old = caster('wand', { id: 'old-wand' }); old.castStyle = 'bolt'; finishCaster(rules, old);
+  assert.ok(!plain.includes(old.castStyle));
+  const again = { ...old }; finishCaster(rules, again);
+  assert.equal(again.castStyle, old.castStyle);
 });
 
 test('a new hero\'s first staff casts the Lance (a readable ranged style), never a random one', () => {
@@ -117,6 +124,7 @@ test('a new hero\'s first staff casts the Lance (a readable ranged style), never
 
 test('an orb is an off-hand implement: it goes to the off hand and is refused in the main hand', () => {
   const ch = mage();
+  ch.nodes['mage/prof_orb'] = 1; ch.nodes['mage/prof_wand'] = 1;   // each implement is its own training (2026-11-26)
   ch.gear.weapon = caster('wand');
   const orb = caster('orb');
   assert.equal(slotFor(orb, ch), 'offhand');
@@ -160,17 +168,6 @@ test('every caster card has real numbers: no NaN, no long decimals, an attack li
 
 // ------------------------------------------------------------------ wand styles (one test each)
 
-test('bolt: one bolt, the first enemy it hits for the card\'s numbers, half that within its splash', () => {
-  const A = arena(caster('wand', { style: 'bolt' }));
-  const t = dummy(A.world, 0, 10), side = dummy(A.world, A.plan.splash - 0.4, 10.3), far = dummy(A.world, 0, A.plan.range + 4);
-  const ev = fire(A);
-  assert.equal(ev.find(e => e.t === 'projectile' && e.who === A.u.id).n, 1);
-  const h = hitsOn(ev, t);
-  assert.equal(h.length, 1);
-  assert.ok(inCard(h[0].amount, A.card.hit), `${h[0].amount} vs ${A.card.hit}`);
-  assert.ok(inCard(hitsOn(ev, side)[0]?.amount ?? -9, A.card.hit, 0.5), 'the splash is half');
-  assert.equal(hitsOn(ev, far).length, 0);
-});
 
 test('burst: the same bolt bursting wider (3.2 m)', () => {
   const A = arena(caster('wand', { style: 'burst' }));
@@ -207,27 +204,7 @@ test('chain: it jumps to 2 more enemies within 8 m, each 65% of the hit before',
   assert.match(A.card.lines.join(' '), /jumps up to 2 more times.*within 8 m, at 65%/);
 });
 
-test('seeking: it turns toward an enemy ahead that a straight bolt would miss', () => {
-  const S = arena(caster('wand', { style: 'seeking' }));
-  const t = dummy(S.world, 3.2, 9);                   // 20° off the aim
-  assert.equal(hitsOn(fire(S), t).length, 1, 'the seeking bolt finds it');
-  const P = arena(caster('wand', { style: 'bolt' }));
-  const t2 = dummy(P.world, 3.2, 9);
-  assert.equal(hitsOn(fire(P), t2).length, 0, 'a plain bolt flies past');
-  assert.match(S.card.lines.join(' '), /turns toward the nearest enemy ahead of it \(within 14 m\)/);
-});
 
-test('heavy: slow (the card\'s speed), shorter reach, hits harder', () => {
-  const A = arena(caster('wand', { style: 'heavy' }));
-  const P = arena(caster('wand', { style: 'bolt' }));
-  assert.ok(A.plan.speed < P.plan.speed && A.plan.range < P.plan.range && A.plan.mult > P.plan.mult);
-  const t = dummy(A.world, 0, 12);
-  const ev = fire(A, { seconds: 2 });
-  const h = hitsOn(ev, t)[0];
-  assert.ok(h);
-  assert.ok(Math.abs(h.time - (12 - 1.1) / A.plan.speed) < 0.15, `landed at ${h.at}s, card speed ${A.plan.speed}`);
-  assert.match(A.card.lines.join(' '), new RegExp(`flies ${A.plan.speed} m a second`));
-});
 
 test('cone: everything inside the card\'s angle and length, nothing outside', () => {
   const A = arena(caster('wand', { style: 'cone' }));
@@ -419,7 +396,7 @@ test('Echo (a tome in the off hand): every fourth basic attack repeats 0.25 s la
 
 test('Burst (an orb): a hit bursts 2.5 m round the first enemy struck for 35%', () => {
   const orb = caster('orb'); orb.focusRider = 'burst';
-  const A = arena(caster('wand', { style: 'bolt' }), { off: orb });
+  const A = arena(caster('wand', { style: 'ward' }), { off: orb });   // (ward: one bolt, a small splash)
   const t = dummy(A.world, 0, 8), near = dummy(A.world, 2.2, 9), far = dummy(A.world, 4, 9.5);
   const ev = fire(A);
   assert.equal(hitsOn(ev, t).length, 2, 'the bolt and the burst');
@@ -443,8 +420,8 @@ test('Ward (a focus): a hit adds a 2% shield; Siphon (an orb): a hit gives 2 man
   assert.ok(S.u.mp >= 2);
 });
 
-test('the item card names every wand style the sim can fight', () => {
-  for (const key of Object.keys(rules.data.casterForms.styles)) {
+test('the item card names every wand style the sim can fight (no plain single bullets — owner 2026-11-26)', () => {
+  for (const key of Object.keys(rules.data.casterForms.styles).filter(k => !rules.data.casters.noPlainBolts.plain.includes(k))) {
     const A = arena(caster(key.startsWith('tome') ? 'tome' : 'wand', { style: key }));
     assert.equal(A.plan.key, key);
     assert.ok(A.card.lines[0].startsWith(`Basic attack (${A.plan.name}):`));

@@ -7,10 +7,12 @@ export default {
   starter: ['staff', 'cloth_chest', 'cloth_legs'],
   spells: {
     fireball: {
-      // a lobbed ball: flies for `delay` seconds and EXPLODES where it lands (not a bullet)
-      name: 'Fireball', shape: 'ground', element: 'fire', mult: 1.7, range: 26, radius: 4, delay: 0.45, cooldown: 2.5, mp: 7,
+      // THE one exception to "no plain projectiles" (owner 2026-11-26): "massive, twice the size of your head, spinning
+      // with trailing embers falling and a huge explosion. Not just a dink on the enemies little toe." An aimed ball
+      // that bursts on the first enemy (or at the end of its range) and hits everything in `explode.radius`.
+      name: 'Fireball', shape: 'bolt', element: 'fire', mult: 1.8, range: 30, explode: { radius: 4 }, cooldown: 2.5, mp: 7,
       knock: { push: 2.5 }, statuses: [{ id: 'burn', seconds: 4 }],
-      ranks: ranks({ radius: 1 }, { knock: { push: 4, down: 1.2 } }),
+      ranks: ranks({ explode: { radius: 5 } }, { knock: { push: 4, down: 1.2 } }),
     },
     ice_spikes: {
       name: 'Ice Spikes', shape: 'beam', element: 'ice', mult: 1.5, range: 15, width: 2.6, cooldown: 3, mp: 6,
@@ -64,7 +66,7 @@ export default {
     rank('fireball', 2, 4), rank('ice_spikes', 2, 4), spell('blizzard', 4), passive('deep_mana', 'Deep Mana', 4, { maxMpPct: 40, mpRegen: 2 }),
     // level 5
     spell('lightning_strike', 5), rank('frost_nova', 2, 5), passive('lightning_study', 'Lightning Study', 5, { lightningPct: 25 }),
-    mod('big_bang', 'Big Fireball', 'fireball', 5, { mult: 1.25, add: { radius: 1.5 } }),
+    mod('big_bang', 'Big Fireball', 'fireball', 5, { mult: 1.25, add: { explode: { radius: 6.5 } } }),
     // level 6
     rank('arcane_blast', 2, 6), rank('blizzard', 2, 6), passive('spell_power', 'Spell Power', 6, { spellPct: 25 }),
     mod('frozen_ground', 'Frozen Ground', 'frost_nova', 6, { add: { place: { kind: 'zone', seconds: 6, radius: 7, every: 1, strike: { mult: 0.4 } } } }),

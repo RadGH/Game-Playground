@@ -113,7 +113,7 @@ function statusSentence(rules, id, over = {}, { power = 0, bonusSeconds = 0, str
 
 function shapePhrase(row) {
   switch (row.shape) {
-    case 'bolt': return `to the first enemy it hits, up to ${metres(row.range || 34)} away${row.splash ? `, and half that to everything within ${metres(row.splash)} of it` : ''}`;
+    case 'bolt': return row.explode ? `to everything within ${metres(row.explode.radius)} where it bursts — on the first enemy it hits, or ${metres(row.range || 34)} away` : `to the first enemy it hits, up to ${metres(row.range || 34)} away${row.splash ? `, and half that to everything within ${metres(row.splash)} of it` : ''}`;
     case 'ground': return `to everything within ${metres(row.radius || 3)} of a spot up to ${metres(row.range || 20)} away`;
     case 'melee': return `to everything in a ${deg(row.arc || 1.6)}° arc ${metres(row.reach || 3)} in front of you`;
     case 'around': return `to everything within ${metres(row.radius || 3)} of you`;
@@ -462,6 +462,7 @@ function changeLines(rules, node) {
   if (ch.mult) out.push(`${fmtSign(Math.round((ch.mult - 1) * 100))}% to its damage and healing`);
   for (const [k, v] of Object.entries(ch.add || {})) {
     if (k === 'radius') out.push(`${fmtSign(v)} m to its area`);
+    else if (k === 'explode') out.push(`explodes ${metres(v.radius)} wide`);
     else if (k === 'repeats') out.push(`${fmtSign(v)} more strikes`);
     else if (k === 'projectiles') out.push(`${fmtSign(v)} more bolts`);
     else if (k === 'count') out.push(`${fmtSign(v)} more companions`);

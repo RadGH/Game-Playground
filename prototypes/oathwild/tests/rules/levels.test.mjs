@@ -87,11 +87,11 @@ test('level-up options are all-or-nothing', () => {
   const ch = createCharacter(rules, { attributes: suggestedSpread(rules, ['str', 'con']), cls: 'warrior' }, makeRng(6)).char;
   addXp(rules, ch, 99999);
   const before = JSON.stringify(ch);
-  const r = levelUp(rules, ch, { cls: 'warrior', spend: ['warcry', 'groundbreaker'] });
+  const r = levelUp(rules, ch, { cls: 'warrior', spend: ['shield_bash', 'earthquake'] });
   assert.equal(r.ok, false);
-  assert.match(r.why, /Groundbreaker opens at Warrior level 10/);
+  assert.match(r.why, /Earthquake opens at Warrior level 10/);
   assert.equal(JSON.stringify(ch), before);
-  assert.ok(levelUp(rules, ch, { cls: 'warrior', spend: ['warcry'] }).ok);
+  assert.ok(levelUp(rules, ch, { cls: 'warrior', spend: ['shield_bash'] }).ok);
 });
 
 test('respec at a shrine: points are cheaper than classes and attributes; both refund properly', () => {

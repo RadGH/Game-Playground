@@ -16,7 +16,7 @@ export const SUPPORTED = Object.freeze(new Set([
   'cooldown', 'mp', 'status', 'statuses', 'statusMult', 'stack', 'repeats', 'repeatEvery', 'delay', 'knock', 'taunt',
   'onHit', 'heal', 'healPower', 'leech', 'allies', 'target', 'buffs', 'selfBuff', 'place', 'ricochet', 'projectiles',
   'spread', 'pierce', 'pet', 'count', 'summon', 'dash', 'pullIn', 'barrier', 'hpCost', 'form', 'revive', 'channel',
-  'execute', 'pen', 'critBonus', 'petPower', 'bonusSeconds', 'statusStrength',
+  'execute', 'pen', 'critBonus', 'petPower', 'bonusSeconds', 'statusStrength', 'explode',
 ]));
 /** Sub-fields kept inside the nested blocks (the rest is dropped the same way). */
 const SUB = {
@@ -31,6 +31,7 @@ const SUB = {
   revive: ['share'],
   channel: ['seconds', 'every'],
   execute: ['below', 'mult'],
+  explode: ['radius'],
   ricochet: ['bounces', 'range', 'keep'],
   selfBuff: ['name', 'seconds', 'damage', 'resist', 'haste', 'move', 'armor', 'dealLess', 'takeMore', 'healPerSecond'],
   form: ['id', 'name', 'group', 'toggle', 'seconds', 'body', 'stats', 'basic', 'pack'],

@@ -82,7 +82,8 @@ test('no small percentages: passives and talents give 20%+ (crit chance excepted
 test('no plain projectiles: every ability is an area (nova, cone, line, circle, leap, charge) — bolts only for aiming a heal', () => {
   for (const id of treeSpells()) {
     const row = spellRow(rules, id, { rank: 1 });
-    if (row.shape === 'bolt') assert.equal(row.target, 'ally', `${id} is a plain projectile`);
+    // the one exception (owner 2026-11-26): a projectile that EXPLODES (the Fireball) — never a plain bullet
+    if (row.shape === 'bolt') assert.ok(row.target === 'ally' || row.explode?.radius >= 3, `${id} is a plain projectile`);
   }
 });
 

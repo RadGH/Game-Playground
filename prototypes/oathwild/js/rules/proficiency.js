@@ -102,7 +102,7 @@ export function trainingText(rules, prof) {
   for (const [cls, def] of Object.entries(rules.data.classes.classes)) {
     if (def.round > 1) continue;
     const n = def.nodes.find(x => x.kind === 'prof' && x.grants.includes(prof));
-    if (n && ways.length < 2) ways.push(`the ${def.name}'s ${nodeName(rules, n)} training`);
+    if (n && ways.length < 2) ways.push(`the ${def.name}'s ${nodeName(rules, n)}`);
   }
   const t = Object.values(rules.data.talents.talents).find(x => x.grants?.prof?.includes(prof));
   if (t) ways.push(`the ${t.name} talent`);

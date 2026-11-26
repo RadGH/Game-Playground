@@ -1348,10 +1348,10 @@
   },
   "mage": {
    "name": "Mage",
-   "role": "Frost and arcane",
+   "role": "Fire, frost and lightning",
    "open": true,
    "round": 1,
-   "blurb": "Shards of ice and raw arcane force. Fragile, and terrifying from range.",
+   "blurb": "Fireballs that blow enemies off their feet, ice that bursts from the ground, lightning from the sky. Fragile, and devastating from range.",
    "sources": [
     "farhold:mage",
     "farhold:sorcerer"
@@ -1764,10 +1764,10 @@
   },
   "cleric": {
    "name": "Cleric",
-   "role": "Healer of the light and dusk",
+   "role": "Holy fighter-priest",
    "open": true,
    "round": 1,
-   "blurb": "Keeps the party standing, and burns what threatens it with light or shadow.",
+   "blurb": "A mace and the light: lances of sun, pillars that slam down from the sky, a holy blast that flattens what is round you. One heal, one revive.",
    "sources": [
     "farhold:cleric",
     "farhold:priest",

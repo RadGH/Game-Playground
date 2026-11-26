@@ -4,6 +4,8 @@
 import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
+  role: 'Fire, frost and lightning',
+  blurb: 'Fireballs that blow enemies off their feet, ice that bursts from the ground, lightning from the sky. Fragile, and devastating from range.',
   power: 0.7,   // balance factor on every damage number (lead pass 2026-11-26, tools/sim-fights.mjs)
   starter: ['staff', 'cloth_chest', 'cloth_legs'],
   spells: {

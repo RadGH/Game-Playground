@@ -229,7 +229,7 @@ Strikes from where you aren't looking, poison on every edge. *Requires:* open at
 | 10 | Assassinate *(leap)* | spell |  | capstone (pick one) |
 
 ### Mage — Base
-Shards of ice and raw arcane force. Fragile, and terrifying from range. *Requires:* open at creation. *Growth a level:* +5 health, +9 mana.
+Fireballs that blow enemies off their feet, ice that bursts from the ground, lightning from the sky. Fragile, and devastating from range. *Requires:* open at creation. *Growth a level:* +5 health, +9 mana.
 
 | Lv | Node | Kind | Needs | Choice |
 |---|---|---|---|---|
@@ -276,7 +276,7 @@ Shards of ice and raw arcane force. Fragile, and terrifying from range. *Require
 | 10 | Deep Freeze *(around)* | spell |  | capstone (pick one) |
 
 ### Cleric — Base
-Keeps the party standing, and burns what threatens it with light or shadow. *Requires:* open at creation. *Growth a level:* +8 health, +7 mana.
+A mace and the light: lances of sun, pillars that slam down from the sky, a holy blast that flattens what is round you. One heal, one revive. *Requires:* open at creation. *Growth a level:* +8 health, +7 mana.
 
 | Lv | Node | Kind | Needs | Choice |
 |---|---|---|---|---|

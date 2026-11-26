@@ -4,6 +4,8 @@
 import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
+  role: 'Holy fighter-priest',
+  blurb: 'A mace and the light: lances of sun, pillars that slam down from the sky, a holy blast that flattens what is round you. One heal, one revive.',
   power: 1.45,   // balance factor on every damage number (lead pass 2026-11-26, tools/sim-fights.mjs)
   starter: ['iron_mace', 'buckler', 'medium_chest', 'light_legs'],
   spells: {

@@ -295,7 +295,7 @@ test('Cleave hits everything in its radius, scales with crowd, costs mana and go
   assert.equal(events(s, 'reject')[0].reason, 'cooldown');
 });
 
-test('Breaching Shove: arc only, knocks back and stuns', () => {
+test('Shield Charge: arc only, knocks back and stuns', () => {
   const { s, h } = skillLab();
   const front = put(s, 'levy', 1, 0, 0, 62, { hp: 1e5, hpMax: 1e5, _spd: 0 });
   const behind = put(s, 'levy', 1, 0, 0, 58, { hp: 1e5, hpMax: 1e5 });
@@ -347,7 +347,7 @@ test('Iron Resolve cuts damage per nearby foe and fires a shockwave every 4th hi
   assert.ok(st.stacks >= 4);
 });
 
-test('Iron Gyre spins 5 times through timers, bleeds and pulls', () => {
+test('Whirlwind spins 5 times through timers, bleeds and pulls', () => {
   const { s, p } = skillLab(6);
   const u = put(s, 'iron_golem', 1, 0, 3.5, 60, { hp: 1e6, hpMax: 1e6 });
   s.drainEvents();

@@ -47,45 +47,52 @@ printed in game by the one tooltip model (`js/rules/describe.js`). Owner rulings
 - **Attribute point** at every even character level; **talent point** at levels 3, 6, 9 and for every 25 points in a
   use-skill.
 
-## Class trees (Titan Quest masteries + Pathfinder levels)
+## Class trees (rebuilt 2026-11-26 to the owner's rules)
 
-- Nodes open at class levels. Kinds: **spell** (3 ranks), **passive** (ranks, numbers per rank), **training**
-  (armour/weapons), **modifier** (changes how one of the class's spells works).
-- **Ranks**: rank 1 costs a point when the node opens; rank 2 needs 2 more class levels, rank 3 another 2. A rank
-  multiplies the spell's damage/healing/barrier/summon strength (×1.3 at rank 2, ×1.6 at rank 3; buffs grow half as
-  much) and its mana (×1.15, ×1.3); some ranks add an effect (Cleave rank 3 makes targets bleed; Frost Shard rank 3
-  chills; Aimed Shot rank 3 pierces two).
-- **Paths** at class level 3 (base and advanced classes): pick one; path nodes are only for that path. Changeable at
-  a shrine respec.
+Owner 2026-11-26: "more choices every tier … remove the subclasses … each icon is a single rank, multiple ranks appear
+in higher level as separate icons to unlock that require the predecessor … separate nodes for things like sword,
+mace, axe, 2h, wand proficiency … no small percentage in the skill tree except for crit chance … Fewer defensive
+abilities. Fewer heals. Focus on combat." The trees are written in `tools/trees/<class>.mjs` and built into
+`data/classes.json` + `data/spells.json` by `node tools/build-trees.mjs`; `tests/rules/trees.test.mjs` checks every
+rule below.
+
+- **One tree per class, no paths.** Every class level offers several choices (3–7). Each class level gives
+  2 points to spend in that class.
+- **One icon = one buy.** Node kinds: **spell**, **spell rank** ("Cleave II", "Cleave III" — its own icon deeper in
+  the tree that needs the rank before; rank II = +40% power, rank III = +80% plus an extra effect), **passive** (one
+  big number: +25% melee damage, +30% maximum health, +6% critical chance…), **training** (one weapon or armour kind),
+  **weapon mastery** (+25% damage with that kind; needs its training), **modifier** (changes how one spell works:
+  Wide Cleave also knocks down; Big Fireball hits a wider area).
+- **The starting kit is free**: level 1 gives the class's first spell and the training for the gear it starts in.
 - **Capstone** at the class's last level: two options, pick one.
-- **Depth pays**: a spell gets +5% per level of the class it came from (a level-10 Mage's Frost Shard is ×1.45).
+- **Depth pays**: a spell gets +5% per level of the class it came from.
+- **Abilities are areas**: novas around you, cones, lines, ground circles, leaps and charges. A Fireball flies and
+  explodes where it lands. Big ones knock enemies back and down (bosses resist most of it). Plain bolts exist only as
+  wand basics. At most one heal and one purely defensive spell per class.
 - **Specialty classes** (Duelist, Shadowdancer, Spellfletcher, Bladesworn, Wrathborn, Gravecutter): unlocked by
-  requirements (class levels, attributes, a use-skill, a talent, or a contract found in the world), 5 levels, a strong
-  signature ability at level 1 and a capstone at 5.
-- **No spreading guard** (owner). For information, the combat test prints how builds compare at level 10 against
-  three level-matched Thornmere monsters (latest run): Warrior 10 won in 10 s with 158/346 health left; Mage 10 won in
-  6.7 s untouched; a Paladin build won in 13.1 s (71/335); Warrior 5 / Cleric 5 won in 11.7 s with 3 health left;
-  Mage 6 / Rogue 4 won in 7.9 s untouched; Ranger 4 / Druid 3 / Shaman 3 lost; a five-class spread won in 12.6 s
-  (131/300). Spread builds work, deep ones are a little stronger — no rule forces it.
+  requirements, 5 levels, a capstone at 5.
+- **Old characters**: a hero saved on the old ranked trees is moved onto the new ones when they join a world —
+  nodes that no longer exist go, every node is one rank, paths are cleared, and the points come back to spend.
+- **No spreading guard** (owner): take as many classes as you like.
 
 ## Talents (`data/talents.json`)
 
-Four rows opening at levels 1, 4, 7, 10. Each talent has its own needs (attributes, a use-skill, other training,
-levels in two classes) and gives numbers or training: Weapon Focus, Spell Focus, Toughness, Leather / Mail / **Plate
-Training** (Plate needs Strength 15 and Mail first), Shield, Bow, Two-Weapon Fighting, Quiet Feet (Sneak 25),
-Honeyed Words (Speech 25), Runic Hand (Enchanting 50), the elemental Affinities, and four **cornerstones** at level
-10 (Juggernaut, Glass Cannon, Quicksilver, Lifebinder).
+Four rows opening at levels 1, 4, 7, 10; one point at levels 3, 6, 9 and for every 25 in a use-skill. Every talent
+is one rank with a big number (Weapon Focus +25% weapon damage, Toughness +25% health, the Affinities +30% to an
+element) or one training (Sword, Axe, Mace, Bow, Wand, Shield, Leather, Mail, Plate, Two-Handed, Two-Weapon
+Fighting). Four **cornerstones** at level 10: Juggernaut, Glass Cannon, Quicksilver, Berserker.
 
 ## Armour and weapons (`data/proficiency.json`)
 
-- Everyone can wear cloth and use simple weapons (dagger, mace, spear, staff, javelin). Leather, mail, plate,
-  shields, martial weapons, bows and arcane implements need **training** from a class node, a talent, or an
-  **enchantment** ("of the Bulwark" = plate training, "of the Hauberk" = mail…) on the item itself or anything else worn.
+- Everyone can wear cloth. **Every other armour kind and every weapon kind is its own training** (owner 2026-11-26):
+  leather, mail, plate, shields; daggers, swords, axes, maces and hammers, spears, staves, two-handed weapons, bows,
+  crossbows, wands, sceptres, orbs, tomes; dual wielding. Training comes from a class node, a talent, or an
+  **enchantment** ("of the Bulwark" = plate, "of the Hauberk" = mail, "of Swords" = swords…) on the item itself or
+  anything else worn.
 - Training is not Strength: mail needs 12, plate 15, the heaviest shields 14–15, two-handed heavy weapons 13 —
   whatever grants the training.
-- A refused item says exactly what is missing, e.g. *"Plate Armor: Plate armour needs training (the Warrior's Plate
-  Drill, the Paladin's Plate Training, the Plate Training talent or an item of the Bulwark) and 15 Strength (you
-  have 11)."*
+- A refused item says exactly what is missing, e.g. *"Greatsword: Two-handed weapons needs training (the Warrior's
+  Two-Handed Training, the Two-Handed Training talent) and 13 Strength (you have 11)."*
 - **Dual wielding**: Warrior, Ranger, Rogue, Wayfarer, Duelist, Shadowdancer, Gravecutter, Bladesworn, Wrathborn (or
   the Two-Weapon Fighting talent) may hold a second one-handed weapon; it strikes right after each main-hand swing
   for Farhold's off-hand share (60%) of its own damage.

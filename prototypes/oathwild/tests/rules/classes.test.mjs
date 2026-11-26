@@ -128,7 +128,7 @@ test('class points: earned per class level, spent only in that class; nodes need
   assert.ok(buyNode(rules, ch, 'warrior', 'shield_bash').ok);
   assert.ok(buyNode(rules, ch, 'warrior', 'shield_bash_2').ok);
   assert.equal(castRow(rules, ch, 'shield_bash').rank, 2, 'Shield Bash II raises the spell to rank 2');
-  assert.match(nodeRefusal(rules, ch, 'warrior', 'mastery_mace'), /needs Maces and hammers first/);
+  assert.match(nodeRefusal(rules, ch, 'warrior', 'mastery_mace'), /needs Mace Training first/);
   assert.ok(buyNode(rules, ch, 'warrior', 'wide_cleave').ok);
   assert.ok(castRow(rules, ch, 'cleave').mods.includes('Wide Cleave'));
   // capstones exclude each other

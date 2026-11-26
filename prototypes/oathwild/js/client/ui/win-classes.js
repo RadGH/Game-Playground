@@ -16,9 +16,13 @@ import { fmt } from '../../../../../shared/format.js';
 const KIND = { spell: 'Spell', passive: 'Passive', prof: 'Training', mod: 'Modifier' };
 const TIER = { base: 'Base classes', advanced: 'Advanced classes', specialty: 'Specialty classes' };
 
+const KINDS = ['dagger', 'sword', 'axe', 'mace', 'spear', 'staff', 'twohand', 'bow', 'crossbow', 'wand', 'scepter'];
 export function nodeIcon(node, cls, size = 40) {
   if (node.kind === 'spell') return spellIcon(node.spell, size, { cls });
-  return `<span class="cls-glyph is-${node.kind}">${glyph({ passive: 'star', prof: 'shield', mod: 'enchant' }[node.kind] || 'star', size * 0.6)}</span>`;
+  // a training shows its own weapon / armour; a weapon mastery shows that weapon on a passive medallion
+  const mastery = node.kind === 'passive' && KINDS.find(k => node.mods?.[`${k}Pct`]);
+  const id = node.kind === 'prof' ? (node.grants?.[0] === 'twohand' ? 'twohand' : node.grants?.[0]) : mastery || { passive: 'star', mod: 'enchant' }[node.kind] || 'star';
+  return `<span class="cls-glyph is-${node.kind}${mastery ? ' is-mastery' : ''}">${glyph(id, size * 0.6) || glyph('shield', size * 0.6)}</span>`;
 }
 
 export function open(app, opts = {}) {

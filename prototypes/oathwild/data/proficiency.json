@@ -364,5 +364,26 @@
    "weight": 3
   }
  ],
- "strengthNote": "An affix grants the training, never the Strength: plate of the Bulwark still needs 15 Strength."
+ "strengthNote": "An affix grants the training, never the Strength: plate of the Bulwark still needs 15 Strength.",
+ "nodeNames": {
+  "_doc": "A training node's name in a class tree (js/rules/classes.js nodeName).",
+  "leather": "Leather Armour",
+  "mail": "Mail Armour",
+  "plate": "Plate Armour",
+  "shield": "Shield Training",
+  "dagger": "Dagger Training",
+  "sword": "Sword Training",
+  "axe": "Axe Training",
+  "mace": "Mace Training",
+  "spear": "Spear Training",
+  "staff": "Staff Training",
+  "twohand": "Two-Handed Training",
+  "bow": "Bow Training",
+  "crossbow": "Crossbow Training",
+  "wand": "Wand Training",
+  "scepter": "Sceptre Training",
+  "orb": "Orb Training",
+  "tome": "Tome Training",
+  "dualWield": "Dual Wielding"
+ }
 }

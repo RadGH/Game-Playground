@@ -227,7 +227,7 @@ export function nodeName(rules, node) {
   if (!node) return '';
   if (node.name) return node.name;
   if (node.kind === 'spell') return (rules.spells[node.spell]?.base.name || node.spell) + rankSuffix(node.rank || 1);
-  if (node.kind === 'prof') return rules.data.proficiency.names[node.grants?.[0]] || node.id;
+  if (node.kind === 'prof') return rules.data.proficiency.nodeNames?.[node.grants?.[0]] || rules.data.proficiency.names[node.grants?.[0]] || node.id;
   return node.id;
 }
 

@@ -35,10 +35,21 @@ await page.mouse.down(); await page.waitForTimeout(120); await page.mouse.up();
 await page.evaluate(() => window.app.net.send({ t: 'devDummy', n: 5 }));
 await page.waitForTimeout(5000);           // the wolf bodies load
 await page.screenshot({ path: `${out}0-before.png` });
-await page.evaluate(() => window.app.net.send({ t: 'devKnock', push: 4, down: 3 }));
+const foes = () => page.evaluate(() => window.app.play.unitsState().filter(u => u.hostile).map(u => `${u.x.toFixed(1)},${u.z.toFixed(1)}`).join(' '));
+console.log('before:', await foes());
+// a long knockdown (8 s), so the slow software browser has time to look while they lie there
+const t0 = Date.now();
+// (the software browser takes seconds per screenshot: the page itself records the deepest tip of every body each frame)
+await page.evaluate(() => { window.__tilt = {}; const f = () => { for (const [id, a] of window.app.actors.actors) { const t = Math.hypot(a.root.rotation.x, a.root.rotation.z); if (t > (window.__tilt[id] || 0)) window.__tilt[id] = t; } requestAnimationFrame(f); }; f(); });
+await page.evaluate(() => window.app.net.send({ t: 'devKnock', push: 4, down: 8 }));
 await page.waitForTimeout(330); await page.screenshot({ path: `${out}1-thrown.png` });
-await page.waitForTimeout(1200); await page.screenshot({ path: `${out}2-knocked-down.png` });
-await page.waitForTimeout(3000); await page.screenshot({ path: `${out}3-up-again.png` });
+await page.waitForTimeout(700);
+// every thrown wolf is drawn tipped flat (the whole model, ~85 degrees) while it lies there
+const tilts = await page.evaluate(() => window.app.play.unitsState().filter(u => u.hostile).map(u => Math.round((window.__tilt[u.id] || 0) * 180 / Math.PI)));
+console.log(`deepest tilt in degrees (${((Date.now() - t0) / 1000).toFixed(1)} s after the knock):`, tilts.join(' '));
+await page.screenshot({ path: `${out}2-knocked-down.png` });
+console.log('after:', await foes());
+await page.waitForTimeout(9000); await page.screenshot({ path: `${out}3-up-again.png` });
 // a roll
 await page.keyboard.press('Space'); await page.waitForTimeout(150); await page.screenshot({ path: `${out}4-roll.png` });
 await page.waitForTimeout(800);
@@ -46,4 +57,4 @@ const ev = await page.evaluate(() => window.__ev || []);
 console.log('events:', ev.map(e => e.t).join(' '));
 console.log('errors:', errors.length ? errors : 'none');
 await browser.close();
-if (!ev.some(e => e.t === 'knock') || errors.length) process.exit(1);
+if (!ev.some(e => e.t === 'knock') || errors.length || !tilts.some(t => t > 60)) process.exit(1);

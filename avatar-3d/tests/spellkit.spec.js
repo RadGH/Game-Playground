@@ -1,6 +1,6 @@
 // Spell Kit (avatar-3d/spellkit): the Spell Lab loads clean, a 10-caster spell storm stays inside the particle budget
 // and compiles NO new shader programs after warm() (shader-recompile rule: lessons-from-games 29), the phone quality
-// halves the budget and drops lights, dispose() leaves nothing behind, and the page fits a phone.
+// draws the SAME counts with smaller pools and 2 lights (Oathwild 2026-11-26: phones are not cut), dispose() leaves nothing behind, and the page fits a phone.
 // The software renderer is slow, so the storm is stepped by hand at 60 steps a second: we measure counts, not fps.
 import { test, expect } from '@playwright/test';
 
@@ -25,15 +25,17 @@ async function storm(page, seconds) {
   return page.evaluate(async (seconds) => {
     const L = window.__lab; L.manual(true);
     let done = false; L.storm(seconds, 10).then(() => { done = true; });
-    const worst = { particles: 0, draws: 0, effects: 0, refused: 0 };
+    const worst = { particles: 0, draws: 0, effects: 0, refused: 0, updateMs: 0 };
     for (let i = 0; i < seconds * 4 + 40 && !done; i++) {
       L.advance(0.25);
+      // CPU cost of one kit frame at this load (the software renderer makes GPU timings meaningless here)
+      const t0 = performance.now(); for (let k = 0; k < 5; k++) L.kit.update(0); worst.updateMs = Math.max(worst.updateMs, (performance.now() - t0) / 5);
       const s = L.kit.stats();
       worst.particles = Math.max(worst.particles, s.particles); worst.draws = Math.max(worst.draws, s.draws);
       worst.effects = Math.max(worst.effects, s.effects); worst.refused = s.refused;
       await new Promise(r => setTimeout(r, 0));
     }
-    L.advance(8);   // let the last effects finish (scorch marks stay 6 s)
+    L.advance(14);  // let the last effects finish (since the 3x round, cracks and scorch marks stay up to 12 s)
     return { ...worst, done, budget: L.kit.Q.budget, after: L.kit.stats() };
   }, seconds);
 }
@@ -61,24 +63,24 @@ test('10 casters x a mixed spell storm for 10 s: inside the budget, no new shade
   expect(compiled, `${compiled} shader programs compiled during the storm`).toBe(0);
   expect(r.particles).toBeGreaterThan(400);                 // it really was a storm
   expect(r.particles).toBeLessThanOrEqual(r.budget);
-  expect(r.draws).toBeLessThan(180);
+  expect(r.draws).toBeLessThan(260);
   expect(r.after.effects).toBe(0);                          // everything ended
   expect(r.after.stolen, "pooled objects had to be taken from running effects").toBeLessThan(5);
   expect(r.after.particles).toBe(0);
   expect(errors).toEqual([]);
 });
 
-test('phone quality: half the particles, no lights, still no new programs', async ({ page }) => {
+test('phone quality: same counts, smaller pools, 2 lights, still no new programs', async ({ page }) => {
   test.setTimeout(300000);
   const errors = await open(page, '&quality=low');
   const k = await page.evaluate(() => ({ budget: window.__lab.kit.Q.budget, lights: window.__lab.kit.lights.items.length }));
-  expect(k).toEqual({ budget: 3000, lights: 0 });
+  expect(k).toEqual({ budget: 6000, lights: 2 });
   await page.evaluate(() => { window.__lab.manual(true); window.__lab.advance(0.1); });
   const before = await page.evaluate(() => window.__links);
   const r = await storm(page, 5);
   console.log('storm low:', JSON.stringify(r));
   expect(await page.evaluate(() => window.__links) - before).toBe(0);
-  expect(r.particles).toBeLessThanOrEqual(3000);
+  expect(r.particles).toBeLessThanOrEqual(6000);
   expect(errors).toEqual([]);
 });
 

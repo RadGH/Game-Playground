@@ -8,6 +8,8 @@ import { createWorldView } from '../render/world.js';
 import { createActors } from '../render/actors.js';
 import { createFx } from '../render/fx.js';
 import { createCasterFx } from '../render/caster-fx.js';
+import { createSpellLook } from '../render/spell-look.js';
+import { createMoves } from '../render/moves.js';
 import { attackPlan } from '../../rules/casters.js';
 import { createCamera } from '../play/camera.js';
 import { createPredictor } from '../play/predict.js';
@@ -16,7 +18,7 @@ import { createTouch } from '../play/touch.js';
 import { createVillagers } from '../play/villagers.js';
 import { createInput } from '../input/input.js';
 import { castRow } from '../../rules/classes.js';
-import { targetKind } from '../../rules/spells.js';
+import { targetKind, spellRow } from '../../rules/spells.js';
 import { npcAt, npcPresent, liveObjects, questStatus, npcCall } from '../../world/quests.js';
 import { STEP, BTN, UF, packButtons } from '../../net/protocol.js';
 import { windowsOpen, closeAll, findWin } from '../ui/kit.js';
@@ -62,6 +64,20 @@ export async function show(app, { enter = null } = {}) {
     },
     bodyOf: id => actors.get(id)?.root || null,
   });
+  // how every spell and attack looks and moves (render/spell-look.js + render/moves.js; docs/CASE-PALADIN.md recipe)
+  const moves = createMoves(actors);
+  const rowFor = (spell, who) => { try { return who === S.meId ? castRow(app.rules, app.me.char, spell) : spellRow(app.rules, spell, { rank: 1 }); } catch { try { return spellRow(app.rules, spell, { rank: 1 }); } catch { return null; } } };
+  const handsOf = id => { const b = actors.get(id)?.body?.bones; return b?.hand_l && b?.hand_r && actors.shown?.(id) !== false ? [b.hand_l, b.hand_r] : null; };
+  const look = createSpellLook({ fx, actors, moves, heightAt, rowOf: rowFor, unitOf: id => S.units.get(id), handsOf, meId: () => S.meId, shakeOn: () => app.settings.shake !== false });
+  app.look = look;
+  /** the hand of whoever stands where a bolt starts (the bolt is drawn from it) */
+  const handNear = (x, z) => {
+    let best = null, bd = 2.2;
+    for (const u of S.units.values()) { const d = Math.hypot(u.x - x, u.z - z); if (d < bd) { bd = d; best = u; } }
+    const h = best && handsOf(best.id)?.[1];
+    if (!h) return null;
+    h.getWorldPosition(handV); return [handV.x, handV.y, handV.z];
+  };
   const canvas = view.renderer.domElement;
   canvas.style.visibility = 'visible';
   if (!app.input) {
@@ -82,7 +98,7 @@ export async function show(app, { enter = null } = {}) {
   let clockOff = null, lastAck = 0;
   let acc = 0, lastT = performance.now(), raf = 0, alive = true;
   let sneakOn = false, aim = null, aimFx = null, windFx = null, placeSlot = null, pending = null, channelSlot = null, mountPress = false, dodgePress = false, powerPress = false, respawnPress = false;
-  let lastAttackAt = -9, lastCastAt = -9, softTarget = null;
+  let lastAttackAt = -9, lastCastAt = -9, softTarget = null, attackWas = false;
   const meUnit = () => S.units.get(S.meId);
 
   function unitFrom(info) {
@@ -117,13 +133,14 @@ export async function show(app, { enter = null } = {}) {
     for (const id of m.gone || []) { if (!S.units.has(id)) continue; S.units.delete(id); actors.drop(id, { corpse: dying.has(id) }); dying.delete(id); }
     if (m.au) { for (const [id, list] of Object.entries(m.au)) if (id !== 'b') S.auras.set(id, list); S.barrier = m.au.b || 0; }
     if (m.cd) S.cooldowns = m.cd;
-    if (m.pj) fx.bolts(m.pj, spell => elementOf(spell));
+    if (m.pj) fx.bolts(m.pj, spell => elementOf(spell), { handNear, rowOf: spell => rowFor(spell, null) });
     if (m.lb) S.lootBoxes = m.lb.map(([id, x, z, kind, name]) => ({ id, x, z, kind, name }));
     S.downLeft = m.dn?.left ?? S.downLeft;
     S.revive = m.rv || null;
     for (const e of m.ev || []) onEvent(e);
   };
   const dying = new Set();
+  const later = (s, f) => (s > 0.01 ? setTimeout(f, s * 1000) : f());
   const elementOf = spell => { try { return spell ? castRow(app.rules, app.me.char, spell)?.element || app.rules.spells?.[spell]?.element : null; } catch { return app.rules.spells?.[spell]?.element || null; } };
   const posOf = id => { const u = S.units.get(id); return u ? [u.x, u.y, u.z] : null; };
   /** Seconds until a server event's moment is drawn (others are drawn interpDelay behind the server's clock). */
@@ -167,7 +184,8 @@ export async function show(app, { enter = null } = {}) {
         // every hit lands with weight: pushed back and puffed for a moment (heavier on a crit or a big share of health)
         if (from) actors.get(e.to)?.flinch(from.x, from.z, !!e.crit || e.amount >= (S.units.get(e.to)?.mh || 1e9) * 0.18);
         if (from && !e.spell && !e.vis && performance.now() / 1000 - (from.swungAt || 0) > 0.35) { from.swungAt = performance.now() / 1000; from.actedAt = from.swungAt; actors.get(e.from)?.act('attack'); }
-        if (p && e.spell) fx.impact(p.map((v, i) => (i === 1 ? v + 1.1 : v)), e.spell, e.element, 1);
+        const lk = look.hit(e) || { scale: 1 };
+        if (p && e.spell) { const at = p.map((v, i) => (i === 1 ? v + 1.1 : v)); fx.impact(at, e.spell, e.element, 1.2, lk); fx.noteHit(at, e.spell); }
         else if (p && e.vis) fx.impact(p.map((v, i) => (i === 1 ? v + 1.1 : v)), fx.kit ? fx.kit.visualFor(null, { kind: 'bolt', element: e.element }) : null, e.element, 0.7);   // a magic weapon's hit lands in its element
         if (e.from === me || e.to === me) app.sfx(e.crit ? 'melee.crit' : e.spell || e.vis ? `spell.${e.element === 'ice' ? 'ice' : e.element || 'physical'}.impact` : 'melee.hit');
         if (e.from === me && S.units.get(e.to)?.hostile) softTarget = { id: e.to, until: performance.now() + 6000 };
@@ -178,7 +196,7 @@ export async function show(app, { enter = null } = {}) {
       case 'barrier': { const p = posOf(e.who); if (p) app.play.hud.number(p[0], p[1], p[2], `+${fmt(e.amount)} shield`, 'heal'); if (e.ward) cfx.ward(e); break; }
       case 'attack': {      // a wand / tome / staff / sceptre's basic attack in its own style (js/rules/caster-attack.js)
         const u = S.units.get(e.who);
-        if (u && e.shape !== 'pool' && e.shape !== 'burst') { u.actedAt = u.swungAt = performance.now() / 1000; actors.get(e.who)?.act(e.shape === 'melee' ? 'attack' : 'cast'); }
+        look.attack(e);                  // its own clip: a point-and-fire, a sceptre's swing, a placed style's push down
         cfx.attack(e);
         if (e.who === me && e.shape !== 'bolt' && e.shape !== 'pool' && e.shape !== 'burst') app.sfx(e.shape === 'melee' ? 'melee.swing' : 'cast.start');
         break;
@@ -187,10 +205,7 @@ export async function show(app, { enter = null } = {}) {
       case 'rider': if (e.who === me && e.rider === 'siphon' && e.amt > 0) { const p = posOf(e.who); if (p) app.play.hud.number(p[0], p[1], p[2], `+${fmt(e.amt)} mana`, 'heal'); } break;
       case 'miss': { const p = posOf(e.to || e.who); if (p && (e.who === me || e.to === me)) app.play.hud.number(p[0], p[1], p[2], e.dodged ? 'Dodged' : e.evade ? 'Evaded' : 'Miss', 'miss'); if (e.who && !e.to) { const u = S.units.get(e.who); if (u && performance.now() / 1000 - (u.swungAt || 0) > 0.35) { u.swungAt = u.actedAt = performance.now() / 1000; actors.get(e.who)?.act('attack'); } } if (e.who === me) app.sfx('melee.swing'); break; }
       case 'cast': {
-        const u = S.units.get(e.who); if (u) { u.actedAt = performance.now() / 1000; actors.get(e.who)?.act('cast'); }
-        const el = elementOf(e.spell);
-        if (e.kind === 'ground' && e.at) fx.impact([e.at[0], heightAt(e.at[0], e.at[1]) + 0.3, e.at[1]], e.spell, el, 2.5);
-        else if (e.kind === 'self' && u) fx.impact([u.x, u.y + 1, u.z], e.spell, el, 1.6);
+        look.cast(e);                    // body, wind-up, release and the spell at its true shape and size
         if (e.who === me) { lastCastAt = performance.now() / 1000; app.sfx('cast.start'); }
         break;
       }
@@ -204,12 +219,13 @@ export async function show(app, { enter = null } = {}) {
       case 'skill': if (e.who === me) app.toast(`${app.rules.data.skillsUse.skills[e.skill]?.name || 'Skill'} is now ${fmt(e.to)}`, 'good'); break;
       case 'dodge': if (e.who !== me) actors.get(e.who)?.roll(e.seconds || 0.3); break;   // my own roll starts when I press (step)
       // combat motion (js/rules/combat.js knockUnit / startRush / monster wind-ups): drawn on the server's clock
-      case 'knock': actors.get(e.who)?.knock(e, drawDelay(e)); if (e.down > 0 && posOf(e.who)) app.sfx('melee.crit'); break;
-      case 'leap': if (e.who !== me) actors.get(e.who)?.leap({ air: e.air, len: Math.hypot(e.to[0] - e.from[0], e.to[1] - e.from[1]), delay: drawDelay(e) }); break;
-      case 'rush': if (e.who !== me) actors.get(e.who)?.lunge({ seconds: e.seconds, delay: drawDelay(e) }); break;
-      case 'land': { const y = heightAt(e.at[0], e.at[1]); fx.impact([e.at[0], y + 0.3, e.at[1]], e.spell, elementOf(e.spell) || 'physical', Math.max(1, (e.radius || 3) / 2.5)); if (e.who === me) app.sfx('melee.crit'); break; }
-      case 'burst': { const y = heightAt(e.at[0], e.at[1]); fx.impact([e.at[0], y + 0.6, e.at[1]], e.spell, elementOf(e.spell) || 'fire', Math.max(1.5, (e.radius || 3) / 2)); if (e.who === me) app.sfx('melee.crit'); break; }   // an exploding ball (the fireball) bursts
+      // (bodies: actors.js; the dust, shockwaves and blasts: render/spell-look.js, on the same clock)
+      case 'knock': actors.get(e.who)?.knock(e, drawDelay(e)); later(drawDelay(e), () => look.knock(e)); if (e.down > 0 && posOf(e.who)) app.sfx('melee.crit'); break;
+      case 'leap': if (e.who !== me) actors.get(e.who)?.leap({ air: e.air, len: Math.hypot(e.to[0] - e.from[0], e.to[1] - e.from[1]), delay: drawDelay(e) }); later(e.who === me ? 0 : drawDelay(e), () => look.leap(e)); break;
+      case 'rush': if (e.who !== me) actors.get(e.who)?.lunge({ seconds: e.seconds, delay: drawDelay(e) }); later(e.who === me ? 0 : drawDelay(e), () => look.rush(e)); break;
+      case 'land': later(e.who === me ? 0 : drawDelay(e), () => look.land(e)); if (e.who === me) app.sfx('melee.crit'); break;
       case 'windup': tell(e); break;
+      case 'burst': { later(drawDelay(e), () => look.burst(e)); if (e.who === me || Math.hypot((posOf(me)?.[0] ?? 1e9) - e.at[0], (posOf(me)?.[2] ?? 1e9) - e.at[1]) < 25) app.sfx('melee.crit'); break; }   // an exploding ball (the fireball) bursts
       case 'windupEnd': endTell(e.who); break;
       case 'mount': { const a = actors.get(e.who); if (a) actors.setMounted(a, !!e.on); if (e.who === me && e.thrown) app.toast('Thrown from your horse.', 'bad'); break; }
       case 'leash': { const p = posOf(e.who); if (p) app.play.hud.number(p[0], p[1], p[2], 'Evade', 'miss'); break; }
@@ -244,7 +260,7 @@ export async function show(app, { enter = null } = {}) {
     if (!spell || meUnit()?.downed) return;
     const row = rowOf(spell); if (!row) return;
     const kind = targetKind(row);
-    if (row.channel) { pending = { slot, held: true }; channelSlot = slot; return; }
+    if (row.channel) { pending = { slot, held: true }; channelSlot = slot; predictCast(slot); return; }
     const aimed = AIMED.has(kind) || (kind === 'self' && (row.radius || 0) >= 3 && row.mult);
     if (aimed && src === 'touch' && kind === 'ground') { placeSlot = slot; app.play.touch?.placing(`Tap the ground to place ${row.name}`); startAim(slot, row, kind); return; }
     if (aimed && !app.settings.quickCast && src !== 'touch') { startAim(slot, row, kind); return; }
@@ -269,6 +285,15 @@ export async function show(app, { enter = null } = {}) {
   function cast(slot) {
     const at = aim ? [aim.point.x, aim.point.y, aim.point.z] : null;
     pending = { slot, at, held: false };
+    predictCast(slot);
+  }
+  /** The key press shows at once (client prediction, CASE-PALADIN §4 phase 0): the body moves and the hands light up
+   *  when the spell is ready and paid for; the server's 'cast' then adds the impacts without moving the body again. */
+  function predictCast(slot) {
+    const spell = slotSpell(slot), me = meUnit(), row = spell && rowOf(spell);
+    if (!row || !me || me.downed || (S.cooldowns[spell] || 0) > 0.2 || me.mp < (row.mp || 0)) return;
+    lastCastAt = performance.now() / 1000;
+    look.press(spell, row);
   }
   function cancelPlace() { placeSlot = null; stopAim(); app.play.touch?.placing(null); }
   function tapAt(x, y) {
@@ -409,6 +434,8 @@ export async function show(app, { enter = null } = {}) {
     const auras = S.auras.get(S.meId) || [];
     const held = auras.some(a => ['root', 'sleep', 'stagger', 'knockdown', 'stasis', 'transmuted'].includes(a.id));
     const attack = (input.held('attack') || input.take('attackTap')) && !S.aimingSlot && placeSlot == null;
+    if ((attack || power) && !attackWas && !me.downed) look.pressAttack(attackStyle());     // the first swing starts on the press, not a round trip later
+    attackWas = !!(attack || power);
     pred.step({ x: dx, z: dz }, {
       canMove: !me.downed && !held, speed: app.me?.speed || 5, sneak: sneakOn, dodge, stamina: me.st,
       mounted: !!(me.fl & UF.mounted), facingDir: aim?.dir || f,
@@ -429,6 +456,13 @@ export async function show(app, { enter = null } = {}) {
     if (attack || power) lastAttackAt = performance.now() / 1000;
   }
   const round = v => Math.round(v * 100) / 100;
+  /** my basic attack's body move: a magic weapon points and fires (a sceptre swings), a bow shoots, the rest swing */
+  function attackStyle() {
+    const p = myPlan();
+    if (p) return p.shape === 'melee' ? 'swing' : LANDS.has(p.shape) || p.shape === 'pool' ? 'ground' : 'wand';
+    const w = app.me?.char?.gear?.weapon;
+    return /bow|crossbow|sling/.test(`${w?.subtype || ''} ${w?.baseKey || ''} ${w?.weaponCategory || ''}`) ? 'shoot' : 'swing';
+  }
 
   // ---------------------------------------------------------------- leaps and charges, predicted
   // A leap / charge cast in this step moves me along the same steps the server will (js/rules/combat.js startRush,
@@ -456,7 +490,6 @@ export async function show(app, { enter = null } = {}) {
     if (row.shape === 'leap') actors.get(S.meId)?.leap({ air: secs, me: true, len });
     else actors.get(S.meId)?.lunge({ seconds: secs, me: true });
   }
-
 
   // ---------------------------------------------------------------- the magic weapon's attack (lobs and placed styles)
   const LANDS = new Set(['lob', 'ground']);
@@ -516,8 +549,8 @@ export async function show(app, { enter = null } = {}) {
       if (S.aimingSlot === i - 1 && !held && placeSlot == null) slotUp(i - 1);
     }
     if (input.held('freeMouse') && input.locked) input.unlock();
-    const look = input.takeLook();
-    if (look.dx || look.dy) cam.look(look.dx, look.dy, { pad: input.device === 'pad' });
+    const lookIn = input.takeLook();      // (not `look`: that name is the spell-look below — shadowing it broke the frame)
+    if (lookIn.dx || lookIn.dy) cam.look(lookIn.dx, lookIn.dy, { pad: input.device === 'pad' });
     const wh = input.takeWheel(); if (wh) cam.zoom(wh);
     // fixed steps
     acc += dt;
@@ -635,8 +668,12 @@ export async function show(app, { enter = null } = {}) {
       cam.update(dt, { x: me.x, y, z: me.z });
       view.follow(me.x, y, me.z);
     }
-    actors.update(dt);
-    fx.update(dt);
+    // a hit-stop holds the world (bodies, spells) for a few hundredths of a second on your own big hits
+    const wdt = look.update(dt);
+    actors.update(wdt);
+    moves.update(wdt);
+    if (fx.kit) { fx.kit.shakeOn = app.settings.shake !== false; view.shakeOffset = fx.kit.shakeOffset; }
+    fx.update(wdt);
     app.worldView.update(dt, { x: pred.state.x, z: pred.state.z });
     ambient.update(dt, { x: pred.state.x, z: pred.state.z });
     // an automatic graphics pick that runs slow steps down once (from 8 s in, over 6 s: under ~24 frames a second)

@@ -150,3 +150,43 @@ a shield bash, a ground slam, a kneeling prayer. These need new clips (or hand-k
 - Wand/staff attacks with style `pool` or `burst` → **no clip at all** (`:150`).
 - `revived` / `respawned` → no getting-up clip (`render/actors.js:119` just clears the death pose).
 - Buff auras landing (`aura` events), barriers, summons → no reaction on the receiving body.
+
+---
+
+## 6. Recipe status (2026-11-26, the "TRIPLE the graphics" round)
+
+| Recipe phase | Status | Where |
+|---|---|---|
+| 0. Body on the key press | done — clip + procedural move per kind (swing, overhead, slam, spin, bash, roar, ground push, wand point-and-fire); predicted on the press (`predictCast`, `pressAttack`), the server's cast doesn't replay it; leaps and charges use actors.js leap()/lunge() (combat agent) | `render/moves.js`, `render/spell-look.js` `moveStyle`, `screens/play.js` |
+| 1. Wind-up ≥ 0.25 s | done for every cast, touch too (0.22-0.3 s, then the release) — except leaps/charges (their take-off dust instead) | `spell-look.js` `windup()` |
+| 2. Release | done — every visual has a release (flash, motes, camera-facing ring, a bloom of runes round the caster) | `tools/triple-visuals.mjs` `releaseFor` |
+| 3. Travel | done — bolts start at the hand and ride the server's bolt (`kit.missile({ track })`), stop where it ends, fizzle on a miss; every line spell draws a beam/wave; ground spells with a delay fly in (sky or lob) on that delay; missile bodies ≥ ~1 m with a halo | `render/fx.js`, `spell-look.js` `draw()` |
+| 4. Impact over the true shape | done — `kit.spread`: 5-7 arc points at the real reach, 12 ring points on the real radius, 6-10 line points to the real end, a filled disc for ground spells, + the `area` layer at R (rune 2.2 R, rising rings, rim motes, skidding shards, school mark) | `avatar-3d/spellkit/js/spellkit.js` `spread`/`shapePoints`/`swing` |
+| 5. Linger | done — linger phases got a 2.1 R glyph + a counter-turning one + rising motes; impacts leave scorch / frost / cracks 5-9 s | data |
+| 6. Target reaction | done — actors.js `flinch()` (push 0.28 m / heavy 0.45, puff 12-16%) on every hit; the element burst at the chest (55% size for area spells: the area is the show) | combat agent's actors.js + `spell-look.js` `hit()` |
+| 7. Shake + hit-stop | done — wired to the camera (`view.shakeOffset`), obeys Settings → Camera shake (`kit.shakeOn`); hit-stop 55 ms / 90 crit / 70 for a burst on your own big hits | `view.js`, `spell-look.js` |
+| 8. Light & colour | done — phones keep 2 pooled lights; particle/glow cores ×1.8 at the centre (cross the bloom cut); `accent` colour per school used by sparks, rims and shards | `spellkit.js` `QUALITY`/`ACCENT`, `shaders.js` |
+| Phones | done — no halving; budget 6,000 (desktop 9,000) as the global cap with the pressure slow-down | `particles.js` |
+| Fireball (owner ruling) | done — a straight projectile: 0.55 m spinning core + flame shell + halo, falling embers, smoke; the 'burst' event (or the bolt's end) draws the blast at `explode.radius` | `fireball` visual, `spell-look.js` `burst()`, `fx.js` `settleEnds` |
+| Wands | done — every style gets a muzzle at the hand and impacts over its shape (cone arc, beam line, nova/burst ring, lob/pool disc), chain/fork crackle, fan's three-way flash, sceptre crescent | `render/caster-fx.js` |
+| Not done | a second "signature" instanced-sprite layer like TV's sig-fx (per-class Codex shapes); new hand-keyed clips (two-handed overhead, bow draw, kneel) — procedural moves stand in | — |
+
+### Measured pieces per cast (particles spawned + pooled objects, one target, the game's own code path on the Spell Lab kit)
+4 s window per cast; "before" = the old play.js / fx.js calls replayed on the same kit, "after" = render/spell-look.js +
+fx.js driven by the same events (scratch harness, Spell Lab page, swiftshader). Lights counted apart.
+
+| Cast | Before desktop | Before phone | After desktop | After phone | x (phone) |
+|---|---|---|---|---|---|
+| Cleave (4.2 m, 3.6 rad) | 68 | 36 | 632 | 632 | 17x |
+| Sunlance (22 m line) | 41 mouse / 19 touch | 20 / 10 | 597 | 597 | 30-60x |
+| Frost bolt (wand basic; old Frost Shard spell) | 150 | 77 | 254 | 254 | 3.3x |
+| Fire: Firebolt before -> Fireball after (bolt + 4 m burst) | 361 | 182 | 1,684 | 1,683 | 9x |
+| Meteor (8 m, ground impact) | 246 | 128 | 1,760 | 1,760 | 14x |
+| Ground Slam (7 m nova) | — | — | 1,262 | 1,262 | new |
+| Ice Spikes (15 m line) | — | — | 586 | 586 | new |
+
+Storm (avatar-3d/tests/spellkit.spec.js, 10 casters x 10 s of mixed visuals): before peak 1,429 particles / 71 draws
+(phone 502 / 58); after peak 6,084 of 9,000 / 182 draws / 156 effects, kit update ~1.0 ms CPU a frame (phone quality
+4,982 of 6,000, 163 draws, 136 births refused at the cap, 0.7 ms) — no shader programs compiled mid-storm, nothing left
+after. The software renderer can't time a GPU: **real-phone frame time is not measured yet** (the draw count and
+additive overdraw of 10 simultaneous casters are the risk; one caster is ~20-40 draws).

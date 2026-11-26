@@ -3,6 +3,7 @@
 import { spell, rank, prof, mastery, passive, capstone, ranks } from './_dsl.mjs';
 
 export default {
+  mpScale: 0.5,   // a melee hybrid has little mana: its abilities cost half (lead pass 2026-11-26)
   spells: {
     venom_slash: {
       name: 'Venom Slash', shape: 'melee', element: 'poison', powerFrom: 'weapon', mult: 1.5, reach: 4, arc: 2, cooldown: 3, mp: 4,

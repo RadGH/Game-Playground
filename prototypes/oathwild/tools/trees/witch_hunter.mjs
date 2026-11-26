@@ -4,6 +4,7 @@
 import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
+  mpScale: 0.5,   // a melee hybrid has little mana: its abilities cost half (lead pass 2026-11-26)
   spells: {
     scatter_shot: {
       name: 'Scatter Shot', shape: 'melee', element: 'physical', powerFrom: 'weapon', mult: 1.4, reach: 14, arc: 1, cooldown: 3, mp: 4,

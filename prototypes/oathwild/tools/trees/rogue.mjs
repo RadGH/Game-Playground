@@ -4,6 +4,7 @@
 import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
+  power: 1.5,   // balance factor on every damage number (lead pass 2026-11-26, tools/sim-fights.mjs)
   starter: ['dagger', 'dagger', 'light_chest', 'light_legs', 'light_boots'],
   dualWield: true,
   spells: {

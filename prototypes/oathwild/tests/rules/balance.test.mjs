@@ -1,4 +1,4 @@
-// The balance GOAL (data/combat.json `_goal`; lessons rule 78; owner 2026-11-26: "I can barely fight 1v1 and it's obvious
+// The balance GOAL (data/combat.json `_goal`; lessons rule 81; owner 2026-11-26: "I can barely fight 1v1 and it's obvious
 // you haven't balanced yet"). Pins the goal, not numbers: the class trees and spells change, the goal does not.
 // The full table: node prototypes/oathwild/tools/sim-fights.mjs (every base class, levels 1/3/5/10, 1-3 monsters).
 import { test } from 'node:test';

@@ -18,6 +18,7 @@ function hold(env, c, base, style, el) {
   const it = env.rules.rpg.loot.generate(base, 'magic', 'high', { rng: makeRng(3), ilvl: 2, level: 2, raw: true });
   it.attune = el; it.castStyle = style;
   finishCaster(env.rules, it);
+  it.castStyle = style;
   P.char.gear.weapon = it; delete P.char.gear.offhand;
   refreshPlayer(R.world, u.id);
   return { R, P, u, it };
@@ -34,7 +35,7 @@ function target(R, u, dz = -8) {
 test('a wand\'s bolt: the attack event, its projectile (with the wand\'s look) and the hit (with its element) reach the client', async () => {
   const env = await setup();
   const a = await env.player('Wen', { cls: 'mage' });
-  const { R, u } = hold(env, a, 'wand', 'heavy', 'fire');
+  const { R, u } = hold(env, a, 'wand', 'burst', 'fire');   // (plain bolt styles no longer drop — owner 2026-11-26)
   const wolf = target(R, u);
   a.clear();
   let q = 0;
@@ -43,12 +44,12 @@ test('a wand\'s bolt: the attack event, its projectile (with the wand\'s look) a
   const ev = snaps.flatMap(s => s.ev || []);
   const atk = ev.find(e => e.t === 'attack' && e.who === u.id);
   assert.ok(atk, 'the attack event reached me');
-  assert.equal(atk.look, 'heavy'); assert.equal(atk.el, 'fire'); assert.equal(atk.shape, 'bolt');
+  assert.equal(atk.look, 'burst'); assert.equal(atk.el, 'fire'); assert.equal(atk.shape, 'bolt');
   const pj = snaps.flatMap(s => s.pj || []);
-  assert.ok(pj.some(p => p[6] === 'w:fire:heavy'), 'the bolt is drawn as a heavy fire bolt');
+  assert.ok(pj.some(p => p[6] === 'w:fire:burst'), 'the bolt is drawn as a bursting fire bolt');
   const hit = ev.find(e => e.t === 'hit' && e.to === wolf.id);
   assert.ok(hit, 'the hit reached me');
-  assert.equal(hit.element, 'fire'); assert.equal(hit.vis, 'w:fire:heavy');
+  assert.equal(hit.element, 'fire'); assert.equal(hit.vis, 'w:fire:burst');
   assert.ok(ev.some(e => e.t === 'aura' && e.who === wolf.id && e.id === 'burn'), 'it leaves Burning, as the card says');
 });
 

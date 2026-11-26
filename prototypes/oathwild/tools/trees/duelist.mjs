@@ -3,6 +3,7 @@
 import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
+  mpScale: 0.5,   // a melee hybrid has little mana: its abilities cost half (lead pass 2026-11-26)
   spells: {
     flurry: {
       name: 'Flurry', shape: 'melee', element: 'physical', mult: 0.6, reach: 4, arc: 1.6, repeats: 3, repeatEvery: 0.15, cooldown: 3, mp: 4,

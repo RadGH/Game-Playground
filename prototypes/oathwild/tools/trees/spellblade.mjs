@@ -4,6 +4,8 @@
 import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
+  mpScale: 0.5,   // a melee hybrid has little mana: its abilities cost half (lead pass 2026-11-26)
+  power: 1.35,   // balance factor on every damage number (lead pass 2026-11-26, tests/rules/combat.test.mjs level-10 fights)
   role: 'Magic on steel',
   spells: {
     arcane_slash: {

@@ -4,6 +4,7 @@
 import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
+  power: 1.3,   // balance factor on every damage number (lead pass 2026-11-26, tools/sim-fights.mjs)
   role: 'Shapeshifter and storm',
   blurb: 'Becomes the wolf, the bear or the mountain cat, calls wolves to the fight, and throws thorns and tornadoes.',
   starter: ['quarterstaff', 'light_chest', 'light_legs'],

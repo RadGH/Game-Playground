@@ -2,7 +2,7 @@
  "_doc": "Oathwild classes = MASTERIES. BUILT by tools/build-trees.mjs from tools/trees/<class>.mjs (edit those, then run it) — the tree rules (owner 2026-11-26) are at the top of tools/trees/_dsl.mjs: no paths or subclasses, several choices at every class level, every node ONE rank (a spell's rank II / III is its own node that `needs` the rank before), one training node per weapon and armour kind, big passives only (no small percentages except critical chance), few defensive abilities and heals, every ability an area (nova, cone, line, ground circle, leap, charge) — no plain projectiles except wand basics, plain common names. Every character level-up picks a class (js/rules/levels.js); a class level gives its growth and `rules.pointsPerLevel` points to spend in that class. Node kinds: spell (rank 1, or `rank` 2/3 on a rank node), passive (`mods`, js/rules/sheet.js vocabulary), prof (`grants`: one training, js/rules/proficiency.js), mod (`on` = a spell node of this class; `change` = { mult, add, set }). `needs`: node ids owned first. `free`: comes with the class level. `choice`: nodes sharing it exclude each other (capstones). Spells learned from a class get +`classPowerPerLevel` per class level above 1 of that class. `tier`: base (open at creation), advanced (unlocked, 10 levels) or specialty (prestige: unlocked by requirements, 5 levels). `round: 2` = written but not offered yet.",
  "rules": {
   "pointsPerLevel": 2,
-  "classPowerPerLevel": 0.05,
+  "classPowerPerLevel": 0.02,
   "capstoneLevel": 10,
   "maxClassLevel": 10,
   "specialtyMaxLevel": 5,

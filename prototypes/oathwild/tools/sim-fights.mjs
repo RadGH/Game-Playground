@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Oathwild — the 1v1 / 1v2 / 1v3 balance sim (lessons rule 77: an action game is balanced per class BEFORE it ships).
+// Oathwild — the 1v1 / 1v2 / 1v3 balance sim (lessons rule 81: an action game is balanced per class BEFORE it ships).
 //
 //   node prototypes/oathwild/tools/sim-fights.mjs                 every base class at levels 1, 3, 5, 10 vs 1, 2, 3
 //                                                                 same-level monsters of every kind in the level's region

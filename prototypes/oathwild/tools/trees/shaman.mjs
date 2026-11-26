@@ -4,6 +4,7 @@
 import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
+  power: 1.2,   // balance factor on every damage number (lead pass 2026-11-26, tools/sim-fights.mjs)
   role: 'Spirits and storm',
   blurb: 'A hammer that cracks with lightning, thunder that throws crowds off their feet, lava underfoot and a spirit bear.',
   starter: ['hammer', 'buckler', 'light_chest', 'light_legs'],

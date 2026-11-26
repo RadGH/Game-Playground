@@ -135,7 +135,7 @@ export function spawnMonster(world, monsterId, level, at, { rank = 'normal', cam
   const R = rank === 'boss' ? 'champion' : rank;   // a camp boss uses the champion numbers, plus its own row
   const e = rules.rpg.makeEnemy(def, level, world.rng, { rank: R });
   const id = newId(world, side === 'monsters' ? 'm' : 'c');
-  const bossK = rank === 'boss' ? 1.5 : 1;
+  const bossK = rank === 'boss' ? (CF(rules).monsterScale.bossHp ?? 1.5) : 1;
   const u = Object.assign(e, {
     id, kind: side === 'monsters' ? 'monster' : 'pet', side, rank, defId: monsterId, art: def.art,
     x: at[0], z: at[1], home: { x: (home || at)[0], z: (home || at)[1] }, facing: 0, alive: true,
@@ -145,7 +145,7 @@ export function spawnMonster(world, monsterId, level, at, { rank = 'normal', cam
   const MS = CF(rules).monsterScale;
   u.maxHp = u.hp = Math.round(u.hp * bossK * (side === 'monsters' ? MS.hp : power));
   if (side !== 'monsters') u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * power)));
-  else u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * MS.dmg * (rank === 'boss' ? 1.2 : 1))));
+  else u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * MS.dmg * (rank === 'boss' ? (MS.bossDmg ?? 1) : 1))));
   u.aggroRange = def.aggroRange ?? CF(rules).monsters.noticeDefault;
   // temperament (owner 2026-11-25, "where are all the wild life?"): hostile hunts you; defensive never starts a fight
   // but answers a blow (cattle, boars); skittish never fights and runs from a hero who comes close (deer, raccoons)

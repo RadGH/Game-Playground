@@ -32,7 +32,23 @@ for (const f of files) {
   def.nodes = t.nodes;
   delete def.paths;
   for (const k of ['starter', 'blurb', 'role', 'dualWield', 'growth']) if (t[k] !== undefined) def[k] = t[k];
-  for (const [id, row] of Object.entries(t.spells || {})) {
+  // `power` on a tree file: the class's balance factor (tools/sim-fights.mjs), baked into every damage number of its
+  // spells here so data/spells.json holds the final numbers the tooltips print
+  const P = t.power || 1, MPK = t.mpScale || 1;
+  const scale = row => {
+    const r = structuredClone(row);
+    // `mpScale`: mana costs for a class with little mana (the melee hybrids) — a level-10 Paladin had 78 mana and
+    // emptied it in one round of its abilities (2026-11-26)
+    if (MPK !== 1 && r.mp) r.mp = Math.max(1, Math.round(r.mp * MPK));
+    if (P === 1) return r;
+    const k = v => Math.round(v * P * 100) / 100;
+    if (typeof r.mult === 'number') r.mult = k(r.mult);
+    if (r.place?.strike?.mult) r.place.strike.mult = k(r.place.strike.mult);
+    if (r.form?.basic?.mult) r.form.basic.mult = k(r.form.basic.mult);
+    return r;
+  };
+  for (const [id, row0] of Object.entries(t.spells || {})) {
+    const row = scale(row0);
     if (treeSpells[id]) throw new Error(`spell "${id}" is written by two tree files (${treeSpells[id].cls} and ${cls})`);
     treeSpells[id] = { cls, row };
   }

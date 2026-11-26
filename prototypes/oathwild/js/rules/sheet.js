@@ -160,7 +160,7 @@ export function sheetOf(rules, char, { form = null } = {}) {
   const physK = 1 + m('physicalPct') / 100;
   // the mastery of the weapon in the main hand ("Sword Mastery: +25% damage with swords")
   const wKind = weapon ? rules.data.proficiency.weapons.bySubtype[weapon.subtype] : null;
-  const kindK = 1 + (wKind ? m(`${wKind}Pct`) : 0) / 100;
+  const kindK = (1 + (wKind ? m(`${wKind}Pct`) : 0) / 100) * (1 + (base.meleePerLevel || 0) * (level - 1));   // + the weapon grows with the hero's level
   const shareM = weaponAttrShare(rules, weapon, A, { ranged: false });
   const meleeK = (1 + shareM) * (1 + m('meleePct') / 100) * physK * kindK * (ranged ? 0.5 : 1);
   const melee = d.damage.map(v => Math.max(1, Math.round(v * meleeK)));

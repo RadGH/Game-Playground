@@ -4,6 +4,7 @@
 import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
+  power: 0.7,   // balance factor on every damage number (lead pass 2026-11-26, tools/sim-fights.mjs)
   starter: ['staff', 'cloth_chest', 'cloth_legs'],
   spells: {
     fireball: {
@@ -30,12 +31,12 @@ export default {
       ranks: ranks({ reach: 3 }, { arc: 0.6 }),
     },
     blizzard: {
-      name: 'Blizzard', shape: 'ground', element: 'ice', mult: 0.6, range: 28, radius: 7, repeats: 8, repeatEvery: 0.5,
+      name: 'Blizzard', shape: 'ground', element: 'ice', mult: 0.35, range: 28, radius: 7, repeats: 8, repeatEvery: 0.5,
       cooldown: 16, mp: 18, statuses: [{ id: 'chill', seconds: 2 }],
       ranks: ranks({ radius: 2 }, { repeats: 4 }),
     },
     lightning_strike: {
-      name: 'Lightning Strike', shape: 'ground', element: 'lightning', mult: 2.6, range: 30, radius: 3, delay: 0.25,
+      name: 'Lightning Strike', shape: 'ground', element: 'lightning', mult: 2.1, range: 30, radius: 3, delay: 0.25,
       cooldown: 8, mp: 10, knock: { push: 1.5, down: 1.5 },
       ranks: ranks({ radius: 1 }, { repeats: 2, repeatEvery: 0.4 }),
     },

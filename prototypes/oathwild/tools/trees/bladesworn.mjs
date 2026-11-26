@@ -4,6 +4,8 @@
 import { spell, rank, prof, mastery, passive, capstone, ranks } from './_dsl.mjs';
 
 export default {
+  mpScale: 0.5,   // a melee hybrid has little mana: its abilities cost half (lead pass 2026-11-26)
+  power: 1.3,   // balance factor on every damage number (lead pass 2026-11-26, tests/rules/combat.test.mjs level-10 fights)
   spells: {
     perfect_cut: {
       name: 'Perfect Cut', shape: 'melee', element: 'physical', mult: 1.7, reach: 4.5, arc: 2.6, cooldown: 3, mp: 4,

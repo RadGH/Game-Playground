@@ -47,5 +47,6 @@ export const mod = (id, name, on, level, change, o = {}) => ({ id, kind: 'mod', 
 /** Two or more capstones at the last level — pick one. */
 export const capstone = (node) => ({ ...node, choice: 'capstone' });
 
-/** Standard ranks: II = +40% power (+ what `two` adds), III = +80% (+ what `three` adds). */
-export const ranks = (two = {}, three = {}) => [{}, { power: 1.4, mp: 1.1, ...(Object.keys(two).length ? { add: two } : {}) }, { power: 1.8, mp: 1.2, ...(Object.keys(three).length ? { add: three } : {}) }];
+/** Standard ranks: II = +25% power (+ what `two` adds), III = +50% (+ what `three` adds). 2026-11-26 balance pass:
+ *  +40/+80 stacked with class depth and repeats let a level-3 opener kill a same-level monster in about a second. */
+export const ranks = (two = {}, three = {}) => [{}, { power: 1.25, mp: 1.1, ...(Object.keys(two).length ? { add: two } : {}) }, { power: 1.5, mp: 1.2, ...(Object.keys(three).length ? { add: three } : {}) }];

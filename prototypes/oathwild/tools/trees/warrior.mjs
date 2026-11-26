@@ -3,6 +3,7 @@
 import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
+  power: 0.85,   // balance factor on every damage number (lead pass 2026-11-26, tools/sim-fights.mjs)
   starter: ['longsword', 'shield', 'medium_chest', 'medium_legs'],
   dualWield: true,
   spells: {
@@ -22,12 +23,12 @@ export default {
       ranks: ranks({ range: 4, dash: { range: 18 } }, { mult: 0.6 }),
     },
     whirlwind: {
-      name: 'Whirlwind', shape: 'around', element: 'physical', mult: 0.75, radius: 5.5, repeats: 5, repeatEvery: 0.3,
+      name: 'Whirlwind', shape: 'around', element: 'physical', mult: 0.42, radius: 5.5, repeats: 5, repeatEvery: 0.3,
       cooldown: 10, mp: 12, pullIn: { metres: 0.6 },
       ranks: ranks({ repeats: 1 }, { radius: 1.5 }),
     },
     ground_slam: {
-      name: 'Ground Slam', shape: 'around', element: 'physical', mult: 2.4, radius: 7, cooldown: 13, mp: 14,
+      name: 'Ground Slam', shape: 'around', element: 'physical', mult: 1.9, radius: 7, cooldown: 13, mp: 14,
       knock: { push: 4, down: 2 },
       ranks: ranks({ radius: 1.5 }, { knock: { down: 3 } }),
     },

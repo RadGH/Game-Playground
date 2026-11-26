@@ -16,7 +16,7 @@
    "name": "Arcane Blast",
    "shape": "melee",
    "element": "arcane",
-   "mult": 1.9,
+   "mult": 1.33,
    "reach": 9,
    "arc": 1.4,
    "cooldown": 7,
@@ -28,14 +28,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 3
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "arc": 0.6
@@ -48,25 +48,25 @@
    "shape": "melee",
    "element": "arcane",
    "powerFrom": "blend",
-   "mult": 1.6,
+   "mult": 2.16,
    "reach": 5,
    "arc": 2.4,
    "cooldown": 3,
-   "mp": 4,
+   "mp": 2,
    "knock": {
     "push": 1.5
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -82,26 +82,26 @@
    "shape": "around",
    "element": "arcane",
    "powerFrom": "blend",
-   "mult": 0.8,
+   "mult": 1.08,
    "radius": 6,
    "repeats": 4,
    "repeatEvery": 0.3,
    "cooldown": 10,
-   "mp": 10,
+   "mp": 5,
    "pullIn": {
     "metres": 0.6
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "repeats": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "radius": 1.5
@@ -113,7 +113,7 @@
    "name": "Assassinate",
    "shape": "leap",
    "element": "physical",
-   "mult": 4,
+   "mult": 6,
    "range": 18,
    "radius": 5,
    "cooldown": 30,
@@ -144,14 +144,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -179,14 +179,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "seconds": 4
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2
     }
    ]
@@ -195,10 +195,10 @@
    "name": "Battle Roar",
    "shape": "around",
    "element": "physical",
-   "mult": 1,
+   "mult": 1.3,
    "radius": 8,
    "cooldown": 14,
-   "mp": 6,
+   "mp": 3,
    "knock": {
     "push": 5,
     "down": 1
@@ -215,7 +215,7 @@
    "shape": "self",
    "element": "physical",
    "cooldown": 25,
-   "mp": 8,
+   "mp": 4,
    "selfBuff": {
     "name": "Battle Stance",
     "seconds": 12,
@@ -251,7 +251,7 @@
      "shape": "melee",
      "reach": 2.8,
      "arc": 2.4,
-     "mult": 1.1,
+     "mult": 1.43,
      "element": "physical"
     }
    }
@@ -279,21 +279,21 @@
    "repeats": 4,
    "repeatEvery": 0.25,
    "cooldown": 9,
-   "mp": 8,
+   "mp": 4,
    "knock": {
     "push": 1.5
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "repeats": 2
@@ -305,7 +305,7 @@
    "name": "Blade Rush",
    "shape": "dash",
    "element": "physical",
-   "mult": 1.6,
+   "mult": 2.4,
    "range": 12,
    "splash": 1.8,
    "cooldown": 9,
@@ -320,7 +320,7 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 3,
@@ -330,7 +330,7 @@
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "statuses": [
@@ -348,11 +348,11 @@
    "shape": "beam",
    "element": "arcane",
    "powerFrom": "blend",
-   "mult": 2.2,
+   "mult": 2.97,
    "range": 18,
    "width": 3,
    "cooldown": 11,
-   "mp": 12,
+   "mp": 6,
    "knock": {
     "push": 4,
     "down": 1.2
@@ -360,14 +360,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "width": 1.5,
@@ -383,7 +383,7 @@
    "name": "Blizzard",
    "shape": "ground",
    "element": "ice",
-   "mult": 0.6,
+   "mult": 0.24,
    "range": 28,
    "radius": 7,
    "repeats": 8,
@@ -399,14 +399,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 2
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "repeats": 4
@@ -420,7 +420,7 @@
    "element": "physical",
    "hpCost": 0.1,
    "cooldown": 25,
-   "mp": 4,
+   "mp": 2,
    "selfBuff": {
     "name": "Blood Frenzy",
     "seconds": 12,
@@ -446,13 +446,13 @@
    "name": "Blood Storm",
    "shape": "around",
    "element": "physical",
-   "mult": 0.6,
+   "mult": 0.78,
    "radius": 9,
    "repeats": 8,
    "repeatEvery": 0.25,
    "leech": 0.15,
    "cooldown": 28,
-   "mp": 16,
+   "mp": 8,
    "knock": {
     "push": 1.5
    }
@@ -469,7 +469,7 @@
    "repeats": 10,
    "repeatEvery": 0.3,
    "cooldown": 30,
-   "mp": 28,
+   "mp": 14,
    "knock": {
     "push": 1,
     "down": 0.8
@@ -507,14 +507,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -540,14 +540,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 6
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "width": 1,
@@ -581,14 +581,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -603,11 +603,11 @@
    "name": "Bull Rush",
    "shape": "dash",
    "element": "physical",
-   "mult": 1.6,
+   "mult": 2.08,
    "range": 16,
    "splash": 2,
    "cooldown": 10,
-   "mp": 6,
+   "mp": 3,
    "dash": {
     "range": 16
    },
@@ -618,7 +618,7 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 4,
@@ -628,7 +628,7 @@
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "splash": 1
@@ -656,11 +656,11 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2
     }
    ]
@@ -676,11 +676,11 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "count": 1
@@ -713,7 +713,7 @@
      "shape": "melee",
      "reach": 2.6,
      "arc": 1.4,
-     "mult": 1.3,
+     "mult": 1.69,
      "hits": 1,
      "element": "physical"
     }
@@ -728,7 +728,7 @@
    "range": 18,
    "width": 2,
    "cooldown": 10,
-   "mp": 8,
+   "mp": 4,
    "pullIn": {
     "metres": 8
    },
@@ -738,14 +738,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 4
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "width": 1.5
@@ -774,14 +774,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "width": 1,
@@ -797,7 +797,7 @@
    "name": "Charge",
    "shape": "dash",
    "element": "physical",
-   "mult": 1.3,
+   "mult": 1.11,
    "range": 14,
    "splash": 1.6,
    "cooldown": 9,
@@ -812,7 +812,7 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 4,
@@ -822,7 +822,7 @@
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "mult": 0.6
@@ -834,7 +834,7 @@
    "name": "Cleave",
    "shape": "melee",
    "element": "physical",
-   "mult": 1.5,
+   "mult": 1.27,
    "reach": 4.2,
    "arc": 3.6,
    "cooldown": 3,
@@ -845,14 +845,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 0.8
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "statuses": [
@@ -875,7 +875,7 @@
    "range": 10,
    "radius": 3.5,
    "cooldown": 8,
-   "mp": 4,
+   "mp": 2,
    "knock": {
     "push": 3
    }
@@ -920,14 +920,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -943,7 +943,7 @@
    "shape": "around",
    "element": "arcane",
    "school": "song",
-   "mult": 3.6,
+   "mult": 4.68,
    "radius": 11,
    "cooldown": 30,
    "mp": 28,
@@ -973,14 +973,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "repeats": 3
@@ -992,7 +992,7 @@
    "name": "Dancing Blade",
    "shape": "dash",
    "element": "physical",
-   "mult": 1.6,
+   "mult": 2.08,
    "range": 10,
    "splash": 1.8,
    "cooldown": 8,
@@ -1007,7 +1007,7 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 3,
@@ -1017,7 +1017,7 @@
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "mult": 0.5
@@ -1062,14 +1062,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 3
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "arc": 0.5,
@@ -1088,7 +1088,7 @@
    "mult": 1.6,
    "radius": 7,
    "cooldown": 10,
-   "mp": 10,
+   "mp": 5,
    "knock": {
     "push": 4,
     "down": 1.5
@@ -1102,14 +1102,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -1128,7 +1128,7 @@
    "range": 20,
    "splash": 2.5,
    "cooldown": 26,
-   "mp": 20,
+   "mp": 10,
    "dash": {
     "range": 20
    },
@@ -1147,7 +1147,7 @@
    "radius": 4,
    "delay": 0.2,
    "cooldown": 10,
-   "mp": 8,
+   "mp": 4,
    "statuses": [
     {
      "id": "marked",
@@ -1157,14 +1157,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "seconds": 4
@@ -1182,7 +1182,7 @@
    "radius": 7,
    "delay": 1,
    "cooldown": 28,
-   "mp": 20,
+   "mp": 10,
    "execute": {
     "below": 0.35,
     "mult": 1
@@ -1215,7 +1215,7 @@
    "name": "Deep Freeze",
    "shape": "around",
    "element": "ice",
-   "mult": 3,
+   "mult": 2.1,
    "radius": 11,
    "cooldown": 30,
    "mp": 30,
@@ -1267,7 +1267,7 @@
    "reach": 4.5,
    "arc": 1.6,
    "cooldown": 10,
-   "mp": 8,
+   "mp": 4,
    "knock": {
     "push": 2
    },
@@ -1280,14 +1280,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "arc": 0.8
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "seconds": 1.5
@@ -1299,7 +1299,7 @@
    "name": "Divine Hammer",
    "shape": "beam",
    "element": "holy",
-   "mult": 2.6,
+   "mult": 3.77,
    "range": 18,
    "width": 4,
    "cooldown": 14,
@@ -1311,14 +1311,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 6
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "width": 2
@@ -1331,24 +1331,24 @@
    "shape": "around",
    "element": "holy",
    "powerFrom": "blend",
-   "mult": 1.8,
+   "mult": 2.43,
    "radius": 6,
    "cooldown": 8,
-   "mp": 10,
+   "mp": 5,
    "knock": {
     "push": 2
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -1373,14 +1373,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 4
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "width": 1.5
@@ -1405,11 +1405,11 @@
    "name": "Earth Splitter",
    "shape": "beam",
    "element": "physical",
-   "mult": 4,
+   "mult": 5.2,
    "range": 24,
    "width": 6,
    "cooldown": 28,
-   "mp": 16,
+   "mp": 8,
    "knock": {
     "push": 7,
     "down": 3
@@ -1419,10 +1419,10 @@
    "name": "Earth Stomp",
    "shape": "around",
    "element": "physical",
-   "mult": 2.2,
+   "mult": 2.86,
    "radius": 8,
    "cooldown": 14,
-   "mp": 12,
+   "mp": 6,
    "knock": {
     "push": 3,
     "down": 2.5
@@ -1430,14 +1430,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -1452,7 +1452,7 @@
    "name": "Earthquake",
    "shape": "beam",
    "element": "physical",
-   "mult": 3.2,
+   "mult": 2.72,
    "range": 22,
    "width": 5,
    "cooldown": 28,
@@ -1467,7 +1467,7 @@
    "name": "Eviscerate",
    "shape": "melee",
    "element": "physical",
-   "mult": 2.4,
+   "mult": 3.6,
    "reach": 3.6,
    "arc": 1.6,
    "cooldown": 7,
@@ -1485,14 +1485,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "execute": {
@@ -1508,7 +1508,7 @@
    "shape": "ground",
    "element": "fire",
    "powerFrom": "weapon",
-   "mult": 2.2,
+   "mult": 1.76,
    "range": 28,
    "radius": 4,
    "delay": 0.4,
@@ -1527,14 +1527,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -1549,7 +1549,7 @@
    "name": "Fan of Knives",
    "shape": "around",
    "element": "physical",
-   "mult": 1.3,
+   "mult": 1.95,
    "radius": 6,
    "cooldown": 3,
    "mp": 4,
@@ -1559,14 +1559,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "statuses": [
@@ -1583,11 +1583,11 @@
    "name": "Final Blow",
    "shape": "leap",
    "element": "physical",
-   "mult": 4,
+   "mult": 5.2,
    "range": 16,
    "radius": 6,
    "cooldown": 28,
-   "mp": 20,
+   "mp": 10,
    "knock": {
     "push": 6,
     "down": 3
@@ -1601,7 +1601,7 @@
    "reach": 3.8,
    "arc": 1.4,
    "cooldown": 8,
-   "mp": 8,
+   "mp": 4,
    "execute": {
     "below": 0.35,
     "mult": 1.5
@@ -1613,14 +1613,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "arc": 0.6
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "execute": {
@@ -1648,14 +1648,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -1687,14 +1687,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -1710,11 +1710,11 @@
    "shape": "melee",
    "element": "fire",
    "powerFrom": "blend",
-   "mult": 1.8,
+   "mult": 2.43,
    "reach": 6,
    "arc": 2,
    "cooldown": 7,
-   "mp": 8,
+   "mp": 4,
    "knock": {
     "push": 2
    },
@@ -1727,14 +1727,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 2
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "arc": 0.8
@@ -1785,14 +1785,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "repeats": 2
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "width": 1.5
@@ -1804,7 +1804,7 @@
    "name": "Fireball",
    "shape": "bolt",
    "element": "fire",
-   "mult": 1.8,
+   "mult": 1.26,
    "range": 30,
    "explode": {
     "radius": 4
@@ -1823,7 +1823,7 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "explode": {
@@ -1832,7 +1832,7 @@
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -1862,14 +1862,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 6
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "width": 1
@@ -1899,14 +1899,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -1941,7 +1941,7 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 3,
@@ -1951,7 +1951,7 @@
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -1979,14 +1979,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "repeats": 2,
@@ -2017,14 +2017,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 3
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "arc": 0.5,
@@ -2053,21 +2053,21 @@
    "repeats": 3,
    "repeatEvery": 0.15,
    "cooldown": 3,
-   "mp": 4,
+   "mp": 2,
    "knock": {
     "push": 1
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "repeats": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "arc": 0.6,
@@ -2085,11 +2085,11 @@
    "name": "Flying Kick",
    "shape": "leap",
    "element": "physical",
-   "mult": 1.8,
+   "mult": 2.34,
    "range": 14,
    "radius": 3.5,
    "cooldown": 9,
-   "mp": 8,
+   "mp": 4,
    "knock": {
     "push": 4,
     "down": 1.5
@@ -2097,14 +2097,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 4
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "radius": 1.5
@@ -2129,14 +2129,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 3
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "arc": 0.4,
@@ -2171,14 +2171,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -2193,7 +2193,7 @@
    "name": "Frost Nova",
    "shape": "around",
    "element": "ice",
-   "mult": 1.3,
+   "mult": 0.91,
    "radius": 7,
    "cooldown": 11,
    "mp": 12,
@@ -2209,14 +2209,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 2
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "seconds": 1.5
@@ -2229,11 +2229,11 @@
    "shape": "beam",
    "element": "arcane",
    "powerFrom": "blend",
-   "mult": 4,
+   "mult": 5.4,
    "range": 22,
    "width": 6,
    "cooldown": 30,
-   "mp": 28,
+   "mp": 14,
    "knock": {
     "push": 6,
     "down": 3
@@ -2244,7 +2244,7 @@
    "shape": "beam",
    "element": "arcane",
    "school": "song",
-   "mult": 3.4,
+   "mult": 4.42,
    "range": 26,
    "width": 5,
    "cooldown": 28,
@@ -2263,7 +2263,7 @@
    "repeats": 8,
    "repeatEvery": 0.2,
    "cooldown": 26,
-   "mp": 20,
+   "mp": 10,
    "knock": {
     "push": 3,
     "down": 1.5
@@ -2288,14 +2288,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "seconds": 1.5
@@ -2307,7 +2307,7 @@
    "name": "Grasping Roots",
    "shape": "ground",
    "element": "nature",
-   "mult": 1.1,
+   "mult": 1.43,
    "range": 22,
    "radius": 5,
    "delay": 0.3,
@@ -2322,14 +2322,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "statuses": [
@@ -2366,7 +2366,7 @@
    "name": "Great Storm",
    "shape": "ground",
    "element": "nature",
-   "mult": 0.65,
+   "mult": 0.85,
    "range": 30,
    "radius": 10,
    "delay": 0.4,
@@ -2386,7 +2386,7 @@
    "name": "Ground Slam",
    "shape": "around",
    "element": "physical",
-   "mult": 2.4,
+   "mult": 1.62,
    "radius": 7,
    "cooldown": 13,
    "mp": 14,
@@ -2397,14 +2397,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -2426,11 +2426,11 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2
     }
    ]
@@ -2459,15 +2459,15 @@
    "healPower": 1.6,
    "range": 30,
    "cooldown": 8,
-   "mp": 12,
+   "mp": 6,
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2
     }
    ]
@@ -2490,7 +2490,7 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "place": {
@@ -2499,7 +2499,7 @@
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "place": {
@@ -2526,11 +2526,11 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2
     }
    ]
@@ -2539,12 +2539,12 @@
    "name": "Heaven's Hammer",
    "shape": "ground",
    "element": "holy",
-   "mult": 4,
+   "mult": 5.4,
    "range": 28,
    "radius": 10,
    "delay": 1,
    "cooldown": 30,
-   "mp": 30,
+   "mp": 15,
    "knock": {
     "push": 6,
     "down": 3
@@ -2559,21 +2559,21 @@
    "range": 26,
    "width": 2,
    "cooldown": 6,
-   "mp": 6,
+   "mp": 3,
    "knock": {
     "push": 2
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 6
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "width": 1,
@@ -2592,7 +2592,7 @@
    "shape": "self",
    "element": "holy",
    "cooldown": 60,
-   "mp": 24,
+   "mp": 12,
    "allies": 15,
    "selfBuff": {
     "name": "Holy Avatar",
@@ -2611,7 +2611,7 @@
    "radius": 5,
    "delay": 0.6,
    "cooldown": 10,
-   "mp": 10,
+   "mp": 5,
    "knock": {
     "push": 4,
     "down": 1.5
@@ -2619,14 +2619,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -2642,11 +2642,11 @@
    "shape": "dash",
    "element": "holy",
    "powerFrom": "blend",
-   "mult": 1.5,
+   "mult": 2.03,
    "range": 14,
    "splash": 2,
    "cooldown": 10,
-   "mp": 8,
+   "mp": 4,
    "dash": {
     "range": 14
    },
@@ -2657,7 +2657,7 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 4,
@@ -2667,7 +2667,7 @@
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "splash": 1
@@ -2679,23 +2679,23 @@
    "name": "Holy Fire",
    "shape": "around",
    "element": "holy",
-   "mult": 0.8,
+   "mult": 1.08,
    "radius": 6,
    "cooldown": 14,
-   "mp": 14,
+   "mp": 7,
    "place": {
     "kind": "zone",
     "seconds": 8,
     "radius": 6,
     "every": 1,
     "strike": {
-     "mult": 0.4
+     "mult": 0.54
     }
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5,
@@ -2705,7 +2705,7 @@
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "place": {
@@ -2729,21 +2729,21 @@
     "radius": 6,
     "every": 1,
     "strike": {
-     "mult": 0.55,
+     "mult": 0.8,
      "targets": 10
     }
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "statuses": [
@@ -2761,11 +2761,11 @@
    "shape": "leap",
    "element": "holy",
    "powerFrom": "blend",
-   "mult": 2,
+   "mult": 2.7,
    "range": 16,
    "radius": 5,
    "cooldown": 12,
-   "mp": 12,
+   "mp": 6,
    "knock": {
     "push": 3,
     "down": 1.5
@@ -2773,14 +2773,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "range": 6
@@ -2792,7 +2792,7 @@
    "name": "Holy Nova",
    "shape": "around",
    "element": "holy",
-   "mult": 1.6,
+   "mult": 2.32,
    "radius": 7,
    "cooldown": 10,
    "mp": 12,
@@ -2803,14 +2803,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -2826,25 +2826,25 @@
    "shape": "melee",
    "element": "holy",
    "powerFrom": "blend",
-   "mult": 1.6,
+   "mult": 2.16,
    "reach": 4.2,
    "arc": 2.2,
    "cooldown": 3,
-   "mp": 4,
+   "mp": 2,
    "knock": {
     "push": 1.2
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "statuses": [
@@ -2861,13 +2861,13 @@
    "name": "Hundred Cuts",
    "shape": "melee",
    "element": "physical",
-   "mult": 0.45,
+   "mult": 0.59,
    "reach": 5,
    "arc": 1.8,
    "repeats": 8,
    "repeatEvery": 0.15,
    "cooldown": 12,
-   "mp": 10,
+   "mp": 5,
    "statuses": [
     {
      "id": "bleed",
@@ -2877,14 +2877,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "repeats": 2
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "arc": 0.6
@@ -2896,13 +2896,13 @@
    "name": "Hundred Fists",
    "shape": "melee",
    "element": "physical",
-   "mult": 0.6,
+   "mult": 0.78,
    "reach": 5,
    "arc": 2,
    "repeats": 10,
    "repeatEvery": 0.2,
    "cooldown": 28,
-   "mp": 22,
+   "mp": 11,
    "knock": {
     "push": 1.5
    }
@@ -2912,7 +2912,7 @@
    "shape": "leap",
    "element": "physical",
    "powerFrom": "weapon",
-   "mult": 1.2,
+   "mult": 0.96,
    "range": 12,
    "radius": 4,
    "cooldown": 10,
@@ -2924,14 +2924,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 4
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "radius": 1.5
@@ -2943,7 +2943,7 @@
    "name": "Ice Spikes",
    "shape": "beam",
    "element": "ice",
-   "mult": 1.5,
+   "mult": 1.05,
    "range": 15,
    "width": 2.6,
    "cooldown": 3,
@@ -2957,14 +2957,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "statuses": [
@@ -3025,7 +3025,7 @@
    "shape": "self",
    "element": "physical",
    "cooldown": 25,
-   "mp": 8,
+   "mp": 4,
    "selfBuff": {
     "name": "Inner Speed",
     "seconds": 10,
@@ -3043,7 +3043,7 @@
    "radius": 4,
    "delay": 0.3,
    "cooldown": 12,
-   "mp": 8,
+   "mp": 4,
    "statuses": [
     {
      "id": "root",
@@ -3053,14 +3053,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "seconds": 1.5
@@ -3072,7 +3072,7 @@
    "name": "Judgement",
    "shape": "ground",
    "element": "holy",
-   "mult": 4.2,
+   "mult": 6.09,
    "range": 30,
    "radius": 9,
    "delay": 0.9,
@@ -3094,7 +3094,7 @@
    "name": "Knife Storm",
    "shape": "around",
    "element": "physical",
-   "mult": 0.7,
+   "mult": 1.05,
    "radius": 9,
    "repeats": 8,
    "repeatEvery": 0.25,
@@ -3114,7 +3114,7 @@
    "name": "Lava Pool",
    "shape": "ground",
    "element": "fire",
-   "mult": 1.2,
+   "mult": 1.44,
    "range": 22,
    "radius": 5,
    "delay": 0.3,
@@ -3132,20 +3132,20 @@
     "radius": 5,
     "every": 1,
     "strike": {
-     "mult": 0.5
+     "mult": 0.6
     }
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "place": {
@@ -3159,7 +3159,7 @@
    "name": "Leap Strike",
    "shape": "leap",
    "element": "physical",
-   "mult": 2,
+   "mult": 1.7,
    "range": 16,
    "radius": 5,
    "cooldown": 12,
@@ -3171,14 +3171,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "range": 6
@@ -3190,12 +3190,12 @@
    "name": "Light Hammer",
    "shape": "ground",
    "element": "holy",
-   "mult": 2.4,
+   "mult": 3.24,
    "range": 24,
    "radius": 4,
    "delay": 0.4,
    "cooldown": 10,
-   "mp": 12,
+   "mp": 6,
    "knock": {
     "push": 3,
     "down": 2
@@ -3203,14 +3203,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -3226,11 +3226,11 @@
    "shape": "dash",
    "element": "lightning",
    "powerFrom": "blend",
-   "mult": 1.6,
+   "mult": 2.16,
    "range": 14,
    "splash": 2,
    "cooldown": 9,
-   "mp": 8,
+   "mp": 4,
    "dash": {
     "range": 14
    },
@@ -3247,7 +3247,7 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 4,
@@ -3257,7 +3257,7 @@
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "splash": 1
@@ -3269,7 +3269,7 @@
    "name": "Lightning Storm",
    "shape": "ground",
    "element": "lightning",
-   "mult": 0.7,
+   "mult": 0.84,
    "range": 30,
    "radius": 10,
    "delay": 0.3,
@@ -3292,7 +3292,7 @@
    "name": "Lightning Strike",
    "shape": "ground",
    "element": "lightning",
-   "mult": 2.6,
+   "mult": 1.47,
    "range": 30,
    "radius": 3,
    "delay": 0.25,
@@ -3305,14 +3305,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "repeats": 2,
@@ -3340,14 +3340,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "seconds": 2
@@ -3363,7 +3363,7 @@
    "range": 9,
    "splash": 1.6,
    "cooldown": 7,
-   "mp": 6,
+   "mp": 3,
    "dash": {
     "range": 9
    },
@@ -3374,7 +3374,7 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 3,
@@ -3384,7 +3384,7 @@
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -3400,7 +3400,7 @@
    "shape": "self",
    "element": "arcane",
    "cooldown": 30,
-   "mp": 12,
+   "mp": 6,
    "selfBuff": {
     "name": "Magic Ward",
     "seconds": 8,
@@ -3411,7 +3411,7 @@
    "name": "Meteor",
    "shape": "ground",
    "element": "fire",
-   "mult": 4.2,
+   "mult": 2.94,
    "range": 32,
    "radius": 8,
    "delay": 1.1,
@@ -3433,7 +3433,7 @@
    "shape": "melee",
    "element": "physical",
    "powerFrom": "weapon",
-   "mult": 1.4,
+   "mult": 1.12,
    "reach": 16,
    "arc": 0.9,
    "cooldown": 3,
@@ -3444,14 +3444,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 4
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "statuses": [
@@ -3473,7 +3473,7 @@
    "range": 22,
    "radius": 6,
    "cooldown": 28,
-   "mp": 22,
+   "mp": 11,
    "knock": {
     "push": 6,
     "down": 2.5
@@ -3484,25 +3484,25 @@
    "name": "Palm Strike",
    "shape": "melee",
    "element": "physical",
-   "mult": 1.5,
+   "mult": 1.95,
    "reach": 4,
    "arc": 1.8,
    "cooldown": 2.5,
-   "mp": 3,
+   "mp": 2,
    "knock": {
     "push": 2
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -3517,25 +3517,25 @@
    "name": "Perfect Cut",
    "shape": "melee",
    "element": "physical",
-   "mult": 1.7,
+   "mult": 2.21,
    "reach": 4.5,
    "arc": 2.6,
    "cooldown": 3,
-   "mp": 4,
+   "mp": 2,
    "knock": {
     "push": 1.5
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -3551,25 +3551,25 @@
    "shape": "leap",
    "element": "arcane",
    "powerFrom": "blend",
-   "mult": 1.8,
+   "mult": 2.43,
    "range": 15,
    "radius": 4,
    "cooldown": 10,
-   "mp": 10,
+   "mp": 5,
    "knock": {
     "push": 3
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "radius": 1.5,
@@ -3586,7 +3586,7 @@
    "shape": "beam",
    "element": "physical",
    "powerFrom": "weapon",
-   "mult": 1.9,
+   "mult": 1.52,
    "range": 28,
    "width": 1.8,
    "cooldown": 6,
@@ -3597,14 +3597,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 6
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "width": 1,
@@ -3641,14 +3641,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "repeats": 4
@@ -3666,7 +3666,7 @@
    "radius": 5,
    "delay": 0.4,
    "cooldown": 11,
-   "mp": 10,
+   "mp": 5,
    "knock": {
     "push": 3,
     "down": 1
@@ -3680,14 +3680,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -3702,7 +3702,7 @@
    "name": "Poison Cloud",
    "shape": "ground",
    "element": "poison",
-   "mult": 0.35,
+   "mult": 0.52,
    "range": 22,
    "radius": 5,
    "delay": 0.3,
@@ -3719,14 +3719,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "repeats": 4
@@ -3738,7 +3738,7 @@
    "name": "Pounce",
    "shape": "leap",
    "element": "physical",
-   "mult": 1.7,
+   "mult": 2.21,
    "range": 12,
    "radius": 3.5,
    "cooldown": 8,
@@ -3756,14 +3756,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 4
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "radius": 1.5,
@@ -3780,7 +3780,7 @@
    "shape": "around",
    "element": "arcane",
    "school": "song",
-   "mult": 1.6,
+   "mult": 2.08,
    "radius": 6,
    "cooldown": 9,
    "mp": 10,
@@ -3791,14 +3791,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -3817,7 +3817,7 @@
    "mult": 3.6,
    "radius": 12,
    "cooldown": 30,
-   "mp": 28,
+   "mp": 14,
    "knock": {
     "push": 6,
     "down": 2.5
@@ -3839,7 +3839,7 @@
    "shape": "ground",
    "element": "physical",
    "powerFrom": "weapon",
-   "mult": 0.75,
+   "mult": 0.6,
    "range": 32,
    "radius": 9,
    "delay": 0.6,
@@ -3867,11 +3867,11 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "count": 1
@@ -3883,26 +3883,26 @@
    "name": "Rampage",
    "shape": "around",
    "element": "physical",
-   "mult": 0.7,
+   "mult": 0.91,
    "radius": 6,
    "repeats": 6,
    "repeatEvery": 0.3,
    "cooldown": 12,
-   "mp": 8,
+   "mp": 4,
    "pullIn": {
     "metres": 0.6
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "repeats": 2
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "radius": 1.5
@@ -3926,11 +3926,11 @@
    "name": "Rising Slash",
    "shape": "beam",
    "element": "physical",
-   "mult": 2.2,
+   "mult": 2.86,
    "range": 10,
    "width": 3,
    "cooldown": 9,
-   "mp": 8,
+   "mp": 4,
    "knock": {
     "push": 2,
     "down": 2
@@ -3938,14 +3938,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 4
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "width": 1.5
@@ -3957,7 +3957,7 @@
    "name": "Roar",
    "shape": "around",
    "element": "physical",
-   "mult": 1.2,
+   "mult": 1.56,
    "radius": 7,
    "cooldown": 12,
    "mp": 10,
@@ -3974,14 +3974,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "statuses": [
@@ -3998,7 +3998,7 @@
    "name": "Rolling Thunder",
    "shape": "beam",
    "element": "lightning",
-   "mult": 2.2,
+   "mult": 2.64,
    "range": 24,
    "width": 3.5,
    "cooldown": 11,
@@ -4010,14 +4010,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 6
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "width": 1.5
@@ -4029,12 +4029,12 @@
    "name": "Rune Blast",
    "shape": "ground",
    "element": "arcane",
-   "mult": 2.4,
+   "mult": 3.24,
    "range": 20,
    "radius": 4.5,
    "delay": 0.5,
    "cooldown": 12,
-   "mp": 12,
+   "mp": 6,
    "knock": {
     "push": 4,
     "down": 1.5
@@ -4042,14 +4042,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -4064,11 +4064,11 @@
    "name": "Rushing Fist",
    "shape": "dash",
    "element": "physical",
-   "mult": 1.5,
+   "mult": 1.95,
    "range": 12,
    "splash": 2,
    "cooldown": 8,
-   "mp": 6,
+   "mp": 3,
    "dash": {
     "range": 12
    },
@@ -4078,7 +4078,7 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 3,
@@ -4088,7 +4088,7 @@
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -4103,11 +4103,11 @@
    "name": "Savage Leap",
    "shape": "leap",
    "element": "physical",
-   "mult": 2,
+   "mult": 2.6,
    "range": 16,
    "radius": 5,
    "cooldown": 9,
-   "mp": 6,
+   "mp": 3,
    "knock": {
     "push": 4,
     "down": 1.5
@@ -4115,14 +4115,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -4143,21 +4143,21 @@
    "reach": 14,
    "arc": 1,
    "cooldown": 3,
-   "mp": 4,
+   "mp": 2,
    "knock": {
     "push": 1.5
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 3
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -4176,7 +4176,7 @@
    "mult": 2,
    "radius": 8,
    "cooldown": 40,
-   "mp": 28,
+   "mp": 14,
    "knock": {
     "push": 4,
     "down": 1.5
@@ -4211,14 +4211,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -4234,7 +4234,7 @@
    "shape": "self",
    "element": "shadow",
    "cooldown": 30,
-   "mp": 18,
+   "mp": 9,
    "summon": {
     "def": "shade",
     "name": "Shadow Clone",
@@ -4252,7 +4252,7 @@
    "range": 14,
    "splash": 2,
    "cooldown": 8,
-   "mp": 6,
+   "mp": 3,
    "dash": {
     "range": 14
    },
@@ -4262,7 +4262,7 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 4,
@@ -4272,7 +4272,7 @@
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -4292,7 +4292,7 @@
    "range": 16,
    "radius": 4,
    "cooldown": 8,
-   "mp": 6,
+   "mp": 3,
    "knock": {
     "push": 3,
     "down": 1.2
@@ -4300,14 +4300,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 4
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "radius": 1.5,
@@ -4335,14 +4335,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -4362,21 +4362,21 @@
    "reach": 4.5,
    "arc": 2.2,
    "cooldown": 3,
-   "mp": 4,
+   "mp": 2,
    "knock": {
     "push": 1.2
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "statuses": [
@@ -4393,7 +4393,7 @@
    "name": "Shadow Step",
    "shape": "leap",
    "element": "physical",
-   "mult": 1.6,
+   "mult": 2.4,
    "range": 14,
    "radius": 3.5,
    "cooldown": 9,
@@ -4405,14 +4405,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 4
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "radius": 1.5
@@ -4424,7 +4424,7 @@
    "name": "Shield Bash",
    "shape": "melee",
    "element": "physical",
-   "mult": 1.4,
+   "mult": 1.19,
    "reach": 3.2,
    "arc": 1.6,
    "cooldown": 7,
@@ -4436,7 +4436,7 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "knock": {
@@ -4445,7 +4445,7 @@
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "arc": 1.2
@@ -4458,7 +4458,7 @@
    "shape": "self",
    "element": "holy",
    "cooldown": 40,
-   "mp": 14,
+   "mp": 7,
    "selfBuff": {
     "name": "Shield of Light",
     "seconds": 8,
@@ -4486,14 +4486,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -4509,7 +4509,7 @@
    "shape": "melee",
    "element": "lightning",
    "powerFrom": "blend",
-   "mult": 1.5,
+   "mult": 1.8,
    "reach": 4,
    "arc": 2.4,
    "cooldown": 3,
@@ -4526,14 +4526,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -4549,7 +4549,7 @@
    "shape": "ground",
    "element": "fire",
    "powerFrom": "weapon",
-   "mult": 4,
+   "mult": 3.2,
    "range": 34,
    "radius": 9,
    "delay": 0.7,
@@ -4575,7 +4575,7 @@
    "radius": 5,
    "delay": 0.4,
    "cooldown": 14,
-   "mp": 10,
+   "mp": 5,
    "statuses": [
     {
      "id": "silence",
@@ -4585,14 +4585,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "seconds": 1.5
@@ -4608,7 +4608,7 @@
    "range": 15,
    "radius": 4,
    "cooldown": 9,
-   "mp": 6,
+   "mp": 3,
    "knock": {
     "push": 3,
     "down": 1.5
@@ -4616,14 +4616,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 4
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "radius": 1.5
@@ -4640,21 +4640,21 @@
    "reach": 4.5,
    "arc": 2.4,
    "cooldown": 6,
-   "mp": 6,
+   "mp": 3,
    "knock": {
     "push": 2
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -4669,7 +4669,7 @@
    "name": "Smite",
    "shape": "ground",
    "element": "holy",
-   "mult": 2.2,
+   "mult": 3.19,
    "range": 26,
    "radius": 3.5,
    "delay": 0.35,
@@ -4682,14 +4682,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -4704,7 +4704,7 @@
    "name": "Smoke Bomb",
    "shape": "ground",
    "element": "physical",
-   "mult": 0.8,
+   "mult": 1.2,
    "range": 16,
    "radius": 5,
    "delay": 0.3,
@@ -4726,14 +4726,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "statuses": [
@@ -4751,7 +4751,7 @@
    "shape": "ground",
    "element": "physical",
    "powerFrom": "weapon",
-   "mult": 1.2,
+   "mult": 0.96,
    "range": 18,
    "radius": 3.5,
    "delay": 0.3,
@@ -4766,14 +4766,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "statuses": [
@@ -4791,7 +4791,7 @@
    "shape": "melee",
    "element": "arcane",
    "school": "song",
-   "mult": 1.5,
+   "mult": 1.95,
    "reach": 9,
    "arc": 1.2,
    "cooldown": 3,
@@ -4802,14 +4802,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 3
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -4825,7 +4825,7 @@
    "shape": "ground",
    "element": "arcane",
    "school": "song",
-   "mult": 1.8,
+   "mult": 2.34,
    "range": 24,
    "radius": 4.5,
    "delay": 0.3,
@@ -4840,14 +4840,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -4862,10 +4862,10 @@
    "name": "Spinning Kick",
    "shape": "around",
    "element": "physical",
-   "mult": 1.6,
+   "mult": 2.08,
    "radius": 5,
    "cooldown": 7,
-   "mp": 6,
+   "mp": 3,
    "knock": {
     "push": 3,
     "down": 1
@@ -4873,14 +4873,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -4895,11 +4895,11 @@
    "name": "Staff Sweep",
    "shape": "melee",
    "element": "physical",
-   "mult": 1.7,
+   "mult": 2.21,
    "reach": 5,
    "arc": 3,
    "cooldown": 8,
-   "mp": 6,
+   "mp": 3,
    "knock": {
     "push": 1,
     "down": 1.8
@@ -4907,14 +4907,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -4929,7 +4929,7 @@
    "name": "Stampede",
    "shape": "dash",
    "element": "physical",
-   "mult": 3.2,
+   "mult": 4.16,
    "range": 20,
    "splash": 3,
    "cooldown": 30,
@@ -4984,7 +4984,7 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5,
@@ -4994,7 +4994,7 @@
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "place": {
@@ -5038,14 +5038,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 6
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "width": 1.5
@@ -5087,14 +5087,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 4
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "radius": 1.5
@@ -5124,14 +5124,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "repeats": 2
@@ -5155,11 +5155,11 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "count": 1
@@ -5171,7 +5171,7 @@
    "name": "Sunlance",
    "shape": "beam",
    "element": "holy",
-   "mult": 1.6,
+   "mult": 2.32,
    "range": 22,
    "width": 2.2,
    "cooldown": 3,
@@ -5179,14 +5179,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "width": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "statuses": [
@@ -5203,10 +5203,10 @@
    "name": "Sweeping Blow",
    "shape": "around",
    "element": "physical",
-   "mult": 1.8,
+   "mult": 2.34,
    "radius": 6,
    "cooldown": 8,
-   "mp": 8,
+   "mp": 4,
    "knock": {
     "push": 3,
     "down": 1.2
@@ -5214,14 +5214,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -5237,12 +5237,12 @@
    "shape": "around",
    "element": "arcane",
    "powerFrom": "blend",
-   "mult": 0.7,
+   "mult": 0.95,
    "radius": 10,
    "repeats": 8,
    "repeatEvery": 0.3,
    "cooldown": 28,
-   "mp": 26,
+   "mp": 13,
    "pullIn": {
     "metres": 0.6
    },
@@ -5254,7 +5254,7 @@
    "name": "Teleport",
    "shape": "leap",
    "element": "arcane",
-   "mult": 0.9,
+   "mult": 0.63,
    "range": 14,
    "radius": 4,
    "cooldown": 10,
@@ -5282,14 +5282,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "seconds": 1.5
@@ -5301,7 +5301,7 @@
    "name": "Thorn Blast",
    "shape": "melee",
    "element": "nature",
-   "mult": 1.5,
+   "mult": 1.95,
    "reach": 10,
    "arc": 1.2,
    "cooldown": 3,
@@ -5318,14 +5318,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 3
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -5340,11 +5340,11 @@
    "name": "Thunder Kick",
    "shape": "leap",
    "element": "physical",
-   "mult": 3.8,
+   "mult": 4.94,
    "range": 20,
    "radius": 7,
    "cooldown": 30,
-   "mp": 24,
+   "mp": 12,
    "knock": {
     "push": 7,
     "down": 3
@@ -5355,7 +5355,7 @@
    "shape": "leap",
    "element": "lightning",
    "powerFrom": "blend",
-   "mult": 1.8,
+   "mult": 2.16,
    "range": 14,
    "radius": 4.5,
    "cooldown": 12,
@@ -5367,14 +5367,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 4
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "radius": 1.5
@@ -5386,7 +5386,7 @@
    "name": "Thunder Clap",
    "shape": "around",
    "element": "lightning",
-   "mult": 1.6,
+   "mult": 1.92,
    "radius": 7,
    "cooldown": 9,
    "mp": 10,
@@ -5403,14 +5403,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -5448,7 +5448,7 @@
    "name": "Tornado",
    "shape": "ground",
    "element": "nature",
-   "mult": 0.55,
+   "mult": 0.72,
    "range": 22,
    "radius": 4.5,
    "repeats": 6,
@@ -5464,14 +5464,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "repeats": 2
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "radius": 1.5,
@@ -5492,7 +5492,7 @@
    "reach": 4,
    "arc": 2,
    "cooldown": 3,
-   "mp": 4,
+   "mp": 2,
    "knock": {
     "push": 1
    },
@@ -5505,14 +5505,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "arc": 0.6
@@ -5530,7 +5530,7 @@
    "repeats": 8,
    "repeatEvery": 0.25,
    "cooldown": 28,
-   "mp": 20,
+   "mp": 10,
    "knock": {
     "push": 1
    },
@@ -5545,7 +5545,7 @@
    "name": "Volcano",
    "shape": "ground",
    "element": "fire",
-   "mult": 3.8,
+   "mult": 4.56,
    "range": 28,
    "radius": 8,
    "delay": 0.8,
@@ -5567,7 +5567,7 @@
    "shape": "ground",
    "element": "physical",
    "powerFrom": "weapon",
-   "mult": 0.7,
+   "mult": 0.56,
    "range": 30,
    "radius": 5,
    "delay": 0.5,
@@ -5578,14 +5578,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "radius": 1.5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "repeats": 2
@@ -5619,12 +5619,12 @@
    "name": "Whirling Steel",
    "shape": "around",
    "element": "physical",
-   "mult": 0.55,
+   "mult": 0.72,
    "radius": 8,
    "repeats": 10,
    "repeatEvery": 0.25,
    "cooldown": 28,
-   "mp": 20,
+   "mp": 10,
    "pullIn": {
     "metres": 0.8
    },
@@ -5636,7 +5636,7 @@
    "name": "Whirlwind",
    "shape": "around",
    "element": "physical",
-   "mult": 0.75,
+   "mult": 0.36,
    "radius": 5.5,
    "repeats": 5,
    "repeatEvery": 0.3,
@@ -5648,14 +5648,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "repeats": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "radius": 1.5
@@ -5667,25 +5667,25 @@
    "name": "Wild Swing",
    "shape": "melee",
    "element": "physical",
-   "mult": 1.7,
+   "mult": 2.21,
    "reach": 4.5,
    "arc": 2.8,
    "cooldown": 3,
-   "mp": 3,
+   "mp": 2,
    "knock": {
     "push": 1.5
    },
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 1
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "knock": {
@@ -5712,14 +5712,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "reach": 3
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "arc": 0.5,
@@ -5735,11 +5735,11 @@
    "name": "Wind Palm",
    "shape": "beam",
    "element": "physical",
-   "mult": 2,
+   "mult": 2.6,
    "range": 16,
    "width": 3,
    "cooldown": 11,
-   "mp": 10,
+   "mp": 5,
    "knock": {
     "push": 6,
     "down": 1.2
@@ -5747,14 +5747,14 @@
    "ranks": [
     {},
     {
-     "power": 1.4,
+     "power": 1.25,
      "mp": 1.1,
      "add": {
       "range": 5
      }
     },
     {
-     "power": 1.8,
+     "power": 1.5,
      "mp": 1.2,
      "add": {
       "width": 1.5
@@ -5786,7 +5786,7 @@
      "shape": "melee",
      "reach": 2.4,
      "arc": 1.8,
-     "mult": 0.6,
+     "mult": 0.78,
      "hits": 2,
      "element": "physical",
      "status": "bleed"

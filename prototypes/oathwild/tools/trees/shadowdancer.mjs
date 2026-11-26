@@ -3,6 +3,7 @@
 import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
+  mpScale: 0.5,   // a melee hybrid has little mana: its abilities cost half (lead pass 2026-11-26)
   spells: {
     shadow_slash: {
       name: 'Shadow Slash', shape: 'melee', element: 'shadow', powerFrom: 'weapon', mult: 1.5, reach: 4.5, arc: 2.2, cooldown: 3, mp: 4,

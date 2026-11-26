@@ -48,7 +48,23 @@ export function buildCharacter(rules, plan, { seed = 1, background = 'farmhand',
     botTalents(rules, char);
   }
   if (gearLevel) outfit(rules, char, gearLevel, rng, gearRarity);
+  fillBar(rules, char);
   return char;
+}
+
+/**
+ * The bar a player would set up: the newest class's spells first, then by power (a multiclass hero whose 8 slots were
+ * filled by the first classes would otherwise never cast the advanced class's abilities — found 2026-11-26 when the
+ * Paladin lost its level-10 fight holding only Warrior and Cleric spells). One heal is kept if the hero has any.
+ */
+export function fillBar(rules, char) {
+  const known = spellSources(rules, char), order = char.classOrder || [];
+  const score = id => { const r = castRow(rules, char, id); return (order.indexOf(known[id].cls) + 1) * 100 + (r.mult || 0) * (r.repeats || 1) * 10 + (r.heal || r.healPower ? 5 : 0); };
+  const ids = Object.keys(known).sort((a, b) => score(b) - score(a));
+  const heal = ids.find(id => { const r = castRow(rules, char, id); return r.healPower || r.heal; });
+  const bar = ids.filter(id => castRow(rules, char, id).mult || castRow(rules, char, id).form).slice(0, heal ? 7 : 8);
+  if (heal && !bar.includes(heal)) bar.push(heal);
+  char.bar = bar.slice(0, rules.data.classes.rules.barSlots);
 }
 
 /** Swap the starter kit for level-appropriate normal items of the same kinds (what a player would have found). */

@@ -71,7 +71,7 @@ test('a heavy blow staggers a monster and cancels its wind-up (no blow comes out
   for (let i = 0; i < 40 && !m.windup; i++) ev.push(...step(world, STEP, {}));
   assert.ok(m.windup, 'it winds up');
   ev = [];
-  hit(world, u, m, { mult: 1, element: 'physical', applies: [] }, { basic: true, powerRange: [m.maxHp * 0.3, m.maxHp * 0.3] });
+  hit(world, u, m, { mult: 1, element: 'physical', applies: [] }, { basic: true, powerRange: [m.maxHp * 0.45, m.maxHp * 0.45] });   // clearly heavy after armour
   assert.ok(m.statuses.stagger, 'staggered');
   for (let i = 0; i < 10; i++) ev.push(...step(world, STEP, {}));
   assert.ok(!ev.some(e => e.t === 'hit' && e.from === m.id), 'the blow it was winding up never lands');

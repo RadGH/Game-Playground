@@ -4,6 +4,7 @@
 import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
+  power: 1.3,   // balance factor on every damage number (lead pass 2026-11-26, tools/sim-fights.mjs)
   role: 'Songs that hit hard',
   blurb: 'Blasts of sound that knock crowds flat, a lullaby for the ones left standing, and a song that lifts the party.',
   starter: ['rapier', 'light_chest', 'light_legs'],

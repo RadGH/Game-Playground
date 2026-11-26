@@ -96,6 +96,7 @@ export async function show(app, { enter = null } = {}) {
     const off = m.wt - now;
     clockOff = clockOff == null ? off : Math.max(clockOff + (off - clockOff) * 0.08, Math.min(clockOff, off));
     S.lastSnap = performance.now();
+    if (m.sp != null && app.me) app.me.speed = m.sp;        // my walking speed changed (a slow, a buff): predict with it
     for (const info of m.add || []) {
       let u = S.units.get(info.id);
       if (!u) { u = unitFrom(info); S.units.set(info.id, u); } else { u.info = info; u.mh = info.mh; u.mm = info.mm; u.ms = info.ms; }
@@ -125,6 +126,34 @@ export async function show(app, { enter = null } = {}) {
   const dying = new Set();
   const elementOf = spell => { try { return spell ? castRow(app.rules, app.me.char, spell)?.element || app.rules.spells?.[spell]?.element : null; } catch { return app.rules.spells?.[spell]?.element || null; } };
   const posOf = id => { const u = S.units.get(id); return u ? [u.x, u.y, u.z] : null; };
+  /** Seconds until a server event's moment is drawn (others are drawn interpDelay behind the server's clock). */
+  const drawDelay = e => (clockOff == null || e.at == null || Array.isArray(e.at) ? (app.tuning?.interpDelay ?? 0.1) : Math.max(0, Math.min(0.5, e.at - (performance.now() / 1000 + clockOff - (app.tuning?.interpDelay ?? 0.1)))));
+  // ---------------------------------------------------------------- monster tells (lessons rule 39: every blow can be seen and dodged)
+  // A monster winding up leans back into its swing and a red mark shows where the blow will land (a cone in front of
+  // it, a line toward its target for a shot) until it falls; roll out of the mark or through it (a roll is untouchable).
+  const tells = new Map();
+  function tell(e) {
+    const u = S.units.get(e.who); if (!u) return;
+    actors.get(e.who)?.windup(e.seconds);
+    u.swungAt = u.actedAt = performance.now() / 1000 + e.seconds;       // its 'hit' event will not start a second swing
+    endTell(e.who);
+    const t = S.units.get(e.to);
+    const dir = t ? { x: t.x - u.x, z: t.z - u.z } : { x: Math.sin(u.facing), z: Math.cos(u.facing) };
+    const l = Math.hypot(dir.x, dir.z) || 1; dir.x /= l; dir.z /= l;
+    const h = e.ranged
+      ? fx.indicator('line', { at: { x: u.x, z: u.z }, dir, length: Math.min(e.reach || 20, l + 2), width: 1.2, kind: 'hostile' })
+      : fx.indicator('cone', { at: { x: u.x, z: u.z }, dir, length: e.reach || 3, angle: e.arc || 1.9, radius: e.reach || 3, kind: 'hostile' });
+    tells.set(e.who, { h, until: performance.now() / 1000 + e.seconds + 0.08, dir });
+  }
+  function endTell(id) { const T = tells.get(id); if (T) { T.h?.stop(); tells.delete(id); } }
+  function updateTells() {
+    const now = performance.now() / 1000;
+    for (const [id, T] of tells) {
+      const u = S.units.get(id);
+      if (!u || now > T.until) { endTell(id); continue; }
+      T.h?.set({ at: { x: u.x, z: u.z }, dir: T.dir });
+    }
+  }
   function onEvent(e) {
     const me = S.meId;
     switch (e.t) {
@@ -135,6 +164,8 @@ export async function show(app, { enter = null } = {}) {
         if (p && e.blocked > 0 && e.to === me) { app.play.hud.number(p[0], p[1] + 0.5, p[2], `Blocked ${fmt(e.blocked)}`, 'block'); app.sfx('status.block.apply'); }
         actors.get(e.to)?.act(e.blocked > 0 && S.units.get(e.to)?.info.k === 'player' ? 'block' : 'hit');
         const from = S.units.get(e.from);
+        // every hit lands with weight: pushed back and puffed for a moment (heavier on a crit or a big share of health)
+        if (from) actors.get(e.to)?.flinch(from.x, from.z, !!e.crit || e.amount >= (S.units.get(e.to)?.mh || 1e9) * 0.18);
         if (from && !e.spell && !e.vis && performance.now() / 1000 - (from.swungAt || 0) > 0.35) { from.swungAt = performance.now() / 1000; from.actedAt = from.swungAt; actors.get(e.from)?.act('attack'); }
         if (p && e.spell) fx.impact(p.map((v, i) => (i === 1 ? v + 1.1 : v)), e.spell, e.element, 1);
         else if (p && e.vis) fx.impact(p.map((v, i) => (i === 1 ? v + 1.1 : v)), fx.kit ? fx.kit.visualFor(null, { kind: 'bolt', element: e.element }) : null, e.element, 0.7);   // a magic weapon's hit lands in its element
@@ -171,7 +202,15 @@ export async function show(app, { enter = null } = {}) {
       case 'xp': if (e.who === me) app.play.hud.log(`+${fmt(e.amount)} experience`, 'xp'); break;
       case 'loot': if (e.players?.includes(app.me?.char?.id)) { app.play.hud.log(`Loot waiting: ${e.name || 'remains'}`, 'loot'); app.sfx('loot.common'); } break;
       case 'skill': if (e.who === me) app.toast(`${app.rules.data.skillsUse.skills[e.skill]?.name || 'Skill'} is now ${fmt(e.to)}`, 'good'); break;
-      case 'dodge': actors.get(e.who)?.act('dodge'); break;
+      case 'dodge': if (e.who !== me) actors.get(e.who)?.roll(e.seconds || 0.3); break;   // my own roll starts when I press (step)
+      // combat motion (js/rules/combat.js knockUnit / startRush / monster wind-ups): drawn on the server's clock
+      case 'knock': actors.get(e.who)?.knock(e, drawDelay(e)); if (e.down > 0 && posOf(e.who)) app.sfx('melee.crit'); break;
+      case 'leap': if (e.who !== me) actors.get(e.who)?.leap({ air: e.air, len: Math.hypot(e.to[0] - e.from[0], e.to[1] - e.from[1]), delay: drawDelay(e) }); break;
+      case 'rush': if (e.who !== me) actors.get(e.who)?.lunge({ seconds: e.seconds, delay: drawDelay(e) }); break;
+      case 'land': { const y = heightAt(e.at[0], e.at[1]); fx.impact([e.at[0], y + 0.3, e.at[1]], e.spell, elementOf(e.spell) || 'physical', Math.max(1, (e.radius || 3) / 2.5)); if (e.who === me) app.sfx('melee.crit'); break; }
+      case 'burst': { const y = heightAt(e.at[0], e.at[1]); fx.impact([e.at[0], y + 0.6, e.at[1]], e.spell, elementOf(e.spell) || 'fire', Math.max(1.5, (e.radius || 3) / 2)); if (e.who === me) app.sfx('melee.crit'); break; }   // an exploding ball (the fireball) bursts
+      case 'windup': tell(e); break;
+      case 'windupEnd': endTell(e.who); break;
       case 'mount': { const a = actors.get(e.who); if (a) actors.setMounted(a, !!e.on); if (e.who === me && e.thrown) app.toast('Thrown from your horse.', 'bad'); break; }
       case 'leash': { const p = posOf(e.who); if (p) app.play.hud.number(p[0], p[1], p[2], 'Evade', 'miss'); break; }
       case 'channelEnd': if (e.who === me) channelSlot = null; break;
@@ -368,12 +407,13 @@ export async function show(app, { enter = null } = {}) {
     const power = powerPress; powerPress = false;
     const respawn = respawnPress; respawnPress = false;
     const auras = S.auras.get(S.meId) || [];
-    const held = auras.some(a => ['root', 'sleep', 'stagger', 'stasis', 'transmuted'].includes(a.id));
+    const held = auras.some(a => ['root', 'sleep', 'stagger', 'knockdown', 'stasis', 'transmuted'].includes(a.id));
     const attack = (input.held('attack') || input.take('attackTap')) && !S.aimingSlot && placeSlot == null;
     pred.step({ x: dx, z: dz }, {
       canMove: !me.downed && !held, speed: app.me?.speed || 5, sneak: sneakOn, dodge, stamina: me.st,
       mounted: !!(me.fl & UF.mounted), facingDir: aim?.dir || f,
     }, STEP);
+    if (pred.state.dodged) actors.get(S.meId)?.roll(app.rules.data.combat.stamina.dodgeSeconds ?? 0.3);   // my roll, drawn at once
     const hero = { x: pred.state.x, z: pred.state.z };
     const d = aim?.dir || f;
     const it = S.interact;
@@ -381,7 +421,7 @@ export async function show(app, { enter = null } = {}) {
     const reviving = it?.kind === 'revive' && (input.held('interact') || S.autoRevive === it.id);
     const msg = { t: 'in', q: pred.state.q, mx: round(dx), mz: round(dz), ax: round(hero.x), ay: round(heightAt(hero.x, hero.z) + 1.4), az: round(hero.z), dx: round(d.x), dy: 0, dz: round(d.z),
       b: packButtons({ attack: attack || power, power, sneak: sneakOn, dodge, mount, respawn, interact: reviving }), c: -1, h: channelSlot != null };
-    if (pending) { msg.c = pending.slot; if (pending.at) msg.at = pending.at.map(round); msg.h = !!pending.held || channelSlot != null; pending = null; }
+    if (pending) { msg.c = pending.slot; if (pending.at) msg.at = pending.at.map(round); msg.h = !!pending.held || channelSlot != null; predictRush(pending, msg, me, held); pending = null; }
     else if ((attack || power) && aim && LANDS.has(myPlan()?.shape)) msg.at = landAt().map(round);     // where a lobbed wand / tome / staff attack lands
     if (reviving) msg.rv = it.id;
     if (S.target) msg.tg = S.target;
@@ -389,6 +429,34 @@ export async function show(app, { enter = null } = {}) {
     if (attack || power) lastAttackAt = performance.now() / 1000;
   }
   const round = v => Math.round(v * 100) / 100;
+
+  // ---------------------------------------------------------------- leaps and charges, predicted
+  // A leap / charge cast in this step moves me along the same steps the server will (js/rules/combat.js startRush,
+  // predict.js rush) from the next step on, so the hero flies at once and lands where the server lands it — no snap.
+  const rushUntil = {};
+  function predictRush(p, msg, me, held) {
+    const spell = slotSpell(p.slot); const row = spell && rowOf(spell);
+    if (!row || (row.shape !== 'leap' && row.shape !== 'dash') || me.downed || held || pred.busy()) return;
+    const now = performance.now() / 1000;
+    if ((S.cooldowns?.[spell] || 0) > 0.15 || (rushUntil[spell] || 0) > now || (me.mp ?? 0) < (row.mp || 0)) return;
+    const x = pred.state.x, z = pred.state.z;
+    let dir = { x: msg.dx, z: msg.dz }, len;
+    if (row.shape === 'dash') len = Math.min(row.dash?.range || row.range || 10, row.range || 99);
+    else {
+      // = combat.js groundPoint: the aimed point, pulled in to the range; no point → 12 m (or less) ahead
+      const range = row.range || 12;
+      let tx, tz;
+      if (msg.at) { tx = msg.at[0]; tz = msg.at[2]; const d = Math.hypot(tx - x, tz - z); if (d > range) { tx = x + (tx - x) / d * range; tz = z + (tz - z) / d * range; } }
+      else { const l = Math.hypot(dir.x, dir.z) || 1; tx = x + dir.x / l * Math.min(range, 12); tz = z + dir.z / l * Math.min(range, 12); }
+      len = Math.hypot(tx - x, tz - z);
+      if (len > 0.05) dir = { x: tx - x, z: tz - z };
+    }
+    const secs = pred.rush(row.shape, dir, len, STEP);
+    rushUntil[spell] = now + Math.max(0.5, (row.cooldown || 1) * 0.5);
+    if (row.shape === 'leap') actors.get(S.meId)?.leap({ air: secs, me: true, len });
+    else actors.get(S.meId)?.lunge({ seconds: secs, me: true });
+  }
+
 
   // ---------------------------------------------------------------- the magic weapon's attack (lobs and placed styles)
   const LANDS = new Set(['lob', 'ground']);
@@ -488,6 +556,7 @@ export async function show(app, { enter = null } = {}) {
       app.play.hud.crosshair(aim.unit ? (aim.unit.hostile ? 'foe' : 'friend') : '');
       updateLandFx();
     }
+    updateTells();
     const nowS = performance.now() / 1000;
     for (const u of S.units.values()) {
       const a = actors.get(u.id); if (!a) continue;

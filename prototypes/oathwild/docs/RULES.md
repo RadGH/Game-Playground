@@ -103,8 +103,14 @@ Fighting). Four **cornerstones** at level 10: Juggernaut, Glass Cannon, Quicksil
   attribute + gear. Out of a fight both come back at 4% a second.
 - **Walking**: 6.2 m/s (`data/attributes.json` base.moveSpeed; was 5.4 with a Run button until 2026-11-25 — owner
   #127: no run, a bit faster). A horse is ×1.65 (about 10.2 m/s, the same as before).
-- **Stamina** (Guessed numbers, `data/combat.json`): 80 + Constitution + Dexterity; a dodge roll 25 (4 m, a third of
-  a second where nothing hits you), a power attack 20 (×1.8 damage). It comes back 1 second after you last spent it.
+- **Stamina** (Guessed numbers, `data/combat.json`): 80 + Constitution + Dexterity; a dodge roll 25, a power attack
+  20 (×1.8 damage). It comes back at 9 a second (was 14), 1 second after you last spent it — a fresh hero rolls 4
+  times in a row, then about once every 3 seconds.
+- **The roll** (2026-11-26, owner: "improve movement and dodging"): 5.5 m in 0.3 s (was 4 m in 0.25 s) the way you
+  move (or toward the crosshair standing still); nothing hits you for the first 0.26 s; 0.35 s after it ends before
+  the next. The browser runs the same steps (no snap back) and plays Tabard's Roll clip sped up to the roll's length.
+- **Walking** is full speed at once and stops at once (no sliding); slows and speed buffs reach the browser in every
+  snapshot (`sp`), so a slowed hero is no longer pulled back each step.
 - **Block** (owner #126, 2026-11-25: "block should be auto chance, more like WoW"; `data/combat.json` block): no
   button. A shield in the off hand blocks a physical blow from the front half by itself: buckler 10% (stops 40% of
   the blow), shield 14% (50%), kite shield 16% (55%), tower shield 20% (65%), aegis 20% (70%), rune aegis 22% (70%).
@@ -204,12 +210,48 @@ nothing; the damage, statuses and shape of the spell stay.
 - **Control**: rooted (can't move), asleep (can't act until hit), feared (runs), silenced (can't cast), stunned.
 - The buff bar gets each status's icon id, time left, stacks, and a tooltip with its live numbers.
 
+## Combat feel: throws, leaps, charges, tells (2026-11-26)
+
+Owner, after playing on an iPhone: *"I don't want to sit still auto attacking like an npc. I want things to get
+blown apart by fireball explosions and smack things in a circle knocking down enemies around me."*
+
+- **Knockback / knockdown** (a spell row's `knock: { push, down, stagger }`, `data/combat.json` knock): the target is
+  THROWN `push` metres away from the blow (a blast throws away from where it burst, not from the caster) over
+  0.3–0.45 s, a sim step at a time, so the ground check stops it at walls, rivers and cliff edges. With `down` it then
+  lies flat for `down` seconds and takes 0.45 s to get up: no moving, swinging or casting (aura `knockdown`), damage
+  as normal. Bosses move ¼ as far and lie ⅓ as long; champions/elites 0.6. Heroes are never thrown.
+- **Stagger**: a row's `knock.stagger`, or any single blow taking 18% of a (non-boss) monster's health: it loses the
+  blow it was winding up.
+- **Leap** (shape `leap`: range, radius, mult, knock): you jump to the aimed ground point (at most the range) over
+  0.45 s, untouchable in the air, and land hitting everything within the radius. **Charge** (shape `dash`): you run
+  its dash range at 34 m/s, untouchable, hitting each foe you pass once. Both run in the browser's prediction too.
+- **Exploding ball** (a bolt row with `explode: { radius }`, the Fireball): a big ball (touches foes 0.35 m further
+  out than a plain bolt) that bursts on the first foe it touches, at the aimed ground point, or at the end of its
+  range; the burst hits everything within the radius with the row's full damage, statuses and knock.
+- **Monster tells** (lessons rule 39; `data/combat.json` monsters.windup*): every monster blow starts with a 0.55 s
+  wind-up (bosses 0.85, shooters 0.6, a row may set its own `windup`): it stops, leans back, a red mark shows on the
+  ground, and it turns at most 2.5 radians a second. The blow lands only on a target still in front of it (110°) and
+  within reach + 0.6 m; rolling out of the mark or through it (untouchable) avoids it ("Dodged"). The time between
+  blows stays the monster's `attackEvery`.
+- **Hit reactions** (drawn): every hit pushes the body back 0.28 m and puffs it 12% for a moment (0.45 m / 16% on a
+  crit or a heavy blow); thrown bodies fly in an arc and tip flat (the whole model: the fal monster rigs have no
+  knockdown clip), lie there, and rise.
+
+## Balance goal (`data/combat.json` `_goal`)
+
+A level-N hero using their abilities kills ONE level-N normal monster in about 6–10 s losing at most 35% health; TWO
+is a real fight they win with abilities and rolls; THREE is dangerous; a boss is long for one, fine for a group; the
+weapon alone still wins a 1v1, slowly. `tools/sim-fights.mjs` measures it (every base class at levels 1/3/5/10 vs 1,
+2, 3 same-level monsters of every kind; the bot casts its bar and rolls out of half the tells; plain kit to level 3,
+magic finds from 5); `tests/rules/balance.test.mjs` pins the goal.
+
 ## Monsters
 
 - Farhold's monster rows, scaled to Oathwild's two regions (`data/monsters.json`), at levels from the region and
-  camp (`data/regions.json`): Brightwater Vale 1–5, Thornmere Wilds 5–10. Oathwild monsters have 3× Farhold's
-  health and 1.7× its damage, and grow 30% health and 10% damage a level (`data/combat.json`; Guessed, tuned so a
-  level-matched monster takes a few seconds to ten to kill solo and two at once are a real fight).
+  camp (`data/regions.json`): Brightwater Vale 1–5, Thornmere Wilds 5–10. Oathwild monsters have 6.5× Farhold's
+  health and 1.9× its damage, and grow 28% health and 5% damage a level (`data/combat.json`; retuned 2026-11-26
+  against the balance goal above — was 3× / 1.7× / 30% / 10%: the rebuilt class abilities killed a same-level monster
+  in 1–3 s, and level-1 monsters hit a fresh hero too hard).
 - They notice you inside their range (much closer if you **sneak**), fight whoever has the most threat (damage, and
   half of healing; a taunt forces them), and give up past 45 m from home — walking back unhurtable, healed.
 - Camp bosses use champion numbers ×1.5 health. No wisps (lessons rule 72): the Guardian Light wisp is not used.

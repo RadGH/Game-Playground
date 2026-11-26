@@ -108,7 +108,7 @@
     "magicWeaponShare": 0.5,
     "moveSpeed": 6.2,
     "stamina": 80,
-    "staminaRegen": 14
+    "staminaRegen": 9
   },
   "schoolAttr": {
     "_doc": "Which attribute powers a spell, by its element. `weapon` spells use the weapon in your hands instead (melee or ranged power).",

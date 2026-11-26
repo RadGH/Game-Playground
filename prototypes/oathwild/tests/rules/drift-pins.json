@@ -296,8 +296,8 @@
   "reach": 3
  },
  "strike": {
-  "amount": 20,
-  "hp": 1491,
-  "armor": 34
+  "amount": 21,
+  "hp": 1401,
+  "armor": 32
  }
 }

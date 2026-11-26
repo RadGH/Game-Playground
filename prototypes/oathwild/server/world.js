@@ -9,7 +9,7 @@
 // `meta` = { code, name, public, owner, created } · `state` = world-state.js record (or null for a new world)
 // `persist({ world, chars })` is called with what to write (the hub writes files).
 import {
-  createWorld, addPlayer, removePlayer, refreshPlayer, step as simStep, respawnPlayer, die, castRefusal, spellPowerRange, spawnMonster,
+  createWorld, addPlayer, removePlayer, refreshPlayer, step as simStep, respawnPlayer, die, castRefusal, spellPowerRange, spawnMonster, walkSpeedOf, knockUnit,
 } from '../js/rules/combat.js';
 import { createWorldState, fromJSON, toJSON, flagsFor, discoverShrine, setHomeShrine, homeShrine, clearCamp, campsToRespawn, note } from '../js/rules/world-state.js';
 import { openFor, takeItem, takeGold, takeAll, chestOpenFor, chestDef, isEmptyFor, createContainer } from '../js/rules/loot.js';
@@ -191,6 +191,12 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       const c = P.char, n = Math.max(1, Math.min(5, msg.levels | 0 || 1));
       addXp(rules, c, xpToReach(rules, (c.level || 1) + pendingLevels(rules, c) + n) - (c.xp || 0));
       changed(P);
+      return;
+    }
+    // dev builds only: throw every monster within 15 m (knockback + knockdown; tests/ui/knock-shot.mjs)
+    if (msg.t === 'devKnock' && dev) {
+      const u = unitOf(P); if (!u) return;
+      for (const m of [...world.units.values()]) if (m.kind === 'monster' && Math.hypot(m.x - u.x, m.z - u.z) < 15) knockUnit(world, u, m, { push: Number(msg.push) || 4, down: Number(msg.down) || 3 });
       return;
     }
     // dev builds only: still, unkillable targets in a fan ahead of the hero (screenshots of attacks)
@@ -660,6 +666,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       for (const id of P.seen.keys()) if (!keep.has(id)) { gone.push(id); P.seen.delete(id); }
       const ev = events.filter(e => eventFor(e, me));
       const msg = { t: 's', tk: tick, wt: R2(world.t), ack: P.ack, u: rows };
+      const sp = speedOf(me); if (sp !== P.sp) { P.sp = sp; msg.sp = sp; }
       if (add.length) msg.add = add;
       if (gone.length) msg.gone = gone;
       if (ev.length) msg.ev = ev;
@@ -715,15 +722,9 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     }));
   }
   /** The walking speed the sim would use now (the browser predicts its own hero with it). */
-  function speedOf(u) {
-    let k = 1;
-    for (const st of Object.values(u.statuses || {})) k += st.move || 0;
-    let slow = 0;
-    for (const st of Object.values(u.statuses || {})) slow = Math.max(slow, st.slow || 0);
-    let v = u.sheet.moveSpeed * (1 - Math.min(0.9, slow)) * k;
-    if (u.mounted) v *= rules.data.inventory.mount.speedMult;
-    return R2(v);
-  }
+  // the sim's own walking speed (js/rules/combat.js walkSpeedOf: slows, speed buffs, the horse), so the browser's
+  // prediction walks exactly as fast; sent again in a snapshot (`sp`) whenever it changes (a slow landing, a buff ending)
+  function speedOf(u) { return R2(walkSpeedOf(world, u)); }
   function sendWorld(P) {
     P.send(JSON.stringify({
       t: 'wstate', flags: ws.flags, my: ws.playerFlags[P.char.id] || [], quests: ws.quests, shrines: ws.shrines, found: ws.found, camps: ws.camps,

@@ -21,7 +21,7 @@ export function botTalents(rules, char) {
 }
 
 /** A character built along `plan` (a list of class ids, one per level after the first), points auto-spent. */
-export function buildCharacter(rules, plan, { seed = 1, background = 'farmhand', paths = {}, attrPlan = null, gearLevel = null, skills = {} } = {}) {
+export function buildCharacter(rules, plan, { seed = 1, background = 'farmhand', prefer = [], attrPlan = null, gearLevel = null, gearRarity = 'magic', skills = {} } = {}) {
   const rng = makeRng(seed);
   const first = plan[0];
   // raise what the planned classes require first, then the main class's attributes
@@ -34,7 +34,7 @@ export function buildCharacter(rules, plan, { seed = 1, background = 'farmhand',
   const made = createCharacter(rules, { id: `hero_${plan.join('_')}_${seed}`, name: 'Bot', background, attributes: attrs, cls: first }, rng);
   if (!made.ok) throw new Error(made.why);
   const char = made.char;
-  suggestSpend(rules, char, first, { path: paths[first] });
+  suggestSpend(rules, char, first, { prefer });
   // use-skills the plan needs (a player raises these by doing them: sneaking past camps, picking locks…)
   for (const [k, v] of Object.entries(skills)) for (let g = 0; g < 5000 && (char.skills[k]?.v || 0) < v; g++) gainSkill(rules, char, k, Object.keys(rules.data.skillsUse.skills[k].gain)[0], 5);
   addXp(rules, char, xpToReach(rules, plan.length));
@@ -44,25 +44,28 @@ export function buildCharacter(rules, plan, { seed = 1, background = 'farmhand',
     const r = levelUp(rules, char, { cls, flags: ['pact_sealed', 'barrow_tome', 'gravecutter_contract'], attr: null });
     if (!r.ok) throw new Error(`level ${i + 1} into ${cls}: ${r.why}`);
     if (r.gained.attrPoint) { const k = attr || primary[0]; char.attrSpent[k] = (char.attrSpent[k] || 0) + 1; }
-    for (const c of Object.keys(char.classLevels)) suggestSpend(rules, char, c, { path: paths[c] });
+    for (const c of Object.keys(char.classLevels)) suggestSpend(rules, char, c, { prefer });
     botTalents(rules, char);
   }
-  if (gearLevel) outfit(rules, char, gearLevel, rng);
+  if (gearLevel) outfit(rules, char, gearLevel, rng, gearRarity);
   return char;
 }
 
 /** Swap the starter kit for level-appropriate normal items of the same kinds (what a player would have found). */
-export function outfit(rules, char, level, rng) {
+export function outfit(rules, char, level, rng, rarity = 'magic') {
   for (const [slot, it] of Object.entries(char.gear)) {
-    const fresh = rules.rpg.loot.generate(it.baseKey, 'magic', 'high', { rng, ilvl: level, level });
+    const fresh = rules.rpg.loot.generate(it.baseKey, rarity, rarity === 'magic' ? 'high' : 'mid', { rng, ilvl: level, level });
     if (fresh && canWear(rules, char, fresh, { slot }).ok) char.gear[slot] = fresh;
   }
 }
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
-/** One bot input for player `u`. */
-export function botInput(world, u) {
+/**
+ * One bot input for player `u`. opts: basic (weapon only, no spells), dodge (roll out of a monster's wind-up that is
+ * aimed at it and about to land — what a player does when they see the tell; lessons rule 39).
+ */
+export function botInput(world, u, { basic = false, dodge = false, dodgeSkill = 1 } = {}) {
   if (u.downed) return { respawn: false };
   const foes = [...world.units.values()].filter(m => m.kind === 'monster' && m.alive);
   if (!foes.length) return {};
@@ -75,6 +78,14 @@ export function botInput(world, u) {
   const want = reach != null ? Math.min(9, Math.max(1.6, reach * 0.75)) : ranged && !u.form ? 9 : 1.6;
   const move = d > want + 0.5 ? { x: dir[0], z: dir[2] } : (d < want - 3 && Math.hypot(u.x, u.z) < 20 ? { x: -dir[0], z: -dir[2] } : null);
   const input = { aim: { origin: [u.x, 1.5, u.z], dir }, move, attack: d < (reach != null ? reach + 0.5 : ranged ? 30 : 3.5) };
+  if (dodge && !u.dash && !u.rush && u.stamina >= world.rules.data.combat.stamina.dodge) {
+    // a wind-up aimed at me that lands within the next 0.2 s: roll sideways and a little back
+    // dodgeSkill: the share of tells this player reacts to (a hash of the tell, so the world's dice are untouched)
+    const sees = m => dodgeSkill >= 1 || ((Math.imul(Math.round(m.windup.started * 20) + 7, 2654435761) ^ m.id.length * 977) >>> 0) % 1000 < dodgeSkill * 1000;
+    const w = foes.find(m => m.windup && m.windup.target === u.id && m.windup.until - world.t < 0.2 && dist(m, u) < (m.ranged ? 99 : (m.reach || 2.2) + 1.5) && sees(m));
+    if (w) { const ax = (u.x - w.x) / (dist(u, w) || 1), az = (u.z - w.z) / (dist(u, w) || 1); input.move = { x: az * 0.8 + ax * 0.6, z: -ax * 0.8 + az * 0.6 }; input.dodge = true; return input; }
+  }
+  if (basic) return input;
   // spells: heal when hurt, otherwise the first damaging one in range that is ready
   // every known spell, biggest cooldown first (a player would arrange their own bar the same way)
   const known = Object.keys(spellSources(world.rules, u.char)).map(id => castRow(world.rules, u.char, id)).sort((a, b) => (b.cooldown || 0) - (a.cooldown || 0)).map(r => r.id);
@@ -95,19 +106,20 @@ export function botInput(world, u) {
 }
 
 /** Run a fight: players (characters) vs monsters [{ id, level, rank }]. Returns { won, seconds, players, damage }. */
-export function runFight(rules, chars, foes, { seed = 7, maxSeconds = 120, spread = 10 } = {}) {
+export function runFight(rules, chars, foes, { seed = 7, maxSeconds = 120, spread = 10, basic = false, dodge = false, dodgeSkill = 1 } = {}) {
   const world = createWorld(rules, { seed });
   const players = chars.map((c, i) => addPlayer(world, c, { at: [i * 1.5, 0] }));
   foes.forEach((f, i) => spawnMonster(world, f.id, f.level, [((i % 3) - 1) * 2, spread + Math.floor(i / 3) * 2], { rank: f.rank || 'normal' }));
   const dt = 1 / rules.data.combat.tickHz;
-  let damage = 0, taken = 0;
+  let damage = 0, taken = 0, dodges = 0, contact = null;   // contact: the first blow either way (the fight, not the walk)
   for (let t = 0; t < maxSeconds; t += dt) {
     const inputs = {};
-    for (const p of players) inputs[p.id] = botInput(world, p);
+    for (const p of players) inputs[p.id] = botInput(world, p, { basic, dodge, dodgeSkill });
     const ev = step(world, dt, inputs);
+    for (const e of ev) { if (e.t === 'dodge') dodges++; if (contact == null && (e.t === 'hit' || e.t === 'miss')) contact = t; }
     for (const e of ev) if (e.t === 'hit') { if (players.some(p => p.id === e.from) || world.units.get(e.from)?.owner) damage += e.amount; else taken += e.amount; } else if (e.t === 'tick') { if (!players.some(p => p.id === e.to)) damage += e.amount; }
     const monstersLeft = [...world.units.values()].some(m => m.kind === 'monster');
-    if (!monstersLeft) return { won: true, seconds: Math.round(t * 10) / 10, players: players.map(p => ({ hp: Math.round(p.hp), maxHp: p.maxHp, downed: !!p.downed })), damage: Math.round(damage), taken: Math.round(taken), world };
+    if (!monstersLeft) return { won: true, seconds: Math.round(t * 10) / 10, players: players.map(p => ({ hp: Math.round(p.hp), maxHp: p.maxHp, downed: !!p.downed })), damage: Math.round(damage), taken: Math.round(taken), dodges, fight: Math.round((t - (contact ?? 0)) * 10) / 10, world };
     if (players.every(p => p.downed)) return { won: false, seconds: Math.round(t * 10) / 10, players: players.map(p => ({ hp: 0, maxHp: p.maxHp, downed: true })), damage: Math.round(damage), taken: Math.round(taken), world };
   }
   return { won: false, seconds: maxSeconds, timeout: true, players: players.map(p => ({ hp: Math.round(p.hp), maxHp: p.maxHp, downed: !!p.downed })), damage: Math.round(damage), taken: Math.round(taken), world };

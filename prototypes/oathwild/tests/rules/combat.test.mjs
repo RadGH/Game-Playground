@@ -9,7 +9,7 @@ import { buildCharacter, runFight, botInput } from './bot.mjs';
 import { PLANS, PLAN_SKILLS, MIXES } from './plans.mjs';
 import { createWorld, addPlayer, spawnMonster, step, castSpell, respawnPlayer, snapshot, hit } from '../../js/rules/combat.js';
 import { openFor } from '../../js/rules/loot.js';
-import { classDef, refundPoints, choosePath, buyNode } from '../../js/rules/classes.js';
+import { classDef, refundPoints, choosePath, buyNode, castRow } from '../../js/rules/classes.js';
 
 const BASE = Object.keys(PLANS).filter(c => classDef(rules, c).tier === 'base');
 const FIGHT = {
@@ -94,10 +94,10 @@ test('downed, revived by an ally, and respawned at a shrine with a small gold an
 
 test('druid: wolf shape changes the body (a real wolf) and, with Pack Leader, calls wolves', () => {
   const ch = buildCharacter(rules, PLANS.druid, { seed: 50, paths: { druid: 'shapeshifter' } });
-  // spend the druid's points by hand: wolf shape to rank 2, then Pack Leader
+  // spend the druid's points by hand: wolf shape, then Pack Leader
   refundPoints(rules, ch);
   choosePath(rules, ch, 'druid', 'shapeshifter');
-  for (const id of ['wolf_shape', 'wolf_shape', 'pack_leader']) assert.ok(buyNode(rules, ch, 'druid', id).ok, id);
+  for (const id of ['wolf_shape', 'pack_leader']) assert.ok(buyNode(rules, ch, 'druid', id).ok, id);   // one rank per node (2026-11-26 trees)
   const world = createWorld(rules, { seed: 5 });
   const p = addPlayer(world, ch);
   const speed = p.sheet.moveSpeed;
@@ -125,20 +125,27 @@ test('summoner druid: called wolves fight what attacks their owner', () => {
   assert.ok(petHits > 0);
 });
 
-test('taunt pulls a monster off the healer; healing draws threat', () => {
-  const tank = buildCharacter(rules, PLANS.warrior.slice(0, 5), { seed: 60, paths: { warrior: 'bulwark' } });
+test('threat: a monster turns on whoever hurts it most, and healing draws it too (no class has a pure taunt since 2026-11-26)', () => {
+  const tank = buildCharacter(rules, PLANS.warrior.slice(0, 5), { seed: 60 });
   const mage = buildCharacter(rules, PLANS.mage.slice(0, 5), { seed: 61 });
+  const healer = buildCharacter(rules, PLANS.cleric.slice(0, 5), { seed: 62 });
   const world = createWorld(rules, { seed: 7 });
   const pt = addPlayer(world, tank, { at: [0, 0] });
   const pm = addPlayer(world, mage, { at: [6, 0] });
+  const ph = addPlayer(world, healer, { at: [-6, 0] });
   const m = spawnMonster(world, 'road_thug', 5, [6, 3]);
-  hit(world, pm, m, { mult: 2, element: 'arcane', applies: [] }, { basic: true, powerRange: [20, 30] });
+  m.hp = m.maxHp = 1e6;
+  hit(world, pm, m, { mult: 1, element: 'arcane', applies: [] }, { basic: true, powerRange: [20, 20] });
   step(world, 0.05, {});
-  assert.equal(m.targetId, pm.id);
-  world.t += 1;
-  castSpell(world, pt, 'challenge', { aim: { dir: [1, 0, 0.5] } });
-  for (let i = 0; i < 4; i++) step(world, 0.05, {});
-  assert.equal(m.targetId, pt.id, 'Challenge taunts it onto the warrior');
+  assert.equal(m.targetId, pm.id, 'the first one to hurt it');
+  for (let i = 0; i < 5; i++) hit(world, pt, m, { mult: 1, element: 'physical', applies: [] }, { basic: true, powerRange: [60, 60] });
+  for (let i = 0; i < 30; i++) step(world, 0.05, {});
+  assert.equal(m.targetId, pt.id, 'the warrior hurt it far more: it turns on him');
+  const before = m.threat.get(ph.id) || 0;
+  pt.hp = 1;
+  castSpell(world, ph, Object.keys(healer.bar.reduce((o, id) => (o[id] = 1, o), {})).find(id => { const r = castRow(rules, healer, id); return r && (r.heal || r.healPower) && !r.mult; }) || healer.bar[0], { aim: { dir: [1, 0, 0] } });
+  step(world, 0.05, {});
+  assert.ok((m.threat.get(ph.id) || 0) > before, 'healing the warrior put the healer on its list');
 });
 
 test('sneaking: an enemy notices you from much closer in', () => {

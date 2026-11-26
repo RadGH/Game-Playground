@@ -21,7 +21,7 @@ export const SUPPORTED = Object.freeze(new Set([
 /** Sub-fields kept inside the nested blocks (the rest is dropped the same way). */
 const SUB = {
   onHit: ['taunt', 'heal', 'healAllies'],
-  knock: ['stagger', 'push'],
+  knock: ['stagger', 'push', 'down'],
   taunt: ['radius', 'seconds'],
   place: ['kind', 'seconds', 'radius', 'every', 'strike', 'heal', 'debuff', 'buff', 'follow'],
   summon: ['def', 'count', 'lifetime', 'temporary', 'name'],
@@ -39,7 +39,7 @@ const FORM_STATS = ['armorPct', 'maxHpPct', 'movePct', 'hastePct', 'thorns'];
 const BUFF_FIELDS = ['damage', 'resist', 'haste', 'move', 'armor', 'dealLess', 'takeMore', 'healPerSecond', 'slow'];
 
 /** Farhold's shapes -> the targeting kinds the client draws (ARCH.md "Spell targeting"). */
-export const SHAPE_KIND = Object.freeze({ bolt: 'bolt', ground: 'ground', melee: 'cone', around: 'self', beam: 'line', dash: 'line', self: 'self', summon: 'self' });
+export const SHAPE_KIND = Object.freeze({ bolt: 'bolt', ground: 'ground', leap: 'ground', melee: 'cone', around: 'self', beam: 'line', dash: 'line', self: 'self', summon: 'self' });
 
 const clone = o => (o == null ? o : structuredClone(o));
 

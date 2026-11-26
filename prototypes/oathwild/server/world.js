@@ -14,7 +14,7 @@ import {
 import { createWorldState, fromJSON, toJSON, flagsFor, discoverShrine, setHomeShrine, homeShrine, clearCamp, campsToRespawn, note } from '../js/rules/world-state.js';
 import { openFor, takeItem, takeGold, takeAll, chestOpenFor, chestDef, isEmptyFor, createContainer } from '../js/rules/loot.js';
 import { levelUp, pendingLevels, respec, respecPrice, addXp, xpToReach } from '../js/rules/levels.js';
-import { buyNode, choosePath, classDef, addToBar, spellSources } from '../js/rules/classes.js';
+import { buyNode, choosePath, classDef, addToBar, spellSources, cleanNodes } from '../js/rules/classes.js';
 import { takeTalent } from '../js/rules/talents.js';
 import { spendAttrPoint } from '../js/rules/attributes.js';
 import { sheetOf, attrTotals } from '../js/rules/sheet.js';
@@ -109,6 +109,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     for (const P of players.values()) if (P.char.id === char.id) return { error: 'That character is already in this world.' };
     // a magic item made before casters existed learns its element and style now (same item id = same answer)
     for (const it of [...Object.values(char.gear || {}), ...(char.bag || [])]) finishCaster(rules, it);
+    // a hero saved on the old ranked trees (before 2026-11-26) moves onto the new ones: unknown nodes go, points back
+    cleanNodes(rules, char);
     const at = startPoint(char);
     const shrine = shrinePos(homeShrine(ws, char.id)) || spawnAt;
     const u = addPlayer(world, char, { at: [at.x, at.z], shrine: [shrine.x, shrine.z] });
@@ -321,7 +323,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       }
       // ---- levelling (every call validated by the rules core; all-or-nothing)
       case 'levelup': {
-        const r = levelUp(rules, c, { cls: m.cls, path: m.path || null, spend: (m.spend || []).filter(x => typeof x === 'string'), attr: m.attr || null, flags: flagsFor(ws, c.id) });
+        const r = levelUp(rules, c, { cls: m.cls, spend: (m.spend || []).filter(x => typeof x === 'string'), attr: m.attr || null, flags: flagsFor(ws, c.id) });
         if (!r.ok) return err(P, r.why);
         changed(P);
         broadcast({ t: 'say', text: `${c.name} reached level ${c.level} (${classDef(rules, m.cls).name} ${c.classLevels[m.cls]}).`, kind: 'level' });

@@ -53,22 +53,24 @@ test('the Plate Training talent lets a mage wear plate (with Strength 15 and mai
   assert.ok(canWear(rules, mage, plate(makeRng(5)), { slot: 'chest' }).ok);
 });
 
-test('a paladin wears plate from Paladin 2 when Strength allows', () => {
-  const pal = buildCharacter(rules, PLANS.paladin, { seed: 5 });
-  assert.ok(profSources(rules, pal).plate.some(s => /Plate Training \(Paladin 2\)/.test(s)));
+test('a paladin wears plate once its plate training is learned, when Strength allows', () => {
+  const pal = buildCharacter(rules, PLANS.paladin, { seed: 5, prefer: ['prof_plate'] });
+  assert.ok((profSources(rules, pal).plate || []).length, 'plate training from the tree');
   assert.ok(canWear(rules, pal, plate(makeRng(6)), { slot: 'chest' }).ok);
 });
 
-test('weapons: martial and two-handed Strength; bows need bow training', () => {
+test('weapons: each kind needs its own training (owner 2026-11-26) and two-handers need Strength', () => {
   const ch = createCharacter(rules, { attributes: suggestedSpread(rules, ['int', 'wis']), cls: 'mage' }, makeRng(7)).char;
   const sword = rules.rpg.loot.generate('sword2h', 'normal', 'medium', { rng: makeRng(8), ilvl: 3 });
   const A = rules.data.proficiency.attrNeeds, want = A.weapons.sword2h.base + Math.floor(sword.ilvl / A.perLevels);
   assert.equal(itemNeeds(rules, sword).attr.value, want);
-  assert.match(canWear(rules, ch, sword, { slot: 'weapon' }).why, new RegExp(`Martial weapons needs training.*and ${want} Strength`));
+  assert.match(canWear(rules, ch, sword, { slot: 'weapon' }).why, new RegExp(`Two-handed weapons needs training.*and ${want} Strength`));
   const bow = rules.rpg.loot.generate('bow', 'normal', 'medium', { rng: makeRng(9), ilvl: 3 });
-  assert.match(canWear(rules, ch, bow, { slot: 'weapon' }).why, /Bows and crossbows/);
+  assert.match(canWear(rules, ch, bow, { slot: 'weapon' }).why, /Bows needs training/);
+  const staff = rules.rpg.loot.generate('staff', 'normal', 'medium', { rng: makeRng(9), ilvl: 3 });
+  assert.ok(canWear(rules, ch, staff, { slot: 'weapon' }).ok, "the mage's free Staff training");
   const dagger = rules.rpg.loot.generate('dagger', 'normal', 'medium', { rng: makeRng(9), ilvl: 3 });
-  assert.ok(canWear(rules, ch, dagger, { slot: 'weapon' }).ok, 'simple weapons for everyone');
+  assert.match(canWear(rules, ch, dagger, { slot: 'weapon' }).why, /Daggers needs training/, 'a dagger is its own training too');
 });
 
 test('carry weight: every item weighs something; over the limit you walk at half speed', () => {

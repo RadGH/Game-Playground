@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rules } from './setup.mjs';
-import { classIds, classDef, nodeMaxRank, maxClassLevel, rankCapAt, classRefusal, buyNode, choosePath, nodeRefusal, pointsLeft, castRow, spellSources } from '../../js/rules/classes.js';
+import { classIds, classDef, maxClassLevel, classRefusal, buyNode, choosePath, nodeRefusal, pointsLeft, castRow, spellSources, cleanNodes } from '../../js/rules/classes.js';
 import { hasEffect, spellRow } from '../../js/rules/spells.js';
 import { STAT_KEYS } from '../../js/rules/sheet.js';
 import { STAT_TEXT_KEYS } from '../../js/rules/describe.js';
@@ -40,8 +40,6 @@ test('every node references something real and sits inside its class levels', ()
       if (seen.has(n.id)) bad.push(`${c}/${n.id}: duplicate id`);
       seen.add(n.id);
       if (!(n.level >= 1 && n.level <= max)) bad.push(`${c}/${n.id}: level ${n.level} outside 1-${max}`);
-      if (n.path && !d.paths?.[n.path]) bad.push(`${c}/${n.id}: unknown path ${n.path}`);
-      if (n.path && n.level < C.rules.pathLevel) bad.push(`${c}/${n.id}: a path node before the path level`);
       if (n.kind === 'spell') {
         if (!rules.spells[n.spell]) bad.push(`${c}/${n.id}: no spell ${n.spell}`);
         else if (!hasEffect(spellRow(rules, n.spell, { rank: 1 }))) bad.push(`${c}/${n.id}: ${n.spell} does nothing in the sim`);
@@ -53,7 +51,6 @@ test('every node references something real and sits inside its class levels', ()
       } else if (n.kind === 'mod') {
         const target = d.nodes.find(x => x.id === n.on);
         if (target?.kind !== 'spell') bad.push(`${c}/${n.id}: modifies ${n.on}, which is not a spell node of this class`);
-        else if ((n.needsRank || 1) > nodeMaxRank(rules, target)) bad.push(`${c}/${n.id}: needs a rank its spell does not have`);
         if (!n.change || !Object.keys(n.change).length) bad.push(`${c}/${n.id}: changes nothing`);
       } else bad.push(`${c}/${n.id}: unknown kind ${n.kind}`);
     }
@@ -63,13 +60,9 @@ test('every node references something real and sits inside its class levels', ()
     const caps = d.nodes.filter(n => n.choice === 'capstone');
     if (caps.length < 2) bad.push(`${c}: fewer than 2 capstones`);
     if (caps.some(n => n.level !== max)) bad.push(`${c}: a capstone below the last level`);
-    // specialty classes are short, base/advanced run to 10 with paths
+    // specialty classes are short, base/advanced run to 10 (no paths since 2026-11-26: tests/rules/trees.test.mjs)
     if (d.tier === 'specialty') { if (max > C.rules.specialtyMaxLevel) bad.push(`${c}: specialty longer than ${C.rules.specialtyMaxLevel}`); }
-    else {
-      if (max !== C.rules.maxClassLevel) bad.push(`${c}: not a full tree`);
-      if (!d.paths || Object.keys(d.paths).length < 2) bad.push(`${c}: needs 2-3 paths`);
-      for (const p of Object.keys(d.paths || {})) if (!d.nodes.some(n => n.path === p)) bad.push(`${c}: path ${p} has no nodes`);
-    }
+    else if (max !== C.rules.maxClassLevel) bad.push(`${c}: not a full tree`);
   }
   assert.deepEqual(bad, []);
 });
@@ -100,10 +93,10 @@ test('round 1: at least 8 unlockable classes are reachable by level 10; the rest
   for (const c of ids.filter(c => classDef(rules, c).round > 1)) assert.ok(classRefusal(rules, { classLevels: {} }, c)?.includes('later round'), c);
 });
 
-test('Paladin opens plate (at Paladin 2) and needs Warrior 3, Cleric 1, Strength 14 and Wisdom 12', () => {
+test('Paladin opens plate (by Paladin 3) and needs Warrior 3, Cleric 1, Strength 14 and Wisdom 12', () => {
   const pal = classDef(rules, 'paladin');
   const plate = pal.nodes.find(n => n.kind === 'prof' && n.grants.includes('plate'));
-  assert.equal(plate.level, 2);
+  assert.ok(plate && plate.level <= 3, 'the plate training node');
   assert.deepEqual(pal.requires.classes, { warrior: 3, cleric: 1 });
   const why = classRefusal(rules, { classLevels: { warrior: 3 } }, 'paladin', { attrs: { str: 15, wis: 12 } });
   assert.match(why, /Cleric 1 \(you have 0\)/);
@@ -111,53 +104,56 @@ test('Paladin opens plate (at Paladin 2) and needs Warrior 3, Cleric 1, Strength
   assert.match(classRefusal(rules, { classLevels: { warrior: 3, cleric: 1 } }, 'paladin', { attrs: { str: 13, wis: 12 } }), /Strength 14 \(you have 13\)/);
 });
 
-test('druid: three real directions — shapeshifter (real wolf and bear), summoner, caster', () => {
+test('druid: shapeshifts into REAL animals, calls animals, and casts — all in one tree (no paths)', () => {
   const d = classDef(rules, 'druid');
-  assert.deepEqual(Object.keys(d.paths).sort(), ['caster', 'shapeshifter', 'summoner']);
-  const shapes = d.nodes.filter(n => n.path === 'shapeshifter' && n.kind === 'spell').map(n => spellRow(rules, n.spell).form?.body?.creature);
-  assert.deepEqual(shapes.sort(), ['bear', 'cat', 'wolf']);
-  const pack = d.nodes.find(n => n.id === 'pack_leader');
-  assert.equal(pack.path, 'shapeshifter');
-  assert.ok(pack.change.add.form.pack.pet === 'grove_wolf', 'Pack Leader: the wolf shape calls wolves (owner report #8)');
-  assert.ok(d.nodes.some(n => n.path === 'summoner' && n.kind === 'spell' && spellRow(rules, n.spell).pet), 'summoner calls companions');
-  // a shapeshifter cannot buy summoner nodes
-  const ch = createCharacter(rules, { attributes: suggestedSpread(rules, ['wis', 'con']), cls: 'druid' }, makeRng(1)).char;
-  addXp(rules, ch, 99999);
-  levelUp(rules, ch, { cls: 'druid' }); levelUp(rules, ch, { cls: 'druid', path: 'shapeshifter' });
-  assert.match(nodeRefusal(rules, ch, 'druid', 'call_wolf'), /Summoner path; you chose Shapeshifter/);
-  assert.equal(nodeRefusal(rules, ch, 'druid', 'wolf_shape'), null);
+  assert.equal(d.paths, undefined);
+  const shapes = d.nodes.filter(n => n.kind === 'spell').map(n => spellRow(rules, n.spell).form?.body?.creature).filter(Boolean);
+  assert.ok(shapes.includes('wolf') && shapes.includes('bear'), `real wolf and bear shapes (owner reports #8, #21): ${shapes}`);
+  assert.ok(d.nodes.some(n => n.kind === 'spell' && (spellRow(rules, n.spell).pet || spellRow(rules, n.spell).summon)), 'calls companions');
+  assert.ok(d.nodes.some(n => n.kind === 'spell' && !spellRow(rules, n.spell).form && spellRow(rules, n.spell).mult), 'casts attacks');
 });
 
-test('class points: earned per class level, spent only in that class; ranks gated by class level', () => {
+test('class points: earned per class level, spent only in that class; nodes need their level and what they build on', () => {
   const ch = createCharacter(rules, { attributes: suggestedSpread(rules, ['str', 'con']), cls: 'warrior' }, makeRng(2)).char;
   assert.equal(pointsLeft(rules, ch, 'warrior'), C.rules.pointsPerLevel);
-  assert.ok(buyNode(rules, ch, 'warrior', 'hardy').ok);
-  assert.match(nodeRefusal(rules, ch, 'warrior', 'cleave'), /Rank 2 of Cleave needs Warrior level 3/);
-  assert.match(nodeRefusal(rules, ch, 'warrior', 'warcry'), /opens at Warrior level 2/);
-  const cleave = classDef(rules, 'warrior').nodes.find(n => n.id === 'cleave');
-  assert.equal(rankCapAt(rules, 'warrior', cleave, 1), 1);
-  assert.equal(rankCapAt(rules, 'warrior', cleave, 3), 2);
-  assert.equal(rankCapAt(rules, 'warrior', cleave, 5), 3);
-  // modifiers need their spell at a rank first
+  assert.equal(ch.nodes['warrior/cleave'], 1, 'the free starting spell');
+  assert.equal(ch.nodes['warrior/prof_sword'], 1, 'the free starting training');
+  assert.ok(buyNode(rules, ch, 'warrior', 'prof_axe').ok);
+  assert.match(nodeRefusal(rules, ch, 'warrior', 'prof_axe'), /already have/);
+  assert.match(nodeRefusal(rules, ch, 'warrior', 'shield_bash'), /opens at Warrior level 2/);
   addXp(rules, ch, 99999);
-  for (let i = 0; i < 3; i++) levelUp(rules, ch, { cls: 'warrior' });
-  assert.match(nodeRefusal(rules, ch, 'warrior', 'wide_arc'), /needs Cleave at rank 2/);
-  assert.ok(buyNode(rules, ch, 'warrior', 'cleave').ok);
-  assert.ok(buyNode(rules, ch, 'warrior', 'wide_arc').ok);
-  assert.ok(castRow(rules, ch, 'cleave').mods.includes('Wide Arc'));
+  for (let i = 0; i < 4; i++) levelUp(rules, ch, { cls: 'warrior' });   // Warrior 5
+  // a rank node is its own icon and needs the rank before; a modifier needs its spell; a mastery its training
+  assert.match(nodeRefusal(rules, ch, 'warrior', 'shield_bash_2'), /needs Shield Bash first/);
+  assert.ok(buyNode(rules, ch, 'warrior', 'shield_bash').ok);
+  assert.ok(buyNode(rules, ch, 'warrior', 'shield_bash_2').ok);
+  assert.equal(castRow(rules, ch, 'shield_bash').rank, 2, 'Shield Bash II raises the spell to rank 2');
+  assert.match(nodeRefusal(rules, ch, 'warrior', 'mastery_mace'), /needs Maces and hammers first/);
+  assert.ok(buyNode(rules, ch, 'warrior', 'wide_cleave').ok);
+  assert.ok(castRow(rules, ch, 'cleave').mods.includes('Wide Cleave'));
   // capstones exclude each other
   const caps = classDef(rules, 'warrior').nodes.filter(n => n.choice === 'capstone');
   ch.classLevels.warrior = 10; ch.nodes[`warrior/${caps[0].id}`] = 1;
   assert.match(nodeRefusal(rules, ch, 'warrior', caps[1].id), /only one of these/);
 });
 
-test('paths are chosen once, at the path level', () => {
-  const ch = createCharacter(rules, { attributes: suggestedSpread(rules, ['int', 'wis']), cls: 'mage' }, makeRng(3)).char;
-  assert.equal(choosePath(rules, ch, 'mage', 'frost').ok, false);
+test('no paths: choosing one is refused, and a hero saved on the old ranked trees is cleaned when they join', () => {
+  const ch = createCharacter(rules, { attributes: suggestedSpread(rules, ['str', 'con']), cls: 'warrior' }, makeRng(3)).char;
+  assert.equal(choosePath(rules, ch, 'warrior', 'bulwark').ok, false);
   addXp(rules, ch, 99999);
-  levelUp(rules, ch, { cls: 'mage' }); levelUp(rules, ch, { cls: 'mage' });
-  assert.ok(choosePath(rules, ch, 'mage', 'frost').ok);
-  assert.equal(choosePath(rules, ch, 'mage', 'arcane').ok, false);
+  levelUp(rules, ch, { cls: 'warrior' }); levelUp(rules, ch, { cls: 'warrior' });
+  // the old save shape: ranks above 1, path nodes, a path, grouped talents
+  ch.nodes = { 'warrior/cleave': 3, 'warrior/hardy': 2, 'warrior/arms_drill': 1, 'warrior/shield_bash': 1 };
+  ch.paths = { warrior: 'bulwark' }; ch.talents = { toughness: 3, martial_training: 1 }; ch.bar = ['cleave', 'breaching_shove'];
+  assert.equal(cleanNodes(rules, ch), true);
+  assert.deepEqual(ch.paths, {});
+  assert.equal(ch.nodes['warrior/cleave'], 1);
+  assert.equal(ch.nodes['warrior/hardy'], undefined);
+  assert.equal(ch.nodes['warrior/prof_sword'], 1, 'free nodes granted');
+  assert.deepEqual(ch.talents, { toughness: 1 });
+  assert.ok(!ch.bar.includes('breaching_shove'));
+  assert.equal(pointsLeft(rules, ch, 'warrior'), 3 * C.rules.pointsPerLevel - 1, 'every point but Shield Bash came back');
+  assert.equal(cleanNodes(rules, ch), false, 'safe to run more than once');
 });
 
 test('no limit on classes and no spreading penalty: five classes level freely', () => {
@@ -168,10 +164,9 @@ test('no limit on classes and no spreading penalty: five classes level freely', 
   assert.equal(C.rules.focus, undefined, 'owner 2026-11-23: no guard at all');
 });
 
-test('spells reused heavily: most tree spells are Farhold / Thousandvale rows', () => {
-  const used = new Set(ids.flatMap(c => classDef(rules, c).nodes.filter(n => n.kind === 'spell').map(n => n.spell)));
-  const reused = [...used].filter(s => rules.spells[s].source !== 'oathwild');
-  assert.ok(reused.length / used.size >= 0.7, `${reused.length}/${used.size} reused`);
+test("every tree spell is Oathwild's own row (owner 2026-11-26 rebuild)", () => {
+  const used = new Set(roundOne.flatMap(c => classDef(rules, c).nodes.filter(n => n.kind === 'spell').map(n => n.spell)));
+  for (const s of used) assert.equal(rules.spells[s].source, 'oathwild', s);
 });
 
 test('a known spell counts for the class it came from (deeper class = stronger)', () => {

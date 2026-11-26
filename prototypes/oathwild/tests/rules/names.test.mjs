@@ -11,13 +11,12 @@ import { STAT_KEYS } from '../../js/rules/sheet.js';
 const md = readFileSync(new URL('../../../../docs/banned-names.md', import.meta.url), 'utf8');
 const para = md.slice(md.indexOf('Heroic')).split('\n\n')[0].replace(/\n/g, ' ');
 const banned = para.replace(/\(as [^)]*\)/g, '').replace(/and the words.*$/, '').split(',').map(s => s.replace(/[*.]/g, '').trim()).filter(s => s.length > 2);
-const WORDS = [...banned, 'muster', 'ember', 'veil', 'wisp'];
+const WORDS = [...banned, 'muster', 'ember', 'veil', 'wisp', 'rim', 'gyre', 'shove'];   // rim/gyre/shove: owner 2026-11-26
 
 function allNames() {
   const d = rules.data, out = [];
   for (const [id, c] of Object.entries(d.classes.classes)) {
     out.push([`class ${id}`, c.name], [`class ${id} role`, c.role]);
-    for (const p of Object.values(c.paths || {})) out.push([`path of ${id}`, p.name]);
     for (const n of c.nodes) if (n.name) out.push([`node ${id}/${n.id}`, n.name]);
   }
   for (const [id, s] of Object.entries(rules.spells)) out.push([`spell ${id}`, s.base.name]);

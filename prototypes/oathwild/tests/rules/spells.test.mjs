@@ -41,12 +41,11 @@ test('every row only keeps fields the sim runs, and does something', () => {
 
 test('a modifier changes how its spell works', () => {
   const plain = spellRow(rules, 'cleave', { rank: 2 });
-  const wide = spellRow(rules, 'cleave', { rank: 2, mods: [{ name: 'Wide Arc', change: { add: { radius: 1.5 }, mult: 1.1 } }] });
-  assert.equal(wide.radius, plain.radius + 1.5);
+  const wide = spellRow(rules, 'cleave', { rank: 2, mods: [{ name: 'Wide Cleave', change: { add: { reach: 1.5, knock: { down: 1 } }, mult: 1.1 } }] });
+  assert.equal(wide.reach, plain.reach + 1.5);
   assert.ok(wide.mult > plain.mult);
-  const pack = spellRow(rules, 'wolf_shape', { rank: 2, mods: [{ name: 'Pack Leader', change: { add: { form: { pack: { pet: 'grove_wolf', count: 2, seconds: 30 } } } } }] });
-  assert.equal(pack.form.pack.count, 2);
-  assert.equal(pack.form.body.creature, 'wolf', 'the shape is still a real wolf');
+  assert.equal(wide.knock.down, 1, 'an added knock-down lands on the row');
+  assert.equal(wide.knock.push, plain.knock.push, 'and keeps the push it had');
 });
 
 // ------------------------------------------------------------------ the tooltip model

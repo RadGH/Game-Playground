@@ -44,6 +44,22 @@ await shoot('oak-near', pick.oak, 24, -700);
 await shoot('pine-near', pick.pine, 26, -700);
 await shoot('spruce-near', pick.spruce, 40, -900);
 await shoot('wood-far', pick.oak, 70, -250, 3.8);
+// from the hero's own camera inside a thick conifer wood (owner 2026-11-26: low skirts "block view of enemies"): the
+// densest spruce / pine spot, the default over-the-shoulder view, a wolf 14 m ahead — it must show under the crowns
+const wood = await page.evaluate(() => {
+  const T = window.app.scattered.trees.filter(t => /pine|spruce/.test(t.art));
+  let best = T[0], bn = 0;
+  for (const t of T.filter((_, i) => i % 7 === 0)) { const n = T.filter(u => Math.hypot(u.x - t.x, u.z - t.z) < 30).length; if (n > bn) { bn = n; best = t; } }
+  return { x: best.x + 4, z: best.z + 4, n: bn };
+});
+await page.evaluate(([x, z]) => window.app.net.send({ t: 'devTp', x, z }), [wood.x, wood.z]);
+await page.waitForTimeout(2500);
+await page.evaluate(() => window.app.net.send({ t: 'devDummy', n: 1 }));
+await page.waitForTimeout(2000);
+await page.evaluate(() => { const me = window.gameEye.state().me; const m = window.app.play.unitsState().filter(u => u.k === 'monster').sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0]; if (m) window.app.play.cam.setYaw(Math.atan2(m.x - me.x, m.z - me.z)); });
+await page.waitForTimeout(2500);
+await page.screenshot({ path: `${out}${tag}-${quality}${phone ? '-phone' : ''}-forest-hero.png` });
+console.log('forest spot', JSON.stringify(wood));
 const stats = await page.evaluate(() => window.app.worldView?.trees?.stats || null);
 console.log(quality, 'trees', JSON.stringify(stats), 'errors', errors.length, errors.slice(0, 4));
 await browser.close();

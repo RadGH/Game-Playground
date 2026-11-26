@@ -1,4 +1,4 @@
-// Phone taps reach the world: tap an NPC to talk, tap a corpse to loot, tap the Use button, and after a fall tap
+// Phone taps reach the world: tap an NPC to talk, tap a corpse to loot, hold the prompt (revive), and after a fall tap
 // "Wake at the shrine". (Owner 2026-11-24: "I cannot click to interact with npcs or loot corpses on mobile. I also
 // cannot click to revive at the shrine.")  Real touch taps (page.touchscreen), not synthetic clicks.
 //   node prototypes/oathwild/tests/ui/tap-interact.mjs [--desktop] [--base http://localhost:8401]   (needs oathwild-dev)
@@ -50,8 +50,15 @@ try {
   await page.waitForSelector('.hud-prompt:not([hidden])', { timeout: 5000 }).catch(() => {});
   if (await page.locator('.hud-prompt:not([hidden])').count()) { await tapSel('.hud-prompt'); await page.waitForTimeout(1200); w = await wins(); check(/talk/.test(w), `tap the prompt opens talk (windows: ${w})`); await closeWins(); await page.waitForTimeout(600); }
   else check(false, 'the interact prompt shows next to an NPC');
-  // 3. the Use button (phone only)
-  if (!desktop) { await tapSel('[data-tb="interact"]'); await page.waitForTimeout(1200); w = await wins(); check(/talk/.test(w), `Use button opens talk (windows: ${w})`); await closeWins(); await page.waitForTimeout(600); }
+  // 3. no separate Use button (owner 2026-11-26: every interaction has its own prompt); holding the prompt is the held
+  //    use the revive reads (input.held('interact')), so a fallen friend can still be brought back on a phone
+  if (!desktop) {
+    check(await page.locator('[data-tb="interact"]').count() === 0, 'no Use button on the phone (the prompt is the button)');
+    await page.waitForSelector('.hud-prompt:not([hidden])', { timeout: 5000 }).catch(() => {});
+    const held = await page.evaluate(() => { const el = document.querySelector('.hud-prompt'); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7 })); const on = window.app.input.held('interact'); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7 })); return { on, off: window.app.input.held('interact') }; });
+    check(held.on && !held.off, `holding the prompt holds Use (revive) and letting go releases it (${JSON.stringify(held)})`);
+    await closeWins(); await page.waitForTimeout(600);
+  }
   // 4. a corpse: dummies ahead, kill one with a dev-strong hit? use a real fight is slow — spawn a wolf, let the sim kill it
   // 4. a chest 9 m away, tapped from the right half of the screen (the drag-to-look area): the hero walks over and opens it
   const chest = await page.evaluate(() => { const me = window.gameEye.state().me; return [...window.app.W.data.placements.chests].sort((a, b) => Math.hypot(a.at[0] - me.x, a.at[1] - me.z) - Math.hypot(b.at[0] - me.x, b.at[1] - me.z))[0]; });

@@ -61,7 +61,7 @@ belong to the art and spell-visual helpers.
 | `js/client/` | `main.js` (the app contract), `screens/` (title, chars, creator, worlds, play), `play/` (camera + aim, prediction, HUD, minimap, touch), `render/` (view, world, actors, fx + Spell Kit, `caster-fx.js` = how each wand / tome / staff style looks), `ui/` (window kit, the ONE tooltip renderer `tip.js`, every window), `input/` (one binding table, keyboard/mouse/pad/touch, padnav) |
 | `ops/` | `oathwild` / `oathwild-dev` user units (linked, never enabled: `tools/game-servers.sh start oathwild-dev`) |
 
-Controls (rebind in Settings → Controls): WASD move, mouse look (click the world), left click attack, F power attack, Space dodge, X sneak, R horse, E talk/loot/use/revive (hold), 1–8 spells (ground spells: hold to aim, release to cast), Tab target, B bag, C character, K trade skills, N level up, L classes, T talents, P spellbook, J quests, M map, Esc menu. No block key and no run: a shield blocks by itself (a chance on the sheet and the shield's card), and walking is quick (owner 2026-11-25). Controller: left stick move, right stick look, RT attack, A dodge, X use, Y power, B sneak, LB/RB + A/B/X/Y spells, Start menu, d-pad up horse. Phone: stick + drag to look, Attack / Dodge / Use buttons, tap a person / remains / chest / shrine to use it (walks there when far), tap the prompt to use, tap a ground spell then tap the ground. Mouse: with a free mouse, click a person / remains / chest / shrine.
+Controls (rebind in Settings → Controls): WASD move, mouse look (click the world), left click attack, F power attack, Space dodge, X sneak, R horse, E talk/loot/use/revive (hold), 1–8 spells (ground spells: hold to aim, release to cast), Tab target, B bag, C character, K trade skills, N level up, L classes, T talents, P spellbook, J quests, M map, Esc menu. No block key and no run: a shield blocks by itself (a chance on the sheet and the shield's card), and walking is quick (owner 2026-11-25). Controller: left stick move, right stick look, RT attack, A dodge, X use, Y power, B sneak, LB/RB + A/B/X/Y spells, Start menu, d-pad up horse. Phone: stick + drag to look, Attack and Dodge buttons (no Use button since 2026-11-26: the on-screen prompt is the use button — tap it to use, hold it to bring a fallen friend back), tap a person / remains / chest / shrine to use it (walks there when far), tap a ground spell then tap the ground. Mouse: with a free mouse, click a person / remains / chest / shrine.
 
 ## The ground, sky and light (2026-11-24, "the world looks MVP")
 
@@ -159,6 +159,22 @@ smithy hammering and market chatter in the town's sound; a tall landmark (a temp
 
 ## History
 
+- 2026-11-26 — textured trees only, no Use button, one monster at a time (owner: "Where did these low poly mvp trees
+  come from? Unacceptable … They sit too low and block view of enemies", "Why is there a use button", "every enemy I
+  have seen has been in a pack of 5 or more … I can barely fight 1v1"). Trees: Low / Medium used to draw the trees
+  they thinned out as the flat vertex-coloured kit pine / oak (#132's invisible-collider fix); every tree now goes
+  through the storybook renderer at every setting (`render/world.js`; hand-placed tree props too), and the kit
+  instancer refuses a tree id. Spruce / fir skirts start higher and willow curtains are half as long (lowest leaves
+  ≥ 5 m as drawn); tufts within 7 m of the camera dissolve (`tufts.js` NEAR_FADE). Low at the Blighted Grove: 217 → 230
+  draw calls, 608k → 812k triangles (perf-kit). New rule: lessons rule 77 "No untextured models" — checked by
+  `tests/world/textured.test.mjs` (art.json rows textured or grandfathered; kit-props may not grow). Phone: the
+  on-screen prompt is the use button (tap = use, hold = revive); Dodge is a round button against Attack. Monsters:
+  camps laid out as small groups 28 m apart with a 12 m notice (`tools/place-world.mjs` CAMP_GROUPS writes
+  regions.json), roam spots spaced by notice + wander, roam notice ≤ 16 m, fighters' packs roll 1 / 2 / 3 at
+  65 / 27 / 8% (combat.json `packOdds`, `encounters.js packSize`). Encounters (`tools/pack-sizes.mjs`): before 13% one
+  monster, 19% five or more (the barrow 18); after 83% one, 17% two, 0.5% three, none bigger. Check:
+  `tests/world/packs.test.mjs` (sizes, boss guards, kill quests finishable).
+
 - 2026-11-25 — wildlife round (owner: "Rings should be easier to equip … When everything is looted, automatically close
   the popup. Include group/aoe looting like thousand vale. There is too few enemies in the world, except for large packs
   of goblins I cannot kill. Where are all the wild life? … Keep filling out the world"). Jewellery never asks a level
@@ -169,7 +185,7 @@ smithy hammering and market chatter in the town's sound; a tall landmark (a temp
   a field bull, barn rats, cave bats (`data/monsters.json`, `temper` skittish / defensive / hostile); every creature with
   nobody to fight wanders and grazes round its home (`combat.js wanderStep`, combat.json monsters.wander*); 23 new roam
   zones (40 in all). Camps of 5+ split into pairs on a ring with the boss in the middle and a shorter notice
-  (combat.json `campGroups`); the Goblin Warren laid out by hand (pickets, shamans, warchief). Hamlets Crossbrook and
+  (combat.json `campGroups`; replaced 2026-11-26 by hand groups of one or two); the Goblin Warren laid out by hand (pickets, shamans, warchief). Hamlets Crossbrook and
   Fernstead (map.json places + towns.json, the town planner); travellers on the long roads (`town.js planTravellers`).
   Checks: `tests/ui/wildlife-shots.mjs`.
 
@@ -200,7 +216,7 @@ smithy hammering and market chatter in the town's sound; a tall landmark (a temp
   leaf cards became house-sized single leaves; and one detail level for all distances meant Low (every phone) drew the
   far two-card clumps beside the hero. Leaves are now fluffy tufts (`tufts.js`). Low costs ~12% more triangles than the
   old flat cards (ground-probe, phone, Low). Phone HUD: Tap hints from the start, an Attack button, no empty slots.
-  Checks: `tests/ui/tap-interact.mjs [--desktop]` (NPC, prompt, Use, far chest walk-to, wolf remains, Wake at the
+  Checks: `tests/ui/tap-interact.mjs [--desktop]` (NPC, prompt, far chest walk-to, wolf remains, Wake at the
   shrine — real touch taps), `tests/ui/creator-shots.mjs [--phone]`; dev-only `devDown` / `devDummy hp`.
 
 - 2026-11-24 — Thousandvale's magic-weapon itemization (owner: "wands and tomes having special attacks"): 13 wand

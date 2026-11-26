@@ -229,6 +229,25 @@ function complete(id, v) {
     if (L.tex === 'rune_{school}') L.tex = 'spark_streak';
   }
   if (f === 'physical' && v.area) v.area = v.area.filter(L => L.tex !== 'band_runes');
+  // no white sheets (lessons rule 75; the first fireball blast read as pure white): a BIG additive shape (flipbook
+  // ≥ 2.5 m, sprite ≥ 1 m, a starburst ≥ 2 m) in an impact / area phase keeps white only for small cores — its colour
+  // stops shift one step darker (white→hot→mid→deep; fire's `hot` is near-white too) and its alpha tops out at 0.75
+  if (!v.tamed) {
+    const down = { white: 'hot', hot: 'mid', mid: 'deep', deep: 'deep' };
+    const fireLike = ['fire', 'physical', 'shadow', 'blood', 'poison', 'nature'].includes(f);
+    for (const ph of ['impact', 'area']) for (const L of v[ph] || []) {
+      if (L.blend === 'normal' || !(L.type === 'flipbook' || (L.type || 'emitter') === 'emitter')) continue;
+      const big = L.type === 'flipbook' ? (L.size ?? 2) >= 2.5 : Array.isArray(L.size) && L.size[1] >= (L.tex === 'burst_star' ? 2 : 1);
+      if (!big) continue;
+      if (L.tex === 'burst_star') { L.size = L.size.map(x => Math.min(x, 2)); L.life = Math.min(L.life ?? 0.2, 0.14); continue; }
+      if (Array.isArray(L.color)) L.color = L.color.map(c => (fireLike || c === 'white' ? down[c] || c : c));
+      L.alpha = (L.alpha || (L.type === 'flipbook' ? [1, 1, 0] : [0, 1, 0])).map(a => Math.min(a, 0.75));
+    }
+    v.tamed = 2;
+  } else if (v.tamed === 1) {   // the first pass gave flipbooks a fade-in by mistake (their default alpha starts full)
+    for (const ph of ['impact', 'area']) for (const L of v[ph] || []) if (L.type === 'flipbook' && L.alpha?.[0] === 0 && L.alpha[1] === 0.75) L.alpha = [0.75, 0.75, 0];
+    v.tamed = 2;
+  }
   // weapon sweeps: a second, accent-coloured edge
   if (v.sweep && v.sweep.length < 2) v.sweep.push({ type: 'sweep', seconds: 0.3, color: 'hot', edge: 'accent', opacity: 0.9, tex: 'band_light', inner: 0.75 });
 }
@@ -239,7 +258,7 @@ const NEW = {
   // and a huge explosion. Not just a dink on the enemies little toe." A straight, aimed projectile (explodes on the
   // first enemy or at the end of its range; the client draws the explosion at the row's explode.radius).
   fireball: {
-    label: 'Fireball (explodes)', kind: 'missile', school: 'fire', windupTime: 0.6, replaces: 1,
+    label: 'Fireball (explodes)', kind: 'missile', school: 'fire', windupTime: 0.6, replaces: 2,
     windup: [
       { type: 'emitter', at: 'hands', follow: true, texs: ['flame_1', 'flame_2', 'flame_3', 'flame_4', 'flame_6'], rate: 110, max: 120, life: [0.3, 0.55], size: [0.26, 0.42], sizeCurve: [0.5, 1, 0.3], color: ['hot', 'mid', 'deep'], edge: 'deep', dir: 'up', speed: [0.3, 0.9], spread: 0.35, radius: 0.1, shape: 'sphere', rot: 0 },
       { type: 'emitter', at: 'hand_r', follow: true, tex: 'fx_flame', rate: 20, max: 14, life: [0.4, 0.6], size: [0.6, 0.8], color: ['hot', 'mid', 'deep'], alpha: [0, 0.9, 0], dir: 'up', speed: [0.2, 0.4], rot: 0 },
@@ -261,19 +280,22 @@ const NEW = {
       { type: 'light', at: 'missile', intensity: 18, range: 9, flicker: 0.2, y: 0 },
     ] },
     impact: [
-      { type: 'flipbook', tex: 'fx_burst', size: 6.5, life: 0.6, color: ['white', 'hot', 'mid'], edge: 'deep' },
-      { type: 'emitter', tex: 'burst_star', burst: 1, life: 0.22, size: [4, 4], rot: 0, alpha: [1, 0.85, 0], color: ['white', 'white', 'hot'] },
-      { type: 'emitter', tex: 'fx_flame', burst: 36, shape: 'sphere', rad: 0.35, life: [0.6, 1.1], size: [1.6, 2.6], dir: 'outUp', speed: [2, 5], drag: 1.5, gravity: -1, color: ['hot', 'mid', 'deep'] },
-      { type: 'emitter', texs: ['flame_1', 'flame_2', 'flame_3', 'flame_5'], burst: 60, shape: 'sphere', rad: 0.3, life: [0.5, 0.9], size: [0.7, 1.3], dir: 'outUp', speed: [4, 9], drag: 1.2, spin: [1, 3], color: ['hot', 'mid', 'deep'] },
-      { type: 'emitter', tex: 'spark_streak', burst: 140, dir: 'outUp', speed: [7, 15], spread: 0.5, gravity: 11, drag: 0.3, life: [0.7, 1.4], size: [0.09, 0.15], stretch: 0.06, color: ['white', 'accent', 'hot'] },
+      // reads as FIRE, not a white sheet (lead review 2026-11-26, lessons rule 75): white only in a small, short core;
+      // the big shapes are saturated orange / red / yellow at partial alpha (additive stacks go white fast); dark smoke
+      // rolls up after; embers orange
+      { type: 'emitter', tex: 'burst_star', burst: 1, life: 0.1, size: [1.6, 1.6], rot: 0, alpha: [0.9, 0.6, 0], color: ['white', '#ffd060', '#ff8a1a'] },
+      { type: 'flipbook', tex: 'fx_burst', size: 5, life: 0.5, alpha: [0.75, 0.6, 0], color: ['#ffc040', '#ff6a10', '#c0240a'], edge: '#7a1004' },
+      { type: 'emitter', tex: 'fx_flame', burst: 18, shape: 'sphere', rad: 0.35, life: [0.6, 1.1], size: [1.5, 2.4], dir: 'outUp', speed: [2, 5], drag: 1.5, gravity: -1, alpha: [0, 0.55, 0], color: ['#ffb030', '#ff5a10', '#a01806'], edge: '#5a0a02' },
+      { type: 'emitter', texs: ['flame_1', 'flame_2', 'flame_3', 'flame_5'], burst: 50, shape: 'sphere', rad: 0.3, life: [0.5, 0.9], size: [0.6, 1.1], dir: 'outUp', speed: [4, 9], drag: 1.2, spin: [1, 3], alpha: [0, 0.75, 0], color: ['#ffc040', '#ff6a10', '#b02008'], edge: '#5a0a02' },
+      { type: 'emitter', tex: 'spark_streak', burst: 140, dir: 'outUp', speed: [7, 15], spread: 0.5, gravity: 11, drag: 0.3, life: [0.7, 1.4], size: [0.09, 0.15], stretch: 0.06, color: ['#ffd060', '#ff8020', '#c03008'] },
       { type: 'emitter', blend: 'normal', tex: 'shard_ice', burst: 40, dir: 'outUp', speed: [6, 12], spread: 0.6, gravity: 15, drag: 0.2, spin: [4, 10], life: [0.8, 1.4], size: [0.2, 0.42], color: ROCK, edge: '#201810', alpha: [1, 1, 0.8] },
-      { type: 'emitter', blend: 'normal', texs: ['smoke_1', 'smoke_2', 'smoke_3'], burst: 40, shape: 'sphere', rad: 0.4, life: [1.6, 2.8], size: [1.8, 3.2], sizeCurve: [0.5, 1, 1.6], dir: 'outUp', speed: [1, 3], drag: 1, alpha: [0, 0.6, 0], color: SMOKE_DARK, edge: '#120c0a', delay: 0.1 },
+      { type: 'emitter', blend: 'normal', texs: ['smoke_1', 'smoke_2', 'smoke_3'], burst: 45, shape: 'sphere', rad: 0.45, life: [1.8, 3.2], size: [2, 3.6], sizeCurve: [0.5, 1, 1.7], dir: 'up', speed: [1, 2.6], drag: 0.8, alpha: [0, 0.75, 0], color: ['#2a1a12', '#1c1410', '#120c0a'], edge: '#080504', delay: 0.18 },
       { type: 'emitter', blend: 'normal', texs: ['dust_1', 'smoke_3'], burst: 30, shape: 'ring', rad: 0.3, onGround: true, offset: [0, 0.3, 0], dir: 'out', speed: [6, 10], drag: 2.2, life: [1, 1.7], size: [1.4, 2.2], sizeCurve: [0.5, 1, 1.4], alpha: [0, 0.55, 0], color: DUST, edge: '#2a2418' },
-      { type: 'shell', shape: 'dome', tex: 'band_flame', rad: 0.25, grow: [0.4, 4.2, 0.35], height: 1.6, life: 0.55, fadeIn: 0, fadeOut: 0.35, opacity: 0.85, fade: 0.8, scroll: [0.4, -0.6], repeat: [4, 1], color: 'hot', edge: 'deep' },
-      { type: 'decal', at: 'ground', tex: 'ring_shock', rad: 1.2, grow: [0.05, 1, 0.45], life: 0.65, fadeIn: 0, fadeOut: 0.35, color: 'white', edge: 'accent', layer: 3 },
+      { type: 'shell', shape: 'dome', tex: 'band_flame', rad: 0.25, grow: [0.4, 4.2, 0.35], height: 1.6, life: 0.5, fadeIn: 0, fadeOut: 0.35, opacity: 0.5, fade: 0.8, scroll: [0.4, -0.6], repeat: [4, 1], color: '#ff8a1a', edge: '#a01806' },
+      { type: 'decal', at: 'ground', tex: 'ring_shock', rad: 1.2, grow: [0.05, 1, 0.45], life: 0.65, fadeIn: 0, fadeOut: 0.35, opacity: 0.8, color: '#ffb040', edge: '#c03008', layer: 3 },
       { type: 'decal', at: 'ground', tex: 'scorch', blend: 'normal', rad: 0.9, life: 9, fadeIn: 0.1, fadeOut: 3.5, opacity: 0.92, color: '#100806', edge: '#2a1a10', layer: 1 },
-      { type: 'decal', at: 'ground', tex: 'scorch', rad: 0.75, life: 2.6, fadeOut: 2, opacity: 0.95, color: 'hot', edge: 'deep', layer: 2 },
-      { type: 'light', intensity: 60, range: 16, life: 0.7, y: 1.4 },
+      { type: 'decal', at: 'ground', tex: 'scorch', rad: 0.75, life: 2.6, fadeOut: 2, opacity: 0.8, color: '#ff6a10', edge: '#a01806', layer: 2 },
+      { type: 'light', intensity: 34, range: 16, life: 0.7, y: 1.4, color: '#ff7a20' },
       { type: 'shake', strength: 0.55 },
     ],
   },

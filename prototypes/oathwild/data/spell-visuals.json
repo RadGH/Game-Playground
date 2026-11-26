@@ -43,8 +43,8 @@
         ]
       },
       "impact": [
-        {"type": "flipbook", "tex": "fx_burst", "size": 4.48, "life": 0.63, "color": ["white", "hot", "mid"], "edge": "deep"},
-        {"type": "emitter", "tex": "fx_flame", "burst": 42, "shape": "sphere", "radius": 0.45, "life": [0.65, 1.11], "size": [0.96, 1.68], "dir": "up", "speed": [0.5, 1.4], "color": ["hot", "mid", "deep"]},
+        {"type": "flipbook", "tex": "fx_burst", "size": 4.48, "life": 0.63, "color": ["hot", "mid", "deep"], "edge": "deep", "alpha": [0.75, 0.75, 0]},
+        {"type": "emitter", "tex": "fx_flame", "burst": 42, "shape": "sphere", "radius": 0.45, "life": [0.65, 1.11], "size": [0.96, 1.68], "dir": "up", "speed": [0.5, 1.4], "color": ["mid", "deep", "deep"], "alpha": [0, 0.75, 0]},
         {"type": "emitter", "tex": "spark_streak", "burst": 120, "dir": "outUp", "speed": [4, 8], "spread": 0.45, "gravity": 9, "drag": 0.5, "life": [0.52, 1.04], "size": [0.08, 0.13], "stretch": 0.06, "color": ["white", "hot", "mid"]},
         {"type": "emitter", "blend": "normal", "texs": ["smoke_1", "smoke_3", "dust_1"], "burst": 36, "shape": "sphere", "radius": 0.5, "life": [1.3, 2.34], "size": [0.72, 1.2], "sizeCurve": [0.5, 1, 1.6], "dir": "up", "speed": [0.4, 1], "alpha": [0, 0.5, 0], "color": ["#3a2a22", "#2a201c", "#1a1412"], "edge": "#120c0a", "delay": 0.08},
         {"type": "decal", "tex": "ring_shock", "size": 6.5, "grow": [0.1, 1, 0.35], "life": 1.2, "fadeIn": 0, "fadeOut": 0.3, "color": "hot", "edge": "mid"},
@@ -53,7 +53,7 @@
         {"type": "light", "intensity": 48, "range": 10.4, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.5},
         {"type": "emitter", "at": "point", "tex": "spark_streak", "burst": 36, "dir": "outUp", "speed": [5, 10], "spread": 0.5, "gravity": 10, "drag": 0.4, "life": [0.5, 1], "size": [0.08, 0.14], "stretch": 0.06, "color": ["white", "accent", "hot"], "debris": true},
-        {"type": "emitter", "at": "point", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 18, "shape": "sphere", "radius": 0.6, "dir": "outUp", "speed": [1.5, 4], "gravity": -1, "drag": 1.5, "life": [0.45, 0.8], "size": [0.6, 1.1], "sizeCurve": [0.6, 1, 0.3], "spin": [1, 3], "color": ["hot", "mid", "deep"], "debris": true},
+        {"type": "emitter", "at": "point", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 18, "shape": "sphere", "radius": 0.6, "dir": "outUp", "speed": [1.5, 4], "gravity": -1, "drag": 1.5, "life": [0.45, 0.8], "size": [0.6, 1.1], "sizeCurve": [0.6, 1, 0.3], "spin": [1, 3], "color": ["mid", "deep", "deep"], "debris": true, "alpha": [0, 0.75, 0]},
         {"type": "emitter", "at": "point", "blend": "normal", "texs": ["smoke_1", "smoke_2", "smoke_3"], "burst": 14, "shape": "sphere", "radius": 0.6, "dir": "up", "speed": [0.6, 1.6], "life": [1.2, 2.2], "size": [1, 1.8], "sizeCurve": [0.5, 1, 1.6], "alpha": [0, 0.55, 0], "color": ["#3a2a22", "#2a201c", "#1a1412"], "edge": "#120c0a", "delay": 0.06, "debris": true}
       ],
       "point": [
@@ -77,7 +77,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "frost_bolt": {
       "label": "Frost shard",
@@ -149,7 +150,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "arcane_missile": {
       "label": "Arcane missiles",
@@ -192,9 +194,9 @@
       },
       "impact": [
         {"type": "flipbook", "tex": "fx_burst", "size": 1.96, "life": 0.44, "color": ["white", "hot", "mid"], "edge": "deep"},
-        {"type": "emitter", "tex": "ring_shock", "burst": 1, "life": 0.39, "size": [1.92, 1.92], "sizeCurve": [0.3, 1, 1.3], "rot": 0, "color": ["white", "hot", "mid"]},
+        {"type": "emitter", "tex": "ring_shock", "burst": 1, "life": 0.39, "size": [1.92, 1.92], "sizeCurve": [0.3, 1, 1.3], "rot": 0, "color": ["hot", "hot", "mid"], "alpha": [0, 0.75, 0]},
         {"type": "emitter", "tex": "mote_star", "burst": 66, "dir": "random", "speed": [2, 4], "drag": 3, "life": [0.52, 0.91], "size": [0.1, 0.18], "color": ["white", "hot", "mid"]},
-        {"type": "emitter", "tex": "rune_arcane", "burst": 1, "life": 0.65, "size": [1.08, 1.08], "sizeCurve": [0.6, 1, 1.2], "spin": [3, 3], "alpha": [1, 0.7, 0], "color": ["hot", "mid", "deep"]},
+        {"type": "emitter", "tex": "rune_arcane", "burst": 1, "life": 0.65, "size": [1.08, 1.08], "sizeCurve": [0.6, 1, 1.2], "spin": [3, 3], "alpha": [0.75, 0.7, 0], "color": ["hot", "mid", "deep"]},
         {"type": "light", "intensity": 16, "range": 6.5, "life": 0.42, "y": 0.4},
         {"type": "decal", "at": "ground", "tex": "ring_shock", "size": 3.2, "grow": [0.08, 1, 0.4], "life": 0.6, "fadeIn": 0, "fadeOut": 0.35, "color": "white", "edge": "accent", "layer": 3},
         {"type": "emitter", "at": "point", "tex": "mote_star", "burst": 36, "dir": "outUp", "speed": [5, 10], "spread": 0.5, "gravity": 2, "drag": 2, "life": [0.5, 1], "size": [0.1, 0.16], "stretch": 0, "color": ["white", "hot", "accent"], "debris": true},
@@ -222,7 +224,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "shadow_bolt": {
       "label": "Shadow bolt",
@@ -263,7 +266,7 @@
         ]
       },
       "impact": [
-        {"type": "flipbook", "tex": "fx_burst", "size": 2.8, "life": 0.5, "color": ["hot", "mid", "deep"], "edge": "deep"},
+        {"type": "flipbook", "tex": "fx_burst", "size": 2.8, "life": 0.5, "color": ["mid", "deep", "deep"], "edge": "deep", "alpha": [0.75, 0.75, 0]},
         {"type": "emitter", "blend": "normal", "texs": ["smoke_1", "smoke_3"], "burst": 48, "shape": "sphere", "radius": 0.4, "life": [1.17, 1.95], "size": [0.72, 1.2], "sizeCurve": [0.5, 1, 1.5], "dir": "random", "speed": [0.6, 1.4], "drag": 1.5, "color": ["smoke"], "edge": "#000000", "alpha": [0, 0.75, 0]},
         {"type": "emitter", "tex": "spark_streak", "burst": 60, "dir": "random", "speed": [3, 6], "drag": 2, "life": [0.39, 0.65], "size": [0.08, 0.13], "stretch": 0.08, "color": ["hot", "mid", "deep"]},
         {"type": "decal", "tex": "stain_shadow", "blend": "normal", "size": 3.38, "life": 7.5, "fadeOut": 2, "opacity": 0.85, "color": "#05020a", "edge": "#1a0a2a"},
@@ -294,7 +297,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "bolt_generic": {
       "label": "Bolt (any school)",
@@ -362,7 +366,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "nature_bolt": {
       "label": "Thorn bolt",
@@ -431,7 +436,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "arrow": {
       "label": "Arrow",
@@ -497,7 +503,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "flask_throw": {
       "label": "Thrown flask",
@@ -514,15 +521,15 @@
         ]
       },
       "impact": [
-        {"type": "flipbook", "tex": "fx_burst", "size": 4.2, "life": 0.56, "color": ["white", "hot", "mid"], "edge": "deep"},
-        {"type": "emitter", "tex": "fx_flame", "burst": 36, "shape": "disc", "rad": 0.6, "onGround": true, "life": [0.65, 1.17], "size": [0.84, 1.32], "dir": "up", "speed": [0.5, 1.2], "color": ["hot", "mid", "deep"]},
+        {"type": "flipbook", "tex": "fx_burst", "size": 4.2, "life": 0.56, "color": ["hot", "mid", "deep"], "edge": "deep", "alpha": [0.75, 0.75, 0]},
+        {"type": "emitter", "tex": "fx_flame", "burst": 36, "shape": "disc", "rad": 0.6, "onGround": true, "life": [0.65, 1.17], "size": [0.84, 1.32], "dir": "up", "speed": [0.5, 1.2], "color": ["mid", "deep", "deep"], "alpha": [0, 0.75, 0]},
         {"type": "emitter", "tex": "spark_streak", "burst": 108, "dir": "outUp", "speed": [4, 8], "gravity": 9, "life": [0.52, 0.91], "size": [0.06, 0.11], "stretch": 0.06, "color": ["white", "hot", "mid"]},
         {"type": "decal", "tex": "ring_shock", "rad": 1.2, "grow": [0.1, 1, 0.35], "life": 1.2, "fadeIn": 0, "fadeOut": 0.3, "color": "hot", "edge": "mid"},
         {"type": "decal", "tex": "scorch", "blend": "normal", "rad": 1.03, "life": 9, "fadeOut": 2.5, "opacity": 0.85, "color": "#100806", "edge": "#2a1a10", "layer": 1},
         {"type": "light", "intensity": 41.6, "range": 10.4, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.5},
         {"type": "emitter", "at": "point", "tex": "spark_streak", "burst": 36, "dir": "outUp", "speed": [5, 10], "spread": 0.5, "gravity": 10, "drag": 0.4, "life": [0.5, 1], "size": [0.08, 0.14], "stretch": 0.06, "color": ["white", "accent", "hot"], "debris": true},
-        {"type": "emitter", "at": "point", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 18, "shape": "sphere", "radius": 0.6, "dir": "outUp", "speed": [1.5, 4], "gravity": -1, "drag": 1.5, "life": [0.45, 0.8], "size": [0.6, 1.1], "sizeCurve": [0.6, 1, 0.3], "spin": [1, 3], "color": ["hot", "mid", "deep"], "debris": true},
+        {"type": "emitter", "at": "point", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 18, "shape": "sphere", "radius": 0.6, "dir": "outUp", "speed": [1.5, 4], "gravity": -1, "drag": 1.5, "life": [0.45, 0.8], "size": [0.6, 1.1], "sizeCurve": [0.6, 1, 0.3], "spin": [1, 3], "color": ["mid", "deep", "deep"], "debris": true, "alpha": [0, 0.75, 0]},
         {"type": "emitter", "at": "point", "blend": "normal", "texs": ["smoke_1", "smoke_2", "smoke_3"], "burst": 14, "shape": "sphere", "radius": 0.6, "dir": "up", "speed": [0.6, 1.6], "life": [1.2, 2.2], "size": [1, 1.8], "sizeCurve": [0.5, 1, 1.6], "alpha": [0, 0.55, 0], "color": ["#3a2a22", "#2a201c", "#1a1412"], "edge": "#120c0a", "delay": 0.06, "debris": true}
       ],
       "windup": [
@@ -564,7 +571,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "meteor": {
       "label": "Falling stone",
@@ -583,8 +591,8 @@
         ]
       },
       "impact": [
-        {"type": "flipbook", "tex": "fx_burst", "size": 8.4, "life": 0.75, "color": ["white", "hot", "mid"], "edge": "deep"},
-        {"type": "emitter", "tex": "fx_flame", "burst": 66, "shape": "disc", "rad": 0.8, "onGround": true, "life": [0.78, 1.43], "size": [1.2, 2.16], "dir": "up", "speed": [1, 2.5], "color": ["hot", "mid", "deep"]},
+        {"type": "flipbook", "tex": "fx_burst", "size": 8.4, "life": 0.75, "color": ["hot", "mid", "deep"], "edge": "deep", "alpha": [0.75, 0.75, 0]},
+        {"type": "emitter", "tex": "fx_flame", "burst": 66, "shape": "disc", "rad": 0.8, "onGround": true, "life": [0.78, 1.43], "size": [1.2, 2.16], "dir": "up", "speed": [1, 2.5], "color": ["mid", "deep", "deep"], "alpha": [0, 0.75, 0]},
         {"type": "emitter", "tex": "spark_streak", "burst": 210, "dir": "outUp", "speed": [6, 12], "gravity": 10, "life": [0.78, 1.43], "size": [0.1, 0.16], "stretch": 0.05, "color": ["white", "hot", "mid"]},
         {"type": "emitter", "blend": "normal", "texs": ["dust_1", "smoke_1", "smoke_3"], "burst": 78, "shape": "ring", "rad": 0.5, "onGround": true, "life": [1.82, 3.12], "size": [1.44, 2.4], "sizeCurve": [0.5, 1, 1.5], "dir": "out", "speed": [2, 5], "drag": 1.6, "alpha": [0, 0.6, 0], "color": ["#4a3a2a", "#3a2a22", "#2a2018"], "edge": "#140c08"},
         {"type": "shell", "shape": "cylinder", "tex": "band_flame", "rad": 0.4, "grow": [0.2, 1.6, 0.5], "height": 2.64, "life": 1.08, "fadeOut": 0.5, "opacity": 0.9, "scroll": [0.05, -0.6], "color": "hot", "edge": "deep"},
@@ -594,7 +602,7 @@
         {"type": "light", "intensity": 96, "range": 18.2, "life": 1.12, "y": 1.2},
         {"type": "shake", "strength": 0.55},
         {"type": "emitter", "at": "point", "tex": "spark_streak", "burst": 36, "dir": "outUp", "speed": [5, 10], "spread": 0.5, "gravity": 10, "drag": 0.4, "life": [0.5, 1], "size": [0.08, 0.14], "stretch": 0.06, "color": ["white", "accent", "hot"], "debris": true},
-        {"type": "emitter", "at": "point", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 18, "shape": "sphere", "radius": 0.6, "dir": "outUp", "speed": [1.5, 4], "gravity": -1, "drag": 1.5, "life": [0.45, 0.8], "size": [0.6, 1.1], "sizeCurve": [0.6, 1, 0.3], "spin": [1, 3], "color": ["hot", "mid", "deep"], "debris": true},
+        {"type": "emitter", "at": "point", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 18, "shape": "sphere", "radius": 0.6, "dir": "outUp", "speed": [1.5, 4], "gravity": -1, "drag": 1.5, "life": [0.45, 0.8], "size": [0.6, 1.1], "sizeCurve": [0.6, 1, 0.3], "spin": [1, 3], "color": ["mid", "deep", "deep"], "debris": true, "alpha": [0, 0.75, 0]},
         {"type": "emitter", "at": "point", "blend": "normal", "texs": ["smoke_1", "smoke_2", "smoke_3"], "burst": 14, "shape": "sphere", "radius": 0.6, "dir": "up", "speed": [0.6, 1.6], "life": [1.2, 2.2], "size": [1, 1.8], "sizeCurve": [0.5, 1, 1.6], "alpha": [0, 0.55, 0], "color": ["#3a2a22", "#2a201c", "#1a1412"], "edge": "#120c0a", "delay": 0.06, "debris": true}
       ],
       "linger": {
@@ -653,7 +661,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "ring_of_dawn": {
       "label": "Hallowed ground",
@@ -730,7 +739,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "ground_generic": {
       "label": "Ground zone (any school)",
@@ -803,7 +813,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "poison_cloud": {
       "label": "Poison cloud",
@@ -888,7 +899,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "blizzard": {
       "label": "Whiteout",
@@ -962,7 +974,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "fire_wall": {
       "label": "Burning line",
@@ -1012,7 +1025,7 @@
         {"type": "emitter", "at": "point", "tex": "burst_star", "burst": 1, "life": 0.2, "size": [1.5, 1.5], "rot": 0, "alpha": [1, 0.85, 0], "color": ["white", "white", "hot"]},
         {"type": "decal", "at": "ground", "tex": "ring_shock", "size": 3.2, "grow": [0.08, 1, 0.4], "life": 0.6, "fadeIn": 0, "fadeOut": 0.35, "color": "white", "edge": "accent", "layer": 3},
         {"type": "emitter", "at": "point", "tex": "spark_streak", "burst": 36, "dir": "outUp", "speed": [5, 10], "spread": 0.5, "gravity": 10, "drag": 0.4, "life": [0.5, 1], "size": [0.08, 0.14], "stretch": 0.06, "color": ["white", "accent", "hot"], "debris": true},
-        {"type": "emitter", "at": "point", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 18, "shape": "sphere", "radius": 0.6, "dir": "outUp", "speed": [1.5, 4], "gravity": -1, "drag": 1.5, "life": [0.45, 0.8], "size": [0.6, 1.1], "sizeCurve": [0.6, 1, 0.3], "spin": [1, 3], "color": ["hot", "mid", "deep"], "debris": true},
+        {"type": "emitter", "at": "point", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 18, "shape": "sphere", "radius": 0.6, "dir": "outUp", "speed": [1.5, 4], "gravity": -1, "drag": 1.5, "life": [0.45, 0.8], "size": [0.6, 1.1], "sizeCurve": [0.6, 1, 0.3], "spin": [1, 3], "color": ["mid", "deep", "deep"], "debris": true, "alpha": [0, 0.75, 0]},
         {"type": "emitter", "at": "point", "blend": "normal", "texs": ["smoke_1", "smoke_2", "smoke_3"], "burst": 14, "shape": "sphere", "radius": 0.6, "dir": "up", "speed": [0.6, 1.6], "life": [1.2, 2.2], "size": [1, 1.8], "sizeCurve": [0.5, 1, 1.6], "alpha": [0, 0.55, 0], "color": ["#3a2a22", "#2a201c", "#1a1412"], "edge": "#120c0a", "delay": 0.06, "debris": true},
         {"type": "decal", "tex": "scorch", "blend": "normal", "size": 2.6, "life": 8, "fadeIn": 0.1, "fadeOut": 3, "opacity": 0.9, "color": "#100806", "edge": "#2a1a10", "layer": 1},
         {"type": "decal", "tex": "scorch", "size": 2.21, "life": 2.4, "fadeOut": 1.8, "opacity": 0.95, "color": "hot", "edge": "deep", "layer": 2},
@@ -1040,7 +1053,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "arrow_rain": {
       "label": "Arrow storm",
@@ -1110,7 +1124,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "frost_nova": {
       "label": "Frost nova",
@@ -1171,7 +1186,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "nova_generic": {
       "label": "Burst round the caster (any school)",
@@ -1229,7 +1245,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "whirl_slash": {
       "label": "Spinning strike",
@@ -1287,7 +1304,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "chain_lightning": {
       "label": "Chain lightning",
@@ -1312,13 +1330,13 @@
       },
       "impact": [
         {"type": "flipbook", "tex": "fx_burst", "size": 1.82, "life": 0.31, "color": ["white", "hot", "mid"], "edge": "deep"},
-        {"type": "emitter", "tex": "bolt_fork", "burst": 9, "life": [0.1, 0.18], "size": [1.08, 1.56], "color": ["white", "hot", "mid"], "alpha": [1, 1, 0]},
+        {"type": "emitter", "tex": "bolt_fork", "burst": 9, "life": [0.1, 0.18], "size": [1.08, 1.56], "color": ["hot", "hot", "mid"], "alpha": [0.75, 0.75, 0]},
         {"type": "emitter", "tex": "spark_streak", "burst": 66, "dir": "random", "speed": [3, 6], "drag": 2, "gravity": 3, "life": [0.33, 0.59], "size": [0.06, 0.1], "stretch": 0.1, "color": ["white", "hot", "mid"]},
         {"type": "decal", "tex": "scorch", "blend": "normal", "size": 1.56, "life": 4.5, "fadeOut": 1.5, "opacity": 0.7, "color": "#0a0a10", "edge": "#202030"},
         {"type": "light", "intensity": 32, "range": 7.8, "life": 0.25, "y": 0.6},
         {"type": "decal", "at": "ground", "tex": "ring_shock", "size": 3.2, "grow": [0.08, 1, 0.4], "life": 0.6, "fadeIn": 0, "fadeOut": 0.35, "color": "white", "edge": "accent", "layer": 3},
         {"type": "emitter", "at": "point", "tex": "spark_streak", "burst": 36, "dir": "outUp", "speed": [5, 10], "spread": 0.5, "gravity": 10, "drag": 0.4, "life": [0.5, 1], "size": [0.08, 0.14], "stretch": 0.06, "color": ["white", "accent", "hot"], "debris": true},
-        {"type": "emitter", "at": "point", "tex": "bolt_fork", "burst": 3, "shape": "sphere", "radius": 0.8, "life": [0.08, 0.16], "size": [1.2, 1.8], "color": ["white", "hot", "mid"], "alpha": [1, 1, 0], "debris": true},
+        {"type": "emitter", "at": "point", "tex": "bolt_fork", "burst": 3, "shape": "sphere", "radius": 0.8, "life": [0.08, 0.16], "size": [1.2, 1.8], "color": ["hot", "hot", "mid"], "alpha": [0.75, 0.75, 0], "debris": true},
         {"type": "shake", "strength": 0.28}
       ],
       "release": [
@@ -1350,7 +1368,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "beam_generic": {
       "label": "Beam / lance (any school)",
@@ -1411,7 +1430,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "breath_cone": {
       "label": "Breath / spray cone",
@@ -1437,7 +1457,7 @@
         {"type": "light", "at": "point", "intensity": 22.4, "range": 7.8, "life": 1.12, "flicker": 0.3, "y": 0},
         {"type": "decal", "at": "ground", "tex": "ring_shock", "size": 3.2, "grow": [0.08, 1, 0.4], "life": 0.6, "fadeIn": 0, "fadeOut": 0.35, "color": "white", "edge": "accent", "layer": 3},
         {"type": "emitter", "at": "point", "tex": "spark_streak", "burst": 36, "dir": "outUp", "speed": [5, 10], "spread": 0.5, "gravity": 10, "drag": 0.4, "life": [0.5, 1], "size": [0.08, 0.14], "stretch": 0.06, "color": ["white", "accent", "hot"], "debris": true},
-        {"type": "emitter", "at": "point", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 18, "shape": "sphere", "radius": 0.6, "dir": "outUp", "speed": [1.5, 4], "gravity": -1, "drag": 1.5, "life": [0.45, 0.8], "size": [0.6, 1.1], "sizeCurve": [0.6, 1, 0.3], "spin": [1, 3], "color": ["hot", "mid", "deep"], "debris": true},
+        {"type": "emitter", "at": "point", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 18, "shape": "sphere", "radius": 0.6, "dir": "outUp", "speed": [1.5, 4], "gravity": -1, "drag": 1.5, "life": [0.45, 0.8], "size": [0.6, 1.1], "sizeCurve": [0.6, 1, 0.3], "spin": [1, 3], "color": ["mid", "deep", "deep"], "debris": true, "alpha": [0, 0.75, 0]},
         {"type": "emitter", "at": "point", "blend": "normal", "texs": ["smoke_1", "smoke_2", "smoke_3"], "burst": 14, "shape": "sphere", "radius": 0.6, "dir": "up", "speed": [0.6, 1.6], "life": [1.2, 2.2], "size": [1, 1.8], "sizeCurve": [0.5, 1, 1.6], "alpha": [0, 0.55, 0], "color": ["#3a2a22", "#2a201c", "#1a1412"], "edge": "#120c0a", "delay": 0.06, "debris": true},
         {"type": "decal", "tex": "scorch", "blend": "normal", "size": 2.6, "life": 8, "fadeIn": 0.1, "fadeOut": 3, "opacity": 0.9, "color": "#100806", "edge": "#2a1a10", "layer": 1},
         {"type": "decal", "tex": "scorch", "size": 2.21, "life": 2.4, "fadeOut": 1.8, "opacity": 0.95, "color": "hot", "edge": "deep", "layer": 2},
@@ -1473,7 +1493,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "melee_slash": {
       "label": "Weapon strike",
@@ -1488,7 +1509,7 @@
       "impact": [
         {"type": "emitter", "tex": "burst_star", "burst": 1, "life": 0.18, "size": [1.14, 1.14], "rot": 0, "alpha": [1, 0.7, 0], "color": ["white", "hot", "mid"]},
         {"type": "emitter", "tex": "spark_streak", "burst": 54, "dir": "random", "speed": [3, 6], "gravity": 8, "drag": 0.8, "life": [0.33, 0.59], "size": [0.06, 0.1], "stretch": 0.07, "color": ["white", "hot", "mid"]},
-        {"type": "emitter", "tex": "ring_shock", "burst": 1, "life": 0.23, "size": [1.08, 1.08], "sizeCurve": [0.3, 1, 1.3], "rot": 0, "color": ["white", "hot", "mid"]},
+        {"type": "emitter", "tex": "ring_shock", "burst": 1, "life": 0.23, "size": [1.08, 1.08], "sizeCurve": [0.3, 1, 1.3], "rot": 0, "color": ["hot", "mid", "deep"], "alpha": [0, 0.75, 0]},
         {"type": "emitter", "blend": "normal", "tex": "dust_1", "burst": 9, "life": [0.52, 0.78], "size": [0.48, 0.72], "dir": "up", "speed": [0.2, 0.5], "alpha": [0, 0.3, 0], "color": ["#8a7a60"], "edge": "#3a3020"},
         {"type": "shake", "strength": 0.16},
         {"type": "decal", "at": "ground", "tex": "ring_shock", "size": 3.2, "grow": [0.08, 1, 0.4], "life": 0.6, "fadeIn": 0, "fadeOut": 0.35, "color": "white", "edge": "accent", "layer": 3},
@@ -1536,7 +1557,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "elemental_slash": {
       "label": "Weapon strike with an element",
@@ -1557,7 +1579,7 @@
         {"type": "shake", "strength": 0.2},
         {"type": "decal", "at": "ground", "tex": "ring_shock", "size": 3.2, "grow": [0.08, 1, 0.4], "life": 0.6, "fadeIn": 0, "fadeOut": 0.35, "color": "white", "edge": "accent", "layer": 3},
         {"type": "emitter", "at": "point", "tex": "spark_streak", "burst": 36, "dir": "outUp", "speed": [5, 10], "spread": 0.5, "gravity": 10, "drag": 0.4, "life": [0.5, 1], "size": [0.08, 0.14], "stretch": 0.06, "color": ["white", "accent", "hot"], "debris": true},
-        {"type": "emitter", "at": "point", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 18, "shape": "sphere", "radius": 0.6, "dir": "outUp", "speed": [1.5, 4], "gravity": -1, "drag": 1.5, "life": [0.45, 0.8], "size": [0.6, 1.1], "sizeCurve": [0.6, 1, 0.3], "spin": [1, 3], "color": ["hot", "mid", "deep"], "debris": true},
+        {"type": "emitter", "at": "point", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 18, "shape": "sphere", "radius": 0.6, "dir": "outUp", "speed": [1.5, 4], "gravity": -1, "drag": 1.5, "life": [0.45, 0.8], "size": [0.6, 1.1], "sizeCurve": [0.6, 1, 0.3], "spin": [1, 3], "color": ["mid", "deep", "deep"], "debris": true, "alpha": [0, 0.75, 0]},
         {"type": "emitter", "at": "point", "blend": "normal", "texs": ["smoke_1", "smoke_2", "smoke_3"], "burst": 14, "shape": "sphere", "radius": 0.6, "dir": "up", "speed": [0.6, 1.6], "life": [1.2, 2.2], "size": [1, 1.8], "sizeCurve": [0.5, 1, 1.6], "alpha": [0, 0.55, 0], "color": ["#3a2a22", "#2a201c", "#1a1412"], "edge": "#120c0a", "delay": 0.06, "debris": true},
         {"type": "decal", "tex": "scorch", "blend": "normal", "size": 2.6, "life": 8, "fadeIn": 0.1, "fadeOut": 3, "opacity": 0.9, "color": "#100806", "edge": "#2a1a10", "layer": 1},
         {"type": "decal", "tex": "scorch", "size": 2.21, "life": 2.4, "fadeOut": 1.8, "opacity": 0.95, "color": "hot", "edge": "deep", "layer": 2}
@@ -1601,7 +1623,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "dash_generic": {
       "label": "Dash / leap",
@@ -1662,7 +1685,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "buff_generic": {
       "label": "Self buff (any school)",
@@ -1722,7 +1746,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "battle_shout": {
       "label": "War cry / rally",
@@ -1783,7 +1808,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "nature_heal": {
       "label": "Nature heal",
@@ -1848,7 +1874,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "heal_generic": {
       "label": "Heal (any school)",
@@ -1906,7 +1933,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "shapeshift_puff": {
       "label": "Shape change",
@@ -1938,7 +1966,8 @@
         {"type": "emitter", "at": "hand_r", "tex": "ring_shock", "burst": 1, "life": 0.32, "size": [0.9, 0.9], "sizeCurve": [0.3, 1, 1.5], "rot": 0, "color": ["white", "accent", "mid"]},
         {"type": "emitter", "at": "caster", "texs": ["rune_{school}", "mote_star"], "burst": 18, "shape": "ring", "radius": 0.9, "dir": "up", "speed": [1.2, 2.6], "swirl": 3, "life": [0.6, 0.95], "size": [0.4, 0.6], "spin": [1, 3], "alpha": [0, 1, 0], "color": ["white", "hot", "accent"]},
         {"type": "light", "at": "hand_r", "intensity": 16, "range": 5, "life": 0.25, "y": 0.8}
-      ]
+      ],
+      "tamed": 2
     },
     "summon_circle": {
       "label": "Summoning circle",
@@ -2012,7 +2041,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "thunder_strike": {
       "label": "Lightning from the sky",
@@ -2030,16 +2060,16 @@
         {"type": "light", "at": "hand_r", "intensity": 7, "range": 4, "flicker": 0.2, "y": 0}
       ],
       "impact": [
-        {"type": "emitter", "tex": "bolt_fork", "burst": 9, "offset": [0, 4, 0], "life": [0.16, 0.26], "size": [9.6, 10.8], "rot": 0, "color": ["white", "hot", "mid"], "alpha": [1, 1, 0]},
+        {"type": "emitter", "tex": "bolt_fork", "burst": 9, "offset": [0, 4, 0], "life": [0.16, 0.26], "size": [9.6, 10.8], "rot": 0, "color": ["hot", "hot", "mid"], "alpha": [0.75, 0.75, 0]},
         {"type": "shell", "shape": "cylinder", "tex": "band_light", "radius": 0.35, "height": 16.8, "life": 0.41, "fadeIn": 0, "fadeOut": 0.25, "opacity": 1, "fade": 0.5, "scroll": [0, -3], "color": "white", "edge": "mid"},
-        {"type": "flipbook", "tex": "fx_burst", "size": 4.2, "life": 0.44, "offset": [0, 0.5, 0], "color": ["white", "hot", "mid"], "edge": "deep"},
+        {"type": "flipbook", "tex": "fx_burst", "size": 4.2, "life": 0.44, "offset": [0, 0.5, 0], "color": ["hot", "hot", "mid"], "edge": "deep", "alpha": [0.75, 0.75, 0]},
         {"type": "emitter", "tex": "spark_streak", "burst": 150, "dir": "outUp", "speed": [5, 10], "gravity": 8, "life": [0.52, 0.91], "size": [0.08, 0.13], "stretch": 0.08, "color": ["white", "hot", "mid"]},
         {"type": "decal", "tex": "ring_shock", "rad": 1.1, "grow": [0.1, 1, 0.35], "life": 1.2, "fadeIn": 0, "fadeOut": 0.3, "color": "white", "edge": "mid"},
         {"type": "decal", "tex": "scorch", "blend": "normal", "rad": 0.69, "life": 7.5, "fadeOut": 2, "opacity": 0.8, "color": "#0a0a10", "edge": "#202030", "layer": 1},
         {"type": "light", "intensity": 112, "range": 18.2, "life": 0.42, "y": 2, "flicker": 0.5},
         {"type": "shake", "strength": 0.55},
         {"type": "emitter", "at": "point", "tex": "spark_streak", "burst": 36, "dir": "outUp", "speed": [5, 10], "spread": 0.5, "gravity": 10, "drag": 0.4, "life": [0.5, 1], "size": [0.08, 0.14], "stretch": 0.06, "color": ["white", "accent", "hot"], "debris": true},
-        {"type": "emitter", "at": "point", "tex": "bolt_fork", "burst": 3, "shape": "sphere", "radius": 0.8, "life": [0.08, 0.16], "size": [1.2, 1.8], "color": ["white", "hot", "mid"], "alpha": [1, 1, 0], "debris": true}
+        {"type": "emitter", "at": "point", "tex": "bolt_fork", "burst": 3, "shape": "sphere", "radius": 0.8, "life": [0.08, 0.16], "size": [1.2, 1.8], "color": ["hot", "hot", "mid"], "alpha": [0.75, 0.75, 0], "debris": true}
       ],
       "linger": {
         "seconds": 4,
@@ -2084,7 +2114,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "aura_burning": {
       "label": "Burning",
@@ -2166,7 +2197,7 @@
       "kind": "missile",
       "school": "fire",
       "windupTime": 0.6,
-      "replaces": 1,
+      "replaces": 2,
       "windup": [
         {"type": "emitter", "at": "hands", "follow": true, "texs": ["flame_1", "flame_2", "flame_3", "flame_4", "flame_6"], "rate": 110, "max": 120, "life": [0.3, 0.55], "size": [0.26, 0.42], "sizeCurve": [0.5, 1, 0.3], "color": ["hot", "mid", "deep"], "edge": "deep", "dir": "up", "speed": [0.3, 0.9], "spread": 0.35, "radius": 0.1, "shape": "sphere", "rot": 0},
         {"type": "emitter", "at": "hand_r", "follow": true, "tex": "fx_flame", "rate": 20, "max": 14, "life": [0.4, 0.6], "size": [0.6, 0.8], "color": ["hot", "mid", "deep"], "alpha": [0, 0.9, 0], "dir": "up", "speed": [0.2, 0.4], "rot": 0},
@@ -2205,22 +2236,22 @@
         ]
       },
       "impact": [
-        {"type": "flipbook", "tex": "fx_burst", "size": 6.5, "life": 0.6, "color": ["white", "hot", "mid"], "edge": "deep"},
-        {"type": "emitter", "tex": "burst_star", "burst": 1, "life": 0.22, "size": [4, 4], "rot": 0, "alpha": [1, 0.85, 0], "color": ["white", "white", "hot"]},
-        {"type": "emitter", "tex": "fx_flame", "burst": 36, "shape": "sphere", "rad": 0.35, "life": [0.6, 1.1], "size": [1.6, 2.6], "dir": "outUp", "speed": [2, 5], "drag": 1.5, "gravity": -1, "color": ["hot", "mid", "deep"]},
-        {"type": "emitter", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 60, "shape": "sphere", "rad": 0.3, "life": [0.5, 0.9], "size": [0.7, 1.3], "dir": "outUp", "speed": [4, 9], "drag": 1.2, "spin": [1, 3], "color": ["hot", "mid", "deep"]},
-        {"type": "emitter", "tex": "spark_streak", "burst": 140, "dir": "outUp", "speed": [7, 15], "spread": 0.5, "gravity": 11, "drag": 0.3, "life": [0.7, 1.4], "size": [0.09, 0.15], "stretch": 0.06, "color": ["white", "accent", "hot"]},
+        {"type": "emitter", "tex": "burst_star", "burst": 1, "life": 0.1, "size": [1.6, 1.6], "rot": 0, "alpha": [0.9, 0.6, 0], "color": ["white", "#ffd060", "#ff8a1a"]},
+        {"type": "flipbook", "tex": "fx_burst", "size": 5, "life": 0.5, "alpha": [0.75, 0.6, 0], "color": ["#ffc040", "#ff6a10", "#c0240a"], "edge": "#7a1004"},
+        {"type": "emitter", "tex": "fx_flame", "burst": 18, "shape": "sphere", "rad": 0.35, "life": [0.6, 1.1], "size": [1.5, 2.4], "dir": "outUp", "speed": [2, 5], "drag": 1.5, "gravity": -1, "alpha": [0, 0.55, 0], "color": ["#ffb030", "#ff5a10", "#a01806"], "edge": "#5a0a02"},
+        {"type": "emitter", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 50, "shape": "sphere", "rad": 0.3, "life": [0.5, 0.9], "size": [0.6, 1.1], "dir": "outUp", "speed": [4, 9], "drag": 1.2, "spin": [1, 3], "alpha": [0, 0.75, 0], "color": ["#ffc040", "#ff6a10", "#b02008"], "edge": "#5a0a02"},
+        {"type": "emitter", "tex": "spark_streak", "burst": 140, "dir": "outUp", "speed": [7, 15], "spread": 0.5, "gravity": 11, "drag": 0.3, "life": [0.7, 1.4], "size": [0.09, 0.15], "stretch": 0.06, "color": ["#ffd060", "#ff8020", "#c03008"]},
         {"type": "emitter", "blend": "normal", "tex": "shard_ice", "burst": 40, "dir": "outUp", "speed": [6, 12], "spread": 0.6, "gravity": 15, "drag": 0.2, "spin": [4, 10], "life": [0.8, 1.4], "size": [0.2, 0.42], "color": ["#7a6a58", "#5a4c3e", "#3a3028"], "edge": "#201810", "alpha": [1, 1, 0.8]},
-        {"type": "emitter", "blend": "normal", "texs": ["smoke_1", "smoke_2", "smoke_3"], "burst": 40, "shape": "sphere", "rad": 0.4, "life": [1.6, 2.8], "size": [1.8, 3.2], "sizeCurve": [0.5, 1, 1.6], "dir": "outUp", "speed": [1, 3], "drag": 1, "alpha": [0, 0.6, 0], "color": ["#3a2a22", "#2a201c", "#1a1412"], "edge": "#120c0a", "delay": 0.1},
+        {"type": "emitter", "blend": "normal", "texs": ["smoke_1", "smoke_2", "smoke_3"], "burst": 45, "shape": "sphere", "rad": 0.45, "life": [1.8, 3.2], "size": [2, 3.6], "sizeCurve": [0.5, 1, 1.7], "dir": "up", "speed": [1, 2.6], "drag": 0.8, "alpha": [0, 0.75, 0], "color": ["#2a1a12", "#1c1410", "#120c0a"], "edge": "#080504", "delay": 0.18},
         {"type": "emitter", "blend": "normal", "texs": ["dust_1", "smoke_3"], "burst": 30, "shape": "ring", "rad": 0.3, "onGround": true, "offset": [0, 0.3, 0], "dir": "out", "speed": [6, 10], "drag": 2.2, "life": [1, 1.7], "size": [1.4, 2.2], "sizeCurve": [0.5, 1, 1.4], "alpha": [0, 0.55, 0], "color": ["#8a7a60", "#6a5a48", "#4a4030"], "edge": "#2a2418"},
-        {"type": "shell", "shape": "dome", "tex": "band_flame", "rad": 0.25, "grow": [0.4, 4.2, 0.35], "height": 1.6, "life": 0.55, "fadeIn": 0, "fadeOut": 0.35, "opacity": 0.85, "fade": 0.8, "scroll": [0.4, -0.6], "repeat": [4, 1], "color": "hot", "edge": "deep"},
-        {"type": "decal", "at": "ground", "tex": "ring_shock", "rad": 1.2, "grow": [0.05, 1, 0.45], "life": 0.65, "fadeIn": 0, "fadeOut": 0.35, "color": "white", "edge": "accent", "layer": 3},
+        {"type": "shell", "shape": "dome", "tex": "band_flame", "rad": 0.25, "grow": [0.4, 4.2, 0.35], "height": 1.6, "life": 0.5, "fadeIn": 0, "fadeOut": 0.35, "opacity": 0.5, "fade": 0.8, "scroll": [0.4, -0.6], "repeat": [4, 1], "color": "#ff8a1a", "edge": "#a01806"},
+        {"type": "decal", "at": "ground", "tex": "ring_shock", "rad": 1.2, "grow": [0.05, 1, 0.45], "life": 0.65, "fadeIn": 0, "fadeOut": 0.35, "opacity": 0.8, "color": "#ffb040", "edge": "#c03008", "layer": 3},
         {"type": "decal", "at": "ground", "tex": "scorch", "blend": "normal", "rad": 0.9, "life": 9, "fadeIn": 0.1, "fadeOut": 3.5, "opacity": 0.92, "color": "#100806", "edge": "#2a1a10", "layer": 1},
-        {"type": "decal", "at": "ground", "tex": "scorch", "rad": 0.75, "life": 2.6, "fadeOut": 2, "opacity": 0.95, "color": "hot", "edge": "deep", "layer": 2},
-        {"type": "light", "intensity": 60, "range": 16, "life": 0.7, "y": 1.4},
+        {"type": "decal", "at": "ground", "tex": "scorch", "rad": 0.75, "life": 2.6, "fadeOut": 2, "opacity": 0.8, "color": "#ff6a10", "edge": "#a01806", "layer": 2},
+        {"type": "light", "intensity": 34, "range": 16, "life": 0.7, "y": 1.4, "color": "#ff7a20"},
         {"type": "shake", "strength": 0.55},
         {"type": "emitter", "at": "point", "tex": "spark_streak", "burst": 36, "dir": "outUp", "speed": [5, 10], "spread": 0.5, "gravity": 10, "drag": 0.4, "life": [0.5, 1], "size": [0.08, 0.14], "stretch": 0.06, "color": ["white", "accent", "hot"], "debris": true},
-        {"type": "emitter", "at": "point", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 18, "shape": "sphere", "radius": 0.6, "dir": "outUp", "speed": [1.5, 4], "gravity": -1, "drag": 1.5, "life": [0.45, 0.8], "size": [0.6, 1.1], "sizeCurve": [0.6, 1, 0.3], "spin": [1, 3], "color": ["hot", "mid", "deep"], "debris": true},
+        {"type": "emitter", "at": "point", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 18, "shape": "sphere", "radius": 0.6, "dir": "outUp", "speed": [1.5, 4], "gravity": -1, "drag": 1.5, "life": [0.45, 0.8], "size": [0.6, 1.1], "sizeCurve": [0.6, 1, 0.3], "spin": [1, 3], "color": ["mid", "deep", "deep"], "debris": true, "alpha": [0, 0.75, 0]},
         {"type": "emitter", "at": "point", "blend": "normal", "texs": ["smoke_1", "smoke_2", "smoke_3"], "burst": 14, "shape": "sphere", "radius": 0.6, "dir": "up", "speed": [0.6, 1.6], "life": [1.2, 2.2], "size": [1, 1.8], "sizeCurve": [0.5, 1, 1.6], "alpha": [0, 0.55, 0], "color": ["#3a2a22", "#2a201c", "#1a1412"], "edge": "#120c0a", "delay": 0.06, "debris": true}
       ],
       "point": [
@@ -2232,6 +2263,7 @@
         {"type": "emitter", "at": "point", "texs": ["flame_1", "flame_2", "flame_3", "flame_5"], "burst": 5, "shape": "sphere", "radius": 0.6, "dir": "outUp", "speed": [1.5, 4], "gravity": -1, "drag": 1.5, "life": [0.45, 0.8], "size": [0.6, 1.1], "sizeCurve": [0.6, 1, 0.3], "spin": [1, 3], "color": ["hot", "mid", "deep"]},
         {"type": "decal", "at": "ground", "tex": "ring_shock", "size": 2.2, "grow": [0.1, 1, 0.3], "life": 0.45, "fadeIn": 0, "fadeOut": 0.25, "color": "hot", "edge": "accent", "layer": 2}
       ],
+      "pointGen": 2,
       "area": [
         {"type": "decal", "tex": "rune_{school}", "rad": 1.1, "grow": [0.4, 1, 0.3], "spin": 0.8, "life": 1.4, "fadeOut": 0.8, "opacity": 0.9, "color": "hot", "edge": "deep"},
         {"type": "decal", "at": "ground", "tex": "ring_shock", "rad": 1.2, "grow": [0.08, 1, 0.4], "life": 0.6, "fadeIn": 0, "fadeOut": 0.35, "color": "white", "edge": "accent", "layer": 3},
@@ -2244,7 +2276,7 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "tamed": 2
     },
     "ground_slam": {
       "label": "Ground slam",
@@ -2252,8 +2284,8 @@
       "school": "physical",
       "windupTime": 0.3,
       "impact": [
-        {"type": "flipbook", "at": "point", "tex": "fx_burst", "size": 2.75, "life": 0.32, "color": ["white", "hot", "mid"], "edge": "deep"},
-        {"type": "emitter", "at": "point", "tex": "burst_star", "burst": 1, "life": 0.2, "size": [2.2, 2.2], "rot": 0, "alpha": [1, 0.85, 0], "color": ["white", "white", "hot"]},
+        {"type": "flipbook", "at": "point", "tex": "fx_burst", "size": 2.75, "life": 0.32, "color": ["hot", "mid", "deep"], "edge": "deep", "alpha": [0.75, 0.75, 0]},
+        {"type": "emitter", "at": "point", "tex": "burst_star", "burst": 1, "life": 0.14, "size": [2, 2], "rot": 0, "alpha": [1, 0.85, 0], "color": ["white", "white", "hot"]},
         {"type": "decal", "at": "ground", "tex": "ring_shock", "rad": 1.25, "grow": [0.05, 1, 0.42], "life": 0.7, "fadeIn": 0, "fadeOut": 0.35, "color": "white", "edge": "accent", "layer": 3},
         {"type": "decal", "at": "ground", "tex": "crack_ground", "blend": "normal", "rad": 0.7, "grow": [0.2, 1, 0.2], "life": 6, "fadeOut": 2.5, "opacity": 0.95, "color": "#1a140e", "edge": "#3a3024", "layer": 1},
         {"type": "decal", "at": "ground", "tex": "crack_ground", "rad": 0.5, "life": 1.4, "fadeOut": 1, "opacity": 0.9, "color": "accent", "edge": "deep", "layer": 2},
@@ -2304,7 +2336,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "whirlwind": {
       "label": "Whirlwind",
@@ -2367,7 +2400,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "cleave_arc": {
       "label": "Wide weapon swing",
@@ -2382,7 +2416,7 @@
       "impact": [
         {"type": "emitter", "tex": "burst_star", "burst": 1, "life": 0.2, "size": [1.6, 1.6], "rot": 0, "alpha": [1, 0.8, 0], "color": ["white", "white", "accent"]},
         {"type": "emitter", "tex": "spark_streak", "burst": 60, "dir": "random", "speed": [4, 8], "gravity": 8, "drag": 0.8, "life": [0.35, 0.6], "size": [0.08, 0.13], "stretch": 0.08, "color": ["white", "accent", "#ff7a20"]},
-        {"type": "emitter", "at": "point", "tex": "ring_shock", "burst": 1, "life": 0.32, "size": [1.4, 1.4], "sizeCurve": [0.3, 1, 1.5], "rot": 0, "color": ["white", "accent", "mid"]},
+        {"type": "emitter", "at": "point", "tex": "ring_shock", "burst": 1, "life": 0.32, "size": [1.4, 1.4], "sizeCurve": [0.3, 1, 1.5], "rot": 0, "color": ["hot", "accent", "deep"], "alpha": [0, 0.75, 0]},
         {"type": "emitter", "blend": "normal", "tex": "dust_1", "burst": 12, "life": [0.6, 0.9], "size": [0.7, 1.1], "dir": "up", "speed": [0.3, 0.8], "alpha": [0, 0.4, 0], "color": ["#8a7a60", "#6a5a48", "#4a4030"], "edge": "#2a2418"},
         {"type": "light", "intensity": 14, "range": 6, "life": 0.3, "y": 0.4, "color": "accent"},
         {"type": "shake", "strength": 0.22},
@@ -2430,7 +2464,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "shield_bash": {
       "ref": "cleave_arc",
@@ -2453,8 +2488,8 @@
       "school": "physical",
       "windupTime": 0.25,
       "impact": [
-        {"type": "flipbook", "at": "point", "tex": "fx_burst", "size": 2.5, "life": 0.32, "color": ["white", "hot", "mid"], "edge": "deep"},
-        {"type": "emitter", "at": "point", "tex": "burst_star", "burst": 1, "life": 0.2, "size": [2, 2], "rot": 0, "alpha": [1, 0.85, 0], "color": ["white", "white", "hot"]},
+        {"type": "flipbook", "at": "point", "tex": "fx_burst", "size": 2.5, "life": 0.32, "color": ["hot", "mid", "deep"], "edge": "deep", "alpha": [0.75, 0.75, 0]},
+        {"type": "emitter", "at": "point", "tex": "burst_star", "burst": 1, "life": 0.14, "size": [2, 2], "rot": 0, "alpha": [1, 0.85, 0], "color": ["white", "white", "hot"]},
         {"type": "decal", "at": "ground", "tex": "ring_shock", "size": 6, "grow": [0.08, 1, 0.4], "life": 0.6, "fadeIn": 0, "fadeOut": 0.35, "color": "white", "edge": "accent", "layer": 3},
         {"type": "decal", "at": "ground", "tex": "crack_ground", "blend": "normal", "size": 3.2, "life": 5, "fadeOut": 2, "opacity": 0.85, "color": "#1a140e", "edge": "#3a3024", "layer": 1},
         {"type": "emitter", "blend": "normal", "texs": ["dust_1", "smoke_1"], "burst": 40, "shape": "ring", "radius": 0.4, "onGround": true, "offset": [0, 0.3, 0], "dir": "out", "speed": [4, 7], "drag": 2, "life": [0.9, 1.4], "size": [1, 1.7], "alpha": [0, 0.55, 0], "color": ["#8a7a60", "#6a5a48", "#4a4030"], "edge": "#2a2418"},
@@ -2507,7 +2542,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "line_wave": {
       "label": "Lance / wave along a line (any school)",
@@ -2570,7 +2606,8 @@
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
       ],
-      "pointGen": 2
+      "pointGen": 2,
+      "tamed": 2
     },
     "ice_spikes": {
       "label": "Ice spikes along a line",
@@ -2624,7 +2661,8 @@
         {"type": "decal", "tex": "frost_patch", "life": 7, "fadeIn": 0.1, "fadeOut": 2.5, "opacity": 0.6, "color": "hot", "edge": "deep", "layer": 1, "rad": 0.95},
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
-      ]
+      ],
+      "tamed": 2
     },
     "earthquake": {
       "label": "Earthquake / fissure",
@@ -2676,7 +2714,8 @@
         {"type": "decal", "tex": "crack_ground", "blend": "normal", "life": 6, "fadeIn": 0.05, "fadeOut": 2.5, "opacity": 0.85, "color": "#1a140e", "edge": "#3a3024", "layer": 1, "rad": 0.95},
         {"type": "light", "intensity": 26, "range": 12, "life": 0.7, "y": 0.8},
         {"type": "shake", "strength": 0.4}
-      ]
+      ],
+      "tamed": 2
     },
     "leap_slam": {"ref": "ground_slam", "label": "Leap and slam"},
     "war_cry": {"ref": "battle_shout", "label": "War cry", "school": "physical"},

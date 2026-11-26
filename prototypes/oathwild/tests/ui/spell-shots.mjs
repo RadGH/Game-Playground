@@ -48,7 +48,7 @@ for (const spell of SPELLS) {
     const yaw = Math.atan2(f.x - me.x, f.z - me.z), d = [Math.sin(yaw), Math.cos(yaw)];
     p.cam.setYaw(yaw); p.cam.state.pitch = 0.55; p.cam.state.wantDist = row.radius >= 6 || row.range >= 15 ? 12 : 8;
     window.__n0 = kit.stats();
-    window.__spawned = 0;
+    window.__spawned = 0; window.__t0 = kit.time;
     if (!window.__wrapped) { window.__wrapped = true; for (const pool of [kit.pools.add, kit.pools.normal]) { const s = pool.spawn.bind(pool); pool.spawn = o => { const r = s(o); if (r >= 0) window.__spawned++; return r; }; } }
     look.press(spell, row);
     const at = [me.x + d[0] * Math.min(10, row.range || 10), me.z + d[1] * Math.min(10, row.range || 10)];
@@ -66,9 +66,12 @@ for (const spell of SPELLS) {
     return true;
   }, spell);
   if (!ok) { console.log(spell.padEnd(14), 'not in the rules'); continue; }
-  const times = (spell === 'fireball' || spell === 'meteor' ? [250, 450, 700] : [120, 280, 650]).map(t => t * SLOW);
-  let t = 0;
-  for (let i = 0; i < times.length; i++) { await page.waitForTimeout(times[i] - t); t = times[i]; await page.screenshot({ path: `${out}${spell}-${i + 1}.png`, timeout: 180000 }); }
+  // each picture at a moment of the SPELL's own clock (kit.time), however slowly the software renderer draws
+  const times = spell === 'meteor' ? [1.15, 1.3, 1.7] : spell === 'fireball' ? [0.25, 0.45, 0.7] : [0.12, 0.28, 0.65];
+  for (let i = 0; i < times.length; i++) {
+    await page.waitForFunction(t => window.app.fx.kit.time - window.__t0 >= t, times[i], { timeout: 600000, polling: 50 });
+    await page.screenshot({ path: `${out}${spell}-${i + 1}.png`, timeout: 180000 });
+  }
   await page.waitForTimeout(400);
   const s = await page.evaluate(() => ({ spawned: window.__spawned, ...window.app.fx.kit.stats() }));
   counts.push([spell, s.spawned, s.particles, s.draws, s.lightsOn]);

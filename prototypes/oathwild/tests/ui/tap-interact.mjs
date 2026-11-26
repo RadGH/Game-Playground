@@ -57,7 +57,7 @@ try {
     await page.waitForSelector('.hud-prompt:not([hidden])', { timeout: 5000 }).catch(() => {});
     const held = await page.evaluate(() => { const el = document.querySelector('.hud-prompt'); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7 })); const on = window.app.input.held('interact'); el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7 })); return { on, off: window.app.input.held('interact') }; });
     check(held.on && !held.off, `holding the prompt holds Use (revive) and letting go releases it (${JSON.stringify(held)})`);
-    await closeWins(); await page.waitForTimeout(600);
+    await page.waitForTimeout(1200); await closeWins(); await page.waitForTimeout(600);   // (the press opened talk again: close it)
   }
   // 4. a corpse: dummies ahead, kill one with a dev-strong hit? use a real fight is slow — spawn a wolf, let the sim kill it
   // 4. a chest 9 m away, tapped from the right half of the screen (the drag-to-look area): the hero walks over and opens it

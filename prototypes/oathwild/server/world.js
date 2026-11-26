@@ -706,9 +706,10 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   function eventFor(e, me) {
     if (e.t === 'respawnReady' || e.t === 'tick' && e.to !== me.id) return false;
     if (e.who === me.id || e.to === me.id || e.from === me.id || e.players?.includes?.(me.id)) return true;
-    const ref = world.units.get(e.to || e.who || e.from);
+    // (a throw's / leap's `to` is a point [x, z], not a unit id; an event's own `at` may be the time)
+    const ref = world.units.get(typeof e.to === 'string' ? e.to : (e.who || e.from));
     if (ref) return Math.hypot(ref.x - me.x, ref.z - me.z) < EVENT_METRES;
-    if (e.at) return Math.hypot((e.at[0] || 0) - me.x, (e.at[1] || 0) - me.z) < EVENT_METRES;
+    if (Array.isArray(e.at)) return Math.hypot((e.at[0] || 0) - me.x, (e.at[1] || 0) - me.z) < EVENT_METRES;
     return false;
   }
   function sendMe(P) {

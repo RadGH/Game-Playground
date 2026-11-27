@@ -1,13 +1,15 @@
 // Icon Kit: theme lookups, the spell -> glyph mapping, stable spec keys, and every layer file on disk.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createKit, mechanicOf, timeText, SHAPES, STATES, DISPELS } from '../js/iconkit.js';
+import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { createKit, mechanicOf, timeText, SHAPES, STATES, DISPELS, ITEM_STATES } from '../js/iconkit.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const read = n => JSON.parse(readFileSync(join(ROOT, 'data', n + '.json'), 'utf8'));
-const data = { themes: read('themes'), glyphs: read('glyphs'), layers: read('layers') };
+const data = { themes: read('themes'), glyphs: read('glyphs'), layers: read('layers'), items: read('items') };
 const kit = createKit(data);
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -63,14 +65,22 @@ test('iconFor: a name word picks its glyph, the class sets the plate, the elemen
 test('iconFor falls back in order and says so', () => {
   const ex = kit.iconFor({ name: 'Zzz', shape: 'bolt', element: 'frost' }, 'mage');
   assert.equal(ex.match, 'exact'); assert.equal(ex.glyph, 'frost-shard');
-  const gen = kit.iconFor({ name: 'Zzz', shape: 'ground', element: 'fire' }, 'mage');
-  assert.equal(gen.match, 'mechanic'); assert.equal(kit.glyph(gen.glyph).tintable, true);
-  assert.equal(gen.spec.glyphTint, kit.themeFor('fire').glyphTint, 'a tintable glyph takes the element colour');
+  // pick a pair the matrix has no painting for yet (round-3 batches fill them in over time)
+  const general = data.glyphs.glyphs.filter(g => !g.spells);
+  const hole = data.glyphs.elements.flatMap(e => ['area', 'nova', 'beam', 'dash'].map(k => [e, k])).find(([e, k]) => !general.some(g => g.element === e && g.mechanic === k) && general.some(g => !g.element && g.mechanic === k));
+  if (!hole) return;   // every pair painted: nothing left to fall back from
+  const shapeOf = { area: 'ground', nova: 'around', beam: 'beam', dash: 'dash' };
+  const gen = kit.iconFor({ name: 'Zzz', shape: shapeOf[hole[1]], element: hole[0] }, 'mage');
+  assert.equal(gen.match, 'mechanic', hole.join(' ')); assert.equal(kit.glyph(gen.glyph).tintable, true);
+  const th = kit.themeFor(hole[0]);
+  assert.equal(gen.spec.glyphTint, th.glyphTint || th.glow, 'a tintable glyph takes the element colour');
   const gl = kit.glyph(gen.glyph);
-  if (gl.artElement && gl.artElement !== 'fire' && kit.isPainted(gl.id)) assert.equal(gen.spec.glyphArt, 'drawn', 'a painting in another colour falls back to the tinted drawing');
+  if (gl.artElement && gl.artElement !== hole[0] && kit.isPainted(gl.id)) assert.equal(gen.spec.glyphArt, 'drawn', 'a painting in another colour falls back to the tinted drawing');
   assert.equal(gen.fallback, true);
+  const fireArea = general.some(g => g.element === 'fire' && g.mechanic === 'area');
   const el = kit.iconFor({ name: 'Fire Storm', shape: 'ground', element: 'fire' }, 'mage');
-  assert.equal(el.match, 'element'); assert.equal(el.glyph, 'fireball'); assert.equal(el.fallback, true);
+  if (fireArea) assert.equal(el.match, 'exact', 'a painted fire area wins over the element picture');
+  else { assert.equal(el.match, 'element'); assert.equal(el.glyph, 'fireball'); assert.equal(el.fallback, true); }
   // no element on the row = physical; still returns a real glyph
   const none = kit.iconFor({}, null);
   assert.ok(kit.glyph(none.glyph));
@@ -82,7 +92,7 @@ test('spec keys are stable: same icon -> same key, any field order; a change -> 
   assert.equal(kit.specKey(a), kit.specKey(b));
   assert.equal(kit.specKey(a), kit.specKey(kit.normalize(a)), 'normalising does not change the key');
   for (const ch of [{ shape: 'square' }, { glyph: 'lightning' }, { tint: '#000000' }, { glow: null }, { size: 64 }, { state: 'disabled' }, { art: 'placeholder' },
-    { frame: 'thin' }, { frame: 'thin', frameColor: '#ff0000' }, { dispel: 'magic' }, { state: 'passive', passiveStyle: 'socket' }, { glyphArt: 'drawn' },
+    { frame: 'thin' }, { frame: 'thin', frameColor: '#ff0000' }, { dispel: 'magic' }, { state: 'passive' }, { glyphArt: 'drawn' }, { kind: 'item' },
     { mode: { cooldown: 0.4, stacks: 2 } }, { mode: { cooldown: 0.5, stacks: 3 } }, { mode: { cooldown: 0.5, stacks: 2, cast: 0.3 } },
     { mode: { cooldown: 0.5, stacks: 2, seconds: 4 } }, { mode: { cooldown: 0.5, stacks: 2, duration: 30 } }, { mode: { cooldown: 0.5, stacks: 2, maxStacks: 5 } }])
     assert.notEqual(kit.specKey({ ...a, ...ch }), kit.specKey(a), JSON.stringify(ch));
@@ -121,14 +131,12 @@ test('states, dispel and modes normalise and render', () => {
   assert.equal(kit.normalize({ mode: {} }).mode.cast, null);
   for (const d of DISPELS) { assert.equal(kit.normalize({ dispel: d }).dispel, d); assert.match(data.themes.dispel[d], HEX, d); }
   assert.equal(kit.normalize({ dispel: 'nope' }).dispel, null);
-  assert.equal(kit.normalize({ state: 'passive', passiveStyle: 'x' }).passiveStyle, 'dim');
   assert.equal(kit.layerSources({ state: 'passive', glow: 'soft' }).glow, null, 'a passive has no glow');
   const h = kit.iconHtml({ glyph: 'fireball', state: 'channeling', dispel: 'curse', mode: { cooldown: 0.5, seconds: 4.2, cast: 0.4, castStyle: 'face', stacks: 5, maxStacks: 5, duration: 30 } });
   for (const c of ['ik-cd', 'ik-castf', 'ik-inner', 'ik-sweep', 'ik-disp', 'ik-sec', 'ik-stk is-full', 'ik-dur', 'is-channeling']) assert.ok(h.includes(c), c);
   assert.match(h, />5<\/b>/); assert.match(h, />30<\/b>/); assert.match(h, />5<\/b>/);
   assert.ok(kit.iconHtml({ mode: { cast: 0.2 } }).includes('ik-castb'), 'cast along the bottom by default');
   assert.ok(kit.iconHtml({ state: 'nomana' }).includes('ik-wash'));
-  assert.ok(kit.iconHtml({ state: 'passive', passiveStyle: 'socket' }).includes('ik-passive-socket'));
   assert.ok(!kit.iconHtml({ frame: 'none' }).includes('ik-frame'), 'no frame layer when the frame is none');
 });
 
@@ -189,4 +197,98 @@ test('iconHtml stacks plate, clip (glow + glyph) and frame in one fixed square',
   const order = ['ik-plate', 'ik-clip', 'ik-glow', 'ik-glyph', 'ik-fx', 'ik-frame'].map(c => h.indexOf(`class="${c}"`));
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'layers in order');
   assert.doesNotMatch(h, /title=/, 'no browser tooltips');
+});
+
+test('passive (round 3): no frame, a fading plate, a smaller glyph, the same in both shapes', () => {
+  for (const shape of SHAPES) for (const frame of ['gold', 'hairline', 'class']) {
+    const ready = kit.layerSources({ glyph: 'fireball', shape, frame, cls: 'mage' }), p = kit.layerSources({ glyph: 'fireball', shape, frame, cls: 'mage', state: 'passive' });
+    assert.equal(p.frame, null, `${shape} ${frame}: a passive has no frame`);
+    assert.equal(p.fade, true); assert.equal(ready.fade, false);
+    const none = kit.layerSources({ glyph: 'fireball', shape, frame: 'none' });
+    assert.ok(p.glyphScale < none.glyphScale, 'the glyph is smaller than a frameless button\'s');
+    assert.ok(p.glyphScale > 0.3, 'but still readable');
+  }
+  const h = kit.iconHtml({ glyph: 'fireball', state: 'passive', frame: 'gold' });
+  assert.match(h, /class="ik ik-circle is-passive ik-f-none"/);
+  assert.ok(h.includes('class="ik-fade"') && !h.includes('ik-frame'), 'plate + glyph wrapped in the fade, no frame layer');
+  const order = ['ik-fade', 'ik-plate', 'ik-clip'].map(c => h.indexOf(`class="${c}"`));
+  assert.deepEqual([...order].sort((a, b) => a - b), order, 'the fade wraps the plate and the glyph');
+  assert.ok(!kit.iconHtml({ glyph: 'fireball' }).includes('ik-fade'), 'only a passive fades');
+  assert.equal(kit.normalize({ state: 'passive', passiveStyle: 'socket' }).passiveStyle, 'buff', 'the old looks read as the one passive look');
+});
+
+test('items (round 3): every Oathwild base has its own glyph, rarity tints the silver frame, jewellery is round', () => {
+  const owLoot = JSON.parse(readFileSync(join(ROOT, '../prototypes/oathwild/data/loot-tables.json'), 'utf8')).kinds;
+  const bases = [...new Set(['weapon', 'armour', 'jewellery', 'magic'].flatMap(k => owLoot[k]))];
+  const ev = JSON.parse(readFileSync(join(ROOT, '../prototypes/emberveil/data/items.json'), 'utf8'));
+  for (const b of bases) {
+    const def = ev.weaponBases[b] || ev.armorBases[b];
+    const pick = kit.itemIconFor({ baseKey: b, ...def, rarity: 'magic' });
+    assert.equal(pick.match, 'base', `${b}: ${pick.why}`); assert.equal(pick.fallback, false);
+    assert.equal(pick.spec.shape, ['ring', 'necklace'].includes(def.slot) ? 'circle' : 'square', b);
+  }
+  const s = kit.layerSources(kit.itemIconFor({ baseKey: 'sword', rarity: 'legendary' }).spec);
+  assert.equal(s.frameTint, data.themes.rarity.legendary, 'the frame takes the rarity colour');
+  assert.equal(s.frameStyle, 'item'); assert.ok(s.frame.includes('frame-item-square'));
+  assert.ok(s.plate.includes('plate-item'), 'a dark item plate, not the class stone');
+  for (const [r, want] of [['normal', '#d8d4cc'], ['magic', '#4a8cff'], ['rare', '#e8c74a'], ['legendary', '#ff9a2e']]) assert.equal(data.themes.rarity[r].toLowerCase(), want, r);
+  assert.equal(kit.rarityOfItem({ rarity: 'rare', setId: 's1' }), 'set'); assert.equal(kit.rarityOfItem({ quest: true }), 'quest'); assert.equal(kit.rarityOfItem({ rarity: '???' }), 'normal');
+  // fallbacks: an unknown base of a known subtype, a slot, a quest item, nothing at all
+  assert.equal(kit.itemIconFor({ baseKey: 'dragonfang_dagger', subtype: 'dagger' }).glyph, 'item-dagger');
+  assert.equal(kit.itemIconFor({ baseKey: 'dragonfang_dagger', subtype: 'dagger' }).match, 'subtype');
+  assert.equal(kit.itemIconFor({ baseKey: 'wyrmscale_helm', slot: 'head' }).match, 'slot');
+  assert.equal(kit.itemIconFor({ baseKey: 'aegis_shield', slot: 'offhand', isShield: true }).glyph, 'item-shield');
+  assert.equal(kit.itemIconFor({ quest: true, name: 'Old letter' }).glyph, 'item-quest');
+  assert.ok(kit.glyph(kit.itemIconFor({}).glyph), 'an empty item still gets a picture');
+  // gem, states, count
+  const sp = kit.itemIconFor({ baseKey: 'ring', slot: 'ring', rarity: 'rare', quality: 'elite', count: 3 }, { equipped: true }).spec;
+  assert.equal(sp.gem, 'elite'); assert.equal(sp.itemState, 'equipped'); assert.equal(sp.count, 3);
+  assert.equal(kit.itemIconFor({ quality: 'low' }).spec.gem, null, 'low quality: no gem');
+  assert.equal(kit.itemIconFor({}, { broken: true, equipped: true }).spec.itemState, 'broken', 'broken wins');
+  for (const st of ITEM_STATES) assert.equal(kit.normalize({ kind: 'item', itemState: st }).itemState, st);
+  assert.equal(kit.normalize({ itemState: 'new' }).itemState, null, 'item states only on items');
+  const h = kit.iconHtml({ ...sp, itemState: 'cannotwear' });
+  for (const c of ['ik-item', 'ik-r-rare', 'is-cannotwear', 'ik-nowear', 'ik-wash', 'ik-gem', 'ik-cnt']) assert.ok(h.includes(c), c);
+  assert.ok(kit.iconHtml({ ...sp, itemState: 'new' }).includes('ik-glint')); assert.ok(kit.iconHtml(sp).includes('ik-tick'));
+  assert.notEqual(kit.specKey(sp), kit.specKey({ ...sp, rarity: 'magic' }));
+  assert.notEqual(kit.specKey(sp), kit.specKey({ ...sp, count: 4 }));
+});
+
+test('items.json: every row has a drawn stand-in on disk, ids follow the base, fallbacks point at rows', () => {
+  const ids = new Set(data.items.items.map(r => r.id));
+  assert.equal(ids.size, data.items.items.length, 'duplicate item id');
+  for (const r of data.items.items) {
+    assert.equal(r.id, `item-${r.base.replace(/_/g, '-')}`, r.id);
+    for (const f of [r.placeholder, r.file, r.small].filter(Boolean)) assert.ok(existsSync(join(ROOT, f)), `missing ${f}`);
+    assert.ok(r.placeholder || r.file, `${r.id}: no picture`);
+    assert.ok(!data.glyphs.glyphs.some(g => g.id === r.id), `${r.id} also in glyphs.json`);
+  }
+  const fb = data.items.fallbacks;
+  for (const id of [...Object.values(fb.subtype), ...Object.values(fb.slot), fb.shield, fb.focus, fb.quiver, fb.quest, fb.potion, fb.default]) assert.ok(ids.has(id), `fallback ${id}`);
+  for (const s of SHAPES) assert.ok(data.layers.frames.item[s].placeholder && data.layers.plates.item[s].placeholder);
+});
+
+test('a glyph painted for one spell goes to that spell only', () => {
+  const rows = { ...data.glyphs, glyphs: [...data.glyphs.glyphs, { id: 'spell-test-meteor', name: 'Meteor', file: 'layers/placeholder/glyph-fireball.svg', element: 'fire', mechanic: 'area', tintable: false, tags: [], spells: ['Meteor'] }] };
+  const k = createKit({ ...data, glyphs: rows });
+  const own = k.iconFor({ name: 'Meteor', shape: 'ground', element: 'fire' }, 'mage');
+  assert.equal(own.glyph, 'spell-test-meteor'); assert.equal(own.match, 'named'); assert.equal(own.fallback, false);
+  assert.notEqual(k.iconFor({ name: 'Fire Rain', shape: 'ground', element: 'fire' }, 'mage').glyph, 'spell-test-meteor', 'a look-alike spell does not take it');
+  assert.ok(!k.glyphMatrix().cells.fire.area.painted.includes('spell-test-meteor'), 'nor does it fill the matrix');
+});
+
+test('import-layers.py reads a round-3 batch folder: skips what is not painted, names rows by kind (dry run)', () => {
+  let py = true; try { execFileSync('python3', ['-I', '-c', 'import PIL'], { stdio: 'ignore' }); } catch { py = false; }
+  if (!py) return;
+  const dir = mkdtempSync(join(tmpdir(), 'iconkit-r3-'));
+  writeFileSync(join(dir, 'rows.json'), JSON.stringify([
+    { file: 'glyph-fire-strike.png', id: 'fire-strike', element: 'fire', mechanic: 'strike' },
+    { file: 'glyph-spell-meteor.png', id: 'spell-meteor', name: 'Meteor', element: 'fire', mechanic: 'area' },
+    { file: 'item-dagger.png', id: 'item-dagger', base: 'dagger' },
+  ]));
+  // one painted picture (a white disc on transparent), the rest not yet
+  execFileSync('python3', ['-I', '-c', `from PIL import Image, ImageDraw\nim = Image.new('RGBA', (256, 256))\nImageDraw.Draw(im).ellipse((60, 70, 200, 190), fill=(255, 255, 255, 255))\nim.save(${JSON.stringify(join(dir, 'glyph-fire-strike.png'))})`]);
+  const out = execFileSync('python3', ['-I', join(ROOT, 'tools/import-layers.py'), dir, '--dry', '--force'], { encoding: 'utf8' });
+  assert.match(out, /1 imported, 0 already imported, 2 not painted yet \(of 3\)/);
+  assert.match(out, /dry run, nothing written/);
 });

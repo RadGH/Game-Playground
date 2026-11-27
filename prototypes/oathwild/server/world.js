@@ -33,6 +33,7 @@ import { normWeather, stepWeather, forceWeather, releaseWeather, weatherWire, WE
 import { createArenaMode } from './arena.js';
 import { titleOf } from '../js/rules/arena.js';
 import { arrivalAt } from '../js/world/regions/index.js';
+import { dungeonAI } from '../js/world/dungeon/place.js';
 
 const R2 = v => Math.round(v * 100) / 100;
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -54,6 +55,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   // the weather, per region (js/world/weather.js): saved with the world, sent in the world state, the same for everyone
   ws.weather = normWeather(ws.weather, { seed: ws.seed, regions: T.regionIds || Object.keys(data.map.regions || {}) });
   const world = createWorld(rules, { seed: (ws.seed * 7919 + Math.floor(ws.time)) >>> 0, flags: ws.flags });
+  // a dungeon (the Catacombs): monsters notice only what they can see and walk round walls (js/world/dungeon/place.js)
+  if (W.dungeon) Object.assign(world, dungeonAI(W));
   const players = new Map();          // key -> P
   const unitMeta = new Map();         // monster id -> { camp, zone }
   const activeCamps = new Set();

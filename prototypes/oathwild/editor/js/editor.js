@@ -388,7 +388,7 @@ function setConn(s) {
 function installPhoneMove(ui) {
   const st = ui.querySelector('.ed-stick'), knob = st.querySelector('i');
   let id = null, cx = 0, cy = 0;
-  st.addEventListener('pointerdown', e => { id = e.pointerId; const r = st.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; st.setPointerCapture(e.pointerId); move(e); });
+  st.addEventListener('pointerdown', e => { id = e.pointerId; const r = st.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; try { st.setPointerCapture(e.pointerId); } catch { /* a pointer the browser no longer tracks */ } move(e); });
   const move = e => { if (e.pointerId !== id) return; const dx = (e.clientX - cx) / 50, dy = (e.clientY - cy) / 50, l = Math.hypot(dx, dy), k = l > 1 ? 1 / l : 1; ed.fly.stick.x = dx * k; ed.fly.stick.y = dy * k; knob.style.transform = `translate(${dx * k * 34}px, ${dy * k * 34}px)`; };
   st.addEventListener('pointermove', move);
   const up = e => { if (e.pointerId !== id) return; id = null; ed.fly.stick.x = ed.fly.stick.y = 0; knob.style.transform = ''; };
@@ -465,8 +465,8 @@ function onUiInput(e) {
   if (d.look && (t.type === 'range' || t.type === 'color')) { clearTimeout(lookTimer); lookTimer = setTimeout(() => lookField(d.look, t), 250); }
   if (d.opt && t.type === 'range') { ed.opts[d.opt] = Number(t.value); showHover(); }
 }
-function zoneField(k, t) { const s = ed.sel; if (s?.kind !== 'zone') return; const v = t.type === 'color' ? t.value : t.type === 'select-one' ? t.value : Number(t.value); send({ op: 'zone.set', id: s.id, [k]: v }); }
-function lookField(k, t) { send({ op: 'look.set', region: ed.opts.region, values: { [k]: t.type === 'color' ? t.value : Number(t.value) } }); }
+function zoneField(k, t) { const s = ed.sel; if (s?.kind !== 'zone') return; const v = t.type === 'color' ? t.value : t.type === 'select-one' ? t.value : k === 'mist' ? Number(t.value) / 10000 : Number(t.value); send({ op: 'zone.set', id: s.id, [k]: v }); }
+function lookField(k, t) { send({ op: 'look.set', region: ed.opts.region, values: { [k]: t.type === 'color' ? t.value : k === 'mist' ? Number(t.value) / 10000 : Number(t.value) } }); }
 async function setQuality(q) {
   const app = ed.app;
   prefs.quality = q; savePrefs();
@@ -487,7 +487,8 @@ function renderPanel() {
   const S = ed.server, o = ed.opts, tool = TOOLS.find(t => t.id === ed.tool);
   let h = `<h2>${tool.icon} ${tool.name}</h2><p class="ed-help">${esc(tool.tip)}</p>`;
   if (ed.tool === 'look') {
-    h += `<p class="ed-help">Right-drag (or drag with this tool) to turn · <b>WASD</b> fly · <b>Q / E</b> down / up · <b>Shift</b> faster · wheel forward · <b>M</b> map. Keys pick tools: T trees, B bridges, R roads, G ground, H things, F effects, L looks, N notes.</p>`;
+    if (phone) h += '<p class="ed-help">Drag the world to turn · the stick flies · ▲ ▼ up and down · <b>Map</b> to jump anywhere. Notes pins a message where you tap.</p>';
+    else h += `<p class="ed-help">Right-drag (or drag with this tool) to turn · <b>WASD</b> fly · <b>Q / E</b> down / up · <b>Shift</b> faster · wheel forward · <b>M</b> map. Keys pick tools: T trees, B bridges, R roads, G ground, H things, F effects, L looks, N notes.</p>`;
     h += reportHtml() + historyHtml();
   } else if (ed.tool === 'trees') {
     h += seg('treeMode', o.treeMode, [['place', 'Place', 'Click to place the chosen kind'], ['move', 'Move', 'Drag a tree'], ['remove', 'Remove', 'Click a tree or rock'], ['area', 'Brush', 'Plant or clear a whole area']]);
@@ -544,7 +545,7 @@ function renderPanel() {
       h += `<h3>${esc(z.name || ZONE_KINDS[z.kind]?.name || z.kind)}</h3>`;
       h += `<label class="ed-row"><span>Kind</span><select data-zone="kind">${Object.entries(ZONE_KINDS).map(([k, q]) => `<option value="${k}"${k === z.kind ? ' selected' : ''}>${q.name}</option>`).join('')}</select></label>`;
       h += zr('Size (m)', 'r', 2, 300, 1) + zr('Soft edge (m)', 'soft', 0, 150, 1, 'How far it fades in as you walk in') + zr('Amount', 'amount', 0, 3, 0.05, 'More or fewer particles');
-      h += `<details><summary>Colour of the air inside</summary>${zr('Mist', 'mist', 0, 0.01, 0.0005, 'Extra low mist inside the zone')}${zr('Colour (saturation)', 'saturation', -0.4, 0.4, 0.01)}${zr('Contrast', 'contrast', -0.3, 0.3, 0.01)}${zr('Brightness', 'exposure', -0.3, 0.3, 0.01)}${zr('Glow (bloom)', 'bloom', -0.2, 0.4, 0.01)}<label class="ed-row"><span>Tint</span><input type="color" data-zone="tint" value="${z.tint || D.tint || '#ffffff'}"></label>${zr('Tint strength', 'tintAmount', 0, 0.5, 0.01)}</details>`;
+      h += `<h3>Colour of the air inside</h3>${range('Mist (0–100)', 'mist', Math.round((z.mist ?? D.mist ?? 0) * 10000), 0, 100, 1, 'data-zone', 'Extra low mist inside the zone')}${zr('Colour (saturation)', 'saturation', -0.4, 0.4, 0.01)}${zr('Contrast', 'contrast', -0.3, 0.3, 0.01)}${zr('Brightness', 'exposure', -0.3, 0.3, 0.01)}${zr('Glow (bloom)', 'bloom', -0.2, 0.4, 0.01)}<label class="ed-row"><span>Tint</span><input type="color" data-zone="tint" value="${z.tint || D.tint || '#ffffff'}"></label>${zr('Tint strength', 'tintAmount', 0, 0.5, 0.01)}`;
       h += `<p class="ed-help">Drag the white ball to move it. Delete key removes it.</p><div class="ed-btns"><button class="ow-btn ow-small ow-danger" data-act="zone-remove" data-id="${z.id}">Remove zone</button></div>`;
     }
     h += `<div class="ed-list">${S.edits.zones.map(q => `<button class="ed-item${ed.sel?.id === q.id ? ' on' : ''}" data-act="zone" data-id="${q.id}"><b>${esc(q.name || ZONE_KINDS[q.kind]?.name || q.kind)}</b><span>${ZONE_KINDS[q.kind]?.name || q.kind} · ${q.r} m</span></button>`).join('')}</div>`;
@@ -558,8 +559,9 @@ function renderPanel() {
     const lim = LOOK_FIELDS;
     const names = { exposure: 'Brightness', saturation: 'Colour (saturation)', contrast: 'Contrast', warm: 'Warmth', bloom: 'Glow (bloom)', mist: 'Low mist' };
     for (const k of ['exposure', 'saturation', 'contrast', 'warm', 'bloom', 'mist']) {
-      const v = L[k] ?? (k === 'mist' ? Math.round((base[k] ?? 0) * 10000) / 10000 : r2(base[k] ?? 0)), step = k === 'mist' ? 0.0002 : 0.01;
-      h += range(`${names[k]}${L[k] == null ? ' (game)' : ''}`, k, v, lim[k][0], lim[k][1], step, 'data-look');
+      // mist is shown in steps of 0.0001 (0–60) so no long decimals reach the screen
+      const m = k === 'mist' ? 10000 : 1, v = Math.round((L[k] ?? base[k] ?? 0) * m * 100) / 100, step = k === 'mist' ? 1 : 0.01;
+      h += range(`${names[k]}${k === 'mist' ? ' (0–60)' : ''}${L[k] == null ? ' (game)' : ''}`, k, v, lim[k][0] * m, lim[k][1] * m, step, 'data-look');
     }
     const hex = a => '#' + (a || [1, 1, 1]).map(v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
     h += `<label class="ed-row"><span>Fog colour${L.fogColour ? '' : ' (game)'}</span><input type="color" data-look="fogColour" value="${L.fogColour || hex(base.fogColour)}"></label>`;

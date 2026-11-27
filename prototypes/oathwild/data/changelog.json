@@ -14,7 +14,11 @@
    "The map (M) opens on Places: every region, town and waypoint, sorted by level, with how to get there if you have not found it yet. The region map is the second tab.",
    "Quest waypoints: the quest you mark gets a gold diamond on the minimap and the map, and a marker in the world with its distance. If it is in another region, it points to the road that leads there.",
    "The quest tracker shows up to three quests with their region, step and distance, on phones too. Tap one to mark it.",
-    "Goblins, boars, wolves, bears and other monsters that looked tiny are now the size they should be."
+    "Goblins, boars, wolves, bears and other monsters that looked tiny are now the size they should be.",
+   "On phones the Use button is now a small round button above Dodge with one word (Talk, Open, Travel…), only when something is in reach.",
+   "The arena panel is see-through, and the waves show as symbols: a tick for waves beaten, a skull for the brute wave and a crown for the boss.",
+   "The place name under the minimap fits on one line on phones.",
+   "Menus that cover nearly the whole screen now open full screen, and spell pictures in lists are round and centred again."
    ]
   },
   {

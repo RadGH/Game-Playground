@@ -14,6 +14,7 @@ import { createGrass } from './grass.js';
 import { kitModel } from './kit-props.js';
 import { createKitDraw } from './kit-draw.js';
 import { createTrees } from './trees.js';
+import { wind } from './wind.js';
 import { createTownView } from './town-draw.js';
 import { createBridgeView } from './bridge-draw.js';
 import { addContactShade } from './contact.js';
@@ -238,6 +239,7 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
     root, tiles, chestMeshes, objectMeshes, shrineMarks, ground, grass, kitStats: kit.stats, chimneys: kit.chimneys, get treeStats() { return treeView?.stats || null; }, get townStats() { return townView?.stats || null; }, ready: () => Promise.allSettled([...pending, ground.ready]),
     update(dt, at) {
       wt += dt;
+      wind.update(dt);   // the ONE wind: trees, tufts, grass and crops all bend to it (./wind.js)
       kit.update(dt, wt);
       treeView?.update(wt);
       ground.update(dt, at);

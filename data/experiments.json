@@ -412,6 +412,25 @@
    ]
   },
   {
+   "id": "treekit",
+   "group": "world",
+   "title": "Tree Kit",
+   "href": "treekit/",
+   "folder": "treekit",
+   "summary": "Oathwild's big storybook trees built from parts as data — trunk shape and flutes, roots, branch levels, big leaf clumps, bark and leaf colours, age, wind stiffness — by the very builder the game uses. One tree with every knob and its seed, every species at its game height beside a 1.8 m person, and a forest patch in the one wind (strength, direction, rolling gusts, weather, a storm button). Live with Claude: changes from the command line redraw the open page within a second, and notes pinned on a tree go straight to Claude.",
+   "status": "prototype",
+   "date": "2026-11-26",
+   "isNew": true,
+   "tags": [
+    "3d",
+    "trees",
+    "wind",
+    "procedural",
+    "review",
+    "live"
+   ]
+  },
+  {
    "id": "voice-lab",
    "group": "language",
    "title": "Voice Lab",

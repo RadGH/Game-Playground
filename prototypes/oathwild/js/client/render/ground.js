@@ -14,6 +14,7 @@
 //   const G = createGround(view, { T, placements, art, cfg, quality, tileGroup })
 //   G.splat  (ground-plan.js result)   G.heightTex   G.U (shared uniforms: uOwTime …)   G.update(dt)   G.ready
 import * as THREE from 'three';
+import { wind, WIND_GLSL } from './wind.js';
 import { paintGround, planFields } from './ground-plan.js';
 import { sheafGeometry, unitGeometry, partMatrix } from '../../../../../proctown/js/propkit-three.js';
 
@@ -270,13 +271,14 @@ export function createGround(view, { T, placements, art, cfg, quality = 'medium'
     m.customProgramCacheKey = () => 'ow-crop|' + (m === sheafMat ? 's' : 'p');
     m.onBeforeCompile = sh => {
       sh.uniforms.uOwTime = U.uOwTime;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uOwTime;')
+      Object.assign(sh.uniforms, wind.uniforms);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uOwTime;\n' + WIND_GLSL)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           #ifdef USE_INSTANCING
-            float shPh = instanceMatrix[3].x * 0.31 + instanceMatrix[3].z * 0.23;
+            // crop sheaves lean in the ONE wind (./wind.js), the same way as the grass and the trees
             float shK = ${m === sheafMat ? 'position.y * position.y' : '0.0'};
-            transformed.x += (sin(uOwTime * 1.6 + shPh) * 0.6 + sin(uOwTime * 2.9 + shPh * 1.7) * 0.3) * 0.11 * shK;
-            transformed.z += cos(uOwTime * 1.3 + shPh * 0.8) * 0.06 * shK;
+            vec2 shL = owGrassLean(instanceMatrix[3].xz, shK);
+            transformed += (transpose(mat3(instanceMatrix)) * vec3(shL.x, 0.0, shL.y)) / max(1e-3, dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz));
           #endif`);
     };
   }

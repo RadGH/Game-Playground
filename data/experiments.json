@@ -412,6 +412,24 @@
    ]
   },
   {
+   "id": "housekit",
+   "group": "world",
+   "title": "House Kit",
+   "href": "housekit/",
+   "folder": "housekit",
+   "summary": "The modular houses of Oathwild's towns on their own page, built by the very code the game uses: Kenney wall pieces dressed with Codex-painted textures (timber, plaster, stone, shingles, slate, thatch) and decorations — window boxes, shutters, shop signs, porches, balconies, dormers, jetties, ivy, lanterns, woodpiles — plus an inn, tower, smithy and chapel. One house with every knob, a gallery, a street on a hill, and every piece labelled.",
+   "status": "prototype",
+   "date": "2026-11-26",
+   "isNew": true,
+   "tags": [
+    "3d",
+    "buildings",
+    "town",
+    "procedural",
+    "review"
+   ]
+  },
+  {
    "id": "treekit",
    "group": "world",
    "title": "Tree Kit",

@@ -1,0 +1,130 @@
+// House Kit — the pure describe step: same input = same house; every knob in data/styles.json changes something
+// (lessons rule 32: move it to an odd value and look); decorations stay out of the street; every look and texture the
+// parts name exists.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { describeHouse, describeFence, describeProp, describeTerraceWall, houseFromKnobs, houseLook } from '../js/describe.js';
+
+const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+const STYLES = J('../data/styles.json'), ATLAS = J('../data/atlas.json');
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/** A wide sample: every style × seeds × qualities × shop/jetty, every landmark, every decoration switched on, yards and props. */
+function sample(S) {
+  const out = [];
+  const allOn = Object.fromEntries(Object.keys(S.styles.timber.deco).map(k => [k, true]));
+  const ctx = (q, force) => ({ quality: q, streetY: -1.1, yard: { d: 5, y: -0.6 }, force });
+  for (const style of Object.keys(S.styles)) for (const seed of [3, 11, 4127]) for (const q of ['low', 'medium', 'high']) {
+    for (const roof of [0, 1, 2, 3]) {
+      const h = houseFromKnobs({ style, wc: 3, dc: 2 + (seed % 2), storeys: 1 + (seed % 3), roof, plaster: (seed + roof) % 4, seed: seed * 7 + roof, shop: seed % 2 === 1, jetty: seed % 3 !== 0, slope: 0.2 }, S);
+      out.push(describeHouse(h, S, ctx(q)));
+    }
+    const big = houseFromKnobs({ style, wc: 4, dc: 3, storeys: 3, seed, shop: true, trade: 'baker', jetty: true, slope: 0.3 }, S);
+    out.push(describeHouse(big, S, ctx(q, allOn)));
+    const shopless = houseFromKnobs({ style, wc: 3, dc: 3, storeys: 2, seed: seed + 1, jetty: false, slope: 0.1 }, S);
+    out.push(describeHouse(shopless, S, ctx(q, allOn)));
+  }
+  for (const trade of Object.keys(S.trades)) if (!trade.startsWith('_')) out.push(describeHouse(houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 5, trade }, S), S, ctx('medium')));
+  for (const kind of Object.keys(S.landmarks)) if (!kind.startsWith('_')) for (const seed of [1, 2]) out.push(describeHouse(houseFromKnobs({ kind, seed }, S), S, ctx('medium')));
+  const g = { groundAt: () => 0 };
+  for (const kind of ['wood', 'hedge', 'stone']) out.push(describeFence({ a: [0, 0], b: [0, 7], kind }, S, g));
+  for (const kind of Object.keys(S.props).filter(k => !k.startsWith('_')).concat(['garden', 'washing', 'coop', 'woodpile'])) out.push(describeProp({ kind, at: [1, 2], facing: 0.3, y: 0, colour: kind === 'stall' ? 'red' : undefined }, S));
+  out.push(describeProp({ kind: 'stall', at: [1, 2], facing: 0.3, y: 0, colour: 'green' }, S));
+  out.push(describeTerraceWall({ a: [0, 0], b: [5, 1], y0: 0, y1: 1.5 }, S));
+  return JSON.stringify(out);
+}
+
+test('same input, same house — and the seed changes it', () => {
+  const h = houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 77, shop: true }, STYLES);
+  assert.deepEqual(describeHouse(h, STYLES, {}), describeHouse(h, STYLES, {}));
+  const h2 = houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 78, shop: true }, STYLES);
+  assert.notDeepEqual(describeHouse(h, STYLES, {}).parts, describeHouse(h2, STYLES, {}).parts);
+});
+
+test('every knob in styles.json has a reader (rule 32: each moved to an odd value changes the houses)', () => {
+  const base = sample(STYLES), dead = [];
+  const walk = (o, path) => {
+    for (const [k, v] of Object.entries(o)) {
+      if (k.startsWith('_') || k === 'label' || (path.length === 0 && k === 'looks')) continue;   // notes, page names; looks are read by js/build.js
+      const p = [...path, k];
+      if (v && typeof v === 'object') { walk(v, p); continue; }
+      const S = clone(STYLES); let t = S; for (const q of p.slice(0, -1)) t = t[q];
+      const key = p[p.length - 1];
+      if (typeof v === 'number') t[key] = p.includes('deco') ? (v >= 0.5 ? 0.05 : v + 0.5) : v === 0 ? 0.37 : v * 1.37 + 0.11;
+      else if (typeof v === 'boolean') t[key] = !v;
+      else if (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) t[key] = v === '#123456' ? '#654321' : '#123456';
+      else if (typeof v === 'string') {
+        // a name: swap it for another valid name of the same kind
+        const alt = p[0] === 'families' && p[2] === 'cells' ? (v === 'frame' ? 'wall' : 'frame') : { wall: 'fieldstone', frame: 'iron', quoin: 'iron', gable: 'cobbles', base: 'cobbles', look: 'cobbles', under: 'cobbles', ridgeLook: 'cobbles', ridge: { roll: 'board', board: 'roll', thick: 'board', long: 'front', front: 'pyramid', pyramid: 'long' }[v], family: v === 'wood' ? 'timber' : 'wood', style: v === 'wood' ? 'timber' : 'wood', doorPiece: 'wall-door', roof: v === 'slate' ? 'clay' : 'slate', trade: 'cobbler', sign: v === 'mug' ? 'boot' : 'mug', cap: 'cobbles', tex: 'cobbles' }[key];
+        if (p[0] === 'looks') continue;                                       // looks are read by js/build.js (checked below)
+        if (alt) t[key] = alt;
+        else if (p[0] === 'props' || p[0] === 'families' || p[0] === 'lowSwap' || p[0] === 'styles') t[key] = 'wall-half';
+        else t[key] = v + 'x';
+      } else continue;
+      try { if (sample(S) === base) dead.push(p.join('.')); } catch { /* a broken name changes the output too */ }
+    }
+  };
+  walk(STYLES, []);
+  assert.deepEqual(dead, [], 'knobs nothing reads: ' + dead.join(', '));
+});
+
+test('every look a part names exists, and every look is a square of the painted atlas', () => {
+  const parts = JSON.parse(sample(STYLES)).flatMap(d => (Array.isArray(d) ? d : d?.parts || []));
+  const named = new Set();
+  for (const p of parts) {
+    if (p.m) named.add(p.m);
+    if (p.under) named.add(p.under);
+    for (const v of Object.values(p.cells || {})) named.add(v[0]);
+  }
+  for (const m of named) assert.ok(STYLES.looks[m], `look ${m}`);
+  for (const [id, L] of Object.entries(STYLES.looks)) if (!id.startsWith('_')) assert.ok(ATLAS.tiles[L.tex], `look ${id} → atlas ${L.tex}`);
+  for (const [id, t] of Object.entries(ATLAS.tiles)) { assert.ok(t.rect.every(v => v >= 0 && v <= 1), id); assert.ok(t.metres > 0, id); }
+});
+
+test('decorations keep out of the street: below head height nothing stands more than a step out of the house front', () => {
+  const S = STYLES, allOn = Object.fromEntries(Object.keys(S.styles.timber.deco).map(k => [k, true]));
+  const LOW_OK = new Set(['step', 'door step', 'window box', 'flowers', 'base course', 'door frame']);   // a hand's width, or steps (planned)
+  for (const style of Object.keys(S.styles)) for (const seed of [1, 2, 3, 4]) {
+    const h = houseFromKnobs({ style, wc: 3, dc: 2, storeys: 3, seed, shop: seed % 2 === 0, jetty: true, slope: 0.2 }, S);
+    const d = describeHouse(h, S, { streetY: -1, yard: { d: 5, y: -0.5 }, force: allOn });
+    for (const p of d.parts) {
+      if (p.s === 'tri' || p.s === 'kit' || LOW_OK.has(p.tag)) continue;   // (kit pieces: the walls themselves)
+      const lowY = p.p[1] - (p.h || 0) / 2 - h.floorY;
+      const front = p.p[2] - (p.d || 0) / 2;
+      if (lowY < 2.0) assert.ok(front >= -h.d / 2 - 0.45, `${style} ${seed}: ${p.tag} reaches ${(-h.d / 2 - front).toFixed(2)} m into the street at ${lowY.toFixed(2)} m up`);
+    }
+  }
+});
+
+test('the decorations the owner asked for all exist and are drawn', () => {
+  const S = STYLES, allOn = Object.fromEntries(Object.keys(S.styles.timber.deco).map(k => [k, true]));
+  const tags = new Set();
+  for (const style of ['timber', 'stone']) {
+    const h = houseFromKnobs({ style, wc: 4, dc: 3, storeys: 3, seed: 5, trade: 'smith', jetty: true, slope: 0.3 }, S);
+    for (const p of describeHouse(h, S, { streetY: -1.5, yard: { d: 5, y: -0.6 }, force: allOn }).parts) tags.add(p.tag);
+    const h2 = houseFromKnobs({ style, wc: 3, dc: 2, storeys: 2, seed: 6, jetty: false, slope: 0 }, S);
+    for (const p of describeHouse(h2, S, { streetY: -0.1, yard: { d: 5, y: 0 }, force: allOn }).parts) tags.add(p.tag);
+  }
+  for (const k of Object.keys(S.landmarks)) if (!k.startsWith('_')) for (const p of describeHouse(houseFromKnobs({ kind: k, seed: 3 }, S), S, {}).parts) tags.add(p.tag);
+  const thatch = houseFromKnobs({ style: 'plaster', wc: 3, dc: 2, storeys: 2, seed: 4, roofKind: 'thatch' }, S);
+  assert.equal(houseLook(thatch, S).roof, 'thatch');
+  for (const want of ['window box', 'flowers', 'sign', 'porch post', 'balcony', 'dormer', 'jetty beam', 'corbel', 'corner beam', 'gable brace', 'ivy', 'lantern', 'rain barrel', 'woodpile',
+    'chimney pot', 'ridge', 'finial', 'door frame', 'door canopy', 'base course', 'battlement', 'forge', 'bell cote', 'rose window', 'window glass'])
+    assert.ok(tags.has(want), `decoration "${want}" is drawn`);
+});
+
+test('a shop sign shows its trade; shutters take the house colour', () => {
+  const S = STYLES;
+  for (const [trade, t] of Object.entries(S.trades)) {
+    if (trade.startsWith('_')) continue;
+    const h = houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 9, trade }, S);
+    const sign = describeHouse(h, S, {}).parts.find(p => p.tag === 'sign');
+    const cells = ATLAS.tiles.signs.cells, items = J('../tools/textures.json').textures.signs.items, i = items.indexOf(t.sign);
+    assert.deepEqual(S.signCells.items, items); assert.deepEqual(S.signCells.grid, cells);
+    assert.deepEqual(sign.fit, [i % cells[0], Math.floor(i / cells[0]), cells[0], cells[1]], trade);
+  }
+  const a = describeHouse(houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 1 }, S), S, { force: { shutters: true } });
+  const shutter = a.parts.find(p => p.s === 'kit' && p.cells?.trim)?.cells.trim;
+  assert.deepEqual(shutter, ['paint', a.look.shutter]);
+});

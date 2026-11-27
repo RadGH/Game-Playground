@@ -46,7 +46,7 @@ const CLASSIC = { exposure: null, saturation: null, contrast: null, warm: null, 
 export const LOOK_PRESETS = Object.freeze({
   classic: { name: 'Classic', blurb: 'The look Oathwild has always had.', ...CLASSIC },
   vivid: { name: 'Vivid', blurb: 'Bright, saturated storybook colour, rich sky, shining water.',
-    exposure: 1.03, saturation: 1.1, contrast: 1.04, warm: 1.3, cool: 0.8, vignette: 0.7, bloom: 1.2, sun: 1.05, clouds: 0.8,
+    exposure: 1.0, saturation: 1.1, contrast: 1.04, warm: 1.3, cool: 0.8, vignette: 0.7, bloom: 1.0, sun: 1.05, clouds: 0.8,
     fx: { rays: 0.7, shadows: 0.6, contact: 0.6, depth: 0, water: 1, sky: 1, wet: 1 } },
   cinematic: { name: 'Cinematic', blurb: 'Warm light, cool shade, light shafts and a soft lens in the distance.',
     exposure: 0.98, saturation: 1.0, contrast: 1.08, warm: 2.2, cool: 2.0, vignette: 1.8, bloom: 1.3, sun: 1.04, clouds: 1.2,

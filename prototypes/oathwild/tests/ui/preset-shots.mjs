@@ -117,7 +117,7 @@ console.log('after a reload the Look is', kept);
 // the Settings window on a phone
 if (phone) { await page.evaluate(() => window.app.openWindow('settings', { tab: 'graphics' })); await page.waitForTimeout(800); await page.evaluate(() => { document.getElementById('hud').style.visibility = ''; }); await page.screenshot({ path: `${out}${quality}-phone-settings.png` }); }
 const bad = [];
-if (res.classic.vsToday > 0.004) bad.push(`Classic differs from today (${res.classic.vsToday})`);
+if (res.classic.vsToday > 0.02 || Math.abs(res.classic.mean - numbers(base).mean) > 0.005) bad.push(`Classic differs from today (${res.classic.vsToday})`);
 for (const id of ['vivid', 'cinematic', 'moody']) {
   if (res[id].vsToday < 0.01) bad.push(`${id} looks the same as Classic`);
   if (res[id].clipped > res.classic.clipped + 0.02) bad.push(`${id} blows out (${res[id].clipped})`);

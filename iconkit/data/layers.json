@@ -1,0 +1,75 @@
+{
+  "_doc": "Icon Kit layers below and above the glyph. Every layer is a square picture on the SAME canvas with the SAME centre, so stacking them needs no offsets: plate (bottom, grey, tinted per class) -> glow (white, tinted per element) -> glyph -> frame (top). Each entry has `placeholder` (a drawn SVG, always kept) and, once tools/import-layers.py has run on painted art, `file` (256 px WebP) + `small` (64 px WebP, used for icons up to 48 px). Frames and plates come as a circle and a square pair. `inner` on a frame = the radius (circle) or half-width (square) of its opening as a fraction of the canvas; the import script sizes painted plates to it. `placeholderInner` = the drawn placeholder frame's opening: a drawn glyph shown in a painted frame is scaled by inner / placeholderInner so it fits the narrower painted opening.",
+  "frames": {
+    "gold": {
+      "name": "Antique gold",
+      "circle": {
+        "placeholder": "layers/placeholder/frame-circle.svg",
+        "inner": 0.3379,
+        "file": "layers/codex/frame-circle-256.webp",
+        "small": "layers/codex/frame-circle-64.webp",
+        "placeholderInner": 0.395
+      },
+      "square": {
+        "placeholder": "layers/placeholder/frame-square.svg",
+        "inner": 0.3672,
+        "file": "layers/codex/frame-square-256.webp",
+        "small": "layers/codex/frame-square-64.webp",
+        "placeholderInner": 0.39
+      }
+    }
+  },
+  "plates": {
+    "stone": {
+      "name": "Cracked slate",
+      "circle": {
+        "placeholder": "layers/placeholder/plate-circle.svg",
+        "file": "layers/codex/plate-circle-256.webp",
+        "small": "layers/codex/plate-circle-64.webp"
+      },
+      "square": {
+        "placeholder": "layers/placeholder/plate-square.svg",
+        "file": "layers/codex/plate-square-256.webp",
+        "small": "layers/codex/plate-square-64.webp"
+      }
+    },
+    "smooth": {
+      "name": "Smooth stone",
+      "circle": {
+        "placeholder": "layers/placeholder/plate-smooth-circle.svg"
+      },
+      "square": {
+        "placeholder": "layers/placeholder/plate-smooth-square.svg"
+      }
+    }
+  },
+  "glows": {
+    "soft": {
+      "name": "Soft glow",
+      "placeholder": "layers/placeholder/glow-soft.svg",
+      "file": "layers/codex/glow-soft-256.webp",
+      "small": "layers/codex/glow-soft-64.webp"
+    },
+    "swirl": {
+      "name": "Swirl",
+      "placeholder": "layers/placeholder/glow-swirl.svg",
+      "file": "layers/codex/glow-swirl-256.webp",
+      "small": "layers/codex/glow-swirl-64.webp"
+    },
+    "rays": {
+      "name": "Rays",
+      "placeholder": "layers/placeholder/glow-rays.svg"
+    }
+  },
+  "elementGlow": {
+    "_doc": "which glow a spell of this element gets by default (the rest: soft). Swirl stays optional: painted, it reads as a white smoke squiggle (2026-11-27)",
+    "holy": "rays"
+  },
+  "defaults": {
+    "frame": "gold",
+    "plate": "stone",
+    "glow": "soft",
+    "shape": "circle",
+    "glyphScale": 1
+  }
+}

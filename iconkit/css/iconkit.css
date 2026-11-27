@@ -1,0 +1,22 @@
+/* Icon Kit — the stacked icon (js/iconkit.js iconHtml). Every layer fills the same square box, so the picture is
+   centred by construction; the box never squeezes in a flex row (lessons rule 85). A game imports this file as is. */
+.ik { position: relative; display: inline-block; flex: none; box-sizing: border-box; width: var(--ik-size, 40px); height: var(--ik-size, 40px); aspect-ratio: 1; vertical-align: middle; line-height: 0; isolation: isolate; user-select: none; -webkit-user-select: none; }
+.ik > *, .ik-plate > *, .ik-glyph > *, .ik-clip > * { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; display: block; pointer-events: none; }
+.ik img { object-fit: contain; max-width: none; }
+/* the plate and the glyph each blend only with themselves */
+.ik-plate, .ik-glyph { isolation: isolate; }
+/* glow + glyph are cut to the plate's own shape: a big painted glyph never runs under the frame */
+.ik-clip { -webkit-mask: var(--ik-plate) center / 100% 100% no-repeat; mask: var(--ik-plate) center / 100% 100% no-repeat; }
+/* a painted glyph's measured scale (data/glyphs.json fit), about the centre */
+.ik-glyph { transform: scale(var(--ik-gs, 1)); transform-origin: 50% 50%; }
+/* tint: a colour layer cut to the picture's own shape. Plate = 'color' blend (keeps the stone's light and dark, takes
+   the class hue) at --ik-strength; a tintable glyph = 'multiply' (white parts take the element colour). */
+.ik-tint { background: var(--ik-tint); -webkit-mask: var(--ik-plate) center / 100% 100% no-repeat; mask: var(--ik-plate) center / 100% 100% no-repeat; mix-blend-mode: color; opacity: var(--ik-strength, .55); }
+.ik-glyph > .ik-tint { background: var(--ik-glyph-tint); -webkit-mask-image: var(--ik-glyph-src); mask-image: var(--ik-glyph-src); mix-blend-mode: multiply; opacity: 1; }
+/* glow: the element colour cut to the white glow picture */
+.ik-glow { background: var(--ik-glow); -webkit-mask: var(--ik-glow-src) center / 100% 100% no-repeat; mask: var(--ik-glow-src) center / 100% 100% no-repeat; opacity: .6; }   /* = GLOW_ALPHA in js/iconkit.js */
+/* cooldown: a dark sweep inside the plate */
+.ik-cd { background: conic-gradient(rgba(6, 8, 14, .68) var(--ik-cd, 0deg), transparent 0); -webkit-mask: var(--ik-plate) center / 100% 100% no-repeat; mask: var(--ik-plate) center / 100% 100% no-repeat; }
+.ik.is-disabled { filter: grayscale(1) brightness(.62); }
+.ik.is-selected { filter: drop-shadow(0 0 calc(var(--ik-size, 40px) * .07) #ffe7a0); }
+.ik.is-selected > .ik-frame { filter: brightness(1.3) saturate(1.1); }

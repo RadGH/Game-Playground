@@ -4,6 +4,7 @@
 import { createLagMeter } from '../lagmeter.js';
 import * as THREE from 'three';
 import { createAmbient } from '../render/ambient.js';
+import { dungeonAmbient } from '../render/dungeon-draw.js';
 import { createView } from '../render/view.js';
 import { makeWorldView } from '../live-edits.js';
 import { createZones } from '../render/zones.js';
@@ -46,7 +47,7 @@ export async function show(app, { enter = null } = {}) {
     app.fx = await createFx(app.view, { heightAt, quality: app.settings.quality });
     // the weather (render/weather.js): made with the view, before the first frame (its lightning light is made once)
     app.weather = createWeatherView(app.view, { heightAt, T, quality: app.settings.quality, sound: () => (app.settings.sfxOn ? app.sound : null), seed: 7 });
-    app.view.afterWeather = () => app.weather.apply();
+    app.view.afterWeather = () => (app.worldView?.afterWeather ? app.worldView.afterWeather() : app.weather.apply());   // a dungeon has its own air (render/dungeon-draw.js)
     // the Look setting (render/look.js; ☰ Settings → Graphics): its colour factors ride on the Look tuning numbers
     app.lookStyle = createLook(app);   // (app.look is the spell look, render/spell-look.js)
     app.lookStyle.applyFx();
@@ -67,7 +68,7 @@ export async function show(app, { enter = null } = {}) {
   // ambient life round the camera (motes, leaves, chimney smoke, birds, butterflies) and the ambience bed for where you stand
   // effect zones and region looks from data/edits.json (render/zones.js — the same module the map editor draws with)
   app.zones = createZones(view, { T, edits: W.data.edits, quality: app.settings.quality });
-  const ambient = createAmbient(view, { T, trees: app.scattered.trees, chimneys: app.worldView.chimneys || [], quality: app.settings.quality, sound: () => (app.settings.sfxOn ? app.sound : null) });
+  const ambient = W.dungeon ? dungeonAmbient({ sound: () => (app.settings.sfxOn ? app.sound : null) }) : createAmbient(view, { T, trees: app.scattered.trees, chimneys: app.worldView.chimneys || [], quality: app.settings.quality, sound: () => (app.settings.sfxOn ? app.sound : null) });
   // rain and storms bring their own sound bed (render/weather.js numbers; ambient checks it every 2 s)
   ambient.bedOverride = () => { const n = app.weather?.numbers; if (!n || n.rain < 0.15) return null; return n.lightning > 0.5 ? 'ambience.storm' : n.rain > 0.55 ? 'ambience.rain.heavy' : 'ambience.rain.light'; };
   // a wand / tome / staff / sceptre's own attack: how each style looks (data/casters.json look)
@@ -110,7 +111,7 @@ export async function show(app, { enter = null } = {}) {
     app.input.onDevice = d => { app.device = d; app.emit('device', d); };
   }
   const input = app.input;
-  const cam = createCamera(view, { heightAt, tuning: app.tuning || {}, settings: app.settings, solidsNear: (x, z, r) => app.ground.solidsNear(x, z, r) });
+  const cam = createCamera(view, { heightAt, tuning: app.tuning || {}, settings: app.settings, solidsNear: (x, z, r) => app.ground.solidsNear(x, z, r), dungeonWalk: () => app.W.dungeon?.walk || null });
   const pred = createPredictor({ ground: app.ground, combat: app.rules.data.combat });
 
   // ---------------------------------------------------------------- state
@@ -712,8 +713,8 @@ export async function show(app, { enter = null } = {}) {
     if ((slowTick += dt) > 0.5) {
       slowTick = 0;
       S.liveObjects = liveObjects(book, wsLike());
-      const area = T.areaAt(pred.state.x, pred.state.z);
-      S.placeName = area?.name || T.map.regions[T.regionAt(pred.state.x, pred.state.z)]?.name || '';
+      const area = T.areaAt?.(pred.state.x, pred.state.z);
+      S.placeName = area?.name || T.map?.regions?.[T.regionAt(pred.state.x, pred.state.z)]?.name || W.data.map?.regions?.[T.regionAt(pred.state.x, pred.state.z)]?.name || '';
       if (softTarget && performance.now() > softTarget.until) softTarget = null;
     }
     if (S.target && !S.units.has(S.target)) S.target = null;
@@ -733,7 +734,7 @@ export async function show(app, { enter = null } = {}) {
     fx.update(wdt);
     app.worldView.update(dt, { x: pred.state.x, z: pred.state.z });
     // the weather here (the server's, per region) before the ambience, so its rain bed wins over the place's
-    const wxN = app.weather.update(dt, { wire: app.ws?.wx || null, seed: app.ws?.wxs ?? 1, time: wxClock.t + (performance.now() - wxClock.at) / 1000, sentAt: wxSent, at: { x: pred.state.x, z: pred.state.z } });
+    const wxN = app.weather.update(dt, { wire: W.dungeon ? null : (app.ws?.wx || null), seed: app.ws?.wxs ?? 1, time: wxClock.t + (performance.now() - wxClock.at) / 1000, sentAt: wxSent, at: { x: pred.state.x, z: pred.state.z } });
     ambient.wet = wxN.rain;
     ambient.update(dt, { x: pred.state.x, z: pred.state.z });
     app.zones?.update(dt, { x: pred.state.x, z: pred.state.z });

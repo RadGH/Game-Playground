@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dungeon view check</title>
+<!-- The Catacombs drawn on their own (tests/ui/dungeon-shots.mjs): the game's view, the dungeon place, the game's camera
+     with the indoor boom, a person-sized stand-in for scale. ?q=low|medium|high -->
+<style>html, body { margin: 0; height: 100%; background: #000; overflow: hidden; } canvas { display: block; width: 100vw; height: 100vh; }</style>
+<script type="importmap">{ "imports": { "three": "../../../../vendor/three/three.module.js", "three/addons/": "../../../../vendor/three/addons/" } }</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { createView } from '../../js/client/render/view.js';
+import { bootDungeonPlace } from '../../js/world/dungeon/place.js';
+import { makeWorldView } from '../../js/client/live-edits.js';
+import { createCamera } from '../../js/client/play/camera.js';
+
+const q = new URLSearchParams(location.search).get('q') || 'medium';
+const view = createView(document.getElementById('view'), { quality: q });
+const W = await bootDungeonPlace({ regions: { regions: {} }, file: 'data/dungeons/catacombs.json' });
+const walk = W.dungeon.walk;
+const app = { view, W, art: { scenery: [] }, scattered: { trees: [], decor: [] }, settings: { quality: q } };
+const wv = makeWorldView(app);
+view.afterWeather = () => wv.afterWeather();
+await wv.ready();
+// a person-sized stand-in (1.8 m) so the pictures show the scale of the halls
+const body = new THREE.Group();
+const mat = new THREE.MeshLambertMaterial({ color: '#8a6a50' });
+const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.9, 4, 10), mat); torso.position.y = 0.95; body.add(torso);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), new THREE.MeshLambertMaterial({ color: '#d9b08c' })); head.position.y = 1.68; body.add(head);
+view.scene.add(body);
+const settings = { cameraDist: 5.5 };
+const cam = createCamera(view, { heightAt: (x, z) => walk.y(x, z), tuning: {}, settings, dungeonWalk: () => walk });
+window.dv = {
+  W, wv, view, walk, plan: W.dungeon.plan,
+  /** stand the hero at (x, z), turn the camera (yaw along (sin, cos)), let it settle for `frames`, render */
+  shot(x, z, yaw, pitch, dist = 5.5, frames = 40, lookUp = null) {
+    const y = walk.y(x, z);
+    body.position.set(x, y, z); body.rotation.y = yaw;
+    cam.setYaw(yaw); cam.setPitch(pitch); cam.state.wantDist = dist;
+    cam.update(0, { x, y, z }, { snap: true });
+    for (let i = 0; i < frames; i++) { cam.update(1 / 30, { x, y, z }); wv.update(1 / 30, { x, z }); }
+    // a player turning the view up at the vault (the game's camera only tilts ~11° up: this shows what is there)
+    if (lookUp != null) { const c = view.camera.position; view.camera.lookAt(c.x + Math.sin(yaw) * Math.cos(lookUp) * 10, c.y + Math.sin(lookUp) * 10, c.z + Math.cos(yaw) * Math.cos(lookUp) * 10); }
+    view.follow(x, y, z);
+    view.renderer.info.reset();
+    view.renderer.info.autoReset = false;
+    view.render();
+    const i = view.renderer.info.render;
+    view.renderer.info.autoReset = true;
+    return { calls: i.calls, triangles: i.triangles, dist: cam.state.dist, camY: view.camera.position.y - y };
+  },
+  stats: () => ({ ...wv.stats, programs: view.renderer.info.programs?.length }),
+  /**
+   * Lessons rule 83: no two drawn faces share a plane. Every triangle of the merged stone, bucketed by plane (normal to
+   * 0.02, offset to 1 cm, same facing), then pairs in a bucket whose 2D shapes overlap by more than 2 cm² → listed.
+   */
+  coplanar(limit = 40) {
+    const tris = [];
+    for (const c of wv.chunks) {
+      const P = c.mesh.geometry.attributes.position.array;
+      for (let i = 0; i < P.length; i += 9) tris.push([P[i], P[i + 1], P[i + 2], P[i + 3], P[i + 4], P[i + 5], P[i + 6], P[i + 7], P[i + 8], c.mesh.name]);
+    }
+    const buckets = new Map();
+    for (const t of tris) {
+      const ux = t[3] - t[0], uy = t[4] - t[1], uz = t[5] - t[2], vx = t[6] - t[0], vy = t[7] - t[1], vz = t[8] - t[2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz);
+      if (l < 1e-6) continue;                                  // degenerate
+      nx /= l; ny /= l; nz /= l;
+      // a face whose front is inside rock or under the floor is never seen (the back of trim pressed to a wall, the
+      // underside of a band): it cannot flicker, so it is left out
+      const fx = (t[0] + t[3] + t[6]) / 3 + nx * 0.05, fy = (t[1] + t[4] + t[7]) / 3 + ny * 0.05, fz = (t[2] + t[5] + t[8]) / 3 + nz * 0.05;
+      const ft = walk.tileOf(fx, fz), fc = ft < 0 ? 0 : window.dv.plan.cells[ft];
+      if (fc === 0 || (fc !== 2 && fy < walk.y(fx, fz) - 0.02)) continue;
+      const d = nx * t[0] + ny * t[1] + nz * t[2];
+      const key = `${Math.round(nx * 50)},${Math.round(ny * 50)},${Math.round(nz * 50)},${Math.round(d * 100)}`;
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push({ t, n: [nx, ny, nz], d, area: l / 2 });
+    }
+    // 2D projection on the plane's two main axes, then a separating-axis test with a small inset (shared edges are fine)
+    const proj = (t, n) => { const ax = Math.abs(n[0]), ay = Math.abs(n[1]), az = Math.abs(n[2]); const [i, j] = ax >= ay && ax >= az ? [1, 2] : ay >= az ? [0, 2] : [0, 1]; return [[t[i], t[j]], [t[3 + i], t[3 + j]], [t[6 + i], t[6 + j]]]; };
+    const inset = (P) => { const cx = (P[0][0] + P[1][0] + P[2][0]) / 3, cy = (P[0][1] + P[1][1] + P[2][1]) / 3; return P.map(([x, y]) => { const dx = x - cx, dy = y - cy, L = Math.hypot(dx, dy) || 1; return [x - dx / L * 0.02, y - dy / L * 0.02]; }); };
+    const sep = (A, B) => { for (const P of [A, B]) for (let k = 0; k < 3; k++) { const [x1, y1] = P[k], [x2, y2] = P[(k + 1) % 3]; const nx = y2 - y1, ny = x1 - x2; let amin = Infinity, amax = -Infinity, bmin = Infinity, bmax = -Infinity; for (const [x, y] of A) { const v = x * nx + y * ny; amin = Math.min(amin, v); amax = Math.max(amax, v); } for (const [x, y] of B) { const v = x * nx + y * ny; bmin = Math.min(bmin, v); bmax = Math.max(bmax, v); } if (amax <= bmin || bmax <= amin) return true; } return false; };
+    const hits = [];
+    for (const [key, list] of buckets) {
+      if (list.length < 2) continue;
+      const grid = new Map(), G = 2;
+      list.forEach((o, idx) => { o.p = inset(proj(o.t, o.n)); const xs = o.p.map(q => q[0]), ys = o.p.map(q => q[1]); o.bb = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; for (let gx = Math.floor(o.bb[0] / G); gx <= Math.floor(o.bb[2] / G); gx++) for (let gy = Math.floor(o.bb[1] / G); gy <= Math.floor(o.bb[3] / G); gy++) { const k = gx + ',' + gy; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(idx); } });
+      const seen = new Set();
+      for (const cell of grid.values()) for (let a = 0; a < cell.length; a++) for (let b = a + 1; b < cell.length; b++) {
+        const i = cell[a], j = cell[b], pk = i < j ? i * 1e7 + j : j * 1e7 + i; if (seen.has(pk)) continue; seen.add(pk);
+        const A = list[i], B = list[j];
+        if (A.bb[2] <= B.bb[0] || B.bb[2] <= A.bb[0] || A.bb[3] <= B.bb[1] || B.bb[3] <= A.bb[1]) continue;
+        // truly the same plane: B's corners within 1 cm of A's plane (the bucket key is coarse)
+        if ([0, 3, 6].some(k => Math.abs(A.n[0] * B.t[k] + A.n[1] * B.t[k + 1] + A.n[2] * B.t[k + 2] - A.d) > 0.01)) continue;
+        if (!sep(A.p, B.p)) { hits.push({ plane: key, at: [A.t[0], A.t[1], A.t[2]].map(v => Math.round(v * 100) / 100), mesh: A.t[9], a: A.t.slice(0, 9).map(v => Math.round(v * 100) / 100), b: B.t.slice(0, 9).map(v => Math.round(v * 100) / 100) }); if (hits.length >= limit) return { count: hits.length, hits, triangles: tris.length }; }
+      }
+    }
+    return { count: hits.length, hits, triangles: tris.length };
+  },
+};
+document.title = 'ready';
+</script>
+</body>
+</html>

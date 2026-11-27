@@ -1,6 +1,24 @@
 {
  "entries": [
   {
+   "id": "2026-11-26-world-feel",
+   "date": "2026-11-26",
+   "title": "Weather, a fairer start, dodging that works, and a camera you can tune",
+   "items": [
+    "Weather: clear skies, clouds, rain, fog and thunderstorms with lightning that lights the ground and thunder that rolls in late. Everyone in a world sees the same sky; the Thornmere Wilds are wetter and stormier than the Vale. Puddles grow in the rain.",
+    "Trees, grass and rain sway together in one wind, from a calm breeze to a storm that bends the forest.",
+    "A Look setting in Settings → Graphics: Classic (as before), Vivid, Cinematic, Moody or your own. Light shafts, softer longer shadows, shining water with foam at the shore, a richer sky and a wet look in the rain. Each effect says what it costs on a phone.",
+    "Dodging works: a monster's big blow now shows a red mark and lands exactly where the mark is, so a roll out of it is safe. Ordinary blows are quick, softer and have no mark.",
+    "A gentler start: monsters of levels 1-4 have less health and hit a little softer, and a new hero starts with more health.",
+    "\"Miss\" only shows when a blow was aimed at someone, not every time you swing at the air.",
+    "Weapon swings leave a trail along the blade: a bright steel streak with sparks for swords and daggers, a heavier trail with dust for axes and maces. Arrows fly as real arrows, and a monster's big blow cracks the ground.",
+    "Towns look better: painted walls, timber, stone and roofs, window boxes, shutters, shop signs, balconies, porches, ivy, lanterns and chimneys.",
+    "The stone bridges stand higher over the water and the Troll Bridge reaches further onto the banks.",
+    "Tune camera in the ☰ menu: move the camera's height, side offset, how far ahead it looks and more while you play, and send your numbers to us.",
+    "Send a lag report in the ☰ menu: if the game stutters, it shows what the last two minutes looked like and sends the details so we can fix it."
+   ]
+  },
+  {
    "id": "2026-11-26-arena",
    "date": "2026-11-26",
    "title": "The Arena: waves, reward chests and champions",

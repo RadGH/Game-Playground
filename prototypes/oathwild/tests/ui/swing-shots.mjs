@@ -4,7 +4,7 @@
 // held in the hand, this frame) — mean / worst distance over the stroke; (2) shader programs before / after a fight
 // (no growth after warm-up: lessons rule 29); (3) the kit's draw calls with three swings at once. LAN dev server only
 // (dev-only devTp / devDummy). One browser at a time: flock /tmp/oathwild-browser.lock.
-//   node prototypes/oathwild/tests/ui/swing-shots.mjs [--base http://localhost:8401] [--only one_hand,fist] [--phone] [--quality low]
+//   node prototypes/oathwild/tests/ui/swing-shots.mjs [--base http://localhost:8401] [--only one_hand,fist] [--repeat 3] [--phone] [--quality low]
 // Writes test-results/oathwild-swings[-phone]/<kind>-<n>.png.
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -63,8 +63,9 @@ async function hold(w) {
 
 const results = [];
 let warm = null;
-for (const [kind, w] of Object.entries(WEAPONS)) {
-  if (only && !only.includes(kind)) continue;
+// --repeat N swings each kind N times in a row (does a second swing still follow the blade?)
+const repeat = Number(arg('repeat', 1)) || 1;
+for (const [kind, w] of Object.entries(WEAPONS).filter(([k]) => !only || only.includes(k)).flatMap(e => Array(repeat).fill(e))) {
   await hold(w);
   const K = data.kinds[kind];
   const ok = await page.evaluate(kind => {

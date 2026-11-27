@@ -39,7 +39,9 @@ draws from** (lessons rule 22). `render/wind.js` is the game's one wind.
 When the builder moved, every tree the game draws came out byte-for-byte the same (all 20 species × 3 detail levels ×
 2 seeds with tufts — the geometry was hashed before and after). The only change the game sees is the trunk and crown
 sizes, now MEASURED instead of hand-typed (they were within about 10 %): oak-a trunk 0.95 → 0.89 m, willow 0.95 → 0.84,
-pines 0.6 → 0.66-0.67, giant spruce 1.3 → 1.15, the dead tree's crown 1.5 → 4.24 m (its bare limbs reach that far).
+pines 0.6 → 0.65, giant spruce 1.3 → 1.13, the dead tree's crown 1.5 → 4.24 m (its bare limbs reach that far); 5 of
+1841 scattered trees moved or went. One look change: a pine's trunk used to poke up bare above its flat top tiers — needle
+tufts now run up the rest of it.
 
 ## The parts (every knob)
 

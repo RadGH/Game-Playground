@@ -86,7 +86,11 @@ export default {
     win('talents', '.win-talents .tal-card'),
     win('spellbook', '.win-spellbook .sb-slot'),
     win('quests', '.ow-q'),
-    win('map', '.ow-map', {}, async (page, ctx) => { await click(page, '.ow-map [data-zoom="1"]', ctx); await page.waitForTimeout(500); }),
+    // the map (M): Places (every region / town / waypoint and how to get there; sort + filter) and This region (drawn)
+    win('map', '.ow-map .ow-pl-list', {}, async (page, ctx) => { await click(page, '.ow-map [data-sort="name"]', ctx); await page.waitForTimeout(500); }),
+    { name: 'map-region', open: async page => { await esc(page); await page.evaluate(() => window.app.openWindow('map', { tab: 'region' })); await page.waitForSelector('.ow-map [data-mapview] .ow-map-mark'); await page.evaluate(() => { const v = document.getElementById('view'); if (v) v.style.visibility = 'hidden'; }); await page.waitForTimeout(500); },
+      input: async (page, ctx) => { await click(page, '.ow-map [data-zoom="1"]', ctx); await page.waitForTimeout(500); }, area: '.ow-win',
+      close: async (page, ctx) => { await page.evaluate(() => { const v = document.getElementById('view'); if (v) v.style.visibility = ''; }); await esc(page, ctx); } },
     win('shrine', '.ow-shrine', { id: 'vale_village', name: 'Brightwater Shrine' }),
     // Trade skills (key K; owner 2026-11-25): enchanting is the player's own window. The input picks a worn item: its
     // card and the enchantment choices open in the pane (nothing is spent until the Enchant button)

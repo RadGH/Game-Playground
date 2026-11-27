@@ -153,7 +153,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   function sendEnter(P) {
     P.seen.clear();
     P.meDirty = true;
-    P.send(JSON.stringify({ t: 'enter', world: { code: meta.code, name: meta.name, public: !!meta.public, kind: meta.kind || 'world', place: meta.kind === 'arena' ? 'arena' : (region || 'world'), region: region || null }, points: points.map(p => ({ id: p.id, at: p.at, radius: p.radius || 7, facing: p.facing || 0, label: p.label || 'Travel', toName: p.toName || null, toLevels: p.toLevels || null, needs: p.requires?.flags || null })), you: P.unitId, char: P.char, wt: world.t, step: STEP }));
+    P.send(JSON.stringify({ t: 'enter', world: { code: meta.code, name: meta.name, public: !!meta.public, kind: meta.kind || 'world', place: meta.kind === 'arena' ? 'arena' : (region || 'world'), region: region || null }, points: points.map(p => ({ id: p.id, at: p.at, radius: p.radius || 7, facing: p.facing || 0, label: p.label || 'Travel', toName: p.toName || null, toRegion: p.toRegion || null, toLevels: p.toLevels || null, needs: p.requires?.flags || null })), you: P.unitId, char: P.char, wt: world.t, step: STEP }));
     sendWorld(P);
   }
   function leave(key, { quiet = false, text = null } = {}) {
@@ -838,7 +838,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   /** Found shrines standing in the world's OTHER regions (the shrine window lists them with their region; travel goes there). */
   function farShrines() {
     const out = [];
-    for (const id of ws.shrines) { const f = shrineInfo(id); if (f && (f.region || null) !== (region || null)) out.push({ id, name: f.name, regionName: f.regionName }); }
+    for (const id of ws.shrines) { const f = shrineInfo(id); if (f && (f.region || null) !== (region || null)) out.push({ id, name: f.name, regionName: f.regionName, region: f.region || 'vale' }); }
     return out;
   }
   function listing() { return { code: meta.code, name: meta.name, public: !!meta.public, players: players.size, seats: MAX_PLAYERS, names: [...players.values()].map(P => P.char.name), quests: Object.values(ws.quests).filter(q => q.done).length, kind: meta.kind || 'world', ...(arena ? { arena: arena.listing() } : {}) }; }

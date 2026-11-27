@@ -46,7 +46,7 @@ export async function show(app, { enter = null } = {}) {
     app.actors = createActors(app.view, { rules: app.rules, art: app.art, quality: app.settings.quality, maxTabards: app.settings.quality === 'low' ? 6 : 16 });
     app.fx = await createFx(app.view, { heightAt, quality: app.settings.quality });
     // the weather (render/weather.js): made with the view, before the first frame (its lightning light is made once)
-    app.weather = createWeatherView(app.view, { heightAt, T, quality: app.settings.quality, sound: () => (app.settings.sfxOn ? app.sound : null), seed: 7 });
+    app.weather = createWeatherView(app.view, { heightAt, T: () => app.W.terrain, quality: app.settings.quality, sound: () => (app.settings.sfxOn ? app.sound : null), seed: 7 });
     app.view.afterWeather = () => (app.worldView?.afterWeather ? app.worldView.afterWeather() : app.weather.apply());   // a dungeon has its own air (render/dungeon-draw.js)
     // the Look setting (render/look.js; ☰ Settings → Graphics): its colour factors ride on the Look tuning numbers
     app.lookStyle = createLook(app);   // (app.look is the spell look, render/spell-look.js)

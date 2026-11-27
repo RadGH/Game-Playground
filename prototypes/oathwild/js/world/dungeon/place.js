@@ -14,6 +14,7 @@ import { readJson } from '../boot.js';
 import { normEdits } from '../edits.js';
 import { buildDungeon } from './index.js';
 import { canNotice, lineOfSight } from './sight.js';
+import { BIOMES } from '../terrain.js';
 
 const TILE = 2;
 
@@ -41,12 +42,24 @@ export async function bootDungeonPlace({ regions, file, read = readJson, id = nu
   // a terrain face for the room code and the page (no sky ground: heights and walkable come from the walk grid)
   const W2 = P.cols * TILE, H2 = P.rows * TILE;
   const places = Object.fromEntries(P.rooms.filter(r => r.name || r.kind === 'boss_hall' || r.kind === 'entrance' || r.kind === 'pillared_hall').map(r => [r.id, { name: r.name || roomName(P, r.id), at: [(r.rect[0] + r.rect[2]) / 2, (r.rect[1] + r.rect[3]) / 2], radius: Math.min(r.rect[2] - r.rect[0], r.rect[3] - r.rect[1]) / 2 }]));
+  // the page's maps (minimap, the region map) paint a biome grid: here one cell per tile — floor as paved road, rock as
+  // rock, the pit as deep water-dark marsh — so the Catacombs' own plan shows on them (and the outdoor-only questions
+  // — water, forest, roads — answer "none")
+  const BI = name => BIOMES.indexOf(name);
+  const ids = new Uint8Array(P.cols * P.rows);
+  for (let k = 0; k < P.rows; k++) for (let i = 0; i < P.cols; i++) { const t = P.tiles[k * P.cols + i]; ids[k * P.cols + i] = t === 0 ? BI('rock') : t === 2 ? BI('marsh') : BI('road'); }
+  const tileAt = (x, z) => { const i = Math.floor(x / TILE), k = Math.floor(z / TILE); return i < 0 || k < 0 || i >= P.cols || k >= P.rows ? 0 : P.tiles[k * P.cols + i]; };
   const terrain = {
     heightAt: (x, z) => D.walk.heightAt(x, z),
     walkable: (x, z) => D.walk.walkable(x, z),
     regionAt: () => rid, regionIds: [rid], places,
     levelBandAt: () => lv,
     bounds: { minX: 0, maxX: W2, minZ: 0, maxZ: H2 },
+    biomeGrid: { nx: P.cols, nz: P.rows, cell: TILE, minX: 0, minZ: 0, ids },
+    biomeAt: (x, z) => { const t = tileAt(x, z); return t === 0 ? 'rock' : t === 2 ? 'marsh' : 'road'; },
+    waterAt: () => null, forestAt: () => 0, roadAt: () => null,
+    roads: [], rivers: [], bridges: [], marshes: [],
+    grid: { heights: Float32Array.from(P.heights || []) },
     dungeon: true,
   };
   const main = P.entrances.find(e => !e.collapsed) || P.entrances[0];
@@ -61,6 +74,7 @@ export async function bootDungeonPlace({ regions, file, read = readJson, id = nu
     placements: { camps: campRows, roam: [], shrines: [], chests: [], objects: [], props: [], boxes: [], dungeon: true },
     quests: { quests: {} }, npcs: { npcs: {} }, towns: {}, edits: normEdits(null),
   };
+  terrain.map = data.map;
   return {
     data, terrain, town: null, book: null, travel, dungeon: D, spec, place: rid,
     makeGround: () => D.walk,

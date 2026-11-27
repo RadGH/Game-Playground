@@ -80,9 +80,16 @@ export function createHud(app, play) {
   el.levelup.onclick = () => app.openWindow('levelup');
   for (const n of root.querySelectorAll('button')) n.style.pointerEvents = 'auto';
   // the interact prompt is a button too: tap / click = Use, hold = bring a fallen friend back (phones have no E key)
-  const holdUse = on => { const T = app.input?.touch; if (!T) return; if (on) { T.held.add('interact'); T.presses.add('interact'); } else T.held.delete('interact'); };
-  el.prompt.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); holdUse(true); });
-  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.prompt.addEventListener(ev, () => holdUse(false));
+  // Use acts when the finger LIFTS (a tap), like any button; holding it down keeps 'interact' held (bringing a fallen
+  // friend back). Acting on the finger going DOWN opened the travel window at once and the tap's own click then landed
+  // on the window's backdrop and closed it again (found 2026-11-27 by tests/ui/travel-shots.mjs --phone).
+  const T0 = () => app.input?.touch;
+  let downAt = -1e9, downOn = false;
+  el.prompt.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); downAt = performance.now(); downOn = true; T0()?.held.add('interact'); });
+  el.prompt.addEventListener('pointerup', e => { e.stopPropagation(); if (downOn) T0()?.presses.add('interact'); downOn = false; T0()?.held.delete('interact'); });
+  for (const ev of ['pointercancel', 'pointerleave']) el.prompt.addEventListener(ev, () => { downOn = false; T0()?.held.delete('interact'); });
+  // a device that sends only a click (no pointer events) still uses it — never twice for one tap
+  el.prompt.addEventListener('click', e => { e.stopPropagation(); if (performance.now() - downAt < 1500) return; T0()?.presses.add('interact'); });
   const minimap = createMinimap(app, root.querySelector('.hud-mini canvas'));
 
   // ---- window buttons (bottom right; on phones they live in the ☰ menu)

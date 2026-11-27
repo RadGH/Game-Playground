@@ -61,6 +61,8 @@ export async function usePlace(app, kind = 'world') {
       const old = app.worldView;
       app.worldView = makeWorldView(app);
       dropWorldView(app, old);
+      // a dungeon bakes its torchlight while the loading screen still shows (render/dungeon-draw.js ready())
+      if (app.worldView?.ready) { loading.step(0.85, 'Lighting the torches'); await app.worldView.ready(); }
       // compile the new place's materials now, not on the first frame (lessons rule 29: no shader build mid-play)
       try { app.view.renderer?.compile?.(app.view.scene, app.view.camera); } catch { /* compile is a warm-up only */ }
     }

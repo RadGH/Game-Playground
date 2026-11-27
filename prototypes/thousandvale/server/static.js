@@ -26,6 +26,11 @@ export const ALLOW = Object.freeze([
   'prototypes/tumblefair', 'prototypes/knockabout', 'prototypes/roverlands', 'prototypes/rogueloot',
   // the Spell Lab (avatar-3d/spellkit) reads Oathwild's spell visuals — only that one file of the game is served
   'prototypes/oathwild/data/spell-visuals.json',
+  // World Build (worldbuild/) pins Oathwild's hand-made map and draws with its terrain, town, tree and bridge code:
+  // those files of the game are served (the game's own server keeps the rest)
+  'worldbuild',
+  'prototypes/oathwild/js/world', 'prototypes/oathwild/js/client/render', 'prototypes/oathwild/img/ground',
+  'prototypes/oathwild/data/map.json', 'prototypes/oathwild/data/towns.json', 'prototypes/oathwild/data/placements.json', 'prototypes/oathwild/data/ground.json',
 ]);
 /** Paths inside the allow-list that are still refused. */
 export const DENY = Object.freeze([

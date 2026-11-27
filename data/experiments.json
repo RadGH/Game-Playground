@@ -430,6 +430,24 @@
    ]
   },
   {
+   "id": "worldbuild",
+   "group": "world",
+   "title": "World Build",
+   "href": "worldbuild/",
+   "folder": "worldbuild",
+   "summary": "Big game worlds from a plain brief: regions with themes and level bands, mountains, rivers, lakes, the sea, towns, camps, dungeons and landmarks — shaped, placed, joined by graded roads with a bridge at every crossing, then checked (every place walkable from the start, nothing on a road, rivers only run downhill, levels rise smoothly). Pins Oathwild's hand-made map unchanged inside a 4 x 4 km world. Each stage has its own picture; click any spot to fly over it in 3D, with the ground, trees and towns streamed in by tile.",
+   "status": "prototype",
+   "date": "2026-11-26",
+   "isNew": true,
+   "tags": [
+    "worldgen",
+    "map",
+    "procedural",
+    "streaming",
+    "3d"
+   ]
+  },
+  {
    "id": "treekit",
    "group": "world",
    "title": "Tree Kit",

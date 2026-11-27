@@ -33,7 +33,9 @@ body.ow-nomouse[data-screen="play"] #view { cursor: none; }
 .hud-menu:hover, .hud-menu.pad-focus { border-color: var(--gold); }
 .hud-mini { position: absolute; right: calc(64px + var(--safe-r)); top: calc(10px + var(--safe-t)); width: 168px; }
 .hud-mini canvas { width: 168px; height: 168px; display: block; border-radius: 50%; box-shadow: 0 4px 16px rgba(0, 0, 0, .5); }
-.hud-mini-place { text-align: center; margin-top: 4px; font-family: var(--font-head); font-size: 13px; color: var(--gold); text-shadow: 0 1px 3px #000; }
+.hud-mini-place { text-align: center; margin-top: 4px; font-family: var(--font-head); font-size: 13px; color: var(--gold); text-shadow: 0 1px 3px #000; white-space: nowrap; }
+/* phones: one small line, allowed a little wider than the map so "The Arena Grounds" never wraps into what is below */
+body.ow-touch .hud-mini-place { font-size: 11px; letter-spacing: .01em; margin-top: 2px; width: 200px; margin-left: 50%; transform: translateX(-50%); overflow: hidden; text-overflow: ellipsis; }
 .hud-tracker { position: absolute; z-index: 3; right: calc(12px + var(--safe-r)); top: calc(215px + var(--safe-t)); width: min(270px, 34vw); display: grid; gap: 6px; text-shadow: 0 1px 3px #000; }
 .hud-tracker h4 { margin: 0; font-family: var(--font-head); color: var(--gold); font-size: 14px; }
 /* each tracked quest is a button: tap → it becomes the marked one (gold diamond); tap the marked one → the Quests window */
@@ -116,7 +118,13 @@ body[data-device="touch"] .hud-key:empty, .hud-key:empty { display: none; }
 body.ow-fallen .hud-tbtns, body.ow-fallen .hud-prompt { display: none; }   /* fallen: only the camera and the panel */
 /* phones: the prompt is THE use button (no separate Use since 2026-11-26), above the Dodge / Attack cluster, out of the
    middle where the things near you stand */
-body.ow-touch .hud-prompt { min-height: 48px; padding: 8px 14px; font-size: 16px; line-height: 1.25; white-space: normal; text-align: left; display: flex; align-items: center; gap: 8px; left: auto; right: calc(14px + var(--safe-r)); top: auto; bottom: calc(var(--tb-lift, 96px) + 116px + var(--safe-b)); transform: none; max-width: min(78vw, 360px); }
+/* phones: the Use button is a small round button centred over Dodge (owner 2026-11-27), only while something is in reach.
+   Dodge is the 74 px left column of .hud-tbtns (then a 12 px gap and the 100 px Attack column). */
+body.ow-touch .hud-prompt { min-height: 0; width: 64px; height: 64px; padding: 0; border-radius: 50%; font-size: 15px; line-height: 1; white-space: nowrap; text-align: center; display: grid; place-items: center; align-content: center; gap: 5px;
+  left: auto; top: auto; right: calc(14px + 100px + 12px + 37px + var(--safe-r)); bottom: calc(var(--tb-lift, 96px) + 74px + 14px + var(--safe-b)); transform: translateX(50%); max-width: none;
+  background: radial-gradient(circle at 35% 30%, rgba(70, 56, 34, .95), rgba(26, 21, 15, .92)); border: 2px solid var(--gold-deep, #b8902f); box-shadow: 0 2px 8px rgba(0, 0, 0, .5); color: var(--gold); }
+body.ow-touch .hud-prompt b { font-weight: 800; letter-spacing: .02em; }
+body.ow-touch .hud-prompt i { width: 40px; margin: 0; }
 .hud-touch > * { pointer-events: auto; }
 .hud-stick { position: absolute; left: calc(26px + var(--safe-l)); bottom: calc(var(--tb-lift, 96px) + var(--safe-b)); width: 132px; height: 132px; border-radius: 50%; background: rgba(26, 21, 15, .35); border: 2px solid rgba(232, 193, 112, .4); touch-action: none; }
 .hud-stick i { position: absolute; left: 41px; top: 41px; width: 50px; height: 50px; border-radius: 50%; background: rgba(232, 193, 112, .55); }

@@ -19,6 +19,12 @@ import { Vector3 } from 'three';
 const set = (el, prop, v) => { if (el && el[prop] !== v) el[prop] = v; };
 const width = (el, k) => { const v = `${Math.max(0, Math.min(1, k)) * 100}%`; if (el && el.style.width !== v) el.style.width = v; };
 
+// the phone's Use button: one word per kind of thing (the full sentence is its label for screen readers)
+const SHORT = {
+  talk: () => 'Talk', loot: it => (/^Open/.test(it.text) ? 'Open' : 'Loot'), chest: () => 'Open', use: it => (/^Search/.test(it.text) ? 'Search' : 'Use'),
+  shrine: () => 'Shrine', arena: it => (/chest/i.test(it.text) ? 'Open' : 'Board'), gate: () => 'Travel', grave: () => 'Dig', revive: () => 'Revive',
+};
+
 export function createHud(app, play) {
   const root = document.getElementById('hud');
   root.innerHTML = `
@@ -304,7 +310,14 @@ export function createHud(app, play) {
       // interact prompt (under the crosshair, never on it)
       const it = S.interact;
       el.prompt.hidden = !it;
-      if (it) set(el.prompt, 'innerHTML', `<span class="hud-key">${esc(hintFor(app.bindings, 'interact', app.device) || 'Tap')}</span> ${esc(it.text)}${it.progress != null ? `<i style="--k:${Math.round(it.progress * 100)}%"></i>` : ''}`);   // lint-ok: a computed progress number
+      // on a phone it is a small round button above Dodge with one word (owner 2026-11-27: "a smaller button with less
+      // text above Dodge and only when the interaction is available"); with keys or a pad, the key and the full line
+      const touch = document.body.classList.contains('ow-touch');
+      const word = SHORT[it?.kind] ? SHORT[it.kind](it) : 'Use';
+      if (it) set(el.prompt, 'innerHTML', touch
+        ? `<b>${esc(word)}</b>${it.progress != null ? `<i style="--k:${Math.round(it.progress * 100)}%"></i>` : ''}`   // lint-ok: a computed progress number
+        : `<span class="hud-key">${esc(hintFor(app.bindings, 'interact', app.device) || 'Tap')}</span> ${esc(it.text)}${it.progress != null ? `<i style="--k:${Math.round(it.progress * 100)}%"></i>` : ''}`);   // lint-ok: a computed progress number
+      if (it) el.prompt.setAttribute('aria-label', it.text);
       // channel / revive bar
       // downed panel
       const down = me.downed;

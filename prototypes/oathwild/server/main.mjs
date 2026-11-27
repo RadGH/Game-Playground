@@ -28,6 +28,7 @@ import { worldScene, rebuildWorld, swapInto, refill } from '../js/world/live.js'
 import { createEditor, mapText } from './editor.js';
 import { writeFileSync, appendFileSync, mkdirSync, renameSync } from 'node:fs';
 import { createGround } from '../js/game/ground.js';
+import { bootArena } from '../js/world/arena-place.js';
 import { MAX_FRAME, STEP_HZ } from '../js/net/protocol.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), GAME = resolve(HERE, '..'), PLAY = resolve(GAME, '..', '..');
@@ -50,6 +51,9 @@ loaded.edits = existsSync(editFiles.edits) ? readJson(editFiles.edits) : loaded.
 const W = await bootWorld({ regions: rules.data.regions, data: loaded });
 const scattered = worldScene(W);                                // trees + decor with the editor's layer (js/world/edits.js)
 const ground = createGround(W.terrain, W.data.placements, scattered, W.town);
+// the arena (brainstorm 2026-11-27 §2a): its own small place, booted the same way (data/arena/*, js/world/arena-place.js)
+const arenaW = await bootArena({ regions: rules.data.regions });
+const arenaPlace = { W: arenaW, ground: createGround(arenaW.terrain, arenaW.data.placements, worldScene(arenaW), arenaW.town) };
 if (scattered.report.orphans.length) log('editor.orphans', { n: scattered.report.orphans.length, first: scattered.report.orphans.slice(0, 5) });
 log('server.boot', { ms: Date.now() - t0, saves: savesDir });
 
@@ -77,7 +81,7 @@ if (editorOn) {
     broadcastGame: m => hub.broadcast(m),
   });
 }
-const hub = createHub({ rules, W, ground, store, build, log, randomToken: () => randomBytes(18).toString('base64url'), redeem: createRedeemer({ game: 'oathwild', log }) });
+const hub = createHub({ rules, W, ground, arenaPlace, store, build, log, randomToken: () => randomBytes(18).toString('base64url'), redeem: createRedeemer({ game: 'oathwild', log }) });
 const started = Date.now(), cpu0 = process.cpuUsage();
 
 const ipOf = req => {

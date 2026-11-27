@@ -92,8 +92,9 @@ export function refreshPlayer(world, id, { full = false } = {}) {
   const mpShare = full || !u.maxMp ? 1 : u.mp / u.maxMp;
   u.sheet = s;
   u.level = s.level;
-  u.maxHp = s.maxHp; u.maxMp = s.maxMp; u.maxStamina = s.maxStamina;
-  u.hp = Math.max(full ? s.maxHp : 1, Math.round(s.maxHp * hpShare));
+  // u.boost (an arena champion, js/rules/arena.js championScale): its health for the bout; damage in hit()
+  u.maxHp = Math.round(s.maxHp * (u.boost?.hp || 1)); u.maxMp = s.maxMp; u.maxStamina = s.maxStamina;
+  u.hp = Math.max(full ? u.maxHp : 1, Math.round(u.maxHp * hpShare));
   u.mp = Math.round(s.maxMp * mpShare);
   if (full) u.stamina = s.maxStamina;
   u.stamina = Math.min(u.stamina, s.maxStamina);
@@ -537,7 +538,7 @@ function targetsOf(world, u) {
 function foesNear(world, u, at, r) { return targetsOf(world, u).filter(t => dist(t, at) <= r + bodyR(t)); }
 function alliesNear(world, u, r) {
   const out = [u];
-  if (r > 0) for (const a of world.units.values()) if (a !== u && a.kind === 'player' && a.alive && !a.downed && dist(a, u) <= r) out.push(a);
+  if (r > 0) for (const a of world.units.values()) if (a !== u && a.kind === 'player' && a.side === u.side && a.alive && !a.downed && dist(a, u) <= r) out.push(a);
   return out;
 }
 const bodyR = t => (t.scale || 1) * 0.5;
@@ -786,7 +787,7 @@ export function hit(world, u, t, row, ctx = {}) {
     const saved = u.derived.damage, savedCrit = u.derived.critChance;
     u.derived.damage = ctx.powerRange || u.sheet.melee;
     u.derived.critChance = savedCrit + (row.critBonus || 0);
-    res = rules.rpg.strike(u, t, world.rng, { multiplier: Math.max(0, mult), element: row.element || 'physical', skill: ctx.spell || null, pen: row.pen || 0, ranged: row.shape === 'bolt', noDamage: mult === 0 });
+    res = rules.rpg.strike(u, t, world.rng, { multiplier: Math.max(0, mult * (u.boost?.dmg || 1)), element: row.element || 'physical', skill: ctx.spell || null, pen: row.pen || 0, ranged: row.shape === 'bolt', noDamage: mult === 0 });
     u.derived.damage = saved; u.derived.critChance = savedCrit;
   } else {
     // a monster or a pet. rpg.strike multiplies the attacker's buffs and the target's debuffs itself
@@ -819,7 +820,7 @@ export function hit(world, u, t, row, ctx = {}) {
   }
   if (row.onHit?.taunt && t.threat !== undefined) tauntThreat(t, u, row.onHit.taunt);
   // statuses the row carries
-  const hitPower = avg(ctx.powerRange || u.sheet?.melee || u.dmg || [4, 6]) * Math.max(mult, 0.3);
+  const hitPower = avg(ctx.powerRange || u.sheet?.melee || u.dmg || [4, 6]) * Math.max(mult, 0.3) * (u.boost?.dmg || 1);   // (a champion's bleeds and burns are sized like its blows)
   for (const a of row.applies || []) {
     const sr = rules.statuses[a.id];
     if (!sr) continue;
@@ -876,7 +877,7 @@ function allyOnAim(world, u, dir, range) {
   const lim = Math.cos(CF(world.rules).aimAssist.degrees * Math.PI / 180);
   let best = null, bestD = Infinity;
   for (const a of world.units.values()) {
-    if (a === u || a.kind !== 'player' || !a.alive || a.downed) continue;
+    if (a === u || a.kind !== 'player' || a.side !== u.side || !a.alive || a.downed) continue;
     const dx = a.x - u.x, dz = a.z - u.z, d = Math.hypot(dx, dz);
     if (d > range || d < 0.01) continue;
     if ((dx * dir.x + dz * dir.z) / d < lim) continue;
@@ -940,7 +941,7 @@ function toggleForm(world, u, row, spellId) {
   emit(world, { t: 'form', who: u.id, on: true, form: row.form.id, body: row.form.body?.creature || null });
   if (row.form.pack) {
     for (let i = 0; i < (row.form.pack.count || 1); i++) {
-      const pet = spawnMonster(world, row.form.pack.pet, u.level, [u.x + (i + 1), u.z - 1], { side: u.side, owner: u.id, power: (row.petPower || 1) * (1 + (u.sheet.petPct || 0) / 100), lifetime: row.form.pack.seconds || 30 });
+      const pet = spawnMonster(world, row.form.pack.pet, u.level, [u.x + (i + 1), u.z - 1], { side: u.side, owner: u.id, power: (row.petPower || 1) * (1 + (u.sheet.petPct || 0) / 100) * (u.boost?.dmg || 1), lifetime: row.form.pack.seconds || 30 });
       if (pet) { pet.kind = 'pet'; pet.formPack = spellId; emit(world, { t: 'summon', who: u.id, pet: pet.id, def: pet.defId }); }
     }
   }
@@ -961,7 +962,7 @@ function summon(world, u, row, spellId) {
   // casting it again replaces what this spell had called
   for (const p of [...world.units.values()]) if (p.owner === u.id && p.fromSpell === spellId) { world.units.delete(p.id); emit(world, { t: 'unsummon', pet: p.id }); }
   for (let i = 0; i < count; i++) {
-    const pet = spawnMonster(world, def, u.level, [u.x + 1.5 * Math.cos(i), u.z + 1.5 * Math.sin(i)], { side: u.side, owner: u.id, power: (row.petPower || 1) * (1 + (u.sheet.petPct || 0) / 100), lifetime: row.summon?.lifetime || null });
+    const pet = spawnMonster(world, def, u.level, [u.x + 1.5 * Math.cos(i), u.z + 1.5 * Math.sin(i)], { side: u.side, owner: u.id, power: (row.petPower || 1) * (1 + (u.sheet.petPct || 0) / 100) * (u.boost?.dmg || 1), lifetime: row.summon?.lifetime || null });
     if (!pet) continue;
     pet.fromSpell = spellId;
     emit(world, { t: 'summon', who: u.id, pet: pet.id, def });
@@ -971,7 +972,7 @@ function summon(world, u, row, spellId) {
 function reviveNearAim(world, u, row, dir) {
   const range = row.range || 8;
   let best = null;
-  for (const a of world.units.values()) if (a.kind === 'player' && a.downed && dist(a, u) <= range && (!best || dist(a, u) < dist(best, u))) best = a;
+  for (const a of world.units.values()) if (a.kind === 'player' && a.side === u.side && a.downed && dist(a, u) <= range && (!best || dist(a, u) < dist(best, u))) best = a;
   if (!best) { emit(world, { t: 'refused', who: u.id, why: 'Nobody fallen within reach.' }); return; }
   reviveUnit(world, best, row.revive.share, u);
 }
@@ -984,7 +985,7 @@ function reviveUnit(world, a, share, by) {
 function tickRevive(world, u, targetId, dt) {
   const D = CF(world.rules).death;
   const a = world.units.get(targetId);
-  if (!a?.downed || dist(a, u) > D.reviveRange) { u.reviving = null; return; }
+  if (!a?.downed || a.side !== u.side || dist(a, u) > D.reviveRange) { u.reviving = null; return; }
   if (!u.reviving || u.reviving.id !== targetId) u.reviving = { id: targetId, held: 0 };
   u.reviving.held += dt;
   if (u.reviving.held >= D.reviveSeconds) { reviveUnit(world, a, D.reviveShare, u); u.reviving = null; }
@@ -1080,7 +1081,7 @@ function stepMonster(world, m, dt) {
         if (dist(m, m.home) > m.wander * 2) { const hx = m.home.x - m.x, hz = m.home.z - m.z, H = Math.hypot(hx, hz) || 1; ax = ax * 0.4 + hx / H * 0.6; az = az * 0.4 + hz / H * 0.6; }
         m.facing = Math.atan2(ax, az);
         m.x += ax * m.speed * dt; m.z += az * m.speed * dt;
-        if (dist(m, m.home) > C.leashMetres) { clearThreat(m); m.returning = true; }
+        if (dist(m, m.home) > (m.leash ?? C.leashMetres)) { clearThreat(m); m.returning = true; }
       }
       return;
     }
@@ -1097,7 +1098,7 @@ function stepMonster(world, m, dt) {
   }
   m.lastFight = world.t;
   // leash: dragged too far from home, it gives up and heals
-  if (dist(m, m.home) > C.leashMetres) {
+  if (dist(m, m.home) > (m.leash ?? C.leashMetres)) {      // (m.leash: an arena monster follows across the whole floor)
     clearThreat(m); m.hp = m.maxHp; m.statuses = {}; m.returning = true;
     emit(world, { t: 'leash', who: m.id });
     return;
@@ -1209,7 +1210,8 @@ function stepPet(world, p, dt) {
   const ctl = control(p);
   if (dist(p, owner) > C.leashMetres) { p.x = owner.x + 1; p.z = owner.z; return; }
   // fight what is fighting the owner, or what the owner last hit
-  const foes = [...world.units.values()].filter(m => m.kind === 'monster' && m.alive && dist(m, owner) < 20 && (m.threat?.has(owner.id) || m.threat?.has(p.id)));
+  // (an arena champion — a hero on the other side — is fought whenever it is near: it keeps no threat list)
+  const foes = [...world.units.values()].filter(m => m.side !== p.side && m.alive && !m.downed && dist(m, owner) < 20 && ((m.kind === 'monster' && (m.threat?.has(owner.id) || m.threat?.has(p.id))) || m.kind === 'player'));
   const target = foes.sort((a, b) => dist(a, p) - dist(b, p))[0];
   if (!target) { if (dist(p, owner) > C.followMetres && ctl.move) moveToward(p, owner, p.speed * dt); return; }
   const reach = p.ranged ? p.ranged.range * 0.8 : (p.reach || 2.2) + bodyR(target);

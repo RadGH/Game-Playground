@@ -5,6 +5,7 @@ import { bootRules } from '../../js/rules/boot.js';
 import { bootWorld } from '../../js/world/boot.js';
 import { worldScene } from '../../js/world/live.js';
 import { createGround } from '../../js/game/ground.js';
+import { bootArena } from '../../js/world/arena-place.js';
 import { suggestedSpread } from '../../js/rules/attributes.js';
 import { classDef } from '../../js/rules/classes.js';
 import { createHub } from '../../server/hub.js';
@@ -18,7 +19,9 @@ async function boot() {
     const W = await bootWorld({ regions: rules.data.regions });
     const scattered = worldScene(W);              // the same trees + edit layer the server uses (server/main.mjs)
     const ground = createGround(W.terrain, W.data.placements, scattered, W.town);
-    return { rules, W, ground, scattered };
+    const AW = await bootArena({ regions: rules.data.regions });
+    const arenaPlace = { W: AW, ground: createGround(AW.terrain, AW.data.placements, worldScene(AW), AW.town) };
+    return { rules, W, ground, scattered, arenaPlace };
   })();
   return shared;
 }

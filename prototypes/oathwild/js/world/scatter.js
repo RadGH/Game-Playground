@@ -15,6 +15,7 @@ import { gameKinds } from '../../../../treekit/js/species.js';
 const TREE_KINDS = {
   brightwater_vale: [['oak-a', 4], ['oak-b', 3], ['birch', 3], ['pine-a', 1]],
   thornmere_wilds: [['pine-a', 4], ['pine-b', 4], ['oak-b', 2], ['dead-tree', 0.4]],
+  arena_grounds: [['oak-a', 3], ['oak-b', 3], ['pine-a', 2], ['birch', 2]],      // the arena's own valley (data/arena/map.json)
   marsh: [['marsh-tree', 4], ['willow', 2], ['dead-tree', 1]],
   shore: [['willow', 1]],
 };
@@ -31,8 +32,8 @@ const TREE_KINDS = {
 const KINDS = gameKinds('oathwild');
 export const TREE_SPECIES = KINDS.trees;
 export const UNDERSTORY_SPECIES = KINDS.understory;
-const GIANT_OF = { brightwater_vale: 'ancient-oak', thornmere_wilds: 'giant-spruce' };
-const GIANT_WOOD = { brightwater_vale: 0.3, thornmere_wilds: 0.5 };   // how thick a wood must be for a giant (the vale's woods are thinner)
+const GIANT_OF = { brightwater_vale: 'ancient-oak', thornmere_wilds: 'giant-spruce', arena_grounds: 'ancient-oak' };
+const GIANT_WOOD = { brightwater_vale: 0.3, thornmere_wilds: 0.5, arena_grounds: 0.4 };   // how thick a wood must be for a giant (the vale's woods are thinner)
 const DECOR = {
   meadow: [['rock-small', 3], ['rock-medium', 1.2], ['bush-a', 3], ['bush-b', 2], ['boulder', 0.4]],
   wildgrass: [['rock-small', 2], ['rock-medium', 1.5], ['bush-a', 2], ['bush-c', 2], ['boulder-mossy', 0.7], ['stump-a', 1]],

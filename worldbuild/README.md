@@ -81,7 +81,7 @@ the Vale gates back; the brief's `pin.gates` is all it takes).
 Result: 17 towns (384 houses), 38 camps, 22 shrines, 12 dungeons, 26 landmarks; 15.3 km of road and 22.2 km of paths
 (13.9 + 20.1 km new), 16 bridges + 2 fords, 8 rivers + 11 streams (19.6 km), 9 lakes, 15,684 trees (median 22.6 m, 362
 giants), 8 farm fields. **Every check passes**; 0 of 201,448 pinned ground points changed (1,073 re-graded under the 2
-gate roads). About 40 s in Node, ~400 MB; files: map.json 193 KB + 289 tiles (36.9 MB).
+gate roads). About 30-40 s in Node or in the page's worker, ~430 MB; files: map.json 193 KB + 289 tiles (36.9 MB).
 
 | | | |
 |---|---|---|
@@ -160,7 +160,36 @@ sticks + triggers. Detail: Low / Medium / High. The panel shows the streamer's n
 
 ### Measured (`tools/stream-bench.mjs`, `docs/stream-bench.json`)
 
-STREAM-BENCH-RESULTS
+Measured 2026-11-26 on this VM, the 4 km sample (seed 4242), Medium detail. The page built the whole world in its worker
+in **29 s** (Node: 29-40 s, 426 MB).
+
+**Cost of one piece** (what a game server pays; `docs/stream-bench-server.json`):
+
+| Piece | Time | Size sent |
+|---|---|---|
+| ground chunk 256 m (2 m cells, exact) | 1.4 ms avg, 8 ms worst | 136 KB |
+| ground chunk 512 m / 1 km | 7 / 4.6 ms | 136 KB |
+| ground chunk 2 / 4 / 8 km | 1.6 / 1.1 / 1.1 ms | 136 KB |
+| a tile's trees, rocks and set pieces | 1 ms avg, 2-4 ms worst | ~2-10 KB |
+| a town's plan + height patch | ≤ 1 ms | |
+| reading a tile file (`readTile`) | 0.11 ms avg, 3 ms worst | 125 KB a tile, 289 tiles = 36.9 MB |
+| building a chunk's mesh in the page | 5 ms avg, 40 ms worst | |
+
+**What is drawn** at five spots (`docs/stream-bench.json`, headless Chromium):
+
+| Spot | Draw calls | Triangles | Ground chunks drawn (by size) | Chunk cache | Trees drawn | Script heap |
+|---|---|---|---|---|---|---|
+| Pinned town (Larkford), 35 m up | 118 | 1.68 M | 71 (32 × 256 m, 32 × 512 m, 6 × 1 km, 1 × 4 km) | 60 MB | 2,440 | 164 MB |
+| New town (Harrowby), 35 m up | 111 | 1.33 M | 66 | 83 MB | 1,101 | 196 MB |
+| Deep woods, 30 m up | 47 | 0.74 M | 66 | 97 MB | 209 | 218 MB |
+| Mountains, 60 m up | 14 | 0.41 M | 74 | 126 MB | 0 | 202 MB |
+| High over the middle, 700 m up | 116 | 1.42 M | 109 | 138 MB | 3,028 | 260 MB |
+
+The cache grows as you fly (chunks you passed are kept up to the 140 MB budget, then the oldest go). Headless Chromium
+draws with a software GPU — a frame takes seconds there — so its wall-clock "time until a chunk shows" (seconds) mostly
+measures waiting for frames, and frame rates mean nothing; on a real GPU the chunk wait is the worker's few ms plus one
+frame. Things to tune when Oathwild adopts it: Medium splits to 256 m chunks within ~410 m, which is 32 exact chunks
+(~1 M triangles) round a town — Low (split 1.25) roughly halves that for phones; trees are 2-4 meshes per tile.
 
 ## Hand fixes (stage 8) — the contract with the map editor
 
@@ -195,7 +224,7 @@ The 4 km and 2 km briefs read the game's own layer (`pin.edits`); `build.mjs --e
 
 ## Limits
 
-- The page builds the world in its worker each time (≈ 40-60 s for 4 km on a desktop; the phone default is the small
+- The page builds the world in its worker each time (≈ 30 s for 4 km on this VM; the phone default is the small
   brief). The fly view asks the worker for pieces; a files-only client would need `worldFromTiles()` (above).
 - Trees in a tile need the whole world model (roads, places, town plans) — fine on a server, heavy for a phone alone.
 - Region borders follow ridges and rivers on an 8 m grid, so they are a little stepped.

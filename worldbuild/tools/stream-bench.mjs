@@ -82,7 +82,8 @@ const buildMs = Date.now() - t0;
 await page.waitForFunction(() => window.__wbBench, null, { timeout: 900000 });
 const bench = await page.evaluate(() => window.__wbBench);
 const info = await page.evaluate(() => ({ stages: window.worldbuild.info.stages, ok: window.worldbuild.info.report.ok }));
-await page.screenshot({ path: resolve(ROOT, 'worldbuild/docs/fly-bench-last.png') });
+// (the picture is a nicety: a software GPU may be too busy to take it in time)
+await page.screenshot({ path: resolve(ROOT, 'worldbuild/docs/fly-bench-last.png'), timeout: 90000 }).catch(e => errors.push('screenshot: ' + e.message.split('\n')[0]));
 await browser.close();
 
 const result = { when: new Date().toISOString().slice(0, 10), brief, seed: Number(seed), quality, pageBuildMs: buildMs, stagesInBrowser: info.stages, checksPass: info.ok, files, server, spots: bench.spots, errors: errors.slice(0, 10) };

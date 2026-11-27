@@ -27,6 +27,7 @@ import { notify, escortTick, npcCall, talkTo, choose, npcAt, npcPresent, service
 import { spawnCampFor, spawnZone } from '../js/world/encounters.js';
 import { equip, unequip, buyPrice, sellPrice, shopStock } from '../js/game/gear.js';
 import { STEP, MAX_PLAYERS, VIEW_METRES, EVENT_METRES, UF, unpackButtons } from '../js/net/protocol.js';
+import { normWeather, stepWeather, forceWeather, releaseWeather, weatherWire, WEATHER_CHOICES } from '../js/world/weather.js';
 
 const R2 = v => Math.round(v * 100) / 100;
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -39,6 +40,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   const ws = state ? fromJSON(state) : createWorldState({ id: meta.code, name: meta.name, seed });
   ws.found = Array.isArray(ws.found) ? ws.found : [];
   ws.at = ws.at && typeof ws.at === 'object' ? ws.at : {};               // where each character last stood in this world
+  // the weather, per region (js/world/weather.js): saved with the world, sent in the world state, the same for everyone
+  ws.weather = normWeather(ws.weather, { seed: ws.seed, regions: T.regionIds || Object.keys(data.map.regions || {}) });
   const world = createWorld(rules, { seed: (ws.seed * 7919 + Math.floor(ws.time)) >>> 0, flags: ws.flags });
   const players = new Map();          // key -> P
   const unitMeta = new Map();         // monster id -> { camp, zone }
@@ -193,6 +196,9 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       changed(P);
       return;
     }
+    // dev builds only: force the weather (tests/net/weather.test.mjs, env shots, the map editor's weather picker):
+    // { key: 'storm', region?: one region (else all), lock?: stays until released (default true), release?: let it roll again }
+    if (msg.t === 'devWeather' && dev) { setWeather(msg.release ? null : msg.key, { region: msg.region || null, lock: msg.lock !== false, instant: !!msg.instant, seconds: msg.secs, by: P.char.name }); return; }
     // dev builds only: throw every monster within 15 m (knockback + knockdown; tests/ui/knock-shot.mjs)
     if (msg.t === 'devKnock' && dev) {
       const u = unitOf(P); if (!u) return;
@@ -620,6 +626,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       if (ev?.length) questEvents(ev);
       if (escorts(book, ws).length) wsDirty = true;
     }
+    if (stepWeather(ws.weather, 0.5, { seed: ws.seed })) wsDirty = true;
     populate();
     for (const [id, box] of extra) if (box.kind === 'chest' && box.eligible.every(p => isEmptyFor(box, p))) extra.delete(id);
   }
@@ -731,7 +738,18 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       t: 'wstate', flags: ws.flags, my: ws.playerFlags[P.char.id] || [], quests: ws.quests, shrines: ws.shrines, found: ws.found, camps: ws.camps,
       players: [...players.values()].map(Q => ({ id: Q.unitId, name: Q.char.name, level: Q.char.level, cls: Q.char.classOrder })), time: R2(ws.time),
       esc: escorts(book, ws).map(e => ({ npc: e.npc, at: e.at })),
+      wx: weatherWire(ws.weather), wxs: ws.seed >>> 0,                    // the weather per region + the seed lightning is timed by
     }));
+  }
+  /** Force (or, with key null, release) the weather: dev command + the map editor. → false for an unknown weather. */
+  function setWeather(key, { region = null, lock = true, instant = false, seconds = 8, by = null } = {}) {
+    if (key == null) releaseWeather(ws.weather, { region });
+    else if (!forceWeather(ws.weather, key, { region, lock, instant, seconds: Number.isFinite(seconds) ? seconds : 8 })) return false;
+    wsDirty = true;
+    log('world.weather', { code: meta.code, key, region, lock, by });
+    const name = key ? WEATHER_CHOICES.find(c => c.key === key)?.name : null;
+    broadcast({ t: 'say', text: name ? `Weather: ${name}${region ? '' : ' everywhere'}${lock ? ' (held)' : ''}.` : 'The weather is free to change again.', kind: 'info' });
+    return true;
   }
 
   // ------------------------------------------------------------------ saving
@@ -741,7 +759,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   function listing() { return { code: meta.code, name: meta.name, public: !!meta.public, players: players.size, seats: MAX_PLAYERS, names: [...players.values()].map(P => P.char.name), quests: Object.values(ws.quests).filter(q => q.done).length }; }
 
   return {
-    join, leave, away, message, step, save, listing, stats, meta, ws, world,
+    join, leave, away, message, step, save, listing, stats, meta, ws, world, setWeather,
     get size() { return players.size; }, players,
     // tests
     _test: { unitOf, act: (key, m) => act(players.get(key), m), populate, zones, activeCamps, extra, ground },

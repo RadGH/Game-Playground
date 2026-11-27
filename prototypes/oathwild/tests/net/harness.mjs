@@ -23,12 +23,12 @@ async function boot() {
   return shared;
 }
 
-export async function setup({ store = memoryStore() } = {}) {
+export async function setup({ store = memoryStore(), build = 'test' } = {}) {   // build 'dev': the dev-only commands work (devWeather …)
   const B = await boot();
   let clock = 1_000_000;
   const now = () => clock;
   const logs = [];
-  const hub = createHub({ ...B, store, now, build: 'test', seed: 42, log: (w, d) => logs.push([w, d]) });
+  const hub = createHub({ ...B, store, now, build, seed: 42, log: (w, d) => logs.push([w, d]) });
   const env = {
     ...B, hub, store, logs, now,
     tick(ms) { clock += ms; },

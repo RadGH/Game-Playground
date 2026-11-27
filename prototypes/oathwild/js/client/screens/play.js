@@ -6,6 +6,7 @@ import { createAmbient } from '../render/ambient.js';
 import { createView } from '../render/view.js';
 import { makeWorldView } from '../live-edits.js';
 import { createZones } from '../render/zones.js';
+import { createWeatherView } from '../render/weather.js';
 import { createActors } from '../render/actors.js';
 import { createFx } from '../render/fx.js';
 import { createCasterFx } from '../render/caster-fx.js';
@@ -38,6 +39,10 @@ export async function show(app, { enter = null } = {}) {
     app.worldView = makeWorldView(app);                // (live-edits.js: the dev map editor can swap it for a new one)
     app.actors = createActors(app.view, { rules: app.rules, art: app.art, quality: app.settings.quality, maxTabards: app.settings.quality === 'low' ? 6 : 16 });
     app.fx = await createFx(app.view, { heightAt, quality: app.settings.quality });
+    // the weather (render/weather.js): made with the view, before the first frame (its lightning light is made once)
+    app.weather = createWeatherView(app.view, { heightAt, T, quality: app.settings.quality, sound: () => (app.settings.sfxOn ? app.sound : null), seed: 7 });
+    app.view.afterWeather = () => app.weather.apply();
+    app.on('settings', st => { if (app.weather && st.quality !== app.weather.stats().quality) app.weather.setQuality(st.quality); });
     // a quest object that is an animal (Chestnut the mare): a real body instead of the world's fallback box
     const mountIds = new Set((app.art.mounts || []).map(m => m.id));
     for (const o of placements.objects || []) {
@@ -54,6 +59,8 @@ export async function show(app, { enter = null } = {}) {
   // effect zones and region looks from data/edits.json (render/zones.js — the same module the map editor draws with)
   app.zones = createZones(view, { T, edits: W.data.edits, quality: app.settings.quality });
   const ambient = createAmbient(view, { T, trees: app.scattered.trees, chimneys: app.worldView.chimneys || [], quality: app.settings.quality, sound: () => (app.settings.sfxOn ? app.sound : null) });
+  // rain and storms bring their own sound bed (render/weather.js numbers; ambient checks it every 2 s)
+  ambient.bedOverride = () => { const n = app.weather?.numbers; if (!n || n.rain < 0.15) return null; return n.lightning > 0.5 ? 'ambience.storm' : n.rain > 0.55 ? 'ambience.rain.heavy' : 'ambience.rain.light'; };
   // a wand / tome / staff / sceptre's own attack: how each style looks (data/casters.json look)
   fx.looks = app.rules.data.casters?.look || {};
   const handV = new THREE.Vector3();
@@ -110,6 +117,10 @@ export async function show(app, { enter = null } = {}) {
 
   // ---------------------------------------------------------------- server messages
   const offs = [];
+  // the world clock for the weather (strike times, a change rolling in between world-state messages)
+  let wxClock = { t: app.ws?.time ?? 0, at: performance.now() }, wxSent = app.ws?.time ?? null;
+  offs.push(app.on('s', m => { if (m.wt0 != null) wxClock = { t: m.wt0, at: performance.now() }; }));
+  offs.push(app.on('wstate', m => { wxSent = m.time ?? null; if (m.time != null) wxClock = { t: m.time, at: performance.now() }; }));
   const onSnap = m => {
     const now = performance.now() / 1000;
     const off = m.wt - now;
@@ -678,6 +689,9 @@ export async function show(app, { enter = null } = {}) {
     if (fx.kit) { fx.kit.shakeOn = app.settings.shake !== false; view.shakeOffset = fx.kit.shakeOffset; }
     fx.update(wdt);
     app.worldView.update(dt, { x: pred.state.x, z: pred.state.z });
+    // the weather here (the server's, per region) before the ambience, so its rain bed wins over the place's
+    const wxN = app.weather.update(dt, { wire: app.ws?.wx || null, seed: app.ws?.wxs ?? 1, time: wxClock.t + (performance.now() - wxClock.at) / 1000, sentAt: wxSent, at: { x: pred.state.x, z: pred.state.z } });
+    ambient.wet = wxN.rain;
     ambient.update(dt, { x: pred.state.x, z: pred.state.z });
     app.zones?.update(dt, { x: pred.state.x, z: pred.state.z });
     // an automatic graphics pick that runs slow steps down once (from 8 s in, over 6 s: under ~24 frames a second)

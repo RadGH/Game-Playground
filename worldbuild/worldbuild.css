@@ -108,6 +108,9 @@ body { min-height: 100vh; }
 }
 @media (max-width: 640px) {
   :root { --wb-gap: 12px; }
+  .wb-top { flex-wrap: wrap; row-gap: 4px; }
+  .wb-top .spacer { display: none; }
+  .wb-top #status { flex-basis: 100%; order: 3; }
   .wb { padding: 12px 16px 28px; }
   .wb-card { padding: 14px; }
   .wb-build-row { display: grid; grid-template-columns: 1fr 1fr; }

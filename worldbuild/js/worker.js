@@ -63,3 +63,7 @@ async function build({ brief, seed, mpp = 4, edits = null }) {
   }, [], myRid);
 }
 
+
+// (a module worker takes messages before its imports have finished loading — Oathwild's tree species file is
+// fetched at load — so the page waits for this before it asks anything; an early message would be lost)
+self.postMessage({ type: 'ready' });

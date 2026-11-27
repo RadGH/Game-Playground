@@ -16,15 +16,18 @@ const phone = matchMedia('(max-width: 700px)').matches;
 const fmt = v => (typeof v === 'number' ? v.toLocaleString('en', { maximumFractionDigits: 1 }) : v);
 
 // ---------------------------------------------------------------- the worker and its replies
-let worker = null, rid = 0;
+let worker = null, rid = 0, workerReady = Promise.resolve();
 const waiting = new Map();
 let onStage = () => {};
 function startWorker() {
   worker?.terminate();
   waiting.clear();
   worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  let markReady;
+  workerReady = new Promise(r => { markReady = r; });
   worker.onmessage = e => {
     const m = e.data;
+    if (m.type === 'ready') return markReady();
     if (m.type === 'stage') return onStage(m);
     const w = waiting.get(m.rid);
     if (!w) return;
@@ -34,8 +37,8 @@ function startWorker() {
   worker.onerror = e => { setStatus(`The builder stopped: ${e.message || 'unknown error'}`); for (const w of waiting.values()) w.reject(new Error('worker stopped')); waiting.clear(); };
 }
 function ask(type, msg = {}, transfer = []) {
-  const id = ++rid;
-  return new Promise((resolve, reject) => { waiting.set(id, { resolve, reject }); worker.postMessage({ ...msg, type, rid: id }, transfer); });
+  const id = ++rid, w = worker;
+  return new Promise((resolve, reject) => { waiting.set(id, { resolve, reject }); workerReady.then(() => w.postMessage({ ...msg, type, rid: id }, transfer)); });
 }
 
 // ---------------------------------------------------------------- the brief picker

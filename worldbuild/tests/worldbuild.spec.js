@@ -31,13 +31,14 @@ test('builds the small brief: seven stage pictures, every check passes, numbers 
 test('click a spot, see what is there, fly over it in 3D and come back', async ({ page }) => {
   const errors = await build(page);
   const box = await page.locator('#map').boundingBox();
-  await page.mouse.click(box.x + box.width * 0.35, box.y + box.height * 0.6);
+  await page.locator('#map').click({ position: { x: box.width * 0.35, y: box.height * 0.6 } });
   await expect(page.locator('#spot dl')).toBeVisible();
   await expect(page.locator('#spot')).toContainText('Height');
   await page.locator('#spot .wb-primary').click();
   await expect(page.locator('#fly')).toBeVisible();
   await page.waitForFunction(() => { const s = window.worldbuild.fly?.stats(); return s && s.chunksDrawn > 0 && s.drawCalls > 0; }, null, { timeout: 120_000 });
   await page.waitForFunction(() => window.worldbuild.fly.stats().trees > 0, null, { timeout: 120_000 });
+  await page.evaluate(() => window.worldbuild.fly.settle(90_000));
   const s = await page.evaluate(() => window.worldbuild.fly.stats());
   expect(s.triangles).toBeGreaterThan(10000);
   expect(s.bySize['256'] || 0, 'the nearest ground is the 2 m walked grid').toBeGreaterThan(0);
@@ -61,7 +62,7 @@ test('phone 360 x 640: one scroller, nothing wider than the screen, the fly view
   expect(scrollers, 'only the page scrolls').toEqual([]);
   await page.screenshot({ path: 'test-results/worldbuild-phone.png', fullPage: false });
   const box = await page.locator('#map').boundingBox();
-  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.55);
+  await page.locator('#map').click({ position: { x: box.width * 0.4, y: box.height * 0.55 } });
   await page.locator('#spot .wb-primary').click();
   await expect(page.locator('.wb-climb button').first()).toBeVisible();
   await page.waitForFunction(() => window.worldbuild.fly?.stats().chunksDrawn > 0, null, { timeout: 120_000 });

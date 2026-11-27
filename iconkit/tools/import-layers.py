@@ -84,6 +84,25 @@ def opening(frame, shape):
     return found[len(found) // 2] / CANVAS
 
 
+LINE_THICKNESS = {'thin': (0.02, 0.05), 'hairline': (0.006, 0.02)}   # ring thickness a line frame must measure (share of the width)
+
+
+def ring_thickness(frame):
+    """How thick the ring is: the first solid run met walking in from each edge along the middle lines (median)."""
+    a, n, runs = frame.getchannel('A').load(), CANVAS, []
+    for t in (0.5,):
+        line = int(n * t)
+        for path in ([(x, line) for x in range(n)], [(x, line) for x in range(n - 1, -1, -1)], [(line, y) for y in range(n)], [(line, y) for y in range(n - 1, -1, -1)]):
+            vals = [a[x, y] > 128 for x, y in path]
+            if True not in vals:
+                continue
+            i = vals.index(True)
+            j = vals.index(False, i) if False in vals[i:] else len(vals)
+            runs.append((j - i) / n)
+    runs.sort()
+    return runs[len(runs) // 2] if runs else 0
+
+
 def glyph_fit(g, inner):
     """Scale for one shape so the art sits inside FIT of the opening."""
     a = g.getchannel('A')
@@ -120,21 +139,35 @@ def main():
     layers = json.loads((ROOT / 'data/layers.json').read_text())
     glyphs = json.loads((ROOT / 'data/glyphs.json').read_text())
     inner = {}
-    for shape in ('circle', 'square'):
-        f = src / f'frame-{shape}.png'
-        if not f.exists():
+    # frames: frame-<shape>.png is the studded gold one; frame-<id>-<shape>.png any other frame in data/layers.json
+    for fid, fdef in layers['frames'].items():
+        if fdef.get('style') == 'none':
             continue
-        fr = recentre(load(f), FRAME_FILL, f.name)
-        inner[shape] = opening(fr, shape)
-        print(f'  frame-{shape}: opening {inner[shape]:.3f} of the canvas')
-        save(fr, f'frame-{shape}', dry)
-        layers['frames']['gold'][shape].update(file=rel(f'frame-{shape}', 256), small=rel(f'frame-{shape}', 64), inner=round(inner[shape], 4))
+        for shape in ('circle', 'square'):
+            f = src / (f'frame-{shape}.png' if fid == 'gold' else f'frame-{fid}-{shape}.png')
+            if not f.exists():
+                continue
+            fr = recentre(load(f), FRAME_FILL, f.name)
+            if fid in LINE_THICKNESS:   # Codex has mixed up thin and hairline: check what the ring really is
+                th, (lo, hi) = ring_thickness(fr), LINE_THICKNESS[fid]
+                if not lo <= th <= hi:
+                    print(f'  {f.name}: SKIPPED — the ring is {th * 100:.1f}% of the width, a {fid} is {lo * 100:.1f}-{hi * 100:.1f}% (the drawn {fid} stays)')
+                    continue
+                print(f'  {f.name}: ring {th * 100:.1f}% of the width — a real {fid}')
+            op = opening(fr, shape)
+            print(f'  {f.name}: opening {op:.3f} of the canvas')
+            name = f'frame-{shape}' if fid == 'gold' else f'frame-{fid}-{shape}'
+            save(fr, name, dry)
+            fdef[shape].update(file=rel(name, 256), small=rel(name, 64), inner=round(op, 4))
+            if fid == 'gold':
+                inner[shape] = op
     for shape in ('circle', 'square'):
         p = src / f'plate-{shape}.png'
         if p.exists() and shape in inner:
-            pl = recentre(load(p), 2 * (inner[shape] + PLATE_OVERLAP), p.name)
+            radius = inner[shape] + PLATE_OVERLAP
+            pl = recentre(load(p), 2 * radius, p.name)
             save(pl, f'plate-{shape}', dry)
-            layers['plates']['stone'][shape].update(file=rel(f'plate-{shape}', 256), small=rel(f'plate-{shape}', 64))
+            layers['plates']['stone'][shape].update(file=rel(f'plate-{shape}', 256), small=rel(f'plate-{shape}', 64), radius=round(radius, 4))
     for gid in layers['glows']:
         p = src / f'glow-{gid}.png'
         if p.exists():
@@ -143,8 +176,8 @@ def main():
             gl = recentre(im, max(b[2] - b[0], b[3] - b[1]) / CANVAS, p.name)  # keep its size, only centre it
             save(gl, f'glow-{gid}', dry)
             layers['glows'][gid].update(file=rel(f'glow-{gid}', 256), small=rel(f'glow-{gid}', 64))
-    if not inner:
-        inner = {s: layers['frames']['gold'][s]['inner'] for s in ('circle', 'square')}
+    # glyph fit is always measured against the gold frame's opening (data/layers.json glyphRef); the kit rescales it
+    inner = {s: layers.get('glyphRef', {}).get(s) or layers['frames']['gold'][s]['inner'] for s in ('circle', 'square')}
     for row in glyphs['glyphs']:
         p = src / f"glyph-{row['id']}.png"
         if not p.exists():
@@ -154,6 +187,8 @@ def main():
         print(f"  glyph-{row['id']}: fit circle {row['fit']['circle']}, square {row['fit']['square']}")
         save(g, f"glyph-{row['id']}", dry)
         row.update(file=rel(f"glyph-{row['id']}", 256), small=rel(f"glyph-{row['id']}", 64))
+        if row.get('tintable') and not row.get('artElement'):
+            print(f"  glyph-{row['id']}: was a tintable stand-in; set artElement in data/glyphs.json if the painting has a fixed colour")
     if not dry:
         (ROOT / 'data/layers.json').write_text(json.dumps(layers, indent=2) + '\n')
         (ROOT / 'data/glyphs.json').write_text(json.dumps(glyphs, indent=1) + '\n')

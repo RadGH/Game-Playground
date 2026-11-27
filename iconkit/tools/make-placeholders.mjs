@@ -42,6 +42,15 @@ const frameSquare = svg(`
   <rect x="2" y="2" width="96" height="96" rx="9" fill="none" ${O(1.1)}/><rect x="11" y="11" width="78" height="78" rx="4" fill="none" ${O(1.3)}/>
   ${[[6.5, 6.5], [93.5, 6.5], [6.5, 93.5], [93.5, 93.5], [50, 6.5], [50, 93.5], [6.5, 50], [93.5, 50]].map(([x, y]) => stud(x, y, 3.1)).join('')}`, GOLD + GOLD_IN);
 
+// line frames (thin, hairline): light greys with a dark edge — the kit multiplies them by any colour (gold default)
+const LINE = lin('ln', [[0, '#ffffff'], [0.5, '#c8c8c8'], [1, '#f4f4f4']], 1, 1);
+const lineCircle = (r, w) => svg(`<circle cx="50" cy="50" r="${r + w / 2 + 0.5}" fill="none" stroke="#000" stroke-opacity=".75" stroke-width="1"/>
+  <circle cx="50" cy="50" r="${r}" fill="none" stroke="url(#ln)" stroke-width="${w}"/>
+  <circle cx="50" cy="50" r="${r - w / 2 - 0.35}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width=".7"/>`, LINE);
+const lineSquare = (h, w, rx) => { const o = 50 - h, s = 2 * h; return svg(`<rect x="${o - w / 2 - 0.5}" y="${o - w / 2 - 0.5}" width="${s + w + 1}" height="${s + w + 1}" rx="${rx + w / 2}" fill="none" stroke="#000" stroke-opacity=".75" stroke-width="1"/>
+  <rect x="${o}" y="${o}" width="${s}" height="${s}" rx="${rx}" fill="none" stroke="url(#ln)" stroke-width="${w}"/>
+  <rect x="${o + w / 2 + 0.35}" y="${o + w / 2 + 0.35}" width="${s - w - 0.7}" height="${s - w - 0.7}" rx="${Math.max(0, rx - w / 2)}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width=".7"/>`, LINE); };
+
 // ---- plates (grey: the kit tints them) ---------------------------------------------------------------------------
 const STONE = `<filter id="stone" x="0" y="0" width="100%" height="100%">
   <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="4" seed="7" result="n"/>
@@ -198,6 +207,8 @@ G.claw = svg(`
 
 const files = {
   'frame-circle.svg': frameCircle, 'frame-square.svg': frameSquare,
+  'frame-thin-circle.svg': lineCircle(46, 4.8), 'frame-thin-square.svg': lineSquare(46, 4.8, 7),
+  'frame-hairline-circle.svg': lineCircle(47.6, 2.2), 'frame-hairline-square.svg': lineSquare(47.6, 2.2, 6),
   'plate-circle.svg': plateCircle, 'plate-square.svg': plateSquare, 'plate-smooth-circle.svg': plateSmoothCircle, 'plate-smooth-square.svg': plateSmoothSquare,
   'glow-soft.svg': glowSoft, 'glow-swirl.svg': glowSwirl, 'glow-rays.svg': glowRays,
 };

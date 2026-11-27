@@ -1,7 +1,7 @@
-// Icon Kit review page: Builder, Class sheet, In game (Oathwild), Old library, Glyph matrix.
+// Icon Kit review page: Builder, Compare, Status, Class sheet, In game (Oathwild), Old library, Glyph matrix.
 // Reads Oathwild's spell and class data read-only (its own rules/spells.js builds the catalogue) and its current icon
 // code, and the old SVG icon library — nothing here writes to a game.
-import { loadKit, SHAPES, STATES, SIZES } from './iconkit.js';
+import { loadKit, SHAPES, STATES, SIZES, DISPELS } from './iconkit.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12,23 +12,34 @@ const store = {
 };
 
 const kit = await loadKit();
-const TABS = ['builder', 'classes', 'oathwild', 'library', 'matrix'];
+const TABS = ['builder', 'compare', 'status', 'classes', 'oathwild', 'library', 'matrix'];
+const B_DEFAULT = { glyph: 'fireball', plate: 'stone', cls: 'mage', glowFrom: 'fire', custom: false, tint: '#38469a', glowColor: '#ff9a3a', glyphTint: '#ff8a30', strength: 0.65,
+  glow: 'soft', frame: 'gold', frameColor: 'gold', frameHex: '#e2b85a', size: 64, state: 'ready', passiveStyle: 'dim', dispel: '',
+  cd: 0, secs: 0, cast: -1, castStyle: 'bottom', stacks: 0, maxStacks: 5, dur: 0, animate: true };
 const state = {
   tab: TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'builder',
   art: store.get('art', 'best'),
   shape: store.get('shape', 'circle'),
-  b: Object.assign({ glyph: 'fireball', plate: 'stone', theme: 'mage', tint: '#38469a', strength: 0.65, glow: 'soft', glowFrom: 'fire', glowColor: '#ff9a3a', glyphTint: '#ff8a30', size: 64, state: 'ready', cd: 0.6, custom: false }, store.get('builder', {})),
+  b: Object.assign({}, B_DEFAULT, store.get('builder2', {})),
+  cmp: Object.assign({ cls: '', size: 40 }, store.get('compare', {})),
   ow: { cls: '', only: false, q: '' },
   lib: { q: '', set: 'all' },
 };
 const MATCH = {
   named: { label: 'Named', note: 'a word in its name picked the glyph' },
   exact: { label: 'Exact', note: 'element and kind both match' },
-  mechanic: { label: 'Tinted', note: 'a generic glyph coloured to the element' },
+  mechanic: { label: 'Generic', note: 'a glyph for the kind of ability' },
   element: { label: 'Element', note: 'only the element matched' },
   class: { label: 'Class', note: 'the class emblem — nothing closer' },
 };
+const STATE_NOTE = {
+  ready: 'normal', disabled: 'grey, dark', selected: 'bright frame + halo', passive: 'never pressed: no glow, muted',
+  active: 'toggled on: steady inner glow + gold edge', channeling: 'pulsing glow + light running round the rim',
+  nomana: 'blue wash', norange: 'red wash',
+};
 const icon = (spec, o) => kit.iconHtml({ art: state.art, ...spec }, o);
+let timer = null;   // the one animation loop (Builder live row or Status bars); stopped on every tab change
+const stopLoop = () => { if (timer) { clearInterval(timer); timer = null; } };
 
 // ---- loaders (each once) -------------------------------------------------------------------------------------------
 let owP = null, libP = null;
@@ -76,12 +87,13 @@ new ResizeObserver(placeBars).observe(topBar); new ResizeObserver(placeBars).obs
 function setTab(t) {
   state.tab = t;
   history.replaceState(null, '', '#' + t);
-  for (const b of document.querySelectorAll('.ikr-tabs [data-tab]')) { const on = b.dataset.tab === t; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on); }
+  for (const b of document.querySelectorAll('.ikr-tabs [data-tab]')) { const on = b.dataset.tab === t; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
   window.scrollTo(0, 0);
   render();
 }
 function render() {
-  ({ builder: renderBuilder, classes: renderClasses, oathwild: renderOathwild, library: renderLibrary, matrix: renderMatrix })[state.tab]();
+  stopLoop();
+  ({ builder: renderBuilder, compare: renderCompare, status: renderStatus, classes: renderClasses, oathwild: renderOathwild, library: renderLibrary, matrix: renderMatrix })[state.tab]();
 }
 document.querySelector('.ikr-tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
 document.querySelector('.ikr-art').addEventListener('click', e => {
@@ -97,90 +109,248 @@ const shapeSeg = () => seg('shape', SHAPES.map(s => [s, cap(s)]), state.shape);
 function onSeg(root, name, fn) {
   root.addEventListener('click', e => { const b = e.target.closest(`[data-seg="${name}"] [data-v]`); if (b) fn(b.dataset.v); });
 }
-const themeOptions = sel => `<optgroup label="Classes">${kit.classes().map(c => `<option value="${c}" ${c === sel ? 'selected' : ''}>${esc(kit.themeFor(c).name)}</option>`).join('')}</optgroup>
-  <optgroup label="Elements">${kit.elements().map(e => `<option value="${e}" ${e === sel ? 'selected' : ''}>${esc(kit.themeFor(e).name)}</option>`).join('')}</optgroup>`;
+const classOptions = sel => kit.classes().map(c => `<option value="${c}" ${c === sel ? 'selected' : ''}>${esc(kit.themeFor(c).name)}</option>`).join('');
+const elementOptions = sel => kit.elements().map(e => `<option value="${e}" ${e === sel ? 'selected' : ''}>${esc(kit.themeFor(e).name)}</option>`).join('');
+/** the frame choices: the four plain ones, the class's own, then every themed frame by name */
+const FRAME_MAIN = [['gold', 'Gold studded'], ['filigree', 'Gold filigree'], ['thin', 'Thin'], ['hairline', 'Hairline'], ['none', 'None'], ['class', 'Class themed']];
+const frameName = id => FRAME_MAIN.find(f => f[0] === id)?.[1] || kit.data.layers.frames[id]?.name || cap(id);
 
 // ---- Builder -------------------------------------------------------------------------------------------------------
 function builderSpec(extra = {}) {
-  const b = state.b, th = kit.themeFor(b.theme), gl = kit.themeFor(b.glowFrom);
+  const b = state.b, th = kit.themeFor(b.cls), gl = kit.themeFor(b.glowFrom);
+  const mode = { cooldown: b.cd, seconds: b.secs || null, cast: b.cast >= 0 ? b.cast : null, castStyle: b.castStyle, stacks: b.stacks, maxStacks: b.maxStacks, duration: b.dur || null };
   return {
-    shape: state.shape, glyph: b.glyph, plate: b.plate,
+    shape: state.shape, glyph: b.glyph, plate: b.plate, cls: b.cls,
     tint: b.custom ? b.tint : th.tint, strength: b.strength,
     glow: b.glow === 'none' ? null : b.glow, glowColor: b.custom ? b.glowColor : gl.glow,
     glyphTint: b.custom ? b.glyphTint : (gl.glyphTint || gl.glow),
-    size: b.size, state: b.state, cd: b.cd, ...extra,
+    frame: b.frame, frameColor: b.frameColor === 'gold' ? null : b.frameColor === 'class' ? 'class' : b.frameHex,
+    size: b.size, state: b.state, passiveStyle: b.passiveStyle, dispel: b.dispel || null, mode, ...extra,
   };
 }
+const range = (name, label, min, max, step, value, shown) => `<label class="ikr-field"><span>${label} <small data-out="${name}">${shown}</small></span><input type="range" name="${name}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
 function renderBuilder() {
   const b = state.b, g = kit.glyph(b.glyph);
   const spec = builderSpec();
-  const layer = (n, title, only, note) => `<figure class="ikr-layer"><div class="ikr-tile">${icon({ ...spec, size: 96, state: 'ready' }, { only })}</div><figcaption><b>${n}</b> ${title}<small>${note}</small></figcaption></figure>`;
+  const plain = { ...spec, state: 'ready', dispel: null, mode: {} };
+  const src = kit.layerSources(spec, 192);
+  const isLine = ['thin', 'hairline'].includes(b.frame);
+  const layer = (n, title, only, note) => `<figure class="ikr-layer"><div class="ikr-tile">${icon({ ...plain, size: 96 }, { only })}</div><figcaption><b>${n}</b> ${title}<small>${note}</small></figcaption></figure>`;
   view.innerHTML = `
   <section class="ikr-builder">
     <div class="ikr-stage">
-      <h2>Layers</h2>
+      <h2>Layers <small>${esc(frameName(kit.normalize(spec).frame))} frame · opening ${Math.round(src.inner * 200)}% of the width</small></h2>
       <div class="ikr-layers">
-        ${layer(1, 'Frame', ['frame'], 'same on every icon')}
+        ${layer(1, 'Frame', ['frame'], src.frame ? (src.frameTint ? 'drawn line, any colour' : 'painted') : 'none')}
         ${layer(2, 'Background', ['plate'], 'tinted by class')}
-        ${layer(3, 'Glyph', ['glyph'], g.tintable ? 'tinted by element' : 'painted')}
+        ${layer(3, 'Glyph', ['glyph'], src.glyphTint ? 'drawn, tinted by element' : 'painted')}
         ${layer(4, 'Glow', ['glow'], spec.glow ? 'tinted by element' : 'off')}
         <span class="ikr-eq" aria-hidden="true">=</span>
-        <figure class="ikr-layer ikr-final"><div class="ikr-tile">${icon({ ...spec, size: 96, state: 'ready' }, { label: g.name })}</div><figcaption><b>5</b> Final</figcaption></figure>
+        <figure class="ikr-layer ikr-final"><div class="ikr-tile">${icon({ ...spec, size: 96 }, { label: g.name })}</div><figcaption><b>5</b> Final</figcaption></figure>
       </div>
-      <h2>Sizes <small>stacked HTML layers</small></h2>
-      <div class="ikr-sizes">${SIZES.map(s => `<figure><div class="ikr-cross">${icon({ ...spec, size: s })}</div><figcaption>${s} px</figcaption></figure>`).join('')}</div>
+      <h2>Sizes <small>stacked HTML layers · hairlines check the centring</small></h2>
+      <div class="ikr-sizes">${SIZES.map(s => `<figure><div class="ikr-cross">${icon({ ...plain, size: s })}</div><figcaption>${s} px</figcaption></figure>`).join('')}</div>
       <h2>Sizes <small>one composed picture (canvas, for action bars)</small></h2>
       <div class="ikr-sizes" id="canvas-row">${SIZES.map(s => `<figure><div class="ikr-cross"><img alt="" width="${s}" height="${s}" data-size="${s}"></div><figcaption>${s} px</figcaption></figure>`).join('')}</div>
       <h2>States</h2>
-      <div class="ikr-sizes">${STATES.map(st => `<figure>${icon({ ...spec, size: 64, state: st })}<figcaption>${cap(st)}</figcaption></figure>`).join('')}</div>
+      <div class="ikr-sizes ikr-states">${STATES.map(st => `<figure>${icon({ ...plain, size: 56, state: st })}<figcaption><b>${cap(st === 'nomana' ? 'no mana' : st === 'norange' ? 'out of range' : st)}</b>${esc(STATE_NOTE[st])}</figcaption></figure>`).join('')}</div>
+      <h2>Passive: two looks <small>recommended: Dim — reads as "always on" at a glance and keeps the class colour</small></h2>
+      <div class="ikr-sizes">${[['ready', 'Ready (for comparison)'], ['dim', 'Dim'], ['socket', 'Socket']].map(([p, l]) => `<figure>${icon({ ...plain, size: 64, state: p === 'ready' ? 'ready' : 'passive', passiveStyle: p })}<figcaption>${l}</figcaption></figure>`).join('')}</div>
+      <h2>Dispellable <small>inner ring colour = what can remove it</small></h2>
+      <div class="ikr-sizes">${DISPELS.map(d => `<figure>${icon({ ...plain, size: 56, dispel: d })}<figcaption>${cap(d)}</figcaption></figure>`).join('')}<figure>${icon({ ...plain, size: 56 })}<figcaption>None</figcaption></figure></div>
+      <h2>Modes <small>${b.animate ? 'playing a loop' : 'still — turn Animate on to play'}</small></h2>
+      <div class="ikr-sizes" id="live-row"></div>
       <h2>Spec</h2>
       <pre class="ikr-spec">${esc(JSON.stringify(kit.normalize({ ...spec, art: state.art }), null, 1))}</pre>
     </div>
     <form class="ikr-controls" onsubmit="return false">
-      <div class="ikr-peek" aria-hidden="true"><div class="ikr-cross">${icon({ ...spec, size: 64 })}</div><div class="ikr-cross">${icon({ ...spec, size: 40 })}</div><div class="ikr-cross">${icon({ ...spec, size: 24 })}</div><span>${esc(g.name)}<small>layers, sizes and states below</small></span></div>
+      <div class="ikr-peek" aria-hidden="true"><div class="ikr-cross">${icon({ ...spec, size: 64 })}</div><div class="ikr-cross">${icon({ ...spec, size: 40 })}</div><span>${esc(g.name)}<small>layers, states and modes below</small></span></div>
+      <div class="ikr-row"><label class="ikr-field"><span>Class</span><select name="cls">${classOptions(b.cls)}</select></label>
+        <label class="ikr-field"><span>Element (glow)</span><select name="glowFrom">${elementOptions(b.glowFrom)}</select></label></div>
       <div class="ikr-field"><span>Shape</span>${shapeSeg()}</div>
+      <div class="ikr-field"><span>Frame</span>${seg('frame', FRAME_MAIN, FRAME_MAIN.some(f => f[0] === b.frame) ? b.frame : '')}
+        <select name="frame" aria-label="Any frame">${['<option value="">Any themed frame…</option>', ...kit.frames().filter(f => f.cls).map(f => `<option value="${f.id}" ${f.id === b.frame ? 'selected' : ''}>${esc(f.name)}</option>`)].join('')}</select></div>
+      ${isLine ? `<div class="ikr-field"><span>Line colour</span>${seg('frameColor', [['gold', 'Gold'], ['class', 'Class colour'], ['custom', 'Custom']], b.frameColor)}${b.frameColor === 'custom' ? `<input type="color" name="frameHex" value="${b.frameHex}">` : ''}</div>` : ''}
       <div class="ikr-field"><span>Glyph <small>${esc(g.name)} · ${esc(g.element ? cap(g.element) : 'any element')} · ${esc(kit.data.glyphs.mechanics[g.mechanic] || g.mechanic)}</small></span>
-        <div class="ikr-glyphs">${kit.glyphs.map(x => `<button type="button" data-glyph="${x.id}" class="${x.id === b.glyph ? 'is-on' : ''}" aria-label="${esc(x.name)}">${icon({ ...spec, glyph: x.id, size: 40, state: 'ready', glyphTint: spec.glyphTint })}<small>${esc(x.name)}</small></button>`).join('')}</div></div>
+        <div class="ikr-glyphs">${kit.glyphs.map(x => `<button type="button" data-glyph="${x.id}" class="${x.id === b.glyph ? 'is-on' : ''}" aria-label="${esc(x.name)}">${icon({ ...plain, glyph: x.id, size: 40 })}<small>${esc(x.name)}</small></button>`).join('')}</div></div>
       <div class="ikr-field"><span>Background</span>${seg('plate', Object.entries(kit.data.layers.plates).map(([id, p]) => [id, p.name]), b.plate)}</div>
-      <div class="ikr-field"><span>Colours</span>${seg('custom', [['false', 'From theme'], ['true', 'Custom']], String(b.custom))}</div>
-      ${b.custom ? `
-      <div class="ikr-row"><label class="ikr-field"><span>Background tint</span><input type="color" name="tint" value="${b.tint}"></label>
-        <label class="ikr-field"><span>Glow colour</span><input type="color" name="glowColor" value="${b.glowColor}"></label>
-        <label class="ikr-field"><span>Glyph tint</span><input type="color" name="glyphTint" value="${b.glyphTint}" ${g.tintable ? '' : 'disabled'}></label></div>` : `
-      <div class="ikr-row"><label class="ikr-field"><span>Background from</span><select name="theme">${themeOptions(b.theme)}</select></label>
-        <label class="ikr-field"><span>Glow + glyph from</span><select name="glowFrom">${themeOptions(b.glowFrom)}</select></label></div>`}
-      <label class="ikr-field"><span>Tint strength <small>${Math.round(b.strength * 100)}%</small></span><input type="range" name="strength" min="0" max="1" step="0.05" value="${b.strength}"></label>
+      <div class="ikr-field"><span>Colours</span>${seg('custom', [['false', 'From class + element'], ['true', 'Custom']], String(b.custom))}</div>
+      ${b.custom ? `<div class="ikr-row"><label class="ikr-field"><span>Background</span><input type="color" name="tint" value="${b.tint}"></label>
+        <label class="ikr-field"><span>Glow</span><input type="color" name="glowColor" value="${b.glowColor}"></label>
+        <label class="ikr-field"><span>Glyph tint</span><input type="color" name="glyphTint" value="${b.glyphTint}"></label></div>` : ''}
+      ${range('strength', 'Tint strength', 0, 1, 0.05, b.strength, `${Math.round(b.strength * 100)}%`)}
       <div class="ikr-field"><span>Glow</span>${seg('glow', [['none', 'Off'], ...Object.entries(kit.data.layers.glows).map(([id, x]) => [id, x.name])], b.glow)}</div>
-      <div class="ikr-field"><span>Size</span>${seg('size', SIZES.map(s => [s, `${s}`]), b.size)}</div>
-      <div class="ikr-field"><span>State</span>${seg('state', STATES.map(s => [s, cap(s)]), b.state)}</div>
-      ${b.state === 'cooldown' ? `<label class="ikr-field"><span>Cooldown left <small>${Math.round(b.cd * 100)}%</small></span><input type="range" name="cd" min="0" max="1" step="0.05" value="${b.cd}"></label>` : ''}
-      <p class="ikr-note">Size and State set the Spec (what a game asks for); the preview rows always show every size and state.</p>
+      <div class="ikr-field"><span>State</span>${seg('state', STATES.map(s => [s, s === 'nomana' ? 'No mana' : s === 'norange' ? 'Out of range' : cap(s)]), b.state)}</div>
+      ${b.state === 'passive' ? `<div class="ikr-field"><span>Passive look</span>${seg('passiveStyle', [['dim', 'Dim'], ['socket', 'Socket']], b.passiveStyle)}</div>` : ''}
+      <div class="ikr-field"><span>Dispel ring</span>${seg('dispel', [['', 'None'], ...DISPELS.map(d => [d, cap(d)])], b.dispel)}</div>
+      <div class="ikr-field"><span>Animate</span>${seg('animate', [['true', 'Play the loop'], ['false', 'Still']], String(b.animate))}</div>
+      ${range('cd', 'Cooldown left', 0, 1, 0.05, b.cd, `${Math.round(b.cd * 100)}%`)}
+      ${range('secs', 'Cooldown seconds', 0, 120, 0.5, b.secs, b.secs ? kit.timeText(b.secs) : 'off')}
+      ${range('cast', 'Cast progress', -0.05, 1, 0.05, b.cast, b.cast >= 0 ? `${Math.round(b.cast * 100)}%` : 'off')}
+      <div class="ikr-field"><span>Cast bar</span>${seg('castStyle', [['bottom', 'Along the bottom'], ['face', 'Across the face']], b.castStyle)}</div>
+      <div class="ikr-row">${range('stacks', 'Stacks', 0, 10, 1, b.stacks, b.stacks || 'off')}${range('maxStacks', 'Full at', 0, 10, 1, b.maxStacks, b.maxStacks || 'no max')}</div>
+      ${range('dur', 'Duration under it', 0, 600, 1, b.dur, b.dur ? kit.timeText(b.dur) : 'off')}
+      <div class="ikr-field"><span>Preview size</span>${seg('size', SIZES.map(s => [s, `${s}`]), b.size)}</div>
+      <button type="button" class="ikr-reset" data-reset>Reset the builder</button>
     </form>
   </section>`;
   const form = $('.ikr-controls', view);
-  const save = () => { store.set('builder', state.b); renderBuilder(); };
+  const save = () => { store.set('builder2', state.b); renderBuilder(); };
   form.addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) { state.b = { ...B_DEFAULT }; save(); return; }
     const gb = e.target.closest('[data-glyph]'); if (gb) { b.glyph = gb.dataset.glyph; const el = kit.glyph(b.glyph).element; if (el) b.glowFrom = el; save(); return; }
     const sb = e.target.closest('[data-seg] [data-v]'); if (!sb) return;
     const k = sb.parentElement.dataset.seg, v = sb.dataset.v;
     if (k === 'shape') { state.shape = v; store.set('shape', v); }
     else if (k === 'size') b.size = Number(v);
-    else if (k === 'custom') { b.custom = v === 'true'; if (b.custom) { const th = kit.themeFor(b.theme), gl = kit.themeFor(b.glowFrom); b.tint = th.tint; b.glowColor = gl.glow; b.glyphTint = gl.glyphTint || gl.glow; } }
+    else if (k === 'custom') { b.custom = v === 'true'; if (b.custom) { const th = kit.themeFor(b.cls), gl = kit.themeFor(b.glowFrom); b.tint = th.tint; b.glowColor = gl.glow; b.glyphTint = gl.glyphTint || gl.glow; } }
+    else if (k === 'animate') b.animate = v === 'true';
     else b[k] = v;
     save();
   });
+  form.addEventListener('change', e => { const t = e.target; if (t.tagName === 'SELECT' && t.name) { if (t.value === '' && t.name === 'frame') return; b[t.name] = t.value; save(); } });
   form.addEventListener('input', e => {
-    const t = e.target; if (!t.name) return;
+    const t = e.target; if (!t.name || t.tagName === 'SELECT') return;
     b[t.name] = t.type === 'range' ? Number(t.value) : t.value;
-    if (t.type === 'range') { const sm = t.closest('.ikr-field').querySelector('small'); if (sm) sm.textContent = `${Math.round(Number(t.value) * 100)}%`; }
-    store.set('builder', b);
-    clearTimeout(renderBuilder.t); renderBuilder.t = setTimeout(renderBuilder, t.type === 'range' ? 120 : 0);
+    store.set('builder2', b);
+    clearTimeout(renderBuilder.t); renderBuilder.t = setTimeout(renderBuilder, t.type === 'range' ? 140 : 0);
   });
   // the canvas row: the same spec composed once into a picture
   for (const img of view.querySelectorAll('#canvas-row img')) {
     const s = Number(img.dataset.size);
-    kit.iconDataUrl({ ...spec, art: state.art, size: s }, { scale: Math.min(3, Math.max(1, Math.round(devicePixelRatio || 1))) }).then(u => { img.src = u; }).catch(err => { img.replaceWith(Object.assign(document.createElement('span'), { className: 'ikr-err', textContent: err.message })); });
+    kit.iconDataUrl({ ...plain, art: state.art, size: s }, { scale: Math.min(3, Math.max(1, Math.round(devicePixelRatio || 1))) }).then(u => { img.src = u; }).catch(err => { img.replaceWith(Object.assign(document.createElement('span'), { className: 'ikr-err', textContent: err.message })); });
   }
+  // the modes row: your settings, plus a looping demo of each mode
+  const live = $('#live-row', view);
+  const draw = t => {
+    const cdT = (t % 6) / 6, castT = (t % 2.5) / 2.5, stk = 1 + Math.floor(t / 1.2) % 5;
+    const demo = b.animate;
+    live.innerHTML = [
+      ['Your settings', spec],
+      ['Cooldown + seconds', { ...plain, mode: { cooldown: demo ? 1 - cdT : 0.6, seconds: demo ? 6 * (1 - cdT) : 3.6 } }],
+      ['Cast · bottom', { ...plain, mode: { cast: demo ? castT : 0.55, castStyle: 'bottom' } }],
+      ['Cast · face', { ...plain, mode: { cast: demo ? castT : 0.55, castStyle: 'face' } }],
+      ['Channeling', { ...plain, state: 'channeling' }],
+      ['Active', { ...plain, state: 'active' }],
+      ['Stacks', { ...plain, mode: { stacks: demo ? stk : 3, maxStacks: 5 } }],
+      ['Duration', { ...plain, mode: { duration: demo ? 30 - Math.floor(t % 30) : 24 } }],
+    ].map(([l, sp]) => `<figure>${icon({ ...sp, size: 64 })}<figcaption>${l}</figcaption></figure>`).join('');
+  };
+  const t0 = performance.now();
+  draw(0);
+  if (b.animate) timer = setInterval(() => draw((performance.now() - t0) / 1000), 100);
+}
+
+// ---- Compare: frames × glyphs per class, to pick Oathwild's look -----------------------------------------------------
+const CMP_ROWS = [
+  ['gold', null, 'Gold studded'], ['filigree', null, 'Gold filigree'], ['thin', null, 'Thin gold'], ['thin', 'class', 'Thin, class colour'],
+  ['hairline', null, 'Hairline gold'], ['hairline', 'class', 'Hairline, class colour'], ['none', null, 'None'], ['class', null, 'Class themed'],
+];
+async function renderCompare() {
+  view.innerHTML = '<p class="ikr-loading">Reading Oathwild\'s spells…</p>';
+  let ow = null; try { ow = await loadOathwild(); } catch { ow = null; }
+  if (state.tab !== 'compare') return;
+  const c = state.cmp, size = Number(c.size) || 40;
+  const classes = c.cls ? [c.cls] : kit.classes();
+  // each class's four most-used glyphs in Oathwild (its emblem first)
+  const picks = cls => {
+    const th = kit.themeFor(cls), rows = ow ? ow.rows.filter(r => r.cls === cls) : [];
+    const count = new Map(); for (const r of rows) count.set(r.pick.glyph, (count.get(r.pick.glyph) || 0) + 1);
+    const ids = [th.glyph, ...[...count].sort((a, b) => b[1] - a[1]).map(x => x[0])];
+    const out = []; for (const id of ids) if (!out.includes(id) && kit.glyph(id)) out.push(id);
+    for (const id of ['sword-slash', 'fireball', 'holy-light', 'shield-bash']) if (out.length < 4 && !out.includes(id)) out.push(id);
+    return out.slice(0, 4).map(id => ({ id, row: rows.find(r => r.pick.glyph === id) }));
+  };
+  view.innerHTML = `<section class="ikr-compare">
+    <div class="ikr-filters">
+      <label class="ikr-field"><span>Class</span><select name="cls"><option value="">Every class (${kit.classes().length})</option>${classOptions(c.cls)}</select></label>
+      <div class="ikr-field"><span>Size</span>${seg('size', [[40, '40 px'], [64, '64 px']], size)}</div>
+      <div class="ikr-field"><span>Shape</span>${shapeSeg()}</div>
+    </div>
+    <p class="ikr-lead">Each class shows its own most-used glyphs (from its Oathwild spells) in every frame. Tap any icon to open it in the Builder.</p>
+    ${classes.map(cls => {
+      const th = kit.themeFor(cls), gl = picks(cls);
+      return `<article class="ikr-cmp"><h2><span class="ikr-swatch" style="--sw:${th.tint}"></span>${esc(th.name)} <small>themed frame: ${esc(frameName(th.frame))}</small></h2>
+        <div class="ikr-cmpgrid" style="--n:${gl.length}">
+          <span></span>${gl.map(x => `<span class="ikr-cmpcol">${esc(x.row?.row.name || kit.glyph(x.id).name)}</span>`).join('')}
+          ${CMP_ROWS.map(([fr, col, label]) => `<span class="ikr-cmprow">${label}</span>${gl.map(x => {
+            const base = x.row ? x.row.pick.spec : kit.iconFor({ name: kit.glyph(x.id).name, element: kit.glyph(x.id).element || 'physical' }, cls).spec;
+            const sp = { ...base, glyph: x.id, cls, shape: state.shape, frame: fr, frameColor: col, size };
+            return `<button type="button" class="ikr-cmpcell" data-open='${esc(JSON.stringify({ glyph: x.id, cls, frame: fr, frameColor: col || 'gold', glowFrom: x.row?.pick.element || kit.glyph(x.id).element || 'physical' }))}' aria-label="${esc(label)}">${icon(sp)}</button>`;
+          }).join('')}`).join('')}
+        </div></article>`;
+    }).join('')}
+  </section>`;
+  const f = $('.ikr-filters', view);
+  f.addEventListener('change', e => { if (e.target.name === 'cls') { c.cls = e.target.value; store.set('compare', c); renderCompare(); } });
+  onSeg(f, 'size', v => { c.size = Number(v); store.set('compare', c); renderCompare(); });
+  onSeg(f, 'shape', v => { state.shape = v; store.set('shape', v); renderCompare(); });
+  view.addEventListener('click', e => {
+    const b = e.target.closest('[data-open]'); if (!b) return;
+    Object.assign(state.b, JSON.parse(b.dataset.open), { custom: false, state: 'ready', dispel: '', cd: 0, secs: 0, cast: -1, stacks: 0, dur: 0 });
+    store.set('builder2', state.b); setTab('builder');
+  });
+}
+
+// ---- Status: a mock action bar and buff bar, animated ----------------------------------------------------------------
+async function renderStatus() {
+  view.innerHTML = '<p class="ikr-loading">Reading Oathwild\'s spells…</p>';
+  let ow = null; try { ow = await loadOathwild(); } catch { ow = null; }
+  if (state.tab !== 'status') return;
+  const cls = state.b.cls || 'warrior';
+  const spells = (ow ? ow.rows.filter(r => r.cls === cls) : []).slice(0, 8);
+  while (spells.length < 8) spells.push({ row: { name: kit.glyphs[spells.length].name }, pick: kit.iconFor({ name: kit.glyphs[spells.length].name, element: kit.glyphs[spells.length].element || 'physical' }, cls) });
+  const buffs = [
+    { name: 'Battle Shout', glyph: 'rally', el: 'physical', dur: 118, stacks: 0 },
+    { name: 'Stone Skin', glyph: 'ward', el: 'nature', dur: 22, dispel: 'magic' },
+    { name: 'Rage', glyph: 'taunt', el: 'fire', dur: 9, stacks: 3, max: 5, dispel: 'enrage' },
+    { name: 'Venom', glyph: 'poison', el: 'poison', dur: 12, stacks: 2, max: 3, dispel: 'poison', debuff: true },
+    { name: 'Hex', glyph: 'shadow-bolt', el: 'shadow', dur: 15, dispel: 'curse', debuff: true },
+    { name: 'Rot', glyph: 'skull', el: 'shadow', dur: 40, dispel: 'disease', debuff: true },
+  ];
+  const fit = () => { const w = ($('.ikr-status', view)?.clientWidth || 328); return Math.max(28, Math.min(52, Math.floor((Math.min(w, 640) - 22 - 7 * 6) / 8))); };
+  view.innerHTML = `<section class="ikr-status">
+    <div class="ikr-bar"><p class="ikr-lead">A ${esc(kit.themeFor(cls).name)} action bar and a buff bar drawn by the kit, ticking live. Change the class or frame in the Builder.</p>
+      <div class="ikr-field"><span>Frame</span>${seg('frame', FRAME_MAIN, FRAME_MAIN.some(f => f[0] === state.b.frame) ? state.b.frame : 'gold')}</div></div>
+    <h2>Action bar <small>cooldowns with seconds · casting · channeling · toggled on · no mana · out of range · stacks · passive</small></h2>
+    <div class="ikr-mockbar" id="mock-bar"></div>
+    <div class="ikr-castline"><span id="cast-name"></span><i><b id="cast-fill"></b></i></div>
+    <h2>Buffs and debuffs <small>ring colour = what dispels it · stacks · time left under each</small></h2>
+    <div class="ikr-mockbuffs" id="mock-buffs"></div>
+    <h2>Legend</h2>
+    <ul class="ikr-legend">${['magic', 'curse', 'poison', 'disease', 'enrage'].map(d => `<li><i style="--sw:${kit.data.themes.dispel[d]}"></i>${cap(d)}</li>`).join('')}</ul>
+  </section>`;
+  onSeg(view, 'frame', v => { state.b.frame = v; store.set('builder2', state.b); renderStatus(); });
+  const bar = $('#mock-bar', view), buffEl = $('#mock-buffs', view), castName = $('#cast-name', view), castFill = $('#cast-fill', view);
+  const frame = state.b.frame, frameColor = state.b.frameColor === 'class' ? 'class' : null;
+  const base = r => ({ ...r.pick.spec, shape: state.shape, frame, frameColor, cls });
+  const t0 = performance.now();
+  const draw = () => {
+    const t = (performance.now() - t0) / 1000, size = fit();
+    const cdA = 8 - (t % 8), cdB = 20 - (t % 20), cast = (t % 3) / 3;
+    const slot = (i, extra) => icon({ ...base(spells[i]), size, ...extra }, { label: spells[i].row.name });
+    bar.style.setProperty('--slot', size + 'px');
+    bar.innerHTML = [
+      slot(0, {}),
+      slot(1, { mode: { cooldown: cdA / 8, seconds: cdA } }),
+      slot(2, { mode: { cast, castStyle: 'bottom' } }),
+      slot(3, { state: 'channeling' }),
+      slot(4, { state: 'active' }),
+      slot(5, { state: 'nomana', mode: { cooldown: cdB / 20, seconds: cdB } }),
+      slot(6, { state: 'norange', mode: { stacks: 1 + Math.floor(t / 2) % 3, maxStacks: 3 } }),
+      slot(7, { state: 'passive' }),
+    ].map((h, i) => `<span class="ikr-slot"><kbd>${i + 1}</kbd>${h}</span>`).join('');
+    castName.textContent = `${spells[2].row.name}  ${(cast * 3).toFixed(1)} / 3.0`;
+    castFill.style.width = `${Math.round(cast * 100)}%`;
+    const bs = Math.round(size * 0.8);
+    buffEl.innerHTML = buffs.map(x => {
+      const left = x.dur - (t % x.dur);
+      const sp = { ...kit.iconFor({ name: x.name, element: x.el }, cls).spec, glyph: x.glyph, shape: state.shape, frame, frameColor, cls, size: bs, dispel: x.dispel || null, mode: { stacks: x.stacks ? Math.min(x.max || 9, 1 + Math.floor(t / 2) % ((x.max || 3) + 1)) : 0, maxStacks: x.max || 0, duration: left } };
+      return `<span class="ikr-buff${x.debuff ? ' is-debuff' : ''}">${icon(sp, { label: x.name })}</span>`;
+    }).join('');
+  };
+  draw();
+  timer = setInterval(draw, 100);
 }
 
 // ---- Class sheet ---------------------------------------------------------------------------------------------------
@@ -193,7 +363,7 @@ function renderClasses() {
       return `<article class="ikr-class"><header><span class="ikr-swatch" style="--sw:${th.tint}"></span><h2>${esc(th.name)}</h2><small>emblem: ${esc(kit.glyph(th.glyph)?.name || th.glyph)}</small></header>
         <div class="ikr-strip">${kit.glyphs.map(g => {
           const el = g.element ? kit.themeFor(g.element) : null;
-          return `<figure>${icon({ shape: state.shape, glyph: g.id, tint: th.tint, strength: th.strength, glow: kit.data.layers.elementGlow[g.element] || 'soft', glowColor: el ? el.glow : th.glow, glyphTint: th.glow, size: 48 }, { label: g.name })}<figcaption>${esc(g.name)}</figcaption></figure>`;
+          return `<figure>${icon({ shape: state.shape, glyph: g.id, tint: th.tint, strength: th.strength, glow: kit.data.layers.elementGlow[g.element] || 'soft', glowColor: el ? el.glow : th.glow, glyphTint: th.glow, cls: c, frame: state.b.frame, frameColor: state.b.frameColor === 'class' ? 'class' : null, size: 48 }, { label: g.name })}<figcaption>${esc(g.name)}</figcaption></figure>`;
         }).join('')}</div></article>`;
     }).join('')}</section>`;
   onSeg(view, 'shape', v => { state.shape = v; store.set('shape', v); renderClasses(); });
@@ -225,7 +395,7 @@ async function renderOathwild() {
       <div class="ikr-owhead" aria-hidden="true"><span>Now</span><span>Kit</span><span>Spell</span></div>
       ${rows.map(r => `<div class="ikr-owrow${r.pick.fallback ? ' is-fallback' : ''}">
         <span class="ikr-cur">${ow.spellIcon(r.id, 44, { cls: r.cls })}</span>
-        <span class="ikr-new">${icon({ ...r.pick.spec, shape: state.shape, size: 44 }, { label: r.row.name })}</span>
+        <span class="ikr-new">${icon({ ...r.pick.spec, shape: state.shape, frame: state.b.frame, frameColor: state.b.frameColor === 'class' ? 'class' : null, size: 44 }, { label: r.row.name })}</span>
         <span class="ikr-owtxt"><b>${esc(r.row.name)}</b><small>${esc(cap(r.pick.element))} · ${esc(kit.data.glyphs.mechanics[r.pick.mechanic] || r.pick.mechanic)} · level ${r.level}</small>
           <small class="ikr-why"><i class="ikr-chip m-${r.pick.match}">${MATCH[r.pick.match].label}</i> ${esc(kit.glyph(r.pick.glyph).name)} — ${esc(r.pick.why)}</small></span>
       </div>`).join('')}</article>`).join('')}

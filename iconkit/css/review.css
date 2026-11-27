@@ -144,3 +144,36 @@ body { min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
   .ikr-cell.s-painted { background: #17261c; } .ikr-cell.s-tinted { background: #241f12; } .ikr-cell.s-missing { background: #221416; border-style: solid; border-color: var(--line); }
   .ikr-cellk { display: none; }
 }
+
+/* round 2: states row, reset, compare, status */
+.ikr-states { align-items: start; }
+.ikr-states figure { max-width: 92px; text-align: center; }
+.ikr-states figcaption { display: grid; gap: 2px; line-height: 1.2; }
+.ikr-states figcaption b { color: var(--fg); font-weight: 600; }
+.ikr-sizes figure { padding-bottom: 2px; }
+#live-row figure { min-height: 104px; align-content: start; }
+.ikr-reset { justify-self: start; min-height: 38px; border-radius: 8px; }
+.ikr-controls .ikr-field > select { margin-top: 6px; }
+.ikr-compare .ikr-lead { margin: 12px 0; }
+.ikr-cmp { margin: 12px 0; padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); content-visibility: auto; contain-intrinsic-size: auto 520px; }
+.ikr-cmp h2 { margin: 0 0 10px; }
+.ikr-cmpgrid { display: grid; grid-template-columns: minmax(84px, 150px) repeat(var(--n), minmax(0, 110px)); gap: 4px 6px; align-items: center; }
+.ikr-cmpcol { font-size: 11px; color: var(--fg2); text-align: center; line-height: 1.15; overflow-wrap: anywhere; }
+.ikr-cmprow { font-size: 12px; color: var(--soft); line-height: 1.2; }
+.ikr-cmpcell { display: grid; place-items: center; padding: 6px 0; min-height: 0; border: 1px solid transparent; border-radius: 10px; background: #12141a; line-height: 0; }
+.ikr-cmpcell:hover, .ikr-cmpcell:focus-visible { border-color: var(--gold2); }
+.ikr-status h2 small { flex-basis: 100%; }
+.ikr-mockbar { display: flex; flex-wrap: nowrap; gap: 6px; padding: 10px 10px 8px; width: max-content; max-width: 100%; border-radius: 12px; background: linear-gradient(#20242e, #14161c); border: 1px solid var(--line); box-shadow: 0 6px 18px #0008; }
+.ikr-slot { position: relative; display: grid; line-height: 0; }
+.ikr-slot kbd { position: absolute; z-index: 3; left: 1px; top: 0; font: 700 10px/1 system-ui, sans-serif; color: #f4eedd; text-shadow: 0 0 2px #000, 0 0 2px #000; background: none; border: 0; padding: 0; }
+.ikr-castline { display: grid; gap: 4px; margin: 14px 0 4px; max-width: 360px; font-size: 12px; color: var(--soft); }
+.ikr-castline i { display: block; height: 10px; border-radius: 5px; background: #0a0b0f; border: 1px solid var(--line); overflow: hidden; }
+.ikr-castline b { display: block; height: 100%; background: linear-gradient(#ffe9a6, #d08a1e); }
+.ikr-mockbuffs { display: flex; flex-wrap: wrap; gap: 10px 8px; padding: 10px 10px 26px; width: max-content; max-width: 100%; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.ikr-buff { display: grid; line-height: 0; }
+.ikr-buff.is-debuff { padding-left: 8px; border-left: 1px solid var(--line); }
+.ikr-buff.is-debuff ~ .ikr-buff.is-debuff { padding-left: 0; border-left: 0; }
+.ikr-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 0; list-style: none; font-size: 12px; color: var(--soft); }
+.ikr-legend li { display: flex; align-items: center; gap: 6px; }
+.ikr-legend i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 3px var(--sw); }
+.ik:has(> .ik-dur) { margin-bottom: 1.35em; }   /* leave room for the time under a buff */

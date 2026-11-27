@@ -74,6 +74,7 @@ export default {
       live: true, input: ['KeyW:1500', 'wait:400'], inputPhone: stickUp },
     win('play-menu', '.ow-menu', { where: 'play' }),
     win('lag', '.ow-lag-graph'),   // Send a lag report (lagmeter.js, owner 2026-11-26)
+    { name: 'camera-tuner', open: async page => { await page.evaluate(() => window.app.cameraTuner.open()); await page.waitForSelector('.tune-root:not([hidden]) .tune-panel[aria-label="Camera"]'); }, close: async page => { await page.evaluate(() => window.app.cameraTuner.close()); } },   // ☰ → Tune camera (owner 2026-11-26)
     // the input picks a WORN item (the walker's bag itself is empty): its card opens — a real change to judge against the
     // world swaying behind the window
     win('bag', '.win-bag .bag-slot', {}, async (page, ctx) => { await click(page, '.win-bag .bag-slot:not(.is-empty)', ctx); await page.waitForTimeout(1200); }),   // the card + tooltip fade in: let them finish before the walker's 'idle' look

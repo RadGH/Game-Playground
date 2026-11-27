@@ -757,6 +757,7 @@ export async function show(app, { enter = null } = {}) {
   const lerpAngle = (a, b, k) => { let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
   // the lag recorder (owner 2026-11-26: stalls on desktop) — ☰ → Send a lag report; every bug report carries its summary
   const lag = app.lag = createLagMeter({ ...app, play: { me: () => pred?.state ?? null } }, view);
+  if (/[?&]camera\b/.test(location.search)) setTimeout(() => app.cameraTuner?.open(), 800);   // ?camera opens the camera tuner
   raf = requestAnimationFrame(frame);
   if (!touchy) setTimeout(() => { if (!windowsOpen()) app.toast('Click the world to look around. Esc for the menu.', 'info', 4000); }, 600);
 

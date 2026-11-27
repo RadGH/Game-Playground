@@ -140,7 +140,12 @@ async function boot() {
   app.scattered.understory = understory(app.W.terrain, app.W.data.placements, app.scattered.trees);   // drawing only (no colliders)
   app.ground = createGround(app.W.terrain, app.W.data.placements, app.scattered, app.W.town);
   progress(0.85, 'Lighting the shrines…');
-  try { app.tuning = await loadTuning(new URL('../../data/tuning.json', import.meta.url), { game: 'oathwild' }); tunePanel({ game: 'oathwild', tuning: app.tuning }); } catch (e) { console.warn('tuning', e); app.tuning = {}; }
+  try { app.tuning = await loadTuning(new URL('../../data/tuning.json', import.meta.url), { game: 'oathwild' }); tunePanel({ game: 'oathwild', tuning: app.tuning });
+    // the camera tuner (owner 2026-11-26: "create camera edit mode so i can fine tune the knobs"): ☰ → Tune camera, or ?camera;
+    // the world stays live beside it; "Send to Claude" puts the changed numbers in the report box (kind 'tune')
+    app.cameraTuner = tunePanel({ game: 'oathwild', tuning: app.tuning, groups: ['Camera'], title: 'Camera', key: null, button: false,
+      send: async text => (await import('./ui/win-report.js')).sendReport({ kind: 'tune', text, ...(await import('./ui/win-report.js')).context(app) }) });
+  } catch (e) { console.warn('tuning', e); app.tuning = {}; }
   installTips(app);
   app.news = createWhatsNew({ url: new URL('../../data/changelog.json', import.meta.url), key: 'oathwild', title: "What's new in Oathwild" });
   app.news.onUnread?.(n => { app.news.unread = n; app.emit('news', n); });

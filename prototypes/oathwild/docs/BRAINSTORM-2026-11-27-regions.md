@@ -34,8 +34,9 @@ helper gets the full XP, a high friend may carry a low one) and **monster sizes*
 | Client: `place.js` grows from world ↔ arena to any region id (the same refill swap); a region's built map is cached so going back is quick | Builds on what works |
 | Saves: the world save keeps per-region state (chests, opened graves, quest objects) under the region id; the hero remembers region + spot | — |
 
-**Current map → Brightwater Vale, levels 1-5** (owner). The Thornmere half's 5-10 content (barrow king, wraith knights,
-skeletons, drowned brutes) moves to the Graveyard / Catacombs; Thornmere's camps are re-levelled 3-5 with its beasts,
+**Current map → Brightwater Vale, levels 1-5** (owner). BUILT: every level on the map remapped (the Vale 1-3, the Wilds
+3-5), quest XP ×0.3 and kill XP ×0.35 so the whole story ends round level 6; the Barrow King stays (see §2). Planned
+first (not done): the Thornmere half's 5-10 content moving to the Graveyard / Catacombs; Thornmere's camps are re-levelled 3-5 with its beasts,
 goblins and the bridge troll; the main-story quests that pointed at barrows point at the Graveyard instead. The map
 itself stays (owner 2026-11-26: keep the hand-made regions).
 
@@ -78,7 +79,8 @@ graves** are fixed (story ones), the rest are rolled.
 
 **Monsters** (3-8): skeletons (warrior, archer — Model Library Meshy), zombies (Model Library), hollowborn, barrow
 ghouls, wraith knights (fal), cultists at the chapel, crows (critter), grave rats; named: the grave robber, the sexton
-(gone wrong), the Barrow King moves here as the Catacombs' end boss. The Model Library's Meshy mobs get used here — the
+(gone wrong), **changed while building:** the Barrow King stays the Vale's final boss (his story is wired to the Seal-Stones; at
+level 5 now, and his ending points the hero to Ashfield) — the Catacombs' end boss is a new one, **the Deep King**. The Model Library's Meshy mobs get used here — the
 owner said to remind when Oathwild is worked on: **skeleton_warrior, skeleton_archer, zombie, cultist, goblin_guard,
 goblin_shaman, ogre, orc_warrior** are ready.
 

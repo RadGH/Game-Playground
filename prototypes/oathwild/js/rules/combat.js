@@ -1290,6 +1290,7 @@ export function spawnCamp(world, campId) {
     const at = [cx + Math.cos(ang) * r, cz + Math.sin(ang) * r];
     const u = spawnMonster(world, sp.id, level, at, { rank: sp.rank || 'normal', camp: campId, home: at });
     if (u && notice) u.aggroRange = notice;
+    if (u && sp.name) u.name = sp.name;               // a named one (the Catacombs' Bone Warden, the Sexton)
     out.push(u);
   }
   return out.filter(Boolean);

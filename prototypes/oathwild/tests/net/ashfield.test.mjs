@@ -91,3 +91,41 @@ test('the collapsed grave opens with its flag and leads into the Catacombs\' sec
   const shaft = D.entrances.find(x => x.id === 'collapsed');
   assert.ok(Math.hypot(u.x - shaft.at[0], u.z - shaft.at[1]) < 12, 'came down at the fallen grave');
 });
+
+test('open graves: a cache opens a loot window once per hero; a skeleton or a named dead climbs out; story graves are quest objects', async () => {
+  const env = await setup({ build: 'dev' });
+  const a = await env.player('Moss');
+  await goto(env, a, null, 'vale-east-road');
+  const G = env.places.ashfield.W.graveyard.openGraves;
+  const by = o => G.find(g => g.outcome === o && !g.object);
+  const u = me(env, a, 'ashfield');
+  // a cache: the loot window, then "only dirt" the second time
+  const cache = by('cache');
+  u.x = cache.at[0] + 1; u.z = cache.at[1];
+  a.clear();
+  await a.send({ t: 'act', a: 'grave', id: cache.id });
+  assert.ok(a.last('win') || a.box.some(m => m.t === 'win' || m.t === 'loot'), `a loot window: ${JSON.stringify(a.box.slice(-2))}`);
+  a.clear();
+  await a.send({ t: 'act', a: 'grave', id: cache.id });
+  assert.ok(a.all('say').some(m => /Only dirt/.test(m.text)), 'dug once per hero');
+  // a skeleton climbs out
+  const R = roomOf(env, a, 'ashfield');
+  const sk = by('skeleton');
+  u.x = sk.at[0] + 1; u.z = sk.at[1];
+  const before = [...R.world.units.values()].filter(x => x.kind === 'monster').length;
+  await a.send({ t: 'act', a: 'grave', id: sk.id });
+  assert.equal([...R.world.units.values()].filter(x => x.kind === 'monster').length, before + 1, 'one more monster');
+  assert.ok(a.all('say').some(m => /claws its way out/.test(m.text)));
+  // a named dead carries the buried one's name
+  const nd = by('named');
+  if (nd) {
+    u.x = nd.at[0] + 1; u.z = nd.at[1];
+    await a.send({ t: 'act', a: 'grave', id: nd.id });
+    const risen = [...R.world.units.values()].find(x => x.name === nd.named.name);
+    assert.ok(risen, `${nd.named.name} rose`);
+  }
+  // a story grave is the quest's (use), not a dig
+  const story = G.find(g => g.object);
+  await a.send({ t: 'act', a: 'grave', id: story.id });
+  assert.match(a.last('err')?.msg || '', /nothing to dig/);
+});

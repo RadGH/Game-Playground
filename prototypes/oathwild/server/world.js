@@ -38,7 +38,7 @@ import { dungeonAI } from '../js/world/dungeon/place.js';
 const R2 = v => Math.round(v * 100) / 100;
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const TALK_METRES = 7, LOOT_METRES = 6, AREA_LOOT = 10, USE_METRES = 5, SHRINE_METRES = 10, FIND_METRES = 30;
-const ZONE_RESPAWN_S = 90, CAMP_CLEAR_METRES = 45, SPAWN_SAFE_METRES = 35;
+const GRAVE_REFILL_S = 3600, ZONE_RESPAWN_S = 90, CAMP_CLEAR_METRES = 45, SPAWN_SAFE_METRES = 35;
 
 // Regions (owner 2026-11-27; docs/BRAINSTORM-2026-11-27-regions.md §1): a hosted world runs one room per region (server/
 // hub.js). `region` = this room's region id; `share` = the world-wide parts of the world state every region room of
@@ -337,6 +337,34 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         wsDirty = true;
         P.loot.add(r.container.id);
         P.send(JSON.stringify(lootView(P, r.container)));
+        return;
+      }
+      case 'grave': {
+        // an open grave (Ashfield; owner 2026-11-27: "loot certain open graves and sometimes have to fight a skeleton or
+        // named mob"): its outcome is rolled once by the generator (js/world/regions/graves.js); each hero may dig it
+        // once per GRAVE_REFILL_S. Story graves (the family rings) are quest objects and go through 'use'.
+        const g = (W.graveyard?.openGraves || []).find(x => x.id === m.id);
+        if (!g || g.object) return err(P, 'There is nothing to dig here.');
+        if (!near(u, g.at, USE_METRES + 1.5)) return err(P, 'Walk up to the grave first.');
+        ws.graves = ws.graves || {};
+        const st = ws.graves[g.id] = ws.graves[g.id] || {};
+        if (st[c.id] != null && ws.time - st[c.id] < GRAVE_REFILL_S) return say(P, 'Only dirt and roots left in this grave.');
+        st[c.id] = ws.time; wsDirty = true;
+        if (g.outcome === 'skeleton' || g.outcome === 'named') {
+          const named = g.outcome === 'named';
+          const at = ground.standAt(g.at[0] + 1.6, g.at[1] + 0.6);
+          const mon = spawnMonster(world, named ? (g.named?.monster || 'named_dead') : 'skeleton_warrior', (g.level || 5) + (named ? 1 : 0), [at.x, at.z], { rank: named ? 'rare' : 'normal', home: [at.x, at.z] });
+          if (!mon) return err(P, 'The grave is empty.');
+          if (named && g.named?.name) mon.name = g.named.name;
+          mon.safeUntil = world.t + 0.8;               // it climbs out first (a short grace, then it fights)
+          unitMeta.set(mon.id, { grave: g.id });
+          say(P, named ? `${mon.name} rises from the grave!` : 'A skeleton claws its way out of the grave!', 'warn');
+          return;
+        }
+        const box = createContainer({ id: `grave:${g.id}:${c.id}:${Math.floor(ws.time)}`, kind: 'chest', at: g.at, level: g.level || 4, table: g.outcome === 'ring' ? 'grave_ring' : 'grave_cache', eligible: [c.id], seed: hashStr(`${g.id}:${c.id}:${Math.floor(ws.time / GRAVE_REFILL_S)}`), name: 'An open grave' });
+        extra.set(box.id, box);
+        P.loot.add(box.id);
+        P.send(JSON.stringify(lootView(P, box)));
         return;
       }
       case 'use': return useObject(P, m.id);

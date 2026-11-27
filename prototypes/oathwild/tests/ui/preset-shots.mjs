@@ -26,8 +26,10 @@ const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+let aim = null;
+const reAim = () => page.evaluate(([yaw, p]) => { const cam = window.app.play.cam; cam.setYaw(yaw); cam.setPitch(p); }, [aim.yaw, aim.pitch]);
 const enter = async () => {
-  await page.goto(`http://localhost:8401/prototypes/oathwild/?quality=${quality}`);
+  await page.goto(`http://localhost:8401/prototypes/oathwild/?quality=${quality}`, { timeout: 180000 });
   await page.waitForFunction(() => window.gameEye?.state().screen === 'title', null, { timeout: 120000 });
   await page.evaluate(async () => {
     const app = window.app;
@@ -42,12 +44,15 @@ const enter = async () => {
   const view = await page.evaluate(() => {
     const T = window.app.W.terrain, towns = Object.entries(T.places).filter(([, p]) => p.kind === 'town');
     const lark = towns.find(([id]) => /lark/.test(id))?.[1].at || towns[0][1].at;
-    return { at: [lark[0] + 120, lark[1] + 120], yaw: Math.PI * 1.25, pitch: 0.12 };
+    const field = (window.app.W.data.map?.fields || [])[0], fat = field ? (field.at || field.center || field.points?.[0]) : null;
+    return { at: fat ? [fat[0] + 18, fat[1] + 18] : [lark[0] + 60, lark[1] + 40], yaw: -Math.PI * 0.75, pitch: 0.02 };   // env-shots' field view, level: crops, woods, sky
   });
+  aim = view;
   await page.evaluate(() => window.app.net.send({ t: 'devWeather', key: 'fair', instant: true }));
   await page.evaluate(([x, z]) => window.app.net.send({ t: 'devTp', x, z }), view.at);
   await page.waitForTimeout(5000);
-  await page.evaluate(([yaw, p]) => { const cam = window.app.play.cam; cam.setYaw(yaw); cam.setPitch(p); window.__owWind?.hold({ strength: 0, gust: 0, angle: 0 }); }, [view.yaw, view.pitch]);
+  await reAim();
+  await page.evaluate(() => window.__owWind?.hold({ strength: 0, gust: 0, angle: 0 }));
   await page.evaluate(() => { document.getElementById('hud').style.visibility = 'hidden'; });
 };
 const grab = () => page.evaluate(() => {
@@ -60,7 +65,16 @@ const numbers = d => {
   const m = s / n; return { mean: +m.toFixed(3), spread: +Math.sqrt(s2 / n - m * m).toFixed(3), sat: +(sat / n).toFixed(3), clipped: +(clip / n).toFixed(3) };
 };
 const diff = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return +(s / (a.length / 4) / 3 / 255).toFixed(4); };
-const settle = () => page.waitForTimeout(2500);
+// wait for frames actually drawn after the change (the software browser can take seconds per frame, longer while it builds a pass)
+const settle = async () => {
+  await reAim();
+  await page.evaluate(() => { const v = window.app.view; if (!v.__counted) { const r = v.render.bind(v); v.render = () => { window.__frames = (window.__frames || 0) + 1; r(); }; v.__counted = true; } });
+  const f0 = await page.evaluate(() => window.__frames || 0);
+  await page.waitForFunction(f => (window.__frames || 0) >= f + 3, f0, { timeout: 240000, polling: 250 });
+  await page.waitForTimeout(400);
+};
+// the measured pictures: the same view, the preset set the way the panel sets it (the buttons are pressed below)
+const setLook = id => page.evaluate(i => { const app = window.app; const prev = app.settings.look || {}; const next = i === 'custom' ? { id: 'custom', custom: { ...(prev.custom || {}), exposure: 1.02, warm: 1.8, fx: { rays: 0.5, shadows: 0.5, contact: 1, depth: 0.4, water: 1, sky: 1, wet: 1 } } } : { id: i }; app.settings.look = next; app.saveSettings(); app.lookStyle.set(next); }, id);
 async function pick(id) {
   await page.evaluate(() => window.app.openWindow('settings', { tab: 'graphics' }));
   await page.waitForSelector('.ow-set [data-look]');
@@ -78,7 +92,7 @@ const base = await grab();
 console.log('no setting'.padEnd(11), JSON.stringify(numbers(base)));
 const res = {};
 for (const id of ['classic', 'vivid', 'cinematic', 'moody', 'custom']) {
-  await pick(id);
+  await setLook(id); await settle();
   const px = await grab();
   res[id] = { ...numbers(px), vsToday: diff(px, base) };
   await page.screenshot({ path: `${out}${quality}${phone ? '-phone' : ''}-${id}.png`, timeout: 240000 });
@@ -86,11 +100,15 @@ for (const id of ['classic', 'vivid', 'cinematic', 'moody', 'custom']) {
 }
 // second round: every pass already built → switching must build nothing
 const before = await page.evaluate(() => window.__links);
-for (const id of ['vivid', 'classic', 'moody', 'cinematic', 'classic']) await pick(id);
+for (const id of ['vivid', 'classic', 'moody', 'cinematic', 'classic']) { await setLook(id); await page.waitForTimeout(600); }
 const built = (await page.evaluate(() => window.__links)) - before;
 console.log('shader programs built on the second round of switching:', built);
-// the pick sticks
+// the real Settings buttons (rule 31): Vivid, then Moody, read back from the settings the game saved
+await pick('vivid');
+const viaButton = await page.evaluate(() => window.app.lookStyle.resolved.id);
 await pick('moody');
+console.log('Settings buttons set the Look:', viaButton, '→', await page.evaluate(() => window.app.lookStyle.resolved.id));
+// the pick sticks
 await enter();
 const kept = await page.evaluate(() => window.app.settings.look?.id);
 console.log('after a reload the Look is', kept);
@@ -106,6 +124,7 @@ for (const id of ['vivid', 'cinematic', 'moody']) {
 }
 if (built) bad.push(`${built} shader programs built switching presets`);
 if (kept !== 'moody') bad.push('the pick did not survive a reload');
+if (viaButton !== 'vivid') bad.push('the Settings button did not set the Look');
 console.log('problems', bad);
 console.log('errors', errors.length, errors.slice(0, 5));
 await browser.close();

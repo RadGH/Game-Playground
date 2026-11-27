@@ -222,6 +222,39 @@ same panel in the map editor (`js/client/ui/look-panel.js`).
   picked through the real Settings buttons, pictures + numbers, difference from today, shader programs built on a
   second round of switching = 0, the pick survives a reload, phone settings picture), `tests/walk.mjs` settings line.
 
+## Swing effects (owner report #138, 2026-11-26)
+
+Owner: "make even auto attacks … have more particle effects … like the Cleave ability but with a little less detail …
+indicate the swing direction and motion … different versions for different type of weapons if they have different
+animations." Every basic attack now leaves a light trail along the blade's real stroke, sparks thrown off the tip, and a
+burst on the body it hits, landing when the blade does.
+
+- **Shipped:** swords and daggers (steel-white trail, sparks off the tip, a burst on contact) and axes / maces /
+  hammers (warm trail, dust and chips). Bows: a flash at the hand as the arrow leaves, and arrows now fly as the Spell
+  Kit arrow (shaft + streak) instead of a dot. Magic weapons keep their own caster attack (it already has a launch
+  flash). Monsters: a light reddish crescent at their reach; a **special** blow (the ones with a red ground mark) gets
+  the heavy red-orange slash when its tell ends.
+- **Built but parked** (`data/swing-visuals.json` `parked`): two-handers, halberd, dagger quick-slash, spear, bare
+  hands (cross + jab clips). In the in-game check their trails drifted about 1 m off the real blade (cause not found;
+  any clip speed other than 1 broke the match too, so everything plays at normal speed). Those weapons keep the old
+  look until their row passes `swing-shots`; daggers use the sword's trail meanwhile.
+- **Follows the clip, not a fixed delay.** `tools/measure-swings.mjs` plays each kind's clip on a real hero holding a
+  sample weapon and records the grip and blade direction 60 times a second; the stroke it finds goes in the data as
+  `path` + `contact`. `render/swings.js` draws the ribbon along that path on the clip's own clock, in the body's frame,
+  so the hip twist / lunge (`render/moves.js` blade / heavy / quick / thrust / jab, timed to the same stroke) and the
+  hero's facing carry it. Re-time a clip or add one → run the tool again. The shared sword clip strikes at 0.40–0.54 s:
+  high over the right shoulder, down across the front to the left hip.
+- **Plumbing:** `actor.act('attack')` asks `actors.swingHook` (render/swings.js) for the kind's clip and speed and starts
+  the trail; a spell's swing passes `{ spell: true }` and gets none. Monster tells call it too (`a.swingTell`). The kit
+  side is `kit.pathSwing()` (avatar-3d/spellkit). No lights, pooled ribbons and particles only; layers marked
+  `quality: "high"` are skipped on Low.
+- **Checks:** `node --test prototypes/oathwild/tests/world/swings.test.mjs` (every weapon base maps to a look, every
+  trail has a measured path that runs the way its blade moves, textured, no lights, lighter than Cleave);
+  `flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/swing-shots.mjs [--phone]` (pictures per kind in
+  `test-results/oathwild-swings/`, the trail's tip against the real blade tip in the game, shader programs, draw calls).
+- **Not done:** the parked kinds above; a real spear thrust, two-handed overhead chop and bow draw need new clips;
+  monster crescents and the bow flash have no pictures checked yet.
+
 ## The rules core (`js/rules/`, pure — runs in Node, the server and the browser)
 
 | Module | What it does |

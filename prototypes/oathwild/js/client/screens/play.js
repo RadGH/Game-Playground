@@ -13,6 +13,7 @@ import { createActors } from '../render/actors.js';
 import { createFx } from '../render/fx.js';
 import { createCasterFx } from '../render/caster-fx.js';
 import { createSpellLook } from '../render/spell-look.js';
+import { createSwings } from '../render/swings.js';
 import { createMoves } from '../render/moves.js';
 import { attackPlan } from '../../rules/casters.js';
 import { createCamera } from '../play/camera.js';
@@ -86,8 +87,14 @@ export async function show(app, { enter = null } = {}) {
   const moves = createMoves(actors);
   const rowFor = (spell, who) => { try { return (who === S.meId && castRow(app.rules, app.me.char, spell)) || spellRow(app.rules, spell, { rank: 1 }); } catch { try { return spellRow(app.rules, spell, { rank: 1 }); } catch { return null; } } };
   const handsOf = id => { const b = actors.get(id)?.body?.bones; return b?.hand_l && b?.hand_r && actors.shown?.(id) !== false ? [b.hand_l, b.hand_r] : null; };
-  const look = createSpellLook({ fx, actors, moves, heightAt, rowOf: rowFor, unitOf: id => S.units.get(id), handsOf, meId: () => S.meId, shakeOn: () => app.settings.shake !== false });
-  app.look = look;
+  // basic-attack swings: the weapon kind's clip and a trail along its real stroke (render/swings.js, owner report #138)
+  const swings = fx.swingData ? createSwings({ fx, actors, moves, data: fx.swingData, unitOf: id => S.units.get(id), meId: () => S.meId }) : null;
+  if (swings) actors.swingHook = swings.hook;
+  // the kit's materials were compiled before the world's lights and fog were set: compile them again once the world is
+  // up, so the first swing or spell of a fight builds no shader (lessons rule 29; swing-shots counts them)
+  setTimeout(() => { try { if (alive) fx.kit?.warm?.(); } catch { /* decoration */ } }, 3000);
+  const look = createSpellLook({ fx, actors, moves, heightAt, rowOf: rowFor, unitOf: id => S.units.get(id), handsOf, meId: () => S.meId, shakeOn: () => app.settings.shake !== false, swings });
+  app.look = look; app.swings = swings;
   /** the hand of whoever stands where a bolt starts (the bolt is drawn from it) */
   const handNear = (x, z) => {
     let best = null, bd = 2.2;
@@ -198,6 +205,7 @@ export async function show(app, { enter = null } = {}) {
   }
   function onEvent(e) {
     const me = S.meId;
+    swings?.event(e);                    // swing looks: a special blow marked, a plain hit's sparks on the blade's moment
     switch (e.t) {
       case 'hit': {
         const p = posOf(e.to);

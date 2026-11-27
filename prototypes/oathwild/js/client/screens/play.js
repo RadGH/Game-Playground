@@ -1,6 +1,7 @@
 // The world: the 3D view of the shared world, your predicted hero, everyone else on the server's clock, the camera
 // and the crosshair, spells with their ground indicators, interaction (talk, loot, open, use, shrines, revive), the HUD
 // and the windows the server opens. Entered from the world list with the server's 'enter' message.
+import { createLagMeter } from '../lagmeter.js';
 import * as THREE from 'three';
 import { createAmbient } from '../render/ambient.js';
 import { createView } from '../render/view.js';
@@ -168,11 +169,13 @@ export async function show(app, { enter = null } = {}) {
     actors.get(e.who)?.windup(e.seconds);
     u.swungAt = u.actedAt = performance.now() / 1000 + e.seconds;       // its 'hit' event will not start a second swing
     endTell(e.who);
+    // only a SPECIAL blow shows a mark (owner report #137), and it points where the server will strike: the facing it sent
+    if (e.special === false) return;
     const t = S.units.get(e.to);
-    const dir = t ? { x: t.x - u.x, z: t.z - u.z } : { x: Math.sin(u.facing), z: Math.cos(u.facing) };
+    const dir = e.facing != null ? { x: Math.sin(e.facing), z: Math.cos(e.facing) } : t ? { x: t.x - u.x, z: t.z - u.z } : { x: Math.sin(u.facing), z: Math.cos(u.facing) };
     const l = Math.hypot(dir.x, dir.z) || 1; dir.x /= l; dir.z /= l;
     const h = e.ranged
-      ? fx.indicator('line', { at: { x: u.x, z: u.z }, dir, length: Math.min(e.reach || 20, l + 2), width: 1.2, kind: 'hostile' })
+      ? fx.indicator('line', { at: { x: u.x, z: u.z }, dir, length: e.reach || 20, width: 1.2, kind: 'hostile' })
       : fx.indicator('cone', { at: { x: u.x, z: u.z }, dir, length: e.reach || 3, angle: e.arc || 1.9, radius: e.reach || 3, kind: 'hostile' });
     tells.set(e.who, { h, until: performance.now() / 1000 + e.seconds + 0.08, dir });
   }
@@ -217,7 +220,8 @@ export async function show(app, { enter = null } = {}) {
       }
       case 'hop': cfx.hop(e); break;
       case 'rider': if (e.who === me && e.rider === 'siphon' && e.amt > 0) { const p = posOf(e.who); if (p) app.play.hud.number(p[0], p[1], p[2], `+${fmt(e.amt)} mana`, 'heal'); } break;
-      case 'miss': { const p = posOf(e.to || e.who); if (p && (e.who === me || e.to === me)) app.play.hud.number(p[0], p[1], p[2], e.dodged ? 'Dodged' : e.evade ? 'Evaded' : 'Miss', 'miss'); if (e.who && !e.to) { const u = S.units.get(e.who); if (u && performance.now() / 1000 - (u.swungAt || 0) > 0.35) { u.swungAt = u.actedAt = performance.now() / 1000; actors.get(e.who)?.act('attack'); } } if (e.who === me) app.sfx('melee.swing'); break; }
+      // owner report #136 (2026-11-26): "Miss" only when a blow went at someone; a swing at the air just swings
+      case 'miss': { const p = posOf(e.to || e.who); if (p && e.to && (e.who === me || e.to === me)) app.play.hud.number(p[0], p[1], p[2], e.dodged ? 'Dodged' : e.evade ? 'Evaded' : 'Miss', 'miss'); if (e.who && !e.to) { const u = S.units.get(e.who); if (u && performance.now() / 1000 - (u.swungAt || 0) > 0.35) { u.swungAt = u.actedAt = performance.now() / 1000; actors.get(e.who)?.act('attack'); } } if (e.who === me) app.sfx('melee.swing'); break; }
       case 'cast': {
         look.cast(e);                    // body, wind-up, release and the spell at its true shape and size
         if (e.who === me) { lastCastAt = performance.now() / 1000; app.sfx('cast.start'); }
@@ -545,6 +549,7 @@ export async function show(app, { enter = null } = {}) {
   function frame(t) {
     if (!alive) return;
     raf = requestAnimationFrame(frame);
+    lag?.begin(t);
     const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
     input.poll(dt);
     // one-shot presses are taken here (frame rate) and handed to the next step
@@ -708,7 +713,9 @@ export async function show(app, { enter = null } = {}) {
       }
     }
     app.play.hud.update(dt, { ...S, meUnit: me, cooldowns: S.cooldowns }, project);
+    lag?.mid();
     view.render();
+    lag?.end();
   }
   function syncNpcs() {
     const ws = wsLike();
@@ -743,13 +750,15 @@ export async function show(app, { enter = null } = {}) {
     return steps[0][0];
   }
   const lerpAngle = (a, b, k) => { let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
+  // the lag recorder (owner 2026-11-26: stalls on desktop) — ☰ → Send a lag report; every bug report carries its summary
+  const lag = app.lag = createLagMeter({ ...app, play: { me: () => pred?.state ?? null } }, view);
   raf = requestAnimationFrame(frame);
   if (!touchy) setTimeout(() => { if (!windowsOpen()) app.toast('Click the world to look around. Esc for the menu.', 'info', 4000); }, 600);
 
   return {
     view: 'ready',
     close() {
-      alive = false; cancelAnimationFrame(raf);
+      alive = false; cancelAnimationFrame(raf); lag?.stop();
       for (const off of offs) off();
       stopAim();
       landFx?.stop(); landFx = null;

@@ -1,0 +1,48 @@
+// The lag recorder in a real browser (owner 2026-11-26): make a hero, play ~15 s, open ☰ → Send a lag report, check
+// the window shows numbers and a graph, send it, and check the record carries frames + stalls.
+//   node prototypes/oathwild/tests/ui/lag-check.mjs [--phone] [--base http://localhost:8401]   (needs oathwild-dev)
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
+const phone = process.argv.includes('--phone');
+const base = arg('base', 'http://localhost:8401');
+const OUT = new URL('../../shots/lag/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const ctx = await browser.newContext(phone ? { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 800 } });
+const page = await ctx.newPage();
+const errors = [];
+page.on('console', m => { if (m.type() === 'error' && !/api\/(report|inbox)|Failed to load resource|rgs\.|:8600/.test(m.text())) errors.push(m.text()); });
+page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+const screen = n => page.waitForFunction(x => window.gameEye?.state().screen === x, n, { timeout: 90000 });
+const t0 = Date.now(), log = s => console.log(`${((Date.now() - t0) / 1000).toFixed(1)}s ${s}`);
+const tap = s => (phone ? page.locator(s).first().tap() : page.locator(s).first().click());
+let code = 0;
+try {
+  await page.goto(`${base}/prototypes/oathwild/`);
+  await screen('title'); log('title'); await tap('[data-act="play"]'); await screen('chars'); log('chars');
+  await tap('[data-act="new"]'); await screen('creator');
+  await page.waitForFunction(() => window.gameEye.state().view === 'ready', null, { timeout: 90000 });
+  await page.fill('#scr-creator-name-in', 'Lag' + Math.floor(Math.random() * 900));
+  await tap('[data-go="attributes"]'); await page.waitForTimeout(500); await tap('[data-act="next"]'); await screen('worlds'); log('worlds');
+  await tap('[data-act="new"]'); await page.waitForSelector('[data-make]'); await tap('[data-make]');
+  await screen('play'); log('play'); await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 90000 }); log('in world');
+  await page.waitForTimeout(15000);
+  await page.evaluate(() => window.app.openWindow('menu', { where: 'play' }));
+  await page.waitForSelector('.ow-menu [data-m="lag"]'); await tap('.ow-menu [data-m="lag"]');
+  await page.waitForSelector('.ow-lag-graph'); await page.waitForTimeout(400);
+  await page.screenshot({ path: `${OUT}${phone ? 'phone' : 'desktop'}-window.png` });
+  const r = await page.evaluate(() => { const x = window.app.lag.report(); return { bytes: JSON.stringify(x).length, frames: x.lag.frames.length, stalls: x.lag.stalls.length, summary: x.lag.summary, gpu: x.lag.gpu, sample: x.lag.stalls.slice(-3) }; });
+  console.log(JSON.stringify(r, null, 1));
+  const tiles = await page.locator('.ow-lag-tile b').allTextContents();
+  console.log('tiles', tiles);
+  if (r.frames < 200) throw new Error('too few frames recorded: ' + r.frames);
+  if (r.bytes > 190000) throw new Error('lag report too big for the report box: ' + r.bytes);
+  if (tiles.length !== 4 || tiles.some(t => !t.trim())) throw new Error('tiles missing');
+  await tap('.ow-lag [data-send]'); await page.waitForFunction(() => /sent|Saved/.test(document.querySelector('.ow-lag .ow-rep-msg')?.textContent || ''), null, { timeout: 20000 });
+  console.log('send:', await page.locator('.ow-lag .ow-rep-msg').textContent());
+  const bug = await page.evaluate(async () => (await import('/prototypes/oathwild/js/client/ui/win-report.js')).context(window.app).lag);
+  if (!bug || bug.fps == null) throw new Error('bug reports do not carry the lag summary');
+  if (errors.length) throw new Error('console errors: ' + errors.join(' | '));
+  console.log('OK');
+} catch (e) { console.error('FAIL', e.message, '| errors:', errors.join(' | ').slice(0, 1500), '| state:', JSON.stringify(await page.evaluate(() => window.gameEye?.state?.()).catch(() => null)).slice(0, 400)); code = 1; await page.screenshot({ path: `${OUT}fail.png` }).catch(() => {}); }
+await browser.close(); process.exit(code);

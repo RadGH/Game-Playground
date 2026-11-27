@@ -18,6 +18,19 @@ from the Oathwild card on the playground home page (`http://192.168.1.34:8400/`)
 | World builder | `worldbuild/` | The generator for the planned 4 × 4 km world: each step's picture, the check report, a 3D fly view. Command line: `worldbuild/tools/build.mjs`. |
 | Older map tools | `tools/map-preview.mjs`, `tools/kit-gallery.html`, `tools/tree-gallery.html`, `tools/town-preview.mjs` | Map picture, scenery kit gallery, story-tree gallery, town picture. |
 
+## Lag reports (2026-11-26)
+
+Owner: "severe stalls/lag on desktop … How can we capture that info to investigate?" The lag recorder
+(`js/client/lagmeter.js`) runs all the time in the world: the last two minutes of frame times and every stall (a frame
+of 50 ms or more) with what was going on in it — the game's own work vs drawing, new shader programs compiled, new
+models/pictures uploaded, the memory change (a big drop = a browser clean-up pause), draw calls and triangles, the spot
+on the map, the graphics setting, and on Chrome the scripts that ran long. **☰ → Send a lag report** (`ui/win-lag.js`)
+shows a frame graph + numbers and sends the whole record (kind `lag`, about 40 KB) to the report box; every bug report
+also carries the short summary. Reading them: the admin page's Reports tab, or on the droplet
+`ssh rgs` then `sudo -u postgres psql rgs -c "SELECT id, at, text, detail->'lag'->'summary' FROM playground.reports WHERE game='oathwild' AND kind='lag' ORDER BY at DESC LIMIT 5"`
+(the full stall list is `detail->'lag'->'stalls'`). Browser check: `tests/ui/lag-check.mjs [--phone]`.
+
+
 A third-person open-world fantasy RPG for 1–10 players in one shared, saved world. The heart of it is levelling:
 every level you pick a class (27 to choose from, unlimited per character), each class is a mastery tree of spells,
 ranks, modifiers, passives and training, plus attributes, talents and non-combat skills. Independent project by

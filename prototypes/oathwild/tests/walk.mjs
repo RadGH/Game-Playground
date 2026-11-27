@@ -73,6 +73,7 @@ export default {
     { name: 'play', open: async (page, ctx) => { await click(page, '[data-make]', ctx); await screen(page, 'play'); await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 90000 }); await page.waitForTimeout(6000); },
       live: true, input: ['KeyW:1500', 'wait:400'], inputPhone: stickUp },
     win('play-menu', '.ow-menu', { where: 'play' }),
+    win('lag', '.ow-lag-graph'),   // Send a lag report (lagmeter.js, owner 2026-11-26)
     // the input picks a WORN item (the walker's bag itself is empty): its card opens — a real change to judge against the
     // world swaying behind the window
     win('bag', '.win-bag .bag-slot', {}, async (page, ctx) => { await click(page, '.win-bag .bag-slot:not(.is-empty)', ctx); await page.waitForTimeout(1200); }),   // the card + tooltip fade in: let them finish before the walker's 'idle' look

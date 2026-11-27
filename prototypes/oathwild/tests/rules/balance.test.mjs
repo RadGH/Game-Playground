@@ -12,10 +12,10 @@ const KINDS = { 1: ['vale_wolf', 'road_thug', 'goblin_warrior'], 5: ['vale_wolf'
 const median = a => { const s = [...a].sort((x, y) => x - y); return s[Math.floor((s.length - 1) / 2)]; };
 // the hero the sim assumes: plain kit at the start, magic finds by level 5; rolls out of half the tells
 const hero = (cls, lvl) => buildCharacter(rules, PLANS[cls].slice(0, lvl), { seed: 3, gearLevel: lvl > 1 ? lvl : null, gearRarity: lvl >= 5 ? 'magic' : 'normal' });
-function fights(lvl, n, opts = {}) {
+function fights(lvl, n, opts = {}, foeUp = 0) {
   const out = [];
   for (const cls of BASE) for (const id of KINDS[lvl]) {
-    const r = runFight(rules, [hero(cls, lvl)], Array.from({ length: n }, () => ({ id, level: lvl })), { seed: 11, maxSeconds: 90, dodge: true, dodgeSkill: 0.5, ...opts });
+    const r = runFight(rules, [hero(cls, lvl)], Array.from({ length: n }, () => ({ id, level: lvl + foeUp })), { seed: 11, maxSeconds: 90, dodge: true, dodgeSkill: 0.5, ...opts });
     out.push({ cls, id, won: r.won, left: r.won ? r.players[0].hp / r.players[0].maxHp : 0, fight: r.fight });
   }
   return out;
@@ -30,8 +30,11 @@ for (const lvl of [1, 5, 10]) {
   });
 }
 
-test('level 1: three same-level monsters at once are dangerous (a real chance to lose, or most of your health gone)', () => {
-  const f = fights(1, 3);
+// Owner 2026-11-26: a new hero died to ONE level-2 boar, so level 1-4 monsters are gentler (combat.json
+// monsterScale.newHero). The expert bot now walks through three level-1 monsters; what roams by the village is level
+// 1-2, so "three is dangerous" is held against three level-2 monsters, the pack a fresh hero can actually pull.
+test('level 1: three monsters from the village band (level 2) at once are dangerous (a real chance to lose, or most of your health gone)', () => {
+  const f = fights(1, 3, {}, 1);
   const lost = f.filter(x => !x.won).length;
   const left = median(f.map(x => x.left));
   assert.ok(lost >= 2 || left <= 0.5, `lost ${lost} of ${f.length}, median health left ${left.toFixed(2)}`);

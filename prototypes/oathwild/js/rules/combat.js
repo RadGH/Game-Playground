@@ -143,9 +143,12 @@ export function spawnMonster(world, monsterId, level, at, { rank = 'normal', cam
     threat: side === 'monsters' ? new Map() : undefined,
   });
   const MS = CF(rules).monsterScale;
-  u.maxHp = u.hp = Math.round(u.hp * bossK * (side === 'monsters' ? MS.hp : power));
+  // the first levels are gentler for a new hero (combat.json monsterScale.newHero, owner 2026-11-26)
+  const NH = MS.newHero, li = Math.max(0, Math.round(level) - 1);
+  const nhHp = side === 'monsters' && NH?.hp && li < NH.hp.length ? NH.hp[li] : 1, nhDmg = side === 'monsters' && NH?.dmg && li < NH.dmg.length ? NH.dmg[li] : 1;
+  u.maxHp = u.hp = Math.round(u.hp * bossK * nhHp * (side === 'monsters' ? MS.hp : power));
   if (side !== 'monsters') u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * power)));
-  else u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * MS.dmg * (rank === 'boss' ? (MS.bossDmg ?? 1) : 1))));
+  else u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * nhDmg * MS.dmg * (rank === 'boss' ? (MS.bossDmg ?? 1) : 1))));
   u.aggroRange = def.aggroRange ?? CF(rules).monsters.noticeDefault;
   // temperament (owner 2026-11-25, "where are all the wild life?"): hostile hunts you; defensive never starts a fight
   // but answers a blow (cattle, boars); skittish never fights and runs from a hero who comes close (deer, raccoons)
@@ -1121,11 +1124,16 @@ export function windupOf(rules, m) {
   return m.ranged ? (C.windupRanged ?? C.windup ?? 0.55) : (C.windup ?? 0.55);
 }
 function startWindup(world, m, target) {
-  const C = CF(world.rules).monsters;
-  const secs = windupOf(world.rules, m);
-  m.windup = { target: target.id, until: world.t + secs, started: world.t };
+  const C = CF(world.rules).monsters, SP = C.special;
+  // plain blow or special (owner report #137): every `every`-th blow is a special — the only one with a mark on the ground
+  m.blows = (m.blows || 0) + 1;
+  const every = m.rank === 'boss' ? (SP?.bossEvery ?? 2) : (SP?.every ?? 3);
+  const special = !SP || m.blows % every === 0;
+  const secs = special ? Math.max(windupOf(world.rules, m), SP?.windup ?? 0) : (SP.plainWindup ?? 0.3);
+  m.windup = { target: target.id, until: world.t + secs, started: world.t, special };
   m.facing = Math.atan2(target.x - m.x, target.z - m.z);
-  emit(world, { t: 'windup', who: m.id, to: target.id, seconds: round2(secs), ranged: !!m.ranged, reach: round2(m.ranged ? m.ranged.range : (m.reach || 2.2) + (C.windupReachSlack ?? 0.6)), arc: round2((C.windupArcDegrees ?? 110) * Math.PI / 180) });
+  const reach = m.ranged ? m.ranged.range : (m.reach || 2.2) + (C.windupReachSlack ?? 0.6) + (special ? SP?.reachBonus ?? 0 : 0);
+  emit(world, { t: 'windup', who: m.id, to: target.id, seconds: round2(secs), ranged: !!m.ranged, special, reach: round2(reach), arc: round2((C.windupArcDegrees ?? 110) * Math.PI / 180), facing: round2(m.facing) });
 }
 function stepWindup(world, m, ctl, dt) {
   const rules = world.rules;
@@ -1145,20 +1153,22 @@ function stepWindup(world, m, ctl, dt) {
   m.swingAt = world.t + Math.max(C.recoverMin ?? 0.35, (m.attackEvery || 1.5) - windupOf(rules, m));
   if (!target || !target.alive || target.downed) { emit(world, { t: 'windupEnd', who: m.id, cancelled: true }); return; }
   const applies = m.onHit ? m.onHit.map(id => ({ id, over: {} })) : [];
+  const SP = C.special, special = !!w.special, mult = SP ? (special ? SP.damage ?? 1 : SP.plainDamage ?? 1) : 1;
   const fx = Math.sin(m.facing), fz = Math.cos(m.facing);
   if (m.ranged) {
     // the shot leaves where it faces now: a hero who rolled aside since the tell began is not where it flies
     const aim = norm2(target.x - m.x, target.z - m.z);
-    const k = aim.x * fx + aim.z * fz > Math.cos((C.windupArcDegrees ?? 110) * Math.PI / 360) ? aim : { x: fx, z: fz };
-    world.projectiles.push({ id: newId(world, 'b'), owner: m.id, x: m.x, z: m.z, dx: k.x, dz: k.z, speed: CF(rules).projectile.arrow * 0.6, left: m.ranged.range + 2, row: { mult: 1, element: m.ranged.element || 'physical', ranged: true, applies }, ctx: { basic: true }, pierce: 0, hit: new Set(), bounces: 0, keep: 1 });
+    // a special shot flies down the line its mark showed (#137); a plain one at the hero, if still in front (it can be side-stepped in flight)
+    const k = !special && aim.x * fx + aim.z * fz > Math.cos((C.windupArcDegrees ?? 110) * Math.PI / 360) ? aim : { x: fx, z: fz };
+    world.projectiles.push({ id: newId(world, 'b'), owner: m.id, x: m.x, z: m.z, dx: k.x, dz: k.z, speed: CF(rules).projectile.arrow * 0.6, left: m.ranged.range + 2, row: { mult, element: m.ranged.element || 'physical', ranged: true, applies }, ctx: { basic: true }, pierce: 0, hit: new Set(), bounces: 0, keep: 1 });
     emit(world, { t: 'projectile', who: m.id, to: target.id });
     return;
   }
   // the blow lands on whoever is still in front of it and within reach (+ a little slack)
   const dx = target.x - m.x, dz = target.z - m.z, d = Math.hypot(dx, dz);
-  const inReach = d <= (m.reach || 2.2) + bodyR(target) + (C.windupReachSlack ?? 0.6);
+  const inReach = d <= (m.reach || 2.2) + bodyR(target) + (C.windupReachSlack ?? 0.6) + (special ? SP?.reachBonus ?? 0 : 0);
   const inArc = d < 0.8 || (dx * fx + dz * fz) / d >= Math.cos((C.windupArcDegrees ?? 110) * Math.PI / 360);
-  if (inReach && inArc) hit(world, m, target, { mult: 1, element: 'physical', applies }, { basic: true });
+  if (inReach && inArc) hit(world, m, target, { mult, element: 'physical', applies }, { basic: true, special });
   else emit(world, { t: 'miss', who: m.id, to: target.id, dodged: true, whiff: true });
 }
 

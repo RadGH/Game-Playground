@@ -98,7 +98,8 @@ export function botInput(world, u, { basic = false, dodge = false, dodgeSkill = 
     // a wind-up aimed at me that lands within the next 0.2 s: roll sideways and a little back
     // dodgeSkill: the share of tells this player reacts to (a hash of the tell, so the world's dice are untouched)
     const sees = m => dodgeSkill >= 1 || ((Math.imul(Math.round(m.windup.started * 20) + 7, 2654435761) ^ m.id.length * 977) >>> 0) % 1000 < dodgeSkill * 1000;
-    const w = foes.find(m => m.windup && m.windup.target === u.id && m.windup.until - world.t < 0.2 && dist(m, u) < (m.ranged ? 99 : (m.reach || 2.2) + 1.5) && sees(m));
+    // only a SPECIAL blow shows a mark (owner report #137); a plain blow is too quick to react to, so the bot never rolls from it
+    const w = foes.find(m => m.windup && m.windup.special !== false && m.windup.target === u.id && m.windup.until - world.t < 0.2 && dist(m, u) < (m.ranged ? 99 : (m.reach || 2.2) + 1.5) && sees(m));
     if (w) { const ax = (u.x - w.x) / (dist(u, w) || 1), az = (u.z - w.z) / (dist(u, w) || 1); input.move = { x: az * 0.8 + ax * 0.6, z: -ax * 0.8 + az * 0.6 }; input.dodge = true; return input; }
   }
   if (basic) return input;

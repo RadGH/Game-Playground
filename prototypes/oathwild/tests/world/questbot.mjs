@@ -96,7 +96,9 @@ export function runCampaign(rules, W, { plans, seed = 11, maxFights = 400, log =
   function clearCamp(campId) {
     const foes = campFoes(campId);
     const adds = foes.filter(f => f.rank !== 'boss'), bosses = foes.filter(f => f.rank === 'boss');
-    const size = chars.length >= 3 ? 4 : 2;
+    // a solo hero takes a camp's guards one at a time, as the camps are laid out for (regions.json `_spawns`; owner
+    // 2026-11-26 rebuild: encounters of 1-2); a pair pulls two, a group of three or more pulls four
+    const size = chars.length >= 3 ? 4 : chars.length === 2 ? 2 : 1;
     for (let i = 0; i < adds.length; i += size) if (!retry(() => pull(adds.slice(i, i + size), { camp: campId }), adds[i].level)) return false;
     for (const b of bosses) if (!retry(() => pull([b], { camp: campId }), b.level)) return false;
     return true;

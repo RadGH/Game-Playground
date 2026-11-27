@@ -112,9 +112,14 @@ export function open(app, opts = {}) {
           L.el.style.visibility = '';
           // a label at the map's edge (a road out of the region) slides back inside the view instead of running off it
           L.el.style.marginLeft = '';
+          // a pin outside the view takes its label with it; a label that only overflows slides back in (labels are
+          // scaled against the zoom, so the shift is in their own unscaled pixels)
+          const pin = L.el.parentElement.querySelector('.ow-map-pin')?.getBoundingClientRect();
+          if (pin && (pin.right < edge.left || pin.left > edge.right || pin.bottom < edge.top || pin.top > edge.bottom)) { L.el.style.visibility = 'hidden'; continue; }
           let r = L.el.getBoundingClientRect();
           const push = r.right > edge.right - 4 ? edge.right - 4 - r.right : r.left < edge.left + 4 ? edge.left + 4 - r.left : 0;
-          if (push) { L.el.style.marginLeft = `${Math.round(push)}px`; r = L.el.getBoundingClientRect(); }
+          if (push) { const k = r.width / Math.max(1, L.el.offsetWidth); L.el.style.marginLeft = `${Math.round(push / (k || 1))}px`; r = L.el.getBoundingClientRect(); }
+          if (r.right > edge.right || r.left < edge.left) { L.el.style.visibility = 'hidden'; continue; }
           const hit = shown.some(o => r.left < o.right + 4 && r.right > o.left - 4 && r.top < o.bottom + 2 && r.bottom > o.top - 2);
           if (hit) L.el.style.visibility = 'hidden'; else shown.push(r);
         }

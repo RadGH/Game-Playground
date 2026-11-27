@@ -86,8 +86,10 @@ async function pick(id) {
 
 await enter();
 // the page with no Look setting at all = today's picture
+// let the world finish streaming in first (trees, grass and crops arrive over the first seconds and darken the picture)
+await page.waitForTimeout(8000);
 await page.evaluate(() => { delete window.app.settings.look; window.app.lookStyle.set(undefined); });
-await settle();
+await settle(); await settle();
 const base = await grab();
 console.log('no setting'.padEnd(11), JSON.stringify(numbers(base)));
 const res = {};

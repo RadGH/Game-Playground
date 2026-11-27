@@ -36,13 +36,15 @@ try {
   if (groups.length !== 1 || !/camera/i.test(groups[0])) throw new Error('the camera tuner should show only the Camera group: ' + groups);
   await page.screenshot({ path: `${OUT}${phone ? 'phone' : 'desktop'}-tuner.png` });
   const camAt = () => page.evaluate(() => { const c = window.app.view.camera, d = new window.app.view.camera.position.constructor(); c.getWorldDirection(d); return { x: c.position.x, y: c.position.y, z: c.position.z, dy: d.y }; });
-  const setKnob = async (label, v) => { const row = page.locator('.tune-root:not([hidden]) .tune-row', { hasText: label }).first(); await row.locator('input').evaluate((el, val) => { el.value = val; el.dispatchEvent(new Event('input', { bubbles: true })); }, String(v)); };
+  // wait until the camera has really redrawn (the software test browser can take ~1 s a frame)
+const settle = async prev => { for (let i = 0; i < 20; i++) { await page.waitForTimeout(400); const n = await camAt(); if (Math.abs(n.dy - prev.dy) > 0.004 || Math.hypot(n.x - prev.x, n.z - prev.z) > 0.05) { await page.waitForTimeout(1200); return camAt(); } } return camAt(); };
+const setKnob = async (label, v) => { const row = page.locator('.tune-root:not([hidden]) .tune-row', { hasText: label }).first(); await row.locator('input').evaluate((el, val) => { el.value = val; el.dispatchEvent(new Event('input', { bubbles: true })); }, String(v)); };
   await page.evaluate(() => window.app.play?.cam?.setPitch?.(0.5));
   const a = await camAt();
-  await setKnob('Over-the-shoulder offset', 1.8); await page.waitForTimeout(700);
-  const b = await camAt();
-  await setKnob('Look-ahead', 3); await page.waitForTimeout(700);
-  const c = await camAt();
+  await setKnob('Over-the-shoulder offset', 1.8);
+  const b = await settle(a);
+  await setKnob('Look-ahead', 3);
+  const c = await settle(b);
   console.log('side moved', Math.hypot(b.x - a.x, b.z - a.z).toFixed(2), 'm; look-ahead tilt', a.dy.toFixed(3), '->', c.dy.toFixed(3));
   if (Math.hypot(b.x - a.x, b.z - a.z) < 0.5) throw new Error('the side offset did not move the camera');
   if (Math.abs(c.dy - b.dy) < 0.01) throw new Error('look-ahead did not change where the camera aims');

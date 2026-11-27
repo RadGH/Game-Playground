@@ -69,7 +69,7 @@ test('XP: a level needs its XP, the cap is 10, kills share fairly', () => {
   assert.match(levelRefusal(rules, ch, 'rogue'), /as high as anyone can go/);
   const solo = killXp(rules, { monsterXp: 20, monsterLevel: 5, playerLevel: 5, helpers: 1 });
   const duo = killXp(rules, { monsterXp: 20, monsterLevel: 5, playerLevel: 5, helpers: 2 });
-  assert.ok(duo < solo && duo * 2 > solo, 'a group levels a little faster in total');
+  assert.equal(duo, solo, 'a group: every helper gets the full XP (owner 2026-11-27)');
   assert.equal(killXp(rules, { monsterXp: 20, monsterLevel: 1, playerLevel: 9 }), 0, 'grey monsters give nothing');
   assert.ok(killXp(rules, { monsterXp: 20, monsterLevel: 7, playerLevel: 5 }) > solo);
 });
@@ -113,4 +113,19 @@ test('respec at a shrine: points are cheaper than classes and attributes; both r
   levelUp(rules, ch, { cls: 'rogue' });
   assert.ok(ch.skills.sneak.v > sneakBefore, 'a new class gives its head start');
   assert.ok(classDef(rules, 'warrior'));
+});
+
+// owner 2026-11-27: XP like WoW but our own — 5+ levels below = nothing, 3+ above = capped at +25%, low levels get more,
+// and a party is forgiving (every helper gets the full kill XP; a high friend may boost a low one)
+test('kill XP by level gap: grey 5 below, falling below, +25% cap from 3 above; low levels boosted; parties share nothing', async () => {
+  const { killXp, levelGapFactor } = await import('../../js/rules/levels.js');
+  assert.equal(levelGapFactor(rules, -5), 0);
+  assert.equal(levelGapFactor(rules, -9), 0);
+  assert.ok(levelGapFactor(rules, -4) > 0 && levelGapFactor(rules, -4) < levelGapFactor(rules, -1) && levelGapFactor(rules, -1) < 1);
+  assert.equal(levelGapFactor(rules, 0), 1);
+  assert.ok(Math.abs(levelGapFactor(rules, 3) - 1.25) < 0.01 && levelGapFactor(rules, 8) === 1.25, 'capped at +25%');
+  const at = (pl, ml, helpers = 1) => killXp(rules, { monsterXp: 100, monsterLevel: ml, playerLevel: pl, helpers });
+  assert.ok(at(1, 1) > at(8, 8), 'a level-1 hero gets more for a same-level kill than a level-8 one');
+  assert.equal(at(3, 3, 3), at(3, 3, 1), 'three helpers: each gets the full XP');
+  assert.equal(at(2, 9, 2), Math.round(at(2, 2) * 1.25), 'a low hero carried by a high friend: +25%, no penalty');
 });

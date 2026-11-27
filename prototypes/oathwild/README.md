@@ -1,22 +1,9 @@
 # Oathwild
 
-**Status:** arena mode 2026-11-26 (README "Arena": New arena on the world list, five-wave brackets 1-2 … 9-10, reward chests, ten made-up champions to a Grand Champion; not live yet — the coordinator publishes). Before that: map editor + effect zones + live edits from Claude 2026-11-26 (README "Map editor"; the stone bridges' decks raised so their arches clear the water, the Troll Bridge lengthened). Before that: combat + class rebuild 2026-11-26 (owner feedback after his first phone play — brainstorm + every point: `docs/BRAINSTORM-2026-11-26.md`): 22 class trees rebuilt to his rules (no paths, one rank per icon, rank II/III as own nodes, one training per weapon/armour kind, big passives, few heals; source `tools/trees/`, check `tests/rules/trees.test.mjs`), abilities are areas with knock-back/knock-down, leap + charge, the exploding Fireball, no plain wands, monster wind-up tells + longer dodge, packs of 1-2, 1v1/1v3 balance sim (`tools/sim-fights.mjs`), spell visuals ×3 with an animation on every key press (`docs/CASE-PALADIN.md`), every tree textured and lifted above the camera, Use button gone, no tooltip on window open. Earlier: town round 2026-11-25, round 1.
+**Status:** 2026-11-26 evening round, published together: arena mode (README "Arena"), weather + storms and the Look setting ("Weather", "Look setting"), swing trails for swords/daggers/axes/maces + arrows + monster blows ("Swing effects"; two-handers, spears, halberd, fists parked), a fairer start (levels 1-4 gentler, more starting health), owner reports #136-138 (Miss only on a real attempt; plain vs SPECIAL monster blows, the blow lands where its mark shows), the camera tuner (☰ → Tune camera) and lag reports (☰ → Send a lag report), houses from the House Kit with painted textures, trees from the Tree Kit bending in one wind, the map editor (dev only) with effect zones, raised stone bridges. Plans: `docs/BRAINSTORM-2026-11-26-world.md`, `docs/BRAINSTORM-2026-11-27-arena-camera.md`. Focus from now on (owner): camera, combat, levelling. Earlier: combat + class rebuild 2026-11-26, town round 2026-11-25, round 1.
 **Play:** https://games.radgh.com/oathwild/ · LAN dev http://192.168.1.34:8401/prototypes/oathwild/ (start the world server first: `tools/game-servers.sh start oathwild-dev`; https for controllers: https://192.168.1.34:8441/prototypes/oathwild/). Stable 8400/8442 pairs with the `oathwild` unit (8660/8662) after publish-stable.
-**Next:** the owner tries the map editor (desktop; phone for notes) and pins notes for Claude; then the owner plays the rebuilt combat on his iPhone (frame rate with the ×3 spell effects is unmeasured on a real phone: ~170 draw calls with ten casters); balance gaps the sim still shows — from level 5 up a lone monster barely hurts area-heavy classes, Mage loses ~15% of level-10 matchups by running out the clock, Rogue/Bard weak against three; polish the 14 unlockable classes the way the base 8 were (owner: base 8 first); ~40 flat-colour scenery models still to texture (lessons rule 77 list may only shrink); new hand-made clips (two-handed overhead, bow draw) to replace the code-built moves; the three dead-tree props' server colliders are still kit-sized. (tried and reverted 2026-11-24: compiling every world material on load — where the browser cannot compile in the background it froze the first seconds in the world, worse than the stalls it meant to remove) investigate prediction on very slow frames (2026-11-24: in the software test browser, at a few frames a second, the client sends ~1/3 of its 20 Hz steps and its predicted position overshoots the server by up to 30 m after the key is released, then snaps — fine at real frame rates, but a slow phone could feel it); a person plays it (check the new look on a real phone: Low 139-159 draw calls / ~400k triangles measured; software frame time ~60% above the old flat world); instance the fal building/prop models (≈490 single meshes on Medium); tune the Look group with `?tune`; item pictures drawn from the worn models (rule 20); buff/debuff visuals on bodies; real horse/boss models as the art budget allows.
+**Next:** the owner tunes the camera (☰ → Tune camera → Send to Claude) and sends a lag report when it stutters — Claude applies the camera numbers as defaults and fixes the stalls the report names; the parked swing trails (two-handed, spear, halberd, fists: trails drifted ~1 m after a weapon change in the test — find out whether it's the test or real); a new-player bot in the sim so balance is judged against a person; Rogue/Bard weak against three and in champion bouts, Mage/Rogue run out the clock at level 10; arena stone reads as brickwork, the crowd is simple; one shader still built mid-fight on the first mace hit (rule 29); real-phone frame rate with weather + Look + ×3 spell effects; the world builder's 4 km map is ready when the owner wants a bigger world (worldbuild README "Adopting it in Oathwild").
 **Parked:** Smithing / Alchemy benches and the Tinker class (later round); Chronomancer, Oracle, Dragon Knight, Starcaller; charm/turn spells; Farhold's resource / afterimage / "consumes" spell rules; playing offline without the world server; chat box (the server relays chat, no UI yet); **placeholder art to replace later: `docs/PLACEHOLDERS.md`** (props, 8 monsters, horse, items — about $23 of models when there is budget).
-
-## Tools for building the world (2026-11-26 round)
-
-All on the VM (dev copy, port 8401 — `http://192.168.1.34:8401/…`); stable copies on 8400 after publish. Also linked
-from the Oathwild card on the playground home page (`http://192.168.1.34:8400/`).
-
-| Tool | Where | What it's for |
-|---|---|---|
-| Map editor | `prototypes/oathwild/editor/` | Fly over the real world; place/move trees, fix bridges, roads, rivers, ground; effect zones and region looks; weather preview; note pins. Live with Claude (`tools/map-edit.mjs`). Needs the dev world server: `tools/game-servers.sh start oathwild-dev`. |
-| House kit | `housekit/` | Every house style, piece and decoration Oathwild's towns use, with all settings; the game draws from the same files. |
-| Tree kit | `treekit/` | Trees built from parts, species gallery, forest in the wind; live with Claude (`treekit/tools/tree-edit.mjs`). |
-| World builder | `worldbuild/` | The generator for the planned 4 × 4 km world: each step's picture, the check report, a 3D fly view. Command line: `worldbuild/tools/build.mjs`. |
-| Older map tools | `tools/map-preview.mjs`, `tools/kit-gallery.html`, `tools/tree-gallery.html`, `tools/town-preview.mjs` | Map picture, scenery kit gallery, story-tree gallery, town picture. |
 
 ## Arena (2026-11-26 — owner: "a new hosting option for waves mode … a massive arena … other heroes … somewhat like oblivion")
 
@@ -66,6 +53,18 @@ also carries the short summary. Reading them: the admin page's Reports tab, or o
 `ssh rgs` then `sudo -u postgres psql rgs -c "SELECT id, at, text, detail->'lag'->'summary' FROM playground.reports WHERE game='oathwild' AND kind='lag' ORDER BY at DESC LIMIT 5"`
 (the full stall list is `detail->'lag'->'stalls'`). Browser check: `tests/ui/lag-check.mjs [--phone]`.
 
+## Tools for building the world (2026-11-26 round)
+
+All on the VM (dev copy, port 8401 — `http://192.168.1.34:8401/…`); stable copies on 8400 after publish. Also linked
+from the Oathwild card on the playground home page (`http://192.168.1.34:8400/`).
+
+| Tool | Where | What it's for |
+|---|---|---|
+| Map editor | `prototypes/oathwild/editor/` | Fly over the real world; place/move trees, fix bridges, roads, rivers, ground; effect zones and region looks; weather preview; note pins. Live with Claude (`tools/map-edit.mjs`). Needs the dev world server: `tools/game-servers.sh start oathwild-dev`. |
+| House kit | `housekit/` | Every house style, piece and decoration Oathwild's towns use, with all settings; the game draws from the same files. |
+| Tree kit | `treekit/` | Trees built from parts, species gallery, forest in the wind; live with Claude (`treekit/tools/tree-edit.mjs`). |
+| World builder | `worldbuild/` | The generator for the planned 4 × 4 km world: each step's picture, the check report, a 3D fly view. Command line: `worldbuild/tools/build.mjs`. |
+| Older map tools | `tools/map-preview.mjs`, `tools/kit-gallery.html`, `tools/tree-gallery.html`, `tools/town-preview.mjs` | Map picture, scenery kit gallery, story-tree gallery, town picture. |
 
 A third-person open-world fantasy RPG for 1–10 players in one shared, saved world. The heart of it is levelling:
 every level you pick a class (27 to choose from, unlimited per character), each class is a mastery tree of spells,

@@ -782,7 +782,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   function speedOf(u) { return R2(walkSpeedOf(world, u)); }
   function sendWorld(P) {
     P.send(JSON.stringify({
-      t: 'wstate', flags: ws.flags, my: ws.playerFlags[P.char.id] || [], quests: ws.quests, shrines: ws.shrines, found: ws.found, camps: ws.camps,
+      t: 'wstate', far: farShrines(), flags: ws.flags, my: ws.playerFlags[P.char.id] || [], quests: ws.quests, shrines: ws.shrines, found: ws.found, camps: ws.camps,
       players: [...players.values()].map(Q => ({ id: Q.unitId, name: Q.char.name, level: Q.char.level, cls: Q.char.classOrder })), time: R2(ws.time),
       esc: escorts(book, ws).map(e => ({ npc: e.npc, at: e.at })),
       wx: weatherWire(ws.weather), wxs: ws.seed >>> 0,                    // the weather per region + the seed lightning is timed by
@@ -803,6 +803,12 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   function saveRecord() { return { meta: { ...meta, updated: new Date().toISOString(), players: [...new Set([...(meta.players || []), ...[...players.values()].map(P => P.key)])] }, state: toJSON(ws) }; }
   function save() { persist({ world: saveRecord(), chars: [...players.values()].map(P => ({ key: P.key, char: P.char })) }); }
 
+  /** Found shrines standing in the world's OTHER regions (the shrine window lists them with their region; travel goes there). */
+  function farShrines() {
+    const out = [];
+    for (const id of ws.shrines) { const f = shrineInfo(id); if (f && (f.region || null) !== (region || null)) out.push({ id, name: f.name, regionName: f.regionName }); }
+    return out;
+  }
   function listing() { return { code: meta.code, name: meta.name, public: !!meta.public, players: players.size, seats: MAX_PLAYERS, names: [...players.values()].map(P => P.char.name), quests: Object.values(ws.quests).filter(q => q.done).length, kind: meta.kind || 'world', ...(arena ? { arena: arena.listing() } : {}) }; }
 
   if (meta.kind === 'arena' && W.arena) {

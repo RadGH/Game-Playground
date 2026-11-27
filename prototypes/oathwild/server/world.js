@@ -32,17 +32,24 @@ import { STEP, MAX_PLAYERS, VIEW_METRES, EVENT_METRES, UF, unpackButtons } from 
 import { normWeather, stepWeather, forceWeather, releaseWeather, weatherWire, WEATHER_CHOICES } from '../js/world/weather.js';
 import { createArenaMode } from './arena.js';
 import { titleOf } from '../js/rules/arena.js';
+import { arrivalAt } from '../js/world/regions/index.js';
 
 const R2 = v => Math.round(v * 100) / 100;
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const TALK_METRES = 7, LOOT_METRES = 6, AREA_LOOT = 10, USE_METRES = 5, SHRINE_METRES = 10, FIND_METRES = 30;
 const ZONE_RESPAWN_S = 90, CAMP_CLEAR_METRES = 45, SPAWN_SAFE_METRES = 35;
 
-export function createWorldRoom({ rules, W, ground, meta, state = null, log = () => {}, persist = () => {}, seed = 1, dev = false }) {
+// Regions (owner 2026-11-27; docs/BRAINSTORM-2026-11-27-regions.md §1): a hosted world runs one room per region (server/
+// hub.js). `region` = this room's region id; `share` = the world-wide parts of the world state every region room of
+// the world holds by reference (quests, story flags, found shrines and places); `points` = this region's travel points
+// (js/world/regions/index.js pointsIn); `transfer(key, { region, arrive, shrine })` = the hub moves a player to another
+// region's room (travel point or a shrine in another region).
+export function createWorldRoom({ rules, W, ground, meta, state = null, log = () => {}, persist = () => {}, seed = 1, dev = false, region = null, share = null, points = [], transfer = null, shrineInfo = () => null }) {
   const { book, terrain: T, data } = W;
   const placements = data.placements;
   const ws = state ? fromJSON(state) : createWorldState({ id: meta.code, name: meta.name, seed });
   ws.found = Array.isArray(ws.found) ? ws.found : [];
+  if (share) for (const k of Object.keys(share)) ws[k] = share[k];     // the world-wide parts, by reference
   ws.at = ws.at && typeof ws.at === 'object' ? ws.at : {};               // where each character last stood in this world
   // the weather, per region (js/world/weather.js): saved with the world, sent in the world state, the same for everyone
   ws.weather = normWeather(ws.weather, { seed: ws.seed, regions: T.regionIds || Object.keys(data.map.regions || {}) });
@@ -56,8 +63,10 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   const rng = makeRng((ws.seed ^ 0x5bd1) >>> 0);
   let tick = 0, wsDirty = true, saveAt = 0;
   const stats = { steps: 0, stepMs: 0, maxStepMs: 0, bytesOut: 0 };
-  const spawnAt = ground.standAt(data.map.spawn.at[0], data.map.spawn.at[1]);
-  if (!ws.shrines.length) discoverShrine(ws, data.map.spawn.shrine);
+  const firstIn = points.find(p => p.to) || points[0];
+  const spawnXZ = data.map.spawn?.at || (firstIn ? arrivalAt(firstIn) : [0, 0]);
+  const spawnAt = ground.standAt(spawnXZ[0], spawnXZ[1]);
+  if (data.map.spawn?.shrine && !ws.shrines.includes(data.map.spawn.shrine) && !region) discoverShrine(ws, data.map.spawn.shrine);
 
   // ------------------------------------------------------------------ monsters
   function heroesIn(region) { let n = 0; for (const P of players.values()) { const u = unitOf(P); if (u && T.regionAt(u.x, u.z) === region) n++; } return Math.max(1, n); }
@@ -98,7 +107,11 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
 
   // ------------------------------------------------------------------ players
   const unitOf = P => (P?.unitId ? world.units.get(P.unitId) : null);
-  function startPoint(char) {
+  function startPoint(char, arrive = null) {
+    const gate = arrive && points.find(p => p.id === arrive);
+    if (gate) { const a = arrivalAt(gate); return ground.standAt(a[0], a[1]); }
+    const viaShrine = arrive && shrinePos(arrive);
+    if (viaShrine) return viaShrine;
     const saved = ws.at[char.id];
     if (saved && T.walkable(saved[0], saved[1])) return ground.standAt(saved[0], saved[1]);
     const sh = shrinePos(homeShrine(ws, char.id));
@@ -111,7 +124,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     const p = ground.standAt(s.at[0] + Math.sin(s.facing || 0) * 3.5, s.at[1] + Math.cos(s.facing || 0) * 3.5);
     return p;
   }
-  function join({ key, char, send, name = null }) {
+  function join({ key, char, send, name = null, arrive = null }) {
     const old = players.get(key);
     if (old) { old.send = send; old.away = 0; sendEnter(old); return old; }
     if (players.size >= MAX_PLAYERS) return { error: 'This world is full (10 players).' };
@@ -120,7 +133,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     for (const it of [...Object.values(char.gear || {}), ...(char.bag || [])]) finishCaster(rules, it);
     // a hero saved on the old ranked trees (before 2026-11-26) moves onto the new ones: unknown nodes go, points back
     cleanNodes(rules, char);
-    const at = startPoint(char);
+    const at = startPoint(char, arrive);
+    char.where = { code: meta.code, region: region || null };
     const shrine = shrinePos(homeShrine(ws, char.id)) || spawnAt;
     const u = addPlayer(world, char, { at: [at.x, at.z], shrine: [shrine.x, shrine.z] });
     u.safeUntil = world.t + 4;                       // arriving: a short grace (lessons rule 39)
@@ -136,10 +150,10 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   function sendEnter(P) {
     P.seen.clear();
     P.meDirty = true;
-    P.send(JSON.stringify({ t: 'enter', world: { code: meta.code, name: meta.name, public: !!meta.public, kind: meta.kind || 'world' }, you: P.unitId, char: P.char, wt: world.t, step: STEP }));
+    P.send(JSON.stringify({ t: 'enter', world: { code: meta.code, name: meta.name, public: !!meta.public, kind: meta.kind || 'world', place: meta.kind === 'arena' ? 'arena' : (region || 'world'), region: region || null }, points: points.map(p => ({ id: p.id, at: p.at, radius: p.radius || 7, facing: p.facing || 0, label: p.label || 'Travel', toName: p.toName || null, toLevels: p.toLevels || null })), you: P.unitId, char: P.char, wt: world.t, step: STEP }));
     sendWorld(P);
   }
-  function leave(key, { quiet = false } = {}) {
+  function leave(key, { quiet = false, text = null } = {}) {
     const P = players.get(key);
     if (!P) return;
     const u = unitOf(P);
@@ -148,7 +162,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     removePlayer(world, P.unitId);
     players.delete(key);
     persist({ world: saveRecord(), chars: [{ key, char: P.char }] });
-    if (!quiet) broadcast({ t: 'say', text: `${P.char.name} has left the world.`, kind: 'join' });
+    if (!quiet || text) broadcast({ t: 'say', text: text || `${P.char.name} has left the world.`, kind: 'join' });
     log('world.leave', { code: meta.code, key, players: players.size });
   }
   /** A dropped connection keeps the hero in the world for AWAY_MS (the hub calls leave() after). */
@@ -434,11 +448,25 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         say(P, kind === 'full' ? `Everything was reset for ${r.price} gold. Choose your classes again as you level.` : `Your points were given back for ${r.price} gold.`, 'good');
         changed(P); return;
       }
+      case 'goto': {
+        // a travel point (a road out, a crypt door): to its other side, in another region
+        const p = points.find(x => x.id === m.id);
+        if (!p || !p.to || !u) return err(P, 'There is no way through here.');
+        if (Math.hypot(u.x - p.at[0], u.z - p.at[1]) > (p.radius || 7) + 2) return err(P, `Walk up to ${p.label} first.`);
+        if (u.downed) return err(P, 'Not while you are down.');
+        if (world.t - (u.lastFight ?? -999) < 6) return err(P, 'Not while fighting.');
+        if (!transfer || !p.toRegion) return err(P, 'That way is not open yet.');
+        transfer(P.key, { region: p.toRegion, arrive: p.to });
+        return;
+      }
       case 'travel': {
-        const to = shrinePos(m.shrine);
-        if (!to || !ws.shrines.includes(m.shrine)) return err(P, 'Your world has not found that shrine yet.');
+        if (!ws.shrines.includes(m.shrine)) return err(P, 'Your world has not found that shrine yet.');
         if (!nearShrine(u)) return err(P, 'Travel starts at a shrine.');
-        if (world.t - (u.lastFight || -999) < 6) return err(P, 'Not while fighting.');
+        if (world.t - (u.lastFight ?? -999) < 6) return err(P, 'Not while fighting.');
+        const far = shrineInfo(m.shrine);                 // a shrine in another region (null region = the home region)
+        if (far && (far.region || null) !== (region || null) && transfer) { transfer(P.key, { region: far.region || null, shrine: m.shrine }); return; }
+        const to = shrinePos(m.shrine);
+        if (!to) return err(P, 'Your world has not found that shrine yet.');
         u.x = to.x; u.z = to.z; u.safeUntil = world.t + 4; u.mounted = false;
         P.teleport = true;
         say(P, `You travel to ${placements.shrines.find(s => s.id === m.shrine).name}.`);
@@ -485,7 +513,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     if (kind === 'stable') return win(P, { kind: 'stable', npc, name: book.npcs[npc]?.name, price: Math.round(mountDef(rules).price * (open.priceMult || 1)), owned: !!c.horse, discount: open.priceMult ? 1 - open.priceMult : 0 });
     if (kind === 'trainer') return win(P, { kind: 'trainer', npc, name: book.npcs[npc]?.name, classes: open.classes || [] });
     if (kind === 'respec') return win(P, { kind: 'respec', npc, prices: { points: respecPrice(rules, c, 'points'), full: respecPrice(rules, c, 'full') } });
-    if (kind === 'travel') return win(P, { kind: 'travel', npc, shrines: ws.shrines });
+    if (kind === 'travel') return win(P, { kind: 'travel', npc, shrines: ws.shrines, far: Object.fromEntries(ws.shrines.map(id => [id, shrineInfo(id)]).filter(([, v]) => v && (v.region || null) !== (region || null))) });
     return win(P, { kind: 'close' });
   }
   function rewardSay(P, r) {

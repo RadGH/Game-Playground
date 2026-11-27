@@ -21,6 +21,7 @@ export function createHub({ rules, W, ground, store, now = () => Date.now(), bui
   const keyOfToken = new Map();
   const stats = { sockets: 0, bad: 0, limited: 0, worldsMade: 0 };
   let open = 0;
+  const conns = new Set();             // every open socket (the dev map editor's changes go to all of them: broadcast)
 
   // ---------------------------------------------------------------- saved players and worlds
   function profile(key) {
@@ -77,6 +78,7 @@ export function createHub({ rules, W, ground, store, now = () => Date.now(), bui
   // ---------------------------------------------------------------- sockets
   function accept(conn) {
     stats.sockets++; open++;
+    conns.add(conn);
     const buckets = createBuckets(now);
     const S = { token: null, key: null, room: null, name: null };
     const send = obj => conn.send(JSON.stringify(obj));
@@ -188,7 +190,7 @@ export function createHub({ rules, W, ground, store, now = () => Date.now(), bui
       }
     }
     function close() {
-      open--;
+      open--; conns.delete(conn);
       if (S.room && S.key) {
         // keep the hero in the world for a moment: a phone that slept or a reload comes straight back (game-standards §2)
         S.room.away(S.key);
@@ -219,7 +221,9 @@ export function createHub({ rules, W, ground, store, now = () => Date.now(), bui
     return { worlds: rooms.size, players, sockets: open, avgStepMs: steps ? Math.round(stepMs / steps * 1000) / 1000 : 0, maxStepMs: Math.round(maxStepMs * 100) / 100, bytesOut, ...stats };
   }
   function detail() { return [...rooms.values()].map(R => R.listing()); }
+  /** One message to every connected page (title screen or in a world) — the dev map editor's live changes. */
+  function broadcast(obj) { const d = JSON.stringify(obj); for (const c of conns) { try { c.send(d); } catch { /* gone */ } } }
   function shutdown() { for (const R of rooms.values()) { try { R.save(); } catch { /* keep going */ } } }
-  return { accept, step, status, detail, shutdown, rooms, profile, openRoom };
+  return { accept, step, status, detail, shutdown, rooms, profile, openRoom, broadcast };
 }
 export { blankCharacter, CHARACTER_VERSION };

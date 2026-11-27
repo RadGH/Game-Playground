@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { createAmbient } from '../render/ambient.js';
 import { createView } from '../render/view.js';
-import { createWorldView } from '../render/world.js';
+import { makeWorldView } from '../live-edits.js';
+import { createZones } from '../render/zones.js';
 import { createActors } from '../render/actors.js';
 import { createFx } from '../render/fx.js';
 import { createCasterFx } from '../render/caster-fx.js';
@@ -34,7 +35,7 @@ export async function show(app, { enter = null } = {}) {
   // ---------------------------------------------------------------- the 3D view (made once per page)
   if (!app.view) {
     app.view = createView(document.getElementById('view'), { quality: app.settings.quality });
-    app.worldView = createWorldView(app.view, { T, placements, art: app.art, scattered: app.scattered, book, town: app.W.town, quality: app.settings.quality });
+    app.worldView = makeWorldView(app);                // (live-edits.js: the dev map editor can swap it for a new one)
     app.actors = createActors(app.view, { rules: app.rules, art: app.art, quality: app.settings.quality, maxTabards: app.settings.quality === 'low' ? 6 : 16 });
     app.fx = await createFx(app.view, { heightAt, quality: app.settings.quality });
     // a quest object that is an animal (Chestnut the mare): a real body instead of the world's fallback box
@@ -50,6 +51,8 @@ export async function show(app, { enter = null } = {}) {
   const villagers = W.town ? createVillagers({ plan: W.town, actors: app.actors, heightAt, quality: app.settings.quality }) : null;
   view.tuning = app.tuning;          // the Look numbers (lighting, grade, bloom, mist, clouds) live from the ?tune panel
   // ambient life round the camera (motes, leaves, chimney smoke, birds, butterflies) and the ambience bed for where you stand
+  // effect zones and region looks from data/edits.json (render/zones.js — the same module the map editor draws with)
+  app.zones = createZones(view, { T, edits: W.data.edits, quality: app.settings.quality });
   const ambient = createAmbient(view, { T, trees: app.scattered.trees, chimneys: app.worldView.chimneys || [], quality: app.settings.quality, sound: () => (app.settings.sfxOn ? app.sound : null) });
   // a wand / tome / staff / sceptre's own attack: how each style looks (data/casters.json look)
   fx.looks = app.rules.data.casters?.look || {};
@@ -676,6 +679,7 @@ export async function show(app, { enter = null } = {}) {
     fx.update(wdt);
     app.worldView.update(dt, { x: pred.state.x, z: pred.state.z });
     ambient.update(dt, { x: pred.state.x, z: pred.state.z });
+    app.zones?.update(dt, { x: pred.state.x, z: pred.state.z });
     // an automatic graphics pick that runs slow steps down once (from 8 s in, over 6 s: under ~24 frames a second)
     if (app.settings.qualityAuto !== false && !slowChecked && app.settings.quality !== 'low') {
       watchT += dt;
@@ -736,6 +740,7 @@ export async function show(app, { enter = null } = {}) {
       stopAim();
       landFx?.stop(); landFx = null;
       ambient.dispose();
+      app.zones?.dispose(); app.zones = null;
       for (const id of [...S.units.keys()]) actors.drop(id);
       for (const n of S.npcs) actors.drop('npc:' + n.id);
       villagers?.dispose();

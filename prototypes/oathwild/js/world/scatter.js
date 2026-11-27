@@ -57,7 +57,11 @@ const DECOR = {
   rock: [['rock-large', 2], ['rock-slab', 1.5], ['cliff-chunk', 0.6]],
 };
 const WALK_THROUGH = new Set(['fern', 'mushrooms', 'reeds', 'bog-plant', 'bush-a', 'bush-b', 'bush-c', 'rock-small']);
+export const DECOR_KINDS = Object.freeze([...new Set(Object.values(DECOR).flat().map(([k]) => k))]);   // every scattered decor id (the map editor's list)
 const RADIUS = { 'rock-small': 0.3, 'rock-medium': 0.6, 'boulder': 1.3, 'boulder-mossy': 1.1, 'rock-large': 1.1, 'rock-slab': 1.2, 'cliff-chunk': 2.5, 'rock-cluster': 0.8, 'stump-a': 0.4, 'log': 0.5, 'log-hollow': 0.6 };
+
+/** Collision radius and solidity of a decor piece (the map editor's added pieces use the scatter's own numbers). */
+export const decorInfo = art => ({ r: RADIUS[art] || 0.5, solid: !WALK_THROUGH.has(art) });
 
 function pick(list, rng) {
   const total = list.reduce((s, [, w]) => s + w, 0);

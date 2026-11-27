@@ -184,7 +184,7 @@ export function createView(canvas, { quality = 'medium' } = {}) {
     },
     shakeOffset: null,                                // the spell kit's camera shake (play.js sets it; zero when Settings → Camera shake is off)
     render() {
-      clock += 1 / 60; skyU.time.value = clock; ATMOS.tick(clock); view.applyLook(view.tuning);
+      clock += 1 / 60; skyU.time.value = clock; ATMOS.tick(clock); view.applyLook(view.tuning); view.afterLook?.();   // afterLook: region looks + effect zones (render/zones.js) on top of the tuning numbers
       const sh = view.shakeOffset; if (sh) camera.position.addScaledVector(sh, 1.4);
       if (post) { post.sun(sunDir); post.render(); } else renderer.render(scene, camera);
       if (sh) camera.position.addScaledVector(sh, -1.4);

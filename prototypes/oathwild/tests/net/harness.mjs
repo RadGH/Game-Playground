@@ -3,7 +3,7 @@
 //   a.last('s')  the newest snapshot;  a.all('say')  every 'say';  env.run(seconds)  steps every world at 20 Hz
 import { bootRules } from '../../js/rules/boot.js';
 import { bootWorld } from '../../js/world/boot.js';
-import { scatter } from '../../js/world/scatter.js';
+import { worldScene } from '../../js/world/live.js';
 import { createGround } from '../../js/game/ground.js';
 import { suggestedSpread } from '../../js/rules/attributes.js';
 import { classDef } from '../../js/rules/classes.js';
@@ -16,7 +16,7 @@ async function boot() {
   if (!shared) shared = (async () => {
     const rules = await bootRules({ seed: 7 });
     const W = await bootWorld({ regions: rules.data.regions });
-    const scattered = scatter(W.terrain, W.data.placements);
+    const scattered = worldScene(W);              // the same trees + edit layer the server uses (server/main.mjs)
     const ground = createGround(W.terrain, W.data.placements, scattered, W.town);
     return { rules, W, ground, scattered };
   })();

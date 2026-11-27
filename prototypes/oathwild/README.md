@@ -1,9 +1,22 @@
 # Oathwild
 
-**Status:** combat + class rebuild 2026-11-26 (owner feedback after his first phone play — brainstorm + every point: `docs/BRAINSTORM-2026-11-26.md`): 22 class trees rebuilt to his rules (no paths, one rank per icon, rank II/III as own nodes, one training per weapon/armour kind, big passives, few heals; source `tools/trees/`, check `tests/rules/trees.test.mjs`), abilities are areas with knock-back/knock-down, leap + charge, the exploding Fireball, no plain wands, monster wind-up tells + longer dodge, packs of 1-2, 1v1/1v3 balance sim (`tools/sim-fights.mjs`), spell visuals ×3 with an animation on every key press (`docs/CASE-PALADIN.md`), every tree textured and lifted above the camera, Use button gone, no tooltip on window open. Earlier: town round 2026-11-25, round 1.
+**Status:** map editor + effect zones + live edits from Claude 2026-11-26 (README "Map editor"; the stone bridges' decks raised so their arches clear the water, the Troll Bridge lengthened). Before that: combat + class rebuild 2026-11-26 (owner feedback after his first phone play — brainstorm + every point: `docs/BRAINSTORM-2026-11-26.md`): 22 class trees rebuilt to his rules (no paths, one rank per icon, rank II/III as own nodes, one training per weapon/armour kind, big passives, few heals; source `tools/trees/`, check `tests/rules/trees.test.mjs`), abilities are areas with knock-back/knock-down, leap + charge, the exploding Fireball, no plain wands, monster wind-up tells + longer dodge, packs of 1-2, 1v1/1v3 balance sim (`tools/sim-fights.mjs`), spell visuals ×3 with an animation on every key press (`docs/CASE-PALADIN.md`), every tree textured and lifted above the camera, Use button gone, no tooltip on window open. Earlier: town round 2026-11-25, round 1.
 **Play:** https://games.radgh.com/oathwild/ · LAN dev http://192.168.1.34:8401/prototypes/oathwild/ (start the world server first: `tools/game-servers.sh start oathwild-dev`; https for controllers: https://192.168.1.34:8441/prototypes/oathwild/). Stable 8400/8442 pairs with the `oathwild` unit (8660/8662) after publish-stable.
-**Next:** the owner plays the rebuilt combat on his iPhone (frame rate with the ×3 spell effects is unmeasured on a real phone: ~170 draw calls with ten casters); balance gaps the sim still shows — from level 5 up a lone monster barely hurts area-heavy classes, Mage loses ~15% of level-10 matchups by running out the clock, Rogue/Bard weak against three; polish the 14 unlockable classes the way the base 8 were (owner: base 8 first); ~40 flat-colour scenery models still to texture (lessons rule 77 list may only shrink); new hand-made clips (two-handed overhead, bow draw) to replace the code-built moves; the three dead-tree props' server colliders are still kit-sized. (tried and reverted 2026-11-24: compiling every world material on load — where the browser cannot compile in the background it froze the first seconds in the world, worse than the stalls it meant to remove) investigate prediction on very slow frames (2026-11-24: in the software test browser, at a few frames a second, the client sends ~1/3 of its 20 Hz steps and its predicted position overshoots the server by up to 30 m after the key is released, then snaps — fine at real frame rates, but a slow phone could feel it); a person plays it (check the new look on a real phone: Low 139-159 draw calls / ~400k triangles measured; software frame time ~60% above the old flat world); instance the fal building/prop models (≈490 single meshes on Medium); tune the Look group with `?tune`; item pictures drawn from the worn models (rule 20); buff/debuff visuals on bodies; real horse/boss models as the art budget allows.
+**Next:** the owner tries the map editor (desktop; phone for notes) and pins notes for Claude; then the owner plays the rebuilt combat on his iPhone (frame rate with the ×3 spell effects is unmeasured on a real phone: ~170 draw calls with ten casters); balance gaps the sim still shows — from level 5 up a lone monster barely hurts area-heavy classes, Mage loses ~15% of level-10 matchups by running out the clock, Rogue/Bard weak against three; polish the 14 unlockable classes the way the base 8 were (owner: base 8 first); ~40 flat-colour scenery models still to texture (lessons rule 77 list may only shrink); new hand-made clips (two-handed overhead, bow draw) to replace the code-built moves; the three dead-tree props' server colliders are still kit-sized. (tried and reverted 2026-11-24: compiling every world material on load — where the browser cannot compile in the background it froze the first seconds in the world, worse than the stalls it meant to remove) investigate prediction on very slow frames (2026-11-24: in the software test browser, at a few frames a second, the client sends ~1/3 of its 20 Hz steps and its predicted position overshoots the server by up to 30 m after the key is released, then snaps — fine at real frame rates, but a slow phone could feel it); a person plays it (check the new look on a real phone: Low 139-159 draw calls / ~400k triangles measured; software frame time ~60% above the old flat world); instance the fal building/prop models (≈490 single meshes on Medium); tune the Look group with `?tune`; item pictures drawn from the worn models (rule 20); buff/debuff visuals on bodies; real horse/boss models as the art budget allows.
 **Parked:** Smithing / Alchemy benches and the Tinker class (later round); Chronomancer, Oracle, Dragon Knight, Starcaller; charm/turn spells; Farhold's resource / afterimage / "consumes" spell rules; playing offline without the world server; chat box (the server relays chat, no UI yet); **placeholder art to replace later: `docs/PLACEHOLDERS.md`** (props, 8 monsters, horse, items — about $23 of models when there is budget).
+
+## Tools for building the world (2026-11-26 round)
+
+All on the VM (dev copy, port 8401 — `http://192.168.1.34:8401/…`); stable copies on 8400 after publish. Also linked
+from the Oathwild card on the playground home page (`http://192.168.1.34:8400/`).
+
+| Tool | Where | What it's for |
+|---|---|---|
+| Map editor | `prototypes/oathwild/editor/` | Fly over the real world; place/move trees, fix bridges, roads, rivers, ground; effect zones and region looks; weather preview; note pins. Live with Claude (`tools/map-edit.mjs`). Needs the dev world server: `tools/game-servers.sh start oathwild-dev`. |
+| House kit | `housekit/` | Every house style, piece and decoration Oathwild's towns use, with all settings; the game draws from the same files. |
+| Tree kit | `treekit/` | Trees built from parts, species gallery, forest in the wind; live with Claude (`treekit/tools/tree-edit.mjs`). |
+| World builder | `worldbuild/` | The generator for the planned 4 × 4 km world: each step's picture, the check report, a 3D fly view. Command line: `worldbuild/tools/build.mjs`. |
+| Older map tools | `tools/map-preview.mjs`, `tools/kit-gallery.html`, `tools/tree-gallery.html`, `tools/town-preview.mjs` | Map picture, scenery kit gallery, story-tree gallery, town picture. |
 
 A third-person open-world fantasy RPG for 1–10 players in one shared, saved world. The heart of it is levelling:
 every level you pick a class (27 to choose from, unlimited per character), each class is a mastery tree of spells,
@@ -12,6 +25,85 @@ Radley Sustaire.
 
 - Owner rulings and the plan: `docs/PLAN.md` (§0 first). Code map and contracts: `docs/ARCH.md`.
 - The rules in plain words: `docs/RULES.md`. Every class, where it came from, and its tree: `docs/CLASSES.md`.
+
+## Map editor (2026-11-26 — owner: "Can we create a map editor so i can add more trees or fix bridges, possibly give you realtime access to update what i see")
+
+**Open it:** start the dev world server (`tools/game-servers.sh start oathwild-dev`), then
+http://192.168.1.34:8401/prototypes/oathwild/editor/ (`?at=x,z` starts at a spot, `?quality=low|medium|high`). It draws
+the world with the game's own renderer and its full look — sky, sun and shadows, the after-effects (grade, bloom, SMAA,
+GTAO on High), atmos mist + cloud shade, water, grass, ambient life, effect zones — with a Quality switch (the game's
+Low / Medium / High). The game has no time of day or weather yet, so there is no slider for them; the top bar keeps an
+empty `data-slot="weather"` spot for the weather helper.
+
+**Moving:** WASD fly, Q / E down / up, Shift faster, right-drag (or drag with the Look tool) to turn, wheel forward,
+**M** the map from above (click to fly there). Phone: drag to turn, the stick to fly, ▲ ▼ up / down; Look, Trees,
+Effects and Notes tools. Layers ▾: road / river lines, colliders (red circles and orange boxes = what stops a walker),
+level areas, tree and rock names, effect zone rings, "fly to where Claude edits".
+
+**Tools** (keys): Trees **T** (place any tree or rock kind + size, drag to move, click to remove, brush an area: set a
+density, add more, or clear) · Bridges **B** (pick a crossing: drag its two end handles, snap them to the road, deck
+height, width, level run onto each end, bridge or ford, wood or stone; "work it out again" forgets the hand values) ·
+Roads **R** (drag a road's or river's points, add / remove points — roads are re-graded and crossings worked out again)
+· Ground **G** (raise / lower / flatten / smooth brush; a drag is one undo step) · Things **H** (drag shrines, chests,
+camps, roaming packs, people, props; turn them; put back) · Effects **F** (zones of ground fog, fireflies, falling
+leaves, dust motes, light shafts, marsh glow, embers, or colour only — size, soft edge, amount, and the air inside:
+mist, saturation, contrast, brightness, bloom, tint) · Looks **L** (per region: brightness, saturation, contrast,
+warmth, bloom, mist, fog colour, sun colour — fading across the border) · Notes **N** (pin a message; orange = open,
+green = done). Ctrl+Z / Ctrl+Y undo / redo (one list on the server, everyone's changes). The Look tool's panel lists
+recent changes and any edit whose target is gone.
+
+**How edits are kept** (`js/world/edits.js` explains every field):
+- `data/edits.json` — the layer on top of generated things: trees removed (by an id from where they stand:
+  `t<x·10>_<z·10>`), trees added, brushed areas, rock edits, ground strokes (applied to the raw ground before rivers,
+  places and roads are cut in, so roads stay graded), moved things (`group:id`, props by where place-world put them),
+  effect zones, region looks, notes. The world pipeline can regenerate the map: these keep applying; one whose target
+  is gone is listed (editor + `map-edit.mjs report`), never dropped, until someone takes it out.
+- `data/map.json` — roads, rivers and crossings are hand data: edited in place, keeping the file's hand layout (only
+  the changed lines are rewritten). Crossings may carry `a`, `b` (ends), `deck`, `width`, `ramp` (level run, m).
+- One code path everywhere: `js/world/boot.js` applies the layer, `js/world/live.js` `worldScene()` gives the trees and
+  rocks, `rebuildWorld()` + `swapInto()` rebuild after an edit and put the new world into the same objects — used by the
+  server (`server/main.mjs`), the game page (`js/client/live-edits.js`) and the editor. Colliders and drawing agree.
+
+**Live:** the editor talks to the **dev** world server on `/ws/edit` (`server/editor.js`): each change is checked,
+written, the server's world rebuilt (≈2 s), and sent to every open editor and every connected game page, which redraw
+it without a reload (zones and looks without rebuilding anything). The line is **dev only**: stable and the live droplet
+refuse it (HTTP 403) unless started with `--editor` — never do that on the droplet; edits reach players through the normal
+publish (`tools/go-live.sh oathwild`). History: `saves/<build>/edit-log.jsonl`; undo / redo keep 200 steps in memory
+(a server restart starts a fresh undo list).
+
+**Claude's side — `tools/map-edit.mjs`** (same edits, from the command line; a blue marker shows where it last acted,
+and editors with "fly to where Claude edits" follow it):
+
+```
+node prototypes/oathwild/tools/map-edit.mjs notes                      # open notes (--all for every note)
+node prototypes/oathwild/tools/map-edit.mjs note done n12 "Added six oaks here"
+node prototypes/oathwild/tools/map-edit.mjs tree add oak-b -150 60 1.2   # tree remove <id | x,z>, tree area x z r density [add|set] [kind]
+node prototypes/oathwild/tools/map-edit.mjs bridge list                  # bridge set troll_bridge deck=14.9 ramp=2 a=337.5,-30.5 b=363.4,-29.2
+node prototypes/oathwild/tools/map-edit.mjs ground raise 60 -120 10 2    # raise|lower|flatten|smooth x z r [amount] [y]
+node prototypes/oathwild/tools/map-edit.mjs effect add fireflies 256 -246 r=30 amount=1.2   # effect list|set|move|remove
+node prototypes/oathwild/tools/map-edit.mjs look set thornmere_wilds saturation=1.18 fogColour=#c8d4d0
+node prototypes/oathwild/tools/map-edit.mjs probe 60 -120                # height, walk height, colliders, trees near a spot
+node prototypes/oathwild/tools/map-edit.mjs undo | redo | history | report | state | marker x z [what]
+```
+To see what the owner sees, open the editor in game-eye (`?at=x,z`). Pictures: `tests/ui/editor-shots.mjs [--phone]
+[--live]` (`--live` plants a tree through the CLI and waits for it to appear in the open page, then undoes it).
+Tests: `tests/world/edits.test.mjs` (every edit kind, same layer server/browser, orphans, map.json layout),
+`tests/net/editor.test.mjs` (real server: write, rebuild, broadcast to editors + game pages, undo, CLI, stable refuses).
+
+**Starter effect zones** (data/edits.json): mist over the Thornmere Mire, fireflies at the Druid Circle, embers over
+the bandits' fire.
+
+### How the look is put together (for the next helper: look presets, weather)
+Per frame `view.render()` (js/client/render/view.js) runs: **1.** `view.applyLook(view.tuning)` — the `?tune` Look group
+(data/tuning.json) sets exposure, sky light, sun, fill, atmos mist + clouds, bloom and the grade uniforms; **2.**
+`view.afterLook()` — set by `render/zones.js`: `lookAt()` (js/world/edits.js, pure) blends the region looks across the
+border and adds every effect zone the player stands in (mist, saturation, contrast, exposure, bloom, tint), then writes
+exposure, `ATMOS` mist, fog colour, sun colour and the grade uniforms (`post.grade` uSat / uCon / uWarm / uCool,
+`post.bloom.strength`); **3.** post.js draws (Low has no post: there only exposure, mist, fog and sun change). All are
+uniform / value sets — nothing recompiles (rule 29). The numbers are plain data (`edits.looks[region]` absolute values,
+zone fields as additions), so a preset can multiply or offset them in ONE place: wrap or extend `applyLook` in
+zones.js (the `base` it blends from is the game's numbers after step 1). Particles: two instanced quad meshes with a
+fixed pool per quality (Low 240 / Medium 640 / High 1100), spent on zones within 70 m.
 
 ## The rules core (`js/rules/`, pure — runs in Node, the server and the browser)
 

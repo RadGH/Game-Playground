@@ -37,6 +37,11 @@ const views = [
   ['troll-bank', [346, -15], Math.PI - 0.15, 0.12, 6],
   ['troll-road', [334, -30.5], Math.PI / 2, 0.14, 5],
   ['oldstone-bank', [327, -236], Math.PI - 0.1, 0.12, 6],
+  ['oldstone-road', [312, -248.5], Math.PI / 2, 0.14, 5],
+  ['troll-aerial', [350, -22], Math.PI, 0.7, 24],
+  ['oldstone-aerial', [330, -242], Math.PI, 0.7, 22],
+  ['ford-road', [-138, 192.5], Math.PI / 2 - 0.2, 0.14, 5],     // the Bandit Ford from the west bank
+  ['ford-aerial', [-125, 200], Math.PI, 0.7, 22],
 ];
 const files = [];
 for (const [name, at, yaw, pitch, dist] of views) {

@@ -115,5 +115,15 @@ export default {
     fake('trainer', '.ow-svc', async () => { await window.app.openWindow('trainer', { kind: 'trainer', npc: 'sergeant_holt', name: 'Weapons Master', classes: ['warrior', 'bladesworn'] }); }),
     fake('stable', '.ow-svc', async () => { await window.app.openWindow('stable', { kind: 'stable', npc: 'stable_corwin', name: 'Stable Master', price: 120, owned: false, discount: 0 }); }),
     fake('locked', '.ow-svc', async () => { await window.app.openWindow('locked', { kind: 'locked', id: 'bandit_strongbox', name: 'Bandit Strongbox', why: 'Locked (hard). Your odds: 20%.', locked: true }); }),
+    // the map editor (editor/, 2026-11-26): its own page beside the game, on the same dev world server (/ws/edit).
+    // Last, because it leaves the game page. Input: fly forward (desktop W, phone the move stick).
+    { name: 'editor', open: async page => { await esc(page); await page.goto(page.url().replace(/prototypes\/oathwild\/.*$/, 'prototypes/oathwild/editor/')); await page.waitForFunction(() => window.gameEye?.state().screen === 'editor' && window.gameEye.state().view === 'ready', null, { timeout: 240000 }); await page.waitForTimeout(3000); },
+      live: true, input: ['KeyW:1500', 'wait:400'], inputPhone: async page => {
+        const box = await page.locator('.ed-stick').boundingBox(), s = page.locator('.ed-stick'), at = (x, y) => ({ pointerId: 7, clientX: x, clientY: y, isPrimary: true, pointerType: 'touch' });
+        await s.dispatchEvent('pointerdown', at(box.x + box.width / 2, box.y + box.height / 2)); await s.dispatchEvent('pointermove', at(box.x + box.width / 2, box.y)); await page.waitForTimeout(1500); await s.dispatchEvent('pointerup', at(box.x + box.width / 2, box.y)); await page.waitForTimeout(300);
+      } },
+    { name: 'editor-effects', open: async (page, ctx) => { await click(page, '[data-tool="effects"]', ctx); await click(page, '[data-act="zone"]', ctx); await page.waitForTimeout(2500); } },
+    { name: 'editor-notes', open: async (page, ctx) => { await click(page, '[data-tool="notes"]', ctx); await page.waitForTimeout(800); } },
+    { name: 'editor-map', open: async (page, ctx) => { await click(page, '[data-act="map"]', ctx); await page.waitForSelector('.ed-mapwrap:not([hidden]) canvas'); await page.waitForTimeout(800); }, close: async page => { await page.keyboard.press('Escape'); } },
   ],
 };

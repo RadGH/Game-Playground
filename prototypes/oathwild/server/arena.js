@@ -167,8 +167,8 @@ export function createArenaMode(api) {
         changed(P, { refresh: false });
       }
     }
-    if (won) broadcast({ t: 'say', text: M.kind === 'champion' ? `${M.champion.name} is beaten! Reward chests wait in the court.` : `The ${M.bracket.name} bracket is won! Reward chests wait in the court.`, kind: 'quest' });
-    else broadcast({ t: 'say', text: 'Everyone fell. Back to the court — you keep the experience you earned.', kind: 'bad' });
+    if (won) broadcast({ t: 'say', text: M.kind === 'champion' ? `${M.champion.name} is beaten! Reward chests wait in the court.` : `The ${M.bracket.name} bracket is won! Reward chests wait in the court.`, kind: 'info' });   // (the log: the HUD's Victory banner says it on screen — rule 42)
+    else broadcast({ t: 'say', text: 'Everyone fell. Back to the court — you keep the experience you earned.', kind: 'info' });
     log('arena.end', { code: meta.code, won, kind: M.kind, wave: M.wave });
     api.persist();
   }
@@ -273,5 +273,13 @@ export function createArenaMode(api) {
   function slow() { if (pendingSend) { const f = pendingSend; pendingSend = false; f(); } if (!M) sendView(); }
   function listing() { return { kind: 'arena', wins: ws.arena.wins, matches: ws.arena.matches, busy: M ? (M.kind === 'champion' ? M.champion.name : `${M.bracket.name} bracket`) : null }; }
 
-  return { act, open, inputs, step, onJoin, onLeave, slow, listing, view, get match() { return M; }, sendView, finishNow: () => { if (M) close(); } };
+  /** dev builds: what is out falls now (packs still to come stay queued; a champion is downed). */
+  function devClear() {
+    if (!M) return;
+    for (const id of [...M.alive]) { const m = world.units.get(id); if (m) { m.hp = 0; m.alive = false; world.units.delete(id); } M.alive.delete(id); }
+    if (M.queue) M.queue.forEach(p => { p.due = Math.min(p.due, M.t); });
+    const c = M.champUnit && world.units.get(M.champUnit);
+    if (c && !c.downed) { c.hp = 0; c.alive = false; c.downed = { until: world.t + 99 }; }
+  }
+  return { devClear, act, open, inputs, step, onJoin, onLeave, slow, listing, view, get match() { return M; }, sendView, finishNow: () => { if (M) close(); } };
 }

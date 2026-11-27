@@ -19,7 +19,8 @@ export async function loadWorldData(readJson) {
   return out;
 }
 
-async function readJson(url) {
+/** Read one JSON file (fetch in a browser, the file system under Node) — the arena's loader uses it too (js/world/arena-place.js). */
+export async function readJson(url) {
   if (typeof process !== 'undefined' && process.versions?.node && url.protocol === 'file:') {
     const { readFile } = await import('node:fs/promises');
     return JSON.parse(await readFile(url, 'utf8'));

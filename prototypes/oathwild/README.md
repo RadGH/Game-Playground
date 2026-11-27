@@ -1,6 +1,6 @@
 # Oathwild
 
-**Status:** map editor + effect zones + live edits from Claude 2026-11-26 (README "Map editor"; the stone bridges' decks raised so their arches clear the water, the Troll Bridge lengthened). Before that: combat + class rebuild 2026-11-26 (owner feedback after his first phone play — brainstorm + every point: `docs/BRAINSTORM-2026-11-26.md`): 22 class trees rebuilt to his rules (no paths, one rank per icon, rank II/III as own nodes, one training per weapon/armour kind, big passives, few heals; source `tools/trees/`, check `tests/rules/trees.test.mjs`), abilities are areas with knock-back/knock-down, leap + charge, the exploding Fireball, no plain wands, monster wind-up tells + longer dodge, packs of 1-2, 1v1/1v3 balance sim (`tools/sim-fights.mjs`), spell visuals ×3 with an animation on every key press (`docs/CASE-PALADIN.md`), every tree textured and lifted above the camera, Use button gone, no tooltip on window open. Earlier: town round 2026-11-25, round 1.
+**Status:** arena mode 2026-11-26 (README "Arena": New arena on the world list, five-wave brackets 1-2 … 9-10, reward chests, ten made-up champions to a Grand Champion; not live yet — the coordinator publishes). Before that: map editor + effect zones + live edits from Claude 2026-11-26 (README "Map editor"; the stone bridges' decks raised so their arches clear the water, the Troll Bridge lengthened). Before that: combat + class rebuild 2026-11-26 (owner feedback after his first phone play — brainstorm + every point: `docs/BRAINSTORM-2026-11-26.md`): 22 class trees rebuilt to his rules (no paths, one rank per icon, rank II/III as own nodes, one training per weapon/armour kind, big passives, few heals; source `tools/trees/`, check `tests/rules/trees.test.mjs`), abilities are areas with knock-back/knock-down, leap + charge, the exploding Fireball, no plain wands, monster wind-up tells + longer dodge, packs of 1-2, 1v1/1v3 balance sim (`tools/sim-fights.mjs`), spell visuals ×3 with an animation on every key press (`docs/CASE-PALADIN.md`), every tree textured and lifted above the camera, Use button gone, no tooltip on window open. Earlier: town round 2026-11-25, round 1.
 **Play:** https://games.radgh.com/oathwild/ · LAN dev http://192.168.1.34:8401/prototypes/oathwild/ (start the world server first: `tools/game-servers.sh start oathwild-dev`; https for controllers: https://192.168.1.34:8441/prototypes/oathwild/). Stable 8400/8442 pairs with the `oathwild` unit (8660/8662) after publish-stable.
 **Next:** the owner tries the map editor (desktop; phone for notes) and pins notes for Claude; then the owner plays the rebuilt combat on his iPhone (frame rate with the ×3 spell effects is unmeasured on a real phone: ~170 draw calls with ten casters); balance gaps the sim still shows — from level 5 up a lone monster barely hurts area-heavy classes, Mage loses ~15% of level-10 matchups by running out the clock, Rogue/Bard weak against three; polish the 14 unlockable classes the way the base 8 were (owner: base 8 first); ~40 flat-colour scenery models still to texture (lessons rule 77 list may only shrink); new hand-made clips (two-handed overhead, bow draw) to replace the code-built moves; the three dead-tree props' server colliders are still kit-sized. (tried and reverted 2026-11-24: compiling every world material on load — where the browser cannot compile in the background it froze the first seconds in the world, worse than the stalls it meant to remove) investigate prediction on very slow frames (2026-11-24: in the software test browser, at a few frames a second, the client sends ~1/3 of its 20 Hz steps and its predicted position overshoots the server by up to 30 m after the key is released, then snaps — fine at real frame rates, but a slow phone could feel it); a person plays it (check the new look on a real phone: Low 139-159 draw calls / ~400k triangles measured; software frame time ~60% above the old flat world); instance the fal building/prop models (≈490 single meshes on Medium); tune the Look group with `?tune`; item pictures drawn from the worn models (rule 20); buff/debuff visuals on bodies; real horse/boss models as the art budget allows.
 **Parked:** Smithing / Alchemy benches and the Tinker class (later round); Chronomancer, Oracle, Dragon Knight, Starcaller; charm/turn spells; Farhold's resource / afterimage / "consumes" spell rules; playing offline without the world server; chat box (the server relays chat, no UI yet); **placeholder art to replace later: `docs/PLACEHOLDERS.md`** (props, 8 monsters, horse, items — about $23 of models when there is budget).
@@ -17,6 +17,42 @@ from the Oathwild card on the playground home page (`http://192.168.1.34:8400/`)
 | Tree kit | `treekit/` | Trees built from parts, species gallery, forest in the wind; live with Claude (`treekit/tools/tree-edit.mjs`). |
 | World builder | `worldbuild/` | The generator for the planned 4 × 4 km world: each step's picture, the check report, a 3D fly view. Command line: `worldbuild/tools/build.mjs`. |
 | Older map tools | `tools/map-preview.mjs`, `tools/kit-gallery.html`, `tools/tree-gallery.html`, `tools/town-preview.mjs` | Map picture, scenery kit gallery, story-tree gallery, town picture. |
+
+## Arena (2026-11-26 — owner: "a new hosting option for waves mode … a massive arena … other heroes … somewhat like oblivion")
+
+Brainstorm + owner answers: `docs/BRAINSTORM-2026-11-27-arena-camera.md` §2; rulings in PLAN §0 "Focus + arena".
+**How to play:** world list → **New arena** (or join one by its code) → you stand in the **Arena Court** by the shrine
+→ walk to the **Bracket Board** by the gate (or talk to the Arena Master) → pick a bracket → **Start**: everyone in the
+arena walks onto the sand → five waves come out of four gates (the panel on the right says wave x/5, enemies left, the
+breather's count-down and which gate the next pack comes from; gold arrows at the screen's edge point at that gate and at
+enemies you cannot see) → win: a **reward chest** per hero waits by the board in the court. Between matches: the smith
+(gear round YOUR level, repair), the provisioner, the class trainer (classes, paid respec — the shrine is beside him),
+level-up windows. The board's **Champions** tab: ten made-up heroes, rank 10 Garran Ashcroft to rank 1 Aldis Merrow, the
+Grand Champion; each opens after a bracket and the rank before; beat one for their unique item, a title shown with your
+name (switch or hide it there) and the next rank.
+
+| Part | What it is |
+|---|---|
+| `data/arena.json` | Brackets, the wave table, party scaling, rewards, champions (class plans, gear, hp/dmg, dodge, titles, lines) and their uniques; `_goal` = the tuning goal |
+| `data/arena/*.json` + `js/world/arena-place.js` | The place: its own small map (terrain, woods of big trees, the court as a town planned by the town planner); the arena's walls, gates, seats, torches, banners and balcony laid out once — the walls are solid boxes `js/game/ground.js` reads (placements.boxes), so the server walks the drawn walls |
+| `js/rules/arena.js` | Pure: brackets + board marks, rosters, `wavePlan`, `arenaScale` (the ONE party-size multiplier), `rewardShare`, `makeUnique`, champions, the hero's `char.arena` record (clears, firsts, beaten, titles, title) |
+| `js/rules/arena-match.js` | Pure: one match on the combat sim (gather → waves / bout → breathers → won / lost); the SAME code in the server and the sim |
+| `js/rules/hero-ai.js` | A hero played by the computer — the test bot grown up (tests/rules/bot.mjs now re-exports it): champions use `championInput` (a red mark before every big ability, rolls out of heroes' bolts and zones) |
+| `server/arena.js` | The arena mode of a world room (hooks in server/world.js marked `arena`): board, ladder, start, match messages, reward chests (kept in the world save until opened), titles; dev `devArena` clears what is out |
+| `js/client/place.js` | The page swaps the drawn place (world ↔ arena) when you enter, with the same refill the map editor uses |
+| `js/client/render/arena-draw.js` | The arena drawn from the layout with the House Kit's painted atlas: podium wall, ten tiers, outer wall with buttresses and battlements, the Heroes' Gate passage, monster gates whose portcullises rise as a pack comes out, the champions' balcony, torches, swaying banners, a cheering crowd (instanced; 140 / 320 / 520 people by quality), painted sand |
+| `js/client/arena-ui.js`, `ui/win-arena.js`, `ui/win-arena-chest.js`, `css/arena.css` | The match panel, edge markers, banners; the board (Brackets / Champions tabs); the reward chest (full item cards inline) |
+
+**Balance** (`node prototypes/oathwild/tools/sim-arena.mjs`, 8 runs a row = one per base class, hero at the bracket's
+LOW level, plain kit to level 3; 2026-11-26): alone at the new-player bar (rolls out of 25% of tells) brackets are won
+50-100% (Novice 100%, Steel and Master 50%), at the average bar 63-100%; a party of three 88-100%; a match takes 3-4 min
+alone, 5-6 with three. Champion bouts at the champion's level: 63-100% won at both bars, 17-42 s of fighting; the Bard
+loses most bouts and the Rogue the boss waves (both already weak in tools/sim-fights.mjs). Tests:
+`tests/rules/arena.test.mjs` (tables, scaling knob, rewards, uniques, champions, record, a short balance pin),
+`tests/net/arena.test.mjs` (through the real hub: New arena, five waves, chest → bag, losing, a champion bout → unique +
+title, save / reload of the record and an unopened chest, the same hero in the open world), `tests/ui/arena-shots.mjs
+[--phone]` (the player's path in a real browser), walk.mjs lines `worlds-new-arena`, `arena-board`, `arena-ladder`,
+`arena-chest`, `arena-hud`.
 
 ## Lag reports (2026-11-26)
 

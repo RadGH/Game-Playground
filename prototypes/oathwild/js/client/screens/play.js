@@ -27,12 +27,14 @@ import { npcAt, npcPresent, liveObjects, questStatus, npcCall } from '../../worl
 import { STEP, BTN, UF, packButtons } from '../../net/protocol.js';
 import { windowsOpen, closeAll, findWin } from '../ui/kit.js';
 import { fmt } from '../../../../../shared/format.js';
+import { usePlace } from '../place.js';
 
 const WIN_OF = { loot: 'loot', talk: 'talk', shop: 'shop', repair: 'repair', stable: 'stable', trainer: 'trainer', respec: 'respec', travel: 'travel', locked: 'locked' };
 const AIMED = new Set(['ground', 'cone', 'line']);
 
 export async function show(app, { enter = null } = {}) {
   if (!enter) { app.go(app.world ? 'worlds' : 'title'); return { close() {} }; }
+  await usePlace(app, enter.world?.kind);            // an arena is its own place (js/client/place.js): swap it in before anything reads app.W
   const W = app.W, T = W.terrain, book = W.book, placements = W.data.placements;
   const heightAt = (x, z) => app.ground.y(x, z);
   // ---------------------------------------------------------------- the 3D view (made once per page)
@@ -181,8 +183,9 @@ export async function show(app, { enter = null } = {}) {
     const l = Math.hypot(dir.x, dir.z) || 1; dir.x /= l; dir.z /= l;
     const h = e.ranged
       ? fx.indicator('line', { at: { x: u.x, z: u.z }, dir, length: e.reach || 20, width: 1.2, kind: 'hostile' })
+      : e.ring ? fx.indicator('circle', { at: { x: e.ring.at[0], z: e.ring.at[1] }, radius: e.ring.radius, kind: 'hostile' })     // a champion's ability placed on the ground: the mark is where it lands
       : fx.indicator('cone', { at: { x: u.x, z: u.z }, dir, length: e.reach || 3, angle: e.arc || 1.9, radius: e.reach || 3, kind: 'hostile' });
-    tells.set(e.who, { h, until: performance.now() / 1000 + e.seconds + 0.08, dir });
+    tells.set(e.who, { h, until: performance.now() / 1000 + e.seconds + 0.08, dir, fixed: !!e.ring });
   }
   function endTell(id) { const T = tells.get(id); if (T) { T.h?.stop(); tells.delete(id); } }
   function updateTells() {
@@ -190,7 +193,7 @@ export async function show(app, { enter = null } = {}) {
     for (const [id, T] of tells) {
       const u = S.units.get(id);
       if (!u || now > T.until) { endTell(id); continue; }
-      T.h?.set({ at: { x: u.x, z: u.z }, dir: T.dir });
+      if (!T.fixed) T.h?.set({ at: { x: u.x, z: u.z }, dir: T.dir });
     }
   }
   function onEvent(e) {
@@ -356,7 +359,8 @@ export async function show(app, { enter = null } = {}) {
     const add = (o, x, z) => { const d = Math.hypot(x - me.x, z - me.z); if (d <= maxD) out.push({ ...o, x, z, d, y: heightAt(x, z) }); };
     const D = app.rules.data.combat.death;
     for (const u of S.units.values()) if (u.info.k === 'player' && u.downed && u.id !== S.meId) add({ kind: 'revive', id: u.id, name: u.info.n, r: D.reviveRange + 0.5, bias: -99, h: 0.6, text: `Hold to bring ${u.info.n} back`, progress: S.revive?.id === u.id ? S.revive.held / D.reviveSeconds : null }, u.x, u.z);
-    for (const b of S.lootBoxes) add({ kind: 'loot', id: b.id, name: b.name || 'the remains', r: R, bias: -1, h: 0.7, text: `Search ${b.name || 'the remains'}` }, b.x, b.z);
+    for (const b of S.lootBoxes) add({ kind: 'loot', id: b.id, name: b.name || 'the remains', r: R, bias: -1, h: 0.7, text: b.kind === 'reward' ? `Open ${b.name}` : `Search ${b.name || 'the remains'}` }, b.x, b.z);
+    for (const o of app.arenaUi?.spots() || []) add(o, o.x, o.z);       // the arena's bracket board (js/client/arena-ui.js)
     for (const n of S.npcs) add({ kind: 'talk', id: n.id, name: n.name, r: NPC_R, bias: 0, h: 1.85, text: `Talk to ${npcCall(book.npcs[n.id] || n)}` }, n.x, n.z);
     for (const c of placements.chests) add({ kind: 'chest', id: c.id, name: c.name || 'the chest', r: OBJ_R, bias: 0, h: 0.9, text: `Open ${c.name || 'the chest'}` }, c.at[0], c.at[1]);
     for (const o of S.liveObjects || []) { const ob = book.objects[o.object]; if (ob) add({ kind: 'use', id: o.object, name: ob.name, r: OBJ_R + 0.5, bias: -0.5, h: 1.2, text: `${o.kind === 'use' ? 'Use' : 'Search'} ${ob.name}` }, ob.at[0], ob.at[1]); }
@@ -413,6 +417,7 @@ export async function show(app, { enter = null } = {}) {
     else if (it.kind === 'chest') app.act('chest', { id: it.id });
     else if (it.kind === 'use') app.act('use', { id: it.id });
     else if (it.kind === 'shrine') { input.unlock(); app.openWindow('shrine', { id: it.id, name: it.name }); }
+    else if (it.kind === 'arena') { input.unlock(); app.arenaUi.use(it); }
   }
 
   // ---------------------------------------------------------------- the HUD
@@ -673,7 +678,7 @@ export async function show(app, { enter = null } = {}) {
       // tag at all, its name only while targeted, its bar only once it is hurt
       const calm = u.info.tp && u.hostile;
       if (calm && S.target !== u.id && u.hp >= u.mh) continue;
-      S.tags.push({ id: u.id, x: u.x, y: u.y, z: u.z, h: actors.get(u.id)?.height || 1.8, name: u.info.k === 'monster' ? (calm ? u.info.n : `${u.info.n} · ${u.info.lv}`) : u.info.n, cls, hp: calm ? (u.hp < u.mh ? u.hp / Math.max(1, u.mh) : null) : u.hostile || u.info.k === 'player' ? u.hp / Math.max(1, u.mh) : null });
+      S.tags.push({ id: u.id, x: u.x, y: u.y, z: u.z, h: actors.get(u.id)?.height || 1.8, name: u.info.k === 'monster' ? (calm ? u.info.n : `${u.info.n} · ${u.info.lv}`) : u.info.ti ? `${u.info.n}, ${u.info.ti}` : u.info.n, cls, hp: calm ? (u.hp < u.mh ? u.hp / Math.max(1, u.mh) : null) : u.hostile || u.info.k === 'player' ? u.hp / Math.max(1, u.mh) : null });
     }
     for (const n of S.npcs) if (Math.hypot(n.x - pred.state.x, n.z - pred.state.z) < 22 && actors.shown('npc:' + n.id)) S.tags.push({ id: 'npc:' + n.id, x: n.x, y: heightAt(n.x, n.z), z: n.z, h: 1.85, name: `${n.mark ? n.mark + ' ' : ''}${n.name}`, cls: `npc${n.mark ? ' quest' : ''}`, hp: null });
     if ((slowTick += dt) > 0.5) {

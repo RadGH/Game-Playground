@@ -21,6 +21,7 @@ import { bootWorld } from '../world/boot.js';
 import { understory } from '../world/scatter.js';
 import { worldScene } from '../world/live.js';
 import { installLiveEdits } from './live-edits.js';
+import { installArena } from './arena-ui.js';
 import { createGround } from '../game/ground.js';
 import { createNet } from './net.js';
 import { installTips } from './ui/tip.js';
@@ -151,7 +152,7 @@ async function boot() {
   app.news.onUnread?.(n => { app.news.unread = n; app.emit('news', n); });
   // the server line: signed in players hand over a one-time ticket, so their characters follow their account
   app.net = createNet({ getTicket: async () => { try { const u = await account.user(); return u ? await account.ticket('oathwild') : null; } catch { return null; } } });
-  for (const t of ['worldEdit', 'me', 'wstate', 'win', 'say', 'err', 'enter', 'leveled', 'chars', 'worlds', 's', 'left', 'state', 'open', 'outdated']) app.net.on(t, m => app.emit(t, m));
+  for (const t of ['worldEdit', 'me', 'wstate', 'win', 'say', 'err', 'enter', 'leveled', 'chars', 'worlds', 's', 'left', 'state', 'open', 'outdated', 'arena']) app.net.on(t, m => app.emit(t, m));
   app.on('me', m => { app.me = m; });
   // snapshots carry each unit's description once: keep every one from 'enter' until the play screen takes them
   app.snapBuf = [];
@@ -160,6 +161,7 @@ async function boot() {
   app.on('wstate', m => { app.ws = m; });
   app.on('outdated', () => toast('A newer version of Oathwild is out. Reload the page.', 'bad', 8000));
   installLiveEdits(app);                                   // dev map editor: its changes redraw here without a reload
+  installArena(app);                                       // the arena: match panel, edge markers, the board and its windows (arena-ui.js)
   app.net.connect().catch(() => {});
   // the controller walks every menu (lessons rule 27); in the world the hero has it unless a window is open
   app.padnav = createPadNav({ busy: () => app.screenName === 'play' && !windowsOpen(), back: () => { const w = topWin(); if (w) { w.close(); return true; } document.querySelector('#ui [data-back]')?.click(); return true; } });

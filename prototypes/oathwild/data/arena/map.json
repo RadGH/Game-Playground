@@ -32,7 +32,7 @@
   "crossings": [],
   "places": {
     "_doc": "arena = the floor and stands (flat to 100 m so the stands stand on level ground); arena_court = the staging court, a small town of shops planned by js/world/town.js from data/arena/towns.json.",
-    "arena": { "name": "the Grand Arena", "kind": "landmark", "region": "arena_grounds", "at": [0, 0], "radius": 92, "flat": 104 },
+    "arena": { "name": "the Grand Arena", "kind": "landmark", "region": "arena_grounds", "at": [0, 0], "radius": 92, "flat": 104, "paint": { "layer": "sand", "radius": 90, "soft": 3 } },
     "arena_court": { "name": "the Arena Court", "kind": "town", "region": "arena_grounds", "at": [0, 156], "radius": 50, "flat": 66 }
   },
   "areas": []

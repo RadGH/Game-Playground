@@ -50,6 +50,7 @@ export function installLiveEdits(app) {
     running = false;
   }
   async function apply(m) {
+    if (app.place === 'arena') return;                    // (the arena is its own place: the open world's edits wait until you are back)
     app.W.data.edits = m.edits;
     if (m.touched === 'zones' || m.touched === 'looks') { app.zones?.setEdits(m.edits); app.emit('worldChanged', m); return; }
     await rebuildAppWorld(app, m);

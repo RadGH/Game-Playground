@@ -1,4 +1,4 @@
-// Oathwild — the arena as a place (brainstorm 2026-11-27 §2b). Pure apart from reading its files (like boot.js).
+// Oathwild — the arena as a place (brainstorm 2026-11-27 §2b). Pure: its files are read through js/world/boot.js readJson.
 // The arena is its own little map in the world's formats (data/arena/*.json), booted by the same bootWorld, so the
 // same terrain, trees, town planner, colliders and drawing code serve it. This file adds the arena itself: from the
 // `arena` numbers in data/arena/placements.json it lays out the walls (as solid boxes js/game/ground.js reads — the
@@ -11,33 +11,24 @@
 //
 // Later (owner: "maybe we can just have a teleport take you there"): a stone in Larkford joins this place — nothing
 // here knows about the open world.
-import { bootWorld } from './boot.js';
+import { bootWorld, readJson } from './boot.js';
 import { normEdits } from './edits.js';
 
 export const ARENA_DATA_FILES = { map: '../../data/arena/map.json', placements: '../../data/arena/placements.json', quests: '../../data/arena/quests.json', npcs: '../../data/arena/npcs.json', towns: '../../data/arena/towns.json' };
 
-export async function loadArenaData(readJson = defaultRead) {
+export async function loadArenaData(read = readJson) {
   const out = {};
-  for (const [k, p] of Object.entries(ARENA_DATA_FILES)) out[k] = await readJson(new URL(p, import.meta.url));
+  for (const [k, p] of Object.entries(ARENA_DATA_FILES)) out[k] = await read(new URL(p, import.meta.url));
   out.edits = normEdits(null);
   return out;
 }
-async function defaultRead(url) {
-  if (typeof process !== 'undefined' && process.versions?.node && url.protocol === 'file:') {
-    const { readFile } = await import('node:fs/promises');
-    return JSON.parse(await readFile(url, 'utf8'));
-  }
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`oathwild arena data: ${url} -> HTTP ${r.status}`);
-  return r.json();
-}
-
 /** The arena world: bootWorld on the arena's files, then the layout and its wall colliders. */
 export async function bootArena({ regions, data = null } = {}) {
   const d = data || await loadArenaData();
   const W = await bootWorld({ regions, data: d });
   W.arena = arenaLayout(W.data.placements.arena, (x, z) => W.terrain.heightAt(x, z));
   W.data.placements.boxes = W.arena.boxes;                 // js/game/ground.js: solid oriented boxes
+  W.data.placements.arenaLayout = W.arena;                 // the browser draws the arena from it (render/arena-draw.js)
   W.place = 'arena';
   return W;
 }

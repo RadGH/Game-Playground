@@ -119,7 +119,16 @@ class Sink {
 const _m = new THREE.Matrix4(), _f = new THREE.Matrix4(), _e = new THREE.Euler(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _v = new THREE.Vector3(), _n = new THREE.Vector3(), _nm = new THREE.Matrix3(), _c = new THREE.Color();
 const UP = new THREE.Vector3(0, 1, 0);
 
-export async function loadHouseKit({ quality = 'medium', styles = null, atlas = null } = {}) {
+// one kit per quality for every caller that takes the stock styles + atlas (Oathwild's towns and its arena share one
+// painted atlas on the graphics card instead of loading it twice)
+const KITS = new Map();
+export function loadHouseKit(opts = {}) {
+  if (opts.styles || opts.atlas) return loadHouseKitFresh(opts);
+  const q = opts.quality || 'medium';
+  if (!KITS.has(q)) KITS.set(q, loadHouseKitFresh(opts).catch(e => { KITS.delete(q); throw e; }));
+  return KITS.get(q);
+}
+async function loadHouseKitFresh({ quality = 'medium', styles = null, atlas = null } = {}) {
   const [S, A] = await Promise.all([
     styles || fetch(new URL('data/styles.json', HERE)).then(r => r.json()),
     atlas || fetch(new URL('data/atlas.json', HERE)).then(r => r.json()),

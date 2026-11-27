@@ -133,7 +133,7 @@ test('everyone down: back to the court, XP kept, no chest', async () => {
   assert.ok(![...R.world.units.values()].some(m => m.kind === 'monster'), 'its monsters are gone');
 });
 
-test('champion bout: Hobb (rank 10) after Novice — his unique, the title on my name, the next rank; the ladder asks for the bracket first', async () => {
+test('champion bout: Garran (rank 10) after Novice — his unique, the title on my name, the next rank; the ladder asks for the bracket first', async () => {
   const env = await setup({ build: 'dev' });
   const a = await arenaPlayer(env, 'Dee');
   const R = roomOf(env, a), u = meOf(env, a);
@@ -141,21 +141,21 @@ test('champion bout: Hobb (rank 10) after Novice — his unique, the title on my
   let w = a.last('win');
   assert.equal(w.kind, 'ladder');
   assert.equal(w.champions.length, 10);
-  assert.equal(w.champions[0].name, 'Hobb Ashcroft');
+  assert.equal(w.champions[0].name, 'Garran Ashcroft');
   assert.equal(w.champions.at(-1).epithet, 'the Grand Champion');
   assert.ok(!w.champions[0].open && /Novice/.test(w.champions[0].why), `locked until Novice is won: ${w.champions[0].why}`);
-  await a.send({ t: 'act', a: 'arena-start', champion: 'hobb' });
+  await a.send({ t: 'act', a: 'arena-start', champion: 'garran' });
   assert.match(a.last('err').msg, /Novice/);
   u.char.arena.clears.b1 = 1;                       // (as if the bracket were won: the test above plays that)
   u.maxHp = u.hp = 5000;
-  await a.send({ t: 'act', a: 'arena-start', champion: 'hobb' });
+  await a.send({ t: 'act', a: 'arena-start', champion: 'garran' });
   env.run(9);
-  const champ = [...R.world.units.values()].find(x => x.champion === 'hobb');
-  assert.ok(champ, 'Hobb walked out');
+  const champ = [...R.world.units.values()].find(x => x.champion === 'garran');
+  assert.ok(champ, 'Garran walked out');
   assert.equal(champ.kind, 'player', 'a champion is built like a hero …');
   assert.equal(champ.side, 'monsters', '… on the other side');
   const s = a.all('s').at(-1);
-  assert.ok((s.add || []).length || a.all('s').some(x => (x.add || []).some(i => i.champ === 'hobb' && i.look)), 'drawn as a hero (look + gear) for the client');
+  assert.ok((s.add || []).length || a.all('s').some(x => (x.add || []).some(i => i.champ === 'garran' && i.look)), 'drawn as a hero (look + gear) for the client');
   fightFor(env, [a], 300, () => a.all('arena').some(m => m.event === 'won' || m.event === 'lost'));
   assert.ok(a.all('s').flatMap(x => x.ev || []).some(e => e.t === 'windup' && e.who === champ.id && e.special), 'his big blows come with a red mark (a tell)');
   assert.equal(a.all('arena').find(m => m.event === 'won' || m.event === 'lost')?.event, 'won');
@@ -166,12 +166,12 @@ test('champion bout: Hobb (rank 10) after Novice — his unique, the title on my
   w = a.last('win');
   assert.equal(w.kind, 'arenaChest');
   assert.equal(w.newTitle, 'Sand Runner');
-  assert.equal(w.items[0]?.name, "Hobb's Knuckle Shield");
+  assert.equal(w.items[0]?.name, "Garran's Knuckle Shield");
   assert.ok(w.items[0].isUnique);
   await a.send({ t: 'act', a: 'loot-all', id: chest.id });
   env.run(0.2);
   const me = a.last('me').char;
-  assert.deepEqual(me.arena.beaten, ['hobb']);
+  assert.deepEqual(me.arena.beaten, ['garran']);
   assert.equal(me.arena.title, 'Sand Runner');
   assert.ok(a.all('s').some(x => (x.add || []).some(i => i.id === u.id && i.ti === 'Sand Runner')), 'the title rides with my name');
   await a.send({ t: 'act', a: 'arena-ladder' });
@@ -189,7 +189,7 @@ test('save and reload: the arena record (clears, firsts, champions, titles) is o
   const a = await arenaPlayer(env, 'Eli');
   const R = roomOf(env, a), u = meOf(env, a);
   const rec = u.char.arena;
-  rec.clears.b1 = 2; rec.firsts.b1 = true; rec.beaten.push('hobb'); rec.titles.push('Sand Runner'); rec.title = 'Sand Runner';
+  rec.clears.b1 = 2; rec.firsts.b1 = true; rec.beaten.push('garran'); rec.titles.push('Sand Runner'); rec.title = 'Sand Runner';
   u.maxHp = u.hp = 5000;
   await a.send({ t: 'act', a: 'arena-start', bracket: 'b1' });
   fightFor(env, [a], 900, () => a.all('arena').some(m => m.event === 'won'));
@@ -201,7 +201,7 @@ test('save and reload: the arena record (clears, firsts, champions, titles) is o
   assert.ok(!env.hub.rooms.has(a.code), 'the arena was saved and put away');
   const saved = env.store.loadPlayer('dev:dev-eli-00000001').chars.find(c => c.id === a.charId);
   assert.equal(saved.arena.clears.b1, 3);
-  assert.deepEqual(saved.arena.beaten, ['hobb']);
+  assert.deepEqual(saved.arena.beaten, ['garran']);
   assert.deepEqual(saved.arena.titles, ['Sand Runner']);
   assert.equal(saved.arena.title, 'Sand Runner');
   assert.ok(saved.arena.firsts.b1);
@@ -232,4 +232,36 @@ test('an arena hero is the same hero in the open world: level, gold and title ca
   assert.equal(a.last('enter').char.gold, 777);
   env.run(0.3);
   assert.ok(a.all('s').some(x => (x.add || []).some(i => i.ti === 'Sand Runner')), 'the title shows in the open world too');
+});
+
+test('between matches in the court: the smith stocks round MY level, repairs; the class trainer sells a respec beside him', async () => {
+  const env = await setup({ build: 'dev' });
+  const a = await arenaPlayer(env, 'Gus');
+  const R = roomOf(env, a), u = meOf(env, a);
+  u.char.gold = 5000;
+  await a.send({ t: 'devXp', levels: 4 });
+  const lv = (await (async () => { const P = [...R.players.values()][0]; return P.char; })());
+  // level up four times as a warrior (the level-up window's own action)
+  for (let i = 0; i < 4; i++) await a.send({ t: 'act', a: 'levelup', cls: 'warrior' });
+  assert.equal(lv.level, 5, 'level 5 now');
+  const smith = env.arenaPlace.W.book.npcs.arena_smith;
+  u.x = smith.at[0] + 1.5; u.z = smith.at[1];
+  await a.send({ t: 'act', a: 'choose', npc: 'arena_smith', option: 'service:shop' });
+  const shop = a.last('win');
+  assert.equal(shop.kind, 'shop');
+  assert.ok(shop.stock.length && shop.stock.every(s => s.item.ilvl >= 3 && s.item.ilvl <= 7), `stock round level 5 (${shop.stock.map(s => s.item.ilvl).join(',')})`);
+  await a.send({ t: 'act', a: 'choose', npc: 'arena_smith', option: 'service:repair' });
+  assert.equal(a.last('win').kind, 'repair');
+  const tr = env.arenaPlace.W.book.npcs.arena_trainer;
+  u.x = tr.at[0] + 2; u.z = tr.at[1] + 3;
+  await a.send({ t: 'act', a: 'choose', npc: 'arena_trainer', option: 'service:respec' });
+  assert.equal(a.last('win').kind, 'respec');
+  const gold0 = u.char.gold;
+  await a.send({ t: 'act', a: 'respec', kind: 'points' });
+  assert.ok(u.char.gold < gold0, `paid for the respec (${gold0} → ${u.char.gold})`);
+  await a.send({ t: 'act', a: 'choose', npc: 'arena_master', option: 'service:arena' });
+  assert.match(a.last('err')?.msg || '', /Walk closer/, 'the Arena Master must be near to talk');
+  const m = env.arenaPlace.W.book.npcs.arena_master; u.x = m.at[0] + 1.5; u.z = m.at[1];
+  await a.send({ t: 'act', a: 'choose', npc: 'arena_master', option: 'service:arena' });
+  assert.equal(a.last('win').kind, 'arena', 'the Arena Master opens the board');
 });

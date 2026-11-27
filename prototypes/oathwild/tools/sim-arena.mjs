@@ -5,7 +5,7 @@
 // out of 25% of the tells) and the average one (50%).
 //
 //   node prototypes/oathwild/tools/sim-arena.mjs              everything (a few minutes)
-//   … --brackets b1,b3   … --champions hobb,aldis   … --no-brackets   … --no-champions
+//   … --brackets b1,b3   … --champions garran,aldis   … --no-brackets   … --no-champions
 //   … --party 1,3        … --dodge 0.25,0.5         … --runs 8 (classes per row: warrior, ranger, rogue, mage, cleric, druid, bard, shaman)
 //   … --under 2          heroes this many levels UNDER the bracket's low end (what the board's 'hard' means)
 //   … --json

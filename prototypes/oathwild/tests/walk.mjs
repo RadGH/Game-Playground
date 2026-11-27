@@ -69,6 +69,8 @@ export default {
     { name: 'creator-attributes', open: async (page, ctx) => { await click(page, '[data-act="next"]', ctx); await page.waitForFunction(() => window.gameEye.state().step === 'attributes'); if (await page.$('[data-act="spin"][aria-pressed="true"]')) await click(page, '[data-act="spin"]', ctx); await page.waitForTimeout(600); },
       input: async (page, ctx) => { await click(page, '[data-attr-step="-1"]:not([disabled])', ctx); await page.waitForTimeout(400); } },
     { name: 'worlds', open: async (page, ctx) => { await click(page, '[data-go="look"]', ctx); await page.fill('#scr-creator-name-in', `Walker ${ctx.phone ? 'P' : 'D'}${Math.floor(Math.random() * 900)}`); await click(page, '[data-go="attributes"]', ctx); await click(page, '[data-act="next"]', ctx); await screen(page, 'worlds'); await page.waitForTimeout(1500); } },
+    // New arena (brainstorm 2026-11-27 §2a): the same form, for an arena
+    { name: 'worlds-new-arena', open: async (page, ctx) => { await click(page, '[data-act="arena"]', ctx); await page.waitForSelector('.scr-worlds-form [data-make]'); }, close: esc },
     { name: 'worlds-new', open: async (page, ctx) => { await click(page, '[data-act="new"]', ctx); await page.waitForSelector('.scr-worlds-form [data-make]'); } },
     { name: 'play', open: async (page, ctx) => { await click(page, '[data-make]', ctx); await screen(page, 'play'); await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 90000 }); await page.waitForTimeout(6000); },
       live: true, input: ['KeyW:1500', 'wait:400'], inputPhone: stickUp },
@@ -116,6 +118,22 @@ export default {
     }),
     fake('trainer', '.ow-svc', async () => { await window.app.openWindow('trainer', { kind: 'trainer', npc: 'sergeant_holt', name: 'Weapons Master', classes: ['warrior', 'bladesworn'] }); }),
     fake('stable', '.ow-svc', async () => { await window.app.openWindow('stable', { kind: 'stable', npc: 'stable_corwin', name: 'Stable Master', price: 120, owned: false, discount: 0 }); }),
+    // the arena (brainstorm 2026-11-27 §2): the bracket board, the champions' ladder, the reward chest and the match panel,
+    // built in the page from the same pure modules the server uses (js/rules/arena.js), in the server's own shapes
+    fake('arena-board', '.win-arena .ar-card', async () => {
+      const A = await import('./js/rules/arena.js'); const app = window.app, c = app.me.char;
+      await app.openWindow('arena', { kind: 'arena', level: c.level, wins: 0, busy: null, next: 'garran', brackets: A.brackets(app.rules).map(b => ({ id: b.id, name: b.name, levels: b.levels, mark: A.bracketMark(app.rules, c, b), clears: 0, first: true, kinds: A.rosterFor(app.rules, b).normals.length, bosses: A.rosterFor(app.rules, b).bosses.map(id => app.rules.data.monsters.monsters[id].name).slice(0, 4) })) });
+    }, async (page, ctx) => { await click(page, '.win-arena .ar-card[data-pick="b3"]', ctx); await page.waitForTimeout(500); }),
+    fake('arena-ladder', '.win-arena .ar-rank', async () => {
+      const A = await import('./js/rules/arena.js'); const app = window.app, c = app.me.char;
+      await app.openWindow('arena', { kind: 'ladder', rank: 0, title: '', titles: [], busy: null, champions: A.champions(app.rules).map(x => ({ id: x.id, rank: x.rank, name: x.name, epithet: x.epithet, level: x.level, classes: [...new Set(x.plan)].map(k => app.rules.data.classes.classes[k].name), title: x.title, beaten: false, open: !A.challengeRefusal(app.rules, c, x.id), why: A.challengeRefusal(app.rules, c, x.id), unique: A.makeUnique(app.rules, x.unique), greet: x.lines.greet })) });
+    }, async (page, ctx) => { await click(page, '.win-arena .ar-rank[data-pick="aldis"]', ctx); await page.waitForTimeout(600); }),
+    fake('arena-chest', '.win-arena-chest .ac-item', async () => {
+      const A = await import('./js/rules/arena.js'); const app = window.app;
+      const r = A.rewardShare(app.rules, A.bracketOf(app.rules, 'b1'), { first: true, seed: 5 });
+      await app.openWindow('arena-chest', { kind: 'arenaChest', id: 'arena:walk', name: 'Novice bracket', bracket: 'b1', first: true, gold: r.gold, items: r.items, xp: 0, left: 1 });
+    }),
+    { name: 'arena-hud', open: async page => { await esc(page); await page.evaluate(() => window.app.arenaUi.preview({ kind: 'waves', state: 'wave', wave: 3, of: 5, left: 4, total: 4, name: 'Iron bracket', brute: true, next: { gate: 'east', in: 9 }, gate: 'west', foes: [], gates: [{ id: 'west', name: 'the West Gate', at: [-54, 0] }, { id: 'east', name: 'the East Gate', at: [54, 0] }], chests: [] })); await page.waitForSelector('#hud .arena-panel .arena-pips'); await page.waitForTimeout(400); }, close: async page => { await page.evaluate(() => window.app.emit('place', 'world')); } },
     fake('locked', '.ow-svc', async () => { await window.app.openWindow('locked', { kind: 'locked', id: 'bandit_strongbox', name: 'Bandit Strongbox', why: 'Locked (hard). Your odds: 20%.', locked: true }); }),
     // the map editor (editor/, 2026-11-26): its own page beside the game, on the same dev world server (/ws/edit).
     // Last, because it leaves the game page. Input: fly forward (desktop W, phone the move stick).

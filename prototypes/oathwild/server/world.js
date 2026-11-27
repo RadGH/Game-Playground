@@ -224,6 +224,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       }
       return;
     }
+    // dev builds only: everything out in the arena match falls (a wave, or the champion): screenshots and the screen walk
+    if (msg.t === 'devArena' && dev) { arena?.devClear?.(); return; }
     if (msg.t === 'act') act(P, msg);
   }
 
@@ -424,7 +426,9 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         return;
       }
       case 'respec': {
-        if (!nearShrine(u)) return err(P, 'Changing your path happens at a shrine.');
+        // at a shrine, or beside a person who offers it (the arena court's class trainer)
+        const byTeacher = !!u && Object.values(book.npcs).some(n => n.services?.some(sv => sv.kind === 'respec') && n.at && near(u, npcAt(book, ws, n.id) || n.at, TALK_METRES + 2));
+        if (!nearShrine(u) && !byTeacher) return err(P, 'Changing your path happens at a shrine.');
         const kind = m.kind === 'full' ? 'full' : 'points';
         const r = respec(rules, c, kind); if (!r.ok) return err(P, r.why);
         say(P, kind === 'full' ? `Everything was reset for ${r.price} gold. Choose your classes again as you level.` : `Your points were given back for ${r.price} gold.`, 'good');

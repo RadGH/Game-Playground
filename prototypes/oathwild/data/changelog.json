@@ -1,6 +1,18 @@
 {
  "entries": [
   {
+   "id": "2026-11-26-arena",
+   "date": "2026-11-26",
+   "title": "The Arena: waves, reward chests and champions",
+   "items": [
+    "New arena on the world list: a great arena of its own, with a court of shops outside its gates. Share its code like a world; up to 10 heroes.",
+    "Pick a bracket on the board by your level (1-2 up to 9-10) and fight five waves through four gates: a brute in wave 3, a boss in wave 5, a short breather between them. A level-1 hero can start; brackets above you are marked hard, never locked.",
+    "Win and a reward chest waits for each of you in the court: gear of the bracket's level and gold. The first win of a bracket adds a piece and a magic one for sure.",
+    "Ten champions, rank 10 to the Grand Champion, fight like heroes: their own abilities, rolls and a red mark before every big blow. Beat one for their unique item and a title shown with your name.",
+    "Your hero is the same everywhere: levels, gold, gear and titles from the arena come with you into your worlds."
+   ]
+  },
+  {
    "id": "2026-11-26-combat",
    "date": "2026-11-26",
    "title": "Combat rebuilt: big spells, knockdowns, new class trees",

@@ -331,7 +331,7 @@ function selectBridge(id) {
   const decl = (ed.server.lines?.crossings || []).find(c => c.id === id) || {};
   ed.draft = { id, road: b.road, a: decl.a || null, b: decl.b || null, deck: b.deck, width: b.width, ramp: decl.ramp ?? 1.5, kind: b.kind, art: b.art || (b.kind === 'bridge' ? 'bridge-wood' : null) };
   ed.sel = { kind: 'bridge', id };
-  ed.fly.jump(b.at[0], b.at[1], { height: 14, back: 26, pitch: -0.35 });
+  ed.fly.jump(b.at[0], b.at[1], { height: 12, back: 30, pitch: -0.3, yaw: Math.atan2(b.b[0] - b.a[0], b.b[1] - b.a[1]) + Math.PI / 2 });   // side on
   renderPanel(); refreshOverlays();
 }
 function selectLine(line, id) {
@@ -558,7 +558,7 @@ function renderPanel() {
     const lim = LOOK_FIELDS;
     const names = { exposure: 'Brightness', saturation: 'Colour (saturation)', contrast: 'Contrast', warm: 'Warmth', bloom: 'Glow (bloom)', mist: 'Low mist' };
     for (const k of ['exposure', 'saturation', 'contrast', 'warm', 'bloom', 'mist']) {
-      const v = L[k] ?? r2(base[k] ?? 0), step = k === 'mist' ? 0.0002 : 0.01;
+      const v = L[k] ?? (k === 'mist' ? Math.round((base[k] ?? 0) * 10000) / 10000 : r2(base[k] ?? 0)), step = k === 'mist' ? 0.0002 : 0.01;
       h += range(`${names[k]}${L[k] == null ? ' (game)' : ''}`, k, v, lim[k][0], lim[k][1], step, 'data-look');
     }
     const hex = a => '#' + (a || [1, 1, 1]).map(v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
@@ -611,7 +611,7 @@ function labels() {
     for (const d of ed.app.scattered.decor) if (d.solid && Math.abs(d.x - at.x) < 25 && Math.abs(d.z - at.z) < 25) out.push({ at: [d.x, d.z], y: 1, text: d.id, cls: 'id' });
   }
   if (ed.tool === 'things') for (const t of allThings()) if (Math.hypot(t.at[0] - at.x, t.at[1] - at.z) < 90) out.push({ at: t.at, y: 3, text: t.name, cls: ed.sel?.ref === t.ref ? 'sel' : 'thing' });
-  if (ed.tool === 'effects' || ed.overlay.zones) for (const z of ed.server.edits.zones) out.push({ at: z.at, y: 2.5, text: z.name || ZONE_KINDS[z.kind]?.name || z.kind, cls: 'zone' });
+  if (ed.tool === 'effects' || ed.overlay.zones) for (const z of ed.server.edits.zones) if (Math.hypot(z.at[0] - at.x, z.at[1] - at.z) < z.r + 120) out.push({ at: z.at, y: 2.5, text: z.name || ZONE_KINDS[z.kind]?.name || z.kind, cls: 'zone' });
   if (ed.overlay.areas) for (const a of T.map.areas || []) out.push({ at: a.at, y: 6, text: `${a.name || nice(a.id || '')} · levels ${a.levels.join('–')}`, cls: 'area' });
   let n = 0;
   for (const L of out) {

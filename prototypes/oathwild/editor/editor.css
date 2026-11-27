@@ -28,6 +28,7 @@ select, .ed-panel input[type="number"] {
   position: absolute; right: 14px; top: calc(62px + var(--safe-t)); display: flex; flex-direction: column; gap: 8px; padding: 12px 14px;
   background: linear-gradient(var(--panel-2), var(--panel)); border: 1px solid var(--edge); border-radius: var(--r); box-shadow: var(--shadow); z-index: 30; font-size: 15px;
 }
+.ed-layers[hidden] { display: none; }
 .ed-layers label, .ed-check { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 32px; }
 .ed-layers input, .ed-check input { width: 18px; height: 18px; accent-color: var(--gold); }
 

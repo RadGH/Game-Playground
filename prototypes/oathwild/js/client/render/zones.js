@@ -156,7 +156,8 @@ export function createZones(view, { T, edits = null, quality = 'medium' }) {
       const g = post.grade, tn = L.tint;
       g.uSat.value = L.saturation; g.uCon.value = L.contrast;
       g.uWarm.value.set((1 + L.warm) * tn[0], 1 * tn[1], (1 - L.warm * 1.5) * tn[2]);
-      g.uCool.value.set(GRADE.cool[0] * tn[0], GRADE.cool[1] * tn[1], GRADE.cool[2] * tn[2]);
+      const cool = tuned ? g.uCool.value.toArray() : GRADE.cool;     // (the tuning panel's own cool shadows, when it set them this frame)
+      g.uCool.value.set(cool[0] * tn[0], cool[1] * tn[1], cool[2] * tn[2]);
     } else if (L.tint.some(v => v !== 1)) {
       // Low has no grade pass: the tint goes into the fog colour a little instead (the air, not the picture)
       tmpC.fromArray(L.fogColour); scene.fog.color.setRGB(tmpC.r * L.tint[0], tmpC.g * L.tint[1], tmpC.b * L.tint[2]);

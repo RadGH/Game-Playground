@@ -24,8 +24,8 @@
       "r": 150,
       "soft": 60,
       "amount": 1,
-      "mist": 0.0035,
-      "saturation": -0.05,
+      "mist": 0.0022,
+      "saturation": -0.04,
       "tint": "#b8d0c8",
       "tintAmount": 0.05
     },

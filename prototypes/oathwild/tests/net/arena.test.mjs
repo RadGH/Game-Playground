@@ -172,6 +172,37 @@ test('reward chests (owner report #140): each hero sees only their own, every wa
   assert.equal(b.last('arena').view.chests.length, 3, 'my friend\'s three are untouched');
 });
 
+test('a party (owner 2026-11-27: "does arena mode work for multiplayer … scale … loot for each person"): three heroes join by code, all walk onto the sand, wave 1 brings more monsters than for one, a brute is tougher, and each hero gets their own chest', async () => {
+  const wave1 = async n => {
+    const env = await setup({ build: 'dev' });
+    const a = await arenaPlayer(env, 'Ana');
+    const others = [];
+    for (let i = 1; i < n; i++) others.push(await arenaPlayer(env, `Ben${i}`, { code: a.code }));
+    const R = roomOf(env, a);
+    await a.send({ t: 'act', a: 'arena-start', bracket: 'b1' });
+    env.run(9);
+    const L = env.arenaPlace.W.arena;
+    for (const c of [a, ...others]) assert.ok(onFloor(L, meOf(env, c).x, meOf(env, c).z), `${n} heroes: everyone walked onto the sand`);
+    assert.equal(R.arena.match.heroes.size, n, `${n} heroes in the match`);
+    return { env, a, others, R, total: R.arena.match.plan.total };
+  };
+  const solo = await wave1(1), party = await wave1(3);
+  assert.ok(party.total > solo.total, `wave 1: ${solo.total} monsters alone, ${party.total} for three`);
+  const AR = await import('../../js/rules/arena.js');
+  const k1 = AR.arenaScale(party.env.rules, 'champion', 1), k3 = AR.arenaScale(party.env.rules, 'champion', 3);
+  assert.ok(k3.hp > k1.hp, 'a brute has more health for three');
+  // the win: a chest for EACH hero, each one's own
+  const { env, a, others, R } = party;
+  for (let i = 0; i < 400 && R.arena.match && R.arena.match.state !== 'won'; i++) { await a.send({ t: 'devArena' }); env.run(0.5); }
+  assert.equal(R.arena.match?.state, 'won');
+  env.run(8);
+  for (const c of [a, ...others]) {
+    const mine = c.last('arena').view.chests;
+    assert.equal(mine.length, 1, `${c.charId}: one chest of my own`);
+    assert.ok(mine[0].id.endsWith(c.charId));
+  }
+});
+
 test('everyone down: back to the court, XP kept, no chest', async () => {
   const env = await setup({ build: 'dev' });
   const a = await arenaPlayer(env, 'Cy');

@@ -2,7 +2,8 @@
 // you open the menu"; "more choices every tier"; "each icon is a single rank"):
 //   * opening the window (and the level-up window) shows NO tooltip;
 //   * the tree is one row per class level, nothing wider than the screen (a phone scrolls down, never sideways);
-//   * tapping a node opens its card right under its row; Learn spends a point through the real server.
+//   * tapping a node opens its card right under its row; Learn spends a point through the real server, and the class
+//     tab's points-left badge ticks down at once (owner report #144: it said "1" until you changed tabs).
 //   node prototypes/oathwild/tests/ui/classes-look.mjs [--base http://localhost:8401]
 // Needs the dev world server (oathwild-dev). Pictures: test-results/oathwild-classes-*.png
 import { chromium } from 'playwright';
@@ -63,10 +64,16 @@ for (const [label, vp, touch] of [['phone', { width: 390, height: 760 }, true], 
   check(`${label}: the card opens right under its row`, under);
   await page.screenshot({ path: out(`${label}-picked`) });
   const before = await page.evaluate(() => window.app.me.char.nodes['warrior/prof_axe'] || 0);
+  const badge = () => page.evaluate(() => document.querySelector('.win-classes [data-tab="warrior"] .ow-badge')?.textContent.trim() || '');
+  const badge0 = await badge();
   await page.click('[data-act="buy"]');
   await page.waitForFunction(() => window.app.me.char.nodes['warrior/prof_axe'] === 1, null, { timeout: 8000 }).catch(() => {});
   const after = await page.evaluate(() => window.app.me.char.nodes['warrior/prof_axe'] || 0);
   check(`${label}: Learn buys the node on the server`, before === 0 && after === 1, `${before} → ${after}`);
+  // the points-left badge on the class tab ticks down right away, without changing tabs (owner report #144)
+  await page.waitForTimeout(300);
+  const badge1 = await badge();
+  check(`${label}: the points-left badge ticks down on Learn`, badge0 !== '' && (badge1 === '' ? 0 : +badge1) === +badge0 - 1, `"${badge0}" → "${badge1}"`);
   await page.waitForTimeout(600);
   await page.screenshot({ path: out(`${label}-learned`), fullPage: false });
   await ctx.close();

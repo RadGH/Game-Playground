@@ -1,6 +1,6 @@
 // The arena in a real browser, the way a player gets there: title → a new hero → worlds → New arena → the court →
 // the Bracket Board (tap / E) → Start Novice → the gates open, the wave panel and the edge markers → (dev: the wave
-// falls) → … → Victory → the reward chest window → Take all; the Champions tab. Pictures + zero console errors.
+// falls) → … → Victory → only my reward chest drawn by the board → its window → Take one item → Take all (reports #139/#140); the Champions tab. Pictures + zero console errors.
 //   node prototypes/oathwild/tests/ui/arena-shots.mjs [--phone] [--base http://localhost:8401]   (needs oathwild-dev)
 // Pictures: prototypes/oathwild/shots/arena/<desktop|phone>-*.png
 import { chromium } from 'playwright';
@@ -60,10 +60,20 @@ try {
   await page.waitForTimeout(1500);
   await page.evaluate(() => window.app.act('loot-open', { id: window.app.arena.chests[0].id }));
   await page.waitForSelector('.win-arena-chest', { timeout: 10000 }); await page.waitForTimeout(800); await shot('10-chest');
+  // owner report #140: only MY chest is drawn by the board (the court used to show four always-there chests)
+  const drawn = () => page.evaluate(() => (window.app.worldView?.rewardMeshes || []).filter(m => m.holder.visible).length);
+  const shown = await drawn(); log(`reward chests drawn: ${shown}`);
+  if (shown !== 1) errors.push(`one chest of mine waits, ${shown} are drawn`);
   const bag0 = await page.evaluate(() => window.app.me.char.bag.length);
+  // owner report #139: one item's own Take button works (then Take all for the rest)
+  await tap('.win-arena-chest [data-act="take"]'); await page.waitForTimeout(1200);
+  const bagT = await page.evaluate(() => window.app.me.char.bag.length);
+  if (bagT !== bag0 + 1) errors.push(`Take put ${bagT - bag0} items in the bag, not 1`);
   await tap('.win-arena-chest [data-act="all"]'); await page.waitForTimeout(1500);
   const bag1 = await page.evaluate(() => window.app.me.char.bag.length);
-  if (bag1 <= bag0) errors.push(`Take all put nothing in the bag (${bag0} → ${bag1})`);
+  if (bag1 <= bagT) errors.push(`Take all put nothing in the bag (${bagT} → ${bag1})`);
+  await page.waitForTimeout(500);
+  if (await drawn() !== 0) errors.push('the emptied chest is still drawn');
   const off = await offScreen(); if (off.length) errors.push('off screen: ' + off.join(', '));
   log('done');
 } catch (e) { console.log('FAILED', e.message); errors.push('FAILED ' + e.message); await shot('fail').catch(() => {}); }

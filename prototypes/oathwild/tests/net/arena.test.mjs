@@ -106,6 +106,11 @@ test('a level-1 hero wins the Novice bracket: five waves through the gates, a re
   assert.ok(w.gold > 0 && w.items.length === 3, `gold and three items (${w.gold}, ${w.items.length})`);
   assert.ok(w.items.some(it => it.rarity !== 'normal'), 'a first clear holds a magic-or-better piece');
   const bag0 = a.last('me').char.bag.length, gold0 = a.last('me').char.gold;
+  // one item with its own Take button (owner report #139), then Take all for the rest
+  await a.send({ t: 'act', a: 'loot-take', id: chests[0].id, item: w.items[1].id });
+  env.run(0.1);
+  assert.equal(a.last('me').char.bag.length, bag0 + 1, 'Take put that one item in my bag');
+  assert.deepEqual(a.last('win').items.map(i => i.id), w.items.filter(i => i.id !== w.items[1].id).map(i => i.id), 'the chest window shows what is left');
   await a.send({ t: 'act', a: 'loot-all', id: chests[0].id });
   env.run(0.1);
   const me = a.last('me').char;
@@ -113,6 +118,58 @@ test('a level-1 hero wins the Novice bracket: five waves through the gates, a re
   assert.equal(me.gold, gold0 + w.gold, 'the gold is mine');
   assert.equal(me.arena.clears.b1, 1, 'the clear is on my hero');
   assert.equal(a.last('arena').view.chests.length, 0, 'the empty chest is gone');
+});
+
+/** Win a bracket match fast (dev build: devArena clears what is out, wave after wave) and walk back to the court. */
+async function quickWin(env, a, bracket = 'b1') {
+  const R = roomOf(env, a);
+  await a.send({ t: 'act', a: 'arena-start', bracket });
+  for (let i = 0; i < 400 && R.arena.match && R.arena.match.state !== 'won'; i++) { await a.send({ t: 'devArena' }); env.run(0.5); }
+  assert.equal(R.arena.match?.state, 'won', 'the match was won');
+  env.run(8);
+  assert.ok(!R.arena.match, 'back in the court');
+}
+
+test('reward chests (owner report #140): each hero sees only their own, every waiting chest has its own spot and opens, the counts are right', async () => {
+  const env = await setup({ build: 'dev' });
+  const a = await arenaPlayer(env, 'Gil');
+  const b = await arenaPlayer(env, 'Hal', { code: a.code });
+  const ua = meOf(env, a), ub = meOf(env, b);
+  ua.maxHp = ua.hp = ub.maxHp = ub.hp = 5000;
+  await quickWin(env, a);
+  await quickWin(env, a);
+  let va = a.last('arena').view.chests, vb = b.last('arena').view.chests;
+  assert.equal(va.length, 2, 'two wins, two chests for me');
+  assert.equal(vb.length, 2, 'and two for my friend');
+  assert.ok(va.every(c => c.id.endsWith(a.charId)) && vb.every(c => c.id.endsWith(b.charId)), 'each list holds only that hero\'s chests');
+  // the drawn chests: the court has one chest spot per `chestSpots` entry, drawn hidden (render/world.js rewardMeshes);
+  // arena-ui.js shows a spot only while one of MY chests stands there — so the spots must be the chest spots
+  const L = env.arenaPlace.W.arena, props = env.arenaPlace.W.data.placements.props.filter(p => p.reward);
+  assert.deepEqual(props.map(p => p.at), L.chestSpots, 'a hidden reward-chest prop on every chest spot, nothing else drawn there');
+  assert.ok(!env.arenaPlace.W.data.placements.props.some(p => p.art?.startsWith('chest') && !p.reward), 'no always-drawn chest in the court');
+  assert.notDeepEqual(va[0].at, va[1].at, 'my two chests stand on different spots');
+  // what the snapshot lists to use (lb) is mine only
+  const lbA = a.all('s').at(-1).lb || [];
+  assert.ok(lbA.filter(x => x[3] === 'reward').every(x => x[0].endsWith(a.charId)), 'I can only use my own chests');
+  // open the first, empty it: the window says one more waits; then a third win takes a FREE spot (not the second's)
+  ua.x = va[0].at[0] - 1; ua.z = va[0].at[1];
+  await a.send({ t: 'act', a: 'loot-open', id: va[0].id });
+  await a.send({ t: 'act', a: 'loot-all', id: va[0].id }); env.run(0.1);
+  assert.equal(a.last('win').left, 1, 'one more chest by the board (not counting the one just emptied)');
+  await quickWin(env, a);
+  va = a.last('arena').view.chests;
+  assert.equal(va.length, 2, 'the second chest and the new one');
+  assert.notDeepEqual(va[0].at, va[1].at, 'the new chest does not stack on the one still waiting');
+  // each waiting chest opens
+  for (const c of va) {
+    ua.x = c.at[0] - 1; ua.z = c.at[1];
+    await a.send({ t: 'act', a: 'loot-open', id: c.id });
+    assert.equal(a.last('win').kind, 'arenaChest', `chest ${c.id} opens`);
+    await a.send({ t: 'act', a: 'loot-all', id: c.id }); env.run(0.1);
+  }
+  assert.equal(a.last('win').left, 0, 'no more chests');
+  assert.equal(a.last('arena').view.chests.length, 0, 'all opened');
+  assert.equal(b.last('arena').view.chests.length, 3, 'my friend\'s three are untouched');
 });
 
 test('everyone down: back to the court, XP kept, no chest', async () => {

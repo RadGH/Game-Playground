@@ -252,7 +252,7 @@ async function buildForest() {
   const list = [], R = 85, step = 11;
   for (let gx = -R; gx <= R; gx += step) for (let gz = -R; gz <= R; gz += step) {
     const x = gx + (rng() - 0.5) * step * 0.9, z = gz + (rng() - 0.5) * step * 0.9;
-    if (Math.hypot(x, z) > R || Math.hypot(x - 18, z - 40) < 16 || rng() < 0.18) continue;   // a clearing to stand in
+    if (Math.hypot(x, z) > R || z > 18 + 10 * Math.sin(x * 0.05) || rng() < 0.18) continue;   // a wood with a meadow in front of it
     const kind = pick(), r = GAME().trees[kind];
     if (r.giant && list.some(t => Math.hypot(t.x - x, t.z - z) < r.crown * 0.7)) continue;
     list.push({ id: r.tree, x, z, rot: rng() * 6.28, h: r.height * (0.85 + rng() * 0.3) });
@@ -260,10 +260,10 @@ async function buildForest() {
   const f = await plantTrees(list, { lod: state.fLod, cheap: state.fLod === 2, wind, looks: state.fLod === 2 ? 1 : 2 });
   const group = f.group;
   const grass = grassPatch(R + 20, [12000, 8000, 4000][state.fLod], rngOf(9)); group.add(grass);
-  for (const [x, z] of [[18, 40], [14, 44], [22, 37]]) { const pz = person(x, z, rng() * 6); if (pz) group.add(pz); }
+  for (const [x, z] of [[-6, 40], [-2, 44], [3, 38]]) { const pz = person(x, z, Math.PI + rng() - 0.5); if (pz) group.add(pz); }
   view = { group, stats: { ...f.stats, triangles: f.stats.triangles + grass.count * grass.geometry.index.count / 3 }, dispose() { f.dispose(); grass.geometry.dispose(); }, labels: [] };
   scene.add(group);
-  camera.position.set(26, 5, 74); controls.target.set(6, 9, 18); controls.update();
+  camera.position.set(-4, 7, 86); controls.target.set(0, 12, 6); controls.update();
   frameSun(R + 30);
 }
 function frameSun(r) {

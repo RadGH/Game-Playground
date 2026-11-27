@@ -180,3 +180,4 @@
   .tk-modes button { padding: 7px 8px; font-size: 12.5px; }
   .tk-seg button { padding: 6px 8px; }
 }
+.tk-hud:empty { display: none; }

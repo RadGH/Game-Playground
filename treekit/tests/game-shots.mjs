@@ -25,14 +25,9 @@ await page.evaluate(async () => {
   app.go('play', { enter: e });
 });
 await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 120000 });
-const pick = await page.evaluate(() => {
-  const T = window.app.scattered.trees;
-  const giant = T.find(t => /ancient/.test(t.art)) || T[0];
-  const oak = T.find(t => /oak-a/.test(t.art) && Math.hypot(t.x - giant.x, t.z - giant.z) > 200) || T[1];
-  const birch = T.find(t => /birch/.test(t.art)) || T[2];
-  const pine = T.find(t => /pine-b|spruce/.test(t.art)) || T[3];
-  return { giant, oak, birch, pine };
-});
+// fixed spots (flat ground, trees that stand in the same place before and after — found with the scatter in node), so
+// before / after pictures are the same view: --spots '{"oak":[x,z],"giant":[x,z],"wood":[x,z]}' overrides
+const pick = Object.fromEntries(Object.entries(JSON.parse(arg('spots', '{"oak":[-14.85,-254.63],"giant":[-320.03,141.83],"wood":[-110.13,-184.64]}'))).map(([k, [x, z]]) => [k, { x, z }]));
 async function shoot(name, t, dist, pitch = -700, side = 0.5) {
   const x = t.x + Math.sin(side) * dist, z = t.z + Math.cos(side) * dist;
   await page.evaluate(([x, z]) => window.app.net.send({ t: 'devTp', x, z }), [x, z]);
@@ -43,7 +38,8 @@ async function shoot(name, t, dist, pitch = -700, side = 0.5) {
 }
 await shoot('oak-near', pick.oak, 24);
 await shoot('giant-near', pick.giant, 42, -900);
-await shoot('wood-far', pick.oak, 70, -250, 3.8);
+await shoot('wood-far', pick.wood, 70, -250, 3.8);
+await shoot('wood-edge', pick.wood, 30, -350, 2.2);
 // the wind: the same view calm and in a storm a moment apart, and the shader count before / after (rule 29)
 const hasWind = await page.evaluate(() => !!window.__owWind);
 let windReport = null;

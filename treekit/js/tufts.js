@@ -129,6 +129,16 @@ export function tierClumps(plan, lod = 0) {
     if (i === plan.tiers.length - 1) {   // the crown's point: a puff, then a small one at the very tip so no bare trunk shows
       out.push({ c: new THREE.Vector3(0, tr.y + tr.H * 0.62, 0), r: tr.R * 0.42, ph: tr.ph });
       out.push({ c: new THREE.Vector3(0, tr.y + tr.H * 1.02, 0), r: tr.R * 0.26, ph: tr.ph, flat: 1.3 });
+      // a pine's trunk runs on above its flat top tiers: needles up the rest of it, so no bare pole sticks out of the
+      // crown (Tree Kit 2026-11-26 — seen on the forest page)
+      const top = plan.trunk?.ctrl?.[plan.trunk.ctrl.length - 1];
+      if (top) {
+        const from = tr.y + tr.H * 1.02, gap = top.y - from;
+        for (let k = 1; gap > tr.R * 0.2 && k <= Math.ceil(gap / (tr.R * 0.45)); k++) {
+          const f = Math.min(1, k * tr.R * 0.45 / gap), p = new THREE.Vector3(0, from + gap * f, 0).lerp(new THREE.Vector3(top.x, top.y, top.z), f * f);
+          out.push({ c: p, r: tr.R * (0.26 - 0.1 * f), ph: tr.ph, flat: 1.3 });
+        }
+      }
     }
   });
   return out;

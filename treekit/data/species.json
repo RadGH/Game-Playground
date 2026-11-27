@@ -242,13 +242,13 @@
       "oak-a": { "tree": "oak", "height": 21, "trunk": 0.89, "crown": 8.27 },
       "oak-b": { "tree": "oak", "height": 24, "trunk": 1.03, "crown": 9.46 },
       "birch": { "tree": "birch", "height": 20, "trunk": 0.62, "crown": 4.73 },
-      "pine-a": { "tree": "pine", "height": 26, "trunk": 0.67, "crown": 6.48 },
-      "pine-b": { "tree": "spruce", "height": 27, "trunk": 0.66, "crown": 5.03 },
+      "pine-a": { "tree": "pine", "height": 26, "trunk": 0.65, "crown": 6.33 },
+      "pine-b": { "tree": "spruce", "height": 27, "trunk": 0.65, "crown": 4.99 },
       "willow": { "tree": "willow", "height": 16, "trunk": 0.84, "crown": 8.09 },
       "marsh-tree": { "tree": "beech", "height": 19, "trunk": 0.69, "crown": 4.81 },
       "dead-tree": { "tree": "dead_pine", "height": 18, "trunk": 0.48, "crown": 4.24 },
       "ancient-oak": { "tree": "ancient_oak", "height": 38, "giant": true, "trunk": 3.4, "crown": 17.89 },
-      "giant-spruce": { "tree": "spruce", "height": 44, "giant": true, "trunk": 1.15, "crown": 8.2 }
+      "giant-spruce": { "tree": "spruce", "height": 44, "giant": true, "trunk": 1.13, "crown": 8.13 }
     },
     "understory": {
       "shrub": { "tree": "shrub", "height": 1.8, "shadow": false },

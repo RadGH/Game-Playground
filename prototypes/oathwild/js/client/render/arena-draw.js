@@ -37,7 +37,7 @@ export async function createArenaView({ scene, L, quality = 'medium' }) {
     parts.push(box(b.hw * 2 + 0.1, 0.35, b.hd * 2 + 0.5, [b.x, y0 + W.height + 0.17, b.z], b.facing, 'fieldstone', WARM));
   }
   // ---------------------------------------------------------------- the tiers (stepped, round the whole bowl but the passage)
-  const HG = L.heroGate, gapHalf = a => { let d = a - HG.angle; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return Math.abs(d); };
+  const HG = { ...L.heroGate, width: cfg.heroGate.width }, gapHalf = a => { let d = a - HG.angle; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return Math.abs(d); };
   for (const [i, t] of L.tiers.entries()) {
     const r = (t.r0 + t.r1) / 2, depth = t.r1 - t.r0 + 0.05, n = Math.ceil(2 * Math.PI * r / 4), da = 2 * Math.PI / n;
     const top = y0 + t.y + 0.55, h = top - (y0 - 1);
@@ -60,7 +60,7 @@ export async function createArenaView({ scene, L, quality = 'medium' }) {
   for (const b of L.ring.passage) parts.push(box(b.hw * 2, cfg.wall.height + 6, b.hd * 2, [b.x, y0 + (cfg.wall.height + 6) / 2 - 1, b.z], b.facing, 'stone', STONE));
   for (const rr of [cfg.wall.r, O.r]) {
     const [x, z] = polar(HG.angle, rr), hgt = rr === O.r ? O.height : W.height + 4;
-    parts.push(box(HG.width + 3, 2.2, 2.6, [x, y0 + hgt - 1.1 + (rr === O.r ? 0 : 1.5), z], HG.angle + Math.PI / 2, 'fieldstone', WARM));
+    parts.push(box(HG.width + 3, 2.2, 2.6, [x, y0 + hgt - 1.1 + (rr === O.r ? 0 : 1.5), z], HG.angle, 'fieldstone', WARM));
     for (const s of [-1, 1]) { const px = x + Math.cos(HG.angle) * (HG.width / 2 + 0.9) * s, pz = z - Math.sin(HG.angle) * (HG.width / 2 + 0.9) * s; parts.push(box(1.8, hgt + 1, 2.8, [px, y0 + (hgt + 1) / 2 - 1, pz], HG.angle, 'fieldstone', '#cbc2b2')); }
   }
   // ---------------------------------------------------------------- the monster gates + the champions' gate: recess, pillars, lintel

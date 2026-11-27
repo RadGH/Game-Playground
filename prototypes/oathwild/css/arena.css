@@ -31,7 +31,9 @@ body.in-arena .hud-tracker { display: none; }
 .arena-banner.go { animation: arena-in .45s ease-out; }
 @keyframes arena-in { from { opacity: 0; transform: translateX(-50%) scale(1.25); } }
 @media (max-width: 760px) {
-  .arena-panel { left: 50%; right: auto; transform: translateX(-50%); top: calc(70px + var(--safe-t)); width: min(300px, 76vw); padding: 6px 10px 8px; gap: 3px; }
+  /* under the minimap and its place name, on the right (the party list owns the left side): nothing covered (rule 15) */
+  .arena-panel { right: calc(8px + var(--safe-r)); top: calc(148px + var(--safe-t)); width: min(220px, 46vw); padding: 6px 9px 7px; gap: 3px; }
+  .arena-row { flex-wrap: wrap; gap: 0 6px; }
   .arena-panel h4 { font-size: 13px; } .arena-row { font-size: 14px; } .arena-sub { font-size: 12px; }
   .arena-banner { top: calc(28% + var(--safe-t)); } .arena-banner b { font-size: 24px; }
 }

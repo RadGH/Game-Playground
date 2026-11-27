@@ -44,7 +44,7 @@ export default {
     { name: 'credits', open: async (page, ctx) => { await click(page, '[data-act="credits"]', ctx); await page.waitForSelector('.cr-modal .cr-list li'); await page.evaluate(() => document.querySelectorAll('.cr-modal .cr-list li').forEach(n => n.setAttribute('data-lint-skip', ''))); }, close: esc },
     { name: 'title-menu', open: async (page, ctx) => { await click(page, '[data-act="menu"]', ctx); await page.waitForSelector('.ow-menu'); }, close: esc },
     { name: 'settings', open: async (page, ctx) => { await click(page, '[data-act="settings"]', ctx); await page.waitForSelector('.ow-set'); },
-      input: async (page, ctx) => { await click(page, '.ow-set [data-tab="graphics"]', ctx); await page.waitForTimeout(300); }, close: esc },
+      input: async (page, ctx) => { await click(page, '.ow-set [data-tab="graphics"]', ctx); await page.waitForSelector('.ow-set [data-look="vivid"]'); await click(page, '.ow-set [data-look="custom"]', ctx); await page.waitForSelector('.ow-set [data-look-knob]'); await click(page, '.ow-set [data-look="classic"]', ctx); await page.waitForTimeout(300); }, close: esc },   // the Look panel: presets + Custom sliders
     { name: 'controls', open: async page => { await page.evaluate(() => window.app.openWindow('controls')); await page.waitForSelector('.ow-set [data-rebind]'); }, close: esc },
     win('report', '.ow-rep textarea'),
     { name: 'chars', open: async (page, ctx) => { await esc(page); await click(page, '[data-act="play"]', ctx); await screen(page, 'chars'); await page.waitForTimeout(1200); } },

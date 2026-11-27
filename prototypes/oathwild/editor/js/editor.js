@@ -15,6 +15,10 @@ import { createGround } from '../../js/game/ground.js';
 import { normEdits, ZONE_KINDS, LOOK_FIELDS, GROUND_KINDS, thingRef } from '../../js/world/edits.js';
 import { createView, QUALITY } from '../../js/client/render/view.js';
 import { createAmbient } from '../../js/client/render/ambient.js';
+import { createWeatherView } from '../../js/client/render/weather.js';
+import { createLook } from '../../js/client/render/look.js';
+import { mountWeatherPicker } from '../../js/client/weather-picker.js';
+import { mountLookPicker } from '../../js/client/ui/look-panel.js';
 import { createZones } from '../../js/client/render/zones.js';
 import { makeWorldView, dropWorldView, rebuildAppWorld } from '../../js/client/live-edits.js';
 import { loadTuning } from '../../../../shared/tune.js';
@@ -86,6 +90,14 @@ async function boot() {
   app.worldView = makeWorldView(app);
   app.zones = createZones(app.view, { T: W.terrain, edits: W.data.edits, quality });
   app.ambient = createAmbient(app.view, { T: W.terrain, trees: scattered.trees, chimneys: app.worldView.chimneys || [], quality, sound: null });
+  // weather (preview from the top bar) and the Look (the game's presets; kept with the game's own settings on this device)
+  app.weather = createWeatherView(app.view, { heightAt: (x, z) => app.ground.y(x, z), T: W.terrain, quality, seed: 7 });
+  app.view.afterWeather = () => app.weather.apply();
+  try { app.settings.look = JSON.parse(localStorage.getItem('oathwild.settings') || '{}').look; } catch { /* private window */ }
+  app.lookStyle = createLook(app);
+  if (app.tuning) app.view.tuning = app.lookStyle.tuning(app.tuning);
+  app.lookStyle.applyFx();
+  app.view.afterQuality = q => { app.weather.setQuality(q); app.lookStyle.applyFx(); };
   ed.fly = createFly(app.view.camera, app.view.renderer.domElement, { heightAt: (x, z) => app.W.terrain.heightAt(x, z), lookWithLeft: e => !ed.grabbing && (ed.tool === 'look' || e.pointerType === 'touch'), blocked: () => !!document.querySelector('.gdlg') });
   const start = prefs.cam || { x: -200, z: 0, yaw: 0.9, pitch: -0.5 };
   ed.fly.jump(start.x, start.z, { yaw: start.yaw ?? 0.9, pitch: start.pitch ?? -0.5, height: 30, back: 45 });
@@ -135,6 +147,14 @@ async function redrawWorld({ edits, map }) {
     dropWorldView(app, old);
     app.zones.setEdits(edits);
     ed.map.draw();
+  ed.wxPick = mountWeatherPicker(ui.querySelector('[data-slot="weather"]'), { weather: ed.app.weather });
+  ed.lookPick = mountLookPicker(ui.querySelector('[data-slot="look"]'), {
+    get: () => ed.app.settings.look || { id: 'classic' },
+    set: next => {
+      ed.app.settings.look = next; ed.app.lookStyle.set(next);
+      try { const all = JSON.parse(localStorage.getItem('oathwild.settings') || '{}'); all.look = next; localStorage.setItem('oathwild.settings', JSON.stringify(all)); } catch { /* private window */ }
+    },
+  });
   } finally { redrawing = null; setBusy(-1); }
 }
 
@@ -357,6 +377,7 @@ function buildUi() {
       <label class="ed-sel" data-tip="The game's graphics setting: Low is what most phones see"><span>Quality</span>
         <select data-act="quality">${Object.keys(QUALITY).map(q => `<option value="${q}"${q === ed.app.settings.quality ? ' selected' : ''}>${nice(q)}</option>`).join('')}</select></label>
       <div class="ed-weather" data-slot="weather" hidden></div>
+      <div class="ed-weather" data-slot="look" hidden></div>
       <button class="ow-btn ow-small" data-act="map" data-tip="The map from above (M). Click a spot to fly there.">🗺 Map</button>
       <button class="ow-btn ow-small ed-more" data-act="layers" data-tip="What to show on top of the world">Layers ▾</button>
     </header>
@@ -640,6 +661,7 @@ function loop() {
   const look = { x: f.pos.x - Math.sin(f.yaw) * 20 * Math.cos(f.pitch), z: f.pos.z - Math.cos(f.yaw) * 20 * Math.cos(f.pitch) };
   app.view.follow(look.x, app.W.terrain.heightAt(look.x, look.z), look.z);
   app.worldView.update(dt, look);
+  app.ambient.wet = app.weather.update(dt, { at: look }).rain;
   app.ambient.update(dt, look);
   app.zones.update(dt, { x: f.pos.x, z: f.pos.z });
   app.view.render();

@@ -206,6 +206,18 @@
 .ow-set-key:hover, .ow-set-key.pad-focus { border-color: var(--gold); }
 .ow-set-wait { color: var(--ink); border-style: dashed; }
 .ow-set-fixed { color: var(--ink-dim); font-weight: 700; }
+/* the Look panel (js/client/ui/look-panel.js): five preset cards, Custom sliders, effects with their phone cost */
+.ow-look-cards { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.ow-look-card { min-height: 92px; }
+.ow-look-fx > span { flex: 1 1 auto; min-width: 0; }
+.ow-look-fx .ow-range { flex: 0 1 200px; max-width: 220px; }
+.ow-look-val { color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: right; }
+.ow-look-cost { margin-top: 2px; font-weight: 700; }
+.ow-look-cost-low { color: #9ccf86 !important; }
+.ow-look-cost-medium { color: #e8c170 !important; }
+.ow-look-cost-high { color: #e8946a !important; }
+.ow-look-off { opacity: .6; }
+.ow-look-note { color: var(--ink-dim); font-size: 14px; margin: 10px 0 0; }
 
 /* ---- report a bug ---- */
 .ow-rep-label { display: block; font-weight: 800; margin: 0 0 8px; color: var(--gold); font-size: 15px; font-family: var(--font); }
@@ -223,6 +235,11 @@
   .ow-menu-grid { grid-template-columns: repeat(4, 1fr); }
   .ow-menu-tile { min-height: 64px; font-size: 13px; }
   .ow-set-choices { grid-template-columns: 1fr; }
+  .ow-look-cards { grid-template-columns: 1fr 1fr; }
+  .ow-look-card { min-height: 0; }
+  .ow-look-card small { display: none; }
+  .ow-look-fx { flex-wrap: wrap; }
+  .ow-look-fx .ow-range { flex: 1 1 100%; max-width: none; }
   .ow-set-table th:nth-child(3), .ow-set-table td:nth-child(3) { display: none; }
   .ow-svc-horse-ico { width: 56px; height: 56px; }
   /* the pick pane: pinned at the bottom of the window, opaque, the card scrolls by itself */

@@ -118,6 +118,74 @@ zone fields as additions), so a preset can multiply or offset them in ONE place:
 zones.js (the `base` it blends from is the game's numbers after step 1). Particles: two instanced quad meshes with a
 fixed pool per quality (Low 240 / Medium 640 / High 1100), spent on zones within 70 m.
 
+## Weather (world-tools round 2026-11-26)
+
+Owner: "Can we have weather from thousand vale, it has lightning and storm effects." The weather is the **server's**,
+per region, so everyone in a world sees the same storm.
+
+- **What the weather is** — `js/world/weather.js` (pure; server, browser and tests) with its numbers in
+  `js/world/weather-data.js`. World Forge (`worldgen/js/weather.js`) gives each region its odds from a climate
+  (Brightwater Vale: mostly fair, the odd shower; Thornmere Wilds: wetter, foggier, more storms — `bias` leans each one).
+  Kinds: Clear, Fair, Cloudy, Overcast, Drizzle, Rain, Thunderstorm, Fog (Snowfall / Blizzard kept for a high or
+  northern region later: `snow: true` on its climate). A weather holds 10–26 real minutes (no day clock yet, so this
+  stands in for "a few in-game hours") and rolls into the next over 50 s. Across the region border the two weathers
+  blend over 45 m.
+- **Saved and sent** — `ws.weather` rides in the world save; the world-state message carries `wx` (per region
+  `[from, to, how far, seconds, held]`) and `wxs` (the seed lightning is timed by). The browser rolls a change on between
+  messages from the world clock.
+- **Lightning is the same for everyone** — one roll per second of world time from the world's seed
+  (`strikesBetween`); each player hears the thunder after their own distance (343 m a second).
+- **Drawing** — `js/client/render/weather.js`: Farhold's rain on the graphics card (`prototypes/farhold/js/rain.js`, used
+  by path: streaks leaning with the wind, splashes and rings, grey sheets of rain in the distance, blown leaves in a
+  gale), a cloud layer inside the sky (Thousandvale's painted cloudy sky round the horizon — `img/sky/cloudy.webp`,
+  copied from `thousandvale/assets/sky/` — plus Farhold's cloud deck crossing overhead downwind, grey veil in a storm),
+  a bolt with branches, a light made once with the view that flashes the ground (rule 29), the sky lit from inside,
+  thunder (`sfx` `thunder`), gloom (less sun and sky fill, slate-grey fog, slightly lower exposure and colour), fog that
+  pulls the view in and thickens the valley mist, cloud shadows that come and go with the cover, puddles on level ground
+  that grow the longer it rains and mirror the sky, and the rain / storm sound bed (`ambience.rain.*`, `ambience.storm`).
+  Motes fade and butterflies shelter in the rain (`render/ambient.js` `wet`, `bedOverride`).
+- **Wind** — the weather drives the ONE wind (`render/wind.js`, tree kit round): every frame `setFromWeather({ strength: wind × 1.55, gust })`, so a storm bends the woods hardest and the rain leans the same way as the trees and grass. (Farhold's wind stands in only if the one wind is missing.)
+- **Cost** — all pooled and made at start, drawn once hidden in the first frames so nothing compiles when the first storm
+  arrives. Low: 1,600 rain streaks, no splashes, sheets, puddles or blown leaves. Medium 4,200 / 160 splashes / 40
+  puddles; High 7,000 / 300 / 72. Measured numbers: `tests/ui/weather-shots.mjs`.
+- **Dev** — `{ t: 'devWeather', key: 'storm', region?, lock?, instant?, secs? }` or `{ t: 'devWeather', release: true }`
+  (dev world server only). Map editor: `mountWeatherPicker(slot, { weather, onForce })` from
+  `js/client/weather-picker.js` (preview here, or hold one for the dev world). Tests: `tests/net/weather.test.mjs`
+  (through the real hub: a forced storm reaches every client, save round-trip, the clock, the border blend, strikes),
+  `tests/ui/weather-shots.mjs` (pictures + numbers per weather, shader programs built while the weather changes = 0,
+  frame time).
+
+## Look setting (world-tools round 2026-11-26)
+
+Owner: "shaders like visual effects like used in minecraft with mods … Can we have some shader options to adjust the
+look." ☰ Settings → Graphics → **Look** (per device, kept in `localStorage` with the other settings — rule 43), and the
+same panel in the map editor (`js/client/ui/look-panel.js`).
+
+- **Presets** (`js/client/render/look-presets.js`): **Classic** (today's picture, bit for bit), **Vivid** (storybook
+  colour, rich sky, shining water), **Cinematic** (warm light, cool shade, light shafts, soft lens in the distance),
+  **Moody** (deeper shadows, quieter colour, heavier skies), **Custom** (starts from the look you had; every slider).
+- **Colour and light** are factors on the Look tuning numbers (`data/tuning.json` group Look) through a stand-in tuning
+  object (`js/client/render/look.js`), so the map editor's region looks, the effect zones and the weather all keep
+  working on top. Switching changes numbers only — nothing is rebuilt.
+- **Effects** (each shows its phone cost; the heavy ones are off on Low): light shafts, soft long shadows, contact
+  shading, distance blur, water shine (reflections, shoreline foam, finer ripples — `render/water-look.js`), rich sky,
+  wet look in rain. Waving grass and leaves are not a setting: the one wind moves them in every preset.
+- **How it is wired**: `view.setLookFx(fx)` (render/view.js) — sky richness (`rich` uniform in the sky shader), the
+  sun's shadow reach (+70%) and softness (wider filter), water shine (`WATER_LOOK` uniform; the water carries its depth
+  per corner from the terrain's water grid), and `post.setLook(fx)` (render/post.js) — light shafts (High's faint rays,
+  up to 25% stronger, or built on Medium), contact shading (High's GTAO, or built on Medium), distance blur (a 12-tap
+  blur by depth; the scene is then drawn into its own target with a depth texture, `look-passes.js SceneDepthPass`).
+  The wet look is `ATMOS.set({ wet })` (render/atmos.js, a uniform on every fogged material) = how soaked the ground is
+  (render/weather.js) × the preset's `wet`. All of these are in the shaders from the start at strength 0, so Classic
+  draws exactly what it did; a pass a quality never had is built once on pick behind a short dark fade
+  (`.ow-look-fade`), and `view.afterQuality` re-fits the Look and the weather when the graphics setting changes.
+- **Map editor**: a compact Look menu and the Weather menu in its top bar (`mountLookPicker`, `mountWeatherPicker`);
+  the editor keeps the Look with the game's own settings on that device.
+- Tests: `tests/world/look-presets.test.mjs` (Classic returns the very same numbers, presets move only Look numbers,
+  bloom ≤ 0.15 and no black lift in any preset, Custom clamps and round-trips), `tests/ui/preset-shots.mjs` (each preset
+  picked through the real Settings buttons, pictures + numbers, difference from today, shader programs built on a
+  second round of switching = 0, the pick survives a reload, phone settings picture), `tests/walk.mjs` settings line.
+
 ## The rules core (`js/rules/`, pure — runs in Node, the server and the browser)
 
 | Module | What it does |

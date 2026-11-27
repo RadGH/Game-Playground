@@ -8,6 +8,7 @@ import { createView } from '../render/view.js';
 import { makeWorldView } from '../live-edits.js';
 import { createZones } from '../render/zones.js';
 import { createWeatherView } from '../render/weather.js';
+import { createLook } from '../render/look.js';
 import { createActors } from '../render/actors.js';
 import { createFx } from '../render/fx.js';
 import { createCasterFx } from '../render/caster-fx.js';
@@ -43,7 +44,11 @@ export async function show(app, { enter = null } = {}) {
     // the weather (render/weather.js): made with the view, before the first frame (its lightning light is made once)
     app.weather = createWeatherView(app.view, { heightAt, T, quality: app.settings.quality, sound: () => (app.settings.sfxOn ? app.sound : null), seed: 7 });
     app.view.afterWeather = () => app.weather.apply();
-    app.on('settings', st => { if (app.weather && st.quality !== app.weather.stats().quality) app.weather.setQuality(st.quality); });
+    // the Look setting (render/look.js; ☰ Settings → Graphics): its colour factors ride on the Look tuning numbers
+    app.lookStyle = createLook(app);   // (app.look is the spell look, render/spell-look.js)
+    app.lookStyle.applyFx();
+    app.view.afterQuality = q => { app.weather?.setQuality(q); app.lookStyle?.applyFx(); };
+
     // a quest object that is an animal (Chestnut the mare): a real body instead of the world's fallback box
     const mountIds = new Set((app.art.mounts || []).map(m => m.id));
     for (const o of placements.objects || []) {
@@ -55,7 +60,7 @@ export async function show(app, { enter = null } = {}) {
   const view = app.view, actors = app.actors, fx = app.fx;
   const IDLES = W.data.towns?.idles || {};                 // townspeople's work routines (data/towns.json)
   const villagers = W.town ? createVillagers({ plan: W.town, actors: app.actors, heightAt, quality: app.settings.quality }) : null;
-  view.tuning = app.tuning;          // the Look numbers (lighting, grade, bloom, mist, clouds) live from the ?tune panel
+  view.tuning = app.lookStyle ? app.lookStyle.tuning(app.tuning) : app.tuning;   // the Look numbers (lighting, grade, bloom, mist, clouds) live from the ?tune panel, with the player's Look preset on top
   // ambient life round the camera (motes, leaves, chimney smoke, birds, butterflies) and the ambience bed for where you stand
   // effect zones and region looks from data/edits.json (render/zones.js — the same module the map editor draws with)
   app.zones = createZones(view, { T, edits: W.data.edits, quality: app.settings.quality });

@@ -349,6 +349,7 @@ export function createWeatherView(view, { heightAt, T = null, quality = 'medium'
       mul(cl, 'w', 1, -0.12 * broken);
       const grade = view.post?.grade;
       if (grade) mul(grade.uSat, 'value', 1 - Lk.saturation * g);
+      ATMOS.set({ wet: state.wet * (view.lookFx?.wet || 0) });       // the Look's wet look: soaked ground darkens in the rain (0 in Classic)
     },
     dispose() {
       precip.dispose();

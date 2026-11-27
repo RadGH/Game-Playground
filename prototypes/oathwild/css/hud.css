@@ -35,7 +35,7 @@ body.ow-nomouse[data-screen="play"] #view { cursor: none; }
 .hud-mini canvas { width: 168px; height: 168px; display: block; border-radius: 50%; box-shadow: 0 4px 16px rgba(0, 0, 0, .5); }
 .hud-mini-place { text-align: center; margin-top: 4px; font-family: var(--font-head); font-size: 13px; color: var(--gold); text-shadow: 0 1px 3px #000; white-space: nowrap; }
 /* phones: one small line, allowed a little wider than the map so "The Arena Grounds" never wraps into what is below */
-body.ow-touch .hud-mini-place { font-size: 11px; letter-spacing: .01em; margin-top: 2px; width: 200px; margin-left: 50%; transform: translateX(-50%); overflow: hidden; text-overflow: ellipsis; }
+body.ow-touch .hud-mini-place { font-size: 12px; letter-spacing: 0; margin-top: 2px; width: 200px; margin-left: 50%; transform: translateX(-50%); overflow: hidden; text-overflow: ellipsis; }
 .hud-tracker { position: absolute; z-index: 3; right: calc(12px + var(--safe-r)); top: calc(215px + var(--safe-t)); width: min(270px, 34vw); display: grid; gap: 6px; text-shadow: 0 1px 3px #000; }
 .hud-tracker h4 { margin: 0; font-family: var(--font-head); color: var(--gold); font-size: 14px; }
 /* each tracked quest is a button: tap → it becomes the marked one (gold diamond); tap the marked one → the Quests window */

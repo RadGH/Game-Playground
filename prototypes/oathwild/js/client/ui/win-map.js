@@ -107,9 +107,14 @@ export function open(app, opts = {}) {
         .sort((a, b) => a.p - b.p);
       const declutter = () => {
         const shown = [];
+        const edge = vp.getBoundingClientRect();
         for (const L of labels) {
           L.el.style.visibility = '';
-          const r = L.el.getBoundingClientRect();
+          // a label at the map's edge (a road out of the region) slides back inside the view instead of running off it
+          L.el.style.marginLeft = '';
+          let r = L.el.getBoundingClientRect();
+          const push = r.right > edge.right - 4 ? edge.right - 4 - r.right : r.left < edge.left + 4 ? edge.left + 4 - r.left : 0;
+          if (push) { L.el.style.marginLeft = `${Math.round(push)}px`; r = L.el.getBoundingClientRect(); }
           const hit = shown.some(o => r.left < o.right + 4 && r.right > o.left - 4 && r.top < o.bottom + 2 && r.bottom > o.top - 2);
           if (hit) L.el.style.visibility = 'hidden'; else shown.push(r);
         }

@@ -218,8 +218,10 @@ test('camps and roamers spawn at their region levels', async () => {
   const world = createWorld(rules, { seed: 13 });
   const barrow = spawnCamp(world, 'barrow');
   assert.equal(barrow.length, 8);
-  for (const m of barrow) assert.ok(m.level >= 7 && m.level <= 9, `${m.defId} ${m.level}`);
-  assert.equal(barrow.find(m => m.rank === 'boss').level, 9);
+  // the camp's own band (data/regions.json), the boss at its top — read off the data, not pinned (the map went 1-5)
+  const band = rules.data.regions.regions.thornmere_wilds.camps.barrow.levels;
+  for (const m of barrow) assert.ok(m.level >= band[0] && m.level <= band[1], `${m.defId} ${m.level}`);
+  assert.equal(barrow.find(m => m.rank === 'boss').level, band[1]);
   assert.equal(world.camps.barrow, 8);
   const roam = spawnRoamers(world, 'brightwater_vale', [0, 0], { packs: 4 });
   assert.ok(roam.length >= 4);

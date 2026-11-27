@@ -66,7 +66,13 @@ test('prerequisites and levels: the main thread opens one chapter at a time; a l
   assert.equal(QS.questStatus(book, ws, 'tracks_by_the_river', ctx(ws, a)), 'locked');
   assert.match(QS.refusal(book, ws, 'tracks_by_the_river', ctx(ws, a)), /The Silent Bell/);
   assert.match(QS.refusal(book, ws, 'the_drowned_ruins', { playerId: 'a', level: 1 }), /Finish|level/);
-  assert.match(QS.refusal(book, ws, 'goblin_trouble', { playerId: 'a', level: 1 }), /level 2/);
+  // a quest with no prerequisites asks for its level less two (the rule, read off the book, not a pinned quest)
+  const free = Object.entries(book.quests).find(([, q]) => !q.requires?.flags?.length && (q.minLevel ?? q.level - 2) >= 2);
+  assert.ok(free, 'some quest asks for a level');
+  for (const r of free[1].requires?.quests || []) ws.quests[r] = { done: true };
+  const min = free[1].minLevel ?? free[1].level - 2;
+  assert.match(QS.refusal(book, ws, free[0], { playerId: 'a', level: min - 1 }), new RegExp(`level ${min}`));
+  assert.equal(QS.refusal(book, ws, free[0], { playerId: 'a', level: min }), null);
 });
 
 test('talk steps, collect, use and reach; a story choice sets a world flag and swaps the reward', () => {
@@ -178,7 +184,7 @@ test('the quest log model: active with progress and a marker, ready, available, 
   const e = log.active.find(x => x.id === 'silent_bell');
   assert.equal(e.steps.length, 1);
   assert.equal(e.marker.label, 'Brother Tobin');
-  assert.ok(e.rewards.includes('75 XP'));
+  assert.ok(e.rewards.includes(`${book.quests.silent_bell.rewards.xp} XP`), e.rewards.join(', '));
   QS.choose(book, rules, ws, 'brother_tobin', 'step:silent_bell', ctx(ws, a, 1));
   QS.notify(book, ws, { t: 'use', object: 'larkford_bell' });
   log = QS.questLog(book, ws, ctx(ws, a, 1));

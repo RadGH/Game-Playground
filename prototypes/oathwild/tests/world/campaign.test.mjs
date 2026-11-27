@@ -16,7 +16,8 @@ function checkRun(t, r, n) {
   assert.deepEqual(r.problems, []);
   assert.deepEqual(r.notDone, []);
   assert.equal(r.done.length, ALL.length);
-  assert.ok(r.levels.every(l => l === 10), `ended at ${r.levels}`);
+  // the Vale is levels 1-5 (owner 2026-11-27); its whole story ends round level 6, ready for Ashfield (3-8)
+  assert.ok(r.levels.every(l => l >= 5 && l <= 7), `ended at ${r.levels}`);
   for (const q of r.quests) {
     // level-appropriate order: never taken far under its level, never so late the hero is far past it
     assert.ok(q.startLevel >= q.level - 1, `${q.id} (L${q.level}) taken at ${q.startLevel}`);
@@ -26,17 +27,17 @@ function checkRun(t, r, n) {
   // every player collected every reward exactly once (world-state claim marks)
   for (const id of ALL) for (const c of r.chars) assert.ok(r.ws.quests[id].rewarded[c.id], `${c.id} missed ${id}`);
   assert.ok(r.gold > 0, 'gold was looted from corpses');
-  assert.ok(r.questXp > 1500 && r.killXp > 1000, 'XP comes from both quests and fights');
+  assert.ok(r.questXp > 600 && r.killXp > 400, 'XP comes from both quests and fights');
   // personal flags reached every player (Gravecutter contract, barrow tome)
   for (const c of r.chars) for (const f of ['gravecutter_contract', 'barrow_tome']) assert.ok(r.ws.playerFlags[c.id]?.includes(f), `${c.id} lacks ${f}`);
   assert.ok(r.ws.flags.includes('hook_frostreach'), 'the main thread hooks onward');
 }
 
-test('one warrior plays every quest from level 1 to 10', t => {
+test('one warrior plays every Vale quest (levels 1-5, ends round 6)', t => {
   checkRun(t, runCampaign(rules, W, { plans: [PLANS.warrior], seed: 11 }), 1);
 });
 
-test('one cleric plays every quest from level 1 to 10', t => {
+test('one cleric plays every Vale quest (levels 1-5, ends round 6)', t => {
   checkRun(t, runCampaign(rules, W, { plans: [PLANS.cleric], seed: 12 }), 1);
 });
 

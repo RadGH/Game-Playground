@@ -112,16 +112,19 @@ test('everything is reachable on foot from the spawn (no place cut off by water 
   assert.ok(R.count > 20000, `only ${R.count} cells reachable`);
 });
 
-test('level bands: Brightwater Vale areas within 1-5, Thornmere Wilds within 5-10; the spawn is level 1-2', () => {
+test('level bands: the map is levels 1-5, every area inside its region (Vale 1-3, Wilds 3-5); the spawn is level 1-2', () => {
   for (const a of map.areas) {
     const reg = map.regions[T.regionAt(...a.at)];
     assert.ok(a.levels[0] >= reg.levels[0] && a.levels[1] <= reg.levels[1], `${a.id} ${a.levels} outside ${reg.name} ${reg.levels}`);
   }
   assert.deepEqual(T.levelBandAt(...map.spawn.at), [1, 2]);
-  // the further east, the harder: the vale's band never tops 5, the wilds never drop under 5
+  // every spot's band sits inside its region's (2026-11-27: the whole map is levels 1-5 — the Vale 1-3, the Wilds
+  // 3-5; Ashfield and the Catacombs carry on from there), and the Wilds are never easier than the Vale
+  const R = map.regions;
+  assert.ok(R.thornmere_wilds.levels[0] >= R.brightwater_vale.levels[0] && Math.max(R.brightwater_vale.levels[1], R.thornmere_wilds.levels[1]) <= 5, 'the map is levels 1-5');
   for (let x = -540; x <= 540; x += 30) for (let z = -340; z <= 340; z += 30) {
-    const [lo, hi] = T.levelBandAt(x, z);
-    if (T.regionAt(x, z) === 'brightwater_vale') assert.ok(hi <= 5, `${x},${z}`); else assert.ok(lo >= 5, `${x},${z}`);
+    const [lo, hi] = T.levelBandAt(x, z), reg = R[T.regionAt(x, z)];
+    assert.ok(lo >= reg.levels[0] && hi <= reg.levels[1], `${x},${z}: ${lo}-${hi} outside ${reg.name} ${reg.levels}`);
   }
 });
 

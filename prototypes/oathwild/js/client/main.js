@@ -146,6 +146,10 @@ async function boot() {
     // the world stays live beside it; "Send to Claude" puts the changed numbers in the report box (kind 'tune')
     app.cameraTuner = tunePanel({ game: 'oathwild', tuning: app.tuning, groups: ['Camera'], title: 'Camera', key: null, button: false,
       send: async text => (await import('./ui/win-report.js')).sendReport({ kind: 'tune', text, ...(await import('./ui/win-report.js')).context(app) }) });
+    // on a phone it docks at the top (css/oathwild.css .ow-cam-tuner) so the stick, Attack and Dodge stay usable below it,
+    // and the top of the HUD (bars, minimap) steps aside while it is open
+    app.cameraTuner.element.classList.add('ow-cam-tuner');
+    new MutationObserver(() => document.body.classList.toggle('ow-cam-tuning', !app.cameraTuner.element.hidden)).observe(app.cameraTuner.element, { attributes: true, attributeFilter: ['hidden'] });
   } catch (e) { console.warn('tuning', e); app.tuning = {}; }
   installTips(app);
   app.news = createWhatsNew({ url: new URL('../../data/changelog.json', import.meta.url), key: 'oathwild', title: "What's new in Oathwild" });

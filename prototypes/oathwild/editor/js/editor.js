@@ -147,14 +147,6 @@ async function redrawWorld({ edits, map }) {
     dropWorldView(app, old);
     app.zones.setEdits(edits);
     ed.map.draw();
-  ed.wxPick = mountWeatherPicker(ui.querySelector('[data-slot="weather"]'), { weather: ed.app.weather });
-  ed.lookPick = mountLookPicker(ui.querySelector('[data-slot="look"]'), {
-    get: () => ed.app.settings.look || { id: 'classic' },
-    set: next => {
-      ed.app.settings.look = next; ed.app.lookStyle.set(next);
-      try { const all = JSON.parse(localStorage.getItem('oathwild.settings') || '{}'); all.look = next; localStorage.setItem('oathwild.settings', JSON.stringify(all)); } catch { /* private window */ }
-    },
-  });
   } finally { redrawing = null; setBusy(-1); }
 }
 
@@ -392,6 +384,15 @@ function buildUi() {
     ${phone ? `<div class="ed-stick" aria-label="Move"><i></i></div><div class="ed-lift"><button class="ow-btn ow-small" data-lift="1" aria-label="Fly up">▲</button><button class="ow-btn ow-small" data-lift="-1" aria-label="Fly down">▼</button></div>` : ''}`;
   ed.map = createTopMap(ui.querySelector('.ed-mapbox'), { getT: () => ed.app.W.terrain, onJump: (x, z) => { ed.fly.jump(x, z, { height: 40, back: 55 }); ui.querySelector('.ed-mapwrap').hidden = true; } });
   ed.map.draw();
+  // the weather + Look pickers in the top bar (once, with the toolbar — not on every world redraw)
+  ed.wxPick = mountWeatherPicker(ui.querySelector('[data-slot="weather"]'), { weather: ed.app.weather });
+  ed.lookPick = mountLookPicker(ui.querySelector('[data-slot="look"]'), {
+    get: () => ed.app.settings.look || { id: 'classic' },
+    set: next => {
+      ed.app.settings.look = next; ed.app.lookStyle.set(next);
+      try { const all = JSON.parse(localStorage.getItem('oathwild.settings') || '{}'); all.look = next; localStorage.setItem('oathwild.settings', JSON.stringify(all)); } catch { /* private window */ }
+    },
+  });
   installTooltips();
   installPointer();
   ui.addEventListener('click', onUiClick);

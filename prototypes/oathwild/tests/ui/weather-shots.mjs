@@ -45,7 +45,7 @@ await page.evaluate(() => { document.getElementById('hud').style.visibility = 'h
 const view = await page.evaluate(() => {
   const T = window.app.W.terrain, towns = Object.entries(T.places).filter(([, p]) => p.kind === 'town');
   const lark = towns.find(([id]) => /lark/.test(id))?.[1].at || towns[0][1].at;
-  return { at: [lark[0] + 120, lark[1] + 120], yaw: Math.PI * 1.25, pitch: 0.12 };   // env-shots' overlook: town, fields, woods and a big sky
+  return { at: [lark[0] + 8, lark[1] + 10], yaw: Math.PI * 0.8, pitch: -0.04 };   // env-shots' town view, tilted up for more sky: streets (puddles), houses, trees
 });
 await page.evaluate(([x, z]) => window.app.net.send({ t: 'devTp', x, z }), view.at);
 await page.waitForTimeout(5000);
@@ -65,6 +65,8 @@ const shot = async (name) => { const f = `${out}${quality}${phone ? '-phone' : '
 const result = {};
 await force('clear'); await page.waitForTimeout(3500);
 const linksStart = await page.evaluate(() => window.__links);
+const progs = () => page.evaluate(() => (window.app.view.renderer.info.programs || []).map(p => p.name + ':' + String(p.cacheKey).slice(0, 60)));
+const progStart = await progs();
 result.clear = { ...(await stats()), ms: await frameMs() };
 console.log('clear'.padEnd(9), JSON.stringify(result.clear));
 if (!only || only.includes('clear')) await shot('clear');
@@ -89,10 +91,11 @@ if (!only || only.includes('storm') || only.includes('strike')) {
 }
 await page.waitForTimeout(800);
 const linksEnd = await page.evaluate(() => window.__links);
+const progNew = (await progs()).filter(p => !progStart.includes(p));
 await force('clear');
 console.log(`quality ${quality}${phone ? ' phone' : ''}`);
 console.log('strike'.padEnd(9), JSON.stringify(result.strike || null));
-console.log('shader programs built while the weather changed:', linksEnd - linksStart, `(of ${linksEnd} since the page opened)`);
+console.log('shader programs built while the weather changed:', linksEnd - linksStart, `(of ${linksEnd} since the page opened)`, progNew);
 console.log('errors', errors.length, errors.slice(0, 5));
 await browser.close();
 process.exitCode = errors.length || linksEnd - linksStart ? 1 : 0;

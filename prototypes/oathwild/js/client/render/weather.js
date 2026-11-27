@@ -22,12 +22,14 @@
 //   wx.preview('storm' | null)                           the map editor's picker: show a weather here, null = the server's
 //   wx.strike(s?, { hold })                              a strike now (tests, the editor); hold = keep it lit for N s (pictures)
 //   wx.numbers / wx.state / wx.wind / wx.stats           what is drawn now (tests, game-eye)
+//   The ONE wind (render/wind.js) is driven from here: setFromWeather every frame (eases there itself)
 import * as THREE from 'three';
 import { createPrecipitation } from '../../../../farhold/js/rain.js';
 import { createWind } from '../../../../farhold/js/wind.js';
 import { makeNoise2D } from '../../../../../worldgen/js/noise.js';
 import { numbersAt, regionNumbers, strikesBetween, WEATHER_SETUP } from '../../world/weather.js';
 import { ATMOS } from './atmos.js';
+import { wind as ONE_WIND } from './wind.js';
 
 /** Particles per graphics setting (Farhold's gfx shape). Low (phones): a third of the rain, no splashes / sheets. */
 export const WEATHER_GFX = {
@@ -37,14 +39,14 @@ export const WEATHER_GFX = {
 };
 // what each weather does to the light (multipliers at full gloom / fog); checked on the storm and fog pictures
 export const WEATHER_LOOK = {
-  sun: 0.8, fill: 0.28, exposure: 0.16, saturation: 0.1,       // a storm keeps 20% of the sun, 72% of the sky fill …
-  fogGrey: '#6f7a88', fogGreyMix: 0.7,                          // … and its fog turns this slate grey
+  sun: 0.8, fill: 0.28, exposure: 0.16, saturation: 0.1, skyLight: 0.65,       // a storm keeps 20% of the sun, 72% of the sky fill …
+  fogGrey: '#59636f', fogGreyMix: 0.8,                          // … and its fog turns this slate grey
   fogMist: '#aeb8bf', fogMistMix: 0.55,                         // fog weather: the air goes a soft blue-grey, never white
   overcastSun: 0.72,                                            // a sky fully covered keeps 28% of the sun (no hard shadows)
   fogFar: 0.3, fogNear: 0.1,                                    // full fog: the view ends at 30% of the usual distance
   mist: 0.012, mistMax: 0.45,                                   // fog weather: low mist thickens by this much
   cloudShade: 0.22,                                             // cloud shadows on the ground on a broken-cloud day
-  flashLight: 4.2, flashFill: 1.4,                              // lightning: the strike's light and the sky fill bump
+  flashLight: 3.2, flashFill: 1.4,                              // lightning: the strike's light and the sky fill bump
 };
 const PAINT = { url: new URL('../../../img/sky/cloudy.webp', import.meta.url).href, horizonV: 0.9097 };   // Thousandvale skies.json `cloudy`
 const clamp01 = v => Math.max(0, Math.min(1, v));
@@ -76,7 +78,7 @@ const SKY_FRAG = /* glsl */`
     vec3 d = normalize(vP); float h = d.y;
     float s = max(dot(d, uSunDir), 0.0);
     // the veil: under a heavy sky the blue goes grey, fading into the (greyed) fog colour at the horizon
-    vec3 P = mix(uHaze, mix(uShade, uStorm, uGloom), smoothstep(0.0, 0.35, h)) * uVeil;
+    vec3 P = mix(mix(uHaze, uStorm * 1.7, uGloom * 0.55), mix(uShade, uStorm, uGloom), smoothstep(0.0, 0.3, h)) * uVeil;
     float A = uVeil;
     // Thousandvale's painted clouds round the horizon: the clouds are what is NOT blue in the painting
     if (uReady > 0.5 && uPaint > 0.001 && h > -0.01) {
@@ -113,8 +115,9 @@ export function createWeatherView(view, { heightAt, T = null, quality = 'medium'
   const { scene, camera, renderer } = view;
   const G0 = WEATHER_GFX[quality] || WEATHER_GFX.medium;
   const gfx = { ...G0 };                                         // rain.js re-reads rainDrops / snowFlakes / debris each frame
-  // ---- the wind: Farhold's wind (by path) until the one wind (render/wind.js, tree kit round) arrives: setWind() takes it
-  let oneWind = wind;                                           // TODO(4c): when render/wind.js lands, play.js passes it here
+  // ---- the wind: the game's ONE wind (render/wind.js — trees, leaves, grass and crops bend with it); the weather sets its
+  // strength and gusts and the rain leans with it. Farhold's wind (by path) only stands in if it is missing.
+  let oneWind = wind || ONE_WIND;
   const ownWind = createWind({ seed });
   const windOf = () => (oneWind && Number.isFinite(oneWind.dirX) ? oneWind : ownWind);
 
@@ -270,7 +273,8 @@ export function createWeatherView(view, { heightAt, T = null, quality = 'medium'
       else regionNumbers(['clear', null, 0, 1], 0, N);
       // the wind: weather sets its strength; rain, clouds and cloud shadows follow it
       const W = windOf();
-      if (oneWind?.setFromWeather) oneWind.setFromWeather(N); else ownWind.update(dt, N.wind);
+      // World Forge's wind is 0..1; the one wind's storm is ~1.35 — scaled so a storm bends the woods hardest
+      if (oneWind?.setFromWeather) oneWind.setFromWeather({ strength: N.wind * 1.55, gust: 0.3 + N.wind * 0.65 }); else ownWind.update(dt, N.wind);
       ATMOS.set({ wind: [W.dirX, W.dirZ] });
       // wetness: soaks in over ~40 s of rain, dries over ~4 minutes
       state.wet = clamp01(state.wet + (N.rain > 0.1 ? dt * N.rain / 40 : -dt / 240));
@@ -278,6 +282,8 @@ export function createWeatherView(view, { heightAt, T = null, quality = 'medium'
       fogNow.copy(scene.fog.color);
       rainCol.copy(fogNow).lerp(new THREE.Color('#8fa2b6'), 0.5).multiplyScalar(0.5 + 0.2 * (1 - N.gloom));   // drops darker than the sky: rings and streaks never read as white chalk
       precip.update(dt, { camera, weather: N, wind: W, terrain, colour: rainCol, flash: flash * flash, viewHeight: view.size?.h || 720, fogColour: fogNow, biome: 'temperateForest', daylight: 1 - N.gloom * 0.4 });
+      // Farhold's splash rings are drawn for a darker world: here they are fainter and take the rain's own colour
+      if (precip.splashes) { precip.splashes.uniforms.uAmount.value *= 0.42; precip.splashes.uniforms.uColor.value.copy(rainCol).multiplyScalar(1.3); }
       if (q === 'low') { if (precip.splashes) precip.splashes.mesh.visible = false; if (precip.sheets) precip.sheets.mesh.visible = false; }
       // ---- clouds
       const L = skyLayer;
@@ -301,6 +307,7 @@ export function createWeatherView(view, { heightAt, T = null, quality = 'medium'
       if (holdFlash > 0) { holdFlash -= dt; boltLife = Math.max(boltLife, 0.17); flash = Math.max(flash, state.lastStrike?.near ?? 1); }   // tests: hold a strike for a picture
       if (boltLife > 0) { boltLife -= dt; boltMat.color.set('#e6eeff').multiplyScalar(3 * clamp01(boltLife / 0.17)); } else boltGeo.setDrawRange(0, 0);
       flash = Math.max(0, flash - dt * 4.5);
+      if (holdFlash > 0) flash = Math.max(flash, state.lastStrike?.near ?? 1);
       state.flash = flash * flash;
       skyU.uFlash.value = state.flash;
       flashLight.intensity = state.flash * WEATHER_LOOK.flashLight;
@@ -328,6 +335,7 @@ export function createWeatherView(view, { heightAt, T = null, quality = 'medium'
       mul(renderer, 'toneMappingExposure', 1 - Lk.exposure * g);
       mul(view.sun, 'intensity', 1 - Math.max(Lk.sun * g, Lk.overcastSun * smooth(0.6, 1, N.cloud)));
       mul(view.hemi, 'intensity', 1 - Lk.fill * g, state.flash * Lk.flashFill);
+      mul(scene, 'environmentIntensity', 1 - Lk.skyLight * g);         // the sunny sky's reflection fades from water and shiny things
       mul(scene.fog, 'near', 1 - (1 - Lk.fogNear) * Math.pow(f, 1.3));
       mul(scene.fog, 'far', 1 - (1 - Lk.fogFar) * Math.pow(f, 1.2));
       tint(scene.fog.color, 'fog', grey, g * Lk.fogGreyMix);

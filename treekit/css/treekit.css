@@ -1,5 +1,6 @@
 /* Tree Kit — a forester's bench: the 3D glade on the left (top on a phone), the parts on the right (below on a phone,
    where the whole page is the one scroller). Deep moss greens, parchment text, a warm amber for what is picked. */
+.tk [hidden] { display: none !important; }
 .tk {
   --amber: #f0c472; --amber2: #b98a45; --moss: #1a2219; --moss2: #212b20; --moss3: #2a3628; --line: #344232;
   --cream: #f1ead2; --leaf: #9fcf72; --claude: #c9a4ff; --done: #7fd18b; --warn: #f0a06a;

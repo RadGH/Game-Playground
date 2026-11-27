@@ -19,7 +19,7 @@ for (const [dev, ctx] of [['desktop', { viewport: { width: 1400, height: 820 } }
     await page.waitForFunction(() => window.__tk?.ready, null, { timeout: 120000 });
     await page.waitForTimeout(mode === 'forest' ? 2500 : 1200);
     const name = `${tag}-${dev}-${mode}${extra.replace(/[&=]/g, '-')}`;
-    await page.screenshot({ path: `${out}${name}.png`, fullPage: dev === 'phone' });
+    await page.screenshot({ path: `${out}${name}.png`, fullPage: dev === 'phone', timeout: 240000 });
     const r = await page.evaluate(() => {
       const wide = [...document.querySelectorAll('body *')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.right > innerWidth + 1 && getComputedStyle(e).position !== 'absolute'; }).map(e => e.className || e.tagName).slice(0, 5);
       const scrollers = [...document.querySelectorAll('*')].filter(e => { const s = getComputedStyle(e); return /(auto|scroll)/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 2; }).map(e => e.className || e.tagName);

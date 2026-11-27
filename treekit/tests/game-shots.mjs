@@ -39,11 +39,10 @@ async function shoot(name, t, dist, pitch = -700, side = 0.5) {
   await page.waitForTimeout(2500);
   await page.evaluate(([tx, tz, p]) => { const me = window.gameEye.state().me; const cam = window.app.play.cam; cam.setYaw(Math.atan2(tx - me.x, tz - me.z) + 0.15); cam.look(0, p); }, [t.x, t.z, pitch]);
   await page.waitForTimeout(2500);
-  await page.screenshot({ path: `${out}game-${tag}-${quality}-${name}.png` });
+  await page.screenshot({ path: `${out}game-${tag}-${quality}-${name}.png`, timeout: 240000 });
 }
 await shoot('oak-near', pick.oak, 24);
 await shoot('giant-near', pick.giant, 42, -900);
-await shoot('birch-near', pick.birch, 22);
 await shoot('wood-far', pick.oak, 70, -250, 3.8);
 // the wind: the same view calm and in a storm a moment apart, and the shader count before / after (rule 29)
 const hasWind = await page.evaluate(() => !!window.__owWind);
@@ -59,10 +58,10 @@ if (hasWind) {
     await new Promise(res => setTimeout(res, 2500));
     return { programsCalm: before, programsStorm: progs(), state: { ...W.state } };
   });
-  await page.screenshot({ path: `${out}game-${tag}-${quality}-storm-wood.png` });
+  await page.screenshot({ path: `${out}game-${tag}-${quality}-storm-wood.png`, timeout: 240000 });
   await page.evaluate(() => window.__owWind.hold({ strength: 0.02, gust: 0, angle: 0.6 }));
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: `${out}game-${tag}-${quality}-calm-wood.png` });
+  await page.screenshot({ path: `${out}game-${tag}-${quality}-calm-wood.png`, timeout: 240000 });
 }
 console.log(JSON.stringify({ tag, quality, windReport, trees: await page.evaluate(() => window.app.play?.world?.treeStats || window.app.world?.treeStats || null) }));
 console.log('errors', errors.length, errors.slice(0, 5));

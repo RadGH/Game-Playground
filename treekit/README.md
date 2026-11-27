@@ -169,9 +169,16 @@ Run browser checks under `flock /tmp/oathwild-browser.lock` on the VM (one brows
 
 ## Numbers (2026-11-26, software browser — a real GPU is much faster)
 
-See the report in the round's checklist; the page's corner shows live numbers. A single oak at Medium is about 2-3k
-triangles; the game draws each species × look in a 256 m block as three instanced draws (bark, leaf cards, tufts), so
-the wind adds no draw calls and no processor work.
+Triangles per tree (each drawn as bark + tufts; the game instances them so one draw covers every copy in a 256 m block):
+
+| Tree | High | Medium | Low |
+|---|---|---|---|
+| Oak | 604 | 302 | 131 |
+| Ancient oak | 908 | 460 | 179 |
+| Spruce | 1942 | 840 | 491 |
+
+The wind adds no draw calls, no triangles and no processor work per tree (a few dozen extra shader instructions per
+vertex). The page's corner shows live triangles, draw calls and frame rate.
 
 ## Parked / not done
 

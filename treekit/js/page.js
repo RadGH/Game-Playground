@@ -82,11 +82,26 @@ if (held && WIND_PRESETS[held]) { state.preset = held; wind.now(WIND_PRESETS[hel
 let personSrc = null;
 const personReady = new GLTFLoader().loadAsync('../avatar-3d/fal/models/final/male.glb').then(g => {
   const root = g.scene; root.updateMatrixWorld(true);
+  relaxArms(root);
   const box = new THREE.Box3().setFromObject(root), h = box.max.y - box.min.y;
   root.scale.setScalar(PERSON / h); root.position.y = -box.min.y * PERSON / h;
   root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
   personSrc = new THREE.Group(); personSrc.add(root);
 }).catch(e => console.warn('treekit: person model', e.message));
+/** The body comes in a T-pose: swing each upper arm down to hang at the side (a person standing, not a scarecrow). */
+function relaxArms(root) {
+  for (const side of ['l', 'r']) {
+    const up = root.getObjectByName('upperarm_' + side), lo = root.getObjectByName('lowerarm_' + side);
+    if (!up || !lo || !up.parent) continue;
+    root.updateMatrixWorld(true);
+    const a = up.getWorldPosition(new THREE.Vector3()), b = lo.getWorldPosition(new THREE.Vector3());
+    const from = b.sub(a).normalize(), to = new THREE.Vector3(0, -1, 0.08).normalize();
+    const delta = new THREE.Quaternion().setFromUnitVectors(from, to);
+    const wq = up.getWorldQuaternion(new THREE.Quaternion()), pq = up.parent.getWorldQuaternion(new THREE.Quaternion());
+    up.quaternion.copy(pq.invert().multiply(delta.multiply(wq)));
+  }
+  root.updateMatrixWorld(true);
+}
 function person(x, z, rot = 0.4) {
   if (!personSrc) return null;
   const p = SkeletonUtils.clone(personSrc); p.position.set(x, 0, z); p.rotation.y = rot; return p;
@@ -184,7 +199,8 @@ async function buildOne() {
     m.scale.setScalar(k); group.add(m); meshes.push(m);
   }
   const reach = Math.max(2, t.radius * k);
-  const pz = person(reach + 1.6, 2.2, -0.5); if (pz) group.add(pz);
+  const trunkR = (kindsOf(state.id).find(([kk]) => kk === state.kind)?.[1].trunk) || sp.trunk.radius * k;
+  const pz = person(trunkR + 1.4, 1.2, -0.9); if (pz) group.add(pz);   // right beside the trunk: the scale reads at a glance
   const tris = Object.values(t.tris).reduce((a, b) => a + b, 0);
   view = { group, meshes, t, k, h, tris, dispose() { for (const g of [t.bark, t.foliage, t.tufts]) g?.dispose(); }, labels: [] };
   scene.add(group);
@@ -212,8 +228,10 @@ async function buildGallery() {
   const group = f.group;
   const labels = [];
   for (const r of list) {
-    const pz = person(r.x + Math.max(2, r.crown * 0.35) + 1.2, Math.max(3, r.crown) + 1.5, -0.3); if (pz) group.add(pz);
-    labels.push(label(SPECIES[r.id].label, `${r.kind ? r.kind + ' · ' : ''}${m1(r.h)} m · ${fmt(r.h / PERSON, { decimals: 0 })}× a person`, new THREE.Vector3(r.x, -0.2, Math.max(3, r.crown) + 4)));
+    const tr = (r.kind && GAME().trees[r.kind]?.trunk) || 0.3;
+    const pz = person(r.x + tr + 1.3, 1.5, -0.3); if (pz) group.add(pz);
+    // labels in two staggered rows so neighbours never sit on each other
+    labels.push(label(SPECIES[r.id].label, `${r.kind ? r.kind + ' · ' : ''}${m1(r.h)} m · ${fmt(r.h / PERSON, { decimals: 0 })}× a person`, new THREE.Vector3(r.x, -0.2, (list.indexOf(r) % 2 ? 22 : 8))));
   }
   view = { group, stats: f.stats, dispose: f.dispose, labels, list };
   scene.add(group);
@@ -241,7 +259,7 @@ async function buildForest() {
   }
   const f = await plantTrees(list, { lod: state.fLod, cheap: state.fLod === 2, wind, looks: state.fLod === 2 ? 1 : 2 });
   const group = f.group;
-  const grass = grassPatch(R + 20, state.fLod === 2 ? 5000 : 12000, rngOf(9)); group.add(grass);
+  const grass = grassPatch(R + 20, [12000, 8000, 4000][state.fLod], rngOf(9)); group.add(grass);
   for (const [x, z] of [[18, 40], [14, 44], [22, 37]]) { const pz = person(x, z, rng() * 6); if (pz) group.add(pz); }
   view = { group, stats: { ...f.stats, triangles: f.stats.triangles + grass.count * grass.geometry.index.count / 3 }, dispose() { f.dispose(); grass.geometry.dispose(); }, labels: [] };
   scene.add(group);

@@ -128,8 +128,11 @@ export function installArena(app) {
         const dx = m.x - me.x, dz = m.z - me.z;
         const sx = dx * r.x + dz * r.z, sy = -(dx * f.x + dz * f.z);
         ang = Math.atan2(sy, sx);
-        const k = Math.min((W / 2 - pad) / Math.max(1e-3, Math.abs(Math.cos(ang))), (H / 2 - pad) / Math.max(1e-3, Math.abs(Math.sin(ang))));
-        x = W / 2 + Math.cos(ang) * k; y = H / 2 + Math.sin(ang) * k;
+        // the markers keep inside a box clear of the HUD's top row (hero panel, minimap, menu) and the bottom buttons
+        const top = H < 800 ? 170 : 130, bottom = H < 800 ? 260 : 150;
+        const cx = W / 2, cy = (top + H - bottom) / 2, hw = W / 2 - pad, hh = (H - bottom - top) / 2;
+        const k = Math.min(hw / Math.max(1e-3, Math.abs(Math.cos(ang))), hh / Math.max(1e-3, Math.abs(Math.sin(ang))));
+        x = cx + Math.cos(ang) * k; y = cy + Math.sin(ang) * k;
       }
       html.push(`<div class="arena-mark ${m.cls}${on ? ' on' : ''}" style="transform:translate(${Math.round(x)}px,${Math.round(y)}px)">${ang != null ? `<i style="transform:rotate(${Math.round(ang * 180 / Math.PI)}deg)"></i>` : ''}${m.text ? `<span>${esc(m.text)}</span>` : ''}</div>`);
     }

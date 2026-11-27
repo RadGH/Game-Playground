@@ -121,7 +121,7 @@ export async function openFly({ canvas, panel, ask, info, at, quality = 'medium'
     if (!running) return;
     running = false;
     removeEventListener('keydown', onKey); removeEventListener('keyup', onKey);
-    S.dispose(); renderer.dispose();
+    S.dispose(); renderer.dispose(); renderer.forceContextLoss();   // (a fresh view each open: never pile up GL contexts)
     onClose();
   }
   return { goTo, stats, settle, close, camera, setSpeed: v => { speed = v; } };

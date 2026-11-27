@@ -43,7 +43,7 @@
   "styles": {
     "timber": {
       "label": "Half-timbered", "family": "timber",
-      "wall": "plaster", "frame": "timber", "frameTint": "#c8a07c", "quoin": "timber", "quoinTint": "#a88060", "gable": "plaster", "gableBeams": true,
+      "wall": "plaster", "frame": "timber", "frameTint": "#eedccb", "quoin": "timber", "quoinTint": "#dcc4ac", "gable": "plaster", "gableBeams": true,
       "plasters": ["#f2e6c9", "#e6c98f", "#efd9cc", "#d9d4c8"],
       "doorTints": ["#8a4a32", "#5d6b3c", "#6a4a7a", "#7a5232"],
       "shutters": ["#4f7a4c", "#3f5f86", "#8a3c30", "#a07a3a", "#5a7a7a"],
@@ -63,7 +63,7 @@
     },
     "plaster": {
       "label": "Plastered", "family": "plaster",
-      "wall": "plaster", "frame": "timber", "frameTint": "#d0aa84", "quoin": "stone", "quoinTint": "#d2c9ba", "gable": "plaster", "gableBeams": false,
+      "wall": "plaster", "frame": "timber", "frameTint": "#f2e2cc", "quoin": "stone", "quoinTint": "#d2c9ba", "gable": "plaster", "gableBeams": false,
       "plasters": ["#f4ecda", "#e9c58a", "#f0d2c4", "#d2dbd6"],
       "doorTints": ["#3f5f86", "#8a4a32", "#5d6b3c", "#7a5232"],
       "shutters": ["#3f6f9a", "#5a8a52", "#9a4a3a", "#c09a4a", "#6a5a8a"],
@@ -73,7 +73,7 @@
     },
     "wood": {
       "label": "Wooden cabin", "family": "wood",
-      "wall": "planks", "frame": "timber", "frameTint": "#b08a68", "quoin": "timber", "quoinTint": "#8a6a50", "gable": "planks", "gableBeams": true,
+      "wall": "planks", "frame": "timber", "frameTint": "#dcc6ae", "quoin": "timber", "quoinTint": "#c8ae94", "gable": "planks", "gableBeams": true,
       "plasters": ["#c89a6a", "#b0845a", "#d0a878", "#a07850"],
       "doorTints": ["#6a3a24", "#4a5a30", "#5a3a2a", "#6a4a30"],
       "shutters": ["#4f7a4c", "#8a3c30", "#3f5f86", "#a07a3a"],
@@ -84,10 +84,10 @@
   },
   "roofs": {
     "_doc": "Roof kinds. A plan house's `roof` number 0..3 picks from its style's `roofs` list. thick = slab thickness, eave = how far past the walls the eaves reach, gableOver = past the gable ends, pitch = rise / half span (min, max, by seed), ridge = what caps the ridge.",
-    "clay": { "label": "Clay tiles", "look": "clay", "tint": "#ecd4c4", "under": "planks", "thick": 0.22, "eave": 0.45, "gableOver": 0.35, "pitch": [0.78, 1.02], "ridge": "roll", "ridgeLook": "clay", "ridgeTint": "#d9a088", "finial": true },
-    "slate": { "label": "Slate", "look": "slate", "tint": "#ffffff", "under": "planks", "thick": 0.2, "eave": 0.4, "gableOver": 0.3, "pitch": [0.9, 1.15], "ridge": "roll", "ridgeLook": "slate", "ridgeTint": "#9aa2ae", "finial": true },
-    "shingles": { "label": "Wood shingles", "look": "shingles", "tint": "#ffffff", "under": "planks", "thick": 0.22, "eave": 0.45, "gableOver": 0.35, "pitch": [0.8, 1.05], "ridge": "board", "ridgeLook": "timber", "ridgeTint": "#8f6a45", "finial": false },
-    "thatch": { "label": "Thatch", "look": "thatch", "tint": "#ffffff", "under": "thatch", "thick": 0.5, "eave": 0.65, "gableOver": 0.45, "pitch": [0.95, 1.2], "ridge": "thick", "ridgeLook": "thatch", "ridgeTint": "#c9a865", "finial": false, "noDormers": false }
+    "clay": { "label": "Clay tiles", "look": "clay", "tint": "#ecd4c4", "edge": ["timber", "#e4cdb4"], "under": "planks", "thick": 0.22, "eave": 0.45, "gableOver": 0.35, "pitch": [0.78, 1.02], "ridge": "roll", "ridgeLook": "clay", "ridgeTint": "#d9a088", "finial": true },
+    "slate": { "label": "Slate", "look": "slate", "tint": "#ffffff", "edge": ["timber", "#e4cdb4"], "under": "planks", "thick": 0.2, "eave": 0.4, "gableOver": 0.3, "pitch": [0.9, 1.15], "ridge": "roll", "ridgeLook": "slate", "ridgeTint": "#9aa2ae", "finial": true },
+    "shingles": { "label": "Wood shingles", "look": "shingles", "tint": "#ffffff", "edge": ["timber", "#e4cdb4"], "under": "planks", "thick": 0.22, "eave": 0.45, "gableOver": 0.35, "pitch": [0.8, 1.05], "ridge": "board", "ridgeLook": "timber", "ridgeTint": "#e0c8b0", "finial": false },
+    "thatch": { "label": "Thatch", "look": "thatch", "tint": "#ffffff", "edge": ["thatch", "#e8d8b8"], "under": "thatch", "thick": 0.5, "eave": 0.65, "gableOver": 0.45, "pitch": [0.95, 1.2], "ridge": "thick", "ridgeLook": "thatch", "ridgeTint": "#c9a865", "finial": false, "noDormers": false }
   },
   "jetty": { "depth": 0.5, "corbels": true },
   "decoSizes": {
@@ -123,8 +123,8 @@
   },
   "kitCells": {
     "_doc": "palette square → look for kit props (yards, streets, stalls); `tint` per square optional",
-    "town": { "3,2": ["stone", "#d8d0c4"], "15,3": ["stone", "#b0a89e"], "9,3": ["timber", "#e2c4a2"], "11,3": ["planks", "#c09a78"], "1,3": ["cloth", "#b8463a"], "3,3": ["cloth", "#4f8a5a"], "7,3": ["ivy", "#7a9a5a"], "5,2": ["glass", "#ffd890"], "*": ["stone", "#c8c0b4"] },
-    "survival": { "7,2": ["planks", "#b07a52"], "5,3": ["iron", "#ffffff"], "9,3": ["planks", "#c08a5a"], "13,3": ["planks", "#e0b080"], "1,2": ["ivy", "#9ac070"], "1,3": ["iron", "#ffffff"], "7,3": ["cloth", "#f0e8d8"], "*": ["planks", "#c08a5a"] }
+    "town": { "3,2": ["stone", "#d8d0c4"], "15,3": ["stone", "#b0a89e"], "9,3": ["timber", "#f4e2cc"], "11,3": ["planks", "#e0c4a4"], "1,3": ["cloth", "#b8463a"], "3,3": ["cloth", "#4f8a5a"], "7,3": ["ivy", "#7a9a5a"], "5,2": ["glass", "#ffd890"], "*": ["stone", "#c8c0b4"] },
+    "survival": { "7,2": ["planks", "#e8c8a8"], "5,3": ["iron", "#ffffff"], "9,3": ["planks", "#f0d4b4"], "13,3": ["planks", "#e0b080"], "1,2": ["ivy", "#9ac070"], "1,3": ["iron", "#ffffff"], "7,3": ["cloth", "#f0e8d8"], "*": ["planks", "#f0d4b4"] }
   },
   "lanternLook": { "town": { "3,2": ["iron", "#ffffff"], "15,3": ["iron", "#cfcfcf"], "5,2": ["glass", "#ffd27a"] } },
   "props": {

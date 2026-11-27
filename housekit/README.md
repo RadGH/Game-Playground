@@ -126,7 +126,18 @@ neighbouring pieces. Per-house colour = texture × vertex tint; the lowest 1.6 m
 
 ## Cost (1f)
 
-COST_TABLE
+Measured with `prototypes/oathwild/tests/ui/town-shots.mjs` (Larkford + Thornwatch, all 76 planned houses, their
+yards, props and terrace walls; the town's own meshes only — trees, ground and people are not in these numbers):
+
+| | Draw calls | Triangles | Materials | Texture memory |
+|---|---|---|---|---|
+| Before (Kenney palette, 2026-11-25 town round) | 41 (2 per 48 m chunk: town kit + clutter kit) | 217,430 | 2 | two 512² palettes |
+| After, Medium | **23** (1 per chunk) | 264,968 (+22%: decorations, glass, roof undersides) | 1 | one 2048² atlas (~21 MB on the GPU with mips) |
+| After, Low (phones on Low) | **23** | 205,822 (−5% on before) | 1 | the 1024² atlas (~5 MB) |
+
+Draw calls nearly halve because every surface — walls, roofs, decorations, yard clutter, fences, lamps — is on one
+material. The extra triangles are mostly window glass, roof undersides and the decorations; Low rolls half as many
+decorations and uses the small atlas. On the page, every mode shows its own draw calls and triangles live.
 
 ## Files
 
@@ -150,4 +161,11 @@ Credits: Kenney Fantasy Town Kit and Survival Kit (CC0, already in `shared/credi
 
 ## Parked / not done
 
-PARKED
+- **Landmark bases are on the page, not yet in the game.** Larkford's inn, smithy, tower and chapel are still the
+  hand-placed art models from `data/placements.json` (they have their own colliders and NPC spots). The kit's inn /
+  tower / smithy / chapel are ready (`kind` on a house record); swapping them in is the owner's call after he has seen
+  them on the page.
+- **Bridges** still use the old repainted Kenney palette (`js/kenney-palette.js`, kept for them); moving bridge posts and
+  newels onto this atlas belongs with the map-editor round's bridge work.
+- Kenney's wall pieces stay the base shapes (windows, doors, frames). If the owner wants chunkier WoW-style shapes
+  (thicker beams, bigger overhangs) the next step is our own wall pieces from data, replacing the `families` lists.

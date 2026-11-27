@@ -228,7 +228,7 @@ function emit(kit, sink, tris, M, NM, part, perTri, origin, frame) {
     else if (tris.face) {
       const f = tris.face[i];
       if (part.under && f === 'bottom') lookId = part.under;
-      else if (part.under && (f === 'endx' || f === 'endz')) { lookId = 'timber'; tint = '#8f6a45'; }
+      else if (part.edge && (f === 'endx' || f === 'endz')) { lookId = part.edge[0]; tint = part.edge[1]; }
     }
     const look = kit.looks[lookId] || kit.looks.stone;
     const [tr, tg, tb] = tintRGB(tint);

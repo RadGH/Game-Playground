@@ -116,7 +116,7 @@ export function describeHouse(h, S, ctx = {}) {
   // the jetty: a floor box under the overhang, a beam along its front and corbels under it
   if (jd) for (let k = 1; k < storeys; k++) {
     const y = floorY + k * C;
-    add({ s: 'box', m: 'planks', t: '#c8a27a', w: W, h: 0.16, d: r3(jd + 0.3), p: [0, r3(y - 0.08), r3(-D / 2 - jd / 2 + 0.15)] }, 'jetty floor');
+    add({ s: 'box', m: 'planks', t: '#f0dcc4', w: W, h: 0.16, d: r3(jd + 0.3), p: [0, r3(y - 0.08), r3(-D / 2 - jd / 2 + 0.15)] }, 'jetty floor');
     add({ s: 'box', m: 'timber', t: st.frameTint, w: r3(W + 0.1), h: 0.3, d: 0.3, p: [0, r3(y - 0.05), r3(-D / 2 - jd + 0.1)] }, 'jetty beam');
     if (S.jetty.corbels) for (let i = 0; i <= wc; i++) {
       const x = -W / 2 + C * i + (i === 0 ? 0.2 : i === wc ? -0.2 : 0);
@@ -139,8 +139,8 @@ export function describeHouse(h, S, ctx = {}) {
       add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.24, h: C, d: 0.24, p: [r3(ex + sx * (C / 2 - 0.16)), r3(floorY + C / 2), r3(z0 + 0.12)] }, 'porch post');
       add({ s: 'box', m: st.wall, t: L.plaster, w: 0.12, h: C, d: pd, p: [r3(ex + sx * (C / 2 - 0.06)), r3(floorY + C / 2), r3(z0 + pd / 2)] }, 'porch side');
     }
-    add({ s: 'box', m: 'planks', t: '#b08a62', w: C, h: 0.12, d: pd, p: [r3(ex), r3(floorY + 0.06), r3(z0 + pd / 2)] }, 'porch deck');
-    add({ s: 'box', m: 'planks', t: '#a07a52', w: C, h: 0.1, d: pd, p: [r3(ex), r3(floorY + C - 0.08), r3(z0 + pd / 2)] }, 'porch ceiling');
+    add({ s: 'box', m: 'planks', t: '#f0dcc4', w: C, h: 0.12, d: pd, p: [r3(ex), r3(floorY + 0.06), r3(z0 + pd / 2)] }, 'porch deck');
+    add({ s: 'box', m: 'planks', t: '#e8d4bc', w: C, h: 0.1, d: pd, p: [r3(ex), r3(floorY + C - 0.08), r3(z0 + pd / 2)] }, 'porch ceiling');
     add({ s: 'box', m: 'timber', t: st.frameTint, w: C, h: 0.26, d: 0.26, p: [r3(ex), r3(floorY + C - 0.2), r3(z0 + 0.12)] }, 'porch beam');
   }
 
@@ -206,7 +206,7 @@ export function describeHouse(h, S, ctx = {}) {
     for (const sx of [-1, 1]) add({ s: 'box', m: fm, t: ft, w: 0.22, h: 2.3, d: 0.14, p: [r3(doorLX + sx * 0.72), r3(floorY + 1.15), r3(doorZ - 0.05)] }, 'door frame');
     add({ s: 'box', m: fm, t: ft, w: 1.7, h: 0.26, d: 0.18, p: [r3(doorLX), r3(floorY + 2.36), r3(doorZ - 0.06)] }, 'door frame');
   }
-  if (h.shop && !land) add({ s: 'kit', kit: 'town', id: 'overhang', p: [r3(doorLX), r3(floorY), r3(-D / 2 + C / 2)], r: [0, Math.PI / 2, 0], sc: [C, C, C], cells: { '9,3': ['timber', st.frameTint], '11,3': ['planks', '#8a6040'], '*': ['timber', st.frameTint] } }, 'shop awning');
+  if (h.shop && !land) add({ s: 'kit', kit: 'town', id: 'overhang', p: [r3(doorLX), r3(floorY), r3(-D / 2 + C / 2)], r: [0, Math.PI / 2, 0], sc: [C, C, C], cells: { '9,3': ['timber', st.frameTint], '11,3': ['planks', '#d8bc9c'], '*': ['timber', st.frameTint] } }, 'shop awning');
   else if (L.deco.canopy && porch < 0 && !openFront) canopy(doorLX, doorZ, floorY, roofK, st, add, DS.canopy);
   const lanterns = land?.lanterns || (L.deco.doorLantern ? 1 : 0);
   for (let i = 0; i < lanterns; i++) {
@@ -220,7 +220,7 @@ export function describeHouse(h, S, ctx = {}) {
     add({ s: 'box', m: 'iron', t: '#ffffff', w: 0.06, h: 0.06, d: sz.arm, p: [r3(x), r3(y), r3(z - sz.arm / 2)] }, 'sign arm');
     add({ s: 'box', m: 'iron', t: '#ffffff', w: 0.05, h: 0.5, d: 0.05, p: [r3(x), r3(y - 0.22), r3(z - 0.06)], r: [-0.75, 0, 0] }, 'sign arm');
     const sy = y - 0.06 - sz.h / 2, szz = z - 0.2 - sz.w / 2;
-    add({ s: 'box', m: 'planks', t: '#7a5638', w: 0.07, h: r3(sz.h + 0.08), d: r3(sz.w + 0.08), p: [r3(x), r3(sy), r3(szz)] }, 'sign board');
+    add({ s: 'box', m: 'planks', t: '#d0b496', w: 0.07, h: r3(sz.h + 0.08), d: r3(sz.w + 0.08), p: [r3(x), r3(sy), r3(szz)] }, 'sign board');
     const cell = items.indexOf(sgn);
     if (cell < 0) throw new Error(`housekit: the sign "${sgn}" is not painted on the atlas (styles.json signCells)`);
     for (const sx2 of [-1, 1]) add({ s: 'quad', m: 'sign', t: '#ffffff', w: sz.w, h: sz.h, fit: [cell % sc0, Math.floor(cell / sc0), sc0, sc1], p: [r3(x + sx2 * 0.045), r3(sy), r3(szz)], r: [0, r3(sx2 * Math.PI / 2), 0] }, 'sign');
@@ -249,7 +249,7 @@ export function describeHouse(h, S, ctx = {}) {
   }
   if (L.deco.balcony && storeys >= 2) {
     const bc = balconyCell(h, wc), [bx] = sides[0].edge(bc, 1), b = DS.balcony, y = floorY + C, z = frontZ(1);
-    add({ s: 'box', m: 'planks', t: '#b08a62', w: b.w, h: 0.14, d: b.d, p: [r3(bx), r3(y + 0.02), r3(z - b.d / 2)] }, 'balcony');
+    add({ s: 'box', m: 'planks', t: '#f0dcc4', w: b.w, h: 0.14, d: b.d, p: [r3(bx), r3(y + 0.02), r3(z - b.d / 2)] }, 'balcony');
     for (const o of [-1, 1]) add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.18, h: 0.7, d: 0.18, p: [r3(bx + o * (b.w / 2 - 0.25)), r3(y - 0.3), r3(z - b.d / 2 + 0.05)], r: [0.75, 0, 0] }, 'balcony bracket');
     const posts = 6;
     for (let i = 0; i <= posts; i++) add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.08, h: b.rail, d: 0.08, p: [r3(bx - b.w / 2 + 0.05 + (b.w - 0.1) * i / posts), r3(y + 0.08 + b.rail / 2), r3(z - b.d + 0.05)] }, 'balcony rail');
@@ -298,8 +298,8 @@ export function describeHouse(h, S, ctx = {}) {
     add({ s: 'box', m: 'iron', t: '#ff9a50', w: 1.2, h: 0.06, d: 0.9, p: [r3(fx), r3(floorY + 0.97), r3(fz)] }, 'forge coals');
     add({ s: 'box', m: 'stone', t: '#988878', w: 1.2, h: 1.6, d: 0.9, p: [r3(fx), r3(floorY + 1.9), r3(fz + 0.2)] }, 'forge hood');
     add({ s: 'box', m: 'iron', t: '#ffffff', w: 0.75, h: 0.3, d: 0.35, p: [r3(fx + 1.9), r3(floorY + 0.75), r3(fz - 0.7)] }, 'anvil');
-    add({ s: 'box', m: 'timber', t: '#7a5638', w: 0.45, h: 0.6, d: 0.45, p: [r3(fx + 1.9), r3(floorY + 0.3), r3(fz - 0.7)] }, 'anvil block');
-    add({ s: 'box', m: 'planks', t: '#8a6a4a', w: 1.4, h: 0.6, d: 0.6, p: [r3(fx + 3.4), r3(floorY + 0.3), r3(-D / 2 + 1.0)] }, 'water trough');
+    add({ s: 'box', m: 'timber', t: '#d0b496', w: 0.45, h: 0.6, d: 0.45, p: [r3(fx + 1.9), r3(floorY + 0.3), r3(fz - 0.7)] }, 'anvil block');
+    add({ s: 'box', m: 'planks', t: '#dcc4a8', w: 1.4, h: 0.6, d: 0.6, p: [r3(fx + 3.4), r3(floorY + 0.3), r3(-D / 2 + 1.0)] }, 'water trough');
     add({ s: 'box', m: 'water', t: '#7aa0c0', w: 1.25, h: 0.05, d: 0.45, p: [r3(fx + 3.4), r3(floorY + 0.58), r3(-D / 2 + 1.0)] }, 'water');
   }
   if (land?.bellCote && roof.kind === 'gable') {
@@ -343,7 +343,7 @@ function gableRoof(R, top, roofK, st, L, add, { front, pitch }) {
     const nY = Math.cos(ang), nA = Math.sin(ang) * side;
     const across = side * dh + nA * th / 2, y = top + rise - dy + nY * th / 2;
     const [px, pz] = alongX ? [cx, cz + across] : [cx + across, cz];
-    add({ s: 'box', m: roofK.look, t: roofK.tint, under: roofK.under, w: r3(len + gOver * 2), h: th, d: r3(slope), p: [r3(px), r3(y), r3(pz)], r: [r3(side * ang), turn, 0] }, 'roof');
+    add({ s: 'box', m: roofK.look, t: roofK.tint, under: roofK.under, edge: roofK.edge, w: r3(len + gOver * 2), h: th, d: r3(slope), p: [r3(px), r3(y), r3(pz)], r: [r3(side * ang), turn, 0] }, 'roof');
   }
   // ridge cap
   const ry = top + rise + th * 0.6;
@@ -437,9 +437,9 @@ function wallLantern(x, y, z, add, c) {
 function woodpile(x, floorY, z, add, seed) {
   const r = rngFor(seed, 'woodpile'), logs = [];
   for (let row = 0; row < 3; row++) for (let i = 0; i < 4 - (row === 2 ? 1 : 0); i++) logs.push([x - 0.6 + i * 0.36 + (row % 2) * 0.18, floorY + 0.16 + row * 0.3]);
-  for (const [lx, ly] of logs) add({ s: 'cyl', m: 'timber', t: ['#c8a070', '#b08858', '#d8b080'][Math.floor(r() * 3)], rt: 0.15, rb: 0.15, h: 0.95, n: 6, p: [r3(lx), r3(ly), r3(z + 0.55)], r: [Math.PI / 2, 0, 0] }, 'woodpile');
+  for (const [lx, ly] of logs) add({ s: 'cyl', m: 'timber', t: ['#ecd4b4', '#e0c8a8', '#f8e4c8'][Math.floor(r() * 3)], rt: 0.15, rb: 0.15, h: 0.95, n: 6, p: [r3(lx), r3(ly), r3(z + 0.55)], r: [Math.PI / 2, 0, 0] }, 'woodpile');
   add({ s: 'box', m: 'shingles', t: '#ffffff', w: 1.7, h: 0.08, d: 1.25, p: [r3(x), r3(floorY + 1.35), r3(z + 0.55)], r: [0.35, 0, 0] }, 'woodpile roof');
-  for (const sx of [-1, 1]) add({ s: 'box', m: 'timber', t: '#8a6a4a', w: 0.1, h: 1.2, d: 0.1, p: [r3(x + sx * 0.78), r3(floorY + 0.6), r3(z + 1.08)] }, 'woodpile post');
+  for (const sx of [-1, 1]) add({ s: 'box', m: 'timber', t: '#dcc4a8', w: 0.1, h: 1.2, d: 0.1, p: [r3(x + sx * 0.78), r3(floorY + 0.6), r3(z + 1.08)] }, 'woodpile post');
 }
 
 // ---------------------------------------------------------------- yards and streets (WORLD frame parts)
@@ -458,8 +458,8 @@ export function describeFence(f, S, ctx) {
       parts.push({ s: 'blob', m: 'ivy', t: F.hedge.tint, rad: r3(F.hedge.w * 0.62), p: [r3(mx), r3(y + F.hedge.h), r3(mz)], tag: 'hedge' });
     } else {
       const W_ = F.wood, ny = Math.max(1, Math.round(seg / 1.3));
-      for (let j = 0; j <= ny; j++) { const t = -0.5 + j / ny; parts.push({ s: 'box', m: 'timber', t: '#a07a52', w: W_.post, h: W_.h, d: W_.post, p: [r3(mx + Math.sin(yaw) * t * seg), r3(y + W_.h / 2), r3(mz + Math.cos(yaw) * t * seg)], r: [0, r3(yaw), 0], tag: 'fence' }); }
-      for (let k = 0; k < W_.rails; k++) parts.push({ s: 'box', m: 'timber', t: '#b08a62', w: 0.06, h: 0.13, d: r3(seg + 0.05), p: [r3(mx), r3(y + W_.h * (0.4 + 0.42 * k)), r3(mz)], r: [0, r3(yaw), 0], tag: 'fence' });
+      for (let j = 0; j <= ny; j++) { const t = -0.5 + j / ny; parts.push({ s: 'box', m: 'timber', t: '#e8d4bc', w: W_.post, h: W_.h, d: W_.post, p: [r3(mx + Math.sin(yaw) * t * seg), r3(y + W_.h / 2), r3(mz + Math.cos(yaw) * t * seg)], r: [0, r3(yaw), 0], tag: 'fence' }); }
+      for (let k = 0; k < W_.rails; k++) parts.push({ s: 'box', m: 'timber', t: '#f0dcc4', w: 0.06, h: 0.13, d: r3(seg + 0.05), p: [r3(mx), r3(y + W_.h * (0.4 + 0.42 * k)), r3(mz)], r: [0, r3(yaw), 0], tag: 'fence' });
     }
   }
   return parts;
@@ -475,15 +475,15 @@ export function describeProp(p, S, ctx = {}) {
   }
   if (p.kind === 'woodpile') { woodpile(0, 0, -0.55, (o, tag) => { o.tag = tag; out.push(o); }, Math.round(x * 31 + z * 17)); return out.map(o => moveTo(o, x, y, z, f)); }
   if (p.kind === 'washing') {
-    for (const sx of [-1, 1]) out.push(moveTo({ s: 'box', m: 'timber', t: '#8a6a4a', w: 0.1, h: 1.9, d: 0.1, p: [sx * 1.4, 0.95, 0], tag: 'washing line' }, x, y, z, f));
+    for (const sx of [-1, 1]) out.push(moveTo({ s: 'box', m: 'timber', t: '#dcc4a8', w: 0.1, h: 1.9, d: 0.1, p: [sx * 1.4, 0.95, 0], tag: 'washing line' }, x, y, z, f));
     out.push(moveTo({ s: 'box', m: 'iron', t: '#d0d0d0', w: 2.8, h: 0.02, d: 0.02, p: [0, 1.8, 0], tag: 'washing line' }, x, y, z, f));
     ['#e8e0d0', '#9ab0d0', '#d09a8a'].forEach((t, i) => out.push(moveTo({ s: 'box', m: 'cloth', t, w: 0.6, h: 0.7, d: 0.03, p: [-0.8 + i * 0.8, 1.42, 0], tag: 'washing' }, x, y, z, f)));
     return out;
   }
   if (p.kind === 'coop') {
-    out.push(moveTo({ s: 'box', m: 'planks', t: '#c09a6a', w: 1.2, h: 0.8, d: 0.9, p: [0, 0.6, 0], tag: 'coop' }, x, y, z, f));
+    out.push(moveTo({ s: 'box', m: 'planks', t: '#f0dcc4', w: 1.2, h: 0.8, d: 0.9, p: [0, 0.6, 0], tag: 'coop' }, x, y, z, f));
     out.push(moveTo({ s: 'box', m: 'shingles', t: '#ffffff', w: 1.4, h: 0.08, d: 1.1, p: [0, 1.08, 0], r: [0.2, 0, 0], tag: 'coop' }, x, y, z, f));
-    for (const [ox, oz] of [[-0.5, -0.35], [0.5, -0.35], [-0.5, 0.35], [0.5, 0.35]]) out.push(moveTo({ s: 'box', m: 'timber', t: '#8a6a4a', w: 0.08, h: 0.3, d: 0.08, p: [ox, 0.15, oz], tag: 'coop' }, x, y, z, f));
+    for (const [ox, oz] of [[-0.5, -0.35], [0.5, -0.35], [-0.5, 0.35], [0.5, 0.35]]) out.push(moveTo({ s: 'box', m: 'timber', t: '#dcc4a8', w: 0.08, h: 0.3, d: 0.08, p: [ox, 0.15, oz], tag: 'coop' }, x, y, z, f));
     return out;
   }
   if (p.kind === 'fountain') {

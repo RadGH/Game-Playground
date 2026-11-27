@@ -18,6 +18,7 @@ test('a tell, the blow, a throw + knockdown and a roll reach the client through 
   for (const m of R.world.units.values()) if (m.kind === 'monster' && m !== wolf) R.world.units.delete(m.id);
   wolf.x = u.x; wolf.z = u.z + 2; wolf.home = { x: wolf.x, z: wolf.z }; wolf.hp = wolf.maxHp = 1e6; wolf.aggroRange = 50; wolf.temper = 'hostile';
   u.safeUntil = 0; u.hp = u.maxHp = 1e6;
+  wolf.blows = 2;   // its next blow is a SPECIAL (every 3rd, combat.json monsters.special; owner report #137): the one with a mark
   a.clear();
   let q = 0;
   env.run(3, () => a.send(input(++q)));
@@ -26,8 +27,10 @@ test('a tell, the blow, a throw + knockdown and a roll reach the client through 
   env.run(1, () => a.send(input(++q, { b: q === q0 + 2 ? BTN.dodge : 0, mx: 1 })));
   const snaps = a.all('s');
   const ev = snaps.flatMap(s => s.ev || []);
-  const up = ev.find(e => e.t === 'windup' && e.who === wolf.id);
-  assert.ok(up && up.seconds > 0.3 && up.to === u.id, 'the tell reached me');
+  // a special blow's tell is long enough to roll from and carries the facing its mark is drawn along (plain blows are short, unmarked)
+  const up = ev.find(e => e.t === 'windup' && e.who === wolf.id && e.special);
+  assert.ok(up && up.seconds > 0.6 && up.to === u.id && Number.isFinite(up.facing), `the special tell reached me ${JSON.stringify(up)}`);
+  assert.ok(ev.filter(e => e.t === 'windup' && e.who === wolf.id).every(e => e.special || e.seconds <= 0.35), 'plain blows are quick and unmarked');
   assert.ok(ev.some(e => e.t === 'hit' && e.from === wolf.id && e.at - up.at >= up.seconds - 1e-6), 'and the blow after it');
   const k = ev.find(e => e.t === 'knock' && e.who === wolf.id);
   assert.ok(k && k.down > 0 && k.air > 0 && Math.hypot(k.to[0] - k.from[0], k.to[1] - k.from[1]) > 2.9, `the throw reached me ${JSON.stringify(k)}`);

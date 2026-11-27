@@ -153,7 +153,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   function sendEnter(P) {
     P.seen.clear();
     P.meDirty = true;
-    P.send(JSON.stringify({ t: 'enter', world: { code: meta.code, name: meta.name, public: !!meta.public, kind: meta.kind || 'world', place: meta.kind === 'arena' ? 'arena' : (region || 'world'), region: region || null }, points: points.map(p => ({ id: p.id, at: p.at, radius: p.radius || 7, facing: p.facing || 0, label: p.label || 'Travel', toName: p.toName || null, toLevels: p.toLevels || null })), you: P.unitId, char: P.char, wt: world.t, step: STEP }));
+    P.send(JSON.stringify({ t: 'enter', world: { code: meta.code, name: meta.name, public: !!meta.public, kind: meta.kind || 'world', place: meta.kind === 'arena' ? 'arena' : (region || 'world'), region: region || null }, points: points.map(p => ({ id: p.id, at: p.at, radius: p.radius || 7, facing: p.facing || 0, label: p.label || 'Travel', toName: p.toName || null, toLevels: p.toLevels || null, needs: p.requires?.flags || null })), you: P.unitId, char: P.char, wt: world.t, step: STEP }));
     sendWorld(P);
   }
   function leave(key, { quiet = false, text = null } = {}) {
@@ -459,6 +459,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         if (u.downed) return err(P, 'Not while you are down.');
         if (world.t - (u.lastFight ?? -999) < 6) return err(P, 'Not while fighting.');
         if (!transfer || !p.toRegion) return err(P, 'That way is not open yet.');
+        for (const f of p.requires?.flags || []) if (!ws.flags.includes(f)) return err(P, `${p.label} is still blocked.`);
         transfer(P.key, { region: p.toRegion, arrive: p.to });
         return;
       }

@@ -16,6 +16,6 @@
     }
   },
   "points": [
-    { "id": "vale-east-road", "region": "vale", "at": [488, 20], "radius": 7, "facing": -1.5708, "arrive": 6, "label": "The road to Ashfield", "to": "ashfield-road", "toRegion": "ashfield" }
+    { "id": "vale-east-road", "region": "vale", "at": [488, 20], "radius": 7, "facing": -1.5708, "arrive": 6, "label": "The road to Ashfield", "to": "east_road", "toRegion": "ashfield" }
   ]
 }

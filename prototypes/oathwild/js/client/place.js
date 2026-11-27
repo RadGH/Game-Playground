@@ -21,9 +21,10 @@ export const placeOf = app => app.place || 'world';
 
 /** A built place's parts: W, the trees and decor, the ground check (a dungeon brings its own walk grid as ground). */
 function partsOf(W) {
-  const scattered = worldScene(W);
+  // a dungeon has no outdoor scatter (trees, bushes, understory): its pieces come from its own plan
+  const scattered = W.dungeon ? { trees: [], decor: [], report: { orphans: [] } } : worldScene(W);
   scattered.trees.push(...(W.town?.trees || []));
-  scattered.understory = understory(W.terrain, W.data.placements, scattered.trees);
+  scattered.understory = W.dungeon ? [] : understory(W.terrain, W.data.placements, scattered.trees);
   const ground = W.makeGround ? W.makeGround(scattered) : createGround(W.terrain, W.data.placements, scattered, W.town);
   return { W, scattered, ground };
 }
@@ -47,6 +48,7 @@ export async function usePlace(app, kind = 'world') {
       const W = kind === 'arena' ? await bootArena({ regions: app.rules.data.regions }) : await bootRegion(kind, { index: app.regionIndex, regions: app.rules.data.regions });
       loading.step(0.55, 'Placing trees, stones and houses');
       await tick();
+      if (kind !== 'arena' && app.worldBooks?.[kind]) W.book = app.worldBooks[kind];   // the world's one quest book, seen from this region
       app.places[kind] = partsOf(W);
     }
     if (placeOf(app) === 'world') app.places.world = { W: { ...app.W }, scattered: { ...app.scattered }, ground: { ...app.ground } };

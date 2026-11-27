@@ -9,6 +9,7 @@ import { bootArena } from '../../js/world/arena-place.js';
 import { suggestedSpread } from '../../js/rules/attributes.js';
 import { classDef } from '../../js/rules/classes.js';
 import { createHub } from '../../server/hub.js';
+import { bootAllRegions } from '../../js/world/regions/boot-all.js';
 import { memoryStore } from '../../server/store.js';
 import { PROTOCOL, STEP } from '../../js/net/protocol.js';
 
@@ -21,7 +22,9 @@ async function boot() {
     const ground = createGround(W.terrain, W.data.placements, scattered, W.town);
     const AW = await bootArena({ regions: rules.data.regions });
     const arenaPlace = { W: AW, ground: createGround(AW.terrain, AW.data.placements, worldScene(AW), AW.town) };
-    return { rules, W, ground, scattered, arenaPlace };
+    // the world's other regions (Ashfield, the Catacombs) and the one world quest book (js/world/regions/boot-all.js)
+    const { index: regionIndex, places } = await bootAllRegions({ regions: rules.data.regions, home: { W, ground } });
+    return { rules, W, ground, scattered, arenaPlace, places, regionIndex };
   })();
   return shared;
 }

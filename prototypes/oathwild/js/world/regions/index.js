@@ -31,7 +31,11 @@ export async function bootRegion(id, { index, regions, home = null, read = readJ
   if (!row) throw new Error(`oathwild: no region "${id}"`);
   let W;
   if (id === homeRegion(index)) W = home;
-  else if (row.kind === 'graveyard') W = await (await import('./graveyard.js')).bootGraveyard({ regions, file: row.data, read });
+  else if (row.kind === 'graveyard') {
+    W = await (await import('./graveyard.js')).bootGraveyard({ id, regions, read });
+    // its camps, chests and roam rows join the rules' region table (js/rules/combat.js spawnCamp reads them there)
+    if (regions?.regions && W.regionRules?.regions) Object.assign(regions.regions, W.regionRules.regions);
+  }
   else if (row.kind === 'dungeon') W = await (await import('../dungeon/place.js')).bootDungeonPlace({ regions, file: row.data, read });
   else throw new Error(`oathwild: region "${id}" has kind "${row.kind}" with no generator`);
   W.region = id;
@@ -39,10 +43,26 @@ export async function bootRegion(id, { index, regions, home = null, read = readJ
   return W;
 }
 
-/** Travel points in region `id`: the index's own rows plus the ones the region's generator placed (W.travel). */
+// A generator may name regions its own way (the graveyard: brightwater_vale, ashfield_catacombs) and give points as
+// { name, arrive: [x, z], face, to: { region, point }, requires } — normalised here to the index's shape.
+const REGION_ALIAS = { brightwater_vale: 'vale', thornmere_wilds: 'vale', ashfield_catacombs: 'catacombs' };
+const POINT_ALIAS = { ashfield_gate: 'vale-east-road', crypt_stair: 'catacombs-main', ossuary_drop: 'catacombs-collapsed' };
+function normPoint(p, region) {
+  const to = typeof p.to === 'object' && p.to ? p.to : null;
+  return {
+    radius: 7, arrive: 6, ...p,
+    label: p.label || (p.name ? p.name.replace(/^the /, 'The ') : 'The way on'),
+    facing: p.facing ?? p.face ?? 0,
+    to: to ? (POINT_ALIAS[to.point] || to.point) : p.to,
+    toRegion: to ? (REGION_ALIAS[to.region] || to.region) : p.toRegion,
+    region,
+  };
+}
+
+/** Travel points in region `id`: the index's own rows plus the ones the region's generator placed (W.travel, W.entrances). */
 export function pointsIn(index, W, id) {
   const out = (index?.points || []).filter(p => p.region === id).map(p => ({ ...p }));
-  for (const p of W?.travel || []) if (!out.some(q => q.id === p.id)) out.push({ radius: 7, arrive: 6, ...p, region: id });
+  for (const p of [...(W?.travel || []), ...(W?.entrances || [])]) if (!out.some(q => q.id === p.id)) out.push(normPoint(p, id));
   // what is on the other side, for the prompt and the confirm window ("The road to Ashfield — levels 3-8")
   for (const p of out) {
     if (!p.to) continue;
@@ -63,4 +83,4 @@ export function pointById(index, places, id) {
 }
 
 /** Where you stand after arriving through a point: `arrive` metres in front of it, along its facing. */
-export const arrivalAt = p => [p.at[0] + Math.sin(p.facing || 0) * (p.arrive ?? 6), p.at[1] + Math.cos(p.facing || 0) * (p.arrive ?? 6)];
+export const arrivalAt = p => (Array.isArray(p.arrive) ? [...p.arrive] : [p.at[0] + Math.sin(p.facing || 0) * (p.arrive ?? 6), p.at[1] + Math.cos(p.facing || 0) * (p.arrive ?? 6)]);

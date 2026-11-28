@@ -107,6 +107,18 @@ also carries the short summary. Reading them: the admin page's Reports tab, or o
 `ssh rgs` then `sudo -u postgres psql rgs -c "SELECT id, at, text, detail->'lag'->'summary' FROM playground.reports WHERE game='oathwild' AND kind='lag' ORDER BY at DESC LIMIT 5"`
 (the full stall list is `detail->'lag'->'stalls'`). Browser check: `tests/ui/lag-check.mjs [--phone]`.
 
+**Reports #157/#158/#164/#168 (2026-11-27, arena court):** a 1.2-2.2 s freeze every time a townsperson near you got
+their body (court NPCs, villagers — one every ~1-2 s on arrival). Cause: Tabard's face painting (`avatar-3d/tabard/js/face.js`)
+drew 61 hairline strips + brows + eye creases each under a canvas `blur()`; a canvas filter runs draw call by draw call
+through a layer as big as the whole 1024² face, and Chrome does that work when it flushes the canvas at the END of the
+frame (`CanvasRenderingContext2D::FinalizeFrame` in a trace) — outside our update/render timing, which is why the stall
+rows showed tiny update/render and an empty script list. Fix: `soft()` in face.js draws each blurred shape on a small
+side canvas and blurs it once (754 ms → 13 ms measured alone; the frame after a body 1.15-1.26 s → 0.12-0.16 s).
+Checks: `avatar-3d/tabard/tests/face-cost.test.js` (no blur over more than one drawImage) and the body-build timing in
+`tests/ui/lag-check.mjs` (fails over 600 ms). The recorder also gained: `outside` (ms of the frame not in our code),
+`loaf` + `scripts` matched AFTER the frame (Chrome delivers them late — the list was always empty before) and
+`newPrograms` (which shader compiled in a stall).
+
 ## Tools for building the world (2026-11-26 round)
 
 All on the VM (dev copy, port 8401 — `http://192.168.1.34:8401/…`); stable copies on 8400 after publish. Also linked

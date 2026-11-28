@@ -27,6 +27,26 @@ try {
   await tap('[data-act="new"]'); await page.waitForSelector('[data-make]'); await tap('[data-make]');
   await screen('play'); log('play'); await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 90000 }); log('in world');
   await page.waitForTimeout(15000);
+  // a person getting their body must not freeze the game (reports #157/#164/#168: ~1.2-1.8 s every time a townsperson
+  // got a body, from blurred face painting flushed at the end of the frame; 1.1-1.3 s here before the fix, ~0.15 s after)
+  const body = await page.evaluate(async () => {
+    const T = await import('/avatar-3d/tabard/js/tabard.js');
+    for (const b of ['male', 'female']) (await T.createTabard({ body: b, items: [], look: { body: b } })).dispose?.();   // models + face data loaded once
+    await new Promise(r => setTimeout(r, 400));
+    const long = []; const po = new PerformanceObserver(l => { for (const e of l.getEntries()) long.push(Math.round(e.duration)); });
+    try { po.observe({ type: 'long-animation-frame' }); } catch { return null; }
+    const after = [];
+    for (const look of [{ body: 'male', skin: { color: '#a8785a' }, hair: { id: 'short', color: '#3a2a1a' }, face: { brows: 'thick', beard: 'full' } },
+      { body: 'female', skin: { color: '#e7b48f' }, hair: { id: 'bun', color: '#e8e0d0' }, face: { brows: 'arched' } }]) {
+      const t = await T.createTabard({ body: look.body, items: [], look, clip: 'idle' });
+      const t0 = performance.now(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); after.push(Math.round(performance.now() - t0));
+      t.dispose?.();
+    }
+    await new Promise(r => setTimeout(r, 300)); po.disconnect();
+    return { after, worst: Math.max(0, ...long) };
+  });
+  log('body build: ' + JSON.stringify(body));
+  if (body && Math.max(...body.after) > 600) throw new Error(`a new body freezes the game for ${Math.max(...body.after)} ms (face painting? see avatar-3d/tabard/js/face.js soft())`);
   await page.evaluate(() => window.app.openWindow('menu', { where: 'play' }));
   await page.waitForSelector('.ow-menu [data-m="lag"]'); await tap('.ow-menu [data-m="lag"]');
   await page.waitForSelector('.ow-lag-graph'); await page.waitForTimeout(400);

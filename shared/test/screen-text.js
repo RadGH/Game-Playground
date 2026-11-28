@@ -29,13 +29,18 @@ export function screenTextProblems(opts = {}) {
   const said = new Map();
   const w2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = w2.nextNode(); n; n = w2.nextNode()) {
-    const el = n.parentElement; if (!el || el.closest('script,style,noscript,textarea,input,[data-lint-skip]') || !visible(el)) continue;
-    const t = (el.innerText || '').replace(/\s+/g, ' ').trim();
+    // the text node's OWN words (a wrapper's innerText repeats its child's, so comparing elements flags every wrapper)
+    const t = n.textContent.replace(/\s+/g, ' ').trim();
     if (t.split(' ').length < 5 || t.length < 24 || allow.has(t)) continue;
+    const el = n.parentElement; if (!el || el.closest('script,style,noscript,textarea,input,[data-lint-skip]') || !visible(el)) continue;
     if (!said.has(t)) said.set(t, new Set());
     said.get(t).add(el);
   }
-  for (const [t, els] of said) if (els.size > 1) out.push({ what: 'same text twice', text: t.slice(0, 80) });
+  // the same label on every row of a list (each attribute tile's "Highest at the start", two loot cards compared with
+  // the same staff) is each row describing itself: rows share their class. One message in two PLACES (a window's body
+  // and its footer) has two different holders — that is what this flags.
+  const holder = el => el.className && typeof el.className === 'string' ? el.className.trim() : el.tagName;
+  for (const [t, els] of said) if (new Set([...els].map(holder)).size > 1) out.push({ what: 'same text twice', text: t.slice(0, 80) });
   // browser tooltips on anything visible
   for (const el of document.querySelectorAll('[title]')) if (el.getAttribute('title') && visible(el) && !el.closest('[data-lint-skip]')) out.push({ what: 'browser tooltip', text: (el.getAttribute('title') || '').slice(0, 60) });
   // one scroller per screen (lessons rule 11): a visible scroller that can scroll, inside another one that can

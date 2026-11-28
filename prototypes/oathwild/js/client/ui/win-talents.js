@@ -29,7 +29,10 @@ function render(app) {
     const open = (c.level || 1) >= rowLevel(rules, +r);
     return `<section class="ow-section tal-row ${open ? '' : 'is-closed'}"><h3>Row ${fmt(+r)} <span class="ow-dim">${open ? '' : `· opens at level ${fmt(rowLevel(rules, +r))}`}</span></h3><div class="tal-grid">${rows[r].map(id => {
       const d = talentDef(rules, id), have = c.talents?.[id] || 0, max = d.ranks || 1;
-      const why = have < max ? talentRefusal(rules, c, id, ctx) : null;
+      // no points is the same for every card and the header already says how points are earned (lessons rule 4,
+      // owner 2026-11-27): the card says only that it needs one
+      const raw = have < max ? talentRefusal(rules, c, id, ctx) : null;
+      const why = raw && left <= 0 && /^No talent points left/.test(raw) ? 'Needs a talent point' : raw;
       const m = describeTalent(rules, c, id);
       const state = have >= max ? 'is-max' : have ? 'is-have' : why ? 'is-locked' : 'is-open';
       return `<div class="tal-card ${state}${d.cornerstone ? ' is-corner' : ''}" data-talent="${esc(id)}">

@@ -35,7 +35,7 @@ const stickUp = async page => {
 export default {
   path: 'prototypes/oathwild/',                 // world server: localhost:8661 (oathwild-dev)
   strict: true,
-  budgetSec: 2400,
+  budgetSec: 3600,   // 36 screens x desktop + phone on this VM's software drawing passed 2400 s on 2026-11-27 (the phone half was cut off at the shrine)
   ignoreErrors: [/api\/(report|inbox)/, /Failed to load resource/, /KHR_parallel_shader_compile/, /rgs\.|games\.radgh\.com|:8600/, /GPU stall/],
   ready: async page => { await page.waitForFunction(() => window.gameEye?.state().screen === 'title', null, { timeout: 120000 }); await page.waitForTimeout(1000); },
   screens: [

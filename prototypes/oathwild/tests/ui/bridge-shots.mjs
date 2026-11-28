@@ -58,7 +58,7 @@ for (const [name, at, yaw, pitch, dist] of views) {
 }
 const cost = await page.evaluate(() => {
   let meshes = 0, tris = 0;
-  window.app.view.scene.traverse(o => { if (o.isMesh && /^bridge /.test(o.material?.name || '')) { meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
+  window.app.view.scene.traverse(o => { if (o.isMesh && (o.userData.bridge || /^bridge /.test(o.material?.name || ''))) { meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
   return { meshes, triangles: Math.round(tris) };
 });
 console.log('bridges', JSON.stringify(cost));

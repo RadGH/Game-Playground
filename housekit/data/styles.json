@@ -163,7 +163,7 @@
   "bridges": {
     "_doc": "describeBridge(): wood = planked deck on stringers, trestle bents down to the water, rails; stone = arched body (spans arches about `span` m wide, piers `pier` wide, abutments `abut`), parapets with a cap, newel posts with lanterns. depth = how far below the deck the base goes when the caller does not say; arch = default hump; crown = stone between the deck and an arch top.",
     "wood": { "deck": ["timber", "#e8d0b0"], "top": ["planks", "#f0dcc4"], "beam": ["timber", "#dcc4a8"], "post": ["timber", "#d0b496"], "width": 3.2, "thick": 0.22, "stringer": 0.3, "spacing": 3.2, "rail": 1.0, "railEvery": 1.7, "arch": 0.25, "depth": 2.6 },
-    "stone": { "body": ["stone", "#dcd4c6"], "top": ["cobbles", "#d4ccc0"], "parapet": ["stone", "#d0c8ba"], "cap": ["stone", "#b8b0a2"], "width": 4.2, "pthick": 0.4, "rail": 0.85, "span": 8, "pier": 1.6, "abut": 1.2, "arch": 0.9, "crown": 0.6, "depth": 3.4, "lamps": true }
+    "stone": { "body": ["stone", "#c8cacc"], "top": ["cobbles", "#d0ccc4"], "parapet": ["stone", "#c4c6c8"], "cap": ["stone", "#aeb0b2"], "width": 4.2, "pthick": 0.4, "rail": 0.85, "span": 8, "pier": 1.6, "abut": 1.2, "arch": 0.9, "crown": 0.6, "depth": 3.4, "lamps": true }
   },
   "colliders": { "_doc": "props that block walking: [wide, deep, tall] boxes for js/layout.js (the rest are walk-through clutter)", "well": [2.2, 2.2, 1.2], "haystack": [2.4, 2.4, 2.4], "boat": [3.4, 1.4, 1.3], "netrack": [2.8, 0.4, 2.2], "fishrack": [2.6, 1.3, 1.8], "fountain": [6, 6, 1.4], "stall": [3, 2, 2.4], "cart": [2.6, 1.6, 1.6], "coop": [1.4, 1.1, 1.2], "workbench": [2, 1, 1], "planter": [1.8, 0.7, 0.8], "lobsterpots": [1.4, 0.7, 1] },
   "cultures": {

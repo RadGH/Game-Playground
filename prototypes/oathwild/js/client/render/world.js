@@ -49,7 +49,7 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
 
   // ---------------------------------------------------------------- bridges: built from js/world/bridge-plan.js (the deck drawn
   // is the deck walked, tests/world/bridges.test.mjs) by bridge-draw.js — planks, railings, trestles; arches, parapets
-  createBridgeView({ T, tileGroup });
+  createBridgeView({ T, tileGroup, quality });
 
   // ---------------------------------------------------------------- props (placements) and the shapes for placeholders
   const matCache = new Map();

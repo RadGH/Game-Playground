@@ -160,28 +160,31 @@ function galleryHouse(style, seed, at) {
     seed: seed * 7919 + style.length, shop: r() < 0.4, jetty: r() < 0.5, chimney: r() < 0.85, at, slope: 0 }, kit.S);
 }
 function buildGallery() {
-  const styles = Object.keys(kit.S.styles), sink = kit.sink(), gap = 15;
-  styles.forEach((style, row) => {
+  // styles in two columns (three seeds each), the landmarks in a row of their own underneath
+  const styles = Object.keys(kit.S.styles), sink = kit.sink(), gap = 15, colW = 3 * gap + 14;
+  styles.forEach((style, si) => {
+    const row = Math.floor(si / 2), x0 = (si % 2) * colW;
     for (let i = 0; i < 3; i++) {
-      const seed = state.mseed + i, at = [i * gap, row * gap];
+      const seed = state.mseed + i, at = [x0 + i * gap, row * gap];
       const h = galleryHouse(style, seed, at);
       houseInto(sink, h, { streetY: -0.12, yard: { d: 5, y: 0 } });
       label(`seed ${seed}`, new THREE.Vector3(at[0], h.storeys * 3 + 5.2, at[1]));
     }
-    label(kit.S.styles[style].label, new THREE.Vector3(2 * gap + 10, 2, row * gap), 'row');
+    label(kit.S.styles[style].label, new THREE.Vector3(x0 - 9, 1.5, row * gap), 'row');
   });
-  // the landmarks get a row of their own
-  const lrow = styles.length;
+  const lrow = Math.ceil(styles.length / 2);
   Object.keys(kit.S.landmarks).filter(k => !k.startsWith('_')).forEach((k, i) => {
-    const at = [i * gap * 1.2 - 4, lrow * gap + 4];
+    const at = [i * gap * 1.5 + 4, lrow * gap + 5];
     const h = houseFromKnobs({ kind: k, seed: state.mseed * 31 + i, at, slope: 0 }, kit.S);
     houseInto(sink, h, { streetY: -0.12, yard: { d: 5, y: 0 } });
     label(kit.S.landmarks[k].label, new THREE.Vector3(at[0], h.storeys * 3 + 6, at[1]));
   });
-  label('Landmarks', new THREE.Vector3(2 * gap + 14, 2, lrow * gap + 4), 'row');
+  label('Landmarks', new THREE.Vector3(-9, 1.5, lrow * gap + 5), 'row');
   content.add(meshOf(sink));
-  content.add(groundMesh(-16, -10, 3 * gap + 6, (lrow + 1) * gap + 6, () => -0.03, 4));
-  frame(48, new THREE.Vector3(gap, 0, lrow * gap / 2));
+  content.add(groundMesh(-18, -12, 2 * colW + 4, (lrow + 1) * gap + 10, () => -0.03, 4));
+  const cx = colW - 6, cz = lrow * gap / 2 + 4;
+  frame(60, new THREE.Vector3(cx, 0, cz), true);
+  controls.target.set(cx, 2, cz); camera.position.set(cx - 8, 58, cz - 62); controls.update();
 }
 
 /** A short street on a slope, the way a town strings houses: terraces with alleys, yards and fences behind, lamps. */

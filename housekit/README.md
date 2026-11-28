@@ -222,6 +222,23 @@ Draw calls nearly halve because every surface — walls, roofs, decorations, yar
 material. The extra triangles are mostly window glass, roof undersides and the decorations; Low rolls half as many
 decorations and uses the small atlas. On the page, every mode shows its own draw calls and triangles live.
 
+### Round 2 cost (2026-11-28, `tests/cost.mjs`)
+
+Houses only (no ground, trees, people), averaged over seeds 1-3 of a 72 m street; every place is ONE draw call (one mesh,
+the one atlas material) — or one per chunk when the game asks for chunks.
+
+| | Low | Medium | High |
+|---|---|---|---|
+| Larkford's 43 houses, round 1 → round 2 | 92,700 → 94,576 (+2%) | 136,566 → 140,816 (+3%) | 143,850 → 148,676 (+3%) |
+| Timber village (~14 houses) | 35k (2,460 a house) | 48k (3,353) | 50k (3,504) |
+| Stone town (~12 houses, 2-3 storeys) | 43k (3,668) | 61k (5,257) | 65k (5,555) |
+| Fishing hamlet (~15 houses) | 37k (2,494) | 48k (3,243) | 50k (3,396) |
+| Market town (~15 houses, 2-3 storeys) | 55k (3,587) | 76k (4,927) | 79k (5,170) |
+| Bridge, 18 m | wood 1,856 · stone 860 triangles, 1 draw call each (same at every quality) | | |
+
+Oathwild's bridges: 4 materials and up to 4 meshes a bridge before (canvas-painted wood / stone / paving + the Kenney
+palette) → 1 mesh with the town's one material (the three bridges: 9 meshes → 3, the same 6,592 triangles; `tests/ui/bridge-shots.mjs`). Bridge stone is tinted a touch cooler than house stone.
+
 ## Files
 
 | Path | What |

@@ -138,6 +138,8 @@ Owner, 2026-11-28: *"Continue improving the building kit … I would like to use
   flicker. **Oathwild's bridges** now use this atlas too: `render/bridge-draw.js` hands its unchanged bridge plans to the
   kit's builder (`bridgeParts()`), one mesh and the town's one material per bridge instead of four canvas-painted
   materials (the walked deck is the same plan, so nothing about walking changed).
+- **Fix:** Kenney's plain wood wall (and its shutter / cross pieces) paints its panel with the palette's DOOR square, so
+  wooden cabins showed big dark door-plank walls; `families.pieceCells` now paints that square as wall for those pieces.
 - **Builder:** a `prism` shape (any outline stood up: hip slabs, arched bridge bodies, curved rails, lanes); `top` /
   `down` looks by which way a face points; flat faces now lay their boards along the part's own turn (a house at 30°
   keeps its porch planks square to it).

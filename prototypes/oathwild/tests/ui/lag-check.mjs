@@ -35,18 +35,26 @@ try {
     await new Promise(r => setTimeout(r, 400));
     const long = []; const po = new PerformanceObserver(l => { for (const e of l.getEntries()) long.push(Math.round(e.duration)); });
     try { po.observe({ type: 'long-animation-frame' }); } catch { return null; }
+    // the test browser draws in software (~1 s a frame with a town in view): measure plain two-frame waits first and
+    // judge a body by the EXTRA time it adds, not by an absolute frame time
+    const two = async () => { const t0 = performance.now(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); return performance.now() - t0; };
+    const plain = []; for (let i = 0; i < 3; i++) plain.push(await two());
+    const base = Math.max(...plain);
     const after = [];
     for (const look of [{ body: 'male', skin: { color: '#a8785a' }, hair: { id: 'short', color: '#3a2a1a' }, face: { brows: 'thick', beard: 'full' } },
       { body: 'female', skin: { color: '#e7b48f' }, hair: { id: 'bun', color: '#e8e0d0' }, face: { brows: 'arched' } }]) {
       const t = await T.createTabard({ body: look.body, items: [], look, clip: 'idle' });
-      const t0 = performance.now(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); after.push(Math.round(performance.now() - t0));
+      after.push(Math.round(await two() - base));
       t.dispose?.();
     }
     await new Promise(r => setTimeout(r, 300)); po.disconnect();
-    return { after, worst: Math.max(0, ...long) };
+    return { after, base: Math.round(base), worst: Math.max(0, ...long) };
   });
   log('body build: ' + JSON.stringify(body));
-  if (body && Math.max(...body.after) > 600) throw new Error(`a new body freezes the game for ${Math.max(...body.after)} ms (face painting? see avatar-3d/tabard/js/face.js soft())`);
+  // a READING, not a pass/fail: plain frames here swing 1-3.4 s in software drawing, so a body's extra time drowns in
+  // that noise (2026-11-27: the fixed build read +2.4 s, then -2.2 s). The guard for the face-painting freeze is the
+  // unit test avatar-3d/tabard/tests/face-cost.test.js (one blur per drawn picture), which does not depend on frame speed.
+  if (body && body.base < 300 && Math.max(...body.after) > 600) throw new Error(`a new body adds ${Math.max(...body.after)} ms to a frame (plain frames ${body.base} ms)`);
   await page.evaluate(() => window.app.openWindow('menu', { where: 'play' }));
   await page.waitForSelector('.ow-menu [data-m="lag"]'); await tap('.ow-menu [data-m="lag"]');
   await page.waitForSelector('.ow-lag-graph'); await page.waitForTimeout(400);

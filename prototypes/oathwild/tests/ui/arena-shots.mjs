@@ -37,7 +37,10 @@ try {
   await page.waitForTimeout(5000); await shot('3-court');
   // the board stands by the gate: walk there by tapping/using it (the play screen's own path), else E near it
   await page.evaluate(() => { const b = window.app.arenaUi.spots()[0]; window.app.net.send({ t: 'devTp', x: b.x - 2, z: b.z + 2 }); });
-  await page.waitForTimeout(1500);
+  // wait for the hop to land (software drawing here can take seconds a frame), not a fixed time: the hero starts at the
+  // shrine, so checking too early reads the shrine (2026-11-27)
+  await page.waitForFunction(() => { const b = window.app.arenaUi.spots()[0], m = window.gameEye.state().me; return m && Math.hypot(m.x - b.x, m.z - b.z) < 4; }, null, { timeout: 30000 });
+  await page.waitForTimeout(600);
   const it = await page.evaluate(() => window.app.play.S.interact?.kind);
   if (it !== 'arena') errors.push(`the board is not the thing to use next to it (${it})`);
   if (phone) await tap('.hud-prompt'); else { await page.mouse.click(640, 400); await page.keyboard.press('KeyE'); }

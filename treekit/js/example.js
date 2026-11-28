@@ -16,9 +16,9 @@ document.getElementById('stage').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#9cc4e8'); scene.fog = new THREE.Fog('#b8d4ea', 160, 520);
 const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 1200);
-camera.position.set(0, 9, 62);
+camera.position.set(0, 7, 46);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 11, 0); controls.maxPolarAngle = Math.PI * 0.49; controls.enableDamping = true;
+controls.target.set(0, 12, -4); controls.maxPolarAngle = Math.PI * 0.49; controls.enableDamping = true;
 scene.add(new THREE.HemisphereLight('#dfeeff', '#4a5a30', 1.35));
 const sun = new THREE.DirectionalLight('#fff0d0', 2.6); sun.position.set(70, 110, 45); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.6;
@@ -36,13 +36,13 @@ async function plant() {
   const oak = await makeTree('oak', { height: 21, seed: 4, quality, wind });
   const maple = await makeTree('autumn_maple', { height: 18, seed: 2, quality, wind });
   const spruce = await makeTree('spruce', { height: 26, seed: 7, quality, wind });
-  oak.position.set(-16, 0, 8); maple.position.set(14, 0, 14); spruce.position.set(2, 0, -14);
+  oak.position.set(-18, 0, 2); maple.position.set(16, 0, 8); spruce.position.set(0, 0, -18);
   scene.add(oak, maple, spruce);
   // a ring of wood round the glade: [{ id, x, z, h, rot }] → instanced, one draw per species and look
   const list = [], mix = ['oak', 'birch', 'pine', 'spruce', 'beech', 'autumn_maple', 'poplar'];
   for (let i = 0; i < 200; i++) {
-    const a = i * 2.39996, r = 48 + (i % 17) * 5.5;
-    list.push({ id: mix[i % mix.length], x: Math.cos(a) * r, z: Math.sin(a) * r - 10, h: 18 + (i % 5) * 2.5, rot: i });
+    const a = i * 2.39996, r = 62 + (i % 17) * 5.5;            // a ring round a 60 m glade
+    list.push({ id: mix[i % mix.length], x: Math.cos(a) * r, z: Math.sin(a) * r, h: 18 + (i % 5) * 2.5, rot: i });
   }
   const wood = await makeForest(list, { quality, wind });
   scene.add(wood.group);
@@ -55,7 +55,7 @@ const seg = document.getElementById('quality');
 function paintSeg() { for (const b of seg.children) { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(b.dataset.q === quality)); } }
 seg.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.dataset.q === quality) return;
-  quality = b.dataset.q; paintSeg(); window.__tkx.ready = false; await plant(); window.__tkx.ready = true;
+  quality = b.dataset.q; paintSeg(); window.__tkx.ready = false; await plant(); hudT = 0; window.__tkx.ready = true;
 });
 paintSeg();
 const statsEl = document.getElementById('stats');
@@ -76,7 +76,8 @@ renderer.setAnimationLoop(() => {
   wind.update(dt);                       // the one thing a game must tick
   controls.update();
   renderer.info.reset(); renderer.render(scene, camera);
-  if ((hudT -= dt) < 0) { hudT = 0.5; stats(); }
+  if ((hudT -= dt) <= 0) { hudT = 0.5; stats(); }   // counted per frame; dt is capped, so a slow device refreshes every few frames
 });
 await plant();
+hudT = 0;   // the next frame shows the planted glade's numbers, not the empty one's
 window.__tkx.ready = true;

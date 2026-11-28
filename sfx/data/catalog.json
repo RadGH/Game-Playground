@@ -5809,39 +5809,70 @@
    "loop": false,
    "trim": 0.0,
    "synth": {
-    "dur": 1.3,
+    "dur": 2.2,
     "jitter": 0.06,
     "layers": [
      {
-      "type": "chord",
-      "dur": 1.2,
+      "type": "tone",
+      "wave": "sine",
+      "dur": 2.1,
       "delay": 0.0,
       "gain": 0.6,
-      "freqs": [
-       392,
-       523.25,
-       659.25,
-       783.99
-      ],
-      "wave": "sine",
-      "stagger": 0.13,
+      "f0": 130.81,
+      "f1": 130.81,
       "env": {
-       "a": 0.01,
-       "d": 1.2,
+       "a": 0.004,
+       "d": 2.1,
+       "curve": "exp"
+      },
+      "vib": {
+       "rate": 3,
+       "depth": 0.002
+      }
+     },
+     {
+      "type": "tone",
+      "wave": "sine",
+      "dur": 1.6,
+      "delay": 0.0,
+      "gain": 0.3,
+      "f0": 261.63,
+      "f1": 261.63,
+      "env": {
+       "a": 0.004,
+       "d": 1.6,
        "curve": "exp"
       }
      },
      {
       "type": "tone",
-      "wave": "triangle",
-      "dur": 0.6,
+      "wave": "sine",
+      "dur": 1.1,
       "delay": 0.0,
-      "gain": 0.35,
-      "f0": 98,
-      "f1": 196,
+      "gain": 0.18,
+      "f0": 327.0,
+      "f1": 327.0,
       "env": {
-       "a": 0.003,
-       "d": 0.6,
+       "a": 0.004,
+       "d": 1.1,
+       "curve": "exp"
+      }
+     },
+     {
+      "type": "noise",
+      "color": "white",
+      "dur": 0.06,
+      "delay": 0.0,
+      "gain": 0.25,
+      "filter": {
+       "type": "bandpass",
+       "f0": 2400,
+       "f1": 900,
+       "q": 1.2
+      },
+      "env": {
+       "a": 0.001,
+       "d": 0.06,
        "curve": "exp"
       }
      }
@@ -5849,8 +5880,8 @@
    },
    "library": {
     "files": [
-     "fs/quest.complete-1.ogg",
-     "fs/quest.complete-2.ogg"
+     "fs/quest.complete-3.ogg",
+     "fs/quest.complete-4.ogg"
     ],
     "pitch": [
      0.95,
@@ -5858,9 +5889,9 @@
     ]
    },
    "retro": {
-    "pattern": "fanfare",
-    "wave": "square",
-    "dur": 0.7,
+    "pattern": "hum",
+    "wave": "triangle",
+    "dur": 1.4,
     "loop": false
    }
   },
@@ -12133,7 +12164,7 @@
   {
    "id": "crowd.cheer",
    "category": "sting",
-   "label": "Village cheer",
+   "label": "Crowd cheer",
    "loop": false,
    "trim": 0.0,
    "synth": {
@@ -12403,6 +12434,398 @@
     "wave": "square",
     "dur": 0.7,
     "loop": false
+   }
+  },
+  {
+   "id": "arena.horn",
+   "category": "sting",
+   "label": "Arena war horn",
+   "loop": false,
+   "trim": 0.0,
+   "synth": {
+    "dur": 2.8,
+    "jitter": 0.06,
+    "layers": [
+     {
+      "type": "tone",
+      "wave": "sawtooth",
+      "dur": 2.6,
+      "delay": 0.0,
+      "gain": 0.4,
+      "f0": 98,
+      "f1": 98,
+      "env": {
+       "a": 0.25,
+       "d": 2.6,
+       "curve": "exp"
+      },
+      "vib": {
+       "rate": 4,
+       "depth": 0.012
+      }
+     },
+     {
+      "type": "tone",
+      "wave": "triangle",
+      "dur": 2.4,
+      "delay": 0.0,
+      "gain": 0.3,
+      "f0": 146.83,
+      "f1": 146.83,
+      "env": {
+       "a": 0.3,
+       "d": 2.4,
+       "curve": "exp"
+      },
+      "vib": {
+       "rate": 4,
+       "depth": 0.01
+      }
+     },
+     {
+      "type": "noise",
+      "color": "brown",
+      "dur": 2.4,
+      "delay": 0.0,
+      "gain": 0.2,
+      "filter": {
+       "type": "bandpass",
+       "f0": 400,
+       "f1": 300,
+       "q": 1.0
+      },
+      "env": {
+       "a": 0.3,
+       "d": 2.4,
+       "curve": "exp"
+      }
+     }
+    ]
+   },
+   "library": {
+    "files": [
+     "fs/arena.horn-1.ogg",
+     "fs/arena.horn-2.ogg"
+    ],
+    "pitch": [
+     0.95,
+     1.05
+    ]
+   },
+   "retro": {
+    "pattern": "hum",
+    "wave": "triangle",
+    "dur": 1.6,
+    "loop": false
+   }
+  },
+  {
+   "id": "arena.gate",
+   "category": "world",
+   "label": "Arena gate rises",
+   "loop": false,
+   "trim": 0.0,
+   "synth": {
+    "dur": 2.4,
+    "jitter": 0.06,
+    "layers": [
+     {
+      "type": "grain",
+      "dur": 2.3,
+      "delay": 0.0,
+      "gain": 0.4,
+      "n": 60,
+      "freq": [
+       600,
+       2400
+      ],
+      "gdur": [
+       0.01,
+       0.03
+      ],
+      "wave": "sine",
+      "spread": 1.0,
+      "sweep": 1.0,
+      "noisy": true
+     },
+     {
+      "type": "drone",
+      "dur": 2.3,
+      "gain": 0.4,
+      "color": "brown",
+      "filter": {
+       "type": "bandpass",
+       "f0": 80,
+       "f1": 240,
+       "q": 1.0
+      },
+      "lfo": 2.0,
+      "depth": 0.5
+     },
+     {
+      "type": "noise",
+      "color": "brown",
+      "dur": 0.3,
+      "delay": 2.0,
+      "gain": 0.6,
+      "filter": {
+       "type": "bandpass",
+       "f0": 300,
+       "f1": 120,
+       "q": 1.0
+      },
+      "env": {
+       "a": 0.002,
+       "d": 0.3,
+       "curve": "exp"
+      }
+     }
+    ]
+   },
+   "library": {
+    "files": [
+     "fs/arena.gate-1.ogg",
+     "fs/arena.gate-2.ogg"
+    ],
+    "pitch": [
+     0.95,
+     1.05
+    ]
+   },
+   "retro": {
+    "pattern": "hit",
+    "wave": "noise",
+    "dur": 0.9,
+    "loop": false
+   }
+  },
+  {
+   "id": "crowd.roar",
+   "category": "sting",
+   "label": "Arena crowd roars",
+   "loop": false,
+   "trim": 0.0,
+   "synth": {
+    "dur": 3.0,
+    "jitter": 0.06,
+    "layers": [
+     {
+      "type": "noise",
+      "color": "pink",
+      "dur": 2.9,
+      "delay": 0.0,
+      "gain": 0.7,
+      "filter": {
+       "type": "bandpass",
+       "f0": 700,
+       "f1": 2200,
+       "q": 0.7
+      },
+      "env": {
+       "a": 0.25,
+       "d": 2.9,
+       "curve": "exp"
+      }
+     },
+     {
+      "type": "noise",
+      "color": "brown",
+      "dur": 2.9,
+      "delay": 0.0,
+      "gain": 0.4,
+      "filter": {
+       "type": "bandpass",
+       "f0": 200,
+       "f1": 600,
+       "q": 0.8
+      },
+      "env": {
+       "a": 0.3,
+       "d": 2.9,
+       "curve": "exp"
+      }
+     }
+    ]
+   },
+   "library": {
+    "files": [
+     "fs/crowd.roar-1.ogg",
+     "fs/crowd.roar-2.ogg"
+    ],
+    "pitch": [
+     0.95,
+     1.05
+    ]
+   },
+   "retro": {
+    "pattern": "hit",
+    "wave": "noise",
+    "dur": 1.2,
+    "loop": false
+   }
+  },
+  {
+   "id": "crowd.groan",
+   "category": "sting",
+   "label": "Crowd groans",
+   "loop": false,
+   "trim": 0.0,
+   "synth": {
+    "dur": 2.0,
+    "jitter": 0.06,
+    "layers": [
+     {
+      "type": "noise",
+      "color": "pink",
+      "dur": 1.9,
+      "delay": 0.0,
+      "gain": 0.6,
+      "filter": {
+       "type": "bandpass",
+       "f0": 900,
+       "f1": 400,
+       "q": 1.0
+      },
+      "env": {
+       "a": 0.15,
+       "d": 1.9,
+       "curve": "lin"
+      }
+     }
+    ]
+   },
+   "library": {
+    "files": [
+     "fs/crowd.groan-1.ogg",
+     "fs/crowd.groan-2.ogg"
+    ],
+    "pitch": [
+     0.95,
+     1.05
+    ]
+   },
+   "retro": {
+    "pattern": "fall",
+    "wave": "triangle",
+    "dur": 0.9,
+    "loop": false
+   }
+  },
+  {
+   "id": "arena.drum",
+   "category": "sting",
+   "label": "War drum",
+   "loop": false,
+   "trim": 0.0,
+   "synth": {
+    "dur": 1.0,
+    "jitter": 0.06,
+    "layers": [
+     {
+      "type": "tone",
+      "wave": "sine",
+      "dur": 0.9,
+      "delay": 0.0,
+      "gain": 0.9,
+      "f0": 90,
+      "f1": 45,
+      "env": {
+       "a": 0.002,
+       "d": 0.9,
+       "curve": "exp"
+      }
+     },
+     {
+      "type": "noise",
+      "color": "brown",
+      "dur": 0.2,
+      "delay": 0.0,
+      "gain": 0.5,
+      "filter": {
+       "type": "bandpass",
+       "f0": 400,
+       "f1": 120,
+       "q": 1.0
+      },
+      "env": {
+       "a": 0.001,
+       "d": 0.2,
+       "curve": "exp"
+      }
+     }
+    ]
+   },
+   "library": {
+    "files": [
+     "fs/arena.drum-1.ogg",
+     "fs/arena.drum-2.ogg"
+    ],
+    "pitch": [
+     0.95,
+     1.05
+    ]
+   },
+   "retro": {
+    "pattern": "hit",
+    "wave": "noise",
+    "dur": 0.35,
+    "loop": false
+   }
+  },
+  {
+   "id": "ambience.arena",
+   "category": "ambience",
+   "label": "Ambience: arena crowd",
+   "loop": true,
+   "trim": 0.0,
+   "synth": {
+    "dur": 3.0,
+    "jitter": 0.06,
+    "layers": [
+     {
+      "type": "drone",
+      "dur": 3.0,
+      "gain": 0.4,
+      "color": "pink",
+      "filter": {
+       "type": "bandpass",
+       "f0": 300,
+       "f1": 1400,
+       "q": 0.7
+      },
+      "lfo": 0.11,
+      "depth": 0.4
+     },
+     {
+      "type": "drone",
+      "dur": 3.0,
+      "gain": 0.25,
+      "color": "brown",
+      "filter": {
+       "type": "bandpass",
+       "f0": 100,
+       "f1": 300,
+       "q": 0.9
+      },
+      "lfo": 0.05,
+      "depth": 0.3
+     }
+    ]
+   },
+   "library": {
+    "files": [
+     "fs/ambience.arena-1.ogg"
+    ],
+    "pitch": [
+     1,
+     1
+    ]
+   },
+   "retro": {
+    "pattern": "hum",
+    "wave": "triangle",
+    "dur": 1.2,
+    "loop": true
    }
   },
   {

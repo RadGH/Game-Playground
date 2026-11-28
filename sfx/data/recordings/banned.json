@@ -1,0 +1,23 @@
+{
+ "note": "Recordings the owner has banned from every game. sfx/tests/recordings.test.js fails if any of these freesound ids or file names is mapped to any sound id, or if the file is back in sfx/assets/. Never re-add them, under any id.",
+ "banned": [
+  {
+   "freesound": 456966,
+   "file": "fs/quest.complete-1.ogg",
+   "title": "Success Fanfare Trumpets.mp3",
+   "author": "FunWithSound",
+   "reason": "Cartoony, silly brass success fanfare. Played for new arena waves in Oathwild; owner: 'overly cartoony and silly ... I do not want them used in any more games.'",
+   "report": "Oathwild #171",
+   "date": "2026-11-28"
+  },
+  {
+   "freesound": 566203,
+   "file": "fs/quest.complete-2.ogg",
+   "title": "Fanfare - Rpg",
+   "author": "colorsCrimsonTears",
+   "reason": "Cartoony, silly short RPG fanfare (same report as above).",
+   "report": "Oathwild #171",
+   "date": "2026-11-28"
+  }
+ ]
+}

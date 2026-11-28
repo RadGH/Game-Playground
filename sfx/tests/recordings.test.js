@@ -36,3 +36,30 @@ test('only beds loop: spell flights and every other one-shot play once', () => {
   for (const id of loops) assert.match(id, /^(ambience\.|camp\.fire$|fire\.crackle$)/, `${id} loops`);
   assert.ok(!catalog.sounds.find(s => s.id === 'spell.fire.travel').loop);
 });
+
+// Banned recordings (owner report Oathwild #171, 2026-11-28: the brass fanfares were "overly cartoony and
+// silly ... I do not want them used in any more games"). sfx/data/recordings/banned.json lists them; none may be
+// mapped to any id, kept on disk, or come back under a new name (checked by freesound id in the credit files).
+test('no banned recording is mapped, on disk, or back under another name', async () => {
+  const { readdirSync } = await import('node:fs');
+  const ban = JSON.parse(readFileSync(new URL('data/recordings/banned.json', ROOT), 'utf8')).banned;
+  assert.ok(ban.length >= 2);
+  const ids = new Set(ban.map(b => b.freesound));
+  const files = new Set(ban.map(b => b.file));
+  const bad = [];
+  const recDir = new URL('data/recordings/', ROOT);
+  for (const name of readdirSync(recDir).filter(n => n.endsWith('.json') && n !== 'banned.json')) {
+    const map = JSON.parse(readFileSync(new URL(name, recDir), 'utf8'));
+    for (const [id, e] of Object.entries(map)) for (const f of e.files || []) if (files.has(f)) bad.push(`${name} ${id}: ${f}`);
+  }
+  for (const s of catalog.sounds) for (const f of s.library?.files || []) if (files.has(f)) bad.push(`catalog ${s.id}: ${f}`);
+  for (const f of files) if (existsSync(new URL('assets/' + f, ROOT))) bad.push(`file still on disk: ${f}`);
+  const fsDir = new URL('assets/fs/', ROOT);
+  for (const name of readdirSync(fsDir).filter(n => n.endsWith('.ogg.json'))) {
+    const c = JSON.parse(readFileSync(new URL(name, fsDir), 'utf8'));
+    if (c.source === 'freesound' && ids.has(c.id)) bad.push(`banned freesound ${c.id} back as ${name}`);
+  }
+  for (const r of JSON.parse(readFileSync(new URL('data/credits.json', ROOT), 'utf8')).recordings || [])
+    if (ids.has(r.id) || /\/sounds\/(\d+)\//.test(r.url || '') && ids.has(+r.url.match(/\/sounds\/(\d+)\//)[1])) bad.push(`credits name banned ${r.title}`);
+  assert.deepEqual(bad, []);
+});

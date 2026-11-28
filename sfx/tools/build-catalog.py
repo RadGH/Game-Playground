@@ -392,9 +392,12 @@ def build():
     out.append(entry('levelup', 'sting', 'Level up', 1.20, [
         chord(1.10, [523.25, 659.25, 783.99, 1046.5], 'triangle', gain=0.6, stagger=0.09, a=0.01),
         noise(0.50, 2000, 6000, 1.0, ftype='highpass', gain=0.3, a=0.2, curve='lin')]))
-    out.append(entry('quest.complete', 'sting', 'Quest complete', 1.30, [
-        chord(1.20, [392, 523.25, 659.25, 783.99], 'sine', gain=0.6, stagger=0.13, a=0.01),
-        tone(0.60, 98, 196, 'triangle', gain=0.35)]))
+    # 2026-11-28 (Oathwild #171): a low bell toll, not a rising major jingle — the fanfares were banned as cartoony
+    out.append(entry('quest.complete', 'sting', 'Quest complete', 2.20, [
+        tone(2.10, 130.81, 130.81, 'sine', gain=0.6, a=0.004, vib=(3, 0.002)),
+        tone(1.60, 261.63, 261.63, 'sine', gain=0.3, a=0.004),
+        tone(1.10, 327.0, 327.0, 'sine', gain=0.18, a=0.004),
+        noise(0.06, 2400, 900, 1.2, gain=0.25, a=0.001)], retro_over={'pattern': 'hum', 'wave': 'triangle', 'dur': 1.4}))
     out.append(entry('night.ambush', 'sting', 'Night ambush', 1.30, [
         tone(1.10, 110, 55, 'sawtooth', gain=0.7, vib=(5.5, 0.04)),
         noise(1.00, 1800, 200, 0.7, ftype='lowpass', color='brown', gain=0.6, a=0.25, curve='lin'),
@@ -715,7 +718,7 @@ def world_sounds():
         tone(0.25, 1800, 900, 'sine', gain=0.5), noise(0.2, 4000, 2000, 2.0, gain=0.2)]))
     W.append(entry('lava.bubble', 'world', 'Lava bubbling', 0.50, [
         tone(0.20, 120, 260, 'sine', gain=0.7), tone(0.18, 150, 300, 'sine', gain=0.5, delay=0.2)]))
-    W.append(entry('crowd.cheer', 'sting', 'Village cheer', 2.00, [
+    W.append(entry('crowd.cheer', 'sting', 'Crowd cheer', 2.00, [
         noise(1.90, 800, 2400, 0.8, color='pink', gain=0.6, a=0.15)]))
     # --- 2026-11-21 (Wyrmroad #100/#108): a light crate break (the axe chop was too boomy for a box), one blade
     # whirl per turn of a spinning attack, and a short grounded victory horn (the fanfares read as cartoons).
@@ -730,6 +733,27 @@ def world_sounds():
         tone(2.60, 196, 196, 'triangle', gain=0.5, a=0.2, vib=(4.5, 0.01)),
         tone(2.40, 293.66, 293.66, 'triangle', gain=0.35, a=0.3, vib=(4.5, 0.01), delay=0.15),
         tone(2.00, 392, 392, 'sine', gain=0.2, a=0.4, delay=0.3)]))
+    # --- 2026-11-28 (Oathwild #171): the arena's own sounds — a war horn when a wave comes out, the gate winch,
+    # the crowd (roar, groan, a murmuring bed) and a war-drum hit to end a breather. No fanfares, no jingles.
+    W.append(entry('arena.horn', 'sting', 'Arena war horn', 2.80, [
+        tone(2.60, 98, 98, 'sawtooth', gain=0.4, a=0.25, vib=(4, 0.012)),
+        tone(2.40, 146.83, 146.83, 'triangle', gain=0.3, a=0.3, vib=(4, 0.01)),
+        noise(2.40, 400, 300, 1.0, color='brown', gain=0.2, a=0.3)], retro_over={'pattern': 'hum', 'wave': 'triangle', 'dur': 1.6}))
+    W.append(entry('arena.gate', 'world', 'Arena gate rises', 2.40, [
+        grain(2.30, 60, 600, 2400, 0.01, 0.03, gain=0.4, noisy=True),
+        drone(2.30, 80, 240, 1.0, 'brown', gain=0.4, lfo=2.0, depth=0.5),
+        noise(0.30, 300, 120, 1.0, color='brown', gain=0.6, a=0.002, delay=2.0)], retro_over={'pattern': 'hit', 'wave': 'noise', 'dur': 0.9}))
+    W.append(entry('crowd.roar', 'sting', 'Arena crowd roars', 3.00, [
+        noise(2.90, 700, 2200, 0.7, color='pink', gain=0.7, a=0.25),
+        noise(2.90, 200, 600, 0.8, color='brown', gain=0.4, a=0.3)], retro_over={'pattern': 'hit', 'wave': 'noise', 'dur': 1.2}))
+    W.append(entry('crowd.groan', 'sting', 'Crowd groans', 2.00, [
+        noise(1.90, 900, 400, 1.0, color='pink', gain=0.6, a=0.15, curve='lin')], retro_over={'pattern': 'fall', 'wave': 'triangle', 'dur': 0.9}))
+    W.append(entry('arena.drum', 'sting', 'War drum', 1.00, [
+        tone(0.90, 90, 45, 'sine', gain=0.9, a=0.002),
+        noise(0.20, 400, 120, 1.0, color='brown', gain=0.5, a=0.001)], retro_over={'pattern': 'hit', 'wave': 'noise', 'dur': 0.35}))
+    W.append(entry('ambience.arena', 'ambience', 'Ambience: arena crowd', 3.0, [
+        drone(3.0, 300, 1400, 0.7, 'pink', gain=0.4, lfo=0.11, depth=0.4),
+        drone(3.0, 100, 300, 0.9, 'brown', gain=0.25, lfo=0.05, depth=0.3)], loop=True))
     W.append(entry('ambience.night', 'ambience', 'Ambience: night', 3.0, [
         grain(3.0, 40, 4200, 5200, 0.01, 0.03, gain=0.2), drone(3.0, 200, 600, 0.8, 'pink', gain=0.1)], loop=True))
     W.append(entry('ambience.storm', 'ambience', 'Ambience: storm', 3.0, [

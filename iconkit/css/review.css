@@ -73,6 +73,7 @@ body { min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
 .ikr-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px 4px; }
 .ikr-strip figure { margin: 0; display: grid; justify-items: center; gap: 4px; }
 .ikr-strip figcaption { font-size: 10.5px; color: var(--fg2); text-align: center; line-height: 1.15; }
+.ikr-strip figcaption small { font-size: 10px; opacity: .75; }
 
 /* oathwild */
 .ikr-filters { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }

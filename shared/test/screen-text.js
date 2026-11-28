@@ -2,7 +2,7 @@
 // don't round, NaN, code names ("dust"), "[object …]", leftover {placeholders}. Run it on every screen a test opens:
 //   import { screenTextProblems } from '../../../shared/test/screen-text.js';
 //   const bad = await page.evaluate(screenTextProblems, { allow: ['N/A'] });   assert.deepEqual(bad, []);
-// Also: a scroller nested in another scroller, and a page wider than the screen.
+// Also: a scroller nested in another scroller, a page wider than the screen, and the same sentence shown twice.
 // It reads only what is VISIBLE (display, visibility, size), so hidden templates don't count.
 export function screenTextProblems(opts = {}) {
   const allow = new Set(opts.allow || []);
@@ -24,6 +24,18 @@ export function screenTextProblems(opts = {}) {
     const el = n.parentElement; if (!el || el.closest('script,style,noscript,textarea,input,[data-lint-skip]') || !visible(el)) continue;
     for (const [what, re] of RULES) if (re.test(t)) { const k = what + '|' + t; if (!seen.has(k)) { seen.add(k); out.push({ what, text: t.slice(0, 80) }); } }
   }
+  // one printer per sentence (lessons rule 4, Oathwild 2026-11-27: "No attribute points left …" in a window's body AND its
+  // footer; a requirement in a tooltip's lines AND its footer): the same visible sentence (5+ words) twice on screen
+  const said = new Map();
+  const w2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = w2.nextNode(); n; n = w2.nextNode()) {
+    const el = n.parentElement; if (!el || el.closest('script,style,noscript,textarea,input,[data-lint-skip]') || !visible(el)) continue;
+    const t = (el.innerText || '').replace(/\s+/g, ' ').trim();
+    if (t.split(' ').length < 5 || t.length < 24 || allow.has(t)) continue;
+    if (!said.has(t)) said.set(t, new Set());
+    said.get(t).add(el);
+  }
+  for (const [t, els] of said) if (els.size > 1) out.push({ what: 'same text twice', text: t.slice(0, 80) });
   // browser tooltips on anything visible
   for (const el of document.querySelectorAll('[title]')) if (el.getAttribute('title') && visible(el) && !el.closest('[data-lint-skip]')) out.push({ what: 'browser tooltip', text: (el.getAttribute('title') || '').slice(0, 60) });
   // one scroller per screen (lessons rule 11): a visible scroller that can scroll, inside another one that can

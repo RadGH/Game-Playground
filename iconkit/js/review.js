@@ -23,6 +23,7 @@ const state = {
   b: Object.assign({}, B_DEFAULT, store.get('builder2', {})),
   cmp: Object.assign({ cls: '', size: 40 }, store.get('compare', {})),
   ow: { cls: '', only: false, q: '' },
+  cs: Object.assign({ look: 'game', show: 'spells' }, store.get('classSheet', {})),   // Class sheet: look game|builder, show spells|glyphs
   lib: { q: '', set: 'all' },
   it: Object.assign({ size: 48 }, store.get('items', {})),
 };
@@ -395,18 +396,47 @@ function renderItems() {
 }
 
 // ---- Class sheet ---------------------------------------------------------------------------------------------------
-function renderClasses() {
-  const shown = kit.classes();
+// Owner 2026-11-27: "The Class Sheet … shows all spells in each class, it isn't filtered properly. Also they show as the
+// same preview settings from the Builder section but I would expect the Class Sheet tab to show the in-game version.
+// Maybe a switch to toggle?" Each class now shows ITS OWN spells (Oathwild's class trees, level order); Look: In game
+// (exactly what Oathwild draws: its icons.js spellIcon) or Builder (the Builder's frame, colour and shape). "Every
+// glyph" keeps the old colour check: all spell glyphs (no item pictures) in the class's colours.
+async function renderClasses() {
+  const o = state.cs, save = () => store.set('classSheet', o);
+  view.innerHTML = '<p class="ikr-loading">Reading Oathwild\'s spells…</p>';
+  let ow = null; try { ow = await loadOathwild(); } catch { ow = null; }
+  if (state.tab !== 'classes') return;
+  const builderLook = r => icon({ ...r.pick.spec, shape: state.shape, frame: state.b.frame, frameColor: state.b.frameColor === 'class' ? 'class' : null, size: 48 }, { label: r.row.name });
+  const gameLook = r => ow.spellIcon(r.id, 48, { cls: r.cls });
+  const spellGlyphs = kit.glyphs.filter(g => !String(g.id).startsWith('item-'));
+  const classes = o.show === 'spells' && ow ? Object.keys(ow.classes) : kit.classes();
+  const body = classes.map(c => {
+    const th = kit.themeFor(c);
+    if (o.show === 'spells' && ow) {
+      const rows = ow.rows.filter(r => r.cls === c).sort((a, b) => (a.level || 0) - (b.level || 0));
+      return `<article class="ikr-class"><header><span class="ikr-swatch" style="--sw:${th.tint}"></span><h2>${esc(ow.classes[c].name)}</h2><small>${rows.length} spells</small></header>
+        <div class="ikr-strip">${rows.map(r => `<figure>${o.look === 'game' ? gameLook(r) : builderLook(r)}<figcaption>${esc(r.row.name)}<br><small>level ${r.level}</small></figcaption></figure>`).join('') || '<p class="ikr-empty">No spells in this class yet.</p>'}</div></article>`;
+    }
+    return `<article class="ikr-class"><header><span class="ikr-swatch" style="--sw:${th.tint}"></span><h2>${esc(th.name)}</h2><small>emblem: ${esc(kit.glyph(th.glyph)?.name || th.glyph)}</small></header>
+      <div class="ikr-strip">${spellGlyphs.map(g => {
+        const el = g.element ? kit.themeFor(g.element) : null;
+        const look = o.look === 'game' ? { shape: 'circle', frame: 'hairline', frameColor: 'class' } : { shape: state.shape, frame: state.b.frame, frameColor: state.b.frameColor === 'class' ? 'class' : null };
+        return `<figure>${icon({ ...look, glyph: g.id, tint: th.tint, strength: th.strength, glow: kit.data.layers.elementGlow[g.element] || 'soft', glowColor: el ? el.glow : th.glow, glyphTint: th.glow, cls: c, size: 48 }, { label: g.name })}<figcaption>${esc(g.name)}</figcaption></figure>`;
+      }).join('')}</div></article>`;
+  }).join('');
+  const lead = o.show === 'spells'
+    ? (ow ? 'Each class with its own spells from its Oathwild class tree, in level order.' : 'Could not read Oathwild\'s classes here — showing every glyph.')
+    : 'Every spell glyph in each class\'s colours: the background takes the class tint, the glow and tintable glyphs take the glyph\'s element (or the class glow when it has none).';
   view.innerHTML = `<section class="ikr-sheet">
-    <div class="ikr-bar"><p class="ikr-lead">Every glyph in each class's colours: the background takes the class tint, the glow and tintable glyphs take the glyph's element (or the class glow when the glyph has none).</p>${shapeSeg()}</div>
-    ${shown.map(c => {
-      const th = kit.themeFor(c);
-      return `<article class="ikr-class"><header><span class="ikr-swatch" style="--sw:${th.tint}"></span><h2>${esc(th.name)}</h2><small>emblem: ${esc(kit.glyph(th.glyph)?.name || th.glyph)}</small></header>
-        <div class="ikr-strip">${kit.glyphs.map(g => {
-          const el = g.element ? kit.themeFor(g.element) : null;
-          return `<figure>${icon({ shape: state.shape, glyph: g.id, tint: th.tint, strength: th.strength, glow: kit.data.layers.elementGlow[g.element] || 'soft', glowColor: el ? el.glow : th.glow, glyphTint: th.glow, cls: c, frame: state.b.frame, frameColor: state.b.frameColor === 'class' ? 'class' : null, size: 48 }, { label: g.name })}<figcaption>${esc(g.name)}</figcaption></figure>`;
-        }).join('')}</div></article>`;
-    }).join('')}</section>`;
+    <div class="ikr-filters">
+      <div class="ikr-field"><span>Show</span>${seg('show', [['spells', 'Its spells'], ['glyphs', 'Every glyph']], o.show)}</div>
+      <div class="ikr-field"><span>Look</span>${seg('look', [['game', 'In game (Oathwild)'], ['builder', 'Builder settings']], o.look)}</div>
+      ${o.look === 'builder' ? `<div class="ikr-field"><span>Shape</span>${shapeSeg()}</div>` : ''}
+    </div>
+    <p class="ikr-lead">${lead}${o.look === 'game' ? ' Drawn exactly as the game draws them: a hairline ring in the class colour.' : ` Drawn with the Builder's frame (${esc(frameName(state.b.frame))}) and shape.`}</p>
+    ${body}</section>`;
+  onSeg(view, 'show', v => { o.show = v; save(); renderClasses(); });
+  onSeg(view, 'look', v => { o.look = v; save(); renderClasses(); });
   onSeg(view, 'shape', v => { state.shape = v; store.set('shape', v); renderClasses(); });
 }
 

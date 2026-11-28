@@ -1,0 +1,24 @@
+/* Tree Kit example page: the glade fills the screen, one small card in the corner (bottom on a phone). */
+.tkx { margin: 0; background: #9cc4e8; color: #f1ead2; overflow: hidden; height: 100vh; height: 100dvh; }
+.tkx-stage { position: fixed; inset: 0; }
+.tkx-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.tkx-card {
+  position: fixed; top: 14px; left: 14px; max-width: 340px; padding: 14px 16px; border-radius: 12px;
+  background: rgba(20, 28, 19, 0.86); border: 1px solid #344232; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+}
+.tkx-back { color: #c9c2a8; text-decoration: none; font-size: 13px; }
+.tkx-back:hover { color: #f0c472; }
+.tkx-card h1 { margin: 6px 0 4px; font-size: 18px; color: #f0c472; font-weight: 650; }
+.tkx-card p { margin: 0 0 10px; font-size: 13px; line-height: 1.45; color: #d8d1b8; }
+.tkx-card code { font-size: 12px; color: #9fcf72; }
+.tkx-seg { display: inline-flex; border: 1px solid #344232; border-radius: 8px; overflow: hidden; }
+.tkx-seg button { background: #141b13; color: #c9c2a8; border: 0; padding: 8px 16px; font-size: 13.5px; font-weight: 600; min-height: 40px; }
+.tkx-seg button + button { border-left: 1px solid #344232; }
+.tkx-seg button[aria-checked="true"] { background: #3a3020; color: #f0c472; }
+.tkx-stats { display: grid; grid-template-columns: auto auto; gap: 2px 14px; margin: 10px 0 0; font-size: 12.5px; }
+.tkx-stats dt { color: #a9a38c; }
+.tkx-stats dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) {
+  .tkx-card { top: auto; bottom: 10px; left: 10px; right: 10px; max-width: none; padding: 12px 14px; }
+  .tkx-card p { display: none; }
+}

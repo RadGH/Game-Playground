@@ -11,7 +11,9 @@ const { DATA, SPECIES, KNOBS, knobsFor, setKnob, getKnob, formatSpecies, rowOf, 
 const { buildStoryTree, storyPlan } = await import('../js/build.js');
 const { measureKinds, measureTree, MEASURE_SEED } = await import('../js/measure.js');
 
-const atlas = { cell: (k, i) => ({ u0: i * 0.25, v0: k === 'needle' ? 0.5 : 0, u1: i * 0.25 + 0.25, v1: k === 'needle' ? 1 : 0.5 }) };
+// a stand-in for the painted tuft atlas: four rows (leaf, needle, autumn, blossom — js/tufts.js TUFT_KINDS) of four looks
+const ROW = { leaf: 0, needle: 1, autumn: 2, blossom: 3 };
+const atlas = { cell: (k, i) => ({ u0: i * 0.25, v0: (ROW[k] ?? 0) * 0.25, u1: i * 0.25 + 0.25, v1: (ROW[k] ?? 0) * 0.25 + 0.25 }) };
 const hashOf = t => {
   const h = crypto.createHash('sha1');
   for (const g of [t.bark, t.foliage, t.tufts]) if (g) for (const [k, a] of Object.entries(g.attributes)) { h.update(k); h.update(Buffer.from(a.array.buffer)); }

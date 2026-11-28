@@ -1,15 +1,59 @@
 # Tree Kit — Oathwild's trees, built from parts, in one wind
 
-**Status:** prototype, in the game — Oathwild's trees are built, coloured and bent in the wind by this kit (2026-11-26).
-**Play:** http://192.168.1.34:8401/treekit/ (dev) · with the live channel: start `node treekit/tools/live.mjs`, then
-http://192.168.1.34:8670/treekit/ · stable: http://192.168.1.34:8400/treekit/ once published.
-**Next:** the owner looks at the trees on the page (phone and desktop), pins notes; Claude answers them live; turn on
-roots for the big trees if he likes them (the knob is there, every species ships with 0 roots so the game looks the same).
+**Status:** prototype, in the game and ready for other games — Oathwild's trees are built, coloured and bent in the
+wind by this kit (2026-11-26); round 2 (2026-11-28, owner: *"improve results of the tree kit. I would like to use these
+for other games too"*) made the crowns better and gave the kit one door for any game (`js/kit.js`).
+**Play:** http://192.168.1.34:8401/treekit/ (dev) · the example of using it in a game: http://192.168.1.34:8401/treekit/example.html ·
+with the live channel: start `node treekit/tools/live.mjs`, then http://192.168.1.34:8670/treekit/ · stable:
+http://192.168.1.34:8400/treekit/ once published.
+**Next:** the owner looks at round 2 (before / after pictures in `shots/`), says which new trees Oathwild should plant
+(autumn maple, gnarled oak, blossom tree, poplar, cedar are in the kit but not in Oathwild's woods yet), pins notes.
 **Parked:** see "Parked / not done" at the bottom.
 
 Owner, 2026-11-26: *"Can our tree physics bend in the wind. Can we have a modular tree system as another experiment so
 we can edit and refine trees it would be cool if you could access it realtime and change what we see instead of checking
 in later."* (Oathwild `docs/BRAINSTORM-2026-11-26-world.md` rows 4c / 4d / 4e.)
+
+## Use it in another game
+
+One file is the door: **`js/kit.js`**. A game needs an import map with `three` (the playground's `vendor/three`) and
+the playground folder beside it (the kit reads `highdef-3d`'s bark and leaf pictures); nothing in the kit imports a game.
+
+```js
+import { makeTree, makeForest, createWind, speciesList } from '../../treekit/js/kit.js';   // path from your game
+
+const wind = createWind({ strength: 0.3, gust: 0.5 });            // the ONE wind; every tree bends in it on the GPU
+// one tree: species id + seed + height in metres + quality → a THREE.Group standing on its origin
+const oak = await makeTree('oak', { seed: 4, height: 21, quality: 'medium', wind });
+oak.position.set(10, groundY, -5); scene.add(oak);
+// many trees: instanced (one draw per species and look), each tree its own shade of green
+const wood = await makeForest([
+  { id: 'oak', x: 0, z: 0, h: 21, rot: 1.2 },
+  { id: 'spruce', x: 14, z: 6, h: 27 },
+  { id: 'autumn_maple', x: -9, z: 12, h: 17 },
+], { quality: 'low', wind });                                       // 'high' | 'medium' | 'low' — phones: 'low'
+scene.add(wood.group);                                              // wood.stats → { trees, meshes, triangles }
+// every frame:
+wind.update(dt);
+// weather: wind.setFromWeather({ kind: 'storm' }) · a still wind: pass wind: null
+```
+
+| Call | What you get |
+|---|---|
+| `speciesList()` | `[{ id, label, form, height }]` — every tree in `data/species.json` |
+| `makeTree(id, { seed, height, quality, wind, shadows, tint, species })` | one tree as plain meshes; `userData` = `{ height, radius, trunkRadius, triangles, dispose() }`. Same seed → same tree. `tint` [r,g,b] shades its leaves |
+| `makeTreeLOD(id, { …, distances })` | the same tree at High / Medium / Low in a `THREE.LOD` (default switch at 60 m and 150 m). Same seed at every level, so the outline does not jump |
+| `makeForest(list, { quality, wind, shadows, cell, vary, looks })` | `list` = `[{ id, x, z, y?, rot?, h? }]`, instanced. `cell` = block size in metres (0 = one block; a big world uses blocks so each culls on its own), `vary` 0..1 = colour difference between trees (free: per-instance colour), `looks` = seeds per species (default 2, Low 1). → `{ group, stats, dispose() }` |
+| `QUALITY` | `high` (detail 0, lit), `medium` (detail 1, lit), `low` (detail 2, cheaper lighting, one look per species) |
+| `treeTint(x, z, vary)` | the shade `makeForest` gives a tree at x, z — for a game that instances by itself (Oathwild does) |
+| `preloadTrees(quality, wind)` | loads the pictures before the first tree (optional) |
+| `createWind`, `WIND_PRESETS`, `WEATHER_WIND`, `applyTreeWind`, `WIND_GLSL` | the ONE wind (below) — grass and rain can lean with it |
+| `buildStoryTree`, `tuftAtlas`, `treeMaterials`, `storyPlan`, `groupTrees`, `SPECIES`, `gameKinds` | the lower level, for a game that groups its trees its own way |
+
+The running example is `example.html` (`js/example.js`, only `kit.js`): three trees, a 200-tree wood round a glade,
+High / Medium / Low buttons with the draw calls and triangles. **A new tree for your game** = a new row in
+`data/species.json` (copy the nearest one, or change knobs on the page and Save); a game's own sizes/colliders go in a
+block like `"oathwild"` (read with `gameKinds('<game>')`, measured by `tools/measure.mjs`).
 
 ## One copy, three users
 
@@ -25,7 +69,10 @@ itself copied from Thousandvale). It now lives here; Oathwild imports it by path
 | `js/materials.js` | `treeMaterials({ cheap, wind })` → bark, leaf cards, tufts and their shadow materials, all bending in `wind`. |
 | `js/wind.js` | **The ONE wind** (below). |
 | `js/measure.js` | Measures a game's tree kinds from the drawn tree: trunk radius 1 m above the ground, canopy radius. |
-| `js/plant.js` | `plantTrees(list, { lod, wind })` — many trees, instanced (the page's gallery and forest). |
+| `js/kit.js` | **The door for every game** (above): `makeTree`, `makeTreeLOD`, `makeForest`, `QUALITY`, `speciesList`, the wind. Oathwild's `render/trees.js` and `render/wind.js` import through it. |
+| `js/plant.js` | `plantTrees(list, { lod, wind, cell, vary })` — many trees, instanced (the page's gallery and forest, `makeForest`); `groupTrees`, `treeTint`. |
+| `example.html`, `js/example.js`, `css/example.css` | The example of a game using `kit.js`. |
+| `tools/perf.mjs` | Triangles per tree at each quality and the draw calls of a 200-tree wood (README "Numbers"). |
 | `js/page.js`, `js/live-client.js`, `index.html`, `css/treekit.css` | The page. |
 | `tools/live.mjs` | The live channel (port 8670). |
 | `tools/tree-edit.mjs` | The command line. |
@@ -54,8 +101,8 @@ means something to (a pine has no hanging strands; a palm's fronds have their ow
 | Trunk | `radius` at the ground, `topRadius`, `crownStart` (share of the height), `flare` (root flare), `flutes` (bark ridges), `twist` (ridge turns), `lean`, `bend` (S-bend) |
 | Roots | `count` (0 = none), `reach` / `thickness` / `rise` (× the trunk radius) — buttresses that leave the trunk and dive into the ground; their own random numbers, so adding roots moves nothing else |
 | Branches | `count`, `from` / `to` (where they leave the trunk), `rise` (arch), `thickness` / `tip` (× the trunk) |
-| Crown | `radius`, `clumps`, `clumpSize`, `squash` (height / width), `tiers` (conifers), `strands` + `strandLength` (willow), `fronds` + `frondLength` (palm, tree fern) |
-| Leaves | `picture` (broadleaf / needle tufts), `tint` (three colour multipliers), `tuftSize` (big leaves: rule 74), `tuftCount` |
+| Crown | `radius`, `clumps`, `clumpSize`, `squash` (height / width), `spread` (0 a ball … 1 a broad dome: a lower ring of clumps further out, each with its own limb you see under the crown), `tiers` (conifers), `strands` + `strandLength` (willow), `fronds` + `frondLength` (palm, tree fern) |
+| Leaves | `picture` (broadleaf / needle / autumn / blossom tufts — autumn and blossom are painted in their own colours, because a multiplier on green leaves only gives olive), `tint` (three colour multipliers), `vary` (0..1: how different each clump's shade is — lighter, darker, warmer, cooler), `tuftSize` (big leaves: rule 74), `tuftCount` |
 | Bark | `tint`, `bands` (birch) |
 | Wind | `stiffness` (0 whippy … 1 heavy: a full gale bends the top 12 % … 1.5 % of the height), `sway` (sways per second: ancient oak 0.28, birch 1.0), `flutter` (leaves) |
 
@@ -161,7 +208,12 @@ view should be handed it (`createWeatherView(view, { wind })` or `weatherView.se
   - `live.test.mjs` — through the REAL server (rule 35): a knob set from the command line reaches a listening page in
     under a second marked as Claude's; the owner's change shows in `status`; save writes the file and re-measures the
     collider; a pinned note shows in `notes`, `done` turns it done for the page; bad requests get readable reasons.
-- `node treekit/tests/page-shots.mjs` — every view on desktop and a 360×640 phone, zero console errors, nothing wider
+- `node treekit/tests/look-shots.mjs [--tag …] [--trees oak,pine] [--lods 0,1,2] [--gallery 1] [--atlas 1]` — close-ups of
+  each tree (the view only) at each detail level into `shots/` — the before / after pictures of a look change; `--atlas`
+  saves the painted tuft picture.
+- `node treekit/tests/example-shots.mjs` — the example page (only `kit.js`) on desktop at High / Medium / Low and on a
+  phone at Low: zero console errors, draw calls and triangles counted by the browser, nothing wider than the screen.
+- `node treekit/tests/page-shots.mjs [--live 0]` — every view on desktop and a 360×640 phone, zero console errors, nothing wider
   than the screen, no `title=` (pictures in `test-results/treekit/`).
 - `node treekit/tests/game-shots.mjs [--base …] [--tag …]` — Oathwild in the game: hero beside an oak, a giant, a birch,
   a wood from further off; the same wood calm and in a storm; the shader count before and after the storm.
@@ -169,18 +221,33 @@ view should be handed it (`createWeatherView(view, { wind })` or `weatherView.se
 
 Run browser checks under `flock /tmp/oathwild-browser.lock` on the VM (one browser at a time).
 
-## Numbers (2026-11-26, software browser — a real GPU is much faster)
+## Numbers (2026-11-28, `node treekit/tools/perf.mjs`)
 
-Triangles per tree (each drawn as bark + tufts; the game instances them so one draw covers every copy in a 256 m block):
+Triangles per tree (each drawn as bark + tufts; a game instances them, so one draw covers every copy in a block):
 
-| Tree | High | Medium | Low |
-|---|---|---|---|
-| Oak | 604 | 302 | 131 |
-| Ancient oak | 908 | 460 | 179 |
-| Spruce | 1942 | 840 | 491 |
+| Tree | High | Medium | Low | before round 2 (High / Medium / Low) |
+|---|---|---|---|---|
+| Oak | 968 | 420 | 141 | 604 / 302 / 131 |
+| Ancient oak | 1438 | 626 | 191 | 908 / 460 / 179 |
+| Birch | 1144 | 618 | 351 | 1034 / 604 / 363 |
+| Pine | 1194 | 482 | 179 | 1886 / 850 / 419 |
+| Spruce | 2094 | 734 | 539 | 1990 / 870 / 515 |
+| Autumn maple · Gnarled oak · Blossom · Poplar · Cedar | 1072 · 1492 · 1030 · 964 · 1362 | 464 · 656 · 444 · 418 · 550 | 153 · 259 · 145 · 135 · 201 | new |
 
-The wind adds no draw calls, no triangles and no processor work per tree (a few dozen extra shader instructions per
-vertex). The page's corner shows live triangles, draw calls and frame rate.
+A 200-tree mixed wood (oak, birch, pine, spruce, beech, autumn maple, a few ancient oaks), one block:
+
+| Quality | Draw calls | with shadows | Triangles | before round 2 (same wood, oak for the maple) |
+|---|---|---|---|---|
+| High | 30 | 60 | 241,000 | 26 draws, 231,000 |
+| Medium | 30 | 60 | 103,000 | 26 draws, 111,000 |
+| Low | 14 | 28 | 50,000 | 12 draws, 59,000 |
+
+Draw calls = species × looks × parts (bark, tufts; willow / palm / fern add leaf cards) — the extra 4 / 2 are the
+maple, a seventh species in the wood. In 64 m blocks the same wood is 248 / 248 / 162 draws (each block culls on its
+own: a big world wants blocks, a glade one block). **Medium and Low cost the same or less than before** (fewer, 6-12 %
+bigger tufts per clump on those levels pay for the new spreading skirts); High, the desktop level, got the extra
+leaves. The wind adds no draw calls, no triangles and no processor work per tree; per-tree colour is free (per-instance
+colour, no extra draw).
 
 ## Parked / not done
 
@@ -190,3 +257,21 @@ vertex). The page's corner shows live triangles, draw calls and frame rate.
 - **Codex-painted leaf / bark textures**: not needed — the game's own textures are reused (the brief allowed it).
 - **Thousandvale** still has its own older copy (`prototypes/thousandvale/js/client/tree-style.js`; the game is on hold).
 - The leaf-card fallback (no tufts) is kept for older callers but nothing in Oathwild draws it.
+
+## History
+
+- **2026-11-26** — round 1: Oathwild's trees moved here as parts (world-tools 4c / 4d / 4e): the builder, tufts,
+  materials, the ONE wind, the review page and the live channel.
+- **2026-11-28** — round 2 (owner: *"improve results of the tree kit. I would like to use these for other games too"*).
+  Looked at every tree first (`shots/before-*`): oaks were balls on a bare pole, the spruce's top half a bare pole
+  with dots, pines and cedars "bubble wrap" (round starburst needle tufts), every crown one flat green, the ancient
+  oak's foot a three-pointed star. Changes: spreading skirts with visible limbs (`crown.spread`: oak 0.6, ancient
+  oak 0.7); each clump its own shade (`leaves.vary`) and the tufts deep in a clump darker; every tree in a wood its
+  own shade (`treeTint`, per-instance colour — Oathwild too); a new needle picture (level boughs with a needle fringe,
+  kept level instead of spun); spruce / fir tiers as full cones with a floor on clump size and the trunk ending in the
+  top tier; pines as cloud pads, trunk ending inside the top pad; softer bark ridges on few-sided trunks; softer
+  birch bands; fuller birches; painted autumn and blossom tufts; five new trees (autumn maple, gnarled oak with roots,
+  blossom tree, poplar, cedar); the one-tree view now draws leaves at the size the game does (a scaled plain mesh
+  used to shrink its tufts). `js/kit.js` (the door for any game), `example.html`, `tools/perf.mjs`, look- and
+  example-shots. Oathwild's colliders re-measured (birch crown 4.7 → 5.2 m, pines' trunks 0.65 → 0.73 / 0.67 m).
+

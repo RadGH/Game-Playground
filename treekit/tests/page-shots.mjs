@@ -1,11 +1,11 @@
 // Pictures of the Tree Kit page in every view, desktop and phone, with zero console errors (lessons rule 37), and the
 // phone layout check (one scroller, nothing wider than the screen: rule 11).
-//   node treekit/tests/page-shots.mjs [--base http://localhost:8670] [--tag page] [--only one,gallery,forest] [--devices desktop,phone]   → test-results/treekit/<tag>-*.png
+//   node treekit/tests/page-shots.mjs [--base http://localhost:8670] [--tag page] [--only one,gallery,forest] [--devices desktop,phone] [--live 0]   → test-results/treekit/<tag>-*.png
 // Run it under `flock /tmp/oathwild-browser.lock` on the VM (one browser at a time).
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
-const base = arg('base', 'http://localhost:8670'), tag = arg('tag', 'page'), only = arg('only', ''), devs = arg('devices', 'desktop,phone');
+const base = arg('base', 'http://localhost:8670'), tag = arg('tag', 'page'), only = arg('only', ''), devs = arg('devices', 'desktop,phone'), live = arg('live', '');
 const out = new URL('../../test-results/treekit/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const errors = [];
@@ -17,7 +17,7 @@ for (const [dev, ctx] of [['desktop', { viewport: { width: 1400, height: 820 } }
   page.on('console', m => { if (m.type() === 'error') errors.push(`${dev}: ${m.text()}`); });
   for (const [mode, extra] of [['one', '&tree=oak'], ['one', '&tree=ancient_oak'], ['gallery', ''], ['forest', '&wind=storm']]) {
     if (only && !only.split(',').includes(mode)) continue;
-    await page.goto(`${base}/treekit/?mode=${mode}${extra}`);
+    await page.goto(`${base}/treekit/?mode=${mode}${extra}${live ? '&live=' + live : ''}`);
     await page.waitForFunction(() => window.__tk?.ready, null, { timeout: 300000 });
     await page.waitForTimeout(mode === 'forest' ? 2500 : 1200);
     const name = `${tag}-${dev}-${mode}${extra.replace(/[&=]/g, '-')}`;

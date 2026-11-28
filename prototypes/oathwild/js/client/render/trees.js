@@ -10,9 +10,8 @@
 // The builder, the tufts and the materials are the Tree Kit's (treekit/, one copy; numbers in treekit/data/species.json);
 // every tree bends in the ONE wind (./wind.js) on the graphics card — trunks from the base, branches, leaf flutter.
 import * as THREE from 'three';
-import { buildStoryTree } from '../../../../../treekit/js/build.js';
-import { tuftAtlas } from '../../../../../treekit/js/tufts.js';
-import { treeMaterials } from '../../../../../treekit/js/materials.js';
+// the Tree Kit's one door (treekit/js/kit.js — the same one any other game uses)
+import { buildStoryTree, tuftAtlas, treeMaterials, treeTint } from '../../../../../treekit/js/kit.js';
 import { STORY_TREES } from './story-trees-data.js';
 import { TREE_SPECIES, UNDERSTORY_SPECIES } from '../../world/scatter.js';
 import { wind } from './wind.js';
@@ -44,7 +43,7 @@ export async function createTrees({ trees = [], tileGroup, cell = 128, quality =
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(t);
   }
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
   let meshes = 0, triangles = 0, count = 0;
   for (const [k, items] of groups) {
     const [tile, species, look, shadow] = k.split('|');
@@ -61,6 +60,8 @@ export async function createTrees({ trees = [], tileGroup, cell = 128, quality =
       const k2 = (t.h || SPECIES[t.art].h) / native;          // drawn exactly as tall as scatter.js says
       q.setFromAxisAngle(up, t.rot || 0); s.setScalar(k2); p.set(t.x, t.y - 0.15, t.z); m4.compose(p, q, s);
       bark?.setMatrixAt(i, m4); leaf?.setMatrixAt(i, m4); tuft?.setMatrixAt(i, m4);
+      // every tree its own shade of its leaves (Tree Kit treeTint: same spot, same shade; no extra draw call)
+      c.setRGB(...treeTint(t.x, t.z)); leaf?.setColorAt(i, c); tuft?.setColorAt(i, c);
     });
     for (const m of [bark, leaf, tuft]) {
       if (!m) continue;

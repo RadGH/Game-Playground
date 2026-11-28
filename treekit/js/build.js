@@ -137,6 +137,32 @@ function roundClumps(rng, S, cy, R) {
   return out;
 }
 
+/**
+ * A spreading crown's lower skirt (crown.spread 0..1): a ring of smaller clumps lower and further out than the main ring,
+ * so an oak is a broad dome with drooping edges, not a ball on a stick — and the limbs that reach them show under the
+ * crown. Own random numbers (spread 0 changes nothing else).
+ */
+function skirtClumps(rng, S, cy, R) {
+  const sp = S.spread || 0, out = [];
+  if (sp <= 0) return out;
+  const n = Math.max(3, Math.round(S.clumps * (0.5 + 0.4 * sp))), a0 = rng() * TAU;
+  for (let k = 0; k < n; k++) {
+    const a = a0 + ((k + 0.5) / n) * TAU + rand(rng, -0.35, 0.35);
+    const d = R * lerp(0.55, 0.92, sp) * rand(rng, 0.88, 1.08), y = cy - R * S.squash * lerp(0.18, 0.5, sp) * rand(rng, 0.8, 1.15);
+    out.push({ c: az(a).multiplyScalar(d).setY(y), r: R * rand(rng, 0.34, 0.44) * S.clumpK, skirt: true });
+  }
+  return out;
+}
+
+/** Each clump's own shade of the leaf colour (leaves.vary 0..1): lighter / darker, warmer / cooler — a crown is never one flat green. */
+function clumpTints(plan, seed) {
+  const v = plan.S.vary ?? 0.3, rr = makeRng(seed * 389 + 29);
+  for (const cl of plan.clumps) {
+    const warm = rr() * 2 - 1, lit = rr() * 2 - 1;
+    cl.tk = [(1 + 0.16 * v * lit) * (1 + 0.32 * v * warm), (1 + 0.16 * v * lit) * (1 - 0.08 * v * warm), (1 + 0.16 * v * lit) * (1 - 0.3 * v * warm)];
+  }
+}
+
 /** The plan of one tree: everything every detail level draws, from the seed alone. */
 export function storyPlan(name, seed = 1, species = null) {
   const sp = species || SPECIES[name];
@@ -150,6 +176,7 @@ export function storyPlan(name, seed = 1, species = null) {
     const cy = trunkTop + R * S.squash * 0.75;
     plan.trunk = trunkPlan(rng, S, trunkTop + R * 0.15, { lean: 0.04, bend: 0.05 });
     plan.clumps = roundClumps(rng, S, cy, R);
+    plan.skirt = skirtClumps(makeRng(seed * 53 + 11), S, cy, R);
     plan.canopy = { c: V(0, cy, 0), R, H: R * S.squash };
     if (S.form === 'weep') {
       // the curtain: strands hang from the canopy's rim, longest at the front of the dome
@@ -173,7 +200,10 @@ export function storyPlan(name, seed = 1, species = null) {
     for (let k = 0; k < 2; k++) { const a = rng() * TAU; plan.clumps.push({ c: az(a).multiplyScalar(R * 0.62).setY(lerp(y0, y1, 0.3 + 0.25 * k)), r: R * 0.48 * S.clumpK }); }
     plan.canopy = { c: V(0, (y0 + h) / 2, 0), R, H: (h - y0) / 2 };
   } else if (S.form === 'tiers' || S.form === 'crown') {
-    const trunkTop = h * 0.97;
+    // a pine's trunk ends inside its top pad (no bare pole above the flat top); a fir / spruce runs up to its point
+    const topT = (S.tiers - 1) / S.tiers;
+    const ybT = h * S.trunkH + 0.6, tipT = lerp(ybT, h * 0.8, Math.pow(topT, 0.92)) + (h - ybT) / S.tiers * 1.55;   // a fir's top tier's point
+    const trunkTop = S.form === 'crown' ? lerp(h * S.trunkH, h * 0.86, topT) + S.crownR * lerp(1, 0.55, topT) * 0.62 * 0.5 : Math.min(h * 0.97, tipT * 0.97);
     plan.trunk = trunkPlan(rng, S, trunkTop, { lean: 0.015, bend: 0.012 });
     const n = S.tiers, yb = S.form === 'crown' ? h * S.trunkH : h * S.trunkH + 0.6;
     for (let k = 0; k < n; k++) {
@@ -212,6 +242,18 @@ export function storyPlan(name, seed = 1, species = null) {
       plan.limbs.push({ pts: [from, mid, to], r0: trunkR(plan.trunk, t0) * S.branchR0, r1: trunkR(plan.trunk, t0) * S.branchR1 });
     }
   }
+  // a spreading crown's skirt: each lower clump gets a limb from the trunk below the crown, arching out to it (the
+  // branches you see under an oak); then the skirt joins the clumps (tufts, colours, accents)
+  if (plan.skirt?.length && plan.trunk) {
+    const rr = makeRng(seed * 71 + 3);
+    for (const cl of plan.skirt) {
+      const t0 = rand(rr, Math.max(0.45, S.branchFrom - 0.3), Math.max(0.5, S.branchFrom - 0.08));
+      const from = trunkPointAt(plan.trunk, t0), to = cl.c.clone().lerp(V(0, cl.c.y, 0), 0.3);
+      const mid = from.clone().lerp(to, 0.55).add(V(0, (to.y - from.y) * (S.branchRise + 0.35) + 0.2, 0));
+      plan.limbs.push({ pts: [from, mid, to], r0: trunkR(plan.trunk, t0) * S.branchR0 * 0.78, r1: trunkR(plan.trunk, t0) * S.branchR1 * 0.8 });
+    }
+    plan.clumps.push(...plan.skirt);
+  }
   // the mythical touch: small bright cards on the canopy's outside
   if (S.accent && plan.clumps.length) {
     for (let k = 0; k < S.accent.n; k++) {
@@ -223,6 +265,7 @@ export function storyPlan(name, seed = 1, species = null) {
   // a clump's picture: any of the four broadleaf clusters; for small-leaved trees the dense round-leaf one (the other three are sprigs)
   plan.leafCells = plan.clumps.map(() => { const c = Math.floor(rng() * 4) % 4; return cellRect(S.leafRow === 2 ? 3 : c, S.leafRow ?? 0); });
   for (const cl of plan.clumps) cl.ph = rng(), cl.roll = rng() * TAU;
+  clumpTints(plan, seed);
   // roots: buttresses that leave the trunk a little above the ground and dive into it (their own random numbers, so
   // adding roots moves nothing else)
   const RT = S.roots;
@@ -262,6 +305,7 @@ function sphereDir(i, n, turn = 0) {
 /** Sweep a ring along a path. pts: [{ p, r, wind, ao }]. Ridges (fluting) turn up the tube by `twist` turns. */
 function tube(buf, pts, o) {
   const sides = o.sides, tint = o.tint, lobes = Math.max(2, Math.floor(sides / 2));
+  const ridgeK = clamp((sides - 3) / 5, 0, 1);   // 8 sides: full ridges; 6: 60 %; 5: 40 % (no star-shaped trunk foot)
   let nrm = null, arc = 0;
   const rings = [];
   const circ = TAU * Math.max(pts[0].r, 0.05);
@@ -277,7 +321,7 @@ function tube(buf, pts, o) {
     for (let s = 0; s <= sides; s++) {
       const a = (s / sides) * TAU;
       const out = nrm.clone().multiplyScalar(Math.cos(a)).addScaledVector(b, Math.sin(a));
-      const ridge = o.ridge ? 1 + o.ridge * (1 + 1.6 * Math.max(0, 1 - f / 0.2)) * Math.cos(lobes * a + o.twist * TAU * f) : 1;
+      const ridge = o.ridge ? 1 + o.ridge * ridgeK * (1 + 1.6 * Math.max(0, 1 - f / 0.2)) * Math.cos(lobes * a + o.twist * TAU * f) : 1;
       const seg = o.segmented && sides > 3 ? 1 + 0.12 * Math.cos(arc * 2.6) : 1;
       const p = q.p.clone().addScaledVector(out, q.r * ridge * seg);
       const ao = (q.ao ?? 1) * (0.9 + 0.1 * Math.cos(lobes * a + o.twist * TAU * f));
@@ -349,6 +393,7 @@ function puff(buf, c, r, shape, o) {
   }
 }
 
+const ONE = [1, 1, 1];
 /** Light on a canopy: darker inside and underneath, lighter on the upper rim (a multiplier on the leaf picture). */
 function canopyShade(S, canopy, tint) {
   return (p, clump) => {
@@ -357,7 +402,8 @@ function canopyShade(S, canopy, tint) {
     let k = 0.72 + 0.3 * up + 0.18 * out;
     if (clump) { const d = p.clone().sub(clump.c); k += 0.18 * clamp(d.length() / clump.r - 0.55, -0.6, 0.6) + 0.1 * clamp(d.y / clump.r, -1, 1); }
     k = clamp(k, 0.5, 1.22);
-    return [tint[0] * k, tint[1] * k, tint[2] * k];
+    const tk = clump?.tk || ONE;
+    return [tint[0] * k * tk[0], tint[1] * k * tk[1], tint[2] * k * tk[2]];
   };
 }
 
@@ -371,7 +417,7 @@ function drawTrunk(bark, plan, L, rng) {
   for (const c of bandT) ts.push(c - 0.035, c - 0.012, c + 0.012, c + 0.035);
   ts.sort((a, b) => a - b);
   const dark = t => bandT.some(c => Math.abs(t - c) < 0.02);
-  const pts = ts.map(t => ({ p: trunkPointAt(T, t), r: L.sides === 3 ? trunkR(T, t) * 1.12 : trunkR(T, t), wind: 0.25 * t * t, ao: lerp(0.55, 1, Math.min(1, t * 3)) * (dark(t) ? 0.22 : 1) }));
+  const pts = ts.map(t => ({ p: trunkPointAt(T, t), r: L.sides === 3 ? trunkR(T, t) * 1.12 : trunkR(T, t), wind: 0.25 * t * t, ao: lerp(0.55, 1, Math.min(1, t * 3)) * (dark(t) ? 0.38 : 1) }));
   if (plan.form === 'snag') pts[pts.length - 1].r *= 0.6;
   tube(bark, pts, { sides: L.sides, tint: S.bark.map(x => x * BARK_GAIN), ridge: L.sides > 3 ? S.ridge : 0, twist: S.twist, phase: T.phase, cap: plan.form !== 'snag' && L.sides > 3, segmented: T.segmented });
   return pts;
@@ -530,11 +576,11 @@ export function buildStoryTree(name, opts = {}) {
   drawRoots(bark, plan, L);
   // Oathwild 2026-11-24: leaf clumps as fluffy camera-facing tufts (tufts.js) when the caller passes the tuft atlas
   let tufts = null;
-  if (plan.clumps.length && opts.tufts) tufts = buildTufts(plan, { lod, atlas: opts.tufts, kind: plan.S.leafRow === 1 ? 'needle' : 'leaf', per: plan.S.tuftCount, size: plan.S.tuftSize, shade: canopyShade(plan.S, plan.canopy, plan.S.leaf) });
+  if (plan.clumps.length && opts.tufts) tufts = buildTufts(plan, { lod, atlas: opts.tufts, kind: plan.S.tuftKind || (plan.S.leafRow === 1 ? 'needle' : 'leaf'), per: plan.S.tuftCount, size: plan.S.tuftSize, shade: canopyShade(plan.S, plan.canopy, plan.S.leaf) });
   else if (plan.clumps.length) drawClumps(leaf, plan, L, lod);
   if (plan.tiers.length && opts.tufts && !tufts) {
     const shade = canopyShade(plan.S, plan.canopy, plan.S.leaf);
-    tufts = buildTufts({ seed: plan.seed, clumps: tierClumps(plan, lod) }, { lod, atlas: opts.tufts, kind: plan.S.leafRow === 1 ? 'needle' : 'leaf', per: 0.42 * plan.S.tuftCount, size: plan.S.tuftSize, shade });
+    tufts = buildTufts({ seed: plan.seed, clumps: tierClumps(plan, lod) }, { lod, atlas: opts.tufts, kind: plan.S.tuftKind || (plan.S.leafRow === 1 ? 'needle' : 'leaf'), per: (plan.form === 'crown' ? 0.85 : 0.42) * plan.S.tuftCount, size: plan.S.tuftSize, shade });
   }
   drawStrands(leaf, plan, L, lod);
   if (plan.tiers.length) drawTiers(leaf, plan, L, lod, { cones: !!opts.tufts });

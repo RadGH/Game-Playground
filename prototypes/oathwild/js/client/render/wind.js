@@ -23,7 +23,7 @@
 //
 // Changing the wind only changes four numbers on the graphics card — no shader is rebuilt (lessons rule 29).
 // `?wind=storm` (or calm / breeze / windy / gale) in the page address holds a named wind (screenshots and tests).
-import { createWind, WIND_PRESETS, WIND_GLSL, applyTreeWind, WEATHER_WIND } from '../../../../../treekit/js/wind.js';
+import { createWind, WIND_PRESETS, WIND_GLSL, applyTreeWind, WEATHER_WIND } from '../../../../../treekit/js/kit.js';
 
 export const wind = createWind({ seed: 7, strength: 0.3, gust: 0.45 });
 export { WIND_GLSL, applyTreeWind, WIND_PRESETS, WEATHER_WIND };

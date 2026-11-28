@@ -546,15 +546,16 @@
    "href": "icons/",
    "folder": "icons",
    "summary": "192 spell icons for all 32 Thousandvale classes, drawn in Starcaller’s gold-on-midnight style. Browse names, descriptions and categories; filter by class or five-class batch, preview small sizes and download SVGs.",
-   "status": "done",
+   "status": "deprecated",
    "date": "2026-10-11",
-   "isNew": true,
+   "isNew": false,
    "tags": [
     "icons",
     "svg",
     "spells",
     "library"
-   ]
+   ],
+   "deprecated": "Replaced by the Icon Kit for new games (2026-11-28). Thousandvale and Rogueloot still draw these spell icons and keep them; do not build new work on this set."
   },
   {
    "id": "iconkit",
@@ -562,7 +563,7 @@
    "title": "Icon Kit",
    "href": "iconkit/",
    "folder": "iconkit",
-   "summary": "Layered spell and ability icons any game can use: a gold frame, a stone background tinted by class, a painted glyph and a glow tinted by element, in circle or square. The review page builds icons layer by layer, shows every glyph in every class's colours, puts each Oathwild spell's current icon beside its new kit icon, lists every old icon, and maps which element and kind combinations still need a glyph.",
+   "summary": "Layered spell and ability icons any game can use: a gold frame, a stone background tinted by class, a painted glyph and a glow tinted by element, in circle or square. The review page builds icons layer by layer, shows every glyph in every class's colours, puts each Oathwild spell's current icon beside its new kit icon, lists every old icon, and maps which element and kind combinations still need a glyph. This is the one icon set for new games; the older Icon Library and Game Icons are deprecated.",
    "status": "prototype",
    "date": "2026-11-27",
    "isNew": true,
@@ -580,15 +581,16 @@
    "href": "icons/game.html",
    "folder": "icons",
    "summary": "Every picture in Thousandvale that is not a spell: buttons, menus, emotes, professions, potions, food, goods, tools, 55 materials, 78 fish, and three spell-effect shapes for each of 30 classes in that class's own colours. Hand-drawn SVG by Codex.",
-   "status": "done",
+   "status": "deprecated",
    "date": "2026-10-14",
-   "isNew": true,
+   "isNew": false,
    "tags": [
     "icons",
     "svg",
     "items",
     "library"
-   ]
+   ],
+   "deprecated": "Replaced by the Icon Kit (items, buttons, passives) for new games (2026-11-28). Thousandvale and Rogueloot still use these pictures and keep them."
   },
   {
    "id": "items",

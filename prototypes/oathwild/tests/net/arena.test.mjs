@@ -92,7 +92,10 @@ test('a level-1 hero wins the Novice bracket: five waves through the gates, a re
   assert.equal(end?.event, 'won', `won (waves seen: ${waves().map(w => w.wave).join(',')})`);
   assert.deepEqual(waves().map(w => w.wave), [1, 2, 3, 4, 5]);
   assert.ok(waves()[2].brute && waves()[4].boss, 'a brute in wave 3 and a boss in wave 5');
-  assert.ok(a.all('arena').some(m => m.event === 'breather' && m.seconds === 20), 'a 20 s breather between waves');
+  const breather = env.rules.data.arena.match.breather;
+  assert.ok(a.all('arena').some(m => m.event === 'breather' && m.seconds === breather), `a ${breather} s breather between waves`);
+  // report #147: a match leaves no body to search — the reward chest is the only loot
+  assert.ok(![...roomOf(env, a).world.containers.values()].some(c => c.kind === 'corpse'), 'no searchable bodies after an arena match');
   env.run(7);
   assert.ok(!onFloor(env.arenaPlace.W.arena, u.x, u.z), 'back in the court');
   const chests = a.last('arena').view.chests;
@@ -103,7 +106,8 @@ test('a level-1 hero wins the Novice bracket: five waves through the gates, a re
   const w = a.last('win');
   assert.equal(w.kind, 'arenaChest');
   assert.ok(w.first, 'a first clear');
-  assert.ok(w.gold > 0 && w.items.length === 3, `gold and three items (${w.gold}, ${w.items.length})`);
+  const RW = env.rules.data.arena.rewards, want = RW.items + RW.firstItems;   // a first clear's count, from the data
+  assert.ok(w.gold > 0 && w.items.length === want, `gold and ${want} items (${w.gold}, ${w.items.length})`);
   assert.ok(w.items.some(it => it.rarity !== 'normal'), 'a first clear holds a magic-or-better piece');
   const bag0 = a.last('me').char.bag.length, gold0 = a.last('me').char.gold;
   // one item with its own Take button (owner report #139), then Take all for the rest
@@ -114,7 +118,7 @@ test('a level-1 hero wins the Novice bracket: five waves through the gates, a re
   await a.send({ t: 'act', a: 'loot-all', id: chests[0].id });
   env.run(0.1);
   const me = a.last('me').char;
-  assert.equal(me.bag.length, bag0 + 3, 'the items are in my bag');
+  assert.equal(me.bag.length, bag0 + want, 'the items are in my bag');
   assert.equal(me.gold, gold0 + w.gold, 'the gold is mine');
   assert.equal(me.arena.clears.b1, 1, 'the clear is on my hero');
   assert.equal(a.last('arena').view.chests.length, 0, 'the empty chest is gone');

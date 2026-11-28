@@ -3,7 +3,7 @@
   "_goal": "THE TUNING GOAL (rule 81, read by tools/sim-arena.mjs and tests/rules/arena.test.mjs). A hero of a bracket's levels (plain kit to level 3, magic finds from 5) clears it alone in 3-7 minutes with abilities and rolls out of a quarter of the tells (the 'new player' bar, --dodge 0.25) in at least 60% of runs and at the average bar (0.5) in at least 75%; a party of three clears it more often than one; a hero two levels under a bracket's floor mostly loses (that is what 'hard' means on the board). A champion bout at the champion's level is a real fight: the average bar wins 60-90% (the Bard, weak everywhere, loses most), and the fight lasts 15-60 s (measured 17-42 s on 2026-11-26).",
   "match": {
     "_doc": "waves: how many a match has. breather: seconds between waves (no shops mid-match). gather: seconds from Start to the first wave (everyone in the arena is walked onto the sand). packGap: seconds between packs inside a wave (they arrive over time, not all at once — owner: packs of 1-2, rarely 3). floorRadius: metres; a hero inside it is in the match. leash: how far from the middle of the floor a monster follows before it gives up (the floor is 60 m across from the middle). aggro: metres a wave monster notices a hero (they come out hunting). breatherHeal: the share of health and mana every hero still standing gets back when a breather starts (the crowd's water-bearers; a lone hero has no healer).",
-    "waves": 5, "breather": 20, "breatherHeal": 1, "gather": 8, "packGap": 14, "floorRadius": 58, "leash": 72, "aggro": 160,
+    "waves": 5, "breather": 10, "breatherHeal": 1, "gather": 8, "packGap": 14, "floorRadius": 58, "leash": 72, "aggro": 160,
     "endPause": 6
   },
   "waves": {
@@ -43,9 +43,9 @@
     "hardBelow": 0
   },
   "rewards": {
-    "_doc": "A reward chest per player after a win (individual loot, the game's rule). gold = goldBase + goldPerLevel x bracket top level, +firstGold on a first clear. items: count per chest; rarity: the weights move toward the good end by `rarityBoost` (normal 60 / magic 30 / rare 9 / legendary 1 at boost 1, data/loot-tables.json) which grows `boostPerBracket` per bracket; a first clear adds one more item and guarantees a magic-or-better piece (minRarity). Items roll at the bracket's top level, or the hero's level if lower (gear you can wear). kinds: what can drop.",
-    "goldBase": 30, "goldPerLevel": 14, "firstGold": 60,
-    "items": 2, "firstItems": 1,
+    "_doc": "A reward chest per player after a win (individual loot, the game's rule). It is the ONLY loot of a match: wave monsters leave no body to search (owner report #147, 2026-11-27), so what their bodies used to give is in here (goldPerLevel 14 -> 26, items 2 -> 3). gold = goldBase + goldPerLevel x bracket top level, +firstGold on a first clear. items: count per chest; rarity: the weights move toward the good end by `rarityBoost` (normal 60 / magic 30 / rare 9 / legendary 1 at boost 1, data/loot-tables.json) which grows `boostPerBracket` per bracket; a first clear adds one more item and guarantees a magic-or-better piece (minRarity). Items roll at the bracket's top level, or the hero's level if lower (gear you can wear). kinds: what can drop.",
+    "goldBase": 30, "goldPerLevel": 26, "firstGold": 60,
+    "items": 3, "firstItems": 1,
     "rarityBoost": 1.6, "boostPerBracket": 0.35, "firstMinRarity": "magic",
     "kinds": { "weapon": 3, "armour": 3, "jewellery": 1.5, "magic": 1 },
     "championGold": 80, "championGoldPerLevel": 30

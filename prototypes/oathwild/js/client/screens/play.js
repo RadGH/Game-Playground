@@ -11,6 +11,7 @@ import { createZones } from '../render/zones.js';
 import { createWeatherView } from '../render/weather.js';
 import { createLook } from '../render/look.js';
 import { createActors } from '../render/actors.js';
+import { createLootBags } from '../render/loot-bags.js';
 import { createFx } from '../render/fx.js';
 import { createCasterFx } from '../render/caster-fx.js';
 import { createSpellLook } from '../render/spell-look.js';
@@ -45,6 +46,7 @@ export async function show(app, { enter = null } = {}) {
     app.worldView = makeWorldView(app);                // (live-edits.js: the dev map editor can swap it for a new one)
     app.actors = createActors(app.view, { rules: app.rules, art: app.art, quality: app.settings.quality, maxTabards: app.settings.quality === 'low' ? 6 : 16 });
     app.fx = await createFx(app.view, { heightAt, quality: app.settings.quality });
+    app.lootBags = createLootBags(app.view.scene, { art: app.art, heightAt: (x, z) => app.ground.y(x, z) });   // report #161
     // the weather (render/weather.js): made with the view, before the first frame (its lightning light is made once)
     app.weather = createWeatherView(app.view, { heightAt, T: () => app.W.terrain, quality: app.settings.quality, sound: () => (app.settings.sfxOn ? app.sound : null), seed: 7 });
     app.view.afterWeather = () => (app.worldView?.afterWeather ? app.worldView.afterWeather() : app.weather.apply());   // a dungeon has its own air (render/dungeon-draw.js)
@@ -62,6 +64,7 @@ export async function show(app, { enter = null } = {}) {
     }
   }
   const view = app.view, actors = app.actors, fx = app.fx;
+  app.lootBags.clear();     // a new place: the last place's sacks go
   const IDLES = W.data.towns?.idles || {};                 // townspeople's work routines (data/towns.json)
   const villagers = W.town ? createVillagers({ plan: W.town, actors: app.actors, heightAt, quality: app.settings.quality }) : null;
   view.tuning = app.lookStyle ? app.lookStyle.tuning(app.tuning) : app.tuning;   // the Look numbers (lighting, grade, bloom, mist, clouds) live from the ?tune panel, with the player's Look preset on top
@@ -160,11 +163,14 @@ export async function show(app, { enter = null } = {}) {
         lastAck = m.ack;
       }
     }
+    // a death and its unit leaving come in the same update: mark the dying BEFORE the gone list, or the body vanishes on
+    // the spot instead of falling (owner report #163, 2026-11-27)
+    for (const e of m.ev || []) if (e.t === 'death') dying.add(e.who);
     for (const id of m.gone || []) { if (!S.units.has(id)) continue; S.units.delete(id); actors.drop(id, { corpse: dying.has(id) }); dying.delete(id); }
     if (m.au) { for (const [id, list] of Object.entries(m.au)) if (id !== 'b') S.auras.set(id, list); S.barrier = m.au.b || 0; }
     if (m.cd) S.cooldowns = m.cd;
     if (m.pj) fx.bolts(m.pj, spell => elementOf(spell), { handNear, rowOf: spell => rowFor(spell, null) });
-    if (m.lb) S.lootBoxes = m.lb.map(([id, x, z, kind, name]) => ({ id, x, z, kind, name }));
+    if (m.lb) { S.lootBoxes = m.lb.map(([id, x, z, kind, name]) => ({ id, x, z, kind, name })); app.lootBags?.sync(S.lootBoxes); }
     S.downLeft = m.dn?.left ?? S.downLeft;
     S.revive = m.rv || null;
     for (const e of m.ev || []) onEvent(e);

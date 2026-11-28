@@ -98,7 +98,9 @@ export function describeHouse(h, S, ctx = {}) {
     // piece axis (out * x) → n; outer face (piece x = xface) on the edge point
     const vx = out * n[0], vz = out * n[1], yaw = Math.atan2(-vz, vx);
     const ox = e[0] - xface * C * vx, oz = e[1] - xface * C * vz;
-    add({ s: 'kit', kit: 'town', id, p: [r3(ox), r3(y), r3(oz)], r: [0, r3(yaw), 0], sc: [C, C, C], cells: wallCells, ...extra }, tag);
+    const part = add({ s: 'kit', kit: 'town', id, p: [r3(ox), r3(y), r3(oz)], r: [0, r3(yaw), 0], sc: [C, C, C], cells: wallCells, ...extra }, tag);
+    const sid = part.cells === upperCells && st.upper ? st.upper : L.style;
+    if (S.families[S.styles[sid].family].pieceCells?.[id]) part.cells = familyCells(S, sid, L, id);
     const g = S.windowGlass[id];
     if (g) {                                                  // leaded glass in the opening, just inside the face
       const [hz, y0, y1, inset = 0.08] = g;
@@ -384,14 +386,16 @@ export function describeHouse(h, S, ctx = {}) {
 }
 
 /** A style's wall pieces: palette square → [look, tint] for this house's colours (L = houseLook, or the style's first picks). */
-export function familyCells(S, styleId, L = null) {
+export function familyCells(S, styleId, L = null, pieceId = null) {
   const st = S.styles[styleId], fam = S.families[st.family];
   const plaster = L?.plaster ?? st.plasters[0], door = L?.door ?? st.doorTints[0], shut = L ? L.deco.shutters : true, shutter = L?.shutter ?? st.shutters[0];
   const roles = {
     wall: [st.wall, st.groundTint || plaster], frame: [st.frame, st.frameTint], door: ['door', door], quoin: [st.quoin, st.quoinTint],
     shutter: [shut ? 'paint' : st.frame, shut ? shutter : st.frameTint],
   };
-  return Object.fromEntries(Object.entries(fam.cells).map(([k, role]) => [k, roles[role] || roles.wall]));
+  // a piece may paint a square differently (Kenney's plain wood wall uses the DOOR square for its panel: report it as wall)
+  const cells = pieceId && fam.pieceCells?.[pieceId] ? { ...fam.cells, ...fam.pieceCells[pieceId] } : fam.cells;
+  return Object.fromEntries(Object.entries(cells).map(([k, role]) => [k, roles[role] || roles.wall]));
 }
 
 function balconyCell(h, wc) { return h.door.cell + 1 < wc ? h.door.cell + 1 : Math.max(0, h.door.cell - 1); }

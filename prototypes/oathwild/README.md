@@ -315,8 +315,13 @@ Plan and every call: `docs/BRAINSTORM-2026-11-27-reports.md` §B.
 - **Wolf bite bleed stacks** (#169): `form.basic.stack` (5) → the bite's status `stackMax`.
 - **Called wolves spread and face their target** (#167): `combat.js stepPet` — pets always face where they go / what they
   bite, and a pack takes spots round its target on the owner's side.
-- **Firefox full-screen effect** (#159/#160): `tests/ui/firefox-attack.mjs` (Firefox runs headed in `xvfb-run`: no
-  WebGL headless on this VM) measures how flat each frame is while attacking.
+- **Firefox full-screen effect** (#159/#160): reproduced at High in Firefox — the whole picture went black for about a
+  second on every staff attack (11-15 black frames per burst). Cause: a few NaN / infinite pixels from the scene draw
+  (half-precision buffer with 4× anti-aliasing; a full-precision draw of the same frame is clean) spread over the frame
+  by the bloom's blur (`--strip safe,bloom`: no black frames). Fix: `render/post.js SafeShader` — NaN / infinite pixels
+  turned black and values capped at 64, right after the scene draw (High) and right before the bloom (Medium + High).
+  Lessons rule 87. Check: `xvfb-run -a node tests/ui/firefox-attack.mjs --quality high` (Firefox runs headed in
+  `xvfb-run`: no WebGL headless on this VM) measures how flat each frame is while attacking; 0 black frames now.
 Tests: `tests/rules/feel.test.mjs` (charge, blink), `tests/rules/shapes-pets.test.mjs` (#149 #162 #167 #169).
 
 ## Swing effects (owner report #138, 2026-11-26)

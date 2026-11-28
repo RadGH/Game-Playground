@@ -39,6 +39,15 @@ await page.evaluate(() => {
   const foes = p.unitsState().filter(u => u.hostile).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z));
   if (foes[0]) p.cam.setYaw(Math.atan2(foes[0].x - me.x, foes[0].z - me.z));
 });
+// --strip safe,gtao,rays,bloom: take those after-effect passes out first (to find which one breaks the frame)
+const strip = arg('strip', '') ? arg('strip').split(',') : [];
+if (strip.length) console.log('stripped:', await page.evaluate(strip => {
+  const c = window.app.view.post?.composer; if (!c) return 'no post chain';
+  const is = (p, k) => (k === 'safe' && p.uniforms && 'uMax' in p.uniforms) || (k === 'gtao' && p.constructor.name === 'GTAOPass') || (k === 'bloom' && p.constructor.name === 'UnrealBloomPass') || (k === 'rays' && p.uniforms && 'uFace' in p.uniforms);
+  const before = c.passes.length;
+  c.passes = c.passes.filter(p => !strip.some(k => is(p, k)));
+  return `${before - c.passes.length} passes`;
+}, strip));
 // how flat a frame is: the spread of brightness over a 6x4 grid of samples (a washed-out screen has almost none)
 const flatness = () => page.evaluate(() => {
   const c = document.querySelector('canvas'); if (!c) return null;

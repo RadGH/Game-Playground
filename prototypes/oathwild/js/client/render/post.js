@@ -87,6 +87,27 @@ const RaysShader = {
     }`,
 };
 
+/**
+ * Clean the picture before bloom (reports #159/#160, 2026-11-27: "shooting the druid's starting staff causes some
+ * effect to cover the entire screen … everything attacking … Might be a firefox only thing"): one pixel that is not a
+ * number (NaN) or infinite — a spell effect's shader on some drivers, a half-float overflow under many additive sparks —
+ * is spread by the bloom's blur over the WHOLE frame and the screen goes black. Here every such pixel becomes black and
+ * every value is capped at a bright-but-finite HDR level, so one bad pixel stays one pixel.
+ * Check: tests/ui/firefox-attack.mjs --quality high (Firefox, xvfb-run).
+ */
+export const SafeShader = {
+  name: 'OathwildSafe',
+  uniforms: { tDiffuse: { value: null }, uMax: { value: 64 } },
+  vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uMax; varying vec2 vUv;
+    void main() {
+      vec4 c = texture2D(tDiffuse, vUv);
+      // (x != x) is true only for NaN; an infinite value fails the < test
+      bool bad = c.r != c.r || c.g != c.g || c.b != c.b || c.a != c.a || !(abs(c.r) < 1e30) || !(abs(c.g) < 1e30) || !(abs(c.b) < 1e30);
+      gl_FragColor = bad ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(clamp(c.rgb, 0.0, uMax), clamp(c.a, 0.0, 1.0));
+    }`,
+};
+
 export function createPost(view, quality) {
   if (quality === 'low') return null;
   const { renderer, scene, camera } = view;
@@ -95,6 +116,7 @@ export function createPost(view, quality) {
   const target = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: high ? 4 : 0 });
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
+  if (high) composer.addPass(new ShaderPass(SafeShader));   // also before the shade and light-ray passes, which sample and blur too
   let gtao = null;
   if (high) {
     gtao = new GTAOPass(scene, camera, w, h);
@@ -105,6 +127,8 @@ export function createPost(view, quality) {
   let rays = high ? new ShaderPass(RaysShader) : null;
   if (rays) composer.addPass(rays);
   let depth = null;
+  const safe = new ShaderPass(SafeShader);   // NaN / infinite pixels out before anything blurs them (reports #159/#160)
+  composer.addPass(safe);
   const bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), BLOOM.strength, BLOOM.radius, BLOOM.threshold);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
@@ -137,7 +161,7 @@ export function createPost(view, quality) {
         else { gtao.enabled = fx.contact > 0; gtao.blendIntensity = 0.35 * Math.min(1.25, fx.contact * 1.15); }
       }
       // light shafts: High has them faint (RAYS.strength); a preset sets 0..1 of a slightly stronger most (still faint: rule 75)
-      if (fx.rays != null && fx.rays > 0 && !rays) { rays = new ShaderPass(RaysShader); composer.insertPass(rays, before(depth || bloom)); built = true; }
+      if (fx.rays != null && fx.rays > 0 && !rays) { rays = new ShaderPass(RaysShader); composer.insertPass(rays, before(depth || safe)); built = true; }
       if (rays) { const k = fx.rays == null ? (high ? 0.8 : 0) : fx.rays; rays.enabled = k > 0; rays.uniforms.uStrength.value = fx.rays == null ? RAYS.strength : RAYS.strength * 1.25 * k; }
       // distance blur: needs the scene's depth, so the scene target gains a depth texture the first time
       if (fx.depth > 0 && !depth) {
@@ -146,7 +170,7 @@ export function createPost(view, quality) {
         composer.passes[0].dispose?.(); composer.passes[0] = sceneDepth;
         depth = new ShaderPass(DepthBlurShader);
         depth.uniforms.tDepth.value = sceneDepth.depthTexture;
-        composer.insertPass(depth, before(bloom)); built = true;
+        composer.insertPass(depth, before(safe)); built = true;
         post.setSize(view.size.w, view.size.h);
       }
       if (depth) { depth.enabled = fx.depth > 0; depth.uniforms.uStrength.value = fx.depth || 0; }

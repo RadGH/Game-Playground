@@ -32,7 +32,8 @@ export function screenTextProblems(opts = {}) {
     // the text node's OWN words (a wrapper's innerText repeats its child's, so comparing elements flags every wrapper)
     const t = n.textContent.replace(/\s+/g, ' ').trim();
     if (t.split(' ').length < 5 || t.length < 24 || allow.has(t)) continue;
-    const el = n.parentElement; if (!el || el.closest('script,style,noscript,textarea,input,[data-lint-skip]') || !visible(el)) continue;
+    // [data-names-ok]: labels floating over a map name the places a list beside it also names (a name, not a message)
+    const el = n.parentElement; if (!el || el.closest('script,style,noscript,textarea,input,[data-lint-skip],[data-names-ok]') || !visible(el)) continue;
     if (!said.has(t)) said.set(t, new Set());
     said.get(t).add(el);
   }

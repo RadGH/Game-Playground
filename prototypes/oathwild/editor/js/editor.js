@@ -532,7 +532,7 @@ function renderPanel() {
     if (dr) {
       const b = S.bridges.find(q => q.id === dr.id);
       const num = (k, label, step, tip) => `<div class="ed-row" data-tip="${esc(tip)}"><span>${label}</span><button class="ow-btn ow-small" data-act="bridge-step" data-key="${k}" data-step="-${step}" aria-label="${label} down">−</button><input type="number" step="${step}" data-draft="${k}" value="${dr[k]}"><button class="ow-btn ow-small" data-act="bridge-step" data-key="${k}" data-step="${step}" aria-label="${label} up">+</button></div>`;
-      h += `<h3>${esc(b?.name || nice(dr.id))}</h3>`;
+      h += `<h3 data-names-ok>${esc(b?.name || nice(dr.id))}</h3>`;
       h += num('deck', 'Deck height (m)', 0.1, `The walked height of the deck. Water is at ${b?.surface?.toFixed(2)} m.`);
       h += num('width', 'Width (m)', 0.5, 'Across the deck, rail to rail');
       h += num('ramp', 'Level run (m)', 0.5, 'Metres of road held level with the deck past each end before it slopes away');
@@ -544,7 +544,7 @@ function renderPanel() {
   } else if (ed.tool === 'lines') {
     const L = S.lines || { roads: [], rivers: [] };
     h += seg('lineMode', o.lineMode || 'move', [['move', 'Move points', 'Drag a point'], ['add', 'Add point', 'Click near the line'], ['remove', 'Remove point', 'Click a point']]);
-    if (ed.draft?.points) h += `<h3>${esc(ed.draft.name || nice(ed.draft.id))} · ${ed.draft.points.length} points</h3><p class="ed-help">The road is graded and cut into the ground from these points (and every crossing worked out again) when you let go.</p>`;
+    if (ed.draft?.points) h += `<h3 data-names-ok>${esc(ed.draft.name || nice(ed.draft.id))} · ${ed.draft.points.length} points</h3><p class="ed-help">The road is graded and cut into the ground from these points (and every crossing worked out again) when you let go.</p>`;
     h += `<details open><summary>Roads</summary><div class="ed-list">${L.roads.map(r => `<button class="ed-item${ed.draft?.id === r.id ? ' on' : ''}" data-act="line" data-line="roads" data-id="${r.id}"><b>${esc(r.name || nice(r.id))}</b><span>${r.points.length} points${r.town ? ' · town street' : ''}</span></button>`).join('')}</div></details>`;
     h += `<details><summary>Rivers</summary><div class="ed-list">${L.rivers.map(r => `<button class="ed-item${ed.draft?.id === r.id ? ' on' : ''}" data-act="line" data-line="rivers" data-id="${r.id}"><b>${esc(r.name || nice(r.id))}</b><span>${r.points.length} points</span></button>`).join('')}</div></details>`;
   } else if (ed.tool === 'ground') {
@@ -564,7 +564,7 @@ function renderPanel() {
     if (z) {
       const D = ZONE_KINDS[z.kind] || {};
       const zr = (label, k, min, max, step, tip) => range(label, k, z[k] ?? D[k] ?? 0, min, max, step, 'data-zone', tip);
-      h += `<h3>${esc(z.name || ZONE_KINDS[z.kind]?.name || z.kind)}</h3>`;
+      h += `<h3 data-names-ok>${esc(z.name || ZONE_KINDS[z.kind]?.name || z.kind)}</h3>`;
       h += `<label class="ed-row"><span>Kind</span><select data-zone="kind">${Object.entries(ZONE_KINDS).map(([k, q]) => `<option value="${k}"${k === z.kind ? ' selected' : ''}>${q.name}</option>`).join('')}</select></label>`;
       h += zr('Size (m)', 'r', 2, 300, 1) + zr('Soft edge (m)', 'soft', 0, 150, 1, 'How far it fades in as you walk in') + zr('Amount', 'amount', 0, 3, 0.05, 'More or fewer particles');
       h += `<h3>Colour of the air inside</h3>${range('Mist (0–100)', 'mist', Math.round((z.mist ?? D.mist ?? 0) * 10000), 0, 100, 1, 'data-zone', 'Extra low mist inside the zone')}${zr('Colour (saturation)', 'saturation', -0.4, 0.4, 0.01)}${zr('Contrast', 'contrast', -0.3, 0.3, 0.01)}${zr('Brightness', 'exposure', -0.3, 0.3, 0.01)}${zr('Glow (bloom)', 'bloom', -0.2, 0.4, 0.01)}<label class="ed-row"><span>Tint</span><input type="color" data-zone="tint" value="${z.tint || D.tint || '#ffffff'}"></label>${zr('Tint strength', 'tintAmount', 0, 0.5, 0.01)}`;

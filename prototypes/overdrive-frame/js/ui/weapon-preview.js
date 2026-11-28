@@ -33,10 +33,13 @@ export function openWeaponPreview(screens, item) {
     <header><div><small style="color:${r?.colour || '#c9ced6'}">${esc(r?.label || '')} weapon</small><h2>${esc(part.name)}</h2></div><button type="button" class="of-btn of-small" data-a="close">Close</button></header>
     <div class="of-wpreview-stage"><canvas aria-label="${esc(part.name)} firing at a swarm pack on the test range"></canvas><i class="of-wpreview-bar"></i></div>
     <p class="of-dim">On your frame, at a swarm pack with troopers behind. Plays on a loop.</p></div>`;
+  // the sheet under it (the dealer, the workshop, the assembly bay) is hidden from screen readers and can't take focus
+  const under = [...document.querySelectorAll('.of-pause')].filter(x => !x.inert);
+  for (const u of under) { u.inert = true; u.setAttribute('aria-hidden', 'true'); }
   document.body.append(el); screens.pad.pushLayer(el);
   const cv = el.querySelector('canvas'), bar = el.querySelector('.of-wpreview-bar');
   const run = new PreviewRun(g, item, part, cv);
-  const close = () => { run.stop(); el.remove(); screens.pad.popLayer(); sound('ui.close', { global: true, gain: 0.4 }); };
+  const close = () => { run.stop(); el.remove(); screens.pad.popLayer(); for (const u of under) { u.inert = false; u.removeAttribute('aria-hidden'); } sound('ui.close', { global: true, gain: 0.4 }); };
   el.querySelector('[data-a="close"]').addEventListener('click', close);
   el.addEventListener('click', e => { if (e.target === el) close(); });
   run.onLoop = k => { bar.style.transform = `scaleX(${k.toFixed(3)})`; };

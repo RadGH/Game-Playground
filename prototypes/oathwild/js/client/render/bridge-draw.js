@@ -13,7 +13,7 @@ import { bridgePlan } from '../../world/bridge-plan.js';
 import { loadHouseKit } from '../../../../../housekit/js/build.js';
 
 // plan materials → House Kit looks (atlas squares) + the base tint each is multiplied by
-const LOOK = { wood: ['timber', [0.92, 0.86, 0.8]], stone: ['stone', [0.78, 0.8, 0.84]], paving: ['cobbles', [0.84, 0.84, 0.84]] };   // stone a touch cooler than the houses' (river stone, not house stone)
+const LOOK = { wood: ['timber', [0.74, 0.7, 0.66]], stone: ['stone', [0.7, 0.74, 0.8]], paving: ['cobbles', [0.8, 0.8, 0.82]] };   // weathered: greyer wood and cooler stone than the houses' (a river bridge, not a painted house front)
 const hex = (rgb, t) => '#' + rgb.map(c => Math.round(Math.max(0, Math.min(1, c * (0.4 + 0.6 * t))) * 255).toString(16).padStart(2, '0')).join('');
 
 /** A bridge plan → House Kit parts in the bridge's own frame (x across, z along, y world height). */

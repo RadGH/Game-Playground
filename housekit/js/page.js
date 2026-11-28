@@ -170,7 +170,7 @@ function buildGallery() {
       houseInto(sink, h, { streetY: -0.12, yard: { d: 5, y: 0 } });
       label(`seed ${seed}`, new THREE.Vector3(at[0], h.storeys * 3 + 5.2, at[1]));
     }
-    label(kit.S.styles[style].label, new THREE.Vector3(x0 - 9, 1.5, row * gap), 'row');
+    label(kit.S.styles[style].label, new THREE.Vector3(x0 + gap, 0.3, row * gap - 6.2), 'row');   // in front of its three houses
   });
   const lrow = Math.ceil(styles.length / 2);
   Object.keys(kit.S.landmarks).filter(k => !k.startsWith('_')).forEach((k, i) => {
@@ -179,12 +179,13 @@ function buildGallery() {
     houseInto(sink, h, { streetY: -0.12, yard: { d: 5, y: 0 } });
     label(kit.S.landmarks[k].label, new THREE.Vector3(at[0], h.storeys * 3 + 6, at[1]));
   });
-  label('Landmarks', new THREE.Vector3(-9, 1.5, lrow * gap + 5), 'row');
+  label('Landmarks', new THREE.Vector3(gap * 2, 0.3, lrow * gap - 2.5), 'row');
   content.add(meshOf(sink));
   content.add(groundMesh(-18, -12, 2 * colW + 4, (lrow + 1) * gap + 10, () => -0.03, 4));
   const cx = colW - 6, cz = lrow * gap / 2 + 4;
-  frame(60, new THREE.Vector3(cx, 0, cz), true);
-  controls.target.set(cx, 2, cz); camera.position.set(cx - 8, 58, cz - 62); controls.update();
+  frame(70, new THREE.Vector3(cx, 0, cz), true);
+  controls.target.set(cx, 0, cz + 4); camera.position.set(cx - 10, 78, cz - 88); controls.update();
+  phoneBack();
 }
 
 /** A short street on a slope, the way a town strings houses: terraces with alleys, yards and fences behind, lamps. */
@@ -243,6 +244,8 @@ function water(x0, z0, x1, z1, y) {
   const m = new THREE.Mesh(g, waterMat); m.receiveShadow = true; return m;
 }
 const r2 = v => Math.round(v * 100) / 100;
+/** a phone-shaped view (about square) sees less across than a desktop one: step the camera back from its target */
+function phoneBack() { if (stage.clientWidth / Math.max(1, stage.clientHeight) < 1.3) { camera.position.sub(controls.target).multiplyScalar(1.6).add(controls.target); controls.update(); } }
 let lastDesc = null;
 function showDesc(desc, note) { lastDesc = desc; $('desc-json').textContent = JSON.stringify(desc, null, 1).replace(/\[\s+([-\d.]+),\s+([-\d.]+)\s+\]/g, '[$1, $2]') + (note ? '\n\n// ' + note : ''); $('desc-done').textContent = ''; }
 function statRows(box, rows) { box.replaceChildren(...rows.flatMap(([a, b]) => [el('dt', { text: a }), el('dd', { text: b })])); }
@@ -267,6 +270,7 @@ function buildVillage() {
   statRows($('vstats'), [['Culture', c.label], ['Houses', fmt(res.stats.houses)], ['Collision boxes', fmt(res.stats.boxes)], ['Meshes (draw calls)', fmt(res.stats.drawCalls)], ['Triangles', fmt(res.stats.triangles)]]);
   frame(48, new THREE.Vector3(8, 2, 0), true);
   controls.target.set(8, 1, 2); camera.position.set(-6, 40, -58); controls.update();
+  phoneBack();
 }
 
 /** One bridge over a river channel. */
@@ -283,6 +287,7 @@ function buildBridge() {
   statRows($('bstats'), [['Deck length', fmt(res.bridges[0].length) + ' m'], ['Collision boxes', fmt(res.stats.boxes)], ['Parts', fmt(res.stats.parts)], ['Triangles', fmt(res.stats.triangles)]]);
   frame(Math.max(12, half + 6), new THREE.Vector3(0, -1, 0), true);
   controls.target.set(0, -1, 0); camera.position.set(-half * 0.7, 3, -half - 9); controls.update();
+  phoneBack();
 }
 
 /** Every piece the kit has, one by one, labelled (laid out on shelves, each piece as wide as it needs). */

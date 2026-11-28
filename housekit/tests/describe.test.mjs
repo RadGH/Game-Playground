@@ -4,7 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { describeHouse, describeFence, describeProp, describeTerraceWall, houseFromKnobs, houseLook } from '../js/describe.js';
+import { describeHouse, describeFence, describeProp, describeTerraceWall, describeBridge, houseFromKnobs, houseLook, propKinds } from '../js/describe.js';
+import { describeLayout } from '../js/layout.js';
 
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const STYLES = J('../data/styles.json'), ATLAS = J('../data/atlas.json');
@@ -13,7 +14,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 /** A wide sample: every style × seeds × qualities × shop/jetty, every landmark, every decoration switched on, yards and props. */
 function sample(S) {
   const out = [];
-  const allOn = Object.fromEntries(Object.keys(S.styles.timber.deco).map(k => [k, true]));
+  const allOn = Object.fromEntries(Object.keys(S.styles.fisher.deco).map(k => [k, k !== 'hipRoof']));
   const ctx = (q, force) => ({ quality: q, streetY: -1.1, yard: { d: 5, y: -0.6 }, force });
   for (const style of Object.keys(S.styles)) for (const seed of [3, 11, 4127]) for (const q of ['low', 'medium', 'high']) {
     for (const roof of [0, 1, 2, 3]) {
@@ -25,15 +26,32 @@ function sample(S) {
     const shopless = houseFromKnobs({ style, wc: 3, dc: 3, storeys: 2, seed: seed + 1, jetty: false, slope: 0.1 }, S);
     out.push(describeHouse(shopless, S, ctx(q, allOn)));
   }
+  for (const style of Object.keys(S.styles)) for (const [wc, dc] of [[4, 2], [2, 2], [2, 3]]) {
+    // flat ground (door pots stand at street level), a hipped roof, a culture's colours
+    const flat = houseFromKnobs({ style, wc, dc, storeys: 2, seed: 9 + wc, slope: 0 }, S);
+    out.push(describeHouse(flat, S, { streetY: flat.floorY - 0.12, yard: { d: 5, y: 0 }, force: { ...allOn, hipRoof: true } }));
+    out.push(describeHouse({ ...flat, culture: Object.keys(S.cultures).filter(k => !k.startsWith('_'))[wc % 4] }, S, { streetY: flat.floorY - 0.12 }));
+  }
   for (const trade of Object.keys(S.trades)) if (!trade.startsWith('_')) out.push(describeHouse(houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 5, trade }, S), S, ctx('medium')));
   for (const kind of Object.keys(S.landmarks)) if (!kind.startsWith('_')) for (const seed of [1, 2]) out.push(describeHouse(houseFromKnobs({ kind, seed }, S), S, ctx('medium')));
   const g = { groundAt: () => 0 };
   for (const kind of ['wood', 'hedge', 'stone']) out.push(describeFence({ a: [0, 0], b: [0, 7], kind }, S, g));
-  for (const kind of Object.keys(S.props).filter(k => !k.startsWith('_')).concat(['garden', 'washing', 'coop', 'woodpile'])) out.push(describeProp({ kind, at: [1, 2], facing: 0.3, y: 0, colour: kind === 'stall' ? 'red' : undefined }, S));
+  for (const kind of propKinds(S)) out.push(describeProp({ kind, at: [1, 2], facing: 0.3, y: 0, colour: kind === 'stall' ? 'red' : undefined }, S));
   out.push(describeProp({ kind: 'stall', at: [1, 2], facing: 0.3, y: 0, colour: 'green' }, S));
   out.push(describeTerraceWall({ a: [0, 0], b: [5, 1], y0: 0, y1: 1.5 }, S));
   return JSON.stringify(out);
 }
+/** Villages (js/layout.js): every culture's street with yards and props, both bridge kinds — the knobs only they read. */
+function layoutSample(S) {
+  const out = [], g = (x, z) => x * 0.03 + Math.abs(z) * 0.05;
+  for (const culture of Object.keys(S.cultures).filter(k => !k.startsWith('_'))) for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const L = describeLayout({ seed, culture, quality: 'low', streets: [{ from: [-30, 0], to: [30, 0] }], props: seed === 1 ? propKinds(S).map((kind, i) => ({ kind, at: [i * 4, 40] })) : [] }, S, { groundAt: g });
+    out.push(L.houses.map(h => [h.house, h.look]), L.world.filter(p => p.tag === 'lane' || p.tag === 'fence' || p.s === 'kit' || p.tag === 'lantern').map(p => [p.tag, p.p, p.top]), L.boxes);
+  }
+  for (const kind of ['wood', 'stone']) for (const arch of [0, 0.9]) out.push(describeBridge({ a: [0, 0], b: [16, 5], y: 1, kind, arch }, S), describeBridge({ a: [0, 0], b: [9, 0], y: 0.5, kind }, S));
+  return JSON.stringify(out);
+}
+const LAYOUT_ONLY = new Set(['cultures', 'colliders', 'bridges']);
 
 test('same input, same house — and the seed changes it', () => {
   const h = houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 77, shop: true }, STYLES);
@@ -43,7 +61,7 @@ test('same input, same house — and the seed changes it', () => {
 });
 
 test('every knob in styles.json has a reader (rule 32: each moved to an odd value changes the houses)', () => {
-  const base = sample(STYLES), dead = [];
+  const base = sample(STYLES), baseL = layoutSample(STYLES), dead = [];
   const walk = (o, path) => {
     for (const [k, v] of Object.entries(o)) {
       if (k.startsWith('_') || k === 'label' || (path.length === 0 && k === 'looks')) continue;   // notes, page names; looks are read by js/build.js
@@ -51,7 +69,8 @@ test('every knob in styles.json has a reader (rule 32: each moved to an odd valu
       if (v && typeof v === 'object') { walk(v, p); continue; }
       const S = clone(STYLES); let t = S; for (const q of p.slice(0, -1)) t = t[q];
       const key = p[p.length - 1];
-      if (typeof v === 'number') t[key] = p.includes('deco') ? (v >= 0.5 ? 0.05 : v + 0.5) : v === 0 ? 0.37 : v * 1.37 + 0.11;
+      const weight = p[0] === 'cultures' && ['styles', 'roofs', 'fences', 'yard', 'street'].includes(p[2]);   // a weight: drop that option
+      if (typeof v === 'number') t[key] = weight ? 0 : p.includes('deco') ? (v >= 0.5 ? 0.05 : v + 0.5) : v === 0 ? 0.37 : v * 1.37 + 0.11;
       else if (typeof v === 'boolean') t[key] = !v;
       else if (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) t[key] = v === '#123456' ? '#654321' : '#123456';
       else if (typeof v === 'string') {
@@ -62,7 +81,7 @@ test('every knob in styles.json has a reader (rule 32: each moved to an odd valu
         else if (p[0] === 'props' || p[0] === 'families' || p[0] === 'lowSwap' || p[0] === 'styles') t[key] = 'wall-half';
         else t[key] = v + 'x';
       } else continue;
-      try { if (sample(S) === base) dead.push(p.join('.')); } catch { /* a broken name changes the output too */ }
+      try { if (LAYOUT_ONLY.has(p[0]) ? layoutSample(S) === baseL : sample(S) === base) dead.push(p.join('.')); } catch { /* a broken name changes the output too */ }
     }
   };
   walk(STYLES, []);
@@ -127,4 +146,18 @@ test('a shop sign shows its trade; shutters take the house colour', () => {
   const a = describeHouse(houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 1 }, S), S, { force: { shutters: true } });
   const shutter = a.parts.find(p => p.s === 'kit' && p.cells?.trim)?.cells.trim;
   assert.deepEqual(shutter, ['paint', a.look.shutter]);
+});
+
+test('round 2 (2026-11-28): the new roofs and decorations are all drawn when switched on', () => {
+  const S = STYLES, tags = new Set();
+  const on = hip => Object.fromEntries(Object.keys(S.styles.fisher.deco).map(k => [k, k === 'hipRoof' ? hip : true]));
+  for (const style of Object.keys(S.styles)) for (const hip of [false, true]) {
+    const h = houseFromKnobs({ style, wc: 3, dc: 2, storeys: 2, seed: 21, slope: 0 }, S);
+    for (const p of describeHouse(h, S, { streetY: h.floorY - 0.12, yard: { d: 5, y: 0 }, force: on(hip) }).parts) tags.add(p.tag);
+  }
+  for (const want of ['bargeboard', 'gablet window', 'hip', 'weather vane', 'lintel', 'door pot', 'net', 'net float', 'oar']) assert.ok(tags.has(want), `"${want}" is drawn`);
+  // the stone & timber style really is stone below and plaster panels above
+  const st = describeHouse(houseFromKnobs({ style: 'stonetimber', wc: 3, dc: 2, storeys: 2, seed: 3 }, S), S, {});
+  const looks = k => new Set(st.parts.filter(p => p.s === 'kit' && Math.abs(p.p[1] - (st.parts.find(q => q.s === 'kit').p[1] + k * S.cell)) < 0.01).map(p => p.cells['3,2'][0]));
+  assert.deepEqual([...looks(0)], ['stone']); assert.deepEqual([...looks(1)], ['plaster']);
 });

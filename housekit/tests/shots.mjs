@@ -16,7 +16,7 @@ for (const [dev, w, h] of sizes) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text().slice(0, 200)); });
-  for (const mode of ['one', 'gallery', 'street', 'pieces']) {
+  for (const mode of ['one', 'gallery', 'street', 'village', 'bridge', 'pieces']) {
     if (only && !only.includes(mode)) continue;
     await page.goto(`${base}/housekit/?mode=${mode}${extra ? '&' + extra : ''}`);
     await page.waitForFunction(() => window.__hk?.ready, null, { timeout: 180000 });

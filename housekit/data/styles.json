@@ -35,10 +35,10 @@
   },
   "lowSwap": { "wall-window-shutters": "wall-window-small", "wall-wood-window-shutters": "wall-wood-window-small", "wall-window-round": "wall-window-small", "wall-window-glass": "wall-window-small" },
   "windowGlass": {
-    "_doc": "the opening of each window piece in the piece's own units (z across, y up; 1 = one cell), glazed with leaded glass just inside the wall",
+    "_doc": "the opening of each window piece in the piece's own units (z across, y up; 1 = one cell), glazed with leaded glass just inside the wall; an optional 4th number = how far inside (m, default 0.08)",
     "wall-window-shutters": [0.15, 0.31, 0.69], "wall-window-glass": [0.1, 0.31, 0.69], "wall-window-small": [0.06, 0.31, 0.69],
-    "wall-window-stone": [0.06, 0.31, 0.69], "wall-window-round": [0.06, 0.31, 0.69], "wall-wood-window-small": [0.08, 0.31, 0.69],
-    "wall-wood-window-shutters": [0.15, 0.31, 0.69]
+    "wall-window-stone": [0.06, 0.31, 0.69], "wall-window-round": [0.06, 0.31, 0.69], "wall-wood-window-small": [0.08, 0.31, 0.69, 0.1],
+    "wall-wood-window-shutters": [0.15, 0.31, 0.69, 0.1]
   },
   "styles": {
     "timber": {
@@ -49,27 +49,27 @@
       "shutters": ["#4f7a4c", "#3f5f86", "#8a3c30", "#a07a3a", "#5a7a7a"],
       "base": "fieldstone", "baseTint": "#cfc6b8", "baseCourse": 0.55,
       "roofs": ["clay", "slate", "shingles", "thatch"],
-      "deco": { "windowBox": 0.45, "shutters": 1, "corners": 1, "floorBeams": 1, "gableBraces": 1, "ivy": 0, "doorLantern": 0.6, "rainBarrel": 0.55, "woodpile": 0.45, "dormer": 0.5, "balcony": 0.3, "porch": 0.25, "canopy": 0.55, "finials": 0.7, "chimneyPots": 0.8, "doorFrame": 0.4 }
+      "deco": { "windowBox": 0.45, "shutters": 1, "corners": 1, "floorBeams": 1, "gableBraces": 1, "ivy": 0, "doorLantern": 0.6, "rainBarrel": 0.55, "woodpile": 0.45, "dormer": 0.5, "balcony": 0.3, "porch": 0.25, "canopy": 0.55, "finials": 0.7, "chimneyPots": 0.8, "doorFrame": 0.4, "bargeboards": 0.6, "hipRoof": 0.1, "gablet": 0.3, "vane": 0.12, "doorPots": 0.35, "lintels": 0 }
     },
     "stone": {
-      "label": "Stone", "family": "stone",
+      "label": "Stone", "family": "stone", "lintel": ["stone", "#ebe3d6"],
       "wall": "stone", "frame": "stone", "frameTint": "#b8afa3", "quoin": "stone", "quoinTint": "#ddd4c6", "gable": "stone", "gableBeams": false,
       "plasters": ["#e8e2d6", "#d8cbb4", "#cfd3d6", "#e0d0bc"],
       "doorTints": ["#7a4a2e", "#4f5f3a", "#5a4060", "#6a3a2a"],
       "shutters": ["#3f5f86", "#4f7a4c", "#7a3a30", "#6a6a3a"],
       "base": "fieldstone", "baseTint": "#a9a196", "baseCourse": 0.7,
       "roofs": ["slate", "slate", "shingles", "clay"],
-      "deco": { "windowBox": 0.35, "shutters": 1, "corners": 0.5, "floorBeams": 0, "gableBraces": 0, "ivy": 0.65, "doorLantern": 0.7, "rainBarrel": 0.5, "woodpile": 0.5, "dormer": 0.45, "balcony": 0.15, "porch": 0.1, "canopy": 0.35, "finials": 0.8, "chimneyPots": 0.9, "doorFrame": 0.9 }
+      "deco": { "windowBox": 0.35, "shutters": 1, "corners": 0.5, "floorBeams": 0, "gableBraces": 0, "ivy": 0.65, "doorLantern": 0.7, "rainBarrel": 0.5, "woodpile": 0.5, "dormer": 0.45, "balcony": 0.15, "porch": 0.1, "canopy": 0.35, "finials": 0.8, "chimneyPots": 0.9, "doorFrame": 0.9, "bargeboards": 0.2, "hipRoof": 0.3, "gablet": 0.2, "vane": 0.2, "doorPots": 0.4, "lintels": 0.8 }
     },
     "plaster": {
-      "label": "Plastered", "family": "plaster",
+      "label": "Plastered", "family": "plaster", "lintel": ["stone", "#ddd4c4"],
       "wall": "plaster", "frame": "timber", "frameTint": "#f2e2cc", "quoin": "stone", "quoinTint": "#d2c9ba", "gable": "plaster", "gableBeams": false,
       "plasters": ["#f4ecda", "#e9c58a", "#f0d2c4", "#d2dbd6"],
       "doorTints": ["#3f5f86", "#8a4a32", "#5d6b3c", "#7a5232"],
       "shutters": ["#3f6f9a", "#5a8a52", "#9a4a3a", "#c09a4a", "#6a5a8a"],
       "base": "stone", "baseTint": "#d8d0c2", "baseCourse": 0.45,
       "roofs": ["clay", "slate", "shingles", "thatch"],
-      "deco": { "windowBox": 0.6, "shutters": 1, "corners": 0, "floorBeams": 0.5, "gableBraces": 0, "ivy": 0.15, "doorLantern": 0.5, "rainBarrel": 0.5, "woodpile": 0.35, "dormer": 0.4, "balcony": 0.4, "porch": 0.3, "canopy": 0.6, "finials": 0.5, "chimneyPots": 0.8, "doorFrame": 0.7 }
+      "deco": { "windowBox": 0.6, "shutters": 1, "corners": 0, "floorBeams": 0.5, "gableBraces": 0, "ivy": 0.15, "doorLantern": 0.5, "rainBarrel": 0.5, "woodpile": 0.35, "dormer": 0.4, "balcony": 0.4, "porch": 0.3, "canopy": 0.6, "finials": 0.5, "chimneyPots": 0.8, "doorFrame": 0.7, "bargeboards": 0.4, "hipRoof": 0.25, "gablet": 0.3, "vane": 0.15, "doorPots": 0.5, "lintels": 0.6 }
     },
     "wood": {
       "label": "Wooden cabin", "family": "wood",
@@ -79,17 +79,43 @@
       "shutters": ["#4f7a4c", "#8a3c30", "#3f5f86", "#a07a3a"],
       "base": "fieldstone", "baseTint": "#b8b0a2", "baseCourse": 0.5,
       "roofs": ["shingles", "thatch", "shingles", "slate"],
-      "deco": { "windowBox": 0.3, "shutters": 1, "corners": 1, "floorBeams": 1, "gableBraces": 1, "ivy": 0.1, "doorLantern": 0.4, "rainBarrel": 0.6, "woodpile": 0.8, "dormer": 0.25, "balcony": 0.2, "porch": 0.5, "canopy": 0.4, "finials": 0.4, "chimneyPots": 0.6, "doorFrame": 0.2 }
+      "deco": { "windowBox": 0.3, "shutters": 1, "corners": 1, "floorBeams": 1, "gableBraces": 1, "ivy": 0.1, "doorLantern": 0.4, "rainBarrel": 0.6, "woodpile": 0.8, "dormer": 0.25, "balcony": 0.2, "porch": 0.5, "canopy": 0.4, "finials": 0.4, "chimneyPots": 0.6, "doorFrame": 0.2, "bargeboards": 0.7, "hipRoof": 0.05, "gablet": 0.2, "vane": 0.1, "doorPots": 0.2, "lintels": 0 }
+    },
+    "stonetimber": {
+      "label": "Stone & timber", "family": "stone", "upper": "timber", "_upper": "storeys above the ground floor are built in this style (its wall pieces, plaster panels, corner posts, gables)",
+      "wall": "stone", "groundTint": "#e2dacd", "frame": "stone", "frameTint": "#b8afa3", "quoin": "stone", "quoinTint": "#ddd4c6", "gable": "stone", "gableBeams": false,
+      "plasters": ["#f2e6c9", "#efd9cc", "#e9d3a6", "#dcd8cc"],
+      "doorTints": ["#7a4a2e", "#4f5f3a", "#3f5f86", "#6a3a2a"],
+      "shutters": ["#4f7a4c", "#3f5f86", "#8a3c30", "#a07a3a"],
+      "base": "fieldstone", "baseTint": "#a9a196", "baseCourse": 0.6, "lintel": ["stone", "#e6ddd0"],
+      "roofs": ["slate", "clay", "shingles", "thatch"],
+      "deco": { "windowBox": 0.4, "shutters": 1, "corners": 1, "floorBeams": 1, "gableBraces": 1, "ivy": 0.35, "doorLantern": 0.7, "rainBarrel": 0.5, "woodpile": 0.4, "dormer": 0.35, "balcony": 0.25, "porch": 0.1, "canopy": 0.5, "finials": 0.7, "chimneyPots": 0.85, "doorFrame": 0.8, "bargeboards": 0.6, "hipRoof": 0.15, "gablet": 0.35, "vane": 0.2, "doorPots": 0.4, "lintels": 0.85 }
+    },
+    "fisher": {
+      "label": "Fisher's cottage", "family": "wood",
+      "wall": "paint", "frame": "timber", "frameTint": "#e8dcc8", "quoin": "timber", "quoinTint": "#e0d0b8", "gable": "paint", "gableBeams": false,
+      "plasters": ["#a8bccb", "#ecebe4", "#d09484", "#a9c7b8"],
+      "doorTints": ["#3f5f86", "#7a3a30", "#2f5a5a", "#5a4a3a"],
+      "shutters": ["#3f5f86", "#e8e4dc", "#2f6a6a", "#a04a3a"],
+      "base": "fieldstone", "baseTint": "#b8b4aa", "baseCourse": 0.45,
+      "roofs": ["thatch", "shingles", "thatch", "slate"],
+      "deco": { "windowBox": 0.15, "shutters": 1, "corners": 1, "floorBeams": 0.5, "gableBraces": 0, "ivy": 0, "doorLantern": 0.5, "rainBarrel": 0.6, "woodpile": 0.4, "dormer": 0.1, "balcony": 0, "porch": 0.2, "canopy": 0.3, "finials": 0.2, "chimneyPots": 0.5, "doorFrame": 0.3, "bargeboards": 0.8, "hipRoof": 0.1, "gablet": 0.15, "vane": 0.35, "doorPots": 0.25, "lintels": 0, "nets": 0.7, "oars": 0.5 }
     }
   },
   "roofs": {
-    "_doc": "Roof kinds. A plan house's `roof` number 0..3 picks from its style's `roofs` list. thick = slab thickness, eave = how far past the walls the eaves reach, gableOver = past the gable ends, pitch = rise / half span (min, max, by seed), ridge = what caps the ridge.",
-    "clay": { "label": "Clay tiles", "look": "clay", "tint": "#ecd4c4", "edge": ["timber", "#e4cdb4"], "under": "planks", "thick": 0.22, "eave": 0.45, "gableOver": 0.35, "pitch": [0.78, 1.02], "ridge": "roll", "ridgeLook": "clay", "ridgeTint": "#d9a088", "finial": true },
-    "slate": { "label": "Slate", "look": "slate", "tint": "#ffffff", "edge": ["timber", "#e4cdb4"], "under": "planks", "thick": 0.2, "eave": 0.4, "gableOver": 0.3, "pitch": [0.9, 1.15], "ridge": "roll", "ridgeLook": "slate", "ridgeTint": "#9aa2ae", "finial": true },
-    "shingles": { "label": "Wood shingles", "look": "shingles", "tint": "#ffffff", "edge": ["timber", "#e4cdb4"], "under": "planks", "thick": 0.22, "eave": 0.45, "gableOver": 0.35, "pitch": [0.8, 1.05], "ridge": "board", "ridgeLook": "timber", "ridgeTint": "#e0c8b0", "finial": false },
+    "_doc": "Roof kinds. A plan house's `roof` number 0..3 picks from its style's `roofs` list (or its culture's weights). barge = the bargeboards along the gable edges (look, w thick, h deep, lift = how far its top stands above the roof's top; tint = the style's wood) — thatch has none. thick = slab thickness, eave = how far past the walls the eaves reach, gableOver = past the gable ends, pitch = rise / half span (min, max, by seed), ridge = what caps the ridge.",
+    "clay": { "barge": { "look": "timber", "w": 0.1, "h": 0.36, "lift": 0.06 }, "label": "Clay tiles", "look": "clay", "tint": "#ecd4c4", "edge": ["timber", "#e4cdb4"], "under": "planks", "thick": 0.22, "eave": 0.45, "gableOver": 0.35, "pitch": [0.78, 1.02], "ridge": "roll", "ridgeLook": "clay", "ridgeTint": "#d9a088", "finial": true },
+    "slate": { "barge": { "look": "timber", "w": 0.1, "h": 0.36, "lift": 0.06 }, "label": "Slate", "look": "slate", "tint": "#ffffff", "edge": ["timber", "#e4cdb4"], "under": "planks", "thick": 0.2, "eave": 0.4, "gableOver": 0.3, "pitch": [0.9, 1.15], "ridge": "roll", "ridgeLook": "slate", "ridgeTint": "#9aa2ae", "finial": true },
+    "shingles": { "barge": { "look": "timber", "w": 0.1, "h": 0.36, "lift": 0.06 }, "label": "Wood shingles", "look": "shingles", "tint": "#ffffff", "edge": ["timber", "#e4cdb4"], "under": "planks", "thick": 0.22, "eave": 0.45, "gableOver": 0.35, "pitch": [0.8, 1.05], "ridge": "board", "ridgeLook": "timber", "ridgeTint": "#e0c8b0", "finial": false },
     "thatch": { "label": "Thatch", "look": "thatch", "tint": "#ffffff", "edge": ["thatch", "#e8d8b8"], "under": "thatch", "thick": 0.5, "eave": 0.65, "gableOver": 0.45, "pitch": [0.95, 1.2], "ridge": "thick", "ridgeLook": "thatch", "ridgeTint": "#c9a865", "finial": false, "noDormers": false }
   },
   "jetty": { "depth": 0.5, "corbels": true },
+  "hip": { "_doc": "hipped roofs (deco hipRoof): pitch = a share of the roof kind's pitch (hips read steep)", "pitch": 0.85 },
+  "gablet": { "_doc": "a little gable on the front eave over the door (deco gablet): w wide, at = how far out on the eave its face stands (share of the eave), pitch, minLen = shortest roof that gets one, win = attic window [w, h]", "w": 2.8, "at": 0.3, "pitch": 1.05, "minLen": 7.5, "win": [0.72, 0.62] },
+  "vane": { "_doc": "weather vane on a ridge end (deco vane)", "h": 0.95, "arm": 0.55, "len": 0.85 },
+  "lintel": { "_doc": "stone lintels over the window pieces listed (deco lintels; a style's `lintel` = [look, tint]): h tall, d deep, out = gap off the wall, over = past the opening each side, gap = above the opening, key = a keystone", "pieces": ["wall-window-glass", "wall-window-shutters", "wall-window-small"], "h": 0.22, "d": 0.12, "out": 0.01, "over": 0.17, "gap": 0.01, "key": true },
+  "doorPots": { "_doc": "clay pots with flowers either side of a door at street level (deco doorPots)", "side": 1.05, "out": 0.25, "r": 0.2, "h": 0.45, "tint": "#e8b090" },
+  "nets": { "_doc": "fishing nets: on a blank side wall (deco nets) and on net racks (prop netrack)", "w": 1.8, "h": 1.5, "y": 0.5, "cols": 7, "rows": 6, "tint": "#9a8a68" },
   "decoSizes": {
     "_doc": "sizes of the decorations, metres",
     "windowBox": { "w": 1.2, "h": 0.26, "d": 0.32, "drop": 0.12 },
@@ -134,6 +160,28 @@
     "workbench": ["survival", "workbench", 3.6], "bucket": ["survival", "bucket", 3], "tools": ["survival", "tool-shovel", 3.4]
   },
   "fences": { "stone": { "look": "fieldstone", "tint": "#d0c8bc", "h": 0.95, "w": 0.5, "cap": "stone", "capTint": "#a8a096" }, "wood": { "post": 0.14, "h": 1.05, "rails": 2 }, "hedge": { "h": 1.3, "w": 0.9, "tint": "#6f9a4a" } },
+  "bridges": {
+    "_doc": "describeBridge(): wood = planked deck on stringers, trestle bents down to the water, rails; stone = arched body (spans arches about `span` m wide, piers `pier` wide, abutments `abut`), parapets with a cap, newel posts with lanterns. depth = how far below the deck the base goes when the caller does not say; arch = default hump; crown = stone between the deck and an arch top.",
+    "wood": { "deck": ["timber", "#e8d0b0"], "top": ["planks", "#f0dcc4"], "beam": ["timber", "#dcc4a8"], "post": ["timber", "#d0b496"], "width": 3.2, "thick": 0.22, "stringer": 0.3, "spacing": 3.2, "rail": 1.0, "railEvery": 1.7, "arch": 0.25, "depth": 2.6 },
+    "stone": { "body": ["stone", "#dcd4c6"], "top": ["cobbles", "#d4ccc0"], "parapet": ["stone", "#d0c8ba"], "cap": ["stone", "#b8b0a2"], "width": 4.2, "pthick": 0.4, "rail": 0.85, "span": 8, "pier": 1.6, "abut": 1.2, "arch": 0.9, "crown": 0.6, "depth": 3.4, "lamps": true }
+  },
+  "colliders": { "_doc": "props that block walking: [wide, deep, tall] boxes for js/layout.js (the rest are walk-through clutter)", "well": [2.2, 2.2, 1.2], "haystack": [2.4, 2.4, 2.4], "boat": [3.4, 1.4, 1.3], "netrack": [2.8, 0.4, 2.2], "fishrack": [2.6, 1.3, 1.8], "fountain": [6, 6, 1.4], "stall": [3, 2, 2.4], "cart": [2.6, 1.6, 1.6], "coop": [1.4, 1.1, 1.2], "workbench": [2, 1, 1], "planter": [1.8, 0.7, 0.8], "lobsterpots": [1.4, 0.7, 1] },
+  "cultures": {
+    "_doc": "A village's palette, for js/layout.js streets and any house with `culture`: styles (weights), roofs per style (weights; else the style's own list), plasters / shutters (colours replacing the style's), deco (multiplies a decoration's chance), house sizes as [low, high] (wide / deep in 3 m cells, storeys), shop / jetty / chimney chances, fences / yard / street props (weights), lane = [look, tint] of the street, lamps = street lamp chance every 14 m, setback = metres between the lane's edge and a house front, alley = [low, high] gap between terraces.",
+    "timber-village": { "label": "Timber village", "styles": { "timber": 4, "wood": 3, "stonetimber": 1.5 }, "roofs": { "timber": { "thatch": 3, "shingles": 1, "clay": 1 }, "wood": { "thatch": 2, "shingles": 2 }, "stonetimber": { "thatch": 1, "slate": 1 } },
+      "deco": { "woodpile": 1.6, "windowBox": 1.3, "doorPots": 1.4 }, "wide": [2, 3], "deep": [2, 3], "storeys": [1, 2], "shop": 0.12, "jetty": 0.3, "chimney": 0.9,
+      "fences": { "wood": 3, "hedge": 3 }, "yard": { "garden": 3, "coop": 2, "haystack": 2, "woodpile": 2, "washing": 1 }, "street": { "well": 1, "cart": 1, "barrel": 2, "signpost": 1, "planter": 1 }, "lane": ["cobbles", "#c4ac90"], "lamps": 0.35, "setback": 1.4, "alley": [3, 6] },
+    "stone-town": { "label": "Stone town", "styles": { "stone": 4, "stonetimber": 3, "plaster": 2 }, "roofs": { "stone": { "slate": 4, "clay": 1 }, "stonetimber": { "slate": 3, "clay": 1 }, "plaster": { "slate": 2, "clay": 2 } },
+      "deco": { "ivy": 1.3, "hipRoof": 1.8, "lintels": 1.2, "vane": 1.5, "doorPots": 1.2 }, "wide": [2, 4], "deep": [2, 3], "storeys": [2, 3], "shop": 0.35, "jetty": 0.4, "chimney": 0.95,
+      "fences": { "stone": 4, "hedge": 1 }, "yard": { "garden": 2, "barrel": 2, "crate": 2, "washing": 1, "planter": 1 }, "street": { "well": 1, "planter": 2, "bench": 2, "signpost": 1, "barrel": 1 }, "lane": ["cobbles", "#d8d0c4"], "lamps": 0.9, "setback": 1.2, "alley": [2.5, 4] },
+    "fishing-hamlet": { "label": "Fishing hamlet", "styles": { "fisher": 5, "wood": 2, "plaster": 1 }, "roofs": { "fisher": { "thatch": 3, "shingles": 2 }, "wood": { "thatch": 1, "shingles": 2 }, "plaster": { "thatch": 2, "slate": 1 } },
+      "plasters": { "plaster": ["#f4f2ec", "#e8eef0", "#efe6d6", "#dfe8ea"] }, "shutters": ["#3f6f9a", "#2f6a6a", "#9a4a3a", "#e8e4dc"],
+      "deco": { "windowBox": 0.6, "nets": 1.2, "vane": 1.5 }, "wide": [2, 3], "deep": [2, 2], "storeys": [1, 2], "shop": 0.1, "jetty": 0, "chimney": 0.8,
+      "fences": { "wood": 3, "hedge": 1 }, "yard": { "netrack": 3, "fishrack": 2, "lobsterpots": 3, "boat": 2, "rope": 2 }, "street": { "lobsterpots": 2, "rope": 2, "barrel": 2, "crate": 1 }, "lane": ["planks", "#e0c8a8"], "lamps": 0.3, "setback": 1.6, "alley": [3.5, 7] },
+    "market-town": { "label": "Market town", "styles": { "timber": 3, "plaster": 3, "stonetimber": 2, "stone": 1 },
+      "deco": { "canopy": 1.3, "windowBox": 1.3, "balcony": 1.5, "gablet": 1.3 }, "wide": [2, 3], "deep": [2, 3], "storeys": [2, 3], "shop": 0.6, "jetty": 0.6, "chimney": 0.85,
+      "fences": { "wood": 2, "hedge": 1, "stone": 1 }, "yard": { "barrel": 2, "crate": 2, "sacks": 2, "garden": 1, "washing": 1 }, "street": { "stall": 3, "cart": 1, "barrel": 2, "bench": 1, "planter": 1 }, "lane": ["cobbles", "#d8d0c4"], "lamps": 0.85, "setback": 1.2, "alley": [2.5, 4.5] }
+  },
   "landmarks": {
     "_doc": "Landmark bases (the page's Landmarks; a plan house with `kind` set draws one). cells = [wide, deep], storeys, style, roof kind, ridge 'long' or 'front' (gable to the street).",
     "inn": { "label": "Inn", "cells": [4, 3], "storeys": 3, "style": "timber", "roof": "clay", "ridge": "long", "trade": "inn", "doorPiece": "wall-doorway-round", "doorFill": [0.2, 0.03, 0.74], "balcony": true, "lanterns": 2 },

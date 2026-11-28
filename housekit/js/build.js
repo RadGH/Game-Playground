@@ -90,6 +90,32 @@ function blobTris(r) {
   return { pos, face: new Array(pos.length / 9).fill('side') };
 }
 function triTris(pts) { const [a, b, c] = pts; return { pos: [...a, ...b, ...c, ...a, ...c, ...b], face: ['side', 'side'], abs: true }; }
+/** A prism: a flat outline (any simple polygon, [[x, z], …]) stood up `h` tall (y −h/2..h/2). Roof slabs that are not
+ *  rectangles (hip ends, trapezoids), bridge bodies with arches cut out, parapets and rails that follow a curved deck. */
+function prismTris(pts, h) {
+  const pos = [], face = [], y0 = -h / 2, y1 = h / 2;
+  const tri = (a, b, c, want, f) => {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    if (nx * want[0] + ny * want[1] + nz * want[2] < 0) pos.push(...a, ...c, ...b); else pos.push(...a, ...b, ...c);
+    face.push(f);
+  };
+  const contour = pts.map(([x, z]) => new THREE.Vector2(x, z));
+  for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(contour, [])) {
+    const a = pts[i], b = pts[j], c = pts[k];
+    tri([a[0], y1, a[1]], [b[0], y1, b[1]], [c[0], y1, c[1]], [0, 1, 0], 'top');
+    tri([a[0], y0, a[1]], [b[0], y0, b[1]], [c[0], y0, c[1]], [0, -1, 0], 'bottom');
+  }
+  const ccw = !THREE.ShapeUtils.isClockWise(contour);
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], dx = b[0] - a[0], dz = b[1] - a[1];
+    if (Math.hypot(dx, dz) < 1e-6) continue;
+    const out = ccw ? [dz, 0, -dx] : [-dz, 0, dx];
+    tri([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], out, 'endx');
+    tri([a[0], y0, a[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], out, 'endx');
+  }
+  return { pos, face };
+}
 
 // ---------------------------------------------------------------- the triangle sink (growable typed arrays)
 class Sink {
@@ -143,7 +169,7 @@ async function loadHouseKitFresh({ quality = 'medium', styles = null, atlas = nu
   // every piece the styles may ask for, loaded once
   const want = new Set();
   for (const f of Object.values(S.families)) if (f.ground) for (const id of [...f.ground, ...f.upper, f.door, f.plain, f.small]) { want.add('town:' + id); if (S.lowSwap[id]) want.add('town:' + S.lowSwap[id]); }
-  for (const id of ['overhang', 'banner-red', 'banner-green', 'wall-door']) want.add('town:' + id);
+  for (const id of ['overhang', 'banner-red', 'banner-green', 'wall-door', 'pillar-wood', 'pillar-stone']) want.add('town:' + id);   // (pillars: bridge newels)
   for (const [k, v] of Object.entries(S.props)) if (!k.startsWith('_')) want.add(v[0] + ':' + v[1]);
   want.add('survival:barrel');
   const P = {};
@@ -204,6 +230,7 @@ function addParts(kit, sink, parts, frame) {
     else if (part.s === 'quad') tris = quadTris(part.w, part.h, !!part.fit);
     else if (part.s === 'blob') tris = blobTris(part.rad);
     else if (part.s === 'tri') tris = triTris(part.pts);
+    else if (part.s === 'prism') tris = prismTris(part.pts, part.h);
     else continue;
     // part → house frame → world
     if (tris.abs) _m.copy(_f);
@@ -239,8 +266,6 @@ function emit(kit, sink, tris, M, NM, part, perTri, origin, frame) {
       if (part.under && f === 'bottom') lookId = part.under;
       else if (part.edge && (f === 'endx' || f === 'endz')) { lookId = part.edge[0]; tint = part.edge[1]; }
     }
-    const look = kit.looks[lookId] || kit.looks.stone;
-    const [tr, tg, tb] = tintRGB(tint);
     const o = (sink.n + i) * 9;
     for (let k = 0; k < 3; k++) {
       _v.set(P[i * 9 + k * 3], P[i * 9 + k * 3 + 1], P[i * 9 + k * 3 + 2]).applyMatrix4(M);
@@ -256,8 +281,17 @@ function emit(kit, sink, tris, M, NM, part, perTri, origin, frame) {
     }
     // texture axes: t horizontal along the face, b up the face (down the slope of a roof); tops use world x / z
     const ny = _fn.y;
-    if (Math.abs(ny) > 0.92) { _t.set(1, 0, 0); _bt.set(0, 0, ny > 0 ? -1 : 1); }
+    // by the world facing: `top` paints what faces up (a bridge deck on its side-stood body), `down` what faces down
+    if (part.top && ny > 0.6 && !perTri) { lookId = part.top[0]; tint = part.top[1]; }
+    else if (part.down && ny < -0.6 && !perTri) lookId = part.down;
+    // flat faces: courses / boards run along the part's own x (a house turned 30° keeps its planks square to it)
+    if (Math.abs(ny) > 0.92) {
+      _t.set(M.elements[0], 0, M.elements[2]); if (_t.lengthSq() < 1e-8) _t.set(1, 0, 0); _t.normalize();
+      _bt.crossVectors(UP, _t).multiplyScalar(ny > 0 ? 1 : -1);
+    }
     else { _t.crossVectors(UP, _fn).normalize(); _bt.crossVectors(_fn, _t).normalize(); }
+    const look = kit.looks[lookId] || kit.looks.stone;
+    const [tr, tg, tb] = tintRGB(tint);
     const uvo = (sink.n + i) * 6;
     let rect = look.rect;
     if (look.mode === 'fit' && part.fit && tris.uv) {

@@ -24,7 +24,7 @@ const state = {
   cmp: Object.assign({ cls: '', size: 40 }, store.get('compare', {})),
   ow: { cls: '', only: false, q: '' },
   cs: Object.assign({ look: 'game', show: 'spells' }, store.get('classSheet', {})),   // Class sheet: look game|builder, show spells|glyphs
-  lib: { q: '', set: 'all' },
+  lib: { q: '', set: 'all', look: 'both', frame: 'gold' },
   it: Object.assign({ size: 48 }, store.get('items', {})),
 };
 const MATCH = {
@@ -490,13 +490,23 @@ async function renderLibrary() {
     <div class="ikr-filters">
       <label class="ikr-field ikr-grow"><span>Search</span><input type="search" name="q" value="${esc(l.q)}" placeholder="Name, class, id…" autocomplete="off"></label>
       <div class="ikr-field"><span>Set</span>${seg('set', Object.entries(LIB_SETS).map(([k, v]) => [k, `${v} (${k === 'all' ? items.length : per[k] || 0})`]), l.set)}</div>
+      <div class="ikr-field"><span>Look</span>${seg('look', [['both', 'Old + new border'], ['kit', 'New border'], ['old', 'Old']], l.look)}</div>
+      <div class="ikr-field"><span>Border</span>${seg('frame', kit.frames().filter(f => !f.cls).map(f => [f.id, f.name]), l.frame)}</div>
     </div>
-    <p class="ikr-lead">${list.length} icons${list.length > LIMIT ? ` — showing the first ${LIMIT}; search to narrow` : ''}. The spell catalogue is the old SVG library (icons/); motifs are what Oathwild shows for a spell the catalogue lacks; button icons and item pictures are Codex-drawn SVG.</p>
-    <div class="ikr-libgrid">${list.slice(0, LIMIT).map(i => `<figure class="ikr-libcard"><div class="ikr-libpic">${i.svg() || ''}</div><figcaption><b>${esc(i.name)}</b><small>${esc(i.sub)}</small><code>${esc(i.id)}</code></figcaption></figure>`).join('')}</div>
+    <p class="ikr-lead">${list.length} icons${list.length > LIMIT ? ` — showing the first ${LIMIT}; search to narrow` : ''}. The spell catalogue is the old SVG library (icons/); motifs are what Oathwild shows for a spell the catalogue lacks; button icons and item pictures are Codex-drawn SVG. <b>New border</b>: the same picture lifted off its old backdrop and drawn by the kit — its class's stone, its element's glow, the kit's frame (owner 2026-11-28; <code>kit.legacyIcon(id, { set })</code>, made by <code>tools/import-legacy.mjs</code>). Items always take the square item frame.</p>
+    <div class="ikr-libgrid${l.look === 'both' ? ' is-both' : ''}">${list.slice(0, LIMIT).map(i => `<figure class="ikr-libcard"><div class="ikr-libpics">${l.look !== 'kit' || !retro(i) ? `<div class="ikr-libpic">${i.svg() || ''}</div>` : ''}${l.look !== 'old' && retro(i) ? `<div class="ikr-libpic ikr-libnew">${retro(i)}</div>` : ''}</div><figcaption><b>${esc(i.name)}</b><small>${esc(i.sub)}</small><code>${esc(i.id)}</code></figcaption></figure>`).join('')}</div>
   </section>`;
   const f = $('.ikr-filters', view);
   f.addEventListener('input', e => { if (e.target.name === 'q') { l.q = e.target.value; clearTimeout(renderLibrary.t); renderLibrary.t = setTimeout(() => renderLibrary().then(() => { const s = $('input[name=q]', view); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }), 200); } });
   onSeg(f, 'set', v => { l.set = v; renderLibrary(); });
+  onSeg(f, 'look', v => { l.look = v; renderLibrary(); });
+  onSeg(f, 'frame', v => { l.frame = v; renderLibrary(); });
+}
+/** An old icon in the kit's look (null for the motifs: Oathwild's fallback medallions are not a set to keep). */
+function retro(i) {
+  if (i.set === 'motifs') return null;
+  const spec = kit.legacyIcon(i.id, { set: i.set, ...(i.set === 'items' ? {} : { frame: state.lib.frame }) });
+  return spec ? icon({ ...spec, size: 56 }) : null;
 }
 
 // ---- Glyph matrix --------------------------------------------------------------------------------------------------

@@ -417,7 +417,7 @@
    "title": "House Kit",
    "href": "housekit/",
    "folder": "housekit",
-   "summary": "The modular houses of Oathwild's towns on their own page, built by the very code the game uses: Kenney wall pieces dressed with Codex-painted textures (timber, plaster, stone, shingles, slate, thatch) and decorations — window boxes, shutters, shop signs, porches, balconies, dormers, jetties, ivy, lanterns, woodpiles — plus an inn, tower, smithy and chapel. One house with every knob, a gallery, a street on a hill, and every piece labelled.",
+   "summary": "Modular houses, whole villages and bridges for any game, from one JSON description and a seed — the same kit that draws Oathwild's towns and bridges. Kenney wall pieces dressed with Codex-painted textures in six styles (half-timbered, stone, plastered, wooden cabin, stone & timber, fisher's cottage) and four village cultures (timber village, stone town, fishing hamlet, market town); hipped roofs, gablets, bargeboards, lintels, window boxes, shop signs, porches, balconies, dormers, jetties, ivy, nets, wells, boats; wooden and arched stone bridges; collision boxes for every house. One house with every knob, a gallery, a street, a village per culture, a bridge builder, and every piece labelled.",
    "status": "prototype",
    "date": "2026-11-26",
    "isNew": true,
@@ -555,7 +555,7 @@
     "spells",
     "library"
    ],
-   "deprecated": "Replaced by the Icon Kit for new games (2026-11-28). Thousandvale and Rogueloot still draw these spell icons and keep them; do not build new work on this set."
+   "deprecated": "Its look is replaced by the Icon Kit (2026-11-28), but its pictures live on: the Icon Kit draws every one of these 192 icons in its own frames (Old library tab, kit.legacyIcon). Thousandvale and Rogueloot keep this set as it is."
   },
   {
    "id": "iconkit",
@@ -563,7 +563,7 @@
    "title": "Icon Kit",
    "href": "iconkit/",
    "folder": "iconkit",
-   "summary": "Layered spell and ability icons any game can use: a gold frame, a stone background tinted by class, a painted glyph and a glow tinted by element, in circle or square. The review page builds icons layer by layer, shows every glyph in every class's colours, puts each Oathwild spell's current icon beside its new kit icon, lists every old icon, and maps which element and kind combinations still need a glyph. This is the one icon set for new games; the older Icon Library and Game Icons are deprecated.",
+   "summary": "Layered spell and ability icons any game can use: a gold frame, a stone background tinted by class, a painted glyph and a glow tinted by element, in circle or square. The review page builds icons layer by layer, shows every glyph in every class's colours, puts each Oathwild spell's current icon beside its new kit icon, lists every old icon, and maps which element and kind combinations still need a glyph. This is the one icon set for new games. The older Icon Library and Game Icons pictures (192 spells, 51 buttons, 280 items) are retrofitted into it, lifted off their old backdrops and drawn in the kit's frames.",
    "status": "prototype",
    "date": "2026-11-27",
    "isNew": true,
@@ -590,7 +590,7 @@
     "items",
     "library"
    ],
-   "deprecated": "Replaced by the Icon Kit (items, buttons, passives) for new games (2026-11-28). Thousandvale and Rogueloot still use these pictures and keep them."
+   "deprecated": "Its look is replaced by the Icon Kit (2026-11-28), but its pictures live on: the Icon Kit draws every button icon and item picture here in its own frames (Old library tab, kit.legacyIcon). Thousandvale and Rogueloot keep this set as it is."
   },
   {
    "id": "items",

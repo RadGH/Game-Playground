@@ -1,6 +1,6 @@
 # Icon Library
 
-> **Deprecated (2026-11-28, owner):** new games use the **Icon Kit** (`iconkit/`) for spells, passives, items and buttons. This library stays because Thousandvale, Rogueloot (and Oathwild's loading fallback + UI line glyphs) still import it — keep it working, do not add new sets here.
+> **Deprecated (2026-11-28, owner):** new games use the **Icon Kit** (`iconkit/`) for spells, passives, items and buttons — and the Icon Kit carries every picture of this library and of Game Icons in its own frames (`iconkit/tools/import-legacy.mjs`, `kit.legacyIcon(id, { set })`; re-run the tool after adding an icon here). This library stays because Thousandvale, Rogueloot (and Oathwild's loading fallback + UI line glyphs) still import it — keep it working, do not add new sets here.
 
 A standalone browser experiment and shared spell-art library. Open `/icons/` from the Playground browser or Thousandvale's public origin. All 32 Thousandvale classes have six distinct pictures: the six original Starcaller icons, 180 new SVG compositions made and visually reviewed in six batches of five classes, and (play-test 11) the Star Blade's six as batch 7.
 

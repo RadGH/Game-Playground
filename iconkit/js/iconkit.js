@@ -94,11 +94,13 @@ export function mechanicOf(row = {}) {
 }
 
 /** Build a kit from its three data files. `base` = the iconkit/ folder URL the layer paths are relative to. */
-export function createKit({ themes, glyphs, layers, items = null }, { base = '' } = {}) {
+export function createKit({ themes, glyphs, layers, items = null, legacy = null }, { base = '' } = {}) {
   const glyphRows = glyphs.glyphs;
   const itemRows = items?.items || [];
   // spell glyphs and item glyphs share one id space (a spec's `glyph` may name either)
-  const byId = new Map([...glyphRows, ...itemRows].map(g => [g.id, g]));
+  // the old icon sets (data/legacy.json, tools/import-legacy.mjs): picked by id only, never by the spell matcher
+  const legacyRows = legacy?.glyphs || [];
+  const byId = new Map([...glyphRows, ...itemRows, ...legacyRows].map(g => [g.id, g]));
   // glyphs painted for ONE spell (`spells: [name]`, round 3) are picked by that name only, never for a look-alike
   const generalRows = glyphRows.filter(g => !g.spells?.length);
   const bySpell = new Map();
@@ -543,8 +545,23 @@ export function createKit({ themes, glyphs, layers, items = null }, { base = '' 
     return { spec, glyph: spec.glyph, match, fallback: match !== 'base', why };
   }
 
+  /**
+   * An OLD icon (icons/ — the Icon Library's spells, Game Icons' buttons and item pictures) in the kit's look: its
+   * picture as the glyph, on the kit's plate, in the kit's frame, with its element's glow (owner 2026-11-28: "keep the
+   * icons from the old icon kits and retro fit them with the new borders"). → a spec for iconHtml / iconCanvas, or null.
+   *   set 'spells' (default) | 'ui' | 'items'; cls overrides the plate's class (default: the old icon's own class)
+   */
+  function legacyIcon(oldId, { set = 'spells', cls = null, ...rest } = {}) {
+    const id = set === 'items' ? `item-old:${oldId}` : set === 'ui' ? `old-ui:${oldId}` : `old:${oldId}`;
+    const g = byId.get(id);
+    if (!g) return null;
+    if (set === 'items') return normalize({ kind: 'item', shape: 'square', glyph: id, rarity: 'normal', ...rest });
+    const t = themeFor(cls || g.cls || '');
+    return normalize({ shape: 'circle', frame: 'gold', cls: t.id, tint: t.tint, strength: t.strength, glow: g.element ? 'soft' : null, glowColor: g.element ? themeFor(g.element).glow : null, glyph: id, ...rest });
+  }
+
   return {
-    data: { themes, glyphs, layers, items }, glyphs: glyphRows, items: itemRows, glyph: id => byId.get(id) || null,
+    data: { themes, glyphs, layers, items, legacy }, glyphs: glyphRows, items: itemRows, legacy: legacyRows, legacyIcon, glyph: id => byId.get(id) || null,
     themeFor, iconFor, itemIconFor, rarityOfItem, mechanicOf, normalize, specKey, layerSources, iconHtml, iconCanvas, iconDataUrl, glyphMatrix, url, timeText,
     classes: () => Object.keys(themes.classes), elements: () => [...glyphs.elements],
     frames: () => Object.entries(layers.frames).map(([id, f]) => ({ id, name: f.name, style: f.style || 'painted', cls: f.class || null })),
@@ -555,5 +572,6 @@ export function createKit({ themes, glyphs, layers, items = null }, { base = '' 
 /** Read the three data files and build a kit. In a browser it fetches them next to this module. */
 export async function loadKit({ base = new URL('../', import.meta.url), readJson = u => fetch(u).then(r => { if (!r.ok) throw new Error(`iconkit: ${u} ${r.status}`); return r.json(); }) } = {}) {
   const [themes, glyphs, layers, items] = await Promise.all(['themes', 'glyphs', 'layers', 'items'].map(n => readJson(new URL(`data/${n}.json`, base))));
-  return createKit({ themes, glyphs, layers, items }, { base: String(base) });
+  const legacy = await readJson(new URL('data/legacy.json', base)).catch(() => null);   // the old sets (optional)
+  return createKit({ themes, glyphs, layers, items, legacy }, { base: String(base) });
 }

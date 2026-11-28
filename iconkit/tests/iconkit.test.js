@@ -292,3 +292,28 @@ test('import-layers.py reads a round-3 batch folder: skips what is not painted, 
   assert.match(out, /1 imported, 0 already imported, 2 not painted yet \(of 3\)/);
   assert.match(out, /dry run, nothing written/);
 });
+
+// ---- the old icon sets in the kit's look (owner 2026-11-28: "keep the icons from the old icon kits and retro fit them
+// with the new borders") — tools/import-legacy.mjs → data/legacy.json + layers/legacy/*.svg
+test('legacy: every old spell, button and item picture is a kit glyph, lifted off its old backdrop, drawn in a kit frame', async () => {
+  const legacy = JSON.parse(readFileSync(join(ROOT, 'data/legacy.json'), 'utf8'));
+  const lk = createKit({ ...data, legacy });
+  const { icons } = await import('../../icons/js/catalog.js');
+  const { UI_ICONS, ITEM_ART } = await import('../../icons/js/game-icons.js');
+  assert.equal(legacy.counts.spells, icons.length, 'every old spell icon (re-run tools/import-legacy.mjs after adding to icons/)');
+  assert.equal(legacy.counts.ui, Object.keys(UI_ICONS).length, 'every old button icon');
+  assert.equal(legacy.counts.items, Object.keys(ITEM_ART).length, 'every old item picture');
+  for (const g of legacy.glyphs) {
+    const svg = readFileSync(join(ROOT, g.file), 'utf8');
+    assert.ok(!/r="15(\.5)?"/.test(svg.slice(0, 900)) || g.set !== 'spells', `${g.id}: the old midnight disc was lifted off`);
+    assert.ok(svg.includes('filter="url(#lg)"'), `${g.id}: has the dark outline that keeps it readable on the stone`);
+  }
+  const s = lk.legacyIcon('cleave');
+  assert.equal(s.glyph, 'old:cleave'); assert.equal(s.frame, 'gold');
+  assert.equal(lk.layerSources(s, 80).glyph, 'layers/legacy/spell-cleave.svg');
+  assert.equal(lk.legacyIcon('cleave', { frame: 'hairline', shape: 'square' }).shape, 'square', 'any frame and shape');
+  assert.equal(lk.legacyIcon('healing_potion', { set: 'items' }).kind, 'item', 'items take the item frame');
+  assert.equal(lk.legacyIcon('no_such_icon'), null);
+  // never picked by the spell matcher: a new spell gets a kit glyph, not an old picture by accident
+  assert.ok(!lk.iconFor({ id: 'cleave', name: 'Cleave', element: 'physical' }, 'warrior').glyph.startsWith('old'));
+});

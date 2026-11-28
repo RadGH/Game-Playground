@@ -1,8 +1,25 @@
 # Icon Kit
 
-**Status:** prototype, round 3 (2026-11-27). Round 3: the one passive look (no frame, soft faded edge, like a buff), items (square silver frame tinted by rarity — rings and necklaces too, owner 2026-11-27, dark plate, item glyph, quality gem, states, stack count, `itemIconFor`, Items tab), and the round-3 batch importer. **Oathwild uses the kit** (hairline frame in the class colour; passives; bag / loot / shop items). Codex's round-3 art (matrix glyphs, one glyph per named spell, item pictures, item frames) is imported as batches land. **Play:** `iconkit/` on the playground (8401 dev / 8400 stable). **Next:** re-run the import as the remaining r3 batches finish, look at each batch on the Items and Glyph matrix tabs. **Parked:** a second frame style (iron / silver), animated cooldown in the canvas renderer.
+**Status:** prototype, round 3 (2026-11-27); 2026-11-28: the old icon sets retrofitted (below). Round 3: the one passive look (no frame, soft faded edge, like a buff), items (square silver frame tinted by rarity — rings and necklaces too, owner 2026-11-27, dark plate, item glyph, quality gem, states, stack count, `itemIconFor`, Items tab), and the round-3 batch importer. **Oathwild uses the kit** (hairline frame in the class colour; passives; bag / loot / shop items). Codex's round-3 art (matrix glyphs, one glyph per named spell, item pictures, item frames) is imported as batches land. **Play:** `iconkit/` on the playground (8401 dev / 8400 stable). **Next:** re-run the import as the remaining r3 batches finish, look at each batch on the Items and Glyph matrix tabs. **Parked:** a second frame style (iron / silver), animated cooldown in the canvas renderer.
 
 Layered spell and ability icons, in the style of early-2000s RTS spell buttons, that any game can use. The owner asked for this on 2026-11-27: "spell icons like warcraft 3 style, but with customizable icon backgrounds … a subtle color and background change based on the class … a consistent border overlay, square or circular options, with glow, glyph, background layers", plus a tool to review every icon in the games.
+
+## The old icon sets, in the kit's frames (2026-11-28)
+
+Owner: *"Ideally we can keep the icons from the old icon kits and retro fit them with the new borders."* The Icon
+Library (`icons/`, 192 class spells) and Game Icons (51 button icons, 280 item pictures) are deprecated as a LOOK, but
+every picture is a kit glyph now:
+
+- `node iconkit/tools/import-legacy.mjs` lifts each picture off its old backdrop (the spells' midnight disc), scales it
+  to the kit's drawn-glyph size, gives it a dark outline + soft shadow (gold line-work melted into the warm stone
+  without one), writes `layers/legacy/{spell,ui,item}-<id>.svg` and `data/legacy.json`. Safe to run again; re-run it
+  after adding an icon to `icons/`.
+- `loadKit()` reads `data/legacy.json` when it is there. `kit.legacyIcon(oldId, { set: 'spells' | 'ui' | 'items', cls,
+  frame, shape, size, state… })` → a spec for `iconHtml` / `iconCanvas`: a spell gets its old class's stone and its
+  element's glow (from its categories), any frame; items take the square item frame (rarity tint). Glyph ids:
+  `old:<spell>`, `old-ui:<id>`, `item-old:<key>` — usable in any spec. The spell matcher (`iconFor`) never picks them.
+- Review: the **Old library** tab shows each old icon beside its retrofit (Look: old + new / new / old; Border: any
+  frame). Test: `tests/iconkit.test.js` "legacy". Shots: `shots/legacy-*.png`.
 
 ## The layer model
 

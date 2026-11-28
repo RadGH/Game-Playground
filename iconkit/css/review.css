@@ -98,6 +98,8 @@ body { min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
 .ikr-lib .ikr-lead { margin: 12px 0; }
 .ikr-libgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 8px; }
 .ikr-libcard { margin: 0; display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 8px; align-items: center; padding: 8px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }
+.ikr-libpics { display: flex; gap: 6px; }
+.ikr-libgrid.is-both .ikr-libcard { grid-template-columns: 126px minmax(0, 1fr); }
 .ikr-libpic { display: grid; place-items: center; width: 60px; height: 60px; line-height: 0; }
 .ikr-libpic > svg, .ikr-libpic > .ow-motif { flex: none; display: block; }
 .ikr-motif { width: 56px; height: 56px; }

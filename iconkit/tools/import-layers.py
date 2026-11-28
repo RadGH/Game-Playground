@@ -173,8 +173,9 @@ def import_rows(src, rows, glyphs, items, inner, dry, force):
             row = gby.get(rid)
             if row is None:
                 spell = rid.startswith('spell-')
-                row = {'id': rid, 'name': r.get('name') or title(rid), 'element': r.get('element'), 'mechanic': r.get('mechanic') or 'strike',
-                       'tintable': False, 'artElement': r.get('element'), 'tags': []}
+                el = {'ice': 'frost'}.get(r.get('element'), r.get('element'))   # games call it ice, the kit frost
+                row = {'id': rid, 'name': r.get('name') or title(rid), 'element': el, 'mechanic': r.get('mechanic') or 'strike',
+                       'tintable': False, 'artElement': el, 'tags': []}
                 if spell:
                     row['spells'] = [r.get('name') or title(rid[6:])]
                     if r.get('cls'):

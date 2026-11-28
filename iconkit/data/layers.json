@@ -235,13 +235,17 @@
       "item": true,
       "circle": {
         "placeholder": "layers/placeholder/frame-item-circle.svg",
-        "inner": 0.425,
-        "placeholderInner": 0.425
+        "inner": 0.417,
+        "placeholderInner": 0.425,
+        "file": "layers/codex/frame-item-circle-256.webp",
+        "small": "layers/codex/frame-item-circle-64.webp"
       },
       "square": {
         "placeholder": "layers/placeholder/frame-item-square.svg",
-        "inner": 0.425,
-        "placeholderInner": 0.425
+        "inner": 0.418,
+        "placeholderInner": 0.425,
+        "file": "layers/codex/frame-item-square-256.webp",
+        "small": "layers/codex/frame-item-square-64.webp"
       }
     }
   },

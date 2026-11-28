@@ -46,7 +46,7 @@ export function installArena(app) {
     const av = app.worldView?.arena;
     if (m.event === 'wave') {
       flash(m.champion ? `${m.name}` : `Wave ${fmt(m.wave)} of ${fmt(m.of)}`, m.champion ? 'Champion bout' : m.boss ? 'A boss comes out' : m.brute ? 'A brute comes out' : `${fmt(m.total)} to beat`);
-      av?.cheer(0.8); app.sfx('arena.horn');
+      av?.cheer(0.8); app.sfx('arena.drum');   // one heavy drum hit, no horn or fanfare (owner 2026-11-28: the start sound 'way too cheesy')
       if (m.boss || m.champion) setTimeout(() => app.sfx('crowd.roar'), 900);
     } else if (m.event === 'pack') {
       av?.gate(m.gate, true); setTimeout(() => av?.gate(m.gate, false), 4500);
@@ -55,12 +55,10 @@ export function installArena(app) {
       const who = m.names?.length > 1 ? `${fmt(m.names.length)} × ${m.names[0]}` : m.names?.[0] || 'Something';
       app.play?.hud?.log(`${who} — out of ${m.gateName}.`, 'quest');
     } else if (m.event === 'breather') {
-      flash('Breather', `${fmt(m.seconds)} s to the next wave${m.heal ? ' · water-bearers restore you' : ''}`); av?.cheer(0.6);
-      clearTimeout(drumTimer); drumTimer = setTimeout(() => app.sfx('arena.drum'), Math.max(0, (m.seconds - 1.2) * 1000));
-    } else if (m.event === 'won') { flash('Victory!', 'Hand in to the Arena Master for your reward'); av?.cheer(1); app.sfx('victory.horn'); setTimeout(() => app.sfx('crowd.roar'), 500); }
+      flash('Breather', `${fmt(m.seconds)} s to the next wave${m.heal ? ' · water-bearers restore you' : ''}`); av?.cheer(0.6);   // the next wave's own drum hit marks its start
+    } else if (m.event === 'won') { flash('Victory!', 'Hand in to the Arena Master for your reward'); av?.cheer(1); app.sfx('crowd.roar'); }
     else if (m.event === 'lost') { flash('Defeat', 'Back to the court — your experience is kept'); av?.cheer(0.3); app.sfx('crowd.groan'); }
   }
-  let drumTimer = 0;
 
   // ---------------------------------------------------------------- the panel
   function mount() {

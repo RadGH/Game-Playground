@@ -20,9 +20,9 @@
   },
   "scale": {
     "_doc": "The ONE place arena monsters are sized for the party (js/rules/arena.js arenaScale; lessons rule 33). hp/dmg at 1 hero; hpPerHero/dmgPerHero added for each hero after the first. Normals stay as the open world's (the newHero numbers for levels 1-4 come from combat.json, untouched). A brute is the 'champion' rank of Farhold's monsters (x2.6 health) brought down for one hero.",
-    "normal": { "hp": 0.6, "dmg": 0.45, "hpPerHero": 0.1, "dmgPerHero": 0.05 },
-    "brute": { "hp": 0.45, "dmg": 0.75, "hpPerHero": 0.45, "dmgPerHero": 0.04 },
-    "boss": { "hp": 0.35, "dmg": 0.5, "hpPerHero": 0.5, "dmgPerHero": 0.05 }
+    "normal": { "hp": 0.6, "dmg": 0.4, "hpPerHero": 0.1, "dmgPerHero": 0.05 },
+    "brute": { "hp": 0.45, "dmg": 0.6, "hpPerHero": 0.45, "dmgPerHero": 0.04 },
+    "boss": { "hp": 0.35, "dmg": 0.42, "hpPerHero": 0.5, "dmgPerHero": 0.05 }
   },
   "brutes": {
     "_doc": "Monsters that make a good mini-boss for wave 3 (any of the bracket's roster that is in this list; otherwise the toughest normal of the roster).",

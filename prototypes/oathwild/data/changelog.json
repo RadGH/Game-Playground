@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-11-28-run",
+   "date": "2026-11-28",
+   "title": "Monsters run",
+   "items": [
+    "Every monster now runs after you when it gives chase, and runs when it flees, instead of walking. It is still a little slower than you, so you can pull away.",
+    "The arena's start sound is now a single heavy drum hit: no horn, no fanfare. A win gets the crowd's roar.",
+    "Arena monsters hit a little softer to make up for catching you sooner."
+   ]
+  },
+  {
    "id": "2026-11-28-arena",
    "date": "2026-11-28",
    "title": "A faster, louder arena",

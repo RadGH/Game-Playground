@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-11-28-fairer-docks",
+   "date": "2026-11-28",
+   "title": "Fairer fights at Saltmere Docks",
+   "items": [
+    "After you get back up from a knock-down, you now have 2 seconds where hits only stagger you instead of flooring you again, so a pack can no longer keep you on the ground.",
+    "Lantern Hounds pounce less often (every 4 seconds instead of under 3), crouch a little longer before they leap so you can see it coming, and hit a little softer.",
+    "Captain Vessa is easier: less health, a slower sword swing you have more time to block, a slower shield rush, a smaller and slower arrow volley, and she calls for guards less often."
+   ]
+  },
+  {
    "id": "2026-11-23-faces-hair",
    "date": "2026-11-23",
    "title": "Faces, hair and smoother moves",

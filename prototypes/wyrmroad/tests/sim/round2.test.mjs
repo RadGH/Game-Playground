@@ -331,3 +331,20 @@ test('every enemy attack winds up visibly (rule 39)', () => {
     if (m.aoe?.delay || m.rain) assert.ok((m.aoe?.delay || m.rain.delay) >= 0.8, `${id} ${m.id}: warning circle time`);
   }
 });
+
+// ------------------------------------------------------------------------------------------------ #122 no knock-down chains
+test('a hero who just got up is staggered, not floored again, for the knock-down guard (Wyrmroad #122)', () => {
+  const floorAgain = guard => {
+    const { G, h } = arena('vanguard', { T: { downGuard: guard } });
+    const d = tough(foe(G, 'hound', 9.2)); d.dir = -1;
+    deal(G, d, h, { dmg: 0.01, down: true, kb: 4, up: 2.5 }, {});
+    run(G, 4); assert.ok(h.state !== 'down' && h.state !== 'air', 'back on their feet');
+    h.invT = 0; h.hp = h.max;   // get-up safety over; the guard window is the only thing left
+    run(G, 0.05);
+    deal(G, d, h, { dmg: 0.01, down: true, kb: 4, up: 2.5 }, {});
+    return h.state;
+  };
+  // stood up ~2.9 s ago: inside a 5 s guard the pounce only staggers; with no guard it floors them again
+  assert.equal(floorAgain(5), 'hurt');
+  assert.equal(floorAgain(0), 'air');
+});

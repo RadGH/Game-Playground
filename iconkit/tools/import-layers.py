@@ -26,7 +26,7 @@ Writes <name>-256.webp and <name>-64.webp. The SVG placeholders stay as the fall
 """
 import json, math, sys
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'layers' / 'codex'
@@ -49,6 +49,20 @@ def load(path):
                 if r > 200 and b > 200 and g < 80:
                     px[x, y] = (0, 0, 0, 0)
         print(f'  {path.name}: keyed out magenta')
+    return im
+
+
+def dehaze(im, tag, solid=96, reach=3):
+    """Drop faint pixels that are not touching solid art. Codex's own background removal sometimes leaves a 5-15% white
+    haze over the whole square (frame-cleric-circle, 2026-11-27): invisible on white, a grey square on a dark HUD.
+    Faint pixels within `reach` px of solid art (the soft edge of the painting) are kept."""
+    a = im.getchannel('A')
+    near = a.point(lambda v: 255 if v >= solid else 0).filter(ImageFilter.MaxFilter(2 * reach + 1))
+    keep = Image.composite(a, a.point(lambda v: v if v >= solid else 0), near)
+    gone = sum(1 for x, y in zip(a.getdata(), keep.getdata()) if x != y)
+    if gone > 2000:
+        print(f'  {tag}: removed a background haze ({gone} faint pixels)')
+    im.putalpha(keep)
     return im
 
 
@@ -211,7 +225,7 @@ def main():
             for shape in ('circle', 'square'):   # the item frames ride in a batch folder too
                 f = b / f'frame-item-{shape}.png'
                 if f.exists() and 'item' in layers['frames'] and not (fresh(f, f'frame-item-{shape}', force) and layers['frames']['item'][shape].get('file')):
-                    fr = recentre(load(f), FRAME_FILL, f.name)
+                    fr = recentre(dehaze(load(f), f.name), FRAME_FILL, f.name)
                     op = opening(fr, shape)
                     print(f'  {f.name}: opening {op:.3f} of the canvas')
                     save(fr, f'frame-item-{shape}', dry)
@@ -234,7 +248,7 @@ def main():
             f = src / (f'frame-{shape}.png' if fid == 'gold' else f'frame-{fid}-{shape}.png')
             if not f.exists():
                 continue
-            fr = recentre(load(f), FRAME_FILL, f.name)
+            fr = recentre(dehaze(load(f), f.name), FRAME_FILL, f.name)
             if fid in LINE_THICKNESS:   # Codex has mixed up thin and hairline: check what the ring really is
                 th, (lo, hi) = ring_thickness(fr), LINE_THICKNESS[fid]
                 if not lo <= th <= hi:

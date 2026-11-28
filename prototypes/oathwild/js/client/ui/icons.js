@@ -78,7 +78,7 @@ export function uiIcon(id, size = 24) {
 // ---- spell / passive / item pictures: the Icon Kit (iconkit/, round 3, owner 2026-11-27) -----------------------------
 // "Use the Hairline frame for Oathwild with class colours": a spell is the kit's layered icon (class-tinted stone, the
 // spell's glyph and element glow, a hairline ring in the class colour). A passive class node has the kit's passive look
-// (no frame, soft faded edge: a buff, not a button). An item is the kit's square item icon (round for jewellery), its
+// (no frame, soft faded edge: a buff, not a button). An item is the kit's square item icon (jewellery too), its
 // silver frame tinted by rarity. The kit loads once at boot (loadIconKit, main.js); until it has, every function here
 // returns the old SVG picture, so callers stay synchronous. The kit lives beside prototypes/ on the same origin.
 const KIT_URL = '../../../../../iconkit/js/iconkit.js';
@@ -162,7 +162,7 @@ export function passiveIcon({ name = '', spell = null, train = null, cls = null,
 }
 
 /**
- * An item's picture: the kit's item icon (square, round for jewellery; silver frame tinted by rarity; quality gem;
+ * An item's picture: the kit's item icon (always square; silver frame tinted by rarity; quality gem;
  * stack count). `opts`: equipped, broken, cannotWear, isNew. Before the kit loads: null (the caller keeps its glyph).
  */
 export function itemIcon(item, size = 40, opts = {}) {

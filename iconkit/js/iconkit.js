@@ -24,7 +24,7 @@
 //     kind: 'spell'|'item', rarity (item frame tint), gem (quality key), itemState: null|'equipped'|'broken'|'cannotwear'|'new', count }
 // A passive (round 3, owner 2026-11-27) has NO frame and a plate that fades out softly toward its edge, with a slightly
 // smaller glyph: it reads like a buff, not a button. An item (kind 'item') has the silver item frame tinted by rarity
-// (square; round for jewellery), a dark neutral plate, its item glyph, an optional quality gem and a stack count.
+// (always square), a dark neutral plate, its item glyph, an optional quality gem and a stack count.
 // The old { state: 'cooldown', cd } still works (it becomes mode.cooldown).
 // Everything except iconHtml / iconCanvas / iconDataUrl is pure and runs under Node (tests/iconkit.test.js).
 
@@ -516,14 +516,13 @@ export function createKit({ themes, glyphs, layers, items = null }, { base = '' 
   }
 
   // ---- items (round 3) ---------------------------------------------------------------------------------------------
-  const ROUND_SLOTS = new Set(['ring', 'necklace', 'amulet']);
   const itemId = b => `item-${String(b || '').toLowerCase().replace(/_/g, '-')}`;
   /** An item's rarity as the kit tints it: quest / set / unique beat the rolled rarity (Oathwild's rarityOf). */
   const rarityOfItem = it => (it?.quest || it?.type === 'quest' ? 'quest' : it?.setId ? 'set' : it?.isUnique ? 'unique' : themes.rarity?.[it?.rarity] ? it.rarity : 'normal');
   /**
    * The kit icon for a game's item (Emberveil / Oathwild shape: baseKey, subtype, slot, type, rarity, quality, count).
    * Glyph: its base's own row (`item-<base>`) -> its subtype's -> its slot's -> a generic one. `match`: base | subtype |
-   * slot | generic (the last three are fallbacks). Round (circle) for rings and necklaces, square for everything else.
+   * slot | generic (the last three are fallbacks). Always square (owner 2026-11-27: one item shape; round = a spell).
    * `opts`: equipped, broken, cannotWear, isNew (one item state is shown: broken > cannot wear > new > equipped).
    */
   function itemIconFor(it = {}, { equipped = false, broken = false, cannotWear = false, isNew = false, shape } = {}) {
@@ -538,10 +537,9 @@ export function createKit({ themes, glyphs, layers, items = null }, { base = '' 
     else if ((it.quest || it.type === 'quest') && byId.has(fb.quest)) { row = byId.get(fb.quest); match = 'generic'; why = 'quest item'; }
     else if ((it.type === 'potion' || /potion|draught|elixir|tonic|flask/i.test(it.name || '')) && byId.has(fb.potion)) { row = byId.get(fb.potion); match = 'generic'; why = 'potion'; }
     else { row = byId.get(fb.default) || itemRows[0] || null; why = 'nothing closer'; }
-    const round = ROUND_SLOTS.has(slot) || ROUND_SLOTS.has(sub) || row?.shape === 'circle';
     const itemState = broken ? 'broken' : cannotWear ? 'cannotwear' : isNew ? 'new' : equipped ? 'equipped' : null;
     const count = Math.floor(num(it.count ?? it.qty ?? it.stack) || 0);
-    const spec = normalize({ kind: 'item', shape: shape || (round ? 'circle' : 'square'), glyph: row?.id, rarity: rarityOfItem(it), gem: it.quality || null, itemState, count });
+    const spec = normalize({ kind: 'item', shape: shape || 'square', glyph: row?.id, rarity: rarityOfItem(it), gem: it.quality || null, itemState, count });
     return { spec, glyph: spec.glyph, match, fallback: match !== 'base', why };
   }
 

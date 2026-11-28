@@ -217,7 +217,7 @@ test('passive (round 3): no frame, a fading plate, a smaller glyph, the same in 
   assert.equal(kit.normalize({ state: 'passive', passiveStyle: 'socket' }).passiveStyle, 'buff', 'the old looks read as the one passive look');
 });
 
-test('items (round 3): every Oathwild base has its own glyph, rarity tints the silver frame, jewellery is round', () => {
+test('items (round 3): every Oathwild base has its own glyph, rarity tints the silver frame, every item is square (jewellery too)', () => {
   const owLoot = JSON.parse(readFileSync(join(ROOT, '../prototypes/oathwild/data/loot-tables.json'), 'utf8')).kinds;
   const bases = [...new Set(['weapon', 'armour', 'jewellery', 'magic'].flatMap(k => owLoot[k]))];
   const ev = JSON.parse(readFileSync(join(ROOT, '../prototypes/emberveil/data/items.json'), 'utf8'));
@@ -225,7 +225,7 @@ test('items (round 3): every Oathwild base has its own glyph, rarity tints the s
     const def = ev.weaponBases[b] || ev.armorBases[b];
     const pick = kit.itemIconFor({ baseKey: b, ...def, rarity: 'magic' });
     assert.equal(pick.match, 'base', `${b}: ${pick.why}`); assert.equal(pick.fallback, false);
-    assert.equal(pick.spec.shape, ['ring', 'necklace'].includes(def.slot) ? 'circle' : 'square', b);
+    assert.equal(pick.spec.shape, 'square', b);
   }
   const s = kit.layerSources(kit.itemIconFor({ baseKey: 'sword', rarity: 'legendary' }).spec);
   assert.equal(s.frameTint, data.themes.rarity.legendary, 'the frame takes the rarity colour');

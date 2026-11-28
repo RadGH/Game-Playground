@@ -61,9 +61,12 @@ function loadOathwild() {
         if (n.kind !== 'spell' || seen.has(n.spell) || !cat[n.spell]) continue;
         seen.add(n.spell);
         const row = { id: n.spell, ...cat[n.spell].base };
-        rows.push({ cls, clsName: c.name, id: n.spell, row, level: n.level, free: !!n.free, pick: kit.iconFor(row, cls) });
+        // the picture before the kit (Oathwild's old SVG): spellIcon draws it until loadIconKit has run
+        rows.push({ cls, clsName: c.name, id: n.spell, row, level: n.level, free: !!n.free, pick: kit.iconFor(row, cls), old: cur.spellIcon(n.spell, 44, { cls }) });
       }
     }
+    // then load the kit INTO Oathwild's icons module, so spellIcon draws exactly what the game shows now
+    await cur.loadIconKit({ spells: cat });
     return { rows, classes, cat, spellIcon: cur.spellIcon };
   })();
 }
@@ -375,7 +378,7 @@ function renderItems() {
     return { row, item: { rarity: rar, quality: ['low', 'medium', 'high', 'elite', 'exotic'][i % 5], count: row.slot === 'consumable' ? 5 : 0 }, opts: { isNew: i === 2, broken: i === 9, cannotWear: i === 13, equipped: i === 0 || i === 5 } };
   });
   view.innerHTML = `<section class="ikr-items">
-    <div class="ikr-bar"><p class="ikr-lead">Items get their own frame: square (round for rings and necklaces), silver tinted by rarity, a dark plate that is the same for every class, the item's picture, a quality gem from High up, and a stack count. ${painted} of ${kit.items.length} item pictures are Codex paintings; the rest show the old item pictures (Oathwild's line drawings and the drawn item art) until theirs are imported.</p>
+    <div class="ikr-bar"><p class="ikr-lead">Items get their own frame: square for every item (rings and necklaces too), silver tinted by rarity, a dark plate that is the same for every class, the item's picture, a quality gem from High up, and a stack count. ${painted} of ${kit.items.length} item pictures are Codex paintings; the rest show the old item pictures (Oathwild's line drawings and the drawn item art) until theirs are imported.</p>
       <div class="ikr-field"><span>Size</span>${seg('size', [[40, '40 px'], [48, '48 px'], [64, '64 px']], size)}</div></div>
     <h2>Rarities <small>the same Sword in each</small></h2>
     <div class="ikr-sizes">${RARITIES.map(r => `<figure>${itemIcon(rows.find(x => x.base === 'sword') || rows[0], { item: { rarity: r } })}<figcaption><b class="ikr-rar" style="--sw:${kit.data.themes.rarity[r]}">${cap(r)}</b></figcaption></figure>`).join('')}</div>
@@ -424,16 +427,15 @@ async function renderOathwild() {
       <label class="ikr-field"><span>Class</span><select name="cls"><option value="">All classes (${Object.keys(ow.classes).length})</option>${Object.entries(ow.classes).map(([k, c]) => `<option value="${k}" ${k === o.cls ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
       <label class="ikr-field ikr-grow"><span>Search</span><input type="search" name="q" value="${esc(o.q)}" placeholder="Spell, element or kind" autocomplete="off"></label>
       <div class="ikr-field"><span>Show</span>${seg('only', [['false', 'Every spell'], ['true', 'Only fallbacks']], String(o.only))}</div>
-      <div class="ikr-field"><span>Shape</span>${shapeSeg()}</div>
     </div>
     <div class="ikr-tally">${Object.entries(MATCH).map(([k, m]) => `<span class="ikr-chip m-${k}"><b>${counts[k] || 0}</b> ${m.label}<small>${m.note}</small></span>`).join('')}<span class="ikr-chip"><b>${total}</b> spells</span></div>
-    <p class="ikr-lead">Each row: the icon Oathwild shows now, then the one the kit would give it. A gold left edge marks a fallback pick.</p>
+    <p class="ikr-lead">Each row: the icon Oathwild draws in game (the kit, hairline ring in the class colour), then the old picture it replaced. A gold left edge marks a fallback glyph pick.</p>
     ${list.length ? '' : '<p class="ikr-empty">No spells match.</p>'}
     ${[...groups].map(([cls, rows]) => `<article class="ikr-owclass"><h2><span class="ikr-swatch" style="--sw:${kit.themeFor(cls).tint}"></span>${esc(ow.classes[cls].name)} <small>${rows.length} spells</small></h2>
-      <div class="ikr-owhead" aria-hidden="true"><span>Now</span><span>Kit</span><span>Spell</span></div>
+      <div class="ikr-owhead" aria-hidden="true"><span>In game</span><span>Before</span><span>Spell</span></div>
       ${rows.map(r => `<div class="ikr-owrow${r.pick.fallback ? ' is-fallback' : ''}">
-        <span class="ikr-cur">${ow.spellIcon(r.id, 44, { cls: r.cls })}</span>
-        <span class="ikr-new">${icon({ ...r.pick.spec, shape: state.shape, frame: state.b.frame, frameColor: state.b.frameColor === 'class' ? 'class' : null, size: 44 }, { label: r.row.name })}</span>
+        <span class="ikr-new">${ow.spellIcon(r.id, 44, { cls: r.cls })}</span>
+        <span class="ikr-cur">${r.old}</span>
         <span class="ikr-owtxt"><b>${esc(r.row.name)}</b><small>${esc(cap(r.pick.element))} · ${esc(kit.data.glyphs.mechanics[r.pick.mechanic] || r.pick.mechanic)} · level ${r.level}</small>
           <small class="ikr-why"><i class="ikr-chip m-${r.pick.match}">${MATCH[r.pick.match].label}</i> ${esc(kit.glyph(r.pick.glyph).name)} — ${esc(r.pick.why)}</small></span>
       </div>`).join('')}</article>`).join('')}
@@ -442,7 +444,6 @@ async function renderOathwild() {
   f.addEventListener('change', e => { if (e.target.name === 'cls') { o.cls = e.target.value; renderOathwild(); } });
   f.addEventListener('input', e => { if (e.target.name === 'q') { o.q = e.target.value; clearTimeout(renderOathwild.t); renderOathwild.t = setTimeout(() => { renderOathwild().then(() => { const s = $('input[name=q]', view); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }); }, 200); } });
   onSeg(f, 'only', v => { o.only = v === 'true'; renderOathwild(); });
-  onSeg(f, 'shape', v => { state.shape = v; store.set('shape', v); renderOathwild(); });
 }
 
 // ---- Old library ---------------------------------------------------------------------------------------------------

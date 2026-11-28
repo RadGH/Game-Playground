@@ -394,7 +394,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         const r = levelUp(rules, c, { cls: m.cls, spend: (m.spend || []).filter(x => typeof x === 'string'), attr: m.attr || null, flags: flagsFor(ws, c.id) });
         if (!r.ok) return err(P, r.why);
         changed(P);
-        broadcast({ t: 'say', text: `${c.name} reached level ${c.level} (${classDef(rules, m.cls).name} ${c.classLevels[m.cls]}).`, kind: 'level' });
+        broadcast({ t: 'say', text: `${c.name} reached level ${r.gained.level} (${classDef(rules, m.cls).name} ${c.classLevels[m.cls]}).`, kind: 'level' });
         P.send(JSON.stringify({ t: 'leveled', cls: m.cls, level: c.level, gained: r.gained || null }));
         return;
       }

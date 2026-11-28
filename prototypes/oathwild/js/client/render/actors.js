@@ -14,7 +14,7 @@
 // Bodies load in the background; until then a simple 3D figure of the right size stands in (no 2D anything).
 import * as THREE from 'three';
 import { createTabard, CLIPS } from '../../../../../avatar-3d/tabard/js/tabard.js';
-import { createFalCharacter } from '../../../../../avatar-3d/fal/js/fal.js';
+import { createFalCharacter, loadCatalog } from '../../../../../avatar-3d/fal/js/fal.js';
 import { createCritter } from './critters.js';
 import { tabardItems } from '../../game/gear.js';
 import { FACE_OPTIONS } from '../../../../../avatar-3d/tabard/js/face.js';
@@ -104,6 +104,20 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     return c;
   }
 
+  // a monster holds its own weapon + offhand (the fal catalog's body row: the chief's axe and shield, a cultist's knife).
+  // Nothing equipped them before owner report #150 (2026-11-27: "bandit chief had no weapon, looks sad"): every armed
+  // monster fought empty-handed. A tinted stand-in body (a placeholder monster drawn as another) holds that body's weapon.
+  function armBody(c, spec) {
+    if (spec.critter || !c.equip) return;
+    loadCatalog().then(cat => {
+      const row = cat.bodies.find(b => b.id === spec.body);
+      for (const id of [row?.weapon, row?.offhand]) {
+        const it = id && cat.items.find(i => i.id === id);
+        if (it) c.equip(it.slot, it.id).catch(e => console.warn('monster weapon', spec.body, id, e));
+      }
+    }).catch(() => {});
+  }
+
   function makeActor(id, info, { npc = null, me = false } = {}) {
     const root = new THREE.Group(); root.name = 'actor ' + id;
     scene.add(root);
@@ -161,6 +175,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
         const c = await falBody(spec);
         if (!actors.has(a.id)) return;
         a.body = c;
+        armBody(c, spec);
         if (a.standin) { a.root.remove(a.standin); a.standin = null; }
         a.root.add(c.group);
         if (a.dead) c.play('death', 0);
@@ -311,7 +326,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     drop(id, { corpse = false } = {}) {
       const a = actors.get(id);
       if (!a) return;
-      if (corpse) { a.act('death'); a.fade = 4; a.corpse = true; actors.delete(id); corpses.push(a); return; }
+      if (corpse) { a.act('death'); a.fade = CORPSE_SECONDS; a.corpse = true; actors.delete(id); corpses.push(a); return; }
       actors.delete(id);
       a.dispose();
     },
@@ -354,6 +369,9 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
   return A;
 }
 const corpses = [];
+// how long a dead body stays: the death animation, a moment lying there, then 1 s sinking away (report #163: they vanished
+// before the fall played). A body that still holds loot leaves a loot sack behind (render/loot-bags.js, report #161).
+export const CORPSE_SECONDS = 7;
 
 // ---------------------------------------------------------------- combat motion (2026-11-26, owner: "I want things to get
 // blown apart by fireball explosions and smack things in a circle knocking down enemies around me")

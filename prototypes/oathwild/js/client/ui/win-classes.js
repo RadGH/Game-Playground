@@ -8,7 +8,7 @@
 import { openWin, esc } from './kit.js';
 import { tipAttrs, tipCard } from './tip.js';
 import { glyph, spellIcon, passiveIcon } from './icons.js';
-import { classDef, classIds, maxClassLevel, nodeKey, nodeNeeds, nodeRefusal, nodeName, pointsLeft, classRefusal } from '../../rules/classes.js';
+import { classDef, classIds, maxClassLevel, nodeKey, nodeNeeds, nodeRefusal, nodeName, pointsLeft, classRefusal, trainedElsewhere, classOutlook } from '../../rules/classes.js';
 import { describeNode, describeClass, describeRequires } from '../../rules/describe.js';
 import { attrTotals } from '../../rules/sheet.js';
 import { fmt } from '../../../../../shared/format.js';
@@ -29,6 +29,38 @@ export function nodeIcon(node, cls, size = 40) {
   return `<span class="cls-glyph is-${node.kind}${mastery ? ' is-mastery' : ''}">${glyph(id, size * 0.6) || glyph('shield', size * 0.6)}</span>`;
 }
 
+/**
+ * What a class can come to use over its whole tree, for its card (live report #165: "When viewing classes I want to see
+ * their future abilities too, I want to know which classes can learn scepters"): weapons, armour, spells, each with the
+ * class level it opens at when that is above 1. `hi` = a training id to highlight (the browse filter).
+ */
+export function outlookHtml(app, cls, { hi = null, spells = 6 } = {}) {
+  const o = classOutlook(app.rules, cls);
+  const item = x => `<span class="${x.id === hi ? 'is-hi' : ''}">${esc(x.name)}${x.level > 1 ? `<i>lv ${fmt(x.level)}</i>` : ''}</span>`;
+  const more = o.spells.length - spells;
+  return `<div class="cls-outlook">
+    ${o.weapons.length ? `<p><b>Weapons</b>${o.weapons.map(item).join('')}</p>` : ''}
+    <p><b>Armour</b><span>Cloth</span>${o.armour.map(item).join('')}</p>
+    ${o.spells.length ? `<p><b>Spells</b>${o.spells.slice(0, spells).map(item).join('')}${more > 0 ? `<span class="ow-dim">+${fmt(more)} more</span>` : ''}</p>` : ''}</div>`;
+}
+/** Training ids any class can teach, weapons first, for the browse filter. */
+function trainingIds(app) {
+  const P = app.rules.data.proficiency, set = new Set();
+  for (const k of classIds(app.rules)) { if (classDef(app.rules, k).round > 1) continue; const o = classOutlook(app.rules, k); for (const x of [...o.weapons, ...o.armour]) set.add(x.id); }
+  const arm = id => (P.armour?.[id] || id === 'shield' ? 1 : 0);
+  return [...set].sort((a, b) => arm(a) - arm(b) || (P.names[a] || a).localeCompare(P.names[b] || b));
+}
+
+/**
+ * A node's card for a detail panel whose action row says why it can't be learned: the card leaves out what that row
+ * says (live report #148, "Zeal opens at cleric level 5" was shown twice) — its red needs line always, and its
+ * "Opens at" row when the reason IS the level gate. Used by the Classes and Level up windows.
+ */
+export function cardOnce(model, why) {
+  const rows = why && /opens at/i.test(why) ? (model.rows || []).filter(r => r.label !== 'Opens at') : model.rows;
+  return { ...model, rows, needs: [] };
+}
+
 export function open(app, opts = {}) {
   const c = app.me?.char;
   const owned = c ? (c.classOrder || Object.keys(c.classLevels || {})) : [];
@@ -46,21 +78,29 @@ export function open(app, opts = {}) {
 function render(app, body, tab, w) {
   const c = app.me?.char;
   if (!c) return '<p class="ow-empty">Your character is still on the way.</p>';
-  if (tab === 'all' && !w.data.view) return browse(app, c);
+  if (tab === 'all' && !w.data.view) return browse(app, c, w.data.can || null);
   const cls = tab === 'all' ? w.data.view : tab;
   return treeHtml(app, c, cls, { sel: w.data.sel?.cls === cls ? w.data.sel.id : null, readOnly: tab === 'all' });
 }
 
-function browse(app, c) {
-  const rules = app.rules, flags = app.me.flags || [], attrs = attrTotals(rules, c);
+function browse(app, c, can = null) {
+  const rules = app.rules, flags = app.me.flags || [], attrs = attrTotals(rules, c), P = rules.data.proficiency;
   const by = {};
-  for (const k of classIds(rules)) { const d = classDef(rules, k); if (d.round > 1) continue; (by[d.tier] = by[d.tier] || []).push(k); }
-  return Object.entries(TIER).filter(([t]) => by[t]).map(([t, name]) => `<section class="ow-section"><h3>${esc(name)}</h3><div class="cls-browse">${by[t].map(k => {
+  const teaches = k => !can || classOutlook(rules, k).weapons.concat(classOutlook(rules, k).armour).some(x => x.id === can);
+  for (const k of classIds(rules)) { const d = classDef(rules, k); if (d.round > 1 || !teaches(k)) continue; (by[d.tier] = by[d.tier] || []).push(k); }
+  // "which classes can learn sceptres?" (#165): one chip per weapon / armour; picking one keeps only the classes that
+  // teach it (its level shown lit on each card). Chips wrap — a phone scrolls down, never sideways.
+  const chips = `<div class="cls-can" role="group" aria-label="Show classes that can use"><span class="ow-dim">Can use</span>
+    <button type="button" class="cls-can-chip ${can ? '' : 'is-on'}" data-can="" aria-pressed="${!can}">Anything</button>
+    ${trainingIds(app).map(id => `<button type="button" class="cls-can-chip ${can === id ? 'is-on' : ''}" data-can="${esc(id)}" aria-pressed="${can === id}">${esc(P.names[id] || id)}</button>`).join('')}</div>`;
+  const found = Object.values(by).reduce((n, l) => n + l.length, 0);
+  return chips + (can && !found ? `<p class="ow-empty">No class teaches ${esc((P.names[can] || can).toLowerCase())} yet.</p>` : '') + Object.entries(TIER).filter(([t]) => by[t]).map(([t, name]) => `<section class="ow-section"><h3>${esc(name)}</h3><div class="cls-browse">${by[t].map(k => {
     const d = classDef(rules, k), lvl = c.classLevels?.[k] || 0, why = classRefusal(rules, c, k, { flags, attrs });
     return `<button type="button" class="cls-card ${why ? 'is-locked' : ''}" data-view="${esc(k)}" ${tipAttrs('class', { cls: k })}>
       <b>${esc(d.name)}</b><small>${esc(d.role)}${lvl ? ` · you have level ${fmt(lvl)}` : ''}</small>
-      ${d.requires && !lvl ? `<span class="cls-req">Needs ${esc(describeRequires(rules, d.requires))}</span>` : ''}
-      ${why && !lvl ? `<span class="cls-why">${esc(why)}</span>` : (!lvl ? '<span class="ow-good cls-open">You can take it at your next level</span>' : '')}</button>`;
+      ${outlookHtml(app, k, { hi: can })}
+      ${d.requires && !lvl && !why ? `<span class="cls-req">Needs ${esc(describeRequires(rules, d.requires))}</span>` : ''}
+      ${/* the requirement once: what is still missing while it's unmet (#148 class) */ ''}${why && !lvl ? `<span class="cls-why">${esc(why)}</span>` : (!lvl ? '<span class="ow-good cls-open">You can take it at your next level</span>' : '')}</button>`;
   }).join('')}</div></section>`).join('');
 }
 
@@ -76,14 +116,16 @@ export function treeHtml(app, c, cls, { sel = null, readOnly = false, preview = 
   const left = lvl ? pointsLeft(rules, c, cls) : 0;
   const tile = n => {
     const have = c.nodes?.[nodeKey(cls, n.id)] || 0;
-    const why = lvl && !have ? nodeRefusal(rules, c, cls, n.id) : null;
-    const state = have ? 'is-have' : !lvl || why ? 'is-locked' : 'is-open';
+    // a training already known from another class shows as owned, can't be bought (#154)
+    const from = have ? null : trainedElsewhere(rules, c, cls, n);
+    const why = lvl && !have && !from ? nodeRefusal(rules, c, cls, n.id) : null;
+    const state = have ? 'is-have' : from ? 'is-have is-elsewhere' : !lvl || why ? 'is-locked' : 'is-open';
     // what it builds on: a rank's earlier rank, a modifier's spell, a mastery's training (owner 2026-11-26: "multiple
     // ranks appear in higher level as separate icons to unlock that require the predecessor")
     const after = nodeNeeds(n).map(id => nodeName(rules, d.nodes.find(x => x.id === id))).filter(Boolean);
     return `<button type="button" class="cls-node ${state}${sel === n.id ? ' is-sel' : ''}${n.choice ? ' is-choice' : ''}${n.rank > 1 ? ' is-rank' : ''}" data-node="${esc(n.id)}" ${tipAttrs('node', { cls, id: n.id })}>
       ${nodeIcon(n, cls, 40)}${n.rank > 1 ? `<span class="cls-rank">${n.rank === 2 ? 'II' : 'III'}</span>` : ''}<span class="cls-node-name">${esc(nodeName(rules, n))}</span>
-      ${after.length ? `<span class="cls-on">${glyph('next', 12)}after ${esc(after.join(', '))}</span>` : ''}${n.free ? '<span class="cls-free">Free</span>' : ''}${n.choice ? '<span class="cls-choice">Choose one</span>' : ''}${have ? `<span class="cls-got">${glyph('check', 14)}</span>` : ''}</button>`;
+      ${after.length ? `<span class="cls-on">${glyph('next', 12)}after ${esc(after.join(', '))}</span>` : ''}${n.free ? '<span class="cls-free">Free</span>' : ''}${n.choice ? '<span class="cls-choice">Choose one</span>' : ''}${have || from ? `<span class="cls-got">${glyph('check', 14)}</span>` : ''}${from ? `<span class="cls-from">From ${esc(from.replace(/^the /, ''))}</span>` : ''}</button>`;
   };
   let detail = '';
   if (sel) {
@@ -91,8 +133,10 @@ export function treeHtml(app, c, cls, { sel = null, readOnly = false, preview = 
     if (n) {
       const have = c.nodes?.[nodeKey(cls, n.id)] || 0;
       const why = have ? null : nodeRefusal(rules, c, cls, n.id);
+      const from = have ? null : trainedElsewhere(rules, c, cls, n);
       const model = describeNode(rules, c, cls, n.id);
-      detail = `<div class="cls-detail ow-card">${tipCard(model)}<div class="cls-detail-acts">${preview ? (have ? '<span class="ow-good">You start with this</span>' : `<span class="ow-dim">Opens at ${esc(d.name)} level ${fmt(n.level)}</span>`) : have ? '<span class="ow-good">Learned</span>' : readOnly && !lvl ? '<span class="ow-dim">Take this class at a level up to learn it.</span>' : why ? `<p class="cls-why">${esc(why)}</p>` : `<button type="button" class="ow-btn ow-primary" data-act="buy" data-node="${esc(n.id)}" data-primary>${glyph('plus', 18)}Learn (${fmt(n.cost || 1)} point${(n.cost || 1) === 1 ? '' : 's'})</button>`}</div></div>`;
+      // the requirement is said ONCE, in the action row under the card (live report #148: it was also the card's red line)
+      detail = `<div class="cls-detail ow-card">${tipCard(cardOnce(model, why))}<div class="cls-detail-acts">${preview ? (have ? '<span class="ow-good">You start with this</span>' : `<span class="ow-dim">Opens at ${esc(d.name)} level ${fmt(n.level)}</span>`) : have ? '<span class="ow-good">Learned</span>' : from ? `<span class="ow-good">You already have this from ${esc(from)} — no point needed</span>` : readOnly && !lvl ? '<span class="ow-dim">Take this class at a level up to learn it.</span>' : why ? `<p class="cls-why">${esc(why)}</p>` : `<button type="button" class="ow-btn ow-primary" data-act="buy" data-node="${esc(n.id)}" data-primary>${glyph('plus', 18)}Learn (${fmt(n.cost || 1)} point${(n.cost || 1) === 1 ? '' : 's'})</button>`}</div></div>`;
     }
   }
   // one row per class level, top to bottom (a phone scrolls down, never sideways); the picked node's card opens
@@ -113,6 +157,7 @@ function wire(app, el, w) {
   el.innerHTML = `<button type="button" class="ow-btn" data-act="talents">${glyph('star', 18)}Talents</button><button type="button" class="ow-btn" data-act="spellbook">${glyph('scroll', 18)}Spellbook</button>`;
   for (const k of ['talents', 'spellbook']) el.querySelector(`[data-act="${k}"]`).onclick = () => { w.close(); app.openWindow(k); };
   const cls = w.tab === 'all' ? w.data.view : w.tab;
+  w.body.querySelectorAll('[data-can]').forEach(b => { b.onclick = () => { w.data.can = b.dataset.can || null; w.render(); }; });
   w.body.querySelectorAll('[data-view]').forEach(b => { b.onclick = () => { w.data.view = b.dataset.view; w.data.sel = null; w.render(); }; });
   w.body.querySelector('[data-act="back"]')?.addEventListener('click', () => { w.data.view = null; w.data.sel = null; w.render(); });
   w.body.querySelectorAll('.cls-node').forEach(b => { b.onclick = () => { w.data.sel = w.data.sel?.id === b.dataset.node && w.data.sel?.cls === cls ? null : { cls, id: b.dataset.node }; w.render(); w.body.querySelector('.cls-detail')?.scrollIntoView({ block: 'nearest' }); }; });

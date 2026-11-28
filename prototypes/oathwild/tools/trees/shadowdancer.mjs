@@ -22,7 +22,7 @@ export default {
     },
     shadow_dash: {
       name: 'Shadow Dash', shape: 'dash', element: 'shadow', powerFrom: 'weapon', mult: 1.6, range: 14, splash: 2, cooldown: 8, mp: 6,
-      dash: { range: 14 }, knock: { push: 2 },
+      dash: { through: true, range: 14 }, knock: { push: 2 },
       ranks: ranks({ range: 4, dash: { range: 18 } }, { knock: { push: 3, down: 1.2 } }),
     },
     shadow_clones: {

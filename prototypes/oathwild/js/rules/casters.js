@@ -149,6 +149,7 @@ export function attackPlan(rules, gear, sheet = null) {
     // a quarterstaff is Farhold's pole (it keeps Oathwild's old plain arcane bolt); an orb held in the main hand from
     // an old save does the same until it is moved (an orb is an off-hand implement now)
     p.name = kind === 'orb' ? 'Plain bolt (an orb belongs in the off hand)' : 'Plain bolt';
+    if (kind === 'pole') slowStaff(p, cfg);
   } else if (kind === 'wand' || kind === 'tome') {
     const st = wandStyle(forms, w);
     const how = st.how || {};
@@ -189,6 +190,7 @@ export function attackPlan(rules, gear, sheet = null) {
       else if (shape === 'ground') { p.range = cfg.staffGround.range; p.radius = sp.radius || 4.5; p.ground = { seconds: cfg.staffGround.seconds, every: cfg.staffGround.every }; }
     }
     p.every = Math.max(0.45, swingTiming(w, 0, 1).every * 1.6);
+    slowStaff(p, cfg);
   } else if (kind === 'sceptre') {
     const sc = cfg.sceptre;
     const pattern = [];
@@ -204,6 +206,18 @@ export function attackPlan(rules, gear, sheet = null) {
   const haste = 1 + (sheet?.hastePct || 0) / 100;
   p.attackEvery = Math.round(p.every * p.pace / haste * 100) / 100;
   return p;
+}
+
+/**
+ * A staff (and a quarterstaff) is a slow, heavy attack (report #149, owner 2026-11-27: "starter staff attack speed too
+ * fast" — the druid's quarterstaff fired 2.2 bolts a second): no faster than casters.json `staffMinEvery`, each hit
+ * raised by the same factor so the damage per second does not change.
+ */
+function slowStaff(p, cfg) {
+  const min = cfg.staffMinEvery || 0;
+  if (!(p.every < min)) return;
+  p.styleMult *= min / p.every;
+  p.every = min;
 }
 
 /** Seconds between two basic attacks for this plan at `haste` (1 = none). Combat and the card both use this. */

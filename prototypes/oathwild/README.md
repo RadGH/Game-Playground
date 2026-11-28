@@ -1,6 +1,6 @@
 # Oathwild
 
-**Status:** 2026-11-27 regions round: the world is now regions with travel points + loading screens (README "Regions"; plan `docs/BRAINSTORM-2026-11-27-regions.md`): Brightwater Vale re-levelled 1-5, Ashfield (graveyard, 3-8) and the Catacombs (dungeon, 6-8), a reusable dungeon system (no void, no aggro through walls), WoW-like XP, monsters at least person-sized. Earlier the same day: gear upgrades like D2 (`js/rules/gear-power.js`) and reports #139-145. Focus (owner): camera, combat, levelling.
+**Status:** 2026-11-27 evening: owner reports #146-169 + 4 lag reports all done (`docs/BRAINSTORM-2026-11-27-reports.md`): the face-painting freeze behind the lag (Tabard face.js), arena loot only in the end chest + 10 s breather, death falls + loot sacks, monsters hold their weapons, charge/teleport/aim-cancel, druid shape abilities, Firefox black-screen fix, levelling (no forced attribute pick, ☰ count bubble, respec fix, future abilities), House Kit faces never share a plane. Earlier that day: the regions round (Brightwater Vale 1-5, Ashfield 3-8, the Catacombs 6-8), gear upgrades like D2, reports #139-145.
 **Play:** https://games.radgh.com/oathwild/ · LAN dev http://192.168.1.34:8401/prototypes/oathwild/ (start the world server first: `tools/game-servers.sh start oathwild-dev`; https for controllers: https://192.168.1.34:8441/prototypes/oathwild/). Stable 8400/8442 pairs with the `oathwild` unit (8660/8662) after publish-stable.
 **Next:** the owner plays Ashfield and the Catacombs (feel of travel, the fog, the open graves, the big halls, the indoor camera); the next regions from the plan (`docs/BRAINSTORM-2026-11-27-regions.md` §5: Saltmere Fen 6-9, Greystone Quarry 7-10, Goblin Warrens 5-8, Lantern Abbey 9-12, Bandit Hills 4-7, Dragonback Cliffs 11-14 — the last two need the level cap raised past 10); the Model Library's Meshy undead/goblins/ogre/orc could replace stand-in bodies in Ashfield and the Catacombs (needs renderer work — owner's call); camera tuning, the parked swing trails, real-phone frame rate.
 **Parked:** Smithing / Alchemy benches and the Tinker class (later round); Chronomancer, Oracle, Dragon Knight, Starcaller; charm/turn spells; Farhold's resource / afterimage / "consumes" spell rules; playing offline without the world server; chat box (the server relays chat, no UI yet); **placeholder art to replace later: `docs/PLACEHOLDERS.md`** (props, 8 monsters, horse, items — about $23 of models when there is budget).
@@ -69,6 +69,38 @@ title, save / reload of the record and an unopened chest, the same hero in the o
 [--phone]` (the player's path in a real browser), walk.mjs lines `worlds-new-arena`, `arena-board`, `arena-ladder`,
 `arena-chest`, `arena-hud`.
 
+## Levelling screens (live reports #148, #151, #152, #154, #165, #166 — 2026-11-27)
+
+- **Points waiting** (`js/client/ui/alerts.js`, #151): no Level up button in the control area any more. `waiting(app)`
+  counts what can be spent NOW (levels, banked attribute points, class points with something to buy, talent points
+  with a talent open — a point with nothing to buy is never counted, so the bubble can't nag forever) and `bubble(n)`
+  draws the one red count bubble. The ☰ button carries the total and glows; in the ☰ menu a lit **Level up** row
+  (first for the pad) leads to the level-up window and the Character / Classes / Talents tiles are lit with their own
+  counts; on desktop the bottom-right window buttons get the same bubble. N still opens the level-up window. Use
+  `waiting` + `bubble` for any later "something to spend" button.
+- **Attribute points are banked** (#152): the level-up window never asks for one (the preview says "+1 attribute
+  point — spend it on the Character sheet, any time"); the sheet's + buttons spend it whenever. The server always
+  accepted a level-up without one.
+- **Respec re-picks** (#166): `levelUp`'s `gained` reads the class-level total, not `char.level` — after a full
+  respec `char.level` stays at the XP level while the hero re-picks, so every re-picked level claimed an attribute
+  point and the third pick could not be confirmed. Banked attribute points are earned by the levels actually TAKEN
+  (`attrPointsLeft` counts the class-level total), so after a respec they come back level by level, not all at once.
+  Tests: `tests/rules/levels.test.mjs` "#166" and "#166 repeat" (level 4 → respec → warrior 1, cleric 1, warrior 2,
+  cleric 2). The level-up window redraws only when what it shows changed (not on every 2 s `me`).
+- **Trainings known from another class** (#154): `classes.js trainedElsewhere` — a weapon / armour training node the
+  hero already has from another class (or a talent) shows ticked "From Mage", can't be bought, and counts as owned
+  for the mastery that needs it. Test: `tests/rules/classes.test.mjs` "#154".
+- **What a class can use** (#165): `classes.js classOutlook(rules, cls)` (weapons, armour, spells by the class level
+  they open at) is on every class card (level-up and Classes → All classes, `win-classes.js outlookHtml`); All classes
+  has **Can use** chips ("Sceptres" keeps only the classes that teach sceptres); the level-up tree shows the later
+  levels too ("Later in the Cleric tree"), each readable.
+- **A requirement is said once** (#148 + its repeats): an opened node card (`win-classes.js cardOnce`) leaves out its
+  red needs line and, when the reason is the level gate, its "Opens at" row — the action row under it says it; the
+  level-up window says why a level can't be taken only in the footer (not also under "After this level"); an All
+  classes card shows "Needs …" only once it's met, else only what is missing; the trainer's class card the same
+  ("What you need" while unmet, "Opens with" once met).
+- Browser check: `flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/levelling-reports.mjs` (desktop + phone).
+
 ## Lag reports (2026-11-26)
 
 Owner: "severe stalls/lag on desktop … How can we capture that info to investigate?" The lag recorder
@@ -80,6 +112,18 @@ shows a frame graph + numbers and sends the whole record (kind `lag`, about 40 K
 also carries the short summary. Reading them: the admin page's Reports tab, or on the droplet
 `ssh rgs` then `sudo -u postgres psql rgs -c "SELECT id, at, text, detail->'lag'->'summary' FROM playground.reports WHERE game='oathwild' AND kind='lag' ORDER BY at DESC LIMIT 5"`
 (the full stall list is `detail->'lag'->'stalls'`). Browser check: `tests/ui/lag-check.mjs [--phone]`.
+
+**Reports #157/#158/#164/#168 (2026-11-27, arena court):** a 1.2-2.2 s freeze every time a townsperson near you got
+their body (court NPCs, villagers — one every ~1-2 s on arrival). Cause: Tabard's face painting (`avatar-3d/tabard/js/face.js`)
+drew 61 hairline strips + brows + eye creases each under a canvas `blur()`; a canvas filter runs draw call by draw call
+through a layer as big as the whole 1024² face, and Chrome does that work when it flushes the canvas at the END of the
+frame (`CanvasRenderingContext2D::FinalizeFrame` in a trace) — outside our update/render timing, which is why the stall
+rows showed tiny update/render and an empty script list. Fix: `soft()` in face.js draws each blurred shape on a small
+side canvas and blurs it once (754 ms → 13 ms measured alone; the frame after a body 1.15-1.26 s → 0.12-0.16 s).
+Checks: `avatar-3d/tabard/tests/face-cost.test.js` (no blur over more than one drawImage) and the body-build timing in
+`tests/ui/lag-check.mjs` (fails over 600 ms). The recorder also gained: `outside` (ms of the frame not in our code),
+`loaf` + `scripts` matched AFTER the frame (Chrome delivers them late — the list was always empty before) and
+`newPrograms` (which shader compiled in a stall).
 
 ## Tools for building the world (2026-11-26 round)
 
@@ -248,6 +292,39 @@ same panel in the map editor (`js/client/ui/look-panel.js`).
   bloom ≤ 0.15 and no black lift in any preset, Custom clamps and round-trips), `tests/ui/preset-shots.mjs` (each preset
   picked through the real Settings buttons, pictures + numbers, difference from today, shader programs built on a
   second round of switching = 0, the pick survives a reload, phone settings picture), `tests/walk.mjs` settings line.
+
+## Combat reports #146-169 (2026-11-27, arena play)
+
+Plan and every call: `docs/BRAINSTORM-2026-11-27-reports.md` §B.
+- **Charges stop at the first foe** (#146): `js/rules/spells.js chargeLength` — a `dash` stops a body short of the first
+  foe in its path (that foe is hit and thrown forward, still in front); foes beside the path are hit as they are passed.
+  `dash.through: true` keeps the old run-through (Stampede, Shadow / Lightning / Flame Dash, Blade Rush, Dancing Blade).
+  One function for the server (`combat.js` cast) and the browser's prediction (`play.js predictRush`).
+- **Teleport is a blink** (#153): spell row `blink: true` → rush kind `'blink'`, ONE sim step, a `blink` event (a burst
+  where you vanish and where you appear, `spell-look.js blink`), `land` with `blink: true` (the ring of force, no slam).
+  On a phone a spell waiting to be placed puts its marker under the finger (touch and drag moves it, lifting places it
+  — `touch.js` + `play.js placeAim`); before, the marker sat at the screen's middle while the tap went elsewhere.
+- **Attack or another spell cancels aiming** (#155): `play.js slotDown` / the attack press cancel a spell waiting to be
+  placed or being aimed (the same spell again just cancels). `S.aimingSlot` 0 no longer reads as "not aiming".
+- **Staffs attack at a heavy pace** (#149): `data/casters.json staffMinEvery` (0.95 s); each hit raised by the same factor
+  so damage per second is unchanged (`casters.js slowStaff`). The druid's quarterstaff fired 2.2 bolts a second.
+- **Shapes have their own abilities** (#162): a shape's `form.skills` (rows with `formOnly`) — Wolf: Rend, Howl; Bear:
+  Maul, Stomp; Mountain Cat: Rake, Spring. Known with the shape, no tree node; in the shape they take the bar's first
+  buttons, never over a shape button (`classes.js barFor`, read by the server's slot lookup and the HUD). The saved
+  bar never changes. Written in `tools/trees/druid.mjs`.
+- **Wolf bite bleed stacks** (#169): `form.basic.stack` (5) → the bite's status `stackMax`.
+- **Called wolves spread and face their target** (#167): `combat.js stepPet` — pets always face where they go / what they
+  bite, and a pack takes spots round its target on the owner's side.
+- **Firefox full-screen effect** (#159/#160): reproduced at High in Firefox — the whole picture went black for about a
+  second on every staff attack (11-15 black frames per burst). Cause: a few NaN / infinite pixels from the scene draw
+  (half-precision buffer with 4× anti-aliasing; a full-precision draw of the same frame is clean) spread over the frame
+  by the bloom's blur (`--strip safe,bloom`: no black frames). Fix: `render/post.js SafeShader` — NaN / infinite pixels
+  turned black and values capped at 64, right after the scene draw (High) and right before the bloom (Medium + High).
+  Lessons rule 87. Check: `xvfb-run -a node tests/ui/firefox-attack.mjs --quality high` (Firefox runs headed in
+  `xvfb-run`: no WebGL headless on this VM) measures how flat each frame is while attacking; 0 black frames now.
+Tests: `tests/rules/feel.test.mjs` (charge, blink), `tests/rules/shapes-pets.test.mjs` (#149 #162 #167 #169); browser:
+`tests/ui/shape-bar.mjs` (wolf abilities on the bar and cast from button 1, desktop + phone). The dev game server must be
+restarted after a rules change (`systemctl --user restart oathwild-dev`) — the page loads fresh, the server does not.
 
 ## Swing effects (owner report #138, 2026-11-26)
 

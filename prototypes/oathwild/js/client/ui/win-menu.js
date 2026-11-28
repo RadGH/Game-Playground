@@ -4,6 +4,8 @@
 import { openWin, esc, ask, closeAll } from './kit.js';
 import { glyph, uiIcon } from './icons.js';
 import { hintFor } from '../input/bindings.js';
+import { waiting, bubble, WAIT_LABEL } from './alerts.js';
+import { totalLevel } from '../../rules/classes.js';
 import { createCredits } from '../../../../../shared/credits.js';
 import { account } from '../../../../../shared/rgs-account.js';
 import { openSignIn } from '../../../../../shared/rgs-signin.js';
@@ -18,13 +20,17 @@ export function open(app, opts = {}) {
     render(body) {
       const user = account.known || null;
       const dev = app.device || 'keys';
+      const W = where === 'play' ? waiting(app) : { levelup: 0, sheet: 0, classes: 0, talents: 0 };
+      const fmtN = n => String(n);
       const row = (act, icon, label, extra = '') => `<button type="button" class="ow-menu-row" data-m="${act}">${icon}<span>${esc(label)}</span>${extra}</button>`;
       body.innerHTML = `
-        ${where === 'play' ? `<button type="button" class="ow-btn ow-primary ow-menu-resume" data-m="resume" data-primary>${glyph('next', 18)}<span>Back to the game</span></button>
+        ${where === 'play' ? `<button type="button" class="ow-btn ow-primary ow-menu-resume" data-m="resume" ${W.levelup ? '' : 'data-primary'}>${glyph('next', 18)}<span>Back to the game</span></button>
+        ${W.levelup ? `<button type="button" class="ow-menu-due" data-win="levelup" data-primary>${glyph('level', 22)}<span>Level up to ${fmtN(totalLevel(app.me.char) + 1)}<small>${esc(WAIT_LABEL.levelup(W.levelup))} — choose a class</small></span>${hintFor(app.bindings, 'levelup', dev) ? `<span class="ow-key">${esc(hintFor(app.bindings, 'levelup', dev))}</span>` : ''}</button>` : ''}
         <div class="ow-menu-grid">${CHAR.map(([id, label, icon, action]) => {
           const k = hintFor(app.bindings, action, dev);
-          const dot = id === 'sheet' && app.me?.pending ? '<span class="ow-menu-dot" aria-label="Level up waiting"></span>' : '';
-          return `<button type="button" class="ow-menu-tile" data-win="${id}">${uiIcon(icon, 28)}<span>${esc(label)}</span>${k ? `<span class="ow-key">${esc(k)}</span>` : ''}${dot}</button>`;
+          // #151: the tile that spends waiting points is lit and carries the count (Character = attribute points)
+          const n = { sheet: W.sheet, classes: W.classes, talents: W.talents }[id] || 0;
+          return `<button type="button" class="ow-menu-tile${n ? ' is-due' : ''}" data-win="${id}">${uiIcon(icon, 28)}<span>${esc(label)}</span>${k ? `<span class="ow-key">${esc(k)}</span>` : ''}${bubble(n, n ? WAIT_LABEL[id](n) : '')}</button>`;
         }).join('')}</div>` : ''}
         <div class="ow-menu-list">
           ${row('settings', glyph('gear', 20), 'Settings')}

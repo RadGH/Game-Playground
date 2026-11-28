@@ -44,6 +44,7 @@ const HAND = {
   buried_march: { visual: 'summon_circle', scale: 1.4 }, host_of_shades: { visual: 'summon_circle', scale: 1.2 },
   deploy_sentry: { visual: 'summon_circle', school: 'physical', scale: 0.8 }, corpse_pyre: { visual: 'summon_circle', school: 'fire' },
   void_rift: { visual: 'summon_circle', scale: 1.6 }, abyss_gate: { visual: 'summon_circle', scale: 2.2 },
+  wolf_howl: 'war_cry',   // the wolf shape's howl: a shout, not a spin (#162)
   warcry: 'battle_shout', rally: { visual: 'battle_shout', school: 'holy' }, challenge: 'battle_shout', red_haze: 'battle_shout',
   quicken: { visual: 'buff_generic', school: 'haste' }, mana_shield: { visual: 'buff_generic', school: 'arcane' },
   storm_beam: 'chain_lightning', static_lash: { visual: 'chain_lightning', scale: 0.7 },

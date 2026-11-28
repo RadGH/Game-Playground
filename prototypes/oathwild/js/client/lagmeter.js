@@ -15,7 +15,13 @@
 //   heapMB                 the change in memory (a big drop = the browser cleaning up memory: a "GC" pause)
 //   calls / tris           draw calls and triangles that frame (a sudden jump = a lot of new things in view)
 //   notes                  events other code marked with lag.note()
-//   scripts                Chrome only: the scripts that ran long in that frame (long-animation-frame timing)
+//   outside                ms of the frame spent OUTSIDE our update + render: the browser busy elsewhere (a canvas
+//                          flush, an image decode, the GPU, another task such as a model finishing loading)
+//   scripts                Chrome only: the scripts that ran long in that frame (long-animation-frame timing). Chrome
+//                          hands these over AFTER the frame, so they are matched to the stall when the report is made
+//                          (until 2026-11-27 they were looked up at once and were always empty)
+//   loaf                   Chrome only: that frame's blocking ms and its non-script part (canvas / style / GPU work)
+//   newPrograms            the names of the shaders compiled in that frame (which material cost the compile)
 //   gap                    true when the page was hidden or the tab was in the background (not a real stall)
 
 const SEC = 120, CAP = SEC * 75;                      // two minutes at up to 75 frames a second
@@ -28,7 +34,7 @@ export function createLagMeter(app, view) {
   const stalls = [];
   const notes = [];
   let t0 = 0, tMid = 0, lastEnd = 0, hiddenAt = 0;
-  let last = snapInfo();
+  let last = snapInfo(); last.progList = last.progs.slice();
   const started = performance.now();
   const scripts = [];                                // long-animation-frame entries (Chrome 123+)
   let po = null;
@@ -37,8 +43,9 @@ export function createLagMeter(app, view) {
     po = new PerformanceObserver(list => {
       for (const e of list.getEntries()) {
         if (e.duration < STALL_MS) continue;
-        scripts.push({ at: e.startTime, ms: Math.round(e.duration), blocking: Math.round(e.blockingDuration || 0),
-          s: (e.scripts || []).slice(0, 4).map(s => ({ ms: Math.round(s.duration), fn: s.sourceFunctionName || '', src: shortSrc(s.sourceURL), kind: s.invokerType || '' })) });
+        const sc = (e.scripts || []).map(s => ({ ms: Math.round(s.duration), fn: s.sourceFunctionName || '', src: shortSrc(s.sourceURL), kind: s.invokerType || '', by: String(s.invoker || '').slice(0, 60) }));
+        scripts.push({ at: e.startTime, end: e.startTime + e.duration, ms: Math.round(e.duration), blocking: Math.round(e.blockingDuration || 0),
+          scriptMs: sc.reduce((a, x) => a + x.ms, 0), s: sc.sort((a, b) => b.ms - a.ms).slice(0, 4) });
         if (scripts.length > 300) scripts.shift();
       }
     });
@@ -49,8 +56,22 @@ export function createLagMeter(app, view) {
 
   function snapInfo() {
     const i = renderer?.info || {};
-    return { programs: i.programs?.length ?? 0, geometries: i.memory?.geometries ?? 0, textures: i.memory?.textures ?? 0,
+    return { programs: i.programs?.length ?? 0, progs: i.programs || [], geometries: i.memory?.geometries ?? 0, textures: i.memory?.textures ?? 0,
       heap: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null };
+  }
+
+  /** Chrome's long-frame entries arrive after the frame: match each stall to the entries that overlap it now. */
+  function withScripts(rows) {
+    return rows.map(r => {
+      if (r.t == null) return r;
+      const { t, ...row } = r;
+      const hit = scripts.filter(s => s.end > t - r.ms - 5 && s.at < t + 5);
+      if (!hit.length) return row;
+      row.scripts = hit.flatMap(s => s.s).sort((a, b) => b.ms - a.ms).slice(0, 4);
+      const blocking = hit.reduce((a, s) => a + s.blocking, 0), sc = hit.reduce((a, s) => a + s.scriptMs, 0);
+      row.loaf = { blocking, scriptMs: sc, notScriptMs: Math.max(0, hit.reduce((a, s) => a + s.ms, 0) - sc) };
+      return row;
+    });
   }
 
   const lag = {
@@ -74,13 +95,18 @@ export function createLagMeter(app, view) {
           heapMB: info.heap != null && last.heap != null ? Math.round((info.heap - last.heap) * 10) / 10 : null,
           calls: ri.calls ?? null, tris: ri.triangles ?? null,
           notes: notes.filter(x => x.at > now - frame - 5).map(x => x.what),
-          scripts: scripts.filter(s => s.at > now - frame - 120 && s.at < now + 5).flatMap(s => s.s).slice(0, 4),
+          scripts: [], t: now, outside: Math.max(0, Math.round(frame - update - (now - (tMid || now)))),
           where: me ? [Math.round(me.x), Math.round(me.z)] : null,
           quality: app.settings?.quality ?? null,
         };
         if (gap) row.gap = true;
+        if (info.programs > last.programs) {
+          const had = new Set(last.progList || []);
+          row.newPrograms = info.progs.filter(p => !had.has(p)).slice(0, 6).map(p => String(p.name || p.cacheKey || '?').slice(0, 60));
+        }
         stalls.push(row); if (stalls.length > KEEP_STALLS) stalls.shift();
       }
+      info.progList = info.programs !== last.programs ? info.progs.slice() : last.progList;
       last = info;
     },
     frames() { const out = []; for (let i = 0; i < n; i++) { const k = (head - n + i + CAP) % CAP; out.push(Math.round(ms[k])); } return out; },
@@ -96,13 +122,13 @@ export function createLagMeter(app, view) {
           withMemoryDrop: real.filter(s => s.heapMB != null && s.heapMB < -8).length, mostlyUpdate: real.filter(s => s.update > s.render).length },
       };
     },
-    stalls: () => stalls.slice(),
+    stalls: () => withScripts(stalls.slice()),
     stop() { try { po?.disconnect(); } catch { /* gone */ } removeEventListener('visibilitychange', onVis); },
     report() {
       const ri = renderer?.info || {};
       return {
         lag: {
-          summary: lag.summary(), stalls: stalls.slice(-KEEP_STALLS), frames: lag.frames(),
+          summary: lag.summary(), stalls: withScripts(stalls.slice(-KEEP_STALLS)), frames: lag.frames(),
           gpu: gpuName(renderer), pixelRatio: renderer?.getPixelRatio?.() ?? null, size: renderer ? [renderer.domElement.width, renderer.domElement.height] : null,
           programs: ri.programs?.length ?? null, geometries: ri.memory?.geometries ?? null, textures: ri.memory?.textures ?? null,
           heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, cores: navigator.hardwareConcurrency || null,

@@ -23,6 +23,7 @@ const state = {
   b: Object.assign({}, B_DEFAULT, store.get('builder2', {})),
   cmp: Object.assign({ cls: '', size: 40 }, store.get('compare', {})),
   ow: { cls: '', only: false, q: '' },
+  cs: Object.assign({ look: 'game', show: 'spells' }, store.get('classSheet', {})),   // Class sheet: look game|builder, show spells|glyphs
   lib: { q: '', set: 'all' },
   it: Object.assign({ size: 48 }, store.get('items', {})),
 };
@@ -61,9 +62,12 @@ function loadOathwild() {
         if (n.kind !== 'spell' || seen.has(n.spell) || !cat[n.spell]) continue;
         seen.add(n.spell);
         const row = { id: n.spell, ...cat[n.spell].base };
-        rows.push({ cls, clsName: c.name, id: n.spell, row, level: n.level, free: !!n.free, pick: kit.iconFor(row, cls) });
+        // the picture before the kit (Oathwild's old SVG): spellIcon draws it until loadIconKit has run
+        rows.push({ cls, clsName: c.name, id: n.spell, row, level: n.level, free: !!n.free, pick: kit.iconFor(row, cls), old: cur.spellIcon(n.spell, 44, { cls }) });
       }
     }
+    // then load the kit INTO Oathwild's icons module, so spellIcon draws exactly what the game shows now
+    await cur.loadIconKit({ spells: cat });
     return { rows, classes, cat, spellIcon: cur.spellIcon };
   })();
 }
@@ -375,7 +379,7 @@ function renderItems() {
     return { row, item: { rarity: rar, quality: ['low', 'medium', 'high', 'elite', 'exotic'][i % 5], count: row.slot === 'consumable' ? 5 : 0 }, opts: { isNew: i === 2, broken: i === 9, cannotWear: i === 13, equipped: i === 0 || i === 5 } };
   });
   view.innerHTML = `<section class="ikr-items">
-    <div class="ikr-bar"><p class="ikr-lead">Items get their own frame: square (round for rings and necklaces), silver tinted by rarity, a dark plate that is the same for every class, the item's picture, a quality gem from High up, and a stack count. ${painted} of ${kit.items.length} item pictures are Codex paintings; the rest show the old item pictures (Oathwild's line drawings and the drawn item art) until theirs are imported.</p>
+    <div class="ikr-bar"><p class="ikr-lead">Items get their own frame: square for every item (rings and necklaces too), silver tinted by rarity, a dark plate that is the same for every class, the item's picture, a quality gem from High up, and a stack count. ${painted} of ${kit.items.length} item pictures are Codex paintings; the rest show the old item pictures (Oathwild's line drawings and the drawn item art) until theirs are imported.</p>
       <div class="ikr-field"><span>Size</span>${seg('size', [[40, '40 px'], [48, '48 px'], [64, '64 px']], size)}</div></div>
     <h2>Rarities <small>the same Sword in each</small></h2>
     <div class="ikr-sizes">${RARITIES.map(r => `<figure>${itemIcon(rows.find(x => x.base === 'sword') || rows[0], { item: { rarity: r } })}<figcaption><b class="ikr-rar" style="--sw:${kit.data.themes.rarity[r]}">${cap(r)}</b></figcaption></figure>`).join('')}</div>
@@ -392,18 +396,47 @@ function renderItems() {
 }
 
 // ---- Class sheet ---------------------------------------------------------------------------------------------------
-function renderClasses() {
-  const shown = kit.classes();
+// Owner 2026-11-27: "The Class Sheet … shows all spells in each class, it isn't filtered properly. Also they show as the
+// same preview settings from the Builder section but I would expect the Class Sheet tab to show the in-game version.
+// Maybe a switch to toggle?" Each class now shows ITS OWN spells (Oathwild's class trees, level order); Look: In game
+// (exactly what Oathwild draws: its icons.js spellIcon) or Builder (the Builder's frame, colour and shape). "Every
+// glyph" keeps the old colour check: all spell glyphs (no item pictures) in the class's colours.
+async function renderClasses() {
+  const o = state.cs, save = () => store.set('classSheet', o);
+  view.innerHTML = '<p class="ikr-loading">Reading Oathwild\'s spells…</p>';
+  let ow = null; try { ow = await loadOathwild(); } catch { ow = null; }
+  if (state.tab !== 'classes') return;
+  const builderLook = r => icon({ ...r.pick.spec, shape: state.shape, frame: state.b.frame, frameColor: state.b.frameColor === 'class' ? 'class' : null, size: 48 }, { label: r.row.name });
+  const gameLook = r => ow.spellIcon(r.id, 48, { cls: r.cls });
+  const spellGlyphs = kit.glyphs.filter(g => !String(g.id).startsWith('item-'));
+  const classes = o.show === 'spells' && ow ? Object.keys(ow.classes) : kit.classes();
+  const body = classes.map(c => {
+    const th = kit.themeFor(c);
+    if (o.show === 'spells' && ow) {
+      const rows = ow.rows.filter(r => r.cls === c).sort((a, b) => (a.level || 0) - (b.level || 0));
+      return `<article class="ikr-class"><header><span class="ikr-swatch" style="--sw:${th.tint}"></span><h2>${esc(ow.classes[c].name)}</h2><small>${rows.length} spells</small></header>
+        <div class="ikr-strip">${rows.map(r => `<figure>${o.look === 'game' ? gameLook(r) : builderLook(r)}<figcaption>${esc(r.row.name)}<br><small>level ${r.level}</small></figcaption></figure>`).join('') || '<p class="ikr-empty">No spells in this class yet.</p>'}</div></article>`;
+    }
+    return `<article class="ikr-class"><header><span class="ikr-swatch" style="--sw:${th.tint}"></span><h2>${esc(th.name)}</h2><small>emblem: ${esc(kit.glyph(th.glyph)?.name || th.glyph)}</small></header>
+      <div class="ikr-strip">${spellGlyphs.map(g => {
+        const el = g.element ? kit.themeFor(g.element) : null;
+        const look = o.look === 'game' ? { shape: 'circle', frame: 'hairline', frameColor: 'class' } : { shape: state.shape, frame: state.b.frame, frameColor: state.b.frameColor === 'class' ? 'class' : null };
+        return `<figure>${icon({ ...look, glyph: g.id, tint: th.tint, strength: th.strength, glow: kit.data.layers.elementGlow[g.element] || 'soft', glowColor: el ? el.glow : th.glow, glyphTint: th.glow, cls: c, size: 48 }, { label: g.name })}<figcaption>${esc(g.name)}</figcaption></figure>`;
+      }).join('')}</div></article>`;
+  }).join('');
+  const lead = o.show === 'spells'
+    ? (ow ? 'Each class with its own spells from its Oathwild class tree, in level order.' : 'Could not read Oathwild\'s classes here — showing every glyph.')
+    : 'Every spell glyph in each class\'s colours: the background takes the class tint, the glow and tintable glyphs take the glyph\'s element (or the class glow when it has none).';
   view.innerHTML = `<section class="ikr-sheet">
-    <div class="ikr-bar"><p class="ikr-lead">Every glyph in each class's colours: the background takes the class tint, the glow and tintable glyphs take the glyph's element (or the class glow when the glyph has none).</p>${shapeSeg()}</div>
-    ${shown.map(c => {
-      const th = kit.themeFor(c);
-      return `<article class="ikr-class"><header><span class="ikr-swatch" style="--sw:${th.tint}"></span><h2>${esc(th.name)}</h2><small>emblem: ${esc(kit.glyph(th.glyph)?.name || th.glyph)}</small></header>
-        <div class="ikr-strip">${kit.glyphs.map(g => {
-          const el = g.element ? kit.themeFor(g.element) : null;
-          return `<figure>${icon({ shape: state.shape, glyph: g.id, tint: th.tint, strength: th.strength, glow: kit.data.layers.elementGlow[g.element] || 'soft', glowColor: el ? el.glow : th.glow, glyphTint: th.glow, cls: c, frame: state.b.frame, frameColor: state.b.frameColor === 'class' ? 'class' : null, size: 48 }, { label: g.name })}<figcaption>${esc(g.name)}</figcaption></figure>`;
-        }).join('')}</div></article>`;
-    }).join('')}</section>`;
+    <div class="ikr-filters">
+      <div class="ikr-field"><span>Show</span>${seg('show', [['spells', 'Its spells'], ['glyphs', 'Every glyph']], o.show)}</div>
+      <div class="ikr-field"><span>Look</span>${seg('look', [['game', 'In game (Oathwild)'], ['builder', 'Builder settings']], o.look)}</div>
+      ${o.look === 'builder' ? `<div class="ikr-field"><span>Shape</span>${shapeSeg()}</div>` : ''}
+    </div>
+    <p class="ikr-lead">${lead}${o.look === 'game' ? ' Drawn exactly as the game draws them: a hairline ring in the class colour.' : ` Drawn with the Builder's frame (${esc(frameName(state.b.frame))}) and shape.`}</p>
+    ${body}</section>`;
+  onSeg(view, 'show', v => { o.show = v; save(); renderClasses(); });
+  onSeg(view, 'look', v => { o.look = v; save(); renderClasses(); });
   onSeg(view, 'shape', v => { state.shape = v; store.set('shape', v); renderClasses(); });
 }
 
@@ -424,16 +457,15 @@ async function renderOathwild() {
       <label class="ikr-field"><span>Class</span><select name="cls"><option value="">All classes (${Object.keys(ow.classes).length})</option>${Object.entries(ow.classes).map(([k, c]) => `<option value="${k}" ${k === o.cls ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
       <label class="ikr-field ikr-grow"><span>Search</span><input type="search" name="q" value="${esc(o.q)}" placeholder="Spell, element or kind" autocomplete="off"></label>
       <div class="ikr-field"><span>Show</span>${seg('only', [['false', 'Every spell'], ['true', 'Only fallbacks']], String(o.only))}</div>
-      <div class="ikr-field"><span>Shape</span>${shapeSeg()}</div>
     </div>
     <div class="ikr-tally">${Object.entries(MATCH).map(([k, m]) => `<span class="ikr-chip m-${k}"><b>${counts[k] || 0}</b> ${m.label}<small>${m.note}</small></span>`).join('')}<span class="ikr-chip"><b>${total}</b> spells</span></div>
-    <p class="ikr-lead">Each row: the icon Oathwild shows now, then the one the kit would give it. A gold left edge marks a fallback pick.</p>
+    <p class="ikr-lead">Each row: the icon Oathwild draws in game (the kit, hairline ring in the class colour), then the old picture it replaced. A gold left edge marks a fallback glyph pick.</p>
     ${list.length ? '' : '<p class="ikr-empty">No spells match.</p>'}
     ${[...groups].map(([cls, rows]) => `<article class="ikr-owclass"><h2><span class="ikr-swatch" style="--sw:${kit.themeFor(cls).tint}"></span>${esc(ow.classes[cls].name)} <small>${rows.length} spells</small></h2>
-      <div class="ikr-owhead" aria-hidden="true"><span>Now</span><span>Kit</span><span>Spell</span></div>
+      <div class="ikr-owhead" aria-hidden="true"><span>In game</span><span>Before</span><span>Spell</span></div>
       ${rows.map(r => `<div class="ikr-owrow${r.pick.fallback ? ' is-fallback' : ''}">
-        <span class="ikr-cur">${ow.spellIcon(r.id, 44, { cls: r.cls })}</span>
-        <span class="ikr-new">${icon({ ...r.pick.spec, shape: state.shape, frame: state.b.frame, frameColor: state.b.frameColor === 'class' ? 'class' : null, size: 44 }, { label: r.row.name })}</span>
+        <span class="ikr-new">${ow.spellIcon(r.id, 44, { cls: r.cls })}</span>
+        <span class="ikr-cur">${r.old}</span>
         <span class="ikr-owtxt"><b>${esc(r.row.name)}</b><small>${esc(cap(r.pick.element))} · ${esc(kit.data.glyphs.mechanics[r.pick.mechanic] || r.pick.mechanic)} · level ${r.level}</small>
           <small class="ikr-why"><i class="ikr-chip m-${r.pick.match}">${MATCH[r.pick.match].label}</i> ${esc(kit.glyph(r.pick.glyph).name)} — ${esc(r.pick.why)}</small></span>
       </div>`).join('')}</article>`).join('')}
@@ -442,7 +474,6 @@ async function renderOathwild() {
   f.addEventListener('change', e => { if (e.target.name === 'cls') { o.cls = e.target.value; renderOathwild(); } });
   f.addEventListener('input', e => { if (e.target.name === 'q') { o.q = e.target.value; clearTimeout(renderOathwild.t); renderOathwild.t = setTimeout(() => { renderOathwild().then(() => { const s = $('input[name=q]', view); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }); }, 200); } });
   onSeg(f, 'only', v => { o.only = v === 'true'; renderOathwild(); });
-  onSeg(f, 'shape', v => { state.shape = v; store.set('shape', v); renderOathwild(); });
 }
 
 // ---- Old library ---------------------------------------------------------------------------------------------------

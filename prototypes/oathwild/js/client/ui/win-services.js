@@ -142,8 +142,8 @@ function trainer(app, opts) {
           <p class="ow-dim">${esc(m.kind)}</p>
           <p>${esc(m.lines[0] || '')}</p>
           <dl class="ow-svc-rows">${m.rows.map(r => `<dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd>`).join('')}</dl>
-          ${m.how.length ? `<p class="ow-dim">${esc(m.how.join(' '))}</p>` : ''}
-          ${m.needs.length ? `<p class="ow-svc-need"><b>What you need:</b> ${esc(m.needs.join(' '))}</p>` : ''}
+          ${/* the requirement once (#148 class): what is still missing while unmet, the full "Opens with" once it's met */ ''}
+          ${m.needs.length ? `<p class="ow-svc-need"><b>What you need:</b> ${esc(m.needs.join(' '))}</p>` : m.how.length ? `<p class="ow-dim">${esc(m.how.join(' '))}</p>` : ''}
           <div class="ow-row"><span class="ow-spacer"></span><button type="button" class="ow-btn ow-small" data-tree="${esc(cls)}" ${lvl ? 'data-primary' : ''}>${uiIcon('skills', 18)}<span>See the ${esc(m.title)} tree</span></button></div>
         </article>`;
       }).join('');

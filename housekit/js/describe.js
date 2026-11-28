@@ -16,6 +16,7 @@
 // at}, shop, jetty, chimney, seed } + optional { trade, kind (inn|tower|smithy|chapel), ridge, pitch }.
 
 export const VERSION = 1;
+const CORNER_LIP = 0.01, CORNER_INSET = 0.03;   // m: front / back runs reach past a corner, side runs stop short of it (no two faces in one plane: report #156)
 
 /** xorshift (the generator town-draw.js always used), 0..1 */
 export function rng(seed) { let a = seed >>> 0 || 1; return () => { a ^= a << 13; a ^= a >>> 17; a ^= a << 5; return ((a >>> 0) % 10000) / 10000; }; }
@@ -106,17 +107,32 @@ export function describeHouse(h, S, ctx = {}) {
       if (land && h.kind === 'tower' && id !== fam.door) id = k === 0 ? fam.plain : (i % 2 ? fam.plain : 'wall-window-small');
       let e = sd.edge(i, k);
       if (front && k === 0 && i === porch) e = [e[0], e[1] + pd];       // the porch: the door wall set back
-      const g = wallPiece(id, e, sd.n, y, front ? 'front wall' : 'wall');
+      // corners (owner report #156, 2026-11-27: z-fighting up a plaster house's corner): every run was drawn full length,
+      // so at each corner one run's END face lay in the SAME plane as the other run's outer face. Now the front / back
+      // runs win the corner: their corner pieces reach CORNER_LIP past it (the end face stands clear of the side wall),
+      // and the left / right runs stop CORNER_INSET short (their ends buried inside the front / back wall). Each piece is
+      // stretched or shrunk along the run and moved so its inner joint stays flush. tests/describe.test.mjs measures it.
+      let trim = null;
+      if (i === 0 || i === sd.n_ - 1) {
+        const fb = front || sd.key === 'back', per = fb ? CORNER_LIP : -CORNER_INSET;
+        const ends = sd.n_ === 1 ? 2 : 1;
+        trim = { sc: [C, C, r3(C + ends * per)] };
+        if (ends === 1) {
+          const dir = (i === 0 ? -1 : 1) * per / 2;           // toward the corner when growing, away when shrinking
+          e = fb ? [e[0] + dir, e[1]] : [e[0], e[1] + dir];
+        }
+      }
+      const g = wallPiece(id, e, sd.n, y, front ? 'front wall' : 'wall', trim || {});
       if (id === land?.doorPiece && land.doorFill) { const [hz, y0, y1] = land.doorFill; add({ s: 'box', m: 'door', t: L.door, w: r3(hz * 2 * C + 0.1), h: r3((y1 - y0) * C), d: 0.08, p: [r3(e[0]), r3(y + (y0 + y1) / 2 * C), r3(e[1] + 0.12)] }, 'double door'); }
       if (g && (front || sd.key === 'left' || sd.key === 'right')) windowsAt.push({ e, n: sd.n, y, k, side: sd.key, i, half: g[0] * C });
     }
     // a jettied storey stands out past the one below: close its sides over the overhang
-    if (k >= 1 && jd) for (const sx of [-1, 1]) add({ s: 'box', m: st.wall, t: L.plaster, w: 0.3, h: C, d: r3(jd), p: [r3(sx * (W / 2 - 0.15)), r3(y + C / 2), r3(-D / 2 - jd / 2)] }, 'jetty side');
+    if (k >= 1 && jd) for (const sx of [-1, 1]) add({ s: 'box', m: st.wall, t: L.plaster, w: 0.3, h: C, d: r3(jd - 0.03), p: [r3(sx * (W / 2 - 0.15)), r3(y + C / 2), r3(-D / 2 - jd / 2 + 0.015)] }, 'jetty side');   // 3 cm behind the upper front wall's face (#156)
   }
   // the jetty: a floor box under the overhang, a beam along its front and corbels under it
   if (jd) for (let k = 1; k < storeys; k++) {
     const y = floorY + k * C;
-    add({ s: 'box', m: 'planks', t: '#f0dcc4', w: W, h: 0.16, d: r3(jd + 0.3), p: [0, r3(y - 0.08), r3(-D / 2 - jd / 2 + 0.15)] }, 'jetty floor');
+    add({ s: 'box', m: 'planks', t: '#f0dcc4', w: r3(W - 0.10), h: 0.16, d: r3(jd + 0.25), p: [0, r3(y - 0.08), r3(-D / 2 - jd / 2 + 0.145)] }, 'jetty floor');   // ends 5 cm inside (buried in a corner porch's post + side) the side walls, front 2 cm behind the upper wall's face (#156)
     add({ s: 'box', m: 'timber', t: st.frameTint, w: r3(W + 0.1), h: 0.3, d: 0.3, p: [0, r3(y - 0.05), r3(-D / 2 - jd + 0.1)] }, 'jetty beam');
     if (S.jetty.corbels) for (let i = 0; i <= wc; i++) {
       const x = -W / 2 + C * i + (i === 0 ? 0.2 : i === wc ? -0.2 : 0);
@@ -136,12 +152,15 @@ export function describeHouse(h, S, ctx = {}) {
   if (porch >= 0) {
     const [ex] = sides[0].edge(porch, 0), z0 = -D / 2;
     for (const sx of [-1, 1]) {
-      add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.24, h: C, d: 0.24, p: [r3(ex + sx * (C / 2 - 0.16)), r3(floorY + C / 2), r3(z0 + 0.12)] }, 'porch post');
-      add({ s: 'box', m: st.wall, t: L.plaster, w: 0.12, h: C, d: pd, p: [r3(ex + sx * (C / 2 - 0.06)), r3(floorY + C / 2), r3(z0 + pd / 2)] }, 'porch side');
+      add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.24, h: C, d: 0.24, p: [r3(ex + sx * (C / 2 - 0.16)), r3(floorY + C / 2), r3(z0 + 0.09)] }, 'porch post');   // 3 cm proud of the deck's front (and off a corner beam's back face)
+      // (CORNER_INSET in from the cell's edge: a porch in a corner cell sat flush in the side wall's face — report #156)
+      add({ s: 'box', m: st.wall, t: L.plaster, w: 0.12, h: C, d: r3(pd - 0.04), p: [r3(ex + sx * (C / 2 - 0.06 - CORNER_INSET)), r3(floorY + C / 2), r3(z0 + pd / 2)] }, 'porch side');
     }
-    add({ s: 'box', m: 'planks', t: '#f0dcc4', w: C, h: 0.12, d: pd, p: [r3(ex), r3(floorY + 0.06), r3(z0 + pd / 2)] }, 'porch deck');
-    add({ s: 'box', m: 'planks', t: '#e8d4bc', w: C, h: 0.1, d: pd, p: [r3(ex), r3(floorY + C - 0.08), r3(z0 + pd / 2)] }, 'porch ceiling');
-    add({ s: 'box', m: 'timber', t: st.frameTint, w: C, h: 0.26, d: 0.26, p: [r3(ex), r3(floorY + C - 0.2), r3(z0 + 0.12)] }, 'porch beam');
+    // deck, ceiling and beam end INSIDE the side panels, each at its own depth: no two end faces share a plane
+    const pw = r3(C - 2 * CORNER_INSET - 0.06), bw = r3(C - 2 * CORNER_INSET - 0.1);
+    add({ s: 'box', m: 'planks', t: '#f0dcc4', w: pw, h: 0.12, d: pd, p: [r3(ex), r3(floorY + 0.06), r3(z0 + pd / 2)] }, 'porch deck');
+    add({ s: 'box', m: 'planks', t: '#e8d4bc', w: pw, h: 0.1, d: pd, p: [r3(ex), r3(floorY + C - 0.08), r3(z0 + pd / 2)] }, 'porch ceiling');
+    add({ s: 'box', m: 'timber', t: st.frameTint, w: bw, h: 0.26, d: 0.26, p: [r3(ex), r3(floorY + C - 0.2), r3(z0 + 0.12)] }, 'porch beam');
   }
 
   // -------------------------------------------------------------- timber dressing: corner posts, floor beams
@@ -152,8 +171,8 @@ export function describeHouse(h, S, ctx = {}) {
   }
   if (L.deco.floorBeams) for (let k = 1; k < storeys; k++) {
     const y = floorY + k * C, fz = frontZ(k), b = DS.floorBeam;
-    add({ s: 'box', m: 'timber', t: st.frameTint, w: r3(W + 0.12), h: b, d: 0.12, p: [0, r3(y), r3(fz - 0.04)] }, 'floor beam');
-    for (const sx of [-1, 1]) add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.12, h: b, d: r3(D + jd), p: [r3(sx * (W / 2 + 0.04)), r3(y), r3(-jd / 2)] }, 'floor beam');
+    add({ s: 'box', m: 'timber', t: st.frameTint, w: r3(W + 0.12), h: b, d: 0.12, p: [0, r3(y), r3(fz - 0.05)] }, 'floor beam');   // 1 cm proud of the wall's own trim (#156)
+    for (const sx of [-1, 1]) add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.12, h: b, d: r3(D + jd + 0.04), p: [r3(sx * (W / 2 + 0.04)), r3(y), r3(-jd / 2)] }, 'floor beam');   // 2 cm past the front and back walls (#156)
   }
   // a stone base course round the bottom of the walls (gaps at the door and an open front)
   if (st.baseCourse && !openFront) {
@@ -197,16 +216,16 @@ export function describeHouse(h, S, ctx = {}) {
   if (climb > 0.28) {
     const n = Math.min(6, Math.ceil(climb / 0.2));
     for (let i = 0; i < n; i++) add({ s: 'box', m: 'stone', t: '#a8a094', w: 1.5, h: r3(climb * (n - i) / n), d: 0.34, p: [r3(doorLX), r3(streetY + climb * (n - i) / n / 2 - 0.05), r3(-D / 2 - 0.17 - 0.34 * i)] }, 'step');
-  } else add({ s: 'box', m: 'stone', t: '#b0a89c', w: 1.5, h: 0.16, d: 0.4, p: [r3(doorLX), r3(floorY - 0.06), r3(-D / 2 - 0.18)] }, 'door step');
+  } else add({ s: 'box', m: 'stone', t: '#b0a89c', w: 1.5, h: 0.16, d: 0.38, p: [r3(doorLX), r3(floorY - 0.06), r3(-D / 2 - 0.19)] }, 'door step');
 
   // -------------------------------------------------------------- the door: frame, canopy or shop awning, lantern
   const doorZ = -D / 2 + (porch >= 0 ? pd : 0);
   if (L.deco.doorFrame && !openFront) {
     const fm = L.style === 'timber' || L.style === 'wood' ? 'timber' : 'stone', ft = fm === 'timber' ? st.frameTint : '#c8c0b2';
-    for (const sx of [-1, 1]) add({ s: 'box', m: fm, t: ft, w: 0.22, h: 2.3, d: 0.14, p: [r3(doorLX + sx * 0.72), r3(floorY + 1.15), r3(doorZ - 0.05)] }, 'door frame');
+    for (const sx of [-1, 1]) add({ s: 'box', m: fm, t: ft, w: 0.22, h: 2.3, d: 0.14, p: [r3(doorLX + sx * 0.70), r3(floorY + 1.15), r3(doorZ - 0.05)] }, 'door frame');   // inner face 1 cm inside the door piece's opening (its edge is 0.603 m out; #156)
     add({ s: 'box', m: fm, t: ft, w: 1.7, h: 0.26, d: 0.18, p: [r3(doorLX), r3(floorY + 2.36), r3(doorZ - 0.06)] }, 'door frame');
   }
-  if (h.shop && !land) add({ s: 'kit', kit: 'town', id: 'overhang', p: [r3(doorLX), r3(floorY), r3(-D / 2 + C / 2)], r: [0, Math.PI / 2, 0], sc: [C, C, C], cells: { '9,3': ['timber', st.frameTint], '11,3': ['planks', '#d8bc9c'], '*': ['timber', st.frameTint] } }, 'shop awning');
+  if (h.shop && !land) add({ s: 'kit', kit: 'town', id: 'overhang', p: [r3(doorLX), r3(floorY), r3(-D / 2 + C / 2)], r: [0, Math.PI / 2, 0], sc: [C, C, r3(C * 0.985)], cells: { '9,3': ['timber', st.frameTint], '11,3': ['planks', '#d8bc9c'], '*': ['timber', st.frameTint] } }, 'shop awning');   // ends clear of the wall joints (#156)
   else if (L.deco.canopy && porch < 0 && !openFront) canopy(doorLX, doorZ, floorY, roofK, st, add, DS.canopy);
   const lanterns = land?.lanterns || (L.deco.doorLantern ? 1 : 0);
   for (let i = 0; i < lanterns; i++) {
@@ -419,8 +438,8 @@ function canopy(x, z, floorY, roofK, st, add, c) {
   const y = floorY + c.y, a = Math.atan2(c.rise, c.d), sl = c.d / Math.cos(a) + 0.1;
   add({ s: 'box', m: roofK.look === 'thatch' ? 'shingles' : roofK.look, t: '#ffffff', under: 'planks', w: c.w, h: 0.1, d: r3(sl), p: [r3(x), r3(y + c.rise / 2), r3(z - c.d / 2)], r: [r3(-a), 0, 0] }, 'door canopy');
   for (const sx of [-1, 1]) {
-    add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.1, h: 0.1, d: r3(c.d), p: [r3(x + sx * (c.w / 2 - 0.15)), r3(y - 0.05), r3(z - c.d / 2)] }, 'canopy bracket');
-    add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.1, h: 0.1, d: r3(c.d * 0.9), p: [r3(x + sx * (c.w / 2 - 0.15)), r3(y - 0.3), r3(z - c.d * 0.35)], r: [0.75, 0, 0] }, 'canopy bracket');
+    add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.1, h: 0.1, d: r3(c.d), p: [r3(x + sx * (c.w / 2 - 0.17)), r3(y - 0.05), r3(z - c.d / 2)] }, 'canopy bracket');
+    add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.1, h: 0.1, d: r3(c.d * 0.9), p: [r3(x + sx * (c.w / 2 - 0.17)), r3(y - 0.3), r3(z - c.d * 0.35)], r: [0.75, 0, 0] }, 'canopy bracket');
   }
 }
 

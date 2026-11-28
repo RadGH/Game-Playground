@@ -33,8 +33,8 @@ import {
   clearThreat, noticeThreat, forgetThreat,
 } from './farhold.js';
 import { sheetOf } from './sheet.js';
-import { castRow } from './classes.js';
-import { targetKind, powerFrom } from './spells.js';
+import { castRow, barFor, formName } from './classes.js';
+import { targetKind, powerFrom, chargeLength } from './spells.js';
 import { applyAura, tickAuras, control, removeAura, auraList } from './auras.js';
 import { killXp, addXp, pendingLevels } from './levels.js';
 import { noticeRange, gainSkill, hasPerk } from './skills-use.js';
@@ -278,7 +278,7 @@ function stepPlayer(world, u, input, dt) {
   // casting (not in the middle of a leap or a charge: the landing is the spell)
   if (u.channel) tickChannel(world, u, input);
   if (input.cast && ctl.cast && !u.rush) {
-    const spell = input.cast.spell || u.char.bar?.[input.cast.slot];
+    const spell = input.cast.spell || barFor(rules, u.char, u.form?.id)[input.cast.slot];   // in a shape, its own abilities sit on the bar (report #162)
     if (spell && !(u.channel && u.channel.spell === spell)) castSpell(world, u, spell, { aim: input.aim, at: input.cast.at, held: input.cast.held });
   }
   // the weapon (or a shape's attack)
@@ -345,7 +345,7 @@ function basicAttack(world, u, input) {
   if (u.form?.basic) {
     const b = u.form.basic;
     u.swingAt = world.t + C.formSwing.every / haste;
-    const row = { mult: (b.mult || 1) * power, element: b.element || 'physical', shape: b.shape, reach: b.reach, arc: b.arc, range: b.range, splash: b.splash, applies: b.status ? [{ id: b.status, over: {} }] : [], repeats: b.hits || 1, repeatEvery: 0.15, powerFromSpell: false };
+    const row = { mult: (b.mult || 1) * power, element: b.element || 'physical', shape: b.shape, reach: b.reach, arc: b.arc, range: b.range, splash: b.splash, applies: b.status ? [{ id: b.status, over: {}, stackMax: b.stack || null }] : [],   /* b.stack: the bite's status stacks (wolf bleed, report #169) */ repeats: b.hits || 1, repeatEvery: 0.15, powerFromSpell: false };
     const powerRange = b.element && b.element !== 'physical' ? s.spell.wis : s.melee;
     if (b.shape === 'bolt') fireBolt(world, u, row, dir, { powerRange, speed: C.projectile.bolt, basic: true });
     else for (let i = 0; i < (b.hits || 1); i++) schedule(world, i * 0.15, { type: 'cone', caster: u.id, row, dir, powerRange, basic: true });
@@ -389,6 +389,7 @@ export function castRefusal(world, u, spellId) {
   if ((u.cooldowns[spellId] || 0) > world.t) return `${row.name} is not ready (${Math.ceil(u.cooldowns[spellId] - world.t)}s).`;
   if (u.mp < row.mp) return `Not enough mana for ${row.name} (${row.mp} needed).`;
   if (!control(u).cast) return 'You cannot cast while held, asleep, stunned or silenced.';
+  if (row.formOnly && u.form?.id !== row.formOnly) return `${row.name} is used in ${formName(rules, row.formOnly)} shape.`;
   if (u.rush) return 'You are in the middle of a leap.';
   if ((row.shape === 'leap' || row.shape === 'dash') && !control(u).move) return `You cannot ${row.shape === 'leap' ? 'leap' : 'charge'} while held.`;
   return null;
@@ -458,11 +459,12 @@ export function castSpell(world, u, spellId, { aim = null, at = null, held = fal
       if (row.channel) { u.channel = { spell: spellId, row, until: world.t + row.channel.seconds, next: world.t, ctx, dir }; }
       else repeatShape(world, u, row, 'line', { from: origin, dir, ...ctx });
       break;
-    case 'dash': startRush(world, u, row, spellId, 'dash', dir, dashLength(row), ctx); break;
+    case 'dash': startRush(world, u, row, spellId, 'dash', dir, chargeLength(row, u, dir, dashLength(row), targetsOf(world, u).map(t => ({ x: t.x, z: t.z, r: bodyR(t) })), bodyR(u)), ctx); break;
     case 'leap': {
       const p = groundPoint(u, dir, at, row.range || 12);
       const len = Math.hypot(p.x - u.x, p.z - u.z);
-      startRush(world, u, row, spellId, 'leap', len > 0.05 ? norm2(p.x - u.x, p.z - u.z) : dir, len, ctx);
+      // a blink (Teleport, report #153): gone and there in one step — no jump arc, lands on the aimed point
+      startRush(world, u, row, spellId, row.blink ? 'blink' : 'leap', len > 0.05 ? norm2(p.x - u.x, p.z - u.z) : dir, len, ctx);
       break;
     }
     case 'self': case 'summon': default:
@@ -715,6 +717,7 @@ export const dashLength = row => Math.min(row.dash?.range || row.range || 10, ro
 /** How many sim steps a leap or charge of `len` metres takes (the browser's prediction runs the same count). */
 export function rushSteps(C, kind, len, dt) {
   const R = C.rush || {};
+  if (kind === 'blink') return 1;
   const secs = kind === 'leap' ? (R.leapSeconds ?? 0.45) : len / (R.dashSpeed ?? 34);
   return Math.max(1, Math.round(secs / dt));
 }
@@ -734,6 +737,7 @@ function startRush(world, u, row, spellId, kind, dir, len, ctx) {
   u.safeUntil = Math.max(u.safeUntil || 0, world.t + steps * dt + 0.05);
   const to = [round2(u.x + dir.x * len), round2(u.z + dir.z * len)];
   if (kind === 'leap') emit(world, { t: 'leap', who: u.id, spell: spellId, from: [round2(u.x), round2(u.z)], to, air: round2(steps * dt) });
+  else if (kind === 'blink') emit(world, { t: 'blink', who: u.id, spell: spellId, from: [round2(u.x), round2(u.z)], to });
   else emit(world, { t: 'rush', who: u.id, spell: spellId, from: [round2(u.x), round2(u.z)], to, seconds: round2(steps * dt) });
 }
 function stepRush(world, u) {
@@ -755,8 +759,8 @@ function stepRush(world, u) {
   }
   if (--r.steps > 0) return;
   u.rush = null;
-  if (r.kind === 'leap') {
-    emit(world, { t: 'land', who: u.id, spell: r.spell, at: [round2(u.x), round2(u.z)], radius: r.row.radius || r.row.splash || 3 });
+  if (r.kind === 'leap' || r.kind === 'blink') {
+    emit(world, { t: 'land', who: u.id, spell: r.spell, at: [round2(u.x), round2(u.z)], radius: r.row.radius || r.row.splash || 3, ...(r.kind === 'blink' ? { blink: true } : {}) });
     if (r.row.mult || r.row.applies?.length) aroundHit(world, u, r.row.mult ? r.row : { ...r.row, noDamage: true }, { x: u.x, z: u.z }, r.ctx);
   }
 }
@@ -1017,8 +1021,9 @@ export function die(world, t, killer) {
     const r = addXp(rules, p.char, xp);
     emit(world, { t: 'xp', who: p.id, amount: r.added, ready: r.ready, from: t.id });
   }
-  // the corpse: separate contents for each helper, rolled when they open it
-  if (helpers.length) {
+  // the corpse: separate contents for each helper, rolled when they open it. An arena match's monsters leave nothing to
+  // search: the reward chest at the end is the only loot (owner report #147, 2026-11-27; data/arena.json rewards)
+  if (helpers.length && !t.arena) {
     const c = createContainer({ id: newId(world, 'k'), kind: 'corpse', at: [t.x, t.z], level: t.level, table: monsterTable(rules, t), eligible: helpers.map(p => p.id), seed: (world.seed * 7919 + hashStr(t.id)) >>> 0, expires: world.t + C.monsters.corpseSeconds, name: t.name });
     world.containers.set(c.id, c);
     emit(world, { t: 'loot', container: c.id, players: c.eligible, at: c.at, name: c.name });
@@ -1217,9 +1222,26 @@ function stepPet(world, p, dt) {
   // (an arena champion — a hero on the other side — is fought whenever it is near: it keeps no threat list)
   const foes = [...world.units.values()].filter(m => m.side !== p.side && m.alive && !m.downed && dist(m, owner) < 20 && ((m.kind === 'monster' && (m.threat?.has(owner.id) || m.threat?.has(p.id))) || m.kind === 'player'));
   const target = foes.sort((a, b) => dist(a, p) - dist(b, p))[0];
-  if (!target) { if (dist(p, owner) > C.followMetres && ctl.move) moveToward(p, owner, p.speed * dt, world); return; }
+  // report #167 (owner 2026-11-27: the grove wolf pair "stack up on each other and face the wrong way when attacking"):
+  // a pet always faces where it is going or what it bites, and a pack spreads round its target, each to its own side
+  const face = q => { if (Math.hypot(q.x - p.x, q.z - p.z) > 0.05) p.facing = Math.atan2(q.x - p.x, q.z - p.z); };
+  if (!target) { if (dist(p, owner) > C.followMetres && ctl.move) { face(owner); moveToward(p, owner, p.speed * dt, world); } return; }
   const reach = p.ranged ? p.ranged.range * 0.8 : (p.reach || 2.2) + bodyR(target);
-  if (dist(p, target) > reach) { if (ctl.move) moveToward(p, target, p.speed * dt, world); return; }
+  if (!p.ranged) {
+    const pack = [...world.units.values()].filter(o => o.owner === p.owner && o.alive && !o.ranged).sort((a, b) => (a.id < b.id ? -1 : 1));
+    if (pack.length > 1) {
+      const i = pack.indexOf(p), n = pack.length;
+      const base = Math.atan2(owner.x - target.x, owner.z - target.z);       // the owner's side of the target
+      const a = base + (i - (n - 1) / 2) * Math.min(1.3, (Math.PI * 1.6) / n);
+      const spot = { x: target.x + Math.sin(a) * (reach - 0.4), z: target.z + Math.cos(a) * (reach - 0.4) };
+      if (Math.hypot(spot.x - p.x, spot.z - p.z) > 0.5 && ctl.move) {
+        face(spot); moveToward(p, spot, p.speed * dt, world);
+        if (dist(p, target) > reach) return;
+      }
+    }
+  }
+  if (dist(p, target) > reach) { face(target); if (ctl.move) moveToward(p, target, p.speed * dt, world); return; }
+  face(target);
   if (!ctl.act || world.t < p.swingAt) return;
   p.swingAt = world.t + (p.attackEvery || 1.5);
   hit(world, p, target, { mult: 1, element: p.ranged?.element || 'physical', applies: [] }, { basic: true });

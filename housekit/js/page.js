@@ -388,7 +388,7 @@ function loop() {
 }
 
 // ---------------------------------------------------------------- start
-window.__hk = { ready: false, state, stats, set: (o) => { Object.assign(state, o); syncPanel(); rebuild(); } };
+window.__hk = { ready: false, state, stats, set: (o) => { Object.assign(state, o); syncPanel(); rebuild(); }, camera, controls };   // camera + controls: scripted close-ups (z-fighting checks)
 (async () => {
   stopPageZoom();
   resize();

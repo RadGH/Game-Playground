@@ -1,6 +1,26 @@
 {
  "entries": [
   {
+   "id": "2026-11-28-reports",
+   "date": "2026-11-28",
+   "title": "Your arena reports: smoother, fairer, clearer",
+   "items": [
+    "No more freezing when people appear: a second-long hitch every time a townsperson came into view (worst in the arena court) is gone.",
+    "Arena: 10 seconds between waves, and monsters drop nothing mid-match. The reward chest at the end holds it all instead, with more gold and one more item.",
+    "Enemies play their full death fall before fading, and a body that still holds loot leaves a small sack you can search.",
+    "Armed monsters carry their weapons: the Bandit Chief has his axe and shield back.",
+    "Charge stops at the first enemy in your path and keeps it in front of you. Teleport is a real blink that lands exactly on your marker. Attacking or casting something else cancels a spell you were aiming.",
+    "Druid shapes come with their own abilities. Wolf: Rend and Howl. Bear: Maul and Stomp. Cat: Rake and Spring. Wolf bleeds stack up to 5. Grove wolves spread round their target and face what they bite.",
+    "The starting staff swings slower but each hit is stronger, so it does the same damage over time.",
+    "Firefox: the screen no longer goes black when you attack on High graphics.",
+    "Levelling up is just the class pick now. Attribute points wait on your Character sheet until you spend them, and a red count on the menu button shows what you can spend.",
+    "Respeccing no longer blocks your next class pick, and a weapon training you already have from another class shows as known so you don't pay for it twice.",
+    "Class cards show every future ability, weapon and armour with the level it opens at, and you can see which classes can use sceptres.",
+    "No more repeated lines in tooltips and the Level up window.",
+    "House walls, porches and overhangs no longer flicker where pieces meet."
+   ]
+  },
+  {
    "id": "2026-11-27-icons",
    "date": "2026-11-27",
    "title": "New painted icons",
@@ -22,14 +42,14 @@
     "Brightwater Vale is now levels 1-5 from end to end, and you level up faster early on. The whole Vale story takes you to about level 6, ready for Ashfield.",
     "XP works like other online RPGs: monsters 5 or more levels below you give nothing, ones above you give up to 25% more. In a group everyone gets the full XP, so a high-level friend can help you along.",
     "Shrines you find work as waypoints between regions: travel from any shrine to any shrine your world has found.",
-   "The map (M) opens on Places: every region, town and waypoint, sorted by level, with how to get there if you have not found it yet. The region map is the second tab.",
-   "Quest waypoints: the quest you mark gets a gold diamond on the minimap and the map, and a marker in the world with its distance. If it is in another region, it points to the road that leads there.",
-   "The quest tracker shows up to three quests with their region, step and distance, on phones too. Tap one to mark it.",
+    "The map (M) opens on Places: every region, town and waypoint, sorted by level, with how to get there if you have not found it yet. The region map is the second tab.",
+    "Quest waypoints: the quest you mark gets a gold diamond on the minimap and the map, and a marker in the world with its distance. If it is in another region, it points to the road that leads there.",
+    "The quest tracker shows up to three quests with their region, step and distance, on phones too. Tap one to mark it.",
     "Goblins, boars, wolves, bears and other monsters that looked tiny are now the size they should be.",
-   "On phones the Use button is now a small round button above Dodge with one word (Talk, Open, Travel…), only when something is in reach.",
-   "The arena panel is see-through, and the waves show as symbols: a tick for waves beaten, a skull for the brute wave and a crown for the boss.",
-   "The place name under the minimap fits on one line on phones.",
-   "Menus that cover nearly the whole screen now open full screen, and spell pictures in lists are round and centred again."
+    "On phones the Use button is now a small round button above Dodge with one word (Talk, Open, Travel…), only when something is in reach.",
+    "The arena panel is see-through, and the waves show as symbols: a tick for waves beaten, a skull for the brute wave and a crown for the boss.",
+    "The place name under the minimap fits on one line on phones.",
+    "Menus that cover nearly the whole screen now open full screen, and spell pictures in lists are round and centred again."
    ]
   },
   {

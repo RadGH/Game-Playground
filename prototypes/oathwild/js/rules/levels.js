@@ -157,13 +157,16 @@ export function levelUp(rules, char, { cls, spend = [], attr = null, flags = [] 
     if (!r.ok) return undo(r.why);
   }
   const lvl = char.classLevels[cls];
+  // the level just taken is the class-level total, NOT char.level: after a full respec char.level stays at the XP
+  // level while the hero re-picks, and reading it said "attribute point" on every re-picked level (live report #166)
+  const now = totalLevel(char);
   return {
     ok: true, why: null,
     gained: {
-      cls, classLevel: lvl, level: char.level,
+      cls, classLevel: lvl, level: now,
       points: classRules(rules).pointsPerLevel,
-      attrPoint: char.level % rules.data.attributes.levelPoints.every === 0,
-      talentPoint: rules.data.talents.pointLevels.includes(char.level),
+      attrPoint: now % rules.data.attributes.levelPoints.every === 0,
+      talentPoint: rules.data.talents.pointLevels.includes(now),
     },
   };
 }

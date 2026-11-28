@@ -14,6 +14,9 @@
 //   classRefusal(rules, char, cls, { flags })   null or why this class cannot be levelled now (player words)
 //   pointsLeft(rules, char, cls) / pointsEarned / pointsSpent
 //   nodeRefusal(rules, char, cls, nodeId)       null or why the next rank of a node cannot be bought
+//   classOutlook(rules, cls)                    { weapons, armour, spells } over the whole tree, by opening level
+//   trainedElsewhere(rules, char, cls, node)    a training node already given by another class / a talent: its source
+//                                                name ('Mage'), else null — shown owned, never bought twice (#154)
 //   buyNode(rules, char, cls, nodeId)           { ok, why }
 //   cleanNodes(rules, char)                     old saves → the current trees (safe to run more than once)
 //   grantFree(rules, char, cls)                 gives every free node the class level has reached
@@ -141,6 +144,60 @@ export function addToBar(rules, char, spellId) {
   if (char.bar.length < C(rules).rules.barSlots) char.bar.push(spellId);
 }
 
+/**
+ * A training node (`prof`) whose every training the hero already has from ANOTHER class's training node or a talent:
+ * the source's name ("Mage", "Weapon Focus talent"), else null. Live report #154 (2026-11-27): "If you have a staff
+ * speciality from another class already, it should be unlocked but disabled so that you don't waste a point". Such a
+ * node counts as owned for whatever `needs` it (a mastery), and cannot be bought.
+ */
+export function trainedElsewhere(rules, char, cls, node) {
+  if (node?.kind !== 'prof' || !node.grants?.length) return null;
+  if (char.nodes?.[nodeKey(cls, node.id)] > 0) return null;
+  let from = null;
+  for (const g of node.grants) {
+    let src = null;
+    for (const [key, rank] of Object.entries(char.nodes || {})) {
+      if (!rank) continue;
+      const [c, id] = key.split('/');
+      if (c === cls) continue;
+      const n = nodeOf(rules, c, id);
+      if (n?.kind === 'prof' && n.grants?.includes(g)) { src = classDef(rules, c).name; break; }
+    }
+    if (!src) {
+      const TT = rules.data.talents?.talents || {};
+      const t = Object.keys(char.talents || {}).find(id => char.talents[id] && TT[id]?.grants?.prof?.includes(g));
+      if (t) src = `the ${TT[t].name} talent`;
+    }
+    if (!src) return null;
+    from = from || src;
+  }
+  return from;
+}
+/**
+ * What a class can come to use, over its whole tree (live report #165: "I want to know which classes can learn
+ * scepters"): { weapons: [{ id, name, level, free }], armour: [...], spells: [{ id, name, level }] }, each by the class
+ * level it opens at. Training ids are data/proficiency.json names; armour = its `armour` keys (+ shield).
+ */
+export function classOutlook(rules, cls) {
+  const d = classDef(rules, cls);
+  const P = rules.data.proficiency, out = { weapons: [], armour: [], spells: [] };
+  if (!d) return out;
+  for (const n of [...d.nodes].sort((a, b) => a.level - b.level)) {
+    if (n.kind === 'prof') {
+      for (const g of n.grants || []) {
+        const list = P.armour?.[g] || g === 'shield' ? out.armour : out.weapons;
+        if (!list.some(x => x.id === g)) list.push({ id: g, name: P.names?.[g] || g, level: n.level, free: !!n.free });
+      }
+    } else if (n.kind === 'spell' && !(n.rank > 1)) {
+      out.spells.push({ id: n.spell, name: nodeName(rules, n), level: n.level });
+    }
+  }
+  return out;
+}
+
+/** Owned for `needs`: bought in this class, or (a training) already known from another class. */
+const ownedFor = (rules, char, cls, id) => char.nodes?.[nodeKey(cls, id)] > 0 || !!trainedElsewhere(rules, char, cls, nodeOf(rules, cls, id));
+
 /** Why the next rank of `nodeId` cannot be bought now, or null. */
 export function nodeRefusal(rules, char, cls, nodeId) {
   const def = classDef(rules, cls);
@@ -153,8 +210,10 @@ export function nodeRefusal(rules, char, cls, nodeId) {
   const max = nodeMaxRank(rules, node);
   const label = nodeName(rules, node);
   if (have >= max) return `You already have ${label}.`;
+  const from = trainedElsewhere(rules, char, cls, node);
+  if (from) return `You already have ${label} from ${from}.`;
   if (lvl < node.level) return `${label} opens at ${def.name} level ${node.level}.`;
-  const missing = nodeNeeds(node).filter(id => !(char.nodes?.[nodeKey(cls, id)] > 0)).map(id => nodeName(rules, nodeOf(rules, cls, id)));
+  const missing = nodeNeeds(node).filter(id => !ownedFor(rules, char, cls, id)).map(id => nodeName(rules, nodeOf(rules, cls, id)));
   if (missing.length) return `${label} needs ${missing.join(' and ')} first.`;
   if (node.choice) {
     const other = def.nodes.find(n => n.choice === node.choice && n.id !== node.id && (char.nodes?.[nodeKey(cls, n.id)] || 0) > 0);
@@ -201,7 +260,7 @@ export function cleanNodes(rules, char) {
       const [cls, id] = key.split('/');
       const node = nodeOf(rules, cls, id);
       if (node.free) continue;
-      if (nodeNeeds(node).some(n => !nodes[nodeKey(cls, n)])) { delete nodes[key]; drop = changed = true; }
+      if (nodeNeeds(node).some(n => !nodes[nodeKey(cls, n)] && !trainedElsewhere(rules, { ...char, nodes }, cls, nodeOf(rules, cls, n)))) { delete nodes[key]; drop = changed = true; }
     }
     if (!drop) break;
   }
@@ -270,10 +329,53 @@ export function classPower(rules, char, cls) {
   return 1 + C(rules).rules.classPowerPerLevel * Math.max(0, lvl - 1);
 }
 
-/** The row a cast uses: rank, owned modifiers and class depth. null if the spell is not known. */
+// ---------------------------------------------------------------- shapes' own abilities (report #162)
+// Owner 2026-11-27: "make druid shapeshift forms come with an attack or two unique to them". A shape spell's row lists
+// `form.skills` (spell ids whose rows carry `formOnly: <form id>`): knowing the shape is knowing them, and while in
+// the shape they take the action bar's first buttons (never a shape's own button, so you can always change back).
+/** The shape spell (known by `char`) whose form id is `formId`, or null. */
+function shapeSpell(rules, char, formId) {
+  if (!formId) return null;
+  for (const id of Object.keys(spellSources(rules, char))) if (rules.spells[id]?.base?.form?.id === formId) return id;
+  return null;
+}
+/** A shape's display name ('Wolf') from its form id. */
+export function formName(rules, formId) {
+  for (const cat of Object.values(rules.spells)) if (cat.base?.form?.id === formId) return cat.base.form.name;
+  return formId;
+}
+/** The abilities a shape gives (spell ids), for a character in `formId` (null: none). */
+export function formSkills(rules, char, formId) {
+  const s = shapeSpell(rules, char, formId);
+  return s ? [...(rules.spells[s].base.form.skills || [])].filter(id => rules.spells[id]) : [];
+}
+/** The action bar as it is now: the saved bar, with the shape's abilities on its first buttons while in a shape. */
+export function barFor(rules, char, formId = null) {
+  const bar = [...(char.bar || [])];
+  const skills = formSkills(rules, char, formId);
+  if (!skills.length) return bar;
+  const slots = C(rules).rules.barSlots || 8;
+  while (bar.length < slots) bar.push(null);
+  const isShape = id => !!(id && rules.spells[id]?.base?.form);
+  let i = 0;
+  for (const sk of skills) {
+    while (i < bar.length && isShape(bar[i])) i++;
+    if (i >= bar.length) break;
+    bar[i++] = sk;
+  }
+  return bar;
+}
+
+/** The row a cast uses: rank, owned modifiers and class depth. null if the spell is not known. A shape's own ability
+ *  is known with the shape (rank 1, the shape's class depth). */
 export function castRow(rules, char, spellId) {
-  const src = spellSources(rules, char)[spellId];
-  if (!src) return null;
+  let src = spellSources(rules, char)[spellId];
+  if (!src) {
+    const formId = rules.spells[spellId]?.base?.formOnly;
+    const shape = formId && shapeSpell(rules, char, formId);
+    if (!shape) return null;
+    src = { cls: spellSources(rules, char)[shape].cls, rank: 1 };
+  }
   const row = spellRow(rules, spellId, { rank: src.rank, mods: modsForSpell(rules, char, spellId) });
   row.classPower = classPower(rules, char, src.cls);
   row.cls = src.cls;

@@ -97,6 +97,9 @@
 .cls-rank { position: absolute; top: 4px; right: 6px; font-size: 12px; font-weight: 800; color: var(--gold); letter-spacing: .04em; }
 .cls-free { font-size: 12px; color: #8fd06a; font-weight: 700; }
 .cls-got { position: absolute; top: 4px; left: 6px; color: #8fd06a; }
+.cls-from { font-size: 12px; color: #8fd06a; font-weight: 700; }   /* #154: a training known from another class */
+.cls-node.is-elsewhere { opacity: .85; }
+.lu-node.is-elsewhere small { color: #8fd06a; }
 .cls-node.is-rank .ow-icon, .cls-node.is-rank > svg:first-child { filter: saturate(1.25) brightness(1.08); }
 .cls-lvl { display: inline-grid; place-items: center; min-width: 30px; height: 26px; border-radius: 13px; border: 1px solid var(--edge-soft); color: var(--ink-dim); font-weight: 800; font-size: 13px; }
 .cls-lvl.reached { border-color: var(--gold-deep); color: var(--gold); }
@@ -219,3 +222,24 @@
   .bag-foot-hint { display: none; }
   .ow-win.win-loot { margin: auto 0 0; width: 100%; max-height: 62%; }
 }
+
+/* #165: what a class can come to use (weapons, armour, spells, with the level each opens at) on every class card,
+   the "Can use" filter on All classes, and the rest of the tree under the level-up points */
+.cls-outlook { display: flex; flex-direction: column; gap: 3px; margin: 4px 0 2px; font-size: 13px; line-height: 1.35; }
+.cls-outlook p { margin: 0; display: flex; flex-wrap: wrap; gap: 3px 8px; align-items: baseline; }
+.cls-outlook b { min-width: 58px; font-size: 12px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--ink-dim); }
+.cls-card .cls-outlook b, .lu-class .cls-outlook b { font-size: 12px; color: var(--ink-dim); }
+.cls-outlook span { color: var(--ink); }
+.cls-outlook i { font-style: normal; margin-left: 4px; font-size: 11px; color: var(--ink-dim); }
+.cls-outlook .is-hi { color: #f0d08a; font-weight: 800; }
+.cls-can { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
+.cls-can > .ow-dim { font-size: 13px; font-weight: 700; margin-right: 2px; }
+.cls-can-chip { min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--edge-soft); background: rgba(0, 0, 0, .25); color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.cls-can-chip:hover, .cls-can-chip.pad-focus { border-color: var(--gold); }
+.cls-can-chip.is-on { border-color: #f0d08a; background: linear-gradient(#d8ac57, #a97b30); color: #241a0d; font-weight: 800; }
+.lu-future h3 .ow-dim { font-size: 13px; font-weight: 600; margin-left: 6px; }
+.lu-later { margin-top: 10px; }
+.lu-later-lvl { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-dim); }
+.lu-node.is-future { opacity: .72; }
+.lu-node.is-future small { color: var(--ink-dim); }
+

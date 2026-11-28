@@ -171,6 +171,24 @@ export async function createFace(ctx) {
   }
   const sample = (p, dv = 0) => { const [x, y] = P([p[0], p[1] + dv]); const d = g.getImageData(Math.round(x), Math.round(y), 1, 1).data; return [d[0], d[1], d[2]]; };
   const list = k => (Array.isArray(U[k]?.[0]) ? U[k] : [U[k]]);
+  /**
+   * A soft (blurred) shape: drawn on a small side canvas covering only its own box, then blurred onto the face ONCE.
+   * A canvas filter is applied draw call by draw call through a layer the size of the clip — the whole 1024² face — so
+   * 61 blurred strips (the hairline band) cost ~750 ms each body and froze the game every time a townsperson got their
+   * body (Oathwild lag reports #157/#164/#168, 2026-11-27). Here: 1 blur of a small picture, ~10 ms.
+   * `box` = [x0, y0, x1, y1] in face pixels (the shape's extent, line widths included); `draw(ctx)` draws in face pixels.
+   */
+  function soft(box, px, draw) {
+    const pad = Math.ceil(px * 3 + 2);
+    const ox = Math.max(0, Math.floor(box[0] - pad)), oy = Math.max(0, Math.floor(box[1] - pad));
+    const w = Math.min(S, Math.ceil(box[2] + pad)) - ox, h = Math.min(S, Math.ceil(box[3] + pad)) - oy;
+    if (w <= 0 || h <= 0) return;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const l = c.getContext('2d', { willReadFrequently: true });   // stays in memory like the face canvas (no GPU read-back)
+    l.translate(-ox, -oy); draw(l);
+    g.save(); g.filter = `blur(${px}px)`; g.drawImage(c, ox, oy); g.restore();
+  }
+  const boxOf = (pts, grow = 0) => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } return [x0 - grow, y0 - grow, x1 + grow, y1 + grow]; };
 
   /** Short hair strokes inside a band: `along` = point on the centre line at t, `dir` = stroke direction at t. */
   function strokes(n, r, fn, color, alpha, width) {
@@ -196,12 +214,13 @@ export async function createFace(ctx) {
       const prof = t => W * (t < 0.15 ? 0.75 + t / 0.15 * 0.25 : 1 - Math.max(0, t - 0.55) / 0.45 * 0.65);
       const r = rng((side === 'l' ? 11 : 29) + id.length * 97);
       // soft underlayer so the strokes read as one shape from afar
-      g.save(); g.filter = `blur(${Math.max(1, W * 0.35)}px)`;
-      g.fillStyle = css(col, 0.28 + B.soft * 0.25);
-      g.beginPath();
-      for (let i = 0; i <= 20; i++) { const t = i / 20, q = pt(t); g.lineTo(q[0], q[1] - prof(t) * 0.5); }
-      for (let i = 20; i >= 0; i--) { const t = i / 20, q = pt(t); g.lineTo(q[0], q[1] + prof(t) * 0.5); }
-      g.fill(); g.restore();
+      const band = [];
+      for (let i = 0; i <= 20; i++) { const t = i / 20, q = pt(t); band.push([q[0], q[1] - prof(t) * 0.5]); }
+      for (let i = 20; i >= 0; i--) { const t = i / 20, q = pt(t); band.push([q[0], q[1] + prof(t) * 0.5]); }
+      soft(boxOf(band), Math.max(1, W * 0.35), l => {
+        l.fillStyle = css(col, 0.28 + B.soft * 0.25);
+        l.beginPath(); for (const q of band) l.lineTo(q[0], q[1]); l.fill();
+      });
       // hairs: rooted along the band, pointing toward the outer end and a little up (inner hairs point up)
       const n = Math.round(260 * B.density);
       const dirOut = Math.sign(b[0] - a[0]);
@@ -222,10 +241,11 @@ export async function createFace(ctx) {
       const outerFirst = Math.abs(up[0][0] - P(U['eye_outer_' + side])[0]) < Math.abs(up.at(-1)[0] - P(U['eye_outer_' + side])[0]);
       const ordered = outerFirst ? [...up].reverse() : up;   // inner → outer
       // socket shading + crease above the lid
-      g.save(); g.filter = `blur(${cm * 0.25}px)`;
-      g.strokeStyle = css([90, 50, 40], 0.22 * (E.crease || 0.6)); g.lineWidth = cm * 0.35;
-      g.beginPath(); ordered.forEach((q, i) => (i ? g.lineTo : g.moveTo).call(g, q[0], q[1] - cm * (0.35 + (E.crease || 0) * 0.1))); g.stroke();
-      g.restore();
+      const crease = ordered.map(q => [q[0], q[1] - cm * (0.35 + (E.crease || 0) * 0.1)]);
+      soft(boxOf(crease, cm * 0.35), cm * 0.25, l => {
+        l.strokeStyle = css([90, 50, 40], 0.22 * (E.crease || 0.6)); l.lineWidth = cm * 0.35;
+        l.beginPath(); crease.forEach((q, i) => (i ? l.lineTo : l.moveTo).call(l, q[0], q[1])); l.stroke();
+      });
       // lash line: thicker toward the outer corner, a flick for sharp / upswept eyes
       g.lineCap = 'round'; g.lineJoin = 'round';
       for (let i = 1; i < ordered.length; i++) {
@@ -349,13 +369,15 @@ export async function createFace(ctx) {
     const at = t => { const f = t * (line.length - 1), i = Math.min(line.length - 2, Math.floor(f)); return lerp2(line[i], line[i + 1], f - i); };
     const drop = cm * 0.55, up = cm * 2.2;
     // soft band: hair colour above the line, fading out just below it
-    g.save(); g.filter = `blur(${cm * 0.18}px)`;
-    for (let i = 0; i <= 60; i++) {
-      const q = at(i / 60), gr = g.createLinearGradient(q[0], q[1] - up, q[0], q[1] + drop);
-      gr.addColorStop(0, css(col, 0.9 * density)); gr.addColorStop(up / (up + drop), css(col, 0.55 * density)); gr.addColorStop(1, css(col, 0));
-      g.fillStyle = gr; g.fillRect(q[0] - cm * 0.35, q[1] - up, cm * 0.7, up + drop);
-    }
-    g.restore();
+    // (61 strips, ONE blur: see soft())
+    const strips = []; for (let i = 0; i <= 60; i++) strips.push(at(i / 60));
+    soft(boxOf(strips.flatMap(q => [[q[0] - cm * 0.35, q[1] - up], [q[0] + cm * 0.35, q[1] + drop]])), cm * 0.18, l => {
+      for (const q of strips) {
+        const gr = l.createLinearGradient(q[0], q[1] - up, q[0], q[1] + drop);
+        gr.addColorStop(0, css(col, 0.9 * density)); gr.addColorStop(up / (up + drop), css(col, 0.55 * density)); gr.addColorStop(1, css(col, 0));
+        l.fillStyle = gr; l.fillRect(q[0] - cm * 0.35, q[1] - up, cm * 0.7, up + drop);
+      }
+    });
     // single hairs crossing the line, pointing down and out from the middle of the forehead
     const mid = P(U.nose_bridge)[0];
     strokes(Math.round(1400 * density), r, u => {

@@ -31,7 +31,7 @@ export default {
     },
     blade_rush: {
       name: 'Blade Rush', shape: 'dash', element: 'physical', mult: 1.6, range: 12, splash: 1.8, cooldown: 9, mp: 8,
-      dash: { range: 12 }, knock: { push: 2, down: 1 },
+      dash: { through: true, range: 12 }, knock: { push: 2, down: 1 },
       ranks: ranks({ range: 3, dash: { range: 15 } }, { statuses: [{ id: 'bleed', seconds: 6 }] }),
     },
     smoke_bomb: {

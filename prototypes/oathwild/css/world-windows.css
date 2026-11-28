@@ -216,6 +216,15 @@
 .ow-menu-row:hover, .ow-menu-row.pad-focus { color: var(--gold); background: rgba(232, 193, 112, .05); }
 .ow-menu-dot { position: absolute; top: 8px; right: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
 .ow-menu-row .ow-menu-dot { position: static; margin-left: auto; }
+/* the one count bubble (ui/alerts.js bubble): points waiting to be spent — on the ☰ button, the menu tiles and the
+   desktop window buttons (#151). Sits on the corner, never changes the button's size (rule: the top bar fits 360 px) */
+.ow-bubble { position: absolute; top: -7px; right: -7px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #d9503a; color: #fff; font: 800 13px/22px system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px rgba(20, 15, 10, .9), 0 2px 6px rgba(0, 0, 0, .5); pointer-events: none; }
+.ow-menu-tile .ow-bubble { top: 6px; right: 6px; }
+.ow-menu-tile.is-due { border-color: #f0d08a; background: linear-gradient(rgba(216, 172, 87, .22), rgba(169, 123, 48, .12)); box-shadow: 0 0 12px rgba(240, 208, 138, .35); }
+.ow-menu-due { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; margin: 8px 0 2px; padding: 8px 14px; border-radius: 9px; border: 1px solid #f0d08a; background: linear-gradient(#d8ac57, #a97b30); color: #241a0d; font-weight: 800; font-size: 16px; cursor: pointer; text-align: left; }
+.ow-menu-due small { display: block; font-weight: 600; font-size: 13px; opacity: .85; }
+.ow-menu-due .ow-key { margin-left: auto; font-size: 12px; font-weight: 800; padding: 0 6px; border-radius: 4px; background: rgba(0, 0, 0, .25); color: #241a0d; }
+.ow-menu-due:hover, .ow-menu-due.pad-focus { box-shadow: 0 0 0 3px var(--gold), 0 0 14px rgba(240, 208, 138, .7); }
 
 /* ---- settings ---- */
 .ow-set-row { display: flex; align-items: center; gap: 14px; justify-content: space-between; min-height: 52px; padding: 6px 0; border-bottom: 1px solid rgba(107, 83, 50, .35); }

@@ -177,3 +177,29 @@ test('a known spell counts for the class it came from (deeper class = stronger)'
   assert.ok(castRow(rules, ch, 'cleave').classPower > before);
   assert.equal(spellSources(rules, ch).cleave.cls, 'warrior');
 });
+
+// live report #154 (2026-11-27): a training already known from another class is shown owned and never costs a point
+test('#154: staff training from Mage counts as known in another class; its mastery can still be bought', async () => {
+  const { rules } = await import('./setup.mjs');
+  const { createCharacter, levelUp, addXp, xpToReach } = await import('../../js/rules/levels.js');
+  const { nodeRefusal, trainedElsewhere, classDef, nodeKey, buyNode } = await import('../../js/rules/classes.js');
+  const { makeRng } = await import('../../js/rules/farhold.js');
+  const assert = (await import('node:assert/strict')).default;
+  // find two classes that both have a staff training node
+  const withStaff = Object.entries(rules.data.classes.classes).filter(([, d]) => d.open && d.nodes.some(n => n.kind === 'prof' && n.grants?.includes('staff'))).map(([k]) => k);
+  assert.ok(withStaff.length >= 2, `two base classes train staves (${withStaff})`);
+  const [a, b] = withStaff;
+  const r = createCharacter(rules, { attributes: { str: 12, dex: 12, con: 12, int: 13, wis: 13, cha: 12 }, cls: a }, makeRng(2));
+  assert.ok(r.ok, r.why);
+  const ch = r.char;
+  addXp(rules, ch, xpToReach(rules, 10));
+  while (ch.level < 9) { const lu = levelUp(rules, ch, { cls: ch.level < 5 ? a : b }); assert.ok(lu.ok, lu.why); }
+  const nA = classDef(rules, a).nodes.find(n => n.kind === 'prof' && n.grants.includes('staff'));
+  if (!(ch.nodes[nodeKey(a, nA.id)] > 0)) assert.ok(buyNode(rules, ch, a, nA.id).ok);
+  const nB = classDef(rules, b).nodes.find(n => n.kind === 'prof' && n.grants.includes('staff'));
+  if (ch.nodes[nodeKey(b, nB.id)] > 0) return;   // free in both: nothing to waste
+  assert.equal(trainedElsewhere(rules, ch, b, nB), classDef(rules, a).name);
+  assert.match(nodeRefusal(rules, ch, b, nB.id), /already have .* from /);
+  const mastery = classDef(rules, b).nodes.find(n => (n.needs || []).includes(nB.id));
+  if (mastery && mastery.level <= ch.classLevels[b]) assert.ok(!/first/.test(nodeRefusal(rules, ch, b, mastery.id) || ''), 'the mastery does not ask for the training again');
+});

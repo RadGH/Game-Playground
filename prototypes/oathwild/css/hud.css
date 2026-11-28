@@ -87,7 +87,10 @@ body[data-device="touch"] .hud-key:empty, .hud-key:empty { display: none; }
 .hud-slot.nomana svg, .hud-slot.nomana .ik { filter: grayscale(.7) brightness(.6) sepia(.3) hue-rotate(180deg); }
 .hud-slot.aiming { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
 .hud-slot:hover, .hud-slot.pad-focus { border-color: var(--gold); }
-.hud-levelup { pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #f0d08a; background: linear-gradient(#d8ac57, #a97b30); color: #241a0d; font-weight: 800; font-size: 15px; cursor: pointer; animation: hudGlow 1.6s ease-in-out infinite; }
+/* #151: no Level up button in the control area — the ☰ button carries a count bubble (ui/alerts.js) and glows; the
+   window button that spends the points is lit the same way */
+.hud-menu.is-due, .hud-win-btn.is-due { border-color: #f0d08a; animation: hudGlow 1.6s ease-in-out infinite; }
+.hud-menu { overflow: visible; }
 @keyframes hudGlow { 50% { box-shadow: 0 0 18px rgba(240, 208, 138, .85); } }
 .hud-wins { position: absolute; right: calc(12px + var(--safe-r)); bottom: calc(12px + var(--safe-b)); display: flex; gap: 6px; }
 .hud-win-btn { pointer-events: auto; position: relative; width: 46px; height: 46px; border-radius: 9px; border: 1px solid var(--edge); background: rgba(26, 21, 15, .8); display: grid; place-items: center; cursor: pointer; color: var(--ink); }

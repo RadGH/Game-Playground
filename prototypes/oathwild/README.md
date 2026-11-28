@@ -69,6 +69,32 @@ title, save / reload of the record and an unopened chest, the same hero in the o
 [--phone]` (the player's path in a real browser), walk.mjs lines `worlds-new-arena`, `arena-board`, `arena-ladder`,
 `arena-chest`, `arena-hud`.
 
+## Levelling screens (live reports #148, #151, #152, #154, #165, #166 — 2026-11-27)
+
+- **Points waiting** (`js/client/ui/alerts.js`, #151): no Level up button in the control area any more. `waiting(app)`
+  counts what can be spent NOW (levels, banked attribute points, class points with something to buy, talent points
+  with a talent open — a point with nothing to buy is never counted, so the bubble can't nag forever) and `bubble(n)`
+  draws the one red count bubble. The ☰ button carries the total and glows; in the ☰ menu a lit **Level up** row
+  (first for the pad) leads to the level-up window and the Character / Classes / Talents tiles are lit with their own
+  counts; on desktop the bottom-right window buttons get the same bubble. N still opens the level-up window. Use
+  `waiting` + `bubble` for any later "something to spend" button.
+- **Attribute points are banked** (#152): the level-up window never asks for one (the preview says "+1 attribute
+  point — spend it on the Character sheet, any time"); the sheet's + buttons spend it whenever. The server always
+  accepted a level-up without one.
+- **Respec re-picks** (#166): `levelUp`'s `gained` reads the class-level total, not `char.level` — after a full
+  respec `char.level` stays at the XP level while the hero re-picks, so every re-picked level claimed an attribute
+  point and the third pick could not be confirmed. Test: `tests/rules/levels.test.mjs` "#166".
+- **Trainings known from another class** (#154): `classes.js trainedElsewhere` — a weapon / armour training node the
+  hero already has from another class (or a talent) shows ticked "From Mage", can't be bought, and counts as owned
+  for the mastery that needs it. Test: `tests/rules/classes.test.mjs` "#154".
+- **What a class can use** (#165): `classes.js classOutlook(rules, cls)` (weapons, armour, spells by the class level
+  they open at) is on every class card (level-up and Classes → All classes, `win-classes.js outlookHtml`); All classes
+  has **Can use** chips ("Sceptres" keeps only the classes that teach sceptres); the level-up tree shows the later
+  levels too ("Later in the Cleric tree"), each readable.
+- **A requirement is said once** (#148): an opened node card leaves out its red needs line; the action row under it
+  says it.
+- Browser check: `flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/levelling-reports.mjs` (desktop + phone).
+
 ## Lag reports (2026-11-26)
 
 Owner: "severe stalls/lag on desktop … How can we capture that info to investigate?" The lag recorder

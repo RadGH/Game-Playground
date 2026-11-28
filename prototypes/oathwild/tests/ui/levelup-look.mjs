@@ -101,10 +101,9 @@ for (const width of widths) {
     await page.locator('.win-levelup .lu-detail [data-act="spend"]').tap(); await page.waitForTimeout(300);
     const spent = await page.evaluate(() => ({ added: document.querySelectorAll('.lu-node.is-added').length, left: document.querySelector('.lu-left')?.textContent, undo: !!document.querySelector('.lu-detail [data-act="unspend"]') }));
     check('Spend a point adds one rank (and offers it back)', spent.added === 1 && spent.left !== before.left && spent.undo, JSON.stringify(spent));
-    if (await page.locator('.win-levelup .lu-attr').count()) {
-      await page.locator('.win-levelup .lu-attr').first().tap(); await page.waitForTimeout(250);
-      check('picking an attribute shows what it gives', await page.evaluate(() => !!document.querySelector('.lu-attrs + .lu-detail .tt-title')));
-    }
+    // #152: no attribute picker here — the point is banked for the Character sheet, Confirm never waits for it
+    const noAttr = await page.evaluate(() => ({ pickers: document.querySelectorAll('.win-levelup .lu-attr').length, confirm: !document.querySelector('.win-levelup [data-act="confirm"]')?.disabled }));
+    check('level up asks for no attribute point and Confirm is ready (#152)', noAttr.pickers === 0 && noAttr.confirm, JSON.stringify(noAttr));
     await page.screenshot({ path: out('levelup-4-spent') });
     await page.locator('.win-levelup [data-act="confirm"]').tap();
     await page.waitForFunction(l => window.app.me.char.level > l, lvl0, { timeout: 20000 }).catch(() => {});

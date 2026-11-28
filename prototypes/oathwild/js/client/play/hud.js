@@ -10,6 +10,7 @@ import { xpToReach } from '../../rules/levels.js';
 import { questLog } from '../../world/quests.js';
 import { esc } from '../ui/kit.js';
 import { tipAttrs } from '../ui/tip.js';
+import { waiting, bubble, WAIT_LABEL } from '../ui/alerts.js';
 import { uiIcon, glyph, spellIcon } from '../ui/icons.js';
 import { hintFor } from '../input/bindings.js';
 import { createMinimap } from './minimap.js';
@@ -49,7 +50,6 @@ export function createHud(app, play) {
   <button type="button" class="hud-prompt" data-act="use" hidden></button>
   <div class="hud-cast" hidden><i></i><span></span></div>
   <div class="hud-bottom">
-    <button type="button" class="hud-levelup" data-act="levelup" hidden></button>
     <div class="hud-xp"><i></i><span></span></div>
     <div class="hud-bar-row"><div class="hud-slots"></div></div>
   </div>
@@ -66,7 +66,7 @@ export function createHud(app, play) {
     meAuras: $('[data-auras="me"]'), party: $('.hud-party'), target: $('.hud-target'), tgName: $('.hud-tg-name'), tgLevel: $('.hud-tg-level'),
     tgHp: $('.hud-target .hud-fill'), tgHpT: $('.hud-target .hud-hp span'), tgAuras: $('[data-auras="target"]'),
     tracker: $('.hud-tracker'), prompt: $('.hud-prompt'), cast: $('.hud-cast'), slots: $('.hud-slots'), xp: $('.hud-xp i'), xpT: $('.hud-xp span'),
-    levelup: $('.hud-levelup'), wins: $('.hud-wins'), log: $('.hud-log'), down: $('.hud-down'), plates: $('.hud-plates'), nums: $('.hud-nums'), cross: $('.hud-cross'),
+    menu: $('.hud-menu'), wins: $('.hud-wins'), log: $('.hud-log'), down: $('.hud-down'), plates: $('.hud-plates'), nums: $('.hud-nums'), cross: $('.hud-cross'),
     net: $('.hud-net'), miniPlace: $('.hud-mini-place'), goal: $('.hud-goal'), goalDist: $('.hud-goal b'),
   };
   // the tracker: tap a quest to make it the marked one (the gold diamond); tap the marked one for the Quests window
@@ -77,7 +77,6 @@ export function createHud(app, play) {
   });
   loadRoutes(app);
   root.querySelector('[data-act="menu"]').onclick = () => app.openWindow('menu', { where: 'play' });
-  el.levelup.onclick = () => app.openWindow('levelup');
   for (const n of root.querySelectorAll('button')) n.style.pointerEvents = 'auto';
   // the interact prompt is a button too: tap / click = Use, hold = bring a fallen friend back (phones have no E key)
   // Use acts when the finger LIFTS (a tap), like any button; holding it down keeps 'interact' held (bringing a fallen
@@ -94,7 +93,33 @@ export function createHud(app, play) {
 
   // ---- window buttons (bottom right; on phones they live in the ☰ menu)
   const WINS = [['bag', 'bag', 'Bag'], ['sheet', 'sheet', 'Character'], ['classes', 'skills', 'Classes'], ['talents', 'perks', 'Talents'], ['spellbook', 'journal', 'Spellbook'], ['quests', 'callboard', 'Quests'], ['trade', 'prof_enchanting', 'Trade skills'], ['map', 'map', 'Map']];
+  // the window a waiting count belongs to (#151): Character holds the Level up button and the attribute plus buttons
+  const WAIT_OF = { sheet: ['levelup', 'sheet'], classes: ['classes'], talents: ['talents'] };
+  const waitFor = (W, id) => (WAIT_OF[id] || []).reduce((s, k) => s + (W[k] || 0), 0);
+  const waitText = (W, id) => (WAIT_OF[id] || []).filter(k => W[k]).map(k => WAIT_LABEL[k](W[k])).join(', ');
+  let waitKey = '', waitMe = null;
+  /** The ☰ count bubble and the window buttons' bubbles + highlight (live report #151: no Level up button in the
+   *  control area — the menu button says something is waiting, the button that spends it is lit). */
+  function drawWaiting() {
+    if (app.me === waitMe && waitKey) return;   // only when the server sent my character again (not every frame)
+    waitMe = app.me;
+    const W = waiting(app);
+    const k = JSON.stringify(W);
+    if (k === waitKey) return;
+    waitKey = k;
+    el.menu.querySelector('.ow-bubble')?.remove();
+    if (W.total) el.menu.insertAdjacentHTML('beforeend', bubble(W.total, Object.keys(WAIT_LABEL).filter(x => W[x]).map(x => WAIT_LABEL[x](W[x])).join(', ')));
+    el.menu.classList.toggle('is-due', W.total > 0);
+    el.menu.setAttribute('aria-label', W.total ? `Menu (${Object.keys(WAIT_LABEL).filter(x => W[x]).map(x => WAIT_LABEL[x](W[x])).join(', ')})` : 'Menu');
+    for (const b of el.wins.querySelectorAll('[data-win]')) {
+      const n = waitFor(W, b.dataset.win);
+      b.querySelector('.ow-bubble')?.remove();
+      if (n) b.insertAdjacentHTML('beforeend', bubble(n, waitText(W, b.dataset.win)));
+      b.classList.toggle('is-due', n > 0);
+    }
+  }
   function drawWins() {
+    waitKey = ''; waitMe = null;
     el.wins.innerHTML = WINS.map(([id, ic, name]) => `<button type="button" class="hud-win-btn" data-win="${id}" ${tipAttrs('text', { title: name, text: hintFor(app.bindings, id, app.device) ? `Key: ${hintFor(app.bindings, id, app.device)}` : name })} aria-label="${name}">${uiIcon(ic, 24)}<span class="hud-key">${esc(hintFor(app.bindings, id, app.device))}</span></button>`).join('');
     for (const b of el.wins.querySelectorAll('[data-win]')) b.onclick = () => app.openWindow(b.dataset.win);
   }
@@ -288,9 +313,7 @@ export function createHud(app, play) {
       const next = xpToReach(app.rules, c.level + 1), prev = xpToReach(app.rules, c.level);
       width(el.xp, next ? (c.xp - prev) / Math.max(1, next - prev) : 1);
       set(el.xpT, 'textContent', next ? `${fmt(c.xp)} / ${fmt(next)} experience` : 'Highest level for now');
-      const pend = app.me?.pending || 0;
-      el.levelup.hidden = !pend;
-      if (pend) set(el.levelup, 'innerHTML', `${glyph('level', 18)}<span>Level up${pend > 1 ? ` (${pend})` : ''}</span><span class="hud-key">${esc(hintFor(app.bindings, 'levelup', app.device))}</span>`);
+      drawWaiting();
       // quest tracker (≤ 3 quests: name, region, the step with its counts, distance; coloured by level) + the guide
       if (app.ws && app.W) {
         const wsLike = { quests: app.ws.quests || {}, flags: app.ws.flags || [], playerFlags: { [c.id]: app.ws.my || [] } };

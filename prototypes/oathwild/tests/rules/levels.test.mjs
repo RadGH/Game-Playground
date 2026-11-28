@@ -129,3 +129,28 @@ test('kill XP by level gap: grey 5 below, falling below, +25% cap from 3 above; 
   assert.equal(at(3, 3, 3), at(3, 3, 1), 'three helpers: each gets the full XP');
   assert.equal(at(2, 9, 2), Math.round(at(2, 2) * 1.25), 'a low hero carried by a high friend: +25%, no penalty');
 });
+
+// live report #166 (2026-11-27): "I respecced as lv2 bard and then put 1 pt mage and wanted 1 pt cleric but I can't
+// confirm the cleric choice it is disabled." After a full respec char.level stayed at the XP level, so every re-picked
+// level claimed an attribute point; the window asked for one each time and the third ran out (Confirm disabled).
+test('#166: after a full respec, bard 2 → mage 1 → cleric 1 all go through, attribute points only on even levels', () => {
+  const r = createCharacter(rules, { attributes: { str: 10, dex: 12, con: 12, int: 13, wis: 13, cha: 14 }, cls: 'bard' }, makeRng(4));
+  assert.ok(r.ok, r.why);
+  const ch = r.char;
+  addXp(rules, ch, xpToReach(rules, 4));
+  for (const cls of ['bard', 'mage', 'cleric']) assert.ok(levelUp(rules, ch, { cls }).ok);
+  assert.equal(totalLevel(ch), 4);
+  ch.gold = 1e6;
+  assert.ok(respec(rules, ch, 'full').ok);
+  assert.equal(pendingLevels(rules, ch), 4);
+  const gotAttr = [];
+  for (const cls of ['bard', 'bard', 'mage', 'cleric']) {
+    const before = attrPointsLeft(rules, ch);
+    const lu = levelUp(rules, ch, { cls, flags: [] });
+    assert.ok(lu.ok, `${cls}: ${lu.why}`);
+    if (lu.gained.attrPoint) { gotAttr.push(lu.gained.level); assert.ok(attrPointsLeft(rules, ch) >= 1, `level ${lu.gained.level}: an attribute point to spend (had ${before})`); spendAttrPoint(rules, ch, 'cha'); }
+  }
+  assert.deepEqual(gotAttr, [2, 4], 'an attribute point on character levels 2 and 4 only');
+  assert.deepEqual(ch.classLevels, { bard: 2, mage: 1, cleric: 1 });
+  assert.equal(attrPointsLeft(rules, ch), 0);
+});

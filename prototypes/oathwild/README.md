@@ -322,7 +322,9 @@ Plan and every call: `docs/BRAINSTORM-2026-11-27-reports.md` §B.
   turned black and values capped at 64, right after the scene draw (High) and right before the bloom (Medium + High).
   Lessons rule 87. Check: `xvfb-run -a node tests/ui/firefox-attack.mjs --quality high` (Firefox runs headed in
   `xvfb-run`: no WebGL headless on this VM) measures how flat each frame is while attacking; 0 black frames now.
-Tests: `tests/rules/feel.test.mjs` (charge, blink), `tests/rules/shapes-pets.test.mjs` (#149 #162 #167 #169).
+Tests: `tests/rules/feel.test.mjs` (charge, blink), `tests/rules/shapes-pets.test.mjs` (#149 #162 #167 #169); browser:
+`tests/ui/shape-bar.mjs` (wolf abilities on the bar and cast from button 1, desktop + phone). The dev game server must be
+restarted after a rules change (`systemctl --user restart oathwild-dev`) — the page loads fresh, the server does not.
 
 ## Swing effects (owner report #138, 2026-11-26)
 

@@ -1,4 +1,4 @@
-// Fluffy leaf tufts (js/client/render/tufts.js, owner 2026-11-24 "trees look bad compared to Thousandvale"): every
+// Fluffy leaf tufts (treekit/js/tufts.js, owner 2026-11-24 "trees look bad compared to Thousandvale"): every
 // leafy species gets a full crown of tufts at EVERY detail level (Low used to draw two flat cards per clump), the
 // crown counts in the tree's height (so trees.js scales it to scatter.js's size), and no bare sky shows through a clump.
 import { test } from 'node:test';
@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { register } from 'node:module';
 // the tree builder imports 'three' as a browser would; the playground's loader maps it to vendor/three in node
 register('../../../../avatar-3d/tests/three-loader.mjs', import.meta.url);
-const { buildStoryTree, storyPlan } = await import('../../js/client/render/story-trees.js');
+const { buildStoryTree, storyPlan } = await import('../../../../treekit/js/build.js');
 const { STORY_TREES } = await import('../../js/client/render/story-trees-data.js');
 const { TREE_SPECIES } = await import('../../js/world/scatter.js');
 

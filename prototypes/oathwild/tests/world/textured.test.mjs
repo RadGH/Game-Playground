@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { register } from 'node:module';
 register('../../../../avatar-3d/tests/three-loader.mjs', import.meta.url);
-const { buildStoryTree } = await import('../../js/client/render/story-trees.js');
+const { buildStoryTree } = await import('../../../../treekit/js/build.js');
 const { TREE_SPECIES } = await import('../../js/world/scatter.js');
 const { KIT_IDS } = await import('../../js/client/render/kit-props.js');
 

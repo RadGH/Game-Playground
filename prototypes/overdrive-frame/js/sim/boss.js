@@ -18,6 +18,7 @@
 // own way — shield dome, legs, cannon lane, missile barrage, stomp ring, mines: sim/juggernaut.js.
 // Pure: no DOM; randomness from S.rng. Rendering: js/render/boss-art.js.
 import { angleDiff } from './weapons.js';
+import { reaches, REACH } from './height.js';   // #117: a frame high in the air is above a sweep or a charge
 import { lotAt, damageLot } from './world.js';
 import { initWalker, walkerPartBroken, walkerDied, stepWalker, shieldUp } from './juggernaut.js';   // the Juggernaut (walker: true)
 
@@ -127,7 +128,7 @@ function hurtInArc(S, e, dir, range, arc, dmg, hitSet = null) {
   let n = 0;
   for (const m of S.mechs) {
     if (m.team === 'enemy' || m.down || hitSet?.has(m.id)) continue;
-    const d = Math.hypot(m.x - e.x, m.z - e.z); if (d > range + m.r) continue;
+    const d = Math.hypot(m.x - e.x, m.z - e.z); if (d > range + m.r || !reaches(m, 0, REACH.boss)) continue;
     if (arc < Math.PI && Math.abs(angleDiff(Math.atan2(m.z - e.z, m.x - e.x), dir)) > arc / 2) continue;
     S.hurtPlayer(m, dmg, 'kinetic', e); n++; hitSet?.add(m.id);
   }
@@ -209,7 +210,7 @@ export function stepBoss(S, e, K, P, g, dt) {
       e.vx = Math.cos(A.dir) * C.speed; e.vz = Math.sin(A.dir) * C.speed;
       for (const m of S.mechs) {
         if (m.team === 'enemy' || m.down || A.hit.has(m.id)) continue;
-        if (Math.hypot(m.x - e.x, m.z - e.z) < e.bodyR + m.r + 0.15) { A.hit.add(m.id); S.hurtPlayer(m, C.dmg * T.enemyDamage, 'kinetic', e); m.vx += Math.cos(A.dir) * 4; m.vz += Math.sin(A.dir) * 4; }
+        if (Math.hypot(m.x - e.x, m.z - e.z) < e.bodyR + m.r + 0.15 && reaches(m, 0, REACH.boss)) { A.hit.add(m.id); S.hurtPlayer(m, C.dmg * T.enemyDamage, 'kinetic', e); m.vx += Math.cos(A.dir) * 4; m.vz += Math.sin(A.dir) * 4; }
       }
       crush(S, e, K, (K.crush || 1500) * 4 * dt);
       if (Math.hypot(e.x - A.x0, e.z - A.z0) >= A.len || A.t > A.len / C.speed + 0.6) { e.atk = null; e.cds.charge = C.cd; e.vx *= 0.3; e.vz *= 0.3; }

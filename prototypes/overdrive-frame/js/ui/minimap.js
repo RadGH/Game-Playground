@@ -6,13 +6,24 @@
 import { toScreen } from '../../../../citykit/js/iso.js';
 import { objectiveTargets } from '../render/targets.js';
 import { drawMapGround } from '../render/city-ground.js';   // round 7: a city layout's water, rails, parks
+import { jamFields, inJam } from '../sim/jam.js';             // #119: radar static round army jammers
+
+/** One tile of radar static (grey speckle + faint scan bands), made once and scrolled about so it crawls. */
+let NOISE = null;
+function noise() {
+  if (NOISE) return NOISE;
+  const n = 96, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), im = g.createImageData(n, n);
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < n * n; i++) { const band = 0.75 + 0.25 * Math.sin(Math.floor(i / n) * 0.9), v = rnd() < 0.5 ? 40 + rnd() * 50 : 150 + rnd() * 105; im.data[i * 4] = v * band; im.data[i * 4 + 1] = v * band; im.data[i * 4 + 2] = Math.min(255, v * band + 12); im.data[i * 4 + 3] = rnd() < 0.18 ? 0 : 255; }
+  g.putImageData(im, 0, 0); return (NOISE = c);
+}
 
 export class MiniMap {
   constructor(root) {
     this.small = document.createElement('canvas'); this.small.className = 'of-minimap-hud'; this.small.setAttribute('aria-hidden', 'true');
     this.big = document.createElement('div'); this.big.className = 'of-mapsheet'; this.big.hidden = true; this.big.setAttribute('role', 'dialog'); this.big.setAttribute('aria-label', 'Mission map');
     this.big.innerHTML = `<div class="of-mapsheet-card"><header><h2>Mission map</h2><button type="button" class="of-btn of-small" data-a="close">Close</button></header><canvas></canvas>
-      <ul class="of-map-key"><li><i style="--c:#ffb02e"></i>You</li><li><i style="--c:#3ff0ff"></i>Team</li><li><i style="--c:#ff4a3a"></i>Enemies</li><li><i style="--c:#ffd34a" class="of-ring"></i>Targets</li><li><i style="--c:#5fffb0" class="of-ring"></i>Dropship</li></ul></div>`;
+      <ul class="of-map-key"><li><i style="--c:#ffb02e"></i>You</li><li><i style="--c:#3ff0ff"></i>Team</li><li><i style="--c:#ff4a3a"></i>Enemies</li><li><i style="--c:#ffd34a" class="of-ring"></i>Targets</li><li><i style="--c:#5fffb0" class="of-ring"></i>Dropship</li><li class="of-key-jam" hidden><i class="of-static"></i>Jammed</li></ul></div>`;
     this.bigCv = this.big.querySelector('canvas');
     this.big.querySelector('[data-a="close"]').addEventListener('click', () => this.toggle(false));
     this.big.addEventListener('click', e => { if (e.target === this.big) this.toggle(false); });
@@ -54,10 +65,36 @@ export class MiniMap {
       g.strokeStyle = tg.color; g.lineWidth = 2 * dpr; g.beginPath(); g.ellipse(px, py, rr * 1.4, rr * 0.8, 0, 0, Math.PI * 2); g.stroke();
     }
     if (S.phase !== 'extract' && S.def.extract) { const [px, py] = P(S.def.extract.x, S.def.extract.z); g.strokeStyle = 'rgba(95,255,176,0.6)'; g.lineWidth = 1.5 * dpr; g.beginPath(); g.ellipse(px, py, 6 * dpr, 3.5 * dpr, 0, 0, Math.PI * 2); g.stroke(); }   // home, always
-    for (const e of S.enemies) if (!e.dead && e.state !== 'warn' && !e.hidden) dot(e.x, e.z, e.boss ? 4 : (S.kinds[e.kind]?.radius || 0.1) > 0.2 ? 2.2 : 1.3, '#ff4a3a');
+    // #119: static over every jammer's field — buildings and enemies inside it don't show (the jammer itself neither)
+    const jam = jamFields(S); this._jamStatic(g, jam, P, k, t, dpr);
+    for (const e of S.enemies) if (!e.dead && e.state !== 'warn' && !e.hidden && !inJam(jam, e.x, e.z)) dot(e.x, e.z, e.boss ? 4 : (S.kinds[e.kind]?.radius || 0.1) > 0.2 ? 2.2 : 1.3, '#ff4a3a');
     for (const m of S.mechs) { if (m === me) continue; dot(m.x, m.z, 3, m.team === 'enemy' || (me && S.versus && m.team !== me.team) ? '#ff4a3a' : '#3ff0ff'); }
     for (const a of S.allies || []) if (!a.down && !a.arrived) dot(a.x, a.z, 2.6, '#3ff0ff');
+    if (me && inJam(jam, me.x, me.z)) {          // your own frame inside a field: the whole picture crackles, a word says why
+      g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = 0.16 + 0.06 * Math.sin(t * 23); g.drawImage(noise(), (t * 211) % 64, (t * 97) % 64, 32, 32, 0, 0, cv.width, cv.height); g.restore();
+      g.save(); g.font = `700 ${Math.round(10 * dpr)}px "Chakra Petch", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.lineWidth = 3 * dpr; g.strokeStyle = 'rgba(0,0,0,0.85)'; g.fillStyle = '#ffb02e';
+      g.strokeText('SIGNAL JAMMED', cv.width / 2, cv.height - 3 * dpr); g.fillText('SIGNAL JAMMED', cv.width / 2, cv.height - 3 * dpr); g.restore();
+    }
+    if (cv === this.bigCv) { const key = this.big.querySelector('.of-key-jam'); if (key.hidden !== !jam.length) key.hidden = !jam.length; }
     if (me) { dot(me.x, me.z, 5, '#ffb02e'); const [px, py] = P(me.x, me.z), [qx, qy] = P(me.x + Math.cos(me.aim) * 1.6, me.z + Math.sin(me.aim) * 1.6); g.strokeStyle = '#ffb02e'; g.lineWidth = 1.5 * dpr; g.beginPath(); g.moveTo(px, py); g.lineTo(qx, qy); g.stroke(); }
+  }
+  /** Radar static inside each jamming field: the iso circle filled with crawling speckle, a soft fringe of thinner
+   *  static round its edge, and a thin amber rim so the edge reads as a field (not a smudge). */
+  _jamStatic(g, fields, P, k, t, dpr) {
+    if (!fields.length) return;
+    const N = noise();
+    for (const f of fields) {
+      const [cx, cy] = P(f.x, f.z), [ex] = P(f.x + f.r * Math.SQRT1_2, f.z - f.r * Math.SQRT1_2), rx = Math.abs(ex - cx) || f.r * k, ry = rx / 2;
+      for (const [s, a] of [[1.12, 0.35], [1, 0.82]]) {     // the fringe, then the solid middle
+        g.save(); g.imageSmoothingEnabled = false; g.beginPath(); g.ellipse(cx, cy, rx * s, ry * s, 0, 0, Math.PI * 2); g.clip();
+        g.globalAlpha = a * (0.88 + 0.12 * Math.sin(t * 17 + f.x));
+        const ox = Math.floor((t * 173 + f.x * 31) % 48), oy = Math.floor((t * 89 + f.z * 17) % 48);
+        g.drawImage(N, ox, oy, 48, 48, cx - rx * s, cy - ry * s, rx * s * 2, ry * s * 2);
+        g.restore();
+      }
+      g.save(); g.strokeStyle = 'rgba(255,176,46,0.45)'; g.lineWidth = 1 * dpr; g.setLineDash([3 * dpr, 3 * dpr]); g.lineDashOffset = -t * 10 * dpr;
+      g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.stroke(); g.restore();
+    }
   }
   dispose() { this.small.remove(); this.big.remove(); }
 }

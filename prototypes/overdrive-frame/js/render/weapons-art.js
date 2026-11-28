@@ -201,7 +201,7 @@ export function drawShotFx(ctx, view, s, t) {
 
 // ------------------------------------------------------------------------------------------------ events
 const FIRE_SOUND = {
-  'sweep-lance': ['spell.arcane.travel', 0.18, 1.4], prism: ['spell.holy.launch', 0.4, 1.3], 'orbital-lance': ['hvf.bell', 0.35, 1.5],
+  'sweep-lance': ['spell.arcane.travel', 0.18, 1.4], prism: ['spell.holy.launch', 0.4, 1.3], 'orbital-lance': ['spell.lightning.launch', 0.35, 0.8],
   scythe: ['melee.swing', 0.6, 1.2], 'rift-needler': ['spell.shadow.launch', 0.22, 1.6], 'cluster-mortar': ['explosion.small', 0.35, 0.5],
   'grav-anchor': ['spell.shadow.launch', 0.6, 0.55], 'cryo-projector': ['spell.ice.launch', 0.18, 1.2], 'tesla-coil': ['spell.lightning.launch', 0.45, 1.1],
   'orb-launcher': ['magic.missile', 0.45, 0.8], 'storm-caller': ['thunder', 0.5, 0.6], 'nanite-sprayer': ['spell.poison.launch', 0.4, 1.1],
@@ -261,7 +261,7 @@ export function weaponEventFx(ev, S, fx, view, snd, localId) {
       return true;
     }
     case 'stormCall': fx.light(ev.x, ev.z, ev.r * 1.6, 0.5, '#9a88ff', 0.8); snd('quake.rumble', ev.x, ev.z, { gain: 0.35, pitch: 1.4 }); return true;
-    case 'orbitalMark': fx.ring(ev.x, ev.z, ev.r * 1.3, 0.3, 'rgba(160,248,255,0.9)', 3); snd('hvf.bell', ev.x, ev.z, { gain: 0.35, pitch: 1.6 }); return true;
+    case 'orbitalMark': fx.ring(ev.x, ev.z, ev.r * 1.3, 0.3, 'rgba(160,248,255,0.9)', 3); snd('ui.hover', ev.x, ev.z, { gain: 0.5, pitch: 1.2 }); return true;
     case 'orbitalBeam': {
       fx.beam(ev.x, ev.z, 7, ev.x, ev.z, 0, { life: 0.45, color: 'rgba(160,248,255,0.8)', width: 9 });
       fx.beam(ev.x, ev.z, 7, ev.x, ev.z, 0, { life: 0.45, color: '#ffffff', width: 3.5 });

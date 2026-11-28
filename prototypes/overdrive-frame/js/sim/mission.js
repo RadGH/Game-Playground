@@ -10,6 +10,7 @@ import { makeRng, mixSeed } from './rng.js';
 import { Grid } from './grid.js';
 import { makeWorld, groundAt, pushOut, lotAt, rayLot, damageLot } from './world.js';
 import { stepMech, hurtMech, energyMaxOf } from './mech.js';
+import { gapTo, reaches, REACH } from './height.js';            // #117: one height rule for every hit on a frame
 import { setupOps, stepOps, opsObjective } from './ops.js';
 import { bossSpot, initBoss, bossHit, bossDied } from './boss.js';
 import { spawnAce, hurtAce, stepAces, aceAfterStep } from './ace.js';
@@ -231,7 +232,7 @@ function blast(S, shot, x, z, r, fromEnemyBurst = false) {
     hitEnemy(S, shot, e, fall, e.x, e.z, x, z);
   }
   if (shot.team === 'enemy' || fromEnemyBurst) for (const m of S.mechs) {
-    if (m.down || m.team === 'enemy') continue; const d = Math.hypot(m.x - x, m.z - z); if (d > r + m.r) continue;
+    if (m.down || m.team === 'enemy') continue; const d = Math.hypot(m.x - x, m.z - z, gapTo(m, Math.max(0, shot.y || 0))); if (d > r + m.r) continue;   // a blast is a ball, not a column
     S.hurtPlayer(m, shot.dmg * (1 - 0.5 * Math.min(1, d / (r + m.r))), shot.dtype, { id: shot.owner });
   }
   // buildings in the blast take damage (player shots and enemy shots alike — the city is destructible)
@@ -336,9 +337,10 @@ function stepShots(S, dt) {
       if (t && !t.dead) { const want = Math.atan2(t.z - s.z, t.x - s.x), cur = Math.atan2(s.vz, s.vx), sp = Math.hypot(s.vx, s.vz); const a = cur + Math.max(-s.turn * dt, Math.min(s.turn * dt, angleDiff(want, cur))); s.vx = Math.cos(a) * sp; s.vz = Math.sin(a) * sp; }
     }
     if (s.vertical) { s.y += s.vy * dt; if (s.y > 1.6 || s.age > 0.6) { s.vertical = false; s.climbed = true; } }
-    if (s.climbed) { const t = S.byId.get(s.target); if (t && !t.dead) { const want = Math.atan2(t.z - s.z, t.x - s.x), cur = Math.atan2(s.vz, s.vx), sp = Math.hypot(s.vx, s.vz); const a = cur + Math.max(-s.turn * 1.5 * dt, Math.min(s.turn * 1.5 * dt, angleDiff(want, cur))); s.vx = Math.cos(a) * sp; s.vz = Math.sin(a) * sp; const d = Math.hypot(t.x - s.x, t.z - s.z); s.y = Math.max(0.2, Math.min(s.y, d * 0.8)); } else s.y = Math.max(0.2, s.y - dt * 2); }
+    if (s.climbed) { const t = S.byId.get(s.target); if (t && !t.dead) { const want = Math.atan2(t.z - s.z, t.x - s.x), cur = Math.atan2(s.vz, s.vx), sp = Math.hypot(s.vx, s.vz); const a = cur + Math.max(-s.turn * 1.5 * dt, Math.min(s.turn * 1.5 * dt, angleDiff(want, cur))); s.vx = Math.cos(a) * sp; s.vz = Math.sin(a) * sp; const d = Math.hypot(t.x - s.x, t.z - s.z); s.y = Math.max((t.y || 0) + 0.3, Math.min(s.y, (t.y || 0) + 0.3 + d * 0.8)); } else s.y = Math.max(0.2, s.y - dt * 2); }
     const ox = s.x, oz = s.z;
     s.x += s.vx * dt; s.z += s.vz * dt;
+    if (s.team === 'enemy' && s.vy && !s.lob && !s.vertical && !s.climbed) s.y = Math.max(0, s.y + s.vy * dt);   // #117: aimed at the frame's height
     if (s.lob) { s.y += s.vy * dt; s.vy -= s.g * dt; if (s.y <= 0 || s.age >= s.life) { land(S, s, s.x, s.z); continue; } keep.push(s); continue; }
     if (s.age >= s.life || s.x < -1 || s.z < -1 || s.x > S.world.w + 1 || s.z > S.world.h + 1) { if (s.splash > 0 && s.kind !== 'flame') land(S, s, s.x, s.z); else if (s.kind === 'missile') land(S, s, s.x, s.z); continue; }
     // buildings stop shots (and take the damage) unless the shot flies over them
@@ -350,7 +352,7 @@ function stepShots(S, dt) {
     }
     if (s.team === 'enemy') {
       let hit = false;
-      for (const m of S.mechs) { if (m.down || m.team === 'enemy') continue; if ((m.x - s.x) ** 2 + (m.z - s.z) ** 2 < (m.r + 0.04) ** 2) { if (s.splash > 0) land(S, s, s.x, s.z); else S.hurtPlayer(m, s.dmg, s.dtype, { id: s.owner }); hit = true; break; } }
+      for (const m of S.mechs) { if (m.down || m.team === 'enemy') continue; if ((m.x - s.x) ** 2 + (m.z - s.z) ** 2 < (m.r + 0.04) ** 2 && reaches(m, s.y ?? 0.3, REACH.shot)) { if (s.splash > 0) land(S, s, s.x, s.z); else S.hurtPlayer(m, s.dmg, s.dtype, { id: s.owner }); hit = true; break; } }
       for (const d of S.deployed) { if (hit) break; if ((d.x - s.x) ** 2 + (d.z - s.z) ** 2 < 0.03) { d.hp -= s.dmg; if (d.hp <= 0) d.life = 0; hit = true; } }
       if (!hit) keep.push(s);
       continue;

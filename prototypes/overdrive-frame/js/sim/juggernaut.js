@@ -17,6 +17,7 @@
 //   • phases at its health shares (`phases`): it reels, a siren calls an army wave in (spawn warnings show where).
 // Pure: no DOM; randomness from S.rng. Rendering: js/render/walker-art.js (dome, lanes, rings, mines).
 import { angleDiff } from './weapons.js';
+import { reaches, REACH } from './height.js';   // #117: the stomp is on the ground; the cannon fires at frame height
 import { lotAt, damageLot } from './world.js';
 import { bossSpeedMul, crush, turn, broodSpot } from './boss.js';
 
@@ -153,7 +154,7 @@ export function stepWalker(S, e, K, P, g, dt) {
         A.hit = true;
         for (const m of S.mechs) {
           if (m.team === 'enemy' || m.down) continue;
-          const dx = m.x - A.x0, dz = m.z - A.z0, d = Math.hypot(dx, dz); if (d > A.r + m.r) continue;
+          const dx = m.x - A.x0, dz = m.z - A.z0, d = Math.hypot(dx, dz); if (d > A.r + m.r || !reaches(m, 0, REACH.boss)) continue;
           S.hurtPlayer(m, St.dmg * T.enemyDamage, 'kinetic', e);
           m.vx += dx / (d || 1) * (St.knock || 4); m.vz += dz / (d || 1) * (St.knock || 4);
         }

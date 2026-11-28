@@ -127,7 +127,13 @@ export function stepMech(m, inp, dt, T, world, ev = []) {
     const hoverMul = S.hoverMul * (L.hover ?? 1);
     const hoverCost = gMod ? T.hoverEnergy * (0.6 + 0.4 * G) : T.hoverEnergy;       // less to hold up: hovers longer on a bar
     if (inp.jump && m.airT > 0.18 && hoverMul > 0 && m.stall <= 0 && spendEnergy(m, hoverCost * dt, T, true)) {
-      ay += gMod ? T.hoverLift * hoverMul * G : T.hoverLift * hoverMul; m.hovering = true; addHeat(m, T.boostHeat * 0.6 * dt, T);
+      let lift = gMod ? T.hoverLift * hoverMul * G : T.hoverLift * hoverMul;
+      // #117: a ceiling above whatever is underfoot (street or roof) — the climb fades over its last 0.4 tiles and stops
+      // at it; held there, the jets only hold the frame up (it never keeps rising into the sky)
+      const ceil = T.hoverCeiling ?? 1.6, above = m.y - world.groundAt(m.x, m.z);
+      if (above >= ceil) { lift = Math.min(lift, -ay); if (m.vy > 0) m.vy = Math.max(0, m.vy - 12 * dt); }
+      else if (above > ceil - 0.4) { lift = Math.min(lift, -ay + (lift + ay) * (ceil - above) / 0.4); m.vy = Math.min(m.vy, 0.25 + (ceil - above) * 3); }   // ease in, no overshoot
+      ay += lift; m.hovering = true; addHeat(m, T.boostHeat * 0.6 * dt, T);
       const sink = gMod ? -0.4 * G : -0.4;                         // and sinks slower while it does
       if (m.vy < sink) m.vy = approach(m.vy, sink, 4, dt);
     }

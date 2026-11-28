@@ -8,10 +8,10 @@ import { walkerFx } from './walker-art.js';
 import { perkFx } from './perks-art.js';
 import { weaponEventFx } from './weapons-art.js';     // round 7: the new weapons' looks and sounds
 
-export function makeEventFx(view, { localId = () => null, pan = () => 0, deathSprite = () => null } = {}) {
+export function makeEventFx(view, { localId = () => null, pan = () => 0, deathSprite = () => null, vol = 1 } = {}) {
   const fx = view.fx;
   const near = (x, z) => view.visible(x, z, 0.5);
-  const snd = (id, x, z, o = {}) => play(id, { pan: pan(x, z), x, z, ...o });
+  const snd = (id, x, z, o = {}) => play(id, { pan: pan(x, z), x, z, ...o, gain: (o.gain ?? 1) * vol });   // vol: the weapon preview plays softer
 
   return function handle(ev, S) {
     if ((ev.type.startsWith('boss') || ev.type.startsWith('mine')) && walkerFx(ev, S, fx, view, snd)) return;   // the Juggernaut's own look (render/walker-art.js)
@@ -57,8 +57,12 @@ export function makeEventFx(view, { localId = () => null, pan = () => 0, deathSp
         fx.chunks(ev.x, ev.z, ev.big ? 14 : 4, { speed: [1.5, 3.5], up: [2, 4], hot: swarm ? 0 : 0.5, colors: swarm ? ['#3a2a22', '#5a3a2a'] : ['#3a3f48', '#55505a'], stay: [6, 12] });
         if (swarm) fx.spark(ev.x, ev.z, 0.15, ev.big ? 14 : 5, { speed: [1, 3], life: [0.2, 0.5], color: '#9cff6a', up: [1, 3] });
         if (ev.big || !swarm) { fx.light(ev.x, ev.z, ev.big ? 2.2 : 1, 0.25, '#ffb35a', 1.1); if (ev.big) fx.smoke(ev.x, ev.z, 2, { life: [0.8, 1.4], rise: 0.3, size: [8, 14] }); if (ev.big) { fx.ring(ev.x, ev.z, 1.6, 0.25); fx.shake(0.15); view.scorch(ev.x, ev.z, 0.7); } }
-        snd(swarm ? 'death.beast' : 'death.construct', ev.x, ev.z, { gain: ev.big ? 0.7 : 0.3, pitch: ev.big ? 0.6 : 1.2 + Math.random() * 0.3 });
-        if (ev.big && !swarm) snd('explosion.small', ev.x, ev.z, { gain: 0.6 });
+        // #90 (owner: "cheesy enemy death sounds"): no animal cries, no sped-up pitch — a bug's shell cracks, a
+        // machine's plates buckle (scrap metal crashing), a big one blows apart. Pitch stays near natural.
+        const pv = 0.92 + Math.random() * 0.14;
+        if (swarm) snd(ev.big ? 'fragment.crash.medium' : 'fragment.crash.small', ev.x, ev.z, { gain: ev.big ? 0.6 : 0.22, pitch: (ev.big ? 0.75 : 0.85) * pv });
+        else snd('status.sunder.apply', ev.x, ev.z, { gain: ev.big ? 0.55 : 0.28, pitch: (ev.big ? 0.8 : 1) * pv });
+        if (ev.big) snd(swarm ? 'spell.physical.impact' : 'explosion.small', ev.x, ev.z, { gain: swarm ? 0.5 : 0.6, pitch: 0.85 * pv });
         break;
       }
       case 'boom': {
@@ -107,8 +111,8 @@ export function makeEventFx(view, { localId = () => null, pan = () => 0, deathSp
       case 'land': fx.smoke(ev.x, ev.z, ev.hard ? 4 : 1, { life: [0.4, 0.9], size: [8, 16], spread: 0.25, rise: 0.02, color: '#6a6e78' }); if (ev.hard) { fx.shake(0.18); fx.ring(ev.x, ev.z, 0.9, 0.2, 'rgba(200,200,210,0.7)', 3); } snd('travel.step', ev.x, ev.z, { gain: ev.hard ? 0.9 : 0.5, pitch: 0.45 }); break;
       case 'overheat': if (ev.id === localId()) snd('steam.hiss', 0, 0, { global: true, gain: 0.7 }); break;
       case 'stall': break;
-      case 'pickup': if (ev.owner === S.localPid) snd(ev.part ? 'loot.rare' : 'coin', 0, 0, { global: true, gain: ev.part ? 0.7 : 0.25, pitch: ev.mat === 'exotic' ? 1.4 : ev.mat === 'alloy' ? 1.15 : 1 }); break;
-      case 'objective': snd('quest.complete', 0, 0, { global: true, gain: 0.6 }); break;
+      case 'pickup': if (ev.owner === S.localPid) snd(ev.part ? 'loot.rare' : 'fragment.crash.small', 0, 0, { global: true, gain: ev.part ? 0.7 : 0.16, pitch: ev.mat === 'exotic' ? 1.3 : ev.mat === 'alloy' ? 1.2 : 1.1 }); break;   // #90: salvage clatters into the hopper (was a coin jingle)
+      case 'objective': snd('build.done', 0, 0, { global: true, gain: 0.45, pitch: 0.7 }); snd('lever.pull', 0, 0, { global: true, gain: 0.4, delay: 0.05 }); break;   // #90: a clank of done work, not a bell
       case 'objectiveFailed': snd('ui.error', 0, 0, { global: true, gain: 0.5 }); break;
       case 'down': fx.light(ev.x, ev.z, 2, 0.4, '#ff5a3a', 1.2); fx.smoke(ev.x, ev.z, 4, { life: [1.5, 2.2], rise: 0.4 }); snd('hvf.down', ev.x, ev.z, { gain: 0.8 }); break;
       case 'revive': snd('hvf.revive', 0, 0, { global: true, gain: 0.7 }); break;
@@ -116,14 +120,14 @@ export function makeEventFx(view, { localId = () => null, pan = () => 0, deathSp
         fx.light(ev.x, ev.z, 3.2, 0.6, col, 1.6); fx.shake?.(ev.kind === 'cascade' ? 0.5 : 0.25); fx.spark(ev.x, ev.z, 0.5, 24, { speed: [3, 7], life: [0.2, 0.5], color: col });
         snd(ev.kind === 'cascade' ? 'spell.lightning.impact' : 'spell.lightning.launch', ev.x, ev.z, { gain: 0.9 }); break; }
       case 'odPulse': fx.light(ev.x, ev.z, ev.r * 1.4, 0.25, '#c46bff', 1); snd('spell.lightning.travel', ev.x, ev.z, { gain: 0.4 }); break;
-      case 'ping': view.ping(ev); snd('hvf.bell', 0, 0, { global: true, gain: 0.35, pitch: ev.kind === 'enemy' ? 0.85 : 1.2 }); break;
+      case 'ping': view.ping(ev); snd('ui.tab', 0, 0, { global: true, gain: 0.5, pitch: ev.kind === 'enemy' ? 0.8 : 1.1 }); break;   // #90: a cockpit click, not a hand bell
       case 'joined': fx.light(ev.x, ev.z, 1.6, 0.5, '#3ff0ff', 1); snd('ui.open', 0, 0, { global: true, gain: 0.5 }); break;
-      case 'leap': snd('beast.growl', ev.x, ev.z, { gain: 0.3, pitch: 1.4 }); break;
+      case 'leap': snd('spell.physical.launch', ev.x, ev.z, { gain: 0.35, pitch: 0.8 }); break;   // #90: a lunge's whoosh, not a squeaky growl
       case 'charge': snd('beast.growl', ev.x, ev.z, { gain: 0.6, pitch: 0.6 }); break;
       case 'fuse': fx.light(ev.x, ev.z, ev.r * 2, 0.8, '#ff7a2a', 0.8); snd('lava.bubble', ev.x, ev.z, { gain: 0.6 }); break;
       case 'emerge': fx.chunks(ev.x, ev.z, 10, { speed: [1, 2.5], up: [2, 4], hot: 0, colors: ['#4a3a2a', '#5a4a38'], stay: [8, 14] }); snd('stone.crumble', ev.x, ev.z, { gain: 0.6 }); break;
-      case 'missileWarn': if (ev.target === localId()) snd('hvf.bell', 0, 0, { global: true, gain: 0.45, pitch: 1.6 }); break;
-      case 'aimline': if (ev.target === localId()) snd('hvf.bell', 0, 0, { global: true, gain: 0.35, pitch: 2 }); break;
+      case 'missileWarn': if (ev.target === localId()) { snd('ui.hover', 0, 0, { global: true, gain: 0.6, pitch: 1.4 }); snd('ui.hover', 0, 0, { global: true, gain: 0.6, pitch: 1.4, delay: 0.12 }); } break;   // #90: a lock-warning double tick
+      case 'aimline': if (ev.target === localId()) snd('ui.hover', 0, 0, { global: true, gain: 0.55, pitch: 0.9 }); break;
       case 'lock': if (ev.id === localId()) snd('ui.hover', 0, 0, { global: true, gain: 0.25, pitch: 1.6 }); break;
       case 'stick': if (ev.id === localId()) snd('ui.tab', 0, 0, { global: true, gain: 0.4 }); break;
       case 'block': if (ev.id === localId()) snd('melee.block', 0, 0, { global: true, gain: 0.35 }); break;
@@ -141,11 +145,11 @@ export function makeEventFx(view, { localId = () => null, pan = () => 0, deathSp
         fx.spark(ev.x, ev.z, 0.5, 30, { speed: [2, 6], life: [0.3, 0.7], color: '#a8ff2e', up: [2, 5] });
         fx.chunks(ev.x, ev.z, 18, { speed: [1.5, 4], up: [3, 6], hot: 0, colors: ['#3a2f4e', '#5c4b78', '#ddd2b6'], stay: [20, 40] });
         fx.shake(0.3); view.scorch(ev.x, ev.z, 0.6);
-        snd('death.beast', ev.x, ev.z, { gain: 0.9, pitch: 0.55 }); snd('fragment.crash.medium', ev.x, ev.z, { gain: 0.6 });
+        snd('spell.physical.impact', ev.x, ev.z, { gain: 0.8, pitch: 0.6 }); snd('fragment.crash.medium', ev.x, ev.z, { gain: 0.6 });
         break;
-      case 'bossOpen': fx.light(ev.x, ev.z, 1.6, 0.6, '#ffcf4a', 1.2); snd('hvf.bell', ev.x, ev.z, { gain: 0.5, pitch: 0.8 }); break;
+      case 'bossOpen': fx.light(ev.x, ev.z, 1.6, 0.6, '#ffcf4a', 1.2); snd('status.sunder.apply', ev.x, ev.z, { gain: 0.5, pitch: 0.8 }); break;
       case 'bossPhase': fx.shake(0.35); snd('beast.growl', ev.x, ev.z, { gain: 1, pitch: 0.4 }); snd('quake.rumble', ev.x, ev.z, { gain: 0.6, delay: 0.2 }); break;
-      case 'bossDown': fx.shake(0.6); fx.light(ev.x, ev.z, 4, 0.8, '#a8ff2e', 1.4); fx.smoke(ev.x, ev.z, 6, { life: [1.6, 2.6], rise: 0.4, size: [16, 26], spread: 0.8 }); view.scorch(ev.x, ev.z, 1.6); snd('death.beast', ev.x, ev.z, { gain: 1, pitch: 0.35 }); break;
+      case 'bossDown': fx.shake(0.6); fx.light(ev.x, ev.z, 4, 0.8, '#a8ff2e', 1.4); fx.smoke(ev.x, ev.z, 6, { life: [1.6, 2.6], rise: 0.4, size: [16, 26], spread: 0.8 }); view.scorch(ev.x, ev.z, 1.6); snd('fragment.crash.large', ev.x, ev.z, { gain: 1, pitch: 0.8 }); snd('quake.rumble', ev.x, ev.z, { gain: 0.7, delay: 0.15 }); break;   // #90: a giant shell caving in, no cry
       case 'aceIn': snd('fire.whoosh', ev.x, ev.z, { gain: 0.6, pitch: 0.7 }); break;
       case 'aceDown': fx.light(ev.x, ev.z, 2.6, 0.5, '#ff5a3a', 1.3); fx.ring(ev.x, ev.z, 2, 0.35); fx.shake(0.35); snd('explosion.large', ev.x, ev.z, { gain: 0.8 }); break;
       case 'ewarn': break;
@@ -171,10 +175,10 @@ export function makeEventFx(view, { localId = () => null, pan = () => 0, deathSp
       case 'gruntIn': snd('fire.whoosh', ev.x, ev.z, { gain: 0.4, pitch: 0.85 }); break;
       case 'gruntDown': fx.light(ev.x, ev.z, 2, 0.45, '#ffb02e', 1.2); fx.ring(ev.x, ev.z, 1.4, 0.3); fx.smoke(ev.x, ev.z, 3, { life: [1.2, 2], rise: 0.35 }); fx.shake(0.2); view.scorch(ev.x, ev.z, 0.6); snd('explosion.large', ev.x, ev.z, { gain: 0.6, pitch: 1.1 }); break;
       // round 3 mission types (ops.js)
-      case 'planted': fx.ring(ev.x, ev.z, 1.2, 0.5, 'rgba(255,176,46,0.9)', 4); fx.light(ev.x, ev.z, 1.6, 0.5, '#ffb02e', 1.2); snd('lever.pull', ev.x, ev.z, { gain: 0.8 }); snd('hvf.bell', 0, 0, { global: true, gain: 0.4, pitch: 1.2 }); break;
+      case 'planted': fx.ring(ev.x, ev.z, 1.2, 0.5, 'rgba(255,176,46,0.9)', 4); fx.light(ev.x, ev.z, 1.6, 0.5, '#ffb02e', 1.2); snd('lever.pull', ev.x, ev.z, { gain: 0.8 }); snd('ui.open', 0, 0, { global: true, gain: 0.4 }); break;
       case 'corePick': fx.light(ev.x, ev.z, 1.4, 0.4, '#3ff0ff', 1.2); snd('loot.magic', 0, 0, { global: true, gain: 0.6 }); break;
       case 'coreDrop': fx.ring(ev.x, ev.z, 0.8, 0.4, 'rgba(63,240,255,0.8)', 3); snd('ui.error', 0, 0, { global: true, gain: 0.4 }); break;
-      case 'coreHome': snd('quest.complete', 0, 0, { global: true, gain: 0.5 }); break;
+      case 'coreHome': snd('build.done', 0, 0, { global: true, gain: 0.4, pitch: 0.7 }); snd('lever.pull', 0, 0, { global: true, gain: 0.4, delay: 0.05 }); break;
       case 'allyHit': if (near(ev.x, ev.z) && Math.random() < 0.3) fx.spark(ev.x, ev.z, 0.2, 2, { speed: [1.5, 3], life: [0.08, 0.16], color: '#ffd27a' }); break;
       case 'allyDown': fx.light(ev.x, ev.z, 2.2, 0.6, '#ff7a2a', 1.4); fx.smoke(ev.x, ev.z, 5, { life: [1.6, 2.4], rise: 0.4 }); fx.shake(0.12); snd('explosion.large', ev.x, ev.z, { gain: 0.8 }); break;
       case 'escaped': snd('ui.error', 0, 0, { global: true, gain: 0.35 }); break;

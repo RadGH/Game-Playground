@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-11-28-reports",
+      "date": "2026-11-28",
+      "title": "Wrecks, walking teammates, radar jammers and weapon previews",
+      "items": [
+        "Enemy mechs now crumple to the ground when you destroy them and stay there as smoking, burnt-out wrecks.",
+        "Bot teammates walk properly again. Their legs used to freeze while they moved, so they looked like they were sliding.",
+        "New: Watch it fire. Every weapon card at the dealer, the workshop and the assembly bay has a button that plays a short live clip of that weapon, on your own frame, firing at a charging swarm pack. Look before you buy.",
+        "Radar jamming: Halden-Voss now raises Jamming Masts in some districts it holds, and Jammer Trucks jam the map as well. Around each one, the minimap and mission map turn to static and hide the enemies inside. Destroy it to clear the static. Dead Air has two masts.",
+        "Hovering has a ceiling now, about 25 m above whatever is under you, so you can't fly off into the sky. Height also counts properly: bites, flames and ground blasts below you miss, and bullets are aimed at your actual height.",
+        "Burrowers leave a furrow of churned dirt behind them as they dig, and kick up clods.",
+        "The rewards screen waits a moment (a bar fills under the buttons) before it takes a press, so a held jump or dash can't skip it.",
+        "Esc closes Report a bug, and pressing it again closes the menu.",
+        "New sounds: enemies crunch and buckle when they die instead of yelping, the hand bell is gone from pings and warnings, and objectives finish with a heavy clank."
+      ]
+    },
+    {
       "id": "2026-11-18-variety",
       "date": "2026-11-18",
       "title": "Variety: mods, tuning, skills, new mechs and weapons",

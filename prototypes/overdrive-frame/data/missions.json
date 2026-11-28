@@ -104,6 +104,7 @@
       "id": "m05-dead-air", "name": "Dead Air", "length": "short", "night": 0.5, "drop": 4.5, "tier": 2, "pay": 6800, "payPerScore": 5,
       "map": { "seed": 5521, "district": "downtown", "w": 40, "h": 40, "layout": "megablock" },
       "brief": "Spindle Quarter is contested: swarm in the streets, Halden-Voss relay masts on the roofs jamming every channel we have. Plant charges on the masts and give the city its voice back.",
+      "enemies": [{ "kind": "jam-mast", "count": 2, "place": "far" }],
       "waves": [
         { "at": 3, "kind": "swarmer", "count": 45, "from": "edge", "spread": 2.5 },
         { "at": 18, "kind": "trooper", "count": 8, "from": "edge" },
@@ -121,7 +122,8 @@
       "extract": true, "par": { "time": 250 },
       "comms": [
         { "at": 0, "who": "handler", "text": "Four masts, marked. Stand on each one until the charge is set. Moving off it loses you time." },
-        { "at": 49, "who": "handler", "text": "Jammer walker inbound. Your locks will drop near it — kill it with your guns." },
+        { "at": 12, "who": "pilot", "text": "Two of their jamming masts are up. The map's all static around them — whatever's in there, we can't see it. Knock them down and the picture comes back." },
+        { "at": 49, "who": "handler", "text": "Jammer truck inbound. It fuzzes the map round it too, and your locks will drop near it — kill it with your guns." },
         { "at": 84, "who": "handler", "text": "Red line on your screen means a sniper has you. Break line of sight." },
         { "event": "extract", "who": "pilot", "text": "I can hear you clearly for the first time all week. Pad's north-east." }
       ]

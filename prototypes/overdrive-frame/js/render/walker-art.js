@@ -88,7 +88,7 @@ export function walkerFx(ev, S, fx, view, snd) {
   switch (ev.type) {
     case 'boss': snd('quake.rumble', ev.x, ev.z, { gain: 0.9, pitch: 0.7 }); fx.shake(0.2); fx.smoke(ev.x, ev.z, 5, { life: [1.2, 2], rise: 0.3, size: [14, 22], spread: 0.9, color: '#6b6457' }); return true;
     case 'bossWind':
-      if (ev.kind === 'cannon') snd('hvf.bell', ev.x, ev.z, { gain: 0.55, pitch: 0.5 });
+      if (ev.kind === 'cannon') snd('steam.hiss', ev.x, ev.z, { gain: 0.5, pitch: 0.6 });   // #90: the cannon charging vents, no bell
       else if (ev.kind === 'stomp') snd('quake.rumble', ev.x, ev.z, { gain: 0.6, pitch: 1.3 });
       else snd('build.place', ev.x, ev.z, { gain: 0.6, pitch: 0.7 });
       return true;
@@ -116,7 +116,7 @@ export function walkerFx(ev, S, fx, view, snd) {
       if (gen) snd('thunder', ev.x, ev.z, { gain: 0.6, pitch: 1.4 });
       return true;
     }
-    case 'bossPhase': fx.shake(0.3); snd('hvf.bell', ev.x, ev.z, { gain: 0.8, pitch: 0.45 }); snd('hvf.bell', ev.x, ev.z, { gain: 0.6, pitch: 0.4, delay: 0.5 }); return true;
+    case 'bossPhase': fx.shake(0.3); snd('status.sunder.apply', ev.x, ev.z, { gain: 0.8, pitch: 0.6 }); snd('quake.rumble', ev.x, ev.z, { gain: 0.6, delay: 0.3 }); return true;
     case 'bossKneel': fx.shake(0.5); fx.chunks(ev.x, ev.z, 12, { speed: [1, 3], up: [2, 4], hot: 0, colors: ['#5a554c', '#6f685c'], stay: [10, 20] }); snd('fragment.crash.medium', ev.x, ev.z, { gain: 0.9, pitch: 0.7 }); snd('quake.rumble', ev.x, ev.z, { gain: 0.8 }); return true;
     case 'bossDown':
       fx.shake(0.7); fx.light(ev.x, ev.z, 4.5, 0.9, '#ff8a3a', 1.5); fx.ring(ev.x, ev.z, 2.6, 0.5);
@@ -124,7 +124,7 @@ export function walkerFx(ev, S, fx, view, snd) {
       fx.chunks(ev.x, ev.z, 26, { speed: [2, 5], up: [3, 7], hot: 0.8, colors: ['#4a4f57', '#6c704e', '#33383f'], stay: [30, 60] });
       snd('explosion.large', ev.x, ev.z, { gain: 1, pitch: 0.6 }); snd('explosion.large', ev.x, ev.z, { gain: 0.8, pitch: 0.5, delay: 0.35 });
       return true;
-    case 'mineTrip': snd('hvf.bell', ev.x, ev.z, { gain: 0.5, pitch: 1.8 }); return true;
+    case 'mineTrip': snd('trap.snap', ev.x, ev.z, { gain: 0.5, pitch: 1.1 }); return true;
     case 'mineOff': return true;
     default: return false;
   }

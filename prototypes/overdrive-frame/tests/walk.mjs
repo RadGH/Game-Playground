@@ -60,6 +60,16 @@ export default {
       input: async page => { const t = page.locator('.of-bay .of-tab').nth(1); if (await t.count()) await t.click(); else await page.locator('.of-bay .of-place, .of-bay .of-scheme').nth(2).click(); await page.waitForTimeout(400); },
       inputPhone: async page => { const t = page.locator('.of-bay .of-tab').nth(1); if (await t.count()) await t.tap(); else await page.locator('.of-bay .of-place, .of-bay .of-scheme').nth(2).tap(); await page.waitForTimeout(400); },
       close: async page => { await page.locator('.of-bay [data-a="cancel"]').click(); await page.waitForTimeout(400); } })),
+    { name: 'weapon-preview', open: async page => {        // #118: Watch it fire, from a weapon card at the dealer
+        if (!(await page.evaluate(() => !!window.gameEye.state().hangar))) { await toTitle(page); await page.locator('#screens [data-go="hangar"]').click(); await page.waitForFunction(() => window.gameEye.state().hangar, null, { timeout: 120000 }); }
+        await page.evaluate(() => { const h = window.gameEye.game.screens.hangarNow, b = h.def.map.bays.find(b => b.id === 'dealer'); h.mech.x = b.x; h.mech.z = b.z; });
+        await page.waitForFunction(() => window.gameEye.state().hangar?.near === 'dealer', null, { timeout: 10000 });
+        await page.keyboard.press('KeyG'); await page.waitForSelector('.of-bay .of-watch');
+        await page.locator('.of-bay .of-watch').first().click(); await page.waitForSelector('.of-wpreview canvas');
+        await page.waitForTimeout(6000);                   // the first pictures bake, then the clip plays
+      },
+      live: true,
+      close: async page => { await page.locator('.of-wpreview [data-a="close"]').click(); await page.waitForTimeout(300); await page.locator('.of-bay [data-a="cancel"]').click(); await page.waitForTimeout(400); } },
     { name: 'range', open: async page => { await page.evaluate(() => window.gameEye.game.screens.range()); await page.waitForFunction(() => window.gameEye.state().range, null, { timeout: 120000 }); await settle(page); await page.waitForTimeout(3000); },
       live: true,
       input: async page => { await page.mouse.move(700, 300); await page.mouse.down(); await page.waitForTimeout(1000); await page.mouse.up(); },
@@ -72,7 +82,7 @@ export default {
             perPlayer: [{ id: 'p1', mats: { scrap: 31, alloy: 6, exotic: 0 }, loot: [{ tier: 1 }], kills: 340, dealt: 91234, taken: 2100 }] };
           g.screens.results(m, result, null);
         });
-        await page.waitForTimeout(500);
+        await page.waitForTimeout(1900);                 // #116: the buttons wake after 1.5 s
       }, close: toTitle },
     { name: 'results-versus', open: async page => {                 // round 5: a versus match's results (needs no room)
         await page.evaluate(() => {
@@ -82,7 +92,7 @@ export default {
               { id: 'b1', name: 'Tally', bot: true, team: 'red', kills: 1, dealt: 6400, taken: 7000, mats: {}, loot: [] }] };
           g.screens.results(m, result, null, { coop: true, pid: 'p1' });
         });
-        await page.waitForTimeout(500);
+        await page.waitForTimeout(1900);
       }, close: toTitle },
     // co-op (round 4): the Co-op screen (host / join / find) and a room with a mission picked and a bot in a seat;
     // the co-op server is the game's dev server (prepublish-check starts overdrive-frame-dev for the walk)

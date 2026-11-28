@@ -3,6 +3,7 @@
 // one marked, with its count), who gave it and who takes it back, the rewards, a Track toggle (the HUD's tracker lists
 // tracked quests, 3 at most) and Show on map. Tapping an active quest makes it the MARKED one (the gold diamond on the
 // minimap, the map and in the world — play/quest-guide.js); the tracker shows the same mark.
+import { withArenaRewards } from '../play/arena-quests.js';
 import { openWin, esc } from './kit.js';
 import { glyph } from './icons.js';
 import { questLog } from '../../world/quests.js';
@@ -19,8 +20,9 @@ export function wsLike(app) {
 export function myLog(app) {
   const c = app.me?.char;
   if (!c || !app.W) return { active: [], ready: [], available: [], done: [] };
-  return questLog(app.W.book, wsLike(app), { playerId: c.id, level: c.level, flags: app.me?.flags || [] });
+  return withArenaRewards(app, questLog(app.W.book, wsLike(app), { playerId: c.id, level: c.level, flags: app.me?.flags || [] }));
 }
+const kindLabel = q => (q.kind === 'main' ? 'Main story' : q.kind === 'arena' ? 'Arena' : 'Side quest');
 /** Tracked quest ids (the HUD tracker reads this list; empty = it follows the main quest and the next ones). */
 export function tracked(app) { if (!Array.isArray(app.settings.tracked)) app.settings.tracked = []; return app.settings.tracked; }
 
@@ -38,7 +40,7 @@ export function open(app, opts = {}) {
       const T = tracked(app);
       body.innerHTML = `<div class="ow-q-cols">
         <ul class="ow-q-list">${list.map(q => `<li><button type="button" class="ow-q-item${sel?.id === q.id ? ' ow-q-sel' : ''}" data-q="${esc(q.id)}">
-          <span class="ow-q-lvl">${fmt(q.level)}</span><span class="ow-q-name"><b>${esc(q.title)}</b><small>${q.kind === 'main' ? 'Main story' : 'Side quest'} · ${esc(regionLabel(app, questRegion(app, q)))}</small></span>
+          <span class="ow-q-lvl">${fmt(q.level)}</span><span class="ow-q-name"><b>${esc(q.title)}</b><small>${kindLabel(q)}${q.kind === 'arena' ? '' : ` · ${esc(regionLabel(app, questRegion(app, q)))}`}</small></span>
           ${q.id === mk ? '<span class="ow-q-trk ow-q-mk" aria-label="Marked"><i></i></span>' : T.includes(q.id) ? `<span class="ow-q-trk">${glyph('eye', 16)}</span>` : ''}${q.rewardWaiting ? `<span class="ow-q-trk ow-gold">${glyph('star', 16)}</span>` : ''}</button></li>`).join('')}</ul>
         ${sel ? detail(app, sel, tab, T) : ''}
       </div>`;
@@ -65,7 +67,7 @@ function detail(app, q, tab, T) {
   if (q.turnIn && q.turnIn.id !== q.giver?.id) who.push(`hand in to ${esc(q.turnIn.name)}`);
   return `<article class="ow-q-detail ow-card">
     <h3>${esc(q.title)}</h3>
-    <p class="ow-dim">Level ${fmt(q.level)} · ${q.kind === 'main' ? 'Main story' : 'Side quest'}${who.length ? ` · ${who.join(', ')}` : ''}</p>
+    <p class="ow-dim">Level ${fmt(q.level)} · ${kindLabel(q)}${who.length ? ` · ${who.join(', ')}` : ''}</p>
     ${q.summary ? `<p>${esc(q.summary)}</p>` : ''}
     ${steps ? `<ol class="ow-q-steps">${steps}</ol>` : ''}
     ${tab === 'ready' ? `<p class="ow-gold">${glyph('check', 16)} Done — go back to ${esc(q.turnIn?.name || 'the one who asked')}.</p>` : ''}

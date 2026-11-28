@@ -73,7 +73,8 @@ export async function show(app, { enter = null } = {}) {
   app.zones = createZones(view, { T, edits: W.data.edits, quality: app.settings.quality });
   const ambient = W.dungeon ? dungeonAmbient({ sound: () => (app.settings.sfxOn ? app.sound : null) }) : createAmbient(view, { T, trees: app.scattered.trees, chimneys: app.worldView.chimneys || [], quality: app.settings.quality, sound: () => (app.settings.sfxOn ? app.sound : null) });
   // rain and storms bring their own sound bed (render/weather.js numbers; ambient checks it every 2 s)
-  ambient.bedOverride = () => { const n = app.weather?.numbers; if (!n || n.rain < 0.15) return null; return n.lightning > 0.5 ? 'ambience.storm' : n.rain > 0.55 ? 'ambience.rain.heavy' : 'ambience.rain.light'; };
+  // the arena's crowd murmurs under everything there (owner 2026-11-28: the arena's sounds replaced); rain still wins
+  ambient.bedOverride = () => { const n = app.weather?.numbers; if (!n || n.rain < 0.15) return placeOf(app) === 'arena' ? 'ambience.arena' : null; return n.lightning > 0.5 ? 'ambience.storm' : n.rain > 0.55 ? 'ambience.rain.heavy' : 'ambience.rain.light'; };
   // a wand / tome / staff / sceptre's own attack: how each style looks (data/casters.json look)
   fx.looks = app.rules.data.casters?.look || {};
   const handV = new THREE.Vector3();
@@ -397,7 +398,7 @@ export async function show(app, { enter = null } = {}) {
     const add = (o, x, z) => { const d = Math.hypot(x - me.x, z - me.z); if (d <= maxD) out.push({ ...o, x, z, d, y: heightAt(x, z) }); };
     const D = app.rules.data.combat.death;
     for (const u of S.units.values()) if (u.info.k === 'player' && u.downed && u.id !== S.meId) add({ kind: 'revive', id: u.id, name: u.info.n, r: D.reviveRange + 0.5, bias: -99, h: 0.6, text: `Hold to bring ${u.info.n} back`, progress: S.revive?.id === u.id ? S.revive.held / D.reviveSeconds : null }, u.x, u.z);
-    for (const b of S.lootBoxes) add({ kind: 'loot', id: b.id, name: b.name || 'the remains', r: R, bias: -1, h: 0.7, text: b.kind === 'reward' ? `Open ${b.name}` : `Search ${b.name || 'the remains'}` }, b.x, b.z);
+    for (const b of S.lootBoxes) add({ kind: 'loot', id: b.id, name: b.name || 'the remains', r: R, bias: -1, h: 0.7, text: `Search ${b.name || 'the remains'}` }, b.x, b.z);
     for (const o of app.arenaUi?.spots() || []) add(o, o.x, o.z);       // the arena's bracket board (js/client/arena-ui.js)
     for (const n of S.npcs) add({ kind: 'talk', id: n.id, name: n.name, r: NPC_R, bias: 0, h: 1.85, text: `Talk to ${npcCall(book.npcs[n.id] || n)}` }, n.x, n.z);
     for (const c of placements.chests) add({ kind: 'chest', id: c.id, name: c.name || 'the chest', r: OBJ_R, bias: 0, h: 0.9, text: `Open ${c.name || 'the chest'}` }, c.at[0], c.at[1]);
@@ -807,6 +808,7 @@ export async function show(app, { enter = null } = {}) {
           if (q.giver === n.id && s === 'available') mark = '!';
         }
       }
+      if (!mark && n.services?.some(v => v.kind === 'arena') && app.arena?.rewards?.length) mark = '?';   // an arena reward to hand in
       const prev = S.npcs.find(x => x.id === n.id);
       near.push({ id: n.id, name: n.name, x: at[0], z: at[1], quest: !!mark, mark, face: prev?.face, escort: esc.has(n.id) });
       actors.npc(n);

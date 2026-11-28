@@ -54,6 +54,7 @@ function brackets(app, st, w) {
       <span class="ar-card-won">${b.clears ? `${glyph('check', 14)} Won ${fmt(b.clears)}×` : '<i>Not won yet</i>'}</span>
     </button>`;
   const lv = sel.levels;
+  const AD = app.rules.data.arena;   // the numbers below come from the match's own data (they drifted when typed in)
   return `${busyLine(B.busy || app.arena)}
     <div class="ar-split">
       <div class="ar-list" role="listbox" aria-label="Brackets">${B.brackets.map(card).join('')}</div>
@@ -61,13 +62,13 @@ function brackets(app, st, w) {
         <h3>${esc(sel.name)} <small>levels ${fmt(lv[0])}–${fmt(lv[1])}</small></h3>
         <p class="ar-mark ${MARK[sel.mark][1]}">${sel.mark === 'hard' ? `You are level ${fmt(B.level)}: these monsters stand above you. You may still try.` : sel.mark === 'easy' ? `You are level ${fmt(B.level)}: above this bracket. Rewards roll at its level.` : `You are level ${fmt(B.level)}: a fair fight.`}</p>
         <ol class="ar-waves">${waveLines(app, sel).join('')}</ol>
-        <p class="ar-note">${fmt(sel.kinds)} kinds of monster from the open world. A 20 s breather between waves; the water-bearers restore you. More heroes, more monsters.</p>
+        <p class="ar-note">${fmt(sel.kinds)} kinds of monster from the open world. Each wave comes out of every gate at once. A ${fmt(AD.match.breather)} s breather between waves: the water-bearers restore you and your abilities are ready again. More heroes, more monsters.</p>
         <div class="ar-reward"><h4>${glyph('coin', 16)} A win brings</h4>
-          <ul><li>A reward chest for each hero: 2 pieces of gear of level ${fmt(Math.min(lv[1], B.level > lv[1] ? lv[1] : Math.max(B.level, lv[0])))} and gold</li>
+          <ul><li>A reward for each hero, handed in at the Arena Master: ${fmt(AD.rewards.items)} pieces of gear of level ${fmt(Math.min(lv[1], B.level > lv[1] ? lv[1] : Math.max(B.level, lv[0])))} and gold</li>
           ${sel.first ? '<li class="ow-gold">First clear: one more piece, a magic one or better for sure, and extra gold</li>' : ''}
           <li>Experience for every monster, as in the open world</li>
           ${B.next ? '' : ''}</ul></div>
-        <p class="ar-note">Lose (everyone down) and you are back in the court with the experience you earned, but no chest.</p>
+        <p class="ar-note">Lose (everyone down) and you are back in the court with the experience you earned, but no reward.</p>
       </div>
     </div>`;
 }

@@ -1,6 +1,20 @@
 {
  "entries": [
   {
+   "id": "2026-11-28-arena",
+   "date": "2026-11-28",
+   "title": "A faster, louder arena",
+   "items": [
+    "Every wave now bursts out of the gates all at once, with about twice as many monsters, each a little weaker. Breathers are 5 seconds and wash off poison and bleeding and make your abilities ready again. A whole match takes about 2 to 3 minutes.",
+    "The arena has four gates: yours, the West and East Gates, and the Champions' Gate. Gold arrows no longer point at the gates. They only point at enemies you can't see.",
+    "No more reward chests. Win, then hand in to the Arena Master. A ? over his head and a line in your quest list show you where. Every reward still waiting opens in one window.",
+    "Rewards look like the shop: your items as icons. Tap one to read its card, then take it, or press Take all.",
+    "Press E (your use key) in a loot window or the reward window to take everything.",
+    "New arena sounds: a war horn and rattling portcullis chains for each wave, a drum as a breather ends, the crowd roaring for bosses and wins and groaning when you fall, and a crowd murmuring all around you. The old fanfare is gone from every game.",
+    "The dark marks on the ground by the board, left where the old chests stood, are gone."
+   ]
+  },
+  {
    "id": "2026-11-28-reports",
    "date": "2026-11-28",
    "title": "Your arena reports: smoother, fairer, clearer",

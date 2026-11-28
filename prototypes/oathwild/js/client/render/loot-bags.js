@@ -36,7 +36,7 @@ export function createLootBags(scene, { art, heightAt }) {
     sync(boxes) {
       const now = performance.now(), live = new Set();
       for (const box of boxes || []) {
-        if (box.kind === 'reward' || box.kind === 'chest') continue;
+        if (box.kind === 'chest') continue;
         live.add(box.id);
         let b = bags.get(box.id);
         if (!b) bags.set(box.id, b = { seen: now, holder: null });

@@ -1,4 +1,4 @@
-/* Oathwild — the arena (js/client/arena-ui.js, ui/win-arena.js, ui/win-arena-chest.js; brainstorm 2026-11-27 §2).
+/* Oathwild — the arena (js/client/arena-ui.js, ui/win-arena.js, ui/win-arena-reward.js; brainstorm 2026-11-27 §2).
    The match panel takes the quest tracker's place (the arena has no quests); the edge markers float over the view
    and never take a tap (rule 15); the banner sits high, away from the crosshair. */
 body.in-arena .hud-tracker { display: none; }
@@ -22,8 +22,7 @@ body.in-arena .hud-tracker { display: none; }
 .arena-edge { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .arena-mark { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .arena-mark i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; clip-path: polygon(100% 50%, 10% 0, 30% 50%, 10% 100%); background: #f08a6c; filter: drop-shadow(0 1px 2px #000); }
-.arena-mark.gate i { background: var(--gold); width: 28px; height: 28px; left: -14px; top: -14px; }
-.arena-mark.foe.on::before, .arena-mark.gate.on::before { content: ''; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border: 3px solid var(--gold); border-radius: 50%; box-shadow: 0 0 8px rgba(232, 193, 112, .8); }
+.arena-mark.foe.on::before { content: ''; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border: 3px solid var(--gold); border-radius: 50%; box-shadow: 0 0 8px rgba(232, 193, 112, .8); }
 .arena-mark span { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); white-space: nowrap; font: 700 13px var(--font); color: var(--gold); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
 .arena-banner { position: absolute; left: 50%; top: calc(24% + var(--safe-t)); transform: translateX(-50%); display: grid; justify-items: center; gap: 2px; padding: 8px 22px 10px; pointer-events: none;
   background: radial-gradient(ellipse at center, rgba(20, 14, 8, .78), rgba(20, 14, 8, 0) 72%); text-shadow: 0 2px 6px #000; }
@@ -69,16 +68,14 @@ body.in-arena .hud-tracker { display: none; }
 .ar-title-list { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 @media (max-width: 760px) { .ar-split { grid-template-columns: 1fr; } }
 
-/* ---- the reward chest */
-.win-arena-chest .ow-win-body { display: grid; gap: 10px; }
-.ac-banner { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 9px; color: var(--ink); }
-.ac-banner span { display: grid; } .ac-banner b { font: 700 16px var(--font-head); color: var(--gold); } .ac-banner small { color: var(--ink-dim); font-size: 13px; }
-.ac-banner.first { background: rgba(143, 208, 106, .12); border: 1px solid rgba(143, 208, 106, .45); }
-.ac-banner.champ { background: rgba(232, 193, 112, .14); border: 1px solid rgba(232, 193, 112, .55); }
-.ac-xp { margin: 0; color: var(--xp); font-weight: 800; }
-.ac-list { display: grid; gap: 10px; }
-.ac-gold { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--edge-soft); } .ac-gold b { flex: 1; font-size: 16px; }
-.ac-item { display: grid; gap: 6px; padding: 8px; border-radius: 9px; background: var(--panel-2); border: 1px solid var(--edge-soft); }
-.ac-item.rarity-magic { border-color: rgba(111, 168, 255, .5); } .ac-item.rarity-rare { border-color: rgba(241, 211, 90, .55); } .ac-item.rarity-legendary, .ac-item.rarity-unique { border-color: rgba(255, 154, 60, .6); }
-.ac-item > .ow-btn { justify-self: end; }
+/* ---- the reward, handed in at the Arena Master (js/client/ui/win-arena-reward.js): the shop's pick window */
+.win-arena-reward .ow-win-body { display: grid; gap: 14px; align-content: start; }
+.ar-wins { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ar-win { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 9px; background: var(--panel-2); border: 1px solid var(--edge-soft); color: var(--gold); }
+.ar-win.is-first { background: rgba(143, 208, 106, .1); border-color: rgba(143, 208, 106, .45); }
+.ar-win span { display: grid; gap: 2px; min-width: 0; } .ar-win small { color: var(--ink-dim); font-size: 13px; }
+.ar-win-name { font: 700 16px var(--font-head); color: var(--ink); }
+.ac-xp { color: var(--xp); font-weight: 800; }
+.ar-loot h3 { margin: 0 0 8px; display: flex; gap: 6px; align-items: center; font: 700 16px var(--font-head); color: var(--ink); }
+.ar-gold { color: var(--gold); }
 .scr-worlds-card.is-arena .scr-worlds-icon { color: var(--gold); }

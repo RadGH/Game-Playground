@@ -1,6 +1,7 @@
 // The arena in a real browser, the way a player gets there: title → a new hero → worlds → New arena → the court →
 // the Bracket Board (tap / E) → Start Novice → the gates open, the wave panel and the edge markers → (dev: the wave
-// falls) → … → Victory → only my reward chest drawn by the board → its window → Take one item → Take all (reports #139/#140); the Champions tab. Pictures + zero console errors.
+// falls) → … → Victory → a ? over the Arena Master → his gold "hand in" answer → the reward window (item icons; pick →
+// card → Take; Take all — owner 2026-11-28, reports #139/#140); the Champions tab. Pictures + zero console errors.
 //   node prototypes/oathwild/tests/ui/arena-shots.mjs [--phone] [--base http://localhost:8401]   (needs oathwild-dev)
 // Pictures: prototypes/oathwild/shots/arena/<desktop|phone>-*.png
 import { chromium } from 'playwright';
@@ -16,7 +17,8 @@ const errors = [];
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 const tag = phone ? 'phone' : 'desktop';
-const shot = n => page.screenshot({ path: `${OUT}${tag}-${n}.png` });
+// 90 s: software drawing on the VM is slow under load (tools/walk-screens.mjs allows the same)
+const shot = n => page.screenshot({ path: `${OUT}${tag}-${n}.png`, timeout: 90000 });
 const screen = n => page.waitForFunction(x => window.gameEye?.state().screen === x, n, { timeout: 90000 });
 const tap = s => (phone ? page.locator(s).first().tap() : page.locator(s).first().click());
 const t0 = Date.now(), log = s => console.log(`${((Date.now() - t0) / 1000).toFixed(1)}s ${s}`);
@@ -58,25 +60,30 @@ try {
     await page.waitForFunction(() => window.app.arena?.state === 'wave', null, { timeout: 30000 }).catch(() => {});
   }
   await page.waitForTimeout(800); await shot('9-won');
-  await page.waitForFunction(() => (window.app.arena?.chests || []).length, null, { timeout: 20000 }); log('chest');
-  await page.evaluate(() => { const c = window.app.arena.chests[0]; window.app.net.send({ t: 'devTp', x: c.at[0] - 1.5, z: c.at[1] + 1 }); });
+  // the reward is handed in at the Arena Master (owner 2026-11-28): a ? over his head, a gold answer, one window
+  await page.waitForFunction(() => (window.app.arena?.rewards || []).length, null, { timeout: 20000 }); log('reward waits');
+  await page.evaluate(() => { const m = window.app.arena.master; window.app.net.send({ t: 'devTp', x: m[0] + 1.5, z: m[1] + 1.5 }); });
   await page.waitForTimeout(1500);
-  await page.evaluate(() => window.app.act('loot-open', { id: window.app.arena.chests[0].id }));
-  await page.waitForSelector('.win-arena-chest', { timeout: 10000 }); await page.waitForTimeout(800); await shot('10-chest');
-  // owner report #140: only MY chest is drawn by the board (the court used to show four always-there chests)
-  const drawn = () => page.evaluate(() => (window.app.worldView?.rewardMeshes || []).filter(m => m.holder.visible).length);
-  const shown = await drawn(); log(`reward chests drawn: ${shown}`);
-  if (shown !== 1) errors.push(`one chest of mine waits, ${shown} are drawn`);
+  const mark = await page.evaluate(() => window.app.play?.S?.npcs?.find(n => n.id === 'arena_master')?.mark || '');
+  if (mark !== '?') errors.push(`the Arena Master shows "${mark}" over his head, not ?`);
+  if (await page.evaluate(() => window.app.worldView?.root?.getObjectsByProperty?.('name', 'chest-epic')?.length || 0)) errors.push('a chest is still drawn in the court');
+  await page.evaluate(() => window.app.act('talk', { npc: 'arena_master' }));
+  await page.waitForSelector('.ow-talk [data-opt="arena-claim"]', { timeout: 10000 }); await page.waitForTimeout(500); await shot('10-hand-in');
+  await tap('.ow-talk [data-opt="arena-claim"]');
+  await page.waitForSelector('.win-arena-reward .ow-wcell[data-pick]', { timeout: 10000 }); await page.waitForTimeout(800); await shot('11-reward');
   const bag0 = await page.evaluate(() => window.app.me.char.bag.length);
-  // owner report #139: one item's own Take button works (then Take all for the rest)
-  await tap('.win-arena-chest [data-act="take"]'); await page.waitForTimeout(1200);
+  // pick an item → its card in the pane → Take (owner: icons you click for the description, not a wall of text)
+  await tap('.win-arena-reward .ow-wcell[data-pick]'); await page.waitForTimeout(700);
+  if (!await page.$('.win-arena-reward .ow-pick-card')) errors.push('picking an item did not show its card');
+  await shot('12-picked');
+  await tap('.win-arena-reward [data-commit]'); await page.waitForTimeout(1200);
   const bagT = await page.evaluate(() => window.app.me.char.bag.length);
   if (bagT !== bag0 + 1) errors.push(`Take put ${bagT - bag0} items in the bag, not 1`);
-  await tap('.win-arena-chest [data-act="all"]'); await page.waitForTimeout(1500);
+  await tap('.win-arena-reward [data-act="all"]'); await page.waitForTimeout(1500);
   const bag1 = await page.evaluate(() => window.app.me.char.bag.length);
   if (bag1 <= bagT) errors.push(`Take all put nothing in the bag (${bagT} → ${bag1})`);
-  await page.waitForTimeout(500);
-  if (await drawn() !== 0) errors.push('the emptied chest is still drawn');
+  await page.waitForTimeout(800);
+  if ((await page.evaluate(() => window.app.arena?.rewards || [])).length) errors.push('a reward still waits after Take all');
   const off = await offScreen(); if (off.length) errors.push('off screen: ' + off.join(', '));
   log('done');
 } catch (e) { console.log('FAILED', e.message); errors.push('FAILED ' + e.message); await shot('fail').catch(() => {}); }

@@ -66,6 +66,9 @@ export const ACTS = {
   chat: [['text', S, 200]],
   // the arena (server/arena.js): the bracket board, the champions' ladder, start a match / bout, wear a title
   'arena-board': [], 'arena-ladder': [], 'arena-start': [['bracket', S, 16], ['champion', S, 32]], 'arena-title': [['title', S, 40]],
+  // the reward, handed in at the Arena Master (2026-11-28): open the window, take one item (from the reward `box` it
+  // belongs to), take the gold of every waiting reward, take everything
+  'arena-claim': [], 'arena-take': [['box', S, 64], ['item', S, 64]], 'arena-gold': [], 'arena-all': [],
 };
 
 const MSGS = {

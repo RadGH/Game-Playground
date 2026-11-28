@@ -6,8 +6,10 @@
 // and champions stand, the seats of the crowd, torches, banners and the champions' balcony.
 //
 //   const W = await bootArena({ regions })     → a world W (data, terrain, book, town) + W.arena (the layout below)
-//   arenaLayout(cfg, heightAt)                 → { centre, floor, floorY, gates, heroGate, champGate, heroAt, champAt,
-//                                                 boxes, ring, tiers, seats, torches, banners, balcony, chestSpots, board }
+//   arenaLayout(cfg, heightAt)                 → { centre, floor, floorY, gates, spawnGates, heroGate, champGate, heroAt,
+//                                                 champAt, boxes, ring, tiers, seats, torches, banners, balcony, board }
+// Four gates (owner 2026-11-28): the Heroes' Gate, the monster `gates` (West, East) and the Champions' Gate — waves come
+// out of `spawnGates` = the monster gates + the Champions' Gate, all at once.
 //
 // Later (owner: "maybe we can just have a teleport take you there"): a stone in Larkford joins this place — nothing
 // here knows about the open world.
@@ -103,11 +105,11 @@ export function arenaLayout(cfg, heightAt = () => 0) {
     banners.push({ at: at(c, a, cfg.outer.r - cfg.outer.thick / 2 - 0.2).map(r2), angle: r2(a), colour: i % 3 });
   }
   return {
-    centre: c, floor, floorY: r2(floorY), cfg, gates, heroGate, champGate,
+    centre: c, floor, floorY: r2(floorY), cfg, gates, spawnGates: [...gates, champGate], heroGate, champGate,
     heroAt: at(c, HG.angle, cfg.heroAt).map(r2), champAt: at(c, CG.angle, cfg.champAt).map(r2),
     boxes: [...inner, ...outer, ...passage].map(({ a, ...b }) => b), ring: { inner, outer, passage }, tiers, seats, torches, banners,
     balcony: { at: at(c, CG.angle, S.to - 3).map(r2), angle: CG.angle, y: r2(floorY + cfg.wall.height + (S.tiers - 3) * S.rise) },
-    chestSpots: cfg.chestSpots, board: cfg.board,
+    board: cfg.board,
   };
 }
 

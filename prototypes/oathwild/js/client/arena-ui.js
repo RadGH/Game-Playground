@@ -1,8 +1,10 @@
 // The arena in the browser (brainstorm 2026-11-27 §2c-§2g): the match panel (wave x/5, enemies left, the breather's
-// count-down, which gate the next pack comes from — lessons rule 67), markers at the screen's edge pointing at that gate
-// and at every enemy you cannot see, a short banner when a wave starts / the match ends, the crowd and the gates
-// (render/arena-draw.js) following the match, the bracket board as a thing you use in the court, and the arena's
-// windows (win-arena.js: the board + the champions' ladder; win-arena-chest.js: your reward chest).
+// count-down — lessons rule 67), markers at the screen's edge pointing at every enemy you cannot see (owner 2026-11-28:
+// no markers on the gates — a whole wave comes out of every gate at once), a short banner when a wave starts / the match
+// ends, the crowd and the gates (render/arena-draw.js) following the match, the arena's sounds (a war horn and the
+// portcullis chains for a wave, a drum when a breather ends, the crowd's roar and groan, the crowd bed — never the
+// generic jingles, report #171), the bracket board as a thing you use in the court, and the arena's windows
+// (win-arena.js: the board + the champions' ladder; win-arena-reward.js: your reward, handed in at the Arena Master).
 //
 //   installArena(app)      once (main.js). app.arena = the last match view; app.arenaUi = { spots(), use(it) } (play.js)
 import { placeOf } from './place.js';
@@ -10,7 +12,7 @@ import { esc } from './ui/kit.js';
 import { glyph } from './ui/icons.js';
 import { fmt } from '../../../../shared/format.js';
 
-const WIN = { arena: 'arena', ladder: 'arena', arenaChest: 'arena-chest' };
+const WIN = { arena: 'arena', ladder: 'arena', arenaReward: 'arena-reward' };
 
 export function installArena(app) {
   let el = null, edge = null, banner = null, bannerTimer = 0, raf = 0;
@@ -38,21 +40,27 @@ export function installArena(app) {
   app.on('screen', name => { if (name === 'play' && placeOf(app) === 'arena') mount(); else unmount(); });
   app.on('place', kind => { if (kind !== 'arena') unmount(); });
 
+  // a wave's packs all come out in the same moment: one horn and one portcullis sound for the wave, not one per gate
+  let gateSoundAt = 0;
   function onEvent(m) {
     const av = app.worldView?.arena;
     if (m.event === 'wave') {
-      flash(m.champion ? `${m.name}` : `Wave ${fmt(m.wave)} of ${fmt(m.of)}`, m.champion ? 'Champion bout' : m.boss ? `A boss comes out` : m.brute ? 'A brute comes out' : `${fmt(m.total)} to beat`);
-      av?.cheer(0.8); app.sfx('quest.complete');
+      flash(m.champion ? `${m.name}` : `Wave ${fmt(m.wave)} of ${fmt(m.of)}`, m.champion ? 'Champion bout' : m.boss ? 'A boss comes out' : m.brute ? 'A brute comes out' : `${fmt(m.total)} to beat`);
+      av?.cheer(0.8); app.sfx('arena.horn');
+      if (m.boss || m.champion) setTimeout(() => app.sfx('crowd.roar'), 900);
     } else if (m.event === 'pack') {
       av?.gate(m.gate, true); setTimeout(() => av?.gate(m.gate, false), 4500);
       av?.cheer(m.boss || m.brute || m.champion ? 0.9 : 0.5);
+      if (performance.now() - gateSoundAt > 1500) { gateSoundAt = performance.now(); app.sfx('arena.gate'); }
       const who = m.names?.length > 1 ? `${fmt(m.names.length)} × ${m.names[0]}` : m.names?.[0] || 'Something';
       app.play?.hud?.log(`${who} — out of ${m.gateName}.`, 'quest');
     } else if (m.event === 'breather') {
       flash('Breather', `${fmt(m.seconds)} s to the next wave${m.heal ? ' · water-bearers restore you' : ''}`); av?.cheer(0.6);
-    } else if (m.event === 'won') { flash('Victory!', 'Your reward chest waits in the court'); av?.cheer(1); app.sfx('levelup'); }
-    else if (m.event === 'lost') { flash('Defeat', 'Back to the court — your experience is kept'); av?.cheer(0.3); }
+      clearTimeout(drumTimer); drumTimer = setTimeout(() => app.sfx('arena.drum'), Math.max(0, (m.seconds - 1.2) * 1000));
+    } else if (m.event === 'won') { flash('Victory!', 'Hand in to the Arena Master for your reward'); av?.cheer(1); app.sfx('victory.horn'); setTimeout(() => app.sfx('crowd.roar'), 500); }
+    else if (m.event === 'lost') { flash('Defeat', 'Back to the court — your experience is kept'); av?.cheer(0.3); app.sfx('crowd.groan'); }
   }
+  let drumTimer = 0;
 
   // ---------------------------------------------------------------- the panel
   function mount() {
@@ -73,26 +81,14 @@ export function installArena(app) {
     banner.hidden = false; banner.classList.remove('go'); void banner.offsetWidth; banner.classList.add('go');
     clearTimeout(bannerTimer); bannerTimer = setTimeout(() => { if (banner) banner.hidden = true; }, 2600);
   }
-  // the reward chests by the board: the place has a chest at every spot, drawn hidden; only YOUR unopened chests show
-  // (owner report #140: four were drawn for everyone, one was real). Run every frame: the world view can be rebuilt.
-  let chestSig = '', chestSpots = null;
-  function syncChests() {
-    const spots = app.worldView?.rewardMeshes; if (!spots?.length) return;
-    const mine = placeOf(app) === 'arena' ? (S.view?.chests || []) : [];
-    const sig = `${spots.length}|${mine.map(c => c.at.join(',')).join(';')}`;
-    if (sig === chestSig && spots === chestSpots) return;
-    chestSig = sig; chestSpots = spots;
-    for (const s of spots) s.holder.visible = mine.some(c => Math.hypot(c.at[0] - s.x, c.at[1] - s.z) < 1);
-  }
   const gateName = id => S.view?.gates?.find(g => g.id === id)?.name || 'a gate';
   function draw() {
     if (!el) return;
     const v = S.view || { state: 'idle' };
-    const chests = v.chests || [];
-    syncChests();
+    const rewards = v.rewards || [];
     if (v.state === 'idle' || !v.state) {
       el.dataset.state = 'idle';
-      el.innerHTML = `<h4>${glyph('sword', 16)} The Arena</h4><p>${chests.length ? `<b class="ow-gold">${fmt(chests.length)} reward chest${chests.length > 1 ? 's' : ''}</b> by the board` : 'Pick a bracket at the board by the gate'}</p>`;
+      el.innerHTML = `<h4>${glyph('sword', 16)} The Arena</h4><p>${rewards.length ? `<b class="ow-gold">${rewards.length > 1 ? `${fmt(rewards.length)} rewards` : 'A reward'}</b> to hand in at the Arena Master` : 'Pick a bracket at the board by the gate'}</p>`;
       return;
     }
     el.dataset.state = v.state;
@@ -103,7 +99,7 @@ export function installArena(app) {
     else if (v.state === 'won') line = '<b class="ow-good">Won!</b> Back to the court in a moment';
     else if (v.state === 'lost') line = '<b class="ow-bad">Everyone fell</b>';
     else if (v.kind === 'champion') line = v.champHp != null ? `<div class="hud-bar hud-hp sm arena-champ"><i class="hud-fill" style="width:${Math.round(100 * v.champHp / Math.max(1, v.champMax))}%"></i></div>` : '';
-    else line = v.next ? `Next from <b>${esc(gateName(v.next.gate))}</b> in ${fmt(Math.ceil(v.next.in))} s` : (v.left ? 'Beat what is left' : '');
+    else line = v.next ? `More from <b>${esc(gateName(v.next.gate))}</b> in ${fmt(Math.ceil(v.next.in))} s` : (v.left ? 'Beat them all' : '');
     const wave = v.kind === 'champion' ? 'Champion bout' : `Wave <b>${fmt(Math.max(1, v.wave))}</b> / ${fmt(v.of)}`;
     el.innerHTML = `<h4>${glyph('sword', 16)} ${esc(v.name || 'Match')}</h4>
       <div class="arena-row"><span>${wave}</span>${v.state === 'wave' || v.state === 'bout' ? `<span class="arena-left">${left}</span>` : ''}</div>
@@ -116,18 +112,12 @@ export function installArena(app) {
         return `<i class="${done ? 'done' : now ? 'now' : ''} ${kind}">${glyph(done ? 'check' : kind === 'boss' ? 'crown' : kind === 'brute' ? 'skull' : 'sword', 15)}</i>`;
       }).join('')}</div>` : ''}`;
   }
-  // the edge markers (every frame): the gate of the next pack, and every enemy of the match off screen
+  // the edge markers (every frame): every enemy of the match off screen (no gate markers — owner 2026-11-28)
   function frame() {
     raf = requestAnimationFrame(frame);
-    syncChests();
     if (!edge || !app.play?.screenOf) return;
     const v = S.view;
     const marks = [];
-    if (v && (v.state === 'wave' || v.state === 'gather' || v.state === 'breather')) {
-      const gid = v.state === 'wave' && v.next ? v.next.gate : v.gate;
-      const g = gid && v.gates?.find(x => x.id === gid);
-      if (g) marks.push({ x: g.at[0], z: g.at[1], h: 3, cls: 'gate', text: g.name.replace(/^the /, '') });
-    }
     if (v && (v.state === 'wave' || v.state === 'bout')) {
       const S2 = app.play.S;
       for (const id of v.foes || []) { const u = S2?.units?.get(id); if (u && !u.downed) marks.push({ x: u.x, z: u.z, h: 1.2, cls: 'foe' }); }

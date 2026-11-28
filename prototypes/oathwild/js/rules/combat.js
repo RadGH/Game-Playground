@@ -1022,7 +1022,7 @@ export function die(world, t, killer) {
     emit(world, { t: 'xp', who: p.id, amount: r.added, ready: r.ready, from: t.id });
   }
   // the corpse: separate contents for each helper, rolled when they open it. An arena match's monsters leave nothing to
-  // search: the reward chest at the end is the only loot (owner report #147, 2026-11-27; data/arena.json rewards)
+  // search: the reward handed in at the Arena Master is the only loot (owner report #147, 2026-11-27; data/arena.json rewards)
   if (helpers.length && !t.arena) {
     const c = createContainer({ id: newId(world, 'k'), kind: 'corpse', at: [t.x, t.z], level: t.level, table: monsterTable(rules, t), eligible: helpers.map(p => p.id), seed: (world.seed * 7919 + hashStr(t.id)) >>> 0, expires: world.t + C.monsters.corpseSeconds, name: t.name });
     world.containers.set(c.id, c);

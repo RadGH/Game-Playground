@@ -28,13 +28,13 @@ test('brackets: nine level ranges from 1-2 to 9-10, each with monsters from the 
   }
 });
 
-test('waves: five, packs of 1-2 (rarely 3) arriving over time, a brute in wave 3 and a boss in wave 5, levels inside the bracket', () => {
+test('waves: five, packs of 1-2 (rarely 3), the whole wave at once (packGap 0, owner 2026-11-28), a brute in wave 3 and a boss in wave 5, levels inside the bracket', () => {
   for (const b of AR.brackets(rules)) for (const heroes of [1, 3, 10]) {
     const rng = makeRng(11);
     for (let w = 1; w <= 5; w++) {
       const p = AR.wavePlan(rules, b, w, { heroes, rng, gates: 4 });
       assert.ok(p.packs.every(k => k.monsters.length >= 1 && k.monsters.length <= 3), 'packs of 1-3');
-      assert.ok(p.packs.every((k, i) => k.after === i * D.match.packGap), 'one pack every packGap seconds');
+      assert.ok(p.packs.every((k, i) => k.after === i * D.match.packGap), 'one pack every packGap seconds (0: all at once)');
       for (const k of p.packs) for (const m of k.monsters) assert.ok(m.level >= b.levels[0] - 1 && m.level <= b.levels[1], `${b.name} wave ${w}: level ${m.level}`);
       assert.equal(p.brute, w === 3); assert.equal(p.boss, w === 5);
       if (w === 3) assert.equal(p.packs[0].monsters[0].rank, 'champion', 'the brute comes first, alone');

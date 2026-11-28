@@ -11,10 +11,10 @@ export function withArenaRewards(app, log) {
   if (!master) return log;
   const at = app.arena.master || master.at;
   const rows = list.map(r => ({
-    id: r.id, title: r.title, kind: 'arena', region: null, level: app.me?.char?.level || 1, status: 'ready',
+    id: r.id, title: `Arena: ${r.title}`, kind: 'arena', region: null, level: app.me?.char?.level || 1, status: 'ready',
     summary: 'You won. The Arena Master has your reward: gold and gear rolled for you alone.',
     giver: null, turnIn: { id: master.id, name: `the ${master.name}`, at },
-    steps: [{ id: 'win', text: `Win the ${r.title}`, done: true, current: false }],
+    steps: [{ id: 'win', text: r.goal || `Win the ${r.title}`, done: true, current: false }],
     progress: null, marker: null, rewards: [], rewardWaiting: false,
   }));
   return { ...log, ready: [...rows, ...log.ready] };

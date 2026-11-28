@@ -85,12 +85,15 @@ export function createArenaMode(api) {
     }
     return { t: 'win', kind: 'arenaReward', wins, gold, items };
   }
+  // how a win is named in the hand-in answer and the quest log: "the Novice bracket" / "Garran Ashcroft"
+  const winName = r => (r.champion ? championOf(rules, r.champion)?.name || r.title : `the ${r.title}`);
+  const goal = r => (r.champion ? `Beat ${winName(r)}` : `Win ${winName(r)}`);
   const nearMaster = u => !!u && Math.hypot(u.x - masterAt()[0], u.z - masterAt()[1]) <= MASTER_METRES;
   /** Extra talk options for the Arena Master (server/world.js 'talk' + 'choose'). */
   function talkOptions(P, npcId, options) {
     if (npcId !== MASTER || !waiting(P.char.id).length) return options;
     const list = waiting(P.char.id);
-    const text = list.length === 1 ? `${list[0].title} won — hand in for your reward` : `${fmt(list.length)} wins — hand in for your rewards`;
+    const text = list.length === 1 ? `${list[0].champion ? `${winName(list[0])} beaten` : `${list[0].title} won`} — hand in for your reward` : `${fmt(list.length)} wins — hand in for your rewards`;
     return [{ id: 'arena-claim', text, kind: 'turnin' }, ...options];
   }
   function claim(P) {
@@ -253,7 +256,7 @@ export function createArenaMode(api) {
   function sendView(force = false) {
     const base = view();
     for (const P of players.values()) {
-      const mine = waiting(P.char.id).map(r => ({ id: boxId(r), title: r.title }));
+      const mine = waiting(P.char.id).map(r => ({ id: boxId(r), title: r.champion ? winName(r) : r.title, goal: goal(r) }));
       const s = JSON.stringify({ t: 'arena', view: { ...base, rewards: mine, master: masterAt() } });
       if (force || s !== P.lastArena) { P.lastArena = s; P.send(s); }
     }

@@ -125,7 +125,10 @@ for (const v of VIEWS) {
         }
       }
       if (TRY_STRICT) soft.forEach(t => notes.push(`${v.id} ${s.name}: ${t}`)); else problems.push(...soft);
-      await page.screenshot({ path: join(SHOTS, `${v.id}-${s.name}.png`) });
+      // the saved picture: one retry with a longer wait — software drawing on the VM can take a single frame past 30 s
+      // (Oathwild 2026-11-28: map, then classes, each timed out once and passed on a rerun); a real hang still fails
+      const file = join(SHOTS, `${v.id}-${s.name}.png`);
+      await page.screenshot({ path: file }).catch(e => { if (!/Timeout/.test(e.message)) throw e; return page.screenshot({ path: file, timeout: 90000 }); });
       if (s.close) await s.close(page, ctx);
     } catch (e) { problems.push('step failed: ' + e.message.split('\n')[0]); await page.screenshot({ path: join(SHOTS, `${v.id}-${s.name}-FAILED.png`) }).catch(() => {}); }
     problems.push(...errs.splice(0));

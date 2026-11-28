@@ -50,7 +50,7 @@ for (const [tag, vp, touch] of [['desktop', { width: 1366, height: 820 }, false]
     return { old: !!document.querySelector('.hud-levelup'), bubble: b?.textContent || '', due: m.classList.contains('is-due'), inView: br ? br.right <= innerWidth && br.top >= 0 : false, menuW: Math.round(r.width) };
   });
   check(`${tag}: no Level up button in the control area (#151)`, !hud.old);
-  check(`${tag}: ☰ carries a count bubble and glows (#151)`, hud.bubble === '2' && hud.due && hud.inView, JSON.stringify(hud));
+  check(`${tag}: ☰ carries a count bubble (2 levels + any unspent points) and glows (#151)`, +hud.bubble >= 2 && hud.due && hud.inView, JSON.stringify(hud));
   await page.screenshot({ path: out(`${tag}-1-hud`) });
   await tap('.hud-menu');
   await page.waitForSelector('.ow-menu .ow-menu-due');

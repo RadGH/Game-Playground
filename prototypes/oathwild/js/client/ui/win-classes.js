@@ -51,6 +51,16 @@ function trainingIds(app) {
   return [...set].sort((a, b) => arm(a) - arm(b) || (P.names[a] || a).localeCompare(P.names[b] || b));
 }
 
+/**
+ * A node's card for a detail panel whose action row says why it can't be learned: the card leaves out what that row
+ * says (live report #148, "Zeal opens at cleric level 5" was shown twice) — its red needs line always, and its
+ * "Opens at" row when the reason IS the level gate. Used by the Classes and Level up windows.
+ */
+export function cardOnce(model, why) {
+  const rows = why && /opens at/i.test(why) ? (model.rows || []).filter(r => r.label !== 'Opens at') : model.rows;
+  return { ...model, rows, needs: [] };
+}
+
 export function open(app, opts = {}) {
   const c = app.me?.char;
   const owned = c ? (c.classOrder || Object.keys(c.classLevels || {})) : [];
@@ -89,8 +99,8 @@ function browse(app, c, can = null) {
     return `<button type="button" class="cls-card ${why ? 'is-locked' : ''}" data-view="${esc(k)}" ${tipAttrs('class', { cls: k })}>
       <b>${esc(d.name)}</b><small>${esc(d.role)}${lvl ? ` · you have level ${fmt(lvl)}` : ''}</small>
       ${outlookHtml(app, k, { hi: can })}
-      ${d.requires && !lvl ? `<span class="cls-req">Needs ${esc(describeRequires(rules, d.requires))}</span>` : ''}
-      ${why && !lvl ? `<span class="cls-why">${esc(why)}</span>` : (!lvl ? '<span class="ow-good cls-open">You can take it at your next level</span>' : '')}</button>`;
+      ${d.requires && !lvl && !why ? `<span class="cls-req">Needs ${esc(describeRequires(rules, d.requires))}</span>` : ''}
+      ${/* the requirement once: what is still missing while it's unmet (#148 class) */ ''}${why && !lvl ? `<span class="cls-why">${esc(why)}</span>` : (!lvl ? '<span class="ow-good cls-open">You can take it at your next level</span>' : '')}</button>`;
   }).join('')}</div></section>`).join('');
 }
 
@@ -126,7 +136,7 @@ export function treeHtml(app, c, cls, { sel = null, readOnly = false, preview = 
       const from = have ? null : trainedElsewhere(rules, c, cls, n);
       const model = describeNode(rules, c, cls, n.id);
       // the requirement is said ONCE, in the action row under the card (live report #148: it was also the card's red line)
-      detail = `<div class="cls-detail ow-card">${tipCard({ ...model, needs: [] })}<div class="cls-detail-acts">${preview ? (have ? '<span class="ow-good">You start with this</span>' : `<span class="ow-dim">Opens at ${esc(d.name)} level ${fmt(n.level)}</span>`) : have ? '<span class="ow-good">Learned</span>' : from ? `<span class="ow-good">You already have this from ${esc(from)} — no point needed</span>` : readOnly && !lvl ? '<span class="ow-dim">Take this class at a level up to learn it.</span>' : why ? `<p class="cls-why">${esc(why)}</p>` : `<button type="button" class="ow-btn ow-primary" data-act="buy" data-node="${esc(n.id)}" data-primary>${glyph('plus', 18)}Learn (${fmt(n.cost || 1)} point${(n.cost || 1) === 1 ? '' : 's'})</button>`}</div></div>`;
+      detail = `<div class="cls-detail ow-card">${tipCard(cardOnce(model, why))}<div class="cls-detail-acts">${preview ? (have ? '<span class="ow-good">You start with this</span>' : `<span class="ow-dim">Opens at ${esc(d.name)} level ${fmt(n.level)}</span>`) : have ? '<span class="ow-good">Learned</span>' : from ? `<span class="ow-good">You already have this from ${esc(from)} — no point needed</span>` : readOnly && !lvl ? '<span class="ow-dim">Take this class at a level up to learn it.</span>' : why ? `<p class="cls-why">${esc(why)}</p>` : `<button type="button" class="ow-btn ow-primary" data-act="buy" data-node="${esc(n.id)}" data-primary>${glyph('plus', 18)}Learn (${fmt(n.cost || 1)} point${(n.cost || 1) === 1 ? '' : 's'})</button>`}</div></div>`;
     }
   }
   // one row per class level, top to bottom (a phone scrolls down, never sideways); the picked node's card opens

@@ -23,7 +23,7 @@ async function enter(page, cls) {
   await page.waitForFunction(() => window.gameEye?.state().screen === 'title', null, { timeout: 180000 });
   await page.evaluate(async cls => {
     const app = window.app;
-    const c = await app.net.request({ t: 'charNew', name: 'Lv ' + cls, cls, background: 'farmhand', attributes: { str: 10, dex: 12, con: 14, int: 15, wis: 14, cha: 8 }, look: { body: 'female' } }, 'chars');
+    const c = await app.net.request({ t: 'charNew', name: 'Lv ' + cls, cls, background: 'farmhand', attributes: { str: 8, dex: 12, con: 14, int: 15, wis: 13, cha: 8 }, look: { body: 'female' } }, 'chars');
     const w = await app.net.request({ t: 'worldNew', name: 'Lv', public: false }, 'worlds');
     app.net.world = w.made; app.net.char = c.made;
     const e = await new Promise(res => { const off = app.on('enter', m => { off(); res(m); }); app.net.send({ t: 'join', code: w.made, char: c.made }); });
@@ -74,8 +74,8 @@ for (const [tag, vp, touch] of [['desktop', { width: 1366, height: 820 }, false]
   // #148: open a later node — its requirement is said once
   await tap('.lu-future .lu-node');
   await page.waitForSelector('.lu-future .lu-detail');
-  const once = await page.evaluate(() => { const d = document.querySelector('.lu-future .lu-detail'); return { inCard: d.querySelectorAll('.tt-needs').length, acts: d.querySelector('.lu-detail-acts')?.innerText || '' }; });
-  check(`${tag}: a node's requirement is said once (#148)`, once.inCard === 0 && /opens at/i.test(once.acts), JSON.stringify(once));
+  const once = await page.evaluate(() => { const d = document.querySelector('.lu-future .lu-detail'); return { inCard: d.querySelectorAll('.tt-needs').length, opensRow: [...d.querySelectorAll('.tt-rows dt')].some(x => /Opens at/.test(x.textContent)), acts: d.querySelector('.lu-detail-acts')?.innerText || '', previewWhy: document.querySelectorAll('.lu-preview .cls-why').length }; });
+  check(`${tag}: a node's requirement is said once (#148)`, once.inCard === 0 && !once.opensRow && /opens at/i.test(once.acts) && once.previewWhy === 0, JSON.stringify(once));
   await page.screenshot({ path: out(`${tag}-4-tree`) });
   await tap('[data-act="confirm"]');
   await page.waitForFunction(() => (window.app.me?.pending || 0) === 1, null, { timeout: 20000 });

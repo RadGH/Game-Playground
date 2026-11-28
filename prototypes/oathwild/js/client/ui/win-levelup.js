@@ -10,7 +10,7 @@
 import { openWin, esc } from './kit.js';
 import { tipAttrs, tipCard } from './tip.js';
 import { glyph } from './icons.js';
-import { nodeIcon, outlookHtml } from './win-classes.js';
+import { nodeIcon, outlookHtml, cardOnce } from './win-classes.js';
 import { classDef, classIds, classRefusal, classRules, nodeKey, nodeMaxRank, nodeRefusal, nodeName, pointsLeft, spellSources, trainedElsewhere } from '../../rules/classes.js';
 import { levelUp, levelRefusal, xpToReach, levelCap } from '../../rules/levels.js';
 import { sheetOf, attrTotals } from '../../rules/sheet.js';
@@ -26,7 +26,10 @@ export function open(app) {
   if (w._on) return w;
   w._on = true;
   const offs = [
-    app.on('me', () => { if (!w.open) { w._on = false; return offs.forEach(f => f()); } if (!w.data.sent) w.render(); }),
+    // redraw only when what the window shows changed (the server sends `me` every ~2 s: redrawing each time rebuilt the
+    // node under a finger mid-tap — tests/ui/levelup-look.mjs timed out on it, 2026-11-27)
+    (() => { let last = ''; const sig = () => JSON.stringify([app.me?.pending, app.me?.flags, app.me?.char?.classLevels, app.me?.char?.nodes, app.me?.char?.attrSpent, app.me?.char?.xp]); last = sig();
+      return app.on('me', () => { if (!w.open) { w._on = false; return offs.forEach(f => f()); } const k = sig(); if (k === last) return; last = k; if (!w.data.sent) w.render(); }); })(),
     app.on('leveled', () => { if (!w.open) return; w.data = { pick: null }; if ((app.me?.pending || 0) <= 0) w.close(); else w.render(); }),
     app.on('err', () => { if (w.open && w.data.sent) { w.data.sent = false; w.render(); } }),
   ];
@@ -108,7 +111,7 @@ function step2(app, c, w) {
       : why ? `<p class="lu-why">${esc(why)}</p>`   // said once, here in the action row (#148): the card's own needs line is left out
       : `<button type="button" class="ow-btn ow-primary" data-act="spend" data-node="${esc(n.id)}">${glyph('plus', 18)}${cost === 1 ? 'Spend a point' : cost === 0 ? 'Learn (free)' : `Spend ${fmt(cost)} points`}</button>`;
     const undo = added ? `<button type="button" class="ow-btn ow-ghost" data-act="unspend" data-node="${esc(n.id)}">${glyph('minus', 18)}Take a point back</button>` : '';
-    return `${row}<div class="lu-detail ow-card">${tipCard({ ...model, needs: [] })}<div class="lu-detail-acts">${undo}${spend}</div></div>`;
+    return `${row}<div class="lu-detail ow-card">${tipCard(cardOnce(model, why))}<div class="lu-detail-acts">${undo}${spend}</div></div>`;
   };
   const nodes = d.nodes.filter(n => n.level <= lvl).map(nodeRow).join('');
   // the rest of the tree, to read (#165: "I want to see their future abilities too"), one group per class level
@@ -124,7 +127,7 @@ function step2(app, c, w) {
       ${newSpells.length ? `<div class="lu-delta"><span>New spells</span><b>${esc(newSpells.map(id => rules.spells[id]?.base?.name || 'Spell').join(', '))}</b></div>` : ''}
       ${base.gained.attrPoint ? '<div class="lu-delta"><span>Attribute point</span><b>+1</b><em class="ow-dim">spend it on the Character sheet, any time</em></div>' : ''}
       ${base.gained.talentPoint ? '<div class="lu-delta"><span>Talent point</span><b>+1</b><em class="ow-dim">in the Talents window</em></div>' : ''}
-      ${!full.ok ? `<p class="cls-why">${esc(full.why)}</p>` : ''}</section></div>`;
+</section></div>`;   // why a level can't be taken is said ONCE, in the footer beside the button (#148 class)
 }
 
 function foot(app, el, w) {

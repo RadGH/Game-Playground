@@ -45,7 +45,7 @@ for (const width of widths) {
     return { tb, slots, stick: box(document.querySelector('.hud-stick')), vw: innerWidth, vh: innerHeight };
   });
   const ids = L.tb.map(b => b.id).sort().join(',');
-  check(`${width}px: the touch buttons are Attack, Dodge and Use`, ids === 'attack,dodge,interact', ids);
+  check(`${width}px: the touch buttons are Attack and Dodge (Use is the on-screen prompt since 2026-11-26)`, ids === 'attack,dodge', ids);
   for (const b of L.tb) {
     check(`${width}px: ${b.id} inside the screen`, b.x >= 0 && b.y >= 0 && b.x + b.w <= L.vw && b.y + b.h <= L.vh);
     check(`${width}px: ${b.id} is big enough to hit`, b.w >= 56 && b.h >= 56, `${Math.round(b.w)}x${Math.round(b.h)}`);

@@ -154,3 +154,32 @@ test('#166: after a full respec, bard 2 → mage 1 → cleric 1 all go through, 
   assert.deepEqual(ch.classLevels, { bard: 2, mage: 1, cleric: 1 });
   assert.equal(attrPointsLeft(rules, ch), 0);
 });
+
+// #166 again (owner, 2026-11-27, screenshot: "Warrior 2 · Character level 4 → 5", an attribute pick shown and
+// "No attribute points left", Confirm disabled): level 4 as one class, full respec, warrior 1 + cleric 1, then warrior 2
+// and cleric 2 — each must go through, and the banked points must follow the levels actually taken.
+test('#166 repeat: respec at 4 → warrior 1, cleric 1, warrior 2, cleric 2 all go through; points follow taken levels', () => {
+  const r = createCharacter(rules, { attributes: { str: 15, dex: 10, con: 14, int: 8, wis: 13, cha: 10 }, cls: 'warrior' }, makeRng(9));
+  assert.ok(r.ok, r.why);
+  const ch = r.char;
+  addXp(rules, ch, xpToReach(rules, 4));
+  for (let i = 0; i < 3; i++) assert.ok(levelUp(rules, ch, { cls: 'warrior' }).ok);
+  spendAttrPoint(rules, ch, 'str'); spendAttrPoint(rules, ch, 'con');
+  assert.equal(attrPointsLeft(rules, ch), 0);
+  ch.gold = 1e6;
+  assert.ok(respec(rules, ch, 'full').ok);
+  assert.equal(attrPointsLeft(rules, ch), 0, 'no points before any level is re-taken');
+  const steps = [['warrior', 1, 0], ['cleric', 2, 1], ['warrior', 3, 1], ['cleric', 4, 2]];   // cls, total after, points banked
+  for (const [cls, total, banked] of steps) {
+    const lu = levelUp(rules, ch, { cls });   // the window sends no attribute (#152)
+    assert.ok(lu.ok, `${cls} → total ${total}: ${lu.why}`);
+    assert.equal(lu.gained.level, total);
+    assert.equal(lu.gained.attrPoint, total % 2 === 0, `level ${total}: attribute point only on even levels`);
+    assert.equal(attrPointsLeft(rules, ch), banked, `after level ${total}: ${banked} banked`);
+  }
+  assert.deepEqual(ch.classLevels, { warrior: 2, cleric: 2 });
+  // banked points spend on the sheet any time
+  assert.ok(spendAttrPoint(rules, ch, 'wis').ok);
+  assert.ok(spendAttrPoint(rules, ch, 'str').ok);
+  assert.match(spendAttrPoint(rules, ch, 'str').why, /No attribute points left/);
+});

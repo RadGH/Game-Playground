@@ -65,10 +65,16 @@ export function attrPointsEarned(rules, level = 1) {
   return Math.floor(Math.max(0, level) / lp.every) * lp.amount;
 }
 
-/** Points earned but not yet spent. `char.attrSpent` is { str: n, … } (what level points bought). */
+/**
+ * Points earned but not yet spent. `char.attrSpent` is { str: n, … } (what level points bought). Earned by the levels
+ * the hero has actually TAKEN (the class-level total), not char.level: after a full respec char.level stays at the
+ * XP level while the hero re-picks, so every banked point came back at once and the re-picked even levels then gave
+ * nothing (live reports #166 + its repeat, 2026-11-27). Normally the two are the same number.
+ */
 export function attrPointsLeft(rules, char) {
   const spent = Object.values(char.attrSpent || {}).reduce((s, v) => s + v, 0);
-  return attrPointsEarned(rules, char.level) - spent;
+  const taken = Object.values(char.classLevels || {}).reduce((s, v) => s + v, 0);
+  return attrPointsEarned(rules, char.classLevels ? taken : char.level) - spent;
 }
 
 /** Spend one earned point on `key`. */

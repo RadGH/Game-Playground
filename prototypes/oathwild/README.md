@@ -83,7 +83,10 @@ title, save / reload of the record and an unopened chest, the same hero in the o
   accepted a level-up without one.
 - **Respec re-picks** (#166): `levelUp`'s `gained` reads the class-level total, not `char.level` — after a full
   respec `char.level` stays at the XP level while the hero re-picks, so every re-picked level claimed an attribute
-  point and the third pick could not be confirmed. Test: `tests/rules/levels.test.mjs` "#166".
+  point and the third pick could not be confirmed. Banked attribute points are earned by the levels actually TAKEN
+  (`attrPointsLeft` counts the class-level total), so after a respec they come back level by level, not all at once.
+  Tests: `tests/rules/levels.test.mjs` "#166" and "#166 repeat" (level 4 → respec → warrior 1, cleric 1, warrior 2,
+  cleric 2). The level-up window redraws only when what it shows changed (not on every 2 s `me`).
 - **Trainings known from another class** (#154): `classes.js trainedElsewhere` — a weapon / armour training node the
   hero already has from another class (or a talent) shows ticked "From Mage", can't be bought, and counts as owned
   for the mastery that needs it. Test: `tests/rules/classes.test.mjs` "#154".
@@ -91,8 +94,11 @@ title, save / reload of the record and an unopened chest, the same hero in the o
   they open at) is on every class card (level-up and Classes → All classes, `win-classes.js outlookHtml`); All classes
   has **Can use** chips ("Sceptres" keeps only the classes that teach sceptres); the level-up tree shows the later
   levels too ("Later in the Cleric tree"), each readable.
-- **A requirement is said once** (#148): an opened node card leaves out its red needs line; the action row under it
-  says it.
+- **A requirement is said once** (#148 + its repeats): an opened node card (`win-classes.js cardOnce`) leaves out its
+  red needs line and, when the reason is the level gate, its "Opens at" row — the action row under it says it; the
+  level-up window says why a level can't be taken only in the footer (not also under "After this level"); an All
+  classes card shows "Needs …" only once it's met, else only what is missing; the trainer's class card the same
+  ("What you need" while unmet, "Opens with" once met).
 - Browser check: `flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/levelling-reports.mjs` (desktop + phone).
 
 ## Lag reports (2026-11-26)

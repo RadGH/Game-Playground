@@ -180,7 +180,7 @@ export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, ha
       u.actedAt = now();
       const mine = e.who === meId() && now() - (predicted.get(e.spell) || -9) < 1.2;
       if (mine) predicted.delete(e.spell); else begin(e.who, e.spell, row);
-      if (row?.shape === 'leap') leaps.set(e.who, { spell: e.spell, at: e.at, row, t: now(), seen: false });
+      if (row?.shape === 'leap' && !row.blink) leaps.set(e.who, { spell: e.spell, at: e.at, row, t: now(), seen: false });
       draw(e, row, u);
     },
     /** A body hit: its element's burst at the chest (smaller for an area spell: the area itself is the show), the
@@ -216,13 +216,23 @@ export function createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, ha
       const air = e.air ?? 0.45;
       kit.wait(air + 0.25).then(() => { const l = leaps.get(e.who); if (l && !l.landed) this.land({ who: e.who, spell: l.spell, at: e.to, radius: rowOf(l.spell, e.who)?.radius || 4 }); });
     },
-    /** The leap lands: the spell's slam at its real radius, a ring of impacts, a strong shake near you. */
+    /** A blink (Teleport, report #153): a burst where the hero vanishes and one where they appear — no jump. */
+    blink(e) {
+      if (!kit || !e.from || !e.to) return;
+      const l = leaps.get(e.who); if (l) { l.landed = true; leaps.delete(e.who); }
+      const row = rowOf(e.spell, e.who), vis = visualOf(e.spell, row) || 'leap_slam';
+      const a = ground(e.from[0], e.from[1]), b = ground(e.to[0], e.to[1]);
+      safe(() => kit.impact(V(a.x, a.y + 0.9, a.z), vis, { scale: 0.8 }));
+      safe(() => kit.impact(V(b.x, b.y + 0.9, b.z), vis, { scale: 0.8 }));
+    },
+    /** The leap lands: the spell's slam at its real radius, a ring of impacts, a strong shake near you. A blink's
+     *  arrival: the same ring of force, without the slam (the body never jumped). */
     land(e) {
       if (!kit) return;
       const l = leaps.get(e.who); if (l) { l.landed = true; leaps.delete(e.who); }
       const row = rowOf(e.spell, e.who), vis = visualOf(e.spell, row) || 'leap_slam', R = e.radius || row?.radius || 4;
       const at = ground(e.at[0], e.at[1]);
-      moves.play(e.who, 'slam', { spell: true });
+      if (!e.blink && !row?.blink) moves.play(e.who, 'slam', { spell: true });
       safe(() => kit.impact(V(at.x, at.y + 0.3, at.z), vis, { radius: R }));
       safe(() => kit.spread(vis, { shape: 'ring', at, radius: R, n: 12, every: 0.02 }));
       if (near(at, 25)) shake(e.who === meId() ? 0.6 : 0.35);

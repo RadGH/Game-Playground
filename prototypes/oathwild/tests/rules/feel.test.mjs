@@ -11,6 +11,7 @@ import { PLANS } from './plans.mjs';
 import { createWorld, addPlayer, spawnMonster, step, castSpell, knockUnit, hit, dashSteps, dodgeWaitSteps, rushSteps, dashLength } from '../../js/rules/combat.js';
 import { control } from '../../js/rules/auras.js';
 import { castRow, spellSources } from '../../js/rules/classes.js';
+import { chargeLength } from '../../js/rules/spells.js';
 import { createPredictor } from '../../js/client/play/predict.js';
 
 const C = rules.data.combat, STEP = 1 / 20;
@@ -25,10 +26,10 @@ function arena(plan = PLANS.warrior, lvl = 10) {
   return { world, u, ch };
 }
 /** A spell of `shape` some base class knows by level 10 (the class trees change under this test; the rule does not). */
-function knownSpell(shape) {
+function knownSpell(shape, ok = () => true) {
   for (const cls of ['warrior', 'mage', 'rogue', 'ranger', 'cleric', 'druid', 'bard', 'shaman']) {
     const ch = buildCharacter(rules, PLANS[cls].slice(0, 10), { seed: 1, gearLevel: 10 });
-    for (const id of Object.keys(spellSources(rules, ch))) { const row = castRow(rules, ch, id); if (row?.shape === shape && row.mult) return { cls, id, row }; }
+    for (const id of Object.keys(spellSources(rules, ch))) { const row = castRow(rules, ch, id); if (row?.shape === shape && row.mult && ok(row)) return { cls, id, row }; }
   }
   return null;
 }
@@ -165,9 +166,9 @@ test('a leap carries the hero to the aimed point over its air time (untouchable)
   if (L.row.knock?.push) assert.ok(ev.some(e => e.t === 'knock' && e.who === m.id), 'and throws it');
 });
 
-test('a charge runs its line over time, hitting each foe it passes once, predicted step for step', t => {
-  const D = knownSpell('dash');
-  if (!D) { t.skip('no base class knows a charge'); return; }
+test('a dash that runs THROUGH (Blade Rush, Stampede …) runs its line over time, hitting each foe it passes once, predicted step for step', t => {
+  const D = knownSpell('dash', r => r.dash?.through);
+  if (!D) { t.skip('no base class knows a through-dash'); return; }
   const { world, u } = arena(PLANS[D.cls]);
   const P = createPredictor({ ground: flat, combat: C }); P.reset(0, 0);
   const a = quiet(spawnMonster(world, 'road_thug', 10, [0.4, 3])), b = quiet(spawnMonster(world, 'road_thug', 10, [-0.4, 6]));
@@ -185,6 +186,44 @@ test('a charge runs its line over time, hitting each foe it passes once, predict
   }
   assert.ok(Math.abs(u.z - len) < 1e-6);
   for (const m of [a, b]) assert.equal(ev.filter(e => e.t === 'hit' && e.to === m.id && e.from === u.id).length, 1, 'each passed foe is hit once');
+});
+
+test('a charge (report #146) stops a body short of the FIRST foe in its path: that foe is hit and thrown forward, still in front; the browser predicts the same length', t => {
+  const D = knownSpell('dash', r => !r.dash?.through);
+  if (!D) { t.skip('no base class knows a charge'); return; }
+  const { world, u } = arena(PLANS[D.cls]);
+  world.dt = STEP;
+  const a = quiet(spawnMonster(world, 'road_thug', 10, [0.3, 6])), side = quiet(spawnMonster(world, 'road_thug', 10, [1.6, 3]));
+  const ev = [];
+  ev.push(...step(world, STEP, { [u.id]: { cast: { spell: D.id }, aim: { dir: [0, 0, 1] } } }));
+  const rush = ev.find(e => e.t === 'rush' && e.who === u.id);
+  assert.ok(rush, 'the charge starts');
+  const expect = chargeLength(D.row, { x: 0, z: 0 }, { x: 0, z: 1 }, dashLength(D.row), [{ x: 0.3, z: 6, r: 0.5 }, { x: 1.6, z: 3, r: 0.5 }]);
+  assert.ok(Math.abs(rush.to[1] - expect) < 0.02 && expect < 6 && expect > 4, `runs ${rush.to[1]} m, not its full ${dashLength(D.row)} m`);
+  for (let i = 0; i < 30; i++) ev.push(...step(world, STEP, {}));
+  assert.ok(u.z < a.z, `the hero (${u.z.toFixed(2)}) stays behind the foe (${a.z.toFixed(2)}): it is in front`);
+  assert.equal(ev.filter(e => e.t === 'hit' && e.to === a.id && e.from === u.id).length, 1, 'the foe in the path is hit once');
+  assert.equal(ev.filter(e => e.t === 'hit' && e.to === side.id && e.from === u.id).length, 1, 'a foe at the side of the path is hit as it is passed');
+  // a dash that runs through ignores bodies in the way
+  assert.equal(chargeLength({ shape: 'dash', dash: { through: true } }, { x: 0, z: 0 }, { x: 0, z: 1 }, 14, [{ x: 0, z: 5, r: 0.5 }]), 14);
+});
+
+test('a blink (Teleport, report #153) arrives in ONE step exactly on the aimed point — no jump — and the browser predicts the same', () => {
+  const { world, u } = arena(PLANS.mage);
+  world.dt = STEP;
+  u.char.nodes['mage/teleport'] = 1;
+  const row = castRow(rules, u.char, 'teleport');
+  assert.ok(row?.blink, 'Teleport is a blink');
+  assert.equal(rushSteps(C, 'blink', 12, STEP), 1);
+  u.mp = 999;
+  const ev = [...step(world, STEP, { [u.id]: { cast: { spell: 'teleport', at: [3, 0, 9] }, aim: { dir: [0, 0, 1] } } })];
+  ev.push(...step(world, STEP, {}));
+  assert.ok(ev.some(e => e.t === 'blink' && e.who === u.id) && !ev.some(e => e.t === 'leap'), 'a blink event, never a leap');
+  assert.ok(Math.hypot(u.x - 3, u.z - 9) < 1e-6, `lands on the aim (${u.x.toFixed(2)}, ${u.z.toFixed(2)})`);
+  const P = createPredictor({ ground: flat, combat: C }); P.reset(0, 0);
+  P.rush('blink', { x: 3, z: 9 }, Math.hypot(3, 9), STEP);
+  P.step({ x: 0, z: 0 }, { canMove: true, speed: 5, stamina: 1000, facingDir: { x: 0, z: 1 } }, STEP);
+  assert.ok(Math.hypot(P.state.x - 3, P.state.z - 9) < 1e-6, 'predicted in the same single step');
 });
 
 test('a fireball-style blast throws everything AWAY from where it landed, not from the caster', t => {

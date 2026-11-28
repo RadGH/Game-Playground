@@ -293,6 +293,32 @@ same panel in the map editor (`js/client/ui/look-panel.js`).
   picked through the real Settings buttons, pictures + numbers, difference from today, shader programs built on a
   second round of switching = 0, the pick survives a reload, phone settings picture), `tests/walk.mjs` settings line.
 
+## Combat reports #146-169 (2026-11-27, arena play)
+
+Plan and every call: `docs/BRAINSTORM-2026-11-27-reports.md` §B.
+- **Charges stop at the first foe** (#146): `js/rules/spells.js chargeLength` — a `dash` stops a body short of the first
+  foe in its path (that foe is hit and thrown forward, still in front); foes beside the path are hit as they are passed.
+  `dash.through: true` keeps the old run-through (Stampede, Shadow / Lightning / Flame Dash, Blade Rush, Dancing Blade).
+  One function for the server (`combat.js` cast) and the browser's prediction (`play.js predictRush`).
+- **Teleport is a blink** (#153): spell row `blink: true` → rush kind `'blink'`, ONE sim step, a `blink` event (a burst
+  where you vanish and where you appear, `spell-look.js blink`), `land` with `blink: true` (the ring of force, no slam).
+  On a phone a spell waiting to be placed puts its marker under the finger (touch and drag moves it, lifting places it
+  — `touch.js` + `play.js placeAim`); before, the marker sat at the screen's middle while the tap went elsewhere.
+- **Attack or another spell cancels aiming** (#155): `play.js slotDown` / the attack press cancel a spell waiting to be
+  placed or being aimed (the same spell again just cancels). `S.aimingSlot` 0 no longer reads as "not aiming".
+- **Staffs attack at a heavy pace** (#149): `data/casters.json staffMinEvery` (0.95 s); each hit raised by the same factor
+  so damage per second is unchanged (`casters.js slowStaff`). The druid's quarterstaff fired 2.2 bolts a second.
+- **Shapes have their own abilities** (#162): a shape's `form.skills` (rows with `formOnly`) — Wolf: Rend, Howl; Bear:
+  Maul, Stomp; Mountain Cat: Rake, Spring. Known with the shape, no tree node; in the shape they take the bar's first
+  buttons, never over a shape button (`classes.js barFor`, read by the server's slot lookup and the HUD). The saved
+  bar never changes. Written in `tools/trees/druid.mjs`.
+- **Wolf bite bleed stacks** (#169): `form.basic.stack` (5) → the bite's status `stackMax`.
+- **Called wolves spread and face their target** (#167): `combat.js stepPet` — pets always face where they go / what they
+  bite, and a pack takes spots round its target on the owner's side.
+- **Firefox full-screen effect** (#159/#160): `tests/ui/firefox-attack.mjs` (Firefox runs headed in `xvfb-run`: no
+  WebGL headless on this VM) measures how flat each frame is while attacking.
+Tests: `tests/rules/feel.test.mjs` (charge, blink), `tests/rules/shapes-pets.test.mjs` (#149 #162 #167 #169).
+
 ## Swing effects (owner report #138, 2026-11-26)
 
 Owner: "make even auto attacks … have more particle effects … like the Cleave ability but with a little less detail …

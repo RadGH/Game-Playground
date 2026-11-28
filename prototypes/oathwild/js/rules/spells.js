@@ -16,7 +16,7 @@ export const SUPPORTED = Object.freeze(new Set([
   'cooldown', 'mp', 'status', 'statuses', 'statusMult', 'stack', 'repeats', 'repeatEvery', 'delay', 'knock', 'taunt',
   'onHit', 'heal', 'healPower', 'leech', 'allies', 'target', 'buffs', 'selfBuff', 'place', 'ricochet', 'projectiles',
   'spread', 'pierce', 'pet', 'count', 'summon', 'dash', 'pullIn', 'barrier', 'hpCost', 'form', 'revive', 'channel',
-  'execute', 'pen', 'critBonus', 'petPower', 'bonusSeconds', 'statusStrength', 'explode',
+  'execute', 'pen', 'critBonus', 'petPower', 'bonusSeconds', 'statusStrength', 'explode', 'blink', 'formOnly',
 ]));
 /** Sub-fields kept inside the nested blocks (the rest is dropped the same way). */
 const SUB = {
@@ -25,7 +25,7 @@ const SUB = {
   taunt: ['radius', 'seconds'],
   place: ['kind', 'seconds', 'radius', 'every', 'strike', 'heal', 'debuff', 'buff', 'follow'],
   summon: ['def', 'count', 'lifetime', 'temporary', 'name'],
-  dash: ['range', 'to'],
+  dash: ['range', 'to', 'through'],
   pullIn: ['metres', 'to'],
   barrier: ['share', 'seconds'],
   revive: ['share'],
@@ -34,7 +34,7 @@ const SUB = {
   explode: ['radius'],
   ricochet: ['bounces', 'range', 'keep'],
   selfBuff: ['name', 'seconds', 'damage', 'resist', 'haste', 'move', 'armor', 'dealLess', 'takeMore', 'healPerSecond'],
-  form: ['id', 'name', 'group', 'toggle', 'seconds', 'body', 'stats', 'basic', 'pack'],
+  form: ['id', 'name', 'group', 'toggle', 'seconds', 'body', 'stats', 'basic', 'pack', 'skills'],
 };
 const FORM_STATS = ['armorPct', 'maxHpPct', 'movePct', 'hastePct', 'thorns'];
 const BUFF_FIELDS = ['damage', 'resist', 'haste', 'move', 'armor', 'dealLess', 'takeMore', 'healPerSecond', 'slow'];
@@ -79,7 +79,7 @@ function dropUnsupported(row) {
   // the form block keeps its own shape
   if (row.form) {
     if (row.form.stats) for (const s of Object.keys(row.form.stats)) if (!FORM_STATS.includes(s)) { dropped.push(`form.stats.${s}`); delete row.form.stats[s]; }
-    if (row.form.basic) for (const s of Object.keys(row.form.basic)) if (!['shape', 'reach', 'arc', 'range', 'mult', 'hits', 'element', 'status', 'splash'].includes(s)) { dropped.push(`form.basic.${s}`); delete row.form.basic[s]; }
+    if (row.form.basic) for (const s of Object.keys(row.form.basic)) if (!['shape', 'reach', 'arc', 'range', 'mult', 'hits', 'element', 'status', 'stack', 'splash'].includes(s)) { dropped.push(`form.basic.${s}`); delete row.form.basic[s]; }
     if (row.form.body) row.form.body = { creature: row.form.body.creature, scale: row.form.body.scale ?? 1 };
   }
   if (row.selfBuff) {
@@ -232,6 +232,27 @@ export function spellRow(rules, id, { rank = 1, mods = [] } = {}) {
   row.maxRank = cat.ranks.length;
   row.mods = modNames;
   return row;
+}
+
+/**
+ * How far a charge really runs (report #146, owner 2026-11-27: "Charge goes through enemies, they should stay in front of
+ * my aim"): a charge stops a body short of the FIRST foe standing in its path (the caster's width), so that foe ends up
+ * in front, hit and thrown forward. A dash marked `dash.through` (Stampede, Shadow Dash …) still runs through everything.
+ * Pure, one function for the server (combat.js startRush) and the browser's prediction (play.js predictRush).
+ * `foes`: [{ x, z, r }] (r = body radius). Returns the metres to run.
+ */
+export function chargeLength(row, from, dir, len, foes, selfR = 0.5) {
+  if (row?.shape !== 'dash' || row.dash?.through) return len;
+  let best = len;
+  for (const t of foes) {
+    const dx = t.x - from.x, dz = t.z - from.z;
+    const along = dx * dir.x + dz * dir.z;
+    const r = t.r ?? 0.5;
+    if (along <= 0 || along > len + r) continue;
+    if (Math.abs(dx * dir.z - dz * dir.x) > r + selfR + 0.2) continue;     // off to the side: passed (and hit), not stopped at
+    best = Math.min(best, Math.max(0, along - r - selfR - 0.1));
+  }
+  return best;
 }
 
 export const targetKind = row => (row?.channel ? 'beam' : SHAPE_KIND[row?.shape] || 'self');

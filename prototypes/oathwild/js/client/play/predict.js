@@ -17,7 +17,7 @@ export function createPredictor({ ground, combat }) {
   const dashSteps = dt => Math.max(1, Math.round((S.dodgeSeconds ?? 0.25) / dt));   // = combat.js dashSteps
   const dodgeWaitSteps = dt => dashSteps(dt) + Math.round((S.dodgeCooldown ?? 0) / dt);   // = combat.js dodgeWaitSteps
   const R = combat.rush || {};
-  const rushSteps = (kind, len, dt) => Math.max(1, Math.round((kind === 'leap' ? (R.leapSeconds ?? 0.45) : len / (R.dashSpeed ?? 34)) / dt));   // = combat.js rushSteps
+  const rushSteps = (kind, len, dt) => kind === 'blink' ? 1 : Math.max(1, Math.round((kind === 'leap' ? (R.leapSeconds ?? 0.45) : len / (R.dashSpeed ?? 34)) / dt));   // = combat.js rushSteps
   return {
     state: st,
     reset(x, z) { st.x = st.px = x; st.z = st.pz = z; st.ox = st.oz = 0; st.hist.length = 0; st.dash = null; st.rush = null; st.dodgeWait = 0; },

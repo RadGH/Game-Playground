@@ -329,10 +329,53 @@ export function classPower(rules, char, cls) {
   return 1 + C(rules).rules.classPowerPerLevel * Math.max(0, lvl - 1);
 }
 
-/** The row a cast uses: rank, owned modifiers and class depth. null if the spell is not known. */
+// ---------------------------------------------------------------- shapes' own abilities (report #162)
+// Owner 2026-11-27: "make druid shapeshift forms come with an attack or two unique to them". A shape spell's row lists
+// `form.skills` (spell ids whose rows carry `formOnly: <form id>`): knowing the shape is knowing them, and while in
+// the shape they take the action bar's first buttons (never a shape's own button, so you can always change back).
+/** The shape spell (known by `char`) whose form id is `formId`, or null. */
+function shapeSpell(rules, char, formId) {
+  if (!formId) return null;
+  for (const id of Object.keys(spellSources(rules, char))) if (rules.spells[id]?.base?.form?.id === formId) return id;
+  return null;
+}
+/** A shape's display name ('Wolf') from its form id. */
+export function formName(rules, formId) {
+  for (const cat of Object.values(rules.spells)) if (cat.base?.form?.id === formId) return cat.base.form.name;
+  return formId;
+}
+/** The abilities a shape gives (spell ids), for a character in `formId` (null: none). */
+export function formSkills(rules, char, formId) {
+  const s = shapeSpell(rules, char, formId);
+  return s ? [...(rules.spells[s].base.form.skills || [])].filter(id => rules.spells[id]) : [];
+}
+/** The action bar as it is now: the saved bar, with the shape's abilities on its first buttons while in a shape. */
+export function barFor(rules, char, formId = null) {
+  const bar = [...(char.bar || [])];
+  const skills = formSkills(rules, char, formId);
+  if (!skills.length) return bar;
+  const slots = C(rules).rules.barSlots || 8;
+  while (bar.length < slots) bar.push(null);
+  const isShape = id => !!(id && rules.spells[id]?.base?.form);
+  let i = 0;
+  for (const sk of skills) {
+    while (i < bar.length && isShape(bar[i])) i++;
+    if (i >= bar.length) break;
+    bar[i++] = sk;
+  }
+  return bar;
+}
+
+/** The row a cast uses: rank, owned modifiers and class depth. null if the spell is not known. A shape's own ability
+ *  is known with the shape (rank 1, the shape's class depth). */
 export function castRow(rules, char, spellId) {
-  const src = spellSources(rules, char)[spellId];
-  if (!src) return null;
+  let src = spellSources(rules, char)[spellId];
+  if (!src) {
+    const formId = rules.spells[spellId]?.base?.formOnly;
+    const shape = formId && shapeSpell(rules, char, formId);
+    if (!shape) return null;
+    src = { cls: spellSources(rules, char)[shape].cls, rank: 1 };
+  }
   const row = spellRow(rules, spellId, { rank: src.rank, mods: modsForSpell(rules, char, spellId) });
   row.classPower = classPower(rules, char, src.cls);
   row.cls = src.cls;

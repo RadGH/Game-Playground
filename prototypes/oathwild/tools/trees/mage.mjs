@@ -43,8 +43,8 @@ export default {
       ranks: ranks({ radius: 1 }, { repeats: 2, repeatEvery: 0.4 }),
     },
     teleport: {
-      // a jump through space that leaves a burst of force where you land (mobility, still an attack)
-      name: 'Teleport', shape: 'leap', element: 'arcane', mult: 0.9, range: 14, radius: 4, cooldown: 10, mp: 8,
+      // gone and there in an instant (report #153: a blink, not a jump), a burst of force where you appear
+      name: 'Teleport', shape: 'leap', blink: true, element: 'arcane', mult: 0.9, range: 14, radius: 4, cooldown: 10, mp: 8,
       knock: { push: 4 },
     },
     meteor: {

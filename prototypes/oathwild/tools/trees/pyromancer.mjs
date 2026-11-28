@@ -34,7 +34,7 @@ export default {
     },
     flame_dash: {
       name: 'Flame Dash', shape: 'dash', element: 'fire', mult: 1.3, range: 12, splash: 2, cooldown: 9, mp: 8,
-      dash: { range: 12 }, knock: { push: 2 }, statuses: [{ id: 'burn', seconds: 4 }],
+      dash: { through: true, range: 12 }, knock: { push: 2 }, statuses: [{ id: 'burn', seconds: 4 }],
       ranks: ranks({ range: 3, dash: { range: 15 } }, { knock: { push: 3, down: 1.2 } }),
     },
     flame_pillar: {

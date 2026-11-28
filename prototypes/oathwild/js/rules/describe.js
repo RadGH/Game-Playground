@@ -227,11 +227,14 @@ function spellLines(rules, char, sheet, row) {
       const base = f.basic.element && f.basic.element !== 'physical' ? sheet.spell.wis : sheet.melee;
       lines.push(`Your attack becomes ${f.basic.hits > 1 ? `${fmt(f.basic.hits)} bites` : 'a strike'} for ${range2(base.map(v => v * (f.basic.mult || 1)))} each${f.basic.status ? `, leaving ${statusSentence(rules, f.basic.status).name}` : ''}.`);
     }
+    if (f.basic?.stack && f.basic.status) lines.push(`Each bite adds a stack of ${statusSentence(rules, f.basic.status).name}, up to ${fmt(f.basic.stack)}.`);
+    if (f.skills?.length) lines.push(`In ${f.name} shape your first action buttons become ${f.skills.map(id => rules.spells[id]?.base?.name || id).join(' and ')}.`);
     if (f.pack) {
       const def = monsterDef(rules, f.pack.pet, { companion: true });
       lines.push(`Taking the shape calls ${fmt(f.pack.count)} ${def?.name || 'companion'}${f.pack.count > 1 ? 's' : ''} for ${fmtSecs(f.pack.seconds)}.`);
     }
   }
+  if (row.formOnly) { const fs = Object.values(rules.spells).find(c => c.base?.form?.id === row.formOnly); lines.push(`Comes with ${fs?.base?.name || 'the shape'}: used in ${fs?.base?.form?.name || row.formOnly} shape only.`); }
   if (row.mods?.length) lines.push(`Changed by: ${row.mods.join(', ')}.`);
   return { lines, auras, how };
 }
@@ -256,7 +259,8 @@ function spellRows(row, sheet) {
  */
 export function describeSpell(rules, char, spellId, { rank = null, cls = null } = {}) {
   const sheet = sheetOf(rules, char);
-  const known = spellSources(rules, char)[spellId];
+  let known = spellSources(rules, char)[spellId];
+  if (!known && rules.spells[spellId]?.base?.formOnly) { const fr = castRow(rules, char, spellId); if (fr) known = { cls: fr.cls, rank: 1 }; }   // a shape's own ability comes with the shape
   const r = rank || known?.rank || 1;
   const row = known && r === known.rank ? castRow(rules, char, spellId) : spellRow(rules, spellId, { rank: r, mods: modsForSpell(rules, char, spellId) });
   if (!row) return blank({ title: 'Unknown spell', ok: false });

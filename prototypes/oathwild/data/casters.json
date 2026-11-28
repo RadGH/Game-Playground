@@ -23,6 +23,8 @@
   "every": 1
  },
  "staffChainRange": 13,
+ "staffMinEvery": 0.95,
+ "_staffMinEvery": "seconds: a staff or quarterstaff attacks no faster than this (report #149: the starting quarterstaff fired 2.2 bolts a second); each hit is raised by the same factor, so damage per second stays the same (js/rules/casters.js slowStaff)",
  "starter": {
   "wand": "fan",
   "staff": "beam",

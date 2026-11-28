@@ -5,7 +5,7 @@
 // buttons. Text is only rewritten when it changes (lessons H3: a HUD rewriting itself every frame stutters).
 // Bars that come and go float over the play area and never push it (rule 68). Corner buttons own their corner.
 import { fmt, hp as fmtHp, secs } from '../../../../../shared/format.js';
-import { castRow, spellSources } from '../../rules/classes.js';
+import { castRow, spellSources, barFor } from '../../rules/classes.js';
 import { xpToReach } from '../../rules/levels.js';
 import { questLog } from '../../world/quests.js';
 import { esc } from '../ui/kit.js';
@@ -132,7 +132,7 @@ export function createHud(app, play) {
   window.addEventListener('ow:icons', onIcons);
   function drawBar() {
     const c = app.me?.char; if (!c) return;
-    const bar = [...(c.bar || [])]; while (bar.length < 8) bar.push(null);
+    const bar = barFor(app.rules, c, play.myForm?.() || null); while (bar.length < 8) bar.push(null);   // a shape's own abilities while in it (report #162)
     const k = JSON.stringify([bar, app.device, app.bindings]);
     if (k === barKey) return;
     barKey = k;
@@ -140,7 +140,7 @@ export function createHud(app, play) {
     el.slots.innerHTML = bar.map((s, i) => {
       const hint = hintFor(app.bindings, `slot${i + 1}`, app.device);
       if (!s) return `<button type="button" class="hud-slot empty" data-slot="${i}" aria-label="Empty slot ${i + 1}"><span class="hud-key">${esc(hint)}</span></button>`;
-      const src = known[s];
+      const src = known[s] || castRow(app.rules, c, s);
       return `<button type="button" class="hud-slot" data-slot="${i}" data-spell="${esc(s)}" ${tipAttrs('spell', { id: s })} aria-label="Spell ${i + 1}">${spellIcon(s, 50, { cls: src?.cls })}<i class="hud-cd"></i><b class="hud-cd-t"></b><span class="hud-key">${esc(hint)}</span></button>`;
     }).join('');
     for (const b of el.slots.querySelectorAll('[data-slot]')) {

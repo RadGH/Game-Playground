@@ -32,7 +32,7 @@ export default {
     },
     dancing_blade: {
       name: 'Dancing Blade', shape: 'dash', element: 'physical', mult: 1.6, range: 10, splash: 1.8, cooldown: 8, mp: 6,
-      dash: { range: 10 }, knock: { push: 2, down: 1 },
+      dash: { through: true, range: 10 }, knock: { push: 2, down: 1 },
       ranks: ranks({ range: 3, dash: { range: 13 } }, { mult: 0.5 }),
     },
     lullaby: {

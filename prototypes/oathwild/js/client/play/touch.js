@@ -3,7 +3,7 @@
 // or Run since 2026-11-25: a shield blocks by itself and walking is faster; no Use button since 2026-11-26 — owner: "Why
 // is there a use button because every interaction I've seen has its own popup on screen": the on-screen prompt
 // (hud.js .hud-prompt) is the button — tap to use, hold to bring a fallen friend back — and tapping a thing uses it),
-// and the action bar's own buttons cast (a ground spell then waits for a tap on the ground to place it).
+// and the action bar's own buttons cast (a ground spell then waits for a tap on the ground to place it; touch and drag moves its marker, lifting places it).
 // Stuck fingers are cleared on a fresh pointerdown BEFORE the control takes the new finger (lessons rule 30).
 import { esc } from '../ui/kit.js';
 import { glyph } from '../ui/icons.js';
@@ -56,16 +56,19 @@ export function createTouch(app, input, play) {
   look.addEventListener('pointerdown', e => {
     clearStale(e);
     capture(look, e);
-    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 });
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0, place: !!play.placing?.() });
+    if (play.placing?.()) play.placeAim(e.clientX, e.clientY);     // a spell waiting to be placed: the marker goes under the finger
   });
   look.addEventListener('pointermove', e => {
     const f = fingers.get(e.pointerId); if (!f) return;
+    if (f.place) { play.placeAim(e.clientX, e.clientY); return; }   // drag the marker; lift to place (report #153)
     const dx = e.clientX - f.x, dy = e.clientY - f.y;
     T.look.dx += dx * 1.4; T.look.dy += dy * 1.4;
     f.moved += Math.abs(dx) + Math.abs(dy); f.x = e.clientX; f.y = e.clientY;
   });
   for (const ev of ['pointerup', 'pointercancel']) look.addEventListener(ev, e => {
     const f = fingers.get(e.pointerId); fingers.delete(e.pointerId);
+    if (f?.place && ev === 'pointerup' && play.placing?.()) { play.tapAt(e.clientX, e.clientY); return; }   // lift: the spell lands under the finger
     if (f && ev === 'pointerup' && f.moved < 12 && performance.now() - f.t < 350) play.tapAt(e.clientX, e.clientY);   // a tap: place a zone / pick a target
   });
   for (const b of root.querySelectorAll('[data-tb]')) {

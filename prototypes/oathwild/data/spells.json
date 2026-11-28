@@ -223,6 +223,21 @@
     "haste": 0.2
    }
   },
+  "bear_maul": {
+   "name": "Maul",
+   "formOnly": "bear",
+   "shape": "melee",
+   "element": "physical",
+   "mult": 2.86,
+   "reach": 3.4,
+   "arc": 2.2,
+   "cooldown": 6,
+   "mp": 5,
+   "knock": {
+    "push": 3,
+    "down": 1
+   }
+  },
   "bear_shape": {
    "name": "Bear Shape",
    "shape": "self",
@@ -253,8 +268,32 @@
      "arc": 2.4,
      "mult": 1.43,
      "element": "physical"
-    }
+    },
+    "skills": [
+     "bear_maul",
+     "bear_stomp"
+    ]
    }
+  },
+  "bear_stomp": {
+   "name": "Stomp",
+   "formOnly": "bear",
+   "shape": "around",
+   "element": "physical",
+   "mult": 1.69,
+   "radius": 5.5,
+   "cooldown": 12,
+   "mp": 8,
+   "knock": {
+    "push": 2.5,
+    "down": 1.4
+   },
+   "statuses": [
+    {
+     "id": "weaken",
+     "seconds": 4
+    }
+   ]
   },
   "berserk": {
    "name": "Berserk",
@@ -311,6 +350,7 @@
    "cooldown": 9,
    "mp": 8,
    "dash": {
+    "through": true,
     "range": 12
    },
    "knock": {
@@ -689,6 +729,24 @@
    ]
   },
   "called_star": {},
+  "cat_rake": {
+   "name": "Rake",
+   "formOnly": "cat",
+   "shape": "melee",
+   "element": "physical",
+   "mult": 1.82,
+   "reach": 2.8,
+   "arc": 1.2,
+   "cooldown": 4,
+   "mp": 4,
+   "critBonus": 15,
+   "statuses": [
+    {
+     "id": "bleed",
+     "seconds": 5
+    }
+   ]
+  },
   "cat_shape": {
    "name": "Cat Shape",
    "shape": "self",
@@ -716,7 +774,26 @@
      "mult": 1.69,
      "hits": 1,
      "element": "physical"
-    }
+    },
+    "skills": [
+     "cat_rake",
+     "cat_spring"
+    ]
+   }
+  },
+  "cat_spring": {
+   "name": "Spring",
+   "formOnly": "cat",
+   "shape": "leap",
+   "element": "physical",
+   "mult": 2.34,
+   "range": 11,
+   "radius": 3,
+   "cooldown": 9,
+   "mp": 6,
+   "knock": {
+    "push": 2.5,
+    "down": 1
    }
   },
   "chain_hook": {
@@ -998,6 +1075,7 @@
    "cooldown": 8,
    "mp": 6,
    "dash": {
+    "through": true,
     "range": 10
    },
    "knock": {
@@ -1927,6 +2005,7 @@
    "cooldown": 9,
    "mp": 8,
    "dash": {
+    "through": true,
     "range": 12
    },
    "knock": {
@@ -3232,6 +3311,7 @@
    "cooldown": 9,
    "mp": 4,
    "dash": {
+    "through": true,
     "range": 14
    },
    "knock": {
@@ -4254,6 +4334,7 @@
    "cooldown": 8,
    "mp": 3,
    "dash": {
+    "through": true,
     "range": 14
    },
    "knock": {
@@ -4935,6 +5016,7 @@
    "cooldown": 30,
    "mp": 26,
    "dash": {
+    "through": true,
     "range": 20
    },
    "knock": {
@@ -5253,6 +5335,7 @@
   "teleport": {
    "name": "Teleport",
    "shape": "leap",
+   "blink": true,
    "element": "arcane",
    "mult": 0.63,
    "range": 14,
@@ -5762,6 +5845,50 @@
     }
    ]
   },
+  "wolf_howl": {
+   "name": "Howl",
+   "formOnly": "wolf",
+   "shape": "around",
+   "element": "physical",
+   "mult": 0.91,
+   "radius": 7,
+   "cooldown": 14,
+   "mp": 8,
+   "knock": {
+    "stagger": 0.6
+   },
+   "statuses": [
+    {
+     "id": "weaken",
+     "seconds": 5
+    },
+    {
+     "id": "fear",
+     "seconds": 1.5
+    }
+   ]
+  },
+  "wolf_rend": {
+   "name": "Rend",
+   "formOnly": "wolf",
+   "shape": "melee",
+   "element": "physical",
+   "mult": 1.95,
+   "reach": 2.8,
+   "arc": 1.4,
+   "cooldown": 5,
+   "mp": 4,
+   "stack": {
+    "status": "bleed",
+    "max": 5
+   },
+   "statuses": [
+    {
+     "id": "bleed",
+     "seconds": 6
+    }
+   ]
+  },
   "wolf_shape": {
    "name": "Wolf Shape",
    "shape": "self",
@@ -5789,8 +5916,13 @@
      "mult": 0.78,
      "hits": 2,
      "element": "physical",
-     "status": "bleed"
-    }
+     "status": "bleed",
+     "stack": 5
+    },
+    "skills": [
+     "wolf_rend",
+     "wolf_howl"
+    ]
    }
   },
   "wrath": {

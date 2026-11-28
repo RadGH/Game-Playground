@@ -20,7 +20,7 @@ export default {
     },
     lightning_dash: {
       name: 'Lightning Dash', shape: 'dash', element: 'lightning', powerFrom: 'blend', mult: 1.6, range: 14, splash: 2,
-      cooldown: 9, mp: 8, dash: { range: 14 }, knock: { push: 3, down: 1 }, statuses: [{ id: 'shock', seconds: 3 }],
+      cooldown: 9, mp: 8, dash: { through: true, range: 14 }, knock: { push: 3, down: 1 }, statuses: [{ id: 'shock', seconds: 3 }],
       ranks: ranks({ range: 4, dash: { range: 18 } }, { splash: 1 }),
     },
     arcane_spin: {

@@ -18,19 +18,50 @@ export default {
       name: 'Wolf Shape', shape: 'self', element: 'nature', cooldown: 1.5, mp: 8,
       form: { id: 'wolf', name: 'Wolf', group: 'shape', toggle: true, body: { creature: 'wolf', scale: 1.25 },
         stats: { movePct: 0.25, hastePct: 0.2, armorPct: -0.15 },
-        basic: { shape: 'melee', reach: 2.4, arc: 1.8, mult: 0.6, hits: 2, element: 'physical', status: 'bleed' } },
+        // report #169: the bite's bleed STACKS (up to 5, each new bite adds one and refreshes the timer)
+        basic: { shape: 'melee', reach: 2.4, arc: 1.8, mult: 0.6, hits: 2, element: 'physical', status: 'bleed', stack: 5 },
+        skills: ['wolf_rend', 'wolf_howl'] },
     },
     bear_shape: {
       name: 'Bear Shape', shape: 'self', element: 'nature', cooldown: 1.5, mp: 8, taunt: { radius: 6, seconds: 3 },
       form: { id: 'bear', name: 'Bear', group: 'shape', toggle: true, body: { creature: 'bear', scale: 1.3 },
         stats: { armorPct: 0.6, maxHpPct: 0.3, thorns: 0.1 },
-        basic: { shape: 'melee', reach: 2.8, arc: 2.4, mult: 1.1, element: 'physical' } },
+        basic: { shape: 'melee', reach: 2.8, arc: 2.4, mult: 1.1, element: 'physical' },
+        skills: ['bear_maul', 'bear_stomp'] },
     },
     cat_shape: {
       name: 'Cat Shape', shape: 'self', element: 'nature', cooldown: 1.5, mp: 8,
       form: { id: 'cat', name: 'Mountain Cat', group: 'shape', toggle: true, body: { creature: 'cat', scale: 1.2 },
         stats: { movePct: 0.35, hastePct: 0.1, armorPct: -0.1 },
-        basic: { shape: 'melee', reach: 2.6, arc: 1.4, mult: 1.3, hits: 1, element: 'physical' } },
+        basic: { shape: 'melee', reach: 2.6, arc: 1.4, mult: 1.3, hits: 1, element: 'physical' },
+        skills: ['cat_rake', 'cat_spring'] },
+    },
+    // ---- each shape's own two abilities (report #162, owner 2026-11-27: "make druid shapeshift forms come with an
+    // attack or two unique to them"). They come with the shape (no tree node) and take the action bar's first buttons
+    // while in it (js/rules/classes.js barFor); `formOnly` = usable only in that shape.
+    wolf_rend: {
+      name: 'Rend', formOnly: 'wolf', shape: 'melee', element: 'physical', mult: 1.5, reach: 2.8, arc: 1.4, cooldown: 5, mp: 4,
+      stack: { status: 'bleed', max: 5 }, statuses: [{ id: 'bleed', seconds: 6 }],
+    },
+    wolf_howl: {
+      name: 'Howl', formOnly: 'wolf', shape: 'around', element: 'physical', mult: 0.7, radius: 7, cooldown: 14, mp: 8,
+      knock: { stagger: 0.6 }, statuses: [{ id: 'weaken', seconds: 5 }, { id: 'fear', seconds: 1.5 }],
+    },
+    bear_maul: {
+      name: 'Maul', formOnly: 'bear', shape: 'melee', element: 'physical', mult: 2.2, reach: 3.4, arc: 2.2, cooldown: 6, mp: 5,
+      knock: { push: 3, down: 1 },
+    },
+    bear_stomp: {
+      name: 'Stomp', formOnly: 'bear', shape: 'around', element: 'physical', mult: 1.3, radius: 5.5, cooldown: 12, mp: 8,
+      knock: { push: 2.5, down: 1.4 }, statuses: [{ id: 'weaken', seconds: 4 }],
+    },
+    cat_rake: {
+      name: 'Rake', formOnly: 'cat', shape: 'melee', element: 'physical', mult: 1.4, reach: 2.8, arc: 1.2, cooldown: 4, mp: 4,
+      critBonus: 15, statuses: [{ id: 'bleed', seconds: 5 }],
+    },
+    cat_spring: {
+      name: 'Spring', formOnly: 'cat', shape: 'leap', element: 'physical', mult: 1.8, range: 11, radius: 3, cooldown: 9, mp: 6,
+      knock: { push: 2.5, down: 1 },
     },
     grasping_roots: {
       name: 'Grasping Roots', shape: 'ground', element: 'nature', mult: 1.1, range: 22, radius: 5, delay: 0.3,
@@ -66,7 +97,7 @@ export default {
     stampede: {
       // a charge with a herd of animal spirits behind you: everything in the way goes flying
       name: 'Stampede', shape: 'dash', element: 'physical', mult: 3.2, range: 20, splash: 3, cooldown: 30, mp: 26,
-      dash: { range: 20 }, knock: { push: 6, down: 2.5 },
+      dash: { through: true, range: 20 }, knock: { push: 6, down: 2.5 },
     },
     great_storm: {
       name: 'Great Storm', shape: 'ground', element: 'nature', mult: 0.65, range: 30, radius: 10, delay: 0.4,

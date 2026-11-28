@@ -24,8 +24,8 @@ import { createHud } from '../play/hud.js';
 import { createTouch } from '../play/touch.js';
 import { createVillagers } from '../play/villagers.js';
 import { createInput } from '../input/input.js';
-import { castRow } from '../../rules/classes.js';
-import { targetKind, spellRow } from '../../rules/spells.js';
+import { castRow, barFor } from '../../rules/classes.js';
+import { targetKind, spellRow, chargeLength } from '../../rules/spells.js';
 import { npcAt, npcPresent, liveObjects, questStatus, npcCall } from '../../world/quests.js';
 import { STEP, BTN, UF, packButtons } from '../../net/protocol.js';
 import { windowsOpen, closeAll, findWin, ask } from '../ui/kit.js';
@@ -150,6 +150,7 @@ export async function show(app, { enter = null } = {}) {
       let u = S.units.get(info.id);
       if (!u) { u = unitFrom(info); S.units.set(info.id, u); } else { u.info = info; u.mh = info.mh; u.mm = info.mm; u.ms = info.ms; }
       actors.unit(info.id, info, { me: info.id === S.meId });
+      if (info.id === S.meId) app.play?.hud?.drawBar();     // a shape taken or left: its abilities on the bar
     }
     for (const [id, x, z, f, hp, mp, st, ba, fl] of m.u) {
       const u = S.units.get(id);
@@ -264,6 +265,7 @@ export async function show(app, { enter = null } = {}) {
       case 'knock': actors.get(e.who)?.knock(e, drawDelay(e)); later(drawDelay(e), () => look.knock(e)); if (e.down > 0 && posOf(e.who)) app.sfx('melee.crit'); break;
       case 'leap': if (e.who !== me) actors.get(e.who)?.leap({ air: e.air, len: Math.hypot(e.to[0] - e.from[0], e.to[1] - e.from[1]), delay: drawDelay(e) }); later(e.who === me ? 0 : drawDelay(e), () => look.leap(e)); break;
       case 'rush': if (e.who !== me) actors.get(e.who)?.lunge({ seconds: e.seconds, delay: drawDelay(e) }); later(e.who === me ? 0 : drawDelay(e), () => look.rush(e)); break;
+      case 'blink': if (e.who !== me) later(drawDelay(e), () => look.blink(e)); break;   // my own is drawn when I press (predictRush)
       case 'land': later(e.who === me ? 0 : drawDelay(e), () => look.land(e)); if (e.who === me) app.sfx('melee.crit'); break;
       case 'windup': tell(e); break;
       case 'burst': { later(drawDelay(e), () => look.burst(e)); if (e.who === me || Math.hypot((posOf(me)?.[0] ?? 1e9) - e.at[0], (posOf(me)?.[2] ?? 1e9) - e.at[1]) < 25) app.sfx('melee.crit'); break; }   // an exploding ball (the fireball) bursts
@@ -299,16 +301,22 @@ export async function show(app, { enter = null } = {}) {
   offs.push(app.on('device', () => app.play?.hud?.drawWins()));
 
   // ---------------------------------------------------------------- spells and aiming
-  function slotSpell(slot) { return app.me?.char?.bar?.[slot] || null; }
+  // in a shape, its own abilities sit on the bar's first buttons (report #162; js/rules/classes.js barFor — the server
+  // reads the same bar)
+  const myForm = () => S.units.get(S.meId)?.info?.form || null;
+  function slotSpell(slot) { const c = app.me?.char; return c ? barFor(app.rules, c, myForm())[slot] || null : null; }
   function rowOf(spell) { try { return castRow(app.rules, app.me.char, spell); } catch { return null; } }
   function slotDown(slot, src = 'keys') {
     const spell = slotSpell(slot);
     if (!spell || meUnit()?.downed) return;
+    // report #155: another spell (or the same one again) while one waits to be placed / is being aimed cancels that one
+    if (placeSlot != null) { const was = placeSlot; cancelPlace(); if (was === slot) return; }
+    else if (S.aimingSlot != null && S.aimingSlot !== slot) slotUp(S.aimingSlot, { cancel: true });
     const row = rowOf(spell); if (!row) return;
     const kind = targetKind(row);
     if (row.channel) { pending = { slot, held: true }; channelSlot = slot; predictCast(slot); return; }
     const aimed = AIMED.has(kind) || (kind === 'self' && (row.radius || 0) >= 3 && row.mult);
-    if (aimed && src === 'touch' && kind === 'ground') { placeSlot = slot; app.play.touch?.placing(`Tap the ground to place ${row.name}`); startAim(slot, row, kind); return; }
+    if (aimed && src === 'touch' && kind === 'ground') { placeSlot = slot; app.play.touch?.placing(`Touch the ground to place ${row.name} (drag to move it)`); startAim(slot, row, kind); return; }
     if (aimed && !app.settings.quickCast && src !== 'touch') { startAim(slot, row, kind); return; }
     cast(slot);
   }
@@ -341,12 +349,22 @@ export async function show(app, { enter = null } = {}) {
     lastCastAt = performance.now() / 1000;
     look.press(spell, row);
   }
-  function cancelPlace() { placeSlot = null; stopAim(); app.play.touch?.placing(null); }
+  function cancelPlace() { placeSlot = null; placeScreen = null; stopAim(); app.play.touch?.placing(null); }
+  // report #153: on a phone the ground marker follows the finger while a spell waits to be placed, and the spell
+  // lands exactly on that marker (it used to sit at the screen's middle while the tap went elsewhere)
+  let placeScreen = null;
+  const toScreen = (x, y) => ({ x: (x / innerWidth) * 2 - 1, y: -(y / innerHeight) * 2 + 1 });
+  function placeAim(x, y) { if (placeSlot != null) placeScreen = toScreen(x, y); }
   function tapAt(x, y) {
-    const sx = (x / innerWidth) * 2 - 1, sy = -(y / innerHeight) * 2 + 1;
+    const sc = toScreen(x, y);
     const me = meUnit(); if (!me) return;
-    const hit = cam.aim({ units: aimUnits(), from: { x: pred.state.x, z: pred.state.z }, screen: { x: sx, y: sy } });
-    if (placeSlot != null) { aim = hit; const s = placeSlot; placeSlot = null; stopAim(); app.play.touch?.placing(null); cast(s); return; }
+    const hit = cam.aim({ units: aimUnits(), from: { x: pred.state.x, z: pred.state.z }, screen: sc });
+    if (placeSlot != null) {
+      const row = aimFx?.row, rng = row?.range || 20, mx = pred.state.x, mz = pred.state.z;
+      const dd = Math.hypot(hit.point.x - mx, hit.point.z - mz);
+      if (aimFx?.kind === 'ground' && dd > rng) { const px = mx + (hit.point.x - mx) / dd * rng, pz = mz + (hit.point.z - mz) / dd * rng; hit.point = { x: px, y: heightAt(px, pz), z: pz }; }
+      aim = hit; const s = placeSlot; placeSlot = null; placeScreen = null; stopAim(); app.play.touch?.placing(null); cast(s); return;
+    }
     const thing = pickAtScreen(x, y);
     if (thing) { reach(thing); return; }
     if (hit.unit) S.target = hit.unit.id;
@@ -457,7 +475,7 @@ export async function show(app, { enter = null } = {}) {
 
   // ---------------------------------------------------------------- the HUD
   app.play = {
-    S, cam, slotDown, slotUp, cancelPlace, tapAt, ambient, villagers,
+    S, cam, slotDown, slotUp, cancelPlace, tapAt, placeAim, myForm, placing: () => placeSlot != null, ambient, villagers,
     /** Where a world point is on screen (css px) or null — tests and game-eye aim taps with it. */
     screenOf(x, z, h = 1) { return project(x, heightAt(x, z) + h, z); },
     get target() { return S.target; },
@@ -496,7 +514,10 @@ export async function show(app, { enter = null } = {}) {
     const respawn = respawnPress; respawnPress = false;
     const auras = S.auras.get(S.meId) || [];
     const held = auras.some(a => ['root', 'sleep', 'stagger', 'knockdown', 'stasis', 'transmuted'].includes(a.id));
-    const attack = (input.held('attack') || input.take('attackTap')) && !S.aimingSlot && placeSlot == null;
+    // report #155: pressing Attack while a spell is being aimed / waiting for a tap cancels that aim and attacks
+    const attackIn = input.held('attack') || input.take('attackTap');
+    if (attackIn && !attackWas && (placeSlot != null || S.aimingSlot != null)) { if (placeSlot != null) cancelPlace(); else slotUp(S.aimingSlot, { cancel: true }); }
+    const attack = attackIn && S.aimingSlot == null && placeSlot == null;
     if ((attack || power) && !attackWas && !me.downed) look.pressAttack(attackStyle());     // the first swing starts on the press, not a round trip later
     attackWas = !!(attack || power);
     pred.step({ x: dx, z: dz }, {
@@ -538,8 +559,12 @@ export async function show(app, { enter = null } = {}) {
     if ((S.cooldowns?.[spell] || 0) > 0.15 || (rushUntil[spell] || 0) > now || (me.mp ?? 0) < (row.mp || 0)) return;
     const x = pred.state.x, z = pred.state.z;
     let dir = { x: msg.dx, z: msg.dz }, len;
-    if (row.shape === 'dash') len = Math.min(row.dash?.range || row.range || 10, row.range || 99);
-    else {
+    if (row.shape === 'dash') {
+      // = combat.js: a charge stops a body short of the first foe in its path (chargeLength, report #146)
+      const l = Math.hypot(dir.x, dir.z) || 1, d = { x: dir.x / l, z: dir.z / l };
+      const foes = [...S.units.values()].filter(u => u.hostile && !u.downed && u.id !== S.meId).map(u => ({ x: u.x, z: u.z, r: 0.5 * (u.info?.scale || 1) }));
+      len = chargeLength(row, { x, z }, d, Math.min(row.dash?.range || row.range || 10, row.range || 99), foes);
+    } else {
       // = combat.js groundPoint: the aimed point, pulled in to the range; no point → 12 m (or less) ahead
       const range = row.range || 12;
       let tx, tz;
@@ -548,9 +573,10 @@ export async function show(app, { enter = null } = {}) {
       len = Math.hypot(tx - x, tz - z);
       if (len > 0.05) dir = { x: tx - x, z: tz - z };
     }
-    const secs = pred.rush(row.shape, dir, len, STEP);
+    const secs = pred.rush(row.blink ? 'blink' : row.shape, dir, len, STEP);
     rushUntil[spell] = now + Math.max(0.5, (row.cooldown || 1) * 0.5);
-    if (row.shape === 'leap') actors.get(S.meId)?.leap({ air: secs, me: true, len });
+    if (row.blink) look.blink({ who: S.meId, spell, from: [x, z], to: [x + dir.x / (Math.hypot(dir.x, dir.z) || 1) * len, z + dir.z / (Math.hypot(dir.x, dir.z) || 1) * len] });
+    else if (row.shape === 'leap') actors.get(S.meId)?.leap({ air: secs, me: true, len });
     else actors.get(S.meId)?.lunge({ seconds: secs, me: true });
   }
 
@@ -643,7 +669,7 @@ export async function show(app, { enter = null } = {}) {
     // aim (the hero's crosshair) and facings
     if (me) {
       const mx = pred.state.x, mz = pred.state.z;
-      aim = cam.aim({ units: aimUnits(), from: { x: mx, z: mz }, range: 80, assistDeg: input.device === 'keys' ? 0 : (app.tuning?.aimAssistDeg ?? 9) });
+      aim = cam.aim({ units: aimUnits(), from: { x: mx, z: mz }, range: 80, assistDeg: input.device === 'keys' ? 0 : (app.tuning?.aimAssistDeg ?? 9), screen: placeSlot != null && placeScreen ? placeScreen : null });
       if (aimFx) {
         const row = aimFx.row, rng = row.range || 20;
         if (aimFx.kind === 'ground') { let px = aim.point.x, pz = aim.point.z; const dd = Math.hypot(px - mx, pz - mz); if (dd > rng) { px = mx + (px - mx) / dd * rng; pz = mz + (pz - mz) / dd * rng; aim.point = { x: px, y: heightAt(px, pz), z: pz }; } aimFx.h.set({ at: { x: px, z: pz } }); }

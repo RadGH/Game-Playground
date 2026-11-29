@@ -92,6 +92,26 @@ Throne with the Deep King). Shrines are waypoints across regions (found once, tr
 Tests: `tests/net/regions.test.mjs` (travel core with a stand-in region), `tests/net/ashfield.test.mjs` (Vale → Ashfield →
 Catacombs → back, the blocked shortcut, open graves), `tests/world/graveyard.test.mjs`, `tests/world/dungeon.test.mjs`.
 
+## Early game round (owner reports #181, #184-#186, 2026-11-29 — "focus on below level 10")
+
+Calls: `docs/BRAINSTORM-2026-11-29-early-game.md`.
+- **#184 level gap:** a monster above you costs `combat.json levelGap.perLevel` (8%) of your damage a level, at most
+  `max` (25%), and adds the same to its blows; its armour / blows are read at your level first (`js/rules/level-gap.js`,
+  called from `combat.js hit`). Before, armour grew on the health curve (1.316 a level): a level-6 warrior hit a
+  level-8 Wraith Knight for 30.6 (42.8 at level 6, 71%), now 63.2 (84% of 75.2); its blows 39.1 → 24.2. The Wraith
+  Knight's own armour / damage were 3-10x the other brutes' (monsters.json: armour 6, dmg 0.22).
+  `tests/rules/level-gap.test.mjs`.
+- **#185:** Ashfield's Mausoleum Hill (Wraith Knight boss) stood 84 m from the level-3 chapel yard at levels 6-8; it
+  moved back to the crypt gate and is 5-7. `tests/world/quest-levels.test.mjs`: every quest's camp is within 2 levels of
+  the quest and no camp within its walk is more than 2 above (both maps).
+- **#186 xp:** `tools/sim-xp-rate.mjs` (the quest bot with a play clock vs arena matches) — before: the arena gave
+  ~8-10k xp/h at levels 1-8, the open world 1-8k (world/arena 0.11-0.8). Now kill xp 0.35 → 0.5, quest xp x1.35
+  (x2.6 / x3 for level 1 / 2 quests) and gold x1.5 (`regions.json questRewards`), arena kills x0.2 (`arena.json
+  match.xp`), three road quests (Tusks in the Barley, The Walking Scarecrows, Trouble on the Ford Road): world/arena
+  1.3, 0.73, 1.26, 2.3, 1.64, 1.06 at levels 1-6; the Vale still ends round level 7 (campaign test).
+- **#181:** the ☰ menu closes only once the window it opens is up; a window that fails to open leaves the menu with a
+  message. Not reproduced on emulated phones (Chromium touch, real HUD taps); walk step `menu-to-talents`.
+
 ## Arena (2026-11-26 — owner: "a new hosting option for waves mode … a massive arena … other heroes … somewhat like oblivion")
 
 Brainstorm + owner answers: `docs/BRAINSTORM-2026-11-27-arena-camera.md` §2; rulings in PLAN §0 "Focus + arena".

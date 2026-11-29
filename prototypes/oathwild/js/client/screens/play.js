@@ -793,7 +793,13 @@ export async function show(app, { enter = null } = {}) {
       if (calm && S.target !== u.id && u.hp >= u.mh) continue;
       S.tags.push({ id: u.id, x: u.x, y: u.y, z: u.z, h: actors.get(u.id)?.height || 1.8, name: u.info.k === 'monster' ? (calm ? u.info.n : `${u.info.n} · ${u.info.lv}`) : u.info.ti ? `${u.info.n}, ${u.info.ti}` : u.info.n, cls, hp: calm ? (u.hp < u.mh ? u.hp / Math.max(1, u.mh) : null) : u.hostile || u.info.k === 'player' ? u.hp / Math.max(1, u.mh) : null });
     }
-    for (const n of S.npcs) if (Math.hypot(n.x - pred.state.x, n.z - pred.state.z) < 22 && actors.shown('npc:' + n.id)) S.tags.push({ id: 'npc:' + n.id, x: n.x, y: heightAt(n.x, n.z), z: n.z, h: 1.85, name: `${n.mark ? n.mark + ' ' : ''}${n.name}`, cls: `npc${n.mark ? ' quest' : ''}`, hp: null });
+    // people: the name within 22 m; a quest giver's ! / ? floats over the head (owner #188: not in front of the name) and
+    // shows from further away (60 m, no name) so you can find who has work for you across a town
+    for (const n of S.npcs) {
+      const d = Math.hypot(n.x - pred.state.x, n.z - pred.state.z);
+      if ((d >= 22 && !(n.mark && d < 60)) || !actors.shown('npc:' + n.id)) continue;
+      S.tags.push({ id: 'npc:' + n.id, x: n.x, y: heightAt(n.x, n.z), z: n.z, h: 1.85, name: d < 22 ? n.name : '', mark: n.mark || '', cls: `npc${n.mark ? ' quest' : ''}`, hp: null });
+    }
     if ((slowTick += dt) > 0.5) {
       slowTick = 0;
       S.liveObjects = liveObjects(book, wsLike());

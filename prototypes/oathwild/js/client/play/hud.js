@@ -223,7 +223,7 @@ export function createHud(app, play) {
   const plates = new Map();
   function plate(id) {
     let p = plates.get(id);
-    if (!p) { const d = document.createElement('div'); d.className = 'hud-plate'; d.innerHTML = '<b></b><i><s></s></i>'; el.plates.append(d); p = { d, name: d.querySelector('b'), bar: d.querySelector('s'), barBox: d.querySelector('i'), k: '' }; plates.set(id, p); }
+    if (!p) { const d = document.createElement('div'); d.className = 'hud-plate'; d.innerHTML = '<em class="hud-qmark" hidden></em><b></b><i><s></s></i>'; el.plates.append(d); p = { d, mark: d.querySelector('em'), name: d.querySelector('b'), bar: d.querySelector('s'), barBox: d.querySelector('i'), k: '' }; plates.set(id, p); }
     return p;
   }
 
@@ -309,8 +309,12 @@ export function createHud(app, play) {
           placed.push({ x: p.x, y });
           seen.add(t.id);
           const P = plate(t.id);
-          const k = `${t.name}|${t.cls}`;
-          if (P.k !== k) { P.k = k; P.name.textContent = t.name; P.d.className = `hud-plate ${t.cls}`; }
+          const k = `${t.name}|${t.cls}|${t.mark || ''}`;
+          if (P.k !== k) {
+            P.k = k; P.name.textContent = t.name; P.name.hidden = !t.name; P.d.className = `hud-plate ${t.cls}`;
+            // a quest mark over the head (#188): ! = a quest to pick up, ? = one to hand in
+            P.mark.hidden = !t.mark; P.mark.textContent = t.mark || ''; P.mark.className = `hud-qmark ${t.mark === '?' ? 'turnin' : 'offer'}`;
+          }
           P.barBox.hidden = t.hp == null;
           if (t.hp != null) width(P.bar, t.hp);
           P.d.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;

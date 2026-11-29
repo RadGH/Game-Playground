@@ -37,6 +37,7 @@ import { dungeonAI } from '../js/world/dungeon/place.js';
 
 const R2 = v => Math.round(v * 100) / 100;
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const SOLD_KEEP = 24;         // a shop visit's buy-back list keeps the newest this many (owner report #175)
 const TALK_METRES = 7, LOOT_METRES = 6, AREA_LOOT = 10, USE_METRES = 5, SHRINE_METRES = 10, FIND_METRES = 30;
 const GRAVE_REFILL_S = 3600, ZONE_RESPAWN_S = 90, CAMP_CLEAR_METRES = 45, SPAWN_SAFE_METRES = 35;
 
@@ -169,7 +170,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     log('world.leave', { code: meta.code, key, players: players.size });
   }
   /** A dropped connection keeps the hero in the world for AWAY_MS (the hub calls leave() after). */
-  function away(key) { const P = players.get(key); if (P) { P.away = Date.now(); P.send = () => {}; P.inputs = []; P.last = null; } }
+  function away(key) { const P = players.get(key); if (P) { P.away = Date.now(); P.send = () => {}; P.inputs = []; P.last = null; P.sold = null; } }
 
   // ------------------------------------------------------------------ messages
   function message(key, msg) {
@@ -433,11 +434,16 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         say(P, `${it.name} now carries ${r.affix?.name || 'the enchantment'} (${r.price} gold).`, 'good'); changed(P); return;
       }
       // ---- shops and services (must stand by the person who offers them)
-      case 'buy': case 'sell': case 'repair': case 'horse': case 'train': {
+      // BUY BACK (owner report #175, 2026-11-28: "buyback with 100% refund until window is closed"): what you sell
+      // stays in P.sold = { npc, items: [{ item, price }] } for this visit; 'buyback' returns it for exactly what you
+      // were paid. The list goes when the shop window closes ('shop-close'), you walk away (slowTick), you drop
+      // (away) or you sell to someone else.
+      case 'shop-close': P.sold = null; return;
+      case 'buy': case 'sell': case 'buyback': case 'repair': case 'horse': case 'train': {
         const at = npcAt(book, ws, m.npc);
         if (!at || !near(u, at, TALK_METRES + 2)) return err(P, 'Walk closer.');
         const sv = servicesOf(book, ws, m.npc, ctxOf(P));
-        if (m.a === 'buy' || m.a === 'sell') {
+        if (m.a === 'buy' || m.a === 'sell' || m.a === 'buyback') {
           const shop = sv.find(s => s.kind === 'shop'); if (!shop) return err(P, 'Nothing for sale here.');
           if (m.a === 'buy') {
             const stock = stockOf(m.npc, shopFor(c, shop));
@@ -446,10 +452,20 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
             if ((c.gold || 0) < price) return err(P, `That costs ${price} gold; you have ${c.gold || 0}.`);
             c.gold -= price; const it = structuredClone(stock[i]); it.id = `i${Math.floor(rng() * 1e9).toString(36)}`; c.bag.push(it); stock.splice(i, 1);
             say(P, `Bought ${it.name} for ${price} gold.`, 'gold');
-          } else {
+          } else if (m.a === 'sell') {
             const i = (c.bag || []).findIndex(it => it.id === m.item); if (i < 0) return err(P, 'Not in your bag.');
             const [it] = c.bag.splice(i, 1); const price = sellPrice(rules, c, it); c.gold = (c.gold || 0) + price;
+            if (P.sold?.npc !== m.npc) P.sold = { npc: m.npc, items: [] };
+            P.sold.items.unshift({ item: it, price });
+            if (P.sold.items.length > SOLD_KEEP) P.sold.items.length = SOLD_KEEP;
             say(P, `Sold ${it.name} for ${price} gold.`, 'gold');
+          } else {
+            const list = P.sold?.npc === m.npc ? P.sold.items : [];
+            const i = list.findIndex(s => s.item.id === m.item); if (i < 0) return err(P, 'That is no longer here to buy back.');
+            const { item: it, price } = list[i];
+            if ((c.gold || 0) < price) return err(P, `Buying it back costs ${price} gold; you have ${c.gold || 0}.`);
+            list.splice(i, 1); c.gold -= price; c.bag.push(it);
+            say(P, `Bought back ${it.name} for ${price} gold.`, 'gold');
           }
           changed(P, { refresh: false });
           return openService(P, m.npc, { kind: 'shop', npc: m.npc, ...shop });
@@ -541,7 +557,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     if (arena && (kind === 'arena' || kind === 'ladder')) return arena.open(P, kind);
     if (kind === 'shop') {
       const stock = stockOf(npc, shopFor(c, open));
-      return win(P, { kind: 'shop', npc, name: book.npcs[npc]?.name, stock: stock.map(it => ({ item: it, price: buyPrice(rules, c, it) })), sell: (c.bag || []).map(it => ({ id: it.id, price: sellPrice(rules, c, it) })) });
+      return win(P, { kind: 'shop', npc, name: book.npcs[npc]?.name, stock: stock.map(it => ({ item: it, price: buyPrice(rules, c, it) })), sell: (c.bag || []).map(it => ({ id: it.id, price: sellPrice(rules, c, it) })), sold: P.sold?.npc === npc ? P.sold.items.map(s => ({ item: s.item, price: s.price })) : [] });
     }
     if (kind === 'repair') return win(P, { kind: 'repair', npc, name: book.npcs[npc]?.name, items: [...Object.values(c.gear || {}), ...(c.bag || [])].filter(Boolean).map(it => ({ id: it.id, price: repairPrice(rules, it) })).filter(x => x.price > 0) });
     if (kind === 'stable') return win(P, { kind: 'stable', npc, name: book.npcs[npc]?.name, price: Math.round(mountDef(rules).price * (open.priceMult || 1)), owned: !!c.horse, discount: open.priceMult ? 1 - open.priceMult : 0 });
@@ -684,6 +700,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     const heroes = [];
     for (const P of players.values()) {
       const u = unitOf(P);
+      // walked away from the shop: the buy-back list is gone and the shop window closes (report #175)
+      if (P.sold && u) { const at = npcAt(book, ws, P.sold.npc); if (!at || !near(u, at, TALK_METRES + 5)) { P.sold = null; win(P, { kind: 'close', which: 'shop' }); } }
       if (!u || u.downed) continue;
       heroes.push({ x: u.x, z: u.z });
       for (const [id, p] of Object.entries(T.places)) {

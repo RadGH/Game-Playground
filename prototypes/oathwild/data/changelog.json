@@ -1,6 +1,15 @@
 {
  "entries": [
   {
+   "id": "2026-11-28-loot",
+   "date": "2026-11-28",
+   "title": "Better loot",
+   "items": [
+    "Sold something by mistake? Shops now keep what you sold under \"Sold this visit\". Buy it back for exactly what they paid you, until you close the shop or walk away.",
+    "Arena rewards show each item's rarity colour, with a count over the icons, like \"2 magic · 1 rare\"."
+   ]
+  },
+  {
    "id": "2026-11-28-run",
    "date": "2026-11-28",
    "title": "Monsters run",

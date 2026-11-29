@@ -24,17 +24,19 @@ import { repairPrice } from '../../rules/inventory.js';
 import { lockpickChance } from '../../rules/skills-use.js';
 import { chestDef } from '../../rules/loot.js';
 import { hintFor } from '../input/bindings.js';
+import { rarityOf } from './win-bag.js';
 
 // ---------------------------------------------------------------- shared helpers (shop, quests, map use these)
 const KIND_GLYPH = { weapon: 'sword', armor: 'shield', accessory: 'star', quest: 'scroll' };
-/** One item as a grid cell: rarity-coloured name, a type glyph, the tooltip (the one renderer) and optional price. */
+/** One item as a grid cell: rarity-coloured name and edge (the bag's rbox- colours), a type glyph, the tooltip (the one
+ *  renderer) and optional price. */
 export function itemCell(it, { ref, price = null, sell = false, act = '', disabled = false, why = '', extra = '', pick = '', sel = false, tip = true } = {}) {
-  const rar = it.rarity && it.rarity !== 'normal' ? it.rarity : 'normal';
+  const rar = rarityOf(it);
   const g = KIND_GLYPH[it.type] || (it.isShield ? 'shield' : 'info');
   // `pick`: the look-then-commit windows (a tap picks it; the pane commits). `sel` = the picked one ('is-' classes are
   // left out of kit.js keepView's keys, so the focus and scroll survive picking); the picked one has no hover card —
   // its pane already shows it (two copies of one card, and the late hover counted as the window changing by itself)
-  return `<button type="button" class="ow-wcell rar-${esc(rar)}${disabled ? ' ow-wcell-off' : ''}${sel ? ' is-sel' : ''}" ${act} ${pick ? `data-pick="${esc(pick)}" aria-pressed="${sel}"` : ''} ${tip && !sel ? tipAttrs('item', { ref, price, sell: sell ? 1 : null }) : ''}>
+  return `<button type="button" class="ow-wcell rar-${esc(rar)} rbox-${esc(rar)}${disabled ? ' ow-wcell-off' : ''}${sel ? ' is-sel' : ''}" ${act} ${pick ? `data-pick="${esc(pick)}" aria-pressed="${sel}"` : ''} ${tip && !sel ? tipAttrs('item', { ref, price, sell: sell ? 1 : null }) : ''}>
     ${itemIcon(it, 34) || `<span class="ow-wcell-ico">${glyph(it.isShield ? 'shield' : g, 22)}</span>`}
     <span class="ow-wcell-name">${esc(it.name)}</span>
     ${price != null ? `<span class="ow-wcell-price${disabled ? ' ow-bad' : ''}">${glyph('coin', 14)}${fmt(price)}</span>` : ''}

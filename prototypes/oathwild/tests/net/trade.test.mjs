@@ -116,3 +116,86 @@ test('the shop: a sale gives the sell price; a buy takes the price and puts the 
   assert.equal(c.bag.at(-1).name, s.item.name, 'the item bought');
   assert.ok(!a.last('win').stock.some(x => x.item.id === s.item.id), 'it left the stock');
 });
+
+// Buy back (owner report #175, 2026-11-28: "Add buyback with 100% refund until window is closed")
+async function atShop(env, name) {
+  const a = await env.player(name);
+  const u = meOf(env, a), c = u.char;
+  const npcId = Object.keys(env.W.book.npcs).find(id => (env.W.book.npcs[id].services || []).some(s => s.kind === 'shop'));
+  const at = env.W.book.npcs[npcId].at;
+  u.x = at[0] + 1.5; u.z = at[1];
+  env.run(0.2);
+  const it = env.rules.rpg.loot.generate(c.gear.weapon.baseKey, 'magic', 'medium', { rng: makeRng(5), ilvl: 2, level: 2 });
+  it.id = 'sold1'; c.bag.push(it);
+  c.gold = 1000;
+  return { a, u, c, npcId, it };
+}
+
+test('the shop: buy back what you sold for exactly what you were paid; the item comes back whole', async () => {
+  const env = await setup();
+  const { a, c, npcId, it } = await atShop(env, 'Hal');
+  const before = structuredClone(it);
+  await a.send({ t: 'act', a: 'sell', npc: npcId, item: 'sold1' });
+  assert.ok(!a.last('err'), 'sold: ' + a.last('err')?.msg);
+  const paid = c.gold - 1000;
+  assert.ok(paid > 0, 'the sale paid');
+  const shop = a.last('win');
+  assert.equal(shop.sold.length, 1, 'the shop window lists it under sold this visit');
+  assert.equal(shop.sold[0].item.id, 'sold1');
+  assert.equal(shop.sold[0].price, paid, 'the buy-back price is what you were paid');
+  a.clear();
+  await a.send({ t: 'act', a: 'buyback', npc: npcId, item: 'sold1' });
+  assert.ok(!a.last('err'), 'bought back: ' + a.last('err')?.msg);
+  assert.equal(c.gold, 1000, 'gold back to where it was (a 100% refund)');
+  const back = c.bag.find(x => x.id === 'sold1');
+  assert.deepEqual(back, before, 'the same item, unchanged');
+  assert.equal(a.last('win').sold.length, 0, 'it left the sold list');
+  // twice is refused
+  a.clear();
+  await a.send({ t: 'act', a: 'buyback', npc: npcId, item: 'sold1' });
+  assert.match(a.last('err')?.msg || '', /no longer/i);
+  assert.equal(c.bag.filter(x => x.id === 'sold1').length, 1, 'no copy');
+});
+
+test('the shop: not enough gold to buy back is refused; closing the shop clears the list', async () => {
+  const env = await setup();
+  const { a, c, npcId } = await atShop(env, 'Ivo');
+  await a.send({ t: 'act', a: 'sell', npc: npcId, item: 'sold1' });
+  c.gold = 0;
+  a.clear();
+  await a.send({ t: 'act', a: 'buyback', npc: npcId, item: 'sold1' });
+  assert.match(a.last('err')?.msg || '', /costs/i, 'refused for the gold');
+  assert.ok(!c.bag.some(x => x.id === 'sold1'), 'not handed back');
+  c.gold = 1e5;
+  await a.send({ t: 'act', a: 'shop-close', npc: npcId });
+  a.clear();
+  await a.send({ t: 'act', a: 'buyback', npc: npcId, item: 'sold1' });
+  assert.match(a.last('err')?.msg || '', /no longer/i, 'gone after the window closed');
+  assert.ok(!c.bag.some(x => x.id === 'sold1'));
+});
+
+test('the shop: walking away clears the buy-back list and closes the shop window', async () => {
+  const env = await setup();
+  const { a, u, npcId } = await atShop(env, 'Jory');
+  await a.send({ t: 'act', a: 'sell', npc: npcId, item: 'sold1' });
+  assert.equal(a.last('win').sold.length, 1);
+  a.clear();
+  u.x += 30;
+  env.run(1);
+  assert.ok(a.all('win').some(w => w.kind === 'close' && w.which === 'shop'), 'the shop window was told to close');
+  u.x -= 30;
+  env.run(0.2);
+  await a.send({ t: 'act', a: 'buyback', npc: npcId, item: 'sold1' });
+  assert.match(a.last('err')?.msg || '', /no longer/i, 'the list went with the walk');
+});
+
+test('the shop: a dropped connection clears the buy-back list', async () => {
+  const env = await setup();
+  const { a, npcId, c } = await atShop(env, 'Kell');
+  await a.send({ t: 'act', a: 'sell', npc: npcId, item: 'sold1' });
+  const R = env.room(a.code);
+  const P = [...R.players.values()].find(p => p.char === c);
+  assert.ok(P?.sold?.items.length, 'listed before the drop');
+  R.away(P.key);
+  assert.equal(P.sold, null, 'cleared on the drop');
+});

@@ -13,6 +13,16 @@ import { itemCardHtml } from './tip.js';
 import { itemCell, wirePick, dropGonePick, pickFoot, pickRef, cellTips, pickWatch } from './win-services.js';
 import { fmt } from '../../../../../shared/format.js';
 import { interactTakesAll, takeAllKey } from './win-loot.js';
+import { rarityOf } from './win-bag.js';
+
+// the count line over the grid (brainstorm 2026-11-28 row 172d): "2 magic · 1 rare", best last, each in its colour
+const RAR_ORDER = ['normal', 'magic', 'rare', 'legendary', 'set', 'unique', 'quest'];
+const RAR_WORD = { normal: 'common', magic: 'magic', rare: 'rare', legendary: 'legendary', set: 'set piece', unique: 'unique', quest: 'quest item' };
+export function rarityCount(items) {
+  const n = {};
+  for (const it of items) { const r = rarityOf(it); n[r] = (n[r] || 0) + 1; }
+  return RAR_ORDER.filter(r => n[r]).map(r => ({ r, n: n[r], text: `${fmt(n[r])} ${RAR_WORD[r]}${n[r] > 1 && r === 'set' ? 's' : n[r] > 1 && r === 'quest' ? 's' : ''}` }));
+}
 
 export function open(app, data = {}) {
   app.itemCache = app.itemCache || new Map();
@@ -50,6 +60,7 @@ function render(app, body, w) {
   const tip = cellTips(app);
   body.innerHTML = `${(d.wins || []).length ? `<ul class="ar-wins" aria-label="What you won">${d.wins.map(winLine).join('')}</ul>` : ''}
     <section class="ar-loot"><h3>${glyph('star', 18)} Your reward <span class="ow-shop-n">${fmt(items.length)}</span></h3>
+      ${items.length ? `<p class="ar-rar" aria-label="By rarity">${rarityCount(items).map(x => `<b class="rar-${x.r}">${esc(x.text)}</b>`).join('<span aria-hidden="true">·</span>')}</p>` : ''}
       <div class="ow-shop-grid">
         ${d.gold ? `<button type="button" class="ow-wcell ar-gold" data-act="gold">${glyph('coin', 30)}<span class="ow-wcell-name ow-gold">${fmt(d.gold)} gold</span><span class="ow-wcell-why">Take gold</span></button>` : ''}
         ${items.map(it => itemCell(it, { ref: `item:${it.id}`, pick: `take:item:${it.id}`, sel: w.data.sel === `take:item:${it.id}`, tip })).join('')}

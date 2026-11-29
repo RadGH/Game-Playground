@@ -109,6 +109,15 @@ export default {
       const m = { kind: 'shop', npc: 'smith_ulla', name: 'Blacksmith', stock: stock.map(it => ({ item: it, price: buyPrice(app.rules, c, it) })), sell: (c.bag || []).map(it => ({ id: it.id, price: sellPrice(app.rules, c, it) })) };
       app.lastShop = m; await app.openWindow('shop', m);
     }, async (page, ctx) => { await click(page, '.ow-shop [data-pick]', ctx); await page.waitForTimeout(600); }),
+    // buy back (owner report #175): two things sold this visit under the bag; the input picks one — "Buy back — N gold"
+    fake('shop-buyback', '.ow-shop .ow-shop-sold [data-pick]', async () => {
+      const { shopStock, buyPrice, sellPrice } = await import('./js/game/gear.js');
+      const app = window.app, c = app.me.char;
+      const stock = shopStock(app.rules, { sells: ['weapon', 'armour'], levels: [1, 5] }, 77);
+      const sold = shopStock(app.rules, { sells: ['weapon', 'armour'], levels: [2, 6] }, 31).slice(0, 2).map((it, i) => ({ item: { ...it, id: `sold${i}` }, price: sellPrice(app.rules, c, it) }));
+      const m = { kind: 'shop', npc: 'smith_ulla', name: 'Blacksmith', stock: stock.map(it => ({ item: it, price: buyPrice(app.rules, c, it) })), sell: (c.bag || []).map(it => ({ id: it.id, price: sellPrice(app.rules, c, it) })), sold };
+      app.lastShop = m; await app.openWindow('shop', m);
+    }, async (page, ctx) => { await click(page, '.ow-shop .ow-shop-sold [data-pick]', ctx); await page.waitForTimeout(600); }),
     fake('repair', '.ow-repair', async () => { await window.app.openWindow('repair', { kind: 'repair', npc: 'smith_ulla', name: 'Blacksmith', items: [] }); }),
     fake('loot', '.win-loot .loot-row', async () => {
       const { rollShare } = await import('./js/rules/loot.js');

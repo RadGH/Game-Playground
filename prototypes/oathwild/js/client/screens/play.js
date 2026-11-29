@@ -282,7 +282,7 @@ export async function show(app, { enter = null } = {}) {
   for (const m of early) onSnap({ ...m, ev: [] });
   offs.push(app.on('s', onSnap));
   offs.push(app.on('win', m => {
-    if (m.kind === 'close') { findWin('talk')?.close(); return; }
+    if (m.kind === 'close') { findWin(m.which === 'shop' ? 'shop' : 'talk')?.close(); return; }   // which: 'shop' = walked away from the shop (#175)
     if (m.kind === 'loot') app.lastLoot = m;
     if (m.kind === 'shop') app.lastShop = m;
     const name = WIN_OF[m.kind];

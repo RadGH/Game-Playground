@@ -6,7 +6,9 @@ import assert from 'node:assert/strict';
 import { rules } from './setup.mjs';
 import { buildCharacter } from './bot.mjs';
 import { PLANS } from './plans.mjs';
-import { canWear, profSources, addProfAffix, profAffix, itemNeeds } from '../../js/rules/proficiency.js';
+import { canWear, profSources, addProfAffix, profAffix, itemNeeds, trainingWays } from '../../js/rules/proficiency.js';
+import { describeItem } from '../../js/rules/describe.js';
+import { plainTerms } from '../../js/rules/terms.js';
 import { takeTalent } from '../../js/rules/talents.js';
 import { sheetOf, attrTotals } from '../../js/rules/sheet.js';
 import { itemWeight, carriedWeight, wearOnRespawn, isBroken, repairItem, disenchant, enchant, enchantRefusal, mountRefusal } from '../../js/rules/inventory.js';
@@ -21,7 +23,19 @@ test('a mage cannot wear plate; the refusal names what is missing in numbers', (
   const mage = buildCharacter(rules, PLANS.mage, { seed: 2 });
   const r = canWear(rules, mage, plate(makeRng(1)), { slot: 'chest' });
   assert.equal(r.ok, false);
-  assert.match(r.why, new RegExp(`Plate armour needs training \\(.*Plate Training.*of the Bulwark\\) and ${PLATE_STR()} Strength \\(you have \\d+\\)`));
+  assert.match(r.why, new RegExp(`Plate armour training and ${PLATE_STR()} Strength \\(you have \\d+\\)`));
+  // the card (report #176): short "Requires" lines without the item name; the training and the attribute are linked
+  // words whose own card says where training comes from
+  const it = plate(makeRng(1));
+  const card = describeItem(rules, mage, it, { slot: 'chest' });
+  const req = card.reqs.map(x => plainTerms(x.text));
+  assert.ok(req.some(t => /^Requires Plate armour training$/.test(t)), req.join(' | '));
+  assert.ok(req.some(t => new RegExp(`^Requires ${PLATE_STR()} Strength \\(you have \\d+\\)$`).test(t)), req.join(' | '));
+  assert.ok(card.reqs.every(x => !x.ok), 'both are missing');
+  assert.ok(card.reqs.some(x => x.text.includes('[[prof:plate|')) && card.reqs.some(x => x.text.includes('[[attr:str|')), 'linked words');
+  assert.ok([...card.reqs.map(x => x.text), ...card.needs, ...card.lines].every(t => !t.includes(it.name)), 'no item name in its own card');
+  const ways = trainingWays(rules, 'plate').join(' | ');
+  assert.match(ways, /Plate Training/); assert.match(ways, /of the Bulwark/);
 });
 
 test('an "of the Bulwark" enchantment grants plate training — on the item itself or worn elsewhere — but not the Strength', () => {
@@ -64,13 +78,13 @@ test('weapons: each kind needs its own training (owner 2026-11-26) and two-hande
   const sword = rules.rpg.loot.generate('sword2h', 'normal', 'medium', { rng: makeRng(8), ilvl: 3 });
   const A = rules.data.proficiency.attrNeeds, want = A.weapons.sword2h.base + Math.floor(sword.ilvl / A.perLevels);
   assert.equal(itemNeeds(rules, sword).attr.value, want);
-  assert.match(canWear(rules, ch, sword, { slot: 'weapon' }).why, new RegExp(`Two-handed weapons needs training.*and ${want} Strength`));
+  assert.match(canWear(rules, ch, sword, { slot: 'weapon' }).why, new RegExp(`Two-handed weapons training.*and ${want} Strength`));
   const bow = rules.rpg.loot.generate('bow', 'normal', 'medium', { rng: makeRng(9), ilvl: 3 });
-  assert.match(canWear(rules, ch, bow, { slot: 'weapon' }).why, /Bows needs training/);
+  assert.match(canWear(rules, ch, bow, { slot: 'weapon' }).why, /Bows training/);
   const staff = rules.rpg.loot.generate('staff', 'normal', 'medium', { rng: makeRng(9), ilvl: 3 });
   assert.ok(canWear(rules, ch, staff, { slot: 'weapon' }).ok, "the mage's free Staff training");
   const dagger = rules.rpg.loot.generate('dagger', 'normal', 'medium', { rng: makeRng(9), ilvl: 3 });
-  assert.match(canWear(rules, ch, dagger, { slot: 'weapon' }).why, /Daggers needs training/, 'a dagger is its own training too');
+  assert.match(canWear(rules, ch, dagger, { slot: 'weapon' }).why, /Daggers training/, 'a dagger is its own training too');
 });
 
 test('carry weight: every item weighs something; over the limit you walk at half speed', () => {

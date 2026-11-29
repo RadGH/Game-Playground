@@ -6,7 +6,11 @@
    "title": "Better loot",
    "items": [
     "Sold something by mistake? Shops now keep what you sold under \"Sold this visit\". Buy it back for exactly what they paid you, until you close the shop or walk away.",
-    "Arena rewards show each item's rarity colour, with a count over the icons, like \"2 magic · 1 rare\"."
+    "Arena rewards show each item's rarity colour, with a count over the icons, like \"2 magic · 1 rare\".",
+    "Item cards are shorter: a piece you cannot wear now just says \"Requires Plate armour training\" or \"Requires 15 Strength\", without repeating its name.",
+    "Underlined words in cards (Plate armour, Strength, Fire, Rare, Block chance and more) open a small card of their own: hover them with the mouse, tap them, or press A on a controller. A training's card says where to learn it and whether you have it.",
+    "The \"How it's worked out\" sums on spell and item cards are now hidden unless you turn on Settings → Game → Advanced tooltips.",
+    "Hold an action bar button for half a second to open the spellbook on that spell with its full card. A quick tap still casts it."
    ]
   },
   {

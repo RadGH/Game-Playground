@@ -141,7 +141,7 @@
 .tal-card.is-corner { box-shadow: inset 0 0 0 1px rgba(232, 193, 112, .3); }
 .tal-main { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .tal-main b { font-size: 16px; }
-.tal-text { color: var(--ink-dim); font-size: 14px; }
+.tal-text { margin: -4px 0 0; color: var(--ink-dim); font-size: 14px; }
 .tal-state { font-weight: 700; font-size: 14px; }
 .tal-card .ow-btn { align-self: flex-start; }
 
@@ -156,6 +156,9 @@
 .sb-key { position: absolute; top: 3px; left: 5px; font-size: 12px; font-weight: 800; color: var(--gold); }
 .sb-blank { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px dashed var(--edge); color: var(--ink-dim); }
 .sb-say { margin: 10px 0 0; font-size: 14px; }
+.sb-detail { margin-bottom: 16px; padding: 0; border-color: var(--gold); }
+.sb-detail .tt { padding: 12px 14px; }
+.sb-detail .tt-lines, .sb-detail .tt-aura { max-width: 72ch; }
 .sb-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
 .sb-spell { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 10px 6px 6px; border-radius: 9px; border: 1px solid var(--edge-soft); background: rgba(0, 0, 0, .2); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .sb-spell > svg, .sb-spell > .ow-motif, .sb-slot > svg, .sb-slot > .ow-motif { flex: none; width: 44px; height: 44px; }   /* never squeezed out of round (owner 2026-11-27) */

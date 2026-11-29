@@ -35,6 +35,8 @@ export function open(app, opts = {}) {
         </section><section class="ow-section"><h3>Over the world</h3>
           ${toggle('names', 'Name tags', 'Names and health bars over people and monsters near you')}
           ${toggle('numbers', 'Damage numbers', 'The numbers that rise from every hit and heal')}
+        </section><section class="ow-section"><h3>Cards</h3>
+          ${toggle('advancedTips', 'Advanced tooltips', 'Spell and item cards also show how each number is worked out')}
         </section>`;
       } else if (tab === 'graphics') {
         body.innerHTML = `<section class="ow-section"><h3>Quality</h3><div class="ow-set-choices">${QUALITY.map(([id, name, help]) => `<button type="button" class="ow-set-choice${S.quality === id ? ' ow-set-on' : ''}" data-quality="${id}" ${S.quality === id ? 'data-primary' : ''}><b>${esc(name)}</b><small>${esc(help)}</small></button>`).join('')}</div></section>`

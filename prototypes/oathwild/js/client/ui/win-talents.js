@@ -4,6 +4,7 @@
 //   app.openWindow('talents') → .win-talents  (.tal-card[data-talent], [data-act="take"][data-talent])
 import { openWin, esc } from './kit.js';
 import { tipAttrs } from './tip.js';
+import { termsHtml } from './terms.js';   // the card's linked words (report #176), outside the button so they can be tapped
 import { glyph } from './icons.js';
 import { talentDef, talentIds, talentPointsLeft, talentRefusal, rowLevel } from '../../rules/talents.js';
 import { attrTotals } from '../../rules/sheet.js';
@@ -37,8 +38,8 @@ function render(app) {
       const state = have >= max ? 'is-max' : have ? 'is-have' : why ? 'is-locked' : 'is-open';
       return `<div class="tal-card ${state}${d.cornerstone ? ' is-corner' : ''}" data-talent="${esc(id)}">
         <button type="button" class="tal-main" ${tipAttrs('talent', { id })}><b>${esc(d.name)}</b>${d.cornerstone ? '<small class="ow-gold">Cornerstone</small>' : ''}
-        <span class="cls-pips">${Array.from({ length: max }, (_, i) => `<i class="${i < have ? 'on' : ''}"></i>`).join('')}</span>
-        <span class="tal-text">${esc((m.lines || []).slice(0, 2).join(' '))}</span></button>
+        <span class="cls-pips">${Array.from({ length: max }, (_, i) => `<i class="${i < have ? 'on' : ''}"></i>`).join('')}</span></button>
+        <p class="tal-text">${termsHtml(esc((m.lines || []).slice(0, 2).join(' ')))}</p>
         ${have >= max ? '<span class="ow-good tal-state">Taken</span>' : why ? `<span class="tal-why">${esc(why)}</span>` : `<button type="button" class="ow-btn ow-primary ow-small" data-act="take" data-talent="${esc(id)}">${glyph('plus', 16)}${have ? `Rank ${fmt(have + 1)}` : 'Take'}</button>`}
       </div>`;
     }).join('')}</div></section>`;

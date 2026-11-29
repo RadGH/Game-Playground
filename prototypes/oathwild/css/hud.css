@@ -81,7 +81,7 @@ body[data-device="touch"] .hud-key:empty, .hud-key:empty { display: none; }
 .hud-xp span { position: absolute; left: 0; right: 0; top: -17px; text-align: center; font-size: 12px; font-weight: 700; color: var(--ink-dim); text-shadow: 0 1px 2px #000; opacity: 0; transition: opacity .2s; }
 .hud-bottom:hover .hud-xp span { opacity: 1; }
 .hud-slots { display: flex; gap: 6px; padding: 6px; background: rgba(26, 21, 15, .6); border: 1px solid rgba(107, 83, 50, .7); border-radius: 12px; pointer-events: auto; }
-.hud-slot { position: relative; width: 52px; height: 52px; padding: 0; border-radius: 9px; border: 1px solid var(--edge); background: #1a150f; cursor: pointer; overflow: hidden; display: grid; place-items: center; }
+.hud-slot { position: relative; width: 52px; height: 52px; padding: 0; border-radius: 9px; border: 1px solid var(--edge); background: #1a150f; cursor: pointer; overflow: hidden; display: grid; place-items: center; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .hud-slot svg, .hud-slot .ow-motif { width: 44px; height: 44px; display: block; }
 .hud-slot.empty { background: rgba(0, 0, 0, .3); border-style: dashed; }
 .hud-slot .hud-key { position: absolute; left: 2px; top: 2px; font-size: 12px; line-height: 15px; min-width: 15px; padding: 0 3px; }

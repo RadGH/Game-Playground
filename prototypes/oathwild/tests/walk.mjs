@@ -85,6 +85,11 @@ export default {
     win('classes', '.win-classes .cls-node', {}, async (page, ctx) => { await click(page, '.win-classes .cls-node', ctx); await page.waitForTimeout(400); }),
     win('talents', '.win-talents .tal-card'),
     win('spellbook', '.win-spellbook .sb-slot'),
+    // a long press on the action bar opens the book on that spell's whole card (report #174); the input taps a linked
+    // word in it (report #176): its own small card opens beside it
+    { name: 'spellbook-card', open: async page => { await esc(page); await page.evaluate(() => window.app.openWindow('spellbook', { spell: (window.app.me.char.bar || []).find(Boolean) })); await page.waitForSelector('.win-spellbook .sb-detail .tt'); await page.evaluate(() => { const v = document.getElementById('view'); if (v) v.style.visibility = 'hidden'; }); await page.waitForTimeout(500); },
+      input: async (page, ctx) => { await click(page, '.win-spellbook .sb-detail button.ow-term', ctx); await page.waitForSelector('.ow-termcard:not([hidden])'); await page.waitForTimeout(400); }, area: '.ow-win',
+      close: async (page, ctx) => { await page.evaluate(() => { const v = document.getElementById('view'); if (v) v.style.visibility = ''; }); await esc(page, ctx); } },
     win('quests', '.ow-q'),
     // the map (M): Places (every region / town / waypoint and how to get there; sort + filter) and This region (drawn)
     win('map', '.ow-map .ow-pl-list', {}, async (page, ctx) => { await click(page, '.ow-map [data-sort="name"]', ctx); await page.waitForTimeout(500); }),

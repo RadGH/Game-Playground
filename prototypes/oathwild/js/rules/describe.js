@@ -11,6 +11,11 @@
 //     compare: [{ label, now, then, diff, better }]   items: against what is worn (green/red)
 //     next:    { title, lines, needs } | null     the next rank
 //     needs:   [string]                           what is missing to take / use it (empty = fine)
+//     reqs:    [{ text, ok }]                     items: each requirement, short ("Requires [[prof:plate|Plate armour]] training")
+//
+// Text may carry linked words, [[id|Label]] (js/rules/terms.js): the client draws them as tappable words that open
+// their own small card (report #176), so a card names a rule instead of explaining it inline. Code that shows a line
+// outside the card renderer takes the marks out with plainTerms().
 //     ok:      bool }                             can it be taken / worn right now
 //
 //   describeSpell(rules, char, spellId, { rank, cls })
@@ -34,6 +39,7 @@ import { auraNumbers, iconOf, dispelKind, isBeneficial } from './auras.js';
 import { skillValue, xpToNext } from './skills-use.js';
 import { spellPowerRange, spellMultiplier, monsterDef } from './combat.js';
 import { finishCaster, casterKind, attackCard, riderLine, casterForms } from './casters.js';
+import { term } from './terms.js';
 
 export const ELEMENT_NAME = Object.freeze({ physical: 'Physical', fire: 'Fire', ice: 'Frost', lightning: 'Lightning', arcane: 'Arcane', shadow: 'Shadow', holy: 'Holy', nature: 'Nature', poison: 'Poison' });
 const KIND_TEXT = { bolt: 'Aimed bolt', ground: 'Placed on the ground', cone: 'In front of you', line: 'A line ahead', self: 'On yourself', beam: 'Held beam' };
@@ -43,7 +49,7 @@ const r0 = v => Math.round(v);
 const range2 = ([a, b]) => (r0(a) === r0(b) ? fmt(r0(a)) : fmtRange(a, b));
 const metres = v => `${fmt(v, { decimals: 1 })} m`;
 const pctN = v => fmtPctOf(v * 100);           // 0.25 -> "25%"
-const blank = (extra = {}) => ({ title: '', kind: '', icon: null, rank: null, rows: [], lines: [], auras: [], how: [], compare: [], next: null, needs: [], ok: true, ...extra });
+const blank = (extra = {}) => ({ title: '', kind: '', icon: null, rank: null, rows: [], lines: [], auras: [], how: [], compare: [], next: null, needs: [], reqs: [], ok: true, ...extra });
 
 /** Stat change text, the one vocabulary for passives, talents, backgrounds and shapes. */
 const STAT_TEXT = {
@@ -106,7 +112,9 @@ function statusSentence(rules, id, over = {}, { power = 0, bonusSeconds = 0, str
   if (id === 'stagger') parts.push('is stunned');
   const stacks = stackMax ? `, stacking up to ${fmt(stackMax)}` : '';
   const what = parts.length ? parts.join(', ') : 'is marked';
-  return { name, text: `${name}: ${what} for ${fmtSecs(secs)}${stacks}.` };
+  // "11 Fire damage over 4s" already says how long: no "… for 4s" after it (report #176: no repeats in cards)
+  const lasts = parts.some(p => p.endsWith(`over ${fmtSecs(secs)}`)) ? '' : ` for ${fmtSecs(secs)}`;
+  return { name, text: `${name}: ${what}${lasts}${stacks}.` };
 }
 
 // ---------------------------------------------------------------- spells
@@ -174,7 +182,7 @@ function spellLines(rules, char, sheet, row) {
   if (row.onHit?.heal) lines.push(`Each hit heals you for ${pctN(row.onHit.heal)} of maximum health (${fmtHp(sheet.maxHp * row.onHit.heal)}).`);
   if (row.onHit?.healAllies) lines.push(`Each hit heals you and allies within 12 m for ${pctN(row.onHit.healAllies)} of maximum health.`);
   if (row.barrier) lines.push(`Shields ${row.allies ? `you and allies within ${metres(row.allies)}` : 'you'} for ${pctN(row.barrier.share)} of maximum health (${fmtHp(sheet.maxHp * row.barrier.share)} for you) for ${fmtSecs(row.barrier.seconds || 10)}.`);
-  if (row.selfBuff) lines.push(`For ${fmtSecs((row.selfBuff.seconds || 6) + (row.bonusSeconds || 0))}: ${statusSentence(rules, 'x', { ...row.selfBuff, name: row.selfBuff.name }, {}).text.replace(/^[^:]+: /, '').replace(/ for [\d.]+s\.$/, '')}.`);
+  if (row.selfBuff) lines.push(`For ${fmtSecs((row.selfBuff.seconds || 6) + (row.bonusSeconds || 0))}: ${statusSentence(rules, 'x', { ...row.selfBuff, name: row.selfBuff.name }, {}).text.replace(/^[^:]+: /, '').replace(/( for [\d.]+s)?\.$/, '')}.`);
   for (const b of row.buffs || []) {
     const st = statusSentence(rules, b.id, b, { bonusSeconds: row.bonusSeconds || 0 });
     lines.push(`Gives ${row.allies ? `you and allies within ${metres(row.allies)}` : 'you'} ${st.text}`);
@@ -197,15 +205,15 @@ function spellLines(rules, char, sheet, row) {
     auras.push(st);
     lines.push(`Leaves ${st.name}${a.stackMax ? ` (stacks up to ${fmt(a.stackMax)})` : ''}.`);
   }
-  if (row.knock?.stagger) lines.push(`Stuns for ${fmtSecs(row.knock.stagger)} (less on bosses).`);
+  if (row.knock?.stagger) lines.push(`${term('status:stagger', 'Stuns')} for ${fmtSecs(row.knock.stagger)}.`);
   if (row.knock?.push) lines.push(`Knocks targets back ${metres(row.knock.push)}.`);
   if (row.pullIn?.metres) lines.push(`Pulls targets up to ${metres(row.pullIn.metres)} toward you.`);
   if (row.taunt) lines.push(`Enemies within ${metres(row.taunt.radius || 6)} attack you for ${fmtSecs(row.taunt.seconds || 3)}.`);
   if (row.onHit?.taunt) lines.push(`Each enemy hit attacks you for ${fmtSecs(row.onHit.taunt)}.`);
   if (row.ricochet) lines.push(`Jumps to ${fmt(row.ricochet.bounces)} more enemies within ${metres(row.ricochet.range || 8)}, each jump ${pctN(row.ricochet.keep || 0.8)} of the last.`);
   if (row.pierce) lines.push(`Passes through ${fmt(row.pierce)} enemies.`);
-  if (row.pen) lines.push(`Ignores ${pctN(Math.min(0.85, row.pen))} of the target's armour.`);
-  if (row.critBonus) lines.push(`${fmtSign(row.critBonus)}% critical chance with this spell.`);
+  if (row.pen) lines.push(`Ignores ${pctN(Math.min(0.85, row.pen))} of the target's ${term('armour', 'armour')}.`);
+  if (row.critBonus) lines.push(`${fmtSign(row.critBonus)}% ${term('crit', 'critical')} chance with this spell.`);
   if (row.execute) lines.push(`Deals ${pctN(row.execute.mult)} more damage to enemies below ${pctN(row.execute.below)} health.`);
   if (row.hpCost) lines.push(`Costs ${pctN(row.hpCost)} of your health (${fmtHp(sheet.maxHp * row.hpCost)}).`);
   if (row.revive) lines.push(`Brings a fallen ally within ${metres(row.range || 8)} back with ${pctN(row.revive.share)} of their health.`);
@@ -245,7 +253,7 @@ function spellRows(row, sheet) {
   rows.push({ label: 'Cost', value: row.mp ? `${fmt(row.mp)} mana` : 'No mana' });
   rows.push({ label: 'Cast', value: row.channel ? `Held, up to ${fmtSecs(row.channel.seconds)}` : row.delay ? `Lands after ${fmtSecs(row.delay)}` : 'Instant' });
   const cd = row.cooldown * (1 - (sheet.cooldownPct || 0) / 100);
-  rows.push({ label: 'Cooldown', value: cd ? fmtSecs(cd) : 'None' });
+  rows.push({ label: term('cooldown', 'Cooldown'), value: cd ? fmtSecs(cd) : 'None' });
   const kind = targetKind(row);
   rows.push({ label: 'Target', value: row.target === 'ally' ? 'An ally you aim at' : KIND_TEXT[kind] });
   if (row.range && kind !== 'self' && kind !== 'cone') rows.push({ label: 'Range', value: metres(row.range) });
@@ -267,7 +275,7 @@ export function describeSpell(rules, char, spellId, { rank = null, cls = null } 
   if (!row.cls) { row.cls = known?.cls || cls; row.classPower = row.cls ? classPower(rules, char, row.cls) : 1; }
   const body = spellLines(rules, char, sheet, row);
   const out = blank({
-    title: row.name, kind: `${ELEMENT_NAME[row.element] || 'Physical'} spell`, icon: `spell_${spellId}`,
+    title: row.name, kind: `${term('el:' + (ELEMENT_NAME[row.element] ? row.element : 'physical'), ELEMENT_NAME[row.element] || 'Physical')} spell`, icon: `spell_${spellId}`,
     rank: { now: r, max: row.maxRank }, rows: spellRows(row, sheet), ...body, ok: !!known,
   });
   if (r < row.maxRank) {
@@ -331,42 +339,44 @@ export function describeItem(rules, char, item, { slot = null } = {}) {
   const wear = canWear(rules, char, item, { slot: into });
   const rarity = item.setId ? 'set' : item.isUnique ? 'unique' : item.rarity || 'normal';
   const what = item.type === 'weapon' ? (SUBTYPE_NAME[item.subtype] || cap(item.subtype)) : item.type === 'accessory' ? cap(item.slot) : need?.label || cap(item.slot);
-  const out = blank({ title: item.name, kind: `${RARITY_NAME[rarity] || 'Common'} ${what}`, icon: `item_${item.baseKey}`, ok: wear.ok });
+  const out = blank({ title: item.name, kind: `${term('rarity:' + (RARITY_NAME[rarity] ? rarity : 'normal'), RARITY_NAME[rarity] || 'Common')} ${what}`, icon: `item_${item.baseKey}`, ok: wear.ok });
   if (item.type === 'weapon' || item.isShield || item.isMagicShield) { const h = ck === 'tome' ? 'One-hand (main hand: its own attack; off hand: Echo)' : handText(item); if (h) out.rows.push({ label: 'Held', value: h }); }
   if (item.dmg && item.weaponCategory === 'magic') {
     const k = rules.data.attributes.base.magicWeaponShare;
-    out.rows.push({ label: 'Spell power', value: `+${fmtRange(Math.round(item.dmg[0] * k), Math.round(item.dmg[1] * k))} (half its ${fmtRange(item.dmg[0], item.dmg[1])})` });
+    out.rows.push({ label: 'Spell power', value: `+${fmtRange(Math.round(item.dmg[0] * k), Math.round(item.dmg[1] * k))}` });
+    out.how.push(`Spell power: ${fmtPctOf(k * 100, 0)} of its ${fmtRange(item.dmg[0], item.dmg[1])}.`);
   } else if (item.dmg) out.rows.push({ label: 'Damage', value: fmtRange(item.dmg[0], item.dmg[1]) });
-  if (item.castElement) out.rows.push({ label: 'Element', value: ELEMENT_NAME[item.castElement] || cap(item.castElement) });
+  if (item.castElement) out.rows.push({ label: 'Element', value: ELEMENT_NAME[item.castElement] ? term('el:' + item.castElement, ELEMENT_NAME[item.castElement]) : cap(item.castElement) });
   if (item.armor) {
     const extra = (item.affixes || []).filter(a => a.stat === 'armor').reduce((s, a) => s + a.value, 0);
-    out.rows.push({ label: 'Armour', value: fmt(Math.round(item.armor + extra)) });
+    out.rows.push({ label: term('armour', 'Armour'), value: fmt(Math.round(item.armor + extra)) });
   }
   const blk = shieldBlock(rules, item);
   if (blk) {
     // the shield blocks by itself (no button; data/combat.json block): its own chance, and this hero's with it held
     const mine = sheetOf(rules, { ...char, gear: { ...char.gear, offhand: item } }).blockChance;
-    out.rows.push({ label: 'Block chance', value: `${fmtPctOf(blk.chance, 0)}${mine > blk.chance ? ` (${fmtPctOf(mine, 1)} for you)` : ''}` });
+    out.rows.push({ label: term('block', 'Block chance'), value: `${fmtPctOf(blk.chance, 0)}${mine > blk.chance ? ` (${fmtPctOf(mine, 1)} for you)` : ''}` });
     out.rows.push({ label: 'A block stops', value: `${fmtPctOf(blk.stops * 100, 0)} of the blow` });
-    out.lines.push('Blocks by itself: physical blows from the front can be blocked while it is in your off hand.');
   }
   out.rows.push({ label: 'Weight', value: `${fmt(itemWeight(rules, item), { decimals: 1 })} kg` });
   const du = durabilityOf(rules, item);
-  if (du != null) out.rows.push({ label: 'Durability', value: isBroken(rules, item) ? 'Broken — gives nothing until repaired' : `${fmt(du)} / ${fmt(rules.data.inventory.durability.max)}` });
-  if (item.ilvl) out.rows.push({ label: 'Item level', value: item.power ? `${fmt(item.ilvl)} (${item.power.tier})` : fmt(item.ilvl) });
+  if (du != null) out.rows.push({ label: term('durability', 'Durability'), value: isBroken(rules, item) ? 'Broken' : `${fmt(du)} / ${fmt(rules.data.inventory.durability.max)}` });
+  if (item.ilvl) out.rows.push({ label: term('ilvl', 'Item level'), value: item.power ? `${fmt(item.ilvl)} (${item.power.tier})` : fmt(item.ilvl) });
   // rarity's enhanced damage / armour (js/rules/gear-power.js — D2's "+% enhanced damage"), its own line on top
-  if (item.power?.enhanced) out.lines.push(`${fmtSign(Math.round(item.power.enhanced * 100))}% enhanced ${item.dmg ? (item.weaponCategory === 'magic' ? 'spell power' : 'damage') : 'armour'}`);
+  if (item.power?.enhanced) out.lines.push(`${fmtSign(Math.round(item.power.enhanced * 100))}% ${term('enhanced', `enhanced ${item.dmg ? (item.weaponCategory === 'magic' ? 'spell power' : 'damage') : 'armour'}`)}`);
   if (need) {
-    // every requirement on its own row with what you have (owner 2026-11-25: gear by attributes and training, hardly level)
+    // every requirement on one short line, red while you lack it (owner 2026-11-25: gear by attributes and training,
+    // hardly level; report #176: "requires [plate armor]" — no item name, the training's own card says where to get it)
     const have = attrTotals(rules, char);
-    if (need.prof) out.rows.push({ label: 'Training', value: `${need.label}${profSources(rules, char, { item, slot: into })[need.prof] ? ' (you have it)' : ' (you lack it)'}` });
-    if (need.attr) out.rows.push({ label: need.attr.name, value: `${fmt(need.attr.value)} or more (you have ${fmt(attrHave(need.attr, have))})` });
-    if (need.level > 1) out.rows.push({ label: 'Level', value: `${fmt(need.level)} or more (you are ${fmt(char.level || 1)})` });
+    if (need.prof) { const ok = !!profSources(rules, char, { item, slot: into })[need.prof]; out.reqs.push({ text: `Requires ${term('prof:' + need.prof, need.label)} training`, ok }); }
+    if (need.attr) { const n = attrHave(need.attr, have), ok = n >= need.attr.value; out.reqs.push({ text: `Requires ${fmt(need.attr.value)} ${need.attr.stats.map(k => term('attr:' + k, rules.data.attributes.names[k] || k)).join(' or ')}${ok ? '' : ` (you have ${fmt(n)})`}`, ok }); }
+    if (need.level > 1) { const ok = (char.level || 1) >= need.level; out.reqs.push({ text: `Requires level ${fmt(need.level)}${ok ? '' : ` (you are ${fmt(char.level || 1)})`}`, ok }); }
   }
   out.lines.push(...summedAffixLines(item).filter(l => !/^\+?[\d.]+ armou?r$/i.test(l)));
-  for (const a of item.affixes || []) if (a.stat === 'proficiency') out.lines.push(`Grants ${rules.data.proficiency.names[a.grants]} training while worn (${a.name}).`);
+  for (const a of item.affixes || []) if (a.stat === 'proficiency') out.lines.push(`Grants ${term('prof:' + a.grants, rules.data.proficiency.names[a.grants])} training while worn.`);
   if (ck && ck !== 'pole') casterLines(rules, char, item, ck, out);
-  if (!wear.ok) out.needs.push(wear.why);
+  // the requirement lines above say training / attribute / level; anything else (a two-hander in the off hand) here
+  if (!wear.ok && out.reqs.every(r => r.ok)) out.needs.push(...(wear.lines?.length ? wear.lines : [wear.why]));
   // compare against what is worn there
   const worn = char.gear?.[into];
   if (worn !== item) {
@@ -466,7 +476,7 @@ export function describeTalent(rules, char, id) {
   const per = def.grants?.mods || {};
   const shown = Math.max(1, have);
   out.lines.push(...modLines(rules, Object.fromEntries(Object.entries(per).map(([k, v]) => [k, v * shown]))));
-  for (const p of def.grants?.prof || []) out.lines.push(`Lets you wear or wield ${rules.data.proficiency.names[p].toLowerCase()}.`);
+  for (const p of def.grants?.prof || []) out.lines.push(`Lets you wear or wield ${term('prof:' + p, rules.data.proficiency.names[p].toLowerCase())}.`);
   if (have && have < (def.ranks || 1)) out.next = { title: `Rank ${have + 1}`, lines: modLines(rules, Object.fromEntries(Object.entries(per).map(([k, v]) => [k, v * (have + 1)]))), needs: null };
   if (why && have < (def.ranks || 1)) out.needs.push(why);
   return out;
@@ -518,7 +528,8 @@ export function describeNode(rules, char, cls, nodeId) {
     if (node.kind === 'passive') {
       out.lines.push(...modLines(rules, node.mods || {}));
     } else if (node.kind === 'prof') {
-      for (const g of node.grants || []) { const a = rules.data.proficiency.attrNeeds?.armour?.[g], AN = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' }; out.lines.push(`Lets you ${g === 'dualWield' ? 'hold' : rules.data.proficiency.armour?.[g] || g === 'shield' ? 'wear' : 'wield'} ${rules.data.proficiency.names[g].toLowerCase()}${a?.base ? ` (it still needs ${fmt(a.base)} ${[].concat(a.stat).map(k => AN[k] || k).join(' or ')} or more, a little more on better pieces)` : ''}.`); }
+      // what the training still asks for (its attribute) and where else it comes from live on the linked word's card
+      for (const g of node.grants || []) out.lines.push(`Lets you ${g === 'dualWield' ? 'hold' : rules.data.proficiency.armour?.[g] || g === 'shield' ? 'wear' : 'wield'} ${term('prof:' + g, rules.data.proficiency.names[g].toLowerCase())}.`);
     } else if (node.kind === 'mod') {
       const target = nodeOf(rules, cls, node.on);
       out.lines.push(`Changes ${nodeName(rules, target)}: ${changeLines(rules, node).join(', ')}.`);
@@ -563,7 +574,7 @@ export function describeClass(rules, char, cls, { flags = [] } = {}) {
   if (lvl) out.rows.push({ label: 'Points left', value: fmt(pointsLeft(rules, char, cls)) });
   if (def.requires && !lvl) {
     const gaps = requirementGaps(rules, char, def.requires, { flags, attrs: attrTotals(rules, char) });
-    out.how.push(`Opens with: ${describeRequires(rules, def.requires)}.`);
+    out.rows.push({ label: 'Opens with', value: describeRequires(rules, def.requires) });   // a requirement, not a sum: shown without advanced tooltips
     if (gaps.length) out.needs.push(`Still needs ${gaps.join(', ')}.`);
   }
   if (why && !out.needs.length) out.needs.push(why);

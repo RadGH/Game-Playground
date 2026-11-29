@@ -12,6 +12,7 @@ import { makeRng } from '../../js/rules/farhold.js';
 import { rollItem } from '../../js/rules/loot.js';
 import { describeItem } from '../../js/rules/describe.js';
 import { sheetOf } from '../../js/rules/sheet.js';
+import { plainTerms } from '../../js/rules/terms.js';   // card text carries linked words (report #176)
 
 const make = (base, rarity, ilvl, seed = 1, quality = 'medium') => rules.rpg.loot.generate(base, rarity, quality, { rng: makeRng(seed), ilvl, level: ilvl });
 const avg = it => (it.dmg[0] + it.dmg[1]) / 2;
@@ -68,8 +69,8 @@ test('the tier word is on the base name from item level 4, and the card shows ti
   assert.match(robe.name, new RegExp(rules.data.lootTables.power.tiers[2].words.cloth));
   const hero = buildCharacter(rules, PLANS.warrior.slice(0, 5), { seed: 3 });
   const card = describeItem(rules, hero, mid);
-  assert.ok(card.lines.some(l => /^\+\d+% enhanced damage$/.test(l)), card.lines.join(' | '));
-  assert.ok(card.rows.some(r => r.label === 'Item level' && /Tier 2/.test(r.value)));
+  assert.ok(card.lines.some(l => /^\+\d+% enhanced damage$/.test(plainTerms(l))), card.lines.join(' | '));
+  assert.ok(card.rows.some(r => plainTerms(r.label) === 'Item level' && /Tier 2/.test(r.value)));
   assert.ok(card.compare.some(c => c.label === 'Weapon damage' && c.better));
 });
 

@@ -31,6 +31,7 @@ export const RULES_DATA_FILES = {
   combat: '../../data/combat.json',
   casters: '../../data/casters.json',
   arena: '../../data/arena.json',
+  glossary: '../../data/glossary.json',   // linked words in cards (js/rules/terms.js, js/client/ui/terms.js)
 };
 
 /** URL of one data file, resolved against this module. */

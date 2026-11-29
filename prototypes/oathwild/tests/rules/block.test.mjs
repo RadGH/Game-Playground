@@ -12,6 +12,7 @@ import { describeItem } from '../../js/rules/describe.js';
 import { makeRng } from '../../js/rules/farhold.js';
 import { BTN } from '../../js/net/protocol.js';
 import { ACTIONS } from '../../js/client/input/bindings.js';
+import { plainTerms } from '../../js/rules/terms.js';   // card text carries linked words (report #176)
 
 const B = rules.data.combat.block;
 const item = (base, seed = 1) => rules.rpg.loot.generate(base, 'normal', 'low', { rng: makeRng(seed), ilvl: 5, level: 5 });
@@ -91,7 +92,7 @@ test('the shield card states its block; the sheet carries it to the world sim', 
   const sh = item('shield');
   const ch = withOff(null);
   const card = describeItem(rules, ch, sh);
-  const row = card.rows.find(r => r.label === 'Block chance');
+  const row = card.rows.find(r => plainTerms(r.label) === 'Block chance');
   assert.ok(row && row.value.startsWith(`${B.shields.shield.chance}%`), JSON.stringify(row));
   assert.ok(card.rows.some(r => r.label === 'A block stops' && r.value.includes(`${Math.round(B.shields.shield.stops * 100)}%`)));
   const world = createWorld(rules, { seed: 3 });

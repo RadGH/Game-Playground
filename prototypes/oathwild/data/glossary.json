@@ -1,0 +1,60 @@
+{
+  "_doc": "Linked words in cards (owner report #176, 2026-11-28): card text marks a word as [[id|Label]] (js/rules/terms.js term()) and a tap / hover / A opens a small card for it (js/client/ui/terms.js). This file holds the words' own text; the client adds the live parts (what training you have and where to get it, an attribute's numbers for you, a rarity's enhanced range from loot-tables.json). Ids: prof:<training> uses `training`, el:<element> uses `elements`, rarity:<r> uses `rarity`, status:<id> uses `statuses`, every other id is a key of `terms`. Plain player words, no item names.",
+  "terms": {
+    "block": { "title": "Blocking", "kind": "Shields", "lines": ["A shield in your off hand blocks by itself: no button. Each physical blow from in front of you has the shield's block chance to be blocked.", "A block stops part of the blow (the shield's 'A block stops' share) plus any flat block power from your gear.", "Spells and blows from behind are never blocked."] },
+    "durability": { "title": "Durability", "kind": "Gear", "lines": ["Every weapon and armour piece starts at 100.", "Each time you fall and come back at a shrine, every worn piece loses 10.", "At 0 a piece is broken: it stays on you but gives nothing until a smith repairs it."] },
+    "ilvl": { "title": "Item level", "kind": "Gear", "lines": ["How strong the piece was made. Higher item levels have bigger damage and armour, and better tiers (Tier 2 at item level 4, Tier 3 at 7, Tier 4 at 10).", "Things you wear ask for a little more of their attribute as the item level grows (1 more for every 4 levels)."] },
+    "enhanced": { "title": "Enhanced", "kind": "Gear", "lines": ["Magic and better items roll extra damage (weapons), spell power (magic weapons) or armour on top of their item level.", "The rarer the item, the bigger the roll: the rarity's card shows its range."] },
+    "armour": { "title": "Armour", "kind": "Defence", "lines": ["Lowers the physical damage you take: weapon blows, arrows, bites and claws.", "It does not help against fire, frost, lightning, arcane, shadow, holy, nature or poison: magic resistance does."] },
+    "magicResist": { "title": "Magic resistance", "kind": "Defence", "lines": ["Lowers the damage you take from every element except physical.", "Wisdom and some gear give it."] },
+    "crit": { "title": "Critical hits", "kind": "Combat", "lines": ["Every hit has a chance to be critical and deal extra damage.", "Dexterity, talents and some gear raise the chance; your character sheet shows yours."] },
+    "dodge": { "title": "Dodge", "kind": "Defence", "lines": ["A chance to take no damage at all from a blow.", "Dexterity, talents and some gear raise it. Rolling out of the way (your dodge button) is separate."] },
+    "cooldown": { "title": "Cooldown", "kind": "Spells", "lines": ["How long before the spell can be cast again.", "Spells with long cooldowns hit harder for it."] },
+    "training": { "title": "Training", "kind": "Gear", "lines": ["Each kind of armour and each kind of weapon is its own training. Without it you cannot wear or wield that kind.", "Training comes from class trees, talents, and some enchanted items (while worn)."] },
+    "twohand": { "title": "Two-handed", "kind": "Weapons", "lines": ["Needs both hands: nothing can go in your off hand while you hold it."] }
+  },
+  "training": {
+    "cloth": "Robes and soft caps: no armour to speak of, no weight to slow you. Everyone can wear cloth.",
+    "leather": "Light armour for hunters and rogues: a little protection, almost no weight.",
+    "mail": "Rings of steel: solid protection, heavier. Asks for Strength or Constitution.",
+    "plate": "The heaviest armour: the most protection on every piece, and the most weight. Asks for Strength.",
+    "shield": "Carry a shield in the off hand. It blocks blows from the front by itself.",
+    "dagger": "Short blades: quick strikes, good for Dexterity fighters and casters.",
+    "sword": "One-handed swords: balanced, for Strength or Dexterity.",
+    "axe": "One-handed axes: heavy blows, for Strength.",
+    "mace": "Maces and hammers: crushing blows, for Strength or Wisdom.",
+    "spear": "Spears and javelins: reach and thrusts.",
+    "staff": "Staves: a caster's two-handed weapon.",
+    "twohand": "Greatswords, greataxes and polearms: the biggest blows, both hands, lots of Strength.",
+    "bow": "Bows: aimed shots from afar, for Dexterity.",
+    "crossbow": "Crossbows: slower, heavier bolts.",
+    "wand": "Wands: a caster's quick bolts.",
+    "scepter": "Sceptres: holy and nature casters' weapon.",
+    "orb": "Orbs and wards: held in the off hand, they add to your spells.",
+    "tome": "Tomes: a spellbook held as a weapon.",
+    "dualWield": "Hold a one-handed weapon in each hand."
+  },
+  "elements": {
+    "physical": "Weapon blows, arrows, bites. Armour lowers it.",
+    "fire": "Burns. Magic resistance lowers it.",
+    "ice": "Frost: often slows or freezes. Magic resistance lowers it.",
+    "lightning": "Strikes fast and jumps between foes. Magic resistance lowers it.",
+    "arcane": "Raw magic. Magic resistance lowers it.",
+    "shadow": "Dark magic that drains and curses. Magic resistance lowers it.",
+    "holy": "Light: hurts the undead, heals allies. Magic resistance lowers it.",
+    "nature": "Thorns, roots and storms of leaves. Magic resistance lowers it.",
+    "poison": "Works over time. Magic resistance lowers it; poison cures remove it."
+  },
+  "rarity": {
+    "normal": "Plain gear: just its base damage or armour.",
+    "magic": "One or two enchantments, and an enhanced roll.",
+    "rare": "Three or four enchantments and a bigger enhanced roll.",
+    "legendary": "Many strong enchantments and a big enhanced roll.",
+    "unique": "One of a kind, with its own fixed powers.",
+    "set": "Part of a set: wearing more pieces of it gives extra powers."
+  },
+  "statuses": {
+    "stagger": { "title": "Stun", "lines": ["A stunned foe cannot move, attack or cast until it wears off.", "Bosses shake it off faster."] },
+    "knockdown": { "title": "Knocked down", "lines": ["Thrown to the ground: cannot act until back up."] }
+  }
+}

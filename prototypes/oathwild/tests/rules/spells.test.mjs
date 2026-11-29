@@ -11,6 +11,7 @@ import { classIds, classDef } from '../../js/rules/classes.js';
 import { describeSpell, describeItem, describeNode, describeTalent, describeClass, describeSkill, describeAura, modLine } from '../../js/rules/describe.js';
 import { hasLongDecimal, makeRng } from '../../js/rules/farhold.js';
 import { applyAura } from '../../js/rules/auras.js';
+import { plainTerms } from '../../js/rules/terms.js';   // card text carries linked words (report #176)
 
 test('every spell has 1-3 ranks and each rank is strictly stronger than the one before', () => {
   const bad = [];
@@ -69,7 +70,7 @@ test('describeSpell: every spell, at every rank, prints live numbers and no junk
     if (row.mult) assert.match(o.lines.join(' '), /[Dd]eal(s|ing) \d[\d,]*(–\d[\d,]*)? \w+ damage/, `${id}: damage line with numbers`);
     if (row.mult) assert.ok(o.how.length, `${id}: how it is worked out`);
     if (r < maxRankOf(rules, id)) assert.ok(o.next?.lines.length, `${id}: next rank preview`);
-    assert.ok(o.rows.some(x => x.label === 'Cooldown'));
+    assert.ok(o.rows.some(x => plainTerms(x.label) === 'Cooldown'));
   }
 });
 

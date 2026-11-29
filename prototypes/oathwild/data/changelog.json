@@ -1,6 +1,18 @@
 {
  "entries": [
   {
+   "id": "2026-11-29-loot2",
+   "date": "2026-11-29",
+   "title": "Loot worth chasing",
+   "items": [
+    "Weapons roll real damage now: \"+35% enhanced damage\", \"Adds 3–7 fire damage\" (or frost that chills, lightning that swings wide, poison that eats over 3 seconds), attack speed, cast speed for wands and staves, armour piercing, crushing blows that take a fifth of a monster's health, open wounds that bleed, health and mana on every hit, knockback, slowing hits, and +1 rank to one class's spells. Rare and legendary weapons roll more of these, and bigger, and they grow with the item's level.",
+    "Weapon kinds feel different: daggers attack faster and crit more, maces can stun, axes make things bleed, spears reach further, swords crit harder, two-handers knock foes back, crossbows pierce armour and staves add spell damage. The card says what each one does.",
+    "18 unique items and 3 sets to find, with powers that change how you fight: a wand that splits Fireball into three, a greatsword whose Whirlwind and Charge leave burning ground, a hammer whose every 5th hit leaps as lightning, a crown that makes kills explode, a tome that sometimes casts your spell twice, and more. Elites, bosses and boss chests can drop them.",
+    "Every effect printed on an item now works in a fight. Health on a kill (\"of the Glutton\"), thorns, damage against the undead, bonus damage on low-health foes, mana on attack, bleed on a crit, faster cooldowns, \"of Haste\" attack speed and the rest used to do nothing. Two that could never work here (damage to fiends, fewer levels to wear) no longer appear, and old items no longer show them.",
+    "When you compare an item, the first line is now how much it changes your weapon damage per second, worked out from a short fight against a monster of your level, so you can see at a glance whether it is an upgrade."
+   ]
+  },
+  {
    "id": "2026-11-29-trees",
    "date": "2026-11-29",
    "title": "Every tree its own bark",

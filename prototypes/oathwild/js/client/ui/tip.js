@@ -40,7 +40,7 @@ export function tipCard(m, { hint = '', extraLines = [], live = true } = {}) {
   if (lines.length) h += `<div class="tt-lines">${lines.map(l => `<p>${t(l)}</p>`).join('')}</div>`;
   for (const a of m.auras || []) h += `<div class="tt-aura"><b>${t(a.name)}</b>: ${t(String(a.text || '').startsWith(`${a.name}: `) ? a.text.slice(a.name.length + 2) : a.text)}</div>`;   // the name once
   if (m.compare?.length) {
-    h += `<div class="tt-cmp"><div class="tt-cmp-head">If you wear it instead</div>${m.compare.map(c => `<div class="${c.better ? 'up' : 'down'}">${esc(c.label)}: ${esc(c.now)} → ${esc(c.then)} (${esc(c.diff)})</div>`).join('')}</div>`;
+    h += `<div class="tt-cmp"><div class="tt-cmp-head">If you wear it instead</div>${m.compare.map(c => `<div class="${c.better ? 'up' : 'down'}${c.lead ? ' lead' : ''}">${esc(c.label)}: ${esc(c.now)} → ${esc(c.then)} (${esc(c.diff)})</div>`).join('')}</div>`;
   }
   if (m.next) h += `<div class="tt-next"><b>${esc(m.next.title)}</b>${m.next.needs ? ` <span class="ow-dim">(${t(m.next.needs)})</span>` : ''}${(m.next.lines || []).map(l => `<p>${t(l)}</p>`).join('')}</div>`;
   if (m.how?.length && advanced()) h += `<div class="tt-how"><b>How it's worked out</b>${m.how.map(l => `<p>${t(l)}</p>`).join('')}</div>`;

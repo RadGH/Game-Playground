@@ -26,6 +26,10 @@ function allNames() {
   for (const [id, s] of Object.entries(d.skillsUse.skills)) { out.push([`skill ${id}`, s.name]); for (const p of Object.values(s.perks)) out.push([`perk of ${id}`, p.name]); }
   for (const r of Object.values(d.regions.regions)) { out.push(['region', r.name]); for (const g of ['camps', 'chests', 'shrines']) for (const x of Object.values(r[g])) out.push([g, x.name]); }
   for (const a of d.proficiency.affixes) out.push(['affix', a.name]);
+  // Oathwild's own affixes (every name a roll can take) and the uniques, set pieces and sets (D6 / D7)
+  for (const r of d.affixes.rows) for (const [, n] of r.names) out.push([`affix ${r.id}`, n.replace('{class}', 'Warrior')]);
+  for (const [id, u] of Object.entries({ ...d.uniques.uniques, ...d.uniques.setItems })) out.push([`unique ${id}`, u.name]);
+  for (const [id, st] of Object.entries(d.uniques.sets)) out.push([`set ${id}`, st.name]);
   out.push(['mount', d.inventory.mount.name]);
   for (const s of Object.values(d.auras.statuses)) if (s.name) out.push(['status', s.name]);
   return out;

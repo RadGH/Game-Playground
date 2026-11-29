@@ -14,7 +14,8 @@ import {
   createWorld, addPlayer, removePlayer, refreshPlayer, step as simStep, respawnPlayer, die, castRefusal, spellPowerRange, spawnMonster, walkSpeedOf, knockUnit,
 } from '../js/rules/combat.js';
 import { createWorldState, fromJSON, toJSON, flagsFor, discoverShrine, setHomeShrine, homeShrine, clearCamp, campsToRespawn, note } from '../js/rules/world-state.js';
-import { openFor, takeItem, takeGold, takeAll, chestOpenFor, chestDef, isEmptyFor, createContainer, shareBest, chestPeek, stackInto } from '../js/rules/loot.js';
+import { openFor, takeItem, takeGold, takeAll, chestOpenFor, chestDef, isEmptyFor, createContainer, shareBest, chestPeek, stackInto, rollItem } from '../js/rules/loot.js';
+import { makeUnique } from '../js/rules/uniques.js';
 import { levelUp, pendingLevels, respec, respecPrice, addXp, xpToReach } from '../js/rules/levels.js';
 import { buyNode, choosePath, classDef, addToBar, spellSources, cleanNodes } from '../js/rules/classes.js';
 import { takeTalent } from '../js/rules/talents.js';
@@ -214,6 +215,11 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         const it = rules.rpg.loot.generate(bases[i % bases.length], 'magic', 'medium', { rng: makeRng(hashStr(`${c.id}:dev:${i}:${world.t}`)), ilvl: c.level || 1, level: c.level || 1 });
         if (it) { it.id = `i${Math.floor(rng() * 1e9).toString(36)}`; c.bag.push(it); }
       }
+      // `loot`: that many real weapon drops (rare or better, Oathwild's own affixes); `uniques`: those unique / set ids
+      // (screenshots of the item cards: tests/ui/loot-cards.mjs)
+      const lr = makeRng(hashStr(`${c.id}:devloot:${world.t}`));
+      for (let i = 0; i < Math.min(8, msg.loot | 0); i++) { const it = rollItem(rules, { kinds: { weapon: 1 }, minRarity: i % 2 ? 'legendary' : 'rare', rarityBoost: 1e-6 }, c.level || 1, lr); if (it) c.bag.push(it); }
+      for (const id of (Array.isArray(msg.uniques) ? msg.uniques : []).slice(0, 8)) { const it = makeUnique(rules, String(id), { rng: lr }); if (it) c.bag.push(it); }
       changed(P);
       return;
     }

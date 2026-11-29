@@ -3506,6 +3506,14 @@
      "level": 1
     },
     {
+     "id": "prof_scepter",
+     "kind": "prof",
+     "grants": [
+      "scepter"
+     ],
+     "level": 1
+    },
+    {
      "id": "prof_twohand",
      "kind": "prof",
      "grants": [
@@ -3569,6 +3577,18 @@
      },
      "needs": [
       "prof_mace"
+     ]
+    },
+    {
+     "id": "mastery_scepter",
+     "kind": "passive",
+     "name": "Sceptre Mastery",
+     "level": 3,
+     "mods": {
+      "scepterPct": 25
+     },
+     "needs": [
+      "prof_scepter"
      ]
     },
     {

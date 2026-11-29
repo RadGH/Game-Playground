@@ -6,7 +6,8 @@ import { el } from '../../shared/ui.js';
 import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { loadHouseKit } from './build.js';
-import { describeHouse, describeFence, describeProp, houseFromKnobs, familyCells, rng } from './describe.js';
+import { describeHouse, describeFence, describeProp, houseFromKnobs, familyCells, rng, propKinds } from './describe.js';
+import { createHouseKit } from './housekit.js';
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -14,15 +15,22 @@ const DECO_NAMES = {
   windowBox: 'Window boxes', shutters: 'Painted shutters', corners: 'Corner beams', floorBeams: 'Floor beams', gableBraces: 'Gable beams',
   ivy: 'Ivy', doorLantern: 'Door lantern', rainBarrel: 'Rain barrel', woodpile: 'Woodpile', dormer: 'Dormers', balcony: 'Balcony',
   porch: 'Porch', canopy: 'Door canopy', finials: 'Finials', chimneyPots: 'Chimney pots', doorFrame: 'Door frame',
+  bargeboards: 'Bargeboards', hipRoof: 'Hipped roof', gablet: 'Gablet', vane: 'Weather vane', doorPots: 'Door pots', lintels: 'Stone lintels',
+  nets: 'Fishing net', oars: 'Oars',
 };
+const PROP_NAMES = { lobsterpots: 'Lobster pots', netrack: 'Net rack', fishrack: 'Fish rack', signpost: 'Signpost', 'stall-green': 'Green stall', rope: 'Rope coil' };
+const MODES = ['one', 'gallery', 'street', 'village', 'bridge', 'pieces'];
 const KIND_NAMES = { house: 'House', inn: 'Inn', tower: 'Watch tower', smithy: 'Smithy', chapel: 'Chapel' };
 
 const state = {
-  mode: ['one', 'gallery', 'street', 'pieces'].includes(Q.get('mode')) ? Q.get('mode') : 'one',
+  mode: MODES.includes(Q.get('mode')) ? Q.get('mode') : 'one',
   kind: 'house', style: 'timber', wc: 3, dc: 2, storeys: 2, roofKind: 'clay', plaster: 0, slope: 0.15, seed: 4127,
   trade: '', jetty: true, chimney: true, quality: ['low', 'medium', 'high'].includes(Q.get('quality')) ? Q.get('quality') : 'medium',
   game: Q.get('house') || '', force: {}, mseed: 1,
+  hculture: '', culture: Q.get('culture') || 'timber-village', vseed: +(Q.get('seed') || 1),
+  bkind: Q.get('kind') === 'wood' ? 'wood' : 'stone', blen: 18, bwid: Q.get('kind') === 'wood' ? 3.2 : 4.2, bhump: Q.get('kind') === 'wood' ? 0.4 : 1, bspans: 2, brails: true,
 };
+let hk = null;                                         // the public entry point (createHouseKit) for Village + Bridge
 
 // ---------------------------------------------------------------- three.js stage
 const stage = $('stage');
@@ -114,7 +122,7 @@ function frame(radius, centre = new THREE.Vector3(), keep = false) {
 function knobHouse() {
   return houseFromKnobs({ kind: state.kind === 'house' ? undefined : state.kind, style: state.style, wc: state.wc, dc: state.dc, storeys: state.storeys,
     roofKind: state.kind === 'house' ? state.roofKind : undefined, plaster: state.plaster, slope: state.slope, seed: state.seed,
-    trade: state.trade || undefined, jetty: state.jetty, chimney: state.chimney }, kit.S);
+    trade: state.trade || undefined, jetty: state.jetty, chimney: state.chimney, culture: state.hculture || undefined }, kit.S);
 }
 
 let lastLook = null;
@@ -152,28 +160,32 @@ function galleryHouse(style, seed, at) {
     seed: seed * 7919 + style.length, shop: r() < 0.4, jetty: r() < 0.5, chimney: r() < 0.85, at, slope: 0 }, kit.S);
 }
 function buildGallery() {
-  const styles = Object.keys(kit.S.styles), sink = kit.sink(), gap = 15;
-  styles.forEach((style, row) => {
+  // styles in two columns (three seeds each), the landmarks in a row of their own underneath
+  const styles = Object.keys(kit.S.styles), sink = kit.sink(), gap = 15, colW = 3 * gap + 14;
+  styles.forEach((style, si) => {
+    const row = Math.floor(si / 2), x0 = (si % 2) * colW;
     for (let i = 0; i < 3; i++) {
-      const seed = state.mseed + i, at = [i * gap, row * gap];
+      const seed = state.mseed + i, at = [x0 + i * gap, row * gap];
       const h = galleryHouse(style, seed, at);
       houseInto(sink, h, { streetY: -0.12, yard: { d: 5, y: 0 } });
       label(`seed ${seed}`, new THREE.Vector3(at[0], h.storeys * 3 + 5.2, at[1]));
     }
-    label(kit.S.styles[style].label, new THREE.Vector3(2 * gap + 10, 2, row * gap), 'row');
+    label(kit.S.styles[style].label, new THREE.Vector3(x0 + gap, 0.3, row * gap - 6.2), 'row');   // in front of its three houses
   });
-  // the landmarks get a row of their own
-  const lrow = styles.length;
+  const lrow = Math.ceil(styles.length / 2);
   Object.keys(kit.S.landmarks).filter(k => !k.startsWith('_')).forEach((k, i) => {
-    const at = [i * gap * 1.2 - 4, lrow * gap + 4];
+    const at = [i * gap * 1.5 + 4, lrow * gap + 5];
     const h = houseFromKnobs({ kind: k, seed: state.mseed * 31 + i, at, slope: 0 }, kit.S);
     houseInto(sink, h, { streetY: -0.12, yard: { d: 5, y: 0 } });
     label(kit.S.landmarks[k].label, new THREE.Vector3(at[0], h.storeys * 3 + 6, at[1]));
   });
-  label('Landmarks', new THREE.Vector3(2 * gap + 14, 2, lrow * gap + 4), 'row');
+  label('Landmarks', new THREE.Vector3(gap * 2, 0.3, lrow * gap - 2.5), 'row');
   content.add(meshOf(sink));
-  content.add(groundMesh(-16, -10, 3 * gap + 6, (lrow + 1) * gap + 6, () => -0.03, 4));
-  frame(48, new THREE.Vector3(gap, 0, lrow * gap / 2));
+  content.add(groundMesh(-18, -12, 2 * colW + 4, (lrow + 1) * gap + 10, () => -0.03, 4));
+  const cx = colW - 6, cz = lrow * gap / 2 + 4;
+  frame(70, new THREE.Vector3(cx, 0, cz), true);
+  controls.target.set(cx, 0, cz + 4); camera.position.set(cx - 10, 78, cz - 88); controls.update();
+  phoneBack();
 }
 
 /** A short street on a slope, the way a town strings houses: terraces with alleys, yards and fences behind, lamps. */
@@ -225,6 +237,59 @@ function buildStreet() {
   camera.position.set(-30, 18, -26); controls.update();
 }
 
+// ---------------------------------------------------------------- Village + Bridge: built through the PUBLIC entry point
+const waterMat = new THREE.MeshLambertMaterial({ color: '#5f8fa8', transparent: true, opacity: 0.82 });
+function water(x0, z0, x1, z1, y) {
+  const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, y, (z0 + z1) / 2);
+  const m = new THREE.Mesh(g, waterMat); m.receiveShadow = true; return m;
+}
+const r2 = v => Math.round(v * 100) / 100;
+/** a phone-shaped view (about square) sees less across than a desktop one: step the camera back from its target */
+function phoneBack() { if (stage.clientWidth / Math.max(1, stage.clientHeight) < 1.3) { camera.position.sub(controls.target).multiplyScalar(1.6).add(controls.target); controls.update(); } }
+let lastDesc = null;
+function showDesc(desc, note) { lastDesc = desc; $('desc-json').textContent = JSON.stringify(desc, null, 1).replace(/\[\s+([-\d.]+),\s+([-\d.]+)\s+\]/g, '[$1, $2]') + (note ? '\n\n// ' + note : ''); $('desc-done').textContent = ''; }
+function statRows(box, rows) { box.replaceChildren(...rows.flatMap(([a, b]) => [el('dt', { text: a }), el('dd', { text: b })])); }
+function addBuilt(res) { content.add(res.group); built.houses += res.stats.houses; built.parts += res.stats.parts; built.tris += res.stats.triangles; }
+
+/** A village street: one description + a seed → houses, yards, props, lamps, the lane and a bridge over the brook. */
+function buildVillage() {
+  const brook = x => 2.6 * Math.exp(-(((x - 43) / 3.2) ** 2));
+  const g = (x, z) => x * 0.035 + Math.max(0, Math.abs(z) - 3) * 0.09 - brook(x);
+  const wood = ['timber-village', 'fishing-hamlet'].includes(state.culture);
+  const desc = {
+    seed: state.vseed, culture: state.culture, quality: state.quality,
+    streets: [{ from: [-34, 0], to: [35.6, 0], width: 5 }],
+    bridges: [{ a: [35.6, 0], b: [50.4, 0], ya: r2(g(35.6, 0) + 0.05), yb: r2(g(50.4, 0) + 0.05), base: r2(g(43, 0) - 0.3), kind: wood ? 'wood' : 'stone', width: wood ? 3.2 : 4.2, spans: 1 }],
+  };
+  const res = hk.build(desc, { groundAt: g });
+  addBuilt(res);
+  content.add(groundMesh(-44, -26, 60, 26, (x, z) => g(x, z) - 0.05, 1.5));
+  content.add(water(36, -26, 50, 26, g(43, 0) + 0.9));
+  const c = kit.S.cultures[state.culture];
+  showDesc(desc, 'groundAt: the page\'s hill and brook — pass your own terrain height function');
+  statRows($('vstats'), [['Culture', c.label], ['Houses', fmt(res.stats.houses)], ['Collision boxes', fmt(res.stats.boxes)], ['Meshes (draw calls)', fmt(res.stats.drawCalls)], ['Triangles', fmt(res.stats.triangles)]]);
+  frame(48, new THREE.Vector3(8, 2, 0), true);
+  controls.target.set(8, 1, 2); camera.position.set(-6, 40, -58); controls.update();
+  phoneBack();
+}
+
+/** One bridge over a river channel. */
+function buildBridge() {
+  // a river with a flat bed and steep banks the last 2.5 m before each end
+  const half = state.blen / 2, depth = 3, bank = Math.min(2.5, half * 0.4);
+  const g = (x) => { const t = (half - 0.3 - Math.abs(x)) / bank; return t <= 0 ? 0 : t >= 1 ? -depth : -depth * (1 - Math.cos(t * Math.PI)) / 2; };
+  const desc = { seed: 1, bridges: [{ a: [-half, 0], b: [half, 0], y: 0.05, kind: state.bkind, width: state.bwid, arch: state.bhump, base: -depth - 0.1, rails: state.brails, ...(state.bkind === 'stone' ? { spans: state.bspans } : {}) }] };
+  const res = hk.build(desc, { groundAt: (x) => g(x) });
+  addBuilt(res);
+  content.add(groundMesh(-half - 14, -14, half + 14, 14, (x) => g(x) - 0.05, 0.75));
+  content.add(water(-half + 0.3, -14, half - 0.3, 14, -depth + 0.75));
+  showDesc(desc);
+  statRows($('bstats'), [['Deck length', fmt(res.bridges[0].length) + ' m'], ['Collision boxes', fmt(res.stats.boxes)], ['Parts', fmt(res.stats.parts)], ['Triangles', fmt(res.stats.triangles)]]);
+  frame(Math.max(12, half + 6), new THREE.Vector3(0, -1, 0), true);
+  controls.target.set(0, -1, 0); camera.position.set(-half * 0.7, 3, -half - 9); controls.update();
+  phoneBack();
+}
+
 /** Every piece the kit has, one by one, labelled (laid out on shelves, each piece as wide as it needs). */
 function buildPieces() {
   const S = kit.S, rowW = 64;
@@ -257,13 +322,17 @@ function buildPieces() {
     }
   }
   // every decoration and part of a house, grouped by what it is (from a few houses with everything switched on)
-  const all = Object.fromEntries(Object.keys(DECO_NAMES).map(k => [k, true]));
+  const all = Object.fromEntries(Object.keys(DECO_NAMES).map(k => [k, k !== 'hipRoof']));
   const groups = new Map();
   const take = (h, ctx) => { for (const p of describeHouse(h, S, { quality: state.quality, force: all, ...ctx }).parts) { if (!groups.has(p.tag)) groups.set(p.tag, []); const g = groups.get(p.tag); if (g.src === undefined) g.src = h.id; if (g.src === h.id) g.push(p); } };
   const base = { slope: 0.25, wc: 3, dc: 3, storeys: 3, jetty: true, chimney: true };
   take(houseFromKnobs({ ...base, id: 't', style: 'timber', seed: 11, trade: 'baker' }, S), { streetY: -1.2, yard: { d: 5, y: -0.5 } });
   take(houseFromKnobs({ ...base, id: 's', style: 'stone', seed: 12, roofKind: 'slate' }, S), { streetY: -1.2, yard: { d: 5, y: -0.5 } });
   take(houseFromKnobs({ ...base, id: 'th', style: 'plaster', seed: 13, roofKind: 'thatch', jetty: false }, S), { streetY: -1.2, yard: { d: 5, y: -0.5 } });
+  take(houseFromKnobs({ ...base, id: 'f', style: 'fisher', seed: 14, slope: 0, jetty: false, storeys: 2 }, S), { streetY: -0.12, yard: { d: 5, y: 0 } });
+  take(houseFromKnobs({ ...base, id: 'st', style: 'stonetimber', seed: 15, slope: 0 }, S), { streetY: -0.12, yard: { d: 5, y: 0 } });
+  for (const [k, v] of Object.entries({ ...all, hipRoof: true })) all[k] = v;
+  take(houseFromKnobs({ ...base, id: 'hip', style: 'stone', seed: 16, roofKind: 'slate', slope: 0 }, S), { streetY: -0.12, yard: { d: 5, y: 0 } });
   for (const k of Object.keys(S.landmarks)) if (!k.startsWith('_')) take(houseFromKnobs({ id: k, kind: k, seed: 5 }, S), { streetY: -0.12, yard: { d: 5, y: 0 } });
   for (const [tag, parts] of groups) {
     if (['front wall', 'wall'].includes(tag)) continue;               // (shown piece by piece above)
@@ -271,8 +340,8 @@ function buildPieces() {
     put(parts, tag.replace(/^./, c => c.toUpperCase()));
   }
   // yard and street props
-  for (const kind of ['lantern', 'stall', 'fountain', 'bench', 'cart', 'barrel', 'crate', 'sacks', 'workbench', 'bucket', 'tools', 'garden', 'washing', 'coop', 'woodpile'])
-    put(describeProp({ kind, at: [0, 0], facing: 0, y: 0 }, S), kind.replace(/^./, c => c.toUpperCase()));
+  for (const kind of propKinds(S))
+    put(describeProp({ kind, at: [0, 0], facing: 0, y: 0 }, S), PROP_NAMES[kind] || kind.replace(/^./, c => c.toUpperCase()));
   for (const kind of ['wood', 'hedge', 'stone']) put(describeFence({ a: [0, -2.6], b: [0, 2.6], kind }, S, { groundAt: () => 0 }), { wood: 'Fence', hedge: 'Hedge', stone: 'Low stone wall' }[kind]);
   const D = cz + rowD;
   content.add(groundMesh(-3, -3, maxX + 3, D + 3, () => -0.02, 4));
@@ -287,8 +356,9 @@ function showLook(L, h) {
   const bits = [`<b>${style.label}</b>, ${h.cells[0]} × ${h.cells[1]} cells, ${h.storeys} ${h.storeys === 1 ? 'storey' : 'storeys'}`, `${roof.label} roof`];
   if (L.kind) bits.unshift(`<b>${KIND_NAMES[L.kind]}</b>`);
   if (L.trade) bits.push(`sign: ${S.trades[L.trade].label}`);
+  if (L.culture) bits.push(`${S.cultures[L.culture].label} colours`);
   $('summary').innerHTML = bits.join(' · ');
-  $('deco').replaceChildren(...Object.keys(DECO_NAMES).map(k => {
+  $('deco').replaceChildren(...Object.keys(DECO_NAMES).filter(k => k in L.deco).map(k => {
     const b = el('button', { type: 'button', class: 'hk-chip' + (L.deco[k] ? ' on' : ''), 'aria-pressed': String(!!L.deco[k]), text: DECO_NAMES[k] });
     b.addEventListener('click', () => { state.force[k] = !L.deco[k]; rebuild(true); });
     return b;
@@ -329,6 +399,21 @@ function syncPanel() {
   $('game-house').value = state.game;
   for (const b of $('quality').children) b.setAttribute('aria-checked', String(b.dataset.v === state.quality));
   $('mseed').textContent = `${state.mseed}–${state.mseed + 2}`;
+  const cultures = Object.entries(S.cultures).filter(([k]) => !k.startsWith('_'));
+  chips($('hculture'), [['', 'Own colours'], ...cultures.map(([k, c]) => [k, c.label])], () => state.hculture, v => { state.hculture = v; state.force = {}; });
+  chips($('culture'), cultures.map(([k, c]) => [k, c.label]), () => state.culture, v => { state.culture = v; });
+  $('vseed').textContent = String(state.vseed);
+  chips($('bkind'), [['wood', 'Wooden'], ['stone', 'Stone, arched']], () => state.bkind, v => { state.bkind = v; state.bwid = v === 'wood' ? 3.2 : 4.2; state.bhump = v === 'wood' ? 0.4 : 1; });
+  const bsteps = [['blen', 'Length', 8, 32, 2, ' m'], ['bwid', 'Width', 2.4, 6, 0.4, ' m'], ['bhump', 'Hump', 0, 1.6, 0.2, ' m']];
+  if (state.bkind === 'stone') bsteps.push(['bspans', 'Arches', 1, 4, 1, '']);
+  $('bsizes').replaceChildren(...bsteps.map(([k, name, lo, hi, st, unit]) => {
+    const minus = el('button', { type: 'button', 'aria-label': `Less ${name.toLowerCase()}`, text: '−' }), plus = el('button', { type: 'button', 'aria-label': `More ${name.toLowerCase()}`, text: '+' });
+    minus.disabled = state[k] <= lo + 1e-6; plus.disabled = state[k] >= hi - 1e-6;
+    const step = d => { state[k] = Math.round((state[k] + d) * 10) / 10; syncPanel(); rebuild(true); };
+    minus.addEventListener('click', () => step(-st)); plus.addEventListener('click', () => step(st));
+    return el('div', { class: 'hk-step' }, el('span', { text: name }), minus, el('b', { text: fmt(state[k], { decimals: 1 }) + unit }), plus);
+  }));
+  $('brails').setAttribute('aria-pressed', String(state.brails));
   const T = { gallery: ['Gallery', 'Every style with three seeds each, and the landmark buildings. Step the seeds to see more.'],
     street: ['Street', 'A short street on a hill, strung the way a town does it: terraces with alleys, yards and fences behind, lamps along the cobbles.'],
     pieces: ['Pieces', 'Every wall piece of every style and every decoration the kit can add, one by one and labelled.'] }[state.mode];
@@ -348,7 +433,15 @@ function wire() {
   $('chimney').addEventListener('click', () => { state.chimney = !state.chimney; syncPanel(); rebuild(true); });
   $('trade').addEventListener('change', () => { state.trade = $('trade').value; rebuild(true); });
   $('game-house').addEventListener('change', () => { state.game = $('game-house').value; state.force = {}; syncPanel(); rebuild(); });
-  for (const b of $('quality').children) b.addEventListener('click', async () => { state.quality = b.dataset.v; syncPanel(); kit = await kitFor(state.quality); rebuild(true); });
+  $('vseed-prev').addEventListener('click', () => { state.vseed = Math.max(1, state.vseed - 1); syncPanel(); rebuild(); });
+  $('vseed-next').addEventListener('click', () => { state.vseed++; syncPanel(); rebuild(); });
+  $('vseed-dice').addEventListener('click', () => { state.vseed = 1 + Math.floor(Math.random() * 9999); syncPanel(); rebuild(); });
+  $('brails').addEventListener('click', () => { state.brails = !state.brails; syncPanel(); rebuild(true); });
+  $('desc-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(JSON.stringify(lastDesc, null, 2)); $('desc-done').textContent = 'Copied.'; }
+    catch { const r = document.createRange(); r.selectNodeContents($('desc-json')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $('desc-done').textContent = 'Selected — copy it with Ctrl+C.'; }
+  });
+  for (const b of $('quality').children) b.addEventListener('click', async () => { state.quality = b.dataset.v; syncPanel(); kit = await kitFor(state.quality); hk = await createHouseKit({ quality: state.quality }); rebuild(true); });
 }
 
 let pending = null;
@@ -360,8 +453,12 @@ function rebuild(keepCam = false) {
     if (state.mode === 'one') buildOne(keepCam);
     else if (state.mode === 'gallery') buildGallery();
     else if (state.mode === 'street') buildStreet();
+    else if (state.mode === 'village') buildVillage();
+    else if (state.mode === 'bridge') buildBridge();
     else buildPieces();
-    const u = new URL(location.href); u.searchParams.set('mode', state.mode); if (state.game) u.searchParams.set('house', state.game); else u.searchParams.delete('house'); history.replaceState(null, '', u);
+    const u = new URL(location.href); u.searchParams.set('mode', state.mode); if (state.game) u.searchParams.set('house', state.game); else u.searchParams.delete('house');
+    if (state.mode === 'village') { u.searchParams.set('culture', state.culture); u.searchParams.set('seed', state.vseed); } else { u.searchParams.delete('culture'); u.searchParams.delete('seed'); }
+    history.replaceState(null, '', u);
   });
 }
 
@@ -393,6 +490,7 @@ window.__hk = { ready: false, state, stats, set: (o) => { Object.assign(state, o
   stopPageZoom();
   resize();
   kit = await kitFor(state.quality);
+  hk = await createHouseKit({ quality: state.quality });
   snapshots = await fetch(new URL('../data/larkford.json', import.meta.url)).then(r => (r.ok ? r.json() : { houses: [] })).then(j => j.houses || []).catch(() => []);
   $('trade').replaceChildren(el('option', { value: '', text: 'Not a shop' }), ...Object.entries(kit.S.trades).filter(([k]) => !k.startsWith('_')).map(([k, t]) => el('option', { value: k, text: `${t.label} (sign: ${t.sign})` })));
   $('game-house').replaceChildren(el('option', { value: '', text: snapshots.length ? `— pick one of ${snapshots.length} —` : '— none saved —' }),

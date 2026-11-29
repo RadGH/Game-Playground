@@ -108,6 +108,18 @@ use is fine and credit is optional, but every author is listed on the credits pa
   breaking crates), `blade.whirl` (one sword swoosh per turn of a spinning attack) and `victory.horn` (a short low brass
   horn for a won level, instead of the cartoon `quest.complete` fanfare).
 
+- 2026-11-28 (Oathwild owner report #171: the arena wave sound was "overly cartoony and silly ... I do not want them
+  used in any more games"): `quest.complete` is now a single low bell toll (two different bells, 2.5 s) in every game
+  that plays it. The two old fanfares (freesound 456966 "Success Fanfare Trumpets", 566203 "Fanfare - Rpg") are
+  **banned**: `data/recordings/banned.json` lists them (freesound id, old file, reason, date) and
+  `tests/recordings.test.js` fails if either is mapped to any id, kept on disk or fetched again under a new name.
+  Add any recording the owner rejects that strongly to that file. The new bells are `quest.complete-3/-4.ogg` on
+  purpose: the old names `-1/-2` are banned too, so a "fetch over the same name" can never bring them back. Its synth and retro stand-ins are a bell-like tone
+  and a low held note now, not a rising major arpeggio. `crowd.cheer` is a big stadium crowd now (was two thin
+  short cheers). New arena ids: `arena.horn` (deep war horn, a wave comes out), `arena.gate` (iron gate / chain winch
+  rising), `crowd.roar` (stadium roar: boss out, victory), `crowd.groan` (disappointed "oh"/"aww", a defeat),
+  `arena.drum` (one heavy drum hit: end of a breather) and the loop `ambience.arena` (a big crowd murmuring).
+
 To change a sound: search, fetch over the old file (same name), `python3 sfx/tools/build-catalog.py`,
 `node sfx/tools/build-credits.mjs`, `node --test sfx/tests/`.
 

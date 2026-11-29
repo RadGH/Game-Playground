@@ -374,19 +374,21 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         if (!at || !npcPresent(book, ws, m.npc)) return err(P, 'Nobody is there.');
         if (!near(u, at, TALK_METRES)) return err(P, 'Walk closer to talk.');
         const r = talkTo(book, ws, m.npc, ctxOf(P));
-        return win(P, { kind: 'talk', npc: r.npc, lines: r.lines, options: r.options });
+        return win(P, { kind: 'talk', npc: r.npc, lines: r.lines, options: arena ? arena.talkOptions(P, m.npc, r.options) : r.options });   // arena: "hand in" at the Arena Master
       }
       case 'choose': {
         const at = npcAt(book, ws, m.npc);
         if (!at || !near(u, at, TALK_METRES + 2)) return err(P, 'Walk closer to talk.');
         if (m.option === 'bye') return win(P, { kind: 'close' });
+        if (m.option === 'arena-claim' && arena) { win(P, { kind: 'close' }); return arena.act(P, { a: 'arena-claim' }); }
         const r = choose(book, rules, ws, m.npc, m.option, { ...ctxOf(P), pick: m.pick || 0, rng: null });
         questEvents(r.events, P);
         if (r.rewards) {
           if (r.rewards.ok) { rewardSay(P, r.rewards); changed(P); } else if (r.rewards.why) err(P, r.rewards.why);
         }
         if (r.open) return openService(P, m.npc, r.open);
-        const follow = r.options?.length ? r.options : talkTo(book, ws, m.npc, ctxOf(P)).options;
+        let follow = r.options?.length ? r.options : talkTo(book, ws, m.npc, ctxOf(P)).options;
+        if (arena) follow = arena.talkOptions(P, m.npc, follow);
         return win(P, { kind: 'talk', npc: talkTo(book, ws, m.npc, ctxOf(P)).npc, lines: r.lines.length ? r.lines : ['…'], options: follow, rewards: r.rewards?.ok ? r.rewards : null });
       }
       // ---- levelling (every call validated by the rules core; all-or-nothing)
@@ -771,7 +773,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         const boxes = [];
         for (const c of [...world.containers.values(), ...extra.values()]) {
           if (!c.eligible.includes(P.char.id) || isEmptyFor(c, P.char.id) || Math.hypot(c.at[0] - me.x, c.at[1] - me.z) > VIEW_METRES) continue;
-          if (c.kind === 'chest') continue;
+          if (c.kind === 'chest' || c.kind === 'reward') continue;   // (arena rewards are handed in at the Arena Master: server/arena.js)
           boxes.push([c.id, R2(c.at[0]), R2(c.at[1]), c.kind, c.name || '']);
         }
         msg.lb = boxes;

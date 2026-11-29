@@ -31,11 +31,13 @@ const m1 = v => fmt(v, { decimals: 1 }), m2 = v => fmt(v, { decimals: 2 });
 // ---------------------------------------------------------------- state
 const GAME = () => DATA.oathwild;
 const kindsOf = id => Object.entries({ ...GAME().trees, ...GAME().understory }).filter(([, r]) => r.tree === id);
+/** `?lod=0|1|2` opens every view at that detail level (High / Medium / Low) — the look-shots use it. */
+const LOD0 = ['0', '1', '2'].includes(q.get('lod')) ? +q.get('lod') : 1;
 const firstId = q.get('tree') && SPECIES[q.get('tree')] ? q.get('tree') : 'oak';
 const state = {
   mode: ['one', 'gallery', 'forest'].includes(q.get('mode')) ? q.get('mode') : 'one',
-  id: firstId, kind: kindsOf(firstId)[0]?.[0] || null, seed: 11, lod: 1,
-  gLod: 1, gSet: 'game', fLod: 1, patch: 'mixed', weather: 'clear', preset: 'breeze',
+  id: firstId, kind: kindsOf(firstId)[0]?.[0] || null, seed: 11, lod: LOD0,
+  gLod: LOD0, gSet: q.get('set') === 'all' ? 'all' : 'game', fLod: LOD0, patch: 'mixed', weather: 'clear', preset: 'breeze',
 };
 
 // ---------------------------------------------------------------- renderer + scene
@@ -577,11 +579,13 @@ function drawHud() {
 
 // ---------------------------------------------------------------- start
 window.__tk = {
-  ready: false, state, wind, get rebuilt() { return rebuilt; }, get live() { return live; }, get notes() { return notes; },
+  ready: false, state, wind, species: SPECIES, get rebuilt() { return rebuilt; }, get live() { return live; }, get notes() { return notes; },
   stats: () => ({ ...renderer.info.render, view: view?.stats || (view?.tris != null ? { triangles: view.tris } : null), height: view?.h, crown: view?.t ? view.t.radius * view.k : null }),
   set: (path, v) => { setKnob(SPECIES[state.id], path, v); forget(SPECIES[state.id]); knobsPanel(); return rebuild(); },
   mode: m => { setMode(m); return building || Promise.resolve(); },
   rebuild: () => rebuild(),
+  /** open one tree at a detail level (look-shots): same as tapping its chip and the detail button */
+  show: (id, lod = state.lod) => { state.id = id; state.kind = kindsOf(id)[0]?.[0] || null; state.lod = lod; panelOne(); return rebuild(); },
   get view() { return view; },
 };
 panelOne(); panelGallery(); panelForest();

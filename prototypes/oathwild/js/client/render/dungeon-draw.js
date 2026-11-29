@@ -1321,7 +1321,7 @@ export function createDungeonView(view, { W, quality = 'medium' }) {
   return {
     root, stats, chunks, get torches() { return torches; }, lights: pool, lantern, dungeon: true,
     // the world view's other fields (play.js / arena-ui.js read them): nothing like them down here
-    tiles: new Map(), chestMeshes: new Map(), objectMeshes: new Map(), rewardMeshes: [], shrineMarks: [], chimneys: [], arena: null, kitStats: null, treeStats: null, townStats: null,
+    tiles: new Map(), chestMeshes: new Map(), objectMeshes: new Map(), shrineMarks: [], chimneys: [], arena: null, kitStats: null, treeStats: null, townStats: null,
     ready: () => ready,
     update(dt, at) {
       t += dt; U.time.value = t;

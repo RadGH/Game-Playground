@@ -119,6 +119,16 @@
     "unit": "tiles/s²",
     "note": "Holding jump in the air pushes up against gravity while energy lasts"
   },
+  "hoverCeiling": {
+    "value": 1.6,
+    "min": 0.5,
+    "max": 6,
+    "step": 0.1,
+    "label": "Hover ceiling",
+    "group": "Movement",
+    "unit": "tiles",
+    "note": "How high a hover can climb above what is underfoot (owner report #117: no flying into the sky)"
+  },
   "hoverEnergy": {
     "value": 30,
     "min": 0,

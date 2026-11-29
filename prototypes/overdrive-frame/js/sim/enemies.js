@@ -7,6 +7,7 @@ import { pushOut } from './world.js';
 import { flowDir, flowDist } from './flow.js';
 import { stepBoss } from './boss.js';
 import { ROLE_JOBS } from './roles.js';
+import { reaches, fromY, aimY, REACH } from './height.js';   // #117: hits use the real height
 
 /** A new enemy. warn = seconds it shows as a flash before it is real (spawn warning — never a surprise). */
 export function makeEnemy(kind, K, x, z, T, { id, warn = 0, elite = false, boss = false } = {}) {
@@ -72,20 +73,20 @@ function keepAt(e, K, g, want, slow, dt) {
 function shootAt(S, e, K, P, g, opts = {}) {
   const lead = opts.lead ?? 0.5, t = g.dist / (K.shotSpeed || 8);
   const tx = P.x + P.vx * t * lead, tz = P.z + P.vz * t * lead, a = Math.atan2(tz - e.z, tx - e.x) + (S.rng.next() - 0.5) * (opts.spread ?? 0.06);
-  const sp = K.shotSpeed || 8;
+  const sp = K.shotSpeed || 8, y0 = (e.flying || 0) + 0.2, vy = (aimY(P) - y0) / Math.max(0.05, t);   // aimed at the body's height
   S.shots.push({ owner: e.id, team: 'enemy', kind: opts.kind || 'bullet', dtype: K.dtype || 'kinetic', dmg: K.dmg * S.T.enemyDamage * (e.elite ? 1.5 : 1),
-    splash: opts.splash ?? (K.splash || 0), x: e.x, z: e.z, y: (e.flying || 0) + 0.2, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, life: (K.range * 1.25) / sp, age: 0, hits: [], pierce: 0, crit: 0, ...opts.extra });
+    splash: opts.splash ?? (K.splash || 0), x: e.x, z: e.z, y: y0, vy, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, life: (K.range * 1.25) / sp, age: 0, hits: [], pierce: 0, crit: 0, ...opts.extra });
   e.aim = a; S.events.push({ type: 'eshot', id: e.id, kind: e.kind, x: e.x, z: e.z, dir: a });
 }
 
 export const JOBS = {
   chase(S, e, K, P, g, dt) {
     if (g.dist > K.range + P.r) { seek(e, K, g.ux, g.uz, K.speed * g.slow, dt); e.anim = 'walk'; }
-    else { e.vx *= 0.7; e.vz *= 0.7; if (e.cd <= 0) { e.cd = K.cd; S.hurtPlayer(P, K.dmg * S.T.enemyDamage * (e.elite ? 1.5 : 1), K.dtype || 'kinetic', e); e.anim = 'attack'; e.animT = 0; S.events.push({ type: 'eattack', id: e.id, kind: e.kind, x: e.x, z: e.z }); } }
+    else { e.vx *= 0.7; e.vz *= 0.7; if (e.cd <= 0 && reaches(P, fromY(e), REACH.melee)) { e.cd = K.cd; S.hurtPlayer(P, K.dmg * S.T.enemyDamage * (e.elite ? 1.5 : 1), K.dtype || 'kinetic', e); e.anim = 'attack'; e.animT = 0; S.events.push({ type: 'eattack', id: e.id, kind: e.kind, x: e.x, z: e.z }); } }
     e.face = Math.atan2(e.vz, e.vx) || g.toP;
   },
   pounce(S, e, K, P, g, dt) {
-    if (e.state === 'leap') { e.stateT -= dt; if (e.stateT <= 0) { e.state = 'move'; if (D2(e, P) < (P.r + e.r + 0.25) ** 2) S.hurtPlayer(P, K.dmg * S.T.enemyDamage, 'kinetic', e); } return; }
+    if (e.state === 'leap') { e.stateT -= dt; if (e.stateT <= 0) { e.state = 'move'; if (D2(e, P) < (P.r + e.r + 0.25) ** 2 && reaches(P, fromY(e), REACH.pounce)) S.hurtPlayer(P, K.dmg * S.T.enemyDamage, 'kinetic', e); } return; }
     if (g.dist < K.range && e.cd <= 0) {
       e.cd = K.cd; e.state = 'leap'; e.stateT = g.dist / K.leapSpeed + 0.05; e.vx = g.ux * K.leapSpeed; e.vz = g.uz * K.leapSpeed; e.anim = 'leap'; e.animT = 0;
       S.events.push({ type: 'leap', id: e.id, x: e.x, z: e.z, tx: P.x, tz: P.z });
@@ -105,7 +106,7 @@ export const JOBS = {
   charge(S, e, K, P, g, dt) {
     if (e.state === 'charge') {
       e.stateT -= dt; seek(e, K, Math.cos(e.face), Math.sin(e.face), K.chargeSpeed, dt, 8); e.anim = 'charge';
-      if (D2(e, P) < (P.r + e.r + 0.1) ** 2) { S.hurtPlayer(P, K.dmg * S.T.enemyDamage, 'kinetic', e); P.vx += Math.cos(e.face) * 3; P.vz += Math.sin(e.face) * 3; e.state = 'move'; e.cd = K.cd; S.events.push({ type: 'eattack', id: e.id, kind: e.kind, x: e.x, z: e.z, slam: true }); }
+      if (D2(e, P) < (P.r + e.r + 0.1) ** 2 && reaches(P, fromY(e), REACH.melee)) { S.hurtPlayer(P, K.dmg * S.T.enemyDamage, 'kinetic', e); P.vx += Math.cos(e.face) * 3; P.vz += Math.sin(e.face) * 3; e.state = 'move'; e.cd = K.cd; S.events.push({ type: 'eattack', id: e.id, kind: e.kind, x: e.x, z: e.z, slam: true }); }
       if (e.stateT <= 0 || e.bumped) { e.state = 'move'; e.cd = K.cd * 0.6; e.bumped = false; }
       return;
     }
@@ -188,7 +189,11 @@ export const JOBS = {
     e.vx = e.dir * K.speed; e.vz = 0; e.z = e.home.z; e.anim = 'walk';
   },
   boss(S, e, K, P, g, dt) { stepBoss(S, e, K, P, g, dt); },     // part-breakable bosses: sim/boss.js
-  jam(S, e, K, P, g, dt) { keepAt(e, K, g, K.keep, g.slow, dt); e.face = Math.atan2(e.vz, e.vx) || g.toP; e.anim = 'drive'; e.jamming = true; },
+  jam(S, e, K, P, g, dt) {
+    if (!K.speed) { e.vx = 0; e.vz = 0; e.anim = 'jam'; e.jamming = true; return; }     // #119: the Jamming Mast stands and jams
+    keepAt(e, K, g, K.keep, g.slow, dt); e.face = Math.atan2(e.vz, e.vx) || e.face || g.toP;
+    e.anim = Math.hypot(e.vx, e.vz) < 0.15 ? 'jam' : 'drive'; e.jamming = true;        // the truck raises its mast while it stands
+  },
   snipe(S, e, K, P, g, dt) {
     if (e.state === 'aim') {
       e.stateT -= dt; e.vx *= 0.8; e.vz *= 0.8; e.aim = g.toP; e.anim = 'aim';

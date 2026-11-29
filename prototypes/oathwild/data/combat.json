@@ -72,6 +72,7 @@
  },
  "monsters": {
   "leashMetres": 45,
+  "run": { "_doc": "chase / flee speed = walk speed x mult, between min and max (m/s); a hero runs 6.2. Owner 2026-11-28: every enemy can run", "mult": 1.45, "min": 5.2, "max": 6 },
   "noticeDefault": 18,
   "wanderDefault": 9,
   "wanderCamp": 3,

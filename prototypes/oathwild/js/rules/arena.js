@@ -1,5 +1,5 @@
 // Oathwild — the arena's rules (brainstorm 2026-11-27 §2): brackets, the five waves of a match, how monsters are sized
-// for the party, the reward chest, the champions' uniques and builds, and each hero's arena record. Pure (no DOM, no
+// for the party, the reward (handed in at the Arena Master), the champions' uniques and builds, and each hero's arena record. Pure (no DOM, no
 // sockets, seeded dice); the ONE reader of data/arena.json. server/arena.js runs a match with these; tools/sim-arena.mjs
 // and tests/rules/arena.test.mjs read the same functions.
 //
@@ -7,7 +7,7 @@
 //   rosterFor(rules, b)                → { normals, brutes, bosses } (monster ids from every region at the bracket's levels)
 //   wavePlan(rules, b, wave, { heroes, rng })  → { wave, packs: [{ after, gate, monsters: [{ id, level, rank }] }], total, brute, boss }
 //   arenaScale(rules, rank, heroes)    → { hp, dmg }   the ONE place arena monsters are sized for the party (rule 33)
-//   rewardShare(rules, b, { first, heroLevel, seed }) → { gold, items }   one hero's reward chest (individual loot)
+//   rewardShare(rules, b, { first, heroLevel, seed }) → { gold, items }   one hero's reward (individual loot)
 //   makeUnique(rules, id, { rng })     → a named unique item (data-driven stats) · uniqueIds(rules)
 //   champions(rules) · championOf(rules, id) · championChar(rules, id) · championScale(rules, champ, heroes)
 //   arenaRecord(char)                  → char.arena, filled in (rank, clears, firsts, beaten, titles, title)
@@ -68,7 +68,8 @@ function packSize(rules, rng, left) {
 }
 
 /**
- * Wave `wave` (1-based) of a match in bracket `b` for `heroes` heroes. Packs arrive `packGap` seconds apart from the
+ * Wave `wave` (1-based) of a match in bracket `b` for `heroes` heroes. Packs arrive `packGap` seconds apart (0 = the whole
+ * wave at once, owner 2026-11-28) from the
  * gates in turn; a brute (wave 3) or a boss (wave 5) comes out first, alone. Monster levels sit at the wave's `level`
  * share of the bracket's range.
  */
@@ -105,7 +106,7 @@ export function arenaScale(rules, rank, heroes = 1) {
 
 // ---------------------------------------------------------------- rewards
 
-/** One hero's reward chest for a win in bracket `b` (rolled from `seed`: the same hero and match = the same chest). */
+/** One hero's reward for a win in bracket `b` (rolled from `seed`: the same hero and match = the same reward). */
 export function rewardShare(rules, b, { first = false, heroLevel = null, seed = 1 } = {}) {
   const RW = A(rules).rewards;
   const rng = makeRng(seed >>> 0);

@@ -221,3 +221,16 @@
 .of-asm-sets li.on { color: var(--of-text); border-left-color: var(--of-green); }
 .of-asm-sets b { color: var(--of-green); margin-right: 4px; }
 .of-item-builtin { margin: 6px 0 0; padding: 0 0 0 10px; list-style: none; display: grid; gap: 2px; font-size: 13px; color: var(--of-text); border-left: 2px solid var(--of-line-2); }
+
+/* #118 "Watch it fire": the weapon card's button and the live preview sheet (ui/weapon-preview.js) */
+.of-item .of-watch { justify-self: start; }
+.of-wpreview { z-index: 60; }
+.of-wpreview-card { width: min(720px, calc(100vw - 32px)); max-width: none; display: grid; gap: 12px; }
+.of-wpreview-card header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.of-wpreview-card header small { display: block; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; }
+.of-wpreview-card header h2 { margin: 2px 0 0; }
+.of-wpreview-stage { position: relative; border: 1px solid var(--of-line); border-radius: var(--of-r); overflow: hidden; background: #14171e; }
+.of-wpreview-stage canvas { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.of-wpreview-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--of-cyan); opacity: 0.7; transform-origin: left; transform: scaleX(0); }
+.of-wpreview-card .of-dim { margin: 0; font-size: 14px; }
+.of-wpreview-card header .of-btn { width: auto; flex: none; }

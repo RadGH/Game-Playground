@@ -4,11 +4,38 @@
 //
 //   app.openWindow('loot', { id, name, allowed, why, gold, items, quest, boxes })   → .win-loot  (.loot-row[data-item], [data-act="all"])
 // Area looting: the server puts every body of yours within 10 m into one window (items carry `box` + `from`); Take all
-// and Take gold sweep them all; an emptied window closes itself.
+// and Take gold sweep them all; an emptied window closes itself. The interact key (E unless rebound) is Take all while
+// the window is open (owner report #170: "Press E to loot all from a loot bag"); the button shows the key.
 import { openWin, esc } from './kit.js';
 import { glyph } from './icons.js';
 import { itemCell } from './win-bag.js';
 import { fmt } from '../../../../../shared/format.js';
+import { hintFor } from '../input/bindings.js';
+
+/**
+ * While window `w` is open, the interact key (keyboard; the play screen's own input is paused under a window) presses
+ * the window's Take all. The key that OPENED the window is not counted (a held key repeats; only a fresh press counts).
+ * Shared by the loot window and the arena's reward window.
+ */
+export function interactTakesAll(app, w, sel = '[data-act="all"]') {
+  if (w._takeAllKey) return;
+  const keys = () => app.bindings?.interact?.keys || ['KeyE'];
+  const onKey = e => {
+    if (!w.open) { removeEventListener('keydown', onKey, true); w._takeAllKey = null; return; }
+    if (e.repeat || !keys().includes(e.code) || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '')) return;
+    const b = w.el?.querySelector(sel);
+    if (!b || b.disabled) return;
+    e.preventDefault(); e.stopPropagation();
+    b.click();
+  };
+  w._takeAllKey = onKey;
+  addEventListener('keydown', onKey, true);
+}
+/** The key hint shown on Take all ('' on touch screens and pads). */
+export const takeAllKey = app => {
+  const k = app.device === 'keys' || !app.device ? hintFor(app.bindings || {}, 'interact', 'keys') : '';
+  return k ? ` <span class="ow-key">${esc(k)}</span>` : '';
+};
 
 export function open(app, opts = {}) {
   app.lastLoot = opts;
@@ -23,6 +50,7 @@ export function open(app, opts = {}) {
   w.render();
   // the first useful button: Take all (lessons rule 27)
   (w.el.querySelector('[data-act="all"]') || w.el.querySelector('.loot-row [data-act="take"]'))?.focus?.({ preventScroll: true });
+  interactTakesAll(app, w);
   return w;
 }
 
@@ -44,7 +72,7 @@ function render(app, body, w) {
 function foot(app, el, w) {
   const L = w.data.box || {};
   const any = L.allowed && (L.gold || (L.items || []).length);
-  el.innerHTML = `${any ? `<button type="button" class="ow-btn ow-primary" data-act="all" data-primary>${glyph('check', 18)}Take all</button>` : ''}<button type="button" class="ow-btn ow-ghost" data-act="close">Close</button>`;
+  el.innerHTML = `${any ? `<button type="button" class="ow-btn ow-primary" data-act="all" data-primary>${glyph('check', 18)}Take all${takeAllKey(app)}</button>` : ''}<button type="button" class="ow-btn ow-ghost" data-act="close">Close</button>`;
   const go = (a, extra = {}) => app.act(a, { id: L.id, ...extra });
   el.querySelector('[data-act="all"]')?.addEventListener('click', () => { go('loot-all'); app.sfx('loot.normal'); });
   el.querySelector('[data-act="close"]').onclick = () => w.close();

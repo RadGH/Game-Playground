@@ -90,9 +90,14 @@ export function makeContract(R, CAMP, MAKERS, d, tpl, idx, turn) {
     case 'convoy': m.objectives = [{ id: 'convoy', type: 'intercept', kind: 'convoy-truck', count, of: count + 2, label: `Stop the trucks (${count} of ${count + 2})` }, opt]; m.convoy = { side: 'enemy', count: count + 2, kind: 'convoy-truck', at: 20 }; break;
     case 'escort': m.objectives = [{ id: 'escort', type: 'escort', count: 2, of: 3, label: 'Get the trucks through (at least 2 of 3)' }]; m.convoy = { side: 'ally', count: 3, kind: 'ally-truck', at: 8 }; break;
   }
-  m.comms = [{ at: 0, who: 'handler', text: m.brief }, ...(CONTRACT_LINES[tpl.type] || [])];
+  // #119: Halden-Voss sometimes raises jamming masts in districts it holds (tier 2+): radar static round each one on
+  // the minimap until it falls. Picked from the map seed, not R, so every other contract stays as it was.
+  const jam = heldF === 'army' && tier >= 2 && !['convoy', 'escort'].includes(tpl.type) && m.map.seed % 5 < 2;
+  if (jam) m.enemies.push({ kind: 'jam-mast', count: tier >= 3 ? 2 : 1, place: 'far' });
+  m.comms = [{ at: 0, who: 'handler', text: m.brief }, ...(CONTRACT_LINES[tpl.type] || []), ...(jam ? [JAM_LINE] : [])];
   return m;
 }
+const JAM_LINE = { at: 10, who: 'pilot', text: 'They have jamming masts up in there. The map goes to static round them. Knock them down to see what is hiding inside.' };
 const CONTRACT_LINES = {
   nest: [{ at: 30, who: 'handler', text: 'Hives keep budding while they stand. Burn them first, mop up after.' }],
   sabotage: [{ at: 20, who: 'handler', text: 'The masts are marked. Stand on each one till the charge is set.' }],

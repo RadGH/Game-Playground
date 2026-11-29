@@ -402,5 +402,18 @@
    "fs/crate.break-3.ogg"
   ],
   "note": "Three light wooden crate/box smashes (kevinkace, gristi, DeltaCode), high-passed at 150 Hz and peaked at -3 dBFS so they never boom or clip (Wyrmroad #100, 2026-11-21)."
+ },
+ "arena.gate": {
+  "files": [
+   "fs/arena.gate-1.ogg",
+   "fs/arena.gate-2.ogg"
+  ],
+  "note": "Heavy iron gate / portcullis rising (Omnisis) and a castle drawbridge chain opening (craigsmith), about 3 s (Oathwild #171)."
+ },
+ "ambience.arena": {
+  "files": [
+   "fs/ambience.arena-1.ogg"
+  ],
+  "note": "Loop: a large crowd murmuring in a big hall at medium distance (eguobyte), 16 s cross-faded; already loud in the file, no boost needed (Oathwild #171)."
  }
 }

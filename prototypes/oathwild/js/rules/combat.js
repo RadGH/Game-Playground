@@ -288,6 +288,18 @@ function stepPlayer(world, u, input, dt) {
 const round2 = v => Math.round(v * 100) / 100;
 
 /**
+ * How fast a monster RUNS when it chases or flees (owner 2026-11-28: "all enemies need to be able to run"). Its sheet
+ * speed (2-4.5 m/s from the Farhold rows) is its walk; a chase is that × combat.json monsters.run.mult, held between
+ * run.min (fast enough for the run clip, render/actors.js moveClip ≥ 3.6) and run.max (just under a hero's 6.2, so you
+ * can still pull away). A body already faster than that (deer, horses) keeps its own speed.
+ */
+export function runSpeedOf(world, m) {
+  if (!(m.speed > 0)) return 0;                              // a target dummy / rooted thing stays put
+  const R = CF(world.rules).monsters.run || { mult: 1.45, min: 5.2, max: 6 };
+  return Math.max(m.speed, Math.min(R.max, Math.max(R.min, m.speed * R.mult)));
+}
+
+/**
  * How fast a body walks now: the sheet's speed, slows and speed buffs, the horse (not swimming). The ONE formula — the
  * server sends it to the browser (server/world.js speedOf) so the predicted hero walks exactly as fast (a slowed hero
  * whose browser did not know used to be pulled back every step).
@@ -1022,7 +1034,7 @@ export function die(world, t, killer) {
     emit(world, { t: 'xp', who: p.id, amount: r.added, ready: r.ready, from: t.id });
   }
   // the corpse: separate contents for each helper, rolled when they open it. An arena match's monsters leave nothing to
-  // search: the reward chest at the end is the only loot (owner report #147, 2026-11-27; data/arena.json rewards)
+  // search: the reward handed in at the Arena Master is the only loot (owner report #147, 2026-11-27; data/arena.json rewards)
   if (helpers.length && !t.arena) {
     const c = createContainer({ id: newId(world, 'k'), kind: 'corpse', at: [t.x, t.z], level: t.level, table: monsterTable(rules, t), eligible: helpers.map(p => p.id), seed: (world.seed * 7919 + hashStr(t.id)) >>> 0, expires: world.t + C.monsters.corpseSeconds, name: t.name });
     world.containers.set(c.id, c);
@@ -1113,10 +1125,10 @@ function stepMonster(world, m, dt) {
   if (m.windup) { stepWindup(world, m, ctl, dt); return; }
   const d = dist(m, target);
   m.facing = Math.atan2(target.x - m.x, target.z - m.z);
-  if (ctl.fleeing) { moveToward(m, { x: m.x * 2 - target.x, z: m.z * 2 - target.z }, m.speed * dt); return; }
+  if (ctl.fleeing) { moveToward(m, { x: m.x * 2 - target.x, z: m.z * 2 - target.z }, runSpeedOf(world, m) * dt); return; }
   const reach = m.ranged ? m.ranged.range * C.rangedKeep : (m.reach || 2.2) + bodyR(target);
   if (d > reach) {
-    if (ctl.move) moveToward(m, target, m.speed * (1 - slowOf(m)) * dt, world);
+    if (ctl.move) moveToward(m, target, runSpeedOf(world, m) * (1 - slowOf(m)) * dt, world);
     return;
   }
   if (!ctl.act || world.t < m.swingAt) return;

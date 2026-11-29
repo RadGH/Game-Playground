@@ -27,6 +27,7 @@ function compositeA(ctx, pair, x, y, t, scale, a) {
 }
 import { Fx } from '../../../../citykit/js/world/fx.js';
 import { DIRS } from './sprites.js';
+import { lotAt } from '../sim/world.js';   // #120: no furrow or clods where a burrower runs under a building
 import { drawBoss, drawBossMarks, drawEnemyMech } from './boss-art.js';
 import { drawMoonGround } from './moon-ground.js';   // round 5: the moon's dust, craters, mine and pads
 import { drawForestGround } from './forest-ground.js';   // Pinewatch: grass, woods floor, trails, road, river
@@ -49,6 +50,7 @@ export class View {
     this.fade = new Map();             // lot id → current alpha (smooth fade in/out)
     this.decals = [];                  // scorch marks that stay for the whole mission
     this.numbers = [];                 // floating damage numbers
+    this.trails = new Map();           // #120: burrowers' dirt furrows, per enemy id: { pts: [{ x, z, age, w }], clod }
     this.pings = [];                   // co-op pings: { x, z, target, by, age } (ping events)
     this.shx = 0; this.shy = 0;
     this.mechDrawer = null;            // set by the game: (ctx, mech, sx, sy, scale, night) => void
@@ -109,6 +111,47 @@ export class View {
     ctx.restore();
     this._scorch(ctx);
   }
+  /** The soil a burrower throws up, by ground: [dark furrow, light spoil]. */
+  _soil(S) {
+    const m = S.def.map;
+    return m.snow ? ['#9aa6b4', '#e4ebf2'] : m.moon ? ['#55555c', '#8c8c94'] : m.desert ? ['#7a4e2c', '#b98a5a'] : m.forest ? ['#3a2c1c', '#6a5236'] : ['#3e3226', '#6e5a44'];
+  }
+  /** #120 (owner: "they should leave a trail of dirt, not just a circle"): a hidden burrower drops a point every
+   *  ~0.07 tiles; each is drawn as a dark furrow with spoil heaped on both sides, and settles away over 5 s. Clods
+   *  of dirt fly up from the head now and then. Drawing only — the sim is untouched, so co-op shows it for free. */
+  _burrowTrails(ctx, S, lerp, dt, t) {
+    const LIFE = 5, seen = new Set();
+    for (const e of S.enemies) {
+      if (!e.hidden || e.dead || e.state === 'warn') continue;
+      seen.add(e.id);
+      const p = lerp(e); let tr = this.trails.get(e.id);
+      if (!tr) { tr = { pts: [], clod: 0 }; this.trails.set(e.id, tr); }
+      const last = tr.pts[tr.pts.length - 1];
+      const under = lotAt(S.world, p.x, p.z)?.solid;                    // tunnelling under a building: nothing shows on top of it
+      if (!last || Math.hypot(p.x - last.x, p.z - last.z) > 0.07) { tr.pts.push({ x: p.x, z: p.z, age: 0, w: 0.8 + Math.random() * 0.4, gap: !!under }); if (tr.pts.length > 90) tr.pts.shift(); }
+      if (!under && (tr.clod -= dt) <= 0 && this.visible(p.x, p.z, 0.5)) { tr.clod = 0.12 + Math.random() * 0.1; const [dark, lite] = this._soil(S); this.fx.chunks(p.x, p.z, 2, { speed: [0.4, 1.1], up: [1.2, 2.2], hot: 0, colors: [dark, lite], stay: [0.8, 1.6] }); }
+    }
+    if (!this.trails.size) return;
+    const [dark, lite] = this._soil(S), z = this.zoom;
+    ctx.save();
+    for (const [id, tr] of this.trails) {
+      for (const q of tr.pts) q.age += dt;
+      tr.pts = tr.pts.filter(q => q.age < LIFE);
+      if (!tr.pts.length && !seen.has(id)) { this.trails.delete(id); continue; }
+      for (let i = 1; i < tr.pts.length; i++) {
+        const a = tr.pts[i - 1], b = tr.pts[i]; if (a.gap || b.gap || !this.visible(b.x, b.z, 0.5)) continue;
+        const k = 1 - b.age / LIFE, A = this.P(a.x, a.z), B = this.P(b.x, b.z);
+        const nx = -(B.sy - A.sy), ny = B.sx - A.sx, nl = Math.hypot(nx, ny) || 1, off = 3.2 * z * b.w;
+        // spoil heaped either side, then the dark furrow down the middle
+        ctx.globalAlpha = 0.7 * k; ctx.fillStyle = lite;
+        for (const sgn of [-1, 1]) { ctx.beginPath(); ctx.ellipse(B.sx + nx / nl * off * sgn, B.sy + ny / nl * off * sgn * 0.5, 2.6 * z * b.w, 1.4 * z * b.w, 0, 0, Math.PI * 2); ctx.fill(); }
+        ctx.globalAlpha = 0.8 * k; ctx.strokeStyle = dark; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1.5, 3.4 * z * b.w * (0.6 + 0.4 * k));
+        ctx.beginPath(); ctx.moveTo(A.sx, A.sy); ctx.lineTo(B.sx, B.sy); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
   /** Scorch decals (stay all mission). */
   _scorch(ctx) {
     for (const d of this.decals) {
@@ -220,6 +263,7 @@ export class View {
 
     // markers on the ground: objectives, extraction, artillery circles, pickups
     this._markers(ctx, S, t);
+    this._burrowTrails(ctx, S, lerp, dt, t);   // #120: the furrow a burrower leaves, under everything standing
     drawBossMarks(ctx, this, S, t);       // boss wind-ups: the claw sweep and charge lane fill before they land
     drawWeaponGround(ctx, this, S, t);    // round 7: gravity wells, burning ground, nanite clouds, orbital marks, bomblets
 
@@ -324,9 +368,11 @@ export class View {
       ctx.beginPath(); ctx.ellipse(q.sx, q.sy, e.r * TILE_W * 0.8 * this.zoom + 4, e.r * TILE_H * 0.8 * this.zoom + 2, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
       return;
     }
-    if (e.hidden) {                            // burrowing: a moving ripple in the ground shows where
-      const q = this.P(p.x, p.z); ctx.save(); ctx.fillStyle = 'rgba(120,90,60,0.55)';
-      for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(q.sx + Math.sin(t * 9 + i) * 3, q.sy, (6 + i * 3) * this.zoom * 0.5, (3 + i * 1.5) * this.zoom * 0.5, 0, 0, Math.PI * 2); ctx.fill(); }
+    if (e.hidden) {                            // burrowing: the heaving mound at the head of its furrow (#120)
+      if (lotAt(S.world, p.x, p.z)?.solid) return;                       // under a building: out of sight
+      const q = this.P(p.x, p.z), [dark, lite] = this._soil(S), z = this.zoom * 0.5;
+      ctx.save();
+      for (let i = 0; i < 3; i++) { ctx.fillStyle = i ? lite : dark; ctx.globalAlpha = 0.85 - i * 0.2; ctx.beginPath(); ctx.ellipse(q.sx + Math.sin(t * 9 + i * 2) * 2.5, q.sy - i * 1.5 * z, (10 - i * 3) * z, (5 - i * 1.4) * z, 0, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore(); return;
     }
     const anim = this.sprites.animOf(K.recipe, e.anim || 'walk');
@@ -367,6 +413,11 @@ export class View {
       gr.addColorStop(0, `rgba(${col},0.55)`); gr.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(g.sx, g.sy, rx, rx / 2, 0, 0, Math.PI * 2); ctx.fill();
       if (m.odK === 'bastion') { ctx.strokeStyle = `rgba(${col},0.5)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(g.sx, g.sy - 0.45 * PX_PER_HEIGHT * this.zoom, rx * 0.9, 0.6 * PX_PER_HEIGHT * this.zoom, 0, Math.PI, 0); ctx.stroke(); }
       ctx.restore();
+    }
+    if (m.team === 'enemy' && m.dead) {           // #114: a destroyed frame lies there as a smoking wreck, fires dying down
+      m._wreckAt ??= t; const age = t - m._wreckAt;
+      if (age < 12 && (m._smokeAt ?? -9) + 0.35 + age * 0.06 < t) { m._smokeAt = t; this.fx.smoke(p.x, p.z, 1, { life: [1.4, 2.2], rise: 0.45, size: [8, 14], spread: 0.12, color: age < 4 ? '#3a3632' : '#5a5650' }); if (age < 3) this.fx.light(p.x, p.z, 0.7, 0.4, '#ff7a2a', 0.6); }
+      p = { ...p, y: 0 };                          // wrecks lie on the ground, even one shot down mid-jump
     }
     if (this.mechDrawer) this.mechDrawer(ctx, m, g.sx, g.sy, this.zoom, this.night * UNIT_NIGHT, t, p.y || 0);
     else { ctx.fillStyle = '#9aa4b4'; ctx.fillRect(q.sx - 8, q.sy - 40, 16, 40); }

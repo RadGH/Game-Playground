@@ -64,6 +64,7 @@ export function itemCard(g, it, { vs = null, extra = '', compact = false, tag = 
     ${it.rolls?.length ? `<ul class="of-item-rolls">${it.rolls.map(x => `<li>${lineText(x, p.slot)}</li>`).join('')}</ul>` : ''}
     ${!compact && p.line && SETS[p.line] ? `<p class="of-item-set"><b>${esc(SETS[p.line].name)} frame</b> — wear ${SET_NEED} of its parts: ${esc(SETS[p.line].text)}</p>` : ''}
     ${!compact && p.blurb ? `<p class="of-item-blurb">${esc(p.blurb)}</p>` : ''}
+    ${!compact && p.slot === 'weapon' ? `<button type="button" class="of-btn of-small of-watch" data-watch="${esc(JSON.stringify({ id: it.id, rarity: it.rarity, rolls: it.rolls || [], mods: it.mods || [] }))}">Watch it fire</button>` : ''}
     ${extra}
   </article>`;
 }

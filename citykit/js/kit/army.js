@@ -10,6 +10,7 @@
 //   AA emplacement     — a fortified pad with a turning missile launcher and a spinning radar
 //   Shield bearer      — a heavy walker behind a tall shield with a glowing rim; braces it into the street
 //   Jammer truck       — raises a mast with a spinning dish; jams the mech's radar (used sparingly)
+//   Jamming mast       — the fixed version: a lattice relay on a sandbagged pad (Overdrive Frame #119)
 //   Sniper walker      — a long-legged walker carrying a rail gun; a laser sight glows while it aims
 //   Flamer, Bulwark, Field medic drone — round 5 roles, at the end of this file
 //   Juggernaut         — the boss: a siege walker on four legs, main cannon, two missile racks, a shield generator
@@ -446,6 +447,65 @@ function drawAA(root, L, anim, t, st) {
 }
 
 // =====================================================================================================================
+// Jamming mast (Overdrive Frame #119) — a fixed relay: a sandbagged concrete pad, a generator hut, a 0.9-tall lattice
+// mast held by guy wires, three emitter rings that pulse outward and a jammer array turning at the top; red beacons
+// up its length. `jam` runs while it stands; `die` cuts the cables and the mast topples.
+// =====================================================================================================================
+const A_JMAST = { jam: { label: 'Jam', frames: 12, fps: 10 }, die: { label: 'Die', frames: 12, fps: 10, once: true } };
+function jmastLook(p) { return looks(p, { concrete: C('#8f918a', 0, 0.95), concreteDark: C('#6b6d68', 0, 0.95), sand: C('#8a7c5e', 0, 1), cable: C('#2a2d31', 0.3, 0.6), flameSpots: [[0.12, 0.1, 0.1, 0.022], [-0.06, 0.05, -0.12, 0.016]] }); }
+function drawJamMast(root, L, anim, t) {
+  const dead = anim === 'die' && t > 0.1;
+  const fall = anim === 'die' ? ease(clamp01((t - 0.12) / 0.7)) : 0, pulse = anim === 'jam' ? t : 0, spin = anim === 'jam' ? t * TAU * 2 : 0.4;
+  const B = group(root, 'layer:hull');
+  // the pad: a square slab, a sandbag wall on three sides (a gap for the door), a generator hut with vents and a lamp
+  cbox(B, 0.62, 0.04, 0.62, L.concreteDark, 0, 0.02, 0);
+  cbox(B, 0.56, 0.02, 0.56, L.concrete, 0, 0.05, 0);
+  for (const [x, z, w, d] of [[0, -0.26, 0.52, 0.05], [0.26, 0, 0.05, 0.52], [-0.26, 0.08, 0.05, 0.36]]) {
+    cbox(B, w, 0.035, d, L.sand, x, 0.078, z); cbox(B, w * 0.92, 0.03, d * 0.92, L.sand, x, 0.11, z);
+  }
+  cbox(B, 0.16, 0.1, 0.13, burnt(L, dead, L.hull), 0.12, 0.11, 0.12);
+  cbox(B, 0.004, 0.06, 0.09, L.hullDark, 0.201, 0.11, 0.12);                    // the vent panel on its side
+  for (let i = 0; i < 4; i++) cbox(B, 0.12, 0.006, 0.004, L.hullDark, 0.12, 0.08 + i * 0.018, 0.186);
+  cbox(B, 0.17, 0.008, 0.14, L.metal, 0.12, 0.164, 0.12);
+  cbox(B, 0.03, 0.012, 0.004, lit('#ff4a3a', !dead && Math.floor(t * 10) % 2 === 0, 0.8), 0.07, 0.13, 0.187);
+  cbox(B, 0.12, 0.008, 0.004, dead ? SOOT : L.stripe, 0.12, 0.15, 0.187);
+  // the mast: four corner legs tapering up, cross braces every section, on a footing in the middle of the pad
+  const M = group(B, 'mast', -0.06, 0.06, -0.04);
+  if (fall) { M.rotation.z = -1.45 * fall; M.rotation.x = 0.25 * fall; }
+  const H = 0.9, base = 0.055, top = 0.018, secs = 6;
+  cbox(M, 0.15, 0.03, 0.15, L.concreteDark, 0, 0.015, 0);
+  const at = (y, sx, sz) => { const w = base + (top - base) * (y / H); return [sx * w, y, sz * w]; };
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) seg(M, at(0.03, sx, sz), at(H, sx, sz), 0.006, 0.004, burnt(L, dead, L.trim), 5);
+  for (let i = 0; i < secs; i++) {
+    const y0 = 0.03 + (H - 0.03) * i / secs, y1 = 0.03 + (H - 0.03) * (i + 1) / secs;
+    for (const [a, b] of [[[1, 1], [1, -1]], [[1, -1], [-1, -1]], [[-1, -1], [-1, 1]], [[-1, 1], [1, 1]]]) {
+      seg(M, at(y0, ...a), at(y1, ...b), 0.0025, 0.0025, L.metal, 4);
+      seg(M, at(y1, ...a), at(y1, ...b), 0.0025, 0.0025, L.metal, 4);
+    }
+    if (i % 2 === 1) ball(M, 0.007, lit('#ff3030', !dead && (Math.floor(t * 6 + i) % 3 !== 0), 0.95), at(y1, 1, 1)[0] + 0.006, y1, at(y1, 1, 1)[2] + 0.006, 1, 1, 1, 8);
+  }
+  // emitter rings round the upper mast, each swelling outward in turn while it jams
+  for (let i = 0; i < 3; i++) {
+    const y = H * (0.5 + i * 0.13), k = pulse > 0 ? (pulse * 2 + i / 3) % 1 : 0;
+    ringFlat(M, 0.04 + 0.09 * k, 0.004, lit(L.stripeColor, !dead, 0.4 + 0.5 * (1 - k)), 0, y, 0);
+  }
+  // the jammer array on top: a turning bar with two emitter panels and a dish, a beacon on the tip
+  const D = group(M, 'dish', 0, H + 0.01, 0); D.rotation.y = spin;
+  cbox(D, 0.2, 0.012, 0.02, L.metal, 0, 0.01, 0);
+  for (const s of [1, -1]) { cbox(D, 0.012, 0.07, 0.05, burnt(L, dead, L.hullLight), s * 0.1, 0.03, 0); cbox(D, 0.004, 0.05, 0.035, lit(L.stripeColor, !dead, 0.85), s * 0.107, 0.03, 0); }
+  const dsh = put(D, geo('jmdish', () => new THREE.SphereGeometry(1, 16, 8, 0, TAU, 0, Math.PI * 0.3)), burnt(L, dead, L.hullLight), 0, 0.05, 0); dsh.scale.setScalar(0.05); dsh.rotation.z = Math.PI / 2 + 0.3;
+  seg(D, [0, 0.02, 0], [0, 0.11, 0], 0.003, 0.002, L.metal, 4);
+  ball(D, 0.008, lit('#ff3030', !dead, 0.95), 0, 0.115, 0, 1, 1, 1, 8);
+  // guy wires from the mast's middle to the pad's corners (they go slack once it falls)
+  if (!fall) for (const [x, z] of [[0.27, 0.27], [0.27, -0.27], [-0.27, 0.27], [-0.27, -0.27]]) { seg(B, [x, 0.06, z], [-0.06, 0.06 + H * 0.62, -0.04], 0.0018, 0.0018, L.cable, 3); cbox(B, 0.02, 0.02, 0.02, L.metal, x, 0.07, z); }
+  if (anim === 'die') {
+    fireball(root, 0.1, 0.15, 0.1, 0.13, t / 0.6);
+    for (let i = 0; i < 8; i++) chunk(root, [0, 0.15, 0], L.bits[i], clamp01(t / 0.8), i % 2 ? SCORCH : L.metal);
+    if (t > 0.35) flames(root, L.flameSpots, t);
+  }
+}
+
+// =====================================================================================================================
 // Shield bearer — a heavy two-legged walker (0.3 tall) behind a tall shield with a glowing rim; braces it down.
 // =====================================================================================================================
 const A_SHIELD = { walk: { label: 'Walk', frames: 8, fps: 8 }, brace: { label: 'Brace', frames: 8, fps: 8 }, die: { label: 'Die', frames: 12, fps: 10, once: true } };
@@ -800,6 +860,11 @@ addRecipes({
     ...common, name: 'Jammer Truck', anims: A_JAM, dims: { len: 0.5, h: 0.34 },
     blurb: 'Used sparingly: raises a mast with a spinning dish and scrambles the mech\'s radar while it stands.',
     params: [paintParam, stripeParam], build: poseable(A_JAM, jamLook, drawJammer),
+  },
+  'ar-jam-mast': {
+    ...common, name: 'Jamming Mast', anims: A_JMAST, dims: { h: 1.0 },
+    blurb: 'A fixed relay: a lattice mast on a sandbagged pad, emitter rings and a turning jammer array on top. Scrambles radar for blocks around while it stands.',
+    params: [paintParam, stripeParam], build: poseable(A_JMAST, jmastLook, drawJamMast),
   },
   'ar-sniper': {
     ...common, name: 'Sniper Walker', anims: A_SNIPER, dims: { h: 0.4 },

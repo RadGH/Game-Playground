@@ -56,14 +56,16 @@ export const KNOBS = Object.freeze([
   K('crown.clumps', 'Leaf clumps', 1, 12, 1, 'i', { part: 'Crown' }),
   K('crown.clumpSize', 'Clump size', 0.5, 1.6, 0.01, 'n', { part: 'Crown' }),
   K('crown.squash', 'Crown height / width', 0.3, 2.2, 0.01, 'n', { part: 'Crown' }),
+  K('crown.spread', 'Spreading skirt (ball … broad dome)', 0, 1, 0.01, 'n', { part: 'Crown' }),
   K('crown.tiers', 'Needle tiers', 2, 9, 1, 'i', { part: 'Crown' }),
   K('crown.strands', 'Hanging strands', 4, 40, 1, 'i', { part: 'Crown' }),
   K('crown.strandLength', 'Strand length', 0.2, 1.4, 0.01, 'n', { part: 'Crown' }),
   K('crown.fronds', 'Fronds', 3, 16, 1, 'i', { part: 'Crown' }),
   K('crown.frondLength', 'Frond length', 0.5, 6, 0.05, 'n', { part: 'Crown' }),
-  K('leaves.picture', 'Leaf tufts', 0, 0, 0, 's', { part: 'Leaves', of: ['broadleaf', 'needle'] }),
+  K('leaves.picture', 'Leaf tufts', 0, 0, 0, 's', { part: 'Leaves', of: ['broadleaf', 'needle', 'autumn', 'blossom'] }),
   K('leaves.tint', 'Leaf colour', 0, 3, 0.01, 'c', { part: 'Leaves' }),
   K('leaves.tuftSize', 'Leaf tuft size (big leaves)', 0.6, 1.8, 0.01, 'n', { part: 'Leaves' }),
+  K('leaves.vary', 'Colour difference between clumps', 0, 1, 0.01, 'n', { part: 'Leaves' }),
   K('leaves.tuftCount', 'Leaf tufts per clump', 0.4, 2, 0.01, 'n', { part: 'Leaves' }),
   K('bark.tint', 'Bark colour', 0, 9, 0.01, 'c', { part: 'Bark' }),
   K('bark.bands', 'Birch bands', 0, 1, 1, 'b', { part: 'Bark' }),
@@ -116,7 +118,9 @@ export function setKnob(sp, path, value) {
 // ---------------------------------------------------------------- parts → the builder's flat row
 const ROWS = new WeakMap();
 export const forget = sp => ROWS.delete(sp);
-const PIC_ROW = { broadleaf: 0, needle: 1, small: 2, frond: 3 };
+const PIC_ROW = { broadleaf: 0, needle: 1, small: 2, frond: 3, autumn: 0, blossom: 0 };
+/** leaves.picture → the painted tuft row (js/tufts.js TUFT_KINDS) */
+const TUFT_KIND = { broadleaf: 'leaf', needle: 'needle', autumn: 'autumn', blossom: 'blossom' };
 /** The flat row js/build.js reads (the names the storybook builder always used). Age reshapes, at 1 it changes nothing. */
 export function rowOf(sp) {
   if (ROWS.has(sp)) return ROWS.get(sp);
@@ -141,10 +145,12 @@ export function rowOf(sp) {
   if (c.radius != null) row.crownR = c.radius * kC;
   if (c.clumps != null) row.clumps = c.clumps;
   if (c.squash != null) row.squash = c.squash;
+  if (c.spread != null) row.spread = c.spread;
+  if (l.vary != null) row.vary = l.vary;
   if (c.tiers != null) row.tiers = c.tiers;
   if (c.strands != null) { row.strands = c.strands; row.strandK = c.strandLength ?? 1; }
   if (c.fronds != null) { row.fronds = c.fronds; row.frondLen = c.frondLength * kC; }
-  if (l.picture) { row.leafRow = PIC_ROW[l.picture] ?? 0; row.leaf = l.tint || [1, 1, 1]; }
+  if (l.picture) { row.leafRow = PIC_ROW[l.picture] ?? 0; row.leaf = l.tint || [1, 1, 1]; if (TUFT_KIND[l.picture]) row.tuftKind = TUFT_KIND[l.picture]; }
   if (l.accent) row.accent = l.accent;
   ROWS.set(sp, row);
   return row;

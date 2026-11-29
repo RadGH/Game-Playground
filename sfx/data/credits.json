@@ -113,17 +113,6 @@
    ]
   },
   {
-   "title": "cheering and clapping crowd 2",
-   "author": "AlaskaRobotics",
-   "url": "https://freesound.org/people/AlaskaRobotics/sounds/221567/",
-   "license": "CC0 1.0",
-   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "source": "freesound",
-   "files": [
-    "fs/crowd.cheer-2.ogg"
-   ]
-  },
-  {
    "title": "squishy oobleck goo",
    "author": "AlaskaRobotics",
    "url": "https://freesound.org/people/AlaskaRobotics/sounds/221089/",
@@ -314,6 +303,18 @@
    "source": "freesound",
    "files": [
     "fs/ambience.forest-1.ogg"
+   ]
+  },
+  {
+   "title": "RoaringCrowd.wav",
+   "author": "benfree",
+   "url": "https://freesound.org/people/benfree/sounds/130568/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/crowd.roar-1.ogg",
+    "fs/crowd.roar-2.ogg"
    ]
   },
   {
@@ -640,17 +641,6 @@
    ]
   },
   {
-   "title": "Fanfare - Rpg",
-   "author": "colorsCrimsonTears",
-   "url": "https://freesound.org/people/colorsCrimsonTears/sounds/566203/",
-   "license": "CC0 1.0",
-   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "source": "freesound",
-   "files": [
-    "fs/quest.complete-2.ogg"
-   ]
-  },
-  {
    "title": "Fanfare 2 - Rpg",
    "author": "colorsCrimsonTears",
    "url": "https://freesound.org/people/colorsCrimsonTears/sounds/580310/",
@@ -730,6 +720,17 @@
    ]
   },
   {
+   "title": "R27-47-Drawbridge Opens.wav",
+   "author": "craigsmith",
+   "url": "https://freesound.org/people/craigsmith/sounds/483228/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/arena.gate-2.ogg"
+   ]
+  },
+  {
    "title": "R30-34-Red Tailed Hawk.wav",
    "author": "craigsmith",
    "url": "https://freesound.org/people/craigsmith/sounds/479610/",
@@ -797,6 +798,17 @@
    ]
   },
   {
+   "title": "TollBell.wav",
+   "author": "daytripper",
+   "url": "https://freesound.org/people/daytripper/sounds/73678/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/quest.complete-3.ogg"
+   ]
+  },
+  {
    "title": "Howling Wind Ambience",
    "author": "DBlover",
    "url": "https://freesound.org/people/DBlover/sounds/405601/",
@@ -816,6 +828,28 @@
    "source": "freesound",
    "files": [
     "fs/spell.nature.impact-1.ogg"
+   ]
+  },
+  {
+   "title": "Crowd cheer 2.wav",
+   "author": "deleted_user_2104797",
+   "url": "https://freesound.org/people/deleted_user_2104797/sounds/346689/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/crowd.cheer-2.ogg"
+   ]
+  },
+  {
+   "title": "Crowd Ouch.wav",
+   "author": "deleted_user_2104797",
+   "url": "https://freesound.org/people/deleted_user_2104797/sounds/324897/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/crowd.groan-2.ogg"
    ]
   },
   {
@@ -1018,6 +1052,17 @@
    ]
   },
   {
+   "title": "Large_crowd_medium_distance_stereo.wav",
+   "author": "eguobyte",
+   "url": "https://freesound.org/people/eguobyte/sounds/360703/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/ambience.arena-1.ogg"
+   ]
+  },
+  {
    "title": "Item or Material Pickup Pop 1 of 3",
    "author": "el_boss",
    "url": "https://freesound.org/people/el_boss/sounds/665183/",
@@ -1110,6 +1155,17 @@
    ]
   },
   {
+   "title": "Crowd Cheer",
+   "author": "FoolBoyMedia",
+   "url": "https://freesound.org/people/FoolBoyMedia/sounds/397434/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/crowd.cheer-1.ogg"
+   ]
+  },
+  {
    "title": "Steel Spring Bear Trap",
    "author": "fractionalist",
    "url": "https://freesound.org/people/fractionalist/sounds/644245/",
@@ -1130,17 +1186,6 @@
    "source": "freesound",
    "files": [
     "fs/spell.physical.travel-2.ogg"
-   ]
-  },
-  {
-   "title": "Success Fanfare Trumpets.mp3",
-   "author": "FunWithSound",
-   "url": "https://freesound.org/people/FunWithSound/sounds/456966/",
-   "license": "CC0 1.0",
-   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "source": "freesound",
-   "files": [
-    "fs/quest.complete-1.ogg"
    ]
   },
   {
@@ -1524,6 +1569,17 @@
    ]
   },
   {
+   "title": "JH Big Tom 2 (F 1.5 sec).wav",
+   "author": "Johnnie_Holiday",
+   "url": "https://freesound.org/people/Johnnie_Holiday/sounds/687924/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/arena.drum-1.ogg"
+   ]
+  },
+  {
    "title": "Water Pour",
    "author": "JohnsonBrandEditing",
    "url": "https://freesound.org/people/JohnsonBrandEditing/sounds/173930/",
@@ -1599,6 +1655,28 @@
    "source": "freesound",
    "files": [
     "fs/ambience.cave-1.ogg"
+   ]
+  },
+  {
+   "title": "Battle_horn_1.wav",
+   "author": "kirmm",
+   "url": "https://freesound.org/people/kirmm/sounds/392180/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/arena.horn-1.ogg"
+   ]
+  },
+  {
+   "title": "medieval horn by kris klavenes .wav..wav",
+   "author": "klavo1985",
+   "url": "https://freesound.org/people/klavo1985/sounds/402753/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/arena.horn-2.ogg"
    ]
   },
   {
@@ -2135,6 +2213,17 @@
    ]
   },
   {
+   "title": "crowd `oh - - disappointed.mp3",
+   "author": "mrrap4food",
+   "url": "https://freesound.org/people/mrrap4food/sounds/619007/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/crowd.groan-1.ogg"
+   ]
+  },
+  {
    "title": "Stone Slab Door Grinding - Heavy Rock Scrape (Mono)",
    "author": "NahuelMartinez",
    "url": "https://freesound.org/people/NahuelMartinez/sounds/844329/",
@@ -2292,6 +2381,17 @@
    "source": "freesound",
    "files": [
     "fs/spell.arcane.launch-1.ogg"
+   ]
+  },
+  {
+   "title": "Gate-Heavy-OpenClose-WAV.wav",
+   "author": "Omnisis",
+   "url": "https://freesound.org/people/Omnisis/sounds/336888/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/arena.gate-1.ogg"
    ]
   },
   {
@@ -2620,17 +2720,6 @@
    "source": "freesound",
    "files": [
     "fs/animal.pig.oink-2.ogg"
-   ]
-  },
-  {
-   "title": "Short Crowd Cheer.flac",
-   "author": "qubodup",
-   "url": "https://freesound.org/people/qubodup/sounds/182571/",
-   "license": "CC0 1.0",
-   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
-   "source": "freesound",
-   "files": [
-    "fs/crowd.cheer-1.ogg"
    ]
   },
   {
@@ -3112,6 +3201,17 @@
    ]
   },
   {
+   "title": "Deep bell.wav",
+   "author": "strongbot",
+   "url": "https://freesound.org/people/strongbot/sounds/274137/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/quest.complete-4.ogg"
+   ]
+  },
+  {
    "title": "Magic SFX for Games ",
    "author": "suntemple",
    "url": "https://freesound.org/people/suntemple/sounds/241809/",
@@ -3189,6 +3289,17 @@
    "source": "freesound",
    "files": [
     "fs/wolf.howl-2.ogg"
+   ]
+  },
+  {
+   "title": "Timpani C2",
+   "author": "Terry93D",
+   "url": "https://freesound.org/people/Terry93D/sounds/369394/",
+   "license": "CC0 1.0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "freesound",
+   "files": [
+    "fs/arena.drum-2.ogg"
    ]
   },
   {

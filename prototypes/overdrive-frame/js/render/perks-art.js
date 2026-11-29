@@ -76,7 +76,7 @@ function skillFx(ev, S, view, snd, mine) {
       fx.smoke(ev.x, ev.z, 5, { life: [1, 1.8], rise: 0.1, size: [14, 24], spread: ev.r * 0.6, color: '#c8e6ff' });
       live(view).push({ k: 'frost', x: ev.x, z: ev.z, r: ev.r, t: ev.t, age: 0 });
       snd('spell.ice.impact', ev.x, ev.z, { gain: 0.9 }); break;
-    case 'lance': live(view).push({ k: 'lance', x: ev.x, z: ev.z, r: ev.r, t: ev.t, age: 0, snd }); snd('hvf.bell', ev.x, ev.z, { gain: 0.5, pitch: 0.7 }); break;
+    case 'lance': live(view).push({ k: 'lance', x: ev.x, z: ev.z, r: ev.r, t: ev.t, age: 0, snd }); snd('spell.lightning.launch', ev.x, ev.z, { gain: 0.45, pitch: 0.7 }); break;
     case 'overdrive': fx.light(ev.x, ev.z, 2.4, 0.6, '#ffb02e', 1.5); fx.spark(ev.x, ev.z, 0.5, 20, { speed: [2, 5], life: [0.2, 0.5], color: '#ffd27a' }); snd('spell.lightning.launch', ev.x, ev.z, { gain: 0.8 }); break;
   }
   return true;

@@ -12,6 +12,7 @@
 //                             (the 'slow' status: mech.js moves it at STATUS.slow.mul while it lasts). Shot down, it
 //                             bursts too — so shoot it far away
 import { addStatus } from './damage.js';
+import { reaches, fromY, REACH } from './height.js';   // #117: the flame cone is low; a frame above it isn't burned
 
 const angleDiff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 function seek(e, ux, uz, speed, dt, grip = 4) { e.vx += (ux * speed - e.vx) * Math.min(1, grip * dt); e.vz += (uz * speed - e.vz) * Math.min(1, grip * dt); }
@@ -39,7 +40,7 @@ export const ROLE_JOBS = {
         e.tick = K.tick;
         for (const m of targets(S)) {
           const dx = m.x - e.x, dz = m.z - e.z, d = Math.hypot(dx, dz);
-          if (d > K.range + (m.r || 0.2) || Math.abs(angleDiff(Math.atan2(dz, dx), e.aim)) > K.arc) continue;
+          if (d > K.range + (m.r || 0.2) || Math.abs(angleDiff(Math.atan2(dz, dx), e.aim)) > K.arc || !reaches(m, fromY(e), REACH.flame)) continue;
           S.hurtPlayer(m, dmg * K.tick, 'fire', e);
           if (!m.ally) addStatus(m, 'burn', dmg * K.tick * 3);
         }

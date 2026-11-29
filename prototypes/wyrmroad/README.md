@@ -1,8 +1,8 @@
 # Wyrmroad
 
-**Status:** high-detail models (2026-11-23): a first-start choice between High detail (hand-painted fal.ai monsters + Tabard heroes wearing their gear) and Legacy (Chibi 2.6), switchable live in Settings; the wisps are elementals now. Round 2 (2026-11-21) — three acts: Act I's six chapters, then two choices split the road four ways (24 chapters, 12 per play-through, four endings), staged cinematics, 286 gear pieces, levels to 20, local co-op 1–4 and online rooms. Owner played round 1 (23 reports, all fixed this round).
+**Status:** fairer fights (2026-11-28, owner report #122): 2 s knock-down guard after getting up, Lantern Hounds pounce less, Captain Vessa (Saltmere Docks) softened. high-detail models (2026-11-23): a first-start choice between High detail (hand-painted fal.ai monsters + Tabard heroes wearing their gear) and Legacy (Chibi 2.6), switchable live in Settings; the wisps are elementals now. Round 2 (2026-11-21) — three acts: Act I's six chapters, then two choices split the road four ways (24 chapters, 12 per play-through, four endings), staged cinematics, 286 gear pieces, levels to 20, local co-op 1–4 and online rooms. Owner played round 1 (23 reports, all fixed this round).
 **Play:** LAN stable http://192.168.1.34:8400/prototypes/wyrmroad/ (https for controllers: https://192.168.1.34:8442/prototypes/wyrmroad/) · dev 8401 · public https://games.radgh.com/wyrmroad/ · online rooms: LAN dev `tools/game-servers.sh start wyrmroad-dev` (8641 / wss 8643; stable 8640 / 8642), live wss://games.radgh.com/ws/wyrmroad
-**Next:** owner looks at the high-detail models (choice screen, a chapter, the bag) and the play-test of round 2 (feel, difficulty, phone frame rate on a real device); read in-game reports first.
+**Next:** owner tries Saltmere Docks again (hounds + Vessa, #122); the bots still lose to Vessa as the Arcanist (they stand in sword range instead of keeping away) — if the owner finds the Arcanist too weak there, look at the Arcanist bot and her reach next. owner looks at the high-detail models (choice screen, a chapter, the bag) and the play-test of round 2 (feel, difficulty, phone frame rate on a real device); read in-game reports first.
 **Parked:** high-detail leftovers (below: giants and flame ghosts stay legacy, the creator and item icons are legacy, no off-hand blade on Tabard); enemy groups that work together beyond healers, a cart-ride bonus stage, New Game+, more heroes (genre sheet "grow it" list — docs/PLAN.md Rounds). Model Library Meshy enemies not used (owner decides).
 
 A side-scrolling 3D beat 'em up. Four Chibi 2.6 heroes — Vanguard, Duelist, Arcanist, Warden — fight down the
@@ -105,6 +105,14 @@ from `tools/model-cards.mjs`); Settings → Characters switches it live (`settin
   `tests/ui/tour.mjs`, `tests/card-shot.mjs` (the games.radgh.com picture).
 
 ## History
+- 2026-11-28 — owner report #122 (Saltmere Docks: "the dogs knocking me down", "can't beat the final boss"). Cause: two
+  hounds took turns pouncing (knock-down, cd 2.6 s) and the 0.7 s get-up safety was shorter than their cycle, so a
+  player could be floored 7 times in a row; Vessa's sword cut (every 1.2 s) did most of her damage. Fix: `downGuard`
+  tuning (2 s after the get-up safety: knock-down blows only stagger a hero — `react` in `js/sim/brawl.js`); hound
+  pounce cd 4 s, wind-up 0.65 s, dmg 1.2, kb 4; Vessa hp 720 → 600, cut cd 1.8 s / wind-up 0.5 s / dmg 1.1, rush cd
+  5.5 s, volley 5 arrows dmg 1.1 delay 1.3 s, guards summon every 22 s. Sim (no-block bot, 16 seeds): hound packs
+  longest knock-down chain 7 → 1, floor time 19% → 15%, damage 164 → 97; Vessa damage taken 302–534 → 219–385
+  (Vanguard/Duelist/Warden). The Arcanist bot still loses to Vessa (2/16, was 0/16): it stands in her sword range.
 - 2026-11-23 — high-detail models: first-start choice + Settings switch, fal enemies and Tabard heroes through one
   table (`data/hd-models.json`), HD portraits and paper-doll; Lantern Wisp → Lantern Elemental, Briar Sprite → Briar Elemental.
 - 2026-11-21 — round 2: Acts II and III (four roads, four endings, 18 new chapters and bosses, giant back-edge bosses,

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tree Kit — in your own game</title>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="css/example.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+</head>
+<body class="tkx">
+<!-- The README's "Use it in another game" example, running: js/example.js uses ONLY js/kit.js (the kit's one door).
+     ?q=high|medium|low  window.__tkx = { ready, stats() } for tests. -->
+<div id="stage" class="tkx-stage"></div>
+<header class="tkx-card">
+  <a class="tkx-back" href="./">← Tree Kit</a>
+  <h1>Trees in your own game</h1>
+  <p>This glade is built with only <code>treekit/js/kit.js</code>: three trees from <code>makeTree</code>, a 200-tree wood from <code>makeForest</code>, one wind.</p>
+  <div class="tkx-seg" id="quality" role="radiogroup" aria-label="Quality">
+    <button type="button" data-q="high">High</button><button type="button" data-q="medium">Medium</button><button type="button" data-q="low">Low</button>
+  </div>
+  <dl class="tkx-stats" id="stats"></dl>
+</header>
+<script type="module" src="js/example.js"></script>
+</body>
+</html>

@@ -4,6 +4,7 @@
 // the interact prompt under it, damage numbers and name tags, the log, the downed/respawn panel, and the window
 // buttons. Text is only rewritten when it changes (lessons H3: a HUD rewriting itself every frame stutters).
 // Bars that come and go float over the play area and never push it (rule 68). Corner buttons own their corner.
+import { withArenaRewards } from './arena-quests.js';
 import { fmt, hp as fmtHp, secs } from '../../../../../shared/format.js';
 import { castRow, spellSources, barFor } from '../../rules/classes.js';
 import { xpToReach } from '../../rules/levels.js';
@@ -317,7 +318,7 @@ export function createHud(app, play) {
       // quest tracker (≤ 3 quests: name, region, the step with its counts, distance; coloured by level) + the guide
       if (app.ws && app.W) {
         const wsLike = { quests: app.ws.quests || {}, flags: app.ws.flags || [], playerFlags: { [c.id]: app.ws.my || [] } };
-        const L = questLog(app.W.book, wsLike, { playerId: c.id, level: c.level, flags: app.me?.flags || [] });
+        const L = withArenaRewards(app, questLog(app.W.book, wsLike, { playerId: c.id, level: c.level, flags: app.me?.flags || [] }));
         lastLog = L;
         const pos = S.drawnMe;
         const { list, marked } = followed(app, L);
@@ -330,7 +331,7 @@ export function createHud(app, play) {
           lastTrack = k;
           el.tracker.innerHTML = rows.length ? `<h4>Quests</h4>${rows.map(({ q, g, region }) => {
             const step = q.status === 'ready' ? `Return to ${q.turnIn?.name || 'the quest giver'}` : q.steps.find(s => s.current)?.text || '';
-            const where = g?.far ? g.via : regionLabel(app, region);
+            const where = q.kind === 'arena' ? 'The Arena Court' : g?.far ? g.via : regionLabel(app, region);
             return `<button type="button" class="hud-q ${q.kind} lv-${tone(q.level, q.level, c.level)}${q.id === marked?.id ? ' on' : ''}" data-mark="${esc(q.id)}" aria-label="${esc(q.title)}"><b><i class="hud-q-dia"></i>${esc(q.title)}</b><small><span class="hud-q-where">${esc(where)}</span><span class="hud-q-dist" data-dist="${esc(q.id)}"></span></small><span class="hud-q-step">${esc(step)}${q.progress ? ` <em>${esc(q.progress)}</em>` : ''}</span></button>`;
           }).join('')}` : '';
           for (const n of el.tracker.querySelectorAll('button')) n.style.pointerEvents = 'auto';

@@ -91,7 +91,7 @@ function addAlly(G, allyId) {
 function baseEntity(G, o) {
   return {
     id: G.nextId++, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, dir: 1, hp: 1, max: 1, state: 'idle', st: 0, mv: null, mvKind: null,
-    hitSet: null, fired: false, stunT: 0, invT: 0, freezeT: 0, slowT: 0, slowK: 0, burnT: 0, hs: 0, grab: null, heldBy: null,
+    hitSet: null, fired: false, stunT: 0, invT: 0, downGuardT: 0, freezeT: 0, slowT: 0, slowK: 0, burnT: 0, hs: 0, grab: null, heldBy: null,
     grabT: 0, buffs: [], anim: 'idle', ...o,
   };
 }
@@ -194,7 +194,7 @@ const want = (h, k) => h.buf[k] > 0;
 
 function timers(G, e, dt) {
   e.st += dt;
-  for (const k of ['stunT', 'invT', 'freezeT', 'slowT', 'guardT']) if (e[k] > 0) e[k] = Math.max(0, e[k] - dt);
+  for (const k of ['stunT', 'invT', 'freezeT', 'slowT', 'guardT', 'downGuardT']) if (e[k] > 0) e[k] = Math.max(0, e[k] - dt);
   // a knockdown-resist meter fills back up after a quiet spell (enemies.json down.refill)
   if (e.meterT > 0) { e.meterT -= dt; if (e.meterT <= 0 && e.def?.down?.resist) { e.downMeter = e.def.down.resist; G.events.push({ type: 'stagger', id: e.id, what: 'ready', left: e.downMeter, of: e.downMeter }); } }
   if (e.burnT > 0) { e.burnT -= dt; e.burnAcc = (e.burnAcc || 0) + dt; if (e.burnAcc >= 0.5) { e.burnAcc = 0; dealRaw(G, e, Math.max(1, Math.round(e.max * 0.02)), e.burnBy); } }
@@ -250,7 +250,7 @@ function stepHero(G, h, inp, dt) {
       if (h.pull) { stepPulled(G, h, dt); return; }
       if (h.stunT <= 0 && h.freezeT <= 0) setIdle(h); physics(G, h, dt); return;
     case 'air': physics(G, h, dt, { friction: 0 }); return;
-    case 'down': physics(G, h, dt); if (h.st >= T.knockdownTime) { setIdle(h); h.invT = T.getUpGrace; G.events.push({ type: 'move', id: h.id, anim: 'getup' }); } return;
+    case 'down': physics(G, h, dt); if (h.st >= T.knockdownTime) { setIdle(h); h.invT = T.getUpGrace; h.downGuardT = T.getUpGrace + (T.downGuard || 0); G.events.push({ type: 'move', id: h.id, anim: 'getup' }); } return;
     case 'held': return;
     case 'move':
       if (h.mv?.channel) { stepChannel(G, h, inp, dt); return; }
@@ -684,6 +684,12 @@ function react(G, a, o, hit, from, opts = {}) {
     o.poiseDmg = 0;
   }
   if (o.side === 'hero' && steady(o)) return;
+  // a hero who has just got up can be hit but not floored again for a moment (Wyrmroad #122: two hounds took turns
+  // pouncing, so a player spent a whole fight on the floor) — the blow only staggers them
+  if (o.side === 'hero' && o.downGuardT > 0 && (hit.down || (hit.up || 0) > 0) && o.y <= 0.05 && o.state !== 'air') {
+    o.state = 'hurt'; o.st = 0; o.mv = null; o.stunT = Math.min(0.3, hit.stun || 0.3); o.vx = from * Math.min(hit.kb || 0, 3) * 0.6; o.anim = 'hit';
+    return;
+  }
   if (o.state === 'move' && o.ai) o.ai.token = false;
   const kb = hit.kb || 0, airborne = o.y > 0.05 || o.state === 'air';
   // knockdown kinds (enemies.json `down`): some soak knockdowns on a meter, some stay standing, bosses have a limit

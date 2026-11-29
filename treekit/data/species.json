@@ -11,8 +11,8 @@
       "bark": { "tint": [1.6, 1.22, 0.92], "bands": false },
       "wind": { "stiffness": 0.6, "sway": 0.45, "flutter": 1 },
       "branches": { "count": 3, "from": 0.82, "to": 0.95, "rise": 0.25, "thickness": 0.62, "tip": 0.28 },
-      "crown": { "radius": 4.8, "clumps": 5, "clumpSize": 1, "squash": 0.78 },
-      "leaves": { "picture": "broadleaf", "tint": [0.88, 1.22, 0.5], "tuftSize": 1, "tuftCount": 1 }
+      "crown": { "radius": 4.8, "clumps": 5, "clumpSize": 1, "squash": 0.78, "spread": 0.6 },
+      "leaves": { "picture": "broadleaf", "tint": [0.88, 1.22, 0.5], "tuftSize": 1, "tuftCount": 1, "vary": 0.35 }
     },
     "beech": {
       "label": "Beech",
@@ -24,7 +24,7 @@
       "wind": { "stiffness": 0.45, "sway": 0.6, "flutter": 1 },
       "branches": { "rise": 0.25, "thickness": 0.62, "tip": 0.28 },
       "crown": { "radius": 3.7, "clumps": 4, "clumpSize": 1 },
-      "leaves": { "picture": "broadleaf", "tint": [1.02, 1.22, 0.45], "tuftSize": 1, "tuftCount": 1 }
+      "leaves": { "picture": "broadleaf", "tint": [1.02, 1.22, 0.45], "tuftSize": 1, "tuftCount": 1, "vary": 0.35 }
     },
     "birch": {
       "label": "Birch",
@@ -35,8 +35,8 @@
       "bark": { "tint": [4.6, 6.4, 8.4], "bands": true },
       "wind": { "stiffness": 0.2, "sway": 1, "flutter": 1.3 },
       "branches": { "rise": 0.25, "thickness": 0.62, "tip": 0.28 },
-      "crown": { "radius": 3, "clumps": 4, "clumpSize": 1 },
-      "leaves": { "picture": "broadleaf", "tint": [1.1, 1.26, 0.42], "tuftSize": 1, "tuftCount": 1 }
+      "crown": { "radius": 3.3, "clumps": 5, "clumpSize": 1 },
+      "leaves": { "picture": "broadleaf", "tint": [1.1, 1.26, 0.42], "tuftSize": 1, "tuftCount": 1, "vary": 0.35 }
     },
     "silver_birch": {
       "label": "Silver birch",
@@ -47,8 +47,8 @@
       "bark": { "tint": [4.6, 6.4, 8.4], "bands": true },
       "wind": { "stiffness": 0.2, "sway": 1, "flutter": 1.3 },
       "branches": { "rise": 0.25, "thickness": 0.62, "tip": 0.28 },
-      "crown": { "radius": 3, "clumps": 4, "clumpSize": 1 },
-      "leaves": { "picture": "broadleaf", "tint": [1.1, 1.26, 0.42], "tuftSize": 1, "tuftCount": 1 }
+      "crown": { "radius": 3.3, "clumps": 5, "clumpSize": 1 },
+      "leaves": { "picture": "broadleaf", "tint": [1.1, 1.26, 0.42], "tuftSize": 1, "tuftCount": 1, "vary": 0.35 }
     },
     "ancient_oak": {
       "label": "Ancient oak",
@@ -59,8 +59,8 @@
       "bark": { "tint": [1.45, 1.12, 0.88], "bands": false },
       "wind": { "stiffness": 0.85, "sway": 0.28, "flutter": 0.8 },
       "branches": { "count": 5, "from": 0.82, "to": 0.95, "rise": 0.25, "thickness": 0.62, "tip": 0.28 },
-      "crown": { "radius": 12, "clumps": 7, "clumpSize": 1, "squash": 0.72 },
-      "leaves": { "picture": "broadleaf", "tint": [0.8, 1.16, 0.6], "tuftSize": 1, "tuftCount": 1, "accent": { "kind": "glow", "color": [2.6, 2.2, 1], "n": 22 } }
+      "crown": { "radius": 12, "clumps": 7, "clumpSize": 1, "squash": 0.72, "spread": 0.7 },
+      "leaves": { "picture": "broadleaf", "tint": [0.8, 1.16, 0.6], "tuftSize": 1, "tuftCount": 1, "accent": { "kind": "glow", "color": [2.6, 2.2, 1], "n": 22 }, "vary": 0.35 }
     },
     "willow": {
       "label": "Willow",
@@ -72,7 +72,7 @@
       "wind": { "stiffness": 0.4, "sway": 0.5, "flutter": 1.5 },
       "branches": { "count": 4, "from": 0.82, "to": 0.95, "rise": 0.25, "thickness": 0.62, "tip": 0.28 },
       "crown": { "radius": 5.5, "clumps": 5, "clumpSize": 1, "squash": 0.55, "strands": 22, "strandLength": 0.5 },
-      "leaves": { "picture": "broadleaf", "tint": [0.98, 1.22, 0.48], "tuftSize": 1, "tuftCount": 1 }
+      "leaves": { "picture": "broadleaf", "tint": [0.98, 1.22, 0.48], "tuftSize": 1, "tuftCount": 1, "vary": 0.35 }
     },
     "pine": {
       "label": "Pine",
@@ -83,7 +83,7 @@
       "bark": { "tint": [1.65, 1.15, 0.85], "bands": false },
       "wind": { "stiffness": 0.55, "sway": 0.5, "flutter": 0.7 },
       "crown": { "radius": 4.6, "tiers": 4 },
-      "leaves": { "picture": "needle", "tint": [0.8, 1.1, 0.72], "tuftSize": 1, "tuftCount": 1 }
+      "leaves": { "picture": "needle", "tint": [0.8, 1.1, 0.72], "tuftSize": 1, "tuftCount": 1, "vary": 0.35 }
     },
     "fir": {
       "label": "Fir",
@@ -94,7 +94,7 @@
       "bark": { "tint": [1.25, 1, 0.8], "bands": false },
       "wind": { "stiffness": 0.6, "sway": 0.5, "flutter": 0.7 },
       "crown": { "radius": 4, "tiers": 5 },
-      "leaves": { "picture": "needle", "tint": [0.78, 1.12, 0.8], "tuftSize": 1, "tuftCount": 1 }
+      "leaves": { "picture": "needle", "tint": [0.78, 1.12, 0.8], "tuftSize": 1, "tuftCount": 1, "vary": 0.35 }
     },
     "spruce": {
       "label": "Spruce",
@@ -105,7 +105,7 @@
       "bark": { "tint": [1.2, 0.98, 0.82], "bands": false },
       "wind": { "stiffness": 0.6, "sway": 0.42, "flutter": 0.7 },
       "crown": { "radius": 3.8, "tiers": 6 },
-      "leaves": { "picture": "needle", "tint": [0.68, 1.02, 0.86], "tuftSize": 1, "tuftCount": 1 }
+      "leaves": { "picture": "needle", "tint": [0.68, 1.02, 0.86], "tuftSize": 1, "tuftCount": 1, "vary": 0.35 }
     },
     "dead_snag": {
       "label": "Dead snag",
@@ -148,7 +148,7 @@
       "wind": { "stiffness": 0.5, "sway": 1.3, "flutter": 1.2 },
       "branches": { "count": 0, "from": 0.82, "to": 0.95, "rise": 0.25, "thickness": 0.62, "tip": 0.28 },
       "crown": { "radius": 1.3, "clumps": 4, "clumpSize": 1, "squash": 0.7 },
-      "leaves": { "picture": "broadleaf", "tint": [0.8, 1.12, 0.48], "tuftSize": 1, "tuftCount": 1 }
+      "leaves": { "picture": "broadleaf", "tint": [0.8, 1.12, 0.48], "tuftSize": 1, "tuftCount": 1, "vary": 0.25 }
     },
     "shrub_tall": {
       "label": "Tall shrub",
@@ -160,7 +160,7 @@
       "wind": { "stiffness": 0.5, "sway": 1.2, "flutter": 1.2 },
       "branches": { "count": 0, "from": 0.82, "to": 0.95, "rise": 0.25, "thickness": 0.62, "tip": 0.28 },
       "crown": { "radius": 1.5, "clumps": 4, "clumpSize": 1, "squash": 0.95 },
-      "leaves": { "picture": "broadleaf", "tint": [0.9, 1.18, 0.5], "tuftSize": 1, "tuftCount": 1 }
+      "leaves": { "picture": "broadleaf", "tint": [0.9, 1.18, 0.5], "tuftSize": 1, "tuftCount": 1, "vary": 0.25 }
     },
     "shrub_berry": {
       "label": "Berry shrub",
@@ -172,7 +172,7 @@
       "wind": { "stiffness": 0.5, "sway": 1.3, "flutter": 1.2 },
       "branches": { "count": 0, "from": 0.82, "to": 0.95, "rise": 0.25, "thickness": 0.62, "tip": 0.28 },
       "crown": { "radius": 1.2, "clumps": 3, "clumpSize": 1, "squash": 0.72 },
-      "leaves": { "picture": "broadleaf", "tint": [0.74, 1.04, 0.5], "tuftSize": 1, "tuftCount": 1, "accent": { "kind": "blossom", "color": [2.3, 0.75, 0.9], "n": 9 } }
+      "leaves": { "picture": "broadleaf", "tint": [0.74, 1.04, 0.5], "tuftSize": 1, "tuftCount": 1, "accent": { "kind": "blossom", "color": [2.3, 0.75, 0.9], "n": 9 }, "vary": 0.25 }
     },
     "shrub_dry": {
       "label": "Dry shrub",
@@ -184,7 +184,7 @@
       "wind": { "stiffness": 0.5, "sway": 1.3, "flutter": 1.2 },
       "branches": { "count": 0, "from": 0.82, "to": 0.95, "rise": 0.25, "thickness": 0.62, "tip": 0.28 },
       "crown": { "radius": 1.15, "clumps": 3, "clumpSize": 1, "squash": 0.7 },
-      "leaves": { "picture": "broadleaf", "tint": [1.15, 1.1, 0.5], "tuftSize": 1, "tuftCount": 1 }
+      "leaves": { "picture": "broadleaf", "tint": [1.15, 1.1, 0.5], "tuftSize": 1, "tuftCount": 1, "vary": 0.25 }
     },
     "sapling": {
       "label": "Sapling",
@@ -195,8 +195,8 @@
       "bark": { "tint": [1.6, 1.22, 0.92], "bands": false },
       "wind": { "stiffness": 0.3, "sway": 0.95, "flutter": 1.2 },
       "branches": { "count": 2, "from": 0.82, "to": 0.95, "rise": 0.25, "thickness": 0.62, "tip": 0.28 },
-      "crown": { "radius": 2.4, "clumps": 4, "clumpSize": 1, "squash": 0.85 },
-      "leaves": { "picture": "broadleaf", "tint": [0.95, 1.24, 0.5], "tuftSize": 1, "tuftCount": 1 }
+      "crown": { "radius": 2.4, "clumps": 4, "clumpSize": 1, "squash": 0.85, "spread": 0.25 },
+      "leaves": { "picture": "broadleaf", "tint": [0.95, 1.24, 0.5], "tuftSize": 1, "tuftCount": 1, "vary": 0.35 }
     },
     "story_fern_a": {
       "label": "Tree fern (small)",
@@ -230,6 +230,65 @@
       "wind": { "stiffness": 0.4, "sway": 0.9, "flutter": 1.3 },
       "crown": { "fronds": 11, "frondLength": 2.1 },
       "leaves": { "picture": "frond", "tint": [0.92, 1.22, 0.5] }
+    },
+    "autumn_maple": {
+      "label": "Autumn maple",
+      "form": "round",
+      "size": { "height": 13, "age": 1 },
+      "trunk": { "radius": 0.5, "topRadius": 0.33, "flare": 0.65, "twist": 0.4, "flutes": 0.08, "lean": 0.04, "bend": 0.05, "crownStart": 0.38 },
+      "roots": { "count": 0, "reach": 2.2, "thickness": 0.4, "rise": 0.5 },
+      "bark": { "tint": [1.35, 1.2, 1.05], "bands": false },
+      "wind": { "stiffness": 0.5, "sway": 0.55, "flutter": 1.2 },
+      "branches": { "count": 4, "from": 0.8, "to": 0.95, "rise": 0.3, "thickness": 0.6, "tip": 0.26 },
+      "crown": { "radius": 4.9, "clumps": 6, "clumpSize": 1, "squash": 0.85, "spread": 0.45 },
+      "leaves": { "picture": "autumn", "tint": [1, 1, 1], "tuftSize": 1, "tuftCount": 1, "vary": 0.4 }
+    },
+    "gnarled_oak": {
+      "label": "Gnarled oak",
+      "form": "round",
+      "size": { "height": 12, "age": 1.3 },
+      "trunk": { "radius": 0.75, "topRadius": 0.42, "flare": 1.1, "twist": 1.6, "flutes": 0.2, "lean": 0.12, "bend": 0.12, "crownStart": 0.4 },
+      "roots": { "count": 5, "reach": 2.6, "thickness": 0.42, "rise": 0.7 },
+      "bark": { "tint": [1.3, 1.12, 0.95], "bands": false },
+      "wind": { "stiffness": 0.85, "sway": 0.32, "flutter": 0.9 },
+      "branches": { "count": 5, "from": 0.7, "to": 0.92, "rise": 0.05, "thickness": 0.7, "tip": 0.3 },
+      "crown": { "radius": 5.6, "clumps": 6, "clumpSize": 0.92, "squash": 0.62, "spread": 0.85 },
+      "leaves": { "picture": "broadleaf", "tint": [0.82, 1.08, 0.52], "tuftSize": 1, "tuftCount": 1, "vary": 0.45 }
+    },
+    "blossom_tree": {
+      "label": "Blossom tree",
+      "form": "round",
+      "size": { "height": 9, "age": 1 },
+      "trunk": { "radius": 0.36, "topRadius": 0.24, "flare": 0.6, "twist": 0.8, "flutes": 0.1, "lean": 0.08, "bend": 0.08, "crownStart": 0.4 },
+      "roots": { "count": 0, "reach": 2.2, "thickness": 0.4, "rise": 0.5 },
+      "bark": { "tint": [1.25, 0.95, 0.9], "bands": false },
+      "wind": { "stiffness": 0.4, "sway": 0.7, "flutter": 1.3 },
+      "branches": { "count": 4, "from": 0.75, "to": 0.93, "rise": 0.2, "thickness": 0.62, "tip": 0.26 },
+      "crown": { "radius": 4.2, "clumps": 6, "clumpSize": 0.95, "squash": 0.7, "spread": 0.55 },
+      "leaves": { "picture": "blossom", "tint": [1, 1, 1], "tuftSize": 1, "tuftCount": 1, "vary": 0.3 }
+    },
+    "poplar": {
+      "label": "Poplar",
+      "form": "tall",
+      "size": { "height": 18, "age": 1 },
+      "trunk": { "radius": 0.42, "topRadius": 0.2, "flare": 0.5, "twist": 0.3, "flutes": 0.06, "lean": 0.015, "bend": 0.02, "crownStart": 0.26 },
+      "roots": { "count": 0, "reach": 2.2, "thickness": 0.4, "rise": 0.5 },
+      "bark": { "tint": [1.8, 1.7, 1.5], "bands": false },
+      "wind": { "stiffness": 0.3, "sway": 0.8, "flutter": 1.6 },
+      "branches": { "rise": 0.4, "thickness": 0.55, "tip": 0.25 },
+      "crown": { "radius": 2.4, "clumps": 7, "clumpSize": 1.05 },
+      "leaves": { "picture": "broadleaf", "tint": [1.02, 1.2, 0.5], "tuftSize": 0.9, "tuftCount": 1.1, "vary": 0.3 }
+    },
+    "cedar": {
+      "label": "Cedar",
+      "form": "crown",
+      "size": { "height": 18, "age": 1 },
+      "trunk": { "radius": 0.6, "topRadius": 0.22, "flare": 0.75, "twist": 0.5, "flutes": 0.1, "lean": 0.03, "bend": 0.03, "crownStart": 0.3 },
+      "roots": { "count": 0, "reach": 2.2, "thickness": 0.4, "rise": 0.5 },
+      "bark": { "tint": [1.55, 1.12, 0.9], "bands": false },
+      "wind": { "stiffness": 0.7, "sway": 0.4, "flutter": 0.6 },
+      "crown": { "radius": 7, "tiers": 4 },
+      "leaves": { "picture": "needle", "tint": [0.72, 1.02, 0.95], "tuftSize": 1, "tuftCount": 1, "vary": 0.3 }
     }
   },
   "detail": [
@@ -239,16 +298,16 @@
   ],
   "oathwild": {
     "trees": {
-      "oak-a": { "tree": "oak", "height": 21, "trunk": 0.89, "crown": 8.27 },
-      "oak-b": { "tree": "oak", "height": 24, "trunk": 1.03, "crown": 9.46 },
-      "birch": { "tree": "birch", "height": 20, "trunk": 0.62, "crown": 4.73 },
-      "pine-a": { "tree": "pine", "height": 26, "trunk": 0.65, "crown": 6.33 },
-      "pine-b": { "tree": "spruce", "height": 27, "trunk": 0.65, "crown": 4.99 },
-      "willow": { "tree": "willow", "height": 16, "trunk": 0.84, "crown": 8.09 },
-      "marsh-tree": { "tree": "beech", "height": 19, "trunk": 0.69, "crown": 4.81 },
+      "oak-a": { "tree": "oak", "height": 21, "trunk": 0.89, "crown": 8.26 },
+      "oak-b": { "tree": "oak", "height": 24, "trunk": 1.03, "crown": 9.45 },
+      "birch": { "tree": "birch", "height": 20, "trunk": 0.63, "crown": 5.26 },
+      "pine-a": { "tree": "pine", "height": 26, "trunk": 0.73, "crown": 7.25 },
+      "pine-b": { "tree": "spruce", "height": 27, "trunk": 0.68, "crown": 5.26 },
+      "willow": { "tree": "willow", "height": 16, "trunk": 0.84, "crown": 8.07 },
+      "marsh-tree": { "tree": "beech", "height": 19, "trunk": 0.68, "crown": 4.77 },
       "dead-tree": { "tree": "dead_pine", "height": 18, "trunk": 0.48, "crown": 4.24 },
       "ancient-oak": { "tree": "ancient_oak", "height": 38, "giant": true, "trunk": 3.4, "crown": 17.89 },
-      "giant-spruce": { "tree": "spruce", "height": 44, "giant": true, "trunk": 1.13, "crown": 8.13 }
+      "giant-spruce": { "tree": "spruce", "height": 44, "giant": true, "trunk": 1.18, "crown": 8.58 }
     },
     "understory": {
       "shrub": { "tree": "shrub", "height": 1.8, "shadow": false },

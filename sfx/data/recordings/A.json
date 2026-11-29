@@ -280,10 +280,10 @@
  },
  "quest.complete": {
   "files": [
-   "fs/quest.complete-1.ogg",
-   "fs/quest.complete-2.ogg"
+   "fs/quest.complete-3.ogg",
+   "fs/quest.complete-4.ogg"
   ],
-  "note": "brass success fanfare + short RPG fanfare (replaces Kenney)"
+  "note": "One low bell toll per take (a big tolling bell, daytripper; one strike of a deep bell, strongbot), 2.5 s. Replaced the brass/RPG fanfares the owner banned as cartoony (Oathwild #171, 2026-11-28; see banned.json)."
  },
  "night.ambush": {
   "files": [
@@ -388,12 +388,40 @@
    "fs/crowd.cheer-1.ogg",
    "fs/crowd.cheer-2.ogg"
   ],
-  "note": "short crowd cheers with clapping"
+  "note": "A big stadium crowd cheering with whistles and hollers (FoolBoyMedia) + a large audience cheer (2026-11-28, replaced the thin short cheers)."
  },
  "victory.horn": {
   "files": [
    "fs/victory.horn-1.ogg"
   ],
   "note": "A low brass victory horn, three seconds (Kubatko), for a grounded win instead of a cartoon fanfare (Wyrmroad #108, 2026-11-21)."
+ },
+ "arena.horn": {
+  "files": [
+   "fs/arena.horn-1.ogg",
+   "fs/arena.horn-2.ogg"
+  ],
+  "note": "Deep war horn blast for a wave coming out of the gates: a viking battle horn (kirmm) and a medieval horn (klavo1985), 3 s (Oathwild #171)."
+ },
+ "crowd.roar": {
+  "files": [
+   "fs/crowd.roar-1.ogg",
+   "fs/crowd.roar-2.ogg"
+  ],
+  "note": "Thunderous stadium crowd roar (benfree), two 3.5 s cuts \u2014 a boss coming out, a victory (Oathwild #171)."
+ },
+ "crowd.groan": {
+  "files": [
+   "fs/crowd.groan-1.ogg",
+   "fs/crowd.groan-2.ogg"
+  ],
+  "note": "A theatre crowd's disappointed \"oh\" (mrrap4food) and a crowd \"aww/ooh\" reaction (Oathwild #171). Not the sitcom \"aww\"."
+ },
+ "arena.drum": {
+  "files": [
+   "fs/arena.drum-1.ogg",
+   "fs/arena.drum-2.ogg"
+  ],
+  "note": "One heavy drum hit: a big cinematic tom (Johnnie_Holiday) and a low timpani (Terry93D), 1.5 s \u2014 end of a breather, \"fight!\" (Oathwild #171)."
  }
 }

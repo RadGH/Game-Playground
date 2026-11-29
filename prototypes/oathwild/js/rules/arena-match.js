@@ -10,8 +10,9 @@
 //   endMatch(world, M)             clears what is left (monsters of the match, the champion)
 //   matchView(M, world)            the plain numbers the HUD shows (wave x/5, left, breather, gates, boss…)
 //
-// `place` = js/world/arena-place.js layout numbers: { centre:[x,z], gates:[{ id, name, at:[x,z], out:[x,z] }],
-// heroAt:[x,z], champAt:[x,z] } — monsters walk out of a gate's mouth (`out`), the champion from its own gate.
+// `place` = js/world/arena-place.js layout numbers: { centre:[x,z], spawnGates (or gates):[{ id, name, at:[x,z], out:[x,z] }],
+// heroAt:[x,z], champAt:[x,z] } — a wave's monsters walk out of every gate's mouth (`out`) at once, in rows; the champion
+// from its own gate.
 // Events: { t:'arenaWave', wave, of, total, brute, boss } · { t:'arenaPack', gate, ids, brute, boss, names } ·
 //         { t:'arenaBreather', seconds, next } · { t:'arenaWon' } · { t:'arenaLost' } · { t:'arenaStart', kind }
 import { spawnMonster, addPlayer, removePlayer, refreshPlayer } from './combat.js';
@@ -34,21 +35,33 @@ export function createMatch(rules, world, { kind = 'waves', bracket = null, cham
 const heroCount = (world, M) => Math.max(1, [...M.heroes].filter(id => world.units.get(id)).length);
 function standing(world, M) { return [...M.heroes].map(id => world.units.get(id)).filter(u => u && !u.downed); }
 
+const gatesOf = M => M.place.spawnGates || M.place.gates;
+// Where the k-th monster out of a gate this wave stands: rows of four across the gate's mouth, each row 2.4 m further in
+// (a whole wave comes out at once — owner 2026-11-28 — so two packs from one gate must not share a spot).
+const ACROSS = 4, STEP = 2.4;
+function slotAt(M, gate, k) {
+  const col = k % ACROSS, row = Math.floor(k / ACROSS);
+  const left = Math.min(ACROSS, (M.gateFill?.total?.[gate.id] || ACROSS) - row * ACROSS);
+  const off = (col - (Math.max(1, left) - 1) / 2) * STEP;
+  const cx = M.place.centre[0], cz = M.place.centre[1];
+  const ox = cx - gate.out[0], oz = cz - gate.out[1], ol = Math.hypot(ox, oz) || 1;       // inward, toward the middle
+  const tx = -oz / ol, tz = ox / ol;                                                         // across the mouth
+  return [gate.out[0] + tx * off + ox / ol * row * STEP, gate.out[1] + tz * off + oz / ol * row * STEP];
+}
+
 function spawnPack(world, M, pack) {
   const rules = world.rules, C = AD(rules).match;
-  const gate = M.place.gates[pack.gate % M.place.gates.length];
+  const G = gatesOf(M), gate = G[pack.gate % G.length];
   const ids = [], names = [];
-  pack.monsters.forEach((m, i) => {
-    const off = (i - (pack.monsters.length - 1) / 2) * 2.2;
-    const gx = gate.out[0], gz = gate.out[1];
-    // side by side across the gate's mouth
-    const tx = -(gz - M.place.centre[1]), tz = gx - M.place.centre[0], tl = Math.hypot(tx, tz) || 1;
-    const at = [gx + tx / tl * off, gz + tz / tl * off];
+  M.gateFill = M.gateFill || { wave: M.wave, used: {}, total: {} };
+  pack.monsters.forEach(m => {
+    const k = M.gateFill.used[gate.id] = (M.gateFill.used[gate.id] || 0) + 1;
+    const at = slotAt(M, gate, k - 1);
     const u = spawnMonster(world, m.id, m.level, at, { rank: m.rank, home: M.place.centre });
     if (!u) return;
-    const k = arenaScale(rules, m.rank, heroCount(world, M));
-    if (k.hp !== 1) { u.maxHp = Math.max(1, Math.round(u.maxHp * k.hp)); u.hp = u.maxHp; }
-    if (k.dmg !== 1) u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * k.dmg)));
+    const s = arenaScale(rules, m.rank, heroCount(world, M));
+    if (s.hp !== 1) { u.maxHp = Math.max(1, Math.round(u.maxHp * s.hp)); u.hp = u.maxHp; }
+    if (s.dmg !== 1) u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * s.dmg)));
     u.leash = C.leash; u.aggroRange = C.aggro; u.wander = 0; u.arena = true;
     u.facing = Math.atan2(M.place.centre[0] - at[0], M.place.centre[1] - at[1]);
     M.alive.add(u.id); ids.push(u.id); names.push(u.name);
@@ -60,8 +73,11 @@ function spawnPack(world, M, pack) {
 
 function startWave(world, M, out) {
   M.wave++;
-  M.plan = wavePlan(world.rules, M.bracket, M.wave, { heroes: heroCount(world, M), rng: M.rng, gates: M.place.gates.length });
+  M.plan = wavePlan(world.rules, M.bracket, M.wave, { heroes: heroCount(world, M), rng: M.rng, gates: gatesOf(M).length });
   M.queue = M.plan.packs.map(p => ({ ...p, due: M.t + p.after }));
+  // how many come out of each gate this wave (the rows across a gate's mouth are centred on what is coming)
+  M.gateFill = { wave: M.wave, used: {}, total: {} };
+  for (const p of M.plan.packs) { const g = gatesOf(M)[p.gate % gatesOf(M).length]; M.gateFill.total[g.id] = (M.gateFill.total[g.id] || 0) + p.monsters.length; }
   M.state = 'wave';
   out.push({ t: 'arenaWave', wave: M.wave, of: M.of, total: M.plan.total, brute: M.plan.brute, boss: M.plan.boss, level: M.plan.level });
 }
@@ -120,7 +136,16 @@ export function stepMatch(world, M, dt, events = []) {
       else {
         // the breather: the crowd's water-bearers run out — every hero still standing gets back a share of health and mana
         const C = AD(world.rules).match, k = C.breatherHeal || 0;
-        for (const u of standing(world, M)) { u.hp = Math.min(u.maxHp, u.hp + u.maxHp * k); if (u.maxMp) u.mp = Math.min(u.maxMp, u.mp + u.maxMp * k); }
+        // and (breatherReady) every ability is ready again: the breather is short (owner 2026-11-28: "the delay between
+        // each wave is just too long"), so it must not send a hero into the next wave with their big ones still cooling
+        for (const u of standing(world, M)) {
+          u.hp = Math.min(u.maxHp, u.hp + u.maxHp * k); if (u.maxMp) u.mp = Math.min(u.maxMp, u.mp + u.maxMp * k);
+          if (C.breatherReady) {
+            for (const id of Object.keys(u.cooldowns || {})) if (u.cooldowns[id] > world.t) u.cooldowns[id] = world.t;
+            // … and the last wave's poison, bleeding and other harm is washed off (a 5 s breather is shorter than most)
+            for (const id of Object.keys(u.statuses || {})) if (world.rules.statuses[id]?.kind !== 'buff') delete u.statuses[id];
+          }
+        }
         M.state = 'breather'; M.until = M.t + C.breather; out.push({ t: 'arenaBreather', seconds: C.breather, next: M.wave + 1, heal: k });
       }
     }
@@ -144,7 +169,7 @@ export function matchView(M, world) {
   return {
     kind: M.kind, state: M.state, wave: M.wave, of: M.of, left, total: M.plan?.total || (M.kind === 'champion' ? 1 : 0),
     timer: M.state === 'gather' || M.state === 'breather' ? Math.max(0, Math.round((M.until - M.t) * 10) / 10) : null,
-    next: M.queue.length ? { gate: M.place.gates[M.queue[0].gate % M.place.gates.length].id, in: Math.max(0, Math.round((M.queue[0].due - M.t) * 10) / 10) } : null,
+    next: M.queue.length ? { gate: gatesOf(M)[M.queue[0].gate % gatesOf(M).length].id, in: Math.max(0, Math.round((M.queue[0].due - M.t) * 10) / 10) } : null,
     gate: M.lastGate, boss: !!M.plan?.boss, brute: !!M.plan?.brute, bracket: M.bracket?.id || null, champion: M.champion?.id || null,
     champHp: champ ? Math.round(champ.hp) : null, champMax: champ ? champ.maxHp : null,
     heroes: [...M.heroes], foes: [...M.alive],

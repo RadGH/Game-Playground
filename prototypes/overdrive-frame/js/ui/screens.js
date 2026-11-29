@@ -26,6 +26,7 @@ import { openDealer, openWorkshop } from './shop.js';
 import { bossBakeJobs, aceBakeJobs } from '../render/boss-art.js';
 import { installPadNav } from './padnav.js';
 import { openReport } from './report.js';
+import { openWeaponPreview } from './weapon-preview.js';
 import { play as sound } from '../../../../citykit/js/world/sound.js';
 
 const LENGTH = { short: '4–8 min', mid: '8–15 min', long: '15+ min' };
@@ -36,7 +37,25 @@ const click = () => sound('ui.click', { global: true, gain: 0.4 });
 
 
 export class Screens {
-  constructor(root, game) { this.root = root; this.g = game; this.current = null; this.pad = installPadNav(root); }
+  constructor(root, game) {
+    this.root = root; this.g = game; this.current = null; this.pad = installPadNav(root);
+    // Esc closes the top sheet, one per press (owner report #121: Esc did nothing in Report a bug, and after closing it
+    // focus fell out of the menu so a second Esc missed the menu too). One handler for every .of-pause sheet, ahead of
+    // the sheets' own and the mech's keys, so the press that closes a sheet never also reopens the menu.
+    addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || e.repeat || document.querySelector('.gdlg-modal')) return;
+      const top = [...document.querySelectorAll('.of-pause')].filter(el => el.isConnected).pop();
+      if (!top || top.matches('.of-bay, .of-bigqr')) return;         // the hangar bays and the big QR close themselves
+      e.preventDefault(); e.stopImmediatePropagation();
+      (top.querySelector('[data-a="resume"], [data-a="cancel"], [data-a="close"]') || top.querySelector('.of-btn.of-primary'))?.click();
+    }, true);
+    // #118: "Watch it fire" on any weapon card (dealer, workshop, assembly bay) opens the live preview (ui/weapon-preview.js)
+    document.addEventListener('click', e => {
+      const b = e.target.closest?.('[data-watch]'); if (!b) return;
+      let it = null; try { it = JSON.parse(b.dataset.watch); } catch { return; }
+      e.preventDefault(); click(); openWeaponPreview(this, it);
+    });
+  }
 
   _show(name, el) {
     this.root.replaceChildren(el); this.current = name; this.root.hidden = false;
@@ -104,7 +123,7 @@ export class Screens {
     el.innerHTML = `<header class="of-bar"><button type="button" class="of-btn of-back">‹ Title</button><h1>Choose your first frame</h1></header>
       <div class="of-first-body"><p class="of-first-lead">Each maker lends one starter frame. The others' parts turn up later in crates and at the dealer.</p>
       <div class="of-first-grid" role="radiogroup" aria-label="Makers"></div>
-      <div class="of-first-go"><button type="button" class="of-btn of-primary of-first-pick"></button></div></div>`;
+      </div><div class="of-first-go"><button type="button" class="of-btn of-primary of-first-pick"></button></div>`;   // its own row under the list, never floating over a card
     const grid = el.querySelector('.of-first-grid'), go = el.querySelector('.of-first-pick');
     const cards = makers.map(mk => {
       const b = asItems({ ...g.STARTERS[mk.id], kit: 1, skill: 'repulse' }), st = mechStats(b, g.P, g.C);
@@ -425,7 +444,7 @@ export class Screens {
     g.sprites.keepBuildingsFor(def.map.lots);      // let go of the last district's buildings (memory on phones)
     const st0 = def.map.start;
     for (const l of def.map.lots) if (Math.hypot(l.x + l.w / 2 - st0.x, l.z + l.d / 2 - st0.z) < 11) jobs.push(() => g.sprites.building(l.recipe, l.params, 0, true));
-    for (const k of new Set(m.waves.filter(w => w.at < 30).map(w => w.kind))) {
+    for (const k of new Set([...m.waves.filter(w => w.at < 30).map(w => w.kind), ...(m.enemies || []).map(e => e.kind)])) {   // + placed ones (nests, jamming masts) — there from the first second
       const K = g.KINDS[k], walk = g.sprites.animOf(K.recipe, 'walk'), die = g.sprites.animOf(K.recipe, 'die');
       for (let d = 0; d < 16; d++) {
         for (let f = 0; f < g.sprites.frames(K.recipe, walk); f++) jobs.push(() => g.sprites.facing(K.recipe, { seed: 1 }, d, walk, f, true));
@@ -518,8 +537,17 @@ export class Screens {
       el.querySelector('[data-a="again"]').addEventListener('click', () => { click(); this.drop(m); });
       el.querySelector('[data-a="board"]').addEventListener('click', () => { click(); this.missions(m.id, 'hangar'); });
     }
-    this._show('results', el);
-    sound(result.won ? 'quest.complete' : 'ui.error', { global: true, gain: 0.6 });
+    this._show('results', el); this._holdActions(el);
+    sound(result.won ? 'victory.horn' : 'ui.error', { global: true, gain: result.won ? 0.5 : 0.6 });   // #90: a low horn, not a bell
+  }
+
+  /** The results buttons wake 1.5 s after the screen opens (owner report #116: Space held for a dash as the frame
+   *  reached the end zone pressed "Back to the hangar" before the rewards were seen). Until then they are inert —
+   *  no click, key, tap or pad press reaches them — and a bar fills under them so the wait is visible. */
+  _holdActions(el, ms = 1500) {
+    const acts = el.querySelector('.of-res-actions'); if (!acts) return;
+    acts.inert = true; acts.classList.add('of-res-wait'); acts.style.setProperty('--wait', ms + 'ms');
+    setTimeout(() => { if (!acts.isConnected) return; acts.inert = false; acts.classList.remove('of-res-wait'); this.pad.focusFirst(); }, ms);
   }
 
   /** Versus results: who took the match, the score, everyone's downs and damage; experience (and a purse) for playing. */
@@ -540,8 +568,8 @@ export class Screens {
       </div>`;
     el.querySelector('[data-a="room"]').addEventListener('click', () => { click(); g.coop.sendMe(); g.coop.roomScreen(); });
     el.querySelector('[data-a="leave"]').addEventListener('click', () => { click(); g.coop.leave(); this.hangar(); });
-    this._show('results', el);
-    sound(win ? 'quest.complete' : 'ui.error', { global: true, gain: 0.6 });
+    this._show('results', el); this._holdActions(el);
+    sound(win ? 'victory.horn' : 'ui.error', { global: true, gain: win ? 0.5 : 0.6 });
   }
 
   // ---------------------------------------------------------------- ☰ pause menu + settings

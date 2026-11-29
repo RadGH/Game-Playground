@@ -1,18 +1,19 @@
 // Oathwild — the arena as a hosting option (brainstorm 2026-11-27 §2): a plug-in for one world room (server/world.js)
 // whose place is the arena (js/world/arena-place.js). It runs matches with js/rules/arena-match.js (the same code the
 // balance sim runs), opens the bracket board and the champions' ladder, hands out a reward chest per player
-// (individual loot) and keeps each hero's arena record on the hero (shared heroes: owner answer 1).
+// (individual loot, handed in at the Arena Master) and keeps each hero's arena record on the hero (shared heroes: owner answer 1).
 //
 //   const A = createArenaMode(api)     api: the room's own pieces (see world.js) — { rules, world, ws, W, players,
 //                                      unitOf, say, err, broadcast, changed, extra, persist, log, meta, ground }
 //   A.act(P, msg)    → true when it handled the message (arena-board, arena-ladder, arena-start, arena-title,
-//                      arena-chest + the loot actions on a reward chest)
+//                      arena-claim (the reward window), arena-take / arena-gold / arena-all)
+//   A.talkOptions(P, npcId, options) → the Arena Master's options with "hand in" first when a reward waits
 //   A.open(P, kind)  the board ('arena') or the ladder ('ladder') — an NPC service opens these
 //   A.inputs()       the champion's input for this step (before the sim step)
 //   A.step(events)   after the sim step: the match, its messages, the rewards
 //   A.onJoin(P, u) · A.onLeave(P) · A.slow() · A.view(P) (the 'arena' message) · A.listing()
 // Messages out: { t: 'arena', view } (the HUD: wave x/5, enemies left, the breather, where they come from — rule 67),
-// { t: 'win', kind: 'arena' | 'ladder' | 'arenaChest', … } and 'say' lines.
+// { t: 'win', kind: 'arena' | 'ladder' | 'arenaReward', … } and 'say' lines.
 import { createMatch, matchInputs, stepMatch, endMatch, matchView } from '../js/rules/arena-match.js';
 import {
   brackets, bracketOf, bracketMark, rosterFor, champions, championOf, challengeRefusal, arenaRecord, recordClear,
@@ -23,8 +24,10 @@ import { addXp } from '../js/rules/levels.js';
 import { createContainer, takeItem, takeGold, takeAll, isEmptyFor } from '../js/rules/loot.js';
 import { onFloor } from '../js/world/arena-place.js';
 import { hashStr } from '../js/rules/farhold.js';
+import { npcAt } from '../js/world/quests.js';
+import { fmt } from '../../../shared/format.js';
 
-const CHEST_METRES = 6;
+const MASTER_METRES = 10;   // hand in + take: a step more than talking (server/world.js TALK_METRES 7 + 2), so the window keeps working beside him
 
 export function createArenaMode(api) {
   const { rules, world, ws, W, players, unitOf, say, err, broadcast, changed, extra, log, meta, ground } = api;
@@ -36,41 +39,69 @@ export function createArenaMode(api) {
   ws.arena.chests = ws.arena.chests && typeof ws.arena.chests === 'object' ? ws.arena.chests : {};   // charId -> [reward]
   let M = null, endAt = null, lastView = '', tickN = 0;
 
-  // ---------------------------------------------------------------- reward chests (kept in the world save until opened)
+  // ---------------------------------------------------------------- rewards, handed in at the Arena Master
+  // (owner 2026-11-28: "loot is awarded by turning in the arena quest instead of using the treasure chest"). A win puts
+  // a reward on the hero (kept in the world save — `ws.arena.chests`, the old name, so older saves keep theirs); the
+  // Arena Master offers "hand in" in gold (a ? over his head), and ONE window shows every waiting reward: the gold,
+  // and each item as an icon you pick to read its card, then take (the shop's look-then-commit window).
+  const MASTER = 'arena_master';
+  const masterAt = () => npcAt(W.book, ws, MASTER) || W.data.npcs?.npcs?.[MASTER]?.at || L.board;
   const boxId = r => `arena:${r.id}`;
-  function chestFor(charId, r) {
+  function boxFor(charId, r) {
     let c = extra.get(boxId(r));
     if (!c) {
-      c = createContainer({ id: boxId(r), kind: 'reward', at: r.at, level: r.level, table: 'bag', eligible: [charId], seed: 1, name: 'your reward chest' });
+      c = createContainer({ id: boxId(r), kind: 'reward', at: masterAt(), level: r.level, table: 'bag', eligible: [charId], seed: 1, name: r.title });
       c.shares[charId] = { gold: r.gold, items: r.items, opened: true };
       c.reward = r;
       extra.set(c.id, c);
     }
     return c;
   }
-  for (const [charId, list] of Object.entries(ws.arena.chests)) for (const r of list) chestFor(charId, r);
+  for (const [charId, list] of Object.entries(ws.arena.chests)) for (const r of list) boxFor(charId, r);
+  const waiting = charId => ws.arena.chests[charId] || [];
   function dropEmpty(charId) {
-    const list = ws.arena.chests[charId] || [];
-    ws.arena.chests[charId] = list.filter(r => { const c = extra.get(boxId(r)); if (c && isEmptyFor(c, charId)) { extra.delete(c.id); return false; } return true; });
+    ws.arena.chests[charId] = waiting(charId).filter(r => { const c = extra.get(boxId(r)); if (c && isEmptyFor(c, charId)) { extra.delete(c.id); return false; } return true; });
     if (!ws.arena.chests[charId].length) delete ws.arena.chests[charId];
   }
-  function giveChest(P, r) {
+  function giveReward(P, r) {
     const list = ws.arena.chests[P.char.id] = ws.arena.chests[P.char.id] || [];
-    // the first spot none of YOUR waiting chests stands on (owner report #140: by the count it reused a spot a chest still
-    // stood on once one was opened); more chests than spots share the last one and open one after another
-    const used = new Set(list.map(x => String(x.at)));
-    r.at = L.chestSpots.find(at => !used.has(String(at))) || L.chestSpots[L.chestSpots.length - 1];
     list.push(r);
-    // the box reads straight from the saved reward (the same item objects), so a half-emptied chest saves as such
-    const c = chestFor(P.char.id, r);
+    // the box reads straight from the saved reward (the same item objects), so a half-taken reward saves as such
+    const c = boxFor(P.char.id, r);
     r.gold = c.shares[P.char.id].gold; r.items = c.shares[P.char.id].items;
   }
-  function chestView(P, c) {
-    const s = c.shares[P.char.id] || { gold: 0, items: [] };
-    const r = c.reward;
-    return { t: 'win', kind: 'arenaChest', id: c.id, at: c.at, name: r.title, bracket: r.bracket, champion: r.champion || null, first: !!r.first, gold: s.gold, items: s.items, newTitle: r.newTitle || null, xp: r.xp || 0, left: (ws.arena.chests[P.char.id] || []).filter(x => boxId(x) !== c.id).length };   // the OTHER chests still waiting
-  }
   function syncSaved(c, charId) { const s = c.shares[charId]; c.reward.gold = s.gold; c.reward.items = s.items; }
+  /** The reward window: every waiting reward of this hero in one list (items carry the reward they come from). */
+  function rewardView(P) {
+    const id = P.char.id, list = waiting(id);
+    const items = [], wins = [];
+    let gold = 0;
+    for (const r of list) {
+      const c = extra.get(boxId(r)); if (!c) continue;
+      const s = c.shares[id] || { gold: 0, items: [] };
+      gold += s.gold || 0;
+      for (const it of s.items || []) items.push({ ...it, box: c.id });
+      wins.push({ id: c.id, title: r.title, bracket: r.bracket, champion: r.champion || null, first: !!r.first, newTitle: r.newTitle || null, xp: r.xp || 0, gold: s.gold || 0, items: (s.items || []).length });
+    }
+    return { t: 'win', kind: 'arenaReward', wins, gold, items };
+  }
+  // how a win is named in the hand-in answer and the quest log: "the Novice bracket" / "Garran Ashcroft"
+  const winName = r => (r.champion ? championOf(rules, r.champion)?.name || r.title : `the ${r.title}`);
+  const goal = r => (r.champion ? `Beat ${winName(r)}` : `Win ${winName(r)}`);
+  const nearMaster = u => !!u && Math.hypot(u.x - masterAt()[0], u.z - masterAt()[1]) <= MASTER_METRES;
+  /** Extra talk options for the Arena Master (server/world.js 'talk' + 'choose'). */
+  function talkOptions(P, npcId, options) {
+    if (npcId !== MASTER || !waiting(P.char.id).length) return options;
+    const list = waiting(P.char.id);
+    const text = list.length === 1 ? `${list[0].champion ? `${winName(list[0])} beaten` : `${list[0].title} won`} — hand in for your reward` : `${fmt(list.length)} wins — hand in for your rewards`;
+    return [{ id: 'arena-claim', text, kind: 'turnin' }, ...options];
+  }
+  function claim(P) {
+    const u = unitOf(P);
+    if (!waiting(P.char.id).length) { err(P, 'You have no arena reward waiting. Win a bracket first.'); return; }
+    if (!nearMaster(u)) { err(P, 'Walk to the Arena Master to hand in.'); return; }
+    P.send(JSON.stringify(rewardView(P)));
+  }
 
   // ---------------------------------------------------------------- the board and the ladder
   function boardView(P) {
@@ -160,17 +191,17 @@ export function createArenaMode(api) {
         }
         const xp = Math.round(120 + 25 * c.level);
         const ax = addXp(rules, P.char, xp); r.xp = ax.added;
-        giveChest(P, r);
+        giveReward(P, r);
         changed(P);
       } else {
         const b = M.bracket;
         const { first } = recordClear(rules, P.char, b.id);
         const share = rewardShare(rules, b, { first, heroLevel: P.char.level, seed: hashStr(`${meta.code}:${M.no}:${P.char.id}`) });
-        giveChest(P, { id: `${M.no}_${P.char.id}`, kind: 'waves', bracket: b.id, title: `${b.name} bracket`, level: b.levels[1], first, gold: share.gold, items: share.items });
+        giveReward(P, { id: `${M.no}_${P.char.id}`, kind: 'waves', bracket: b.id, title: `${b.name} bracket`, level: b.levels[1], first, gold: share.gold, items: share.items });
         changed(P, { refresh: false });
       }
     }
-    if (won) broadcast({ t: 'say', text: M.kind === 'champion' ? `${M.champion.name} is beaten! Reward chests wait in the court.` : `The ${M.bracket.name} bracket is won! Reward chests wait in the court.`, kind: 'info' });   // (the log: the HUD's Victory banner says it on screen — rule 42)
+    if (won) broadcast({ t: 'say', text: M.kind === 'champion' ? `${M.champion.name} is beaten! Hand in to the Arena Master for your reward.` : `The ${M.bracket.name} bracket is won! Hand in to the Arena Master for your reward.`, kind: 'info' });   // (the log: the HUD's Victory banner says it on screen — rule 42)
     else broadcast({ t: 'say', text: 'Everyone fell. Back to the court — you keep the experience you earned.', kind: 'info' });
     log('arena.end', { code: meta.code, won, kind: M.kind, wave: M.wave });
     api.persist();
@@ -225,8 +256,8 @@ export function createArenaMode(api) {
   function sendView(force = false) {
     const base = view();
     for (const P of players.values()) {
-      const mine = (ws.arena.chests[P.char.id] || []).map(r => ({ id: boxId(r), at: r.at, title: r.title }));
-      const s = JSON.stringify({ t: 'arena', view: { ...base, chests: mine } });
+      const mine = waiting(P.char.id).map(r => ({ id: boxId(r), title: r.champion ? winName(r) : r.title, goal: goal(r) }));
+      const s = JSON.stringify({ t: 'arena', view: { ...base, rewards: mine, master: masterAt() } });
       if (force || s !== P.lastArena) { P.lastArena = s; P.send(s); }
     }
   }
@@ -246,18 +277,28 @@ export function createArenaMode(api) {
         P.send(JSON.stringify(ladderView(P)));
         return true;
       }
-      case 'loot-open': case 'loot-take': case 'loot-gold': case 'loot-all': {
-        const c = extra.get(m.id);
-        if (!c || c.kind !== 'reward') return false;
-        if (!c.eligible.includes(P.char.id)) { err(P, 'That chest is someone else\'s.'); return true; }
-        if (!u || Math.hypot(u.x - c.at[0], u.z - c.at[1]) > CHEST_METRES + 2) { err(P, 'Walk to the reward chests in the court.'); return true; }
-        if (m.a === 'loot-take') { const r = takeItem(rules, c, P.char.id, P.char, m.item); if (!r.ok) { err(P, r.why); return true; } }
-        if (m.a === 'loot-gold') { const r = takeGold(c, P.char.id, P.char); if (r.ok) say(P, `+${r.gold} gold`, 'gold'); }
-        if (m.a === 'loot-all') { const r = takeAll(rules, c, P.char.id, P.char); if (r.gold) say(P, `+${r.gold} gold`, 'gold'); }
-        if (m.a !== 'loot-open') changed(P);
-        syncSaved(c, P.char.id);
-        P.send(JSON.stringify(chestView(P, c)));
-        if (isEmptyFor(c, P.char.id)) { dropEmpty(P.char.id); sendView(true); }
+      case 'arena-claim': claim(P); return true;
+      case 'arena-take': case 'arena-gold': case 'arena-all': {
+        if (!waiting(P.char.id).length) { P.send(JSON.stringify(rewardView(P))); return true; }
+        if (!nearMaster(u)) { err(P, 'Walk to the Arena Master to hand in.'); return true; }
+        const boxes = waiting(P.char.id).map(r => extra.get(boxId(r))).filter(Boolean);
+        if (m.a === 'arena-take') {
+          const c = boxes.find(b => b.id === m.box) || boxes.find(b => (b.shares[P.char.id]?.items || []).some(it => it.id === m.item));
+          if (!c) { err(P, 'That reward is gone.'); return true; }
+          const r = takeItem(rules, c, P.char.id, P.char, m.item); if (!r.ok) { err(P, r.why); return true; }
+        } else {
+          let gold = 0;
+          for (const c of boxes) {
+            if (m.a === 'arena-gold') { const r = takeGold(c, P.char.id, P.char); if (r.ok) gold += r.gold; }
+            else { const r = takeAll(rules, c, P.char.id, P.char); gold += r.gold || 0; }
+          }
+          if (gold) say(P, `+${fmt(gold)} gold`, 'gold');
+        }
+        for (const c of boxes) syncSaved(c, P.char.id);
+        changed(P);
+        dropEmpty(P.char.id);
+        P.send(JSON.stringify(rewardView(P)));
+        sendView(true);
         return true;
       }
       default: return false;
@@ -284,5 +325,5 @@ export function createArenaMode(api) {
     const c = M.champUnit && world.units.get(M.champUnit);
     if (c && !c.downed) { c.hp = 0; c.alive = false; c.downed = { until: world.t + 99 }; }
   }
-  return { devClear, act, open, inputs, step, onJoin, onLeave, slow, listing, view, get match() { return M; }, sendView, finishNow: () => { if (M) close(); } };
+  return { devClear, act, open, talkOptions, inputs, step, onJoin, onLeave, slow, listing, view, get match() { return M; }, sendView, finishNow: () => { if (M) close(); } };
 }

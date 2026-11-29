@@ -117,6 +117,21 @@ rewards for defeating them somewhat like oblivion."
   switched (or hidden) on the board's Champions tab; rematches give gold + XP only; a champion bout's XP = 120 + 25 per
   champion level.
 
+### Arena, second pass (owner 2026-11-28)
+
+- "Release all enemies of a wave at one time" — packGap 0; every monster gate lets its share out together.
+- "Remove the markers from the open gates" — edge arrows point at unseen enemies only.
+- "Reduce the number of arena gates to just 4" — the Heroes' Gate, West, East, the Champions' Gate (waves use it too).
+- "Change the way loot is awarded by 'turning in' the arena quest … instead of using the treasure chest" — rewards wait
+  on the hero and are handed in at the Arena Master (? mark, quest-log Hand in row, one window for every waiting win).
+- "The loot rewards should look like every other item screen with icons you can click for description" — the shop's
+  pick window.
+- "Significantly faster with more enemies, the delay between each wave is just too long" — breather 5 s (was 10),
+  gather 5 s, about twice the monsters, each weaker; Claude's call: a breather also readies abilities and washes off
+  harm, so a short one stays fair (balance: tools/sim-arena.mjs, `_goal` now 2-4 min solo).
+- "The sfx surrounding the arena are all terrible" + #171 "I do not want them used in any more games" — new arena ids,
+  the fanfare recordings banned in `sfx/data/recordings/banned.json`.
+
 ### Guessed (Claude's calls — owner may overrule)
 - **Heroes**: Tabard characters (avatar-3d/tabard: swappable armour, the new face/hair layers, Chibi 2.6 look fields)
   — the owner's direction is "Tabard for main characters, fal for monsters". Enemies: avatar-3d/fal roster + new ones.

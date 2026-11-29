@@ -9,13 +9,14 @@
 <script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
 </head>
 <body class="hk">
-<!-- House Kit review page: the exact builder Oathwild's towns use (js/describe.js + js/build.js). ?mode=one|gallery|street|pieces
+<!-- House Kit review page: the exact builder Oathwild's towns use (js/describe.js + js/build.js) and the public entry
+     point other games use (js/housekit.js: Village + Bridge modes). ?mode=one|gallery|street|village|bridge|pieces
      ?house=<Larkford house id> opens a house from the game. window.__hk = { ready, state, set(), stats() } for tests. -->
 <header class="hk-top">
   <a class="hk-back" href="../">← Playground</a>
   <div class="hk-title">
     <h1>House Kit</h1>
-    <p>The houses of Oathwild's towns, built piece by piece — the same builder the game uses.</p>
+    <p>Modular houses, villages and bridges on one painted texture — Oathwild's towns use it, and any game can.</p>
   </div>
 </header>
 
@@ -23,6 +24,8 @@
   <button type="button" role="tab" data-mode="one">One house</button>
   <button type="button" role="tab" data-mode="gallery">Gallery</button>
   <button type="button" role="tab" data-mode="street">Street</button>
+  <button type="button" role="tab" data-mode="village">Village</button>
+  <button type="button" role="tab" data-mode="bridge">Bridge</button>
   <button type="button" role="tab" data-mode="pieces">Pieces</button>
 </nav>
 
@@ -47,6 +50,7 @@
       <div class="hk-chips" id="style"></div>
       <div class="hk-row"><span class="hk-lbl">Walls</span><div class="hk-swatches" id="plaster" role="radiogroup" aria-label="Wall colour"></div></div>
       <div class="hk-row"><span class="hk-lbl">Roof</span><div class="hk-chips hk-chips-s" id="roof"></div></div>
+      <div class="hk-row"><span class="hk-lbl">Culture</span><div class="hk-chips hk-chips-s" id="hculture"></div></div>
     </section>
 
     <section class="hk-card" data-for="one">
@@ -71,6 +75,32 @@
       <h2>This house rolled</h2>
       <p class="hk-sum" id="summary"></p>
       <div class="hk-deco" id="deco"></div>
+    </section>
+
+    <section class="hk-card" data-for="village">
+      <h2>Village</h2>
+      <p class="hk-sum">A street laid out by the kit's public entry point from a short description and a seed — houses, yards, props, lamps, the lane and a bridge over the brook. Pick a culture; step the seed.</p>
+      <div class="hk-chips" id="culture" role="radiogroup" aria-label="Culture"></div>
+      <div class="hk-row"><span class="hk-lbl">Seed</span>
+        <div class="hk-seed"><button type="button" id="vseed-prev" aria-label="Previous seed">◀</button><b class="hk-val" id="vseed"></b><button type="button" id="vseed-next" aria-label="Next seed">▶</button><button type="button" id="vseed-dice">Roll</button></div>
+      </div>
+      <dl class="hk-stats" id="vstats"></dl>
+    </section>
+
+    <section class="hk-card" data-for="bridge">
+      <h2>Bridge</h2>
+      <p class="hk-sum">Bridges on the same painted texture as the houses: a planked bridge on trestles, or an arched stone one with parapets and lamps. Deck, parapets and rails are each one piece that follows the hump.</p>
+      <div class="hk-chips" id="bkind" role="radiogroup" aria-label="Kind of bridge"></div>
+      <div class="hk-steps" id="bsizes"></div>
+      <div class="hk-row hk-toggles"><button type="button" class="hk-toggle" id="brails" aria-pressed="true">Rails / parapets</button></div>
+      <dl class="hk-stats" id="bstats"></dl>
+    </section>
+
+    <section class="hk-card" data-for="village bridge">
+      <h2>The description</h2>
+      <p class="hk-sum">This is everything the view above was built from. Another game passes the same JSON to <code>createHouseKit().build()</code> and gets the same place back.</p>
+      <pre class="hk-code" id="desc-json"></pre>
+      <div class="hk-row"><button type="button" class="hk-toggle" id="desc-copy">Copy the description</button><span class="hk-note" id="desc-done" aria-live="polite"></span></div>
     </section>
 
     <section class="hk-card" data-for="gallery street pieces">

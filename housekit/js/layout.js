@@ -49,7 +49,7 @@ export function houseRecord(spec, S, { groundAt = null, id = 'house', seed = 1, 
   const house = {
     id: spec.id || id, at, w: W, d: D, facing, cells: [wc, dc], storeys, floorY: r3(hi + 0.12), baseY: r3(lo - 0.25),
     style: spec.style || land?.style || 'timber', roof: spec.roof ?? 0, plaster: spec.plaster ?? 0,
-    door: { cell: doorCell, at: doorAt }, shop: !!spec.shop || !!spec.trade, jetty: !!spec.jetty && storeys > 1, chimney: spec.chimney !== false,
+    door: { cell: doorCell, at: doorAt }, shop: !!spec.shop || !!spec.trade, jetty: !!spec.jetty && storeys > 1, chimney: spec.chimney ?? land?.chimney ?? true,
     seed: (spec.seed ?? seed) >>> 0,
   };
   for (const k of ['roofKind', 'trade', 'kind', 'type', 'culture', 'ridge', 'pitch', 'name', 'wheelSide']) if (spec[k] != null) house[k] = spec[k];

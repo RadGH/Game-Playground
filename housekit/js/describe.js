@@ -436,11 +436,11 @@ function waterWheel(wh, side, W, D, floorY, baseY, st, add) {
   const rimN = 16, seg = 2 * Math.PI * R / rimN + 0.05;
   for (const ox of [-wh.w / 2, wh.w / 2]) for (let i = 0; i < rimN; i++) {
     const a = (i + 0.5) / rimN * Math.PI * 2;
-    add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.12, h: 0.18, d: r3(seg), p: [r3(cx + ox), r3(cy + Math.sin(a) * R), r3(Math.cos(a) * R)], r: [r3(-a), 0, 0] }, 'wheel rim');
+    add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.12, h: 0.18, d: r3(seg), p: [r3(cx + ox), r3(cy + Math.sin(a) * R), r3(Math.cos(a) * R)], r: [r3(-a - Math.PI / 2), 0, 0] }, 'wheel rim');   // (its length along the rim: tangent)
   }
   for (let i = 0; i < wh.paddles; i++) {
     const a = i / wh.paddles * Math.PI * 2, rr = R - 0.35;
-    add({ s: 'box', m: 'planks', t: '#d8bc9c', w: r3(wh.w - 0.1), h: 0.62, d: 0.06, p: [r3(cx), r3(cy + Math.sin(a) * rr), r3(Math.cos(a) * rr)], r: [r3(-a), 0, 0] }, 'wheel paddle');
+    add({ s: 'box', m: 'planks', t: '#d8bc9c', w: r3(wh.w - 0.1), h: 0.62, d: 0.06, p: [r3(cx), r3(cy + Math.sin(a) * rr), r3(Math.cos(a) * rr)], r: [r3(Math.PI / 2 - a), 0, 0] }, 'wheel paddle');   // (the board stands out from the rim)
     add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.1, h: 0.1, d: r3(R - 0.2), p: [r3(cx), r3(cy + Math.sin(a) * (R - 0.2) / 2), r3(Math.cos(a) * (R - 0.2) / 2)], r: [r3(-a), 0, 0] }, 'wheel spoke');
   }
   add({ s: 'cyl', m: 'iron', t: '#9a9ea2', rt: 0.16, rb: 0.16, h: r3(wh.race + 0.5), n: 8, p: [r3(sx * (W / 2 + (wh.race + 0.5) / 2)), r3(cy), 0], r: [0, 0, Math.PI / 2] }, 'wheel axle');
@@ -1042,7 +1042,7 @@ export function houseFromKnobs(k, S) {
     id: k.id || 'page', at, w: W, d: D, facing, cells: [wc, dc], storeys, floorY: r3(hi + 0.12), baseY: r3(lo - 0.25),
     style: land ? (k.style && k.ownStyle ? k.style : land.style) : k.style, roof: k.roof ?? 0, roofKind: k.roofKind || undefined, plaster: k.plaster ?? 0,
     door: { cell: doorCell, at: [r3(at[0] + dl[0] * c + dl[1] * s), r3(at[1] - dl[0] * s + dl[1] * c)] },
-    shop: !!k.shop || !!k.trade, trade: k.trade || undefined, jetty: !!k.jetty, chimney: k.chimney !== false, seed: k.seed >>> 0,
+    shop: !!k.shop || !!k.trade, trade: k.trade || undefined, jetty: !!k.jetty, chimney: k.chimney ?? land?.chimney ?? true, seed: k.seed >>> 0,
     kind: k.kind || undefined, type: (!k.kind && k.type) || undefined, culture: k.culture || undefined, _ground: groundAt,
   }, S);
 }

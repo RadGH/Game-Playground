@@ -61,7 +61,7 @@ export async function plantTrees(list, { lod = 1, cheap = false, wind = null, lo
   for (const [k, items] of groupTrees(list, { looks, cell })) {
     const [, id, look] = k.split('|');
     const g = geoFor(id, +look);
-    const parts = [[g.bark, mats.bark, mats.barkDepth, false], [g.foliage, mats.leaf, mats.leafDepth, true], [g.tufts, mats.tuft.color, mats.tuft.depth, true]];
+    const parts = [[g.bark, mats.barkFor(g.barkPicture), mats.barkDepth, false], [g.foliage, mats.leaf, mats.leafDepth, true], [g.tufts, mats.tuft.color, mats.tuft.depth, true]];
     for (const [geo, mat, depth, leafy] of parts) {
       if (!geo) continue;
       const m = new THREE.InstancedMesh(geo, mat, items.length);

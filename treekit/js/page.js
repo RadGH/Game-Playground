@@ -23,6 +23,8 @@ import { connectLive } from './live-client.js';
 
 stopPageZoom();   // a pinch zooms the 3D view, never the whole page (iPhone)
 const $ = id => document.getElementById(id);
+// the colour knob's swatch: roughly each bark picture's own colour (bark.picture), times the tint
+const BARK_SWATCH = { pine: [0.24, 0.17, 0.12], oak: [0.27, 0.23, 0.19], birch: [0.72, 0.7, 0.66], dead: [0.38, 0.36, 0.33] };
 const q = new URLSearchParams(location.search);
 const PERSON = 1.8;
 const PART_ORDER = ['Size', 'Trunk', 'Roots', 'Branches', 'Crown', 'Leaves', 'Bark', 'Wind'];
@@ -195,7 +197,7 @@ async function buildOne() {
   const h = kind ? kind.height : t.height, k = h / t.height;
   const group = new THREE.Group(); group.name = 'one tree';
   const meshes = [];
-  for (const [geo, mat, depth] of [[t.bark, mats.bark, mats.barkDepth], [t.foliage, mats.leaf, mats.leafDepth], [t.tufts, mats.tuft.color, mats.tuft.depth]]) {
+  for (const [geo, mat, depth] of [[t.bark, mats.barkFor(t.barkPicture), mats.barkDepth], [t.foliage, mats.leaf, mats.leafDepth], [t.tufts, mats.tuft.color, mats.tuft.depth]]) {
     if (!geo) continue;
     const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; if (depth) m.customDepthMaterial = depth;
     m.scale.setScalar(k); group.add(m); meshes.push(m);
@@ -358,7 +360,7 @@ function knobRow(sp, k) {
   } else if (k.kind === 'c') {
     const c = (cur || [1, 1, 1]).slice(), box = document.createElement('div'); box.className = 'tk-rgb';
     const sw = document.createElement('i'); sw.className = 'tk-sw';
-    const paint = () => { const base = k.path.startsWith('bark') ? [0.24, 0.17, 0.12] : [0.36, 0.55, 0.28]; sw.style.background = `rgb(${c.map((x, i) => Math.round(Math.min(255, base[i] * x * 255))).join(',')})`; val.textContent = c.map(x => fmt(x, { decimals: 2 })).join(' · '); };
+    const paint = () => { const base = k.path.startsWith('bark') ? (BARK_SWATCH[SPECIES[state.id]?.bark?.picture] || BARK_SWATCH.pine) : [0.36, 0.55, 0.28]; sw.style.background = `rgb(${c.map((x, i) => Math.round(Math.min(255, base[i] * x * 255))).join(',')})`; val.textContent = c.map(x => fmt(x, { decimals: 2 })).join(' · '); };
     ['R', 'G', 'B'].forEach((n, i) => {
       const s = document.createElement('span'); s.textContent = n;
       const r = document.createElement('input'); r.type = 'range'; r.min = k.min; r.max = k.max; r.step = k.step; r.value = c[i]; if (!i) r.id = id; r.setAttribute('aria-label', `${k.label} ${n}`);

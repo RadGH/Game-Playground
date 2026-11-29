@@ -17,6 +17,7 @@ const atlas = { cell: (k, i) => ({ u0: i * 0.25, v0: (ROW[k] ?? 0) * 0.25, u1: i
 const hashOf = t => {
   const h = crypto.createHash('sha1');
   for (const g of [t.bark, t.foliage, t.tufts]) if (g) for (const [k, a] of Object.entries(g.attributes)) { h.update(k); h.update(Buffer.from(a.array.buffer)); }
+  h.update(String(t.barkPicture));   // bark.picture: which shared bark material draws the trunk
   return h.digest('hex');
 };
 const build = (sp, o = {}) => buildStoryTree('x', { seed: 11, lod: 0, tufts: atlas, species: sp, ...o });
@@ -147,4 +148,13 @@ test('every built tree carries its wind numbers (height, gale bend by stiffness,
   assert.ok(Math.abs(a[0] - t.height) < 1e-4);
   assert.ok(a[1] > b[1] * 2, 'a birch bends far more than an ancient oak');
   assert.ok(a[2] > b[2] * 2, 'and sways faster');
+});
+
+test('each tree wears its own bark picture (owner 2026-11-29): birches birch, oaks oak, dead trees dead, pines pine', async () => {
+  const { BARK_PICTURES } = await import('../js/materials.js').catch(() => ({ BARK_PICTURES: ['pine', 'oak', 'birch', 'dead'] }));
+  for (const [id, sp] of Object.entries(SPECIES)) assert.ok(BARK_PICTURES.includes(sp.bark.picture), `${id}: ${sp.bark.picture}`);
+  const want = { birch: 'birch', silver_birch: 'birch', oak: 'oak', ancient_oak: 'oak', gnarled_oak: 'oak', dead_snag: 'dead', dead_pine: 'dead', pine: 'pine', spruce: 'pine', fir: 'pine' };
+  for (const [id, pic] of Object.entries(want)) assert.equal(SPECIES[id].bark.picture, pic, id);
+  // the builder hands the picture to the drawer with the tree (one shared material per picture: js/materials.js barkFor)
+  for (const id of Object.keys(want)) assert.equal(buildStoryTree(id, { seed: 11, lod: 2, tufts: atlas }).barkPicture, want[id]);
 });

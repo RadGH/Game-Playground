@@ -44,7 +44,7 @@ export async function treeKit({ quality = 'medium' } = {}) {
     let meshes = 0, triangles = 0, count = 0, bytes = 0;
     for (const [story, idx] of groups) {
       const G = geo(story, far), native = G.height || STORY_TREES[story].h;
-      const parts = [[G.bark, mats.bark], [G.foliage, mats.leaf], [G.tufts, mats.tuft.color]];
+      const parts = [[G.bark, mats.barkFor ? mats.barkFor(G.barkPicture) : mats.bark], [G.foliage, mats.leaf], [G.tufts, mats.tuft.color]];
       for (const [geom, mat] of parts) {
         if (!geom) continue;
         const im = new THREE.InstancedMesh(geom, mat, idx.length);

@@ -50,7 +50,7 @@ export async function createTrees({ trees = [], tileGroup, cell = 128, quality =
     const shrub = species.startsWith('shrub');
     const g = geoFor(species, Number(look));
     const native = g.height || STORY_TREES[species].h;
-    const bark = shrub ? null : new THREE.InstancedMesh(g.bark, mats.bark, items.length);   // a shrub's stub never shows
+    const bark = shrub ? null : new THREE.InstancedMesh(g.bark, mats.barkFor(g.barkPicture), items.length);   // a shrub's stub never shows; each species its own bark (Tree Kit bark.picture)
     const leaf = g.foliage ? new THREE.InstancedMesh(g.foliage, mats.leaf, items.length) : null;
     const tuft = g.tufts ? new THREE.InstancedMesh(g.tufts, mats.tuft.color, items.length) : null;
     if (tuft) tuft.customDepthMaterial = mats.tuft.depth;

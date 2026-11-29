@@ -48,9 +48,9 @@ export function botInput(G, h) {
     if (G.phase === 'walk') { inp.mx = 1; inp.mz = h.z > 0.6 ? -0.5 : h.z < -0.6 ? 0.5 : 0; }
     return inp;
   }
+  if (h.cls === 'arcanist') return rangedPlay(G, h, b, t, inp);   // the ranged class keeps its distance (below)
   const dx = t.x - h.x, dz = t.z - h.z, adx = Math.abs(dx), adz = Math.abs(dz);
-  const ranged = h.cls === 'arcanist';
-  const want = ranged ? 4.5 : 1.15;
+  const want = 1.15;
   // 4. block a wind-up coming at us now and then
   const threat = G.foes.find(f => f.team === 1 && f.state === 'move' && f.st < (f.mv?.t[0] || 0) * G.T.foeWindup * 0.8 && Math.abs(f.x - h.x) < (f.mv?.reach || 1.4) + 0.6 && Math.abs(f.z - h.z) < 0.7 && sgn(h.x - f.x) === f.dir);
   if (threat && G.rand() < 0.08) b.blockT = 0.5;
@@ -73,15 +73,91 @@ export function botInput(G, h) {
   // 7. line up and hit
   if (adz > 0.3) inp.mz = sgn(dz);
   if (adx > want + 0.3) inp.mx = sgn(dx);
-  else if (adx < want - 0.5 && ranged) inp.mx = -sgn(dx);
   else if (adx < 0.6) inp.mx = -sgn(dx) * 0.4;
   if (adx <= want + 0.4 && adz < 0.5 && b.gap <= 0) {
     if (sgn(dx) !== h.dir) { inp.mx = sgn(dx) * 0.3; return inp; }
     const guarded = t.def?.shield && t.dir === -h.dir;
     if (guarded || (t.def?.heavy && G.rand() < 0.3)) inp.heavy = true; else inp.attack = true;
-    b.gap = ranged ? 0.3 : 0.12 + G.rand() * 0.1;
+    b.gap = 0.12 + G.rand() * 0.1;
   }
   if (Math.abs(h.z) > DEPTH - 0.2) inp.mz = -sgn(h.z);
+  return inp;
+}
+
+/** How far a foe's current move can carry its blow toward us (0 when it isn't swinging a melee move or is past the hit). */
+function swingReach(G, f) {
+  const mv = f.mv; if (f.state !== 'move' || !mv || !(mv.reach > 0) || !(mv.dmg > 0)) return 0;
+  const end = mv.t[0] * (f.windMul || 1) + mv.t[1];
+  if (f.st >= end) return 0;
+  return mv.reach + 0.35 + (mv.move ? mv.move * ((mv.t[0] * 0.35) + mv.t[1]) : 0);
+}
+
+/**
+ * The Arcanist (fragile, deadly at range): keep a bolt's distance from everyone, line up only to shoot, and get out
+ * when a blade comes — Rift Step (teleport dash) away from it, or through it when the screen edge is behind; a step
+ * out of the blow's lane when the dash was just used; Frost Ring when someone is already in your face.
+ * Shoots with Heavy (long, piercing, breaks shields) and Fire Bolt; the short staff combo is only for point-blank.
+ */
+function rangedPlay(G, h, b, t, inp) {
+  const half = G.T.viewWidth / 2, left = G.camX - half + 0.6, right = G.camX + half - 0.6;
+  b.tp = (b.tp || 0) - 1 / 60;
+  const foes = G.foes.filter(f => f.team === 1 && alive(f) && f.state !== 'enter' && f.state !== 'down' && !f.def?.backEdge);
+  const dx = t.x - h.x, dz = t.z - h.z, adx = Math.abs(dx), adz = Math.abs(dz);
+  // a blade on its way: someone facing us mid-swing whose blow (with its lunge) can reach us in our lane
+  const swing = foes.find(f => { const r = swingReach(G, f); return r > 0 && sgn(h.x - f.x) === f.dir && Math.abs(f.x - h.x) < r + 0.5 && Math.abs(f.z - h.z) < (f.mv.depth || 0.75) + 0.45; });
+  const close = foes.reduce((m, f) => { const d = Math.abs(f.x - h.x) + Math.abs(f.z - h.z) * 0.6; return d < (m?.d ?? 2.4) ? { f, d } : m; }, null)?.f;
+  const free = h.state === 'idle';
+  const roomTo = dir => (dir > 0 ? right - h.x : h.x - left);
+  // 1. get out: a swing coming or someone at arm's length
+  const threat = swing || close;
+  if (threat && free) {
+    const many = foes.filter(f => Math.hypot(f.x - h.x, f.z - h.z) < 3).length;
+    const frost = h.spells.indexOf('frost_ring');
+    if (!swing && frost >= 0 && many >= 1 && spellReady(G, h, 'frost_ring').ok && G.rand() < 0.5) { inp[frost ? 'spell2' : 'spell1'] = true; inp[frost ? 'spell2Held' : 'spell1Held'] = true; b.gap = 0.3; return inp; }
+    if (b.tp <= 0) {
+      let dir = sgn(h.x - threat.x);
+      if (roomTo(dir) < 2.5) dir = -dir;   // backed against the edge: through them (the teleport passes anyone)
+      inp.mx = dir; inp.dash = true; b.tp = 0.55; return inp;
+    }
+    if (swing) {   // dash just used: step out of the blow's lane, and back
+      inp.mz = Math.abs(h.z) > DEPTH - 0.7 ? -sgn(h.z) : sgn(h.z - swing.z || (h.z > 0 ? -1 : 1));
+      inp.mx = roomTo(sgn(h.x - swing.x)) > 0.8 ? sgn(h.x - swing.x) : 0;
+      return inp;
+    }
+  }
+  // 2. a shot flying at us in our lane: step out of its lane (block when there's no time)
+  const incoming = G.shots.find(s => s.team === 1 && Math.abs(s.z - h.z) < 0.6 && sgn(h.x - s.x) === sgn(s.vx) && Math.abs(h.x - s.x) < 3.2);
+  if (incoming && free) {
+    if (incoming.def.pull) { inp.jump = true; return inp; }
+    if (Math.abs(h.x - incoming.x) < 1.4) { h.dir = -sgn(incoming.vx); inp.block = true; return inp; }
+    inp.mz = Math.abs(h.z) > DEPTH - 0.7 ? -sgn(h.z) : (h.z >= incoming.z ? 1 : -1); return inp;
+  }
+  // 3. surrounded and taking hits: Breaker
+  const near = foes.filter(f => Math.hypot(f.x - h.x, f.z - h.z) < 2.2).length;
+  if (near >= 3 && h.state === 'hurt' && h.hp > h.max * 0.35) { inp.breaker = true; return inp; }
+  // 4. keep a bolt's distance: back off from the nearest foe, come closer when out of range, line up to shoot
+  const want = 5.5;
+  let nd = Infinity, nf = null;
+  for (const f of foes) { const d = Math.abs(f.x - h.x); if (Math.abs(f.z - h.z) < 1.6 && d < nd) { nd = d; nf = f; } }
+  if (nf && nd < want - 1.2 && roomTo(sgn(h.x - nf.x)) > 1) inp.mx = sgn(h.x - nf.x);
+  else if (adx > 8) inp.mx = sgn(dx);
+  else if (adx < want - 1.2 && roomTo(-sgn(dx)) > 1) inp.mx = -sgn(dx);
+  if (adz > 0.3) inp.mz = sgn(dz);
+  if (Math.abs(h.z) > DEPTH - 0.2) inp.mz = -sgn(h.z);
+  // 5. shoot when lined up and out of arm's reach
+  if (adz < 0.45 && adx < 8.6 && b.gap <= 0 && free) {
+    h.dir = sgn(dx);
+    for (const [i, id] of h.spells.entries()) {
+      const S = G.data.classes.spells[id];
+      if (!S?.shot || !spellReady(G, h, id).ok || adx > S.shot.range - 0.3) continue;
+      inp.mx = 0; inp[i ? 'spell2' : 'spell1'] = true; inp[i ? 'spell2Held' : 'spell1Held'] = true; b.gap = 0.25; return inp;
+    }
+    const meteor = h.spells.indexOf('meteor');
+    if (meteor >= 0 && spellReady(G, h, 'meteor').ok && adx > 3 && adx < 7) { inp.mx = 0; inp[meteor ? 'spell2' : 'spell1'] = true; inp[meteor ? 'spell2Held' : 'spell1Held'] = true; b.gap = 0.3; return inp; }
+    inp.mx = 0;
+    if (adx < 1.6) inp.attack = true; else inp.heavy = true;
+    b.gap = 0.15;
+  }
   return inp;
 }
 

@@ -238,3 +238,24 @@ test('a lone bot finishes every Act II/III chapter without the wyrm in the sky',
     assert.equal(G.outcome, 'won', `${ch.id} alone, no sky: ${G.outcome || 'never ended'} at section ${G.secI}`);
   }
 });
+
+test('the Arcanist bot keeps away from Captain Vessa (bolt range, Rift Step out of her cut) and beats her alone', () => {
+  // 2026-11-29: the old bot stood in her sword range and won 0 of 16 Saltmere runs
+  let wins = 0, cutDmg = 0, steps = 0;
+  for (let seed = 1; seed <= 8; seed++) {
+    const G = createBrawl({ data, T: T0, chapter: 'saltmere', seed, section: 5, heroes: [{ pid: 'p', cls: 'arcanist', level: 5, gear: chapterGear(data.items, 'arcanist', 1), ctrl: 'bot' }], ally: false });
+    const h = G.heroes[0];
+    while (!G.over && G.t < 400) {
+      if (G.hold) releaseHold(G);
+      step(G, {});
+      for (const e of G.events) {
+        if (e.type === 'kit' && e.id === h.id && e.kind === 'teleport') steps++;
+        if (e.type === 'hit' && e.id === h.id) { const f = G.foes.find(o => o.id === e.by); if (f?.mv?.id === 'cut') cutDmg += e.dmg; }
+      }
+    }
+    if (G.outcome === 'won') wins++;
+  }
+  assert.ok(wins >= 6, `won ${wins} of 8`);
+  assert.ok(steps > 8, `Rift Step used ${steps} times`);
+  assert.ok(cutDmg / 8 < 150, `Vessa's cut dealt ${Math.round(cutDmg / 8)} a fight`);
+});

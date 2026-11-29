@@ -1,8 +1,8 @@
 # Wyrmroad
 
-**Status:** fairer fights (2026-11-28, owner report #122): 2 s knock-down guard after getting up, Lantern Hounds pounce less, Captain Vessa (Saltmere Docks) softened. high-detail models (2026-11-23): a first-start choice between High detail (hand-painted fal.ai monsters + Tabard heroes wearing their gear) and Legacy (Chibi 2.6), switchable live in Settings; the wisps are elementals now. Round 2 (2026-11-21) — three acts: Act I's six chapters, then two choices split the road four ways (24 chapters, 12 per play-through, four endings), staged cinematics, 286 gear pieces, levels to 20, local co-op 1–4 and online rooms. Owner played round 1 (23 reports, all fixed this round).
+**Status:** Arcanist bot keeps its distance (2026-11-29): kites at bolt range, Rift Steps out of a coming blade, shoots with Heavy + Fire Bolt — beats Captain Vessa 16/16 (was 0/16), every chapter solo. Fairer fights (2026-11-28, owner report #122): 2 s knock-down guard after getting up, Lantern Hounds pounce less, Captain Vessa (Saltmere Docks) softened. high-detail models (2026-11-23): a first-start choice between High detail (hand-painted fal.ai monsters + Tabard heroes wearing their gear) and Legacy (Chibi 2.6), switchable live in Settings; the wisps are elementals now. Round 2 (2026-11-21) — three acts: Act I's six chapters, then two choices split the road four ways (24 chapters, 12 per play-through, four endings), staged cinematics, 286 gear pieces, levels to 20, local co-op 1–4 and online rooms. Owner played round 1 (23 reports, all fixed this round).
 **Play:** LAN stable http://192.168.1.34:8400/prototypes/wyrmroad/ (https for controllers: https://192.168.1.34:8442/prototypes/wyrmroad/) · dev 8401 · public https://games.radgh.com/wyrmroad/ · online rooms: LAN dev `tools/game-servers.sh start wyrmroad-dev` (8641 / wss 8643; stable 8640 / 8642), live wss://games.radgh.com/ws/wyrmroad
-**Next:** owner tries Saltmere Docks again (hounds + Vessa, #122); the bots still lose to Vessa as the Arcanist (they stand in sword range instead of keeping away) — if the owner finds the Arcanist too weak there, look at the Arcanist bot and her reach next. owner looks at the high-detail models (choice screen, a chapter, the bag) and the play-test of round 2 (feel, difficulty, phone frame rate on a real device); read in-game reports first.
+**Next:** owner tries Saltmere Docks again (hounds + Vessa, #122); if the owner still finds the Arcanist too weak there, the bot now wins without any class change, so look at how a player is told to kite (Rift Step has no cooldown). owner looks at the high-detail models (choice screen, a chapter, the bag) and the play-test of round 2 (feel, difficulty, phone frame rate on a real device); read in-game reports first.
 **Parked:** high-detail leftovers (below: giants and flame ghosts stay legacy, the creator and item icons are legacy, no off-hand blade on Tabard); enemy groups that work together beyond healers, a cart-ride bonus stage, New Game+, more heroes (genre sheet "grow it" list — docs/PLAN.md Rounds). Model Library Meshy enemies not used (owner decides).
 
 A side-scrolling 3D beat 'em up. Four Chibi 2.6 heroes — Vanguard, Duelist, Arcanist, Warden — fight down the
@@ -113,6 +113,16 @@ from `tools/model-cards.mjs`); Settings → Characters switches it live (`settin
   5.5 s, volley 5 arrows dmg 1.1 delay 1.3 s, guards summon every 22 s. Sim (no-block bot, 16 seeds): hound packs
   longest knock-down chain 7 → 1, floor time 19% → 15%, damage 164 → 97; Vessa damage taken 302–534 → 219–385
   (Vanguard/Duelist/Warden). The Arcanist bot still loses to Vessa (2/16, was 0/16): it stands in her sword range.
+- 2026-11-29 — Arcanist bot spacing (`rangedPlay` in `js/sim/bots.js`). The old bot shared the melee loop with a
+  4.5 m "want" distance: it lined up in the lane, pressed the staff combo (two short swings that whiff, sliding it
+  forward) and blocked now and then, so it stood inside Vessa's 1.9 m cut. Now it gets out when a blade is coming
+  (a foe facing it mid-swing whose reach + lunge covers it) or someone is at arm's length — Rift Step away, or through
+  them when the screen edge is behind, a lane step when the dash was just used, Frost Ring when crowded — steps out of
+  a bolt's lane, keeps 4–8 m from the nearest foe and shoots with Heavy (9 m, piercing, breaks shields) and Fire Bolt.
+  Sim, Saltmere alone, 16 seeds: whole chapter 0 → 16 wins (it used to die in the waves too); boss fight only 7 → 16,
+  damage taken at the boss 423–670 → 17–192, Vessa's cut 386 → 33 a fight; about 29 Rift Steps a minute. Every
+  chapter alone (4 seeds): 15 chapters with losses → all 24 won. Vanguard / Duelist / Warden untouched (16/16 Saltmere
+  each, same as before). No class tuning changed. Test: `tests/sim/acts.test.mjs` (last test).
 - 2026-11-23 — high-detail models: first-start choice + Settings switch, fal enemies and Tabard heroes through one
   table (`data/hd-models.json`), HD portraits and paper-doll; Lantern Wisp → Lantern Elemental, Briar Sprite → Briar Elemental.
 - 2026-11-21 — round 2: Acts II and III (four roads, four endings, 18 new chapters and bosses, giant back-edge bosses,

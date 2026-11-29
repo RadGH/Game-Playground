@@ -58,11 +58,11 @@ export default {
   nodes: [
     // level 1: the class that opens plate
     spell('holy_strike', 1, { free: true }), prof('plate', 1, { free: true }),
-    spell('holy_charge', 1), spell('healing_light', 1), prof('sword', 1), prof('mace', 1), prof('twohand', 1),
+    spell('holy_charge', 1), spell('healing_light', 1), prof('sword', 1), prof('mace', 1), prof('scepter', 1), prof('twohand', 1),
     // level 2
     spell('divine_storm', 2), spell('holy_fire', 2), prof('shield', 2), prof('axe', 2),
     // level 3
-    spell('light_hammer', 3), mastery('sword', 3), mastery('mace', 3), mastery('twohand', 3),
+    spell('light_hammer', 3), mastery('sword', 3), mastery('mace', 3), mastery('scepter', 3), mastery('twohand', 3),
     passive('holy_might', 'Holy Might', 3, { holyPct: 25 }),
     // level 4
     rank('holy_strike', 2, 4), rank('holy_charge', 2, 4), rank('divine_storm', 2, 4), spell('shield_of_light', 4),

@@ -442,9 +442,12 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
     if (!la || !hd || !holder) return;
     group.updateMatrixWorld(true);
     root.getWorldQuaternion(_qa); _fw.set(0, 0, 1).applyQuaternion(_qa);              // the body's forward
-    la.getWorldPosition(_pa); hd.getWorldPosition(_pb); _ax.subVectors(_pb, _pa).normalize();   // the forearm
+    // elbow: forearm forward 70°, turned about the BODY's side axis (down × forward). It used to be forearm × forward,
+    // which flips sign when a jog swings the forearm out in front: the arm snapped back once a loop (owner 2026-11-29,
+    // 1h spear: "suddenly snaps backward at the end of the loop"; 39° in one frame — tests/qa-pole-walk.mjs)
+    _ax.set(0, -1, 0).applyQuaternion(_qa);
     _tg.crossVectors(_ax, _fw);
-    if (_tg.lengthSq() > 1e-4) {                                                       // elbow: forearm forward 70°
+    if (_tg.lengthSq() > 1e-4) {
       la.getWorldQuaternion(_q); _tg.applyQuaternion(_q.invert()).normalize();
       la.quaternion.multiply(_qp.setFromAxisAngle(_tg, 70 * DEG * w));
       group.updateMatrixWorld(true);

@@ -10,7 +10,7 @@
 //   removePlayer(world, id)
 //   spawnMonster(world, monsterId, level, at, { rank, camp, home }) → unit
 //   step(world, dt, inputs)                           → events (also left on world.events until drained)
-//   respawnPlayer(world, id, at)                      → { gold, wear } (costs applied to the char)
+//   respawnPlayer(world, id, at)                      → { gold: 0, wear } (gear wear only; no gold is lost)
 //   refreshPlayer(world, id)                          rebuild the sheet after gear/points change
 //   snapshot(world)                                   plain data for the network
 //
@@ -38,7 +38,7 @@ import { targetKind, powerFrom, chargeLength } from './spells.js';
 import { applyAura, tickAuras, control, removeAura, auraList } from './auras.js';
 import { killXp, addXp, pendingLevels } from './levels.js';
 import { noticeRange, gainSkill, hasPerk } from './skills-use.js';
-import { createContainer, monsterTable } from './loot.js';
+import { createContainer, monsterTable, monsterFamily, gearPct } from './loot.js';
 import { wearOnRespawn, mountRefusal } from './inventory.js';
 import { casterAttack, casterAfterHit, steerBolt } from './caster-attack.js';
 
@@ -1029,14 +1029,15 @@ export function die(world, t, killer) {
   const C = CF(rules);
   const helpers = [...t.tappers].map(id => world.units.get(id)).filter(p => p && p.kind === 'player' && dist(p, t) <= C.xpRange.metres);
   for (const p of helpers) {
-    const xp = killXp(rules, { monsterXp: t.xp, monsterLevel: t.level, playerLevel: p.char.level, helpers: helpers.length });
+    const xpK = 1 + gearPct(rules, p.char, 'xpFind') / 100;   // worn "more experience" gear (printed on cards, real since 2026-11-28)
+    const xp = Math.round(killXp(rules, { monsterXp: t.xp, monsterLevel: t.level, playerLevel: p.char.level, helpers: helpers.length }) * xpK);
     const r = addXp(rules, p.char, xp);
     emit(world, { t: 'xp', who: p.id, amount: r.added, ready: r.ready, from: t.id });
   }
   // the corpse: separate contents for each helper, rolled when they open it. An arena match's monsters leave nothing to
   // search: the reward handed in at the Arena Master is the only loot (owner report #147, 2026-11-27; data/arena.json rewards)
   if (helpers.length && !t.arena) {
-    const c = createContainer({ id: newId(world, 'k'), kind: 'corpse', at: [t.x, t.z], level: t.level, table: monsterTable(rules, t), eligible: helpers.map(p => p.id), seed: (world.seed * 7919 + hashStr(t.id)) >>> 0, expires: world.t + C.monsters.corpseSeconds, name: t.name });
+    const c = createContainer({ id: newId(world, 'k'), kind: 'corpse', at: [t.x, t.z], level: t.level, table: monsterTable(rules, t), family: monsterFamily(rules, t), monster: t.defId, eligible: helpers.map(p => p.id), seed: (world.seed * 7919 + hashStr(t.id)) >>> 0, expires: world.t + C.monsters.corpseSeconds, name: t.name });
     world.containers.set(c.id, c);
     emit(world, { t: 'loot', container: c.id, players: c.eligible, at: c.at, name: c.name });
   }
@@ -1046,13 +1047,14 @@ export function die(world, t, killer) {
   }
 }
 
-/** Respawn at a shrine: gold and durability cost (combat.json death, inventory.json durability). */
+/**
+ * Respawn at a shrine: wear on the worn gear (inventory.json durability.respawnLoss), paid off at a smith. No gold is
+ * lost (owner report #173, 2026-11-28: "Remove gold penalty on death"); `gold` stays in the answer, always 0.
+ */
 export function respawnPlayer(world, id, at = null) {
   const u = world.units.get(id);
   if (!u?.downed) return null;
-  const D = CF(world.rules).death;
-  const gold = Math.min(Math.floor((u.char.gold || 0) * D.goldShare), D.goldCapPerLevel * (u.char.level || 1));
-  u.char.gold = (u.char.gold || 0) - gold;
+  const gold = 0;
   const wear = wearOnRespawn(world.rules, u.char);
   const p = at || u.shrine;
   u.x = p[0]; u.z = p[1];

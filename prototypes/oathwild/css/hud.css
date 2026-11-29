@@ -64,6 +64,10 @@ body.ow-touch .hud-mini-place { font-size: 12px; letter-spacing: 0; margin-top: 
 .hud-cross b { position: absolute; left: 11px; top: 11px; width: 4px; height: 4px; border-radius: 50%; background: #fff; }
 .hud-cross.foe i, .hud-cross.foe b { background: #ff7a5a; } .hud-cross.friend i, .hud-cross.friend b { background: #8fe07a; }
 .hud-prompt { z-index: 6; color: var(--ink); font-family: inherit; cursor: pointer; min-height: 40px; position: absolute; left: 50%; top: calc(50% + 46px); transform: translateX(-50%); padding: 6px 12px; border-radius: 8px; background: rgba(26, 21, 15, .82); border: 1px solid var(--edge); font-weight: 700; font-size: 15px; white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis; }
+/* a bag or chest's prompt in the colour of the best item inside (report #172; js/client/render/loot-bags.js draws the same colour as a glow) */
+.hud-prompt[data-rar="normal"] { --rar: var(--common); } .hud-prompt[data-rar="magic"] { --rar: var(--magic); } .hud-prompt[data-rar="rare"] { --rar: var(--rare); }
+.hud-prompt[data-rar="set"] { --rar: var(--set); } .hud-prompt[data-rar="legendary"] { --rar: var(--legendary); } .hud-prompt[data-rar="unique"] { --rar: var(--unique); }
+.hud-prompt:not([data-rar=""])[data-rar] { border: 2px solid var(--rar); color: var(--rar); box-shadow: 0 0 10px color-mix(in srgb, var(--rar) 55%, transparent); }
 .hud-prompt i { display: block; height: 4px; margin-top: 4px; background: linear-gradient(90deg, var(--gold) var(--k), rgba(255, 255, 255, .15) var(--k)); border-radius: 2px; }
 .hud-key { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 4px; background: rgba(0, 0, 0, .55); border: 1px solid var(--edge-soft); color: var(--gold); font-size: 12px; font-weight: 800; text-align: center; line-height: 18px; }
 body[data-device="touch"] .hud-key:empty, .hud-key:empty { display: none; }
@@ -77,7 +81,7 @@ body[data-device="touch"] .hud-key:empty, .hud-key:empty { display: none; }
 .hud-xp span { position: absolute; left: 0; right: 0; top: -17px; text-align: center; font-size: 12px; font-weight: 700; color: var(--ink-dim); text-shadow: 0 1px 2px #000; opacity: 0; transition: opacity .2s; }
 .hud-bottom:hover .hud-xp span { opacity: 1; }
 .hud-slots { display: flex; gap: 6px; padding: 6px; background: rgba(26, 21, 15, .6); border: 1px solid rgba(107, 83, 50, .7); border-radius: 12px; pointer-events: auto; }
-.hud-slot { position: relative; width: 52px; height: 52px; padding: 0; border-radius: 9px; border: 1px solid var(--edge); background: #1a150f; cursor: pointer; overflow: hidden; display: grid; place-items: center; }
+.hud-slot { position: relative; width: 52px; height: 52px; padding: 0; border-radius: 9px; border: 1px solid var(--edge); background: #1a150f; cursor: pointer; overflow: hidden; display: grid; place-items: center; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .hud-slot svg, .hud-slot .ow-motif { width: 44px; height: 44px; display: block; }
 .hud-slot.empty { background: rgba(0, 0, 0, .3); border-style: dashed; }
 .hud-slot .hud-key { position: absolute; left: 2px; top: 2px; font-size: 12px; line-height: 15px; min-width: 15px; padding: 0 3px; }

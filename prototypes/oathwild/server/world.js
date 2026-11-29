@@ -14,7 +14,7 @@ import {
   createWorld, addPlayer, removePlayer, refreshPlayer, step as simStep, respawnPlayer, die, castRefusal, spellPowerRange, spawnMonster, walkSpeedOf, knockUnit,
 } from '../js/rules/combat.js';
 import { createWorldState, fromJSON, toJSON, flagsFor, discoverShrine, setHomeShrine, homeShrine, clearCamp, campsToRespawn, note } from '../js/rules/world-state.js';
-import { openFor, takeItem, takeGold, takeAll, chestOpenFor, chestDef, isEmptyFor, createContainer } from '../js/rules/loot.js';
+import { openFor, takeItem, takeGold, takeAll, chestOpenFor, chestDef, isEmptyFor, createContainer, shareBest, chestPeek, stackInto } from '../js/rules/loot.js';
 import { levelUp, pendingLevels, respec, respecPrice, addXp, xpToReach } from '../js/rules/levels.js';
 import { buyNode, choosePath, classDef, addToBar, spellSources, cleanNodes } from '../js/rules/classes.js';
 import { takeTalent } from '../js/rules/talents.js';
@@ -37,6 +37,7 @@ import { dungeonAI } from '../js/world/dungeon/place.js';
 
 const R2 = v => Math.round(v * 100) / 100;
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const SOLD_KEEP = 24;         // a shop visit's buy-back list keeps the newest this many (owner report #175)
 const TALK_METRES = 7, LOOT_METRES = 6, AREA_LOOT = 10, USE_METRES = 5, SHRINE_METRES = 10, FIND_METRES = 30;
 const GRAVE_REFILL_S = 3600, ZONE_RESPAWN_S = 90, CAMP_CLEAR_METRES = 45, SPAWN_SAFE_METRES = 35;
 
@@ -169,7 +170,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     log('world.leave', { code: meta.code, key, players: players.size });
   }
   /** A dropped connection keeps the hero in the world for AWAY_MS (the hub calls leave() after). */
-  function away(key) { const P = players.get(key); if (P) { P.away = Date.now(); P.send = () => {}; P.inputs = []; P.last = null; } }
+  function away(key) { const P = players.get(key); if (P) { P.away = Date.now(); P.send = () => {}; P.inputs = []; P.last = null; P.sold = null; } }
 
   // ------------------------------------------------------------------ messages
   function message(key, msg) {
@@ -255,6 +256,18 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   function changed(P, { refresh = true } = {}) { if (refresh) refreshPlayer(world, P.unitId); P.meDirty = true; }
   function itemIn(P, id) { return (P.char.bag || []).find(it => it.id === id) || null; }
 
+  /** A chest's colour for one player: the best rarity it will show them ('' = gold only), or null while it refills. Cached by fill. */
+  const peeks = new Map();
+  function peekChest(chestId, playerId) {
+    const last = ws.chests?.[chestId]?.[playerId] ?? 0;
+    const k = `${chestId}|${playerId}|${last}`;
+    if (peeks.has(k)) return peeks.get(k);
+    const p = chestPeek(rules, ws, chestId, playerId, ws.time);
+    const v = p.ready ? (p.best || '') : null;
+    // only a fresh fill's roll is kept (p.key); while it refills, what the player left in it decides (cheap, not kept)
+    if (p.key) { if (peeks.size > 4000) peeks.clear(); peeks.set(k, v); }
+    return v;
+  }
   function containerOf(id) { return world.containers.get(id) || extra.get(id) || null; }
   /**
    * Area looting (owner 2026-11-25, "like Thousandvale"): opening one body opens every body of yours within AREA_LOOT
@@ -433,11 +446,16 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         say(P, `${it.name} now carries ${r.affix?.name || 'the enchantment'} (${r.price} gold).`, 'good'); changed(P); return;
       }
       // ---- shops and services (must stand by the person who offers them)
-      case 'buy': case 'sell': case 'repair': case 'horse': case 'train': {
+      // BUY BACK (owner report #175, 2026-11-28: "buyback with 100% refund until window is closed"): what you sell
+      // stays in P.sold = { npc, items: [{ item, price }] } for this visit; 'buyback' returns it for exactly what you
+      // were paid. The list goes when the shop window closes ('shop-close'), you walk away (slowTick), you drop
+      // (away) or you sell to someone else.
+      case 'shop-close': P.sold = null; return;
+      case 'buy': case 'sell': case 'buyback': case 'repair': case 'horse': case 'train': {
         const at = npcAt(book, ws, m.npc);
         if (!at || !near(u, at, TALK_METRES + 2)) return err(P, 'Walk closer.');
         const sv = servicesOf(book, ws, m.npc, ctxOf(P));
-        if (m.a === 'buy' || m.a === 'sell') {
+        if (m.a === 'buy' || m.a === 'sell' || m.a === 'buyback') {
           const shop = sv.find(s => s.kind === 'shop'); if (!shop) return err(P, 'Nothing for sale here.');
           if (m.a === 'buy') {
             const stock = stockOf(m.npc, shopFor(c, shop));
@@ -446,10 +464,20 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
             if ((c.gold || 0) < price) return err(P, `That costs ${price} gold; you have ${c.gold || 0}.`);
             c.gold -= price; const it = structuredClone(stock[i]); it.id = `i${Math.floor(rng() * 1e9).toString(36)}`; c.bag.push(it); stock.splice(i, 1);
             say(P, `Bought ${it.name} for ${price} gold.`, 'gold');
-          } else {
+          } else if (m.a === 'sell') {
             const i = (c.bag || []).findIndex(it => it.id === m.item); if (i < 0) return err(P, 'Not in your bag.');
             const [it] = c.bag.splice(i, 1); const price = sellPrice(rules, c, it); c.gold = (c.gold || 0) + price;
+            if (P.sold?.npc !== m.npc) P.sold = { npc: m.npc, items: [] };
+            P.sold.items.unshift({ item: it, price });
+            if (P.sold.items.length > SOLD_KEEP) P.sold.items.length = SOLD_KEEP;
             say(P, `Sold ${it.name} for ${price} gold.`, 'gold');
+          } else {
+            const list = P.sold?.npc === m.npc ? P.sold.items : [];
+            const i = list.findIndex(s => s.item.id === m.item); if (i < 0) return err(P, 'That is no longer here to buy back.');
+            const { item: it, price } = list[i];
+            if ((c.gold || 0) < price) return err(P, `Buying it back costs ${price} gold; you have ${c.gold || 0}.`);
+            list.splice(i, 1); c.gold -= price; stackInto(c.bag, it);   // goods join the stack already held
+            say(P, `Bought back ${it.name} for ${price} gold.`, 'gold');
           }
           changed(P, { refresh: false });
           return openService(P, m.npc, { kind: 'shop', npc: m.npc, ...shop });
@@ -515,7 +543,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         if (!u?.downed) return;
         const p = shrinePos(homeShrine(ws, c.id)) || spawnAt;
         const r = respawnPlayer(world, u.id, [p.x, p.z]);
-        if (r) { u.safeUntil = world.t + 5; P.teleport = true; say(P, `You wake at the shrine. It cost ${r.gold} gold and some wear on your gear.`, 'bad'); changed(P, { refresh: false }); }
+        if (r) { u.safeUntil = world.t + 5; P.teleport = true; say(P, 'You wake at the shrine. Your gear took some wear (a smith mends it); your gold is all still there.', 'bad'); changed(P, { refresh: false }); }
         return;
       }
       case 'chat': { const text = String(m.text || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 200); if (text) broadcast({ t: 'say', text: `${c.name}: ${text}`, kind: 'chat' }); return; }
@@ -541,7 +569,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     if (arena && (kind === 'arena' || kind === 'ladder')) return arena.open(P, kind);
     if (kind === 'shop') {
       const stock = stockOf(npc, shopFor(c, open));
-      return win(P, { kind: 'shop', npc, name: book.npcs[npc]?.name, stock: stock.map(it => ({ item: it, price: buyPrice(rules, c, it) })), sell: (c.bag || []).map(it => ({ id: it.id, price: sellPrice(rules, c, it) })) });
+      return win(P, { kind: 'shop', npc, name: book.npcs[npc]?.name, stock: stock.map(it => ({ item: it, price: buyPrice(rules, c, it) })), sell: (c.bag || []).map(it => ({ id: it.id, price: sellPrice(rules, c, it) })), sold: P.sold?.npc === npc ? P.sold.items.map(s => ({ item: s.item, price: s.price })) : [] });
     }
     if (kind === 'repair') return win(P, { kind: 'repair', npc, name: book.npcs[npc]?.name, items: [...Object.values(c.gear || {}), ...(c.bag || [])].filter(Boolean).map(it => ({ id: it.id, price: repairPrice(rules, it) })).filter(x => x.price > 0) });
     if (kind === 'stable') return win(P, { kind: 'stable', npc, name: book.npcs[npc]?.name, price: Math.round(mountDef(rules).price * (open.priceMult || 1)), owned: !!c.horse, discount: open.priceMult ? 1 - open.priceMult : 0 });
@@ -684,6 +712,8 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     const heroes = [];
     for (const P of players.values()) {
       const u = unitOf(P);
+      // walked away from the shop: the buy-back list is gone and the shop window closes (report #175)
+      if (P.sold && u) { const at = npcAt(book, ws, P.sold.npc); if (!at || !near(u, at, TALK_METRES + 5)) { P.sold = null; win(P, { kind: 'close', which: 'shop' }); } }
       if (!u || u.downed) continue;
       heroes.push({ x: u.x, z: u.z });
       for (const [id, p] of Object.entries(T.places)) {
@@ -774,9 +804,18 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         for (const c of [...world.containers.values(), ...extra.values()]) {
           if (!c.eligible.includes(P.char.id) || isEmptyFor(c, P.char.id) || Math.hypot(c.at[0] - me.x, c.at[1] - me.z) > VIEW_METRES) continue;
           if (c.kind === 'chest' || c.kind === 'reward') continue;   // (arena rewards are handed in at the Arena Master: server/arena.js)
-          boxes.push([c.id, R2(c.at[0]), R2(c.at[1]), c.kind, c.name || '']);
+          // the best rarity inside for THIS player (report #172: the bag glows in that colour; '' = gold / goods only)
+          boxes.push([c.id, R2(c.at[0]), R2(c.at[1]), c.kind, c.name || '', shareBest(rules, c, P.char.id, P.char) || '']);
         }
         msg.lb = boxes;
+        // world chests near me that hold something for me now, with the best rarity of what the next open shows
+        const cb = [];
+        for (const ch of placements.chests || []) {
+          if (Math.hypot(ch.at[0] - me.x, ch.at[1] - me.z) > VIEW_METRES) continue;
+          const best = peekChest(ch.id, P.char.id);
+          if (best != null) cb.push([ch.id, best]);
+        }
+        msg.cb = cb;
         if (me.channel || P.chSlot >= 0) msg.ch = me.channel ? me.channel.spell : null;
         msg.cd = Object.fromEntries(Object.entries(me.cooldowns || {}).filter(([, t]) => t > world.t).map(([k, t]) => [k, R2(t - world.t)]));
         if (me.downed) msg.dn = { left: R2(Math.max(0, me.downed.until - world.t)) };

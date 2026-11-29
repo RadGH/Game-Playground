@@ -5,6 +5,9 @@
 // the one button that commits — "Buy — N gold" for the seller's goods, "Sell — N gold" for yours — greyed with the
 // reason when your gold is short. A rare or better asks before it is sold. Desktop: the pane is a column beside the
 // grids; phone: it is pinned at the bottom of the window. kind 'repair' goes to the repair window.
+// BUY BACK (owner report #175, 2026-11-28): what you sold this visit sits under your bag as "Sold this visit"
+// (the server's `sold` list); "Buy back — N gold" returns it for exactly what you were paid. Closing the window tells
+// the server ('shop-close') and the list is gone; walking away closes it too (server/world.js slowTick).
 import { openWin, ask, findWin } from './kit.js';
 import { itemCell, goldOf, wirePick, dropGonePick, pickFoot, pickRef, cellTips, pickWatch } from './win-services.js';
 import { open as openService } from './win-services.js';
@@ -27,7 +30,8 @@ export function open(app, opts = {}) {
       const gold = goldOf(app);
       const stock = d.stock || [];
       const bag = c.bag || [];
-      dropGonePick(w, [...stock.map(s => `buy:shop:${s.item.id}`), ...bag.map(it => `sell:bag:${it.id}`)]);
+      const sold = d.sold || [];
+      dropGonePick(w, [...stock.map(s => `buy:shop:${s.item.id}`), ...bag.map(it => `sell:bag:${it.id}`), ...sold.map(s => `back:sold:${s.item.id}`)]);
       const tip = cellTips(app);
       body.innerHTML = `<div class="ow-shop-cols">
         <section class="ow-shop-col"><h3>${glyph('coin', 18)} For sale <span class="ow-shop-n">${fmt(stock.length)}</span></h3>
@@ -35,6 +39,9 @@ export function open(app, opts = {}) {
         </section>
         <section class="ow-shop-col"><h3>${glyph('weight', 18)} Your bag <span class="ow-shop-n">${fmt(bag.length)}</span></h3>
           ${bag.length ? `<div class="ow-shop-grid">${bag.map(it => itemCell(it, { ref: `bag:${it.id}`, price: sellPrice(app.rules, c, it), sell: true, pick: `sell:bag:${it.id}`, sel: w.data.sel === `sell:bag:${it.id}`, tip })).join('')}</div>` : '<p class="ow-empty">Your bag is empty.</p>'}
+          <div class="ow-shop-sold"><h3>${glyph('refresh', 18)} Sold this visit <span class="ow-shop-n">${fmt(sold.length)}</span></h3>
+          ${sold.length ? `<div class="ow-shop-grid">${sold.map(s => itemCell(s.item, { ref: `sold:${s.item.id}`, price: s.price, pick: `back:sold:${s.item.id}`, sel: w.data.sel === `back:sold:${s.item.id}`, disabled: gold < s.price, why: gold < s.price ? `${fmt(s.price - gold)} gold short` : '', tip })).join('')}</div>` : ''}
+          <p class="ow-shop-sold-note">${sold.length ? 'Buy any of these back for what you were paid, until you close the shop.' : 'Sold something by mistake? It waits here to buy back for what you were paid, until you close the shop.'}</p></div>
         </section></div>`;
       wirePick(app, w, body);
     },
@@ -51,6 +58,13 @@ export function open(app, opts = {}) {
           card = itemCardHtml(app, ref, { price: s.price });
           act = { label: `Buy — ${fmt(s.price)} gold`, sub: short ? `${fmt(s.price - gold)} gold short` : '', disabled: short, icon: glyph('coin', 18), run: () => app.act('buy', { npc: d.npc, item: s.item.id }) };
         }
+      } else if (k?.startsWith('back:')) {
+        const s = (d.sold || []).find(x => `sold:${x.item.id}` === ref);
+        if (s) {
+          const short = gold < s.price;
+          card = itemCardHtml(app, ref, { price: s.price });
+          act = { label: `Buy back — ${fmt(s.price)} gold`, sub: short ? `${fmt(s.price - gold)} gold short` : 'What you were paid', disabled: short, icon: glyph('coin', 18), run: () => app.act('buyback', { npc: d.npc, item: s.item.id }) };
+        }
       } else if (k?.startsWith('sell:')) {
         const it = (c.bag || []).find(x => `bag:${x.id}` === ref);
         if (it) {
@@ -59,8 +73,8 @@ export function open(app, opts = {}) {
           act = {
             label: `Sell — ${fmt(price)} gold`, icon: glyph('coin', 18),
             run: async () => {
-              // worth asking only for something good: a rare or better (shops do not buy back)
-              if (GOOD.has(it.rarity) && !(await ask({ title: `Sell ${it.name}?`, text: `For ${fmt(price)} gold. Shops do not buy things back.`, ok: 'Sell it', cancel: 'Keep it' }))) return;
+              // worth asking only for something good: a rare or better (it can be bought back only until the shop closes)
+              if (GOOD.has(it.rarity) && !(await ask({ title: `Sell ${it.name}?`, text: `For ${fmt(price)} gold. You can buy it back for the same price until you close the shop.`, ok: 'Sell it', cancel: 'Keep it' }))) return;
               app.act('sell', { npc: d.npc, item: it.id });
             },
           };
@@ -68,7 +82,7 @@ export function open(app, opts = {}) {
       }
       pickFoot(app, f, w, { card, act, empty: 'Pick an item to see it here, then buy or sell it.' });
     },
-    onClose() { app.lastShop = null; },
+    onClose() { const npc = (app.lastShop || opts).npc; app.lastShop = null; if (npc) app.act('shop-close', { npc }); },
   });
   return pickWatch(app, w, fresh);
 }

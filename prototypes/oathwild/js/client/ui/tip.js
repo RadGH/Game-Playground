@@ -15,26 +15,38 @@ import { attrBreakdown } from '../../rules/attributes.js';
 import { attrTotals } from '../../rules/sheet.js';
 import { fmt, sign } from '../../../../../shared/format.js';
 import { esc } from './kit.js';
+import { termsHtml, installTerms, closeTerm } from './terms.js';
 
 let compareAlt = false;
 export const compareSlotAlt = () => compareAlt;
 export function setCompareAlt(on) { if (compareAlt !== !!on) { compareAlt = !!on; refreshTip(); } }
 
-/** One describe.js model → the card's HTML. */
-export function tipCard(m, { hint = '', extraLines = [] } = {}) {
+// Settings → Game → Advanced tooltips (default off; owner report #176: the "how it's worked out" sums show only with it)
+let advanced = () => false;
+export const advancedTips = () => advanced();
+
+/**
+ * One describe.js model → the card's HTML. Text may carry linked words ([[id|Label]], js/rules/terms.js): `live` draws
+ * them as buttons that open their own small card (cards in a window's pane); the floating hover tooltip passes
+ * live: false (it follows the pointer and cannot be clicked), so they are drawn underlined but inert there.
+ */
+export function tipCard(m, { hint = '', extraLines = [], live = true } = {}) {
   if (!m) return '';
+  const t = s => termsHtml(esc(s), { live });
   const rank = m.rank && m.rank.max > 1 ? `<span class="tt-rank">Rank ${fmt(m.rank.now)} / ${fmt(m.rank.max)}</span>` : '';
-  let h = `<div class="tt">${rank}<div class="tt-title">${esc(m.title)}</div>${m.kind ? `<div class="tt-kind">${esc(m.kind)}</div>` : ''}`;
-  if (m.rows?.length) h += `<dl class="tt-rows">${m.rows.map(r => `<dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd>`).join('')}</dl>`;
+  let h = `<div class="tt">${rank}<div class="tt-title">${esc(m.title)}</div>${m.kind ? `<div class="tt-kind">${t(m.kind)}</div>` : ''}`;
+  if (m.rows?.length) h += `<dl class="tt-rows">${m.rows.map(r => `<dt>${t(r.label)}</dt><dd>${t(r.value)}</dd>`).join('')}</dl>`;
   const lines = [...(m.lines || []), ...extraLines];
-  if (lines.length) h += `<div class="tt-lines">${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
-  for (const a of m.auras || []) h += `<div class="tt-aura"><b>${esc(a.name)}</b>: ${esc(a.text)}</div>`;
+  if (lines.length) h += `<div class="tt-lines">${lines.map(l => `<p>${t(l)}</p>`).join('')}</div>`;
+  for (const a of m.auras || []) h += `<div class="tt-aura"><b>${t(a.name)}</b>: ${t(String(a.text || '').startsWith(`${a.name}: `) ? a.text.slice(a.name.length + 2) : a.text)}</div>`;   // the name once
   if (m.compare?.length) {
     h += `<div class="tt-cmp"><div class="tt-cmp-head">If you wear it instead</div>${m.compare.map(c => `<div class="${c.better ? 'up' : 'down'}">${esc(c.label)}: ${esc(c.now)} → ${esc(c.then)} (${esc(c.diff)})</div>`).join('')}</div>`;
   }
-  if (m.next) h += `<div class="tt-next"><b>${esc(m.next.title)}</b>${m.next.needs ? ` <span class="ow-dim">(${esc(m.next.needs)})</span>` : ''}${(m.next.lines || []).map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
-  if (m.how?.length) h += `<div class="tt-how"><b>How it's worked out</b>${m.how.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
-  if (m.needs?.length) h += `<div class="tt-needs">${m.needs.map(esc).join('<br>')}</div>`;
+  if (m.next) h += `<div class="tt-next"><b>${esc(m.next.title)}</b>${m.next.needs ? ` <span class="ow-dim">(${t(m.next.needs)})</span>` : ''}${(m.next.lines || []).map(l => `<p>${t(l)}</p>`).join('')}</div>`;
+  if (m.how?.length && advanced()) h += `<div class="tt-how"><b>How it's worked out</b>${m.how.map(l => `<p>${t(l)}</p>`).join('')}</div>`;
+  // requirements, one short line each: met ones plain, missing ones red (report #176: "requires [plate armor]")
+  if (m.reqs?.length) h += `<div class="tt-reqs">${m.reqs.map(r => `<p class="${r.ok ? 'is-ok' : 'is-bad'}">${t(r.text)}</p>`).join('')}</div>`;
+  if (m.needs?.length) h += `<div class="tt-needs">${m.needs.map(t).join('<br>')}</div>`;
   if (hint) h += `<div class="tt-hint">${esc(hint)}</div>`;
   return h + '</div>';
 }
@@ -58,7 +70,8 @@ export function describeAttr(rules, char, key) {
   const parts = Object.entries(b).filter(([k, v]) => k !== 'total' && typeof v === 'number' && v && SRC[k]).map(([k, v]) => `${SRC[k]} ${k === 'base' ? fmt(v) : sign(v, { decimals: 0 })}`);
   const lines = [A.blurbs?.[key] || ''];
   if (gives.length) lines.push(`${over >= 0 ? 'At' : 'Below average at'} ${fmt(total)}: ${gives.join(', ')}.`);
-  return { title: `${A.names[key]} ${fmt(total)}`, kind: 'Attribute', rows: [], lines: lines.filter(Boolean), auras: [], how: parts.length ? [parts.join(' · ')] : [], compare: [], next: null, needs: [], ok: true };
+  // where the points come from is a short row (not a sum): it stays without advanced tooltips
+  return { title: `${A.names[key]} ${fmt(total)}`, kind: 'Attribute', rows: parts.length ? [{ label: 'From', value: parts.join(' · ') }] : [], lines: lines.filter(Boolean), auras: [], how: [], compare: [], next: null, needs: [], ok: true };
 }
 
 /**
@@ -88,6 +101,8 @@ export function itemCardHtml(app, ref, opts = {}) {
 /** Install the shared tooltip engine with the game's one renderer. `app` gives rules, char, unit lookups and items. */
 export function installTips(app) {
   installTooltips(document);
+  advanced = () => !!app.settings?.advancedTips;
+  installTerms(app, { card: tipCard, attr: describeAttr });
   registerTip('ow', el => {
     const rules = app.rules, char = app.me?.char || app.draftChar;   // the creator's would-be hero before there is one
     if (!rules || !char) return null;
@@ -113,7 +128,8 @@ export function installTips(app) {
       }
     } catch (e) { console.warn('tooltip', d.k, d.id, e); return null; }
     const box = document.createElement('div');
-    box.innerHTML = tipCard(m, { hint: hint || d.hint || '' });
+    closeTerm();   // one small card at a time: a new tooltip closes a linked word's card
+    box.innerHTML = tipCard(m, { hint: hint || d.hint || '', live: false });
     box.closest?.('.tipbox')?.classList.add('ow-tipbox');
     queueMicrotask(() => document.querySelector('.tipbox')?.classList.add('ow-tipbox'));
     return box;

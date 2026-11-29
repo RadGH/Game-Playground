@@ -9,6 +9,23 @@
 
 Spells, class-tree passives and items are drawn by the playground's Icon Kit (`iconkit/`, its README). `js/client/ui/icons.js`: `loadIconKit(rules)` runs once at boot (`main.js`); until it lands, `spellIcon` returns the old SVG medallion (it stays synchronous) and the HUD redraws on the `ow:icons` event. Spells: class-tinted stone, the spell's glyph + element glow, a hairline ring in the class colour, round. Passives, trainings and modifiers on the class tree: the kit's passive look (no frame, soft faded edge). Items in the bag (worn + carried), loot, shop, repair and trade cells: the kit's item icon (square, round for jewellery, frame tinted by rarity; red X when you cannot wear it, red wash when broken). The world server never imports the kit. Check: `flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/icons-shots.mjs` (bar, spellbook, class tree, bag; desktop + 360x740 phone; every icon measured square and centred) → `shots/icons/`.
 
+## Linked words and long press (owner reports #174 / #176, 2026-11-28)
+
+Card text names a rule instead of explaining it: the rules mark a word with `term(id, label)` → `[[id|Label]]`
+(`js/rules/terms.js`; `plainTerms()` takes the marks out for plain text). `tipCard()` (`js/client/ui/tip.js`) draws every
+mark through `termsHtml()` (`js/client/ui/terms.js`): in a card inside a window (bag, shop, trade, repair, spellbook, class
+tree, level-up, talents) it is a button with a dotted underline — hover (mouse), tap, Enter or the pad's A opens a small
+card beside it; Esc, B, a tap elsewhere or moving the mouse away closes it; a word inside it opens in its place. In the
+floating hover tooltip the word is underlined but inert (that box follows the pointer). Ids: `prof:<training>` (what it
+asks for, where to learn it, whether you have it), `attr:<key>` (the sheet's attribute card), `el:<element>`,
+`rarity:<r>` (its enhanced range from loot-tables.json), `status:<id>`, or a plain key of `data/glossary.json` `terms`
+(block, durability, ilvl, enhanced, armour, magicResist, crit, dodge, cooldown, training, twohand). Item requirements are
+model `reqs` lines ("Requires Plate armour training", red while missing; no item name). The "How it's worked out" part
+shows only with Settings → Game → **Advanced tooltips** (`settings.advancedTips`, default off). A long press (0.5 s,
+touch or mouse) on an action-bar button opens the spellbook on that spell's card (`openWindow('spellbook', { spell })`,
+`.sb-detail`); a tap casts on release; a ground spell still starts placing on the press, a held spell has no long press.
+Tests: `tests/rules/terms.test.mjs` (no dead links), `tests/ui/terms-shots.mjs` (desktop + phone).
+
 ## Regions (2026-11-27 — owner: "new regions, separated by travel points and loading screens … each zone a specific level bracket … I am reminded of never winter nights 2")
 
 Plan + every call: `docs/BRAINSTORM-2026-11-27-regions.md`. A hosted world holds several **regions**, each its own map
@@ -381,7 +398,7 @@ burst on the body it hits, landing when the blade does.
 | `combat.js` | The world sim for ≤ 10 players: weapons, spells, auras, monsters, pets, death, XP, loot, camps. |
 | `casters.js` | Magic weapons: which wand / tome / staff style, sceptre swing or off-hand rider an item has (Thousandvale's caster forms), the attack plan, and its card with real numbers (`data/casters.json`). |
 | `caster-attack.js` | Carries a caster plan out in the world sim with combat.js's own shapes: bolts, fans, chains, seeking, cones, beams, rings, lobs, forks, wards, lingering ground, riders. |
-| `loot.js` | Individual loot per player, gold that must be taken, chests that refill per player. |
+| `loot.js` | Individual loot per player, gold that must be taken, chests that refill per player. Loot tables by monster family (owner reports #172 / #177, 2026-11-28; `data/loot-tables.json` `families`, `tables`, `trophies`, `trophiesOf`): critters, beasts, people, goblins/orcs, the dead, spirits, plants, brutes + elite / boss by rank; a level-1 bandit ~10 gold (was 2-7), gear from ~1 kill in 3, elites/bosses always. Trophies = sellable goods that stack (full value at any shop, `js/game/gear.js sellPrice`). `bestRarity` / `shareBest` / `chestPeek` = the colour a body or chest glows in (`js/client/render/loot-bags.js`, the prompt's `data-rar`). Worn goldFind gear raises kill gold. No gold lost on death (#173). Tests `tests/rules/loot.test.mjs`; browser `tests/ui/loot-glow.mjs`. |
 | `gear-power.js` | How strong gear is (owner 2026-11-27, "upgrades like D2"): item level grows the base (+12% weapon, +10% armour a level), rarity adds enhanced damage / armour (magic +20-40%, rare +45-75%, legendary +80-120%), tier words on the name (Steel / Tempered / Masterwork…), plate only from item level 4. Every item maker goes through it (`engine.js`). Knobs: `data/loot-tables.json` `power`; plan `docs/BRAINSTORM-2026-11-27-gear.md`; test `tests/rules/gear-power.test.mjs`. |
 | `describe.js` | The one tooltip text model for spells, items, auras, talents, class nodes, classes, skills. |
 | `world-state.js` | The shared saved world: flags, quests (per-player rewards), camps, chests, shrines. |

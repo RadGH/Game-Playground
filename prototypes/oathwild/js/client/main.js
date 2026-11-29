@@ -103,6 +103,7 @@ const app = {
     if (kind === 'gear') return c.gear?.[a] || null;
     if (kind === 'loot') { const w = app.lastLoot; return w ? (w.items || []).find(it => it.id === b) || null : null; }   // (area loot: items of several bodies)
     if (kind === 'shop') return (app.lastShop?.stock || []).map(s => s.item).find(it => it.id === a) || null;
+    if (kind === 'sold') return (app.lastShop?.sold || []).map(s => s.item).find(it => it.id === a) || null;   // sold this visit (buy back)
     if (kind === 'item') return app.itemCache?.get(a) || null;
     return null;
   },

@@ -5,13 +5,16 @@
 //   profSources(rules, char, { item, slot })   { prof: [source names] } — always, class nodes, talents, worn
 //                                               items' enchantments (minus the slot being replaced) and the
 //                                               item's own enchantment
-//   canWear(rules, char, item, { slot })       { ok, why } — why is player language
+//   canWear(rules, char, item, { slot })       { ok, why, lines } — why is player language (a toast); lines = the
+//                                               card's short "Requires [[prof:plate|Plate armour]] training" lines
+//   trainingWays(rules, prof) / trainingText    where a training comes from (the linked word's card)
 //   canWield = canWear (weapons use the same rule)
 //   profAffix(rules, id) / addProfAffix(item, def)   the "of the Bulwark"-style enchantments
 
 import { classProfs, nodeName } from './classes.js';
 import { talentProfs } from './talents.js';
 import { attrTotals } from './sheet.js';
+import { term } from './terms.js';
 
 const P = rules => rules.data.proficiency;
 const baseOf = (rules, item) => rules.data.items.weaponBases[item?.baseKey] || rules.data.items.armorBases[item?.baseKey] || null;
@@ -74,10 +77,15 @@ export function profSources(rules, char, { item = null, slot = null } = {}) {
   return out;
 }
 
-/** May `char` put `item` on (in `slot`)? `why` names exactly what is missing. */
+/**
+ * May `char` put `item` on (in `slot`)? `why` names exactly what is missing, in plain words with the item's name (a
+ * toast after a refused equip); `lines` are the same gaps for the item's own card, short and without the name, with the
+ * training and attribute as linked words (owner report #176: "remove the item name and just show 'requires [plate
+ * armor]'" — js/rules/terms.js).
+ */
 export function canWear(rules, char, item, { slot = null } = {}) {
   const need = itemNeeds(rules, item);
-  if (!need) return { ok: true, why: null, need: null };
+  if (!need) return { ok: true, why: null, need: null, lines: [] };
   const src = profSources(rules, char, { item, slot });
   // attributes without the item being replaced (its own bonus cannot pay for its successor)
   const bare = slot && char.gear?.[slot] && char.gear[slot] !== item ? { ...char, gear: { ...char.gear, [slot]: undefined } } : char;
@@ -85,28 +93,33 @@ export function canWear(rules, char, item, { slot = null } = {}) {
   const missing = [];
   // a weapon in the off hand: one-handed, and only for classes that may dual-wield (or the talent)
   if (slot === 'offhand' && item.type === 'weapon' && item.weaponCategory !== 'magic') {
-    if (item.twoHanded) return { ok: false, why: `${item.name} is two-handed — it cannot go in the off hand.`, need };
-    if (!src.dualWield) return { ok: false, why: `${item.name}: holding a weapon in each hand needs a class that fights with two (Rogue, Ranger, Warrior, Duelist…) or the Two-Weapon Fighting talent.`, need };
+    if (item.twoHanded) return { ok: false, why: `${item.name} is two-handed — it cannot go in the off hand.`, need, lines: [`${term('twohand', 'Two-handed')}: it cannot go in the off hand.`] };
+    if (!src.dualWield) return { ok: false, why: `${item.name}: a weapon in each hand needs Dual Wielding (a class that fights with two, or the Two-Weapon Fighting talent).`, need, lines: [`A weapon in the off hand needs ${term('prof:dualWield', 'Dual Wielding')}.`] };
   }
-  if (need.prof && !src[need.prof]) missing.push(trainingText(rules, need.prof));
-  if (need.attr && attrHave(need.attr, have) < need.attr.value) missing.push(`${need.attr.value} ${need.attr.name} (you have ${attrHave(need.attr, have)})`);
-  if ((char.level || 1) < need.level) missing.push(`level ${need.level} (you are ${char.level || 1})`);
-  if (!missing.length) return { ok: true, why: null, need, from: src[need.prof] };
-  return { ok: false, why: `${item.name}: ${need.label} needs ${missing.join(' and ')}.`, need };
+  if (need.prof && !src[need.prof]) missing.push([`${need.label} training`, `${term('prof:' + need.prof, need.label)} training`]);
+  if (need.attr && attrHave(need.attr, have) < need.attr.value) missing.push([`${need.attr.value} ${need.attr.name} (you have ${attrHave(need.attr, have)})`, `${need.attr.value} ${need.attr.stats.map(k => term('attr:' + k, ATTR_NAME[k] || k)).join(' or ')} (you have ${attrHave(need.attr, have)})`]);
+  if ((char.level || 1) < need.level) missing.push([`level ${need.level} (you are ${char.level || 1})`, `level ${need.level} (you are ${char.level || 1})`]);
+  if (!missing.length) return { ok: true, why: null, need, from: src[need.prof], lines: [] };
+  return { ok: false, why: `${item.name}: needs ${missing.map(m => m[0]).join(' and ')}.`, need, lines: missing.map(m => `Requires ${m[1]}`) };
 }
 export const canWield = canWear;
 
-/** Where a proficiency can come from, in a phrase ("the Paladin's Plate Training, the Plate Training talent or an item of the Bulwark"). */
-export function trainingText(rules, prof) {
+/** Where a proficiency can come from, as a list of short phrases ("the Paladin's Plate Training", "the Plate Training talent", "an item “of the Bulwark”"). */
+export function trainingWays(rules, prof) {
   const ways = [];
-  for (const [cls, def] of Object.entries(rules.data.classes.classes)) {
+  for (const [, def] of Object.entries(rules.data.classes.classes)) {
     if (def.round > 1) continue;
     const n = def.nodes.find(x => x.kind === 'prof' && x.grants.includes(prof));
-    if (n && ways.length < 2) ways.push(`the ${def.name}'s ${nodeName(rules, n)}`);
+    if (n) ways.push(`the ${def.name}'s ${nodeName(rules, n)}`);
   }
   const t = Object.values(rules.data.talents.talents).find(x => x.grants?.prof?.includes(prof));
   if (t) ways.push(`the ${t.name} talent`);
   const a = P(rules).affixes.find(x => x.grants === prof);
-  if (a) ways.push(`an item ${a.name}`);
+  if (a) ways.push(`an item “${a.name}”`);
+  return ways;
+}
+/** The same as one phrase ("training (the Paladin's Plate Training, … or an item “of the Bulwark”)"). */
+export function trainingText(rules, prof) {
+  const ways = trainingWays(rules, prof);
   return ways.length ? `training (${ways.slice(0, -1).join(', ')}${ways.length > 1 ? ' or ' : ''}${ways[ways.length - 1]})` : 'training';
 }

@@ -85,6 +85,7 @@ const QUALITY_K = { low: 0.8, medium: 1, high: 1.25 };
 export const PRICE = { buy: 2.5, sell: 0.4 };
 export function itemValue(item) {
   if (!item) return 0;
+  if (item.type === 'trophy') return Math.max(1, item.value || 1);     // goods (pelts, ears): their own price, data/loot-tables.json trophies
   const lv = item.ilvl || 1;
   const kind = item.type === 'weapon' ? 1.3 : item.slot === 'chest' ? 1.2 : item.type === 'accessory' ? 1.4 : 1;
   return Math.max(1, Math.round((8 + 5 * lv) * (RARITY_K[item.rarity] || 1) * (QUALITY_K[item.quality] || 1) * kind));
@@ -94,6 +95,8 @@ export function buyPrice(rules, char, item) {
   return Math.max(1, Math.round(itemValue(item) * PRICE.buy * priceMult(rules, char, { extraCut: cut })));
 }
 export function sellPrice(rules, char, item) {
+  // goods sell at their full value (that is all they are for), the whole stack at once
+  if (item?.type === 'trophy') return Math.max(1, Math.round(itemValue(item) * (item.count || 1) * priceMult(rules, char, { selling: true })));
   return Math.max(1, Math.round(itemValue(item) * PRICE.sell * priceMult(rules, char, { selling: true })));
 }
 

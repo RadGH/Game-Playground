@@ -61,6 +61,8 @@ export const ACTS = {
   equip: [['item', S, 64], ['slot', S, 16]], unequip: [['slot', S, 16]], destroy: [['item', S, 64]],
   bar: [['slot', N], ['spell', S, 48]],
   buy: [['npc', S, 64], ['item', S, 64]], sell: [['npc', S, 64], ['item', S, 64]], repair: [['npc', S, 64], ['item', S, 64]],
+  // buy back what you sold this visit, for what you were paid; the shop window closed (the buy-back list goes) — #175
+  buyback: [['npc', S, 64], ['item', S, 64]], 'shop-close': [['npc', S, 64]],
   horse: [['npc', S, 64]], respec: [['kind', S, 16]], enchant: [['item', S, 64], ['affix', S, 64]], disenchant: [['item', S, 64]],
   travel: [['shrine', S, 64]], goto: [['id', S, 64]], grave: [['id', S, 64]], home: [['shrine', S, 64]], respawn: [], train: [['npc', S, 64], ['cls', S, 32]],
   chat: [['text', S, 200]],

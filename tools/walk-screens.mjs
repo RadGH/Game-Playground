@@ -68,7 +68,10 @@ for (const v of VIEWS) {
   const cmp = await bc.newPage();                       // compares screenshots for the input / live checks
   // `clip` (optional): only this part of the screen — a step's `area` selector, so a control inside a window is judged
   // against that window, not against a live world animating behind it
-  const shot = async (clip) => (await page.screenshot(clip ? { clip } : {})).toString('base64');
+  // the same one retry as the saved picture below: these strict-check pictures used the plain 30 s and were where the
+  // VM's slow software frames still failed a walk (Oathwild 2026-11-28: bag, classes, map, trade — 'Timeout 30000ms')
+  const snap = o => page.screenshot(o).catch(e => { if (!/Timeout/.test(e.message)) throw e; return page.screenshot({ ...o, timeout: 90000 }); });
+  const shot = async (clip) => (await snap(clip ? { clip } : {})).toString('base64');
   const areaOf = async sel => { if (!sel) return null; const r = await page.$eval(sel, el => { const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, width: b.width, height: b.height }; }).catch(() => null); return r && r.width > 4 && r.height > 4 ? r : null; };
   const change = async (a, b) => cmp.evaluate(pixelChange, { a, b });
   const play = async (input) => {
@@ -128,7 +131,7 @@ for (const v of VIEWS) {
       // the saved picture: one retry with a longer wait — software drawing on the VM can take a single frame past 30 s
       // (Oathwild 2026-11-28: map, then classes, each timed out once and passed on a rerun); a real hang still fails
       const file = join(SHOTS, `${v.id}-${s.name}.png`);
-      await page.screenshot({ path: file }).catch(e => { if (!/Timeout/.test(e.message)) throw e; return page.screenshot({ path: file, timeout: 90000 }); });
+      await snap({ path: file });
       if (s.close) await s.close(page, ctx);
     } catch (e) { problems.push('step failed: ' + e.message.split('\n')[0]); await page.screenshot({ path: join(SHOTS, `${v.id}-${s.name}-FAILED.png`) }).catch(() => {}); }
     problems.push(...errs.splice(0));

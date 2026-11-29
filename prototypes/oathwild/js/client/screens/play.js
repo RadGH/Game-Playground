@@ -172,7 +172,12 @@ export async function show(app, { enter = null } = {}) {
     if (m.au) { for (const [id, list] of Object.entries(m.au)) if (id !== 'b') S.auras.set(id, list); S.barrier = m.au.b || 0; }
     if (m.cd) S.cooldowns = m.cd;
     if (m.pj) fx.bolts(m.pj, spell => elementOf(spell), { handNear, rowOf: spell => rowFor(spell, null) });
-    if (m.lb) { S.lootBoxes = m.lb.map(([id, x, z, kind, name]) => ({ id, x, z, kind, name })); app.lootBags?.sync(S.lootBoxes); }
+    if (m.lb) { S.lootBoxes = m.lb.map(([id, x, z, kind, name, best]) => ({ id, x, z, kind, name, best: best || null })); app.lootBags?.sync(S.lootBoxes); }
+    // chests that hold something for me, glowing in the colour of the best thing inside (report #172)
+    if (m.cb) {
+      S.chestBest = new Map(m.cb);
+      app.lootBags?.syncChests((placements.chests || []).filter(c => S.chestBest.has(c.id)).map(c => ({ id: c.id, x: c.at[0], z: c.at[1], best: S.chestBest.get(c.id) || null })));
+    }
     S.downLeft = m.dn?.left ?? S.downLeft;
     S.revive = m.rv || null;
     for (const e of m.ev || []) onEvent(e);
@@ -282,7 +287,7 @@ export async function show(app, { enter = null } = {}) {
   for (const m of early) onSnap({ ...m, ev: [] });
   offs.push(app.on('s', onSnap));
   offs.push(app.on('win', m => {
-    if (m.kind === 'close') { findWin('talk')?.close(); return; }
+    if (m.kind === 'close') { findWin(m.which === 'shop' ? 'shop' : 'talk')?.close(); return; }   // which: 'shop' = walked away from the shop (#175)
     if (m.kind === 'loot') app.lastLoot = m;
     if (m.kind === 'shop') app.lastShop = m;
     const name = WIN_OF[m.kind];
@@ -398,10 +403,10 @@ export async function show(app, { enter = null } = {}) {
     const add = (o, x, z) => { const d = Math.hypot(x - me.x, z - me.z); if (d <= maxD) out.push({ ...o, x, z, d, y: heightAt(x, z) }); };
     const D = app.rules.data.combat.death;
     for (const u of S.units.values()) if (u.info.k === 'player' && u.downed && u.id !== S.meId) add({ kind: 'revive', id: u.id, name: u.info.n, r: D.reviveRange + 0.5, bias: -99, h: 0.6, text: `Hold to bring ${u.info.n} back`, progress: S.revive?.id === u.id ? S.revive.held / D.reviveSeconds : null }, u.x, u.z);
-    for (const b of S.lootBoxes) add({ kind: 'loot', id: b.id, name: b.name || 'the remains', r: R, bias: -1, h: 0.7, text: `Search ${b.name || 'the remains'}` }, b.x, b.z);
+    for (const b of S.lootBoxes) add({ kind: 'loot', id: b.id, name: b.name || 'the remains', r: R, bias: -1, h: 0.7, rarity: b.best, text: `Search ${b.name || 'the remains'}` }, b.x, b.z);
     for (const o of app.arenaUi?.spots() || []) add(o, o.x, o.z);       // the arena's bracket board (js/client/arena-ui.js)
     for (const n of S.npcs) add({ kind: 'talk', id: n.id, name: n.name, r: NPC_R, bias: 0, h: 1.85, text: `Talk to ${npcCall(book.npcs[n.id] || n)}` }, n.x, n.z);
-    for (const c of placements.chests) add({ kind: 'chest', id: c.id, name: c.name || 'the chest', r: OBJ_R, bias: 0, h: 0.9, text: `Open ${c.name || 'the chest'}` }, c.at[0], c.at[1]);
+    for (const c of placements.chests) add({ kind: 'chest', id: c.id, name: c.name || 'the chest', r: OBJ_R, bias: 0, h: 0.9, rarity: S.chestBest?.get(c.id) || null, text: `Open ${c.name || 'the chest'}` }, c.at[0], c.at[1]);
     for (const o of S.liveObjects || []) { const ob = book.objects[o.object]; if (ob) add({ kind: 'use', id: o.object, name: ob.name, r: OBJ_R + 0.5, bias: -0.5, h: 1.2, text: `${o.kind === 'use' ? 'Use' : 'Search'} ${ob.name}` }, ob.at[0], ob.at[1]); }
     // open graves (Ashfield): dig in — a cache, a skeleton, or a named dead (story graves are quest objects instead)
     for (const g of W.graveyard?.openGraves || []) if (!g.object) add({ kind: 'grave', id: g.id, name: 'the open grave', r: OBJ_R, bias: 0.1, h: 0.5, text: 'Search the open grave' }, g.at[0], g.at[1]);

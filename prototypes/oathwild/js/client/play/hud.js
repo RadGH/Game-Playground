@@ -10,7 +10,8 @@ import { castRow, spellSources, barFor } from '../../rules/classes.js';
 import { xpToReach } from '../../rules/levels.js';
 import { questLog } from '../../world/quests.js';
 import { esc } from '../ui/kit.js';
-import { tipAttrs } from '../ui/tip.js';
+import { tipAttrs, hideTip } from '../ui/tip.js';
+import { targetKind } from '../../rules/spells.js';
 import { waiting, bubble, WAIT_LABEL } from '../ui/alerts.js';
 import { uiIcon, glyph, spellIcon } from '../ui/icons.js';
 import { hintFor } from '../input/bindings.js';
@@ -22,6 +23,7 @@ const set = (el, prop, v) => { if (el && el[prop] !== v) el[prop] = v; };
 const width = (el, k) => { const v = `${Math.max(0, Math.min(1, k)) * 100}%`; if (el && el.style.width !== v) el.style.width = v; };
 
 // the phone's Use button: one word per kind of thing (the full sentence is its label for screen readers)
+const LONG_PRESS = 500;   // ms a bar button is held to open its spell's card (report #174)
 const SHORT = {
   talk: () => 'Talk', loot: it => (/^Open/.test(it.text) ? 'Open' : 'Loot'), chest: () => 'Open', use: it => (/^Search/.test(it.text) ? 'Search' : 'Use'),
   shrine: () => 'Shrine', arena: it => (/chest/i.test(it.text) ? 'Open' : 'Board'), gate: () => 'Travel', grave: () => 'Dig', revive: () => 'Revive',
@@ -144,11 +146,57 @@ export function createHud(app, play) {
       const src = known[s] || castRow(app.rules, c, s);
       return `<button type="button" class="hud-slot" data-slot="${i}" data-spell="${esc(s)}" ${tipAttrs('spell', { id: s })} aria-label="Spell ${i + 1}">${spellIcon(s, 50, { cls: src?.cls })}<i class="hud-cd"></i><b class="hud-cd-t"></b><span class="hud-key">${esc(hint)}</span></button>`;
     }).join('');
-    for (const b of el.slots.querySelectorAll('[data-slot]')) {
-      b.addEventListener('pointerdown', e => { e.preventDefault(); if (!b.dataset.spell) { app.openWindow('spellbook', { slot: +b.dataset.slot }); return; } play.slotDown(+b.dataset.slot, 'touch'); });
-      b.addEventListener('pointerup', () => play.slotUp(+b.dataset.slot));
-      b.addEventListener('pointerleave', () => play.slotUp(+b.dataset.slot, { cancel: false }));
-    }
+    for (const b of el.slots.querySelectorAll('[data-slot]')) wireSlot(b);
+  }
+  // A press on a bar button (touch and mouse). A long press (LONG_PRESS ms, owner report #174) opens the spellbook on
+  // that spell with its whole card and casts nothing; a short tap still casts. So a spell that goes off at once casts
+  // when the finger lifts (a tap is well under the long-press time); a ground spell still enters placing on the press
+  // (the long press then cancels the placing), and a held (channelled) spell starts on the press as before — holding it
+  // IS the spell, so it has no long press. No browser menu or text selection on the long press (contextmenu stopped,
+  // CSS -webkit-touch-callout: none). The pad and keys cast from their bindings and are not touched here.
+  function wireSlot(b) {
+    const slot = +b.dataset.slot;
+    let held = null;
+    const stop = () => { if (held) { clearTimeout(held.timer); held = null; } };
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    b.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (!b.dataset.spell) { app.openWindow('spellbook', { slot }); return; }
+      if (e.button > 0) return;
+      stop();
+      const spell = b.dataset.spell, mode = pressMode(spell);
+      try { b.setPointerCapture(e.pointerId); } catch { /* an old browser: pointerleave still ends the press */ }
+      held = { id: e.pointerId, x: e.clientX, y: e.clientY, mode, long: false };
+      if (mode !== 'tap') play.slotDown(slot, 'touch');        // placing / channelling start on the press
+      if (mode === 'channel') return;
+      held.timer = setTimeout(() => {
+        if (!held) return;
+        held.long = true;
+        if (mode === 'place' && play.placing()) play.cancelPlace();
+        hideTip();
+        app.sfx?.('ui.click');
+        app.openWindow('spellbook', { spell });
+      }, LONG_PRESS);
+    });
+    b.addEventListener('pointermove', e => { if (held && !held.long && held.timer && Math.hypot(e.clientX - held.x, e.clientY - held.y) > 14) { clearTimeout(held.timer); held.timer = 0; } });   // a slide is not a long press
+    const end = cast => e => {
+      if (!held || (e.pointerId != null && e.pointerId !== held.id)) return;
+      const h = held; stop();
+      if (h.long) return;
+      if (h.mode === 'tap') { if (cast) play.slotDown(slot, 'touch'); }
+      else play.slotUp(slot, { cancel: !cast });
+    };
+    b.addEventListener('pointerup', end(true));
+    b.addEventListener('pointercancel', end(false));
+    b.addEventListener('lostpointercapture', end(true));
+  }
+  /** How a bar press behaves for `spell`: 'tap' (casts on release), 'place' (a ground spell: placing starts on the press) or 'channel' (held). */
+  function pressMode(spell) {
+    let row = null;
+    try { row = castRow(app.rules, app.me.char, spell); } catch { row = null; }
+    if (!row) return 'tap';
+    if (row.channel) return 'channel';
+    return targetKind(row) === 'ground' ? 'place' : 'tap';
   }
 
   // ---- auras row
@@ -352,6 +400,8 @@ export function createHud(app, play) {
         ? `<b>${esc(word)}</b>${it.progress != null ? `<i style="--k:${Math.round(it.progress * 100)}%"></i>` : ''}`   // lint-ok: a computed progress number
         : `<span class="hud-key">${esc(hintFor(app.bindings, 'interact', app.device) || 'Tap')}</span> ${esc(it.text)}${it.progress != null ? `<i style="--k:${Math.round(it.progress * 100)}%"></i>` : ''}`);   // lint-ok: a computed progress number
       if (it) el.prompt.setAttribute('aria-label', it.text);
+      // a bag or chest takes the colour of the best thing inside (report #172; the same colour as its glow in the world)
+      set(el.prompt.dataset, 'rar', it?.rarity || '');
       // channel / revive bar
       // downed panel
       const down = me.downed;
@@ -360,7 +410,7 @@ export function createHud(app, play) {
       if (down) {
         // built once: a countdown that rewrote the whole panel every second also replaced the button mid-tap
         if (!el.down.firstChild) {
-          el.down.innerHTML = `<h3>You have fallen</h3><p class="hud-down-left"></p><button type="button" class="ow-btn ow-primary hud-down-wake" data-act="respawn">${glyph('shrine', 18)} Wake at the shrine</button><p class="ow-dim">It costs a little gold and wear on your gear.</p>`;
+          el.down.innerHTML = `<h3>You have fallen</h3><p class="hud-down-left"></p><button type="button" class="ow-btn ow-primary hud-down-wake" data-act="respawn">${glyph('shrine', 18)} Wake at the shrine</button><p class="ow-dim">You keep all your gold; your worn gear takes some wear.</p>`;
           const b = el.down.querySelector('[data-act="respawn"]');
           b.style.pointerEvents = 'auto';
           b.onclick = () => { b.disabled = true; app.act('respawn'); setTimeout(() => { b.disabled = false; }, 1500); };

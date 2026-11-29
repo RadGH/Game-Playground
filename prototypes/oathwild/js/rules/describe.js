@@ -314,6 +314,16 @@ export function enchantLine(def, { ilvl = 1, power = 1, roll }) {
 
 export function describeItem(rules, char, item, { slot = null } = {}) {
   if (!item) return blank({ title: 'Nothing', ok: false });
+  if (item.type === 'trophy') {
+    // goods a monster left (data/loot-tables.json trophies): nothing to wear, only to sell (owner report #172)
+    const n = item.count || 1;
+    const out = blank({ title: item.name, kind: 'Goods', icon: null, ok: true });
+    out.rows.push({ label: 'A shop pays', value: n > 1 ? `${fmt(item.value || 1)} gold each (${fmt((item.value || 1) * n)} for ${fmt(n)})` : `${fmt(item.value || 1)} gold` });
+    if (n > 1) out.rows.push({ label: 'Carried', value: fmt(n) });
+    out.rows.push({ label: 'Weight', value: `${fmt(itemWeight(rules, item) * n, { decimals: 1 })} kg` });
+    out.lines.push('Sell it at any shop. More Speech gets a better price.');
+    return out;
+  }
   const ck = casterKind(item);
   if (ck) finishCaster(rules, item);                 // an older item learns its element and style (same id = same answer)
   const into = slot || (item.type === 'weapon' ? (ck === 'orb' ? 'offhand' : 'weapon') : item.slot);

@@ -64,6 +64,10 @@ body.ow-touch .hud-mini-place { font-size: 12px; letter-spacing: 0; margin-top: 
 .hud-cross b { position: absolute; left: 11px; top: 11px; width: 4px; height: 4px; border-radius: 50%; background: #fff; }
 .hud-cross.foe i, .hud-cross.foe b { background: #ff7a5a; } .hud-cross.friend i, .hud-cross.friend b { background: #8fe07a; }
 .hud-prompt { z-index: 6; color: var(--ink); font-family: inherit; cursor: pointer; min-height: 40px; position: absolute; left: 50%; top: calc(50% + 46px); transform: translateX(-50%); padding: 6px 12px; border-radius: 8px; background: rgba(26, 21, 15, .82); border: 1px solid var(--edge); font-weight: 700; font-size: 15px; white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis; }
+/* a bag or chest's prompt in the colour of the best item inside (report #172; js/client/render/loot-bags.js draws the same colour as a glow) */
+.hud-prompt[data-rar="normal"] { --rar: var(--common); } .hud-prompt[data-rar="magic"] { --rar: var(--magic); } .hud-prompt[data-rar="rare"] { --rar: var(--rare); }
+.hud-prompt[data-rar="set"] { --rar: var(--set); } .hud-prompt[data-rar="legendary"] { --rar: var(--legendary); } .hud-prompt[data-rar="unique"] { --rar: var(--unique); }
+.hud-prompt:not([data-rar=""])[data-rar] { border: 2px solid var(--rar); color: var(--rar); box-shadow: 0 0 10px color-mix(in srgb, var(--rar) 55%, transparent); }
 .hud-prompt i { display: block; height: 4px; margin-top: 4px; background: linear-gradient(90deg, var(--gold) var(--k), rgba(255, 255, 255, .15) var(--k)); border-radius: 2px; }
 .hud-key { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 4px; background: rgba(0, 0, 0, .55); border: 1px solid var(--edge-soft); color: var(--gold); font-size: 12px; font-weight: 800; text-align: center; line-height: 18px; }
 body[data-device="touch"] .hud-key:empty, .hud-key:empty { display: none; }

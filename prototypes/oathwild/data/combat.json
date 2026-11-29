@@ -91,13 +91,11 @@
   "_windupDoc": "Every monster blow has a tell (lessons rule 39; owner 2026-11-26: 'make dodging work'): it stops, turns to its target and winds up for `windup` seconds (a monster row may set its own; bosses `windupBoss`, shooters `windupRanged`) while a red mark shows on the ground; then it strikes whoever is still in front of it (within `windupArcDegrees`) and within reach + `windupReachSlack`. It turns at most `windupTurn` radians a second while winding up (0 since owner report #137: the blow lands where the mark shows), so a roll to the side or back takes you out of it; plain vs special blows: `special`; a roll through it is untouchable anyway. A stagger or knockdown cancels the blow. The time between blows stays `attackEvery` (at least `recoverMin` after a blow)."
  },
  "death": {
-  "_doc": "A player at 0 health is downed for `downedSeconds` (an ally can revive them by holding Interact for `reviveSeconds` within `reviveRange`, back at `reviveShare` health); after that, or by choice, they respawn at their last shrine paying `goldShare` of their gold (at most goldCapPerLevel x level) and inventory.json durability.respawnLoss.",
+  "_doc": "A player at 0 health is downed for `downedSeconds` (an ally can revive them by holding Interact for `reviveSeconds` within `reviveRange`, back at `reviveShare` health); after that, or by choice, they respawn at their last shrine; the only cost is inventory.json durability.respawnLoss on the worn gear (no gold lost since owner report #173, 2026-11-28).",
   "downedSeconds": 30,
   "reviveSeconds": 3,
   "reviveRange": 3,
-  "reviveShare": 0.3,
-  "goldShare": 0.05,
-  "goldCapPerLevel": 15
+  "reviveShare": 0.3
  },
  "xpRange": {
   "_doc": "Players further than this from a kill get no XP or loot from it (they did not help, or wandered off).",

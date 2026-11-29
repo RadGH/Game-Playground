@@ -20,6 +20,7 @@ const SUB = { sword2h: 'Greatsword', axe2h: 'Greataxe', polearm: 'Polearm', swor
 export function kindLabel(item) {
   if (!item) return '';
   if (item.quest || item.type === 'quest') return 'Quest item';
+  if (item.type === 'trophy') return `Goods${(item.count || 1) > 1 ? ` · ${fmt(item.count)}` : ''} · sell at a shop`;
   if (item.type === 'weapon') return `${SUB[item.subtype] || 'Weapon'}${item.twoHanded ? ' · two hands' : ''}`;
   if (item.isShield) return item.baseKey === 'buckler' ? 'Buckler' : 'Shield';
   if (item.baseKey === 'quiver') return 'Quiver';
@@ -31,6 +32,7 @@ export function kindLabel(item) {
 export function itemGlyph(item, size = 26) {
   if (!item) return '';
   if (item.quest || item.type === 'quest') return glyph('scroll', size);
+  if (item.type === 'trophy') return glyph('coin', size);
   if (item.type === 'weapon') return item.weaponCategory === 'magic' ? glyph('enchant', size) : glyph('sword', size);
   if (item.isShield || item.slot === 'offhand') return glyph('shield', size);
   if (item.type === 'accessory') return glyph('star', size);
@@ -124,7 +126,12 @@ function panel(app, w, ref, shop) {
   const fromGear = ref.startsWith('gear:');
   const rows = [];
   if (fromGear) rows.push(`<button type="button" class="ow-btn" data-act="unequip" data-slot="${esc(ref.slice(5))}">${glyph('down', 18)}Take off</button>`);
-  else {
+  else if (it.type === 'trophy') {
+    // goods (a pelt, an ear): nothing to wear, only to sell
+    if (shop) { const p = shop.sell?.find(s => s.id === it.id)?.price; if (p != null) rows.push(`<button type="button" class="ow-btn ow-primary" data-primary data-act="sell">${glyph('coin', 18)}Sell ${(it.count || 1) > 1 ? `all ${fmt(it.count)} ` : ''}for ${fmt(p)} gold</button>`); }
+    else rows.push(`<p class="bag-why">Sell it at any shop for ${fmt((it.value || 1) * (it.count || 1))} gold.</p>`);
+    rows.push(`<button type="button" class="ow-btn ow-danger ow-small" data-act="destroy">${glyph('trash', 18)}Throw away</button>`);
+  } else {
     const slot = slotFor(it, c, null);
     const alt = (it.slot === 'ring' && compareSlotAlt()) ? 'ring2' : (it.type === 'weapon' && compareSlotAlt()) ? 'offhand' : slot;
     const why = equipRefusal(rules, c, it, alt);

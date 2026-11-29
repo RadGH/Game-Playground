@@ -14,7 +14,7 @@ import {
   createWorld, addPlayer, removePlayer, refreshPlayer, step as simStep, respawnPlayer, die, castRefusal, spellPowerRange, spawnMonster, walkSpeedOf, knockUnit,
 } from '../js/rules/combat.js';
 import { createWorldState, fromJSON, toJSON, flagsFor, discoverShrine, setHomeShrine, homeShrine, clearCamp, campsToRespawn, note } from '../js/rules/world-state.js';
-import { openFor, takeItem, takeGold, takeAll, chestOpenFor, chestDef, isEmptyFor, createContainer } from '../js/rules/loot.js';
+import { openFor, takeItem, takeGold, takeAll, chestOpenFor, chestDef, isEmptyFor, createContainer, shareBest, chestPeek } from '../js/rules/loot.js';
 import { levelUp, pendingLevels, respec, respecPrice, addXp, xpToReach } from '../js/rules/levels.js';
 import { buyNode, choosePath, classDef, addToBar, spellSources, cleanNodes } from '../js/rules/classes.js';
 import { takeTalent } from '../js/rules/talents.js';
@@ -256,6 +256,18 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   function changed(P, { refresh = true } = {}) { if (refresh) refreshPlayer(world, P.unitId); P.meDirty = true; }
   function itemIn(P, id) { return (P.char.bag || []).find(it => it.id === id) || null; }
 
+  /** A chest's colour for one player: the best rarity it will show them ('' = gold only), or null while it refills. Cached by fill. */
+  const peeks = new Map();
+  function peekChest(chestId, playerId) {
+    const last = ws.chests?.[chestId]?.[playerId] ?? 0;
+    const k = `${chestId}|${playerId}|${last}`;
+    if (peeks.has(k)) return peeks.get(k);
+    const p = chestPeek(rules, ws, chestId, playerId, ws.time);
+    const v = p.ready ? (p.best || '') : null;
+    // only a fresh fill's roll is kept (p.key); while it refills, what the player left in it decides (cheap, not kept)
+    if (p.key) { if (peeks.size > 4000) peeks.clear(); peeks.set(k, v); }
+    return v;
+  }
   function containerOf(id) { return world.containers.get(id) || extra.get(id) || null; }
   /**
    * Area looting (owner 2026-11-25, "like Thousandvale"): opening one body opens every body of yours within AREA_LOOT
@@ -531,7 +543,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         if (!u?.downed) return;
         const p = shrinePos(homeShrine(ws, c.id)) || spawnAt;
         const r = respawnPlayer(world, u.id, [p.x, p.z]);
-        if (r) { u.safeUntil = world.t + 5; P.teleport = true; say(P, `You wake at the shrine. It cost ${r.gold} gold and some wear on your gear.`, 'bad'); changed(P, { refresh: false }); }
+        if (r) { u.safeUntil = world.t + 5; P.teleport = true; say(P, 'You wake at the shrine. Your gear took some wear (a smith mends it); your gold is all still there.', 'bad'); changed(P, { refresh: false }); }
         return;
       }
       case 'chat': { const text = String(m.text || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 200); if (text) broadcast({ t: 'say', text: `${c.name}: ${text}`, kind: 'chat' }); return; }
@@ -792,9 +804,18 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         for (const c of [...world.containers.values(), ...extra.values()]) {
           if (!c.eligible.includes(P.char.id) || isEmptyFor(c, P.char.id) || Math.hypot(c.at[0] - me.x, c.at[1] - me.z) > VIEW_METRES) continue;
           if (c.kind === 'chest' || c.kind === 'reward') continue;   // (arena rewards are handed in at the Arena Master: server/arena.js)
-          boxes.push([c.id, R2(c.at[0]), R2(c.at[1]), c.kind, c.name || '']);
+          // the best rarity inside for THIS player (report #172: the bag glows in that colour; '' = gold / goods only)
+          boxes.push([c.id, R2(c.at[0]), R2(c.at[1]), c.kind, c.name || '', shareBest(rules, c, P.char.id, P.char) || '']);
         }
         msg.lb = boxes;
+        // world chests near me that hold something for me now, with the best rarity of what the next open shows
+        const cb = [];
+        for (const ch of placements.chests || []) {
+          if (Math.hypot(ch.at[0] - me.x, ch.at[1] - me.z) > VIEW_METRES) continue;
+          const best = peekChest(ch.id, P.char.id);
+          if (best != null) cb.push([ch.id, best]);
+        }
+        msg.cb = cb;
         if (me.channel || P.chSlot >= 0) msg.ch = me.channel ? me.channel.spell : null;
         msg.cd = Object.fromEntries(Object.entries(me.cooldowns || {}).filter(([, t]) => t > world.t).map(([k, t]) => [k, R2(t - world.t)]));
         if (me.downed) msg.dn = { left: R2(Math.max(0, me.downed.until - world.t)) };

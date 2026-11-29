@@ -66,7 +66,7 @@ test('a party of four clears the bandit camp: everyone gets XP and their own cor
   assert.ok(views.every(v => v.allowed && v.items.length >= 2), 'every helper has their own boss loot');
 });
 
-test('downed, revived by an ally, and respawned at a shrine with a small gold and durability cost', () => {
+test('downed, revived by an ally, and respawned at a shrine with a small durability cost and no gold lost', () => {
   const a = buildCharacter(rules, PLANS.warrior.slice(0, 3), { seed: 40 });
   const b = buildCharacter(rules, PLANS.cleric.slice(0, 3), { seed: 41 });
   a.gold = 200;
@@ -85,9 +85,10 @@ test('downed, revived by an ally, and respawned at a shrine with a small gold an
   assert.ok(!pa.downed && pa.hp > 0, 'revived after holding Interact');
   pa.hp = 0; pa.alive = false; pa.downed = { until: world.t + 30 };
   const before = JSON.stringify(Object.values(a.gear).map(g => g.durability ?? 100));
+  const gold0 = a.gold;
   const r = respawnPlayer(world, pa.id);
-  assert.equal(r.gold, 10);
-  assert.equal(a.gold, 190);
+  assert.equal(r.gold, 0, 'no gold is lost on death (owner report #173)');
+  assert.equal(a.gold, gold0);
   assert.notEqual(JSON.stringify(Object.values(a.gear).map(g => g.durability)), before);
   assert.deepEqual([pa.x, pa.z], [50, 50]);
 });

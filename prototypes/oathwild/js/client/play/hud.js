@@ -352,6 +352,8 @@ export function createHud(app, play) {
         ? `<b>${esc(word)}</b>${it.progress != null ? `<i style="--k:${Math.round(it.progress * 100)}%"></i>` : ''}`   // lint-ok: a computed progress number
         : `<span class="hud-key">${esc(hintFor(app.bindings, 'interact', app.device) || 'Tap')}</span> ${esc(it.text)}${it.progress != null ? `<i style="--k:${Math.round(it.progress * 100)}%"></i>` : ''}`);   // lint-ok: a computed progress number
       if (it) el.prompt.setAttribute('aria-label', it.text);
+      // a bag or chest takes the colour of the best thing inside (report #172; the same colour as its glow in the world)
+      set(el.prompt.dataset, 'rar', it?.rarity || '');
       // channel / revive bar
       // downed panel
       const down = me.downed;
@@ -360,7 +362,7 @@ export function createHud(app, play) {
       if (down) {
         // built once: a countdown that rewrote the whole panel every second also replaced the button mid-tap
         if (!el.down.firstChild) {
-          el.down.innerHTML = `<h3>You have fallen</h3><p class="hud-down-left"></p><button type="button" class="ow-btn ow-primary hud-down-wake" data-act="respawn">${glyph('shrine', 18)} Wake at the shrine</button><p class="ow-dim">It costs a little gold and wear on your gear.</p>`;
+          el.down.innerHTML = `<h3>You have fallen</h3><p class="hud-down-left"></p><button type="button" class="ow-btn ow-primary hud-down-wake" data-act="respawn">${glyph('shrine', 18)} Wake at the shrine</button><p class="ow-dim">You keep all your gold; your worn gear takes some wear.</p>`;
           const b = el.down.querySelector('[data-act="respawn"]');
           b.style.pointerEvents = 'auto';
           b.onclick = () => { b.disabled = true; app.act('respawn'); setTimeout(() => { b.disabled = false; }, 1500); };

@@ -12,26 +12,83 @@
 //   takeGold(container, playerId, char)            → { ok, why, gold }
 //   takeAll(rules, container, playerId, char)      → { ok, gold, items }
 //   isEmptyFor / isEmpty(container)                  (a corpse vanishes when everyone's share is empty)
-//   monsterTable(rules, monster)                   which table a monster's corpse uses
-//   rollShare(rules, table, level, rng, { char })  { gold, items } (also used by tests and the sim tool)
+//   monsterTable(rules, monster)                   which table a monster's corpse uses (its rank's, else its family's)
+//   monsterFamily(rules, monster)                  its family table (where its trophies come from, whatever its rank)
+//   rollShare(rules, table, level, rng, { family, monster })  { gold, items } (also used by tests and the sim tool)
+//   makeTrophy(rules, id, count) / stackInto(bag, item)  sellable goods (pelts, ears, bone dust) that stack in the bag
+//   goldFindOf(rules, char)                           % more kill gold from worn gear (of Fortune, of the Plunderer)
+//   bestRarity(items) / shareBest(rules, c, playerId, char)  the best rarity inside (the glow + prompt colour), or null
 //   chestOpenFor(rules, ws, chestId, playerId, now)  chests refill per player (world-state.js keeps the timers)
+//   chestPeek(rules, ws, chestId, playerId, now)   { ready, best } what the next open will show, without opening it
 
 import { makeRng, hashStr } from './farhold.js';
 import { addProfAffix } from './proficiency.js';
 import { lockpickChance, gainSkill, hasPerk } from './skills-use.js';
 import { namedDrop } from './casters.js';
+import { isBroken } from './inventory.js';
 
 const LT = rules => rules.data.lootTables;
 const RARITY = ['normal', 'magic', 'rare', 'legendary'];
 
-export function createContainer({ id, kind = 'corpse', at = [0, 0], level = 1, table = 'beast', eligible = [], seed = 1, expires = null, name = null, lock = null }) {
-  return { id, kind, at, level, table, eligible: [...new Set(eligible)], seed, expires, name, lock, shares: {} };
+export function createContainer({ id, kind = 'corpse', at = [0, 0], level = 1, table = 'beast', eligible = [], seed = 1, expires = null, name = null, lock = null, family = null, monster = null }) {
+  return { id, kind, at, level, table, family, monster, eligible: [...new Set(eligible)], seed, expires, name, lock, shares: {} };
 }
 
-/** Which loot table a dead monster uses (rank first, then family). */
+/** A monster's family table: data/loot-tables.json `families` by monster id, else by its body's family, else the default. */
+export function monsterFamily(rules, m) {
+  const cfg = LT(rules), map = cfg.monsterTable;
+  const byId = cfg.families?.[m.defId || m.id];
+  if (byId && cfg.tables[byId]) return byId;
+  return map[m.family] || map[m.kind] || map.default;
+}
+/** Which loot table a dead monster uses: its rank's (boss, rare, champion) when it has one, else its family's. */
 export function monsterTable(rules, m) {
   const map = LT(rules).monsterTable;
-  return map[m.rank] || map[m.family] || map[m.kind] || map.default;
+  return (m.rank && map[m.rank]) || monsterFamily(rules, m);
+}
+
+// ---------------------------------------------------------------- rarity (the glow on a bag / chest, the prompt colour)
+/** Best first is last: a unique beats a legendary-colour piece the way the item colours read (win-bag.js rarityOf). */
+export const RARITY_ORDER = ['normal', 'magic', 'rare', 'set', 'legendary', 'unique'];
+const rarityOf = it => (it.setId ? 'set' : it.isUnique ? 'unique' : it.rarity || 'normal');
+/** The best rarity among real gear (trophies and quest items do not glow), or null when there is none. */
+export function bestRarity(items = []) {
+  let best = -1;
+  for (const it of items) {
+    if (!it || it.type === 'trophy' || it.type === 'quest' || it.quest) continue;
+    best = Math.max(best, RARITY_ORDER.indexOf(rarityOf(it)));
+  }
+  return best < 0 ? null : RARITY_ORDER[Math.max(0, best)];
+}
+/** The best rarity in one player's share of a container (rolls their share if they have not opened it yet). */
+export function shareBest(rules, c, playerId, char = null) {
+  if (!c?.eligible?.includes(playerId)) return null;
+  return bestRarity(openFor(rules, c, playerId, { char }).items);
+}
+
+// ---------------------------------------------------------------- trophies (sellable goods; they stack)
+/** A trophy item: one id per kind of goods, `count` of them. */
+export function makeTrophy(rules, id, count = 1) {
+  const def = LT(rules).trophies?.[id];
+  if (!def) return null;
+  return { id: `t${id}`, type: 'trophy', trophy: id, name: def.name, rarity: 'normal', value: def.value, weight: def.weight, count, affixes: [] };
+}
+/** Put an item into a bag; a trophy joins the same goods already there. → the item now in the bag. */
+export function stackInto(bag, item) {
+  if (item.type === 'trophy') {
+    const have = bag.find(it => it.type === 'trophy' && it.trophy === item.trophy);
+    if (have) { have.count = (have.count || 1) + (item.count || 1); return have; }
+    item = { ...item, id: `tb_${item.trophy}` };     // one stack per kind of goods in a bag, so its id is the kind
+  }
+  bag.push(item);
+  return item;
+}
+function rollTrophies(rules, t, { family = null, monster = null } = {}, rng) {
+  const cfg = LT(rules);
+  const list = (monster && cfg.trophiesOf?.[monster]) || (family && cfg.tables[family]?.trophies) || [];
+  const got = new Map();
+  for (let r = 0; r < (t.trophyRolls || 1); r++) for (const [id, chance] of list) if (rng() < chance) got.set(id, (got.get(id) || 0) + 1);
+  return [...got].map(([id, n]) => { const it = makeTrophy(rules, id, n); if (it) it.id = `t${Math.floor(rng() * 1e9).toString(36)}`; return it; }).filter(Boolean);
 }
 
 function pickWeighted(weights, rng) {
@@ -43,8 +100,11 @@ function pickWeighted(weights, rng) {
 }
 const between = (rng, [a, b]) => a + Math.floor(rng() * (b - a + 1));
 
-/** One player's share of a table at `level`. */
-export function rollShare(rules, tableId, level, rng) {
+/**
+ * One player's share of a table at `level`. `family` / `monster` (a corpse) add that monster's trophies — they come
+ * from its FAMILY whatever its rank, so a named wolf still leaves a pelt. Trophies roll last, so a chest's roll is the same.
+ */
+export function rollShare(rules, tableId, level, rng, { family = null, monster = null } = {}) {
   const cfg = LT(rules);
   const t = cfg.tables[tableId] || cfg.tables.beast;
   const goldK = 1 + cfg.goldPerLevel * (level - 1);
@@ -60,6 +120,7 @@ export function rollShare(rules, tableId, level, rng) {
   // a boss's chance at a named caster ("Wand of the Ninth Star"; data/casters.json namedDrops)
   const named = namedDrop(rules, tableId, rng, level);
   if (named) { named.id = `n${Math.floor(rng() * 1e9).toString(36)}`; items.push(named); }
+  if (family || monster) items.push(...rollTrophies(rules, t, { family, monster }, rng));
   return { gold, items };
 }
 
@@ -91,13 +152,25 @@ export function rollItem(rules, table, level, rng) {
   return item;
 }
 
+/** Percent more gold from kills from the worn gear's affixes (goldFind; cond_goldOnEliteKill is a share, so x100). */
+export function goldFindOf(rules, char) {
+  let pct = 0;
+  for (const it of Object.values(char?.gear || {})) for (const a of (it && !isBroken(rules, it) ? it.affixes : null) || []) {
+    if (a.stat === 'goldFind') pct += a.value || 0;
+    else if (a.stat === 'cond_goldOnEliteKill') pct += (a.value || 0) * 100;
+  }
+  return pct;
+}
+
 /** The share for one player, rolled on their first open. */
 export function openFor(rules, c, playerId, { char = null } = {}) {
   if (!c.eligible.includes(playerId)) return { allowed: false, why: 'Nothing in here is yours — you did not help with this one.', gold: 0, items: [], empty: true };
   if (!c.shares[playerId]) {
     const rng = makeRng((c.seed ^ hashStr(String(playerId))) >>> 0);
-    const share = rollShare(rules, c.table, c.level, rng);
+    const share = rollShare(rules, c.table, c.level, rng, { family: c.family, monster: c.monster });
     if (c.kind === 'chest' && c.lock && char && hasPerk(rules, char, 'deep_pockets')) share.gold = Math.round(share.gold * 1.25);
+    // worn "of Fortune" / "of the Plunderer" gear: more gold from every kill (they were printed on the card but did nothing)
+    if (c.kind === 'corpse' && char) { const k = goldFindOf(rules, char); if (k) share.gold = Math.round(share.gold * (1 + k / 100)); }
     c.shares[playerId] = { gold: share.gold, items: share.items, opened: true };
   }
   const s = c.shares[playerId];
@@ -112,8 +185,7 @@ export function takeItem(rules, c, playerId, char, itemId) {
   if (i < 0) return { ok: false, why: 'That item is not here any more.' };
   const [item] = s.items.splice(i, 1);
   char.bag = char.bag || [];
-  char.bag.push(item);
-  return { ok: true, why: null, item };
+  return { ok: true, why: null, item: stackInto(char.bag, item) };
 }
 
 export function takeGold(c, playerId, char) {
@@ -170,6 +242,24 @@ export function chestOpenFor(rules, ws, chestId, playerId, now, { char = null, p
   ws.chestLoot = ws.chestLoot || {};
   (ws.chestLoot[chestId] = ws.chestLoot[chestId] || {})[playerId] = c;
   return { ok: true, why: null, container: c, view: openFor(rules, c, playerId, { char }), skill };
+}
+
+/**
+ * What a chest will show this player on their next open, without opening it (the glow and prompt colour): the same
+ * seed chestOpenFor uses, so the colour never lies. { ready: false } while it refills and nothing is left in it.
+ */
+export function chestPeek(rules, ws, chestId, playerId, now) {
+  const def = chestDef(rules, chestId);
+  if (!def) return { ready: false, best: null };
+  const last = ws.chests?.[chestId]?.[playerId];
+  if (last != null && now - last < def.refillMinutes * 60) {
+    const kept = ws.chestLoot?.[chestId]?.[playerId];
+    if (kept && !isEmptyFor(kept, playerId)) return { ready: true, best: bestRarity(kept.shares[playerId].items) };
+    return { ready: false, best: null };
+  }
+  const seed = hashStr(`${chestId}:${last ?? 0}`);
+  const share = rollShare(rules, def.table, def.level, makeRng((seed ^ hashStr(String(playerId))) >>> 0));
+  return { ready: true, best: bestRarity(share.items), key: `${chestId}|${playerId}|${last ?? 0}` };
 }
 
 export function chestDef(rules, chestId) {

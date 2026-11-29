@@ -409,6 +409,7 @@ test('Ward (a focus): a hit adds a 2% shield; Siphon (an orb): a hit gives 2 man
   const W = arena(caster('wand', { style: 'beam' }), { off: caster('rune_aegis') });
   assert.equal(W.plan.rider.key, 'ward');
   dummy(W.world, 0, 6);
+  W.u.sheet.barrierMax = 0;      // the focus's own gear barrier (Farhold `barrier`, refilled out of a fight) is measured in affix-readers.test.mjs
   fire(W);
   assert.equal(W.u.barrier, Math.round(W.u.maxHp * 0.02));
   const orb = caster('orb'); orb.focusRider = 'siphon';

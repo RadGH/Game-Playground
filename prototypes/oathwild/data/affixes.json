@@ -1,0 +1,76 @@
+{
+  "_doc": "Oathwild's own item affixes (owner 2026-11-29, D6: 'loot that rolls % damage and # damage and all combinations, like Emberveil and Farhold'). js/rules/item-affixes.js is the ONE reader. They roll ON TOP of the Farhold affixes an item already gets (rules.rpg.loot.generate), and a weapon keeps fewer Farhold lines (`farholdKeep`) so the weapon lines lead. Every row: `kind` prefix|suffix (the name it lends the item), `on` which items may roll it (melee = a sword/axe/mace/dagger/spear/two-hander, ranged = a bow/crossbow/javelin, caster = a wand/staff/sceptre/tome/orb, weapon = any weapon, gloves/ring/necklace/boots/helm/chest/shield = that armour piece), `lv1` / `lv10` the [low, high] a roll can land in at item level 1 and 10 (straight line between, and on past 10), `minIlvl` the first item level it can appear on, `weight` how often. A damage range (`range: true`) has `lo1/hi1/lo10/hi10`: the low end of 'Adds 3-7' rolls inside lo, the high end inside hi. `t` = where inside its range each rarity rolls (0 = the bottom, 1 = the top): rarer rolls bigger. `count` = how many of these a piece rolls by rarity (weapons / other gear). Every stat here has a reader in combat or on the sheet: tests/rules/affix-readers.test.mjs rolls it and measures the change.",
+  "count": {
+    "weapon": { "normal": [0, 0], "magic": [1, 2], "rare": [2, 3], "legendary": [3, 4] },
+    "gear": { "normal": [0, 0], "magic": [0, 1], "rare": [1, 1], "legendary": [1, 2] }
+  },
+  "farholdKeep": { "_doc": "How many of Farhold's rolled affixes a WEAPON keeps (its built-in rows always stay).", "normal": 0, "magic": 1, "rare": 2, "legendary": 3 },
+  "t": { "normal": [0, 0.5], "magic": [0, 0.7], "rare": [0.2, 0.9], "legendary": [0.45, 1] },
+  "retired": {
+    "_doc": "Farhold stats Oathwild cannot honour: they no longer roll, and an older item that carries one shows no line for it (it did nothing). cond_dmgVsDemon: there are no fiends in Oathwild. cond_levelReqReduce: Oathwild gear hardly asks for a level (proficiency.json levelGate), and 'everything else you have on' has no meaning there.",
+    "stats": ["cond_dmgVsDemon", "cond_levelReqReduce"]
+  },
+  "rows": [
+    { "id": "ed", "kind": "prefix", "stat": "enhancedDamage", "on": ["melee", "ranged"], "lv1": [10, 20], "lv10": [25, 50], "minIlvl": 1, "weight": 10,
+      "names": [[0, "Jagged"], [22, "Deadly"], [38, "Cruel"]] },
+    { "id": "ed_magic", "kind": "prefix", "stat": "enhancedSpell", "on": ["caster"], "lv1": [8, 16], "lv10": [20, 40], "minIlvl": 1, "weight": 10,
+      "names": [[0, "Humming"], [18, "Chanting"], [30, "Thundering"]] },
+    { "id": "add_phys", "kind": "prefix", "stat": "addPhys", "on": ["melee", "ranged"], "range": true, "lo1": [1, 2], "hi1": [3, 5], "lo10": [3, 6], "hi10": [8, 14], "minIlvl": 1, "weight": 8,
+      "names": [[0, "Barbed"], [9, "Serrated"]] },
+    { "id": "add_fire", "kind": "prefix", "stat": "addFire", "on": ["weapon", "gloves", "ring"], "range": true, "lo1": [1, 2], "hi1": [3, 6], "lo10": [3, 7], "hi10": [10, 20], "minIlvl": 1, "weight": 7,
+      "names": [[0, "Smouldering"], [10, "Burning"], [16, "Blazing"]] },
+    { "id": "add_cold", "kind": "prefix", "stat": "addCold", "on": ["weapon", "gloves", "ring"], "range": true, "lo1": [1, 2], "hi1": [2, 5], "lo10": [3, 6], "hi10": [8, 16], "minIlvl": 1, "weight": 7,
+      "names": [[0, "Frosted"], [9, "Chilling"], [14, "Glacial"]] },
+    { "id": "add_lightning", "kind": "prefix", "stat": "addLightning", "on": ["weapon", "gloves", "ring"], "range": true, "lo1": [1, 1], "hi1": [6, 10], "lo10": [1, 3], "hi10": [20, 30], "minIlvl": 2, "weight": 6,
+      "names": [[0, "Sparking"], [12, "Arcing"], [20, "Storming"]] },
+    { "id": "add_poison", "kind": "prefix", "stat": "addPoison", "on": ["melee", "ranged", "gloves"], "lv1": [6, 12], "lv10": [20, 40], "minIlvl": 1, "weight": 6,
+      "names": [[0, "Envenomed"], [22, "Blighted"]] },
+    { "id": "pierce", "kind": "prefix", "stat": "ignoreArmour", "on": ["melee", "ranged"], "lv1": [10, 20], "lv10": [20, 35], "minIlvl": 3, "weight": 5,
+      "names": [[0, "Piercing"], [25, "Sundering"]] },
+    { "id": "fcr", "kind": "prefix", "stat": "castSpeed", "on": ["caster", "ring", "necklace"], "lv1": [6, 10], "lv10": [12, 20], "minIlvl": 1, "weight": 7,
+      "names": [[0, "Quick-tongued"], [14, "Sage's"]] },
+    { "id": "ias", "kind": "suffix", "stat": "attackSpeed", "on": ["melee", "ranged", "gloves"], "lv1": [6, 10], "lv10": [12, 22], "minIlvl": 1, "weight": 8,
+      "names": [[0, "of Quickness"], [14, "of Swiftness"], [19, "of Speed"]] },
+    { "id": "loh", "kind": "suffix", "stat": "lifeOnHit", "on": ["melee", "ranged", "gloves", "ring"], "lv1": [1, 2], "lv10": [3, 6], "minIlvl": 1, "weight": 7,
+      "names": [[0, "of the Leech"], [4, "of the Lamprey"]] },
+    { "id": "moh", "kind": "suffix", "stat": "manaOnHit", "on": ["weapon", "ring", "necklace"], "lv1": [1, 1], "lv10": [2, 4], "minIlvl": 1, "weight": 6,
+      "names": [[0, "of the Wellspring"], [3, "of the Deep Well"]] },
+    { "id": "cb", "kind": "suffix", "stat": "crushingBlow", "on": ["melee"], "lv1": [4, 7], "lv10": [10, 18], "minIlvl": 2, "weight": 5,
+      "names": [[0, "of Crushing"], [12, "of Ruin"]] },
+    { "id": "ow", "kind": "suffix", "stat": "openWounds", "on": ["melee", "ranged"], "lv1": [10, 15], "lv10": [20, 35], "minIlvl": 1, "weight": 6,
+      "names": [[0, "of Wounding"], [25, "of Gashing"]] },
+    { "id": "kb", "kind": "suffix", "stat": "knockback", "on": ["melee"], "lv1": [12, 20], "lv10": [20, 35], "minIlvl": 1, "weight": 4,
+      "names": [[0, "of Force"], [26, "of the Ram"]] },
+    { "id": "slow", "kind": "suffix", "stat": "slowOnHit", "on": ["weapon"], "lv1": [10, 15], "lv10": [18, 30], "minIlvl": 2, "weight": 4,
+      "names": [[0, "of Hindering"], [22, "of the Mire"]] },
+    { "id": "skills", "kind": "suffix", "stat": "classSkills", "on": ["weapon", "necklace", "helm"], "lv1": [1, 1], "lv10": [1, 2], "minIlvl": 3, "weight": 4, "class": true,
+      "names": [[0, "of the {class}"]] }
+  ],
+  "classesFor": {
+    "_doc": "Which class a '+1 rank to <class> spells' roll names, by the item it lands on (a sword names a fighter, a wand a caster).",
+    "melee": ["warrior", "rogue", "paladin", "spellblade", "duelist", "bladesworn", "wrathborn", "gravecutter", "wayfarer", "shadowdancer"],
+    "ranged": ["ranger", "witch_hunter", "spellfletcher"],
+    "caster": ["mage", "cleric", "druid", "bard", "shaman", "warlock", "pyromancer", "stormcaller", "necromancer"],
+    "any": ["warrior", "ranger", "rogue", "mage", "cleric", "druid", "bard", "shaman", "paladin", "spellblade", "warlock", "pyromancer", "stormcaller", "necromancer"]
+  },
+  "hit": {
+    "_doc": "How the on-hit affixes land (item-powers.js). crushingBlow takes `share` of the target's CURRENT health (elites / bosses less), never less than the hit's own `floor` share. openWounds bleeds `share` of the hit over `seconds`. addPoison is spread over `poisonSeconds`. addCold chills for `chillSeconds` at `chillSlow`. knockback pushes `metres` (not bosses). slowOnHit lasts `slowSeconds`. Only weapon hits (swings, shots, a magic weapon's own attack, and weapon spells such as Cleave) carry them; spells from the mind do not.",
+    "crushing": { "normal": 0.2, "elite": 0.08, "boss": 0.04 },
+    "openWounds": { "share": 0.75, "seconds": 4 },
+    "poisonSeconds": 3,
+    "chillSeconds": 1.5, "chillSlow": 0.25,
+    "knockMetres": 2,
+    "slowSeconds": 2
+  },
+  "weaponKinds": {
+    "_doc": "What makes each weapon kind feel different (D7). `kind` = proficiency.json weapons.bySubtype. critChance / critDamage / attackSpeed / spellPct / reach go on the sheet; stun / bleed / knock / ignoreArmour land on hit (item-powers.js). The card shows one line from `text`.",
+    "dagger": { "critChance": 5, "attackSpeed": 10, "text": "Dagger: +5% critical chance and 10% faster attacks" },
+    "mace": { "stun": { "chance": 10, "seconds": 0.8 }, "text": "Mace: 10% chance to stun for 0.8 seconds" },
+    "axe": { "bleed": { "chance": 20, "share": 0.6, "seconds": 4 }, "text": "Axe: 20% chance to make the target bleed for 60% of the hit over 4 seconds" },
+    "spear": { "reach": 1, "text": "Spear: reaches 1 m further" },
+    "staff": { "spellPct": 10, "text": "Staff: +10% spell damage" },
+    "sword": { "critDamage": 15, "text": "Sword: +15% critical damage" },
+    "twohand": { "knock": { "chance": 15 }, "text": "Two-handed: 15% chance to knock the target back" },
+    "crossbow": { "ignoreArmour": 20, "text": "Crossbow: bolts ignore 20% of armour" }
+  }
+}

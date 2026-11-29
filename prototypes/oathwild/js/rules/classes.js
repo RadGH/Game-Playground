@@ -27,7 +27,9 @@
 //   classProfs(rules, char)                     { prof: [source names] }
 //   refundPoints(rules, char)                   respec: every bought rank back, paths cleared
 
-import { spellRow } from './spells.js';
+import { spellRow, maxRankOf } from './spells.js';
+import { bonusRanks } from './item-affixes.js';
+import { spellPatch } from './item-powers.js';
 
 const C = rules => rules.data.classes;
 export const classDef = (rules, cls) => C(rules).classes[cls] || null;
@@ -376,9 +378,15 @@ export function castRow(rules, char, spellId) {
     if (!shape) return null;
     src = { cls: spellSources(rules, char)[shape].cls, rank: 1 };
   }
-  const row = spellRow(rules, spellId, { rank: src.rank, mods: modsForSpell(rules, char, spellId) });
+  // worn "+1 rank to <class> spells" (data/affixes.json classSkills), never past the spell's top rank
+  const bonus = bonusRanks(rules, char, src.cls);
+  const rank = bonus ? Math.min(maxRankOf(rules, spellId), src.rank + bonus) : src.rank;
+  let row = spellRow(rules, spellId, { rank, mods: modsForSpell(rules, char, spellId) });
   row.classPower = classPower(rules, char, src.cls);
   row.cls = src.cls;
+  if (rank > src.rank) row.gearRanks = rank - src.rank;
+  // a worn unique's change to this spell ("Fireball flies as 3 bolts", js/rules/item-powers.js spellPatch)
+  row = spellPatch(rules, char, spellId, row);
   return row;
 }
 

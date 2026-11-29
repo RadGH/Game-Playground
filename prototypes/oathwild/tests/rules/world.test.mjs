@@ -54,6 +54,7 @@ test('loot tables: item level near the region, proficiency enchantments can roll
   for (let i = 0; i < 400; i++) {
     const s = rollShare(rules, 'chest_boss', 8, rng);
     for (const it of s.items) {
+      if (it.uniqueId) continue;     // a unique or set piece has its own fixed level (data/uniques.json; uniques.test.mjs)
       items++;
       assert.ok(it.ilvl >= 7 && it.ilvl <= 9, `ilvl ${it.ilvl}`);
       assert.notEqual(it.rarity, 'normal');

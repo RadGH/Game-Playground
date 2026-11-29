@@ -40,6 +40,9 @@ import { skillValue, xpToNext } from './skills-use.js';
 import { spellPowerRange, spellMultiplier, monsterDef } from './combat.js';
 import { finishCaster, casterKind, attackCard, riderLine, casterForms } from './casters.js';
 import { term } from './terms.js';
+import { ownLine, isRetired, weaponTrait } from './item-affixes.js';
+import { uniqueLines } from './uniques.js';
+import { weaponDps } from './dps.js';
 
 export const ELEMENT_NAME = Object.freeze({ physical: 'Physical', fire: 'Fire', ice: 'Frost', lightning: 'Lightning', arcane: 'Arcane', shadow: 'Shadow', holy: 'Holy', nature: 'Nature', poison: 'Poison' });
 const KIND_TEXT = { bolt: 'Aimed bolt', ground: 'Placed on the ground', cone: 'In front of you', line: 'A line ahead', self: 'On yourself', beam: 'Held beam' };
@@ -278,6 +281,9 @@ export function describeSpell(rules, char, spellId, { rank = null, cls = null } 
     title: row.name, kind: `${term('el:' + (ELEMENT_NAME[row.element] ? row.element : 'physical'), ELEMENT_NAME[row.element] || 'Physical')} spell`, icon: `spell_${spellId}`,
     rank: { now: r, max: row.maxRank }, rows: spellRows(row, sheet), ...body, ok: !!known,
   });
+  // worn gear changing it: "+1 rank to Mage spells", a unique's power (item-affixes.js / item-powers.js spellPatch)
+  if (row.gearRanks) out.lines.push(`Rank ${fmt(row.rank || r)} with your gear (+${fmt(row.gearRanks)} from worn items).`);
+  if (row.patchedBy?.length) out.lines.push(`Changed by your ${row.patchedBy.join(' and ')}.`);
   if (r < row.maxRank) {
     const nextRow = spellRow(rules, spellId, { rank: r + 1, mods: modsForSpell(rules, char, spellId) });
     nextRow.cls = row.cls; nextRow.classPower = row.classPower;
@@ -293,19 +299,31 @@ const SUBTYPE_NAME = { sword2h: 'Greatsword', axe2h: 'Greataxe', polearm: 'Polea
 const cap = s => String(s || '').replace(/^\w/, c => c.toUpperCase());
 
 /** Sum an item's affixes by stat so a base and an affix of the same stat read as one line (game-standards §5b). */
-function summedAffixLines(item) {
+const ownSum = (item, stat) => (item.affixes || []).reduce((t, a) => t + (a.own && a.stat === stat ? a.value : 0), 0);
+const ownRange = (item, stat) => (item.affixes || []).reduce((t, a) => (a.own && a.stat === stat ? [t[0] + a.lo, t[1] + a.hi] : t), [0, 0]);
+
+function summedAffixLines(rules, item) {
   const by = new Map();
   for (const a of item.affixes || []) {
+    if (a.own && a.stat === 'enhancedDamage' && item.dmg && item.weaponCategory !== 'magic') continue;   // in the enhanced line above
     if (a.stat === 'proficiency' || a.id === 'legendary_effect' || a.stat === 'castElement' || farholdShieldBlock(a)) continue;   // a shield's built-in block: its Block rows say it   // the element: casterLines says it with Oathwild's numbers
-    const k = a.stat;
+    if (isRetired(rules, a)) continue;          // a Farhold stat Oathwild cannot honour (data/affixes.json retired): no false line
+    const k = a.own && a.stat === 'classSkills' ? `${a.stat}:${a.cls}` : a.stat;
     const cur = by.get(k);
-    if (cur) cur.value += a.value; else by.set(k, { ...a });
+    if (cur) { cur.value += a.value; if (cur.lo != null) { cur.lo += a.lo; cur.hi += a.hi; } } else by.set(k, { ...a });
   }
-  return [...by.values()].map(affixLine).filter(Boolean);
+  return [...by.values()].map(a => (a.own ? ownLine(rules, a) : affixLine(a))).filter(Boolean);
 }
 const AFFIX_ATTR = { str: 'Strength', dex: 'Dexterity', int: 'Intelligence', con: 'Constitution', wis: 'Wisdom', cha: 'Charisma' };
 /** One affix (with its value) as the item card's line: "+2 Strength", "+6% attack speed". */
-const affixLine = a => (AFFIX_ATTR[a.stat] ? `${fmtSign(Math.round(a.value))} ${AFFIX_ATTR[a.stat]}` : cap(describeAffix(a) || '').replace(/\bintellect\b/gi, 'Intelligence'));
+const affixLine = a => {
+  if (AFFIX_ATTR[a.stat]) return `${fmtSign(Math.round(a.value))} ${AFFIX_ATTR[a.stat]}`;
+  // Farhold's spell power is a share (0.06 = +6%); its own sentence printed "+0.1 spell power"
+  if (a.stat === 'spellPower') return `${fmtSign(Math.round((a.value > 1 ? a.value / 100 : a.value) * 100))}% spell power`;
+  // rounded numbers on cards (lessons: no "+20.6 maximum health"): whole numbers from 3 up, one place below
+  const v = Math.abs(a.value) >= 3 ? Math.round(a.value) : Math.abs(a.value) >= 1 ? Math.round(a.value * 10) / 10 : a.value;
+  return cap(describeAffix({ ...a, value: v }) || '').replace(/\bintellect\b/gi, 'Intelligence');
+};
 
 /**
  * What one of your learned enchantments would add to `item` (Trade skills window): the card's own line for a middle
@@ -345,7 +363,11 @@ export function describeItem(rules, char, item, { slot = null } = {}) {
     const k = rules.data.attributes.base.magicWeaponShare;
     out.rows.push({ label: 'Spell power', value: `+${fmtRange(Math.round(item.dmg[0] * k), Math.round(item.dmg[1] * k))}` });
     out.how.push(`Spell power: ${fmtPctOf(k * 100, 0)} of its ${fmtRange(item.dmg[0], item.dmg[1])}.`);
-  } else if (item.dmg) out.rows.push({ label: 'Damage', value: fmtRange(item.dmg[0], item.dmg[1]) });
+  } else if (item.dmg) {
+    // the weapon's dice with its own enhanced damage and added physical damage in (they go on the dice, D2-style)
+    const ed = ownSum(item, 'enhancedDamage'), add = ownRange(item, 'addPhys');
+    out.rows.push({ label: 'Damage', value: fmtRange(Math.round(item.dmg[0] * (1 + ed / 100) + add[0]), Math.round(item.dmg[1] * (1 + ed / 100) + add[1])) });
+  }
   if (item.castElement) out.rows.push({ label: 'Element', value: ELEMENT_NAME[item.castElement] ? term('el:' + item.castElement, ELEMENT_NAME[item.castElement]) : cap(item.castElement) });
   if (item.armor) {
     const extra = (item.affixes || []).filter(a => a.stat === 'armor').reduce((s, a) => s + a.value, 0);
@@ -363,7 +385,10 @@ export function describeItem(rules, char, item, { slot = null } = {}) {
   if (du != null) out.rows.push({ label: term('durability', 'Durability'), value: isBroken(rules, item) ? 'Broken' : `${fmt(du)} / ${fmt(rules.data.inventory.durability.max)}` });
   if (item.ilvl) out.rows.push({ label: term('ilvl', 'Item level'), value: item.power ? `${fmt(item.ilvl)} (${item.power.tier})` : fmt(item.ilvl) });
   // rarity's enhanced damage / armour (js/rules/gear-power.js — D2's "+% enhanced damage"), its own line on top
-  if (item.power?.enhanced) out.lines.push(`${fmtSign(Math.round(item.power.enhanced * 100))}% ${term('enhanced', `enhanced ${item.dmg ? (item.weaponCategory === 'magic' ? 'spell power' : 'damage') : 'armour'}`)}`);
+  // …and a rolled "+x% enhanced damage" joins it in ONE line (both multiply the same dice)
+  const edRoll = item.dmg && item.weaponCategory !== 'magic' ? ownSum(item, 'enhancedDamage') : 0;
+  const enh = (1 + (item.power?.enhanced || 0)) * (1 + edRoll / 100) - 1;
+  if (enh > 0.005) out.lines.push(`${fmtSign(Math.round(enh * 100))}% ${term('enhanced', `enhanced ${item.dmg ? (item.weaponCategory === 'magic' ? 'spell power' : 'damage') : 'armour'}`)}`);
   if (need) {
     // every requirement on one short line, red while you lack it (owner 2026-11-25: gear by attributes and training,
     // hardly level; report #176: "requires [plate armor]" — no item name, the training's own card says where to get it)
@@ -372,7 +397,12 @@ export function describeItem(rules, char, item, { slot = null } = {}) {
     if (need.attr) { const n = attrHave(need.attr, have), ok = n >= need.attr.value; out.reqs.push({ text: `Requires ${fmt(need.attr.value)} ${need.attr.stats.map(k => term('attr:' + k, rules.data.attributes.names[k] || k)).join(' or ')}${ok ? '' : ` (you have ${fmt(n)})`}`, ok }); }
     if (need.level > 1) { const ok = (char.level || 1) >= need.level; out.reqs.push({ text: `Requires level ${fmt(need.level)}${ok ? '' : ` (you are ${fmt(char.level || 1)})`}`, ok }); }
   }
-  out.lines.push(...summedAffixLines(item).filter(l => !/^\+?[\d.]+ armou?r$/i.test(l)));
+  // what the weapon KIND does by itself (data/affixes.json weaponKinds: dagger fast + crit, mace stuns, axe bleeds…)
+  const trait = weaponTrait(rules, item);
+  if (trait?.text) out.lines.push(`${trait.text}.`);
+  out.lines.push(...summedAffixLines(rules, item).filter(l => !/^\+?[\d.]+ armou?r$/i.test(l)));
+  // a unique's power; a set piece's set and its bonuses (✓ = switched on now)
+  out.lines.push(...uniqueLines(rules, char, item, (k, v) => modLine(rules, k, v)));
   for (const a of item.affixes || []) if (a.stat === 'proficiency') out.lines.push(`Grants ${term('prof:' + a.grants, rules.data.proficiency.names[a.grants])} training while worn.`);
   if (ck && ck !== 'pole') casterLines(rules, char, item, ck, out);
   // the requirement lines above say training / attribute / level; anything else (a two-hander in the off hand) here
@@ -389,6 +419,12 @@ export function describeItem(rules, char, item, { slot = null } = {}) {
       ['Spell power', 'spellInt', true], ['Healing power', 'heal', true], ['Move speed', 'moveSpeed', false],
     ];
     const val = (s, key, isRange) => key === 'spellInt' ? avgOf(s.spell.int) : isRange ? (s[key] ? avgOf(s[key]) : null) : s[key];
+    // first: what it does to your damage per second (D7: "the change in damage per second, not only stat lines") —
+    // a short fight against a still monster of your level, run by the world sim itself (js/rules/dps.js)
+    if (item.type === 'weapon' || (item.affixes || []).some(a => a.own || a.stat === 'critChance' || a.stat === 'critDamage' || a.stat === 'initiative') || item.uniqueId) {
+      const a = weaponDps(rules, char), b = weaponDps(rules, trial);
+      if (a != null && b != null && Math.round(b - a) !== 0) out.compare.push({ label: 'Weapon damage per second', now: fmt(Math.round(a)), then: fmt(Math.round(b)), diff: `${fmtSign(Math.round(b - a))} (${fmtSign(Math.round((b / Math.max(1, a) - 1) * 100))}%)`, better: b > a, lead: true });
+    }
     for (const [label, key, isRange] of rows) {
       const a = val(now, key, isRange), b = val(then, key, isRange);
       if (a == null || b == null || Math.round((b - a) * 10) === 0) continue;     // no "5.1 → 5.1 (+0)" rows

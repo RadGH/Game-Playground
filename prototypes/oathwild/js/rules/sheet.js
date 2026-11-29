@@ -15,6 +15,8 @@ import { classGrowth, passiveMods } from './classes.js';
 import { talentMods } from './talents.js';
 import { carriedWeight, isBroken } from './inventory.js';
 import { attackPlan } from './casters.js';
+import { ownTotals, weaponTrait, isRetired } from './item-affixes.js';
+import { setBonuses, activePowers } from './uniques.js';
 
 /** The weapon trainings that have their own damage mastery (data/proficiency.json weapons.bySubtype values). */
 export const WEAPON_KINDS = Object.freeze(['dagger', 'sword', 'axe', 'mace', 'spear', 'staff', 'twohand', 'bow', 'crossbow', 'wand', 'scepter']);
@@ -37,20 +39,38 @@ export const GEAR_SLOTS = Object.freeze(['weapon', 'offhand', 'head', 'chest', '
 
 const r2 = v => Math.round(v * 100) / 100;
 
-/** Gear Farhold should see: no broken pieces, and Oathwild-only affixes (proficiency grants) left out. */
 /** A shield's built-in Farhold block affix (Oathwild uses its own shield numbers instead). */
 export const farholdShieldBlock = a => !!a?.baseIntrinsic && (a.stat === 'block_chance' || a.stat === 'block_power');
 
-function farholdGear(rules, char) {
+/**
+ * Farhold conditional stats whose Farhold hook cannot see Oathwild's world (it reads a timer on a body the sheet does not
+ * have, or a monster `state` Oathwild never sets): Oathwild reads these itself (js/rules/item-powers.js), so Farhold
+ * must not — or "below 34% mana" would always be true and "has not noticed you" always on (D6, 2026-11-29).
+ */
+export const OATHWILD_READS = Object.freeze(new Set(['cond_lowManaRegenBonus', 'cond_ambushDmgFlat', 'cond_killInitBonus', 'cond_speedOnFirstHit', 'cond_afterSkillSpellPow']));
+const farholdSees = (rules, a) => !a.oathwild && !farholdShieldBlock(a) && !OATHWILD_READS.has(a.stat) && !isRetired(rules, a);
+
+/**
+ * Gear Farhold should see: no broken pieces; Oathwild-only affixes (proficiency grants, Oathwild's own affixes, the
+ * stats above) and retired stats left out. The world sim hands the same view to rpg.strike (combat.js refreshPlayer).
+ */
+export function farholdGear(rules, char) {
   const eq = {};
   for (const slot of GEAR_SLOTS) {
     const it = char.gear?.[slot];
     if (!it || isBroken(rules, it)) continue;
     // a shield's built-in Farhold block ("Base Block" / "Base Block Power") is replaced by Oathwild's own shield numbers
     // (data/combat.json block, read by shieldBlock): only rolled block affixes still add
-    eq[slot] = it.affixes?.some(a => a.oathwild || farholdShieldBlock(a)) ? { ...it, affixes: it.affixes.filter(a => !a.oathwild && !farholdShieldBlock(a)) } : it;
+    eq[slot] = it.affixes?.some(a => !farholdSees(rules, a)) ? { ...it, affixes: it.affixes.filter(a => farholdSees(rules, a)) } : it;
   }
   return eq;
+}
+
+/** The sum of one Farhold stat over worn, unbroken gear (the stats Oathwild reads itself). */
+export function gearStat(rules, char, stat) {
+  let v = 0;
+  for (const it of Object.values(char?.gear || {})) if (it && !isBroken(rules, it)) for (const a of it.affixes || []) if (a.stat === stat) v += a.value || 0;
+  return v;
 }
 
 /**
@@ -125,7 +145,12 @@ export function sheetOf(rules, char, { form = null } = {}) {
     const fs = form.stats;
     formMods.push({ source: `${form.name} shape`, mods: { armorPct: (fs.armorPct || 0) * 100, maxHpPct: (fs.maxHpPct || 0) * 100, movePct: (fs.movePct || 0) * 100, hastePct: (fs.hastePct || 0) * 100, thorns: fs.thorns || 0 } });
   }
+  // set bonuses switched on by pieces worn (data/uniques.json sets; the same mods vocabulary)
+  for (const b of setBonuses(rules, char)) if (Object.keys(b.mods).length) formMods.push({ source: b.source, mods: b.mods });
   const M = collectMods(rules, char, formMods);
+  // Oathwild's own affixes (data/affixes.json) and what the weapon kind does by itself (D6 / D7)
+  const own = ownTotals(rules, char);
+  const trait = weaponTrait(rules, unit.equipment.weapon || null) || {};
   const m = k => M.total[k] || 0;
   const growth = classGrowth(rules, char);
   const bg = rules.data.backgrounds.backgrounds[char.background];
@@ -151,8 +176,8 @@ export function sheetOf(rules, char, { form = null } = {}) {
   const magicResist = Math.max(0, Math.round(d.magicResist + pp('wis', 'magicResist') + m('magicResist')));
   const fdex = AD.farholdDex;
   const dodge = Math.max(0, r2(d.dodge - (d.dex || 0) * fdex.dodge + pp('dex', 'dodge') + m('dodge')));
-  const critChance = Math.max(0, r2(base.critChance + (d.critChance - (fp.critChance ?? 5) - (d.dex || 0) * fdex.critChance) + pp('dex', 'critChance') + m('critChance')));
-  const critDamage = r2(d.critDamage + m('critDamage'));
+  const critChance = Math.max(0, r2(base.critChance + (d.critChance - (fp.critChance ?? 5) - (d.dex || 0) * fdex.critChance) + pp('dex', 'critChance') + m('critChance') + (trait.critChance || 0)));
+  const critDamage = r2(d.critDamage + m('critDamage') + (trait.critDamage || 0));
 
   // 5) power
   const weapon = unit.equipment.weapon || null;
@@ -163,16 +188,20 @@ export function sheetOf(rules, char, { form = null } = {}) {
   const kindK = (1 + (wKind ? m(`${wKind}Pct`) : 0) / 100) * (1 + (base.meleePerLevel || 0) * (level - 1));   // + the weapon grows with the hero's level
   const shareM = weaponAttrShare(rules, weapon, A, { ranged: false });
   const meleeK = (1 + shareM) * (1 + m('meleePct') / 100) * physK * kindK * (ranged ? 0.5 : 1);
-  const melee = d.damage.map(v => Math.max(1, Math.round(v * meleeK)));
+  // the weapon's own dice: + its enhanced damage, + added physical damage ("Adds 3-7 damage"), then everything else scales
+  const isMagicW = weapon?.weaponCategory === 'magic';
+  const dice = isMagicW ? d.damage : d.damage.map((v, i) => v * (1 + own.enhancedDamage / 100) + own.addPhys[i]);
+  const melee = dice.map(v => Math.max(1, Math.round(v * meleeK)));
   const shareR = ranged ? weaponAttrShare(rules, weapon, A, { ranged: true }) : 0;
-  const rangedRange = ranged ? d.damage.map(v => Math.max(1, Math.round(v * (1 + shareR) * (1 + m('rangedPct') / 100) * physK * kindK))) : null;
-  const offhand = d.offDamage ? d.offDamage.map(v => Math.max(1, Math.round(v * meleeK))) : null;
+  const rangedRange = ranged ? dice.map(v => Math.max(1, Math.round(v * (1 + shareR) * (1 + m('rangedPct') / 100) * physK * kindK))) : null;
+  const offhand = d.offDamage ? d.offDamage.map(v => Math.max(1, Math.round(v * (1 + own.enhancedDamageOff / 100) * meleeK))) : null;
   // spell power: a level curve, plus a share of a magic weapon (and an orb or tome in the off hand)
   const lvlK = 1 + base.spellPerLevel * (level - 1);
   const magicW = [weapon, unit.equipment.offhand].filter(w => w?.type === 'weapon' && w.weaponCategory === 'magic' && w.dmg);
   const spellBase = [0, 1].map(i => base.spellPower[i] * lvlK + magicW.reduce((s, w) => s + w.dmg[i] * base.magicWeaponShare, 0));
-  const gearSpell = (1 + (d.spellPower || 0)) * (weapon?.weaponCategory === 'magic' ? kindK : 1);
-  const spellFor = attr => spellBase.map(v => Math.max(1, Math.round(v * (1 + pp(attr, 'spellShare')) * (1 + m('spellPct') / 100) * gearSpell)));
+  const gearSpell = (1 + (d.spellPower || 0)) * (weapon?.weaponCategory === 'magic' ? kindK : 1) * (1 + own.enhancedSpell / 100);
+  const spellPctAll = m('spellPct') + (trait.spellPct || 0);
+  const spellFor = attr => spellBase.map(v => Math.max(1, Math.round(v * (1 + pp(attr, 'spellShare')) * (1 + spellPctAll / 100) * gearSpell)));
   const spell = { int: spellFor('int'), wis: spellFor('wis'), cha: spellFor('cha') };
   const healK = (1 + pp('wis', 'healShare')) * (1 + m('healPct') / 100);
   const heal = spellBase.map(v => Math.max(1, Math.round(v * (1 + pp('wis', 'spellShare')) * healK * gearSpell)));
@@ -185,8 +214,10 @@ export function sheetOf(rules, char, { form = null } = {}) {
   const carried = r2(carriedWeight(rules, char));
   const overloaded = carried > carry;
   const moveSpeed = r2(base.moveSpeed * armourSlow * (1 + m('movePct') / 100) * (overloaded ? rules.data.inventory.carry.overloadMove : 1));
-  const hasteK = 1 + m('hastePct') / 100;
-  const attackEvery = r2(d.attackEvery / hasteK);
+  // attack speed: passives + Oathwild's own affixes + the weapon kind + Farhold's `of Haste` (initiative: d.haste, points)
+  const hasteMore = m('hastePct') + own.attackSpeed + (trait.attackSpeed || 0);
+  const hastePct = r2(hasteMore + (d.haste || 0));
+  const attackEvery = r2(d.attackEvery / (1 + hasteMore / 100));
 
   const how = {
     maxHp: [
@@ -229,10 +260,20 @@ export function sheetOf(rules, char, { form = null } = {}) {
     lifeSteal: r2((d.lifeSteal || 0) + m('lifeSteal')), thorns: r2((d.thorns || 0) + m('thorns')),
     melee, ranged: rangedRange, offhand, spell, heal, school,
     petPct: r2(m('petPct') + pp('cha', 'petShare') * 100),
-    cooldownPct: Math.min(40, m('cooldownPct')), threatPct: m('threatPct'),
+    // spell cooldowns: passives + `cooldownReduction` gear (Farhold's "skills come back 8% sooner", in points)
+    cooldownPct: Math.min(40, r2(m('cooldownPct') + (d.cooldownReduction || 0))), threatPct: m('threatPct'),
     priceCut: Math.min(40, r2(pp('cha', 'priceCut') * 100 + m('priceCut'))),
     enchantSlots: m('enchantSlots'),
-    moveSpeed, attackEvery, hastePct: m('hastePct'),
+    moveSpeed, attackEvery, hastePct,
+    // cast speed (magic weapon attacks now; spell cast times read it too); the share of armour weapon hits ignore
+    castSpeedPct: r2(own.castSpeed), ignoreArmour: Math.min(85, r2(own.ignoreArmour + (trait.ignoreArmour || 0))),
+    reachBonus: trait.reach || 0, trait: trait.kind ? trait : null,
+    gearFx: own,                                   // Oathwild's own affixes, summed (js/rules/item-powers.js reads the on-hit ones)
+    powers: activePowers(rules, char),             // uniques' and sets' powers (item-powers.js)
+    // Farhold gear barrier (a warded focus): its size and refill a second; the low-mana regen Oathwild reads itself
+    barrierMax: Math.round(d.barrier || 0), barrierRegen: r2(d.barrierRegen || 0),
+    // the Farhold stats Oathwild reads itself (OATHWILD_READS; js/rules/item-powers.js)
+    ow: { lowMana: gearStat(rules, char, 'cond_lowManaRegenBonus'), ambush: gearStat(rules, char, 'cond_ambushDmgFlat'), killRush: gearStat(rules, char, 'cond_killInitBonus'), openingRush: gearStat(rules, char, 'cond_speedOnFirstHit'), skillPow: Math.min(0.5, gearStat(rules, char, 'cond_afterSkillSpellPow')) },
     carry, carried, overloaded,
     swing: d.swing, weapon, holdsRanged: ranged,
     mods: M.total, modsFrom: M.from, unknownMods: M.unknown,

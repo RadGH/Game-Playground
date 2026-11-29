@@ -32,7 +32,8 @@ import {
   swingTiming, strikeAt, OFFHAND_DAMAGE, makeRng, hashStr, addThreat, threatFromHeal, pickTarget, tauntThreat,
   clearThreat, noticeThreat, forgetThreat,
 } from './farhold.js';
-import { sheetOf } from './sheet.js';
+import { sheetOf, farholdGear } from './sheet.js';
+import * as Gear from './item-powers.js';
 import { castRow, barFor, formName } from './classes.js';
 import { targetKind, powerFrom, chargeLength } from './spells.js';
 import { applyAura, tickAuras, control, removeAura, auraList } from './auras.js';
@@ -99,7 +100,10 @@ export function refreshPlayer(world, id, { full = false } = {}) {
   u.mp = Math.round(s.maxMp * mpShare);
   if (full) u.stamina = s.maxStamina;
   u.stamina = Math.min(u.stamina, s.maxStamina);
-  u.equipment = u.char.gear;      // Farhold's strike reads affix powers off this
+  // Farhold's strike reads affix powers off this: the same view of the gear the sheet used (no broken pieces, no
+  // Oathwild-only rows), and its effect list rebuilt (it is cached per body; a gear change used to leave it stale)
+  u.equipment = farholdGear(world.rules, u.char);
+  world.rules.rpg.fx.refresh(u);
   // blockChance 0: a shield's block is rolled in hit() (blockRoll, data/combat.json block), never a second time by rpg.strike
   u.derived = { ...s.farhold, damage: s.melee, critChance: s.critChance, critDamage: s.critDamage, dodge: s.dodge, armor: s.armor, magicResist: s.magicResist, blockChance: 0, blockPower: 0, resistAll: s.resistAll, lifeSteal: s.lifeSteal, thorns: s.thorns, spellPower: 0 };
   u.threatMult = 1 + (s.threatPct || 0) / 100;
@@ -233,6 +237,7 @@ function stepPlayer(world, u, input, dt) {
     if (input.respawn || world.t >= u.downed.until) emit(world, { t: 'respawnReady', who: u.id, shrine: u.shrine });
     return;
   }
+  Gear.tick(world, u, dt, GEAR_OPS);                         // worn gear's timers and per-step effects (js/rules/item-powers.js)
   // regeneration
   const out = !inCombat(world, u);
   const regenK = out ? C.regen.outOfCombat : 0;
@@ -376,8 +381,9 @@ function basicAttack(world, u, input) {
   }
   const weapon = s.weapon;
   // a wand, tome, staff or sceptre: its own style (js/rules/casters.js plan, js/rules/caster-attack.js)
+  if (u.kind === 'player') Gear.onSwing(world, u);            // "every swing returns x mana"
   if (weapon?.weaponCategory === 'magic' && s.caster) {
-    casterAttack(world, u, { dir, at: input.attackAt || null, power, haste }, CASTER_OPS);
+    casterAttack(world, u, { dir, at: input.attackAt || null, power, haste: haste + (s.castSpeedPct || 0) / 100 }, CASTER_OPS);
     return;
   }
   if (weapon?.ranged) {
@@ -391,7 +397,7 @@ function basicAttack(world, u, input) {
   const st = strikeAt(weapon || null, u.swingStep);
   u.swingStep = (u.swingStep + 1) % Math.max(1, st.of || 1);
   u.swingAt = world.t + Math.max(0.2, t.every);
-  const row = { mult: (st.damage || 1) * power, element: 'physical', reach: st.reach, arc: Math.max(st.arc, 0.6) * 2, pen: st.pen || 0, applies: [] };
+  const row = { mult: (st.damage || 1) * power, element: 'physical', reach: st.reach + (s.reachBonus || 0), arc: Math.max(st.arc, 0.6) * 2, pen: st.pen || 0, applies: [] };
   coneHit(world, u, row, dir, { powerRange: s.melee, basic: true });
   // a weapon in the off hand strikes right after, for Farhold's off-hand share of its own dice
   const off = u.char.gear?.offhand;
@@ -410,7 +416,8 @@ export function castRefusal(world, u, spellId) {
   const row = castRow(rules, u.char, spellId);
   if (!row) return 'You do not know that spell.';
   if ((u.cooldowns[spellId] || 0) > world.t) return `${row.name} is not ready (${Math.ceil(u.cooldowns[spellId] - world.t)}s).`;
-  if (u.mp < row.mp) return `Not enough mana for ${row.name} (${row.mp} needed).`;
+  const cost = Gear.spellCost(world, u, row);
+  if (u.mp < cost) return `Not enough mana for ${row.name} (${cost} needed).`;
   if (!control(u).cast) return 'You cannot cast while held, asleep, stunned or silenced.';
   if (row.formOnly && u.form?.id !== row.formOnly) return `${row.name} is used in ${formName(rules, row.formOnly)} shape.`;
   if (u.rush) return 'You are in the middle of a leap.';
@@ -437,16 +444,20 @@ export function spellMultiplier(sheet, row) {
   return (row.mult || 0) * cooldownPower(row.cooldown) * (row.classPower || 1) * school;
 }
 
-export function castSpell(world, u, spellId, { aim = null, at = null, held = false } = {}) {
+export function castSpell(world, u, spellId, { aim = null, at = null, held = false, echo = null } = {}) {
   const rules = world.rules;
-  const why = castRefusal(world, u, spellId);
-  if (why) { emit(world, { t: 'refused', who: u.id, spell: spellId, why }); return false; }
+  // `echo` (a share): a worn power casts it again for free (js/rules/item-powers.js spellEcho) — no cost, no cooldown
+  const why = echo ? (u.alive && !u.downed && castRow(rules, u.char, spellId) ? null : 'gone') : castRefusal(world, u, spellId);
+  if (why) { if (!echo) emit(world, { t: 'refused', who: u.id, spell: spellId, why }); return false; }
   const row = castRow(rules, u.char, spellId);
   const s = u.sheet;
   const dir = aimDir(u, aim);
-  u.mp -= row.mp;
-  if (row.hpCost) u.hp = Math.max(1, u.hp - u.maxHp * row.hpCost);
-  u.cooldowns[spellId] = world.t + row.cooldown * (1 - (s.cooldownPct || 0) / 100);
+  if (!echo) {
+    u.mp -= Gear.spellCost(world, u, row);
+    if (row.hpCost) u.hp = Math.max(1, u.hp - u.maxHp * row.hpCost);
+    u.cooldowns[spellId] = world.t + row.cooldown * (1 - (s.cooldownPct || 0) / 100);
+  }
+  if (u.kind === 'player') Gear.onCast(world, u, spellId, row, { aim, at, echo });
   dismount(world, u);
   const powerRange = spellPowerRange(rules, s, row);
   const kind = targetKind(row);
@@ -462,7 +473,7 @@ export function castSpell(world, u, spellId, { aim = null, at = null, held = fal
   if (row.revive) { reviveNearAim(world, u, row, dir); return true; }
   if (row.pet || row.summon) { summon(world, u, row, spellId); if (!row.mult) return true; }
 
-  const ctx = { powerRange, spell: spellId };
+  const ctx = { powerRange, spell: spellId, ...(echo ? { echo } : {}) };
   if (row.target === 'ally') {
     const ally = allyOnAim(world, u, dir, row.range || 20) || u;
     healUnit(world, u, ally, row, ctx);
@@ -683,6 +694,8 @@ export function blockRoll(world, t, from, element) {
 
 /** The world sim's shapes, lent to a magic weapon's attack (js/rules/caster-attack.js). */
 const CASTER_OPS = { fireBolt, coneHit, lineHit, aroundHit, schedule, emit: (w, e) => emit(w, e), hit: (...a) => hit(...a), foesNear };
+/** …and to worn gear's on-hit / on-kill / per-step effects (js/rules/item-powers.js). */
+const GEAR_OPS = { emit: (w, e) => emit(w, e), die: (...a) => die(...a), foesNear, knockUnit: (...a) => knockUnit(...a), cancelWindup: (...a) => cancelWindup(...a), placeZone: (...a) => placeZone(...a), addThreat, inCombat, cast: (...a) => castSpell(...a) };
 
 // ---------------------------------------------------------------- throws, leaps and charges
 
@@ -809,15 +822,17 @@ export function hit(world, u, t, row, ctx = {}) {
     opening = true;
     if (hasPerk(rules, u.char, 'opening_cut')) mult *= 1.5;
   }
-  let res;
+  let res, pre = null;
   if (u.kind === 'player') {
+    pre = Gear.beforeStrike(world, u, t, row, ctx);        // worn gear: armour ignored, after-skill spell power, an echo's share
+    mult *= pre.mult;
     const saved = u.derived.damage, savedCrit = u.derived.critChance;
     u.derived.damage = ctx.powerRange || u.sheet.melee;
     u.derived.critChance = savedCrit + (row.critBonus || 0);
     // a monster above your level: a small capped share off, not its whole armour curve (js/rules/level-gap.js, #184)
     const gap = heroHitsMonster(rules, u, t), keepArmor = gap && [t.armor, t.magicResist];
     if (gap) { t.armor = gap.armor; t.magicResist = gap.magicResist; }
-    res = rules.rpg.strike(u, t, world.rng, { multiplier: Math.max(0, mult * (u.boost?.dmg || 1) * (gap ? gap.mult : 1)), element: row.element || 'physical', skill: ctx.spell || null, pen: row.pen || 0, ranged: row.shape === 'bolt', noDamage: mult === 0 });
+    res = rules.rpg.strike(u, t, world.rng, { multiplier: Math.max(0, mult * (u.boost?.dmg || 1) * (gap ? gap.mult : 1)), element: row.element || 'physical', skill: ctx.spell || null, pen: Math.max(row.pen || 0, pre.pen), ranged: row.shape === 'bolt', noDamage: mult === 0 });
     if (gap) [t.armor, t.magicResist] = keepArmor;
     u.derived.damage = saved; u.derived.critChance = savedCrit;
   } else {
@@ -828,7 +843,7 @@ export function hit(world, u, t, row, ctx = {}) {
     const element = row.element || u.ranged?.element || 'physical';
     // a shield blocks by itself: a physical blow from the front, at the shield's chance (blockRoll below)
     const blockK = t.kind === 'player' ? blockRoll(world, t, u, element) : 0;
-    if (blockK) k *= 1 - blockK;
+    if (blockK) { k *= 1 - blockK; Gear.onBlock(world, t, u, GEAR_OPS); }
     if (u.owner) k *= 1 + ((world.units.get(u.owner)?.sheet?.petPct || 0) / 100);
     if (blockK && t.sheet.blockPower) { t.derived.blockChance = 100; t.derived.blockPower = t.sheet.blockPower; }   // gear's flat block on top
     res = rules.rpg.strike(u, t, world.rng, { multiplier: k, element, ranged: !!row.ranged });
@@ -856,8 +871,9 @@ export function hit(world, u, t, row, ctx = {}) {
     const sr = rules.statuses[a.id];
     if (!sr) continue;
     const dot = (sr.perSecond || a.over.perSecond) > 0;
-    const power = dot ? hitPower * STATUS_POWER_SHARE * (row.statusMult || 1) : 1;
-    const e = applyAura(rules, t, a.id, { over: a.over, power, source: u.id, spell: ctx.spell || null, bonusSeconds: row.bonusSeconds || 0, strength: row.statusStrength || 1, stackMax: a.stackMax || null });
+    const tw = Gear.statusTweak(world, u, t, a.id);          // longer burns, stronger poison, softer damage over time on a hero
+    const power = (dot ? hitPower * STATUS_POWER_SHARE * (row.statusMult || 1) : 1) * (dot ? tw.power : 1);
+    const e = applyAura(rules, t, a.id, { over: a.over, power, source: u.id, spell: ctx.spell || null, bonusSeconds: (row.bonusSeconds || 0) + tw.seconds, strength: row.statusStrength || 1, stackMax: a.stackMax || null });
     if (e) emit(world, { t: 'aura', who: t.id, id: a.id, on: true, from: u.id });
   }
   // knockback, knockdown and stagger: the body is THROWN over a few steps, never moved in one (knockUnit)
@@ -876,7 +892,9 @@ export function hit(world, u, t, row, ctx = {}) {
   if (row.onHit?.healAllies && u.kind === 'player') for (const a of alliesNear(world, u, 12)) a.hp = Math.min(a.maxHp, a.hp + a.maxHp * row.onHit.healAllies);
   if (row.heal && row.shape === 'beam' && u.hp != null) u.hp = Math.min(u.maxHp, u.hp + res.amount * row.heal);
   if (ctx.cx) casterAfterHit(world, u, t, row, ctx, res, CASTER_OPS);
-  if (t.hp <= 0) die(world, t, u);
+  if (t.hp > 0 && t.alive) Gear.afterHit(world, u, t, row, ctx, res, pre, GEAR_OPS);   // added damage, on-hit affixes, powers
+  else if (t.kind === 'player' && u.alive && u.hp <= 0) die(world, u, t);           // a hero's thorns killed the attacker
+  if (t.hp <= 0 && t.alive) die(world, t, u);
   return res;
 }
 
@@ -892,6 +910,7 @@ function healUnit(world, u, ally, row, ctx) {
   ally.hp = Math.min(ally.maxHp, ally.hp + amount);
   const done = Math.round(ally.hp - before);
   emit(world, { t: 'heal', from: u.id, to: ally.id, amount: done, spell: ctx.spell || null, over: Math.round(amount - done) });
+  if (u.kind === 'player') Gear.onHeal(world, u, ally, amount, GEAR_OPS);
   if (done > 0) threatFromHeal([...world.units.values()].filter(m => m.kind === 'monster'), u, ally, done);
   for (const a of row.applies || []) if (rules.statuses[a.id]?.kind === 'buff') applyAura(rules, ally, a.id, { over: a.over, source: u.id, spell: ctx.spell, bonusSeconds: row.bonusSeconds || 0, strength: row.statusStrength || 1 });
   return done;
@@ -1040,6 +1059,7 @@ export function die(world, t, killer) {
   world.units.delete(t.id);
   emit(world, { t: 'death', who: t.id, by: killer?.id || null, def: t.defId, at: [t.x, t.z] });
   if (t.kind !== 'monster') return;
+  if (killer) Gear.onKill(world, killer, t, GEAR_OPS);     // worn gear: health on a kill, kill rush, bursts, spread poison, cooldowns
   // XP for every player who helped and is still near
   const C = CF(rules);
   const helpers = [...t.tappers].map(id => world.units.get(id)).filter(p => p && p.kind === 'player' && dist(p, t) <= C.xpRange.metres);

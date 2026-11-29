@@ -27,6 +27,8 @@ import { addProfAffix } from './proficiency.js';
 import { lockpickChance, gainSkill, hasPerk } from './skills-use.js';
 import { namedDrop } from './casters.js';
 import { isBroken } from './inventory.js';
+import { rollOwnAffixes } from './item-affixes.js';
+import { uniqueDrop } from './uniques.js';
 
 const LT = rules => rules.data.lootTables;
 const RARITY = ['normal', 'magic', 'rare', 'legendary'];
@@ -121,6 +123,9 @@ export function rollShare(rules, tableId, level, rng, { family = null, monster =
   // a boss's chance at a named caster ("Wand of the Ninth Star"; data/casters.json namedDrops)
   const named = namedDrop(rules, tableId, rng, level);
   if (named) { named.id = `n${Math.floor(rng() * 1e9).toString(36)}`; items.push(named); }
+  // elites, bosses and boss chests: a chance at a unique or a set piece near this level (data/uniques.json drops, D7)
+  const unique = uniqueDrop(rules, tableId, level, rng);
+  if (unique) items.push(unique);
   if (family || monster) items.push(...rollTrophies(rules, t, { family, monster }, rng));
   return { gold, items };
 }
@@ -143,6 +148,9 @@ export function rollItem(rules, table, level, rng, magicFind = 0) {
   const item = rules.rpg.loot.generate(baseKey, rarity, quality, { rng, ilvl, level });
   if (!item) return null;
   item.id = `i${Math.floor(rng() * 1e9).toString(36)}`;
+  // Oathwild's own affixes: % damage, added fire / frost / lightning / poison, attack and cast speed, crushing blow…
+  // (data/affixes.json, D6). A weapon gives up some Farhold rows for them; the name is rebuilt from the first of each.
+  rollOwnAffixes(rules, item, rarity, rng);
   // proficiency enchantments ("of the Bulwark: can wear plate") on magic-or-better gear
   if (rarity !== 'normal' && item.type !== 'weapon' && rng() < cfg.profAffixChance) {
     const defs = rules.data.proficiency.affixes;

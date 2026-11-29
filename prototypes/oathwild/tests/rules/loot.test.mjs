@@ -196,3 +196,33 @@ test('worn "of Fortune" gear brings more gold from kills (it was printed on the 
   }
   assert.ok(b > a * 1.35, `${a} gold plain, ${b} with +50% gold found`);
 });
+
+test('worn "magic find" gear brings better items (it was printed on the card but did nothing)', () => {
+  const plain = buildCharacter(rules, PLANS.warrior, { seed: 6 });
+  const lucky = structuredClone(plain);
+  lucky.gear.ring = { id: 'r2', type: 'accessory', slot: 'ring', rarity: 'magic', name: 'Ring of Finding', affixes: [{ stat: 'magicFind', value: 200 }] };
+  const good = items => items.filter(it => ['magic', 'rare', 'legendary'].includes(it.rarity)).length;
+  let a = 0, b = 0;
+  for (let seed = 1; seed < 200; seed++) {
+    const mk = () => createContainer({ id: `m${seed}`, level: 5, table: 'humanoid', family: 'humanoid', eligible: ['p'], seed });
+    a += good(openFor(rules, mk(), 'p', { char: plain }).items);
+    b += good(openFor(rules, mk(), 'p', { char: lucky }).items);
+  }
+  assert.ok(b > a, `${a} magic-or-better plain, ${b} with +200% magic find`);
+});
+
+test('worn "more experience" gear raises kill experience', () => {
+  const run = xpFind => {
+    const world = createWorld(rules, { seed: 4 });
+    const ch = buildCharacter(rules, PLANS.warrior.slice(0, 3), { seed: 6 });   // under the level cap, so xp can rise
+    if (xpFind) ch.gear.ring = { id: 'r3', type: 'accessory', slot: 'ring', rarity: 'magic', name: 'Ring of Learning', affixes: [{ stat: 'xpFind', value: 50 }] };
+    const p = addPlayer(world, ch, { at: [0, 0] });
+    const m = spawnMonster(world, 'vale_wolf', ch.level, [1, 0]);   // its own level: a grey monster gives nothing
+    m.tappers.add(p.id);
+    const before = p.char.xp || 0;
+    die(world, m, p);
+    return (p.char.xp || 0) - before;
+  };
+  const a = run(0), b = run(50);
+  assert.ok(a > 0 && b > a, `${a} xp plain, ${b} with +50% experience`);
+});

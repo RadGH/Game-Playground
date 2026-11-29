@@ -17,6 +17,7 @@
 //   rollShare(rules, table, level, rng, { family, monster })  { gold, items } (also used by tests and the sim tool)
 //   makeTrophy(rules, id, count) / stackInto(bag, item)  sellable goods (pelts, ears, bone dust) that stack in the bag
 //   goldFindOf(rules, char)                           % more kill gold from worn gear (of Fortune, of the Plunderer)
+//   gearPct(rules, char, stat)                        % from worn, unbroken gear's affixes (magicFind → better drops, xpFind → kill xp)
 //   bestRarity(items) / shareBest(rules, c, playerId, char)  the best rarity inside (the glow + prompt colour), or null
 //   chestOpenFor(rules, ws, chestId, playerId, now)  chests refill per player (world-state.js keeps the timers)
 //   chestPeek(rules, ws, chestId, playerId, now)   { ready, best } what the next open will show, without opening it
@@ -104,7 +105,7 @@ const between = (rng, [a, b]) => a + Math.floor(rng() * (b - a + 1));
  * One player's share of a table at `level`. `family` / `monster` (a corpse) add that monster's trophies — they come
  * from its FAMILY whatever its rank, so a named wolf still leaves a pelt. Trophies roll last, so a chest's roll is the same.
  */
-export function rollShare(rules, tableId, level, rng, { family = null, monster = null } = {}) {
+export function rollShare(rules, tableId, level, rng, { family = null, monster = null, magicFind = 0 } = {}) {
   const cfg = LT(rules);
   const t = cfg.tables[tableId] || cfg.tables.beast;
   const goldK = 1 + cfg.goldPerLevel * (level - 1);
@@ -113,7 +114,7 @@ export function rollShare(rules, tableId, level, rng, { family = null, monster =
   if (rng() < (t.items?.chance || 0)) {
     const n = between(rng, t.items.count);
     for (let i = 0; i < n; i++) {
-      const it = rollItem(rules, t, level, rng);
+      const it = rollItem(rules, t, level, rng, magicFind);
       if (it) items.push(it);
     }
   }
@@ -125,14 +126,14 @@ export function rollShare(rules, tableId, level, rng, { family = null, monster =
 }
 
 /** One item: Emberveil base, Farhold affixes, item level near `level`, rarity weighted by the table. */
-export function rollItem(rules, table, level, rng) {
+export function rollItem(rules, table, level, rng, magicFind = 0) {
   const cfg = LT(rules);
   const kind = pickWeighted(table.kinds || { armour: 1 }, rng);
   const bases = cfg.kinds[kind] || cfg.kinds.armour;
   const baseKey = bases[Math.floor(rng() * bases.length)];
   // rarity: the table's boost moves weight from normal toward the better ones
   const w = { ...cfg.rarityWeights };
-  const boost = table.rarityBoost || 1;
+  const boost = (table.rarityBoost || 1) * (1 + Math.max(0, magicFind) / 100);   // worn "magic find" gear lifts the same weights
   for (const r of ['magic', 'rare', 'legendary']) w[r] *= boost;
   let rarity = pickWeighted(w, rng);
   if (table.minRarity && RARITY.indexOf(rarity) < RARITY.indexOf(table.minRarity)) rarity = table.minRarity;
@@ -152,6 +153,13 @@ export function rollItem(rules, table, level, rng) {
   return item;
 }
 
+/** Percent from worn, unbroken gear's affixes of one stat (magicFind, xpFind: printed on cards, now real — 2026-11-28). */
+export function gearPct(rules, char, stat) {
+  let pct = 0;
+  for (const it of Object.values(char?.gear || {})) for (const a of (it && !isBroken(rules, it) ? it.affixes : null) || []) if (a.stat === stat) pct += a.value || 0;
+  return pct;
+}
+
 /** Percent more gold from kills from the worn gear's affixes (goldFind; cond_goldOnEliteKill is a share, so x100). */
 export function goldFindOf(rules, char) {
   let pct = 0;
@@ -167,7 +175,7 @@ export function openFor(rules, c, playerId, { char = null } = {}) {
   if (!c.eligible.includes(playerId)) return { allowed: false, why: 'Nothing in here is yours — you did not help with this one.', gold: 0, items: [], empty: true };
   if (!c.shares[playerId]) {
     const rng = makeRng((c.seed ^ hashStr(String(playerId))) >>> 0);
-    const share = rollShare(rules, c.table, c.level, rng, { family: c.family, monster: c.monster });
+    const share = rollShare(rules, c.table, c.level, rng, { family: c.family, monster: c.monster, magicFind: char ? gearPct(rules, char, 'magicFind') : 0 });
     if (c.kind === 'chest' && c.lock && char && hasPerk(rules, char, 'deep_pockets')) share.gold = Math.round(share.gold * 1.25);
     // worn "of Fortune" / "of the Plunderer" gear: more gold from every kill (they were printed on the card but did nothing)
     if (c.kind === 'corpse' && char) { const k = goldFindOf(rules, char); if (k) share.gold = Math.round(share.gold * (1 + k / 100)); }

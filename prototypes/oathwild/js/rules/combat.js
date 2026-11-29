@@ -38,7 +38,7 @@ import { targetKind, powerFrom, chargeLength } from './spells.js';
 import { applyAura, tickAuras, control, removeAura, auraList } from './auras.js';
 import { killXp, addXp, pendingLevels } from './levels.js';
 import { noticeRange, gainSkill, hasPerk } from './skills-use.js';
-import { createContainer, monsterTable, monsterFamily } from './loot.js';
+import { createContainer, monsterTable, monsterFamily, gearPct } from './loot.js';
 import { wearOnRespawn, mountRefusal } from './inventory.js';
 import { casterAttack, casterAfterHit, steerBolt } from './caster-attack.js';
 
@@ -1029,7 +1029,8 @@ export function die(world, t, killer) {
   const C = CF(rules);
   const helpers = [...t.tappers].map(id => world.units.get(id)).filter(p => p && p.kind === 'player' && dist(p, t) <= C.xpRange.metres);
   for (const p of helpers) {
-    const xp = killXp(rules, { monsterXp: t.xp, monsterLevel: t.level, playerLevel: p.char.level, helpers: helpers.length });
+    const xpK = 1 + gearPct(rules, p.char, 'xpFind') / 100;   // worn "more experience" gear (printed on cards, real since 2026-11-28)
+    const xp = Math.round(killXp(rules, { monsterXp: t.xp, monsterLevel: t.level, playerLevel: p.char.level, helpers: helpers.length }) * xpK);
     const r = addXp(rules, p.char, xp);
     emit(world, { t: 'xp', who: p.id, amount: r.added, ready: r.ready, from: t.id });
   }

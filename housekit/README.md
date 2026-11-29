@@ -8,6 +8,10 @@ and its numbers. Six styles, four village cultures, hipped roofs, gablets, barge
 (net, rope, brick, dirt lane); use the landmark bases for Larkford's inn / tower / smithy / chapel if the owner likes them.
 **Parked:** see "Parked / not done" at the bottom.
 
+## The rule: changes land in the kit (owner 2026-11-29)
+
+Unless a request names something very specific to one game, every building / town / street change is made HERE as a reusable piece, with its data, a documented call and a spot on the review page. Games only pass data (a culture, a house record, a village description). Signage, fences, gates, sheds, hay stores, wells, lamps, market stalls, bridges and landmarks are all kit pieces. The one allowed exception: decoration special to a region that doesn't belong to its town's style (a cursed shrine, ruins, a battlefield); that can live in the game. If a game needs a variant, add a knob to the kit instead of forking.
+
 ## Use it in another game
 
 Any page that has three.js in its import map (`"three"` and `"three/addons/"`, like every playground page) can build a

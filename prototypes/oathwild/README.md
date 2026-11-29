@@ -147,6 +147,8 @@ Checks: `avatar-3d/tabard/tests/face-cost.test.js` (no blur over more than one d
 
 ## Tools for building the world (2026-11-26 round)
 
+**Rule (owner 2026-11-29):** town and building changes go into `housekit/` (trees into `treekit/`) as reusable pieces (signs, fences, sheds, landmarks…); Oathwild only passes data. Only decoration special to one region and outside its town's style may live here in the game. See housekit/README.md "The rule".
+
 All on the VM (dev copy, port 8401 — `http://192.168.1.34:8401/…`); stable copies on 8400 after publish. Also linked
 from the Oathwild card on the playground home page (`http://192.168.1.34:8400/`).
 

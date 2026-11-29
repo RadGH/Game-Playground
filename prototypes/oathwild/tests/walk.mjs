@@ -73,6 +73,8 @@ export default {
     { name: 'play', open: async (page, ctx) => { await click(page, '[data-make]', ctx); await screen(page, 'play'); await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 90000 }); await page.waitForTimeout(6000); },
       live: true, input: ['KeyW:1500', 'wait:400'], inputPhone: stickUp },
     win('play-menu', '.ow-menu', { where: 'play' }),
+    // ☰ → Talents with a real tap on a phone (owner report #181: "the button doesn't work, it just closes the menu")
+    { name: 'menu-to-talents', open: async (page, ctx) => { await esc(page); await click(page, '.hud [data-act="menu"], [data-act="menu"]', ctx); await page.waitForSelector('.ow-menu [data-win="talents"]'); await page.waitForTimeout(300); await click(page, '.ow-menu [data-win="talents"]', ctx); await page.waitForSelector('.win-talents .tal-card', { timeout: 20000 }); await page.waitForTimeout(400); }, close: esc },
     win('lag', '.ow-lag-graph'),   // Send a lag report (lagmeter.js, owner 2026-11-26)
     { name: 'camera-tuner', open: async page => { await page.evaluate(() => window.app.cameraTuner.open()); await page.waitForSelector('.tune-root:not([hidden]) .tune-panel[aria-label="Camera"]'); }, close: async page => { await page.evaluate(() => window.app.cameraTuner.close()); } },   // ☰ → Tune camera (owner 2026-11-26)
     // the input picks a WORN item (the walker's bag itself is empty): its card opens — a real change to judge against the

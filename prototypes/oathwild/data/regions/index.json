@@ -21,7 +21,7 @@
     }
   },
   "points": [
-    { "id": "larkford-arena-gate", "region": "vale", "at": [-238.6, 142.9], "radius": 5, "facing": 1.833, "arrive": 6, "label": "The Grand Arena", "to": "arena-court-road", "toRegion": "arena" },
+    { "id": "larkford-arena-gate", "region": "vale", "at": [-265, 114.7], "radius": 5, "facing": 3.142, "arrive": 6, "label": "The Grand Arena", "to": "arena-court-road", "toRegion": "arena" },
     { "id": "arena-court-road", "region": "arena", "at": [-12, 121], "radius": 5, "facing": 3.14159, "arrive": 6, "label": "The road to Larkford", "to": "larkford-arena-gate", "toRegion": "vale" },
     { "id": "vale-east-road", "region": "vale", "at": [488, 20], "radius": 7, "facing": -1.5708, "arrive": 6, "label": "The road to Ashfield", "to": "east_road", "toRegion": "ashfield" }
   ]

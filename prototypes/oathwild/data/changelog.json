@@ -1,6 +1,26 @@
 {
  "entries": [
   {
+   "id": "2026-11-29-trees",
+   "date": "2026-11-29",
+   "title": "Every tree its own bark",
+   "items": [
+    "Trees wear their own bark now: birches are white with dark marks, oaks have rough, furrowed bark, and dead trees are bare, silvered wood. Pines keep their own dark bark."
+   ]
+  },
+  {
+   "id": "2026-11-29-early",
+   "date": "2026-11-29",
+   "title": "A fairer early game",
+   "items": [
+    "Monsters above your level are fair now: one two levels up takes about a sixth less from your hits (it used to shrug off most of each blow), and hits you a little harder, not far harder. The Wraith Knight is a tough fight instead of a wall.",
+    "Mausoleum Hill in Ashfield moved back to the crypt gate and is levels 5-7, so the chapel yard and the other early quests no longer walk you past a level 8 wraith.",
+    "The Grand Arena is a building now, just south of Larkford by the road to the ford, in every world. Walk through its gate to fight; the road by the court's shrine brings you back. There is no separate arena world to make any more (old ones still open).",
+    "Questing levels you faster than the arena: more experience from quests (far more from the first ones), more from monsters out in the world, a bit more quest gold, and three new early quests on the roads round Larkford. Arena kills give less experience.",
+    "On a phone, the menu's Talents (and every other) button now opens its window before the menu closes; if a window ever fails to open, the menu stays and tells you instead of just closing."
+   ]
+  },
+  {
    "id": "2026-11-29-towns",
    "date": "2026-11-29",
    "title": "Towns rebuilt",

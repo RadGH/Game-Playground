@@ -62,6 +62,10 @@ function spawnPack(world, M, pack) {
     const s = arenaScale(rules, m.rank, heroCount(world, M));
     if (s.hp !== 1) { u.maxHp = Math.max(1, Math.round(u.maxHp * s.hp)); u.hp = u.maxHp; }
     if (s.dmg !== 1) u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * s.dmg)));
+    // arena kills give a share of the open world's kill xp (data/arena.json match.xp — owner report #186: the arena out-
+    // levelled questing ~4 to 1; tools/sim-xp-rate.mjs)
+    const xpK = AD(rules).match.xp ?? 1;
+    if (xpK !== 1) u.xp = Math.max(1, Math.round((u.xp || 0) * xpK));
     u.leash = C.leash; u.aggroRange = C.aggro; u.wander = 0; u.arena = true;
     u.facing = Math.atan2(M.place.centre[0] - at[0], M.place.centre[1] - at[1]);
     M.alive.add(u.id); ids.push(u.id); names.push(u.name);

@@ -1,5 +1,6 @@
 {
  "_doc": "Round 1's two regions as RULES (levels, who lives there, camps, chests, shrines). Positions `at` are [x, z] in metres on data/map.json's map (world builder 2026-11-23; js/world/terrain.js; tests/world check every spot is walkable). A camp respawns `respawnMinutes` after it is cleared (world-state.js). A chest refills per player (`refillMinutes`, loot.js). Monster levels are rolled inside the camp's `levels` (or the region's). Monster ids are data/monsters.json rows (each names its art body). A camp with `chest: null` has none.",
+ "questRewards": { "_doc": "x on every quest's xp and gold (js/world/quests.js createQuestBook; shown and paid the same). Owner report #186 (2026-11-29): the arena levelled ~4x faster than questing; with kill xp 0.35 -> 0.5 (levels.json) and the arena's kill share (arena.json match.xp) the open world is the quicker way again (tools/sim-xp-rate.mjs). xpByLevel: the xp share for quests of level 1, 2, … instead of `xp` (the first quests are mostly walking — a level-2 hero spent 9 minutes on a level the arena gave in 6).", "xp": 1.35, "xpByLevel": [2.6, 3.0], "gold": 1.5 },
  "regions": {
   "brightwater_vale": {
    "name": "Brightwater Vale",

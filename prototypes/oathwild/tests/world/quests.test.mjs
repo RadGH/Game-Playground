@@ -20,7 +20,8 @@ test('the book checks out: every giver, hand-in, step NPC, place, object and cam
   assert.equal(qs.filter(q => q.kind === 'main').length, 8);
   for (const r of ['brightwater_vale', 'thornmere_wilds']) {
     const n = qs.filter(q => q.kind === 'side' && q.region === r).length;
-    assert.ok(n >= 6 && n <= 8, `${r} has ${n} side quests`);
+    // the Vale got three early road quests (owner report #186: questing must out-level the arena)
+    assert.ok(n >= 6 && n <= 10, `${r} has ${n} side quests`);
   }
   // every quest has a hand-in person, the main thread has a boss in each region and a hook onward
   for (const q of qs) assert.ok(book.npcs[q.turnIn], `${q.id} hand-in`);
@@ -48,7 +49,7 @@ test('progress is shared, kills before accepting do not count, and each player c
   assert.equal(QS.questStatus(book, ws, 'wolves_at_the_fold', ctx(ws, a)), 'ready');
   assert.equal(QS.talkTo(book, ws, 'shepherd_ada', ctx(ws, a)).options[0].id, 'turnin:wolves_at_the_fold');
   const ra = QS.choose(book, rules, ws, 'shepherd_ada', 'turnin:wolves_at_the_fold', ctx(ws, a));
-  assert.ok(ra.rewards.ok && ra.rewards.xp > 0 && ra.rewards.gold === 6 && ra.rewards.items.length === 1);
+  assert.ok(ra.rewards.ok && ra.rewards.xp > 0 && ra.rewards.gold === book.quests.wolves_at_the_fold.rewards.gold && ra.rewards.gold > 0 && ra.rewards.items.length === 1);
   assert.ok(ws.flags.includes('fold_safe'));
   // b collects separately; a cannot collect twice; a player who joins later still can
   assert.ok(QS.choose(book, rules, ws, 'shepherd_ada', 'reward:wolves_at_the_fold', ctx(ws, b)).rewards.ok);
@@ -92,7 +93,9 @@ test('talk steps, collect, use and reach; a story choice sets a world flag and s
   QS.choose(book, rules, ws, 'widow_perrin', 'pick:the_millers_sacks:share', ctx(ws, a));
   assert.ok(ws.flags.includes('perrin_fed'));
   const r = QS.choose(book, rules, ws, 'miller_hobb', 'turnin:the_millers_sacks', ctx(ws, a)).rewards;
-  assert.equal(r.gold, 6);
+  // the shared choice's gold, as the book pays it (quest rewards x data/regions.json questRewards)
+  const M = book.quests.the_millers_sacks.rewards;
+  assert.equal(r.gold, (M.byChoice?.share?.gold ?? M.gold));
   assert.equal(r.items.length, 1);
   assert.match(QS.talkTo(book, ws, 'widow_perrin', ctx(ws, a)).lines[0], /little ones/);
 });

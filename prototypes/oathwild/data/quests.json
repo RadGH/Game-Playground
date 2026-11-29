@@ -164,6 +164,42 @@
       "done": ["She came trotting in with her tail up like nothing happened. Horses!", "From now on, you get the friend price on any horse in my stable."],
       "rewards": { "xp": 20, "gold": 10, "worldFlags": ["stable_friend"], "flagsText": ["Horses from the stable master cost less"] }
     },
+    "tusks_in_the_barley": {
+      "title": "Tusks in the Barley", "kind": "side", "region": "brightwater_vale", "level": 1, "minLevel": 1,
+      "giver": "shepherd_ada", "turnIn": "shepherd_ada",
+      "summary": "Bristleback boars root up the fields along the fold road every night.",
+      "offer": ["The boars are worse than the wolves, some nights. They dig the barley up by the roots.", "Four of them, and the rest will think twice about the fold road."],
+      "acceptReply": "They root about south-west of the fold, along the road. Mind the tusks.",
+      "steps": [
+        { "id": "boars", "kind": "kill", "targets": [{ "monster": "bristleback", "count": 4, "label": "Bristlebacks", "near": "ada_fold" }], "text": "Drive off the Bristlebacks along the fold road." }
+      ],
+      "done": ["Not a snout in the barley this morning. Here, for your trouble."],
+      "rewards": { "xp": 20, "gold": 8 }
+    },
+    "the_walking_scarecrows": {
+      "title": "The Walking Scarecrows", "kind": "side", "region": "brightwater_vale", "level": 2,
+      "giver": "farmer_della", "turnIn": "farmer_della",
+      "summary": "The scarecrows in the Miller's Field have started walking about after dark.",
+      "offer": ["I put those scarecrows up myself. Now they walk the rows at night and swing at my lads.", "Knock two of them down for good, would you? Straw and all. The rest will stand still again."],
+      "acceptReply": "The Miller's Field is south of the river, along the road to the ford.",
+      "steps": [
+        { "id": "straw", "kind": "kill", "targets": [{ "monster": "field_scarecrow", "count": 2, "label": "Field Scarecrows", "near": "tansy_field" }], "text": "Knock down the walking scarecrows in the Miller's Field." }
+      ],
+      "done": ["Just straw again. I will burn them tonight, to be sure."],
+      "rewards": { "xp": 30, "gold": 12 }
+    },
+    "trouble_on_the_ford_road": {
+      "title": "Trouble on the Ford Road", "kind": "side", "region": "brightwater_vale", "level": 2,
+      "giver": "captain_edda", "turnIn": "captain_edda",
+      "summary": "Thugs stop carts on the road down to the ford and take a toll that nobody set.",
+      "offer": ["Carters say there is a new toll on the ford road. There is not. It is thugs.", "Break them up. Thugs and cutpurses both, and the rest will scatter."],
+      "acceptReply": "They wait where the road bends down to the river, past the Miller's Field.",
+      "steps": [
+        { "id": "thugs", "kind": "kill", "targets": [{ "monster": "road_thug", "count": 2, "label": "Road Thugs", "near": "riverbank" }, { "monster": "cutpurse", "count": 2, "label": "Cutpurses", "near": "riverbank" }], "text": "Break up the thugs on the ford road." }
+      ],
+      "done": ["The carts are rolling again. That is the kind of toll I like: none."],
+      "rewards": { "xp": 35, "gold": 15 }
+    },
     "wanted_rook_varrow": {
       "title": "Wanted: Rook Varrow", "kind": "side", "region": "brightwater_vale", "level": 2,
       "giver": "captain_edda", "turnIn": "captain_edda",

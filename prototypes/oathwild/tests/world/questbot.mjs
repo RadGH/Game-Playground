@@ -34,7 +34,12 @@ export function runCampaign(rules, W, { plans, seed = 11, maxFights = 400, log =
   const ws = createWorldState({ id: 'bot', seed });
   const chars = plans.map((p, i) => freshHero(rules, p, i, seed));
   const rng = makeRng(seed * 31);
-  const rep = { quests: [], fights: 0, lost: 0, grind: 0, questXp: 0, killXp: 0, gold: 0, path: [], problems: [] };
+  const rep = { quests: [], fights: 0, lost: 0, grind: 0, questXp: 0, killXp: 0, gold: 0, path: [], problems: [], seconds: 0, timeline: [] };
+  // the play clock (tools/sim-xp-rate.mjs, owner report #186): fight seconds + resting back to full (combat.json regen)
+  // + walking between the places a step names, straight line x WALK_DETOUR at the hero's run speed
+  const RUN = 6.2, WALK_DETOUR = 1.3;
+  let here = book.npcs[book.quests[book.order[0]]?.giver]?.at || [0, 0];
+  const go = at => { if (!at) return; rep.seconds += Math.hypot(at[0] - here[0], at[1] - here[1]) * WALK_DETOUR / RUN; here = [at[0], at[1]]; };
   const say = s => { rep.path.push(s); if (log) log(s); };
   const level = () => Math.min(...chars.map(c => c.level));
   const ctxOf = c => ({ playerId: c.id, level: c.level, flags: flagsFor(ws, c.id), char: c });
@@ -44,6 +49,7 @@ export function runCampaign(rules, W, { plans, seed = 11, maxFights = 400, log =
       while (pendingLevels(rules, c) > 0) {
         const cls = plans[i][Math.min(plans[i].length - 1, c.level)];
         const r = levelUp(rules, c, { cls, flags: flagsFor(ws, c.id) });
+        if (r.ok && i === 0) rep.timeline.push({ level: c.level, seconds: Math.round(rep.seconds), xp: c.xp });
         if (!r.ok) { rep.problems.push(`level-up ${c.id} into ${cls}: ${r.why}`); return; }
         if (r.gained?.attrPoint) { const k = classDef(rules, cls).primary[0]; c.attrSpent[k] = (c.attrSpent[k] || 0) + 1; }
         for (const k of Object.keys(c.classLevels)) suggestSpend(rules, c, k);
@@ -73,9 +79,13 @@ export function runCampaign(rules, W, { plans, seed = 11, maxFights = 400, log =
       for (const p of ps) inputs[p.id] = botInput(world, p);
       const ev = step(world, 0.05, inputs);
       for (const e of ev) if (e.t === 'death' && e.def) notify(book, ws, { t: 'death', def: e.def, camp, by: ps.map(p => p.id) });
+      rep.seconds += 0.05;
       if (![...world.units.values()].some(u => u.kind === 'monster')) { won = true; break; }
       if (ps.every(p => p.downed)) break;
     }
+    // rest back to full before the next pull (a loss: the walk back from the shrine, about a minute)
+    const R = rules.data.combat.regen?.outOfCombat || 0.04;
+    rep.seconds += won ? Math.max(...ps.map(p => (1 - Math.max(0, p.hp) / p.maxHp) / R + (rules.data.combat.regenDelay || 1))) : 60;
     rep.killXp += chars.reduce((s, c, i) => s + (c.xp - before[i]), 0) / chars.length;
     // everyone takes their own gold from every corpse they helped with
     for (const c of world.containers.values()) for (const p of ps) if (c.eligible.includes(p.id)) { openFor(rules, c, p.id, { char: p.char }); rep.gold += takeGold(c, p.id, p.char).gold || 0; }
@@ -94,6 +104,7 @@ export function runCampaign(rules, W, { plans, seed = 11, maxFights = 400, log =
     return out;
   }
   function clearCamp(campId) {
+    go(campOf(campId)?.at);
     const foes = campFoes(campId);
     const adds = foes.filter(f => f.rank !== 'boss'), bosses = foes.filter(f => f.rank === 'boss');
     // a solo hero takes a camp's guards one at a time, as the camps are laid out for (regions.json `_spawns`; owner
@@ -126,6 +137,7 @@ export function runCampaign(rules, W, { plans, seed = 11, maxFights = 400, log =
   function grind() {
     rep.grind++;
     const z = zoneFor(level());
+    go(z.at);
     return pull(packOf(z));
   }
   function hunt(monster, need) {
@@ -133,6 +145,7 @@ export function runCampaign(rules, W, { plans, seed = 11, maxFights = 400, log =
     if (!zones.length) { rep.problems.push(`no roam zone has ${monster}`); return false; }
     const z = zones.sort((a, b) => Math.abs(a.levels[0] - level()) - Math.abs(b.levels[0] - level()))[0];
     const r = z.roster.find(x => x.id === monster);
+    go(z.at);
     for (let got = 0, guard = 0; got < need && guard < 30; guard++) {
       const n = Math.min(need - got, r.pack[0] + Math.floor(rng() * (r.pack[1] - r.pack[0] + 1)));
       const L = z.levels[0] + Math.floor(rng() * (z.levels[1] - z.levels[0] + 1));
@@ -203,6 +216,9 @@ export function runCampaign(rules, W, { plans, seed = 11, maxFights = 400, log =
 
   function doStep(qid, s) {
     const lead = chars[0];
+    go(s.kind === 'talk' ? book.npcs[s.npc]?.at : s.kind === 'reach' ? book.places[s.place]?.at : (s.kind === 'collect' || s.kind === 'use') ? book.objects[s.objects[0]]?.at : s.kind === 'escort' ? book.npcs[s.npc]?.at : null);
+    if (s.kind === 'collect' || s.kind === 'use') for (const o of s.objects.slice(1)) go(book.objects[o]?.at);
+    if (s.kind === 'escort') go(book.places[s.to]?.at);   // (walked at the escort's pace: counted as a straight walk)
     if (s.kind === 'talk') {
       const opt = talkTo(book, ws, s.npc, ctxOf(lead)).options.find(o => o.id === `step:${qid}`);
       if (!opt) { rep.problems.push(`${qid}/${s.id}: ${s.npc} offers no talk option`); return false; }
@@ -230,6 +246,7 @@ export function runCampaign(rules, W, { plans, seed = 11, maxFights = 400, log =
   function play(qid) {
     const q = book.quests[qid];
     const startLevel = level();
+    go(book.npcs[q.giver]?.at);
     const off = choose(book, rules, ws, q.giver, `offer:${qid}`, ctxOf(chars[0]));
     const acc = choose(book, rules, ws, q.giver, off.options[0].id, ctxOf(chars[0]));
     if (!ws.quests[qid]) { rep.problems.push(`${qid}: could not accept (${acc.lines.join(' ')})`); return false; }
@@ -238,6 +255,7 @@ export function runCampaign(rules, W, { plans, seed = 11, maxFights = 400, log =
       if (!doStep(qid, s)) { rep.problems.push(`${qid}: stuck at step ${s.id}`); return false; }
     }
     if (ws.quests[qid].step < q.steps.length) { rep.problems.push(`${qid}: steps did not finish`); return false; }
+    go(book.npcs[q.turnIn]?.at);
     const xpBefore = chars.map(c => c.xp);
     const rewards = [];
     rewards.push(choose(book, rules, ws, q.turnIn, `turnin:${qid}`, ctxOf(chars[0])).rewards);

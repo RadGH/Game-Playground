@@ -249,6 +249,13 @@ bigger tufts per clump on those levels pay for the new spreading skirts); High, 
 leaves. The wind adds no draw calls, no triangles and no processor work per tree; per-tree colour is free (per-instance
 colour, no extra draw).
 
+**Own bark per species (2026-11-29), measured before / after in one browser session (old files served for "before"):**
+the page's forest view (96 trees) 114 draw calls / 435,254 triangles on desktop and 86 / 242,130 on a phone — the same
+before and after; no new shader program (Oathwild in its densest wood: 148 / 70 programs both times); 2-3 more
+textures (the oak, birch and dead bark pictures, 256 px each). Frame times under the VM's software graphics moved
+within their own noise (page forest 1.1 → 1.3 s a frame desktop, 0.53 → 0.70 s phone, 5-12 frames each, other jobs
+sharing the machine); a real graphics card binds one more texture per bark draw, nothing else.
+
 ## Parked / not done
 
 - **Codex-painted leaf / bark textures**: not needed — the game's own textures are reused (the brief allowed it).

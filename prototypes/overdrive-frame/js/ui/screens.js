@@ -123,7 +123,7 @@ export class Screens {
     el.innerHTML = `<header class="of-bar"><button type="button" class="of-btn of-back">‹ Title</button><h1>Choose your first frame</h1></header>
       <div class="of-first-body"><p class="of-first-lead">Each maker lends one starter frame. The others' parts turn up later in crates and at the dealer.</p>
       <div class="of-first-grid" role="radiogroup" aria-label="Makers"></div>
-      <div class="of-first-go"><button type="button" class="of-btn of-primary of-first-pick"></button></div></div>`;
+      </div><div class="of-first-go"><button type="button" class="of-btn of-primary of-first-pick"></button></div>`;   // its own row under the list, never floating over a card
     const grid = el.querySelector('.of-first-grid'), go = el.querySelector('.of-first-pick');
     const cards = makers.map(mk => {
       const b = asItems({ ...g.STARTERS[mk.id], kit: 1, skill: 'repulse' }), st = mechStats(b, g.P, g.C);

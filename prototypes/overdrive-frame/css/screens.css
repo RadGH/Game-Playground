@@ -146,7 +146,7 @@
 .of-first-guns li { padding: 2px 8px; border: 1px solid var(--of-line-2); border-radius: 999px; font-size: 13px; color: var(--of-text); }
 .of-first-chip { display: block; color: var(--of-dim); font-size: 13px; line-height: 1.35; }
 .of-first-chip b { color: var(--of-cyan); font-size: 13px; }
-.of-first-go { position: sticky; bottom: 0; display: flex; justify-content: center; padding: 10px 0 4px; background: linear-gradient(180deg, transparent, var(--of-bg) 40%); }
+.of-first-go { flex: none; display: flex; justify-content: center; padding: 10px calc(var(--of-gap) + var(--safe-r)) calc(10px + var(--safe-b)) calc(var(--of-gap) + var(--safe-l)); background: var(--of-bg); border-top: 1px solid var(--of-line); }
 .of-first-go .of-btn { min-width: min(320px, 100%); font-size: 18px; padding: 14px 22px; }
 .of-loot .of-loot-mod { color: var(--rc); font-weight: 700; }
 /* #116: the results buttons wait 1.5 s before they take a press; a thin bar fills under them meanwhile */

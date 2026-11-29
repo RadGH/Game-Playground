@@ -8,6 +8,7 @@ import { createTerrain } from './terrain.js';
 import { createQuestBook } from './quests.js';
 import { planTowns } from './town.js';
 import { normEdits, applyPlaceEdits } from './edits.js';
+import { addArenaGate } from './arena-gate.js';
 
 export const WORLD_DATA_FILES = { map: '../../data/map.json', placements: '../../data/placements.json', quests: '../../data/quests.json', npcs: '../../data/npcs.json', towns: '../../data/towns.json', kit: '../../../../housekit/data/styles.json' };
 /** The House Kit's data (styles, cultures, landmarks, one-storey types): the town planner reads it on the server too. */
@@ -48,5 +49,7 @@ export async function bootWorld({ regions, data = null } = {}) {
   // an NPC the editor moved stands where it was put, also in town
   for (const [ref, mv] of Object.entries(d.edits.moves)) { const [g, id] = ref.split(':'); const n = g === 'npcs' && d.npcs?.npcs?.[id]; if (n && Array.isArray(mv.at)) { n.at = [...mv.at]; if (Number.isFinite(mv.facing)) n.face = mv.facing; } }
   const book = createQuestBook({ ...d, regions });
-  return { data: d, terrain, book, town, editOrphans, pristine };
+  const W = { data: d, terrain, book, town, editOrphans, pristine };
+  addArenaGate(W);   // the Grand Arena by Larkford (a House Kit piece; its walls join placements.boxes) — report #186
+  return W;
 }

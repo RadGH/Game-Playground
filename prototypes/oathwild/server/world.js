@@ -106,7 +106,9 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       fillZone(Z);
     }
   }
-  let arena = meta.kind === 'arena' && W.arena ? true : null;   // the arena mode (server/arena.js), made below once the room's pieces exist
+  // the arena mode (server/arena.js), made below once the room's pieces exist: an old arena world, or the arena region of
+  // a world (owner report #186 — entered through the Grand Arena's gate by Larkford)
+  let arena = W.arena ? true : null;
   populate(true);
 
   // ------------------------------------------------------------------ players
@@ -884,7 +886,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   }
   function listing() { return { code: meta.code, name: meta.name, public: !!meta.public, players: players.size, seats: MAX_PLAYERS, names: [...players.values()].map(P => P.char.name), quests: Object.values(ws.quests).filter(q => q.done).length, kind: meta.kind || 'world', ...(arena ? { arena: arena.listing() } : {}) }; }
 
-  if (meta.kind === 'arena' && W.arena) {
+  if (W.arena) {
     arena = createArenaMode({ rules, world, ws, W, players, unitOf, say, err, broadcast, changed, extra, log, meta, ground, persist: () => save() });
   }
 

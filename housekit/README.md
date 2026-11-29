@@ -294,6 +294,26 @@ the one atlas material) — or one per chunk when the game asks for chunks.
 Oathwild's bridges: 4 materials and up to 4 meshes a bridge before (canvas-painted wood / stone / paving + the Kenney
 palette) → 1 mesh with the town's one material (the three bridges: 9 meshes → 3, the same 6,592 triangles; `tests/ui/bridge-shots.mjs`). Bridge stone is tinted a touch cooler than house stone.
 
+## The arena (landmark piece, 2026-11-29)
+
+Oathwild report #186: the arena became a building by the starting town instead of its own game mode, and the House Kit
+stays the building kit for every game — so the arena is a kit piece. `js/arena.js` (pure, no three.js) turns
+`data/arena.json` + a spot into parts on the kit's atlas and oriented colliders; `hk.arena(spec)` draws it as ONE mesh
+on the towns' one material.
+
+```js
+const a = hk.arena({ at: [x, z], facing, y: groundY, radius: 22, height: 9 });   // all but `at` optional
+scene.add(a.group);  a.boxes;   // ring wall segments, two gate towers, the closed gate: { kind, at, w, d, yaw, y0, y1 }
+a.gate;              // { at, facing } — the spot in front of the gate, facing out: put your door / travel point here
+// no three.js (a server): import { describeArena } from 'housekit/js/arena.js' → the same parts, boxes and gate
+```
+
+Outside: a stone ring on a field-stone base course (`wall.base.down` reaches into a slope), buttresses, blind arches,
+battlements, a timber gallery with striped awnings round the top, and the gate between two towers (slate cone roofs,
+banners, a raised portcullis, the dark passage behind). From above: stepped stone stands down to a sand floor. Every
+number in `data/arena.json` has a reader and the ring is shut but for the gate (`tests/arena.test.mjs`). Oathwild
+places it by Larkford through `js/world/arena-gate.js` (data only: the map place `larkford_arena`).
+
 ## Files
 
 | Path | What |

@@ -37,6 +37,8 @@ export async function bootRegion(id, { index, regions, home = null, read = readJ
     if (regions?.regions && W.regionRules?.regions) Object.assign(regions.regions, W.regionRules.regions);
   }
   else if (row.kind === 'dungeon') W = await (await import('../dungeon/place.js')).bootDungeonPlace({ regions, file: row.data, read });
+  // the arena (owner report #186): its own little map, entered through the Grand Arena's gate by Larkford
+  else if (row.kind === 'arena') W = await (await import('../arena-place.js')).bootArena({ regions });
   else throw new Error(`oathwild: region "${id}" has kind "${row.kind}" with no generator`);
   W.region = id;
   W.regionRow = row;

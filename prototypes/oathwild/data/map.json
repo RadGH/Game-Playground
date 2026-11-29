@@ -116,6 +116,7 @@
     "ada_fold": { "name": "the Shepherd's Fold", "kind": "landmark", "region": "brightwater_vale", "at": [-140, -108], "radius": 18, "flat": 18 },
     "hartwood": { "name": "the Hartwood", "kind": "landmark", "region": "brightwater_vale", "at": [-108, -200], "radius": 60 },
     "tansy_field": { "name": "the Miller's Field", "kind": "landmark", "region": "brightwater_vale", "at": [-205, 104], "radius": 28 },
+    "larkford_arena": { "name": "the Grand Arena", "kind": "landmark", "region": "brightwater_vale", "at": [-265, 150], "radius": 26, "flat": 32, "arena": { "_doc": "Owner report #186 (2026-11-29): the arena as a building by Larkford — the House Kit's arena piece, placed by js/world/arena-gate.js; its gate looks along facing + pi (out toward the ford road) and is the travel point larkford-arena-gate (data/regions/index.json).", "facing": -1.309 } },
     "watchtower": { "name": "Watch Knoll Tower", "kind": "landmark", "region": "brightwater_vale", "at": [-12, 74], "radius": 12, "flat": 14 },
     "riverbank": { "name": "Lantern Reach", "kind": "landmark", "region": "brightwater_vale", "at": [-176, 128], "radius": 30 },
     "goblin_warren": { "name": "Goblin Warren", "kind": "camp", "region": "brightwater_vale", "at": [-405, -240], "radius": 26, "flat": 24 },

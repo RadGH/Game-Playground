@@ -69,8 +69,6 @@ export default {
     { name: 'creator-attributes', open: async (page, ctx) => { await click(page, '[data-act="next"]', ctx); await page.waitForFunction(() => window.gameEye.state().step === 'attributes'); if (await page.$('[data-act="spin"][aria-pressed="true"]')) await click(page, '[data-act="spin"]', ctx); await page.waitForTimeout(600); },
       input: async (page, ctx) => { await click(page, '[data-attr-step="-1"]:not([disabled])', ctx); await page.waitForTimeout(400); } },
     { name: 'worlds', open: async (page, ctx) => { await click(page, '[data-go="look"]', ctx); await page.fill('#scr-creator-name-in', `Walker ${ctx.phone ? 'P' : 'D'}${Math.floor(Math.random() * 900)}`); await click(page, '[data-go="attributes"]', ctx); await click(page, '[data-act="next"]', ctx); await screen(page, 'worlds'); await page.waitForTimeout(1500); } },
-    // New arena (brainstorm 2026-11-27 §2a): the same form, for an arena
-    { name: 'worlds-new-arena', open: async (page, ctx) => { await click(page, '[data-act="arena"]', ctx); await page.waitForSelector('.scr-worlds-form [data-make]'); }, close: esc },
     { name: 'worlds-new', open: async (page, ctx) => { await click(page, '[data-act="new"]', ctx); await page.waitForSelector('.scr-worlds-form [data-make]'); } },
     { name: 'play', open: async (page, ctx) => { await click(page, '[data-make]', ctx); await screen(page, 'play'); await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 90000 }); await page.waitForTimeout(6000); },
       live: true, input: ['KeyW:1500', 'wait:400'], inputPhone: stickUp },

@@ -1,0 +1,14 @@
+{
+  "_doc": "House Kit arena — a round fighting arena as ONE landmark piece (js/arena.js describeArena; owner 2026-11-29, Oathwild report #186: the arena moved into Larkford as a building, and the kit stays the reusable building kit for other games). Seen from outside: a stone ring wall on a field-stone base with buttresses, blind arches and battlements, a timber gallery with striped awnings round the top, and a gate between two towers (slate cone roofs, banners, a raised portcullis, the dark tunnel behind it). Seen from above: stepped stone stands down to a sand floor. Lengths in metres; the gate looks along local -z (a house's front), turned by `facing`. Every number has a reader (housekit/tests/arena.test.mjs moves each one).",
+  "radius": 22,
+  "height": 9,
+  "segments": 32,
+  "wall": { "thick": 1.6, "look": "stone", "tint": "#c4b8a4", "base": { "h": 1.4, "down": 2.5, "out": 0.25, "look": "fieldstone", "tint": "#a89c88" } },
+  "buttress": { "every": 2, "w": 1.3, "d": 1.3, "h": 0.8, "tint": "#b7ab97" },
+  "arches": { "w": 1.7, "h": 3.2, "y": 1.6, "look": "iron", "tint": "#3b342e" },
+  "battlements": { "merlons": 2, "w": 1.0, "h": 0.9, "d": 1.0, "tint": "#bcb09c" },
+  "gallery": { "every": 2, "post": 0.28, "h": 2.6, "awning": 2.4, "drop": 0.8, "look": "cloth", "stripes": ["#9a3324", "#d8b45a"], "postLook": "timber", "postTint": "#8a6440" },
+  "stands": { "tiers": 5, "step": 1.25, "depth": 1.7, "look": "stone", "tint": "#b0a48f" },
+  "floor": { "look": "soil", "tint": "#d9c08a", "y": 0.25 },
+  "gate": { "width": 5.2, "height": 5.6, "towerW": 4.2, "towerD": 4.6, "towerUp": 4, "roofUp": 4.2, "roofLook": "slate", "roofTint": "#56606e", "tunnel": "#1d1915", "bars": 9, "barLook": "iron", "barTint": "#2f3236", "banner": { "w": 1.6, "h": 4.2, "tint": "#9a3324" } }
+}

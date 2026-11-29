@@ -145,6 +145,8 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
   // the arena place (brainstorm 2026-11-27 §2b): its walls, stands, gates, crowd from the same layout the server walks
   let arenaView = null;
   if (placements.arenaLayout) pending.push(import('./arena-draw.js').then(m => m.createArenaView({ scene: root, L: placements.arenaLayout, quality })).then(v => { arenaView = v; }).catch(e => console.warn('arena', e)));
+  // the Grand Arena by Larkford (owner report #186): the House Kit's arena piece, from js/world/arena-gate.js
+  if (placements.arenaGate) pending.push(import('./arena-gate-draw.js').then(m => m.createArenaGateView({ scene: root, A: placements.arenaGate, quality })).catch(e => console.warn('arena gate', e)));
   // the Old Graveyard (Ashfield, brainstorm 2026-11-27 §2): stones, wall, railings, chapel, crypt, open graves, crows
   let graveyardView = null;
   if (placements.graveyardLayout) pending.push(import('./graveyard-draw.js').then(m => m.createGraveyardView({ scene: root, G: placements.graveyardLayout, T, quality, view, objectMeshes })).then(v => { graveyardView = v; }).catch(e => console.warn('graveyard', e)));

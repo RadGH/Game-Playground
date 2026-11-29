@@ -53,7 +53,14 @@ Catacombs → back, the blocked shortcut, open graves), `tests/world/graveyard.t
 ## Arena (2026-11-26 — owner: "a new hosting option for waves mode … a massive arena … other heroes … somewhat like oblivion")
 
 Brainstorm + owner answers: `docs/BRAINSTORM-2026-11-27-arena-camera.md` §2; rulings in PLAN §0 "Focus + arena".
-**How to play:** world list → **New arena** (or join one by its code) → you stand in the **Arena Court** by the shrine
+**Where (owner report #186, 2026-11-29):** the arena is no longer its own game mode. **The Grand Arena** stands by
+Larkford in every world (south, by the ford road: the House Kit's arena piece, `housekit/js/arena.js`, placed by
+`js/world/arena-gate.js` from the map place `larkford_arena`); walk into its gate (the travel point `larkford-arena-gate`,
+`data/regions/index.json`) and you are in the arena place as one more region of your world (`kind: "arena"`; the room
+runs the arena mode because its place has `W.arena`). The "New arena" button is gone; old arena worlds still load as
+they were. "The road to Larkford" by the court's shrine takes you back. Arena kills give a fifth of their open-world
+xp (`arena.json match.xp` 0.2) — the arena is the other way to level, questing the quicker one (`tools/sim-xp-rate.mjs`).
+**How to play:** walk into the Grand Arena's gate by Larkford → you stand in the **Arena Court** by the shrine
 → walk to the **Bracket Board** by the gate (or talk to the Arena Master) → pick a bracket → **Start**: everyone in the
 arena walks onto the sand → five waves, each one bursting out of every monster gate at once (owner 2026-11-28; the panel on the right says
 wave x/5, enemies left and the breather's count-down; arrows at the screen's edge point at enemies you cannot see —

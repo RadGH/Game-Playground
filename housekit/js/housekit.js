@@ -13,6 +13,9 @@ import * as THREE from 'three';
 import { loadHouseKit } from './build.js';
 import { describeLayout } from './layout.js';
 import { propKinds } from './describe.js';
+import { describeArena } from './arena.js';
+
+export { describeArena } from './arena.js';
 
 export { describeLayout } from './layout.js';
 
@@ -68,6 +71,16 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     street: (spec, opts) => build({ seed: spec.seed, culture: spec.culture, streets: [spec] }, opts),
     /** one bridge: { a, b, y, kind: 'wood' | 'stone', width, arch, base, spans, rails } */
     bridge: (spec, opts) => build({ bridges: [spec] }, opts),
+    /** a round fighting arena (js/arena.js, data/arena.json): { at, facing, y, radius, height } → { group, boxes, gate, radius, stats } */
+    arena(spec = {}, { shadows = true } = {}) {
+      const A = describeArena(spec);
+      const sink = kit.sink();
+      kit.addParts(sink, A.parts, A.frame);
+      const mesh = new THREE.Mesh(sink.geometry(), kit.material);
+      mesh.name = 'housekit arena'; mesh.castShadow = mesh.receiveShadow = shadows;
+      const group = new THREE.Group(); group.name = 'housekit arena'; group.add(mesh);
+      return { group, boxes: A.boxes, gate: A.gate, radius: A.radius, stats: { parts: A.parts.length, triangles: sink.n, drawCalls: 1, boxes: A.boxes.length }, dispose() { mesh.geometry.dispose(); group.clear(); } };
+    },
     /** the names a description may use */
     names: () => ({
       cultures: Object.keys(S.cultures).filter(k => !k.startsWith('_')),

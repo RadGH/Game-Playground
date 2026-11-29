@@ -33,7 +33,6 @@ export async function show(app, opts = {}) {
       <div class="scr-worlds-btns">
         <button type="button" class="ow-btn ow-ghost" data-act="code">${glyph('door', 18)}<span>Join by code</span></button>
         <button type="button" class="ow-btn ow-ghost" data-act="new">${glyph('plus', 18)}<span>New world</span></button>
-        <button type="button" class="ow-btn ow-ghost" data-act="arena">${glyph('sword', 18)}<span>New arena</span></button>
         <button type="button" class="ow-btn ow-primary scr-worlds-join" data-act="join">${glyph('next', 20)}<span>Enter</span></button>
       </div>
     </footer>
@@ -155,7 +154,7 @@ export async function show(app, opts = {}) {
     if (act === 'refresh') return load();
     if (act === 'join') return join(st.sel);
     if (act === 'new') return newWorld();
-    if (act === 'arena') return newWorld('arena');
+    // (no "New arena" any more — owner report #186: the arena is a building by Larkford in every world, reached by its gate)
     if (act === 'code') return byCode();
     if (act === 'copy') {
       const link = inviteUrl(st.sel);

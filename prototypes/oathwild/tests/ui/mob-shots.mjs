@@ -104,7 +104,7 @@ async function session(off) {
       // a fresh hall corner each time so the earlier ones are out of the picture
       await page.evaluate(([x, z]) => window.app.net.send({ t: 'devTp', x, z }), hall);
       await page.waitForTimeout(1200);
-      await page.evaluate(d => window.app.net.send({ t: 'devDummy', defs: [d], r: 3.2, hp: 1e7, face: Math.PI / 2, clear: true }), def);
+      await page.evaluate(d => window.app.net.send({ t: 'devDummy', defs: [d], r: 3.6, hp: 1e7, face: Math.PI / 2 - 0.42, clear: true }), def);
       await face();
       const got = await page.waitForFunction(d => [...window.app.actors.actors.values()].some(a => a.info.def === d && a.body), def, { timeout: 60000 }).then(() => true).catch(() => false);
       if (!got) { fail(`${label}: no body`); continue; }
@@ -130,15 +130,23 @@ async function session(off) {
     // one dies for real (the server's death + loot glow at the body)
     await page.evaluate(([x, z]) => window.app.net.send({ t: 'devTp', x, z }), hall);
     await page.waitForTimeout(1200);
-    await page.evaluate(() => window.app.net.send({ t: 'devDummy', defs: ['hill_ogre'], r: 2.6, hp: 1, face: Math.PI / 2, clear: true }));
+    await page.evaluate(() => window.app.net.send({ t: 'devDummy', defs: ['hill_ogre'], r: 2.4, hp: 1, face: Math.PI / 2, clear: true }));
     await face();
     await page.waitForTimeout(3000);
     const ogre = await page.evaluate(() => [...window.app.play.S.units.values()].find(u => u.info?.def === 'hill_ogre')?.id);
     for (let i = 0; i < 10 && ogre && await page.evaluate(id => window.app.play.S.units.has(id), ogre); i++) { await page.evaluate(() => (window.app.input.touch?.presses || new Set()).add('attackTap')); await page.keyboard.press('Space').catch(() => {}); await page.waitForTimeout(700); }
+    // step back so the camera is not inside the body, then the fall and the body lying there with its loot glow
+    await page.evaluate(([x, z]) => window.app.net.send({ t: 'devTp', x: x - 3, z: z + 1 }), hall);
+    await face(Math.PI / 2 - 0.15);
     await page.waitForTimeout(1400); await shot('ogre-falling');
     const glow = await page.evaluate(() => ({ glows: window.app.lootBags?.glows || [], boxes: window.app.play.S.lootBoxes.map(b => ({ id: b.id, at: b.at || [b.x, b.z], best: b.best })) }));
     log(`  ogre body: ${JSON.stringify(glow)}`);
     report.glow = glow;
+    // the body (drawn) and its loot box (where the glow and the Search prompt are) stand on the same spot
+    const body = await page.evaluate(() => { let p = null; window.app.view.scene.traverse(o => { if (o.name === 'mob:ogre' && o.parent?.parent) { const v = o.getWorldPosition(o.position.clone()); p = [Math.round(v.x * 100) / 100, Math.round(v.z * 100) / 100]; } }); return p; });
+    const box = glow.boxes[glow.boxes.length - 1];
+    log(`  ogre body at ${body}, its loot at ${box?.at}`);
+    if (body && box?.at && Math.hypot(body[0] - box.at[0], body[1] - box.at[1]) > 1.2) fail(`the ogre's loot (${box.at}) is not at its body (${body})`);
     await page.waitForTimeout(3200);
     await shot('ogre-dead');
   }

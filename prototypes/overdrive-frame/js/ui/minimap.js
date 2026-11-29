@@ -31,7 +31,9 @@ export class MiniMap {
     this.n = 0; this.cacheKey = '';
   }
   get open() { return !this.big.hidden; }
-  toggle(on = !this.open) { this.big.hidden = !on; if (on) this.n = 0; }
+  // the controls and weapon list under the sheet are hidden while it is open: through the dim backing their words ran
+  // into the map's legend on a phone (walk 2026-11-28: "Left pod" over "Enemies")
+  toggle(on = !this.open) { this.big.hidden = !on; document.body.classList.toggle('of-map-open', on); if (on) this.n = 0; }
 
   /** Called every frame by the HUD; redraws a few times a second. */
   frame(S, me, t) {
@@ -96,5 +98,5 @@ export class MiniMap {
       g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.stroke(); g.restore();
     }
   }
-  dispose() { this.small.remove(); this.big.remove(); }
+  dispose() { this.small.remove(); this.big.remove(); document.body.classList.remove('of-map-open'); }
 }

@@ -196,7 +196,7 @@
     "inn": { "label": "Inn", "cells": [4, 3], "storeys": 3, "style": "timber", "roof": "clay", "ridge": "long", "trade": "inn", "doorPiece": "wall-doorway-round", "doorFill": [0.2, 0.03, 0.74], "balcony": true, "lanterns": 2 },
     "tower": { "label": "Watch tower", "cells": [2, 2], "storeys": 4, "style": "stone", "roof": "slate", "ridge": "pyramid", "battlement": true },
     "smithy": { "label": "Smithy", "cells": [3, 2], "storeys": 1, "style": "stone", "roof": "shingles", "ridge": "long", "trade": "smith", "openFront": 2, "bayRail": "stone", "forge": true },
-    "chapel": { "label": "Chapel", "cells": [2, 4], "storeys": 2, "style": "stone", "roof": "slate", "ridge": "front", "pitch": 1.5, "bellCote": true, "roseWindow": true },
+    "chapel": { "label": "Chapel", "chimney": false, "cells": [2, 4], "storeys": 2, "style": "stone", "roof": "slate", "ridge": "front", "pitch": 1.5, "bellCote": true, "roseWindow": true },
     "stable": { "label": "Stable", "chimney": false, "cells": [3, 2], "storeys": 1, "style": "wood", "roof": "shingles", "ridge": "long", "pitch": 0.9, "openFront": 2, "bayRail": "wood", "hay": true, "doorPiece": "wide", "doorFill": [0.2, 0.03, 0.74], "lanterns": 1 },
     "shed": { "label": "Farm shed", "chimney": false, "cells": [2, 2], "storeys": 1, "style": "wood", "roof": "shingles", "ridge": "long", "pitch": 0.8, "openFront": 1, "bayRail": "wood", "bench": true },
     "mill": { "label": "Water mill", "cells": [3, 2], "storeys": 2, "style": "stonetimber", "roof": "thatch", "ridge": "long", "trade": "baker", "doorPiece": "wide", "doorFill": [0.2, 0.03, 0.74], "wheel": { "side": "left", "r": 2.3, "w": 0.9, "paddles": 10, "race": 1.6 } },

@@ -186,7 +186,12 @@ const near = (list, id, idOf, tol) => {
 export function sceneryWithEdits(W, { scatter, keepOuts, species, decorInfo = () => ({ r: 0.6, solid: true }) }) {
   const T = W.terrain, P = W.data.placements, E = normEdits(W.data.edits);
   const base = scatter(T, P);
-  let trees = base.trees, decor = base.decor;
+  // the House Kit buildings out in the country (a farm's hay store, a lone tower): no generated tree's crown through
+  // their roof and no stone in their walls (the towns' own planner keeps its trees off its houses already)
+  const lone = (W.town?.houses || []).filter(h => !h.town);
+  const inHouse = (x, z, pad) => lone.some(h => { const c = Math.cos(h.facing), s = Math.sin(h.facing), dx = x - h.at[0], dz = z - h.at[1]; return Math.abs(dx * c - dz * s) < h.w / 2 + pad && Math.abs(dx * s + dz * c) < h.d / 2 + pad; });
+  let trees = lone.length ? base.trees.filter(t => !inHouse(t.x, t.z, (t.crown || 3) * 0.8)) : base.trees;
+  let decor = lone.length ? base.decor.filter(d => !inHouse(d.x, d.z, (d.r || 0.6) + 0.5)) : base.decor;
   const report = { orphans: [...(W.editOrphans || [])], removed: 0, added: 0 };
   // keep-outs for area brushes (buildings, camps, shrines… as scatter() uses)
   const kos = keepOuts(T, P);

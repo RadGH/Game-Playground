@@ -208,6 +208,7 @@ function planOne(T, id, def, out, { placements, npcs, kit, landmarks = [] }) {
   }
   for (const s of def.spots || []) keep.push({ x: s.at[0], z: s.at[1], r: s.clear ?? 2.2 });
   for (const k of def.keep || []) keep.push({ x: k[0], z: k[1], r: k[2] });
+  for (const L of landmarks) keep.push({ x: L.house.door.at[0], z: L.house.door.at[1], r: 1.8 });   // a kit building's doorway and steps stay clear (no lamp, no stall)
   for (const st of def.stops || []) keep.push({ x: st.at[0], z: st.at[1], r: 1.8 });      // where villagers linger stays open
   if (npcs) for (const n of Object.values(npcs)) if (n.at && nearTown(...n.at) && !(def.spots || []).some(s => s.npc === n.id)) keep.push({ x: n.at[0], z: n.at[1], r: 1.6 });
   const stallsAt = (def.stalls || []).map(s => ({ x: s.at[0], z: s.at[1], hw: 1.8, hd: 1.3, facing: s.facing || 0 }));

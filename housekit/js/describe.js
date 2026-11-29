@@ -153,7 +153,8 @@ export function describeHouse(h, S, ctx = {}) {
         }
       }
       const g = wallPiece(id, e, sd.n, y, front ? 'front wall' : 'wall', { ...(trim || {}), ...(cellsK !== wallCells ? { cells: cellsK } : {}) });
-      if (doorPiece && id === doorPiece && form.doorFill) { const [hz, y0, y1] = form.doorFill; add({ s: 'box', m: 'door', t: L.door, w: r3(hz * 2 * C + 0.1), h: r3((y1 - y0) * C), d: 0.08, p: [r3(e[0]), r3(y + (y0 + y1) / 2 * C), r3(e[1] + 0.12)] }, 'double door'); }
+      // (big double doors take the building's light frame colour: dark door paint over 2 m of shaded doorway read as a hole)
+      if (doorPiece && id === doorPiece && form.doorFill) { const [hz, y0, y1] = form.doorFill; add({ s: 'box', m: 'door', t: st.frameTint, w: r3(hz * 2 * C + 0.1), h: r3((y1 - y0) * C), d: 0.08, p: [r3(e[0]), r3(y + (y0 + y1) / 2 * C), r3(e[1] + 0.12)] }, 'double door'); }
       if (g && (front || sd.key === 'left' || sd.key === 'right')) windowsAt.push({ e, n: sd.n, y, k, side: sd.key, i, half: g[0] * C, id, g });
       if (!front && !g && k === 0 && (sd.key === 'left' || sd.key === 'right')) blankSide.push({ e, n: sd.n, i, side: sd.key });
     }
@@ -353,7 +354,9 @@ export function describeHouse(h, S, ctx = {}) {
     for (let i = 0; i < n; i++) {
       const front = ir() < 0.5, hgt = Math.min(top - floorY - 0.4, 1.6 + ir() * (storeys * C * 0.7));
       // on a cell seam (between windows), climbing from the ground
-      const seam = Math.floor(ir() * (wc + 1)), x = -W / 2 + C * seam, z = front ? -D / 2 - 0.04 : D / 2 + 0.04;
+      const seam = Math.floor(ir() * (wc + 1)), x = -W / 2 + C * seam;
+      if (front && openFront && seam <= openFront) continue;           // (no ivy hanging in the air across an open bay)
+      const z = front ? -D / 2 - 0.04 : D / 2 + 0.04;
       const lean = (ir() - 0.5) * 0.4;
       for (let j = 0; j < 3; j++) {
         const pw = 0.5 + ir() * 0.5 - j * 0.1, ph = hgt * (1 - j * 0.28), px = x + lean * j + (ir() - 0.5) * 0.3;

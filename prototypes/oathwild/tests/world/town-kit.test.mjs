@@ -13,6 +13,8 @@ import { createGround } from '../../js/game/ground.js';
 import { toLocal } from '../../js/world/town.js';
 import { houseBoxes } from '../../../../housekit/js/layout.js';
 import { houseLook } from '../../../../housekit/js/describe.js';
+import { sceneryWithEdits } from '../../js/world/edits.js';
+import { scatter, keepOuts, TREE_SPECIES } from '../../js/world/scatter.js';
 
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const KIT = J('../../../../housekit/data/styles.json');
@@ -165,3 +167,13 @@ test('the townspeople who work at a kit building stand at it — outside its wal
     }
   }
 });
+
+test('no tree crown through a kit building out in the country (a farm\'s hay store, Watch Knoll tower), no lamp in a doorway', () => {
+  const sc = sceneryWithEdits(W, { scatter, keepOuts, species: TREE_SPECIES });
+  for (const h of W.town.houses.filter(x => !x.town)) for (const t of sc.trees) {
+    const [lx, lz] = toLocal({ x: h.at[0], z: h.at[1], facing: h.facing }, t.x, t.z);
+    assert.ok(Math.max(Math.abs(lx) - h.w / 2, Math.abs(lz) - h.d / 2) > t.crown * 0.75, `${t.art} at ${t.x},${t.z}: its crown is over ${h.id}`);
+  }
+  for (const h of W.town.houses.filter(x => x.landmark)) for (const p of W.town.props.filter(q => q.lamp)) assert.ok(Math.hypot(p.at[0] - h.door.at[0], p.at[1] - h.door.at[1]) > 1.5, `a lamp in the doorway of ${h.id}`);
+});
+

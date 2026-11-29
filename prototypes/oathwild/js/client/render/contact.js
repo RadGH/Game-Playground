@@ -18,7 +18,7 @@ function shadeTexture() {
 /** Every grounded thing as [x, z, radius]. Buildings get a wide ring; small props a tight one. */
 export function contactSpots(placements) {
   const out = [];
-  for (const b of placements.buildings || []) out.push([b.at[0], b.at[1], (b.footprint || 6) * 0.66, 0.85]);
+  for (const b of placements.buildings || []) if (!b.kit) out.push([b.at[0], b.at[1], (b.footprint || 6) * 0.66, 0.85]);
   for (const p of placements.props || []) if (!/road-marker|banner|lamp-post|signpost/.test(p.art)) out.push([p.at[0], p.at[1], (p.r || 0.8) * 1.5 + 0.3, 1]);
   for (const k of ['shrines', 'chests', 'objects']) for (const p of placements[k] || []) out.push([p.at[0], p.at[1], k === 'shrines' ? 2.6 : 1.1, 0.9]);
   return out;

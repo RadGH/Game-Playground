@@ -34,6 +34,12 @@ function sample(S) {
   }
   for (const trade of Object.keys(S.trades)) if (!trade.startsWith('_')) out.push(describeHouse(houseFromKnobs({ style: 'timber', wc: 3, dc: 2, storeys: 2, seed: 5, trade }, S), S, ctx('medium')));
   for (const kind of Object.keys(S.landmarks)) if (!kind.startsWith('_')) for (const seed of [1, 2]) out.push(describeHouse(houseFromKnobs({ kind, seed }, S), S, ctx('medium')));
+  // one-storey types on every family's styles, and a landmark in another style (a wooden tower)
+  for (const type of Object.keys(S.types)) if (!type.startsWith('_')) for (const style of ['timber', 'stone', 'plaster', 'wood']) for (const wc of [2, 3, 4]) {
+    const h = houseFromKnobs({ type, style, wc, dc: 2, storeys: 2, seed: wc * 13 + style.length, doorCell: 0, slope: 0.1 }, S);
+    out.push(describeHouse(h, S, { streetY: h.floorY - 0.3, yard: { d: 5, y: 0 }, quality: 'medium' }));
+  }
+  out.push(describeHouse(houseFromKnobs({ kind: 'tower', style: 'wood', ownStyle: true, roofKind: 'shingles', seed: 4 }, S), S, ctx('medium')));
   const g = { groundAt: () => 0 };
   for (const kind of ['wood', 'hedge', 'stone']) out.push(describeFence({ a: [0, 0], b: [0, 7], kind }, S, g));
   for (const kind of propKinds(S)) out.push(describeProp({ kind, at: [1, 2], facing: 0.3, y: 0, colour: kind === 'stall' ? 'red' : undefined }, S));

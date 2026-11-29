@@ -1,11 +1,13 @@
 # House Kit — modular houses, villages and bridges for any game
 
-**Status:** prototype, in the game — Oathwild's towns AND bridges are drawn by this kit; round 2 (2026-11-28) made it a
-kit any game can use: one entry point (`js/housekit.js`), a JSON description + a seed → a village, its collision boxes
-and its numbers. Six styles, four village cultures, hipped roofs, gablets, bargeboards, lintels, bridges.
+**Status:** prototype, in the game — every Oathwild town building, bridge and farm is drawn by this kit; round 2
+(2026-11-28) made it a kit any game can use: one entry point (`js/housekit.js`), a JSON description + a seed → a
+village, its collision boxes and its numbers. Round 3 (2026-11-29): the landmarks are the game's real town buildings
+(inn, smithy, tower, chapel, stable, water mill…), one-storey cottages / workshops / long houses, farms (fence, open
+gate, track to the road, hay store), six cultures — one per Oathwild town.
 **Play:** http://192.168.1.34:8401/housekit/ (dev) · stable: http://192.168.1.34:8400/housekit/ once published.
-**Next:** owner review of round 2 on the page (Village + Bridge tabs); Codex paintings from "Paintings wanted" below
-(net, rope, brick, dirt lane); use the landmark bases for Larkford's inn / tower / smithy / chapel if the owner likes them.
+**Next:** owner review of round 3 in the game (Larkford's landmarks, the farms) and on the page (Building chips, Village
+tab's farm); Codex paintings from "Paintings wanted" below (net, rope, brick, dirt lane).
 **Parked:** see "Parked / not done" at the bottom.
 
 ## The rule: changes land in the kit (owner 2026-11-29)
@@ -46,7 +48,8 @@ browser draws (lessons rule 22). `insideBox(box, x, z)` is a quick point test.
 |---|---|
 | `seed`, `culture`, `quality` | the whole description; a house or street can override `culture` / `seed` |
 | `streets[]` | `from`, `to`, `width` (5), `sides` ('both' / 'left' / 'right'), `yards` / `props` / `lamps` (false to leave out) |
-| `houses[]` | `at`, `facing` (door looks along −sin, −cos), `cells` [wide, deep] in 3 m cells, `storeys`, `style`, `roof` (0-3) or `roofKind`, `plaster` (0-3), `seed`, `shop`, `trade`, `jetty`, `chimney`, `door` (cell), `kind` (inn / tower / smithy / chapel), `yard` (metres of back yard) |
+| `houses[]` | `at`, `facing` (door looks along −sin, −cos), `cells` [wide, deep] in 3 m cells, `storeys`, `style`, `roof` (0-3) or `roofKind`, `plaster` (0-3), `seed`, `shop`, `trade`, `jetty`, `chimney`, `door` (cell), `kind` (a landmark: inn / tower / smithy / chapel / mill / stable / shed / haystore), `type` (one storey: cottage / workshop / longhouse), `wheelSide` (a mill: left / right), `yard` (metres of back yard) |
+| `farms[]` | `at`, `size` [wide, deep], `yaw`, `fence` (wood / hedge / stone), `store` (a house spec for the barn, default `{ kind: 'haystore' }`; false = none) — see "Town buildings and farms" |
 | `props[]` | `kind` (any of `hk.names().props`), `at`, `facing` |
 | `fences[]` | `a`, `b`, `kind` (wood / hedge / stone) |
 | `bridges[]` | `a`, `b`, `y` or `ya` / `yb` (deck height at each end), `kind` (wood / stone), `width`, `arch` (hump), `base` (water or ground under it), `spans` (stone arches), `rails` (false = a jetty / bare deck) |
@@ -59,6 +62,52 @@ Your own styles or a second atlas: `createHouseKit({ styles, atlas })` with your
 Owner, 2026-11-26: *"Can the modular building system be created and synced to an experiment page so that we can review
 and extend it there? It's a good start but could use more decorations and textures."* Textures: *"Codex painted in a
 world of warcraft type of style. Big wood regions, borders, panels."*
+
+## Town buildings and farms (round 3, 2026-11-29)
+
+Owner, 2026-11-29 (Oathwild): *"Swap Larkford's landmarks for the House Kit versions"*, *"A House Kit culture per town"*,
+#182 *"The game could use some single story houses"*, #183 *"this premade building looks terrible, unsymmetrical, and has
+holes in it. Just remove it. our procedural buildings will suffice"*, #179 *"farm is still cut off from the road and a
+tent inside the farm isn't right"*. Everything below is kit data + pure calls; Oathwild only passes data.
+
+**Landmarks** (`styles.json landmarks`, `kind` on a house): inn (double doors, balcony, two lanterns, the bed sign),
+watch tower (battlements, pyramid roof), smithy (open forge bay closed by a stone counter, forge, anvil, trough, chimney),
+chapel (bell cote, rose window, steep gable to the street), **water mill** (wide doors, a water wheel with spokes, rims
+and paddles on a side wall dipping into a stone race at the foot of the plinth — on a river bank the plinth is its
+undercroft), **stable** (open bays behind a wooden rail, hay bales and a manger), **farm shed** (one open bay with a
+workbench, crate, barrel), **hay store** (two open bays of hay behind a rail, thatch). A landmark's style and roof are
+defaults — `style: 'wood', roofKind: 'shingles'` on a tower makes a wooden lookout. Open bays: `openFront` cells, and
+`bayRail` ('stone' counter / 'wood' rails, `styles.json bayRails`) closes them so the whole footprint is honestly solid.
+
+**One-storey types** (`styles.json types`, `type` on a house): cottage (steep roof, window boxes, door pots, dormers),
+workshop (gable to the street, an open bench bay beside the door), long house (low wide roof, double doors, two
+lanterns, woodpile). The house keeps its own size, style and colours. `oneStoreyType(wide, seed, share)` is the town
+rule (cottage 2 cells wide, workshop 3, long house 4+, about `share` of houses, from each house's own seed so picking
+never reshuffles the rest); a culture's `oneStorey` is its share (vale-town 0.3, forest-hold 0.45…).
+
+**Cultures:** six — timber village, stone town, fishing hamlet, market town, **vale town** (each style's own roll: exactly
+the look Oathwild's Larkford always had) and **forest hold** (dark-stained log cabins, shingles, stout chimneys,
+woodpiles). A game with its own planner passes `culture` on each house record; it may also take the culture's
+`styles`, `fences`, `yard` and `oneStorey` weights (Oathwild's `js/world/town.js` does).
+
+```js
+import { houseRecord, houseBoxes, oneStoreyType, planFarm } from '.../housekit/js/layout.js';
+import { fitForm } from '.../housekit/js/describe.js';
+const { house } = houseRecord({ kind: 'inn', at, facing, door: 2, culture: 'vale-town' }, S, { groundAt });  // floor on the highest ground under the whole footprint
+const boxes = houseBoxes(house, S);       // what blocks walking = what is drawn: the footprint (+ a mill's wheel and race; an
+                                          // open bay WITHOUT a rail gives its walls, posts, forge / hay / bench instead)
+const t = oneStoreyType(wc, house.seed, 0.3); if (t) house2 = fitForm({ ...plannedHouse, type: t }, S);   // one storey, door out of the bay
+const F = planFarm({ at, size: [w, d], yaw }, { roads: [{ pts: [[x, z]…], width }], skip(x, z), clear(at, facing, w, d) }, S);
+// F.fences [{ a, b, kind }] — all round, a 3.2 m gap where the fence comes nearest a road; F.gate { at, facing } → a
+// 'farmgate' prop (posts + an open five-bar gate); F.track { pts, width } from the gate to the road; F.store { spec, ok }:
+// a hay store outside the fence beside the gate, its open front to the track (never in the field, never on the track)
+```
+
+Tests: `tests/layout.test.mjs` (every landmark and type: colliders match the drawn walls, door never in a bay, the rail
+is drawn; walkable open bays; the one-storey share; farms at four turns: gate nearest the road, track ends on it, store
+outside the field and off the track), `tests/describe.test.mjs` (every new knob has a reader). Oathwild:
+`prototypes/oathwild/tests/world/town-kit.test.mjs` (walk at every wall of every kit building, NPCs at their doors,
+cultures per town) and `tests/world/ground.test.mjs` (every field: fence, open gate, track to a road).
 
 ## One copy, two users
 
@@ -199,7 +248,7 @@ neighbouring pieces. Per-house colour = texture × vertex tint; the lowest 1.6 m
 
 ## The review page (1c)
 
-- **One house** — Building (house / inn / tower / smithy / chapel), or any of Larkford's 43 houses straight from the
+- **One house** — Building (house, the one-storey cottage / long house / workshop, every landmark), or any of Larkford's houses straight from the
   game; style, wall colour, roof kind, wide / deep / storeys, slope of the ground, seed, shop trade, jetty, chimney.
   "This house rolled" lists every decoration and each chip switches it on or off.
 - **Gallery** — every style with three seeds, plus the landmarks; step the seeds.
@@ -250,8 +299,8 @@ palette) → 1 mesh with the town's one material (the three bridges: 9 meshes �
 | Path | What |
 |---|---|
 | `js/housekit.js` | **the public entry point**: createHouseKit → build / house / street / bridge / names |
-| `js/layout.js` | pure: describeLayout, planStreet, houseRecord, houseBox, insideBox, toWorld |
-| `js/describe.js` | pure: houseLook, describeHouse, describeFence, describeProp (+ propKinds), describeBridge, describeTerraceWall, houseFromKnobs, houseInput, familyCells |
+| `js/layout.js` | pure: describeLayout, planStreet, houseRecord, houseBox, **houseBoxes**, **oneStoreyType**, **planFarm**, insideBox, toWorld |
+| `js/describe.js` | pure: houseLook, **houseForm**, **fitForm**, describeHouse, describeFence, describeProp (+ propKinds), describeBridge, describeTerraceWall, houseFromKnobs, houseInput, familyCells, wheelBox |
 | `js/build.js` | three.js: loadHouseKit, atlasMaterial, kitPiece, the triangle sink, houseMesh |
 | `js/kenney-palette.js` | the old repainted Kenney palette + loader, kept for Oathwild's bridge posts |
 | `js/page.js`, `index.html`, `housekit.css` | the review page |
@@ -284,14 +333,25 @@ The new pieces use the existing atlas squares; these would lift them further (ad
 
 ## Parked / not done
 
-- **Landmark bases are on the page, not yet in the game.** Larkford's inn, smithy, tower and chapel are still the
-  hand-placed art models from `data/placements.json` (they have their own colliders and NPC spots). The kit's inn /
-  tower / smithy / chapel are ready (`kind` on a house record); swapping them in is the owner's call after he has seen
-  them on the page.
 - `js/kenney-palette.js` is no longer used by anything that draws (bridges moved to the atlas 2026-11-28); kept because
   `town-draw.js` still re-exports it — remove both once nothing imports them.
 - The page's **Street** tab is still the round-1 hand-strung street (it shows what Oathwild's planner does); the
-  **Village** tab is the kit's own planner. Oathwild's towns keep their own planner (`js/world/town.js`) and pass each
-  house to the kit — they do not use cultures (the owner can ask for one).
+  **Village** tab is the kit's own planner (now with a farm). Oathwild's towns keep their own planner
+  (`js/world/town.js`) and pass each house to the kit with its town's culture.
+- Open bays are closed by a rail or counter in every landmark that has one (so the footprint is one honest collider).
+  Walk-in bays work in the kit (`houseBoxes` gives the bay's walls) but a game must then raise its walked floor to the
+  bay floor (the plinth top); Oathwild's ground does not do that yet, so its bays keep their rails.
 - Kenney's wall pieces stay the base shapes (windows, doors, frames). If the owner wants chunkier WoW-style shapes
   (thicker beams, bigger overhangs) the next step is our own wall pieces from data, replacing the `families` lists.
+
+## History
+
+- 2026-11-26 — round 1: the house builder moved out of Oathwild into the kit; Codex-painted atlas, one material.
+- 2026-11-28 — round 2: public entry point, two styles, four cultures, hipped roofs, gablets, bridges on the atlas.
+- 2026-11-29 — round 3: the landmarks became Oathwild's real town buildings (inn, smithy, tower, chapel, stable, water
+  mill, lodges, cabins; #183 the premade models are gone), new landmarks (water mill, stable, farm shed, hay store) with
+  rails / counters across open bays, one-storey cottage / workshop / long house types (#182), farms with an open gate,
+  a track to the road and a hay store (#179), cultures vale town + forest hold, one culture per Oathwild town;
+  houseBoxes / oneStoreyType / planFarm / fitForm for any game.
+- 2026-11-29 — `bridgeGroundClear()` (and `describeBridge().clear`) tells a game where its ground must stay 15 cm under a
+  bridge deck, so road ends graded to the deck no longer flicker through the planks (Oathwild #178).

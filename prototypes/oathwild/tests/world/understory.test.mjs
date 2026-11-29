@@ -47,6 +47,7 @@ test('the edge steps down: saplings sit in thicker forest than the shrubs out in
 
 test('every building and grounded prop gets a contact shade the size of its footing', () => {
   const spots = contactSpots(P);
-  assert.ok(spots.length >= (P.buildings.length + 50), `${spots.length}`);
-  for (const b of P.buildings) assert.ok(spots.some(([x, z, r]) => x === b.at[0] && z === b.at[1] && r >= (b.footprint || 6) * 0.5), b.id);
+  assert.ok(spots.length >= (P.buildings.filter(b => !b.kit).length + 50), `${spots.length}`);
+  // (House Kit buildings stand on their own stone plinth — no shade ring, like every town house)
+  for (const b of P.buildings) if (!b.kit) assert.ok(spots.some(([x, z, r]) => x === b.at[0] && z === b.at[1] && r >= (b.footprint || 6) * 0.5), b.id);
 });

@@ -27,6 +27,15 @@ const dry = (x, z) => { const w = T.waterAt(x, z); return !w || w.depth <= 0.05;
 test('buildings, props, quest objects, shrines, chests and NPCs stand on walkable dry ground, off the roads', () => {
   const bad = [];
   for (const b of P.buildings) {
+    if (b.kit) {   // a House Kit building: its whole box, every metre — dry, walkable, a metre clear of every road's edge
+      const c = Math.cos(b.facing), s = Math.sin(b.facing), [w, d] = b.size;
+      for (let i = 0; i <= Math.ceil(w); i++) for (let k = 0; k <= Math.ceil(d); k++) {
+        const lx = -w / 2 + w * i / Math.ceil(w), lz = -d / 2 + d * k / Math.ceil(d), x = b.at[0] + lx * c + lz * s, z = b.at[1] - lx * s + lz * c;
+        if (!T.walkable(x, z) || !dry(x, z)) { bad.push(`building ${b.id} at ${x.toFixed(1)},${z.toFixed(1)}`); break; }
+        if (onRoad(x, z, 1)) { bad.push(`building ${b.id} on a road at ${x.toFixed(1)},${z.toFixed(1)}`); break; }
+      }
+      continue;
+    }
     const r = b.footprint / 2;
     for (const [dx, dz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) if (!T.walkable(b.at[0] + dx, b.at[1] + dz) || !dry(b.at[0] + dx, b.at[1] + dz)) bad.push(`building ${b.id}`);
     if (T.slopeAt(...b.at) > 16) bad.push(`building ${b.id} on a slope`);
@@ -55,9 +64,18 @@ test('nothing stands in anything: footprints of buildings, props, objects, shrin
     ...Object.values(NPC).map(n => [`npc ${n.id}`, n.at, 0.5]),
   ];
   const bad = [];
+  // a House Kit building is its box (size = [wide, deep], turned by facing), not a circle round its corners
+  const kitB = new Map(P.buildings.filter(b => b.kit).map(b => [`building ${b.id}`, b]));
+  const gap = (name, p, r, q, rq) => {
+    const k = kitB.get(name); if (!k) return Math.hypot(p[0] - q[0], p[1] - q[1]) - r - rq;
+    const c = Math.cos(k.facing), s = Math.sin(k.facing), dx = q[0] - k.at[0], dz = q[1] - k.at[1];
+    const lx = Math.abs(dx * c - dz * s) - k.size[0] / 2, lz = Math.abs(dx * s + dz * c) - k.size[1] / 2;
+    return Math.hypot(Math.max(lx, 0), Math.max(lz, 0)) + Math.min(Math.max(lx, lz), 0) - rq;
+  };
   for (let i = 0; i < things.length; i++) for (let j = i + 1; j < things.length; j++) {
     const [a, pa, ra] = things[i], [b, pb, rb] = things[j];
-    if (Math.hypot(pa[0] - pb[0], pa[1] - pb[1]) < ra + rb) bad.push(`${a} / ${b}`);
+    if (kitB.has(a) && kitB.has(b)) continue;                                   // two kit buildings: the town planner keeps their boxes apart
+    if ((kitB.has(b) ? gap(b, pb, rb, pa, ra) : gap(a, pa, ra, pb, rb)) < 0) bad.push(`${a} / ${b}`);
   }
   assert.deepEqual(bad, []);
 });
@@ -133,7 +151,7 @@ test('every reference resolves: chests to loot tables, camps and zones to monste
   for (const id of used) if (!BODIES.has(mons[id].art)) bad.push(`monster ${id}: art ${mons[id].art} not in art.json`);
   for (const g of ['buildings', 'props', 'objects', 'shrines', 'chests']) for (const o of P[g]) {
     if (o.art && !SCEN.has(o.art)) bad.push(`${g} ${o.id || o.art}: art ${o.art} not in art.json`);
-    if (!o.art && !o.fallback) bad.push(`${g} ${o.id}: no art and no fallback shape`);
+    if (!o.art && !o.fallback && !o.kit) bad.push(`${g} ${o.id}: no art and no fallback shape`);
   }
   for (const n of Object.values(NPC)) if (n.body?.kind === 'object' && !SCEN.has(n.body.art)) bad.push(`npc ${n.id}: art ${n.body.art}`);
   for (const b of W.terrain.bridges) if (b.art && !SCEN.has(b.art)) bad.push(`crossing ${b.id}: art ${b.art}`);

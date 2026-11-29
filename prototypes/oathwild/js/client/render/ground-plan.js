@@ -19,7 +19,7 @@
 //   4. roads: worn dirt their own width (+ extra), the edge fading over `soft` metres with a little noise so it wanders
 //   5. towns: cobbled streets (the roads inside the town, fading out at its edge) and cobbled squares
 import { makeNoise2D, fbm, smoothstep, clamp } from '../../../../../worldgen/js/noise.js';
-import { cropField, fenceLine } from '../../../../../proctown/js/propkit.js';
+import { cropField } from '../../../../../proctown/js/propkit.js';
 import { BIOMES, segDist } from '../../world/terrain.js';
 
 const CH = 8;          // splat channels
@@ -44,7 +44,7 @@ function boxDist(x, z, at, w, d, angle, round = 0) {
 export function blockers(T, { placements, art }) {
   const size = new Map((art.scenery || []).map(a => [a.id, a.size || a.placeholder?.size || [2, 2, 2]]));
   const boxes = [];
-  for (const b of placements.buildings || []) { const [w, , d] = size.get(b.art) || [6, 6, 6]; boxes.push({ at: b.at, w, d, facing: b.facing || 0 }); }
+  for (const b of placements.buildings || []) { const [w, , d] = b.size ? [b.size[0], 0, b.size[1]] : size.get(b.art) || [6, 6, 6]; boxes.push({ at: b.at, w, d, facing: b.facing || 0 }); }
   for (const k of ['props', 'shrines', 'chests', 'objects']) for (const p of placements[k] || []) {
     const [w, , d] = size.get(p.art) || [1.5, 1, 1.5];
     boxes.push({ at: p.at, w: Math.max(w, 1), d: Math.max(d, 1), facing: p.facing || 0 });
@@ -59,7 +59,7 @@ export function blockers(T, { placements, art }) {
 }
 
 // ------------------------------------------------------------------------------------------------ the splat
-export function paintGround(T, { placements, art, cfg, res = 1, trees = [] }) {
+export function paintGround(T, { placements, art, cfg, res = 1, trees = [], tracks = [] }) {
   const L = layerIndex(cfg), B0 = T.bounds;
   const nx = Math.round((B0.maxX - B0.minX) / res), nz = Math.round((B0.maxZ - B0.minZ) / res);
   const W = new Float32Array(nx * nz * CH);
@@ -154,7 +154,7 @@ export function paintGround(T, { placements, art, cfg, res = 1, trees = [] }) {
   };
   for (const b of placements.buildings || []) {
     const t = townOf(b.at[0], b.at[1]); const Y = t?.cfg.yards || { pad: 1.6, soft: 2, strength: 0.6 };
-    const [w, , d] = size.get(b.art) || [6, 6, 6];
+    const [w, , d] = b.size ? [b.size[0], 0, b.size[1]] : size.get(b.art) || [6, 6, 6];
     yard(b.at, w, d, b.facing || 0, Y);
   }
   for (const p of placements.props || []) {
@@ -187,6 +187,15 @@ export function paintGround(T, { placements, art, cfg, res = 1, trees = [] }) {
         }
       });
     }
+  }
+  // farm tracks (js/world/town.js planFarms): a worn dirt path from each field gate to its road
+  for (const tr of tracks) for (let q = 0; q < tr.pts.length - 1; q++) {
+    const [ax, az] = tr.pts[q], [bx, bz] = tr.pts[q + 1], half = tr.width / 2, reach = half + 2.5;
+    box(Math.min(ax, bx) - reach, Math.min(az, bz) - reach, Math.max(ax, bx) + reach, Math.max(az, bz) + reach, (j, x, z) => {
+      const dd = segDist(x, z, ax, az, bx, bz).d + wob(x, z) * 0.8;
+      put(road, j, 0.85 * (1 - smoothstep(half - 0.5, half + 0.6, dd)));
+      put(wear, j, 0.3 * (1 - smoothstep(half, half + 2, dd)));
+    });
   }
   // squares
   for (const t of towns) for (const s of t.cfg?.squares || []) {
@@ -303,27 +312,8 @@ export function planFields(T, { placements, art, cfg }) {
       }
       strips.push({ field: f.id, crop, at: toWorld(f, ox, oz), size: S.longX ? [w, d] : [d, w], angle: f.angle });
     }
-    // the fence: round the edge in short runs (each run is level on the ground under it), a gate gap towards the nearest road
-    const [sx, sz] = f.size, hx = sx / 2 + 0.6, hz = sz / 2 + 0.6;
-    const corners = [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz], [-hx, -hz]];
-    let gate = null, best = Infinity;
-    for (let e = 0; e < 4; e++) {
-      const [ax, az] = corners[e], [bx, bz] = corners[e + 1], mx = (ax + bx) / 2, mz = (az + bz) / 2;
-      const [wx, wz] = toWorld(f, mx, mz), r = T.roadAt(wx, wz, 200);
-      if (r && r.d < best) { best = r.d; gate = [mx, mz]; }      // four calls a field: the slow full search is fine here
-    }
-    for (let e = 0; e < 4; e++) {
-      const [ax, az] = corners[e], [bx, bz] = corners[e + 1], len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / F.fenceStep));
-      for (let q = 0; q < n; q++) {
-        const t0 = q / n, t1 = (q + 1) / n;
-        const p0 = [ax + (bx - ax) * t0, az + (bz - az) * t0], p1 = [ax + (bx - ax) * t1, az + (bz - az) * t1];
-        const m = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2];
-        if (gate && Math.hypot(m[0] - gate[0], m[1] - gate[1]) < 2.6) continue;
-        const [wx, wz] = toWorld(f, m[0], m[1]);
-        if (block.hit(wx, wz, 1.2) || roadNear(wx, wz, 1.5) || wet(wx, wz)) continue;
-        for (const p of fenceLine([[0, 0], [p1[0] - p0[0], p1[1] - p0[1]]], { kind: F.fence, seed: e * 31 + q })) place(fences, f, p, p0[0], p0[1], 0, 0);
-      }
-    }
+    // (the fence, its gate, the track to the road and the hay store are the House Kit's farm layout now: js/world/town.js
+    // planFarms → housekit/js/layout.js planFarm; drawn with the towns — owner #179, 2026-11-29)
   }
   return { parts, fences, strips };
 }

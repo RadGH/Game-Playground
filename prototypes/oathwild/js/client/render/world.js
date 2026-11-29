@@ -44,7 +44,7 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
   const artById = new Map((art.scenery || []).map(a => [a.id, a]));
 
   // ---------------------------------------------------------------- ground, roads (worn into it), water, fields, grass: ground.js
-  const ground = createGround(view, { T, placements, art, cfg: GROUND_CFG, quality, tileGroup, scattered });
+  const ground = createGround(view, { T, placements, art, cfg: GROUND_CFG, quality, tileGroup, scattered, tracks: town?.tracks || [] });
   const grass = createGrass(view, ground, GROUND_CFG.grass[quality] || GROUND_CFG.grass.medium, { quality });
 
   // ---------------------------------------------------------------- bridges: built from js/world/bridge-plan.js (the deck drawn
@@ -123,7 +123,8 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
     if (scale !== 1 && holder.children[0]) holder.children[0].scale.multiplyScalar(scale);
     return holder;
   }
-  for (const b of placements.buildings || []) place(b.art, b.at[0], b.at[1], b.y, b.facing, { name: b.name });
+  // (a House Kit building — `kit` set — is drawn with the towns, by town-draw.js; only the premade art is placed here)
+  for (const b of placements.buildings || []) if (!b.kit) place(b.art, b.at[0], b.at[1], b.y, b.facing, { name: b.name });
   // a reward-chest spot (arena) starts hidden: shown only while the hero's own unopened chest stands there (arena-ui.js)
   for (const p of placements.props || []) place(p.art, p.at[0], p.at[1], p.y, p.facing);
   const shrineMarks = [];

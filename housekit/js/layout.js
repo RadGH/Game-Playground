@@ -14,11 +14,12 @@
 //   { seed, culture, quality,
 //     streets: [{ from:[x,z], to:[x,z], width, sides: 'both'|'left'|'right', culture, seed, yards, props, lamps }],
 //     houses:  [{ at:[x,z], facing, cells:[wide,deep], storeys, style, culture, roof, roofKind, plaster, seed, shop,
-//                 trade, jetty, chimney, kind, door, yard }],
+//                 trade, jetty, chimney, kind (landmark), type (one-storey type), door, yard }],
 //     props:   [{ kind, at:[x,z], facing }],  fences: [{ a:[x,z], b:[x,z], kind }],
+//     farms:   [{ at:[x,z], size:[w,d], yaw, fence, store }]   a fenced field: gate + track to the nearest street + hay store (planFarm)
 //     bridges: [{ a:[x,z], b:[x,z], y, kind, width, arch, base, spans, rails }] }
 // Facing: a house's front (its door side) looks along (−sin facing, −cos facing); facing 0 = its door faces −z.
-import { describeHouse, describeFence, describeProp, describeBridge, rng, pickWeighted } from './describe.js';
+import { describeHouse, describeFence, describeProp, describeBridge, rng, rngFor, pickWeighted, houseForm, fitForm, wheelBox } from './describe.js';
 
 const r3 = v => Math.round(v * 1000) / 1000;
 const ROOF_PITCH = 1.2;                                                // roof height allowance for a house box (rise / half span)
@@ -40,19 +41,24 @@ export function houseRecord(spec, S, { groundAt = null, id = 'house', seed = 1, 
   const W = wc * C, D = dc * C, at = spec.at || [0, 0], facing = spec.facing || 0;
   const g = groundAt || (() => spec.ground ?? 0);
   let lo = Infinity, hi = -Infinity;
-  for (const [lx, lz] of [[-W / 2, -D / 2], [W / 2, -D / 2], [-W / 2, D / 2], [W / 2, D / 2], [0, 0]]) { const [x, z] = toWorld(at, facing, lx, lz); const y = g(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+  // the whole footprint, about every metre (a bank or a hump between the corners must not poke through the floor)
+  const nW = Math.max(2, Math.ceil(W)), nD = Math.max(2, Math.ceil(D));
+  for (let i = 0; i <= nW; i++) for (let k = 0; k <= nD; k++) { const [x, z] = toWorld(at, facing, -W / 2 + W * i / nW, -D / 2 + D * k / nD); const y = g(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); }
   const doorCell = Math.max(0, Math.min(wc - 1, spec.door ?? (wc <= 2 ? 0 : 1)));
   const doorAt = toWorld(at, facing, -W / 2 + C * (doorCell + 0.5), -D / 2 - 1.1);
   const house = {
     id: spec.id || id, at, w: W, d: D, facing, cells: [wc, dc], storeys, floorY: r3(hi + 0.12), baseY: r3(lo - 0.25),
-    style: land ? land.style : spec.style || 'timber', roof: spec.roof ?? 0, plaster: spec.plaster ?? 0,
+    style: spec.style || land?.style || 'timber', roof: spec.roof ?? 0, plaster: spec.plaster ?? 0,
     door: { cell: doorCell, at: doorAt }, shop: !!spec.shop || !!spec.trade, jetty: !!spec.jetty && storeys > 1, chimney: spec.chimney !== false,
     seed: (spec.seed ?? seed) >>> 0,
   };
-  for (const k of ['roofKind', 'trade', 'kind', 'culture', 'ridge', 'pitch']) if (spec[k] != null) house[k] = spec[k];
+  for (const k of ['roofKind', 'trade', 'kind', 'type', 'culture', 'ridge', 'pitch', 'name', 'wheelSide']) if (spec[k] != null) house[k] = spec[k];
+  if (house.kind) delete house.type;
+  const fitted = fitForm(house, S);
+  Object.assign(house, fitted);
   const yd = spec.yard === false ? 0 : spec.yard ?? 0;
   const yardMid = toWorld(at, facing, 0, D / 2 + yd / 2);
-  const ctx = { quality, streetY: r3(g(doorAt[0], doorAt[1])), yard: yd >= 2.5 ? { d: yd, y: r3(g(yardMid[0], yardMid[1])) } : null };
+  const ctx = { quality, streetY: r3(g(house.door.at[0], house.door.at[1])), yard: yd >= 2.5 ? { d: yd, y: r3(g(yardMid[0], yardMid[1])) } : null };
   return { house, ctx };
 }
 
@@ -60,6 +66,48 @@ export function houseRecord(spec, S, { groundAt = null, id = 'house', seed = 1, 
 export function houseBox(h, S) {
   const top = h.floorY + h.storeys * S.cell, span = Math.min(h.w, h.d);
   return { kind: 'house', id: h.id, at: h.at, w: h.w, d: h.d, yaw: r3(h.facing), y0: h.baseY, y1: r3(top + span / 2 * ROOF_PITCH + 0.6) };
+}
+
+/**
+ * Every collision box of a house, matching what is drawn (lessons rule 25). A closed house — or one whose open bay is
+ * closed by a rail / counter (`bayRail`) — is its footprint. An open bay with no rail can be walked into: the closed
+ * cells are one box, the bay's back and side walls, its posts and what stands in it (forge, hay, bench) are boxes of
+ * their own. Same frame as houseBox (w across the house's x, d along its z, turned by its facing).
+ */
+export function houseBoxes(h, S) {
+  const F = houseForm(h, S), wc = h.cells[0], bay = Math.min(wc, F.openFront || 0);
+  const whole = houseBox(h, S);
+  // a mill's water wheel and its race stand out past the side wall: a box of their own
+  const extra = [];
+  const wb = F.wheel ? wheelBox(F.wheel, h.wheelSide || F.wheel.side, h.w, h.d) : null;
+  if (wb) { const b = wb, [x, z] = toWorld(h.at, h.facing, (b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2); extra.push({ kind: 'mill wheel', id: h.id, at: [x, z], w: r3(b.x1 - b.x0), d: r3(b.z1 - b.z0), yaw: r3(h.facing), y0: h.baseY, y1: r3(h.floorY + 2 * F.wheel.r) }); }
+  if (!bay || S.bayRails?.[F.bayRail]) return [whole, ...extra];
+  const C = S.cell, W = h.w, D = h.d, x1 = -W / 2 + C * bay, t = 0.5, y0 = h.baseY, y1 = whole.y1;
+  const box = (kind, lx0, lx1, lz0, lz1, top = y1) => { const [x, z] = toWorld(h.at, h.facing, (lx0 + lx1) / 2, (lz0 + lz1) / 2); return { kind, id: h.id, at: [x, z], w: r3(lx1 - lx0), d: r3(lz1 - lz0), yaw: r3(h.facing), y0, y1: r3(top) }; };
+  const out = [];
+  if (bay < wc) out.push(box('house', x1 - 0.1, W / 2, -D / 2, D / 2));
+  else out.push(box('house wall', W / 2 - t, W / 2, -D / 2, D / 2));
+  out.push(box('house wall', -W / 2, x1, D / 2 - t, D / 2));                 // the bay's back wall
+  out.push(box('house wall', -W / 2, -W / 2 + t, -D / 2, D / 2));            // its outer side wall
+  for (const x of [-W / 2 + 0.15, x1 - 0.15, (x1 - W / 2) / 2]) out.push(box('post', x - 0.2, x + 0.2, -D / 2, -D / 2 + 0.35, h.floorY + C));
+  // what stands in the bay: the solid parts describeHouse draws there
+  const fy = h.floorY;
+  for (const p of describeHouse(h, S, { quality: 'low' }).parts) {
+    if (!/^(forge|anvil|water trough|hay bale|manger|workbench|barrel|crate)$/.test(p.tag) || p.s !== 'box' && p.s !== 'kit') continue;
+    const w = p.w ?? 1, d = p.d ?? 0.8;
+    out.push(box(p.tag, p.p[0] - w / 2, p.p[0] + w / 2, p.p[2] - d / 2, p.p[2] + d / 2, fy + 1.2));
+  }
+  return out;
+}
+
+/**
+ * The one-storey rule a town uses (owner #182): about `share` of its houses are one storey, picked per house from its
+ * own seed (so choosing never reshuffles the rest of the town): 2 cells wide → a cottage, 3 → a workshop, 4+ → a long
+ * house. Returns a type id or null.
+ */
+export function oneStoreyType(wide, seed, share = 0.3) {
+  if (!(share > 0) || rngFor(seed >>> 0, 'one-storey')() >= share) return null;
+  return wide <= 2 ? 'cottage' : wide === 3 ? 'workshop' : 'longhouse';
 }
 
 const pickRange = ([lo, hi], r) => lo + Math.floor(r() * (hi - lo + 1));
@@ -96,6 +144,8 @@ export function planStreet(st, S, { groundAt = null, seed = 1, culture = null, q
           seed: Math.floor(r() * 1e6), shop: r() < cul.shop, jetty: r() < cul.jetty, chimney: r() < cul.chimney,
           door: wc <= 2 ? Math.floor(r() * 2) : 1 + Math.floor(r() * (wc - 2)), yard: st.yards === false ? 0 : yd,
         };
+        const type = oneStoreyType(wc, spec.seed, cul.oneStorey ?? 0);
+        if (type) spec.type = type;
         const rec = houseRecord(spec, S, { groundAt: g, id: `${st.id || 'street'}-${s > 0 ? 'r' : 'l'}${++n}`, quality });
         out.houses.push(rec);
         // the yard: fence on its three open sides with a gate, clutter inside
@@ -144,10 +194,21 @@ export function describeLayout(desc, S, { groundAt = null, quality = desc.qualit
     const p = planStreet({ id: 'street' + (i + 1), ...st }, S, { groundAt, seed: seed + i * 7, culture, quality });
     recs.push(...p.houses); fences.push(...p.fences); props.push(...p.props); world.push(...p.lanes);
   });
+  // farms: the gate faces the nearest street, a track runs to it, a hay store stands by the gate (never in the field)
+  const roads = (desc.streets || []).map(st => ({ pts: [st.from, st.to], width: st.width ?? 5 }));
+  (desc.farms || []).forEach((fm, i) => {
+    const F = planFarm(fm, { roads, fence: fm.fence || 'wood', store: fm.store === false ? null : fm.store || { kind: 'haystore' } }, S);
+    fences.push(...F.fences);
+    if (!F.gate) return;
+    props.push({ kind: 'farmgate', at: F.gate.at, facing: F.gate.facing });
+    const g = groundAt || (() => 0), [a, b] = [F.track.pts[0], F.track.pts[F.track.pts.length - 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (L > 0.5) world.push(trackPiece(a, b, F.track.width, g));
+    if (F.store?.ok) recs.push(houseRecord({ ...F.store.spec, seed: seed * 31 + i }, S, { groundAt, id: 'farm' + (i + 1) + '-store', quality }));
+  });
   const ctxG = { groundAt: groundAt || (() => 0) };
   const houses = recs.map(({ house, ctx }) => {
     const d = describeHouse(house, S, ctx);
-    boxes.push(houseBox(house, S));
+    boxes.push(...houseBoxes(house, S));
     return { house, ctx, parts: d.parts, look: d.look, smoke: d.smoke.map(([x, y, z]) => { const [wx, wz] = toWorld(house.at, house.facing, x, z); return [wx, y, wz]; }) };
   });
   for (const f of fences) {
@@ -170,9 +231,94 @@ export function describeLayout(desc, S, { groundAt = null, quality = desc.qualit
   return { houses, world, boxes, bridges };
 }
 
+/** A farm track: packed earth following the ground from a to b (one piece, like a lane). */
+function trackPiece(a, b, width, g) {
+  const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), n = Math.max(2, Math.ceil(L / 2)), us = Array.from({ length: n + 1 }, (_, i) => L * i / n);
+  const at = u => [a[0] + dx * u / L, a[1] + dz * u / L];
+  const prof = [...us.map(u => [r3(u), r3(g(...at(u)) + 0.04)]), ...us.slice().reverse().map(u => [r3(u), r3(g(...at(u)) - 0.4)])];
+  return { s: 'prism', m: 'fieldstone', t: '#a89880', top: ['cobbles', '#b09c80'], pts: prof, h: r3(width), p: [r3(a[0]), 0, r3(a[1])], r: [-Math.PI / 2, r3(Math.atan2(dx, dz) - Math.PI / 2), 0], tag: 'track' };
+}
+
 /** Is a point inside a box (from L.boxes)? (handy for a quick collision check / tests) */
 export function insideBox(b, x, z, y = null) {
   const c = Math.cos(b.yaw), s = Math.sin(b.yaw), ox = x - b.at[0], oz = z - b.at[1];
   const lx = ox * c - oz * s, lz = ox * s + oz * c;
   return Math.abs(lx) <= b.w / 2 && Math.abs(lz) <= b.d / 2 && (y == null || (y >= b.y0 && y <= b.y1));
 }
+
+/**
+ * A farm field's fence, gate, track and barn (owner #179, 2026-11-29: "farm is still cut off from the road, and a tent
+ * inside the farm isn't right"). The layout rule, for any game: the gate is where the fence comes nearest a road; a
+ * track runs straight from the gate to that road; the fence goes all the way round with a 3.2 m gap at the gate (an
+ * open field gate stands there); a hay store (or any building spec you pass as `store`) stands outside the fence beside
+ * the gate, back from the track, its open side to the track. Nothing is placed inside the field.
+ *
+ *   const F = planFarm({ at:[x,z], size:[w,d], yaw }, { roads: [{ pts:[[x,z]…], width }], skip(x, z), fence: 'wood', store: { kind: 'haystore' } }, S)
+ *   F.fences [{ a, b, kind }]    F.gate { at, facing }  (a 'farmgate' prop)   F.track { pts:[[x,z]…], width }
+ *   F.store  { spec, ok }         a houseRecord spec at its spot (ok = false when no spot outside the fence was found)
+ * `skip(x, z)` → true drops a fence run there (a road, water, a building in the way). yaw = the field's turn, as a house's.
+ */
+export function planFarm(field, { roads = [], skip = null, fence = 'wood', store = { kind: 'haystore' }, clear = null } = {}, S = null) {
+  const [sx, sz] = field.size, yaw = field.yaw || 0, hx = sx / 2 + 0.6, hz = sz / 2 + 0.6, G = 3.2;
+  const W = (lx, lz) => toWorld(field.at, yaw, lx, lz);
+  const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2)); return [Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t), [a[0] + dx * t, a[1] + dz * t]]; };
+  const nearRoad = (x, z) => { let best = [Infinity, null, 0]; for (const r of roads) for (let q = 0; q < r.pts.length - 1; q++) { const [d, p] = segD(x, z, r.pts[q], r.pts[q + 1]); if (d - r.width / 2 < best[0]) best = [d - r.width / 2, p, r.width]; } return best; };
+  // the perimeter, corner to corner, in field-local metres (anticlockwise seen from above when yaw = 0)
+  const edges = [[[-hx, -hz], [hx, -hz], [0, -1]], [[hx, -hz], [hx, hz], [1, 0]], [[hx, hz], [-hx, hz], [0, 1]], [[-hx, hz], [-hx, -hz], [-1, 0]]];
+  let gate = null;
+  for (const [ei, [a, b, n]] of edges.entries()) {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    for (let u = 3; u <= L - 3; u += 1) {
+      const lx = a[0] + (b[0] - a[0]) * u / L, lz = a[1] + (b[1] - a[1]) * u / L, [x, z] = W(lx, lz), [d, p, w] = nearRoad(x, z);
+      const score = d + 0.02 * Math.abs(u - L / 2);                    // (a tie goes to the middle of the side)
+      if (p && (!gate || score < gate.score)) gate = { d, score, e: ei, u, lx, lz, n, at: [r3(x), r3(z)], road: p, w };
+    }
+  }
+  const fences = [];
+  for (const [ei, [a, b]] of edges.entries()) {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), cuts = gate && gate.e === ei ? [[gate.u - G / 2, gate.u + G / 2]] : [];
+    const n = Math.max(1, Math.round(L / 3));
+    for (let q = 0; q < n; q++) {
+      let u0 = L * q / n, u1 = L * (q + 1) / n;
+      for (const [c0, c1] of cuts) { if (u1 <= c0 || u0 >= c1) continue; if (u0 < c0 && u1 > c0) u1 = c0; else if (u1 > c1 && u0 < c1) u0 = c1; else { u0 = u1; } }
+      if (u1 - u0 < 0.4) continue;
+      const p0 = W(a[0] + (b[0] - a[0]) * u0 / L, a[1] + (b[1] - a[1]) * u0 / L), p1 = W(a[0] + (b[0] - a[0]) * u1 / L, a[1] + (b[1] - a[1]) * u1 / L);
+      if (skip && skip((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)) continue;
+      fences.push({ a: p0, b: p1, kind: fence });
+    }
+  }
+  if (!gate) return { fences, gate: null, track: null, store: null };
+  // the gate faces out along the edge's outward normal; its prop's local x runs along the fence
+  const [nx, nz] = gate.n, out = W(gate.lx + nx, gate.lz + nz), outward = [out[0] - gate.at[0], out[1] - gate.at[1]];
+  const gateFacing = r3(Math.atan2(-outward[0], -outward[1]));         // a house-style facing: its front (−z) looks out
+  // the track: from just outside the gate straight to the road's edge (ends inside the road's half width)
+  const L = Math.hypot(gate.road[0] - gate.at[0], gate.road[1] - gate.at[1]), ux = (gate.road[0] - gate.at[0]) / (L || 1), uz = (gate.road[1] - gate.at[1]) / (L || 1);
+  const pts = [];
+  for (let t = 0; t <= Math.max(0, L - gate.w / 4); t += 2) pts.push([r3(gate.at[0] + ux * t), r3(gate.at[1] + uz * t)]);
+  pts.push([r3(gate.at[0] + ux * Math.max(0, L - gate.w / 4)), r3(gate.at[1] + uz * Math.max(0, L - gate.w / 4))]);
+  const track = { pts, width: 2.6 };
+  // the store: outside the fence, beside the gate (either side, 5 m along the fence), its open front to the track
+  let st = null;
+  if (store && S) {
+    const cells = store.kind ? S.landmarks[store.kind].cells : store.cells, D = cells[1] * S.cell, Wd = cells[0] * S.cell;
+    // (its front looks along the fence, so its depth runs along the fence and its width away from it)
+    // nearest the gate first, then further along the fence either way (to past the corners), then further out
+    const ex = edges[gate.e], el = Math.hypot(ex[1][0] - ex[0][0], ex[1][1] - ex[0][1]), tx = (ex[1][0] - ex[0][0]) / el, tz = (ex[1][1] - ex[0][1]) / el;
+    const tries = [];
+    for (const gapOut of [1.2, 3.5]) for (let k = 0; D / 2 + 2.2 + k * 2.5 < el + 10; k++) for (const sg of [1, -1]) tries.push([sg * (D / 2 + 2.2 + k * 2.5), gapOut]);
+    for (const [along, gapOut] of tries) {
+      const out = Wd / 2 + gapOut, lx = gate.lx + tx * along + nx * out, lz = gate.lz + tz * along + nz * out;
+      const at = W(lx, lz);
+      // its open front looks along the fence toward the gate and the track (a hay cart backs straight in)
+      const g0 = W(lx - nx * out, lz - nz * out), dir = [gate.at[0] - g0[0], gate.at[1] - g0[1]];
+      const facingAlong = r3(Math.atan2(-dir[0], -dir[1]));
+      const spec = { ...store, at, facing: facingAlong };
+      // never on the track (it may leave the gate at a slant): 1.5 m clear of every point along it
+      const onTrack = pts.some(([x, z], k) => k < pts.length - 1 && [0, 0.5].some(t => { const q = pts[Math.min(pts.length - 1, k + 1)], px = x + (q[0] - x) * t, pz = z + (q[1] - z) * t, c = Math.cos(facingAlong), sn = Math.sin(facingAlong), dx = px - at[0], dz = pz - at[1]; return Math.abs(dx * c - dz * sn) < Wd / 2 + 1.5 && Math.abs(dx * sn + dz * c) < D / 2 + 1.5; }));
+      if (!onTrack && (!clear || clear(at, facingAlong, Wd, D))) { st = { spec, ok: true }; break; }
+    }
+    if (!st) st = { spec: null, ok: false };
+  }
+  return { fences, gate: { at: gate.at, facing: gateFacing }, track, store: st };
+}
+

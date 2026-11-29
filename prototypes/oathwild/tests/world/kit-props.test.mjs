@@ -22,7 +22,8 @@ test('every scenery row is a GLB or a kit model — no stand-in shapes left', ()
     if (!Array.isArray(a.size) || a.size.length !== 3) bad.push(`${a.id}: no planned size`);
   }
   const MOUNTS = new Set((art.mounts || []).map(m => m.id));   // the runaway mare is a body (actors.js), not scenery
-  for (const g of ['buildings', 'props', 'shrines', 'chests', 'objects']) for (const p of P[g]) if (!ROW.has(p.art) && !MOUNTS.has(p.art)) bad.push(`${g} ${p.id || p.art}: art ${p.art} is not a scenery row`);
+  // (a building with `kit` is a House Kit building: no art row — tests/world/town-kit.test.mjs checks those)
+  for (const g of ['buildings', 'props', 'shrines', 'chests', 'objects']) for (const p of P[g]) if (!p.kit && !ROW.has(p.art) && !MOUNTS.has(p.art)) bad.push(`${g} ${p.id || p.art}: art ${p.art} is not a scenery row`);
   assert.deepEqual(bad, []);
 });
 

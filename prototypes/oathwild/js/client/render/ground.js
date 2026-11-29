@@ -58,13 +58,13 @@ function layerTexture(cfg, px, aniso) {
   return { tex, ready };
 }
 
-export function createGround(view, { T, placements, art, cfg, quality = 'medium', tileGroup, scattered = null }) {
+export function createGround(view, { T, placements, art, cfg, quality = 'medium', tileGroup, scattered = null, tracks = [] }) {
   const low = quality === 'low', high = quality === 'high';
   const G = T.grid, stepCells = 128 / G.cell;
   const maxAniso = view.renderer.capabilities.getMaxAnisotropy?.() || 1;
 
   // ---------------------------------------------------------------- the splat maps (1 m a texel; 2 m on Low)
-  const S = paintGround(T, { placements, art, cfg, res: low ? 2 : 1, trees: scattered?.trees || [] });
+  const S = paintGround(T, { placements, art, cfg, res: low ? 2 : 1, trees: scattered?.trees || [], tracks });
   const splatTex = data => {
     const t = new THREE.DataTexture(data, S.nx, S.nz, THREE.RGBAFormat, THREE.UnsignedByteType);
     t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true;

@@ -1,6 +1,18 @@
 {
  "entries": [
   {
+   "id": "2026-11-29-towns",
+   "date": "2026-11-29",
+   "title": "Towns rebuilt",
+   "items": [
+    "Larkford's inn, smithy, stable, watch tower and the Elder's house are rebuilt from the town's own stone and timber, with no holes or lopsided walls. Larkford also has a chapel behind the shrine and a water mill with a turning wheel on the river bank. Thornwatch, Ashfield and the lone huts and towers out in the country are rebuilt the same way.",
+    "Every town has its own look now. Crossbrook is a thatched farming village, Thornwatch a stone outpost with slate roofs, and Fernstead a hamlet of dark log cabins. Larkford looks as it did.",
+    "About a third of the houses are now single-storey cottages, workshops and long houses.",
+    "Every farm has an open gate where its fence comes nearest the road, a worn track out to that road, and a hay store by the gate. The roadside camp that had ended up inside the north fields has moved out.",
+    "Fixed the flickering patches at the ends of every bridge: the ground no longer shows through the planks and paving."
+   ]
+  },
+  {
    "id": "2026-11-28-loot",
    "date": "2026-11-28",
    "title": "Better loot",

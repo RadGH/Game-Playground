@@ -10,7 +10,7 @@ import { houseInput } from '../js/describe.js';
 export function snapTown(town = 'larkford') {
   const J = p => JSON.parse(readFileSync(new URL('../../prototypes/oathwild/data/' + p, import.meta.url), 'utf8'));
   const T = createTerrain(J('map.json'));
-  const P = planTowns(T, J('towns.json'), { placements: J('placements.json'), npcs: J('npcs.json').npcs });
+  const P = planTowns(T, J('towns.json'), { placements: J('placements.json'), npcs: J('npcs.json').npcs, kit: JSON.parse(readFileSync(new URL('../data/styles.json', import.meta.url), 'utf8')) });
   const houses = P.houses.filter(h => h.town === town).map(h => houseInput(h, { yards: P.yards, heightAt: (x, z) => T.heightAt(x, z) }));
   return { _doc: `Oathwild ${town} houses as the game hands them to the House Kit (written by tools/snap-town.mjs — do not edit).`, town, houses };
 }

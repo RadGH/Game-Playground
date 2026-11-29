@@ -18,6 +18,9 @@ const map = J('../data/map.json'), regions = J('../data/regions.json'), npcs = J
 // a townsperson's work spot (data/towns.json spots) is where they stand — it wins over npcs.json `at` (written back with --write)
 for (const t of Object.values(towns)) for (const s of t.spots || []) if (npcs.npcs[s.npc]) npcs.npcs[s.npc].at = s.at;
 const T = createTerrain(map);
+const KIT = JSON.parse(readFileSync(here('../../../housekit/data/styles.json'), 'utf8'));
+/** A House Kit building's footprint [wide, deep] in metres (its landmark's cells, or its own `cells`). */
+const kitSize = k => { const c = (k.kind && KIT.landmarks[k.kind]?.cells) || k.cells || [3, 2]; return [c[0] * KIT.cell, c[1] * KIT.cell]; };
 const SCEN = Object.fromEntries(art.scenery.map(s => [s.id, s]));
 
 /** Footprint radius from art.json (real size, planned size, or the placeholder's size). */
@@ -40,20 +43,25 @@ const BUILDINGS = [
   // Larkford (town round 2026-11-25): only the landmarks are placed by hand; js/world/town.js lines every street with
   // houses, yards, lamps and stalls from data/towns.json. The inn fronts the square, the elder's house sits on West
   // Street, the tower on its terrace at the top of the hill, the smithy and the stable at the east way in.
-  { id: 'fiddlers_rest', name: "The Fiddler's Rest", art: 'inn', at: [-285.5, 6.5], face: [-263, 6.5], role: 'inn', nudge: 1 },
-  { id: 'larkford_smithy', name: 'The Smithy', art: 'smithy', at: [-214, -12.5], face: [-214, 0], role: 'smithy', nudge: 1 },
-  { id: 'larkford_stable', name: 'The Stable', art: 'cottage-log', at: [-213, 8.5], face: [-213, -6], role: 'stable', nudge: 1 },
-  { id: 'lark_tower', name: 'Lark Tower', art: 'watchtower', at: [-330, -16], face: [-300, -12], role: 'tower', nudge: 1 },
-  { id: 'maren_house', name: "The Elder's House", art: 'cottage-stone', at: [-313, -21], face: [-313, 0], nudge: 1 },
-  { id: 'larkford_mill', name: 'Larkford Mill', art: 'watermill', at: [-206, -50], face: 'larkford' },
-  { id: 'ada_hut', name: "The Shepherd's Hut", art: 'cottage-thatch', at: off('ada_fold', 14, -14), face: 'ada_fold' },
-  { id: 'knoll_tower', name: 'Watch Knoll Tower', art: 'watchtower', at: P('watchtower'), face: [-8, 62] },
-  // Thornwatch: a log lodge, cabins and a lookout
-  { id: 'thornwatch_lodge', name: 'Thornwatch Lodge', art: 'cottage-log', at: off('thornwatch', 2, -30), face: 'thornwatch', role: 'lodge' },
-  { id: 'tw_cabin_1', name: 'Cabin', art: 'cottage-log', at: off('thornwatch', -28, -12), face: 'thornwatch' },
-  { id: 'tw_cabin_2', name: 'Cabin', art: 'cottage-log', at: off('thornwatch', 30, -14), face: 'thornwatch' },
-  { id: 'tw_store', name: 'Thornwatch Stores', art: 'cottage-stone', at: off('thornwatch', -20, -36), face: 'thornwatch', role: 'shop' },
-  { id: 'tw_lookout', name: 'Thornwatch Lookout', art: 'lookout', at: off('thornwatch', 34, 10), face: 'thornwatch' },
+  // House Kit buildings (2026-11-29, owner: "remove the premade buildings … our procedural buildings will suffice"):
+  // `kit` = what the kit builds (housekit/data/styles.json landmarks / types; layout.js houseRecord fields); drawn and
+  // made solid by the town plan (js/world/town.js), never by an art model. `door` = which front cell the door is in.
+  { id: 'fiddlers_rest', name: "The Fiddler's Rest", kit: { kind: 'inn', door: 2 }, at: [-286.4, 3.5], face: [-263, 6.5], role: 'inn', nudge: 2 },
+  { id: 'larkford_smithy', name: 'The Smithy', kit: { kind: 'smithy' }, at: [-214, -12.5], face: [-214, 0], role: 'smithy', nudge: 2 },
+  { id: 'larkford_stable', name: 'The Stable', kit: { kind: 'stable' }, at: [-213, 8.5], face: [-213, -6], role: 'stable', nudge: 2 },
+  { id: 'lark_tower', name: 'Lark Tower', kit: { kind: 'tower' }, at: [-330, -16], face: [-300, -12], role: 'tower', nudge: 2 },
+  // the chapel behind the shrine yard, its gable and rose window to the east lane (the cracked shrine bell lies by it)
+  { id: 'larkford_chapel', name: 'Brightwater Chapel', kit: { kind: 'chapel' }, at: [-260, -34.5], face: [-240, -34.5], role: 'chapel', nudge: 2 },
+  { id: 'maren_house', name: "The Elder's House", kit: { cells: [3, 2], storeys: 2, style: 'stone', roofKind: 'slate', door: 1, chimney: true }, at: [-313, -21], face: [-313, 0], nudge: 2 },
+  { id: 'larkford_mill', name: 'Larkford Mill', kit: { kind: 'mill', wheelSide: 'left' }, at: [-202, -50], face: [-202, -30], nudge: 3 },   // its long side along the brook, the wheel on the bank
+  { id: 'ada_hut', name: "The Shepherd's Hut", kit: { type: 'cottage', cells: [2, 2], style: 'timber', roofKind: 'thatch', door: 0 }, at: off('ada_fold', 14, -14), face: 'ada_fold' },
+  { id: 'knoll_tower', name: 'Watch Knoll Tower', kit: { kind: 'tower' }, at: P('watchtower'), face: [-8, 62] },
+  // Thornwatch: a stone-footed lodge, cabins, the stores and a lookout tower (its culture: data/towns.json)
+  { id: 'thornwatch_lodge', name: 'Thornwatch Lodge', kit: { type: 'longhouse', cells: [3, 2], style: 'stonetimber', door: 1 }, at: off('thornwatch', 2, -30), face: 'thornwatch', role: 'lodge' },
+  { id: 'tw_cabin_1', name: 'Cabin', kit: { type: 'cottage', cells: [2, 2], style: 'wood', door: 0 }, at: off('thornwatch', -28, -12), face: 'thornwatch' },
+  { id: 'tw_cabin_2', name: 'Cabin', kit: { type: 'cottage', cells: [2, 2], style: 'wood', door: 1 }, at: off('thornwatch', 30, -14), face: 'thornwatch' },
+  { id: 'tw_store', name: 'Thornwatch Stores', kit: { cells: [3, 2], storeys: 2, style: 'stone', trade: 'bowyer', door: 1 }, at: off('thornwatch', -20, -36), face: 'thornwatch', role: 'shop' },
+  { id: 'tw_lookout', name: 'Thornwatch Lookout', kit: { kind: 'tower', style: 'wood', roofKind: 'shingles' }, at: off('thornwatch', 34, 10), face: 'thornwatch' },
   // camps and set pieces
   { id: 'goblin_hut_1', name: 'Goblin Hut', art: 'goblin-hut', at: off('goblin_warren', -12, -10), face: 'goblin_warren' },
   { id: 'goblin_hut_2', name: 'Goblin Hut', art: 'goblin-hut', at: off('goblin_warren', 12, -12), face: 'goblin_warren' },
@@ -67,8 +75,9 @@ const BUILDINGS = [
 // [art, at, face?] — clutter and set dressing
 const PROPS = [
   // Larkford's lamps, stalls, fountain, barrels and yards come from the town plan (data/towns.json); by hand only:
-  ['wanted-board', [-235.2, -8.4], [-235.2, 0]], ['anvil', [-219.6, -9.2]], ['trough', [-218.4, 10]], ['haystack', [-207, 13]],
-  ['woodpile', [-208.4, -11.5]], ['signpost', [-206.5, -7.6]], ['banner-village', [-203.5, 2.6]], ['banner-village', [-203.5, -8.8]],
+  // (the smith works at an anvil in front of the smithy's open bay; the trough and woodpile stand clear of the kit walls)
+  ['wanted-board', [-235.2, -8.4], [-235.2, 0]], ['anvil', [-211.2, -7.9]], ['trough', [-219.6, 9.6]], ['haystack', [-206.6, 13.4]],
+  ['woodpile', [-207.4, -12.8]], ['signpost', [-206.5, -7.6]], ['banner-village', [-203.5, 2.6]], ['banner-village', [-203.5, -8.8]],
   ['pumpkins', [-304, 62]], ['haystack', [-330, 70]], ['scarecrow-post', [-335, 40]], ['scarecrow-post', [-345, -36]], ['wheelbarrow', [-320, -64]],
   ['sacks', [-214, -40]], ['barrel', [-210, -36]], ['rowboat', [-194, 16]], ['fish-rack', [-200, 20]],
   ['fence-rail', [-150, -96]], ['fence-rail', [-150, -120]], ['fence-rail', [-128, -124]], ['fence-rail', [-128, -92]], ['haystack', [-142, -126]], ['trough', [-134, -96]],
@@ -227,10 +236,38 @@ function facingTo(at, face) {
   return Math.round(Math.atan2(-dx, -dz) * 100) / 100;
 }
 
+/**
+ * A House Kit building is a box, not a circle: every point of its footprint (every metre) must be on dry walkable
+ * ground, 1.5 m clear of every road's edge and clear of everything placed so far; the spiral nudges it until it is.
+ */
+function boxOk(at, face, [W, D]) {
+  const f = facingTo(at, face), c = Math.cos(f), s = Math.sin(f);
+  for (let i = 0; i <= Math.ceil(W); i++) for (let k = 0; k <= Math.ceil(D); k++) {
+    const lx = -W / 2 + W * i / Math.ceil(W), lz = -D / 2 + D * k / Math.ceil(D), x = at[0] + lx * c + lz * s, z = at[1] - lx * s + lz * c;
+    if (!T.inPlay(x, z) || !T.walkable(x, z)) return false;
+    const w = T.waterAt(x, z); if (w && w.depth > -0.05) return false;
+    const rd = T.roadAt(x, z, 20); if (rd && rd.d < rd.half + 1.5) return false;
+    if (!deckClear(x, z, 0)) return false;
+    if (!taken.every(([tx, tz, tr]) => Math.hypot(x - tx, z - tz) >= tr + 0.4)) return false;
+  }
+  return true;
+}
+function settleBox(label, at, face, size, nudge) {
+  const done = p => { const f = facingTo(p, face), c = Math.cos(f), s = Math.sin(f); for (const [lx, lz] of [[0, 0], [-size[0] / 3, 0], [size[0] / 3, 0]]) taken.push([p[0] + lx * c + lz * s, p[1] - lx * s + lz * c, Math.min(...size) / 2]); return [round(p[0]), round(p[1])]; };
+  if (boxOk(at, face, size)) return done(at);
+  for (let d = 0.5; d <= nudge; d += 0.5) for (let a = 0; a < 24; a++) {
+    const p = [at[0] + Math.cos(a / 24 * 6.283) * d, at[1] + Math.sin(a / 24 * 6.283) * d];
+    if (boxOk(p, face, size)) { moved.push(`${label} moved ${d} m`); return done(p); }
+  }
+  moved.push(`!! ${label}: no good spot within ${nudge} m of ${at}`);
+  return done(at);
+}
 const buildings = BUILDINGS.map(b => {
-  const r = radiusOf(b.art, 4);
-  const at = settle(b.id, b.at, r, { building: true }, b.nudge ?? 26);
-  return { id: b.id, name: b.name, art: b.art, role: b.role || 'house', at, y: Math.round(T.heightAt(...at) * 100) / 100, facing: facingTo(at, b.face), footprint: Math.round(r * 2 * 10) / 10, region: T.regionAt(...at) };
+  const size = b.kit ? kitSize(b.kit) : null;
+  const r = size ? Math.max(...size) / 2 : radiusOf(b.art, 4);
+  const at = size ? settleBox(b.id, b.at, b.face, size, b.nudge ?? 12) : settle(b.id, b.at, r, { building: true }, b.nudge ?? 26);
+  const look = b.kit ? { kit: b.kit, size } : { art: b.art };
+  return { id: b.id, name: b.name, ...look, role: b.role || 'house', at, y: Math.round(T.heightAt(...at) * 100) / 100, facing: facingTo(at, b.face), footprint: Math.round((size ? Math.hypot(...size) : r * 2) * 10) / 10, region: T.regionAt(...at) };
 });
 const objects = OBJECTS.map(o => {
   const at = settle(o.id, o.at, radiusOf(o.art, 0.8), {}, 14);
@@ -259,7 +296,9 @@ for (const r of T.roads) {
     const a = r.pts[q - 1], b = r.pts[q], L = Math.hypot(b.x - a.x, b.z - a.z) || 1, tx = (b.x - a.x) / L, tz = (b.z - a.z) / L;
     const off = r.width / 2 + 4.5, x = a.x - tz * off * side, z = a.z + tx * off * side;
     side = -side;
-    if (!farFrom(x, z)) { wayWhy.near++; continue; } if (!T.bridges.every(br => Math.hypot(x - br.at[0], z - br.at[1]) > 30)) { wayWhy.bridge++; continue; }
+    if (!farFrom(x, z)) { wayWhy.near++; continue; }
+    // never inside a farm field (owner #179: "a tent inside the farm isn't right") — nor at its fence
+    if ([[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]].some(([dx, dz]) => T.fieldAt(x + dx, z + dz))) { wayWhy.field = (wayWhy.field || 0) + 1; continue; } if (!T.bridges.every(br => Math.hypot(x - br.at[0], z - br.at[1]) > 30)) { wayWhy.bridge++; continue; }
     const scene = WAYSIDE[Math.floor(wayRng() * WAYSIDE.length)], face = [a.x, a.z];
     const yaw = Math.atan2(tx, tz);
     for (const [art, dx, dz] of scene) {
@@ -390,8 +429,8 @@ if (process.argv.includes('--write')) {
   writeFileSync(here('../data/placements.json'), compact(out) + '\n');
   void lines;
   console.log('wrote data/placements.json');
-  writeFileSync(here('../data/regions.json'), JSON.stringify(regions, null, 1) + '\n');
-  console.log('wrote data/regions.json (camp groups)');
+  // (only when the camp groups changed: the file is hand-edited too, and a rewrite would only reformat it)
+  if (JSON.stringify(J('../data/regions.json')) !== JSON.stringify(regions)) { writeFileSync(here('../data/regions.json'), JSON.stringify(regions, null, 1) + '\n'); console.log('wrote data/regions.json (camp groups)'); }
   // keep npcs.json in step with the work spots (text edit of each person's "at", so the file keeps its layout)
   let txt = readFileSync(here('../data/npcs.json'), 'utf8'), synced = 0;
   for (const t of Object.values(towns)) for (const sp of t.spots || []) {

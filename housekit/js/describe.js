@@ -13,7 +13,8 @@
 //   describeFence(f, styles, ctx) / describeProp(p, styles, ctx) / describeTerraceWall(w, styles)  → parts in WORLD frame
 //
 // A house record: { at:[x,z], w, d, facing, cells:[wc,dc], storeys, floorY, baseY, style, roof, plaster, door:{cell,
-// at}, shop, jetty, chimney, seed } + optional { trade, kind (inn|tower|smithy|chapel), ridge, pitch }.
+// at}, shop, jetty, chimney, seed } + optional { trade, kind (a landmark: inn|tower|smithy|chapel|stable|shed|haystore),
+// type (a one-storey house type: cottage|longhouse|workshop), culture, roofKind, ridge, pitch }.
 
 export const VERSION = 1;
 const CORNER_LIP = 0.01, CORNER_INSET = 0.03;   // m: front / back runs reach past a corner, side runs stop short of it (no two faces in one plane: report #156)
@@ -31,29 +32,39 @@ export function pickWeighted(map, r) {
   return e[e.length - 1]?.[0];
 }
 
+/**
+ * The building's form: a one-storey type (styles.json `types`) under a landmark (`landmarks`): ridge, pitch, door piece,
+ * open bay, bay rail, what stands in the bay… A plain house has an empty form.
+ */
+export function houseForm(h, S) {
+  const typ = h.type ? S.types?.[h.type] : null, land = h.kind ? S.landmarks[h.kind] : null;
+  return { ...(typ || {}), ...(land || {}) };
+}
+
 /** Everything rolled for one house (deterministic from the record + styles + quality). */
 export function houseLook(h, S, { quality = 'medium', force = null } = {}) {
-  const land = h.kind ? S.landmarks[h.kind] : null;
-  const styleId = land?.style || h.style || 'timber';
+  const land = h.kind ? S.landmarks[h.kind] : null, typ = h.type ? S.types?.[h.type] : null;
+  // a landmark's style and roof are defaults: the record's own win (a wooden watch tower, a thatched smithy)
+  const styleId = h.style || land?.style || 'timber';
   const st = S.styles[styleId] || S.styles.timber;
   const Q = S.quality[quality] || S.quality.medium;
   // a culture (a village's palette: data/styles.json cultures) may pick the roof, recolour walls and shutters and make
   // decorations commoner or rarer; a house with no culture is exactly the style's own roll (Oathwild's towns)
   const cul = h.culture ? S.cultures?.[h.culture] : null;
   const wrap = (list, i) => list[((i ?? 0) % list.length + list.length) % list.length];
-  const roofId = land?.roof || h.roofKind || (cul?.roofs?.[styleId] ? pickWeighted(cul.roofs[styleId], rngFor(h.seed, 'roof')) : wrap(st.roofs, h.roof));
+  const roofId = h.roofKind || land?.roof || (cul?.roofs?.[styleId] ? pickWeighted(cul.roofs[styleId], rngFor(h.seed, 'roof')) : wrap(st.roofs, h.roof));
   const pickC = (list, key) => list[Math.floor(rngFor(h.seed, key)() * list.length)];
   const plaster = wrap(cul?.plasters?.[styleId] || st.plasters, h.plaster);
   const tradeIds = Object.keys(S.trades).filter(k => !k.startsWith('_'));
   const trade = h.shop || land?.trade ? (h.trade || land?.trade || tradeIds[Math.floor(rngFor(h.seed, 'trade')() * tradeIds.length)]) : null;
   const deco = {};
-  for (const [k, odds] of Object.entries(st.deco)) deco[k] = rngFor(h.seed, 'deco:' + k)() < Math.min(1, odds * (cul?.deco?.[k] ?? 1)) * Q.deco;
+  for (const [k, odds] of Object.entries(st.deco)) deco[k] = rngFor(h.seed, 'deco:' + k)() < Math.min(1, odds * (cul?.deco?.[k] ?? 1) * (typ?.deco?.[k] ?? 1)) * Q.deco;
   if (land?.balcony) deco.balcony = true;
   if (force) for (const [k, v] of Object.entries(force)) if (k in deco) deco[k] = !!v;      // the page's decoration switches
   return {
     style: styleId, family: st.family, roof: roofId, plaster, quality,
     shutter: pickC(cul?.shutters || st.shutters, 'shutter'), door: pickC(st.doorTints, 'door'), frame: st.frameTint,
-    trade, kind: h.kind || null, culture: cul ? h.culture : null, deco,
+    trade, kind: h.kind || null, type: typ ? h.type : null, culture: cul ? h.culture : null, deco,
   };
 }
 
@@ -66,6 +77,7 @@ export function describeHouse(h, S, ctx = {}) {
   const C = S.cell, quality = ctx.quality || 'medium', Q = S.quality[quality] || S.quality.medium;
   const L = houseLook(h, S, { quality, force: ctx.force });
   const st = S.styles[L.style], fam = S.families[L.family], roofK = S.roofs[L.roof], land = h.kind ? S.landmarks[h.kind] : null;
+  const form = houseForm(h, S);                               // type + landmark: ridge, pitch, door piece, open bay…
   // a style may build its upper storeys in another style (stone ground floor, half-timbered above)
   const stU = st.upper ? S.styles[st.upper] : st, famU = S.families[stU.family];
   const stTop = h.storeys > 1 ? stU : st;
@@ -80,7 +92,8 @@ export function describeHouse(h, S, ctx = {}) {
   const jd = h.jetty && storeys > 1 ? S.jetty.depth : 0;
   const floorY = h.floorY, top = floorY + storeys * C;
   const DS = S.decoSizes;
-  const openFront = land?.openFront || 0;                     // smithy: this many front cells are open (posts, no wall)
+  const openFront = Math.min(wc, form.openFront || 0);        // smithy, stable, workshop: this many front cells are an open bay
+  const doorPiece = form.doorPiece === 'wide' ? (fam.wideDoor || 'wall-doorway-round') : form.doorPiece;
   const porch = !land && L.deco.porch && wc >= 2 && storeys >= 2 && !h.shop ? h.door.cell : -1;   // recessed porch at the door
   const pd = DS.porch.depth;
 
@@ -116,12 +129,12 @@ export function describeHouse(h, S, ctx = {}) {
       const front = sd.key === 'front';
       let id;
       if (front && k === 0 && i < openFront) continue;       // open forge front
-      if (front && k === 0 && i === h.door.cell) id = land?.doorPiece || fam.door;
+      if (front && k === 0 && i === h.door.cell) id = doorPiece || fam.door;
       else if (front && k >= 1 && L.deco.balcony && i === balconyCell(h, wc)) id = fk.door;
       else if (!front && rnd() < plainOdds) id = fk.plain;
       else if (!front) id = fk.small;
       else id = pick(k === 0 ? fam.ground : fk.upper);
-      if (land && h.kind === 'tower' && id !== fam.door) id = k === 0 ? fam.plain : (i % 2 ? fam.plain : 'wall-window-small');
+      if (land && h.kind === 'tower' && id !== fam.door) id = k === 0 ? fam.plain : (i % 2 ? fam.plain : fk.small);
       let e = sd.edge(i, k);
       if (front && k === 0 && i === porch) e = [e[0], e[1] + pd];       // the porch: the door wall set back
       // corners (owner report #156, 2026-11-27: z-fighting up a plaster house's corner): every run was drawn full length,
@@ -140,7 +153,7 @@ export function describeHouse(h, S, ctx = {}) {
         }
       }
       const g = wallPiece(id, e, sd.n, y, front ? 'front wall' : 'wall', { ...(trim || {}), ...(cellsK !== wallCells ? { cells: cellsK } : {}) });
-      if (id === land?.doorPiece && land.doorFill) { const [hz, y0, y1] = land.doorFill; add({ s: 'box', m: 'door', t: L.door, w: r3(hz * 2 * C + 0.1), h: r3((y1 - y0) * C), d: 0.08, p: [r3(e[0]), r3(y + (y0 + y1) / 2 * C), r3(e[1] + 0.12)] }, 'double door'); }
+      if (doorPiece && id === doorPiece && form.doorFill) { const [hz, y0, y1] = form.doorFill; add({ s: 'box', m: 'door', t: L.door, w: r3(hz * 2 * C + 0.1), h: r3((y1 - y0) * C), d: 0.08, p: [r3(e[0]), r3(y + (y0 + y1) / 2 * C), r3(e[1] + 0.12)] }, 'double door'); }
       if (g && (front || sd.key === 'left' || sd.key === 'right')) windowsAt.push({ e, n: sd.n, y, k, side: sd.key, i, half: g[0] * C, id, g });
       if (!front && !g && k === 0 && (sd.key === 'left' || sd.key === 'right')) blankSide.push({ e, n: sd.n, i, side: sd.key });
     }
@@ -164,7 +177,14 @@ export function describeHouse(h, S, ctx = {}) {
     add({ s: 'box', m: 'timber', t: st.frameTint, w: r3(C * openFront), h: 0.32, d: 0.34, p: [r3((x1 - W / 2) / 2), r3(floorY + C - 0.16), r3(-D / 2 + 0.15)] }, 'beam');
     add({ s: 'box', m: 'cobbles', t: '#b0a898', w: r3(C * openFront - 0.2), h: 0.1, d: r3(D - 0.3), p: [r3((x1 - W / 2) / 2), r3(floorY + 0.05), 0] }, 'floor');
     // the back + inner walls of the open bay are already the house's own walls; a plain wall closes it off inside
-    add({ s: 'box', m: st.wall, t: L.plaster, w: 0.2, h: C, d: r3(D - 0.3), p: [r3(x1), r3(floorY + C / 2), 0] }, 'wall');
+    // (not when the whole front is open: the right side wall is that wall)
+    if (openFront < wc) add({ s: 'box', m: st.wall, t: L.plaster, w: 0.2, h: C, d: r3(D - 0.3), p: [r3(x1), r3(floorY + C / 2), 0] }, 'wall');
+    // a bay rail: a waist-high counter (stone) or rail (wood) between the posts, so the bay is a stall you look into and
+    // the house's one collider is honest (no invisible wall across an open front)
+    if (form.bayRail) bayRail(form.bayRail, -W / 2 + 0.3, x1 - 0.3, -D / 2 + 0.15, floorY, st, add, S);
+    const bay = { x0: -W / 2 + 0.25, x1: x1 - 0.25, z0: -D / 2 + 0.45, z1: D / 2 - 0.3, y: floorY + 0.1 };
+    if (form.hay) bayHay(bay, add, h.seed);
+    if (form.bench) bayBench(bay, add, S, h.seed);
   }
   // the porch: two posts on the front line, a deck, side panels and a ceiling (all inside the house's footprint)
   if (porch >= 0) {
@@ -204,8 +224,8 @@ export function describeHouse(h, S, ctx = {}) {
 
   // -------------------------------------------------------------- the roof
   const roofRect = { x0: -W / 2, x1: W / 2, z0: -D / 2 - jd, z1: D / 2 };
-  const ridgeKind = land?.ridge || h.ridge || (L.deco.hipRoof ? 'hip' : 'long');
-  const pitch = land?.pitch || h.pitch || (roofK.pitch[0] + (roofK.pitch[1] - roofK.pitch[0]) * ((h.seed % 7) / 6));
+  const ridgeKind = form.ridge || h.ridge || (L.deco.hipRoof ? 'hip' : 'long');
+  const pitch = form.pitch || h.pitch || (roofK.pitch[0] + (roofK.pitch[1] - roofK.pitch[0]) * ((h.seed % 7) / 6));
   const roof = ridgeKind === 'pyramid' ? pyramidRoof(roofRect, top, roofK, st, L, add, land)
     : ridgeKind === 'hip' ? hipRoof(roofRect, top, roofK, stTop, L, add, { pitch: pitch * (S.hip?.pitch ?? 1) })
     : gableRoof(roofRect, top, roofK, stTop, L, add, { front: ridgeKind === 'front' || (ridgeKind === 'long' && W < D), pitch });
@@ -236,7 +256,8 @@ export function describeHouse(h, S, ctx = {}) {
   const [doorLX] = sides[0].edge(h.door.cell, 0);
   const streetY = ctx.streetY ?? floorY - 0.12;
   const climb = floorY - streetY;
-  if (climb > 0.28) {
+  if (h.door.cell < openFront) { /* the door cell is part of the open bay (a hay store): no door step */ }
+  else if (climb > 0.28) {
     const n = Math.min(6, Math.ceil(climb / 0.2));
     for (let i = 0; i < n; i++) add({ s: 'box', m: 'stone', t: '#a8a094', w: 1.5, h: r3(climb * (n - i) / n), d: 0.34, p: [r3(doorLX), r3(streetY + climb * (n - i) / n / 2 - 0.05), r3(-D / 2 - 0.17 - 0.34 * i)] }, 'step');
   } else add({ s: 'box', m: 'stone', t: '#b0a89c', w: 1.5, h: 0.16, d: 0.38, p: [r3(doorLX), r3(floorY - 0.06), r3(-D / 2 - 0.19)] }, 'door step');
@@ -250,7 +271,7 @@ export function describeHouse(h, S, ctx = {}) {
   }
   if (h.shop && !land) add({ s: 'kit', kit: 'town', id: 'overhang', p: [r3(doorLX), r3(floorY), r3(-D / 2 + C / 2)], r: [0, Math.PI / 2, 0], sc: [C, C, r3(C * 0.985)], cells: { '9,3': ['timber', st.frameTint], '11,3': ['planks', '#d8bc9c'], '*': ['timber', st.frameTint] } }, 'shop awning');   // ends clear of the wall joints (#156)
   else if (L.deco.canopy && porch < 0 && !openFront) canopy(doorLX, doorZ, floorY, roofK, st, add, DS.canopy);
-  const lanterns = land?.lanterns || (L.deco.doorLantern ? 1 : 0);
+  const lanterns = form.lanterns || (L.deco.doorLantern ? 1 : 0);
   for (let i = 0; i < lanterns; i++) {
     const sx = lanterns === 2 ? (i ? 1 : -1) : (h.seed % 2 ? 1 : -1);
     wallLantern(doorLX + sx * DS.lantern.side, floorY + DS.lantern.y, doorZ, add, DS.lantern);
@@ -378,11 +399,73 @@ export function describeHouse(h, S, ctx = {}) {
     add({ s: 'cyl', m: 'iron', t: '#d8b060', rt: 0.12, rb: 0.32, h: 0.5, n: 8, p: [r3(bx), r3(y + 0.65), r3(bz)] }, 'bell');
     add({ s: 'cone', m: roofK.look, t: '#ffffff', rb: 0.85, h: 0.9, n: 4, p: [r3(bx), r3(y + 1.4), r3(bz)], r: [0, Math.PI / 4, 0] }, 'bell cote roof');
   }
+  if (land?.wheel) waterWheel(land.wheel, h.wheelSide || land.wheel.side, W, D, floorY, h.baseY ?? floorY - 0.37, st, add);
   if (land?.roseWindow) {
     add({ s: 'cyl', m: 'stone', t: '#c8c0b2', rt: 0.75, rb: 0.75, h: 0.12, n: 12, p: [0, r3(top + 1.1), r3(-D / 2 - 0.06)], r: [Math.PI / 2, 0, 0] }, 'rose window');
     add({ s: 'cyl', m: 'glass', t: '#d8c8ff', rt: 0.6, rb: 0.6, h: 0.14, n: 12, p: [0, r3(top + 1.1), r3(-D / 2 - 0.07)], r: [Math.PI / 2, 0, 0] }, 'rose window');
   }
   return { parts, look: L, smoke, w: W, d: D };
+}
+
+/** A waist-high rail across an open bay (styles.json bayRails): 'stone' = a counter wall with a plank top, 'wood' = rails on short posts. */
+function bayRail(kind, x0, x1, z, floorY, st, add, S) {
+  const R = S.bayRails?.[kind], w = r3(x1 - x0), cx = r3((x0 + x1) / 2);
+  if (!R || w <= 0.2) return;
+  if (kind === 'stone') {
+    add({ s: 'box', m: 'stone', t: '#c4bcb0', w, h: R.h, d: R.d, p: [cx, r3(floorY + R.h / 2), r3(z + 0.05)] }, 'bay counter');
+    add({ s: 'box', m: 'planks', t: '#c8a888', w: r3(w + 0.06), h: R.cap, d: r3(R.d + 0.12), p: [cx, r3(floorY + R.h + R.cap / 2), r3(z + 0.05)] }, 'bay counter top');
+    return;
+  }
+  const n = Math.max(1, Math.round(w / R.every));
+  for (let i = 1; i < n; i++) add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.16, h: R.h, d: 0.16, p: [r3(x0 + w * i / n), r3(floorY + R.h / 2), r3(z)] }, 'bay rail post');
+  for (const y of R.rails) add({ s: 'box', m: 'timber', t: st.frameTint, w, h: 0.1, d: 0.1, p: [cx, r3(floorY + y), r3(z - 0.02)] }, 'bay rail');
+}
+/**
+ * A water wheel on a side wall (a mill): axle out of the wall, two rims of short planks, paddles between them, and a
+ * stone race (channel) with water under it. Its footprint outside the wall is in houseBoxes (layout.js).
+ */
+export function wheelBox(wh, side, W, D) {
+  if (side !== 'left' && side !== 'right') return null;
+  const sx = side === 'right' ? 1 : -1, gap = 0.25;
+  return { x0: sx > 0 ? W / 2 : -W / 2 - gap - wh.race, x1: sx > 0 ? W / 2 + gap + wh.race : -W / 2, z0: -wh.r - 0.4, z1: wh.r + 0.4 };
+}
+function waterWheel(wh, side, W, D, floorY, baseY, st, add) {
+  if (side !== 'left' && side !== 'right') return;
+  // the wheel dips into its race at the foot of the wall (on a river bank: at the bottom of the plinth)
+  const sx = side === 'right' ? 1 : -1, cx = sx * (W / 2 + 0.25 + wh.race / 2), cy = baseY + wh.r - 0.15, R = wh.r;
+  const rimN = 16, seg = 2 * Math.PI * R / rimN + 0.05;
+  for (const ox of [-wh.w / 2, wh.w / 2]) for (let i = 0; i < rimN; i++) {
+    const a = (i + 0.5) / rimN * Math.PI * 2;
+    add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.12, h: 0.18, d: r3(seg), p: [r3(cx + ox), r3(cy + Math.sin(a) * R), r3(Math.cos(a) * R)], r: [r3(-a), 0, 0] }, 'wheel rim');
+  }
+  for (let i = 0; i < wh.paddles; i++) {
+    const a = i / wh.paddles * Math.PI * 2, rr = R - 0.35;
+    add({ s: 'box', m: 'planks', t: '#d8bc9c', w: r3(wh.w - 0.1), h: 0.62, d: 0.06, p: [r3(cx), r3(cy + Math.sin(a) * rr), r3(Math.cos(a) * rr)], r: [r3(-a), 0, 0] }, 'wheel paddle');
+    add({ s: 'box', m: 'timber', t: st.frameTint, w: 0.1, h: 0.1, d: r3(R - 0.2), p: [r3(cx), r3(cy + Math.sin(a) * (R - 0.2) / 2), r3(Math.cos(a) * (R - 0.2) / 2)], r: [r3(-a), 0, 0] }, 'wheel spoke');
+  }
+  add({ s: 'cyl', m: 'iron', t: '#9a9ea2', rt: 0.16, rb: 0.16, h: r3(wh.race + 0.5), n: 8, p: [r3(sx * (W / 2 + (wh.race + 0.5) / 2)), r3(cy), 0], r: [0, 0, Math.PI / 2] }, 'wheel axle');
+  // the race: two low stone walls and the water between them, under the wheel
+  const L = 2 * R + 0.8, rx = cx, wy = baseY - 0.1;
+  for (const o of [-1, 1]) add({ s: 'box', m: 'stone', t: '#b8b0a4', w: 0.3, h: 0.7, d: r3(L), p: [r3(rx + o * (wh.race / 2 + 0.15)), r3(wy), 0] }, 'mill race');
+  add({ s: 'box', m: 'water', t: '#7aa0c0', w: r3(wh.race), h: 0.06, d: r3(L - 0.02), p: [r3(rx), r3(wy + 0.12), 0] }, 'mill race water');
+}
+
+/** Hay in a bay: stacked bales against the back wall and a manger along it. */
+function bayHay(b, add, seed) {
+  const W = b.x1 - b.x0, n = Math.max(1, Math.floor(W / 1.3)), bw = 1.1, bh = 0.5, bd = 0.6;
+  for (let i = 0; i < n; i++) {
+    const x = b.x0 + (i + 0.5) * W / n, tall = 2 + ((seed >> i) & 1);
+    for (let k = 0; k < tall; k++) add({ s: 'box', m: 'thatch', t: k % 2 ? '#f0dca0' : '#e8d090', w: bw, h: bh, d: bd, p: [r3(x + (k % 2 ? 0.08 : -0.05)), r3(b.y + bh / 2 + k * bh), r3(b.z1 - bd / 2 - 0.05 - (k % 2) * 0.04)] }, 'hay bale');
+  }
+  add({ s: 'box', m: 'planks', t: '#c8a888', w: r3(Math.min(W - 0.2, 2.4)), h: 0.5, d: 0.5, p: [r3(b.x0 + W / 2), r3(b.y + 0.25), r3(b.z1 - bd - 0.4)] }, 'manger');
+  add({ s: 'box', m: 'thatch', t: '#e8d090', w: r3(Math.min(W - 0.4, 2.2)), h: 0.12, d: 0.4, p: [r3(b.x0 + W / 2), r3(b.y + 0.52), r3(b.z1 - bd - 0.4)] }, 'manger hay');
+}
+/** A workbench, a crate and a barrel in a bay (a workshop, a farm shed). */
+function bayBench(b, add, S, seed) {
+  const W = b.x1 - b.x0, kit = (k, x, z, yaw = 0) => { const pp = S.props[k]; add({ s: 'kit', kit: pp[0], id: pp[1], p: [r3(x), r3(b.y), r3(z)], r: [0, r3(yaw), 0], sc: [pp[2], pp[2], pp[2]], cells: S.kitCells[pp[0]] }, k); };
+  kit('workbench', b.x0 + W / 2, b.z1 - 0.6, Math.PI);
+  kit(seed % 2 ? 'barrel' : 'crate', b.x0 + 0.5, b.z1 - 0.55);
+  if (W > 2.2) kit('crate', b.x1 - 0.5, b.z1 - 0.55, 0.3);
 }
 
 /** A style's wall pieces: palette square → [look, tint] for this house's colours (L = houseLook, or the style's first picks). */
@@ -700,6 +783,16 @@ export function describeProp(p, S, ctx = {}) {
 // Props the kit makes from its own shapes (local frame: x along the prop's front, y up from the ground, −z its front)
 const P_ = (o, tag) => ({ ...o, tag });
 const PROPS = {
+  /** A field gate standing open: two stout posts 3 m apart and a five-bar gate swung back against the fence (local x
+   *  runs along the fence, the opening is centred on the prop). */
+  farmgate(out) {
+    for (const sx of [-1, 1]) out.push(P_({ s: 'box', m: 'timber', t: '#d8c0a4', w: 0.24, h: 1.5, d: 0.24, p: [sx * 1.6, 0.75, 0] }, 'gate post'));
+    for (const sx of [-1, 1]) out.push(P_({ s: 'box', m: 'timber', t: '#c8ac90', w: 0.3, h: 0.1, d: 0.3, p: [sx * 1.6, 1.53, 0] }, 'gate post cap'));
+    const L = 2.9, hx = -1.48;
+    for (let i = 0; i < 5; i++) out.push(P_({ s: 'box', m: 'timber', t: '#ecd8bc', w: 0.06, h: 0.09, d: L, p: [hx - 0.08, 0.25 + i * 0.22, -L / 2 - 0.15] }, 'gate bar'));
+    for (const z of [-0.2, -L / 2 - 0.15, -L]) out.push(P_({ s: 'box', m: 'timber', t: '#e0c8ac', w: 0.07, h: 1.15, d: 0.1, p: [hx - 0.08, 0.7, z] }, 'gate stile'));
+    out.push(P_({ s: 'box', m: 'timber', t: '#e0c8ac', w: 0.06, h: 0.09, d: 1.75, p: [hx - 0.08, 0.7, -L / 2 - 0.15], r: [0.72, 0, 0] }, 'gate brace'));
+  },
   well(out) {
     out.push(P_({ s: 'cyl', m: 'fieldstone', t: '#d8d0c4', rt: 0.95, rb: 1.0, h: 0.85, n: 12, p: [0, 0.4, 0] }, 'well'));
     out.push(P_({ s: 'cyl', m: 'stone', t: '#b8b0a4', rt: 1.04, rb: 1.04, h: 0.12, n: 12, p: [0, 0.88, 0] }, 'well'));
@@ -917,6 +1010,23 @@ export function bridgeGroundClear({ a, b, width, y = 0, ya = y, yb = ya }, { mar
   return { a, b, width, drop, margin, limit, lower };
 }
 
+/**
+ * Make a house record agree with its form: a one-storey type is one storey (and has no jetty); a door never sits in an
+ * open bay (it moves to the first closed cell and its street spot moves with it). Returns a new record; a game's own
+ * planner calls this after picking `type` / `kind` (Oathwild's js/world/town.js does).
+ */
+export function fitForm(h, S) {
+  const typ = h.type ? S.types?.[h.type] : null, F = houseForm(h, S), out = { ...h };
+  if (typ?.storeys && !h.kind) { out.storeys = typ.storeys; if (out.storeys < 2) out.jetty = false; }
+  const wc = h.cells[0], bay = Math.min(wc, F.openFront || 0);
+  if (bay && bay < wc && h.door && h.door.cell < bay) {
+    const C = S.cell, W = h.w ?? wc * C, D = h.d ?? h.cells[1] * C, cell = bay, c = Math.cos(h.facing), s = Math.sin(h.facing);
+    const lx = -W / 2 + C * (cell + 0.5), lz = -D / 2 - 1.1;
+    out.door = { ...h.door, cell, at: [r3(h.at[0] + lx * c + lz * s), r3(h.at[1] - lx * s + lz * c)] };
+  }
+  return out;
+}
+
 /** A house record from the page's knobs (the same fields the town planner fills in). */
 export function houseFromKnobs(k, S) {
   const C = S.cell, land = k.kind ? S.landmarks[k.kind] : null;
@@ -928,17 +1038,17 @@ export function houseFromKnobs(k, S) {
   let lo = Infinity, hi = -Infinity;
   for (const [lx, lz] of [[-W / 2, -D / 2], [W / 2, -D / 2], [-W / 2, D / 2], [W / 2, D / 2]]) { const c = Math.cos(facing), s = Math.sin(facing); const y = groundAt(at[0] + lx * c + lz * s, at[1] - lx * s + lz * c); lo = Math.min(lo, y); hi = Math.max(hi, y); }
   const dl = [-W / 2 + C * (doorCell + 0.5), -D / 2 - 1.1], c = Math.cos(facing), s = Math.sin(facing);
-  return {
+  return fitForm({
     id: k.id || 'page', at, w: W, d: D, facing, cells: [wc, dc], storeys, floorY: r3(hi + 0.12), baseY: r3(lo - 0.25),
-    style: land ? land.style : k.style, roof: k.roof ?? 0, roofKind: k.roofKind || undefined, plaster: k.plaster ?? 0,
+    style: land ? (k.style && k.ownStyle ? k.style : land.style) : k.style, roof: k.roof ?? 0, roofKind: k.roofKind || undefined, plaster: k.plaster ?? 0,
     door: { cell: doorCell, at: [r3(at[0] + dl[0] * c + dl[1] * s), r3(at[1] - dl[0] * s + dl[1] * c)] },
     shop: !!k.shop || !!k.trade, trade: k.trade || undefined, jetty: !!k.jetty, chimney: k.chimney !== false, seed: k.seed >>> 0,
-    kind: k.kind || undefined, culture: k.culture || undefined, _ground: groundAt,
-  };
+    kind: k.kind || undefined, type: (!k.kind && k.type) || undefined, culture: k.culture || undefined, _ground: groundAt,
+  }, S);
 }
 /** The page's knobs that reproduce a plan house exactly (the same-house test round-trips every Larkford house). */
 export function knobsFromHouse(h) {
-  return { wc: h.cells[0], dc: h.cells[1], storeys: h.storeys, style: h.style, roof: h.roof, plaster: h.plaster, doorCell: h.door.cell, shop: h.shop, trade: h.trade, jetty: h.jetty, chimney: h.chimney, seed: h.seed, kind: h.kind, at: h.at, facing: h.facing };
+  return { wc: h.cells[0], dc: h.cells[1], storeys: h.storeys, style: h.style, roof: h.roof, plaster: h.plaster, doorCell: h.door.cell, shop: h.shop, trade: h.trade, jetty: h.jetty, chimney: h.chimney, seed: h.seed, kind: h.kind, type: h.type, culture: h.culture, roofKind: h.roofKind, at: h.at, facing: h.facing, ...(h.kind && h.style ? { ownStyle: true } : {}) };
 }
 
 /**

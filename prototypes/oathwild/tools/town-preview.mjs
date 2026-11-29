@@ -14,7 +14,7 @@ const town = arg('--town', 'larkford'), PX = +arg('--px', 4);
 const map = J('../data/map.json'), towns = J('../data/towns.json'), placements = J('../data/placements.json'), npcs = J('../data/npcs.json').npcs;
 const T = createTerrain(map);
 const t0 = performance.now();
-const P = planTowns(T, towns, { placements, npcs });
+const P = planTowns(T, towns, { placements, npcs, kit: J('../../../housekit/data/styles.json') });
 const ms = performance.now() - t0;
 const place = T.places[town], R = (towns[town]?.radius || place.radius) + 14;
 const [cx, cz] = place.at, W = Math.round(R * 2 * PX), H = W;

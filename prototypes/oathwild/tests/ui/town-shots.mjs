@@ -1,6 +1,6 @@
 // Town look check (town round 2026-11-25): photographs a town from the player's camera at street level and from above,
 // prints the town's cost (houses, triangles, draw calls) and any page errors. Uses the dev-only `devTp` jump.
-//   node prototypes/oathwild/tests/ui/town-shots.mjs [--town larkford] [--tag town] [--quality medium] [--only aerial,square]
+//   node prototypes/oathwild/tests/ui/town-shots.mjs [--town larkford] [--tag town] [--quality medium] [--only aerial,square] [--phone] [--views JSON]
 // Writes test-results/oathwild-town/<tag>-<view>.png. One browser at a time, memory-capped:
 //   flock /tmp/oathwild-browser.lock systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 node …
 import { chromium } from 'playwright';
@@ -10,7 +10,9 @@ const base = arg('base', 'http://localhost:8401'), tag = arg('tag', 'town'), qua
 const only = arg('only', '') ? arg('only').split(',') : null;
 const out = new URL('../../../../test-results/oathwild-town/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
+// --phone: a 390 × 844 phone view (touch) instead of 1280 × 720
+const phone = process.argv.includes('--phone');
+const page = await (await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 720 } })).newPage();
 const errors = [];
 page.on('pageerror', e => { errors.push(e.message); console.log('page error', e.message); });
 page.on('console', m => { if (m.type() === 'error' || /town/.test(m.text())) console.log('console', m.type(), m.text().slice(0, 300)); });
@@ -40,6 +42,8 @@ const views = town === 'larkford' ? [
   ['south-road', [-260, 22], Math.PI, 0.15, 5],
   ['tower', [-318, -13], -Math.PI / 2, 0.1, 6],
 ] : [['aerial', centre, Math.PI, 0.95, 55], ['street', [centre[0] + 3, centre[1] + 6], Math.PI, 0.15, 5]];
+// --views '[["name",[x,z],yaw,pitch,dist],…]': any spots instead of the town's own list
+if (arg('views', null)) { views.length = 0; views.push(...JSON.parse(arg('views'))); }
 // --house N: two close views of plan house N (its front and one gable end), to judge the kit pieces up close
 const hn = arg('house', null);
 if (hn != null) {
@@ -57,7 +61,7 @@ for (const [name, at, yaw, pitch, dist] of views) {
   await page.waitForTimeout(3500);
   await page.evaluate(([yaw, pitch, dist]) => { const c = window.app.play.cam; c.setYaw(yaw); c.state.pitch = pitch; c.state.wantDist = dist; c.state.dist = dist; }, [yaw, pitch, dist]);
   await page.waitForTimeout(2500);
-  const f = `${out}${tag}-${name}.png`;
+  const f = `${out}${tag}-${name}${phone ? '-phone' : ''}.png`;
   await page.screenshot({ path: f, timeout: 180000 }); files.push(f);
   const info = await page.evaluate(() => { const r = window.app.view.renderer.info.render; return { calls: r.calls, tris: r.triangles }; });
   console.log(name, at.join(','), `draw calls ${info.calls}, triangles ${info.tris}`);

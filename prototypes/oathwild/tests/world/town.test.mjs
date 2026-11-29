@@ -10,9 +10,9 @@ import { createGround } from '../../js/game/ground.js';
 import { villagerLoop, villagerAt } from '../../js/client/play/villagers.js';
 
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
-const map = J('../../data/map.json'), towns = J('../../data/towns.json'), placements = J('../../data/placements.json'), npcsFile = J('../../data/npcs.json');
+const map = J('../../data/map.json'), towns = J('../../data/towns.json'), placements = J('../../data/placements.json'), npcsFile = J('../../data/npcs.json'), kit = J('../../../../housekit/data/styles.json');
 const T = createTerrain(map);
-const P = planTowns(T, towns, { placements, npcs: npcsFile.npcs });
+const P = planTowns(T, towns, { placements, npcs: npcsFile.npcs, kit });
 const houseBox = h => ({ x: h.at[0], z: h.at[1], hw: h.w / 2, hd: h.d / 2, facing: h.facing });
 const inBox = (b, x, z, pad = 0) => { const [lx, lz] = toLocal(b, x, z); return Math.abs(lx) < b.hw + pad && Math.abs(lz) < b.hd + pad; };
 function samples(b, step = 0.5) { const out = []; for (let i = 0; i <= Math.ceil(b.hw * 2 / step); i++) for (let k = 0; k <= Math.ceil(b.hd * 2 / step); k++) { const lx = -b.hw + Math.min(b.hw * 2, i * step), lz = -b.hd + Math.min(b.hd * 2, k * step); const c = Math.cos(b.facing), s = Math.sin(b.facing); out.push([b.x + lx * c + lz * s, b.z - lx * s + lz * c]); } return out; }
@@ -20,9 +20,10 @@ const segD = (x, z, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, L2 = dx * d
 const roadDist = (rd, x, z) => { let best = Infinity; for (let q = 0; q < rd.pts.length - 1; q++) best = Math.min(best, segD(x, z, rd.pts[q], rd.pts[q + 1])); return best; };
 const lark = P.houses.filter(h => h.town === 'larkford');
 
-test('Larkford is a full town with room to breathe: 38+ houses, most of two or three storeys, shops, yards, lamps, villagers', () => {
+test('Larkford is a full town with room to breathe: 38+ houses, about a third one storey (#182), shops, yards, lamps, villagers', () => {
   assert.ok(lark.length >= 38, `${lark.length} houses`);
-  assert.ok(lark.filter(h => h.storeys >= 2).length / lark.length > 0.7, 'mostly two or three storeys');
+  const one = lark.filter(h => h.storeys === 1).length / lark.length;
+  assert.ok(one >= 0.2 && one <= 0.45, `${Math.round(one * 100)}% one storey (owner #182: about a third)`);
   assert.ok(lark.some(h => h.shop), 'some shop fronts');
   assert.ok(P.yards.length >= 20 && P.fences.length >= 40, `${P.yards.length} yards, ${P.fences.length} fence runs`);
   assert.ok(P.props.filter(p => p.lamp).length >= 12, 'street lamps');
@@ -39,17 +40,17 @@ test('no house stands on any street, square, water or another house (whole footp
         if (rd.pts.every(p => Math.hypot(p.x - x, p.z - z) > 60)) continue;
         assert.ok(roadDist(rd, x, z) >= rd.width / 2 - (own ? 0.25 : 0.05), `${h.id} stands on ${rd.id} at ${x.toFixed(1)},${z.toFixed(1)}`);
       }
-      for (const p of pads) assert.ok(!inBox({ x: p.at[0], z: p.at[1], hw: p.size[0] / 2, hd: p.size[1] / 2, facing: p.angle || 0 }, x, z, 0.1), `${h.id} on a square`);
+      for (const p of pads) if (!h.landmark || p.front) assert.ok(!inBox({ x: p.at[0], z: p.at[1], hw: p.size[0] / 2, hd: p.size[1] / 2, facing: p.angle || 0 }, x, z, 0.1), `${h.id} on a square`);
       assert.ok(T.walkable(x, z), `${h.id} on unwalkable ground`);
       const w = T.waterAt(x, z); assert.ok(!w || w.depth < 0, `${h.id} in water`);
     }
     for (const o of P.houses) if (o !== h) assert.ok(!boxesOverlap(b, houseBox(o), 0.06), `${h.id} overlaps ${o.id}`);
-    for (const bld of placements.buildings) assert.ok(Math.hypot(bld.at[0] - h.at[0], bld.at[1] - h.at[1]) > (bld.footprint || 6) / 2 + 0.5, `${h.id} through ${bld.id}`);
+    for (const bld of placements.buildings) if (!bld.kit) assert.ok(Math.hypot(bld.at[0] - h.at[0], bld.at[1] - h.at[1]) > (bld.footprint || 6) / 2 + 0.5, `${h.id} through ${bld.id}`);
   }
 });
 
 test('every house opens onto a street: its door spot is on a street or the square, its front faces the street', () => {
-  for (const h of P.houses) {
+  for (const h of P.houses.filter(h => !h.landmark)) {    // (hand-placed kit buildings: tests/world/town-kit.test.mjs)
     const [x, z] = h.door.at;
     const onStreet = T.roads.some(rd => roadDist(rd, x, z) <= rd.width / 2 + 1.6);
     const onSquare = T.places[h.town].pads?.some(p => inBox({ x: p.at[0], z: p.at[1], hw: p.size[0] / 2, hd: p.size[1] / 2, facing: p.angle || 0 }, x, z, 1.6));
@@ -110,7 +111,7 @@ test('townspeople stand at their work spots: clear of houses, on walkable ground
 });
 
 test('the same data plans the same town (server and every browser agree)', () => {
-  const Q = planTowns(createTerrain(map), towns, { placements, npcs: npcsFile.npcs });
+  const Q = planTowns(createTerrain(map), towns, { placements, npcs: npcsFile.npcs, kit });
   assert.equal(JSON.stringify(Q.houses), JSON.stringify(P.houses));
   assert.equal(JSON.stringify(Q.villagers), JSON.stringify(P.villagers));
   assert.equal(CELL, 3);
@@ -152,11 +153,13 @@ test('room to breathe (owner 2026-11-25: "too crowded with incredibly narrow str
   for (const rd of T.roads) if (rd.town) assert.ok(rd.width >= (rd.class === 'trail' && /alley/.test(rd.id) ? 3 : 4), `${rd.id} is ${rd.width} m wide`);
   // every house beyond the core has a yard behind it
   for (const h of P.houses) {
+    if (!h.town) continue;                                                     // (a kit building out in the country)
     const def = towns[h.town], R = def.radius, d = Math.hypot(h.at[0] - T.places[h.town].at[0], h.at[1] - T.places[h.town].at[1]);
-    if (d <= R * 0.45 || /^square/.test(h.street)) continue;
+    if (d <= R * 0.45 || /^square/.test(h.street) || h.landmark) continue;     // (a landmark stands in its own grounds)
     assert.ok(P.yards.some(y => y.house === h.id), `${h.id} (${Math.round(d)} m out) has no yard`);
   }
   // no house or yard on a farm field
-  for (const h of P.houses) for (const [x, z] of samples(houseBox(h), 1)) assert.ok(!T.fieldAt(x, z), `${h.id} stands in a field`);
+  // (a hand-placed landmark may stand at a field's corner — Lark Tower on its terrace: the crops and fence keep off it)
+  for (const h of P.houses) if (!h.landmark) for (const [x, z] of samples(houseBox(h), 1)) assert.ok(!T.fieldAt(x, z), `${h.id} stands in a field`);
   for (const y of P.yards) for (const [x, z] of samples({ x: y.at[0], z: y.at[1], hw: y.w / 2 - 0.1, hd: y.d / 2, facing: y.facing }, 1)) assert.ok(!T.fieldAt(x, z), `a yard of ${y.house} is in a field`);
 });

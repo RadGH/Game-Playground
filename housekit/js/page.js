@@ -20,7 +20,9 @@ const DECO_NAMES = {
 };
 const PROP_NAMES = { lobsterpots: 'Lobster pots', netrack: 'Net rack', fishrack: 'Fish rack', signpost: 'Signpost', 'stall-green': 'Green stall', rope: 'Rope coil' };
 const MODES = ['one', 'gallery', 'street', 'village', 'bridge', 'pieces'];
-const KIND_NAMES = { house: 'House', inn: 'Inn', tower: 'Watch tower', smithy: 'Smithy', chapel: 'Chapel' };
+const KIND_NAMES = { house: 'House', cottage: 'Cottage', longhouse: 'Long house', workshop: 'Workshop', inn: 'Inn', tower: 'Watch tower', smithy: 'Smithy', chapel: 'Chapel', mill: 'Water mill', stable: 'Stable', shed: 'Farm shed', haystore: 'Hay store' };
+/** The Building chips: a plain house, the one-storey types (styles.json types — size, style and colours stay yours), the landmarks. */
+const isType = k => !!kit?.S.types?.[k];
 
 const state = {
   mode: MODES.includes(Q.get('mode')) ? Q.get('mode') : 'one',
@@ -120,8 +122,9 @@ function frame(radius, centre = new THREE.Vector3(), keep = false) {
 
 /** The house the knobs describe (or a landmark, or a game house snapshot). */
 function knobHouse() {
-  return houseFromKnobs({ kind: state.kind === 'house' ? undefined : state.kind, style: state.style, wc: state.wc, dc: state.dc, storeys: state.storeys,
-    roofKind: state.kind === 'house' ? state.roofKind : undefined, plaster: state.plaster, slope: state.slope, seed: state.seed,
+  const typ = isType(state.kind);
+  return houseFromKnobs({ kind: state.kind === 'house' || typ ? undefined : state.kind, type: typ ? state.kind : undefined, style: state.style, wc: state.wc, dc: state.dc, storeys: state.storeys,
+    roofKind: state.kind === 'house' || typ ? state.roofKind : undefined, plaster: state.plaster, slope: state.slope, seed: state.seed,
     trade: state.trade || undefined, jetty: state.jetty, chimney: state.chimney, culture: state.hculture || undefined }, kit.S);
 }
 
@@ -259,11 +262,12 @@ function buildVillage() {
   const desc = {
     seed: state.vseed, culture: state.culture, quality: state.quality,
     streets: [{ from: [-34, 0], to: [35.6, 0], width: 5 }],
+    farms: [{ at: [-4, 40], size: [34, 14], yaw: 0.05 }],
     bridges: [{ a: [35.6, 0], b: [50.4, 0], ya: r2(g(35.6, 0) + 0.05), yb: r2(g(50.4, 0) + 0.05), base: r2(g(43, 0) - 0.3), kind: wood ? 'wood' : 'stone', width: wood ? 3.2 : 4.2, spans: 1 }],
   };
   const res = hk.build(desc, { groundAt: g });
   addBuilt(res);
-  content.add(groundMesh(-44, -26, 60, 26, (x, z) => g(x, z) - 0.05, 1.5));
+  content.add(groundMesh(-44, -26, 60, 50, (x, z) => g(x, z) - 0.05, 1.5));
   content.add(water(36, -26, 50, 26, g(43, 0) + 0.9));
   const c = kit.S.cultures[state.culture];
   showDesc(desc, 'groundAt: the page\'s hill and brook — pass your own terrain height function');
@@ -334,6 +338,7 @@ function buildPieces() {
   for (const [k, v] of Object.entries({ ...all, hipRoof: true })) all[k] = v;
   take(houseFromKnobs({ ...base, id: 'hip', style: 'stone', seed: 16, roofKind: 'slate', slope: 0 }, S), { streetY: -0.12, yard: { d: 5, y: 0 } });
   for (const k of Object.keys(S.landmarks)) if (!k.startsWith('_')) take(houseFromKnobs({ id: k, kind: k, seed: 5 }, S), { streetY: -0.12, yard: { d: 5, y: 0 } });
+  for (const k of Object.keys(S.types)) if (!k.startsWith('_')) take(houseFromKnobs({ id: k, type: k, style: 'timber', wc: k === 'longhouse' ? 4 : k === 'workshop' ? 3 : 2, dc: 2, storeys: 1, seed: 6 }, S), { streetY: -0.12, yard: { d: 5, y: 0 } });
   for (const [tag, parts] of groups) {
     if (['front wall', 'wall'].includes(tag)) continue;               // (shown piece by piece above)
     // move the group to the house origin it came from (it was described in that house's frame)
@@ -376,7 +381,7 @@ function syncPanel() {
   const S = kit.S;
   for (const b of $('modes').children) b.setAttribute('aria-selected', String(b.dataset.mode === state.mode));
   for (const c of document.querySelectorAll('[data-for]')) c.hidden = !c.dataset.for.split(' ').includes(state.mode);
-  const isHouse = state.kind === 'house' && !state.game;
+  const isHouse = (state.kind === 'house' || isType(state.kind)) && !state.game;
   chips($('kind'), Object.entries(KIND_NAMES), () => (state.game ? '' : state.kind), v => { state.kind = v; state.game = ''; state.force = {}; });
   chips($('style'), Object.entries(S.styles).map(([k, s]) => [k, s.label]), () => state.style, v => { state.style = v; state.roofKind = S.styles[v].roofs[0]; state.force = {}; });
   chips($('roof'), Object.entries(S.roofs).filter(([k]) => !k.startsWith('_')).map(([k, r]) => [k, r.label]), () => state.roofKind, v => { state.roofKind = v; });

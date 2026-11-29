@@ -2,7 +2,13 @@
 // detailed terrain and realistic paths and alley ways … crowded"). Pure: no DOM, no three.js, no files. The server
 // (colliders) and the browser (everything drawn, villagers) call it with the same terrain + data, so they agree.
 //
-//   const P = planTowns(T, towns, { placements, npcs })    towns = data/towns.json
+//   const P = planTowns(T, towns, { placements, npcs, kit })    towns = data/towns.json, kit = housekit/data/styles.json
+//
+// House Kit (owner 2026-11-29: every building piece lives in the kit, the game passes data): each town names a kit
+// `culture` (its styles, fences and yard clutter unless the town gives its own, plus the culture's colours and
+// decorations), about `oneStorey` of its houses are a kit one-storey type (cottage / workshop / long house), and every
+// hand-placed building with `kit` in data/placements.json (inn, smithy, tower, chapel, stable, lodges…) becomes a kit
+// house at its spot and turn: drawn by the kit, solid by the kit's own boxes (houseBoxes), planned round like a house.
 //   P.houses    [{ id, town, at:[x,z], w, d, facing, cells:[wc,dc], storeys, floorY, baseY, style, roof, plaster,
 //                 door:{ cell, at:[x,z] }, shop, jetty, chimney, street }]       w along the street, d away from it
 //   P.yards     [{ at, w, d, facing, house, edge }]       a back yard behind a house (fenced, some clutter)
@@ -21,6 +27,8 @@
 // placed thing, NPC spot and other house before it is kept, along its whole footprint — never by its centre.
 
 import { TREE_SPECIES } from './scatter.js';
+import { houseRecord, houseBoxes, oneStoreyType, planFarm } from '../../../../housekit/js/layout.js';
+import { fitForm } from '../../../../housekit/js/describe.js';
 
 export const CELL = 3;                  // one kit cell (a Kenney Fantasy Town piece) in metres; one storey is one cell tall
 
@@ -80,11 +88,53 @@ const DEFAULTS = {
   gapEvery: [2, 4], alley: [3, 4.5], yard: [4, 9], yardMin: 4, core: 0.45, outskirts: 0.62, detachedGap: [2, 5],
 };
 
-export function planTowns(T, towns = {}, { placements = null, npcs = null } = {}) {
+export function planTowns(T, towns = {}, { placements = null, npcs = null, kit = null } = {}) {
   const out = { houses: [], yards: [], fences: [], walls: [], props: [], boxes: [], circles: [], trees: [], spots: {}, graph: { nodes: [], edges: [] }, villagers: [], trace: globalThis.__townTrace ? {} : null };
-  for (const [id, def] of Object.entries(towns)) if (!id.startsWith('_')) planOne(T, id, def, out, { placements, npcs });
+  // the hand-placed kit buildings first (every town plans round them); each belongs to the town it stands in, if any
+  const landmarks = kit ? kitBuildings(T, placements, kit, towns) : [];
+  for (const L of landmarks) { out.houses.push(L.house); for (const b of L.boxes) out.boxes.push(b); }
+  for (const [id, def] of Object.entries(towns)) if (!id.startsWith('_')) planOne(T, id, def, out, { placements, npcs, kit, landmarks: landmarks.filter(L => L.house.town === id) });
   if (towns._travellers) planTravellers(T, towns._travellers, out);
+  if (kit) planFarms(T, out, { placements, kit });
   return out;
+}
+
+/**
+ * The farms (owner #179, 2026-11-29: "farm is still cut off from the road, and a tent inside the farm isn't right"):
+ * every map field gets the House Kit's farm layout — a fence all round with an open gate where it comes nearest a road,
+ * a track from the gate to that road (out.tracks: the ground painter wears it in) and a kit hay store beside the gate,
+ * outside the fence. The fence, gate and store are kit pieces drawn with the towns; the store is solid (its boxes).
+ */
+function planFarms(T, out, { placements, kit }) {
+  out.tracks = out.tracks || [];
+  const roads = T.roads.map(r => ({ pts: r.pts.map(p => [p.x, p.z]), width: r.width }));
+  const placed = [...(placements?.buildings || []).filter(b => !b.kit).map(b => [b.at[0], b.at[1], (b.footprint || 6) / 2]), ...(placements?.props || []).map(p => [p.at[0], p.at[1], (p.r || 0.8) + 0.4]), ...['shrines', 'chests', 'objects'].flatMap(k => (placements?.[k] || []).map(p => [p.at[0], p.at[1], 1.2]))];
+  const hitPlaced = (x, z, pad) => placed.some(([px, pz, r]) => Math.hypot(x - px, z - pz) < r + pad);
+  const inAnyBox = (x, z, pad) => out.boxes.some(b => toLocalIn(b, x, z, pad));
+  const nearRoad = (x, z, pad) => { const r = T.roadAt(x, z, 20); return r && r.d < r.half + pad; };
+  const wet = (x, z) => { const w = T.waterAt(x, z); return w && w.depth > -0.15; };
+  for (const f of T.map.fields || []) {
+    const skip = (x, z) => nearRoad(x, z, 1.2) || wet(x, z) || hitPlaced(x, z, 0.6) || inAnyBox(x, z, 0.4);
+    const clear = (at, facing, w, d) => {
+      for (const [x, z] of boxSamples({ x: at[0], z: at[1], hw: w / 2, hd: d / 2, facing }, 1, 0.5)) if (!T.walkable(x, z) || wet(x, z) || nearRoad(x, z, 1.5) || T.fieldAt?.(x, z) || hitPlaced(x, z, 0.5) || inAnyBox(x, z, 0.5) || out.yards.some(y => toLocalIn({ x: y.at[0], z: y.at[1], hw: y.w / 2, hd: y.d / 2, facing: y.facing }, x, z, 0.3))) return false;
+      if (out.trees.some(t => toLocalIn({ x: at[0], z: at[1], hw: w / 2, hd: d / 2, facing }, t.x, t.z, t.crown + 0.4))) return false;   // (a town tree's crown)
+      const hs = boxSamples({ x: at[0], z: at[1], hw: w / 2, hd: d / 2, facing }, 1.5).map(([x, z]) => T.heightAt(x, z));
+      return Math.max(...hs) - Math.min(...hs) < 1.6;                       // (not on a bank: a short plinth)
+    };
+    const F = planFarm({ at: f.at, size: f.size, yaw: -(f.angle || 0) }, { roads, skip, clear, fence: 'wood', store: { kind: 'haystore' } }, kit);
+    for (const fe of F.fences) out.fences.push({ a: [r2(fe.a[0]), r2(fe.a[1])], b: [r2(fe.b[0]), r2(fe.b[1])], kind: fe.kind, y: r2(T.heightAt((fe.a[0] + fe.b[0]) / 2, (fe.a[1] + fe.b[1]) / 2)), farm: f.id });
+    if (!F.gate) continue;
+    out.props.push({ kind: 'farmgate', at: F.gate.at, facing: F.gate.facing, y: r2(T.heightAt(...F.gate.at)), farm: f.id });
+    out.tracks.push({ farm: f.id, pts: F.track.pts, width: F.track.width });
+    if (F.store?.ok) {
+      const id = `${f.id}_store`, seed = [...id].reduce((a, ch) => (Math.imul(a, 31) + ch.charCodeAt(0)) >>> 0, 7);
+      const { house } = houseRecord({ ...F.store.spec, id, seed, name: 'Hay store' }, kit, { groundAt: (x, z) => T.heightAt(x, z) });
+      const h = { ...house, town: null, landmark: true, farm: f.id, at: [r2(house.at[0]), r2(house.at[1])], facing: r2(house.facing) || 0 };
+      h.door = { ...h.door, at: [r2(h.door.at[0]), r2(h.door.at[1])] };
+      out.houses.push(h);
+      for (const k of houseBoxes(h, kit)) out.boxes.push(fromKit(k, { house: h.id, ...(k.kind !== 'house' ? { part: k.kind } : {}) }));
+    }
+  }
 }
 
 /**
@@ -112,10 +162,37 @@ function planTravellers(T, cfg, out) {
   }
 }
 
-function planOne(T, id, def, out, { placements, npcs }) {
+/** A kit box ({ at, w, d, yaw }) → the planner's box ({ x, z, hw, hd, facing }). */
+const fromKit = (b, extra) => ({ x: b.at[0], z: b.at[1], hw: b.w / 2, hd: b.d / 2, facing: b.yaw, ...extra });
+
+/**
+ * Every placements.buildings row with `kit` as a kit house record + its collision boxes. `kit` = { kind (landmark) or
+ * type, cells, storeys, style, roofKind, trade, shop, door } (layout.js houseRecord); the row's at / facing place it.
+ */
+function kitBuildings(T, placements, S, towns) {
+  const out = [];
+  for (const b of placements?.buildings || []) {
+    if (!b.kit) continue;
+    const town = Object.keys(towns).find(t => !t.startsWith('_') && T.places[t] && Math.hypot(b.at[0] - T.places[t].at[0], b.at[1] - T.places[t].at[1]) < (towns[t].radius || T.places[t].radius) + 20) || null;
+    const seed = [...b.id].reduce((a, ch) => (Math.imul(a, 31) + ch.charCodeAt(0)) >>> 0, 7);
+    const culture = town ? towns[town].culture : undefined;
+    const { house } = houseRecord({ seed, culture, ...b.kit, at: b.at, facing: b.facing, id: b.id, name: b.name }, S, { groundAt: (x, z) => T.heightAt(x, z) });
+    const h = { ...house, town, landmark: true, at: [r2(house.at[0]), r2(house.at[1])], facing: r2(house.facing) || 0 };
+    h.door = { ...h.door, at: [r2(h.door.at[0]), r2(h.door.at[1])] };
+    out.push({ house: h, boxes: houseBoxes(h, S).map(k => fromKit(k, { house: h.id, ...(k.kind !== 'house' ? { part: k.kind } : {}) })) });
+  }
+  return out;
+}
+
+function planOne(T, id, def, out, { placements, npcs, kit, landmarks = [] }) {
   const place = T.places[id];
   if (!place) return;
   const cfg = { ...DEFAULTS, ...(def.rules || {}) };
+  // the town's House Kit culture: its styles, fences and yard clutter unless the town names its own
+  const cul = (def.culture && kit?.cultures?.[def.culture]) || null;
+  const weights = o => o ? Object.entries(o).filter(([k]) => !k.startsWith('_')) : null;
+  const styles = def.styles || weights(cul?.styles), fencesW = def.fences || weights(cul?.fences), yardW = def.yardProps || weights(cul?.yard);
+  const oneStorey = def.oneStorey ?? cul?.oneStorey ?? 0;
   const r = rng32(def.seed || 1);
   const [cx, cz] = place.at;
   const radius = def.radius || place.radius;
@@ -126,7 +203,7 @@ function planOne(T, id, def, out, { placements, npcs }) {
   const keep = [];
   const nearTown = (x, z, pad = 30) => Math.hypot(x - cx, z - cz) < radius + pad;
   if (placements) {
-    for (const b of placements.buildings || []) if (nearTown(...b.at)) keep.push({ x: b.at[0], z: b.at[1], r: (b.footprint || 6) / 2 + 1.2 });
+    for (const b of placements.buildings || []) if (!b.kit && nearTown(...b.at)) keep.push({ x: b.at[0], z: b.at[1], r: (b.footprint || 6) / 2 + 1.2 });
     for (const k of ['props', 'shrines', 'chests', 'objects']) for (const p of placements[k] || []) if (nearTown(...p.at)) keep.push({ x: p.at[0], z: p.at[1], r: (p.r || 1) + (k === 'shrines' ? 3 : 1) });
   }
   for (const s of def.spots || []) keep.push({ x: s.at[0], z: s.at[1], r: s.clear ?? 2.2 });
@@ -154,7 +231,8 @@ function planOne(T, id, def, out, { placements, npcs }) {
   };
   const inPad = (x, z, pad = 0.6) => pads.some(p => { const [lx, lz] = toLocal(p, x, z); return Math.abs(lx) < p.hw + pad && Math.abs(lz) < p.hd + pad; });
   const inKeep = (x, z, pad = 0) => keep.some(k => Math.hypot(x - k.x, z - k.z) < k.r + pad);
-  const mine = [];
+  // a kit building's footprint (grown by a metre: a walk round it, its steps and lanterns) is taken before any house
+  const mine = landmarks.map(L => { const h = L.house; return { x: h.at[0], z: h.at[1], hw: h.w / 2 + 1, hd: h.d / 2 + 1, facing: h.facing }; });
   const why = out.why || (out.why = {});
   let tag = '';
   const no = k => { why[k] = (why[k] || 0) + 1; if (out.trace && tag) (out.trace[tag] = out.trace[tag] || []).push(k); return false; };
@@ -233,10 +311,16 @@ function planOne(T, id, def, out, { placements, npcs }) {
         const door = { cell: doorCell, at: [r2(hx + dl[0] * c + dl[1] * sn), r2(hz - dl[0] * sn + dl[1] * c)] };
         const h = {
           id: `${id}_h${++n}`, town: id, at: [r2(hx), r2(hz)], w: W, d: D, facing: r2(facing) || 0, cells: [wc, dc], storeys,
-          floorY, baseY: r2(ok.lo - 0.25), style: pickW(r, def.styles || [['timber', 3], ['stone', 2], ['plaster', 2]]),
+          floorY, baseY: r2(ok.lo - 0.25), style: pickW(r, styles || [['timber', 3], ['stone', 2], ['plaster', 2]]),
           roof: Math.floor(r() * 4), plaster: Math.floor(r() * 4), door, street: rd.id,
           shop: !!(rule.shops && r() < rule.shops), jetty: storeys > 1 && r() < 0.45, chimney: r() < 0.8, seed: Math.floor(r() * 1e6),
         };
+        // the culture, and a one-storey type for about `oneStorey` of the houses (picked from the house's own seed, so
+        // the rest of the town is planned exactly as before); the kit then makes the record agree with its type
+        if (def.culture) h.culture = def.culture;
+        // (a house the street's own rules already made one storey takes a one-storey design too)
+        const type = kit ? oneStoreyType(wc, h.seed, h.storeys === 1 ? 1 : oneStorey) : null;
+        if (type) Object.assign(h, fitForm({ ...h, type }, kit));
         mine.push(box); out.houses.push(h); out.boxes.push({ ...box, house: h.id });
         if (yardBox) { h.yardKept = yardBox; mine.push(yardBox); }
         s += W;
@@ -249,8 +333,9 @@ function planOne(T, id, def, out, { placements, npcs }) {
   }
 
   // ---------------------------------------------------------------- 2. back yards (fence + clutter) behind each house
-  const yardKinds = def.yardProps || [['woodpile', 2], ['barrel', 3], ['crate', 3], ['sacks', 2], ['cart', 1], ['washing', 2], ['garden', 3], ['coop', 1]];
+  const yardKinds = yardW || [['woodpile', 2], ['barrel', 3], ['crate', 3], ['sacks', 2], ['cart', 1], ['washing', 2], ['garden', 3], ['coop', 1]];
   for (const h of out.houses) {
+    if (h.landmark) continue;
     // (its own reserved strip is released while its yard is grown; a neighbour's stays taken)
     if (h.yardKept) { const i = mine.indexOf(h.yardKept); if (i >= 0) mine.splice(i, 1); }
     const c = Math.cos(h.facing), sn = Math.sin(h.facing);
@@ -273,7 +358,7 @@ function planOne(T, id, def, out, { placements, npcs }) {
       const yard = { at: [r2(yx), r2(yz)], w: h.w, d: Y, facing: h.facing, house: h.id, y: r2(ok.lo) };
       out.yards.push(yard);
       // fence on the three open sides; a gate gap in the far side
-      const kind = pickW(r, def.fences || [['wood', 4], ['hedge', 2], ['stone', 2]]);
+      const kind = pickW(r, fencesW || [['wood', 4], ['hedge', 2], ['stone', 2]]);
       const cs = boxCorners(yb);                                 // 0 (-x,-z) 1 (+x,-z) 2 (+x,+z) 3 (-x,+z); -z = house side
       const yAt = (x, z) => r2(T.heightAt(x, z));
       const seg = (a, b) => out.fences.push({ a: [r2(a[0]), r2(a[1])], b: [r2(b[0]), r2(b[1])], kind, y: yAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) });

@@ -53,7 +53,7 @@ test('knobs: a square turned to dirt and a road class worn wider both change the
 });
 
 const F = planFields(T, { placements, art, cfg });
-test('every field is planted strip by strip with the crops its plan names, and fenced', () => {
+test('every field is planted strip by strip with the crops its plan names', () => {
   for (const f of T.map.fields) {
     const strips = F.strips.filter(s => s.field === f.id);
     assert.ok(strips.length >= 2, f.id);
@@ -61,7 +61,6 @@ test('every field is planted strip by strip with the crops its plan names, and f
     const inside = F.parts.filter(p => T.fieldAt(p.x, p.z)?.id === f.id);
     assert.ok(inside.length > 150, `${f.id}: ${inside.length} crop parts`);
   }
-  assert.ok(F.fences.length > 200);
 });
 
 test('no crop or fence part on a road, in water, inside a building or prop, or off the ground', () => {
@@ -76,11 +75,23 @@ test('no crop or fence part on a road, in water, inside a building or prop, or o
   assert.deepEqual(bad.slice(0, 10), []);
 });
 
-test('the field fence leaves a gate on the side nearest a road', () => {
+test('every field is fenced by the House Kit with an open gate, and a track runs from the gate to a road (owner #179)', () => {
+  const P = W.town, segD = (x, z, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L2)); return Math.hypot(x - a.x - dx * t, z - a.z - dz * t); };
+  const onRoad = (x, z) => T.roads.some(r => r.pts.some((p, q) => q < r.pts.length - 1 && segD(x, z, p, r.pts[q + 1]) <= r.width / 2 + 0.05));
   for (const f of T.map.fields) {
-    const posts = F.fences.filter(p => Math.hypot(p.x - f.at[0], p.z - f.at[1]) < Math.hypot(...f.size) / 2 + 3);
-    assert.ok(posts.length > 30, f.id);
+    const runs = P.fences.filter(r => r.farm === f.id), gate = P.props.find(p => p.kind === 'farmgate' && p.farm === f.id), track = P.tracks.find(t => t.farm === f.id);
+    const len = runs.reduce((a, r) => a + Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]), 0), round = 2 * (f.size[0] + f.size[1]);
+    assert.ok(len > round * 0.6, `${f.id}: ${len.toFixed(0)} m of fence round ${round} m`);
+    assert.ok(gate && track, `${f.id}: a gate and a track`);
+    for (const r of runs) assert.ok(Math.hypot((r.a[0] + r.b[0]) / 2 - gate.at[0], (r.a[1] + r.b[1]) / 2 - gate.at[1]) > 1.2, `${f.id}: a fence run across the gateway`);
+    const [ex, ez] = track.pts[track.pts.length - 1];
+    assert.ok(onRoad(ex, ez), `${f.id}: the track from the gate ends at ${ex},${ez}, not on a road`);
+    for (const [x, z] of track.pts) assert.ok(!T.fieldAt(x, z), `${f.id}: the track runs through the field`);
+    // nothing camps inside a field (the wayside tent of #179)
+    for (const p of W.data.placements.props) assert.ok(!T.fieldAt(...p.at) || /scarecrow|pumpkin|haystack|wheelbarrow|fence-rail/.test(p.art), `${p.art} at ${p.at} stands in ${T.fieldAt(...p.at)?.id}`);
   }
-  const c2 = structuredClone(cfg); c2.fields.fenceStep = 6;
-  assert.notEqual(planFields(T, { placements, art, cfg: c2 }).fences.length, F.fences.length, 'fenceStep is read');
+  // the farm track is worn into the ground: the painter takes the town plan's tracks
+  const S2 = paintGround(T, { placements, art, cfg, res: 2, tracks: P.tracks });
+  const gain = P.tracks.flatMap(t => t.pts).map(([x, z]) => (weightsAt(S2, x, z).dirt || 0) - (weightsAt(S, x, z).dirt || 0));
+  assert.ok(Math.max(...gain) > 0.2, `the tracks are painted (best gain ${Math.max(...gain).toFixed(2)})`);
 });

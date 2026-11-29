@@ -24,7 +24,7 @@ test('every Larkford house: the game path and the page path give the same pieces
     for (const quality of ['low', 'medium', 'high']) {
       const a = describeHouse(g.house, S, { ...g.ctx, quality }), b = describeHouse(p.house, S, { ...p.ctx, quality });
       assert.deepEqual(b.parts, a.parts, `${g.house.id} ${quality}`);
-      assert.ok(a.parts.length > 30, `${g.house.id} has ${a.parts.length} parts`);
+      assert.ok(a.parts.length > (g.house.storeys > 1 ? 30 : 20), `${g.house.id} has ${a.parts.length} parts`);   // (a one-storey cottage has fewer walls)
     }
   }
 });

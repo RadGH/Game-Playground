@@ -5,6 +5,13 @@
    "date": "2026-11-28",
    "title": "Better loot",
    "items": [
+    "Monsters drop much more: a level 1 bandit now carries about 10 gold (it was 2-7), more at higher levels, and about one kill in three drops a piece of gear. Named monsters and bosses always drop gear.",
+    "Each kind of monster has its own loot. Animals leave pelts, tusks, claws and meat, goblins leave ears, the dead leave bone dust and grave trinkets, spirits leave shards. Sell them at any shop for their full value. They stack in your bag.",
+    "Bodies and chests glow in the colour of the best item inside (white, blue, yellow, orange), and the rarer finds send up a beam. The Search / Open prompt takes the same colour. Bodies with only gold or goods do not glow.",
+    "Chests hold more gold too.",
+    "Gear \"of Fortune\" and \"of the Plunderer\" now really gives more gold from every kill.",
+    "Magic-find gear now really finds rarer items, and more-experience gear now really gives more experience per kill.",
+    "Dying no longer costs any gold. Waking at a shrine only wears your gear a little, which a smith repairs.",
     "Sold something by mistake? Shops now keep what you sold under \"Sold this visit\". Buy it back for exactly what they paid you, until you close the shop or walk away.",
     "Arena rewards show each item's rarity colour, with a count over the icons, like \"2 magic · 1 rare\".",
     "Item cards are shorter: a piece you cannot wear now just says \"Requires Plate armour training\" or \"Requires 15 Strength\", without repeating its name.",

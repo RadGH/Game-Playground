@@ -34,6 +34,7 @@
 
 import { makeNoise2D, fbm, smoothstep, clamp, lerp, hashStr } from '../../../../worldgen/js/noise.js';
 import { applyGroundStrokes } from './edits.js';
+import { bridgeGroundClear } from '../../../../housekit/js/describe.js';
 
 export const BIOMES = Object.freeze(['meadow', 'wildgrass', 'forest', 'field', 'village', 'road', 'trail', 'boardwalk', 'water', 'shore', 'marsh', 'rock']);
 export const BIOME_ID = Object.freeze(Object.fromEntries(BIOMES.map((b, i) => [b, i])));
@@ -334,6 +335,26 @@ export function createTerrain(map, { seed = map.seed, ground = [] } = {}) {
       }
       if (inRiver) continue;
       H[j] = lerp(H[j], bestY[j], 1 - smoothstep(half, half + shoulder, d));
+    }
+  }
+  // 6. no ground in the plane of a deck (owner report #178, 2026-11-29: "z fighting on this bridge in a few rectangular
+  //    patterns on the ground"): the road graded up to each bridge left the ground under its last metres of planks /
+  //    paving at the deck's own height, flickering through them plank by plank. Every ground cell with any part under a
+  //    deck has its corners kept BRIDGE_GROUND_DROP (15 cm) below the deck — the House Kit's rule for any game's ground
+  //    (housekit bridgeGroundClear). A corner well above the deck (the road climbing on past an end) is left: that
+  //    ground passes over the deck's end and hides it. The step onto the deck stays small (tests/world/bridges.test.mjs).
+  for (const b of bridges) {
+    if (b.kind !== 'bridge') continue;
+    const clear = bridgeGroundClear({ a: b.a, b: b.b, width: b.width, y: b.deck });
+    const dx = b.b[0] - b.a[0], dz = b.b[1] - b.a[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, half = b.width / 2;
+    const cells = new Set();
+    for (let u = 0; u <= L + 1e-9; u += 0.25) for (let v = -half; v <= half + 1e-9; v += half / 8) {
+      const x = b.a[0] + ux * u + uz * v, z = b.a[1] + uz * u - ux * v;
+      cells.add(idx(clamp(Math.floor((x - B.minX) / cell), 0, nx - 2), clamp(Math.floor((z - B.minZ) / cell), 0, nz - 2)));
+    }
+    for (const c of cells) for (const j of [c, c + 1, c + nx, c + nx + 1]) {
+      const lim = b.deck - clear.drop;
+      if (H[j] > lim && H[j] <= b.deck + 0.35) H[j] = lim;
     }
   }
   function nearestVertex(x, z) {

@@ -881,7 +881,40 @@ export function describeBridge(b, S) {
       }
     }
   }
-  return { parts, boxes, deck: us.map(u => at(0, yAt(u), u)), width: W, length: r3(L) };
+  return { parts, boxes, deck: us.map(u => at(0, yAt(u), u)), width: W, length: r3(L), clear: bridgeGroundClear({ a: b.a, b: b.b, width: W, ya, yb }) };
+}
+
+/**
+ * Where a game's GROUND must sit below a bridge deck (Oathwild report #178, 2026-11-29: "z fighting on this bridge in a
+ * few rectangular patterns on the ground"). A road graded up to meet a bridge reaches the deck's height at its ends,
+ * so the ground ran under the last metres of planks / paving in the SAME plane and flickered through them plank by
+ * plank. Inside the deck rectangle grown by `margin` (use 1.45 × your ground cell for a triangle grid, so no ground
+ * triangle that reaches under the deck keeps a corner at deck height) the ground must be at least `drop` below the
+ * deck line; ground well above the deck outside the rectangle (a bank rising past the end) is left alone.
+ *
+ *   const c = bridgeGroundClear({ a, b, width, y }, { margin: 2.9 })    (or describeBridge(...).clear, margin 0)
+ *   c.limit(x, z) → the highest the ground may be at (x, z), or null where the bridge does not care
+ *   c.lower(x, z, groundY) → groundY, lowered when it is too close to the deck (what to write into a height grid)
+ */
+export const BRIDGE_GROUND_DROP = 0.15;
+export function bridgeGroundClear({ a, b, width, y = 0, ya = y, yb = ya }, { margin = 0, drop = BRIDGE_GROUND_DROP, keepAbove = 0.05 } = {}) {
+  const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
+  const half = width / 2;
+  const local = (x, z) => { const rx = x - a[0], rz = z - a[1]; return [rx * ux + rz * uz, rx * uz - rz * ux]; };   // [along, across]
+  const deckY = u => ya + (yb - ya) * Math.max(0, Math.min(1, u / L));
+  function limit(x, z) {
+    const [u, v] = local(x, z);
+    if (u < -margin || u > L + margin || Math.abs(v) > half + margin) return null;
+    return deckY(u) - drop;
+  }
+  function lower(x, z, g) {
+    const lim = limit(x, z);
+    if (lim == null || g <= lim) return g;
+    const [u, v] = local(x, z), inside = u >= 0 && u <= L && Math.abs(v) <= half;
+    if (!inside && g > deckY(u) + keepAbove) return g;                 // a bank well above the deck beside / past it: not in the deck's plane
+    return lim;
+  }
+  return { a, b, width, drop, margin, limit, lower };
 }
 
 /** A house record from the page's knobs (the same fields the town planner fills in). */

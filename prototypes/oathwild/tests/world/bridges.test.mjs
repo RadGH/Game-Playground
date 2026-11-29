@@ -81,3 +81,34 @@ test('wooden bridges stand on piles that reach the ground; stone bridges arch ov
 test('the plan is the same every time (same bridge, same boards)', () => {
   for (const b of real) assert.deepEqual(JSON.stringify(bridgePlan(T, b).parts), JSON.stringify(bridgePlan(T, b).parts));
 });
+
+// Owner report #178 (2026-11-29): "z fighting on this bridge in a few rectangular patterns on the ground". The road is
+// graded up to the deck at both ends, so the ground ran under the last metres of planks / paving at the deck's own
+// height (and 6 cm above it at the far end of Lark Bridge) and flickered through them plank by plank. Every map's
+// ground now stays at least 0.1 m under every bridge deck (housekit bridgeGroundClear, js/world/terrain.js).
+test('no ground in the plane of a bridge deck: under every deck the ground is at least 0.1 m lower (every map)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { createTerrain } = await import('../../js/world/terrain.js');
+  const maps = { vale: T, ...Object.fromEntries(['regions/ashfield-map.json', 'arena/map.json'].map(p => [p, createTerrain(JSON.parse(readFileSync(new URL('../../data/' + p, import.meta.url), 'utf8')))])) };
+  let checked = 0;
+  for (const [name, TT] of Object.entries(maps)) for (const b of TT.bridges.filter(x => x.kind === 'bridge')) {
+    const P = bridgePlan(TT, b), L = P.frame.len, half = b.width / 2;
+    for (let z = -L / 2; z <= L / 2 + 1e-9; z += 0.25) for (let x = -half; x <= half + 1e-9; x += half / 4) {
+      const g = TT.heightAt(...P.toWorld(x, z));
+      assert.ok(g <= b.deck - 0.1 + 1e-6, `${name} ${b.id}: ground ${g.toFixed(3)} under the deck (${b.deck}) at x ${x.toFixed(2)}, z ${z.toFixed(2)}`);
+      checked++;
+    }
+  }
+  assert.ok(checked > 1000);
+});
+
+test('walking off the road onto a bridge is still a small step (never a ledge)', () => {
+  for (const b of real) {
+    const P = bridgePlan(T, b), L = P.frame.len;
+    for (const e of [-1, 1]) for (const x of [-1.5, 0, 1.5]) {
+      const off = T.walkHeightAt(...P.toWorld(x, e * (L / 2 + 0.3))), on = T.walkHeightAt(...P.toWorld(x, e * (L / 2 - 0.3)));
+      assert.equal(on.on, 'deck', `${b.id}: on the deck at the end`);
+      assert.ok(Math.abs(on.y - off.y) <= 0.3, `${b.id}: step onto the deck ${(on.y - off.y).toFixed(2)} m at end ${e}`);
+    }
+  }
+});

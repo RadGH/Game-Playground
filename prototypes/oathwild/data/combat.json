@@ -113,6 +113,7 @@
   "bossDmg": 1.0,
   "bossHp": 1.0
  },
+ "levelGap": { "_doc": "Owner report #184 (2026-11-29, lv 6 vs a lv 8 Wraith Knight: 'reduced to like 2 damage a hit … too far'). Each level a monster stands above you takes `perLevel` off your hits on it and adds `perLevel` to its hits on you, at most `max`; its armour and blows are read as at your level first (js/rules/level-gap.js). At or below your level nothing changes.", "perLevel": 0.08, "max": 0.25 },
  "farholdEnemies": {
   "_doc": "Laid over farhold/data/balance.json `enemies` in memory (js/rules/engine.js): how fast a monster's health and damage grow per level. Oathwild's characters grow faster per level than Farhold's (class points, ranks, class depth), so its monsters do too. Lead pass 2026-11-26: damage growth 1.05 -> 1.13 a level (from level 5 up a hero lost almost nothing to a same-level monster).",
   "perLevel": 1.316,

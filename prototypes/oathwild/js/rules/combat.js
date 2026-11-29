@@ -41,6 +41,7 @@ import { noticeRange, gainSkill, hasPerk } from './skills-use.js';
 import { createContainer, monsterTable, monsterFamily, gearPct } from './loot.js';
 import { wearOnRespawn, mountRefusal } from './inventory.js';
 import { casterAttack, casterAfterHit, steerBolt } from './caster-attack.js';
+import { heroHitsMonster, monsterHitsHero } from './level-gap.js';
 
 const CF = rules => rules.data.combat;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -803,13 +804,17 @@ export function hit(world, u, t, row, ctx = {}) {
     const saved = u.derived.damage, savedCrit = u.derived.critChance;
     u.derived.damage = ctx.powerRange || u.sheet.melee;
     u.derived.critChance = savedCrit + (row.critBonus || 0);
-    res = rules.rpg.strike(u, t, world.rng, { multiplier: Math.max(0, mult * (u.boost?.dmg || 1)), element: row.element || 'physical', skill: ctx.spell || null, pen: row.pen || 0, ranged: row.shape === 'bolt', noDamage: mult === 0 });
+    // a monster above your level: a small capped share off, not its whole armour curve (js/rules/level-gap.js, #184)
+    const gap = heroHitsMonster(rules, u, t), keepArmor = gap && [t.armor, t.magicResist];
+    if (gap) { t.armor = gap.armor; t.magicResist = gap.magicResist; }
+    res = rules.rpg.strike(u, t, world.rng, { multiplier: Math.max(0, mult * (u.boost?.dmg || 1) * (gap ? gap.mult : 1)), element: row.element || 'physical', skill: ctx.spell || null, pen: row.pen || 0, ranged: row.shape === 'bolt', noDamage: mult === 0 });
+    if (gap) [t.armor, t.magicResist] = keepArmor;
     u.derived.damage = saved; u.derived.critChance = savedCrit;
   } else {
     // a monster or a pet. rpg.strike multiplies the attacker's buffs and the target's debuffs itself
     // only when a pet hits a monster; every other pairing gets them here, once (lessons rule 33)
     const farholdApplies = !!(u.owner && !t.equipment);
-    let k = (farholdApplies ? 1 : outgoingFrom(u) * incomingFrom(t)) * mult;
+    let k = (farholdApplies ? 1 : outgoingFrom(u) * incomingFrom(t)) * mult * monsterHitsHero(rules, u, t);
     const element = row.element || u.ranged?.element || 'physical';
     // a shield blocks by itself: a physical blow from the front, at the shield's chance (blockRoll below)
     const blockK = t.kind === 'player' ? blockRoll(world, t, u, element) : 0;

@@ -69,7 +69,7 @@
           { "id": "skeleton_archer", "count": 1, "at": [10, 22] },
           { "id": "hollowborn", "count": 1, "at": [-14, -24] }
         ] },
-      "mausoleum_hill": { "name": "Mausoleum Hill", "at": [-98, -52], "levels": [6, 8], "respawnMinutes": 25, "chest": "hill_reliquary", "notice": 13,
+      "mausoleum_hill": { "name": "Mausoleum Hill", "at": [-108, -58], "levels": [5, 7], "respawnMinutes": 25, "chest": "hill_reliquary", "notice": 13,
         "spawns": [
           { "id": "wraith_knight", "count": 1, "rank": "boss", "at": [0, 0] },
           { "id": "skeleton_warrior", "count": 1, "at": [16, 10] },

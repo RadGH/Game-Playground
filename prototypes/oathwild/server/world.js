@@ -14,7 +14,7 @@ import {
   createWorld, addPlayer, removePlayer, refreshPlayer, step as simStep, respawnPlayer, die, castRefusal, spellPowerRange, spawnMonster, walkSpeedOf, knockUnit,
 } from '../js/rules/combat.js';
 import { createWorldState, fromJSON, toJSON, flagsFor, discoverShrine, setHomeShrine, homeShrine, clearCamp, campsToRespawn, note } from '../js/rules/world-state.js';
-import { openFor, takeItem, takeGold, takeAll, chestOpenFor, chestDef, isEmptyFor, createContainer, shareBest, chestPeek } from '../js/rules/loot.js';
+import { openFor, takeItem, takeGold, takeAll, chestOpenFor, chestDef, isEmptyFor, createContainer, shareBest, chestPeek, stackInto } from '../js/rules/loot.js';
 import { levelUp, pendingLevels, respec, respecPrice, addXp, xpToReach } from '../js/rules/levels.js';
 import { buyNode, choosePath, classDef, addToBar, spellSources, cleanNodes } from '../js/rules/classes.js';
 import { takeTalent } from '../js/rules/talents.js';
@@ -476,7 +476,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
             const i = list.findIndex(s => s.item.id === m.item); if (i < 0) return err(P, 'That is no longer here to buy back.');
             const { item: it, price } = list[i];
             if ((c.gold || 0) < price) return err(P, `Buying it back costs ${price} gold; you have ${c.gold || 0}.`);
-            list.splice(i, 1); c.gold -= price; c.bag.push(it);
+            list.splice(i, 1); c.gold -= price; stackInto(c.bag, it);   // goods join the stack already held
             say(P, `Bought back ${it.name} for ${price} gold.`, 'gold');
           }
           changed(P, { refresh: false });

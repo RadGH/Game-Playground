@@ -20,6 +20,7 @@ import { takeTalent, talentPointsLeft } from './talents.js';
 import { attrTotals } from './sheet.js';
 import { gainSkill } from './skills-use.js';
 import { planReach } from './casters.js';
+import { inTelegraph, escapeDir } from './telegraphs.js';
 
 /** Talents the bot takes, in order, when it can (the first one it can take each time). */
 export const BOT_TALENTS = ['weapon_focus', 'arcane_focus', 'toughness', 'deep_reserves', 'iron_lungs', 'weapon_specialist', 'battle_caster', 'second_wind', 'pack_master', 'fleet_foot'];
@@ -121,8 +122,15 @@ export function botInput(world, u, { basic = false, dodge = false, dodgeSkill = 
     // dodgeSkill: the share of tells this player reacts to (a hash of the tell, so the world's dice are untouched)
     const sees = m => dodgeSkill >= 1 || ((Math.imul(Math.round(m.windup.started * 20) + 7, 2654435761) ^ m.id.length * 977) >>> 0) % 1000 < dodgeSkill * 1000;
     // only a SPECIAL blow shows a mark (owner report #137); a plain blow is too quick to react to, so the bot never rolls from it
-    const w = foes.find(m => m.windup && m.windup.special !== false && m.windup.target === u.id && m.windup.until - world.t < 0.2 && dist(m, u) < (m.ranged || m.windup.ranged ? 99 : (m.windup.reach || m.reach || 2.2) + 1.5) && sees(m));
+    // a monster's special (D5) carries its mark (windup.tg): roll only when I stand in it, the quickest way out (into a ring)
+    const w = foes.find(m => m.windup && m.windup.special !== false && m.windup.until - world.t < 0.2 && sees(m) && (m.windup.tg ? inTelegraph(m.windup.tg, u.x, u.z, 0.5) : m.windup.target === u.id && dist(m, u) < (m.ranged || m.windup.ranged ? 99 : (m.windup.reach || m.reach || 2.2) + 1.5)));
+    if (w?.windup.tg) { input.move = escapeDir(w.windup.tg, u.x, u.z); input.dodge = true; return input; }
     if (w) { const ax = (u.x - w.x) / (dist(u, w) || 1), az = (u.z - w.z) / (dist(u, w) || 1); input.move = { x: az * 0.8 + ax * 0.6, z: -ax * 0.8 + az * 0.6 }; input.dodge = true; return input; }
+  }
+  // a monster's pool (a void zone) under my feet: walk out of it (a player does, without a roll)
+  if (dodge) {
+    const z = world.zones.find(z => z.place?.hostile && world.units.get(z.owner)?.side !== u.side && Math.hypot(u.x - z.x, u.z - z.z) < z.radius + 0.5);
+    if (z) { const d = Math.hypot(u.x - z.x, u.z - z.z) || 1; input.move = { x: (u.x - z.x) / d, z: (u.z - z.z) / d }; }
   }
   if (basic) return input;
   // spells: heal when hurt, otherwise the first damaging one in range that is ready

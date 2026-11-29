@@ -43,6 +43,8 @@ import { createContainer, monsterTable, monsterFamily, gearPct } from './loot.js
 import { wearOnRespawn, mountRefusal } from './inventory.js';
 import { casterAttack, casterAfterHit, steerBolt } from './caster-attack.js';
 import { heroHitsMonster, monsterHitsHero } from './level-gap.js';
+import { kiteMoveMult, actSlowSteps } from './kite.js';
+import { specialsFor, specialInRange, snapSeconds, makeTelegraph, inTelegraph, packTelegraph } from './telegraphs.js';
 
 const CF = rules => rules.data.combat;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -170,6 +172,7 @@ export function spawnMonster(world, monsterId, level, at, { rank = 'normal', cam
   // but answers a blow (cattle, boars); skittish never fights and runs from a hero who comes close (deer, raccoons)
   u.temper = def.temper || 'hostile';
   if (def.windup != null) u.windupSeconds = def.windup;     // its own tell (data/monsters.json `windup`), else combat.json
+  if (side === 'monsters') { const sp = specialsFor(rules, monsterId); if (sp.length) u.specials = sp; }   // D5: its marked blows (data/specials.json)
   if (u.temper !== 'hostile') u.aggroRange = 0;
   u.fleeRange = def.fleeRange ?? CF(rules).monsters.fleeDefault ?? 10;
   u.wander = side === 'monsters' ? (def.wander ?? (camp ? CF(rules).monsters.wanderCamp ?? 3 : CF(rules).monsters.wanderDefault ?? 9)) : 0;
@@ -179,6 +182,8 @@ export function spawnMonster(world, monsterId, level, at, { rank = 'normal', cam
 }
 
 // ---------------------------------------------------------------- the step
+
+export { kiteMoveMult, actSlowSteps };
 
 export function step(world, dt, inputs = {}) {
   const rules = world.rules;
@@ -253,10 +258,13 @@ function stepPlayer(world, u, input, dt) {
   if (input.mount) toggleMount(world, u, input);
 
   // movement (full speed at once and none when the stick is let go: no sliding — the browser predicts the same)
+  // D2 (owner 2026-11-29, kiting): slowed for a few steps after every attack / ability start, slower walking backwards
+  const slowed = u.actSlow > 0;
+  if (slowed) u.actSlow--;
   const dashing = (u.dash && u.dash.steps > 0) || !!u.rush;
   if (ctl.move && !dashing && input.move && (input.move.x || input.move.z)) {
     const dir = norm2(input.move.x, input.move.z);
-    let speed = walkSpeedOf(world, u);
+    let speed = walkSpeedOf(world, u) * kiteMoveMult(C.kite, dir, { x: Math.sin(u.facing), z: Math.cos(u.facing) }, slowed, u.mounted);
     if (u.swimming) speed *= C.swimMult ?? 0.6;               // u.swimming: set by the host from the ground each step
     if (u.sneaking) speed *= hasPerk(rules, u.char, 'soft_soles') ? 0.75 : 0.55;
     u.x += dir.x * speed * dt; u.z += dir.z * speed * dt;
@@ -298,7 +306,7 @@ function stepPlayer(world, u, input, dt) {
     if (spell && !(u.channel && u.channel.spell === spell)) castSpell(world, u, spell, { aim: input.aim, at: input.cast.at, held: input.cast.held });
   }
   // the weapon (or a shape's attack)
-  if (input.attack && ctl.act && world.t >= u.swingAt && !u.mounted && !u.rush) basicAttack(world, u, input);
+  if (input.attack && ctl.act && world.t >= u.swingAt && !u.mounted && !u.rush) { basicAttack(world, u, input); u.swingEvery = round2(u.swingAt - world.t); }
 }
 
 const round2 = v => Math.round(v * 100) / 100;
@@ -368,6 +376,7 @@ function basicAttack(world, u, input) {
   const s = u.sheet;
   const dir = aimDir(u, input.aim);
   const haste = 1 + (s.hastePct || 0) / 100 + auraTotalsOf(u).haste;
+  u.actSlow = actSlowSteps(C, world.dt || 0.05);            // D2: every attack slows you for a moment
   let power = 1;
   if (input.power && u.stamina >= C.stamina.powerAttack) { power = C.stamina.powerMult; spendStamina(world, u, C.stamina.powerAttack); }
   if (u.form?.basic) {
@@ -397,7 +406,9 @@ function basicAttack(world, u, input) {
   const st = strikeAt(weapon || null, u.swingStep);
   u.swingStep = (u.swingStep + 1) % Math.max(1, st.of || 1);
   u.swingAt = world.t + Math.max(0.2, t.every);
-  const row = { mult: (st.damage || 1) * power, element: 'physical', reach: st.reach + (s.reachBonus || 0), arc: Math.max(st.arc, 0.6) * 2, pen: st.pen || 0, applies: [] };
+  // D2: a weapon swing lands only in front of you (± kite.meleeFrontDegrees round where you aim), never behind
+  const front = (C.kite?.meleeFrontDegrees ?? 180) * Math.PI / 180;
+  const row = { mult: (st.damage || 1) * power, element: 'physical', reach: st.reach + (s.reachBonus || 0), arc: Math.min(Math.max(st.arc, 0.6), front) * 2, pen: st.pen || 0, applies: [], front: true };
   coneHit(world, u, row, dir, { powerRange: s.melee, basic: true });
   // a weapon in the off hand strikes right after, for Farhold's off-hand share of its own dice
   const off = u.char.gear?.offhand;
@@ -456,6 +467,7 @@ export function castSpell(world, u, spellId, { aim = null, at = null, held = fal
     u.mp -= Gear.spellCost(world, u, row);
     if (row.hpCost) u.hp = Math.max(1, u.hp - u.maxHp * row.hpCost);
     u.cooldowns[spellId] = world.t + row.cooldown * (1 - (s.cooldownPct || 0) / 100);
+    u.actSlow = actSlowSteps(CF(rules), world.dt || 0.05);  // D2: every ability start slows you for a moment
   }
   if (u.kind === 'player') Gear.onCast(world, u, spellId, row, { aim, at, echo });
   dismount(world, u);
@@ -588,7 +600,7 @@ function coneHit(world, u, row, dir, ctx) {
     const d = Math.hypot(dx, dz);
     if (d > reach + bodyR(t)) continue;
     const ang = Math.acos(Math.max(-1, Math.min(1, (dx * dir.x + dz * dir.z) / (d || 1))));
-    if (d > 0.8 && ang > half) continue;
+    if (d > 0.8 ? ang > half : row.front && ang > Math.PI / 2) continue;   // (a weapon swing: even a body pressed against you must be in front)
     hit(world, u, t, row, ctx); n++;
   }
   if (!n && ctx.basic) emit(world, { t: 'miss', who: u.id });
@@ -642,6 +654,7 @@ function stepProjectiles(world, dt) {
     for (let k = 0; k < 2 && !done; k++) {
       p.x += p.dx * stepLen / 2; p.z += p.dz * stepLen / 2;
       p.left -= stepLen / 2;
+      if (p.ghost) { if (p.left <= 0) done = true; continue; }   // drawn only: its blow already landed (a special's shot, D5)
       for (const t of world.units.values()) {
         if (t === owner || p.hit.has(t.id) || !isFoe(owner, t) || t.downed) continue;
         if (Math.hypot(t.x - p.x, t.z - p.z) > R + bodyR(t) + (p.row.explode ? (CF(world.rules).projectile.explodeExtra ?? 0.35) : 0)) continue;
@@ -965,7 +978,7 @@ function stepZones(world) {
       z.next += z.every;
       const p = z.place;
       if (p.strike?.mult) {
-        const strikeRow = { ...z.row, mult: p.strike.mult, applies: p.strike.status ? [{ id: p.strike.status, over: {} }] : [], knock: null, repeats: 1 };
+        const strikeRow = { ...z.row, mult: p.strike.mult, applies: p.strike.status ? [{ id: p.strike.status, over: p.strike.over || {} }] : [], knock: null, repeats: 1 };
         for (const t of foesNear(world, u, z, z.radius).slice(0, p.strike.targets || 8)) hit(world, u, t, strikeRow, z.ctx);
       }
       if (p.debuff) for (const t of foesNear(world, u, z, z.radius)) applyAura(rules, t, p.debuff.id, { over: p.debuff, source: u.id, spell: z.ctx.spell });
@@ -1106,6 +1119,7 @@ function stepMonster(world, m, dt) {
   const C = CF(rules).monsters;
   if (!m.alive) return;
   if (m.flight) return;                       // thrown: it flies (stepFlights), it does not think
+  if (m.charge) { m.x += m.charge.dx; m.z += m.charge.dz; if (--m.charge.steps <= 0) m.charge = null; return; }   // a special's run (after its blow)
   const ctl = control(m);
   // walking home after a leash: it ignores everyone and cannot be hurt until it is back
   if (m.returning) {
@@ -1151,6 +1165,8 @@ function stepMonster(world, m, dt) {
     else if (dist(m, m.home) > 1 && ctl.move) moveToward(m, m.home, m.speed * 1.4 * dt, world);
     return;
   }
+  // D5: a fight starting (or one long over) sets the clock for its first special
+  if (m.specials && (m.specialAt == null || world.t - m.lastFight > 6)) m.specialAt = world.t + (m.specials[0].first ?? 2.5);
   m.lastFight = world.t;
   // leash: dragged too far from home, it gives up and heals
   if (dist(m, m.home) > (m.leash ?? C.leashMetres)) {      // (m.leash: an arena monster follows across the whole floor)
@@ -1163,6 +1179,15 @@ function stepMonster(world, m, dt) {
   const d = dist(m, target);
   m.facing = Math.atan2(target.x - m.x, target.z - m.z);
   if (ctl.fleeing) { moveToward(m, { x: m.x * 2 - target.x, z: m.z * 2 - target.z }, runSpeedOf(world, m) * dt); return; }
+  // D5: its special, when ready and the target is in its range (a charge or a shot from further off than a blow)
+  if (m.specials && ctl.act && world.t >= m.swingAt && world.t >= m.specialAt) {
+    // in turn; a boss with two uses the next one its target is in range of (a charge needs room, a cleave closeness)
+    const n = m.specials.length, at = m.specialNo || 0;
+    for (let k = 0; k < n; k++) {
+      const sp = m.specials[(at + k) % n];
+      if (specialInRange(sp, d, bodyR(target))) { m.specialNo = at + k; startSpecial(world, m, target, sp); return; }
+    }
+  }
   const reach = m.ranged ? m.ranged.range * C.rangedKeep : (m.reach || 2.2) + bodyR(target);
   if (d > reach) {
     if (ctl.move) moveToward(m, target, runSpeedOf(world, m) * (1 - slowOf(m)) * dt, world);
@@ -1181,15 +1206,55 @@ export function windupOf(rules, m) {
 }
 function startWindup(world, m, target) {
   const C = CF(world.rules).monsters, SP = C.special;
-  // plain blow or special (owner report #137): every `every`-th blow is a special — the only one with a mark on the ground
-  m.blows = (m.blows || 0) + 1;
-  const every = m.rank === 'boss' ? (SP?.bossEvery ?? 2) : (SP?.every ?? 3);
-  const special = !SP || m.blows % every === 0;
-  const secs = special ? Math.max(windupOf(world.rules, m), SP?.windup ?? 0) : (SP.plainWindup ?? 0.3);
-  m.windup = { target: target.id, until: world.t + secs, started: world.t, special };
+  // a PLAIN blow (D5, owner 2026-11-29): a short lean-back, no mark on the ground; only a special (startSpecial) is marked
+  const secs = snapSeconds(SP?.plainWindup ?? 0.3, world.dt || 0.05);
+  m.windup = { target: target.id, until: world.t + secs, started: world.t, special: false };
   m.facing = Math.atan2(target.x - m.x, target.z - m.z);
-  const reach = m.ranged ? m.ranged.range : (m.reach || 2.2) + (C.windupReachSlack ?? 0.6) + (special ? SP?.reachBonus ?? 0 : 0);
-  emit(world, { t: 'windup', who: m.id, to: target.id, seconds: round2(secs), ranged: !!m.ranged, special, reach: round2(reach), arc: round2((C.windupArcDegrees ?? 110) * Math.PI / 180), facing: round2(m.facing) });
+  const reach = m.ranged ? m.ranged.range : (m.reach || 2.2) + (C.windupReachSlack ?? 0.6);
+  emit(world, { t: 'windup', who: m.id, to: target.id, seconds: round2(secs), ranged: !!m.ranged, special: false, reach: round2(reach), arc: round2((C.windupArcDegrees ?? 110) * Math.PI / 180), facing: round2(m.facing) });
+}
+
+/**
+ * A special (D5, data/specials.json via js/rules/telegraphs.js): it stands, its mark is fixed on the ground and fills for
+ * the special's windup (whole steps), then resolveSpecial lands it on whoever is inside — exactly when the fill ends.
+ * The windup event carries the mark (`tg`) and its kind; `at` + `seconds` is the moment of the blow.
+ */
+function startSpecial(world, m, target, sp) {
+  const secs = snapSeconds(sp.windup ?? 1, world.dt || 0.05);
+  m.facing = Math.atan2(target.x - m.x, target.z - m.z);
+  const tg = makeTelegraph(sp, m, target);
+  m.windup = { target: target.id, until: world.t + secs, started: world.t, special: true, sp, tg, reach: tg.length || tg.radius, ranged: !!sp.shot };
+  m.specialNo = (m.specialNo || 0) + 1;
+  m.specialAt = world.t + secs + (sp.every ?? 8);
+  emit(world, { t: 'windup', who: m.id, to: target.id, seconds: round2(secs), special: true, kind: sp.id, name: sp.name, element: sp.element || 'physical', tg: packTelegraph(tg), ranged: !!sp.shot, reach: round2(tg.length || tg.radius), facing: round2(m.facing) });
+}
+
+function resolveSpecial(world, m, w, target) {
+  const rules = world.rules, sp = w.sp, tg = w.tg, dt = world.dt || 0.05;
+  const row = { mult: sp.damage ?? 2, element: sp.element || 'physical', ranged: !!sp.shot, applies: sp.status ? [{ id: sp.status, over: sp.statusOver || {} }] : [] };
+  m.swingAt = world.t + Math.max(CF(rules).monsters.recoverMin ?? 0.35, 0.6);
+  if (tg.shape === 'pool') {
+    // a void zone: it stays and hurts every `tick` s; its first tick is NOW (stepZones runs later in this same step)
+    const z = { id: newId(world, 'z'), owner: m.id, x: tg.at[0], z: tg.at[1], radius: tg.radius, until: world.t + (sp.seconds ?? 5), every: sp.tick ?? 1, next: world.t, place: { strike: { mult: row.mult, status: sp.status || null, over: sp.statusOver || null }, hostile: true }, row, ctx: { basic: true, special: true }, kind: sp.id };
+    world.zones.push(z);
+    emit(world, { t: 'zone', who: m.id, id: z.id, kind: sp.id, hostile: true, element: row.element, at: [round2(z.x), round2(z.z)], t0: round2(world.t), radius: z.radius, seconds: sp.seconds ?? 5, tick: z.every });
+    return;
+  }
+  let n = 0;
+  for (const t of targetsOf(world, m)) if (inTelegraph(tg, t.x, t.z, bodyR(t))) { hit(world, m, t, row, { basic: true, special: true }); n++; }
+  if (!n && target) emit(world, { t: 'miss', who: m.id, to: target.id, dodged: true, whiff: true });
+  if (sp.rush) {
+    // it runs the line (after the blow, which landed on the fill's last step): about 0.2 s
+    const len = Math.max(0, tg.length - 0.6), steps = Math.max(1, Math.round(0.2 / dt));
+    m.charge = { dx: tg.dir[0] * len / steps, dz: tg.dir[1] * len / steps, steps };
+    m.facing = Math.atan2(tg.dir[0], tg.dir[1]);
+    emit(world, { t: 'rush', who: m.id, from: [round2(m.x), round2(m.z)], to: [round2(m.x + tg.dir[0] * len), round2(m.z + tg.dir[1] * len)], seconds: round2(steps * dt) });
+  }
+  if (sp.shot && tg.shape === 'line') {
+    // the arrow is drawn flying down the line it hit along (a ghost: the blow already landed)
+    world.projectiles.push({ id: newId(world, 'b'), owner: m.id, x: m.x, z: m.z, dx: tg.dir[0], dz: tg.dir[1], speed: CF(rules).projectile.arrow * 1.4, left: tg.length, row, ctx: { basic: true }, pierce: 0, hit: new Set(), bounces: 0, keep: 1, ghost: true });
+    emit(world, { t: 'projectile', who: m.id, to: target?.id || null });
+  }
 }
 function stepWindup(world, m, ctl, dt) {
   const rules = world.rules;
@@ -1197,6 +1262,22 @@ function stepWindup(world, m, ctl, dt) {
   const w = m.windup;
   const target = world.units.get(w.target);
   if (!ctl.act) { cancelWindup(world, m); return; }
+  if (w.tg) {
+    // a special: it does not turn or move; the mark is fixed. It lands when the fill ends, alive target or not.
+    if (world.t < w.until - 1e-9) return;
+    m.windup = null;
+    resolveSpecial(world, m, w, target);
+    return;
+  }
+  // D2: a plain melee blow lunges at its target over the windup's last moment (you cannot hover just outside its reach)
+  const K = CF(rules).kite;
+  if (!m.ranged && K?.lungeMetres > 0 && target && target.alive && !target.downed) {
+    const left = w.until - world.t, n = Math.max(1, Math.round((K.lungeSeconds ?? 0.15) / dt));
+    if (left > 1e-9 && left <= n * dt + 1e-9) {
+      const gap = dist(m, target) - Math.max(bodyR(m) + bodyR(target) + 0.3, (m.reach || 2.2) + bodyR(target) - 0.4);   // only to inside its own reach
+      if (gap > 0) { const k = Math.min(gap, K.lungeMetres / n), f = norm2(target.x - m.x, target.z - m.z); m.x += f.x * k; m.z += f.z * k; }
+    }
+  }
   if (target && target.alive && !target.downed) {
     // turn toward the target, but only so fast: a roll to the side leaves the blow's arc
     const want = Math.atan2(target.x - m.x, target.z - m.z);
@@ -1206,10 +1287,12 @@ function stepWindup(world, m, ctl, dt) {
   }
   if (world.t < w.until - 1e-9) return;
   m.windup = null;
-  m.swingAt = world.t + Math.max(C.recoverMin ?? 0.35, (m.attackEvery || 1.5) - windupOf(rules, m));
+  // the time between blows stays attackEvery: the recovery is what is left after THIS blow's own windup (a plain blow's
+  // is short — counting the long special windup here made bosses swing far faster once every blow was plain, D5)
+  m.swingAt = world.t + Math.max(C.recoverMin ?? 0.35, (m.attackEvery || 1.5) - (w.until - w.started));
   if (!target || !target.alive || target.downed) { emit(world, { t: 'windupEnd', who: m.id, cancelled: true }); return; }
   const applies = m.onHit ? m.onHit.map(id => ({ id, over: {} })) : [];
-  const SP = C.special, special = !!w.special, mult = SP ? (special ? SP.damage ?? 1 : SP.plainDamage ?? 1) : 1;
+  const SP = C.special, special = false, mult = SP?.plainDamage ?? 1;
   const fx = Math.sin(m.facing), fz = Math.cos(m.facing);
   if (m.ranged) {
     // the shot leaves where it faces now: a hero who rolled aside since the tell began is not where it flies
@@ -1225,7 +1308,7 @@ function stepWindup(world, m, ctl, dt) {
   }
   // the blow lands on whoever is still in front of it and within reach (+ a little slack)
   const dx = target.x - m.x, dz = target.z - m.z, d = Math.hypot(dx, dz);
-  const inReach = d <= (m.reach || 2.2) + bodyR(target) + (C.windupReachSlack ?? 0.6) + (special ? SP?.reachBonus ?? 0 : 0);
+  const inReach = d <= (m.reach || 2.2) + bodyR(target) + (C.windupReachSlack ?? 0.6);
   const inArc = d < 0.8 || (dx * fx + dz * fz) / d >= Math.cos((C.windupArcDegrees ?? 110) * Math.PI / 360);
   if (inReach && inArc) hit(world, m, target, { mult, element: 'physical', applies }, { basic: true, special });
   else emit(world, { t: 'miss', who: m.id, to: target.id, dodged: true, whiff: true });

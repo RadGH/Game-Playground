@@ -16,6 +16,7 @@ import {
 import { createWorldState, fromJSON, toJSON, flagsFor, discoverShrine, setHomeShrine, homeShrine, clearCamp, campsToRespawn, note } from '../js/rules/world-state.js';
 import { openFor, takeItem, takeGold, takeAll, chestOpenFor, chestDef, isEmptyFor, createContainer, shareBest, chestPeek, stackInto, rollItem } from '../js/rules/loot.js';
 import { makeUnique } from '../js/rules/uniques.js';
+import { specialsFor } from '../js/rules/telegraphs.js';
 import { levelUp, pendingLevels, respec, respecPrice, addXp, xpToReach } from '../js/rules/levels.js';
 import { buyNode, choosePath, classDef, addToBar, spellSources, cleanNodes } from '../js/rules/classes.js';
 import { takeTalent } from '../js/rules/talents.js';
@@ -252,6 +253,24 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         const m = spawnMonster(world, defs ? defs[i] : 'vale_wolf', defs ? 6 : 1, [u.x + Math.sin(a) * r, u.z + Math.cos(a) * r]);
         if (m) { m.hp = m.maxHp = msg.hp > 0 ? msg.hp : 1e7; m.speed = 0; m.attackEvery = 1e6; m.aggroRange = 0; m.home = { x: m.x, z: m.z }; m.facing = Math.atan2(u.x - m.x, u.z - m.z); }
       }
+      return;
+    }
+    // dev builds only: a monster with special `kind` (data/specials.json) right in front, starting it at once with its
+    // windup stretched to `seconds` (screenshots of each mark mid-fill, tests/ui/telegraph-shots.mjs); the hero cannot
+    // be hurt meanwhile. `id`: which monster (else the first one data/specials.json gives the kind to).
+    if (msg.t === 'devTell' && dev) {
+      const u = unitOf(P); if (!u) return;
+      const S = rules.data.specials, kind = S.kinds[msg.kind] ? msg.kind : 'cleave';
+      const id = (typeof msg.id === 'string' && S.monsters[msg.id] && msg.id) || Object.keys(S.monsters).find(k => (S.monsters[k].specials || [S.monsters[k].special]).includes(kind));
+      for (const m of [...world.units.values()]) if (m.kind === 'monster' && Math.hypot(m.x - u.x, m.z - u.z) < 40) world.units.delete(m.id);
+      const sp = specialsFor(rules, id).find(k => k.id === kind);
+      const f = Number.isFinite(msg.face) ? msg.face : u.facing || 0, r = Number(msg.r) > 0 ? Number(msg.r) : sp.rush ? 7 : sp.shape === 'ring' ? 3.2 : 3;
+      const m = spawnMonster(world, id, Math.max(1, P.char.level || 1), [u.x + Math.sin(f) * r, u.z + Math.cos(f) * r]);
+      if (!m) return;
+      m.hp = m.maxHp = 1e7; m.aggroRange = 60; m.leash = 1e9; m.home = { x: m.x, z: m.z }; m.speed = 0;
+      m.specials = [{ ...sp, windup: Math.max(0.5, Math.min(12, Number(msg.seconds) || sp.windup)), every: 1e6 }];
+      m.specialAt = 0; m.lastFight = world.t; m.swingAt = 0;
+      u.safeUntil = world.t + 600;
       return;
     }
     // dev builds only: everything out in the arena match falls (a wave, or the champion): screenshots and the screen walk
@@ -797,6 +816,10 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       const ev = events.filter(e => eventFor(e, me));
       const msg = { t: 's', tk: tick, wt: R2(world.t), ack: P.ack, u: rows };
       const sp = speedOf(me); if (sp !== P.sp) { P.sp = sp; msg.sp = sp; }
+      // D2 kiting: my swing clock and slow after the acked input, so the browser predicts the slow a swing leaves exactly
+      // (js/client/play/predict.js syncAct); `se` = how long my last swing made me wait (my weapon's pace), when it changes
+      msg.sw = R2(Math.max(-1, (me.swingAt || 0) - world.t)); msg.sl = me.actSlow || 0;
+      if (me.swingEvery && me.swingEvery !== P.se) { P.se = me.swingEvery; msg.se = me.swingEvery; }
       if (add.length) msg.add = add;
       if (gone.length) msg.gone = gone;
       if (ev.length) msg.ev = ev;

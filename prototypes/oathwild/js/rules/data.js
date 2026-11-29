@@ -34,6 +34,7 @@ export const RULES_DATA_FILES = {
   glossary: '../../data/glossary.json',   // linked words in cards (js/rules/terms.js, js/client/ui/terms.js)
   affixes: '../../data/affixes.json',     // Oathwild's own item affixes + weapon kinds (js/rules/item-affixes.js, D6)
   uniques: '../../data/uniques.json',     // uniques, sets and their drops (js/rules/uniques.js, D7)
+  specials: '../../data/specials.json',   // monster specials + their marks on the ground (js/rules/telegraphs.js, D5)
 };
 
 /** URL of one data file, resolved against this module. */

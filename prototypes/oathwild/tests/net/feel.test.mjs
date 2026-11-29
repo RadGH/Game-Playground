@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { setup } from './harness.mjs';
 import { BTN } from '../../js/net/protocol.js';
 import { knockUnit } from '../../js/rules/combat.js';
+import { specialsFor } from '../../js/rules/telegraphs.js';
 
 const input = (q, o = {}) => ({ t: 'in', q, mx: 0, mz: 0, ax: 0, ay: 0, az: 0, dx: 0, dy: 0, dz: 1, b: 0, c: -1, h: false, ...o });
 
@@ -18,7 +19,8 @@ test('a tell, the blow, a throw + knockdown and a roll reach the client through 
   for (const m of R.world.units.values()) if (m.kind === 'monster' && m !== wolf) R.world.units.delete(m.id);
   wolf.x = u.x; wolf.z = u.z + 2; wolf.home = { x: wolf.x, z: wolf.z }; wolf.hp = wolf.maxHp = 1e6; wolf.aggroRange = 50; wolf.temper = 'hostile';
   u.safeUntil = 0; u.hp = u.maxHp = 1e6;
-  wolf.blows = 2;   // its next blow is a SPECIAL (every 3rd, combat.json monsters.special; owner report #137): the one with a mark
+  // its first blow is a SPECIAL (D5: data/specials.json — only a special has a mark): a heavy cleave, ready now
+  wolf.specials = specialsFor(R.world.rules, 'road_thug'); wolf.specialAt = 0; wolf.lastFight = R.world.t;
   a.clear();
   let q = 0;
   env.run(3, () => a.send(input(++q)));
@@ -30,6 +32,8 @@ test('a tell, the blow, a throw + knockdown and a roll reach the client through 
   // a special blow's tell is long enough to roll from and carries the facing its mark is drawn along (plain blows are short, unmarked)
   const up = ev.find(e => e.t === 'windup' && e.who === wolf.id && e.special);
   assert.ok(up && up.seconds > 0.6 && up.to === u.id && Number.isFinite(up.facing), `the special tell reached me ${JSON.stringify(up)}`);
+  assert.ok(up.tg?.shape === 'cone' && up.tg.at.length === 2 && up.kind === 'cleave', `with its mark ${JSON.stringify(up.tg)}`);
+  assert.ok(snaps.some(s => s.sw != null && s.sl != null), 'my swing clock and slow came with the snapshots (D2 prediction)');
   assert.ok(ev.filter(e => e.t === 'windup' && e.who === wolf.id).every(e => e.special || e.seconds <= 0.35), 'plain blows are quick and unmarked');
   assert.ok(ev.some(e => e.t === 'hit' && e.from === wolf.id && e.at - up.at >= up.seconds - 1e-6), 'and the blow after it');
   const k = ev.find(e => e.t === 'knock' && e.who === wolf.id);

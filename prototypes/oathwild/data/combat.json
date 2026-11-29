@@ -86,7 +86,7 @@
   "windupReachSlack": 0.6,
   "windupArcDegrees": 110,
   "windupTurn": 0,
-  "special": { "_doc": "Owner report #137 (2026-11-26): 'Wolves and boars attack with a cone effect indicator … should be reserved only for special attacks where it is feasible to dodge them. These indicators seem to deal damage even if you dodge them.' A monster's blows are plain (a short lean-back, no mark on the ground, `plainWindup` s, x`plainDamage`) except every `every`-th, which is a SPECIAL blow: the red cone (or line for a shooter) shows for `windup` s, it hits x`damage`, reaches `reachBonus` m further, and you can roll out of it. Bosses do a special every `bossEvery`-th blow. While winding up a monster no longer turns (windupTurn 0): the blow lands exactly where the mark shows (lessons rule 22).", "every": 3, "bossEvery": 2, "windup": 0.85, "damage": 1.7, "reachBonus": 0.6, "plainWindup": 0.3, "plainDamage": 0.7 },
+  "special": { "_doc": "Owner report #137 (2026-11-26) and D5 (2026-11-29: 'every enemy has a conical effect that is trivial, meaningless … reduce those indicators to only what is significantly strong'): a monster's ordinary blows are PLAIN — a short lean-back (`plainWindup` s), no mark on the ground, x`plainDamage`, and a short lunge (kite.lunge*). Only a monster with a special in data/specials.json ever shows a mark, for that special alone (its own shape, windup, damage and cooldown). While winding up a monster no longer turns (windupTurn 0): the blow lands exactly where the mark shows (lessons rule 22).", "plainWindup": 0.3, "plainDamage": 0.85 },
   "recoverMin": 0.35,
   "_windupDoc": "Every monster blow has a tell (lessons rule 39; owner 2026-11-26: 'make dodging work'): it stops, turns to its target and winds up for `windup` seconds (a monster row may set its own; bosses `windupBoss`, shooters `windupRanged`) while a red mark shows on the ground; then it strikes whoever is still in front of it (within `windupArcDegrees`) and within reach + `windupReachSlack`. It turns at most `windupTurn` radians a second while winding up (0 since owner report #137: the blow lands where the mark shows), so a roll to the side or back takes you out of it; plain vs special blows: `special`; a roll through it is untouchable anyway. A stagger or knockdown cancels the blow. The time between blows stays `attackEvery` (at least `recoverMin` after a blow)."
  },
@@ -168,6 +168,15 @@
   },
   "heavyShare": 0.18,
   "heavyStagger": 0.35
+ },
+ "kite": {
+  "_doc": "D2 (owner 2026-11-29: 'Kiting is very easy … hold backwards and keep swinging and you land 100% of the hits and the enemy can't land any. Attacking and using abilities should cause a 0.5 second of slowness'). Every attack and every ability start slows the hero to `actSlow` of their speed for `actSlowSeconds` (counted in whole 20 Hz steps; js/rules/combat.js and the browser's prediction js/client/play/predict.js run the same steps, the server sends its swing clock so they agree). Walking backwards (away from where you aim) is `backMult` of your speed, sideways is full speed, in between blends. A melee weapon swing only lands on foes within `meleeFrontDegrees` either side of where you aim. A monster's plain blow lunges up to `lungeMetres` toward its target over the last `lungeSeconds` of its windup, so you cannot hover just outside its reach. These are rules numbers (the server reads them), so they live here and not in data/tuning.json (the browser-only feel panel).",
+  "actSlow": 0.5,
+  "actSlowSeconds": 0.5,
+  "backMult": 0.65,
+  "meleeFrontDegrees": 70,
+  "lungeMetres": 1.3,
+  "lungeSeconds": 0.15
  },
  "rush": {
   "_doc": "Spells that move the caster (js/rules/combat.js rush; the browser's prediction runs the same steps, so nothing snaps back). `leap`: the hero jumps to the aimed ground point (at most the row's `range`) over `leapSeconds`, cannot be hit in the air, and on landing hits everything within the row's `radius` (with its `knock`). `dash` (a charge): the hero runs the row's dash range at `dashSpeed` metres a second, hitting each foe it passes once, untouchable while it runs.",

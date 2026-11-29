@@ -140,7 +140,7 @@ export default {
     // built in the page from the same pure modules the server uses (js/rules/arena.js), in the server's own shapes
     fake('arena-board', '.win-arena .ar-card', async () => {
       const A = await import('./js/rules/arena.js'); const app = window.app, c = app.me.char;
-      await app.openWindow('arena', { kind: 'arena', level: c.level, wins: 0, busy: null, next: 'garran', brackets: A.brackets(app.rules).map(b => ({ id: b.id, name: b.name, levels: b.levels, mark: A.bracketMark(app.rules, c, b), clears: 0, first: true, kinds: A.rosterFor(app.rules, b).normals.length, bosses: A.rosterFor(app.rules, b).bosses.map(id => app.rules.data.monsters.monsters[id].name).slice(0, 4) })) });
+      await app.openWindow('arena', { kind: 'arena', level: c.level, wins: 0, busy: null, next: 'garran', brackets: A.brackets(app.rules).map(b => ({ id: b.id, name: b.name, levels: b.levels, mark: A.bracketMark(app.rules, c, b), clears: 0, first: true, locked: A.bracketRefusal(app.rules, c, b.id), kinds: A.rosterFor(app.rules, b).normals.length, bosses: A.rosterFor(app.rules, b).bosses.map(id => app.rules.data.monsters.monsters[id].name).slice(0, 4) })) });
     }, async (page, ctx) => { await click(page, '.win-arena .ar-card[data-pick="b3"]', ctx); await page.waitForTimeout(500); }),
     fake('arena-ladder', '.win-arena .ar-rank', async () => {
       const A = await import('./js/rules/arena.js'); const app = window.app, c = app.me.char;

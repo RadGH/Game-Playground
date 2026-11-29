@@ -234,7 +234,7 @@ test('everyone down: back to the court, XP kept, no reward', async () => {
   const env = await setup({ build: 'dev' });
   const a = await arenaPlayer(env, 'Cy');
   const R = roomOf(env, a), u = meOf(env, a);
-  await a.send({ t: 'act', a: 'arena-start', bracket: 'b9' });
+  await a.send({ t: 'act', a: 'arena-start', bracket: 'b1' });
   env.run(12);
   const xp0 = u.char.xp;
   await a.send({ t: 'devDown' });          // (dev build) fall where you stand: the only hero in the match is down
@@ -246,6 +246,25 @@ test('everyone down: back to the court, XP kept, no reward', async () => {
   assert.equal((a.last('arena').view.rewards || []).length, 0, 'no reward');
   assert.ok(!R.arena.match, 'the match is over');
   assert.ok(![...R.world.units.values()].some(m => m.kind === 'monster'), 'its monsters are gone');
+});
+
+test('brackets open in order (D1): a new hero cannot start Silver ("Clear Steel first."); the board says so; a bracket already won stays open', async () => {
+  const env = await setup({ build: 'dev' });
+  const a = await arenaPlayer(env, 'Lock');
+  const R = roomOf(env, a), u = meOf(env, a);
+  await a.send({ t: 'act', a: 'arena-start', bracket: 'b5' });
+  env.run(1);
+  assert.match(a.last('err')?.msg || '', /Clear Steel first/);
+  assert.ok(!R.arena.match, 'no match started');
+  await a.send({ t: 'act', a: 'arena-board' });
+  const w = a.last('win');
+  assert.equal(w.brackets[0].locked, null, 'Novice is open');
+  assert.equal(w.brackets[1].locked, 'Clear Novice first.');
+  // an old save that skipped ahead (cleared b1-b4 and b9): b9 and b5 open, b6-b8 locked
+  u.char.arena = { clears: { b1: 1, b2: 1, b3: 1, b4: 1, b9: 1 } };
+  await a.send({ t: 'act', a: 'arena-board' });
+  const v = a.last('win');
+  assert.deepEqual(v.brackets.map(b => !!b.locked), [false, false, false, false, false, true, true, true, false]);
 });
 
 test('champion bout: Garran (rank 10) after Novice — his unique, the title on my name, the next rank; the ladder asks for the bracket first', async () => {

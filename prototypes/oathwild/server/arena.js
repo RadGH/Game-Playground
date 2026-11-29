@@ -16,7 +16,7 @@
 // { t: 'win', kind: 'arena' | 'ladder' | 'arenaReward', … } and 'say' lines.
 import { createMatch, matchInputs, stepMatch, endMatch, matchView } from '../js/rules/arena-match.js';
 import {
-  brackets, bracketOf, bracketMark, rosterFor, champions, championOf, challengeRefusal, arenaRecord, recordClear,
+  brackets, bracketOf, bracketMark, bracketRefusal, rosterFor, champions, championOf, challengeRefusal, arenaRecord, recordClear,
   recordChampion, rewardShare, makeUnique, titleOf, nextChampion,
 } from '../js/rules/arena.js';
 import { refreshPlayer } from '../js/rules/combat.js';
@@ -110,7 +110,8 @@ export function createArenaMode(api) {
       t: 'win', kind: 'arena', busy: M ? matchView(M, world) : null, level: P.char.level, wins: rec.wins,
       brackets: brackets(rules).map(b => {
         const R = rosterFor(rules, b);
-        return { id: b.id, name: b.name, levels: b.levels, mark: bracketMark(rules, P.char, b), clears: rec.clears[b.id] || 0, first: !rec.clears[b.id], kinds: R.normals.length, bosses: R.bosses.map(id => rules.data.monsters.monsters[id]?.name || id).slice(0, 4) };
+        const locked = bracketRefusal(rules, P.char, b.id);
+        return { id: b.id, name: b.name, levels: b.levels, mark: bracketMark(rules, P.char, b), clears: rec.clears[b.id] || 0, first: !rec.clears[b.id], locked, kinds: R.normals.length, bosses: R.bosses.map(id => rules.data.monsters.monsters[id]?.name || id).slice(0, 4) };
       }),
       next: nextChampion(rules, P.char)?.id || null,
     };
@@ -145,6 +146,7 @@ export function createArenaMode(api) {
     } else {
       bracket = bracketOf(rules, m.bracket);
       if (!bracket) return err(P, 'Pick a bracket on the board.');
+      const why = bracketRefusal(rules, P.char, bracket.id); if (why) return err(P, why);   // D1: in order
     }
     const heroes = [...players.values()].map(Q => unitOf(Q)).filter(x => x && !x.downed);
     M = createMatch(rules, world, { kind, bracket, champion: champ?.id || null, heroes: heroes.map(x => x.id), seed: hashStr(`${meta.code}:${ws.arena.matches}:${world.t}`), place: L });

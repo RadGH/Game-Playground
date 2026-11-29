@@ -28,16 +28,17 @@
     "_doc": "Monsters that make a good mini-boss for wave 3 (any of the bracket's roster that is in this list; otherwise the toughest normal of the roster).",
     "ids": ["bounty_hunter", "goblin_shaman", "road_thug", "field_scarecrow", "bristleback", "wraith_knight", "drowned_brute", "earth_elemental", "brown_bear", "orc_grunt", "mountain_lion"]
   },
+  "_bracketsDoc": "Brackets open in order (owner 2026-11-29, D1: \"I was able to skip arena Silver Gold Veteran and Master and jump straight to Legend\"): `needs` = the bracket you must have won first. The first is always open; a bracket you have already won stays open (old saves keep what they cleared). js/rules/arena.js bracketRefusal is the one check (server start + the board).",
   "brackets": [
     { "id": "b1", "name": "Novice", "levels": [1, 2] },
-    { "id": "b2", "name": "Bronze", "levels": [2, 4] },
-    { "id": "b3", "name": "Iron", "levels": [3, 5] },
-    { "id": "b4", "name": "Steel", "levels": [4, 6] },
-    { "id": "b5", "name": "Silver", "levels": [5, 7] },
-    { "id": "b6", "name": "Gold", "levels": [6, 8] },
-    { "id": "b7", "name": "Veteran", "levels": [7, 9] },
-    { "id": "b8", "name": "Master", "levels": [8, 10] },
-    { "id": "b9", "name": "Legend", "levels": [9, 10] }
+    { "id": "b2", "name": "Bronze", "levels": [2, 4], "needs": "b1" },
+    { "id": "b3", "name": "Iron", "levels": [3, 5], "needs": "b2" },
+    { "id": "b4", "name": "Steel", "levels": [4, 6], "needs": "b3" },
+    { "id": "b5", "name": "Silver", "levels": [5, 7], "needs": "b4" },
+    { "id": "b6", "name": "Gold", "levels": [6, 8], "needs": "b5" },
+    { "id": "b7", "name": "Veteran", "levels": [7, 9], "needs": "b6" },
+    { "id": "b8", "name": "Master", "levels": [8, 10], "needs": "b7" },
+    { "id": "b9", "name": "Legend", "levels": [9, 10], "needs": "b8" }
   ],
   "board": {
     "_doc": "How the bracket board marks a bracket for a hero: 'hard' when the hero is more than `hardBelow` levels under its low end (still allowed — owner: not locked), 'easy' when the hero is above its high end (rewards then roll at the bracket's level).",

@@ -26,6 +26,7 @@ const LINE = {
   people: '<circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3.5 19c.5-3.5 2.8-5.5 5.5-5.5s5 2 5.5 5.5M14.5 14c2.6-.4 5 1.3 5.5 5"/>',
   globe: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/>',
   lockOpen: '<rect x="6" y="11" width="12" height="8" rx="1.5"/><path d="M9 11V8a3 3 0 0 1 6 0"/>',
+  lock: '<rect x="6" y="11" width="12" height="8" rx="1.5"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/><path d="M12 14.5v1.5"/>',
   thumbUp: '<path d="M8 11v8H5v-8zM8 11l3.5-6.5c1.3 0 2 .8 2 2V10h4.3a1.6 1.6 0 0 1 1.6 1.9l-1.2 5.6a2 2 0 0 1-2 1.5H8"/>',
   thumbDown: '<path d="M8 13V5H5v8zM8 13l3.5 6.5c1.3 0 2-.8 2-2V14h4.3a1.6 1.6 0 0 0 1.6-1.9l-1.2-5.6a2 2 0 0 0-2-1.5H8"/>',
   news: '<path d="M5 6h11v12H6a1 1 0 0 1-1-1zM16 9h3v8a1 1 0 0 1-1 1h-2M8 9h5M8 12h5M8 15h3"/>',

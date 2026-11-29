@@ -54,6 +54,10 @@ body.in-arena .hud-tracker { display: none; }
 .ar-rank-n { grid-area: n; font: 800 18px var(--font-head); color: var(--ink-faint); text-align: center; }
 .ar-rank.beaten .ar-rank-n { color: var(--good); } .ar-rank.open .ar-rank-n { color: var(--gold); } .ar-rank.locked { opacity: .82; }
 .ar-chip { grid-area: chip; align-self: start; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 800; white-space: nowrap; border: 1px solid; }
+/* D1: brackets open in order; a locked card is dimmed and says which to clear first */
+.ar-card.locked { opacity: .78; } .ar-card.locked .ar-card-name b { color: var(--ink-dim); } .ar-card.locked .ar-card-won i { color: var(--ink-dim); }
+.ar-chip.locked { color: var(--ink-dim); border-color: var(--edge-soft); display: inline-flex; gap: 4px; align-items: center; }
+.ar-mark.locked { background: rgba(255, 255, 255, .05); color: var(--ink); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .ar-chip.fair { color: var(--gold); border-color: rgba(232, 193, 112, .5); } .ar-chip.hard { color: var(--bad); border-color: rgba(240, 138, 108, .55); } .ar-chip.easy { color: var(--good); border-color: rgba(143, 208, 106, .5); }
 .ar-detail { padding: 12px 14px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--edge-soft); display: grid; gap: 10px; }
 .ar-detail h3 { margin: 0; font: 700 20px var(--font-head); color: var(--gold); } .ar-detail h3 small { font: 600 14px var(--font); color: var(--ink-dim); margin-left: 6px; }

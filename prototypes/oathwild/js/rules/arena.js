@@ -4,6 +4,7 @@
 // and tests/rules/arena.test.mjs read the same functions.
 //
 //   brackets(rules) · bracketOf(rules, id) · bracketMark(rules, char, b)     the board ('hard' / 'fair' / 'easy')
+//   bracketRefusal(rules, char, id)    → why the bracket is still locked ('Clear Steel first.'), or null (D1: in order)
 //   rosterFor(rules, b)                → { normals, brutes, bosses } (monster ids from every region at the bracket's levels)
 //   wavePlan(rules, b, wave, { heroes, rng })  → { wave, packs: [{ after, gate, monsters: [{ id, level, rank }] }], total, brute, boss }
 //   arenaScale(rules, rank, heroes)    → { hp, dmg }   the ONE place arena monsters are sized for the party (rule 33)
@@ -35,6 +36,21 @@ export function bracketMark(rules, char, b) {
   if (lv < b.levels[0] - (A(rules).board.hardBelow || 0)) return 'hard';
   if (lv > b.levels[1]) return 'easy';
   return 'fair';
+}
+
+/**
+ * Why this hero may not start bracket `id` yet, or null (D1, owner 2026-11-29: brackets open in order). The first is
+ * always open; any other needs the one named in its `needs` won; a bracket already won stays open (old saves that
+ * skipped ahead keep it). The board shows the same words on a locked card.
+ */
+export function bracketRefusal(rules, char, id) {
+  const b = bracketOf(rules, id);
+  if (!b) return 'Pick a bracket on the board.';
+  const rec = arenaRecord(char);
+  if (rec.clears[b.id] || !b.needs) return null;
+  const prev = bracketOf(rules, b.needs);
+  if (!prev || rec.clears[prev.id]) return null;
+  return `Clear ${prev.name} first.`;
 }
 
 // ---------------------------------------------------------------- monsters

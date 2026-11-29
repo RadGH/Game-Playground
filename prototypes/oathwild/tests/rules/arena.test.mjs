@@ -18,6 +18,17 @@ const rules = await bootRules({ seed: 7 });
 const L = arenaLayout(JSON.parse(readFileSync(new URL('../../data/arena/placements.json', import.meta.url), 'utf8')).arena);
 const D = rules.data.arena;
 
+test('brackets open in order (D1, owner 2026-11-29): the first is open, each needs the one before won, a bracket already won stays open', () => {
+  const B = AR.brackets(rules);
+  assert.equal(B[0].needs, undefined);
+  for (let i = 1; i < B.length; i++) assert.equal(B[i].needs, B[i - 1].id, `${B[i].name} needs ${B[i - 1].name}`);
+  const fresh = { arena: {} };
+  assert.equal(AR.bracketRefusal(rules, fresh, 'b1'), null);
+  assert.equal(AR.bracketRefusal(rules, fresh, 'b5'), 'Clear Steel first.');
+  const skipped = { arena: { clears: { b1: 1, b2: 1, b3: 1, b4: 1, b9: 1 } } };   // Ivo's save: b1-b4, then Legend
+  assert.deepEqual(B.map(b => AR.bracketRefusal(rules, skipped, b.id)), [null, null, null, null, null, 'Clear Silver first.', 'Clear Gold first.', 'Clear Veteran first.', null]);
+});
+
 test('brackets: nine level ranges from 1-2 to 9-10, each with monsters from the open world and a boss', () => {
   const B = AR.brackets(rules);
   assert.deepEqual(B.map(b => b.levels), [[1, 2], [2, 4], [3, 5], [4, 6], [5, 7], [6, 8], [7, 9], [8, 10], [9, 10]]);

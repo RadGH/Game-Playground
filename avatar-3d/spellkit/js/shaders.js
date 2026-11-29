@@ -64,7 +64,10 @@ void main() {
 }`;
 
 // ground: decals AND targeting indicators. aLocal = metres from the centre in the decal's own frame (x right, y
-// forward). uShape: 0 = textured decal, 1 = circle reticle, 2 = cone, 3 = rectangle (line).
+// forward). uShape: 0 = textured decal, 1 = circle reticle, 2 = cone, 3 = rectangle (line), 4 = ring (a circle with a
+// safe middle of radius uInner). uFill >= 0 turns an indicator into a TELEGRAPH (a monster's blow coming, Oathwild D5):
+// a faint tint over the whole shape, a solid rim, and a fill that grows from the inside out (the centre / the caster /
+// the ring's inner edge) to the edge at uFill = 1 with a bright leading band; uFlash (0..1) is the blow landing.
 export const GROUND_VS = /* glsl */`
 attribute vec2 aLocal;
 varying vec2 vLocal;
@@ -85,6 +88,9 @@ uniform float uHalf;       // half size in metres (decal) / radius or length (in
 uniform float uShape;
 uniform vec3 uDims;        // indicator: radius|length, angle|width, -
 uniform float uTime;
+uniform float uFill;       // < 0: the aiming look; 0..1: a telegraph filling from the inside out
+uniform float uInner;      // ring: the safe middle's radius
+uniform float uFlash;      // 0..1: the telegraph's blow landing (bright, then gone)
 varying vec2 vLocal;
 ${RAMP}
 const float PI = 3.14159265;
@@ -113,10 +119,27 @@ void main() {
     float r = length(p), a = abs(atan(p.x, p.y));
     d = min(uDims.x - r, (uDims.y * 0.5 - a) * r); t = r / uDims.x; u = (p.x > 0.0 ? r : -r) * 0.45;
     if (a > uDims.y * 0.5 && r > 0.15) d = min(d, -0.01);
-  } else {
+  } else if (uShape < 3.5) {
     d = min(uDims.y * 0.5 - abs(p.x), min(p.y, uDims.x - p.y)); t = p.y / uDims.x; u = p.y * 0.45 + (p.x > 0.0 ? 0.0 : 0.5);
+  } else {
+    float r = length(p);
+    d = min(uDims.x - r, r - uInner); t = (r - uInner) / max(0.01, uDims.x - uInner); u = atan(p.x, p.y) / (2.0 * PI) * floor(uDims.x * 2.2 + 3.0);
   }
   if (d < -0.02) discard;
+  if (uFill >= 0.0) {
+    // ---- telegraph: where it lands (tint + rim) and when (the fill reaching the rim)
+    float edge = smoothstep(0.2, 0.0, d) * smoothstep(-0.02, 0.02, d);
+    float filled = 1.0 - smoothstep(uFill - 0.015, uFill + 0.015, t);
+    float front = smoothstep(0.07, 0.0, abs(t - uFill)) * step(0.0, d) * (1.0 - step(0.999, uFill));
+    float tick = smoothstep(0.05, 0.0, abs(fract(t * 4.0) - 0.5) - 0.45) * 0.08 * (1.0 - filled);
+    float ta = clamp(0.13 + tick + filled * (0.34 + 0.16 * t) + front * 0.55 + edge * 0.85 + uFlash * 0.7, 0.0, 1.0) * uOpacity;
+    vec3 tc = mix(uEdge, uCol, clamp(filled * 0.55 + edge * 0.8 + front, 0.0, 1.0));
+    tc = mix(tc, vec3(1.0, 0.96, 0.86), clamp(uFlash * 0.8 + front * 0.25, 0.0, 1.0));
+    gl_FragColor = vec4(tc, ta);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    return;
+  }
   float rimW = 0.22 + uHalf * 0.012;
   float rim = smoothstep(rimW, 0.0, d) * smoothstep(-0.02, 0.02, d);
   float painted = texture2D(uRim, vec2(u - uTime * 0.25, clamp(1.0 - d / rimW, 0.0, 1.0))).r;

@@ -1,6 +1,18 @@
 {
  "entries": [
   {
+   "id": "2026-11-29-combat",
+   "date": "2026-11-29",
+   "title": "No more running backwards",
+   "items": [
+    "Swinging a weapon or starting an ability slows you to half speed for half a second, and walking backwards is slower than walking forwards. Backing away while you swing no longer keeps a monster from ever reaching you.",
+    "Weapon swings only land on what is in front of you, and monsters now lunge forward a step as they strike, so hovering just past their reach does not work any more.",
+    "Ordinary monster blows no longer put a mark on the ground. Only the blows worth getting out of do: a heavy cleave, a charge down a line, a slam on the spot you stand on, a ring you are safe inside (step in close), arrows raining on a circle, and pools left on the ground that hurt every second. Each mark fills from the middle out and the blow lands the moment it reaches the edge, with a bright flash.",
+    "Each kind of monster has its own move: boars and orcs charge, road thugs cleave, crossbowmen take an aimed shot, bounty hunters throw a bola that holds you in place, goblin shamans and shrine cultists leave pools, hill ogres slam, earth elementals quake, skeleton archers loose a volley. Bosses mix two.",
+    "The arena brackets open one after another: win each bracket to open the next. Brackets you have already won stay open."
+   ]
+  },
+  {
    "id": "2026-11-29-loot2",
    "date": "2026-11-29",
    "title": "Loot worth chasing",

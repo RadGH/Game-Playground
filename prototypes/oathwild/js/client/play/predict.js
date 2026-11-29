@@ -10,17 +10,28 @@
 //   P.rush(kind, dir{x,z}, metres, dt)   a leap or a charge that started with this step's cast: the next steps carry the
 //                                        hero along it exactly as js/rules/combat.js startRush/stepRush do (no snap back)
 //   P.busy()                             true while a dodge roll, leap or charge is moving the hero
+//   P.syncAct(ack, sw, sl)               D2 kiting: the server's swing clock (`sw` s until the next swing may start)
+//                                        and slow (`sl` steps left) after input `ack`; the steps since are replayed
+//
+// D2 (owner 2026-11-29, kiting): every attack and ability start slows the hero for a few steps and walking backwards
+// is slower — js/rules/kite.js kiteMoveMult, the same formula (combat.js uses it), the same step counts. The browser does not know when
+// the server will let the NEXT swing start (weapon speed, haste, combos), so it keeps the server's swing clock: a held
+// attack starts a predicted swing when that clock runs out, and every snapshot re-bases the clock on the server's.
+import { kiteMoveMult } from '../../rules/kite.js';
+
 export function createPredictor({ ground, combat }) {
   const swimMult = combat.swimMult ?? 0.6;
   const S = combat.stamina;
-  const st = { q: 0, x: 0, z: 0, px: 0, pz: 0, ox: 0, oz: 0, hist: [], stamina: 0, dash: null, rush: null, dodgeWait: 0 };
+  const K = combat.kite || null;
+  const st = { q: 0, x: 0, z: 0, px: 0, pz: 0, ox: 0, oz: 0, hist: [], stamina: 0, dash: null, rush: null, dodgeWait: 0, slow: 0, swingWait: 0, swingEvery: 1 };
+  const slowSteps = dt => Math.max(0, Math.round((K?.actSlowSeconds ?? 0) / dt));   // = combat.js actSlowSteps
   const dashSteps = dt => Math.max(1, Math.round((S.dodgeSeconds ?? 0.25) / dt));   // = combat.js dashSteps
   const dodgeWaitSteps = dt => dashSteps(dt) + Math.round((S.dodgeCooldown ?? 0) / dt);   // = combat.js dodgeWaitSteps
   const R = combat.rush || {};
   const rushSteps = (kind, len, dt) => kind === 'blink' ? 1 : Math.max(1, Math.round((kind === 'leap' ? (R.leapSeconds ?? 0.45) : len / (R.dashSpeed ?? 34)) / dt));   // = combat.js rushSteps
   return {
     state: st,
-    reset(x, z) { st.x = st.px = x; st.z = st.pz = z; st.ox = st.oz = 0; st.hist.length = 0; st.dash = null; st.rush = null; st.dodgeWait = 0; },
+    reset(x, z) { st.x = st.px = x; st.z = st.pz = z; st.ox = st.oz = 0; st.hist.length = 0; st.dash = null; st.rush = null; st.dodgeWait = 0; st.slow = 0; },
     rush(kind, dir, len, dt) {
       const l = Math.hypot(dir.x, dir.z) || 1, n = rushSteps(kind, len, dt);
       st.rush = { dx: dir.x / l * len / n, dz: dir.z / l * len / n, steps: n, kind };
@@ -28,15 +39,18 @@ export function createPredictor({ ground, combat }) {
       return n * dt;
     },
     busy: () => !!(st.rush || (st.dash && st.dash.steps > 0)),
-    /** One 50 ms step. opts: speed (walk m/s), sneak, dodge, canMove, stamina, mounted, facingDir. */
+    /** One 50 ms step. opts: speed (walk m/s), sneak, dodge, canMove, stamina, mounted, facingDir,
+     *  attack (the attack button is held and I may swing), cast (a cast the server will start this step). */
     step(dir, o, dt) {
       st.q++;
       st.px = st.x; st.pz = st.z;
       let nx = st.x, nz = st.z;
+      const slowed = st.slow > 0;                                 // = combat.js stepPlayer: counted before the move
+      if (slowed) st.slow--;
       const dashing = (st.dash && st.dash.steps > 0) || !!st.rush;
       if (o.canMove && !dashing && (dir.x || dir.z)) {
         // o.speed = the server's own walking speed for me (combat.js moveSpeedOf: slows, buffs, the horse); swimming here
-        let v = o.speed;
+        let v = o.speed * kiteMoveMult(K, dir, o.facingDir || { x: 0, z: 1 }, slowed, !!o.mounted);
         if (o.sneak) v *= o.sneakMult ?? 0.55;
         const swimming = ground.swimming?.(st.x, st.z);           // the server checks the same ground each step
         if (swimming) v *= swimMult;
@@ -60,9 +74,32 @@ export function createPredictor({ ground, combat }) {
       if (st.rush) { nx += st.rush.dx; nz += st.rush.dz; if (--st.rush.steps <= 0) st.rush = null; }
       const p = ground.settle({ x: st.x, z: st.z }, { x: nx, z: nz });
       st.x = p.x; st.z = p.z;
-      st.hist.push({ q: st.q, x: st.x, z: st.z });
+      // the swing clock and the slow an attack / an ability start leaves (after the move, as on the server)
+      const atk = !!o.attack, cast = !!o.cast;
+      st.swingWait -= dt;
+      st.swung = false;
+      if (atk && st.swingWait <= 1e-9) { st.swingWait = st.swingEvery; st.slow = slowSteps(dt); st.swung = true; }
+      if (cast) st.slow = slowSteps(dt);
+      st.hist.push({ q: st.q, x: st.x, z: st.z, sw: st.swingWait, sl: st.slow, atk, cast, dt });
       if (st.hist.length > 80) st.hist.splice(0, st.hist.length - 80);
       return { q: st.q, x: st.x, z: st.z };
+    },
+    syncAct(ack, sw, sl, every) {
+      if (every > 0) st.swingEvery = every;
+      const i = st.hist.findIndex(h => h.q === ack);
+      if (i < 0 || sw == null) return;
+      // replay the steps after `ack` from the server's clock (same rules as step() above)
+      let w = sw, s = sl ?? st.hist[i].sl;
+      st.hist[i].sw = w; st.hist[i].sl = s;
+      for (let k = i + 1; k < st.hist.length; k++) {
+        const h = st.hist[k];
+        if (s > 0) s--;
+        w -= h.dt;
+        if (h.atk && w <= 1e-9) { w = st.swingEvery; s = slowSteps(h.dt); }
+        if (h.cast) s = slowSteps(h.dt);
+        h.sw = w; h.sl = s;
+      }
+      st.swingWait = w; st.slow = s;
     },
     reconcile(ack, sx, sz, { snap = false } = {}) {
       const i = st.hist.findIndex(h => h.q === ack);

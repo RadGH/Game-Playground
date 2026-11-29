@@ -5,7 +5,8 @@
 // (Hook: everything goes through fx.*; swapping the simple layer for the kit is the `kit` branch in each call.)
 //
 //   const fx = await createFx(view, { heightAt, quality })
-//   fx.indicator(shape, { at, dir, radius, length, width, angle, kind }) → { set(opts), stop() }
+//   fx.indicator(shape, { at, dir, radius, length, width, angle, inner, kind, fill }) → { set(opts), flash(s), stop() }
+//     (fill 0..1: a monster's telegraph filling from the inside out, D5; shape 'ring' has a safe middle `inner`)
 //   fx.windup(object3d, spellId, element) → { stop() }    fx.impact([x,y,z], spellId, element)
 //   fx.ground([x,y,z], spellId, element, radius, seconds)  fx.bolts(list, dt) (server projectiles)  fx.update(dt)
 //   A magic weapon's bolt arrives as 'w:<element>:<style>' in place of a spell id: drawn with the element's bolt
@@ -48,8 +49,9 @@ export async function createFx(view, { heightAt, quality = 'medium', spells = nu
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
     return geo;
   }
-  const KIND = { valid: '#8fdcff', friendly: '#9af0a0', hostile: '#ffb070', invalid: '#ff7a7a', neutral: '#ffe6a0' };
+  const KIND = { valid: '#8fdcff', friendly: '#9af0a0', hostile: '#ffb070', invalid: '#ff7a7a', neutral: '#ffe6a0', danger: '#ff5a2a' };
   function simpleIndicator(shape, opts) {
+    if (shape === 'ring') shape = 'circle';                  // (the simple layer draws a ring's outer circle)
     const geo = drapedGrid();
     const mat = new THREE.MeshBasicMaterial({ map: shape === 'circle' ? ringTex : null, color: KIND.valid, transparent: true, opacity: shape === 'circle' ? 0.9 : 0.32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
     const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = 6;
@@ -61,6 +63,7 @@ export async function createFx(view, { heightAt, quality = 'medium', spells = nu
         if (o.dir) { const l = Math.hypot(o.dir.x, o.dir.z) || 1; st.dir = { x: o.dir.x / l, z: o.dir.z / l }; }
         for (const k of ['radius', 'length', 'width', 'angle', 'kind']) if (o[k] != null) st[k] = o[k];
         mat.color.set(KIND[st.kind] || (String(st.kind).startsWith('#') ? st.kind : KIND.valid));
+        if (o.fill != null) mat.opacity = 0.2 + 0.6 * Math.max(0, Math.min(1, o.fill));   // a telegraph: brighter as it fills
         const p = geo.attributes.position.array, u = geo.attributes.uv.array, n = SEG + 1;
         const rx = st.dir.z, rz = -st.dir.x;          // right of the aim
         for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
@@ -77,6 +80,7 @@ export async function createFx(view, { heightAt, quality = 'medium', spells = nu
         return h;
       },
       stop() { scene.remove(mesh); geo.dispose(); mat.dispose(); },
+      flash(seconds = 0.3) { mat.opacity = 1; mat.color.set('#fff2dc'); setTimeout(() => h.stop(), seconds * 1000); return h; },
       mat,
     };
     h.set(opts);

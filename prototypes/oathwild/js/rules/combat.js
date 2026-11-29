@@ -972,7 +972,7 @@ function stepZones(world) {
   const keep = [];
   for (const z of world.zones) {
     const u = world.units.get(z.owner);
-    if (!u || world.t > z.until) { emit(world, { t: 'zoneEnd', id: z.id }); continue; }
+    if (!u || world.t > z.until) { emit(world, { t: 'zoneEnd', id: z.id, at: [round2(z.x), round2(z.z)] }); continue; }   // (its place: the server sends it to whoever is near)
     if (z.follow) { z.x = u.x; z.z = u.z; }
     if (world.t >= z.next) {
       z.next += z.every;

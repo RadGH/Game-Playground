@@ -26,6 +26,7 @@ import { createVillagers } from '../play/villagers.js';
 import { createInput } from '../input/input.js';
 import { castRow, barFor } from '../../rules/classes.js';
 import { targetKind, spellRow, chargeLength } from '../../rules/spells.js';
+import { telegraphFill } from '../../rules/telegraphs.js';
 import { npcAt, npcPresent, liveObjects, questStatus, npcCall } from '../../world/quests.js';
 import { STEP, BTN, UF, packButtons } from '../../net/protocol.js';
 import { windowsOpen, closeAll, findWin, ask } from '../ui/kit.js';
@@ -161,7 +162,7 @@ export async function show(app, { enter = null } = {}) {
       u.hp = hp; u.mp = mp; u.st = st; u.ba = ba; u.fl = fl; u.downed = !!(fl & UF.downed);
       if (id === S.meId) {
         if (m.tp || u.buf.length === 1) { pred.reset(x, z); cam.update(0, { x, y: heightAt(x, z), z }, { snap: true }); }
-        else pred.reconcile(m.ack, x, z);
+        else { if (m.sw != null) pred.syncAct(m.ack, m.sw, m.sl, m.se); pred.reconcile(m.ack, x, z); }
         lastAck = m.ack;
       }
     }
@@ -189,32 +190,67 @@ export async function show(app, { enter = null } = {}) {
   /** Seconds until a server event's moment is drawn (others are drawn interpDelay behind the server's clock). */
   const drawDelay = e => (clockOff == null || e.at == null || Array.isArray(e.at) ? (app.tuning?.interpDelay ?? 0.1) : Math.max(0, Math.min(0.5, e.at - (performance.now() / 1000 + clockOff - (app.tuning?.interpDelay ?? 0.1)))));
   // ---------------------------------------------------------------- monster tells (lessons rule 39: every blow can be seen and dodged)
-  // A monster winding up leans back into its swing and a red mark shows where the blow will land (a cone in front of
-  // it, a line toward its target for a shot) until it falls; roll out of the mark or through it (a roll is untouchable).
+  // A monster winding up leans back into its swing. Only a SPECIAL shows a mark on the ground (owner report #137; D5
+  // 2026-11-29: "reduce those indicators to only what is significantly strong"): its own shape from the server (`tg`:
+  // a cone, a charge's line, a circle on you, a ring safe in the middle, a pool), filling from the inside out on the
+  // SERVER's clock — js/rules/telegraphs.js telegraphFill(at, seconds, now), the same two numbers the server lands the
+  // blow by — and flashing when the fill reaches the edge, the moment it lands. A champion's tell (no `tg`) keeps its line,
+  // circle or cone, filled the same way. A pool stays after, ticking (its fill beats with each tick).
   const tells = new Map();
+  const serverNow = () => (clockOff == null ? null : performance.now() / 1000 + clockOff);
+  const POOL_COLOUR = { poison: ['#a6e85a', '#2c5a0e'], shadow: ['#c08ae8', '#3a1660'], nature: ['#9ce07a', '#245a1a'], ice: ['#9adfff', '#1a4a7a'], fire: ['#ffa050', '#7a2a08'] };
   function tell(e) {
     const u = S.units.get(e.who); if (!u) return;
     actors.get(e.who)?.windup(e.seconds);
     u.swungAt = u.actedAt = performance.now() / 1000 + e.seconds;       // its 'hit' event will not start a second swing
     endTell(e.who);
-    // only a SPECIAL blow shows a mark (owner report #137), and it points where the server will strike: the facing it sent
     if (e.special === false) return;
+    const t0 = e.at ?? serverNow() ?? 0;
+    if (e.tg) {
+      const g = e.tg, at = { x: g.at[0], z: g.at[1] }, dir = { x: g.dir[0], z: g.dir[1] };
+      const o = { at, dir, kind: 'danger', fill: 0 };
+      if (g.shape === 'cone') Object.assign(o, { length: g.length, angle: g.angle, radius: g.length });
+      else if (g.shape === 'line') Object.assign(o, { length: g.length, width: g.width });
+      else if (g.shape === 'ring') Object.assign(o, { radius: g.radius, inner: g.inner });
+      else Object.assign(o, { radius: g.radius });
+      const h = fx.indicator(g.shape === 'pool' ? 'circle' : g.shape, o);
+      tells.set(e.who, { h, t0, seconds: e.seconds, fixed: true });
+      return;
+    }
+    // a champion's tell (js/rules/hero-ai.js championInput): the old shapes, filled by the same clock
     const t = S.units.get(e.to);
     const dir = e.facing != null ? { x: Math.sin(e.facing), z: Math.cos(e.facing) } : t ? { x: t.x - u.x, z: t.z - u.z } : { x: Math.sin(u.facing), z: Math.cos(u.facing) };
     const l = Math.hypot(dir.x, dir.z) || 1; dir.x /= l; dir.z /= l;
     const h = e.ranged
-      ? fx.indicator('line', { at: { x: u.x, z: u.z }, dir, length: e.reach || 20, width: 1.2, kind: 'hostile' })
-      : e.ring ? fx.indicator('circle', { at: { x: e.ring.at[0], z: e.ring.at[1] }, radius: e.ring.radius, kind: 'hostile' })     // a champion's ability placed on the ground: the mark is where it lands
-      : fx.indicator('cone', { at: { x: u.x, z: u.z }, dir, length: e.reach || 3, angle: e.arc || 1.9, radius: e.reach || 3, kind: 'hostile' });
-    tells.set(e.who, { h, until: performance.now() / 1000 + e.seconds + 0.08, dir, fixed: !!e.ring });
+      ? fx.indicator('line', { at: { x: u.x, z: u.z }, dir, length: e.reach || 20, width: 1.2, kind: 'danger', fill: 0 })
+      : e.ring ? fx.indicator('circle', { at: { x: e.ring.at[0], z: e.ring.at[1] }, radius: e.ring.radius, kind: 'danger', fill: 0 })     // a champion's ability placed on the ground: the mark is where it lands
+      : fx.indicator('cone', { at: { x: u.x, z: u.z }, dir, length: e.reach || 3, angle: e.arc || 1.9, radius: e.reach || 3, kind: 'danger', fill: 0 });
+    tells.set(e.who, { h, t0, seconds: e.seconds, dir, fixed: !!e.ring });
   }
   function endTell(id) { const T = tells.get(id); if (T) { T.h?.stop(); tells.delete(id); } }
+  /** A monster's pool on the ground (a void zone): its element's colour, the fill beating with each tick, until it ends. */
+  const pools = new Map();
+  function pool(e) {
+    const [c, edge] = POOL_COLOUR[e.element] || ['#ff7a50', '#7a1a08'];
+    const h = fx.indicator('circle', { at: { x: e.at[0], z: e.at[1] }, radius: e.radius, color: c, edge, fill: 0 });
+    const t0 = e.t0 ?? serverNow() ?? 0;                     // (a zone event's `at` is its place; `t0` its moment)
+    pools.set(e.id, { h, t0, tick: e.tick || 1, until: t0 + (e.seconds || 5) });
+  }
+  function endPool(id) { const P = pools.get(id); if (P) { P.h?.stop(); pools.delete(id); } }
   function updateTells() {
-    const now = performance.now() / 1000;
+    const now = serverNow();
     for (const [id, T] of tells) {
       const u = S.units.get(id);
-      if (!u || now > T.until) { endTell(id); continue; }
-      if (!T.fixed) T.h?.set({ at: { x: u.x, z: u.z }, dir: T.dir });
+      if (now == null) continue;
+      const f = telegraphFill(T.t0, T.seconds, now);
+      if (f >= 1) { T.h?.flash?.(0.32) ?? T.h?.stop(); tells.delete(id); continue; }      // the blow lands: a bright flash
+      if (!T.fixed && u) T.h?.set({ at: { x: u.x, z: u.z }, dir: T.dir, fill: f });
+      else T.h?.set({ fill: f });
+    }
+    for (const [id, P] of pools) {
+      if (now == null) continue;
+      if (now >= P.until) { endPool(id); continue; }
+      P.h?.set({ fill: Math.max(0, now - P.t0) % P.tick / P.tick });
     }
   }
   function onEvent(e) {
@@ -258,7 +294,7 @@ export async function show(app, { enter = null } = {}) {
         break;
       }
       case 'projectile': { const u = S.units.get(e.who); if (u) { u.actedAt = performance.now() / 1000; if (!e.spell) actors.get(e.who)?.act(e.cast ? 'cast' : 'attack'); } if (e.who === me) app.sfx(e.spell ? 'magic.missile' : 'arrow.shot'); break; }   // e.cast: a caster monster's bolt (report #180)
-      case 'zone': { const r = fx.ground([e.at[0], heightAt(e.at[0], e.at[1]), e.at[1]], e.spell, elementOf(e.spell), e.radius, e.seconds); S.zones.set(e.at.join(','), r); break; }
+      case 'zone': if (e.hostile) { pool(e); break; } { const r = fx.ground([e.at[0], heightAt(e.at[0], e.at[1]), e.at[1]], e.spell, elementOf(e.spell), e.radius, e.seconds); S.zones.set(e.at.join(','), r); break; }
       case 'death': { dying.add(e.who); const u = S.units.get(e.who); if (u?.info.k === 'monster') app.sfx(/wolf|bear|boar|lion|bristle/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); break; }
       case 'downed': actors.get(e.who)?.act('death'); if (e.who === me) { app.toast('You have fallen.', 'bad'); input.unlock(); } break;
       case 'revived': case 'respawned': actors.get(e.who)?.revive(); if (e.who === me) app.sfx('revive'); break;
@@ -276,6 +312,7 @@ export async function show(app, { enter = null } = {}) {
       case 'windup': tell(e); break;
       case 'burst': { later(drawDelay(e), () => look.burst(e)); if (e.who === me || Math.hypot((posOf(me)?.[0] ?? 1e9) - e.at[0], (posOf(me)?.[2] ?? 1e9) - e.at[1]) < 25) app.sfx('melee.crit'); break; }   // an exploding ball (the fireball) bursts
       case 'windupEnd': endTell(e.who); break;
+      case 'zoneEnd': endPool(e.id); break;
       case 'mount': { const a = actors.get(e.who); if (a) actors.setMounted(a, !!e.on); if (e.who === me && e.thrown) app.toast('Thrown from your horse.', 'bad'); break; }
       case 'leash': { const p = posOf(e.who); if (p) app.play.hud.number(p[0], p[1], p[2], 'Evade', 'miss'); break; }
       case 'channelEnd': if (e.who === me) channelSlot = null; break;
@@ -354,6 +391,11 @@ export async function show(app, { enter = null } = {}) {
     if (!row || !me || me.downed || (S.cooldowns[spell] || 0) > 0.2 || me.mp < (row.mp || 0)) return;
     lastCastAt = performance.now() / 1000;
     look.press(spell, row);
+  }
+  /** Will the server start this slot's spell on the next step? (the same checks as predictCast: known, ready, paid for) */
+  function castWillStart(slot, me) {
+    const spell = slotSpell(slot), row = spell && rowOf(spell);
+    return !!(row && me && !me.downed && (S.cooldowns[spell] || 0) <= 0.2 && (me.mp ?? 0) >= (row.mp || 0));
   }
   function cancelPlace() { placeSlot = null; placeScreen = null; stopAim(); app.play.touch?.placing(null); }
   // report #153: on a phone the ground marker follows the finger while a spell waits to be placed, and the spell
@@ -526,9 +568,13 @@ export async function show(app, { enter = null } = {}) {
     const attack = attackIn && S.aimingSlot == null && placeSlot == null;
     if ((attack || power) && !attackWas && !me.downed) look.pressAttack(attackStyle());     // the first swing starts on the press, not a round trip later
     attackWas = !!(attack || power);
+    // D2 kiting: the facing exactly as the server will read it (the sent, rounded aim), a held attack and a cast that
+    // will start, so the predicted hero is slowed on the same steps as on the server (js/client/play/predict.js)
+    const fd = aim?.dir || f, facingDir = { x: round(fd.x), z: round(fd.z) };
+    const mounted = !!(me.fl & UF.mounted);
     pred.step({ x: dx, z: dz }, {
       canMove: !me.downed && !held, speed: app.me?.speed || 5, sneak: sneakOn, dodge, stamina: me.st,
-      mounted: !!(me.fl & UF.mounted), facingDir: aim?.dir || f,
+      mounted, facingDir, attack: (attack || power) && !me.downed && !held && !mounted && !pred.state.rush, cast: !!pending && castWillStart(pending.slot, me),
     }, STEP);
     if (pred.state.dodged) actors.get(S.meId)?.roll(app.rules.data.combat.stamina.dodgeSeconds ?? 0.3);   // my roll, drawn at once
     const hero = { x: pred.state.x, z: pred.state.z };

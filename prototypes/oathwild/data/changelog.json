@@ -13,6 +13,16 @@
    ]
   },
   {
+   "id": "2026-11-29-monsters",
+   "date": "2026-11-29",
+   "title": "New monster models",
+   "items": [
+    "Ashfield and the Catacombs have their own monsters now: real skeleton archers with bows, shambling zombies, armed skeletons for the named dead, a robed Sexton, and new looks for the grave robber and Rook Varrow. Before, they borrowed other monsters' bodies.",
+    "The hill ogre is a real ogre at last: a full metre taller than you, swinging a spiked club. Redtusk is a proper orc with an axe.",
+    "Goblin shamans, cultists, root callers, the marsh hag and other spellcasters now throw glowing spell bolts in their magic's colour (green for nature, purple for shadow…) and play a casting move. They no longer shoot arrows."
+   ]
+  },
+  {
    "id": "2026-11-28-loot",
    "date": "2026-11-28",
    "title": "Better loot",

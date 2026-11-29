@@ -257,7 +257,7 @@ export async function show(app, { enter = null } = {}) {
         if (e.who === me) { lastCastAt = performance.now() / 1000; app.sfx('cast.start'); }
         break;
       }
-      case 'projectile': { const u = S.units.get(e.who); if (u) { u.actedAt = performance.now() / 1000; if (!e.spell) actors.get(e.who)?.act('attack'); } if (e.who === me) app.sfx(e.spell ? 'magic.missile' : 'arrow.shot'); break; }
+      case 'projectile': { const u = S.units.get(e.who); if (u) { u.actedAt = performance.now() / 1000; if (!e.spell) actors.get(e.who)?.act(e.cast ? 'cast' : 'attack'); } if (e.who === me) app.sfx(e.spell ? 'magic.missile' : 'arrow.shot'); break; }   // e.cast: a caster monster's bolt (report #180)
       case 'zone': { const r = fx.ground([e.at[0], heightAt(e.at[0], e.at[1]), e.at[1]], e.spell, elementOf(e.spell), e.radius, e.seconds); S.zones.set(e.at.join(','), r); break; }
       case 'death': { dying.add(e.who); const u = S.units.get(e.who); if (u?.info.k === 'monster') app.sfx(/wolf|bear|boar|lion|bristle/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); break; }
       case 'downed': actors.get(e.who)?.act('death'); if (e.who === me) { app.toast('You have fallen.', 'bad'); input.unlock(); } break;

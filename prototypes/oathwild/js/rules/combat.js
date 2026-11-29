@@ -130,6 +130,16 @@ export function monsterDef(rules, id, { companion = false } = {}) {
   return def;
 }
 
+/**
+ * How a ranged monster's shot looks: a caster (role 'caster', or any shot with a magic element) throws a spell bolt of
+ * its element — { cast: true, vis: 'w:<element>:bolt' } — an archer an arrow ({ cast: false, vis: null }).
+ */
+export function monsterShot(m) {
+  const el = m?.ranged?.element || 'physical';
+  const cast = m?.role === 'caster' || el !== 'physical';
+  return { cast, vis: cast ? `w:${el === 'physical' ? 'arcane' : el}:bolt` : null };
+}
+
 export function spawnMonster(world, monsterId, level, at, { rank = 'normal', camp = null, home = null, side = 'monsters', owner = null, power = 1, lifetime = null } = {}) {
   const rules = world.rules;
   const def = monsterDef(rules, monsterId, { companion: side !== 'monsters' });
@@ -1186,8 +1196,11 @@ function stepWindup(world, m, ctl, dt) {
     const aim = norm2(target.x - m.x, target.z - m.z);
     // a special shot flies down the line its mark showed (#137); a plain one at the hero, if still in front (it can be side-stepped in flight)
     const k = !special && aim.x * fx + aim.z * fz > Math.cos((C.windupArcDegrees ?? 110) * Math.PI / 360) ? aim : { x: fx, z: fz };
-    world.projectiles.push({ id: newId(world, 'b'), owner: m.id, x: m.x, z: m.z, dx: k.x, dz: k.z, speed: CF(rules).projectile.arrow * 0.6, left: m.ranged.range + 2, row: { mult, element: m.ranged.element || 'physical', ranged: true, applies }, ctx: { basic: true }, pierce: 0, hit: new Set(), bounces: 0, keep: 1 });
-    emit(world, { t: 'projectile', who: m.id, to: target.id });
+    // a caster's shot is a spell bolt in its element's colour (the client draws `vis` like a wand's bolt and plays the
+    // cast clip), never an arrow (owner report #180, 2026-11-29: "goblin shaman shoots arrows?")
+    const bolt = monsterShot(m);
+    world.projectiles.push({ id: newId(world, 'b'), owner: m.id, x: m.x, z: m.z, dx: k.x, dz: k.z, speed: CF(rules).projectile.arrow * 0.6, left: m.ranged.range + 2, row: { mult, element: m.ranged.element || 'physical', ranged: true, applies }, ctx: { basic: true, ...(bolt.vis ? { vis: bolt.vis } : {}) }, pierce: 0, hit: new Set(), bounces: 0, keep: 1 });
+    emit(world, { t: 'projectile', who: m.id, to: target.id, ...(bolt.cast ? { cast: 1 } : {}) });
     return;
   }
   // the blow lands on whoever is still in front of it and within reach (+ a little slack)

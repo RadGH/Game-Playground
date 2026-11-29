@@ -1,6 +1,6 @@
 # Model Library
 
-> **Status:** models built 2026-11-11 · used by **Grimring** (`prototypes/grimring/`, 2026-11-15, an arena to see them fight); not used by Thousandvale or Rogueloot yet (owner decides per game)
+> **Status:** models built 2026-11-11 · used by **Grimring** (`prototypes/grimring/`, 2026-11-15, an arena to see them fight) and **Oathwild** (2026-11-29, owner: "use the Model Library's Meshy enemies in Oathwild" — skeleton archers, zombies, named dead, the sexton and choir speaker (cultist), the hill ogre, the grave robber and Rook Varrow (bandit), Redtusk (orc); map in `prototypes/oathwild/data/library-mobs.json`, drawn by its `js/client/render/library-mobs.js` with Grimring's loader + weapons); not used by Thousandvale or Rogueloot yet (owner decides per game). Not used anywhere yet: goblin warrior / shaman / shieldbearer, bandit archer, lizardfolk
 > **Play:** LAN `http://<LAN IP>:8400/model-library/` (stable) · the page is not public; the GLBs + models.json ARE on GitHub Pages since 2026-11-15 (Grimring loads them)
 > **Next:** when Thousandvale or Rogueloot is worked on, remind the owner these exist and ask whether to use them
 > **Parked:** four-legged creatures (wolf, horse, dragon, boar…) — Meshy's auto-rig only does two-legged characters, so

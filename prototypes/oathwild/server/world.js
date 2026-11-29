@@ -233,14 +233,18 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       for (const m of [...world.units.values()]) if (m.kind === 'monster' && Math.hypot(m.x - u.x, m.z - u.z) < 15) knockUnit(world, u, m, { push: Number(msg.push) || 4, down: Number(msg.down) || 3 });
       return;
     }
-    // dev builds only: still, unkillable targets in a fan ahead of the hero (screenshots of attacks)
+    // dev builds only: still, unkillable targets in a fan ahead of the hero (screenshots of attacks). `defs` = a list
+    // of monster ids to stand there instead of wolves (one each, in order; tests/ui/mob-shots.mjs), `r` = how far
     if (msg.t === 'devDummy' && dev) {
       const u = unitOf(P); if (!u) return;
-      const n = Math.max(1, Math.min(8, msg.n | 0 || 4)), f = u.facing || 0;
+      // `clear`: every monster within 40 m goes first (a clean stage for one close-up at a time)
+      if (msg.clear) for (const m of [...world.units.values()]) if (m.kind === 'monster' && Math.hypot(m.x - u.x, m.z - u.z) < 40) world.units.delete(m.id);   // (camp counts left alone: a cleared camp would respawn at once)
+      const defs = Array.isArray(msg.defs) ? msg.defs.filter(d => typeof d === 'string' && rules.data.monsters.monsters[d]).slice(0, 16) : null;
+      const n = defs?.length || Math.max(1, Math.min(8, msg.n | 0 || 4)), f = Number.isFinite(msg.face) ? msg.face : u.facing || 0, r0 = Number(msg.r) > 0 ? Number(msg.r) : 7;
       for (let i = 0; i < n; i++) {
-        const a = f + (i - (n - 1) / 2) * 0.28, r = 7 + (i % 3) * 2.5;
-        const m = spawnMonster(world, 'vale_wolf', 1, [u.x + Math.sin(a) * r, u.z + Math.cos(a) * r]);
-        if (m) { m.hp = m.maxHp = msg.hp > 0 ? msg.hp : 1e7; m.speed = 0; m.attackEvery = 1e6; m.aggroRange = 0; m.home = { x: m.x, z: m.z }; }
+        const a = f + (i - (n - 1) / 2) * (defs ? Math.min(0.28, 1.6 / n) : 0.28), r = r0 + (i % 3) * 2.5;
+        const m = spawnMonster(world, defs ? defs[i] : 'vale_wolf', defs ? 6 : 1, [u.x + Math.sin(a) * r, u.z + Math.cos(a) * r]);
+        if (m) { m.hp = m.maxHp = msg.hp > 0 ? msg.hp : 1e7; m.speed = 0; m.attackEvery = 1e6; m.aggroRange = 0; m.home = { x: m.x, z: m.z }; m.facing = Math.atan2(u.x - m.x, u.z - m.z); }
       }
       return;
     }

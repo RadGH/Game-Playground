@@ -2,8 +2,30 @@
 
 **Status:** 2026-11-29: towns rebuilt from the House Kit — every town building (Larkford's inn, smithy, stable, tower, Elder's house + a new chapel and water mill; Thornwatch, Ashfield, the lone huts) is a kit building with honest colliders, a kit culture per town, a third of houses one storey, farms with gates, tracks and hay stores (reports #179 #182 #183; "Towns" below). 2026-11-28: the arena round (owner): whole waves out of every gate at once, about twice the monsters (each weaker), 5 s breathers that wash off harm and ready every ability, matches of 2-3 min; four gates (no gate markers); no reward chests — win, then hand in at the Arena Master (? over his head, a row in the quest list) in a shop-style reward window (icons → card → Take / Take all); new grounded arena sounds + crowd bed (the old fanfare banned everywhere, report #171); E = Take all in loot windows (#170); the chests' stray contact shadows gone. 2026-11-27 evening: owner reports #146-169 + 4 lag reports all done (`docs/BRAINSTORM-2026-11-27-reports.md`): the face-painting freeze behind the lag (Tabard face.js), arena loot only in the end chest + 10 s breather, death falls + loot sacks, monsters hold their weapons, charge/teleport/aim-cancel, druid shape abilities, Firefox black-screen fix, levelling (no forced attribute pick, ☰ count bubble, respec fix, future abilities), House Kit faces never share a plane. Earlier that day: the regions round (Brightwater Vale 1-5, Ashfield 3-8, the Catacombs 6-8), gear upgrades like D2, reports #139-145.
 **Play:** https://games.radgh.com/oathwild/ · LAN dev http://192.168.1.34:8401/prototypes/oathwild/ (start the world server first: `tools/game-servers.sh start oathwild-dev`; https for controllers: https://192.168.1.34:8441/prototypes/oathwild/). Stable 8400/8442 pairs with the `oathwild` unit (8660/8662) after publish-stable.
-**Next:** the owner plays Ashfield and the Catacombs (feel of travel, the fog, the open graves, the big halls, the indoor camera); the next regions from the plan (`docs/BRAINSTORM-2026-11-27-regions.md` §5: Saltmere Fen 6-9, Greystone Quarry 7-10, Goblin Warrens 5-8, Lantern Abbey 9-12, Bandit Hills 4-7, Dragonback Cliffs 11-14 — the last two need the level cap raised past 10); the Model Library's Meshy undead/goblins/ogre/orc could replace stand-in bodies in Ashfield and the Catacombs (needs renderer work — owner's call); camera tuning, the parked swing trails, real-phone frame rate.
+**Next:** the owner plays Ashfield and the Catacombs (feel of travel, the fog, the open graves, the big halls, the indoor camera); the next regions from the plan (`docs/BRAINSTORM-2026-11-27-regions.md` §5: Saltmere Fen 6-9, Greystone Quarry 7-10, Goblin Warrens 5-8, Lantern Abbey 9-12, Bandit Hills 4-7, Dragonback Cliffs 11-14 — the last two need the level cap raised past 10); the unused Model Library models (goblin warrior / shaman / shieldbearer, bandit archer, lizardfolk) wait for the Goblin Warrens, Bandit Hills and Saltmere Fen; camera tuning, the parked swing trails, real-phone frame rate.
 **Parked:** Smithing / Alchemy benches and the Tinker class (later round); Chronomancer, Oracle, Dragon Knight, Starcaller; charm/turn spells; Farhold's resource / afterimage / "consumes" spell rules; playing offline without the world server; chat box (the server relays chat, no UI yet); **placeholder art to replace later: `docs/PLACEHOLDERS.md`** (props, 8 monsters, horse, items — about $23 of models when there is budget).
+
+## Model Library monsters (2026-11-29 — owner: "use the Model Library's Meshy enemies in Oathwild")
+
+Monsters that borrowed another monster's body now draw a Model Library (`model-library/`) Meshy model:
+skeleton archer → `skeleton_archer` (bow) · zombie, crypt zombie → `zombie` · named dead → `skeleton_warrior`
+(longsword) · the Sexton, choir speaker → `cultist` (staff) · hill ogre → `ogre` (club, 2.8 m; its own fal model is
+flagged) · grave robber, Rook Varrow → `bandit` (short sword) · Redtusk → `orc_warrior` (axe). The map (monster id →
+model, height, clip map, weapons) is `data/library-mobs.json`; `js/client/render/library-mobs.js` draws it with
+Grimring's loader (`prototypes/grimring/js/render/actor.js` loadModel: one load per model, clips made in place) and
+Grimring's weapons, cloned per monster with SkeletonUtils, one shared Lambert material per model, culled off screen;
+`render/actors.js` asks it first for any monster and falls back to the old body (art.json) if the model cannot load.
+Monsters past 22 m / 40 m pose every 2nd / 4th frame. Nothing loads until such a monster is in view (the title screen
+and the Vale never fetch a model; the mob-shots check asserts it). Colliders are unchanged (rules sizes).
+`?mobs=off` draws the old bodies (before/after checks).
+Caster monsters (report #180, "goblin shaman shoots arrows?"): a ranged monster with role `caster` or a magic element
+throws a spell bolt of its element (`monsterShot()` in `js/rules/combat.js`: projectile `vis` `w:<element>:bolt`, drawn
+like a wand's bolt, + `cast` on the projectile event → the cast clip); archers keep arrows.
+Tests: `tests/rules/library-mobs.test.mjs` (every mapped model exists, clip map covers idle/walk/run/attack/cast/hit/death
+and names real clips, weapons exist, sizes; casters shoot bolts, in data and in the sim). Real page:
+`flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/mob-shots.mjs [--phone]` (travel to the Catacombs,
+a pack in the first pillared hall, frame times before/after, a close-up of each model, an ogre killed for its body)
+→ `shots/mobs/`. Dev `devDummy` takes `defs` (monster ids), `r`, `face`, `clear`.
 
 ## Icons from the Icon Kit (2026-11-27 — owner: "use the Hairline frame for Oathwild with class colors"; passives "like a buff"; items "a square border")
 

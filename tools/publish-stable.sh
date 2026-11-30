@@ -78,7 +78,8 @@ if [ "$FORCE" -eq 0 ]; then
   # Every game that changed since the last stable passes tools/prepublish-check.sh (a game that has not had its QA
   # pass yet gets it the first time it is published again — owner 2026-11-11, see tools/qa-passed.json): game-lint, every module
   # connected, every screen walked on a desktop and a phone (owner 2026-11-11: "so the rules are enforced even
-  # when I forget them"). WALK=0 skips only the screen walk.
+  # when I forget them"). The screen walk is OFF by default since 2026-11-30 (speed over a
+  # stray UI bug): WALK=1 / WALK=all turns it on.
   OLD="$(git -C "$STABLE_DIR" rev-parse HEAD 2>/dev/null || echo "")"
   # Only games whose PLAYABLE files changed: README, docs/ and tests/ edits (the "QA pass pending" notes, a test
   # moved to a new import) don't make a game go through its pass. SKIP_QA="game game" lets named games through for a

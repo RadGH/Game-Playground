@@ -87,7 +87,7 @@ const MSGS = {
   devDummy: [['n', N], ['hp', N], ['defs', A, 16], ['r', N], ['face', N], ['clear', B]],   // dev builds only: still target dummies ahead (hp: a weak one, for a corpse; defs: these monsters instead of wolves; clear: monsters near go first — tests/ui/mob-shots.mjs)
   devKnock: [['push', N], ['down', N]],       // dev builds only: throw the monsters near you (tests/ui/knock-shot.mjs)
   devTell: [['kind', S, 24], ['id', S, 32], ['seconds', N], ['r', N], ['face', N]],
-  devFoe: [['id', S, 32], ['ax', A, 6], ['r', N], ['face', N], ['still', B]],   // dev builds only: an elite / shield bearer in front (tests/ui/foe-shots.mjs)   // dev builds only: a monster's special mark, stretched (tests/ui/telegraph-shots.mjs)
+  devFoe: [['id', S, 32], ['ax', A, 6], ['r', N], ['face', N], ['still', B], ['hurt', N]],   // dev builds only: an elite / shield bearer in front (tests/ui/foe-shots.mjs)   // dev builds only: a monster's special mark, stretched (tests/ui/telegraph-shots.mjs)
   devArena: [['clear', B]],                 // dev builds only: the arena match's monsters / champion fall at once (screenshots, the screen walk)
   devWeather: [['key', S, 16], ['region', S, 48], ['lock', B], ['instant', B], ['secs', N], ['release', B]],   // dev builds only: force / release the weather (js/world/weather.js)
   in: [['q', N], ['mx', N], ['mz', N], ['ax', N], ['ay', N], ['az', N], ['dx', N], ['dy', N], ['dz', N], ['at', A, 3], ['b', N], ['c', N], ['h', B], ['rv', S, 64], ['tg', S, 64]],

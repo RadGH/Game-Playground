@@ -29,6 +29,7 @@ await page.evaluate(async () => {
   app.net.world = w.made; app.net.char = c.made;
   const e = await new Promise(res => { const off = app.on('enter', m => { off(); res(m); }); app.net.send({ t: 'join', code: w.made, char: c.made }); });
   app.go('play', { enter: e });
+  app.on('err', m => (window.__ev = window.__ev || []).push({ t: 'refused', why: m.msg }));   // a refusal comes to me alone, as words
   app.on('s', m => { for (const ev of m.ev || []) if (['hit', 'potion', 'refused', 'heal'].includes(ev.t)) (window.__ev = window.__ev || []).push(ev); });
 });
 await page.waitForFunction(() => window.gameEye.state().me, null, { timeout: 120000 });
@@ -37,12 +38,13 @@ await page.waitForTimeout(6000);
 await page.evaluate(() => { window.app.play.cam.setYaw(0); });
 await page.waitForTimeout(800);
 log('in the world');
-const target = () => page.evaluate(() => { const S = window.app.play.S; const m = [...S.units.values()].find(u => u.hostile); if (m) S.target = m.id; return m ? { id: m.id, name: m.info.n, ax: m.info.ax || null, tr: m.info.tr || null } : null; });
+// the monster devFoe just put in front: the nearest hostile of that kind (wild ones further off may share its kind)
+const target = def => page.evaluate(d => { const S = window.app.play.S, me = S.drawnMe || { x: 0, z: 0 }; const m = [...S.units.values()].filter(u => u.hostile && (!d || u.info.def === d)).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0]; if (m) S.target = m.id; return m ? { id: m.id, name: m.info.n, ax: m.info.ax || null, tr: m.info.tr || null } : null; }, def);
 
 // 1) an elite: its name with its affixes, the target frame's chips; then one chip's numbers
 await page.evaluate(() => window.app.net.send({ t: 'devFoe', id: 'bristleback', ax: ['fast', 'vampiric', 'fire'], still: true, r: 5, face: 0 }));
 await page.waitForTimeout(4000);
-const el = await target();
+const el = await target('bristleback');
 if (!el || !/Fast .*Vampiric .*Bristleback/.test(el.name)) fail(`elite name: ${JSON.stringify(el)}`);
 await page.waitForTimeout(600);
 await shot('elite');
@@ -52,7 +54,7 @@ if (!chip) fail('no Fire Enchanted chip on the target frame');
 else {
   if (phone) await chip.tap(); else await chip.hover();
   await page.waitForTimeout(500);
-  const tipText = await page.evaluate(() => document.querySelector('.ow-tip, .tip, [data-tip-box]')?.textContent || '');
+  const tipText = await page.evaluate(() => document.querySelector('.tipbox.show, #tipbox:not([hidden])')?.textContent || '');
   if (!/\d/.test(tipText)) fail(`the chip's tip has no numbers: "${tipText.slice(0, 120)}"`);
   await shot('elite-tip');
   log(`tip: ${tipText.slice(0, 90)}`);
@@ -61,7 +63,7 @@ else {
 // 2) a shield bearer facing me: my blow from the front is blocked (the word + the flash on its shield)
 await page.evaluate(() => { window.__ev = []; window.app.net.send({ t: 'devFoe', id: 'skeleton_warrior', still: true, r: 2.3, face: 0 }); });
 await page.waitForTimeout(4000);
-const sk = await target();
+const sk = await target('skeleton_warrior');
 if (!sk?.tr?.includes('shield')) fail(`shield bearer: ${JSON.stringify(sk)}`);
 await page.evaluate(() => window.app.input.touch.held.add('attack'));
 await page.waitForFunction(() => (window.__ev || []).some(e => e.t === 'hit' && e.shield), null, { timeout: 15000 }).catch(() => fail('no blocked hit came back'));
@@ -72,24 +74,31 @@ await shot('shield-block-2');
 await page.evaluate(() => window.app.input.touch.held.delete('attack'));
 log(`shield: ${JSON.stringify((await page.evaluate(() => (window.__ev || []).find(e => e.t === 'hit' && e.shield))) || null)}`);
 
-// 3) the healing draught: hurt by a strong foe, then a sip — the flask shows its cooldown and the sips left
-await page.evaluate(() => window.app.net.send({ t: 'devFoe', id: 'road_thug', ax: ['strong'], r: 2.2, face: 0 }));
-await page.waitForFunction(() => { const m = window.app.play.meState(); return m && m.hp < m.maxHp * 0.7; }, null, { timeout: 60000 }).catch(() => fail('never hurt'));
-await page.evaluate(() => window.app.net.send({ t: 'devFoe', id: 'bristleback', still: true, r: 9, face: 3.1 }));   // (the thug goes; a still boar far behind)
-await page.waitForTimeout(800);
-await page.evaluate(() => { window.__ev = []; window.app.input.touch.presses.add('potion'); });
-await page.waitForFunction(() => (window.__ev || []).some(e => e.t === 'potion'), null, { timeout: 8000 }).catch(() => fail('no sip'));
-await page.waitForTimeout(2500);
-const pt = await page.evaluate(() => { const b = [...document.querySelectorAll('#hud [data-potion]')].find(n => n.offsetParent); return b ? { cd: b.querySelector('.hud-cd-t').textContent, n: b.querySelector('.hud-potion-n').textContent, h: b.querySelector('.hud-cd').style.height } : null; });
-if (!pt || !pt.cd || !/^\d+\/\d+$/.test(pt.n) || pt.n.split('/')[0] === pt.n.split('/')[1]) fail(`flask: ${JSON.stringify(pt)}`);
-await shot('potion-cooldown');
-log(`flask: ${JSON.stringify(pt)}`);
-// pressed again during the cooldown: refused, in words
-await page.evaluate(() => { window.__ev = []; window.app.input.touch.presses.add('potion'); });
-await page.waitForTimeout(800);
-const ref = await page.evaluate(() => (window.__ev || []).find(e => e.t === 'refused'));
-if (!ref || !/not ready/.test(ref.why)) fail(`no refusal on cooldown: ${JSON.stringify(ref)}`);
+// 3) the healing draught: hurt (dev `hurt`), then a sip — the flask shows its cooldown and the sips left
+// two presses a few frames apart, then wait for both answers: on a software-drawn page the server's news arrives up to a
+// minute late, so a press made "after the sip showed" can reach the server after the 30 s cooldown has really ended
+await page.evaluate(async () => {
+  window.__ev = []; const T = window.app.input.touch, frame = () => new Promise(r => requestAnimationFrame(r));
+  // hurt in the same breath as the press (dev `hurt`: my health to 40%): what the page sends reaches the server at once,
+  // what it hears is late — waiting to *see* the hurt let health come back out of a fight before the sip arrived
+  window.app.net.send({ t: 'devFoe', id: 'road_thug', ax: ['strong'], still: true, r: 6, face: 0, hurt: 0.4 });
+  await frame();
+  T.presses.add('potion'); while (T.presses.has('potion')) await frame();
+  const t = performance.now(); while (performance.now() - t < 300) await frame();   // past the next 20-a-second step, so the presses stay two
+  T.presses.add('potion');
+});
+await page.waitForFunction(() => (window.__ev || []).some(e => e.t === 'potion'), null, { timeout: 90000 }).catch(() => fail('no sip'));
+// the flask is read the moment the refusal comes (later, the cooldown may already have run out on this slow page)
+const got = await page.waitForFunction(() => {
+  const r = (window.__ev || []).find(e => e.t === 'refused'); if (!r) return null;
+  const b = [...document.querySelectorAll('#hud [data-potion]')].find(n => n.offsetParent);
+  return { ref: r, pt: b ? { cd: b.querySelector('.hud-cd-t').textContent, n: b.querySelector('.hud-potion-n').textContent, h: b.querySelector('.hud-cd').style.height } : null };
+}, null, { timeout: 90000, polling: 50 }).then(h => h.jsonValue()).catch(() => null);
+const ref = got?.ref, pt = got?.pt;
+if (!ref || !/not ready/.test(ref.why)) fail(`no refusal on cooldown: ${JSON.stringify(ref)} — ${JSON.stringify(await page.evaluate(() => ({ potion: window.app.play.S.potion, ev: (window.__ev || []).map(e => e.t + (e.why ? ':' + e.why : '')) })))}`);
 await shot('potion-refused');
+if (!pt || !pt.cd || !/^\d+\/\d+$/.test(pt.n) || pt.n.split('/')[0] === pt.n.split('/')[1]) fail(`flask: ${JSON.stringify(pt)}`);
+log(`flask: ${JSON.stringify(pt)}; refused: ${ref?.why}`);
 
 await browser.close();
 if (errors.length) { console.log('ERRORS\n' + errors.join('\n')); process.exit(1); }

@@ -277,6 +277,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     // (screenshots of its name, its chips, a shield block; tests/ui/foe-shots.mjs). Clears the monsters within 40 m first.
     if (msg.t === 'devFoe' && dev) {
       const u = unitOf(P); if (!u) return;
+      if (msg.hurt > 0 && msg.hurt < 1) { u.hp = Math.max(1, Math.round(u.maxHp * msg.hurt)); u.lastFight = world.t; }   // `hurt`: my health to that share (the draught's shots)
       const id = typeof msg.id === 'string' && rules.data.monsters.monsters[msg.id] ? msg.id : 'bristleback';
       for (const m of [...world.units.values()]) if (m.kind === 'monster' && Math.hypot(m.x - u.x, m.z - u.z) < 40) world.units.delete(m.id);
       const ax = Array.isArray(msg.ax) ? msg.ax.filter(a => typeof a === 'string') : [];

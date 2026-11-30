@@ -6,8 +6,9 @@
 # 3. walk        (tools/walk-screens.mjs) the screens this change can touch, on a desktop and a phone, against the
 #                game's dev server. tools/walk-plan.mjs compares with the published copy (`stable`): rules / data /
 #                server / docs / tests only → no walk; only some windows → just their screens; anything else → every
-#                screen (owner 2026-11-27: the full walk on every publish was slow). WALK=all walks everything,
-#                WALK=0 skips it on purpose — say so when you do. No tests/walk.mjs → no walk.
+#                screen (owner 2026-11-27: the full walk on every publish was slow). OFF BY DEFAULT since owner
+#                2026-11-30 ("I don't mind a couple UI bugs getting through if it saves hours of dev time"):
+#                WALK=1 walks the planned screens (use it for a new or rebuilt screen), WALK=all walks everything.
 # Called by tools/publish-stable.sh (for each game that changed) and by every per-game publish script.
 set -euo pipefail
 PLAY="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; cd "$PLAY"
@@ -33,11 +34,11 @@ node tools/game-lint.mjs "$SRC" | sed "s#$TMP/##" | tail -40 || FAIL=1
 echo "== $GAME: every module connected"
 node tools/game-reach.mjs "$SRC" | sed "s#$TMP/##" || FAIL=1
 PLAN="all WALK=all"
-[[ "${WALK:-1}" != all && -f "$DIR/tests/walk.mjs" ]] && PLAN="$(node tools/walk-plan.mjs "$GAME" "$SHA" 2>/dev/null || echo 'all the planner failed')"
+[[ "${WALK:-0}" != all && -f "$DIR/tests/walk.mjs" ]] && PLAN="$(node tools/walk-plan.mjs "$GAME" "$SHA" 2>/dev/null || echo 'all the planner failed')"
 SCREENS=""; WHY=" — ${PLAN#all }"; [[ "$PLAN" == screens\ * ]] && SCREENS="${PLAN#screens }" && WHY=" — only these changed"
-if [[ -f "$DIR/tests/walk.mjs" && "${WALK:-1}" != 0 && "$PLAN" == skip* ]]; then
+if [[ -f "$DIR/tests/walk.mjs" && "${WALK:-0}" != 0 && "$PLAN" == skip* ]]; then
   echo "== $GAME: screens not walked — ${PLAN#skip } since the published copy (WALK=all walks them anyway)"
-elif [[ -f "$DIR/tests/walk.mjs" && "${WALK:-1}" != 0 ]]; then
+elif [[ -f "$DIR/tests/walk.mjs" && "${WALK:-0}" != 0 ]]; then
   echo "== $GAME: walk ${SCREENS:-every screen} (desktop + phone)${WHY}${DIRTY:+ — NOTE: the dev server serves the working tree, which differs from $SHA}"
   # a game with its own dev server (tumblefair-dev …): local game servers are off by default (owner 2026-11-16), so
   # start it for the walk and stop it again if this check started it
@@ -55,7 +56,7 @@ elif [[ -f "$DIR/tests/walk.mjs" && "${WALK:-1}" != 0 ]]; then
 elif [[ ! -f "$DIR/tests/walk.mjs" ]]; then
   echo "== $GAME: no tests/walk.mjs, screens not walked"
 else
-  echo "== $GAME: WALK=0, screens not walked"
+  echo "== $GAME: screens not walked (off by default; WALK=1 / WALK=all to walk)"
 fi
 [[ $FAIL == 0 ]] && echo "== $GAME: all checks pass" || echo "== $GAME: CHECKS FAIL"
 exit $FAIL

@@ -13,6 +13,8 @@ const roomOf = (env, c, region = null) => env.hub.rooms.get(region ? `${c.code}~
 function me(env, c, region = null) { const R = roomOf(env, c, region); const P = [...R.players.values()].find(p => p.char.id === c.charId); return R._test.unitOf(P); }
 async function goto(env, c, region, id) {
   const R = roomOf(env, c, region);
+  // the East Road opens when the Vale's story is done (data/chapters.json points): these tests start past it
+  if (id === 'vale-east-road') R.ws.quests.the_barrow_king ||= { step: 0, done: true, startedAt: 0, doneAt: 0, data: {}, rewarded: {} };
   c.entered = c.last('enter') || c.entered;              // the points of the place we are in (the box is cleared per travel)
   const p = c.entered.points.find(x => x.id === id);
   assert.ok(p, `${id} is a travel point here (${c.entered.points.map(x => x.id)})`);

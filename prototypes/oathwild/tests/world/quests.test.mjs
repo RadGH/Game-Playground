@@ -79,6 +79,7 @@ test('prerequisites and levels: the main thread opens one chapter at a time; a l
 test('talk steps, collect, use and reach; a story choice sets a world flag and swaps the reward', () => {
   const ws = createWorldState({ seed: 4 });
   const a = hero('a');
+  ws.quests.silent_bell = { step: 0, done: true, startedAt: 0, doneAt: 0, data: {}, rewarded: {} };   // its chapter (the River Road) opens with the Silent Bell
   QS.accept(book, ws, 'the_millers_sacks', ctx(ws, a));
   assert.equal(QS.liveObjects(book, ws).filter(o => o.quest === 'the_millers_sacks').length, 3);
   QS.notify(book, ws, { t: 'take', object: 'tansy_sack_1' });

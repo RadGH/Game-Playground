@@ -1,0 +1,29 @@
+{
+  "_doc": "The Vale's chapters (owner 2026-11-30: \"Oathwild starting out is confusing. There too many places to go. Please make it more linear, besides the arena bit … one clear way forward, and everything else off limits basically. Like nwn2\"). The land is cut into map.json `areas`; each area belongs to one chapter, and a chapter opens when the main quest named in `opensAfter` is done (null = open from the start). Land of a closed chapter is off limits: you are turned back at its edge with `closed`, a misty veil stands along the edge, and the map paints it fogged. The Arena's gate by Larkford and everything inside the Arena are always open. `points`: travel points that wait for a quest (the road to Ashfield opens when the Vale's story ends). js/world/chapters.js reads this; server/world.js enforces it, js/client draws it.",
+  "chapters": [
+    { "id": "larkford", "n": 1, "title": "Larkford", "levels": [1, 2], "areas": ["larkford_safe", "hartwood"], "opensAfter": null,
+      "line": "The cracked bell, the wolves at the shepherd's fold and the farms round the town." },
+    { "id": "river_road", "n": 2, "title": "The River Road", "levels": [2, 2], "areas": ["vale_south", "east_vale", "rook"], "opensAfter": "silent_bell",
+      "line": "Night visitors by the river, a runaway mare and a bandit in the woods.",
+      "closed": "Captain Edda's watch keeps the roads out of town closed. Brother Tobin needs you about the bell first." },
+    { "id": "ford", "n": 3, "title": "The Ford", "levels": [2, 3], "areas": ["ford"], "opensAfter": "tracks_by_the_river",
+      "line": "Bandits hold the ford on the road south.",
+      "closed": "The watch has the ford road barred. Follow the tracks by the river for Captain Edda first." },
+    { "id": "old_hill", "n": 4, "title": "The Old Hill", "levels": [3, 3], "areas": ["old_hill", "warren"], "opensAfter": "the_ford_road",
+      "line": "A choir sings on the Old Hill, and goblins dig in the Gobbet Hills.",
+      "closed": "Nobody goes up the Old Hill or into the Gobbet Hills while the ford is in bandit hands." },
+    { "id": "thornmere_gate", "n": 5, "title": "The Thornmere Gate", "levels": [3, 3], "areas": ["gate"], "opensAfter": "the_hollow_choir",
+      "line": "The old gate in the hills, and the wild country behind it.",
+      "closed": "The Thornmere Gate is shut and its wardens let no one through. Elder Maren will send for you when the time comes." },
+    { "id": "thornmere", "n": 6, "title": "Thornmere", "levels": [3, 5], "areas": ["grove", "troll", "bearwood", "mire_road", "mire", "redtusk", "ruins"], "opensAfter": "through_the_gate",
+      "line": "The druids' Greenhollow, the Troll Bridge, the Bearwood and the Mire.",
+      "closed": "The rangers at the gate turn you back: speak with Ranger-Captain Fen before you go into Thornmere." },
+    { "id": "barrow", "n": 7, "title": "The Barrow Downs", "levels": [4, 5], "areas": ["barrow", "ogre"], "opensAfter": "words_of_the_grove",
+      "line": "The old kings' barrows, and the thing that woke in them.",
+      "closed": "The druids have sealed the way to the Barrow Downs. Hear the Words of the Grove first." }
+  ],
+  "points": {
+    "vale-east-road": { "after": "the_barrow_king", "closed": "The road to Ashfield is closed while the Barrow King walks. End what started in the Vale first." }
+  },
+  "always": ["larkford-arena-gate"]
+}

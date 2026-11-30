@@ -136,7 +136,7 @@
     },
     "the_millers_sacks": {
       "title": "The Miller's Sacks", "kind": "side", "region": "brightwater_vale", "level": 2,
-      "giver": "miller_hobb", "turnIn": "miller_hobb",
+      "giver": "miller_hobb", "turnIn": "miller_hobb", "requires": { "quests": ["silent_bell"] },
       "summary": "Three sacks of flour went missing from the mill. They turned up somewhere strange.",
       "offer": ["Three sacks of good flour, gone in the night! Thieves, I say.", "Find them for me. I hear things are odd in the Miller's Field lately. The scarecrows have been... wandering."],
       "acceptReply": "The Miller's Field is south of the village, by the river.",
@@ -154,7 +154,7 @@
     },
     "the_runaway_mare": {
       "title": "The Runaway Mare", "kind": "side", "region": "brightwater_vale", "level": 2,
-      "giver": "stable_corwin", "turnIn": "stable_corwin",
+      "giver": "stable_corwin", "turnIn": "stable_corwin", "requires": { "quests": ["silent_bell"] },
       "summary": "The stable master's best mare bolted in the storm and will not come home.",
       "offer": ["Chestnut bolted in last night's storm. She is out by Watch Knoll, I think, too frightened to come home.", "She knows the smell of apples. Calm her down, and she will follow her nose back."],
       "acceptReply": "Watch Knoll is east, past the bridge. Take an apple. Take two.",
@@ -190,7 +190,7 @@
     },
     "trouble_on_the_ford_road": {
       "title": "Trouble on the Ford Road", "kind": "side", "region": "brightwater_vale", "level": 2,
-      "giver": "captain_edda", "turnIn": "captain_edda",
+      "giver": "captain_edda", "turnIn": "captain_edda", "requires": { "quests": ["silent_bell"] },
       "summary": "Thugs stop carts on the road down to the ford and take a toll that nobody set.",
       "offer": ["Carters say there is a new toll on the ford road. There is not. It is thugs.", "Break them up. Thugs and cutpurses both, and the rest will scatter."],
       "acceptReply": "They wait where the road bends down to the river, past the Miller's Field.",
@@ -202,7 +202,7 @@
     },
     "wanted_rook_varrow": {
       "title": "Wanted: Rook Varrow", "kind": "side", "region": "brightwater_vale", "level": 2,
-      "giver": "captain_edda", "turnIn": "captain_edda",
+      "giver": "captain_edda", "turnIn": "captain_edda", "requires": { "quests": ["silent_bell"] },
       "summary": "A poacher and pickpocket with a price on his head hides north-east of the village.",
       "offer": ["See the wanted board? Rook Varrow. Poacher, pickpocket, and very rude.", "He hides past the Poacher's Path, north-east of the bridge. Bring him in, or at least stop him."],
       "acceptReply": "He fights dirty. Watch his knives.",
@@ -232,7 +232,7 @@
     },
     "goblin_trouble": {
       "title": "Goblin Trouble", "kind": "side", "region": "brightwater_vale", "level": 3,
-      "giver": "captain_edda", "turnIn": "captain_edda",
+      "giver": "captain_edda", "turnIn": "captain_edda", "requires": { "quests": ["the_ford_road"] },
       "summary": "The goblins of the Gobbet Hills are raiding the north fields.",
       "offer": ["Goblins in the Gobbet Hills, north-west. They raid the north fields for turnips. Turnips!", "Their warchief has grown bold. Clear the warren and bring the warchief down."],
       "acceptReply": "Follow the North Track to its end. You will hear them before you see them.",

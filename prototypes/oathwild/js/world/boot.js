@@ -10,7 +10,7 @@ import { planTowns } from './town.js';
 import { normEdits, applyPlaceEdits } from './edits.js';
 import { addArenaGate } from './arena-gate.js';
 
-export const WORLD_DATA_FILES = { map: '../../data/map.json', placements: '../../data/placements.json', quests: '../../data/quests.json', npcs: '../../data/npcs.json', towns: '../../data/towns.json', kit: '../../../../housekit/data/styles.json' };
+export const WORLD_DATA_FILES = { map: '../../data/map.json', placements: '../../data/placements.json', quests: '../../data/quests.json', npcs: '../../data/npcs.json', towns: '../../data/towns.json', chapters: '../../data/chapters.json', kit: '../../../../housekit/data/styles.json' };
 /** The House Kit's data (styles, cultures, landmarks, one-storey types): the town planner reads it on the server too. */
 export const KIT_STYLES = new URL('../../../../housekit/data/styles.json', import.meta.url);
 

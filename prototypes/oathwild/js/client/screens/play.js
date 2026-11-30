@@ -20,6 +20,9 @@ import { createMoves } from '../render/moves.js';
 import { attackPlan } from '../../rules/casters.js';
 import { createCamera } from '../play/camera.js';
 import { createPredictor } from '../play/predict.js';
+import { chapterLocks } from '../../world/chapters.js';
+import { createChapterVeil } from '../render/chapter-veil.js';
+import { showChapter } from '../ui/chapter-card.js';
 import { createHud } from '../play/hud.js';
 import { createTouch } from '../play/touch.js';
 import { createVillagers } from '../play/villagers.js';
@@ -119,7 +122,27 @@ export async function show(app, { enter = null } = {}) {
   }
   const input = app.input;
   const cam = createCamera(view, { heightAt, tuning: app.tuning || {}, settings: app.settings, solidsNear: (x, z, r) => app.ground.solidsNear(x, z, r), dungeonWalk: () => app.W.dungeon?.walk || null });
-  const pred = createPredictor({ ground: app.ground, combat: app.rules.data.combat });
+  // chapters (data/chapters.json): the browser stops at a closed chapter's edge exactly where the server does, so the
+  // hero never rubber-bands; the edge is drawn as a misty veil (render/chapter-veil.js)
+  const locks = chapterLocks(app.W.data.chapters, app.W.data.map);
+  const predGround = locks.has ? Object.assign(Object.create(app.ground), {
+    settle(a, b, o) {
+      const p = app.ground.settle(a, b, o);
+      const open = locks.openSet(app.ws);
+      return locks.lockedAt(open, p.x, p.z) && !locks.lockedAt(open, a.x, a.z) ? { ...p, x: a.x, z: a.z } : p;
+    },
+  }) : app.ground;
+  const pred = createPredictor({ ground: predGround, combat: app.rules.data.combat });
+  const veil = locks.has && !app.W.dungeon ? createChapterVeil(app.view, { T: app.W.terrain, locks }) : null;
+  // a chapter title card: the chapter you are in when you arrive, and every new one as it opens (like a book's chapters)
+  let openSeen = null;
+  const chapterCheck = () => {
+    if (!locks.has || !app.ws?.quests) return;
+    const open = locks.openSet(app.ws);
+    if (openSeen) { for (const ch of locks.chapters) if (open.has(ch.id) && !openSeen.has(ch.id)) { showChapter(app, ch, { opened: true }); app.sfx?.('quest.complete'); } }
+    else { const cur = locks.current(app.ws); if (cur) setTimeout(() => showChapter(app, cur, { opened: false }), 1800); }
+    openSeen = open;
+  };
 
   // ---------------------------------------------------------------- state
   const S = {
@@ -143,7 +166,7 @@ export async function show(app, { enter = null } = {}) {
   // the world clock for the weather (strike times, a change rolling in between world-state messages)
   let wxClock = { t: app.ws?.time ?? 0, at: performance.now() }, wxSent = app.ws?.time ?? null;
   offs.push(app.on('s', m => { if (m.wt0 != null) wxClock = { t: m.wt0, at: performance.now() }; }));
-  offs.push(app.on('wstate', m => { wxSent = m.time ?? null; if (m.time != null) wxClock = { t: m.time, at: performance.now() }; }));
+  offs.push(app.on('wstate', m => { wxSent = m.time ?? null; if (m.time != null) wxClock = { t: m.time, at: performance.now() }; chapterCheck(); }));
   const onSnap = m => {
     const now = performance.now() / 1000;
     const off = m.wt - now;
@@ -897,6 +920,7 @@ export async function show(app, { enter = null } = {}) {
     if (fx.kit) { fx.kit.shakeOn = app.settings.shake !== false; view.shakeOffset = fx.kit.shakeOffset; }
     fx.update(wdt);
     app.worldView.update(dt, { x: pred.state.x, z: pred.state.z });
+    veil?.update(app.ws, dt);
     // the weather here (the server's, per region) before the ambience, so its rain bed wins over the place's
     const wxN = app.weather.update(dt, { wire: W.dungeon ? null : (app.ws?.wx || null), seed: app.ws?.wxs ?? 1, time: wxClock.t + (performance.now() - wxClock.at) / 1000, sentAt: wxSent, at: { x: pred.state.x, z: pred.state.z } });
     ambient.wet = wxN.rain;
@@ -966,6 +990,7 @@ export async function show(app, { enter = null } = {}) {
     close() {
       alive = false; cancelAnimationFrame(raf); lag?.stop();
       for (const off of offs) off();
+      veil?.dispose();
       stopAim();
       landFx?.stop(); landFx = null;
       ambient.dispose();

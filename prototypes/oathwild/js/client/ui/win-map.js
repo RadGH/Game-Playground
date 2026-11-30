@@ -16,6 +16,9 @@ import { shrineName } from './win-services.js';
 import { myLog } from './win-quests.js';
 import { BIOMES } from '../../world/terrain.js';
 import { fmt, range } from '../../../../../shared/format.js';
+import { worldTab } from './map-world.js';
+import { paintRegion } from './map-paint.js';
+import { chapterLocks } from '../../world/chapters.js';
 import { followed, guideFor, hereRegion, regionLabel, regionKey, questRegion, wayWords, waypointsIn, shrineHere, tone, compass, loadRoutes } from '../play/quest-guide.js';
 
 const PAINT = {
@@ -63,18 +66,36 @@ function bake(T) {
   return baked;
 }
 
+/** The painted region (map-paint.js), once per region and chapter state. */
+const paintedFor = new WeakMap();
+function painted(app, T) {
+  try {
+    const locks = chapterLocks(app.W.data.chapters, app.W.data.map), open = locks.openSet(app.ws || { quests: {} });
+    const key = [...open].sort().join(',');
+    const hit = paintedFor.get(T);
+    if (hit?.key === key) return hit.P;
+    const P = paintRegion(T, { locks, open, areas: app.W.data.map?.areas || [], heading: regionLabel(app, hereRegion(app)) });
+    paintedFor.set(T, { key, P });
+    return P;
+  } catch (e) { console.warn('[map] painted map', e); return null; }
+}
+
 export function open(app, opts = {}) {
   const T = app.W.terrain;
-  const B = T?.biomeGrid ? bake(T) : null;
+  // This region: painted as an inked map on parchment (ui/map-paint.js) with the chapters the story has not reached
+  // under fog; the old flat biome painting (bake) stays as the fallback while the painted one is drawn
+  const B = T?.biomeGrid ? painted(app, T) || bake(T) : null;
   const view = { z: 0, x: 0, y: 0, fitted: false };           // stage translate (px) and scale
   loadRoutes(app);
   const w = openWin({
     id: 'map', title: 'Map', sub: regionLabel(app, hereRegion(app)), size: 'wide', cls: 'ow-map',
-    tab: opts.tab || (opts.focus ? 'region' : 'places'),
-    tabs: [{ id: 'places', label: 'Places' }, { id: 'region', label: 'This region' }],
+    tab: opts.tab || (opts.focus ? 'region' : 'world'),
+    tabs: [{ id: 'world', label: 'World' }, { id: 'places', label: 'Places' }, { id: 'region', label: 'This region' }],
     render(body, tab, win) {
       win.el.classList.toggle('ow-map-places', tab === 'places');
       win.data.apply = null;
+      win.el.classList.toggle('ow-map-world', tab === 'world');
+      if (tab === 'world') { worldTab(app, body, win); return; }
       if (tab === 'places') { placesTab(app, body, win); return; }
       if (!B) { body.innerHTML = '<p class="ow-empty">No drawn map of this place.</p>'; return; }
       win.data.sel = win.data.sel || null;

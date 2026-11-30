@@ -187,3 +187,10 @@ button.ow-term:focus-visible, .ow-term.pad-focus { outline: 2px solid var(--gold
   body.ow-cam-tuning #hud .hud-me, body.ow-cam-tuning #hud .hud-party, body.ow-cam-tuning #hud .hud-target,
   body.ow-cam-tuning #hud .hud-menu, body.ow-cam-tuning #hud .hud-mini, body.ow-cam-tuning #hud .hud-tracker { visibility: hidden; }
 }
+/* D8: a spell's synergies — each node that adds to it, its share a point, the points in it now */
+.tt-syn { margin-top: 8px; padding: 6px 8px; border-radius: 7px; border: 1px solid rgba(200, 168, 255, .35); background: rgba(120, 90, 180, .1); }
+.tt-syn-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+.tt-syn-head b { color: #c8a8ff; }
+.tt-syn-head span { color: var(--ink-dim); font-weight: 700; } .tt-syn-head span.is-on { color: var(--good); }
+.tt-syn p { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; margin: 2px 0; align-items: baseline; }
+.tt-syn-pts { min-width: 30px; text-align: right; font-weight: 700; color: var(--ink-dim); } .tt-syn-pts.is-on { color: var(--gold); }

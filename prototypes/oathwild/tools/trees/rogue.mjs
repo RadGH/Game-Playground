@@ -1,7 +1,7 @@
 // Rogue — blades in the dark (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // Knives thrown all round you, a jump through the shadows that lands on top of them, poison clouds, a smoke bomb
 // that leaves them reeling, and a dash that cuts through a whole line.
-import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
   power: 1.5,   // balance factor on every damage number (lead pass 2026-11-26, tools/sim-fights.mjs)
@@ -50,30 +50,31 @@ export default {
   },
   nodes: [
     // level 1
+    ranked('sharp_knives', 'Sharp Knives', 1, { meleePct: 6 }), ranked('nimble', 'Nimble', 1, { dodge: 3 }),   // D8 ranked passives (one point a rank)
     spell('fan_of_knives', 1, { free: true }), prof('dagger', 1, { free: true }), prof('leather', 1, { free: true }),
     spell('eviscerate', 1), prof('sword', 1), prof('axe', 1), prof('crossbow', 1),
     // level 2
     spell('shadow_step', 2), spell('poison_cloud', 2), mastery('dagger', 2), prof('mace', 2),
     // level 3
-    spell('blade_rush', 3), mastery('sword', 3), mastery('axe', 3), passive('poisoner', 'Poisoner', 3, { poisonPct: 30 }),
-    passive('cold_blood', 'Cold Blood', 3, { critChance: 6 }),
+    spell('blade_rush', 3), mastery('sword', 3), mastery('axe', 3), ranked('poisoner', 'Poisoner', 3, { poisonPct: 7 }),
+    ranked('cold_blood', 'Cold Blood', 3, { critChance: 4 }),
     // level 4
     rank('fan_of_knives', 2, 4), rank('eviscerate', 2, 4), spell('smoke_bomb', 4),
-    passive('light_feet', 'Light Feet', 4, { dodge: 15, movePct: 20 }),
+    ranked('light_feet', 'Light Feet', 4, { dodge: 3, movePct: 5 }),
     // level 5
-    rank('shadow_step', 2, 5), rank('poison_cloud', 2, 5), passive('backstabber', 'Backstabber', 5, { meleePct: 25 }),
+    rank('shadow_step', 2, 5), rank('poison_cloud', 2, 5), ranked('backstabber', 'Backstabber', 5, { meleePct: 6 }),
     mod('toxic_blades', 'Toxic Blades', 'fan_of_knives', 5, { add: { statuses: [{ id: 'poison', seconds: 5 }] } }),
     // level 6
-    rank('blade_rush', 2, 6), rank('smoke_bomb', 2, 6), passive('vital_spots', 'Vital Spots', 6, { critDamage: 50 }),
+    rank('blade_rush', 2, 6), rank('smoke_bomb', 2, 6), ranked('vital_spots', 'Vital Spots', 6, { critDamage: 12 }),
     mod('deep_cuts', 'Deep Cuts', 'eviscerate', 6, { mult: 1.3, add: { statuses: [{ id: 'bleed', seconds: 8 }] } }),
     // level 7
     rank('fan_of_knives', 3, 7), rank('eviscerate', 3, 7), rank('poison_cloud', 3, 7),
-    passive('quick_blades', 'Quick Blades', 7, { hastePct: 25 }),
+    ranked('quick_blades', 'Quick Blades', 7, { hastePct: 6 }),
     // level 8
-    rank('shadow_step', 3, 8), rank('blade_rush', 3, 8), passive('quick_recovery', 'Quick Recovery', 8, { cooldownPct: 25 }),
+    rank('shadow_step', 3, 8), rank('blade_rush', 3, 8), ranked('quick_recovery', 'Quick Recovery', 8, { cooldownPct: 6 }),
     mod('spreading_cloud', 'Spreading Cloud', 'poison_cloud', 8, { add: { radius: 2 } }),
     // level 9
-    rank('smoke_bomb', 3, 9), passive('killer_edge', 'Killer Edge', 9, { physicalPct: 30 }),
+    rank('smoke_bomb', 3, 9), ranked('killer_edge', 'Killer Edge', 9, { physicalPct: 7 }),
     mod('hard_landing', 'Hard Landing', 'shadow_step', 9, { mult: 1.3, add: { knock: { push: 3, down: 2 } } }),
     // level 10: pick one
     capstone(spell('knife_storm', 10)), capstone(spell('assassinate', 10)),

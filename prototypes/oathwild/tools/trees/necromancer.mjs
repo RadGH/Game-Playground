@@ -1,7 +1,7 @@
 // Necromancer — bone and blight (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // Bone spikes bursting out of the ground, a spear of bone through a line, corpses that explode, a nova of bone
 // shards, plague clouds, and skeletons to fight beside you. One defence (Bone Armour), no heals.
-import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
   spells: {
@@ -57,31 +57,32 @@ export default {
   },
   nodes: [
     // level 1
+    ranked('grave_lore', 'Grave Lore', 1, { shadowPct: 6 }), ranked('cold_skin', 'Cold Skin', 1, { magicResist: 6 }),   // D8 ranked passives (one point a rank)
     spell('bone_spikes', 1, { free: true }), prof('wand', 1, { free: true }),
     spell('raise_skeleton', 1), spell('bone_spear', 1), prof('staff', 1), prof('dagger', 1), prof('tome', 1),
     // level 2
     spell('corpse_explosion', 2), spell('bone_nova', 2), mastery('wand', 2), prof('scepter', 2),
     // level 3
-    spell('plague_cloud', 3), spell('grasping_dead', 3), passive('dark_power', 'Dark Power', 3, { shadowPct: 25 }), mastery('staff', 3),
+    spell('plague_cloud', 3), spell('grasping_dead', 3), ranked('dark_power', 'Dark Power', 3, { shadowPct: 6 }), mastery('staff', 3),
     // level 4
     rank('bone_spikes', 2, 4), rank('raise_skeleton', 2, 4), rank('bone_spear', 2, 4), spell('bone_armor', 4),
     passive('walking_cast', 'Walking Cast', 4, { castMovePct: 50 }),
     // level 5
-    rank('corpse_explosion', 2, 5), rank('bone_nova', 2, 5), passive('bone_master', 'Bone Master', 5, { petPct: 40 }),
-    passive('plague_lore', 'Plague Lore', 5, { poisonPct: 30 }),
+    rank('corpse_explosion', 2, 5), rank('bone_nova', 2, 5), ranked('bone_master', 'Bone Master', 5, { petPct: 10 }),
+    ranked('plague_lore', 'Plague Lore', 5, { poisonPct: 7 }),
     // level 6
     rank('plague_cloud', 2, 6), rank('grasping_dead', 2, 6),
     mod('two_skeletons', 'Two Skeletons', 'raise_skeleton', 6, { add: { count: 1 } }),
     mod('chain_explosion', 'Chain Explosion', 'corpse_explosion', 6, { add: { repeats: 2, repeatEvery: 0.4 } }),
     // level 7
-    rank('bone_spikes', 3, 7), rank('bone_spear', 3, 7), rank('raise_skeleton', 3, 7), passive('cold_mind', 'Cold Mind', 7, { critChance: 6 }),
+    rank('bone_spikes', 3, 7), rank('bone_spear', 3, 7), rank('raise_skeleton', 3, 7), ranked('cold_mind', 'Cold Mind', 7, { critChance: 4 }),
     passive('walking_cast_2', 'Walking Cast II', 7, { castMovePct: 20 }, { needs: ['walking_cast'] }),
     // level 8
-    rank('corpse_explosion', 3, 8), rank('bone_nova', 3, 8), passive('quick_rituals', 'Quick Rituals', 8, { cooldownPct: 25 }),
+    rank('corpse_explosion', 3, 8), rank('bone_nova', 3, 8), ranked('quick_rituals', 'Quick Rituals', 8, { cooldownPct: 6 }),
     mod('bone_burst', 'Bone Burst', 'bone_nova', 8, { mult: 1.2, add: { radius: 2, knock: { push: 5, down: 2 } } }),
     // level 9
-    rank('plague_cloud', 3, 9), rank('grasping_dead', 3, 9), passive('deep_mana', 'Deep Mana', 9, { maxMpPct: 40, mpRegen: 2 }),
-    passive('cruel_blows', 'Cruel Blows', 9, { critDamage: 50 }),
+    rank('plague_cloud', 3, 9), rank('grasping_dead', 3, 9), ranked('deep_mana', 'Deep Mana', 9, { maxMpPct: 10, mpRegen: 0.5 }),
+    ranked('cruel_blows', 'Cruel Blows', 9, { critDamage: 12 }),
     // level 10: pick one
     capstone(spell('grave_army', 10)), capstone(spell('death_wave', 10)),
   ],

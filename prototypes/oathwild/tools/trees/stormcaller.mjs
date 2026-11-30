@@ -1,7 +1,7 @@
 // Stormcaller — lightning that jumps (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // Chain lightning down a line, a ball of lightning that blows up, a nova of sparks, wind that blows a cone of them
 // off their feet, a field that keeps shocking, a leap that lands like a lightning strike.
-import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
   spells: {
@@ -53,29 +53,30 @@ export default {
   },
   nodes: [
     // level 1
+    ranked('static_skin', 'Static Skin', 1, { lightningPct: 6 }), ranked('tail_wind', 'Tail Wind', 1, { movePct: 4 }),   // D8 ranked passives (one point a rank)
     spell('chain_lightning', 1, { free: true }), prof('wand', 1, { free: true }),
     spell('shock_nova', 1), prof('staff', 1), prof('leather', 1), prof('dagger', 1),
     // level 2
     spell('ball_lightning', 2), spell('wind_blast', 2), mastery('wand', 2), prof('orb', 2),
     // level 3
-    spell('static_field', 3), spell('storm_leap', 3), passive('storm_power', 'Storm Power', 3, { lightningPct: 25 }), mastery('staff', 3),
+    spell('static_field', 3), spell('storm_leap', 3), ranked('storm_power', 'Storm Power', 3, { lightningPct: 6 }), mastery('staff', 3),
     passive('walking_cast', 'Walking Cast', 3, { castMovePct: 50 }),
     // level 4
-    rank('chain_lightning', 2, 4), rank('shock_nova', 2, 4), spell('storm_beam', 4), passive('deep_mana', 'Deep Mana', 4, { maxMpPct: 40, mpRegen: 2 }),
+    rank('chain_lightning', 2, 4), rank('shock_nova', 2, 4), spell('storm_beam', 4), ranked('deep_mana', 'Deep Mana', 4, { maxMpPct: 10, mpRegen: 0.5 }),
     // level 5
-    rank('ball_lightning', 2, 5), rank('wind_blast', 2, 5), passive('spell_power', 'Spell Power', 5, { spellPct: 25 }),
+    rank('ball_lightning', 2, 5), rank('wind_blast', 2, 5), ranked('spell_power', 'Spell Power', 5, { spellPct: 6 }),
     mod('double_chain', 'Double Chain', 'chain_lightning', 5, { add: { repeats: 3, repeatEvery: 0.3 } }),   // strikes the line twice more
     // level 6
-    rank('static_field', 2, 6), rank('storm_leap', 2, 6), passive('swift_winds', 'Swift Winds', 6, { movePct: 25, hastePct: 20 }),
+    rank('static_field', 2, 6), rank('storm_leap', 2, 6), ranked('swift_winds', 'Swift Winds', 6, { movePct: 6, hastePct: 5 }),
     mod('overload', 'Overload', 'shock_nova', 6, { mult: 1.3, add: { radius: 2 } }),
     passive('walking_cast_2', 'Walking Cast II', 6, { castMovePct: 20 }, { needs: ['walking_cast'] }),
     // level 7
-    rank('chain_lightning', 3, 7), rank('shock_nova', 3, 7), rank('storm_beam', 2, 7), passive('static_charge', 'Static Charge', 7, { critChance: 6 }),
+    rank('chain_lightning', 3, 7), rank('shock_nova', 3, 7), rank('storm_beam', 2, 7), ranked('static_charge', 'Static Charge', 7, { critChance: 4 }),
     // level 8
-    rank('ball_lightning', 3, 8), rank('wind_blast', 3, 8), passive('quick_storms', 'Quick Storms', 8, { cooldownPct: 25 }),
+    rank('ball_lightning', 3, 8), rank('wind_blast', 3, 8), ranked('quick_storms', 'Quick Storms', 8, { cooldownPct: 6 }),
     mod('double_ball', 'Double Ball', 'ball_lightning', 8, { add: { repeats: 2, repeatEvery: 0.5 } }),
     // level 9
-    rank('static_field', 3, 9), rank('storm_beam', 3, 9), rank('storm_leap', 3, 9), passive('high_voltage', 'High Voltage', 9, { critDamage: 60 }),
+    rank('static_field', 3, 9), rank('storm_beam', 3, 9), rank('storm_leap', 3, 9), ranked('high_voltage', 'High Voltage', 9, { critDamage: 15 }),
     // level 10: pick one
     capstone(spell('thunderstorm', 10)), capstone(spell('storm_eye', 10)),
   ],

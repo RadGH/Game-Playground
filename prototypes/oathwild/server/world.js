@@ -18,7 +18,7 @@ import { openFor, takeItem, takeGold, takeAll, chestOpenFor, chestDef, isEmptyFo
 import { makeUnique } from '../js/rules/uniques.js';
 import { specialsFor } from '../js/rules/telegraphs.js';
 import { levelUp, pendingLevels, respec, respecPrice, addXp, xpToReach } from '../js/rules/levels.js';
-import { buyNode, choosePath, classDef, addToBar, spellSources, cleanNodes } from '../js/rules/classes.js';
+import { buyNode, choosePath, classDef, addToBar, spellSources, cleanNodes, seeRespecNotice } from '../js/rules/classes.js';
 import { takeTalent } from '../js/rules/talents.js';
 import { spendAttrPoint } from '../js/rules/attributes.js';
 import { sheetOf, attrTotals } from '../js/rules/sheet.js';
@@ -460,6 +460,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         return;
       }
       case 'node': { const r = buyNode(rules, c, m.cls, m.node); if (!r.ok) return err(P, r.why); changed(P); return; }
+      case 'notice-seen': { if (m.key === 'respec' && seeRespecNotice(c)) changed(P, { refresh: false }); return; }   // D8 one-time respec message read
       case 'path': { const r = choosePath(rules, c, m.cls, m.path); if (!r.ok) return err(P, r.why); changed(P); return; }
       case 'talent': { const r = takeTalent(rules, c, m.id, { attrs: attrTotals(rules, c), profs: profSources(rules, c) }); if (!r.ok) return err(P, r.why); changed(P); return; }
       case 'attr': { const r = spendAttrPoint(rules, c, m.key); if (!r.ok) return err(P, r.why); changed(P); return; }

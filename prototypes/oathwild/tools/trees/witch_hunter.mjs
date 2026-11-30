@@ -1,7 +1,7 @@
 // Witch Hunter — hunter of magic and fiends (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // A crossbow that sprays a cone of bolts, holy arrows through a line, iron nets and holy bombs thrown onto a crowd,
 // a chain hook that drags them in, a silver blade for the ones that get close. Bow abilities use the weapon.
-import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
   mpScale: 0.5,   // a melee hybrid has little mana: its abilities cost half (lead pass 2026-11-26)
@@ -56,27 +56,28 @@ export default {
   },
   nodes: [
     // level 1
+    ranked('silver_edge', 'Silver Edge', 1, { holyPct: 6 }), ranked('hunter_sense', 'Hunter Sense', 1, { critChance: 4 }),   // D8 ranked passives (one point a rank)
     spell('scatter_shot', 1, { free: true }), prof('crossbow', 1, { free: true }),
     spell('holy_arrow', 1), spell('silver_slash', 1), prof('bow', 1), prof('sword', 1), prof('mail', 1),
     // level 2
     spell('iron_net', 2), spell('chain_hook', 2), mastery('crossbow', 2), prof('axe', 2), prof('leather', 2),
     // level 3
-    spell('holy_bomb', 3), mastery('bow', 3), mastery('sword', 3), passive('holy_silver', 'Holy Silver', 3, { holyPct: 25 }),
+    spell('holy_bomb', 3), mastery('bow', 3), mastery('sword', 3), ranked('holy_silver', 'Holy Silver', 3, { holyPct: 6 }),
     // level 4
     rank('scatter_shot', 2, 4), rank('holy_arrow', 2, 4), rank('silver_slash', 2, 4), spell('silence_bomb', 4),
     // level 5
-    spell('combat_roll', 5), rank('iron_net', 2, 5), rank('chain_hook', 2, 5), passive('sharpshooter', 'Sharpshooter', 5, { rangedPct: 25 }),
+    spell('combat_roll', 5), rank('iron_net', 2, 5), rank('chain_hook', 2, 5), ranked('sharpshooter', 'Sharpshooter', 5, { rangedPct: 6 }),
     // level 6
-    rank('holy_bomb', 2, 6), passive('spell_breaker', 'Spell Breaker', 6, { magicResist: 25 }),
-    passive('iron_will', 'Iron Will', 6, { maxHpPct: 30 }),
+    rank('holy_bomb', 2, 6), ranked('spell_breaker', 'Spell Breaker', 6, { magicResist: 6 }),
+    ranked('iron_will', 'Iron Will', 6, { maxHpPct: 7 }),
     mod('wide_scatter', 'Wide Scatter', 'scatter_shot', 6, { add: { arc: 0.5, reach: 3 } }),
     // level 7
-    rank('scatter_shot', 3, 7), rank('holy_arrow', 3, 7), rank('silver_slash', 3, 7), passive('keen_eye', 'Keen Eye', 7, { critChance: 6 }),
+    rank('scatter_shot', 3, 7), rank('holy_arrow', 3, 7), rank('silver_slash', 3, 7), ranked('keen_eye', 'Keen Eye', 7, { critChance: 4 }),
     // level 8
-    rank('silence_bomb', 2, 8), rank('iron_net', 3, 8), passive('quick_reload', 'Quick Reload', 8, { cooldownPct: 25 }),
+    rank('silence_bomb', 2, 8), rank('iron_net', 3, 8), ranked('quick_reload', 'Quick Reload', 8, { cooldownPct: 6 }),
     mod('barbed_hook', 'Barbed Hook', 'chain_hook', 8, { add: { statuses: [{ id: 'bleed', seconds: 6 }], knock: { down: 1.5 } } }),
     // level 9
-    rank('holy_bomb', 3, 9), rank('chain_hook', 3, 9), passive('deadly_bolts', 'Deadly Bolts', 9, { critDamage: 50 }),
+    rank('holy_bomb', 3, 9), rank('chain_hook', 3, 9), ranked('deadly_bolts', 'Deadly Bolts', 9, { critDamage: 12 }),
     mod('blast_bomb', 'Blast Bomb', 'holy_bomb', 9, { mult: 1.2, add: { radius: 2 } }),
     // level 10: pick one
     capstone(spell('purge', 10)), capstone(spell('bolt_storm', 10)),

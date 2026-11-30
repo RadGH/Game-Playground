@@ -1,7 +1,7 @@
 // Paladin — holy warrior in plate (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // Steel and light together: a holy strike in a wide arc, a charge that flattens the line, a storm of light all
 // round you, hammers of light from the sky, a leap that lands like a bell. One heal, one shield.
-import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
   mpScale: 0.5,   // a melee hybrid has little mana: its abilities cost half (lead pass 2026-11-26)
@@ -57,29 +57,31 @@ export default {
   },
   nodes: [
     // level 1: the class that opens plate
+    ranked('holy_oath', 'Holy Oath', 1, { holyPct: 6 }), ranked('iron_faith', 'Iron Faith', 1, { maxHpPct: 6 }),   // D8 ranked passives (one point a rank)
     spell('holy_strike', 1, { free: true }), prof('plate', 1, { free: true }),
     spell('holy_charge', 1), spell('healing_light', 1), prof('sword', 1), prof('mace', 1), prof('scepter', 1), prof('twohand', 1),
     // level 2
+    ranked('shield_wall', 'Shield Wall', 2, { blockChance: 3 }, { needs: ['prof_shield'] }),   // D8
     spell('divine_storm', 2), spell('holy_fire', 2), prof('shield', 2), prof('axe', 2),
     // level 3
     spell('light_hammer', 3), mastery('sword', 3), mastery('mace', 3), mastery('scepter', 3), mastery('twohand', 3),
-    passive('holy_might', 'Holy Might', 3, { holyPct: 25 }),
+    ranked('holy_might', 'Holy Might', 3, { holyPct: 6 }),
     // level 4
     rank('holy_strike', 2, 4), rank('holy_charge', 2, 4), rank('divine_storm', 2, 4), spell('shield_of_light', 4),
     // level 5
     spell('holy_leap', 5), rank('holy_fire', 2, 5), rank('light_hammer', 2, 5),
-    passive('armour_expert', 'Armour Expert', 5, { armorPct: 30 }),
+    ranked('armour_expert', 'Armour Expert', 5, { armorPct: 7 }),
     // level 6
-    rank('healing_light', 2, 6), passive('crusader', 'Crusader', 6, { meleePct: 25 }), mastery('axe', 6),
+    rank('healing_light', 2, 6), ranked('crusader', 'Crusader', 6, { meleePct: 6 }), mastery('axe', 6),
     mod('storm_of_light', 'Storm of Light', 'divine_storm', 6, { add: { radius: 2, repeats: 2, repeatEvery: 0.4 } }),
     // level 7
-    rank('holy_strike', 3, 7), rank('holy_charge', 3, 7), rank('holy_leap', 2, 7), passive('zealot', 'Zealot', 7, { critChance: 6 }),
+    rank('holy_strike', 3, 7), rank('holy_charge', 3, 7), rank('holy_leap', 2, 7), ranked('zealot', 'Zealot', 7, { critChance: 4 }),
     // level 8
-    rank('divine_storm', 3, 8), rank('light_hammer', 3, 8), passive('quick_justice', 'Quick Justice', 8, { cooldownPct: 25 }),
+    rank('divine_storm', 3, 8), rank('light_hammer', 3, 8), ranked('quick_justice', 'Quick Justice', 8, { cooldownPct: 6 }),
     mod('blinding_charge', 'Blinding Charge', 'holy_charge', 8, { add: { statuses: [{ id: 'stagger', seconds: 2 }] } }),
     // level 9
-    rank('holy_fire', 3, 9), rank('holy_leap', 3, 9), passive('holy_wrath', 'Holy Wrath', 9, { critDamage: 50 }),
-    passive('stout_heart', 'Stout Heart', 9, { maxHpPct: 30 }),
+    rank('holy_fire', 3, 9), rank('holy_leap', 3, 9), ranked('holy_wrath', 'Holy Wrath', 9, { critDamage: 12 }),
+    ranked('stout_heart', 'Stout Heart', 9, { maxHpPct: 7 }),
     // level 10: pick one
     capstone(spell('holy_avatar', 10)), capstone(spell('heavens_hammer', 10)),
   ],

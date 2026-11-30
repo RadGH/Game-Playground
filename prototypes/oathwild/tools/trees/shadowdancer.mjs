@@ -1,6 +1,6 @@
 // Shadowdancer — shadow duellist, specialty (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // Leaps through shadow onto a crowd, a burst of darkness that throws them back, and shadow clones that fight with you.
-import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
   mpScale: 0.5,   // a melee hybrid has little mana: its abilities cost half (lead pass 2026-11-26)
@@ -41,14 +41,15 @@ export default {
   },
   nodes: [
     // level 1
+    ranked('night_blade', 'Night Blade', 1, { shadowPct: 6 }), ranked('soft_step', 'Soft Step', 1, { movePct: 4 }),   // D8 ranked passives (one point a rank)
     spell('shadow_slash', 1, { free: true }),
     spell('shadow_leap', 1), prof('dagger', 1), prof('sword', 1),
     // level 2
     spell('darkness', 2), spell('shadow_dash', 2), mastery('dagger', 2), mastery('sword', 2),
     // level 3
-    spell('shadow_clones', 3), rank('shadow_slash', 2, 3), rank('shadow_leap', 2, 3), passive('dark_arts', 'Dark Arts', 3, { shadowPct: 25 }),
+    spell('shadow_clones', 3), rank('shadow_slash', 2, 3), rank('shadow_leap', 2, 3), ranked('dark_arts', 'Dark Arts', 3, { shadowPct: 6 }),
     // level 4
-    rank('darkness', 2, 4), rank('shadow_dash', 2, 4), passive('night_eyes', 'Night Eyes', 4, { critChance: 6 }),
+    rank('darkness', 2, 4), rank('shadow_dash', 2, 4), ranked('night_eyes', 'Night Eyes', 4, { critChance: 4 }),
     mod('more_clones', 'More Clones', 'shadow_clones', 4, { add: { summon: { count: 4 } } }),
     // level 5: pick a capstone
     capstone(spell('shadow_army', 5)), capstone(spell('night_strike', 5)), rank('shadow_slash', 3, 5),

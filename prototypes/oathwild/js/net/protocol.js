@@ -66,6 +66,7 @@ export const ACTS = {
   horse: [['npc', S, 64]], respec: [['kind', S, 16]], enchant: [['item', S, 64], ['affix', S, 64]], disenchant: [['item', S, 64]],
   travel: [['shrine', S, 64]], goto: [['id', S, 64]], grave: [['id', S, 64]], home: [['shrine', S, 64]], respawn: [], train: [['npc', S, 64], ['cls', S, 32]],
   chat: [['text', S, 200]],
+  'notice-seen': [['key', S, 16]],   // D8: the one-time class-points message was read (classes.js seeRespecNotice)
   // the arena (server/arena.js): the bracket board, the champions' ladder, start a match / bout, wear a title
   'arena-board': [], 'arena-ladder': [], 'arena-start': [['bracket', S, 16], ['champion', S, 32]], 'arena-title': [['title', S, 40]],
   // the reward, handed in at the Arena Master (2026-11-28): open the window, take one item (from the reward `box` it

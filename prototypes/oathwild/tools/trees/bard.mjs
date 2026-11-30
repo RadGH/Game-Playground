@@ -1,7 +1,7 @@
 // Bard — songs as shockwaves (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // A blast of sound in a cone, a chord that knocks the room flat, a sour note that lands on a spot, a lullaby that
 // puts a crowd to sleep, a war song for the party. One heal (Healing Song); the rest is fighting.
-import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
   power: 1.3,   // balance factor on every damage number (lead pass 2026-11-26, tools/sim-fights.mjs)
@@ -56,28 +56,29 @@ export default {
   },
   nodes: [
     // level 1
+    ranked('stage_presence', 'Stage Presence', 1, { spellPct: 6 }), ranked('quick_rhythm', 'Quick Rhythm', 1, { hastePct: 4 }),   // D8 ranked passives (one point a rank)
     spell('sound_blast', 1, { free: true }), prof('sword', 1, { free: true }), prof('leather', 1, { free: true }),
     spell('sour_note', 1), spell('healing_song', 1), prof('dagger', 1), prof('bow', 1),
     // level 2
     spell('power_chord', 2), spell('dancing_blade', 2), mastery('sword', 2), prof('axe', 2),
     // level 3
-    spell('lullaby', 3), spell('battle_hymn', 3), passive('strong_voice', 'Strong Voice', 3, { arcanePct: 25 }), mastery('dagger', 3),
+    spell('lullaby', 3), spell('battle_hymn', 3), ranked('strong_voice', 'Strong Voice', 3, { arcanePct: 6 }), mastery('dagger', 3),
     // level 4
     rank('sound_blast', 2, 4), rank('power_chord', 2, 4), rank('sour_note', 2, 4), prof('dualWield', 4),
     // level 5
-    rank('dancing_blade', 2, 5), rank('healing_song', 2, 5), passive('showman', 'Showman', 5, { critChance: 5 }),
+    rank('dancing_blade', 2, 5), rank('healing_song', 2, 5), ranked('showman', 'Showman', 5, { critChance: 4 }),
     mod('wide_blast', 'Wide Blast', 'sound_blast', 5, { add: { arc: 0.6 } }),
     // level 6
-    rank('lullaby', 2, 6), rank('battle_hymn', 2, 6), passive('fast_fingers', 'Fast Fingers', 6, { hastePct: 25 }),
+    rank('lullaby', 2, 6), rank('battle_hymn', 2, 6), ranked('fast_fingers', 'Fast Fingers', 6, { hastePct: 6 }),
     mod('echo', 'Echo', 'power_chord', 6, { add: { repeats: 2, repeatEvery: 0.5 } }),
     // level 7
-    rank('sound_blast', 3, 7), rank('sour_note', 3, 7), rank('power_chord', 3, 7), passive('big_finish', 'Big Finish', 7, { critDamage: 50 }),
+    rank('sound_blast', 3, 7), rank('sour_note', 3, 7), rank('power_chord', 3, 7), ranked('big_finish', 'Big Finish', 7, { critDamage: 12 }),
     // level 8
-    rank('dancing_blade', 3, 8), passive('quick_tempo', 'Quick Tempo', 8, { cooldownPct: 25 }),
-    passive('duelling_song', 'Duelling Song', 8, { meleePct: 25 }),
+    rank('dancing_blade', 3, 8), ranked('quick_tempo', 'Quick Tempo', 8, { cooldownPct: 6 }),
+    ranked('duelling_song', 'Duelling Song', 8, { meleePct: 6 }),
     mod('bitter_note', 'Bitter Note', 'sour_note', 8, { add: { statuses: [{ id: 'fear', seconds: 2 }] } }),
     // level 9
-    rank('lullaby', 3, 9), rank('healing_song', 3, 9), passive('perfect_pitch', 'Perfect Pitch', 9, { spellPct: 30 }),
+    rank('lullaby', 3, 9), rank('healing_song', 3, 9), ranked('perfect_pitch', 'Perfect Pitch', 9, { spellPct: 7 }),
     // level 10: pick one
     capstone(spell('crescendo', 10)), capstone(spell('grand_finale', 10)),
   ],

@@ -12,6 +12,7 @@
 //     next:    { title, lines, needs } | null     the next rank
 //     needs:   [string]                           what is missing to take / use it (empty = fine)
 //     reqs:    [{ text, ok }]                     items: each requirement, short ("Requires [[prof:plate|Plate armour]] training")
+//     synergy: { parts: [{ name, per, points, max, pct }], pct } | null   spells (D8): what adds to it per point, live
 //
 // Text may carry linked words, [[id|Label]] (js/rules/terms.js): the client draws them as tappable words that open
 // their own small card (report #176), so a card names a rule instead of explaining it inline. Code that shows a line
@@ -31,7 +32,7 @@
 import { fmt, fmtHp, fmtPctOf, fmtSign, fmtRange, fmtSecs, describeAffix, handText, cooldownPower, STATUS_POWER_SHARE, makeRng } from './farhold.js';
 import { sheetOf, attrTotals, shieldBlock, farholdShieldBlock } from './sheet.js';
 import { spellRow, targetKind } from './spells.js';
-import { castRow, spellSources, classDef, nodeOf, nodeKey, nodeName, nodeMaxRank, levelForRank, nodeRefusal, nodeNeeds, modsForSpell, classRefusal, classPower, rankCapAt, pointsLeft, classRules, requirementGaps } from './classes.js';
+import { castRow, spellSources, classDef, nodeOf, nodeKey, nodeName, nodeMaxRank, levelForRank, nodeRefusal, nodeNeeds, modsForSpell, classRefusal, classPower, rankCapAt, rankLevel, pointsLeft, classRules, requirementGaps, synergyOf, synergyReads } from './classes.js';
 import { talentDef, talentRefusal, rowLevel } from './talents.js';
 import { canWear, itemNeeds, profSources, attrHave } from './proficiency.js';
 import { itemWeight, durabilityOf, isBroken } from './inventory.js';
@@ -165,7 +166,9 @@ function spellLines(rules, char, sheet, row) {
     const parts = [`${cap(pw.words)} ${range2(pw.range)}`, `${fmtPctOf((row.mult || 0) * 100)} (${row.name}${row.rank > 1 ? ` rank ${row.rank}` : ''})`];
     const cdk = cooldownPower(row.cooldown);
     if (cdk !== 1) parts.push(`${fmt(cdk)} (its ${fmtSecs(row.cooldown)} cooldown)`);
-    if ((row.classPower || 1) !== 1 && row.cls) parts.push(`${fmt(row.classPower)} (${classDef(rules, row.cls).name} level ${char.classLevels[row.cls]})`);
+    const lvlP = row.levelPower ?? row.classPower ?? 1;
+    if (lvlP !== 1 && row.cls) parts.push(`${fmt(lvlP)} (${classDef(rules, row.cls).name} level ${char.classLevels[row.cls]})`);
+    if (row.synergy?.pct) parts.push(`${fmt(row.synergy.mult)} (synergies)`);
     const sch = sheet.school?.[row.element || 'physical'] || 0;
     if (sch) parts.push(`${fmt(1 + sch / 100)} (${fmtSign(sch)}% ${el})`);
     if ((row.castPower || 1) !== 1) parts.push(`${fmt(row.castPower)} (its ${fmtSecs(row.cast)} cast)`);
@@ -292,18 +295,27 @@ export function describeSpell(rules, char, spellId, { rank = null, cls = null } 
   const r = rank || known?.rank || 1;
   const row = known && r === known.rank ? castRow(rules, char, spellId) : spellRow(rules, spellId, { rank: r, mods: modsForSpell(rules, char, spellId) });
   if (!row) return blank({ title: 'Unknown spell', ok: false });
-  if (!row.cls) { row.cls = known?.cls || cls; row.classPower = row.cls ? classPower(rules, char, row.cls) : 1; }
+  if (!row.cls) {
+    row.cls = known?.cls || cls; row.classPower = row.cls ? classPower(rules, char, row.cls) : 1;
+    // a spell not known yet (a tree card) still counts the synergy points the hero has, so the numbers are what they would be
+    const syn = row.cls && synergyReads(row) ? synergyOf(rules, char, spellId, row.cls) : null;
+    if (syn?.pct) { row.levelPower = row.classPower; row.synergy = syn; row.classPower *= syn.mult; if (row.summon || row.pet) row.petPower = (row.petPower || 1) * syn.mult; }
+  }
   const body = spellLines(rules, char, sheet, row);
   const out = blank({
     title: row.name, kind: `${term('el:' + (ELEMENT_NAME[row.element] ? row.element : 'physical'), ELEMENT_NAME[row.element] || 'Physical')} spell`, icon: `spell_${spellId}`,
     rank: { now: r, max: row.maxRank }, rows: spellRows(row, sheet, rules), ...body, ok: !!known,
   });
+  // D8 synergies: every listed node, its share a point and the points the hero has in it (live numbers)
+  const synCls = row.cls || cls;
+  const syn = synCls && synergyReads(row) ? synergyOf(rules, char, spellId, synCls) : null;
+  if (syn?.parts.length) out.synergy = { parts: syn.parts.map(p => ({ name: p.name, per: p.per, points: p.points, max: p.max, pct: p.pct })), pct: syn.pct };
   // worn gear changing it: "+1 rank to Mage spells", a unique's power (item-affixes.js / item-powers.js spellPatch)
   if (row.gearRanks) out.lines.push(`Rank ${fmt(row.rank || r)} with your gear (+${fmt(row.gearRanks)} from worn items).`);
   if (row.patchedBy?.length) out.lines.push(`Changed by your ${row.patchedBy.join(' and ')}.`);
   if (r < row.maxRank) {
     const nextRow = spellRow(rules, spellId, { rank: r + 1, mods: modsForSpell(rules, char, spellId) });
-    nextRow.cls = row.cls; nextRow.classPower = row.classPower;
+    nextRow.cls = row.cls; nextRow.classPower = row.classPower; nextRow.levelPower = row.levelPower; nextRow.synergy = row.synergy;
     out.next = { title: `Rank ${r + 1}`, lines: spellLines(rules, char, sheet, nextRow).lines, rows: spellRows(nextRow, sheet, rules), needs: null };
   }
   return out;
@@ -578,7 +590,14 @@ export function describeNode(rules, char, cls, nodeId) {
     out.next = null;
   } else {
     out = blank({ title: nodeName(rules, node), kind: `${def.name} ${kindText.toLowerCase()}`, icon: `node_${cls}_${nodeId}` });
-    if (node.kind === 'passive') {
+    const max = nodeMaxRank(rules, node);
+    if (node.kind === 'passive' && max > 1) {
+      // D8 ranked passive: what it gives now, a rank, and the next rank (the card's "Rank 2 / 5" corner)
+      const times = r => Object.fromEntries(Object.entries(node.mods || {}).map(([k, v]) => [k, v * r]));
+      if (have) out.lines.push(`Now: ${modLines(rules, times(have)).join(', ')}.`);
+      out.lines.push(`${have ? 'Each rank' : 'A rank'}: ${modLines(rules, node.mods || {}).join(', ')} (up to ${modLines(rules, times(max)).join(', ')} at rank ${fmt(max)}).`);
+      if (have < max) out.next = { title: `Rank ${fmt(have + 1)}`, lines: modLines(rules, times(have + 1)), needs: have >= rankCapAt(rules, cls, node, char.classLevels?.[cls] || 0) ? `${def.name} level ${fmt(rankLevel(node, have + 1))}` : null };
+    } else if (node.kind === 'passive') {
       out.lines.push(...modLines(rules, node.mods || {}));
     } else if (node.kind === 'prof') {
       // what the training still asks for (its attribute) and where else it comes from live on the linked word's card
@@ -588,14 +607,24 @@ export function describeNode(rules, char, cls, nodeId) {
       out.lines.push(`Changes ${nodeName(rules, target)}: ${changeLines(rules, node).join(', ')}.`);
     }
   }
-  out.rows.unshift({ label: 'Opens at', value: `${def.name} level ${fmt(node.level)}` });
-  out.rows.splice(1, 0, { label: 'Cost', value: node.free ? 'Free with the level' : `${fmt(node.cost || 1)} ${def.name} point${(node.cost || 1) > 1 ? 's' : ''}` });
+  const max = nodeMaxRank(rules, node);
+  if (node.kind === 'prof') {
+    // D8: a training is free — it simply unlocks at its level
+    out.rows.unshift({ label: 'Unlocks at', value: `${def.name} level ${fmt(node.level)}` });
+    out.rows.splice(1, 0, { label: 'Points', value: 'Free — no point needed' });
+  } else {
+    out.rows.unshift({ label: 'Opens at', value: `${def.name} level ${fmt(node.level)}` });
+    out.rows.splice(1, 0, { label: 'Points', value: node.free ? 'Free with the level' : `${fmt(node.cost || 1)} ${def.name} point${(node.cost || 1) > 1 ? 's' : ''}${max > 1 ? ' a rank' : ''}` });
+    if (max > 1) out.rows.splice(2, 0, { label: 'Ranks', value: `${fmt(have)} of ${fmt(max)} (one more each ${def.name} level)` });
+  }
   const needs = nodeNeeds(node).map(id => nodeName(rules, nodeOf(rules, cls, id)));
   if (needs.length) out.rows.push({ label: 'Needs', value: needs.join(', ') });
   if (node.choice) out.rows.push({ label: 'Choice', value: 'Only one of these can be taken' });
-  out.rank = null;
-  out.needs = why ? [why] : [];
-  out.ok = !why;
+  out.rank = max > 1 ? { now: have, max } : null;
+  // a ranked passive can still be raised once owned: its refusal is the next rank's
+  const whyNext = max > 1 && have > 0 && have < max ? nodeRefusal(rules, char, cls, nodeId) : why;
+  out.needs = whyNext ? [whyNext] : [];
+  out.ok = !whyNext;
   return out;
 }
 

@@ -1,7 +1,7 @@
 // Bladesworn — weapon master, specialty (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // Years with one weapon: a perfect cut in a wide arc, a sweep that knocks the ring down, a rising slash down a line,
 // a hundred cuts in a breath. A mastery for each weapon kind — pick yours.
-import { spell, rank, prof, mastery, passive, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, capstone, ranks } from './_dsl.mjs';
 
 export default {
   mpScale: 0.5,   // a melee hybrid has little mana: its abilities cost half (lead pass 2026-11-26)
@@ -42,16 +42,17 @@ export default {
   },
   nodes: [
     // level 1: pick your weapon
+    ranked('sharp_steel', 'Sharp Steel', 1, { physicalPct: 6 }), ranked('iron_grip', 'Iron Grip', 1, { critDamage: 12 }), ranked('battle_rhythm', 'Battle Rhythm', 1, { hastePct: 4 }),   // D8 ranked passives (one point a rank)
     spell('perfect_cut', 1, { free: true }),
     prof('sword', 1), prof('axe', 1), prof('mace', 1), prof('twohand', 1), prof('spear', 1),
     // level 2
     spell('sweeping_blow', 2), spell('rising_slash', 2), mastery('sword', 2), mastery('axe', 2), mastery('mace', 2),
     mastery('twohand', 2), mastery('spear', 2),
     // level 3
-    spell('hundred_cuts', 3), rank('perfect_cut', 2, 3), rank('sweeping_blow', 2, 3), passive('weapon_expert', 'Weapon Expert', 3, { physicalPct: 30 }),
+    spell('hundred_cuts', 3), rank('perfect_cut', 2, 3), rank('sweeping_blow', 2, 3), ranked('weapon_expert', 'Weapon Expert', 3, { physicalPct: 7 }),
     // level 4
-    spell('battle_stance', 4), rank('rising_slash', 2, 4), rank('hundred_cuts', 2, 4), passive('perfect_aim', 'Perfect Aim', 4, { critChance: 6 }),
-    passive('heavy_hands', 'Heavy Hands', 4, { critDamage: 50 }),
+    spell('battle_stance', 4), rank('rising_slash', 2, 4), rank('hundred_cuts', 2, 4), ranked('perfect_aim', 'Perfect Aim', 4, { critChance: 4 }),
+    ranked('heavy_hands', 'Heavy Hands', 4, { critDamage: 12 }),
     // level 5: pick a capstone
     capstone(spell('final_blow', 5)), capstone(spell('whirling_steel', 5)), rank('perfect_cut', 3, 5),
   ],

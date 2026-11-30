@@ -1,6 +1,18 @@
 {
  "entries": [
   {
+   "id": "2026-11-29-classes",
+   "date": "2026-11-29",
+   "title": "Class points that are worth spending",
+   "items": [
+    "Every class point you had spent has come back, once, for free. The class trees were rebuilt, so choose again: a message on the Classes window says how many points came back.",
+    "Weapon and armour trainings no longer cost a point. Each one unlocks by itself when your class reaches its level (the tree says \"Unlocks at level 4\").",
+    "Passives now have ranks, like a classic skill tree: up to 5 ranks, one point a rank, a small step each (+6% fire damage, +4% critical chance, +12% critical damage a rank and so on). A new rank opens each class level. Every class has new passives from level 1 that match it, so there is always something to put a point into.",
+    "Spells have synergies: each one names one or two other parts of its tree that make it stronger for every point in them, such as Fireball growing with Fire Study and Ice Spikes. The spell's card shows the synergy with your own numbers.",
+    "Attack speed now really makes you swing faster. Until now, attack speed from passives, gear and songs was slowing weapon and bow attacks down."
+   ]
+  },
+  {
    "id": "2026-11-29-casting",
    "date": "2026-11-29",
    "title": "Spells take time to cast",

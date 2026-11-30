@@ -1,10 +1,19 @@
 // Oathwild — classes as masteries: unlocks, class points, single-rank nodes, modifiers. Pure.
 // The ONE reader of data/classes.json. (Rules in its _doc; plain-language version in docs/RULES.md.)
 //
-// Tree rules (owner 2026-11-26): no paths / subclasses; every node is ONE rank (one icon = one buy); a spell's higher
+// Tree rules (owner 2026-11-26): no paths / subclasses; a spell node is ONE rank (one icon = one buy); a spell's higher
 // ranks are their own nodes deeper in the tree (`rank: 2`, `needs: [the rank before]`); `needs` = node ids that must
 // be owned first; each weapon and armour training is its own node. Saved characters from the old ranked trees are
-// cleaned on load (cleanNodes): unknown nodes go, every rank is 1, the points come back.
+// cleaned on load (cleanNodes): unknown nodes go, ranks are capped, the points come back.
+//
+// D8 (owner 2026-11-29: "add synergies and passives to the class system, and passive points, like Diablo 2's skill
+// tree. I have so many points remaining but it isn't worth spending them"):
+//   - trainings are FREE: every `prof` node is `free` (tools/build-trees.mjs) and simply unlocks at its level;
+//   - RANKED passives: a passive with `maxRank` (2-5) takes one point a rank, its `mods` are PER RANK, and rank r opens
+//     at class level `level + r - 1` (rankCapAt — Diablo 2's "one rank a level");
+//   - SYNERGIES: a spell node's `synergy: { nodeId: pct }` adds pct% to that spell per point in each listed node (a
+//     passive's ranks, or how many of a spell's rank nodes are owned) — synergyOf, folded into castRow's classPower;
+//   - one free respec for every hero saved before this (TREE_VERSION, char.treeVer, char.respecNotice).
 //
 // Character fields this module reads and writes (ARCH.md "Character record"):
 //   classLevels { cls: n }    classOrder [cls…] (the order classes were first taken)
@@ -26,6 +35,9 @@
 //   passiveMods(rules, char)                    [{ source, mods }] for the sheet
 //   classProfs(rules, char)                     { prof: [source names] }
 //   refundPoints(rules, char)                   respec: every bought rank back, paths cleared
+//   synergyOf(rules, char, spellId, cls)        { mult, pct, parts: [{ id, name, per, points }] } (D8)
+//   nodePoints(rules, char, cls, nodeId)        points in a node for synergies (passive ranks / a spell's rank nodes)
+//   seeRespecNotice(char)                       the one-time respec message was read (server act 'notice-seen')
 
 import { spellRow, maxRankOf } from './spells.js';
 import { bonusRanks } from './item-affixes.js';
@@ -41,10 +53,19 @@ export const nodeOf = (rules, cls, id) => classDef(rules, cls)?.nodes.find(n => 
 export const totalLevel = char => Object.values(char.classLevels || {}).reduce((s, v) => s + v, 0);
 export const isSpecialty = (rules, cls) => classDef(rules, cls)?.tier === 'specialty';
 
-/** Every node is one rank (owner 2026-11-26: "each icon is a single rank"). */
-export function nodeMaxRank() { return 1; }
-/** 1 once the class level reaches the node, else 0. */
-export function rankCapAt(rules, cls, node, classLevel) { return classLevel >= node.level ? 1 : 0; }
+/** The trees' version: a hero saved on an older one gets every point back once (cleanNodes; D8 2026-11-29 = 2). */
+export const TREE_VERSION = 2;
+
+/** A spell / training / modifier is one rank (owner 2026-11-26: "each icon is a single rank"); a ranked passive has
+ *  `maxRank` ranks (D8). */
+export function nodeMaxRank(rules, node) { return node?.kind === 'passive' && node.maxRank > 1 ? node.maxRank : 1; }
+/** The highest rank a class level allows: none below the node's level, then one more rank each class level (D8). */
+export function rankCapAt(rules, cls, node, classLevel) {
+  if (classLevel < node.level) return 0;
+  return Math.min(nodeMaxRank(rules, node), classLevel - node.level + 1);
+}
+/** The class level rank `r` of a node opens at. */
+export const rankLevel = (node, r) => node.level + Math.max(0, r - 1);
 /** The class level a node opens at. */
 export const levelForRank = (rules, node) => node.level;
 /** Ids a node needs owned first: its own `needs`, and for a modifier the spell node it changes. */
@@ -121,7 +142,7 @@ export function pointsSpent(rules, char, cls) {
   let s = 0;
   for (const node of classDef(rules, cls)?.nodes || []) {
     const r = char.nodes?.[nodeKey(cls, node.id)] || 0;
-    s += Math.max(0, r - (node.free ? 1 : 0)) * (node.cost || 1);
+    s += Math.max(0, r - (node.free ? 1 : 0)) * (node.cost || 1);   // a free node's first rank costs nothing
   }
   return s;
 }
@@ -211,10 +232,11 @@ export function nodeRefusal(rules, char, cls, nodeId) {
   const have = char.nodes?.[key] || 0;
   const max = nodeMaxRank(rules, node);
   const label = nodeName(rules, node);
-  if (have >= max) return `You already have ${label}.`;
+  if (have >= max) return max > 1 ? `${label} is at its highest rank (${max}).` : `You already have ${label}.`;
   const from = trainedElsewhere(rules, char, cls, node);
   if (from) return `You already have ${label} from ${from}.`;
   if (lvl < node.level) return `${label} opens at ${def.name} level ${node.level}.`;
+  if (have >= rankCapAt(rules, cls, node, lvl)) return `Rank ${have + 1} of ${label} opens at ${def.name} level ${rankLevel(node, have + 1)}.`;
   const missing = nodeNeeds(node).filter(id => !ownedFor(rules, char, cls, id)).map(id => nodeName(rules, nodeOf(rules, cls, id)));
   if (missing.length) return `${label} needs ${missing.join(' and ')} first.`;
   if (node.choice) {
@@ -248,12 +270,29 @@ export function choosePath() { return { ok: false, why: 'Classes no longer have 
  */
 export function cleanNodes(rules, char) {
   let changed = false;
+  // D8: a hero saved on the older trees gets every class point back once, with a message for the Classes window
+  if ((char.treeVer || 0) < TREE_VERSION) {
+    const spent = Object.keys(char.classLevels || {}).reduce((s, c) => s + pointsSpent(rules, char, c), 0);
+    if (Object.keys(char.classLevels || {}).length) {
+      const keepBar = [...(char.bar || [])];
+      refundPoints(rules, char);
+      const known = spellSources(rules, char);
+      char.bar = keepBar.filter(s => s && known[s]);
+      char.respecNotice = { v: TREE_VERSION, points: spent };
+    }
+    char.treeVer = TREE_VERSION;
+    changed = true;
+  }
   const nodes = {};
   for (const [key, rank] of Object.entries(char.nodes || {})) {
     const [cls, id] = key.split('/');
-    if (!rank || !nodeOf(rules, cls, id)) { changed = true; continue; }
-    if (rank !== 1) changed = true;
-    nodes[key] = 1;
+    const node = nodeOf(rules, cls, id);
+    if (!rank || !node) { changed = true; continue; }
+    // ranks no higher than the node has, nor than the class level allows (the points of the rest come back)
+    const cap = Math.max(node.free ? 1 : 0, rankCapAt(rules, cls, node, char.classLevels?.[cls] || 0));
+    const r = Math.min(rank, nodeMaxRank(rules, node), cap);
+    if (r !== rank) changed = true;
+    if (r > 0) nodes[key] = r;
   }
   // a node whose needs are gone is refunded too (repeat: one removal can orphan the next)
   for (let guard = 0; guard < 8; guard++) {
@@ -384,13 +423,21 @@ export function castRow(rules, char, spellId) {
   let row = spellRow(rules, spellId, { rank, mods: modsForSpell(rules, char, spellId) });
   row.classPower = classPower(rules, char, src.cls);
   row.cls = src.cls;
+  // D8 synergies: +x% per point in the listed nodes, on the same power the class depth multiplies (summons: petPower)
+  const syn = synergyReads(row) ? synergyOf(rules, char, spellId, src.cls) : null;
+  if (syn?.pct) {
+    row.levelPower = row.classPower;
+    row.synergy = syn;
+    row.classPower = Math.round(row.classPower * syn.mult * 10000) / 10000;
+    if (row.summon || row.pet) row.petPower = (row.petPower || 1) * syn.mult;
+  }
   if (rank > src.rank) row.gearRanks = rank - src.rank;
   // a worn unique's change to this spell ("Fireball flies as 3 bolts", js/rules/item-powers.js spellPatch)
   row = spellPatch(rules, char, spellId, row);
   return row;
 }
 
-/** Passive nodes (sheet numbers), each multiplied by its rank. */
+/** Passive nodes (sheet numbers), each multiplied by its rank (a ranked passive's `mods` are per rank). */
 export function passiveMods(rules, char) {
   const out = [];
   for (const [key, rank] of Object.entries(char.nodes || {})) {
@@ -398,12 +445,52 @@ export function passiveMods(rules, char) {
     const [cls, id] = key.split('/');
     const node = nodeOf(rules, cls, id);
     if (node?.kind !== 'passive') continue;
+    const r = Math.min(rank, nodeMaxRank(rules, node));
     const mods = {};
-    for (const [k, v] of Object.entries(node.mods || {})) mods[k] = v;
-    out.push({ source: `${node.name} (${classDef(rules, cls).name})`, mods });
+    for (const [k, v] of Object.entries(node.mods || {})) mods[k] = Math.round(v * r * 100) / 100;
+    out.push({ source: `${node.name}${r > 1 ? ` ${r}/${nodeMaxRank(rules, node)}` : ''} (${classDef(rules, cls).name})`, mods });
   }
   return out;
 }
+
+// ---------------------------------------------------------------- synergies (D8)
+
+/** Points in a node, for synergies: a passive's ranks; for a spell node, how many of that spell's rank nodes (I, II,
+ *  III) are owned in this class; anything else 1 when owned. */
+export function nodePoints(rules, char, cls, nodeId) {
+  const node = nodeOf(rules, cls, nodeId);
+  if (!node) return 0;
+  if (node.kind === 'spell') return classDef(rules, cls).nodes.filter(n => n.kind === 'spell' && n.spell === node.spell && char.nodes?.[nodeKey(cls, n.id)] > 0).length;
+  return Math.min(char.nodes?.[nodeKey(cls, nodeId)] || 0, nodeMaxRank(rules, node));
+}
+/** The base node of a spell in a class (the one carrying its `synergy`). */
+const spellNode = (rules, cls, spellId) => classDef(rules, cls)?.nodes.find(n => n.kind === 'spell' && n.spell === spellId && !(n.rank > 1)) || null;
+/**
+ * What a spell's synergies add for this hero: { mult, pct, parts: [{ id, name, per, points, pct }] }. `cls` = the class
+ * whose tree the spell is learned from (castRow's source). Each listed node adds `per`% per point in it; the parts add
+ * up (Diablo 2 style), never multiply.
+ */
+export function synergyOf(rules, char, spellId, cls) {
+  const node = spellNode(rules, cls, spellId);
+  const parts = [];
+  for (const [id, per] of Object.entries(node?.synergy || {})) {
+    const from = nodeOf(rules, cls, id);
+    if (!from) continue;
+    const points = nodePoints(rules, char, cls, id);
+    parts.push({ id, name: from.kind === 'spell' ? (rules.spells[from.spell]?.base.name || from.spell) : nodeName(rules, from), per, points, pct: per * points, max: from.kind === 'spell' ? classDef(rules, cls).nodes.filter(n => n.kind === 'spell' && n.spell === from.spell).length : nodeMaxRank(rules, from) });
+  }
+  const pct = parts.reduce((s, p) => s + p.pct, 0);
+  return { mult: 1 + pct / 100, pct, parts };
+}
+/** A spell's power is read through classPower (damage, heals, zones) or petPower (summons): only those can take a
+ *  synergy (a printed bonus that does nothing is a known bug class). Shapes and plain buffs cannot. */
+export function synergyReads(row) {
+  if (!row || row.form) return false;
+  return !!(row.mult || row.heal || row.healPower || row.place?.strike?.mult || row.place?.heal || row.summon || row.pet);
+}
+
+/** The one-time respec message was read (the Classes or Talents window's "Got it"). */
+export function seeRespecNotice(char) { if (!char.respecNotice) return false; delete char.respecNotice; return true; }
 
 /** Proficiencies from class nodes: { prof: [source names] }. */
 export function classProfs(rules, char) {
@@ -432,7 +519,7 @@ export function classGrowth(rules, char) {
   return { hp, mp, attrs };
 }
 
-/** Respec (points): every bought node back, free nodes kept. */
+/** Respec (points): every bought node back, free nodes kept (rank 1). */
 export function refundPoints(rules, char) {
   char.nodes = {};
   char.paths = {};
@@ -447,7 +534,10 @@ export function refundPoints(rules, char) {
 export function suggestSpend(rules, char, cls, { prefer = [] } = {}) {
   const def = classDef(rules, cls);
   if (!def) return [];
-  const order = node => (prefer.includes(node.id) ? -10 : 0) + (node.choice ? 50 : 0) + ({ spell: 0, passive: 2, mod: 3, prof: 4 }[node.kind] ?? 5);
+  // D8: among passives, ones that add damage first (a player raises the passive that hits harder before the safe one)
+  const OFF = /^(melee|ranged|spell|physical|fire|ice|lightning|arcane|shadow|holy|nature|poison|haste|pet)Pct$|^crit/;
+  const offence = node => node.kind === 'passive' && Object.keys(node.mods || {}).some(k => OFF.test(k)) ? 0 : 0.5;
+  const order = node => (prefer.includes(node.id) ? -10 : 0) + (node.choice ? 50 : 0) + ({ spell: 0, passive: 2, mod: 3, prof: 4 }[node.kind] ?? 5) + (node.kind === 'passive' ? offence(node) : 0);
   const bought = [];
   for (let guard = 0; guard < 60 && pointsLeft(rules, char, cls) > 0; guard++) {
     const next = def.nodes.filter(n => !nodeRefusal(rules, char, cls, n.id)).sort((a, b) => order(a) - order(b) || a.level - b.level)[0];

@@ -1,7 +1,7 @@
 // Warlock — pact-bound caster (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // Shadow that bursts where it lands, a beam that drinks life, a bound imp, curse clouds, a wave of darkness that
 // throws them back, and gates you pay for in blood. No heal spells: Drain Life only steals what it hits.
-import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
   spells: {
@@ -56,28 +56,29 @@ export default {
   },
   nodes: [
     // level 1
+    ranked('dark_study', 'Dark Study', 1, { shadowPct: 6 }), ranked('blood_price', 'Blood Price', 1, { lifeSteal: 2 }),   // D8 ranked passives (one point a rank)
     spell('shadow_burst', 1, { free: true }), prof('wand', 1, { free: true }),
     spell('drain_life', 1), spell('summon_imp', 1), prof('dagger', 1), prof('staff', 1), prof('tome', 1),
     // level 2
     spell('curse_cloud', 2), spell('dark_wave', 2), prof('leather', 2), mastery('wand', 2),
     // level 3
-    spell('shadow_nova', 3), passive('dark_power', 'Dark Power', 3, { shadowPct: 25 }), mastery('staff', 3), mastery('dagger', 3),
+    spell('shadow_nova', 3), ranked('dark_power', 'Dark Power', 3, { shadowPct: 6 }), mastery('staff', 3), mastery('dagger', 3),
     passive('walking_cast', 'Walking Cast', 3, { castMovePct: 50 }),
     // level 4
     rank('shadow_burst', 2, 4), rank('drain_life', 2, 4), rank('summon_imp', 2, 4), spell('terror', 4),
     // level 5
-    rank('curse_cloud', 2, 5), rank('dark_wave', 2, 5), spell('blood_pact', 5), passive('demon_bond', 'Demon Bond', 5, { petPct: 40 }),
+    rank('curse_cloud', 2, 5), rank('dark_wave', 2, 5), spell('blood_pact', 5), ranked('demon_bond', 'Demon Bond', 5, { petPct: 10 }),
     // level 6
-    rank('shadow_nova', 2, 6), passive('deep_mana', 'Deep Mana', 6, { maxMpPct: 40, mpRegen: 2 }),
+    rank('shadow_nova', 2, 6), ranked('deep_mana', 'Deep Mana', 6, { maxMpPct: 10, mpRegen: 0.5 }),
     mod('hungry_shadows', 'Hungry Shadows', 'drain_life', 6, { mult: 1.2, add: { leech: 0.2 } }),
     mod('cursed_burst', 'Cursed Burst', 'shadow_burst', 6, { add: { statuses: [{ id: 'curse', seconds: 4 }] } }),
     passive('walking_cast_2', 'Walking Cast II', 6, { castMovePct: 20 }, { needs: ['walking_cast'] }),
     // level 7
-    rank('shadow_burst', 3, 7), rank('drain_life', 3, 7), rank('terror', 2, 7), passive('cruel_mind', 'Cruel Mind', 7, { critChance: 6 }),
+    rank('shadow_burst', 3, 7), rank('drain_life', 3, 7), rank('terror', 2, 7), ranked('cruel_mind', 'Cruel Mind', 7, { critChance: 4 }),
     // level 8
-    rank('curse_cloud', 3, 8), rank('dark_wave', 3, 8), rank('summon_imp', 3, 8), passive('quick_hexes', 'Quick Hexes', 8, { cooldownPct: 25 }),
+    rank('curse_cloud', 3, 8), rank('dark_wave', 3, 8), rank('summon_imp', 3, 8), ranked('quick_hexes', 'Quick Hexes', 8, { cooldownPct: 6 }),
     // level 9
-    rank('shadow_nova', 3, 9), passive('dark_hunger', 'Dark Hunger', 9, { lifeSteal: 10 }), passive('cruel_blows', 'Cruel Blows', 9, { critDamage: 50 }),
+    rank('shadow_nova', 3, 9), ranked('dark_hunger', 'Dark Hunger', 9, { lifeSteal: 2 }), ranked('cruel_blows', 'Cruel Blows', 9, { critDamage: 12 }),
     mod('big_nova', 'Big Nova', 'shadow_nova', 9, { mult: 1.3, add: { radius: 2 } }),
     // level 10: pick one
     capstone(spell('demon_gate', 10)), capstone(spell('dark_star', 10)),

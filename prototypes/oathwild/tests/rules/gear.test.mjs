@@ -83,8 +83,9 @@ test('weapons: each kind needs its own training (owner 2026-11-26) and two-hande
   assert.match(canWear(rules, ch, bow, { slot: 'weapon' }).why, /Bows training/);
   const staff = rules.rpg.loot.generate('staff', 'normal', 'medium', { rng: makeRng(9), ilvl: 3 });
   assert.ok(canWear(rules, ch, staff, { slot: 'weapon' }).ok, "the mage's free Staff training");
-  const dagger = rules.rpg.loot.generate('dagger', 'normal', 'medium', { rng: makeRng(9), ilvl: 3 });
-  assert.match(canWear(rules, ch, dagger, { slot: 'weapon' }).why, /Daggers training/, 'a dagger is its own training too');
+  // D8: the mage's dagger training is free at level 1 now; a one-handed sword (no mage training) still needs its own
+  const sword1 = rules.rpg.loot.generate('sword', 'normal', 'medium', { rng: makeRng(9), ilvl: 3 });
+  assert.match(canWear(rules, ch, sword1, { slot: 'weapon' }).why, /Swords? training/, 'a sword is its own training too');
 });
 
 test('carry weight: every item weighs something; over the limit you walk at half speed', () => {

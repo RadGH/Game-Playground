@@ -1,7 +1,7 @@
 // Druid — shapeshifter and storm (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // Turns into REAL animals (wolf, bear, mountain cat) and fights in them, or stays a caster throwing thorns and
 // tornadoes. Wolves come when called. One heal (Healing Bloom); everything else is fighting.
-import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
   power: 1.3,   // balance factor on every damage number (lead pass 2026-11-26, tools/sim-fights.mjs)
@@ -106,28 +106,29 @@ export default {
   },
   nodes: [
     // level 1
+    ranked('wild_growth', 'Wild Growth', 1, { naturePct: 6 }), ranked('thick_fur', 'Thick Fur', 1, { maxHpPct: 6 }),   // D8 ranked passives (one point a rank)
     spell('thorn_blast', 1, { free: true }), prof('staff', 1, { free: true }), prof('leather', 1, { free: true }),
     spell('wolf_shape', 1), spell('bear_shape', 1), spell('cat_shape', 1), prof('dagger', 1), prof('mace', 1),
     // level 2
     spell('grasping_roots', 2), spell('pounce', 2), spell('roar', 2), prof('spear', 2),
     // level 3
-    spell('call_wolf', 3), spell('tornado', 3), mastery('staff', 3), passive('wild_power', 'Wild Power', 3, { naturePct: 25 }),
+    spell('call_wolf', 3), spell('tornado', 3), mastery('staff', 3), ranked('wild_power', 'Wild Power', 3, { naturePct: 6 }),
     // level 4
     rank('thorn_blast', 2, 4), rank('pounce', 2, 4), rank('roar', 2, 4), spell('healing_bloom', 4),
     // level 5
-    rank('grasping_roots', 2, 5), rank('tornado', 2, 5), passive('thick_hide', 'Thick Hide', 5, { maxHpPct: 30 }),
+    rank('grasping_roots', 2, 5), rank('tornado', 2, 5), ranked('thick_hide', 'Thick Hide', 5, { maxHpPct: 7 }),
     mod('pack_leader', 'Pack Leader', 'wolf_shape', 5, { add: { form: { pack: { pet: 'grove_wolf', count: 2, seconds: 30 } } } }),
     passive('walking_cast', 'Walking Cast', 5, { castMovePct: 50 }),
     // level 6
-    spell('call_bear', 6), rank('call_wolf', 2, 6), passive('feral_strength', 'Feral Strength', 6, { meleePct: 25 }),
+    spell('call_bear', 6), rank('call_wolf', 2, 6), ranked('feral_strength', 'Feral Strength', 6, { meleePct: 6 }),
     mod('thorn_spray', 'Thorn Spray', 'thorn_blast', 6, { add: { arc: 0.6 } }),
     // level 7
-    rank('thorn_blast', 3, 7), rank('pounce', 3, 7), rank('roar', 3, 7), passive('predator', 'Predator', 7, { critChance: 6 }),
+    rank('thorn_blast', 3, 7), rank('pounce', 3, 7), rank('roar', 3, 7), ranked('predator', 'Predator', 7, { critChance: 4 }),
     // level 8
-    rank('tornado', 3, 8), rank('grasping_roots', 3, 8), passive('quick_change', 'Quick Change', 8, { cooldownPct: 25 }),
+    rank('tornado', 3, 8), rank('grasping_roots', 3, 8), ranked('quick_change', 'Quick Change', 8, { cooldownPct: 6 }),
     mod('thunder_roar', 'Thunder Roar', 'roar', 8, { mult: 1.3, add: { knock: { push: 5, down: 2.5 } } }),
     // level 9
-    rank('call_wolf', 3, 9), passive('alpha', 'Alpha', 9, { petPct: 40 }), passive('natures_wrath', "Nature's Wrath", 9, { naturePct: 30, critDamage: 40 }),
+    rank('call_wolf', 3, 9), ranked('alpha', 'Alpha', 9, { petPct: 10 }), ranked('natures_wrath', "Nature's Wrath", 9, { naturePct: 7, critDamage: 10 }),
     mod('big_cat', 'Big Cat', 'cat_shape', 9, { add: { form: { stats: { movePct: 0.5, hastePct: 0.3 } } } }),
     // level 10: pick one
     capstone(spell('stampede', 10)), capstone(spell('great_storm', 10)),

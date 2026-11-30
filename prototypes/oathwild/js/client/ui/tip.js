@@ -38,6 +38,8 @@ export function tipCard(m, { hint = '', extraLines = [], live = true } = {}) {
   if (m.rows?.length) h += `<dl class="tt-rows">${m.rows.map(r => `<dt>${t(r.label)}</dt><dd>${t(r.value)}</dd>`).join('')}</dl>`;
   const lines = [...(m.lines || []), ...extraLines];
   if (lines.length) h += `<div class="tt-lines">${lines.map(l => `<p>${t(l)}</p>`).join('')}</div>`;
+  // D8 synergies: each node that adds to this spell, its share a point and the points in it now, then the total
+  if (m.synergy?.parts?.length) h += `<div class="tt-syn"><div class="tt-syn-head"><b>Synergy</b><span class="${m.synergy.pct ? 'is-on' : ''}">${m.synergy.pct ? `+${fmt(m.synergy.pct)}% now` : 'nothing yet'}</span></div>${m.synergy.parts.map(p => `<p><span>${esc(p.name)}</span><span class="ow-dim">+${fmt(p.per)}% a point</span><span class="tt-syn-pts${p.points ? ' is-on' : ''}">${fmt(p.points)}/${fmt(p.max)}</span></p>`).join('')}</div>`;
   for (const a of m.auras || []) h += `<div class="tt-aura"><b>${t(a.name)}</b>: ${t(String(a.text || '').startsWith(`${a.name}: `) ? a.text.slice(a.name.length + 2) : a.text)}</div>`;   // the name once
   if (m.compare?.length) {
     h += `<div class="tt-cmp"><div class="tt-cmp-head">If you wear it instead</div>${m.compare.map(c => `<div class="${c.better ? 'up' : 'down'}${c.lead ? ' lead' : ''}">${esc(c.label)}: ${esc(c.now)} → ${esc(c.then)} (${esc(c.diff)})</div>`).join('')}</div>`;

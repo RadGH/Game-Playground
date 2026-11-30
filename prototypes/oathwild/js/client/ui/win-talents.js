@@ -11,6 +11,7 @@ import { attrTotals } from '../../rules/sheet.js';
 import { profSources } from '../../rules/proficiency.js';
 import { describeTalent } from '../../rules/describe.js';
 import { fmt } from '../../../../../shared/format.js';
+import { respecNoticeHtml, wireRespecNotice } from './win-classes.js';   // D8: the one-time class-points message
 
 export function open(app) {
   const w = openWin({ id: 'talents', title: 'Talents', size: 'wide', cls: 'win-talents', render: (body) => render(app, body), foot: (el, w) => wire(app, el, w) });
@@ -26,7 +27,7 @@ function render(app) {
   const rows = {};
   for (const id of talentIds(rules)) { const d = talentDef(rules, id); (rows[d.row] = rows[d.row] || []).push(id); }
   const head = `<div class="tal-head ow-card"><span class="tal-points ${left > 0 ? 'has' : ''}">${glyph('star', 20)}<b>${fmt(left)}</b> talent point${left === 1 ? '' : 's'} to spend</span><small class="ow-dim">Points at levels ${rules.data.talents.pointLevels.map(l => fmt(l)).join(', ')} and for every 25 in a skill.</small></div>`;
-  return head + Object.keys(rows).sort((a, b) => a - b).map(r => {
+  return respecNoticeHtml(app, c) + head + Object.keys(rows).sort((a, b) => a - b).map(r => {
     const open = (c.level || 1) >= rowLevel(rules, +r);
     return `<section class="ow-section tal-row ${open ? '' : 'is-closed'}"><h3>Row ${fmt(+r)} <span class="ow-dim">${open ? '' : `· opens at level ${fmt(rowLevel(rules, +r))}`}</span></h3><div class="tal-grid">${rows[r].map(id => {
       const d = talentDef(rules, id), have = c.talents?.[id] || 0, max = d.ranks || 1;
@@ -50,4 +51,5 @@ function wire(app, el, w) {
   el.innerHTML = `<button type="button" class="ow-btn" data-act="sheet">${glyph('people', 18)}Character</button><button type="button" class="ow-btn" data-act="classes">${glyph('level', 18)}Classes</button>`;
   for (const k of ['sheet', 'classes']) el.querySelector(`[data-act="${k}"]`).onclick = () => { w.close(); app.openWindow(k); };
   w.body.querySelectorAll('[data-act="take"]').forEach(b => { b.onclick = () => { app.act('talent', { id: b.dataset.talent }); app.sfx('ui.click'); }; });
+  wireRespecNotice(app, w.body);
 }

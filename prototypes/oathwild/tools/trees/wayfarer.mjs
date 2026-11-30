@@ -1,7 +1,7 @@
 // Wayfarer — unarmoured wanderer (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // Fists, feet and a staff: palm strikes that knock them back, spinning kicks, flying kicks that land in the middle
 // of a crowd, a palm of wind that blows a whole line over. No armour training at all; fast and hard to hit.
-import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
   mpScale: 0.5,   // a melee hybrid has little mana: its abilities cost half (lead pass 2026-11-26)
@@ -57,28 +57,29 @@ export default {
   },
   nodes: [
     // level 1: no armour, ever
+    ranked('hard_fists', 'Hard Fists', 1, { meleePct: 6 }), ranked('inner_strength', 'Inner Strength', 1, { maxHpPct: 6 }),   // D8 ranked passives (one point a rank)
     spell('palm_strike', 1, { free: true }),
     spell('spinning_kick', 1), prof('staff', 1), prof('spear', 1), prof('dagger', 1),
     // level 2
     spell('flying_kick', 2), spell('rushing_fist', 2), mastery('staff', 2), mastery('spear', 2),
     // level 3
-    spell('staff_sweep', 3), spell('wind_palm', 3), passive('iron_fist', 'Iron Fist', 3, { meleePct: 25 }),
-    passive('light_step', 'Light Step', 3, { dodge: 15 }),
+    spell('staff_sweep', 3), spell('wind_palm', 3), ranked('iron_fist', 'Iron Fist', 3, { meleePct: 6 }),
+    ranked('light_step', 'Light Step', 3, { dodge: 3 }),
     // level 4
     rank('palm_strike', 2, 4), rank('spinning_kick', 2, 4), rank('flying_kick', 2, 4), spell('inner_speed', 4),
     // level 5
-    spell('earth_stomp', 5), rank('rushing_fist', 2, 5), rank('wind_palm', 2, 5), passive('fast_feet', 'Fast Feet', 5, { movePct: 25 }),
+    spell('earth_stomp', 5), rank('rushing_fist', 2, 5), rank('wind_palm', 2, 5), ranked('fast_feet', 'Fast Feet', 5, { movePct: 6 }),
     // level 6
-    rank('staff_sweep', 2, 6), passive('flowing_strikes', 'Flowing Strikes', 6, { hastePct: 25 }), mastery('dagger', 6),
+    rank('staff_sweep', 2, 6), ranked('flowing_strikes', 'Flowing Strikes', 6, { hastePct: 6 }), mastery('dagger', 6),
     mod('whirling_kick', 'Whirling Kick', 'spinning_kick', 6, { add: { repeats: 2, repeatEvery: 0.35 } }),
     // level 7
     rank('palm_strike', 3, 7), rank('spinning_kick', 3, 7), rank('earth_stomp', 2, 7),
-    passive('pressure_points', 'Pressure Points', 7, { critChance: 6 }),
+    ranked('pressure_points', 'Pressure Points', 7, { critChance: 4 }),
     // level 8
-    rank('flying_kick', 3, 8), rank('rushing_fist', 3, 8), passive('calm_mind', 'Calm Mind', 8, { cooldownPct: 25 }),
+    rank('flying_kick', 3, 8), rank('rushing_fist', 3, 8), ranked('calm_mind', 'Calm Mind', 8, { cooldownPct: 6 }),
     mod('gale_palm', 'Gale Palm', 'wind_palm', 8, { mult: 1.2, add: { width: 2, knock: { push: 8, down: 2 } } }),
     // level 9
-    rank('wind_palm', 3, 9), rank('staff_sweep', 3, 9), rank('earth_stomp', 3, 9), passive('killing_blow', 'Killing Blow', 9, { critDamage: 50 }),
+    rank('wind_palm', 3, 9), rank('staff_sweep', 3, 9), rank('earth_stomp', 3, 9), ranked('killing_blow', 'Killing Blow', 9, { critDamage: 12 }),
     // level 10: pick one
     capstone(spell('hundred_fists', 10)), capstone(spell('thunder_kick', 10)),
   ],

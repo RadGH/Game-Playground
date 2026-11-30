@@ -457,13 +457,13 @@ function basicAttack(world, u, input) {
     return;
   }
   if (weapon?.ranged) {
-    const t = swingTiming(weapon, 0, haste);
+    const t = swingTiming(weapon, 0, 1 / haste);   // Farhold's hasteK is a TIME factor (< 1 = faster): attack speed divides it (D8 reader test found every +attack speed slowing swings)
     u.swingAt = world.t + Math.max(0.35, t.every);
     const row = { mult: power, element: 'physical', range: 46, applies: [] };
     fireBolt(world, u, row, dir, { powerRange: s.ranged, speed: C.projectile.arrow, basic: true });
     return;
   }
-  const t = swingTiming(weapon || null, u.swingStep, haste);
+  const t = swingTiming(weapon || null, u.swingStep, 1 / haste);   // (a time factor, as above)
   const st = strikeAt(weapon || null, u.swingStep);
   u.swingStep = (u.swingStep + 1) % Math.max(1, st.of || 1);
   u.swingAt = world.t + Math.max(0.2, t.every);

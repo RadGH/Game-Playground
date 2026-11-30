@@ -16,7 +16,7 @@
 //   respecPrice(rules, char, kind) / respec(rules, char, kind)   'points' | 'full'
 
 import { pointBuyRefusal } from './attributes.js';
-import { classDef, classRefusal, grantFree, buyNode, classRules, totalLevel, refundPoints } from './classes.js';
+import { classDef, classRefusal, grantFree, buyNode, classRules, totalLevel, refundPoints, TREE_VERSION } from './classes.js';
 import { ensureSkills, boostSkill } from './skills-use.js';
 import { refundTalents } from './talents.js';
 import { attrTotals } from './sheet.js';
@@ -78,6 +78,7 @@ export function blankCharacter() {
     level: 1, xp: 0, classLevels: {}, classOrder: [], attributes: {}, attrSpent: {},
     nodes: {}, paths: {}, talents: {}, skills: {}, bar: [], gear: {}, bag: [], gold: 0,
     enchant: { known: [] }, shrine: null, horse: false, boosted: {},
+    treeVer: TREE_VERSION,   // made on the current class trees: no one-time respec (classes.js cleanNodes, D8)
   };
 }
 

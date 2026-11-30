@@ -1,7 +1,7 @@
 // Spellblade — magic on steel (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // Every swing carries a spell: arcane slashes, fire in a wide arc, a lightning dash through the line, a wave of
 // force thrown off the blade, runes that blow up under them. One defence (Magic Ward).
-import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
   mpScale: 0.5,   // a melee hybrid has little mana: its abilities cost half (lead pass 2026-11-26)
@@ -60,27 +60,29 @@ export default {
   },
   nodes: [
     // level 1
+    ranked('blade_focus', 'Blade Focus', 1, { meleePct: 6 }), ranked('arcane_guard', 'Arcane Guard', 1, { magicResist: 6 }),   // D8 ranked passives (one point a rank)
     spell('arcane_slash', 1, { free: true }),
     spell('fire_slash', 1), prof('sword', 1), prof('wand', 1), prof('mail', 1), prof('twohand', 1),
     // level 2
+    ranked('spell_edge', 'Spell Edge', 2, { spellPct: 6 }),   // D8
     spell('lightning_dash', 2), spell('arcane_spin', 2), prof('axe', 2), prof('dualWield', 2),
     // level 3
-    spell('blade_wave', 3), mastery('sword', 3), mastery('twohand', 3), passive('arcane_edge', 'Arcane Edge', 3, { arcanePct: 25 }),
+    spell('blade_wave', 3), mastery('sword', 3), mastery('twohand', 3), ranked('arcane_edge', 'Arcane Edge', 3, { arcanePct: 6 }),
     // level 4
-    rank('arcane_slash', 2, 4), rank('fire_slash', 2, 4), spell('rune_blast', 4), passive('battle_mage', 'Battle Mage', 4, { spellPct: 25 }),
+    rank('arcane_slash', 2, 4), rank('fire_slash', 2, 4), spell('rune_blast', 4), ranked('battle_mage', 'Battle Mage', 4, { spellPct: 6 }),
     // level 5
     spell('phase_strike', 5), rank('lightning_dash', 2, 5), rank('arcane_spin', 2, 5), spell('magic_ward', 5),
     // level 6
-    rank('blade_wave', 2, 6), rank('rune_blast', 2, 6), passive('fire_edge', 'Fire Edge', 6, { firePct: 25 }),
-    passive('storm_edge', 'Storm Edge', 6, { lightningPct: 25 }),
+    rank('blade_wave', 2, 6), rank('rune_blast', 2, 6), ranked('fire_edge', 'Fire Edge', 6, { firePct: 6 }),
+    ranked('storm_edge', 'Storm Edge', 6, { lightningPct: 6 }),
     mod('burning_edge', 'Burning Edge', 'arcane_slash', 6, { add: { statuses: [{ id: 'burn', seconds: 4 }] } }),
     // level 7
-    rank('arcane_slash', 3, 7), rank('fire_slash', 3, 7), rank('phase_strike', 2, 7), passive('keen_edge', 'Keen Edge', 7, { critChance: 6 }),
+    rank('arcane_slash', 3, 7), rank('fire_slash', 3, 7), rank('phase_strike', 2, 7), ranked('keen_edge', 'Keen Edge', 7, { critChance: 4 }),
     // level 8
-    rank('lightning_dash', 3, 8), rank('arcane_spin', 3, 8), passive('quick_spells', 'Quick Spells', 8, { cooldownPct: 25 }),
+    rank('lightning_dash', 3, 8), rank('arcane_spin', 3, 8), ranked('quick_spells', 'Quick Spells', 8, { cooldownPct: 6 }),
     mod('chain_runes', 'Chain Runes', 'rune_blast', 8, { add: { repeats: 3, repeatEvery: 0.4 } }),
     // level 9
-    rank('blade_wave', 3, 9), rank('rune_blast', 3, 9), rank('phase_strike', 3, 9), passive('deadly_edge', 'Deadly Edge', 9, { critDamage: 50 }),
+    rank('blade_wave', 3, 9), rank('rune_blast', 3, 9), rank('phase_strike', 3, 9), ranked('deadly_edge', 'Deadly Edge', 9, { critDamage: 12 }),
     // level 10: pick one
     capstone(spell('sword_storm', 10)), capstone(spell('giant_blade', 10)),
   ],

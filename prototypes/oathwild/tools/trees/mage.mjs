@@ -1,7 +1,7 @@
 // Mage — reference caster tree (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // Fire, frost and arcane as AREAS: a fireball that explodes and throws people, ice spikes bursting along a line, a
 // frost nova that freezes everything round you, a blast of force in a cone. No bolts: wands are the only bullets.
-import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
   role: 'Fire, frost and lightning',
@@ -59,30 +59,32 @@ export default {
   },
   nodes: [
     // level 1
+    ranked('arcane_mind', 'Arcane Mind', 1, { spellPct: 6 }), ranked('mana_well', 'Mana Well', 1, { maxMpPct: 10 }),   // D8 ranked passives (one point a rank)
     spell('fireball', 1, { free: true }), prof('staff', 1, { free: true }),
     spell('ice_spikes', 1), prof('wand', 1), prof('dagger', 1),
     // level 2
+    ranked('spell_focus', 'Spell Focus', 2, { critDamage: 12 }),   // D8
     spell('frost_nova', 2), spell('teleport', 2), prof('orb', 2), prof('tome', 2),
     // level 3
-    spell('arcane_blast', 3), passive('fire_study', 'Fire Study', 3, { firePct: 25 }), passive('frost_study', 'Frost Study', 3, { icePct: 25 }),
-    passive('arcane_study', 'Arcane Study', 3, { arcanePct: 25 }), mastery('wand', 3), mastery('staff', 3),
+    spell('arcane_blast', 3), ranked('fire_study', 'Fire Study', 3, { firePct: 6 }), ranked('frost_study', 'Frost Study', 3, { icePct: 6 }),
+    ranked('arcane_study', 'Arcane Study', 3, { arcanePct: 6 }), mastery('wand', 3), mastery('staff', 3),
     passive('walking_cast', 'Walking Cast', 3, { castMovePct: 50 }),
     // level 4
-    rank('fireball', 2, 4), rank('ice_spikes', 2, 4), spell('blizzard', 4), passive('deep_mana', 'Deep Mana', 4, { maxMpPct: 40, mpRegen: 2 }),
+    rank('fireball', 2, 4), rank('ice_spikes', 2, 4), spell('blizzard', 4), ranked('deep_mana', 'Deep Mana', 4, { maxMpPct: 10, mpRegen: 0.5 }),
     // level 5
-    spell('lightning_strike', 5), rank('frost_nova', 2, 5), passive('lightning_study', 'Lightning Study', 5, { lightningPct: 25 }),
+    spell('lightning_strike', 5), rank('frost_nova', 2, 5), ranked('lightning_study', 'Lightning Study', 5, { lightningPct: 6 }),
     mod('big_bang', 'Big Fireball', 'fireball', 5, { mult: 1.25, add: { explode: { radius: 6.5 } } }),
     // level 6
-    rank('arcane_blast', 2, 6), rank('blizzard', 2, 6), passive('spell_power', 'Spell Power', 6, { spellPct: 25 }),
+    rank('arcane_blast', 2, 6), rank('blizzard', 2, 6), ranked('spell_power', 'Spell Power', 6, { spellPct: 6 }),
     mod('frozen_ground', 'Frozen Ground', 'frost_nova', 6, { add: { place: { kind: 'zone', seconds: 6, radius: 7, every: 1, strike: { mult: 0.4 } } } }),
     passive('walking_cast_2', 'Walking Cast II', 6, { castMovePct: 20 }, { needs: ['walking_cast'] }),
     // level 7
-    rank('lightning_strike', 2, 7), rank('ice_spikes', 3, 7), rank('fireball', 3, 7), passive('sharp_mind', 'Sharp Mind', 7, { critChance: 6 }),
+    rank('lightning_strike', 2, 7), rank('ice_spikes', 3, 7), rank('fireball', 3, 7), ranked('sharp_mind', 'Sharp Mind', 7, { critChance: 4 }),
     // level 8
     rank('frost_nova', 3, 8), mod('forked_lightning', 'Forked Lightning', 'lightning_strike', 8, { add: { repeats: 2, repeatEvery: 0.35 } }),
-    passive('quick_casting', 'Quick Casting', 8, { cooldownPct: 25 }), passive('glass_cannon', 'Glass Cannon', 8, { spellPct: 40, maxHpPct: -20 }),
+    ranked('quick_casting', 'Quick Casting', 8, { cooldownPct: 6 }), passive('glass_cannon', 'Glass Cannon', 8, { spellPct: 40, maxHpPct: -20 }),
     // level 9
-    rank('arcane_blast', 3, 9), rank('blizzard', 3, 9), rank('lightning_strike', 3, 9), passive('overload', 'Overload', 9, { critDamage: 60 }),
+    rank('arcane_blast', 3, 9), rank('blizzard', 3, 9), rank('lightning_strike', 3, 9), ranked('overload', 'Overload', 9, { critDamage: 15 }),
     passive('walking_cast_3', 'Walking Cast III', 9, { castMovePct: 20 }, { needs: ['walking_cast_2'] }),
     // level 10: pick one
     capstone(spell('meteor', 10)), capstone(spell('deep_freeze', 10)),

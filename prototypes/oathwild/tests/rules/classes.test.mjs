@@ -5,7 +5,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rules } from './setup.mjs';
-import { classIds, classDef, maxClassLevel, classRefusal, buyNode, choosePath, nodeRefusal, pointsLeft, castRow, spellSources, cleanNodes } from '../../js/rules/classes.js';
+import { classIds, classDef, maxClassLevel, classRefusal, buyNode, choosePath, nodeRefusal, pointsLeft, castRow, spellSources, cleanNodes, passiveMods, synergyOf, seeRespecNotice, TREE_VERSION, suggestSpend } from '../../js/rules/classes.js';
+import { sheetOf } from '../../js/rules/sheet.js';
+import { createWorld, addPlayer, spawnMonster, castSpell, step } from '../../js/rules/combat.js';
 import { hasEffect, spellRow } from '../../js/rules/spells.js';
 import { STAT_KEYS } from '../../js/rules/sheet.js';
 import { STAT_TEXT_KEYS } from '../../js/rules/describe.js';
@@ -118,8 +120,10 @@ test('class points: earned per class level, spent only in that class; nodes need
   assert.equal(pointsLeft(rules, ch, 'warrior'), C.rules.pointsPerLevel);
   assert.equal(ch.nodes['warrior/cleave'], 1, 'the free starting spell');
   assert.equal(ch.nodes['warrior/prof_sword'], 1, 'the free starting training');
-  assert.ok(buyNode(rules, ch, 'warrior', 'prof_axe').ok);
+  // D8: every training is free at its level (no point): the level-1 axe training is simply known
+  assert.equal(ch.nodes['warrior/prof_axe'], 1, 'a level-1 training unlocks with the level');
   assert.match(nodeRefusal(rules, ch, 'warrior', 'prof_axe'), /already have/);
+  assert.equal(pointsLeft(rules, ch, 'warrior'), C.rules.pointsPerLevel, 'trainings cost nothing');
   assert.match(nodeRefusal(rules, ch, 'warrior', 'shield_bash'), /opens at Warrior level 2/);
   addXp(rules, ch, 99999);
   for (let i = 0; i < 4; i++) levelUp(rules, ch, { cls: 'warrior' });   // Warrior 5
@@ -128,7 +132,8 @@ test('class points: earned per class level, spent only in that class; nodes need
   assert.ok(buyNode(rules, ch, 'warrior', 'shield_bash').ok);
   assert.ok(buyNode(rules, ch, 'warrior', 'shield_bash_2').ok);
   assert.equal(castRow(rules, ch, 'shield_bash').rank, 2, 'Shield Bash II raises the spell to rank 2');
-  assert.match(nodeRefusal(rules, ch, 'warrior', 'mastery_mace'), /needs Mace Training first/);
+  // a mastery needs its training — free at its level since D8, so the mastery is open straight away
+  assert.equal(nodeRefusal(rules, ch, 'warrior', 'mastery_mace'), null);
   assert.ok(buyNode(rules, ch, 'warrior', 'wide_cleave').ok);
   assert.ok(castRow(rules, ch, 'cleave').mods.includes('Wide Cleave'));
   // capstones exclude each other
@@ -202,4 +207,120 @@ test('#154: staff training from Mage counts as known in another class; its maste
   assert.match(nodeRefusal(rules, ch, b, nB.id), /already have .* from /);
   const mastery = classDef(rules, b).nodes.find(n => (n.needs || []).includes(nB.id));
   if (mastery && mastery.level <= ch.classLevels[b]) assert.ok(!/first/.test(nodeRefusal(rules, ch, b, mastery.id) || ''), 'the mastery does not ask for the training again');
+});
+
+// ---------------------------------------------------------------- D8 (owner 2026-11-29): ranked passives, free trainings,
+// synergies, one free respec
+
+const hero = (cls, lvl, seed = 4) => {
+  const ch = createCharacter(rules, { attributes: suggestedSpread(rules, ['int', 'wis', 'con']), cls }, makeRng(seed)).char;
+  addXp(rules, ch, 999999);
+  for (let i = 1; i < lvl; i++) assert.ok(levelUp(rules, ch, { cls }).ok);
+  return ch;
+};
+
+test('D8: a ranked passive takes one point a rank, one more rank each class level, and the sheet counts every rank', () => {
+  const ch = hero('mage', 3);
+  const before = sheetOf(rules, ch).mods.spellPct || 0;
+  for (let r = 1; r <= 3; r++) assert.ok(buyNode(rules, ch, 'mage', 'arcane_mind').ok, `rank ${r}`);
+  assert.equal(ch.nodes['mage/arcane_mind'], 3);
+  assert.match(nodeRefusal(rules, ch, 'mage', 'arcane_mind'), /Rank 4 of Arcane Mind opens at Mage level 4/);
+  assert.equal(pointsLeft(rules, ch, 'mage'), 3 * C.rules.pointsPerLevel - 3);
+  const per = classDef(rules, 'mage').nodes.find(n => n.id === 'arcane_mind').mods.spellPct;
+  assert.equal((sheetOf(rules, ch).mods.spellPct || 0) - before, per * 3, 'three ranks = three steps');
+  assert.ok(passiveMods(rules, ch).some(p => /Arcane Mind 3\/5/.test(p.source)));
+  ch.classLevels.mage = 10;
+  ch.nodes['mage/arcane_mind'] = 5;
+  assert.match(nodeRefusal(rules, ch, 'mage', 'arcane_mind'), /highest rank \(5\)/);
+});
+
+test('D8: trainings unlock by themselves at their level and never cost a point', () => {
+  const ch = hero('mage', 1);
+  const d = classDef(rules, 'mage');
+  for (const n of d.nodes.filter(x => x.kind === 'prof')) assert.equal(!!ch.nodes[`mage/${n.id}`], n.level <= 1, `${n.id} at mage 1`);
+  assert.ok(levelUp(rules, ch, { cls: 'mage' }).ok);
+  for (const n of d.nodes.filter(x => x.kind === 'prof' && x.level <= 2)) assert.equal(ch.nodes[`mage/${n.id}`], 1, `${n.id} at mage 2`);
+  assert.equal(pointsLeft(rules, ch, 'mage'), 2 * C.rules.pointsPerLevel);
+});
+
+test('D8: a hero saved before the new trees gets every point back ONCE, with a message; a new hero does not', () => {
+  const fresh = hero('warrior', 3);
+  assert.equal(fresh.treeVer, TREE_VERSION);
+  suggestSpend(rules, fresh, 'warrior');
+  const kept = structuredClone(fresh.nodes);
+  cleanNodes(rules, fresh);
+  assert.deepEqual(fresh.nodes, kept, 'a hero made on these trees keeps their points');
+  assert.equal(fresh.respecNotice, undefined);
+  // the live save shape: no treeVer, points spent on trainings and passives
+  const old = structuredClone(fresh);
+  delete old.treeVer;
+  old.nodes['warrior/heavy_blows'] = 1; old.bar = ['cleave', 'whirlwind'];
+  assert.equal(cleanNodes(rules, old), true);
+  assert.equal(pointsLeft(rules, old, 'warrior'), 3 * C.rules.pointsPerLevel, 'every point back');
+  assert.ok(old.respecNotice?.points > 0, 'the message says how many came back');
+  assert.equal(old.nodes['warrior/cleave'], 1, 'free nodes stay');
+  assert.deepEqual(old.bar, ['cleave'], 'the bar keeps what is still known');
+  assert.equal(old.treeVer, TREE_VERSION);
+  suggestSpend(rules, old, 'warrior');
+  const spent = structuredClone(old.nodes);
+  assert.equal(cleanNodes(rules, old), false, 'only once');
+  assert.deepEqual(old.nodes, spent);
+  assert.equal(seeRespecNotice(old), true);
+  assert.equal(old.respecNotice, undefined);
+  assert.equal(seeRespecNotice(old), false);
+});
+
+/** The damage one cast of `spell` does to a still, very tough monster, in the world sim. */
+function castDamage(ch, spell) {
+  const world = createWorld(rules, { seed: 9 });
+  const u = addPlayer(world, structuredClone(ch), { at: [0, 0] });
+  u.safeUntil = 1e9; u.mp = u.maxMp = 9999;
+  u.derived.critChance = 0; if (u.sheet) u.sheet.critChance = 0;
+  const m = spawnMonster(world, 'road_thug', 5, [0, 4]);
+  m.speed = 0; m.attackEvery = 1e6; m.aggroRange = 0; m.hp = m.maxHp = 1e8; m.armor = 0; if (m.derived) m.derived.armor = 0;
+  assert.ok(castSpell(world, u, spell, { aim: { origin: [0, 1, 0], dir: [0, 0, 1] }, at: [0, 4] }), `cast ${spell}`);
+  let dmg = 0;
+  for (let t = 0; t < 6; t += 1 / rules.data.combat.tickHz) {
+    for (const e of step(world, 1 / rules.data.combat.tickHz, {})) if ((e.t === 'hit' || e.t === 'tick') && e.to === m.id) dmg += e.amount;
+    m.x = 0; m.z = 4; m.flight = null;
+  }
+  return dmg;
+}
+
+test('D8: synergies add their share per point, read on the card and DEALT in the sim', () => {
+  const ch = hero('mage', 4);
+  const node = classDef(rules, 'mage').nodes.find(n => n.spell === 'ice_spikes' && !(n.rank > 1));
+  const [passiveId, spellId] = [Object.keys(node.synergy).find(id => classDef(rules, 'mage').nodes.find(n => n.id === id).kind === 'passive'), Object.keys(node.synergy).find(id => classDef(rules, 'mage').nodes.find(n => n.id === id).kind === 'spell')];
+  assert.ok(passiveId && spellId, 'Ice Spikes lists a passive and a spell');
+  assert.ok(buyNode(rules, ch, 'mage', 'ice_spikes').ok);
+  const plain = castDamage(ch, 'ice_spikes');
+  assert.equal(synergyOf(rules, ch, 'ice_spikes', 'mage').pct, 0);
+  // the spell partner: one point (its rank-1 node) — and the passive's school bonus must not leak into this check
+  assert.ok(buyNode(rules, ch, 'mage', spellId).ok);
+  const syn = synergyOf(rules, ch, 'ice_spikes', 'mage');
+  assert.equal(syn.pct, node.synergy[spellId]);
+  assert.ok(Math.abs(castRow(rules, ch, 'ice_spikes').classPower / castRow(rules, ch, 'ice_spikes').levelPower - (1 + syn.pct / 100)) < 1e-6);
+  const withSpell = castDamage(ch, 'ice_spikes');
+  assert.ok(Math.abs(withSpell / plain - (1 + syn.pct / 100)) < 0.03, `one point in ${spellId}: ${plain} -> ${withSpell}`);
+  // the passive partner: each rank adds its share on top (the parts add, Diablo 2 style)
+  const sch = () => sheetOf(rules, ch).school.ice || 0;
+  const s0 = sch();
+  for (let r = 0; r < 2; r++) assert.ok(buyNode(rules, ch, 'mage', passiveId).ok);
+  const syn2 = synergyOf(rules, ch, 'ice_spikes', 'mage');
+  assert.equal(syn2.pct, node.synergy[spellId] + 2 * node.synergy[passiveId]);
+  const both = castDamage(ch, 'ice_spikes');
+  const expect = plain * (1 + syn2.pct / 100) * (1 + sch() / 100) / (1 + s0 / 100);
+  assert.ok(Math.abs(both / expect - 1) < 0.03, `two ranks in ${passiveId}: ${both} vs ${Math.round(expect)}`);
+});
+
+test('D8: a summon\'s synergy reaches the companion it calls', () => {
+  const ch = hero('warlock' in rules.data.classes.classes ? 'mage' : 'mage', 1);
+  ch.classLevels = { warlock: 5 }; ch.classOrder = ['warlock']; ch.nodes = {}; ch.treeVer = TREE_VERSION;
+  cleanNodes(rules, ch);
+  ch.nodes['warlock/summon_imp'] = 1;
+  const node = classDef(rules, 'warlock').nodes.find(n => n.spell === 'summon_imp' && !(n.rank > 1));
+  const pid = Object.keys(node.synergy)[0];
+  const p0 = castRow(rules, ch, 'summon_imp').petPower || 1;
+  ch.nodes[`warlock/${pid}`] = Math.min(3, classDef(rules, 'warlock').nodes.find(n => n.id === pid).maxRank || 1);
+  assert.ok((castRow(rules, ch, 'summon_imp').petPower || 1) > p0, 'more pet power');
 });

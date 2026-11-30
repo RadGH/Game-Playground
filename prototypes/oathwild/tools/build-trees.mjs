@@ -75,7 +75,52 @@ for (const [cls, def] of Object.entries(classes.classes)) {
 // the rules block: no paths, no rank gap
 const R = classes.rules;
 delete R.pathLevel; delete R.rankGap;
-classes._doc = 'Oathwild classes = MASTERIES. BUILT by tools/build-trees.mjs from tools/trees/<class>.mjs (edit those, then run it) — the tree rules (owner 2026-11-26) are at the top of tools/trees/_dsl.mjs: no paths or subclasses, several choices at every class level, every node ONE rank (a spell\'s rank II / III is its own node that `needs` the rank before), one training node per weapon and armour kind, big passives only (no small percentages except critical chance), few defensive abilities and heals, every ability an area (nova, cone, line, ground circle, leap, charge) — no plain projectiles except wand basics, plain common names. Every character level-up picks a class (js/rules/levels.js); a class level gives its growth and `rules.pointsPerLevel` points to spend in that class. Node kinds: spell (rank 1, or `rank` 2/3 on a rank node), passive (`mods`, js/rules/sheet.js vocabulary), prof (`grants`: one training, js/rules/proficiency.js), mod (`on` = a spell node of this class; `change` = { mult, add, set }). `needs`: node ids owned first. `free`: comes with the class level. `choice`: nodes sharing it exclude each other (capstones). Spells learned from a class get +`classPowerPerLevel` per class level above 1 of that class. `tier`: base (open at creation), advanced (unlocked, 10 levels) or specialty (prestige: unlocked by requirements, 5 levels). `round: 2` = written but not offered yet.';
+classes._doc = 'Oathwild classes = MASTERIES. BUILT by tools/build-trees.mjs from tools/trees/<class>.mjs (edit those, then run it) — the tree rules (owner 2026-11-26) are at the top of tools/trees/_dsl.mjs: no paths or subclasses, several choices at every class level, spells ONE rank a node (a spell\'s rank II / III is its own node that `needs` the rank before), one FREE training node per weapon and armour kind (it unlocks at its level, D8), RANKED passives (`maxRank` 2-5, `mods` per rank, rank r opens at class level `level + r - 1`, D8), synergies on spell nodes (`synergy: { nodeId: pct per point }`, D8), few defensive abilities and heals, every ability an area (nova, cone, line, ground circle, leap, charge) — no plain projectiles except wand basics, plain common names. Every character level-up picks a class (js/rules/levels.js); a class level gives its growth and `rules.pointsPerLevel` points to spend in that class. Node kinds: spell (rank 1, or `rank` 2/3 on a rank node), passive (`mods`, js/rules/sheet.js vocabulary), prof (`grants`: one training, js/rules/proficiency.js), mod (`on` = a spell node of this class; `change` = { mult, add, set }). `needs`: node ids owned first. `free`: comes with the class level. `choice`: nodes sharing it exclude each other (capstones). Spells learned from a class get +`classPowerPerLevel` per class level above 1 of that class. `tier`: base (open at creation), advanced (unlocked, 10 levels) or specialty (prestige: unlocked by requirements, 5 levels). `round: 2` = written but not offered yet.';
+
+// D8: every training is free — it unlocks at its level (owner 2026-11-29: "so many points remaining but it isn't worth
+// spending them": points only go to things that feel like power)
+for (const def of Object.values(classes.classes)) for (const n of def.nodes) if (n.kind === 'prof') n.free = true;
+
+// D8 synergies: a spell row's `synergy: { nodeId: pct }` moves onto the spell's base node in its class (data/spells.json
+// rows stay class-free). Spells without one get the default (tools/trees/_dsl.mjs rule 4b).
+const SYN_PASSIVE = 6, SYN_SPELL = 8;
+const ELEMENT_KEY = { fire: 'firePct', ice: 'icePct', lightning: 'lightningPct', arcane: 'arcanePct', shadow: 'shadowPct', holy: 'holyPct', nature: 'naturePct', poison: 'poisonPct' };
+const readsPower = r => !r.form && !!(r.mult || r.heal || r.healPower || r.place?.strike?.mult || r.place?.heal || r.summon || r.pet);
+function defaultSynergy(def, node, row) {
+  const out = {};
+  const ranked = def.nodes.filter(n => n.kind === 'passive' && n.maxRank > 1);
+  const el = row.element || 'physical';
+  const ranged = row.powerFrom === 'ranged' || row.powerFrom === 'blendRanged' || /arrow|shot|volley|bolt/.test(String(row.name).toLowerCase());
+  const want = row.summon || row.pet ? ['petPct'] : (row.heal || row.healPower) && !row.mult ? ['healPct', 'holyPct', 'naturePct', 'spellPct']
+    : el === 'physical' ? (ranged ? ['rangedPct', 'physicalPct', 'meleePct'] : ['meleePct', 'physicalPct', 'rangedPct'])
+    : [ELEMENT_KEY[el], 'spellPct'];
+  // the passive of its kind opened closest below the spell (spread over the tree: a level-1 spell takes the level-1
+  // passive, a level-6 one the passive that opens nearer 6), else the first one above
+  for (const k of want) {
+    const fit = ranked.filter(n => k && n.mods?.[k] > 0 && !/^mastery_/.test(n.id));
+    const p = fit.filter(n => n.level <= node.level).sort((a, b) => b.level - a.level)[0] || fit.sort((a, b) => a.level - b.level)[0];
+    if (p) { out[p.id] = SYN_PASSIVE; break; }
+  }
+  // the nearest other spell of the same element (not a capstone, one that hits), earlier first
+  const others = def.nodes.filter(n => n.kind === 'spell' && !(n.rank > 1) && n.spell !== node.spell && !n.choice && treeSpells[n.spell] && readsPower(treeSpells[n.spell].row) && !treeSpells[n.spell].row.formOnly);
+  const same = others.filter(n => (treeSpells[n.spell].row.element || 'physical') === el);
+  const pool = same.length ? same : others;
+  const best = pool.sort((a, b) => Math.abs(a.level - node.level) - Math.abs(b.level - node.level) || (a.level <= node.level ? -1 : 1) - (b.level <= node.level ? -1 : 1))[0];
+  if (best) out[best.id] = SYN_SPELL;
+  return out;
+}
+for (const cls of built) {
+  const def = classes.classes[cls];
+  for (const n of def.nodes) {
+    if (n.kind !== 'spell' || n.rank > 1 || !treeSpells[n.spell] || treeSpells[n.spell].cls !== cls) continue;
+    const row = treeSpells[n.spell].row;
+    const own = row.synergy;
+    const syn = own !== undefined ? own : readsPower(row) && !row.formOnly ? defaultSynergy(def, n, row) : {};
+    for (const id of Object.keys(syn)) if (!def.nodes.some(x => x.id === id)) throw new Error(`${cls}/${n.spell}: synergy "${id}" is not in the tree`);
+    if (Object.keys(syn).length) n.synergy = syn;
+  }
+}
+for (const { row } of Object.values(treeSpells)) delete row.synergy;
 
 // spells: every tree spell is Oathwild's own row; drop rows nothing uses
 const usedByOthers = new Set();

@@ -82,7 +82,7 @@ test('describeNode / describeClass / describeTalent / describeSkill: every one i
       const o = describeNode(rules, ch, c, n.id);
       clean(`${c}/${n.id}`, o);
       assert.ok(o.lines.length, `${c}/${n.id}`);
-      assert.ok(o.rows.some(r => r.label === 'Opens at'));
+      assert.ok(o.rows.some(r => r.label === (n.kind === 'prof' ? 'Unlocks at' : 'Opens at')), `${c}/${n.id}`);   // D8: a training unlocks by itself
     }
   }
   for (const id of Object.keys(rules.data.talents.talents)) { const o = describeTalent(rules, ch, id); clean(id, o); assert.ok(o.lines.length, id); }

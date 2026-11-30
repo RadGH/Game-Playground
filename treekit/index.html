@@ -10,7 +10,7 @@
 </head>
 <body class="tk">
 <!-- Tree Kit review page: the exact builder, tufts, materials and wind Oathwild draws its trees with (js/build.js,
-     js/tufts.js, js/materials.js, js/wind.js). ?mode=one|gallery|forest  ?tree=<id>  ?wind=calm|breeze|windy|gale|storm
+     js/tufts.js, js/materials.js, js/wind.js). ?mode=one|gallery|forest|matrix|biome  ?tree=<id>  ?state=<state> ?season=<season> ?biome=<id>  ?wind=calm|breeze|windy|gale|storm
      ?live=0 skips the live channel. window.__tk = { ready, state, set(), stats(), wind } for tests. -->
 <header class="tk-top">
   <a class="tk-back" href="../">← Playground</a>
@@ -25,6 +25,8 @@
     <button type="button" role="tab" data-mode="one">One tree</button>
     <button type="button" role="tab" data-mode="gallery">Species</button>
     <button type="button" role="tab" data-mode="forest">Forest in the wind</button>
+    <button type="button" role="tab" data-mode="matrix">Matrix</button>
+    <button type="button" role="tab" data-mode="biome">Biomes</button>
   </nav>
   <button type="button" class="tk-live" id="live" aria-live="polite"><i></i><span>Live channel…</span></button>
 </div>
@@ -54,6 +56,10 @@
           <button type="button" data-v="0">Near · High</button><button type="button" data-v="1">Middle · Medium</button><button type="button" data-v="2">Far · Low</button>
         </div>
       </div>
+      <div class="tk-row tk-row-top"><span class="tk-lbl">State</span><div class="tk-chips tk-chips-s" id="o-state" role="radiogroup" aria-label="State"></div></div>
+      <div class="tk-row"><span class="tk-lbl">Season</span><div class="tk-seg" id="o-season" role="radiogroup" aria-label="Season"></div></div>
+      <div class="tk-row"><label class="tk-lbl" for="o-snow">Snow</label><input type="range" id="o-snow" class="tk-range" min="0" max="1" step="0.05" value="0"><b id="o-snow-v" class="tk-val">0%</b></div>
+      <div class="tk-row"><span class="tk-lbl">Camera</span><div class="tk-seg" id="o-cam" role="radiogroup" aria-label="Camera"><button type="button" data-v="ground">From the ground</button><button type="button" data-v="above">From above</button></div></div>
       <div class="tk-row"><span class="tk-lbl">Seed</span>
         <div class="tk-step"><button type="button" id="seed-dn" aria-label="Previous seed">−</button><b id="seed-v">11</b><button type="button" id="seed-up" aria-label="Next seed">+</button></div>
         <button type="button" class="tk-btn ghost" id="seed-rand">New seed</button>
@@ -100,6 +106,35 @@
       <ul class="tk-list" id="gallery-list"></ul>
     </section>
 
+    <!-- MATRIX -->
+    <section class="tk-card" data-for="matrix">
+      <h2>Matrix</h2>
+      <p class="tk-note-s">Every tree of a group side by side, one column per age, state or season — the same builder the games use. Rows are named on the left.</p>
+      <div class="tk-row tk-row-top"><span class="tk-lbl">Trees</span><div class="tk-chips tk-chips-s" id="m-group" role="radiogroup" aria-label="Which trees"></div></div>
+      <div class="tk-row"><span class="tk-lbl">Columns</span><div class="tk-seg" id="m-cols" role="radiogroup" aria-label="Columns"><button type="button" data-v="ages">Ages</button><button type="button" data-v="states">States</button><button type="button" data-v="seasons">Seasons</button></div></div>
+      <div class="tk-row"><span class="tk-lbl">Detail</span>
+        <div class="tk-seg" id="m-lod" role="radiogroup" aria-label="Detail level"><button type="button" data-v="0">High</button><button type="button" data-v="1">Medium</button><button type="button" data-v="2">Low</button></div>
+      </div>
+      <div class="tk-row"><span class="tk-lbl">Camera</span><div class="tk-seg" id="m-cam" role="radiogroup" aria-label="Camera"><button type="button" data-v="ground">From the ground</button><button type="button" data-v="above">From above</button></div></div>
+      <dl class="tk-facts" id="m-facts"></dl>
+    </section>
+
+    <!-- BIOMES -->
+    <section class="tk-card" data-for="biome">
+      <h2>Biome</h2>
+      <p class="tk-note-s">A 140 m square planted the way the real place grows (docs/research-biomes.md): its trees at every age, giants, bushes, fallen trees, stumps and leaf piles.</p>
+      <div class="tk-chips tk-chips-s" id="b-list" role="radiogroup" aria-label="Biome"></div>
+      <div class="tk-row"><span class="tk-lbl">Season</span><div class="tk-seg" id="b-season" role="radiogroup" aria-label="Season"></div></div>
+      <div class="tk-row"><label class="tk-lbl" for="b-snow">Snow</label><input type="range" id="b-snow" class="tk-range" min="0" max="1" step="0.05" value="0"><b id="b-snow-v" class="tk-val">0%</b></div>
+      <div class="tk-row"><span class="tk-lbl">Falling leaves</span><div class="tk-seg" id="b-leaves" role="radiogroup" aria-label="Falling leaves"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
+      <div class="tk-row"><span class="tk-lbl">Detail</span>
+        <div class="tk-seg" id="b-lod" role="radiogroup" aria-label="Detail level"><button type="button" data-v="0">High</button><button type="button" data-v="1">Medium</button><button type="button" data-v="2">Low</button></div>
+      </div>
+      <div class="tk-row"><span class="tk-lbl">Camera</span><div class="tk-seg" id="b-cam" role="radiogroup" aria-label="Camera"><button type="button" data-v="ground">From the ground</button><button type="button" data-v="above">City-builder view</button></div></div>
+      <div class="tk-actions"><button type="button" class="tk-btn ghost" id="b-seed">Plant again</button></div>
+      <dl class="tk-facts" id="b-facts"></dl>
+    </section>
+
     <!-- FOREST IN THE WIND -->
     <section class="tk-card" data-for="forest">
       <h2>Weather</h2>
@@ -115,6 +150,8 @@
     <section class="tk-card" data-for="forest">
       <h2>Patch</h2>
       <div class="tk-row"><span class="tk-lbl">Trees</span><div class="tk-chips tk-chips-s" id="patch" role="radiogroup" aria-label="Forest"></div></div>
+      <div class="tk-row"><span class="tk-lbl">Season</span><div class="tk-seg" id="f-season" role="radiogroup" aria-label="Season"></div></div>
+      <div class="tk-row"><span class="tk-lbl">Falling leaves</span><div class="tk-seg" id="f-leaves" role="radiogroup" aria-label="Falling leaves"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div></div>
       <div class="tk-row"><span class="tk-lbl">Detail</span>
         <div class="tk-seg" id="lod-f" role="radiogroup" aria-label="Detail level">
           <button type="button" data-v="0">High</button><button type="button" data-v="1">Medium</button><button type="button" data-v="2">Low</button>

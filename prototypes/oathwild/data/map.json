@@ -114,7 +114,7 @@
       ] },
     "larkford_mill": { "name": "Larkford Mill", "kind": "landmark", "region": "brightwater_vale", "at": [-212, -44], "radius": 12, "flat": 12 },
     "ada_fold": { "name": "the Shepherd's Fold", "kind": "landmark", "region": "brightwater_vale", "at": [-140, -108], "radius": 18, "flat": 18 },
-    "hartwood": { "name": "the Hartwood", "kind": "landmark", "region": "brightwater_vale", "at": [-108, -200], "radius": 60 },
+    "hartwood": { "name": "the Hartwood", "kind": "landmark", "region": "brightwater_vale", "at": [-108, -200], "radius": 60, "tree": "elder-oak", "_tree": "its heart: one elder oak (the Tree Kit fantasy giant, ~58 m) standing over the wood (scatter.js landmark trees)" },
     "tansy_field": { "name": "the Miller's Field", "kind": "landmark", "region": "brightwater_vale", "at": [-205, 104], "radius": 28 },
     "larkford_arena": { "name": "the Grand Arena", "kind": "landmark", "region": "brightwater_vale", "at": [-265, 150], "radius": 34, "flat": 40, "arena": { "_doc": "Owner report #186 (2026-11-29): the arena as a building by Larkford — the House Kit's arena piece, placed by js/world/arena-gate.js; its gate looks along facing + pi (facing 0: north, toward the town; the ford road thugs stay round the far side) and is the travel point larkford-arena-gate (data/regions/index.json). radius / height: bigger than the kit default, so it reads as the landmark it is.", "facing": 0, "radius": 30, "height": 12 } },
     "watchtower": { "name": "Watch Knoll Tower", "kind": "landmark", "region": "brightwater_vale", "at": [-12, 74], "radius": 12, "flat": 14 },

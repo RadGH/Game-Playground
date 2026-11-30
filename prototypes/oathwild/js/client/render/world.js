@@ -31,7 +31,7 @@ const glb = file => { if (!glbCache.has(file)) glbCache.set(file, loader.loadAsy
 
 const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
 
-export function createWorldView(view, { T, placements, art, scattered, book, town = null, quality = 'medium' }) {
+export function createWorldView(view, { T, placements, art, scattered, book, town = null, quality = 'medium', foliage = 1 }) {
   const scene = view.scene;
   const root = new THREE.Group(); root.name = 'world'; scene.add(root);
   const tiles = new Map();          // "i,k" -> Group
@@ -45,7 +45,10 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
 
   // ---------------------------------------------------------------- ground, roads (worn into it), water, fields, grass: ground.js
   const ground = createGround(view, { T, placements, art, cfg: GROUND_CFG, quality, tileGroup, scattered, tracks: town?.tracks || [] });
-  const grass = createGrass(view, ground, GROUND_CFG.grass[quality] || GROUND_CFG.grass.medium, { quality });
+  // the Foliage setting (owner 2026-11-30: "a grass/foliage density option"): more or fewer grass tufts round you, and
+  // more or fewer bushes, saplings, leaf litter and falling leaves (FOLIAGE in settings: sparse 0.5 … lush 1.6)
+  const G0 = GROUND_CFG.grass[quality] || GROUND_CFG.grass.medium;
+  const grass = createGrass(view, ground, { ...G0, spacing: G0.spacing / Math.sqrt(foliage), radius: G0.radius * (foliage > 1 ? 1 + (foliage - 1) * 0.35 : 1) }, { quality });
 
   // ---------------------------------------------------------------- bridges: built from js/world/bridge-plan.js (the deck drawn
   // is the deck walked, tests/world/bridges.test.mjs) by bridge-draw.js — planks, railings, trestles; arches, parapets
@@ -229,15 +232,17 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
   let treeView = null;
   // bushes are leaf tufts like the trees now (the kit's bush balls looked faceted beside fluffy crowns); the understory
   // (shrubs at tree feet, saplings + shrubs along wood edges: scatter.js understory()) joins them, thinned on Low
-  const BUSH_AS = { 'bush-a': 'shrub', 'bush-b': 'shrub-berry', 'bush-c': 'shrub-dry' };
-  const keepU = { low: 0.3, medium: 0.8, high: 1 }[quality] ?? 0.8;
-  const bushes = (scattered.decor || []).filter(d => BUSH_AS[d.art]).map(d => ({ ...d, art: BUSH_AS[d.art], h: UNDERSTORY_SPECIES[BUSH_AS[d.art]].h * (d.scale || 1) }));
+  // (Tree Kit round 3: a meadow bush is one of a few kinds, picked by its spot — gorse and heather on the wild ground)
+  const BUSH_AS = { 'bush-a': ['shrub', 'shrub', 'rose-bush', 'boxwood', 'elderflower'], 'bush-b': ['shrub-berry', 'berry-bush', 'hydrangea'], 'bush-c': ['shrub-dry', 'gorse', 'heather', 'juniper-bush'] };
+  const bushOf = d => { const l = BUSH_AS[d.art]; return l[Math.floor(Math.abs(Math.sin(d.x * 1.73 + d.z * 4.11) * 4373.1) % l.length)]; };
+  const keepU = Math.min(1, ({ low: 0.3, medium: 0.8, high: 1 }[quality] ?? 0.8) * foliage);
+  const bushes = (scattered.decor || []).filter(d => BUSH_AS[d.art]).map(d => { const art = bushOf(d); return { ...d, art, h: UNDERSTORY_SPECIES[art].h * (d.scale || 1) }; });
   const under = [...bushes, ...(scattered.understory || [])].filter((t, n) => (n % 100) / 100 < keepU);
   // every tree is drawn by the storybook renderer at every setting (owner 2026-11-26: "Where did these low poly mvp trees
   // come from? Unacceptable." — the trees Low / Medium used to thin out were drawn as the flat kit pine / oak instead).
   // Every tree is solid on the server (#132), so none is left out; extra trees join their block's existing groups
   // (same draw calls, more instances). tests/world/textured.test.mjs fails if a world tree goes through instance() again.
-  pending.push(createTrees({ trees: [...(scattered.trees || []), ...placedTrees, ...under], tileGroup: quality === 'low' ? () => root : tileGroup, cell: TILE * (quality === 'low' ? 4 : 2), quality }).then(v => { treeView = v; }));
+  pending.push(createTrees({ trees: [...(scattered.trees || []), ...placedTrees, ...under], tileGroup: quality === 'low' ? () => root : tileGroup, cell: TILE * (quality === 'low' ? 4 : 2), quality, root, foliage }).then(v => { treeView = v; }));
   // (Low: 512 m blocks hang on the root — a far tile's hiding must not take a block whose near edge is beside you)
   // (anything solid is always drawn: a rock you bump into is never thinned away)
   const decorList = (scattered.decor || []).filter(d => !BUSH_AS[d.art]);
@@ -255,7 +260,7 @@ export function createWorldView(view, { T, placements, art, scattered, book, tow
       kit.update(dt, wt);
       arenaView?.update(dt, wt);
       graveyardView?.update(dt, wt, at);
-      treeView?.update(wt);
+      treeView?.update(wt, at);
       ground.update(dt, at);
       grass.update(view.camera.position);
       const far = (view.camera.far || 300) + TILE * 0.75;

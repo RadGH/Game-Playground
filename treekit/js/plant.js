@@ -32,25 +32,27 @@ export function treeTint(x, z, vary = 1) {
   return [(1 + lit) * (1 + warm), (1 + lit), (1 + lit) * (1 - warm * 1.2)];
 }
 
-export function groupTrees(list, { looks = 2, cell = 0 } = {}) {
+export function groupTrees(list, { looks = 2, cell = 0, season = 'summer' } = {}) {
   const groups = new Map();
   for (const t of list) {
     const block = cell > 0 ? `${Math.floor(t.x / cell)},${Math.floor(t.z / cell)}` : '0,0';
-    const k = `${block}|${t.id}|${lookOf(t.x, t.z, looks)}`;
+    // state + season ride along in the key (a stump and an oak are different meshes); plain trees keep the old key
+    const ss = (t.state && t.state !== 'mature') || (t.season || season) !== 'summer' ? `|${t.state || 'mature'}|${t.season || season}` : '';
+    const k = `${block}|${t.id}|${lookOf(t.x, t.z, looks)}${ss}`;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(t);
   }
   return groups;
 }
 
-export async function plantTrees(list, { lod = 1, cheap = false, wind = null, looks = 2, species = null, shadows = true, cell = 0, vary = 1 } = {}) {
+export async function plantTrees(list, { lod = 1, cheap = false, wind = null, looks = 2, species = null, shadows = true, cell = 0, vary = 1, season = 'summer' } = {}) {
   const mats = await treeMaterials({ cheap, wind });
   const group = new THREE.Group(); group.name = 'treekit forest';
   const built = new Map(), geos = [];
-  const geoFor = (id, look) => {
-    const k = id + '#' + look;
+  const geoFor = (id, look, state = 'mature', ssn = season) => {
+    const k = id + '#' + look + '#' + state + '#' + ssn;
     if (!built.has(k)) {
-      const t = buildStoryTree(id, { seed: LOOK_SEED(look), lod, tufts: tuftAtlas(), species: species?.[id] || null });
+      const t = buildStoryTree(id, { seed: LOOK_SEED(look), lod, tufts: tuftAtlas(), species: species?.[id] || null, state, season: ssn });
       for (const g of [t.bark, t.foliage, t.tufts]) if (g) geos.push(g);
       built.set(k, t);
     }
@@ -58,16 +60,16 @@ export async function plantTrees(list, { lod = 1, cheap = false, wind = null, lo
   };
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
   let meshes = 0, triangles = 0, shadowMeshes = 0;
-  for (const [k, items] of groupTrees(list, { looks, cell })) {
-    const [, id, look] = k.split('|');
-    const g = geoFor(id, +look);
-    const parts = [[g.bark, mats.barkFor(g.barkPicture), mats.barkDepth, false], [g.foliage, mats.leaf, mats.leafDepth, true], [g.tufts, mats.tuft.color, mats.tuft.depth, true]];
+  for (const [k, items] of groupTrees(list, { looks, cell, season })) {
+    const [, id, look, st, ssn] = k.split('|');
+    const g = geoFor(id, +look, st || 'mature', ssn || season);
+    const parts = [[g.bark, mats.barkFor(g.barkPicture), mats.barkDepth, false], [g.foliage, mats.foliageFor(g), mats.foliageDepthFor(g), true], [g.tufts, mats.tuft.color, mats.tuft.depth, true]];
     for (const [geo, mat, depth, leafy] of parts) {
       if (!geo) continue;
       const m = new THREE.InstancedMesh(geo, mat, items.length);
       if (depth) m.customDepthMaterial = depth;
       items.forEach((t, i) => {
-        q.setFromAxisAngle(up, t.rot || 0); s.setScalar(t.h / g.height); p.set(t.x, (t.y || 0) - 0.15, t.z); m4.compose(p, q, s); m.setMatrixAt(i, m4);
+        q.setFromAxisAngle(up, t.rot || 0); s.setScalar(t.h / (g.scaleHeight || g.height)); p.set(t.x, (t.y || 0) - 0.15, t.z); m4.compose(p, q, s); m.setMatrixAt(i, m4);
         if (leafy && vary > 0) m.setColorAt(i, c.setRGB(...treeTint(t.x, t.z, vary)));
       });
       m.castShadow = shadows; m.receiveShadow = true; m.computeBoundingSphere(); m.name = 'tree ' + id;

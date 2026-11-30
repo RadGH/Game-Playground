@@ -15,16 +15,20 @@
 //   gameKinds('oathwild') → { trees: { 'oak-a': { story, h, trunk, crown, giant } }, understory: { … } }
 const FILE = new URL('../data/species.json', import.meta.url);
 
-async function loadFile() {
+async function loadFile(file = FILE) {
   if (typeof process !== 'undefined' && process.versions?.node && typeof window === 'undefined') {
     const fs = await import('node:fs');
-    return JSON.parse(fs.readFileSync(FILE, 'utf8'));
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
   }
-  const r = await fetch(FILE);
-  if (!r.ok) throw new Error(`treekit: species.json ${r.status}`);
+  const r = await fetch(file);
+  if (!r.ok) throw new Error(`treekit: ${file.pathname.split('/').pop()} ${r.status}`);
   return r.json();
 }
 export const DATA = await loadFile();
+/** data/leaves.json — the painted leaf pictures (js/leafpaint.js): `tufts` and `cards` kinds. */
+export const LEAVES = await loadFile(new URL('../data/leaves.json', import.meta.url));
+/** data/biomes.json — real-world biomes as plantable mixes (js/biome.js). */
+export const BIOMES = await loadFile(new URL('../data/biomes.json', import.meta.url));
 export const SPECIES = DATA.species;
 export const SPECIES_FILE = FILE;
 
@@ -42,10 +46,12 @@ export const KNOBS = Object.freeze([
   K('trunk.twist', 'Ridge twist (turns)', 0, 3, 0.05, 'n', { part: 'Trunk' }),
   K('trunk.lean', 'Lean (of the height)', 0, 0.3, 0.005, 'n', { part: 'Trunk' }),
   K('trunk.bend', 'S-bend (of the height)', 0, 0.2, 0.005, 'n', { part: 'Trunk' }),
-  K('roots.count', 'Roots', 0, 9, 1, 'i', { part: 'Roots' }),
+  K('trunk.stubs', 'Old frond stubs up the trunk (tree fern)', 0, 60, 1, 'i', { part: 'Trunk' }),
+  K('roots.count', 'Roots', 0, 12, 1, 'i', { part: 'Roots' }),
   K('roots.reach', 'Root reach (× trunk radius)', 1, 5, 0.05, 'n', { part: 'Roots' }),
   K('roots.thickness', 'Root thickness (× trunk radius)', 0.1, 0.9, 0.01, 'n', { part: 'Roots' }),
-  K('roots.rise', 'Root climbs the trunk (× trunk radius)', 0.1, 2, 0.05, 'n', { part: 'Roots' }),
+  K('roots.rise', 'Root climbs the trunk (× trunk radius)', 0.1, 8, 0.05, 'n', { part: 'Roots' }),
+  K('branches.forks', 'Main limbs the trunk splits into', 0, 6, 1, 'i', { part: 'Branches' }),
   K('branches.count', 'Branches', 0, 9, 1, 'i', { part: 'Branches' }),
   K('branches.from', 'Branches leave the trunk from', 0.3, 0.98, 0.01, 'n', { part: 'Branches' }),
   K('branches.to', '… up to', 0.3, 0.99, 0.01, 'n', { part: 'Branches' }),
@@ -53,20 +59,27 @@ export const KNOBS = Object.freeze([
   K('branches.thickness', 'Branch thickness (× trunk)', 0.2, 1, 0.01, 'n', { part: 'Branches' }),
   K('branches.tip', 'Branch tip thickness (× trunk)', 0.05, 0.8, 0.01, 'n', { part: 'Branches' }),
   K('crown.radius', 'Crown radius', 0.4, 20, 0.05, 'n', { part: 'Crown' }),
-  K('crown.clumps', 'Leaf clumps', 1, 12, 1, 'i', { part: 'Crown' }),
+  K('crown.clumps', 'Leaf clumps', 1, 24, 1, 'i', { part: 'Crown' }),
   K('crown.clumpSize', 'Clump size', 0.5, 1.6, 0.01, 'n', { part: 'Crown' }),
   K('crown.squash', 'Crown height / width', 0.3, 2.2, 0.01, 'n', { part: 'Crown' }),
   K('crown.spread', 'Spreading skirt (ball … broad dome)', 0, 1, 0.01, 'n', { part: 'Crown' }),
   K('crown.tiers', 'Needle tiers', 2, 9, 1, 'i', { part: 'Crown' }),
   K('crown.strands', 'Hanging strands', 4, 40, 1, 'i', { part: 'Crown' }),
   K('crown.strandLength', 'Strand length', 0.2, 1.4, 0.01, 'n', { part: 'Crown' }),
-  K('crown.fronds', 'Fronds', 3, 16, 1, 'i', { part: 'Crown' }),
+  K('crown.fronds', 'Fronds', 3, 24, 1, 'i', { part: 'Crown' }),
+  K('crown.spears', 'Young fronds standing up (palm, fern)', 0, 6, 1, 'i', { part: 'Crown' }),
+  K('crown.deadFronds', 'Dead fronds hanging (palm)', 0, 14, 1, 'i', { part: 'Crown' }),
+  K('crown.stems', 'Stems from the ground (bush)', 1, 9, 1, 'i', { part: 'Crown' }),
+  K('crown.culms', 'Canes (bamboo)', 1, 24, 1, 'i', { part: 'Crown' }),
   K('crown.frondLength', 'Frond length', 0.5, 6, 0.05, 'n', { part: 'Crown' }),
-  K('leaves.picture', 'Leaf tufts', 0, 0, 0, 's', { part: 'Leaves', of: ['broadleaf', 'needle', 'autumn', 'blossom'] }),
+  K('leaves.picture', 'Leaf picture', 0, 0, 0, 's', { part: 'Leaves', of: [...Object.keys(LEAVES.tufts).filter(k => !k.startsWith('fruit') && k !== 'spire'), 'frond'] }),
+  K('leaves.frond', 'Frond picture', 0, 0, 0, 's', { part: 'Leaves', of: ['feather', 'fern', 'fan'] }),
   K('leaves.tint', 'Leaf colour', 0, 3, 0.01, 'c', { part: 'Leaves' }),
   K('leaves.tuftSize', 'Leaf tuft size (big leaves)', 0.6, 1.8, 0.01, 'n', { part: 'Leaves' }),
   K('leaves.vary', 'Colour difference between clumps', 0, 1, 0.01, 'n', { part: 'Leaves' }),
   K('leaves.tuftCount', 'Leaf tufts per clump', 0.4, 2, 0.01, 'n', { part: 'Leaves' }),
+  K('fruit.count', 'Fruit you see in 3D', 0, 80, 1, 'i', { part: 'Fruit' }),
+  K('fruit.size', 'Fruit size (own units)', 0.05, 0.6, 0.01, 'n', { part: 'Fruit' }),
   K('bark.picture', 'Bark picture', 0, 0, 0, 's', { part: 'Bark', of: ['pine', 'oak', 'birch', 'dead'] }),
   K('bark.tint', 'Bark colour', 0, 9, 0.01, 'c', { part: 'Bark' }),
   K('bark.bands', 'Birch bands', 0, 1, 1, 'b', { part: 'Bark' }),
@@ -80,8 +93,16 @@ export function knobsFor(sp) {
   return KNOBS.filter(k => {
     const [part, key] = k.path.split('.');
     if (!sp[part]) return false;
+    // a forked crown's limbs are its forks (branches.count / .to belong to the old ball crown)
+    if (part === 'branches' && sp.branches?.forks > 0 && (key === 'count' || key === 'to')) return false;
+    // bushes and bamboo draw no trunk: only its radius (the stems / canes) means something
+    if ((sp.form === 'bush' || sp.form === 'bamboo') && part === 'trunk' && key !== 'radius') return false;
+    if ((sp.form === 'bush' || sp.form === 'bamboo') && k.path === 'bark.bands') return false;
+    if (sp.form === 'bamboo' && k.path === 'crown.clumps') return false;
     if (part === 'crown' || part === 'branches' || part === 'trunk') return sp[part][key] !== undefined;
-    if (part === 'leaves' && (sp.form === 'palm' || sp.form === 'fern') && key !== 'tint') return false;   // fronds: their own picture, no tufts
+    if (part === 'leaves' && (sp.form === 'palm' || sp.form === 'fern') && key !== 'tint' && key !== 'frond') return false;   // fronds: their own picture, no tufts
+    if (part === 'leaves' && key === 'frond' && sp.form !== 'palm' && sp.form !== 'fern') return false;
+    if (part === 'trunk' && key === 'stubs') return sp.form === 'fern' || sp.trunk?.stubs != null;
     return true;
   });
 }
@@ -119,9 +140,11 @@ export function setKnob(sp, path, value) {
 // ---------------------------------------------------------------- parts → the builder's flat row
 const ROWS = new WeakMap();
 export const forget = sp => ROWS.delete(sp);
-const PIC_ROW = { broadleaf: 0, needle: 1, small: 2, frond: 3, autumn: 0, blossom: 0 };
-/** leaves.picture → the painted tuft row (js/tufts.js TUFT_KINDS) */
-const TUFT_KIND = { broadleaf: 'leaf', needle: 'needle', autumn: 'autumn', blossom: 'blossom' };
+/** needle pictures (their tufts lie level, a conifer's tiers read them) */
+export const NEEDLE_KINDS = new Set(['needle', 'pine', 'spruce', 'fir', 'cedar', 'juniper']);
+/** leaves.picture → the painted tuft kind (data/leaves.json "tufts"; 'broadleaf' is the old name of 'leaf') */
+const tuftKindOf = pic => (pic === 'broadleaf' ? 'leaf' : LEAVES.tufts[pic] ? pic : null);
+const FROND_LOOK = { feather: 0, fern: 1, fan: 2 };
 /** The flat row js/build.js reads (the names the storybook builder always used). Age reshapes, at 1 it changes nothing. */
 export function rowOf(sp) {
   if (ROWS.has(sp)) return ROWS.get(sp);
@@ -151,7 +174,16 @@ export function rowOf(sp) {
   if (c.tiers != null) row.tiers = c.tiers;
   if (c.strands != null) { row.strands = c.strands; row.strandK = c.strandLength ?? 1; }
   if (c.fronds != null) { row.fronds = c.fronds; row.frondLen = c.frondLength * kC; }
-  if (l.picture) { row.leafRow = PIC_ROW[l.picture] ?? 0; row.leaf = l.tint || [1, 1, 1]; if (TUFT_KIND[l.picture]) row.tuftKind = TUFT_KIND[l.picture]; }
+  if (l.picture) { row.leafRow = l.picture === 'frond' ? 3 : NEEDLE_KINDS.has(l.picture) ? 1 : 0; row.leaf = l.tint || [1, 1, 1]; const tk = tuftKindOf(l.picture); if (tk) row.tuftKind = tk; }
+  row.frondLook = FROND_LOOK[l.frond] ?? (sp.form === 'fern' ? 1 : 0);
+  if (b.forks != null) row.forks = b.forks;
+  if (c.spears != null) row.spears = c.spears;
+  if (c.deadFronds != null) row.deadFronds = c.deadFronds;
+  if (c.stems != null) row.stems = c.stems;
+  if (c.culms != null) row.culms = c.culms;
+  if (t.stubs != null) row.stubs = t.stubs;
+  if (sp.fruit?.count) row.fruit = { kind: sp.fruit.kind || 'fruit', look: sp.fruit.look ?? 0, n: sp.fruit.count, size: sp.fruit.size ?? 0.15 };
+  if (l.blossom) row.blossom = l.blossom;
   if (l.accent) row.accent = l.accent;
   ROWS.set(sp, row);
   return row;
@@ -166,7 +198,7 @@ export function rowOf(sp) {
 export function gameKinds(game = 'oathwild') {
   const G = DATA[game];
   if (!G) throw new Error(`treekit: no "${game}" block in species.json`);
-  const map = rows => Object.fromEntries(Object.entries(rows).map(([id, r]) => [id, Object.freeze({ story: r.tree, h: r.height, ...(r.trunk != null ? { trunk: r.trunk } : {}), ...(r.crown != null ? { crown: r.crown } : {}), ...(r.giant ? { giant: true } : {}), ...(r.shadow != null ? { shadow: r.shadow } : {}) })]));
+  const map = rows => Object.fromEntries(Object.entries(rows).map(([id, r]) => [id, Object.freeze({ story: r.tree, h: r.height, ...(r.trunk != null ? { trunk: r.trunk } : {}), ...(r.crown != null ? { crown: r.crown } : {}), ...(r.giant ? { giant: true } : {}), ...(r.small ? { small: true } : {}), ...(r.shadow != null ? { shadow: r.shadow } : {}) })]));
   return { trees: Object.freeze(map(G.trees)), understory: Object.freeze(map(G.understory || {})) };
 }
 

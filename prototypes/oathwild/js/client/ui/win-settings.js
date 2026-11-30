@@ -8,6 +8,9 @@ import { ACTIONS, keyName, padName, rebind, saveBindings, resetBindings } from '
 import { lookPanelHtml, bindLookPanel } from './look-panel.js';
 
 const TABS = [{ id: 'game', label: 'Game' }, { id: 'graphics', label: 'Graphics' }, { id: 'sound', label: 'Sound' }, { id: 'controls', label: 'Controls' }];
+/** Foliage density (owner 2026-11-30): grass round you, bushes and saplings, leaf litter, falling leaves. */
+export const FOLIAGE = Object.freeze({ sparse: 0.5, normal: 1, dense: 1.3, lush: 1.6 });
+const FOLIAGE_ROWS = [['sparse', 'Sparse', 'Half the grass and bushes: for slow phones'], ['normal', 'Normal', 'As the quality setting draws it'], ['dense', 'Dense', 'A third more grass, bushes and leaves'], ['lush', 'Lush', 'Thick grass and undergrowth: needs a strong graphics card']];
 const QUALITY = [['low', 'Low', 'Simpler trees, fewer plants and stones, no shadows or after-effects: smoothest on phones'], ['medium', 'Medium', 'Shadows near you, colour grading and a soft glow, most plants'], ['high', 'High', 'Every plant, longer sharper shadows, soft shade where things meet the ground']];
 
 export function open(app, opts = {}) {
@@ -15,6 +18,7 @@ export function open(app, opts = {}) {
   const set = (k, v) => {
     S[k] = v; app.saveSettings();
     if (k === 'quality') app.view?.setQuality?.(v);
+    if (k === 'foliage') app.emit('foliage', v);   // play.js redraws the world with the new density
     if (k === 'volume') app.sound?.setVolume?.(v);
     if (k === 'sfxOn' && app.sound) app.sound.setVolume?.(v ? S.volume : 0);
   };
@@ -40,6 +44,7 @@ export function open(app, opts = {}) {
         </section>`;
       } else if (tab === 'graphics') {
         body.innerHTML = `<section class="ow-section"><h3>Quality</h3><div class="ow-set-choices">${QUALITY.map(([id, name, help]) => `<button type="button" class="ow-set-choice${S.quality === id ? ' ow-set-on' : ''}" data-quality="${id}" ${S.quality === id ? 'data-primary' : ''}><b>${esc(name)}</b><small>${esc(help)}</small></button>`).join('')}</div></section>`
+          + `<section class="ow-section"><h3>Grass and foliage</h3><div class="ow-set-choices">${FOLIAGE_ROWS.map(([id, name, help]) => `<button type="button" class="ow-set-choice${(S.foliage || 'normal') === id ? ' ow-set-on' : ''}" data-foliage="${id}" ${(S.foliage || 'normal') === id ? 'data-primary' : ''}><b>${esc(name)}</b><small>${esc(help)}</small></button>`).join('')}</div></section>`
           + lookPanelHtml(S.look, { quality: S.quality });   // the Look: presets, Custom sliders, effects with their phone cost
         bindLookPanel(body, { get: () => app.settings.look || { id: 'classic' }, set: next => { S.look = next; app.saveSettings(); app.lookStyle?.set(next); }, rerender: () => win.render() });
       } else if (tab === 'sound') {
@@ -49,6 +54,7 @@ export function open(app, opts = {}) {
       }
       body.querySelectorAll('[data-bool]').forEach(i => { i.onchange = () => set(i.dataset.bool, i.checked); });
       body.querySelectorAll('[data-num]').forEach(i => { i.oninput = () => { const k = i.dataset.num; set(k, +i.value); const o = body.querySelector(`[data-out="${k}"]`); if (o) o.textContent = SHOW[k](+i.value); }; });
+      body.querySelectorAll('[data-foliage]').forEach(b => { b.onclick = () => { set('foliage', b.dataset.foliage); win.render(); }; });
       body.querySelectorAll('[data-quality]').forEach(b => { b.onclick = () => { app.settings.qualityAuto = false; set('quality', b.dataset.quality); win.render(); }; });   // the player's own pick: never changed for them again
       body.querySelectorAll('[data-rebind]').forEach(b => { b.onclick = () => listen(app, win, b.dataset.rebind, b.dataset.pad === '1'); });
       body.querySelector('[data-reset]')?.addEventListener('click', () => {

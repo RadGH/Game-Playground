@@ -1,13 +1,14 @@
 # Tree Kit — Oathwild's trees, built from parts, in one wind
 
-**Status:** prototype, in the game and ready for other games — Oathwild's trees are built, coloured and bent in the
-wind by this kit (2026-11-26); round 2 (2026-11-28, owner: *"improve results of the tree kit. I would like to use these
-for other games too"*) made the crowns better and gave the kit one door for any game (`js/kit.js`).
-**Play:** http://192.168.1.34:8401/treekit/ (dev) · the example of using it in a game: http://192.168.1.34:8401/treekit/example.html ·
-with the live channel: start `node treekit/tools/live.mjs`, then http://192.168.1.34:8670/treekit/ · stable:
-http://192.168.1.34:8400/treekit/ once published.
-**Next:** the owner looks at round 2 (before / after pictures in `shots/`), says which new trees Oathwild should plant
-(autumn maple, gnarled oak, blossom tree, poplar, cedar are in the kit but not in Oathwild's woods yet), pins notes.
+**Status:** prototype, in the game and ready for other games. Round 3 (2026-11-30, owner, with a WoW forest picture:
+*"this is how trees should look … Fantasy"*): 57 species (fruit trees, bushes, giants, biome trees), every species its own
+painted leaf, forked fantasy crowns, pointed conifers, states (sapling … ancient, bare, dead, stump, fallen, log), seasons and
+snow, falling leaves and leaf piles, 17 real-world biomes, and a Matrix view of all of it.
+**Play:** http://localhost:8401/treekit/ (dev; on a phone http://192.168.1.111:8401/treekit/) — views One tree · Species ·
+Forest in the wind · **Matrix** · **Biomes**. The example of using it in a game: http://localhost:8401/treekit/example.html ·
+with the live channel: `node treekit/tools/live.mjs`, then http://localhost:8670/treekit/.
+**Next:** the owner looks at round 3 (Matrix and Biomes views), says which new trees Oathwild should plant (orchards by the
+farms? an elder grove?), pins notes.
 **Parked:** see "Parked / not done" at the bottom.
 
 Owner, 2026-11-26: *"Can our tree physics bend in the wind. Can we have a modular tree system as another experiment so
@@ -45,6 +46,13 @@ wind.update(dt);
 | `makeTreeLOD(id, { …, distances })` | the same tree at High / Medium / Low in a `THREE.LOD` (default switch at 60 m and 150 m). Same seed at every level, so the outline does not jump |
 | `makeForest(list, { quality, wind, shadows, cell, vary, looks })` | `list` = `[{ id, x, z, y?, rot?, h? }]`, instanced. `cell` = block size in metres (0 = one block; a big world uses blocks so each culls on its own), `vary` 0..1 = colour difference between trees (free: per-instance colour), `looks` = seeds per species (default 2, Low 1). → `{ group, stats, dispose() }` |
 | `QUALITY` | `high` (detail 0, lit), `medium` (detail 1, lit), `low` (detail 2, cheaper lighting, one look per species) |
+| `makeTree(id, { …, state, season })` | round 3: `state` one of `STATES` (sapling, young, mature, ancient, bare, dead, stump, stump_broken, fallen, log); `season` spring / summer / autumn / winter. A stump, log or fallen tree scales by its GROWN tree's height, so `height: 21` gives the stump of a 21 m oak |
+| `makeForest(list, { season })` | each list item may carry `state` and `season` (`h` defaults to the species height × `stateHeight(state)`) |
+| `wind.setSnow(0..1, { now })` | snow on every upward face of every tree (leaves and limbs) — a number, no rebuild; `setFromWeather({ kind: 'snow' })` or `{ snow }` settles it over ~40 s and melts it slower |
+| `createFallingLeaves({ wind, sources, count, season })` | leaves tumbling down from crowns and drifting downwind — ONE draw call, all on the graphics card; `treeSource(x, z, groundY, tree)` makes a source; `fall.setSources(list)` as the camera moves |
+| `makeLeafPile({ … })` / `makeLeafPiles(list, { season, quality, wind })` | leaf piles (a mound) and leaf litter (`flat: true`, a carpet round a tree's foot), instanced, wearing the trees' snow |
+| `planBiome(id, { size, seed, season })` / `biomeList()` | a square planted like a real biome → `{ trees, shrubs, deadwood, piles, season, snow, groundColor }` for `makeForest` + `makeLeafPiles` |
+| `configureTufts({ cell })` | before the first tree: the leaf picture's cell size (256 default; 128 on phones uses a quarter of the memory) |
 | `treeTint(x, z, vary)` | the shade `makeForest` gives a tree at x, z — for a game that instances by itself (Oathwild does) |
 | `preloadTrees(quality, wind)` | loads the pictures before the first tree (optional) |
 | `createWind`, `WIND_PRESETS`, `WEATHER_WIND`, `applyTreeWind`, `WIND_GLSL` | the ONE wind (below) — grass and rain can lean with it |
@@ -68,6 +76,11 @@ itself copied from Thousandvale). It now lives here; Oathwild imports it by path
 | `js/tufts.js` | The fluffy leaf tufts (camera-facing quads per clump, painted big-leaf / needle pictures, the see-through fade near the camera, backlit leaves). |
 | `js/materials.js` | `treeMaterials({ cheap, wind })` → bark, leaf cards, tufts and their shadow materials, all bending in `wind`. `mats.barkFor(t.barkPicture)` = the ONE shared bark material of a picture (made on first use). |
 | `js/wind.js` | **The ONE wind** (below). |
+| `data/leaves.json`, `js/leafpaint.js` | (round 3) **every leaf picture, painted at load** — nothing downloaded, nothing to license. Tuft kinds (oak lobes, beech, birch teeth, maple stars, willow blades, poplar hearts, apple / pear / cherry / orange / lemon / plum / olive with their fruit, pink and white blossom, four autumn sets, pine / spruce / fir / cedar / juniper needles, a conifer spire, rose, lilac, hydrangea, gorse, elderflower, holly, boxwood, heather, rhododendron, acacia, bamboo, dry scrub, berries, 3D fruit) and card kinds (palm frond, fern frond, fan-palm leaf, dead frond, willow curtain, single leaves, glow spots) |
+| `js/cards.js` | (round 3) the card picture: fronds, fan leaves, willow curtains, single leaves (before: highdef-3d's coconut frond for every palm and fern) |
+| `js/states.js` | (round 3, pure) `STATES`, `SEASONS`, `stateSpecies` (how a sapling / ancient tree is reshaped), `seasonLeaves` (which picture, colour and how many leaves a season leaves; evergreens keep theirs), `stateHeight` |
+| `js/effects.js` | (round 3) falling leaves and leaf piles |
+| `js/biome.js`, `data/biomes.json`, `docs/research-biomes.md` | (round 3) 17 biomes from real ones (sources in the research file): species mix, ages, giants, density, grouping (random, clumps, orchard grid, even desert spacing, even-aged taiga patches), bushes, fallen trees, stumps, leaf piles, ground colour |
 | `js/measure.js` | Measures a game's tree kinds from the drawn tree: trunk radius 1 m above the ground, canopy radius. |
 | `js/kit.js` | **The door for every game** (above): `makeTree`, `makeTreeLOD`, `makeForest`, `QUALITY`, `speciesList`, the wind. Oathwild's `render/trees.js` and `render/wind.js` import through it. |
 | `js/plant.js` | `plantTrees(list, { lod, wind, cell, vary })` — many trees, instanced (the page's gallery and forest, `makeForest`); `groupTrees`, `treeTint`. |
@@ -102,7 +115,12 @@ means something to (a pine has no hanging strands; a palm's fronds have their ow
 | Roots | `count` (0 = none), `reach` / `thickness` / `rise` (× the trunk radius) — buttresses that leave the trunk and dive into the ground; their own random numbers, so adding roots moves nothing else |
 | Branches | `count`, `from` / `to` (where they leave the trunk), `rise` (arch), `thickness` / `tip` (× the trunk) |
 | Crown | `radius`, `clumps`, `clumpSize`, `squash` (height / width), `spread` (0 a ball … 1 a broad dome: a lower ring of clumps further out, each with its own limb you see under the crown), `tiers` (conifers), `strands` + `strandLength` (willow), `fronds` + `frondLength` (palm, tree fern) |
-| Leaves | `picture` (broadleaf / needle / autumn / blossom tufts — autumn and blossom are painted in their own colours, because a multiplier on green leaves only gives olive), `tint` (three colour multipliers), `vary` (0..1: how different each clump's shade is — lighter, darker, warmer, cooler), `tuftSize` (big leaves: rule 74), `tuftCount` |
+| Fork | `branches.forks` (round 3): the trunk splits into this many thick limbs, each ending in its own leaf mass with smaller masses beside it — the fantasy-oak crown with limbs showing between the masses; with forks the old `branches.count` / `to` are hidden |
+| Palm / fern | `crown.spears` (young fronds standing up — no flat lid), `crown.deadFronds` (a fan palm's dead skirt), `trunk.stubs` (a tree fern's old frond bases), `leaves.frond` (feather / fern / fan picture) |
+| Bush / bamboo | form `bush`: `crown.stems` from the ground into a dome as tall as `size.height`; form `bamboo`: `crown.culms` segmented canes with leaf sprays up the top half |
+| Fruit | `fruit.count`, `fruit.size` — fruit you see in 3D (camera-facing pictures hanging on the lower outer side of the clumps), on top of the fruit painted in the leaf picture; gone in spring (blossom: `leaves.blossom`) and winter |
+| Seasons | a `seasons` block per species (not a knob): `{ "autumn": { "picture": "autumn_red", "leafiness": 0.85 }, "winter": { "picture": "autumn_brown", "leafiness": 0.06, "bare": true } }`; defaults by leaf family; `evergreen` true/false overrides the form's default |
+| Leaves | `picture` (any tuft kind in data/leaves.json; was broadleaf / needle / autumn / blossom tufts — autumn and blossom are painted in their own colours, because a multiplier on green leaves only gives olive), `tint` (three colour multipliers), `vary` (0..1: how different each clump's shade is — lighter, darker, warmer, cooler), `tuftSize` (big leaves: rule 74), `tuftCount` |
 | Bark | `picture` (pine / oak / birch / dead — highdef-3d's painted bark surfaces), `tint` (on that picture), `bands` (birch rings) |
 | Wind | `stiffness` (0 whippy … 1 heavy: a full gale bends the top 12 % … 1.5 % of the height), `sway` (sways per second: ancient oak 0.28, birch 1.0), `flutter` (leaves) |
 
@@ -223,6 +241,11 @@ Run browser checks under `flock /tmp/oathwild-browser.lock` on the VM (one brows
 
 ## Numbers (2026-11-28, `node treekit/tools/perf.mjs`)
 
+**Round 3 (2026-11-30):** High / Medium / Low triangles — oak 1,288 / 488 / 219, ancient oak 2,280 / 838 / 375, spruce 2,170 /
+768 / 573, apple 1,432 / 584 / 261, elder oak 2,782 / 1,024 / 473, bushes 360-500 at High. The 200-tree mixed wood below:
+High 266k, Medium 107k, Low 56k triangles, the same 30 / 30 / 14 draw calls (Medium and Low stay inside the round-1 budget —
+`tests/kit.test.mjs`). Run `node treekit/tools/perf.mjs` for every species.
+
 Triangles per tree (each drawn as bark + tufts; a game instances them, so one draw covers every copy in a block):
 
 | Tree | High | Medium | Low | before round 2 (High / Medium / Low) |
@@ -258,9 +281,69 @@ sharing the machine); a real graphics card binds one more texture per bark draw,
 
 ## Parked / not done
 
+- Round 3: reeds / cattails, cactus / Joshua tree and a krummholz (wind-bent tree-line) form from the biome research have no
+  species yet (biomes use bamboo, dry scrub and stunted firs instead); cypress knees and lily pads are not ground details yet.
+- The page's orbit camera cannot look UP from under a crown (it keeps the camera above its target); walk under one in the
+  Biomes view or in a game.
+
 - **Codex-painted leaf / bark textures**: not needed — the game's own textures are reused (the brief allowed it).
 - **Thousandvale** still has its own older copy (`prototypes/thousandvale/js/client/tree-style.js`; the game is on hold).
 - The leaf-card fallback (no tufts) is kept for older callers but nothing in Oathwild draws it.
+
+## Round 3 (2026-11-30)
+
+Owner: *"update our Tree Kit to have more realistic tree models, more variations, different states (sapling, fallen, stump,
+etc), effects like falling leaves and leaf piles. Also many trees use the same leaf texture … Many trees also have a flat tip
+(Spruce, fir, fan palm). … more variety of shrubberies, some bushes with flowers. Tree fern look terrible … Tree leaves wave in
+the wind but their trunks do not … research about biomes IRL … a large matrix of results … this is how trees should look …
+Fantasy. Varying sizes from small saplings to massive trees … fruit trees especially apple … blossom tree and poplar … look
+like made of jello … Spruce … 17k triangles … why so dense"*; then *"there is a gap near the top"* (spruce, fir) and
+*"seasonal colors and snow variants with fewer leaves (except evergreens)"*.
+
+- **Why a tree is not 17,000 triangles.** It never was: the spruce is 2,094 at High (now 2,170). The page's corner counted the
+  whole scene — the tree, the same tree again for its shadow, the 1.8 m person (about 15,700 on its own) and the ground. The
+  corner now shows **This tree** and **Whole scene** separately. A tree is a tube (≈200 triangles), a few limbs (≈40 each)
+  and leaf tufts at 2 triangles each, turned to face the camera on the graphics card. Every species is about 2,000 or less at
+  High except the giants (ancient oak 2,280, kapok 2,344, redwood 2,712, elder oak ~2,800) — one landmark in a wood.
+- **Own leaves:** data/leaves.json + js/leafpaint.js paint 40 tuft kinds and 4 card kinds. The atlas holds only the kinds a
+  page uses (a tuft stores which cell it shows; the shader turns that into the atlas position, so the atlas grows without
+  touching a built tree) — Oathwild's woods use about ten.
+- **Fantasy crowns:** `branches.forks` — oaks, maples, fruit trees, olive, acacia, baobab, kapok, mangrove, elder oak split
+  into visible limbs carrying separate leaf masses with gaps between them (the reference picture), roots on old trees. The
+  small side masses get fewer tufts at Medium and none at Low, so phones pay what they did.
+- **Pointed conifers, no gap:** the trunk ends inside a painted spire on the tip, with overlapping puffs that shrink up the
+  leader (tests: "no bare pole above a conifer"). Fan palm: fan leaves, young spears standing up, a dead-frond skirt. Tree
+  fern: a dark fibrous fluted trunk with a root mat and old frond stubs near the crown, a shuttlecock of fern fronds, fiddleheads.
+- **Wind:** the whole tree sways from its foot (trunk, limbs and crown as one; a slower swing across the wind; a faint
+  breathing in still air). Leaves no longer SLIDE in different directions (the jelly look) — each tuft turns a little in
+  place; blossom tree and poplar are stiffer and slower.
+- **States and seasons:** js/states.js; bare crowns grow twigs from the same plan (a winter oak is a net of branches, keeping a
+  few brown leaves); stumps with growth rings, broken stumps with splinters, fallen trees with their root plate, logs.
+  Spring = fresh greens and blossom on fruit trees, autumn = each family's own colours (oak copper, birch gold, maple red),
+  winter = bare except evergreens. Snow is a shader number (no rebuild).
+- **New species (32):** maple, aspen, larch (golden in autumn, bare in winter), redwood, elder oak (fantasy giant), acacia,
+  baobab, swamp cypress (knees), Italian cypress, mangrove (stilt roots), kapok (buttresses); apple, pear, cherry, plum,
+  peach, orange, lemon, olive; rose bush, lilac, hydrangea, gorse, elderflower, holly, boxwood, heather, rhododendron, juniper
+  bush, berry bush, fern clump, bamboo.
+- **Effects, biomes, page:** falling leaves, leaf piles and litter; 17 biomes from docs/research-biomes.md; the page's
+  Matrix (every group × ages / states / seasons, snow column) and Biomes (from the ground or a city-builder view) views.
+- **Free models:** looked at; none used. Everything is generated and painted here, so it bends in the one wind, has three
+  detail levels and carries no licence question. (The CC0 nature packs — Quaternius, Kenney — are flat-shaded low-poly, the
+  opposite of the painted look asked for.)
+- **Oathwild:** gets all of it by path; colliders re-measured (oak-a trunk 0.89 → 0.80 m, oak-b 1.03 → 0.92, ancient oak
+  3.4 → 3.08 m); snow from the weather settles on its trees; leaves drift down from the trees near the player (Medium 160,
+  High 260, off on Low; one draw call).
+
+## Round 3b (2026-11-30, owner on his phone)
+
+- *"Willow has some grids of tiny leaves"*: with tufts, a willow's curtain is chains of tall leaf tufts hanging from the
+  crown's rim (`strandClumps`), not flat strand cards (which read as ladders side-on).
+- *"Baobab trunk is not connected to the top evenly"*: forks now leave from the trunk's SIDE at the very top (t 0.9-1),
+  at least 62 % as thick as the trunk can share; the baobab is a proper bottle (top radius 1.3 → 0.85).
+- *"Gnarled oak … sapling has a few branches with extreme angles"*: every fork and side limb rises at least ~30°;
+  saplings have no low skirt limbs.
+- Oathwild got the new trees as game kinds (Oathwild README "Trees and foliage"): a `small` flag marks fruit, blossom,
+  yew and yard trees (the exception to the 18 m rule), `gameKinds()` passes it on.
 
 ## History
 

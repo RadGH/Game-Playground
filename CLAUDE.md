@@ -47,7 +47,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `lingo/` | Text language: templates, lexicon, traits, memory (`MEMORY.md`), scene awareness, relationships (`RELATIONS.md`) |
 | `avatar-2d/` | SVG paper-doll builder; `js/parts/chibi2-parts.js` registers every Chibi 2 part id |
 | `avatar-3d/` | Three.js characters (Chibi 2/2.5 — read `CHIBI2.md`), creatures, spell effects, vehicles + catalog, mounts |
-| `avatar-3d/chibi3`, `chibi4/`, `kestrel/` | Character-system trials (on hold / in trial) — `CHIBI3.md`, `chibi4/README.md`, `kestrel/README.md`. Kestrel's Meshy male/female are NOT for games (owner 2026-11-11) |
+| `avatar-3d/chibi3`, `chibi4/`, `kestrel/` | DEPRECATED (owner 2026-11-30: only Chibi 2.6 and Tabard are maintained) — character-system trials — `CHIBI3.md`, `chibi4/README.md`, `kestrel/README.md`. Kestrel's Meshy male/female are NOT for games (owner 2026-11-11) |
 | `avatar-3d/tabard/` | Tabard: WoW-style low-poly painted characters, armour swappable per slot (painted boxes + swap-in pieces + props); free path |
 | `avatar-3d/spellkit/` | Spell Lab: layered WoW-style spell visuals (wind-up hands, ground indicators, missiles, impacts, lingering ground spells, auras) from JSON; Codex-painted textures; pooled, budgeted |
 | `avatar-3d/pixelsplat/` | Pixel Splats: a model as square splats carrying material, lit live on a fixed pixel grid (from a Reddit post); vs baked splats / pixel filter / smooth |
@@ -78,7 +78,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 |---|---|---|
 | `prototypes/emberveil/` | Emberveil 2: auto-battle party RPG rebuild | done |
 | `prototypes/frontier-foundry/` | 4X + RTS automation across planets | done |
-| `prototypes/farhold/` | Third-person RPG on a whole planet (also `RPG.md`, `BUILD-MODE.md`, `CLASSES.md`) | rounds 1-28 |
+| `prototypes/farhold/` | Third-person RPG on a whole planet (also `RPG.md`, `BUILD-MODE.md`, `CLASSES.md`) | abandoned (owner 2026-11-30) |
 | `prototypes/lodestar/` | Pixel-physics commander RTS from a bunker | building |
 | `prototypes/oddhaven/` | Modern life sim with fantasy races; jump into anyone | building |
 | `prototypes/kindlewild/` | Pixel god-game sandbox | live |
@@ -93,7 +93,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `prototypes/oathwild/` | Third-person co-op open-world RPG, own server 8660/8661; tools: `editor/` (map editor), with `housekit/`, `treekit/`, `worldbuild/` (README "Tools") | live |
 | `prototypes/tinyrts/` | Symlink to its own repo `~/claude/tinyrts` — commit THERE; keep its `master` green (stable serves it) | playable |
 | `prototypes/lanternfall/` | Side-scrolling pixel action RPG (`docs/HANDOFF.md` = remaining work) | playable |
-| `prototypes/bannerline/` | Lockstep RTS of game modes (lane wars, hunters vs farmers) | done |
+| `prototypes/bannerline/` | Lockstep RTS of game modes (lane wars, hunters vs farmers) | abandoned (owner 2026-11-30) |
 | `prototypes/thousandvale/` | Online RPG server (Node + WebSockets + Postgres), 8490/8491 | on hold — read `docs/ON-HOLD.md` |
 | `prototypes/knockabout/` | Floppy physics brawler, own server 8470-8473 | live |
 | `prototypes/rogueloot/` | Co-op action RPG, own server 8580-8583 | on hold |

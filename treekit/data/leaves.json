@@ -1,0 +1,70 @@
+{
+  "_about": "Tree Kit leaf pictures (treekit/README.md 'Leaf pictures'). Painted at load time by js/leafpaint.js — nothing downloaded. 'tufts' are the camera-facing leaf mounds (4 looks each; species leaves.picture names one); 'cards' are flat pictures (fronds, fan leaves, willow curtains, single leaves for falling leaves and leaf piles, glow spots). Colours are 0-255 RGB; a species' leaves.tint multiplies them.",
+  "tufts": {
+    "leaf": { "label": "Broadleaf (generic)", "shape": "oval", "n": 32, "len": [0.15, 0.21], "width": 0.56, "palette": [[92, 146, 62], [105, 156, 68], [118, 166, 74]], "seed": 101 },
+    "oak": { "label": "Oak (lobed)", "shape": "oak", "n": 28, "len": [0.17, 0.23], "width": 0.62, "palette": [[66, 114, 44], [80, 128, 52], [96, 140, 58]], "seed": 121 },
+    "beech": { "label": "Beech (glossy, ribbed)", "shape": "beech", "n": 30, "len": [0.15, 0.2], "width": 0.55, "sideVeins": 5, "sheen": 0.14, "palette": [[98, 150, 54], [112, 162, 60], [86, 138, 50]], "seed": 141 },
+    "birch": { "label": "Birch (small, toothed)", "shape": "birch", "n": 42, "len": [0.11, 0.15], "width": 0.62, "palette": [[130, 172, 70], [144, 182, 78], [116, 160, 62]], "seed": 161 },
+    "maple": { "label": "Maple (five points)", "shape": "maple", "n": 22, "len": [0.19, 0.25], "width": 0.6, "palette": [[86, 140, 54], [100, 154, 60], [76, 128, 48]], "seed": 181 },
+    "willow": { "label": "Willow (narrow blades)", "shape": "lance", "n": 48, "len": [0.16, 0.22], "width": 0.2, "droop": 1, "palette": [[116, 156, 78], [130, 166, 90], [104, 144, 70]], "seed": 201 },
+    "poplar": { "label": "Poplar / aspen (round, silver under)", "shape": "heart", "n": 34, "len": [0.12, 0.17], "width": 0.9, "palette": [[100, 150, 62], [120, 166, 76], [158, 180, 120]], "seed": 221 },
+    "apple": { "label": "Apple (leaves + apples)", "shape": "oval", "n": 28, "len": [0.14, 0.19], "width": 0.55, "sideVeins": 3, "palette": [[80, 136, 56], [94, 148, 60], [72, 124, 50]], "fruit": { "colors": [[204, 38, 34], [222, 66, 40], [186, 28, 40], [214, 120, 50]], "form": "round", "n": 7, "size": [0.045, 0.06] }, "seed": 241 },
+    "pear": { "label": "Pear (leaves + pears)", "shape": "oval", "n": 28, "len": [0.14, 0.19], "width": 0.5, "sheen": 0.12, "palette": [[78, 132, 54], [92, 144, 58]], "fruit": { "colors": [[206, 192, 78], [186, 178, 70], [214, 168, 70]], "form": "pear", "n": 6, "size": [0.04, 0.052] }, "seed": 261 },
+    "cherry": { "label": "Cherry (leaves + cherries)", "shape": "beech", "n": 28, "len": [0.15, 0.2], "width": 0.5, "sideVeins": 4, "palette": [[84, 138, 56], [98, 150, 62]], "berries": { "colors": [[172, 20, 38], [198, 30, 44], [150, 14, 34]], "n": 8, "bunch": 2, "size": [0.024, 0.03] }, "seed": 281 },
+    "orange": { "label": "Orange (glossy + oranges)", "shape": "oval", "n": 30, "len": [0.14, 0.18], "width": 0.52, "sheen": 0.25, "palette": [[44, 98, 44], [56, 112, 50], [38, 88, 40]], "fruit": { "colors": [[242, 140, 28], [250, 160, 40], [232, 120, 24]], "form": "round", "n": 8, "size": [0.042, 0.054] }, "seed": 301 },
+    "lemon": { "label": "Lemon (glossy + lemons)", "shape": "oval", "n": 30, "len": [0.14, 0.18], "width": 0.5, "sheen": 0.25, "palette": [[50, 104, 46], [62, 118, 52]], "fruit": { "colors": [[244, 222, 62], [250, 232, 96], [232, 206, 50]], "form": "long", "n": 7, "size": [0.04, 0.05] }, "seed": 321 },
+    "plum": { "label": "Plum (leaves + plums)", "shape": "oval", "n": 28, "len": [0.14, 0.19], "width": 0.5, "palette": [[78, 128, 54], [92, 140, 58]], "fruit": { "colors": [[98, 42, 112], [122, 52, 124], [80, 36, 96]], "form": "long", "n": 7, "size": [0.034, 0.044] }, "seed": 341 },
+    "olive": { "label": "Olive (silver blades + olives)", "shape": "lance", "n": 44, "len": [0.14, 0.19], "width": 0.22, "palette": [[128, 148, 108], [150, 166, 128], [110, 132, 96]], "berries": { "colors": [[70, 80, 44], [56, 44, 58]], "n": 9, "bunch": 2, "size": [0.016, 0.02] }, "seed": 361 },
+    "blossom": { "label": "Blossom (pink)", "shape": "oval", "n": 12, "len": [0.13, 0.17], "width": 0.55, "body": true, "bodyK": 0.42, "palette": [[70, 110, 56], [86, 124, 62]], "flowers": { "colors": [[244, 176, 204], [250, 214, 230], [232, 138, 176], [252, 238, 244]], "n": 44, "from": 0.1, "size": [0.03, 0.042] }, "seed": 701 },
+    "blossom_white": { "label": "Blossom (white, apple)", "shape": "oval", "n": 14, "len": [0.13, 0.17], "width": 0.55, "bodyK": 0.42, "palette": [[76, 120, 56], [90, 132, 62]], "flowers": { "colors": [[252, 246, 244], [248, 226, 230], [240, 214, 222], [255, 252, 250]], "n": 40, "from": 0.1, "size": [0.03, 0.04], "centre": [226, 206, 110] }, "seed": 721 },
+    "autumn": { "label": "Autumn (mixed)", "shape": "oval", "n": 32, "len": [0.15, 0.21], "width": 0.56, "seed": 501, "palette": [[196, 62, 38], [228, 132, 44]], "looks": [
+      { "palette": [[188, 58, 36], [206, 84, 40], [168, 44, 38], [222, 120, 46]] },
+      { "palette": [[222, 116, 40], [236, 146, 52], [204, 92, 38], [196, 64, 36]] },
+      { "palette": [[226, 168, 58], [238, 190, 76], [214, 140, 48], [172, 150, 60]] },
+      { "palette": [[196, 62, 38], [228, 132, 44], [232, 178, 66], [150, 130, 58]] }] },
+    "autumn_gold": { "label": "Autumn gold (birch, aspen, poplar)", "shape": "birch", "n": 40, "len": [0.11, 0.15], "width": 0.62, "palette": [[228, 184, 60], [240, 202, 84], [214, 162, 48], [200, 178, 72]], "seed": 521 },
+    "autumn_brown": { "label": "Autumn copper (oak, beech)", "shape": "oak", "n": 28, "len": [0.17, 0.23], "width": 0.62, "palette": [[170, 98, 44], [150, 84, 40], [188, 122, 52], [132, 92, 50]], "seed": 541 },
+    "autumn_red": { "label": "Autumn red (maple)", "shape": "maple", "n": 22, "len": [0.19, 0.25], "width": 0.6, "palette": [[200, 48, 36], [218, 72, 40], [178, 36, 40], [232, 112, 44]], "seed": 561 },
+    "needle": { "label": "Needles (generic bough)", "painter": "needle", "palette": [[50, 102, 70], [58, 111, 77], [66, 120, 84]], "bodyColor": [38, 76, 54], "seed": 301 },
+    "pine": { "label": "Pine (long needles)", "painter": "needle", "needle": 1.35, "droop": 0.12, "palette": [[64, 116, 66], [74, 128, 72], [56, 106, 60]], "bodyColor": [40, 78, 48], "seed": 381 },
+    "spruce": { "label": "Spruce (short, blue-green)", "painter": "needle", "needle": 0.72, "droop": 0.32, "thick": 1.1, "palette": [[44, 90, 84], [54, 102, 96], [64, 112, 102]], "bodyColor": [28, 60, 58], "seed": 401 },
+    "fir": { "label": "Fir (flat sprays, silver under)", "painter": "needle", "needle": 0.82, "droop": 0.12, "spread": 1.2, "topLight": 1.0, "underLight": 1.22, "palette": [[38, 90, 58], [46, 100, 64], [34, 82, 54]], "bodyColor": [26, 60, 42], "seed": 421 },
+    "cedar": { "label": "Cedar (scale fans)", "painter": "needle", "style": "scale", "droop": 0.1, "palette": [[80, 120, 96], [92, 132, 104], [70, 110, 88]], "bodyColor": [44, 74, 60], "seed": 441 },
+    "juniper": { "label": "Juniper / cypress (scales + berries)", "painter": "needle", "style": "scale", "droop": 0.18, "palette": [[68, 106, 90], [80, 118, 98], [60, 96, 82]], "bodyColor": [38, 66, 56], "berries": { "colors": [[92, 112, 164], [112, 132, 182]], "n": 10 }, "seed": 461 },
+    "spire": { "label": "Conifer tip (one look per needle colour)", "painter": "spire", "palette": [[50, 102, 70]], "seed": 481, "looks": [
+      { "palette": [[50, 102, 70], [58, 111, 77]], "bodyColor": [38, 76, 54] },
+      { "palette": [[44, 90, 84], [54, 102, 96]], "bodyColor": [28, 60, 58] },
+      { "palette": [[38, 90, 58], [46, 100, 64]], "bodyColor": [26, 60, 42] },
+      { "palette": [[80, 120, 96], [70, 110, 88]], "bodyColor": [44, 74, 60] }] },
+    "rose": { "label": "Rose bush (red / pink roses)", "shape": "oval", "n": 30, "len": [0.12, 0.16], "width": 0.55, "sideVeins": 3, "palette": [[52, 96, 46], [62, 108, 50], [46, 86, 40]], "flowers": { "form": "rose", "colors": [[214, 44, 66], [232, 96, 124], [196, 28, 48], [240, 150, 170]], "n": 9, "from": 0.3, "size": [0.04, 0.05] }, "seed": 601 },
+    "lilac": { "label": "Lilac (purple cones)", "shape": "heart", "n": 24, "len": [0.15, 0.2], "width": 0.75, "palette": [[70, 118, 52], [82, 128, 58]], "flowers": { "form": "spike", "colors": [[172, 132, 212], [152, 112, 198], [198, 162, 228]], "n": 6, "from": 0.35, "size": [0.026, 0.032] }, "seed": 621 },
+    "hydrangea": { "label": "Hydrangea (blue / pink balls)", "shape": "oval", "n": 24, "len": [0.16, 0.22], "width": 0.6, "sideVeins": 4, "palette": [[70, 120, 54], [82, 132, 60]], "flowers": { "form": "ball", "colors": [[112, 142, 222], [150, 122, 212], [122, 172, 232], [214, 140, 190]], "n": 5, "from": 0.3, "size": [0.036, 0.046] }, "seed": 641 },
+    "gorse": { "label": "Gorse / broom (yellow)", "shape": "lance", "n": 52, "len": [0.09, 0.13], "width": 0.2, "palette": [[60, 96, 44], [70, 106, 48], [54, 86, 40]], "flowers": { "form": "pea", "colors": [[252, 212, 40], [242, 190, 30], [255, 226, 80]], "n": 16, "from": 0.2, "size": [0.02, 0.026] }, "seed": 661 },
+    "elder": { "label": "Elderflower (cream plates)", "shape": "oval", "n": 26, "len": [0.15, 0.2], "width": 0.48, "sideVeins": 4, "palette": [[78, 126, 56], [90, 138, 62]], "flowers": { "form": "umbel", "colors": [[250, 246, 224], [238, 234, 208]], "n": 5, "from": 0.35, "size": [0.03, 0.035] }, "seed": 681 },
+    "holly": { "label": "Holly (spiky + red berries)", "shape": "holly", "n": 28, "len": [0.15, 0.2], "width": 0.6, "sheen": 0.25, "palette": [[30, 78, 40], [40, 90, 46], [26, 66, 36]], "berries": { "colors": [[206, 28, 34], [226, 44, 40]], "n": 6, "bunch": 3, "size": [0.02, 0.026] }, "seed": 741 },
+    "boxwood": { "label": "Boxwood (tiny, dense)", "shape": "tiny", "n": 80, "len": [0.06, 0.09], "width": 0.6, "palette": [[64, 110, 44], [78, 122, 50], [56, 98, 40]], "seed": 761 },
+    "heather": { "label": "Heather (purple bells)", "shape": "lance", "n": 60, "len": [0.05, 0.08], "width": 0.3, "palette": [[82, 108, 60], [96, 118, 66]], "flowers": { "form": "bell", "colors": [[192, 112, 182], [170, 90, 170], [212, 142, 202]], "n": 14, "from": 0.2, "size": [0.016, 0.02] }, "seed": 781 },
+    "rhododendron": { "label": "Rhododendron (magenta trusses)", "shape": "lance", "n": 22, "len": [0.18, 0.24], "width": 0.32, "sheen": 0.2, "palette": [[44, 90, 46], [54, 102, 52]], "flowers": { "form": "trumpet", "colors": [[216, 62, 152], [200, 82, 172], [232, 112, 182], [176, 92, 200]], "n": 4, "from": 0.4, "size": [0.045, 0.05] }, "seed": 801 },
+    "acacia": { "label": "Acacia (feather leaves)", "shape": "feather", "n": 20, "len": [0.12, 0.16], "palette": [[118, 140, 66], [128, 150, 72], [104, 126, 58]], "seed": 821 },
+    "bamboo": { "label": "Bamboo (long blades)", "shape": "lance", "n": 30, "len": [0.2, 0.27], "width": 0.17, "droop": 0.8, "palette": [[108, 160, 58], [124, 172, 66], [96, 148, 54]], "seed": 841 },
+    "dry": { "label": "Dry scrub (olive-brown)", "shape": "oval", "n": 32, "len": [0.13, 0.18], "width": 0.5, "palette": [[136, 140, 70], [150, 146, 76], [120, 120, 62], [158, 136, 80]], "seed": 861 },
+    "berry": { "label": "Berry bush (red + blue berries)", "shape": "oval", "n": 30, "len": [0.13, 0.18], "width": 0.55, "palette": [[66, 112, 50], [78, 124, 56]], "berries": { "colors": [[186, 30, 52], [62, 52, 124], [150, 20, 40]], "n": 8, "bunch": 3, "size": [0.02, 0.026] }, "seed": 881 },
+    "fruit": { "label": "Fruit you see in 3D (apple, green apple, pear, orange)", "painter": "fruit", "looks": [
+      { "color": [204, 36, 32], "form": "round" }, { "color": [150, 196, 70], "form": "round" }, { "color": [208, 192, 80], "form": "pear" }, { "color": [242, 138, 28], "form": "round" }] },
+    "fruit2": { "label": "Fruit you see in 3D (lemon, cherry, plum, peach)", "painter": "fruit", "looks": [
+      { "color": [244, 222, 62], "form": "long" }, { "color": [178, 20, 38], "form": "round" }, { "color": [104, 44, 116], "form": "long" }, { "color": [246, 156, 102], "form": "round" }] }
+  },
+  "cards": {
+    "frond": { "label": "Fronds (palm, tree fern, fan palm, dead frond)", "painter": "frond", "palette": [[86, 140, 56]], "seed": 401, "looks": [
+      { "painter": "frond", "pairs": 22, "leafletW": 0.16, "palette": [[86, 140, 56], [98, 152, 60], [76, 128, 50]] },
+      { "painter": "frond", "pairs": 30, "leafletW": 0.2, "taper": "triangle", "sweep": 1.15, "palette": [[92, 156, 62], [106, 168, 70], [80, 140, 54]] },
+      { "painter": "fan", "blades": 26, "palette": [[94, 138, 70], [106, 150, 76], [84, 126, 62]] },
+      { "painter": "frond", "pairs": 20, "leafletW": 0.14, "sweep": 0.6, "palette": [[150, 118, 70], [132, 100, 60], [168, 136, 84]] }] },
+    "strand": { "label": "Willow curtain", "painter": "strand", "palette": [[116, 156, 78], [130, 166, 90], [104, 144, 70]], "seed": 431, "looks": [{}, {}, { "palette": [[200, 176, 70], [214, 190, 88], [186, 160, 62]] }, { "palette": [[150, 150, 96], [140, 136, 90]] }] },
+    "single": { "label": "Single leaves (falling leaves, leaf piles)", "painter": "single", "looks": [
+      { "color": [96, 146, 60], "shape": "oak" }, { "color": [232, 186, 60], "shape": "birch" }, { "color": [226, 120, 40], "shape": "maple" }, { "color": [196, 52, 38], "shape": "maple" },
+      { "color": [156, 98, 52], "shape": "oak" }, { "color": [206, 146, 60], "shape": "beech" }, { "color": [246, 190, 210], "shape": "round", "width": 0.9 }, { "color": [130, 120, 70], "shape": "oval" }] },
+    "spot": { "label": "Glow and petal spots (accents)", "painter": "spot", "looks": [
+      { "color": [255, 224, 150] }, { "color": [190, 255, 200] }, { "color": [244, 176, 204], "form": "petal" }, { "color": [255, 250, 240], "form": "petal" }] }
+  }
+}

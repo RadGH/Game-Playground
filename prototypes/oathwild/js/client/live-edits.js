@@ -7,6 +7,7 @@
 //   installLiveEdits(app)               (main.js)
 //   makeWorldView(app) / dropWorldView(app, wv)   build / throw away the drawn world (play.js and the editor use these)
 import { createWorldView } from './render/world.js';
+import { FOLIAGE } from './ui/win-settings.js';
 import { createDungeonView } from './render/dungeon-draw.js';
 import { understory } from '../world/scatter.js';
 import { createGround } from '../game/ground.js';
@@ -16,7 +17,7 @@ import { worldScene, rebuildWorld, swapInto, refill } from '../world/live.js';
 export function makeWorldView(app, { quality = app.settings.quality } = {}) {
   const scene = app.view.scene, before = new Set(scene.children);
   // a dungeon place (js/world/dungeon/place.js) is drawn from its plan: no land, sky, grass, trees or water
-  const wv = app.W.dungeon ? createDungeonView(app.view, { W: app.W, quality }) : createWorldView(app.view, { T: app.W.terrain, placements: app.W.data.placements, art: app.art, scattered: app.scattered, book: app.W.book, town: app.W.town, quality });
+  const wv = app.W.dungeon ? createDungeonView(app.view, { W: app.W, quality }) : createWorldView(app.view, { T: app.W.terrain, placements: app.W.data.placements, art: app.art, scattered: app.scattered, book: app.W.book, town: app.W.town, quality, foliage: FOLIAGE[app.settings.foliage] ?? 1 });
   wv.owned = scene.children.filter(o => !before.has(o));
   return wv;
 }
@@ -35,7 +36,7 @@ export async function rebuildAppWorld(app, { map = null, edits }) {
   const fresh = await rebuildWorld(app.W.pristine, { map, edits, regions: app.rules.data.regions });
   const sc = worldScene(fresh);
   sc.trees.push(...(fresh.town?.trees || []));
-  sc.understory = understory(fresh.terrain, fresh.data.placements, sc.trees);
+  sc.understory = [...understory(fresh.terrain, fresh.data.placements, sc.trees), ...(fresh.town?.shrubs || [])];   // + the towns' yard bushes (Tree Kit round 3)
   const g = createGround(fresh.terrain, fresh.data.placements, sc, fresh.town);
   swapInto(app.W, fresh); refill(app.scattered, sc); refill(app.ground, g);
   return sc.report;

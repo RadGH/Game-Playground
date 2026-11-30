@@ -45,6 +45,8 @@ import { casterAttack, casterAfterHit, steerBolt } from './caster-attack.js';
 import { heroHitsMonster, monsterHitsHero } from './level-gap.js';
 import { kiteMoveMult, actSlowSteps } from './kite.js';
 import { specialsFor, specialInRange, snapSeconds, makeTelegraph, inTelegraph, packTelegraph } from './telegraphs.js';
+import { createStamina, dodgeCost, canSpend, spend, refill } from './stamina.js';
+import * as Foes from './foes.js';
 
 const CF = rules => rules.data.combat;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -77,6 +79,7 @@ export function addPlayer(world, char, { at = [0, 0], shrine = null } = {}) {
   };
   world.units.set(id, u);
   refreshPlayer(world, id, { full: true });
+  fillPotion(world, u);                                     // D9: a full healing draught (combat.json potion)
   return u;
 }
 export function removePlayer(world, id) {
@@ -102,6 +105,9 @@ export function refreshPlayer(world, id, { full = false } = {}) {
   u.mp = Math.round(s.maxMp * mpShare);
   if (full) u.stamina = s.maxStamina;
   u.stamina = Math.min(u.stamina, s.maxStamina);
+  // D9: the bar's state (js/rules/stamina.js — value, refill pause in steps, winded) shared with the browser's prediction
+  if (!u.sta || full) u.sta = createStamina(u.stamina);
+  u.sta.v = u.stamina;
   // Farhold's strike reads affix powers off this: the same view of the gear the sheet used (no broken pieces, no
   // Oathwild-only rows), and its effect list rebuilt (it is cached per body; a gear change used to leave it stale)
   u.equipment = farholdGear(world.rules, u.char);
@@ -146,7 +152,7 @@ export function monsterShot(m) {
   return { cast, vis: cast ? `w:${el === 'physical' ? 'arcane' : el}:bolt` : null };
 }
 
-export function spawnMonster(world, monsterId, level, at, { rank = 'normal', camp = null, home = null, side = 'monsters', owner = null, power = 1, lifetime = null } = {}) {
+export function spawnMonster(world, monsterId, level, at, { rank = 'normal', camp = null, home = null, side = 'monsters', owner = null, power = 1, lifetime = null, region = null, affixes = null } = {}) {
   const rules = world.rules;
   const def = monsterDef(rules, monsterId, { companion: side !== 'monsters' });
   if (!def) return null;
@@ -173,6 +179,7 @@ export function spawnMonster(world, monsterId, level, at, { rank = 'normal', cam
   u.temper = def.temper || 'hostile';
   if (def.windup != null) u.windupSeconds = def.windup;     // its own tell (data/monsters.json `windup`), else combat.json
   if (side === 'monsters') { const sp = specialsFor(rules, monsterId); if (sp.length) u.specials = sp; }   // D5: its marked blows (data/specials.json)
+  if (side === 'monsters') Foes.prepareFoe(world, u, { region, rank, affixes });   // D9: its traits, and an elite's affixes (data/foes.json)
   if (u.temper !== 'hostile') u.aggroRange = 0;
   u.fleeRange = def.fleeRange ?? CF(rules).monsters.fleeDefault ?? 10;
   u.wander = side === 'monsters' ? (def.wander ?? (camp ? CF(rules).monsters.wanderCamp ?? 3 : CF(rules).monsters.wanderDefault ?? 9)) : 0;
@@ -210,7 +217,7 @@ export function step(world, dt, inputs = {}) {
 }
 
 function inCombat(world, u) {
-  return world.t - (u.lastFight || -999) < CF(world.rules).combatState.seconds;
+  return world.t - (u.lastFight ?? -999) < CF(world.rules).combatState.seconds;   // (?? : a fight at t = 0 counts)
 }
 
 function stepAuras(world, u, dt) {
@@ -246,9 +253,14 @@ function stepPlayer(world, u, input, dt) {
   // regeneration
   const out = !inCombat(world, u);
   const regenK = out ? C.regen.outOfCombat : 0;
-  u.hp = Math.min(u.maxHp, u.hp + (s.hpRegen + u.maxHp * regenK) * dt);
+  // D9 (owner 2026-11-29: 'more penalties'): no health back in a fight (regen.inCombatHealth x the sheet's own; mana still)
+  const hpK = out ? 1 : (C.regen.inCombatHealth ?? 1);
+  u.hp = Math.min(u.maxHp, u.hp + (s.hpRegen * hpK + u.maxHp * regenK) * dt);
   u.mp = Math.min(u.maxMp, u.mp + (s.mpRegen + u.maxMp * regenK) * dt);
-  if (world.t >= u.staminaAt) u.stamina = Math.min(u.maxStamina, u.stamina + s.staminaRegen * dt);
+  // D9: stamina refills step by step (js/rules/stamina.js, the same steps the browser predicts): paused after a spend, winded at empty
+  u.sta.v = Math.min(u.stamina, u.maxStamina);                // (u.stamina stays the number others set and read)
+  u.stamina = refill(u.sta, s.staminaRegen, u.maxStamina, dt).v;
+  stepPotion(world, u, input, out, dt);
 
   const ctl = control(u);
   if (input.aim?.dir) u.facing = Math.atan2(input.aim.dir[0], input.aim.dir[2]);
@@ -274,12 +286,12 @@ function stepPlayer(world, u, input, dt) {
   // crosshair when standing still; untouchable for most of it; a short wait (dodgeCooldown) before the next.
   // js/client/play/predict.js runs exactly the same steps, so the drawn hero never snaps back
   if (u.dodgeWait > 0) u.dodgeWait--;
-  if (input.dodge && ctl.move && !dashing && !u.swimming && !(u.dodgeWait > 0) && u.stamina >= C.stamina.dodge) {
+  if (input.dodge && ctl.move && !dashing && !u.swimming && !(u.dodgeWait > 0) && canSpend(u.sta, dodgeCost(C.stamina, u.maxStamina))) {
     const d = input.move && (input.move.x || input.move.z) ? norm2(input.move.x, input.move.z) : { x: Math.sin(u.facing), z: Math.cos(u.facing) };
     u.dash = { x: d.x, z: d.z, steps: dashSteps(C, dt) };
     u.dodgeWait = dodgeWaitSteps(C, dt);
     u.safeUntil = Math.max(u.safeUntil || 0, world.t + C.stamina.dodgeSafeSeconds);
-    spendStamina(world, u, C.stamina.dodge);
+    spendStamina(world, u, dodgeCost(C.stamina, u.maxStamina));    // D9: a third of the bar (3 rolls, then a refill)
     if (u.channel) endChannel(world, u);
     emit(world, { t: 'dodge', who: u.id, dir: [round2(d.x), round2(d.z)], seconds: C.stamina.dodgeSeconds });
   }
@@ -341,8 +353,50 @@ function auraTotalsOf(u) {
 }
 
 function spendStamina(world, u, n) {
-  u.stamina = Math.max(0, u.stamina - n);
-  u.staminaAt = world.t + CF(world.rules).stamina.regenDelay;
+  u.stamina = spend(u.sta, CF(world.rules).stamina, n, world.dt || 0.05).v;   // js/rules/stamina.js (winded at empty)
+}
+
+/**
+ * D9 the healing draught (data/combat.json `potion`; owner call: "potions get a cooldown, shown on the potion button"):
+ * `charges` sips, each heals `heal` of maximum health, then `cooldown` s before the next. Out of combat a sip comes back
+ * every `refillSeconds`. A champion (a hero on the monsters' side) carries none. Emits { t:'potion', who, amount, left, ready }.
+ */
+export function potionRefusal(world, u) {
+  const P = CF(world.rules).potion;
+  if (!P || !u.potion) return 'You carry no draught.';
+  if (!u.alive || u.downed) return 'You cannot drink now.';
+  if (u.potion.left <= 0) return `Your ${P.name} is empty — it fills again out of a fight.`;
+  if (world.t < u.potion.readyAt) return `${P.name} is not ready (${Math.ceil(u.potion.readyAt - world.t)}s).`;
+  if (u.hp >= u.maxHp) return 'You are not hurt.';
+  return null;
+}
+export function drinkPotion(world, u) {
+  const P = CF(world.rules).potion;
+  const why = potionRefusal(world, u);
+  if (why) { emit(world, { t: 'refused', who: u.id, why, potion: true }); return false; }
+  const before = u.hp;
+  u.hp = Math.min(u.maxHp, u.hp + u.maxHp * (P.heal ?? 0.35));
+  u.potion.left--;
+  u.potion.readyAt = world.t + (P.cooldown ?? 20);
+  u.potion.refillAt = world.t + (P.refillSeconds ?? 25);
+  emit(world, { t: 'potion', who: u.id, amount: Math.round(u.hp - before), left: u.potion.left, ready: round2(P.cooldown ?? 20) });
+  emit(world, { t: 'heal', from: u.id, to: u.id, amount: Math.round(u.hp - before), potion: true });
+  return true;
+}
+/** A full draught (joining, respawning, an arena breather). */
+export function fillPotion(world, u) {
+  const P = CF(world.rules).potion;
+  if (!P || u.side !== 'heroes') { u.potion = null; return; }
+  u.potion = { left: P.charges ?? 3, max: P.charges ?? 3, readyAt: u.potion?.readyAt ?? 0, refillAt: 0 };
+}
+function stepPotion(world, u, input, out) {
+  if (!u.potion) return;
+  const P = CF(world.rules).potion;
+  if (out && u.potion.left < u.potion.max && world.t >= u.potion.refillAt) {
+    if (u.potion.refillAt > 0) u.potion.left++;
+    u.potion.refillAt = world.t + (P.refillSeconds ?? 25);
+  } else if (!out) u.potion.refillAt = Math.max(u.potion.refillAt, world.t + (P.refillSeconds ?? 25));
+  if (input.potion) drinkPotion(world, u);
 }
 
 function toggleMount(world, u) {
@@ -378,7 +432,7 @@ function basicAttack(world, u, input) {
   const haste = 1 + (s.hastePct || 0) / 100 + auraTotalsOf(u).haste;
   u.actSlow = actSlowSteps(C, world.dt || 0.05);            // D2: every attack slows you for a moment
   let power = 1;
-  if (input.power && u.stamina >= C.stamina.powerAttack) { power = C.stamina.powerMult; spendStamina(world, u, C.stamina.powerAttack); }
+  if (input.power && canSpend(u.sta, C.stamina.powerAttack)) { power = C.stamina.powerMult; spendStamina(world, u, C.stamina.powerAttack); }
   if (u.form?.basic) {
     const b = u.form.basic;
     u.swingAt = world.t + C.formSwing.every / haste;
@@ -708,6 +762,8 @@ export function blockRoll(world, t, from, element) {
 /** The world sim's shapes, lent to a magic weapon's attack (js/rules/caster-attack.js). */
 const CASTER_OPS = { fireBolt, coneHit, lineHit, aroundHit, schedule, emit: (w, e) => emit(w, e), hit: (...a) => hit(...a), foesNear };
 /** …and to worn gear's on-hit / on-kill / per-step effects (js/rules/item-powers.js). */
+/** …and to the enemy-depth rules (js/rules/foes.js: elites, spacing, interrupts, shields). */
+const FOE_OPS = { emit: (w, e) => emit(w, e), hit: (...a) => hit(...a), cancelWindup: (...a) => cancelWindup(...a), targetsOf: (...a) => targetsOf(...a), bodyR: t => bodyR(t), moveToward: (...a) => moveToward(...a), newId: (w, p) => newId(w, p) };
 const GEAR_OPS = { emit: (w, e) => emit(w, e), die: (...a) => die(...a), foesNear, knockUnit: (...a) => knockUnit(...a), cancelWindup: (...a) => cancelWindup(...a), placeZone: (...a) => placeZone(...a), addThreat, inCombat, cast: (...a) => castSpell(...a) };
 
 // ---------------------------------------------------------------- throws, leaps and charges
@@ -836,9 +892,11 @@ export function hit(world, u, t, row, ctx = {}) {
     if (hasPerk(rules, u.char, 'opening_cut')) mult *= 1.5;
   }
   let res, pre = null;
+  // D9: a shield bearer blocks a physical blow from its front (js/rules/foes.js shieldTakes; data/foes.json shield)
+  const shieldK = t.kind === 'monster' && t.traits ? Foes.shieldTakes(rules, t, u, row.element || u.ranged?.element || 'physical') : 1;
   if (u.kind === 'player') {
     pre = Gear.beforeStrike(world, u, t, row, ctx);        // worn gear: armour ignored, after-skill spell power, an echo's share
-    mult *= pre.mult;
+    mult *= pre.mult * shieldK;
     const saved = u.derived.damage, savedCrit = u.derived.critChance;
     u.derived.damage = ctx.powerRange || u.sheet.melee;
     u.derived.critChance = savedCrit + (row.critBonus || 0);
@@ -852,7 +910,7 @@ export function hit(world, u, t, row, ctx = {}) {
     // a monster or a pet. rpg.strike multiplies the attacker's buffs and the target's debuffs itself
     // only when a pet hits a monster; every other pairing gets them here, once (lessons rule 33)
     const farholdApplies = !!(u.owner && !t.equipment);
-    let k = (farholdApplies ? 1 : outgoingFrom(u) * incomingFrom(t)) * mult * monsterHitsHero(rules, u, t);
+    let k = (farholdApplies ? 1 : outgoingFrom(u) * incomingFrom(t)) * mult * monsterHitsHero(rules, u, t) * shieldK;
     const element = row.element || u.ranged?.element || 'physical';
     // a shield blocks by itself: a physical blow from the front, at the shield's chance (blockRoll below)
     const blockK = t.kind === 'player' ? blockRoll(world, t, u, element) : 0;
@@ -866,10 +924,14 @@ export function hit(world, u, t, row, ctx = {}) {
     }
   }
   if (!res || res.dodged) { emit(world, { t: 'miss', who: u.id, to: t.id, dodged: true }); return res; }
+  if (shieldK < 1 && !row.noDamage) res.blocked = Math.max(1, Math.round(res.amount / Math.max(0.01, shieldK) * (1 - shieldK)) + (res.blocked || 0));
   u.lastFight = t.lastFight = world.t;
   if (t.kind === 'player') dismount(world, t);
   if (u.kind === 'player') dismount(world, u);
-  emit(world, { t: 'hit', from: u.id, to: t.id, amount: res.amount, crit: !!res.crit, element: res.element, spell: ctx.spell || null, blocked: res.blocked || 0, absorbed: res.absorbed || 0, ...(ctx.vis ? { vis: ctx.vis } : {}) });
+  emit(world, { t: 'hit', from: u.id, to: t.id, amount: res.amount, crit: !!res.crit, element: res.element, spell: ctx.spell || null, blocked: res.blocked || 0, absorbed: res.absorbed || 0, ...(shieldK < 1 ? { shield: 1 } : {}), ...(ctx.vis ? { vis: ctx.vis } : {}) });
+  // D9: a blow on a caster winding up stops its spell; an elite's ward waits for the blows to stop; a vampiric elite drinks
+  if (t.kind === 'monster') { if (t.wardMax) t.wardHitAt = world.t; if (t.windup && u.side !== t.side) Foes.interruptOnHit(world, t, u, FOE_OPS); }
+  if (u.affixes && u.kind === 'monster') Foes.afterFoeHit(world, u, t, res, FOE_OPS);
   if (opening) skillEvent(world, u, gainSkill(rules, u.char, 'sneak', 'sneakAttack'), 'sneak');
   // threat and credit
   if (t.threat !== undefined && (u.kind === 'player' || u.kind === 'pet')) {
@@ -971,7 +1033,7 @@ function stepZones(world) {
   const rules = world.rules;
   const keep = [];
   for (const z of world.zones) {
-    const u = world.units.get(z.owner);
+    const u = world.units.get(z.owner) || z.ghost;          // (z.ghost: a dead elite's last burst, js/rules/foes.js onFoeDeath)
     if (!u || world.t > z.until) { emit(world, { t: 'zoneEnd', id: z.id, at: [round2(z.x), round2(z.z)] }); continue; }   // (its place: the server sends it to whoever is near)
     if (z.follow) { z.x = u.x; z.z = u.z; }
     if (world.t >= z.next) {
@@ -1072,6 +1134,7 @@ export function die(world, t, killer) {
   world.units.delete(t.id);
   emit(world, { t: 'death', who: t.id, by: killer?.id || null, def: t.defId, at: [t.x, t.z] });
   if (t.kind !== 'monster') return;
+  if (t.affixes) Foes.onFoeDeath(world, t, FOE_OPS);     // D9: a fire-enchanted elite bursts where it fell
   if (killer) Gear.onKill(world, killer, t, GEAR_OPS);     // worn gear: health on a kill, kill rush, bursts, spread poison, cooldowns
   // XP for every player who helped and is still near
   const C = CF(rules);
@@ -1108,6 +1171,7 @@ export function respawnPlayer(world, id, at = null) {
   u.x = p[0]; u.z = p[1];
   u.downed = null; u.alive = true; u.statuses = {}; u.barrier = 0;
   refreshPlayer(world, id, { full: true });
+  fillPotion(world, u);
   emit(world, { t: 'respawned', who: id, gold, wear, at: p });
   return { gold, wear };
 }
@@ -1175,9 +1239,15 @@ function stepMonster(world, m, dt) {
     return;
   }
   // winding up a blow: it stands, turns (slowly) toward its target and strikes when the tell is over
+  // D9: an elite's burning ring / ward / blink and a ranged foe backing off (js/rules/foes.js; true = the step is used)
+  if ((m.affixes || m.traits) && Foes.stepFoe(world, m, target, dist(m, target), dt, FOE_OPS, ctl)) return;
   if (m.windup) { stepWindup(world, m, ctl, dt); return; }
   const d = dist(m, target);
-  m.facing = Math.atan2(target.x - m.x, target.z - m.z);
+  // D9: a shield bearer turns toward you only so fast (step round it), and starts a blow only when it faces you
+  const turnK = Foes.turnLimit(rules, m), want = Math.atan2(target.x - m.x, target.z - m.z);
+  let facingOff = 0;
+  if (turnK == null) m.facing = want;
+  else { let diff = want - m.facing; while (diff > Math.PI) diff -= 2 * Math.PI; while (diff < -Math.PI) diff += 2 * Math.PI; m.facing += clamp(diff, -turnK * dt, turnK * dt); facingOff = Math.abs(diff) - Math.min(Math.abs(diff), turnK * dt); }
   if (ctl.fleeing) { moveToward(m, { x: m.x * 2 - target.x, z: m.z * 2 - target.z }, runSpeedOf(world, m) * dt); return; }
   // D5: its special, when ready and the target is in its range (a charge or a shot from further off than a blow)
   if (m.specials && ctl.act && world.t >= m.swingAt && world.t >= m.specialAt) {
@@ -1193,7 +1263,7 @@ function stepMonster(world, m, dt) {
     if (ctl.move) moveToward(m, target, runSpeedOf(world, m) * (1 - slowOf(m)) * dt, world);
     return;
   }
-  if (!ctl.act || world.t < m.swingAt) return;
+  if (!ctl.act || world.t < m.swingAt || facingOff > 0.6) return;
   startWindup(world, m, target);
 }
 
@@ -1207,11 +1277,13 @@ export function windupOf(rules, m) {
 function startWindup(world, m, target) {
   const C = CF(world.rules).monsters, SP = C.special;
   // a PLAIN blow (D5, owner 2026-11-29): a short lean-back, no mark on the ground; only a special (startSpecial) is marked
-  const secs = snapSeconds(SP?.plainWindup ?? 0.3, world.dt || 0.05);
-  m.windup = { target: target.id, until: world.t + secs, started: world.t, special: false };
-  m.facing = Math.atan2(target.x - m.x, target.z - m.z);
+  // D9: a caster's bolt takes longer to cast, so a hit can interrupt it (js/rules/foes.js castWindupOf)
+  const cast = Foes.castWindupOf(world.rules, m);
+  const secs = snapSeconds(cast ?? SP?.plainWindup ?? 0.3, world.dt || 0.05);
+  m.windup = { target: target.id, until: world.t + secs, started: world.t, special: false, ...(cast ? { cast: true } : {}) };
+  if (Foes.turnLimit(world.rules, m) == null) m.facing = Math.atan2(target.x - m.x, target.z - m.z);   // (a shield bearer keeps its slow turn)
   const reach = m.ranged ? m.ranged.range : (m.reach || 2.2) + (C.windupReachSlack ?? 0.6);
-  emit(world, { t: 'windup', who: m.id, to: target.id, seconds: round2(secs), ranged: !!m.ranged, special: false, reach: round2(reach), arc: round2((C.windupArcDegrees ?? 110) * Math.PI / 180), facing: round2(m.facing) });
+  emit(world, { t: 'windup', who: m.id, to: target.id, seconds: round2(secs), ranged: !!m.ranged, special: false, ...(cast ? { cast: true } : {}), reach: round2(reach), arc: round2((C.windupArcDegrees ?? 110) * Math.PI / 180), facing: round2(m.facing) });
 }
 
 /**
@@ -1438,16 +1510,20 @@ export function spawnCamp(world, campId) {
     ];
     notice = notice ?? G.notice;
   }
+  let eliteTried = false;
   for (const sp of spawns) for (let n = 0; n < sp.count; n++, i++) {
     const [l0, l1] = sp.levels || [lo, hi];
     const level = sp.rank === 'boss' ? l1 : l0 + Math.floor(world.rng() * (l1 - l0 + 1));
+    // D9: the camp's first fighter may come out as an elite (data/foes.json elites.byRegion; the dice only where they live)
+    let rank = sp.rank || 'normal';
+    if (rank === 'normal' && !eliteTried) { eliteTried = true; if (Foes.rollElite(world, c.region, level)) rank = world.rules.data.foes?.elites?.rank || 'champion'; }
     const ang = sp.at ? (n / Math.max(1, sp.count)) * Math.PI * 2 : (i / 6) * Math.PI * 2;
     const r = sp.at ? (sp.count > 1 ? 1.8 : 0) : sp.rank === 'boss' ? 0 : 4 + (i % 2) * 2;
     const cx = c.at[0] + (sp.at?.[0] || 0), cz = c.at[1] + (sp.at?.[1] || 0);
     const at = [cx + Math.cos(ang) * r, cz + Math.sin(ang) * r];
-    const u = spawnMonster(world, sp.id, level, at, { rank: sp.rank || 'normal', camp: campId, home: at });
+    const u = spawnMonster(world, sp.id, level, at, { rank, camp: campId, home: at, region: c.region });
     if (u && notice) u.aggroRange = notice;
-    if (u && sp.name) u.name = sp.name;               // a named one (the Catacombs' Bone Warden, the Sexton)
+    if (u && sp.name) { u.name = sp.name; if (u.affixes) { u.baseName = sp.name; u.name = Foes.eliteName(world.rules, u.affixes, sp.name); } }   // a named one (the Catacombs' Bone Warden, the Sexton)
     out.push(u);
   }
   return out.filter(Boolean);

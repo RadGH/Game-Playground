@@ -248,7 +248,8 @@ export function sheetOf(rules, char, { form = null } = {}) {
     maxHp, maxMp, maxStamina,
     hpRegen: r2(base.hpRegen + (d.hpRegen - (fp.hpRegen ?? 0)) + m('hpRegen')),
     mpRegen: r2(base.mpRegen + pp('wis', 'mpRegen') + m('mpRegen') + Math.max(0, (d.mpRegen || 1) - 1)),
-    staminaRegen: r2(base.staminaRegen + m('staminaRegen')),
+    // D9: a full bar in combat.json stamina.refillSeconds at base, whatever its size (gear stamina regen makes it faster)
+    staminaRegen: r2((base.staminaRegen + m('staminaRegen')) / Math.max(1, base.staminaRegen) * (rules.data.combat?.stamina?.refillSeconds > 0 ? maxStamina / rules.data.combat.stamina.refillSeconds : base.staminaRegen)),
     armor, magicResist, dodge, critChance, critDamage,
     // block: only with a shield in the off hand (owner 2026-11-25: a passive chance like WoW, no button); gear and
     // passives add to the shield's own chance. blockBonus = what would add if a shield were held (for the sheet).

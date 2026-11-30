@@ -9,7 +9,7 @@ export { BOT_TALENTS, botTalents, buildCharacter, fillBar, outfit, botInput } fr
 export function runFight(rules, chars, foes, { seed = 7, maxSeconds = 120, spread = 10, basic = false, dodge = false, dodgeSkill = 1 } = {}) {
   const world = createWorld(rules, { seed });
   const players = chars.map((c, i) => addPlayer(world, c, { at: [i * 1.5, 0] }));
-  foes.forEach((f, i) => spawnMonster(world, f.id, f.level, [((i % 3) - 1) * 2, spread + Math.floor(i / 3) * 2], { rank: f.rank || 'normal' }));
+  foes.forEach((f, i) => spawnMonster(world, f.id, f.level, [((i % 3) - 1) * 2, spread + Math.floor(i / 3) * 2], { rank: f.rank || 'normal', ...(f.affixes ? { affixes: f.affixes } : {}) }));   // f.affixes: an elite (D9, js/rules/foes.js)
   const dt = 1 / rules.data.combat.tickHz;
   let damage = 0, taken = 0, dodges = 0, contact = null;   // contact: the first blow either way (the fight, not the walk)
   for (let t = 0; t < maxSeconds; t += dt) {

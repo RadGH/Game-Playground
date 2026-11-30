@@ -32,7 +32,7 @@ export async function bootDungeonPlace({ regions, file, read = readJson, id = nu
     camps[pk.id] = {
       name: pk.name || `${roomName(P, pk.room)}`, at, levels: [pk.monsterLevel, pk.monsterLevel], respawnMinutes: pk.kind === 'boss' ? 45 : 25, chest: null,
       notice: pk.notice || spec.notice || 16,
-      spawns: pk.members.map((mb, i) => ({ id: mb.monster, count: 1, at: [round(mb.at[0] - at[0]), round(mb.at[1] - at[1])], ...(mb.rank || (pk.kind === 'boss' && i === 0) ? { rank: mb.rank || 'boss' } : {}), ...(mb.name ? { name: mb.name } : {}) })),
+      spawns: pk.members.map((mb, i) => ({ id: mb.monster, count: 1, at: [round(mb.at[0] - at[0]), round(mb.at[1] - at[1])], ...(mb.rank || (pk.kind === 'boss' && i === 0) ? { rank: mb.rank || 'boss' } : mb.elite ? { rank: 'champion' } : {}), ...(mb.name ? { name: mb.name } : {}) })),
       ...(pk.patrol ? { patrol: pk.patrol } : {}),
     };
     campRows.push({ id: pk.id, name: camps[pk.id].name, region: rid, at, levels: camps[pk.id].levels, clear: 10 });

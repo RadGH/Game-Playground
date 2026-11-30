@@ -10,6 +10,9 @@
 //   P.rush(kind, dir{x,z}, metres, dt)   a leap or a charge that started with this step's cast: the next steps carry the
 //                                        hero along it exactly as js/rules/combat.js startRush/stepRush do (no snap back)
 //   P.busy()                             true while a dodge roll, leap or charge is moving the hero
+//   P.syncStamina(ack, [v, wait, winded, max, rate])  D9: the server's stamina bar after input `ack` (the snapshot's
+//                                        `stm`); the steps since are replayed with js/rules/stamina.js, so a roll is
+//                                        predicted only when the server will allow it (3 rolls, then a refill)
 //   P.syncAct(ack, sw, sl)               D2 kiting: the server's swing clock (`sw` s until the next swing may start)
 //                                        and slow (`sl` steps left) after input `ack`; the steps since are replayed
 //
@@ -18,12 +21,13 @@
 // the server will let the NEXT swing start (weapon speed, haste, combos), so it keeps the server's swing clock: a held
 // attack starts a predicted swing when that clock runs out, and every snapshot re-bases the clock on the server's.
 import { kiteMoveMult } from '../../rules/kite.js';
+import { createStamina, dodgeCost, canSpend, spend, refill } from '../../rules/stamina.js';
 
 export function createPredictor({ ground, combat }) {
   const swimMult = combat.swimMult ?? 0.6;
   const S = combat.stamina;
   const K = combat.kite || null;
-  const st = { q: 0, x: 0, z: 0, px: 0, pz: 0, ox: 0, oz: 0, hist: [], stamina: 0, dash: null, rush: null, dodgeWait: 0, slow: 0, swingWait: 0, swingEvery: 1 };
+  const st = { q: 0, x: 0, z: 0, px: 0, pz: 0, ox: 0, oz: 0, hist: [], stamina: 0, dash: null, rush: null, dodgeWait: 0, slow: 0, swingWait: 0, swingEvery: 1, sta: null, staMax: 0, staRate: 0 };   // sta: D9 my stamina bar (js/rules/stamina.js)
   const slowSteps = dt => Math.max(0, Math.round((K?.actSlowSeconds ?? 0) / dt));   // = combat.js actSlowSteps
   const dashSteps = dt => Math.max(1, Math.round((S.dodgeSeconds ?? 0.25) / dt));   // = combat.js dashSteps
   const dodgeWaitSteps = dt => dashSteps(dt) + Math.round((S.dodgeCooldown ?? 0) / dt);   // = combat.js dodgeWaitSteps
@@ -45,6 +49,10 @@ export function createPredictor({ ground, combat }) {
       st.q++;
       st.px = st.x; st.pz = st.z;
       let nx = st.x, nz = st.z;
+      // D9: the stamina refill first, as the server's step does (js/rules/stamina.js); a bar not heard of yet starts from
+      // the snapshot's number
+      if (!st.sta && o.maxStamina > 0) { st.sta = createStamina(o.stamina ?? o.maxStamina); st.staMax = o.maxStamina; st.staRate = o.staminaRegen || 0; }
+      if (st.sta) refill(st.sta, st.staRate, st.staMax, dt);
       const slowed = st.slow > 0;                                 // = combat.js stepPlayer: counted before the move
       if (slowed) st.slow--;
       const dashing = (st.dash && st.dash.steps > 0) || !!st.rush;
@@ -59,12 +67,13 @@ export function createPredictor({ ground, combat }) {
       }
       // the dodge roll, step for step as the server runs it (js/rules/combat.js): the way you move, or the crosshair
       if (st.dodgeWait > 0) st.dodgeWait--;
-      if (o.dodge && o.canMove && !dashing && !(st.dodgeWait > 0) && !ground.swimming?.(st.x, st.z) && o.stamina >= S.dodge) {
+      if (o.dodge && o.canMove && !dashing && !(st.dodgeWait > 0) && !ground.swimming?.(st.x, st.z) && (st.sta ? canSpend(st.sta, dodgeCost(S, st.staMax)) : o.stamina >= S.dodge)) {
         const d = dir.x || dir.z ? dir : o.facingDir;
         const l = Math.hypot(d.x, d.z) || 1;
         st.dash = { x: d.x / l, z: d.z / l, steps: dashSteps(dt) };
         st.dodgeWait = dodgeWaitSteps(dt);
         st.dodged = true;
+        if (st.sta) spend(st.sta, S, dodgeCost(S, st.staMax), dt);   // D9: a third of the bar
       } else st.dodged = false;
       if (st.dash && st.dash.steps > 0) {
         const k = S.dodgeMetres / dashSteps(dt);
@@ -80,7 +89,10 @@ export function createPredictor({ ground, combat }) {
       st.swung = false;
       if (atk && st.swingWait <= 1e-9) { st.swingWait = st.swingEvery; st.slow = slowSteps(dt); st.swung = true; }
       if (cast) st.slow = slowSteps(dt);
-      st.hist.push({ q: st.q, x: st.x, z: st.z, sw: st.swingWait, sl: st.slow, atk, cast, dt });
+      // D9: a power attack spends stamina when its swing starts (combat.js basicAttack)
+      const powered = !!(o.power && st.swung && st.sta && canSpend(st.sta, S.powerAttack ?? 20));
+      if (powered) spend(st.sta, S, S.powerAttack ?? 20, dt);
+      st.hist.push({ q: st.q, x: st.x, z: st.z, sw: st.swingWait, sl: st.slow, atk, cast, dt, dodged: !!st.dodged, powered });
       if (st.hist.length > 80) st.hist.splice(0, st.hist.length - 80);
       return { q: st.q, x: st.x, z: st.z };
     },
@@ -100,6 +112,23 @@ export function createPredictor({ ground, combat }) {
         h.sw = w; h.sl = s;
       }
       st.swingWait = w; st.slow = s;
+    },
+    syncStamina(ack, stm) {
+      if (!Array.isArray(stm)) return;
+      const [v, wait, winded, max, rate] = stm;
+      if (max > 0) st.staMax = max;
+      if (rate > 0) st.staRate = rate;
+      if (!st.sta) st.sta = createStamina(v);
+      const i = st.hist.findIndex(h => h.q === ack);
+      const b = { v, wait: wait || 0, winded: !!winded };
+      // replay the steps after `ack` from the server's bar (the order step() uses: refill, then a roll / power spend)
+      if (i >= 0) for (let k = i + 1; k < st.hist.length; k++) {
+        const h = st.hist[k];
+        refill(b, st.staRate, st.staMax, h.dt);
+        if (h.dodged) spend(b, S, dodgeCost(S, st.staMax), h.dt);
+        if (h.powered) spend(b, S, S.powerAttack ?? 20, h.dt);
+      }
+      st.sta.v = b.v; st.sta.wait = b.wait; st.sta.winded = b.winded;
     },
     reconcile(ack, sx, sz, { snap = false } = {}) {
       const i = st.hist.findIndex(h => h.q === ack);

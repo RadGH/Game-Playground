@@ -3,7 +3,7 @@
 // or Run since 2026-11-25: a shield blocks by itself and walking is faster; no Use button since 2026-11-26 — owner: "Why
 // is there a use button because every interaction I've seen has its own popup on screen": the on-screen prompt
 // (hud.js .hud-prompt) is the button — tap to use, hold to bring a fallen friend back — and tapping a thing uses it),
-// and the action bar's own buttons cast (a ground spell then waits for a tap on the ground to place it; touch and drag moves its marker, lifting places it).
+// a round flask (the healing draught, D9) above Attack, and the action bar's own buttons cast (a ground spell then waits for a tap on the ground to place it; touch and drag moves its marker, lifting places it).
 // Stuck fingers are cleared on a fresh pointerdown BEFORE the control takes the new finger (lessons rule 30).
 import { esc } from '../ui/kit.js';
 import { glyph } from '../ui/icons.js';
@@ -17,6 +17,7 @@ export function createTouch(app, input, play) {
     <div class="hud-tbtns">
       <button type="button" class="hud-tb" data-tb="dodge">${glyph('dodge', 22)}<span>Dodge</span></button>
       <button type="button" class="hud-tb big" data-tb="attack">${glyph('sword', 34)}<span>Attack</span></button>
+      <button type="button" class="hud-tb hud-potion" data-tb="potion" data-potion aria-label="Drink a healing draught">${glyph('flask', 24)}<i class="hud-cd"></i><b class="hud-cd-t"></b><small class="hud-potion-n"></small><span class="hud-key"></span></button>
     </div>
     <div class="hud-place" hidden><span></span><button type="button" class="ow-btn ow-small" data-tb="cancel">Cancel</button></div>`;
   document.getElementById('hud').append(root);

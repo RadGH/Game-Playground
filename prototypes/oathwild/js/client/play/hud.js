@@ -12,6 +12,7 @@ import { questLog } from '../../world/quests.js';
 import { esc } from '../ui/kit.js';
 import { tipAttrs, hideTip } from '../ui/tip.js';
 import { targetKind } from '../../rules/spells.js';
+import { foeLines } from '../../rules/foes.js';
 import { waiting, bubble, WAIT_LABEL } from '../ui/alerts.js';
 import { uiIcon, glyph, spellIcon } from '../ui/icons.js';
 import { hintFor } from '../input/bindings.js';
@@ -36,13 +37,14 @@ export function createHud(app, play) {
     <div class="hud-name"><b class="hud-me-name"></b><span class="hud-me-level"></span></div>
     <div class="hud-bar hud-hp"><i class="hud-fill"></i><i class="hud-barrier"></i><span></span></div>
     <div class="hud-bar hud-mp"><i class="hud-fill"></i><span></span></div>
-    <div class="hud-bar hud-st"><i class="hud-fill"></i><span></span></div>
+    <div class="hud-bar hud-st"><i class="hud-fill"></i><span></span><em class="hud-st-notches" aria-hidden="true"></em></div>
     <div class="hud-auras" data-auras="me"></div>
   </div>
   <div class="hud-party"></div>
   <div class="hud-target" hidden>
     <div class="hud-name"><b class="hud-tg-name"></b><span class="hud-tg-level"></span></div>
-    <div class="hud-bar hud-hp"><i class="hud-fill"></i><span></span></div>
+    <div class="hud-bar hud-hp"><i class="hud-fill"></i><i class="hud-barrier"></i><span></span></div>
+    <div class="hud-tg-foe" hidden></div>
     <div class="hud-auras" data-auras="target"></div>
   </div>
   <button type="button" class="hud-menu" data-act="menu" aria-label="Menu">${uiIcon("menu", 26)}</button>
@@ -54,7 +56,7 @@ export function createHud(app, play) {
   <div class="hud-cast" hidden><i></i><span></span></div>
   <div class="hud-bottom">
     <div class="hud-xp"><i></i><span></span></div>
-    <div class="hud-bar-row"><div class="hud-slots"></div></div>
+    <div class="hud-bar-row"><button type="button" class="hud-potion" data-potion aria-label="Drink a healing draught">${glyph('flask', 30)}<i class="hud-cd"></i><b class="hud-cd-t"></b><small class="hud-potion-n"></small><span class="hud-key"></span></button><div class="hud-slots"></div></div>
   </div>
   <div class="hud-wins"></div>
   <div class="hud-log" aria-live="polite"></div>
@@ -71,7 +73,43 @@ export function createHud(app, play) {
     tracker: $('.hud-tracker'), prompt: $('.hud-prompt'), cast: $('.hud-cast'), slots: $('.hud-slots'), xp: $('.hud-xp i'), xpT: $('.hud-xp span'),
     menu: $('.hud-menu'), wins: $('.hud-wins'), log: $('.hud-log'), down: $('.hud-down'), plates: $('.hud-plates'), nums: $('.hud-nums'), cross: $('.hud-cross'),
     net: $('.hud-net'), miniPlace: $('.hud-mini-place'), goal: $('.hud-goal'), goalDist: $('.hud-goal b'),
+    stBar: $('.hud-me .hud-st'), stNotch: $('.hud-st-notches'), tgBarrier: $('.hud-target .hud-barrier'), tgFoe: $('.hud-tg-foe'),
   };
+  // D9 the healing draught: the flask by the action bar (and the phone's, touch.js) — cooldown sweep, seconds, sips left
+  const P = () => app.rules.data.combat.potion || {};
+  function wirePotion(b) {
+    b.style.pointerEvents = 'auto';
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); play.drink?.(); });
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  for (const b of root.querySelectorAll('[data-potion]')) wirePotion(b);
+  let potionKey = '';
+  function drawPotion(S, me) {
+    const list = document.querySelectorAll('#hud [data-potion]');
+    const pt = S.potion, Pd = P();
+    const ready = pt ? Math.max(0, pt.ready - (performance.now() - pt.at) / 1000) : 0;
+    const hint = hintFor(app.bindings, 'potion', app.device);
+    const k = `${list.length}|${pt?.left}|${pt?.max}|${hint}`;
+    for (const b of list) {
+      if (k !== potionKey) {
+        set(b.querySelector('.hud-potion-n'), 'textContent', pt ? `${fmt(pt.left)}/${fmt(pt.max)}` : '');
+        set(b.querySelector('.hud-key'), 'textContent', hint || '');
+        b.setAttribute('aria-label', `${Pd.name || 'Healing Draught'}: ${pt ? `${pt.left} of ${pt.max} left` : ''}`);
+        if (!b.dataset.tip) for (const [a, v] of Object.entries(tipAttrsObj('text', { title: Pd.name || 'Healing Draught', text: `Heals ${Math.round((Pd.heal ?? 0.35) * 100)}% of your health at once, then ${fmt(Pd.cooldown ?? 20)} s before the next sip. ${fmt(Pd.charges ?? 3)} sips; one comes back every ${fmt(Pd.refillSeconds ?? 25)} s out of a fight, all of them at a shrine. Health does not come back by itself in a fight.${hint ? ` Key: ${hint}` : ''}` }))) b.setAttribute(a, v);
+      }
+      b.querySelector('.hud-cd').style.height = `${Math.min(1, ready / Math.max(1, Pd.cooldown ?? 20)) * 100}%`;   // lint-ok: a computed sweep
+      set(b.querySelector('.hud-cd-t'), 'textContent', ready > 0.05 ? (ready >= 10 ? fmt(Math.ceil(ready)) : secs(ready)) : '');
+      b.classList.toggle('empty', !!pt && pt.left <= 0);
+      b.classList.toggle('low', !!me && me.hp < me.mh * 0.4 && !!pt && pt.left > 0 && ready <= 0.05);
+    }
+    potionKey = k;
+  }
+  /** The attribute pairs tipAttrs() writes, as an object (for a button made once in the markup above). */
+  function tipAttrsObj(kind, data) {
+    const out = {}; const html = tipAttrs(kind, data);
+    for (const m of html.matchAll(/([\w-]+)="([^"]*)"/g)) out[m[1]] = m[2].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'");
+    return out;
+  }
   // the tracker: tap a quest to make it the marked one (the gold diamond); tap the marked one for the Quests window
   el.tracker.addEventListener('click', e => {
     const b = e.target.closest('[data-mark]'); if (!b) return;
@@ -334,6 +372,11 @@ export function createHud(app, play) {
       set(el.hpT, 'textContent', `${fmtHp(me.hp)} / ${fmtHp(me.mh)}`);
       width(el.mp, me.mp / Math.max(1, me.mm)); set(el.mpT, 'textContent', `${fmtHp(me.mp)} / ${fmtHp(me.mm)}`);
       width(el.st, me.st / Math.max(1, me.ms)); set(el.stT, 'textContent', `${fmtHp(me.st)} / ${fmtHp(me.ms)}`);
+      // D9: three rolls to a bar (notches at each third); spent to empty = winded until full (js/rules/stamina.js)
+      const charges = app.rules.data.combat.stamina?.dodgeCharges || 0;
+      if (el.stNotch.dataset.n !== String(charges)) { el.stNotch.dataset.n = String(charges); el.stNotch.innerHTML = Array.from({ length: Math.max(0, charges - 1) }, (_, i) => `<i style="left:${Math.round((i + 1) / charges * 1000) / 10}%"></i>`).join(''); }   // lint-ok: computed notch positions
+      el.stBar.classList.toggle('winded', !!(me.fl & 256));
+      drawPotion(S, me);
       drawAuras(el.meAuras, S.auras.get(me.id), me.id);
       // party
       const party = [...S.units.values()].filter(u => u.info.k === 'player' && u.id !== me.id);
@@ -345,9 +388,19 @@ export function createHud(app, play) {
       el.target.hidden = !tg;
       if (tg) {
         set(el.tgName, 'textContent', tg.info.n);
-        set(el.tgLevel, 'textContent', `Level ${tg.info.lv}${tg.info.rank && tg.info.rank !== 'normal' ? ` · ${{ boss: 'Boss', champion: 'Champion', elite: 'Elite' }[tg.info.rank] || ''}` : ''}`);
+        set(el.tgLevel, 'textContent', `Level ${tg.info.lv}${tg.info.rank && tg.info.rank !== 'normal' ? ` · ${tg.info.ax?.length ? 'Elite' : { boss: 'Boss', champion: 'Champion', elite: 'Elite' }[tg.info.rank] || ''}` : ''}`);
         el.target.className = `hud-target ${tg.hostile ? 'foe' : 'friend'} ${tg.info.rank || ''}`;
-        width(el.tgHp, tg.hp / Math.max(1, tg.info.mh)); set(el.tgHpT, 'textContent', `${fmtHp(tg.hp)} / ${fmtHp(tg.info.mh)}`);
+        width(el.tgHp, tg.hp / Math.max(1, tg.info.mh)); set(el.tgHpT, 'textContent', `${fmtHp(tg.hp)} / ${fmtHp(tg.info.mh)}${tg.ba > 0 ? ` +${fmtHp(tg.ba)} ward` : ''}`);
+        width(el.tgBarrier, (tg.ba || 0) / Math.max(1, tg.info.mh));
+        // D9: an elite's affixes and a foe's traits, each a chip whose tip has its numbers (js/rules/foes.js foeLines)
+        const fk = JSON.stringify([tg.id, tg.info.ax, tg.info.tr]);
+        if (el.tgFoe.dataset.k !== fk) {
+          el.tgFoe.dataset.k = fk;
+          const lines = foeLines(app.rules, { ax: tg.info.ax || [], tr: tg.info.tr || [] });
+          el.tgFoe.hidden = !lines.length;
+          el.tgFoe.innerHTML = lines.map(l => `<button type="button" class="hud-foe-chip ${l.id}" ${tipAttrs('text', { title: l.name, text: l.text })} aria-label="${esc(`${l.name}: ${l.text}`)}">${esc(l.name)}</button>`).join('');
+          for (const n of el.tgFoe.querySelectorAll('button')) n.style.pointerEvents = 'auto';
+        }
         drawAuras(el.tgAuras, S.auras.get(tg.id), tg.id);
       }
       // action bar: cooldowns + mana

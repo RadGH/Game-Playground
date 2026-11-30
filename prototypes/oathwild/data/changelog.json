@@ -1,6 +1,20 @@
 {
  "entries": [
   {
+   "id": "2026-11-29-enemies",
+   "date": "2026-11-29",
+   "title": "Tougher foes, fewer free rolls",
+   "items": [
+    "Dodging costs stamina: a full bar is three rolls. Use all three and you are winded (the bar turns red) until it fills right up again, so save a roll for the blow that matters.",
+    "Health no longer comes back by itself in a fight. Every hero now carries a Healing Draught: press Q (or the red flask by your action bar, above Attack on a phone) for a quarter of your health at once; then it needs half a minute before the next sip. Sips come back slowly once the fight is over, and all of them at a shrine.",
+    "Elite monsters: now and then a monster comes out bigger and tougher with one to three powers in its name, like a Fast Vampiric Bristleback Boar. Fast, Extra Strong, Fire Enchanted (burns you up close and bursts when it dies), Teleporting (blinks to you when you keep away), Shielded (a ward that soaks blows and comes back) and Vampiric (heals from what it hits). Pick one as your target to see what each power does, with its numbers. Elites drop better loot.",
+    "Goblin shamans, cultists and other casters now take a moment to cast their bolts. Hit them while they cast to stop the spell.",
+    "Skeleton warriors carry their shields for real: they block most of a weapon blow from the front. Step round them or roll past and hit them from the side or behind.",
+    "Skeleton archers keep their distance, backing off when you close in — but only for a moment, so stay on them.",
+    "Each region brings its own new trick: Brightwater Vale's casters, Thornmere's shield bearers, Ashfield's archers, and the Catacombs' elites, which come more often there with more powers."
+   ]
+  },
+  {
    "id": "2026-11-29-combat",
    "date": "2026-11-29",
    "title": "No more running backwards",

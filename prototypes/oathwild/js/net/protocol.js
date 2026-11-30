@@ -41,13 +41,13 @@ export const cleanName = (s, max = 18) => { const n = String(s ?? '').replace(/[
 
 // Input buttons (in.b bit field). Bits 4 (block) and 8 (sprint) are retired (2026-11-25: a shield blocks by itself and
 // there is no run button): an older client may still set them and unpackButtons simply ignores them. Never reuse them.
-export const BTN = Object.freeze({ attack: 1, power: 2, sneak: 16, dodge: 32, mount: 64, respawn: 128, interact: 256 });
+export const BTN = Object.freeze({ attack: 1, power: 2, sneak: 16, dodge: 32, mount: 64, respawn: 128, interact: 256, potion: 512 });   // potion: D9 the healing draught (a press)
 export const packButtons = o => Object.entries(BTN).reduce((b, [k, bit]) => b | (o[k] ? bit : 0), 0);
 export const unpackButtons = b => Object.fromEntries(Object.entries(BTN).map(([k, bit]) => [k, !!(b & bit)]));
 
 // Unit flags in a snapshot row
 // (bit 4 was `blocking`, retired 2026-11-25 with the block button)
-export const UF = Object.freeze({ downed: 1, mounted: 2, sneaking: 8, channel: 16, returning: 32, safe: 64, casting: 128 });
+export const UF = Object.freeze({ downed: 1, mounted: 2, sneaking: 8, channel: 16, returning: 32, safe: 64, casting: 128, winded: 256 });   // winded: D9 stamina spent to empty
 
 // Window actions (act.a) and the fields each may carry: [name, type, max]
 const S = 'string', N = 'number', B = 'boolean', A = 'array', O = 'object';
@@ -85,7 +85,8 @@ const MSGS = {
   devXp: [['levels', N]],                   // dev builds only: the experience for 1-5 more levels (level-up window checks)
   devDummy: [['n', N], ['hp', N], ['defs', A, 16], ['r', N], ['face', N], ['clear', B]],   // dev builds only: still target dummies ahead (hp: a weak one, for a corpse; defs: these monsters instead of wolves; clear: monsters near go first — tests/ui/mob-shots.mjs)
   devKnock: [['push', N], ['down', N]],       // dev builds only: throw the monsters near you (tests/ui/knock-shot.mjs)
-  devTell: [['kind', S, 24], ['id', S, 32], ['seconds', N], ['r', N], ['face', N]],   // dev builds only: a monster's special mark, stretched (tests/ui/telegraph-shots.mjs)
+  devTell: [['kind', S, 24], ['id', S, 32], ['seconds', N], ['r', N], ['face', N]],
+  devFoe: [['id', S, 32], ['ax', A, 6], ['r', N], ['face', N], ['still', B]],   // dev builds only: an elite / shield bearer in front (tests/ui/foe-shots.mjs)   // dev builds only: a monster's special mark, stretched (tests/ui/telegraph-shots.mjs)
   devArena: [['clear', B]],                 // dev builds only: the arena match's monsters / champion fall at once (screenshots, the screen walk)
   devWeather: [['key', S, 16], ['region', S, 48], ['lock', B], ['instant', B], ['secs', N], ['release', B]],   // dev builds only: force / release the weather (js/world/weather.js)
   in: [['q', N], ['mx', N], ['mz', N], ['ax', N], ['ay', N], ['az', N], ['dx', N], ['dy', N], ['dz', N], ['at', A, 3], ['b', N], ['c', N], ['h', B], ['rv', S, 64], ['tg', S, 64]],
@@ -119,7 +120,7 @@ export function parseFrame(text) {
 }
 
 /** Per-type rate limits: tokens per second and a burst. Inputs come 20 a second (+ slack for a catch-up burst). */
-const RATES = { in: [30, 60], act: [12, 30], ping: [2, 4], hello: [1, 3], chars: [2, 5], charNew: [1, 3], charDel: [1, 3], worlds: [2, 5], worldNew: [0.2, 2], worldDel: [0.5, 2], join: [1, 4], leave: [1, 3], devTp: [2, 4], devGear: [4, 8], devDummy: [1, 3], devKnock: [1, 3], devTell: [2, 4], devWeather: [2, 4], devArena: [2, 4], devDown: [1, 3], devGold: [1, 3], devXp: [1, 3] };
+const RATES = { in: [30, 60], act: [12, 30], ping: [2, 4], hello: [1, 3], chars: [2, 5], charNew: [1, 3], charDel: [1, 3], worlds: [2, 5], worldNew: [0.2, 2], worldDel: [0.5, 2], join: [1, 4], leave: [1, 3], devTp: [2, 4], devGear: [4, 8], devDummy: [1, 3], devKnock: [1, 3], devTell: [2, 4], devFoe: [2, 4], devWeather: [2, 4], devArena: [2, 4], devDown: [1, 3], devGold: [1, 3], devXp: [1, 3] };
 export function createBuckets(now = () => Date.now()) {
   const B = new Map();
   return {

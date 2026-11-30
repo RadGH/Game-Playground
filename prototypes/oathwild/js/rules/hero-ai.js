@@ -13,7 +13,8 @@
 import { createCharacter, levelUp, addXp, xpToReach } from './levels.js';
 import { suggestSpend, classDef, castRow, spellSources } from './classes.js';
 import { suggestedSpread } from './attributes.js';
-import { castRefusal } from './combat.js';
+import { castRefusal, potionRefusal } from './combat.js';
+import { canSpend, dodgeCost } from './stamina.js';
 import { makeRng } from './farhold.js';
 import { canWear, profSources } from './proficiency.js';
 import { takeTalent, talentPointsLeft } from './talents.js';
@@ -117,7 +118,9 @@ export function botInput(world, u, { basic = false, dodge = false, dodgeSkill = 
   const move = d > want + 0.5 ? { x: dir[0], z: dir[2] } : (d < want - 3 && roomBehind ? { x: -dir[0], z: -dir[2] } : null);
   const input = { aim: { origin: [u.x, 1.5, u.z], dir }, move, attack: d < (reach != null ? reach + 0.5 : ranged ? 30 : 3.5) };
   input.target = t;
-  if (dodge && !u.dash && !u.rush && u.stamina >= world.rules.data.combat.stamina.dodge) {
+  // D9: a player drinks the healing draught when low (health does not come back in a fight); a champion carries none
+  if (u.potion && u.hp < u.maxHp * 0.4 && !potionRefusal(world, u)) input.potion = true;
+  if (dodge && !u.dash && !u.rush && mayRoll(world, u)) {
     // a wind-up aimed at me that lands within the next 0.2 s: roll sideways and a little back
     // dodgeSkill: the share of tells this player reacts to (a hash of the tell, so the world's dice are untouched)
     const sees = m => dodgeSkill >= 1 || ((Math.imul(Math.round(m.windup.started * 20) + 7, 2654435761) ^ m.id.length * 977) >>> 0) % 1000 < dodgeSkill * 1000;
@@ -152,6 +155,9 @@ export function botInput(world, u, { basic = false, dodge = false, dodgeSkill = 
   return input;
 }
 
+/** D9: may this body roll now (js/rules/stamina.js: a third of the bar, never while winded)? */
+const mayRoll = (world, u) => (u.sta ? canSpend(u.sta, dodgeCost(world.rules.data.combat.stamina, u.maxStamina)) : u.stamina >= world.rules.data.combat.stamina.dodge);
+
 /** A dice roll from a number (a champion's reaction to one threat is decided once, without touching the world's dice). */
 const chance = (n, p) => ((Math.imul((n | 0) + 0x9e37, 2654435761) >>> 0) % 1000) < p * 1000;
 
@@ -181,7 +187,7 @@ export function championInput(world, u, mem, { tell = 0.7, specialCooldown = 5, 
     return { input, events };
   }
   // its own rolls: a hero's bolt about to hit, a hero's zone under its feet
-  if (!u.dash && !u.rush && u.stamina >= C.stamina.dodge && !(u.dodgeWait > 0)) {
+  if (!u.dash && !u.rush && mayRoll(world, u) && !(u.dodgeWait > 0)) {
     let away = null, key = 0;
     for (const p of world.projectiles) {
       const o = world.units.get(p.owner); if (!o || o.side === u.side) continue;

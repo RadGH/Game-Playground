@@ -1,0 +1,61 @@
+{
+ "_doc": "D9 (owner 2026-11-29: 'I feel like I have mastered the game already but I have barely started … I want more advanced combat systems, more penalties'; docs/BRAINSTORM-2026-11-29-depth.md D9). Enemy depth: elite monsters with affixes, ranged foes that keep their distance, casters you can interrupt, shield bearers that block from the front. js/rules/foes.js is the one reader; js/rules/combat.js calls it at spawn, every monster step, every hit and every death. Penalties on the hero side (stamina, the healing draught, no health back in a fight) live in data/combat.json (stamina, potion, regen).",
+ "elites": {
+  "_doc": "An elite is a monster of Farhold's `champion` rank (x2.6 health, x1.35 damage, a bigger body) carrying 1-3 affixes, named by them ('Fast Vampiric Bristleback Boar'). Where they come from: the first fighter of a roam pack (js/world/encounters.js spawnZone) and the first non-boss spawn of a camp (combat.js spawnCamp) each roll `chance` for their region; a spawn row of rank champion or rare always rolls affixes. `affixes` [min, max] per region: the early regions roll fewer. `minLevel`: no elites below it. The arena row gives its brutes (champion rank) one affix from level 3 (Iron up); nothing else there rolls.",
+  "rank": "champion",
+  "byRegion": {
+   "brightwater_vale": { "chance": 0.03, "affixes": [1, 1], "minLevel": 2 },
+   "thornmere_wilds": { "chance": 0.05, "affixes": [1, 2] },
+   "ashfield": { "chance": 0.06, "affixes": [1, 2] },
+   "catacombs": { "chance": 0.1, "affixes": [2, 3] },
+   "arena": { "chance": 0, "affixes": [1, 1], "minLevel": 3, "_doc": "The arena's brutes (rank champion) from level 3 (Iron up) carry one affix; nothing else there rolls elites. The healing draught is NOT refilled in the breathers: two sips for a whole match." }
+  },
+  "fromRanks": ["champion", "rare"]
+ },
+ "affixes": {
+  "_doc": "What each affix does (js/rules/foes.js applyAffix / tickElite / onHit / onDeath). The name word goes in front of the monster's name in this order. Never two of: fast + teleport are allowed together, shielded + vampiric too — there are no banned pairs yet.",
+  "fast": { "name": "Fast", "move": 1.3, "swing": 0.8 },
+  "strong": { "name": "Extra Strong", "dmg": 1.35 },
+  "fire": { "name": "Fire Enchanted", "aura": { "radius": 2.5, "every": 1, "share": 0.2 }, "death": { "radius": 3.5, "delay": 1.2, "share": 1.2 }, "_doc": "A burning ring round it: every `every` s, fire damage worth `share` of one of its blows to every hero within `radius` m. On death it bursts: a fire circle `radius` m round the body fills for `delay` s (drawn like any pool) and lands for `share` of a blow." },
+  "teleport": { "name": "Teleporting", "every": 7, "minDistance": 8, "near": 2.4, "recover": 0.6, "_doc": "When its target is `minDistance` m or more away it blinks to `near` m in front of them (on its own side), at most once every `every` s, then cannot strike for `recover` s (you see it land before its blow)." },
+  "shielded": { "name": "Shielded", "share": 0.3, "returnSeconds": 8, "_doc": "A ward worth `share` of its health soaks blows first (shown on its health bar); broken, it comes back `returnSeconds` s after the last blow on it." },
+  "vampiric": { "name": "Vampiric", "leech": 0.5, "_doc": "Heals `leech` of the damage it deals." },
+  "order": ["fast", "strong", "shielded", "teleport", "fire", "vampiric"]
+ },
+ "spacing": {
+  "_doc": "A ranged foe with the `spacing` trait backs away when you close in (a hero within `keepMin` m), facing you, at `speed` of its walk — for at most `backSeconds` in a row, then it stands and fights for at least `restSeconds` before it backs off again (no endless running). It never backs further than `homeMetres` from its home and never while winding up.",
+  "keepMin": 7,
+  "backSeconds": 1.6,
+  "restSeconds": 5,
+  "speed": 0.8,
+  "homeMetres": 30
+ },
+ "interrupt": {
+  "_doc": "A caster with the `interrupt` trait takes `castWindup` s to cast its bolt (a plain shot is 0.3 s) and any hero's blow during that windup — or a stun, sleep or knockdown — cancels it ('Interrupted'); it then cannot cast for `lockout` s. After an interrupt it cannot be interrupted again for `graceSeconds` (no locking one caster down for ever). Its specials (marked on the ground) are interrupted the same way.",
+  "castWindup": 0.8,
+  "lockout": 1.5,
+  "graceSeconds": 3
+ },
+ "shield": {
+  "_doc": "A shield bearer (the `shield` trait) blocks every physical blow and bolt that comes from within `frontDegrees` of where it faces (± half), taking only `takes` of it: hit it from the side or behind (flank it) for full damage. Spells of other elements are not blocked. A blocked hit says 'Blocked' with a flash and a shield sound. While winding up a blow it does not turn, so a step round it works.",
+  "frontDegrees": 120,
+  "takes": 0.35,
+  "turnDegrees": 140,
+  "_turn": "A shield bearer turns toward its target at most `turnDegrees` a second (others face it at once), so a roll past it or a step round it leaves its back open for a moment; it starts a blow only when it faces you."
+ },
+ "traits": {
+  "_doc": "Which monsters carry which trait (by monster id, data/monsters.json). A trait is on wherever the monster lives; `teach` below says where each one is first met, and the early regions get the gentlest.",
+  "interrupt": ["goblin_shaman", "shrine_cultist", "choir_speaker", "root_caller", "water_elemental", "marsh_hag"],
+  "shield": ["skeleton_warrior", "named_dead"],
+  "spacing": ["skeleton_archer"]
+ },
+ "teach": {
+  "_doc": "One lesson per region, gentlest first (tests/rules/foes.test.mjs checks each trait's monsters first appear in its region and elites grow in number and affixes along the way). Brightwater Vale (1-3): casters can be interrupted — a lesson that helps you. Thornmere Wilds (3-5): the barrow's skeletons carry shields — step round them. Ashfield (3-8): skeleton archers keep their distance — close in and stay close. The Catacombs (6-8): elites with two or three affixes, twice as often.",
+  "order": [
+   { "region": "brightwater_vale", "trait": "interrupt" },
+   { "region": "thornmere_wilds", "trait": "shield" },
+   { "region": "ashfield", "trait": "spacing" },
+   { "region": "catacombs", "trait": "elites" }
+  ]
+ }
+}

@@ -25,7 +25,10 @@
   "powerHold": 0.6,
   "powerMult": 1.8,
   "regenDelay": 1,
-  "dodgeCooldown": 0.35
+  "dodgeCooldown": 0.35,
+  "dodgeCharges": 3,
+  "refillSeconds": 6,
+  "_d9": "D9 (owner 2026-11-29: 'more penalties'; call: dodge costs stamina, 3 rolls, then a refill). A full bar is `dodgeCharges` rolls whatever its size (a roll costs max / dodgeCharges; `dodge` is only the old flat cost for a row without charges). Spending pauses the refill for `regenDelay` s; spend it to empty and you are WINDED — no roll, no power attack — until the bar is full again, which takes `refillSeconds` (the sheet's staminaRegen = max / refillSeconds, faster with stamina-regen gear). js/rules/stamina.js is the one set of rules: the server and the browser's prediction run the same steps."
  },
  "block": {
   "_doc": "A shield in the off hand blocks by itself, no button (owner 2026-11-25: 'block should be auto chance, more like WoW'). Each physical blow from the front half (`frontDegrees` wide, centred on where the hero faces) has the shield's `chance` (percent) to be blocked; a block stops `stops` of the blow, plus any flat blockPower from gear. Block chance from passives, talents and gear adds to the shield's own, but only while a shield is held. A quiver and a magic ward are not shields here. Guessed numbers.",
@@ -68,7 +71,18 @@
  },
  "regen": {
   "_doc": "Out of combat, share of maximum health and mana back per second (in combat only the sheet's own regen).",
-  "outOfCombat": 0.04
+  "outOfCombat": 0.04,
+  "inCombatHealth": 0,
+  "_d9": "D9 (owner 2026-11-29: 'more penalties'): health does not come back in a fight at all (`inCombatHealth` x the sheet's hpRegen; 0 = none); mana still does. Out of combat (combatState.seconds after the last blow) health and mana come back at `outOfCombat` of the maximum a second plus the sheet's own regen. Healing spells, life steal and the healing draught (`potion`) still heal in a fight."
+ },
+ "potion": {
+  "_doc": "D9 (owner 2026-11-29: 'more penalties'; call: potions get a cooldown, shown on the potion button). Every hero carries a Healing Draught: `charges` sips, each heals `heal` of maximum health at once, then `cooldown` s before the next. Out of combat one sip comes back every `refillSeconds`; respawning at a shrine fills it. Key Q / L3 / the flask button by the action bar (js/client/play/hud.js). The arena's breathers do not fill it: two sips last a whole match. js/rules/combat.js drinkPotion is the reader.",
+  "name": "Healing Draught",
+  "heal": 0.25,
+  "cooldown": 30,
+  "charges": 2,
+  "refillSeconds": 30,
+  "_tuned": "D9 sims (tools/sim-fights.mjs, sim-arena.mjs): 35% / 20 s / 3 sips made 1v3 fights and arena Steel easier than before the round (Steel alone 38-63% → 100%); 25% / 30 s / 2 sips leaves 1v1 as it was and 1v2 / 1v3 about where they were, with no health back in the fight."
  },
  "monsters": {
   "leashMetres": 45,

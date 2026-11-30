@@ -128,7 +128,7 @@ export async function show(app, { enter = null } = {}) {
   app.me = { ...(app.me || {}), char: enter.char };
   let clockOff = null, lastAck = 0;
   let acc = 0, lastT = performance.now(), raf = 0, alive = true;
-  let sneakOn = false, aim = null, aimFx = null, windFx = null, placeSlot = null, pending = null, channelSlot = null, mountPress = false, dodgePress = false, powerPress = false, respawnPress = false;
+  let sneakOn = false, aim = null, aimFx = null, windFx = null, placeSlot = null, pending = null, channelSlot = null, mountPress = false, dodgePress = false, powerPress = false, respawnPress = false, potionPress = false;
   let lastAttackAt = -9, lastCastAt = -9, softTarget = null, attackWas = false;
   const meUnit = () => S.units.get(S.meId);
 
@@ -162,7 +162,7 @@ export async function show(app, { enter = null } = {}) {
       u.hp = hp; u.mp = mp; u.st = st; u.ba = ba; u.fl = fl; u.downed = !!(fl & UF.downed);
       if (id === S.meId) {
         if (m.tp || u.buf.length === 1) { pred.reset(x, z); cam.update(0, { x, y: heightAt(x, z), z }, { snap: true }); }
-        else { if (m.sw != null) pred.syncAct(m.ack, m.sw, m.sl, m.se); pred.reconcile(m.ack, x, z); }
+        else { if (m.sw != null) pred.syncAct(m.ack, m.sw, m.sl, m.se); if (m.stm) pred.syncStamina(m.ack, m.stm); pred.reconcile(m.ack, x, z); }
         lastAck = m.ack;
       }
     }
@@ -172,6 +172,7 @@ export async function show(app, { enter = null } = {}) {
     for (const id of m.gone || []) { if (!S.units.has(id)) continue; S.units.delete(id); actors.drop(id, { corpse: dying.has(id) }); dying.delete(id); }
     if (m.au) { for (const [id, list] of Object.entries(m.au)) if (id !== 'b') S.auras.set(id, list); S.barrier = m.au.b || 0; }
     if (m.cd) S.cooldowns = m.cd;
+    if (m.pt) S.potion = { left: m.pt[0], ready: m.pt[1], max: m.pt[2], at: performance.now() };   // D9: my healing draught
     if (m.pj) fx.bolts(m.pj, spell => elementOf(spell), { handNear, rowOf: spell => rowFor(spell, null) });
     if (m.lb) { S.lootBoxes = m.lb.map(([id, x, z, kind, name, best]) => ({ id, x, z, kind, name, best: best || null })); app.lootBags?.sync(S.lootBoxes); }
     // chests that hold something for me, glowing in the colour of the best thing inside (report #172)
@@ -227,6 +228,25 @@ export async function show(app, { enter = null } = {}) {
       : fx.indicator('cone', { at: { x: u.x, z: u.z }, dir, length: e.reach || 3, angle: e.arc || 1.9, radius: e.reach || 3, kind: 'danger', fill: 0 });
     tells.set(e.who, { h, t0, seconds: e.seconds, dir, fixed: !!e.ring });
   }
+  /** D9: a shield bearer's shield flashes bright on its front where the blow landed (fx.flash: a short disc in front of it). */
+  function shieldFlash(id) {
+    const u = S.units.get(id); if (!u) return;
+    const f = u.facing || 0, at = { x: u.x + Math.sin(f) * 0.7, z: u.z + Math.cos(f) * 0.7 };
+    fx.flash?.('cone', { at: { x: u.x, z: u.z }, dir: { x: Math.sin(f), z: Math.cos(f) }, length: 1.6, angle: 2.1, radius: 1.6 }, '#fff3c4', 0.3);
+    fx.impact([at.x, (u.y || heightAt(u.x, u.z)) + 1.1, at.z], null, 'holy', 0.8);
+  }
+  /** D9: a Fire Enchanted elite's burning ring — its true radius on the ground, following it (data/foes.json affixes.fire.aura). */
+  const rings = new Map();
+  function updateFoeRings() {
+    const R = app.rules.data.foes?.affixes?.fire?.aura?.radius ?? 2.5;
+    for (const [id, u] of S.units) {
+      if (!u.info.ax?.includes('fire') || u.downed) continue;
+      let h = rings.get(id);
+      if (!h) { h = fx.indicator('circle', { at: { x: u.x, z: u.z }, radius: R, color: '#ff8a3a', edge: '#7a2a08', fill: 0.35 }); rings.set(id, h); }
+      h?.set({ at: { x: u.x, z: u.z }, fill: 0.3 + 0.1 * Math.sin(performance.now() / 180) });
+    }
+    for (const [id, h] of rings) if (!S.units.has(id)) { h?.stop(); rings.delete(id); }
+  }
   function endTell(id) { const T = tells.get(id); if (T) { T.h?.stop(); tells.delete(id); } }
   /** A monster's pool on the ground (a void zone): its element's colour, the fill beating with each tick, until it ends. */
   const pools = new Map();
@@ -262,6 +282,8 @@ export async function show(app, { enter = null } = {}) {
         if (p) app.play.hud.number(p[0], p[1], p[2], `${e.crit ? '' : ''}${fmt(e.amount)}${e.crit ? '!' : ''}`, e.to === me ? 'hurt' : e.from === me ? (e.crit ? 'crit' : 'mine') : 'other');
         // a shield took part of it (blocks by itself: js/rules/combat.js blockRoll): a "Blocked" word over the hero
         if (p && e.blocked > 0 && e.to === me) { app.play.hud.number(p[0], p[1] + 0.5, p[2], `Blocked ${fmt(e.blocked)}`, 'block'); app.sfx('status.block.apply'); }
+        // D9: a shield bearer took my blow on its shield (hit it from the side): the word, a bright flash on the shield, the clang
+        if (p && e.shield && e.from === me) { app.play.hud.number(p[0], p[1] + 0.5, p[2], 'Blocked', 'block'); app.sfx('status.block.apply'); shieldFlash(e.to); }
         actors.get(e.to)?.act(e.blocked > 0 && S.units.get(e.to)?.info.k === 'player' ? 'block' : 'hit');
         const from = S.units.get(e.from);
         // every hit lands with weight: pushed back and puffed for a moment (heavier on a crit or a big share of health)
@@ -307,7 +329,12 @@ export async function show(app, { enter = null } = {}) {
       case 'knock': actors.get(e.who)?.knock(e, drawDelay(e)); later(drawDelay(e), () => look.knock(e)); if (e.down > 0 && posOf(e.who)) app.sfx('melee.crit'); break;
       case 'leap': if (e.who !== me) actors.get(e.who)?.leap({ air: e.air, len: Math.hypot(e.to[0] - e.from[0], e.to[1] - e.from[1]), delay: drawDelay(e) }); later(e.who === me ? 0 : drawDelay(e), () => look.leap(e)); break;
       case 'rush': if (e.who !== me) actors.get(e.who)?.lunge({ seconds: e.seconds, delay: drawDelay(e) }); later(e.who === me ? 0 : drawDelay(e), () => look.rush(e)); break;
-      case 'blink': if (e.who !== me) later(drawDelay(e), () => look.blink(e)); break;   // my own is drawn when I press (predictRush)
+      case 'blink': if (e.who !== me) later(drawDelay(e), () => look.blink(e)); if (e.foe && posOf(me) && Math.hypot(posOf(me)[0] - e.to[0], posOf(me)[2] - e.to[1]) < 30) app.sfx('cast.start'); break;   // my own is drawn when I press (predictRush); e.foe: a Teleporting elite (D9)
+      // D9 enemy depth (js/rules/foes.js): a caster's spell stopped, an elite's ward back, my healing draught
+      case 'interrupt': { const p = posOf(e.who); if (p) app.play.hud.number(p[0], p[1] + 0.4, p[2], 'Interrupted', 'block'); endTell(e.who); if (e.by === me) app.sfx('status.stun.apply'); break; }
+      case 'ward': { const p = posOf(e.who); if (p) app.play.hud.number(p[0], p[1], p[2], `Ward ${fmt(e.amount)}`, 'block'); break; }
+      case 'potion': if (e.who === me) { app.sfx('heal'); app.play.hud.flashPotion?.(); } break;
+      case 'refused': if (e.who === me && e.potion) app.toast(e.why, 'bad', 1600); break;
       case 'land': later(e.who === me ? 0 : drawDelay(e), () => look.land(e)); if (e.who === me) app.sfx('melee.crit'); break;
       case 'windup': tell(e); break;
       case 'burst': { later(drawDelay(e), () => look.burst(e)); if (e.who === me || Math.hypot((posOf(me)?.[0] ?? 1e9) - e.at[0], (posOf(me)?.[2] ?? 1e9) - e.at[1]) < 25) app.sfx('melee.crit'); break; }   // an exploding ball (the fireball) bursts
@@ -524,6 +551,8 @@ export async function show(app, { enter = null } = {}) {
   // ---------------------------------------------------------------- the HUD
   app.play = {
     S, cam, slotDown, slotUp, cancelPlace, tapAt, placeAim, myForm, placing: () => placeSlot != null, ambient, villagers,
+    /** D9: drink the healing draught on the next step (the flask buttons; Q / L3 come through the bindings). */
+    drink() { potionPress = true; },
     /** Where a world point is on screen (css px) or null — tests and game-eye aim taps with it. */
     screenOf(x, z, h = 1) { return project(x, heightAt(x, z) + h, z); },
     get target() { return S.target; },
@@ -560,6 +589,7 @@ export async function show(app, { enter = null } = {}) {
     const mount = mountPress; mountPress = false;
     const power = powerPress; powerPress = false;
     const respawn = respawnPress; respawnPress = false;
+    const potion = potionPress; potionPress = false;
     const auras = S.auras.get(S.meId) || [];
     const held = auras.some(a => ['root', 'sleep', 'stagger', 'knockdown', 'stasis', 'transmuted'].includes(a.id));
     // report #155: pressing Attack while a spell is being aimed / waiting for a tap cancels that aim and attacks
@@ -573,7 +603,7 @@ export async function show(app, { enter = null } = {}) {
     const fd = aim?.dir || f, facingDir = { x: round(fd.x), z: round(fd.z) };
     const mounted = !!(me.fl & UF.mounted);
     pred.step({ x: dx, z: dz }, {
-      canMove: !me.downed && !held, speed: app.me?.speed || 5, sneak: sneakOn, dodge, stamina: me.st,
+      canMove: !me.downed && !held, speed: app.me?.speed || 5, sneak: sneakOn, dodge, stamina: me.st, maxStamina: me.ms, power: !!power,
       mounted, facingDir, attack: (attack || power) && !me.downed && !held && !mounted && !pred.state.rush, cast: !!pending && castWillStart(pending.slot, me),
     }, STEP);
     if (pred.state.dodged) actors.get(S.meId)?.roll(app.rules.data.combat.stamina.dodgeSeconds ?? 0.3);   // my roll, drawn at once
@@ -583,7 +613,7 @@ export async function show(app, { enter = null } = {}) {
     if (S.autoRevive && (manual || it?.kind !== 'revive' || it.id !== S.autoRevive)) S.autoRevive = null;
     const reviving = it?.kind === 'revive' && (input.held('interact') || S.autoRevive === it.id);
     const msg = { t: 'in', q: pred.state.q, mx: round(dx), mz: round(dz), ax: round(hero.x), ay: round(heightAt(hero.x, hero.z) + 1.4), az: round(hero.z), dx: round(d.x), dy: 0, dz: round(d.z),
-      b: packButtons({ attack: attack || power, power, sneak: sneakOn, dodge, mount, respawn, interact: reviving }), c: -1, h: channelSlot != null };
+      b: packButtons({ attack: attack || power, power, sneak: sneakOn, dodge, mount, respawn, interact: reviving, potion }), c: -1, h: channelSlot != null };
     if (pending) { msg.c = pending.slot; if (pending.at) msg.at = pending.at.map(round); msg.h = !!pending.held || channelSlot != null; predictRush(pending, msg, me, held); pending = null; }
     else if ((attack || power) && aim && LANDS.has(myPlan()?.shape)) msg.at = landAt().map(round);     // where a lobbed wand / tome / staff attack lands
     if (reviving) msg.rv = it.id;
@@ -681,6 +711,7 @@ export async function show(app, { enter = null } = {}) {
     if (input.take('dodge')) dodgePress = true;
     if (input.take('mount')) mountPress = true;
     if (input.take('power')) powerPress = true;
+    if (input.take('potion')) potionPress = true;           // D9: the healing draught (Q / L3 / the flask button)
     if (input.take('target')) pickTarget(false);
     if (input.take('targetNext')) pickTarget(true);
     const ia = findInteract(); S.interact = ia;
@@ -732,6 +763,7 @@ export async function show(app, { enter = null } = {}) {
       updateLandFx();
     }
     updateTells();
+    updateFoeRings();
     const nowS = performance.now() / 1000;
     for (const u of S.units.values()) {
       const a = actors.get(u.id); if (!a) continue;

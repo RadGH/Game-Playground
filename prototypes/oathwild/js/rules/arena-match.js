@@ -57,7 +57,7 @@ function spawnPack(world, M, pack) {
   pack.monsters.forEach(m => {
     const k = M.gateFill.used[gate.id] = (M.gateFill.used[gate.id] || 0) + 1;
     const at = slotAt(M, gate, k - 1);
-    const u = spawnMonster(world, m.id, m.level, at, { rank: m.rank, home: M.place.centre });
+    const u = spawnMonster(world, m.id, m.level, at, { rank: m.rank, home: M.place.centre, region: 'arena' });   // region: D9 a brute from Iron up is an elite (data/foes.json)
     if (!u) return;
     const s = arenaScale(rules, m.rank, heroCount(world, M));
     if (s.hp !== 1) { u.maxHp = Math.max(1, Math.round(u.maxHp * s.hp)); u.hp = u.maxHp; }

@@ -273,6 +273,21 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       u.safeUntil = world.t + 600;
       return;
     }
+    // dev builds only: one monster `id` in front with affixes `ax` (an elite, D9) — `still`: it stands and never strikes
+    // (screenshots of its name, its chips, a shield block; tests/ui/foe-shots.mjs). Clears the monsters within 40 m first.
+    if (msg.t === 'devFoe' && dev) {
+      const u = unitOf(P); if (!u) return;
+      const id = typeof msg.id === 'string' && rules.data.monsters.monsters[msg.id] ? msg.id : 'bristleback';
+      for (const m of [...world.units.values()]) if (m.kind === 'monster' && Math.hypot(m.x - u.x, m.z - u.z) < 40) world.units.delete(m.id);
+      const ax = Array.isArray(msg.ax) ? msg.ax.filter(a => typeof a === 'string') : [];
+      const f = Number.isFinite(msg.face) ? msg.face : u.facing || 0, r = Number(msg.r) > 0 ? Number(msg.r) : 4;
+      const at = ground.standAt(u.x + Math.sin(f) * r, u.z + Math.cos(f) * r);
+      const m = spawnMonster(world, id, Math.max(1, P.char.level || 1), [at.x, at.z], { rank: ax.length ? 'champion' : 'normal', affixes: ax.length ? ax : null });
+      if (!m) return;
+      m.home = { x: m.x, z: m.z }; m.leash = 1e9; m.facing = Math.atan2(u.x - m.x, u.z - m.z);
+      if (msg.still) { m.hp = m.maxHp = Math.max(m.maxHp, 1e6); if (m.wardMax) m.barrier = m.wardMax = Math.round(m.maxHp * 0.3); m.speed = 0; m.attackEvery = 1e6; m.swingAt = 1e9; m.specials = null; m.aggroRange = 0; }
+      return;
+    }
     // dev builds only: everything out in the arena match falls (a wave, or the champion): screenshots and the screen walk
     if (msg.t === 'devArena' && dev) { arena?.devClear?.(); return; }
     if (msg.t === 'act') act(P, msg);
@@ -663,14 +678,14 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   function inputFor(P, u) {
     const m = P.inputs.length ? P.inputs.shift() : P.last;
     if (!m) return {};
-    P.last = { ...m, c: -1, b: m.b & ~(32 | 64 | 128) };        // a repeat never re-presses one-shot buttons
+    P.last = { ...m, c: -1, b: m.b & ~(32 | 64 | 128 | 512) };  // a repeat never re-presses one-shot buttons (dodge, mount, respawn, potion)
     if (m.q > P.ack) P.ack = m.q;
     const b = unpackButtons(m.b || 0);
     const mx = Math.max(-1, Math.min(1, m.mx || 0)), mz = Math.max(-1, Math.min(1, m.mz || 0));
     const dir = [m.dx || 0, m.dy || 0, m.dz || 0];
     const input = {
       move: { x: mx, z: mz }, aim: { origin: [m.ax || u.x, m.ay || 0, m.az || u.z], dir },
-      attack: b.attack, power: b.power, sneak: b.sneak, dodge: b.dodge, mount: b.mount,
+      attack: b.attack, power: b.power, sneak: b.sneak, dodge: b.dodge, mount: b.mount, potion: b.potion,
     };
     if (b.respawn) act(P, { a: 'respawn' });
     if (m.tg) P.target = m.tg;
@@ -777,7 +792,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   function unitInfo(u) {
     const info = { id: u.id, k: u.kind, n: u.name, lv: u.level, side: u.side, mh: u.maxHp, mm: u.maxMp ?? null, ms: u.maxStamina ?? null };
     if (u.kind === 'player') { info.look = u.char.look || null; info.gear = gearLook(u.char); info.form = u.form?.id || null; info.body = u.form?.body?.creature || null; info.horse = !!u.char.horse; const ti = titleOf(rules, u.char); if (ti) info.ti = ti; if (u.champion) info.champ = u.champion; }   // ti: an arena title shown with the name
-    else { info.def = u.defId; info.art = u.art; info.rank = u.rank || 'normal'; info.owner = u.owner || null; if (u.temper && u.temper !== 'hostile') info.tp = u.temper; }   // tp: a peaceful animal (yellow tag)
+    else { info.def = u.defId; info.art = u.art; info.rank = u.rank || 'normal'; info.owner = u.owner || null; if (u.temper && u.temper !== 'hostile') info.tp = u.temper; if (u.affixes?.length) info.ax = u.affixes; if (u.traits?.length) info.tr = u.traits; }   // tp: a peaceful animal (yellow tag); ax/tr: D9 an elite's affixes, a foe's traits (js/rules/foes.js foeLines)
     return info;
   }
   function gearLook(char) {
@@ -793,6 +808,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     if (u.channel) f |= UF.channel;
     if (u.returning) f |= UF.returning;
     if (world.t < (u.safeUntil || 0)) f |= UF.safe;
+    if (u.sta?.winded) f |= UF.winded;
     return f;
   }
   function sendAll(events) {
@@ -820,6 +836,10 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       // (js/client/play/predict.js syncAct); `se` = how long my last swing made me wait (my weapon's pace), when it changes
       msg.sw = R2(Math.max(-1, (me.swingAt || 0) - world.t)); msg.sl = me.actSlow || 0;
       if (me.swingEvery && me.swingEvery !== P.se) { P.se = me.swingEvery; msg.se = me.swingEvery; }
+      // D9: my stamina bar after the acked input (value, refill pause in steps, winded) — predict.js syncStamina replays from it —
+      // and my healing draught (sips left, seconds to ready, most sips)
+      if (me.sta) msg.stm = [R2(me.sta.v), me.sta.wait || 0, me.sta.winded ? 1 : 0, R2(me.maxStamina || 0), R2(me.sheet?.staminaRegen || 0)];
+      if (me.potion) msg.pt = [me.potion.left, R2(Math.max(0, me.potion.readyAt - world.t)), me.potion.max];
       if (add.length) msg.add = add;
       if (gone.length) msg.gone = gone;
       if (ev.length) msg.ev = ev;

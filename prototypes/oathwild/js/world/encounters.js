@@ -15,6 +15,7 @@
 // lit the three seal-stones (main quest), `encounters.weaken`.
 
 import { spawnCamp, spawnMonster, campRow } from '../rules/combat.js';
+import { rollElite } from '../rules/foes.js';
 
 export function heroScale(placements, rank, heroes = 1) {
   const T = placements.encounters?.heroScale?.[rank];
@@ -70,9 +71,12 @@ export function spawnZone(world, zone, { rng = world.rng, packs = zone.packs || 
     const n = packSize(world.rules, pick, rng);
     const level = zone.levels[0] + Math.floor(rng() * (zone.levels[1] - zone.levels[0] + 1));
     const spot = zone.spots?.length ? zone.spots[p % zone.spots.length] : zone.at;
+    // D9: a fighting pack's lead may come out as an elite (data/foes.json elites.byRegion; js/rules/foes.js rollElite)
+    const hostile = (world.rules.data.monsters?.monsters?.[pick.id]?.temper || 'hostile') === 'hostile';
+    const elite = hostile && rollElite(world, zone.region, level);
     for (let i = 0; i < n; i++) {
       const at = [spot[0] + (i % 2) * 2, spot[1] + Math.floor(i / 2) * 2];
-      const u = spawnMonster(world, pick.id, level, at, { home: at });
+      const u = spawnMonster(world, pick.id, level, at, { home: at, region: zone.region || null, rank: elite && i === 0 ? (world.rules.data.foes?.elites?.rank || 'champion') : 'normal' });
       // a zone's `notice` caps how far its fighters notice a hero (Farhold rows bring up to 32 m — a whole zone came at once)
       if (u && zone.notice && u.aggroRange > zone.notice) u.aggroRange = zone.notice;
       if (u) { u.zone = zone.id; out.push(u); }

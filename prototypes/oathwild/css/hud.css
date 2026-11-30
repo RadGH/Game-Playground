@@ -192,3 +192,34 @@ body.ow-touch .hud-wins, body.ow-touch .hud-cross { display: none; }
 
 /* the shared What's new / Credits windows sit on a light card: their headings in a dark ink, not the HUD's gold */
 .wn-modal h2, .wn-modal h3, .cr-modal h2, .cr-modal h3 { color: #5a3a12; }
+
+/* D9: the healing draught — a flask button left of the action bar (desktop) or above Attack (phone, touch.js), with its
+   cooldown sweep + seconds like a spell, sips left in the corner; red-edged when you are low and it is ready */
+.hud-bar-row { display: flex; align-items: center; gap: 8px; }
+.hud-potion { position: relative; width: 56px; height: 56px; padding: 0; border-radius: 50%; border: 2px solid rgba(232, 193, 112, .55); background: radial-gradient(circle at 40% 32%, rgba(150, 40, 44, .95), rgba(70, 16, 20, .95)); color: #ffd9cf; display: grid; place-items: center; overflow: hidden; cursor: pointer; pointer-events: auto; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; box-shadow: 0 2px 8px rgba(0, 0, 0, .45); }
+.hud-potion svg { width: 30px; height: 30px; }
+.hud-potion .hud-cd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(0, 0, 0, .62); pointer-events: none; }
+.hud-potion .hud-cd-t { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px #000; pointer-events: none; }
+.hud-potion .hud-potion-n { position: absolute; right: 7px; bottom: 4px; font-size: 11px; font-weight: 800; color: #fff3e0; text-shadow: 0 1px 2px #000; pointer-events: none; }
+.hud-potion .hud-key { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); font-size: 11px; line-height: 14px; min-width: 14px; padding: 0 3px; }
+.hud-potion.empty { filter: grayscale(.85) brightness(.6); }
+.hud-potion.low { border-color: #ff7a6a; box-shadow: 0 0 0 2px rgba(255, 110, 90, .55), 0 2px 8px rgba(0, 0, 0, .45); }
+body.ow-touch .hud-bar-row > .hud-potion { display: none; }
+.hud-tbtns .hud-potion { position: absolute; right: 22px; bottom: calc(100px + 14px); width: 56px; height: 56px; min-height: 0; gap: 0; }
+.hud-tbtns .hud-potion svg { width: 24px; height: 24px; }
+.hud-tbtns .hud-potion .hud-key { display: none; }
+/* D9 stamina: a notch at each roll (3 to a bar); winded (spent to empty) = a dull red bar that pulses until it is full */
+.hud-st { position: relative; }
+.hud-st-notches { position: absolute; inset: 0; pointer-events: none; }
+.hud-st-notches i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(20, 14, 8, .85); }
+.hud-st.winded .hud-fill { background: linear-gradient(#c76a52, #7a2e22); animation: hud-winded 0.8s ease-in-out infinite alternate; }
+@keyframes hud-winded { from { opacity: .55; } to { opacity: 1; } }
+/* D9: the target frame's ward (a Shielded elite) and its affix / trait chips — each opens its numbers (tap or hover) */
+.hud-target .hud-barrier { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(rgba(190, 225, 255, .75), rgba(110, 160, 220, .75)); pointer-events: none; }
+.hud-tg-foe { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.hud-foe-chip { min-height: 0; padding: 2px 7px; border-radius: 9px; border: 1px solid rgba(232, 193, 112, .55); background: rgba(60, 40, 22, .85); color: #ffd59a; font-size: 12px; font-weight: 800; line-height: 16px; cursor: help; }
+.hud-foe-chip.fire { color: #ffb070; border-color: rgba(255, 140, 70, .7); }
+.hud-foe-chip.shielded, .hud-foe-chip.shield { color: #cfe6ff; border-color: rgba(150, 200, 255, .65); }
+.hud-foe-chip.vampiric { color: #ff9aa6; border-color: rgba(230, 90, 110, .65); }
+.hud-foe-chip.interrupt, .hud-foe-chip.spacing { color: #e8dcc0; border-color: rgba(200, 190, 160, .45); background: rgba(40, 34, 26, .85); }
+.hud-target.champion { border-color: #d98a3a; }

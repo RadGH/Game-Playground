@@ -13,6 +13,7 @@
 //
 //   const G = createGround(view, { T, placements, art, cfg, quality, tileGroup })
 //   G.splat  (ground-plan.js result)   G.heightTex   G.U (shared uniforms: uOwTime …)   G.update(dt)   G.ready
+//   G.trample([{ x, z, r, k }])   crops lie flat in up to four circles (under a danger mark)
 import * as THREE from 'three';
 import { wind, WIND_GLSL } from './wind.js';
 import { paintGround, planFields } from './ground-plan.js';
@@ -271,20 +272,28 @@ export function createGround(view, { T, placements, art, cfg, quality = 'medium'
 
   // ---------------------------------------------------------------- fields: crops strip by strip, a fence round each
   const F = planFields(T, { placements, art, cfg });
+  // Up to four circles where the crops lie flat (x, z, radius, 0..1): a monster's danger mark in a wheat field would
+  // otherwise hide under the stalks (2026-11-29 telegraph shots). trample([{ x, z, r, k }]) every frame; [] = none.
+  const TRAMPLE = { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 0, 0)) };
+  function trample(list = []) { for (let i = 0; i < 4; i++) { const t = list[i]; if (t) TRAMPLE.value[i].set(t.x, t.z, t.r, t.k ?? 1); else TRAMPLE.value[i].set(0, 0, 0, 0); } }
   const sheafMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const cropMat = new THREE.MeshLambertMaterial();
   for (const m of [sheafMat, cropMat]) {
     m.customProgramCacheKey = () => 'ow-crop|' + (m === sheafMat ? 's' : 'p');
     m.onBeforeCompile = sh => {
-      sh.uniforms.uOwTime = U.uOwTime;
+      sh.uniforms.uOwTime = U.uOwTime; sh.uniforms.uTrample = TRAMPLE;
       Object.assign(sh.uniforms, wind.uniforms);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uOwTime;\n' + WIND_GLSL)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uOwTime;\nuniform vec4 uTrample[4];\n' + WIND_GLSL)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           #ifdef USE_INSTANCING
             // crop sheaves lean in the ONE wind (./wind.js), the same way as the grass and the trees
             float shK = ${m === sheafMat ? 'position.y * position.y' : '0.0'};
             vec2 shL = owGrassLean(instanceMatrix[3].xz, shK);
             transformed += (transpose(mat3(instanceMatrix)) * vec3(shL.x, 0.0, shL.y)) / max(1e-3, dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz));
+            // trampled under a danger mark (fields.trample): the stalks lie down so the mark on the soil shows (D5)
+            float shT = 0.0;
+            for (int i = 0; i < 4; i++) { vec4 t = uTrample[i]; if (t.z > 0.0) shT = max(shT, t.w * (1.0 - smoothstep(t.z - 0.4, t.z + 0.6, distance(instanceMatrix[3].xz, t.xy)))); }
+            transformed.y *= 1.0 - 0.85 * shT;
           #endif`);
     };
   }
@@ -325,7 +334,7 @@ export function createGround(view, { T, placements, art, cfg, quality = 'medium'
 
   let wt = 0;
   return {
-    splat: S, fields: F, heightTex, U, NOISE, groundMat,
+    splat: S, fields: F, heightTex, U, NOISE, groundMat, trample,
     ready: L.ready.then(avg => {
       // the grass tufts take the colour of the ground they grow from (grass, wild grass, forest floor)
       if (avg) [0, 1, 2].forEach(i => U.uOwGrassCol.value[i].copy(avg[i]));

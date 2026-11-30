@@ -226,8 +226,9 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
    */
   function budget(x, z) {
     const people = [];
-    // (villagers give way: a townsperson or hero 18 m further off still gets a body before a passing villager)
-    for (const a of actors.values()) if (a.info.k === 'player' || a.npc) people.push({ a, d: a.isMe ? -1 : Math.hypot(a.root.position.x - x, a.root.position.z - z) + (a.villager || a.npc?.villager ? 18 : 0) });
+    // (villagers give way: a townsperson or hero 18 m further off still gets a body before a passing villager; a quest
+    // giver goes 40 m ahead, so their ! / ? shows across town — #188)
+    for (const a of actors.values()) if (a.info.k === 'player' || a.npc) people.push({ a, d: a.isMe ? -1 : Math.hypot(a.root.position.x - x, a.root.position.z - z) + (a.villager || a.npc?.villager ? 18 : 0) - (a.questGiver ? 40 : 0) });
     people.sort((p, q) => p.d - q.d);
     people.forEach(({ a }, i) => {
       if (i < maxTabards) giveTabard(a);
@@ -326,9 +327,13 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
       else if (info !== a.info) refresh(a, info);
       return a;
     },
-    npc(npc) {
+    /** opts.quest: this person has a ! / ? for you — their body comes before nearer townsfolk (budget), so the mark
+     *  over their head shows from across town (owner #188: marks to 60 m) instead of waiting for a free body. */
+    npc(npc, { quest = false } = {}) {
       const id = 'npc:' + npc.id;
-      return actors.get(id) || makeActor(id, { k: 'npc', n: npc.name }, { npc });
+      const a = actors.get(id) || makeActor(id, { k: 'npc', n: npc.name }, { npc });
+      if (a) a.questGiver = !!quest;
+      return a;
     },
     drop(id, { corpse = false } = {}) {
       const a = actors.get(id);

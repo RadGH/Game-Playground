@@ -252,9 +252,15 @@ export function createHud(app, play) {
   const nums = [];
   function number(x, y, z, text, kind) {
     if (!app.settings.numbers) return;
+    // a word (Dodged, Miss, Evaded…) repeated on the same spot within a second joins the one already rising, with a
+    // count, instead of stacking copies over the name (they overlapped into "DDodged" in the telegraph shots, 2026-11-29)
+    if (kind === 'miss') {
+      const same = nums.find(m => m.busy && m.t < 1 && m.word === text && Math.hypot(m.x - x, m.z - z) < 2.5);
+      if (same) { same.count = (same.count || 1) + 1; same.t = Math.min(same.t, 0.3); same.d.textContent = `${text} ×${same.count}`; return; }
+    }
     let n = nums.find(m => !m.busy);
     if (!n) { if (nums.length > 40) n = nums.reduce((a, b) => (a.t > b.t ? a : b)); else { const d = document.createElement('div'); d.className = 'hud-num'; el.nums.append(d); n = { d }; nums.push(n); } }
-    n.busy = true; n.t = 0; n.x = x; n.y = y; n.z = z; n.dx = (Math.random() - 0.5) * 30;
+    n.busy = true; n.t = 0; n.x = x; n.y = y; n.z = z; n.dx = (Math.random() - 0.5) * 30; n.word = kind === 'miss' ? text : null; n.count = 1;
     n.d.className = `hud-num ${kind}`; n.d.textContent = text; n.d.hidden = false;
   }
   const plates = new Map();

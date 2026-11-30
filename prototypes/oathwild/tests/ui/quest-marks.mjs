@@ -26,13 +26,18 @@ const fails = [];
 for (const [name, at, yaw, pitch, dist] of [['near', [-262, 8], Math.PI, 0.18, 6], ['far', [-262, 45], Math.PI, 0.12, 6]]) {
   await page.evaluate(([x, z]) => window.app.net.send({ t: 'devTp', x, z }), at);
   await page.waitForTimeout(3500);
-  await page.evaluate(([y, p, d]) => { const c = window.app.play.cam; c.setYaw(y); c.state.pitch = p; c.state.wantDist = d; c.state.dist = d; }, [yaw, pitch, dist]);
+  // look round until a quest giver is in view (people move when the town is rebuilt; a fixed yaw went stale 2026-11-29)
+  let r = null;
+  for (const y of [yaw, 0, Math.PI / 2, -Math.PI / 2]) {
+  await page.evaluate(([y, p, d]) => { const c = window.app.play.cam; c.setYaw(y); c.state.pitch = p; c.state.wantDist = d; c.state.dist = d; }, [y, pitch, dist]);
   await page.waitForTimeout(3500);
-  const r = await page.evaluate(() => ({
-    marks: [...document.querySelectorAll('.hud-qmark:not([hidden])')].map(m => m.textContent),
+  r = await page.evaluate(() => ({
+    marks: [...document.querySelectorAll('.hud-plate:not([hidden]) .hud-qmark:not([hidden])')].map(m => m.textContent),
     prefixed: [...document.querySelectorAll('.hud-plate b')].filter(b => !b.hidden && /^[!?]\s/.test(b.textContent)).map(b => b.textContent),
     named: [...document.querySelectorAll('.hud-plate.quest b')].filter(b => !b.hidden && b.closest('.hud-plate').style.display !== 'none' && !b.closest('.hud-plate').hidden).length,
   }));
+  if (r.marks.length) break;
+  }
   console.log(tag, name, JSON.stringify(r));
   if (r.prefixed.length) fails.push(`${name}: names still start with a mark: ${r.prefixed.join(', ')}`);
   if (!r.marks.length) fails.push(`${name}: no quest mark shown`);

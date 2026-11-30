@@ -203,11 +203,17 @@ export async function show(app, { enter = null } = {}) {
   const serverNow = () => (clockOff == null ? null : performance.now() / 1000 + clockOff);
   const POOL_COLOUR = { poison: ['#a6e85a', '#2c5a0e'], shadow: ['#c08ae8', '#3a1660'], nature: ['#9ce07a', '#245a1a'], ice: ['#9adfff', '#1a4a7a'], fire: ['#ffa050', '#7a2a08'] };
   function tell(e) {
-    const u = S.units.get(e.who); if (!u) return;
-    actors.get(e.who)?.windup(e.seconds);
-    u.swungAt = u.actedAt = performance.now() / 1000 + e.seconds;       // its 'hit' event will not start a second swing
+    // (the unit may not be in my snapshot yet — a monster that just appeared or came into view mid-windup; a special's
+    // mark carries its own place, so it is drawn anyway: the ring and pool shots of 2026-11-29 showed nothing)
+    const u = S.units.get(e.who);
+    if (u) {
+      actors.get(e.who)?.windup(e.seconds);
+      u.swungAt = u.actedAt = performance.now() / 1000 + e.seconds;     // its 'hit' event will not start a second swing
+    }
+    // an ordinary blow's windup leaves a special's mark alone (it used to end it: the ring vanished mid-fill whenever the
+    // same monster also swung, 2026-11-29); only a new special or a champion's tell replaces the old mark
+    if (e.special === false || (!u && !e.tg)) return;
     endTell(e.who);
-    if (e.special === false) return;
     const t0 = e.at ?? serverNow() ?? 0;
     if (e.tg) {
       const g = e.tg, at = { x: g.at[0], z: g.at[1] }, dir = { x: g.dir[0], z: g.dir[1] };
@@ -217,7 +223,10 @@ export async function show(app, { enter = null } = {}) {
       else if (g.shape === 'ring') Object.assign(o, { radius: g.radius, inner: g.inner });
       else Object.assign(o, { radius: g.radius });
       const h = fx.indicator(g.shape === 'pool' ? 'circle' : g.shape, o);
-      tells.set(e.who, { h, t0, seconds: e.seconds, fixed: true });
+      // the ground it covers, as one circle: crops lie flat there so the mark shows in a wheat field (ground.trample)
+      const reach = g.shape === 'cone' || g.shape === 'line' ? g.length / 2 : 0;
+      const zone = { x: at.x + dir.x * reach, z: at.z + dir.z * reach, r: reach ? Math.max(reach, (g.width || 0) / 2) : g.radius };
+      tells.set(e.who, { h, t0, seconds: e.seconds, fixed: true, zone });
       return;
     }
     // a champion's tell (js/rules/hero-ai.js championInput): the old shapes, filled by the same clock
@@ -256,7 +265,7 @@ export async function show(app, { enter = null } = {}) {
     const [c, edge] = POOL_COLOUR[e.element] || ['#ff7a50', '#7a1a08'];
     const h = fx.indicator('circle', { at: { x: e.at[0], z: e.at[1] }, radius: e.radius, color: c, edge, fill: 0 });
     const t0 = e.t0 ?? serverNow() ?? 0;                     // (a zone event's `at` is its place; `t0` its moment)
-    pools.set(e.id, { h, t0, tick: e.tick || 1, until: t0 + (e.seconds || 5) });
+    pools.set(e.id, { h, t0, tick: e.tick || 1, until: t0 + (e.seconds || 5), zone: { x: e.at[0], z: e.at[1], r: e.radius } });
   }
   function endPool(id) { const P = pools.get(id); if (P) { P.h?.stop(); pools.delete(id); } }
   function updateTells() {
@@ -266,6 +275,7 @@ export async function show(app, { enter = null } = {}) {
       if (now == null) continue;
       const f = telegraphFill(T.t0, T.seconds, now);
       if (f >= 1) { T.h?.flash?.(0.32) ?? T.h?.stop(); tells.delete(id); continue; }      // the blow lands: a bright flash
+      if (T.zone) T.zone.k = Math.min(1, f * 5);                 // the stalks bend down over the first fifth of the wind-up
       if (!T.fixed && u) T.h?.set({ at: { x: u.x, z: u.z }, dir: T.dir, fill: f });
       else T.h?.set({ fill: f });
     }
@@ -274,6 +284,10 @@ export async function show(app, { enter = null } = {}) {
       if (now >= P.until) { endPool(id); continue; }
       P.h?.set({ fill: Math.max(0, now - P.t0) % P.tick / P.tick });
     }
+    // crops lie flat under the nearest four marks and pools (render/ground.js trample)
+    const flat = [...[...tells.values()].map(T => T.zone), ...[...pools.values()].map(P => P.zone)].filter(Boolean);
+    if (flat.length > 4) flat.sort((a, b) => Math.hypot(a.x - pred.state.x, a.z - pred.state.z) - Math.hypot(b.x - pred.state.x, b.z - pred.state.z));
+    if (flat.length || S.trampled) { app.worldView?.ground?.trample?.(flat.slice(0, 4)); S.trampled = flat.length > 0; }
   }
   function onEvent(e) {
     const me = S.meId;
@@ -852,8 +866,11 @@ export async function show(app, { enter = null } = {}) {
     // shows from further away (60 m, no name) so you can find who has work for you across a town
     for (const n of S.npcs) {
       const d = Math.hypot(n.x - pred.state.x, n.z - pred.state.z);
-      if ((d >= 22 && !(n.mark && d < 60)) || !actors.shown('npc:' + n.id)) continue;
-      S.tags.push({ id: 'npc:' + n.id, x: n.x, y: heightAt(n.x, n.z), z: n.z, h: 1.85, name: d < 22 ? n.name : '', mark: n.mark || '', cls: `npc${n.mark ? ' quest' : ''}`, hp: null });
+      // (a name waits for the body; a ! / ? doesn't — bodies load nearest first, one at a time, and the mark is how you
+      // find who has work for you from across town)
+      const shown = actors.shown('npc:' + n.id);
+      if ((d >= 22 && !(n.mark && d < 60)) || (!shown && !n.mark)) continue;
+      S.tags.push({ id: 'npc:' + n.id, x: n.x, y: heightAt(n.x, n.z), z: n.z, h: 1.85, name: d < 22 && shown ? n.name : '', mark: n.mark || '', cls: `npc${n.mark ? ' quest' : ''}`, hp: null });
     }
     if ((slowTick += dt) > 0.5) {
       slowTick = 0;
@@ -924,7 +941,7 @@ export async function show(app, { enter = null } = {}) {
       if (!mark && n.services?.some(v => v.kind === 'arena') && app.arena?.rewards?.length) mark = '?';   // an arena reward to hand in
       const prev = S.npcs.find(x => x.id === n.id);
       near.push({ id: n.id, name: n.name, x: at[0], z: at[1], quest: !!mark, mark, face: prev?.face, escort: esc.has(n.id) });
-      actors.npc(n);
+      actors.npc(n, { quest: !!mark });
     }
     S.npcs = near;
   }

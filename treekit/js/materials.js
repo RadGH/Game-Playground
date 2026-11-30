@@ -12,7 +12,7 @@
 //   Materials are cached per (cheap, wind object): two winds (say a snowy one beside a green one) get two sets.
 import * as THREE from 'three';
 import { loadFoliageAtlas, makeSurface } from '../../highdef-3d/js/kit/textures.js';
-import { tuftAtlas, tuftMaterials } from './tufts.js';
+import { tuftAtlas, tuftMaterials, softLeafShadow } from './tufts.js';
 import { cardAtlas } from './cards.js';
 import { applyTreeWind } from './wind.js';
 
@@ -56,14 +56,15 @@ async function make(cheap, wind) {
       : new THREE.MeshStandardMaterial({ map: bark.map, vertexColors: true, roughness: 0.95 })));
   };
   const barkMat = barkFor('pine');
-  const leafMat = W(twoSidedLeaf(cheap
+  const leafMat = W(softLeafShadow(twoSidedLeaf(cheap
     ? new THREE.MeshLambertMaterial({ map: atlas.texture, alphaTest: 0.35, side: THREE.DoubleSide, vertexColors: true, emissive: '#1c2a12', emissiveMap: atlas.texture, emissiveIntensity: 0.5 })
-    : new THREE.MeshStandardMaterial({ map: atlas.texture, alphaTest: 0.3, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, emissive: '#1c2a12', emissiveMap: atlas.texture, emissiveIntensity: 0.55 })));
+    : new THREE.MeshStandardMaterial({ map: atlas.texture, alphaTest: 0.3, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, emissive: '#1c2a12', emissiveMap: atlas.texture, emissiveIntensity: 0.55 }))));
+  // leaf cards take soft shadows on themselves too (round 4: dimmer in shadow, never black — tufts.js softLeafShadow)
   // the kit's own cards (round 3): fronds, fan leaves, willow curtains, accents
   const cards = cardAtlas();
-  const cardMat = W(twoSidedLeaf(cheap
+  const cardMat = W(softLeafShadow(twoSidedLeaf(cheap
     ? new THREE.MeshLambertMaterial({ map: cards.texture, alphaTest: 0.4, side: THREE.DoubleSide, vertexColors: true, emissive: '#1c2a12', emissiveMap: cards.texture, emissiveIntensity: 0.45 })
-    : new THREE.MeshStandardMaterial({ map: cards.texture, alphaTest: 0.4, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, emissive: '#1c2a12', emissiveMap: cards.texture, emissiveIntensity: 0.5 }), 'tk-card-2side'));
+    : new THREE.MeshStandardMaterial({ map: cards.texture, alphaTest: 0.4, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, emissive: '#1c2a12', emissiveMap: cards.texture, emissiveIntensity: 0.5 }), 'tk-card-2side')));
   // shadows bend with the tree; the leaf cards' shadows are leaf-shaped (the picture's alpha), not whole cards
   const barkDepth = wind ? W(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })) : null;
   const leafDepth = W(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: atlas.texture, alphaTest: 0.35, side: THREE.DoubleSide }));

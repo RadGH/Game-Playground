@@ -905,7 +905,7 @@ export function buildStoryTree(name, opts = {}) {
     if (plan.clumps.length && opts.tufts) { if (leafy > 0 || plan.fruit.length) tufts = buildTufts(leafy > 0 ? (plan.strands.length ? { ...plan, clumps: [...plan.clumps, ...strandClumps(plan, lod)] } : plan) : { ...plan, clumps: [] }, tuftOpts); }
     else if (plan.clumps.length && leafy > 0) drawClumps(leaf, plan, L, lod);
     if (plan.tiers.length && opts.tufts && !tufts && leafy > 0) {
-      tufts = buildTufts({ seed: plan.seed, clumps: tierClumps(plan, lod), S: plan.S }, { ...tuftOpts, per: (plan.form === 'crown' ? 0.85 : 0.42) * plan.S.tuftCount });
+      tufts = buildTufts({ seed: plan.seed, clumps: tierClumps(plan, lod), S: plan.S, canopy: plan.canopy }, { ...tuftOpts, per: (plan.form === 'crown' ? 0.85 : 0.42) * plan.S.tuftCount });
     }
     if (leafy > 0 && !opts.tufts) drawStrands(leaf, plan, L, lod, cards, season === 'autumn' ? 2 : 0);   // with tufts: strandClumps
     if (plan.tiers.length && leafy > 0) drawTiers(leaf, plan, L, lod, { cones: !!opts.tufts });

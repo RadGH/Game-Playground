@@ -384,9 +384,10 @@ async function buildBiome() {
   const fl = $('b-facts'); fl.textContent = '';
   for (const [a, b] of [['Trees', fmt(P.counts.trees, { decimals: 0 })], ['Bushes', fmt(P.counts.shrubs, { decimals: 0 })], ['Fallen trees, stumps, logs', fmt(P.counts.deadwood, { decimals: 0 })], ['Leaf piles', fmt(P.counts.piles, { decimals: 0 })], ['Season', SEASON_LABEL[P.season]], ['Falling leaves', falling ? fmt(falling.count, { decimals: 0 }) : 'none']]) { const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; fl.append(dt, dd); }
 }
+let sunOff = [70, 110, 45], lastSunR = 110;   // where the sun stands from the view's middle (tests: __tk.sunAt)
 function frameSun(r) {
   Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 400 }); sun.shadow.camera.updateProjectionMatrix();
-  sun.position.set(controls.target.x + 70, 110, controls.target.z + 45); sun.target.position.copy(controls.target);
+  sun.position.set(controls.target.x + sunOff[0], sunOff[1], controls.target.z + sunOff[2]); sun.target.position.copy(controls.target); lastSunR = r;
 }
 
 let building = null, again = false, rebuilt = 0;
@@ -741,6 +742,8 @@ window.__tk = {
   show: (id, lod = state.lod) => { state.id = id; state.kind = kindsOf(id)[0]?.[0] || null; state.lod = lod; panelOne(); return rebuild(); },
   get view() { return view; },
   /** point the camera (tests, close-ups): look([x,y,z], [tx,ty,tz]) */
+  /** move the sun (round-4 shadow shots): sunAt([dx, y, dz]) from the view's middle */
+  sunAt: off => { sunOff = off.slice(0, 3); frameSun(lastSunR); },
   look: (pos, target) => { camera.position.set(...pos); controls.target.set(...target); controls.update(); },
 };
 panelOne(); panelGallery(); panelForest(); panelMatrix(); panelBiome();

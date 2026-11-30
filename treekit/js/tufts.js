@@ -93,6 +93,8 @@ export function tuftAtlas() {
 // so Medium and Low cost about what they did; High, the desktop level, got the extra leaves)
 const PER_CLUMP = [26, 12, 5];
 const GROW = [1, 1.06, 1.12];
+/** How much a tuft's light normal follows the whole canopy (0 = only its own clump, round 4: 0.5). */
+export const CANOPY_BEND = 0.5;
 
 /** The spire look for a needle kind (data/leaves.json spire looks: generic, spruce, fir, cedar). */
 const SPIRE_LOOK = { needle: 0, pine: 0, spruce: 1, fir: 2, cedar: 3, juniper: 3 };
@@ -166,6 +168,7 @@ export function buildTufts(plan, { lod = 0, shade, kind = 'leaf', atlas, per = 1
   const pos = [], nor = [], uv = [], col = [], wind = [], corner = [], size = [], rot = [], cellA = [], idx = [];
   const n = PER_CLUMP[clamp(lod, 0, 2)] * per;
   let maxSize = 0, top = 0, reach = 0;
+  const cv = plan.canopy, bend = cv ? CANOPY_BEND : 0, canopyOut = p => (cv ? new THREE.Vector3((p.x - cv.c.x) / Math.max(0.5, cv.R), (p.y - cv.c.y) / Math.max(0.5, cv.H), (p.z - cv.c.z) / Math.max(0.5, cv.R)).normalize() : new THREE.Vector3());
   const slotOf = (k, look) => (atlas.slot ? atlas.slot(k, look) : { col: look % 4, row: Math.max(0, TUFT_KINDS.indexOf(k)) });   // a stand-in atlas (node tests): one row per kind
   const push = (p, nn, s, c, k, look, r0, w, ph) => {
     const sl = slotOf(k, look);
@@ -193,9 +196,11 @@ export function buildTufts(plan, { lod = 0, shade, kind = 'leaf', atlas, per = 1
       const shell = k % 5 === 0 ? lerp(0.15, 0.4, rng()) : lerp(0.55, 0.82, rng());
       const d = new THREE.Vector3(Math.cos(a) * rr, y * (cl.flat ?? 0.86), Math.sin(a) * rr);
       const p = cl.c.clone().addScaledVector(d, cl.r * shell);
-      const nn = d.clone().add(new THREE.Vector3(0, 0.3, 0)).normalize();
+      // round 4: the normal leans out of the whole CANOPY as well as out of its clump, so the crown lights as one soft
+      // volume (bright on the sunny side and top, darker underneath) instead of a pile of separately lit balls
+      const nn = d.clone().multiplyScalar(1 - bend).addScaledVector(canopyOut(p), bend).add(new THREE.Vector3(0, 0.3, 0)).normalize();
       const s = cl.r * lerp(0.5, 0.66, rng()) * (cl.flat ? 1.15 : 1) * (shell < 0.5 ? 1.15 : 1) * sizeK * GROW[clamp(lod, 0, 2)];
-      const c0 = shade(p, cl), deep = shell < 0.5 ? 0.74 : 1;
+      const c0 = shade(p, cl), deep = shell < 0.5 ? 0.8 : 1;   // round 4: 0.74 → 0.8 (deep tufts were near black once shadowed)
       const c = deep === 1 ? c0 : c0.map(x => x * deep);
       const look = cl.look ?? Math.floor(rng() * 4);
       const r0 = (LEAVES.tufts[k0]?.painter === 'needle') ? (rng() - 0.5) * 0.5 : rng() * TAU, w = clamp(0.45 + 0.5 * (p.clone().sub(cl.c).length() / cl.r), 0.45, 0.95), ph = cl.ph ?? rng();
@@ -277,6 +282,56 @@ const NEAR_FADE = `
     float tuftN = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     if (tuftN > tuftK) discard;
   }`;
+// ---------------------------------------------------------------- shadows on the crown (round 4, 2026-11-30)
+// Owner: "the shadows are a bit too strong … too many shadows even at the tops of the trees … the shadows seem to be
+// flat images". Why: three.js looks a tuft's shadow up ONCE, at its centre (the corners are pushed out in view space
+// AFTER the world position is taken), so a whole tuft is either lit or dark — a flat dark picture. And in the shadow
+// pass the same tuft is drawn as a card facing the SUN through that very centre, so it (and every tuft of the outer
+// layer around it) sits right on top of its own lookup point: tufts on the sunny top shadowed themselves, in blotches.
+// Now the lookup point moves TOWARD THE SUN by about a tuft's size (TUFT_SUN_REACH × aSize): a tuft is in shadow only
+// when leaves clearly further out stand between it and the sun — the sunny side of every clump is lit, its far side
+// and the inside of the crown are not, like a soft ball. The sun's direction comes from the shadow matrix itself
+// (its depth row), so it works for any sun without a new uniform.
+/** How far toward the sun (× the tuft's own size) a tuft looks for its shadow. 0 = the old behaviour. */
+export const TUFT_SUN_REACH = 1.1;
+/** A leaf in shadow keeps this share of the sun (soft foliage self-shadow: dimmer, never black). Ground shadows are untouched. */
+export const LEAF_SHADOW = 0.55;
+/** Sunlight scattered through the crown (× the sun's light, more on the sunny side): leaves in shade keep their green. */
+export const LEAF_FILL = 0.22;
+const FILL = k => `
+#if defined( RE_IndirectDiffuse ) && NUM_DIR_LIGHTS > 0
+  irradiance += directionalLights[ 0 ].color * ${k.toFixed(3)} * ( 0.55 + 0.45 * dot( geometryNormal, directionalLights[ 0 ].direction ) );
+#endif`;
+const SUN_LOOKUP = `
+  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+  {
+    mat4 tkS = directionalShadowMatrix[ 0 ];
+    vec3 tkAway = vec3( tkS[0][2], tkS[1][2], tkS[2][2] );   // the way the shadow depth grows = away from the sun
+    worldPosition.xyz -= normalize( tkAway + vec3( 0.0, 1e-6, 0.0 ) ) * aSize * tuftScale * ${TUFT_SUN_REACH.toFixed(2)};
+  }
+  #endif`;
+/**
+ * The lights chunk with the sun's shadow on a leaf softened to LEAF_SHADOW (the shadow light term 1 → 1 - k·shadow),
+ * plus LEAF_FILL: some of the sun's light reaching every leaf (scattered through the crown), so shade is green, not black.
+ * Pure string work on three.js's own chunk, so tests can check it without a browser.
+ */
+export function softLeafLights(chunk = THREE.ShaderChunk.lights_fragment_begin, k = LEAF_SHADOW, fill = LEAF_FILL) {
+  const a = 'directionalLightShadow.shadowIntensity,';
+  if (!chunk.includes(a)) return chunk;   // a three.js whose chunk changed: keep its own (full) shadows
+  return chunk.split(a).join(`directionalLightShadow.shadowIntensity * ${k.toFixed(3)},`) + FILL(fill);
+}
+/** Make a leaf material (tufts, leaf cards) take soft shadows on itself. Adds to onBeforeCompile; the key grows. */
+export function softLeafShadow(material, k = LEAF_SHADOW) {
+  const prev = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, r) => {
+    if (prev) prev(shader, r);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_begin>', softLeafLights(undefined, k));
+  };
+  const k0 = material.customProgramCacheKey?.bind(material);
+  material.customProgramCacheKey = () => (k0 ? k0() : '') + '|tk-soft' + k;
+  return material;
+}
+
 function tuftShader(material, key, atlas) {
   const prev = material.onBeforeCompile;
   material.onBeforeCompile = (shader, r) => {
@@ -286,7 +341,8 @@ function tuftShader(material, key, atlas) {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 aCorner; attribute float aSize; attribute float aRot; attribute vec2 aCell; uniform vec3 uTuftGrid;' + (see ? '\nvarying float vTuftDepth;' : ''))
       .replace('#include <uv_vertex>', '#include <uv_vertex>' + CELL_UV)
-      .replace('#include <project_vertex>', PROJECT + (see ? '\n  vTuftDepth = -mvPosition.z;' : ''));
+      .replace('#include <project_vertex>', PROJECT + (see ? '\n  vTuftDepth = -mvPosition.z;' : ''))
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>' + (see ? SUN_LOOKUP : ''));
     if (see) shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vTuftDepth;')
       .replace('#include <alphatest_fragment>', NEAR_FADE + '\n#include <alphatest_fragment>')
@@ -305,6 +361,7 @@ export function tuftMaterials(atlas, { cheap = false, wind = m => m } = {}) {
     : new THREE.MeshStandardMaterial({ ...common, roughness: 0.9, emissive: '#1a2610', emissiveMap: atlas.texture, emissiveIntensity: 0.5 });
   wind(color, 0.45);
   tuftShader(color, cheap ? 'ow-tuft-lambert' : 'ow-tuft-std', atlas);
+  softLeafShadow(color);
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: atlas.texture, alphaTest: 0.42, side: THREE.DoubleSide });
   wind(depth, 0.45);
   tuftShader(depth, 'ow-tuft-depth', atlas);

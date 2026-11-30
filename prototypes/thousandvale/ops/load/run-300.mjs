@@ -19,7 +19,7 @@
 import { fork, spawn } from 'node:child_process';
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { cpus, loadavg, hostname, totalmem } from 'node:os';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -29,7 +29,7 @@ const L26 = 'abcdefghijklmnopqrstuvwxyz';
 
 // ------------------------------------------------------------------------------------------------ child: one slice
 if (process.argv.includes('--child')) {
-  const { startBot } = await import(resolve(HERE, '../../tools/bot-client.mjs'));
+  const { startBot } = await import(pathToFileURL(resolve(HERE, '../../tools/bot-client.mjs')).href);
   const cfg = JSON.parse(process.argv[process.argv.indexOf('--child') + 1]);
   const bots = []; let failed = 0;
   const name = i => { const n = cfg.first + i; return 'Ld ' + cfg.run + ' ' + L26[Math.floor(n / 676) % 26] + L26[Math.floor(n / 26) % 26] + L26[n % 26]; };
@@ -82,7 +82,7 @@ if (process.argv.includes('--child')) {
   const st0 = await status();
   if (!st0) { console.error(`no /status at ${http} — is the load server up? (ops/load/load-server.sh)`); process.exit(2); }
   if (st0.env === 'stable' && !arg('i-know-this-is-stable', false)) { console.error('refusing: that server reports env stable'); process.exit(2); }
-  const { PROTOCOL_VERSION } = await import(resolve(HERE, '../../js/net/protocol.js'));
+  const { PROTOCOL_VERSION } = await import(pathToFileURL(resolve(HERE, '../../js/net/protocol.js')).href);
   if (st0.protocol != null && st0.protocol !== PROTOCOL_VERSION) { console.error(`refusing: the server speaks protocol ${st0.protocol}, these bots ${PROTOCOL_VERSION} — pack the bots from the same build (ops/load/pack-bots.sh)`); process.exit(2); }
   console.log(`== ${BOTS} bots, ${PROCS} processes, scenario ${scenario}, ${SECONDS} s measured, target ${http} (build ${st0.build}, ccu ${st0.ccu})`);
 

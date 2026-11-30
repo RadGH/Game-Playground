@@ -9,7 +9,7 @@
 // node one rank. Spells no tree uses any more are removed from data/spells.json, except ones a round-2 class still
 // uses. The tree rules are in tools/trees/_dsl.mjs.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -28,7 +28,7 @@ for (const f of files) {
   const cls = f.replace(/\.mjs$/, '');
   const def = classes.classes[cls];
   if (!def) throw new Error(`tools/trees/${f}: no class "${cls}" in data/classes.json`);
-  const t = (await import(join(here, 'trees', f))).default;
+  const t = (await import(pathToFileURL(join(here, 'trees', f)).href)).default;
   def.nodes = t.nodes;
   delete def.paths;
   for (const k of ['starter', 'blurb', 'role', 'dualWield', 'growth']) if (t[k] !== undefined) def[k] = t[k];

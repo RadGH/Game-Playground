@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const RULES = join(dirname(fileURLToPath(import.meta.url)), '../../js/rules');
 /** Stream C's files (terrain-read.js is stream B's, dungeon-tiers.js stream E's: purity applies, the import rule is theirs). */
@@ -53,7 +53,7 @@ test('only js/rules/farhold.js imports Farhold or Emberveil; everything else sta
 test('every js/rules module loads in plain Node with no Three.js loader registered', async () => {
   for (const f of files) {
     if (OTHERS.has(f)) continue;
-    await assert.doesNotReject(import(join(RULES, f)), f);
+    await assert.doesNotReject(import(pathToFileURL(join(RULES, f)).href), f);
   }
 });
 

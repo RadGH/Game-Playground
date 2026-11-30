@@ -23,7 +23,7 @@ const lines = readdirSync(dir).filter(f => /^\d{4}-\d{2}\.jsonl$/.test(f)).sort(
 
 // titles from the game metas, when this runs inside the repo
 let TITLES = {};
-try { const metas = await import(resolve(dirname(fileURLToPath(import.meta.url)), '../js/games/metas.js')); TITLES = Object.fromEntries(Object.entries(metas.GAMES).map(([id, g]) => [id, g.meta.title])); } catch { /* titles optional */ }
+try { const metas = await import(new URL('../js/games/metas.js', import.meta.url).href); TITLES = Object.fromEntries(Object.entries(metas.GAMES).map(([id, g]) => [id, g.meta.title])); } catch { /* titles optional */ }
 
 const G = new Map(), get = id => { if (!G.has(id)) G.set(id, { id, plays: 0, secs: 0, limit: 0, early: 0, dropped: 0, ties: 0, coopWin: 0, coopRuns: 0, offered: 0, picked: 0, votes: 0, latest: new Map() }); return G.get(id); };
 let matches = 0, finals = 0;

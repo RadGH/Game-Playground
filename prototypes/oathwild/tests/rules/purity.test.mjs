@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const RULES = join(dirname(fileURLToPath(import.meta.url)), '../../js/rules');
 const files = readdirSync(RULES).filter(f => f.endsWith('.js'));
@@ -47,7 +47,7 @@ test('only farhold.js imports from outside js/rules (Farhold, Emberveil, Thousan
 });
 
 test('every rules module loads in plain Node', async () => {
-  for (const f of files) await assert.doesNotReject(import(join(RULES, f)), f);
+  for (const f of files) await assert.doesNotReject(import(pathToFileURL(join(RULES, f)).href), f);
 });
 
 test('seeded everywhere: every Farhold call that rolls dice is handed a generator', () => {

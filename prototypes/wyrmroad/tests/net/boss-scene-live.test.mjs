@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { heroOf, data, T } from './harness.mjs';
 
@@ -16,7 +16,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const until = async (fn, ms = 5000, what = 'condition') => { const t0 = Date.now(); while (!fn()) { if (Date.now() - t0 > ms) throw new Error('timed out waiting for ' + what); await sleep(10); } };
 
 test('a pre-boss scene over the real server: held until the host has read it', { skip: !HAVE_WS && 'run npm install in prototypes/wyrmroad', timeout: 90000 }, async t => {
-  const WSmod = (await import(resolve(GAME, 'node_modules/ws/index.js'))).default, WebSocket = WSmod.WebSocket || WSmod;
+  const WSmod = (await import(pathToFileURL(resolve(GAME, 'node_modules/ws/index.js')).href)).default, WebSocket = WSmod.WebSocket || WSmod;
   const { Net } = await import('../../js/net/client.js');
   const { createNetSession } = await import('../../js/net/session.js');
   const port = 20000 + Math.floor(Math.random() * 20000);

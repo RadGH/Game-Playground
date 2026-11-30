@@ -14,6 +14,7 @@ import { buildTown, BOUNDS, SQUARE } from './world.js';
 import { splatActor } from './actor.js';
 import { uniforms, groundMat } from './shade.js';
 import { densityFor } from './splats.js';
+import { buildModels } from './models.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { createWhatsNew } from '../../shared/whats-new.js';
 
@@ -25,6 +26,7 @@ const q = new URLSearchParams(location.search);
 const PITCH = 30 * Math.PI / 180, YAW = Math.PI / 4;            // the classic 2:1 isometric look
 const VIEW = new THREE.Vector3(Math.sin(YAW) * Math.cos(PITCH), Math.sin(PITCH), Math.cos(YAW) * Math.cos(PITCH));
 const ZOOMS = [{ id: 'near', label: 'Near', h: 11 }, { id: 'mid', label: 'Middle', h: 15 }, { id: 'far', label: 'Far', h: 21 }];
+const DRAWS = [{ id: 'splats', label: 'Splats' }, { id: 'pixel', label: '3D models, pixelated' }, { id: 'smooth', label: '3D models, smooth' }];
 const PIXELS = [3, 4, 5, 6];   // 2 px close up would be ~60 million splats
 const store = {
   get(k, d) { try { const v = localStorage.getItem('splat-town:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -39,6 +41,8 @@ const S = {
   poster: q.get('poster') === '1' || store.get('poster', false),
   wind: store.get('wind', true),
   grass: q.get('grass') !== '0' && store.get('grass', true),
+  // what draws the town: splats (the experiment), or the same town as ordinary 3D models, pixelated or smooth
+  draw: DRAWS.some(d => d.id === q.get('draw')) ? q.get('draw') : store.get('draw', 'splats'),
 };
 const zoomH = () => (ZOOMS.find(z => z.id === S.zoom) || ZOOMS[1]).h;
 
@@ -58,12 +62,30 @@ const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 300);
 camera.up.set(0, 1, 0);
 uniforms.uViewDir.value.copy(VIEW);
 
+// "3D models, smooth": a full-size target with edge smoothing (4 samples)
+const full = new THREE.WebGLRenderTarget(1, 1, { samples: 4, depthBuffer: true });
+// the screen pass: splats arrive finished (lit, filmic, gamma); models arrive in linear light and get the same filmic
+// curve, gamma and small palette here (uGrade), so both modes look alike
 const blitScene = new THREE.Scene(), blitCam = new THREE.Camera();
-blitScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-  uniforms: { t: { value: low.texture } }, depthTest: false, depthWrite: false,
+const blitMat = new THREE.ShaderMaterial({
+  uniforms: { t: { value: low.texture }, uGrade: { value: 0 }, uPoster: uniforms.uPoster }, depthTest: false, depthWrite: false,
   vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-  fragmentShader: 'uniform sampler2D t; varying vec2 u; void main(){ gl_FragColor = texture2D(t, u); }',
-})));
+  fragmentShader: /* glsl */`
+    uniform sampler2D t; uniform float uGrade; uniform float uPoster; varying vec2 u;
+    void main(){
+      vec3 c = texture2D(t, u).rgb;
+      if (uGrade > 0.5) {
+        c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14);
+        c = pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
+        if (uPoster > 0.5) { float l = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-3); c *= (floor(l * 7.0 + 0.5) / 7.0 + 0.03) / l; c = clamp(c, 0.0, 1.0); }
+      }
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+});
+blitScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), blitMat));
+renderer.shadowMap.enabled = true;
+renderer.info.autoReset = false;   // counted over the whole frame (reset at its start), not just the last pass
+renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(BOUNDS.x1 - BOUNDS.x0 + 80, BOUNDS.z1 - BOUNDS.z0 + 80).rotateX(-Math.PI / 2), groundMat);
 ground.position.set((BOUNDS.x0 + BOUNDS.x1) / 2, 0, (BOUNDS.z0 + BOUNDS.z1) / 2);
@@ -92,6 +114,7 @@ function layout() {
   canvas.style.width = lowW * S.pix + 'px'; canvas.style.height = lowH * S.pix + 'px';
   renderer.setSize(lowW * S.pix, lowH * S.pix, false);
   low.setSize(lowW, lowH);
+  full.setSize(lowW * S.pix, lowH * S.pix);
   // at least 1.2 × the zoom height across, so a tall phone screen sees as much town as a wide one
   cell = Math.max(zoomH() / lowH, zoomH() * 1.2 / lowW);
   uniforms.uCell.value = cell;
@@ -117,8 +140,37 @@ async function buildWorld() {
     for (const a of actors) resplat(a);
     if (player) document.body.classList.remove('loading');
     building = null;
+    applyDraw();
   })();
   return building;
+}
+
+// ---------------------------------------------------------------- "Draw with": splats or the same town as 3D models
+let models = null, modelsLoading = null;
+const modelMode = () => S.draw !== 'splats' && !!models;
+function ensureModels() {
+  if (models || modelsLoading || !W) return modelsLoading;
+  modelsLoading = (async () => {
+    document.body.classList.add('loading');
+    models = await buildModels({ trees: W.trees, onProgress: (f, msg) => { statusEl.textContent = msg + '…'; barEl.style.width = Math.round(f * 100) + '%'; } });
+    scene.add(models.group);
+    if (player) document.body.classList.remove('loading');
+    modelsLoading = null;
+    applyDraw();
+  })();
+  return modelsLoading;
+}
+/** show one set or the other: the splat clouds + splat ground, or the models + Tabard meshes */
+function applyDraw() {
+  if (S.draw !== 'splats' && !models) ensureModels();
+  const m = modelMode();
+  for (const o of W?.objects || []) o.visible = !m;
+  ground.visible = !m;
+  if (models) models.group.visible = m;
+  for (const a of actors) {
+    if (a.splat) { a.splat.points.visible = !m; if (a.splat.xray) a.splat.xray.visible = !m; }
+    a.tab.group.visible = m;
+  }
 }
 /** sample a villager's splats again (pixel size or zoom changed) */
 function resplat(a) {
@@ -144,7 +196,11 @@ async function makePerson(p, i) {
   const a = { tab, x: spot[0], z: spot[1], yaw: Math.random() * 6.28, path: null, speed: 0, state: 'idle', wait: 1 + Math.random() * 3, clip: 'idle', npc: !p.hero, seed: 11 + i * 17 };
   [a.x, a.z] = W.walk.push(a.x, a.z);
   resplat(a);
+  // the meshes underneath, shown when drawing with 3D models
+  tab.group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  scene.add(tab.group);
   actors.push(a);
+  applyDraw();
   return a;
 }
 
@@ -271,6 +327,7 @@ const focus = new THREE.Vector3();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   frames++; fpsT += dt; if (fpsT > 0.5) { fps = Math.round(frames / fpsT); frames = 0; fpsT = 0; drawStats(); }
+  renderer.info.reset();
   uniforms.uTime.value = now / 1000;
   uniforms.uWind.value = S.wind ? 1 : 0;
   uniforms.uPoster.value = S.poster ? 1 : 0;
@@ -294,8 +351,13 @@ function frame(now) {
   camera.updateMatrixWorld();
   uniforms.uTorch.value.set(focus.x, 1.4, focus.z, 10);
 
-  // the sun's depth map, around the hero, moved by whole texels
-  if (S.shadows) {
+  const m = modelMode();
+  if (models) {
+    models.lights.sync(uniforms, focus, S.shadows);
+    models.wind.set({ strength: S.wind ? 0.3 : 0 }); models.wind.update(dt);
+  }
+  // the sun's depth map for the splats, around the hero, moved by whole texels (the models use three.js's own)
+  if (S.shadows && !m) {
     const L = uniforms.uSunDir.value, texel = SHADOW_BOX / SHADOW_SIZE;
     shadowCam.position.copy(focus).addScaledVector(L, 80); shadowCam.lookAt(focus);
     const sx = new THREE.Vector3(1, 0, 0).applyQuaternion(shadowCam.quaternion), sy = new THREE.Vector3(0, 1, 0).applyQuaternion(shadowCam.quaternion);
@@ -309,7 +371,10 @@ function frame(now) {
     swap(false);
   }
   uniforms.uPt.value = 1;
-  renderer.setRenderTarget(low);
+  // splats and "pixelated" models: the small picture, one pixel per cell; "smooth" models: the full-size picture
+  const target = m && S.draw === 'smooth' ? full : low;
+  blitMat.uniforms.t.value = target.texture; blitMat.uniforms.uGrade.value = m ? 1 : 0;
+  renderer.setRenderTarget(target);
   renderer.setClearColor(skyColour, 1);
   renderer.clear(); renderer.render(scene, camera);
   renderer.setRenderTarget(null); renderer.render(blitScene, blitCam);
@@ -332,6 +397,8 @@ function drawMenu() {
   const body = document.getElementById('menu-body');
   const chips = (name, list, cur) => list.map(([v, l]) => `<button type="button" class="chip" data-set="${name}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join('');
   body.innerHTML = `
+    <section><h3>Draw with</h3><p class="help">The same town, people and light three ways: square splats (the experiment), the ordinary 3D models drawn small and blown up into pixels, or the 3D models at full sharpness. The models load the first time you pick them.</p>
+      <div class="chips">${chips('draw', DRAWS.map(d => [d.id, d.label]), S.draw)}</div></section>
     <section><h3>Pixel size</h3><p class="help">How many screen pixels one splat covers. Bigger = chunkier art. Changing it samples the town again (a few seconds).</p>
       <div class="chips">${chips('pix', PIXELS.map(p => [p, p + ' px']), S.pix)}</div></section>
     <section><h3>Camera distance</h3><div class="chips">${chips('zoom', ZOOMS.map(z => [z.id, z.label]), S.zoom)}</div></section>
@@ -347,8 +414,11 @@ function drawMenu() {
   body.querySelectorAll('[data-set]').forEach(b => b.onclick = () => {
     const k = b.dataset.set, raw = b.dataset.v, v = raw === 'true' ? true : raw === 'false' ? false : isNaN(Number(raw)) ? raw : Number(raw);
     const old = S[k]; S[k] = v; store.set(k, v); drawMenu();
-    if ((k === 'pix' || k === 'zoom') && old !== v) { layout(); if (Math.abs(cell - builtCell) / builtCell > 0.05) buildWorld(); }
+    // the splats are sampled for one cell size: sample again only when they are what's on screen (or on the way back)
+    const resample = () => { if (S.draw === 'splats' && Math.abs(cell - builtCell) / builtCell > 0.05) buildWorld(); };
+    if ((k === 'pix' || k === 'zoom') && old !== v) { layout(); resample(); }
     if (k === 'grass' && old !== v) buildWorld();
+    if (k === 'draw' && old !== v) { applyDraw(); resample(); }
   });
   const hr = body.querySelector('#hour');
   hr.oninput = () => { S.hour = Number(hr.value); setTime(S.hour); body.querySelector('#hour-out').textContent = clockText(S.hour); store.set('hour', S.hour); };
@@ -358,11 +428,15 @@ const clockText = h => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(
 function drawStats() {
   if (!W) return;
   const people = actors.reduce((n, a) => n + a.splat.count, 0);
+  if (modelMode()) {
+    statsEl.innerHTML = `<b>${fps}</b> frames a second · drawing the 3D models${S.draw === 'pixel' ? `, picture ${lowW}×${lowH}` : ', full size'} · ${renderer.info.render.triangles.toLocaleString()} triangles · ${renderer.info.render.calls} draw calls`;
+    return;
+  }
   statsEl.innerHTML = `<b>${fps}</b> frames a second · <b>${(W.stats.splats / 1e6).toFixed(2)}M</b> town splats (${W.stats.houses} houses, ${W.stats.trees} trees) · <b>${Math.round(people / 1000)}k</b> on ${actors.length} people · picture ${lowW}×${lowH}`;
 }
 
 // ---------------------------------------------------------------- start
-window.splatTown = { ready: false, state: S, actors, get world() { return W; } };
+window.splatTown = { ready: false, state: S, actors, get world() { return W; }, get models() { return models; }, get drawing() { return modelMode() ? S.draw : 'splats'; } };
 let resizeT = 0;
 addEventListener('resize', () => {
   layout();

@@ -27,6 +27,17 @@ await page.mouse.click(vp.width * 0.3, vp.height * 0.35);
 await page.waitForTimeout(2500);
 await page.screenshot({ path: `${OUT}${tag}-walk.png` });
 console.log('hero at', JSON.stringify(await page.evaluate(() => { const a = window.splatTown.actors[0]; return [a.x.toFixed(1), a.z.toFixed(1), a.clip]; })));
+// "Draw with": the same spot as 3D models, pixelated and smooth (they load on first use)
+const models = async (draw, hour, name) => {
+  await page.goto(`http://localhost:8401/splat-town/?hour=${hour}&draw=${draw}`);
+  await page.waitForFunction(d => window.splatTown?.ready && window.splatTown.drawing === d, draw, { timeout: 240000 });
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${OUT}${tag}-${name}.png` });
+  console.log(name, await page.locator('#stats').textContent());
+};
+await models('pixel', 15, 'models-pixel');
+await models('smooth', 15, 'models-smooth');
+if (process.argv.includes('--models-night')) await models('smooth', 23, 'models-night');
 if (!quick) {
   await go('hour=19.2', 'dusk');
   await go('hour=23', 'night');

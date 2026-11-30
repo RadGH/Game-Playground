@@ -8,7 +8,9 @@
     "A small town to walk around in, where every house, tree, blade of grass and person is made of tiny square splats lit as you watch.",
     "Click, tap or hold on the ground to run there; WASD, arrow keys and a gamepad work too.",
     "The menu sets the pixel size, how far the camera sits, the time of day (or lets the day pass), shadows, wind and grass.",
-    "At night your hero carries a warm light; villagers wander the streets and stop to chat in the square."
+    "At night your hero carries a warm light; villagers wander the streets and stop to chat in the square.",
+    "New in the menu: Draw with — switch the same town between splats, ordinary 3D models made into pixels, and smooth 3D models.",
+    "Painted walls and awnings now show their true colours (they were drawn a little too dark)."
    ]
   }
  ]

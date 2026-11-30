@@ -25,7 +25,7 @@ const STREETS = [
   { from: [40, -46], to: [40, -10], width: 5, seed: 9, sides: 'both' },
 ];
 
-const TOWN = {
+export const TOWN = {
   seed: 12, culture: 'vale-town',
   streets: STREETS,
   houses: [
@@ -75,7 +75,9 @@ export async function buildTown({ cell, viewDir, quality = 'medium', grass = tru
       // the kit's shader: each atlas square repeats on its own — tile.xy + fract(uv) · tile.zw
       const tx = T[v0 * 4] / 65535, ty = T[v0 * 4 + 1] / 65535, tw = T[v0 * 4 + 2] / 65535, th = T[v0 * 4 + 3] / 65535;
       const s = texel(atlas, tx + (u - Math.floor(u)) * tw, ty + (v - Math.floor(v)) * th);
-      return [s[0] * C[v0 * 4] / 255, s[1] * C[v0 * 4 + 1] / 255, s[2] * C[v0 * 4 + 2] / 255, 1, 0, 0.82, 0];
+      // the tint is a vertex colour, which three.js multiplies in LINEAR light: do the same, then back to sRGB (an sRGB
+      // multiply made every tinted wall darker than the kit draws it — found comparing with the "3D models" mode)
+      return [srgb(lin(s[0]) * C[v0 * 4] / 255), srgb(lin(s[1]) * C[v0 * 4 + 1] / 255), srgb(lin(s[2]) * C[v0 * 4 + 2] / 255), 1, 0, 0.82, 0];
     };
     sampleTriangles({ pos: g.attributes.position.array, nrm: g.attributes.normal.array }, density, buf, { seed: 100 + mi, keep, colour });
     add(buf, 'houses ' + mi);
@@ -136,6 +138,8 @@ export async function buildTown({ cell, viewDir, quality = 'medium', grass = tru
 }
 
 // ---------------------------------------------------------------- helpers
+const lin = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+const srgb = c => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
 function pointsOf(A, name) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(A.position, 3));

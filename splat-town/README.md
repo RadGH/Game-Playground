@@ -28,8 +28,25 @@ keys, a gamepad's left stick. ☰ Menu: pixel size (3-6 screen pixels per splat)
 far), time of day (or let the day pass — 4 minutes a day), shadows, wind, small palette, grass blades, and live numbers
 (frames a second, splat counts, the size of the pixel picture).
 
-Address options: `?pix=3..6&zoom=near|mid|far&hour=0..24&clock=1&shadows=0&grass=0&poster=1`. Settings are remembered
-in the browser.
+Address options: `?draw=splats|pixel|smooth&pix=3..6&zoom=near|mid|far&hour=0..24&clock=1&shadows=0&grass=0&poster=1`.
+Settings are remembered in the browser.
+
+## Draw with: splats or 3D models (owner 2026-11-30)
+
+*"Can we have a toggle that switches to real 3d models instead of splats, to swap between splat mode and regular?"* —
+☰ Menu → **Draw with**: **Splats** · **3D models, pixelated** (the ordinary models drawn into the same small picture and
+blown up — the usual "pixel filter") · **3D models, smooth** (full size, edge smoothing). Same town, same people (the
+Tabard meshes the splats follow), same time of day and hero light. `js/models.js` builds it the first time it is asked
+for (a few seconds): the House Kit's own meshes for the same description + seed, `treekit makeTree()` for every tree
+with the splat tree's species, seed, height, place and turn (so the models show the kit's real leaf tufts, bark
+pictures and wind), and a painted ground picture of the splat ground's grass, dry patches and cobbles. Light: a three.js
+sun with its shadow map, a sky/ground fill and a point light on the hero, all copied from the splat lighting every frame
+(× π, as three.js's Lambert divides by π); the models are drawn in linear light and the screen pass gives them the same
+filmic curve, gamma and small palette as the splats. Measured on the same spot: day within ~5 % brightness, night about
+equal. About 335 k triangles in ~280 draw calls, 60 fps here.
+
+Comparing the two found one splat bug, fixed: the House Kit's tints are vertex colours, which three.js multiplies in
+linear light; the sampler multiplied them in sRGB, so every tinted wall came out darker than the kit draws it.
 
 ## How it works
 
@@ -53,7 +70,7 @@ keeps at least 1.2 × its height across) → ~1.7-3 M splats. Each villager is 2
 
 Tests: `node --test splat-town/tests/splats.test.mjs` (cover, back faces, colours / see-through, same seed, matrix,
 skin hook, leaf balls, material guess, walk map). Pictures: `node splat-town/tests/shots.mjs [--phone] [--quick]` →
-`shots/` (day, a walk, dusk, night, near 3 px, far 6 px).
+`shots/` (day, a walk, the 3D models pixelated + smooth, dusk, night, near 3 px, far 6 px).
 
 ## What it shows about the look
 

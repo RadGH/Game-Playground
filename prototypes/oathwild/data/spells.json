@@ -2416,7 +2416,6 @@
   },
   "grasping_roots": {
    "name": "Grasping Roots",
-   "cast": 0.8,
    "shape": "ground",
    "element": "nature",
    "mult": 1.43,
@@ -5600,7 +5599,7 @@
   },
   "tornado": {
    "name": "Tornado",
-   "cast": 1.2,
+   "cast": 0.8,
    "shape": "ground",
    "element": "nature",
    "mult": 0.72,

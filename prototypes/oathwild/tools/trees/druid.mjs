@@ -64,7 +64,7 @@ export default {
       knock: { push: 2.5, down: 1 },
     },
     grasping_roots: {
-      name: 'Grasping Roots', cast: 0.8, shape: 'ground', element: 'nature', mult: 1.1, range: 22, radius: 5, delay: 0.3,
+      name: 'Grasping Roots', shape: 'ground', element: 'nature', mult: 1.1, range: 22, radius: 5, delay: 0.3,
       cooldown: 12, mp: 10, statuses: [{ id: 'root', seconds: 3 }],
       ranks: ranks({ radius: 1.5 }, { statuses: [{ id: 'bleed', seconds: 6 }] }),
     },
@@ -79,7 +79,7 @@ export default {
       ranks: ranks({ radius: 1.5 }, { statuses: [{ id: 'fear', seconds: 2 }] }),
     },
     tornado: {
-      name: 'Tornado', cast: 1.2, shape: 'ground', element: 'nature', mult: 0.55, range: 22, radius: 4.5, repeats: 6, repeatEvery: 0.4,
+      name: 'Tornado', cast: 0.8, shape: 'ground', element: 'nature', mult: 0.55, range: 22, radius: 4.5, repeats: 6, repeatEvery: 0.4,
       cooldown: 14, mp: 16, pullIn: { metres: 0.8 }, knock: { push: 2 },
       ranks: ranks({ repeats: 2 }, { radius: 1.5, knock: { push: 2, down: 1 } }),
     },

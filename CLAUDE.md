@@ -1,6 +1,6 @@
 # Playground — experiments for future games
 
-Reusable **experiments** (libraries, top-level folders), **prototypes** (games, under `prototypes/`) and a shared **library** of blueprints (`library/`). Owner: Radley Sustaire (independent). Sandbox: auto-commit freely.
+Reusable **experiments** (libraries, top-level folders; the home page groups them and keeps replaced ones in an **Archive** section — `data/experiments.json`: status `deprecated` + a `deprecated` note moves a card there. Improve an existing kit before starting a new one), **prototypes** (games, under `prototypes/`) and a shared **library** of blueprints (`library/`). Owner: Radley Sustaire (independent). Sandbox: auto-commit freely.
 
 **This file is a short index on purpose.** Each folder's own `README.md` holds its details and its history — read it before touching that folder, and write new notes THERE, never here. Add one line to the tables below when a folder is new; nothing more.
 
@@ -45,8 +45,8 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `iconkit/` | Icon Kit: layered spell icons (frame + tinted plate + glyph + glow, circle/square) + review of every game icon |
 | `voice-lab/` | Character voices: our formant synth (`FORMANT.md`), espeak, babble, Piper, Web Speech; presets, effects |
 | `lingo/` | Text language: templates, lexicon, traits, memory (`MEMORY.md`), scene awareness, relationships (`RELATIONS.md`) |
-| `avatar-2d/` | SVG paper-doll builder; `js/parts/chibi2-parts.js` registers every Chibi 2 part id |
-| `avatar-3d/` | Three.js characters (Chibi 2/2.5 — read `CHIBI2.md`), creatures, spell effects, vehicles + catalog, mounts |
+| `avatar-2d/` | DEPRECATED (owner 2026-11-30) — SVG paper-doll builder; `js/parts/chibi2-parts.js` still registers every Chibi 2 part id (Chibi 2.6 uses it) |
+| `avatar-3d/` | Three.js characters (Chibi 2.6 — read `CHIBI2.md`). Its creatures, mounts, vehicles and old spell-effects pages are DEPRECATED (owner 2026-11-30) |
 | `avatar-3d/chibi3`, `chibi4/`, `kestrel/` | DEPRECATED (owner 2026-11-30: only Chibi 2.6 and Tabard are maintained) — character-system trials — `CHIBI3.md`, `chibi4/README.md`, `kestrel/README.md`. Kestrel's Meshy male/female are NOT for games (owner 2026-11-11) |
 | `avatar-3d/tabard/` | Tabard: WoW-style low-poly painted characters, armour swappable per slot (painted boxes + swap-in pieces + props); free path |
 | `avatar-3d/spellkit/` | Spell Lab: layered WoW-style spell visuals (wind-up hands, ground indicators, missiles, impacts, lingering ground spells, auras) from JSON; Codex-painted textures; pooled, budgeted |

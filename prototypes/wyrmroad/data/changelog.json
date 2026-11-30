@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-smarter-arcanist",
+   "date": "2026-11-30",
+   "title": "A smarter Arcanist companion",
+   "items": [
+    "A computer-played Arcanist now keeps its distance: it fights from bolt range, Rift Steps away when a blade is coming or someone gets too close, and steps out of the way of incoming bolts.",
+    "It casts Frost Ring when it gets crowded and fights with Heavy and Fire Bolts instead of swinging its staff up close.",
+    "With an Arcanist companion, Captain Vessa's fight at Saltmere Docks is now winnable — it used to go down almost every time."
+   ]
+  },
+  {
    "id": "2026-11-28-fairer-docks",
    "date": "2026-11-28",
    "title": "Fairer fights at Saltmere Docks",

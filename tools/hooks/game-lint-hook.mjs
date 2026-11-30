@@ -18,8 +18,10 @@ const PLAYGROUND = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LINT = join(PLAYGROUND, 'tools', 'game-lint.mjs');
 const ROOTS = [ // [folder that holds games, how to name the game folder]
   { base: join(PLAYGROUND, 'prototypes'), depth: 1 },
+  { base: join(PLAYGROUND, '..', 'tinyrts'), depth: 0 },  // sibling repo (~/claude/tinyrts on Linux, D:\playground\tinyrts on Windows)
   { base: join(homedir(), 'claude', 'tinyrts'), depth: 0 },
 ];
+const parts = (rel) => rel.split(/[\\/]/);                   // Windows paths use backslashes
 const mode = process.argv[2];
 let input = {};
 try { input = JSON.parse(readFileSync(0, 'utf8') || '{}'); } catch { /* no input */ }
@@ -33,8 +35,8 @@ function gameOf(file) {
     let b = base; try { b = realpathSync(base); } catch { continue; }
     const rel = relative(b, p);
     if (!rel || rel.startsWith('..')) continue;
-    const game = depth ? join(b, rel.split('/')[0]) : b;
-    if (depth && rel.split('/').length < 2) return null;            // a file sitting directly in prototypes/
+    const game = depth ? join(b, parts(rel)[0]) : b;
+    if (depth && parts(rel).length < 2) return null;           // a file sitting directly in prototypes/
     return { game, file: relative(game, p) };
   }
   return null;

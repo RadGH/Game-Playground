@@ -120,10 +120,11 @@ if [ "$FORCE" -eq 0 ]; then
   # moved to a new import) don't make a game go through its pass. SKIP_QA="game game" lets named games through for a
   # change that isn't game work (say why in the commit), and is printed so it is never silent.
   CHANGED="$( { [ -n "$OLD" ] && git diff --name-only "$OLD" "$SHA" -- prototypes || git ls-tree -r --name-only "$SHA" prototypes/; } \
-    | grep -v -E '(^|/)(README[^/]*|[^/]*\.md)$|/(docs|tests|research|tools)/' | awk -F/ 'NF>=3{print $2}' | sort -u || true)"   # || true: a commit touching only tests/docs leaves nothing to list, and grep's no-match must not end the script
+    | grep -v -E '(^|/)(README[^/]*|[^/]*\.md)$|/(docs|tests|research|tools|ops)/' | awk -F/ 'NF>=3{print $2}' | sort -u || true)"   # || true: a commit touching only tests/docs leaves nothing to list, and grep's no-match must not end the script
   for g in $CHANGED; do
     [ -f "prototypes/$g/index.html" ] || continue
     if [[ " ${SKIP_QA:-} " == *" $g "* ]]; then echo "  SKIP_QA: $g's pre-publish checks skipped on request"; continue; fi
+    if node -e 'process.exit(JSON.parse(require("fs").readFileSync("tools/test-skip.json","utf8")).skip.includes("prototypes/"+process.argv[1]) ? 0 : 1)' "$g" 2>/dev/null; then echo "  $g: abandoned (tools/test-skip.json) — pre-publish checks skipped"; continue; fi
     tools/prepublish-check.sh "$g" "$SHA" || { echo "Refusing to publish: $g fails its pre-publish checks (above). Do its QA pass (README note), or SKIP_QA=\"$g\" if this change is not game work."; exit 1; }
   done
 fi

@@ -58,6 +58,19 @@ for g in "${GAMES[@]}"; do
     if (newest.slice(0, 10) < last) console.error(`! ${slug}: What\x27s new has nothing since ${last} — add a player-language entry if players will notice this release.`);
     console.log(`✓ ${slug}: listed as "${g.title}" (${g.category === "playable" ? "Playable" : "Prototype"})`);
   ' "$g" "$RGS"
+  # A game whose own server release is built from an ALLOW list (rads-game-server server/rgs `update_<game>`): every
+  # file that server imports must be on the list, or the droplet refuses to start it and rolls back (Oathwild
+  # 2026-11-30: terrain.js began importing housekit/). Checked here in a second, before anything moves.
+  allow="$(awk -v fn="update_${g//-/_}()" 'index($0, fn) == 1 {f = 1} f && /local ALLOW=\(/ {sub(/.*local ALLOW=\(/, ""); sub(/\).*/, ""); print; exit} f && /^}/ {exit}' "$RGS/server/rgs")"
+  if [ -n "$allow" ]; then
+    allow="${allow//\$g/prototypes/$g}"
+    entry="$(node -e 'const s = (JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).scripts || {}).start || ""; console.log((s.match(/node\s+(\S+)/) || [])[1] || "")' "prototypes/$g/package.json" 2>/dev/null || true)"
+    if [ -n "$entry" ] && ! out="$(node tools/server-imports.mjs "prototypes/$g/$entry" --allow "$allow")"; then
+      echo "✗ $g: its server imports files the droplet release leaves out — add their folders to ALLOW in update_${g//-/_} ($RGS/server/rgs):"
+      echo "$out" | sed 's/^/    /'; exit 1
+    fi
+    [ -n "$entry" ] && echo "✓ $g: every file its server imports is in the release"
+  fi
 done
 
 [ "$CHECK" = 1 ] && exit 0

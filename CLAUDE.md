@@ -51,6 +51,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `avatar-3d/tabard/` | Tabard: WoW-style low-poly painted characters, armour swappable per slot (painted boxes + swap-in pieces + props); free path |
 | `avatar-3d/spellkit/` | Spell Lab: layered WoW-style spell visuals (wind-up hands, ground indicators, missiles, impacts, lingering ground spells, auras) from JSON; Codex-painted textures; pooled, budgeted |
 | `avatar-3d/pixelsplat/` | Pixel Splats: a model as square splats carrying material, lit live on a fixed pixel grid (from a Reddit post); vs baked splats / pixel filter / smooth |
+| `splat-town/` | Splat Town: a walkable isometric town (House Kit, Tree Kit, Tabard villagers) drawn entirely in Pixel Splats — skinned splats, sun shadows, live light; temporary experiment |
 | `avatar-3d/fal/` | Paid fal.ai test (2026-11-22): Rodin bodies + Meshy rig moved onto the free animation skeleton, Trellis-2 armour/weapon sets fitted and swappable; costs in `data/spend.json` |
 | `namegen/` | Name Forge: per-race languages and names for people, places, artifacts |
 | `items/` | Item Vault: tagged item catalog, materials, loot roller |

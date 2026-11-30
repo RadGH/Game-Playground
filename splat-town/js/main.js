@@ -1,0 +1,385 @@
+// Splat Town — a small town you walk around in, drawn entirely in Pixel Splats (see README.md).
+//
+// The frame:
+//   1. villagers: Tabard animates each skeleton; its splats follow the bones (actor.js)
+//   2. the sun's depth map: every splat drawn from the sun as a small square (so splats cast shadows on each other)
+//   3. the town into a SMALL target (screen ÷ pixel size): every splat is one point = one pixel cell; the ground is
+//      drawn there too, so it gets the same hard pixels
+//   4. that target blown up to the screen with hard edges
+// The camera never turns and only ever moves by whole pixel cells, so a still house keeps exactly its pixels while
+// you walk past it (no crawling edges); only things that really move — villagers, leaves, grass tips — change pixels.
+import * as THREE from 'three';
+import { createTabard } from '../../avatar-3d/tabard/js/tabard.js';
+import { buildTown, BOUNDS, SQUARE } from './world.js';
+import { splatActor } from './actor.js';
+import { uniforms, groundMat } from './shade.js';
+import { densityFor } from './splats.js';
+import { stopPageZoom } from '../../shared/no-zoom.js';
+import { createWhatsNew } from '../../shared/whats-new.js';
+
+stopPageZoom();
+const news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'splat-town', title: "What's new" });
+document.getElementById('news-slot').append(news.button({ label: "What's new" }));
+
+const q = new URLSearchParams(location.search);
+const PITCH = 30 * Math.PI / 180, YAW = Math.PI / 4;            // the classic 2:1 isometric look
+const VIEW = new THREE.Vector3(Math.sin(YAW) * Math.cos(PITCH), Math.sin(PITCH), Math.cos(YAW) * Math.cos(PITCH));
+const ZOOMS = [{ id: 'near', label: 'Near', h: 11 }, { id: 'mid', label: 'Middle', h: 15 }, { id: 'far', label: 'Far', h: 21 }];
+const PIXELS = [3, 4, 5, 6];   // 2 px close up would be ~60 million splats
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('splat-town:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('splat-town:' + k, JSON.stringify(v)); } catch { /* private window */ } },
+};
+const S = {
+  pix: PIXELS.includes(Number(q.get('pix'))) ? Number(q.get('pix')) : [store.get('pix', 0)].filter(p => PIXELS.includes(p))[0] || (innerWidth < 600 ? 3 : 4),
+  zoom: ZOOMS.some(z => z.id === q.get('zoom')) ? q.get('zoom') : store.get('zoom', 'mid'),
+  hour: q.has('hour') ? Number(q.get('hour')) : store.get('hour', 15),
+  clock: q.get('clock') === '1' || store.get('clock', false),
+  shadows: q.get('shadows') !== '0' && store.get('shadows', true),
+  poster: q.get('poster') === '1' || store.get('poster', false),
+  wind: store.get('wind', true),
+  grass: q.get('grass') !== '0' && store.get('grass', true),
+};
+const zoomH = () => (ZOOMS.find(z => z.id === S.zoom) || ZOOMS[1]).h;
+
+// ---------------------------------------------------------------- renderer, targets, cameras
+const canvas = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1);
+renderer.autoClear = true;
+const scene = new THREE.Scene();
+const low = new THREE.WebGLRenderTarget(1, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true });
+const SHADOW_SIZE = 2048, SHADOW_BOX = 64;
+const shadowRT = new THREE.WebGLRenderTarget(SHADOW_SIZE, SHADOW_SIZE, { depthBuffer: true });
+shadowRT.depthTexture = new THREE.DepthTexture(SHADOW_SIZE, SHADOW_SIZE, THREE.UnsignedIntType);
+uniforms.uShadowMap.value = shadowRT.depthTexture;
+const shadowCam = new THREE.OrthographicCamera(-SHADOW_BOX / 2, SHADOW_BOX / 2, SHADOW_BOX / 2, -SHADOW_BOX / 2, 1, 160);
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 300);
+camera.up.set(0, 1, 0);
+uniforms.uViewDir.value.copy(VIEW);
+
+const blitScene = new THREE.Scene(), blitCam = new THREE.Camera();
+blitScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  uniforms: { t: { value: low.texture } }, depthTest: false, depthWrite: false,
+  vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  fragmentShader: 'uniform sampler2D t; varying vec2 u; void main(){ gl_FragColor = texture2D(t, u); }',
+})));
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(BOUNDS.x1 - BOUNDS.x0 + 80, BOUNDS.z1 - BOUNDS.z0 + 80).rotateX(-Math.PI / 2), groundMat);
+ground.position.set((BOUNDS.x0 + BOUNDS.x1) / 2, 0, (BOUNDS.z0 + BOUNDS.z1) / 2);
+ground.userData.noShadow = true;
+scene.add(ground);
+// the square's cobbles and the edge of the world: drawn on the ground (a splat floor would be millions of splats)
+groundMat.fragmentShader = groundMat.fragmentShader
+  .replace('void main() {', `uniform vec4 uSquare; uniform vec4 uBounds;\n    void main() {`)
+  .replace('grass *= 0.86 + fine * 0.22;', `grass *= 0.86 + fine * 0.22;
+      if (p.x > uSquare.x && p.x < uSquare.y && p.y > uSquare.z && p.y < uSquare.w) {
+        vec2 st = p / 0.55; vec2 f = fract(st + vec2(0.5 * mod(floor(st.y), 2.0), 0.0));
+        float edge = step(0.12, f.x) * step(0.12, f.y);
+        grass = mix(vec3(0.30, 0.27, 0.23), vec3(0.55, 0.51, 0.45) * (0.82 + hash(floor(st)) * 0.3), edge);
+      }
+      float out_ = max(max(uBounds.x - p.x, p.x - uBounds.y), max(uBounds.z - p.y, p.y - uBounds.w));
+      grass *= 1.0 - smoothstep(-6.0, 10.0, out_) * 0.75;`);
+groundMat.uniforms.uSquare = { value: new THREE.Vector4(SQUARE.x0, SQUARE.x1, SQUARE.z0, SQUARE.z1) };
+groundMat.uniforms.uBounds = { value: new THREE.Vector4(BOUNDS.x0, BOUNDS.x1, BOUNDS.z0, BOUNDS.z1) };
+
+// ---------------------------------------------------------------- size: the low target is screen ÷ pixel size, exactly
+let lowW = 1, lowH = 1, cell = 0.06;
+function layout() {
+  const w = innerWidth, h = innerHeight;
+  lowW = Math.ceil(w / S.pix); lowH = Math.ceil(h / S.pix);
+  // the canvas is exactly lowW·pix wide (it may hang a few pixels past the edge) so every cell is the same size
+  canvas.style.width = lowW * S.pix + 'px'; canvas.style.height = lowH * S.pix + 'px';
+  renderer.setSize(lowW * S.pix, lowH * S.pix, false);
+  low.setSize(lowW, lowH);
+  // at least 1.2 × the zoom height across, so a tall phone screen sees as much town as a wide one
+  cell = Math.max(zoomH() / lowH, zoomH() * 1.2 / lowW);
+  uniforms.uCell.value = cell;
+  camera.left = -lowW * cell / 2; camera.right = lowW * cell / 2; camera.top = lowH * cell / 2; camera.bottom = -lowH * cell / 2;
+  camera.updateProjectionMatrix();
+}
+
+// ---------------------------------------------------------------- the town and its people
+const statusEl = document.getElementById('status'), barEl = document.getElementById('bar');
+let W = null, builtCell = 0, building = null;
+const actors = [];   // { tab, splat, x, z, yaw, path, speed, state, wait, clip, npc }
+let player = null;
+
+async function buildWorld() {
+  if (building) return building;
+  building = (async () => {
+    document.body.classList.add('loading');
+    for (const o of W?.objects || []) { scene.remove(o); o.geometry.dispose(); }
+    builtCell = cell;
+    W = await buildTown({ cell, viewDir: VIEW, grass: S.grass, onProgress: (f, msg) => { statusEl.textContent = msg + '…'; barEl.style.width = Math.round(f * 100) + '%'; } });
+    for (const o of W.objects) scene.add(o);
+    // villagers keep their skeleton; only their splats are sampled again for the new cell size
+    for (const a of actors) resplat(a);
+    if (player) document.body.classList.remove('loading');
+    building = null;
+  })();
+  return building;
+}
+/** sample a villager's splats again (pixel size or zoom changed) */
+function resplat(a) {
+  if (a.splat) { scene.remove(a.splat.points); if (a.splat.xray) scene.remove(a.splat.xray); a.splat.dispose(); }
+  a.tab.group.position.set(a.x, 0, a.z); a.tab.group.rotation.y = a.yaw; a.tab.update(0);
+  a.splat = splatActor(a.tab, densityFor(cell) * 1.6, { seed: a.seed, xray: !a.npc });
+  scene.add(a.splat.points); if (a.splat.xray) scene.add(a.splat.xray);
+}
+
+const PEOPLE = [
+  { body: 'male', set: 'knight', hero: true },
+  { body: 'female', set: 'ranger' }, { body: 'male', set: 'pilgrim' }, { body: 'female', set: 'cloth' }, { body: 'male', set: 'leather' },
+  { body: 'female', set: 'sage' }, { body: 'male', set: 'mail' }, { body: 'female', set: 'wizard' }, { body: 'male', set: 'raider' },
+];
+// capes and tabards are real cloth (they bend every frame) — splats taken once would freeze them stiff: left off here
+const STIFF_ONLY = id => !/^cape_|^tabard_/.test(id);
+
+async function makePerson(p, i) {
+  const D = await (await import('../../avatar-3d/tabard/js/tabard.js')).loadTabardData();
+  const items = (D.items.sets[p.set]?.items || []).filter(STIFF_ONLY);
+  const tab = await createTabard({ body: p.body, items, clip: 'idle', calm: 0.6 });
+  const spot = p.hero ? [37, -2.5] :(W.spots[(i * 5) % W.spots.length] || [10, 1]);
+  const a = { tab, x: spot[0], z: spot[1], yaw: Math.random() * 6.28, path: null, speed: 0, state: 'idle', wait: 1 + Math.random() * 3, clip: 'idle', npc: !p.hero, seed: 11 + i * 17 };
+  [a.x, a.z] = W.walk.push(a.x, a.z);
+  resplat(a);
+  actors.push(a);
+  return a;
+}
+
+// ---------------------------------------------------------------- input: hold to walk (mouse, touch), keys, a pad
+const keys = new Set();
+addEventListener('keydown', e => { if (e.target.closest?.('input, select, button')) return; keys.add(e.key.toLowerCase()); });
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+let held = null, repath = 0;
+const ray = new THREE.Raycaster(), groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+function groundAt(cx, cy) {
+  const r = canvas.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = new THREE.Vector3();
+  return ray.ray.intersectPlane(groundPlane, hit) ? [hit.x, hit.z] : null;
+}
+canvas.addEventListener('pointerdown', e => {
+  held = { x: e.clientX, y: e.clientY, id: e.pointerId }; repath = 0.22; canvas.setPointerCapture?.(e.pointerId); marker(e.clientX, e.clientY);
+  // a quick click still walks all the way there: the path is worked out now, not only while the button stays down
+  const g = groundAt(e.clientX, e.clientY);
+  if (g && player && W) player.path = W.walk.path([player.x, player.z], g);
+});
+canvas.addEventListener('pointermove', e => { if (held && held.id === e.pointerId) { held.x = e.clientX; held.y = e.clientY; } });
+const release = e => { if (held && held.id === e.pointerId) held = null; };
+canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+const mark = document.getElementById('mark');
+function marker(x, y) { mark.style.left = x + 'px'; mark.style.top = y + 'px'; mark.classList.remove('on'); void mark.offsetWidth; mark.classList.add('on'); }
+
+// screen directions on the ground (the camera never turns): right and "up the screen"
+const RIGHT = new THREE.Vector3(Math.cos(YAW), 0, -Math.sin(YAW)), UPSCR = new THREE.Vector3(-Math.sin(YAW), 0, -Math.cos(YAW));
+function stickInput() {
+  let x = 0, y = 0;
+  if (keys.has('a') || keys.has('arrowleft')) x -= 1; if (keys.has('d') || keys.has('arrowright')) x += 1;
+  if (keys.has('w') || keys.has('arrowup')) y += 1; if (keys.has('s') || keys.has('arrowdown')) y -= 1;
+  for (const pad of navigator.getGamepads?.() || []) {
+    if (!pad) continue;
+    const ax = pad.axes[0] || 0, ay = pad.axes[1] || 0;
+    if (Math.hypot(ax, ay) > 0.2) { x += ax; y -= ay; }
+  }
+  const l = Math.hypot(x, y);
+  if (l < 0.01) return null;
+  const k = Math.min(1, l) / l;
+  return [(RIGHT.x * x + UPSCR.x * y) * k, (RIGHT.z * x + UPSCR.z * y) * k];
+}
+
+// ---------------------------------------------------------------- moving people
+const RUN = 4.6, WALK = 1.45;
+function setClip(a, clip) { if (a.clip !== clip) { a.clip = clip; a.tab.play(clip, 0.2); } }
+function stepActor(a, dt) {
+  let mx = 0, mz = 0, speed = 0;
+  if (!a.npc) {
+    const st = stickInput();
+    if (st) { mx = st[0]; mz = st[1]; a.path = null; speed = RUN * Math.hypot(mx, mz); const l = Math.hypot(mx, mz); mx /= l; mz /= l; }
+    else if (held) {
+      repath -= dt;
+      if (repath <= 0) { const g = groundAt(held.x, held.y); if (g) a.path = W.walk.path([a.x, a.z], g); repath = 0.22; }
+    }
+  } else npcThink(a, dt);
+  if (!speed && a.path?.length) {
+    const [tx, tz] = a.path[0], dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz);
+    if (d < 0.15) { a.path.shift(); if (!a.path.length) a.path = null; }
+    else { mx = dx / d; mz = dz / d; speed = a.npc ? WALK : RUN; }
+  }
+  if (speed > 0) {
+    const s = Math.min(speed * dt, a.path?.length === 1 ? Math.hypot(a.path[0][0] - a.x, a.path[0][1] - a.z) : 99);
+    [a.x, a.z] = W.walk.push(a.x + mx * s, a.z + mz * s);
+    const want = Math.atan2(mx, mz);
+    let dy = want - a.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    a.yaw += dy * Math.min(1, dt * 12);
+    setClip(a, speed > 2.5 ? 'run' : 'walk');
+  } else if (a.state !== 'talk') setClip(a, 'idle');
+  a.speed = speed;
+}
+function npcThink(a, dt) {
+  if (a.path) return;
+  a.wait -= dt;
+  if (a.wait > 0) return;
+  if (a.state !== 'talk' && Math.random() < 0.25) { a.state = 'talk'; setClip(a, 'talk'); a.wait = 3 + Math.random() * 4; return; }
+  a.state = 'walk';
+  // somewhere to go: a door, the square, or a stroll nearby
+  let to = Math.random() < 0.6 ? W.spots[Math.floor(Math.random() * W.spots.length)] : [a.x + (Math.random() - 0.5) * 24, a.z + (Math.random() - 0.5) * 24];
+  if (Math.hypot(to[0] - a.x, to[1] - a.z) > 45) to = [a.x + (to[0] - a.x) * 0.4, a.z + (to[1] - a.z) * 0.4];
+  a.path = W.walk.path([a.x, a.z], to);
+  a.wait = 2 + Math.random() * 5;
+}
+function separate() {
+  for (let i = 0; i < actors.length; i++) for (let j = i + 1; j < actors.length; j++) {
+    const A = actors[i], B = actors[j], dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz);
+    if (d > 0 && d < 0.7) {
+      const k = (0.7 - d) / 2 / d;
+      if (A.npc) { A.x -= dx * k; A.z -= dz * k; } if (B.npc) { B.x += dx * k; B.z += dz * k; }
+    }
+  }
+}
+
+// ---------------------------------------------------------------- time of day: sun, sky, the hero's light
+const skyColour = new THREE.Color('#556070');
+const lerpC = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+function setTime(hour) {
+  const day = Math.sin((hour - 6) / 12 * Math.PI);                 // 1 at noon, 0 at 6 and 18, negative at night
+  const sunUp = Math.max(0, day), dusk = Math.max(0, 1 - Math.abs(day) * 3.2), night = Math.max(0, -day);
+  // the sun crosses from behind-left of the camera's view in the morning to the right at evening (always on the lit side)
+  const a = (hour - 6) / 12 * Math.PI;
+  const sun = new THREE.Vector3(Math.cos(a) * 0.75 + 0.2, Math.max(0.12, Math.sin(a)), 0.55 - Math.cos(a) * 0.35).normalize();
+  const moon = new THREE.Vector3(0.4, 0.75, 0.55).normalize();
+  const light = day > 0.02 ? sun : moon;
+  uniforms.uSunDir.value.copy(light);
+  const sunCol = lerpC([3.0, 2.8, 2.45], [3.2, 1.7, 0.9], dusk * (day > 0 ? 1 : 0));
+  const col = day > 0.02 ? sunCol.map(v => v * Math.min(1, sunUp * 2.5 + 0.15)) : [0.22, 0.3, 0.5].map(v => v * Math.min(1, night * 3));
+  uniforms.uSunCol.value.setRGB(...col);
+  const sky = lerpC(lerpC([0.34, 0.4, 0.55], [0.42, 0.3, 0.32], dusk), [0.04, 0.05, 0.1], Math.min(1, night * 2.5));
+  uniforms.uSky.value.setRGB(...sky);
+  skyColour.setRGB(...sky.map(v => Math.pow(v, 0.8)));
+  uniforms.uGround.value.setRGB(...lerpC([0.14, 0.12, 0.09], [0.015, 0.015, 0.02], Math.min(1, night * 2.5)));
+  const torch = Math.min(1, dusk * 0.6 + night * 3);
+  uniforms.uTorchCol.value.setRGB(2.6 * torch, 1.6 * torch, 0.7 * torch);
+  document.documentElement.style.setProperty('--sky', `rgb(${sky.map(v => Math.round(Math.min(1, Math.pow(v, 0.6)) * 255)).join(',')})`);
+}
+
+// ---------------------------------------------------------------- the frame
+let last = performance.now(), fpsT = 0, frames = 0, fps = 0;
+const focus = new THREE.Vector3();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  frames++; fpsT += dt; if (fpsT > 0.5) { fps = Math.round(frames / fpsT); frames = 0; fpsT = 0; drawStats(); }
+  uniforms.uTime.value = now / 1000;
+  uniforms.uWind.value = S.wind ? 1 : 0;
+  uniforms.uPoster.value = S.poster ? 1 : 0;
+  uniforms.uShadowOn.value = S.shadows ? 1 : 0;
+  if (S.clock) { S.hour = (S.hour + dt * 24 / 240) % 24; setTime(S.hour); if (Math.random() < 0.02) syncHour(); }
+  if (W && !building) {
+    for (const a of actors) stepActor(a, dt);
+    separate();
+    for (const a of actors) {
+      const g = a.tab.group; g.position.set(a.x, 0, a.z); g.rotation.y = a.yaw;
+      a.tab.update(dt); g.updateMatrixWorld(true); a.splat.update();
+    }
+  }
+  // the camera: follow the hero, moving only by whole pixel cells (a still town keeps its pixels)
+  if (player) focus.set(player.x, 0.9, player.z);
+  const R = new THREE.Vector3(Math.cos(YAW), 0, -Math.sin(YAW)), up = new THREE.Vector3().crossVectors(VIEW, R).normalize();   // the screen's right and up, in the world
+  const fr = Math.round(focus.dot(R) / cell) * cell, fu = Math.round(focus.dot(up) / cell) * cell, ff = focus.dot(VIEW);
+  const snapped = new THREE.Vector3().addScaledVector(R, fr).addScaledVector(up, fu).addScaledVector(VIEW, ff);
+  camera.position.copy(snapped).addScaledVector(VIEW, 120);
+  camera.lookAt(snapped);
+  camera.updateMatrixWorld();
+  uniforms.uTorch.value.set(focus.x, 1.4, focus.z, 10);
+
+  // the sun's depth map, around the hero, moved by whole texels
+  if (S.shadows) {
+    const L = uniforms.uSunDir.value, texel = SHADOW_BOX / SHADOW_SIZE;
+    shadowCam.position.copy(focus).addScaledVector(L, 80); shadowCam.lookAt(focus);
+    const sx = new THREE.Vector3(1, 0, 0).applyQuaternion(shadowCam.quaternion), sy = new THREE.Vector3(0, 1, 0).applyQuaternion(shadowCam.quaternion);
+    const px = shadowCam.position.dot(sx), py = shadowCam.position.dot(sy);
+    shadowCam.position.addScaledVector(sx, Math.round(px / texel) * texel - px).addScaledVector(sy, Math.round(py / texel) * texel - py);
+    shadowCam.updateMatrixWorld();
+    uniforms.uShadowMat.value.multiplyMatrices(shadowCam.projectionMatrix, shadowCam.matrixWorldInverse);
+    uniforms.uPt.value = Math.max(2, Math.ceil(cell / texel * 1.6));
+    swap(true);
+    renderer.setRenderTarget(shadowRT); renderer.clear(); renderer.render(scene, shadowCam);
+    swap(false);
+  }
+  uniforms.uPt.value = 1;
+  renderer.setRenderTarget(low);
+  renderer.setClearColor(skyColour, 1);
+  renderer.clear(); renderer.render(scene, camera);
+  renderer.setRenderTarget(null); renderer.render(blitScene, blitCam);
+}
+const swapped = [];
+function swap(on) {
+  if (on) scene.traverse(o => {
+    if (o === scene) return;
+    if (o.userData.noShadow) { if (o.visible) { o.visible = false; swapped.push([o, null]); } return; }
+    if (o.userData.shadowMat) { swapped.push([o, o.material]); o.material = o.userData.shadowMat; }
+  });
+  else { for (const [o, m] of swapped) { if (m) o.material = m; else o.visible = true; } swapped.length = 0; }
+}
+
+// ---------------------------------------------------------------- the menu
+const menu = document.getElementById('menu'), menuBtn = document.getElementById('menu-btn'), statsEl = document.getElementById('stats');
+menuBtn.onclick = () => { const open = menu.hidden; menu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); };
+document.getElementById('menu-close').onclick = () => { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); };
+function drawMenu() {
+  const body = document.getElementById('menu-body');
+  const chips = (name, list, cur) => list.map(([v, l]) => `<button type="button" class="chip" data-set="${name}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join('');
+  body.innerHTML = `
+    <section><h3>Pixel size</h3><p class="help">How many screen pixels one splat covers. Bigger = chunkier art. Changing it samples the town again (a few seconds).</p>
+      <div class="chips">${chips('pix', PIXELS.map(p => [p, p + ' px']), S.pix)}</div></section>
+    <section><h3>Camera distance</h3><div class="chips">${chips('zoom', ZOOMS.map(z => [z.id, z.label]), S.zoom)}</div></section>
+    <section><h3>Time of day</h3>
+      <div class="row"><input id="hour" type="range" min="0" max="24" step="0.1" value="${S.hour}" aria-label="Time of day"><output id="hour-out">${clockText(S.hour)}</output></div>
+      <div class="chips">${chips('clock', [[false, 'Hold the time'], [true, 'Let the day pass']], S.clock)}</div></section>
+    <section><h3>Look</h3><div class="chips">
+      ${chips('shadows', [[true, 'Shadows on'], [false, 'Shadows off']], S.shadows)}</div><div class="chips">
+      ${chips('wind', [[true, 'Wind on'], [false, 'Still air']], S.wind)}</div><div class="chips">
+      ${chips('poster', [[false, 'Full colour'], [true, 'Small palette']], S.poster)}</div><div class="chips">
+      ${chips('grass', [[true, 'Grass blades'], [false, 'No grass']], S.grass)}</div></section>
+    <section><h3>Controls</h3><p class="help">Click or tap the ground (hold to keep walking) · WASD or arrow keys · a gamepad's left stick.</p></section>`;
+  body.querySelectorAll('[data-set]').forEach(b => b.onclick = () => {
+    const k = b.dataset.set, raw = b.dataset.v, v = raw === 'true' ? true : raw === 'false' ? false : isNaN(Number(raw)) ? raw : Number(raw);
+    const old = S[k]; S[k] = v; store.set(k, v); drawMenu();
+    if ((k === 'pix' || k === 'zoom') && old !== v) { layout(); if (Math.abs(cell - builtCell) / builtCell > 0.05) buildWorld(); }
+    if (k === 'grass' && old !== v) buildWorld();
+  });
+  const hr = body.querySelector('#hour');
+  hr.oninput = () => { S.hour = Number(hr.value); setTime(S.hour); body.querySelector('#hour-out').textContent = clockText(S.hour); store.set('hour', S.hour); };
+}
+function syncHour() { const hr = document.getElementById('hour'); if (hr) { hr.value = S.hour; document.getElementById('hour-out').textContent = clockText(S.hour); } }
+const clockText = h => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
+function drawStats() {
+  if (!W) return;
+  const people = actors.reduce((n, a) => n + a.splat.count, 0);
+  statsEl.innerHTML = `<b>${fps}</b> frames a second · <b>${(W.stats.splats / 1e6).toFixed(2)}M</b> town splats (${W.stats.houses} houses, ${W.stats.trees} trees) · <b>${Math.round(people / 1000)}k</b> on ${actors.length} people · picture ${lowW}×${lowH}`;
+}
+
+// ---------------------------------------------------------------- start
+window.splatTown = { ready: false, state: S, actors, get world() { return W; } };
+let resizeT = 0;
+addEventListener('resize', () => {
+  layout();
+  // a much smaller pixel cell (a phone turned sideways) would show holes: sample again once the size settles
+  clearTimeout(resizeT); resizeT = setTimeout(() => { if (W && builtCell && (cell < builtCell * 0.9 || cell > builtCell * 1.6)) buildWorld(); }, 600);
+});
+layout(); setTime(S.hour); drawMenu();
+renderer.setAnimationLoop(frame);
+try {
+  await buildWorld();
+  statusEl.textContent = 'Dressing the villagers…';
+  player = await makePerson(PEOPLE[0], 0);
+  await Promise.all(PEOPLE.slice(1).map((p, i) => makePerson(p, i + 1)));
+  document.body.classList.remove('loading');
+  document.body.classList.add('ready');
+  window.splatTown.ready = true;
+} catch (e) {
+  console.error(e);
+  statusEl.textContent = 'Could not build the town: ' + e.message;
+}

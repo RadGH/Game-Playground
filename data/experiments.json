@@ -1133,6 +1133,25 @@
     "splats"
    ],
    "isNew": true
+  },
+  {
+   "id": "splat-town",
+   "group": "characters",
+   "title": "Splat Town",
+   "href": "splat-town/",
+   "folder": "splat-town",
+   "summary": "A small isometric town you walk around in, drawn entirely in Pixel Splats: House Kit streets and landmarks, Tree Kit trees, grass blades and Tabard villagers whose splats move with their skeletons. Live light, sun shadows, a hero light at night, wind. A temporary experiment to judge the splat look for a whole game.",
+   "status": "prototype",
+   "statusNote": "temporary experiment",
+   "date": "2026-11-30",
+   "tags": [
+    "3d",
+    "pixel-art",
+    "rendering",
+    "splats",
+    "isometric"
+   ],
+   "isNew": true
   }
  ]
 }

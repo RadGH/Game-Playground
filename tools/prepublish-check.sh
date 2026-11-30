@@ -43,7 +43,7 @@ elif [[ -f "$DIR/tests/walk.mjs" && "${WALK:-0}" != 0 ]]; then
   # a game with its own dev server (tumblefair-dev …): local game servers are off by default (owner 2026-11-16), so
   # start it for the walk and stop it again if this check started it
   STARTED=""
-  if systemctl --user cat "$GAME-dev.service" >/dev/null 2>&1 && [[ "$(systemctl --user is-active "$GAME-dev")" != active ]]; then
+  if command -v systemctl >/dev/null && systemctl --user cat "$GAME-dev.service" >/dev/null 2>&1 && [[ "$(systemctl --user is-active "$GAME-dev")" != active ]]; then
     tools/game-servers.sh start "$GAME-dev" >/dev/null && STARTED="$GAME-dev"
     PORT=$(grep -oE 'localhost:[0-9]+' "$DIR/tests/walk.mjs" | head -1 | cut -d: -f2)
     for _ in $(seq 1 60); do { [[ -n "$PORT" ]] && curl -s -o /dev/null "http://localhost:$PORT/"; } && break; sleep 1; done

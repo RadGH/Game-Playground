@@ -18,7 +18,8 @@
 #        tools/go-live.sh --force grimring      pass --force to publish-stable (skip tests — only for failures older than the change)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-RGS="${RGS_REPO:-$HOME/claude/rads-game-server}"
+# sibling repos live next to this one (~/claude/* on the old VM, D:\playground\* on Windows)
+RGS="${RGS_REPO:-$(cd .. && pwd)/rads-game-server}"
 
 REF=HEAD; FORCE=(); GAMES=(); CHECK=0
 while [ $# -gt 0 ]; do

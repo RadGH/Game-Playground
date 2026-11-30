@@ -35,7 +35,8 @@ done
 
 SHA="$(git rev-parse --verify "$REF^{commit}")"
 SUBJECT="$(git log -1 --format=%s "$SHA")"
-STABLE_DIR="$HOME/claude/playground-stable"
+STABLE_DIR="${STABLE_DIR:-$(cd .. && pwd)/playground-stable}"   # sibling worktree (~/claude/ on the VM, D:\playground\ on Windows)
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WIN=1 ;; *) WIN=0 ;; esac   # Windows: Git Bash (Git for Windows)
 
 if [ ! -d "$STABLE_DIR" ]; then
   echo "No stable worktree at $STABLE_DIR. Make one with:"
@@ -51,7 +52,9 @@ if [ "$FORCE" -eq 0 ]; then
   # import — a unit test suite will not, because node --test does not load the browser modules
   TMP="$(mktemp -d)"
   trap 'rm -rf "$TMP"' EXIT
-  git archive "$SHA" | tar -x -C "$TMP"
+  # Windows can't make the prototypes/tinyrts symlink (it points at a Linux path); TinyRTS is its own repo anyway
+  if [ "$WIN" = 1 ]; then git archive "$SHA" | tar -x -C "$TMP" --exclude=prototypes/tinyrts
+  else git archive "$SHA" | tar -x -C "$TMP"; fi
   BAD=0
   while IFS= read -r f; do
     node --check "$f" >/dev/null 2>&1 || { echo "  syntax error: ${f#$TMP/}"; BAD=1; }
@@ -60,7 +63,9 @@ if [ "$FORCE" -eq 0 ]; then
 
   # Run the unit tests on THAT commit, not on the working tree: agents keep half-finished edits in
   # the working tree, and testing those made this gate refuse good commits (and could pass bad ones).
-  ln -s "$PWD/node_modules" "$TMP/node_modules"
+  if [ "$WIN" = 1 ]; then   # Git Bash `ln -s` copies the folder; a junction is the Windows link (no admin needed)
+    MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w "$TMP/node_modules")" "$(cygpath -w "$PWD/node_modules")" >/dev/null
+  else ln -s "$PWD/node_modules" "$TMP/node_modules"; fi
   # the full log is kept (test-results/publish-stable-unit.log) and the failing tests are named, so a refusal says what
   # broke instead of sending you off to rerun a 7-minute suite
   LOG="$PWD/test-results/publish-stable-unit.log"; mkdir -p "$(dirname "$LOG")"
@@ -103,7 +108,7 @@ fi
 git -C "$STABLE_DIR" reset -q --hard
 git -C "$STABLE_DIR" checkout -q -B stable "$SHA"
 
-IP="$(hostname -I | awk '{print $1}')"
+if [ "$WIN" = 1 ]; then IP="localhost"; else IP="$(hostname -I | awk '{print $1}')"; fi
 echo
 echo "STABLE is now $SHA"
 echo "  $SUBJECT"

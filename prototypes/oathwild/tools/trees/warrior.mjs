@@ -1,6 +1,6 @@
 // Warrior — the reference tree (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // Steel in close: cleaves, slams that knock everyone down, charges and leaps. One shield trick, one shout, no heals.
-import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
   power: 0.85,   // balance factor on every damage number (lead pass 2026-11-26, tools/sim-fights.mjs)
@@ -53,31 +53,33 @@ export default {
   },
   nodes: [
     // level 1: the kit (free) + first choices
+    ranked('hard_strikes', 'Hard Strikes', 1, { meleePct: 6 }), ranked('iron_body', 'Iron Body', 1, { maxHpPct: 6 }), ranked('shield_wall', 'Shield Wall', 1, { blockChance: 3 }),   // D8 ranked passives (one point a rank)
     spell('cleave', 1, { free: true }),
     prof('sword', 1, { free: true }), prof('shield', 1, { free: true }), prof('mail', 1, { free: true }),
     prof('axe', 1), prof('mace', 1), prof('twohand', 1),
     // level 2
+    ranked('battle_hardened', 'Battle Hardened', 2, { armorPct: 8 }),   // D8
     spell('shield_bash', 2), spell('charge', 2), prof('dualWield', 2), prof('spear', 2),
     // level 3
     spell('whirlwind', 3), mastery('sword', 3), mastery('axe', 3), mastery('mace', 3), mastery('twohand', 3),
     // level 4
     rank('cleave', 2, 4), rank('shield_bash', 2, 4), rank('charge', 2, 4), prof('plate', 4, { needs: ['prof_mail'] }),
-    passive('heavy_blows', 'Heavy Blows', 4, { critDamage: 50 }),
+    ranked('heavy_blows', 'Heavy Blows', 4, { critDamage: 12 }),
     // level 5
     spell('ground_slam', 5), spell('war_cry', 5), rank('whirlwind', 2, 5),
     mod('wide_cleave', 'Wide Cleave', 'cleave', 5, { add: { reach: 1.5, knock: { down: 1 } } }),   // cleave knocks down now too
     // level 6
-    spell('leap_strike', 6), rank('ground_slam', 2, 6), passive('brute', 'Brute Strength', 6, { meleePct: 25 }),
+    spell('leap_strike', 6), rank('ground_slam', 2, 6), ranked('brute', 'Brute Strength', 6, { meleePct: 6 }),
     mod('bleeding_spin', 'Bleeding Spin', 'whirlwind', 6, { add: { statuses: [{ id: 'bleed', seconds: 6 }] } }),
-    passive('toughness', 'Toughness', 6, { maxHpPct: 30 }),
+    ranked('toughness', 'Toughness', 6, { maxHpPct: 7 }),
     // level 7
     rank('cleave', 3, 7), rank('shield_bash', 3, 7), rank('leap_strike', 2, 7), rank('war_cry', 2, 7),
-    passive('killer_instinct', 'Killer Instinct', 7, { critChance: 6 }),
+    ranked('killer_instinct', 'Killer Instinct', 7, { critChance: 4 }),
     // level 8
     rank('whirlwind', 3, 8), rank('charge', 3, 8), mod('shockwave', 'Shockwave', 'ground_slam', 8, { mult: 1.3, add: { radius: 2 } }),
-    passive('relentless', 'Relentless', 8, { cooldownPct: 25 }),
+    ranked('relentless', 'Relentless', 8, { cooldownPct: 6 }),
     // level 9
-    rank('ground_slam', 3, 9), rank('leap_strike', 3, 9), passive('weapon_master', 'Weapon Master', 9, { physicalPct: 30 }),
+    rank('ground_slam', 3, 9), rank('leap_strike', 3, 9), ranked('weapon_master', 'Weapon Master', 9, { physicalPct: 7 }),
     mod('crater', 'Crater', 'leap_strike', 9, { mult: 1.4, add: { knock: { down: 2.5 } } }),
     // level 10: pick one
     capstone(spell('earthquake', 10)), capstone(spell('berserk', 10)),

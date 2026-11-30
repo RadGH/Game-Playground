@@ -50,8 +50,6 @@
   "fields": {
     "strip": 13,
     "baulk": 1.6,
-    "fence": "wooden",
-    "fenceStep": 2.6,
     "plans": {
       "west_fields": ["wheat", "barley", "cabbage", "wheat", "oats"],
       "south_fields": ["corn", "pumpkin", "wheat", "turnip"],

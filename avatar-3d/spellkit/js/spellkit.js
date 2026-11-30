@@ -7,6 +7,7 @@
 //   kit.warm();                                                     // compile every material now, not mid-fight
 //   const w = kit.windup(hero.group, 'fire_bolt', { hands: [bones.hand_l, bones.hand_r] });
 //   const aim = kit.indicator('circle', { at, radius: 4, kind: 'friendly' });  aim.set({ at }) … aim.stop();
+//   const tg = kit.indicator('ring', { at, radius: 6, inner: 2, kind: 'danger', fill: 0 });  tg.set({ fill }) … tg.flash(0.3);
 //   kit.release(w);
 //   const hit = await kit.missile(handPos, target, 'fire_bolt');  kit.impact(hit, 'fire_bolt');
 //   kit.ground(at, 'ring_of_dawn', { radius: 5, seconds: 8 });     kit.aura(target, 'aura_burning');
@@ -197,43 +198,61 @@ export class SpellKit {
   }
 
   /**
-   * Targeting indicator. shape: circle | cone | line (rect). opts: at, dir, radius, length, width, angle (radians),
-   * kind: valid | invalid | friendly | hostile, valid (false → invalid colour), color/edge (override).
-   * Returns { set(opts), stop() }.
+   * Targeting indicator. shape: circle | cone | line (rect) | ring (a circle with a safe middle: `inner` metres).
+   * opts: at, dir, radius, length, width, angle (radians), inner, kind: valid | invalid | friendly | hostile | neutral,
+   * valid (false → invalid colour), color/edge (override).
+   * A TELEGRAPH (a monster's blow coming — Oathwild D5): `fill` 0..1 (null = the aiming look) fills the shape from the
+   * inside out (centre / caster / the ring's inner edge) to the rim; drawn with normal blending so it reads on bright
+   * ground; `flash(seconds)` lights the whole shape as the blow lands, fades it out and stops it.
+   * Returns { set(opts), flash(seconds), stop() }.
    */
   indicator(shape = 'circle', opts = {}) {
     const THREE = this.THREE, it = this.grounds.get();
-    const st = { shape, at: new THREE.Vector3(), dir: new THREE.Vector3(0, 0, 1), radius: 3, length: 8, width: 1.6, angle: Math.PI / 2, kind: 'valid', t: 0, alive: true };
-    const SH = { circle: 1, ring: 1, cone: 2, line: 3, rect: 3 };
-    const COL = { valid: [0x9af0ff, 0x2a80c0], friendly: [0xa8ffb0, 0x2a9a40], hostile: [0xffb070, 0xd02a10], invalid: [0xff8080, 0x901010], neutral: [0xfff0c0, 0xa08040] };
+    const st = { shape, at: new THREE.Vector3(), dir: new THREE.Vector3(0, 0, 1), radius: 3, length: 8, width: 1.6, angle: Math.PI / 2, inner: 0, kind: 'valid', fill: null, t: 0, alive: true, flash: 0, flashFor: 0 };
+    const SH = { circle: 1, cone: 2, line: 3, rect: 3, ring: 4 };
+    const COL = { valid: [0x9af0ff, 0x2a80c0], friendly: [0xa8ffb0, 0x2a9a40], hostile: [0xffb070, 0xd02a10], invalid: [0xff8080, 0x901010], neutral: [0xfff0c0, 0xa08040], danger: [0xff5a2a, 0x7a0c06] };
     const self = this;
     const handle = {
       set(o = {}) {
         if (!st.alive) return handle;
         if (o.at) toVec(o.at, st.at);
         if (o.dir) { st.dir.set(o.dir.x, 0, o.dir.z); if (st.dir.lengthSq() < 1e-6) st.dir.set(0, 0, 1); st.dir.normalize(); }
-        for (const k of ['radius', 'length', 'width', 'angle', 'kind']) if (o[k] != null) st[k] = o[k];
+        for (const k of ['radius', 'length', 'width', 'angle', 'kind', 'inner']) if (o[k] != null) st[k] = o[k];
+        if ('fill' in o) st.fill = o.fill == null ? null : Math.max(0, Math.min(1, o.fill));
         if (o.valid === false) st.kind = 'invalid'; else if (o.valid === true && st.kind === 'invalid') st.kind = 'valid';
         const sh = SH[st.shape] || 1;
         let box;
-        if (sh === 1) box = [-st.radius, st.radius, -st.radius, st.radius];
+        if (sh === 1 || sh === 4) box = [-st.radius, st.radius, -st.radius, st.radius];
         else if (sh === 2) { const w = Math.sin(Math.min(Math.PI / 2, st.angle / 2)) * st.length; box = [-w, w, st.angle > Math.PI ? -st.length : -0.2, st.length]; }
         else box = [-st.width / 2, st.width / 2, 0, st.length];
         drape(it, self.heightAt, st.at.x, st.at.z, st.dir, box, 0.06);
         const u = it.u;
-        u.uShape.value = sh; u.uHalf.value = sh === 1 ? st.radius : st.length * 0.5;
-        u.uDims.value.set(sh === 3 ? st.length : (sh === 1 ? st.radius : st.length), sh === 2 ? st.angle : st.width, 0);
+        u.uShape.value = sh; u.uHalf.value = sh === 1 || sh === 4 ? st.radius : st.length * 0.5;
+        u.uDims.value.set(sh === 3 ? st.length : (sh === 1 || sh === 4 ? st.radius : st.length), sh === 2 ? st.angle : st.width, 0);
+        u.uInner.value = sh === 4 ? Math.min(st.inner, st.radius - 0.2) : 0;
+        u.uFill.value = st.fill == null ? -1 : st.fill;
         const c = o.color != null ? [o.color, o.edge ?? o.color] : COL[st.kind] || COL.valid;
         u.uCol.value.set(c[0]); u.uEdge.value.set(c[1]);
         u.uMap.value = self.tex.map('ring_reticle'); u.uRim.value = self.tex.map('band_runes');
-        it.obj.material.blending = THREE.AdditiveBlending;
+        it.obj.material.blending = st.fill == null ? THREE.AdditiveBlending : THREE.NormalBlending;
         it.obj.visible = true;
         return handle;
       },
-      stop() { if (st.alive) { st.alive = false; if (it.owner === me) self.grounds.put(it); self.indicators.delete(tick); } },
+      /** the blow landed: the whole shape lights up and fades over `seconds`, then the indicator stops */
+      flash(seconds = 0.3) { if (!st.alive) return handle; st.flash = 1; st.flashFor = Math.max(0.05, seconds); if (st.fill != null) { st.fill = 1; it.u.uFill.value = 1; } return handle; },
+      stop() { if (st.alive) { st.alive = false; it.u.uFill.value = -1; it.u.uFlash.value = 0; it.obj.material.blending = THREE.AdditiveBlending; if (it.owner === me) self.grounds.put(it); self.indicators.delete(tick); } },
       get state() { return st; },
     };
-    const tick = dt => { st.t += dt; it.u.uTime.value = st.t; it.u.uOpacity.value = Math.min(1, st.t / 0.12); };
+    const tick = dt => {
+      st.t += dt; it.u.uTime.value = st.t;
+      if (st.flashFor > 0) {
+        st.flash = Math.max(0, st.flash - dt / st.flashFor);
+        it.u.uFlash.value = st.flash; it.u.uOpacity.value = Math.min(1, 0.25 + st.flash);
+        if (st.flash <= 0) handle.stop();
+        return;
+      }
+      it.u.uOpacity.value = Math.min(1, st.t / 0.12);
+    };
     const me = { steal: () => { st.alive = false; this.indicators.delete(tick); } }; it.owner = me;
     (this.indicators ||= new Set()).add(tick);
     handle.set(opts);

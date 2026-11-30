@@ -14,9 +14,11 @@ import {
   createWorld, addPlayer, removePlayer, refreshPlayer, step as simStep, respawnPlayer, die, castRefusal, spellPowerRange, spawnMonster, walkSpeedOf, knockUnit,
 } from '../js/rules/combat.js';
 import { createWorldState, fromJSON, toJSON, flagsFor, discoverShrine, setHomeShrine, homeShrine, clearCamp, campsToRespawn, note } from '../js/rules/world-state.js';
-import { openFor, takeItem, takeGold, takeAll, chestOpenFor, chestDef, isEmptyFor, createContainer, shareBest, chestPeek, stackInto } from '../js/rules/loot.js';
+import { openFor, takeItem, takeGold, takeAll, chestOpenFor, chestDef, isEmptyFor, createContainer, shareBest, chestPeek, stackInto, rollItem } from '../js/rules/loot.js';
+import { makeUnique } from '../js/rules/uniques.js';
+import { specialsFor } from '../js/rules/telegraphs.js';
 import { levelUp, pendingLevels, respec, respecPrice, addXp, xpToReach } from '../js/rules/levels.js';
-import { buyNode, choosePath, classDef, addToBar, spellSources, cleanNodes } from '../js/rules/classes.js';
+import { buyNode, choosePath, classDef, addToBar, spellSources, cleanNodes, seeRespecNotice } from '../js/rules/classes.js';
 import { takeTalent } from '../js/rules/talents.js';
 import { spendAttrPoint } from '../js/rules/attributes.js';
 import { sheetOf, attrTotals } from '../js/rules/sheet.js';
@@ -106,7 +108,9 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       fillZone(Z);
     }
   }
-  let arena = meta.kind === 'arena' && W.arena ? true : null;   // the arena mode (server/arena.js), made below once the room's pieces exist
+  // the arena mode (server/arena.js), made below once the room's pieces exist: an old arena world, or the arena region of
+  // a world (owner report #186 — entered through the Grand Arena's gate by Larkford)
+  let arena = W.arena ? true : null;
   populate(true);
 
   // ------------------------------------------------------------------ players
@@ -212,6 +216,11 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         const it = rules.rpg.loot.generate(bases[i % bases.length], 'magic', 'medium', { rng: makeRng(hashStr(`${c.id}:dev:${i}:${world.t}`)), ilvl: c.level || 1, level: c.level || 1 });
         if (it) { it.id = `i${Math.floor(rng() * 1e9).toString(36)}`; c.bag.push(it); }
       }
+      // `loot`: that many real weapon drops (rare or better, Oathwild's own affixes); `uniques`: those unique / set ids
+      // (screenshots of the item cards: tests/ui/loot-cards.mjs)
+      const lr = makeRng(hashStr(`${c.id}:devloot:${world.t}`));
+      for (let i = 0; i < Math.min(8, msg.loot | 0); i++) { const it = rollItem(rules, { kinds: { weapon: 1 }, minRarity: i % 2 ? 'legendary' : 'rare', rarityBoost: 1e-6 }, c.level || 1, lr); if (it) c.bag.push(it); }
+      for (const id of (Array.isArray(msg.uniques) ? msg.uniques : []).slice(0, 8)) { const it = makeUnique(rules, String(id), { rng: lr }); if (it) c.bag.push(it); }
       changed(P);
       return;
     }
@@ -231,15 +240,53 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       for (const m of [...world.units.values()]) if (m.kind === 'monster' && Math.hypot(m.x - u.x, m.z - u.z) < 15) knockUnit(world, u, m, { push: Number(msg.push) || 4, down: Number(msg.down) || 3 });
       return;
     }
-    // dev builds only: still, unkillable targets in a fan ahead of the hero (screenshots of attacks)
+    // dev builds only: still, unkillable targets in a fan ahead of the hero (screenshots of attacks). `defs` = a list
+    // of monster ids to stand there instead of wolves (one each, in order; tests/ui/mob-shots.mjs), `r` = how far
     if (msg.t === 'devDummy' && dev) {
       const u = unitOf(P); if (!u) return;
-      const n = Math.max(1, Math.min(8, msg.n | 0 || 4)), f = u.facing || 0;
+      // `clear`: every monster within 40 m goes first (a clean stage for one close-up at a time)
+      if (msg.clear) for (const m of [...world.units.values()]) if (m.kind === 'monster' && Math.hypot(m.x - u.x, m.z - u.z) < 40) world.units.delete(m.id);   // (camp counts left alone: a cleared camp would respawn at once)
+      const defs = Array.isArray(msg.defs) ? msg.defs.filter(d => typeof d === 'string' && rules.data.monsters.monsters[d]).slice(0, 16) : null;
+      const n = defs?.length || Math.max(1, Math.min(8, msg.n | 0 || 4)), f = Number.isFinite(msg.face) ? msg.face : u.facing || 0, r0 = Number(msg.r) > 0 ? Number(msg.r) : 7;
       for (let i = 0; i < n; i++) {
-        const a = f + (i - (n - 1) / 2) * 0.28, r = 7 + (i % 3) * 2.5;
-        const m = spawnMonster(world, 'vale_wolf', 1, [u.x + Math.sin(a) * r, u.z + Math.cos(a) * r]);
-        if (m) { m.hp = m.maxHp = msg.hp > 0 ? msg.hp : 1e7; m.speed = 0; m.attackEvery = 1e6; m.aggroRange = 0; m.home = { x: m.x, z: m.z }; }
+        const a = f + (i - (n - 1) / 2) * (defs ? Math.min(0.28, 1.6 / n) : 0.28), r = r0 + (i % 3) * 2.5;
+        const m = spawnMonster(world, defs ? defs[i] : 'vale_wolf', defs ? 6 : 1, [u.x + Math.sin(a) * r, u.z + Math.cos(a) * r]);
+        if (m) { m.hp = m.maxHp = msg.hp > 0 ? msg.hp : 1e7; m.speed = 0; m.attackEvery = 1e6; m.aggroRange = 0; m.home = { x: m.x, z: m.z }; m.facing = Math.atan2(u.x - m.x, u.z - m.z); }
       }
+      return;
+    }
+    // dev builds only: a monster with special `kind` (data/specials.json) right in front, starting it at once with its
+    // windup stretched to `seconds` (screenshots of each mark mid-fill, tests/ui/telegraph-shots.mjs); the hero cannot
+    // be hurt meanwhile. `id`: which monster (else the first one data/specials.json gives the kind to).
+    if (msg.t === 'devTell' && dev) {
+      const u = unitOf(P); if (!u) return;
+      const S = rules.data.specials, kind = S.kinds[msg.kind] ? msg.kind : 'cleave';
+      const id = (typeof msg.id === 'string' && S.monsters[msg.id] && msg.id) || Object.keys(S.monsters).find(k => (S.monsters[k].specials || [S.monsters[k].special]).includes(kind));
+      for (const m of [...world.units.values()]) if (m.kind === 'monster' && Math.hypot(m.x - u.x, m.z - u.z) < 40) world.units.delete(m.id);
+      const sp = specialsFor(rules, id).find(k => k.id === kind);
+      const f = Number.isFinite(msg.face) ? msg.face : u.facing || 0, r = Number(msg.r) > 0 ? Number(msg.r) : sp.rush ? 7 : sp.shape === 'ring' ? 3.2 : 3;
+      const m = spawnMonster(world, id, Math.max(1, P.char.level || 1), [u.x + Math.sin(f) * r, u.z + Math.cos(f) * r]);
+      if (!m) return;
+      m.hp = m.maxHp = 1e7; m.aggroRange = 60; m.leash = 1e9; m.home = { x: m.x, z: m.z }; m.speed = 0;
+      m.specials = [{ ...sp, windup: Math.max(0.5, Math.min(12, Number(msg.seconds) || sp.windup)), every: 1e6 }];
+      m.specialAt = 0; m.lastFight = world.t; m.swingAt = 0;
+      u.safeUntil = world.t + 600;
+      return;
+    }
+    // dev builds only: one monster `id` in front with affixes `ax` (an elite, D9) — `still`: it stands and never strikes
+    // (screenshots of its name, its chips, a shield block; tests/ui/foe-shots.mjs). Clears the monsters within 40 m first.
+    if (msg.t === 'devFoe' && dev) {
+      const u = unitOf(P); if (!u) return;
+      if (msg.hurt > 0 && msg.hurt < 1) { u.hp = Math.max(1, Math.round(u.maxHp * msg.hurt)); u.lastFight = world.t; }   // `hurt`: my health to that share (the draught's shots)
+      const id = typeof msg.id === 'string' && rules.data.monsters.monsters[msg.id] ? msg.id : 'bristleback';
+      for (const m of [...world.units.values()]) if (m.kind === 'monster' && Math.hypot(m.x - u.x, m.z - u.z) < 40) world.units.delete(m.id);
+      const ax = Array.isArray(msg.ax) ? msg.ax.filter(a => typeof a === 'string') : [];
+      const f = Number.isFinite(msg.face) ? msg.face : u.facing || 0, r = Number(msg.r) > 0 ? Number(msg.r) : 4;
+      const at = ground.standAt(u.x + Math.sin(f) * r, u.z + Math.cos(f) * r);
+      const m = spawnMonster(world, id, Math.max(1, P.char.level || 1), [at.x, at.z], { rank: ax.length ? 'champion' : 'normal', affixes: ax.length ? ax : null });
+      if (!m) return;
+      m.home = { x: m.x, z: m.z }; m.leash = 1e9; m.facing = Math.atan2(u.x - m.x, u.z - m.z);
+      if (msg.still) { m.hp = m.maxHp = Math.max(m.maxHp, 1e6); if (m.wardMax) m.barrier = m.wardMax = Math.round(m.maxHp * 0.3); m.speed = 0; m.attackEvery = 1e6; m.swingAt = 1e9; m.specials = null; m.aggroRange = 0; }
       return;
     }
     // dev builds only: everything out in the arena match falls (a wave, or the champion): screenshots and the screen walk
@@ -414,6 +461,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         return;
       }
       case 'node': { const r = buyNode(rules, c, m.cls, m.node); if (!r.ok) return err(P, r.why); changed(P); return; }
+      case 'notice-seen': { if (m.key === 'respec' && seeRespecNotice(c)) changed(P, { refresh: false }); return; }   // D8 one-time respec message read
       case 'path': { const r = choosePath(rules, c, m.cls, m.path); if (!r.ok) return err(P, r.why); changed(P); return; }
       case 'talent': { const r = takeTalent(rules, c, m.id, { attrs: attrTotals(rules, c), profs: profSources(rules, c) }); if (!r.ok) return err(P, r.why); changed(P); return; }
       case 'attr': { const r = spendAttrPoint(rules, c, m.key); if (!r.ok) return err(P, r.why); changed(P); return; }
@@ -632,14 +680,14 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   function inputFor(P, u) {
     const m = P.inputs.length ? P.inputs.shift() : P.last;
     if (!m) return {};
-    P.last = { ...m, c: -1, b: m.b & ~(32 | 64 | 128) };        // a repeat never re-presses one-shot buttons
+    P.last = { ...m, c: -1, b: m.b & ~(32 | 64 | 128 | 512) };  // a repeat never re-presses one-shot buttons (dodge, mount, respawn, potion)
     if (m.q > P.ack) P.ack = m.q;
     const b = unpackButtons(m.b || 0);
     const mx = Math.max(-1, Math.min(1, m.mx || 0)), mz = Math.max(-1, Math.min(1, m.mz || 0));
     const dir = [m.dx || 0, m.dy || 0, m.dz || 0];
     const input = {
       move: { x: mx, z: mz }, aim: { origin: [m.ax || u.x, m.ay || 0, m.az || u.z], dir },
-      attack: b.attack, power: b.power, sneak: b.sneak, dodge: b.dodge, mount: b.mount,
+      attack: b.attack, power: b.power, sneak: b.sneak, dodge: b.dodge, mount: b.mount, potion: b.potion,
     };
     if (b.respawn) act(P, { a: 'respawn' });
     if (m.tg) P.target = m.tg;
@@ -746,7 +794,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   function unitInfo(u) {
     const info = { id: u.id, k: u.kind, n: u.name, lv: u.level, side: u.side, mh: u.maxHp, mm: u.maxMp ?? null, ms: u.maxStamina ?? null };
     if (u.kind === 'player') { info.look = u.char.look || null; info.gear = gearLook(u.char); info.form = u.form?.id || null; info.body = u.form?.body?.creature || null; info.horse = !!u.char.horse; const ti = titleOf(rules, u.char); if (ti) info.ti = ti; if (u.champion) info.champ = u.champion; }   // ti: an arena title shown with the name
-    else { info.def = u.defId; info.art = u.art; info.rank = u.rank || 'normal'; info.owner = u.owner || null; if (u.temper && u.temper !== 'hostile') info.tp = u.temper; }   // tp: a peaceful animal (yellow tag)
+    else { info.def = u.defId; info.art = u.art; info.rank = u.rank || 'normal'; info.owner = u.owner || null; if (u.temper && u.temper !== 'hostile') info.tp = u.temper; if (u.affixes?.length) info.ax = u.affixes; if (u.traits?.length) info.tr = u.traits; }   // tp: a peaceful animal (yellow tag); ax/tr: D9 an elite's affixes, a foe's traits (js/rules/foes.js foeLines)
     return info;
   }
   function gearLook(char) {
@@ -760,8 +808,10 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
     if (u.mounted) f |= UF.mounted;
     if (u.sneaking) f |= UF.sneaking;
     if (u.channel) f |= UF.channel;
+    if (u.casting) f |= UF.casting;                         // D3: a wind-up (others see the hero cast)
     if (u.returning) f |= UF.returning;
     if (world.t < (u.safeUntil || 0)) f |= UF.safe;
+    if (u.sta?.winded) f |= UF.winded;
     return f;
   }
   function sendAll(events) {
@@ -785,6 +835,17 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       const ev = events.filter(e => eventFor(e, me));
       const msg = { t: 's', tk: tick, wt: R2(world.t), ack: P.ack, u: rows };
       const sp = speedOf(me); if (sp !== P.sp) { P.sp = sp; msg.sp = sp; }
+      // D2 kiting: my swing clock and slow after the acked input, so the browser predicts the slow a swing leaves exactly
+      // (js/client/play/predict.js syncAct); `se` = how long my last swing made me wait (my weapon's pace), when it changes
+      msg.sw = R2(Math.max(-1, (me.swingAt || 0) - world.t)); msg.sl = me.actSlow || 0;
+      if (me.swingEvery && me.swingEvery !== P.se) { P.se = me.swingEvery; msg.se = me.swingEvery; }
+      // D9: my stamina bar after the acked input (value, refill pause in steps, winded) — predict.js syncStamina replays from it —
+      // and my healing draught (sips left, seconds to ready, most sips)
+      if (me.sta) msg.stm = [R2(me.sta.v), me.sta.wait || 0, me.sta.winded ? 1 : 0, R2(me.maxStamina || 0), R2(me.sheet?.staminaRegen || 0)];
+      if (me.potion) msg.pt = [me.potion.left, R2(Math.max(0, me.potion.readyAt - world.t)), me.potion.max];
+      // D3 casting: my wind-up steps left (pushed back by blows), my channel steps left, and the channel after the wind-up
+      if (me.casting) { msg.cs = me.casting.steps; msg.cn = me.casting.chan || 0; msg.ct = me.casting.total; }
+      if (me.channel) msg.cc = me.channel.steps;
       if (add.length) msg.add = add;
       if (gone.length) msg.gone = gone;
       if (ev.length) msg.ev = ev;
@@ -884,7 +945,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   }
   function listing() { return { code: meta.code, name: meta.name, public: !!meta.public, players: players.size, seats: MAX_PLAYERS, names: [...players.values()].map(P => P.char.name), quests: Object.values(ws.quests).filter(q => q.done).length, kind: meta.kind || 'world', ...(arena ? { arena: arena.listing() } : {}) }; }
 
-  if (meta.kind === 'arena' && W.arena) {
+  if (W.arena) {
     arena = createArenaMode({ rules, world, ws, W, players, unitOf, say, err, broadcast, changed, extra, log, meta, ground, persist: () => save() });
   }
 

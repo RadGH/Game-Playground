@@ -1,7 +1,8 @@
 // Rogueloot item data generator. Every base row below is hand-specified (kind, drop level, speed, reqs, look);
 // the script only turns the weapon damage ladder and armour ladder into numbers, checks ids are unique and writes JSON.
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
-const OUT = new URL('../data/', import.meta.url).pathname;   // re-run: node tools/gen-items.mjs (it rewrites data/item-bases, affixes, rarity, currency, uniques, legendaries)
+const OUT = fileURLToPath(new URL('../data/', import.meta.url));   // re-run: node tools/gen-items.mjs (it rewrites data/item-bases, affixes, rarity, currency, uniques, legendaries)
 fs.mkdirSync(OUT, { recursive: true });
 
 // ---------- ladders (also written into the _doc so a programmer can tune monsters against them) ----------

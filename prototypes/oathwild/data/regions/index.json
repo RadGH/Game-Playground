@@ -10,12 +10,19 @@
       "name": "Ashfield", "levels": [3, 8], "kind": "graveyard", "data": "data/regions/ashfield.json",
       "loading": { "art": "img/loading/ashfield.webp", "line": "The old cemetery on the hill has not been quiet for a month. The hamlet at the crossing keeps its lanterns lit all night.", "tip": "Some open graves are worth a look. Some are worth a fight." }
     },
+    "arena": {
+      "name": "The Grand Arena", "levels": [1, 10], "kind": "arena",
+      "_doc": "Owner report #186 (2026-11-29): the arena is a building by Larkford in every world (the House Kit's arena piece, js/world/arena-gate.js) — walk into its gate and you are in the arena place (js/world/arena-place.js) as one more region of the same world. Old arena worlds still load as they were.",
+      "loading": { "art": "img/loading/vale.webp", "line": "Five waves, four gates, and a crowd that wants blood.", "tip": "The Bracket Board picks your fight; the Arena Master hands out what you win." }
+    },
     "catacombs": {
       "name": "The Catacombs", "levels": [6, 8], "kind": "dungeon", "data": "data/dungeons/catacombs.json",
       "loading": { "art": "img/loading/catacombs.webp", "line": "Below the Mausoleum Hill the dead are laid in halls older than the town — and something has dug in from the deep.", "tip": "Monsters only notice you when they can see you: walls and pillars hide you." }
     }
   },
   "points": [
+    { "id": "larkford-arena-gate", "region": "vale", "at": [-265, 114.7], "radius": 5, "facing": 3.142, "arrive": 6, "label": "The Grand Arena", "to": "arena-court-road", "toRegion": "arena" },
+    { "id": "arena-court-road", "region": "arena", "at": [-12, 121], "radius": 5, "facing": 3.14159, "arrive": 6, "label": "The road to Larkford", "to": "larkford-arena-gate", "toRegion": "vale" },
     { "id": "vale-east-road", "region": "vale", "at": [488, 20], "radius": 7, "facing": -1.5708, "arrive": 6, "label": "The road to Ashfield", "to": "east_road", "toRegion": "ashfield" }
   ]
 }

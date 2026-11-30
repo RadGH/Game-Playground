@@ -20,7 +20,7 @@ fallback body (art.json rows carry `review: 'problem'` + `reviewNote`). Ticked r
 
 **Waiting for the owner's review (not in the game):** palisade-wall, palisade-corner, woodpile, stone-wall-low,
 tent-small, crate-stack, ruin-tower, goblin-hut, haystack, signpost, trough, boardwalk, barrow-entrance (scenery);
-ow-shortbow (no string); hill-ogre (skin strip dragged by his arm) and fen-harpy (wings joined to the arms) — both still drawn on their stand-in bodies.
+ow-shortbow (no string); hill-ogre (skin strip dragged by his arm; drawn as the Model Library ogre since 2026-11-29) and fen-harpy (wings joined to the arms; still on its stand-in body).
 
 ## Budget summary (the plan before round 3)
 
@@ -57,8 +57,22 @@ Real now (round 3) unless named under "still waiting":
 
 ## 3. Monsters on stand-in bodies (8) — Tripo + rig, $0.70 each
 Today each borrows another monster's body, tinted (`data/art.json` regions, `status: placeholder`).
-- [x] goblin-warchief · [x] shrine-cultist · [x] marsh-hag · [x] barrow-king (boss) · [x] bog-lurker · [x] barrow-ghoul · [ ] hill-ogre (made, flagged) · [ ] fen-harpy (made, flagged)
+- [x] goblin-warchief · [x] shrine-cultist · [x] marsh-hag · [x] barrow-king (boss) · [x] bog-lurker · [x] barrow-ghoul · [x] hill-ogre (fal model flagged; drawn as the Model Library ogre since 2026-11-29, §3b) · [ ] fen-harpy (made, flagged)
 (Real already, 24: bristleback, bandit-chief, field-scarecrow, wolf, thug, knifer, crossbowman, bounty-hunter, three goblins, brown-bear, mountain-lion … from the fal roster.)
+
+## 3b. Model Library Meshy models (2026-11-29, free — already paid for)
+Owner: "use the Model Library's Meshy enemies in Oathwild". `data/library-mobs.json` maps a monster id to a
+`model-library/` model (height, clips, weapons in the hands); `js/client/render/library-mobs.js` draws it. If a model
+cannot load, the monster keeps the body listed in `data/art.json`. `?mobs=off` turns them all off (before/after checks).
+- [x] skeleton_archer (was the skeleton warrior's body) → skeleton_archer, bow
+- [x] zombie (was the barrow ghoul's body) · crypt_zombie (was the hollowborn's body) → zombie
+- [x] named_dead (the open graves' named dead; was the plain skeleton's body) → skeleton_warrior, longsword
+- [x] the_sexton (was the hollowborn's body) · choir_speaker (was the shrine cultist's body) → cultist, staff
+- [x] hill_ogre (was the tinted bruiser; its fal model is flagged) → ogre, club, 2.8 m
+- [x] grave_robber · rook_varrow (were the knifer's body) → bandit, short sword
+- [x] redtusk (was the orc grunt's body) → orc_warrior, axe
+- Not used yet: goblin warrior / shaman / shieldbearer (Oathwild's goblins already have their own fal models; a
+  Goblin Warrens region could use them), bandit archer (Bandit Hills), lizardfolk (Saltmere Fen).
 
 ## 4. Horse and summons
 - [x] riding-horse — real saddled horse (round 3), seat measured on spine_2; the quest mare uses it too

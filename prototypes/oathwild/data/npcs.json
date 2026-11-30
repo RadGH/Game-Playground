@@ -42,13 +42,13 @@
     "grandmother_isk": { "name": "Spirit-Talker", "role": true, "place": "larkford", "at": [-290.6, -31.2], "body": { "kind": "tabard", "sex": "female", "age": "old", "outfit": "leather", "colour": "#7a5a3c", "fallback": "female" },
       "lines": [{ "say": ["The spirits of stone and storm are old friends. They might like you, too."] }],
       "services": [{ "kind": "trainer", "classes": ["shaman"] }] },
-    "smith_ulla": { "name": "Blacksmith", "role": true, "place": "larkford", "at": [-219.6, -10.9], "body": { "kind": "tabard", "sex": "female", "age": "middle", "outfit": "cloth", "colour": "#5a4a3a", "fallback": "female" },
+    "smith_ulla": { "name": "Blacksmith", "role": true, "place": "larkford", "at": [-211.5, -7.9], "body": { "kind": "tabard", "sex": "female", "age": "middle", "outfit": "cloth", "colour": "#5a4a3a", "fallback": "female" },
       "lines": [{ "say": ["Blades, mail, buckles. If it is iron, I made it or I can mend it."] }],
       "services": [{ "kind": "shop", "sells": ["weapon", "armour"], "levels": [1, 3] }, { "kind": "repair", "text": "Mend my gear." }] },
     "merchant_pell": { "name": "Shopkeeper", "role": true, "title": "General goods", "place": "larkford", "at": [-272, -13.7], "body": { "kind": "tabard", "sex": "male", "age": "middle", "outfit": "cloth", "colour": "#8c7a3c", "fallback": "male" },
       "lines": [{ "say": ["Rope, rings, rare trinkets, a wand or two. Mostly rope."] }],
       "services": [{ "kind": "shop", "sells": ["jewellery", "armour", "magic"], "levels": [1, 3] }] },
-    "innkeeper_josse": { "name": "Innkeeper", "role": true, "title": "The Fiddler's Rest", "place": "larkford", "at": [-280.2, 4.2], "body": { "kind": "tabard", "sex": "male", "age": "middle", "outfit": "cloth", "colour": "#a0643c", "fallback": "male" },
+    "innkeeper_josse": { "name": "Innkeeper", "role": true, "title": "The Fiddler's Rest", "place": "larkford", "at": [-280, 1.6], "body": { "kind": "tabard", "sex": "male", "age": "middle", "outfit": "cloth", "colour": "#a0643c", "fallback": "male" },
       "lines": [
         { "flag": "josse_reported", "say": ["The captain fined me half my cellar. Fair, I suppose. Mostly fair."] },
         { "say": ["Hot stew, cold cider, and no questions. Well, few questions."] }

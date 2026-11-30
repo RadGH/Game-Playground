@@ -590,6 +590,7 @@ export function buildStoryTree(name, opts = {}) {
   const height = Math.max(bark.maxY, leaf.maxY, tufts?.userData.top || 0);
   const sway = [height, galeBend(plan.S.stiffness), plan.S.sway, plan.S.flutter];
   if (tufts) addSway(tufts, sway);
-  return { bark: bark.geometry(sway), foliage: leaf.tris ? leaf.geometry(sway) : null, tufts, height, radius, trunkRadius: plan.S.rB, plan, sway,
+  // barkPicture: which bark material draws `bark` (js/materials.js barkFor — one shared material per picture)
+  return { bark: bark.geometry(sway), foliage: leaf.tris ? leaf.geometry(sway) : null, tufts, height, radius, trunkRadius: plan.S.rB, plan, sway, barkPicture: plan.S.barkPic || 'pine',
     tris: { bark: bark.tris, leaf: leaf.tris, tufts: tufts ? tufts.index.count / 3 : 0 } };
 }

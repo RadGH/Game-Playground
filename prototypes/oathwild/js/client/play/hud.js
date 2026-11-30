@@ -12,6 +12,7 @@ import { questLog } from '../../world/quests.js';
 import { esc } from '../ui/kit.js';
 import { tipAttrs, hideTip } from '../ui/tip.js';
 import { targetKind } from '../../rules/spells.js';
+import { foeLines } from '../../rules/foes.js';
 import { waiting, bubble, WAIT_LABEL } from '../ui/alerts.js';
 import { uiIcon, glyph, spellIcon } from '../ui/icons.js';
 import { hintFor } from '../input/bindings.js';
@@ -36,13 +37,14 @@ export function createHud(app, play) {
     <div class="hud-name"><b class="hud-me-name"></b><span class="hud-me-level"></span></div>
     <div class="hud-bar hud-hp"><i class="hud-fill"></i><i class="hud-barrier"></i><span></span></div>
     <div class="hud-bar hud-mp"><i class="hud-fill"></i><span></span></div>
-    <div class="hud-bar hud-st"><i class="hud-fill"></i><span></span></div>
+    <div class="hud-bar hud-st"><i class="hud-fill"></i><span></span><em class="hud-st-notches" aria-hidden="true"></em></div>
     <div class="hud-auras" data-auras="me"></div>
   </div>
   <div class="hud-party"></div>
   <div class="hud-target" hidden>
     <div class="hud-name"><b class="hud-tg-name"></b><span class="hud-tg-level"></span></div>
-    <div class="hud-bar hud-hp"><i class="hud-fill"></i><span></span></div>
+    <div class="hud-bar hud-hp"><i class="hud-fill"></i><i class="hud-barrier"></i><span></span></div>
+    <div class="hud-tg-foe" hidden></div>
     <div class="hud-auras" data-auras="target"></div>
   </div>
   <button type="button" class="hud-menu" data-act="menu" aria-label="Menu">${uiIcon("menu", 26)}</button>
@@ -51,10 +53,10 @@ export function createHud(app, play) {
   <div class="hud-goal" hidden aria-hidden="true"><i></i><b></b></div>
   <div class="hud-cross" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
   <button type="button" class="hud-prompt" data-act="use" hidden></button>
-  <div class="hud-cast" hidden><i></i><span></span></div>
   <div class="hud-bottom">
+    <div class="hud-cast" hidden aria-live="off"><i></i><span></span><b></b></div>
     <div class="hud-xp"><i></i><span></span></div>
-    <div class="hud-bar-row"><div class="hud-slots"></div></div>
+    <div class="hud-bar-row"><button type="button" class="hud-potion" data-potion aria-label="Drink a healing draught">${glyph('flask', 30)}<i class="hud-cd"></i><b class="hud-cd-t"></b><small class="hud-potion-n"></small><span class="hud-key"></span></button><div class="hud-slots"></div></div>
   </div>
   <div class="hud-wins"></div>
   <div class="hud-log" aria-live="polite"></div>
@@ -71,7 +73,43 @@ export function createHud(app, play) {
     tracker: $('.hud-tracker'), prompt: $('.hud-prompt'), cast: $('.hud-cast'), slots: $('.hud-slots'), xp: $('.hud-xp i'), xpT: $('.hud-xp span'),
     menu: $('.hud-menu'), wins: $('.hud-wins'), log: $('.hud-log'), down: $('.hud-down'), plates: $('.hud-plates'), nums: $('.hud-nums'), cross: $('.hud-cross'),
     net: $('.hud-net'), miniPlace: $('.hud-mini-place'), goal: $('.hud-goal'), goalDist: $('.hud-goal b'),
+    stBar: $('.hud-me .hud-st'), stNotch: $('.hud-st-notches'), tgBarrier: $('.hud-target .hud-barrier'), tgFoe: $('.hud-tg-foe'),
   };
+  // D9 the healing draught: the flask by the action bar (and the phone's, touch.js) — cooldown sweep, seconds, sips left
+  const P = () => app.rules.data.combat.potion || {};
+  function wirePotion(b) {
+    b.style.pointerEvents = 'auto';
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); play.drink?.(); });
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  for (const b of root.querySelectorAll('[data-potion]')) wirePotion(b);
+  let potionKey = '';
+  function drawPotion(S, me) {
+    const list = document.querySelectorAll('#hud [data-potion]');
+    const pt = S.potion, Pd = P();
+    const ready = pt ? Math.max(0, pt.ready - (performance.now() - pt.at) / 1000) : 0;
+    const hint = hintFor(app.bindings, 'potion', app.device);
+    const k = `${list.length}|${pt?.left}|${pt?.max}|${hint}`;
+    for (const b of list) {
+      if (k !== potionKey) {
+        set(b.querySelector('.hud-potion-n'), 'textContent', pt ? `${fmt(pt.left)}/${fmt(pt.max)}` : '');
+        set(b.querySelector('.hud-key'), 'textContent', hint || '');
+        b.setAttribute('aria-label', `${Pd.name || 'Healing Draught'}: ${pt ? `${pt.left} of ${pt.max} left` : ''}`);
+        if (!b.dataset.tip) for (const [a, v] of Object.entries(tipAttrsObj('text', { title: Pd.name || 'Healing Draught', text: `Heals ${Math.round((Pd.heal ?? 0.35) * 100)}% of your health at once, then ${fmt(Pd.cooldown ?? 20)} s before the next sip. ${fmt(Pd.charges ?? 3)} sips; one comes back every ${fmt(Pd.refillSeconds ?? 25)} s out of a fight, all of them at a shrine. Health does not come back by itself in a fight.${hint ? ` Key: ${hint}` : ''}` }))) b.setAttribute(a, v);
+      }
+      b.querySelector('.hud-cd').style.height = `${Math.min(1, ready / Math.max(1, Pd.cooldown ?? 20)) * 100}%`;   // lint-ok: a computed sweep
+      set(b.querySelector('.hud-cd-t'), 'textContent', ready > 0.05 ? (ready >= 10 ? fmt(Math.ceil(ready)) : secs(ready)) : '');
+      b.classList.toggle('empty', !!pt && pt.left <= 0);
+      b.classList.toggle('low', !!me && me.hp < me.mh * 0.4 && !!pt && pt.left > 0 && ready <= 0.05);
+    }
+    potionKey = k;
+  }
+  /** The attribute pairs tipAttrs() writes, as an object (for a button made once in the markup above). */
+  function tipAttrsObj(kind, data) {
+    const out = {}; const html = tipAttrs(kind, data);
+    for (const m of html.matchAll(/([\w-]+)="([^"]*)"/g)) out[m[1]] = m[2].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'");
+    return out;
+  }
   // the tracker: tap a quest to make it the marked one (the gold diamond); tap the marked one for the Quests window
   el.tracker.addEventListener('click', e => {
     const b = e.target.closest('[data-mark]'); if (!b) return;
@@ -195,7 +233,6 @@ export function createHud(app, play) {
     let row = null;
     try { row = castRow(app.rules, app.me.char, spell); } catch { row = null; }
     if (!row) return 'tap';
-    if (row.channel) return 'channel';
     return targetKind(row) === 'ground' ? 'place' : 'tap';
   }
 
@@ -215,15 +252,29 @@ export function createHud(app, play) {
   const nums = [];
   function number(x, y, z, text, kind) {
     if (!app.settings.numbers) return;
+    // a word (Dodged, Miss, Evaded…) repeated on the same spot within a second joins the one already rising, with a
+    // count, instead of stacking copies over the name (they overlapped into "DDodged" in the telegraph shots, 2026-11-29)
+    // Same for "Blocked" (a shield bearer's blocks piled into "BBlocked" in the foe shots): with an amount ("Blocked 11")
+    // the amounts add up on the one word instead of a count
+    const word = kind === 'miss' || kind === 'block' ? text.replace(/\s[\d,.]+$/, '') : null;
+    const amount = word && word !== text ? Number(text.slice(word.length).replace(/,/g, '')) : 0;
+    if (word) {
+      const same = nums.find(m => m.busy && m.t < 0.5 && m.word === word && Math.hypot(m.x - x, m.z - z) < 2.5);
+      if (same) {
+        same.count++; same.sum += amount;   // its clock runs on: a long fight shows fresh words, not one '×54' that never fades
+        same.d.textContent = same.sum ? `${word} ${fmt(same.sum)}` : `${word} ×${same.count}`;
+        return;
+      }
+    }
     let n = nums.find(m => !m.busy);
     if (!n) { if (nums.length > 40) n = nums.reduce((a, b) => (a.t > b.t ? a : b)); else { const d = document.createElement('div'); d.className = 'hud-num'; el.nums.append(d); n = { d }; nums.push(n); } }
-    n.busy = true; n.t = 0; n.x = x; n.y = y; n.z = z; n.dx = (Math.random() - 0.5) * 30;
+    n.busy = true; n.t = 0; n.x = x; n.y = y; n.z = z; n.dx = (Math.random() - 0.5) * 30; n.word = word; n.count = 1; n.sum = amount;
     n.d.className = `hud-num ${kind}`; n.d.textContent = text; n.d.hidden = false;
   }
   const plates = new Map();
   function plate(id) {
     let p = plates.get(id);
-    if (!p) { const d = document.createElement('div'); d.className = 'hud-plate'; d.innerHTML = '<b></b><i><s></s></i>'; el.plates.append(d); p = { d, name: d.querySelector('b'), bar: d.querySelector('s'), barBox: d.querySelector('i'), k: '' }; plates.set(id, p); }
+    if (!p) { const d = document.createElement('div'); d.className = 'hud-plate'; d.innerHTML = '<em class="hud-qmark" hidden></em><b></b><i><s></s></i>'; el.plates.append(d); p = { d, mark: d.querySelector('em'), name: d.querySelector('b'), bar: d.querySelector('s'), barBox: d.querySelector('i'), k: '' }; plates.set(id, p); }
     return p;
   }
 
@@ -309,8 +360,12 @@ export function createHud(app, play) {
           placed.push({ x: p.x, y });
           seen.add(t.id);
           const P = plate(t.id);
-          const k = `${t.name}|${t.cls}`;
-          if (P.k !== k) { P.k = k; P.name.textContent = t.name; P.d.className = `hud-plate ${t.cls}`; }
+          const k = `${t.name}|${t.cls}|${t.mark || ''}`;
+          if (P.k !== k) {
+            P.k = k; P.name.textContent = t.name; P.name.hidden = !t.name; P.d.className = `hud-plate ${t.cls}`;
+            // a quest mark over the head (#188): ! = a quest to pick up, ? = one to hand in
+            P.mark.hidden = !t.mark; P.mark.textContent = t.mark || ''; P.mark.className = `hud-qmark ${t.mark === '?' ? 'turnin' : 'offer'}`;
+          }
           P.barBox.hidden = t.hp == null;
           if (t.hp != null) width(P.bar, t.hp);
           P.d.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
@@ -330,6 +385,11 @@ export function createHud(app, play) {
       set(el.hpT, 'textContent', `${fmtHp(me.hp)} / ${fmtHp(me.mh)}`);
       width(el.mp, me.mp / Math.max(1, me.mm)); set(el.mpT, 'textContent', `${fmtHp(me.mp)} / ${fmtHp(me.mm)}`);
       width(el.st, me.st / Math.max(1, me.ms)); set(el.stT, 'textContent', `${fmtHp(me.st)} / ${fmtHp(me.ms)}`);
+      // D9: three rolls to a bar (notches at each third); spent to empty = winded until full (js/rules/stamina.js)
+      const charges = app.rules.data.combat.stamina?.dodgeCharges || 0;
+      if (el.stNotch.dataset.n !== String(charges)) { el.stNotch.dataset.n = String(charges); el.stNotch.innerHTML = Array.from({ length: Math.max(0, charges - 1) }, (_, i) => `<i style="left:${Math.round((i + 1) / charges * 1000) / 10}%"></i>`).join(''); }   // lint-ok: computed notch positions
+      el.stBar.classList.toggle('winded', !!(me.fl & 256));
+      drawPotion(S, me);
       drawAuras(el.meAuras, S.auras.get(me.id), me.id);
       // party
       const party = [...S.units.values()].filter(u => u.info.k === 'player' && u.id !== me.id);
@@ -341,9 +401,19 @@ export function createHud(app, play) {
       el.target.hidden = !tg;
       if (tg) {
         set(el.tgName, 'textContent', tg.info.n);
-        set(el.tgLevel, 'textContent', `Level ${tg.info.lv}${tg.info.rank && tg.info.rank !== 'normal' ? ` · ${{ boss: 'Boss', champion: 'Champion', elite: 'Elite' }[tg.info.rank] || ''}` : ''}`);
+        set(el.tgLevel, 'textContent', `Level ${tg.info.lv}${tg.info.rank && tg.info.rank !== 'normal' ? ` · ${tg.info.ax?.length ? 'Elite' : { boss: 'Boss', champion: 'Champion', elite: 'Elite' }[tg.info.rank] || ''}` : ''}`);
         el.target.className = `hud-target ${tg.hostile ? 'foe' : 'friend'} ${tg.info.rank || ''}`;
-        width(el.tgHp, tg.hp / Math.max(1, tg.info.mh)); set(el.tgHpT, 'textContent', `${fmtHp(tg.hp)} / ${fmtHp(tg.info.mh)}`);
+        width(el.tgHp, tg.hp / Math.max(1, tg.info.mh)); set(el.tgHpT, 'textContent', `${fmtHp(tg.hp)} / ${fmtHp(tg.info.mh)}${tg.ba > 0 ? ` +${fmtHp(tg.ba)} ward` : ''}`);
+        width(el.tgBarrier, (tg.ba || 0) / Math.max(1, tg.info.mh));
+        // D9: an elite's affixes and a foe's traits, each a chip whose tip has its numbers (js/rules/foes.js foeLines)
+        const fk = JSON.stringify([tg.id, tg.info.ax, tg.info.tr]);
+        if (el.tgFoe.dataset.k !== fk) {
+          el.tgFoe.dataset.k = fk;
+          const lines = foeLines(app.rules, { ax: tg.info.ax || [], tr: tg.info.tr || [] });
+          el.tgFoe.hidden = !lines.length;
+          el.tgFoe.innerHTML = lines.map(l => `<button type="button" class="hud-foe-chip ${l.id}" ${tipAttrs('text', { title: l.name, text: l.text })} aria-label="${esc(`${l.name}: ${l.text}`)}">${esc(l.name)}</button>`).join('');
+          for (const n of el.tgFoe.querySelectorAll('button')) n.style.pointerEvents = 'auto';
+        }
         drawAuras(el.tgAuras, S.auras.get(tg.id), tg.id);
       }
       // action bar: cooldowns + mana
@@ -426,7 +496,15 @@ export function createHud(app, play) {
     /** The marked quest's spot in this region (tests and game-eye read it). */
     get guide() { return guide; },
     crosshair(kind) { el.cross.className = `hud-cross ${kind || ''}`; },
-    castBar(name, k) { el.cast.hidden = k == null; if (k != null) { set(el.cast.querySelector('span'), 'textContent', name); el.cast.querySelector('i').style.width = `${Math.round(k * 100)}%`; } },
+    /** D3: the cast bar over the action bar. k = 0..1 filled (a wind-up fills, a channel drains); left = seconds to go. */
+    castBar(name, k, { left = null, kind = 'cast' } = {}) {
+      el.cast.hidden = k == null;
+      if (k == null) return;
+      set(el.cast.dataset, 'kind', kind);
+      set(el.cast.querySelector('span'), 'textContent', name || '');
+      set(el.cast.querySelector('b'), 'textContent', left != null ? `${fmt(Math.max(0, left), { decimals: 1 })} s` : '');
+      el.cast.querySelector('i').style.width = `${Math.round(Math.max(0, Math.min(1, k)) * 100)}%`;   // lint-ok: a computed fill
+    },
     destroy() { root.innerHTML = ''; minimap.destroy?.(); window.removeEventListener('ow:icons', onIcons); },
   };
   return hud;

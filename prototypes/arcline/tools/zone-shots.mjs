@@ -2,10 +2,11 @@
 // but residential only took 1x1 squares on the edge and left the middle empty"): desktop + phone, day + night, each
 // block once on poor land (small pieces) and once grown, combined and levelled up. Needs the DEV server (8401).
 //   node prototypes/arcline/tools/zone-shots.mjs [outDir]   (default test-results/arcline-zones/)
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 
-const out = process.argv[2] || new URL('../../../test-results/arcline-zones/', import.meta.url).pathname;
+const out = process.argv[2] || fileURLToPath(new URL('../../../test-results/arcline-zones/', import.meta.url));
 mkdirSync(out, { recursive: true });
 const base = process.env.BASE || 'http://localhost:8401';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--enable-unsafe-swiftshader'] });

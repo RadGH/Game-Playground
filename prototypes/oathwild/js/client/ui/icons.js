@@ -26,6 +26,7 @@ const LINE = {
   people: '<circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3.5 19c.5-3.5 2.8-5.5 5.5-5.5s5 2 5.5 5.5M14.5 14c2.6-.4 5 1.3 5.5 5"/>',
   globe: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/>',
   lockOpen: '<rect x="6" y="11" width="12" height="8" rx="1.5"/><path d="M9 11V8a3 3 0 0 1 6 0"/>',
+  lock: '<rect x="6" y="11" width="12" height="8" rx="1.5"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/><path d="M12 14.5v1.5"/>',
   thumbUp: '<path d="M8 11v8H5v-8zM8 11l3.5-6.5c1.3 0 2 .8 2 2V10h4.3a1.6 1.6 0 0 1 1.6 1.9l-1.2 5.6a2 2 0 0 1-2 1.5H8"/>',
   thumbDown: '<path d="M8 13V5H5v8zM8 13l3.5 6.5c1.3 0 2-.8 2-2V14h4.3a1.6 1.6 0 0 0 1.6-1.9l-1.2-5.6a2 2 0 0 0-2-1.5H8"/>',
   news: '<path d="M5 6h11v12H6a1 1 0 0 1-1-1zM16 9h3v8a1 1 0 0 1-1 1h-2M8 9h5M8 12h5M8 15h3"/>',
@@ -43,6 +44,7 @@ const LINE = {
   info: '<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.5"/>',
   door: '<path d="M6 20V5a1 1 0 0 1 1-1h8v16M4 20h16M12 12v.5"/>',
   dodge: '<path d="M4 17c5 0 7-9 13-9M14 5l3 3-3 3M4 12.5h3.5M4 8.5h2"/>',
+  flask: '<path d="M9.5 3h5M10 3v5.2L5.6 16.4A3 3 0 0 0 8.2 21h7.6a3 3 0 0 0 2.6-4.6L14 8.2V3M7.4 14h9.2"/>',   // D9 the healing draught
   hand: '<path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V11M11 10V5a1.5 1.5 0 0 1 3 0v6M14 10.5V7a1.5 1.5 0 0 1 3 0v6c0 4-2.5 7-6 7-3 0-4.6-1.8-6-4.6L3.5 12a1.4 1.4 0 0 1 2.4-1.4L8 13"/>',
   // one glyph per training kind (owner 2026-11-26: each weapon and armour kind is its own tree node)
   axe: '<path d="M6 20L16 7M13 4c3 0 6 2.5 6 6-2.2 0-4.5-.6-6.3-2.4"/><path d="M13 4c-1 1.5-1.2 3-.3 3.6"/>',

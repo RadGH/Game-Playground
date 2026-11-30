@@ -1,6 +1,6 @@
 // Wrathborn — berserker, specialty (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // Wild swings, a leap into the middle of them, a rampage of spins, a bull rush that sends a line flying.
-import { spell, rank, prof, mastery, passive, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, capstone, ranks } from './_dsl.mjs';
 
 export default {
   mpScale: 0.5,   // a melee hybrid has little mana: its abilities cost half (lead pass 2026-11-26)
@@ -45,15 +45,16 @@ export default {
   },
   nodes: [
     // level 1
+    ranked('hot_temper', 'Hot Temper', 1, { meleePct: 6 }), ranked('scarred_skin', 'Scarred Skin', 1, { maxHpPct: 6 }),   // D8 ranked passives (one point a rank)
     spell('wild_swing', 1, { free: true }),
     spell('savage_leap', 1), prof('axe', 1), prof('twohand', 1), prof('mace', 1),
     // level 2
     spell('rampage', 2), spell('bull_rush', 2), mastery('axe', 2), mastery('twohand', 2), mastery('mace', 2),
     // level 3
-    spell('blood_frenzy', 3), rank('wild_swing', 2, 3), rank('savage_leap', 2, 3), passive('thick_skull', 'Thick Skull', 3, { maxHpPct: 40 }),
+    spell('blood_frenzy', 3), rank('wild_swing', 2, 3), rank('savage_leap', 2, 3), ranked('thick_skull', 'Thick Skull', 3, { maxHpPct: 10 }),
     // level 4
-    rank('rampage', 2, 4), rank('bull_rush', 2, 4), spell('battle_roar', 4), passive('blood_thirst', 'Blood Thirst', 4, { lifeSteal: 10 }),
-    passive('brutal', 'Brutal', 4, { critDamage: 50 }),
+    rank('rampage', 2, 4), rank('bull_rush', 2, 4), spell('battle_roar', 4), ranked('blood_thirst', 'Blood Thirst', 4, { lifeSteal: 2 }),
+    ranked('brutal', 'Brutal', 4, { critDamage: 12 }),
     // level 5: pick a capstone
     capstone(spell('earth_splitter', 5)), capstone(spell('blood_storm', 5)), rank('wild_swing', 3, 5),
   ],

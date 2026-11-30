@@ -32,7 +32,7 @@
     "orc_grunt": { "name": "Orc Grunt", "base": "cult_zealot", "art": "orc-grunt", "scale": { "hp": 0.4, "dmg": 0.45, "xp": 0.5 } },
     "skeleton_warrior": { "name": "Skeleton Warrior", "base": "barrow_hound", "art": "skeleton-warrior", "scale": { "hp": 0.5, "dmg": 0.5, "xp": 0.5 }, "set": { "family": "undead", "kind": "humanoid", "speed": 3.6 } },
     "hollowborn": { "name": "Hollowborn", "base": "ossuary_crawler", "art": "hollowborn", "scale": { "hp": 0.35, "dmg": 0.4, "xp": 0.45 } },
-    "wraith_knight": { "name": "Wraith Knight", "base": "cursed_knight", "art": "wraith-knight", "scale": { "hp": 0.16, "dmg": 0.32, "xp": 0.3 } },
+    "wraith_knight": { "name": "Wraith Knight", "base": "cursed_knight", "art": "wraith-knight", "scale": { "hp": 0.16, "dmg": 0.22, "xp": 0.3 }, "set": { "armor": 6 } },
     "drowned_brute": { "name": "Drowned Brute", "base": "silt_lurker", "art": "drowned-brute", "scale": { "hp": 0.35, "dmg": 0.4, "xp": 0.45 }, "set": { "family": "undead" } },
     "water_elemental": { "name": "Water Elemental", "base": "glass_shard", "art": "water-elemental", "scale": { "hp": 0.45, "dmg": 0.45, "xp": 0.5 }, "set": { "ranged": { "range": 24, "element": "ice" } } },
     "earth_elemental": { "name": "Earth Elemental", "base": "stone_sentinel", "art": "earth-elemental", "scale": { "hp": 0.25, "dmg": 0.4, "xp": 0.4 } },

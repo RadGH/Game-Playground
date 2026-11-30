@@ -1,6 +1,111 @@
 {
  "entries": [
   {
+   "id": "2026-11-29-classes",
+   "date": "2026-11-29",
+   "title": "Class points that are worth spending",
+   "items": [
+    "Every class point you had spent has come back, once, for free. The class trees were rebuilt, so choose again: a message on the Classes window says how many points came back.",
+    "Weapon and armour trainings no longer cost a point. Each one unlocks by itself when your class reaches its level (the tree says \"Unlocks at level 4\").",
+    "Passives now have ranks, like a classic skill tree: up to 5 ranks, one point a rank, a small step each (+6% fire damage, +4% critical chance, +12% critical damage a rank and so on). A new rank opens each class level. Every class has new passives from level 1 that match it, so there is always something to put a point into.",
+    "Spells have synergies: each one names one or two other parts of its tree that make it stronger for every point in them, such as Fireball growing with Fire Study and Ice Spikes. The spell's card shows the synergy with your own numbers.",
+    "Attack speed now really makes you swing faster. Until now, attack speed from passives, gear and songs was slowing weapon and bow attacks down."
+   ]
+  },
+  {
+   "id": "2026-11-29-casting",
+   "date": "2026-11-29",
+   "title": "Spells take time to cast",
+   "items": [
+    "Spells now take a moment to cast instead of going off at once: small ones like Fireball about half a second to most of a second, big ones like Meteor up to two seconds. A cast bar over your action bar fills as you cast, with the seconds left.",
+    "Because you stood still for it, a spell with a cast time hits harder: about +80% for a Fireball, double or more for the big ones. The spell's card shows the cast time and the extra in its numbers.",
+    "Moving or rolling stops a cast, and nothing is spent. Each hit you take while casting pushes the cast back a fifth of a second (up to 0.8 seconds a cast). Weapon blows, charges, leaps, shapes and battle cries stay instant.",
+    "Some spells are channelled: Chain Lightning, Drain Life and Blizzard keep striking, and the cleric's Heal keeps healing, only while you stand and keep channelling. Step away and the rest never comes. A channelled beam follows where you aim.",
+    "New passive for casters: Walking Cast. You can walk while casting and channelling at half your speed; its higher ranks (on the Mage tree) raise that to 70% and 90%. Mage, Pyromancer, Stormcaller, Warlock, Necromancer, Cleric, Shaman and Druid can learn it.",
+    "New gear roll \"of the Wanderer\" on staves, wands, boots and necklaces: walk while casting at a share of your speed, adding to Walking Cast."
+   ]
+  },
+  {
+   "id": "2026-11-29-enemies",
+   "date": "2026-11-29",
+   "title": "Tougher foes, fewer free rolls",
+   "items": [
+    "Dodging costs stamina: a full bar is three rolls. Use all three and you are winded (the bar turns red) until it fills right up again, so save a roll for the blow that matters.",
+    "Health no longer comes back by itself in a fight. Every hero now carries a Healing Draught: press Q (or the red flask by your action bar, above Attack on a phone) for a quarter of your health at once; then it needs half a minute before the next sip. Sips come back slowly once the fight is over, and all of them at a shrine.",
+    "Elite monsters: now and then a monster comes out bigger and tougher with one to three powers in its name, like a Fast Vampiric Bristleback Boar. Fast, Extra Strong, Fire Enchanted (burns you up close and bursts when it dies), Teleporting (blinks to you when you keep away), Shielded (a ward that soaks blows and comes back) and Vampiric (heals from what it hits). Pick one as your target to see what each power does, with its numbers. Elites drop better loot.",
+    "Goblin shamans, cultists and other casters now take a moment to cast their bolts. Hit them while they cast to stop the spell.",
+    "Skeleton warriors carry their shields for real: they block most of a weapon blow from the front. Step round them or roll past and hit them from the side or behind.",
+    "Skeleton archers keep their distance, backing off when you close in — but only for a moment, so stay on them.",
+    "Each region brings its own new trick: Brightwater Vale's casters, Thornmere's shield bearers, Ashfield's archers, and the Catacombs' elites, which come more often there with more powers."
+   ]
+  },
+  {
+   "id": "2026-11-29-combat",
+   "date": "2026-11-29",
+   "title": "No more running backwards",
+   "items": [
+    "Swinging a weapon or starting an ability slows you to half speed for half a second, and walking backwards is slower than walking forwards. Backing away while you swing no longer keeps a monster from ever reaching you.",
+    "Weapon swings only land on what is in front of you, and monsters now lunge forward a step as they strike, so hovering just past their reach does not work any more.",
+    "Ordinary monster blows no longer put a mark on the ground. Only the blows worth getting out of do: a heavy cleave, a charge down a line, a slam on the spot you stand on, a ring you are safe inside (step in close), arrows raining on a circle, and pools left on the ground that hurt every second. Each mark fills from the middle out and the blow lands the moment it reaches the edge, with a bright flash.",
+    "Each kind of monster has its own move: boars and orcs charge, road thugs cleave, crossbowmen take an aimed shot, bounty hunters throw a bola that holds you in place, goblin shamans and shrine cultists leave pools, hill ogres slam, earth elementals quake, skeleton archers loose a volley. Bosses mix two.",
+    "The arena brackets open one after another: win each bracket to open the next. Brackets you have already won stay open."
+   ]
+  },
+  {
+   "id": "2026-11-29-loot2",
+   "date": "2026-11-29",
+   "title": "Loot worth chasing",
+   "items": [
+    "Weapons roll real damage now: \"+35% enhanced damage\", \"Adds 3–7 fire damage\" (or frost that chills, lightning that swings wide, poison that eats over 3 seconds), attack speed, cast speed for wands and staves, armour piercing, crushing blows that take a fifth of a monster's health, open wounds that bleed, health and mana on every hit, knockback, slowing hits, and +1 rank to one class's spells. Rare and legendary weapons roll more of these, and bigger, and they grow with the item's level.",
+    "Weapon kinds feel different: daggers attack faster and crit more, maces can stun, axes make things bleed, spears reach further, swords crit harder, two-handers knock foes back, crossbows pierce armour and staves add spell damage. The card says what each one does.",
+    "18 unique items and 3 sets to find, with powers that change how you fight: a wand that splits Fireball into three, a greatsword whose Whirlwind and Charge leave burning ground, a hammer whose every 5th hit leaps as lightning, a crown that makes kills explode, a tome that sometimes casts your spell twice, and more. Elites, bosses and boss chests can drop them.",
+    "Every effect printed on an item now works in a fight. Health on a kill (\"of the Glutton\"), thorns, damage against the undead, bonus damage on low-health foes, mana on attack, bleed on a crit, faster cooldowns, \"of Haste\" attack speed and the rest used to do nothing. Two that could never work here (damage to fiends, fewer levels to wear) no longer appear, and old items no longer show them.",
+    "When you compare an item, the first line is now how much it changes your weapon damage per second, worked out from a short fight against a monster of your level, so you can see at a glance whether it is an upgrade."
+   ]
+  },
+  {
+   "id": "2026-11-29-trees",
+   "date": "2026-11-29",
+   "title": "Every tree its own bark",
+   "items": [
+    "Trees wear their own bark now: birches are white with dark marks, oaks have rough, furrowed bark, and dead trees are bare, silvered wood. Pines keep their own dark bark."
+   ]
+  },
+  {
+   "id": "2026-11-29-early",
+   "date": "2026-11-29",
+   "title": "A fairer early game",
+   "items": [
+    "Monsters above your level are fair now: one two levels up takes about a sixth less from your hits (it used to shrug off most of each blow), and hits you a little harder, not far harder. The Wraith Knight is a tough fight instead of a wall.",
+    "Mausoleum Hill in Ashfield moved back to the crypt gate and is levels 5-7, so the chapel yard and the other early quests no longer walk you past a level 8 wraith.",
+    "The Grand Arena is a building now, just south of Larkford by the road to the ford, in every world. Walk through its gate to fight; the road by the court's shrine brings you back. There is no separate arena world to make any more (old ones still open).",
+    "Questing levels you faster than the arena: more experience from quests (far more from the first ones), more from monsters out in the world, a bit more quest gold, and three new early quests on the roads round Larkford. Arena kills give less experience.",
+    "On a phone, the menu's Talents (and every other) button now opens its window before the menu closes; if a window ever fails to open, the menu stays and tells you instead of just closing."
+   ]
+  },
+  {
+   "id": "2026-11-29-towns",
+   "date": "2026-11-29",
+   "title": "Towns rebuilt",
+   "items": [
+    "Larkford's inn, smithy, stable, watch tower and the Elder's house are rebuilt from the town's own stone and timber, with no holes or lopsided walls. Larkford also has a chapel behind the shrine and a water mill with a turning wheel on the river bank. Thornwatch, Ashfield and the lone huts and towers out in the country are rebuilt the same way.",
+    "Every town has its own look now. Crossbrook is a thatched farming village, Thornwatch a stone outpost with slate roofs, and Fernstead a hamlet of dark log cabins. Larkford looks as it did.",
+    "About a third of the houses are now single-storey cottages, workshops and long houses.",
+    "Every farm has an open gate where its fence comes nearest the road, a worn track out to that road, and a hay store by the gate. The roadside camp that had ended up inside the north fields has moved out.",
+    "Fixed the flickering patches at the ends of every bridge: the ground no longer shows through the planks and paving."
+   ]
+  },
+  {
+   "id": "2026-11-29-monsters",
+   "date": "2026-11-29",
+   "title": "New monster models",
+   "items": [
+    "Ashfield and the Catacombs have their own monsters now: real skeleton archers with bows, shambling zombies, armed skeletons for the named dead, a robed Sexton, and new looks for the grave robber and Rook Varrow. Before, they borrowed other monsters' bodies.",
+    "The hill ogre is a real ogre at last: a full metre taller than you, swinging a spiked club. Redtusk is a proper orc with an axe.",
+    "Goblin shamans, cultists, root callers, the marsh hag and other spellcasters now throw glowing spell bolts in their magic's colour (green for nature, purple for shadow…) and play a casting move. They no longer shoot arrows."
+   ]
+  },
+  {
    "id": "2026-11-28-loot",
    "date": "2026-11-28",
    "title": "Better loot",

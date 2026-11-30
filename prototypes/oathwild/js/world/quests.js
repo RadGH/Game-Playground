@@ -41,7 +41,14 @@ export const STEP_KINDS = Object.freeze(['talk', 'kill', 'collect', 'reach', 'us
 
 export function createQuestBook({ quests, npcs, placements, map, regions }) {
   const Q = {}, order = [];
-  for (const [id, q] of Object.entries(quests.quests)) { Q[id] = { id, ...q }; order.push(id); }
+  // every quest's xp and gold x data/regions.json questRewards (owner report #186): scaled here once, so the offer, the
+  // quest log and the payout all read the same numbers
+  const RS = regions.questRewards || {};
+  const scaleR = (r, lv) => { const kx = RS.xpByLevel?.[Math.max(0, (lv || 1) - 1)] ?? RS.xp ?? 1; return r ? { ...r, ...(r.xp ? { xp: Math.round(r.xp * kx) } : {}), ...(r.gold ? { gold: Math.round(r.gold * (RS.gold ?? 1)) } : {}) } : r; };
+  for (const [id, q] of Object.entries(quests.quests)) {
+    const rw = q.rewards && { ...scaleR(q.rewards, q.level), ...(q.rewards.byChoice ? { byChoice: Object.fromEntries(Object.entries(q.rewards.byChoice).map(([k, v]) => [k, scaleR(v, q.level)])) } : {}) };
+    Q[id] = { id, ...q, ...(rw ? { rewards: rw } : {}) }; order.push(id);
+  }
   const N = {};
   for (const [id, n] of Object.entries(npcs.npcs)) N[id] = { id, ...n };
   const objects = Object.fromEntries((placements.objects || []).map(o => [o.id, o]));

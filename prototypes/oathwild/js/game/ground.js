@@ -30,7 +30,8 @@ export function createGround(T, placements = null, scattered = null, town = null
     for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) { const kk = key(i, k); if (!grid.has(kk)) grid.set(kk, []); grid.get(kk).push(s); }
   }
   if (placements) {
-    for (const b of placements.buildings || []) add(b.at[0], b.at[1], (b.footprint || 6) * 0.42);
+    // (a House Kit building — `kit` set — is solid by its own boxes in the town plan, matching its walls)
+    for (const b of placements.buildings || []) if (!b.kit) add(b.at[0], b.at[1], (b.footprint || 6) * 0.42);
     for (const p of placements.props || []) if (p.r && p.r >= 0.6 && !p.walk) add(p.at[0], p.at[1], p.r * 0.8);
   }
   if (scattered) {

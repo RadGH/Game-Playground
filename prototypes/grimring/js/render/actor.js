@@ -1,6 +1,7 @@
 // One Model Library fighter on screen: the GLB (loaded once per model, cloned per fighter), its clips made "in place"
 // (the sim owns movement — the same fix as avatar-3d/kestrel/js/glb-attempt.js), weapons in the palms, and a small
 // state machine that picks the clip from what the sim says the fighter is doing.
+// Oathwild imports loadModel() from here and makeWeapon/HOLD from weapons.js (its render/library-mobs.js): keep them.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';

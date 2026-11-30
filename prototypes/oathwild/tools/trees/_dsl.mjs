@@ -3,13 +3,19 @@
 //
 // THE TREE RULES (owner 2026-11-26 — tests/rules/trees.test.mjs checks every one):
 //  1. No paths / subclasses. One tree per class, several choices at every class level ("more choices every tier").
-//  2. Every node is ONE rank, one icon. A spell's rank II / III is its own node deeper in the tree that needs the
-//     rank before it (`rank(...)` below does that).
-//  3. Each weapon kind and each armour kind is its own training node (`prof('sword')`), never grouped. A class's
-//     starting kit comes as FREE training nodes at level 1. Weapon masteries (`mastery('sword')`: +25% damage with
-//     swords) need that training.
-//  4. Passives are BIG: no small percentages. Every percent number is 20 or more, except critical chance (a few %).
-//     "I want 25% increased damage on talents, not 2%."
+//  2. A spell, a training and a modifier are ONE rank, one icon. A spell's rank II / III is its own node deeper in the
+//     tree that needs the rank before it (`rank(...)` below does that).
+//  3. Each weapon kind and each armour kind is its own training node (`prof('sword')`), never grouped. EVERY training
+//     is free (D8, owner 2026-11-29): it unlocks at its level, no point (build-trees sets `free`). Weapon masteries
+//     (`mastery('sword')`: a ranked passive, +6% damage with swords a rank) need that training.
+//  4. Passives are RANKED (D8, owner 2026-11-29: "passive points, like Diablo 2's skill tree"): `ranked(...)`, 1-5
+//     ranks, a small step a rank (+6% fire damage, +4% critical chance, +12% critical damage...); rank r opens at class
+//     level `level + r - 1`. At the top rank a passive gives 20%+ (critical chance excepted). A one-rank `passive(...)`
+//     is kept for switches and trade-offs (Walking Cast, Glass Cannon) and gives 20%+ like before.
+//  4b. SYNERGIES: a spell row may list `synergy: { nodeId: pct }` - +pct% to that spell per point in each node (a
+//     ranked passive's ranks, or a spell's rank nodes owned). A spell without one gets the default from
+//     tools/build-trees.mjs (its element's ranked passive +6%/point, and the nearest other spell of its element
+//     +8%/point). `synergy: {}` = none. Only spells whose power is read (damage, heals, zones, summons) take them.
 //  5. Few defensive abilities and few heals; the tree is about fighting. Every active ability is an area: nova
 //     (around you), cone, line, ground circle, leap or charge. NO plain projectiles ("no simple projectiles like
 //     frost bolt in this game except for basic wands") — a fireball is a lobbed ball that EXPLODES where it lands
@@ -38,10 +44,12 @@ export const rank = (spellId, r, level, o = {}) => ({ id: `${spellId}_${r}`, kin
 /** One training (weapon kind, armour kind, shield, dualWield). Name comes from data/proficiency.json names. */
 export const prof = (kind, level, o = {}) => ({ id: `prof_${kind}`, kind: 'prof', grants: [kind], level, ...o });
 const KIND_NAME = { dagger: 'Dagger', sword: 'Sword', axe: 'Axe', mace: 'Mace', spear: 'Spear', staff: 'Staff', twohand: 'Two-Handed', bow: 'Bow', crossbow: 'Crossbow', wand: 'Wand', scepter: 'Sceptre' };
-/** "+25% damage with swords" — needs the sword training node. */
-export const mastery = (kind, level, pct = 25, o = {}) => ({ id: `mastery_${kind}`, kind: 'passive', name: `${KIND_NAME[kind]} Mastery`, level, mods: { [`${kind}Pct`]: pct }, needs: [`prof_${kind}`], ...o });
-/** A passive with big numbers (sheet mods vocabulary: js/rules/sheet.js STAT_KEYS). */
+/** "+6% damage with swords a rank" (5 ranks) — needs the sword training node (free at its level). */
+export const mastery = (kind, level, pct = 6, o = {}) => ({ id: `mastery_${kind}`, kind: 'passive', name: `${KIND_NAME[kind]} Mastery`, level, maxRank: 5, mods: { [`${kind}Pct`]: pct }, needs: [`prof_${kind}`], ...o });
+/** A one-rank passive with big numbers: switches and trade-offs (sheet mods vocabulary: js/rules/sheet.js STAT_KEYS). */
 export const passive = (id, name, level, mods, o = {}) => ({ id, kind: 'passive', name, level, mods, ...o });
+/** A RANKED passive (D8): `mods` are per rank; `o.max` ranks (default 5). */
+export const ranked = (id, name, level, mods, o = {}) => { const { max = 5, ...rest } = o; return { id, kind: 'passive', name, level, maxRank: max, mods, ...rest }; };
 /** A modifier: changes how one of the class's spells works (`on` = that spell's node id). */
 export const mod = (id, name, on, level, change, o = {}) => ({ id, kind: 'mod', name, on, level, change, ...o });
 /** Two or more capstones at the last level — pick one. */

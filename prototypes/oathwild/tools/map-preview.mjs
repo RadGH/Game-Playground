@@ -6,6 +6,7 @@
 // Draws biomes with hill shading, rivers, marsh water, roads, bridges (white) and fords (blue dashes), region border,
 // level-band circles (thin), camps (red), shrines (cyan), towns (yellow), NPCs (white dots), chests (gold),
 // quest objects (violet), roam zones (orange rings) and the names of places. --text also prints a text summary.
+import { fileURLToPath } from 'node:url';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createTerrain, BIOMES, BIOME_COLOUR } from '../js/world/terrain.js';
 import { encodePng } from '../../thousandvale/tools/lib/png.mjs';
@@ -111,7 +112,7 @@ for (const p of Object.values(T.places)) {
 for (const a of map.areas) { const [x, y] = toPx(a.at[0], a.at[1] + a.radius - 10); label(`L${a.levels[0]}-${a.levels[1]}`, [a.at[0], a.at[1] + a.radius], [230, 230, 230]); void x; void y; }
 for (const b of T.bridges) if (b.name) label(b.name.replace(/^the /i, ''), [b.at[0], b.at[1] + 16], [200, 230, 255]);
 
-const out = arg('--out', new URL('../docs/map-overview.png', import.meta.url).pathname);
+const out = arg('--out', fileURLToPath(new URL('../docs/map-overview.png', import.meta.url)));
 writeFileSync(out, encodePng(W, Hh, px, { opaque: true }));
 console.log(`map ${W}x${Hh}px (${mpp} m/px) -> ${out}  (terrain built in ${built} ms)`);
 

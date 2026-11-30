@@ -1,9 +1,122 @@
 # Oathwild
 
-**Status:** 2026-11-28: the arena round (owner): whole waves out of every gate at once, about twice the monsters (each weaker), 5 s breathers that wash off harm and ready every ability, matches of 2-3 min; four gates (no gate markers); no reward chests — win, then hand in at the Arena Master (? over his head, a row in the quest list) in a shop-style reward window (icons → card → Take / Take all); new grounded arena sounds + crowd bed (the old fanfare banned everywhere, report #171); E = Take all in loot windows (#170); the chests' stray contact shadows gone. 2026-11-27 evening: owner reports #146-169 + 4 lag reports all done (`docs/BRAINSTORM-2026-11-27-reports.md`): the face-painting freeze behind the lag (Tabard face.js), arena loot only in the end chest + 10 s breather, death falls + loot sacks, monsters hold their weapons, charge/teleport/aim-cancel, druid shape abilities, Firefox black-screen fix, levelling (no forced attribute pick, ☰ count bubble, respec fix, future abilities), House Kit faces never share a plane. Earlier that day: the regions round (Brightwater Vale 1-5, Ashfield 3-8, the Catacombs 6-8), gear upgrades like D2, reports #139-145.
+**Status:** 2026-11-29 classes round (D8, "Classes: ranked passives and synergies" below): weapon and armour trainings are free and unlock at their level, passives are ranked (1-5, a point a rank, one more rank each class level) with two new ones per class at level 1, every spell that hits or heals has 1-2 synergies (+6% a point in its passive, +8% a point in a sibling spell) shown on its card, every hero saved before gets their class points back once with a message on Classes / Talents; attack speed fixed (it slowed swings). 2026-11-29 casting round (D3/D4, "Casting" below): spells take 0.4-2 s to cast with a cast bar over the action bar and hit harder for it, Chain Lightning / Drain Life / Blizzard / Heal are channelled, moving or rolling stops a cast and blows push it back 0.2 s, Walking Cast passives (50/70/90%) and the "of the Wanderer" affix let casters walk while casting. 2026-11-29 enemies round (D9, "Enemies and penalties" below): three rolls then winded, no health back in a fight, a Healing Draught with sips and a cooldown (Q / the flask), elites with 1-3 affixes in their name, interruptible casters, shield bearers that block from the front, archers that keep their distance — one lesson per region. 2026-11-29 combat round (D1/D2/D5, "Kiting and marks" below): attacks and ability starts slow you for half a second, backing up is slower, swings land only in front, monsters lunge on their blow; only strong blows show a mark — per-monster specials in five shapes (cone, charge line, circle on you, ring safe inside, ticking pools) that fill from the inside out and land the moment they fill; arena brackets open in order. 2026-11-29 loot round (D6/D7, "Loot" below): weapons roll % and flat damage and on-hit affixes, weapon kinds have their own traits, 18 uniques + 3 sets with powers drop from elites/bosses, every printed affix works, the compare leads with damage per second. 2026-11-29: towns rebuilt from the House Kit — every town building (Larkford's inn, smithy, stable, tower, Elder's house + a new chapel and water mill; Thornwatch, Ashfield, the lone huts) is a kit building with honest colliders, a kit culture per town, a third of houses one storey, farms with gates, tracks and hay stores (reports #179 #182 #183; "Towns" below). 2026-11-28: the arena round (owner): whole waves out of every gate at once, about twice the monsters (each weaker), 5 s breathers that wash off harm and ready every ability, matches of 2-3 min; four gates (no gate markers); no reward chests — win, then hand in at the Arena Master (? over his head, a row in the quest list) in a shop-style reward window (icons → card → Take / Take all); new grounded arena sounds + crowd bed (the old fanfare banned everywhere, report #171); E = Take all in loot windows (#170); the chests' stray contact shadows gone. 2026-11-27 evening: owner reports #146-169 + 4 lag reports all done (`docs/BRAINSTORM-2026-11-27-reports.md`): the face-painting freeze behind the lag (Tabard face.js), arena loot only in the end chest + 10 s breather, death falls + loot sacks, monsters hold their weapons, charge/teleport/aim-cancel, druid shape abilities, Firefox black-screen fix, levelling (no forced attribute pick, ☰ count bubble, respec fix, future abilities), House Kit faces never share a plane. Earlier that day: the regions round (Brightwater Vale 1-5, Ashfield 3-8, the Catacombs 6-8), gear upgrades like D2, reports #139-145.
 **Play:** https://games.radgh.com/oathwild/ · LAN dev http://192.168.1.34:8401/prototypes/oathwild/ (start the world server first: `tools/game-servers.sh start oathwild-dev`; https for controllers: https://192.168.1.34:8441/prototypes/oathwild/). Stable 8400/8442 pairs with the `oathwild` unit (8660/8662) after publish-stable.
-**Next:** the owner plays Ashfield and the Catacombs (feel of travel, the fog, the open graves, the big halls, the indoor camera); the next regions from the plan (`docs/BRAINSTORM-2026-11-27-regions.md` §5: Saltmere Fen 6-9, Greystone Quarry 7-10, Goblin Warrens 5-8, Lantern Abbey 9-12, Bandit Hills 4-7, Dragonback Cliffs 11-14 — the last two need the level cap raised past 10); the Model Library's Meshy undead/goblins/ogre/orc could replace stand-in bodies in Ashfield and the Catacombs (needs renderer work — owner's call); camera tuning, the parked swing trails, real-phone frame rate.
+**Next:** the owner plays Ashfield and the Catacombs (feel of travel, the fog, the open graves, the big halls, the indoor camera); the next regions from the plan (`docs/BRAINSTORM-2026-11-27-regions.md` §5: Saltmere Fen 6-9, Greystone Quarry 7-10, Goblin Warrens 5-8, Lantern Abbey 9-12, Bandit Hills 4-7, Dragonback Cliffs 11-14 — the last two need the level cap raised past 10); the unused Model Library models (goblin warrior / shaman / shieldbearer, bandit archer, lizardfolk) wait for the Goblin Warrens, Bandit Hills and Saltmere Fen; camera tuning, the parked swing trails, real-phone frame rate.
 **Parked:** Smithing / Alchemy benches and the Tinker class (later round); Chronomancer, Oracle, Dragon Knight, Starcaller; charm/turn spells; Farhold's resource / afterimage / "consumes" spell rules; playing offline without the world server; chat box (the server relays chat, no UI yet); **placeholder art to replace later: `docs/PLACEHOLDERS.md`** (props, 8 monsters, horse, items — about $23 of models when there is budget).
+
+## Classes: ranked passives and synergies (2026-11-29 — owner: "add synergies and passives to the class system, and passive points, like Diablo 2's skill tree. I have so many points remaining but it isn't worth spending them")
+
+Calls: `docs/BRAINSTORM-2026-11-29-depth.md` row D8. A live level-6 hero had 9 class points left with only trainings and +25% masteries to buy.
+
+| Part | What it is |
+|---|---|
+| free trainings | `tools/build-trees.mjs` marks every `prof` node `free`: it unlocks at its level (grantFree), no point. The card says "Unlocks at Warrior level 4", the tile "Unlocks at level 4". |
+| ranked passives | `ranked(id, name, level, perRank, { max })` in `tools/trees/_dsl.mjs` → a passive node with `maxRank` (2-5) and `mods` PER RANK. Rank r opens at class level `level + r - 1` (`classes.js rankCapAt`, Diablo 2's one rank a level). `passiveMods` multiplies by the rank. The old big passives became 5-rank ones at about a quarter a rank (+25% → +6%, crit chance +4%, crit damage +12%); masteries +6% a rank. One-rank `passive()` stays for switches and trade-offs (Walking Cast I-III, Glass Cannon, Fire Heart). Two new ranked passives per class at level 1 (and one at level 2 where a row was thin). |
+| synergies | A spell node's `synergy: { nodeId: pct }`: +pct% per point in each node (a passive's ranks, or how many of a spell's I / II / III nodes are owned). Written on the spell row in a tree file (`synergy: {...}`, `{}` = none) or, if missing, the default from build-trees: the class's ranked passive of its element / kind opened closest below it (+6% a point) and the nearest other spell of its element (+8% a point). Only spells whose power is read get them (damage, heals, zones, summons — not shapes or plain buffs). `classes.js synergyOf` → `castRow` multiplies `classPower` (and `petPower` for summons); the card's "Synergy" block (`describe.js` → `tip.js .tt-syn`) lists each part, its share a point, the points in it and the total now. |
+| one free respec | `classes.js TREE_VERSION` (2); a saved hero with no / an older `char.treeVer` gets every bought node back once on join (`cleanNodes`), the bar keeps what is still known, and `char.respecNotice` = { points } shows a message on top of Classes and Talents until "Got it" (act `notice-seen`, `seeRespecNotice`). New heroes are made with `treeVer` (levels.js blankCharacter). |
+| bots | `suggestSpend` raises damage passives before safe ones. Every bot build spends every point at every level 1-10 (scratch power probe). |
+| attack speed fix | Farhold's `swingTiming(item, step, hasteK)` takes a TIME factor; combat.js passed `1 + haste%`, so every attack-speed bonus (passives, gear, weapon kinds, songs) made weapon and bow swings slower (16 → 12 swings in 12 s at +30%). Now `1 / haste`. Found by the passive reader test. |
+
+Numbers (bot builds, damage a second on a still dummy, levels 1-10; before → after, both runs on the same day's code): warrior 27/99/295/868 → 30/94/288/929 (lv 1/4/6/10), mage 57/102/138/193 → 60/110/156/231, paladin 27/93/283/580 → 30/87/274/510, stormcaller 57/115/168/327 → 60/133/198/411; no level jumps more than before; 0 points unspent at every level for every bot. `tools/sim-fights.mjs` lv 3-5 1v1 / 1v2 all classes: same win rates within a kind or two, times within about a second. `tools/sim-arena.mjs` b1-b5 solo at 50% rolls: 100/100/75/88/100% → 100/100/88/75/100% (the rogue / bard wave-5 losses move between b3 and b4). Note: `sim-fights --levels 6` finds no level-6 monster kinds (a region data question, not D8).
+
+Tests: `tests/rules/trees.test.mjs` (trainings free, ranked passives at level 1, room for every point at every class level, 1-2 synergies on every spell that hits or heals and none on the rest, top-rank 20%+), `tests/rules/classes.test.mjs` (ranks and the rank gate, free trainings, the one-time respec and its message, synergies read on the card AND dealt in the sim — Ice Spikes with one point in Frost Nova hits 8% harder, two Frost Study ranks add 12% more; a summon's synergy reaches the imp), `tests/rules/passive-readers.test.mjs` (every passive of every offered tree, at its top rank, MOVES a number the world sim works out — swing damage, a spell's hit, a blow taken, a cooldown, a walk, a heal, the imp — with and without it). Real page: `flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/classes-look.mjs` (360 px phone + desktop: ranks 2/5 and pips, Raise spends a point a rank on the server, "Unlocks at level 4", the Synergy block, the respec message on Classes and Talents) → `test-results/oathwild-classes-*.png`.
+
+## Casting (2026-11-29 — owner: "everything is basically instant cast … for casters there needs to be more channeling, more cast times, more delays"; "I enjoy games that let you move around (at a penalty) while channeling/casting though it should only be possible via unlocks")
+
+Calls: `docs/BRAINSTORM-2026-11-29-depth.md` rows D3 / D4.
+
+| Part | What it is |
+|---|---|
+| spell data | `cast` (seconds of wind-up) and `channel: true` on a row, written in `tools/trees/<class>.mjs` (built into `data/spells.json` by `tools/build-trees.mjs`; never edit the built file). Small spells 0.4-0.8 s (Fireball 0.8, Ice Spikes 0.6, Thorn Blast 0.4, Tornado 0.8), mid 0.8-1.2 s (Lightning Strike, summons 1.2), big 1.5-2 s (Meteor 2, Judgement 2, Inferno 1.8). Instant: every weapon / melee ability, leaps, charges, Teleport, shapes, buffs, and the round-you panic blasts (Frost Nova, Holy Nova, Thunderclap, Fire Nova, Shock Nova, Bone Nova, Shadow Nova, Arcane Blast, Sound Blast, Grasping Roots). Channelled: Chain Lightning (3 pulses / 0.4 s), Drain Life (4 / 0.4 s), Blizzard (0.5 s wind-up, then its 8 pulses), the cleric's Heal (heal over time, 4 / 0.5 s). |
+| `data/combat.json` `casting` | `pushbackSeconds` 0.2 (a blow during a wind-up), `pushbackMaxSeconds` 0.8 a cast, `moveCap` 90 (% speed), `powerPerSecond` 1 (a spell hits / heals × (1 + 1 × its base cast time): Fireball ×1.8, Meteor ×3 — the price of standing still; cast speed shortens the wait and keeps the power). |
+| `js/rules/casting.js` | The ONE set of formulas: `castSeconds` / `castSteps` (after gear cast speed), `channelSeconds` / `channelSteps`, `castPowerOf` (spells.js `spellRow` puts it on the row as `castPower`; combat.js `spellMultiplier` and `healUnit` read it), `castMoveShare`, `pushSteps`. |
+| `js/rules/combat.js` | `u.casting` = a wind-up (`startCastWindup`, counted down in `stepCasting`, goes off with `castSpell(…, { wound })` where you aim NOW; mana and cooldown paid only then), `u.channel` = a channel (`startChannel`; its pulses are the row's repeats scheduled with the channel's id, so `stopCasting` drops the rest; a channelled beam turns with your aim; a heal over time pulses `type: 'heal'`). Moving stops both unless `castMoveShare` > 0 (then you walk at that share); a dodge, a stagger, knockdown, sleep, fear or silence, a knock, being downed, a leap, or another spell stops them; no weapon swing meanwhile; a blow from a foe pushes a wind-up back (`pushBack`). A wind-up leaves no D2 slow after it (it already held you); instant spells still slow. Events `castStart`, `castPush`, `castEnd {why}`, `channel`, `channelEnd {why}`. |
+| D4 unlocks | **Walking Cast** passives (`castMovePct`, sheet `castMovePct`): 50% on Mage (lv 3), Pyromancer (4), Stormcaller (3), Warlock (3), Necromancer (4), Cleric (4), Shaman (5), Druid (5); rank II +20% (Mage 6, Pyromancer 7, Stormcaller 6, Warlock 6, Necromancer 7, Cleric 8, Shaman 8); rank III +20% (Mage 9) — each needs the one before; placed last in its level so the bots' spend order is unchanged. Gear: **"of the Wanderer"** (`data/affixes.json` row `wanderer`, stat `castMove`, staves / wands / boots / necklaces, 20-30% at item level 1 → 30-45% at 10) adds to it; the total is capped at `moveCap`. Tooltips: the spell card's Cast row ("0.8s cast, moving stops it" / "…, you walk at 50% speed while casting"), the passive and the affix lines say the share. |
+| server / browser | Snapshot `cs` (wind-up steps left, pushback included), `cn` (the channel after it), `ct`, `cc` (channel steps left); unit flag `UF.casting`. `js/client/play/predict.js` runs the same steps (held at the move, stopped by a move or a dodge, counted down after it, the press, no swing while casting) and `syncAct(…, { cs, cc, cn })` replays from the server's numbers. play.js sends the press plan (`castSteps` / `channelSteps` from my sheet) and my `castMoveShare`. The cast bar (`hud.castBar`, `.hud-cast`) is the first row of `.hud-bottom`, just over the action bar: gold filling for a wind-up, pale blue draining for a channel, name left, seconds right. Channelled spells are ordinary taps / placed spells now (the old held-button channel is gone). |
+| bots | `hero-ai.js botInput`: stands still while its cast runs (walks on with Walking Cast); starts a wind-up over 0.8 s or a channel only when no melee foe reaches it first (heals are cast anyway). Champions (arena): a spell with a cast time spends part of the 0.7 s tell winding up; the mark covers both. Monster casters are D9's (they have their own interruptible bolts). |
+
+Tests: `tests/rules/casting.test.mjs` (data by size, knobs move the formulas, wind-up timing and payment, cast speed, pushback and its cap, move / dodge / silence stop it, Walking Cast I/II/III = 50/70/90% walking with the cast going on, the Wanderer affix on the sheet and its line, channels pulse / stop / follow the aim / heal over time, castPower in the numbers and the card, prediction = server step for step without and with Walking Cast and with pushback, a bot caster never walks out of its own cast), `tests/net/casting.test.mjs` (castStart, `cs` counting down, `UF.casting`, the cast, walking stops it with nothing paid — through the real server). Real page: `flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/cast-shots.mjs [--phone]` → `shots/casting/` (the cast bar half-way on desktop and a 360 px phone, then walking stops a cast).
+
+Balance (`tools/sim-fights.mjs`, the 9 caster classes at levels 3-5 vs 1/2/3 same-level monsters, averaged; same tree before/after): fights won 91% → 94%, health left 77% → 75%, time to kill 6.1 s → 6.4 s (Mage 88/81 → 93/74, Cleric 97/74 → 97/83, Druid 99/91 → 97/85 (Grasping Roots made instant and Tornado 1.2 → 0.8 s: the roots are the druid's guard, landing them after the pack arrived cost it ~20 points of health), Bard 79/56 → 89/68, Shaman 91/70 → 92/65, Warlock 81/68 → 90/68, Pyromancer 92/82 → 95/82, Stormcaller 96/93 → 93/83, Necromancer 95/81 → 97/85; won/left). The old casters' quick kills were an instant burst of every spell in half a second — the thing the owner asked to end; the burst is now spread over a few seconds, paid back by `powerPerSecond`. Bots never buy Walking Cast (it sits last in its level), so these are the standing-still numbers. Arena (`tools/sim-arena.mjs` b1-b5): b1, b2, b5 100% either way; b3 solo 75/88% → 75/75% (bard and rogue lost either way), b4 solo 63/63% → 88/88%, b4 trio 88/100% → 100/100% (at 25/50% rolls); caster losses 6 → 2 (both bard).
+
+## Enemies and penalties (2026-11-29 — owner: "I feel like I have mastered the game already but I have barely started … I want more advanced combat systems, more penalties")
+
+Calls: `docs/BRAINSTORM-2026-11-29-depth.md` row D9. There were no potions before this round: the Healing Draught is new.
+
+| Part | What it is |
+|---|---|
+| `js/rules/stamina.js` + `data/combat.json` `stamina` | A full bar is `dodgeCharges` (3) rolls whatever its size; spending pauses the refill `regenDelay` s; spent to empty = WINDED (no roll, no power attack) until full, which takes `refillSeconds` (6 s; the sheet's staminaRegen = max / refillSeconds, faster with stamina-regen gear). The ONE set of rules for combat.js stepPlayer and `predict.js` (refill, then the roll / power spend, the same steps); each snapshot sends `stm` = [value, pause steps, winded, max, rate] for the acked input and `syncStamina` replays since. `UF.winded`; the HUD bar has a notch per roll and turns red while winded. |
+| `regen.inCombatHealth` | 0: no health back in a fight (mana still). Out of combat as before. `inCombat` now counts a fight at t = 0. |
+| `combat.json potion` + combat.js `drinkPotion / potionRefusal / fillPotion` | The Healing Draught: `charges` sips of `heal` of max health, `cooldown` s between, one sip back every `refillSeconds` out of combat, full on join / respawn; not refilled in arena breathers; champions carry none. `BTN.potion` (512), key Q / pad L3 (`bindings.js potion`), the red flask left of the action bar (phones: above Attack, touch.js) with cooldown sweep + seconds + sips (`hud.js drawPotion`, snapshot `pt`). The hero bot drinks under 40%. |
+| `data/foes.json` + `js/rules/foes.js` | Elites: Farhold's champion rank + 1-3 affixes (`fast`, `strong`, `fire` ring + death burst, `teleport`, `shielded` ward, `vampiric`), named by them ("Fast Vampiric Bristleback Boar"). Rolled for a roam pack's lead (`encounters.js spawnZone`) and a camp's first fighter (`spawnCamp`) by `elites.byRegion` chance; champion / rare spawn rows always roll; the Catacombs' `elite` pack leads are champions now (`dungeon/place.js`); arena brutes get 1 affix from level 3. Traits: `interrupt` (casters cast 0.8 s; a hero's blow or a stagger / knockdown / sleep cancels it, 1.5 s lockout, then 3 s it cannot be interrupted), `shield` (front ±60° takes 35% of physical blows; turns at 140°/s, so step round it; event `hit.shield`), `spacing` (backs off within 7 m for at most 1.6 s, then rests 5 s, never past 30 m from home). `foeLines` = the inspect lines with their numbers (target-frame chips from `unitInfo.ax / tr`). |
+| `teach` | One lesson per region, gentlest first: Brightwater Vale's casters (interrupt), Thornmere's barrow skeletons (shield), Ashfield's skeleton archers (spacing), the Catacombs (elites 10%, 2-3 affixes). Goblin warriors hold a buckler but do not block (the Vale teaches interrupts). |
+| client | `play.js`: "Interrupted", "Ward n", "Blocked" + a bright flash on the shield + the block sound, a Teleporting elite's blink, a Fire Enchanted elite's burning ring on the ground at its true radius, the death burst drawn as a hostile pool (full = it lands). Dev `devFoe { id, ax, still }`. |
+
+The draught was tuned down (35% / 20 s / 3 sips → 25% / 30 s / 2 sips) after the first sim pass made 1v3 fights and arena Steel easier than before the round.
+Tests: `tests/rules/penalties.test.mjs` (3 rolls then winded until full, power refused while winded, prediction = server step for step 3 snapshots late, no health in a fight + the knob is read, the draught's heal / cooldown / sips / refill, champions carry none), `tests/rules/foes.test.mjs` (data + lines, teach order, elite rolls, each affix in the sim, spacing budget, interrupt + grace + stagger, shield front / back / side / fire + its turn). Real page: `flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/foe-shots.mjs [--phone]` → `shots/foes/`.
+
+## Kiting and marks (2026-11-29 — owner: "Kiting is very easy … hold backwards and keep swinging and you land 100% of the hits and the enemy can't land any … reduce those indicators to only what is significantly strong")
+
+Calls: `docs/BRAINSTORM-2026-11-29-depth.md` rows D1, D2, D5.
+
+| Part | What it is |
+|---|---|
+| `data/combat.json` `kite` + `js/rules/kite.js` | D2: every attack and every ability start slows you to `actSlow` (50%) for `actSlowSeconds` (0.5 s, whole 20 Hz steps); walking backwards is `backMult` (65%) of your speed (sideways full, blending between); a weapon swing lands only within `meleeFrontDegrees` (±70°) of where you aim; a monster's plain blow lunges up to `lungeMetres` (1.3 m) over its windup's last `lungeSeconds`, only to inside its own reach. Rules numbers, so here and not in `data/tuning.json` (the browser-only panel would split the server from the prediction). `kiteMoveMult` is the ONE formula for the sim and `js/client/play/predict.js`. |
+| prediction | The browser runs the same slow: a held attack starts a predicted swing when the server's swing clock runs out; each snapshot sends `sw` (seconds to the next swing), `sl` (slow steps left) and `se` (the last swing's pace) for the acked input and `predict.js syncAct` replays the steps since. |
+| `data/specials.json` + `js/rules/telegraphs.js` | D5: ordinary blows have no mark (`combat.json monsters.special.plainDamage` 0.85, `plainWindup` 0.3). 17 specials in five shapes — cone (cleave, maul), line (charge, pounce, aimed shot, bola), circle on the target (slam, frost burst, volley), ring safe inside (quake, whirl, dirge), pool that ticks (poison, void, roots, bile) — given to 29 monsters by id (bosses two, used in turn; chargers open with the charge). `every` s cooldown, `first` s into a fight. combat.js `startSpecial` fixes the mark (`tg`) and snaps the windup to whole steps; `resolveSpecial` lands it on everyone inside on the step the fill ends (a pool's first tick that same step); a charge then runs the line, a shot draws a ghost arrow. |
+| client | `play.js tell()` draws `tg` with the Spell Kit's indicator in its new telegraph mode (`avatar-3d/spellkit` `indicator(shape, { fill, inner })`, `ring` shape, `flash()`): a faint tint over the whole shape + a solid rim, a fill growing from the inside out with a bright leading band, on the SERVER's clock (`telegraphFill(at, seconds, now)`), and a flash at the edge. Pools stay in their element's colour, the fill beating with each tick, until `zoneEnd`. |
+| D1 arena | `data/arena.json` brackets `needs` the one before; `arena.js bracketRefusal` (server start + board); a bracket already won stays open (old saves). The board dims a locked card ("Clear Steel first") and Start says why. |
+
+Tests: `tests/rules/kite.test.mjs` (knobs, server slow steps, front arc, lunge, prediction = server step for step with a
+3-step-late swing clock, the KITE BOT: holding backwards + swinging takes hits from every melee monster, face-on still
+kills them, with the rules off it takes none), `tests/rules/telegraphs.test.mjs` (data, plain blows unmarked, every
+special ≥ 25% of a same-level hero's health or a status, five shapes taught Vale → Thornmere, hit time = mark full time,
+shapes, stepping out avoids each), `tests/rules/arena.test.mjs` + `tests/net/arena.test.mjs` (order). Real page:
+`flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/telegraph-shots.mjs [--phone]` (dev `devTell`
+stretches a special's windup; each shape mid-fill, a flash, a pool ticking, the board's locks) → `shots/telegraphs/`.
+
+## Loot (2026-11-29 — owner: "I still haven't found any interesting weapons, just minor upgrades … loot that rolls % damage and # damage and all combinations, like Emberveil and Farhold")
+
+Calls: `docs/BRAINSTORM-2026-11-29-depth.md` rows D6 / D7.
+
+| Part | What it is |
+|---|---|
+| `data/affixes.json` + `js/rules/item-affixes.js` | Oathwild's own affixes, rolled on top of Farhold's (`loot.js rollItem` → `rollOwnAffixes`): enhanced damage / spell power, adds x–y physical / fire / frost / lightning, poison over 3 s, ignore armour, attack speed, cast speed (magic weapon attacks), life / mana on hit, crushing blow, open wounds, knockback, slow, +rank to one class's spells. `count` by rarity (weapons 1-2 / 2-3 / 3-4), `t` = where in its range each rarity rolls, `lv1` → `lv10` ranges. A weapon keeps fewer Farhold rows (`farholdKeep`). `retired`: Farhold stats Oathwild cannot honour (fiends, level reduce) — never roll, no card line on old items. `weaponKinds`: dagger fast + crit, mace stun, axe bleed, spear reach, sword crit damage, two-hander knock, crossbow pierce, staff spell damage. |
+| `data/uniques.json` + `js/rules/uniques.js` | 18 uniques + 3 sets (9 pieces), levels 2-8, each with a power (`POWER_KINDS`: chainEvery, spellPatch, spellTrail, killBurst, critNova, spellEcho, blockBlast, lastStand, killCooldown, frenzy, healShield, poisonSpread, thornBurst); set bonuses at 2 / 3 pieces (mods + a power). `drops`: elite 8%, boss 30%, boss chest 25%, camp chest 3%, brute 1.5%, near the drop's level. |
+| `js/rules/item-powers.js` | What worn gear does in a fight, called from `combat.js` at fixed moments (`Gear.tick / beforeStrike / afterHit / onSwing / onCast / onKill / onBlock / onHeal`, `GEAR_OPS`): the on-hit affixes, weapon traits, unique powers, and Farhold's conditional affixes — the ones Farhold works out inside `rpg.strike` get their clock and events (`fx.update`, `onHit`, `onCrit`, `onSwing`, `onKill`, `combatStart`); five Farhold cannot see in Oathwild are read here (`sheet.js OATHWILD_READS`). `spellPatch` changes spell rows in `classes.js castRow` (so the spell card shows it). |
+| `js/rules/dps.js` | Weapon damage per second from a 16 s sim against a still monster of your level (cached by gear); the item compare's first row. |
+| `sheet.js` | enhanced damage + added physical on the weapon dice, attack speed (incl. Farhold's `of Haste`), cast speed, cooldown gear, weapon traits, set mods, `gearFx` / `powers` / `ow` for the sim; `farholdGear` is also what `rpg.strike` sees (`u.equipment`) and the strike's effect cache is refreshed on every gear change. |
+
+Tests: `tests/rules/affix-readers.test.mjs` (rolls 9000 items, then puts EVERY stat that can roll on a hero and measures a
+number the game works out moving — sheet, strike, kill, blow taken, spell row, loot; plus card wording, rarity size,
+item-level growth, weapon kinds, the damage-per-second compare), `tests/rules/uniques.test.mjs` (every power in the sim,
+sets by pieces, drops). Real page: `flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/loot-cards.mjs`
+(desktop + phone bag cards → `shots/loot/`; dev `devGold` takes `loot: n` and `uniques: [ids]`).
+For the cast-time round (D3): cast speed is on the sheet as `castSpeedPct` — spell cast times should read it, and the
+card line (`item-affixes.js` LINES.castSpeed) then names cast times too.
+
+## Model Library monsters (2026-11-29 — owner: "use the Model Library's Meshy enemies in Oathwild")
+
+Monsters that borrowed another monster's body now draw a Model Library (`model-library/`) Meshy model:
+skeleton archer → `skeleton_archer` (bow) · zombie, crypt zombie → `zombie` · named dead → `skeleton_warrior`
+(longsword) · the Sexton, choir speaker → `cultist` (staff) · hill ogre → `ogre` (club, 2.8 m; its own fal model is
+flagged) · grave robber, Rook Varrow → `bandit` (short sword) · Redtusk → `orc_warrior` (axe). The map (monster id →
+model, height, clip map, weapons) is `data/library-mobs.json`; `js/client/render/library-mobs.js` draws it with
+Grimring's loader (`prototypes/grimring/js/render/actor.js` loadModel: one load per model, clips made in place) and
+Grimring's weapons, cloned per monster with SkeletonUtils, one shared Lambert material per model, culled off screen;
+`render/actors.js` asks it first for any monster and falls back to the old body (art.json) if the model cannot load.
+Monsters past 22 m / 40 m pose every 2nd / 4th frame. Nothing loads until such a monster is in view (the title screen
+and the Vale never fetch a model; the mob-shots check asserts it). Colliders are unchanged (rules sizes).
+`?mobs=off` draws the old bodies (before/after checks).
+Caster monsters (report #180, "goblin shaman shoots arrows?"): a ranged monster with role `caster` or a magic element
+throws a spell bolt of its element (`monsterShot()` in `js/rules/combat.js`: projectile `vis` `w:<element>:bolt`, drawn
+like a wand's bolt, + `cast` on the projectile event → the cast clip); archers keep arrows.
+Tests: `tests/rules/library-mobs.test.mjs` (every mapped model exists, clip map covers idle/walk/run/attack/cast/hit/death
+and names real clips, weapons exist, sizes; casters shoot bolts, in data and in the sim). Real page:
+`flock /tmp/oathwild-browser.lock node prototypes/oathwild/tests/ui/mob-shots.mjs [--phone]` (travel to the Catacombs,
+a pack in the first pillared hall, frame times before/after, a close-up of each model, an ogre killed for its body)
+→ `shots/mobs/`. Dev `devDummy` takes `defs` (monster ids), `r`, `face`, `clear`.
 
 ## Icons from the Icon Kit (2026-11-27 — owner: "use the Hairline frame for Oathwild with class colors"; passives "like a buff"; items "a square border")
 
@@ -50,10 +163,37 @@ Throne with the Deep King). Shrines are waypoints across regions (found once, tr
 Tests: `tests/net/regions.test.mjs` (travel core with a stand-in region), `tests/net/ashfield.test.mjs` (Vale → Ashfield →
 Catacombs → back, the blocked shortcut, open graves), `tests/world/graveyard.test.mjs`, `tests/world/dungeon.test.mjs`.
 
+## Early game round (owner reports #181, #184-#186, 2026-11-29 — "focus on below level 10")
+
+Calls: `docs/BRAINSTORM-2026-11-29-early-game.md`.
+- **#184 level gap:** a monster above you costs `combat.json levelGap.perLevel` (8%) of your damage a level, at most
+  `max` (25%), and adds the same to its blows; its armour / blows are read at your level first (`js/rules/level-gap.js`,
+  called from `combat.js hit`). Before, armour grew on the health curve (1.316 a level): a level-6 warrior hit a
+  level-8 Wraith Knight for 30.6 (42.8 at level 6, 71%), now 63.2 (84% of 75.2); its blows 39.1 → 24.2. The Wraith
+  Knight's own armour / damage were 3-10x the other brutes' (monsters.json: armour 6, dmg 0.22).
+  `tests/rules/level-gap.test.mjs`.
+- **#185:** Ashfield's Mausoleum Hill (Wraith Knight boss) stood 84 m from the level-3 chapel yard at levels 6-8; it
+  moved back to the crypt gate and is 5-7. `tests/world/quest-levels.test.mjs`: every quest's camp is within 2 levels of
+  the quest and no camp within its walk is more than 2 above (both maps).
+- **#186 xp:** `tools/sim-xp-rate.mjs` (the quest bot with a play clock vs arena matches) — before: the arena gave
+  ~8-10k xp/h at levels 1-8, the open world 1-8k (world/arena 0.11-0.8). Now kill xp 0.35 → 0.5, quest xp x1.35
+  (x2.6 / x3 for level 1 / 2 quests) and gold x1.5 (`regions.json questRewards`), arena kills x0.2 (`arena.json
+  match.xp`), three road quests (Tusks in the Barley, The Walking Scarecrows, Trouble on the Ford Road): world/arena
+  1.3, 0.73, 1.26, 2.3, 1.64, 1.06 at levels 1-6; the Vale still ends round level 7 (campaign test).
+- **#181:** the ☰ menu closes only once the window it opens is up; a window that fails to open leaves the menu with a
+  message. Not reproduced on emulated phones (Chromium touch, real HUD taps); walk step `menu-to-talents`.
+
 ## Arena (2026-11-26 — owner: "a new hosting option for waves mode … a massive arena … other heroes … somewhat like oblivion")
 
 Brainstorm + owner answers: `docs/BRAINSTORM-2026-11-27-arena-camera.md` §2; rulings in PLAN §0 "Focus + arena".
-**How to play:** world list → **New arena** (or join one by its code) → you stand in the **Arena Court** by the shrine
+**Where (owner report #186, 2026-11-29):** the arena is no longer its own game mode. **The Grand Arena** stands by
+Larkford in every world (south, by the ford road: the House Kit's arena piece, `housekit/js/arena.js`, placed by
+`js/world/arena-gate.js` from the map place `larkford_arena`); walk into its gate (the travel point `larkford-arena-gate`,
+`data/regions/index.json`) and you are in the arena place as one more region of your world (`kind: "arena"`; the room
+runs the arena mode because its place has `W.arena`). The "New arena" button is gone; old arena worlds still load as
+they were. "The road to Larkford" by the court's shrine takes you back. Arena kills give a fifth of their open-world
+xp (`arena.json match.xp` 0.2) — the arena is the other way to level, questing the quicker one (`tools/sim-xp-rate.mjs`).
+**How to play:** walk into the Grand Arena's gate by Larkford → you stand in the **Arena Court** by the shrine
 → walk to the **Bracket Board** by the gate (or talk to the Arena Master) → pick a bracket → **Start**: everyone in the
 arena walks onto the sand → five waves, each one bursting out of every monster gate at once (owner 2026-11-28; the panel on the right says
 wave x/5, enemies left and the breather's count-down; arrows at the screen's edge point at enemies you cannot see —
@@ -146,6 +286,8 @@ Checks: `avatar-3d/tabard/tests/face-cost.test.js` (no blur over more than one d
 `newPrograms` (which shader compiled in a stall).
 
 ## Tools for building the world (2026-11-26 round)
+
+**Rule (owner 2026-11-29):** town and building changes go into `housekit/` (trees into `treekit/`) as reusable pieces (signs, fences, sheds, landmarks…); Oathwild only passes data. Only decoration special to one region and outside its town's style may live here in the game. See housekit/README.md "The rule".
 
 All on the VM (dev copy, port 8401 — `http://192.168.1.34:8401/…`); stable copies on 8400 after publish. Also linked
 from the Oathwild card on the playground home page (`http://192.168.1.34:8400/`).
@@ -484,6 +626,26 @@ back yards, a market square, terraces and townsfolk; Thornwatch got 13 log cabin
 | `js/client/screens/play.js` | Townspeople play their routine at their spot, turn to a hero within 4.5 m, talk while their window is open. |
 | `js/game/ground.js` | Houses, stalls and terrace walls are solid boxes (a step into one is refused; someone inside one from an old save walks out); town trees and the fountain are solid circles. |
 
+**House Kit buildings, cultures, farms (2026-11-29, owner: Larkford's landmarks → the kit's; a kit culture per town; #179
+#182 #183).** Every town building is a House Kit building now: a `placements.json` building with `kit` (`{ kind:
+'inn' }`, `{ type: 'cottage', cells, style }`, …; written by `tools/place-world.mjs`, which nudges each one as a BOX
+clear of roads, water and other things) is made a kit house at its spot and turn by `js/world/town.js kitBuildings`,
+solid by the kit's own `houseBoxes`, drawn with the towns; the premade inn / smithy / watchtower / cottage / lookout
+models are no longer placed anywhere in a town (their `art.json` rows stay for the kit-props gallery). Larkford: the
+Fiddler's Rest (kit inn, nudged 3.5 m south off the inn yard and the alley), the smithy (its bay closed by a stone
+counter — Ulla works at the anvil in front), the stable, Lark Tower, the Elder's house, a new **Brightwater Chapel**
+behind the shrine yard, and **Larkford Mill** with its wheel on the river bank; Thornwatch's lodge (a long house),
+cabins (cottages), stores and lookout (a wooden kit tower); Ashfield's inn, chapel, gravedigger's hut and candle shop;
+the shepherd's hut and Watch Knoll tower. Each town names a kit `culture` in `data/towns.json` (Larkford **vale-town** =
+exactly its old look, Crossbrook timber-village, Thornwatch stone-town, Fernstead forest-hold; Ashfield stone-town, the
+arena court market-town): its styles, fences, yard clutter and colours, unless the town gives its own. About a third
+of houses are a kit one-storey type (cottage / workshop / long house; every one-storey house has one). Farms
+(`planFarms` → kit `planFarm`): kit fence all round each field, an open gate where it comes nearest a road, a worn track
+to that road (`P.tracks`, painted by `render/ground-plan.js`), a kit hay store outside the fence by the gate; roadside
+scenes never land in a field. #178: the terrain keeps the ground 15 cm under every bridge deck, using the kit's
+`bridgeGroundClear` rule (`tests/world/bridges.test.mjs`, every map). Tests: `tests/world/town-kit.test.mjs` (walk at every wall of every kit building; work
+spots outside, at the door, not in it; cultures; one-storey share), `tests/world/ground.test.mjs` (farms).
+
 Checks: `node --test tests/world/town.test.mjs` (crowded, nothing on a street / square / water / another house every
 0.5 m, every door on a street, floors span the hill, walls stop a walker, villagers never walk through a house or the
 fountain and their loops close, spots clear and kept in step with npcs.json, trees clear of roofs, spawn and shrines in
@@ -526,6 +688,9 @@ smithy hammering and market chatter in the town's sound; a tall landmark (a temp
 
 ## History
 
+- 2026-11-29 — loot round (D6/D7): own weapon affixes, weapon kinds, uniques and sets, every printed affix wired (about
+  40 `cond_*` / `initiative` / `cooldownReduction` rows did nothing; Farhold's strike-time ones also ran off a stale
+  effect cache after any gear change), the damage-per-second compare. See "Loot".
 - 2026-11-26 — textured trees only, no Use button, one monster at a time (owner: "Where did these low poly mvp trees
   come from? Unacceptable … They sit too low and block view of enemies", "Why is there a use button", "every enemy I
   have seen has been in a pack of 5 or more … I can barely fight 1v1"). Trees: Low / Medium used to draw the trees

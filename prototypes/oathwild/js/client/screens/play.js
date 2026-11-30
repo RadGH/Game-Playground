@@ -26,6 +26,9 @@ import { createVillagers } from '../play/villagers.js';
 import { createInput } from '../input/input.js';
 import { castRow, barFor } from '../../rules/classes.js';
 import { targetKind, spellRow, chargeLength } from '../../rules/spells.js';
+import { telegraphFill } from '../../rules/telegraphs.js';
+import { castSteps, channelSteps, castMoveShare } from '../../rules/casting.js';
+import { sheetOf } from '../../rules/sheet.js';
 import { npcAt, npcPresent, liveObjects, questStatus, npcCall } from '../../world/quests.js';
 import { STEP, BTN, UF, packButtons } from '../../net/protocol.js';
 import { windowsOpen, closeAll, findWin, ask } from '../ui/kit.js';
@@ -127,7 +130,7 @@ export async function show(app, { enter = null } = {}) {
   app.me = { ...(app.me || {}), char: enter.char };
   let clockOff = null, lastAck = 0;
   let acc = 0, lastT = performance.now(), raf = 0, alive = true;
-  let sneakOn = false, aim = null, aimFx = null, windFx = null, placeSlot = null, pending = null, channelSlot = null, mountPress = false, dodgePress = false, powerPress = false, respawnPress = false;
+  let sneakOn = false, aim = null, aimFx = null, windFx = null, placeSlot = null, pending = null, channelSlot = null, mountPress = false, dodgePress = false, powerPress = false, respawnPress = false, potionPress = false;
   let lastAttackAt = -9, lastCastAt = -9, softTarget = null, attackWas = false;
   const meUnit = () => S.units.get(S.meId);
 
@@ -161,7 +164,7 @@ export async function show(app, { enter = null } = {}) {
       u.hp = hp; u.mp = mp; u.st = st; u.ba = ba; u.fl = fl; u.downed = !!(fl & UF.downed);
       if (id === S.meId) {
         if (m.tp || u.buf.length === 1) { pred.reset(x, z); cam.update(0, { x, y: heightAt(x, z), z }, { snap: true }); }
-        else pred.reconcile(m.ack, x, z);
+        else { if (m.sw != null) pred.syncAct(m.ack, m.sw, m.sl, m.se, { cs: m.cs || 0, cc: m.cc || 0, cn: m.cn || 0 }); if (m.stm) pred.syncStamina(m.ack, m.stm); pred.reconcile(m.ack, x, z); }
         lastAck = m.ack;
       }
     }
@@ -171,6 +174,7 @@ export async function show(app, { enter = null } = {}) {
     for (const id of m.gone || []) { if (!S.units.has(id)) continue; S.units.delete(id); actors.drop(id, { corpse: dying.has(id) }); dying.delete(id); }
     if (m.au) { for (const [id, list] of Object.entries(m.au)) if (id !== 'b') S.auras.set(id, list); S.barrier = m.au.b || 0; }
     if (m.cd) S.cooldowns = m.cd;
+    if (m.pt) S.potion = { left: m.pt[0], ready: m.pt[1], max: m.pt[2], at: performance.now() };   // D9: my healing draught
     if (m.pj) fx.bolts(m.pj, spell => elementOf(spell), { handNear, rowOf: spell => rowFor(spell, null) });
     if (m.lb) { S.lootBoxes = m.lb.map(([id, x, z, kind, name, best]) => ({ id, x, z, kind, name, best: best || null })); app.lootBags?.sync(S.lootBoxes); }
     // chests that hold something for me, glowing in the colour of the best thing inside (report #172)
@@ -189,33 +193,101 @@ export async function show(app, { enter = null } = {}) {
   /** Seconds until a server event's moment is drawn (others are drawn interpDelay behind the server's clock). */
   const drawDelay = e => (clockOff == null || e.at == null || Array.isArray(e.at) ? (app.tuning?.interpDelay ?? 0.1) : Math.max(0, Math.min(0.5, e.at - (performance.now() / 1000 + clockOff - (app.tuning?.interpDelay ?? 0.1)))));
   // ---------------------------------------------------------------- monster tells (lessons rule 39: every blow can be seen and dodged)
-  // A monster winding up leans back into its swing and a red mark shows where the blow will land (a cone in front of
-  // it, a line toward its target for a shot) until it falls; roll out of the mark or through it (a roll is untouchable).
+  // A monster winding up leans back into its swing. Only a SPECIAL shows a mark on the ground (owner report #137; D5
+  // 2026-11-29: "reduce those indicators to only what is significantly strong"): its own shape from the server (`tg`:
+  // a cone, a charge's line, a circle on you, a ring safe in the middle, a pool), filling from the inside out on the
+  // SERVER's clock — js/rules/telegraphs.js telegraphFill(at, seconds, now), the same two numbers the server lands the
+  // blow by — and flashing when the fill reaches the edge, the moment it lands. A champion's tell (no `tg`) keeps its line,
+  // circle or cone, filled the same way. A pool stays after, ticking (its fill beats with each tick).
   const tells = new Map();
+  const serverNow = () => (clockOff == null ? null : performance.now() / 1000 + clockOff);
+  const POOL_COLOUR = { poison: ['#a6e85a', '#2c5a0e'], shadow: ['#c08ae8', '#3a1660'], nature: ['#9ce07a', '#245a1a'], ice: ['#9adfff', '#1a4a7a'], fire: ['#ffa050', '#7a2a08'] };
   function tell(e) {
-    const u = S.units.get(e.who); if (!u) return;
-    actors.get(e.who)?.windup(e.seconds);
-    u.swungAt = u.actedAt = performance.now() / 1000 + e.seconds;       // its 'hit' event will not start a second swing
+    // (the unit may not be in my snapshot yet — a monster that just appeared or came into view mid-windup; a special's
+    // mark carries its own place, so it is drawn anyway: the ring and pool shots of 2026-11-29 showed nothing)
+    const u = S.units.get(e.who);
+    if (u) {
+      actors.get(e.who)?.windup(e.seconds);
+      u.swungAt = u.actedAt = performance.now() / 1000 + e.seconds;     // its 'hit' event will not start a second swing
+    }
+    // an ordinary blow's windup leaves a special's mark alone (it used to end it: the ring vanished mid-fill whenever the
+    // same monster also swung, 2026-11-29); only a new special or a champion's tell replaces the old mark
+    if (e.special === false || (!u && !e.tg)) return;
     endTell(e.who);
-    // only a SPECIAL blow shows a mark (owner report #137), and it points where the server will strike: the facing it sent
-    if (e.special === false) return;
+    const t0 = e.at ?? serverNow() ?? 0;
+    if (e.tg) {
+      const g = e.tg, at = { x: g.at[0], z: g.at[1] }, dir = { x: g.dir[0], z: g.dir[1] };
+      const o = { at, dir, kind: 'danger', fill: 0 };
+      if (g.shape === 'cone') Object.assign(o, { length: g.length, angle: g.angle, radius: g.length });
+      else if (g.shape === 'line') Object.assign(o, { length: g.length, width: g.width });
+      else if (g.shape === 'ring') Object.assign(o, { radius: g.radius, inner: g.inner });
+      else Object.assign(o, { radius: g.radius });
+      const h = fx.indicator(g.shape === 'pool' ? 'circle' : g.shape, o);
+      // the ground it covers, as one circle: crops lie flat there so the mark shows in a wheat field (ground.trample)
+      const reach = g.shape === 'cone' || g.shape === 'line' ? g.length / 2 : 0;
+      const zone = { x: at.x + dir.x * reach, z: at.z + dir.z * reach, r: reach ? Math.max(reach, (g.width || 0) / 2) : g.radius };
+      tells.set(e.who, { h, t0, seconds: e.seconds, fixed: true, zone });
+      return;
+    }
+    // a champion's tell (js/rules/hero-ai.js championInput): the old shapes, filled by the same clock
     const t = S.units.get(e.to);
     const dir = e.facing != null ? { x: Math.sin(e.facing), z: Math.cos(e.facing) } : t ? { x: t.x - u.x, z: t.z - u.z } : { x: Math.sin(u.facing), z: Math.cos(u.facing) };
     const l = Math.hypot(dir.x, dir.z) || 1; dir.x /= l; dir.z /= l;
     const h = e.ranged
-      ? fx.indicator('line', { at: { x: u.x, z: u.z }, dir, length: e.reach || 20, width: 1.2, kind: 'hostile' })
-      : e.ring ? fx.indicator('circle', { at: { x: e.ring.at[0], z: e.ring.at[1] }, radius: e.ring.radius, kind: 'hostile' })     // a champion's ability placed on the ground: the mark is where it lands
-      : fx.indicator('cone', { at: { x: u.x, z: u.z }, dir, length: e.reach || 3, angle: e.arc || 1.9, radius: e.reach || 3, kind: 'hostile' });
-    tells.set(e.who, { h, until: performance.now() / 1000 + e.seconds + 0.08, dir, fixed: !!e.ring });
+      ? fx.indicator('line', { at: { x: u.x, z: u.z }, dir, length: e.reach || 20, width: 1.2, kind: 'danger', fill: 0 })
+      : e.ring ? fx.indicator('circle', { at: { x: e.ring.at[0], z: e.ring.at[1] }, radius: e.ring.radius, kind: 'danger', fill: 0 })     // a champion's ability placed on the ground: the mark is where it lands
+      : fx.indicator('cone', { at: { x: u.x, z: u.z }, dir, length: e.reach || 3, angle: e.arc || 1.9, radius: e.reach || 3, kind: 'danger', fill: 0 });
+    tells.set(e.who, { h, t0, seconds: e.seconds, dir, fixed: !!e.ring });
+  }
+  /** D9: a shield bearer's shield flashes bright on its front where the blow landed (fx.flash: a short disc in front of it). */
+  function shieldFlash(id) {
+    const u = S.units.get(id); if (!u) return;
+    const f = u.facing || 0, at = { x: u.x + Math.sin(f) * 0.7, z: u.z + Math.cos(f) * 0.7 };
+    fx.flash?.('cone', { at: { x: u.x, z: u.z }, dir: { x: Math.sin(f), z: Math.cos(f) }, length: 1.6, angle: 2.1, radius: 1.6 }, '#fff3c4', 0.3);
+    fx.impact([at.x, (u.y || heightAt(u.x, u.z)) + 1.1, at.z], null, 'holy', 0.8);
+  }
+  /** D9: a Fire Enchanted elite's burning ring — its true radius on the ground, following it (data/foes.json affixes.fire.aura). */
+  const rings = new Map();
+  function updateFoeRings() {
+    const R = app.rules.data.foes?.affixes?.fire?.aura?.radius ?? 2.5;
+    for (const [id, u] of S.units) {
+      if (!u.info.ax?.includes('fire') || u.downed) continue;
+      let h = rings.get(id);
+      if (!h) { h = fx.indicator('circle', { at: { x: u.x, z: u.z }, radius: R, color: '#ff8a3a', edge: '#7a2a08', fill: 0.35 }); rings.set(id, h); }
+      h?.set({ at: { x: u.x, z: u.z }, fill: 0.3 + 0.1 * Math.sin(performance.now() / 180) });
+    }
+    for (const [id, h] of rings) if (!S.units.has(id)) { h?.stop(); rings.delete(id); }
   }
   function endTell(id) { const T = tells.get(id); if (T) { T.h?.stop(); tells.delete(id); } }
+  /** A monster's pool on the ground (a void zone): its element's colour, the fill beating with each tick, until it ends. */
+  const pools = new Map();
+  function pool(e) {
+    const [c, edge] = POOL_COLOUR[e.element] || ['#ff7a50', '#7a1a08'];
+    const h = fx.indicator('circle', { at: { x: e.at[0], z: e.at[1] }, radius: e.radius, color: c, edge, fill: 0 });
+    const t0 = e.t0 ?? serverNow() ?? 0;                     // (a zone event's `at` is its place; `t0` its moment)
+    pools.set(e.id, { h, t0, tick: e.tick || 1, until: t0 + (e.seconds || 5), zone: { x: e.at[0], z: e.at[1], r: e.radius } });
+  }
+  function endPool(id) { const P = pools.get(id); if (P) { P.h?.stop(); pools.delete(id); } }
   function updateTells() {
-    const now = performance.now() / 1000;
+    const now = serverNow();
     for (const [id, T] of tells) {
       const u = S.units.get(id);
-      if (!u || now > T.until) { endTell(id); continue; }
-      if (!T.fixed) T.h?.set({ at: { x: u.x, z: u.z }, dir: T.dir });
+      if (now == null) continue;
+      const f = telegraphFill(T.t0, T.seconds, now);
+      if (f >= 1) { T.h?.flash?.(0.32) ?? T.h?.stop(); tells.delete(id); continue; }      // the blow lands: a bright flash
+      if (T.zone) T.zone.k = Math.min(1, f * 5);                 // the stalks bend down over the first fifth of the wind-up
+      if (!T.fixed && u) T.h?.set({ at: { x: u.x, z: u.z }, dir: T.dir, fill: f });
+      else T.h?.set({ fill: f });
     }
+    for (const [id, P] of pools) {
+      if (now == null) continue;
+      if (now >= P.until) { endPool(id); continue; }
+      P.h?.set({ fill: Math.max(0, now - P.t0) % P.tick / P.tick });
+    }
+    // crops lie flat under the nearest four marks and pools (render/ground.js trample)
+    const flat = [...[...tells.values()].map(T => T.zone), ...[...pools.values()].map(P => P.zone)].filter(Boolean);
+    if (flat.length > 4) flat.sort((a, b) => Math.hypot(a.x - pred.state.x, a.z - pred.state.z) - Math.hypot(b.x - pred.state.x, b.z - pred.state.z));
+    if (flat.length || S.trampled) { app.worldView?.ground?.trample?.(flat.slice(0, 4)); S.trampled = flat.length > 0; }
   }
   function onEvent(e) {
     const me = S.meId;
@@ -226,6 +298,8 @@ export async function show(app, { enter = null } = {}) {
         if (p) app.play.hud.number(p[0], p[1], p[2], `${e.crit ? '' : ''}${fmt(e.amount)}${e.crit ? '!' : ''}`, e.to === me ? 'hurt' : e.from === me ? (e.crit ? 'crit' : 'mine') : 'other');
         // a shield took part of it (blocks by itself: js/rules/combat.js blockRoll): a "Blocked" word over the hero
         if (p && e.blocked > 0 && e.to === me) { app.play.hud.number(p[0], p[1] + 0.5, p[2], `Blocked ${fmt(e.blocked)}`, 'block'); app.sfx('status.block.apply'); }
+        // D9: a shield bearer took my blow on its shield (hit it from the side): the word, a bright flash on the shield, the clang
+        if (p && e.shield && e.from === me) { app.play.hud.number(p[0], p[1] + 0.5, p[2], 'Blocked', 'block'); app.sfx('status.block.apply'); shieldFlash(e.to); }
         actors.get(e.to)?.act(e.blocked > 0 && S.units.get(e.to)?.info.k === 'player' ? 'block' : 'hit');
         const from = S.units.get(e.from);
         // every hit lands with weight: pushed back and puffed for a moment (heavier on a crit or a big share of health)
@@ -257,8 +331,8 @@ export async function show(app, { enter = null } = {}) {
         if (e.who === me) { lastCastAt = performance.now() / 1000; app.sfx('cast.start'); }
         break;
       }
-      case 'projectile': { const u = S.units.get(e.who); if (u) { u.actedAt = performance.now() / 1000; if (!e.spell) actors.get(e.who)?.act('attack'); } if (e.who === me) app.sfx(e.spell ? 'magic.missile' : 'arrow.shot'); break; }
-      case 'zone': { const r = fx.ground([e.at[0], heightAt(e.at[0], e.at[1]), e.at[1]], e.spell, elementOf(e.spell), e.radius, e.seconds); S.zones.set(e.at.join(','), r); break; }
+      case 'projectile': { const u = S.units.get(e.who); if (u) { u.actedAt = performance.now() / 1000; if (!e.spell) actors.get(e.who)?.act(e.cast ? 'cast' : 'attack'); } if (e.who === me) app.sfx(e.spell ? 'magic.missile' : 'arrow.shot'); break; }   // e.cast: a caster monster's bolt (report #180)
+      case 'zone': if (e.hostile) { pool(e); break; } { const r = fx.ground([e.at[0], heightAt(e.at[0], e.at[1]), e.at[1]], e.spell, elementOf(e.spell), e.radius, e.seconds); S.zones.set(e.at.join(','), r); break; }
       case 'death': { dying.add(e.who); const u = S.units.get(e.who); if (u?.info.k === 'monster') app.sfx(/wolf|bear|boar|lion|bristle/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); break; }
       case 'downed': actors.get(e.who)?.act('death'); if (e.who === me) { app.toast('You have fallen.', 'bad'); input.unlock(); } break;
       case 'revived': case 'respawned': actors.get(e.who)?.revive(); if (e.who === me) app.sfx('revive'); break;
@@ -271,14 +345,22 @@ export async function show(app, { enter = null } = {}) {
       case 'knock': actors.get(e.who)?.knock(e, drawDelay(e)); later(drawDelay(e), () => look.knock(e)); if (e.down > 0 && posOf(e.who)) app.sfx('melee.crit'); break;
       case 'leap': if (e.who !== me) actors.get(e.who)?.leap({ air: e.air, len: Math.hypot(e.to[0] - e.from[0], e.to[1] - e.from[1]), delay: drawDelay(e) }); later(e.who === me ? 0 : drawDelay(e), () => look.leap(e)); break;
       case 'rush': if (e.who !== me) actors.get(e.who)?.lunge({ seconds: e.seconds, delay: drawDelay(e) }); later(e.who === me ? 0 : drawDelay(e), () => look.rush(e)); break;
-      case 'blink': if (e.who !== me) later(drawDelay(e), () => look.blink(e)); break;   // my own is drawn when I press (predictRush)
+      case 'blink': if (e.who !== me) later(drawDelay(e), () => look.blink(e)); if (e.foe && posOf(me) && Math.hypot(posOf(me)[0] - e.to[0], posOf(me)[2] - e.to[1]) < 30) app.sfx('cast.start'); break;   // my own is drawn when I press (predictRush); e.foe: a Teleporting elite (D9)
+      // D9 enemy depth (js/rules/foes.js): a caster's spell stopped, an elite's ward back, my healing draught
+      case 'interrupt': { const p = posOf(e.who); if (p) app.play.hud.number(p[0], p[1] + 0.4, p[2], 'Interrupted', 'block'); endTell(e.who); if (e.by === me) app.sfx('status.stun.apply'); break; }
+      case 'ward': { const p = posOf(e.who); if (p) app.play.hud.number(p[0], p[1], p[2], `Ward ${fmt(e.amount)}`, 'block'); break; }
+      case 'potion': if (e.who === me) { app.sfx('heal'); app.play.hud.flashPotion?.(); } break;
+      case 'refused': if (e.who === me && e.potion) app.toast(e.why, 'bad', 1600); break;
       case 'land': later(e.who === me ? 0 : drawDelay(e), () => look.land(e)); if (e.who === me) app.sfx('melee.crit'); break;
       case 'windup': tell(e); break;
       case 'burst': { later(drawDelay(e), () => look.burst(e)); if (e.who === me || Math.hypot((posOf(me)?.[0] ?? 1e9) - e.at[0], (posOf(me)?.[2] ?? 1e9) - e.at[1]) < 25) app.sfx('melee.crit'); break; }   // an exploding ball (the fireball) bursts
       case 'windupEnd': endTell(e.who); break;
+      case 'zoneEnd': endPool(e.id); break;
       case 'mount': { const a = actors.get(e.who); if (a) actors.setMounted(a, !!e.on); if (e.who === me && e.thrown) app.toast('Thrown from your horse.', 'bad'); break; }
       case 'leash': { const p = posOf(e.who); if (p) app.play.hud.number(p[0], p[1], p[2], 'Evade', 'miss'); break; }
       case 'channelEnd': if (e.who === me) channelSlot = null; break;
+      // D3: the server's wind-up / channel for me names the spell on the cast bar (the timing comes from the prediction)
+      case 'castStart': case 'channel': if (e.who === me && !pred.state.cspell) pred.state.cspell = e.spell; break;
       default: break;
     }
   }
@@ -320,7 +402,6 @@ export async function show(app, { enter = null } = {}) {
     else if (S.aimingSlot != null && S.aimingSlot !== slot) slotUp(S.aimingSlot, { cancel: true });
     const row = rowOf(spell); if (!row) return;
     const kind = targetKind(row);
-    if (row.channel) { pending = { slot, held: true }; channelSlot = slot; predictCast(slot); return; }
     const aimed = AIMED.has(kind) || (kind === 'self' && (row.radius || 0) >= 3 && row.mult);
     if (aimed && src === 'touch' && kind === 'ground') { placeSlot = slot; app.play.touch?.placing(`Touch the ground to place ${row.name} (drag to move it)`); startAim(slot, row, kind); return; }
     if (aimed && !app.settings.quickCast && src !== 'touch') { startAim(slot, row, kind); return; }
@@ -354,6 +435,20 @@ export async function show(app, { enter = null } = {}) {
     if (!row || !me || me.downed || (S.cooldowns[spell] || 0) > 0.2 || me.mp < (row.mp || 0)) return;
     lastCastAt = performance.now() / 1000;
     look.press(spell, row);
+  }
+  /** D3/D4: my sheet (cast speed, Walking Cast), worked out again only when my character changes */
+  let sheetKey = null, sheetNow = null;
+  function mySheet() { const c = app.me?.char; if (!c) return null; if (c !== sheetKey) { sheetKey = c; try { sheetNow = sheetOf(app.rules, c); } catch { sheetNow = null; } } return sheetNow; }
+  /** The press the predictor needs (js/rules/casting.js, the server's own formulas): the wind-up and channel in steps */
+  function castPlan(slot) {
+    const spell = slotSpell(slot), row = spell && rowOf(spell);
+    if (!row) return null;
+    return { spell, steps: castSteps(row, mySheet(), STEP), chan: channelSteps(row, STEP) };
+  }
+  /** Will the server start this slot's spell on the next step? (the same checks as predictCast: known, ready, paid for) */
+  function castWillStart(slot, me) {
+    const spell = slotSpell(slot), row = spell && rowOf(spell);
+    return !!(row && me && !me.downed && (S.cooldowns[spell] || 0) <= 0.2 && (me.mp ?? 0) >= (row.mp || 0));
   }
   function cancelPlace() { placeSlot = null; placeScreen = null; stopAim(); app.play.touch?.placing(null); }
   // report #153: on a phone the ground marker follows the finger while a spell waits to be placed, and the spell
@@ -482,6 +577,8 @@ export async function show(app, { enter = null } = {}) {
   // ---------------------------------------------------------------- the HUD
   app.play = {
     S, cam, slotDown, slotUp, cancelPlace, tapAt, placeAim, myForm, placing: () => placeSlot != null, ambient, villagers,
+    /** D9: drink the healing draught on the next step (the flask buttons; Q / L3 come through the bindings). */
+    drink() { potionPress = true; },
     /** Where a world point is on screen (css px) or null — tests and game-eye aim taps with it. */
     screenOf(x, z, h = 1) { return project(x, heightAt(x, z) + h, z); },
     get target() { return S.target; },
@@ -518,6 +615,7 @@ export async function show(app, { enter = null } = {}) {
     const mount = mountPress; mountPress = false;
     const power = powerPress; powerPress = false;
     const respawn = respawnPress; respawnPress = false;
+    const potion = potionPress; potionPress = false;
     const auras = S.auras.get(S.meId) || [];
     const held = auras.some(a => ['root', 'sleep', 'stagger', 'knockdown', 'stasis', 'transmuted'].includes(a.id));
     // report #155: pressing Attack while a spell is being aimed / waiting for a tap cancels that aim and attacks
@@ -526,9 +624,14 @@ export async function show(app, { enter = null } = {}) {
     const attack = attackIn && S.aimingSlot == null && placeSlot == null;
     if ((attack || power) && !attackWas && !me.downed) look.pressAttack(attackStyle());     // the first swing starts on the press, not a round trip later
     attackWas = !!(attack || power);
+    // D2 kiting: the facing exactly as the server will read it (the sent, rounded aim), a held attack and a cast that
+    // will start, so the predicted hero is slowed on the same steps as on the server (js/client/play/predict.js)
+    const fd = aim?.dir || f, facingDir = { x: round(fd.x), z: round(fd.z) };
+    const mounted = !!(me.fl & UF.mounted);
     pred.step({ x: dx, z: dz }, {
-      canMove: !me.downed && !held, speed: app.me?.speed || 5, sneak: sneakOn, dodge, stamina: me.st,
-      mounted: !!(me.fl & UF.mounted), facingDir: aim?.dir || f,
+      canMove: !me.downed && !held, speed: app.me?.speed || 5, sneak: sneakOn, dodge, stamina: me.st, maxStamina: me.ms, power: !!power,
+      mounted, facingDir, attack: (attack || power) && !me.downed && !held && !mounted && !pred.state.rush, cast: pending && castWillStart(pending.slot, me) ? castPlan(pending.slot) : null,
+      castMove: castMoveShare(app.rules.data.combat.casting, mySheet()),
     }, STEP);
     if (pred.state.dodged) actors.get(S.meId)?.roll(app.rules.data.combat.stamina.dodgeSeconds ?? 0.3);   // my roll, drawn at once
     const hero = { x: pred.state.x, z: pred.state.z };
@@ -537,7 +640,7 @@ export async function show(app, { enter = null } = {}) {
     if (S.autoRevive && (manual || it?.kind !== 'revive' || it.id !== S.autoRevive)) S.autoRevive = null;
     const reviving = it?.kind === 'revive' && (input.held('interact') || S.autoRevive === it.id);
     const msg = { t: 'in', q: pred.state.q, mx: round(dx), mz: round(dz), ax: round(hero.x), ay: round(heightAt(hero.x, hero.z) + 1.4), az: round(hero.z), dx: round(d.x), dy: 0, dz: round(d.z),
-      b: packButtons({ attack: attack || power, power, sneak: sneakOn, dodge, mount, respawn, interact: reviving }), c: -1, h: channelSlot != null };
+      b: packButtons({ attack: attack || power, power, sneak: sneakOn, dodge, mount, respawn, interact: reviving, potion }), c: -1, h: channelSlot != null };
     if (pending) { msg.c = pending.slot; if (pending.at) msg.at = pending.at.map(round); msg.h = !!pending.held || channelSlot != null; predictRush(pending, msg, me, held); pending = null; }
     else if ((attack || power) && aim && LANDS.has(myPlan()?.shape)) msg.at = landAt().map(round);     // where a lobbed wand / tome / staff attack lands
     if (reviving) msg.rv = it.id;
@@ -546,6 +649,16 @@ export async function show(app, { enter = null } = {}) {
     if (attack || power) lastAttackAt = performance.now() / 1000;
   }
   const round = v => Math.round(v * 100) / 100;
+  /** D3: the cast bar over the action bar — a wind-up fills (pushed back: it slips), a channel drains; from the
+   *  prediction, which the server's snapshot re-bases every few steps */
+  function drawCastBar() {
+    const P = pred.state, hud = app.play?.hud;
+    if (!hud?.castBar) return;
+    const spell = P.cspell, name = spell ? rowOf(spell)?.name || '' : '';
+    if (P.cs > 0) hud.castBar(name, 1 - P.cs / Math.max(1, P.ctotal), { left: P.cs * STEP, kind: 'cast' });
+    else if (P.cc > 0) hud.castBar(name, P.cc / Math.max(1, P.cctotal), { left: P.cc * STEP, kind: 'channel' });
+    else hud.castBar(null, null);
+  }
   /** my basic attack's body move: a magic weapon points and fires (a sceptre swings), a bow shoots, the rest swing */
   function attackStyle() {
     const p = myPlan();
@@ -635,6 +748,7 @@ export async function show(app, { enter = null } = {}) {
     if (input.take('dodge')) dodgePress = true;
     if (input.take('mount')) mountPress = true;
     if (input.take('power')) powerPress = true;
+    if (input.take('potion')) potionPress = true;           // D9: the healing draught (Q / L3 / the flask button)
     if (input.take('target')) pickTarget(false);
     if (input.take('targetNext')) pickTarget(true);
     const ia = findInteract(); S.interact = ia;
@@ -686,6 +800,7 @@ export async function show(app, { enter = null } = {}) {
       updateLandFx();
     }
     updateTells();
+    updateFoeRings();
     const nowS = performance.now() / 1000;
     for (const u of S.units.values()) {
       const a = actors.get(u.id); if (!a) continue;
@@ -710,7 +825,7 @@ export async function show(app, { enter = null } = {}) {
       const lift = a.swimming ? (a.clip === 'Swim_Fwd_Loop' ? (app.tuning?.swimLiftStroke ?? 0.8) : (app.tuning?.swimLift ?? 0.55)) : 0;   // the stroke lies flatter: a little higher so the back shows
       a.lift = (a.lift ?? lift) + (lift - (a.lift ?? lift)) * Math.min(1, dt * 6);
       a.place(u.x, u.y + a.lift, u.z, u.drawFacing);
-      a.channeling = !!(u.fl & UF.channel);
+      a.channeling = !!(u.fl & (UF.channel | UF.casting)) || (u.id === S.meId && pred.casting());   // D3: a wind-up holds the casting pose too
       if (!!(u.fl & UF.mounted) !== !!a.mounted) actors.setMounted(a, !!(u.fl & UF.mounted));
       if (u.downed && !a.dead) a.act('death'); else if (!u.downed && a.dead && !dying.has(u.id)) a.revive();
       actors.moveClip(a, u.speed);
@@ -747,7 +862,16 @@ export async function show(app, { enter = null } = {}) {
       if (calm && S.target !== u.id && u.hp >= u.mh) continue;
       S.tags.push({ id: u.id, x: u.x, y: u.y, z: u.z, h: actors.get(u.id)?.height || 1.8, name: u.info.k === 'monster' ? (calm ? u.info.n : `${u.info.n} · ${u.info.lv}`) : u.info.ti ? `${u.info.n}, ${u.info.ti}` : u.info.n, cls, hp: calm ? (u.hp < u.mh ? u.hp / Math.max(1, u.mh) : null) : u.hostile || u.info.k === 'player' ? u.hp / Math.max(1, u.mh) : null });
     }
-    for (const n of S.npcs) if (Math.hypot(n.x - pred.state.x, n.z - pred.state.z) < 22 && actors.shown('npc:' + n.id)) S.tags.push({ id: 'npc:' + n.id, x: n.x, y: heightAt(n.x, n.z), z: n.z, h: 1.85, name: `${n.mark ? n.mark + ' ' : ''}${n.name}`, cls: `npc${n.mark ? ' quest' : ''}`, hp: null });
+    // people: the name within 22 m; a quest giver's ! / ? floats over the head (owner #188: not in front of the name) and
+    // shows from further away (60 m, no name) so you can find who has work for you across a town
+    for (const n of S.npcs) {
+      const d = Math.hypot(n.x - pred.state.x, n.z - pred.state.z);
+      // (a name waits for the body; a ! / ? doesn't — bodies load nearest first, one at a time, and the mark is how you
+      // find who has work for you from across town)
+      const shown = actors.shown('npc:' + n.id);
+      if ((d >= 22 && !(n.mark && d < 60)) || (!shown && !n.mark)) continue;
+      S.tags.push({ id: 'npc:' + n.id, x: n.x, y: heightAt(n.x, n.z), z: n.z, h: 1.85, name: d < 22 && shown ? n.name : '', mark: n.mark || '', cls: `npc${n.mark ? ' quest' : ''}`, hp: null });
+    }
     if ((slowTick += dt) > 0.5) {
       slowTick = 0;
       S.liveObjects = liveObjects(book, wsLike());
@@ -790,6 +914,7 @@ export async function show(app, { enter = null } = {}) {
       }
     }
     app.play.hud.update(dt, { ...S, meUnit: me, cooldowns: S.cooldowns }, project);
+    drawCastBar();
     lag?.mid();
     view.render();
     lag?.end();
@@ -816,7 +941,7 @@ export async function show(app, { enter = null } = {}) {
       if (!mark && n.services?.some(v => v.kind === 'arena') && app.arena?.rewards?.length) mark = '?';   // an arena reward to hand in
       const prev = S.npcs.find(x => x.id === n.id);
       near.push({ id: n.id, name: n.name, x: at[0], z: at[1], quest: !!mark, mark, face: prev?.face, escort: esc.has(n.id) });
-      actors.npc(n);
+      actors.npc(n, { quest: !!mark });
     }
     S.npcs = near;
   }

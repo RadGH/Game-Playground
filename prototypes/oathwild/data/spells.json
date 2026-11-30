@@ -129,6 +129,7 @@
   },
   "ball_lightning": {
    "name": "Ball Lightning",
+   "cast": 1,
    "shape": "ground",
    "element": "lightning",
    "mult": 2.4,
@@ -421,9 +422,11 @@
   },
   "blizzard": {
    "name": "Blizzard",
+   "cast": 0.5,
+   "channel": true,
    "shape": "ground",
    "element": "ice",
-   "mult": 0.24,
+   "mult": 0.29,
    "range": 28,
    "radius": 7,
    "repeats": 8,
@@ -567,6 +570,7 @@
   },
   "bone_spear": {
    "name": "Bone Spear",
+   "cast": 1,
    "shape": "beam",
    "element": "shadow",
    "mult": 2.6,
@@ -601,6 +605,7 @@
   },
   "bone_spikes": {
    "name": "Bone Spikes",
+   "cast": 0.6,
    "shape": "ground",
    "element": "shadow",
    "mult": 1.5,
@@ -678,6 +683,7 @@
   },
   "call_bear": {
    "name": "Call Bear",
+   "cast": 2,
    "shape": "summon",
    "element": "nature",
    "pet": "grove_bear",
@@ -687,6 +693,7 @@
   },
   "call_spirit": {
    "name": "Call Spirit Bear",
+   "cast": 1.2,
    "shape": "summon",
    "element": "nature",
    "pet": "spirit_bear",
@@ -707,6 +714,7 @@
   },
   "call_wolf": {
    "name": "Call Wolves",
+   "cast": 1.2,
    "shape": "summon",
    "element": "nature",
    "pet": "grove_wolf",
@@ -832,9 +840,12 @@
   },
   "chain_lightning": {
    "name": "Chain Lightning",
+   "channel": true,
+   "repeats": 3,
+   "repeatEvery": 0.4,
    "shape": "beam",
    "element": "lightning",
-   "mult": 1.5,
+   "mult": 0.7,
    "range": 22,
    "width": 2,
    "cooldown": 2.5,
@@ -982,6 +993,7 @@
   "comet_rush": {},
   "corpse_explosion": {
    "name": "Corpse Explosion",
+   "cast": 0.8,
    "shape": "ground",
    "element": "shadow",
    "mult": 2.2,
@@ -1017,6 +1029,7 @@
   },
   "crescendo": {
    "name": "Crescendo",
+   "cast": 1.5,
    "shape": "around",
    "element": "arcane",
    "school": "song",
@@ -1031,6 +1044,7 @@
   },
   "curse_cloud": {
    "name": "Curse Cloud",
+   "cast": 1,
    "shape": "ground",
    "element": "shadow",
    "mult": 0.4,
@@ -1105,6 +1119,7 @@
   },
   "dark_star": {
    "name": "Dark Star",
+   "cast": 2,
    "shape": "ground",
    "element": "shadow",
    "mult": 4.2,
@@ -1126,6 +1141,7 @@
   },
   "dark_wave": {
    "name": "Dark Wave",
+   "cast": 0.5,
    "shape": "melee",
    "element": "shadow",
    "mult": 1.9,
@@ -1272,6 +1288,7 @@
   },
   "death_wave": {
    "name": "Death Wave",
+   "cast": 1.8,
    "shape": "around",
    "element": "shadow",
    "mult": 3.8,
@@ -1291,6 +1308,7 @@
   },
   "deep_freeze": {
    "name": "Deep Freeze",
+   "cast": 1.5,
    "shape": "around",
    "element": "ice",
    "mult": 2.1,
@@ -1313,6 +1331,7 @@
   },
   "demon_gate": {
    "name": "Demon Gate",
+   "cast": 2,
    "shape": "ground",
    "element": "shadow",
    "mult": 2.4,
@@ -1375,6 +1394,7 @@
   },
   "divine_hammer": {
    "name": "Divine Hammer",
+   "cast": 1.2,
    "shape": "beam",
    "element": "holy",
    "mult": 3.77,
@@ -1440,9 +1460,12 @@
   "dragonscale": {},
   "drain_life": {
    "name": "Drain Life",
+   "channel": true,
+   "repeats": 4,
+   "repeatEvery": 0.4,
    "shape": "beam",
    "element": "shadow",
-   "mult": 1.6,
+   "mult": 0.55,
    "range": 18,
    "width": 2,
    "leech": 0.3,
@@ -1711,6 +1734,7 @@
   },
   "fire_bomb": {
    "name": "Fire Bomb",
+   "cast": 1.2,
    "shape": "ground",
    "element": "fire",
    "mult": 2.8,
@@ -1822,6 +1846,7 @@
   },
   "fire_storm": {
    "name": "Fire Storm",
+   "cast": 1.5,
    "shape": "ground",
    "element": "fire",
    "mult": 0.75,
@@ -1845,6 +1870,7 @@
   },
   "fire_wall": {
    "name": "Fire Wall",
+   "cast": 1,
    "shape": "beam",
    "element": "fire",
    "mult": 0.55,
@@ -1880,6 +1906,7 @@
   },
   "fireball": {
    "name": "Fireball",
+   "cast": 0.8,
    "shape": "bolt",
    "element": "fire",
    "mult": 1.26,
@@ -1957,6 +1984,7 @@
   },
   "flame_burst": {
    "name": "Flame Burst",
+   "cast": 0.6,
    "shape": "ground",
    "element": "fire",
    "mult": 1.6,
@@ -2043,6 +2071,7 @@
   },
   "flame_pillar": {
    "name": "Flame Pillar",
+   "cast": 1,
    "shape": "ground",
    "element": "fire",
    "mult": 2.6,
@@ -2076,6 +2105,7 @@
   },
   "flame_wave": {
    "name": "Flame Wave",
+   "cast": 0.5,
    "shape": "melee",
    "element": "fire",
    "mult": 2,
@@ -2320,6 +2350,7 @@
   },
   "grand_finale": {
    "name": "Grand Finale",
+   "cast": 1.8,
    "shape": "beam",
    "element": "arcane",
    "school": "song",
@@ -2350,6 +2381,7 @@
   },
   "grasping_dead": {
    "name": "Grasping Dead",
+   "cast": 1,
    "shape": "ground",
    "element": "shadow",
    "mult": 1.2,
@@ -2423,6 +2455,7 @@
   },
   "grave_army": {
    "name": "Grave Army",
+   "cast": 2,
    "shape": "self",
    "element": "shadow",
    "mult": 1.6,
@@ -2443,6 +2476,7 @@
   },
   "great_storm": {
    "name": "Great Storm",
+   "cast": 1.5,
    "shape": "ground",
    "element": "nature",
    "mult": 0.85,
@@ -2495,10 +2529,13 @@
   },
   "heal": {
    "name": "Heal",
+   "channel": true,
+   "repeats": 4,
+   "repeatEvery": 0.5,
    "shape": "bolt",
    "element": "holy",
    "target": "ally",
-   "healPower": 1.8,
+   "healPower": 0.6,
    "range": 30,
    "cooldown": 6,
    "mp": 12,
@@ -2516,6 +2553,7 @@
   },
   "healing_bloom": {
    "name": "Healing Bloom",
+   "cast": 1,
    "shape": "ground",
    "element": "nature",
    "range": 25,
@@ -2532,6 +2570,7 @@
   },
   "healing_light": {
    "name": "Healing Light",
+   "cast": 1,
    "shape": "bolt",
    "element": "holy",
    "target": "ally",
@@ -2590,6 +2629,7 @@
   },
   "healing_totem": {
    "name": "Healing Totem",
+   "cast": 1,
    "shape": "ground",
    "element": "nature",
    "range": 12,
@@ -2616,6 +2656,7 @@
   },
   "heavens_hammer": {
    "name": "Heaven's Hammer",
+   "cast": 1.5,
    "shape": "ground",
    "element": "holy",
    "mult": 5.4,
@@ -2683,6 +2724,7 @@
   },
   "holy_bomb": {
    "name": "Holy Bomb",
+   "cast": 0.8,
    "shape": "ground",
    "element": "holy",
    "mult": 2.2,
@@ -2796,6 +2838,7 @@
   },
   "holy_ground": {
    "name": "Holy Ground",
+   "cast": 1,
    "shape": "ground",
    "element": "holy",
    "range": 24,
@@ -3020,6 +3063,7 @@
   },
   "ice_spikes": {
    "name": "Ice Spikes",
+   "cast": 0.6,
    "shape": "beam",
    "element": "ice",
    "mult": 1.05,
@@ -3082,6 +3126,7 @@
   },
   "inferno": {
    "name": "Inferno",
+   "cast": 1.8,
    "shape": "around",
    "element": "fire",
    "mult": 3.6,
@@ -3149,6 +3194,7 @@
   },
   "judgement": {
    "name": "Judgement",
+   "cast": 2,
    "shape": "ground",
    "element": "holy",
    "mult": 6.09,
@@ -3191,6 +3237,7 @@
   },
   "lava_pool": {
    "name": "Lava Pool",
+   "cast": 1,
    "shape": "ground",
    "element": "fire",
    "mult": 1.44,
@@ -3267,6 +3314,7 @@
   },
   "light_hammer": {
    "name": "Light Hammer",
+   "cast": 1,
    "shape": "ground",
    "element": "holy",
    "mult": 3.24,
@@ -3347,6 +3395,7 @@
   },
   "lightning_storm": {
    "name": "Lightning Storm",
+   "cast": 1.5,
    "shape": "ground",
    "element": "lightning",
    "mult": 0.84,
@@ -3370,6 +3419,7 @@
   },
   "lightning_strike": {
    "name": "Lightning Strike",
+   "cast": 1,
    "shape": "ground",
    "element": "lightning",
    "mult": 1.47,
@@ -3403,6 +3453,7 @@
   },
   "lullaby": {
    "name": "Lullaby",
+   "cast": 1,
    "shape": "ground",
    "element": "arcane",
    "school": "song",
@@ -3489,6 +3540,7 @@
   },
   "meteor": {
    "name": "Meteor",
+   "cast": 2,
    "shape": "ground",
    "element": "fire",
    "mult": 2.94,
@@ -3698,6 +3750,7 @@
   },
   "plague_cloud": {
    "name": "Plague Cloud",
+   "cast": 1,
    "shape": "ground",
    "element": "poison",
    "mult": 0.35,
@@ -3892,6 +3945,7 @@
   "prophecy": {},
   "purge": {
    "name": "Purge",
+   "cast": 1.5,
    "shape": "around",
    "element": "holy",
    "mult": 3.6,
@@ -3934,6 +3988,7 @@
   },
   "raise_skeleton": {
    "name": "Raise Skeleton",
+   "cast": 1.2,
    "shape": "summon",
    "element": "shadow",
    "pet": "bone_thrall",
@@ -3992,6 +4047,7 @@
   },
   "revive": {
    "name": "Revive",
+   "cast": 2,
    "shape": "self",
    "element": "holy",
    "target": "ally",
@@ -4076,6 +4132,7 @@
   },
   "rolling_thunder": {
    "name": "Rolling Thunder",
+   "cast": 1,
    "shape": "beam",
    "element": "lightning",
    "mult": 2.64,
@@ -4107,6 +4164,7 @@
   },
   "rune_blast": {
    "name": "Rune Blast",
+   "cast": 1,
    "shape": "ground",
    "element": "arcane",
    "mult": 3.24,
@@ -4271,6 +4329,7 @@
   },
   "shadow_burst": {
    "name": "Shadow Burst",
+   "cast": 0.6,
    "shape": "ground",
    "element": "shadow",
    "mult": 1.6,
@@ -4649,6 +4708,7 @@
   },
   "silence_bomb": {
    "name": "Silence Bomb",
+   "cast": 0.8,
    "shape": "ground",
    "element": "holy",
    "mult": 1.2,
@@ -4748,6 +4808,7 @@
   },
   "smite": {
    "name": "Smite",
+   "cast": 1,
    "shape": "ground",
    "element": "holy",
    "mult": 3.19,
@@ -4903,6 +4964,7 @@
   },
   "sour_note": {
    "name": "Sour Note",
+   "cast": 0.6,
    "shape": "ground",
    "element": "arcane",
    "school": "song",
@@ -5040,6 +5102,7 @@
   },
   "static_field": {
    "name": "Static Field",
+   "cast": 1,
    "shape": "ground",
    "element": "lightning",
    "mult": 0.8,
@@ -5100,6 +5163,7 @@
   },
   "storm_beam": {
    "name": "Storm Beam",
+   "cast": 1.2,
    "shape": "beam",
    "element": "lightning",
    "mult": 2.4,
@@ -5137,6 +5201,7 @@
   },
   "storm_eye": {
    "name": "Eye of the Storm",
+   "cast": 1.5,
    "shape": "around",
    "element": "lightning",
    "mult": 0.9,
@@ -5223,6 +5288,7 @@
   },
   "summon_imp": {
    "name": "Summon Imp",
+   "cast": 1.2,
    "shape": "summon",
    "element": "shadow",
    "pet": "bound_imp",
@@ -5251,6 +5317,7 @@
   },
   "sunlance": {
    "name": "Sunlance",
+   "cast": 0.6,
    "shape": "beam",
    "element": "holy",
    "mult": 2.32,
@@ -5348,6 +5415,7 @@
   },
   "terror": {
    "name": "Terror",
+   "cast": 1,
    "shape": "ground",
    "element": "shadow",
    "mult": 0.6,
@@ -5382,6 +5450,7 @@
   },
   "thorn_blast": {
    "name": "Thorn Blast",
+   "cast": 0.4,
    "shape": "melee",
    "element": "nature",
    "mult": 1.95,
@@ -5506,6 +5575,7 @@
   },
   "thunderstorm": {
    "name": "Thunderstorm",
+   "cast": 1.5,
    "shape": "ground",
    "element": "lightning",
    "mult": 0.7,
@@ -5529,6 +5599,7 @@
   },
   "tornado": {
    "name": "Tornado",
+   "cast": 0.8,
    "shape": "ground",
    "element": "nature",
    "mult": 0.72,
@@ -5626,6 +5697,7 @@
   },
   "volcano": {
    "name": "Volcano",
+   "cast": 2,
    "shape": "ground",
    "element": "fire",
    "mult": 4.56,
@@ -5781,6 +5853,7 @@
   },
   "wind_blast": {
    "name": "Wind Blast",
+   "cast": 0.5,
    "shape": "melee",
    "element": "lightning",
    "mult": 1.3,

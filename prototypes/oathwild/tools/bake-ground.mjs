@@ -2,12 +2,13 @@
 // from a seed) saved as img/ground/<layer>.webp, so a phone loads ten small pictures instead of painting them at start-up.
 // The layer list (which surface, which tint, how much contrast) is data/ground.json `layers`; run this again after changing it.
 //   flock /tmp/oathwild-browser.lock node prototypes/oathwild/tools/bake-ground.mjs [--base http://localhost:8401] [--size 512]
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401');
 const size = Number(arg('size', 512));
-const here = new URL('../', import.meta.url).pathname;
+const here = fileURLToPath(new URL('../', import.meta.url));
 const layers = JSON.parse(readFileSync(here + 'data/ground.json', 'utf8')).layers;
 const out = here + 'img/ground/'; mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();

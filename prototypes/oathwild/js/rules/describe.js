@@ -12,6 +12,7 @@
 //     next:    { title, lines, needs } | null     the next rank
 //     needs:   [string]                           what is missing to take / use it (empty = fine)
 //     reqs:    [{ text, ok }]                     items: each requirement, short ("Requires [[prof:plate|Plate armour]] training")
+//     synergy: { parts: [{ name, per, points, max, pct }], pct } | null   spells (D8): what adds to it per point, live
 //
 // Text may carry linked words, [[id|Label]] (js/rules/terms.js): the client draws them as tappable words that open
 // their own small card (report #176), so a card names a rule instead of explaining it inline. Code that shows a line
@@ -31,7 +32,7 @@
 import { fmt, fmtHp, fmtPctOf, fmtSign, fmtRange, fmtSecs, describeAffix, handText, cooldownPower, STATUS_POWER_SHARE, makeRng } from './farhold.js';
 import { sheetOf, attrTotals, shieldBlock, farholdShieldBlock } from './sheet.js';
 import { spellRow, targetKind } from './spells.js';
-import { castRow, spellSources, classDef, nodeOf, nodeKey, nodeName, nodeMaxRank, levelForRank, nodeRefusal, nodeNeeds, modsForSpell, classRefusal, classPower, rankCapAt, pointsLeft, classRules, requirementGaps } from './classes.js';
+import { castRow, spellSources, classDef, nodeOf, nodeKey, nodeName, nodeMaxRank, levelForRank, nodeRefusal, nodeNeeds, modsForSpell, classRefusal, classPower, rankCapAt, rankLevel, pointsLeft, classRules, requirementGaps, synergyOf, synergyReads } from './classes.js';
 import { talentDef, talentRefusal, rowLevel } from './talents.js';
 import { canWear, itemNeeds, profSources, attrHave } from './proficiency.js';
 import { itemWeight, durabilityOf, isBroken } from './inventory.js';
@@ -40,6 +41,10 @@ import { skillValue, xpToNext } from './skills-use.js';
 import { spellPowerRange, spellMultiplier, monsterDef } from './combat.js';
 import { finishCaster, casterKind, attackCard, riderLine, casterForms } from './casters.js';
 import { term } from './terms.js';
+import { ownLine, isRetired, weaponTrait } from './item-affixes.js';
+import { uniqueLines } from './uniques.js';
+import { weaponDps } from './dps.js';
+import { castSeconds, channelSeconds, castMoveShare } from './casting.js';
 
 export const ELEMENT_NAME = Object.freeze({ physical: 'Physical', fire: 'Fire', ice: 'Frost', lightning: 'Lightning', arcane: 'Arcane', shadow: 'Shadow', holy: 'Holy', nature: 'Nature', poison: 'Poison' });
 const KIND_TEXT = { bolt: 'Aimed bolt', ground: 'Placed on the ground', cone: 'In front of you', line: 'A line ahead', self: 'On yourself', beam: 'Held beam' };
@@ -67,7 +72,7 @@ const STAT_TEXT = {
   firePct: v => `${fmtSign(v)}% Fire damage`, icePct: v => `${fmtSign(v)}% Frost damage`, lightningPct: v => `${fmtSign(v)}% Lightning damage`,
   arcanePct: v => `${fmtSign(v)}% Arcane damage`, shadowPct: v => `${fmtSign(v)}% Shadow damage`, holyPct: v => `${fmtSign(v)}% Holy damage`,
   naturePct: v => `${fmtSign(v)}% Nature damage`, poisonPct: v => `${fmtSign(v)}% Poison damage`, physicalPct: v => `${fmtSign(v)}% Physical damage`,
-  movePct: v => `${fmtSign(v)}% move speed`, hastePct: v => `${fmtSign(v)}% attack speed`, cooldownPct: v => `${fmtSign(-v)}% spell cooldowns`,
+  movePct: v => `${fmtSign(v)}% move speed`, castMovePct: v => `Walk while casting or channelling at ${fmtSign(v)}% of your speed (moving no longer stops a spell)`, hastePct: v => `${fmtSign(v)}% attack speed`, cooldownPct: v => `${fmtSign(-v)}% spell cooldowns`,
   threatPct: v => `${fmtSign(v)}% threat`, carry: v => `${fmtSign(v)} kg carry weight`, priceCut: v => `${fmtSign(-v)}% shop prices`,
   lifeSteal: v => `${fmtSign(v)}% of weapon damage back as health`, thorns: v => `attackers take ${fmtPctOf(v * 100)} of their hit back`,
   enchantSlots: v => `${fmtSign(v)} enchantment slot on each item`,
@@ -155,22 +160,27 @@ function spellLines(rules, char, sheet, row) {
     let s = `Deals ${range2(hit)} ${el} damage ${shapePhrase(row)}`;
     if (n > 1) s = `Looses ${fmt(n)} bolts in a fan, each dealing ${range2(hit)} ${el} damage to the first enemy it hits`;
     if (reps > 1) s += `, ${fmt(reps)} times over ${fmtSecs(reps * (row.repeatEvery || 0.5))}`;
-    if (row.channel) s = `While held (up to ${fmtSecs(row.channel.seconds)}), deals ${range2(hit)} ${el} damage every ${fmtSecs(row.channel.every)} ${shapePhrase(row)}`;
+    if (row.channel) s = `Channelled: deals ${range2(hit)} ${el} damage ${shapePhrase(row)} ${fmt(reps)} times, once every ${fmtSecs(row.repeatEvery || 0.5)}, for as long as you keep channelling`;
     if (row.delay) s += `, landing ${fmtSecs(row.delay)} after you cast`;
     lines.push(s + '.');
     const parts = [`${cap(pw.words)} ${range2(pw.range)}`, `${fmtPctOf((row.mult || 0) * 100)} (${row.name}${row.rank > 1 ? ` rank ${row.rank}` : ''})`];
     const cdk = cooldownPower(row.cooldown);
     if (cdk !== 1) parts.push(`${fmt(cdk)} (its ${fmtSecs(row.cooldown)} cooldown)`);
-    if ((row.classPower || 1) !== 1 && row.cls) parts.push(`${fmt(row.classPower)} (${classDef(rules, row.cls).name} level ${char.classLevels[row.cls]})`);
+    const lvlP = row.levelPower ?? row.classPower ?? 1;
+    if (lvlP !== 1 && row.cls) parts.push(`${fmt(lvlP)} (${classDef(rules, row.cls).name} level ${char.classLevels[row.cls]})`);
+    if (row.synergy?.pct) parts.push(`${fmt(row.synergy.mult)} (synergies)`);
     const sch = sheet.school?.[row.element || 'physical'] || 0;
     if (sch) parts.push(`${fmt(1 + sch / 100)} (${fmtSign(sch)}% ${el})`);
+    if ((row.castPower || 1) !== 1) parts.push(`${fmt(row.castPower)} (its ${fmtSecs(row.cast)} cast)`);
     how.push(`${parts.join(' x ')} = ${range2(hit)} per hit, before armour.`);
     how.push(`Critical hits (${fmtPctOf(sheet.critChance + (row.critBonus || 0))} chance) deal ${fmtPctOf(sheet.critDamage)} more.`);
   }
   if (row.target === 'ally' && row.healPower) {
-    const h = (pw.range).map(v => v * row.healPower * (row.classPower || 1));
-    lines.push(`Restores ${range2(h)} health to the ally you aim at (or you), up to ${metres(row.range || 20)} away.`);
-    how.push(`${pw.words} ${range2(pw.range)} x ${fmtPctOf(row.healPower * 100)}${(row.classPower || 1) !== 1 ? ` x ${fmt(row.classPower)} (class level)` : ''} = ${range2(h)}.`);
+    const h = (pw.range).map(v => v * row.healPower * (row.classPower || 1) * (row.castPower || 1));
+    lines.push(row.channel && reps > 1
+      ? `Channelled: restores ${range2(h)} health to the ally you aim at (or you), up to ${metres(row.range || 20)} away, ${fmt(reps)} times, once every ${fmtSecs(row.repeatEvery || 0.5)}, while you keep channelling.`
+      : `Restores ${range2(h)} health to the ally you aim at (or you), up to ${metres(row.range || 20)} away.`);
+    how.push(`${pw.words} ${range2(pw.range)} x ${fmtPctOf(row.healPower * 100)}${(row.classPower || 1) !== 1 ? ` x ${fmt(row.classPower)} (class level)` : ''}${(row.castPower || 1) !== 1 ? ` x ${fmt(row.castPower)} (its ${fmtSecs(row.cast)} cast)` : ''} = ${range2(h)}.`);
   }
   if (row.heal && row.shape !== 'beam') {
     const amt = sheet.maxHp * row.heal * (row.classPower || 1) * (1 + (sheet.mods?.healPct || 0) / 100);
@@ -248,10 +258,23 @@ function spellLines(rules, char, sheet, row) {
 }
 const avgOf = r => (r[0] + r[1]) / 2;
 
-function spellRows(row, sheet) {
+/** The Cast row (D3/D4): the wind-up after cast speed, a channel's length, and what moving does to it. */
+export function castWords(rules, row, sheet) {
+  const K = rules.data.combat.casting || {};
+  const wind = castSeconds(row, sheet), chan = channelSeconds(row);
+  if (!wind && !chan) return row.delay ? `Instant, lands after ${fmtSecs(row.delay)}` : 'Instant';
+  const parts = [];
+  if (wind) parts.push(`${fmtSecs(wind)} cast`);
+  if (chan) parts.push(`channelled for ${fmtSecs(chan)}`);
+  const share = castMoveShare(K, sheet);
+  parts.push(share ? `you walk at ${fmtPctOf(share * 100)} speed while casting` : 'moving stops it');
+  return cap(parts.join(', '));
+}
+
+function spellRows(row, sheet, rules) {
   const rows = [];
   rows.push({ label: 'Cost', value: row.mp ? `${fmt(row.mp)} mana` : 'No mana' });
-  rows.push({ label: 'Cast', value: row.channel ? `Held, up to ${fmtSecs(row.channel.seconds)}` : row.delay ? `Lands after ${fmtSecs(row.delay)}` : 'Instant' });
+  rows.push({ label: 'Cast', value: castWords(rules, row, sheet) });
   const cd = row.cooldown * (1 - (sheet.cooldownPct || 0) / 100);
   rows.push({ label: term('cooldown', 'Cooldown'), value: cd ? fmtSecs(cd) : 'None' });
   const kind = targetKind(row);
@@ -272,16 +295,28 @@ export function describeSpell(rules, char, spellId, { rank = null, cls = null } 
   const r = rank || known?.rank || 1;
   const row = known && r === known.rank ? castRow(rules, char, spellId) : spellRow(rules, spellId, { rank: r, mods: modsForSpell(rules, char, spellId) });
   if (!row) return blank({ title: 'Unknown spell', ok: false });
-  if (!row.cls) { row.cls = known?.cls || cls; row.classPower = row.cls ? classPower(rules, char, row.cls) : 1; }
+  if (!row.cls) {
+    row.cls = known?.cls || cls; row.classPower = row.cls ? classPower(rules, char, row.cls) : 1;
+    // a spell not known yet (a tree card) still counts the synergy points the hero has, so the numbers are what they would be
+    const syn = row.cls && synergyReads(row) ? synergyOf(rules, char, spellId, row.cls) : null;
+    if (syn?.pct) { row.levelPower = row.classPower; row.synergy = syn; row.classPower *= syn.mult; if (row.summon || row.pet) row.petPower = (row.petPower || 1) * syn.mult; }
+  }
   const body = spellLines(rules, char, sheet, row);
   const out = blank({
     title: row.name, kind: `${term('el:' + (ELEMENT_NAME[row.element] ? row.element : 'physical'), ELEMENT_NAME[row.element] || 'Physical')} spell`, icon: `spell_${spellId}`,
-    rank: { now: r, max: row.maxRank }, rows: spellRows(row, sheet), ...body, ok: !!known,
+    rank: { now: r, max: row.maxRank }, rows: spellRows(row, sheet, rules), ...body, ok: !!known,
   });
+  // D8 synergies: every listed node, its share a point and the points the hero has in it (live numbers)
+  const synCls = row.cls || cls;
+  const syn = synCls && synergyReads(row) ? synergyOf(rules, char, spellId, synCls) : null;
+  if (syn?.parts.length) out.synergy = { parts: syn.parts.map(p => ({ name: p.name, per: p.per, points: p.points, max: p.max, pct: p.pct })), pct: syn.pct };
+  // worn gear changing it: "+1 rank to Mage spells", a unique's power (item-affixes.js / item-powers.js spellPatch)
+  if (row.gearRanks) out.lines.push(`Rank ${fmt(row.rank || r)} with your gear (+${fmt(row.gearRanks)} from worn items).`);
+  if (row.patchedBy?.length) out.lines.push(`Changed by your ${row.patchedBy.join(' and ')}.`);
   if (r < row.maxRank) {
     const nextRow = spellRow(rules, spellId, { rank: r + 1, mods: modsForSpell(rules, char, spellId) });
-    nextRow.cls = row.cls; nextRow.classPower = row.classPower;
-    out.next = { title: `Rank ${r + 1}`, lines: spellLines(rules, char, sheet, nextRow).lines, rows: spellRows(nextRow, sheet), needs: null };
+    nextRow.cls = row.cls; nextRow.classPower = row.classPower; nextRow.levelPower = row.levelPower; nextRow.synergy = row.synergy;
+    out.next = { title: `Rank ${r + 1}`, lines: spellLines(rules, char, sheet, nextRow).lines, rows: spellRows(nextRow, sheet, rules), needs: null };
   }
   return out;
 }
@@ -293,19 +328,31 @@ const SUBTYPE_NAME = { sword2h: 'Greatsword', axe2h: 'Greataxe', polearm: 'Polea
 const cap = s => String(s || '').replace(/^\w/, c => c.toUpperCase());
 
 /** Sum an item's affixes by stat so a base and an affix of the same stat read as one line (game-standards §5b). */
-function summedAffixLines(item) {
+const ownSum = (item, stat) => (item.affixes || []).reduce((t, a) => t + (a.own && a.stat === stat ? a.value : 0), 0);
+const ownRange = (item, stat) => (item.affixes || []).reduce((t, a) => (a.own && a.stat === stat ? [t[0] + a.lo, t[1] + a.hi] : t), [0, 0]);
+
+function summedAffixLines(rules, item) {
   const by = new Map();
   for (const a of item.affixes || []) {
+    if (a.own && a.stat === 'enhancedDamage' && item.dmg && item.weaponCategory !== 'magic') continue;   // in the enhanced line above
     if (a.stat === 'proficiency' || a.id === 'legendary_effect' || a.stat === 'castElement' || farholdShieldBlock(a)) continue;   // a shield's built-in block: its Block rows say it   // the element: casterLines says it with Oathwild's numbers
-    const k = a.stat;
+    if (isRetired(rules, a)) continue;          // a Farhold stat Oathwild cannot honour (data/affixes.json retired): no false line
+    const k = a.own && a.stat === 'classSkills' ? `${a.stat}:${a.cls}` : a.stat;
     const cur = by.get(k);
-    if (cur) cur.value += a.value; else by.set(k, { ...a });
+    if (cur) { cur.value += a.value; if (cur.lo != null) { cur.lo += a.lo; cur.hi += a.hi; } } else by.set(k, { ...a });
   }
-  return [...by.values()].map(affixLine).filter(Boolean);
+  return [...by.values()].map(a => (a.own ? ownLine(rules, a) : affixLine(a))).filter(Boolean);
 }
 const AFFIX_ATTR = { str: 'Strength', dex: 'Dexterity', int: 'Intelligence', con: 'Constitution', wis: 'Wisdom', cha: 'Charisma' };
 /** One affix (with its value) as the item card's line: "+2 Strength", "+6% attack speed". */
-const affixLine = a => (AFFIX_ATTR[a.stat] ? `${fmtSign(Math.round(a.value))} ${AFFIX_ATTR[a.stat]}` : cap(describeAffix(a) || '').replace(/\bintellect\b/gi, 'Intelligence'));
+const affixLine = a => {
+  if (AFFIX_ATTR[a.stat]) return `${fmtSign(Math.round(a.value))} ${AFFIX_ATTR[a.stat]}`;
+  // Farhold's spell power is a share (0.06 = +6%); its own sentence printed "+0.1 spell power"
+  if (a.stat === 'spellPower') return `${fmtSign(Math.round((a.value > 1 ? a.value / 100 : a.value) * 100))}% spell power`;
+  // rounded numbers on cards (lessons: no "+20.6 maximum health"): whole numbers from 3 up, one place below
+  const v = Math.abs(a.value) >= 3 ? Math.round(a.value) : Math.abs(a.value) >= 1 ? Math.round(a.value * 10) / 10 : a.value;
+  return cap(describeAffix({ ...a, value: v }) || '').replace(/\bintellect\b/gi, 'Intelligence');
+};
 
 /**
  * What one of your learned enchantments would add to `item` (Trade skills window): the card's own line for a middle
@@ -345,7 +392,11 @@ export function describeItem(rules, char, item, { slot = null } = {}) {
     const k = rules.data.attributes.base.magicWeaponShare;
     out.rows.push({ label: 'Spell power', value: `+${fmtRange(Math.round(item.dmg[0] * k), Math.round(item.dmg[1] * k))}` });
     out.how.push(`Spell power: ${fmtPctOf(k * 100, 0)} of its ${fmtRange(item.dmg[0], item.dmg[1])}.`);
-  } else if (item.dmg) out.rows.push({ label: 'Damage', value: fmtRange(item.dmg[0], item.dmg[1]) });
+  } else if (item.dmg) {
+    // the weapon's dice with its own enhanced damage and added physical damage in (they go on the dice, D2-style)
+    const ed = ownSum(item, 'enhancedDamage'), add = ownRange(item, 'addPhys');
+    out.rows.push({ label: 'Damage', value: fmtRange(Math.round(item.dmg[0] * (1 + ed / 100) + add[0]), Math.round(item.dmg[1] * (1 + ed / 100) + add[1])) });
+  }
   if (item.castElement) out.rows.push({ label: 'Element', value: ELEMENT_NAME[item.castElement] ? term('el:' + item.castElement, ELEMENT_NAME[item.castElement]) : cap(item.castElement) });
   if (item.armor) {
     const extra = (item.affixes || []).filter(a => a.stat === 'armor').reduce((s, a) => s + a.value, 0);
@@ -363,7 +414,10 @@ export function describeItem(rules, char, item, { slot = null } = {}) {
   if (du != null) out.rows.push({ label: term('durability', 'Durability'), value: isBroken(rules, item) ? 'Broken' : `${fmt(du)} / ${fmt(rules.data.inventory.durability.max)}` });
   if (item.ilvl) out.rows.push({ label: term('ilvl', 'Item level'), value: item.power ? `${fmt(item.ilvl)} (${item.power.tier})` : fmt(item.ilvl) });
   // rarity's enhanced damage / armour (js/rules/gear-power.js — D2's "+% enhanced damage"), its own line on top
-  if (item.power?.enhanced) out.lines.push(`${fmtSign(Math.round(item.power.enhanced * 100))}% ${term('enhanced', `enhanced ${item.dmg ? (item.weaponCategory === 'magic' ? 'spell power' : 'damage') : 'armour'}`)}`);
+  // …and a rolled "+x% enhanced damage" joins it in ONE line (both multiply the same dice)
+  const edRoll = item.dmg && item.weaponCategory !== 'magic' ? ownSum(item, 'enhancedDamage') : 0;
+  const enh = (1 + (item.power?.enhanced || 0)) * (1 + edRoll / 100) - 1;
+  if (enh > 0.005) out.lines.push(`${fmtSign(Math.round(enh * 100))}% ${term('enhanced', `enhanced ${item.dmg ? (item.weaponCategory === 'magic' ? 'spell power' : 'damage') : 'armour'}`)}`);
   if (need) {
     // every requirement on one short line, red while you lack it (owner 2026-11-25: gear by attributes and training,
     // hardly level; report #176: "requires [plate armor]" — no item name, the training's own card says where to get it)
@@ -372,7 +426,12 @@ export function describeItem(rules, char, item, { slot = null } = {}) {
     if (need.attr) { const n = attrHave(need.attr, have), ok = n >= need.attr.value; out.reqs.push({ text: `Requires ${fmt(need.attr.value)} ${need.attr.stats.map(k => term('attr:' + k, rules.data.attributes.names[k] || k)).join(' or ')}${ok ? '' : ` (you have ${fmt(n)})`}`, ok }); }
     if (need.level > 1) { const ok = (char.level || 1) >= need.level; out.reqs.push({ text: `Requires level ${fmt(need.level)}${ok ? '' : ` (you are ${fmt(char.level || 1)})`}`, ok }); }
   }
-  out.lines.push(...summedAffixLines(item).filter(l => !/^\+?[\d.]+ armou?r$/i.test(l)));
+  // what the weapon KIND does by itself (data/affixes.json weaponKinds: dagger fast + crit, mace stuns, axe bleeds…)
+  const trait = weaponTrait(rules, item);
+  if (trait?.text) out.lines.push(`${trait.text}.`);
+  out.lines.push(...summedAffixLines(rules, item).filter(l => !/^\+?[\d.]+ armou?r$/i.test(l)));
+  // a unique's power; a set piece's set and its bonuses (✓ = switched on now)
+  out.lines.push(...uniqueLines(rules, char, item, (k, v) => modLine(rules, k, v)));
   for (const a of item.affixes || []) if (a.stat === 'proficiency') out.lines.push(`Grants ${term('prof:' + a.grants, rules.data.proficiency.names[a.grants])} training while worn.`);
   if (ck && ck !== 'pole') casterLines(rules, char, item, ck, out);
   // the requirement lines above say training / attribute / level; anything else (a two-hander in the off hand) here
@@ -389,6 +448,12 @@ export function describeItem(rules, char, item, { slot = null } = {}) {
       ['Spell power', 'spellInt', true], ['Healing power', 'heal', true], ['Move speed', 'moveSpeed', false],
     ];
     const val = (s, key, isRange) => key === 'spellInt' ? avgOf(s.spell.int) : isRange ? (s[key] ? avgOf(s[key]) : null) : s[key];
+    // first: what it does to your damage per second (D7: "the change in damage per second, not only stat lines") —
+    // a short fight against a still monster of your level, run by the world sim itself (js/rules/dps.js)
+    if (item.type === 'weapon' || (item.affixes || []).some(a => a.own || a.stat === 'critChance' || a.stat === 'critDamage' || a.stat === 'initiative') || item.uniqueId) {
+      const a = weaponDps(rules, char), b = weaponDps(rules, trial);
+      if (a != null && b != null && Math.round(b - a) !== 0) out.compare.push({ label: 'Weapon damage per second', now: fmt(Math.round(a)), then: fmt(Math.round(b)), diff: `${fmtSign(Math.round(b - a))} (${fmtSign(Math.round((b / Math.max(1, a) - 1) * 100))}%)`, better: b > a, lead: true });
+    }
     for (const [label, key, isRange] of rows) {
       const a = val(now, key, isRange), b = val(then, key, isRange);
       if (a == null || b == null || Math.round((b - a) * 10) === 0) continue;     // no "5.1 → 5.1 (+0)" rows
@@ -525,7 +590,14 @@ export function describeNode(rules, char, cls, nodeId) {
     out.next = null;
   } else {
     out = blank({ title: nodeName(rules, node), kind: `${def.name} ${kindText.toLowerCase()}`, icon: `node_${cls}_${nodeId}` });
-    if (node.kind === 'passive') {
+    const max = nodeMaxRank(rules, node);
+    if (node.kind === 'passive' && max > 1) {
+      // D8 ranked passive: what it gives now, a rank, and the next rank (the card's "Rank 2 / 5" corner)
+      const times = r => Object.fromEntries(Object.entries(node.mods || {}).map(([k, v]) => [k, v * r]));
+      if (have) out.lines.push(`Now: ${modLines(rules, times(have)).join(', ')}.`);
+      out.lines.push(`${have ? 'Each rank' : 'A rank'}: ${modLines(rules, node.mods || {}).join(', ')} (up to ${modLines(rules, times(max)).join(', ')} at rank ${fmt(max)}).`);
+      if (have < max) out.next = { title: `Rank ${fmt(have + 1)}`, lines: modLines(rules, times(have + 1)), needs: have >= rankCapAt(rules, cls, node, char.classLevels?.[cls] || 0) ? `${def.name} level ${fmt(rankLevel(node, have + 1))}` : null };
+    } else if (node.kind === 'passive') {
       out.lines.push(...modLines(rules, node.mods || {}));
     } else if (node.kind === 'prof') {
       // what the training still asks for (its attribute) and where else it comes from live on the linked word's card
@@ -535,14 +607,24 @@ export function describeNode(rules, char, cls, nodeId) {
       out.lines.push(`Changes ${nodeName(rules, target)}: ${changeLines(rules, node).join(', ')}.`);
     }
   }
-  out.rows.unshift({ label: 'Opens at', value: `${def.name} level ${fmt(node.level)}` });
-  out.rows.splice(1, 0, { label: 'Cost', value: node.free ? 'Free with the level' : `${fmt(node.cost || 1)} ${def.name} point${(node.cost || 1) > 1 ? 's' : ''}` });
+  const max = nodeMaxRank(rules, node);
+  if (node.kind === 'prof') {
+    // D8: a training is free — it simply unlocks at its level
+    out.rows.unshift({ label: 'Unlocks at', value: `${def.name} level ${fmt(node.level)}` });
+    out.rows.splice(1, 0, { label: 'Points', value: 'Free — no point needed' });
+  } else {
+    out.rows.unshift({ label: 'Opens at', value: `${def.name} level ${fmt(node.level)}` });
+    out.rows.splice(1, 0, { label: 'Points', value: node.free ? 'Free with the level' : `${fmt(node.cost || 1)} ${def.name} point${(node.cost || 1) > 1 ? 's' : ''}${max > 1 ? ' a rank' : ''}` });
+    if (max > 1) out.rows.splice(2, 0, { label: 'Ranks', value: `${fmt(have)} of ${fmt(max)} (one more each ${def.name} level)` });
+  }
   const needs = nodeNeeds(node).map(id => nodeName(rules, nodeOf(rules, cls, id)));
   if (needs.length) out.rows.push({ label: 'Needs', value: needs.join(', ') });
   if (node.choice) out.rows.push({ label: 'Choice', value: 'Only one of these can be taken' });
-  out.rank = null;
-  out.needs = why ? [why] : [];
-  out.ok = !why;
+  out.rank = max > 1 ? { now: have, max } : null;
+  // a ranked passive can still be raised once owned: its refusal is the next rank's
+  const whyNext = max > 1 && have > 0 && have < max ? nodeRefusal(rules, char, cls, nodeId) : why;
+  out.needs = whyNext ? [whyNext] : [];
+  out.ok = !whyNext;
   return out;
 }
 

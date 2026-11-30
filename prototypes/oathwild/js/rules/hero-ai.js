@@ -13,13 +13,16 @@
 import { createCharacter, levelUp, addXp, xpToReach } from './levels.js';
 import { suggestSpend, classDef, castRow, spellSources } from './classes.js';
 import { suggestedSpread } from './attributes.js';
-import { castRefusal } from './combat.js';
+import { castRefusal, potionRefusal, runSpeedOf } from './combat.js';
+import { canSpend, dodgeCost } from './stamina.js';
+import { castMoveShare, castSeconds, channelSeconds } from './casting.js';
 import { makeRng } from './farhold.js';
 import { canWear, profSources } from './proficiency.js';
 import { takeTalent, talentPointsLeft } from './talents.js';
 import { attrTotals } from './sheet.js';
 import { gainSkill } from './skills-use.js';
 import { planReach } from './casters.js';
+import { inTelegraph, escapeDir } from './telegraphs.js';
 
 /** Talents the bot takes, in order, when it can (the first one it can take each time). */
 export const BOT_TALENTS = ['weapon_focus', 'arcane_focus', 'toughness', 'deep_reserves', 'iron_lungs', 'weapon_specialist', 'battle_caster', 'second_wind', 'pack_master', 'fleet_foot'];
@@ -116,13 +119,35 @@ export function botInput(world, u, { basic = false, dodge = false, dodgeSkill = 
   const move = d > want + 0.5 ? { x: dir[0], z: dir[2] } : (d < want - 3 && roomBehind ? { x: -dir[0], z: -dir[2] } : null);
   const input = { aim: { origin: [u.x, 1.5, u.z], dir }, move, attack: d < (reach != null ? reach + 0.5 : ranged ? 30 : 3.5) };
   input.target = t;
-  if (dodge && !u.dash && !u.rush && u.stamina >= world.rules.data.combat.stamina.dodge) {
+  // D9: a player drinks the healing draught when low (health does not come back in a fight); a champion carries none
+  if (u.potion && u.hp < u.maxHp * 0.4 && !potionRefusal(world, u)) input.potion = true;
+  if (dodge && !u.dash && !u.rush && mayRoll(world, u)) {
     // a wind-up aimed at me that lands within the next 0.2 s: roll sideways and a little back
     // dodgeSkill: the share of tells this player reacts to (a hash of the tell, so the world's dice are untouched)
     const sees = m => dodgeSkill >= 1 || ((Math.imul(Math.round(m.windup.started * 20) + 7, 2654435761) ^ m.id.length * 977) >>> 0) % 1000 < dodgeSkill * 1000;
     // only a SPECIAL blow shows a mark (owner report #137); a plain blow is too quick to react to, so the bot never rolls from it
-    const w = foes.find(m => m.windup && m.windup.special !== false && m.windup.target === u.id && m.windup.until - world.t < 0.2 && dist(m, u) < (m.ranged || m.windup.ranged ? 99 : (m.windup.reach || m.reach || 2.2) + 1.5) && sees(m));
+    // a monster's special (D5) carries its mark (windup.tg): roll only when I stand in it, the quickest way out (into a ring)
+    const w = foes.find(m => m.windup && m.windup.special !== false && m.windup.until - world.t < 0.2 && sees(m) && (m.windup.tg ? inTelegraph(m.windup.tg, u.x, u.z, 0.5) : m.windup.target === u.id && dist(m, u) < (m.ranged || m.windup.ranged ? 99 : (m.windup.reach || m.reach || 2.2) + 1.5)));
+    if (w?.windup.tg) { input.move = escapeDir(w.windup.tg, u.x, u.z); input.dodge = true; return input; }
     if (w) { const ax = (u.x - w.x) / (dist(u, w) || 1), az = (u.z - w.z) / (dist(u, w) || 1); input.move = { x: az * 0.8 + ax * 0.6, z: -ax * 0.8 + az * 0.6 }; input.dodge = true; return input; }
+  }
+  // a monster's pool (a void zone) under my feet: walk out of it (a player does, without a roll)
+  let escaping = false;
+  if (dodge) {
+    const z = world.zones.find(z => z.place?.hostile && world.units.get(z.owner)?.side !== u.side && Math.hypot(u.x - z.x, u.z - z.z) < z.radius + 0.5);
+    if (z) { const d = Math.hypot(u.x - z.x, u.z - z.z) || 1; input.move = { x: (u.x - z.x) / d, z: (u.z - z.z) / d }; escaping = true; }
+  }
+  // D3/D4: a spell winding up or a channel running — stand still and let it go off (a player does), unless Walking
+  // Cast lets me keep walking, or I must get out of a pool; no other spell, no weapon meanwhile
+  const walks = castMoveShare(world.rules.data.combat.casting, u.sheet) > 0;
+  // a long wind-up (or a channel) is started only when no blade will reach me before it goes off (a heal is cast
+  // anyway: being pushed back beats dying) — a player backs off first, then casts
+  const long = row => !!row && !(row.heal || row.healPower) && (castSeconds(row, u.sheet) > LONG_CAST || !!row.channel);
+  const reachedIn = secs => foes.some(m => m.kind === 'monster' && !m.ranged && dist(m, u) - (m.reach || 2.2) < runSpeedOf(world, m) * secs * 0.6 + 0.5);
+  if (u.casting || u.channel) {
+    if (!escaping && !walks) input.move = null;
+    input.attack = false;
+    return input;
   }
   if (basic) return input;
   // spells: heal when hurt, otherwise the first damaging one in range that is ready
@@ -138,11 +163,18 @@ export function botInput(world, u, { basic = false, dodge = false, dodgeSkill = 
     if ((row.heal || row.healPower || row.target === 'ally') && !row.mult) { if (u.hp < u.maxHp * 0.6) { input.cast = { spell: id, at: [u.x, 0, u.z], held: true }; break; } continue; }
     const reach = row.range || row.reach || row.radius || 6;
     if (row.mult && d > reach + 1) continue;
+    if (!walks && long(row) && reachedIn(castSeconds(row, u.sheet) + channelSeconds(row) * 0.5)) continue;   // D3: no long wind-up or channel with a foe at arm's length
     input.cast = { spell: id, at: [t.x, 0, t.z], held: true };
     break;
   }
   return input;
 }
+
+/** D9: may this body roll now (js/rules/stamina.js: a third of the bar, never while winded)? */
+const mayRoll = (world, u) => (u.sta ? canSpend(u.sta, dodgeCost(world.rules.data.combat.stamina, u.maxStamina)) : u.stamina >= world.rules.data.combat.stamina.dodge);
+
+/** D3: a bot starts a wind-up longer than this (or a channel) only with no blade at arm's length. */
+const LONG_CAST = 0.8;
 
 /** A dice roll from a number (a champion's reaction to one threat is decided once, without touching the world's dice). */
 const chance = (n, p) => ((Math.imul((n | 0) + 0x9e37, 2654435761) >>> 0) % 1000) < p * 1000;
@@ -160,12 +192,14 @@ export function championInput(world, u, mem, { tell = 0.7, specialCooldown = 5, 
   const events = [];
   if (u.downed || !u.alive) { mem.tell = null; u.windup = null; return { input: {}, events }; }
   const C = world.rules.data.combat;
+  if (u.windup && !mem.tell && (world.t >= u.windup.until - 1e-9 || !(u.casting || u.channel) && world.t > (mem.castAt ?? -1) + 0.1)) u.windup = null;   // its cast went off (or was stopped)
   // a tell running: stand, face the mark, cast when it is over
   if (mem.tell) {
     const T = mem.tell;
     const input = { aim: { origin: [u.x, 1.5, u.z], dir: T.dir } };
     if (world.t >= T.until - 1e-9) {
-      mem.tell = null; u.windup = null;
+      mem.tell = null;
+      if (!T.cast) u.windup = null;                       // D3: a spell with a cast time keeps its mark while it winds up
       if (castRefusal(world, u, T.spell)) events.push({ at: round2(world.t), t: 'windupEnd', who: u.id, cancelled: true });
       else input.cast = { spell: T.spell, at: T.at, held: true };
       mem.cooldownTell = world.t + 0.8;
@@ -173,7 +207,7 @@ export function championInput(world, u, mem, { tell = 0.7, specialCooldown = 5, 
     return { input, events };
   }
   // its own rolls: a hero's bolt about to hit, a hero's zone under its feet
-  if (!u.dash && !u.rush && u.stamina >= C.stamina.dodge && !(u.dodgeWait > 0)) {
+  if (!u.dash && !u.rush && mayRoll(world, u) && !(u.dodgeWait > 0)) {
     let away = null, key = 0;
     for (const p of world.projectiles) {
       const o = world.units.get(p.owner); if (!o || o.side === u.side) continue;
@@ -208,10 +242,13 @@ export function championInput(world, u, mem, { tell = 0.7, specialCooldown = 5, 
       const placed = row.target === 'ground' || row.shape === 'leap';
       const reach = round2(placed ? (row.radius || 4) : (row.reach || row.range || row.radius || 6));
       const ranged = !placed && (row.shape === 'bolt' || row.shape === 'line' || row.target === 'line' || (row.range || 0) > 12);
-      mem.tell = { spell: row.id, at, dir, until: world.t + tell };
-      u.windup = { target: t.id, until: world.t + tell, started: world.t, special: true, reach, ranged };
+      // D3: a spell with a cast time spends part of the tell winding up (the mark covers both; the blow lands as it fills)
+      const cs = castSeconds(row, u.sheet), part = cs > 0 ? Math.max(0.25, tell - cs) : tell, total = part + cs;
+      mem.tell = { spell: row.id, at, dir, until: world.t + part, cast: cs > 0 };
+      mem.castAt = world.t + part;
+      u.windup = { target: t.id, until: world.t + total, started: world.t, special: true, reach, ranged };
       u.facing = Math.atan2(dir[0], dir[2]);
-      events.push({ at: round2(world.t), t: 'windup', who: u.id, to: t.id, seconds: tell, ranged, special: true, reach, arc: round2((row.arc || 1.9)), facing: round2(u.facing), ...(placed ? { ring: { at: [round2(at[0]), round2(at[2])], radius: reach } } : {}), spell: row.id });
+      events.push({ at: round2(world.t), t: 'windup', who: u.id, to: t.id, seconds: round2(total), ranged, special: true, reach, arc: round2((row.arc || 1.9)), facing: round2(u.facing), ...(placed ? { ring: { at: [round2(at[0]), round2(at[2])], radius: reach } } : {}), spell: row.id });
       return { input: { aim: input.aim }, events };
     }
   }

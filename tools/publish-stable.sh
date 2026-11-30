@@ -35,7 +35,8 @@ done
 
 SHA="$(git rev-parse --verify "$REF^{commit}")"
 SUBJECT="$(git log -1 --format=%s "$SHA")"
-STABLE_DIR="$HOME/claude/playground-stable"
+STABLE_DIR="${STABLE_DIR:-$(cd .. && pwd)/playground-stable}"   # sibling worktree (~/claude/ on the VM, D:\playground\ on Windows)
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WIN=1 ;; *) WIN=0 ;; esac   # Windows: Git Bash (Git for Windows)
 
 if [ ! -d "$STABLE_DIR" ]; then
   echo "No stable worktree at $STABLE_DIR. Make one with:"
@@ -47,38 +48,69 @@ fi
 # --- now you do not know which of the two to believe.
 if [ "$FORCE" -eq 0 ]; then
   echo "Checking $SHA before publishing it…"
-  # syntax-check every module in the tree at that ref, which is what actually catches a half-written
-  # import — a unit test suite will not, because node --test does not load the browser modules
-  TMP="$(mktemp -d)"
-  trap 'rm -rf "$TMP"' EXIT
-  git archive "$SHA" | tar -x -C "$TMP"
-  BAD=0
-  while IFS= read -r f; do
-    node --check "$f" >/dev/null 2>&1 || { echo "  syntax error: ${f#$TMP/}"; BAD=1; }
-  done < <(find "$TMP" -name '*.js' -not -path '*/node_modules/*' -not -path '*/vendor/*')
-  [ "$BAD" -eq 0 ] || { echo "Refusing to publish: that commit does not parse."; exit 1; }
+  T0=$SECONDS
+  OLD="$(git -C "$STABLE_DIR" rev-parse HEAD 2>/dev/null || echo "")"   # what stable serves now; only changes since it are checked
 
-  # Run the unit tests on THAT commit, not on the working tree: agents keep half-finished edits in
-  # the working tree, and testing those made this gate refuse good commits (and could pass bad ones).
-  ln -s "$PWD/node_modules" "$TMP/node_modules"
-  # the full log is kept (test-results/publish-stable-unit.log) and the failing tests are named, so a refusal says what
-  # broke instead of sending you off to rerun a 7-minute suite
+  # Check THAT commit, not the working tree: agents keep half-finished edits in the working tree, and testing those made
+  # this gate refuse good commits (and could pass bad ones). The check copy is a worktree KEPT between publishes, so a
+  # publish only writes the files that changed — unpacking the whole 1.2 GB tree to a temp folder every time was slow
+  # (owner 2026-11-30: publishing must be fast).
+  CHECK="${CHECK_DIR:-$(cd .. && pwd)/playground-check}"
+  if [ ! -e "$CHECK/.git" ]; then
+    echo "  (first run: making the reusable check copy $CHECK — one time only)"
+    git worktree add -q --detach "$CHECK" "$SHA"
+  fi
+  git -C "$CHECK" checkout -q -f --detach "$SHA"
+  git -C "$CHECK" clean -q -fd -e node_modules
+  if [ "$WIN" = 1 ] && [ -f "$CHECK/prototypes/tinyrts" ]; then
+    # git writes the tinyrts symlink as a text file on Windows: make it a junction to the sibling repo, as on the VM
+    rm -f "$CHECK/prototypes/tinyrts"
+    MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w "$CHECK/prototypes/tinyrts")" "$(cygpath -w "$(cd .. && pwd)/tinyrts")" >/dev/null
+    git -C "$CHECK" update-index --skip-worktree prototypes/tinyrts
+  fi
+  if [ ! -e "$CHECK/node_modules" ]; then
+    if [ "$WIN" = 1 ]; then   # Git Bash `ln -s` copies the folder; a junction is the Windows link (no admin needed)
+      MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w "$CHECK/node_modules")" "$(cygpath -w "$PWD/node_modules")" >/dev/null
+    else ln -s "$PWD/node_modules" "$CHECK/node_modules"; fi
+  fi
+
+  # Syntax-check the JavaScript that changed since stable (the rest parsed when it was published), which is what
+  # catches a half-written import — node --test does not load the browser modules. One process for every file
+  # (tools/check-syntax.mjs); `node --check` per file took ~4 minutes on Windows. No stable yet = check everything.
+  if [ -n "$OLD" ]; then
+    mkdir -p "$PWD/test-results"
+    git diff --name-only --diff-filter=AMR "$OLD" "$SHA" -- '*.js' > "$PWD/test-results/.changed-js"
+    [ -s "$PWD/test-results/.changed-js" ] && { node --experimental-vm-modules --no-warnings tools/check-syntax.mjs "$CHECK" - < "$PWD/test-results/.changed-js" \
+      || { echo "Refusing to publish: that commit does not parse."; exit 1; }; } || echo "  no JavaScript changed"
+  else
+    node --experimental-vm-modules --no-warnings tools/check-syntax.mjs "$CHECK" || { echo "Refusing to publish: that commit does not parse."; exit 1; }
+  fi
+  echo "  syntax: $((SECONDS - T0)) s"
+
+  # Unit tests: only the test folders that changed since stable (tools/unit-scope.mjs), never the abandoned games in
+  # tools/test-skip.json (owner 2026-11-30: "Stop testing old games!"). `npm run test:unit` still runs everything by hand.
+  # The full log is kept (test-results/publish-stable-unit.log) and the failing tests are named, so a refusal says what broke.
+  mapfile -t GLOBS < <(node "$CHECK/tools/unit-scope.mjs" "$OLD" "$SHA")
   LOG="$PWD/test-results/publish-stable-unit.log"; mkdir -p "$(dirname "$LOG")"
-  if ! ( cd "$TMP" && npm run test:unit --silent >"$LOG" 2>&1 ) \
+  T1=$SECONDS
+  if (( ${#GLOBS[@]} == 0 )); then
+    echo "  no tested folder changed — unit tests skipped"
+  elif ! { echo "  unit tests for: ${GLOBS[*]}"; ( cd "$CHECK" && node --test "${GLOBS[@]}" >"$LOG" 2>&1 ); } \
      && ! { echo "  Some tests failed — if they are only speed tests, rerunning them alone (busy machine, not a bug)…";
-            node tools/retry-timing.mjs "$LOG" "$TMP"; }; then
-    echo "Refusing to publish: npm run test:unit fails at $SHA:"
+            node tools/retry-timing.mjs "$LOG" "$CHECK"; }; then
+    echo "Refusing to publish: unit tests fail at $SHA:"
     grep -E '^ *not ok ' "$LOG" | sed 's/^ */    /' | head -20
     echo "  full log: $LOG"
     echo "  Use --force only if those failures are older than this change (check the commit before it)."
     exit 1
   fi
-  echo "  …it parses and the tests pass."
+  echo "  …it parses and the tests pass (tests: $((SECONDS - T1)) s)."
 
   # Every game that changed since the last stable passes tools/prepublish-check.sh (a game that has not had its QA
   # pass yet gets it the first time it is published again — owner 2026-11-11, see tools/qa-passed.json): game-lint, every module
   # connected, every screen walked on a desktop and a phone (owner 2026-11-11: "so the rules are enforced even
-  # when I forget them"). WALK=0 skips only the screen walk.
+  # when I forget them"). The screen walk is OFF by default since 2026-11-30 (speed over a
+  # stray UI bug): WALK=1 / WALK=all turns it on.
   OLD="$(git -C "$STABLE_DIR" rev-parse HEAD 2>/dev/null || echo "")"
   # Only games whose PLAYABLE files changed: README, docs/ and tests/ edits (the "QA pass pending" notes, a test
   # moved to a new import) don't make a game go through its pass. SKIP_QA="game game" lets named games through for a
@@ -102,7 +134,7 @@ fi
 git -C "$STABLE_DIR" reset -q --hard
 git -C "$STABLE_DIR" checkout -q -B stable "$SHA"
 
-IP="$(hostname -I | awk '{print $1}')"
+if [ "$WIN" = 1 ]; then IP="localhost"; else IP="$(hostname -I | awk '{print $1}')"; fi
 echo
 echo "STABLE is now $SHA"
 echo "  $SUBJECT"

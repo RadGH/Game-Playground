@@ -101,7 +101,10 @@ function step2(app, c, w) {
     const why = have < mx && !from ? nodeRefusal(rules, now, sel.cls, n.id) : null;
     const future = n.level > lvl;
     const row = `<button type="button" class="lu-node ${added ? 'is-added' : ''} ${from ? 'is-elsewhere' : ''} ${future ? 'is-future' : why && !added ? 'is-locked' : ''} ${look === n.id ? 'is-sel' : ''}" data-node="${esc(n.id)}" aria-expanded="${look === n.id}">
-      ${nodeIcon(n, sel.cls, 34)}<span class="lu-node-text"><b>${esc(nodeName(rules, n))}</b><small>${added ? 'Learning now' : have >= mx ? 'Learned' : from ? `Known from ${esc(from.replace(/^the /, ''))}` : future ? `Opens at ${esc(d.name)} level ${fmt(n.level)}` : why ? 'Not yet' : 'Open'}</small>
+      ${nodeIcon(n, sel.cls, 34)}<span class="lu-node-text"><b>${esc(nodeName(rules, n))}${mx > 1 ? ` <span class="lu-ranks${have ? ' has' : ''}">${fmt(have)}/${fmt(mx)}</span>` : ''}</b><small>${
+        /* D8: trainings are free and unlock by themselves; ranked passives say their rank */
+        n.kind === 'prof' ? (have || from ? (from ? `Known from ${esc(from.replace(/^the /, ''))}` : 'Free training') : `Unlocks at level ${fmt(n.level)}`)
+        : added ? (mx > 1 ? `Rank ${fmt(have)} after this level` : 'Learning now') : have >= mx ? (mx > 1 ? 'Highest rank' : 'Learned') : from ? `Known from ${esc(from.replace(/^the /, ''))}` : future ? `Opens at ${esc(d.name)} level ${fmt(n.level)}` : why ? 'Not yet' : mx > 1 ? `Rank ${fmt(have + 1)} open` : 'Open'}</small>
       ${why && have < mx && !added && !future && look !== n.id ? `<small class="lu-why">${esc(why)}</small>` : ''}</span>${glyph(look === n.id ? 'up' : 'down', 18)}</button>`;
     if (look !== n.id) return row;
     const cost = n.free && !have ? 0 : n.cost || 1;
@@ -109,7 +112,8 @@ function step2(app, c, w) {
     const spend = have >= mx ? '<span class="ow-good">Highest rank</span>'
       : from ? `<span class="ow-good">You already have this from ${esc(from)} — no point needed</span>`
       : why ? `<p class="lu-why">${esc(why)}</p>`   // said once, here in the action row (#148): the card's own needs line is left out
-      : `<button type="button" class="ow-btn ow-primary" data-act="spend" data-node="${esc(n.id)}">${glyph('plus', 18)}${cost === 1 ? 'Spend a point' : cost === 0 ? 'Learn (free)' : `Spend ${fmt(cost)} points`}</button>`;
+      : n.kind === 'prof' ? `<span class="ow-dim">Free — it unlocks by itself at ${esc(d.name)} level ${fmt(n.level)}</span>`
+      : `<button type="button" class="ow-btn ow-primary" data-act="spend" data-node="${esc(n.id)}">${glyph('plus', 18)}${cost === 1 ? (mx > 1 ? `Spend a point (rank ${fmt(have + 1)})` : 'Spend a point') : cost === 0 ? 'Learn (free)' : `Spend ${fmt(cost)} points`}</button>`;
     const undo = added ? `<button type="button" class="ow-btn ow-ghost" data-act="unspend" data-node="${esc(n.id)}">${glyph('minus', 18)}Take a point back</button>` : '';
     return `${row}<div class="lu-detail ow-card">${tipCard(cardOnce(model, why))}<div class="lu-detail-acts">${undo}${spend}</div></div>`;
   };

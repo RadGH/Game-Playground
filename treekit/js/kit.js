@@ -58,7 +58,7 @@ export function preloadTrees(quality = 'medium', wind = null) {
 function meshesOf(t, mats, { height, shadows, tint }) {
   const group = new THREE.Group();
   const k = height ? height / t.height : 1;
-  for (const [geo, mat, depth, leafy] of [[t.bark, mats.bark, mats.barkDepth, false], [t.foliage, mats.leaf, mats.leafDepth, true], [t.tufts, mats.tuft.color, mats.tuft.depth, true]]) {
+  for (const [geo, mat, depth, leafy] of [[t.bark, mats.barkFor(t.barkPicture), mats.barkDepth, false], [t.foliage, mats.leaf, mats.leafDepth, true], [t.tufts, mats.tuft.color, mats.tuft.depth, true]]) {
     if (!geo) continue;
     // a tint goes on the leaves as a one-copy instanced mesh (the same shader as a forest's, so no extra program)
     const m = leafy && tint ? new THREE.InstancedMesh(geo, mat, 1) : new THREE.Mesh(geo, mat);

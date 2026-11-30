@@ -1,6 +1,6 @@
 // Duelist — flashing blade, specialty (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // A quick flurry in front of you, a lunge that runs through a line and knocks them flat, a dance of cuts all round.
-import { spell, rank, prof, mastery, passive, mod, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, mod, capstone, ranks } from './_dsl.mjs';
 
 export default {
   mpScale: 0.5,   // a melee hybrid has little mana: its abilities cost half (lead pass 2026-11-26)
@@ -36,14 +36,15 @@ export default {
   },
   nodes: [
     // level 1
+    ranked('quick_blade', 'Quick Blade', 1, { hastePct: 4 }), ranked('light_guard', 'Light Guard', 1, { dodge: 3 }),   // D8 ranked passives (one point a rank)
     spell('flurry', 1, { free: true }),
     spell('lunge', 1), prof('sword', 1), prof('dagger', 1),
     // level 2
-    spell('blade_dance', 2), mastery('sword', 2), mastery('dagger', 2), passive('footwork', 'Footwork', 2, { dodge: 15, movePct: 25 }),
+    spell('blade_dance', 2), mastery('sword', 2), mastery('dagger', 2), ranked('footwork', 'Footwork', 2, { dodge: 3, movePct: 6 }),
     // level 3
-    spell('disarming_strike', 3), rank('flurry', 2, 3), rank('lunge', 2, 3), passive('precision', 'Precision', 3, { critChance: 6 }),
+    spell('disarming_strike', 3), rank('flurry', 2, 3), rank('lunge', 2, 3), ranked('precision', 'Precision', 3, { critChance: 4 }),
     // level 4
-    rank('blade_dance', 2, 4), rank('disarming_strike', 2, 4), passive('showstopper', 'Showstopper', 4, { critDamage: 50 }),
+    rank('blade_dance', 2, 4), rank('disarming_strike', 2, 4), ranked('showstopper', 'Showstopper', 4, { critDamage: 12 }),
     mod('long_lunge', 'Long Lunge', 'lunge', 4, { add: { range: 4, dash: { range: 13 } } }),
     // level 5: pick a capstone
     capstone(spell('grand_flourish', 5)), capstone(spell('deadly_lunge', 5)), rank('flurry', 3, 5),

@@ -1,14 +1,16 @@
 // Class trees: one tab per class the hero has taken, plus "All classes" (every class, what it needs, its tree to read).
-// A tree is one row per class level, top to bottom (owner 2026-11-26: no paths, every node one rank, several choices a
-// level): spells (their medallion), spell ranks II / III ("after Cleave"), passives, training, modifiers ("after" the
-// spell they change), "choose one" capstones. Choosing a node opens its card right under its row with Learn — or why
-// not, written on it.
+// A tree is one row per class level, top to bottom (owner 2026-11-26: no paths, several choices a level): spells (their
+// medallion), spell ranks II / III ("after Cleave"), passives, training, modifiers ("after" the spell they change),
+// "choose one" capstones. Choosing a node opens its card right under its row with Learn — or why not, written on it.
+// D8 (owner 2026-11-29, "passive points, like Diablo 2's skill tree"): ranked passives show their ranks (2/5, pips) and
+// take a point a rank; trainings are free and say "Unlocks at level N"; a spell's card lists its synergies; the one-time
+// respec message sits on top until "Got it" (server act 'notice-seen').
 //
 //   app.openWindow('classes', { cls }) → .win-classes  (.cls-node[data-node], [data-act="buy"])
 import { openWin, esc } from './kit.js';
 import { tipAttrs, tipCard } from './tip.js';
 import { glyph, spellIcon, passiveIcon } from './icons.js';
-import { classDef, classIds, maxClassLevel, nodeKey, nodeNeeds, nodeRefusal, nodeName, pointsLeft, classRefusal, trainedElsewhere, classOutlook } from '../../rules/classes.js';
+import { classDef, classIds, maxClassLevel, nodeKey, nodeNeeds, nodeRefusal, nodeName, pointsLeft, classRefusal, trainedElsewhere, classOutlook, nodeMaxRank } from '../../rules/classes.js';
 import { describeNode, describeClass, describeRequires } from '../../rules/describe.js';
 import { attrTotals } from '../../rules/sheet.js';
 import { fmt } from '../../../../../shared/format.js';
@@ -78,10 +80,32 @@ export function open(app, opts = {}) {
 function render(app, body, tab, w) {
   const c = app.me?.char;
   if (!c) return '<p class="ow-empty">Your character is still on the way.</p>';
-  if (tab === 'all' && !w.data.view) return browse(app, c, w.data.can || null);
+  if (tab === 'all' && !w.data.view) return respecNoticeHtml(app, c) + browse(app, c, w.data.can || null);
   const cls = tab === 'all' ? w.data.view : tab;
-  return treeHtml(app, c, cls, { sel: w.data.sel?.cls === cls ? w.data.sel.id : null, readOnly: tab === 'all' });
+  return respecNoticeHtml(app, c) + treeHtml(app, c, cls, { sel: w.data.sel?.cls === cls ? w.data.sel.id : null, readOnly: tab === 'all' });
 }
+
+/**
+ * D8: the one-time respec message (classes.js cleanNodes sets char.respecNotice for a hero saved on the older trees).
+ * Shown on top of the Classes and Talents windows until "Got it"; `.ow-respec-note [data-act="notice-seen"]`.
+ */
+export function respecNoticeHtml(app, c) {
+  const n = c?.respecNotice;
+  if (!n) return '';
+  const pts = Object.keys(c.classLevels || {}).reduce((s, k) => s + pointsLeft(app.rules, c, k), 0);
+  return `<section class="ow-respec-note ow-card" role="status">
+    <span class="ow-respec-ico">${glyph('star', 26)}</span>
+    <div><h3>Your class points are back</h3>
+    <p>The class trees were rebuilt: weapon and armour trainings are now free and unlock by themselves at their level, passives take a point a rank (up to 5), and each spell grows with its synergies. Every point you had spent is back, so you can choose again: you have <b>${fmt(pts)}</b> to spend across your classes, for free.</p></div>
+    <button type="button" class="ow-btn ow-primary" data-act="notice-seen">${glyph('check', 18)}Got it</button></section>`;
+}
+/** Wire the message's button (the Classes and Talents windows). */
+export function wireRespecNotice(app, root) {
+  root.querySelector('[data-act="notice-seen"]')?.addEventListener('click', () => { app.act('notice-seen', { key: 'respec' }); if (app.me?.char) delete app.me.char.respecNotice; app.sfx('ui.click'); root.querySelector('.ow-respec-note')?.remove(); });
+}
+
+/** Rank pips under a ranked passive: one filled per rank owned. */
+const pips = (have, max) => `<span class="cls-pips" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i < have ? 'on' : ''}"></i>`).join('')}</span>`;
 
 function browse(app, c, can = null) {
   const rules = app.rules, flags = app.me.flags || [], attrs = attrTotals(rules, c), P = rules.data.proficiency;
@@ -115,28 +139,42 @@ export function treeHtml(app, c, cls, { sel = null, readOnly = false, preview = 
   const lvl = c.classLevels?.[cls] || 0, max = maxClassLevel(rules, cls);
   const left = lvl ? pointsLeft(rules, c, cls) : 0;
   const tile = n => {
-    const have = c.nodes?.[nodeKey(cls, n.id)] || 0;
+    const have = c.nodes?.[nodeKey(cls, n.id)] || 0, max = nodeMaxRank(rules, n);
     // a training already known from another class shows as owned, can't be bought (#154)
     const from = have ? null : trainedElsewhere(rules, c, cls, n);
-    const why = lvl && !have && !from ? nodeRefusal(rules, c, cls, n.id) : null;
-    const state = have ? 'is-have' : from ? 'is-have is-elsewhere' : !lvl || why ? 'is-locked' : 'is-open';
+    const why = lvl && have < max && !from ? nodeRefusal(rules, c, cls, n.id) : null;
+    // a ranked passive with ranks still to buy stays lit (is-open) even once you own some
+    const more = have > 0 && have < max && lvl && !why;
+    const state = more ? 'is-have is-part is-open' : have ? 'is-have' : from ? 'is-have is-elsewhere' : !lvl || why ? 'is-locked' : 'is-open';
+    const label = n.kind === 'prof' ? (have || from ? '<span class="cls-free">Free</span>' : `<span class="cls-unlock">Unlocks at level ${fmt(n.level)}</span>`)
+      : n.free ? '<span class="cls-free">Free</span>' : '';
     // what it builds on: a rank's earlier rank, a modifier's spell, a mastery's training (owner 2026-11-26: "multiple
     // ranks appear in higher level as separate icons to unlock that require the predecessor")
     const after = nodeNeeds(n).map(id => nodeName(rules, d.nodes.find(x => x.id === id))).filter(Boolean);
-    return `<button type="button" class="cls-node ${state}${sel === n.id ? ' is-sel' : ''}${n.choice ? ' is-choice' : ''}${n.rank > 1 ? ' is-rank' : ''}" data-node="${esc(n.id)}" ${tipAttrs('node', { cls, id: n.id })}>
-      ${nodeIcon(n, cls, 40)}${n.rank > 1 ? `<span class="cls-rank">${n.rank === 2 ? 'II' : 'III'}</span>` : ''}<span class="cls-node-name">${esc(nodeName(rules, n))}</span>
-      ${after.length ? `<span class="cls-on">${glyph('next', 12)}after ${esc(after.join(', '))}</span>` : ''}${n.free ? '<span class="cls-free">Free</span>' : ''}${n.choice ? '<span class="cls-choice">Choose one</span>' : ''}${have || from ? `<span class="cls-got">${glyph('check', 14)}</span>` : ''}${from ? `<span class="cls-from">From ${esc(from.replace(/^the /, ''))}</span>` : ''}</button>`;
+    return `<button type="button" class="cls-node ${state}${sel === n.id ? ' is-sel' : ''}${n.choice ? ' is-choice' : ''}${n.rank > 1 ? ' is-rank' : ''}${max > 1 ? ' is-ranked' : ''}${n.kind === 'prof' ? ' is-prof' : ''}" data-node="${esc(n.id)}" ${tipAttrs('node', { cls, id: n.id })}>
+      ${nodeIcon(n, cls, 40)}${n.rank > 1 ? `<span class="cls-rank">${n.rank === 2 ? 'II' : 'III'}</span>` : ''}${max > 1 ? `<span class="cls-rank cls-ranks${have ? ' has' : ''}">${fmt(have)}/${fmt(max)}</span>` : ''}<span class="cls-node-name">${esc(nodeName(rules, n))}</span>
+      ${max > 1 ? pips(have, max) : ''}${after.length ? `<span class="cls-on">${glyph('next', 12)}after ${esc(after.join(', '))}</span>` : ''}${label}${n.choice ? '<span class="cls-choice">Choose one</span>' : ''}${(have && !more) || from ? `<span class="cls-got">${glyph('check', 14)}</span>` : ''}${from ? `<span class="cls-from">From ${esc(from.replace(/^the /, ''))}</span>` : ''}</button>`;
   };
   let detail = '';
   if (sel) {
     const n = d.nodes.find(x => x.id === sel);
     if (n) {
-      const have = c.nodes?.[nodeKey(cls, n.id)] || 0;
-      const why = have ? null : nodeRefusal(rules, c, cls, n.id);
+      const have = c.nodes?.[nodeKey(cls, n.id)] || 0, max = nodeMaxRank(rules, n);
+      const why = have >= max ? null : nodeRefusal(rules, c, cls, n.id);
       const from = have ? null : trainedElsewhere(rules, c, cls, n);
       const model = describeNode(rules, c, cls, n.id);
+      const cost = n.cost || 1;
+      const learn = max > 1 ? (have ? `Raise to rank ${fmt(have + 1)} (${fmt(cost)} point)` : `Learn rank 1 (${fmt(cost)} point)`) : `Learn (${fmt(cost)} point${cost === 1 ? '' : 's'})`;
+      const done = max > 1 ? `<span class="ow-good">Rank ${fmt(have)} of ${fmt(max)}${have >= max ? ' — the highest' : ''}</span>` : '<span class="ow-good">Learned</span>';
       // the requirement is said ONCE, in the action row under the card (live report #148: it was also the card's red line)
-      detail = `<div class="cls-detail ow-card">${tipCard(cardOnce(model, why))}<div class="cls-detail-acts">${preview ? (have ? '<span class="ow-good">You start with this</span>' : `<span class="ow-dim">Opens at ${esc(d.name)} level ${fmt(n.level)}</span>`) : have ? '<span class="ow-good">Learned</span>' : from ? `<span class="ow-good">You already have this from ${esc(from)} — no point needed</span>` : readOnly && !lvl ? '<span class="ow-dim">Take this class at a level up to learn it.</span>' : why ? `<p class="cls-why">${esc(why)}</p>` : `<button type="button" class="ow-btn ow-primary" data-act="buy" data-node="${esc(n.id)}" data-primary>${glyph('plus', 18)}Learn (${fmt(n.cost || 1)} point${(n.cost || 1) === 1 ? '' : 's'})</button>`}</div></div>`;
+      const acts = preview ? (have ? '<span class="ow-good">You start with this</span>' : `<span class="ow-dim">${n.kind === 'prof' ? 'Unlocks' : 'Opens'} at ${esc(d.name)} level ${fmt(n.level)}</span>`)
+        : have >= max ? done
+        : from ? `<span class="ow-good">You already have this from ${esc(from)} — no point needed</span>`
+        : readOnly && !lvl ? '<span class="ow-dim">Take this class at a level up to learn it.</span>'
+        : n.kind === 'prof' && !have ? `<span class="ow-dim">Free — it unlocks by itself at ${esc(d.name)} level ${fmt(n.level)}</span>`
+        : why ? `${have ? done : ''}<p class="cls-why">${esc(why)}</p>`
+        : `${have ? done : ''}<button type="button" class="ow-btn ow-primary" data-act="buy" data-node="${esc(n.id)}" data-primary>${glyph('plus', 18)}${learn}</button>`;
+      detail = `<div class="cls-detail ow-card">${tipCard(cardOnce(model, why))}<div class="cls-detail-acts">${acts}</div></div>`;
     }
   }
   // one row per class level, top to bottom (a phone scrolls down, never sideways); the picked node's card opens
@@ -162,6 +200,7 @@ function wire(app, el, w) {
   w.body.querySelector('[data-act="back"]')?.addEventListener('click', () => { w.data.view = null; w.data.sel = null; w.render(); });
   w.body.querySelectorAll('.cls-node').forEach(b => { b.onclick = () => { w.data.sel = w.data.sel?.id === b.dataset.node && w.data.sel?.cls === cls ? null : { cls, id: b.dataset.node }; w.render(); w.body.querySelector('.cls-detail')?.scrollIntoView({ block: 'nearest' }); }; });
   w.body.querySelector('[data-act="buy"]')?.addEventListener('click', e => { app.act('node', { cls, node: e.currentTarget.dataset.node }); app.sfx('ui.click'); });
+  wireRespecNotice(app, w.body);
 }
 
 export { describeClass };

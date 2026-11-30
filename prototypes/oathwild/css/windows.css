@@ -246,3 +246,26 @@
 .lu-node.is-future { opacity: .72; }
 .lu-node.is-future small { color: var(--ink-dim); }
 
+
+/* ---- D8 (2026-11-29): ranked passives, free trainings, the one-time respec message ---- */
+.cls-ranks { top: 4px; right: 6px; padding: 0 5px; border-radius: 8px; background: rgba(0, 0, 0, .45); color: var(--ink-dim); font-size: 11px; letter-spacing: 0; }
+.cls-ranks.has { color: var(--gold); background: rgba(232, 193, 112, .14); }
+.cls-pips { display: flex; gap: 3px; justify-content: center; margin-top: 1px; }
+.cls-pips i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--gold-deep); background: rgba(0, 0, 0, .35); }
+.cls-pips i.on { background: radial-gradient(circle at 40% 35%, #ffe3a0, #c8922f); border-color: #f0d08a; box-shadow: 0 0 5px rgba(240, 208, 138, .55); }
+.cls-node.is-part { background: linear-gradient(#1f2416, #1d1812); }
+.cls-node.is-prof .cls-node-name { color: #c8d8e8; }
+.cls-unlock { font-size: 12px; color: var(--ink-dim); font-weight: 700; line-height: 1.15; }
+.lu-ranks { margin-left: 4px; padding: 0 6px; border-radius: 8px; background: rgba(0, 0, 0, .4); color: var(--ink-dim); font-size: 12px; }
+.lu-ranks.has { color: var(--gold); }
+.ow-respec-note { display: grid; grid-template-columns: auto 1fr auto; gap: 12px 14px; align-items: center; margin: 0 0 12px; padding: 14px 16px; border: 1px solid var(--gold); background: linear-gradient(100deg, rgba(232, 193, 112, .16), rgba(232, 193, 112, .04) 60%), #1d1812; box-shadow: 0 0 18px rgba(232, 193, 112, .12); }
+.ow-respec-note h3 { margin: 0 0 4px; font-size: 18px; color: var(--gold); }
+.ow-respec-note p { margin: 0; line-height: 1.4; color: var(--ink); }
+.ow-respec-note p b { color: var(--gold); }
+.ow-respec-ico { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--gold-deep); background: radial-gradient(circle at 50% 35%, #4a3a22, #18130d); color: var(--gold); }
+@media (max-width: 560px) {
+  .ow-respec-note { grid-template-columns: auto 1fr; }
+  .ow-respec-note .ow-btn { grid-column: 1 / -1; min-height: 44px; }
+}
+/* the action row under a node's card: what you have, then the button (a ranked passive shows both) */
+.cls-detail-acts { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }

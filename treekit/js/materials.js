@@ -3,7 +3,9 @@
 // strands, palm and fern fronds), the painted fluffy tufts (js/tufts.js), and their shadow materials. With `wind` every
 // one of them bends in that wind (js/wind.js — uniforms only, no shader rebuild when the wind changes).
 //
-//   const mats = await treeMaterials({ cheap, wind })   → { bark, leaf, tuft: { color, depth }, barkDepth, leafDepth }
+//   const mats = await treeMaterials({ cheap, wind })   → { bark, barkFor, leaf, tuft: { color, depth }, barkDepth, leafDepth }
+//   mats.barkFor(t.barkPicture) → the ONE bark material for that picture (pine, oak, birch, dead; made on first use and
+//   shared by every tree wearing it — same shader program, so a new picture costs a texture, not a draw call or a compile)
 //   cheap = Lambert lighting (Low graphics); wind = a createWind() object, or null for still trees
 import * as THREE from 'three';
 import { loadFoliageAtlas, makeSurface } from '../../highdef-3d/js/kit/textures.js';
@@ -22,6 +24,9 @@ function twoSidedLeaf(material) {
   return material;
 }
 
+/** The bark pictures a species may wear (data/species.json bark.picture; highdef-3d's bark_<name> surfaces). */
+export const BARK_PICTURES = Object.freeze(['pine', 'oak', 'birch', 'dead']);
+
 const cache = new Map();
 export function treeMaterials({ cheap = false, wind = null } = {}) {
   const key = (cheap ? 'c' : 's') + (wind ? '|w' : '');
@@ -35,11 +40,17 @@ async function make(cheap, wind) {
   const atlas = await loadFoliageAtlas();
   const W = m => (wind ? applyTreeWind(m, wind) : m);
   const tuft = tuftMaterials(tuftAtlas(), { cheap, wind: m => W(m) });
-  const bark = makeSurface('bark_pine', { size: 256, seed: 3 });
-  bark.map.wrapS = bark.map.wrapT = THREE.RepeatWrapping;
-  const barkMat = W(cheap
-    ? new THREE.MeshLambertMaterial({ map: bark.map, vertexColors: true })
-    : new THREE.MeshStandardMaterial({ map: bark.map, vertexColors: true, roughness: 0.95 }));
+  const barks = {};
+  const barkFor = (pic = 'pine') => {
+    if (!BARK_PICTURES.includes(pic)) pic = 'pine';
+    if (barks[pic]) return barks[pic];
+    const bark = makeSurface('bark_' + pic, { size: 256, seed: 3 });
+    bark.map.wrapS = bark.map.wrapT = THREE.RepeatWrapping;
+    return (barks[pic] = W(cheap
+      ? new THREE.MeshLambertMaterial({ map: bark.map, vertexColors: true })
+      : new THREE.MeshStandardMaterial({ map: bark.map, vertexColors: true, roughness: 0.95 })));
+  };
+  const barkMat = barkFor('pine');
   const leafMat = W(twoSidedLeaf(cheap
     ? new THREE.MeshLambertMaterial({ map: atlas.texture, alphaTest: 0.35, side: THREE.DoubleSide, vertexColors: true, emissive: '#1c2a12', emissiveMap: atlas.texture, emissiveIntensity: 0.5 })
     : new THREE.MeshStandardMaterial({ map: atlas.texture, alphaTest: 0.3, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, emissive: '#1c2a12', emissiveMap: atlas.texture, emissiveIntensity: 0.55 })));
@@ -47,5 +58,5 @@ async function make(cheap, wind) {
   // are leaf-shaped (the picture's alpha), not whole cards
   const barkDepth = wind ? W(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })) : null;
   const leafDepth = W(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: atlas.texture, alphaTest: 0.35, side: THREE.DoubleSide }));
-  return { bark: barkMat, leaf: leafMat, tuft, barkDepth, leafDepth };
+  return { bark: barkMat, barkFor, barks, leaf: leafMat, tuft, barkDepth, leafDepth };
 }

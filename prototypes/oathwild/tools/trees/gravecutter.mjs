@@ -1,6 +1,6 @@
 // Gravecutter — assassin, specialty (owner 2026-11-26 rebuild). Rules: tools/trees/_dsl.mjs.
 // Poisoned slashes, a mark thrown on a group, a silent leap onto them, a poison bomb, and the cut that finishes it.
-import { spell, rank, prof, mastery, passive, capstone, ranks } from './_dsl.mjs';
+import { spell, rank, prof, mastery, passive, ranked, capstone, ranks } from './_dsl.mjs';
 
 export default {
   mpScale: 0.5,   // a melee hybrid has little mana: its abilities cost half (lead pass 2026-11-26)
@@ -41,15 +41,16 @@ export default {
   },
   nodes: [
     // level 1
+    ranked('venom_edge', 'Venom Edge', 1, { poisonPct: 6 }), ranked('silent_kill', 'Silent Kill', 1, { critChance: 4 }),   // D8 ranked passives (one point a rank)
     spell('venom_slash', 1, { free: true }),
     spell('death_mark', 1), prof('dagger', 1), prof('sword', 1),
     // level 2
     spell('finishing_cut', 2), spell('silent_leap', 2), mastery('dagger', 2), mastery('sword', 2),
     // level 3
-    spell('poison_bomb', 3), rank('venom_slash', 2, 3), rank('death_mark', 2, 3), passive('venom_lore', 'Venom Lore', 3, { poisonPct: 30 }),
+    spell('poison_bomb', 3), rank('venom_slash', 2, 3), rank('death_mark', 2, 3), ranked('venom_lore', 'Venom Lore', 3, { poisonPct: 7 }),
     // level 4
-    rank('finishing_cut', 2, 4), rank('silent_leap', 2, 4), rank('poison_bomb', 2, 4), passive('cold_killer', 'Cold Killer', 4, { critChance: 6 }),
-    passive('deep_wounds', 'Deep Wounds', 4, { critDamage: 60 }),
+    rank('finishing_cut', 2, 4), rank('silent_leap', 2, 4), rank('poison_bomb', 2, 4), ranked('cold_killer', 'Cold Killer', 4, { critChance: 4 }),
+    ranked('deep_wounds', 'Deep Wounds', 4, { critDamage: 15 }),
     // level 5: pick a capstone
     capstone(spell('death_sentence', 5)), capstone(spell('venom_storm', 5)), rank('venom_slash', 3, 5),
   ],

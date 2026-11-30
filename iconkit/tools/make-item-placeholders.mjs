@@ -8,12 +8,13 @@
 // on the kit's 100x100 canvas, centred. It also writes / merges data/items.json: one row per Oathwild item base
 // ({ id: 'item-<base>', base, name, slot, subtype, shape, placeholder }) plus the fallbacks by subtype and slot. Rows that
 // tools/import-layers.py has already given a painting (file, small, fit) keep them. Safe to run more than once.
+import { fileURLToPath } from 'node:url';
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { glyph } from '../../prototypes/oathwild/js/client/ui/icons.js';
 import { ITEM_ART } from '../../icons/js/game-icons.js';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT = join(ROOT, 'layers/placeholder');
 mkdirSync(OUT, { recursive: true });
 const svg = (body, defs = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">${defs ? `<defs>${defs}</defs>` : ''}${body}</svg>\n`;

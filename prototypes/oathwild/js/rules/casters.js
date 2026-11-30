@@ -203,7 +203,8 @@ export function attackPlan(rules, gear, sheet = null) {
   }
   p.mult = p.share * p.styleMult * p.school;
   p.rider = riderFor(rules, gear);
-  const haste = 1 + (sheet?.hastePct || 0) / 100;
+  // attack speed and cast speed both hurry a magic weapon's own attack (data/affixes.json castSpeed, D6)
+  const haste = 1 + ((sheet?.hastePct || 0) + (sheet?.castSpeedPct || 0)) / 100;
   p.attackEvery = Math.round(p.every * p.pace / haste * 100) / 100;
   return p;
 }
@@ -280,7 +281,7 @@ export function attackCard(rules, plan, powerRange, { sheet = null } = {}) {
   // the rows a card always carries
   if (plan.shape !== 'melee') rows.push({ label: 'Reach', value: plan.shape === 'nova' ? `${m(plan.radius)} round you` : m(plan.range) });
   else rows.push({ label: 'Reach', value: m(plan.range) });
-  rows.push({ label: 'Attacks', value: plan.shape === 'melee' ? plan.pattern.map(s => sec(s.every / (1 + (sheet?.hastePct || 0) / 100))).join(' / ') : `every ${sec(plan.attackEvery)}${plan.pace !== 1 ? ` (a tome is ${fmt(plan.pace)}x slower than a wand, and hits harder)` : ''}` });
+  rows.push({ label: 'Attacks', value: plan.shape === 'melee' ? plan.pattern.map(s => sec(s.every / (1 + ((sheet?.hastePct || 0) + (sheet?.castSpeedPct || 0)) / 100))).join(' / ') : `every ${sec(plan.attackEvery)}${plan.pace !== 1 ? ` (a tome is ${fmt(plan.pace)}x slower than a wand, and hits harder)` : ''}` });
   rows.push({ label: 'Mana', value: 'None' });
   // how it is worked out, with this hero's numbers
   const parts = [`Spell power (Intelligence) ${range2(powerRange)}`, `${pct(plan.share)} (magic weapon)`];

@@ -1,5 +1,5 @@
 {
- "_doc": "Oathwild classes = MASTERIES. BUILT by tools/build-trees.mjs from tools/trees/<class>.mjs (edit those, then run it) — the tree rules (owner 2026-11-26) are at the top of tools/trees/_dsl.mjs: no paths or subclasses, several choices at every class level, every node ONE rank (a spell's rank II / III is its own node that `needs` the rank before), one training node per weapon and armour kind, big passives only (no small percentages except critical chance), few defensive abilities and heals, every ability an area (nova, cone, line, ground circle, leap, charge) — no plain projectiles except wand basics, plain common names. Every character level-up picks a class (js/rules/levels.js); a class level gives its growth and `rules.pointsPerLevel` points to spend in that class. Node kinds: spell (rank 1, or `rank` 2/3 on a rank node), passive (`mods`, js/rules/sheet.js vocabulary), prof (`grants`: one training, js/rules/proficiency.js), mod (`on` = a spell node of this class; `change` = { mult, add, set }). `needs`: node ids owned first. `free`: comes with the class level. `choice`: nodes sharing it exclude each other (capstones). Spells learned from a class get +`classPowerPerLevel` per class level above 1 of that class. `tier`: base (open at creation), advanced (unlocked, 10 levels) or specialty (prestige: unlocked by requirements, 5 levels). `round: 2` = written but not offered yet.",
+ "_doc": "Oathwild classes = MASTERIES. BUILT by tools/build-trees.mjs from tools/trees/<class>.mjs (edit those, then run it) — the tree rules (owner 2026-11-26) are at the top of tools/trees/_dsl.mjs: no paths or subclasses, several choices at every class level, spells ONE rank a node (a spell's rank II / III is its own node that `needs` the rank before), one FREE training node per weapon and armour kind (it unlocks at its level, D8), RANKED passives (`maxRank` 2-5, `mods` per rank, rank r opens at class level `level + r - 1`, D8), synergies on spell nodes (`synergy: { nodeId: pct per point }`, D8), few defensive abilities and heals, every ability an area (nova, cone, line, ground circle, leap, charge) — no plain projectiles except wand basics, plain common names. Every character level-up picks a class (js/rules/levels.js); a class level gives its growth and `rules.pointsPerLevel` points to spend in that class. Node kinds: spell (rank 1, or `rank` 2/3 on a rank node), passive (`mods`, js/rules/sheet.js vocabulary), prof (`grants`: one training, js/rules/proficiency.js), mod (`on` = a spell node of this class; `change` = { mult, add, set }). `needs`: node ids owned first. `free`: comes with the class level. `choice`: nodes sharing it exclude each other (capstones). Spells learned from a class get +`classPowerPerLevel` per class level above 1 of that class. `tier`: base (open at creation), advanced (unlocked, 10 levels) or specialty (prestige: unlocked by requirements, 5 levels). `round: 2` = written but not offered yet.",
  "rules": {
   "pointsPerLevel": 2,
   "classPowerPerLevel": 0.02,
@@ -37,11 +37,45 @@
    "skills": {},
    "nodes": [
     {
+     "id": "hard_strikes",
+     "kind": "passive",
+     "name": "Hard Strikes",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "meleePct": 6
+     }
+    },
+    {
+     "id": "iron_body",
+     "kind": "passive",
+     "name": "Iron Body",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "maxHpPct": 6
+     }
+    },
+    {
+     "id": "shield_wall",
+     "kind": "passive",
+     "name": "Shield Wall",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "blockChance": 3
+     }
+    },
+    {
      "id": "cleave",
      "kind": "spell",
      "spell": "cleave",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "hard_strikes": 6,
+      "shield_bash": 8
+     }
     },
     {
      "id": "prof_sword",
@@ -76,7 +110,8 @@
      "grants": [
       "axe"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_mace",
@@ -84,7 +119,8 @@
      "grants": [
       "mace"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_twohand",
@@ -92,19 +128,38 @@
      "grants": [
       "twohand"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
+    },
+    {
+     "id": "battle_hardened",
+     "kind": "passive",
+     "name": "Battle Hardened",
+     "level": 2,
+     "maxRank": 5,
+     "mods": {
+      "armorPct": 8
+     }
     },
     {
      "id": "shield_bash",
      "kind": "spell",
      "spell": "shield_bash",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "hard_strikes": 6,
+      "charge": 8
+     }
     },
     {
      "id": "charge",
      "kind": "spell",
      "spell": "charge",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "hard_strikes": 6,
+      "shield_bash": 8
+     }
     },
     {
      "id": "prof_dualWield",
@@ -112,7 +167,8 @@
      "grants": [
       "dualWield"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "prof_spear",
@@ -120,21 +176,27 @@
      "grants": [
       "spear"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "whirlwind",
      "kind": "spell",
      "spell": "whirlwind",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "hard_strikes": 6,
+      "shield_bash": 8
+     }
     },
     {
      "id": "mastery_sword",
      "kind": "passive",
      "name": "Sword Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "swordPct": 25
+      "swordPct": 6
      },
      "needs": [
       "prof_sword"
@@ -145,8 +207,9 @@
      "kind": "passive",
      "name": "Axe Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "axePct": 25
+      "axePct": 6
      },
      "needs": [
       "prof_axe"
@@ -157,8 +220,9 @@
      "kind": "passive",
      "name": "Mace Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "macePct": 25
+      "macePct": 6
      },
      "needs": [
       "prof_mace"
@@ -169,8 +233,9 @@
      "kind": "passive",
      "name": "Two-Handed Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "twohandPct": 25
+      "twohandPct": 6
      },
      "needs": [
       "prof_twohand"
@@ -215,22 +280,28 @@
      "level": 4,
      "needs": [
       "prof_mail"
-     ]
+     ],
+     "free": true
     },
     {
      "id": "heavy_blows",
      "kind": "passive",
      "name": "Heavy Blows",
      "level": 4,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 50
+      "critDamage": 12
      }
     },
     {
      "id": "ground_slam",
      "kind": "spell",
      "spell": "ground_slam",
-     "level": 5
+     "level": 5,
+     "synergy": {
+      "hard_strikes": 6,
+      "leap_strike": 8
+     }
     },
     {
      "id": "war_cry",
@@ -267,7 +338,11 @@
      "id": "leap_strike",
      "kind": "spell",
      "spell": "leap_strike",
-     "level": 6
+     "level": 6,
+     "synergy": {
+      "brute": 6,
+      "ground_slam": 8
+     }
     },
     {
      "id": "ground_slam_2",
@@ -284,8 +359,9 @@
      "kind": "passive",
      "name": "Brute Strength",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "meleePct": 25
+      "meleePct": 6
      }
     },
     {
@@ -310,8 +386,9 @@
      "kind": "passive",
      "name": "Toughness",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "maxHpPct": 30
+      "maxHpPct": 7
      }
     },
     {
@@ -359,8 +436,9 @@
      "kind": "passive",
      "name": "Killer Instinct",
      "level": 7,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -401,8 +479,9 @@
      "kind": "passive",
      "name": "Relentless",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "cooldownPct": 25
+      "cooldownPct": 6
      }
     },
     {
@@ -430,8 +509,9 @@
      "kind": "passive",
      "name": "Weapon Master",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "physicalPct": 30
+      "physicalPct": 7
      }
     },
     {
@@ -454,7 +534,11 @@
      "kind": "spell",
      "spell": "earthquake",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "brute": 6,
+      "leap_strike": 8
+     }
     },
     {
      "id": "berserk",
@@ -499,11 +583,35 @@
    },
    "nodes": [
     {
+     "id": "steady_aim",
+     "kind": "passive",
+     "name": "Steady Aim",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "rangedPct": 6
+     }
+    },
+    {
+     "id": "quick_step",
+     "kind": "passive",
+     "name": "Quick Step",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "movePct": 4
+     }
+    },
+    {
      "id": "multi_shot",
      "kind": "spell",
      "spell": "multi_shot",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "steady_aim": 6,
+      "piercing_shot": 8
+     }
     },
     {
      "id": "prof_bow",
@@ -527,7 +635,11 @@
      "id": "piercing_shot",
      "kind": "spell",
      "spell": "piercing_shot",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "steady_aim": 6,
+      "multi_shot": 8
+     }
     },
     {
      "id": "prof_sword",
@@ -535,7 +647,8 @@
      "grants": [
       "sword"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_axe",
@@ -543,7 +656,8 @@
      "grants": [
       "axe"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_dagger",
@@ -551,7 +665,8 @@
      "grants": [
       "dagger"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_crossbow",
@@ -559,19 +674,37 @@
      "grants": [
       "crossbow"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
+    },
+    {
+     "id": "tough_hide",
+     "kind": "passive",
+     "name": "Tough Hide",
+     "level": 2,
+     "maxRank": 5,
+     "mods": {
+      "armorPct": 8
+     }
     },
     {
      "id": "explosive_arrow",
      "kind": "spell",
      "spell": "explosive_arrow",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "hunters_leap": 8
+     }
     },
     {
      "id": "hunters_leap",
      "kind": "spell",
      "spell": "hunters_leap",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "hunter_strength": 6,
+      "multi_shot": 8
+     }
     },
     {
      "id": "prof_dualWield",
@@ -579,7 +712,8 @@
      "grants": [
       "dualWield"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "prof_spear",
@@ -587,21 +721,27 @@
      "grants": [
       "spear"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "snare_trap",
      "kind": "spell",
      "spell": "snare_trap",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "hunter_strength": 6,
+      "hunters_leap": 8
+     }
     },
     {
      "id": "mastery_bow",
      "kind": "passive",
      "name": "Bow Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "bowPct": 25
+      "bowPct": 6
      },
      "needs": [
       "prof_bow"
@@ -612,8 +752,9 @@
      "kind": "passive",
      "name": "Crossbow Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "crossbowPct": 25
+      "crossbowPct": 6
      },
      "needs": [
       "prof_crossbow"
@@ -624,8 +765,9 @@
      "kind": "passive",
      "name": "Sword Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "swordPct": 25
+      "swordPct": 6
      },
      "needs": [
       "prof_sword"
@@ -636,8 +778,9 @@
      "kind": "passive",
      "name": "Sharp Eyes",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "critChance": 5
+      "critChance": 4
      }
     },
     {
@@ -664,7 +807,11 @@
      "id": "volley",
      "kind": "spell",
      "spell": "volley",
-     "level": 4
+     "level": 4,
+     "synergy": {
+      "steady_aim": 6,
+      "snare_trap": 8
+     }
     },
     {
      "id": "prof_mail",
@@ -675,7 +822,8 @@
      "level": 4,
      "needs": [
       "prof_leather"
-     ]
+     ],
+     "free": true
     },
     {
      "id": "explosive_arrow_2",
@@ -698,8 +846,9 @@
      "kind": "passive",
      "name": "Marksman",
      "level": 5,
+     "maxRank": 5,
      "mods": {
-      "rangedPct": 25
+      "rangedPct": 6
      }
     },
     {
@@ -739,8 +888,9 @@
      "kind": "passive",
      "name": "Swift Feet",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "movePct": 25
+      "movePct": 6
      }
     },
     {
@@ -795,8 +945,9 @@
      "kind": "passive",
      "name": "Deadly Aim",
      "level": 7,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 50
+      "critDamage": 12
      }
     },
     {
@@ -814,8 +965,9 @@
      "kind": "passive",
      "name": "Quick Hands",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "hastePct": 25
+      "hastePct": 6
      }
     },
     {
@@ -823,8 +975,9 @@
      "kind": "passive",
      "name": "Quick Draw",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "cooldownPct": 25
+      "cooldownPct": 6
      }
     },
     {
@@ -875,8 +1028,9 @@
      "kind": "passive",
      "name": "Dagger Mastery",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "daggerPct": 25
+      "daggerPct": 6
      },
      "needs": [
       "prof_dagger"
@@ -887,8 +1041,9 @@
      "kind": "passive",
      "name": "Killer Shots",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "physicalPct": 30
+      "physicalPct": 7
      }
     },
     {
@@ -896,14 +1051,21 @@
      "kind": "spell",
      "spell": "rain_of_arrows",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "marksman": 6,
+      "volley": 8
+     }
     },
     {
      "id": "siege_arrow",
      "kind": "spell",
      "spell": "siege_arrow",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "explosive_arrow": 8
+     }
     }
    ],
    "tier": "base",
@@ -943,11 +1105,35 @@
    },
    "nodes": [
     {
+     "id": "sharp_knives",
+     "kind": "passive",
+     "name": "Sharp Knives",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "meleePct": 6
+     }
+    },
+    {
+     "id": "nimble",
+     "kind": "passive",
+     "name": "Nimble",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "dodge": 3
+     }
+    },
+    {
      "id": "fan_of_knives",
      "kind": "spell",
      "spell": "fan_of_knives",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "sharp_knives": 6,
+      "eviscerate": 8
+     }
     },
     {
      "id": "prof_dagger",
@@ -971,7 +1157,11 @@
      "id": "eviscerate",
      "kind": "spell",
      "spell": "eviscerate",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "sharp_knives": 6,
+      "fan_of_knives": 8
+     }
     },
     {
      "id": "prof_sword",
@@ -979,7 +1169,8 @@
      "grants": [
       "sword"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_axe",
@@ -987,7 +1178,8 @@
      "grants": [
       "axe"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_crossbow",
@@ -995,27 +1187,37 @@
      "grants": [
       "crossbow"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "shadow_step",
      "kind": "spell",
      "spell": "shadow_step",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "sharp_knives": 6,
+      "fan_of_knives": 8
+     }
     },
     {
      "id": "poison_cloud",
      "kind": "spell",
      "spell": "poison_cloud",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "poisoner": 6,
+      "shadow_step": 8
+     }
     },
     {
      "id": "mastery_dagger",
      "kind": "passive",
      "name": "Dagger Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "daggerPct": 25
+      "daggerPct": 6
      },
      "needs": [
       "prof_dagger"
@@ -1027,21 +1229,27 @@
      "grants": [
       "mace"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "blade_rush",
      "kind": "spell",
      "spell": "blade_rush",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "sharp_knives": 6,
+      "shadow_step": 8
+     }
     },
     {
      "id": "mastery_sword",
      "kind": "passive",
      "name": "Sword Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "swordPct": 25
+      "swordPct": 6
      },
      "needs": [
       "prof_sword"
@@ -1052,8 +1260,9 @@
      "kind": "passive",
      "name": "Axe Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "axePct": 25
+      "axePct": 6
      },
      "needs": [
       "prof_axe"
@@ -1064,8 +1273,9 @@
      "kind": "passive",
      "name": "Poisoner",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "poisonPct": 30
+      "poisonPct": 7
      }
     },
     {
@@ -1073,8 +1283,9 @@
      "kind": "passive",
      "name": "Cold Blood",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -1101,16 +1312,21 @@
      "id": "smoke_bomb",
      "kind": "spell",
      "spell": "smoke_bomb",
-     "level": 4
+     "level": 4,
+     "synergy": {
+      "sharp_knives": 6,
+      "blade_rush": 8
+     }
     },
     {
      "id": "light_feet",
      "kind": "passive",
      "name": "Light Feet",
      "level": 4,
+     "maxRank": 5,
      "mods": {
-      "dodge": 15,
-      "movePct": 20
+      "dodge": 3,
+      "movePct": 5
      }
     },
     {
@@ -1138,8 +1354,9 @@
      "kind": "passive",
      "name": "Backstabber",
      "level": 5,
+     "maxRank": 5,
      "mods": {
-      "meleePct": 25
+      "meleePct": 6
      }
     },
     {
@@ -1184,8 +1401,9 @@
      "kind": "passive",
      "name": "Vital Spots",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 50
+      "critDamage": 12
      }
     },
     {
@@ -1241,8 +1459,9 @@
      "kind": "passive",
      "name": "Quick Blades",
      "level": 7,
+     "maxRank": 5,
      "mods": {
-      "hastePct": 25
+      "hastePct": 6
      }
     },
     {
@@ -1270,8 +1489,9 @@
      "kind": "passive",
      "name": "Quick Recovery",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "cooldownPct": 25
+      "cooldownPct": 6
      }
     },
     {
@@ -1301,8 +1521,9 @@
      "kind": "passive",
      "name": "Killer Edge",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "physicalPct": 30
+      "physicalPct": 7
      }
     },
     {
@@ -1326,14 +1547,22 @@
      "kind": "spell",
      "spell": "knife_storm",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "backstabber": 6,
+      "smoke_bomb": 8
+     }
     },
     {
      "id": "assassinate",
      "kind": "spell",
      "spell": "assassinate",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "backstabber": 6,
+      "smoke_bomb": 8
+     }
     }
    ],
    "tier": "base",
@@ -1373,11 +1602,35 @@
    },
    "nodes": [
     {
+     "id": "arcane_mind",
+     "kind": "passive",
+     "name": "Arcane Mind",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "spellPct": 6
+     }
+    },
+    {
+     "id": "mana_well",
+     "kind": "passive",
+     "name": "Mana Well",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "maxMpPct": 10
+     }
+    },
+    {
      "id": "fireball",
      "kind": "spell",
      "spell": "fireball",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "fire_study": 6,
+      "ice_spikes": 8
+     }
     },
     {
      "id": "prof_staff",
@@ -1392,7 +1645,11 @@
      "id": "ice_spikes",
      "kind": "spell",
      "spell": "ice_spikes",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "frost_study": 6,
+      "frost_nova": 8
+     }
     },
     {
      "id": "prof_wand",
@@ -1400,7 +1657,8 @@
      "grants": [
       "wand"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_dagger",
@@ -1408,19 +1666,38 @@
      "grants": [
       "dagger"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
+    },
+    {
+     "id": "spell_focus",
+     "kind": "passive",
+     "name": "Spell Focus",
+     "level": 2,
+     "maxRank": 5,
+     "mods": {
+      "critDamage": 12
+     }
     },
     {
      "id": "frost_nova",
      "kind": "spell",
      "spell": "frost_nova",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "frost_study": 6,
+      "ice_spikes": 8
+     }
     },
     {
      "id": "teleport",
      "kind": "spell",
      "spell": "teleport",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "arcane_study": 6,
+      "arcane_blast": 8
+     }
     },
     {
      "id": "prof_orb",
@@ -1428,7 +1705,8 @@
      "grants": [
       "orb"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "prof_tome",
@@ -1436,21 +1714,27 @@
      "grants": [
       "tome"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "arcane_blast",
      "kind": "spell",
      "spell": "arcane_blast",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "arcane_study": 6,
+      "teleport": 8
+     }
     },
     {
      "id": "fire_study",
      "kind": "passive",
      "name": "Fire Study",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "firePct": 25
+      "firePct": 6
      }
     },
     {
@@ -1458,8 +1742,9 @@
      "kind": "passive",
      "name": "Frost Study",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "icePct": 25
+      "icePct": 6
      }
     },
     {
@@ -1467,8 +1752,9 @@
      "kind": "passive",
      "name": "Arcane Study",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "arcanePct": 25
+      "arcanePct": 6
      }
     },
     {
@@ -1476,8 +1762,9 @@
      "kind": "passive",
      "name": "Wand Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "wandPct": 25
+      "wandPct": 6
      },
      "needs": [
       "prof_wand"
@@ -1488,12 +1775,22 @@
      "kind": "passive",
      "name": "Staff Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "staffPct": 25
+      "staffPct": 6
      },
      "needs": [
       "prof_staff"
      ]
+    },
+    {
+     "id": "walking_cast",
+     "kind": "passive",
+     "name": "Walking Cast",
+     "level": 3,
+     "mods": {
+      "castMovePct": 50
+     }
     },
     {
      "id": "fireball_2",
@@ -1519,23 +1816,32 @@
      "id": "blizzard",
      "kind": "spell",
      "spell": "blizzard",
-     "level": 4
+     "level": 4,
+     "synergy": {
+      "frost_study": 6,
+      "frost_nova": 8
+     }
     },
     {
      "id": "deep_mana",
      "kind": "passive",
      "name": "Deep Mana",
      "level": 4,
+     "maxRank": 5,
      "mods": {
-      "maxMpPct": 40,
-      "mpRegen": 2
+      "maxMpPct": 10,
+      "mpRegen": 0.5
      }
     },
     {
      "id": "lightning_strike",
      "kind": "spell",
      "spell": "lightning_strike",
-     "level": 5
+     "level": 5,
+     "synergy": {
+      "lightning_study": 6,
+      "blizzard": 8
+     }
     },
     {
      "id": "frost_nova_2",
@@ -1552,8 +1858,9 @@
      "kind": "passive",
      "name": "Lightning Study",
      "level": 5,
+     "maxRank": 5,
      "mods": {
-      "lightningPct": 25
+      "lightningPct": 6
      }
     },
     {
@@ -1596,8 +1903,9 @@
      "kind": "passive",
      "name": "Spell Power",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "spellPct": 25
+      "spellPct": 6
      }
     },
     {
@@ -1619,6 +1927,18 @@
        }
       }
      }
+    },
+    {
+     "id": "walking_cast_2",
+     "kind": "passive",
+     "name": "Walking Cast II",
+     "level": 6,
+     "mods": {
+      "castMovePct": 20
+     },
+     "needs": [
+      "walking_cast"
+     ]
     },
     {
      "id": "lightning_strike_2",
@@ -1655,8 +1975,9 @@
      "kind": "passive",
      "name": "Sharp Mind",
      "level": 7,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -1687,8 +2008,9 @@
      "kind": "passive",
      "name": "Quick Casting",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "cooldownPct": 25
+      "cooldownPct": 6
      }
     },
     {
@@ -1736,23 +2058,44 @@
      "kind": "passive",
      "name": "Overload",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 60
+      "critDamage": 15
      }
+    },
+    {
+     "id": "walking_cast_3",
+     "kind": "passive",
+     "name": "Walking Cast III",
+     "level": 9,
+     "mods": {
+      "castMovePct": 20
+     },
+     "needs": [
+      "walking_cast_2"
+     ]
     },
     {
      "id": "meteor",
      "kind": "spell",
      "spell": "meteor",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "fire_study": 6,
+      "fireball": 8
+     }
     },
     {
      "id": "deep_freeze",
      "kind": "spell",
      "spell": "deep_freeze",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "frost_study": 6,
+      "blizzard": 8
+     }
     }
    ],
    "tier": "base",
@@ -1790,11 +2133,35 @@
    },
    "nodes": [
     {
+     "id": "holy_light",
+     "kind": "passive",
+     "name": "Holy Light",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "holyPct": 6
+     }
+    },
+    {
+     "id": "gentle_hands",
+     "kind": "passive",
+     "name": "Gentle Hands",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "healPct": 8
+     }
+    },
+    {
      "id": "sunlance",
      "kind": "spell",
      "spell": "sunlance",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "holy_light": 6,
+      "heal": 8
+     }
     },
     {
      "id": "prof_mace",
@@ -1836,7 +2203,11 @@
      "id": "heal",
      "kind": "spell",
      "spell": "heal",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "gentle_hands": 6,
+      "sunlance": 8
+     }
     },
     {
      "id": "prof_staff",
@@ -1844,7 +2215,8 @@
      "grants": [
       "staff"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_scepter",
@@ -1852,13 +2224,18 @@
      "grants": [
       "scepter"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "smite",
      "kind": "spell",
      "spell": "smite",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "holy_light": 6,
+      "sunlance": 8
+     }
     },
     {
      "id": "revive",
@@ -1871,8 +2248,9 @@
      "kind": "passive",
      "name": "Mace Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "macePct": 25
+      "macePct": 6
      },
      "needs": [
       "prof_mace"
@@ -1884,21 +2262,27 @@
      "grants": [
       "twohand"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "holy_nova",
      "kind": "spell",
      "spell": "holy_nova",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "holy_power": 6,
+      "smite": 8
+     }
     },
     {
      "id": "holy_power",
      "kind": "passive",
      "name": "Holy Power",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "holyPct": 25
+      "holyPct": 6
      }
     },
     {
@@ -1906,8 +2290,9 @@
      "kind": "passive",
      "name": "Sceptre Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "scepterPct": 25
+      "scepterPct": 6
      },
      "needs": [
       "prof_scepter"
@@ -1918,8 +2303,9 @@
      "kind": "passive",
      "name": "Staff Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "staffPct": 25
+      "staffPct": 6
      },
      "needs": [
       "prof_staff"
@@ -1949,7 +2335,11 @@
      "id": "holy_ground",
      "kind": "spell",
      "spell": "holy_ground",
-     "level": 4
+     "level": 4,
+     "synergy": {
+      "holy_power": 6,
+      "holy_nova": 8
+     }
     },
     {
      "id": "prof_plate",
@@ -1960,13 +2350,27 @@
      "level": 4,
      "needs": [
       "prof_mail"
-     ]
+     ],
+     "free": true
+    },
+    {
+     "id": "walking_cast",
+     "kind": "passive",
+     "name": "Walking Cast",
+     "level": 4,
+     "mods": {
+      "castMovePct": 50
+     }
     },
     {
      "id": "divine_hammer",
      "kind": "spell",
      "spell": "divine_hammer",
-     "level": 5
+     "level": 5,
+     "synergy": {
+      "holy_power": 6,
+      "holy_ground": 8
+     }
     },
     {
      "id": "holy_nova_2",
@@ -1993,9 +2397,10 @@
      "kind": "passive",
      "name": "Zeal",
      "level": 5,
+     "maxRank": 5,
      "mods": {
-      "meleePct": 25,
-      "hastePct": 20
+      "meleePct": 6,
+      "hastePct": 5
      }
     },
     {
@@ -2030,8 +2435,9 @@
      "kind": "passive",
      "name": "Faith",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "spellPct": 25
+      "spellPct": 6
      }
     },
     {
@@ -2039,9 +2445,10 @@
      "kind": "passive",
      "name": "Devotion",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "maxMpPct": 40,
-      "mpRegen": 2
+      "maxMpPct": 10,
+      "mpRegen": 0.5
      }
     },
     {
@@ -2079,8 +2486,9 @@
      "kind": "passive",
      "name": "Righteous Strikes",
      "level": 7,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -2111,9 +2519,22 @@
      "kind": "passive",
      "name": "Quick Prayers",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "cooldownPct": 25
+      "cooldownPct": 6
      }
+    },
+    {
+     "id": "walking_cast_2",
+     "kind": "passive",
+     "name": "Walking Cast II",
+     "level": 8,
+     "mods": {
+      "castMovePct": 20
+     },
+     "needs": [
+      "walking_cast"
+     ]
     },
     {
      "id": "holy_ground_3",
@@ -2150,8 +2571,9 @@
      "kind": "passive",
      "name": "Light Unbound",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 60
+      "critDamage": 15
      }
     },
     {
@@ -2159,7 +2581,11 @@
      "kind": "spell",
      "spell": "judgement",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "holy_power": 6,
+      "divine_hammer": 8
+     }
     },
     {
      "id": "wrath",
@@ -2205,11 +2631,35 @@
    },
    "nodes": [
     {
+     "id": "wild_growth",
+     "kind": "passive",
+     "name": "Wild Growth",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "naturePct": 6
+     }
+    },
+    {
+     "id": "thick_fur",
+     "kind": "passive",
+     "name": "Thick Fur",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "maxHpPct": 6
+     }
+    },
+    {
      "id": "thorn_blast",
      "kind": "spell",
      "spell": "thorn_blast",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "wild_growth": 6,
+      "grasping_roots": 8
+     }
     },
     {
      "id": "prof_staff",
@@ -2253,7 +2703,8 @@
      "grants": [
       "dagger"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_mace",
@@ -2261,25 +2712,38 @@
      "grants": [
       "mace"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "grasping_roots",
      "kind": "spell",
      "spell": "grasping_roots",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "wild_growth": 6,
+      "thorn_blast": 8
+     }
     },
     {
      "id": "pounce",
      "kind": "spell",
      "spell": "pounce",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "feral_strength": 6,
+      "roar": 8
+     }
     },
     {
      "id": "roar",
      "kind": "spell",
      "spell": "roar",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "feral_strength": 6,
+      "pounce": 8
+     }
     },
     {
      "id": "prof_spear",
@@ -2287,27 +2751,37 @@
      "grants": [
       "spear"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "call_wolf",
      "kind": "spell",
      "spell": "call_wolf",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "alpha": 6,
+      "tornado": 8
+     }
     },
     {
      "id": "tornado",
      "kind": "spell",
      "spell": "tornado",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "wild_power": 6,
+      "call_wolf": 8
+     }
     },
     {
      "id": "mastery_staff",
      "kind": "passive",
      "name": "Staff Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "staffPct": 25
+      "staffPct": 6
      },
      "needs": [
       "prof_staff"
@@ -2318,8 +2792,9 @@
      "kind": "passive",
      "name": "Wild Power",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "naturePct": 25
+      "naturePct": 6
      }
     },
     {
@@ -2356,7 +2831,11 @@
      "id": "healing_bloom",
      "kind": "spell",
      "spell": "healing_bloom",
-     "level": 4
+     "level": 4,
+     "synergy": {
+      "wild_power": 6,
+      "call_wolf": 8
+     }
     },
     {
      "id": "grasping_roots_2",
@@ -2383,8 +2862,9 @@
      "kind": "passive",
      "name": "Thick Hide",
      "level": 5,
+     "maxRank": 5,
      "mods": {
-      "maxHpPct": 30
+      "maxHpPct": 7
      }
     },
     {
@@ -2406,10 +2886,23 @@
      }
     },
     {
+     "id": "walking_cast",
+     "kind": "passive",
+     "name": "Walking Cast",
+     "level": 5,
+     "mods": {
+      "castMovePct": 50
+     }
+    },
+    {
      "id": "call_bear",
      "kind": "spell",
      "spell": "call_bear",
-     "level": 6
+     "level": 6,
+     "synergy": {
+      "alpha": 6,
+      "healing_bloom": 8
+     }
     },
     {
      "id": "call_wolf_2",
@@ -2426,8 +2919,9 @@
      "kind": "passive",
      "name": "Feral Strength",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "meleePct": 25
+      "meleePct": 6
      }
     },
     {
@@ -2477,8 +2971,9 @@
      "kind": "passive",
      "name": "Predator",
      "level": 7,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -2506,8 +3001,9 @@
      "kind": "passive",
      "name": "Quick Change",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "cooldownPct": 25
+      "cooldownPct": 6
      }
     },
     {
@@ -2541,8 +3037,9 @@
      "kind": "passive",
      "name": "Alpha",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "petPct": 40
+      "petPct": 10
      }
     },
     {
@@ -2550,9 +3047,10 @@
      "kind": "passive",
      "name": "Nature's Wrath",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "naturePct": 30,
-      "critDamage": 40
+      "naturePct": 7,
+      "critDamage": 10
      }
     },
     {
@@ -2577,14 +3075,22 @@
      "kind": "spell",
      "spell": "stampede",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "feral_strength": 6,
+      "pounce": 8
+     }
     },
     {
      "id": "great_storm",
      "kind": "spell",
      "spell": "great_storm",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "natures_wrath": 6,
+      "call_bear": 8
+     }
     }
    ],
    "tier": "base",
@@ -2623,11 +3129,35 @@
    },
    "nodes": [
     {
+     "id": "stage_presence",
+     "kind": "passive",
+     "name": "Stage Presence",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "spellPct": 6
+     }
+    },
+    {
+     "id": "quick_rhythm",
+     "kind": "passive",
+     "name": "Quick Rhythm",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "hastePct": 4
+     }
+    },
+    {
      "id": "sound_blast",
      "kind": "spell",
      "spell": "sound_blast",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "strong_voice": 6,
+      "sour_note": 8
+     }
     },
     {
      "id": "prof_sword",
@@ -2651,13 +3181,21 @@
      "id": "sour_note",
      "kind": "spell",
      "spell": "sour_note",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "strong_voice": 6,
+      "sound_blast": 8
+     }
     },
     {
      "id": "healing_song",
      "kind": "spell",
      "spell": "healing_song",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "strong_voice": 6,
+      "sound_blast": 8
+     }
     },
     {
      "id": "prof_dagger",
@@ -2665,7 +3203,8 @@
      "grants": [
       "dagger"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_bow",
@@ -2673,27 +3212,37 @@
      "grants": [
       "bow"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "power_chord",
      "kind": "spell",
      "spell": "power_chord",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "strong_voice": 6,
+      "sound_blast": 8
+     }
     },
     {
      "id": "dancing_blade",
      "kind": "spell",
      "spell": "dancing_blade",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "duelling_song": 6,
+      "power_chord": 8
+     }
     },
     {
      "id": "mastery_sword",
      "kind": "passive",
      "name": "Sword Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "swordPct": 25
+      "swordPct": 6
      },
      "needs": [
       "prof_sword"
@@ -2705,7 +3254,8 @@
      "grants": [
       "axe"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "lullaby",
@@ -2724,8 +3274,9 @@
      "kind": "passive",
      "name": "Strong Voice",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "arcanePct": 25
+      "arcanePct": 6
      }
     },
     {
@@ -2733,8 +3284,9 @@
      "kind": "passive",
      "name": "Dagger Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "daggerPct": 25
+      "daggerPct": 6
      },
      "needs": [
       "prof_dagger"
@@ -2776,7 +3328,8 @@
      "grants": [
       "dualWield"
      ],
-     "level": 4
+     "level": 4,
+     "free": true
     },
     {
      "id": "dancing_blade_2",
@@ -2803,8 +3356,9 @@
      "kind": "passive",
      "name": "Showman",
      "level": 5,
+     "maxRank": 5,
      "mods": {
-      "critChance": 5
+      "critChance": 4
      }
     },
     {
@@ -2844,8 +3398,9 @@
      "kind": "passive",
      "name": "Fast Fingers",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "hastePct": 25
+      "hastePct": 6
      }
     },
     {
@@ -2896,8 +3451,9 @@
      "kind": "passive",
      "name": "Big Finish",
      "level": 7,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 50
+      "critDamage": 12
      }
     },
     {
@@ -2915,8 +3471,9 @@
      "kind": "passive",
      "name": "Quick Tempo",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "cooldownPct": 25
+      "cooldownPct": 6
      }
     },
     {
@@ -2924,8 +3481,9 @@
      "kind": "passive",
      "name": "Duelling Song",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "meleePct": 25
+      "meleePct": 6
      }
     },
     {
@@ -2970,8 +3528,9 @@
      "kind": "passive",
      "name": "Perfect Pitch",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "spellPct": 30
+      "spellPct": 7
      }
     },
     {
@@ -2979,14 +3538,22 @@
      "kind": "spell",
      "spell": "crescendo",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "strong_voice": 6,
+      "power_chord": 8
+     }
     },
     {
      "id": "grand_finale",
      "kind": "spell",
      "spell": "grand_finale",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "strong_voice": 6,
+      "power_chord": 8
+     }
     }
    ],
    "tier": "base",
@@ -3023,11 +3590,35 @@
    },
    "nodes": [
     {
+     "id": "spirit_voice",
+     "kind": "passive",
+     "name": "Spirit Voice",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "spellPct": 6
+     }
+    },
+    {
+     "id": "earth_skin",
+     "kind": "passive",
+     "name": "Earth Skin",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "armorPct": 8
+     }
+    },
+    {
      "id": "shock_strike",
      "kind": "spell",
      "spell": "shock_strike",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "storm_power": 6,
+      "thunderclap": 8
+     }
     },
     {
      "id": "prof_mace",
@@ -3060,7 +3651,11 @@
      "id": "thunderclap",
      "kind": "spell",
      "spell": "thunderclap",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "storm_power": 6,
+      "shock_strike": 8
+     }
     },
     {
      "id": "prof_mail",
@@ -3068,7 +3663,8 @@
      "grants": [
       "mail"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_axe",
@@ -3076,7 +3672,8 @@
      "grants": [
       "axe"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_staff",
@@ -3084,27 +3681,37 @@
      "grants": [
       "staff"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "lava_pool",
      "kind": "spell",
      "spell": "lava_pool",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "molten_power": 6,
+      "healing_totem": 8
+     }
     },
     {
      "id": "healing_totem",
      "kind": "spell",
      "spell": "healing_totem",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "spirit_voice": 6,
+      "call_spirit": 8
+     }
     },
     {
      "id": "mastery_mace",
      "kind": "passive",
      "name": "Mace Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "macePct": 25
+      "macePct": 6
      },
      "needs": [
       "prof_mace"
@@ -3116,27 +3723,37 @@
      "grants": [
       "twohand"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "rolling_thunder",
      "kind": "spell",
      "spell": "rolling_thunder",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "storm_power": 6,
+      "thunder_leap": 8
+     }
     },
     {
      "id": "call_spirit",
      "kind": "spell",
      "spell": "call_spirit",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "spirit_bond": 6,
+      "healing_totem": 8
+     }
     },
     {
      "id": "storm_power",
      "kind": "passive",
      "name": "Storm Power",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "lightningPct": 25
+      "lightningPct": 6
      }
     },
     {
@@ -3144,8 +3761,9 @@
      "kind": "passive",
      "name": "Molten Power",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "firePct": 25
+      "firePct": 6
      }
     },
     {
@@ -3153,8 +3771,9 @@
      "kind": "passive",
      "name": "Axe Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "axePct": 25
+      "axePct": 6
      },
      "needs": [
       "prof_axe"
@@ -3194,7 +3813,11 @@
      "id": "thunder_leap",
      "kind": "spell",
      "spell": "thunder_leap",
-     "level": 4
+     "level": 4,
+     "synergy": {
+      "storm_power": 6,
+      "rolling_thunder": 8
+     }
     },
     {
      "id": "rolling_thunder_2",
@@ -3217,8 +3840,9 @@
      "kind": "passive",
      "name": "Spirit Bond",
      "level": 5,
+     "maxRank": 5,
      "mods": {
-      "petPct": 40
+      "petPct": 10
      }
     },
     {
@@ -3232,6 +3856,15 @@
        "repeats": 2,
        "repeatEvery": 0.6
       }
+     }
+    },
+    {
+     "id": "walking_cast",
+     "kind": "passive",
+     "name": "Walking Cast",
+     "level": 5,
+     "mods": {
+      "castMovePct": 50
      }
     },
     {
@@ -3259,8 +3892,9 @@
      "kind": "passive",
      "name": "Elemental Force",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "spellPct": 25
+      "spellPct": 6
      }
     },
     {
@@ -3313,8 +3947,9 @@
      "kind": "passive",
      "name": "Charged",
      "level": 7,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -3342,8 +3977,9 @@
      "kind": "passive",
      "name": "Quick Spirits",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "cooldownPct": 25
+      "cooldownPct": 6
      }
     },
     {
@@ -3361,6 +3997,18 @@
      }
     },
     {
+     "id": "walking_cast_2",
+     "kind": "passive",
+     "name": "Walking Cast II",
+     "level": 8,
+     "mods": {
+      "castMovePct": 20
+     },
+     "needs": [
+      "walking_cast"
+     ]
+    },
+    {
      "id": "thunder_leap_3",
      "kind": "spell",
      "spell": "thunder_leap",
@@ -3375,8 +4023,9 @@
      "kind": "passive",
      "name": "Overcharge",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 50
+      "critDamage": 12
      }
     },
     {
@@ -3384,8 +4033,9 @@
      "kind": "passive",
      "name": "Staff Mastery",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "staffPct": 25
+      "staffPct": 6
      },
      "needs": [
       "prof_staff"
@@ -3396,8 +4046,9 @@
      "kind": "passive",
      "name": "Thick Skin",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "maxHpPct": 30
+      "maxHpPct": 7
      }
     },
     {
@@ -3405,14 +4056,22 @@
      "kind": "spell",
      "spell": "lightning_storm",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "storm_power": 6,
+      "thunder_leap": 8
+     }
     },
     {
      "id": "volcano",
      "kind": "spell",
      "spell": "volcano",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "molten_power": 6,
+      "lava_pool": 8
+     }
     }
    ],
    "tier": "base",
@@ -3462,11 +4121,35 @@
    },
    "nodes": [
     {
+     "id": "holy_oath",
+     "kind": "passive",
+     "name": "Holy Oath",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "holyPct": 6
+     }
+    },
+    {
+     "id": "iron_faith",
+     "kind": "passive",
+     "name": "Iron Faith",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "maxHpPct": 6
+     }
+    },
+    {
      "id": "holy_strike",
      "kind": "spell",
      "spell": "holy_strike",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "holy_oath": 6,
+      "holy_charge": 8
+     }
     },
     {
      "id": "prof_plate",
@@ -3481,13 +4164,21 @@
      "id": "holy_charge",
      "kind": "spell",
      "spell": "holy_charge",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "holy_oath": 6,
+      "holy_strike": 8
+     }
     },
     {
      "id": "healing_light",
      "kind": "spell",
      "spell": "healing_light",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "holy_oath": 6,
+      "holy_strike": 8
+     }
     },
     {
      "id": "prof_sword",
@@ -3495,7 +4186,8 @@
      "grants": [
       "sword"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_mace",
@@ -3503,7 +4195,17 @@
      "grants": [
       "mace"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
+    },
+    {
+     "id": "prof_scepter",
+     "kind": "prof",
+     "grants": [
+      "scepter"
+     ],
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_twohand",
@@ -3511,19 +4213,41 @@
      "grants": [
       "twohand"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
+    },
+    {
+     "id": "shield_wall",
+     "kind": "passive",
+     "name": "Shield Wall",
+     "level": 2,
+     "maxRank": 5,
+     "mods": {
+      "blockChance": 3
+     },
+     "needs": [
+      "prof_shield"
+     ]
     },
     {
      "id": "divine_storm",
      "kind": "spell",
      "spell": "divine_storm",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "holy_oath": 6,
+      "holy_fire": 8
+     }
     },
     {
      "id": "holy_fire",
      "kind": "spell",
      "spell": "holy_fire",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "holy_oath": 6,
+      "divine_storm": 8
+     }
     },
     {
      "id": "prof_shield",
@@ -3531,7 +4255,8 @@
      "grants": [
       "shield"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "prof_axe",
@@ -3539,21 +4264,27 @@
      "grants": [
       "axe"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "light_hammer",
      "kind": "spell",
      "spell": "light_hammer",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "holy_might": 6,
+      "divine_storm": 8
+     }
     },
     {
      "id": "mastery_sword",
      "kind": "passive",
      "name": "Sword Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "swordPct": 25
+      "swordPct": 6
      },
      "needs": [
       "prof_sword"
@@ -3564,11 +4295,25 @@
      "kind": "passive",
      "name": "Mace Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "macePct": 25
+      "macePct": 6
      },
      "needs": [
       "prof_mace"
+     ]
+    },
+    {
+     "id": "mastery_scepter",
+     "kind": "passive",
+     "name": "Sceptre Mastery",
+     "level": 3,
+     "maxRank": 5,
+     "mods": {
+      "scepterPct": 6
+     },
+     "needs": [
+      "prof_scepter"
      ]
     },
     {
@@ -3576,8 +4321,9 @@
      "kind": "passive",
      "name": "Two-Handed Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "twohandPct": 25
+      "twohandPct": 6
      },
      "needs": [
       "prof_twohand"
@@ -3588,8 +4334,9 @@
      "kind": "passive",
      "name": "Holy Might",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "holyPct": 25
+      "holyPct": 6
      }
     },
     {
@@ -3632,7 +4379,11 @@
      "id": "holy_leap",
      "kind": "spell",
      "spell": "holy_leap",
-     "level": 5
+     "level": 5,
+     "synergy": {
+      "holy_might": 6,
+      "light_hammer": 8
+     }
     },
     {
      "id": "holy_fire_2",
@@ -3659,8 +4410,9 @@
      "kind": "passive",
      "name": "Armour Expert",
      "level": 5,
+     "maxRank": 5,
      "mods": {
-      "armorPct": 30
+      "armorPct": 7
      }
     },
     {
@@ -3678,8 +4430,9 @@
      "kind": "passive",
      "name": "Crusader",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "meleePct": 25
+      "meleePct": 6
      }
     },
     {
@@ -3687,8 +4440,9 @@
      "kind": "passive",
      "name": "Axe Mastery",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "axePct": 25
+      "axePct": 6
      },
      "needs": [
       "prof_axe"
@@ -3743,8 +4497,9 @@
      "kind": "passive",
      "name": "Zealot",
      "level": 7,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -3772,8 +4527,9 @@
      "kind": "passive",
      "name": "Quick Justice",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "cooldownPct": 25
+      "cooldownPct": 6
      }
     },
     {
@@ -3818,8 +4574,9 @@
      "kind": "passive",
      "name": "Holy Wrath",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 50
+      "critDamage": 12
      }
     },
     {
@@ -3827,8 +4584,9 @@
      "kind": "passive",
      "name": "Stout Heart",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "maxHpPct": 30
+      "maxHpPct": 7
      }
     },
     {
@@ -3843,7 +4601,11 @@
      "kind": "spell",
      "spell": "heavens_hammer",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "holy_might": 6,
+      "holy_leap": 8
+     }
     }
    ],
    "tier": "advanced"
@@ -3885,17 +4647,45 @@
    },
    "nodes": [
     {
+     "id": "blade_focus",
+     "kind": "passive",
+     "name": "Blade Focus",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "meleePct": 6
+     }
+    },
+    {
+     "id": "arcane_guard",
+     "kind": "passive",
+     "name": "Arcane Guard",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "magicResist": 6
+     }
+    },
+    {
      "id": "arcane_slash",
      "kind": "spell",
      "spell": "arcane_slash",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "arcane_edge": 6,
+      "arcane_spin": 8
+     }
     },
     {
      "id": "fire_slash",
      "kind": "spell",
      "spell": "fire_slash",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "fire_edge": 6,
+      "arcane_slash": 8
+     }
     },
     {
      "id": "prof_sword",
@@ -3903,7 +4693,8 @@
      "grants": [
       "sword"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_wand",
@@ -3911,7 +4702,8 @@
      "grants": [
       "wand"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_mail",
@@ -3919,7 +4711,8 @@
      "grants": [
       "mail"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_twohand",
@@ -3927,19 +4720,38 @@
      "grants": [
       "twohand"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
+    },
+    {
+     "id": "spell_edge",
+     "kind": "passive",
+     "name": "Spell Edge",
+     "level": 2,
+     "maxRank": 5,
+     "mods": {
+      "spellPct": 6
+     }
     },
     {
      "id": "lightning_dash",
      "kind": "spell",
      "spell": "lightning_dash",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "storm_edge": 6,
+      "arcane_spin": 8
+     }
     },
     {
      "id": "arcane_spin",
      "kind": "spell",
      "spell": "arcane_spin",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "arcane_edge": 6,
+      "arcane_slash": 8
+     }
     },
     {
      "id": "prof_axe",
@@ -3947,7 +4759,8 @@
      "grants": [
       "axe"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "prof_dualWield",
@@ -3955,21 +4768,27 @@
      "grants": [
       "dualWield"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "blade_wave",
      "kind": "spell",
      "spell": "blade_wave",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "arcane_edge": 6,
+      "arcane_spin": 8
+     }
     },
     {
      "id": "mastery_sword",
      "kind": "passive",
      "name": "Sword Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "swordPct": 25
+      "swordPct": 6
      },
      "needs": [
       "prof_sword"
@@ -3980,8 +4799,9 @@
      "kind": "passive",
      "name": "Two-Handed Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "twohandPct": 25
+      "twohandPct": 6
      },
      "needs": [
       "prof_twohand"
@@ -3992,8 +4812,9 @@
      "kind": "passive",
      "name": "Arcane Edge",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "arcanePct": 25
+      "arcanePct": 6
      }
     },
     {
@@ -4020,22 +4841,31 @@
      "id": "rune_blast",
      "kind": "spell",
      "spell": "rune_blast",
-     "level": 4
+     "level": 4,
+     "synergy": {
+      "arcane_edge": 6,
+      "blade_wave": 8
+     }
     },
     {
      "id": "battle_mage",
      "kind": "passive",
      "name": "Battle Mage",
      "level": 4,
+     "maxRank": 5,
      "mods": {
-      "spellPct": 25
+      "spellPct": 6
      }
     },
     {
      "id": "phase_strike",
      "kind": "spell",
      "spell": "phase_strike",
-     "level": 5
+     "level": 5,
+     "synergy": {
+      "arcane_edge": 6,
+      "rune_blast": 8
+     }
     },
     {
      "id": "lightning_dash_2",
@@ -4088,8 +4918,9 @@
      "kind": "passive",
      "name": "Fire Edge",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "firePct": 25
+      "firePct": 6
      }
     },
     {
@@ -4097,8 +4928,9 @@
      "kind": "passive",
      "name": "Storm Edge",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "lightningPct": 25
+      "lightningPct": 6
      }
     },
     {
@@ -4153,8 +4985,9 @@
      "kind": "passive",
      "name": "Keen Edge",
      "level": 7,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -4182,8 +5015,9 @@
      "kind": "passive",
      "name": "Quick Spells",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "cooldownPct": 25
+      "cooldownPct": 6
      }
     },
     {
@@ -4234,8 +5068,9 @@
      "kind": "passive",
      "name": "Deadly Edge",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 50
+      "critDamage": 12
      }
     },
     {
@@ -4243,14 +5078,22 @@
      "kind": "spell",
      "spell": "sword_storm",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "arcane_edge": 6,
+      "phase_strike": 8
+     }
     },
     {
      "id": "giant_blade",
      "kind": "spell",
      "spell": "giant_blade",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "arcane_edge": 6,
+      "phase_strike": 8
+     }
     }
    ],
    "tier": "advanced"
@@ -4290,11 +5133,35 @@
    },
    "nodes": [
     {
+     "id": "dark_study",
+     "kind": "passive",
+     "name": "Dark Study",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "shadowPct": 6
+     }
+    },
+    {
+     "id": "blood_price",
+     "kind": "passive",
+     "name": "Blood Price",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "lifeSteal": 2
+     }
+    },
+    {
      "id": "shadow_burst",
      "kind": "spell",
      "spell": "shadow_burst",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "dark_study": 6,
+      "drain_life": 8
+     }
     },
     {
      "id": "prof_wand",
@@ -4309,13 +5176,21 @@
      "id": "drain_life",
      "kind": "spell",
      "spell": "drain_life",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "dark_study": 6,
+      "shadow_burst": 8
+     }
     },
     {
      "id": "summon_imp",
      "kind": "spell",
      "spell": "summon_imp",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "demon_bond": 6,
+      "shadow_burst": 8
+     }
     },
     {
      "id": "prof_dagger",
@@ -4323,7 +5198,8 @@
      "grants": [
       "dagger"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_staff",
@@ -4331,7 +5207,8 @@
      "grants": [
       "staff"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_tome",
@@ -4339,19 +5216,28 @@
      "grants": [
       "tome"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "curse_cloud",
      "kind": "spell",
      "spell": "curse_cloud",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "dark_study": 6,
+      "dark_wave": 8
+     }
     },
     {
      "id": "dark_wave",
      "kind": "spell",
      "spell": "dark_wave",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "dark_study": 6,
+      "curse_cloud": 8
+     }
     },
     {
      "id": "prof_leather",
@@ -4359,15 +5245,17 @@
      "grants": [
       "leather"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "mastery_wand",
      "kind": "passive",
      "name": "Wand Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "wandPct": 25
+      "wandPct": 6
      },
      "needs": [
       "prof_wand"
@@ -4377,15 +5265,20 @@
      "id": "shadow_nova",
      "kind": "spell",
      "spell": "shadow_nova",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "dark_power": 6,
+      "curse_cloud": 8
+     }
     },
     {
      "id": "dark_power",
      "kind": "passive",
      "name": "Dark Power",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "shadowPct": 25
+      "shadowPct": 6
      }
     },
     {
@@ -4393,8 +5286,9 @@
      "kind": "passive",
      "name": "Staff Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "staffPct": 25
+      "staffPct": 6
      },
      "needs": [
       "prof_staff"
@@ -4405,12 +5299,22 @@
      "kind": "passive",
      "name": "Dagger Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "daggerPct": 25
+      "daggerPct": 6
      },
      "needs": [
       "prof_dagger"
      ]
+    },
+    {
+     "id": "walking_cast",
+     "kind": "passive",
+     "name": "Walking Cast",
+     "level": 3,
+     "mods": {
+      "castMovePct": 50
+     }
     },
     {
      "id": "shadow_burst_2",
@@ -4446,7 +5350,11 @@
      "id": "terror",
      "kind": "spell",
      "spell": "terror",
-     "level": 4
+     "level": 4,
+     "synergy": {
+      "dark_power": 6,
+      "shadow_nova": 8
+     }
     },
     {
      "id": "curse_cloud_2",
@@ -4479,8 +5387,9 @@
      "kind": "passive",
      "name": "Demon Bond",
      "level": 5,
+     "maxRank": 5,
      "mods": {
-      "petPct": 40
+      "petPct": 10
      }
     },
     {
@@ -4498,9 +5407,10 @@
      "kind": "passive",
      "name": "Deep Mana",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "maxMpPct": 40,
-      "mpRegen": 2
+      "maxMpPct": 10,
+      "mpRegen": 0.5
      }
     },
     {
@@ -4532,6 +5442,18 @@
        ]
       }
      }
+    },
+    {
+     "id": "walking_cast_2",
+     "kind": "passive",
+     "name": "Walking Cast II",
+     "level": 6,
+     "mods": {
+      "castMovePct": 20
+     },
+     "needs": [
+      "walking_cast"
+     ]
     },
     {
      "id": "shadow_burst_3",
@@ -4568,8 +5490,9 @@
      "kind": "passive",
      "name": "Cruel Mind",
      "level": 7,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -4607,8 +5530,9 @@
      "kind": "passive",
      "name": "Quick Hexes",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "cooldownPct": 25
+      "cooldownPct": 6
      }
     },
     {
@@ -4626,8 +5550,9 @@
      "kind": "passive",
      "name": "Dark Hunger",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "lifeSteal": 10
+      "lifeSteal": 2
      }
     },
     {
@@ -4635,8 +5560,9 @@
      "kind": "passive",
      "name": "Cruel Blows",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 50
+      "critDamage": 12
      }
     },
     {
@@ -4657,14 +5583,22 @@
      "kind": "spell",
      "spell": "demon_gate",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "dark_power": 6,
+      "terror": 8
+     }
     },
     {
      "id": "dark_star",
      "kind": "spell",
      "spell": "dark_star",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "dark_power": 6,
+      "terror": 8
+     }
     }
    ],
    "tier": "advanced"
@@ -4704,17 +5638,45 @@
    },
    "nodes": [
     {
+     "id": "hard_fists",
+     "kind": "passive",
+     "name": "Hard Fists",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "meleePct": 6
+     }
+    },
+    {
+     "id": "inner_strength",
+     "kind": "passive",
+     "name": "Inner Strength",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "maxHpPct": 6
+     }
+    },
+    {
      "id": "palm_strike",
      "kind": "spell",
      "spell": "palm_strike",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "hard_fists": 6,
+      "spinning_kick": 8
+     }
     },
     {
      "id": "spinning_kick",
      "kind": "spell",
      "spell": "spinning_kick",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "hard_fists": 6,
+      "palm_strike": 8
+     }
     },
     {
      "id": "prof_staff",
@@ -4722,7 +5684,8 @@
      "grants": [
       "staff"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_spear",
@@ -4730,7 +5693,8 @@
      "grants": [
       "spear"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_dagger",
@@ -4738,27 +5702,37 @@
      "grants": [
       "dagger"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "flying_kick",
      "kind": "spell",
      "spell": "flying_kick",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "hard_fists": 6,
+      "rushing_fist": 8
+     }
     },
     {
      "id": "rushing_fist",
      "kind": "spell",
      "spell": "rushing_fist",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "hard_fists": 6,
+      "flying_kick": 8
+     }
     },
     {
      "id": "mastery_staff",
      "kind": "passive",
      "name": "Staff Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "staffPct": 25
+      "staffPct": 6
      },
      "needs": [
       "prof_staff"
@@ -4769,8 +5743,9 @@
      "kind": "passive",
      "name": "Spear Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "spearPct": 25
+      "spearPct": 6
      },
      "needs": [
       "prof_spear"
@@ -4780,21 +5755,30 @@
      "id": "staff_sweep",
      "kind": "spell",
      "spell": "staff_sweep",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "iron_fist": 6,
+      "wind_palm": 8
+     }
     },
     {
      "id": "wind_palm",
      "kind": "spell",
      "spell": "wind_palm",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "iron_fist": 6,
+      "staff_sweep": 8
+     }
     },
     {
      "id": "iron_fist",
      "kind": "passive",
      "name": "Iron Fist",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "meleePct": 25
+      "meleePct": 6
      }
     },
     {
@@ -4802,8 +5786,9 @@
      "kind": "passive",
      "name": "Light Step",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "dodge": 15
+      "dodge": 3
      }
     },
     {
@@ -4846,7 +5831,11 @@
      "id": "earth_stomp",
      "kind": "spell",
      "spell": "earth_stomp",
-     "level": 5
+     "level": 5,
+     "synergy": {
+      "iron_fist": 6,
+      "staff_sweep": 8
+     }
     },
     {
      "id": "rushing_fist_2",
@@ -4873,8 +5862,9 @@
      "kind": "passive",
      "name": "Fast Feet",
      "level": 5,
+     "maxRank": 5,
      "mods": {
-      "movePct": 25
+      "movePct": 6
      }
     },
     {
@@ -4892,8 +5882,9 @@
      "kind": "passive",
      "name": "Flowing Strikes",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "hastePct": 25
+      "hastePct": 6
      }
     },
     {
@@ -4901,8 +5892,9 @@
      "kind": "passive",
      "name": "Dagger Mastery",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "daggerPct": 25
+      "daggerPct": 6
      },
      "needs": [
       "prof_dagger"
@@ -4956,8 +5948,9 @@
      "kind": "passive",
      "name": "Pressure Points",
      "level": 7,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -4985,8 +5978,9 @@
      "kind": "passive",
      "name": "Calm Mind",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "cooldownPct": 25
+      "cooldownPct": 6
      }
     },
     {
@@ -5041,8 +6035,9 @@
      "kind": "passive",
      "name": "Killing Blow",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 50
+      "critDamage": 12
      }
     },
     {
@@ -5050,14 +6045,22 @@
      "kind": "spell",
      "spell": "hundred_fists",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "iron_fist": 6,
+      "earth_stomp": 8
+     }
     },
     {
      "id": "thunder_kick",
      "kind": "spell",
      "spell": "thunder_kick",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "iron_fist": 6,
+      "earth_stomp": 8
+     }
     }
    ],
    "tier": "advanced",
@@ -5096,11 +6099,35 @@
    "skills": {},
    "nodes": [
     {
+     "id": "kindling",
+     "kind": "passive",
+     "name": "Kindling",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "firePct": 6
+     }
+    },
+    {
+     "id": "hot_hands",
+     "kind": "passive",
+     "name": "Hot Hands",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "critDamage": 12
+     }
+    },
+    {
      "id": "flame_burst",
      "kind": "spell",
      "spell": "flame_burst",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "kindling": 6,
+      "flame_wave": 8
+     }
     },
     {
      "id": "prof_wand",
@@ -5115,7 +6142,11 @@
      "id": "flame_wave",
      "kind": "spell",
      "spell": "flame_wave",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "kindling": 6,
+      "flame_burst": 8
+     }
     },
     {
      "id": "prof_staff",
@@ -5123,7 +6154,8 @@
      "grants": [
       "staff"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_dagger",
@@ -5131,7 +6163,8 @@
      "grants": [
       "dagger"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_orb",
@@ -5139,27 +6172,37 @@
      "grants": [
       "orb"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "fire_wall",
      "kind": "spell",
      "spell": "fire_wall",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "kindling": 6,
+      "fire_nova": 8
+     }
     },
     {
      "id": "fire_nova",
      "kind": "spell",
      "spell": "fire_nova",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "kindling": 6,
+      "fire_wall": 8
+     }
     },
     {
      "id": "mastery_wand",
      "kind": "passive",
      "name": "Wand Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "wandPct": 25
+      "wandPct": 6
      },
      "needs": [
       "prof_wand"
@@ -5171,21 +6214,27 @@
      "grants": [
       "tome"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "fire_bomb",
      "kind": "spell",
      "spell": "fire_bomb",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "fire_power": 6,
+      "fire_wall": 8
+     }
     },
     {
      "id": "fire_power",
      "kind": "passive",
      "name": "Fire Power",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "firePct": 25
+      "firePct": 6
      }
     },
     {
@@ -5193,8 +6242,9 @@
      "kind": "passive",
      "name": "Staff Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "staffPct": 25
+      "staffPct": 6
      },
      "needs": [
       "prof_staff"
@@ -5205,8 +6255,9 @@
      "kind": "passive",
      "name": "Burning Mind",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "spellPct": 25
+      "spellPct": 6
      }
     },
     {
@@ -5233,23 +6284,41 @@
      "id": "flame_dash",
      "kind": "spell",
      "spell": "flame_dash",
-     "level": 4
+     "level": 4,
+     "synergy": {
+      "fire_power": 6,
+      "fire_bomb": 8
+     }
     },
     {
      "id": "deep_mana",
      "kind": "passive",
      "name": "Deep Mana",
      "level": 4,
+     "maxRank": 5,
      "mods": {
-      "maxMpPct": 40,
-      "mpRegen": 2
+      "maxMpPct": 10,
+      "mpRegen": 0.5
+     }
+    },
+    {
+     "id": "walking_cast",
+     "kind": "passive",
+     "name": "Walking Cast",
+     "level": 4,
+     "mods": {
+      "castMovePct": 50
      }
     },
     {
      "id": "flame_pillar",
      "kind": "spell",
      "spell": "flame_pillar",
-     "level": 5
+     "level": 5,
+     "synergy": {
+      "fire_power": 6,
+      "flame_dash": 8
+     }
     },
     {
      "id": "fire_wall_2",
@@ -5309,8 +6378,9 @@
      "kind": "passive",
      "name": "Hot Blood",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "hastePct": 25
+      "hastePct": 6
      }
     },
     {
@@ -5366,9 +6436,22 @@
      "kind": "passive",
      "name": "Wildfire",
      "level": 7,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
+    },
+    {
+     "id": "walking_cast_2",
+     "kind": "passive",
+     "name": "Walking Cast II",
+     "level": 7,
+     "mods": {
+      "castMovePct": 20
+     },
+     "needs": [
+      "walking_cast"
+     ]
     },
     {
      "id": "fire_wall_3",
@@ -5395,8 +6478,9 @@
      "kind": "passive",
      "name": "Quick Fire",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "cooldownPct": 25
+      "cooldownPct": 6
      }
     },
     {
@@ -5437,8 +6521,9 @@
      "kind": "passive",
      "name": "Searing Heat",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 60
+      "critDamage": 15
      }
     },
     {
@@ -5456,14 +6541,22 @@
      "kind": "spell",
      "spell": "inferno",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "fire_power": 6,
+      "flame_pillar": 8
+     }
     },
     {
      "id": "fire_storm",
      "kind": "spell",
      "spell": "fire_storm",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "fire_power": 6,
+      "flame_pillar": 8
+     }
     }
    ],
    "tier": "advanced"
@@ -5499,11 +6592,35 @@
    "skills": {},
    "nodes": [
     {
+     "id": "static_skin",
+     "kind": "passive",
+     "name": "Static Skin",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "lightningPct": 6
+     }
+    },
+    {
+     "id": "tail_wind",
+     "kind": "passive",
+     "name": "Tail Wind",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "movePct": 4
+     }
+    },
+    {
      "id": "chain_lightning",
      "kind": "spell",
      "spell": "chain_lightning",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "static_skin": 6,
+      "shock_nova": 8
+     }
     },
     {
      "id": "prof_wand",
@@ -5518,7 +6635,11 @@
      "id": "shock_nova",
      "kind": "spell",
      "spell": "shock_nova",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "static_skin": 6,
+      "chain_lightning": 8
+     }
     },
     {
      "id": "prof_staff",
@@ -5526,7 +6647,8 @@
      "grants": [
       "staff"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_leather",
@@ -5534,7 +6656,8 @@
      "grants": [
       "leather"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_dagger",
@@ -5542,27 +6665,37 @@
      "grants": [
       "dagger"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "ball_lightning",
      "kind": "spell",
      "spell": "ball_lightning",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "static_skin": 6,
+      "wind_blast": 8
+     }
     },
     {
      "id": "wind_blast",
      "kind": "spell",
      "spell": "wind_blast",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "static_skin": 6,
+      "ball_lightning": 8
+     }
     },
     {
      "id": "mastery_wand",
      "kind": "passive",
      "name": "Wand Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "wandPct": 25
+      "wandPct": 6
      },
      "needs": [
       "prof_wand"
@@ -5574,27 +6707,37 @@
      "grants": [
       "orb"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "static_field",
      "kind": "spell",
      "spell": "static_field",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "storm_power": 6,
+      "storm_leap": 8
+     }
     },
     {
      "id": "storm_leap",
      "kind": "spell",
      "spell": "storm_leap",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "storm_power": 6,
+      "static_field": 8
+     }
     },
     {
      "id": "storm_power",
      "kind": "passive",
      "name": "Storm Power",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "lightningPct": 25
+      "lightningPct": 6
      }
     },
     {
@@ -5602,12 +6745,22 @@
      "kind": "passive",
      "name": "Staff Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "staffPct": 25
+      "staffPct": 6
      },
      "needs": [
       "prof_staff"
      ]
+    },
+    {
+     "id": "walking_cast",
+     "kind": "passive",
+     "name": "Walking Cast",
+     "level": 3,
+     "mods": {
+      "castMovePct": 50
+     }
     },
     {
      "id": "chain_lightning_2",
@@ -5633,16 +6786,21 @@
      "id": "storm_beam",
      "kind": "spell",
      "spell": "storm_beam",
-     "level": 4
+     "level": 4,
+     "synergy": {
+      "storm_power": 6,
+      "static_field": 8
+     }
     },
     {
      "id": "deep_mana",
      "kind": "passive",
      "name": "Deep Mana",
      "level": 4,
+     "maxRank": 5,
      "mods": {
-      "maxMpPct": 40,
-      "mpRegen": 2
+      "maxMpPct": 10,
+      "mpRegen": 0.5
      }
     },
     {
@@ -5670,8 +6828,9 @@
      "kind": "passive",
      "name": "Spell Power",
      "level": 5,
+     "maxRank": 5,
      "mods": {
-      "spellPct": 25
+      "spellPct": 6
      }
     },
     {
@@ -5712,9 +6871,10 @@
      "kind": "passive",
      "name": "Swift Winds",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "movePct": 25,
-      "hastePct": 20
+      "movePct": 6,
+      "hastePct": 5
      }
     },
     {
@@ -5729,6 +6889,18 @@
        "radius": 2
       }
      }
+    },
+    {
+     "id": "walking_cast_2",
+     "kind": "passive",
+     "name": "Walking Cast II",
+     "level": 6,
+     "mods": {
+      "castMovePct": 20
+     },
+     "needs": [
+      "walking_cast"
+     ]
     },
     {
      "id": "chain_lightning_3",
@@ -5765,8 +6937,9 @@
      "kind": "passive",
      "name": "Static Charge",
      "level": 7,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -5794,8 +6967,9 @@
      "kind": "passive",
      "name": "Quick Storms",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "cooldownPct": 25
+      "cooldownPct": 6
      }
     },
     {
@@ -5846,8 +7020,9 @@
      "kind": "passive",
      "name": "High Voltage",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 60
+      "critDamage": 15
      }
     },
     {
@@ -5855,14 +7030,22 @@
      "kind": "spell",
      "spell": "thunderstorm",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "storm_power": 6,
+      "storm_beam": 8
+     }
     },
     {
      "id": "storm_eye",
      "kind": "spell",
      "spell": "storm_eye",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "storm_power": 6,
+      "storm_beam": 8
+     }
     }
    ],
    "tier": "advanced"
@@ -5902,11 +7085,35 @@
    },
    "nodes": [
     {
+     "id": "grave_lore",
+     "kind": "passive",
+     "name": "Grave Lore",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "shadowPct": 6
+     }
+    },
+    {
+     "id": "cold_skin",
+     "kind": "passive",
+     "name": "Cold Skin",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "magicResist": 6
+     }
+    },
+    {
      "id": "bone_spikes",
      "kind": "spell",
      "spell": "bone_spikes",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "grave_lore": 6,
+      "raise_skeleton": 8
+     }
     },
     {
      "id": "prof_wand",
@@ -5921,13 +7128,21 @@
      "id": "raise_skeleton",
      "kind": "spell",
      "spell": "raise_skeleton",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "bone_master": 6,
+      "bone_spikes": 8
+     }
     },
     {
      "id": "bone_spear",
      "kind": "spell",
      "spell": "bone_spear",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "grave_lore": 6,
+      "bone_spikes": 8
+     }
     },
     {
      "id": "prof_staff",
@@ -5935,7 +7150,8 @@
      "grants": [
       "staff"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_dagger",
@@ -5943,7 +7159,8 @@
      "grants": [
       "dagger"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_tome",
@@ -5951,27 +7168,37 @@
      "grants": [
       "tome"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "corpse_explosion",
      "kind": "spell",
      "spell": "corpse_explosion",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "grave_lore": 6,
+      "bone_nova": 8
+     }
     },
     {
      "id": "bone_nova",
      "kind": "spell",
      "spell": "bone_nova",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "grave_lore": 6,
+      "corpse_explosion": 8
+     }
     },
     {
      "id": "mastery_wand",
      "kind": "passive",
      "name": "Wand Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "wandPct": 25
+      "wandPct": 6
      },
      "needs": [
       "prof_wand"
@@ -5983,27 +7210,37 @@
      "grants": [
       "scepter"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "plague_cloud",
      "kind": "spell",
      "spell": "plague_cloud",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "plague_lore": 6,
+      "grasping_dead": 8
+     }
     },
     {
      "id": "grasping_dead",
      "kind": "spell",
      "spell": "grasping_dead",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "dark_power": 6,
+      "corpse_explosion": 8
+     }
     },
     {
      "id": "dark_power",
      "kind": "passive",
      "name": "Dark Power",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "shadowPct": 25
+      "shadowPct": 6
      }
     },
     {
@@ -6011,8 +7248,9 @@
      "kind": "passive",
      "name": "Staff Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "staffPct": 25
+      "staffPct": 6
      },
      "needs": [
       "prof_staff"
@@ -6055,6 +7293,15 @@
      "level": 4
     },
     {
+     "id": "walking_cast",
+     "kind": "passive",
+     "name": "Walking Cast",
+     "level": 4,
+     "mods": {
+      "castMovePct": 50
+     }
+    },
+    {
      "id": "corpse_explosion_2",
      "kind": "spell",
      "spell": "corpse_explosion",
@@ -6079,8 +7326,9 @@
      "kind": "passive",
      "name": "Bone Master",
      "level": 5,
+     "maxRank": 5,
      "mods": {
-      "petPct": 40
+      "petPct": 10
      }
     },
     {
@@ -6088,8 +7336,9 @@
      "kind": "passive",
      "name": "Plague Lore",
      "level": 5,
+     "maxRank": 5,
      "mods": {
-      "poisonPct": 30
+      "poisonPct": 7
      }
     },
     {
@@ -6172,9 +7421,22 @@
      "kind": "passive",
      "name": "Cold Mind",
      "level": 7,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
+    },
+    {
+     "id": "walking_cast_2",
+     "kind": "passive",
+     "name": "Walking Cast II",
+     "level": 7,
+     "mods": {
+      "castMovePct": 20
+     },
+     "needs": [
+      "walking_cast"
+     ]
     },
     {
      "id": "corpse_explosion_3",
@@ -6201,8 +7463,9 @@
      "kind": "passive",
      "name": "Quick Rituals",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "cooldownPct": 25
+      "cooldownPct": 6
      }
     },
     {
@@ -6247,9 +7510,10 @@
      "kind": "passive",
      "name": "Deep Mana",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "maxMpPct": 40,
-      "mpRegen": 2
+      "maxMpPct": 10,
+      "mpRegen": 0.5
      }
     },
     {
@@ -6257,8 +7521,9 @@
      "kind": "passive",
      "name": "Cruel Blows",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 50
+      "critDamage": 12
      }
     },
     {
@@ -6266,14 +7531,22 @@
      "kind": "spell",
      "spell": "grave_army",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "bone_master": 6,
+      "grasping_dead": 8
+     }
     },
     {
      "id": "death_wave",
      "kind": "spell",
      "spell": "death_wave",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "dark_power": 6,
+      "grasping_dead": 8
+     }
     }
    ],
    "tier": "advanced"
@@ -6312,11 +7585,35 @@
    },
    "nodes": [
     {
+     "id": "silver_edge",
+     "kind": "passive",
+     "name": "Silver Edge",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "holyPct": 6
+     }
+    },
+    {
+     "id": "hunter_sense",
+     "kind": "passive",
+     "name": "Hunter Sense",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "critChance": 4
+     }
+    },
+    {
      "id": "scatter_shot",
      "kind": "spell",
      "spell": "scatter_shot",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "sharpshooter": 6,
+      "iron_net": 8
+     }
     },
     {
      "id": "prof_crossbow",
@@ -6331,13 +7628,21 @@
      "id": "holy_arrow",
      "kind": "spell",
      "spell": "holy_arrow",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "silver_edge": 6,
+      "silver_slash": 8
+     }
     },
     {
      "id": "silver_slash",
      "kind": "spell",
      "spell": "silver_slash",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "silver_edge": 6,
+      "holy_arrow": 8
+     }
     },
     {
      "id": "prof_bow",
@@ -6345,7 +7650,8 @@
      "grants": [
       "bow"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_sword",
@@ -6353,7 +7659,8 @@
      "grants": [
       "sword"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_mail",
@@ -6361,27 +7668,37 @@
      "grants": [
       "mail"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "iron_net",
      "kind": "spell",
      "spell": "iron_net",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "sharpshooter": 6,
+      "chain_hook": 8
+     }
     },
     {
      "id": "chain_hook",
      "kind": "spell",
      "spell": "chain_hook",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "sharpshooter": 6,
+      "iron_net": 8
+     }
     },
     {
      "id": "mastery_crossbow",
      "kind": "passive",
      "name": "Crossbow Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "crossbowPct": 25
+      "crossbowPct": 6
      },
      "needs": [
       "prof_crossbow"
@@ -6393,7 +7710,8 @@
      "grants": [
       "axe"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "prof_leather",
@@ -6401,21 +7719,27 @@
      "grants": [
       "leather"
      ],
-     "level": 2
+     "level": 2,
+     "free": true
     },
     {
      "id": "holy_bomb",
      "kind": "spell",
      "spell": "holy_bomb",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "holy_silver": 6,
+      "silence_bomb": 8
+     }
     },
     {
      "id": "mastery_bow",
      "kind": "passive",
      "name": "Bow Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "bowPct": 25
+      "bowPct": 6
      },
      "needs": [
       "prof_bow"
@@ -6426,8 +7750,9 @@
      "kind": "passive",
      "name": "Sword Mastery",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "swordPct": 25
+      "swordPct": 6
      },
      "needs": [
       "prof_sword"
@@ -6438,8 +7763,9 @@
      "kind": "passive",
      "name": "Holy Silver",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "holyPct": 25
+      "holyPct": 6
      }
     },
     {
@@ -6476,13 +7802,21 @@
      "id": "silence_bomb",
      "kind": "spell",
      "spell": "silence_bomb",
-     "level": 4
+     "level": 4,
+     "synergy": {
+      "holy_silver": 6,
+      "holy_bomb": 8
+     }
     },
     {
      "id": "combat_roll",
      "kind": "spell",
      "spell": "combat_roll",
-     "level": 5
+     "level": 5,
+     "synergy": {
+      "sharpshooter": 6,
+      "iron_net": 8
+     }
     },
     {
      "id": "iron_net_2",
@@ -6509,8 +7843,9 @@
      "kind": "passive",
      "name": "Sharpshooter",
      "level": 5,
+     "maxRank": 5,
      "mods": {
-      "rangedPct": 25
+      "rangedPct": 6
      }
     },
     {
@@ -6528,8 +7863,9 @@
      "kind": "passive",
      "name": "Spell Breaker",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "magicResist": 25
+      "magicResist": 6
      }
     },
     {
@@ -6537,8 +7873,9 @@
      "kind": "passive",
      "name": "Iron Will",
      "level": 6,
+     "maxRank": 5,
      "mods": {
-      "maxHpPct": 30
+      "maxHpPct": 7
      }
     },
     {
@@ -6589,8 +7926,9 @@
      "kind": "passive",
      "name": "Keen Eye",
      "level": 7,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -6618,8 +7956,9 @@
      "kind": "passive",
      "name": "Quick Reload",
      "level": 8,
+     "maxRank": 5,
      "mods": {
-      "cooldownPct": 25
+      "cooldownPct": 6
      }
     },
     {
@@ -6667,8 +8006,9 @@
      "kind": "passive",
      "name": "Deadly Bolts",
      "level": 9,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 50
+      "critDamage": 12
      }
     },
     {
@@ -6689,14 +8029,22 @@
      "kind": "spell",
      "spell": "purge",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "holy_silver": 6,
+      "silence_bomb": 8
+     }
     },
     {
      "id": "bolt_storm",
      "kind": "spell",
      "spell": "bolt_storm",
      "level": 10,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "sharpshooter": 6,
+      "combat_roll": 8
+     }
     }
    ],
    "tier": "advanced"
@@ -6739,17 +8087,43 @@
    },
    "nodes": [
     {
+     "id": "quick_blade",
+     "kind": "passive",
+     "name": "Quick Blade",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "hastePct": 4
+     }
+    },
+    {
+     "id": "light_guard",
+     "kind": "passive",
+     "name": "Light Guard",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "dodge": 3
+     }
+    },
+    {
      "id": "flurry",
      "kind": "spell",
      "spell": "flurry",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "lunge": 8
+     }
     },
     {
      "id": "lunge",
      "kind": "spell",
      "spell": "lunge",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "flurry": 8
+     }
     },
     {
      "id": "prof_sword",
@@ -6757,7 +8131,8 @@
      "grants": [
       "sword"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_dagger",
@@ -6765,21 +8140,26 @@
      "grants": [
       "dagger"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "blade_dance",
      "kind": "spell",
      "spell": "blade_dance",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "flurry": 8
+     }
     },
     {
      "id": "mastery_sword",
      "kind": "passive",
      "name": "Sword Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "swordPct": 25
+      "swordPct": 6
      },
      "needs": [
       "prof_sword"
@@ -6790,8 +8170,9 @@
      "kind": "passive",
      "name": "Dagger Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "daggerPct": 25
+      "daggerPct": 6
      },
      "needs": [
       "prof_dagger"
@@ -6802,16 +8183,20 @@
      "kind": "passive",
      "name": "Footwork",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "dodge": 15,
-      "movePct": 25
+      "dodge": 3,
+      "movePct": 6
      }
     },
     {
      "id": "disarming_strike",
      "kind": "spell",
      "spell": "disarming_strike",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "blade_dance": 8
+     }
     },
     {
      "id": "flurry_2",
@@ -6838,8 +8223,9 @@
      "kind": "passive",
      "name": "Precision",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -6867,8 +8253,9 @@
      "kind": "passive",
      "name": "Showstopper",
      "level": 4,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 50
+      "critDamage": 12
      }
     },
     {
@@ -6891,14 +8278,20 @@
      "kind": "spell",
      "spell": "grand_flourish",
      "level": 5,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "disarming_strike": 8
+     }
     },
     {
      "id": "deadly_lunge",
      "kind": "spell",
      "spell": "deadly_lunge",
      "level": 5,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "disarming_strike": 8
+     }
     },
     {
      "id": "flurry_3",
@@ -6949,17 +8342,45 @@
    },
    "nodes": [
     {
+     "id": "night_blade",
+     "kind": "passive",
+     "name": "Night Blade",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "shadowPct": 6
+     }
+    },
+    {
+     "id": "soft_step",
+     "kind": "passive",
+     "name": "Soft Step",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "movePct": 4
+     }
+    },
+    {
      "id": "shadow_slash",
      "kind": "spell",
      "spell": "shadow_slash",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "night_blade": 6,
+      "shadow_leap": 8
+     }
     },
     {
      "id": "shadow_leap",
      "kind": "spell",
      "spell": "shadow_leap",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "night_blade": 6,
+      "shadow_slash": 8
+     }
     },
     {
      "id": "prof_dagger",
@@ -6967,7 +8388,8 @@
      "grants": [
       "dagger"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_sword",
@@ -6975,27 +8397,37 @@
      "grants": [
       "sword"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "darkness",
      "kind": "spell",
      "spell": "darkness",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "night_blade": 6,
+      "shadow_dash": 8
+     }
     },
     {
      "id": "shadow_dash",
      "kind": "spell",
      "spell": "shadow_dash",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "night_blade": 6,
+      "darkness": 8
+     }
     },
     {
      "id": "mastery_dagger",
      "kind": "passive",
      "name": "Dagger Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "daggerPct": 25
+      "daggerPct": 6
      },
      "needs": [
       "prof_dagger"
@@ -7006,8 +8438,9 @@
      "kind": "passive",
      "name": "Sword Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "swordPct": 25
+      "swordPct": 6
      },
      "needs": [
       "prof_sword"
@@ -7017,7 +8450,10 @@
      "id": "shadow_clones",
      "kind": "spell",
      "spell": "shadow_clones",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "darkness": 8
+     }
     },
     {
      "id": "shadow_slash_2",
@@ -7044,8 +8480,9 @@
      "kind": "passive",
      "name": "Dark Arts",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "shadowPct": 25
+      "shadowPct": 6
      }
     },
     {
@@ -7073,8 +8510,9 @@
      "kind": "passive",
      "name": "Night Eyes",
      "level": 4,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -7096,14 +8534,21 @@
      "kind": "spell",
      "spell": "shadow_army",
      "level": 5,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "shadow_clones": 8
+     }
     },
     {
      "id": "night_strike",
      "kind": "spell",
      "spell": "night_strike",
      "level": 5,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "dark_arts": 6,
+      "shadow_clones": 8
+     }
     },
     {
      "id": "shadow_slash_3",
@@ -7155,17 +8600,45 @@
    },
    "nodes": [
     {
+     "id": "charged_tips",
+     "kind": "passive",
+     "name": "Charged Tips",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "spellPct": 6
+     }
+    },
+    {
+     "id": "steady_hand",
+     "kind": "passive",
+     "name": "Steady Hand",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "rangedPct": 6
+     }
+    },
+    {
      "id": "frost_arrow",
      "kind": "spell",
      "spell": "frost_arrow",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "frost_tips": 6,
+      "flame_arrow": 8
+     }
     },
     {
      "id": "flame_arrow",
      "kind": "spell",
      "spell": "flame_arrow",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "charged_tips": 6,
+      "frost_arrow": 8
+     }
     },
     {
      "id": "prof_bow",
@@ -7173,7 +8646,8 @@
      "grants": [
       "bow"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_crossbow",
@@ -7181,21 +8655,27 @@
      "grants": [
       "crossbow"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "force_shot",
      "kind": "spell",
      "spell": "force_shot",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "spell_arrows": 6,
+      "frost_arrow": 8
+     }
     },
     {
      "id": "mastery_bow",
      "kind": "passive",
      "name": "Bow Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "bowPct": 25
+      "bowPct": 6
      },
      "needs": [
       "prof_bow"
@@ -7206,8 +8686,9 @@
      "kind": "passive",
      "name": "Crossbow Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "crossbowPct": 25
+      "crossbowPct": 6
      },
      "needs": [
       "prof_crossbow"
@@ -7218,15 +8699,20 @@
      "kind": "passive",
      "name": "Spell Arrows",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "spellPct": 25
+      "spellPct": 6
      }
     },
     {
      "id": "storm_volley",
      "kind": "spell",
      "spell": "storm_volley",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "spell_arrows": 6,
+      "force_shot": 8
+     }
     },
     {
      "id": "frost_arrow_2",
@@ -7253,8 +8739,9 @@
      "kind": "passive",
      "name": "Frost Tips",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "icePct": 25
+      "icePct": 6
      }
     },
     {
@@ -7282,8 +8769,9 @@
      "kind": "passive",
      "name": "Sharp Eye",
      "level": 4,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -7308,14 +8796,22 @@
      "kind": "spell",
      "spell": "comet_arrow",
      "level": 5,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "spell_arrows": 6,
+      "flame_arrow": 8
+     }
     },
     {
      "id": "ice_storm",
      "kind": "spell",
      "spell": "ice_storm",
      "level": 5,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "frost_tips": 6,
+      "frost_arrow": 8
+     }
     },
     {
      "id": "frost_arrow_3",
@@ -7363,11 +8859,45 @@
    "skills": {},
    "nodes": [
     {
+     "id": "sharp_steel",
+     "kind": "passive",
+     "name": "Sharp Steel",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "physicalPct": 6
+     }
+    },
+    {
+     "id": "iron_grip",
+     "kind": "passive",
+     "name": "Iron Grip",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "critDamage": 12
+     }
+    },
+    {
+     "id": "battle_rhythm",
+     "kind": "passive",
+     "name": "Battle Rhythm",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "hastePct": 4
+     }
+    },
+    {
      "id": "perfect_cut",
      "kind": "spell",
      "spell": "perfect_cut",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "sharp_steel": 6,
+      "sweeping_blow": 8
+     }
     },
     {
      "id": "prof_sword",
@@ -7375,7 +8905,8 @@
      "grants": [
       "sword"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_axe",
@@ -7383,7 +8914,8 @@
      "grants": [
       "axe"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_mace",
@@ -7391,7 +8923,8 @@
      "grants": [
       "mace"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_twohand",
@@ -7399,7 +8932,8 @@
      "grants": [
       "twohand"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_spear",
@@ -7407,27 +8941,37 @@
      "grants": [
       "spear"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "sweeping_blow",
      "kind": "spell",
      "spell": "sweeping_blow",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "sharp_steel": 6,
+      "rising_slash": 8
+     }
     },
     {
      "id": "rising_slash",
      "kind": "spell",
      "spell": "rising_slash",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "sharp_steel": 6,
+      "sweeping_blow": 8
+     }
     },
     {
      "id": "mastery_sword",
      "kind": "passive",
      "name": "Sword Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "swordPct": 25
+      "swordPct": 6
      },
      "needs": [
       "prof_sword"
@@ -7438,8 +8982,9 @@
      "kind": "passive",
      "name": "Axe Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "axePct": 25
+      "axePct": 6
      },
      "needs": [
       "prof_axe"
@@ -7450,8 +8995,9 @@
      "kind": "passive",
      "name": "Mace Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "macePct": 25
+      "macePct": 6
      },
      "needs": [
       "prof_mace"
@@ -7462,8 +9008,9 @@
      "kind": "passive",
      "name": "Two-Handed Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "twohandPct": 25
+      "twohandPct": 6
      },
      "needs": [
       "prof_twohand"
@@ -7474,8 +9021,9 @@
      "kind": "passive",
      "name": "Spear Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "spearPct": 25
+      "spearPct": 6
      },
      "needs": [
       "prof_spear"
@@ -7485,7 +9033,11 @@
      "id": "hundred_cuts",
      "kind": "spell",
      "spell": "hundred_cuts",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "weapon_expert": 6,
+      "sweeping_blow": 8
+     }
     },
     {
      "id": "perfect_cut_2",
@@ -7512,8 +9064,9 @@
      "kind": "passive",
      "name": "Weapon Expert",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "physicalPct": 30
+      "physicalPct": 7
      }
     },
     {
@@ -7547,8 +9100,9 @@
      "kind": "passive",
      "name": "Perfect Aim",
      "level": 4,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -7556,8 +9110,9 @@
      "kind": "passive",
      "name": "Heavy Hands",
      "level": 4,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 50
+      "critDamage": 12
      }
     },
     {
@@ -7565,14 +9120,22 @@
      "kind": "spell",
      "spell": "final_blow",
      "level": 5,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "weapon_expert": 6,
+      "hundred_cuts": 8
+     }
     },
     {
      "id": "whirling_steel",
      "kind": "spell",
      "spell": "whirling_steel",
      "level": 5,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "weapon_expert": 6,
+      "hundred_cuts": 8
+     }
     },
     {
      "id": "perfect_cut_3",
@@ -7622,17 +9185,45 @@
    "skills": {},
    "nodes": [
     {
+     "id": "hot_temper",
+     "kind": "passive",
+     "name": "Hot Temper",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "meleePct": 6
+     }
+    },
+    {
+     "id": "scarred_skin",
+     "kind": "passive",
+     "name": "Scarred Skin",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "maxHpPct": 6
+     }
+    },
+    {
      "id": "wild_swing",
      "kind": "spell",
      "spell": "wild_swing",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "hot_temper": 6,
+      "savage_leap": 8
+     }
     },
     {
      "id": "savage_leap",
      "kind": "spell",
      "spell": "savage_leap",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "hot_temper": 6,
+      "wild_swing": 8
+     }
     },
     {
      "id": "prof_axe",
@@ -7640,7 +9231,8 @@
      "grants": [
       "axe"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_twohand",
@@ -7648,7 +9240,8 @@
      "grants": [
       "twohand"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_mace",
@@ -7656,27 +9249,37 @@
      "grants": [
       "mace"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "rampage",
      "kind": "spell",
      "spell": "rampage",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "hot_temper": 6,
+      "bull_rush": 8
+     }
     },
     {
      "id": "bull_rush",
      "kind": "spell",
      "spell": "bull_rush",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "hot_temper": 6,
+      "rampage": 8
+     }
     },
     {
      "id": "mastery_axe",
      "kind": "passive",
      "name": "Axe Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "axePct": 25
+      "axePct": 6
      },
      "needs": [
       "prof_axe"
@@ -7687,8 +9290,9 @@
      "kind": "passive",
      "name": "Two-Handed Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "twohandPct": 25
+      "twohandPct": 6
      },
      "needs": [
       "prof_twohand"
@@ -7699,8 +9303,9 @@
      "kind": "passive",
      "name": "Mace Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "macePct": 25
+      "macePct": 6
      },
      "needs": [
       "prof_mace"
@@ -7737,8 +9342,9 @@
      "kind": "passive",
      "name": "Thick Skull",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "maxHpPct": 40
+      "maxHpPct": 10
      }
     },
     {
@@ -7765,15 +9371,20 @@
      "id": "battle_roar",
      "kind": "spell",
      "spell": "battle_roar",
-     "level": 4
+     "level": 4,
+     "synergy": {
+      "hot_temper": 6,
+      "rampage": 8
+     }
     },
     {
      "id": "blood_thirst",
      "kind": "passive",
      "name": "Blood Thirst",
      "level": 4,
+     "maxRank": 5,
      "mods": {
-      "lifeSteal": 10
+      "lifeSteal": 2
      }
     },
     {
@@ -7781,8 +9392,9 @@
      "kind": "passive",
      "name": "Brutal",
      "level": 4,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 50
+      "critDamage": 12
      }
     },
     {
@@ -7790,14 +9402,22 @@
      "kind": "spell",
      "spell": "earth_splitter",
      "level": 5,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "hot_temper": 6,
+      "battle_roar": 8
+     }
     },
     {
      "id": "blood_storm",
      "kind": "spell",
      "spell": "blood_storm",
      "level": 5,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "hot_temper": 6,
+      "battle_roar": 8
+     }
     },
     {
      "id": "wild_swing_3",
@@ -7853,17 +9473,44 @@
    },
    "nodes": [
     {
+     "id": "venom_edge",
+     "kind": "passive",
+     "name": "Venom Edge",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "poisonPct": 6
+     }
+    },
+    {
+     "id": "silent_kill",
+     "kind": "passive",
+     "name": "Silent Kill",
+     "level": 1,
+     "maxRank": 5,
+     "mods": {
+      "critChance": 4
+     }
+    },
+    {
      "id": "venom_slash",
      "kind": "spell",
      "spell": "venom_slash",
      "level": 1,
-     "free": true
+     "free": true,
+     "synergy": {
+      "venom_edge": 6,
+      "poison_bomb": 8
+     }
     },
     {
      "id": "death_mark",
      "kind": "spell",
      "spell": "death_mark",
-     "level": 1
+     "level": 1,
+     "synergy": {
+      "venom_slash": 8
+     }
     },
     {
      "id": "prof_dagger",
@@ -7871,7 +9518,8 @@
      "grants": [
       "dagger"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "prof_sword",
@@ -7879,27 +9527,35 @@
      "grants": [
       "sword"
      ],
-     "level": 1
+     "level": 1,
+     "free": true
     },
     {
      "id": "finishing_cut",
      "kind": "spell",
      "spell": "finishing_cut",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "silent_leap": 8
+     }
     },
     {
      "id": "silent_leap",
      "kind": "spell",
      "spell": "silent_leap",
-     "level": 2
+     "level": 2,
+     "synergy": {
+      "finishing_cut": 8
+     }
     },
     {
      "id": "mastery_dagger",
      "kind": "passive",
      "name": "Dagger Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "daggerPct": 25
+      "daggerPct": 6
      },
      "needs": [
       "prof_dagger"
@@ -7910,8 +9566,9 @@
      "kind": "passive",
      "name": "Sword Mastery",
      "level": 2,
+     "maxRank": 5,
      "mods": {
-      "swordPct": 25
+      "swordPct": 6
      },
      "needs": [
       "prof_sword"
@@ -7921,7 +9578,11 @@
      "id": "poison_bomb",
      "kind": "spell",
      "spell": "poison_bomb",
-     "level": 3
+     "level": 3,
+     "synergy": {
+      "venom_lore": 6,
+      "venom_slash": 8
+     }
     },
     {
      "id": "venom_slash_2",
@@ -7948,8 +9609,9 @@
      "kind": "passive",
      "name": "Venom Lore",
      "level": 3,
+     "maxRank": 5,
      "mods": {
-      "poisonPct": 30
+      "poisonPct": 7
      }
     },
     {
@@ -7987,8 +9649,9 @@
      "kind": "passive",
      "name": "Cold Killer",
      "level": 4,
+     "maxRank": 5,
      "mods": {
-      "critChance": 6
+      "critChance": 4
      }
     },
     {
@@ -7996,8 +9659,9 @@
      "kind": "passive",
      "name": "Deep Wounds",
      "level": 4,
+     "maxRank": 5,
      "mods": {
-      "critDamage": 60
+      "critDamage": 15
      }
     },
     {
@@ -8005,14 +9669,21 @@
      "kind": "spell",
      "spell": "death_sentence",
      "level": 5,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "death_mark": 8
+     }
     },
     {
      "id": "venom_storm",
      "kind": "spell",
      "spell": "venom_storm",
      "level": 5,
-     "choice": "capstone"
+     "choice": "capstone",
+     "synergy": {
+      "venom_lore": 6,
+      "poison_bomb": 8
+     }
     },
     {
      "id": "venom_slash_3",

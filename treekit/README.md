@@ -66,7 +66,7 @@ itself copied from Thousandvale). It now lives here; Oathwild imports it by path
 | `js/species.js` | Pure. Loads the file (fetch in a browser, the file system in node), the knob list (`KNOBS`: path, label, range, step), `getKnob` / `setKnob` (clamped, rounded), `rowOf(species)` = the flat row the builder reads, `gameKinds('oathwild')`, `formatSpecies` (one line per part, so a saved change is a one-line diff). |
 | `js/build.js` | three.js. A tree is PLANNED from its seed (trunk path, roots, limbs, round leaf clumps), then drawn at a detail level: `buildStoryTree(id, { seed, lod, tufts, species })` → `{ bark, foliage, tufts, height, radius, plan, sway, tris }`. |
 | `js/tufts.js` | The fluffy leaf tufts (camera-facing quads per clump, painted big-leaf / needle pictures, the see-through fade near the camera, backlit leaves). |
-| `js/materials.js` | `treeMaterials({ cheap, wind })` → bark, leaf cards, tufts and their shadow materials, all bending in `wind`. |
+| `js/materials.js` | `treeMaterials({ cheap, wind })` → bark, leaf cards, tufts and their shadow materials, all bending in `wind`. `mats.barkFor(t.barkPicture)` = the ONE shared bark material of a picture (made on first use). |
 | `js/wind.js` | **The ONE wind** (below). |
 | `js/measure.js` | Measures a game's tree kinds from the drawn tree: trunk radius 1 m above the ground, canopy radius. |
 | `js/kit.js` | **The door for every game** (above): `makeTree`, `makeTreeLOD`, `makeForest`, `QUALITY`, `speciesList`, the wind. Oathwild's `render/trees.js` and `render/wind.js` import through it. |
@@ -103,7 +103,7 @@ means something to (a pine has no hanging strands; a palm's fronds have their ow
 | Branches | `count`, `from` / `to` (where they leave the trunk), `rise` (arch), `thickness` / `tip` (× the trunk) |
 | Crown | `radius`, `clumps`, `clumpSize`, `squash` (height / width), `spread` (0 a ball … 1 a broad dome: a lower ring of clumps further out, each with its own limb you see under the crown), `tiers` (conifers), `strands` + `strandLength` (willow), `fronds` + `frondLength` (palm, tree fern) |
 | Leaves | `picture` (broadleaf / needle / autumn / blossom tufts — autumn and blossom are painted in their own colours, because a multiplier on green leaves only gives olive), `tint` (three colour multipliers), `vary` (0..1: how different each clump's shade is — lighter, darker, warmer, cooler), `tuftSize` (big leaves: rule 74), `tuftCount` |
-| Bark | `tint`, `bands` (birch) |
+| Bark | `picture` (pine / oak / birch / dead — highdef-3d's painted bark surfaces), `tint` (on that picture), `bands` (birch rings) |
 | Wind | `stiffness` (0 whippy … 1 heavy: a full gale bends the top 12 % … 1.5 % of the height), `sway` (sways per second: ancient oak 0.28, birch 1.0), `flutter` (leaves) |
 
 Forms: `round` (broadleaf of leaf clumps), `tall` (birch, beech: clumps stacked up the trunk), `weep` (willow curtain),
@@ -249,11 +249,15 @@ bigger tufts per clump on those levels pay for the new spreading skirts); High, 
 leaves. The wind adds no draw calls, no triangles and no processor work per tree; per-tree colour is free (per-instance
 colour, no extra draw).
 
+**Own bark per species (2026-11-29), measured before / after in one browser session (old files served for "before"):**
+the page's forest view (96 trees) 114 draw calls / 435,254 triangles on desktop and 86 / 242,130 on a phone — the same
+before and after; no new shader program (Oathwild in its densest wood: 148 / 70 programs both times); 2-3 more
+textures (the oak, birch and dead bark pictures, 256 px each). Frame times under the VM's software graphics moved
+within their own noise (page forest 1.1 → 1.3 s a frame desktop, 0.53 → 0.70 s phone, 5-12 frames each, other jobs
+sharing the machine); a real graphics card binds one more texture per bark draw, nothing else.
+
 ## Parked / not done
 
-- **Bark pictures per species**: the kit has `bark_oak`, `bark_birch`, `bark_dead` surfaces but the game draws every
-  trunk with `bark_pine` tinted by `bark.tint` (the look the owner approved). A `bark.picture` knob would need one bark
-  material per picture (more draw calls); not done this round.
 - **Codex-painted leaf / bark textures**: not needed — the game's own textures are reused (the brief allowed it).
 - **Thousandvale** still has its own older copy (`prototypes/thousandvale/js/client/tree-style.js`; the game is on hold).
 - The leaf-card fallback (no tufts) is kept for older callers but nothing in Oathwild draws it.
@@ -274,4 +278,11 @@ colour, no extra draw).
   blossom tree, poplar, cedar); the one-tree view now draws leaves at the size the game does (a scaled plain mesh
   used to shrink its tufts). `js/kit.js` (the door for any game), `example.html`, `tools/perf.mjs`, look- and
   example-shots. Oathwild's colliders re-measured (birch crown 4.7 → 5.2 m, pines' trunks 0.65 → 0.73 / 0.67 m).
+- **2026-11-29** — own bark per species (owner decided): `bark.picture` (pine / oak / birch / dead) picks one of
+  highdef-3d's painted bark surfaces; birches (and the poplar) wear the birch bark — white with dark marks — oaks,
+  willows, maples and shrubs the furrowed oak bark, dead trees the silvered dead wood, pines / firs / spruces / cedars /
+  palms / ferns keep pine. One shared material per picture (`mats.barkFor`, made on first use, the same shader program
+  and the ONE wind), so a forest's draw calls did not change (each species × look was already its own bark draw); the
+  cost is three more 256 px textures. Oak tints were rescaled so each tree keeps its approved average colour on the new
+  grain; birch and dead use their picture's own colour. Pictures: `shots/before-bark-*` / `after-bark-*`.
 

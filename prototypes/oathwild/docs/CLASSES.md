@@ -248,6 +248,7 @@ Fireballs that blow enemies off their feet, ice that bursts from the ground, lig
 | 3 | Arcane Study | passive |  |  |
 | 3 | Wand Mastery | passive | Wand Training |  |
 | 3 | Staff Mastery | passive | Staff Training |  |
+| 3 | Walking Cast | passive |  |  |
 | 4 | Fireball II *(bolt)* | spell | Fireball |  |
 | 4 | Ice Spikes II *(beam)* | spell | Ice Spikes |  |
 | 4 | Blizzard *(ground)* | spell |  |  |
@@ -260,6 +261,7 @@ Fireballs that blow enemies off their feet, ice that bursts from the ground, lig
 | 6 | Blizzard II *(ground)* | spell | Blizzard |  |
 | 6 | Spell Power | passive |  |  |
 | 6 | Frozen Ground | modifier of Frost Nova | Frost Nova |  |
+| 6 | Walking Cast II | passive | Walking Cast |  |
 | 7 | Lightning Strike II *(ground)* | spell | Lightning Strike |  |
 | 7 | Ice Spikes III *(beam)* | spell | Ice Spikes II |  |
 | 7 | Fireball III *(bolt)* | spell | Fireball II |  |
@@ -272,6 +274,7 @@ Fireballs that blow enemies off their feet, ice that bursts from the ground, lig
 | 9 | Blizzard III *(ground)* | spell | Blizzard II |  |
 | 9 | Lightning Strike III *(ground)* | spell | Lightning Strike II |  |
 | 9 | Overload | passive |  |  |
+| 9 | Walking Cast III | passive | Walking Cast II |  |
 | 10 | Meteor *(ground)* | spell |  | capstone (pick one) |
 | 10 | Deep Freeze *(around)* | spell |  | capstone (pick one) |
 
@@ -300,6 +303,7 @@ A mace and the light: lances of sun, pillars that slam down from the sky, a holy
 | 4 | Smite II *(ground)* | spell | Smite |  |
 | 4 | Holy Ground *(ground)* | spell |  |  |
 | 4 | Plate Armour (plate) | training | Mail Armour |  |
+| 4 | Walking Cast | passive |  |  |
 | 5 | Divine Hammer *(beam)* | spell |  |  |
 | 5 | Holy Nova II *(around)* | spell | Holy Nova |  |
 | 5 | Heal II *(bolt)* | spell | Heal |  |
@@ -315,6 +319,7 @@ A mace and the light: lances of sun, pillars that slam down from the sky, a holy
 | 8 | Holy Nova III *(around)* | spell | Holy Nova II |  |
 | 8 | Double Smite | modifier of Smite | Smite |  |
 | 8 | Quick Prayers | passive |  |  |
+| 8 | Walking Cast II | passive | Walking Cast |  |
 | 9 | Holy Ground III *(ground)* | spell | Holy Ground II |  |
 | 9 | Divine Hammer III *(beam)* | spell | Divine Hammer II |  |
 | 9 | Heal III *(bolt)* | spell | Heal II |  |
@@ -351,6 +356,7 @@ Becomes the wolf, the bear or the mountain cat, calls wolves to the fight, and t
 | 5 | Tornado II *(ground)* | spell | Tornado |  |
 | 5 | Thick Hide | passive |  |  |
 | 5 | Pack Leader | modifier of Wolf Shape | Wolf Shape |  |
+| 5 | Walking Cast | passive |  |  |
 | 6 | Call Bear *(summon)* | spell |  |  |
 | 6 | Call Wolves II *(summon)* | spell | Call Wolves |  |
 | 6 | Feral Strength | passive |  |  |
@@ -446,6 +452,7 @@ A hammer that cracks with lightning, thunder that throws crowds off their feet, 
 | 5 | Stone Skin *(self)* | spell |  |  |
 | 5 | Spirit Bond | passive |  |  |
 | 5 | Aftershock | modifier of Thunder Clap | Thunder Clap |  |
+| 5 | Walking Cast | passive |  |  |
 | 6 | Thunder Leap II *(leap)* | spell | Thunder Leap |  |
 | 6 | Call Spirit Bear II *(summon)* | spell | Call Spirit Bear |  |
 | 6 | Elemental Force | passive |  |  |
@@ -458,6 +465,7 @@ A hammer that cracks with lightning, thunder that throws crowds off their feet, 
 | 8 | Rolling Thunder III *(beam)* | spell | Rolling Thunder II |  |
 | 8 | Quick Spirits | passive |  |  |
 | 8 | Wide Shock | modifier of Shock Strike | Shock Strike |  |
+| 8 | Walking Cast II | passive | Walking Cast |  |
 | 9 | Thunder Leap III *(leap)* | spell | Thunder Leap II |  |
 | 9 | Overcharge | passive |  |  |
 | 9 | Staff Mastery | passive | Staff Training |  |
@@ -476,6 +484,7 @@ Sworn steel and holy light. The class that opens plate armour. *Requires:* Warri
 | 1 | Healing Light *(bolt)* | spell |  |  |
 | 1 | Sword Training (sword) | training |  |  |
 | 1 | Mace Training (mace) | training |  |  |
+| 1 | Sceptre Training (scepter) | training |  |  |
 | 1 | Two-Handed Training (twohand) | training |  |  |
 | 2 | Divine Storm *(around)* | spell |  |  |
 | 2 | Holy Fire *(around)* | spell |  |  |
@@ -484,6 +493,7 @@ Sworn steel and holy light. The class that opens plate armour. *Requires:* Warri
 | 3 | Light Hammer *(ground)* | spell |  |  |
 | 3 | Sword Mastery | passive | Sword Training |  |
 | 3 | Mace Mastery | passive | Mace Training |  |
+| 3 | Sceptre Mastery | passive | Sceptre Training |  |
 | 3 | Two-Handed Mastery | passive | Two-Handed Training |  |
 | 3 | Holy Might | passive |  |  |
 | 4 | Holy Strike II *(melee)* | spell | Holy Strike |  |
@@ -580,6 +590,7 @@ Bargained power: hexes that rot, a bound fiend, and gates you pay for in blood. 
 | 3 | Dark Power | passive |  |  |
 | 3 | Staff Mastery | passive | Staff Training |  |
 | 3 | Dagger Mastery | passive | Dagger Training |  |
+| 3 | Walking Cast | passive |  |  |
 | 4 | Shadow Burst II *(ground)* | spell | Shadow Burst |  |
 | 4 | Drain Life II *(beam)* | spell | Drain Life |  |
 | 4 | Summon Imp II *(summon)* | spell | Summon Imp |  |
@@ -592,6 +603,7 @@ Bargained power: hexes that rot, a bound fiend, and gates you pay for in blood. 
 | 6 | Deep Mana | passive |  |  |
 | 6 | Hungry Shadows | modifier of Drain Life | Drain Life |  |
 | 6 | Cursed Burst | modifier of Shadow Burst | Shadow Burst |  |
+| 6 | Walking Cast II | passive | Walking Cast |  |
 | 7 | Shadow Burst III *(ground)* | spell | Shadow Burst II |  |
 | 7 | Drain Life III *(beam)* | spell | Drain Life II |  |
 | 7 | Terror II *(ground)* | spell | Terror |  |
@@ -675,6 +687,7 @@ Everything burns. Lines of fire, falling stones and flashovers. *Requires:* Mage
 | 4 | Flame Wave II *(melee)* | spell | Flame Wave |  |
 | 4 | Flame Dash *(dash)* | spell |  |  |
 | 4 | Deep Mana | passive |  |  |
+| 4 | Walking Cast | passive |  |  |
 | 5 | Flame Pillar *(ground)* | spell |  |  |
 | 5 | Fire Wall II *(beam)* | spell | Fire Wall |  |
 | 5 | Fire Nova II *(around)* | spell | Fire Nova |  |
@@ -687,6 +700,7 @@ Everything burns. Lines of fire, falling stones and flashovers. *Requires:* Mage
 | 7 | Flame Wave III *(melee)* | spell | Flame Wave II |  |
 | 7 | Flame Pillar II *(ground)* | spell | Flame Pillar |  |
 | 7 | Wildfire | passive |  |  |
+| 7 | Walking Cast II | passive | Walking Cast |  |
 | 8 | Fire Wall III *(beam)* | spell | Fire Wall II |  |
 | 8 | Fire Nova III *(around)* | spell | Fire Nova II |  |
 | 8 | Quick Fire | passive |  |  |
@@ -717,6 +731,7 @@ Bolts that fork from foe to foe and a storm you walk inside. *Requires:* Mage 2,
 | 3 | Storm Leap *(leap)* | spell |  |  |
 | 3 | Storm Power | passive |  |  |
 | 3 | Staff Mastery | passive | Staff Training |  |
+| 3 | Walking Cast | passive |  |  |
 | 4 | Chain Lightning II *(beam)* | spell | Chain Lightning |  |
 | 4 | Shock Nova II *(around)* | spell | Shock Nova |  |
 | 4 | Storm Beam *(beam)* | spell |  |  |
@@ -729,6 +744,7 @@ Bolts that fork from foe to foe and a storm you walk inside. *Requires:* Mage 2,
 | 6 | Storm Leap II *(leap)* | spell | Storm Leap |  |
 | 6 | Swift Winds | passive |  |  |
 | 6 | Overload | modifier of Shock Nova | Shock Nova |  |
+| 6 | Walking Cast II | passive | Walking Cast |  |
 | 7 | Chain Lightning III *(beam)* | spell | Chain Lightning II |  |
 | 7 | Shock Nova III *(around)* | spell | Shock Nova II |  |
 | 7 | Storm Beam II *(beam)* | spell | Storm Beam |  |
@@ -768,6 +784,7 @@ Raises the dead to fight for you, or rots the living where they stand. *Requires
 | 4 | Raise Skeleton II *(summon)* | spell | Raise Skeleton |  |
 | 4 | Bone Spear II *(beam)* | spell | Bone Spear |  |
 | 4 | Bone Armour *(self)* | spell |  |  |
+| 4 | Walking Cast | passive |  |  |
 | 5 | Corpse Explosion II *(ground)* | spell | Corpse Explosion |  |
 | 5 | Bone Nova II *(around)* | spell | Bone Nova |  |
 | 5 | Bone Master | passive |  |  |
@@ -780,6 +797,7 @@ Raises the dead to fight for you, or rots the living where they stand. *Requires
 | 7 | Bone Spear III *(beam)* | spell | Bone Spear II |  |
 | 7 | Raise Skeleton III *(summon)* | spell | Raise Skeleton II |  |
 | 7 | Cold Mind | passive |  |  |
+| 7 | Walking Cast II | passive | Walking Cast |  |
 | 8 | Corpse Explosion III *(ground)* | spell | Corpse Explosion II |  |
 | 8 | Bone Nova III *(around)* | spell | Bone Nova II |  |
 | 8 | Quick Rituals | passive |  |  |

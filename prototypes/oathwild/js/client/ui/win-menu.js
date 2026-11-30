@@ -43,10 +43,21 @@ export function open(app, opts = {}) {
           ${row('account', glyph('people', 20), user ? `Signed in as ${user.username || user.name || 'you'} — sign out` : 'Sign in (optional)')}
           ${where === 'play' ? row('leave', glyph('door', 20), 'Leave the world') : ''}
         </div>`;
-      body.querySelectorAll('[data-win]').forEach(b => { b.onclick = () => { w.close(); app.openWindow(b.dataset.win); }; });
+      // owner report #181 (phone: "the [Talents] button doesn't work, it just closes the menu"): the menu closes only once
+      // the window it opens is up — if that window fails to open, the menu stays and says so (instead of vanishing)
+      body.querySelectorAll('[data-win]').forEach(b => { b.onclick = () => openFromMenu(b.dataset.win); });
       body.querySelectorAll('[data-m]').forEach(b => { b.onclick = () => act(b.dataset.m); });
     },
   });
+  async function openFromMenu(id) {
+    try {
+      await app.openWindow(id);
+      w.close();
+    } catch (e) {
+      console.error(`menu: ${id} did not open`, e);
+      app.toast?.(`That window did not open (${e?.message || e}). Please send a bug report from this menu.`, 'bad', 6000);
+    }
+  }
   async function act(m) {
     if (m === 'resume') return w.close();
     if (m === 'settings') return app.openWindow('settings');

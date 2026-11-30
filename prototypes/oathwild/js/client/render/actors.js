@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { createTabard, CLIPS } from '../../../../../avatar-3d/tabard/js/tabard.js';
 import { createFalCharacter, loadCatalog } from '../../../../../avatar-3d/fal/js/fal.js';
 import { createCritter } from './critters.js';
+import { libraryMob, createLibraryBody } from './library-mobs.js';
 import { tabardItems } from '../../game/gear.js';
 import { FACE_OPTIONS } from '../../../../../avatar-3d/tabard/js/face.js';
 
@@ -172,10 +173,16 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     a.height = spec.height || 1.8;
     later(async () => {
       try {
-        const c = await falBody(spec);
+        // a Model Library model when data/library-mobs.json maps this monster; any failure keeps the old body
+        let c = null, lib = null;
+        if (info.k === 'monster' || info.kind === 'monster') {
+          lib = await libraryMob(info.def).catch(() => null);
+          if (lib) { c = await createLibraryBody(lib).catch(e => { console.warn('library body', lib.model, e); return null; }); if (c) a.height = lib.height; }
+        }
+        if (!c) c = await falBody(spec);
         if (!actors.has(a.id)) return;
         a.body = c;
-        armBody(c, spec);
+        if (!c.isLibrary) armBody(c, spec);
         if (a.standin) { a.root.remove(a.standin); a.standin = null; }
         a.root.add(c.group);
         if (a.dead) c.play('death', 0);
@@ -219,8 +226,9 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
    */
   function budget(x, z) {
     const people = [];
-    // (villagers give way: a townsperson or hero 18 m further off still gets a body before a passing villager)
-    for (const a of actors.values()) if (a.info.k === 'player' || a.npc) people.push({ a, d: a.isMe ? -1 : Math.hypot(a.root.position.x - x, a.root.position.z - z) + (a.villager || a.npc?.villager ? 18 : 0) });
+    // (villagers give way: a townsperson or hero 18 m further off still gets a body before a passing villager; a quest
+    // giver goes 40 m ahead, so their ! / ? shows across town — #188)
+    for (const a of actors.values()) if (a.info.k === 'player' || a.npc) people.push({ a, d: a.isMe ? -1 : Math.hypot(a.root.position.x - x, a.root.position.z - z) + (a.villager || a.npc?.villager ? 18 : 0) - (a.questGiver ? 40 : 0) });
     people.sort((p, q) => p.d - q.d);
     people.forEach(({ a }, i) => {
       if (i < maxTabards) giveTabard(a);
@@ -319,9 +327,13 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
       else if (info !== a.info) refresh(a, info);
       return a;
     },
-    npc(npc) {
+    /** opts.quest: this person has a ! / ? for you — their body comes before nearer townsfolk (budget), so the mark
+     *  over their head shows from across town (owner #188: marks to 60 m) instead of waiting for a free body. */
+    npc(npc, { quest = false } = {}) {
       const id = 'npc:' + npc.id;
-      return actors.get(id) || makeActor(id, { k: 'npc', n: npc.name }, { npc });
+      const a = actors.get(id) || makeActor(id, { k: 'npc', n: npc.name }, { npc });
+      if (a) a.questGiver = !!quest;
+      return a;
     },
     drop(id, { corpse = false } = {}) {
       const a = actors.get(id);
@@ -352,8 +364,11 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     update(dt) {
       for (const c of statics) c.update?.(dt);
       const now = performance.now();
+      const cam = view.camera?.position;
       for (const a of actors.values()) {
-        (a.formBody || null)?.update(dt); a.body?.update(dt); if (a.mounted) a.mountBody?.update(dt);
+        (a.formBody || null)?.update(dt);
+        if (a.body?.isLibrary && cam) libraryTick(a, dt, cam); else a.body?.update(dt);
+        if (a.mounted) a.mountBody?.update(dt);
         if (a.standin && !a.standin.visible && now - a.bornAt > 2000) a.standin.visible = true;   // a slow monster model
       }
       for (let i = corpses.length - 1; i >= 0; i--) {
@@ -369,6 +384,14 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
   return A;
 }
 const corpses = [];
+// a Model Library monster far from the camera poses less often (every 2nd frame past 22 m, every 4th past 40 m), with
+// the time it skipped, so it keeps the same pace; close ones every frame
+function libraryTick(a, dt, cam) {
+  const p = a.root.position, d = Math.hypot(p.x - cam.x, p.z - cam.z);
+  const every = d > 40 ? 4 : d > 22 ? 2 : 1;
+  a.animDt = (a.animDt || 0) + dt; a.animN = ((a.animN || 0) + 1) % every;
+  if (a.animN === 0 || every === 1) { a.body.update(a.animDt); a.animDt = 0; }
+}
 // how long a dead body stays: the death animation, a moment lying there, then 1 s sinking away (report #163: they vanished
 // before the fall played). A body that still holds loot leaves a loot sack behind (render/loot-bags.js, report #161).
 export const CORPSE_SECONDS = 7;

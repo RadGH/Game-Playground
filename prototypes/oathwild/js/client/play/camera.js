@@ -37,11 +37,11 @@ export function createCamera(view, { heightAt, tuning = {}, settings, solidsNear
     look(dx, dy, { pad = false } = {}) {
       const k = (pad ? T('padSpeed') || 0.0028 : T('mouseSpeed') || 0.0024) * (settings.sens || 1);
       st.yaw -= dx * k;
-      st.pitch = Math.max(T('cameraPitchMin') ?? -0.55, Math.min(T('cameraPitchMax') ?? 1.1, st.pitch + dy * k * (settings.invertY ? -1 : 1)));
+      st.pitch = Math.max(T('cameraPitchMin') ?? -1.2, Math.min(T('cameraPitchMax') ?? 1.1, st.pitch + dy * k * (settings.invertY ? -1 : 1)));
     },
-    zoom(steps) { st.wantDist = Math.max(T('cameraZoomMin') ?? 2.2, Math.min(T('cameraZoomMax') ?? 9, st.wantDist + steps * 0.6)); },
+    zoom(steps) { st.wantDist = Math.max(T('cameraZoomMin') ?? 1.5, Math.min(T('cameraZoomMax') ?? 12, st.wantDist + steps * 0.6)); },
     setYaw(y) { st.yaw = y; },
-    setPitch(p) { st.pitch = Math.max(T('cameraPitchMin') ?? -0.55, Math.min(T('cameraPitchMax') ?? 1.1, p)); },   // tests and look checks (radians; 0 = level, + looks down)
+    setPitch(p) { st.pitch = Math.max(T('cameraPitchMin') ?? -1.2, Math.min(T('cameraPitchMax') ?? 1.1, p)); },   // tests and look checks (radians; 0 = level, + looks down)
     forward() { return { x: Math.sin(st.yaw), z: Math.cos(st.yaw) }; },
     right() { return { x: -Math.cos(st.yaw), z: Math.sin(st.yaw) }; },
     update(dt, hero, { snap = false } = {}) {
@@ -50,7 +50,7 @@ export function createCamera(view, { heightAt, tuning = {}, settings, solidsNear
       const f = C.forward(), r = C.right();
       const side = (settings.hand === 'left' ? -1 : 1) * (T('cameraSide') ?? 0.75);
       // the point the camera looks past: above the hero's shoulder
-      const tx = hero.x + r.x * side, tz = hero.z + r.z * side, ty = hero.y + (T('cameraHeight') ?? 1.65);
+      const tx = hero.x + r.x * side, tz = hero.z + r.z * side, ty = hero.y + (T('cameraHeight') ?? 1.15);
       const k = snap || !st.ready ? 1 : 1 - Math.exp(-dt * (T('cameraLag') || 14));
       st.at.x += (tx - st.at.x) * k; st.at.y += (ty - st.at.y) * k; st.at.z += (tz - st.at.z) * k;
       st.ready = true;
@@ -74,7 +74,7 @@ export function createCamera(view, { heightAt, tuning = {}, settings, solidsNear
       cam.position.set(px, py, pz);
       // the point it aims at: `cameraLookAhead` m in front of the shoulder point (was a fixed 30 m — owner 2026-11-26: 'focuses
       // too far in front of the character'), tilted toward the ground by `cameraLookDown` as you look down
-      const ahead = T('cameraLookAhead') ?? 30, down = T('cameraLookDown') ?? 0.35;
+      const ahead = T('cameraLookAhead') ?? 30, down = T('cameraLookDown') ?? 0.4;
       w.set(st.at.x + f.x * cp * ahead, st.at.y - sp * ahead * down, st.at.z + f.z * cp * ahead);
       cam.lookAt(w);
       if (settings.fov && Math.abs(cam.fov - settings.fov) > 0.5 && innerWidth >= innerHeight) { cam.fov = settings.fov; cam.updateProjectionMatrix(); }

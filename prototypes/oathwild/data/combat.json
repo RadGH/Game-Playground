@@ -25,7 +25,10 @@
   "powerHold": 0.6,
   "powerMult": 1.8,
   "regenDelay": 1,
-  "dodgeCooldown": 0.35
+  "dodgeCooldown": 0.35,
+  "dodgeCharges": 3,
+  "refillSeconds": 6,
+  "_d9": "D9 (owner 2026-11-29: 'more penalties'; call: dodge costs stamina, 3 rolls, then a refill). A full bar is `dodgeCharges` rolls whatever its size (a roll costs max / dodgeCharges; `dodge` is only the old flat cost for a row without charges). Spending pauses the refill for `regenDelay` s; spend it to empty and you are WINDED — no roll, no power attack — until the bar is full again, which takes `refillSeconds` (the sheet's staminaRegen = max / refillSeconds, faster with stamina-regen gear). js/rules/stamina.js is the one set of rules: the server and the browser's prediction run the same steps."
  },
  "block": {
   "_doc": "A shield in the off hand blocks by itself, no button (owner 2026-11-25: 'block should be auto chance, more like WoW'). Each physical blow from the front half (`frontDegrees` wide, centred on where the hero faces) has the shield's `chance` (percent) to be blocked; a block stops `stops` of the blow, plus any flat blockPower from gear. Block chance from passives, talents and gear adds to the shield's own, but only while a shield is held. A quiver and a magic ward are not shields here. Guessed numbers.",
@@ -68,7 +71,18 @@
  },
  "regen": {
   "_doc": "Out of combat, share of maximum health and mana back per second (in combat only the sheet's own regen).",
-  "outOfCombat": 0.04
+  "outOfCombat": 0.04,
+  "inCombatHealth": 0,
+  "_d9": "D9 (owner 2026-11-29: 'more penalties'): health does not come back in a fight at all (`inCombatHealth` x the sheet's hpRegen; 0 = none); mana still does. Out of combat (combatState.seconds after the last blow) health and mana come back at `outOfCombat` of the maximum a second plus the sheet's own regen. Healing spells, life steal and the healing draught (`potion`) still heal in a fight."
+ },
+ "potion": {
+  "_doc": "D9 (owner 2026-11-29: 'more penalties'; call: potions get a cooldown, shown on the potion button). Every hero carries a Healing Draught: `charges` sips, each heals `heal` of maximum health at once, then `cooldown` s before the next. Out of combat one sip comes back every `refillSeconds`; respawning at a shrine fills it. Key Q / L3 / the flask button by the action bar (js/client/play/hud.js). The arena's breathers do not fill it: two sips last a whole match. js/rules/combat.js drinkPotion is the reader.",
+  "name": "Healing Draught",
+  "heal": 0.25,
+  "cooldown": 30,
+  "charges": 2,
+  "refillSeconds": 30,
+  "_tuned": "D9 sims (tools/sim-fights.mjs, sim-arena.mjs): 35% / 20 s / 3 sips made 1v3 fights and arena Steel easier than before the round (Steel alone 38-63% → 100%); 25% / 30 s / 2 sips leaves 1v1 as it was and 1v2 / 1v3 about where they were, with no health back in the fight."
  },
  "monsters": {
   "leashMetres": 45,
@@ -86,7 +100,7 @@
   "windupReachSlack": 0.6,
   "windupArcDegrees": 110,
   "windupTurn": 0,
-  "special": { "_doc": "Owner report #137 (2026-11-26): 'Wolves and boars attack with a cone effect indicator … should be reserved only for special attacks where it is feasible to dodge them. These indicators seem to deal damage even if you dodge them.' A monster's blows are plain (a short lean-back, no mark on the ground, `plainWindup` s, x`plainDamage`) except every `every`-th, which is a SPECIAL blow: the red cone (or line for a shooter) shows for `windup` s, it hits x`damage`, reaches `reachBonus` m further, and you can roll out of it. Bosses do a special every `bossEvery`-th blow. While winding up a monster no longer turns (windupTurn 0): the blow lands exactly where the mark shows (lessons rule 22).", "every": 3, "bossEvery": 2, "windup": 0.85, "damage": 1.7, "reachBonus": 0.6, "plainWindup": 0.3, "plainDamage": 0.7 },
+  "special": { "_doc": "Owner report #137 (2026-11-26) and D5 (2026-11-29: 'every enemy has a conical effect that is trivial, meaningless … reduce those indicators to only what is significantly strong'): a monster's ordinary blows are PLAIN — a short lean-back (`plainWindup` s), no mark on the ground, x`plainDamage`, and a short lunge (kite.lunge*). Only a monster with a special in data/specials.json ever shows a mark, for that special alone (its own shape, windup, damage and cooldown). While winding up a monster no longer turns (windupTurn 0): the blow lands exactly where the mark shows (lessons rule 22).", "plainWindup": 0.3, "plainDamage": 0.85 },
   "recoverMin": 0.35,
   "_windupDoc": "Every monster blow has a tell (lessons rule 39; owner 2026-11-26: 'make dodging work'): it stops, turns to its target and winds up for `windup` seconds (a monster row may set its own; bosses `windupBoss`, shooters `windupRanged`) while a red mark shows on the ground; then it strikes whoever is still in front of it (within `windupArcDegrees`) and within reach + `windupReachSlack`. It turns at most `windupTurn` radians a second while winding up (0 since owner report #137: the blow lands where the mark shows), so a roll to the side or back takes you out of it; plain vs special blows: `special`; a roll through it is untouchable anyway. A stagger or knockdown cancels the blow. The time between blows stays `attackEvery` (at least `recoverMin` after a blow)."
  },
@@ -113,6 +127,7 @@
   "bossDmg": 1.0,
   "bossHp": 1.0
  },
+ "levelGap": { "_doc": "Owner report #184 (2026-11-29, lv 6 vs a lv 8 Wraith Knight: 'reduced to like 2 damage a hit … too far'). Each level a monster stands above you takes `perLevel` off your hits on it and adds `perLevel` to its hits on you, at most `max`; its armour and blows are read as at your level first (js/rules/level-gap.js). At or below your level nothing changes.", "perLevel": 0.08, "max": 0.25 },
  "farholdEnemies": {
   "_doc": "Laid over farhold/data/balance.json `enemies` in memory (js/rules/engine.js): how fast a monster's health and damage grow per level. Oathwild's characters grow faster per level than Farhold's (class points, ranks, class depth), so its monsters do too. Lead pass 2026-11-26: damage growth 1.05 -> 1.13 a level (from level 5 up a hero lost almost nothing to a same-level monster).",
   "perLevel": 1.316,
@@ -167,6 +182,22 @@
   },
   "heavyShare": 0.18,
   "heavyStagger": 0.35
+ },
+ "kite": {
+  "_doc": "D2 (owner 2026-11-29: 'Kiting is very easy … hold backwards and keep swinging and you land 100% of the hits and the enemy can't land any. Attacking and using abilities should cause a 0.5 second of slowness'). Every attack and every ability start slows the hero to `actSlow` of their speed for `actSlowSeconds` (counted in whole 20 Hz steps; js/rules/combat.js and the browser's prediction js/client/play/predict.js run the same steps, the server sends its swing clock so they agree). Walking backwards (away from where you aim) is `backMult` of your speed, sideways is full speed, in between blends. A melee weapon swing only lands on foes within `meleeFrontDegrees` either side of where you aim. A monster's plain blow lunges up to `lungeMetres` toward its target over the last `lungeSeconds` of its windup, so you cannot hover just outside its reach. These are rules numbers (the server reads them), so they live here and not in data/tuning.json (the browser-only feel panel).",
+  "actSlow": 0.5,
+  "actSlowSeconds": 0.5,
+  "backMult": 0.65,
+  "meleeFrontDegrees": 70,
+  "lungeMetres": 1.3,
+  "lungeSeconds": 0.15
+ },
+ "casting": {
+  "_doc": "D3/D4 (owner 2026-11-29: 'everything is basically instant cast … for casters there needs to be more channeling, more cast times, more delays'; 'let you move around (at a penalty) while channeling/casting though it should only be possible via unlocks'). A spell with `cast` (seconds, in tools/trees/<class>.mjs) winds up first: small spells 0.4-0.8 s, big ones 1.2-2 s; melee abilities, leaps, charges, shapes and buffs stay instant. Gear cast speed shortens the wind-up. A spell with `channel: true` holds you while its pulses (`repeats` × `repeatEvery`) land; stop and the rest never come. Moving stops a wind-up or a channel, unless you have Walking Cast (class passives, `castMovePct`) or the 'of the Wanderer' affix: then you walk at that share of your speed, capped at `moveCap`%. A dodge roll, a stun or another spell stops it too. Each blow taken during a wind-up pushes it back `pushbackSeconds`, at most `pushbackMaxSeconds` a cast (a channel is not pushed back). A wind-up pays for itself: the spell hits (or heals) × (1 + `powerPerSecond` × its base cast time). js/rules/casting.js is the one formula (combat.js and the browser's prediction both use it).",
+  "pushbackSeconds": 0.2,
+  "pushbackMaxSeconds": 0.8,
+  "moveCap": 90,
+  "powerPerSecond": 1
  },
  "rush": {
   "_doc": "Spells that move the caster (js/rules/combat.js rush; the browser's prediction runs the same steps, so nothing snaps back). `leap`: the hero jumps to the aimed ground point (at most the row's `range`) over `leapSeconds`, cannot be hit in the air, and on landing hits everything within the row's `radius` (with its `knock`). `dash` (a charge): the hero runs the row's dash range at `dashSpeed` metres a second, hitting each foe it passes once, untouchable while it runs.",

@@ -1,7 +1,8 @@
 // The arena's board (brainstorm 2026-11-27 §2c-§2g): two tabs in one window.
-//   Brackets — every bracket by level range, marked Fair / Hard / Easy for YOUR hero (never locked), what a win and a
+//   Brackets — every bracket by level range, marked Fair / Hard / Easy for YOUR hero, what a win and a
 //              first clear bring, the bosses that may come out; pick one, then Start (looking is apart from starting,
-//              lessons rule 47).
+//              lessons rule 47). They open in order (D1, 2026-11-29): a locked card says "Clear Steel first" (the
+//              server's js/rules/arena.js bracketRefusal) and Start is off for it.
 //   Champions — the ten ranks to the Grand Champion: who they are, what beating them gives (a title on your name and
 //              their own unique item — the full card), what opens the next one; Challenge; the titles you can wear.
 //
@@ -46,12 +47,12 @@ function busyLine(v) {
 function brackets(app, st, w) {
   const B = st.board;
   if (!B) return '<p class="ow-empty">Reading the board…</p>';
-  const sel = B.brackets.find(b => b.id === st.bracket) || B.brackets.find(b => b.mark === 'fair') || B.brackets[0];
+  const sel = B.brackets.find(b => b.id === st.bracket) || B.brackets.find(b => b.mark === 'fair' && !b.locked) || B.brackets.findLast(b => !b.locked) || B.brackets[0];
   st.bracket = sel.id;
-  const card = b => `<button type="button" class="ar-card mark-${b.mark}" data-pick="${esc(b.id)}" aria-pressed="${b.id === sel.id}">
+  const card = b => `<button type="button" class="ar-card mark-${b.mark}${b.locked ? ' locked' : ''}" data-pick="${esc(b.id)}" aria-pressed="${b.id === sel.id}">
       <span class="ar-card-name"><b>${esc(b.name)}</b><small>Levels ${fmt(b.levels[0])}–${fmt(b.levels[1])}</small></span>
-      <span class="ar-chip ${MARK[b.mark][1]}">${esc(MARK[b.mark][0])}</span>
-      <span class="ar-card-won">${b.clears ? `${glyph('check', 14)} Won ${fmt(b.clears)}×` : '<i>Not won yet</i>'}</span>
+      ${b.locked ? `<span class="ar-chip locked">${glyph('lock', 13)} Locked</span>` : `<span class="ar-chip ${MARK[b.mark][1]}">${esc(MARK[b.mark][0])}</span>`}
+      <span class="ar-card-won">${b.clears ? `${glyph('check', 14)} Won ${fmt(b.clears)}×` : b.locked ? `<i>${esc(b.locked)}</i>` : '<i>Not won yet</i>'}</span>
     </button>`;
   const lv = sel.levels;
   const AD = app.rules.data.arena;   // the numbers below come from the match's own data (they drifted when typed in)
@@ -60,6 +61,7 @@ function brackets(app, st, w) {
       <div class="ar-list" role="listbox" aria-label="Brackets">${B.brackets.map(card).join('')}</div>
       <div class="ar-detail" data-scroll-key="ar-detail">
         <h3>${esc(sel.name)} <small>levels ${fmt(lv[0])}–${fmt(lv[1])}</small></h3>
+        ${sel.locked ? `<p class="ar-mark locked">${glyph('lock', 16)} <b>${esc(sel.locked)}</b> The brackets open one after another: win each to open the next.</p>` : ''}
         <p class="ar-mark ${MARK[sel.mark][1]}">${sel.mark === 'hard' ? `You are level ${fmt(B.level)}: these monsters stand above you. You may still try.` : sel.mark === 'easy' ? `You are level ${fmt(B.level)}: above this bracket. Rewards roll at its level.` : `You are level ${fmt(B.level)}: a fair fight.`}</p>
         <ol class="ar-waves">${waveLines(app, sel).join('')}</ol>
         <p class="ar-note">${fmt(sel.kinds)} kinds of monster from the open world. Each wave comes out of every gate at once. A ${fmt(AD.match.breather)} s breather between waves: the water-bearers restore you and your abilities are ready again. More heroes, more monsters.</p>
@@ -122,7 +124,7 @@ function foot(app, st, el, w) {
     el.innerHTML = `<button type="button" class="ow-btn ow-ghost" data-act="close">Close</button><button type="button" class="ow-btn ow-primary" data-act="challenge" data-primary ${!c || !c.open || busy ? 'disabled' : ''}>${glyph('sword', 18)}<span>${c ? `Challenge ${esc(c.name.split(' ')[0])}` : 'Challenge'}</span></button>`;
   } else {
     const b = st.board?.brackets.find(x => x.id === st.bracket);
-    el.innerHTML = `<button type="button" class="ow-btn ow-ghost" data-act="close">Close</button><button type="button" class="ow-btn ow-primary" data-act="start" data-primary ${!b || busy ? 'disabled' : ''}>${glyph('sword', 18)}<span>${b ? `Start ${esc(b.name)}` : 'Start'}</span></button>`;
+    el.innerHTML = `<button type="button" class="ow-btn ow-ghost" data-act="close">Close</button><button type="button" class="ow-btn ow-primary" data-act="start" data-primary ${!b || busy || b.locked ? 'disabled' : ''}>${glyph(b?.locked ? 'lock' : 'sword', 18)}<span>${b?.locked ? esc(b.locked) : b ? `Start ${esc(b.name)}` : 'Start'}</span></button>`;
   }
   el.querySelector('[data-act="close"]').onclick = () => w.close();
   el.querySelector('[data-act="start"]')?.addEventListener('click', () => { app.act('arena-start', { bracket: st.bracket }); w.close(); });

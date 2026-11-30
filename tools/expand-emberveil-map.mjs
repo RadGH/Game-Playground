@@ -1,5 +1,6 @@
 // Makes every Emberveil zone ~50% longer by inserting nodes (mostly combat) along existing edges. Deterministic.
 // Used by tools/build-emberveil-data.mjs after the zones are dumped; can also run standalone on data/zones.json.
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 const NAMES = { combat: ['Warband on the Road', 'Ambush at the Ford', 'Ruined Watch', 'Burned Farmstead', 'Scouts in the Brush', 'Toll Bridge', 'Cairn Field', 'Broken Caravan', 'Sentry Post', 'Hollow Way', 'Old Battlefield', 'Blocked Pass', 'Raiders\' Camp', 'Shrine Ruin', 'Crossing', 'Wardstone Circle', 'Bone Gully', 'Ash Road', 'Cinder Ford', 'Gate of Teeth', 'Black Stair', 'Rift Edge', 'Silent Choir', 'Drowned Hall', 'Wyrm Trail'], ambush: ['Ambush!', 'Night Raiders', 'Trap in the Narrows', 'Cultists in Waiting'], treasure: ['Hidden Cache', 'Abandoned Wagon', 'Collapsed Vault'], shrine: ['Wayside Shrine', 'Old Idol', 'Forgotten Altar'] };
 function rng(seed) { let a = seed >>> 0; return () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -141,8 +142,8 @@ export function normalizeZones(zonesJson, { maxWidth = 4, firstBranch = 3 } = {}
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const p = new URL('../prototypes/emberveil/data/zones.json', import.meta.url).pathname;
-  const cp = new URL('../prototypes/emberveil/data/crossings.json', import.meta.url).pathname;
+  const p = fileURLToPath(new URL('../prototypes/emberveil/data/zones.json', import.meta.url));
+  const cp = fileURLToPath(new URL('../prototypes/emberveil/data/crossings.json', import.meta.url));
   const j = JSON.parse(fs.readFileSync(p, 'utf8'));
   const added = expandZones(j);
   const crossings = addCrossings(j, JSON.parse(fs.readFileSync(cp, 'utf8')));

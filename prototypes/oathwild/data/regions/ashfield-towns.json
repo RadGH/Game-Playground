@@ -3,7 +3,7 @@
   "idles": { "shopkeeper": [["idle", 4, 7], ["PickUp_Table", 2.2, 2.2], ["idle", 3, 5], ["talk", 4, 6], ["Interact", 1.6, 1.6]], "elder": [["idle", 5, 8], ["talk", 3, 5]], "digger": [["Interact", 1.4, 1.4], ["idle", 2, 3], ["Fixing_Kneeling", 5, 7], ["idle", 2, 3]], "guard": [["ready", 3, 5], ["idle", 4, 6]] },
   "ashfield_crossing": {
     "seed": 7319, "radius": 36, "streets": ["ashfield_road", "chapel_lane"],
-    "styles": [["stone", 3], ["timber", 2], ["plaster", 1]], "fences": [["wood", 3], ["stone", 1]], "villagers": 3, "lampEvery": 12,
+    "culture": "stone-town", "villagers": 3, "lampEvery": 12,
     "rules": { "widths": [[2, 3], [3, 1]], "depths": [[2, 2], [3, 1]], "storeys": [[1, 2], [2, 3]], "gapEvery": [2, 3], "outskirts": 0.5 },
     "keep": [[106, 34, 5], [146, 31, 3], [116, 22, 5]],
     "spots": [

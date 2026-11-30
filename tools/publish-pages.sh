@@ -33,7 +33,7 @@ ONLY=""
 SKIP=""
 PUSH=1
 REMOTE=origin
-TINYRTS=${TINYRTS_REPO:-$HOME/claude/tinyrts}
+TINYRTS=${TINYRTS_REPO:-$(cd .. && pwd)/tinyrts}   # sibling repo (~/claude/tinyrts on the VM, D:\playground\tinyrts on Windows)
 
 while [ $# -gt 0 ]; do
   case "$1" in

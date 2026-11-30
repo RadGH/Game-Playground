@@ -1,0 +1,24 @@
+{
+  "_doc": "Monsters drawn with the Model Library's Meshy models (model-library/, owner 2026-11-29: 'use the Model Library's Meshy enemies in Oathwild'). Keyed by monster id (data/monsters.json): `model` = model-library/models/<model>.glb, `height` = metres in the world (the hero is 1.8; the collider is the monster's own rules size, unchanged). models.<id>.clips = our clip name -> the GLB's clip name (idle, walk, run, attack, cast, hit, death, ready, channel); `weapon` = what prototypes/grimring/js/render/weapons.js puts in each hand. Drawn by js/client/render/library-mobs.js; if a model fails to load the monster keeps its old body (data/art.json via its `art`). Turn them all off with ?mobs=off (before/after checks). Checked by tests/rules/library-mobs.test.mjs.",
+  "models": {
+    "skeleton_warrior": { "clips": { "idle": "idle", "ready": "ready", "walk": "walk", "run": "run", "attack": "attack", "cast": "attack2", "channel": "ready", "hit": "hit", "death": "death" }, "weapon": { "right": "longsword" } },
+    "skeleton_archer": { "clips": { "idle": "idle", "ready": "idle", "walk": "walk", "run": "run", "attack": "attack", "cast": "attack", "channel": "attack", "hit": "hit", "death": "death" }, "weapon": { "left": "bow" } },
+    "zombie": { "clips": { "idle": "idle", "ready": "idle", "walk": "shamble", "run": "walk", "attack": "attack", "cast": "scream", "channel": "scream", "hit": "hit", "death": "death" }, "weapon": {} },
+    "ogre": { "clips": { "idle": "idle", "ready": "idle", "walk": "walk", "run": "run", "attack": "attack", "cast": "roar", "channel": "roar", "hit": "hit", "death": "death" }, "weapon": { "right": "club" } },
+    "cultist": { "clips": { "idle": "idle", "ready": "idle", "walk": "walk", "run": "run", "attack": "attack", "cast": "cast2", "channel": "cast2", "hit": "hit", "death": "death" }, "weapon": { "right": "rodstaff" } },
+    "bandit": { "clips": { "idle": "idle", "ready": "ready", "walk": "walk", "run": "run", "attack": "attack", "cast": "attack2", "channel": "ready", "hit": "hit", "death": "death" }, "weapon": { "right": "shortsword" } },
+    "orc_warrior": { "clips": { "idle": "idle", "ready": "ready", "walk": "walk", "run": "run", "attack": "attack", "cast": "attack2", "channel": "ready", "hit": "hit", "death": "death" }, "weapon": { "right": "axe" } }
+  },
+  "monsters": {
+    "skeleton_archer": { "model": "skeleton_archer", "height": 1.75, "was": "the Skeleton Warrior's body" },
+    "zombie": { "model": "zombie", "height": 1.75, "was": "the Barrow Ghoul's body" },
+    "crypt_zombie": { "model": "zombie", "height": 1.8, "was": "the Hollowborn's body" },
+    "named_dead": { "model": "skeleton_warrior", "height": 1.8, "was": "the Skeleton Warrior's body (now the open grave's named dead look apart from plain skeletons)" },
+    "the_sexton": { "model": "cultist", "height": 1.8, "was": "the Hollowborn's body" },
+    "choir_speaker": { "model": "cultist", "height": 1.8, "was": "the Shrine Cultist's body" },
+    "hill_ogre": { "model": "ogre", "height": 2.8, "was": "the Bruiser's body, tinted (its own fal model was flagged)" },
+    "grave_robber": { "model": "bandit", "height": 1.8, "was": "the Knifer's body" },
+    "rook_varrow": { "model": "bandit", "height": 1.8, "was": "the Knifer's body" },
+    "redtusk": { "model": "orc_warrior", "height": 2.05, "was": "the Orc Grunt's body" }
+  }
+}

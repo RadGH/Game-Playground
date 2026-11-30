@@ -1,12 +1,12 @@
 {
-  "_doc": "Ashfield's hand placements in data/placements.json's format. js/world/regions/graveyard.js adds the rest at boot: the cemetery wall, iron railings, the ruined chapel's walls and the catacomb entrances as solid `boxes` (js/game/ground.js), the ruin's pillars as props, `y` heights, and spots for roam zones that list none. Camps here = data/regions/ashfield.json rules.camps (where + level band); the quest objects are the story graves' rings, the robbed grave, the sexton's journal, the stolen locket and the collapsed grave.",
+  "_doc": "Ashfield's hand placements in data/placements.json's format. Buildings with `kit` are House Kit buildings (drawn and made solid by the town plan, js/world/town.js; `size` = [wide, deep] m). js/world/regions/graveyard.js adds the rest at boot: the cemetery wall, iron railings, the ruined chapel's walls and the catacomb entrances as solid `boxes` (js/game/ground.js), the ruin's pillars as props, `y` heights, and spots for roam zones that list none. Camps here = data/regions/ashfield.json rules.camps (where + level band); the quest objects are the story graves' rings, the robbed grave, the sexton's journal, the stolen locket and the collapsed grave.",
   "version": 1,
   "encounters": { "heroScale": { "boss": { "1": { "hp": 0.4, "dmg": 0.5 }, "2": { "hp": 0.55, "dmg": 0.65 }, "3": { "hp": 0.7, "dmg": 0.75 }, "4": { "hp": 0.85, "dmg": 0.88 }, "5": { "hp": 1, "dmg": 1 } } }, "weaken": {} },
   "buildings": [
-    { "id": "ash_inn", "name": "The Lantern Inn", "art": "inn", "role": "inn", "at": [98, 5], "facing": 3.14, "footprint": 10, "region": "ashfield" },
-    { "id": "ash_chapel", "name": "Ashfield Chapel", "art": "cottage-stone", "look": "chapel", "role": "chapel", "at": [133, 6], "facing": 3.14, "footprint": 9, "region": "ashfield" },
-    { "id": "ash_gravedigger_hut", "name": "The Gravedigger's Hut", "art": "cottage-log", "role": "house", "at": [95, 39], "facing": 0, "footprint": 7, "region": "ashfield" },
-    { "id": "ash_shop", "name": "Candles and Oil", "art": "cottage-thatch", "role": "shop", "at": [135, 41], "facing": 0, "footprint": 7, "region": "ashfield" }
+    { "id": "ash_inn", "name": "The Lantern Inn", "kit": { "kind": "inn", "door": 2 }, "size": [12, 9], "role": "inn", "at": [98, 5], "facing": 3.14, "footprint": 15, "region": "ashfield" },
+    { "id": "ash_chapel", "name": "Ashfield Chapel", "kit": { "kind": "chapel" }, "size": [6, 12], "role": "chapel", "at": [133, 6], "facing": 3.14, "footprint": 13.4, "region": "ashfield" },
+    { "id": "ash_gravedigger_hut", "name": "The Gravedigger's Hut", "kit": { "type": "cottage", "cells": [2, 2], "style": "wood", "door": 1 }, "size": [6, 6], "role": "house", "at": [95, 39], "facing": 0, "footprint": 8.5, "region": "ashfield" },
+    { "id": "ash_shop", "name": "Candles and Oil", "kit": { "type": "cottage", "cells": [2, 2], "style": "plaster", "roofKind": "thatch", "trade": "alchemist", "door": 0 }, "size": [6, 6], "role": "shop", "at": [135, 41], "facing": 0, "footprint": 8.5, "region": "ashfield" }
   ],
   "props": [
     { "art": "lamp-post", "at": [146, 31], "facing": 0, "r": 0.4, "name": "the Lantern Post", "waypoint": "ashfield_lantern" },

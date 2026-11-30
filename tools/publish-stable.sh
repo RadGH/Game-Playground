@@ -68,11 +68,15 @@ if [ "$FORCE" -eq 0 ]; then
     MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w "$CHECK/prototypes/tinyrts")" "$(cygpath -w "$(cd .. && pwd)/tinyrts")" >/dev/null
     git -C "$CHECK" update-index --skip-worktree prototypes/tinyrts
   fi
-  if [ ! -e "$CHECK/node_modules" ]; then
+  # node_modules (the repo's and every game's own, e.g. prototypes/oathwild's `ws`) are linked from this tree, not
+  # installed twice; test-results/ is git-ignored, so the copy needs its own
+  for nm in node_modules */node_modules prototypes/*/node_modules; do
+    [ -d "$nm" ] && [ -d "$CHECK/$(dirname "$nm")" ] && [ ! -e "$CHECK/$nm" ] || continue
     if [ "$WIN" = 1 ]; then   # Git Bash `ln -s` copies the folder; a junction is the Windows link (no admin needed)
-      MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w "$CHECK/node_modules")" "$(cygpath -w "$PWD/node_modules")" >/dev/null
-    else ln -s "$PWD/node_modules" "$CHECK/node_modules"; fi
-  fi
+      MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w "$CHECK/$nm")" "$(cygpath -w "$PWD/$nm")" >/dev/null
+    else ln -s "$PWD/$nm" "$CHECK/$nm"; fi
+  done
+  mkdir -p "$CHECK/test-results"
 
   # Syntax-check the JavaScript that changed since stable (the rest parsed when it was published), which is what
   # catches a half-written import — node --test does not load the browser modules. One process for every file

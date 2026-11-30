@@ -81,7 +81,7 @@ const MSGS = {
   devTp: [['x', N], ['z', N]],               // dev builds only (screenshots); the world room ignores it elsewhere
   devGear: [['base', S, 24], ['style', S, 24], ['el', S, 12], ['slot', S, 8]],   // dev builds only: hold a styled magic weapon
   devDown: [],                              // dev builds only: fall where you stand (death / shrine checks)
-  devGold: [['n', N], ['magic', N]],        // dev builds only: set your gold, add `magic` magic items to the bag (shop / trade checks)
+  devGold: [['n', N], ['magic', N], ['loot', N], ['uniques', A, 8]],   // dev builds only: set your gold, add `magic` magic items, `loot` rolled weapon drops, the `uniques` ids (shop / trade checks, tests/ui/loot-cards.mjs)
   devXp: [['levels', N]],                   // dev builds only: the experience for 1-5 more levels (level-up window checks)
   devDummy: [['n', N], ['hp', N], ['defs', A, 16], ['r', N], ['face', N], ['clear', B]],   // dev builds only: still target dummies ahead (hp: a weak one, for a corpse; defs: these monsters instead of wolves; clear: monsters near go first — tests/ui/mob-shots.mjs)
   devKnock: [['push', N], ['down', N]],       // dev builds only: throw the monsters near you (tests/ui/knock-shot.mjs)

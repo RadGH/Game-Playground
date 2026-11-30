@@ -287,3 +287,14 @@ test('gear: equipping from the bag swaps into the bag; a two-hander clears the o
     assert.ok(!off || c.bag.includes(off), 'the shield went to the bag');
   } else assert.ok(a.last('err')?.msg, 'refused with a reason: ' + a.last('err')?.msg);
 });
+
+test('dev builds: devGold with loot + uniques passes the message check and lands rolled drops and the named uniques in the bag (tests/ui/loot-cards.mjs relies on it)', async () => {
+  const env = await setup({ build: 'dev' });
+  const a = await env.player('Lia');
+  const R = env.room(a.code), P = [...R.players.values()].find(p => p.char.id === a.charId);
+  const before = P.char.bag.length;
+  await a.send({ t: 'devGold', n: 60, loot: 4, uniques: ['stormtally', 'twinbite'] });
+  assert.equal(P.char.gold, 60, 'the message was not dropped');
+  assert.equal(P.char.bag.length, before + 6, 'four drops and two uniques');
+  assert.ok(P.char.bag.some(i => i.name === 'Stormtally') && P.char.bag.some(i => i.name === 'Twinbite'), 'the named uniques');
+});

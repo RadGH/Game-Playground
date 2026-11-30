@@ -5,6 +5,21 @@
 **Next:** the owner plays Ashfield and the Catacombs (feel of travel, the fog, the open graves, the big halls, the indoor camera); the next regions from the plan (`docs/BRAINSTORM-2026-11-27-regions.md` §5: Saltmere Fen 6-9, Greystone Quarry 7-10, Goblin Warrens 5-8, Lantern Abbey 9-12, Bandit Hills 4-7, Dragonback Cliffs 11-14 — the last two need the level cap raised past 10); the unused Model Library models (goblin warrior / shaman / shieldbearer, bandit archer, lizardfolk) wait for the Goblin Warrens, Bandit Hills and Saltmere Fen; camera tuning, the parked swing trails, real-phone frame rate.
 **Parked:** Smithing / Alchemy benches and the Tinker class (later round); Chronomancer, Oracle, Dragon Knight, Starcaller; charm/turn spells; Farhold's resource / afterimage / "consumes" spell rules; playing offline without the world server; chat box (the server relays chat, no UI yet); **placeholder art to replace later: `docs/PLACEHOLDERS.md`** (props, 8 monsters, horse, items — about $23 of models when there is budget).
 
+## Chapters and the world map (2026-11-30 — owner: "Oathwild starting out is confusing. There too many places to go. Please make it more linear, besides the arena bit … one clear way forward, and everything else off limits basically. Like nwn2. Can we have a region map too. Stylized as always, nothing placeholder or mvp")
+
+| What | Where |
+|---|---|
+| The Vale's seven chapters (Larkford → the River Road → the Ford → the Old Hill → the Thornmere Gate → Thornmere → the Barrow Downs), each a set of map.json `areas`, opened by the main quest that leads into it; the road to Ashfield waits for the Barrow King; the Arena gate is always open | `data/chapters.json` |
+| Pure rules: which chapter a spot is in (inside an OPEN area's circle = open; else the area it is deepest in / nearest to), the open set, the current / next chapter, closed travel points | `js/world/chapters.js` |
+| The server turns a hero back at a closed edge (a line saying what opens it, at most every 5 s); one found inside closed land goes to the spawn; a closed travel point refuses | `server/world.js` (step, 'goto') |
+| The browser stops at the same edge (the predictor's `settle` wraps the lock: no rubber band); a misty veil stands along every closed edge (one mesh, rebuilt when a chapter opens) | `js/client/screens/play.js`, `render/chapter-veil.js` |
+| A chapter's title card on arrival and when a new one opens (numeral, title, line, levels, the next step) | `ui/chapter-card.js`, `css/hud.css` `.ow-chap` |
+| Side quests wait for their chapter (`requires`: the Miller's Sacks, the Runaway Mare, Wanted: Rook Varrow, Trouble on the Ford Road → the Silent Bell; Goblin Trouble → the Ford Road) | `data/quests.json` |
+| Map → **World**: the Vale and Ashfield painted from their terrain on one parchment, chapter seals I-IX on a red-ink route, the East Road, the Catacombs, the Grand Arena, closed land under fog, you are here; the chapter list with what opens each and "your way forward" | `ui/map-world.js` |
+| Map → **This region**: painted as an inked map (watercolour biomes, light on the hills, ink water and roads, tree and peak stamps, towns as roofs, closed chapters hatched behind a dotted red edge, wax seals) | `ui/map-paint.js` |
+
+Test: `tests/world/chapters.test.mjs` — the data hangs together, a new world's open land, each main quest opens the next stretch, and **no quest sends you into closed land** (every target is open once the quest can be taken).
+
 ## Trees and foliage (Tree Kit round 3, 2026-11-30 — owner: "Add the new tree system to oathwild and redecorate. Add more trees than before to the main village and arena and other zones … a grass/foliage density option")
 
 The trees are the Tree Kit's (`treekit/`, its README "Round 3"): own leaves per species, forked crowns, pointed

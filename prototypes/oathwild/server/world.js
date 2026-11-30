@@ -36,6 +36,7 @@ import { createArenaMode } from './arena.js';
 import { titleOf } from '../js/rules/arena.js';
 import { arrivalAt } from '../js/world/regions/index.js';
 import { dungeonAI } from '../js/world/dungeon/place.js';
+import { chapterLocks } from '../js/world/chapters.js';
 
 const R2 = v => Math.round(v * 100) / 100;
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -72,6 +73,10 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
   const firstIn = points.find(p => p.to) || points[0];
   const spawnXZ = data.map.spawn?.at || (firstIn ? arrivalAt(firstIn) : [0, 0]);
   const spawnAt = ground.standAt(spawnXZ[0], spawnXZ[1]);
+  // chapters (data/chapters.json, js/world/chapters.js): land of a closed chapter is off limits — a hero is turned back at
+  // its edge (and told why, now and then); one found standing in it (an old save, a teleport) goes back to the spawn
+  const locks = chapterLocks(data.chapters, data.map);
+  const turnedBack = new Map();   // player key -> world time of the last "turned back" line
   if (data.map.spawn?.shrine && !ws.shrines.includes(data.map.spawn.shrine) && !region) discoverShrine(ws, data.map.spawn.shrine);
 
   // ------------------------------------------------------------------ monsters
@@ -566,6 +571,7 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
         if (world.t - (u.lastFight ?? -999) < 6) return err(P, 'Not while fighting.');
         if (!transfer || !p.toRegion) return err(P, 'That way is not open yet.');
         for (const f of p.requires?.flags || []) if (!ws.flags.includes(f)) return err(P, `${p.label} is still blocked.`);
+        const shut = locks.pointClosed(ws, p.id); if (shut) return err(P, shut);   // a road that waits for the story (data/chapters.json points)
         transfer(P.key, { region: p.toRegion, arrive: p.to });
         return;
       }
@@ -721,6 +727,17 @@ export function createWorldRoom({ rules, W, ground, meta, state = null, log = ()
       if (!b || (b.x === u.x && b.z === u.z)) continue;
       const s = ground.settle(b, { x: u.x, z: u.z }, { solid: u.kind !== 'monster' || !u.returning });
       u.x = s.x; u.z = s.z;
+    }
+    if (locks.has) {
+      const open = locks.openSet(ws);
+      for (const P of players.values()) {
+        const u = unitOf(P); if (!u) continue;
+        const ch = locks.lockedAt(open, u.x, u.z); if (!ch) continue;
+        const b = before.get(u.id);
+        if (b && !locks.lockedAt(open, b.x, b.z)) { u.x = b.x; u.z = b.z; if (u.dash) u.dash = null; }
+        else { u.x = spawnAt.x; u.z = spawnAt.z; u.mounted = false; u.safeUntil = world.t + 4; P.teleport = true; }
+        if (world.t - (turnedBack.get(P.key) ?? -99) > 5) { turnedBack.set(P.key, world.t); say(P, ch.closed || 'That way is closed for now.', 'info'); }
+      }
     }
     handleEvents(events);
     if (arena) arena.step(events);

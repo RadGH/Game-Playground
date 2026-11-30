@@ -1,6 +1,20 @@
 {
  "entries": [
   {
+   "id": "2026-11-30-chapters",
+   "date": "2026-11-30",
+   "title": "One clear road through the Vale, and a world map",
+   "items": [
+    "Brightwater Vale now opens one chapter at a time, like the chapters of a book: Larkford first, then the River Road, the Ford, the Old Hill, the Thornmere Gate, Thornmere and the Barrow Downs. Each new chapter opens when you finish the main quest that leads into it.",
+    "Land the story has not reached yet is closed. A wall of mist marks its edge, and the watch or the rangers turn you back with a word about what opens it.",
+    "A title card shows the chapter you are in when you arrive and each new one as it opens, with where to go next.",
+    "Side quests only appear once their part of the Vale is open, so nothing sends you somewhere you cannot go yet.",
+    "The road to Ashfield opens once the Barrow King is dealt with. The Grand Arena by Larkford is open at any time.",
+    "New World tab on the map (M): the whole road of the story on an inked parchment map, with every chapter, where you are and what to do next.",
+    "The map of the region you are in is now painted as an inked map too, with the closed chapters under fog."
+   ]
+  },
+  {
    "id": "2026-11-30-trees",
    "date": "2026-11-30",
    "title": "New trees everywhere, and a Grass and foliage setting",

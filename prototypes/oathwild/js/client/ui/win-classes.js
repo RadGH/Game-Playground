@@ -96,7 +96,7 @@ export function respecNoticeHtml(app, c) {
   return `<section class="ow-respec-note ow-card" role="status">
     <span class="ow-respec-ico">${glyph('star', 26)}</span>
     <div><h3>Your class points are back</h3>
-    <p>The class trees were rebuilt: weapon and armour trainings are now free and unlock by themselves at their level, passives take a point a rank (up to 5), and each spell grows with its synergies. Every point you had spent came back${n.points ? ` (${fmt(n.points)})` : ''} so you can choose again — you have <b>${fmt(pts)}</b> to spend, for free.</p></div>
+    <p>The class trees were rebuilt: weapon and armour trainings are now free and unlock by themselves at their level, passives take a point a rank (up to 5), and each spell grows with its synergies. Every point you had spent is back, so you can choose again: you have <b>${fmt(pts)}</b> to spend across your classes, for free.</p></div>
     <button type="button" class="ow-btn ow-primary" data-act="notice-seen">${glyph('check', 18)}Got it</button></section>`;
 }
 /** Wire the message's button (the Classes and Talents windows). */

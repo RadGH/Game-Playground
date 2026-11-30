@@ -62,6 +62,12 @@ if [ "$FORCE" -eq 0 ]; then
   fi
   git -C "$CHECK" checkout -q -f --detach "$SHA"
   git -C "$CHECK" clean -q -fd -e node_modules
+  if [ "$WIN" = 1 ] && [ -f "$CHECK/prototypes/tinyrts" ]; then
+    # git writes the tinyrts symlink as a text file on Windows: make it a junction to the sibling repo, as on the VM
+    rm -f "$CHECK/prototypes/tinyrts"
+    MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w "$CHECK/prototypes/tinyrts")" "$(cygpath -w "$(cd .. && pwd)/tinyrts")" >/dev/null
+    git -C "$CHECK" update-index --skip-worktree prototypes/tinyrts
+  fi
   if [ ! -e "$CHECK/node_modules" ]; then
     if [ "$WIN" = 1 ]; then   # Git Bash `ln -s` copies the folder; a junction is the Windows link (no admin needed)
       MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w "$CHECK/node_modules")" "$(cygpath -w "$PWD/node_modules")" >/dev/null

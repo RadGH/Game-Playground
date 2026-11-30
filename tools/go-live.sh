@@ -76,8 +76,9 @@ done
 [ "$CHECK" = 1 ] && exit 0
 
 # ---- 1-2: stable, then GitHub Pages ----
-tools/publish-stable.sh "${FORCE[@]}" "$REF"
-tools/publish-pages.sh
+T0=$SECONDS; STEPS=()
+tools/publish-stable.sh "${FORCE[@]}" "$REF"; STEPS+=("checks + stable $((SECONDS - T0)) s"); T=$SECONDS
+tools/publish-pages.sh; STEPS+=("GitHub Pages $((SECONDS - T)) s"); T=$SECONDS
 
 # ---- 3: the droplet ----
 SLUGS=()
@@ -99,6 +100,23 @@ if ! git -C "$RGS" diff --quiet -- games.json; then
   git -C "$RGS" push -q origin HEAD
   echo "== RGS repo committed and pushed"
 fi
+STEPS+=("droplet + record $((SECONDS - T)) s")
 echo
-for s in "${SLUGS[@]}"; do echo "LIVE: https://games.radgh.com/$s/"; done
-echo "Check it in a browser (desktop + phone) before saying it's done."
+# quick automatic look at the live site: every page answers 200 (a blank-screen bug still needs a real browser)
+BAD=0
+for s in "${SLUGS[@]}"; do
+  code="$(curl -sL -o /dev/null -m 20 -w '%{http_code}' "https://games.radgh.com/$s/" || echo 000)"
+  [ "$code" = 200 ] && echo "LIVE: https://games.radgh.com/$s/" || { echo "!! https://games.radgh.com/$s/ answered $code"; BAD=1; }
+done
+[ "$BAD" = 0 ] || exit 1
+# the browser look, automated: each live page in headless Chromium on a desktop and a phone, page errors + failed
+# module loads reported, screenshots in test-results/live-look/ (look at them). SKIP_LOOK=1 skips it.
+T=$SECONDS
+if [ "${SKIP_LOOK:-0}" != 1 ]; then
+  node tools/live-look.mjs "${SLUGS[@]}" || BAD=1
+  node tools/live-look.mjs "${SLUGS[@]}" --phone || BAD=1
+  STEPS+=("browser look $((SECONDS - T)) s")
+fi
+echo "== go-live took $((SECONDS - T0)) s (${STEPS[*]/%/;})"
+[ "$BAD" = 0 ] || { echo "!! a live page threw or failed to load a module (above) — fix it before saying it's done"; exit 1; }
+echo "Live, checked in a browser on desktop + phone. Glance at the screenshots in test-results/live-look/ before saying it's done."

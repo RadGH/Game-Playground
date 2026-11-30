@@ -6,7 +6,7 @@ import { makeTrial } from '../js/game/trials.js';
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const data = prepareData(loadData());
 const want = process.argv[2] || 'all';
@@ -15,7 +15,7 @@ let levels = data.levels.acts.flatMap(a => a.levels);
 if (/^act\d+$/.test(want)) levels = JSON.parse(fs.readFileSync(path.join(here, '..', 'data', 'acts', want + '.json'), 'utf8')).levels;
 // per-act strategies live in tools/bots/<act>.mjs: export default { '3-1'(s, t) {...}, ... }
 const extraStrats = {};
-for (const f of fs.readdirSync(path.join(here, 'bots')).filter(f => f.endsWith('.mjs'))) Object.assign(extraStrats, (await import(path.join(here, 'bots', f))).default);
+for (const f of fs.readdirSync(path.join(here, 'bots')).filter(f => f.endsWith('.mjs'))) Object.assign(extraStrats, (await import(pathToFileURL(path.join(here, 'bots', f)).href)).default);
 const seeds = +(process.argv[3] || 1);
 
 function centroid(s, pred) {

@@ -4,12 +4,12 @@
 //   node avatar-3d/spellkit/tools/map-spells.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OW = join(HERE, '..', '..', '..', 'prototypes', 'oathwild');
-const { bootRules } = await import(join(OW, 'js', 'rules', 'boot.js'));
-const { spellRow, targetKind } = await import(join(OW, 'js', 'rules', 'spells.js'));
+const { bootRules } = await import(pathToFileURL(join(OW, 'js', 'rules', 'boot.js')).href);
+const { spellRow, targetKind } = await import(pathToFileURL(join(OW, 'js', 'rules', 'spells.js')).href);
 const FILE = join(OW, 'data', 'spell-visuals.json');
 const data = JSON.parse(readFileSync(FILE, 'utf8'));
 const rules = await bootRules({ seed: 1 });
